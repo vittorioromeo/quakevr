@@ -90,8 +90,8 @@ struct SearchResult
 };
 
 constexpr int   searchMaxResults   = 60;
-constexpr int   searchRecentMax    = 16;   // results opened kept under the text box
-constexpr float searchRecentHeight = 12.f; // a line of them (menu y)
+constexpr int   searchRecentMax    = 20;   // results opened kept under the text box
+constexpr float searchRecentHeight = 11.f; // a line of them (menu y)
 constexpr int   searchMaxQuery     = 48;   // (the longest cvars' names)
 
 struct SearchState
@@ -104,6 +104,8 @@ struct SearchState
     int                      parent[pageCount]{};
     int                      pageEntry[pageCount]{};
     int                      drag{-1};
+    bool                     barDrag{false};
+    int                      lag{0};
     int                      resultScroll{0};   // the first result shown
     int                      hoverResult{-1};   // under the laser or the mouse
     int                      focusResult{-1};   // the sticks' selection: a result (-1: the laser's)
@@ -748,7 +750,11 @@ void runSearch()
     search.drag = search.hoverResult = -1;
     search.results.clear();
     search.resultScroll = 0;
-    search.focusResult  = -1;
+    search.lag          = 0;
+    search.barDrag      = false;
+    if (ui().page == pageIndex(pageSearch))
+        ui().lagPage = -1;
+    search.focusResult = -1;
     za::Vector<za::String> words;
     za::Vector<za::String> tokens;
     const za::String       phrase = lowered(search.query.cStr());
@@ -912,6 +918,16 @@ struct SearchLayout
     float half;               // half a key's (and the box's) height, true pixels
     float k;                  // the canvas's row spacing (Painter's)
     float resultsTop, resultsBottom;
+    int   visible{1}, track{0}, thumb{0};
+    float cardHeight{32.f};
+    bool  scrolls() const
+    {
+        return thumb > 0;
+    }
+    bool onBar(float x, float y) const
+    {
+        return scrolls() && x >= right && x <= right + 18.f && y >= resultsTop && y < resultsBottom;
+    }
     float recentTop;     // the recent list under the text box: its title's line, its rows under it
     bool  filter{false}; // the filter row over the text box (searchPageLayout; the Map Library's page: none)
     float filterYc{0.f}; // its middle
@@ -966,10 +982,32 @@ constexpr float searchResultHeight = 32.f; // a result's two lines (menu y)
         x += unit * (2.f + static_cast<float>(strlen(searchFilterTitle(i))));
         s.filterX1[i] = x - 1.f;
     }
+    const float h = s.resultsBottom - s.resultsTop;
+    const int   n = static_cast<int>(search.results.size());
+    s.visible     = q_max(1, static_cast<int>(h / searchResultHeight));
+    if (n > s.visible)
+    {
+        // Leave part of the next row visible without hiding any part of the last result at the end.
+        s.visible    = q_max(1, static_cast<int>((h - 11.f) / searchResultHeight));
+        s.cardHeight = CLAMP(30.f, (h - 12.f) / s.visible, 36.f);
+        s.track      = q_max(2, static_cast<int>(h / 8.f));
+        s.thumb      = CLAMP(2, static_cast<int>(s.track * s.visible / static_cast<float>(n) + .5f), s.track);
+        s.right -= 16.f;
+    }
     return s;
 }
 
-// The filter row's button under a spot (-1: none, or no row).
+void searchScrollBar(const SearchLayout& s, float y)
+{
+    const int most = q_max(0, static_cast<int>(search.results.size()) - s.visible);
+    search.resultScroll = CLAMP(0,
+                                static_cast<int>(
+                                    (y - s.resultsTop - s.thumb * 4.f) * most / q_max(1, (s.track - s.thumb) * 8) + .5f),
+                                most);
+    search.focusResult = search.hoverResult = -1;
+    ui().lagPage                            = -1;
+}
+
 [[nodiscard]] int searchFilterAt(const SearchLayout& s, float x, float y)
 {
     const float h = (s.half + 1.5f) / s.k;
@@ -1016,12 +1054,14 @@ void searchSetFilter(int f)
 
 [[nodiscard]] int searchResultAt(const SearchLayout& s, float x, float y)
 {
-    if (x < s.split || x > s.right || y < s.resultsTop)
-    {
+    const float local = y - s.resultsTop - search.lag;
+    if (x < s.split || x >= s.right || y < s.resultsTop || y >= s.resultsBottom)
         return -1;
-    }
-    const int r = search.resultScroll + static_cast<int>((y - s.resultsTop) / searchResultHeight);
-    return r >= 0 && r < static_cast<int>(search.results.size()) && r < search.resultScroll + search.visibleResults ? r : -1;
+    const int delta = static_cast<int>(za::floor(local / s.cardHeight));
+    if (local - delta * s.cardHeight > 30.f)
+        return -1;
+    const int r = search.resultScroll + delta;
+    return r >= 0 && r < static_cast<int>(search.results.size()) ? r : -1;
 }
 
 // Text in `size`-pixel letters from x, no wider than `width` (cut with "..").
@@ -1069,7 +1109,7 @@ bool searchEditKey(int key)
 }
 
 // Resolve by identity, never retain a pointer into a page across a rebuild.
-const Item* searchControl(int r)
+const Item* searchSource(int r)
 {
     if (r < 0 || r >= static_cast<int>(search.results.size()))
         return nullptr;
@@ -1092,10 +1132,19 @@ const Item* searchControl(int r)
     const Item& item = rows[e.sourceRow];
     if (item.cvar != e.cvar || !item.label || e.label != item.label)
         return nullptr;
-    if ((item.kind == Item::Slider && !colourRowOf(item.cvar)) || (item.kind == Item::Cycle && !item.choices.empty()) ||
-        (item.kind == Item::Classic && !M_Options_Opens(item.arg)))
-        return &item;
-    return nullptr;
+    return canFavorite(item) ? &item : nullptr;
+}
+
+bool searchEditable(const Item& item)
+{
+    return (item.kind == Item::Slider && !colourRowOf(item.cvar)) || (item.kind == Item::Cycle && !item.choices.empty()) ||
+           (item.kind == Item::Classic && !M_Options_Opens(item.arg));
+}
+
+const Item* searchControl(int r)
+{
+    const Item* item = searchSource(r);
+    return item && searchEditable(*item) ? item : nullptr;
 }
 
 int searchControlX(const SearchLayout& s)
@@ -1105,7 +1154,7 @@ int searchControlX(const SearchLayout& s)
 
 float searchCardY(const SearchLayout& s, int r)
 {
-    return s.resultsTop + searchResultHeight * static_cast<float>(r - search.resultScroll);
+    return s.resultsTop + search.lag + s.cardHeight * static_cast<float>(r - search.resultScroll);
 }
 
 // Lay out from the leaf so the subsection survives even on a narrow panel.
@@ -1116,13 +1165,6 @@ int searchTrail(const SearchLayout& s, int r, float mx, float my, bool paint)
     const float y     = searchCardY(s, r) + 22.f;
     float       left  = s.split + 6.f;
     const float right = s.right - 4.f;
-    const bool  dev   = e.level >= LevelDeveloper;
-    if (dev)
-    {
-        if (paint)
-            searchText(left, y - 3.f, 6.f, 56.f, "Developer", true);
-        left += 60.f;
-    }
     struct Chip
     {
         const char* text;
@@ -1173,7 +1215,7 @@ int searchTrail(const SearchLayout& s, int r, float mx, float my, bool paint)
         if (hot)
             hit = c.entry >= 0 ? c.entry : -2;
         if (paint)
-            menuui::drawCrumbChip(left, left + c.width, y, 5.5f * s.k, size, 4.f, c.text, hot, i == 0, i != 0);
+            menuui::drawCrumbChip(left, left + c.width, y, size * .5f + 1.5f, size, 4.f, c.text, hot, i == 0, i != 0);
         left += c.width + 2.f * size;
     }
     return hit;
@@ -1255,7 +1297,7 @@ void drawSearch()
             const SearchEntry& e   = search.index[search.recentEntries[rows[i]]];
             const float        y   = searchRecentY(s, i);
             const bool         hot = search.hoverRecent == i || search.focusRecent == i;
-            p.rounded(s.left, s.split - 6.f, y + 3.5f, 5.5f * s.k, 2.f, hot ? colors::buttonHover : colors::boxFill);
+            p.rounded(s.left, s.split - 6.f, y + 3.5f, 5.f * s.k, 2.f, hot ? colors::buttonHover : colors::boxFill);
             if (hot)
             {
                 p.rounded(s.left - 1.f, s.split - 5.f, y + 3.5f, 6.f * s.k, 2.f, colors::listHover);
@@ -1282,7 +1324,7 @@ void drawSearch()
     // Menu Detail it needs if above the one shown.
     const float x0        = s.split + 2.f;
     const float width     = s.right - x0;
-    search.visibleResults = q_max(static_cast<int>((s.resultsBottom - s.resultsTop) / searchResultHeight), 1);
+    search.visibleResults = s.visible;
     const int n           = static_cast<int>(search.results.size());
     if (n == 0)
     {
@@ -1296,47 +1338,81 @@ void drawSearch()
                                                      : "Nothing found",
                    false);
     }
-    for (int r = search.resultScroll; r < n && r < search.resultScroll + search.visibleResults; r++)
+    search.resultScroll = CLAMP(0, search.resultScroll, q_max(0, n - s.visible));
+    search.lag = scrollLag(n, search.resultScroll, static_cast<int>(s.resultsBottom - s.resultsTop), [&](int a, int b) {
+        return static_cast<int>(za::round((b - a) * s.cardHeight));
+    });
+    if (!Key_Seat()->down[K_MOUSE1])
+        search.barDrag = false;
+    if (search.focusResult < 0 && !search.barDrag && search.drag < 0 && !ui().dropDown.open && menuui::pointerOn(true))
+        search.hoverResult = searchResultAt(s, m_mousex, m_mousey);
+    Draw_SetClipRect(s.split, s.resultsTop, s.right - s.split, s.resultsBottom - s.resultsTop);
+    for (int r = q_max(0, search.resultScroll - q_max(0, search.lag) / static_cast<int>(s.cardHeight) - 1); r < n; ++r)
     {
-        const SearchEntry& e   = search.index[search.results[r].entry];
-        const float        y   = searchCardY(s, r);
-        const bool         hot = search.hoverResult == r || (search.hoverResult < 0 && search.focusResult == r);
-        const bool         dev = e.level >= LevelDeveloper;
-        if (hot)
-            p.rounded(x0 - 2.f, s.right, y + 15.f, 15.f * s.k, 3.f, colors::highlightEdge);
+        const SearchEntry& e = search.index[search.results[r].entry];
+        const float        y = searchCardY(s, r);
+        if (y >= s.resultsBottom)
+            break;
+        if (y + 30.f <= s.resultsTop)
+            continue;
+        const bool hot     = search.hoverResult == r || (search.hoverResult < 0 && search.focusResult == r);
+        const bool dev     = e.level >= LevelDeveloper;
+        const bool partial = y + 30.f > s.resultsBottom;
+        if (partial)
+            pushRowColor(1.f, 1.f, 1.f, .55f);
+        p.rounded(x0 - 2.f,
+                  s.right,
+                  y + 15.f,
+                  15.f * s.k,
+                  3.f,
+                  hot ? glm::vec4{.54f, .15f, .09f, .95f} : glm::vec4{.17f, .035f, .023f, .85f});
         p.rounded(x0 - 1.f,
                   s.right - 1.f,
                   y + 15.f,
                   14.f * s.k,
                   2.f,
-                  hot   ? colors::buttonHover
-                  : dev ? glm::vec4{.12f, .07f, .04f, .93f}
-                        : glm::vec4{.17f, .035f, .023f, .75f});
-        const Item* item       = searchControl(r);
+                  hot ? glm::vec4{.17f, .045f, .03f, .94f} : glm::vec4{.052f, .018f, .012f, .92f});
+        if (dev)
+            searchText(s.right - 22.f, y + 5.f, 6.f, 20.f, "Dev", true);
+        const Item* item       = searchSource(r);
         const int   vx         = searchControlX(s);
-        const float labelWidth = (item ? static_cast<float>(vx) : s.right) - x0 - 10.f;
-        const char* mode       = e.lowCvar == "vr_render_scale"        ? " (Headset)"
-                                 : e.lowCvar == "vr_flat_render_scale" ? " (Desktop)"
-                                                                       : "";
+        const float labelX     = x0 + (item ? 17.f : 4.f);
+        const float labelWidth = (item ? vx - 17.f : s.right - (dev ? 24.f : 4.f)) - labelX;
+        if (item)
+        {
+            drawFavorite(*item, vx - 9.f, y + 8.f, hot);
+            if (rowChanged(*item))
+                M_PrintWhite(static_cast<int>(x0 + 4.f), static_cast<int>(y + 4.f), "*");
+        }
+        const char* mode = e.lowCvar == "vr_render_scale"        ? " (Headset)"
+                           : e.lowCvar == "vr_flat_render_scale" ? " (Desktop)"
+                                                                 : "";
         char        name[192];
         q_snprintf(name, sizeof(name), "%s%s%s", e.label.cStr(), mode, e.isPage ? " >" : "");
         const float size = CLAMP(5.f, labelWidth / q_max(1.f, static_cast<float>(strlen(name))), 8.f);
-        searchText(x0 + 4.f, y + 8.f - size * .5f, size, labelWidth, name, true);
-        if (item)
+        searchText(labelX, y + 8.f - size * .5f, size, labelWidth, name, true);
+        if (item && searchEditable(*item))
         {
             const bool dim = lockedItem(*item) || otherModeItem(*item);
             if (dim)
                 pushRowColor(1.f, 1.f, 1.f, .5f);
             int       end = vx, widest = vx;
             const int top = static_cast<int>(y + 4.f);
-            drawItemValue(*item, vx, top, top, 8, false, end, widest, static_cast<int>(s.right) - vx - 4);
+            drawItemValue(*item, vx, top, top, 8, false, end, widest, static_cast<int>(s.right) - vx - (dev ? 24 : 4));
             if (dim)
                 GL_PopCanvasColor();
         }
         searchTrail(s, r, search.hoverResult == r ? m_mousex : s.left, m_mousey, true);
+        if (partial)
+            GL_PopCanvasColor();
     }
-    if (n > search.visibleResults)
+    Draw_ResetClipping();
+    if (s.scrolls())
     {
+        const int top    = static_cast<int>(s.resultsTop);
+        const int offset = static_cast<int>(search.resultScroll * 8.f * (s.track - s.thumb) / (n - s.visible) + .5f);
+        VR_MenuScrollbarState(search.barDrag ? 2 : s.onBar(m_mousex, m_mousey) ? 1 : 0, top, top + s.track * 8);
+        M_DrawTextBox(scrollbarSpot() - 4, top + offset - 4, 0, s.thumb - 1);
         char more[32];
         q_snprintf(more,
                    sizeof(more),
@@ -1485,7 +1561,17 @@ void searchMove(int dx, int dy)
     }
 }
 
-void searchKey(int key)
+bool searchCombo(const SearchLayout& s, int r)
+{
+    const Item* item = searchControl(r);
+    if (!item || !opensDropDown(*item))
+        return false;
+    if (!lockedItem(*item))
+        openDropDown(*item, r, searchControlX(s), static_cast<int>(searchCardY(s, r) + 4.f), static_cast<int>(s.right));
+    return true;
+}
+
+void searchKey(int key, bool repeat = false)
 {
     const SearchLayout s = searchPageLayout();
     switch (key)
@@ -1506,6 +1592,15 @@ void searchKey(int key)
             change(*item, key == K_LEFTARROW ? -1 : 1);
             return;
         }
+    }
+    if (search.focusResult >= 0 && search.focusResult < static_cast<int>(search.results.size()) &&
+        (favoriteKey(key) || key == K_DEL))
+    {
+        const int r = search.focusResult;
+        if (!repeat)
+            if (const auto* item = searchSource(r))
+                shortcutAction(*item, favoriteKey(key), key == K_DEL, search.index[search.results[r].entry].page);
+        return;
     }
     if (searchEditKey(key))
     {
@@ -1531,6 +1626,7 @@ void searchKey(int key)
             return;
         case K_MWHEELUP:
         case K_MWHEELDOWN:
+            search.focusResult = -1;
             search.resultScroll += (key == K_MWHEELUP ? -1 : 1) * q_max(1, menuui::wheelRows(search.visibleResults));
             searchScrollTo(-1);
             return;
@@ -1548,7 +1644,8 @@ void searchKey(int key)
                 openRecent(search.focusRecent);
                 return;
             }
-            openResult(search.focusResult >= 0 ? search.focusResult : 0);
+            if (!searchCombo(s, search.focusResult))
+                openResult(search.focusResult >= 0 ? search.focusResult : 0);
             return;
         case K_ABUTTON:
             if (search.focusFilter >= 0)
@@ -1562,10 +1659,17 @@ void searchKey(int key)
             }
             else if (search.focusResult >= 0)
             {
-                openResult(search.focusResult);
+                if (!searchCombo(s, search.focusResult))
+                    openResult(search.focusResult);
             }
             return;
         case K_MOUSE1:
+            if (s.onBar(m_mousex, m_mousey))
+            {
+                search.barDrag = true;
+                searchScrollBar(s, m_mousey);
+                return;
+            }
             if (textedit::mouseDown(search.query, search.edit, searchMaxQuery, m_mousex, m_mousey))
             {
                 search.focusResult = search.focusRecent = search.focusFilter = -1; // (the box's: Left and Right its caret's)
@@ -1596,10 +1700,21 @@ void searchKey(int key)
                     return;
                 }
                 const int vx = searchControlX(s);
+                if (m_mousey < searchCardY(s, r) + 15.f && !repeat)
+                {
+                    if (const auto* item = searchSource(r))
+                        if (shortcutAction(*item,
+                                           za::fabs(m_mousex - (vx - 9.f)) <= 6.f,
+                                           za::fabs(m_mousex - (s.split + 10.f)) <= 6.f,
+                                           search.index[search.results[r].entry].page))
+                            return;
+                }
                 if (m_mousex >= vx - 3 && m_mousey < searchCardY(s, r) + 15.f)
                 {
                     if (const Item* item = searchControl(r))
                     {
+                        if (searchCombo(s, r))
+                            return;
                         if (item->kind == Item::Slider || classicBar(*item))
                         {
                             search.drag = r;
@@ -1622,6 +1737,12 @@ void searchMouse(float x, float y)
 {
     textedit::mouseMove(search.query, search.edit, searchMaxQuery, x); // (a drag in the box: its selection)
     const SearchLayout s = searchPageLayout();
+    if (search.barDrag && Key_Seat()->down[K_MOUSE1])
+    {
+        searchScrollBar(s, y);
+        return;
+    }
+    search.barDrag = false;
     if (search.drag >= 0 && Key_Seat()->down[K_MOUSE1])
     {
         if (const Item* item = searchControl(search.drag))

@@ -7023,8 +7023,7 @@ void M_Draw (void)
 		return;
 	was = VR_MenuDrawSelect ();
 	M_DrawPanel ();
-	if (!VR_MenuPreview ())
-		VR_MenuDrawFlatFrame (); // QVR: the flat screen's VR menu panel's frame and corner handles, on the window (out of its viewport)
+	VR_MenuDrawFlatFrame (); // QVR: the flat screen's VR menu panel's frame and corner handles, on the window (out of its viewport)
 	if (VR_MenuDrawRestore (was))
 		M_RefreshBounds ();
 }

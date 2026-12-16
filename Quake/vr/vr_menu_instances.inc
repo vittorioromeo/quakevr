@@ -789,6 +789,18 @@ void qvr::menu::openSearch()
     openSearchPage();
 }
 
+int qvr::menu::favoriteCount()
+{
+    loadShortcuts();
+    if (menuPages.resolvedFavorites < 0)
+    {
+        // Resolve only the saved pages, once per profile or pin change.
+        menuPages.resolvedFavorites = 0;
+        (void)items(pageIndex(pageFavorites));
+    }
+    return menuPages.resolvedFavorites;
+}
+
 void qvr::menu::openFavorites()
 {
     const int target = pageIndex(pageFavorites);

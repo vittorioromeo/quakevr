@@ -10,7 +10,9 @@ void loadShortcuts()
 {
     if (!com_gamedir[0] || menuPages.profile == com_gamedir)
         return;
-    menuPages.profile = com_gamedir;
+    menuPages.profile                        = com_gamedir;
+    menuPages.resolvedFavorites              = -1;
+    menuPages.done[pageIndex(pageFavorites)] = false;
     menuPages.favorites.clear();
     menuPages.edits.clear();
     menuPages.visits.clear();
@@ -24,6 +26,15 @@ void loadShortcuts()
             line.removeSuffix(1);
         if (line.size() < 3 || line[1] != ' ')
             return;
+        if (line[0] == 'F')
+        {
+            const auto bar = line.find('|');
+            if (bar == za::StringView::nPos || bar <= 2 || bar + 1 >= line.size())
+                return;
+            const int page = menu::pageByTitle(line.substrByPosLen(bar + 1));
+            if (page < 0 || shortcutList(page) || page == pageIndex(pageChanged) || page == pageIndex(pageShortcuts))
+                return;
+        }
         auto& list = line[0] == 'F' ? menuPages.favorites : line[0] == 'E' ? menuPages.edits : menuPages.visits;
         if ((line[0] == 'F' || (line[0] == 'E' && list.size() < 30) || (line[0] == 'P' && list.size() < 8)) &&
             line.size() < 512)
@@ -78,20 +89,40 @@ za::String settingKey(const char* name)
     return za::String{name};
 }
 
-void rememberShortcut(ShortcutNames& list, const char* name, int limit, bool toggle = false)
+// Count and stars use the same resolved rows. A stale key must not hide a
+// new pin for the same cvar on a different page.
+bool pinnedSetting(const char* name)
+{
+    if (menuPages.resolvedFavorites >= 0)
+    {
+        const auto& rows = menuPages.built[pageIndex(pageFavorites)];
+        return za::anyOf(rows.begin(), rows.end(), [&](const Item& row) {
+            return row.cvar && !ZA_STRCMP(row.cvar->name, name);
+        });
+    }
+    return za::anyOf(menuPages.favorites.begin(), menuPages.favorites.end(), [&](const za::String& key) {
+        return shortcutName(key) == name;
+    });
+}
+
+void rememberShortcut(ShortcutNames& list, const char* name, int limit, bool toggle = false, int source = -1)
 {
     loadShortcuts();
     if (!toggle && !list.empty() && shortcutName(list[0]) == name &&
         (&list == &menuPages.visits || list[0].size() > ZA_STRLEN(name)))
         return;
-    bool found = za::anyOf(list.begin(), list.end(), [&](const za::String& key) { return shortcutName(key) == name; });
+    const bool    found = toggle && pinnedSetting(name);
     ShortcutNames next;
     if (!toggle || !found)
-        next.pushBack(&list == &menuPages.visits ? za::String{name} : settingKey(name));
+        next.pushBack(&list == &menuPages.visits ? za::String{name}
+                      : source >= 0              ? za::String{name} + "|" + pages[source].title
+                                                 : settingKey(name));
     for (const auto& key : list)
         if (shortcutName(key) != name && static_cast<int>(next.size()) < limit)
             next.pushBack(key);
     list = ZA_MOVE(next);
+    if (&list == &menuPages.favorites)
+        menuPages.resolvedFavorites = -1;
     saveShortcuts();
 }
 
@@ -99,13 +130,6 @@ bool canFavorite(const Item& item)
 {
     return item.cvar && item.cvar != &vr_menu_level && item.kind != Item::Action && item.kind != Item::Header &&
            !slotValue(*item.cvar);
-}
-
-bool favorite(const Item& item)
-{
-    return za::anyOf(menuPages.favorites.begin(), menuPages.favorites.end(), [&](const za::String& key) {
-        return shortcutName(key) == item.cvar->name;
-    });
 }
 
 // Only explicit edits reach this function. Do not monitor cvar callbacks, config loads or temporary engine overrides.
