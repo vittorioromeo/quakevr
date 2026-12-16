@@ -115,6 +115,7 @@ bool damp(edict_t* ent, const glm::vec3& relativeTo, float keep, float keepSpin,
 // Whether the Box3D body of prop `num` is awake now (doorgrab5: a door's settled pieces must sleep; `vr_geomoddoors`
 // lists the ones that do not).
 [[nodiscard]] bool propAwake(int num);
+void               wakeIn(const glm::vec3& lo, const glm::vec3& hi);
 // The give-way rule asked directly (the tests; vr_box3d_standing.cpp noteHeldUp): `player`'s pass window opened (for
 // vr_box3d_giveway_pass seconds from now) or shut (a number past the clients': until the next server frame), whether
 // he is let by solid prop `num` now (a broken door's solid piece no player has by a hand's hold), and whether solid

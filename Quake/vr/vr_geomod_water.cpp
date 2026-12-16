@@ -52,9 +52,10 @@ using brushes::detail::Winding;
 constexpr double cell    = 8.0; // the grid's cell (units)
 constexpr double quarter = 2.0; // a cell's eight quarters' middles: this far from its own, each way (slivers)
 
-constexpr int    maxCells   = 40000; // the most cells flooded (a flood past it stops there: 20M cubic units)
-constexpr double below      = 0.05;  // the surface's outline taken this far under it
-constexpr double jobWaitMax = 0.25;  // a working out no worker took this long (seconds) is run on the main thread
+constexpr int    maxCells    = 96000; // the most cells flooded (carved + air rooms)
+constexpr int    maxAirCells = 48000; // per-breach cap when flooding into compiled air (CONTENTS_EMPTY)
+constexpr double below       = 0.05;  // the surface's outline taken this far under it
+constexpr double jobWaitMax  = 0.25;  // a working out no worker took this long (seconds) is run on the main thread
 
 struct Cell
 {
@@ -63,6 +64,8 @@ struct Cell
     // (geomodwater3) A lid: a carved cell over the liquid's top that is its surface (a floor whose underside was the
     // liquid's top, opened from above): nothing in it the liquid's (over the surface), only the surface drawn there.
     bool lid = false;
+    // Flooded cell in compiled air (CONTENTS_EMPTY) rather than a carved solid box: meshed via 2D greedy quads.
+    bool air = false;
 };
 
 // A world piece (a promoted brush's part, vr_geomod.cpp) as the cells' test meets it.
@@ -729,6 +732,13 @@ void subtract(za::Vector<Winding>& frags, const za::Vector<glm::dvec4>& planes)
     return false;
 }
 
+[[nodiscard]] glm::ivec3 cellAt(za::U64 key)
+{
+    return glm::ivec3{static_cast<int>((key >> 32) & 0xffff) - 32768,
+                      static_cast<int>((key >> 16) & 0xffff) - 32768,
+                      static_cast<int>(key & 0xffff) - 32768};
+}
+
 void makeSurfaces(Job& j)
 {
     j.surfaces.clear();
@@ -738,7 +748,10 @@ void makeSurfaces(Job& j)
         bool used[2]{};
         for (const auto& kv : j.cells)
         {
-            used[kv.second.lid ? 1 : 0] |= kv.second.source == si;
+            if (!kv.second.air)
+            {
+                used[kv.second.lid ? 1 : 0] |= kv.second.source == si;
+            }
         }
         // The flooded cells' surface (the carved section just under it), then (geomodwater3) the lids' (the carved
         // section just over it: a floor's crater down to the liquid's top).
@@ -937,6 +950,96 @@ void makeSurfaces(Job& j)
             }
         }
     }
+    // Greedy 2D rectangle meshing for flooded cells in compiled air (CONTENTS_EMPTY):
+    // emit one merged horizontal sheet per exposed top layer of each source.
+    for (za::SizeT si = 0; si < j.sources.size(); ++si)
+    {
+        const double                                              level = j.sources[si].level;
+        ankerl::unordered_dense::map<int, za::Vector<glm::ivec2>> slices;
+        for (const auto& kv : j.cells)
+        {
+            if (!kv.second.air || kv.second.source != si)
+            {
+                continue;
+            }
+            const glm::ivec3 c  = cellAt(kv.first);
+            const auto       up = j.cells.find(keyOf(c.x, c.y, c.z + 1));
+            if (up != j.cells.end() && j.sources[up->second.source].contents == j.sources[si].contents)
+            {
+                continue;
+            }
+            slices[c.z].pushBack(glm::ivec2{c.x, c.y});
+        }
+        for (auto& skv : slices)
+        {
+            const int               cz   = skv.first;
+            const double            surf = za::min((cz + 1) * cell, level);
+            za::Vector<glm::ivec2>& pts  = skv.second;
+            int                     x0 = pts[0].x, x1 = pts[0].x, y0 = pts[0].y, y1 = pts[0].y;
+            for (const glm::ivec2& p : pts)
+            {
+                x0 = za::min(x0, p.x);
+                x1 = za::max(x1, p.x);
+                y0 = za::min(y0, p.y);
+                y1 = za::max(y1, p.y);
+            }
+            const int w = x1 - x0 + 1, h = y1 - y0 + 1;
+            if (w <= 0 || h <= 0 || static_cast<za::SizeT>(w) * static_cast<za::SizeT>(h) > 262144)
+            {
+                continue;
+            }
+            za::Vector<za::U8> occ(static_cast<za::SizeT>(w) * static_cast<za::SizeT>(h), 0);
+            for (const glm::ivec2& p : pts)
+            {
+                occ[static_cast<za::SizeT>(p.y - y0) * static_cast<za::SizeT>(w) + static_cast<za::SizeT>(p.x - x0)] = 1;
+            }
+            for (int ry = 0; ry < h; ++ry)
+            {
+                for (int rx = 0; rx < w; ++rx)
+                {
+                    if (!occ[static_cast<za::SizeT>(ry) * static_cast<za::SizeT>(w) + static_cast<za::SizeT>(rx)])
+                    {
+                        continue;
+                    }
+                    int rw = 1;
+                    while (rx + rw < w &&
+                           occ[static_cast<za::SizeT>(ry) * static_cast<za::SizeT>(w) + static_cast<za::SizeT>(rx + rw)])
+                    {
+                        ++rw;
+                    }
+                    int rh = 1;
+                    while (ry + rh < h)
+                    {
+                        bool rowOk = true;
+                        for (int k = 0; k < rw; ++k)
+                        {
+                            if (!occ[static_cast<za::SizeT>(ry + rh) * static_cast<za::SizeT>(w) + static_cast<za::SizeT>(rx + k)])
+                            {
+                                rowOk = false;
+                                break;
+                            }
+                        }
+                        if (!rowOk)
+                        {
+                            break;
+                        }
+                        ++rh;
+                    }
+                    for (int dy = 0; dy < rh; ++dy)
+                    {
+                        for (int dx = 0; dx < rw; ++dx)
+                        {
+                            occ[static_cast<za::SizeT>(ry + dy) * static_cast<za::SizeT>(w) + static_cast<za::SizeT>(rx + dx)] = 0;
+                        }
+                    }
+                    Surface s;
+                    s.w = rect((x0 + rx) * cell, (y0 + ry) * cell, (x0 + rx + rw) * cell, (y0 + ry + rh) * cell, surf);
+                    s.key = keyOf(x0 + rx, y0 + ry, cz);
+                    j.surfaces.pushBack(ZA_MOVE(s));
+                }
+            }
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -950,13 +1053,6 @@ void makeSurfaces(Job& j)
     x *= 0xc4ceb9fe1a85ec53ull;
     x ^= x >> 33;
     return static_cast<za::U32>(x);
-}
-
-[[nodiscard]] glm::ivec3 cellAt(za::U64 key)
-{
-    return glm::ivec3{static_cast<int>((key >> 32) & 0xffff) - 32768,
-                      static_cast<int>((key >> 16) & 0xffff) - 32768,
-                      static_cast<int>(key & 0xffff) - 32768};
 }
 
 // The floods from the job's lists alone (on the pool). A breach: a carved cell next to a liquid below its surface;
@@ -1115,9 +1211,15 @@ void solve(Job& j)
         }
     }
     // Each breach's flood (a breach another's flood reached: its).
-    za::Vector<glm::ivec3>                        comp, kept;
-    za::Vector<za::U64>                           compSeeds;
-    ankerl::unordered_dense::map<za::U64, za::U8> member;
+    struct AirSeed
+    {
+        glm::ivec3 c{0};
+        int        capZ = 0;
+        int        src  = 0;
+    };
+    za::Vector<AirSeed>    allAirSeeds;
+    za::Vector<glm::ivec3> comp;
+    za::Vector<za::U64>    compSeeds;
     for (const Seed& s : seeds)
     {
         if (tested[s.key] != 4)
@@ -1133,6 +1235,7 @@ void solve(Job& j)
         compSeeds.pushBack(s.key);
         double     lip = level;
         glm::dvec3 lipAt{0.0}, lipDir{0.0};
+        const int  levelCell = static_cast<int>(za::floor((level - 0.01) / cell));
         for (za::SizeT qi = 0; qi < comp.size() && j.cells.size() + comp.size() < static_cast<za::SizeT>(maxCells); ++qi)
         {
             const glm::ivec3 c = comp[qi];
@@ -1151,7 +1254,7 @@ void solve(Job& j)
                 if (t == 0)
                 {
                     const int cc = compiledAt(world, m);
-                    t            = openIn(j, m, cc) ? 2 : cc == CONTENTS_EMPTY ? 3 : 1;
+                    t            = openIn(j, m, cc) ? 2 : (cc == CONTENTS_EMPTY && !inPiece(j.pieces, m)) ? 3 : 1;
                     tested[key]  = t;
                     if (t == 2)
                     {
@@ -1170,7 +1273,9 @@ void solve(Job& j)
                 {
                     continue;
                 }
-                // The map's own air: the opening's bottom (this cell's floor; its top, for air above it).
+                // The map's own air: record spill entry and track lip for spill FX.
+                const int cap = za::min(levelCell, n == 5 ? d.z : c.z);
+                allAirSeeds.pushBack(AirSeed{d, cap, s.source});
                 const double z = (n == 4 ? c.z + 1 : c.z) * cell;
                 if (z < lip - 0.01)
                 {
@@ -1181,46 +1286,10 @@ void solve(Job& j)
                 }
             }
         }
-        int src = s.source;
+        const int src = s.source;
         if (lip < level - 0.01)
         {
-            // Past the lip nothing fills: the cells under it joined to a breach under it.
-            src = sourceAt(j, middleOf(s.c), source.contents, lip, &source);
-            member.clear();
-            for (const glm::ivec3& c : comp)
-            {
-                member[keyOf(c.x, c.y, c.z)] = 1;
-            }
-            kept.clear();
-            za::Vector<za::U64> under;
-            for (const za::U64 k : compSeeds)
-            {
-                const glm::ivec3 c = cellAt(k);
-                if (middleOf(c).z < lip)
-                {
-                    member[k] = 2;
-                    kept.pushBack(c);
-                    under.pushBack(k);
-                }
-            }
-            for (za::SizeT qi = 0; qi < kept.size(); ++qi)
-            {
-                const glm::ivec3 c = kept[qi];
-                for (int n = 0; n < 6; ++n)
-                {
-                    glm::ivec3 d = c;
-                    d[n >> 1] += (n & 1) ? -1 : 1;
-                    const auto it = member.find(keyOf(d.x, d.y, d.z));
-                    if (it != member.end() && it->second == 1 && middleOf(d).z < lip)
-                    {
-                        it->second = 2;
-                        kept.pushBack(d);
-                    }
-                }
-            }
-            comp      = ZA_MOVE(kept);
-            compSeeds = ZA_MOVE(under);
-            j.spills.pushBack(Spill{static_cast<za::U16>(src), lipAt, lipDir}); // (spilling with nothing under it too)
+            j.spills.pushBack(Spill{static_cast<za::U16>(src), lipAt, lipDir});
         }
         for (const glm::ivec3& c : comp)
         {
@@ -1233,6 +1302,156 @@ void solve(Job& j)
         for (const za::U64 k : compSeeds)
         {
             j.breach.pushBack(k);
+        }
+    }
+    // Step 1: Unified FIFO lowest-Z-first gravity propagation into compiled air (CONTENTS_EMPTY).
+    // Merges all breaches into one connected pass so higher holes supersede lower ones with one clean surface,
+    // and FIFO expansion spreads smoothly without DFS striping when hitting the cell budget.
+    if (!allAirSeeds.empty() && j.cells.size() < static_cast<za::SizeT>(maxCells))
+    {
+        struct Bucket
+        {
+            za::Vector<glm::ivec3> q;
+            za::SizeT              head = 0;
+        };
+        struct AirState
+        {
+            int cap = 0;
+            int src = 0;
+        };
+        const int budget = za::min(maxAirCells, maxCells - static_cast<int>(j.cells.size()));
+        ankerl::unordered_dense::map<za::U64, AirState> airState;
+        ankerl::unordered_dense::map<int, Bucket>       buckets;
+        int                                             minZ = 1 << 20, maxZ = -(1 << 20);
+        const auto                                      pushAir = [&](const glm::ivec3& c, int cap, int baseSrc)
+        {
+            if (c.z > cap)
+            {
+                return;
+            }
+            const za::U64 k   = keyOf(c.x, c.y, c.z);
+            const auto    cit = j.cells.find(k);
+            if (cit != j.cells.end() && !cit->second.air)
+            {
+                return;
+            }
+            const auto it = airState.find(k);
+            if (it != airState.end() && it->second.cap >= cap)
+            {
+                return;
+            }
+            airState[k] = AirState{cap, baseSrc};
+            buckets[c.z].q.pushBack(c);
+            minZ = za::min(minZ, c.z);
+            maxZ = za::max(maxZ, c.z);
+        };
+        for (const AirSeed& as : allAirSeeds)
+        {
+            pushAir(as.c, as.capZ, as.src);
+        }
+        int airCount = 0;
+        int curZ     = minZ;
+        while (airCount < budget)
+        {
+            while (curZ <= maxZ)
+            {
+                const auto bit = buckets.find(curZ);
+                if (bit != buckets.end() && bit->second.head < bit->second.q.size())
+                {
+                    break;
+                }
+                ++curZ;
+            }
+            if (curZ > maxZ)
+            {
+                break;
+            }
+            Bucket&          b   = buckets[curZ];
+            const glm::ivec3 c   = b.q[b.head++];
+            const za::U64    k   = keyOf(c.x, c.y, c.z);
+            const auto       sit = airState.find(k);
+            if (sit == airState.end())
+            {
+                continue;
+            }
+            const int     cap      = sit->second.cap;
+            const int     baseSrc  = sit->second.src;
+            const Source& base     = j.sources[static_cast<za::SizeT>(baseSrc)];
+            const double  airLevel = za::min((cap + 1) * cell, base.level);
+            const int     airSrc   = za::fabs(airLevel - base.level) < 0.01
+                                         ? baseSrc
+                                         : sourceAt(j, middleOf(c), base.contents, airLevel, &base);
+            const auto    existing = j.cells.find(k);
+            if (existing == j.cells.end())
+            {
+                Cell fc;
+                fc.source  = static_cast<za::U16>(airSrc);
+                fc.air     = true;
+                j.cells[k] = fc;
+                ++airCount;
+                j.lo = glm::min(j.lo, glm::dvec3{c} * cell);
+                j.hi = glm::max(j.hi, (glm::dvec3{c} + 1.0) * cell);
+            }
+            else if (existing->second.air)
+            {
+                existing->second.source = static_cast<za::U16>(airSrc);
+            }
+            for (int n = 0; n < 6; ++n)
+            {
+                glm::ivec3 d = c;
+                d[n >> 1] += (n & 1) ? -1 : 1;
+                if (d.z > cap)
+                {
+                    continue;
+                }
+                const za::U64 dk  = keyOf(d.x, d.y, d.z);
+                const auto    cit = j.cells.find(dk);
+                if (cit != j.cells.end() && !cit->second.air)
+                {
+                    continue;
+                }
+                const auto dit = airState.find(dk);
+                if (dit != airState.end() && dit->second.cap >= cap)
+                {
+                    continue;
+                }
+                const glm::dvec3 dm = middleOf(d);
+                const int        cc = compiledAt(world, dm);
+                const bool       ok = (cc == CONTENTS_EMPTY && !inPiece(j.pieces, dm)) || openIn(j, dm, cc);
+                if (!ok)
+                {
+                    continue;
+                }
+                pushAir(d, cap, baseSrc);
+                if (d.z < curZ)
+                {
+                    curZ = d.z;
+                }
+            }
+        }
+        // Align carved breach cells directly adjacent to an air flood whose surface is lower,
+        // preventing a floating water shelf inside the hole above the flooded room.
+        for (auto& kv : j.cells)
+        {
+            if (kv.second.air || kv.second.lid)
+            {
+                continue;
+            }
+            const glm::ivec3 c    = cellAt(kv.first);
+            double           lvl  = j.sources[kv.second.source].level;
+            za::U16          best = kv.second.source;
+            for (int n = 0; n < 6; ++n)
+            {
+                glm::ivec3 d = c;
+                d[n >> 1] += (n & 1) ? -1 : 1;
+                const auto it = j.cells.find(keyOf(d.x, d.y, d.z));
+                if (it != j.cells.end() && it->second.air && j.sources[it->second.source].level < lvl - 0.01)
+                {
+                    lvl  = j.sources[it->second.source].level;
+                    best = it->second.source;
+                }
+            }
+            kv.second.source = best;
         }
     }
     // (geoflood) The slivers along a liquid: flooded as it, unless a carved cell beside one is not (dry, or held lower
@@ -1483,14 +1702,20 @@ void apply(Job& j)
         s.rise        = it != state.cells.end() ? it->second.rise : 0;
     }
     state.modelsStale = true;
-    state.world       = j.world;
-    state.version     = j.version;
-    state.serial      = j.serial;
-    state.boxes       = j.boxCount;
-    state.st.floods   = j.floods;
-    state.st.cells    = static_cast<int>(state.cells.size());
-    state.st.polys    = static_cast<int>(state.surfaces.size());
-    state.st.hash     = j.hash;
+    if (!state.cells.empty())
+    {
+        state.wakePending = true;
+        state.wakeLo      = state.lo;
+        state.wakeHi      = state.hi;
+    }
+    state.world     = j.world;
+    state.version   = j.version;
+    state.serial    = j.serial;
+    state.boxes     = j.boxCount;
+    state.st.floods = j.floods;
+    state.st.cells  = static_cast<int>(state.cells.size());
+    state.st.polys  = static_cast<int>(state.surfaces.size());
+    state.st.hash   = j.hash;
     state.st.builds++;
     state.st.jobMs    = j.ms;
     state.st.ms       = state.gatherMs + (Sys_DoubleTime() - t0) * 1000.0;
@@ -1649,7 +1874,7 @@ bool crossing(const qmodel_t*   world,
         // Only a carved crossing: a flooded crater, or the lid opened over an existing pool. Validate
         // both sides against the live world so neither a roof nor the wall beside it makes a splash.
         const glm::dvec3 dz{0.0, 0.0, below};
-        if ((compiledAt(state.world, p - dz) == CONTENTS_SOLID || compiledAt(state.world, p + dz) == CONTENTS_SOLID) &&
+        if (!worldtrace::isLiquid(compiledAt(state.world, p - dz)) &&
             worldtrace::isLiquid(contentsAt(glm::vec3{p - dz})) && contentsAt(glm::vec3{p + dz}) == CONTENTS_EMPTY)
         {
             fraction = t;

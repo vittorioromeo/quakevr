@@ -65,8 +65,10 @@ struct Scene
     za::Vector<Surface> surfaces;
     // A view which uploads surfaces supplies cleanup for the same map-reset point.
     void (*releaseModels)() = nullptr;
-    int  modelCount         = 0;
-    bool modelsStale        = false;
+    int        modelCount   = 0;
+    bool       modelsStale  = false;
+    bool       wakePending  = false;
+    glm::dvec3 wakeLo{0.0}, wakeHi{0.0};
 };
 
 // The solved surfaces and their disposable render slots share a map lifetime.

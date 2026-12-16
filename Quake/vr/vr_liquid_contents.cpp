@@ -50,9 +50,9 @@ extern "C" int VR_LiquidContents(qmodel_t* model, const float* point, int conten
     {
         return VR_NoLiquidEffects(model, point) ? CONTENTS_EMPTY : contents;
     }
-    if (contents == CONTENTS_SOLID && model)
+    if ((contents == CONTENTS_SOLID || contents == CONTENTS_EMPTY) && model)
     {
-        return qvr::geomodwater::contents(point, contents); // (a view in a flooded crater: its leaf solid as compiled)
+        return qvr::geomodwater::contents(point, contents); // (flooded crater or flooded air room)
     }
     return contents;
 }

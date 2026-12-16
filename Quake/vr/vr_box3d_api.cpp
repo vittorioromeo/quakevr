@@ -1004,6 +1004,29 @@ bool damp(edict_t* ent, const glm::vec3& relativeTo, float keep, float keepSpin,
     return true;
 }
 
+void wakeIn(const glm::vec3& lo, const glm::vec3& hi)
+{
+    if (!world)
+    {
+        return;
+    }
+    const glm::vec3 pad{32.f};
+    const glm::vec3 a = lo - pad, b = hi + pad;
+    for (auto& s : world->slots)
+    {
+        if (!b3Body_IsValid(s.body) || b3Body_IsAwake(s.body))
+        {
+            continue;
+        }
+        const glm::vec3 p = world->toU(b3Body_GetPosition(s.body));
+        if (p.x >= a.x && p.x <= b.x && p.y >= a.y && p.y <= b.y && p.z >= a.z && p.z <= b.z)
+        {
+            b3Body_SetAwake(s.body, true);
+            s.asleep = false;
+        }
+    }
+}
+
 float propMass(edict_t* ent)
 {
     qmodel_t* model = ent && !ent->free ? modelOf(ent) : nullptr;

@@ -1,0 +1,13 @@
+# liquid_propagation: 8-bay lab for testing Terraria/Minecraft-style liquid propagation with world destruction.
+title Liquid Propagation Lab
+map vrliquidtest
+god
+notarget
+cvar vr_geomod 1
+cvar vr_geomod_explosions 1
+cvar vr_geomod_doors 1
+cvar vr_geomod_protect 1
+cvar vr_geomod_insides 1
+give "Rocket Launcher" main
+cmd give r 100
+hint 8 liquid-destruction bays (4 North, 4 South). Tools & dynamite are around spawn; climb the catwalks for top-down views. Hit RESET LAB to reload.

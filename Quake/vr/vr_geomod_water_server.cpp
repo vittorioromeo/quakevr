@@ -1,5 +1,6 @@
 #include "vr_geomod_water_internal.hpp"
 #include "vr_blastcarve.hpp"
+#include "vr_box3d.hpp"
 #include "cmd.h"
 #include "host.h"
 #include "vr_trace_server.hpp"
@@ -47,7 +48,12 @@ void serverFrame()
     if (!sv.active)
         return;
     updateFloods(blastcarve::pending() > 0);
-    Scene&           state   = scene();
+    Scene& state = scene();
+    if (state.wakePending)
+    {
+        state.wakePending = false;
+        box3d::wakeIn(glm::vec3{state.wakeLo}, glm::vec3{state.wakeHi});
+    }
     constexpr double fxEvery = 0.2;
     const double     now     = realtime;
     for (SpillFx& f : state.spills)
