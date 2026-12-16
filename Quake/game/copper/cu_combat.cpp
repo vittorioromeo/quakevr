@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "decls/copper_cu.h"
+#include "decls/combat.h"
 #include "decls/frikbot.h"
 #include "decls/vr.h"
 #include "gview/copper/cu_combat.h"
@@ -1092,7 +1093,7 @@ void cu_T_RadiusDamage (Ent cu_inflictor, Ent cu_attacker, float cu_damage, Ent 
 			{
 				F (OFS_RETURN) = qc::cu_CanDamage (game::self (), Ent (cu_head), E (cu_inflictor)->origin);
 			}
-			if (t0 && F (OFS_RETURN))
+			if (t0 && F (OFS_RETURN) && qc::blastTraceClear (cu_inflictor, Ent (cu_head), cu_damage))
 			{
 				// cu_T_Damage (cu_head, cu_inflictor, cu_attacker, cu_points, cu_dmgtype);
 				qc::cu_T_Damage (Ent (cu_head), cu_inflictor, cu_attacker, cu_points, cu_dmgtype);

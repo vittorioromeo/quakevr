@@ -26,6 +26,7 @@ float VR_Hit_Hitscan ();
 float VR_Melee_CapDamage (float, float);
 void VR_Hit_End ();
 float CanDamage (game::Ent, game::Ent, game::Ent);
+bool blastTraceClear (game::Ent, game::Ent, float);
 void Killed (game::Ent, game::Ent);
 float VR_Corpse_Parts (game::Ent);
 float VR_Corpse_Health ();

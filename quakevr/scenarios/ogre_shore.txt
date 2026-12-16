@@ -1,0 +1,8 @@
+title An ogre in the test hall pool
+map vrtesthall
+start 180 -145 24 0
+god
+notarget
+cvar vr_enemy_liquid_damage 1
+spawn monster_ogre 248 0
+hint Look across the pool at the steps. The idle ogre should climb until it can breathe. Toggle notarget to let it chase you and watch its grenades in the pool.

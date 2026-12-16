@@ -5184,7 +5184,7 @@ QVR_CVAR(vr_autosave_safe_alerted, "1", CVAR_ARCHIVE) // not while a living mons
 QVR_CVAR(vr_autosave_safe_radius, "600", CVAR_ARCHIVE) // not while a living monster you can see (or that sees you) is within this many units (0: off)
 QVR_CVAR(vr_autosave_safe_health, "40", CVAR_ARCHIVE) // not while your health is below this percent of its maximum (0: off); the longest wait doesn't end this one
 QVR_CVAR(vr_autosave_safe_maxdelay, "60", CVAR_ARCHIVE) // seconds an autosave due waits for the monsters (alerted, near) before it is made anyway (a monster stuck hunting you); 0: waits as long as it takes
-QVR_CVAR(vr_death_menu, "1", CVAR_ARCHIVE)           // single player, dead: the death menu (Respawn, Restart the Level, the autosaves newest first) opens after vr_death_menu_delay seconds (menu.c M_Autosaves)
+QVR_CVAR(vr_death_menu, "2", CVAR_ARCHIVE)           // single player death menu: 0 disabled, 1 automatic after vr_death_menu_delay, 2 on request
 QVR_CVAR(vr_death_menu_delay, "5", CVAR_ARCHIVE)     // seconds dead before the death menu opens (the author's 5, 2026-10-23; was 2)
 
 QVR_CVAR(vr_mg_world_test, "0", CVAR_NONE) // Debug > Tests: 1 report authored native fog; 2 environment acceptance with a destructive e5m1 barrel test

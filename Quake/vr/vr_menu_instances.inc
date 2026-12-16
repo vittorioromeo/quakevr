@@ -4062,7 +4062,7 @@ int qvr::menu::breadcrumbs(Crumb* out, int max)
             add("Save", -1, m_save);
             break;
         case m_autosaves:
-            add("Load Autosave", -1, m_autosaves);
+            add(M_Autosaves_Filterable() ? "Load Autosave" : "Death Options", -1, m_autosaves);
             break; // (the main menu's row: menunav4, his item 7)
         case m_skill:
             add("Difficulty", -1, m_skill);

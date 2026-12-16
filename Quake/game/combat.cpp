@@ -4,6 +4,7 @@
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "vr/vr_blastcarve.hpp" // (the explosions' world carve: qvr::blastcarve::blast)
 #include "decls/combat.h"
+#include "vr/vr_hull.hpp"
 #include "decls/base.h"
 #include "decls/dwell.h"
 #include "decls/frikbot.h"
@@ -8092,6 +8093,23 @@ void VR_ExplosionRumble (glm::vec3 xOrigin, float xPower)
 }
 
 // combat.qc:3679
+// Immediately after a successful line check. Quake can leave solid with
+// fraction 1, so a blast embedded in a carved shell can see through cover.
+// Verify that exceptional path from the same exposed sample back to the source.
+bool blastTraceClear (Ent inflictor, Ent victim, float damage)
+{
+	QCPP_VM ();
+	if (!G->trace_startsolid && !G->trace_allsolid)
+		return true;
+	const glm::vec3 source = inflictor->origin;
+	const glm::vec3 reach (damage + 40.f);
+	if (!qvr::hull::carvedReach (source - reach, source + reach))
+		return true;
+	const glm::vec3 sample = G->trace_endpos;
+	bi::traceline (sample, source, G->TRUE_, victim);
+	return G->trace_fraction == 1.f && !G->trace_startsolid && !G->trace_allsolid;
+}
+
 void T_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ignore)
 {
 	QVR_TRACY_SCOPE (tracyZone, "game: T_RadiusDamage");
@@ -8178,6 +8196,8 @@ void T_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ignore)
 				{
 					// if(CanDamage(head, inflictor))
 					t0 = qc::CanDamage (game::self (), Ent (head), inflictor) != 0.0f;
+					if (t0)
+						t0 = blastTraceClear (inflictor, Ent (head), damage);
 					if (QI (t0))
 					{
 						// VR_Hit_BeginAs(QVR_HITKIND_SPLASH, FALSE);

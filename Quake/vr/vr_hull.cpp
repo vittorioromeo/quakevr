@@ -45,6 +45,7 @@
 #include "vr_api_phys.h"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_hull.hpp"
+#include "cvars/vr_cvars_enemy.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_misc_l.hpp"
@@ -7862,6 +7863,24 @@ static constexpr int   fieldListSpace = 64;
 // along it or away from it is taken, so one already near is never stuck; the chase picks another way round (SV_NewChaseDir).
 extern "C" int VR_MonsterAvoidsField(edict_t* ent, const float* from, const float* to)
 {
+    // Voluntary land steps only. Do not prevent entering shallow water,
+    // leaving water, or being shoved or falling into it.
+    if (qvr::vr_enemy_liquid_damage.value &&
+        (static_cast<int>(ent->v.flags) & (FL_MONSTER | FL_FLY | FL_SWIM)) == FL_MONSTER && ent->v.health > 0.f &&
+        static_cast<int>(ent->v.movetype) == MOVETYPE_STEP)
+    {
+        const float eye = ent->v.view_ofs[2] > 0.f ? ent->v.view_ofs[2]
+                                                   : ent->v.mins[2] + .75f * (ent->v.maxs[2] - ent->v.mins[2]);
+        vec3_t      p{to[0], to[1], to[2] + eye};
+        if (SV_PointContents(p) == CONTENTS_WATER)
+        {
+            p[0] = from[0];
+            p[1] = from[1];
+            p[2] = from[2] + eye;
+            if (SV_PointContents(p) == CONTENTS_EMPTY)
+                return 1;
+        }
+    }
     const int ofs = qvr::progs::fields().vr_monster_avoid;
     if (ofs < 0 || !(static_cast<int>(ent->v.flags) & FL_MONSTER))
     {

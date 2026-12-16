@@ -32,9 +32,7 @@ struct qgv_vr_playerplates_test
 	int ITEM_NAME_ARMORINV_; // 764
 	int _765[464];
 	float QVR_ARMOR_HALF_; // 1229
-	int _1230[2];
-	float QVR_ARMOR_CLIENT_; // 1232
-	int _1233[208];
+	int _1230[211];
 	float cvarh_scratch1; // 1441
 	float cvarh_scratch2; // 1442
 	int _1443[104];

@@ -107,9 +107,10 @@ namespace
 
 struct SvstatusState
 {
-    double started{-1.0}; // realtime of the first frame with a map running
-    double next{0.0};     // realtime of the next periodic line
-    int    players{-1};   // the count at the last line (-1: none printed)
+    char   deathnotice[128]{}; // single-player obituary, reset on each life
+    double started{-1.0};      // realtime of the first frame with a map running
+    double next{0.0};          // realtime of the next periodic line
+    int    players{-1};        // the count at the last line (-1: none printed)
 };
 SvstatusState state;
 
@@ -254,6 +255,15 @@ extern "C" int VR_HostHasSave(void)
     return sv.lastsave[0] != 0;
 }
 
+extern "C" void VR_DeathNotice(const char* part, int first)
+{
+    if (!svstatus::local().singlePlayer())
+        return;
+    if (first)
+        svstatus::state.deathnotice[0] = 0;
+    q_strlcat(svstatus::state.deathnotice, part, sizeof(svstatus::state.deathnotice));
+}
+
 extern "C" int VR_DeathMenuState(int seatIndex, vr_death_state_t* out)
 {
     const auto status = svstatus::local();
@@ -262,7 +272,9 @@ extern "C" int VR_DeathMenuState(int seatIndex, vr_death_state_t* out)
     const auto* player = progs::loopbackPlayer(seatIndex);
     if (!player)
         return 0;
-    *out = {status.mapTime, player->v.health > 0.f, sv.autoloading != 0};
+    if (player->v.health > 0.f)
+        svstatus::state.deathnotice[0] = 0;
+    *out = {status.mapTime, player->v.health > 0.f, sv.autoloading != 0, svstatus::state.deathnotice};
     return 1;
 }
 
