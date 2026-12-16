@@ -49,6 +49,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_proto.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
+#include "vr/vr_alias_caster.h" // QVR: sorted layered shadow casters
 // QVR END
 
 extern cvar_t gl_overbright_models, gl_fullbrights, r_lerpmodels, r_lerpmove; //johnfitz
@@ -88,7 +89,7 @@ qboolean		r_alias_opaque_pass; // QVR: R_DrawEntitiesOnList's opaque pass is dra
 static int		aliasneeds; // QVR: the per-model features the batch's instances turn on (VR_AliasPlainNeeds: glprogs.alias_plain)
 // QVR: a shadow map's casters drawn once into all the light's faces they reach (R_DrawAliasModelsDepthLayered): the
 // faces of the entity being added (bit f: face f, its viewport f), NULL one face at a time (R_DrawAliasModelsDepth)
-static const unsigned char	*aliasfaces;
+static const alias_caster_t *aliasfaces; // QVR: current layered caster
 
 #ifndef GL_DEPTH_CLAMP
 #define GL_DEPTH_CLAMP 0x864F
@@ -114,6 +115,7 @@ typedef struct aliasinstance_s {
 } aliasinstance_t;
 
 struct ibuf_s {
+	qboolean	posed; // QVR: first model's pose classification for batch joins
 	int			count;
 	entity_t	*ent;
 
@@ -1179,7 +1181,7 @@ static qboolean R_AliasPosedJoin (const entity_t *e)
 }
 // QVR END
 
-static int R_Alias_CanAddToBatch (const entity_t *e) // QVR: 0 it can, else why not (ALIASBREAK_*; was a qboolean)
+static int R_Alias_CanAddToBatch (const entity_t *e, qboolean posed) // QVR: 0 it can, else why not (ALIASBREAK_*; was a qboolean)
 {
 	// empty batch
 	if (!ibuf.count)
@@ -1204,7 +1206,7 @@ static int R_Alias_CanAddToBatch (const entity_t *e) // QVR: 0 it can, else why 
 	// QVR BEGIN: bone matrices are per entity (a posed batch: R_AliasPosedJoin)
 	if (VR_AliasMirrored (ibuf.ent) != VR_AliasMirrored (e)) // QVR
 		return ALIASBREAK_MIRROR;
-	if ((VR_AliasBonePoses (ibuf.ent, NULL) || VR_AliasBonePoses (e, NULL)) && !R_AliasPosedJoin (e)) // QVR: bone matrices are per entity (a posed batch: R_AliasPosedJoin)
+	if ((ibuf.posed || posed) && !R_AliasPosedJoin (e)) // QVR: bone matrices are per entity (a posed batch: R_AliasPosedJoin)
 		return ALIASBREAK_POSED;
 	if (!aliasdepth && VR_AliasDepthPrepass (ibuf.ent) != VR_AliasDepthPrepass (e)) // QVR: the batch's depth pre-pass is the first's
 		return ALIASBREAK_PREPASS;
@@ -1533,8 +1535,8 @@ transformed:
 cull:
 	if (vr_profile_render) // QVR: (vr_profile_detail 3: the cull; ends at the lighting below)
 		VR_ProfileBegin ("alias cull");
-	R_ALIAS_SUB ("cull poses", posed = VR_AliasBonePoses (e, NULL) != 0); // QVR
-	facemask = aliasfaces ? *aliasfaces : 0;
+	R_ALIAS_SUB ("cull poses", posed = aliasfaces ? aliasfaces->posed : VR_AliasBonePoses (e, NULL) != 0); // QVR
+	facemask = aliasfaces ? aliasfaces->bits : 0;
 	if (cached && !cachehit)
 		cached->boxbones = NULL; // (a new entry: no box yet)
 	if (mode == ALIAS_STANDARD || mode == ALIAS_DEPTH) // QVR: the posed by their bones' box (R_AliasPosedBox)
@@ -1632,7 +1634,7 @@ cull:
 
 	nearflags = mode == ALIAS_STANDARD ? VR_AliasNearEye (e, model_matrix, paliashdr) : 0; // QVR
 	// QVR BEGIN (drawcalls): why (vr_gl_passes); near the eyes: its own batch
-	aliasbatchbreak = R_Alias_CanAddToBatch (e);
+	aliasbatchbreak = R_Alias_CanAddToBatch (e, posed);
 	if (!aliasbatchbreak && portal_split && ibuf.count + 2 > countof(ibuf.inst))
 		aliasbatchbreak = ALIASBREAK_PORTAL;
 	if (!aliasbatchbreak && ibuf.count && aliasnear != nearflags)
@@ -1646,6 +1648,7 @@ cull:
 	// QVR BEGIN: a new batch's near flags and needs
 	{
 		ibuf.ent = e;
+		ibuf.posed = posed; // QVR: stable until the batch flushes
 		aliasnear = nearflags; // QVR
 		aliasneeds = 0; // QVR: (each instance's added at its end)
 	}
