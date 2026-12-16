@@ -12676,3 +12676,7 @@ The state gate now includes game code and expansions, with reviewed test fixture
 ### Explicit loopback seat identity (2026-12-16)
 - Store the seat and endpoint on local sockets and invalidate both on reuse. Local clients register their driver at host initialization, keeping transport IDs, packet layout and frame order. Platform icon code takes the window from the caller.
 - Seat play 63/63 including leave and rejoin, local seat matrix and 254 guarded map changes, fixed clock 2/2. Network harness 118/118 across dedicated, seat matrix and campaign (dedicated and listen), lockstep and rejoin. Both desktop releases, no-PCH dedicated, Android, architecture checks and 583 standalone compiles passed. Probe link without client libraries 203 to 189 unresolved symbols.
+
+### Windows development build with precompiled headers (2026-12-16)
+- Reproduced the QVR_INTERACTIVE_TEST_TU macro mismatch in the release preset with PCH and unity on and no compiler cache. Sources with private interactive or dedicated definitions now skip incompatible target PCHs. This preserves the test-only compile guards and PCH for other files.
+- Rebuilt and linked ironwail.exe in the same build folder. All 19 interactive sources kept their macro without PCH, compiled dependency checks passed. Verified dedicated host.c, vr_main.cpp, vr_toolgun_view.cpp and vr_climbrope.cpp also compile with the dedicated preset and PCH on.
