@@ -234,10 +234,6 @@ constexpr int currentBitsMask = (1 << 1) | (1 << 3) | (1 << 6) | (1 << 8) | (1 <
     return current | ((previousFrame & currentBitsMask) << 1);
 }
 
-// Precaches the clients already know about (from serverinfo or a previous broadcast).
-int broadcastModelCount = 0;
-int broadcastSoundCount = 0;
-
 template <int N>
 [[nodiscard]] int precacheCount(const char* const (&list)[N])
 {
@@ -260,13 +256,21 @@ struct RecentPrecache
     const char* name{nullptr};
     double      until{0.0}; // (the server's time)
 };
-constexpr double                      recentPrecacheTime = 0.5;
-za::InPlaceVector<RecentPrecache, 64> recentPrecaches;
+constexpr double recentPrecacheTime = 0.5;
+// Names already sent in serverinfo or a broadcast, and the short unreliable replay window.
+struct KnownPrecaches
+{
+    int                                   models{};
+    int                                   sounds{};
+    za::InPlaceVector<RecentPrecache, 64> recent;
+};
+seat::SharedWorld<KnownPrecaches, seat::Replication::Authoritative> precaches{"broadcast precaches"};
 
 template <int N>
 void broadcastNewPrecaches(const char* const (&list)[N], int& known, int subcmd)
 {
-    const int count = precacheCount(list);
+    auto&     recentPrecaches = precaches.get().recent;
+    const int count           = precacheCount(list);
     for (; known < count; known++)
     {
         MSG_WriteByte(&sv.reliable_datagram, svc_quakevr);
@@ -303,7 +307,6 @@ void broadcastNewPrecaches(const char* const (&list)[N], int& known, int subcmd)
 // a frame (the weapon gone: discarded, replaced, its prop removed) is freed here, and the clients told its id is gone
 // (QVR_SVC_WEAPONGONE: its blood forgotten, vr_wounds.cpp).
 
-za::Vector<unsigned char> instReferenced; // per edict, this frame's sweep: something refers to it
 
 // The record `ent`'s field `refOfs` refers to, or null.
 [[nodiscard]] edict_t* weaponInst(edict_t* ent, int refOfs)
@@ -361,7 +364,7 @@ za::Vector<unsigned char> instReferenced; // per edict, this frame's sweep: some
 }
 
 // questopt5: per record edict, the edict that referred to it at the last whole sweep (0: none known)
-za::Vector<int> instReferrer; // seat-shared: the server's (one world)
+seat::SharedWorld<za::Vector<int>, seat::Replication::Authoritative> referrers{"instance referrers"};
 
 // Whether every record still has the referrer the last whole sweep found for it, referring to it now: then the whole
 // sweep would free nothing, and is skipped. It reads each edict's head and its record id (one line of its fields) and
@@ -370,7 +373,8 @@ za::Vector<int> instReferrer; // seat-shared: the server's (one world)
 // new since, a referrer freed or changed): the same records freed, the same frame.
 [[nodiscard]] bool weaponInstsKept(const int* refs, int nrefs, int count)
 {
-    const FieldOffsets& f = fields();
+    const auto&         instReferrer = referrers.get();
+    const FieldOffsets& f            = fields();
     // (questopt5-17: through the edicts with .wi_uid not 0, the edict index's, rather than a read of every edict's;
     // sv_perf_off 4096: the walk)
     const bool walk = static_cast<int>(sv_perf_off.value) & 4096;
@@ -429,10 +433,9 @@ void sweepWeaponInsts()
     {
         return;
     }
+    auto& instReferrer = referrers.get();
     instReferrer.clear();
     instReferrer.resize(static_cast<za::SizeT>(count), 0);
-    instReferenced.clear();
-    instReferenced.resize(static_cast<za::SizeT>(count), 0);
     for (int i = 1; i < count; i++)
     {
         edict_t* e = EDICT_NUM(i);
@@ -447,8 +450,7 @@ void sweepWeaponInsts()
                 const int n = NUM_FOR_EDICT(r);
                 if (n > 0 && n < count)
                 {
-                    instReferenced[static_cast<za::SizeT>(n)] = 1;
-                    instReferrer[static_cast<za::SizeT>(n)]   = i;
+                    instReferrer[static_cast<za::SizeT>(n)] = i;
                 }
             }
         }
@@ -457,7 +459,7 @@ void sweepWeaponInsts()
     {
         edict_t*    e   = EDICT_NUM(i);
         const float uid = e->free ? 0.f : fieldFloat(e, f.wi_uid);
-        if (uid <= 0.f || instReferenced[static_cast<za::SizeT>(i)])
+        if (uid <= 0.f || instReferrer[static_cast<za::SizeT>(i)] != 0)
         {
             continue;
         }
@@ -506,7 +508,6 @@ struct TracerBatch
     float to[32][3]{};
     int   count{0};
 };
-TracerBatch tracerBatch{}; // seat-shared: one server datagram before per-client filtering
 
 struct BroadcastRoom
 {
@@ -538,7 +539,6 @@ struct BroadcastRoom
     int                  numQueued;
 };
 
-BroadcastRoom broadcastRoom{};
 
 // Messages about one entity (an armed humanoid's pose, QVR_SVC_ARMPOSE: server::scopedBegin) this frame, written after the
 // broadcast into the datagram of each client whose entity update carried that entity (its PVS: VR_NoteEntityInSight)
@@ -566,7 +566,15 @@ struct ScopedRoom
     int             dropped; // messages with no room this frame (vr_debug_net)
 };
 
-ScopedRoom scopedRoom{};
+
+// Framing, per-entity messages and tracers are assembled once for the world before recipient filtering.
+struct DatagramBuffers
+{
+    BroadcastRoom broadcastRoom;
+    ScopedRoom    scopedRoom;
+    TracerBatch   tracerBatch;
+};
+seat::SharedWorld<DatagramBuffers, seat::Replication::Authoritative> datagrams{"broadcast buffers"};
 
 [[nodiscard]] int coordBytes()
 {
@@ -661,7 +669,7 @@ void noteExplosion(const qvr::ServerCtx& ctx, int at)
 
 void broadcastMark(int at)
 {
-    BroadcastRoom& b = broadcastRoom;
+    BroadcastRoom& b = datagrams.get().broadcastRoom;
     b.msgAt          = at;
     if (at <= 0 || (b.numMarks > 0 && b.marks[b.numMarks - 1] >= at))
     {
@@ -1110,8 +1118,8 @@ extern "C" void VR_SoundLog(int ent, int channel, const char* sample, int volume
 
 extern "C" void VR_BroadcastClear()
 {
-    tracerBatch.count = 0;
-    BroadcastRoom& b  = broadcastRoom;
+    datagrams.get().tracerBatch.count = 0;
+    BroadcastRoom& b                  = datagrams.get().broadcastRoom;
     if (qvr::vr_debug_net.value && (b.qcDrops || b.unsent))
     {
         Con_Printf(
@@ -1147,7 +1155,7 @@ extern "C" void VR_BroadcastClear()
     b.qcDropped = b.qcDrops = b.unsent = b.entities = 0;
     SZ_Clear(&sv.datagram);
 
-    ScopedRoom& r = scopedRoom;
+    ScopedRoom& r = datagrams.get().scopedRoom;
     if (qvr::vr_debug_net.value && r.dropped)
     {
         Con_Printf("vr_debug_net: %d armed humanoids' poses had no room (%d B this frame)\n", r.dropped, r.room.cursize);
@@ -1180,7 +1188,7 @@ extern "C" void VR_BroadcastClear()
 
 sizebuf_t* qvr::server::scopedBegin(int ent, bool always)
 {
-    ScopedRoom& r = scopedRoom;
+    ScopedRoom& r = datagrams.get().scopedRoom;
     if ((!always && qvr::vr_net_cullposes.value == 0.f) || !sv.active || !r.room.data)
     {
         return nullptr;
@@ -1201,7 +1209,7 @@ sizebuf_t* qvr::server::scopedBegin(int ent, bool always)
 
 void qvr::server::scopedEnd(int kind)
 {
-    ScopedRoom& r = scopedRoom;
+    ScopedRoom& r = datagrams.get().scopedRoom;
     if (r.openEnt < 0)
     {
         return;
@@ -1218,7 +1226,7 @@ void noteBroadcastEntitiesWalked();
 // SV_WriteEntitiesToClient: a client's walk of the entities begins; each one in its sight (its PVS) is noted.
 extern "C" void VR_NoteEntitiesBegin()
 {
-    ScopedRoom& r = scopedRoom;
+    ScopedRoom& r = datagrams.get().scopedRoom;
     r.stamp++;
     if (static_cast<int>(r.seen.size()) < qcvm->max_edicts)
     {
@@ -1229,7 +1237,7 @@ extern "C" void VR_NoteEntitiesBegin()
 
 extern "C" void VR_NoteEntityInSight(int ent)
 {
-    ScopedRoom& r = scopedRoom;
+    ScopedRoom& r = datagrams.get().scopedRoom;
     if (ent >= 0 && ent < static_cast<int>(r.seen.size()))
     {
         r.seen[static_cast<za::SizeT>(ent)] = r.stamp;
@@ -1251,7 +1259,7 @@ namespace
 // (its keyframe's wait), and to a snapshot client (`snap`) none: they went in its snapshot (VR_SnapEnd).
 extern "C" void VR_WriteScoped(sizebuf_t* msg, int local, int snap)
 {
-    const ScopedRoom& r    = scopedRoom;
+    const ScopedRoom& r    = datagrams.get().scopedRoom;
     const bool        cull = !local && qvr::vr_net_cullposes.value != 0.f;
     int               from = 0;
     for (int i = 0; i < r.numMsgs; i++)
@@ -1296,7 +1304,7 @@ extern "C" void VR_SnapTake(sizebuf_t* msg, int at, int key)
 // ... the avatars in its sight (unchanged or not: the snapshot codes each against the one it acknowledged), then written.
 extern "C" void VR_SnapEnd(sizebuf_t* msg)
 {
-    const ScopedRoom& r    = scopedRoom;
+    const ScopedRoom& r    = datagrams.get().scopedRoom;
     const bool        cull = qvr::vr_net_cullposes.value != 0.f;
     int               from = 0;
     for (int i = 0; i < r.numMsgs; i++)
@@ -1313,7 +1321,7 @@ extern "C" void VR_SnapEnd(sizebuf_t* msg)
     // before): a record each, an entity's poses of this frame together (one a frame, as a rule).
     if (cull && qvr::vr_net_snapposes.value != 0.f)
     {
-        ScopedRoom& w = scopedRoom;
+        ScopedRoom& w = datagrams.get().scopedRoom;
         from          = 0;
         for (int i = 0; i < r.numMsgs; i++)
         {
@@ -1377,7 +1385,7 @@ extern "C" void VR_SnapEnd(sizebuf_t* msg)
 
 void qvr::server::queueBroadcast(const byte* data, int len)
 {
-    BroadcastRoom& b    = broadcastRoom;
+    BroadcastRoom& b    = datagrams.get().broadcastRoom;
     const int      used = b.numQueued > 0 ? b.queuedEnds[b.numQueued - 1] : 0;
     if (len <= 0 || b.numQueued >= BroadcastRoom::maxQueued || used + len > static_cast<int>(sizeof(b.queued)))
     {
@@ -1389,7 +1397,7 @@ void qvr::server::queueBroadcast(const byte* data, int len)
 
 void qvr::server::commandBroadcastBegin()
 {
-    BroadcastRoom& b = broadcastRoom;
+    BroadcastRoom& b = datagrams.get().broadcastRoom;
     b.numMarks       = 0;
     b.qcEnd          = -1;
     b.dropAt         = -1;
@@ -1400,7 +1408,7 @@ void qvr::server::commandBroadcastBegin()
 void qvr::server::commandBroadcastEnd()
 {
     VR_FlushTracers();
-    const BroadcastRoom& b    = broadcastRoom;
+    const BroadcastRoom& b    = datagrams.get().broadcastRoom;
     const int            used = b.numQueued > 0 ? b.queuedEnds[b.numQueued - 1] : 0;
     if (sv.datagram.cursize + used <= static_cast<int>(sizeof(b.queued)))
     {
@@ -1422,7 +1430,7 @@ void qvr::server::commandBroadcastEnd()
 // PR_ExecuteProgram, a run of the server's QuakeC from the engine (not nested in a builtin): QuakeC is between messages.
 extern "C" void VR_BroadcastQCRun()
 {
-    broadcastRoom.dropAt = -1;
+    datagrams.get().broadcastRoom.dropAt = -1;
     broadcastMark(sv.datagram.cursize);
 }
 
@@ -1430,7 +1438,7 @@ extern "C" void VR_BroadcastQCRun()
 // or the sink. VR_BroadcastWritten after it.
 extern "C" sizebuf_t* VR_BroadcastDest(int len)
 {
-    BroadcastRoom& b  = broadcastRoom;
+    BroadcastRoom& b  = datagrams.get().broadcastRoom;
     sizebuf_t&     dg = sv.datagram;
     if (b.dropAt >= 0)
     {
@@ -1467,7 +1475,7 @@ extern "C" sizebuf_t* VR_BroadcastDest(int len)
 
 extern "C" void VR_BroadcastWritten(sizebuf_t* dest)
 {
-    BroadcastRoom& b = broadcastRoom;
+    BroadcastRoom& b = datagrams.get().broadcastRoom;
     if (dest != &sv.datagram)
     {
         return;
@@ -1497,7 +1505,7 @@ extern "C" void VR_BroadcastMessageEnd()
 // bytes so far): all of it, or the longest part ending on a boundary.
 extern "C" int VR_BroadcastSendable(int before, int room)
 {
-    BroadcastRoom& b    = broadcastRoom;
+    BroadcastRoom& b    = datagrams.get().broadcastRoom;
     const int      size = sv.datagram.cursize;
     b.entities          = q_max(b.entities, before);
     if (size <= room)
@@ -1625,7 +1633,7 @@ constexpr float soundMargin     = 64.f; // units more
     {
         return true;
     }
-    return !s.walked || scopedInSight(scopedRoom, ent);
+    return !s.walked || scopedInSight(datagrams.get().scopedRoom, ent);
 }
 
 // The broadcast's message at `at` (before `end`): its length and whether this client sees or hears it. False: not one
@@ -1795,7 +1803,7 @@ FilteredBroadcast filtered; // seat-shared: scratch for one server snapshot at a
 template <class Visit>
 void visitBroadcast(Visit visit)
 {
-    const auto& b    = broadcastRoom;
+    const auto& b    = datagrams.get().broadcastRoom;
     const int   c    = sv.datagram.cursize ? coordBytes() : 0;
     int         from = 0;
     for (int i = 0; i <= b.numMarks; i++)
@@ -1895,7 +1903,7 @@ extern "C" void VR_WriteBroadcast(sizebuf_t* msg, int local, const edict_t* clen
         }
         return;
     }
-    auto& b         = broadcastRoom;
+    auto& b         = datagrams.get().broadcastRoom;
     b.entities      = q_max(b.entities, msg->cursize);
     const auto send = [&](BroadcastSlice part, bool seen)
     {
@@ -1940,9 +1948,9 @@ extern "C" void VR_HoldBroadcast(client_t* client)
     buf.data           = h.data;
     buf.maxsize        = static_cast<int>(sizeof(h.data));
     buf.cursize        = h.size;
-    const int entities = broadcastRoom.entities; // (its stat: a datagram's entities, not this buffer's)
+    const int entities = datagrams.get().broadcastRoom.entities; // (its stat: a datagram's entities, not this buffer's)
     VR_WriteBroadcast(&buf, 0, client->edict);
-    broadcastRoom.entities = entities;
+    datagrams.get().broadcastRoom.entities = entities;
     heldCounts.held += static_cast<za::U64>(buf.cursize - h.size);
     h.size = buf.cursize;
 }
@@ -2132,7 +2140,8 @@ extern "C" void VR_NetStatsEntities(edict_t* clent, int sent, int insight, int b
 
 extern "C" void VR_ReliableSent()
 {
-    broadcastRoom.peakReliable = q_max(broadcastRoom.peakReliable, sv.reliable_datagram.cursize);
+    datagrams.get().broadcastRoom.peakReliable = q_max(datagrams.get().broadcastRoom.peakReliable,
+                                                       sv.reliable_datagram.cursize);
 }
 
 // ----------------------------------------------------------------------------
@@ -3298,6 +3307,7 @@ extern "C" void VR_WriteClientSpawnState(sizebuf_t* msg)
 // half second (recentPrecaches), so what uses them in the same datagram finds them.
 extern "C" void VR_WriteRecentPrecaches(sizebuf_t* msg)
 {
+    auto& recentPrecaches = precaches.get().recent;
     while (!recentPrecaches.empty() && recentPrecaches[0].until < qcvm->time)
     {
         recentPrecaches.erase(recentPrecaches.begin());
@@ -3699,8 +3709,8 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
                                    // VM, sent to him alone (QVR_SVC_FLATPRESS); the host's own is found in apply
 
     // Late precaches (setmodel on an unprecached model, precache_* after load).
-    broadcastNewPrecaches(sv.model_precache, broadcastModelCount, QVR_SVC_PRECACHE_MODEL);
-    broadcastNewPrecaches(sv.sound_precache, broadcastSoundCount, QVR_SVC_PRECACHE_SOUND);
+    broadcastNewPrecaches(sv.model_precache, precaches.get().models, QVR_SVC_PRECACHE_MODEL);
+    broadcastNewPrecaches(sv.sound_precache, precaches.get().sounds, QVR_SVC_PRECACHE_SOUND);
     serverrules::serverFrame(); // a server rule changed: every client gets the new value
 
     qvr::motion::serverFrame();  // the motion recorder's sample of this server frame
@@ -4220,7 +4230,7 @@ void sendFired(edict_t* shooter, int hand)
 
 extern "C" void VR_FlushTracers()
 {
-    TracerBatch& tb = tracerBatch;
+    TracerBatch& tb = datagrams.get().tracerBatch;
     if (tb.count <= 0)
     {
         return;
@@ -4258,7 +4268,7 @@ void sendTracer(edict_t* shooter, int hand, const float from[3], const float to[
 {
     const int    ent  = NUM_FOR_EDICT(shooter);
     const int    h    = hand == 0 || hand == 1 ? hand : 255; // (HAND_OFF, HAND_MAIN)
-    TracerBatch& tb   = tracerBatch;
+    TracerBatch& tb   = datagrams.get().tracerBatch;
     const bool   same = tb.count > 0 && tb.count < 32 && tb.ent == ent && tb.hand == h && tb.from[0] == from[0] &&
                         tb.from[1] == from[1] && tb.from[2] == from[2];
     if (!same)
@@ -4304,9 +4314,9 @@ void init()
 // Everything precached while loading is in the serverinfo that clients receive.
 void onSpawnServerAfterLoad()
 {
-    broadcastModelCount = precacheCount(sv.model_precache);
-    broadcastSoundCount = precacheCount(sv.sound_precache);
-    recentPrecaches.clear();
+    precaches.get().models = precacheCount(sv.model_precache);
+    precaches.get().sounds = precacheCount(sv.sound_precache);
+    precaches.get().recent.clear();
     serverrules::serverReset(); // (the clients get every rule with their spawn state)
 }
 

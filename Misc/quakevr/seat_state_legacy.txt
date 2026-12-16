@@ -4000,14 +4000,8 @@ Quake/vr/vr_selfshot_view.cpp|@r_refdef 5
 Quake/vr/vr_server.cpp|@qcvm 20
 Quake/vr/vr_server.cpp|@sv 137
 Quake/vr/vr_server.cpp|avatarStats 1
-Quake/vr/vr_server.cpp|broadcastModelCount 1
-Quake/vr/vr_server.cpp|broadcastRoom 1
 Quake/vr/vr_server.cpp|broadcastSight 1
-Quake/vr/vr_server.cpp|broadcastSoundCount 1
 Quake/vr/vr_server.cpp|heldCounts 1
-Quake/vr/vr_server.cpp|instReferenced 1
-Quake/vr/vr_server.cpp|recentPrecaches 1
-Quake/vr/vr_server.cpp|scopedRoom 1
 Quake/vr/vr_server.cpp|serverWorldReset 1
 Quake/vr/vr_server.cpp|soundLoops 1
 Quake/vr/vr_serverbrowser.cpp|serverbrowserState 1
@@ -5955,8 +5949,6 @@ reviewed:Quake/vr/vr_seatsync.cpp|syncTest 1
 reviewed:Quake/vr/vr_seatview.cpp|lineProbe 1
 reviewed:Quake/vr/vr_seatview.cpp|viewTest 1
 reviewed:Quake/vr/vr_server.cpp|filtered 1
-reviewed:Quake/vr/vr_server.cpp|instReferrer 1
-reviewed:Quake/vr/vr_server.cpp|tracerBatch 1
 reviewed:Quake/vr/vr_setup.cpp|greyedScreensDrawn 1
 reviewed:Quake/vr/vr_shaderload.cpp|bar 1
 reviewed:Quake/vr/vr_shaderload.cpp|expectedMarks 1
