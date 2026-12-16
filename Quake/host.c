@@ -2013,7 +2013,7 @@ void Host_ReloadGame (const char *paths, qboolean vrCampaign)
 	ExtraMaps_Init ();
 	if (Host_HasClient ())
 	{
-		Host_Resetdemos ();
+		Host_LocalClient ()->resetDemos ();
 		DemoList_Rebuild ();
 	}
 	SaveList_Rebuild ();

@@ -5,6 +5,28 @@
 typedef struct
 {
 	int count;
+	void (*initCommands) (void);
+	void (*resetDemos) (void);
+	qboolean (*confirmQuit) (void);
+	void (*quit) (void);
+	qboolean (*connected) (void);
+	qboolean (*inDemo) (void);
+	void (*pauseDemo) (void);
+	qboolean (*intermission) (void);
+	int (*seatsPlaying) (void);
+	qboolean (*printMap) (qboolean verbose);
+	int (*deferLoading) (void);
+	int (*loadingWaiting) (void);
+	qboolean (*confirmLoad) (void);
+	void (*freshStart) (void);
+	void (*saveEquipment) (void);
+	void (*stopLoop) (void);
+	void (*disconnect) (void);
+	void (*activate) (void);
+	void (*beginLoading) (void);
+	void (*closeMenu) (void);
+	void (*finishLoad) (qboolean connect);
+	void (*connectMap) (const char *parms);
 	int (*current) (void);
 	int (*selectSeat) (int);
 	void (*menuOpened) (void);

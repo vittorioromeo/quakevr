@@ -32,6 +32,11 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "keys.h"
 #include "client.h"
 #include "screen.h"
+#include "menu.h"
+#include "input.h"
+#include "strl_fn.h"
+#include "gl_model.h"
+#include "vr/vr_api_runtime.h"
 #include "glquake.h"
 #include "vr/vr_api_client.h"
 #include "vr/vr_api_config.h"
@@ -112,7 +117,385 @@ static void EndGame (qboolean error)
 	}
 }
 
+// Scoped by the command dispatcher, including server-sent reconnect on a secondary connection.
+static clientseat_t *CommandClient (void)
+{
+	return CL_SeatNetOf (CL_SeatIndex ());
+}
+
+/*
+==================
+Host_Reconnect_f
+
+This command causes the client to wait for the signon messages again.
+This is sent just before a server changes levels
+==================
+*/
+static void Host_Reconnect_f (void)
+{
+	client_static_t *demo = &CommandClient ()->cstatic;
+	if (demo->demoplayback)	// cross-map demo playback fix from Baker
+		return;
+
+	if (!CL_SeatHeadless ()) // QVR: (the loading plaque is seat 0's screen)
+		SCR_BeginLoadingPlaque ();
+	CL_ClearSignons ();		// need new connection messages
+}
+
+/*
+=====================
+Host_Connect_f
+
+User command to connect to server
+=====================
+*/
+static void Host_Connect_f (void)
+{
+	client_static_t *demo = &CommandClient ()->cstatic;
+	char	name[MAX_QPATH];
+
+	demo->demonum = -1;		// stop demo loop in case this fails
+	if (demo->demoplayback)
+	{
+		CL_StopPlayback ();
+		CL_Disconnect ();
+	}
+	q_strlcpy (name, Cmd_Argv(1), sizeof(name));
+	CL_EstablishConnection (name);
+	Host_Reconnect_f ();
+}
+
+
+/*
+==================
+Host_Viewmodel_f
+==================
+*/
+static void Host_Viewmodel_f (void)
+{
+	int index;
+	float *frame = Host_ViewFrame (&index);
+	qmodel_t	*m;
+
+	if (!frame || index < 0 || index >= MAX_MODELS)
+		return;
+
+	m = Mod_ForName (Cmd_Argv(1), false);
+	if (!m)
+	{
+		Con_Printf ("Can't load %s\n", Cmd_Argv(1));
+		return;
+	}
+
+	*frame = 0;
+	CommandClient ()->cstate.model_precache[index] = m;
+}
+
+/*
+==================
+Host_Viewframe_f
+==================
+*/
+static void Host_Viewframe_f (void)
+{
+	int index;
+	float *frame = Host_ViewFrame (&index);
+	int		f;
+	qmodel_t	*m;
+
+	if (!frame || index < 0 || index >= MAX_MODELS)
+		return;
+	m = CommandClient ()->cstate.model_precache[index];
+	if (!m || m->type != mod_alias || !m->numframes)
+		return;
+
+	f = atoi(Cmd_Argv(1));
+	if (f < 0)
+		f = 0;
+	if (f >= m->numframes)
+		f = m->numframes - 1;
+
+	*frame = f;
+}
+
+static void PrintFrameName (qmodel_t *m, int frame)
+{
+	aliashdr_t 			*hdr;
+	maliasframedesc_t	*pframedesc;
+
+	hdr = (aliashdr_t *)Mod_Extradata (m);
+	if (!hdr)
+		return;
+	pframedesc = &hdr->frames[frame];
+
+	Con_Printf ("frame %i: %s\n", frame, pframedesc->name);
+}
+
+/*
+==================
+Host_Viewnext_f
+==================
+*/
+static void Host_Viewnext_f (void)
+{
+	int index;
+	float *frame = Host_ViewFrame (&index);
+	qmodel_t	*m;
+
+	if (!frame || index < 0 || index >= MAX_MODELS)
+		return;
+	m = CommandClient ()->cstate.model_precache[index];
+	if (!m || m->type != mod_alias || !m->numframes)
+		return;
+
+	*frame = *frame + 1;
+	if (*frame >= m->numframes)
+		*frame = m->numframes - 1;
+
+	PrintFrameName (m, *frame);
+}
+
+/*
+==================
+Host_Viewprev_f
+==================
+*/
+static void Host_Viewprev_f (void)
+{
+	int index;
+	float *frame = Host_ViewFrame (&index);
+	qmodel_t	*m;
+
+	if (!frame || index < 0 || index >= MAX_MODELS)
+		return;
+
+	m = CommandClient ()->cstate.model_precache[index];
+	if (!m || m->type != mod_alias || !m->numframes)
+		return;
+
+	*frame = *frame - 1;
+	if (*frame < 0)
+		*frame = 0;
+
+	PrintFrameName (m, *frame);
+}
+
+/*
+===============================================================================
+
+DEMO LOOP CONTROL
+
+===============================================================================
+*/
+
+/*
+==================
+Host_Startdemos_f
+==================
+*/
+static void Host_Startdemos_f (void)
+{
+	client_static_t *demo = &CommandClient ()->cstatic;
+	int		i, c;
+
+
+	c = Cmd_Argc() - 1;
+	if (c > MAX_DEMOS)
+	{
+		Con_Printf ("Max %i demos in demoloop\n", MAX_DEMOS);
+		c = MAX_DEMOS;
+	}
+	Con_Printf ("%i demo(s) in loop\n", c);
+
+	for (i = 1; i < c + 1; i++)
+		q_strlcpy (demo->demos[i-1], Cmd_Argv(i), sizeof(demo->demos[0]));
+
+	if (!Host_ServerRunning () && demo->demonum != -1 && !demo->demoplayback)
+	{
+		/* QVR: the attract-mode demos never play (the author's decision, 2026-11-19: neither on PC nor Quest, VR or
+		   flat; cl_startdemos is ignored): startdemos (quake.rc, a mod's quake.rc) goes straight to the menu. An
+		   explicit playdemo, timedemo or demos still plays. */
+		Cbuf_InsertText ("menu_main\n");
+		demo->demonum = -1; // QVR: was the cl_startdemos check and CL_NextDemo
+		return;
+	}
+	else
+	{
+		demo->demonum = -1;
+	}
+}
+
+/*
+==================
+Host_Demos_f
+
+Return to looping demos
+==================
+*/
+static void Host_Demos_f (void)
+{
+	client_static_t *demo = &CommandClient ()->cstatic;
+	if (demo->demonum == -1)
+		demo->demonum = 1;
+	CL_Disconnect_f ();
+	CL_NextDemo ();
+}
+
+/*
+==================
+Host_Stopdemo_f
+
+Return to looping demos
+==================
+*/
+static void Host_Stopdemo_f (void)
+{
+	client_static_t *demo = &CommandClient ()->cstatic;
+	if (!demo->demoplayback)
+		return;
+	CL_StopPlayback ();
+	CL_Disconnect ();
+}
+
+/*
+==================
+Host_Resetdemos
+
+Clear looping demo list (called on game change)
+==================
+*/
+static void Host_Resetdemos (void)
+{
+	client_static_t *demo = &CommandClient ()->cstatic;
+	memset (demo->demos, 0, sizeof (demo->demos));
+	demo->demonum = 0;
+}
+
+
+static void RegisterCommands (void)
+{
+	Cmd_AddCommand ("connect", Host_Connect_f);
+	Cmd_AddCommand_Console ("reconnect", Host_Reconnect_f);
+	Cmd_AddCommand ("startdemos", Host_Startdemos_f);
+	Cmd_AddCommand ("demos", Host_Demos_f);
+	Cmd_AddCommand ("stopdemo", Host_Stopdemo_f);
+
+	Cmd_AddCommand ("viewmodel", Host_Viewmodel_f);
+	Cmd_AddCommand ("viewframe", Host_Viewframe_f);
+	Cmd_AddCommand ("viewnext", Host_Viewnext_f);
+	Cmd_AddCommand ("viewprev", Host_Viewprev_f);
+}
+
+static qboolean ConfirmQuit (void)
+{
+	if (key_dest == key_console || getenv ("QVR_TEST_BACKGROUND"))
+		return true;
+	M_Menu_Quit_f ();
+	return false;
+}
+
+static void QuitClient (void)
+{
+	// Avoid redrawing the console over the last frame during disconnect.
+	scr_disabled_for_loading = true;
+	CL_Disconnect ();
+}
+
+static qboolean Connected (void)
+{
+	return CommandClient ()->cstatic.state == ca_connected;
+}
+
+static qboolean InDemo (void)
+{
+	return CommandClient ()->cstatic.demoplayback;
+}
+
+static void PauseDemo (void)
+{
+	client_static_t *demo = &CommandClient ()->cstatic;
+	demo->demopaused = !demo->demopaused;
+}
+
+static qboolean InIntermission (void)
+{
+	return CommandClient ()->cstate.intermission != 0;
+}
+
+static qboolean PrintMap (qboolean verbose)
+{
+	clientseat_t *seat = CommandClient ();
+	if (seat->cstatic.state != ca_connected)
+		return false;
+	if (verbose)
+		Con_Printf ("Current map: %s ( %s )\n", seat->cstate.levelname, seat->cstate.mapname);
+	else
+		Con_Printf ("\"mapname\" is \"%s\"\n", seat->cstate.mapname);
+	return true;
+}
+
+static qboolean ConfirmLoad (void)
+{
+	return SCR_ModalMessage ("Load last save? (y/n)", 0.f);
+}
+
+static void StopLoop (void)
+{
+	CommandClient ()->cstatic.demonum = -1;
+}
+
+static void Activate (void)
+{
+	IN_Activate ();
+	key_dest = key_game;
+}
+
+static void CloseMenu (void)
+{
+	if (key_dest == key_menu)
+		M_ToggleMenu_f ();
+}
+
+static void FinishLoad (qboolean connect)
+{
+	if (connect)
+	{
+		CL_EstablishConnection ("local");
+		Host_Reconnect_f ();
+	}
+	if (key_dest == key_game)
+		IN_Activate ();
+}
+
+static void ConnectMap (const char *parms)
+{
+	q_strlcpy (CommandClient ()->cstatic.spawnparms, parms, MAX_MAPSTRING);
+	Cmd_ExecuteString ("connect local", src_command);
+}
+
 const host_local_t cl_host = {
+	.initCommands = RegisterCommands,
+	.resetDemos = Host_Resetdemos,
+	.confirmQuit = ConfirmQuit,
+	.quit = QuitClient,
+	.connected = Connected,
+	.inDemo = InDemo,
+	.pauseDemo = PauseDemo,
+	.intermission = InIntermission,
+	.seatsPlaying = CL_SeatsInPlay,
+	.printMap = PrintMap,
+	.deferLoading = VR_LoadingDefer,
+	.loadingWaiting = VR_LoadingWaiting,
+	.confirmLoad = ConfirmLoad,
+	.freshStart = VR_OnFreshStart,
+	.saveEquipment = VR_SaveFlashlightState,
+	.stopLoop = StopLoop,
+	.disconnect = CL_Disconnect,
+	.activate = Activate,
+	.beginLoading = SCR_BeginLoadingPlaque,
+	.closeMenu = CloseMenu,
+	.finishLoad = FinishLoad,
+	.connectMap = ConnectMap,
 	.count = MAX_SPLITSEATS,
 	.current = CL_SeatIndex,
 	.selectSeat = CL_SeatSet,
