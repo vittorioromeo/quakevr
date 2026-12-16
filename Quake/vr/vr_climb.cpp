@@ -154,7 +154,7 @@
 #include "q_types.h"
 #include "vr_avatar.hpp"
 #include "vr_modelcollide.hpp"
-#include "vr_bodycal.hpp"
+#include "vr_player_dimensions.hpp"
 #include "vr_box3d.hpp"
 #include "vr_climbrope.hpp"
 #include "cvars/vr_cvars_body.hpp"
@@ -209,7 +209,6 @@
 #include "vr_protocol.hpp"
 #include "vr_server.hpp"
 #include "vr_trace_server.hpp"
-#include "vr_units.hpp"
 
 #include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
@@ -322,6 +321,7 @@ struct Seeker
     pmove::Body* body{nullptr};
     glm::vec3    origin{0.f};
     float        feet{0.f};
+    float        metresToUnits;
 
     [[nodiscard]] trace_t line(const glm::vec3& a, const glm::vec3& b) const
     {
@@ -329,9 +329,14 @@ struct Seeker
     }
 };
 
+[[nodiscard]] float playerMetre(edict_t* ent)
+{
+    return mpavatar::serverMetresToUnits(NUM_FOR_EDICT(ent) - 1);
+}
+
 [[nodiscard]] Seeker seekerOf(edict_t* ent)
 {
-    return Seeker{ent, nullptr, vec(ent->v.origin), ent->v.origin[2] + ent->v.mins[2]};
+    return Seeker{ent, nullptr, vec(ent->v.origin), ent->v.origin[2] + ent->v.mins[2], playerMetre(ent)};
 }
 
 // The player's box swept from `start` to `end`.
@@ -379,9 +384,9 @@ struct Touch
     float in{0.f};    // over the top, how far in from the drop (so the lip less how far out the drop starts)
 };
 
-[[nodiscard]] Touch touch()
+[[nodiscard]] Touch touch(float metresToUnits)
 {
-    const float t = za::max(0.f, vr_climb_touch.value) * 0.01f * units::metresToUnits();
+    const float t = za::max(0.f, vr_climb_touch.value) * 0.01f * metresToUnits;
     return Touch{t, t, holdInset + t, za::max(0.f, vr_climb_over_top.value)};
 }
 
@@ -400,7 +405,7 @@ struct Place
 };
 
 // `toBody`: from the hand to the body, horizontal (unit, or zero).
-[[nodiscard]] Place placeOf(const ledges::Map& m, const ledges::Edge& e, const glm::vec3& hand, const glm::vec2& toBody)
+[[nodiscard]] Place placeOf(const Touch& k, const ledges::Map& m, const ledges::Edge& e, const glm::vec3& hand, const glm::vec2& toBody)
 {
     Place       p;
     const float raw           = glm::dot(hand - e.a, e.dir);
@@ -410,7 +415,6 @@ struct Place
     const glm::vec2       out{e.out};
     p.facing = glm::dot(out, toBody);
     // In from the lip as far as the top goes and the drop is within reach; out in front of it when it faces the body.
-    const Touch     k       = touch();
     const float     in      = za::max(0.f, za::min(s.depth, k.in - s.dropOut));
     const float     front   = p.facing > 0.f ? k.front : 0.f;
     const float     across  = glm::dot(glm::vec2{hand} - glm::vec2{lip}, out);
@@ -566,11 +570,11 @@ void gather(const Seeker&          s,
             za::Vector<edict_t*>&  movers,
             LenientStats&          st)
 {
-    edict_t* const  player = s.player;
-    const glm::vec2 toBody = towardsBody(s, hand);
-    const Touch     k      = touch();
-    const glm::vec3 reach{
-        za::max(radius, propRadius) + za::max(k.in, k.sink) + 1.f}; // the furthest a hand at a ledge is from its lip
+    edict_t* const   player = s.player;
+    const glm::vec2  toBody = towardsBody(s, hand);
+    const Touch      limits = touch(s.metresToUnits);
+    const glm::vec3  reach{za::max(radius, propRadius) + za::max(limits.in, limits.sink) +
+                           1.f}; // the furthest a hand at a ledge is from its lip
     const glm::vec3  lo = hand - reach, hi = hand + reach;
     za::Vector<int>& nearby = scratch.nearby;
     const auto       from   = [&](const ledges::Map& m, edict_t* ent, const glm::vec3& offset)
@@ -581,7 +585,7 @@ void gather(const Seeker&          s,
         {
             st.points++;
             const ledges::Edge& e = m.edges[static_cast<za::SizeT>(i)];
-            const Place         p = placeOf(m, e, hand - offset, toBody);
+            const Place         p = placeOf(limits, m, e, hand - offset, toBody);
             // (geomodledge: the world's ledge where a carve promoted the world is none: its pieces' maps have what is left)
             if (p.dist <= radius + 1e-3f && !ledges::carvedAway(m, e.point(p.t)))
             {
@@ -621,7 +625,7 @@ void gather(const Seeker&          s,
                 for (za::SizeT k = first; k < props.edges.size(); k++)
                 {
                     st.points++;
-                    const Place p = placeOf(props, props.edges[k], hand, toBody);
+                    const Place p = placeOf(limits, props, props.edges[k], hand, toBody);
                     if (p.dist <= propRadius + 1e-3f)
                     {
                         Candidate c{&props, static_cast<int>(k), e, glm::vec3{0.f}, p};
@@ -698,7 +702,7 @@ enum class Check
     if (c.place.over)
     {
         const float surface = e.topAt(at - c.offset) + c.offset.z;
-        if (!clear(glm::vec3{at.x, at.y, za::max(at.z + touch().sink, surface + 0.5f)},
+        if (!clear(glm::vec3{at.x, at.y, za::max(at.z + touch(s.metresToUnits).sink, surface + 0.5f)},
                    glm::vec3{at.x, at.y, surface + 0.25f}))
         {
             return Check::unreached;
@@ -732,11 +736,10 @@ enum class Check
     return Frame{e.a + c.offset, e.dir, e.out};
 }
 
-[[nodiscard]] Box boxOf(const Candidate& c)
+[[nodiscard]] Box boxOf(const Touch& k, const Candidate& c)
 {
     const ledges::Edge&   e  = c.ledge();
     const ledges::Sample& s  = c.map->sampleAt(e, c.place.t);
-    const Touch           k  = touch();
     const float           in = za::max(0.f, za::min(s.depth, k.in - s.dropOut));
     return Box{{0.f, -in, -k.sink}, {e.len, c.place.facing > 0.f ? k.front : 0.f, k.over}};
 }
@@ -745,7 +748,8 @@ enum class Check
 // takenBefore), nearest the hand: the place less the others' places that come first, as boxes in `c`'s frame (those
 // square or parallel to it: rungs above and below, a rung's front and its ends, a thin wall's two sides; any other is
 // only checked at the point found). False: nowhere.
-[[nodiscard]] bool freePoint(const Candidate&             c,
+[[nodiscard]] bool freePoint(const Touch&                 limits,
+                             const Candidate&             c,
                              const za::Vector<Candidate>& all,
                              za::Vector<FrameBox>&        frameBoxes,
                              const glm::vec3&             hand,
@@ -755,7 +759,7 @@ enum class Check
     const ledges::Edge& e       = c.ledge();
     const Frame         f       = frameOf(c);
     const auto          placeAt = [&](const Candidate& k, const glm::vec3& world)
-    { return placeOf(*k.map, k.ledge(), world - k.offset, toBody); };
+    { return placeOf(limits, *k.map, k.ledge(), world - k.offset, toBody); };
     // Whether another ledge is taken before `c` at `world` (in its place).
     const auto takenFirst = [&](const Candidate& k, const glm::vec3& world)
     {
@@ -782,7 +786,7 @@ enum class Check
             FrameBox& fb = frameBoxes[static_cast<za::SizeT>(&k - &all[0])];
             if (!fb.made)
             {
-                fb = FrameBox{frameOf(k), boxOf(k), true};
+                fb = FrameBox{frameOf(k), boxOf(limits, k), true};
             }
             const Frame& kf = fb.f;
             const Box&   kb = fb.b;
@@ -855,7 +859,7 @@ enum class Check
     };
     if (flat)
     {
-        search(search, boxOf(c), 0);
+        search(search, boxOf(limits, c), 0);
     }
     else
     {
@@ -871,14 +875,13 @@ enum class Check
 // units) the nearest it is within `radius` of being at. `vel`: the hand's velocity (m/s); `headPos`: the head.
 // `lenient`: whether the hold is a lenient one.
 // AD support: trigger volumes gate the setting; only real rung geometry supplies handholds.
-[[nodiscard]] bool ladderDisabled(const glm::vec3& hand)
+[[nodiscard]] bool ladderDisabled(const glm::vec3& hand, float margin)
 {
     const int ofs = progs::fields().vr_climb_ladder;
     if (ofs < 0 || vr_climb_ladders.value != 0.f)
     {
         return false;
     }
-    const float margin = touch().front;
     for (int i = 1; i < qcvm->num_edicts; ++i)
     {
         edict_t* e = EDICT_NUM(i);
@@ -1131,15 +1134,16 @@ constexpr float ladderWallSlack = 8.f; // units: how much deeper than the compil
     return !hadWall;
 }
 
-[[nodiscard]] za::Optional<Ledge> ladderHold(edict_t* player, const glm::vec3& hand, const glm::vec3& eye, float lowest, float slack = 0.f)
+[[nodiscard]] za::Optional<Ledge> ladderHold(const Seeker& s, const glm::vec3& hand, const glm::vec3& eye, float lowest, float slack = 0.f)
 {
     const int ofs = progs::fields().vr_climb_ladder;
     if (ofs < 0 || vr_climb_ladders.value == 0.f)
     {
         return za::nullOpt;
     }
-    const Touch     k      = touch();
-    const glm::vec2 toBody = towardsBody(seekerOf(player), hand);
+    edict_t* const  player = s.player;
+    const Touch     k      = touch(s.metresToUnits);
+    const glm::vec2 toBody = towardsBody(s, hand);
     const glm::vec3 out{toBody.x, toBody.y, 0.f}, up{0.f, 0.f, 1.f};
     // (A hand pushed into the wall a thin trigger_ladder brush stands in front of holds it too.)
     glm::vec3   probe  = hand;
@@ -1245,7 +1249,7 @@ constexpr float ladderWallSlack = 8.f; // units: how much deeper than the compil
     float            lower = 0.f)
 {
     // (`lower`: holds that much under Lowest Ledge too: the flat ladder's top, at the feet, mounted from over it)
-    if (s.player && ladderDisabled(hand))
+    if (s.player && ladderDisabled(hand, touch(s.metresToUnits).front))
     {
         return za::nullOpt;
     } // AD support (the server's)
@@ -1257,7 +1261,7 @@ constexpr float ladderWallSlack = 8.f; // units: how much deeper than the compil
     movers.clear();
     // A prop's ledge (a crate's top edge) reaches vr_climb_prop_leniency further: a hand near it takes it, elsewhere on
     // the prop the grip is the QC's (it picks the prop up or drags it).
-    const float propRadius = radius + za::max(0.f, vr_climb_prop_leniency.value) * 0.01f * units::metresToUnits();
+    const float propRadius = radius + za::max(0.f, vr_climb_prop_leniency.value) * 0.01f * s.metresToUnits;
     gather(s, hand, radius, propRadius, found, movers, st);
     const float feet   = s.feet;
     const float lowest = feet + vr_climb_min_height.value - lower;
@@ -1299,7 +1303,7 @@ constexpr float ladderWallSlack = 8.f; // units: how much deeper than the compil
     }
     if (s.player)
     {
-        if (const za::Optional<Ledge> rung = ladderHold(s.player, hand, headPos, lowest))
+        if (const za::Optional<Ledge> rung = ladderHold(s, hand, headPos, lowest))
         {
             return rung;
         } // AD support: actual solid only
@@ -1317,7 +1321,7 @@ constexpr float ladderWallSlack = 8.f; // units: how much deeper than the compil
     const glm::vec2 toBody = towardsBody(s, hand);
     // A lenient hold is at most the leniency plus this from the hand: the furthest the hold is from a hand at the ledge
     // (in over the top as far as it reaches, or in front of its face, and under the lip as far as touching reaches).
-    const Touch         k            = touch();
+    const Touch         k            = touch(s.metresToUnits);
     const float         lenientReach = za::hypot(za::max(k.in, holdInset + k.front), ledges::holdLift + k.sink) + 1e-3f;
     za::Vector<Scored>& scored       = scratch.scored;
     scored.clear();
@@ -1335,20 +1339,20 @@ constexpr float ladderWallSlack = 8.f; // units: how much deeper than the compil
         // Where in its place the hand would take it (not where another ledge comes first: the near side of a thin
         // wall, a rung's front at its end, the rung above), nearest the hand; the hold is there along the ledge.
         glm::vec3 at;
-        if (!freePoint(c, found, frameBoxes, hand, toBody, at) || glm::distance(at, hand) > r + 1e-3f)
+        if (!freePoint(k, c, found, frameBoxes, hand, toBody, at) || glm::distance(at, hand) > r + 1e-3f)
         {
             st.hidden++;
             continue;
         }
         Candidate taken = c;
-        taken.place     = placeOf(*c.map, c.ledge(), at - c.offset, toBody);
+        taken.place     = placeOf(k, *c.map, c.ledge(), at - c.offset, toBody);
         const Ledge l   = taken.toLedge();
         if (l.top < (c.prop ? propLow : lowest))
         {
             st.low++;
             continue; // too low for a hold (Lowest Ledge)
         }
-        if (l.top < hand.z - touch().over - r - 1e-3f)
+        if (l.top < hand.z - k.over - r - 1e-3f)
         {
             st.below++;
             continue; // lower under the hand than a hold may be
@@ -1392,7 +1396,7 @@ constexpr float ladderWallSlack = 8.f; // units: how much deeper than the compil
     {
         // AD support: a ladder volume within the leniency across (the flat ladder's probes, in the wall behind a thin
         // trigger_ladder brush; a hand just off one).
-        if (const za::Optional<Ledge> rung = ladderHold(s.player, hand, headPos, lowest, radius))
+        if (const za::Optional<Ledge> rung = ladderHold(s, hand, headPos, lowest, radius))
         {
             lenient = true;
             return rung;
@@ -1420,10 +1424,10 @@ constexpr float ladderWallSlack = 8.f; // units: how much deeper than the compil
            (!(static_cast<int>(ent->v.flags) & FL_ONGROUND) || ent->v.waterlevel >= 2.f);
 }
 
-[[nodiscard]] float leniencyUnits(bool airborne)
+[[nodiscard]] float leniencyUnits(float metresToUnits, bool airborne)
 {
     const float cm = za::max(0.f, vr_climb_leniency.value) + (airborne ? za::max(0.f, vr_climb_leniency_air.value) : 0.f);
-    return cm * 0.01f * units::metresToUnits();
+    return cm * 0.01f * metresToUnits;
 }
 
 // The hold a grip of hand `h` takes (findHold): from the drawn hand, or from the controller's own point where the level
@@ -1753,9 +1757,9 @@ Climber climbers[MAX_SCOREBOARD];
 // (vrmantle) In water a grab reaches this much further than in mid-air (vr_climb_water_leniency cm): a swimmer cannot
 // step up to the bank, and a hand pulled down between him and the lip is after the lip (the pools' sweep: with the
 // mid-air reach alone a hand 4 units short of it found nothing).
-[[nodiscard]] float waterLeniencyUnits()
+[[nodiscard]] float waterLeniencyUnits(float metresToUnits)
 {
-    return za::max(0.f, vr_climb_water_leniency.value) * 0.01f * units::metresToUnits();
+    return za::max(0.f, vr_climb_water_leniency.value) * 0.01f * metresToUnits;
 }
 
 // ... and a ledge's top need only be vr_climb_water_min_height over the feet of one afloat: how much under Lowest
@@ -1773,10 +1777,11 @@ Climber climbers[MAX_SCOREBOARD];
 }
 
 // The reach of `ent`'s grab now (Grab Leniency; further in mid-air, further still in water): takeTry's radius.
-[[nodiscard]] float reachUnits(const edict_t* ent, bool hanging)
+[[nodiscard]] float reachUnits(edict_t* ent, bool hanging)
 {
-    const bool loose = midAir(ent, hanging);
-    return leniencyUnits(loose) + (loose && inWater(ent) ? waterLeniencyUnits() : 0.f);
+    const bool  loose = midAir(ent, hanging);
+    const float metre = playerMetre(ent);
+    return leniencyUnits(metre, loose) + (loose && inWater(ent) ? waterLeniencyUnits(metre) : 0.f);
 }
 
 // Whether hand `h` of `ent` may keep pushing on a top by what it holds (vr_climbpush_items: 1 nothing, 2 a weapon, 4
@@ -1961,26 +1966,30 @@ void letGoAll(Climber& c)
     c.noRoom                              = false;
 }
 
-// The arm's reach (see the top of the file), units: the shoulder joint to the palm's middle.
-[[nodiscard]] float armReach()
+[[nodiscard]] mpavatar::PlayerDimensions dimensionsOf(edict_t* ent)
 {
-    const float body = units::bodyScale();
-    return (bodycal::armLengthMetres() + (palmReach + reachSlack) * body +
-            za::max(0.f, vr_body_shoulder_reach.value) * body) *
-           units::metresToUnits();
+    return mpavatar::serverDimensions(NUM_FOR_EDICT(ent) - 1, hull::isFlat(ent));
+}
+
+// The shoulder joint to the palm's middle in world units. The server sets the extra reach allowance.
+[[nodiscard]] float armReach(const mpavatar::PlayerDimensions& player)
+{
+    return (player.armMetres + (palmReach + reachSlack) * player.bodyScale +
+            za::max(0.f, vr_body_shoulder_reach.value) * player.bodyScale) *
+           player.metresToUnits;
 }
 
 // The shoulder joint of hand `h`'s arm (world), from the head of `move` (see the top of the file).
-[[nodiscard]] glm::vec3 shoulderOf(const VrMove& move, int h)
+[[nodiscard]] glm::vec3 shoulderOf(const mpavatar::PlayerDimensions& player, const VrMove& move, int h)
 {
-    const float m2u = units::metresToUnits() * units::bodyScale();
+    const float m2u = player.metresToUnits * player.bodyScale;
     glm::vec3   f, r, u;
     hands::angleVectors(glm::vec3{move.headAngles.x, move.headAngles.y, 0.f}, f, r, u);
     const glm::vec3 neck = move.headPos - (f * eyeToNeckFwd + u * eyeToNeckDown) * m2u;
     const float     yaw  = glm::radians(move.headAngles.y);
     const glm::vec3 fwd{za::cos(yaw), za::sin(yaw), 0.f}, left{-za::sin(yaw), za::cos(yaw), 0.f};
-    const bool      rightSide = h == 1;                   // (hand 1: the main hand, the right controller)
-    const glm::vec3 shift     = bodycal::shoulderShift(); // back, up, out
+    const bool      rightSide = h == 1;               // (hand 1: the main hand, the right controller)
+    const glm::vec3 shift     = player.shoulderShift; // back, up, out
     return neck + (-fwd * shift.x + glm::vec3{0.f, 0.f, shift.y - neckToShoulderDown} +
                    left * ((rightSide ? -1.f : 1.f) * (neckToShoulderOut + shift.z))) *
                       m2u;
@@ -2876,7 +2885,7 @@ float gripTaken(Grip& g, const Ledge& ledge, const VrMove& move, int h, const gl
     {
         return za::nullOpt;
     }
-    const float     reach = (za::max(0.f, vr_climb_touch.value) + 4.f) * 0.01f * units::metresToUnits() + radius;
+    const float     reach = (za::max(0.f, vr_climb_touch.value) + 4.f) * 0.01f * s.metresToUnits + radius;
     climbrope::Grab grab;
     if (!climbrope::findGrab(move.hands[h].pos, reach, grab) && !climbrope::findGrab(move.hands[h].tracked, reach, grab))
     {
@@ -2911,12 +2920,13 @@ void takeHold(edict_t*                   ent,
               const char*                how,
               float                      retryAge)
 {
-    Grip&           g    = c.grips[h];
-    const glm::vec3 hand = move->hands[h].pos;
-    g.owned              = true;
+    const auto      dimensions = dimensionsOf(ent);
+    Grip&           g          = c.grips[h];
+    const glm::vec3 hand       = move->hands[h].pos;
+    g.owned                    = true;
     g.serial++;
     const float propMass = gripTaken(g, *ledge, *move, h, vec(ent->v.origin));
-    g.allowed            = za::max(armReach(), glm::distance(ledge->hold, shoulderOf(*move, h)));
+    g.allowed            = za::max(armReach(dimensions), glm::distance(ledge->hold, shoulderOf(dimensions, *move, h)));
     if (!hanging)
     {
         c.owed   = glm::vec3{0.f};
@@ -2975,9 +2985,9 @@ void takeHold(edict_t*                   ent,
     {
         Con_Printf("climbreach: %s hand's hold %.1f units from its shoulder (reach %.1f: the arm %.3f m)\n",
                    handName(h),
-                   glm::distance(ledge->hold, shoulderOf(*move, h)),
-                   armReach(),
-                   bodycal::armLengthMetres());
+                   glm::distance(ledge->hold, shoulderOf(dimensions, *move, h)),
+                   armReach(dimensions),
+                   dimensions.armMetres);
     }
 }
 
@@ -3186,7 +3196,7 @@ struct TakeTry
         t.what         = Take::tired;
         return t;
     }
-    const float radius = looking ? r.leniencyAir + (swimming ? waterLeniencyUnits() : 0.f) : r.leniency;
+    const float radius = looking ? r.leniencyAir + (swimming ? waterLeniencyUnits(s.metresToUnits) : 0.f) : r.leniency;
     if (s.player && (t.ledge = ropeHold(s, move, h, radius, s.feet + r.minHeight)))
     {
         t.what = Take::found; // (a rope in the hand comes before a ledge; the server's own: the replay has no ropes)
@@ -3225,12 +3235,13 @@ struct TakeTry
             r.holster[k] |= holsterWins(ent, hotspot, k == 1) ? 1u << hotspot : 0u;
         }
     }
-    r.noGrabLeft    = za::max(0.f, static_cast<float>(c.noGrabUntil - time)); // (0: none, an idle state unchanged)
-    r.airGrabTime   = vr_climb_air_grab_time.value;
-    r.leniency      = leniencyUnits(false);
-    r.leniencyAir   = leniencyUnits(true);
-    r.minHeight     = vr_climb_min_height.value;
-    r.propMinHeight = vr_climb_prop_min_height.value;
+    r.noGrabLeft      = za::max(0.f, static_cast<float>(c.noGrabUntil - time)); // (0: none, an idle state unchanged)
+    r.airGrabTime     = vr_climb_air_grab_time.value;
+    const float metre = playerMetre(ent);
+    r.leniency        = leniencyUnits(metre, false);
+    r.leniencyAir     = leniencyUnits(metre, true);
+    r.minHeight       = vr_climb_min_height.value;
+    r.propMinHeight   = vr_climb_prop_min_height.value;
     pmove::Hang box;
     hangBox(ent, box);
     r.minsZ        = box.minsZ;
@@ -3548,7 +3559,7 @@ void fallFlung(edict_t* ent, Climber& c, const VrMove* move, const bool* held, d
                 fling -= move->hands[h].throwVel / static_cast<float>(hands);
             }
         }
-        fling *= units::metresToUnits() * za::max(0.f, vr_climb_fling.value);
+        fling *= playerMetre(ent) * za::max(0.f, vr_climb_fling.value);
         fling.z = za::min(fling.z, flingMaxUp);
         if (glm::length(fling) > flingMax)
         {
@@ -3948,22 +3959,23 @@ namespace
 // VR_ClientClimb's hang, a phase a function over this.
 struct Hang
 {
-    edict_t*      ent;
-    Climber&      c;
-    const VrMove* move;
-    double        time;
-    glm::vec3     rel[2]; // the hands relative to the body, before the body moves
-    float         weight[2]{0.f, 0.f};
-    float         weights = 0.f;
-    float         top     = -1e9f;
-    int           count   = 0;
-    glm::vec3     wanted{0.f};
-    glm::vec3     meant{0.f};
-    glm::vec3     origin{0.f};
-    glm::vec3     shoulder[2];
-    bool          driving[2]{false, false};
-    glm::vec3     done{0.f};
-    bool          noRoom{false}; // the steps' mantle test pulled for one, no room (pmove::Hang::noRoom)
+    edict_t*                   ent;
+    Climber&                   c;
+    const VrMove*              move;
+    double                     time;
+    glm::vec3                  rel[2]; // the hands relative to the body, before the body moves
+    mpavatar::PlayerDimensions dimensions = dimensionsOf(ent);
+    float                      weight[2]{0.f, 0.f};
+    float                      weights = 0.f;
+    float                      top     = -1e9f;
+    int                        count   = 0;
+    glm::vec3                  wanted{0.f};
+    glm::vec3                  meant{0.f};
+    glm::vec3                  origin{0.f};
+    glm::vec3                  shoulder[2];
+    bool                       driving[2]{false, false};
+    glm::vec3                  done{0.f};
+    bool                       noRoom{false}; // the steps' mantle test pulled for one, no room (pmove::Hang::noRoom)
 };
 
 void ladderGrab(edict_t* ent, Climber& c, const VrMove& move, const Ledge& higher, const Ledge& lower); // (below)
@@ -4156,9 +4168,10 @@ void keepWithinReach(Hang& hang)
     // And within an arm's reach of each hold whose hand pulls (see the top of the file): where the move took the body
     // (a move into the floor or the face, blocked, moves it nowhere), moved back towards the holds, the least that
     // does (a few passes for two holds), from where it was.
+    const auto& dimensions = hang.dimensions;
     for (int h = 0; h < 2; h++)
     {
-        shoulder[h] = shoulderOf(*move, h) - origin;
+        shoulder[h] = shoulderOf(dimensions, *move, h) - origin;
         driving[h]  = c.grips[h].active && (weights <= 1e-6f || weight[h] >= passiveShare * weights);
     }
     const glm::vec3 pushed = vec(ent->v.origin);
@@ -4199,7 +4212,8 @@ void keepWithinReach(Hang& hang)
             if (driving[h])
             {
                 const float d = glm::distance(holdNow(g), pushed + shoulder[h]);
-                g.allowed = za::max(g.allowed, za::min(d, armReach() + za::max(0.f, vr_climb_overhang_stretch.value)));
+                g.allowed = za::max(g.allowed,
+                                    za::min(d, armReach(dimensions) + za::max(0.f, vr_climb_overhang_stretch.value)));
             }
         }
         setVec(ent->v.origin, origin);
@@ -4239,7 +4253,7 @@ void settleOwed(Hang& hang)
             c.owed += into * blocked;
         }
     }
-    if (const float reach = armReach(), owed = glm::length(c.owed); owed > reach)
+    if (const float reach = armReach(hang.dimensions), owed = glm::length(c.owed); owed > reach)
     {
         c.owed *= reach / owed;
     }
@@ -4290,7 +4304,7 @@ void reachCheck(Hang& hang)
             }
             continue;
         }
-        g.allowed = za::max(armReach(), za::min(g.allowed, dist[h]));
+        g.allowed = za::max(armReach(hang.dimensions), za::min(g.allowed, dist[h]));
     }
     pullProps(ent, c);
     SV_CheckWater(ent);
@@ -4928,7 +4942,8 @@ void findRungs(edict_t*         ent,
 // The shoulders' middle now (the move's, carried with the body since the client placed it).
 [[nodiscard]] glm::vec3 ladderShoulder(edict_t* ent, const VrMove& move)
 {
-    return 0.5f * (shoulderOf(move, 0) + shoulderOf(move, 1)) - move.origin + vec(ent->v.origin);
+    const auto dimensions = dimensionsOf(ent);
+    return 0.5f * (shoulderOf(dimensions, move, 0) + shoulderOf(dimensions, move, 1)) - move.origin + vec(ent->v.origin);
 }
 
 // Hand `h` takes rung `l`: a grip's hold on it, at its own side of the rung (vr_flat_mantle_hand_spread apart, as the
@@ -4943,7 +4958,7 @@ void ladderTake(edict_t* ent, Climber& c, const VrMove& move, int h, const Ledge
     const glm::vec3 right{-l.out.y, l.out.x, 0.f}; // (facing the rung, away from `out`: his right)
     const float     half = 0.5f * za::clamp(vr_flat_mantle_hand_spread.value, 0.f, 32.f);
     g.hold = g.lastHold = l.hold + right * (h == 1 ? half : -half);
-    g.allowed           = armReach();
+    g.allowed           = armReach(dimensionsOf(ent));
     g.relAtGrab = g.lastRel = handRel(ent, move, h);
     g.grabOffset            = glm::vec3{0.f};
     c.flatShow[h]           = handEmpty(ent, &move, h);
@@ -4993,9 +5008,10 @@ void flatLadder(edict_t* ent, Climber& c, const VrMove* move, double time)
         }
         return;
     }
+    const float     armRange = armReach(dimensionsOf(ent));
     const glm::vec3 shoulder = ladderShoulder(ent, *move);
     Rungs           r;
-    findRungs(ent, move->headPos, fwd, origin.z + ent->v.mins[2] + vr_climb_min_height.value, shoulder.z + armReach(), r, false, ladderGap);
+    findRungs(ent, move->headPos, fwd, origin.z + ent->v.mins[2] + vr_climb_min_height.value, shoulder.z + armRange, r, false, ladderGap);
     // A ladder whose rungs stop the box (steps cut in its wall, AD's ad_test3) can't be come nearer: its rungs are reached
     // from the shoulders leant in to the box's front. (Thin rungs, the tutorial's, never stop it: taken from where he is.)
     glm::vec3 reachFrom = shoulder;
@@ -5017,10 +5033,10 @@ void flatLadder(edict_t* ent, Climber& c, const VrMove* move, double time)
                        gap,
                        glm::dot(b.hold - a.hold, fwd),
                        glm::distance(b.hold, reachFrom),
-                       armReach() + 4.f);
+                       armRange + 4.f);
         }
         if (gap > 4.f && gap <= ladderGap && za::abs(glm::dot(b.hold - a.hold, fwd)) <= ladderStack &&
-            glm::distance(b.hold, reachFrom) <= armReach() + 4.f)
+            glm::distance(b.hold, reachFrom) <= armRange + 4.f)
         {
             top = i;
         }
@@ -5249,6 +5265,7 @@ bool            ladderKeep(const edict_t* ent, const Climber& c, glm::vec3& targ
 // ground ends it going down, the top's mantle going up; the stamina as any hang's.
 int flatLadderFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
 {
+    const float armRange = armReach(dimensionsOf(ent));
     if (clientprefs::of(vr_flat_ladder, ent) == 0.f || !hull::isFlat(ent))
     {
         transition(ent, c, Phase::Free, Why::Forced);
@@ -5314,7 +5331,7 @@ int flatLadderFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
         }
     }
     const float highest = top - ent->v.mins[2] + 2.f;
-    const float lowest  = low - armReach() - shoulderUp;
+    const float lowest  = low - armRange - shoulderUp;
     target.z = za::clamp(target.z, za::min(lowest, origin.z + carry.z), za::max(highest, origin.z + carry.z));
     moveBody(ent, target);
     const glm::vec3 now = vec(ent->v.origin);
@@ -5364,15 +5381,7 @@ int flatLadderFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
     if (dir > 0 && topNow(c.grips[lo]) < shoulder.z)
     {
         Rungs r;
-        findRungs(ent,
-                  move.headPos,
-                  -out,
-                  topNow(c.grips[hi]) + 4.f,
-                  shoulder.z + armReach(),
-                  r,
-                  false,
-                  0.f,
-                  face < 1e29f ? &face : nullptr);
+        findRungs(ent, move.headPos, -out, topNow(c.grips[hi]) + 4.f, shoulder.z + armRange, r, false, 0.f, face < 1e29f ? &face : nullptr);
         if (r.count > 0)
         {
             ladderTake(ent, c, move, lo, r.at[0]);
@@ -5382,7 +5391,7 @@ int flatLadderFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
             atTop = true;
         }
     }
-    else if (dir < 0 && topNow(c.grips[hi]) > shoulder.z + 0.5f * armReach())
+    else if (dir < 0 && topNow(c.grips[hi]) > shoulder.z + 0.5f * armRange)
     {
         Rungs r;
         findRungs(ent,
@@ -5509,7 +5518,10 @@ void flatRopeClear(edict_t* ent, Climber& c, const glm::vec3& origin, const glm:
     climbrope::Grab g;
     const bool      ground = (static_cast<int>(ent->v.flags) & FL_ONGROUND) != 0;
     const bool near = climbrope::findGrab(glm::vec3{origin.x, origin.y, shoulder.z}, reach, g, c.flatRopeLeft) ||
-                      climbrope::findGrab(glm::vec3{origin.x, origin.y, shoulder.z + 0.5f * armReach()}, reach, g, c.flatRopeLeft);
+                      climbrope::findGrab(glm::vec3{origin.x, origin.y, shoulder.z + 0.5f * armReach(dimensionsOf(ent))},
+                                          reach,
+                                          g,
+                                          c.flatRopeLeft);
     if (ground || !near)
     {
         c.flatRopeLeftClear = true;
@@ -5592,7 +5604,7 @@ void ropeTake(edict_t* ent, Climber& c, const VrMove& move, int h, const climbro
     const glm::vec3 toBody{ent->v.origin[0] - grab.at.x, ent->v.origin[1] - grab.at.y, 0.f};
     l.out = glm::length(toBody) > 1e-3f ? glm::normalize(toBody) : glm::vec3{1.f, 0.f, 0.f};
     (void)holdLedge(g, l);
-    g.allowed   = armReach();
+    g.allowed   = armReach(dimensionsOf(ent));
     g.relAtGrab = g.lastRel = handRel(ent, move, h);
     g.grabOffset            = glm::vec3{0.f};
     g.grabVel               = was ? g.grabVel : vec(ent->v.velocity); // (the swing he brings to it: the rider's first)
@@ -5637,6 +5649,7 @@ void flatRope(edict_t* ent, Climber& c, const VrMove* move, double time)
         return;
     }
     const glm::vec3 origin   = vec(ent->v.origin);
+    const float     armRange = armReach(dimensionsOf(ent));
     const glm::vec3 shoulder = ladderShoulder(ent, *move);
     const float     reach    = ent->v.maxs[0] + za::clamp(vr_flat_ladder_reach.value, 4.f, 48.f);
     flatRopeClear(ent, c, origin, shoulder, reach); // (ropes13)
@@ -5659,7 +5672,7 @@ void flatRope(edict_t* ent, Climber& c, const VrMove* move, double time)
     climbrope::Grab grab;
     if (!climbrope::findGrab(glm::vec3{origin.x, origin.y, shoulder.z}, reach, grab) || climbrope::monkey(grab.ent) ||
         flatRopeRetake(c, grab.ent, time) || grab.at.z < origin.z + ent->v.mins[2] + vr_climb_min_height.value ||
-        grab.at.z > shoulder.z + armReach())
+        grab.at.z > shoulder.z + armRange)
     {
         return;
     }
@@ -5670,7 +5683,7 @@ void flatRope(edict_t* ent, Climber& c, const VrMove* move, double time)
     }
     // (Along the rope from the point met: up to half an arm over the shoulders, hanging about straight.)
     climbrope::Grab hi, lo;
-    const float     up = za::max(0.f, shoulder.z + 0.5f * armReach() - grab.at.z);
+    const float     up = za::max(0.f, shoulder.z + 0.5f * armRange - grab.at.z);
     if (!climbrope::grabAlong(grab.ent, client, grab.s - up, hi) ||
         !climbrope::grabAlong(grab.ent, client, hi.s + flatRopeHandGap(), lo) || !climbHandFree(ent, c, move, time))
     {
@@ -5783,11 +5796,12 @@ bool flatMonkeyTake(edict_t*         ent,
                     const glm::vec3& fwd,
                     float            reach)
 {
-    const int       client = NUM_FOR_EDICT(ent) - 1;
+    const float     armRange = armReach(dimensionsOf(ent));
+    const int       client   = NUM_FOR_EDICT(ent) - 1;
     climbrope::Grab grab;
-    if (!climbrope::findGrab(glm::vec3{origin.x, origin.y, shoulder.z + 0.5f * armReach()}, reach, grab) ||
+    if (!climbrope::findGrab(glm::vec3{origin.x, origin.y, shoulder.z + 0.5f * armRange}, reach, grab) ||
         !climbrope::monkey(grab.ent) || flatRopeRetake(c, grab.ent, time) || grab.at.z < shoulder.z ||
-        grab.at.z > shoulder.z + armReach())
+        grab.at.z > shoulder.z + armRange)
     {
         return false;
     }
@@ -5907,7 +5921,7 @@ int flatMonkeyFrame(edict_t* ent, Climber& c, const VrMove& move, double time, i
         perp -= perp * za::min(1.f, flatRopeTurn * dt / p);
     }
     glm::vec3   target = mid + along * u + perp;
-    const float hangZ  = mid.z - shoulderUp - flatMonkeyHang * armReach();
+    const float hangZ  = mid.z - shoulderUp - flatMonkeyHang * armReach(dimensionsOf(ent));
     target.z = origin.z + za::clamp(hangZ - origin.z, -flatRopeTurn * dt, flatRopeTurn * dt); // (into the hang, eased)
     moveBody(ent, target);
     const glm::vec3 now = vec(ent->v.origin);
@@ -6040,6 +6054,7 @@ void flatSlideHolds(Climber& c, int client, float slid)
 // (let go, the swing kept); the stamina as any hang's.
 int flatRopeFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
 {
+    const float armRange = armReach(dimensionsOf(ent));
     if (clientprefs::of(vr_flat_rope, ent) == 0.f || vr_rope_climb.value == 0.f || !hull::isFlat(ent))
     {
         transition(ent, c, Phase::Free, Why::Forced);
@@ -6116,7 +6131,7 @@ int flatRopeFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
     // hand, and the holds follow the body only after it moved, so its first step down met this bound and the end's
     // let-go below; let a step under it, the holds lagged a frame behind and held him to half the speed. Sliding while
     // the holds have more rope under them, the body goes its slide down unbounded, the holds after it.)
-    const float lowest = slide && flatSlideRoom(c, client) ? origin.z + carry.z - speed * dt : low.z - armReach() - shoulderUp;
+    const float lowest = slide && flatSlideRoom(c, client) ? origin.z + carry.z - speed * dt : low.z - armRange - shoulderUp;
     target.z = za::clamp(target.z, za::min(lowest, origin.z + carry.z), za::max(highest, origin.z + carry.z));
     moveBody(ent, target);
     const glm::vec3 now = vec(ent->v.origin);
@@ -6182,11 +6197,11 @@ int flatRopeFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
     if (held == 2 && dir > 0 && holdNow(c.grips[lo]).z < shoulder.z &&
         climbrope::grabAlong(ropeEnt, client, flatGripPast(c, lo, c.grips[hi].ropeS, -1), next) &&
         next.s < c.grips[hi].ropeS - 1.f &&
-        next.at.z - shoulder.z <= za::max(flatRopeHandGap() + 2.f, flatRopeReachUp * armReach()))
+        next.at.z - shoulder.z <= za::max(flatRopeHandGap() + 2.f, flatRopeReachUp * armRange))
     {
         ropeTake(ent, c, move, lo, next);
     }
-    else if (held == 2 && dir < 0 && !slide && holdNow(c.grips[hi]).z > shoulder.z + 0.5f * armReach() &&
+    else if (held == 2 && dir < 0 && !slide && holdNow(c.grips[hi]).z > shoulder.z + 0.5f * armRange &&
              climbrope::grabAlong(ropeEnt, client, flatGripPast(c, hi, c.grips[lo].ropeS, 1), next) &&
              next.s > c.grips[lo].ropeS + 1.f)
     {
@@ -6590,7 +6605,7 @@ void try_f(int seat)
                    l->out.x,
                    l->out.y,
                    glm::distance(l->hold, hand),
-                   glm::distance(l->hold, hand) / units::metresToUnits() * 100.f);
+                   glm::distance(l->hold, hand) / playerMetre(ent) * 100.f);
         if (airborne)
         {
             Con_Printf(" (mid-air +%.1f cm)", vr_climb_leniency_air.value);
@@ -6796,7 +6811,7 @@ int qvr::climb::moveTake(edict_t* ent, pmove::Body& b, TakeRules& r, const pmove
     Climber& c = *cp;
     r.noGrabLeft -= static_cast<float>(in.dt); // (the float frame time, as before B11b part 2)
     const VrMove move = takeMove(in, b.origin);
-    const Seeker s{ent, nullptr, vec(b.origin), b.origin[2] + ent->v.mins[2]};
+    const Seeker s{ent, nullptr, vec(b.origin), b.origin[2] + ent->v.mins[2], playerMetre(ent)};
     const bool   air = !(b.flags & FL_ONGROUND) && b.waterLevel < 2;
     // (a hang the moves let go of whose climber has not yet: its frame's let-go next frame, then the regrab delay)
     const bool blocked = b.mantle.on || c.phase == Phase::Mantling || (c.phase != Phase::Free && !b.hang.on);
@@ -6851,11 +6866,11 @@ int qvr::climb::moveTake(edict_t* ent, pmove::Body& b, TakeRules& r, const pmove
     return took;
 }
 
-void qvr::climb::replayTake(pmove::Body& b, TakeMemory& m, TakeRules& r, const pmove::Input& in)
+void qvr::climb::replayTake(pmove::Body& b, TakeMemory& m, TakeRules& r, const pmove::Input& in, float metresToUnits)
 {
     r.noGrabLeft -= static_cast<float>(in.dt); // (the float frame time, as before B11b part 2)
     const VrMove move = takeMove(in, b.origin);
-    const Seeker s{nullptr, &b, vec(b.origin), b.origin[2] + r.minsZ};
+    const Seeker s{nullptr, &b, vec(b.origin), b.origin[2] + r.minsZ, metresToUnits};
     const bool   air = !(b.flags & FL_ONGROUND) && b.waterLevel < 2;
     for (int h = 0; h < 2; h++)
     {

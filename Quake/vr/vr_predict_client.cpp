@@ -621,7 +621,7 @@ bool replay(const SeatCtx& ctx, ClientPredict& cp, vec3_t out, vec3_t before)
                 take.noGrabLeft = climb::regrabDelay; // (the server's climb lets go, or the mantle ends: its regrab delay)
             }
             const bool hangBefore = b.hang.on;
-            climb::replayTake(b, takeMem, take, in);
+            climb::replayTake(b, takeMem, take, in, units::metresToUnits());
             if (b.hang.on && !hangBefore && cp.fresh && vr_mp_watch.value != 0.f)
             {
                 Con_Printf("mp_predict_take: replay s=%u seq=%u z=%.2f\n", s, cp.seq, b.origin[2]);

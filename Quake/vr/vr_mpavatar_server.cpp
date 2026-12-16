@@ -36,6 +36,8 @@
 #include "Zancle/Math/Round.hpp"
 #include "vr_climb.hpp"
 #include "vr_mpavatar_cal.hpp"
+#include "vr_player_dimensions.hpp"
+#include "vr_arm_dimensions.hpp"
 #include "vr_connection.hpp"
 #include "vr_progs.hpp"
 #include "vr_server.hpp"
@@ -140,11 +142,19 @@ void printSlots()
 {
     if (sv.active)
     {
+        const progs::ServerVm vm; // Resolve the flat-mode flag against server edicts even at a console prompt.
         for (int slot = 0; slot < svs.maxclients && slot < MAX_SCOREBOARD; slot++)
         {
             if (received.get(slot).has)
             {
                 print("mp_avatar_cal_sv", slot + 1, received.get(slot).value);
+                const auto d = serverDimensions(slot, hull::isFlat(EDICT_NUM(slot + 1)));
+                Con_Printf("mp_avatar_dimensions: ent=%d arm=%d back=%d up=%d out=%d\n",
+                           slot + 1,
+                           static_cast<int>(za::lround(1000.f * d.armMetres)),
+                           static_cast<int>(za::lround(1000.f * d.shoulderShift.x)),
+                           static_cast<int>(za::lround(1000.f * d.shoulderShift.y)),
+                           static_cast<int>(za::lround(1000.f * d.shoulderShift.z)));
             }
         }
     }
@@ -205,6 +215,37 @@ bool serverWorldScale(int slot, float& scale)
     }
     scale = static_cast<float>(received.get(slot).value.v[scaleField]) / 1000.f;
     return true;
+}
+
+float serverMetresToUnits(int slot)
+{
+    float scale;
+    return units::perMetre * (serverWorldScale(slot, scale) ? scale : units::defaultWorldScale());
+}
+
+PlayerDimensions serverDimensions(int slot, bool flat)
+{
+    if (slot < 0 || slot >= MAX_SCOREBOARD || !received.get(slot).has)
+        return {units::perMetre * units::defaultWorldScale(), 1.f, avatar::upperArmM + avatar::forearmM, glm::vec3{0.f}};
+
+    const auto& player = received.get(slot);
+    const int*  v      = player.value.v;
+    const float height = static_cast<float>(v[flat || player.localFlat ? calFlatHeight : calHeight]) / 1000.f;
+    const float body   = height / units::modelEyeHeight;
+    const float length = static_cast<float>(v[calArm]) / 1000.f;
+    const auto  bone   = [&](int i, float model)
+    {
+        return avatar::armBoneLength(model * body,
+                                     length,
+                                     static_cast<float>(v[calUpper + i]) / 10.f,
+                                     static_cast<float>(v[calTweakUpper + i]) / 10.f,
+                                     0.01f);
+    };
+    const glm::vec3 offset{v[calShoulders], v[calShoulders + 1], v[calShoulders + 2]};
+    return {units::perMetre * (static_cast<float>(v[calScale]) / 1000.f),
+            body,
+            bone(0, avatar::upperArmM) + bone(1, avatar::forearmM),
+            offset / 1000.f - bodycal::defaultShoulders};
 }
 
 bool serverSeated(int slot)

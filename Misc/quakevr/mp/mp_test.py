@@ -2308,6 +2308,21 @@ def avatarcal(s):
             s.note("B: " + l.strip())
     s.check("B has A's calibration as A's game has it, and A has B's; the server both", True, "after %d reports" % n)
 
+    # Gameplay uses these dimensions even with the visible body disabled. Both players keep their own reach.
+    a.cmd("vr_bodycal_upper_arm 31; vr_bodycal_forearm 28; vr_bodycal_shoulders_back 0.02; "
+          "vr_bodycal_shoulders_up 0.03; vr_bodycal_shoulders_out 0.05; vr_body_mode 0")
+    b.cmd("vr_bodycal_upper_arm 24; vr_bodycal_forearm 22; vr_bodycal_shoulders_back -0.02; "
+          "vr_bodycal_shoulders_up -0.01; vr_bodycal_shoulders_out 0.01")
+
+    def distinct_dimensions(lines):
+        dims = cal_of(lines[0], "mp_avatar_dimensions")
+        return cal_of(lines[0], "mp_avatar_cal_sv").get(ea, {}).get("body") == 0 and \
+            dims.get(ea) == dict(ent=ea, arm=590, back=60, up=30, out=50) and \
+            dims.get(eb) == dict(ent=eb, arm=460, back=20, up=-10, out=10)
+
+    _, n = reports_until(s, [srv], distinct_dimensions, "each player's climbing dimensions in millimetres")
+    s.check("server resolves each player's own arm length and shoulder displacement", True, "after %d reports" % n)
+
     a.cmd("vr_gloves 1")
     (lb,), n = reports_until(s, [b], lambda ls: (cal_of(ls[0], "mp_avatar_cal").get(ea) or {}).get("gloves") == 1,
                              "A's gloves changed: B has the change")

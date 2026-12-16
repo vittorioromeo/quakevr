@@ -426,7 +426,7 @@ struct Settings
 // Flat-screen play poses the default body, never the Body Calibration (his decision 2026-12-04, "Flat uses defaults":
 // it had moved the flat hands and guns ~1.8 u nearer the centre, ROUND26 "flatdefarms"). The settings stay the
 // headset's (the menu and the calibration show and change them); only the readers that pose a body (measuredArmCm,
-// armTweakCm, shoulderOffset, shoulderRise, shoulderSwing, and ownArms, armLengthMetres, shoulderShift from them) give
+// armTweakCm, shoulderOffset, shoulderRise, shoulderSwing, and ownArms from them) give
 // the default body's values, so a flat player's body, as he and others see it, is the default one.
 [[nodiscard]] bool flatDefaults()
 {
@@ -3754,17 +3754,6 @@ float shoulderSwing()
         return defaultSwing;
     }
     return (posedCalibrated() ? vr_bodycal_shoulder_swing.value : defaultSwing) + vr_body_tweak_shoulder_swing.value;
-}
-
-float armLengthMetres()
-{
-    const Settings s = current(units::eyeHeight());
-    return s.upper + s.fore;
-}
-
-glm::vec3 shoulderShift()
-{
-    return shoulderOffset() - defaultShoulders;
 }
 
 bool tweaked()
