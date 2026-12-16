@@ -35,7 +35,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "menu.h"
 #include "input.h"
 #include "strl_fn.h"
-#include "gl_model.h"
+#include "gl_model_view.h"
 #include "vr/vr_api_runtime.h"
 #include "glquake.h"
 #include "vr/vr_api_client.h"
@@ -372,8 +372,11 @@ static void Host_Resetdemos (void)
 }
 
 
+#include "vr/iw/gl_model_surfhash.c"
+
 static void RegisterCommands (void)
 {
+	Cmd_AddCommand ("mod_surfhash", Mod_SurfHash_f);
 	Cmd_AddCommand ("connect", Host_Connect_f);
 	Cmd_AddCommand_Console ("reconnect", Host_Reconnect_f);
 	Cmd_AddCommand ("startdemos", Host_Startdemos_f);
@@ -474,6 +477,7 @@ static void ConnectMap (const char *parms)
 }
 
 const host_local_t cl_host = {
+	.models = &gl_model_view,
 	.initCommands = RegisterCommands,
 	.resetDemos = Host_Resetdemos,
 	.confirmQuit = ConfirmQuit,

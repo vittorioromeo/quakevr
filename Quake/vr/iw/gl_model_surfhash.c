@@ -1,7 +1,4 @@
-// QVR: mod_surfhash, the world's faces' checksum (vr_jobs_parallel's check).
-// Moved as it was out of gl_model.c, which includes this file at the same place (one translation unit: the
-// same statics, no behaviour change). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
-
+// Client console diagnostic for the command seat. Included by cl_host.c.
 /*
 ===============
 QVR: mod_surfhash: a checksum of the world model's faces as loaded (each one's extents, texture mins, bounds, flags):
@@ -10,7 +7,7 @@ the same with the job pool's load (vr_jobs_parallel 1) and without (0), the face
 */
 static void Mod_SurfHash_f (void)
 {
-	qmodel_t	*m = cl.worldmodel;
+	qmodel_t	*m = CommandClient ()->cstate.worldmodel;
 	unsigned	h = 2166136261u;
 	int			i;
 	size_t		k;

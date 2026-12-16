@@ -21,14 +21,14 @@ void Mod_ReloadAliasModel (qmodel_t *mod)
 		hdr = m != mod && m->type == mod_alias && !m->needload ? (aliashdr_t *) Cache_Check (&m->cache) : NULL;
 		if (hdr && hdr->gltextures[0][0] && hdr->gltextures[0][0]->owner == mod)
 		{
-			GLMesh_DeleteVertexBuffer (m);
+			if (Mod_View ()) Mod_View ()->releaseBuffer (m);
 			Cache_Free (&m->cache, true);
 			m->needload = true;
 			sharing[numsharing++] = i;
 		}
 	}
-	GLMesh_DeleteVertexBuffer (mod);
-	TexMgr_FreeTexturesForOwner (mod);
+	if (Mod_View ()) Mod_View ()->releaseBuffer (mod);
+	if (Mod_View ()) Mod_View ()->releaseTextures (mod);
 	if (Cache_Check (&mod->cache))
 		Cache_Free (&mod->cache, true);
 	mod->needload = true;
@@ -44,8 +44,8 @@ Mod_ForgetAliasModel -- QVR (textweaks): a loaded alias model's data let go: mad
 */
 static void Mod_ForgetAliasModel (qmodel_t *mod)
 {
-	GLMesh_DeleteVertexBuffer (mod);
-	TexMgr_FreeTexturesForOwner (mod);
+	if (Mod_View ()) Mod_View ()->releaseBuffer (mod);
+	if (Mod_View ()) Mod_View ()->releaseTextures (mod);
 	if (Cache_Check (&mod->cache))
 		Cache_Free (&mod->cache, true);
 	mod->needload = true;

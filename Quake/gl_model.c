@@ -50,11 +50,13 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "modelgen.h"
 #include "spritegn.h"
 #include "gl_model.h"
+#include "gl_model_view.h"
 #include "gl_texmgr.h"
 #include "image.h"
 #include "vr/vr_profile.h"
 #include "glquake.h"
 #include "host.h"
+#include "host_local.h"
 #include "vr/vr_alloccount.h"
 #include "SDL_stdinc.h"
 #include "vr/vr_modelmetadata.h"
@@ -67,11 +69,11 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // QVR END
 static qmodel_t*	loadmodel;
 static char	loadname[32];	// for hunk tags
-static qmodel_t*	loadskinsource; // QVR: the model whose skins the one loading shares (VR_SharedSkinsSource: Mod_SharedSkins) // seat-shared: the model table's load, one for every seat
+// QVR: the source of shared skins travels with its own load.
 
 static void Mod_LoadSpriteModel (qmodel_t *mod, void *buffer);
 static void Mod_LoadBrushModel (qmodel_t *mod, void *buffer);
-static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer);
+static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer, qmodel_t *skinSource); // QVR
 static void Mod_LoadMD3Model (qmodel_t* mod, const char* buffer);
 static qboolean Mod_LoadMD5MeshModel (qmodel_t *mod, const char *buffer);
 static qmodel_t *Mod_LoadModel (qmodel_t *mod, qboolean crash);
@@ -79,6 +81,13 @@ static void Mod_AliasSortKey (qmodel_t *mod); // QVR
 
 static void Mod_Print (void);
 
+// QVR BEGIN: one optional presentation boundary for native model loads.
+static const model_view_t *Mod_View (void)
+{
+	const host_local_t *local = Host_LocalClient ();
+	return local ? local->models : NULL;
+}
+// QVR END
 static cvar_t	external_ents = {"external_ents", "1", CVAR_ARCHIVE};
 static cvar_t	external_vis = {"external_vis", "1", CVAR_ARCHIVE};
 cvar_t			r_enhancedmodels = {"r_enhancedmodels", "1", CVAR_ARCHIVE};
@@ -114,7 +123,7 @@ static void R_ENHANCEDMODELS_f (cvar_t *cvar)
 	qmodel_t	*mod;
 
 	//ericw -- free alias model VBOs
-	GLMesh_DeleteVertexBuffers ();
+	if (Mod_View ()) Mod_View ()->releaseBuffers (); // QVR: local GPU only
 
 	for (i=0 , mod=mod_known ; i<mod_numknown ; i++, mod++)
 	{
@@ -130,12 +139,8 @@ static void R_ENHANCEDMODELS_f (cvar_t *cvar)
 		if (mod->type == mod_alias)
 			Mod_LoadModel (mod, false);
 
-	if (cls.state == ca_connected && cls.signon == SIGNONS)
-		for (i = 0; i < cl.maxclients; i++)
-			R_TranslateNewPlayerSkin (i);
+	if (Mod_View ()) Mod_View ()->translateSkins (); // QVR: refresh local player skins
 }
-
-#include "vr/iw/gl_model_surfhash.c" // QVR: mod_surfhash, the world's faces' checksum (vr_jobs_parallel's check) (moved out as it was)
 
 /*
 ===============
@@ -144,7 +149,6 @@ Mod_Init
 */
 void Mod_Init (void)
 {
-	Cmd_AddCommand ("mod_surfhash", Mod_SurfHash_f); // QVR
 	Cvar_RegisterVariable (&external_vis);
 	Cvar_RegisterVariable (&external_ents);
 	Cvar_RegisterVariable (&r_enhancedmodels);
@@ -337,7 +341,7 @@ void Mod_ClearAll (void)
 		if (mod->type != mod_alias && !VR_MapModelKept (mod)) // QVR: the item boxes stay, under host_hunklevel (vr/vr_modelkeep.cpp)
 		{
 			mod->needload = true;
-			TexMgr_FreeTexturesForOwner (mod); //johnfitz
+			if (Mod_View ()) Mod_View ()->releaseTextures (mod); // QVR: local GPU only //johnfitz
 		}
 	}
 }
@@ -348,7 +352,7 @@ void Mod_ResetAll (void)
 	qmodel_t	*mod;
 
 	//ericw -- free alias model VBOs
-	GLMesh_DeleteVertexBuffers ();
+	if (Mod_View ()) Mod_View ()->releaseBuffers (); // QVR: local GPU only
 
 	for (i=0 , mod=mod_known ; i<mod_numknown ; i++, mod++)
 	{
@@ -358,11 +362,11 @@ void Mod_ResetAll (void)
 			kept = i + 1;
 			continue;
 		}
-		if (mod->type == mod_alias) // QVR: its buffers (GLMesh_DeleteVertexBuffers frees only the last map's)
-			GLMesh_DeleteVertexBuffer (mod);
+		if (mod->type == mod_alias && Mod_View ())
+			Mod_View ()->releaseBuffer (mod);
 		// QVR END
-		if (!mod->needload) //otherwise Mod_ClearAll() did it already
-			TexMgr_FreeTexturesForOwner (mod);
+		if (!mod->needload && Mod_View ()) // QVR: otherwise Mod_ClearAll did it already
+			Mod_View ()->releaseTextures (mod); // QVR
 		VR_ModelSourcesForget (mod); // QVR
 		memset(mod, 0, sizeof(qmodel_t));
 		mod->needload = true; // QVR: an empty slot (no name: Mod_FindName gives it to the next new model)
@@ -503,7 +507,7 @@ static qmodel_t *Mod_LoadModelRun (qmodel_t *mod, qboolean crash)
 //
 	// QVR BEGIN: load timing, the load panel, Tracy, derived and relit model files
 	t0 = Sys_DoubleTime (); // QVR: a load while a map is in play counted (VR_NoteModelLoad: vr_cache_info)
-	VR_LoadPump (); // QVR: a map load's panel kept drawn through its model loads (flatloadbar; cheap when not due)
+	if (Mod_View ()) Mod_View ()->pump (); // QVR: a map load's panel kept drawn through its model loads (flatloadbar; cheap when not due)
 	VR_TracyBegin ("model metadata and file", 0); // QVR: (profiling builds)
 	VR_ModelMetadataChanged (mod); // QVR: alias-cache eviction and explicit reload invalidate copied metadata
 	VR_ModelSourcesForget (mod); // QVR: the files it was made from (a campaign switch's check: recorded below)
@@ -521,7 +525,7 @@ static qmodel_t *Mod_LoadModelRun (qmodel_t *mod, qboolean crash)
 	}
 	buf = VR_DerivedModelFile (mod->name, &mod->path_id); // QVR: a model made from another's file (a taken torch's flame)
 	derived = buf != NULL; // QVR
-	loadskinsource = derived ? VR_SharedSkinsSource (mod->name) : NULL; // QVR: (after its own load, if it loads now)
+	qmodel_t *skinSource = derived && Mod_View () ? Mod_View ()->skinSource (mod->name) : NULL; // QVR: (after its own load, if it loads now)
 	if (!buf)
 		buf = COM_LoadMallocFile (VR_ModelFile (mod->name), &mod->path_id); // QVR: relit maps
 	VR_TracyEnd (); // QVR
@@ -558,7 +562,7 @@ static qmodel_t *Mod_LoadModelRun (qmodel_t *mod, qboolean crash)
 	{
 	case IDPOLYHEADER:
 		VR_TracyBegin ("load alias model", 0); // QVR: (profiling builds)
-		VR_TIMED ("alias models (.mdl) loaded", Mod_LoadAliasModel (mod, buf)); // QVR: load timing (vr_startup_times)
+		VR_TIMED ("alias models (.mdl) loaded", Mod_LoadAliasModel (mod, buf, skinSource)); // QVR: load timing (vr_startup_times)
 		VR_TracyEnd (); // QVR
 		break;
 
@@ -675,7 +679,7 @@ static qboolean Mod_CheckAnimTextureArrayQ64(texture_t *anims[], int numTex)
 Mod_TextureTypeFromName
 ================
 */
-static textype_t Mod_TextureTypeFromName (const char *texname)
+textype_t Mod_TextureTypeFromName (const char *texname) // QVR: also used for image prefetch
 {
 	if (texname[0] == '*')
 	{
@@ -706,6 +710,7 @@ Mod_LoadTextures
 
 static void Mod_LoadTextures (lump_t *l)
 {
+	const model_view_t *view = Mod_View (); // QVR: no image work on dedicated hosts
 	char		bspfile[MAX_QPATH]; // QVR: the file its textures are read from again (a relit map's copy, not the map's name: VR_ModelFile)
 	int		i, j, pixels, num, maxanim, altmax;
 	miptex_t	*mt;
@@ -713,14 +718,7 @@ static void Mod_LoadTextures (lump_t *l)
 	texture_t	*anims[10];
 	texture_t	*altanims[10];
 	dmiptexlump_t	*m;
-//johnfitz -- more variables
-	char		texturename[64];
-	int			nummiptex;
-	src_offset_t		offset;
-	int			mark, fwidth, fheight;
-	char		filename[MAX_OSPATH], mapname[MAX_OSPATH];
-	byte		*data;
-	enum srcformat fmt;
+	int nummiptex; // QVR: uploads moved to gl_model_view.c
 	const byte	*texels; // QVR: where its pixels are in the file (a Quake 64 map's miptex is longer)
 //johnfitz
 
@@ -742,37 +740,9 @@ static void Mod_LoadTextures (lump_t *l)
 	loadmodel->numtextures = nummiptex + 2; //johnfitz -- need 2 dummy texture chains for missing textures
 	loadmodel->textures = (texture_t **) Hunk_AllocName (loadmodel->numtextures * sizeof(*loadmodel->textures) , loadname);
 
-	if (!isDedicated && nummiptex > 0) // QVR BEGIN: the replacement images decoded ahead on worker threads (vr/vr_imgprefetch.cpp)
-	{
-		char (*names)[17] = (char (*)[17]) VR_HeapMalloc (nummiptex * sizeof (*names));
-		const char **namelist = (const char **) VR_HeapMalloc (nummiptex * sizeof (*namelist));
-		int *kinds = (int *) VR_HeapMalloc (nummiptex * sizeof (*kinds));
-		q_strlcpy (bspfile, VR_ModelFile (loadmodel->name), sizeof(bspfile)); // QVR
-		for (i=0 ; i<nummiptex ; i++)
-		{
-			int ofs = LittleLong (m->dataofs[i]);
-			names[i][0] = 0;
-			namelist[i] = names[i];
-			kinds[i] = 0;
-			if (ofs == -1)
-				continue;
-			mt = (miptex_t *)((byte *)m + ofs);
-			if (!LittleLong (mt->width) || !LittleLong (mt->height))
-				continue;
-			memcpy (names[i], mt->name, 16);
-			names[i][16] = 0;
-			if (names[i][0])
-			{
-				int type = Mod_TextureTypeFromName (names[i]);
-				kinds[i] = type == TEXTYPE_SKY ? 0 : TEXTYPE_ISLIQUID (type) ? 1 : 2;
-			}
-		}
-		COM_StripExtension (loadmodel->name + 5, mapname, sizeof(mapname));
-		MOD_STEP ("textures: prefetch begin", VR_TexturePrefetchBegin (mapname, namelist, kinds, nummiptex));
-		VR_HeapFree (kinds);
-		VR_HeapFree (namelist);
-		VR_HeapFree (names);
-	}
+	// QVR BEGIN: prefetch replacement images on the local client.
+	if (view && nummiptex > 0)
+		view->prefetch (loadmodel, m, nummiptex, bspfile);
 	// QVR END
 
 	for (i=0 ; i<nummiptex ; i++)
@@ -832,155 +802,24 @@ static void Mod_LoadTextures (lump_t *l)
 		// QVR BEGIN (maptex): no picture in the file, its name and size only (a shipped map built with id's textures:
 		// bsp_strip_textures.py): filled from the player's own Quake maps by name, or a plain check (vr/vr_maptex.cpp)
 		const qboolean stripped = loadmodel->bspversion != BSPVERSION_QUAKE64 && mt->offsets[0] == 0;
-		if (stripped)
-		{
-			if (!isDedicated)
-				VR_MapTexFill (loadmodel->name, tx->name, tx->width, tx->height, (byte *)(tx+1));
-		}
-		else
 		// QVR END
-		if (loadmodel->bspversion != BSPVERSION_QUAKE64)
+		if (!stripped && loadmodel->bspversion != BSPVERSION_QUAKE64) // QVR: stripped pixels filled by the client
 		{
 			memcpy ( tx+1, texels, pixels); // QVR
 		}
-		else
+		else if (!stripped) // QVR: Q64 always carries pixels
 		{ // Q64 bsp
 			miptex64_t *mt64 = (miptex64_t *)mt;
 			tx->shift = LittleLong (mt64->shift);
 			memcpy ( tx+1, texels, pixels); // QVR
 		}
 
-		if (!isDedicated) //no texture uploading for dedicated server
-		{
-			// QVR BEGIN: reload stripped textures from their model-owned pixels. Their BSP contains only zeros.
-			const char *source = stripped ? "" : bspfile;
-			offset = stripped ? (src_offset_t)(tx+1) : (src_offset_t)texels - (src_offset_t)mod_base;
-			// QVR END
-			int tweakscope = TexMgr_SetTweakScope (VR_TexTweakId (tx->name)); // QVR (textweaks): the textures made for it take its look
-			if (tx->type == TEXTYPE_SKY)
-			{
-				if (loadmodel->bspversion == BSPVERSION_QUAKE64)
-					Sky_LoadTextureQ64 (loadmodel, tx);
-				else
-					Sky_LoadTexture (loadmodel, tx);
-			}
-			else if (TEXTYPE_ISLIQUID (tx->type))
-			{
-				//external textures -- first look in "textures/mapname/" then look in "textures/"
-				mark = Hunk_LowMark();
-				COM_StripExtension (loadmodel->name + 5, mapname, sizeof(mapname));
-				q_snprintf (filename, sizeof(filename), "textures/%s/#%s", mapname, tx->name+1); //this also replaces the '*' with a '#'
-				data = Image_LoadImage (filename, &fwidth, &fheight, &fmt);
-				if (!data)
-				{
-					q_snprintf (filename, sizeof(filename), "textures/#%s", tx->name+1);
-					data = Image_LoadImage (filename, &fwidth, &fheight, &fmt);
-				}
-
-				//now load whatever we found
-				if (data) //load external image
-				{
-					q_strlcpy (texturename, filename, sizeof(texturename));
-					tx->gltexture = TexMgr_LoadImage (loadmodel, texturename, fwidth, fheight,
-						fmt, data, filename, 0, TEXPREF_MIPMAP | TEXPREF_BINDLESS);
-				}
-				else // QVR: the BSP texture (source and offset above, including the stripped case)
-				{
-					q_snprintf (texturename, sizeof(texturename), "%s:%s", loadmodel->name, tx->name);
-					tx->gltexture = TexMgr_LoadImage (loadmodel, texturename, tx->width, tx->height, // QVR: source and offset above
-						SRC_INDEXED, (byte *)(tx+1), source, offset, TEXPREF_MIPMAP | TEXPREF_BINDLESS);
-				}
-			}
-			else //regular texture
-			{
-				int	extraflags = TEXPREF_BINDLESS;
-				if (tx->type == TEXTYPE_CUTOUT)
-					extraflags |= TEXPREF_ALPHA | TEXPREF_UNCOMPRESSED;
-
-				//external textures -- first look in "textures/mapname/" then look in "textures/"
-				mark = Hunk_LowMark ();
-				COM_StripExtension (loadmodel->name + 5, mapname, sizeof(mapname));
-				q_snprintf (filename, sizeof(filename), "textures/%s/%s", mapname, tx->name);
-				data = Image_LoadImage (filename, &fwidth, &fheight, &fmt);
-				if (!data)
-				{
-					q_snprintf (filename, sizeof(filename), "textures/%s", tx->name);
-					data = Image_LoadImage (filename, &fwidth, &fheight, &fmt);
-				}
-
-				//now load whatever we found
-				if (data) //load external image
-				{
-					char filename2[MAX_OSPATH];
-					int extmaps; MOD_STEP ("texture: external pack's maps found", extmaps = VR_ExtMapsPrepare (loadmodel, tx->name, data, fmt, fwidth, fheight)); // QVR: an external pack's maps fit it (vr/vr_extmaps.cpp)
-					byte *pristine = VR_NormalMapSource (data, fmt, fwidth, fheight); // QVR: the upload mipmaps an RGBA image in place: the normal map needs it whole
-					tx->gltexture = TexMgr_LoadImage (loadmodel, filename, fwidth, fheight,
-						fmt, data, filename, 0, TEXPREF_MIPMAP | extraflags );
-					MOD_STEP ("texture: normal map (companion, authored or made)", VR_LoadNormalMap (tx->gltexture, filename, NULL, pristine, fmt, tx->width, NORMALMAP_HEIGHTS)); // QVR
-
-					//now try to load glow/luma image from the same place
-					Hunk_FreeToLowMark (mark);
-					q_snprintf (filename2, sizeof(filename2), "%s_glow", filename);
-					data = Image_LoadImage (filename2, &fwidth, &fheight, &fmt);
-					if (!data)
-					{
-						q_snprintf (filename2, sizeof(filename2), "%s_luma", filename);
-						data = Image_LoadImage (filename2, &fwidth, &fheight, &fmt);
-					}
-
-					if (data)
-						tx->fullbright = TexMgr_LoadImage (loadmodel, filename2, fwidth, fheight,
-							fmt, data, filename2, 0, TEXPREF_MIPMAP | extraflags );
-					Hunk_FreeToLowMark (mark);
-					if (extmaps) // QVR: its normal, specular and (if it has none) glow maps
-						MOD_STEP ("texture: external pack's maps attached", VR_ExtMapsAttach (tx, loadmodel, tx->fullbright != NULL));
-				}
-				else //use the texture from the bsp file
-				{
-					qboolean fullbrights = Mod_CheckFullbrights ((byte *)(tx+1), pixels); // QVR: kept for the external maps
-					int extmaps; MOD_STEP ("texture: external pack's maps found", extmaps = VR_ExtMapsPrepare (loadmodel, tx->name, (byte *)(tx+1), SRC_INDEXED, tx->width, tx->height)); // QVR: before the normal map (vr_pbr asks whether the pack's is complete)
-					q_snprintf (texturename, sizeof(texturename), "%s:%s", loadmodel->name, tx->name);
-					if (fullbrights) // QVR: was Mod_CheckFullbrights ((byte *)(tx+1), pixels): computed above, kept for the external maps
-					{
-						if (tx->type != TEXTYPE_CUTOUT)
-						{
-							tx->gltexture = TexMgr_LoadImage (loadmodel, texturename, tx->width, tx->height,
-								SRC_INDEXED, (byte *)(tx+1), source, offset, TEXPREF_MIPMAP | TEXPREF_ALPHABRIGHT | extraflags); // QVR: source
-						}
-						else
-						{
-							tx->gltexture = TexMgr_LoadImage (loadmodel, texturename, tx->width, tx->height,
-								SRC_INDEXED, (byte *)(tx+1), source, offset, TEXPREF_MIPMAP | TEXPREF_NOBRIGHT | extraflags); // QVR: source
-							q_snprintf (texturename, sizeof(texturename), "%s:%s_glow", loadmodel->name, tx->name);
-							tx->fullbright = TexMgr_LoadImage (loadmodel, texturename, tx->width, tx->height,
-								SRC_INDEXED, (byte *)(tx+1), source, offset, TEXPREF_MIPMAP | TEXPREF_FULLBRIGHT | extraflags); // QVR: source
-						}
-					}
-					else
-					{
-						tx->gltexture = TexMgr_LoadImage (loadmodel, texturename, tx->width, tx->height,
-							SRC_INDEXED, (byte *)(tx+1), source, offset, TEXPREF_MIPMAP | extraflags); // QVR: source
-					}
-					// QVR BEGIN: a made map's heights only if drawn smooth (the shifts would bend its texels), but for the
-					// ammo and health boxes (the expansions' have no replacement textures), whose depth is a texel or
-					// two; authored and companion maps keep theirs. Authored _norm/_bump files beside the texture's
-					// name only with content companions on (vr_pbr; off: the made map alone, no lookups, as before)
-					q_snprintf (filename, sizeof(filename), "textures/%s/%s", mapname, tx->name); // QVR
-					q_snprintf (texturename, sizeof(texturename), "textures/%s", tx->name); // QVR
-					MOD_STEP ("texture: normal map (companion, authored or made)", VR_LoadNormalMap (tx->gltexture, VR_PBREnabled () ? filename : NULL, VR_PBREnabled () ? texturename : NULL,
-						(byte *)(tx+1), SRC_INDEXED, tx->width,
-						TexMgr_IndexedSmooth () || VR_ModelHasTrait (loadmodel, VR_MODEL_TRAIT_AmmoBoxInsensitive) ? NORMALMAP_HEIGHTS : 0));
-					if (extmaps) // QVR: an external pack's maps (vr/vr_extmaps.cpp)
-						MOD_STEP ("texture: external pack's maps attached", VR_ExtMapsAttach (tx, loadmodel, fullbrights));
-					// QVR END
-				}
-				Hunk_FreeToLowMark (mark);
-			}
-			TexMgr_SetTweakScope (tweakscope); // QVR (textweaks)
-		}
-		//johnfitz
+		// QVR BEGIN: pass the actual lump offset or mark stripped model-owned pixels.
+		if (view)
+			view->upload (loadmodel, tx, pixels, stripped ? NULL : bspfile, stripped ? 0 : (size_t)(texels - mod_base));
+		// QVR END
 	}
-	MOD_STEP ("textures: prefetch end", VR_TexturePrefetchEnd ()); // QVR
+	if (view) MOD_STEP ("textures: prefetch end", view->endPrefetch ()); // QVR
 
 	//johnfitz -- last 2 slots in array should be filled with dummy textures
 	loadmodel->textures[loadmodel->numtextures-2] = r_notexture_mip; //for lightmapped surfs
@@ -1081,7 +920,7 @@ static void Mod_LoadTextures (lump_t *l)
 				tx2->alternate_anims = anims[0];
 		}
 	}
-	MOD_STEP ("textures: anim surfaces", VR_AnimSurfaces (loadmodel)); // QVR: an animation's frames drawn with one surface (vr/vr_extmaps.cpp)
+	if (view) MOD_STEP ("textures: anim surfaces", view->animate (loadmodel)); // QVR: an animation's frames drawn with one surface (vr/vr_extmaps.cpp)
 }
 
 /*
@@ -2059,7 +1898,7 @@ static void Mod_CheckWaterVis(void)
 	int contenttype;
 	unsigned hascontents = 0;
 
-	if (r_novis.value)
+	if (Mod_View () && Mod_View ()->noVis ()) // QVR: view-only override
 	{	//all can be
 		loadmodel->contentstransparent = (SURF_DRAWWATER|SURF_DRAWTELE|SURF_DRAWSLIME|SURF_DRAWLAVA);
 		return;
@@ -2704,7 +2543,7 @@ static void Mod_LoadBrushModel (qmodel_t *mod, void *buffer)
 	MOD_STEP ("lighting", Mod_LoadLighting (&header->lumps[LUMP_LIGHTING]));
 	MOD_STEP ("planes, texinfo", Mod_LoadPlanes (&header->lumps[LUMP_PLANES]); Mod_LoadTexinfo (&header->lumps[LUMP_TEXINFO]));
 	MOD_STEP ("faces", Mod_LoadFaces (&header->lumps[LUMP_FACES], bsp2));
-	MOD_STEP ("item clamp", VR_ItemTextureClamp (loadmodel)); // QVR: parallax on item boxes
+	if (Mod_View ()) MOD_STEP ("item clamp", Mod_View ()->clamp (loadmodel)); // QVR: parallax on item boxes
 	MOD_STEP ("marksurfaces", Mod_LoadMarksurfaces (&header->lumps[LUMP_MARKSURFACES], bsp2));
 	// QVR END
 
@@ -2999,34 +2838,34 @@ ALIAS MODELS
 ==============================================================================
 */
 
-aliashdr_t			*pheader;
+// QVR BEGIN: input to a single MDL load. Only pointers up to count are initialized.
+typedef struct
+{
+	int count;
+	trivertx_t *vertices[MAXALIASFRAMES];
+} mdl_poses_t;
 
-const stvert_t		*stverts;
-const dtriangle_t	*triangles;
-
-// a pose is a single set of vertexes.  a frame may be
-// an animating sequence of poses
-trivertx_t	*poseverts[MAXALIASFRAMES];
-static int		posenum;
+#include "vr/iw/gl_model_aliasmesh.c"
+// QVR END
 
 /*
 =================
 Mod_LoadAliasFrame
 =================
 */
-static void *Mod_LoadAliasFrame (void * pin, maliasframedesc_t *frame)
+static void *Mod_LoadAliasFrame (void * pin, maliasframedesc_t *frame, mdl_poses_t *poses, int numverts) // QVR: model-local poses
 {
 	trivertx_t		*pinframe;
 	int				i;
 	daliasframe_t	*pdaliasframe;
 
-	if (posenum >= MAXALIASFRAMES)
-		Sys_Error ("posenum >= MAXALIASFRAMES");
+	if (poses->count >= MAXALIASFRAMES) // QVR: current MDL
+		Sys_Error ("poses->count >= MAXALIASFRAMES"); // QVR: current MDL
 
 	pdaliasframe = (daliasframe_t *)pin;
 
 	q_strlcpy (frame->name, pdaliasframe->name, sizeof (frame->name));
-	frame->firstpose = posenum;
+	frame->firstpose = poses->count; // QVR: current MDL
 	frame->numposes = 1;
 
 	for (i=0 ; i<3 ; i++)
@@ -3039,10 +2878,10 @@ static void *Mod_LoadAliasFrame (void * pin, maliasframedesc_t *frame)
 
 	pinframe = (trivertx_t *)(pdaliasframe + 1);
 
-	poseverts[posenum] = pinframe;
-	posenum++;
+	poses->vertices[poses->count] = pinframe; // QVR: current MDL
+	poses->count++; // QVR: current MDL
 
-	pinframe += pheader->numverts;
+	pinframe += numverts; // QVR: current MDL
 
 	return (void *)pinframe;
 }
@@ -3053,7 +2892,7 @@ static void *Mod_LoadAliasFrame (void * pin, maliasframedesc_t *frame)
 Mod_LoadAliasGroup
 =================
 */
-static void *Mod_LoadAliasGroup (void * pin,  maliasframedesc_t *frame)
+static void *Mod_LoadAliasGroup (void * pin,  maliasframedesc_t *frame, mdl_poses_t *poses, int numverts) // QVR: model-local poses
 {
 	daliasgroup_t		*pingroup;
 	int					i, numframes;
@@ -3064,7 +2903,7 @@ static void *Mod_LoadAliasGroup (void * pin,  maliasframedesc_t *frame)
 
 	numframes = LittleLong (pingroup->numframes);
 
-	frame->firstpose = posenum;
+	frame->firstpose = poses->count; // QVR: current MDL
 	frame->numposes = numframes;
 
 	for (i=0 ; i<3 ; i++)
@@ -3084,12 +2923,12 @@ static void *Mod_LoadAliasGroup (void * pin,  maliasframedesc_t *frame)
 
 	for (i=0 ; i<numframes ; i++)
 	{
-		if (posenum >= MAXALIASFRAMES) Sys_Error ("posenum >= MAXALIASFRAMES");
+		if (poses->count >= MAXALIASFRAMES) Sys_Error ("poses->count >= MAXALIASFRAMES"); // QVR: current MDL
 
-		poseverts[posenum] = (trivertx_t *)((daliasframe_t *)ptemp + 1);
-		posenum++;
+		poses->vertices[poses->count] = (trivertx_t *)((daliasframe_t *)ptemp + 1); // QVR: current MDL
+		poses->count++; // QVR: current MDL
 
-		ptemp = (trivertx_t *)((daliasframe_t *)ptemp + 1) + pheader->numverts;
+		ptemp = (trivertx_t *)((daliasframe_t *)ptemp + 1) + numverts; // QVR: current MDL
 	}
 
 	return ptemp;
@@ -3179,167 +3018,44 @@ static void Mod_FloodFillSkin( byte *skin, int skinwidth, int skinheight )
 Mod_LoadAllSkins
 ===============
 */
-// QVR BEGIN: Mod_SharedSkins (startupfast2)
-/*
-=================
-Mod_SharedSkins -- QVR: the loaded model whose skins are the loading one's, byte for byte (VR_SharedSkinsSource: an
-armed humanoid's plate, made from vragarmor.mdl's file), when its skins match in number, size and kind: its textures
-(and their normal maps) serve instead of uploading the same ones again; else NULL. The textures stay its own: freed
-with it (Mod_ReloadAliasModel reloads the models sharing them).
-=================
-*/
-static const aliashdr_t *Mod_SharedSkins (int numskins)
+// QVR BEGIN: decode skin groups once. Remappable indexed pixels belong to the model
+// on every host. The view uploads each frame before the file buffer is released.
+static void *Mod_LoadAllSkins (aliashdr_t *hdr, qmodel_t *source, daliasskintype_t *type)
 {
-	const aliashdr_t	*src;
-	int					i;
-
-	if (!loadskinsource || loadskinsource == loadmodel || loadskinsource->needload || loadskinsource->type != mod_alias ||
-		(loadskinsource->flags & MF_HOLEY) != (loadmodel->flags & MF_HOLEY))
-		return NULL;
-	src = (const aliashdr_t *) Cache_Check (&loadskinsource->cache);
-	if (!src || src->numskins != numskins || src->skinwidth != pheader->skinwidth || src->skinheight != pheader->skinheight)
-		return NULL;
-	for (i = 0; i < numskins; i++)
-		if (!src->gltextures[i][0] || src->gltextures[i][0]->owner != loadskinsource)
-			return NULL;
-	return src;
+	const model_view_t *view = Mod_View ();
+	const int size = hdr->skinwidth * hdr->skinheight;
+	const aliashdr_t *shared = view ? view->beginSkins (loadmodel, source, hdr) : NULL;
+	for (int i = 0; i < hdr->numskins; i++)
+	{
+		const qboolean single = type->type == ALIAS_SKIN_SINGLE;
+		byte *pixels = (byte *)(type + 1);
+		int count = 1;
+		if (!single)
+		{
+			const daliasskingroup_t *group = (const daliasskingroup_t *)pixels;
+			count = LittleLong (group->numskins);
+			pixels += sizeof (*group) + count * sizeof (daliasskininterval_t);
+		}
+		for (int j = 0; j < count; j++, pixels += size)
+		{
+			Mod_FloodFillSkin (pixels, hdr->skinwidth, hdr->skinheight);
+			if (!j)
+			{
+				byte *saved = (byte *)Hunk_AllocName (size, loadname);
+				hdr->texels[i] = saved - (byte *)hdr;
+				memcpy (saved, pixels, size);
+			}
+			if (view)
+				view->skin (loadmodel, hdr, single ? shared : NULL, i, single ? -1 : j, pixels, pixels - mod_base);
+		}
+		if (view && !single && count > 0)
+			for (int j = count; j < 4; j++)
+				hdr->gltextures[i][j] = hdr->gltextures[i][j - count];
+		type = (daliasskintype_t *)pixels;
+	}
+	return type;
 }
 // QVR END
-
-static void *Mod_LoadAllSkins (int numskins, daliasskintype_t *pskintype)
-{
-	int			i, j, k, size, groupskins;
-	char			name[MAX_QPATH];
-	byte			*skin, *texels;
-	daliasskingroup_t	*pinskingroup;
-	daliasskininterval_t	*pinskinintervals;
-	char			fbr_mask_name[MAX_QPATH]; //johnfitz -- added for fullbright support
-	src_offset_t		offset; //johnfitz
-	unsigned int		texflags = TEXPREF_PAD;
-	const aliashdr_t	*shared; // QVR
-
-	skin = (byte *)(pskintype + 1);
-	VR_SkinsBegin (); // QVR: external skins, normal maps
-
-	if (numskins < 1 || numskins > MAX_SKINS)
-		Sys_Error ("Mod_LoadAliasModel: Invalid # of skins: %d", numskins);
-
-	size = pheader->skinwidth * pheader->skinheight;
-
-	if (loadmodel->flags & MF_HOLEY)
-		texflags |= TEXPREF_ALPHA | TEXPREF_UNCOMPRESSED;
-	shared = Mod_SharedSkins (numskins); // QVR
-
-	for (i=0 ; i<numskins ; i++)
-	{
-		if (pskintype->type == ALIAS_SKIN_SINGLE)
-		{
-			Mod_FloodFillSkin( skin, pheader->skinwidth, pheader->skinheight );
-
-			// save 8 bit texels for the player model to remap
-			texels = (byte *) Hunk_AllocName(size, loadname);
-			pheader->texels[i] = texels - (byte *)pheader;
-			memcpy (texels, (byte *)(pskintype + 1), size);
-			// QVR BEGIN: another model's textures of these same skins (Mod_SharedSkins), not uploaded again
-			if (shared)
-			{
-				memcpy (pheader->gltextures[i], shared->gltextures[i], sizeof (pheader->gltextures[i]));
-				memcpy (pheader->fbtextures[i], shared->fbtextures[i], sizeof (pheader->fbtextures[i]));
-				pskintype = (daliasskintype_t *)((byte *)(pskintype+1) + size);
-				continue;
-			}
-			// QVR END
-
-			//johnfitz -- rewritten
-			q_snprintf (name, sizeof(name), "%s:frame%i", loadmodel->name, i);
-			offset = (src_offset_t)(pskintype+1) - (src_offset_t)mod_base;
-			if (Mod_CheckFullbrights ((byte *)(pskintype+1), size))
-			{
-				if (!(texflags & TEXPREF_ALPHA))
-				{
-					pheader->gltextures[i][0] = TexMgr_LoadImage (loadmodel, name, pheader->skinwidth, pheader->skinheight,
-						SRC_INDEXED, (byte *)(pskintype+1), loadmodel->name, offset, texflags | TEXPREF_ALPHABRIGHT);
-				}
-				else
-				{
-					pheader->gltextures[i][0] = TexMgr_LoadImage (loadmodel, name, pheader->skinwidth, pheader->skinheight,
-						SRC_INDEXED, (byte *)(pskintype+1), loadmodel->name, offset, texflags | TEXPREF_NOBRIGHT);
-					q_snprintf (fbr_mask_name, sizeof(fbr_mask_name), "%s:frame%i_glow", loadmodel->name, i);
-					pheader->fbtextures[i][0] = TexMgr_LoadImage (loadmodel, fbr_mask_name, pheader->skinwidth, pheader->skinheight,
-						SRC_INDEXED, (byte *)(pskintype+1), loadmodel->name, offset, texflags | TEXPREF_FULLBRIGHT);
-				}
-			}
-			else
-			{
-				pheader->gltextures[i][0] = TexMgr_LoadImage (loadmodel, name, pheader->skinwidth, pheader->skinheight,
-					SRC_INDEXED, (byte *)(pskintype+1), loadmodel->name, offset, texflags);
-				pheader->fbtextures[i][0] = NULL;
-			}
-
-			VR_ExternalSkin (loadmodel, pheader, &pheader->gltextures[i][0], &pheader->fbtextures[i][0], texflags, (byte *)(pskintype+1), size, offset, i, -1); // QVR: a full-colour replacement, or the normal map later
-			pheader->gltextures[i][3] = pheader->gltextures[i][2] = pheader->gltextures[i][1] = pheader->gltextures[i][0];
-			pheader->fbtextures[i][3] = pheader->fbtextures[i][2] = pheader->fbtextures[i][1] = pheader->fbtextures[i][0];
-			//johnfitz
-
-			pskintype = (daliasskintype_t *)((byte *)(pskintype+1) + size);
-		}
-		else
-		{
-			// animating skin group.  yuck.
-			pskintype++;
-			pinskingroup = (daliasskingroup_t *)pskintype;
-			groupskins = LittleLong (pinskingroup->numskins);
-			pinskinintervals = (daliasskininterval_t *)(pinskingroup + 1);
-
-			pskintype = (daliasskintype_t *)(pinskinintervals + groupskins);
-
-			for (j=0 ; j<groupskins ; j++)
-			{
-				Mod_FloodFillSkin( skin, pheader->skinwidth, pheader->skinheight );
-				if (j == 0) {
-					texels = (byte *) Hunk_AllocName(size, loadname);
-					pheader->texels[i] = texels - (byte *)pheader;
-					memcpy (texels, (byte *)(pskintype), size);
-				}
-
-				//johnfitz -- rewritten
-				q_snprintf (name, sizeof(name), "%s:frame%i_%i", loadmodel->name, i,j);
-				offset = (src_offset_t)(pskintype) - (src_offset_t)mod_base; //johnfitz
-				if (Mod_CheckFullbrights ((byte *)(pskintype), size))
-				{
-					if (!(texflags & TEXPREF_ALPHA))
-					{
-						pheader->gltextures[i][j&3] = TexMgr_LoadImage (loadmodel, name, pheader->skinwidth, pheader->skinheight,
-							SRC_INDEXED, (byte *)(pskintype), loadmodel->name, offset, texflags | TEXPREF_ALPHABRIGHT);
-					}
-					else
-					{
-						pheader->gltextures[i][j&3] = TexMgr_LoadImage (loadmodel, name, pheader->skinwidth, pheader->skinheight,
-							SRC_INDEXED, (byte *)(pskintype), loadmodel->name, offset, texflags | TEXPREF_NOBRIGHT);
-						q_snprintf (fbr_mask_name, sizeof(fbr_mask_name), "%s:frame%i_%i_glow", loadmodel->name, i,j);
-						pheader->fbtextures[i][j&3] = TexMgr_LoadImage (loadmodel, fbr_mask_name, pheader->skinwidth, pheader->skinheight,
-							SRC_INDEXED, (byte *)(pskintype), loadmodel->name, offset, texflags | TEXPREF_FULLBRIGHT);
-					}
-				}
-				else
-				{
-					pheader->gltextures[i][j&3] = TexMgr_LoadImage (loadmodel, name, pheader->skinwidth, pheader->skinheight,
-						SRC_INDEXED, (byte *)(pskintype), loadmodel->name, offset, texflags);
-					pheader->fbtextures[i][j&3] = NULL;
-				}
-				//johnfitz
-				VR_ExternalSkin (loadmodel, pheader, &pheader->gltextures[i][j&3], &pheader->fbtextures[i][j&3], texflags, (byte *)(pskintype), size, offset, i, j); // QVR
-
-				pskintype = (daliasskintype_t *)((byte *)(pskintype) + size);
-			}
-			k = j;
-			for (/**/; j < 4; j++)
-				pheader->gltextures[i][j&3] = pheader->gltextures[i][j - k];
-		}
-	}
-
-	return (void *)pskintype;
-}
 
 //=========================================================================
 
@@ -3348,7 +3064,7 @@ static void *Mod_LoadAllSkins (int numskins, daliasskintype_t *pskintype)
 Mod_CalcAliasBounds -- johnfitz -- calculate bounds of alias model for nonrotated, yawrotated, and fullrotated cases
 =================
 */
-static void Mod_CalcAliasBounds (aliashdr_t *a)
+static void Mod_CalcAliasBounds (aliashdr_t *a, trivertx_t *const *poseverts) // QVR: only MDL uses poseverts
 {
 	int			i,j,k;
 	float		dist, yawradius, radius;
@@ -3372,7 +3088,7 @@ static void Mod_CalcAliasBounds (aliashdr_t *a)
 					for (j=0; j<a->numverts; j++)
 					{
 						for (k=0; k<3;k++)
-							v[k] = poseverts[i][j].v[k] * pheader->scale[k] + pheader->scale_origin[k];
+							v[k] = poseverts[i][j].v[k] * a->scale[k] + a->scale_origin[k]; // QVR: current header
 
 						for (k=0; k<3;k++)
 						{
@@ -3458,38 +3174,7 @@ static void Mod_CalcAliasBounds (aliashdr_t *a)
 	loadmodel->ymins[2] = loadmodel->mins[2];
 	loadmodel->ymaxs[2] = loadmodel->maxs[2];
 }
-static qboolean
-nameInList(const char *list, const char *name)
-{
-	const char *s;
-	char tmp[MAX_QPATH];
-	int i;
-
-	s = list;
-
-	while (*s)
-	{
-		// make a copy until the next comma or end of string
-		i = 0;
-		while (*s && *s != ',')
-		{
-			if (i < MAX_QPATH - 1)
-				tmp[i++] = *s;
-			s++;
-		}
-		tmp[i] = '\0';
-		//compare it to the model name
-		if (!strcmp(name, tmp))
-		{
-			return true;
-		}
-		//search forwards to the next comma or end of string
-		while (*s && *s == ',')
-			s++;
-	}
-	return false;
-}
-
+// QVR: model draw flags are selected by the local client.
 /*
 =================
 Mod_SetExtraFlags -- johnfitz -- set up extra flags that aren't in the mdl
@@ -3497,20 +3182,14 @@ Mod_SetExtraFlags -- johnfitz -- set up extra flags that aren't in the mdl
 */
 void Mod_SetExtraFlags (qmodel_t *mod)
 {
-	extern cvar_t r_nolerp_list, r_noshadow_list;
+	// QVR: the renderer owns the lists.
 
 	if (!mod || mod->type != mod_alias)
 		return;
 
 	mod->flags &= (0xFF | MF_HOLEY); //only preserve first byte, plus MF_HOLEY
 
-	// nolerp flag
-	if (nameInList(r_nolerp_list.string, mod->name))
-		mod->flags |= MOD_NOLERP;
-
-	// noshadow flag
-	if (nameInList(r_noshadow_list.string, mod->name))
-		mod->flags |= MOD_NOSHADOW;
+	if (Mod_View ()) Mod_View ()->modelFlags (mod); // QVR: local draw settings
 
 	// QVR BEGIN: a taken torch's flame (vr_walltorch.cpp) as id's torch's is (r_nolerp_list, r_noshadow_list)
 	if (VR_ModelIdentity (mod) == VR_MODEL_ID_VrtorchFire)
@@ -3621,8 +3300,11 @@ int compare_loaders (const void* a, const void* b) {
 Mod_LoadAliasModel
 =================
 */
-static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
+static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer, qmodel_t *skinSource) // QVR: local skin sharing
 {
+	const model_view_t *view = Mod_View (); // QVR: optional GPU uploads
+	aliashdr_t *pheader; // QVR: owned by this load
+	mdl_poses_t poses; // QVR: per-load frame pointers
 	char				path[MAX_QPATH];
 
 	int					i, j;
@@ -3749,6 +3431,9 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
 // load the skins
 //
 	pskintype = (daliasskintype_t *)&pinmodel[1];
+	if (pheader->numskins < 1 || pheader->numskins > MAX_SKINS) // QVR: before walking the skin records
+		Sys_Error ("Mod_LoadAliasModel: Invalid # of skins: %d", pheader->numskins); // QVR
+	if (view) // QVR: edge masks are only used by uploads
 	{ // QVR BEGIN: the skin's texels the triangles touch only at an edge, filled as the skins upload (vr/vr_skinedge.cpp)
 		const byte *p = (const byte *) pskintype;
 		int		mark = Hunk_LowMark (), *st, *tr, sz = pheader->skinwidth * pheader->skinheight;
@@ -3770,14 +3455,14 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
 		for (i = 0; i < pheader->numtris * 4; i++)
 			tr[i] = LittleLong (((const int *) p)[i]);
 		{ VR_TRACY_SCOPE ("alias skin edges"); // QVR: Tracy builds only
-		VR_TIMED ("  their skin edges", VR_SkinEdgesModel (mod->name, (mod->flags & MF_HOLEY) != 0, pheader->skinwidth, pheader->skinheight, st, pheader->numverts, tr, pheader->numtris)); // QVR: load timing
+		VR_TIMED ("  their skin edges", view->skinEdges (mod->name, (mod->flags & MF_HOLEY) != 0, pheader->skinwidth, pheader->skinheight, st, pheader->numverts, tr, pheader->numtris)); // QVR: load timing
 		}
 		Hunk_FreeToLowMark (mark);
 	}
 	{
 		VR_TRACY_SCOPE("alias skins");
 		VR_ProfileBegin ("alias skins"); // QVR (geomodquest2): a model loaded in play (a rubble's) in the hitch log
-		VR_TIMED ("  their skins (textures, normal maps)", pskintype = (daliasskintype_t *) Mod_LoadAllSkins (pheader->numskins, pskintype)); // QVR: load timing
+		VR_TIMED ("  their skins (textures, normal maps)", pskintype = (daliasskintype_t *) Mod_LoadAllSkins (pheader, skinSource, pskintype)); // QVR: load timing
 		VR_ProfileEnd ();
 	}
 	// QVR END
@@ -3786,7 +3471,7 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
 // endian-swap base s and t vertices in place
 //
 	pinstverts = (stvert_t *)pskintype;
-	stverts = pinstverts;
+	// QVR: pass pinstverts directly.
 
 	for (i=0 ; i<pheader->numverts ; i++)
 	{
@@ -3799,7 +3484,7 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
 // endian-swap triangle lists in place
 //
 	pintriangles = (dtriangle_t *)&pinstverts[pheader->numverts];
-	triangles = pintriangles;
+	// QVR: pass pintriangles directly.
 
 	for (i=0 ; i<pheader->numtris ; i++)
 	{
@@ -3815,7 +3500,7 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
 	{
 		VR_TRACY_SCOPE("alias skin normal maps");
 		VR_ProfileBegin ("alias skin normal maps"); // QVR (geomodquest2)
-		VR_LoadSkinNormalMaps (loadmodel, pheader, pinstverts, pintriangles); // QVR: the skins' normal maps, their islands from these
+		if (view) view->skinNormals (loadmodel, pheader, pinstverts, pintriangles); // QVR: the skins' normal maps, their islands from these
 		VR_ProfileEnd ();
 	}
 	// QVR END
@@ -3823,7 +3508,7 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
 //
 // load the frames
 //
-	posenum = 0;
+	poses.count = 0; // QVR: no poses decoded yet
 	pframetype = (daliasframetype_t *)&pintriangles[pheader->numtris];
 
 	// QVR BEGIN: the frames in a Tracy zone (profiling builds)
@@ -3834,19 +3519,19 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
 			aliasframetype_t	frametype;
 			frametype = (aliasframetype_t) LittleLong (pframetype->type);
 			if (frametype == ALIAS_SINGLE)
-				pframetype = (daliasframetype_t *) Mod_LoadAliasFrame (pframetype + 1, &pheader->frames[i]);
+				pframetype = (daliasframetype_t *) Mod_LoadAliasFrame (pframetype + 1, &pheader->frames[i], &poses, pheader->numverts); // QVR
 			else
-				pframetype = (daliasframetype_t *) Mod_LoadAliasGroup (pframetype + 1, &pheader->frames[i]);
+				pframetype = (daliasframetype_t *) Mod_LoadAliasGroup (pframetype + 1, &pheader->frames[i], &poses, pheader->numverts); // QVR
 		}
 	}
 	// QVR END
 
-	pheader->numposes = posenum;
+	pheader->numposes = poses.count; // QVR
 	pheader->poseverttype = PV_QUAKE1;
 	// QVR BEGIN: the VR poses step, in a Tracy zone
 	{
 		VR_TRACY_SCOPE("alias poses loaded (VR)");
-		VR_AliasPosesLoaded (mod->name, pheader, stverts, triangles, poseverts); // QVR: knights' death frames without the sword
+		VR_AliasPosesLoaded (mod->name, pheader, pinstverts, pintriangles, poses.vertices); // QVR: knights' death frames without the sword
 	}
 	// QVR END
 
@@ -3857,7 +3542,7 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
 		VR_TRACY_SCOPE("alias flags and bounds");
 		Mod_SetExtraFlags (mod); //johnfitz
 
-		Mod_CalcAliasBounds (pheader); //johnfitz
+		Mod_CalcAliasBounds (pheader, poses.vertices); // QVR
 	}
 	// QVR END
 
@@ -3868,7 +3553,7 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
 	{
 		VR_TRACY_SCOPE("alias draw lists");
 		VR_ProfileBegin ("alias draw lists"); // QVR (geomodquest2): its mesh made and uploaded
-		VR_TIMED ("  their draw lists", GL_MakeAliasModelDisplayLists (mod, pheader)); // QVR: load timing
+		VR_TIMED ("  their draw lists", Mod_BuildAliasMesh (mod, pheader, pinstverts, pintriangles, poses.vertices)); // QVR: load timing
 		VR_ProfileEnd ();
 	}
 	// QVR END
@@ -3896,8 +3581,7 @@ static void *Mod_LoadSpriteFrame (void * pin, mspriteframe_t **ppframe, int fram
 	dspriteframe_t		*pinframe;
 	mspriteframe_t		*pspriteframe;
 	int					width, height, size, origin[2];
-	char				name[64];
-	src_offset_t			offset; //johnfitz
+	// QVR: texture upload state is local to the renderer.
 
 	pinframe = (dspriteframe_t *)pin;
 
@@ -3918,17 +3602,10 @@ static void *Mod_LoadSpriteFrame (void * pin, mspriteframe_t **ppframe, int fram
 	pspriteframe->left = origin[0];
 	pspriteframe->right = width + origin[0];
 
-	//johnfitz -- image might be padded
-	pspriteframe->smax = (float)width/(float)TexMgr_PadConditional(width);
-	pspriteframe->tmax = (float)height/(float)TexMgr_PadConditional(height);
-	//johnfitz
-
-	q_snprintf (name, sizeof(name), "%s:frame%i", loadmodel->name, framenum);
-	offset = (src_offset_t)(pinframe+1) - (src_offset_t)mod_base; //johnfitz
-	pspriteframe->gltexture =
-		TexMgr_LoadImage (loadmodel, name, width, height, SRC_INDEXED,
-				  (byte *)(pinframe + 1), loadmodel->name, offset,
-				  TEXPREF_PAD | TEXPREF_ALPHA | TEXPREF_NOPICMIP); //johnfitz -- TexMgr
+	// QVR BEGIN: sprite bounds are shared, padding and texture uploads are local.
+	if (Mod_View ())
+		Mod_View ()->sprite (loadmodel, pspriteframe, framenum, (byte *)(pinframe + 1), mod_base);
+	// QVR END
 
 	return (void *)((byte *)pinframe + sizeof (dspriteframe_t) + size);
 }
@@ -4890,14 +4567,14 @@ static qboolean Mod_LoadMD5MeshModel (qmodel_t *mod, const char *buffer)
 		MD5EXPECT("}");
 	}
 
-	GLMesh_LoadVertexBuffer (mod, outhdr);
+	if (Mod_View ()) Mod_View ()->uploadMesh (mod, outhdr); // QVR: no GPU on dedicated
 
 	// Note: the md5 format does not have its own modelflags, yet we still need to know about trails and rotating etc, so we reuse the flags from the mdl version.
 
 	mod->synctype = ST_FRAMETIME;	//keep IQM animations synced to when .frame is changed. framegroups are otherwise not very useful.
 	mod->type = mod_alias;
 
-	Mod_CalcAliasBounds (outhdr); //johnfitz
+	Mod_CalcAliasBounds (outhdr, NULL); // QVR: vertex data in header //johnfitz
 
 	// Load textures after parsing and validation to avoid having to free them on error
 	for (m = 0, s = shaders; m < nummeshes; m++, s += strlen (s) + 1)
@@ -5581,8 +5258,8 @@ static void Mod_LoadMD3Model (qmodel_t* mod, const char* buffer)
 	mod->type = mod_alias;
 	mod->synctype = ST_SYNC;
 
-	GLMesh_LoadVertexBuffer (mod, mainhdr);
-	Mod_CalcAliasBounds (mainhdr);
+	if (Mod_View ()) Mod_View ()->uploadMesh (mod, mainhdr); // QVR: no GPU on dedicated
+	Mod_CalcAliasBounds (mainhdr, NULL); // QVR: vertex data in header
 
 	Hunk_MoveToCache (start, &mod->cache, mainhdr, loadname); // QVR: its hunk blocks, without a copy (archive/ROUND25.md, "nohunk")
 }

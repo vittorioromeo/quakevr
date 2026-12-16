@@ -405,10 +405,7 @@ typedef struct
 #define	MAXALIASVERTS_QS	2000 //johnfitz -- was 1024
 #define	MAXALIASFRAMES		1024 //spike -- was 256
 #define	MAXALIASTRIS_QS		4096 //ericw -- was 2048
-extern	aliashdr_t			*pheader;
-extern	const stvert_t		*stverts;
-extern	const dtriangle_t	*triangles;
-extern	trivertx_t			*poseverts[MAXALIASFRAMES];
+// QVR: pose and mesh input belongs to a single model load.
 
 //===================================================================
 

@@ -822,7 +822,7 @@ void GLPalette_DeleteResources (void);
 void GLPalette_UpdateLookupTable (void);
 int GLPalette_Postprocess (void);
 
-void GL_MakeAliasModelDisplayLists (qmodel_t *m, aliashdr_t *hdr);
+// QVR: alias mesh construction is private to the model loader.
 
 typedef struct skybox_s
 {

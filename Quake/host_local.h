@@ -4,6 +4,7 @@
 
 typedef struct
 {
+	const struct model_view_s *models;
 	int count;
 	void (*initCommands) (void);
 	void (*resetDemos) (void);
