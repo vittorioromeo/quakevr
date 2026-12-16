@@ -354,7 +354,8 @@ void gatherPieces(Pieces& out)
     brushes::forEach([&](const brushes::Brush& b)
     {
         // (a ghost: a func_illusionary's piece, never solid -- a flood goes through it, as everything else does)
-        if (!geomod::isWorldPiece(b.group) || geomod::isGhostPiece(b.group))
+        // Include standalone solid runtime brushes (Toolgun Brush tool & obsidian crusts) so they block liquids too.
+        if (geomod::isGhostPiece(b.group) || b.kind != brushes::Kind::Solid)
         {
             return;
         }
@@ -1598,7 +1599,7 @@ void solve(Job& j)
                 const za::U64 k = keyOf(c.x, c.y, c.z);
                 if (j.promotedPool.find(k) != j.promotedPool.end())
                 {
-                    return c.z >= b.minBreachZ;
+                    return c.z >= b.minBreachZ && !inPiece(j.pieces, middleOf(c));
                 }
                 const auto cit = basePassCache.find(k);
                 if (cit != basePassCache.end())

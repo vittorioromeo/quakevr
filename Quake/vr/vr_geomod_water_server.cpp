@@ -83,16 +83,19 @@ void serverFrame()
     {
         za::Vector<ObsidianBox> todo = ZA_MOVE(state.pendingObsidian);
         state.pendingObsidian.clear();
-        const char* const tex = geomod::bedrockTexture();
+        const progs::ServerVm vm;
+        const char* const     tex = geomod::bedrockTexture();
         for (const ObsidianBox& ob : todo)
         {
             const brushes::Brush b = brushes::box(ob.lo, ob.hi, tex);
-            (void)brushes::create(b);
-            const glm::vec3 top{static_cast<float>((ob.lo.x + ob.hi.x) * 0.5),
-                                static_cast<float>((ob.lo.y + ob.hi.y) * 0.5),
-                                static_cast<float>(ob.hi.z + 2.0)};
-            sendSteam(top, 28);
-            physics::flowSound(top, 0.9f);
+            if (brushes::create(b) > 0)
+            {
+                const glm::vec3 top{static_cast<float>((ob.lo.x + ob.hi.x) * 0.5),
+                                    static_cast<float>((ob.lo.y + ob.hi.y) * 0.5),
+                                    static_cast<float>(ob.hi.z + 2.0)};
+                sendSteam(top, 28);
+                physics::flowSound(top, 0.9f);
+            }
         }
     }
     constexpr double fxEvery = 0.2;

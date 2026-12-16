@@ -175,11 +175,26 @@ void tick(int hand, float amplitude)
     {
         za::String text;
         brushes::toText(*b, text);
-        q_strlcpy(a.blob, text.cStr(), sizeof(a.blob));
-        for (char* c = a.blob; *c; c++)
+        // Strip `// ...` comments before flattening newlines to spaces (otherwise `// qvrbrush` comments out `{ ... }`).
+        za::SizeT out = 0;
+        for (za::SizeT i = 0; i < text.size() && out + 1 < sizeof(a.blob); ++i)
         {
-            *c = *c == '\n' || *c == '\r' ? ' ' : *c;
+            if (text[i] == '/' && i + 1 < text.size() && text[i + 1] == '/')
+            {
+                while (i < text.size() && text[i] != '\n')
+                {
+                    ++i;
+                }
+                if (out > 0 && a.blob[out - 1] != ' ')
+                {
+                    a.blob[out++] = ' ';
+                }
+                continue;
+            }
+            const char ch = text[i];
+            a.blob[out++] = (ch == '\n' || ch == '\r') ? ' ' : ch;
         }
+        a.blob[out] = '\0';
     }
     // (Sent, not served here, is no box to hold: its id is the server's. Only vr_toolact_wire 1 sends one: a remote
     // client's Brush tool stops before it, toolgun's frame, till the boxes are networked. Review 2026-12-04 M10.)
