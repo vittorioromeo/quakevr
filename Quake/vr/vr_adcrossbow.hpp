@@ -19,16 +19,6 @@
 namespace qvr::adcrossbow
 {
 
-// The frames vr_adguns.cpp adds to the turned crossbow (1 released, 2 the snap past it), named so.
-inline constexpr int         addedFrames             = 2;
-inline constexpr const char* frameNames[addedFrames] = {"xbow_loose", "xbow_snap"};
-
-// AD's crossbow model as measured (AD 1.80p1: its string's and limbs' vertices are known): the frames are added.
-[[nodiscard]] bool knownModel(int numVerts, int numTris);
-
-// Vertex `v` at `p` (the turned model's units: front +x, the bow across y) in added frame `frame` (1 or 2).
-[[nodiscard]] glm::vec3 framePoint(int frame, int v, const glm::vec3& p);
-
 // QVR_SVC_FIRED for the player's hand `hand` (vr_weaponfx.cpp playerFired).
 void fired(int hand);
 

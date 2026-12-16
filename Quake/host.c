@@ -74,6 +74,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_host.h"
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_fs.h"
+#include "vr/vr_palette.h" // QVR: shared CPU palette
 #include "vr/vr_api_progs.h"
 #include "vr/vr_api_coopsave.h"
 #include "vr/vr_api_proto.h"
@@ -1719,6 +1720,7 @@ void Host_Init (void)
 		Con_Init ();
 	}
 	PR_Init ();
+	VR_LoadBasePalette (); // QVR: model builders also run on dedicated hosts
 	Mod_Init ();
 	NET_Init ();
 	SV_Init ();
@@ -1989,6 +1991,7 @@ void Host_ReloadGame (const char *paths, qboolean vrCampaign)
 	if (Host_HasClient ())
 		S_ForgetGameSounds (); // QVR: the old game's sounds' slots freed (the list never fills over many mods)
 	Mod_ResetAll();
+	VR_LoadBasePalette (); // QVR: refresh after switching game directories
 	// QVR: nothing points at the reset models: the client's state as at start-up (CL_ForgetModels), the server's world
 	// (shut down above) gone too. Frames before the next map (the Loading... notice's) see no world, not a cleared one.
 	if (Host_HasClient ())

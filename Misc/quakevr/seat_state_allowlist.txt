@@ -599,3 +599,5 @@ Quake/vr/vr_toolgun.cpp|spawnTracking SharedWorld A single hosted spawn diagnost
 Quake/vr/vr_toolgun.cpp|sweep SharedWorld A single hosted spawn diagnostic references edicts of this server map and expires on map load.
 Quake/vr/vr_toolgun.cpp|catalogue SharedWorld Armed spawn data from this map's server progs.
 Quake/vr/vr_toolgun.cpp|catalogueBuilds ServerCounter Catalogue revision across maps for persistent UI previews.
+Quake/vr/vr_admelee.cpp|profiles AssetCache Model profiles are shared by all players and invalidated on a game directory change.
+Quake/vr/vr_palette.cpp|basePalette Process The host loads the mounted RGB table at startup and after each game switch for all model builders and views.

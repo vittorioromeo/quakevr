@@ -9,12 +9,10 @@
 #include "common.h"
 #include "console.h"
 #include "modelgen.h"
-#include "glquake.h"
 #include "vr_alloccount.h"
 #include "vr_mdlbuild.hpp"
 #include "vr_bytes.hpp"
 #include "vr_adguns.hpp"
-#include "vr_adcrossbow.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_geom.hpp"
 
@@ -29,8 +27,55 @@
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_api_fs.h"
 
+
+namespace qvr::adcrossbow
+{
+namespace
+{
+// AD 1.80p1's progs/w_dcrossbow.mdl (its gib), turned (vr_adguns.cpp: front +x, the bow across y, up z; the tiller
+// behind the bow the origin), as measured (scratch xb_an*.py): the string is vertices 218..235, a V from the limb tips
+// (|y| 14.5, x 8.7..10) back to the latch (y 0, x 5.7..6.8); the limbs are everything wider than the stock (|y| over
+// 2.6): they sweep back from the bow's root at the front (x ~20) to their tips (x ~8, |y| 14..17).
+constexpr int   modelVerts = 296, modelTris = 196;
+constexpr int   stringFirst = 218, stringLast = 235;
+constexpr float stockHalfWidth = 2.6f;  // |y| past it: a limb
+constexpr float tipY           = 14.5f; // the string's ends on the limbs
+constexpr float drawn          = 3.0f;  // the string's middle this far behind its ends (cocked)
+
+// The limbs' tips (at the string's ends) sprung forward, and the string's middle past the line between them, in the
+// added frames (1 released, 2 the snap past it).
+constexpr float tipForward[3] = {0.f, 2.f, 3.2f};
+constexpr float stringBow[3]  = {0.f, 0.f, 1.6f};
+
+bool knownModel(int numVerts, int numTris)
+{
+    return numVerts == modelVerts && numTris == modelTris;
+}
+
+glm::vec3 framePoint(int frame, int v, const glm::vec3& p)
+{
+    frame          = za::clamp(frame, 0, addedFrames);
+    const float ay = za::abs(p.y);
+    glm::vec3   q  = p;
+    if (v >= stringFirst && v <= stringLast)
+    {
+        // The string: its ends with the limb tips, its middle straightened to the line between them (and past it).
+        const float u = za::clamp(ay / tipY, 0.f, 1.f);
+        q.x += tipForward[frame] + (1.f - u) * (drawn + stringBow[frame]);
+        return q;
+    }
+    if (ay > stockHalfWidth)
+    {
+        // A limb, bent: its tip forward most, its root not at all.
+        const float k = (ay - stockHalfWidth) / (tipY - stockHalfWidth);
+        q.x += tipForward[frame] * k * k;
+    }
+    return q;
+}
+
+} // namespace
+} // namespace qvr::adcrossbow
 
 namespace qvr::adguns
 {
@@ -672,7 +717,7 @@ namespace
         return false;
     }
     unsigned int pathId = 0;
-    byte*        src    = COM_LoadMallocFile(VR_ModelFile(base), &pathId);
+    byte*        src    = COM_LoadMallocFile(base, &pathId);
     if (!src)
     {
         why = "its model's file not found";

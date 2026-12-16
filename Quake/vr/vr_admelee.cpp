@@ -13,8 +13,8 @@
 #include "console.h"
 #include "modelgen.h"
 #include "gl_model.h"
-#include "glquake.h"
-#include "SDL_stdinc.h"
+#include "vr_asset_cache.hpp"
+#include "Zancle/Container/Array.hpp"
 #include "vr_alloccount.h"
 #include "vr_mdlbuild.hpp"
 #include "vr_geom.hpp"
@@ -37,7 +37,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "vr_api_fs.h"
 #include "mathlib.h"
 
 
@@ -475,12 +474,12 @@ struct Source
                 why = "bad triangle";
                 return false;
             }
-            const za::SizeT sv   = st + static_cast<za::SizeT>(v) * 12;
-            const bool      back = !front && qvr::bytes::le32(src, sv) != 0;
-            t.v[c]               = v;
-            t.s[c]               = static_cast<float>(qvr::bytes::le32(src, sv + 4) + (back ? skinW / 2 : 0));
-            t.t[c]               = static_cast<float>(qvr::bytes::le32(src, sv + 8));
-            keys[c]              = v * 2 + (back ? 1 : 0);
+            const za::SizeT texcoord = st + static_cast<za::SizeT>(v) * 12;
+            const bool      back     = !front && qvr::bytes::le32(src, texcoord) != 0;
+            t.v[c]                   = v;
+            t.s[c]                   = static_cast<float>(qvr::bytes::le32(src, texcoord + 4) + (back ? skinW / 2 : 0));
+            t.t[c]                   = static_cast<float>(qvr::bytes::le32(src, texcoord + 8));
+            keys[c]                  = v * 2 + (back ? 1 : 0);
         }
         const glm::vec3 c   = glm::cross(out.pos[t.v[2]] - out.pos[t.v[0]], out.pos[t.v[1]] - out.pos[t.v[0]]);
         const float     len = glm::length(c);
@@ -1426,7 +1425,7 @@ constexpr float    flailHeadScale = swordScale * 0.34f;
         return false;
     }
     unsigned int pathId = 0;
-    byte*        src    = COM_LoadMallocFile(VR_ModelFile(base), &pathId);
+    byte*        src    = COM_LoadMallocFile(base, &pathId);
     if (!src)
     {
         why = "its model's file not found";
@@ -1463,20 +1462,19 @@ struct Bend
 };
 
 constexpr za::SizeT weaponCount = sizeof(weapons) / sizeof(weapons[0]);
-Bend                bends[weaponCount];
-char                bendsGameDir[MAX_OSPATH]; // the game folder they were made in
+struct Profiles
+{
+    za::Array<Bend, weaponCount> byWeapon{};
+    auto                         members()
+    {
+        return mem::list(byWeapon);
+    }
+};
+mem::AssetCache<Profiles> profiles{"AD melee profiles"};
 
 [[nodiscard]] const Bend* bendOf(za::SizeT w)
 {
-    if (ZA_STRCMP(bendsGameDir, com_gamedir) != 0)
-    {
-        q_strlcpy(bendsGameDir, com_gamedir, sizeof(bendsGameDir));
-        for (Bend& b : bends)
-        {
-            b = Bend{};
-        }
-    }
-    Bend& bd = bends[w];
+    Bend& bd = profiles.byWeapon[w];
     if (bd.made)
     {
         return &bd;

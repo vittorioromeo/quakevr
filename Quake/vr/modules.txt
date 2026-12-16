@@ -222,7 +222,7 @@ server authoritative vr/vr_restocktest vr/vr_runsetup vr/vr_server vr/vr_spawnsp
 server authoritative vr/vr_unstick
 shared replicated vr/vr_move
 shared stateless vr/vr_handfit
-client local vr/vr_adgunart vr/vr_adguns vr/vr_admelee vr/vr_agarmor_bridge vr/vr_agarms vr/vr_agbody
+client local vr/vr_agarmor_bridge vr/vr_agarms vr/vr_agbody
 client local vr/vr_agglitch vr/vr_aglegs vr/vr_aliasprep vr/vr_amb_sunvol vr/vr_anchor vr/vr_animrec_data
 client local vr/vr_animsmooth vr/vr_animsmooth_diag vr/vr_ao vr/vr_ao_cache vr/vr_audio vr/vr_audio_cmds
 client local vr/vr_audio_io vr/vr_audiobench vr/vr_audiocarve vr/vr_audiosim vr/vr_audiotest
@@ -627,3 +627,7 @@ server authoritative vr/vr_climb
 client predicted vr/vr_climb_view
 server authoritative vr/vr_climbrope
 client replicated vr/vr_climbrope_view
+shared process vr/vr_admelee
+shared stateless vr/vr_blade_shape
+shared process vr/vr_palette
+shared stateless vr/vr_adgunart vr/vr_adguns

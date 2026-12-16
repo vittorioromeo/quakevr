@@ -961,10 +961,6 @@ Quake/vr/vr_adcrossbow.cpp|@cl 4
 Quake/vr/vr_adcrossbow.cpp|@seat::current 1
 Quake/vr/vr_adcrossbow.cpp|boltSound 1
 Quake/vr/vr_adcrossbow.cpp|known 1
-Quake/vr/vr_adgunart.cpp|@sv 3
-Quake/vr/vr_admelee.cpp|@sv 4
-Quake/vr/vr_admelee.cpp|bends 1
-Quake/vr/vr_admelee.cpp|bendsGameDir 1
 Quake/vr/vr_adtank.cpp|@cl 30
 Quake/vr/vr_adtank.cpp|@cl_entities 16
 Quake/vr/vr_adtank.cpp|@loop:for(intn=1;n<cl.num_entities;n++) 1
@@ -4931,7 +4927,6 @@ reviewed:Quake/vr/vr_bindsetup.cpp|panelModel 1
 reviewed:Quake/vr/vr_bindsetup.cpp|picCount 1
 reviewed:Quake/vr/vr_bindsetup.cpp|pics 1
 reviewed:Quake/vr/vr_bindsetup.cpp|worldScreen 1
-reviewed:Quake/vr/vr_blade.cpp|fitScratch 1
 reviewed:Quake/vr/vr_blastcarve.cpp|state 1
 reviewed:Quake/vr/vr_body.cpp|gearAnchorTest 1
 reviewed:Quake/vr/vr_body.cpp|legsMoveOff 1

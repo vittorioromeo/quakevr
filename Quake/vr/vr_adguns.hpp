@@ -131,3 +131,11 @@ inline constexpr const char* tankSuffix = "vr_fueltank.mdl#";
 [[nodiscard]] glm::vec3 tankOutlet();
 
 } // namespace qvr::adguns
+
+namespace qvr::adcrossbow
+{
+// The frames vr_adguns.cpp adds to the turned crossbow (1 released, 2 the snap past it), named so.
+inline constexpr int         addedFrames             = 2;
+inline constexpr const char* frameNames[addedFrames] = {"xbow_loose", "xbow_snap"};
+
+} // namespace qvr::adcrossbow

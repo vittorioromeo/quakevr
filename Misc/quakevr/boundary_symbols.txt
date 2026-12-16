@@ -8,7 +8,6 @@ server -> client ?armPart@agarms@qvr@@YA_NPEBUqmodel_s@@HHAEAPEBV?$Vector@H@za@@
 server -> client ?armedMesh@drawnpose@qvr@@YA_NHAEAV?$Vector@U?$vec@$02M$0A@@glm@@@za@@PEAV34@PEAI@Z
 server -> client ?armedMeshView@drawnpose@qvr@@YA_NHAEAPEBU?$vec@$02M$0A@@glm@@0AEA_KAEAI@Z
 server -> client ?armsInTurn@hosted@armrun@qvr@@YA_NH@Z
-server -> client ?bend@admelee@qvr@@YA?AU?$vec@$01M$0A@@glm@@HM@Z
 server -> client ?bladeWoundAge@bloodstream@qvr@@YAMH@Z
 server -> client ?bone@drawnpose@qvr@@YA?AW4Source@12@HHAEAURigid@rigpose@2@AEAM@Z
 server -> client ?bore@carveview@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@0MPEBDI@Z
@@ -51,13 +50,11 @@ server -> client ?fistInWorld@held@qvr@@YAXHAEBU?$vec@$02M$0A@@glm@@0AEAV?$Vecto
 server -> client ?flameOnYou@walltorch@qvr@@YAIHAEAU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?foeDrawnFrames@meleeshow@qvr@@YAHXZ
 server -> client ?foeDrawnSegments@meleeshow@qvr@@YAHXZ
-server -> client ?fromAt@blade@qvr@@YA?AU?$vec@$01M$0A@@glm@@AEBUShape@12@M@Z
 server -> client ?fromMuzzle@attach@qvr@@YA_NPEAUqmodel_s@@HHAEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?gameClockFixed@motion@qvr@@YA_NXZ
 server -> client ?generation@handrig@qvr@@YAIXZ
 server -> client ?halfSize@worldtext@qvr@@YA?AU?$vec@$01M$0A@@glm@@AEBUWorldText@12@@Z
 server -> client ?handSkin@agarms@qvr@@YA_NPEBUqmodel_s@@HAEAPEBV?$Vector@H@za@@AEAPEBV?$Vector@U?$vec@$02M$0A@@glm@@@5@AEAURigid@rigpose@2@@Z
-server -> client ?head@admelee@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?head@physicsview@qvr@@YA?AUHead@12@XZ
 server -> client ?headsetOwner@selfshot@qvr@@YA_NHH@Z
 server -> client ?heldVertices@physicsview@qvr@@YA_NHPEBUqmodel_s@@V?$FunctionRef@$$A6AXU?$vec@$02M$0A@@glm@@@Z@za@@@Z
@@ -68,7 +65,6 @@ server -> client ?init@netrag@qvr@@YAXXZ
 server -> client ?initClient@navfollow@qvr@@YAXXZ
 server -> client ?initView@meleeaudit@qvr@@YAXXZ
 server -> client ?isMade@adweapons@qvr@@YA_NPEBD@Z
-server -> client ?kindOfModel@admelee@qvr@@YAHPEBD@Z
 server -> client ?labelCount@permanent@qvr@@YAHXZ
 server -> client ?laidCount@decals@qvr@@YA_JXZ
 server -> client ?leavingTurn@view@qvr@@YA?AU?$vec@$02M$0A@@glm@@H_NMAEBU34@AEAU34@@Z
@@ -143,14 +139,12 @@ server -> client ?sendForTest@teleport@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@@Z
 server -> client ?serverBox@animsmooth@qvr@@YA_NPEAUqmodel_s@@AEBUServerLerp@12@AEAU?$vec@$02M$0A@@glm@@2@Z
 server -> client ?serverPoints@animsmooth@qvr@@YA_NPEAUqmodel_s@@AEBUServerLerp@12@PEAU?$vec@$02M$0A@@glm@@HPEBH@Z
 server -> client ?settledGeneration@textweaks@qvr@@YAIXZ
-server -> client ?shape@blade@qvr@@YA?AUShape@12@H@Z
 server -> client ?shieldHeadClear@hitreact@qvr@@YA_NHAEAM0@Z
 server -> client ?shot_f@portals@qvr@@YAXXZ
 server -> client ?showForTest@teleport@qvr@@YAXAEBUAim@12@H@Z
 server -> client ?signedOn@seatobs@qvr@@YA_NH@Z
 server -> client ?skinned@disarmview@qvr@@YA_NH@Z
 server -> client ?skyFogInfo@ad@qvr@@YAXXZ
-server -> client ?spineAt@blade@qvr@@YA?AU?$vec@$01M$0A@@glm@@AEBUShape@12@M@Z
 server -> client ?status@teleport@qvr@@YA?AUStatus@12@XZ
 server -> client ?step@modelobs@qvr@@YA_NHMAEAUStep@12@@Z
 server -> client ?stepsOf@detail@flatpress@qvr@@YA?AUElbowSteps@avatar@3@H@Z
@@ -161,11 +155,9 @@ server -> client ?target@crosshair@qvr@@YA_NAEAU?$vec@$02M$0A@@glm@@00@Z
 server -> client ?throwAim@localeffects@qvr@@YAXHHAEBU?$vec@$02M$0A@@glm@@@Z
 server -> client ?throwIslands@carveview@qvr@@YAXAEAV?$Vector@UIslandBit@carveview@qvr@@@za@@AEBU?$vec@$02N$0A@@glm@@I@Z
 server -> client ?tintInfo@ad@qvr@@YAXXZ
-server -> client ?tipOf@admelee@qvr@@YA_NPEBDAEAU?$vec@$02M$0A@@glm@@1@Z
 server -> client ?trail@meleeaudit@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?transformOf@textweaks@qvr@@YA_NPEBUtexture_s@@AEAUTransform@12@@Z
 server -> client ?triangle@lines@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@00AEBU?$vec@$03M$0A@@4@_N@Z
-server -> client ?variantOf@adguns@qvr@@YAHPEBD@Z
 server -> client ?view@flatlegsweep@qvr@@YAXMAEAU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?viewInfo_f@portals@qvr@@YAXXZ
 server -> client ?viewTriangles@detail@hitmodel@qvr@@YA_NHPEBUqmodel_s@@AEAUFrameInfo@123@AEAV?$Vector@U?$vec@$02M$0A@@glm@@@za@@@Z
