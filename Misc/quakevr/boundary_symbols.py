@@ -62,6 +62,30 @@ def main():
         if not cached or not Path(cached[1]).is_file():
             parser.error("Pass --nm path/to/llvm-nm")
         nm = Path(cached[1])
+    cache = (args.build / "CMakeCache.txt").read_text(encoding="utf-8")
+    dedicated = "QVR_DEDICATED:BOOL=ON" in cache
+    if dedicated:
+        for forbidden in ("qvr_client", "qvr_engine_client"):
+            if re.search(r"^build CMakeFiles/" + re.escape(forbidden) + r"\.dir/", ninja, re.M):
+                raise SystemExit(f"Dedicated build must not compile or link {forbidden}")
+        objects = {key: symbols(args.build, ninja, key, nm)
+                   for key in ("qvr_server", "qvr_shared", "qvr_engine_server", "qvr_engine_shared", "ironwail")}
+        server, _ = objects["qvr_server"]
+        shared, shared_calls = objects["qvr_shared"]
+        shared_to_server = (shared_calls & server) - shared
+        if shared_to_server:
+            for name in sorted(shared_to_server):
+                print("shared -> server", name)
+            raise SystemExit(f"{len(shared_to_server)} shared -> server dependencies on dedicated")
+        exe = args.build / "qvr-dedicated.exe"
+        readobj = Path(nm).with_name("llvm-readobj.exe")
+        if exe.is_file() and readobj.is_file():
+            imports = subprocess.check_output([readobj, "--coff-imports", str(exe)], encoding="utf-8", errors="replace")
+            for dll in ("OPENGL32.dll", "openxr_loader.dll", "phonon.dll"):
+                if dll.lower() in imports.lower():
+                    raise SystemExit(f"Dedicated executable must not import {dll}")
+        print("PASS dedicated client-free build {'shared -> server': 0, 'client objects': 0}")
+        return
     objects = {key: symbols(args.build, ninja, key, nm)
                for key in ("qvr_client", "qvr_server", "qvr_shared")}
     client, _ = objects["qvr_client"]
@@ -73,12 +97,10 @@ def main():
              "shared -> server": (shared_calls & server) - shared - client}
     actual = {f"{edge} {name}" for edge, names in edges.items() for name in names}
     baseline = Path(__file__).with_name("boundary_symbols.txt")
-    cache = (args.build / "CMakeCache.txt").read_text(encoding="utf-8")
-    dedicated = "QVR_DEDICATED:BOOL=ON" in cache
     rows = baseline.read_text().splitlines() if baseline.exists() else []
     common = {row for row in rows if not row.startswith("interactive ")}
     interactive = {row.removeprefix("interactive ") for row in rows} - common
-    allowed = common if dedicated else common | interactive
+    allowed = common | interactive
     extra = actual - allowed
     for key in ("qvr_engine_client", "qvr_engine_server", "qvr_engine_shared", "ironwail"):
         objects[key] = symbols(args.build, ninja, key, nm)
@@ -87,26 +109,16 @@ def main():
     allowed_reverse = set(reverse_file.read_text(encoding="utf-8").splitlines())
     extra |= {"client -> server/host " + name for name in reverse - allowed_reverse}
     print(f"Client imports from server and mixed host: {len(reverse)}")
-    if dedicated:
-        native = native_imports(objects)
-        native_file = baseline.with_name("dedicated_symbols.txt")
-        extra |= native - set(native_file.read_text(encoding="utf-8").splitlines())
-        print(f"Dedicated engine and game imports from client: {len(native)}")
     if extra:
         for name in sorted(extra):
             print(name)
         raise SystemExit(f"{len(extra)} new dependencies")
     if args.tighten:
-        if not dedicated and args.build.resolve() != (ROOT / "build/win-release").resolve():
-            raise SystemExit("Tighten against the Windows development or dedicated build")
+        if args.build.resolve() != (ROOT / "build/win-release").resolve():
+            raise SystemExit("Tighten against the Windows development build")
         if "QVR_NO_TESTS:BOOL=OFF" not in cache or "QVR_LTO:BOOL=OFF" not in cache:
             raise SystemExit("Tighten only against a complete non-LTO build with tests")
-        if dedicated:
-            # Preserve the interactive inventory until it is independently rebuilt.
-            interactive |= common - actual
-            native_file.write_bytes("".join(name + "\n" for name in sorted(native)).encode("utf-8"))
-        else:
-            interactive &= actual
+        interactive &= actual
         remaining = actual - interactive
         print(f"Removed {len(allowed - actual)} obsolete dependencies from this configuration")
         kept = sorted(remaining) + ["interactive " + name for name in sorted(interactive)]
