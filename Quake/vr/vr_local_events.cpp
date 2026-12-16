@@ -44,6 +44,18 @@ void firstStartForGpu()
         view->firstStartForGpu();
 }
 
+void mapSpawned(const char* map)
+{
+    if (const auto* view = observers.get())
+        view->mapSpawned(map);
+}
+
+void rigsChanged()
+{
+    if (const auto* view = observers.get())
+        view->rigsChanged();
+}
+
 void armourChanged()
 {
     if (const auto* view = observers.get())

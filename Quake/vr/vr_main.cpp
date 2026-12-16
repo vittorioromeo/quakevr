@@ -294,6 +294,7 @@
 #include "vr_autopump.hpp"
 #include "vr_explosiondebris.hpp"
 #include "vr_rubble.hpp"
+#include "vr_physsound_client.hpp"
 #include "vr_geomodx_test.hpp"
 #include "vr_geomodledge_test.hpp"
 #include "vr_geomoddoors_test.hpp"
@@ -2639,7 +2640,9 @@ extern "C" void VR_Init()
              bodycal::migrate,
              gfxpresets::firstStartForGpu,
              bodycal::endPreview,
-             agarmor::invalidateModels});
+             agarmor::invalidateModels,
+             ragdoll::resetViewModels,
+             VR_GLMapSpawned});
         brushes::attachMaterials(
             {[](const char* name) -> texture_s*
         {
@@ -3082,6 +3085,7 @@ extern "C" void VR_Init()
     if (!isDedicated)
     {
         profile::initView();
+        physsound::registerPreviews();
         portals::registerViewCommands();
         ragtool::registerOverlay();
         navfollow::initClient();

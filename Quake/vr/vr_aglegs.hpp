@@ -98,7 +98,7 @@ glm::quat twistNow(const entity_t* e);
 void      leanMeasured(const entity_t* e, float pelvisRoll, float chestRoll, float pelvisYaw, float chestYaw);
 
 void registerCommands(); // vr_aglegs_info, vr_agrunt_lean_info
-void resetModels();      // the models' legs and the entities' forgotten (a rig file reloaded: rig2::latch)
+void resetModels();      // the models' legs and the entities' forgotten (a rig file reloaded: rig2::resetGame)
 
 // The Pose Studio's Live tape (vr_poselive.hpp): `ent`'s state here (its eases, its last frame's) as bytes, its length
 // returned (0: none); and put back (a length of 0: dropped).

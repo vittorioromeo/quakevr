@@ -190,7 +190,7 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "q_sound.h"
+#include "vr_grunts.hpp"
 #include "gl_model.h"
 #include "world.h"
 #include "host.h"
@@ -213,7 +213,6 @@
 #include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Algorithm/StableSort.hpp"
-#include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -2288,20 +2287,6 @@ void staminaSound(edict_t* ent, const char* sample, float volume)
     }
 }
 
-// A small grunt as a mantle starts (NOTES.md vrclimb_2026-10-01_16-27-48), at vr_climb_mantle_grunt's volume: which one
-// is vr_climb_mantle_grunt_sound's (NOTES.md vrfiringrange_2026-10-01_22-43-20: not the jump's by default, so the two
-// are told apart). Id's recordings (world.qc precaches them) or two made from them as they load, played slower (deeper;
-// vr_audio.cpp derivedSounds). Precached with each map (precache); one not precached stays quiet. The judo throw's
-// grunt (vr_foegrab_throw_grunt_sound) is one of the same list (climb::grunt).
-constexpr const char* mantleGrunts[] = {
-    // (the menus' gruntChoices: the same order)
-    "player/plyrjmp8.wav",         // 0 the jump's grunt
-    "player/land2.wav",            // 1 a hard landing's "oof" (the default)
-    "vr/derived/plyrjmp8_low.wav", // 2 the jump's, deeper and longer
-    "vr/derived/land2_low.wav",    // 3 a hard landing's, deeper
-    "player/pain2.wav",            // 4 a short low pain grunt
-};
-
 void mantleGrunt(edict_t* ent)
 {
     if (climb::grunt(ent, vr_climb_mantle_grunt_sound.value, vr_climb_mantle_grunt.value) && debug())
@@ -2310,12 +2295,6 @@ void mantleGrunt(edict_t* ent)
                    climb::gruntSample(vr_climb_mantle_grunt_sound.value),
                    za::clamp(vr_climb_mantle_grunt.value, 0.f, 1.f));
     }
-}
-
-// vr_climb_mantle_grunt_test: the mantle's grunt as set, heard here (the menu's Hear Mantle Grunt).
-void gruntTest_f()
-{
-    S_LocalSound(climb::gruntSample(vr_climb_mantle_grunt_sound.value));
 }
 
 // The body stands on something (the box 2 units down meets a floor, a step, a brush model's top).
@@ -6948,23 +6927,12 @@ namespace
 qvr::mem::Reset serverWorldReset{"climb", qvr::mem::ResetEvent::ServerWorld, qvr::mem::ResetPhase::State, &qvr::climb::reset};
 } // namespace
 
-void qvr::climb::init()
-{
-    Cmd_AddCommand("vr_climb_mantle_grunt_test", gruntTest_f);
-}
-
 void qvr::climb::precache()
 {
     for (const char* grunt : mantleGrunts)
     {
         (void)physsound::precacheOne(grunt);
     }
-}
-
-const char* qvr::climb::gruntSample(float choice)
-{
-    const int n = static_cast<int>(za::getArraySize(mantleGrunts));
-    return mantleGrunts[za::clamp(static_cast<int>(choice), 0, n - 1)];
 }
 
 bool qvr::climb::grunt(edict_t* ent, float choice, float volume)

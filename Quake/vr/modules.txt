@@ -8,7 +8,8 @@ client local vr/vr_cellcord vr/vr_collectfx vr/vr_drawblend vr/vr_drillspin vr/v
 client local vr/vr_flataimsens vr/vr_flatattach vr/vr_flatfgrab vr/vr_flathand vr/vr_flathit vr/vr_flatlook
 client local vr/vr_flatprocreload vr/vr_flatreload vr/vr_flatsight vr/vr_flatswap vr/vr_flatxhair vr/vr_grass
 shared process vr/vr_moss_catalog vr/vr_grass_catalog
-shared stateless vr/vr_surface_material vr/vr_vegetation vr/vr_web_geometry
+client local vr/vr_physsound_client
+shared stateless vr/vr_impact_catalog vr/vr_liquid_contents vr/vr_surface_material vr/vr_vegetation vr/vr_web_geometry
 shared stateless vr/vr_moss_geometry
 server authoritative vr/vr_web_contact vr/vr_moss_contact
 client local vr/vr_grassbend vr/vr_grassburn vr/vr_grasscut vr/vr_grassmarks vr/vr_handrig vr/vr_hitreact
@@ -584,7 +585,7 @@ server authoritative vr/vr_axestick
 client local vr/vr_axestick_client
 client local vr/vr_main vr/vr_notectx
 shared stateless vr/vr_weapon_names
-shared process vr/vr_local_events vr/vr_testbatch
+shared process vr/vr_limit_hits vr/vr_local_events vr/vr_testbatch
 client local vr/vr_view_hands
 server authoritative vr/vr_hand_observations
 client local vr/vr_flatpress

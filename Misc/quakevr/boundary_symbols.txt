@@ -112,13 +112,11 @@ server -> client ?wantsEvents@motion@qvr@@YA_NXZ
 server -> client ?watchGetup@ragdoll@qvr@@YAXHNN@Z
 server -> client ?weaponTurnInHand@view@qvr@@YA?AU?$mat@$02$02M$0A@@glm@@H@Z
 server -> client ?whyName@flathand@qvr@@YAPEBDW4Why@12@@Z
-server -> client VR_LiquidContents
 server -> client VR_LoadModelFile
 server -> client VR_MapLoadingDone
 server -> client VR_MapLoadingFrame
 server -> client VR_MapLoadingWanted
 server -> client VR_MusicCampaignTrack
-server -> client VR_NoLiquidEffects
 interactive server -> client ??1Simulation@audio@qvr@@QEAA@XZ
 interactive server -> client ?angles@observation@climbrope@qvr@@YA?AU?$vec@$02M$0A@@glm@@XZ
 interactive server -> client ?appendBrushModel@audio@qvr@@YAXPEBUqmodel_s@@AEAUMesh@12@M@Z
