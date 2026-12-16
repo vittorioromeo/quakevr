@@ -12741,3 +12741,8 @@ Voice 38/38, geomodx 26/26, islands 7/7, multiplayer climbing 14/14, rope climbi
 Dynamite in Campaigns (vr_dynamite_world, server rule, next map) adds a stick near the E1M1 start, occasional supplies by pickups and crates, and rare bundles. Generated wooden crates can carry a saved reward. Solo and co-op, excluding Melee Only. Scripted content and tool spawns stay independent. Regression in Misc/quakevr/campaign_supplies_test.sh.
 
 Restored release-tracy after the split by passing the VM identity, function table, name lookups and indices from the VM side. Reused the initial arm solver sample circle, added compact conservative web sweep bounds and stopped collecting rope lights beyond the four used.
+### Shared model loading checkpoint (2026-12-16)
+
+- Shared head geometry, MD5 hand validation and enemy armour generation now serve dedicated collision and local rendering. Glove shells, visual model copies and GPU uploads stay on the client. Corrected skin offsets for generated armour. The armour screenshot test forces a fresh draw before capture.
+- On 10eadabaa9 the Windows client, dedicated, both release checks, Android native build, 616 standalone compiles and architecture guards passed. Both hand shapes passed 837 model checks each, armour passed 9/9 and seven multiplayer suites passed 99/99. The classic helmet mask failure also reproduced before the split.
+- Remaining work is in [BACKLOG.md](BACKLOG.md). The dedicated build still references 119 client symbols from server modules plus 16 from other engine and game objects. Shared modules import neither side. The state inventory has 5,835 legacy entries and 627 reviewed shared values.

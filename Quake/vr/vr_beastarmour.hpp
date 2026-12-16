@@ -61,10 +61,8 @@ void relinkEntity(struct entity_s* e, int num, int type, int pieces, int wear);
 // entities (the tests).
 [[nodiscard]] int drawnCount(bool parts = false);
 [[nodiscard]] int leatherDrawn();
-// A junctions' entity's bones (VR_AliasBonePoses through agarmor::bonePoses; 0 not one), and the models made here
-// ("#tweak", "#bridge"; through agarmor::makeModel).
-[[nodiscard]] int  bonePoses(const struct entity_s* e, const float** matrices);
-[[nodiscard]] bool makeModel(struct qmodel_s* mod);
+// A junction entity's bones (VR_AliasBonePoses through agarmor::bonePoses).
+[[nodiscard]] int bonePoses(const struct entity_s* e, const float** matrices);
 
 // ---- armour.txt's tweaks (vr_armourdata.hpp: a beast by its model's path, its pieces by slot as armourdata::beastPart;
 // each piece's sleeve its leather junction to the piece it joins) and the Armour Studio (vr_armourstudio.cpp) ----

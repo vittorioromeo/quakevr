@@ -9,7 +9,8 @@ NAME=${1:?agent name}
 KIT=C:/OHWorkspace/qvr-kit
 HERE=$(dirname "$0")
 OUT="C:/OHWorkspace/qvr-agents/$NAME/scratch/plates_model_test.log"
-S="vr_player_plates 1;vr_player_plates_morph_time 0;r_flatlightstyles 2;r_dynamic 0"
+# viewsize 130 asks SCR_ScreenShot_f to redraw without swapping. The unpaced mock skips most presents.
+S="viewsize 130;vr_player_plates 1;vr_player_plates_morph_time 0;r_flatlightstyles 2;r_dynamic 0"
 # (the camera set once the armour shows: set with it, the first r2m6 after a switch drew from the head)
 shot() {
     S="$S;give a 100;wait10;vr_player_plates_model_check;vr_mock_camera 0 1.0 -1.7 0 180;wait5"
@@ -22,7 +23,7 @@ for b in 1 2 3; do
     S="$S;vr_campaign_select rogue;wait30;map r2m6;wait120" # (the first visit: the view settles for about a second)
     shot $b r2m6
 done
-S="$S;vr_campaign_select id1;wait30;resetcvar vr_player_plates_morph_time;resetcvar vr_body_build;resetcvar r_flatlightstyles;resetcvar r_dynamic"
+S="$S;vr_campaign_select id1;wait30;resetcvar vr_player_plates_morph_time;resetcvar vr_body_build;resetcvar r_flatlightstyles;resetcvar r_dynamic;resetcvar viewsize"
 S="$S;vr_player_plates_model_check end;toggleconsole;quit"
 bash "$KIT/run.sh" "$NAME" -Clean -Script "$S" -Filter "ppmodel|ppshot|Wrote|rror" -QuitOn "ppmodel: [0-9]+ passed" -Timeout 900 > "$OUT" 2>&1
 grep -E "ppmodel|rror|exit=" "$OUT"

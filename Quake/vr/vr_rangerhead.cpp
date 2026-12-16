@@ -1,6 +1,8 @@
 // vr_rangerhead.cpp -- the body's head made of the Quake ranger's: see vr_rangerhead.hpp.
 
 #include "vr_rangerhead.hpp"
+#include "vr_rangerhead_internal.hpp"
+#include "vr_process.hpp"
 #include "vr_geom.hpp"
 #include "cvars/vr_cvars_body.hpp"
 #include <glm/vec2.hpp>
@@ -16,14 +18,9 @@
 #include "common.h"
 #include "zone.h"
 #include "cvar.h"
-#include "cmd.h"
 #include "console.h"
 #include "modelgen.h"
 #include "gl_model.h"
-#include "gl_texmgr.h"
-#include "glquake.h"
-#include "image.h"
-#include "vr_engine_render.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcmp.hpp"
@@ -39,12 +36,12 @@
 #include "Zancle/String/String.hpp"
 #include "vr_api_render.h"
 #include "vr_alloccount.h"
-#include "vr_testkit.hpp"
 
 #include <stdio.h>
 #include <stdlib.h>
 
 using namespace qvr;
+using namespace qvr::rangerhead::detail;
 
 namespace
 {
@@ -78,15 +75,13 @@ constexpr int   maxBoundary = 64; // the neck's opening (Quake's: 7 edges), capp
 // ranger corpses wear. His head is two islands of their own (the hood, 89 triangles; the face, 42), every island whose
 // lowest vertex is above `islandFraction` of stand1's height down from its top (the next island's lowest is 9.8 units
 // further down). Drawn as a mesh of its own after the body's (shader `detailShader`) with his own skin.
-constexpr int         detailMinVerts    = 400;
-constexpr int         detailMaxVerts    = 3000;
-constexpr int         detailMaxTris     = 6000;
-constexpr int         detailStandIndex  = 12; // stand1 (when no frame is named so)
-constexpr float       islandFraction    = 0.2f;
-constexpr int         detailMinHeadTris = 40;
-constexpr int         detailMaxHeadTris = 1000;
-constexpr const char* detailShader      = "vrrangerhead";
-constexpr const char* headTexName = "progs/vrrangerhead_00_00"; // his skin, the mesh's texture (VR_RangerHeadSkins)
+constexpr int   detailMinVerts    = 400;
+constexpr int   detailMaxVerts    = 3000;
+constexpr int   detailMaxTris     = 6000;
+constexpr int   detailStandIndex  = 12; // stand1 (when no frame is named so)
+constexpr float islandFraction    = 0.2f;
+constexpr int   detailMinHeadTris = 40;
+constexpr int   detailMaxHeadTris = 1000;
 // His place on the body: `detailGrow` times as wide as the placeholder head, his bottom `detailSink` below its (his
 // hood reaches lower than Quake's head: the neck goes up into it).
 constexpr float detailGrow = 1.05f;
@@ -94,10 +89,6 @@ constexpr float detailSink = 1.5f;
 // His texture coordinates on the body (packDetailed): the body's head block's head-only texels (the placeholder's, not
 // drawn with his head; the neck's top ring keeps v <= neckTopV), a pad round them; his islands `detailGap` apart. The
 // wound masks are the body's skin's layout: his wounds there, nothing else's.
-constexpr float detailU0      = 0.008f;
-constexpr float detailU1      = 0.492f;
-constexpr float detailV0      = 0.447f;
-constexpr float detailV1      = 0.496f;
 constexpr float detailGap     = 0.008f;
 constexpr int   maxPackedSide = 2048; // his skin laid out so: its texture's longest side
 
@@ -112,10 +103,6 @@ constexpr float neckTopV = 0.441f;
 // The body's skins (make_vrbody.py BLOCKS["head"]: u 0 .. 0.5, v 0.4 .. 0.5, a 2/128 pad): the placeholder's head-only
 // texels (v 0.450 .. 0.484) are where the ranger's go; the neck's (v 0.424 .. 0.441) keep the body's skin. His front
 // half left, his back half right, `gap` between them; `paint*` the texels painted (the pads' too: clamped).
-constexpr float destU0  = 0.016f;
-constexpr float destU1  = 0.484f;
-constexpr float destV0  = 0.447f;
-constexpr float destV1  = 0.484f;
 constexpr float gap     = 0.008f;
 constexpr float paintU0 = 0.f;
 constexpr float paintU1 = 0.5f;
@@ -130,52 +117,11 @@ constexpr float blockV1 = 0.5f;
 // The ranger's skin colours (Quake's palette row 7: his face, as the body's arms, 116-123): the skin mask's skin, where
 // most of the texels round it (a `faceRadius` square, `faceShare` of it) are its lighter half (faceFirst ..), a dark
 // one (faceDarkFirst ..) among them too (faceSkin: his helmet's metal and beard have the row's darks, scattered).
-constexpr int   skinLast      = 127;
-constexpr int   faceFirst     = 116;
 constexpr int   faceDarkFirst = 114;
 constexpr int   faceRadius    = 2;
 constexpr float faceShare     = 0.5f;
 
-struct Rect
-{
-    float x0{0.f};
-    float y0{0.f};
-    float x1{1.f};
-    float y1{1.f};
-};
-
-struct Ranger
-{
-    bool looked{false}; // vr_body_ranger_head latched and the ranger looked for (once a session: the first body loaded)
-    bool on{false};     // the option, as latched
-    bool ok{false};     // found and its head taken
-    bool detailed{false}; // Quake VR's detailed head (a mesh and skin of its own), else Quake's (painted on the body's)
-    za::Vector<glm::vec3>      pos;  // the head's vertices (units, stand1), the cap's last
-    za::Vector<glm::vec2>      src;  // their texels in his skin (continuous: s + 0.5; the back half's past skinW / 2)
-    za::Vector<unsigned short> tris; // three a triangle, into pos
-    glm::vec3                  mins{0.f};
-    glm::vec3                  maxs{0.f};
-    za::Vector<unsigned char>  skin;     // skin 0, palette indices
-    za::Vector<unsigned char>  faceMask; // 1 where `skin` is his skin (faceSkin: the skin mask's R)
-    int                        skinW{0};
-    int                        skinH{0};
-    Rect                       half[2]; // the texels his front (0) and back (1) halves take
-    char                       path[MAX_OSPATH]{};
-    // The detailed head (packDetailed): his skin's islands (their texels, `from`) side by side in the body's head block
-    // (`to`, the body's texture coordinates), his vertices' coordinates there (`st`: the wound masks are the body's,
-    // read there) and his skin laid out so (`packed`, packedW x packedH, palette indices: the mesh's own texture).
-    struct Island
-    {
-        Rect from;
-        Rect to;
-    };
-    za::Vector<Island>        islands;
-    za::Vector<glm::vec2>     st;
-    za::Vector<unsigned char> packed;
-    int                       packedW{0};
-    int                       packedH{0};
-};
-Ranger ranger;
+mem::Process<Ranger> ranger;
 
 // A little-endian reader over a file's bytes: `bad` once anything is out of range.
 struct Reader
@@ -1066,22 +1012,6 @@ struct RangerheadPose
     return q;
 }
 
-struct Placed
-{
-    qmodel_t* mod{nullptr};
-    char      name[MAX_QPATH]{};
-    int       meshVerts{0}; // the mesh's vertex count (which of the model's meshes)
-    int       first{0};     // his first vertex in it (the detailed head: in his own mesh, the model's last)
-    bool      detailed{false};
-    bool      flip{false}; // his triangles turned over in it
-    float     scale{1.f};  // the first version's place: ranger.pos * scale + offset
-    glm::vec3 offset{0.f};
-    glm::vec3 pivot{0.f};                // there, the bottom of his head at its middle
-    float     ringDropMax{0.f};          // how far the neck's top ring may go down
-    za::Vector<unsigned short> ring;     // the neck's top ring's vertices (the placeholder's jaw, narrowed)
-    za::Vector<glm::vec3>      ringBase; // and where they were
-};
-za::Vector<Placed> placed;
 
 [[nodiscard]] glm::vec3 headPoint(const Placed& p, const RangerheadPose& q, za::SizeT i)
 {
@@ -1165,7 +1095,7 @@ void onPoseChanged(cvar_t*)
         return;
     }
     const RangerheadPose q = pose();
-    for (const Placed& p : placed)
+    for (const Placed& p : ranger.placed)
     {
         if (!p.mod || p.mod->type != mod_alias || ZA_STRCMP(p.mod->name, p.name) != 0)
         {
@@ -1197,12 +1127,17 @@ void onPoseChanged(cvar_t*)
         }
         if (found)
         {
-            GLMesh_LoadVertexBuffer(p.mod, hdr);
+            Mod_UploadMesh(p.mod, hdr);
         }
     }
 }
 
 } // namespace
+
+qvr::rangerhead::detail::Ranger& qvr::rangerhead::detail::loaded()
+{
+    return ranger;
+}
 
 void qvr::rangerhead::init()
 {
@@ -1228,7 +1163,7 @@ void qvr::rangerhead::info_f()
                : !ranger.ok      ? "no ranger"
                : ranger.detailed ? "the detailed head"
                                  : "Quake's head",
-               static_cast<int>(placed.size()),
+               static_cast<int>(ranger.placed.size()),
                q.size,
                q.move.x,
                q.move.y,
@@ -1243,7 +1178,7 @@ void qvr::rangerhead::info_f()
                    ranger.skinW,
                    ranger.skinH);
     }
-    for (const Placed& p : placed)
+    for (const Placed& p : ranger.placed)
     {
         const glm::vec3 top    = headPoint(p, q, 0);
         float           crown  = top.z;
@@ -1266,129 +1201,6 @@ void qvr::rangerhead::info_f()
                    p.ringDropMax,
                    p.pivot.z);
     }
-}
-
-namespace
-{
-
-// The palette's index of an RGB texel among the skin's row (112 .. skinLast), else -1.
-[[nodiscard]] int skinRowIndex(const unsigned char* px)
-{
-    for (int i = 112; i <= skinLast; i++)
-    {
-        const unsigned c = d_8to24table[i];
-        if (px[0] == (c & 255u) && px[1] == ((c >> 8) & 255u) && px[2] == ((c >> 16) & 255u))
-        {
-            return i;
-        }
-    }
-    return -1;
-}
-
-} // namespace
-
-// vr_body_skin_mask_check [skin]: what the skin colour (vr_skin_tone) tints on the body's skin (progs/vrbody_NN_00 and
-// its _skinmask, as loaded: his head painted on): the neck's band (make_skin_masks.py; modellight, his note 2026-12-01:
-// "Skin color customization does not seem to affect the player's neck") and, of his head, the texels amid his helmet's
-// metal (under a quarter of the 7 x 7 round them his skin's light colours: none tinted) and his face's (some tinted).
-// SKINMASK lines, then "skinmask_test: N passed, M failed".
-void qvr::rangerhead::skinMaskCheck_f()
-{
-    const int      skin = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 0, 15) : 0;
-    char           name[MAX_QPATH];
-    testkit::Tally tally;
-    const auto     verdict = [&](bool ok, const char* what)
-    {
-        Con_Printf("SKINMASK %s %s\n", ok ? "PASS" : "FAIL", what);
-        tally.check(ok);
-    };
-    const int      mark = Hunk_LowMark();
-    int            w    = 0;
-    int            h    = 0;
-    int            mw   = 0;
-    int            mh   = 0;
-    enum srcformat fmt  = SRC_RGBA;
-    enum srcformat mfmt = SRC_RGBA;
-    q_snprintf(name, sizeof(name), "progs/vrbody_%02d_00", skin);
-    const byte* tex = Image_LoadImage(name, &w, &h, &fmt);
-    q_snprintf(name, sizeof(name), "progs/vrbody_%02d_00_skinmask", skin);
-    const byte* mask = Image_LoadImage(name, &mw, &mh, &mfmt);
-    if (!tex || !mask || fmt != SRC_RGBA || mfmt != SRC_RGBA || w != mw || h != mh)
-    {
-        verdict(false, "the body's skin and its mask loaded, the same size");
-        Hunk_FreeToLowMark(mark);
-        tally.verdict("skinmask_test");
-        return;
-    }
-    const auto at = [&](const byte* img, int x, int y)
-    { return img + (static_cast<za::SizeT>(y) * static_cast<za::SizeT>(w) + static_cast<za::SizeT>(x)) * 4; };
-    // The neck: the head block's band below his head (v 0.424 .. 0.441), a texel in from its edges.
-    int neck       = 0;
-    int neckTinted = 0;
-    for (int y = static_cast<int>(0.426f * static_cast<float>(h)); y < static_cast<int>(0.439f * static_cast<float>(h)); y++)
-    {
-        for (int x = static_cast<int>(0.02f * static_cast<float>(w)); x < static_cast<int>(0.48f * static_cast<float>(w));
-             x++)
-        {
-            neck++;
-            neckTinted += at(mask, x, y)[0] > 127 ? 1 : 0;
-        }
-    }
-    Con_Printf("SKINMASK neck: %d of %d texels tinted\n", neckTinted, neck);
-    verdict(neck > 0 && static_cast<float>(neckTinted) >= 0.9f * static_cast<float>(neck),
-            "the neck tinted (90% of its band)");
-
-    if (!ranger.on || !ranger.ok)
-    {
-        Con_Printf("SKINMASK no ranger head (%s): his face and helmet not checked\n", ranger.on ? "none found" : "off");
-    }
-    else
-    {
-        constexpr int r           = 3;
-        int           face        = 0;
-        int           metal       = 0;
-        int           metalTinted = 0;
-        int           metalRow    = 0;               // amid the metal, of the skin's row (the old mask: tinted)
-        const bool    d           = ranger.detailed; // (his islands' place, else his two halves')
-        const int     x0          = static_cast<int>((d ? detailU0 : destU0) * static_cast<float>(w)) + r;
-        const int     x1          = static_cast<int>((d ? detailU1 : destU1) * static_cast<float>(w)) - r;
-        const int     y0          = static_cast<int>((d ? detailV0 : destV0) * static_cast<float>(h)) + r;
-        const int     y1          = static_cast<int>((d ? detailV1 : destV1) * static_cast<float>(h)) - r;
-        for (int y = y0; y < y1; y++)
-        {
-            for (int x = x0; x < x1; x++)
-            {
-                const bool tinted = at(mask, x, y)[0] > 127;
-                face += tinted ? 1 : 0;
-                int light = 0;
-                for (int dy = -r; dy <= r; dy++)
-                {
-                    for (int dx = -r; dx <= r; dx++)
-                    {
-                        light += skinRowIndex(at(tex, x + dx, y + dy)) >= faceFirst ? 1 : 0;
-                    }
-                }
-                if (4 * light < (2 * r + 1) * (2 * r + 1))
-                {
-                    metal++;
-                    metalTinted += tinted ? 1 : 0;
-                    metalRow += skinRowIndex(at(tex, x, y)) >= 0 ? 1 : 0;
-                }
-            }
-        }
-        Con_Printf(
-            "SKINMASK his head (%s): %d texels tinted; amid his helmet's metal %d texels, %d tinted (%d of the skin's "
-            "colours: the old mask's)\n",
-            ranger.detailed ? "detailed" : "Quake's",
-            face,
-            metal,
-            metalTinted,
-            metalRow);
-        verdict(face > 0, "his face tinted");
-        verdict(metal > 0 && metalTinted == 0, "his helmet's metal not tinted");
-    }
-    Hunk_FreeToLowMark(mark);
-    tally.verdict("skinmask_test");
 }
 
 /*
@@ -1437,7 +1249,7 @@ extern "C" int VR_RangerHeadMesh(
         // The detailed head's own mesh (VR_RangerHeadExtend's): his vertices placed as the body's mesh just before it
         // said, his skin's texture coordinates, wholly the head joint's; in place.
         const Placed* p = nullptr;
-        for (const Placed& e : placed)
+        for (const Placed& e : ranger.placed)
         {
             p = e.mod == mod && e.detailed ? &e : p;
         }
@@ -1609,7 +1421,7 @@ extern "C" int VR_RangerHeadMesh(
 
     // Kept to be placed again live (vr_body_head_*), and placed now by them (the loader then makes the normals).
     Placed* p = nullptr;
-    for (Placed& e : placed)
+    for (Placed& e : ranger.placed)
     {
         if (e.mod == mod && e.meshVerts == static_cast<int>(total))
         {
@@ -1618,7 +1430,7 @@ extern "C" int VR_RangerHeadMesh(
     }
     if (!p)
     {
-        p = &placed.emplaceBack();
+        p = &ranger.placed.emplaceBack();
     }
     p->mod = static_cast<qmodel_t*>(mod);
     q_strlcpy(p->name, p->mod ? p->mod->name : model, sizeof(p->name));
@@ -1672,9 +1484,9 @@ and skin masks get the ranger's head (vr_rangerhead.hpp) where the mesh draws it
 detailed head's mesh has its own skin but reads the body's skin mask there (VR_AliasSkinMask: the entity's): his too.
 ===============
 */
-extern "C" void VR_RangerHeadImage(const char* name, unsigned char* data, int width, int height, int format)
+void qvr::rangerhead::detail::paint(const char* name, unsigned char* data, int width, int height, const unsigned* palette)
 {
-    if (!data || format != SRC_RGBA || width < 8 || height < 8 || !ranger.looked || !ranger.on || !ranger.ok)
+    if (!data || width < 8 || height < 8 || !ranger.looked || !ranger.on || !ranger.ok)
     {
         return;
     }
@@ -1713,7 +1525,7 @@ extern "C" void VR_RangerHeadImage(const char* name, unsigned char* data, int wi
                 px[3] = 128;
                 continue;
             }
-            const unsigned c = d_8to24table[index];
+            const unsigned c = palette[index];
             px[0]            = static_cast<unsigned char>(c & 255u);
             px[1]            = static_cast<unsigned char>((c >> 8) & 255u);
             px[2]            = static_cast<unsigned char>((c >> 16) & 255u);
@@ -1822,64 +1634,6 @@ extern "C" char* VR_RangerHeadExtend(const char* name, const char* md5mesh)
     return VR_HeapStrdup(out.cStr());
 }
 
-/*
-===============
-VR_RangerHeadSkins -- Mod_LoadMD5Skins: the detailed head's mesh (shader "vrrangerhead") given his own skin (the player
-model's first, as its loader makes it: palette indices, padded, its fullbrights in the alpha), one texture for every
-body and every skin number (kept for the session, read again from his texels when the textures are). 1 if it did.
-===============
-*/
-extern "C" int VR_RangerHeadSkins(void* surfIn, const char* shader)
-{
-    if (!shader || q_strcasecmp(shader, detailShader) || !ranger.ok || !ranger.detailed || ranger.packed.empty())
-    {
-        return 0;
-    }
-    auto*        surf = static_cast<aliashdr_t*>(surfIn);
-    gltexture_t* tex  = TexMgr_FindTexture(nullptr, headTexName);
-    if (!tex)
-    {
-        // (his skin laid out as his texture coordinates on the body are: packDetailed)
-        byte*     data = ranger.packed.data();
-        const int size = ranger.packedW * ranger.packedH;
-        const unsigned flags = TEXPREF_PAD | TEXPREF_PERSIST | (Mod_CheckFullbrights(data, size) ? TEXPREF_ALPHABRIGHT : 0u);
-        tex = TexMgr_LoadImage(nullptr,
-                               headTexName,
-                               ranger.packedW,
-                               ranger.packedH,
-                               SRC_INDEXED,
-                               data,
-                               "",
-                               reinterpret_cast<src_offset_t>(data),
-                               flags);
-    }
-    for (int s = 0; s < MAX_SKINS; s++)
-    {
-        for (int f = 0; f < 4; f++)
-        {
-            surf->gltextures[s][f] = tex;
-            surf->fbtextures[s][f] = nullptr;
-        }
-    }
-    surf->numskins   = MAX_SKINS;
-    surf->skinwidth  = tex ? static_cast<int>(tex->width) : 1;
-    surf->skinheight = tex ? static_cast<int>(tex->height) : 1;
-    return 1;
-}
-
-/*
-===============
-VR_RangerHeadPaints -- R_PaintAliasWounds: whether a body's surface after its first is the detailed head's mesh (its
-wounds painted into the body's mask too: his texture coordinates are the body's head block's, packDetailed).
-===============
-*/
-extern "C" int VR_RangerHeadPaints(const void* surfIn)
-{
-    const auto*        surf = static_cast<const aliashdr_t*>(surfIn);
-    const gltexture_t* tex  = surf && surf->numskins > 0 ? surf->gltextures[0][0] : nullptr;
-    return tex && !ZA_STRCMP(tex->name, headTexName) ? 1 : 0;
-}
-
 bool qvr::rangerhead::headBlock(float lo[2], float hi[2])
 {
     lo[0] = paintU0;
@@ -1891,7 +1645,7 @@ bool qvr::rangerhead::headBlock(float lo[2], float hi[2])
 
 bool qvr::rangerhead::hasOwnMesh(const char* modelName)
 {
-    for (const Placed& p : placed)
+    for (const Placed& p : ranger.placed)
     {
         if (p.detailed && modelName && !ZA_STRCMP(p.name, modelName))
         {
@@ -1901,51 +1655,13 @@ bool qvr::rangerhead::hasOwnMesh(const char* modelName)
     return false;
 }
 
-// vr_body_head_check <detailed | classic | off>: the head the bodies loaded have, against the one expected (the tests:
-// the detailed head found and drawn as a mesh of its own with his skin; Quake's painted on; or none).
-void qvr::rangerhead::check_f()
+/*
+===============
+VR_MD5SharedSkins -- whether an MD5 shader's skins (progs/<shader>_NN_FF) are loaded once for every model using them:
+Quake VR's body (vrbody, vrbody_lean, vrbody_brawny, vrbody_fem and their _bare forearms all use "vrbody"'s 16 skins)
+===============
+*/
+extern "C" int VR_MD5SharedSkins(const char* shader)
 {
-    const char*    want         = Cmd_Argc() > 1 ? Cmd_Argv(1) : "detailed";
-    const bool     wantDetailed = !q_strcasecmp(want, "detailed");
-    const bool     wantClassic  = !q_strcasecmp(want, "classic");
-    testkit::Tally tally;
-    const auto     expect = [&](bool ok, const char* what) { tally.check(ok, "rangerhead_check", what); };
-    expect(ranger.looked, "the head looked for (a body loaded)");
-    expect(ranger.on && ranger.ok ? (ranger.detailed ? wantDetailed : wantClassic) : !wantDetailed && !wantClassic, want);
-    int bodies     = 0;
-    int headMeshes = 0;
-    int skinned    = 0;
-    for (const Placed& p : placed)
-    {
-        auto* hdr = p.mod && p.mod->type == mod_alias && !ZA_STRCMP(p.mod->name, p.name)
-                        ? static_cast<aliashdr_t*>(Cache_Check(&p.mod->cache))
-                        : nullptr;
-        if (!hdr)
-        {
-            continue;
-        }
-        bodies++;
-        aliashdr_t* last = hdr;
-        for (aliashdr_t* s = hdr; s; s = Mod_NextSurface(s))
-        {
-            last = s;
-        }
-        const bool own = last != hdr && last->numverts == static_cast<int>(ranger.pos.size()) &&
-                         last->numindexes == static_cast<int>(ranger.tris.size());
-        headMeshes += own ? 1 : 0;
-        skinned += own && last->gltextures[0][0] && !ZA_STRCMP(last->gltextures[0][0]->name, headTexName) ? 1 : 0;
-    }
-    Con_Printf("rangerhead_check: %d bodies placed, %d with the detailed head's mesh, %d with his skin\n",
-               bodies,
-               headMeshes,
-               skinned);
-    if (wantDetailed)
-    {
-        expect(bodies > 0 && headMeshes == bodies && skinned == bodies, "every body has the detailed head's mesh and skin");
-    }
-    else if (wantClassic)
-    {
-        expect(bodies > 0 && headMeshes == 0, "the bodies have Quake's head painted on, no mesh of its own");
-    }
-    tally.verdict("rangerhead_check");
+    return shader && !q_strcasecmp(shader, "vrbody");
 }
