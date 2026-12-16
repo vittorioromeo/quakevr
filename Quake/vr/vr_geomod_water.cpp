@@ -143,6 +143,7 @@ struct Job
     glm::dvec3                                  promoLo{1e30}, promoHi{-1e30};
     za::Vector<ObsidianBox>                     obsidianBoxes;
     za::Vector<Cascade>                         cascades;
+    za::Vector<DrainSheet>                      drainSheets;
     za::Vector<int>                             consumedInject; // cells solidified into obsidian per j.injections index
     za::Vector<za::U64>                         breach;
     za::Vector<Spill>                           spills;
@@ -205,6 +206,7 @@ void reset()
     state.injections.clear();
     state.pendingObsidian.clear();
     state.cascades.clear();
+    state.drainSheets.clear();
     state.injectSerial       = 0;
     state.solvedInjectSerial = 0;
     state.sources.clear();
@@ -1515,6 +1517,8 @@ void solve(Job& j)
             bool                   isInjection = false;
             bool                   merged      = false;
             int                    injectIdx   = -1;
+            int                    poolMinZ    = 1 << 20;
+            glm::ivec2             poolLoXY{1 << 20}, poolHiXY{-(1 << 20)};
             za::Vector<glm::ivec3> carvedCells;
             za::Vector<glm::ivec3> seeds;
             za::Vector<glm::ivec3> trapped;
@@ -1538,6 +1542,9 @@ void solve(Job& j)
             b.carvedCells = ZA_MOVE(pi.carvedCells);
             for (const glm::ivec3& c : pi.cells)
             {
+                b.poolMinZ = za::min(b.poolMinZ, c.z);
+                b.poolLoXY = glm::min(b.poolLoXY, glm::ivec2{c.x, c.y});
+                b.poolHiXY = glm::max(b.poolHiXY, glm::ivec2{c.x, c.y});
                 if (c.z < pi.minBreachZ)
                 {
                     b.trapped.pushBack(c);
@@ -2131,6 +2138,7 @@ void solve(Job& j)
                     j.hi         = glm::max(j.hi, (glm::dvec3{c} + 1.0) * cell);
                 }
             }
+            const double keepLevel = !b.trapped.empty() ? za::max(b.eqLevel, b.minBreachZ * cell) : b.eqLevel;
             for (const glm::ivec3& cc : b.carvedCells)
             {
                 const auto it = j.cells.find(keyOf(cc.x, cc.y, cc.z));
@@ -2138,7 +2146,7 @@ void solve(Job& j)
                 {
                     continue;
                 }
-                if (cc.z * cell >= b.eqLevel)
+                if (cc.z * cell >= keepLevel)
                 {
                     j.cells.erase(it);
                 }
@@ -2146,6 +2154,22 @@ void solve(Job& j)
                 {
                     it->second.source = static_cast<za::U16>(eqSrc);
                 }
+            }
+            // If an upper promoted pool emptied completely into a lower basin (e.g. floor breach), emit a visual
+            // DrainSheet so the upper water surface smoothly lowers to its floor instead of vanishing in 1 frame.
+            if (!b.isInjection && b.trapped.empty() && b.poolMinZ < (1 << 19) && b.eqLevel < b.poolMinZ * cell + 0.5 &&
+                b.origLevel > b.poolMinZ * cell + 2.0 && b.poolLoXY.x <= b.poolHiXY.x)
+            {
+                DrainSheet ds;
+                ds.w      = rect(b.poolLoXY.x * cell,
+                                 b.poolLoXY.y * cell,
+                                 (b.poolHiXY.x + 1) * cell,
+                                 (b.poolHiXY.y + 1) * cell,
+                                 b.origLevel);
+                ds.zStart = b.origLevel;
+                ds.zEnd   = b.poolMinZ * cell;
+                ds.source = eqSrc;
+                j.drainSheets.pushBack(ZA_MOVE(ds));
             }
         }
 
@@ -2642,6 +2666,43 @@ void apply(Job& j)
             c.fxNext = now;
         }
     }
+    const za::Vector<DrainSheet> oldDrains = ZA_MOVE(state.drainSheets);
+    state.drainSheets                      = ZA_MOVE(j.drainSheets);
+    for (DrainSheet& ds : state.drainSheets)
+    {
+        ds.duration      = za::clamp((ds.zStart - ds.zEnd) / 28.0, 1.5, 4.0);
+        const int  dKind = ds.source >= 0 && static_cast<za::SizeT>(ds.source) < state.sources.size()
+                               ? state.sources[static_cast<za::SizeT>(ds.source)].contents
+                               : CONTENTS_WATER;
+        glm::dvec3 mid{0.0};
+        for (const glm::dvec3& q : ds.w)
+        {
+            mid += q / static_cast<double>(ds.w.size());
+        }
+        bool matched = false;
+        for (const DrainSheet& od : oldDrains)
+        {
+            const int  oKind = od.source >= 0 && static_cast<za::SizeT>(od.source) < oldSources.size()
+                                   ? oldSources[static_cast<za::SizeT>(od.source)].contents
+                                   : CONTENTS_WATER;
+            glm::dvec3 omid{0.0};
+            for (const glm::dvec3& q : od.w)
+            {
+                omid += q / static_cast<double>(od.w.size());
+            }
+            if (oKind == dKind && glm::length(omid - mid) < 32.0)
+            {
+                ds.t0       = od.t0;
+                ds.duration = od.duration;
+                matched     = true;
+                break;
+            }
+        }
+        if (!matched)
+        {
+            ds.t0 = settle ? now - ds.duration - 1.0 : now;
+        }
+    }
     state.surfaces = ZA_MOVE(j.surfaces);
     for (Surface& s : state.surfaces)
     {
@@ -2982,6 +3043,27 @@ za::U32 meshGeneration()
         state.meshGen++;
     }
     return state.meshGen;
+}
+
+za::U32 volumeGeneration()
+{
+    const za::U32 gen       = meshGeneration();
+    bool          animating = false;
+    const double  now       = realtime;
+    for (const Rise& r : state.rises)
+    {
+        if (!riseDone(r, now))
+        {
+            animating = true;
+            break;
+        }
+    }
+    if (!animating)
+    {
+        return gen;
+    }
+    const za::U32 tick = static_cast<za::U32>(za::floor(now / 0.12)) & 0xfffu;
+    return gen ^ ((tick + 1u) << 20);
 }
 
 za::U32 meshEpoch()

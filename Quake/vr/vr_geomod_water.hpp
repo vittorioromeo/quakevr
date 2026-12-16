@@ -75,6 +75,7 @@ struct MeshFace
 };
 void                  meshFaces(za::Vector<MeshFace>& out);
 [[nodiscard]] za::U32 meshGeneration();
+[[nodiscard]] za::U32 volumeGeneration();
 [[nodiscard]] za::U32 meshEpoch();
 [[nodiscard]] bool    bounds(glm::vec3& lo, glm::vec3& hi);
 

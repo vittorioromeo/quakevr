@@ -79,6 +79,18 @@ struct Cascade
     double     fxNext     = 0.0;
 };
 
+// A visual draining surface for a promoted pool that emptied completely into a lower room (e.g. floor breach).
+// Smoothly lowers from zStart to zEnd over `duration` seconds, then disappears.
+struct DrainSheet
+{
+    Winding w;
+    double  zStart   = 0.0;
+    double  zEnd     = 0.0;
+    int     source   = 0;
+    double  t0       = 0.0;
+    double  duration = 2.0;
+};
+
 struct Scene
 {
     za::Vector<SpillFx>     spills;
@@ -87,6 +99,7 @@ struct Scene
     za::Vector<Surface>     surfaces;
     za::Vector<ObsidianBox> pendingObsidian;
     za::Vector<Cascade>     cascades;
+    za::Vector<DrainSheet>  drainSheets;
     // A view which uploads surfaces supplies cleanup for the same map-reset point.
     void (*releaseModels)() = nullptr;
     int        modelCount   = 0;

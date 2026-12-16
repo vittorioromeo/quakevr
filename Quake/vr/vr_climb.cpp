@@ -4605,7 +4605,7 @@ void flatMantle(edict_t* ent, Climber& c, const VrMove* move, double time)
         return;
     }
     constexpr float jumpedUp = 60.f; // u/s up off the ground: a jump, not a step off a ledge (vr_flatmove.cpp's)
-    if ((wasGround || ent->v.waterlevel >= 2.f) && ent->v.velocity[2] > jumpedUp)
+    if ((wasGround || ent->v.waterlevel >= 1.f) && ent->v.velocity[2] > jumpedUp)
     {
         c.flatJumpAt   = time; // (swimming up: again each frame in the water, so the time runs from leaving it)
         c.flatRopeJump = false;
@@ -4626,21 +4626,25 @@ void flatMantle(edict_t* ent, Climber& c, const VrMove* move, double time)
     const float     feet    = origin.z + ent->v.mins[2];
     const float     highest = eye.z + za::clamp(clientprefs::of(vr_flat_mantle_height, ent), -32.f, 64.f);
     const float     lowest  = feet + vr_climb_min_height.value;
-    // A column of points ahead, from the highest top down: each finds the nearest hold round it (the leniency's search,
-    // its radius half the reach and a little: the column covers the reach ahead of the box's front).
-    const float         radius  = reach * 0.5f + 4.f;
-    const glm::vec3     column  = origin + fwd * (ent->v.maxs[0] + reach * 0.5f);
+    // Probe two columns ahead: near the box front (+2u, so flush against a thin 16u wall never picks its far lip)
+    // and mid-reach (+reach/2, covering the full reach ahead of the box).
+    const float radius = reach * 0.5f + 4.f;
+    const glm::vec3 columns[2] = {origin + fwd * (ent->v.maxs[0] + 2.f), origin + fwd * (ent->v.maxs[0] + reach * 0.5f)};
     const float         propLow = propLowest(ent, false);
     za::Optional<Ledge> best;
-    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
-    for (float z = highest; z > lowest - radius; z -= radius)
+    for (const glm::vec3& column : columns)
     {
-        bool lenient = false;
-        const za::Optional<Ledge>
-            l = findHold(seekerOf(ent), glm::vec3{column.x, column.y, z}, glm::vec3{0.f}, eye, radius, propLow, lenient);
-        if (l && l->top <= highest && l->top >= lowest && glm::dot(l->out, fwd) < -0.5f && (!best || l->top > best->top))
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
+        for (float z = highest; z > lowest - radius; z -= radius)
         {
-            best = l;
+            bool lenient = false;
+            const za::Optional<Ledge>
+                l = findHold(seekerOf(ent), glm::vec3{column.x, column.y, z}, glm::vec3{0.f}, eye, radius, propLow, lenient);
+            if (l && l->top <= highest && l->top >= lowest && glm::dot(l->out, fwd) < -0.35f &&
+                (!best || l->top > best->top))
+            {
+                best = l;
+            }
         }
     }
     if (vr_climb_debug.value >= 3.f)

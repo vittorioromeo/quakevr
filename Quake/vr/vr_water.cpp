@@ -165,7 +165,7 @@ struct VolumeFill
                                          p.z >= floodLo.z && p.z <= floodHi.z;
             if (isWet || inFloodBox)
             {
-                const int c = geomodwater::settledContents(&p.x, isWet ? CONTENTS_WATER : CONTENTS_EMPTY);
+                const int c = geomodwater::contents(&p.x, isWet ? CONTENTS_WATER : CONTENTS_EMPTY);
                 isWet       = (c == CONTENTS_WATER || c == CONTENTS_SLIME);
             }
         }
@@ -398,7 +398,7 @@ void ensureVolume()
     {
         return;
     }
-    const VolumeGeneration current{worldGeneration(), geomodwater::meshGeneration()};
+    const VolumeGeneration current{worldGeneration(), geomodwater::volumeGeneration()};
     if (m != volumeModel || ZA_STRCMP(m->name, volumeName) != 0 || volumeGeneration != current)
     {
         buildVolume(m);
@@ -1821,7 +1821,8 @@ void makeFaces(MeshBuild& b)
                     glm::vec3      q = p;
                     for (int a = 0; a < 2; a++)
                     {
-                        q[a] = za::clamp(p[a], t.mins[a], t.maxs[a]);
+                        const float inset = t.suppressed ? za::min(floodLightInset, (t.maxs[a] - t.mins[a]) * 0.5f) : 0.f;
+                        q[a] = za::clamp(p[a], t.mins[a] + inset, t.maxs[a] - inset);
                     }
                     const auto lit = affine.at(lightPoint(b.lightRims[static_cast<za::SizeT>(f.tmpl)], q, false), 0.f);
                     for (int a = 0; a < 2; a++)

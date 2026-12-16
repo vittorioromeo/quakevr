@@ -23,8 +23,9 @@ struct FloodModel
     brushes::detail::Built built;
     qmodel_t               mod{};
     entity_t               ent{};
-    int                    slot = -1;
-    int                    rise = 0;
+    int                    slot  = -1;
+    int                    rise  = -1;
+    int                    drain = -1; // >= 0: index into Scene::drainSheets (ephemeral floor-breach drain)
     za::U32                epoch{0};
     bool                   uploaded{false};
 };
@@ -650,6 +651,35 @@ void makeModels(Scene& state, bool hasWorld)
         ++state.modelCount;
     }
     const double now = realtime;
+    for (za::SizeT di = 0; di < state.drainSheets.size(); ++di)
+    {
+        const DrainSheet& ds = state.drainSheets[di];
+        if (now >= ds.t0 + ds.duration || ds.w.size() < 3 || ds.source < 0 ||
+            static_cast<za::SizeT>(ds.source) >= state.sources.size())
+        {
+            continue;
+        }
+        const int slot = brushes::takeRenderSlot();
+        if (slot < 0)
+        {
+            break;
+        }
+        za::UniquePtr<FloodModel> fm = za::makeUnique<FloodModel>();
+        fm->slot                     = slot;
+        fm->epoch                    = brushes::slotEpoch();
+        fm->rise                     = -1;
+        fm->drain                    = static_cast<int>(di);
+        Surface tmp;
+        tmp.w = ds.w;
+        za::Vector<const Surface*> one;
+        one.pushBack(&tmp);
+        Source src = state.sources[static_cast<za::SizeT>(ds.source)];
+        src.level  = ds.zStart;
+        fillModel(*fm, one, src, 0x200 + static_cast<int>(di));
+        upload(*fm, hasWorld);
+        floodRender.models.pushBack(ZA_MOVE(fm));
+        ++state.modelCount;
+    }
     for (za::SizeT ci = 0; ci < state.cascades.size() && floodRender.cascades.size() < 8; ++ci)
     {
         const Cascade& c = state.cascades[ci];
@@ -685,7 +715,8 @@ void addToScene(bool hasWorld)
     }
     water::syncFloods(); // (geomodwater2) the settled surfaces to the wave mesh
     Scene& state = scene();
-    if (floodRender.models.empty() && floodRender.cascades.empty() && state.surfaces.empty() && state.cascades.empty())
+    if (floodRender.models.empty() && floodRender.cascades.empty() && state.surfaces.empty() &&
+        state.cascades.empty() && state.drainSheets.empty())
     {
         return;
     }
@@ -715,10 +746,30 @@ void addToScene(bool hasWorld)
         {
             continue;
         }
-        const Rise& r = state.rises[static_cast<za::SizeT>(m->rise)];
-        if (riseDone(r, now) && water::meshHoldsFloodRise(m->rise))
+        float dz = 0.f;
+        if (m->drain >= 0)
         {
-            continue; // (drawn as the map's own liquid: the wave mesh's faces)
+            if (static_cast<za::SizeT>(m->drain) >= state.drainSheets.size())
+            {
+                continue;
+            }
+            const DrainSheet& ds = state.drainSheets[static_cast<za::SizeT>(m->drain)];
+            if (now >= ds.t0 + ds.duration)
+            {
+                continue;
+            }
+            const double f = za::clamp((now - ds.t0) / za::max(ds.duration, 0.1), 0.0, 1.0);
+            const double s = f * f * (3.0 - 2.0 * f);
+            dz             = static_cast<float>((ds.zEnd - ds.zStart) * s);
+        }
+        else
+        {
+            const Rise& r = state.rises[static_cast<za::SizeT>(m->rise)];
+            if (riseDone(r, now) && water::meshHoldsFloodRise(m->rise))
+            {
+                continue; // (drawn as the map's own liquid: the wave mesh's faces)
+            }
+            dz = static_cast<float>(riseHeight(r, now) - r.level);
         }
         entity_t& e = m->ent;
         e.model     = &m->mod;
@@ -730,7 +781,7 @@ void addToScene(bool hasWorld)
             e.origin[i] = 0.f;
             e.angles[i] = 0.f;
         }
-        e.origin[2]                     = static_cast<float>(riseHeight(r, now) - r.level);
+        e.origin[2]                     = dz;
         cl_visedicts[cl_numvisedicts++] = &e;
     }
     for (const za::UniquePtr<CascadeModel>& cm : floodRender.cascades)
