@@ -413,7 +413,8 @@ client local vr/vr_relight
 server authoritative vr/vr_relight_server
 client local vr/vr_bullettime vr/vr_timescale_client
 shared process vr/vr_timescale
-server authoritative vr/vr_dazzletest vr/vr_pushfloat_test
+server interactive vr/vr_dazzle_test
+server authoritative vr/vr_pushfloat_test
 server authoritative vr/vr_timescale_server vr/vr_bullettime_server
 client local vr/vr_amb_moss vr/vr_drawnpose vr/vr_playergore
 server authoritative vr/vr_box3d_diag_ragdoll vr/vr_carry2h vr/vr_teleport_snaptest
@@ -638,3 +639,4 @@ shared process vr/vr_load_geometry
 shared stateless vr/vr_held_place
 shared process vr/vr_handrig_pose vr/vr_grasp
 shared stateless vr/vr_grip_geometry
+shared process vr/vr_reverse_geometry

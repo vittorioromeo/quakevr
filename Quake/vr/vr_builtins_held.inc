@@ -265,6 +265,25 @@ struct AgGripFrame
 };
 static AgGripFrame agGripFrame; // seat-shared: the server's, within one humanoid's pose
 
+static const char* heldModelName(edict_t* player, int hand)
+{
+    const auto& f = fields();
+    return hand ? PR_GetString(player->v.weaponmodel)
+                : (f.weaponmodel2 >= 0 ? PR_GetString(fieldInt(player, f.weaponmodel2)) : "");
+}
+
+static qmodel_t* heldPrecache(const char* name)
+{
+    for (int i = 1; i < MAX_MODELS && sv.model_precache[i]; i++)
+    {
+        if (name && ZA_STRCMP(sv.model_precache[i], name) == 0)
+        {
+            return sv.models[i];
+        }
+    }
+    return nullptr;
+}
+
 void PF_weapondrawnpose()
 {
     edict_t*  player = G_EDICT(OFS_PARM0);
@@ -503,17 +522,20 @@ void PF_weapondrawnpose()
     }
     if (what == 49 || what == 50)
     {
-        // weapondrawnpose(player, hand, 49 / 50): this listen server's own `hand`'s weapon leaving it (a drop, a throw:
-        // QC DropWeaponInHandScaled), held reversed as drawn: 49 the angles it is let go of at (the hand's, the reverse
-        // grip's turn baked in: the prop keeps the way it was held), 50 its origin's move from the hand's point; the
-        // hand's angles and '0 0 0' upright, or not the local player's (view::leavingTurn).
+        // A release uses the current move and the server's model. Preserve the exact drawn turn
+        // locally when available. 49 returns angles, 50 the shift from the controller.
         const FieldOffsets& f        = fields();
         const int           rotField = hand ? f.handrot : f.offhandrot;
         const glm::vec3     handRot  = rotField >= 0 ? progs::fieldVec(player, rotField) : glm::vec3{0.f};
         // (every player's: the reverse grip his view drew it with, from his slot; on the hand of the move the server runs: B11c)
         glm::vec3             shift{0.f};
-        const heldpose::Hand* r = heldpose::slotHand(player, hand);
-        glm::vec3 rot = r ? view::leavingTurn(r->leaveSlot, hand == 0, r->leaveFlip, handRot, shift) : handRot;
+        const heldpose::Hand* r   = heldpose::slotHand(player, hand);
+        glm::vec3             rot = handRot;
+        if (r && r->leaveFlip > 0.f && r->leaveSlot >= 0 && r->leaveSlot < weapons::numSlots)
+        {
+            const auto* model = heldPrecache(heldModelName(player, hand));
+            rot               = view::leavingTurn(model, r->leaveSlot, hand == 0, r->leaveFlip, handRot, shift);
+        }
         if (what == 49 && r && r->placed && r->leaveAnglesKnown && r->leaveFlip > 0.f)
         {
             rot = r->leaveAngles;
@@ -730,10 +752,8 @@ void PF_weapondrawnpose()
     {
         // x: the Weapon Offsets slot (-1 none) of the weapon `player`'s `hand` holds (its weaponmodel, weaponmodel2):
         // the blade's shape (QC VR_Melee_ShapeOf; admeleebend, admeleehead with -1 - slot).
-        const FieldOffsets& f    = fields();
-        const char*         name = hand ? PR_GetString(player->v.weaponmodel)
-                                        : (f.weaponmodel2 >= 0 ? PR_GetString(fieldInt(player, f.weaponmodel2)) : "");
-        G_VECTOR(OFS_RETURN)[0]  = static_cast<float>(name && *name ? weapons::slotForName(name) : -1);
+        const char* name        = heldModelName(player, hand);
+        G_VECTOR(OFS_RETURN)[0] = static_cast<float>(name && *name ? weapons::slotForName(name) : -1);
         G_VECTOR(OFS_RETURN)[1] = G_VECTOR(OFS_RETURN)[2] = 0.f;
         return;
     }
@@ -1313,17 +1333,9 @@ void PF_flatthrowfrom()
 void PF_weaponmasscentre()
 {
     const char* name  = G_STRING(OFS_PARM0);
-    int         index = 0;
-    for (int i = 1; i < MAX_MODELS && sv.model_precache[i]; i++)
-    {
-        if (name && ZA_STRCMP(sv.model_precache[i], name) == 0)
-        {
-            index = i;
-            break;
-        }
-    }
-    glm::vec3 c{0.f};
-    if (index <= 0 || !sv.models[index] || !box3d::weaponMassCentre(sv.models[index], c))
+    auto*       model = heldPrecache(name);
+    glm::vec3   c{0.f};
+    if (!model || !box3d::weaponMassCentre(model, c))
     {
         c = glm::vec3{0.f};
     }

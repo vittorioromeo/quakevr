@@ -70,6 +70,38 @@ glm::vec3 composeWeaponTurn(const glm::vec3& rot, const glm::vec3& o, const glm:
 }
 } // namespace view_detail
 using namespace view_detail;
+static glm::vec3 uprightWeaponTurn(const glm::vec3& rot, int slot, bool mirrored)
+{
+    return composeWeaponTurn(rot, weaponAngleOffsets(slot, mirrored), glm::mat3{1.f});
+}
+int view::reverseGripChoiceAt(qmodel_s*        model,
+                              const float*     position,
+                              const float*     angles,
+                              int              hand,
+                              const glm::vec3& handRot,
+                              bool             mayReverse,
+                              float&           cosine)
+{
+    cosine         = 1.f;
+    const int slot = model && model->type == mod_alias ? weapons::slotForModel(model) : -1;
+    // (reverseGripAllowed's, with his vr_revgrip as `mayReverse`)
+    if (hand < 0 || hand > 1 || !mayReverse || slot < 0 || slot == weapons::fistSlot() ||
+        weapons::value(slot, Key::RevGrip) < 0.5f)
+    {
+        return -1;
+    }
+    // Its blade's way (the handle at its origin, to its tip) and where the normal grip at the hand's turn now would put it.
+    const glm::vec3 origin{position[0], position[1], position[2]};
+    const glm::vec3 tip     = modelspace::muzzle(model, slot, origin, {angles[0], angles[1], angles[2]});
+    const glm::mat3 lying   = hands::basisOf({-angles[0], angles[1], angles[2]});
+    const glm::mat3 upright = hands::basisOf(uprightWeaponTurn(handRot, slot, hand == HAND_OFF));
+    const glm::vec3 blade   = tip - origin;
+    const glm::vec3 thumb   = upright * (glm::transpose(lying) * blade);
+    const float     len     = glm::length(blade) * glm::length(thumb);
+    cosine                  = len > 1e-4f ? glm::dot(blade, thumb) / len : 1.f;
+    return cosine < 0.f ? 1 : 0;
+}
+
 bool view::placeHeld(qmodel_t* model, int hand, const glm::vec3& pos, const glm::vec3& rot, HeldPlace& out)
 {
     using namespace view_detail;
@@ -83,12 +115,12 @@ bool view::placeHeld(qmodel_t* model, int hand, const glm::vec3& pos, const glm:
     // (setupWeapon's for another's: drawn as held by `hand` at its controller, the off hand's mirrored)
     out.slot           = slot;
     out.mirrored       = hand == HAND_OFF;
-    const glm::vec3 wt = composeWeaponTurn(rot, weaponAngleOffsets(slot, out.mirrored), glm::mat3{1.f});
+    const glm::vec3 wt = uprightWeaponTurn(rot, slot, out.mirrored);
     out.origin         = pos;
     out.angles         = glm::vec3{-wt.x, wt.y, wt.z};
     out.muzzle         = modelspace::muzzle(model, slot, pos, out.angles, out.mirrored);
-    // (placeHotspots' and weaponHotspot's, upright: a grip's point on the weapon as drawn, a blade's middle along the
-    // hand to the muzzle)
+    // (placeHotspots' and weaponHotspot's, upright: a grip's point on the weapon as drawn, a blade's middle along
+    // the hand to the muzzle)
     const glm::mat4 frame = hotspotTransform(model, &pos.x, &out.angles.x, out.mirrored);
     for (int i = 0; i < weapons::maxHotspots; i++)
     {

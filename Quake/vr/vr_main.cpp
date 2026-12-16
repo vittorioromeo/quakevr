@@ -2692,9 +2692,8 @@ extern "C" void VR_Init()
     armourstudio::init(); // the Armour Studio (vr_armourstudio.cpp): vr_armourstudio, _close, _save, _undo, _reset_*; vr_armour_test
     restocktest::init(); // vr_restock_test: a map's supplies stay bounded (vr_restocktest.cpp)
     menupause::init();   // vr_menupause_test: the menu holds the player's animations (vr_menupause.cpp)
-    dazzletest::init(); // the Rig Studio's Dazzle Shield tests (vr_dazzletest.cpp): vr_rigstudio_test_dazzle, _dazzlesweep
-    meleeaudit::init(); // the melee audit's logger (vr_meleeaudit.cpp): vr_meleeaudit_log, vr_meleeaudit_shots
-    meleetell::init();  // the readable enemy swing's self-test (vr_meleetell.cpp): vr_meleetell_selftest
+    meleeaudit::init();  // the melee audit's logger (vr_meleeaudit.cpp): vr_meleeaudit_log, vr_meleeaudit_shots
+    meleetell::init();   // the readable enemy swing's self-test (vr_meleetell.cpp): vr_meleetell_selftest
     VR_RegisterPackStatus();
     VR_RegisterContinue();
     Cmd_AddCommand("vr_adgun_models", adguns::info_f); // AD support: the AD soldiers' gun models (vr_adguns.cpp)
@@ -2797,6 +2796,7 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_toolgun_tworope_test", toolgun::local::twoPointTest_f);
     carveobs::registerView();
     playerhit::registerPoseTests();
+    dazzletest::init();
     geomod::registerCommands();
     geomodx::registerCommands();
     geomodsmall::registerCommands();
@@ -3126,7 +3126,9 @@ extern "C" void VR_Shutdown()
     armourstudio::windowShutdown(); // (its ImGui window closed, the input grab given back)
     reloadstudio::shutdown();       // (likewise)
     deathstudio::shutdown();        // (likewise)
-    dazzletest::shutdown();   // (a running Dazzle Shield test stopped: its subject removed, the pose keys put back)
+#ifndef QVR_DEDICATED
+    dazzletest::shutdown();
+#endif
     weaponstudio::shutdown(); // (its window closed, its preview humanoid let go)
     rigstudio::shutdown();    // (the studio closed: its settings put back; ImGui let go, the GL context still there)
     doom::shutdown();         // Doom's settings saved, qvr_doom.dll unloaded
@@ -3352,8 +3354,9 @@ extern "C" void VR_BeginFrame()
         textweaks::frame();   // a map texture's look changed: its texels baked again (vr_textweaks.cpp)
         restocktest::frame(); // vr_restock_test: its check once its game time has passed (vr_restocktest.cpp)
         menupause::frame();   // vr_menupause_test: its step (vr_menupause.cpp)
-        dazzletest::frame(cls.signon == SIGNONS); // vr_rigstudio_test_dazzle, _dazzlesweep: a running Dazzle Shield
-                                                  // test's step (vr_dazzletest.cpp; headless)
+#ifndef QVR_DEDICATED
+        dazzletest::frame(cls.signon == SIGNONS);
+#endif
         meleeaudit::frame();      // vr_meleeaudit_log: the armed humanoids' acts and blades, logged (vr_meleeaudit.cpp)
         rigstudio::clientFrame(); // vr_rigstudio: its ImGui frame and windows (vr_rigstudio.cpp; nothing while closed)
         waveeditor::clientFrame();   // vr_waveeditor: likewise (never both: it won't open with the studio's up)

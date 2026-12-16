@@ -2608,11 +2608,10 @@ void onChanged(cvar_t* var)
 {
     ModelTransform t;
 
-    t.k = modelScale();
-
     const auto& info = modelmeta::get(model);
     if (info.is(modelmeta::Id::Legholster))
     {
+        t.k      = modelScale();
         t.active = true;
         t.scale  = glm::vec3{vr_leg_holster_model_scale.value};
         t.offset = {vr_leg_holster_model_x_offset.value,
@@ -2623,18 +2622,22 @@ void onChanged(cvar_t* var)
 
     // (A part drawn on its gun: the gun's own Scale and offsets: slotForPart.)
     const int slot = isHandPart(info) ? fistSlot() : slotForPart(model);
-    if (slot < 0)
-    {
-        return t;
-    }
+    return slotTransform(slot);
+}
 
+} // namespace
+
+ModelTransform slotTransform(int slot)
+{
+    ModelTransform t;
+    if (slot < 0 || !mapresources::vrModels())
+        return t;
+    t.k      = modelScale();
     t.active = true;
     t.scale  = glm::vec3{value(slot, Key::Scale)};
     t.offset = vec(slot, Key::OffsetX, Key::OffsetY, Key::OffsetZ) + glm::vec3{0.f, 0.f, vr_gunmodely.value};
     return t;
 }
-
-} // namespace
 
 ModelTransform modelTransform(const qmodel_t* model)
 {

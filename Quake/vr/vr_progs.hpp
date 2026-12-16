@@ -431,6 +431,12 @@ template <typename F>
     return best;
 }
 
+// Before invoking game code outside a server tick, publish the active VM's time.
+inline void syncGameTime()
+{
+    pr_global_struct->time = qcvm->time;
+}
+
 // QC function `fn` of the current VM run with `self` the world and up to three float parameters (time set to the VM's);
 // false (nothing run) when fn is 0. qcFloat, qcText and qcVec read its return (0, "", `fallback` when not run).
 inline bool callQc(func_t fn, float a = 0.f, float b = 0.f, float c = 0.f)
@@ -439,7 +445,7 @@ inline bool callQc(func_t fn, float a = 0.f, float b = 0.f, float c = 0.f)
     {
         return false;
     }
-    pr_global_struct->time = qcvm->time;
+    syncGameTime();
     pr_global_struct->self = EDICT_TO_PROG(qcvm->edicts);
     G_FLOAT(OFS_PARM0)     = a;
     G_FLOAT(OFS_PARM1)     = b;

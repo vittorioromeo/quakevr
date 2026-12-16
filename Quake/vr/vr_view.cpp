@@ -1118,42 +1118,6 @@ int view::reverseGripChoice(const entity_t& e, int hand, float& cosine)
                                cosine);
 }
 
-int view::reverseGripChoiceAt(qmodel_s*        model,
-                              const float*     position,
-                              const float*     angles,
-                              int              hand,
-                              const glm::vec3& handRot,
-                              bool             mayReverse,
-                              float&           cosine)
-{
-    entity_t e{};
-    e.model = model;
-    VectorCopy(position, e.origin);
-    VectorCopy(angles, e.angles);
-    cosine         = 1.f;
-    const int slot = e.model && e.model->type == mod_alias ? weapons::slotForModel(e.model) : -1;
-    // (reverseGripAllowed's, with his vr_revgrip as `mayReverse`)
-    if (hand < 0 || hand > 1 || !mayReverse || slot < 0 || slot == weapons::fistSlot() ||
-        weapons::value(slot, Key::RevGrip) < 0.5f)
-    {
-        return -1;
-    }
-    // Its blade's way (the handle at its origin, to its tip) and where the normal grip at the hand's turn now would put it.
-    const glm::vec3 origin{e.origin[0], e.origin[1], e.origin[2]};
-    const glm::vec3 tip = view::anchorPosition(e,
-                                               false,
-                                               1.f,
-                                               weapons::anchor(slot, Key::MuzzleAnchor),
-                                               weapons::vec(slot, Key::MuzzleOffsetX, Key::MuzzleOffsetY, Key::MuzzleOffsetZ));
-    const glm::mat3 lying   = anglesBasis(glm::vec3{-e.angles[0], e.angles[1], e.angles[2]});
-    const glm::mat3 upright = anglesBasis(weaponTurn(handRot, slot, hand == HAND_OFF));
-    const glm::vec3 blade   = tip - origin;
-    const glm::vec3 thumb   = upright * (glm::transpose(lying) * blade);
-    const float     len     = glm::length(blade) * glm::length(thumb);
-    cosine                  = len > 1e-4f ? glm::dot(blade, thumb) / len : 1.f;
-    return cosine < 0.f ? 1 : 0;
-}
-
 bool view::heldGripFlippable(int hand)
 {
     return hand >= 0 && hand <= 1 && reverseGripAllowed(weapons::heldSlot(hand));
@@ -1241,11 +1205,6 @@ int view::carriedGripChoice(int hand, float& cosine)
     return reverseGripChoice(entities().weapon[other].ent, hand, cosine);
 }
 
-bool qvr::modelgrip::reversed(const qmodel_s* model, const glm::vec3& origin, const glm::vec3& angles, glm::vec3& point)
-{
-    const int slot = model && model->type == mod_alias ? weapons::slotForModel(model) : -1;
-    return slot >= 0 && view_detail::reversedHandPoint(model, slot, false, origin, {-angles.x, angles.y, angles.z}, point);
-}
 bool view::looseReversedHandPoint(const entity_t& e, glm::vec3& point)
 {
     return modelgrip::reversed(e.model, {e.origin[0], e.origin[1], e.origin[2]}, {e.angles[0], e.angles[1], e.angles[2]}, point);
@@ -1285,18 +1244,6 @@ bool view::leavingAngles(int hand, glm::vec3& rot)
     const entity_t& e = entities().weapon[hand].ent;
     rot               = glm::vec3{-e.angles[0], e.angles[1], e.angles[2]};
     return true;
-}
-
-glm::vec3 view::leavingTurn(int slot, bool mirrored, float flip, const glm::vec3& handRot, glm::vec3& shift)
-{
-    flip  = slot >= 0 ? flip : 0.f;
-    shift = glm::vec3{0.f};
-    if (flip <= 0.f)
-    {
-        return handRot;
-    }
-    shift = reverseShift(slot, mirrored, flip, handRot);
-    return weaponTurn(handRot, slot, mirrored, flip);
 }
 
 bool view::heldWeaponLine(int hand, glm::vec3& handle, glm::vec3& tip)

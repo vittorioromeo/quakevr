@@ -119,20 +119,7 @@ namespace
 
 [[nodiscard]] glm::vec3 fingerOffset(int finger, int hand)
 {
-    glm::vec3 result{vr_fingers_and_base_x.value, vr_fingers_and_base_y.value, vr_fingers_and_base_z.value};
-
-    if (hand == HAND_OFF)
-    {
-        result += glm::vec3{vr_fingers_and_base_offhand_x.value,
-                            vr_fingers_and_base_offhand_y.value,
-                            vr_fingers_and_base_offhand_z.value};
-    }
-
-    if (finger == FingerBase)
-    {
-        return result + glm::vec3{vr_finger_base_x.value, vr_finger_base_y.value, vr_finger_base_z.value};
-    }
-
+    glm::vec3 result = fingerRoot(hand);
     result += glm::vec3{vr_fingers_x.value, vr_fingers_y.value, vr_fingers_z.value};
 
     // On a held weapon, its thumb placement (fgr_thumb_x/y/z; round 21: the fingers wrap the grip on their own).
@@ -725,10 +712,7 @@ glm::mat4 rigPlacement(int hand, const glm::vec3& pos, const glm::vec3& handRot,
 {
     qmodel_t* const               model = viewModel(handrig::modelName());
     const weapons::ModelTransform t     = weapons::modelTransform(model);
-    const float                   k     = t.active ? t.k : 1.f;
-    const glm::vec3               ts    = t.active ? t.scale : glm::vec3{1.f};
-    const glm::vec3               mBase = offsetInModel(fingerOffset(FingerBase, hand));
-    const glm::vec3               e     = mBase + k * (glm::vec3{1.f} - ts) * vec3Of(handrig::data::baseScaleOrigin);
+    const glm::vec3               e     = rigBase(hand, t);
     view::ViewEntity              scratch;
     view::ViewEntity&             v = ve ? *ve : scratch;
     place(v,
@@ -1715,7 +1699,7 @@ void rigShifts(qmodel_t* model, int hand, handrig::Pose& pose)
     const float                   k          = t.active ? t.k : 1.f;
     const glm::vec3               ts         = t.active ? t.scale : glm::vec3{1.f};
     const glm::vec3               baseOrigin = vec3Of(handrig::data::baseScaleOrigin);
-    const glm::vec3               mBase      = offsetInModel(fingerOffset(FingerBase, hand));
+    const glm::vec3               mBase      = fingerBaseOffset(hand);
     for (int f = 0; f < handrig::FingerCount; f++)
     {
         const glm::vec3 m      = offsetInModel(fingerOffset(rigFinger[f], hand));

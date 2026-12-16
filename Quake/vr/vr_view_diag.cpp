@@ -73,6 +73,8 @@
 #include "vr_twohand.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
+#include "vr_weapon_geometry.hpp"
+#include "tunables/vr_tunables_misc_r.hpp"
 #include "vr_weapons.hpp"
 #include "vr_view_internal.hpp"
 #include "vr_testkit.hpp"
@@ -2558,6 +2560,54 @@ static void modelSpaceTest_f()
             }
             const auto turn = weaponTurn(angles, place.slot, h == HAND_OFF, 0.f);
             same(place.angles, {-turn.x, turn.y, turn.z});
+            float cosine{};
+            tally.check(reverseGripChoiceAt(model, e.origin, e.angles, h, angles, false, cosine) == -1 && cosine == 1.f,
+                        name,
+                        model->name);
+            const int choice = reverseGripChoiceAt(model, e.origin, e.angles, h, angles, true, cosine);
+            if (weapons::value(place.slot, Key::RevGrip) >= 0.5f)
+            {
+                const auto blade = anchorPosition(e,
+                                                  false,
+                                                  1.f,
+                                                  weapons::anchor(place.slot, Key::MuzzleAnchor),
+                                                  weapons::vec(place.slot, Key::MuzzleOffsetX, Key::MuzzleOffsetY, Key::MuzzleOffsetZ)) -
+                                   origin;
+                const auto  thumb    = anglesBasis(turn) *
+                                       (glm::transpose(anglesBasis({-angles.x, angles.y, angles.z})) * blade);
+                const float len      = glm::length(blade) * glm::length(thumb);
+                const float expected = len > 1e-4f ? glm::dot(blade, thumb) / len : 1.f;
+                tally.check(choice == (expected < 0.f ? 1 : 0) && glm::abs(cosine - expected) < 1e-5f, name, model->name);
+                glm::vec3  shift;
+                const auto release = leavingTurn(model, place.slot, h == HAND_OFF, 1.f, angles, shift);
+                same(release, weaponTurn(angles, place.slot, h == HAND_OFF, 1.f));
+                same(shift, reverseShift(place.slot, h == HAND_OFF, 1.f, angles));
+                glm::vec3 axis, pivot;
+                if (tally.check(handleLine(place.slot, axis, pivot), name, model->name) && vr_revgrip_pivot.value &&
+                    handrig::usable(viewModel(handrig::modelName())))
+                {
+                    // Independent reference from the actual jointed hand with its authored offsets.
+                    const glm::vec3 zero{0.f};
+                    glm::vec3       pos{0.f};
+                    auto rotation = attachedTurn(zero, place.slot, false, weaponAngleOffsets(weapons::fistSlot(), false));
+                    moveDrawnHand(HAND_MAIN,
+                                  false,
+                                  attachedTurn(zero, place.slot, false, zero),
+                                  weapons::vec(place.slot, Key::HandOnlyX, Key::HandOnlyY, Key::HandOnlyZ),
+                                  weapons::vec(place.slot, Key::HandOnlyPitch, Key::HandOnlyYaw, Key::HandOnlyRoll),
+                                  false,
+                                  pos,
+                                  rotation);
+                    const auto o    = weaponAngleOffsets(place.slot, false);
+                    const auto palm = glm::transpose(anglesBasis({-o.x, o.y, o.z})) *
+                                      palmAt(HAND_MAIN, pos, rotation, false);
+                    tally.check(glm::abs(glm::dot(pivot - palm, axis) - vr_revgrip_pivot_shift.value) < 0.001f,
+                                name,
+                                model->name);
+                }
+            }
+            else
+                tally.check(choice == -1 && cosine == 1.f, name, model->name);
             geom::store(place.angles, e.angles);
             same(place.muzzle,
                  anchorPosition(e,

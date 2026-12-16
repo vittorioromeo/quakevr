@@ -188,6 +188,7 @@ struct ModelTransform
     glm::vec3 scale{1.f};
 };
 
+[[nodiscard]] ModelTransform slotTransform(int slot);
 [[nodiscard]] ModelTransform modelTransform(const qmodel_t* model);
 
 // The weapon and hand models' scale (ModelTransform::k) relative to the defaults the offsets were
