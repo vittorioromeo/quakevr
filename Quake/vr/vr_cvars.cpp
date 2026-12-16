@@ -1410,11 +1410,19 @@ void installerSettings_f()
     VR_HeapFree(file);
 }
 
+namespace rig2
+{
+cvar_t vr_rig2anim_check_passed = {"vr_rig2anim_check_passed", "0", CVAR_NONE};
+cvar_t vr_rig2anim_check_failed = {"vr_rig2anim_check_failed", "0", CVAR_NONE};
+} // namespace rig2
+
 void registerCvars()
 {
 #define QVR_CVAR(name, def, flags) Cvar_RegisterVariable(&name);
 #include "vr_cvars.inc"
 #undef QVR_CVAR
+    Cvar_RegisterVariable(&rig2::vr_rig2anim_check_passed);
+    Cvar_RegisterVariable(&rig2::vr_rig2anim_check_failed);
     tunablesInit(); // (vr_tunables.cpp)
 
     Cvar_RegisterVariable(&vr_backend);
