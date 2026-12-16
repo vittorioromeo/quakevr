@@ -61,7 +61,4 @@ void endBeforeRun();
 // from before it are not put back over them once no game runs.
 void dropSlots();
 
-// vr_scenario [<id> | reset | stop | hint | list | validate | runall | where]: see vr_scenario.cpp's command_f.
-void command_f();
-
 } // namespace qvr::scenario

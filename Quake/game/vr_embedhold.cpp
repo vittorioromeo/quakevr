@@ -1,6 +1,7 @@
 // vr_embedhold.cpp -- the game code of QuakeC's vr_embedhold.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_shared_world.hpp"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -21,7 +22,6 @@
 #include "../vr/cvars/vr_cvars_embed.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "../vr/vr_mem.hpp"
 
 namespace
 {
@@ -284,8 +284,6 @@ struct FallBlow
 	float time = -1.0f;
 	float momentum = 0.0f;
 };
-FallBlow fallBlow;
-float staggerMomentum = 0.0f; // (VR_Embed_Try's blow's momentum, for VR_Embed_Stagger it calls)
 constexpr float fallBlowKeep = 0.5f; // s a blow's momentum is kept for a stick tried late (vr_embed_touch_wait is 0.12)
 constexpr float collapseHiltLever = 16.0f; // units: the hilt back from where it went in, for "away from the hilt"
 // The hosts going down under a fall's stab (collapseUnder) and until when: a hand's hold on the blade puts no force on
@@ -296,25 +294,20 @@ struct Collapse
 	float until = -1.0f;
 };
 constexpr int collapseSlots = 8;
-Collapse collapses[collapseSlots];
-
-// (gemrev 2.10) The blow and the collapses name hosts by edict and times on the server's clock: a new map or a loaded
-// game (vr_mem.hpp's ServerWorld) forgets them, or another monster in a slot (sooner on the clock) matched them.
-void forgetFalls ()
+struct Falls
 {
-	fallBlow = FallBlow {};
-	staggerMomentum = 0.0f;
-	for (Collapse& c : collapses)
-		c = Collapse {};
-}
-qvr::mem::Reset fallsReset {"embedhold", qvr::mem::ResetEvent::ServerWorld, qvr::mem::ResetPhase::State, &forgetFalls};
+	FallBlow blow;
+	float stagger = 0.0f;
+	Collapse hosts[collapseSlots] {};
+};
+qvr::seat::SharedWorld<Falls, qvr::seat::Replication::Authoritative> falls {"embedhold"};
 
 // `h` is going down under a fall's stab now (vr_embed_fall_collapse_time): a hand's hold on its blade puts no force on
 // him meanwhile (VR_Embed_Spring), and his fall turning the blade is no yank.
 bool collapsing (const Ent h)
 {
 	QCPP_VM ();
-	for (const Collapse& c : collapses)
+	for (const Collapse& c : falls.get ().hosts)
 	{
 		if (c.host == h.ofs () && G->time < c.until)
 			return true;
@@ -328,7 +321,7 @@ bool felledByFall (const Ent h)
 {
 	QCPP_VM ();
 	const float window = qbi::max_ (0.0f, qvr::vr_embed_fall_collapse_time.value);
-	for (const Collapse& c : collapses)
+	for (const Collapse& c : falls.get ().hosts)
 	{
 		if (c.host == h.ofs () && c.until - window <= G->time)
 			return true;
@@ -340,7 +333,7 @@ bool felledByFall (const Ent h)
 float fallMomentum (const Ent p, const float xHand, const Ent m)
 {
 	QCPP_VM ();
-	const FallBlow& f = fallBlow;
+	const FallBlow& f = falls.get ().blow;
 	return f.player == p.ofs () && f.hand == xHand && f.host == m.ofs () && G->time >= f.time && G->time - f.time <= fallBlowKeep
 	           ? f.momentum
 	           : 0.0f;
@@ -351,8 +344,8 @@ float fallMomentum (const Ent p, const float xHand, const Ent m)
 void noteCollapse (const Ent m)
 {
 	QCPP_VM ();
-	Collapse* slot = &collapses[0];
-	for (Collapse& c : collapses)
+	Collapse* slot = &falls.get ().hosts[0];
+	for (Collapse& c : falls.get ().hosts)
 	{
 		if (c.host == m.ofs () || c.until < slot->until)
 			slot = &c; // (his own, else the oldest)
@@ -1762,7 +1755,7 @@ void VR_Embed_Stagger (Ent e, Ent m, glm::vec3 xDir, float xSpeed)
 	t0 = t0 || (xSpeed < least);
 	if (t0 || (how <= 0.0f))
 	{
-		collapseAlreadyDown (e, m, xDir, staggerMomentum); // fallstick (5): down already, the hold still yields to his weight
+		collapseAlreadyDown (e, m, xDir, falls.get ().stagger); // fallstick (5): down already, the hold still yields to his weight
 		// VR_Embed_Say(sprintf("no stagger of %s: %.1f m/s of %.1f, skewer %.2f, alive %g", m.classname, xSpeed, least, skewer, alive));
 		qc::VR_Embed_Say (Str (QI (
 		    bi::sprintf (qstr::no_stagger_of_s_1f_m, E (m)->classname.bits (), xSpeed, least, skewer, alive).bits ())));
@@ -1816,7 +1809,7 @@ void VR_Embed_Stagger (Ent e, Ent m, glm::vec3 xDir, float xSpeed)
 	// vr_embed_last_amount = amount;
 	G->vr_embed_last_amount = amount;
 	// if(ragdoll)
-	if (ragdoll != 0.0f && collapseUnder (e, m, xDir, staggerMomentum))
+	if (ragdoll != 0.0f && collapseUnder (e, m, xDir, falls.get ().stagger))
 	{
 		did = G->TRUE_; // fallstick (4): a fall's stab: down at once, no stagger
 	}
@@ -4393,7 +4386,7 @@ void VR_Embed_Blow (Ent self, float xHand, Ent b, Ent m, glm::vec3 xAt, glm::vec
 	}
 	// vr_embed_host = m;
 	G->vr_embed_host = m;
-	fallBlow = FallBlow {self.ofs (), xHand, m.ofs (), G->time, qbi::vlen (qc::VR_Melee_MomentumOf (b))}; // fallstick (4)
+	falls.get ().blow = FallBlow {self.ofs (), xHand, m.ofs (), G->time, qbi::vlen (qc::VR_Melee_MomentumOf (b))}; // fallstick (4)
 	// vr_embed_hostmodel = m.modelindex;
 	G->vr_embed_hostmodel = E (m)->modelindex;
 	// vr_embed_at = xAt;
@@ -4508,9 +4501,9 @@ float VR_Embed_Try (float xHand, Ent m, float xModel, glm::vec3 xAt, glm::vec3 x
 			return 0.0f;
 		}
 		qc::VR_Embed_TakeHand (carried, G->self, xHand);
-		staggerMomentum = fallMomentum (self, xHand, m);
+		falls.get ().stagger = fallMomentum (self, xHand, m);
 		qc::VR_Embed_Stagger (carried, m, xVel, qbi::vlen (xVel) / qc::VRMetersToUnits ());
-		staggerMomentum = 0.0f;
+		falls.get ().stagger = 0.0f;
 		return 1.0f;
 	}
 	// float wid = VRGetEntWeapon(self, xHand);
@@ -4662,9 +4655,9 @@ float VR_Embed_Try (float xHand, Ent m, float xModel, glm::vec3 xAt, glm::vec3 x
 	// VR_Embed_Stagger(w, m, xVel, vlen(xVel) / VRMetersToUnits());
 	t20 = qbi::vlen (xVel);
 	t20 = t20 / qc::VRMetersToUnits ();
-	staggerMomentum = fallMomentum (self, xHand, m); // fallstick (4): a fall's stab knocks him down (collapseUnder)
+	falls.get ().stagger = fallMomentum (self, xHand, m); // fallstick (4): a fall's stab knocks him down (collapseUnder)
 	qc::VR_Embed_Stagger (Ent (w), m, xVel, t20);
-	staggerMomentum = 0.0f;
+	falls.get ().stagger = 0.0f;
 	// return 1;
 	return 1.0f;
 }

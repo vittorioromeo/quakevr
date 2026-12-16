@@ -1,6 +1,7 @@
 // vr_propfire.cpp -- the game code of QuakeC's vr_propfire.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_shared_world.hpp"
 #include "decls/vr.h"
 #include "decls/vr_util.h"
 #include "decls/weapons.h"
@@ -50,7 +51,11 @@ using game::SelfScope;
 // has (VR_Reload_AmmoChanged's W_SetCurrentAmmo: the super shotgun broken open, a revolver's shells out, a magazine out):
 // the stuck gun's model, left on the empty hand by End, drew a second gun in the hand (a ghost that could not fire, kept
 // after letting go). End puts the hand's own back, as it does its weapon, flags, record and frame.
-int pfireHandModel[2] {0, 0};
+struct SavedModel
+{
+	int hand[2] {};
+};
+qvr::seat::SharedWorld<SavedModel, qvr::seat::Replication::Authoritative> pfireModel {"prop hand model"};
 namespace bi = game::bi;
 } // namespace
 
@@ -247,8 +252,8 @@ void VR_PropFire_Begin (Ent self, Ent w, float xHand)
 	// vr_pfire_wframe = VRGetWeaponFrame(xHand);
 	G->vr_pfire_wframe = (self->weaponframe * (xHand != G->cVR_OffHand)) + (self->weaponframe2 * (xHand == G->cVR_OffHand));
 	// (embedghost: the hand's own model, put back by End)
-	pfireHandModel[xHand == G->cVR_OffHand ? 0 : 1] = xHand == G->cVR_OffHand ? E (p)->weaponmodel2.id ()
-	                                                                          : E (p)->weaponmodel.id ();
+	pfireModel.get ().hand[xHand == G->cVR_OffHand ? 0 : 1] = xHand == G->cVR_OffHand ? E (p)->weaponmodel2.id ()
+	                                                                                  : E (p)->weaponmodel.id ();
 	// *wp = w.weapon;
 	QCPP_STOREP (wp, QI (E (w)->weapon));
 	// *fp = w.weaponflags;
@@ -420,11 +425,11 @@ void VR_PropFire_End (Ent self, Ent w, float xHand)
 	// (embedghost: the hand's own model back, never the stuck gun's: Begin's note)
 	if (xHand == G->cVR_OffHand)
 	{
-		Ent (p).set (&qfields::weaponmodel2, game::Str (pfireHandModel[0]));
+		Ent (p).set (&qfields::weaponmodel2, game::Str (pfireModel.get ().hand[0]));
 	}
 	else
 	{
-		Ent (p).set (&qfields::weaponmodel, game::Str (pfireHandModel[1]));
+		Ent (p).set (&qfields::weaponmodel, game::Str (pfireModel.get ().hand[1]));
 	}
 	// if(xHand == cVR_OffHand)
 	if (xHand == G->cVR_OffHand)

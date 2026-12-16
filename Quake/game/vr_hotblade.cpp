@@ -1,6 +1,7 @@
 // vr_hotblade.cpp -- the game code of QuakeC's vr_hotblade.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_connection.hpp"
 #include "decls/vr.h"
 #include "decls/frikbot.h"
 #include "decls/vr_melee.h"
@@ -190,15 +191,18 @@ game::Str fireAtMetal (const Metal& m, bool& wet, glm::vec3& at)
 // torch in the other hand leave that hand alone a moment while it isn't in the fire itself (VR_HotBlade_HandGuarded).
 // Server state, not saved (a moment's).
 constexpr float guardFor = 0.3f; // s after the blade was last found in a fire
-constexpr int guardPlayers = 256;
-float bladeInFireAt[guardPlayers][2] {};
+struct HandHeat
+{
+	float at[2] {};
+};
+qvr::seat::PerMapConnection<HandHeat, qvr::seat::Replication::Authoritative> bladeInFireAt {"hand heat"};
 
 void noteInFire (Ent p, float xHand)
 {
 	QCPP_VM ();
 	const int num = p.ofs () != 0 ? NUM_FOR_EDICT (p.ed ()) : 0;
-	if (num > 0 && num < guardPlayers)
-		bladeInFireAt[num][xHand == G->cVR_OffHand ? 0 : 1] = G->time;
+	if (num > 0 && num <= MAX_SCOREBOARD)
+		bladeInFireAt.get (num - 1).at[xHand == G->cVR_OffHand ? 0 : 1] = G->time;
 }
 
 // blades: a blade no hand holds (`t`: a lying, thrown or stuck weapon, a loose bayonet), its heat on record `r`, heated a
@@ -1067,9 +1071,9 @@ float VR_HotBlade_HandGuarded (Ent p, float xHand)
 {
 	QCPP_VM ();
 	const int num = p.ofs () != 0 ? NUM_FOR_EDICT (p.ed ()) : 0;
-	if (num <= 0 || num >= guardPlayers || !qbi::cvar_hget (G->cvarh_vr_hotblade))
+	if (num <= 0 || num > MAX_SCOREBOARD || !qbi::cvar_hget (G->cvarh_vr_hotblade))
 		return 0.0f;
-	const float at = bladeInFireAt[num][xHand == G->cVR_OffHand ? 0 : 1];
+	const float at = bladeInFireAt.get (num - 1).at[xHand == G->cVR_OffHand ? 0 : 1];
 	if (at <= 0.0f || G->time < at || G->time > at + guardFor)
 		return 0.0f;
 	// (in the fire itself: the hand's point and every point handDeep units round it level are; FireAt's flames are

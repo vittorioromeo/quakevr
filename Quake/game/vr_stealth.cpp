@@ -1,6 +1,7 @@
 // vr_stealth.cpp -- the game code of QuakeC's vr_stealth.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_shared_world.hpp"
 #include "decls/vr_stealth.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -4520,17 +4521,18 @@ struct CornerPlaces
 	glm::vec3 at[cornerMax] = {};
 	float len[cornerMax] = {};
 };
-CornerPlaces corners_;
+qvr::seat::SharedWorld<CornerPlaces, qvr::seat::Replication::Authoritative> corners_ {"stealth corners"};
 
-void cornerPlaces (glm::vec3 org, int ig)
+const CornerPlaces& cornerPlaces (glm::vec3 org, int ig)
 {
 	QCPP_VM ();
-	if (corners_.time == G->time && corners_.ig == ig && corners_.org == org)
-		return;
-	corners_.org = org;
-	corners_.time = G->time;
-	corners_.ig = ig;
-	corners_.n = 0;
+	auto& corners = corners_.get ();
+	if (corners.time == G->time && corners.ig == ig && corners.org == org)
+		return corners;
+	corners.org = org;
+	corners.time = G->time;
+	corners.ig = ig;
+	corners.n = 0;
 	for (int d = 0; d < cornerDirs; d++)
 	{
 		const glm::vec3 dir (cornerDir[d][0], cornerDir[d][1], 0.0f);
@@ -4540,39 +4542,40 @@ void cornerPlaces (glm::vec3 org, int ig)
 		for (int s = 0; s < cornerStepCount && cornerSteps[s] <= open; s++)
 		{
 			last = cornerSteps[s];
-			corners_.at[corners_.n] = org + dir * last;
-			corners_.len[corners_.n++] = last;
+			corners.at[corners.n] = org + dir * last;
+			corners.len[corners.n++] = last;
 		}
 		if (open > last + 32.0f)
 		{
-			corners_.at[corners_.n] = org + dir * open;
-			corners_.len[corners_.n++] = open;
+			corners.at[corners.n] = org + dir * open;
+			corners.len[corners.n++] = open;
 		}
 	}
+	return corners;
 }
 
 // the length of the shortest way round one corner from the noise to the ear (within most); 0: none
 float cornerWay (glm::vec3 org, glm::vec3 ear, int ig, float most)
 {
 	QCPP_VM ();
-	cornerPlaces (org, ig);
+	const auto& corners = cornerPlaces (org, ig);
 	float way[cornerMax];
 	bool tried[cornerMax];
-	for (int i = 0; i < corners_.n; i++)
+	for (int i = 0; i < corners.n; i++)
 	{
-		way[i] = corners_.len[i] + qbi::vlen (ear - corners_.at[i]);
+		way[i] = corners.len[i] + qbi::vlen (ear - corners.at[i]);
 		tried[i] = way[i] > most;
 	}
 	for (int t = 0; t < cornerTests; t++)
 	{
 		int best = -1;
-		for (int i = 0; i < corners_.n; i++)
+		for (int i = 0; i < corners.n; i++)
 			if (!tried[i] && (best < 0 || way[i] < way[best]))
 				best = i;
 		if (best < 0)
 			return 0.0f;
 		tried[best] = true;
-		qc::VR_Stealth_Line (corners_.at[best], ear, G->TRUE_, Ent (ig));
+		qc::VR_Stealth_Line (corners.at[best], ear, G->TRUE_, Ent (ig));
 		if (G->trace_fraction >= 1.0f)
 			return way[best];
 	}

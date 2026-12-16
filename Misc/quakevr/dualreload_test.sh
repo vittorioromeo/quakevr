@@ -20,14 +20,14 @@ run() { local tag=$1 quit=$2 script=$3
 # Holsters on, every holster emptied (impulse 148), the guns given loaded (150 + id main, 170 + id off) and fired empty.
 BASE="map vrtesthall; god; notarget; developer 1; vr_flat_reload_debug 1; vr_flat_autoreload 0; vr_flat_proc_reload 1; vr_flat_holsters 1; vr_flat_dual_reload 1; wait5; setpos 0 300 25 0 90 0; wait5; impulse 148; wait2"
 R="vr_mock_key r down; wait2; vr_mock_key r up"
-FIRE2="+attack; +offhandattack; wait300; -attack; -offhandattack; wait20"
+FIRE2="+attack; +offhandattack; wait420; -attack; -offhandattack; wait20"
 SG2="impulse 174; wait5; impulse 154; wait5; give s 100; wait10; $FIRE2"
 NG2="impulse 176; wait5; impulse 156; wait5; give n 100; wait10; +attack; +offhandattack; wait40; -attack; -offhandattack; wait20"
 # The nail pistol (id 29: impulse 149 alone gives it, to the main hand): given, swapped to the off hand, given again.
 NP2="vr_test_give_wid 29; impulse 149; wait5; impulse 48; wait60; impulse 149; give n 100; wait10; +attack; +offhandattack; wait40; -attack; -offhandattack; wait20"
 SGNG="impulse 176; wait5; impulse 154; wait5; give s 100; give n 100; wait10; $FIRE2"
-SGFULL="impulse 174; wait5; impulse 154; wait5; give s 100; wait10; +attack; wait300; -attack; wait20" # the off hand's shotgun full
-OFFONLY="impulse 174; wait5; impulse 154; wait5; give s 100; wait10; +offhandattack; wait300; -offhandattack; wait20" # the main one full
+SGFULL="impulse 174; wait5; impulse 154; wait5; give s 100; wait10; +attack; wait420; -attack; wait20" # the off hand's shotgun full
+OFFONLY="impulse 174; wait5; impulse 154; wait5; give s 100; wait10; +offhandattack; wait420; -offhandattack; wait20" # the main one full
 END="^flat dual reload: (end|dropped)"
 RUNM="+forward; +right"
 CROUCH="+flatcrouch; +moveleft; +right"

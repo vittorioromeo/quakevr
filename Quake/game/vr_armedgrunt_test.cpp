@@ -2,6 +2,8 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "../vr/cvars/vr_cvars_agrunt.hpp"
+#include "cvar.h"
 #include "vr/vr_meleetell.hpp" // (meleeonly: test 79 quickens the swing)
 #include "decls/vr_armedgrunt.h"
 #include "decls/base.h"
@@ -222,6 +224,56 @@ using game::Str;
 
 namespace qc
 {
+
+// The armed humanoids' tests (vr_agrunt_test) written before deathgun count the weapons falling as one dies: they run
+// with it off, as then (271 sets its own); vr_agrunt_deathgun as it was before the run, -1 not set aside.
+float deathgunKeptForTests = -1.0f;
+
+// vr_agrunt_test `t` begins: deathgun off but for its own test.
+void VR_AG_DeathGunTestsBegin (float t)
+{
+	if (t == 271.0f || deathgunKeptForTests >= 0.0f)
+	{
+		return;
+	}
+	deathgunKeptForTests = qvr::vr_agrunt_deathgun.value;
+	Cvar_SetValueQuick (&qvr::vr_agrunt_deathgun, 0.0f);
+}
+
+// ... it is over: deathgun as it was.
+void VR_AG_DeathGunTestsEnd ()
+{
+	if (deathgunKeptForTests < 0.0f)
+	{
+		return;
+	}
+	Cvar_SetValueQuick (&qvr::vr_agrunt_deathgun, deathgunKeptForTests);
+	deathgunKeptForTests = -1.0f;
+}
+
+// The vr_agrunt_test tests written before altammo (each but its own, 277) spawn their guns plain: the chance set aside
+// while one runs, -1 not set aside.
+float chanceKeptForTests = -1.0f;
+
+void VR_AG_AltAmmoTestsBegin (float t)
+{
+	if (t == 277.0f || chanceKeptForTests >= 0.0f)
+	{
+		return;
+	}
+	chanceKeptForTests = qvr::vr_agrunt_altammo_chance.value;
+	Cvar_SetValueQuick (&qvr::vr_agrunt_altammo_chance, 0.0f);
+}
+
+void VR_AG_AltAmmoTestsEnd ()
+{
+	if (chanceKeptForTests < 0.0f)
+	{
+		return;
+	}
+	Cvar_SetValueQuick (&qvr::vr_agrunt_altammo_chance, chanceKeptForTests);
+	chanceKeptForTests = -1.0f;
+}
 
 // vr_armedgrunt_test.qc:477
 void ArrayGet_vr_agt_kills_by (float __indexg)
@@ -4617,8 +4669,8 @@ void VR_AGTest_Frame ()
 			qc::VR_Test_VerdictPart (Str (QI (bi::sprintf (qstr::test_g_over, G->vr_agt_running).bits ())));
 			// vr_agt_running = 0;
 			G->vr_agt_running = 0.0f;
-			qc::VR_AG_DeathGunTestsEnd (); // (deathgun as it was: vr_armedgrunt_deathgun.cpp)
-			qc::VR_AG_AltAmmoTestsEnd (); // (the alternative ammo's chance as it was: vr_armedgrunt_altammo.cpp)
+			qc::VR_AG_DeathGunTestsEnd ();
+			qc::VR_AG_AltAmmoTestsEnd ();
 			// if(vr_agt_was_undrawn)
 			if (G->vr_agt_was_undrawn != 0.0f)
 			{

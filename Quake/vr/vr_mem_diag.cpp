@@ -167,6 +167,22 @@ void test()
                 r->run(1);
         check(probe.get(0) == 17 && probe.get(1) == 0, "a connection reset clears just the recycled slot");
     }
+    {
+        seat::PerMapConnection<int, seat::Replication::Authoritative> probe{"map slot probe"};
+        probe.get(0)  = 17;
+        probe.get(1)  = 23;
+        auto runProbe = [](ResetEvent event, int slot)
+        {
+            for (auto* r = Reset::first(); r; r = r->next())
+                if (r->event() == event && !ZA_STRCMP(r->system(), "map slot probe"))
+                    r->run(slot);
+        };
+        runProbe(ResetEvent::ServerConnection, 1);
+        check(probe.get(0) == 17 && !probe.get(1), "map input reset isolates the recycled slot");
+        probe.get(1) = 23;
+        runProbe(ResetEvent::ServerWorld, -1);
+        check(!probe.get(0) && !probe.get(1), "map input reset clears all slots on load");
+    }
     // The registry: the test's own resets, made out of their order, run in it (phase, then name), each once a run; made
     // here and gone at the scope's end.
     {

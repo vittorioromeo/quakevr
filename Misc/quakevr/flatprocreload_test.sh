@@ -30,7 +30,7 @@ run() { local tag=$1 quit=$2 script=$3
 BASE="vr_flat_holsters 0; map vrtesthall; god; notarget; developer 1; vr_flat_reload_debug 1; vr_flat_proc_reload_debug 1; vr_flat_autoreload 0; vr_flat_proc_reload 1; wait5; setpos 0 300 25 0 90 0; wait5"
 R="vr_mock_key r down; wait2; vr_mock_key r up"
 SG="impulse 154; wait20"
-EMPTY="+attack; wait300; -attack; wait10" # the shotgun's clip fired empty (its shots 0.5 s apart)
+EMPTY="+attack; wait720; -attack; wait10" # empty at the slowest cadence, including the 144 fps run
 SSG="impulse 155; give s 50; wait20"
 SSGEMPTY="+attack; wait3; -attack; wait150; +attack; wait3; -attack; wait30" # both barrels fired (it breaks open by itself)
 SSGSHUT="vr_flat_ssg_break_delay 3; wait40; +attack; wait3; -attack; wait60" # fired (both barrels), R before it breaks open by itself

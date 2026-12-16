@@ -68,6 +68,9 @@ def main():
         e = ends[-1]
         where = f"{e['why']}; main {e['mat']} clip {e['mc']}, off {e['oat']} clip {e['oc']}; rounds {e['r']} of {e['r0']}; {puts} put"
         ok = e["mat"] != "gone" and e["oat"] != "gone" and e["r"] == e["r0"]
+        if tag in ("c_fireput", "c_fireload"):
+            check(tag, bool(starts) and starts[0]["mc"] == starts[0]["oc"] == "0",
+                  "both hands start empty so the interrupt cannot spend a round")
         if tag == "c_holsterdrop":  # (the player dropped the holstered gun himself: it lies on the floor, its rounds with it)
             ok = e["why"].startswith("interrupted") and e["mat"] == "hand" and e["oat"] == "gone"
         elif tag.startswith("m_") or tag in ("c_menu", "c_holstermenu_busy"):

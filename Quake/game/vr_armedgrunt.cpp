@@ -1,6 +1,7 @@
 // vr_armedgrunt.cpp -- the game code of QuakeC's vr_armedgrunt.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_shared_world.hpp"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "vr/vr_agshotmeasure.hpp" // (agshotmeasure: a measurement of the shots, VR_AG_SetHand)
 #include "game_consts.h"
@@ -5107,8 +5108,8 @@ void VR_AG_ShootProp (Ent p)
 	}
 	// if(VR_AG_FriendHold(self.muzzlepos, VR_AG_FriendSpread(wid))) // (its muzzle: VR_AG_SetHand)
 	F (OFS_RETURN) = qc::VR_AG_FriendSpread (wid);
-	t0 = !qc::agDyingShot && qc::VR_AG_FriendHold (game::self (), E (G->self)->muzzlepos, F (OFS_RETURN)) !=
-	                             0.0f; // (deathgun: a last shot holds back for no one)
+	t0 = !qc::agDyingShot () && qc::VR_AG_FriendHold (game::self (), E (G->self)->muzzlepos, F (OFS_RETURN)) !=
+	                                0.0f; // (deathgun: a last shot holds back for no one)
 	if (QI (t0))
 	{
 		// self.weaponinst = world; // (a friend stepped into its line: this shot held, a step aside)
@@ -6772,7 +6773,11 @@ void vr_ag_takestep ()
 // the ones it was dropped with. Empty, and its taker has rounds for it (VR_AG_Unpocket's: its reserve), it reloads first,
 // its reload animation and time (vr_ag_reload1); empty with none, it throws it away at once and never takes that gun again
 // (.vr_ag_spurn: its record's id; VR_AG_FindWeapon passes it over). Otherwise it goes on (vr_ag_run1).
-AgAmmoSyncStats agAmmoSyncStats;
+qvr::seat::SharedWorld<AgAmmoSyncStats, qvr::seat::Replication::Authoritative> agAmmoSyncStatsStorage {"inventory sync"};
+AgAmmoSyncStats& agAmmoSyncStats ()
+{
+	return agAmmoSyncStatsStorage.get ();
+}
 constexpr float kAgSpurnWitness = 768.0f; // agdrop: how near a monster sees an armed humanoid drop its gun empty
 
 float VR_AG_Spurned (Ent g_, Ent w)
@@ -6811,7 +6816,7 @@ void VR_AG_SpurnDrop (Ent g_, Ent p)
 	if (!inst)
 		return;
 	qc::VR_AG_SpurnNote (g_, inst);
-	agAmmoSyncStats.dropKnown++;
+	agAmmoSyncStats ().dropKnown++;
 	const glm::vec3 eye = E (g_)->origin + glm::vec3 (0.0f, 0.0f, 22.0f);
 	for (Ent e = bi::findradius (E (g_)->origin, kAgSpurnWitness); e; e = E (e)->chain)
 	{
@@ -6821,7 +6826,7 @@ void VR_AG_SpurnDrop (Ent g_, Ent p)
 		if (G->trace_fraction < 1.0f)
 			continue;
 		qc::VR_AG_SpurnNote (e, inst);
-		agAmmoSyncStats.witnessKnown++;
+		agAmmoSyncStats ().witnessKnown++;
 	}
 }
 
@@ -6840,12 +6845,12 @@ void VR_AG_TakeDone (Ent g_)
 	const float reserve = second ? E (g_)->vr_ag_reserve2 : E (g_)->vr_ag_reserve;
 	if (reserve > 0.0f)
 	{
-		agAmmoSyncStats.reloadFirst++;
+		agAmmoSyncStats ().reloadFirst++;
 		qc::VR_AG_Log (game::Str (PR_SetEngineString ("took it empty: reloading it first")));
 		qc::vr_ag_reload1 (g_);
 		return;
 	}
-	agAmmoSyncStats.spurned++;
+	agAmmoSyncStats ().spurned++;
 	qc::VR_AG_SpurnDrop (g_, p);
 	const float side = E (p)->vr_ag_left != 0.0f ? -1.0f : 1.0f;
 	if (second)

@@ -1,6 +1,7 @@
 // vr_armedgrunt_ragfire.cpp -- the game code of QuakeC's vr_armedgrunt_ragfire.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_shared_world.hpp"
 #include "decls/vr_armedgrunt.h"
 #include "decls/base.h"
 #include "decls/dwell.h"
@@ -57,7 +58,11 @@ constexpr float kCorrFar = 20.0f; // ... not at all past this (it lets go of it 
 namespace qc
 {
 
-RagFireStats ragfireStats; // (the tests' measures: test 248, vr_armedgrunt_ragaim_test.cpp)
+qvr::seat::SharedWorld<RagFireStats, qvr::seat::Replication::Authoritative> ragfireStatsStorage {"ragdoll observations"};
+RagFireStats& ragfireStats ()
+{
+	return ragfireStatsStorage.get ();
+} // (the tests' measures: test 248, vr_armedgrunt_ragaim_test.cpp)
 
 // vr_armedgrunt_ragfire.qc:36
 float VR_AG_RagFireGun (Ent p)
@@ -157,7 +162,7 @@ float RagReload (Ent g_, Ent p)
 	g_.set (&qfields::vr_ag_reserve, E (g_)->vr_ag_reserve - n);
 	g_.set (&qfields::vr_ag_reloads, E (g_)->vr_ag_reloads + 1.0f);
 	qc::sound (g_, G->TRUE_, qstr::weapons_lock4_wav, 1.0f, G->TRUE_); // (as its standing reload's click)
-	ragfireStats.reloads++;
+	ragfireStats ().reloads++;
 	return rl * qc::VR_AG_ReloadTime (g_);
 }
 
@@ -213,10 +218,10 @@ void VR_AG_DownWatch (Ent g_)
 	{
 		g_.set (&qfields::vr_kd_until, G->time);
 	}
-	ragfireStats.forced++;
+	ragfireStats ().forced++;
 	if (lost)
 	{
-		ragfireStats.thinkLost++;
+		ragfireStats ().thinkLost++;
 	}
 	Con_DPrintf ("ragfire: %s (entity %d) down %.1f s: its get-up forced (vr_agrunt_ragfire_downmax %.1f)%s\n",
 	             g_.str (&qfields::classname).c_str (),
@@ -265,7 +270,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	{
 		if (G->time >= E (g_)->vr_ag_rf_next)
 		{
-			ragfireStats.unheld++;
+			ragfireStats ().unheld++;
 			g_.set (&qfields::vr_ag_rf_next, G->time + 0.25f); // (looked at again soon)
 		}
 		return;
@@ -416,7 +421,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 			    bi::sprintf (qstr::ragfire_s_pointing_0f_deg_off, E (p)->netname.bits (), ang, ternary_77531, E (p)->origin, m, fw)
 			        .bits ())));
 		}
-		ragfireStats.offCone++;
+		ragfireStats ().offCone++;
 		// A struggling arm may only stay on target for a few frames.
 		g_.set (&qfields::vr_ag_rf_next, G->time + (holder ? 0.05f : 0.1f));
 		// return; // (pointing away: its arm still swinging round, or it can't)
@@ -489,7 +494,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	{
 		// vr_ag_rf_blocked = vr_ag_rf_blocked + 1;
 		G->vr_ag_rf_blocked = G->vr_ag_rf_blocked + 1.0f;
-		ragfireStats.blocked++;
+		ragfireStats ().blocked++;
 		// Recheck clearance as the barrel swings past the body.
 		g_.set (&qfields::vr_ag_rf_next, G->time + (holder ? 0.05f : 0.1f));
 		// return;
@@ -536,8 +541,8 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		// vr_ag_rf_shot_ang = ang;
 		G->vr_ag_rf_shot_ang = ang;
 		const float dc = qdot (dir, to);
-		ragfireStats.shotErr = bi::atan2 (qbi::vlen (dir - to * dc), dc) * 57.2957802f;
-		ragfireStats.shotGun = ang;
+		ragfireStats ().shotErr = bi::atan2 (qbi::vlen (dir - to * dc), dc) * 57.2957802f;
+		ragfireStats ().shotGun = ang;
 		// g.vr_kd_stagger ? "staggering" : VR_Knockdown_Held(g) ? "held" : "down", ang, t.classname, min(ang, steer)));
 		if (E (g_)->vr_kd_stagger != 0.0f)
 		{

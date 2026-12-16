@@ -42,16 +42,7 @@ struct Received : Placement
 {
     bool bot{};
 };
-seat::PerConnection<Received, seat::Replication::Authoritative> poses{"received poses"};
-// Unlike calibration, placements can name edicts in the previous map.
-mem::Reset        placementReset{"held placements",
-                                 mem::ResetEvent::ServerWorld,
-                                 mem::ResetPhase::State,
-                                 []
-{
-    for (int i = 0; i < MAX_SCOREBOARD; ++i)
-        poses.get(i) = {};
-}}; // seat-shared: map lifetime registration
+seat::PerMapConnection<Received, seat::Replication::Authoritative> poses{"received poses"};
 constexpr float   most = 256.f; // (a value farther than this: not a hand's, the command ignored)
 [[nodiscard]] int numOf(const edict_t* e)
 {

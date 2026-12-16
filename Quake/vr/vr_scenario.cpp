@@ -13,7 +13,6 @@
 #include "vr_geom.hpp"
 #include "vr_box3d.hpp"
 #include "vr_agarmor.hpp"
-#include "vr_checklist.hpp"
 #include "q_limits.h"
 #include "common.h"
 #include "cvar.h"
@@ -1115,7 +1114,7 @@ void keepBots()
 }
 
 // Everything placed: you, your hands, what stands around you, the commands; the hint shown.
-void scenarioPlace()
+void scenarioPlace(ShowHint showHint)
 {
     const progs::ServerVm vm;
     const Scenario&       s = state.run;
@@ -1313,7 +1312,7 @@ void scenarioPlace()
 
     state.hint = !s.hint.empty() ? s.hint : !state.lastHint.empty() ? state.lastHint : s.title;
     hintUntil  = realtime + static_cast<double>(vr_scenario_hint_time.value);
-    showHint(state.hint, vr_scenario_hint_time.value, true);
+    showHint(state.hint.cStr(), vr_scenario_hint_time.value, true);
     Con_Printf("SCNPLACED|%s|%d of %d spawned|%d given|%d problems|hands: main %.0f, off %.0f|facing yaw %.0f\n",
                s.id.cStr(),
                made,
@@ -1394,7 +1393,7 @@ void allIds(za::Vector<za::String>& out)
 }
 
 // vr_scenario validate: every file read and checked, and every checklist tag's file there.
-void validate()
+void validate(CheckView checkView)
 {
     za::Vector<za::String> ids;
     allIds(ids);
@@ -1426,29 +1425,17 @@ void validate()
             printErrors(id.cStr());
         }
     }
-    bad += validateSelection(findEntry);
-    checklist::refresh(true);
-    int tags = 0, missing = 0;
-    for (int i = 0; i < checklist::itemCount(); i++)
-    {
-        const char* id = checklist::scenario(i);
-        if (!*id)
-        {
-            continue;
-        }
-        tags++;
-        if (!files::isFile(filePath(id).cStr()))
-        {
-            missing++;
-            Con_Printf("SCNERR|%s|0|checklist item %d's tag: no file scenarios/%s.txt\n", id, i, id);
-        }
-    }
+    Validation ui;
+    if (checkView)
+        ui = checkView(findEntry, [](const char* id) { return files::isFile(filePath(id).cStr()); });
+    else
+        Con_Printf("vr_scenario: dedicated validation skips tool selection and checklist tags.\n");
     Con_Printf("SCNSUM|%d files|%d with errors|%d not installed|%d checklist tags|%d missing\n",
                static_cast<int>(ids.size()),
-               bad,
+               bad + ui.bad,
                notHere,
-               tags,
-               missing);
+               ui.tags,
+               ui.missing);
 }
 
 // vr_scenario where: where you stand and face (a start line), how far the walls are, the nearest water.
@@ -1734,7 +1721,7 @@ void dropSlots()
     slotsBefore = 0;
 }
 
-void update(bool connected, bool signedOn)
+void update(bool connected, bool signedOn, ShowHint showHint)
 {
     if (phase == Loading)
     {
@@ -1771,7 +1758,7 @@ void update(bool connected, bool signedOn)
         {
             phase      = Active;
             phaseSince = realtime;
-            scenarioPlace();
+            scenarioPlace(showHint);
         }
         return;
     }
@@ -1936,10 +1923,10 @@ void update(bool connected, bool signedOn)
         return;
     }
     if (realtime < hintUntil)
-        showHint(state.hint, static_cast<float>(hintUntil - realtime), false);
+        showHint(state.hint.cStr(), static_cast<float>(hintUntil - realtime), false);
 }
 
-void command_f()
+void command(CheckView checkView)
 {
     const char* a = Cmd_Argc() >= 2 ? Cmd_Argv(1) : "";
     if (!q_strcasecmp(a, "reset"))
@@ -1968,7 +1955,7 @@ void command_f()
     }
     else if (!q_strcasecmp(a, "validate"))
     {
-        validate();
+        validate(checkView);
     }
     else if (!q_strcasecmp(a, "runall"))
     {

@@ -161,7 +161,7 @@ void VR_AGGG_Frame ()
 		gg.shots = gg.shotsAfter = 0;
 		gg.firstShot = gg.event = gg.rose = -1.0f;
 		gg.propGone = false;
-		gg.stats0 = ragfireStats;
+		gg.stats0 = ragfireStats ();
 		gg.t0 = G->time;
 		G->vr_agt_step = 2.0f;
 		return;
@@ -200,9 +200,9 @@ void VR_AGGG_Frame ()
 	if (gg.rose < 0.0f && waited < UpBy (c) + 1.0f)
 		return;
 
-	const int forced = ragfireStats.forced - gg.stats0.forced;
-	const int lost = ragfireStats.thinkLost - gg.stats0.thinkLost;
-	const int unheld = ragfireStats.unheld - gg.stats0.unheld;
+	const int forced = ragfireStats ().forced - gg.stats0.forced;
+	const int lost = ragfireStats ().thinkLost - gg.stats0.thinkLost;
+	const int unheld = ragfireStats ().unheld - gg.stats0.unheld;
 	const bool up = gg.rose >= 0.0f && gg.rose <= UpBy (c);
 	bool ok = up;
 	switch (c)

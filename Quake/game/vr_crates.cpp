@@ -1,6 +1,7 @@
 // vr_crates.cpp -- the game code of QuakeC's vr_crates.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_shared_world.hpp"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -26,7 +27,8 @@ struct ImpactSoundFrame
 	float time = -1.0f;
 	int count = 0;
 	int ents[8] = {};
-} impactSounds; // seat-shared: the server's
+};
+qvr::seat::SharedWorld<ImpactSoundFrame, qvr::seat::Replication::Authoritative> impactSounds {"impact sounds"};
 namespace g
 {
 } // namespace g
@@ -563,25 +565,26 @@ float VR_Material_Fleshy (float m)
 float VR_ImpactSound_Due (Ent xTarg, float take)
 {
 	QCPP_VM ();
-	if (impactSounds.time != G->time)
+	auto& frame = impactSounds.get ();
+	if (frame.time != G->time)
 	{
-		impactSounds.time = G->time;
-		impactSounds.count = 0;
+		frame.time = G->time;
+		frame.count = 0;
 	}
-	for (int i = 0; i < impactSounds.count; i++)
+	for (int i = 0; i < frame.count; i++)
 	{
-		if (impactSounds.ents[i] == xTarg.ofs ())
+		if (frame.ents[i] == xTarg.ofs ())
 		{
 			return 0.0f;
 		}
 	}
-	if (impactSounds.count >= 8)
+	if (frame.count >= 8)
 	{
 		return 0.0f;
 	}
 	if (take != 0.0f)
 	{
-		impactSounds.ents[impactSounds.count++] = xTarg.ofs ();
+		frame.ents[frame.count++] = xTarg.ofs ();
 	}
 	return 1.0f;
 }

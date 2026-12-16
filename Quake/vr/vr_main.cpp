@@ -192,6 +192,7 @@
 #include "vr_menu.hpp"
 #include "vr_checklist.hpp"
 #include "vr_scenario.hpp"
+#include "vr_scenario_view.hpp"
 #include "vr_updatepanel.hpp"
 #include "vr_armrun.hpp"
 #include "vr_lightstyle.hpp"
@@ -2857,7 +2858,11 @@ extern "C" void VR_Init()
     fontstyle::init(); // Menu > Fonts (vr_fontstyle.cpp): its cvars rebuild the font as they change; vr_fontstyle_test
     text3d::init();    // vr_fontstyle_live_test (vr_text3d.cpp)
     Cmd_AddCommand("vr_checklist", checklist::command_f);
-    Cmd_AddCommand("vr_scenario", scenario::command_f);
+#ifdef QVR_DEDICATED
+    Cmd_AddCommand("vr_scenario", [] { scenario::command(nullptr); });
+#else
+    Cmd_AddCommand("vr_scenario", [] { scenario::command(scenario::validateView); });
+#endif
     lightstyle::registerCommands();
     Cmd_AddCommand("vr_handcal_match", menu::handCalMatch_f);
     Cmd_AddCommand("vr_recenter", hands::recenter_f);

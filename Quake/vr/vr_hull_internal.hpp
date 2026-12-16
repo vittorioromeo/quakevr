@@ -131,7 +131,7 @@ struct Brushes
     }
 };
 
-inline mem::Cache<Brushes> built{"hull brushes", mem::MapChange};
+extern mem::Cache<Brushes> built;
 
 struct Result
 {
@@ -196,7 +196,7 @@ struct Tree
     }
 };
 
-inline mem::Cache<Tree> tree{"hull tree", mem::MapChange};
+extern mem::Cache<Tree> tree;
 
 // Monsters' trees (vr_mhull): one per box size their widths ask for (a few: the widths come from the classes'
 // settings); the player's size shares the player's tree.
@@ -209,7 +209,7 @@ struct MonsterTrees
     }
 };
 
-inline mem::Cache<MonsterTrees> monsterTrees{"hull monster trees", mem::MapChange};
+extern mem::Cache<MonsterTrees> monsterTrees;
 
 inline constexpr za::SizeT maxMonsterTrees = 128; // reserved before asynchronous builds: their Tree pointers remain stable
 
@@ -240,7 +240,7 @@ struct KeptMaps
 
 // Kept across game folder changes too (a map package mounted and let go): the key is the map's content, and nothing
 // in them points anywhere while kept. Only counted (vr_memstats); vr_hull_keep bounds it.
-inline mem::Cache<KeptMaps> kept{"hull kept maps", mem::Never};
+extern mem::Cache<KeptMaps> kept;
 
 struct MonsterClass
 {

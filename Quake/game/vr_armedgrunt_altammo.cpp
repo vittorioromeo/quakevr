@@ -13,6 +13,7 @@
 // and its dropped gun keep it (VR_AG_DropHeld: CreateThrownWeapon's flags), and a gun it picks up keeps what it was
 // loaded with. An AD upgrade (the Plasma Gun) or a Dwell variant fires its own shot: none.
 #include "game_rt.h"
+#include "vr/vr_shared_world.hpp"
 #include "game_bi.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
@@ -26,7 +27,18 @@
 
 #include <math.h>
 
-int qvr::agaltammo::toolgunForce = -1;
+namespace
+{
+struct SpawnOverride
+{
+	int value = -1;
+};
+qvr::seat::SharedWorld<SpawnOverride, qvr::seat::Replication::Authoritative> spawnOverride {"load override"};
+} // namespace
+int& qvr::agaltammo::toolgunForce ()
+{
+	return spawnOverride.get ().value;
+}
 
 namespace
 {
@@ -34,10 +46,6 @@ using game::Ent;
 
 constexpr int kSecondary = 1; // QVR_WPNFLAG_USE_SECONDARY_AMMO
 constexpr float kSeedKind = 950.0f; // its roll's own sequence (the bayonet's is 900 + its kind)
-
-// The vr_agrunt_test tests written before altammo (each but its own, 277) spawn their guns plain: the chance set aside
-// while one runs, -1 not set aside.
-float chanceKeptForTests = -1.0f;
 
 // Its sequence's roll: the replacements' seeded sequence (vr_armedrepl.cpp), theirs kept as it was.
 float SeededRoll (Ent g)
@@ -62,7 +70,11 @@ float SeededRoll (Ent g)
 namespace qc
 {
 
-AltAmmoStats altAmmoStats;
+qvr::seat::SharedWorld<AltAmmoStats, qvr::seat::Replication::Authoritative> altAmmoStatsStorage {"alternative loads"};
+AltAmmoStats& altAmmoStats ()
+{
+	return altAmmoStatsStorage.get ();
+}
 
 float VR_AG_AltAmmoTakes (float wid, Ent inst)
 {
@@ -112,7 +124,7 @@ void VR_AG_AltAmmoRoll (Ent g, float want, float* flags, Ent inst, float want2, 
 	{
 		return;
 	}
-	const int force = qvr::agaltammo::toolgunForce;
+	const int force = qvr::agaltammo::toolgunForce ();
 	float chance = 1.0f, r = 0.0f;
 	if (force >= 0)
 	{
@@ -128,7 +140,7 @@ void VR_AG_AltAmmoRoll (Ent g, float want, float* flags, Ent inst, float want2, 
 		{
 			return;
 		}
-		altAmmoStats.rolled++;
+		altAmmoStats ().rolled++;
 		r = SeededRoll (g);
 		if (r >= chance)
 		{
@@ -148,7 +160,7 @@ void VR_AG_AltAmmoRoll (Ent g, float want, float* flags, Ent inst, float want2, 
 	{
 		*flags2 = (float)((int)*flags2 | kSecondary);
 	}
-	altAmmoStats.loaded++;
+	altAmmoStats ().loaded++;
 	Con_DPrintf ("altammo: entity %d (kind %g) spawns with its alternative ammo (weapon %g%s%s, %s %.3f < %.3f)\n",
 	             NUM_FOR_EDICT (g.ed ()),
 	             E (g)->vr_ag_kind,
@@ -160,26 +172,6 @@ void VR_AG_AltAmmoRoll (Ent g, float want, float* flags, Ent inst, float want2, 
 	                                          : "the skill's",
 	             r,
 	             chance);
-}
-
-void VR_AG_AltAmmoTestsBegin (float t)
-{
-	if (t == 277.0f || chanceKeptForTests >= 0.0f)
-	{
-		return;
-	}
-	chanceKeptForTests = qvr::vr_agrunt_altammo_chance.value;
-	Cvar_SetValueQuick (&qvr::vr_agrunt_altammo_chance, 0.0f);
-}
-
-void VR_AG_AltAmmoTestsEnd ()
-{
-	if (chanceKeptForTests < 0.0f)
-	{
-		return;
-	}
-	Cvar_SetValueQuick (&qvr::vr_agrunt_altammo_chance, chanceKeptForTests);
-	chanceKeptForTests = -1.0f;
 }
 
 } // namespace qc

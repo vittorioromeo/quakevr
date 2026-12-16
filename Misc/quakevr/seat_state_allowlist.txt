@@ -6,7 +6,7 @@ Quake/vr/vr_map_resources.cpp|maps Process The process map registry keeps indepe
 Quake/vr/vr_moveguard.cpp|slots PerConnection Movement counters and room-scale budgets expire on disconnect.
 Quake/vr/vr_clientprefs_server.cpp|received PerConnection Incoming preferences and partial rig data live with the server connection, across maps.
 Quake/vr/vr_serverrules_server.cpp|broadcast SharedWorld All connected players receive changes from one map-wide rule baseline.
-Quake/vr/vr_heldpose_server.cpp|poses PerConnection Drawn hand poses and pending holster input last for one server connection.
+Quake/vr/vr_heldpose_server.cpp|poses PerMapConnection Drawn hand poses name edicts, invalidated on map load and slot reuse.
 Quake/vr/vr_playerscheme_server.cpp|schemes PerConnection Marker icons use the scheme reported by each server connection.
 Quake/vr/vr_playercolour_server.cpp|previous SharedWorld The last broadcast palette is shared by all clients in a world.
 Quake/vr/vr_playercolour_server.cpp|received PerConnection The colour and clothing flag are reset on connection replacement.
@@ -249,3 +249,337 @@ Quake/vr/vr_server.cpp|precaches SharedWorld Late asset names and their publishe
 Quake/vr/vr_grass_catalog.cpp|marks Process The installed texture rules and their edit generation are shared by all simulations and views.
 Quake/vr/vr_moss_catalog.cpp|catalog Process Texture overrides are shared by all moss consumers and reloaded on file changes.
 Quake/vr/vr_moss_contact.cpp|serverFace SharedWorld The server reuses the overhead face polygon for bounded contacts until the map changes.
+Quake/vr/vr_adcrossbow.cpp|adcrossbowClientStateReset mem::Reset ClientState State registration for adcrossbow calls clear.
+Quake/vr/vr_adweapons.cpp|adweaponsClientStateReset mem::Reset ClientState State registration for adweapons calls clear.
+Quake/vr/vr_agarms.cpp|agarmsClientStateReset mem::Reset ClientWorld State registration for agarms calls clearEnts.
+Quake/vr/vr_agbody.cpp|agbodyClientStateReset mem::Reset ClientWorld State registration for agbody calls clearUppers.
+Quake/vr/vr_aglegs.cpp|aglegsClientStateReset mem::Reset ClientWorld State registration for aglegs calls clearEnts.
+Quake/vr/vr_amb_flies.cpp|clientStateReset mem::Reset ClientWorld State registration for ambflies calls clientReset.
+Quake/vr/vr_amb_webs.cpp|clientStateReset mem::Reset ClientWorld State registration for ambwebs calls clientReset.
+Quake/vr/vr_autopump.cpp|autopumpClientStateReset mem::Reset ClientWorld State registration for autopump calls clear.
+Quake/vr/vr_blastcarve.cpp|serverWorldReset mem::Reset ServerWorld State registration for blastcarve calls reset.
+Quake/vr/vr_blood.cpp|bloodClientStateReset mem::Reset ClientState State registration for blood calls clear.
+Quake/vr/vr_bloodprints.cpp|bloodprintsClientStateReset mem::Reset ClientWorld State registration for bloodprints calls clear.
+Quake/vr/vr_box3d_api.cpp|serverWorldReset mem::Reset ServerWorld World registration for box3d calls reset.
+Quake/vr/vr_brushes.cpp|layServerStop mem::Reset ServerWorld World registration for brush light layouts calls dropLayoutsReset.
+Quake/vr/vr_brushes.cpp|layClientStop mem::Reset ClientWorld World registration for brush light layouts calls dropLayoutsReset.
+Quake/vr/vr_brushes.cpp|serverWorldReset mem::Reset ServerWorld State registration for brushes calls reset.
+Quake/vr/vr_brushes.cpp|clientStateReset mem::Reset ClientWorld State registration for brushes replica calls resetReplica.
+Quake/vr/vr_brushlight.cpp|serverWorldStop mem::Reset ServerWorld World registration for brush light bake calls syncReset.
+Quake/vr/vr_brushlight.cpp|clientStateStop mem::Reset ClientWorld World registration for brush light bake calls syncReset.
+Quake/vr/vr_bttrails.cpp|bttrailsClientStateReset mem::Reset ClientWorld State registration for bttrails calls clear.
+Quake/vr/vr_builtins.cpp|serverWorldReset mem::Reset ServerWorld State registration for builtins calls resetBuiltinState.
+Quake/vr/vr_burnfx.cpp|burnfxClientStateReset mem::Reset ClientWorld State registration for burnfx calls reset.
+Quake/vr/vr_carvesupport.cpp|serverWorldReset mem::Reset ServerWorld State registration for carve support calls drop.
+Quake/vr/vr_carvesupport.cpp|clientStateReset mem::Reset ClientWorld State registration for carve support calls drop.
+Quake/vr/vr_chainsaw.cpp|chainsawClientStateReset mem::Reset ClientState State registration for chainsaw calls reset.
+Quake/vr/vr_client.cpp|clientClientStateReset mem::Reset ClientState State registration for client calls forgetClientState.
+Quake/vr/vr_climbrope.cpp|serverWorldReset mem::Reset ServerWorld State registration for climbrope calls serverReset.
+Quake/vr/vr_climbrope_view.cpp|clientStateReset mem::Reset ClientWorld State registration for climbrope calls clientReset.
+Quake/vr/vr_collectfx.cpp|collectfxClientStateReset mem::Reset ClientWorld State registration for collectfx calls clear.
+Quake/vr/vr_comfortfade.cpp|comfortfadeClientStateReset mem::Reset ClientState State registration for comfortfade calls clear.
+Quake/vr/vr_crates.cpp|serverWorldReset mem::Reset ServerWorld State registration for crates calls reset.
+Quake/vr/vr_deathview.cpp|deathviewClientStateReset mem::Reset ClientState State registration for deathview calls clear.
+Quake/vr/vr_debris.cpp|serverWorldReset mem::Reset ServerWorld State registration for debris calls reset.
+Quake/vr/vr_decals.cpp|decalsClientStateReset mem::Reset ClientWorld State registration for decals calls clear.
+Quake/vr/vr_drill_server.cpp|drillReset mem::Reset ServerWorld State registration for drill map calls clearBores.
+Quake/vr/vr_dynamite_fx.cpp|clientReset mem::Reset ClientWorld State registration for dynamite calls reset.
+Quake/vr/vr_explosiondebris_server.cpp|serverWorldReset mem::Reset ServerWorld State registration for explosiondebris calls serverReset.
+Quake/vr/vr_fireparticles.cpp|fireparticlesClientStateReset mem::Reset ClientWorld State registration for fireparticles calls clear.
+Quake/vr/vr_flamewobble.cpp|flamewobbleClientStateReset mem::Reset ClientWorld State registration for flamewobble calls clear.
+Quake/vr/vr_flatlegsweep_server.cpp|sweepReset mem::Reset ServerWorld State registration for flat sweep calls resetSweeps.
+Quake/vr/vr_flatpress_server.cpp|flatpressServerWorldReset_ mem::Reset ServerWorld State registration for flatpress-server calls flatpressServerWorldReset.
+Quake/vr/vr_flatprocreload.cpp|flatprocreloadClientStateReset mem::Reset ClientState State registration for flatprocreload calls clearSeats.
+Quake/vr/vr_flick.cpp|flickClientStateReset mem::Reset ClientState State registration for flick calls reset.
+Quake/vr/vr_geomod.cpp|staticsReset mem::Reset ServerWorld State registration for geomod statics calls dropStatics.
+Quake/vr/vr_geomod.cpp|serverWorldReset mem::Reset ServerWorld State registration for geomod calls reset.
+Quake/vr/vr_geomod.cpp|clientStateReset mem::Reset ClientWorld State registration for geomod replica calls resetReplica.
+Quake/vr/vr_geomod_net.cpp|clientStateReset mem::Reset ClientWorld State registration for geomod net replica calls resetReplica.
+Quake/vr/vr_geomod_sender.cpp|serverWorldReset mem::Reset ServerWorld State registration for geomod net calls resetServer.
+Quake/vr/vr_goresound.cpp|goresoundClientStateReset mem::Reset ClientWorld State registration for goresound calls clear.
+Quake/vr/vr_grass.cpp|worldResetHook mem::Reset ClientWorld State registration for grass calls worldReset.
+Quake/vr/vr_grass.cpp|clientStateReset mem::Reset ClientState State registration for grass calls clientReset.
+Quake/vr/vr_grassburn.cpp|burnClientStateReset mem::Reset ClientWorld State registration for grassburn calls clientReset.
+Quake/vr/vr_grasscut.cpp|cutClientStateReset mem::Reset ClientWorld State registration for grasscut calls clientReset.
+Quake/vr/vr_grasssound.cpp|clientStateReset mem::Reset ClientWorld State registration for grasssound calls clientReset.
+Quake/vr/vr_gunsfx.cpp|gunsfxClientStateReset mem::Reset ClientState State registration for gunsfx calls clear.
+Quake/vr/vr_handpose.cpp|handposeClientStateReset mem::Reset ClientState State registration for handpose calls reset.
+Quake/vr/vr_hands.cpp|handsClientStateReset mem::Reset ClientState State registration for hands calls resetClientState.
+Quake/vr/vr_held.cpp|heldClientStateReset mem::Reset ClientState State registration for held calls resetClientState.
+Quake/vr/vr_hitmodel.cpp|serverWorldReset mem::Reset ServerWorld State registration for hitmodel calls reset.
+Quake/vr/vr_hitreact_skin.cpp|headClearReset mem::Reset ClientWorld State registration for dazzle head clearance calls headClearForget.
+Quake/vr/vr_hotsources.cpp|hotClientStateReset mem::Reset ClientWorld State registration for hotsources calls reset.
+Quake/vr/vr_input.cpp|inputClientStateReset mem::Reset ClientState State registration for input calls resetSprintToggle.
+Quake/vr/vr_ladders.cpp|serverWorldReset mem::Reset ServerWorld World registration for ladders calls forgetAll.
+Quake/vr/vr_lagcomp.cpp|serverWorldReset mem::Reset ServerWorld State registration for lagcomp calls reset.
+Quake/vr/vr_lancecharge.cpp|lancechargeClientStateReset mem::Reset ClientState State registration for lancecharge calls clear.
+Quake/vr/vr_legsweep.cpp|resetOnMap mem::Reset ServerWorld State registration for leg sweep hands calls resetTracks.
+Quake/vr/vr_modelcollide.cpp|modelcollideClientStateReset mem::Reset ClientState State registration for modelcollide calls reset.
+Quake/vr/vr_mpavatar.cpp|mpavatarClientStateReset mem::Reset ClientState State registration for mpavatar calls clear.
+Quake/vr/vr_navfollow.cpp|navReset mem::Reset ServerWorld State registration for navigation map calls clearRequests.
+Quake/vr/vr_netmove_client.cpp|netmoveClientStateReset mem::Reset ClientState State registration for netmove calls clientClear.
+Quake/vr/vr_netsnap_client.cpp|netsnapClientStateReset mem::Reset ClientState State registration for netsnap calls clientClear.
+Quake/vr/vr_painknock.cpp|painknockClientStateReset mem::Reset ClientState State registration for painknock calls reset.
+Quake/vr/vr_particles.cpp|particlesClientStateReset mem::Reset ClientWorld State registration for particles calls clear.
+Quake/vr/vr_permanent.cpp|serverWorldReset mem::Reset ServerWorld World registration for permanent calls forgetMap.
+Quake/vr/vr_predict_client.cpp|predictClientStateReset mem::Reset ClientState State registration for predict calls clientClear.
+Quake/vr/vr_revspin.cpp|revspinClientStateReset mem::Reset ClientState State registration for revspin calls reset.
+Quake/vr/vr_rigid.cpp|serverWorldReset mem::Reset ServerWorld State registration for physics calls resetRigidBodies.
+Quake/vr/vr_rigseq.cpp|rigseqClientStateReset mem::Reset ClientWorld State registration for rigseq calls clientClear.
+Quake/vr/vr_rope.cpp|ropeClientStateReset mem::Reset ClientWorld State registration for rope calls forget.
+Quake/vr/vr_ropesim.cpp|serverWorldReset mem::Reset ServerWorld State registration for ropesim calls reset.
+Quake/vr/vr_savefx.cpp|clientStateReset mem::Reset ClientWorld Settings registration for savefx calls onClientClear.
+Quake/vr/vr_scenario.cpp|serverWorldReset mem::Reset ServerWorld Settings registration for scenario calls worldReset.
+Quake/vr/vr_selfcollide.cpp|selfcollideClientStateReset mem::Reset ClientState State registration for selfcollide calls reset.
+Quake/vr/vr_server.cpp|serverWorldReset mem::Reset ServerWorld State registration for server calls resetClients.
+Quake/vr/vr_shells.cpp|shellsClientStateReset mem::Reset ClientWorld State registration for shells calls clear.
+Quake/vr/vr_shock.cpp|shockClientStateReset mem::Reset ClientWorld State registration for shock calls clear.
+Quake/vr/vr_slide_server.cpp|serverWorldReset mem::Reset ServerWorld State registration for slide calls resetServer.
+Quake/vr/vr_smoulder.cpp|smoulderClientStateReset mem::Reset ClientWorld State registration for smoulder calls clear.
+Quake/vr/vr_throw.cpp|throwClientStateReset mem::Reset ClientState State registration for throwing calls reset.
+Quake/vr/vr_tips.cpp|tipsClientStateReset mem::Reset ClientState State registration for tips calls clientReset.
+Quake/vr/vr_toolgun.cpp|serverWorldReset mem::Reset ServerWorld State registration for toolgun calls reset.
+Quake/vr/vr_toolgun_view.cpp|toolSeatReset mem::Reset ClientState State registration for toolgun seat calls clearLocalTools.
+Quake/vr/vr_twohand.cpp|twohandClientStateReset mem::Reset ClientState State registration for twohand calls reset.
+Quake/vr/vr_view.cpp|viewClientStateReset mem::Reset ClientState State registration for view calls view::resetClientState.
+Quake/vr/vr_weaponfx.cpp|weaponfxClientStateReset mem::Reset ClientWorld State registration for weaponfx calls clear.
+Quake/vr/vr_worldrelight.cpp|serverWorldReset mem::Reset ServerWorld World registration for world relight calls dropAll.
+Quake/vr/vr_worldrelight.cpp|clientStateReset mem::Reset ClientWorld World registration for world relight calls dropAll.
+Quake/vr/vr_worldtext.cpp|worldtextClientStateReset mem::Reset ClientWorld State registration for worldtext calls clientReset.
+Quake/vr/vr_wounds.cpp|woundsClientStateReset mem::Reset ClientWorld State registration for wounds calls clear.
+Quake/vr/vr_autopump.cpp|autopumpViewReset mem::Reset ClientState clears the signing-on seat pump state.
+Quake/vr/vr_climb.cpp|serverWorldReset mem::Reset ServerWorld drops climb references before edict reuse.
+Quake/vr/vr_climbrope_view.cpp|handReset mem::Reset ClientState drops the signing-on seat rope parts.
+Quake/vr/vr_foegrab.cpp|serverWorldReset mem::Reset ServerWorld drops foegrab references before edict reuse.
+Quake/vr/vr_gunfx.cpp|gunfxViewReset mem::Reset ClientState clears the signing-on seat effects.
+Quake/vr/vr_hitreact_arms.cpp|armPosesClientStateReset mem::Reset ClientWorld releases arm pose history for the shared map.
+Quake/vr/vr_shells.cpp|shellsViewReset mem::Reset ClientState clears the signing-on seat casing tracks.
+Quake/vr/vr_weaponfx.cpp|weaponfxViewReset mem::Reset ClientState clears the signing-on seat weapon effects.
+Quake/vr/vr_wounds.cpp|woundsViewReset mem::Reset ClientState drops wound references for the signing-on seat.
+Quake/game/vr_agdrop_test.cpp|ad TestFixture Only the server agdrop test.cpp|ad test owns this fixture during its run.
+Quake/game/vr_agposecache_test.cpp|pc TestFixture Only the server agposecache test.cpp|pc test owns this fixture during its run.
+Quake/game/vr_aihear_test.cpp|sv_ TestFixture Only the server aihear test.cpp|sv  test owns this fixture during its run.
+Quake/game/vr_aihear_test.cpp|fi_ TestFixture Only the server aihear test.cpp|fi  test owns this fixture during its run.
+Quake/game/vr_aihear_test.cpp|al_ TestFixture Only the server aihear test.cpp|al  test owns this fixture during its run.
+Quake/game/vr_ammosync_test.cpp|as TestFixture Only the server ammosync test.cpp|as test owns this fixture during its run.
+Quake/game/vr_arena_test.cpp|vr_at11_fallen_msg TestFixture Only the server arena test.cpp|vr at11 fallen msg test owns this fixture during its run.
+Quake/game/vr_arena_test.cpp|vr_at6_drops_msg TestFixture Only the server arena test.cpp|vr at6 drops msg test owns this fixture during its run.
+Quake/game/vr_arena_test.cpp|vr_at10_boss_msg TestFixture Only the server arena test.cpp|vr at10 boss msg test owns this fixture during its run.
+Quake/game/vr_armedgrunt_altammo_test.cpp|aa TestFixture Only the server armedgrunt altammo test.cpp|aa test owns this fixture during its run.
+Quake/game/vr_armedgrunt_dazzle_test.cpp|dzUp TestFixture Only the server armedgrunt dazzle test.cpp|dzUp test owns this fixture during its run.
+Quake/game/vr_armedgrunt_deathgun_test.cpp|dg TestFixture Only the server armedgrunt deathgun test.cpp|dg test owns this fixture during its run.
+Quake/game/vr_armedgrunt_ghostgun_test.cpp|gg TestFixture Only the server armedgrunt ghostgun test.cpp|gg test owns this fixture during its run.
+Quake/game/vr_armedgrunt_gunbody_test.cpp|gb TestFixture Only the server armedgrunt gunbody test.cpp|gb test owns this fixture during its run.
+Quake/game/vr_armedgrunt_ragaim_test.cpp|ra TestFixture Only the server armedgrunt ragaim test.cpp|ra test owns this fixture during its run.
+Quake/game/vr_armedgrunt_ragfire_test.cpp|gunPeak TestFixture Only the server armedgrunt ragfire test.cpp|gunPeak test owns this fixture during its run.
+Quake/game/vr_armedgrunt_ragfire_test.cpp|ragfireGuns0 TestFixture Only the server armedgrunt ragfire test.cpp|ragfireGuns0 test owns this fixture during its run.
+Quake/game/vr_armedgrunt_ragrate_test.cpp|rr TestFixture Only the server armedgrunt ragrate test.cpp|rr test owns this fixture during its run.
+Quake/game/vr_armedgrunt_ragspring_test.cpp|rs TestFixture Only the server armedgrunt ragspring test.cpp|rs test owns this fixture during its run.
+Quake/game/vr_bayonet3_test.cpp|bt TestFixture Only the server bayonet3 test.cpp|bt test owns this fixture during its run.
+Quake/game/vr_bayothrow_test.cpp|bt TestFixture Only the server bayothrow test.cpp|bt test owns this fixture during its run.
+Quake/game/vr_bladedrop_test.cpp|bd TestFixture Only the server bladedrop test.cpp|bd test owns this fixture during its run.
+Quake/game/vr_bladeprop_test.cpp|bp TestFixture Only the server bladeprop test.cpp|bp test owns this fixture during its run.
+Quake/game/vr_blades_test.cpp|bt TestFixture Only the server blades test.cpp|bt test owns this fixture during its run.
+Quake/game/vr_bulletorigin_test.cpp|bo TestFixture Only the server bulletorigin test.cpp|bo test owns this fixture during its run.
+Quake/game/vr_corpsegun_test.cpp|cg TestFixture Only the server corpsegun test.cpp|cg test owns this fixture during its run.
+Quake/game/vr_corpsegun_test.cpp|gunColumns TestFixture Only the server corpsegun test.cpp|gunColumns test owns this fixture during its run.
+Quake/game/vr_corpsegun_test.cpp|fistSpheres TestFixture Only the server corpsegun test.cpp|fistSpheres test owns this fixture during its run.
+Quake/game/vr_crucified_test.cpp|ct TestFixture Only the server crucified test.cpp|ct test owns this fixture during its run.
+Quake/game/vr_elitereload_test.cpp|er TestFixture Only the server elitereload test.cpp|er test owns this fixture during its run.
+Quake/game/vr_embedghost_test.cpp|eg TestFixture Only the server embedghost test.cpp|eg test owns this fixture during its run.
+Quake/game/vr_embed_prop_test.cpp|propbladePull TestFixture Only the server embed prop test.cpp|propbladePull test owns this fixture during its run.
+Quake/game/vr_gunlevel_test.cpp|gl TestFixture Only the server gunlevel test.cpp|gl test owns this fixture during its run.
+Quake/game/vr_holdpoint_test.cpp|hp TestFixture Only the server holdpoint test.cpp|hp test owns this fixture during its run.
+Quake/game/vr_humscheme_test.cpp|hs TestFixture Only the server humscheme test.cpp|hs test owns this fixture during its run.
+Quake/game/vr_infectdog_test.cpp|idg TestFixture Only the server infectdog test.cpp|idg test owns this fixture during its run.
+Quake/game/vr_magmom_test.cpp|mt TestFixture Only the server magmom test.cpp|mt test owns this fixture during its run.
+Quake/game/vr_momentum_test.cpp|mt TestFixture Only the server momentum test.cpp|mt test owns this fixture during its run.
+Quake/game/vr_mpgame_test.cpp|run TestFixture Only the server mpgame test.cpp|run test owns this fixture during its run.
+Quake/game/vr_mpwpnhands_test.cpp|mt TestFixture Only the server mpwpnhands test.cpp|mt test owns this fixture during its run.
+Quake/game/vr_pitkill_test.cpp|pk TestFixture Only the server pitkill test.cpp|pk test owns this fixture during its run.
+Quake/game/vr_propbayonet_test.cpp|pb TestFixture Only the server propbayonet test.cpp|pb test owns this fixture during its run.
+Quake/game/vr_propguns_test.cpp|pg TestFixture Only the server propguns test.cpp|pg test owns this fixture during its run.
+Quake/game/vr_rag1108_test.cpp|tankShift TestFixture Only the server rag1108 test.cpp|tankShift test owns this fixture during its run.
+Quake/game/vr_syshands2_test.cpp|sh TestFixture Only the server syshands2 test.cpp|sh test owns this fixture during its run.
+Quake/game/vr_sysprefs_test.cpp|spt TestFixture Only the server sysprefs test.cpp|spt test owns this fixture during its run.
+Quake/game/vr_v1116_test.cpp|v16SawGodBefore TestFixture Only the server v1116 test.cpp|v16SawGodBefore test owns this fixture during its run.
+Quake/game/vr_vrblade_test.cpp|vt TestFixture Only the server vrblade test.cpp|vt test owns this fixture during its run.
+Quake/game/vr_wpnany_test.cpp|wa TestFixture Only the server wpnany test.cpp|wa test owns this fixture during its run.
+Quake/game/vr_wpnstate_test.cpp|ws TestFixture Only the server wpnstate test.cpp|ws test owns this fixture during its run.
+Quake/game/weaponident_test.cpp|st TestFixture Only the server weaponident test.cpp|st test owns this fixture during its run.
+Quake/game/weaponident_test.cpp|holsterIds TestFixture Only the server weaponident test.cpp|holsterIds test owns this fixture during its run.
+Quake/game/vr_flatreload.cpp|prlFireUps PerMapConnection Trigger releases belong to the reloading player and hand until a map or connection reset.
+Quake/game/vr_hotblade.cpp|bladeInFireAt PerMapConnection Last contact times are per hand on the map clock and must expire on reconnect.
+Quake/game/vr_reload.cpp|pulls PerMapConnection Each actor hand tracks held and loose targets by map entity until disconnection or load.
+Quake/game/vr_weaponinst.cpp|identSeen PerMapConnection Per-player record snapshots refer to the current world and connection.
+Quake/game/vr_melee.cpp|momentumHistory SharedWorld All blow records refer to map entities and server time.
+Quake/game/vr_embedhold.cpp|falls SharedWorld Recent impacts and collapsing hosts use server time and edict numbers.
+Quake/game/vr_crates.cpp|impactSounds SharedWorld Shared per-entity sound suppression lasts for one server tick.
+Quake/game/vr_stealth.cpp|corners_ SharedWorld All listeners share ray results keyed by source position, ignored entity and server time on this map.
+Quake/game/vr_armedgrunt_test.cpp|deathgunKeptForTests TestFixture The test harness restores the previous cvar at the end of each run, including across maps.
+Quake/game/vr_armedgrunt_test.cpp|chanceKeptForTests TestFixture The test harness restores the previous cvar at the end of each run, including across maps.
+Quake/game/combat.cpp|teethBluntHits ServerCounter Face contact test counter across maps.
+Quake/game/vr_copper_bridge.cpp|cuPostHits ServerCounter Copper hit hook test counter across maps.
+Quake/game/vr_weaponinst.cpp|identChanges ServerCounter Inventory guard violations must remain observable across a save and reload.
+Quake/game/vr_carry.cpp|thrownStrikeLast SharedWorld The server test observes the latest strike on the current map.
+Quake/game/vr_carry.cpp|gibBurstQuiet SharedWorld Synchronous server effect suppression during a single call.
+Quake/game/vr_armedgrunt_shot.cpp|agsShotFrom SharedWorld Nested server traces save and restore the active originator.
+Quake/game/vr_melee_bash.cpp|flatStompHit SharedWorld Server contact processing flags one synchronous effect call.
+Quake/game/vr_reload.cpp|reloadFreeGunOn SharedWorld The current synchronous swap saves and restores the entity in scope.
+Quake/game/vr_reload.cpp|reloadMagPullBracketed SharedWorld The server guards against nesting the same action during a swap.
+Quake/game/vr_reload.cpp|mpwpnState SharedWorld The current server swap names both participants and their hands for a single call.
+Quake/game/vr_reload.cpp|spinTick SharedWorld All loose entities are visited once per simulation timestamp.
+Quake/game/vr_propfire.cpp|pfireModel SharedWorld The non-overlapping server VM swap saves the hand model alongside its VM globals.
+Quake/game/vr_attach.cpp|attachMpwpnBracketedStorage SharedWorld Prevents re-entry during a synchronous server swap.
+Quake/game/vr_armedgrunt.cpp|agAmmoSyncStatsStorage SharedWorld The server tests compare measurements across actors in a single scenario.
+Quake/game/vr_armedgrunt_ragfire.cpp|ragfireStatsStorage SharedWorld The server tests compare measurements across actors in a single scenario.
+Quake/game/vr_armedgrunt_altammo.cpp|altAmmoStatsStorage SharedWorld The server tests compare measurements across actors in a single scenario.
+Quake/game/vr_armedgrunt_deathgun.cpp|deathgunStatsStorage SharedWorld The server tests compare measurements across actors in a single scenario.
+Quake/game/vr_armedgrunt_deathgun.cpp|agDyingShotStorage SharedWorld The active server callback flags its context.
+Quake/game/vr_armedgrunt_altammo.cpp|spawnOverride SharedWorld The server spawn callback borrows the current tool command selection.
+Quake/vr/vr_adtank.cpp|adtankScratch Scratch Reusable adtank buffers, released at map change.
+Quake/vr/vr_aliasprep.cpp|transformScratch Scratch Reusable alias transform ahead buffers, released at map change.
+Quake/vr/vr_ambient.cpp|gridAheadScratch Scratch Reusable light grid ahead buffers, released at map change.
+Quake/vr/vr_anchor.cpp|anchorCache Cache Anchors depend on model files and sockets.
+Quake/vr/vr_animsmooth.cpp|restBuffers Cache Animation rest data is shared by rigs.
+Quake/vr/vr_animsmooth.cpp|batches Scratch Reusable anim smooth buffers, released at map change.
+Quake/vr/vr_animsmooth.cpp|memos Cache Each animating entity has its own memo.
+Quake/vr/vr_animsmooth.cpp|serverRows Cache Server mesh rows are keyed by model, interpolation, pose and settings.
+Quake/vr/vr_ao.cpp|aoScratch Scratch Reusable ao buffers, released at map change.
+Quake/vr/vr_audio_io.cpp|bandLimitTables Cache Filter coefficients are shared by all sources in the mixer.
+Quake/vr/vr_audio_io.cpp|bandLimitScratch Scratch Reusable spatial audio band-limiting buffers, released at map change.
+Quake/vr/vr_avatar.cpp|posedMeshScratch Scratch Reusable avatar posed mesh buffers, released at map change.
+Quake/vr/vr_axestick.cpp|cache Cache Model shape data is independent of the held instance.
+Quake/vr/vr_axestick.cpp|axestickScratch Scratch Reusable axe stick buffers, released at map change.
+Quake/vr/vr_beastarmour.cpp|clientRagScratch Scratch Reusable beast armour client ragdolls buffers, released at map change.
+Quake/vr/vr_blowline.cpp|chains Cache Frame chains describe model animation.
+Quake/vr/vr_blowline.cpp|known Cache Known model lookup belongs to the installed game.
+Quake/vr/vr_bodycal.cpp|readouts Scratch Reusable bodycal readouts buffers, released at map change.
+Quake/vr/vr_box3d_climb.cpp|climbShapes Cache Climb shapes refer to bodies in the current physics scene.
+Quake/vr/vr_box3d_hands.cpp|sweepScratch Scratch Reusable sweepReach buffers, released at map change.
+Quake/vr/vr_box3d_api.cpp|scratch Scratch Reusable box3d buffers, released at map change.
+Quake/vr/vr_brainjiggle.cpp|cache Cache Each entity pointer has separate spring motion.
+Quake/vr/vr_brushes.cpp|bakeScratch Scratch Reusable brush bakes buffers, released at map change.
+Quake/vr/vr_bttrails.cpp|bttrailsScratch Scratch Reusable bttrails buffers, released at map change.
+Quake/vr/vr_builtins.cpp|pullSearch Scratch Reusable force-grab search buffers, released at map change.
+Quake/vr/vr_builtins_held.inc|unseenScratch Scratch Reusable unseenfar buffers, released at map change.
+Quake/vr/vr_bullettime.cpp|bullettimeScratch Scratch Reusable bullet time buffers, released at map change.
+Quake/vr/vr_cellcord.cpp|cellcordScratch Scratch Reusable cellcord buffers, released at map change.
+Quake/vr/vr_chainsaw.cpp|chainsawScratch Scratch Reusable chainsaw buffers, released at map change.
+Quake/vr/vr_checklist.cpp|checklistState Cache The developer checklist follows the installation.
+Quake/vr/vr_cleanskins.cpp|cache Cache Cleaned skins belong to loaded models.
+Quake/vr/vr_climb.cpp|scratch Scratch Reusable climb buffers, released at map change.
+Quake/vr/vr_climbrope.cpp|scratch Scratch Reusable climbrope buffers, released at map change.
+Quake/vr/vr_climbrope_touch.inc|touchScratch Scratch Reusable climbrope touch buffers, released at map change.
+Quake/vr/vr_climbrope_view.cpp|scratch Scratch Reusable climbrope.view buffers, released at map change.
+Quake/vr/vr_cmdtoken.cpp|readouts Scratch Reusable cmd token buffers, released at map change.
+Quake/vr/vr_coil.cpp|coilScratch Scratch Reusable coil buffers, released at map change.
+Quake/vr/vr_crates.cpp|kept Cache Generation plans are shared for an installed game.
+Quake/vr/vr_crates.cpp|sightCache Cache Visibility data belongs to the map.
+Quake/vr/vr_debris.cpp|kept Cache Generation plans are shared for an installed game.
+Quake/vr/vr_debris.cpp|cache Cache Shared debris data follows world and game resources.
+Quake/vr/vr_debris.cpp|debrisScratch Scratch Reusable debris buffers, released at map change.
+Quake/vr/vr_decals.cpp|decalsScratch Scratch Reusable decals buffers, released at map change.
+Quake/vr/vr_dents.cpp|dentsState Cache Deformations are associated with bodies in the scene.
+Quake/vr/vr_disarmhull.cpp|makeScratch Scratch Reusable disarm hulls buffers, released at map change.
+Quake/vr/vr_dlightmap.cpp|written Cache Dirty lighting blocks belong to the shared map atlas.
+Quake/vr/vr_dlightmap.cpp|dlightmapScratch Scratch Reusable dlightmap buffers, released at map change.
+Quake/vr/vr_drawnpose.cpp|armedMeshes Cache Mesh data describes the posed entity.
+Quake/vr/vr_drawnpose.cpp|unkeyedMesh Scratch Reusable drawn pose unkeyed mesh buffers, released at map change.
+Quake/vr/vr_edictindex.cpp|edictIndex Cache The authoritative index follows the server edict table.
+Quake/vr/vr_emissive.cpp|emissiveScratch Scratch Reusable emissive buffers, released at map change.
+Quake/vr/vr_extmaps.cpp|results Cache Map discovery results belong to the active campaign.
+Quake/vr/vr_findradius.cpp|findradiusTracking Cache Server spatial query tracking follows the edict pool.
+Quake/vr/vr_findradius.cpp|lists Scratch Reusable findradius buffers, released at map change.
+Quake/vr/vr_findradius.cpp|movers Cache The server maintains one moving entity set.
+Quake/vr/vr_findradius.cpp|mayMove Cache Mover lookup accelerates server queries for every player.
+Quake/vr/vr_fireparticles.cpp|emitters Cache Emission state belongs to scene fire sources.
+Quake/vr/vr_flamewobble.cpp|springs Cache A spring is keyed by the flame source.
+Quake/vr/vr_flashlight.cpp|flashlightScratch Scratch Reusable flashlight buffers, released at map change.
+Quake/vr/vr_flatholster.cpp|bodyScratch Scratch Reusable holster menu body buffers, released at map change.
+Quake/vr/vr_foegrab.cpp|foegrabScratch Scratch Reusable foegrab buffers, released at map change.
+Quake/vr/vr_gadget_holo.inc|scratch Scratch Reusable gadget buffers, released at map change.
+Quake/vr/vr_gadget_holo.inc|collectScratch Scratch Reusable gadget messages buffers, released at map change.
+Quake/vr/vr_gadget_visor.inc|visorScratch Scratch Reusable visor buffers, released at map change.
+Quake/vr/vr_gearlights.cpp|gearlightsScratch Scratch Reusable gear lights buffers, released at map change.
+Quake/vr/vr_geomod.cpp|surfTable Cache Surface indices describe the server map.
+Quake/vr/vr_grasp.cpp|kinematicsCache Cache The shared hand rig generation invalidates bone data.
+Quake/vr/vr_handpose.cpp|handposeScratch Scratch Reusable handpose buffers, released at map change.
+Quake/vr/vr_haze.cpp|hazeScratch Scratch Reusable haze buffers, released at map change.
+Quake/vr/vr_held_server.cpp|drawnMeshes Cache Posed meshes describe objects in the authoritative world.
+Quake/vr/vr_held_server.cpp|heldScratch Scratch Reusable held buffers, released at map change.
+Quake/vr/vr_hitmodel.cpp|ragdollScratch Scratch Reusable hit model ragdolls buffers, released at map change.
+Quake/vr/vr_hitmodel.cpp|skinTrees Cache Skinned bounds depend on model geometry.
+Quake/vr/vr_hitmodel.cpp|shapes Cache Collision data follows posed shape inputs.
+Quake/vr/vr_hitmodel.cpp|posedScratch Scratch Reusable hit model posed buffers, released at map change.
+Quake/vr/vr_hitreact.cpp|reacts Cache Reactions are indexed by entity number.
+Quake/vr/vr_hitreact_skin.cpp|clearCache Cache Clearance samples are derived from head geometry.
+Quake/vr/vr_hitreact_skin.cpp|clearScratch Scratch Reusable dazzle head clearance buffers, released at map change.
+Quake/vr/vr_hull.cpp|carved Cache The collision world shares carved hull data.
+Quake/vr/vr_hull.cpp|classCache Cache Monster classification is checked against the edict classname.
+Quake/vr/vr_imgcache.cpp|cache Cache Decoded image resources share one memory budget.
+Quake/vr/vr_kickcancel.cpp|kickCache Cache Per-model entries verify model name and vertex count.
+Quake/vr/vr_kickcancel.cpp|kickcancelScratch Scratch Reusable kick cancel fit buffers, released at map change.
+Quake/vr/vr_ladders_client.cpp|laddersScratch Scratch Reusable ladders buffers, released at map change.
+Quake/vr/vr_ledge_debug.cpp|drawScratch Scratch Reusable ledges draw buffers, released at map change.
+Quake/vr/vr_legsweep.cpp|measureCache Cache Measurements belong to the sampled leg geometry.
+Quake/vr/vr_legsweep_profile.cpp|measureScratch Scratch Reusable leg sweep buffers, released at map change.
+Quake/vr/vr_lighting.cpp|casterScratch Scratch Reusable shadow casters buffers, released at map change.
+Quake/vr/vr_lighting.cpp|shadowScratch Scratch Reusable shadow lights buffers, released at map change.
+Quake/vr/vr_lootbeams.cpp|lootbeamsScratch Scratch Reusable lootbeams buffers, released at map change.
+Quake/vr/vr_magholster.cpp|magholsterScratch Scratch Reusable magholster buffers, released at map change.
+Quake/vr/vr_mapinstall.cpp|current Cache One installer job owns its file buffers across maps.
+Quake/vr/vr_menu.cpp|readouts Scratch Reusable menu readouts buffers, released at map change.
+Quake/vr/vr_menu.cpp|pageTexts Cache The interface shares the page text collection.
+Quake/vr/vr_menu.cpp|menuPages Cache The menu catalog persists across worlds.
+Quake/vr/vr_menu_console.inc|consoleScratch Scratch Reusable menu console rows buffers, released at map change.
+Quake/vr/vr_menuui.cpp|scratch Scratch Reusable menu laser buffers, released at map change.
+Quake/vr/vr_modellight.cpp|lightDirScratch Scratch Reusable model light ahead buffers, released at map change.
+Quake/vr/vr_motion.cpp|readouts Scratch Reusable motion readouts buffers, released at map change.
+Quake/vr/vr_motion_review.cpp|readouts Scratch Reusable review readouts buffers, released at map change.
+Quake/vr/vr_muzzlewisps.cpp|muzzlewispsScratch Scratch Reusable muzzlewisps buffers, released at map change.
+Quake/vr/vr_panel.cpp|panelScratch Scratch Reusable panel buffers, released at map change.
+Quake/vr/vr_particles.cpp|lyingScratch Scratch Reusable particles buffers, released at map change.
+Quake/vr/vr_pbr.cpp|session Cache Companion material resources follow the game directory.
+Quake/vr/vr_permdecals.cpp|permdecalsScratch Scratch Reusable permdecals buffers, released at map change.
+Quake/vr/vr_physics.cpp|physicsScratch Scratch Reusable physics grabs buffers, released at map change.
+Quake/vr/vr_physsound.cpp|physsoundScratch Scratch Reusable physsound buffers, released at map change.
+Quake/vr/vr_portals.cpp|scratch Scratch Reusable portal PVS buffers, released at map change.
+Quake/vr/vr_portals_view.cpp|lightViews Scratch Reusable portal light views buffers, released at map change.
+Quake/vr/vr_ragdoll.cpp|getupPoints Cache Shared get-up samples belong to the current physics world.
+Quake/vr/vr_ragdoll.cpp|drawScratch Scratch Reusable ragdolls drawn buffers, released at map change.
+Quake/vr/vr_ragdoll_diag.cpp|motionPoints Cache One diagnostic run records entity motion.
+Quake/vr/vr_relight.cpp|glowCache Cache Glow maps depend on installed texture files.
+Quake/vr/vr_rigid.cpp|shapes Cache Rigid shapes are derived from model geometry.
+Quake/vr/vr_rigid.cpp|buriedMemos Cache Buried tests memoize scene geometry.
+Quake/vr/vr_rope.cpp|cache Cache Rope mesh resources follow loaded models.
+Quake/vr/vr_rope.cpp|ropeScratch Scratch Reusable rope buffers, released at map change.
+Quake/vr/vr_scenario.cpp|state Cache The scenario runner retains its settings across map transitions.
+Quake/vr/vr_selfcollide.cpp|fitScratch Scratch Reusable self-collision fit buffers, released at map change.
+Quake/vr/vr_setup.cpp|setupScratch Scratch Reusable setup buffers, released at map change.
+Quake/vr/vr_shaderload.cpp|shaderloadScratch Scratch Reusable loadpanel buffers, released at map change.
+Quake/vr/vr_shadows.cpp|floorLines Cache Shadow traces refer to surfaces in the map.
+Quake/vr/vr_shock.cpp|shockScratch Scratch Reusable shock buffers, released at map change.
+Quake/vr/vr_shoulderjoin.cpp|joins Cache Shoulder seams depend on model geometry.
+Quake/vr/vr_skinedge.cpp|cache Cache Skin boundaries are shared model data.
+Quake/vr/vr_skinedge.cpp|skinedgeScratch Scratch Reusable skin edges buffers, released at map change.
+Quake/vr/vr_skinedge.cpp|triScratch Scratch Reusable skin edges triangles buffers, released at map change.
+Quake/vr/vr_smoulder.cpp|smoulderScratch Scratch Reusable smoulder buffers, released at map change.
+Quake/vr/vr_teleport.cpp|ghostScratch Scratch Reusable teleport ghost buffers, released at map change.
+Quake/vr/vr_texmips.cpp|texMipsScratch Scratch Reusable texture mips buffers, released at map change.
+Quake/vr/vr_tips.cpp|tipsScratch Scratch Reusable tips buffers, released at map change.
+Quake/vr/vr_toolgun_icons.cpp|toolgunIconsScratch Scratch Reusable toolgun icons buffers, released at map change.
+Quake/vr/vr_view_diag.cpp|handPartsCache Cache Hand geometry is shared across diagnostic runs.
+Quake/vr/vr_view_hands.cpp|posedSpheresMemo Cache Memo validity compares the complete finger pose and rig generation before reuse.
+Quake/vr/vr_view.cpp|scratch Scratch Reusable view hands buffers, released at map change.
+Quake/vr/vr_weaponfx.cpp|weaponfxScratch Scratch Reusable weaponfx buffers, released at map change.
+Quake/vr/vr_wounds.cpp|woundsScratch Scratch Reusable wounds buffers, released at map change.
+Quake/vr/vr_animsmooth.cpp|smoothDebug Cache Counters are shared across animation diagnostics on one map.
+Quake/vr/vr_animsmooth.cpp|smoothCache Cache Smooth rig data follows the models and game directory.
+Quake/vr/vr_box3d_api.cpp|gunShapes Cache Collision shape data belongs to the loaded model set.
+Quake/vr/vr_hull.cpp|built Cache Map brushes back the collision queries of every actor.
+Quake/vr/vr_hull.cpp|tree Cache One spatial index serves the map.
+Quake/vr/vr_hull.cpp|monsterTrees Cache Monster hull indices are keyed by shape and map.
+Quake/vr/vr_hull.cpp|kept Cache The map cache retains collision data across level changes.
+Quake/vr/vr_ragdoll.cpp|draw Cache Draw data describes ragdolls in the current scene.
+Quake/vr/vr_view.cpp|magShapeCache Cache Magazine geometry follows model and game reloads.

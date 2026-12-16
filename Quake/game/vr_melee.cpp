@@ -1,6 +1,7 @@
 // vr_melee.cpp -- the game code of QuakeC's vr_melee.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_shared_world.hpp"
 #include "decls/vr_melee.h"
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
@@ -18,7 +19,6 @@
 #include "../vr/cvars/vr_cvars_embed.hpp"
 #include "../vr/cvars/vr_cvars_debug.hpp"
 #include "vr/vr_climbrope.hpp" // (momentummelee: a rope's swing carries the blade, climbrope::riding)
-#include "vr/vr_mem.hpp"
 
 namespace
 {
@@ -240,19 +240,13 @@ constexpr int momentumSlots = 32; // (two hands of 16 players)
 // units the blade's grip may move in the world in a frame beyond your body's carry and the hand's own motion (the head's
 // own steps, a smooth turn's arc) before the frame counts as a jump (a teleport, a snap turn): VR_Melee_Track
 constexpr float momentumJumpSlack = 8.0f;
-MomentumBlow momentumBlows[momentumSlots];
-MomentumBlow momentumLatest; // (the last blow landed by momentum, any hand: the live test's, VR_Melee_MomentumLatest)
-bool momentumLog = false; // (the momentum test's: each carried decision printed, as with developer 2)
-
-// (gemrev 2.10) The blows are times on the server's clock: a new map or a loaded game (vr_mem.hpp's ServerWorld)
-// forgets them, or a past map's later time read as a blow since (VR_Melee_MomentumLatest) and outlived new ones.
-void forgetMomentum ()
+struct MomentumHistory
 {
-	for (MomentumBlow& m : momentumBlows)
-		m = MomentumBlow {};
-	momentumLatest = MomentumBlow {};
-}
-qvr::mem::Reset momentumReset {"melee", qvr::mem::ResetEvent::ServerWorld, qvr::mem::ResetPhase::State, &forgetMomentum};
+	MomentumBlow blows[momentumSlots] {};
+	MomentumBlow latest; // live test sample across all hands
+	bool log = false;
+};
+qvr::seat::SharedWorld<MomentumHistory, qvr::seat::Replication::Authoritative> momentumHistory {"melee"};
 
 // momentummelee: the body's world velocity that carries the blade: yours and a lift's (VR_Reload_CarrierVel), plus the
 // swing of a rope you ride (the climb moves your body by its origin with no velocity: the rope's at your lowest hand,
@@ -271,9 +265,9 @@ void momentumKeep (const game::Ent b, const glm::vec3 vel)
 {
 	const float now = game::glob<QG_VIEW> ().time;
 	if (qbi::vlen (vel) > 0.0f)
-		momentumLatest = MomentumBlow {b.ofs (), now, vel};
+		momentumHistory.get ().latest = MomentumBlow {b.ofs (), now, vel};
 	MomentumBlow* slot = nullptr;
-	for (MomentumBlow& m : momentumBlows)
+	for (MomentumBlow& m : momentumHistory.get ().blows)
 	{
 		if (m.blow == b.ofs ())
 		{
@@ -293,7 +287,7 @@ namespace qc
 glm::vec3 VR_Melee_MomentumOf (Ent b)
 {
 	const float now = game::glob<QG_VIEW> ().time;
-	for (const MomentumBlow& m : momentumBlows)
+	for (const MomentumBlow& m : momentumHistory.get ().blows)
 	{
 		if (m.blow == b.ofs () && m.time == now)
 			return m.vel;
@@ -305,12 +299,12 @@ glm::vec3 VR_Melee_MomentumOf (Ent b)
 // none): the live momentum test's contact speed (vr_momentum_test.cpp, vr_systems_test 95).
 glm::vec3 VR_Melee_MomentumLatest (float xSince)
 {
-	return momentumLatest.time >= xSince ? momentumLatest.vel : glm::vec3 (0.0f);
+	return momentumHistory.get ().latest.time >= xSince ? momentumHistory.get ().latest.vel : glm::vec3 (0.0f);
 }
 
 void VR_Melee_MomentumLog (float xOn)
 {
-	momentumLog = xOn != 0.0f;
+	momentumHistory.get ().log = xOn != 0.0f;
 }
 
 // vr_melee.qc:1262
@@ -6737,7 +6731,7 @@ float VR_Melee_DecideOn (Ent self, float xHand, Ent b, float xI, float xKind, En
 	const bool momentum = floorU > 0.0f && relSpeed >= floorU;
 	// vr_mbody_dmg = play * max(0, cvar_hget(cvarh_vr_melee_body_damage));
 	G->vr_mbody_dmg = momentum ? add : play * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_melee_body_damage));
-	if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f || momentumLog)
+	if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f || momentumHistory.get ().log)
 	{
 		Con_Printf ("melee momentum: hand %g at %s: relative %.0f u/s (%.1f m/s, %.1f towards), floor %.0f: %s\n",
 		            static_cast<double> (xHand),

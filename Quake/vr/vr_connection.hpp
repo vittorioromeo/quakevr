@@ -34,4 +34,33 @@ public:
         return entries_[slot];
     }
 };
+
+// Input edges, timestamps and entity links expire on map changes and save loads,
+// even for clients that stay connected. The normal slot reset still handles reuse.
+template <class T, Replication policy>
+class PerMapConnection final
+{
+    PerConnection<T, policy> slots_;
+    mem::Reset               world_;
+
+public:
+    explicit PerMapConnection(const char* name) :
+        slots_(name),
+        world_(name,
+               mem::ResetEvent::ServerWorld,
+               mem::ResetPhase::State,
+               &slots_,
+               [](void* owner)
+    {
+        auto& slots = *static_cast<PerConnection<T, policy>*>(owner);
+        for (int i = 0; i < MAX_SCOREBOARD; ++i)
+            mem::reconstruct(slots.get(i));
+    })
+    {
+    }
+    [[nodiscard]] T& get(int slot)
+    {
+        return slots_.get(slot);
+    }
+};
 } // namespace qvr::seat

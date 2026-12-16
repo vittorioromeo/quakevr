@@ -307,18 +307,18 @@ void armedArmour(edict_t* player, edict_t* e, const ArmourChoice& ac)
     float* const hold  = beast ? progs::bindings().arHoldRoll : nullptr;
     const float  held  = hold ? za::exchange(*hold, 1.f) : 0.f;
     // (altammo) An armed one: the page's Alt Ammo, read by QC as its spawn arms it (on: loaded with it; off: no roll).
-    agaltammo::toolgunForce = sel.armed ? (ac.altAmmo ? 1 : 0) : -1;
-    edict_t* e              = box3d::spawnClass(sel.classname,
-                                                origin,
-                                                angles,
-                                                sel.setModel ? sel.model : nullptr,
-                                                sel.key[0] ? sel.key : nullptr,
-                                                sel.value,
-                                                false,
-                                                sel.weaponFlags,
-                                                sel.key2[0] ? sel.key2 : nullptr,
-                                                sel.value2);
-    agaltammo::toolgunForce = -1;
+    agaltammo::toolgunForce() = sel.armed ? (ac.altAmmo ? 1 : 0) : -1;
+    edict_t* e                = box3d::spawnClass(sel.classname,
+                                                  origin,
+                                                  angles,
+                                                  sel.setModel ? sel.model : nullptr,
+                                                  sel.key[0] ? sel.key : nullptr,
+                                                  sel.value,
+                                                  false,
+                                                  sel.weaponFlags,
+                                                  sel.key2[0] ? sel.key2 : nullptr,
+                                                  sel.value2);
+    agaltammo::toolgunForce() = -1;
     if (hold)
     {
         *hold = held;

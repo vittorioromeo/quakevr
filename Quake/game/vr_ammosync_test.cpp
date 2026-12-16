@@ -203,8 +203,8 @@ void VR_AGAS_Frame ()
 		{
 			as.reloadMode = bi::cvar (Str (PR_SetEngineString ("vr_reload_mode")));
 			as.rearm = bi::cvar (Str (PR_SetEngineString ("vr_agrunt_rearm")));
-			as.spurned0 = agAmmoSyncStats.spurned;
-			as.reloadFirst0 = agAmmoSyncStats.reloadFirst;
+			as.spurned0 = agAmmoSyncStats ().spurned;
+			as.reloadFirst0 = agAmmoSyncStats ().reloadFirst;
 			Con_Printf ("ammosync: %s\n",
 			            as.other ? "a second player: the MP cases 7-8 too"
 			                     : "no second player: cases 0-6 (mp_test.py ammosync runs 7-8)");
@@ -484,7 +484,7 @@ void VR_AGAS_Frame ()
 			          again,
 			          w ? "yes" : "NO",
 			          w ? E (E (w)->weaponinst)->wi_clip : -1.0f,
-			          agAmmoSyncStats.spurned - as.spurned0);
+			          agAmmoSyncStats ().spurned - as.spurned0);
 			Check (as.gone >= 0.0f && as.gone < 1.5f && as.shots == 0.0f && again == 0 && w &&
 			           E (E (w)->weaponinst)->wi_clip == 0.0f,
 			       what);

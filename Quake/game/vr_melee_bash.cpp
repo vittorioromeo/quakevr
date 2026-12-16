@@ -1,6 +1,7 @@
 // vr_melee_bash.cpp -- the game code of QuakeC's vr_melee_bash.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_shared_world.hpp"
 #include "game_consts.h"
 #include "decls/vr_melee.h"
 #include "decls/vr_armedgrunt.h"
@@ -98,7 +99,7 @@ constexpr int VR_Melee_Landed = 1284;
 constexpr int VR_Melee_WallMark = 1285;
 } // namespace fnum
 // stomp3: VR_FlatStomp's foot hit under way (VR_FlatKick_Melee then leaves the sound to the stomp's material).
-bool flatStompHit = false;
+qvr::seat::SharedWorld<bool, qvr::seat::Replication::Authoritative> flatStompHit {"stomp contact"};
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
 {
@@ -1939,13 +1940,13 @@ float VR_FlatKick_Melee (int xEnt, glm::vec3 xAt, glm::vec3 xFwd, float xDmg)
 	// kicks (his words 2026-12-03: "Like shoving, frontal kicks on enemies should not cause bleeding wounds and blood
 	// fountains ... Stomping, however, should still cause bleeding"): the front kick and the jump kick a blunt hit that
 	// draws no blood (hit_nobleed: no wound, no blood stream, no blood splash); a stomp's still bleeds.
-	const bool bloodless = !flatStompHit;
+	const bool bloodless = !flatStompHit.get ();
 	if (bloodless)
 	{
 		G->hit_nobleed = G->TRUE_;
 	}
 	const float chan = G->QVR_HS_RIGHT_UPPER_HOLSTER_; // (the off hand's channel: the kick's blow is the off hand's shove)
-	if (!flatStompHit) // (stomp3: a stomp's sound is its material's, VR_FlatStomp's physsound::stomp)
+	if (!flatStompHit.get ()) // (stomp3: a stomp's sound is its material's, VR_FlatStomp's physsound::stomp)
 	{
 		const game::Str snd = qc::VR_Melee_HitSoundOn (game::self (), Ent (xEnt), qstr::fisthit_wav, G->cVR_OffHand);
 		qc::VR_SoundVaried (G->self, chan, Str (snd), 1.0f, G->TRUE_);
@@ -3935,9 +3936,9 @@ void VR_FlatStomp ()
 	}
 	if (E (e)->takedamage != 0.0f)
 	{
-		flatStompHit = true;
+		flatStompHit.get () = true;
 		qc::VR_FlatKick_Melee (e, s.at, glm::vec3 (0.0f, 0.0f, -1.0f), r.asked);
-		flatStompHit = false;
+		flatStompHit.get () = false;
 	}
 	r.damage = ed->free ? healthWas : healthWas - E (e)->health;
 	// stomp3 ("The stomp should also impart some physics velocity to the stomped ragdoll/prop. I would prefer the foot to

@@ -18,7 +18,7 @@
 // Usage: qvr_checks statics [files or folders...]   (default: Quake/vr; exit 1 and the sites when any is found)
 //
 // seat_state (the same scanner; docs/vr-port/SPLITSCREEN.md, "The seat_state check"): fails on a new mutable
-// file-scope variable in client-side code (Quake/vr and the engine's own Quake/*.c, *.h, *.cpp; vendored code left
+// file-scope variable in VR, game and native engine sources (generated game views and vendored code left
 // out). Legacy declarations and ambient reads are frozen in seat_state_legacy.txt. Comments grant no exemptions.
 // Shared state requires a classified type and a review in seat_state_allowlist.txt. --tighten only removes debt.
 #include "common.hpp"
@@ -374,23 +374,26 @@ struct FileScopeDecl
 {
     za::Vector<za::StringView> toks;
     int                        nameLine = 0;
-    enum class Storage
-    {
-        Raw,
-        PerSeat,
-        PerConnection,
-        SharedWorld,
-        ReplicatedMap,
-        AssetCache,
-        Process,
-        Device,
-        JobSite,
-        ThreadLocal,
-        LocalSink,
-        DebugOnly
-    } storage = Storage::Raw;
-    za::Vector<za::String> names; // the mutable variables it defines (mutableNames)
+    za::StringView             storage; // points only at literals below, never the temporary source tokens
+    za::Vector<za::String>     names;   // the mutable variables it defines (mutableNames)
 };
+
+// The exact outer wrapper is also its inventory tag. Keep the two namespaces distinct.
+za::StringView wrapper(za::StringView space, za::StringView type)
+{
+    constexpr za::Array<za::StringView, 6> seatTypes =
+        {"PerSeat", "PerConnection", "PerMapConnection", "SharedWorld", "LocalSink", "DebugOnly"};
+    constexpr za::Array<za::StringView, 6> memTypes = {"ReplicatedMap", "AssetCache", "Process", "Device", "Scratch", "Cache"};
+    if (space == "seat")
+        for (auto name : seatTypes)
+            if (name == type)
+                return name;
+    if (space == "mem")
+        for (auto name : memTypes)
+            if (name == type)
+                return name;
+    return {};
+}
 
 struct Scan
 {
@@ -557,7 +560,7 @@ za::Vector<za::StringView> mutableNames(const za::Vector<za::StringView>& t)
 
 // Count ambient access separately per kind and source. Loop keys also include the header, so removing one
 // player loop cannot buy a different one. Ignore strings, comments and formatting as elsewhere in scan().
-void seatAccesses(Scan& result, const za::Vector<Tok>& toks)
+void seatAccesses(Scan& result, const za::Vector<Tok>& toks, bool game)
 {
     const auto at = [&](za::SizeT i) { return i < toks.size() ? toks[i].t : za::StringView{}; };
     // A cached player bound still enumerates players. Track direct local
@@ -587,10 +590,13 @@ void seatAccesses(Scan& result, const za::Vector<Tok>& toks)
             ++result.accesses[fmt("seat::{}", t)];
         if (at(i + 1) == "::" && at(i + 2) == "view" && dispatchAliases.contains(za::String{t}))
             ++result.accesses["Dispatch::view"];
-        if (!memberAccess &&
-            (t == "cls" || t == "qcvm" || t == "playerEdict" || t == "seatPlayer" || t == "cl" || t == "cl_entities" ||
-             t == "r_refdef" || t == "sv" || t == "cl_seat" || t == "currentCtx" || t == "cl_visedicts" ||
-             t == "cl_numvisedicts" || t == "SV_Move" || (t == "localPlayer" && at(i + 1) == "(")))
+        // Game functions execute inside the server VM. Its globals and the server world are
+        // their inputs. Game code also uses cls for class names, never for the client singleton.
+        const bool engineState = !game && (t == "sv" || t == "qcvm" || t == "cls");
+        if (!memberAccess && (engineState || (t == "cls" && (at(i + 1) == "." || at(i + 1) == "->")) ||
+                              t == "playerEdict" || t == "seatPlayer" || t == "cl" || t == "cl_entities" ||
+                              t == "r_refdef" || t == "cl_seat" || t == "currentCtx" || t == "cl_visedicts" ||
+                              t == "cl_numvisedicts" || t == "SV_Move" || (t == "localPlayer" && at(i + 1) == "(")))
             ++result.accesses[za::String{t}];
         // Offline storage visits are for resource management, never view selection.
         if (memberAccess && t == "forEachStored")
@@ -671,7 +677,7 @@ void seatAccesses(Scan& result, const za::Vector<Tok>& toks)
     }
 }
 
-Scan scan(const fs::path& path, bool seats = false)
+Scan scan(const fs::path& path, bool seats = false, bool game = false)
 {
     const za::String raw   = readText(path);
     const auto       lines = splitLines(raw);
@@ -684,7 +690,7 @@ Scan scan(const fs::path& path, bool seats = false)
     stack.pushBack({Kind::ns, 0, 0, false});
     Scan result;
     if (seats)
-        seatAccesses(result, toks);
+        seatAccesses(result, toks, game);
     if (seats)
     {
         // Object-like macros can hide complete definitions from the normal
@@ -712,6 +718,33 @@ Scan scan(const fs::path& path, bool seats = false)
             result.fileScope.pushBack(ZA_MOVE(decl));
         }
     }
+    // Only the positive branch of an explicit test guard can own a reviewed test fixture.
+    Set<int> fixtureLines;
+    if (game && endsWith(genericStr(path.filename()), "_test.cpp"))
+    {
+        int depth = 0, guard = 0, line = 0;
+        for (auto source : lines)
+        {
+            ++line;
+            source = trim(source);
+            if (startsWith(source, "#if"))
+            {
+                ++depth;
+                if (!guard && source == "#ifdef QVR_TESTS")
+                    guard = depth;
+            }
+            else if (startsWith(source, "#endif"))
+            {
+                if (guard == depth)
+                    guard = 0;
+                --depth;
+            }
+            else if (guard == depth && (startsWith(source, "#else") || startsWith(source, "#elif")))
+                guard = 0;
+            else if (guard)
+                fixtureLines.insert(line);
+        }
+    }
     za::Vector<Found>&         found = result.statics;
     za::SizeT                  start = 0; // the first token of the current statement or declaration
     int                        paren = 0;
@@ -734,8 +767,11 @@ Scan scan(const fs::path& path, bool seats = false)
         }
         else if (t == "{")
         {
+            // After a comma in an aggregate a braced row is another initializer. Avoid
+            // copying the entire prefix per row of the large VM tables (quadratic).
             head.clear();
-            for (za::SizeT k = start; k < i; ++k)
+            const bool row = stack.back().kind == Kind::init && i > start && toks[i - 1].t == ",";
+            for (za::SizeT k = row ? i : start; k < i; ++k)
             {
                 head.pushBack(toks[k].t);
             }
@@ -844,9 +880,7 @@ Scan scan(const fs::path& path, bool seats = false)
                 if (pos + 1 < dt.size() && dt[pos] == "qvr" && dt[pos + 1] == "::")
                     pos += 2;
                 if (pos + 3 < dt.size() && dt[pos + 1] == "::" && dt[pos + 3] == "<" &&
-                    (dt[pos] == "seat" ||
-                     (dt[pos] == "mem" && (dt[pos + 2] == "ReplicatedMap" || dt[pos + 2] == "AssetCache" ||
-                                           dt[pos + 2] == "Process" || dt[pos + 2] == "Device"))))
+                    (dt[pos] == "seat" || dt[pos] == "mem"))
                 {
                     // Skip the balanced template argument list and reject pointers/references to wrappers.
                     int       tdepth = 0;
@@ -882,26 +916,8 @@ Scan scan(const fs::path& path, bool seats = false)
                         else if (x == ")" || x == "]" || x == "}")
                             ddepth = ddepth > 0 ? ddepth - 1 : 0;
                     }
-                    if (!indirect)
-                    {
-                        using Storage   = FileScopeDecl::Storage;
-                        const auto type = dt[pos + 2];
-                        if (dt[pos] == "mem")
-                            d.storage = type == "ReplicatedMap" ? Storage::ReplicatedMap
-                                        : type == "Process"     ? Storage::Process
-                                        : type == "Device"      ? Storage::Device
-                                                                : Storage::AssetCache;
-                        if (type == "PerSeat")
-                            d.storage = Storage::PerSeat;
-                        if (type == "PerConnection")
-                            d.storage = Storage::PerConnection;
-                        if (type == "LocalSink")
-                            d.storage = Storage::LocalSink;
-                        if (type == "SharedWorld")
-                            d.storage = Storage::SharedWorld;
-                        if (type == "DebugOnly")
-                            d.storage = Storage::DebugOnly;
-                    }
+                    if (!indirect && after < dt.size() && isIdent(dt[after]))
+                        d.storage = wrapper(dt[pos], dt[pos + 2]);
                 }
                 if (member && !contains(dt, "inline") && !contains(dt, "=") && !contains(dt, "{"))
                     d.toks.clear(); // out of line definition is scanned separately
@@ -911,15 +927,24 @@ Scan scan(const fs::path& path, bool seats = false)
                         found.pushBack({d.nameLine, za::String{n}});
                     d.names.pushBack(za::String{n}); // judged here: the tokens view this function's text
                 }
-                // A direct jobs::Site owns atomic worker counters only. Require a reviewed name,
-                // just like assets. Pointers, references and nested types remain ordinary state.
-                if (pos + 4 < dt.size() && dt[pos] == "jobs" && dt[pos + 1] == "::" && dt[pos + 2] == "Site" &&
-                    d.names.size() == 1 && dt[pos + 3] == d.names[0] && dt[pos + 4] == "{")
-                    d.storage = FileScopeDecl::Storage::JobSite;
+                // Direct registrations hold worker counters or reset callbacks. Require a review
+                // for each. Pointers, references and nested types remain ordinary state.
+                if (pos + 4 < dt.size() && dt[pos + 1] == "::" && d.names.size() == 1 && dt[pos + 3] == d.names[0] &&
+                    dt[pos + 4] == "{")
+                {
+                    if (dt[pos] == "jobs" && dt[pos + 2] == "Site")
+                        d.storage = "jobs::Site";
+                    if (dt[pos] == "mem" && dt[pos + 2] == "ServerCounter")
+                        d.storage = "ServerCounter";
+                    if (dt[pos] == "mem" && dt[pos + 2] == "Reset")
+                        d.storage = "mem::Reset";
+                }
                 // Engine worker scratch and profiler counters are per-thread, never per player.
                 // Keep requiring a review for every name including comma-separated declarations.
                 if (pos < dt.size() && dt[pos] == "thread_local")
-                    d.storage = FileScopeDecl::Storage::ThreadLocal;
+                    d.storage = "thread_local";
+                if (d.storage.empty() && fixtureLines.contains(d.nameLine))
+                    d.storage = "TestFixture";
                 d.toks.clear();
                 result.fileScope.pushBack(ZA_MOVE(d));
             }
@@ -1164,9 +1189,12 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
         return 1;
     }
     const bool tighten = has(args, za::StringView{"--tighten"});
-    // The client-side code: Quake/vr (its external/ left out) and the engine's own top-level sources (the vendored
-    // ones left out).
-    za::Vector<fs::path>                   files    = treeFiles(ctx.tree / "Quake" / "vr");
+    // Include gameplay implementations. Generated gview headers describe the VM layout.
+    za::Vector<fs::path> files = treeFiles(ctx.tree / "Quake" / "vr");
+    const auto           game  = ctx.tree / "Quake" / "game";
+    for (auto& p : treeFiles(game))
+        if (!startsWith(relPosix(p, game), "gview/"))
+            files.pushBack(ZA_MOVE(p));
     constexpr za::Array<za::StringView, 4> vendored = {"lodepng.c", "miniz.c", "strlcat.c", "strlcpy.c"};
     for (auto& p : listFiles(ctx.tree / "Quake", {".c", ".h", ".cpp"}, false))
     {
@@ -1221,50 +1249,39 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
     int        problems      = 0;
     for (const auto& path : files)
     {
-        const auto           rel    = relPosix(path, ctx.tree);
-        const auto           source = scan(path, startsWith(rel, "Quake/vr/"));
+        const auto           rel      = relPosix(path, ctx.tree);
+        const bool           gameplay = startsWith(rel, "Quake/game/");
+        const auto           source   = scan(path, startsWith(rel, "Quake/vr/") || gameplay, gameplay);
         Map<za::String, int> counts;
         for (const auto& d : source.fileScope)
         {
-            using Storage = FileScopeDecl::Storage;
-            if (d.storage == Storage::PerSeat || d.storage == Storage::DebugOnly)
+            if (d.storage == "PerSeat" || d.storage == "DebugOnly")
                 continue;
             for (const auto& name : d.names)
             {
                 auto key = fmt("{}|{}", rel, name);
-                if (d.storage == Storage::Process && !processModules.contains(rel))
+                if (d.storage == "Process" && !processModules.contains(rel))
                 {
                     out.line("{}:{}: {} requires a shared process module", rel, d.nameLine, key);
                     ++problems;
                     continue;
                 }
-                if (d.storage == Storage::ReplicatedMap && !replicatedMaps.contains(rel))
+                if (d.storage == "ReplicatedMap" && !replicatedMaps.contains(rel))
                 {
                     out.line("{}:{}: {} requires a shared replicated module", rel, d.nameLine, key);
                     ++problems;
                     continue;
                 }
-                if (d.storage == Storage::Device && !clientModules.contains(rel))
+                if (d.storage == "Device" && !clientModules.contains(rel))
                 {
                     out.line("{}:{}: {} requires a client module", rel, d.nameLine, key);
                     ++problems;
                     continue;
                 }
-                if (d.storage == Storage::ReplicatedMap || d.storage == Storage::Device ||
-                    d.storage == Storage::Process || d.storage == Storage::SharedWorld ||
-                    d.storage == Storage::PerConnection || d.storage == Storage::AssetCache ||
-                    d.storage == Storage::JobSite || d.storage == Storage::LocalSink || d.storage == Storage::ThreadLocal)
+                if (!d.storage.empty())
                 {
-                    const char* kind   = d.storage == Storage::ReplicatedMap ? "ReplicatedMap"
-                                         : d.storage == Storage::Device      ? "Device"
-                                         : d.storage == Storage::Process     ? "Process"
-                                         : d.storage == Storage::LocalSink   ? "LocalSink"
-                                         : d.storage == Storage::ThreadLocal ? "thread_local"
-                                         : d.storage == Storage::JobSite     ? "jobs::Site"
-                                         : d.storage == Storage::AssetCache  ? "AssetCache"
-                                         : d.storage == Storage::SharedWorld ? "SharedWorld"
-                                                                             : "PerConnection";
-                    const auto  review = reviews.find(key);
+                    const auto kind   = d.storage;
+                    const auto review = reviews.find(key);
                     if (review == reviews.end() || review->second != kind)
                     {
                         out.line("{}:{}: review {} {} in seat_state_allowlist.txt", rel, d.nameLine, kind, key);

@@ -3,8 +3,8 @@
 // vr_box3d_internal.hpp -- what the parts of vr_box3d.cpp share (the rigid bodies in Box3D: see vr_box3d.cpp's
 // comment). Internal: included by vr_box3d*.cpp alone. What was one file's anonymous namespace and more than one
 // part uses is namespace box3d::detail (the world, its slots and categories, the helpers): its types and variables
-// here (each variable one object: inline), its functions declared here and defined in the part that owns them.
-// What one part alone uses stays in that part's anonymous namespace.
+// here (shared variables are inline or declared extern), its functions declared here and defined in the part that owns
+// them. What one part alone uses stays in that part's anonymous namespace.
 //
 // The parts: vr_box3d.cpp (the world: helpers, step tasks, settings, building and destroying it, tool joints),
 // _mesh (world mesh, hulls), _props, _corpses, _ragdoll, _knockdown, _ragparts (cuts, grabs, limbs),
@@ -118,7 +118,7 @@ struct Box3dScratch
         return qvr::mem::list(propVerts, actorVerts, corners, carried, pushContacts, palmPatch, fistPatch, magVerts, braceContacts, propHullsGone);
     }
 };
-inline mem::Scratch<Box3dScratch> scratch{"box3d"};
+extern mem::Scratch<Box3dScratch> scratch;
 
 // Collision categories: props collide with everything; the rest only with props.
 constexpr za::U64 catWorld       = 1;
@@ -532,7 +532,7 @@ struct GunShapeCache
         return mem::list(entries, pieceEnds, points);
     }
 };
-inline mem::Cache<GunShapeCache> gunShapes{"box3d gun shapes", mem::GameDirChange | mem::ModelReload};
+extern mem::Cache<GunShapeCache> gunShapes;
 
 // A prop's hardest hit in a frame, for its .vr_impact (an explosive box dropped or thrown).
 struct Shock

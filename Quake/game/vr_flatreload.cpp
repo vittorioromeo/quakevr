@@ -1,6 +1,7 @@
 // vr_flatreload.cpp -- the game code of QuakeC's vr_flatreload.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_connection.hpp"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_carry.h"
@@ -148,27 +149,30 @@ namespace
 // testdebt3: each player's fire button let go since his procedural reload began, a hand each (the off 0, the main 1):
 // a trigger held on from before on an empty clip (the auto reload's) never cancels it; a fresh press (a dry click) does.
 // (Input state, not saved: a loaded game's reads held, the safe side.)
-constexpr int prlFireSlots = 256;
-bool prlFireUps[prlFireSlots][2];
+struct ReloadInput
+{
+	bool released[2] {};
+};
+qvr::seat::PerMapConnection<ReloadInput, qvr::seat::Replication::Authoritative> prlFireUps {"reload input"};
 
 int prlFireSlot (const Ent& p)
 {
 	const int n = NUM_FOR_EDICT (p.ed ());
-	return n > 0 && n < prlFireSlots ? n : -1;
+	return n > 0 && n <= MAX_SCOREBOARD ? n - 1 : -1;
 }
 
 void prlFireUpSet (const Ent& p, float xHand, bool up)
 {
 	if (const int n = prlFireSlot (p); n >= 0)
 	{
-		prlFireUps[n][xHand == 1.0f ? 1 : 0] = up; // (cVR_MainHand: 1)
+		prlFireUps.get (n).released[xHand == 1.0f ? 1 : 0] = up; // (cVR_MainHand: 1)
 	}
 }
 
 bool prlFireUp (const Ent& p, float xHand)
 {
 	const int n = prlFireSlot (p);
-	return n < 0 || prlFireUps[n][xHand == 1.0f ? 1 : 0];
+	return n < 0 || prlFireUps.get (n).released[xHand == 1.0f ? 1 : 0];
 }
 } // namespace
 

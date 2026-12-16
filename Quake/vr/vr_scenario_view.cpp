@@ -1,5 +1,6 @@
 #include "vr_scenario_view.hpp"
 #include "vr_scenario.hpp"
+#include "vr_checklist.hpp"
 #include "client.h"
 #include "keys_seat.h"
 #include "keys.h"
@@ -11,13 +12,11 @@
 #include "console.h"
 namespace qvr::scenario
 {
-void frame()
+namespace
 {
-    update(cls.state == ca_connected, cls.signon == SIGNONS);
-}
-void showHint(const za::String& text, float seconds, bool initial)
+void showHint(const char* text, float seconds, bool initial)
 {
-    if (text.empty() || (!initial && key_dest != key_game))
+    if (!text[0] || (!initial && key_dest != key_game))
         return;
     if (vrActive())
     {
@@ -25,7 +24,7 @@ void showHint(const za::String& text, float seconds, bool initial)
             setup::drawViewText(text, 0.35f);
     }
     else if (initial || SCR_SeatHud()->centertime_off <= 0.f)
-        SCR_CenterPrintFor(text.cStr(), seconds);
+        SCR_CenterPrintFor(text, seconds);
 }
 int validateSelection(int (*findEntry)(const char*))
 {
@@ -52,5 +51,31 @@ int validateSelection(int (*findEntry)(const char*))
 
     Con_Printf("SCNSEL|%d entries found while selected|%d not\n", lookups - lost, lost);
     return lost ? 1 : 0;
+}
+} // namespace
+void frame()
+{
+    update(cls.state == ca_connected, cls.signon == SIGNONS, showHint);
+}
+Validation validateView(int (*findEntry)(const char*), bool (*exists)(const char*))
+{
+    const int bad = validateSelection(findEntry);
+    checklist::refresh(true);
+    int tags = 0, missing = 0;
+    for (int i = 0; i < checklist::itemCount(); i++)
+    {
+        const char* id = checklist::scenario(i);
+        if (!*id)
+        {
+            continue;
+        }
+        tags++;
+        if (!exists(id))
+        {
+            missing++;
+            Con_Printf("SCNERR|%s|0|checklist item %d's tag: no file scenarios/%s.txt\n", id, i, id);
+        }
+    }
+    return {bad, tags, missing};
 }
 } // namespace qvr::scenario
