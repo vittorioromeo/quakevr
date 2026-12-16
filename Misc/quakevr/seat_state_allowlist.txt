@@ -3,6 +3,7 @@ Quake/vr/vr_box3d_bladebody.cpp|bladeWindows SharedWorld Server edict windows be
 Quake/vr/vr_burn_server.cpp|fireHistory SharedWorld Server vegetation heat is shared by all players in one world.
 Quake/vr/vr_meleeroom_server.cpp|room SharedWorld One practice enemy and selection sequence belong to the server map shared by all players.
 Quake/vr/vr_map_resources_server.cpp|replica SharedWorld All local views share the renderer map and protocol, published by the primary connection.
+Quake/vr/vr_moveguard.cpp|slots PerConnection Movement counters and room-scale budgets expire on disconnect.
 Quake/vr/vr_clientprefs_server.cpp|received PerConnection Incoming preferences and partial rig data live with the server connection, across maps.
 Quake/vr/vr_serverrules_server.cpp|broadcast SharedWorld All connected players receive changes from one map-wide rule baseline.
 Quake/vr/vr_heldpose_server.cpp|poses PerConnection Drawn hand poses and pending holster input last for one server connection.
@@ -158,3 +159,11 @@ Quake/vr/vr_agpose_server.cpp|diagnostics SharedWorld The server measures the se
 Quake/vr/vr_meleetell.cpp|observation SharedWorld The current studio subject and fit belong to the live server world.
 Quake/vr/vr_melee_motion.cpp|tuning Process The shared motion tables and their editor tempo apply to all actors.
 Quake/vr/vr_flatkick_server.cpp|blow SharedWorld The server processes one synchronous contact and keeps its most recent report only in this world.
+Quake/vr/vr_server.cpp|avatarsSent PerConnection The last broadcast pose belongs to the player and is reset on world changes.
+Quake/vr/vr_server.cpp|backlogs PerConnection Queued messages are discarded when the recipient leaves.
+Quake/vr/vr_server.cpp|clientBits PerConnection Button edges and move counts stay with the connection across maps.
+Quake/vr/vr_server.cpp|clientMoves PerConnection Latest accepted move belongs to the sender and is invalidated on map changes.
+Quake/vr/vr_server.cpp|commandBudgets PerConnection Command allowance and diagnostics belong to the sender.
+Quake/vr/vr_server.cpp|reliableStats PerConnection Reliable stream statistics track the recipient connection.
+Quake/vr/vr_server.cpp|talkGuards PerConnection Chat flood history expires when its sender leaves.
+Quake/vr/vr_ladder_material.cpp|looks Process The two base-game pixel buffers back brush faces for the process lifetime. Missing textures are retried on map change.

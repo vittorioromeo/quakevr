@@ -41,7 +41,7 @@
 #include "vr_toolgun_icons.hpp"
 #include "vr_climbrope.hpp"
 #include "vr_permanent.hpp"
-#include "vr_ladders.hpp"
+#include "vr_ladder_pose.hpp"
 #include "vr_toolgun_brush.hpp"
 
 #include "vr_ad.hpp" // AD support
@@ -592,7 +592,7 @@ void tempEntities()
     if (!tg().ghost || !tg().sel.valid || !tg().sel.model[0] || ladders::isClass(tg().sel.classname) ||
         climbrope::isRopeClass(tg().sel.classname))
     {
-        return; // (a ladder's ghost is drawn as it: vr_ladders.cpp setGhost; a rope's too: climbrope::presentPreview)
+        return; // (a ladder's ghost is drawn as it: ladders::presentPreview; a rope's too: climbrope::presentPreview)
     }
     // The ghost: its model see-through where it would be made; an item's as it will be once placed (ghostLook: its
     // model, its scale and offsets, its origin moved). A map's own models (loaded with it; the toolgun's brush-model
@@ -917,6 +917,15 @@ void frame(const hands::State& s)
             spawnStep(fire, preview);
             if (preview.classname)
                 climbrope::presentPreview(toolSeat(), preview);
+            else if (tg().ghost && ladders::isClass(tg().sel.classname))
+            {
+                const auto& state = tg();
+                auto        p     = ladders::fromCvars();
+                p.wall            = state.ghostWall;
+                seat::withLocalSeat(toolSeat().index, [&](const SeatCtx& ctx) {
+                    ladders::presentPreview(ctx, {state.ghostOrigin, state.ghostAngles.y, p});
+                });
+            }
             break;
         }
         case Tool::Remove:

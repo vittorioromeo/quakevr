@@ -73,10 +73,8 @@ edict_t* makeFromKeys(za::FunctionRef<const char*(const char* key)> get);
 [[nodiscard]] int brushCount(int num);
 // An edict freed (vr_builtins.cpp onEdictFree): a ladder's brushes go with it.
 void edictFreed(int num);
-// Once a host frame (vr_main.cpp): each ladder's brushes made where it stands, the drawn ones gathered, the test.
+// Once a host frame (VR_UpdatePlacedEntities): each ladder's brushes made where it stands, the drawn ones gathered, the test.
 void frame();
-// The toolgun's ghost, this frame (shown: drawn see-through).
-void setGhost(const glm::vec3& foot, float yaw, const Params& p);
 // The scene's opaque pass (vr_text3d.cpp VR_DrawSceneOpaque).
 void drawOpaque();
 // The ladders' own textures (laddertex: id1's dark deep-grained wood and grimy rusted metal, from maps/start.bsp whatever

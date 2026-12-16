@@ -4,6 +4,10 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include <glm/trigonometric.hpp>
+namespace qvr
+{
+class SeatCtx;
+}
 namespace qvr::ladders
 {
 constexpr float standoff     = 7.f;  // units: the rungs' middle off the wall (vrtutorial's: a hand's room behind them)
@@ -42,9 +46,5 @@ struct Pose
 
 
 const za::Vector<Pose>& tubePoses();
-const char*             textureName(bool metal);
-const char*             sourceName(bool metal);
-bool                    texturedLook(bool metal);
-void                    forgetLookFailures();
-int                     climbBits(int seat);
+void                    presentPreview(const SeatCtx& ctx, const Pose& pose);
 } // namespace qvr::ladders

@@ -2969,7 +2969,7 @@ Quake/vr/vr_kickcancel.cpp|kickcancelScratch 1
 Quake/vr/vr_ladders.cpp|@SV_Move 3
 Quake/vr/vr_ladders.cpp|@qcvm 7
 Quake/vr/vr_ladders.cpp|@sv 8
-Quake/vr/vr_ladders_client.cpp|@currentCtx 2
+Quake/vr/vr_ladders_client.cpp|@currentCtx 1
 Quake/vr/vr_lagcomp.cpp|@SV_Move 2
 Quake/vr/vr_lagcomp.cpp|@qcvm 8
 Quake/vr/vr_lagcomp.cpp|@sv 7
@@ -3374,7 +3374,6 @@ Quake/vr/vr_motion_stage.cpp|@SV_Move 1
 Quake/vr/vr_motion_stage.cpp|@qcvm 10
 Quake/vr/vr_motion_stage.cpp|@sv 1
 Quake/vr/vr_motion_take.hpp|@sv 1
-Quake/vr/vr_moveguard.cpp|slots 1
 Quake/vr/vr_mpavatar.cpp|@cl 49
 Quake/vr/vr_mpavatar.cpp|@cl_entities 5
 Quake/vr/vr_mpavatar.cpp|@cl_numvisedicts 3
@@ -4121,14 +4120,10 @@ Quake/vr/vr_selfshot_view.cpp|@r_refdef 5
 Quake/vr/vr_server.cpp|@qcvm 20
 Quake/vr/vr_server.cpp|@sv 137
 Quake/vr/vr_server.cpp|avatarStats 1
-Quake/vr/vr_server.cpp|avatarsSent 1
 Quake/vr/vr_server.cpp|broadcastModelCount 1
 Quake/vr/vr_server.cpp|broadcastRoom 1
 Quake/vr/vr_server.cpp|broadcastSight 1
 Quake/vr/vr_server.cpp|broadcastSoundCount 1
-Quake/vr/vr_server.cpp|clientBits 1
-Quake/vr/vr_server.cpp|clientMoves 1
-Quake/vr/vr_server.cpp|commandBudgets 1
 Quake/vr/vr_server.cpp|heldBroadcast 1
 Quake/vr/vr_server.cpp|heldCounts 1
 Quake/vr/vr_server.cpp|instReferenced 1
@@ -4137,7 +4132,6 @@ Quake/vr/vr_server.cpp|recentPrecaches 1
 Quake/vr/vr_server.cpp|scopedRoom 1
 Quake/vr/vr_server.cpp|serverWorldReset 1
 Quake/vr/vr_server.cpp|soundLoops 1
-Quake/vr/vr_server.cpp|talkGuards 1
 Quake/vr/vr_serverbrowser.cpp|serverbrowserState 1
 Quake/vr/vr_serverrules.cpp|@cls 2
 Quake/vr/vr_serverrules.cpp|state 1
@@ -5509,7 +5503,6 @@ reviewed:Quake/vr/vr_flatmove.cpp|rungTest 1
 reviewed:Quake/vr/vr_flatmove.cpp|rungVerts 1
 reviewed:Quake/vr/vr_flatmove.cpp|waterLadderTest 1
 reviewed:Quake/vr/vr_flatmove_server.cpp|leanHitOff 1
-reviewed:Quake/vr/vr_flatplay.cpp|bot 1
 reviewed:Quake/vr/vr_flatplay.cpp|crouchTrace 1
 reviewed:Quake/vr/vr_flatplay.cpp|flickTest 1
 reviewed:Quake/vr/vr_flatplay.cpp|meleeProbe 1
@@ -5779,7 +5772,6 @@ reviewed:Quake/vr/vr_ladders.cpp|test 1
 reviewed:Quake/vr/vr_ladders_client.cpp|builtFrame 1
 reviewed:Quake/vr/vr_ladders_client.cpp|cord 1
 reviewed:Quake/vr/vr_ladders_client.cpp|laddersScratch 1
-reviewed:Quake/vr/vr_ladders_client.cpp|looks 1
 reviewed:Quake/vr/vr_lagcomp.cpp|history 1
 reviewed:Quake/vr/vr_lagcomp.cpp|saved 1
 reviewed:Quake/vr/vr_lagcomp.cpp|seen 1
@@ -6149,11 +6141,9 @@ reviewed:Quake/vr/vr_seatsync.cpp|legs 1
 reviewed:Quake/vr/vr_seatsync.cpp|syncTest 1
 reviewed:Quake/vr/vr_seatview.cpp|lineProbe 1
 reviewed:Quake/vr/vr_seatview.cpp|viewTest 1
-reviewed:Quake/vr/vr_server.cpp|backlogs 1
 reviewed:Quake/vr/vr_server.cpp|botLeanTest 1
 reviewed:Quake/vr/vr_server.cpp|filtered 1
 reviewed:Quake/vr/vr_server.cpp|instReferrer 1
-reviewed:Quake/vr/vr_server.cpp|reliableStats 1
 reviewed:Quake/vr/vr_server.cpp|tracerBatch 1
 reviewed:Quake/vr/vr_setup.cpp|greyedScreensDrawn 1
 reviewed:Quake/vr/vr_shaderload.cpp|bar 1

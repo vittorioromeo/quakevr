@@ -7,6 +7,7 @@
 #include "vr_lagcomp.hpp"
 #include "vr_disarmviz.hpp"
 #include "vr_mem.hpp"
+#include "vr_connection.hpp"
 #include "vr_rigstudio.hpp"
 #include "vr_fatigue.hpp"
 #include "vr_axestick.hpp"
@@ -104,6 +105,9 @@
 #include "vr_api_host.h"
 #include "vr_api_runtime.h"
 #include "vr_api_proto.h"
+#include "vr_ladders.hpp"
+#include "vr_brushes.hpp"
+#include "vr_permanent.hpp"
 #include "vr_api_phys.h"
 #include "vr_api_content.h"
 #include "vr_netmove_server.hpp"
@@ -135,7 +139,7 @@ struct ClientBits
     int merged{0}; // moves merged since he connected (server::mergedMoves)
 };
 
-za::Vector<ClientBits> clientBits;
+seat::PerConnection<ClientBits, seat::Replication::Authoritative> clientBits{"clientBits"};
 
 // Per client: the latest VR move (see server::clientMove).
 struct ClientMove
@@ -144,7 +148,7 @@ struct ClientMove
     VrMove    move;
     glm::vec3 base{0.f}; // the player origin the hand fields are placed from (see rebaseHands)
 };
-za::Vector<ClientMove> clientMoves;
+seat::PerConnection<ClientMove, seat::Replication::Authoritative> clientMoves{"clientMoves"};
 
 // (B28) Per client slot: a guest's say, say_team and tell flood guard (QuakeWorld's fp_messages: more than talkBurst
 // messages in talkWindow seconds silences him for talkSilence; realtime): his last messages' times, a ring
@@ -158,7 +162,7 @@ struct TalkGuard
     int    count{0};
     double silentUntil{0.0};
 };
-za::Vector<TalkGuard> talkGuards;
+seat::PerConnection<TalkGuard, seat::Replication::Authoritative> talkGuards{"talkGuards"};
 
 // Per client slot: his string commands' budget (VR_ClientCommandBudget; realtime). Each command takes one, cmdRate come
 // back a second, at most cmdBurst saved up: a client's own reliable state (his fists' vr_rig chunks, his palm frames,
@@ -176,7 +180,7 @@ struct CommandBudget
     int    used{0}, dropped{0};
     double noteAt{0.0};
 };
-za::Vector<CommandBudget> commandBudgets;
+seat::PerConnection<CommandBudget, seat::Replication::Authoritative> commandBudgets{"commandBudgets"};
 
 // Per client slot: its avatar as last sent (writeAvatars: an unchanged one waits for its keyframe); and the counts.
 constexpr int avatarMaxBytes = 520; // (2 + 2 + 1 + 12 + 8 + 2 * 47 + 8 + 2 * 7 holds + 3 + 6 * 16 holsters + 1 = 241;
@@ -188,7 +192,7 @@ struct AvatarSent
     int  size{0};
     int  unsent{0}; // frames since it was last sent
 };
-za::Vector<AvatarSent> avatarsSent;
+seat::PerConnection<AvatarSent, seat::Replication::Authoritative> avatarsSent{"avatarsSent"};
 struct AvatarStats
 {
     int       sent{0}, skipped{0};
@@ -199,11 +203,11 @@ AvatarStats avatarStats;
 [[nodiscard]] ClientMove* clientMoveOf(const edict_t* player)
 {
     const int client = progs::clientSlot(player);
-    if (client < 0 || client >= static_cast<int>(clientMoves.size()))
+    if (client < 0 || client >= MAX_SCOREBOARD)
     {
         return nullptr;
     }
-    ClientMove& m = clientMoves[client];
+    ClientMove& m = clientMoves.get(client);
     return m.valid ? &m : nullptr;
 }
 
@@ -2186,7 +2190,7 @@ struct ReliableBacklog
     za::Vector<int>    ends;       // the end of each frame's part in data, ascending (each a message boundary)
     double             since{0.0}; // when it began
 };
-ReliableBacklog backlogs[MAX_SCOREBOARD]; // seat-shared: the server's
+seat::PerConnection<ReliableBacklog, seat::Replication::Authoritative> backlogs{"backlogs"};
 
 // vr_net_stats: each client's reliable stream since the last reset
 struct ReliableStat
@@ -2198,16 +2202,16 @@ struct ReliableStat
     int    last{0};           // his message's bytes at the last look
     double waitingSince{0.0}; // something waiting, unsendable, since (0: not)
 };
-ReliableStat reliableStats[MAX_SCOREBOARD]; // seat-shared: the server's
+seat::PerConnection<ReliableStat, seat::Replication::Authoritative> reliableStats{"reliableStats"};
 
 int backlogBytes(int slot)
 {
-    return slot >= 0 && slot < MAX_SCOREBOARD ? static_cast<int>(backlogs[slot].data.size()) : 0;
+    return slot >= 0 && slot < MAX_SCOREBOARD ? static_cast<int>(backlogs.get(slot).data.size()) : 0;
 }
 
 void noteReliable(int slot, int cursize, bool sendsNow)
 {
-    ReliableStat& s     = reliableStats[slot];
+    ReliableStat& s     = reliableStats.get(slot);
     const int     added = cursize >= s.last ? cursize - s.last : cursize;
     s.framePeak         = za::max(s.framePeak, added);
     s.last              = cursize;
@@ -2229,7 +2233,7 @@ void noteReliable(int slot, int cursize, bool sendsNow)
 
 void reliableStatsLine(int slot, bool reset)
 {
-    ReliableStat& s = reliableStats[slot];
+    ReliableStat& s = reliableStats.get(slot);
     if (reset)
     {
         s.peak = s.framePeak = s.spills = 0;
@@ -2262,7 +2266,7 @@ extern "C" int VR_ReliableBacklog(client_t* client, int maysend)
     {
         return 0;
     }
-    ReliableBacklog& b       = backlogs[slot];
+    ReliableBacklog& b       = backlogs.get(slot);
     sizebuf_t&       m       = client->message;
     const bool       canSend = maysend && NET_CanSendMessage(client->netconnection);
     noteReliable(slot, m.cursize, canSend && (m.cursize > 0 || !b.data.empty()));
@@ -2273,18 +2277,18 @@ extern "C" int VR_ReliableBacklog(client_t* client, int maysend)
             return 0; // (the engine's own send, or its wait)
         }
         b.since = realtime;
-        reliableStats[slot].spills++;
+        reliableStats.get(slot).spills++;
         Con_DPrintf("%s's reliable messages backed up (%d B, %.1f s unacknowledged): held on his backlog\n",
                     client->name,
                     m.cursize,
-                    reliableStats[slot].waitingSince > 0.0 ? realtime - reliableStats[slot].waitingSince : 0.0);
+                    reliableStats.get(slot).waitingSince > 0.0 ? realtime - reliableStats.get(slot).waitingSince : 0.0);
     }
     if (m.cursize > 0)
     {
         b.data.insert(b.data.data() + b.data.size(), m.data, m.data + m.cursize);
         b.ends.pushBack(static_cast<int>(b.data.size()));
         SZ_Clear(&m);
-        reliableStats[slot].last = 0;
+        reliableStats.get(slot).last = 0;
     }
     if (static_cast<int>(b.data.size()) > backlogMost)
     {
@@ -2337,7 +2341,7 @@ extern "C" void VR_ReliableOverflowed(client_t* client)
     {
         return;
     }
-    const ReliableStat& s    = reliableStats[slot];
+    const ReliableStat& s    = reliableStats.get(slot);
     const double        wait = s.waitingSince > 0.0 ? realtime - s.waitingSince : 0.0;
     const int           held = backlogBytes(slot);
     Con_Printf(
@@ -2366,7 +2370,7 @@ extern "C" void VR_ReliableOverflowed(client_t* client)
         MSG_WriteByte(&msg, svc_disconnect);
         NET_SendUnreliableMessage(client->netconnection, &msg);
     }
-    backlogs[slot] = ReliableBacklog{};
+    backlogs.get(slot) = ReliableBacklog{};
 }
 
 namespace
@@ -2422,11 +2426,7 @@ extern "C" int VR_MoveMerges(client_t* client)
     {
         return 0;
     }
-    if (clientNum >= static_cast<int>(clientBits.size()))
-    {
-        clientBits.resize(clientNum + 1);
-    }
-    ClientBits& bits   = clientBits[clientNum];
+    ClientBits& bits   = clientBits.get(clientNum);
     const bool  merges = bits.moves++ > 0;
     bits.merged += merges ? 1 : 0;
     return merges ? 1 : 0;
@@ -2445,13 +2445,9 @@ extern "C" void VR_ClientLoadedBits(client_t* client)
     {
         return;
     }
-    if (clientNum >= static_cast<int>(clientBits.size()))
-    {
-        clientBits.resize(clientNum + 1);
-    }
     const int saved = static_cast<int>(fieldFloatOr(EDICT_NUM(clientNum + 1), ofs, 0.f));
     // (received too: a server frame before his first move makes it the previous frame's)
-    clientBits[clientNum].previousFrame = clientBits[clientNum].received = saved & currentBitsMask;
+    clientBits.get(clientNum).previousFrame = clientBits.get(clientNum).received = saved & currentBitsMask;
 }
 
 extern "C" void VR_ClientReset(client_t* client)
@@ -2459,25 +2455,7 @@ extern "C" void VR_ClientReset(client_t* client)
     const int clientNum = static_cast<int>(client - svs.clients);
     mpavatar::serverReset(clientNum); // (his avatar calibration gone; the clients told)
     qvr::mem::resetConnection(clientNum);
-    if (clientNum >= 0 && clientNum < static_cast<int>(clientBits.size()))
-    {
-        clientBits[clientNum] = {};
-    }
-    if (clientNum >= 0 && clientNum < static_cast<int>(clientMoves.size()))
-    {
-        clientMoves[clientNum] = {};
-    }
-    if (clientNum >= 0 && clientNum < static_cast<int>(avatarsSent.size()))
-    {
-        avatarsSent[clientNum] = {};
-    }
-    if (clientNum >= 0 && clientNum < MAX_SCOREBOARD)
-    {
-        backlogs[clientNum]      = ReliableBacklog{}; // (mpoverflow: his reliable backlog and its counts)
-        reliableStats[clientNum] = {};
-    }
     netmove::serverReset(clientNum);   // (his moves' sequence and bases: a new connection's start again)
-    moveguard::serverReset(clientNum); // (his values held, his room-scale budget)
     predict::serverReset(clientNum);   // (his queued moves and their clock, B8)
     netsnap::serverReset(clientNum);   // (and his snapshots: the next whole until he acknowledges one, B7b)
     voicechat::serverReset(clientNum); // (his voice frames and budget, B10v)
@@ -2486,14 +2464,6 @@ extern "C" void VR_ClientReset(client_t* client)
         clientworld::joined(local, clientNum);
     }
     toolgun::clientDropped(clientNum); // (what his physgun held let go of: sysaudit2)
-    if (clientNum >= 0 && clientNum < static_cast<int>(talkGuards.size()))
-    {
-        talkGuards[clientNum] = {}; // (B28: a new player's talk starts clean)
-    }
-    if (clientNum >= 0 && clientNum < static_cast<int>(commandBudgets.size()))
-    {
-        commandBudgets[clientNum] = {}; // (and his commands' budget full)
-    }
 }
 
 namespace
@@ -2531,11 +2501,7 @@ extern "C" int VR_GuestMayTalk()
     {
         return 1;
     }
-    if (slot >= static_cast<int>(talkGuards.size()))
-    {
-        talkGuards.resize(slot + 1);
-    }
-    TalkGuard& g = talkGuards[slot];
+    TalkGuard& g = talkGuards.get(slot);
     if (realtime < g.silentUntil)
     {
         SV_ClientPrintf("You can't talk for %d more seconds.\n", static_cast<int>(ZA_MATH_CEIL(g.silentUntil - realtime)));
@@ -2570,11 +2536,7 @@ extern "C" int VR_ClientCommandBudget(const char* s)
     {
         return 1;
     }
-    if (slot >= static_cast<int>(commandBudgets.size()))
-    {
-        commandBudgets.resize(slot + 1);
-    }
-    CommandBudget& b = commandBudgets[slot];
+    CommandBudget& b = commandBudgets.get(slot);
     b.tokens         = b.tokens < 0.0 ? cmdBurst : za::min(cmdBurst, b.tokens + (realtime - b.last) * cmdRate);
     b.last           = realtime;
     // (review H2) A toolgun's let-go always runs: dropped, the prop he held stayed pinned (or a ragdoll on his
@@ -2630,22 +2592,18 @@ void applyVrMove(client_t* client, const VrMove& sent)
             bounded.kick.flags &= ~VrKick::jump;
     }
     const VrMove& move = bounded;
-    if (clientNum >= static_cast<int>(clientMoves.size()))
-    {
-        clientMoves.resize(clientNum + 1);
-    }
     // A teleport asked in an earlier move of this server frame is kept with its spot: VR_ClientTeleport reads the
     // stored move once a frame, and a later move of the same frame without the bit overwrote it (the teleport lost: two
     // moves in a frame, a headset faster than the tick or a remote client's packets bunched; mp_teleport).
     VrMove kept = move;
-    if (const ClientMove& prev = clientMoves[clientNum];
-        prev.valid && clientNum < static_cast<int>(clientBits.size()) && clientBits[clientNum].moves > 1 &&
-        (prev.move.vrBits0 & vrBitsTeleporting) && !(move.vrBits0 & vrBitsTeleporting))
+    if (const ClientMove& prev = clientMoves.get(clientNum);
+        prev.valid && clientBits.get(clientNum).moves > 1 && (prev.move.vrBits0 & vrBitsTeleporting) &&
+        !(move.vrBits0 & vrBitsTeleporting))
     {
         kept.vrBits0 |= vrBitsTeleporting;
         kept.teleportTarget = prev.move.teleportTarget;
     }
-    clientMoves[clientNum] = {true, kept, move.origin};
+    clientMoves.get(clientNum) = {true, kept, move.origin};
 
     const FieldOffsets& f = fields();
 
@@ -2685,11 +2643,7 @@ void applyVrMove(client_t* client, const VrMove& sent)
         setMagBox(ent, h, move.origin, move.hands[h].pos, move.magBox[h]);
     }
     setAmmoPouch(ent, move.ammoPouch);
-    if (clientNum >= static_cast<int>(clientBits.size()))
-    {
-        clientBits.resize(clientNum + 1);
-    }
-    ClientBits& bits = clientBits[clientNum];
+    ClientBits& bits = clientBits.get(clientNum);
     // Every move since the server's last frame counts: a press (and release) between two frames is seen this frame,
     // the bits ORed (the last move won: MP_PLAN.md, B2). VR_MoveMerges counted this move.
     const int movedBits = move.vrBits0 &
@@ -3531,8 +3485,8 @@ void writeAvatars()
     const auto            v3 = [](const float* v) { return glm::vec3{v[0], v[1], v[2]}; };
     for (int i = 0; i < svs.maxclients; i++)
     {
-        const client_t& c = svs.clients[i];
-        const ClientMove* const m = i < static_cast<int>(clientMoves.size()) && clientMoves[i].valid ? &clientMoves[i] : nullptr;
+        const client_t&         c = svs.clients[i];
+        const ClientMove* const m = clientMoves.get(i).valid ? &clientMoves.get(i) : nullptr;
         // A bot (FrikBot: its client slot's entity a "player" whose QC is not a human's, the slot itself not active; MP_PLAN.md,
         // B11 part 3) has no client to draw its hands: its controllers (QC's handpos, handrot: bot_setvrfields) and
         // weapons go instead, for each client to place its hands and weapons on as it places its own
@@ -3635,11 +3589,7 @@ void writeAvatars()
         writeDrawnGear(&tmp, gear, origin, wroteYaw, hands);
         mpavatar::writeForceGrab(&tmp, ent, gearBits); // (mpsync: his force grab, the others draw its beams)
 
-        if (static_cast<int>(avatarsSent.size()) < svs.maxclients)
-        {
-            avatarsSent.resize(svs.maxclients);
-        }
-        AvatarSent& last     = avatarsSent[i];
+        AvatarSent& last     = avatarsSent.get(i);
         const int   keyframe = za::max(static_cast<int>(vr_net_avatar_keyframe.value), 1);
         const bool same = last.size == tmp.cursize && ZA_MEMCMP(last.bytes, data, static_cast<za::SizeT>(tmp.cursize)) == 0;
         const bool waits = same && ++last.unsent < keyframe;
@@ -3666,6 +3616,14 @@ void writeAvatars()
 
 } // namespace
 
+
+// Run even between physics ticks. A local edit is visible to the very next simulation step.
+extern "C" void VR_UpdatePlacedEntities()
+{
+    qvr::brushes::updateWorld();
+    qvr::ladders::frame();
+    qvr::permanent::frame();
+}
 
 extern "C" void VR_ServerFrameBegin()
 {
@@ -3737,9 +3695,9 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
     qvr::rigstudio::serverFrame();      // the Rig Studio's scene: its subject made and held (nothing while closed)
 
     // The next move read starts the next frame's buttons and bits (VR_MoveMerges; any protocol: the buttons too).
-    for (ClientBits& bits : clientBits)
+    for (int i = 0; i < svs.maxclients; ++i)
     {
-        bits.moves = 0;
+        clientBits.get(i).moves = 0;
     }
 
     if (!vrProtocol())
@@ -3751,13 +3709,13 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
     // from his client (a dedicated server's frame between two of his moves, bunched moves) keeps it as it was, and an
     // edge (a grip pressed or let go) was seen again every such frame (a let-go noted twice: QC's grip times moved on).
     const int vrbitsOfs = fields().vrbits0;
-    for (za::SizeT i = 0; i < clientBits.size(); i++)
+    for (int i = 0; i < svs.maxclients; ++i)
     {
-        ClientBits& bits   = clientBits[i];
+        ClientBits& bits   = clientBits.get(i);
         bits.previousFrame = bits.received;
         // (a bot has no connection and no moves: its own QC sets its bits)
-        const bool mover = static_cast<int>(i) < svs.maxclients && svs.clients[i].active && svs.clients[i].netconnection;
-        edict_t* const ent = mover ? svs.clients[i].edict : nullptr;
+        const bool     mover = svs.clients[i].active && svs.clients[i].netconnection;
+        edict_t* const ent   = mover ? svs.clients[i].edict : nullptr;
         if (ent && vrbitsOfs >= 0)
         {
             const int now = static_cast<int>(fieldFloatOr(ent, vrbitsOfs, 0.f));
@@ -3821,9 +3779,7 @@ bool avatarPose(int slot, playerhit::Pose& out)
         return false;
     }
     const client_t&         c     = svs.clients[slot];
-    const ClientMove* const m     = slot < static_cast<int>(clientMoves.size()) && clientMoves[slot].valid
-                                        ? &clientMoves[slot]
-                                        : nullptr;
+    const ClientMove* const m     = clientMoves.get(slot).valid ? &clientMoves.get(slot) : nullptr;
     const bool              bot   = isBot(slot);
     edict_t* const          ent   = c.active ? c.edict : EDICT_NUM(slot + 1);
     int                     build = 0;
@@ -3912,8 +3868,13 @@ void learnSoundLoops()
 
 void resetClients()
 {
-    clientMoves.clear();
-    avatarsSent.clear();
+    // A client may remain connected across a map change. Retain its input edges and
+    // budgets but discard world-space poses and force the next avatar keyframe.
+    for (int i = 0; i < MAX_SCOREBOARD; ++i)
+    {
+        clientMoves.get(i).valid = false;
+        avatarsSent.get(i)       = {};
+    }
     // The sound loops (by entity and sound number) forgotten too: a restart, a loaded game or a changelevel of the same
     // map keeps sv.worldmodel and sv.name, but its sounds' precache order may differ (skill, Randomized Enemies).
     soundLoops.world = nullptr;
@@ -3952,17 +3913,17 @@ bool holsterPoint(edict_t* player, int slot, glm::vec3& out)
 
 CommandCounts commandCounts(int clientNum)
 {
-    if (clientNum < 0 || clientNum >= static_cast<int>(commandBudgets.size()))
+    if (clientNum < 0 || clientNum >= MAX_SCOREBOARD)
     {
         return {0, 0, static_cast<int>(cmdBurst)};
     }
-    const CommandBudget& b = commandBudgets[clientNum];
+    const CommandBudget& b = commandBudgets.get(clientNum);
     return {b.used, b.dropped, static_cast<int>(b.least)};
 }
 
 int mergedMoves(int clientNum)
 {
-    return clientNum >= 0 && clientNum < static_cast<int>(clientBits.size()) ? clientBits[clientNum].merged : 0;
+    return clientNum >= 0 && clientNum < MAX_SCOREBOARD ? clientBits.get(clientNum).merged : 0;
 }
 
 void rebaseHands(edict_t* player)

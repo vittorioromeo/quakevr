@@ -1,4 +1,5 @@
 #include "vr_ladder_pose.hpp"
+#include "vr_ladder_material.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_ladders.hpp"
 #include "q_types.h"
@@ -14,26 +15,20 @@
 #include "console.h"
 #include "gl_model.h"
 #include "world.h"
-#include "client.h"
 #include "glquake.h"
 #include "gl_texmgr.h"
-#include "vr_alloccount.h"
 #include "vr_api_render.h"
 #include "host.h"
 
 #include "progs.h"
-#include "strl_fn.h"
 #include "cvars/vr_cvars_misc_l.hpp"
 #include "vr_coil.hpp"
 #include "vr_gfx.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
-#include "vr_protocol.hpp"
-#include "vr_testkit.hpp"
 #include "vr_units.hpp"
 
 #include "Zancle/Algorithm/Erase.hpp"
-#include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
@@ -65,118 +60,6 @@ constexpr glm::vec3 metalAlbedo{0.16f, 0.23f, 0.33f};
 constexpr int       woodPattern  = 1; // gfx::drawTube's `pattern`: grain along it
 constexpr int       metalPattern = 2; // brushed
 
-// The look seen (laddertex; his words 2026-11-30: "it used one of the existing wooden textures ... darker and it has a
-// very deeply ingrained wood relief", "a more grimy and realistic texture, which also had some reliefs and bump maps"):
-// its brushes drawn as the world, with id1's own textures from start.bsp (pak0: every install has it), loaded whatever
-// the map: wizwood1_3 (dark, deep grain running down it) and metal5_1 (rusted, grimy). Their normal maps carry the
-// heights parallax mapping walks (as the ammo boxes': thin pieces), so the grain stands out as the walls' relief does.
-constexpr const char* lookSource = "maps/start.bsp";
-struct Look
-{
-    const char*        name;    // its brushes' faces' texture (one of no map's: worldTexture finds the map's first)
-    const char*        source;  // ... loaded from lookSource's texture so named
-    const char*        glName;  // the texture manager's
-    za::Vector<za::U8> storage; // texture_t, then its texels (as Mod_LoadTextures lays them out)
-    bool               failed{false}; // not found in lookSource (tried again at the next map)
-};
-struct Looks
-{
-    Look of[2]{{"qvrladder_wood", "wizwood1_3", "qvrladder:wizwood1_3", {}, false},
-               {"qvrladder_metal", "metal5_1", "qvrladder:metal5_1", {}, false}};
-};
-Looks looks; // seat-shared: the textures (the renderer's, one for every seat)
-
-[[nodiscard]] Look& lookOf(bool metal)
-{
-    return looks.of[metal ? 1 : 0];
-}
-
-// Its texels read from lookSource (once a game: they stay), false if not there.
-[[nodiscard]] bool readLook(Look& look)
-{
-    unsigned int pathId = 0;
-    byte*        file   = COM_LoadMallocFile(lookSource, &pathId);
-    if (!file)
-    {
-        return false;
-    }
-    const za::SizeT size  = static_cast<za::SizeT>(com_filesize);
-    const auto      i32At = [&](za::SizeT at)
-    { return at + 4 <= size ? LittleLong(*reinterpret_cast<const int*>(file + at)) : -1; };
-    // (dheader_t: version, then lumps of offset and length; LUMP_TEXTURES a dmiptexlump_t of miptex_t offsets.)
-    const int lumpAt = i32At(4 + 8 * LUMP_TEXTURES), lumpSize = i32At(8 + 8 * LUMP_TEXTURES);
-    const int count = lumpAt >= 0 && lumpSize > 4 ? i32At(static_cast<za::SizeT>(lumpAt)) : 0;
-    bool      found = false;
-    for (int i = 0; i < count && !found; i++)
-    {
-        const int ofs = i32At(static_cast<za::SizeT>(lumpAt + 4 + 4 * i));
-        if (ofs < 0)
-        {
-            continue;
-        }
-        const za::SizeT at = static_cast<za::SizeT>(lumpAt + ofs);
-        if (at + sizeof(miptex_t) > size)
-        {
-            continue;
-        }
-        const miptex_t* mt = reinterpret_cast<const miptex_t*>(file + at);
-        char            name[17]{};
-        ZA_MEMCPY(name, mt->name, 16);
-        const za::SizeT w        = static_cast<za::SizeT>(LittleLong(static_cast<int>(mt->width)));
-        const za::SizeT h        = static_cast<za::SizeT>(LittleLong(static_cast<int>(mt->height)));
-        const za::SizeT pixelsAt = at + static_cast<za::SizeT>(LittleLong(static_cast<int>(mt->offsets[0])));
-        if (q_strcasecmp(name, look.source) || w == 0 || h == 0 || w > 1024 || h > 1024 || pixelsAt + w * h > size)
-        {
-            continue;
-        }
-        look.storage.resize(sizeof(texture_t) + w * h);
-        texture_t* tx = reinterpret_cast<texture_t*>(look.storage.data());
-        *tx           = texture_t{};
-        q_strlcpy(tx->name, look.name, sizeof(tx->name));
-        tx->width  = static_cast<unsigned>(w);
-        tx->height = static_cast<unsigned>(h);
-        tx->type   = TEXTYPE_DEFAULT;
-        ZA_MEMCPY(tx + 1, file + pixelsAt, w * h);
-        found = true;
-    }
-    VR_HeapFree(file);
-    return found;
-}
-
-// Its texture, uploaded (with its normal map and heights) if the texture manager has it no more (a new game frees it).
-texture_t* lookTexture(Look& look)
-{
-    if (look.storage.empty())
-    {
-        if (look.failed || !readLook(look))
-        {
-            if (!look.failed)
-            {
-                Con_DPrintf("ladders: %s not found in %s (the ladders drawn as tubes)\n", look.source, lookSource);
-            }
-            look.failed = true;
-            return nullptr;
-        }
-    }
-    texture_t*   tx  = reinterpret_cast<texture_t*>(look.storage.data());
-    gltexture_t* glt = TexMgr_FindTexture(nullptr, look.glName);
-    if (!glt)
-    {
-        byte* texels = reinterpret_cast<byte*>(tx + 1);
-        glt          = TexMgr_LoadImage(nullptr,
-                                        look.glName,
-                                        static_cast<int>(tx->width),
-                                        static_cast<int>(tx->height),
-                                        SRC_INDEXED,
-                                        texels,
-                                        "",
-                                        reinterpret_cast<src_offset_t>(texels),
-                                        TEXPREF_MIPMAP | TEXPREF_BINDLESS);
-        VR_LoadNormalMap(glt, nullptr, nullptr, texels, SRC_INDEXED, static_cast<int>(tx->width), NORMALMAP_HEIGHTS);
-    }
-    tx->gltexture = glt;
-    return glt ? tx : nullptr;
-}
 
 // The drawing: each piece's rings (made once a host frame), drawn in each eye.
 struct Piece
@@ -293,49 +176,36 @@ void pieces(const Pose& s, float alpha, const glm::vec3& eye)
 
 
 } // namespace
-const char* textureName(bool metal)
-{
-    return lookOf(metal).name;
-}
-const char* sourceName(bool metal)
-{
-    return lookOf(metal).source;
-}
-bool texturedLook(bool metal)
-{
-    return lookTexture(lookOf(metal)) != nullptr;
-}
-int climbBits(int seat)
-{
-    const auto* n = CL_SeatNetIfMade(seat);
-    return n ? n->cstate.stats[protocol::STAT_QVR_CLIMB] & 3 : 0;
-}
-void forgetLookFailures()
-{
-    for (Look& look : looks.of)
-    {
-        look.failed = false;
-    }
-}
-
 texture_t* texture(const char* name)
 {
-    for (Look& look : looks.of)
+    const char* glName = nullptr;
+    auto*       tx     = material(name, &glName);
+    if (!tx)
+        return nullptr;
+    gltexture_t* glt = TexMgr_FindTexture(nullptr, glName);
+    if (!glt)
     {
-        if (!q_strcasecmp(name, look.name))
-        {
-            return lookTexture(look);
-        }
+        byte* texels = reinterpret_cast<byte*>(tx + 1);
+        glt          = TexMgr_LoadImage(nullptr,
+                                        glName,
+                                        static_cast<int>(tx->width),
+                                        static_cast<int>(tx->height),
+                                        SRC_INDEXED,
+                                        texels,
+                                        "",
+                                        reinterpret_cast<src_offset_t>(texels),
+                                        TEXPREF_MIPMAP | TEXPREF_BINDLESS);
+        if (!glt)
+            return nullptr;
+        VR_LoadNormalMap(glt, nullptr, nullptr, texels, SRC_INDEXED, static_cast<int>(tx->width), NORMALMAP_HEIGHTS);
     }
-    return nullptr;
+    tx->gltexture = glt;
+    return tx;
 }
 
-void setGhost(const glm::vec3& foot, float yaw, const Params& p)
+void presentPreview(const SeatCtx& ctx, const Pose& pose)
 {
-
-    auto& preview      = ghostBySeat.get(seat::currentCtx({}));
-    preview.ghostFrame = host_framecount;
-    preview.ghostPose  = Pose{foot, yaw, p};
+    ghostBySeat.get(ctx) = {host_framecount, pose};
 }
 
 void drawOpaque()

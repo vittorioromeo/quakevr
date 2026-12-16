@@ -1,6 +1,7 @@
 // vr_moveguard.cpp -- see vr_moveguard.hpp.
 
 #include "vr_moveguard.hpp"
+#include "vr_connection.hpp"
 
 #include "cvars/vr_cvars_mp.hpp"
 #include <glm/vec3.hpp>
@@ -34,12 +35,7 @@ struct Slot
     Counts counts;
     float  walkLeft{-1.f}; // metres of room-scale walk saved up (-1: full, a new player)
 };
-Slot slots[MAX_SCOREBOARD];
-
-[[nodiscard]] bool finite(const glm::vec3& v)
-{
-    return ZA_ISFINITE(v.x) && ZA_ISFINITE(v.y) && ZA_ISFINITE(v.z);
-}
+seat::PerConnection<Slot, seat::Replication::Authoritative> slots{"movement limits"};
 
 // Place `p` (world) within `most` of `base`; a place at the world's origin is none (a hand the client had no pose for,
 // a lamp unlit, a magazine absent: kept as it is).
@@ -62,54 +58,6 @@ void moveguardPlace(glm::vec3& p, const glm::vec3& base, float most, int& held)
 }
 
 } // namespace
-
-float unitsPerMetre(float worldScale)
-{
-    return units::perMetre * za::max(ZA_ISFINITE(worldScale) ? worldScale : 0.f, scaleFloor);
-}
-
-glm::vec3 within(const glm::vec3& v, float most, int& held)
-{
-    if (!finite(v))
-    {
-        held++;
-        return glm::vec3{0.f};
-    }
-    const float len = glm::length(v);
-    if (len <= most)
-    {
-        return v;
-    }
-    held++;
-    return v * (most / len);
-}
-
-float within(float v, float most, int& held)
-{
-    if (!ZA_ISFINITE(v))
-    {
-        held++;
-        return 0.f;
-    }
-    if (za::abs(v) <= most)
-    {
-        return v;
-    }
-    held++;
-    return v < 0.f ? -most : most;
-}
-
-glm::vec3 relative(const glm::vec3& p, const glm::vec3& origin, float upm)
-{
-    int held = 0;
-    return p == glm::vec3{0.f} ? p - origin : within(p - origin, reachMetres * upm, held);
-}
-
-glm::vec3 speed(const glm::vec3& v)
-{
-    int held = 0;
-    return within(v, speedMost, held);
-}
 
 Held guard(VrMove& m, const glm::vec3& base, float upm, int slot)
 {
@@ -205,49 +153,23 @@ void roomscale(int slot, float v[3], double dt, float upm)
     {
         return;
     }
-    Slot& s = slots[slot];
+    Slot& s = slots.get(slot);
     if (budget(s.walkLeft, v, dt, upm))
     {
         s.counts.walks++;
     }
 }
 
-bool budget(float& walkLeft, float v[3], double dt, float upm)
-{
-    if (!(dt > 0.0))
-    {
-        return false;
-    }
-    const float burst = walkBurst * upm;
-    walkLeft          = walkLeft < 0.f ? burst : za::min(burst, walkLeft + walkMost * upm * static_cast<float>(dt));
-    if (!ZA_ISFINITE(v[0]) || !ZA_ISFINITE(v[1]))
-    {
-        v[0] = v[1] = 0.f;
-        return true;
-    }
-    const float wanted = za::sqrt(v[0] * v[0] + v[1] * v[1]) * static_cast<float>(dt); // (units this move)
-    if (wanted <= walkLeft)
-    {
-        walkLeft -= wanted;
-        return false;
-    }
-    const float k = walkLeft / wanted;
-    v[0] *= k;
-    v[1] *= k;
-    walkLeft = 0.f;
-    return true;
-}
-
 float walkLeft(int slot)
 {
-    return slot >= 0 && slot < MAX_SCOREBOARD ? slots[slot].walkLeft : -1.f;
+    return slot >= 0 && slot < MAX_SCOREBOARD ? slots.get(slot).walkLeft : -1.f;
 }
 
 void count(int slot, const Held& h)
 {
     if (slot >= 0 && slot < MAX_SCOREBOARD)
     {
-        Counts& c = slots[slot].counts;
+        Counts& c = slots.get(slot).counts;
         c.moves++;
         c.places += h.places;
         c.speeds += h.speeds;
@@ -258,7 +180,7 @@ void countFist(int slot, int n)
 {
     if (slot >= 0 && slot < MAX_SCOREBOARD)
     {
-        slots[slot].counts.fists += n;
+        slots.get(slot).counts.fists += n;
     }
 }
 
@@ -266,7 +188,7 @@ void countSpot(int slot)
 {
     if (slot >= 0 && slot < MAX_SCOREBOARD)
     {
-        slots[slot].counts.spots++;
+        slots.get(slot).counts.spots++;
     }
 }
 
@@ -274,50 +196,13 @@ void countRewind(int slot)
 {
     if (slot >= 0 && slot < MAX_SCOREBOARD)
     {
-        slots[slot].counts.rewinds++;
+        slots.get(slot).counts.rewinds++;
     }
 }
 
 Counts counts(int slot)
 {
-    return slot >= 0 && slot < MAX_SCOREBOARD ? slots[slot].counts : Counts{};
-}
-
-void serverReset(int slot)
-{
-    if (slot >= 0 && slot < MAX_SCOREBOARD)
-    {
-        slots[slot] = Slot{};
-    }
-}
-
-void cheatForTest(int bits, VrMove& m, float& time, float& viewBack)
-{
-    const glm::vec3 ahead{2000.f, 0.f, 0.f};
-    if (bits & 1)
-    {
-        m.hands[1].pos     = m.origin + ahead;
-        m.hands[1].tracked = m.hands[1].pos;
-        m.muzzlePos[1]     = m.origin + ahead;
-        m.loadPort[1]      = m.origin + ahead;
-    }
-    if (bits & 2)
-    {
-        for (VrHandMove& h : m.hands)
-        {
-            h.vel = h.throwVel = glm::vec3{500.f, 0.f, 0.f};
-            h.velMag           = 500.f;
-        }
-    }
-    if (bits & 4)
-    {
-        m.roomscaleMove = glm::vec3{20000.f, 0.f, 0.f};
-    }
-    if (bits & 8)
-    {
-        viewBack = 1.f;
-        time -= 2.f;
-    }
+    return slot >= 0 && slot < MAX_SCOREBOARD ? slots.get(slot).counts : Counts{};
 }
 
 namespace
@@ -417,8 +302,8 @@ void selftest_f()
 
     // The room-scale budget (a slot of its own, put back after).
     const int  slot  = MAX_SCOREBOARD - 1;
-    const Slot kept  = slots[slot];
-    slots[slot]      = Slot{};
+    const Slot kept  = slots.get(slot);
+    slots.get(slot)  = Slot{};
     const double dt  = 1.0 / 72.0;
     bool         cut = false;
     for (int i = 0; i < 72 * 10; i++) // 10 s at 3 m/s, a recentring's 14 units every second
@@ -432,7 +317,7 @@ void selftest_f()
         roomscale(slot, v, dt, upm);
         cut = cut || v[0] != was;
     }
-    check(!cut && slots[slot].counts.walks == 0, "a walk at a walking head's pace, recentred: never cut");
+    check(!cut && slots.get(slot).counts.walks == 0, "a walk at a walking head's pace, recentred: never cut");
     float gone = 0.f;
     for (int i = 0; i < 72; i++) // 1 s of a 100 m/s hack
     {
@@ -440,9 +325,9 @@ void selftest_f()
         roomscale(slot, v, dt, upm);
         gone += v[0] * static_cast<float>(dt);
     }
-    check(gone <= (walkMost + walkBurst) * upm + 1.f && slots[slot].counts.walks > 0,
+    check(gone <= (walkMost + walkBurst) * upm + 1.f && slots.get(slot).counts.walks > 0,
           va("a speed hack: cut to the budget (%.0f units in 1 s)", gone));
-    slots[slot] = kept;
+    slots.get(slot) = kept;
 
     t.verdict("moveguard");
 }

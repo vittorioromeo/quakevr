@@ -1,6 +1,6 @@
 #include "vr_mapcheck_files.hpp"
 #include "common.h"
-#include "vr_permanent.hpp"
+#include "vr_permanent_path.hpp"
 #include "vr_files.hpp"
 #include "vr_alloccount.h"
 #include "cvars/vr_cvars_mp.hpp"
@@ -132,7 +132,7 @@ void putLe64(unsigned char* out, za::U64 v)
     Hashes h;
     h.map = mapHash(va("maps/%s.bsp", map));
     char path[MAX_OSPATH];
-    permanent::companionPath(map, path, sizeof(path));
+    permanent::companionPath(map, path);
     h.companion = companionHash(path);
     return h;
 }

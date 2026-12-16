@@ -314,6 +314,7 @@ extern "C"
     void VR_OnSetAngle(float yaw);          // svc_setangle: the server turned the view
     void VR_WriteClientSpawnState(struct sizebuf_s* msg); // Host_Spawn_f, before the client data
     void VR_PublishLocalPoses(void);
+    void VR_UpdatePlacedEntities(void); // Once per host frame after any local placement input, before commands and physics.
     void VR_ServerFrameBegin(void); // Host_ServerFrame, before the clients run (the host's own view state into his slot)
     void VR_ServerFrameEnd(
         int worldran); // Host_ServerFrame, before sending; worldran: SV_Physics ran this frame (not paused: a menu, the console, pause)

@@ -354,8 +354,8 @@ const Bind bindPose = []
         const int   clav = side == 0 ? ClavicleL : ClavicleR;
         r.pos[clav]      = {0.f, 0.03f * sy, 1.43f};
         r.pos[clav + 1]  = {-0.01f, 0.19f * sy, 1.42f};
-        r.pos[clav + 2]  = r.pos[clav + 1] + glm::vec3{0.f, 0.29f * s30 * sy, -0.29f * c30};
-        r.pos[clav + 3]  = r.pos[clav + 2] + glm::vec3{0.f, 0.26f * s30 * sy, -0.26f * c30};
+        r.pos[clav + 2]  = r.pos[clav + 1] + glm::vec3{0.f, upperArmM * s30 * sy, -upperArmM * c30};
+        r.pos[clav + 3]  = r.pos[clav + 2] + glm::vec3{0.f, forearmM * s30 * sy, -forearmM * c30};
 
         const int thigh  = side == 0 ? ThighL : ThighR;
         r.pos[thigh]     = {0.f, 0.09f * sy, 0.92f};

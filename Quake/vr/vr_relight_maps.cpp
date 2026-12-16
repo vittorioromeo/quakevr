@@ -1,5 +1,6 @@
 // vr_relight_maps.cpp -- see vr_relight_maps.hpp.
 
+#include "vr_api_content.h"
 #include "vr_relight_maps.hpp"
 
 #include "q_defs.h"
@@ -27,11 +28,6 @@
 
 #include <ctype.h>
 #include <stdio.h>
-
-extern "C"
-{
-    int VR_MapGameFolder(const char* name, char* out, za::SizeT size); // vr_gamedir.cpp
-}
 
 namespace qvr::relight::maps
 {

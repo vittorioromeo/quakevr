@@ -29,6 +29,7 @@
 
 #include "vr_local_motion.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_flat_motion.hpp"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
 #include <stdlib.h>
@@ -322,11 +323,6 @@ struct FlatState
     double probeTime[2]{-1e9, -1e9};
 };
 
-
-// The bot being posed (poseBot, MP bots phase 1), for that call only: what its hands hold, its swing's clock and its
-// guard stand in for the local player's (heldIn, heldWid, bodyPose, propInFist, armSpan, overheadSwing, parryPose).
-// Null otherwise: the local player's pose as ever.
-const BotPoseIn* bot = nullptr; // seat-shared: the server's bot being posed, for that call only
 
 // The looks the drawn hands are given on top of the game's pose (drawnOffset; stepFeel once a frame). Not the game's:
 // the shots go from the steady hands, along the crosshair.
@@ -779,38 +775,8 @@ constexpr float handMarginMax   = 24.f;
 // V's punch and E's reach last this long after the press (vr_flatplay_status).
 constexpr float punchTotal = punchWind + punchStrike + punchDwell + punchBack;
 
-// A weapon's overhead swing (vr_flat_swing; his notes 2026-11-10): seconds of its windup (the hand up over the head,
+// Overhead swing variations: seconds of its windup (the hand up over the head,
 // the weapon turned up), its hold at the top, the strike down to the crosshair, the hold at its end, and the way back.
-struct SwingTimes
-{
-    float wind, top, strike, dwell, back;
-};
-
-// The overhead swing's numbers: a held weapon's or a prop's (vr_flat_swing_*), or V's overhand blow with an empty hand
-// (vr_flat_overhand_*; flatmelee4, his words 2026-11-25): the same path (overheadSwing), each its own tunables.
-struct SwingSet
-{
-    const Tunable &wind, &top, &strike, &dwell, &back;
-    const Tunable &raiseUp, &raiseFwd, &raiseOut, &raisePitch, &raiseYaw, &raiseRoll;
-    const Tunable &endPitch, &endDown, &endFwd, &endOut, &endYaw, &endRoll;
-};
-const SwingSet weaponSwing{vr_flat_swing_wind,
-                           vr_flat_swing_top,
-                           vr_flat_swing_strike,
-                           vr_flat_swing_dwell,
-                           vr_flat_swing_back,
-                           vr_flat_swing_raise_up,
-                           vr_flat_swing_raise_fwd,
-                           vr_flat_swing_raise_out,
-                           vr_flat_swing_raise_pitch,
-                           vr_flat_swing_raise_yaw,
-                           vr_flat_swing_raise_roll,
-                           vr_flat_swing_end_pitch,
-                           vr_flat_swing_end_down,
-                           vr_flat_swing_end_fwd,
-                           vr_flat_swing_end_out,
-                           vr_flat_swing_end_yaw,
-                           vr_flat_swing_end_roll};
 const SwingSet fistSwing{vr_flat_overhand_wind,
                          vr_flat_overhand_top,
                          vr_flat_overhand_strike,
@@ -846,10 +812,10 @@ const SwingSet revSwing{vr_flat_revgrip_swing_wind,
                         vr_flat_revgrip_swing_end_yaw,
                         vr_flat_revgrip_swing_end_roll};
 
-// Hand `h`'s swing's numbers (a bot's always the weapon's).
+// Hand `h`'s swing's numbers.
 [[nodiscard]] const SwingSet& swingSet(int h)
 {
-    if (bot == nullptr && h >= 0 && h < HAND_COUNT)
+    if (h >= 0 && h < HAND_COUNT)
     {
         if (fs().punchOverhand[h])
         {
@@ -861,16 +827,6 @@ const SwingSet revSwing{vr_flat_revgrip_swing_wind,
         }
     }
     return weaponSwing;
-}
-
-// (A bot's held at its top longer, by its BotPoseIn::windup: its blow telegraphed, his voice note 2026-11-21.)
-[[nodiscard]] SwingTimes swingTimes(const SwingSet& set = weaponSwing, float extraTop = 0.f)
-{
-    return {za::clamp(set.wind.value, 0.05f, 1.f),
-            za::clamp(set.top.value, 0.f, 0.5f) + extraTop,
-            za::clamp(set.strike.value, 0.05f, 0.5f),
-            za::clamp(set.dwell.value, 0.f, 0.5f),
-            za::clamp(set.back.value, 0.05f, 1.f)};
 }
 
 // A pole weapon's spear thrust (vr_flat_thrust; his notes 2026-11-23): seconds of its windup (drawn back along the
@@ -942,27 +898,15 @@ struct ThrustTimes
     return cap > 0.f ? x / za::sqrt(1.f + (x / cap) * (x / cap)) : 0.f;
 }
 
-// 0 before `start` + `len` seconds has begun, 1 at its end, eased at both ends (so its speed is continuous).
-[[nodiscard]] float slide(double t, double start, float len)
-{
-    if (t <= start)
-    {
-        return 0.f;
-    }
-    const float u = za::clamp(static_cast<float>((t - start) / len), 0.f, 1.f);
-    return u * u * (3.f - 2.f * u);
-}
-
 [[nodiscard]] bool bodyPose()
 {
-    return bot == nullptr && vr_flat_body_pose.value != 0.f; // (a bot's hands: off the old anchor, poseBot)
+    return vr_flat_body_pose.value != 0.f;
 }
 
 // The old pose's anchor against the body's real shoulder at a level look, standing: vr_flat_gun_*, _empty_*, _support_*
 // are measured from the real one, in the view's frame (forward, out at the hand's side, up), so with vr_flat_body_pose
 // 0 they come back off the anchor by this. And a punch keeps the old anchor's numbers: where it winds up and how far it
 // throws (punchSwing) were tuned on them.
-constexpr glm::vec3 anchorFromShoulder{2.5f, -3.f, 12.f};
 
 // Where a shoulder is: the joint the arm hangs from, before the hand lifts it (avatar::restShoulders: his crouch, the stance's
 // turn and the chest's share in it), kept by poseHands; with vr_flat_body_pose 0 the old anchor (hands::bodyAnchor).
@@ -982,10 +926,6 @@ constexpr glm::vec3 anchorFromShoulder{2.5f, -3.f, 12.f};
 // vr_weapon_ids.h); WID_FIST for an empty hand.
 [[nodiscard]] int heldWid(int h)
 {
-    if (bot != nullptr)
-    {
-        return bot->wid[h];
-    }
     return cl.stats[h == HAND_MAIN ? protocol::STAT_QVR_WEAPON : protocol::STAT_QVR_WEAPON2];
 }
 
@@ -995,7 +935,7 @@ constexpr glm::vec3 anchorFromShoulder{2.5f, -3.f, 12.f};
 // toolgun or the grapple, not a gun (its trigger fires it).
 [[nodiscard]] bool punchesWith(int h)
 {
-    if (!bot && (lighter::busy(h) || flatgrenade::fuseIn(h)))
+    if (lighter::busy(h) || flatgrenade::fuseIn(h))
         return false;
     switch (heldWid(h))
     {
@@ -1017,8 +957,7 @@ constexpr glm::vec3 anchorFromShoulder{2.5f, -3.f, 12.f};
 // arm"). Body Calibration's own measured arms differ from the model's; the tests run without it.
 [[nodiscard]] float armMetre()
 {
-    // (a bot's arms at its own height: poseBot)
-    return units::metresToUnits() * (bot != nullptr ? bot->eyeHeight / units::modelEyeHeight : units::bodyScale());
+    return units::metresToUnits() * units::bodyScale();
 }
 
 // The arm as it is, unstretched: shoulder to wrist, straight (the bones alone). tpbody (his words 2026-12-01: "the
@@ -1046,19 +985,13 @@ constexpr float neckLength     = 0.09f; // the neck under the top of it, metres 
 constexpr float screenEase     = 2.f;   // the screen's limit, the same
 constexpr float keepEase       = 0.1f;  // the arm limits, the same, as a share of the arm
 constexpr float acrossKeep = 0.8f; // the stance's hotspot keeps across the view within this much of what the free arm keeps it at
-constexpr float lookMost = 85.f; // a look straight down, for the arm's move out
 
 constexpr float stanceFadeFrom = 10.f; // the look's degrees off level the stance starts fading at, and has gone by
 constexpr float stanceFadeTo   = 55.f;
 
-// Lying down's share of the held weapon's pose (vr_flat_gun_*_prone): how far down he is, with the body pose on (a
-// bot's: its own, poseBot).
+// Lying down's share of the held weapon's pose (vr_flat_gun_*_prone).
 [[nodiscard]] float proneShare()
 {
-    if (bot != nullptr)
-    {
-        return za::clamp(bot->lying, 0.f, 1.f);
-    }
     return bodyPose() ? keyState().proneRatio : 0.f;
 }
 
@@ -1176,24 +1109,10 @@ void crawlHeldPose(hands::State& s, int h, float yaw, float dt)
 
 // A lying-down gun pose number at the look `pitch` (Quake's: positive down): `level` at a level look, going to `down`
 // looking straight down and `up` straight up along the same smooth curve as Gun Out's (gunOutAt).
-[[nodiscard]] float proneAt(const Tunable& level, const Tunable& down, const Tunable& up, float pitch)
-{
-    const float l = poseNum(level);
-    const float w = geom::smooth01(za::clamp(glm::abs(pitch) / lookMost, 0.f, 1.f));
-    return l + (poseNum(pitch >= 0.f ? down : up) - l) * w;
-}
+
 
 // Dual wielding lying down, hand `h`'s gun's own nudge (vr_flat_dual_prone_main_* / _off_*): forward, out at its side, up.
-[[nodiscard]] glm::vec3 dualProneMove(int h)
-{
-    return h == HAND_OFF
-               ? glm::vec3{poseNum(vr_flat_dual_prone_off_fwd),
-                           poseNum(vr_flat_dual_prone_off_out),
-                           poseNum(vr_flat_dual_prone_off_up)}
-               : glm::vec3{poseNum(vr_flat_dual_prone_main_fwd),
-                           poseNum(vr_flat_dual_prone_main_out),
-                           poseNum(vr_flat_dual_prone_main_up)};
-}
+
 
 // And its drawn turn (degrees: the muzzle up, out at its side, the top canted out), as Quake's angles of the hand's own
 // frame (pitch down, yaw left, roll the right side down).
@@ -1226,18 +1145,7 @@ constexpr float         dualProneTurnMost = 45.f;
 // vr_flat_gun_out_crouch, by how deep), going to vr_flat_gun_out_down looking straight down and vr_flat_gun_out_up
 // straight up along a smooth curve (no corner at level or at the ends): the gun comes in towards the middle looking up
 // or down, as his tuning has it (1 level, -4 at either end, -2 crouched).
-[[nodiscard]] float gunOutAt(float pitch)
-{
-    const float crouched = bodyPose() ? keyState().ratio : 0.f;
-    const float level = poseNum(vr_flat_gun_out) + (poseNum(vr_flat_gun_out_crouch) - poseNum(vr_flat_gun_out)) * crouched;
-    const float end     = poseNum(pitch >= 0.f ? vr_flat_gun_out_down : vr_flat_gun_out_up);
-    const float w       = geom::smooth01(za::clamp(glm::abs(pitch) / lookMost, 0.f, 1.f));
-    const float upright = level + (end - level) * w;
-    // (Lying down, its own: vr_flat_gun_out_prone, going to _prone_down / _prone_up the same way, by how far down he is.)
-    return upright +
-           (proneAt(vr_flat_gun_out_prone, vr_flat_gun_out_prone_down, vr_flat_gun_out_prone_up, pitch) - upright) *
-               proneShare();
-}
+
 
 // Where a hand sits relative to its shoulder, in the view's frame: the held weapon's pose (vr_flat_gun_ahead / _down /
 // _out), the free hand's next to the other hand's gun (vr_flat_support_*), an empty hand's (vr_flat_empty_*). Positive
@@ -1279,46 +1187,21 @@ constexpr float         dualProneTurnMost = 45.f;
         const float upBy   = poseNum(pistol ? vr_flat_pistol_up : vr_flat_stance_up);
         // (Gun Forward and Gun Down crouched take over from the standing ones by how deep the crouch is, as Gun Out
         // Crouched does in gunOutAt: vr_flat_gun_ahead_crouch, vr_flat_gun_down_crouch.)
-        const float deep    = bodyPose() ? keyState().ratio : 0.f;
-        const float aheadUp = poseNum(vr_flat_gun_ahead) +
-                              (poseNum(vr_flat_gun_ahead_crouch) - poseNum(vr_flat_gun_ahead)) * deep;
-        const float belowUp = poseNum(vr_flat_gun_down) +
-                              (poseNum(vr_flat_gun_down_crouch) - poseNum(vr_flat_gun_down)) * deep;
-        // (Lying down, Gun Forward / Down Prone take over by how far down he is, each going to its own looking straight
-        // down or up: vr_flat_gun_ahead_prone(_down, _up), vr_flat_gun_down_prone(_down, _up).)
-        const float prone = proneShare();
-        const float ahead = aheadUp +
-                            (proneAt(vr_flat_gun_ahead_prone, vr_flat_gun_ahead_prone_down, vr_flat_gun_ahead_prone_up, pitch) -
-                             aheadUp) *
-                                prone;
-        const float below = belowUp +
-                            (proneAt(vr_flat_gun_down_prone, vr_flat_gun_down_prone_down, vr_flat_gun_down_prone_up, pitch) -
-                             belowUp) *
-                                prone;
-        // (In a slide, its own nudges by the slide's share: vr_flat_gun_ahead_slide, _down_slide, _out_slide.)
-        const float     slid = bodyPose() ? flatmove::slideShare() : 0.f;
+        const float     deep  = bodyPose() ? keyState().ratio : 0.f;
+        const float     prone = proneShare();
+        const glm::vec3 base  = gunBase(pitch, deep, prone);
+        const float     slid  = bodyPose() ? flatmove::slideShare() : 0.f;
         const glm::vec3 slideBy{poseNum(vr_flat_gun_ahead_slide),
                                 poseNum(vr_flat_gun_out_slide),
                                 poseNum(vr_flat_gun_down_slide)};
         // (Dual wielding lying down, each hand's own nudge by how far down he is: no stance lifts two guns, and at Gun
         // Down Prone they hung a hand's width over the floor, their grips in it: vr_flat_dual_prone_main_* / _off_*.)
         const glm::vec3 dual = otherHolds ? dualProneMove(h) * prone : glm::vec3{0.f};
-        return {(ahead - stance * back + crouchBy.x + slid * slideBy.x + dual.x) * reach,
-                side * (gunOutAt(pitch) - stance * in + crouchOut + slid * slideBy.y + dual.y) * reach,
-                -(below - lift * upBy - crouchBy.z + slid * slideBy.z - dual.z) * reach};
+        return {(base.x - stance * back + crouchBy.x + slid * slideBy.x + dual.x) * reach,
+                side * (base.y - stance * in + crouchOut + slid * slideBy.y + dual.y) * reach,
+                -(base.z - lift * upBy - crouchBy.z + slid * slideBy.z - dual.z) * reach};
     }
-    const glm::vec3 empty{poseNum(vr_flat_empty_fwd) * reach,
-                          side * poseNum(vr_flat_empty_out) * reach,
-                          -poseNum(vr_flat_empty_down) * reach};
-    if (otherHolds)
-    {
-        // (At a wall the free hand lets go of the other's gun, to an empty hand's place: flatsight::wallLetGo.)
-        const glm::vec3 support{poseNum(vr_flat_support_fwd) * reach,
-                                side * poseNum(vr_flat_support_out) * reach,
-                                -poseNum(vr_flat_support_down) * reach};
-        return support + (empty - support) * (bot != nullptr ? 0.f : flatsight::wallLetGo(1 - h));
-    }
-    return empty;
+    return emptyOffset(side, reach, otherHolds, otherHolds ? flatsight::wallLetGo(1 - h) : 0.f);
 }
 
 // (hipcrouch) The rest (targetOffset) at another crouch share than this frame's (the player's own pose: the keys are
@@ -1401,11 +1284,11 @@ constexpr float         dualProneTurnMost = 45.f;
     }
     if (t < punchWind)
     {
-        return punchPoint(rest, wound, slide(t, 0.0, punchWind));
+        return punchPoint(rest, wound, motionSlide(t, 0.0, punchWind));
     }
     if (t < punchWind + punchStrike)
     {
-        return punchPoint(wound, thrown, slide(t, punchWind, punchStrike));
+        return punchPoint(wound, thrown, motionSlide(t, punchWind, punchStrike));
     }
     if (t < punchWind + punchStrike + punchDwell)
     {
@@ -1414,7 +1297,7 @@ constexpr float         dualProneTurnMost = 45.f;
                        // was already on its way back through what it punched while the game read the blow, and the only
                        // contacts the monster's box gave came on the way out (2026-11-03).
     }
-    return punchPoint(thrown, rest, slide(t, punchWind + punchStrike + punchDwell, punchBack));
+    return punchPoint(thrown, rest, motionSlide(t, punchWind + punchStrike + punchDwell, punchBack));
 }
 
 // What the punch, the swing and the shove go for, from shoulder `root` (his notes 2026-11-10: the swing a bit off
@@ -1494,7 +1377,7 @@ constexpr float jabThrough = 8.f;
 [[nodiscard]] bool  bladePropLocal(int h, glm::vec3& local, glm::vec3* tip = nullptr);
 [[nodiscard]] float swingLunge(int h)
 {
-    if (bot != nullptr || h < 0 || h >= HAND_COUNT || !punching(h) || !fs().punchOverhead[h] || fs().punchOverhand[h])
+    if (h < 0 || h >= HAND_COUNT || !punching(h) || !fs().punchOverhead[h] || fs().punchOverhand[h])
     {
         return 0.f;
     }
@@ -1513,7 +1396,7 @@ constexpr float jabThrough = 8.f;
 [[nodiscard]] float swingBite(int h)
 {
     glm::vec3 blade{0.f};
-    return bot == nullptr && heldIn(h) < 0 && bladePropLocal(h, blade) ? vr_flat_melee_prop_bite.value : -1.f;
+    return heldIn(h) < 0 && bladePropLocal(h, blade) ? vr_flat_melee_prop_bite.value : -1.f;
 }
 
 // bayonet4: how far hand `h`'s weapon or loose blade reaches past the fist (its point, as last placed: flatsight's
@@ -1581,6 +1464,8 @@ constexpr float ropeChopBack = 8.f;  // ... the hand's way nearer than the rope
 // is a real one (an action, vr_handsource.hpp), and what the weapon's far end sweeps through on the way down is what it
 // hits; asked for by a press, the melee rules take it as a deliberate blow whatever the windup (QC
 // VR_HandMotionAction). The windup eases into its top and waits there.
+
+
 [[nodiscard]] glm::vec3 overheadSwing(
     int              h,
     const glm::vec3& root,
@@ -1592,125 +1477,25 @@ constexpr float ropeChopBack = 8.f;  // ... the hand's way nearer than the rope
     const glm::vec3& up,
     glm::vec3&       turn)
 {
-    turn = glm::vec3{0.f};
-    // (A bot's: its main hand's swing on the server's clock, poseBot. The same swing.)
-    const bool   botSwing = bot != nullptr && h == HAND_MAIN;
-    const double t        = botSwing ? bot->now - bot->swingAt : vr_gametime - fs().punchAt[h];
-    // (V's empty-handed overhand blow: the same path by its own numbers, vr_flat_overhand_*.)
-    const SwingSet&  set = swingSet(h);
-    const SwingTimes w   = swingTimes(set, botSwing ? bot->windup : 0.f);
-    const float      len = botSwing ? w.wind + w.top + w.strike + w.dwell + w.back : punchLen(h);
-    if ((!botSwing && (bot != nullptr || !fs().punchOverhead[h])) || t < 0.0 || t > len)
-    {
+    turn           = glm::vec3{0.f};
+    const double t = vr_gametime - fs().punchAt[h];
+    if (!fs().punchOverhead[h] || t < 0.0 || t > punchLen(h))
         return rest;
-    }
-    const float span    = za::max(4.f, armSpan());
-    const float side    = h == HAND_OFF ? -1.f : 1.f;
-    const auto  inReach = [&root](const glm::vec3& p, float most)
-    {
-        const glm::vec3 d   = p - root;
-        const float     len = glm::length(d);
-        return len > most && len > 0.001f ? root + d * (most / len) : p;
-    };
-    const auto offset = [](const Tunable& t) { return za::clamp(t.value, -24.f, 24.f); };
-    const auto angle  = [](const Tunable& t, float most) { return za::clamp(t.value, -most, most); };
-    // (Both fists at once, vr_flat_overhand_both: each its own side's mirror, moved by vr_flat_overhand_2h_raise_out
-    // and _end_out so they rise together and land side by side, not in one another.)
-    const bool  twoFist  = !botSwing && fs().punchTwoFist[h];
-    const float raiseOut = offset(set.raiseOut) +
-                           (twoFist ? za::clamp(vr_flat_overhand_2h_raise_out.value, -12.f, 12.f) : 0.f);
-    const float endOut = offset(set.endOut) + (twoFist ? za::clamp(vr_flat_overhand_2h_end_out.value, -12.f, 12.f) : 0.f);
-    // (ropes3) Hanging on a rope, at that rope: a side chop across it (ropeSwingAim), its own top and end.
-    const bool chop = !botSwing && fs().ropeChop[h];
-    // (bayonet4: leaning on past the arm's reach to what the crosshair is on, only as far as the aim point itself went
-    // past it: meleeAimPoint's lean, swingLunge; a nearer blow ends within the arm as before. bayonet5: the whole swing
-    // goes with the lean, its top and its arc round a shoulder moved that far towards it, eased in over the wind-up,
-    // so the blade comes down onto him as a swing within reach does; only its end stretched out, the blade came down
-    // short of his body 16 units past his box, and struck nothing.)
-    const float lean   = chop ? 0.f : za::clamp(glm::length(at - root) - span, 0.f, swingLunge(h));
-    glm::vec3   toward = at - root;
-    toward -= up * glm::dot(toward, up);
-    const glm::vec3 shift = glm::length(toward) > 0.001f ? toward * (lean / glm::length(toward)) : glm::vec3{0.f};
-    const glm::vec3 pivot = root + shift;
-    const glm::vec3 top   = shift + inReach(chop ? fs().ropeTop[h]
-                                                 : eye + up * offset(set.raiseUp) + fwd * offset(set.raiseFwd) +
-                                                       right * (side * raiseOut),
-                                            span * 0.98f);
-    const glm::vec3 toAim = chop ? fs().ropeEnd[h] - root
-                                 : at - up * offset(set.endDown) + fwd * offset(set.endFwd) + right * (side * endOut) - pivot;
-    const float     aimLen = glm::length(toAim);
-    const glm::vec3 end    = pivot + (aimLen > 0.001f ? toAim / aimLen : fwd) * za::min(span, aimLen);
-    const glm::vec3 upTurn{za::clamp(set.raisePitch.value, 0.f, 150.f), angle(set.raiseYaw, 90.f), angle(set.raiseRoll, 90.f)};
-    // The strike turns the wrist to vr_flat_swing_end_pitch, whatever the hand holds: that is the blow. A melee
-    // weapon's haft stands up the hand, not along the aim as a gun's barrel does, so at that angle its head is still
-    // over the hand (seen 2026-11-10); it follows through to vr_flat_swing_end_pitch_melee over the hold after the
-    // strike, turned on by _end_yaw_melee and rolled by _end_roll_melee. (Turned that far within the strike itself, the
-    // axe missed a knight 24 ahead at every angle past 50: the blow is the strike's, the follow-through only a look.)
-    const float     downPitch = za::clamp(set.endPitch.value, -30.f, 90.f);
-    const glm::vec3 downTurn{-downPitch, angle(set.endYaw, 90.f), angle(set.endRoll, 90.f)};
-    const glm::vec3 followTurn = meleeIn(h) && !fs().punchRevGrip[h]
-                                     ? glm::vec3{-za::max(downPitch,
-                                                          za::clamp(vr_flat_swing_end_pitch_melee.value, -30.f, 150.f)),
-                                                 downTurn.y + angle(vr_flat_swing_end_yaw_melee, 90.f),
-                                                 downTurn.z + angle(vr_flat_swing_end_roll_melee, 90.f)}
-                                     : downTurn;
-    double          k          = t;
-    if (k < w.wind)
-    {
-        const float u = slide(k, 0.0, w.wind);
-        turn          = upTurn * u;
-        return rest + (top - rest) * u;
-    }
-    k -= w.wind;
-    if (k < w.top)
-    {
-        turn = upTurn;
-        return top;
-    }
-    k -= w.top;
-    if (k < w.strike)
-    {
-        const float u = slide(k, 0.0, w.strike);
-        turn          = upTurn + (downTurn - upTurn) * u;
-        // Round the shoulder: the way out of it turned from the top's to the end's, its length eased between.
-        // (bayonet5: round the shoulder as moved with the lean, `pivot`)
-        const glm::vec3 a = top - pivot, b = end - pivot;
-        const float     la = glm::length(a), lb = glm::length(b);
-        const float ang = la > 0.001f && lb > 0.001f ? za::acos(za::clamp(glm::dot(a / la, b / lb), -1.f, 1.f)) : 0.f;
-        if (ang < 1e-3f || ang > 3.f)
-        {
-            return top + (end - top) * u;
-        }
-        const glm::vec3 dir = (a / la * za::sin((1.f - u) * ang) + b / lb * za::sin(u * ang)) / za::sin(ang);
-        return pivot + dir * (la + (lb - la) * u);
-    }
-    k -= w.strike;
-    if (k < w.dwell)
-    {
-        turn = downTurn + (followTurn - downTurn) * slide(k, 0.0, w.dwell);
-        return end;
-    }
-    k -= w.dwell;
-    const float u = slide(k, 0.0, w.back);
-    turn          = followTurn * (1.f - u);
-    return end + (rest - end) * u;
-}
-
-// Hand angles `rot` turned by `turn` (degrees): up by its x about the hand's own right (negative: down), then out to
-// the hand's own side by its y about its up (`side`: 1 the main hand, -1 the off hand: mirrored), then rolled by its z
-// about its forward, the top out to its own side.
-[[nodiscard]] glm::vec3 turnedHand(const glm::vec3& rot, const glm::vec3& turn, float side)
-{
-    if (turn == glm::vec3{0.f})
-    {
-        return rot;
-    }
-    glm::vec3 f, r, u;
-    hands::angleVectors(rot, f, r, u);
-    const float     p = glm::radians(turn.x), y = glm::radians(turn.y * side), z = glm::radians(turn.z * side);
-    const glm::vec3 f1 = f * za::cos(p) + u * za::sin(p), u1 = u * za::cos(p) - f * za::sin(p);
-    const glm::vec3 f2 = f1 * za::cos(y) + r * za::sin(y), r2 = r * za::cos(y) - f1 * za::sin(y);
-    return hands::anglesFromVectors(f2, u1 * za::cos(z) + r2 * za::sin(z));
+    const auto&     set  = swingSet(h);
+    const bool      chop = fs().ropeChop[h];
+    const HandFrame hand{h, za::max(4.f, armSpan()), root, eye, fwd, right, up};
+    const auto&     state = fs();
+    RopeChop        rope;
+    if (chop)
+        rope = {state.ropeTop[h], state.ropeEnd[h]};
+    const Swing swing{set,
+                      swingTimes(set),
+                      t,
+                      meleeIn(h) && !state.punchRevGrip[h],
+                      chop ? 0.f : swingLunge(h),
+                      state.punchTwoFist[h],
+                      chop ? &rope : nullptr};
+    return hand.swing(swing, rest, at, turn);
 }
 
 // Hand angles `a` turned towards `b` by `k` (0..1), the shortest way.
@@ -1737,7 +1522,7 @@ constexpr float ropeChopBack = 8.f;  // ... the hand's way nearer than the rope
     const SwingTimes w   = swingTimes(fistSwing);
     const double     t   = vr_gametime - fs().punchAt[h];
     const double     out = static_cast<double>(w.wind + w.top + w.strike + w.dwell);
-    return t < w.wind ? slide(t, 0.0, w.wind) : t < out ? 1.f : 1.f - slide(t, out, w.back);
+    return t < w.wind ? motionSlide(t, 0.0, w.wind) : t < out ? 1.f : 1.f - motionSlide(t, out, w.back);
 }
 
 // The melee parry's guard (vr_flat_parry; his notes 2026-11-10): the right mouse button held with one melee weapon
@@ -1798,10 +1583,10 @@ void stepParry(int h, float dt)
     // (flatparry3: in the reverse-grip guard, a free hand already on the flipped weapon's handle keeps it, both hands
     // on the handle: letting go of the blade after it, nothing took the handle again in the flipped grip.)
     const bool keepsHandle = revGuardShare(h) >= 0.5f && twohand::helping(other) && !twohand::bladeGrip(h);
-    return vr_flat_parry_blade.value != 0.f && bot == nullptr && fs().parryWant[h] && meleeIn(h) && !oneHandOnly(h) &&
-           !keepsHandle && twohand::swordBlade(heldIn(h), at) && heldIn(other) < 0 && !holdsThing(other) &&
-           !twohand::carrying(other) && !punching(other) && !shoving(other) && !flatfgrab::busy(other) &&
-           !flatgrenade::busy(other) && !flatswap::busy();
+    return vr_flat_parry_blade.value != 0.f && fs().parryWant[h] && meleeIn(h) && !oneHandOnly(h) && !keepsHandle &&
+           twohand::swordBlade(heldIn(h), at) && heldIn(other) < 0 && !holdsThing(other) && !twohand::carrying(other) &&
+           !punching(other) && !shoving(other) && !flatfgrab::busy(other) && !flatgrenade::busy(other) &&
+           !flatswap::busy();
 }
 
 // One frame's step of the blade grip's share (fs().blade, linear): in over vr_flat_parry_blade_in_time, out over _out_time.
@@ -1831,7 +1616,6 @@ void stepBlade(int h, float dt)
     }
 }
 
-[[nodiscard]] glm::vec3 blendAngles(const glm::vec3& a, const glm::vec3& b, float k);
 
 // The guard over the hold just posed: the hand vr_flat_parry_fwd ahead of the eye, _up above it and _out at its own
 // side (in the frame the hands are placed in; within the arm's reach of `root`, its shoulder), and the weapon's own
@@ -1846,26 +1630,6 @@ void stepBlade(int h, float dt)
 // (vr_flat_parry_*) and the flipped grip's (vr_flat_parry_rev_*, flatparry3), and the hand's first roll from the hold:
 // a quarter turn in for the upright grip (its blade, up the hand, laid across towards the other side), out for the
 // flipped one (its blade, out of the little finger's side, laid the same way: a hammer-fist guard).
-struct GuardSet
-{
-    const Tunable &fwd, &up, &out, &pitch, &yaw, &roll;
-    float          firstRoll;
-};
-const GuardSet guardUpright{vr_flat_parry_fwd,
-                            vr_flat_parry_up,
-                            vr_flat_parry_out,
-                            vr_flat_parry_pitch,
-                            vr_flat_parry_yaw,
-                            vr_flat_parry_roll,
-                            -90.f};
-const GuardSet guardFlipped{vr_flat_parry_rev_fwd,
-                            vr_flat_parry_rev_up,
-                            vr_flat_parry_rev_out,
-                            vr_flat_parry_rev_pitch,
-                            vr_flat_parry_rev_yaw,
-                            vr_flat_parry_rev_roll,
-                            90.f};
-
 [[nodiscard]] float revGripShare(int h);
 
 // The flipped grip's share of the guard's pose (flatparry3): the drawn flip, with vr_flat_parry_rev on (off, the guard
@@ -1873,53 +1637,6 @@ const GuardSet guardFlipped{vr_flat_parry_rev_fwd,
 [[nodiscard]] float revGuardShare(int h)
 {
     return vr_flat_parry_rev.value != 0.f ? revGripShare(h) : 0.f;
-}
-
-// One set's guard for hand `h`: the hand's place and its angles (from the hold `hold`).
-void guardOf(const GuardSet&  g,
-             int              h,
-             const glm::vec3& hold,
-             const glm::vec3& root,
-             const glm::vec3& eye,
-             const glm::vec3& fwd,
-             const glm::vec3& right,
-             const glm::vec3& up,
-             float            yaw,
-             glm::vec3&       at,
-             glm::vec3&       guard)
-{
-    const float side     = h == HAND_OFF ? -1.f : 1.f;
-    const auto  offset   = [](const Tunable& t) { return za::clamp(t.value, -40.f, 40.f); };
-    at                   = eye + fwd * offset(g.fwd) + up * offset(g.up) + right * (side * offset(g.out));
-    const glm::vec3 d    = at - root;
-    const float     most = za::max(4.f, armSpan()) * 0.98f, len = glm::length(d);
-    if (len > most)
-    {
-        at = root + d * (most / len);
-    }
-
-    // The line asked for: across, level (the view's yaw alone: a look up or down keeps it level), towards the other side.
-    glm::vec3 levelFwd, levelRight, levelUp;
-    hands::angleVectors({0.f, yaw, 0.f}, levelFwd, levelRight, levelUp);
-    const float     y       = glm::radians(za::clamp(g.yaw.value, -89.f, 89.f));
-    const float     p       = glm::radians(za::clamp(g.pitch.value, -89.f, 89.f));
-    const glm::vec3 flatWay = -side * levelRight * za::cos(y) + levelFwd * za::sin(y);
-    const glm::vec3 way     = flatWay * za::cos(p) + levelUp * za::sin(p);
-    guard                   = turnedHand(hold, {0.f, 0.f, g.firstRoll}, side);
-    // (A bot's weapon is not drawn here: a melee weapon's head stands up the hand, as a sword's blade and an axe's haft do.)
-    glm::vec3 tip{0.f, 0.f, 1.f};
-    if (bot != nullptr || flatsight::muzzleInHand(h, tip))
-    {
-        glm::vec3 f, r, u;
-        hands::angleVectors(guard, f, r, u);
-        const glm::vec3 now  = glm::normalize(f * tip.x + r * tip.y + u * tip.z);
-        const float     c    = za::clamp(glm::dot(now, way), -1.f, 1.f);
-        const glm::vec3 axis = glm::cross(now, way);
-        const glm::quat lay  = glm::length(axis) > 1e-5f ? glm::angleAxis(za::acos(c), glm::normalize(axis))
-                                                         : glm::quat{1.f, 0.f, 0.f, 0.f};
-        const glm::quat roll = glm::angleAxis(glm::radians(za::clamp(g.roll.value, -180.f, 180.f)) * side, way);
-        guard                = hands::anglesFromVectors(roll * (lay * f), roll * (lay * u));
-    }
 }
 
 void parryPose(hands::State&    s,
@@ -1931,38 +1648,18 @@ void parryPose(hands::State&    s,
                const glm::vec3& up,
                float            yaw)
 {
-    // (a bot's guard, poseBot: its AI's share, its main hand's)
-    const float share = geom::smooth01(bot != nullptr ? (h == HAND_MAIN ? bot->parry : 0.f) : fs().parry[h]);
+    const float share = geom::smooth01(fs().parry[h]);
     if (share <= 0.f)
-    {
         return;
-    }
-    // (flatparry3: a flipped grip's guard by the drawn flip's share, the upright one's by the rest: a flip turning over
-    // in the guard goes from one to the other as it turns.)
-    const float rev = revGuardShare(h);
-    glm::vec3   at{0.f}, guard{0.f};
-    if (rev < 1.f)
-    {
-        guardOf(guardUpright, h, s.rot[h], root, eye, fwd, right, up, yaw, at, guard);
-    }
-    if (rev > 0.f)
-    {
-        glm::vec3 revAt, revGuard;
-        guardOf(guardFlipped, h, s.rot[h], root, eye, fwd, right, up, yaw, revAt, revGuard);
-        at    = rev >= 1.f ? revAt : glm::mix(at, revAt, rev);
-        guard = rev >= 1.f ? revGuard : blendAngles(guard, revGuard, rev);
-    }
-    s.pos[h] += (at - s.pos[h]) * share;
-    s.rot[h] = blendAngles(s.rot[h], guard, share);
+    glm::vec3       tip{0.f, 0.f, 1.f};
+    const bool      present = flatsight::muzzleInHand(h, tip);
+    const HandFrame hand{h, armSpan(), root, eye, fwd, right, up};
+    hand.guard(s.pos[h], s.rot[h], share, revGuardShare(h), present ? &tip : nullptr, yaw);
 }
 
-// Both hands empty (flatfists, his words 2026-11-27: "When both hands are empty, LMB should alternate between left and right
-// jabs, RMB should parry (use the crossed arms pose, provide cvars/tunables to tweak it)"): no weapon in either hand and
-// nothing held in either (a prop, an item, a carried body, a stuck blade): the fists. A bot's hands are its AI's.
 [[nodiscard]] bool fistsOnly()
 {
-    return bot == nullptr && heldIn(HAND_MAIN) < 0 && heldIn(HAND_OFF) < 0 && !holdsThing(HAND_MAIN) &&
-           !holdsThing(HAND_OFF);
+    return heldIn(HAND_MAIN) < 0 && heldIn(HAND_OFF) < 0 && !holdsThing(HAND_MAIN) && !holdsThing(HAND_OFF);
 }
 
 // The left button's jabs, thrown by each hand in turn (vr_flat_jab_alternate; 0: the left button the right hand's punch).
@@ -2080,7 +1777,7 @@ constexpr int swordKindDagger = 12;
 {
     glm::vec3 f, u;
     float     flip = 0.f;
-    return bot == nullptr && heldIn(h) >= 0 && view::heldWeaponAxes(h, f, u, flip) ? za::clamp(flip, 0.f, 1.f) : 0.f;
+    return heldIn(h) >= 0 && view::heldWeaponAxes(h, f, u, flip) ? za::clamp(flip, 0.f, 1.f) : 0.f;
 }
 
 [[nodiscard]] bool twoHandAsked(const hands::State& s, int h)
@@ -2187,7 +1884,7 @@ void twoHandPose(hands::State& s, int h, const glm::vec3& fwd, const glm::vec3& 
 void poleAim(hands::State& s, int h, int slot, const glm::vec3& aim)
 {
     glm::vec3 tip;
-    if (bot != nullptr || vr_flat_pole_aim_point.value == 0.f || !flatsight::muzzleInHand(h, tip))
+    if (vr_flat_pole_aim_point.value == 0.f || !flatsight::muzzleInHand(h, tip))
     {
         return;
     }
@@ -2335,7 +2032,7 @@ struct ThrustPart
     double            k = t;
     if (k < w.wind)
     {
-        return mix(rest, wound, slide(k, 0.0, w.wind));
+        return mix(rest, wound, motionSlide(k, 0.0, w.wind));
     }
     k -= w.wind;
     if (k < w.hold)
@@ -2345,7 +2042,7 @@ struct ThrustPart
     k -= w.hold;
     if (k < w.strike)
     {
-        return mix(wound, out, slide(k, 0.0, w.strike));
+        return mix(wound, out, motionSlide(k, 0.0, w.strike));
     }
     k -= w.strike;
     if (k < w.dwell)
@@ -2353,7 +2050,7 @@ struct ThrustPart
         return out;
     }
     k -= w.dwell;
-    return mix(out, rest, slide(k, 0.0, w.back));
+    return mix(out, rest, motionSlide(k, 0.0, w.back));
 }
 
 // Whether `h`'s thrust is in its strike or the hold after it: the blow (the windup and the way back strike nothing).
@@ -2376,7 +2073,7 @@ struct ThrustPart
     const ThrustTimes w   = thrustTimesOf(h);
     const double      t   = vr_gametime - fs().punchAt[h];
     const double      out = static_cast<double>(w.wind + w.hold + w.strike + w.dwell);
-    return t < w.wind ? slide(t, 0.0, w.wind) : t < out ? 1.f : 1.f - slide(t, out, w.back);
+    return t < w.wind ? motionSlide(t, 0.0, w.wind) : t < out ? 1.f : 1.f - motionSlide(t, out, w.back);
 }
 
 [[nodiscard]] float thrustAimShare(int h)
@@ -2395,7 +2092,7 @@ struct ThrustPart
     float             q = 1.f;
     if (k < w.wind)
     {
-        q = 0.5f * slide(k, 0.0, w.wind);
+        q = 0.5f * motionSlide(k, 0.0, w.wind);
     }
     else if ((k -= w.wind) < w.hold)
     {
@@ -2403,11 +2100,11 @@ struct ThrustPart
     }
     else if ((k -= w.hold) < w.strike)
     {
-        q = 0.5f + 0.5f * slide(k, 0.0, w.strike);
+        q = 0.5f + 0.5f * motionSlide(k, 0.0, w.strike);
     }
     else if ((k -= w.strike) >= w.dwell)
     {
-        q = 1.f - slide(k - w.dwell, 0.0, w.back);
+        q = 1.f - motionSlide(k - w.dwell, 0.0, w.back);
     }
     return za::sin(glm::pi<float>() * za::clamp(q, 0.f, 1.f));
 }
@@ -2643,7 +2340,7 @@ bool bladePropLocal(int h, glm::vec3& local, glm::vec3* tip)
 {
     const float most = za::clamp(vr_flat_melee_lunge.value, 0.f, 32.f);
     glm::vec3   tip{0.f}; // (the point off the hand, world)
-    if (most <= 0.f || bot != nullptr)
+    if (most <= 0.f)
     {
         return 0.f;
     }
@@ -2702,7 +2399,7 @@ void thrustPose(hands::State& s, int h, const glm::vec3& root, const glm::vec3& 
 {
     const int    slot = heldIn(h);
     const double t    = vr_gametime - fs().punchAt[h];
-    if (bot != nullptr || !fs().punchThrust[h] || !punching(h) || !thrustsWith(slot, h) || t < 0.0)
+    if (!fs().punchThrust[h] || !punching(h) || !thrustsWith(slot, h) || t < 0.0)
     {
         return;
     }
@@ -2804,7 +2501,7 @@ void thrustPose(hands::State& s, int h, const glm::vec3& root, const glm::vec3& 
     const float upright = 1.f - revGripShare(h);
     const float pitch   = za::clamp(vr_flat_pole_pitch.value, -60.f, 60.f) * upright;
     const float yaw     = za::clamp(vr_flat_pole_yaw.value, -60.f, 60.f) * upright;
-    if (bot != nullptr || (pitch == 0.f && yaw == 0.f) || !twohand::poleWeapon(slot))
+    if ((pitch == 0.f && yaw == 0.f) || !twohand::poleWeapon(slot))
     {
         return glm::mat3{1.f};
     }
@@ -2827,7 +2524,7 @@ void thrustPose(hands::State& s, int h, const glm::vec3& root, const glm::vec3& 
     // lines and throws match the drawn weapon; pole guns (Crystal Lance: !meleeIn) keep it drawn-only here so the beam
     // stays on the crosshair.
     const float k = revGripShare(h);
-    if (bot != nullptr || k <= 0.f || meleeIn(h) || !twohand::poleWeapon(heldIn(h)))
+    if (k <= 0.f || meleeIn(h) || !twohand::poleWeapon(heldIn(h)))
     {
         return glm::mat3{1.f};
     }
@@ -3135,27 +2832,9 @@ void twoHandReport_f()
     return hands::anglesFromVectors(fingers, back * za::cos(turn) + glm::cross(fingers, back) * za::sin(turn));
 }
 
-[[nodiscard]] glm::quat quatOfAngles(const glm::vec3& angles)
-{
-    glm::vec3 f, r, u;
-    hands::angleVectors(angles, f, r, u);
-    return glm::quat_cast(glm::mat3{f, -r, u});
-}
 
 // Hand angles `a` turned `k` (0 .. 1) of the way to `b`, the short way round.
-[[nodiscard]] glm::vec3 blendAngles(const glm::vec3& a, const glm::vec3& b, float k)
-{
-    if (k <= 0.f)
-    {
-        return a;
-    }
-    if (k >= 1.f)
-    {
-        return b;
-    }
-    const glm::mat3 m = glm::mat3_cast(glm::slerp(quatOfAngles(a), quatOfAngles(b), k));
-    return hands::anglesFromVectors(m[0], m[2]);
-}
+
 
 // Whether `h`'s punch has reached its draw-back (or is not running).
 [[nodiscard]] bool drawingBack(int h)
@@ -3283,7 +2962,7 @@ void noteStrikePath(const hands::State& s,
     FlatState::StrikePath& sp = fs().strikePath[h];
     sp.valid                  = false;
     glm::vec3 tip{0.f}; // (the muzzle, the server's blade line's far end, off the hand as last placed: flatsight)
-    if (bot != nullptr || heldIn(h) < 0 || !flatsight::muzzleInHand(h, tip))
+    if (heldIn(h) < 0 || !flatsight::muzzleInHand(h, tip))
     {
         return;
     }
@@ -3502,19 +3181,19 @@ struct ShovePhase
     const ShoveTimes w = shoveTimes();
     if (t < w.wind)
     {
-        const float u = slide(t, 0.0, w.wind);
+        const float u = motionSlide(t, 0.0, w.wind);
         return {u, 0.f, u};
     }
     if (t < w.wind + w.push)
     {
-        const float u = slide(t, w.wind, w.push);
+        const float u = motionSlide(t, w.wind, w.push);
         return {1.f - u, u, 1.f};
     }
     if (t < w.wind + w.push + w.hold)
     {
         return {0.f, 1.f, 1.f};
     }
-    const float u = 1.f - slide(t, w.wind + w.push + w.hold, w.back);
+    const float u = 1.f - motionSlide(t, w.wind + w.push + w.hold, w.back);
     return {0.f, u, u};
 }
 
@@ -3668,7 +3347,7 @@ void startBash(int h, const char* from)
 // the windup; `fwd` the frame's forward), within the arm's reach of `root`, its shoulder.
 void bashPose(hands::State& s, int h, const glm::vec3& root, const glm::vec3& fwd)
 {
-    if (!fs().shoveBash || bot != nullptr || !inShove(h))
+    if (!fs().shoveBash || !inShove(h))
     {
         return;
     }
@@ -3713,31 +3392,9 @@ void shoveFrame()
 // gun and its muzzle follow the hand): the hand is aimed the other way by the same amount.
 [[nodiscard]] glm::vec3 aimRotAtCrosshair(const glm::vec3& aim, int h)
 {
-    const int slot = heldIn(h);
-    if (slot < 0)
-    {
-        return aim;
-    }
-    const glm::vec3 want = hands::forward(aim);
-    glm::vec3       rot  = aim;
-    for (int i = 0; i < 3; i++)
-    {
-        glm::vec3 f, r, u;
-        hands::angleVectors(weapons::shotAngles(rot, slot, h == HAND_OFF), f, r, u);
-        const glm::vec3 axis = glm::cross(f, want);
-        const float     ang  = glm::length(axis);
-        if (ang < 1e-4f)
-        {
-            break;
-        }
-        // The hand turned by what its shot is off. Its own frame: the shot's is the hand's with Shot Pitch and Yaw on
-        // it, and turning that one instead left every shot off by them.
-        const glm::quat turn = glm::angleAxis(za::asin(za::min(ang, 1.f)), glm::normalize(axis));
-        hands::angleVectors(rot, f, r, u);
-        rot = hands::anglesFromVectors(glm::normalize(turn * f), glm::normalize(turn * u));
-    }
-    return rot;
+    return aimForSlot(aim, h, heldIn(h));
 }
+
 
 // The hand V punches with: the main hand, as it has always been; a prop in a fist is what V strikes with (the main
 // hand's first: vr_flat_prop_v), so a prop in the off hand beside a gun can be swung with V as with the right button.
@@ -4587,10 +4244,6 @@ void stepFeel()
 
 int heldIn(int h)
 {
-    if (bot != nullptr)
-    {
-        return bot->slot[h];
-    }
     const int slot = weapons::heldSlot(h);
     return slot >= 0 && slot != weapons::fistSlot() ? slot : -1;
 }
@@ -4609,7 +4262,7 @@ namespace
 bool holdsThing(int h)
 {
     return h >= 0 && h < HAND_COUNT &&
-           ((!bot && lighter::busy(h)) || carriedBy(h) != 0 || held::heldEntity(h) != 0 || axestick::handOnBlade(h));
+           (lighter::busy(h) || carriedBy(h) != 0 || held::heldEntity(h) != 0 || axestick::handOnBlade(h));
 }
 
 bool propInFist(int h)
@@ -4617,7 +4270,7 @@ bool propInFist(int h)
     // (reloadstudio6: not the procedural reload's round: that hand's own pose stays the empty hand's for the whole trip, as the
     // Reload Studio's lock has it. In its guard, the hand's own pose rose 5-12 units over the take and the carry, and the keys'
     // starts, offsets from it, rose with it: the drawn hand 3 units over the keys' path midway, 2.3 / 5.2 off the lock.)
-    if (bot != nullptr || h < 0 || h >= HAND_COUNT || za::round(poseNum(vr_flat_carry_pose)) != 2.f || heldIn(h) >= 0 ||
+    if (h < 0 || h >= HAND_COUNT || za::round(poseNum(vr_flat_carry_pose)) != 2.f || heldIn(h) >= 0 ||
         flatprocreload::busy(h))
     {
         return false;
@@ -4833,18 +4486,14 @@ void routeProbe_f()
 
 } // namespace
 
-float poseNum(const Tunable& c)
-{
-    return za::clamp(c.value, -30.f, 30.f);
-}
 
 // (polepose, his flat note 2026-11-25: "Right mouse button on the crystal lance should go in a parry state instead of
 // ADS, with the same pose as the spear") A pole gun (the Crystal Lance: a pole weapon that is no melee weapon) in hand
 // h parries on the right mouse button as the spear does, its ironsight off (vr_flat_pole_rmb_parry).
 bool poleThrusts(int h)
 {
-    return bot == nullptr && h >= 0 && h < HAND_COUNT && fs().punchThrust[h] && punching(h) &&
-           twohand::poleWeapon(heldIn(h)) && vr_gametime >= fs().punchAt[h];
+    return h >= 0 && h < HAND_COUNT && fs().punchThrust[h] && punching(h) && twohand::poleWeapon(heldIn(h)) &&
+           vr_gametime >= fs().punchAt[h];
 }
 
 glm::vec3 poleThrustTurn(int h, const glm::vec3& rot)
@@ -4896,7 +4545,7 @@ bool oneHandOnly(int h)
 
 bool freeHandBusy(int holding, int helping)
 {
-    return (!bot && lighter::busy(helping)) || punching(helping) || shoving(helping) || flatreload::busy(holding) ||
+    return lighter::busy(helping) || punching(helping) || shoving(helping) || flatreload::busy(holding) ||
            flatgrenade::letsGo(holding, helping) || flatswap::gripBlocked() || flatfgrab::busy(helping) ||
            flatattach::busy(helping) || (flatprocreload::busy(helping) && !flatprocreload::freesForGrip(helping)) ||
            flatswim::freesHand() || // (swimming: the free hand swims, vr_flatswim.cpp)
@@ -4995,7 +4644,7 @@ float thrustOutShare(int h)
 
 float thrustElbowOut(int h)
 {
-    if (!active() || bot != nullptr || h < 0 || h >= HAND_COUNT)
+    if (!active() || h < 0 || h >= HAND_COUNT)
     {
         return 0.f;
     }
@@ -5014,7 +4663,7 @@ float thrustElbowOut(int h)
 
 float bayonetDrive2H(int h)
 {
-    if (!active() || bot != nullptr || h < 0 || h >= HAND_COUNT || twohand::poleWeapon(heldIn(h)) ||
+    if (!active() || h < 0 || h >= HAND_COUNT || twohand::poleWeapon(heldIn(h)) ||
         !attach::strikes(view::ownGunLook(h).attach))
     {
         return 0.f;
@@ -5046,7 +4695,7 @@ void bladePin(hands::State& s)
         const float share       = bladeShare(h);
         float       at          = 0.f;
         glm::vec3   tip{0.f};
-        if (share <= 0.f || bot != nullptr || !twohand::swordBlade(heldIn(h), at) || !flatsight::muzzleInHand(h, tip))
+        if (share <= 0.f || !twohand::swordBlade(heldIn(h), at) || !flatsight::muzzleInHand(h, tip))
         {
             continue;
         }
@@ -5548,19 +5197,19 @@ struct MeleeLean
             // -1 at the windup's top, held, through 0 to 1 at the strike's end, held, back to 0.
             const SwingTimes w = swingTimes(swingSet(h));
             const double     a = w.wind, b = a + w.top, c = b + w.strike, d = c + w.dwell;
-            const float      u = t < a   ? -slide(t, 0.0, w.wind)
+            const float      u = t < a   ? -motionSlide(t, 0.0, w.wind)
                                  : t < b ? -1.f
-                                 : t < c ? -1.f + 2.f * slide(t, b, w.strike)
+                                 : t < c ? -1.f + 2.f * motionSlide(t, b, w.strike)
                                  : t < d ? 1.f
-                                         : 1.f - slide(t, d, w.back);
+                                         : 1.f - motionSlide(t, d, w.back);
             m.pitch += u * za::clamp(u < 0.f ? vr_flat_swing_cam_up.value : vr_flat_swing_cam_down.value, -6.f, 6.f);
             m.chest += u * za::clamp(u < 0.f ? vr_flat_swing_torso_up.value : vr_flat_swing_torso_down.value, -15.f, 15.f);
             continue;
         }
         const double reach = punchWind + punchStrike;
-        const float  e     = t < reach                ? slide(t, 0.0, static_cast<float>(reach))
+        const float  e     = t < reach                ? motionSlide(t, 0.0, static_cast<float>(reach))
                              : t < reach + punchDwell ? 1.f
-                                                      : 1.f - slide(t, reach + punchDwell, punchBack);
+                                                      : 1.f - motionSlide(t, reach + punchDwell, punchBack);
         m.pitch += e * za::clamp(vr_flat_punch_cam_pitch.value, -6.f, 6.f);
         m.roll += e * side * za::clamp(vr_flat_punch_cam_roll.value, -6.f, 6.f);
         m.twist += e * side * za::clamp(vr_flat_punch_torso_twist.value, -30.f, 30.f);
@@ -5638,7 +5287,7 @@ bool onBody()
 
 float gunOut(float pitch)
 {
-    return gunOutAt(pitch);
+    return gunOutAt(pitch, bodyPose() ? keyState().ratio : 0.f, proneShare());
 }
 
 glm::vec3 bodyRide(const hands::State& s)
@@ -5843,8 +5492,7 @@ struct CrouchEnds
 [[nodiscard]] bool crouchEnds(const hands::State& s, CrouchEnds& out)
 {
     const float r = keyState().ratio;
-    if (bot != nullptr || r <= 0.f || r >= 1.f || keyState().proneRatio > 0.f || flatmove::slideDrop() != 0.f ||
-        avatar::slideIn())
+    if (r <= 0.f || r >= 1.f || keyState().proneRatio > 0.f || flatmove::slideDrop() != 0.f || avatar::slideIn())
     {
         return false;
     }
@@ -6541,14 +6189,13 @@ void poseHands(hands::State& s, const glm::vec3& aim)
     glm::vec3       viewFwd, viewRight, viewUp;
     hands::angleVectors(aim, viewFwd, viewRight, viewUp);
 
-    // Swimming (vr_flatswim.cpp): the stroke's cycle, once a frame; the player's own hands only (not a bot's: poseBot).
-    const bool swims = bot == nullptr;
-    if (swims && dt > 0.0)
+    // Swimming (vr_flatswim.cpp): the stroke's cycle, once a frame; the player's own hands only.
+    if (dt > 0.0)
     {
         flatswim::step(static_cast<float>(dt), aim);
     }
     // The crossed-arms guard's share (both hands empty, the right button: vr_flat_fist_guard_*), once a frame.
-    if (bot == nullptr && dt > 0.0)
+    if (dt > 0.0)
     {
         stepFistGuard(static_cast<float>(dt));
     }
@@ -6562,7 +6209,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         const glm::vec3 rest = targetOffset(h, reach, h == HAND_OFF ? mainHolds : offHolds, aim.x);
         // (reloadstudio6: a gun the procedural reload poses takes its place at once, as its turn does (drawnOffset): the
         // stance it lets go on an Eject key eases with the key, flatprocreload::stanceLeave, as the Reload Studio shows it.)
-        if (!fs().localSeen[h] || (bot == nullptr && flatprocreload::posesGun(h)))
+        if (!fs().localSeen[h] || flatprocreload::posesGun(h))
         {
             fs().local[h]     = rest;
             fs().localSeen[h] = true;
@@ -6573,7 +6220,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
             // share moves between a frame's poses, after its eased step): the share is eased already, and eased again
             // here the crouched pose's offsets lagged the eye (the gun still rising 0.4 units 20 frames after a
             // crouch's end, a unit behind it standing up).
-            if (bot == nullptr && fs().localRatio[h] != keyState().ratio)
+            if (fs().localRatio[h] != keyState().ratio)
             {
                 fs().local[h] += rest -
                                  restAtRatio(h, reach, h == HAND_OFF ? mainHolds : offHolds, aim.x, fs().localRatio[h]);
@@ -6583,7 +6230,6 @@ void poseHands(hands::State& s, const glm::vec3& aim)
                 fs().local[h] += (rest - fs().local[h]) * ease(handEase, static_cast<float>(dt));
             }
         }
-        if (bot == nullptr)
         {
             fs().localRatio[h] = keyState().ratio;
         }
@@ -6829,7 +6475,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
                 rollTo                    = sideOf * mixed(vr_flat_relaxed_roll, vr_flat_guard_roll);
                 // tpbody: the relaxed arm swings with the walk, opposite its leg (armSwing); lying down, the hands crawl
                 // (crawlPose). Not a bot's (its body is posed from the server's own gait), not under a punch or a shove.
-                if (bot == nullptr && !punching(h) && !shoving(h))
+                if (!punching(h) && !shoving(h))
                 {
                     // (the back of the swing shorter than its front, as a walker's: armSwingBack)
                     const float swung = armSwing(h, 1.f - g);
@@ -6853,7 +6499,6 @@ void poseHands(hands::State& s, const glm::vec3& aim)
             s.rot[h].z += (rollTo - s.rot[h].z) * fs().hang[h];
         }
         // crawlarm: a weapon held in one hand crawls with its side, a little (crawlHeldPose). The player's own hands.
-        if (bot == nullptr)
         {
             crawlHeldPose(s, h, aim.y, static_cast<float>(dt));
         }
@@ -6869,7 +6514,6 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         }
         // Both hands empty: the right button's crossed-arms guard (vr_flat_fist_guard_*), over the rest (a jab drops it).
         // Up (half way in and still asked for): both hands' guard bits, QC's crossed arms in flat play (VR_Parry_FlatFists).
-        if (bot == nullptr)
         {
             fistGuardPose(s, h, shoulder(s, h) + nudge, eye, aim.y);
             if (fs().fistGuardWant && fs().fistGuard >= 0.5f)
@@ -6879,11 +6523,10 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         }
         // The swimming stroke (vr_flatswim.cpp), over the rest and the melee poses; the wall, the sight, the reload,
         // the grabs and the swap come after it and take over.
-        if (swims)
         {
             flatswim::poseHand(s, h, aim, shoulder(s, h) + nudge, armSpan(), dt > 0.0);
         }
-        if (!bot && lighter::busy(h))
+        if (lighter::busy(h))
         {
             if (lighter::held(h))
             {
@@ -8194,93 +7837,6 @@ void traceCrouchGun(const glm::vec3& at, const glm::vec3& forward)
                glm::length(model),
                traceArmHolds,
                flatsight::stanceShare(HAND_MAIN));
-}
-
-// (botliearms) Where a lying body's shoulders are drawn, from the drawn eyes (units at the default player's size, in
-// the body's level frame: ahead, out at the arm's own side, up; the right one mirrored): measured on the drawn lying
-// bot (vr_hitpose_test's lying case prints them), the trunk laid back from the head along the floor.
-constexpr glm::vec3 lyingShoulderFromEye{-4.8f, 5.7f, -2.3f};
-
-void poseBot(const BotPoseIn& in, BotPoseOut& out)
-{
-    bot = &in;
-    hands::State s;
-    s.playerOrigin = in.origin;
-    s.head         = in.eye;
-    s.headAngles   = in.aim;
-    s.bodyYaw      = in.aim.y;
-    s.headHeight = s.standingHeight = in.eyeHeight;
-    // As poseHands places a flat player's hands with vr_flat_body_pose 0: off the old anchor, in the view's frame held
-    // to vr_flat_pose_pitch.
-    const float reach     = za::clamp(vr_flat_reach.value, 0.25f, 3.f);
-    const float posePitch = za::clamp(vr_flat_pose_pitch.value, 0.f, 90.f);
-    glm::vec3   fwd, right, up;
-    hands::angleVectors({za::clamp(in.aim.x, -posePitch, posePitch), in.aim.y, 0.f}, fwd, right, up);
-    const bool      mainHolds = heldIn(HAND_MAIN) >= 0;
-    const bool      offHolds  = heldIn(HAND_OFF) >= 0;
-    const glm::vec3 at = in.hasTarget
-                             ? in.target
-                             : in.eye + hands::forward(in.aim) * za::clamp(vr_flat_punch_aim_dist.value, 8.f, 96.f);
-    // (botliearms) Lying down: the hands off its lying body's shoulders, at the lying gun pose (targetOffset's prone
-    // numbers, proneShare: the bot's share), as a flat-screen player's lying hands are -- not off the standing anchor,
-    // whose arms reached up from the lying body to a standing one's hands. Blended by its share as it lies down.
-    const float lie = za::clamp(in.lying, 0.f, 1.f);
-    glm::vec3   levelFwd, levelRight, levelUp;
-    hands::angleVectors({0.f, in.aim.y, 0.f}, levelFwd, levelRight, levelUp);
-    const float size = in.eyeHeight / units::modelEyeHeight;
-    for (int h = 0; h < HAND_COUNT; h++)
-    {
-        const float     sideOf = h == HAND_OFF ? -1.f : 1.f;
-        const glm::vec3 rest   = targetOffset(h, reach, h == HAND_OFF ? mainHolds : offHolds, in.aim.x, 0.f);
-        const glm::vec3 fromAnchor{anchorFromShoulder.x, anchorFromShoulder.y * sideOf, anchorFromShoulder.z};
-        const glm::vec3 still = rest - fromAnchor;
-        glm::vec3       root  = shoulder(s, h);
-        s.pos[h]              = root + fwd * still.x + right * still.y + up * still.z;
-        if (lie > 0.f)
-        {
-            const glm::vec3 lyingRoot = in.drawnEye + (levelFwd * lyingShoulderFromEye.x +
-                                                       levelRight * (lyingShoulderFromEye.y * sideOf) +
-                                                       levelUp * lyingShoulderFromEye.z) *
-                                                          size;
-            const glm::vec3 lyingPos  = lyingRoot + fwd * rest.x + right * rest.y + up * rest.z;
-            s.pos[h] += (lyingPos - s.pos[h]) * lie;
-            root += (lyingRoot - root) * lie;
-        }
-        // Each weapon turned so its shot goes at what the bot aims at, from its own hand (a flat player's go along the
-        // crosshair's ray, which meets what it is on): two guns converge on it.
-        glm::vec3 aim = in.aim;
-        if (const glm::vec3 d = at - s.pos[h]; glm::length(d) > 1.f)
-        {
-            const glm::vec3 f = glm::normalize(d);
-            const glm::vec3 r = glm::cross(f, glm::vec3{0.f, 0.f, 1.f});
-            if (glm::length(r) > 1e-3f)
-            {
-                aim = hands::anglesFromVectors(f, glm::cross(glm::normalize(r), f));
-            }
-        }
-        s.rot[h] = aimRotAtCrosshair(aim, h);
-        if (meleeIn(h))
-        {
-            s.rot[h] = turnedHand(s.rot[h],
-                                  {0.f,
-                                   za::clamp(vr_flat_melee_hold_yaw.value, -90.f, 90.f),
-                                   za::clamp(vr_flat_melee_hold_roll.value, -90.f, 90.f)},
-                                  sideOf);
-        }
-        parryPose(s, h, root, in.eye, fwd, right, up, in.aim.y);
-        if (h == HAND_MAIN)
-        {
-            glm::vec3 turn{0.f};
-            s.pos[h] = overheadSwing(h, root, s.pos[h], in.eye, at, fwd, right, up, turn);
-            s.rot[h] = turnedHand(s.rot[h], turn, sideOf);
-        }
-        out.pos[h] = s.pos[h];
-        out.rot[h] = s.rot[h];
-    }
-    const SwingTimes w = swingTimes(weaponSwing, in.windup);
-    const double     t = in.now - in.swingAt;
-    out.swingPhase     = t < 0.0 || t > w.wind + w.top + w.strike + w.dwell + w.back ? 0 : t < w.wind ? 1 : 2;
-    bot                = nullptr;
 }
 
 } // namespace qvr::flatplay

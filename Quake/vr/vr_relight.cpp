@@ -40,6 +40,7 @@
 // script's (vr_relight_lights writes them, to compare), and the water-vis patch is its vis_maps.py's (the same bytes:
 // vr_relight_vispatch patches a file to compare). What neither does: the BSP2 maps' glowing textures.
 
+#include "vr_api_content.h"
 #include "vr_relight_hosted.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
@@ -100,10 +101,9 @@
 
 extern "C"
 {
-    void VR_HeapFree(void* pointer);                                    // vr_alloccount.cpp
-    void VR_FileCacheEnable(int on);                                    // vr_fscache.cpp
-    void VR_FileCacheForget();                                          // vr_fscache.cpp
-    int  VR_MapGameFolder(const char* name, char* out, za::SizeT size); // vr_gamedir.cpp
+    void VR_HeapFree(void* pointer); // vr_alloccount.cpp
+    void VR_FileCacheEnable(int on); // vr_fscache.cpp
+    void VR_FileCacheForget();       // vr_fscache.cpp
 }
 
 namespace qvr::relight

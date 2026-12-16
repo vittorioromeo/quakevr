@@ -814,11 +814,12 @@ void PF_botflatpose()
     in.hasTarget = in.target != glm::vec3{0.f};
     const char* models[2] = {f.weaponmodel2 >= 0 && fieldInt(e, f.weaponmodel2) ? PR_GetString(fieldInt(e, f.weaponmodel2)) : "",
                              e->v.weaponmodel ? PR_GetString(e->v.weaponmodel) : ""};
-    in.wid[HAND_OFF]  = static_cast<int>(fieldFloatOr(e, f.weapon2, 0.f));
-    in.wid[HAND_MAIN] = static_cast<int>(e->v.weapon);
+    int wid[HAND_COUNT];
+    wid[HAND_OFF]  = static_cast<int>(fieldFloatOr(e, f.weapon2, 0.f));
+    wid[HAND_MAIN] = static_cast<int>(e->v.weapon);
     for (int h = 0; h < HAND_COUNT; h++)
     {
-        const int slot = in.wid[h] != WID_FIST && models[h][0] ? weapons::slotForName(models[h]) : -1;
+        const int slot = wid[h] != WID_FIST && models[h][0] ? weapons::slotForName(models[h]) : -1;
         in.slot[h]     = slot >= 0 && slot != weapons::fistSlot() ? slot : -1;
     }
     in.now     = qcvm->time;

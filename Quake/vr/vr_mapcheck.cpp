@@ -19,7 +19,7 @@
 #include "client.h"
 #include "host.h"
 #include "screen.h"
-#include "vr_permanent.hpp"
+#include "vr_permanent_path.hpp"
 #include "vr_protocol.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
@@ -76,7 +76,7 @@ void mapcheck_f()
     }
     const Hashes h = hashesOf(map);
     char         path[MAX_OSPATH];
-    permanent::companionPath(map, path, sizeof(path));
+    permanent::companionPath(map, path);
     Con_Printf("vr_mapcheck: %s map %s permanent %s (%s)\n", map, Hex{h.map}.text, Hex{h.companion}.text, path);
 }
 

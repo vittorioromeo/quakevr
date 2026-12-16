@@ -75,15 +75,11 @@ void drawFlat();
 // angles once it has come to rest (a frozen one at once, a dropped one where it lands; settling() meanwhile).
 void               moved(int num);
 [[nodiscard]] bool settling();
-// Once a host frame (vr_main.cpp).
+// Once a host frame (VR_UpdatePlacedEntities).
 void frame();
 // The scene's opaque pass (vr_text3d.cpp VR_DrawSceneOpaque): vr_toolgun_permanent_loadtest's look at the frame drawn.
 void drawCheck(int seat);
 // vr_toolgun_permanent_list, vr_toolgun_permanent_test, vr_toolgun_permanent_loadtest.
 void registerCommands();
-
-// The companion file's path for a map ("e1m1") as this game finds it: quakevr/<vr_toolgun_permanent_dir>/<the game
-// folder the map's .bsp comes from>/<map>.ent (the server's, and a joining client's map check: vr_mapcheck.cpp).
-void companionPath(const char* map, char* out, int size);
 
 } // namespace qvr::permanent

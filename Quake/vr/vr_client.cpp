@@ -18,7 +18,6 @@
 #include "vr_clientprefs.hpp"
 #include "vr_playercolour.hpp"
 #include "vr_playerscheme.hpp"
-#include "vr_moveguard.hpp"
 #include "vr_arenaxray.hpp"
 #include "vr_attach.hpp"
 #include "vr_humlook.hpp"
@@ -1394,6 +1393,40 @@ extern "C" void VR_PlayerColourSignon()
 {
     playercolour::signon(moveSeat());
 }
+namespace
+{
+// Only the multiplayer harness requests synthetic out-of-bounds inputs.
+void cheatForTest(int bits, VrMove& m, float& time, float& viewBack)
+{
+    const glm::vec3 ahead{2000.f, 0.f, 0.f};
+    if (bits & 1)
+    {
+        m.hands[1].pos     = m.origin + ahead;
+        m.hands[1].tracked = m.hands[1].pos;
+        m.muzzlePos[1]     = m.origin + ahead;
+        m.loadPort[1]      = m.origin + ahead;
+    }
+    if (bits & 2)
+    {
+        for (VrHandMove& h : m.hands)
+        {
+            h.vel = h.throwVel = glm::vec3{500.f, 0.f, 0.f};
+            h.velMag           = 500.f;
+        }
+    }
+    if (bits & 4)
+    {
+        m.roomscaleMove = glm::vec3{20000.f, 0.f, 0.f};
+    }
+    if (bits & 8)
+    {
+        viewBack = 1.f;
+        time -= 2.f;
+    }
+}
+
+} // namespace
+
 extern "C" void VR_WriteMoveExtras(sizebuf_t* buf, int forward, int side, int up, int buttons, int impulse)
 {
     if (vrProtocol())
@@ -1429,7 +1462,7 @@ extern "C" void VR_WriteMoveExtras(sizebuf_t* buf, int forward, int side, int up
             m.vr = buildMove(ctx);
             if (vr_mp_test_cheat.value != 0.f)
             {
-                moveguard::cheatForTest(static_cast<int>(vr_mp_test_cheat.value), m.vr, m.time, m.viewBack);
+                cheatForTest(static_cast<int>(vr_mp_test_cheat.value), m.vr, m.time, m.viewBack);
             }
             buf->cursize = 0;
             netmove::writeMoves(buf, m, !cls.demoplayback && cl.movemessages >= 2); // (CL_SendMove dumps the first two)

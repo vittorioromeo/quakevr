@@ -2,6 +2,7 @@
 // port of relight_maps.py's glow_lights): the faces by texture, the things they make up, fixtures and liquids' spots,
 // the glowing textures' images measured, and the lights written out.
 
+#include "vr_api_content.h"
 #include "q_types.h"
 #include "q_defs.h"
 #include "q_limits.h"
@@ -30,10 +31,9 @@
 
 extern "C"
 {
-    void VR_HeapFree(void* pointer);                                    // vr_alloccount.cpp
-    void VR_FileCacheEnable(int on);                                    // vr_fscache.cpp
-    void VR_FileCacheForget();                                          // vr_fscache.cpp
-    int  VR_MapGameFolder(const char* name, char* out, za::SizeT size); // vr_gamedir.cpp
+    void VR_HeapFree(void* pointer); // vr_alloccount.cpp
+    void VR_FileCacheEnable(int on); // vr_fscache.cpp
+    void VR_FileCacheForget();       // vr_fscache.cpp
 }
 
 namespace qvr::relight
