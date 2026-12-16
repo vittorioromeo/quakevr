@@ -1519,6 +1519,9 @@ void ai_stand ()
 		return;
 	}
 	// if(FindTarget ())
+	// A fall or a shove can leave an idle land monster underwater without a target.
+	if (qc::seekShore (game::self (), 8.f))
+		return;
 	t0 = qc::FindTarget () != 0.0f;
 	if (QI (t0))
 	{

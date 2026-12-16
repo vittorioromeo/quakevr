@@ -1,6 +1,8 @@
 // vr_ai_props.cpp -- the game code of QuakeC's vr_ai_props.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "bspfile.h"
+#include "vr/cvars/vr_cvars_enemy.hpp"
 #include "decls/vr.h"
 #include "decls/vr_arena.h"
 #include "decls/vr_grapple.h"
@@ -698,6 +700,81 @@ void VR_Shaft_Blocked (Ent xBlocker)
 }
 
 // vr_ai_props.qc:274
+// vr_liquid_air is set by the liquid tick only for a drowning monster.
+// Probe short, walkable rises first, then level paths to a nearby bank.
+// Use the ordinary walk for the actual step, never teleport or grant swimming.
+bool seekShore (Ent self, float dist)
+{
+	QCPP_VM ();
+	const bool submerged = self->vr_liquid_air != 0.f;
+	if ((!submerged && self->watertype != CONTENTS_WATER) || dist <= 0.f ||
+	    static_cast<int> (self->movetype) != MOVETYPE_STEP ||
+	    (static_cast<int> (self->flags) & (FL_FLY | FL_SWIM | FL_ONGROUND)) != FL_ONGROUND)
+		return false;
+	const auto at = self->origin;
+	const float eye = self->view_ofs.z > 0.f ? self->view_ofs.z : self->mins.z + .75f * (self->maxs.z - self->mins.z);
+	const auto head = at + glm::vec3 (0, 0, eye);
+	// Once it can breathe, a pursuing monster can resume the chase.
+	// An idle one keeps walking up the bank until it has dry footing.
+	if (!qvr::vr_enemy_liquid_damage.value || (!submerged && (self->enemy != G->world || qc::VR_Liquid_Immune (self))))
+		return false;
+	const float probeHeight = submerged ? eye : self->mins.z + 1.f;
+	if (bi::pointcontents (at + glm::vec3 (0, 0, probeHeight)) != CONTENTS_WATER)
+		return false;
+	constexpr float diagonal = .70710678f;
+	constexpr glm::vec3 dirs[] = {{1, 0, 0},
+	                              {diagonal, diagonal, 0},
+	                              {0, 1, 0},
+	                              {-diagonal, diagonal, 0},
+	                              {-1, 0, 0},
+	                              {-diagonal, -diagonal, 0},
+	                              {0, -1, 0},
+	                              {diagonal, -diagonal, 0}};
+	const float foot = at.z + self->mins.z;
+	float best = 0.f;
+	int which = -1;
+	for (int i = 0; i < 8; i++)
+	{
+		// A wall or a drop is not an exit. Follow the floor outwards in
+		// step-sized increments, so a staircase can lead out of a deep pool.
+		float z = foot;
+		for (int j = 1; j <= 6; j++)
+		{
+			const auto offset = dirs[i] * (j * 24.f);
+			const glm::vec3 high (at.x + offset.x, at.y + offset.y, z + 18.5f);
+			bi::traceline (high, high - glm::vec3 (0, 0, 36.f), 1.f, self);
+			if (G->trace_startsolid || G->trace_fraction == 1.f || G->trace_plane_normal.z < .7f)
+				break;
+			z = G->trace_endpos.z;
+			const auto end = head + offset + glm::vec3 (0, 0, z - foot);
+			const auto contents = bi::pointcontents (end + glm::vec3 (0, 0, probeHeight - eye));
+			if (contents != CONTENTS_EMPTY && contents != CONTENTS_WATER)
+				break;
+			const float score = (contents == CONTENTS_EMPTY ? 160.f : 0.f) + z - foot - 2.f * j;
+			if (score > best)
+			{
+				bi::traceline (head, end, 1.f, self);
+				if (G->trace_fraction < 1.f)
+					break;
+				best = score;
+				which = i;
+			}
+			if (contents == CONTENTS_EMPTY)
+				break;
+		}
+	}
+	if (which < 0)
+		return false;
+	const float yaw = which * 45.f;
+	const float previous = self->ideal_yaw;
+	self.set (&qfields::ideal_yaw, yaw);
+	bi::ChangeYaw ();
+	if (bi::walkmove (yaw, dist))
+		return true;
+	self.set (&qfields::ideal_yaw, previous);
+	return false;
+}
+
 void VR_AI_MoveToGoal (Ent self, float dist)
 {
 	QCPP_VM ();
@@ -706,6 +783,8 @@ void VR_AI_MoveToGoal (Ent self, float dist)
 	int t1 = I (80712); // (read before written on a path: the VM's slot)
 	int nav, goal;
 	glm::vec3 keep;
+	if (seekShore (self, dist))
+		return;
 	// if(VR_Shaft_Leave(dist)) { return; }
 	t0 = qc::VR_Shaft_Leave (self, dist) != 0.0f;
 	if (QI (t0))

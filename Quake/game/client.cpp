@@ -1,6 +1,7 @@
 // client.cpp -- the game code of QuakeC's client.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_host_status.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -5509,6 +5510,14 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ClientObituary);
+	// Keep the exact obituary chosen by the game, including its random variants.
+	bool first = true;
+	const auto announce = [&] (Str part)
+	{
+		VR_DeathNotice (part.c_str (), first);
+		first = false;
+		bi::bprint (part);
+	};
 	float rnum, sec, i, m, t, t1, t2;
 	int t3 = I (80717); // (read before written on a path: the VM's slot)
 	int deathstring, deathstring2, ow_a2, ow_b2, ternary, ternary_77512, ternary_77513, wname, ternary_77515,
@@ -5529,13 +5538,13 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 		if (QCPP_SEQ (E (attacker)->classname, qstr::teledeath))
 		{
 			// bprint(targ.netname);
-			bi::bprint (E (targ)->netname);
+			announce (E (targ)->netname);
 			// bprint(" was telefragged by ");
-			bi::bprint (qstr::was_telefragged_by);
+			announce (qstr::was_telefragged_by);
 			// bprint(attacker.owner.netname);
-			bi::bprint (E (E (attacker)->owner)->netname);
+			announce (E (E (attacker)->owner)->netname);
 			// bprint("\n");
-			bi::bprint (qstr::nl);
+			announce (qstr::nl);
 			// attacker.owner.frags = attacker.owner.frags + 1;
 			E (attacker)->owner.set (&qfields::frags, E (E (attacker)->owner)->frags + 1.0f);
 			// return;
@@ -5545,11 +5554,11 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 		if (QCPP_SEQ (E (attacker)->classname, qstr::teledeath2))
 		{
 			// bprint("Satan's power deflects ");
-			bi::bprint (qstr::satan_s_power_deflects);
+			announce (qstr::satan_s_power_deflects);
 			// bprint(targ.netname);
-			bi::bprint (E (targ)->netname);
+			announce (E (targ)->netname);
 			// bprint("'s telefrag\n");
-			bi::bprint (qstr::s_telefrag_nl);
+			announce (qstr::s_telefrag_nl);
 			// targ.frags = targ.frags - 1;
 			targ.set (&qfields::frags, E (targ)->frags - 1.0f);
 			// return;
@@ -5565,7 +5574,7 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 				t3 = QCPP_ADDRESS (attacker, fld::frags, 182973);
 				QCPP_STOREP (t3, QI (E (attacker)->frags - 1.0f));
 				// bprint(targ.netname);
-				bi::bprint (E (targ)->netname);
+				announce (E (targ)->netname);
 				// if(targ.weapon == WID_LIGHTNING && targ.waterlevel > 1)
 				t0 = QI (E (targ)->weapon == 11.0f);
 				if (t0)
@@ -5575,7 +5584,7 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 				if (QF (t0) && QF (t3))
 				{
 					// bprint(" discharges into the water.\n");
-					bi::bprint (qstr::discharges_into_the_water_nl);
+					announce (qstr::discharges_into_the_water_nl);
 					// return;
 					return;
 				}
@@ -5583,7 +5592,7 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 				if (E (targ)->weapon == 8.0f)
 				{
 					// bprint(" tries to put the pin back in\n");
-					bi::bprint (qstr::tries_to_put_the_pin_back);
+					announce (qstr::tries_to_put_the_pin_back);
 					// return;
 					return;
 				}
@@ -5599,12 +5608,12 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 					if ((float)((int)qbi::cvar_hget (G->cvarh_gamecfg) & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 					{
 						// bprint(" changed teams\n");
-						bi::bprint (qstr::changed_teams_nl);
+						announce (qstr::changed_teams_nl);
 						// else
 						return;
 					}
 					// bprint(" tried to change teams\n");
-					bi::bprint (qstr::tried_to_change_teams_nl);
+					announce (qstr::tried_to_change_teams_nl);
 					// return;
 					return;
 				}
@@ -5612,12 +5621,12 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 				if (rnum > 0.400000006f)
 				{
 					// bprint(" becomes bored with life\n");
-					bi::bprint (qstr::becomes_bored_with_life_nl);
+					announce (qstr::becomes_bored_with_life_nl);
 					// return;
 					return;
 				}
 				// bprint(" checks if his weapon is loaded\n");
-				bi::bprint (qstr::checks_if_his_weapon_is_loaded);
+				announce (qstr::checks_if_his_weapon_is_loaded);
 				// return;
 				return;
 			}
@@ -5659,9 +5668,9 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 					deathstring = qstr::loses_another_friend_nl.id ();
 					// bprint(attacker.netname);
 				}
-				bi::bprint (E (attacker)->netname);
+				announce (E (attacker)->netname);
 				// bprint(deathstring);
-				bi::bprint (Str (deathstring));
+				announce (Str (deathstring));
 				// attacker.frags = attacker.frags - 1;
 				attacker.set (&qfields::frags, E (attacker)->frags - 1.0f);
 				// return;
@@ -5685,24 +5694,24 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 			if (G->empathyused == 1.0f)
 			{
 				// bprint(targ.netname);
-				bi::bprint (E (targ)->netname);
+				announce (E (targ)->netname);
 				// if(random()<0.5)
 				t0 = QI (qbi::random () < 0.5f);
 				if (t0)
 				{
 					// bprint(" shares ");
-					bi::bprint (qstr::shares);
+					announce (qstr::shares);
 					// else
 					// bprint(" feels ");
 				}
 				else
 				{
-					bi::bprint (qstr::feels);
+					announce (qstr::feels);
 					// bprint(attacker.netname);
 				}
-				bi::bprint (E (attacker)->netname);
+				announce (E (attacker)->netname);
 				// bprint("'s pain\n");
-				bi::bprint (qstr::s_pain_nl);
+				announce (qstr::s_pain_nl);
 				// return;
 				return;
 			}
@@ -5710,24 +5719,24 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 			if (QCPP_SEQ (E (E (targ)->dmg_inflictor)->classname, qstr::proximity_grenade))
 			{
 				// bprint(targ.netname);
-				bi::bprint (E (targ)->netname);
+				announce (E (targ)->netname);
 				// if(random()<0.5)
 				t0 = QI (qbi::random () < 0.5f);
 				if (t0)
 				{
 					// bprint(" got too friendly with ");
-					bi::bprint (qstr::got_too_friendly_with);
+					announce (qstr::got_too_friendly_with);
 					// else
 					// bprint(" did the rhumba with ");
 				}
 				else
 				{
-					bi::bprint (qstr::did_the_rhumba_with);
+					announce (qstr::did_the_rhumba_with);
 					// bprint(attacker.netname);
 				}
-				bi::bprint (E (attacker)->netname);
+				announce (E (attacker)->netname);
 				// bprint("'s bomb\n");
-				bi::bprint (qstr::s_bomb_nl);
+				announce (qstr::s_bomb_nl);
 				// return;
 				return;
 			}
@@ -5836,11 +5845,11 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 			if (QCPP_SEQ (deathstring, qstr::empty))
 			{
 				// bprint(targ.netname);
-				bi::bprint (E (targ)->netname);
+				announce (E (targ)->netname);
 				// bprint(" was killed by ");
-				bi::bprint (qstr::was_killed_by);
+				announce (qstr::was_killed_by);
 				// bprint(attacker.netname);
-				bi::bprint (E (attacker)->netname);
+				announce (E (attacker)->netname);
 				// float modelindex_eyes, modelindex_player;
 				// string wname = VR_WROW_OK(rnum) ? WeaponNameOf(rnum, attacker.weaponflags) : "";
 				if ((rnum >= 0.0f) && (rnum <= 31.0f))
@@ -5857,23 +5866,23 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 				if (QI (QCPP_SNE (wname, qstr::empty)))
 				{
 					// bprint("'s ");
-					bi::bprint (qstr::s);
+					announce (qstr::s);
 					// bprint(wname);
-					bi::bprint (Str (wname));
+					announce (Str (wname));
 				}
 				// bprint("\n");
-				bi::bprint (qstr::nl);
+				announce (qstr::nl);
 				// return;
 				return;
 			}
 			// bprint(targ.netname);
-			bi::bprint (E (targ)->netname);
+			announce (E (targ)->netname);
 			// bprint(deathstring);
-			bi::bprint (Str (deathstring));
+			announce (Str (deathstring));
 			// bprint(attacker.netname);
-			bi::bprint (E (attacker)->netname);
+			announce (E (attacker)->netname);
 			// bprint(deathstring2);
-			bi::bprint (Str (deathstring2));
+			announce (Str (deathstring2));
 			// return;
 			return;
 		}
@@ -5882,16 +5891,16 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 		// rnum = targ.watertype;
 		rnum = E (targ)->watertype;
 		// bprint(targ.netname);
-		bi::bprint (E (targ)->netname);
+		announce (E (targ)->netname);
 		// if(attacker.deathtype != NULLSTR)
 		if (QI (QCPP_SNE (E (attacker)->deathtype, I (616))))
 		{
 			// bprint(" ");
-			bi::bprint (qstr::space);
+			announce (qstr::space);
 			// bprint(attacker.deathtype);
-			bi::bprint (E (attacker)->deathtype);
+			announce (E (attacker)->deathtype);
 			// bprint("\n");
-			bi::bprint (qstr::nl);
+			announce (qstr::nl);
 			// return;
 			return;
 		}
@@ -5911,7 +5920,7 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 				if (t0)
 				{
 					// bprint(VR_OBIT_MONSTERS[m + 1]);
-					bi::bprint (Str (QI ((qc::ArrayGet_VR_OBIT_MONSTERS (m + 1.0f), F (OFS_RETURN)))));
+					announce (Str (QI ((qc::ArrayGet_VR_OBIT_MONSTERS (m + 1.0f), F (OFS_RETURN)))));
 				}
 				// }
 				m = m + 2.0f;
@@ -5928,7 +5937,7 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 				{
 					ternary_77517 = qstr::was_mauled_by_a_rottweiler_nl.id ();
 				}
-				bi::bprint (Str (ternary_77517));
+				announce (Str (ternary_77517));
 			}
 			// if(attacker.classname == "monster_ogre")
 			if (QCPP_SEQ (E (attacker)->classname, qstr::monster_ogre))
@@ -5942,7 +5951,7 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 				{
 					ternary_77518 = qstr::was_destroyed_by_an_ogre_nl.id ();
 				}
-				bi::bprint (Str (ternary_77518));
+				announce (Str (ternary_77518));
 			}
 			// if(attacker.classname == "monster_oldone" || MG3_Shub_Is(attacker) || MG3_Shub_IsChild(attacker)) // (QVR: MG3's and her eyes)
 			t0 = QI (QCPP_SEQ (E (attacker)->classname, qstr::monster_oldone));
@@ -5958,7 +5967,7 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 			if (QF (t0) || F (OFS_RETURN))
 			{
 				// bprint(" became one with Shub-Niggurath\n");
-				bi::bprint (qstr::became_one_with_shub_niggurath_nl);
+				announce (qstr::became_one_with_shub_niggurath_nl);
 			}
 			// if(attacker.classname == "monster_shalrath")
 			if (QCPP_SEQ (E (attacker)->classname, qstr::monster_shalrath))
@@ -5972,7 +5981,7 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 				{
 					ternary_77519 = qstr::was_exploded_by_a_vore_nl.id ();
 				}
-				bi::bprint (Str (ternary_77519));
+				announce (Str (ternary_77519));
 			}
 			// if(attacker.classname == "monster_tarbaby")
 			if (QCPP_SEQ (E (attacker)->classname, qstr::monster_tarbaby))
@@ -5981,13 +5990,13 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 				if (E (attacker)->mg3_slimekin != 0.0f)
 				{
 					// bprint(" was slimed\n"); // (Dawn of the Machine's slime: $mg3_qc_obit_slime)
-					bi::bprint (qstr::was_slimed_nl);
+					announce (qstr::was_slimed_nl);
 					// else
 					// bprint(" was slimed by a Spawn\n");
 				}
 				else
 				{
-					bi::bprint (qstr::was_slimed_by_a_spawn_nl);
+					announce (qstr::was_slimed_by_a_spawn_nl);
 					// if(attacker.classname == "monster_lava_man") // ROGUE
 				}
 			}
@@ -5997,12 +6006,12 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 				if (E (attacker)->mg3_lavaman != 0.0f)
 				{
 					// bprint(" was burned to a crisp\n"); // (Dawn of the Machine's: $mg3_qc_obit_lavaman)
-					bi::bprint (qstr::was_burned_to_a_crisp_nl);
+					announce (qstr::was_burned_to_a_crisp_nl);
 					// return;
 					return;
 				}
 				// bprint(" fries in Hephaestus' fury\n");
-				bi::bprint (qstr::fries_in_hephaestus_fury_nl);
+				announce (qstr::fries_in_hephaestus_fury_nl);
 			}
 			// return;
 			return;
@@ -6011,7 +6020,7 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 		if (QCPP_SEQ (E (attacker)->classname, qstr::explo_box))
 		{
 			// bprint(" blew up\n");
-			bi::bprint (qstr::blew_up_nl);
+			announce (qstr::blew_up_nl);
 			// return;
 			return;
 		}
@@ -6019,7 +6028,7 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 		if ((E (attacker)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) && (attacker != G->world))
 		{
 			// bprint(" was squished\n");
-			bi::bprint (qstr::was_squished_nl);
+			announce (qstr::was_squished_nl);
 			// return;
 			return;
 		}
@@ -6029,7 +6038,7 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 			// targ.deathtype = "";
 			targ.set (&qfields::deathtype, qstr::empty);
 			// bprint(" fell to his death\n");
-			bi::bprint (qstr::fell_to_his_death_nl);
+			announce (qstr::fell_to_his_death_nl);
 			// return;
 			return;
 		}
@@ -6046,7 +6055,7 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 			if (t0)
 			{
 				// bprint(VR_OBIT_TRAPS[t + 1]);
-				bi::bprint (Str (QI ((qc::ArrayGet_VR_OBIT_TRAPS (t + 1.0f), F (OFS_RETURN)))));
+				announce (Str (QI ((qc::ArrayGet_VR_OBIT_TRAPS (t + 1.0f), F (OFS_RETURN)))));
 				// return;
 				return;
 			}
@@ -6060,16 +6069,16 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 			if (QI (QCPP_SNE (E (attacker)->message, I (616))))
 			{
 				// bprint(attacker.message);
-				bi::bprint (E (attacker)->message);
+				announce (E (attacker)->message);
 				// } else {
 				// bprint(" fell into a deep and dark crevasse");
 			}
 			else
 			{
-				bi::bprint (qstr::fell_into_a_deep_and_dark);
+				announce (qstr::fell_into_a_deep_and_dark);
 				// bprint("\n");
 			}
-			bi::bprint (qstr::nl);
+			announce (qstr::nl);
 			// return;
 			return;
 		}
@@ -6079,7 +6088,7 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 			// targ.frags = targ.frags + 1;
 			targ.set (&qfields::frags, E (targ)->frags + 1.0f);
 			// bprint(" was purged by the Vengeance Sphere\n");
-			bi::bprint (qstr::was_purged_by_the_vengeance_sphere);
+			announce (qstr::was_purged_by_the_vengeance_sphere);
 			// return;
 			return;
 		}
@@ -6097,11 +6106,11 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 			// deathstring2 = "\n";
 			deathstring2 = qstr::nl.id ();
 			// bprint(deathstring);
-			bi::bprint (Str (deathstring));
+			announce (Str (deathstring));
 			// bprint(attacker.owner.netname);
-			bi::bprint (E (E (attacker)->owner)->netname);
+			announce (E (E (attacker)->owner)->netname);
 			// bprint(deathstring2);
-			bi::bprint (Str (deathstring2));
+			announce (Str (deathstring2));
 			// return;
 			return;
 		}
@@ -6115,12 +6124,12 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 			if (t0)
 			{
 				// bprint(" sleeps with the fishes\n");
-				bi::bprint (qstr::sleeps_with_the_fishes_nl);
+				announce (qstr::sleeps_with_the_fishes_nl);
 				// return;
 				return;
 			}
 			// bprint(" sucks it down\n");
-			bi::bprint (qstr::sucks_it_down_nl);
+			announce (qstr::sucks_it_down_nl);
 			// return;
 			return;
 		}
@@ -6132,12 +6141,12 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 			if (t0)
 			{
 				// bprint(" gulped a load of slime\n");
-				bi::bprint (qstr::gulped_a_load_of_slime_nl);
+				announce (qstr::gulped_a_load_of_slime_nl);
 				// return;
 				return;
 			}
 			// bprint(" can't exist on slime alone\n");
-			bi::bprint (qstr::can_t_exist_on_slime_alone);
+			announce (qstr::can_t_exist_on_slime_alone);
 			// return;
 			return;
 		}
@@ -6148,7 +6157,7 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 			if (E (targ)->health < -15.0f)
 			{
 				// bprint(" burst into flames\n");
-				bi::bprint (qstr::burst_into_flames_nl);
+				announce (qstr::burst_into_flames_nl);
 				// return;
 				return;
 			}
@@ -6157,12 +6166,12 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 			if (t0)
 			{
 				// bprint(" turned into hot slag\n");
-				bi::bprint (qstr::turned_into_hot_slag_nl);
+				announce (qstr::turned_into_hot_slag_nl);
 				// return;
 				return;
 			}
 			// bprint(" visits the Volcano God\n");
-			bi::bprint (qstr::visits_the_volcano_god_nl);
+			announce (qstr::visits_the_volcano_god_nl);
 			// return;
 			return;
 		}
@@ -6172,12 +6181,12 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 			// targ.deathtype = "";
 			targ.set (&qfields::deathtype, qstr::empty);
 			// bprint(" fell to his death\n");
-			bi::bprint (qstr::fell_to_his_death_nl);
+			announce (qstr::fell_to_his_death_nl);
 			// return;
 			return;
 		}
 		// bprint(" died\n");
-		bi::bprint (qstr::died_nl);
+		announce (qstr::died_nl);
 	}
 	// };
 }

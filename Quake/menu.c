@@ -7248,6 +7248,8 @@ static void M_KeydownIn (int key, qboolean repeat)
 		}
 	}
 
+	if (M_DeathGuard (key)) // QVR: require a fresh selection after death
+		return;
 	// only allow repeat events for a few navigational keys
 	// this reduces sound spam and, for gamepads, rumble spam
 	// (particularly noticeable while holding the alt modifier when changing bindings)

@@ -33,9 +33,7 @@ struct qgv_vr_agarmor_test
 	float skill; // 685
 	int _686[541];
 	float QVR_ARMOR_PIECE_AT_; // 1227
-	int _1228[4];
-	float QVR_ARMOR_CLIENT_; // 1232
-	int _1233[220];
+	int _1228[225];
 	float cvarh_temp1; // 1453
 	int _1454[71];
 	float cvarh_vr_agarmor_block_cuts; // 1525

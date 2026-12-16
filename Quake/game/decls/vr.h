@@ -535,6 +535,7 @@ float VR_NAV_Step (game::Ent, float);
 float VR_Shaft_Leave (game::Ent, float);
 float VR_Shaft_Stand ();
 void VR_Shaft_Blocked (game::Ent);
+bool seekShore (game::Ent, float);
 void VR_AI_MoveToGoal (game::Ent, float);
 float VR_FoeGrab_Size (game::Ent);
 float VR_FoeGrab_Strength (game::Ent, float, float);

@@ -13,6 +13,8 @@
 # Session: VR
 
 [New: not yet sorted]
+Flat-screen or VR: Die in a campaign while holding Fire. Release and press again. Check the cause and statistics, dismiss with Back and reopen. Automatic should ignore a held click. {tags:vr,flatscreen,menus} {test:deathload}
+Flat-screen or VR: Watch an ogre near the test hall pool. Check whether it avoids deep water, seeks the steps after falling in, and its submerged grenades sink. {tags:vr,flatscreen,enemies,physics} {test:ogre_shore}
 Flat-screen or VR: Search for Upscaling. Pick a dropdown choice, pin the result and reset it with *. Restart and check the Favorites count. Try dragging the scrollbar on a long search. {tags:vr,flatscreen,menus} {test:hub_start}
 Flat-screen: Toggle the eye, drag the narrow panel by a corner, resize with the wheel while holding it, then toggle the eye again. {tags:flatscreen,menus} {test:hub_start}
 Flat-screen or VR: Search for brightness. Check the subsection on each card, adjust Gamma in place, open Display from the breadcrumb and go Back. Try Gameplay and the Favorites shortcut below Search. {tags:vr,flatscreen,menus} {test:hub_start}

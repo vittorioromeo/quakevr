@@ -121,6 +121,7 @@ def main():
         opened = log().count("Death menu: opening")
         send("wait10;echo %sDYING;vr_hurt 500;wait150;%s" % (tag, press))
         check(bool(wait_for("Death menu: opening", opened + 1, 60)), "%s: dead, a press: the death menu" % name)
+        time.sleep(0.5)  # deliberate input after the death menu opening guard
         send("wait10;" + accept)
         loaded = wait_for("Loading game from", loads + 1, 60)
         text = log()
