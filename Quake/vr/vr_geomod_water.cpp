@@ -602,33 +602,20 @@ void lookOf(const qmodel_t* world, const glm::dvec3& p, Source& s)
     }
 }
 
-// Fallback texture lookup for injected toolgun liquids (first matching liquid texture on the map, else any liquid).
+// Texture lookup for injected toolgun liquids: first matching liquid texture on the map, else null (client uses procedural fallback).
 void lookOfKind(const qmodel_t* world, int contents, Source& out)
 {
     const textype_t want = contents == CONTENTS_LAVA    ? TEXTYPE_LAVA
                            : contents == CONTENTS_SLIME ? TEXTYPE_SLIME
                                                         : TEXTYPE_WATER;
-    texture_t*      any  = nullptr;
     for (int i = 0; i < world->numtextures; ++i)
     {
         texture_t* const t = world->textures[i];
-        if (!t)
-        {
-            continue;
-        }
-        if (t->type == want)
+        if (t && t->type == want)
         {
             out.tex = t;
             break;
         }
-        if (!any && TEXTYPE_ISLIQUID(t->type) && t->type != TEXTYPE_TELE)
-        {
-            any = t;
-        }
-    }
-    if (!out.tex)
-    {
-        out.tex = any;
     }
     ZA_MEMSET(out.vecs, 0, sizeof(out.vecs));
     out.vecs[0][0] = 1.f;
@@ -1558,10 +1545,6 @@ void solve(Job& j)
             Source look;
             look.contents = inj.contents;
             lookOfKind(world, inj.contents, look);
-            if (!look.tex)
-            {
-                continue;
-            }
             const double initLevel = (inj.seed.z + 1) * cell;
             const int    srcIdx    = sourceAt(j, middleOf(inj.seed), inj.contents, initLevel, &look);
             Basin        b;
@@ -1612,13 +1595,18 @@ void solve(Job& j)
                 basePassCache.emplace(k, static_cast<za::U8>(ok ? 1 : 0));
                 return ok;
             };
+            const auto blockedBetween = [&](const glm::ivec3& a, const glm::ivec3& b) -> bool
+            {
+                const glm::dvec3 mid = (middleOf(a) + middleOf(b)) * 0.5;
+                return inPiece(j.pieces, mid);
+            };
             const auto dropToFloor = [&](glm::ivec3 c) -> glm::ivec3
             {
                 for (int steps = 0; steps < 512; ++steps)
                 {
                     const glm::ivec3 below{c.x, c.y, c.z - 1};
                     const za::U64    bk = keyOf(below.x, below.y, below.z);
-                    if (filled.find(bk) != filled.end() || !passable(below))
+                    if (filled.find(bk) != filled.end() || blockedBetween(c, below) || !passable(below))
                     {
                         break;
                     }
@@ -1641,6 +1629,19 @@ void solve(Job& j)
                 if (passable(s))
                 {
                     pushSeed(dropToFloor(s));
+                }
+                else if (b.isInjection)
+                {
+                    for (int n = 0; n < 6; ++n)
+                    {
+                        glm::ivec3 d = s;
+                        d[n >> 1] += (n & 1) ? -1 : 1;
+                        if (passable(d))
+                        {
+                            pushSeed(dropToFloor(d));
+                            break;
+                        }
+                    }
                 }
             }
             int                                   rem     = b.volume;
@@ -1678,7 +1679,7 @@ void solve(Job& j)
                     }
                     const glm::ivec3 below{s.x, s.y, s.z - 1};
                     const za::U64    bk = keyOf(below.x, below.y, below.z);
-                    if (filled.find(bk) == filled.end() && passable(below))
+                    if (filled.find(bk) == filled.end() && !blockedBetween(s, below) && passable(below))
                     {
                         pushSeed(dropToFloor(below));
                         droppedLower = true;
@@ -1698,13 +1699,14 @@ void solve(Job& j)
                         glm::ivec3 d = c;
                         d[n >> 1] += (n & 1) ? -1 : 1;
                         const za::U64 dk = keyOf(d.x, d.y, d.z);
-                        if (filled.find(dk) != filled.end() || inLayer.find(dk) != inLayer.end() || !passable(d))
+                        if (filled.find(dk) != filled.end() || inLayer.find(dk) != inLayer.end() ||
+                            blockedBetween(c, d) || !passable(d))
                         {
                             continue;
                         }
                         const glm::ivec3 below{d.x, d.y, d.z - 1};
                         const za::U64    bk = keyOf(below.x, below.y, below.z);
-                        if (filled.find(bk) == filled.end() && passable(below))
+                        if (filled.find(bk) == filled.end() && !blockedBetween(d, below) && passable(below))
                         {
                             pushSeed(dropToFloor(below));
                             droppedLower = true;
@@ -1743,7 +1745,7 @@ void solve(Job& j)
                         {
                             const glm::ivec3 above{c.x, c.y, c.z + 1};
                             const za::U64    ak = keyOf(above.x, above.y, above.z);
-                            if (filled.find(ak) == filled.end() && passable(above))
+                            if (filled.find(ak) == filled.end() && !blockedBetween(c, above) && passable(above))
                             {
                                 pushSeed(above);
                             }
@@ -2007,10 +2009,10 @@ void solve(Job& j)
             {
                 continue;
             }
-            const Source& base  = j.sources[static_cast<za::SizeT>(b.baseSrc)];
-            const int     eqSrc = za::fabs(b.eqLevel - base.level) < 0.01
-                                      ? b.baseSrc
-                                      : sourceAt(j, middleOf(b.filledCells[0]), b.contents, b.eqLevel, &base);
+            const Source base  = j.sources[static_cast<za::SizeT>(b.baseSrc)];
+            const int    eqSrc = za::fabs(b.eqLevel - base.level) < 0.01
+                                     ? b.baseSrc
+                                     : sourceAt(j, middleOf(b.filledCells[0]), b.contents, b.eqLevel, &base);
             for (const glm::ivec3& c : b.filledCells)
             {
                 const za::U64 k = keyOf(c.x, c.y, c.z);

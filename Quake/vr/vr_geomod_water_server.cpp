@@ -87,7 +87,8 @@ void serverFrame()
         const char* const     tex = geomod::bedrockTexture();
         for (const ObsidianBox& ob : todo)
         {
-            const brushes::Brush b = brushes::box(ob.lo, ob.hi, tex);
+            brushes::Brush b = brushes::box(ob.lo, ob.hi, tex);
+            b.group          = geomod::worldGroup; // destructible by geomod (unlike geomod::bedrockGroup)
             if (brushes::create(b) > 0)
             {
                 const glm::vec3 top{static_cast<float>((ob.lo.x + ob.hi.x) * 0.5),
