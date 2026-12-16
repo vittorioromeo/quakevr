@@ -6,6 +6,8 @@
 #include "vr_testkit.hpp"
 #include "vr_hands.hpp"
 #include "vr_geom.hpp"
+#include "vr_beastarmour.hpp"
+#include "strl_fn.h"
 #include "cvars/vr_cvars_toolgun.hpp"
 #include "cmd.h"
 #include "common.h"
@@ -15,6 +17,136 @@
 namespace qvr::toolgun
 {
 using namespace local;
+int selectedSpawnable()
+{
+    return tg().sel.valid ? tg().sel.entry : -1;
+}
+
+void selectSpawnable(int i, bool say)
+{
+    auto& state = tg();
+    buildChoice(i, state.sel);
+    if (state.sel.valid)
+    {
+        state.picking = false;
+        state.twoSet  = false;
+    }
+    if (say)
+    {
+        Con_Printf("toolgun: spawn %s\n", tg().sel.valid ? tg().sel.label : "nothing");
+    }
+}
+
+namespace armed
+{
+bool chosen()
+{
+    return tg().sel.valid && tg().sel.armed;
+}
+
+void choose()
+{
+    auto& state = tg();
+    if (armedChoose(state.sel))
+        state.picking = false;
+    Con_Printf("toolgun: spawn %s\n", tg().sel.valid ? tg().sel.label : "nothing");
+}
+
+} // namespace armed
+bool beastChosen()
+{
+    return tg().sel.valid && !tg().sel.armed && beastarmour::kindNamed(tg().sel.model);
+}
+
+namespace
+{
+constexpr SpawnView observations{replicaLook, replicaModel, replicaScale, modelMatches, soundName};
+}
+void local::pollSpawnChecks()
+{
+    traceFrame(observations, activeSeat());
+}
+namespace
+{
+// vr_toolgun_select <n | label | clear>: the spawn list's entry n (the spawnables' order: 0 the Grunt), the entry with
+// that label (any case, e.g. "Wall Torch"), or nothing.
+void select_f()
+{
+    if (Cmd_Argc() < 2)
+    {
+        Con_Printf("usage: vr_toolgun_select <0..%d | label | clear>\n", spawnableCount() - 1);
+        return;
+    }
+    const char* const arg = Cmd_Argv(1);
+    if (!q_strcasecmp(arg, "clear"))
+    {
+        toolgun::selectSpawnable(-1);
+        return;
+    }
+    const char* const digits = arg[0] == '-' ? arg + 1 : arg;
+    if (digits[0] >= '0' && digits[0] <= '9')
+    {
+        toolgun::selectSpawnable(Q_atoi(arg));
+        return;
+    }
+    // A label, its words the arguments ("vr_toolgun_select Wall Torch"): test scripts stay right as entries are added.
+    char label[128] = "";
+    for (int a = 1; a < Cmd_Argc(); ++a)
+    {
+        if (a > 1)
+        {
+            q_strlcat(label, " ", sizeof(label));
+        }
+        q_strlcat(label, Cmd_Argv(a), sizeof(label));
+    }
+    for (int i = 0; i < spawnableCount(); ++i)
+    {
+        if (!q_strcasecmp(spawnableName(i), label))
+        {
+            toolgun::selectSpawnable(i);
+            return;
+        }
+    }
+    Con_Printf("vr_toolgun_select: no entry labelled \"%s\"\n", label);
+}
+
+// vr_toolgun_select_armed [<kind> [<weapon> [<weapon2>]]]: the Armed Humanoid page's choice (vr_toolgun_armed_kind,
+// _weapon, _weapon2 set to those given first): the table's row, its right hand's "weapon" (0 random from the pool, -1
+// unarmed, a weapon's code: vr_toolgun_armed_list), its left hand's (0 none).
+void selectArmed_f()
+{
+    cvar_t* const cvars[3] = {&vr_toolgun_armed_kind, &vr_toolgun_armed_weapon, &vr_toolgun_armed_weapon2};
+    for (int a = 1; a < Cmd_Argc() && a <= 3; a++)
+    {
+        Cvar_SetValueQuick(cvars[a - 1], Q_atof(Cmd_Argv(a)));
+    }
+    toolgun::armed::choose();
+}
+
+// vr_toolgun_armed_reset: the page's Reset: its choices to their defaults and the spawn's offsets and turn reset, the
+// default armed humanoid the spawn tool's choice (no game running: the choices alone).
+void armedReset_f()
+{
+    auto& state  = tg();
+    state.offset = state.turn = glm::vec3{0.f};
+    if (resetArmedChoice(state.sel))
+        state.picking = false;
+    Con_Printf("toolgun: armed humanoid reset (kind %g, right %g, left %g; offsets and turn reset)\n",
+               vr_toolgun_armed_kind.value,
+               vr_toolgun_armed_weapon.value,
+               vr_toolgun_armed_weapon2.value);
+}
+
+// vr_toolgun_armed_clear: the page's Clear: its choices to their defaults, nothing to spawn.
+void armedClear_f()
+{
+    clearArmedChoice(tg().sel);
+    Con_Printf("toolgun: armed humanoid cleared (kind %g, right %g, left %g; spawn nothing)\n",
+               vr_toolgun_armed_kind.value,
+               vr_toolgun_armed_weapon.value,
+               vr_toolgun_armed_weapon2.value);
+}
+} // namespace
 const char* spawnableLabel(int i)
 {
     if (i < 0 || i >= spawnableCount())
@@ -369,6 +501,14 @@ void toolgunStatus_f()
 } // namespace
 void registerViewCommands()
 {
+    toolact::attachLocalView(forgetLocal);
+    Cmd_AddCommand("vr_toolgun_select", select_f);
+    Cmd_AddCommand("vr_toolgun_select_armed", selectArmed_f);
+    Cmd_AddCommand("vr_toolgun_armed_reset", armedReset_f);
+    Cmd_AddCommand("vr_toolgun_armed_clear", armedClear_f);
+    Cmd_AddCommand("vr_toolgun_spawn_test", [] { checkSpawns(observations); });
+    Cmd_AddCommand("vr_toolgun_spawn_trace", [] { spawnTrace(observations, tg().sel.entry); });
+
     Cmd_AddCommand("vr_toolgun_armed_icons_test", armedIconsTest_f);
     Cmd_AddCommand("vr_toolgun_pick", pick_f);
     Cmd_AddCommand("vr_toolgun_reset", reset_f);

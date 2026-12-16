@@ -4,6 +4,7 @@
 
 #include "initializer_list"
 #include "vr_toolact_local.hpp"
+#include "vr_local_sink.hpp"
 #include "vr_toolact.hpp"
 
 #include "q_stdinc.h"
@@ -41,21 +42,21 @@ namespace
 {
 
 using ServeFn = Result (*)(const Action&);
-using ReplyFn = void (*)(const Action&);
+seat::LocalSink<View> localView;
 
 struct Entry
 {
     Op          op;
     const char* name;
     ServeFn     serve;
-    ReplyFn     reply; // the seat's handler of the server's answer (toolact::reply); null: the op answers nothing
+    ReplyFn View::* reply; // the seat's handler of the server's answer (toolact::reply); null: the op answers nothing
 };
 
 // clang-format off
 constexpr Entry entries[] = {
     {Op::Spawn,       "spawn",        &serve::spawn,       nullptr},
     {Op::Remove,      "remove",       &serve::remove,      nullptr},
-    {Op::DragStart,   "drag_start",   &serve::dragStart,   &replied::dragStart},
+    {Op::DragStart,   "drag_start",   &serve::dragStart,   &View::dragStart},
     {Op::DragMove,    "drag_move",    &serve::dragMove,    nullptr},
     {Op::DragEnd,     "drag_end",     &serve::dragEnd,     nullptr},
     {Op::Scale,       "scale",        &serve::scale,       nullptr},
@@ -64,7 +65,7 @@ constexpr Entry entries[] = {
     {Op::BrushCreate, "brush_create", &serve::brushCreate, nullptr},
     {Op::BrushChange, "brush_change", &serve::brushChange, nullptr},
     {Op::BrushRemove, "brush_remove", &serve::brushRemove, nullptr},
-    {Op::Pick,        "pick",         &serve::pick,        &replied::pick},
+    {Op::Pick,        "pick",         &serve::pick,        &View::pick},
     {Op::UnfreezeAll, "unfreeze_all", &serve::unfreezeAll, nullptr},
 };
 // clang-format on
@@ -296,7 +297,10 @@ bool send(const Action& a)
                    entries[static_cast<int>(a.op)].name);
         return false;
     }
-    forwardRequest(text);
+    const auto* view = localView.get();
+    if (!view)
+        return false;
+    view->forwardRequest(text);
     counters.sent++;
     return true;
 }
@@ -368,7 +372,7 @@ void reply_f()
     {
         return;
     }
-    if (deliver(a, entries[static_cast<int>(a.op)].reply, true))
+    if (const auto* view = localView.get(); view && view->deliver(a, view->*entries[static_cast<int>(a.op)].reply, true))
         counters.replies++;
 }
 
@@ -587,7 +591,7 @@ void reply(const Action& r)
     if (!dispatchNow.client)
     {
         // A seat here (or the host's own): its handler at once, in the seat's frame as it submitted.
-        if (deliver(out, entries[op].reply, false))
+        if (const auto* view = localView.get(); view && view->deliver(out, view->*entries[op].reply, false))
             counters.replies++;
         return;
     }
@@ -628,6 +632,15 @@ int outside()
     return counters.outside;
 }
 
+void attach(const View& view)
+{
+    localView.attach(view);
+}
+void forgetLocalEntity(int num)
+{
+    if (const auto* view = localView.get())
+        view->forget(num);
+}
 void registerCommands()
 {
     Cmd_AddCommand_ClientCommand("vr_toolact", toolact_f);

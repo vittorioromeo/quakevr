@@ -377,6 +377,8 @@ void forEachToolJoint(za::FunctionRef<void(const glm::vec3& atA, const glm::vec3
     {
         return;
     }
+    // Called from each local view. toolJointBody resolves edicts in the server VM.
+    const progs::ServerVm vm;
     for (const ToolJointRecord& j : toolRecords.joints)
     {
         if (B3_IS_NULL(j.id) || !b3Joint_IsValid(j.id))

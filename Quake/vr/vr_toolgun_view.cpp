@@ -879,6 +879,186 @@ void twoPointFrame(bool fire, climbrope::Preview& preview)
 }
 
 
+// The seat's pick of entity `num` (its aim's): asked of the server, its answer the seat's choice (replied::pick).
+void pick(int num)
+{
+    toolact::Action a;
+    a.op  = toolact::Op::Pick;
+    a.num = num;
+    (void)toolact::submit(a);
+}
+
+// The ghost is showing: the spawn tool in hand, something chosen, the aim known, not picking it from the world. Its
+// hold (ghostHold) is only for this: A/X elsewhere is the sticks' as ever.
+
+// The aim meets a wall (the world's or a brush entity's, such as a func_wall: not a thing before it; not a floor or a
+// ceiling) and the choice hangs on one (a wall torch).
+[[nodiscard]] bool wallAim(const Aim& a)
+{
+    const bool thingFirst = a.target && a.target != a.hitEntity && a.targetDistance < a.worldDistance;
+    return tg().sel.wall && !thingFirst && a.normal != glm::vec3{0.f} && za::fabs(a.normal.z) < 0.7f;
+}
+
+// The point the ghost stands on before its offsets: what the gun points at (lifted onto a floor; out from a wall or a
+// ceiling; a wall torch hung on the wall).
+[[nodiscard]] glm::vec3 ghostPoint(const Aim& a)
+{
+    if (wallAim(a))
+    {
+        return a.end + glm::normalize(glm::vec3{a.normal.x, a.normal.y, 0.f}) * tg().sel.wallOff;
+    }
+    const float     distance = a.target ? za::min(a.targetDistance, a.worldDistance) : a.worldDistance;
+    glm::vec3       point    = a.from + a.dir * distance;
+    const glm::vec3 normal   = a.target && a.targetDistance < a.worldDistance ? -a.dir : a.normal;
+    if (normal.z > 0.7f)
+    {
+        point.z += tg().sel.lift + 1.f;
+    }
+    else if (normal != glm::vec3{0.f})
+    {
+        point += normal * 16.f; // (off a wall or a ceiling: its box out of it, near enough)
+    }
+    return point;
+}
+
+// The aim's way the ghost goes by: the aim's, or the one it had when the turn's hold fixed the ghost.
+[[nodiscard]] const glm::vec3& ghostDir()
+{
+    return gh().ghostHold.fixed ? gh().ghostHold.dir : tg().aim.dir;
+}
+
+
+// The ghost's look for the choice (GhostLook), probed once: the choice made where the ghost stands on a floor, aimed at
+// directly (not held, no offsets: its drop is then the placed one's), read and removed at once.
+void probeLook()
+{
+    const Selection& sel  = tg().sel;
+    GhostLook&       look = gh().ghostLook;
+    if (!probedChoice(sel) || !toolact::hosting())
+    {
+        return;
+    }
+    if (look.entry != sel.entry || ZA_STRCMP(look.classname, sel.classname) != 0)
+    {
+        look       = {};
+        look.entry = sel.entry;
+        q_strlcpy(look.classname, sel.classname, sizeof(look.classname));
+    }
+    const bool onFloor = !gh().ghostHold.fixed && tg().offset == glm::vec3{0.f} && tg().aim.normal.z > 0.7f &&
+                         !(tg().aim.target && tg().aim.targetDistance < tg().aim.worldDistance);
+    if (look.valid || look.tries >= 3 || !onFloor || (sel.entry >= 0 && !toolgun::spawnableAvailable(sel.entry)))
+    {
+        return;
+    }
+    look.tries++;
+    hostedLook(activeSeat(), sel, tg().ghostOrigin, tg().ghostAngles, look);
+}
+// Where the ghost stands: on ghostPoint (or where it was fixed), moved by the offsets along the gun's level way, facing
+// you, turned by the turn.
+void updateGhost()
+{
+    tg().ghost = false;
+    if (!ghostShowing())
+    {
+        return;
+    }
+    const glm::vec3  point = gh().ghostHold.fixed ? gh().ghostHold.point : ghostPoint(tg().aim);
+    const glm::vec3& dir   = ghostDir();
+    glm::vec3        fwd, right;
+    levelAxes(dir, fwd, right);
+    tg().ghostOrigin = point + fwd * tg().offset.x + right * tg().offset.y + glm::vec3{0.f, 0.f, tg().offset.z};
+    tg().ghostAngles = glm::vec3{tg().turn.x, yawOf(dir) + 180.f + tg().turn.y, tg().turn.z};
+    if (!gh().ghostHold.fixed && wallAim(tg().aim))
+    {
+        tg().ghostAngles.y = yawOf(tg().aim.normal) + tg().turn.y; // a wall torch faces out of its wall
+    }
+    tg().ghostWall = false;
+    if (ladders::isClass(tg().sel.classname))
+    {
+        // A ladder: against the wall aimed at (its foot on the floor under the aim, facing out of it; the offsets on
+        // top), else standing where the ghost stands, facing you (vr_ladders.cpp placeAt).
+        const Aim& a          = tg().aim;
+        const bool thingFirst = a.target && a.target != a.hitEntity && a.targetDistance < a.worldDistance;
+        if (toolact::hosting() && !gh().ghostHold.fixed && !thingFirst && a.normal != glm::vec3{0.f} &&
+            za::fabs(a.normal.z) < 0.7f)
+        {
+            glm::vec3 foot{0.f};
+            float     yaw = 0.f;
+            hostedLadder(a.end, a.normal, tg().ghostAngles.y, foot, yaw, tg().ghostWall);
+            tg().ghostOrigin = foot + fwd * tg().offset.x + right * tg().offset.y + glm::vec3{0.f, 0.f, tg().offset.z};
+            tg().ghostAngles = glm::vec3{0.f, yaw + tg().turn.y, 0.f};
+        }
+    }
+    tg().ghost = true;
+    probeLook();
+    if (tg().sel.armed)
+    {
+        armed::refresh();
+        armedGhostRefresh(tg().sel, gh().armed);
+    }
+}
+
+
+void spawnHere()
+{
+    if (!tg().ghost)
+    {
+        Con_Printf("toolgun: nothing to spawn (choose it on the panel, or pick it)\n");
+        return;
+    }
+    const Selection& sel = tg().sel;
+    if (sel.entry >= 0 && !toolgun::spawnableAvailable(sel.entry))
+    {
+        return;
+    } // AD support
+    toolact::Action a = spawnAction(sel, tg().ghostOrigin, tg().ghostAngles);
+    a.flags |= tg().ghostWall ? toolact::spawnWall : 0;
+    (void)toolact::submit(a);
+}
+
+void spawnStep(bool fire, climbrope::Preview& preview)
+{
+    const auto& a = tg().aim;
+    if (tg().picking)
+    {
+        tg().glowNum = a.target;
+        tg().glow    = 0.8f;
+        if (fire && a.target)
+        {
+            pick(a.target);
+            tg().picking = false;
+        }
+        return;
+    }
+    updateGhost();
+    if (tg().ghost && climbrope::isRopeClass(tg().sel.classname))
+        preview = {tg().sel.classname, tg().ghostOrigin, {}, tg().ghostAngles.y};
+    if (fire)
+    {
+        spawnHere();
+    }
+}
+void drawJoints(bool jointTool)
+{
+    if (toolact::hosting())
+    {
+        box3d::forEachToolJoint([jointTool](const glm::vec3& atA, const glm::vec3& atB, box3d::ToolJoint kind)
+        {
+            if (kind == box3d::ToolJoint::Rope || kind == box3d::ToolJoint::Spring)
+            {
+                const glm::vec4 c = kind == box3d::ToolJoint::Rope ? glm::vec4{0.45f, 0.32f, 0.18f, 1.f}
+                                                                   : glm::vec4{0.6f, 0.62f, 0.66f, 1.f};
+                lines::sceneLine(atA, atB, 0.8f, c, c);
+            }
+            if (jointTool)
+            {
+                lines::glowPoint(atA, 1.2f, glm::vec4{0.4f, 1.f, 0.4f, 1.f});
+                lines::glowPoint(atB, 1.2f, glm::vec4{0.4f, 1.f, 0.4f, 1.f});
+            }
+        });
+    }
+}
+
 void updateAim(const hands::State& s)
 {
     Aim& a = tg().aim;
@@ -956,6 +1136,32 @@ void drawLook(const hands::State& s)
 
 } // namespace qvr::toolgun::local
 using namespace qvr::toolgun::local;
+// The seat's side of the Pick: the server's answer its choice to spawn.
+void qvr::toolact::replied::pick(const Action& r)
+{
+    if (!r.kind)
+    {
+        Con_Printf("toolgun: %s can't be made again (no spawn function)\n", r.classname);
+        return;
+    }
+    Selection& sel  = tg().sel;
+    sel             = {};
+    sel.valid       = true;
+    sel.value       = r.value;
+    sel.weaponFlags = r.weaponFlags;
+    sel.lift        = r.distance;
+    sel.wallOff     = r.range;
+    sel.skin        = static_cast<int>(r.a.x);
+    sel.frame       = static_cast<int>(r.a.y);
+    sel.setModel    = (r.flags & spawnSetModel) != 0;
+    sel.wall        = (r.flags & spawnWall) != 0;
+    q_strlcpy(sel.classname, r.classname, sizeof(sel.classname));
+    q_strlcpy(sel.model, r.model, sizeof(sel.model));
+    q_strlcpy(sel.key, r.key, sizeof(sel.key));
+    q_snprintf(sel.label, sizeof(sel.label), "%s (picked)", sel.classname);
+    Con_Printf("toolgun: picked %s (%s)\n", sel.classname, sel.model);
+}
+
 // (systool) The seat's side of the DragStart: what the server took, held as the server holds it. A remote client's
 // copy has no prop or ragdoll flags (before: every prop held as a monster is, turned about up only) and aimed at a
 // ladder's rail it held the rail: now the ladder, as the host's seat does. Refused: let go.
@@ -996,7 +1202,7 @@ void local::cancelPoint(Tool tool)
 }
 void frame(const hands::State& s)
 {
-    traceFrame();
+    pollSpawnChecks();
 #ifndef QVR_DEDICATED
     twoPointTestFrame();
 #endif
@@ -1311,3 +1517,15 @@ const char* screenText()
 }
 
 } // namespace qvr::toolgun
+
+namespace qvr::toolgun::armed
+{
+const char* ghostModel(int hand)
+{
+    const ArmedGhost& g = gh().armed;
+    return hand >= 0 && hand < g.count && chosen() && g.kind == tg().sel.kind && g.code == tg().sel.value &&
+                   g.code2 == tg().sel.value2
+               ? g.model[hand]
+               : "";
+}
+} // namespace qvr::toolgun::armed

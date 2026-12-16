@@ -338,7 +338,6 @@ Quake/vr/vr_slide_server.cpp|serverWorldReset mem::Reset ServerWorld State regis
 Quake/vr/vr_smoulder.cpp|smoulderClientStateReset mem::Reset ClientWorld State registration for smoulder calls clear.
 Quake/vr/vr_throw.cpp|throwClientStateReset mem::Reset ClientState State registration for throwing calls reset.
 Quake/vr/vr_tips.cpp|tipsClientStateReset mem::Reset ClientState State registration for tips calls clientReset.
-Quake/vr/vr_toolgun.cpp|serverWorldReset mem::Reset ServerWorld State registration for toolgun calls reset.
 Quake/vr/vr_toolgun_view.cpp|toolSeatReset mem::Reset ClientState State registration for toolgun seat calls clearLocalTools.
 Quake/vr/vr_twohand.cpp|twohandClientStateReset mem::Reset ClientState State registration for twohand calls reset.
 Quake/vr/vr_view.cpp|viewClientStateReset mem::Reset ClientState State registration for view calls view::resetClientState.
@@ -594,3 +593,9 @@ Quake/vr/vr_brush_slots.cpp|gpu Device Brush buffer reserve and command retireme
 Quake/vr/vr_brush_slots.cpp|batchScratch Scratch Reused transient draw command ranges and textures for a group upload.
 Quake/vr/vr_toolgun_physgun.inc|serverDrags PerMapConnection Physgun holds belong to a client and its current map. Disconnect releases the body before slot cleanup.
 Quake/vr/vr_toolgun_tworope_test.cpp|twoTest TestFixture One scripted placement test follows the initiating seat through a map reload and a save load.
+Quake/vr/vr_toolact.cpp|localView LocalSink Local replies, remote command forwarding and entity invalidation go directly to the interactive view. No seat or connection data is retained.
+Quake/vr/vr_toolgun.cpp|spawnBatch SharedWorld A single hosted spawn diagnostic references edicts of this server map and expires on map load.
+Quake/vr/vr_toolgun.cpp|spawnTracking SharedWorld A single hosted spawn diagnostic references edicts of this server map and expires on map load.
+Quake/vr/vr_toolgun.cpp|sweep SharedWorld A single hosted spawn diagnostic references edicts of this server map and expires on map load.
+Quake/vr/vr_toolgun.cpp|catalogue SharedWorld Armed spawn data from this map's server progs.
+Quake/vr/vr_toolgun.cpp|catalogueBuilds ServerCounter Catalogue revision across maps for persistent UI previews.

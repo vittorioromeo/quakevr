@@ -38,4 +38,8 @@ bool deliver(const Action& a, void (*handler)(const Action&), bool network)
     handler(a);
     return true;
 }
+void attachLocalView(void (*forget)(int))
+{
+    attach({forwardRequest, deliver, replied::dragStart, replied::pick, forget});
+}
 } // namespace qvr::toolact

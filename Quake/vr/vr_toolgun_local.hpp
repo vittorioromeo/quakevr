@@ -244,6 +244,22 @@ inline void levelAxes(const glm::vec3& dir, glm::vec3& fwd, glm::vec3& right)
     right = glm::vec3{fwd.y, -fwd.x, 0.f};
 }
 
+void buildChoice(int i, Selection& sel);
+bool armedChoose(Selection& sel);
+bool resetArmedChoice(Selection&);
+void clearArmedChoice(Selection&);
+struct SpawnView
+{
+    const char* (*look)(int num);
+    const char* (*model)(int num, const char*);
+    float (*scale)(int num);
+    bool (*matches)(int i, const char*);
+    const char* (*sound)(int i);
+};
+void traceFrame(const SpawnView& view, int seat);
+void spawnTrace(const SpawnView& view, int selected);
+void checkSpawns(const SpawnView& view);
+#ifndef QVR_SERVER_TU
 ToolgunState&    tg();
 Ghosts&          gh();
 bool             firstSeat();
@@ -259,39 +275,44 @@ bool             replicaProp(int, PropRead&);
 double           replicaTime();
 int              signonStage();
 bool             signedOn();
-int              resolved(int num);
-int              partAt(int num, const glm::vec3& grab);
-const char*      entityName(int num);
-double           hostedTime();
-void             traceFrame();
-void             twoPointTestFrame();
-void             twoPointTest_f();
-bool             isTwoPoint(int i);
-const char*      ropeTestMap();
-bool             ropeTestIn(int seat);
-void             removeTestRope(int seat, int num);
-int              findTestRope(const char* klass, const glm::vec3& top, const glm::vec3& end, int* count);
-bool             testRopeEnds(int num, bool& pole, glm::vec3& origin, glm::vec3& ropeEnd);
-bool             testRopeGrab(const glm::vec3&, int);
-toolact::Action  spawnAction(const Selection&, const glm::vec3&, const glm::vec3&);
-void             drawJoints(bool jointTool);
-bool             jointPoint(int num, const glm::vec3& offset, glm::vec3& point);
-glm::vec3        jointNormal(const Aim&);
-void             traceAim(int seat, Aim&);
-void             hostedAim(int seat, Aim&, vec3_t start, vec3_t end, float range);
-bool             hostedEntity(int num, EntityRead&);
-bool             hostedProp(int num, PropRead&);
-void             reportDrag(int seat, const Drag&);
-void             forgetLocal(int num);
-void             twoPointTestAim(Aim&);
-bool             readEntity(int, EntityRead&);
-bool             readProp(int, PropRead&);
-glm::vec3        propScale(int);
-void             spawnStep(bool fire, climbrope::Preview& preview);
-void             cancelPoint(Tool tool);
-glm::vec3        ghostPoint(const Aim&);
-bool             probedChoice(const Selection&);
+#endif
+int             resolved(int num);
+int             partAt(int num, const glm::vec3& grab);
+const char*     entityName(int num);
+double          hostedTime();
+void            pollSpawnChecks();
+void            twoPointTestFrame();
+void            twoPointTest_f();
+bool            isTwoPoint(int i);
+const char*     ropeTestMap();
+bool            ropeTestIn(int seat);
+void            removeTestRope(int seat, int num);
+int             findTestRope(const char* klass, const glm::vec3& top, const glm::vec3& end, int* count);
+bool            testRopeEnds(int num, bool& pole, glm::vec3& origin, glm::vec3& ropeEnd);
+bool            testRopeGrab(const glm::vec3&, int);
+toolact::Action spawnAction(const Selection&, const glm::vec3&, const glm::vec3&);
+void            drawJoints(bool jointTool);
+bool            jointPoint(int num, const glm::vec3& offset, glm::vec3& point);
+glm::vec3       jointNormal(const Aim&);
+void            traceAim(int seat, Aim&);
+void            hostedAim(int seat, Aim&, vec3_t start, vec3_t end, float range);
+bool            hostedEntity(int num, EntityRead&);
+bool            hostedProp(int num, PropRead&);
+void            reportDrag(int seat, const Drag&);
+void            forgetLocal(int num);
+void            twoPointTestAim(Aim&);
+bool            readEntity(int, EntityRead&);
+bool            readProp(int, PropRead&);
+glm::vec3       propScale(int);
+void            hostedLook(int seat, const Selection&, const glm::vec3&, const glm::vec3&, GhostLook&);
+void            hostedLadder(const glm::vec3&, const glm::vec3&, float, glm::vec3&, float&, bool&);
+void            armedGhostRefresh(const Selection&, ArmedGhost&);
+void            spawnStep(bool fire, climbrope::Preview& preview);
+void            cancelPoint(Tool tool);
+glm::vec3       ghostPoint(const Aim&);
+bool            probedChoice(const Selection&);
 
+#ifndef QVR_SERVER_TU
 void        testAngles(float pitch, float yaw);
 const char* replicaLook(int num);
 const char* replicaModel(int num, const char* fallback);
@@ -300,4 +321,5 @@ bool        modelMatches(int i, const char* name);
 const char* soundName(int i);
 void        testAim_f();
 void        seen_f();
+#endif
 } // namespace qvr::toolgun::local
