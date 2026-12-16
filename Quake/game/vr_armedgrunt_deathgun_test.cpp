@@ -146,7 +146,7 @@ namespace
 // Case 8: a death with kRateWids[rateGun] over; its gun's line after its last death.
 void RateDeathOver (QG_VIEW* G, Ent g_)
 {
-	const DeathGunStats& s = deathgunStats;
+	const DeathGunStats& s = deathgunStats ();
 	dg.rateClipMost = qbi::max_ (dg.rateClipMost, dg.clip0);
 	dg.rateOverClip += (float)s.lastShots * (kRateWids[dg.rateGun] == 5.0f ? 2.0f : 1.0f) > dg.clip0 ? 1 : 0;
 	qc::VR_AGT_Remove (g_);
@@ -240,8 +240,8 @@ void VR_AGDG_Frame ()
 			dist = wid == 8.0f || wid == 10.0f ? 320.0f : 120.0f; // (the launchers: far enough to fire, not held back)
 			if (dg.rateDeath == 0)
 			{
-				deathgunStats.leastRatio = 0.0f; // (the gun's own shortest)
-				dg.rate0 = deathgunStats;
+				deathgunStats ().leastRatio = 0.0f; // (the gun's own shortest)
+				dg.rate0 = deathgunStats ();
 				dg.rateClipMost = 0.0f;
 				dg.rateOverClip = 0;
 			}
@@ -273,7 +273,7 @@ void VR_AGDG_Frame ()
 		}
 		if (!E (g_)->takedamage || G->time < dg.t0 + 0.3f || !E (g_)->vr_ag_prop)
 			return; // (its arms posed and sent first)
-		dg.s0 = deathgunStats;
+		dg.s0 = deathgunStats ();
 		dg.thrown0 = CountThrown (G->world);
 		dg.clip0 = dg.clipLast = E (E (E (g_)->vr_ag_prop)->weaponinst)->wi_clip;
 		dg.heldLast = 0.0f;
@@ -352,7 +352,7 @@ void VR_AGDG_Frame ()
 		return;
 	}
 
-	const qc::DeathGunStats& s = deathgunStats;
+	const qc::DeathGunStats& s = deathgunStats ();
 	const int holds = s.holds - dg.s0.holds;
 	const int atOnce = s.atOnce - dg.s0.atOnce;
 	const int released = s.released - dg.s0.released;

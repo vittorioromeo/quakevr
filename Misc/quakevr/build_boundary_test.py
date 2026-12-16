@@ -227,6 +227,10 @@ def main():
         check(unit, connection, "PerConnection belongs to the server")
     check("vr/vr_server.cpp", connection + 'PerConnection<int, Replication::Authoritative> s{"c"};')
     check("vr/vr_server.cpp", connection + 'PerConnection<int, Replication::Local> s{"c"};', "connection state must declare")
+    counter = '#include "vr_server_counter.hpp"'
+    check(client, counter, "Server counters belong to the server")
+    check("vr/vr_server.cpp", counter + "\nqvr::mem::ServerCounter counter{};")
+    check("vr/vr_server.cpp", connection + 'PerMapConnection<int, Replication::Local> s{"c"};', "connection state must declare")
     probes = '#include "game_rt.h"\n#include "vr_view_probes.hpp"'
     check("game/vr_carry.cpp", probes, "View probes are only available")
     check("game/vr_propguns_test.cpp", probes)

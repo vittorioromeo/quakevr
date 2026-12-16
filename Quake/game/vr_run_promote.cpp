@@ -34,11 +34,11 @@ constexpr int rungs = 4;
 constexpr float rollSalt = 53.0f; // (VR_RunEnemyRandom_Seed's salt: the swap's is 31)
 constexpr int triggerSpawn = 16384 | 32768; // SPAWNFLAG_TRIGGER_SPAWN | SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE
 
-[[nodiscard]] int rungOf (game::Str cls)
+[[nodiscard]] int rungOf (game::Str className)
 {
 	for (int r = 0; r < rungs; r++)
 	{
-		if (!ZA_STRCMP (cls.c_str (), rungClass[r]))
+		if (!ZA_STRCMP (className.c_str (), rungClass[r]))
 		{
 			return r;
 		}

@@ -269,7 +269,7 @@ struct MagShapeCache
         return qvr::mem::list(shapes);
     }
 };
-inline mem::Cache<MagShapeCache> magShapeCache{"magazine shapes", mem::GameDirChange | mem::ModelReload};
+extern mem::Cache<MagShapeCache> magShapeCache;
 [[nodiscard]] float              boxDistance(const glm::vec3 (&box)[4], const glm::vec3& p);
 
 // Whether the guns' magazines are drawn on them (a gun without its magazine in: none, QVR_WPNFLAG_NOMAG): immersive
@@ -600,7 +600,7 @@ struct ViewScratch
                               openSpheres);
     }
 };
-inline mem::Scratch<ViewScratch> scratch{"view hands"};
+extern mem::Scratch<ViewScratch> scratch;
 void place(view::ViewEntity& ve, qmodel_t* model, const glm::vec3& origin, const glm::vec3& angles, int frame, bool mirrored);
 
 // ----------------------------------------------------------------------------

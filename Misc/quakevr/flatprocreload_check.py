@@ -244,7 +244,8 @@ def base_checks():
         fs = [l for l in L if l.startswith("flatprocreload: cancelled (failsafe") or
               (l.startswith("flat proc reload: main hand cancelled") and "failsafe" in l)]
         full = bool(end) and end[-1].group(2) == "done" and int(end[-1].group(6)) == int(end[-1].group(7))
-        check(not timed_out(run) and bool(st) and full and not lost and not fs and ins and all(n == 2 for n in ins),
+        empty = bool(st) and int(st[0].group(4)) == 0
+        check(not timed_out(run) and empty and full and not lost and not fs and ins and all(n == 2 for n in ins),
               "%s: a full reload on the move, every pair seated (%s), none dropped (%d), no failsafe (%d), %s" %
               (run, ins, len(lost), len(fs), end[-1].group(0)[18:70] if end else "no end"))
         fingers = [float(m.group(1)) for m in map(WENT.match, L) if m]

@@ -874,7 +874,7 @@ void VR_AGCG_Frame ()
 	}
 	if (cg.frames == cg.gripAt)
 	{
-		cg.grabbed0 = deathgunStats.grabbed;
+		cg.grabbed0 = deathgunStats ().grabbed;
 		cg.yields0 = qvr::physics::corpseYields ();
 		Cmd ("+grabmain\n");
 	}
@@ -951,7 +951,7 @@ void VR_AGCG_Frame ()
 		const bool limb = qvr::box3d::ragdollHeld (p.ed (), 1) != 0;
 		// (its dead hand's: deathgun's count of guns taken from a dead hand; the lying one: gone, or the hand full and
 		// not with a limb)
-		const bool gunTaken = step == 4 ? deathgunStats.grabbed > cg.grabbed0
+		const bool gunTaken = step == 4 ? deathgunStats ().grabbed > cg.grabbed0
 		                                : !gunEd || gunEd->free || (!limb && qc::VR_Hand_Free (p, 1.0f, 0.0f) == 0.0f);
 		// (on the gun: a limb under the hand too, the choice this tests; beyond its reach, the limb taken shows the hand
 		// was on one: the hand coming down on a limb may push it a little out of ragdollReach before the grip. The dead

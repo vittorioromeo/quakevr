@@ -246,7 +246,7 @@ void VR_AGRA_Frame ()
 			          a90,
 			          ra.offCone,
 			          ra.blocked,
-			          qc::ragfireStats.reloads,
+			          qc::ragfireStats ().reloads,
 			          ra.shortN);
 			Check (what, n > 0 && med <= kErrAll && p90 <= kErrAll90 && amed <= kAimAll && a90 <= kAimAll90);
 			for (int i = 0; i < kNCvars; i++)
@@ -307,8 +307,8 @@ void VR_AGRA_Frame ()
 		QSETI (g_, fld::enemy, 4, p);
 		QSETF (p, fld::flags, 5, (float)((int)E (p)->flags & ~64));
 		ra.seen = G->vr_ag_rf_fired;
-		ra.offCone0 = qc::ragfireStats.offCone;
-		ra.blocked0 = qc::ragfireStats.blocked;
+		ra.offCone0 = qc::ragfireStats ().offCone;
+		ra.blocked0 = qc::ragfireStats ().blocked;
 		ra.t0 = G->time;
 		G->vr_agt_step = 2.0f;
 		return;
@@ -318,12 +318,12 @@ void VR_AGRA_Frame ()
 	if (G->vr_ag_rf_fired > ra.seen && ra.n < kMaxShots)
 	{
 		ra.times[ra.n] = t;
-		ra.errs[ra.n] = qc::ragfireStats.shotErr;
-		ra.gun[ra.n] = qc::ragfireStats.shotGun;
+		ra.errs[ra.n] = qc::ragfireStats ().shotErr;
+		ra.gun[ra.n] = qc::ragfireStats ().shotGun;
 		if (ra.all < kMaxAll)
 		{
-			ra.allErr[ra.all] = qc::ragfireStats.shotErr;
-			ra.allGun[ra.all++] = qc::ragfireStats.shotGun;
+			ra.allErr[ra.all] = qc::ragfireStats ().shotErr;
+			ra.allGun[ra.all++] = qc::ragfireStats ().shotGun;
 		}
 		ra.n++;
 	}
@@ -359,7 +359,7 @@ void VR_AGRA_Frame ()
 	const float med = Quantile (ra.errs, ra.n, 0.5f);
 	const float gmed = Quantile (ra.gun, ra.n, 0.5f);
 	const float amed = Quantile (ra.ang, ra.na, 0.5f), a90 = Quantile (ra.ang, ra.na, 0.9f);
-	const int off = qc::ragfireStats.offCone - ra.offCone0, blk = qc::ragfireStats.blocked - ra.blocked0;
+	const int off = qc::ragfireStats ().offCone - ra.offCone0, blk = qc::ragfireStats ().blocked - ra.blocked0;
 	ra.offCone += off;
 	ra.blocked += blk;
 	ra.ran++;

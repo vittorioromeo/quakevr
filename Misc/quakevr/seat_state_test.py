@@ -75,12 +75,27 @@ def main(checker):
         world = 'qvr::seat::SharedWorld<int, seat::Replication::Authoritative> state{"map"};'
         connection = 'qvr::seat::PerConnection<int, seat::Replication::Authoritative> state{"preferences"};'
         probe(connection, "review PerConnection")
+        mapped = connection.replace("PerConnection", "PerMapConnection")
+        probe(mapped, "review PerMapConnection")
+        probe("seat::PerMapConnection<int, Policy>* state;", "|state")
         probe(world, "review SharedWorld")
         probe('seat::SharedWorld<int, seat::Replication::Authoritative> state("map");', "review SharedWorld")
         asset = 'mem::AssetCache<Models> state{"model files"};'
         site = 'static qvr::jobs::Site state{"rig fit"};'
         probe(asset, "review AssetCache")
         probe(site, "review jobs::Site")
+        scratch = 'mem::Scratch<Work> state{"blend"};'
+        cache = 'mem::Cache<Work> state{"blend", mem::MapChange};'
+        probe(scratch, "review Scratch")
+        probe(cache, "review Cache")
+        probe("mem::Cache<Work>::Entry state;", "|state")
+        probe("seat::Cache<Work> state;", "|state")
+        probe("mem::PerSeat<Work> state;", "|state")
+        probe("mem::Scratch<Work>& state = other;", "|state")
+        counter = "qvr::mem::ServerCounter state{};"
+        probe(counter, "review ServerCounter")
+        reset = 'qvr::mem::Reset state{"scene", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &clear};'
+        probe(reset, "review mem::Reset")
         tls = "thread_local int state;"
         probe(tls, "review thread_local")
         probe("thread_local int state, other;", "test.cpp|other")
@@ -102,14 +117,18 @@ def main(checker):
         probe(process, "review Process")
         probe("mem::Process<Clock>* state;", "|state")
         inventory = rules / "seat_state_allowlist.txt"
-        for kind, code in (("SharedWorld", world), ("PerConnection", connection), ("thread_local", tls),
-                           ("AssetCache", asset), ("jobs::Site", site), ("LocalSink", sink), ("Process", process)):
+        for kind, code in (("SharedWorld", world), ("PerConnection", connection), ("PerMapConnection", mapped), ("thread_local", tls),
+                           ("AssetCache", asset), ("jobs::Site", site), ("mem::Reset", reset), ("ServerCounter", counter), ("Scratch", scratch), ("Cache", cache), ("LocalSink", sink), ("Process", process)):
             row = f"Quake/vr/test.cpp|state {kind} One reason\n"
             inventory.write_text(row, encoding="utf-8")
             probe(code)
             probe("", "unused")
             probe("int state;", "|state")
             probe('jobs::Site* state;', "|state")
+            probe('mem::Reset* state{};', "|state")
+            probe('mem::Reset& state = other;', "|state")
+            probe('mem::Reset::ClearValue state{};', "|state")
+            probe('mem::Reset state{}, *other;', "|other")
             probe('mem::AssetCache<Models>* state;', "|state")
             if kind != "SharedWorld":
                 probe(world, "review SharedWorld")
@@ -125,6 +144,25 @@ def main(checker):
         inventory.write_text("Quake/vr/test.cpp|state Device GPU cache\n", encoding="utf-8")
         probe(device)
         probe("mem::Device<GPU>* state;", "|state")
+        game = root / "Quake/game"
+        game.mkdir()
+        src.write_text("", encoding="utf-8")
+        inventory.write_text("", encoding="utf-8")
+        src = game / "fixture.cpp"
+        probe("int state;", "Quake/game/fixture.cpp|state")
+        probe("void f(){ cl.time = 0; }", "@cl")
+        probe("const int rows[][2]={{1,2},{3,4},{5,6}}; int state;", "|state")
+        probe("void f(){ cls.state = 0; }", "@cls")
+        src.unlink()
+        src = game / "ad/fixture_test.cpp"
+        src.parent.mkdir()
+        state = "#ifdef QVR_TESTS\nint sample;\n#endif\n"
+        probe(state, "review TestFixture")
+        inventory.write_text("Quake/game/ad/fixture_test.cpp|sample TestFixture Server case\n", encoding="utf-8")
+        probe(state)
+        probe(state + "int other;", "|other")
+        probe("#ifdef QVR_TESTS\n#else\nint sample;\n#endif", "|sample")
+        probe("int sample;", "|sample")
         print("seat_state regression checks passed")
 
 

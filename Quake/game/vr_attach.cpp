@@ -1,6 +1,7 @@
 // vr_attach.cpp -- the game code of QuakeC's vr_attach.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_shared_world.hpp"
 #include "decls/vr.h"
 #include "decls/frikbot.h"
 #include "decls/vr_ad.h"
@@ -477,7 +478,11 @@ void VR_Attach_TakeOff (Ent p, float xHand, float xByKey)
 }
 
 // mpwpnhands: VR_Attach_Frame run again with another player's gun on a hand (mpwpnAttachFrame's call): no second look.
-bool attachMpwpnBracketed = false;
+qvr::seat::SharedWorld<bool, qvr::seat::Replication::Authoritative> attachMpwpnBracketedStorage {"attachment context"};
+bool& attachMpwpnBracketed ()
+{
+	return attachMpwpnBracketedStorage.get ();
+}
 constexpr float attachMpwpnGate = 32.0f; // units from a held gun's muzzle a hand's bayonet, dagger or reach looks at it
 
 // mpwpnhands (his words: "attaching a bayonet to your own gun or to another player's gun"): a hand of `p` with a bayonet
@@ -487,7 +492,7 @@ constexpr float attachMpwpnGate = 32.0f; // units from a held gun's muzzle a han
 bool mpwpnAttachFrame (Ent p)
 {
 	QCPP_VM ();
-	if (attachMpwpnBracketed || qc::mpwpnActive () || !qc::mpwpnHandsOn () || !((int)E (p)->flags & (int)G->FL_CLIENT_))
+	if (attachMpwpnBracketed () || qc::mpwpnActive () || !qc::mpwpnHandsOn () || !((int)E (p)->flags & (int)G->FL_CLIENT_))
 		return false;
 	for (int i = 0; i < 2; i++)
 	{
@@ -513,9 +518,9 @@ bool mpwpnAttachFrame (Ent p)
 			continue;
 		{
 			const qc::PlayerGunOnHand on (p, g, pg.q, pg.hand);
-			attachMpwpnBracketed = true;
+			attachMpwpnBracketed () = true;
 			qc::VR_Attach_Frame (p);
-			attachMpwpnBracketed = false;
+			attachMpwpnBracketed () = false;
 		}
 		return true;
 	}
@@ -527,7 +532,7 @@ void VR_Attach_Frame (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Attach_Frame);
-	if (!attachMpwpnBracketed && mpwpnAttachFrame (p))
+	if (!attachMpwpnBracketed () && mpwpnAttachFrame (p))
 		return; // (mpwpnhands: a hand at another player's gun this frame)
 	float t4 = F (77551); // (read before written on a path: the VM's slot)
 	float h, g_, kind, along, bit, ternary, dgap, grip, was, ternary_77531, sec, ternary_77533, secWas, ternary_77535,

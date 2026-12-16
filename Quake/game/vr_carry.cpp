@@ -1,6 +1,7 @@
 // vr_carry.cpp -- the game code of QuakeC's vr_carry.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_shared_world.hpp"
 #include "vr_foegrab_notice.h"
 #include "decls/vr_carry.h"
 #include "decls/combat.h"
@@ -29,7 +30,7 @@
 namespace
 {
 // VR_Gib_TriggerRemove's burst: no sound, no small gibs (fixes1206; never saved: set and cleared within one call)
-bool gibBurstQuiet = false;
+qvr::seat::SharedWorld<bool, qvr::seat::Replication::Authoritative> gibBurstQuiet {"quiet burst"};
 namespace g
 {
 } // namespace g
@@ -2399,7 +2400,8 @@ void VR_Carry_Regrip (Ent self, float xHand, Ent xBox)
 
 namespace
 {
-ThrownStrikeNote thrownStrikeLast; // VR_Thrown_Strike's last strike (the tests read it: VR_Thrown_StrikeLast)
+qvr::seat::SharedWorld<ThrownStrikeNote, qvr::seat::Replication::Authoritative> thrownStrikeLast {
+    "last strike"}; // VR_Thrown_Strike's last strike (the tests read it: VR_Thrown_StrikeLast)
 
 // (sysauditB2, part A Props 9) What a thrown thing's tuning is, one lookup by what it is: a thrown weapon's from
 // weapons.txt (w_mass, w_throwdmg, w_throwmin, w_throwcurve), anything else's from props.txt (mass, throw_dmg). A prop has
@@ -3096,7 +3098,7 @@ float VR_Thrown_Strike (Ent xThing, Ent xTarg, Ent xBy, float xDmg, float xKind,
 	const bool fleshy = qc::VR_Material_Fleshy (m) != 0.0f;
 	const float kind = qc::VR_Hit_BlowKind (xThing, xBy, xKind);
 	const bool metal = qc::VR_Prop_Metal (xThing) != 0.0f || m == matMetal;
-	thrownStrikeLast = ThrownStrikeNote {xTarg.ofs (), zone, m, 0.0f, 0, thrownStrikeLast.count + 1}; // (vr_systhrow_test.cpp)
+	thrownStrikeLast.get () = ThrownStrikeNote {xTarg.ofs (), zone, m, 0.0f, 0, thrownStrikeLast.get ().count + 1}; // (vr_systhrow_test.cpp)
 	if (metal)
 	{
 		qc::VR_SoundVaried (xThing, chanAuto, bi::impactsound (matMetal, kind, 0.0f), 1.0f, attnNorm);
@@ -3127,17 +3129,17 @@ float VR_Thrown_Strike (Ent xThing, Ent xTarg, Ent xBy, float xDmg, float xKind,
 	G->vr_throw_bladein = G->vr_throw_bladestuck || qc::VR_Throw_PointFirst (xThing, xTarg);
 	qc::VR_Decap_Damage (xTarg, xThing, xBy, dmg, pop);
 	G->vr_throw_bladein = 0.0f;
-	thrownStrikeLast.dmg = dmg;
+	thrownStrikeLast.get ().dmg = dmg;
 	if (alive && xTarg->health > 0.0f && xMass > 0.0f) // (whoever moved it, or nothing: a drop's momentum as a throw's)
 	{
 		qc::VR_HitStagger_Throw (xTarg, xBy, flight, xMass, xSpeed, dmg);
-		thrownStrikeLast.staggered = 1;
+		thrownStrikeLast.get ().staggered = 1;
 	}
 	return dmg;
 }
 const ThrownStrikeNote& VR_Thrown_StrikeLast ()
 {
-	return thrownStrikeLast;
+	return thrownStrikeLast.get ();
 }
 
 // vr_carry.qc:1292
@@ -7060,9 +7062,9 @@ bool VR_Gib_TriggerRemove (Ent xGib)
 	{
 		return false;
 	}
-	gibBurstQuiet = true;
+	gibBurstQuiet.get () = true;
 	qc::VR_Gib_Burst (xGib, glm::vec3 (0.0f, 0.0f, 0.0f));
-	gibBurstQuiet = false;
+	gibBurstQuiet.get () = false;
 	return true;
 }
 
@@ -7223,7 +7225,7 @@ void VR_Gib_Burst (Ent xGib, glm::vec3 xDir)
 	// VR_Gore_Burst(org, xDir, size);
 	qc::VR_Gore_Burst (org, xDir, size);
 	// if(!xGib.vr_sgib)
-	if (!QI (E (xGib)->vr_sgib) && !gibBurstQuiet) // (a trigger's: no small gibs, VR_Gib_TriggerRemove)
+	if (!QI (E (xGib)->vr_sgib) && !gibBurstQuiet.get ()) // (a trigger's: no small gibs, VR_Gib_TriggerRemove)
 	{
 		// VR_SmallGib_Burst(org, xDir, size, xGib); // broken into small ones (vr_smallgibs.qc)
 		qc::VR_SmallGib_Burst (org, xDir, size, xGib);
@@ -7235,7 +7237,7 @@ void VR_Gib_Burst (Ent xGib, glm::vec3 xDir)
 		}
 		// if(vr_gib_burstsoundtime != time)
 	}
-	if (G->vr_gib_burstsoundtime != G->time && !gibBurstQuiet) // (a trigger's: silent)
+	if (G->vr_gib_burstsoundtime != G->time && !gibBurstQuiet.get ()) // (a trigger's: silent)
 	{
 		// vr_gib_burstsoundtime = time;
 		G->vr_gib_burstsoundtime = G->time;

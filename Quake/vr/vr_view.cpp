@@ -238,6 +238,9 @@
 
 namespace view_detail
 {
+mem::Cache<MagShapeCache> magShapeCache{"magazine shapes", mem::GameDirChange | mem::ModelReload};
+mem::Scratch<ViewScratch> scratch{"view hands"};
+
 namespace
 {
 } // namespace

@@ -17,11 +17,11 @@ namespace promotetest
 {
 constexpr const char* rungClass[] = {"monster_army", "monster_enforcer", "monster_knight", "monster_hell_knight"};
 
-[[nodiscard]] int rungOf (game::Str cls)
+[[nodiscard]] int rungOf (game::Str className)
 {
 	for (int r = 0; r < 4; r++)
 	{
-		if (!ZA_STRCMP (cls.c_str (), rungClass[r]))
+		if (!ZA_STRCMP (className.c_str (), rungClass[r]))
 		{
 			return r;
 		}

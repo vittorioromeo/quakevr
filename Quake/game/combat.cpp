@@ -1,6 +1,7 @@
 // combat.cpp -- the game code of QuakeC's combat.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_server_counter.hpp"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "vr/vr_blastcarve.hpp" // (the explosions' world carve: qvr::blastcarve::blast)
 #include "decls/combat.h"
@@ -3036,7 +3037,7 @@ namespace
 constexpr float instigatorCredit = 10.0f; // VR_FLING_CREDIT: how long what you set off counts as yours
 constexpr int instigatorHops = 4; // (a barrel's blast, a crate's fire, a grunt: a chain this long at most)
 constexpr int livingFlags = (int)qk::FL_CLIENT | (int)qk::FL_MONSTER;
-int teethBluntHits = 0; // VR_Teeth_BluntHit's hits on a face (VR_Teeth_BluntHits: the systems test reads it)
+qvr::mem::ServerCounter teethBluntHits {}; // VR_Teeth_BluntHit's hits on a face (VR_Teeth_BluntHits: the systems test reads it)
 } // namespace
 
 // sysdmg (A Damage 11): who set this off: a thing (a barrel, a crate, a prop) hit or flung lately counts for whoever hit
@@ -3144,7 +3145,7 @@ void VR_Teeth_BluntHit (Ent targ, Ent inflictor, Ent attacker, float take)
 	}
 	const float hard = qc::VR_Decap_BluntHardness (qbi::vlen (E (inflictor)->velocity), take);
 	qc::VR_Teeth_Hard (targ, dir, hard);
-	++teethBluntHits;
+	teethBluntHits.record ();
 	if (qc::VR_GoreSnd_Mouthed (targ) != 0.0f &&
 	    (hard >= qbi::max_ (0.5f, qbi::cvar_hget (G->cvarh_vr_teeth_hardness)) || take >= E (targ)->health))
 	{
@@ -3153,7 +3154,7 @@ void VR_Teeth_BluntHit (Ent targ, Ent inflictor, Ent attacker, float take)
 }
 int VR_Teeth_BluntHits ()
 {
-	return teethBluntHits;
+	return teethBluntHits.value ();
 }
 
 // combat.qc:1116

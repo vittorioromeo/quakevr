@@ -6,5 +6,5 @@ namespace qvr::agaltammo
 {
 // While the toolgun's spawn makes an armed humanoid (vr_toolgun_pick.inc spawnChoice): 1 its weapons loaded with their
 // alternative ammo where they have one, 0 never (no roll); -1 (else, always): the skill's or the arena wave's chance.
-extern int toolgunForce;
+int& toolgunForce();
 } // namespace qvr::agaltammo

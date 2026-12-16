@@ -17,6 +17,7 @@
 // A second weapon in its other hand drops at once (the off hand lets go first: the dying ragdoll holds no second grip).
 // Server-side, from the game's random: the same in SP and MP, the same with the seed.
 #include "game_rt.h"
+#include "vr/vr_shared_world.hpp"
 #include "game_bi.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_play.h"
@@ -160,7 +161,7 @@ float ShotGap (Ent g, Ent p, bool more)
 	const float rf = Refire (g, p);
 	if (more && kShotGap + r < rf - 0.001f)
 	{
-		qc::deathgunStats.slowed++;
+		qc::deathgunStats ().slowed++;
 	}
 	return qbi::max_ (kShotGap, rf) + r;
 }
@@ -213,9 +214,9 @@ void Release (Ent g, Ent p, const char* why, glm::vec3 vel)
 	}
 	const float held = G->time - E (g)->vr_ag_dg_since;
 	qc::VR_EnemyHeld_Scenery (qc::VR_AG_DropHeld (g, vel));
-	qc::deathgunStats.released++;
-	qc::deathgunStats.lastHeld = held;
-	snprintf (qc::deathgunStats.lastWhy, sizeof qc::deathgunStats.lastWhy, "%s", why);
+	qc::deathgunStats ().released++;
+	qc::deathgunStats ().lastHeld = held;
+	snprintf (qc::deathgunStats ().lastWhy, sizeof qc::deathgunStats ().lastWhy, "%s", why);
 	Con_DPrintf ("deathgun: %s (entity %d) let go of its gun after %.2f s: %s\n",
 	             g.str (&qfields::classname).c_str (),
 	             NUM_FOR_EDICT (g.ed ()),
@@ -272,9 +273,9 @@ void LastShot (Ent g, Ent p)
 	const Ent oldself = G->self;
 	G->vr_ag_rf_dir = dir;
 	G->self = g;
-	qc::agDyingShot = true;
+	qc::agDyingShot () = true;
 	qc::VR_AG_ShootProp (p);
-	qc::agDyingShot = false;
+	qc::agDyingShot () = false;
 	G->self = oldself;
 	G->vr_ag_rf_dir = glm::vec3 (0.0f);
 	g.set (&qfields::vr_ag_dg_fired, i + 1.0f);
@@ -285,24 +286,24 @@ void LastShot (Ent g, Ent p)
 	if (G->vr_ag_shots_fired > before)
 	{
 		const float rf = Refire (g, p);
-		qc::deathgunStats.lastRefire = rf;
+		qc::deathgunStats ().lastRefire = rf;
 		if (lastAt > 0.0f && rf > 0.0f)
 		{
 			const float ratio = (G->time - lastAt) / rf;
-			qc::deathgunStats.gaps++;
-			qc::deathgunStats.tooFast += ratio < 0.99f ? 1 : 0; // (a frame's float rounding aside)
-			if (qc::deathgunStats.leastRatio <= 0.0f || ratio < qc::deathgunStats.leastRatio)
+			qc::deathgunStats ().gaps++;
+			qc::deathgunStats ().tooFast += ratio < 0.99f ? 1 : 0; // (a frame's float rounding aside)
+			if (qc::deathgunStats ().leastRatio <= 0.0f || ratio < qc::deathgunStats ().leastRatio)
 			{
-				qc::deathgunStats.leastRatio = ratio;
+				qc::deathgunStats ().leastRatio = ratio;
 			}
 		}
-		qc::deathgunStats.shots++;
-		qc::deathgunStats.lastOff = off;
-		qc::deathgunStats.mostOff = qbi::max_ (qc::deathgunStats.mostOff, off);
+		qc::deathgunStats ().shots++;
+		qc::deathgunStats ().lastOff = off;
+		qc::deathgunStats ().mostOff = qbi::max_ (qc::deathgunStats ().mostOff, off);
 	}
 	else
 	{
-		qc::deathgunStats.heldBack++;
+		qc::deathgunStats ().heldBack++;
 	}
 	Con_DPrintf ("deathgun: %s (entity %d) last shot %.0f %s, %.0f deg off its %s\n",
 	             g.str (&qfields::classname).c_str (),
@@ -317,34 +318,16 @@ void LastShot (Ent g, Ent p)
 namespace qc
 {
 
-DeathGunStats deathgunStats; // (the tests' measures: test 271, vr_armedgrunt_deathgun_test.cpp)
-bool agDyingShot = false; // (a last shot being fired: VR_AG_ShootProp holds none back for a friend in its line)
-// The armed humanoids' tests (vr_agrunt_test) written before deathgun count the weapons falling as one dies: they run
-// with it off, as then (271 sets its own); vr_agrunt_deathgun as it was before the run, -1 not set aside.
-float deathgunKeptForTests = -1.0f;
-
-// vr_agrunt_test `t` begins: deathgun off but for its own test.
-void VR_AG_DeathGunTestsBegin (float t)
+qvr::seat::SharedWorld<DeathGunStats, qvr::seat::Replication::Authoritative> deathgunStatsStorage {"last shot stats"};
+DeathGunStats& deathgunStats ()
 {
-	if (t == 271.0f || deathgunKeptForTests >= 0.0f)
-	{
-		return;
-	}
-	deathgunKeptForTests = qvr::vr_agrunt_deathgun.value;
-	Cvar_SetValueQuick (&qvr::vr_agrunt_deathgun, 0.0f);
-}
-
-// ... it is over: deathgun as it was.
-void VR_AG_DeathGunTestsEnd ()
+	return deathgunStatsStorage.get ();
+} // (the tests' measures: test 271, vr_armedgrunt_deathgun_test.cpp)
+qvr::seat::SharedWorld<bool, qvr::seat::Replication::Authoritative> agDyingShotStorage {"dying context"};
+bool& agDyingShot ()
 {
-	if (deathgunKeptForTests < 0.0f)
-	{
-		return;
-	}
-	Cvar_SetValueQuick (&qvr::vr_agrunt_deathgun, deathgunKeptForTests);
-	deathgunKeptForTests = -1.0f;
-}
-
+	return agDyingShotStorage.get ();
+} // (a last shot being fired: VR_AG_ShootProp holds none back for a friend in its line)
 // Called by VR_AG_Dying as it dies: TRUE, it holds on to its weapon (not dropped now); FALSE, it drops it at once.
 bool VR_AG_DeathGunBegin (Ent g)
 {
@@ -358,8 +341,8 @@ bool VR_AG_DeathGunBegin (Ent g)
 	}
 	if (const char* why = SuddenWhy (g, p))
 	{
-		deathgunStats.atOnce++;
-		snprintf (deathgunStats.lastWhy, sizeof deathgunStats.lastWhy, "%s", why);
+		deathgunStats ().atOnce++;
+		snprintf (deathgunStats ().lastWhy, sizeof deathgunStats ().lastWhy, "%s", why);
 		Con_DPrintf ("deathgun: %s (entity %d) dropped its gun at once: %s\n",
 		             g.str (&qfields::classname).c_str (),
 		             NUM_FOR_EDICT (g.ed ()),
@@ -392,7 +375,7 @@ bool VR_AG_DeathGunBegin (Ent g)
 		if (E (p)->vr_ag_native == 0.0f && shots > inClip)
 		{
 			shots = inClip;
-			deathgunStats.capped++;
+			deathgunStats ().capped++;
 		}
 		const float first = FirstShotAt (g, p, G->time + kFirstShot + qbi::random () * kFirstSpread);
 		g.set (&qfields::vr_ag_dg_next, first);
@@ -403,8 +386,8 @@ bool VR_AG_DeathGunBegin (Ent g)
 	g.set (&qfields::vr_ag_dg_until, until);
 	g.set (&qfields::vr_ag_dg_shots, shots);
 	g.set (&qfields::vr_ag_dg_fired, 0.0f);
-	deathgunStats.holds++;
-	deathgunStats.lastShots = (int)shots;
+	deathgunStats ().holds++;
+	deathgunStats ().lastShots = (int)shots;
 	Con_DPrintf ("deathgun: %s (entity %d) holds its %s dying: %.2f s, %.0f last shots\n",
 	             g.str (&qfields::classname).c_str (),
 	             NUM_FOR_EDICT (g.ed ()),
@@ -495,7 +478,7 @@ void VR_AG_DeathGunGrab (Ent g, Ent p, Ent pl, float h)
 	G->forcegrabCatching = G->TRUE_;
 	qc::wpnthrow_handtouch_ent (w);
 	G->forcegrabCatching = catching;
-	deathgunStats.grabbed++;
+	deathgunStats ().grabbed++;
 	Con_DPrintf ("deathgun: %s's gun taken from its dead hand by %s\n",
 	             g.str (&qfields::classname).c_str (),
 	             pl.str (&qfields::netname).c_str ());

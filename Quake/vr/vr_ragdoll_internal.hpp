@@ -121,7 +121,7 @@ struct DrawState
     }
 };
 
-inline mem::Cache<DrawState>              draw{"ragdolls drawn", mem::MapChange};
+extern mem::Cache<DrawState>              draw;
 [[nodiscard]] inline za::Vector<Swapped>& swappedHere() // the current seat's (DrawState::swapped)
 {
     return draw.swapped[CL_SeatIndex()];

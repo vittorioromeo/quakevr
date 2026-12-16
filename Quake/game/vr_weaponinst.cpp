@@ -1,6 +1,8 @@
 // vr_weaponinst.cpp -- the game code of QuakeC's vr_weaponinst.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_server_counter.hpp"
+#include "vr/vr_connection.hpp"
 #include "decls/vr.h"
 #include "decls/dwell.h"
 #include "decls/vr_ad.h"
@@ -224,15 +226,18 @@ struct IdentSeen
 	float uid;
 	int ident;
 };
-constexpr int kIdentPlayers = 64;
 constexpr int kIdentSlots = 8;
-IdentSeen identSeen[kIdentPlayers][kIdentSlots];
-int identChanges; // records whose identity changed with no pickup or swap: a bug (weaponident_test fails on any)
+struct SeenLoadout
+{
+	IdentSeen slots[kIdentSlots] {};
+};
+qvr::seat::PerMapConnection<SeenLoadout, qvr::seat::Replication::Authoritative> identSeen {"inventory identity"};
+qvr::mem::ServerCounter identChanges {}; // records whose identity changed with no pickup or swap: a bug (weaponident_test fails on any)
 
 int identRow (int p)
 {
 	const int n = NUM_FOR_EDICT (PROG_TO_EDICT (p));
-	return (n >= 1 && n <= kIdentPlayers) ? n - 1 : -1;
+	return (n >= 1 && n <= MAX_SCOREBOARD) ? n - 1 : -1;
 }
 
 void slotsOf (int p, float* wids, int* insts)
@@ -271,7 +276,7 @@ int WeaponInst_Ident (float xWid, int xInst)
 // the guard's count of identity changes with no event (since the map started)
 int WeaponInst_IdentChanges ()
 {
-	return identChanges;
+	return identChanges.value ();
 }
 
 // an explicit event changed a held record's identity (an AD upgrade onto the weapon in hand, a pickup's variant): the guard
@@ -283,9 +288,10 @@ void WeaponInst_IdentChanged (int p, int xInst)
 	const int row = identRow (p);
 	if (row < 0)
 		return;
+	auto& previous = identSeen.get (row).slots;
 	for (int i = 0; i < kIdentSlots; ++i)
-		if (identSeen[row][i].rec == xInst)
-			identSeen[row][i].rec = 0;
+		if (previous[i].rec == xInst)
+			previous[i].rec = 0;
 }
 
 // a kind's bits in vr_owned_vars (0: a kind with one weapon only)
@@ -403,6 +409,7 @@ void WeaponInst_OwnedSync (Ent p, float xLate)
 	const int row = identRow (p.ofs ());
 	if (row < 0)
 		return;
+	auto& previous = identSeen.get (row).slots;
 	float wids[kIdentSlots];
 	int insts[kIdentSlots];
 	slotsOf (p.ofs (), wids, insts);
@@ -418,10 +425,10 @@ void WeaponInst_OwnedSync (Ent p, float xLate)
 			continue;
 		for (int j = 0; j < kIdentSlots; ++j)
 		{
-			const IdentSeen& was = identSeen[row][j];
+			const IdentSeen& was = previous[j];
 			if (was.rec != r || was.uid != E (r)->wi_uid || was.ident == id)
 				continue;
-			++identChanges;
+			identChanges.record ();
 			Con_Printf (
 			    "weaponident: %s's slot %d (weapon #%g) turned from weapon %d (variant %d, upgrade %d) into weapon %d "
 			    "(variant %d, upgrade %d) with no pickup or swap\n",
@@ -438,7 +445,7 @@ void WeaponInst_OwnedSync (Ent p, float xLate)
 		}
 	}
 	for (int i = 0; i < kIdentSlots; ++i)
-		identSeen[row][i] = now[i];
+		previous[i] = now[i];
 	// his memory of each kind from his hands too (the off hand last: a path that set a record's tags itself, AD's
 	// load decode, a test, is remembered as any taken weapon is)
 	WeaponInst_Remember (p.ofs (), wids[0], insts[0]);

@@ -31,8 +31,6 @@ namespace g
 constexpr int drillFlag = 1; // QVR_WPNFLAG_USE_SECONDARY_AMMO on WID_CHAINSAW
 constexpr int drillBoreFlag = 16384; // QVR_WPNFLAG_DRILL_BORE (bit 14: vr_drill.cpp wpnFlagDrillBore)
 constexpr int drillMetalFlag = 32768; // QVR_WPNFLAG_DRILL_METAL (bit 15: the wall it grinds is metal)
-float drillBind = 0.f; // seconds the last VR_Chainsaw_Cut's drill bound in a tough foe (0 none)
-bool drillCutHand = false; // VR_Chainsaw_Cut's hand holds the drill (its damage, push and bind)
 
 [[nodiscard]] bool drillHeld (game::Ent self, float xHand)
 {
@@ -681,7 +679,7 @@ void VR_Saw_HitFx (Ent e, float m, glm::vec3 at, float dmg, float bleed)
 }
 
 // vr_chainsaw.qc:338
-float VR_Chainsaw_Cut (float xHand)
+static float sawCut (float xHand, float& drillBind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Chainsaw_Cut);
@@ -871,8 +869,7 @@ float VR_Chainsaw_Cut (float xHand)
 		return 0.0f;
 	}
 	// float dmg = cvar_hget(cvarh_vr_chainsaw_damage) * VR_SAW_TICK;
-	drillCutHand = drillHeld (game::self (), xHand);
-	drillBind = 0.f;
+	const bool drillCutHand = drillHeld (game::self (), xHand);
 	dmg = (drillCutHand ? qvr::vr_drill_damage.value : qbi::cvar_hget (G->cvarh_vr_chainsaw_damage)) *
 	      G->VR_MELEE_RELOAD_FROM_;
 	// vector dir = normalize(tip - root);
@@ -1013,6 +1010,12 @@ float VR_Chainsaw_Cut (float xHand)
 	// }
 	// return TRUE;
 	return G->TRUE_;
+}
+
+float VR_Chainsaw_Cut (float xHand)
+{
+	float ignored = 0.f;
+	return sawCut (xHand, ignored);
 }
 
 // vr_chainsaw.qc:500
@@ -1358,7 +1361,8 @@ void VR_Chainsaw_Frame (float xHand)
 		if (chain && (G->time >= next))
 		{
 			// if(VR_Chainsaw_Cut(xHand))
-			t25 = qc::VR_Chainsaw_Cut (xHand) != 0.0f;
+			float drillBind = 0.f;
+			t25 = sawCut (xHand, drillBind) != 0.0f;
 			if (QI (t25))
 			{
 				// last = time;

@@ -90,6 +90,12 @@
 
 using namespace qvr;
 
+namespace qvr::animsmooth::detail
+{
+mem::Cache<SmoothDebug> smoothDebug{"anim smooth debug", mem::MapChange};
+mem::Cache<SmoothCache> smoothCache{"anim smooth", mem::GameDirChange | mem::ModelReload};
+} // namespace qvr::animsmooth::detail
+
 namespace
 {
 

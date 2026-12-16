@@ -83,6 +83,11 @@
 using namespace qvr;
 using namespace qvr::ragdoll::detail;
 
+namespace qvr::ragdoll::detail
+{
+mem::Cache<DrawState> draw{"ragdolls drawn", mem::MapChange};
+} // namespace qvr::ragdoll::detail
+
 namespace
 {
 using ragdoll::Bone;

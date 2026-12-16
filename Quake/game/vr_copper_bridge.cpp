@@ -1,6 +1,7 @@
 // vr_copper_bridge.cpp -- the game code of QuakeC's vr_copper_bridge.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_server_counter.hpp"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/copper_cu.h"
@@ -45,7 +46,7 @@ constexpr game::StrImm target_lock {75925}; // "target_lock"
 constexpr game::StrImm vr_autosave_now_nl {76143}; // "vr_autosave_now\n"
 } // namespace qstr
 using game::Ent;
-int cuPostHits = 0; // sysdmg: Copper monsters' hits our hooks ran on (VR_CU_PostHits: the systems test reads it)
+qvr::mem::ServerCounter cuPostHits {}; // sysdmg: Copper monsters' hits our hooks ran on (VR_CU_PostHits: the systems test reads it)
 using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
@@ -126,12 +127,12 @@ void VR_CU_PostHit (Ent targ, Ent inflictor, Ent attacker, float take)
 		return;
 	}
 	qc::VR_PostHit (targ, inflictor, attacker, take, 0.0f, false);
-	++cuPostHits;
+	cuPostHits.record ();
 }
 
 int VR_CU_PostHits ()
 {
-	return cuPostHits;
+	return cuPostHits.value ();
 }
 
 // vr_copper_bridge.qc:46

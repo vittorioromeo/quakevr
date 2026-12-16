@@ -91,6 +91,14 @@
 #include "Zancle/Vocabulary/Pair.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 
+namespace qvr::hull::detail
+{
+mem::Cache<Brushes>      built{"hull brushes", mem::MapChange};
+mem::Cache<Tree>         tree{"hull tree", mem::MapChange};
+mem::Cache<MonsterTrees> monsterTrees{"hull monster trees", mem::MapChange};
+mem::Cache<KeptMaps>     kept{"hull kept maps", mem::Never};
+} // namespace qvr::hull::detail
+
 namespace qvr::hull
 {
 using namespace detail;

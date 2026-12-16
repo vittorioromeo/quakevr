@@ -160,7 +160,7 @@ struct SmoothDebug
         return mem::list(pin, trace, capture);
     }
 };
-inline mem::Cache<SmoothDebug> smoothDebug{"anim smooth debug", mem::MapChange};
+extern mem::Cache<SmoothDebug> smoothDebug;
 inline Pin&                    pin   = smoothDebug.pin;
 inline Trace&                  trace = smoothDebug.trace;
 inline Capture& capture = smoothDebug.capture; // seat-shared: the anim smooth debug's capture (a debug tool)
@@ -179,7 +179,7 @@ struct SmoothCache
         return mem::list(models);
     }
 };
-inline mem::Cache<SmoothCache> smoothCache{"anim smooth", mem::GameDirChange | mem::ModelReload};
+extern mem::Cache<SmoothCache> smoothCache;
 
 // The splines worked out since the last vr_anim_smooth_info (an entity's each frame it is drawn mid-lerp): with a key
 // before (the lerp history), a key after (a frame expected next), limbs swung. The renderer's thread.

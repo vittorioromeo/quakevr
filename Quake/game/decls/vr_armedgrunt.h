@@ -298,7 +298,7 @@ struct RagFireStats
 	int forced; // get-ups forced: down past vr_agrunt_ragfire_downmax (ghostgun)
 	int thinkLost; // ... of them, its knockdown's think lost (another think set on its ragdoll)
 };
-extern RagFireStats ragfireStats;
+RagFireStats& ragfireStats ();
 // ghostgun (vr_armedgrunt_ragfire.cpp): the weapon it would fire lying is held and drawn (its own, in its hand, seen).
 bool VR_AG_RagFireHolds (game::Ent g, game::Ent p);
 // ghostgun: an armed humanoid down past vr_agrunt_ragfire_downmax gets up (its prop's think, every frame it is down).
@@ -325,8 +325,8 @@ struct DeathGunStats
 	float lastRefire; // s: the last last shot's gun's refire
 	int capped; // holds whose last shots were cut to the rounds in its clip
 };
-extern DeathGunStats deathgunStats;
-extern bool agDyingShot; // a last shot being fired (VR_AG_ShootProp: no friend hold)
+DeathGunStats& deathgunStats ();
+bool& agDyingShot (); // a last shot being fired (VR_AG_ShootProp: no friend hold)
 bool VR_AG_DeathGunBegin (game::Ent g);
 bool VR_AG_DeathGunFrame (game::Ent g, game::Ent p);
 void VR_AG_DeathGunGrab (game::Ent g, game::Ent p, game::Ent pl, float h);
@@ -341,7 +341,7 @@ struct AgAmmoSyncStats
 	int dropKnown; // agdrop: guns an armed humanoid let go of empty, with nothing to load them with (it knows)
 	int witnessKnown; // ... monsters in sight of such a drop (they know too)
 };
-extern AgAmmoSyncStats agAmmoSyncStats;
+AgAmmoSyncStats& agAmmoSyncStats ();
 void VR_AG_TakeDone (game::Ent g); // (a take's last frame: reload first, throw away, or on)
 float VR_AG_Spurned (game::Ent g, game::Ent w); // (w: a weapon lying whose record g knows empty: not taken while so)
 void VR_AG_SpurnNote (game::Ent g, game::Ent inst); // (agdrop: g knows the gun of record inst empty)
@@ -354,7 +354,7 @@ struct AltAmmoStats
 	int rolled; // spawns rolled for it (a weapon taking one, a chance above 0)
 	int loaded; // spawns loaded with it (rolled under the chance, or the toolgun's Alt Ammo)
 };
-extern AltAmmoStats altAmmoStats;
+AltAmmoStats& altAmmoStats ();
 float VR_AG_AltAmmoTakes (float wid, game::Ent inst); // 1: weapon wid (record inst, or world) takes an alternative ammo here
 float VR_AG_AltAmmoChance (float skill, float arena, float wave); // the chance one spawns with it: the skill's, the wave's
 void VR_AG_AltAmmoRoll (game::Ent g, float want, float* flags, game::Ent inst, float want2, float* flags2); // (VR_AM_Spawn)

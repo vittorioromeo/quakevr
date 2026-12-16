@@ -234,7 +234,7 @@ void Frame ()
 			return;
 		}
 		ad.pickupsDrop = (int)E (g_)->vr_ag_pickups;
-		ad.spurned0 = qc::agAmmoSyncStats.spurned;
+		ad.spurned0 = qc::agAmmoSyncStats ().spurned;
 		const Ent wt = ThrownOf (G->world, ad.uid);
 		ad.witnessKnew = ad.witness && wt ? qc::VR_AG_Spurned (Ent (ad.witness), wt) : -1.0f;
 		ad.t0 = G->time;
@@ -254,7 +254,7 @@ void Frame ()
 	          kNames[c],
 	          waited,
 	          again,
-	          qc::agAmmoSyncStats.spurned - ad.spurned0,
+	          qc::agAmmoSyncStats ().spurned - ad.spurned0,
 	          w ? "yes" : "NO",
 	          clip,
 	          c == 0 ? (ad.witnessKnew == 1.0f ? "; the grunt standing by knew it empty"

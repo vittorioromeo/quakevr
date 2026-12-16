@@ -253,8 +253,18 @@ Dedicated servers leave the sink empty. See the pose publisher in vr_ragdoll_ser
 Use `seat::PerConnection<T, seat::Replication::Authoritative>` or `Replication::Replicated`
 from `vr_connection.hpp` for server data that follows a player across map changes. Pass a server
 slot to `get(slot)`. Join and disconnect clear only that slot, including any partial messages.
-Register the storage name and reason in the same allowlist as world values. Outbound local
+For entity references, input edges and timestamps that must also expire on map change or load,
+use `seat::PerMapConnection<T, policy>` with the same slot API. The server resets all slots on a world
+change and only the affected slot on connection reuse. Register the storage name and reason in the same allowlist as world values. Outbound local
 preference history belongs to `PerSeat`, even on a listen server.
+
+The state check covers game sources including expansions. The game runs in the server VM and can
+use its globals. Client selection, local views and unclassified mutable globals are checked there
+too. Register each test-only fixture as TestFixture inside the positive QVR_TESTS branch of a
+game test file. Direct mem::Reset registrations require individual review of what they clear.
+Review mem::Scratch buffers for safe sequential reuse and mem::Cache values for the correct
+key and invalidation events. Use mem::ServerCounter for cumulative diagnostic counts that must
+remain comparable across map changes. Keep registrations in source files.
 
 ### Client, server and network code
 

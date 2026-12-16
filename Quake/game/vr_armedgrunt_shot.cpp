@@ -1,6 +1,7 @@
 // vr_armedgrunt_shot.cpp -- the game code of QuakeC's vr_armedgrunt_shot.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_shared_world.hpp"
 #include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/frikbot.h"
@@ -27,7 +28,7 @@ namespace qb
 // agregress: the shooter of the shot VR_AGS_Shot is weighing (its entity offset; 0 none), whose own weapons VR_AGS_Meet
 // skips. Since sysdmg (A Armed 3) a monster's shot counts on others' guns (infighting); its shot from its own muzzle met
 // its own gun and hand (near) and loosened them: armed humanoids disarmed themselves within a few shots.
-int agsShotFrom = 0;
+qvr::seat::SharedWorld<int, qvr::seat::Replication::Authoritative> agsShotFrom {"current shooter"};
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -715,7 +716,7 @@ void VR_AGS_Meet (glm::vec3 a, glm::vec3 b)
 			break;
 		// if(VR_AGS_Held(p))
 		t0 = qc::VR_AGS_Held (Ent (p)) != 0.0f;
-		if (t0 && (agsShotFrom == 0 || E (p)->owner.ofs () != agsShotFrom)) // (agregress: never the shooter's own)
+		if (t0 && (agsShotFrom.get () == 0 || E (p)->owner.ofs () != agsShotFrom.get ())) // (agregress: never the shooter's own)
 		{
 			// VR_AGS_MeetOne(p.owner, p, a, b);
 			qc::VR_AGS_MeetOne (E (p)->owner, Ent (p), a, b);
@@ -977,8 +978,8 @@ float VR_AGS_Shot (Ent xFrom, glm::vec3 xA, glm::vec3 xB, glm::vec3 xDir, float 
 	tn = G->trace_plane_normal;
 	// float stopped = FALSE;
 	stopped = 0.0f;
-	const int outerShotFrom = agsShotFrom;
-	agsShotFrom = xFrom.ofs (); // (agregress: the meet and the block below skip the shooter's own weapons)
+	const int outerShotFrom = agsShotFrom.get ();
+	agsShotFrom.get () = xFrom.ofs (); // (agregress: the meet and the block below skip the shooter's own weapons)
 	// if(blocks)
 	if (blocks != 0.0f)
 	{
@@ -1055,7 +1056,7 @@ float VR_AGS_Shot (Ent xFrom, glm::vec3 xA, glm::vec3 xB, glm::vec3 xDir, float 
 	G->trace_fraction = tf;
 	// trace_plane_normal = tn;
 	G->trace_plane_normal = tn;
-	agsShotFrom = outerShotFrom;
+	agsShotFrom.get () = outerShotFrom;
 	// return stopped;
 	return stopped;
 }

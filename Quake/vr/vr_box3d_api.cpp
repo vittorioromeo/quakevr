@@ -56,6 +56,12 @@
 #include "vr_api_runtime.h"
 #include "vr_api_progs.h"
 
+namespace box3d::detail
+{
+mem::Scratch<Box3dScratch> scratch{"box3d"};
+mem::Cache<GunShapeCache>  gunShapes{"box3d gun shapes", mem::GameDirChange | mem::ModelReload};
+} // namespace box3d::detail
+
 namespace qvr::box3d
 {
 GunPiecesCount gunPiecesCount()
