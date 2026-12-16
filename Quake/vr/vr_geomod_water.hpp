@@ -40,7 +40,7 @@ namespace qvr::geomodwater
 // splashes and sounds (sent to every client).
 void serverFrame();
 // A view's scene (vr_view.cpp): a remote client's floods worked out again; the surfaces' models made and added.
-void addToScene();
+void addToScene(bool hasWorld);
 
 // The liquid a flood has at p (`c`: the carved world's contents there -- CONTENTS_EMPTY in a crater, or the compiled
 // leaf's CONTENTS_SOLID for a view in one: VR_LiquidContents), else `c`. Cheap without a flood.

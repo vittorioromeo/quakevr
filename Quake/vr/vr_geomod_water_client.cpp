@@ -242,7 +242,7 @@ void fillModel(FloodModel& fm, const za::Vector<const Surface*>& polys, const So
     }
 }
 
-void upload(FloodModel& fm)
+void upload(FloodModel& fm, bool hasWorld)
 {
     const qvr_brush_reserve_t* r = R_RuntimeBrushReserve();
     if (fm.slot < 0 || fm.slot >= r->slots || !r->lmxy)
@@ -298,7 +298,7 @@ void upload(FloodModel& fm)
                          cmds.data(),
                          static_cast<int>(cmds.size()));
     unsigned lightTexel = 0xff505050u;
-    if (cl.worldmodel)
+    if (hasWorld)
     {
         vec3_t       mid = {(b.mins[0] + b.maxs[0]) * 0.5f, (b.mins[1] + b.maxs[1]) * 0.5f, b.maxs[2] + 8.f};
         vec3_t       rgb = {128.f, 128.f, 128.f};
@@ -324,7 +324,7 @@ void upload(FloodModel& fm)
 }
 
 // The models made again from the surfaces (a rise's polygons in slots of up to a slot's vertices and indices).
-void makeModels(Scene& state)
+void makeModels(Scene& state, bool hasWorld)
 {
     dropModels();
     state.releaseModels = dropModels;
@@ -371,14 +371,14 @@ void makeModels(Scene& state)
         fm->epoch                    = brushes::slotEpoch();
         fm->rise                     = groupRise[k];
         fillModel(*fm, groups[k], src, static_cast<int>(k));
-        upload(*fm);
+        upload(*fm, hasWorld);
         floodRender.models.pushBack(ZA_MOVE(fm));
         ++state.modelCount;
     }
 }
 
 } // namespace
-void addToScene()
+void addToScene(bool hasWorld)
 {
     if (!svstatus::local().active)
     {
@@ -398,7 +398,7 @@ void addToScene()
     if (stale)
     {
         const double t0 = Sys_DoubleTime();
-        makeModels(state);
+        makeModels(state, hasWorld);
         costAdd(CostStep::Models, (Sys_DoubleTime() - t0) * 1000.0);
     }
     const double now = realtime;
@@ -406,7 +406,7 @@ void addToScene()
     {
         if (!m->uploaded)
         {
-            upload(*m);
+            upload(*m, hasWorld);
         }
         if (!m->uploaded || cl_numvisedicts >= MAX_VISEDICTS)
         {

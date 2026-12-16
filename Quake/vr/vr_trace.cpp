@@ -368,7 +368,8 @@ bool playerBoxFits(const glm::vec3& start, const glm::vec3& end)
 
 int clientContents(const glm::vec3& p)
 {
-    if (!cl.worldmodel)
+    qmodel_t* const world = cl.worldmodel;
+    if (!world)
     {
         return CONTENTS_EMPTY;
     }
@@ -377,7 +378,7 @@ int clientContents(const glm::vec3& p)
     {
         return carved;
     }
-    return VR_LiquidContents(cl.worldmodel, v, Mod_PointInLeaf(v, cl.worldmodel)->contents);
+    return VR_LiquidContents(world, v, Mod_PointInLeaf(v, world)->contents);
 }
 
 float line(const glm::vec3& start, const glm::vec3& end)
