@@ -37,26 +37,26 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // network players do. Loop_Connect makes the current seat's; the server's side takes them in seat order. Seat 0's
 // server side is "LOCAL" as before, seat n's "LOCAL <n+1>" (NET_QSocketIsLocal: any of them; NET_QSocketLocalSeat).
 
-// the seat a loop socket (either side) belongs to (-1: none)
-static int Loop_SeatOf (const qsocket_t *sock)
-{
-	int s;
-	clientseat_t *net;
-
-	for (s = 0; s < CL_SeatCount (); s++)
-	{
-		net = CL_SeatNetIfMade (s);
-		if (net && sock && (net->loopclient == sock || net->loopserver == sock))
-			return s;
-	}
-	return -1;
-}
+const net_driver_t loop_driver = {	"Loopback",
+	false,
+	Loop_Init,
+	Loop_Listen,
+	Loop_SearchForHosts,
+	Loop_Connect,
+	Loop_CheckNewConnections,
+	Loop_GetMessage,
+	Loop_SendMessage,
+	Loop_SendUnreliableMessage,
+	Loop_CanSendMessage,
+	Loop_CanSendUnreliableMessage,
+	Loop_Close,
+	Loop_Shutdown
+};
 // QVR END
 
 int Loop_Init (void)
 {
-	if (cls.state == ca_dedicated)
-		return -1;
+	// QVR: only interactive hosts register this driver.
 	return 0;
 }
 
@@ -111,6 +111,7 @@ qsocket_t *Loop_Connect (const char *host, net_connect_t *request)
 		}
 		Q_strcpy (net->loopclient->address, "localhost");
 	}
+	net->loopclient->localSeat = seat;
 	net->loopclient->receiveMessageLength = 0;
 	net->loopclient->sendMessageLength = 0;
 	net->loopclient->canSend = true;
@@ -127,6 +128,8 @@ qsocket_t *Loop_Connect (const char *host, net_connect_t *request)
 		else
 			q_snprintf (net->loopserver->address, sizeof (net->loopserver->address), "LOCAL %d", seat + 1);
 	}
+	net->loopserver->localSeat = seat;
+	net->loopserver->loopServer = true;
 	net->loopserver->receiveMessageLength = 0;
 	net->loopserver->sendMessageLength = 0;
 	net->loopserver->canSend = true;
@@ -170,14 +173,6 @@ qsocket_t *Loop_CheckNewConnections (void)
 	return NULL;
 }
 
-// QVR: the seat a loop socket's server side is (0: the host's own, "LOCAL"; 1-3: a splitscreen seat's; -1: not one)
-int Loop_SocketSeat (const qsocket_t *sock)
-{
-	const int s = Loop_SeatOf (sock);
-	clientseat_t *net = s >= 0 ? CL_SeatNetIfMade (s) : NULL;
-
-	return net && net->loopserver == sock ? s : -1;
-}
 // QVR END
 
 
@@ -297,7 +292,7 @@ qboolean Loop_CanSendUnreliableMessage (qsocket_t *sock)
 // QVR BEGIN: splitscreen: the seat's pair (was loop_client, loop_server)
 void Loop_Close (qsocket_t *sock)
 {
-	const int s = Loop_SeatOf (sock);
+	const int s = sock->localSeat;
 	clientseat_t *net = s >= 0 ? CL_SeatNetIfMade (s) : NULL;
 
 	if (sock->driverdata)
@@ -309,7 +304,7 @@ void Loop_Close (qsocket_t *sock)
 		return;
 	if (sock == net->loopclient)
 		net->loopclient = NULL;
-	else
+	else if (sock == net->loopserver)
 		net->loopserver = NULL;
 }
 // QVR END

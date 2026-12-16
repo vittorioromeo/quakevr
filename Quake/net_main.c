@@ -37,7 +37,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include <string.h>
 #include "net_defs.h"
-#include "net_loop.h" // QVR: Loop_SocketSeat
+#include "net_dgrm.h"
 
 #ifndef WITHOUT_CURL
 #include "q_winsock.h" /* QVR (includes-8): before curl.h, whose <winsock2.h> is all of <windows.h> */
@@ -203,6 +203,8 @@ qsocket_t *NET_NewQSocket (void)
 	sock->qvrClosing = false; // QVR: (mpfix A2)
 	memset (&sock->qvrIn, 0, sizeof (sock->qvrIn));
 	sock->driverdata = NULL;
+	sock->localSeat = -1;
+	sock->loopServer = false;
 	sock->canSend = true;
 	sock->sendNext = false;
 	sock->lastMessageTime = net_time;
@@ -262,6 +264,8 @@ void NET_FreeQSocket(qsocket_t *sock)
 	sock->next = net_freeSockets;
 	net_freeSockets = sock;
 	sock->disconnected = true;
+	sock->localSeat = -1; // QVR: no seat after close
+	sock->loopServer = false; // QVR
 }
 
 
@@ -289,16 +293,16 @@ const char *NET_QSocketGetAddressString (const qsocket_t *s)
 	return s->address;
 }
 
-// QVR BEGIN: the one test of "the listen host's own client": the loopback's server side, which net_loop.c names "LOCAL"
-// (its client side is "localhost"). SV_IsLocalClient for a client; this where only the socket is at hand.
+// QVR BEGIN: only a local pair's server endpoint represents a player on this host.
+// Keep address strings for diagnostics. Seat identity is assigned by the transport.
 qboolean NET_QSocketIsLocal (const qsocket_t *s)
 {
-	return s && Q_strncmp (s->address, "LOCAL", 5) == 0; // QVR: (splitscreen: any seat's, "LOCAL <n>": a loopback)
+	return s && s->loopServer;
 }
 
 int NET_QSocketLocalSeat (const qsocket_t *s)
 {
-	return NET_QSocketIsLocal (s) ? Loop_SocketSeat (s) : -1;
+	return NET_QSocketIsLocal (s) ? s->localSeat : -1;
 }
 // QVR END
 
@@ -956,8 +960,28 @@ NET_Init
 ====================
 */
 
-void NET_Init (void)
+// QVR BEGIN: transport IDs stay fixed even when no client is linked.
+static const net_driver_t datagram_driver = {	"Datagram",
+	false,
+	Datagram_Init,
+	Datagram_Listen,
+	Datagram_SearchForHosts,
+	Datagram_Connect,
+	Datagram_CheckNewConnections,
+	Datagram_GetMessage,
+	Datagram_SendMessage,
+	Datagram_SendUnreliableMessage,
+	Datagram_CanSendMessage,
+	Datagram_CanSendUnreliableMessage,
+	Datagram_Close,
+	Datagram_Shutdown
+};
+
+void NET_Init (const net_driver_t *loopback)
 {
+	net_drivers[0] = loopback ? *loopback : (net_driver_t){0};
+	net_drivers[1] = datagram_driver;
+	// QVR END
 	int			i;
 	qsocket_t	*s;
 
@@ -1013,7 +1037,7 @@ void NET_Init (void)
 	// initialize all the drivers
 	for (i = net_driverlevel = 0; net_driverlevel < net_numdrivers; net_driverlevel++)
 	{
-		if (net_drivers[net_driverlevel].Init() == -1)
+		if (!dfunc.Init || dfunc.Init () == -1) // QVR: dedicated hosts omit loopback
 			continue;
 		i++;
 		net_drivers[net_driverlevel].initialized = true;
@@ -1021,8 +1045,7 @@ void NET_Init (void)
 			net_drivers[net_driverlevel].Listen (true);
 	}
 
-	/* Loop_Init() returns -1 for dedicated server case,
-	 * therefore the i == 0 check is correct */
+	// QVR: dedicated hosts need a working network driver.
 	if (i == 0
 			&& isDedicated // QVR: host mode
 	   )

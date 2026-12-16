@@ -1722,7 +1722,7 @@ void Host_Init (void)
 	PR_Init ();
 	VR_LoadBasePalette (); // QVR: model builders also run on dedicated hosts
 	Mod_Init ();
-	NET_Init ();
+	NET_Init (Host_LocalClient () ? Host_LocalClient ()->loopback : NULL); // QVR: optional local transport
 	SV_Init ();
 	// QVR BEGIN: the VR module's init and the startup timings
 	VR_TimeMark ("console, progs, models, net, server init"); // QVR

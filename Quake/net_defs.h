@@ -182,6 +182,10 @@ typedef struct qsocket_s
 	int		landriver;
 	sys_socket_t	socket;
 	void		*driverdata;
+	// QVR BEGIN: transport-local identity, never sent on the wire.
+	int localSeat; // -1 outside a loopback pair
+	qboolean loopServer;
+	// QVR END
 
 	unsigned int	ackSequence;
 	unsigned int	sendSequence;
@@ -276,7 +280,7 @@ typedef struct
 extern net_landriver_t	net_landrivers[];
 extern const int	net_numlandrivers;
 
-typedef struct
+typedef struct net_driver_s // QVR: forward-declared for host registration
 {
 	const char	*name;
 	qboolean	initialized;

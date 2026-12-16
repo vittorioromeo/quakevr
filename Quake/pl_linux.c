@@ -29,7 +29,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "zone.h"
 #include "cvar.h"
 #include "platform.h"
-#include "vid.h"
 #include "keys.h"
 #include "vr/vr_api_runtime.h"
 // QVR END: includes
@@ -48,7 +47,7 @@ static const Uint8 bmp_bytes[] =
 #include "qs_bmp.h"
 };
 
-void PL_SetWindowIcon (void)
+void PL_SetWindowIcon (struct SDL_Window *window) // QVR: no dependency on the video backend
 {
 	SDL_RWops	*rwop;
 	SDL_Surface	*icon;
@@ -65,7 +64,7 @@ void PL_SetWindowIcon (void)
 	colorkey = SDL_MapRGB(icon->format, 255, 0, 255);
 #if defined(USE_SDL2)
 	SDL_SetColorKey(icon, SDL_TRUE, colorkey);
-	SDL_SetWindowIcon((SDL_Window*) VID_GetWindow(), icon);
+	SDL_SetWindowIcon(window /* QVR: supplied by the caller */, icon);
 #else
 	SDL_SetColorKey(icon, SDL_SRCCOLORKEY, colorkey);
 	SDL_WM_SetIcon(icon, NULL);
