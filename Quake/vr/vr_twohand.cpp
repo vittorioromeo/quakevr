@@ -703,29 +703,6 @@ void applySword(hands::State& s, const glm::vec3 (&originalRots)[2], int holding
 // ---------------------------------------------------------------------------------------------------------------------
 // Weapons held anywhere (vr_weapon_grab_anywhere; archive/ROUND21.md, "Weapons held anywhere").
 
-// The free grip's mode for the weapon of `slot`: its own Other Hand Anywhere, else vr_weapon_anygrip_mode. A weapon the
-// other hand may not aim (Two-Handed: Not Allowed) is only supported.
-[[nodiscard]] bool twoHandsForbidden(int slot)
-{
-    // (syshands: weapons.txt's hands key, One Hand Only; Two-Handed: Not Allowed counts as it.)
-    return slot >= 0 && weapons::hands(slot).hands == weapons::Hands::OneOnly;
-}
-
-[[nodiscard]] int freeModeFor(int slot)
-{
-    if (slot < 0 || twoHandsForbidden(slot))
-    {
-        return FREE_SUPPORT;
-    }
-    const float own  = weapons::value(slot, Key::AnyGripMode);
-    const int   mode = static_cast<int>(own >= 0.f ? own : vr_weapon_anygrip_mode.value);
-    if (mode == FREE_POLE && own >= 0.f)
-    {
-        return FREE_POLE; // (a weapon's own only: the global setting has no pole)
-    }
-    return mode < FREE_FOREGRIP || mode > FREE_RIGID ? FREE_FOREGRIP : mode;
-}
-
 [[nodiscard]] const char* freeModeName(int mode)
 {
     return mode == FREE_SUPPORT ? "support" : mode == FREE_RIGID ? "rigid" : mode == FREE_POLE ? "pole" : "foregrip";
@@ -2099,11 +2076,6 @@ void armFlatGrip(int helping, bool armed)
 bool poleGrip(int slot)
 {
     return !flatplay::active() && poleWeapon(slot);
-}
-
-bool poleWeapon(int slot)
-{
-    return slot >= 0 && freeModeFor(slot) == FREE_POLE;
 }
 
 bool poleShift(int holding, float& along, glm::vec3& axis)

@@ -65,7 +65,6 @@ server -> client ?localFired@detail@flatpress@qvr@@YAXHH@Z
 server -> client ?localStep@playersteps@qvr@@YA_NHH_N@Z
 server -> client ?localWatch@detail@flatpress@qvr@@YA_NH@Z
 server -> client ?mapTouch@localeffects@qvr@@YA?AUFlameTouch@selfcollide@2@HAEBU?$vec@$02M$0A@@glm@@0MI@Z
-server -> client ?modelProfile@legsweep@qvr@@YAXPEAUqmodel_s@@AEAUMeasure@12@@Z
 server -> client ?motionTest_f@ragdoll@qvr@@YAXXZ
 server -> client ?noteSwish@hosted@armrun@qvr@@YAXH@Z
 server -> client ?observe@dirparryviz@qvr@@YAMNAEBUSpan@12@@Z
@@ -81,7 +80,6 @@ server -> client ?palmPoint@hands@qvr@@YA?AU?$vec@$02M$0A@@glm@@AEBUState@12@H@Z
 server -> client ?panelBoardRead@gadget@qvr@@YAMPEBDMMMMH@Z
 server -> client ?playbackTarget@motion@qvr@@YAHXZ
 server -> client ?point@lines@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@MAEBU?$vec@$03M$0A@@4@@Z
-server -> client ?poleWeapon@twohand@qvr@@YA_NH@Z
 server -> client ?printPins@foegrab@qvr@@YAXXZ
 server -> client ?qcHold@posestudio@qvr@@YA?AU?$vec@$02M$0A@@glm@@HHH@Z
 server -> client ?qcHold@rigstudio@qvr@@YA_NHHHAEAU?$vec@$02M$0A@@glm@@@Z

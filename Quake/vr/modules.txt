@@ -571,7 +571,7 @@ server interactive vr/vr_geomoddoors_test vr/vr_geomodphys_test vr/vr_worldrelig
 server interactive vr/vr_carvesupport_test vr/vr_audiocarve_test vr/vr_drill_test
 client interactive vr/vr_drill_test_view
 server authoritative vr/vr_legsweep
-client local vr/vr_legsweep_profile
+shared process vr/vr_legsweep_profile
 client local vr/vr_flatlegsweep
 server authoritative vr/vr_flatlegsweep_server
 shared stateless vr/vr_flatlegsweep_arc

@@ -1,38 +1,22 @@
 #include <glm/vec2.hpp>
-#include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
-#include <glm/mat3x3.hpp>
 #include <glm/mat4x4.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
-#include <glm/trigonometric.hpp>
-#include <glm/gtc/type_ptr.hpp>
 #include "q_limits.h"
-#include "strl_fn.h"
 #include "common.h"
-#include "protocol.h"
-#include "client.h"
 #include "gl_model.h"
-#include "Zancle/Math/Fabs.hpp"
-#include "vr_anchor.hpp"
+#include "vr_anchor_mesh.hpp"
+#include "vr_grip_mode.hpp"
+#include "vr_model_space.hpp"
 #include "tunables/vr_tunables_misc_d.hpp"
 #include "vr_mem.hpp"
 #include "vr_modelmetadata.hpp"
-#include "vr_render.hpp"
-#include "vr_twohand.hpp"
-#include "vr_view.hpp"
 #include "vr_weapons.hpp"
-#include "vr_geom.hpp"
-
-#include "Zancle/Base/Strcmp.hpp"
-#include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Container/Vector.hpp"
-#include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Clamp.hpp"
-#include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "Zancle/Math/Pow.hpp"
-#include "Zancle/Math/Sin.hpp"
 
 #include "vr_legsweep_profile.hpp"
 namespace qvr::legsweep
@@ -41,11 +25,10 @@ namespace
 {
 struct MeasureScratch
 {
-    za::Vector<glm::vec3> rest;
-    za::Vector<glm::vec3> now;
+    za::Vector<glm::vec3> projected;
     auto                  members()
     {
-        return mem::list(rest, now);
+        return mem::list(projected);
     }
 };
 mem::Scratch<MeasureScratch> measureScratch{"leg sweep"};
@@ -89,33 +72,31 @@ void modelProfile(qmodel_t* model, Measure& out)
     {
         return;
     }
-    view::ViewEntity ve;
-    ve.ent.model = model;
-    ve.ent.scale = ENTSCALE_DEFAULT;
-    float raw[16];
-    render::anchorMatrix(ve, glm::vec3{0.f}, raw);
-    const glm::mat4 toWorld = glm::make_mat4(raw);
-    const glm::vec3 tip     = view::anchorPosition(ve,
-                                                   weapons::anchor(slot, weapons::Key::MuzzleAnchor),
-                                                   weapons::vec(slot,
-                                                                weapons::Key::MuzzleOffsetX,
-                                                                weapons::Key::MuzzleOffsetY,
-                                                                weapons::Key::MuzzleOffsetZ));
-    const float     reach   = glm::length(tip);
-    if (reach < 1.f || !anchor::posedVertices(ve.ent, 1.f, measureScratch.rest, measureScratch.now) ||
-        measureScratch.rest.empty())
-    {
+    const auto* hdr = anchor::quakeHeader(model);
+    if (!hdr)
         return;
-    }
+
+    // Model dimensions are cached by model name. Use the same rest pose as the shared muzzle,
+    // independent of the client's animation clock when this model was first encountered.
+    const glm::vec3 zero{0.f};
+    const glm::vec3 tip   = modelspace::muzzle(model, slot, zero, zero);
+    const float     reach = glm::length(tip);
+    if (reach < 1.f)
+        return;
+    glm::mat4 toWorld;
+    modelspace::baseMatrix(model, zero, zero, false, nullptr, &toWorld[0][0]);
     const glm::vec3 axis  = tip / reach;
     const glm::vec3 side0 = za::fabs(axis.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f};
     const glm::vec3 u     = glm::normalize(side0 - axis * glm::dot(side0, axis));
     const glm::vec3 w     = glm::cross(axis, u);
     glm::vec3       lo{1e9f}, hi{-1e9f};
-    for (const glm::vec3& v : measureScratch.rest)
+    auto&           projected = measureScratch.projected;
+    anchor::restVertices(hdr, hdr->frames[0].firstpose, projected);
+    for (auto& v : projected)
     {
         const glm::vec3 p{toWorld * glm::vec4{v, 1.f}};
         const glm::vec3 q{glm::dot(p, axis), glm::dot(p, u), glm::dot(p, w)};
+        v  = q;
         lo = glm::min(lo, q);
         hi = glm::max(hi, q);
     }
@@ -135,11 +116,10 @@ void modelProfile(qmodel_t* model, Measure& out)
             blo[k] = glm::vec2{1e9f};
             bhi[k] = glm::vec2{-1e9f};
         }
-        for (const glm::vec3& v : measureScratch.rest)
+        for (const auto& p : projected)
         {
-            const glm::vec3 p{toWorld * glm::vec4{v, 1.f}};
-            const int k = za::clamp(static_cast<int>((glm::dot(p, axis) - lo.x) / out.length * bins), 0, bins - 1);
-            const glm::vec2 q{glm::dot(p, u), glm::dot(p, w)};
+            const int       k = za::clamp(static_cast<int>((p.x - lo.x) / out.length * bins), 0, bins - 1);
+            const glm::vec2 q{p.y, p.z};
             blo[k] = glm::min(blo[k], q);
             bhi[k] = glm::max(bhi[k], q);
         }
