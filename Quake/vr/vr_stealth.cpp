@@ -98,7 +98,7 @@ seat::PerSeat<Lighting, seat::Lifetime::Client, seat::Replication::Local> lights
 
 
 } // namespace
-float hostedLight(const qmodel_s* world, const glm::vec3& point)
+float hostedLightImpl(const qmodel_s* world, const glm::vec3& point)
 {
     const auto ctx = seat::currentCtx({});
     if (!world || world != ctx.client().worldmodel)

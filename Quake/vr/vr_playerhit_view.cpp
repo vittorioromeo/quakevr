@@ -9,7 +9,7 @@
 #include "cvars/vr_cvars_misc_h.hpp"
 namespace qvr::playerhit
 {
-bool drawnBody(int num, const Pose& p, const glm::vec3& origin, avatar::Skeleton& k, glm::vec3& shift)
+bool drawnBodyImpl(int num, const Pose& p, const glm::vec3& origin, avatar::Skeleton& k, glm::vec3& shift)
 {
     if (static_cast<int>(vr_hit_player_shape.value) == 2)
     {

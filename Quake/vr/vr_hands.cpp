@@ -1274,7 +1274,7 @@ bool demoViewOnly()
     return cls.demoplayback && !(cl.protocolflags & PRFL_QUAKEVR) && (VR_Android() || VR_GLESCompat());
 }
 
-State& current()
+State& currentImpl()
 {
     if (rig().stateFrame != host_framecount)
     {

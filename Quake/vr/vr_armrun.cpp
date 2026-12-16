@@ -1243,7 +1243,13 @@ void noteSpeed(float speed)
     detector.speed = speed;
 }
 
-bool hosted::runningArms(int seat)
+namespace hosted
+{
+bool runningArmsImpl(int seat);
+bool armsInTurnImpl(int seat);
+void noteSwishImpl(int seat);
+} // namespace hosted
+bool hosted::runningArmsImpl(int seat)
 {
     const Detector& d = detector;
     if (seat < 0 || seat != d.owner || vr_armrun.value == 0.f || !vrActive() || d.speed <= 0.f || d.busy)
@@ -1255,12 +1261,12 @@ bool hosted::runningArms(int seat)
            d.alternation >= limits().alt || mirroredNow(d);
 }
 
-bool hosted::armsInTurn(int seat)
+bool hosted::armsInTurnImpl(int seat)
 {
     return runningArms(seat) && mirroredNow(detector);
 }
 
-void hosted::noteSwish(int seat)
+void hosted::noteSwishImpl(int seat)
 {
     if (seat >= 0 && seat == detector.owner)
     {

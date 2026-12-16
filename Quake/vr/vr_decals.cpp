@@ -3494,7 +3494,7 @@ int liveCount()
     return static_cast<int>(decals.size());
 }
 
-long long laidCount()
+long long laidCountImpl()
 {
     return pushedEver + bakedAtOnce;
 }

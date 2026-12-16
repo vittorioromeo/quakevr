@@ -5,7 +5,7 @@
 #include <glm/geometric.hpp>
 namespace qvr::agshotmeasure
 {
-Observation observed(int num, int prop)
+Observation observedImpl(int num, int prop)
 {
     Observation r{};
 

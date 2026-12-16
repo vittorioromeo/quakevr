@@ -128,7 +128,7 @@ static za::U32 newBuild()
     return lastBuild;
 }
 
-Source bone(int num, int b, rigpose::Rigid& out, float& scale)
+Source boneImpl(int num, int b, rigpose::Rigid& out, float& scale)
 {
     if (!visibleEntity(num) || b < 0)
     {
@@ -156,7 +156,7 @@ Source bone(int num, int b, rigpose::Rigid& out, float& scale)
     return Source::Live;
 }
 
-bool armedMesh(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals, za::U32* build)
+bool armedMeshImpl(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals, za::U32* build)
 {
     const za::Vector<glm::vec3>* pos  = nullptr;
     const za::Vector<glm::vec3>* nor  = nullptr;
@@ -178,7 +178,7 @@ bool armedMesh(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* norma
     return true;
 }
 
-bool armedMeshView(int num, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build)
+bool armedMeshViewImpl(int num, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build)
 {
     const za::Vector<glm::vec3>* p = nullptr;
     const za::Vector<glm::vec3>* n = nullptr;

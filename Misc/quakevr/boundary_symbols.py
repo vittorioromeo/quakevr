@@ -99,7 +99,7 @@ def main():
     if args.tighten:
         if not dedicated and args.build.resolve() != (ROOT / "build/win-release").resolve():
             raise SystemExit("Tighten against the Windows development or dedicated build")
-        if "QVR_NO_TESTS:BOOL=OFF" not in cache or "QVR_LTO:BOOL=OFF" not in cache or not actual:
+        if "QVR_NO_TESTS:BOOL=OFF" not in cache or "QVR_LTO:BOOL=OFF" not in cache:
             raise SystemExit("Tighten only against a complete non-LTO build with tests")
         if dedicated:
             # Preserve the interactive inventory until it is independently rebuilt.

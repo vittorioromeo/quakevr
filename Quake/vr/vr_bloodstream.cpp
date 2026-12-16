@@ -1454,7 +1454,7 @@ void stopBladeWound(int blade)
     pendingCount = kept;
 }
 
-float bladeWoundAge(int blade)
+float bladeWoundAgeImpl(int blade)
 {
     for (const Stream& s : streams)
     {

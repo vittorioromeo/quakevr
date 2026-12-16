@@ -126,7 +126,7 @@ void queue(const hands::State& s)
     queueFor(s);
 }
 
-bool target(glm::vec3& from, glm::vec3& dir, glm::vec3& at)
+bool targetImpl(glm::vec3& from, glm::vec3& dir, glm::vec3& at)
 {
     const hands::State& s = hands::current();
     if (!s.valid)

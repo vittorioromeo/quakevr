@@ -10,7 +10,7 @@
 #include "Zancle/Math/Sqrt.hpp"
 namespace qvr::physicsview
 {
-float scale(int num)
+float scaleImpl(int num)
 {
     const auto ctx = seat::currentCtx({});
     if (num <= 0 || num >= ctx.client().num_entities || !ctx.entities())
@@ -29,7 +29,7 @@ float scale(int num)
 
     return drawn;
 }
-Head head()
+Head headImpl()
 {
     const auto& hs = hands::current();
     Head        out{hs.valid, hs.head, hs.headAngles};
@@ -38,7 +38,7 @@ Head head()
         hands::angleVectors({0.f, hs.headAngles.y, 0.f}, out.forward, out.right, up);
     return out;
 }
-bool heldVertices(int h, const qmodel_s* model, za::FunctionRef<void(glm::vec3)> emit)
+bool heldVerticesImpl(int h, const qmodel_s* model, za::FunctionRef<void(glm::vec3)> emit)
 {
     if (const view::ViewEntity* ve = view::heldWeapon(h); ve && ve->ent.model == model)
     {

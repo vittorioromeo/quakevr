@@ -24,25 +24,25 @@ void withView(int seatIndex, Fn fn)
 }
 } // namespace
 
-bool connected()
+bool connectedImpl()
 {
     return cls.state == ca_connected;
 }
-void animation(int seat, const char* event, int hand, const char* detail)
+void animationImpl(int seat, const char* event, int hand, const char* detail)
 {
     withView(seat, [&] { animrec::event(event, hand, detail); });
 }
-void throwAim(int seat, int hand, const glm::vec3& at)
+void throwAimImpl(int seat, int hand, const glm::vec3& at)
 {
     withView(seat, [&] { flatxhair::noteThrowAim(hand, at); });
 }
-glm::vec3 releaseShift(int seat, int hand)
+glm::vec3 releaseShiftImpl(int seat, int hand)
 {
     glm::vec3 shift{};
     withView(seat, [&] { shift = flatgrenade::releaseShift(hand); });
     return shift;
 }
-selfcollide::FlameTouch mapTouch(int seat, const glm::vec3& a, const glm::vec3& b, float radius, unsigned mask)
+selfcollide::FlameTouch mapTouchImpl(int seat, const glm::vec3& a, const glm::vec3& b, float radius, unsigned mask)
 {
     selfcollide::FlameTouch t;
     withView(seat,
@@ -54,7 +54,7 @@ selfcollide::FlameTouch mapTouch(int seat, const glm::vec3& a, const glm::vec3& 
     });
     return t;
 }
-glm::vec3 revolver(int seat, int what, int entity, int part)
+glm::vec3 revolverImpl(int seat, int what, int entity, int part)
 {
     glm::vec3 result{-1.f};
     withView(seat,

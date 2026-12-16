@@ -3121,7 +3121,7 @@ bool lodReuse(const entity_t*       e,
     return true;
 }
 
-bool drawnHandFromHead(int num, int side, glm::vec3& out, int& frame)
+bool drawnHandFromHeadImpl(int num, int side, glm::vec3& out, int& frame)
 {
     const Ent* st = num > 0 ? entOf(num, false) : nullptr;
     if (!st || st->handHeadFrame < 0 || side < 0 || side > 1)
@@ -3165,7 +3165,7 @@ bool active(const entity_t* e)
     return st->on > 0.f;
 }
 
-bool drawnArmBone(int num, const qmodel_t* model, const ragdoll::Rig& rig, int bone, glm::quat& rot, glm::vec3& pos)
+bool drawnArmBoneImpl(int num, const qmodel_t* model, const ragdoll::Rig& rig, int bone, glm::quat& rot, glm::vec3& pos)
 {
     Ent* st = num > 0 && bone >= 0 ? entOf(num, false) : nullptr;
     // (posed last frame or the one before: a ragdoll made on the server's frame after the client's drawing)
@@ -3367,7 +3367,7 @@ void clearErr()
     }
 }
 
-bool reachErr(int tag, float& missR, float& missL, float& second, glm::vec3* by)
+bool reachErrImpl(int tag, float& missR, float& missL, float& second, glm::vec3* by)
 {
     if (tag < 0 || tag >= errTags || state.errs[tag].n == 0)
     {
@@ -3706,7 +3706,11 @@ void qvr::agarms::setOldWays(int bits)
     oldWaysBits = bits;
 }
 
-int qvr::agarms::oldWays()
+namespace qvr::agarms
+{
+int oldWaysImpl();
+}
+int qvr::agarms::oldWaysImpl()
 {
     return oldWaysBits;
 }

@@ -833,7 +833,11 @@ bool walltorch::stretch(const entity_t* e, glm::vec3& k)
     return false;
 }
 
-unsigned walltorch::flameOnYou(int ent, glm::vec3& at, glm::vec3& out)
+namespace qvr::walltorch
+{
+unsigned flameOnYouImpl(int ent, glm::vec3& at, glm::vec3& out);
+}
+unsigned qvr::walltorch::flameOnYouImpl(int ent, glm::vec3& at, glm::vec3& out)
 {
     const auto it = taken.find(ent);
     if (it == taken.end() || host_framecount - it->second.touchFrame > 3)

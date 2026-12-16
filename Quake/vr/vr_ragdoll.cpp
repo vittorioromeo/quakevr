@@ -1567,7 +1567,7 @@ bool drawnPart(int num, int part, glm::quat& rot, glm::vec3& pos, float& scale, 
     return true;
 }
 
-bool drawnTugStretch(int num, int hand, float& factor, float& gap, float& gapWithout)
+bool drawnTugStretchImpl(int num, int hand, float& factor, float& gap, float& gapWithout)
 {
     if (num < 0 || num >= static_cast<int>(draw.byNum.size()) || !draw.byNum[static_cast<za::SizeT>(num)].rig ||
         hand < 0 || hand > 1)

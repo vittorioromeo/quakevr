@@ -28,7 +28,7 @@
 namespace qvr::axestick
 {
 
-Placement drawnPose(int seat, int hand, const qmodel_s* model, Pose& out)
+Placement drawnPoseImpl(int seat, int hand, const qmodel_s* model, Pose& out)
 {
     if (seat < 0 || hand < 0 || hand >= HAND_COUNT || !model)
         return Placement::Missing;
