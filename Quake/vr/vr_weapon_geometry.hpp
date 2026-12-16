@@ -46,5 +46,11 @@ struct WeaponHotspot
 // takes them, the pitch negated) that the weapon lying about keeps the way it is drawn by (the reverse grip's and
 // weapon's angle offsets baked in: weaponTurn), and the move of its origin from the hand's point (reverseShift).
 // `handRot` and nothing for a weapon held upright.
-[[nodiscard]] glm::vec3 leavingTurn(int slot, bool mirrored, float flip, const glm::vec3& handRot, glm::vec3& shift);
+[[nodiscard]] glm::vec3 leavingTurn(
+    const qmodel_s*  model,
+    int              slot,
+    bool             mirrored,
+    float            flip,
+    const glm::vec3& handRot,
+    glm::vec3&       shift);
 } // namespace qvr::view

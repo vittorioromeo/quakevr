@@ -1,4 +1,4 @@
-// vr_dazzletest.cpp -- the Rig Studio's Dazzle Shield tests (vr_dazzletest.hpp; archive/ROUND26.md "dazzlerig2"): the
+// vr_dazzle_test.cpp -- the Rig Studio's Dazzle Shield tests (vr_dazzletest.hpp; archive/ROUND26.md "dazzlerig2"): the
 // Dazzle Studio's test and its sweep, moved here when the studio went (his words 2026-11-30: "perform the migration and
 // completely get rid of the dazzle studio"), checking the Rig Studio's Dazzle Shield keys (agpose::Dazzle) instead of
 // dazzle.txt. Headless: no window; a level loaded, flat screen or headset.
@@ -10,6 +10,8 @@
 // setting (vr_agrunt_poses) as it was, whatever happened.
 
 #include "vr_dazzletest.hpp"
+#include "vr_map_authority.h"
+#include "vr_mem_reset.hpp"
 
 #include "vr_agpose.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
@@ -45,6 +47,7 @@
 #include "Zancle/String/String.hpp"
 
 
+#ifdef QVR_INTERACTIVE_TEST_TU
 namespace qvr::dazzletest
 {
 
@@ -110,7 +113,8 @@ struct Subject
     int        num{0};    // there: its entity (0 none)
     int        haveKind{-1}, haveSet{-1}, haveWid{0}, haveWid2{0}, haveBayonet{-1};
     bool       bayonetOn{false};
-    char       map[64]{};
+    int        seat{-1};
+    int        generation{-1};
     WeaponList weapons[2];
     bool       froze{false};
     float      freezeWas{0.f};
@@ -214,19 +218,19 @@ void setPart(int code, int part, const glm::vec3& v)
 // A QC call with the player as self: VR_DazzleStudio_Spawn (kind below 0: the subject removed).
 void spawnCall(int kind, int wid, int wid2)
 {
-    if (!sv.active)
+    if (!VR_HostsWorld())
     {
         return;
     }
     const progs::ServerVm vm;
     const func_t          fn     = progs::findFunction("VR_DazzleStudio_Spawn");
-    edict_t*              player = progs::loopbackPlayer(0);
+    edict_t*              player = progs::loopbackPlayer(sub.seat);
     if (!fn || !player)
     {
         sub.num = 0;
         return;
     }
-    pr_global_struct->time = qcvm->time;
+    progs::syncGameTime();
     pr_global_struct->self = EDICT_TO_PROG(player);
     G_FLOAT(OFS_PARM0)     = static_cast<float>(kind);
     G_FLOAT(OFS_PARM1)     = subjectAhead;
@@ -234,7 +238,7 @@ void spawnCall(int kind, int wid, int wid2)
     G_FLOAT(OFS_PARM3)     = static_cast<float>(wid2);
     PR_ExecuteProgram(fn);
     edict_t* made = PROG_TO_EDICT(G_INT(OFS_RETURN));
-    sub.num       = made && made != sv.qcvm.edicts ? NUM_FOR_EDICT(made) : 0;
+    sub.num       = made ? NUM_FOR_EDICT(made) : 0;
 }
 
 void buildWeapons(WeaponList& l, int kind, int with)
@@ -246,7 +250,7 @@ void buildWeapons(WeaponList& l, int kind, int with)
     l.kind  = kind;
     l.with  = with;
     l.count = 0;
-    if (!sv.active)
+    if (!VR_HostsWorld())
     {
         return;
     }
@@ -334,7 +338,7 @@ void buildWeapons(WeaponList& l, int kind, int with)
 // QC VR_DazzleStudio_Bayonet / _Held on the subject.
 [[nodiscard]] glm::vec3 qcSubjectCall(const char* name, float arg)
 {
-    if (!sv.active)
+    if (!VR_HostsWorld())
     {
         return glm::vec3{-2.f, 0.f, 0.f};
     }
@@ -366,7 +370,7 @@ void spawnSubject()
     sub.haveWid2    = wid2;
     sub.haveBayonet = bayonetWanted();
     sub.bayonetOn   = sub.num && qcSubjectCall("VR_DazzleStudio_Bayonet", static_cast<float>(sub.haveBayonet)).x != 0.f;
-    q_strlcpy(sub.map, sv.name, sizeof(sub.map));
+    sub.generation  = mem::serverWorldGeneration();
 }
 
 void removeSubject()
@@ -389,7 +393,7 @@ void removeSubject()
 [[nodiscard]] int classNow()
 {
     const int fallback = sub.set ? agpose::TwoGuns : agpose::Gun;
-    if (!sub.num || !sv.active)
+    if (!sub.num || !VR_HostsWorld())
     {
         return fallback;
     }
@@ -401,9 +405,9 @@ void removeSubject()
     {
         return fallback;
     }
-    pr_global_struct->time = qcvm->time;
-    G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
-    G_INT(OFS_PARM1)       = progs::fieldInt(e, propOfs);
+    progs::syncGameTime();
+    G_INT(OFS_PARM0) = EDICT_TO_PROG(e);
+    G_INT(OFS_PARM1) = progs::fieldInt(e, propOfs);
     PR_ExecuteProgram(fn);
     const int klass = static_cast<int>(G_FLOAT(OFS_RETURN));
     return agpose::isClass(klass) ? klass : fallback;
@@ -429,7 +433,7 @@ void removeSubject()
 [[nodiscard]] Pose readPose()
 {
     Pose p;
-    if (!sub.num || !sv.active)
+    if (!sub.num || !VR_HostsWorld())
     {
         return p;
     }
@@ -470,7 +474,7 @@ void removeSubject()
 // at full dazzle, its gun aimed at your eyes when asked.
 void keepSubject(bool signedOn)
 {
-    const bool ready = sv.active && signedOn && progs::loopbackPlayer(0) != nullptr;
+    const bool ready = VR_HostsWorld() && signedOn && progs::loopbackPlayer(sub.seat) != nullptr;
     if (!ready)
     {
         sub.num      = 0;
@@ -488,7 +492,7 @@ void keepSubject(bool signedOn)
         const progs::ServerVm vm;
         return progs::edictAt(sub.num) == nullptr;
     }();
-    if (sub.haveKind != sub.kind || sub.haveSet != sub.set || gone || ZA_STRCMP(sub.map, sv.name) != 0 ||
+    if (sub.haveKind != sub.kind || sub.haveSet != sub.set || gone || sub.generation != mem::serverWorldGeneration() ||
         sub.haveWid != rightCode() || sub.haveWid2 != leftCode() || sub.haveBayonet != bayonetWanted())
     {
         spawnSubject();
@@ -500,7 +504,7 @@ void keepSubject(bool signedOn)
     const int             klass = classNow();
     const progs::ServerVm vm;
     edict_t*              e      = progs::edictAt(sub.num);
-    const edict_t*        player = progs::loopbackPlayer(0);
+    const edict_t*        player = progs::loopbackPlayer(sub.seat);
     if (!e || !player)
     {
         return;
@@ -511,7 +515,7 @@ void keepSubject(bool signedOn)
     progs::setFieldFloat(e, progs::fields().vr_ag_dazzle_hold, 1.f);
     glm::vec3 aim{0.f};
     edict_t* prop = progs::fields().vr_ag_prop >= 0 ? PROG_TO_EDICT(progs::fieldInt(e, progs::fields().vr_ag_prop)) : nullptr;
-    if (sub.aim && prop && prop != qcvm->edicts && agpose::isGunClass(klass))
+    if (sub.aim && prop && NUM_FOR_EDICT(prop) != 0 && agpose::isGunClass(klass))
     {
         const glm::vec3 eye{player->v.origin[0], player->v.origin[1], player->v.origin[2] + player->v.view_ofs[2]};
         const glm::vec3 from{prop->v.origin[0], prop->v.origin[1], prop->v.origin[2]};
@@ -996,7 +1000,8 @@ void testFrame()
 void startTest()
 {
     test.tally.reset();
-    if (!sv.active || !progs::loopbackPlayer(0))
+    sub.seat = Cmd_LocalSeat();
+    if (!VR_HostsWorld() || !progs::loopbackPlayer(sub.seat))
     {
         test.tally.check(false, testName, "no level loaded");
         test.tally.verdict(testName);
@@ -1384,7 +1389,7 @@ void sweepMeasure(const Pose& p)
         edict_t*        prop = PROG_TO_EDICT(progs::fieldInt(e, progs::fields().vr_ag_prop));
         glm::vec3       gAt{0.f}, gFw{0.f}, gUp{0.f};
         const glm::vec3 aim = progs::fieldVec(e, progs::fields().vr_ag_aim);
-        if (prop && prop != qcvm->edicts && hitreact::drawnWeapon(NUM_FOR_EDICT(prop), gAt, gFw, gUp))
+        if (prop && NUM_FOR_EDICT(prop) != 0 && hitreact::drawnWeapon(NUM_FOR_EDICT(prop), gAt, gFw, gUp))
         {
             const glm::vec3 G  = toBody(gAt, org, p.yaw);
             const glm::vec3 Gf = toBody(org + glm::normalize(gFw), org, p.yaw);
@@ -1511,7 +1516,7 @@ void sweepMeasure(const Pose& p)
         edict_t* prop2 = progs::fields().vr_ag_prop2 >= 0 ? PROG_TO_EDICT(progs::fieldInt(e, progs::fields().vr_ag_prop2))
                                                           : nullptr;
         glm::vec3 lAt{0.f}, lFw{0.f}, lUp{0.f};
-        if (prop2 && prop2 != qcvm->edicts && hitreact::drawnWeapon(NUM_FOR_EDICT(prop2), lAt, lFw, lUp))
+        if (prop2 && NUM_FOR_EDICT(prop2) != 0 && hitreact::drawnWeapon(NUM_FOR_EDICT(prop2), lAt, lFw, lUp))
         {
             const glm::vec3 L = toBody(lAt, org, p.yaw), Lf = toBody(org + glm::normalize(lFw), org, p.yaw);
             const glm::vec3 Lu = toBody(org + glm::normalize(lUp), org, p.yaw);
@@ -1704,7 +1709,8 @@ void startSweep()
     }
     sweep.worstAim        = 0.f;
     sweep.worstAimName[0] = 0;
-    if (!sv.active || !progs::loopbackPlayer(0))
+    sub.seat              = Cmd_LocalSeat();
+    if (!VR_HostsWorld() || !progs::loopbackPlayer(sub.seat))
     {
         sweep.tally.check(false, sweepName, "no level loaded");
         sweep.tally.verdict(sweepName);
@@ -1809,3 +1815,4 @@ void shutdown()
 }
 
 } // namespace qvr::dazzletest
+#endif

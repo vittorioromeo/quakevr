@@ -201,7 +201,7 @@ void callEntryPoint(func_t fn)
         return;
     }
 
-    pr_global_struct->time  = qcvm->time;
+    syncGameTime();
     pr_global_struct->self  = EDICT_TO_PROG(qcvm->edicts);
     pr_global_struct->other = EDICT_TO_PROG(qcvm->edicts);
     PR_ExecuteProgram(fn);
@@ -462,7 +462,7 @@ float staminaEffort(edict_t* p, float cost, const char* what)
     const float parm0 = G_FLOAT(OFS_PARM0);
     const int   parm1 = G_INT(OFS_PARM1);
     const float ret[3]{G_FLOAT(OFS_RETURN), G_FLOAT(OFS_RETURN + 1), G_FLOAT(OFS_RETURN + 2)};
-    pr_global_struct->time = qcvm->time;
+    syncGameTime();
     pr_global_struct->self = EDICT_TO_PROG(p);
     G_FLOAT(OFS_PARM0)     = cost;
     G_INT(OFS_PARM1)       = PR_SetEngineString(what);
@@ -484,7 +484,7 @@ void grappleTaut(edict_t* p, edict_t* h, int hand, float speed)
     }
     const int   self = pr_global_struct->self;
     const float parm[3]{G_FLOAT(OFS_PARM0), G_FLOAT(OFS_PARM1), G_FLOAT(OFS_PARM2)};
-    pr_global_struct->time = qcvm->time;
+    syncGameTime();
     pr_global_struct->self = EDICT_TO_PROG(p);
     G_INT(OFS_PARM0)       = EDICT_TO_PROG(h);
     G_FLOAT(OFS_PARM1)     = static_cast<float>(hand);

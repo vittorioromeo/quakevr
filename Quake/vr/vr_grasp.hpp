@@ -155,6 +155,7 @@ void makeShape(const za::Vector<Triangle>& tris, Shape& out);
 void curls(const FingerStop& stop, float curl, float engage, float out[handrig::jointsPerFinger]);
 
 // The middle of the palm's side (rig space): what the palm turns about.
+[[nodiscard]] glm::vec3 baseScaleOrigin();
 [[nodiscard]] glm::vec3 palmCentre();
 
 // The curl path's place for the controller's curl: 0..4 closing, then 5 back to 3's shape (the old frames').

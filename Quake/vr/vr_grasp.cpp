@@ -1432,6 +1432,10 @@ const Shape* keptShape(const qmodel_t* model, int id, const za::Vector<Triangle>
     return cached.valid ? &cached.shape : nullptr;
 }
 
+glm::vec3 baseScaleOrigin()
+{
+    return vec(handrig::data::baseScaleOrigin);
+}
 glm::vec3 palmCentre()
 {
     return kinematics().palmCentre;

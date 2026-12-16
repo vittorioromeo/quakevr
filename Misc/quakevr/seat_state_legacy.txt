@@ -1535,7 +1535,7 @@ Quake/vr/vr_builtins_agpose.inc|agp 1
 Quake/vr/vr_builtins_agthink.inc|@qcvm 2
 Quake/vr/vr_builtins_client.cpp|@cls 2
 Quake/vr/vr_builtins_held.inc|@qcvm 10
-Quake/vr/vr_builtins_held.inc|@sv 26
+Quake/vr/vr_builtins_held.inc|@sv 25
 Quake/vr/vr_builtins_held.inc|agpsScoped 1
 Quake/vr/vr_builtins_hitmodel.inc|@sv 2
 Quake/vr/vr_builtins_melee.inc|@qcvm 10
@@ -1763,8 +1763,6 @@ Quake/vr/vr_crtheap_info.c|qvrTidyLast 1
 Quake/vr/vr_crtheap_info.c|qvrTidyMs 1
 Quake/vr/vr_crtheap_info.c|qvrTidyUs 1
 Quake/vr/vr_dazzledata.cpp|@sv 1
-Quake/vr/vr_dazzletest.cpp|@qcvm 5
-Quake/vr/vr_dazzletest.cpp|@sv 11
 Quake/vr/vr_deathstudio.cpp|@cls 2
 Quake/vr/vr_deathstudio.cpp|@currentCtx 1
 Quake/vr/vr_deathstudio.cpp|@r_refdef 4
@@ -3514,7 +3512,7 @@ Quake/vr/vr_profile.cpp|vr_gl_markers_on 1
 Quake/vr/vr_profile.cpp|vr_profcounts 1
 Quake/vr/vr_profile.cpp|vr_profile_fine 1
 Quake/vr/vr_profile.cpp|vr_profile_on 1
-Quake/vr/vr_progs.cpp|@qcvm 40
+Quake/vr/vr_progs.cpp|@qcvm 37
 Quake/vr/vr_progs.cpp|@sv 38
 Quake/vr/vr_progs.cpp|extSpawnParms 1
 Quake/vr/vr_progs.cpp|gameCodeChecked 1
@@ -5021,9 +5019,6 @@ reviewed:Quake/vr/vr_coopmarkers_test.inc|coopTest 1
 reviewed:Quake/vr/vr_ctrlicons.cpp|drawnStats 1
 reviewed:Quake/vr/vr_d3dbridge.cpp|bridge 1
 reviewed:Quake/vr/vr_dazzledata.cpp|hints 1
-reviewed:Quake/vr/vr_dazzletest.cpp|sub 1
-reviewed:Quake/vr/vr_dazzletest.cpp|sweep 1
-reviewed:Quake/vr/vr_dazzletest.cpp|test 1
 reviewed:Quake/vr/vr_deathstudio.cpp|st 1
 reviewed:Quake/vr/vr_decals.cpp|pitEnd 1
 reviewed:Quake/vr/vr_decals.cpp|pitFirst 1
@@ -5803,7 +5798,6 @@ reviewed:Quake/vr/vr_view_hands.cpp|subjectHands 1
 reviewed:Quake/vr/vr_view_internal.hpp|holdArmTrack 1
 reviewed:Quake/vr/vr_view_weapon.cpp|ammoWarnPrinted 1
 reviewed:Quake/vr/vr_view_weapon.cpp|carriedPrintAt 1
-reviewed:Quake/vr/vr_view_weapon.cpp|reverseGeometry 1
 reviewed:Quake/vr/vr_viewtrace.cpp|state 1
 reviewed:Quake/vr/vr_visor.cpp|glassGrid 1
 reviewed:Quake/vr/vr_visor.cpp|glassPass 1

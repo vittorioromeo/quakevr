@@ -523,34 +523,13 @@ inline Morph (&morphs())[2];
 // follows the tracked hand with the weapon where the hand holds it -- not held out of a prop it is swung into
 // (vr_model_collide). None for the fist or a non-alias model.
 inline view::DrawnWeapon (&drawnWeapons())[2];
-[[nodiscard]] glm::mat3 anglesBasis(const glm::vec3& a);
-[[nodiscard]] glm::vec3 basisAngles(const glm::mat3& b);
-// `flip`: the share of the reverse grip's half turn (0 the normal grip, 1 reversed: gripFlip; reverseTurn).
-[[nodiscard]] glm::vec3 weaponTurn(const glm::vec3& rot, int slot, bool mirrored, float flip = 0.f);
 [[nodiscard]] glm::vec3 handTurnOfWeapon(const glm::vec3& wt, int slot, bool mirrored, float flip = 0.f);
-// The reverse ("blade down") grip (archive/ROUND25.md, "revgrip"): the weapon turned half round in the hand, about the
-// palm's normal square to its handle (its handle where it was, its blade to the little finger's side), plus its Reverse
-// Grip offsets (Key::RevPitch.., in the hand's frame), `flip` of the way (eased); its move in the hand's frame
-// (Key::RevX.., turned by the hand's angles `rot`). The identity and nothing at 0.
-[[nodiscard]] glm::mat3 reverseTurn(int slot, bool mirrored, float flip);
-// The half turn's pivot and handle line of slot `slot`'s weapon, from its model `model` (kept per slot; again when the weapon settings
-// change): called by whatever has the model at hand (the held weapon, a blade in a body, one to be taken).
-void                    reverseLearn(const qmodel_t* model, int slot);
-[[nodiscard]] glm::vec3 reverseShift(int slot, bool mirrored, float flip, const glm::vec3& rot);
-// The reverse grip's share eased as drawn (smoothstep of `flip`), and its per-weapon move alone (Key::RevX.., the hand's frame).
-[[nodiscard]] float     reverseEased(float flip);
-[[nodiscard]] glm::vec3 reverseTweak(int slot, bool mirrored, float flip);
 // The flip grip's two-handed hold (archive/ROUND25.md "flipgrip2"; vr_revgrip_2h_mirror): held reversed, the other hand
 // on the grip hotspot `h` holds it as it did upright, turned as the holding hand (`hand`, holding slot `slot`'s
 // `model`), its fist's place mirrored along the handle about the holding fist's (the half turn's pivot). `qUp`: the
 // hotspot's point in the holding hand's frame (x forward, y left, z up, from its controller) upright; `delta`: its move
 // along the handle, reversed (add the weapon's reverseTweak too). False: not a grip, or the handle not learnt yet.
 [[nodiscard]] bool flipSpot(int hand, int slot, qmodel_t* model, const weapons::Hotspot& h, glm::vec3& qUp, glm::vec3& delta);
-// Whether the flip grip's two-handed hold is the mirrored one (vr_revgrip_2h_mirror) for slot `slot` held reversed `flip`.
-[[nodiscard]] bool flipMirrored(int slot, float flip);
-// A held hotspot's Held Hand move (`p`, the holding main hand's frame) with its part along slot `slot`'s handle
-// mirrored, `flip` of the way (the hold mirrored along the handle).
-[[nodiscard]] glm::vec3 flipVisualPos(int slot, float flip, const glm::vec3& p);
 // Per hand, as its hotspots were last placed (placeHotspots): its weapon's first grip hotspot held reversed and mirrored, in the
 // hand's frame from its controller: upright (`up`) and as placed now (`now`). The two-handed aim's turn (view::twoHandTurn).
 struct FlipHold
@@ -560,10 +539,6 @@ struct FlipHold
     glm::vec3 now{0.f};
 };
 inline FlipHold (&flipHolds())[2];
-// Its handle's line (`axis`, through `pivot`, its middle) in the model's own frame, as learnt (reverseLearn); false: not yet.
-[[nodiscard]] bool handleLine(int slot, glm::vec3& axis, glm::vec3& pivot);
-// Whether weapon slot `slot` may be held reversed (Key::RevGrip, with vr_revgrip on).
-[[nodiscard]] bool reverseGripAllowed(int slot);
 // Hand `hand`'s weapon's share of the reverse grip as drawn this frame (0..1): the server's QVR_WPNFLAG_REVGRIP, turned to over
 // vr_revgrip_flip_time as it changes on the same weapon (the eject button), at once for a weapon new in the hand.
 [[nodiscard]] float gripFlip(int hand);
@@ -574,17 +549,6 @@ inline FlipHold (&flipHolds())[2];
 // turned into those of a hand that holds it upright as it is drawn (rot Rev): what the weapon's pose is as it leaves
 // that hand (a drop, a throw, the hand-off's carry), so that the blade keeps its way. `rot` itself at 0.
 [[nodiscard]] glm::vec3 uprightTurnOf(const glm::vec3& rot, int slot, bool mirrored, float flip);
-// Where the point of a hand holding the weapon `model` (slot `slot`, lying at `origin`) reversed is, its upright
-// holder's angles being `upright` (a weapon lying about's own, the pitch as a view's; a drawn weapon's
-// handTurnOfWeapon): the reverse grip's handle (its butt where the guard was). False for a weapon that may not be held
-// reversed.
-[[nodiscard]] bool reversedHandPoint(
-    const qmodel_t*  model,
-    int              slot,
-    bool             mirrored,
-    const glm::vec3& origin,
-    const glm::vec3& upright,
-    glm::vec3&       point);
 // A blade in a body held by its handle (STAT_QVR_EMBED*: the edict * 8 + in a ragdoll * 4 + reversed * 2 + by its
 // handle; vr_axestick.cpp calcStats).
 [[nodiscard]] inline int embedStatEnt(int stat)
