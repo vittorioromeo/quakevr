@@ -1,5 +1,7 @@
 // Authoritative snapshot assembly, prioritization and wire round-trip tests.
 #include "vr_netsnap_server.hpp"
+#include "vr_connection.hpp"
+#include "vr_shared_world.hpp"
 #include "q_types.h"
 #include "vr_clientprefs.hpp"
 #include "vr_netmove_server.hpp"
@@ -18,6 +20,7 @@
 #include "host.h"
 #include "vr_api_proto.h"
 #include "cvars/vr_cvars_net.hpp"
+#include "cvars/vr_cvars_debug.hpp"
 #include "vr_protocol.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
@@ -57,23 +60,13 @@ struct Entry
     bool  chosen{true};
     bool  cosmetic{false}; // (B12c: a cosmetic fragment's: its own budget)
 };
-// seat-shared: the encode's scratch
-za::Vector<Entry> entries; // (encode's scratch)
-// seat-shared: the encode's scratch
-za::Vector<za::U8> fieldsKept; // (... the first pass's encodings by fields, verified: the write pass's bytes, review B7)
-// seat-shared: the encode's scratch
-za::Vector<za::I32> byPrio;       // (... the entries in priority order)
-constexpr int       headMost = 3; // an entry's head: a key's step under 2^19
+constexpr int headMost = 3; // an entry's head: a key's step under 2^19
 // The server: its snapshots' entity entries written, by entity number (vr_net_classes: by classname; B12c's gib storms)
 struct SentTally
 {
     long long bytes{0};
     int       entries{0}, whole{0};
 };
-// seat-shared: the server's encode
-za::Vector<SentTally> sentByEnt;
-// seat-shared: the server's encode
-bool tallySent{false}; // (serverEnd's encode: not the self-test's)
 // (B19) vr_net_posewaits: one client slot's pose records as they went, by entity: how many, the frames each had waited
 // plus one summed, and its weight then summed (the rate's priorities as the server ran them: changed records only, so
 // a pose that changes less often, an idle humanoid's, is not counted as starved; mp_armed)
@@ -88,10 +81,18 @@ struct PoseWaits
     za::Vector<PoseWait> byEnt;
     za::Vector<za::U8>   written; // (serverEnd's encode: the pose records it wrote, by entity)
 };
-// seat-shared: the server's encode
-PoseWaits poseWaits;
-// seat-shared: the server's encode
-int cosmeticWritten{0}; // (encode's last: its cosmetic fragments' entries' bytes)
+// Encoding runs serially on the server thread. Reuse its capacity across recipients.
+struct Encoder
+{
+    za::Vector<Entry>     changes;
+    za::Vector<za::U8>    fields; // verified bytes reused in the write pass
+    za::Vector<za::I32>   order;
+    int                   cosmeticWritten{};
+    bool                  tallySent{};
+    za::Vector<SentTally> sentByEnt;
+    PoseWaits             poseWaits;
+};
+seat::SharedWorld<Encoder, seat::Replication::Authoritative> encoder{"snapshot encoder"};
 
 } // namespace
 
@@ -110,6 +111,10 @@ int encode(const Snapshot* base,
            int             cosmeticFill,
            int             ragSoft)
 {
+    auto&  scratch    = encoder.get();
+    auto&  entries    = scratch.changes;
+    auto&  byPrio     = scratch.order;
+    auto&  fieldsKept = scratch.fields;
     za::U8 fieldsBuf[fieldsMost];
     sent.records.clear();
     sent.bytes.clear();
@@ -180,6 +185,18 @@ int encode(const Snapshot* base,
         ragChanged = ragChanged || (e.ci >= 0 && keyClass(e.key) == 5);
         entries.emplaceBack(e);
     }
+    // A dense signon often fits with actual key deltas, even when three bytes per header would
+    // force a priority sort and delay static entities. The key gaps are exact only if all entries go.
+    // Keep conservative accounting for subsets, including separate fragment and ragdoll budgets.
+    if (need > soft && !ragChanged && !cosmeticNeed && need - (headMost - 1) * static_cast<int>(entries.size()) <= soft)
+    {
+        int prev = -1;
+        for (const Entry& e : entries)
+        {
+            need -= headMost - varintSize(entryHead(e.key, prev, e.op));
+            prev = e.key;
+        }
+    }
     // (B12c: the cosmetic fragments' own budget, by priority; without priorities they go as the rest. B18: and only the
     // room the other entries leave under `cosmeticFill` bytes of body: a heavy fight's own updates leave a gib storm
     // less -- mp_armed's combat link 36.6 KB/s against its 35, a grunt gibbed in the window, 105 B of fragments a
@@ -217,7 +234,7 @@ int encode(const Snapshot* base,
             const auto last = [](const Entry& e) { return e.prio != ZA_FLOAT_INFINITY && keyClass(e.key) == 5; };
             za::stableSort(byPrio.begin(),
                            byPrio.end(),
-                           [&last](za::I32 a, za::I32 b)
+                           [&last, &entries](za::I32 a, za::I32 b)
             {
                 const Entry& ea = entries[static_cast<za::SizeT>(a)];
                 const Entry& eb = entries[static_cast<za::SizeT>(b)];
@@ -253,7 +270,7 @@ int encode(const Snapshot* base,
     // Written in key order: the chosen entries (each as long as its real head fits too); the others keep the base's
     // record on both sides (a new one: none yet), `unsent` marks their records.
     int written = 0, prevKey = -1;
-    cosmeticWritten = 0;
+    scratch.cosmeticWritten = 0;
     za::SizeT bi = 0, ci = 0;
     for (const Entry& e : entries)
     {
@@ -304,22 +321,22 @@ int encode(const Snapshot* base,
             addFrom(sent, cur, *c);
             sent.records.back().fresh = true; // (his client takes a place from it: B13c's lag compensation)
         }
-        cosmeticWritten += e.cosmetic ? body->cursize - entryAt : 0;
-        if (tallySent && keyClass(e.key) == 1)
+        scratch.cosmeticWritten += e.cosmetic ? body->cursize - entryAt : 0;
+        if (scratch.tallySent && keyClass(e.key) == 1)
         {
-            if (e.key >= static_cast<int>(sentByEnt.size()))
+            if (e.key >= static_cast<int>(scratch.sentByEnt.size()))
             {
-                sentByEnt.resize(static_cast<za::SizeT>(e.key) + 1);
+                scratch.sentByEnt.resize(static_cast<za::SizeT>(e.key) + 1);
             }
-            SentTally& t = sentByEnt[static_cast<za::SizeT>(e.key)];
+            SentTally& t = scratch.sentByEnt[static_cast<za::SizeT>(e.key)];
             t.bytes += body->cursize - entryAt;
             t.entries++;
             t.whole += e.op == opWhole ? 1 : 0;
         }
-        if (tallySent && keyClass(e.key) == 4 && e.key - poseKey >= 0 &&
-            e.key - poseKey < static_cast<int>(poseWaits.written.size()))
+        if (scratch.tallySent && keyClass(e.key) == 4 && e.key - poseKey >= 0 &&
+            e.key - poseKey < static_cast<int>(scratch.poseWaits.written.size()))
         {
-            poseWaits.written[static_cast<za::SizeT>(e.key - poseKey)] = 1;
+            scratch.poseWaits.written[static_cast<za::SizeT>(e.key - poseKey)] = 1;
         }
         prevKey = e.key;
         written++;
@@ -362,8 +379,9 @@ struct ServerSlot
     int    sentHead{0};      // the next to write
     double nextSendAt{-1.0}; // (B13c, vr_net_sendhz) his next datagram's server time
 };
-// seat-shared: the server's, each player slot's
-za::Vector<ServerSlot> serverSlots;
+// Fixed slot metadata keeps the other clients' rings in place when someone joins. Packet
+// storage grows on use and is released on disconnect. A map change retains the sequence.
+seat::PerConnection<ServerSlot, seat::Replication::Authoritative> serverSlots{"snapshot history"};
 
 // Snapshot `sent` (just encoded) into his log: its targets' records and which were written.
 void logSent(ServerSlot& s, const Snapshot& sent)
@@ -441,16 +459,17 @@ struct Building
     int                   rate{0};
     Snapshot              cur;
     za::U8                body[MAX_DATAGRAM]{};
-    za::Vector<float>     prio;           // each record's priority (cur's order)
-    za::Vector<za::U8>    unsent;         // each record that waited
-    za::Vector<za::U8>    cosmetic;       // each record a cosmetic fragment's (B12c)
-    za::Vector<za::U8>    held;           // each ragdoll's record held as the base's (ragsync: holdRagdolls)
-    za::Vector<za::SizeT> ragOrder;       // (holdRagdolls: the changed ones, by priority)
+    za::Vector<float>     prio;     // each record's priority (cur's order)
+    za::Vector<za::U8>    unsent;   // each record that waited
+    za::Vector<za::U8>    cosmetic; // each record a cosmetic fragment's (B12c)
+    za::Vector<za::U8>    held;     // each ragdoll's record held as the base's (ragsync: holdRagdolls)
+    za::Vector<za::SizeT> ragOrder; // (holdRagdolls: the changed ones, by priority)
+    za::Vector<za::U8>    cosmeticByEnt;
+    int                   cosmeticFrame{-1};
     int                   chargeSlot{-1}; // the slot whose datagram serverCharge charges (serverEnd's)
     double                most{0.0};      // (his bucket's size: serverBegin's)
 };
-// seat-shared: the server's encode
-Building building;
+seat::SharedWorld<Building, seat::Replication::Authoritative> packet{"snapshot packet"};
 
 // (ragsync) The ragdolls' changed records under vr_net_ragdoll_bytes a snapshot: the highest priorities (near, ahead,
 // waited longest: bl.prio) go, the rest are held as the base's (unchanged: not sent, both sides keep the base's, his
@@ -459,7 +478,7 @@ Building building;
 // too: ragdoll::serverPose). -> the records held.
 int holdRagdolls(const Snapshot* base)
 {
-    Building&       bl = building;
+    Building&       bl = packet.get();
     const za::SizeT n  = bl.cur.records.size();
     bl.held.clear();
     bl.held.resize(n, 0);
@@ -524,17 +543,14 @@ int holdRagdolls(const Snapshot* base)
 // vr_explosiondebris.cpp), whose updates have a budget of their own (vr_net_cosmetic_bytes).
 // Each entity's answer, once a server frame for every client's snapshot (review B7): by entity number, 0 not asked yet
 // this frame, 1 no, 2 yes.
-// seat-shared: the server's, once a server frame
-za::Vector<za::U8> cosmeticByEnt;
-// seat-shared: the server's
-int cosmeticFrame{-1}; // (host_framecount when cosmeticByEnt was cleared)
-
 [[nodiscard]] bool isCosmetic(int num)
 {
     if (num <= 0 || num >= qcvm->num_edicts)
     {
         return false;
     }
+    auto& cosmeticFrame = packet.get().cosmeticFrame;
+    auto& cosmeticByEnt = packet.get().cosmeticByEnt;
     if (cosmeticFrame != host_framecount || static_cast<int>(cosmeticByEnt.size()) != qcvm->max_edicts)
     {
         cosmeticFrame = host_framecount;
@@ -555,7 +571,7 @@ int cosmeticFrame{-1}; // (host_framecount when cosmeticByEnt was cleared)
 // records as the base's (unchanged: not sent, both sides keep the base's), as his rate's waits leave them.
 void holdPlayers(const Snapshot* base, za::U32 seq)
 {
-    Building& bl   = building;
+    Building& bl   = packet.get();
     const int hold = static_cast<int>(vr_net_test_hold.value);
     if (hold <= 0 || !base || seq % static_cast<za::U32>(hold + 1) == 0)
     {
@@ -579,21 +595,9 @@ void holdPlayers(const Snapshot* base, za::U32 seq)
     }
 }
 
-[[nodiscard]] ServerSlot* netsnapSlotOf(int slot, bool make)
+[[nodiscard]] ServerSlot* netsnapSlotOf(int slot)
 {
-    if (slot < 0 || slot >= MAX_SCOREBOARD)
-    {
-        return nullptr;
-    }
-    if (slot >= static_cast<int>(serverSlots.size()))
-    {
-        if (!make)
-        {
-            return nullptr;
-        }
-        serverSlots.resize(static_cast<za::SizeT>(slot) + 1);
-    }
-    return &serverSlots[static_cast<za::SizeT>(slot)];
+    return slot >= 0 && slot < MAX_SCOREBOARD ? &serverSlots.get(slot) : nullptr;
 }
 
 } // namespace
@@ -608,7 +612,7 @@ bool serverSendsNow(client_t* client)
         return true;
     }
     const int   slot = static_cast<int>(client - svs.clients);
-    ServerSlot* s    = netmove::serverSends(slot) ? netsnapSlotOf(slot, true) : nullptr;
+    ServerSlot* s    = netmove::serverSends(slot) ? netsnapSlotOf(slot) : nullptr;
     if (!s)
     {
         return true; // (NetQuake's datagrams: each frame, as before)
@@ -637,14 +641,15 @@ int clientRate(const client_t* client)
 
 bool serverBegin(client_t* client)
 {
-    Building& b = building;
+    Building& b = packet.get();
     b.on        = false;
     if (vr_net_snapshots.value == 0.f || !client || !client->netconnection || SV_IsLocalClient(client))
     {
         return false;
     }
-    const int slot = static_cast<int>(client - svs.clients);
-    if (!netmove::serverSends(slot) || !netsnapSlotOf(slot, true))
+    const int         slot   = static_cast<int>(client - svs.clients);
+    ServerSlot* const target = netmove::serverSends(slot) ? netsnapSlotOf(slot) : nullptr;
+    if (!target)
     {
         return false; // (not a client of QVR_CLC_MOVES yet: NetQuake's datagram, as its moves are)
     }
@@ -654,7 +659,7 @@ bool serverBegin(client_t* client)
     b.cur.clear();
     // (his rate: his own preference under the server's ceiling; the bucket filled by the game's time since his last datagram)
     b.rate           = clientRate(client);
-    ServerSlot&  s   = *netsnapSlotOf(slot, true);
+    ServerSlot&  s   = *target;
     const double now = qcvm->time;
     if (b.rate > 0)
     {
@@ -668,8 +673,8 @@ bool serverBegin(client_t* client)
 
 void serverCharge(int bytes)
 {
-    Building&   b = building;
-    ServerSlot* s = netsnapSlotOf(b.chargeSlot, false);
+    Building&   b = packet.get();
+    ServerSlot* s = netsnapSlotOf(b.chargeSlot);
     b.chargeSlot  = -1;
     if (s && b.rate > 0)
     {
@@ -679,11 +684,13 @@ void serverCharge(int bytes)
 
 int serverPlayer()
 {
+    const Building& building = packet.get();
     return building.on && building.client && building.client->edict ? NUM_FOR_EDICT(building.client->edict) : 0;
 }
 
 void serverTake(sizebuf_t* msg, int at, int key)
 {
+    Building& building = packet.get();
     if (!building.on || at < 0 || at > msg->cursize)
     {
         return;
@@ -694,6 +701,7 @@ void serverTake(sizebuf_t* msg, int at, int key)
 
 void serverRecord(int key, const za::U8* data, int len)
 {
+    Building& building = packet.get();
     if (building.on && len > 0)
     {
         building.cur.add(key, data, len);
@@ -702,13 +710,13 @@ void serverRecord(int key, const za::U8* data, int len)
 
 void serverEnd(sizebuf_t* msg)
 {
-    Building& bl = building;
+    Building& bl = packet.get();
     if (!bl.on)
     {
         return;
     }
     bl.on            = false;
-    ServerSlot* s    = netsnapSlotOf(bl.slot, true);
+    ServerSlot* s    = netsnapSlotOf(bl.slot);
     const int   room = msg->maxsize - msg->cursize - 1 - headerMost;
     if (!s || room <= 0)
     {
@@ -790,10 +798,12 @@ void serverEnd(sizebuf_t* msg)
     {
         trend = Trend{&s->snaps[older % ring], static_cast<int>(seq - base->seq), static_cast<int>(base->seq - older)};
     }
+    Encoder&   work      = encoder.get();
+    PoseWaits& poseWaits = work.poseWaits;
     const bool poseTally = bl.slot == poseWaits.slot;
     poseWaits.written.clear();
     poseWaits.written.resize(poseTally ? static_cast<za::SizeT>(ents) : 0, 0);
-    tallySent = true;
+    work.tallySent = true;
     encode(base,
            bl.cur,
            &body,
@@ -808,7 +818,7 @@ void serverEnd(sizebuf_t* msg)
            cosmeticBudget > 0 ? cosmeticBudget : -1,
            static_cast<int>(vr_net_cosmetic_fill.value),
            ragSoft);
-    tallySent = false;
+    work.tallySent = false;
     for (za::SizeT i = 0; i < n; i++)
     {
         bl.unsent[i] = bl.unsent[i] || bl.held[i] ? 1 : 0; // (a ragdoll held: it waited, holdRagdolls)
@@ -860,17 +870,33 @@ void serverEnd(sizebuf_t* msg)
     c.cut += body.cursize >= room - 8 && sent.records.size() != before ? 1 : 0;
     c.waited += waited;
     c.waitFrames += waited > 0 ? 1 : 0;
-    c.cosmeticBytes += cosmeticWritten;
+    c.cosmeticBytes += work.cosmeticWritten;
     c.cosmeticWaited += cosmeticWaited;
     c.rate = bl.rate;
     c.bytes += msg->cursize - at + 2;
     c.seq   = seq;
     c.acked = s->acked;
+    if (seq <= 8 && vr_debug_net.value >= 2.f)
+    {
+        Con_Printf("mp_signon_snap: slot=%d seq=%u base=%u room=%d budget=%d body=%d records=%d sent=%d waited=%d\n",
+                   bl.slot,
+                   seq,
+                   sent.baseSeq,
+                   room,
+                   budget,
+                   body.cursize,
+                   static_cast<int>(before),
+                   static_cast<int>(sent.records.size()),
+                   waited);
+        for (za::SizeT i = 0; i < n; ++i)
+            if (bl.unsent[i])
+                Con_Printf("mp_signon_wait: slot=%d seq=%u key=%d\n", bl.slot, seq, bl.cur.records[i].key);
+    }
 }
 
 void serverAck(int slotNum, za::U32 seq)
 {
-    ServerSlot* s = netsnapSlotOf(slotNum, false);
+    ServerSlot* s = netsnapSlotOf(slotNum);
     if (s && seq == 0)
     {
         s->acked = 0; // (it has none: a new connection or map, or a demo begun; the next whole)
@@ -881,9 +907,9 @@ void serverAck(int slotNum, za::U32 seq)
     }
 }
 
-void serverReset(int slotNum, bool keepCounts)
+void serverResetMap(int slotNum)
 {
-    if (ServerSlot* s = netsnapSlotOf(slotNum, false))
+    if (ServerSlot* s = netsnapSlotOf(slotNum))
     {
         s->acked = 0;
         for (Snapshot& sn : s->snaps)
@@ -895,10 +921,8 @@ void serverReset(int slotNum, bool keepCounts)
             l.time = -1.0;
         }
         s->nextSendAt = -1.0;
-        if (!keepCounts)
-        {
-            s->counts = {};
-        }
+        // Priority waits are keyed by this world's entity numbers.
+        s->waits.clear();
     }
     if (slotNum >= 0 && slotNum < MAX_SCOREBOARD)
     {
@@ -910,7 +934,7 @@ int serverSentTimes(int slotNum, int key, double upTo, double* out, int most, do
 {
     oldest              = -1.0;
     sightBegan          = false;
-    const ServerSlot* s = netsnapSlotOf(slotNum, false);
+    const ServerSlot* s = netsnapSlotOf(slotNum);
     if (!s)
     {
         return 0;
@@ -946,7 +970,7 @@ int serverSentTimes(int slotNum, int key, double upTo, double* out, int most, do
 
 ServerCounts serverCounts(int slotNum)
 {
-    const ServerSlot* s = netsnapSlotOf(slotNum, false);
+    const ServerSlot* s = netsnapSlotOf(slotNum);
     return s ? s->counts : ServerCounts{};
 }
 
@@ -960,7 +984,7 @@ struct SelftestScratch
     byte     data[4096]{};
 };
 // seat-shared: the self-test's scratch
-SelftestScratch    selftestScratch;
+seat::SharedWorld<SelftestScratch, seat::Replication::Authoritative> selftestScratch{"snapshot selftest"};
 constexpr unsigned selftestFlags = PRFL_INT32COORD | PRFL_SHORTANGLE; // (Quake VR's server: PROTOCOL_RMQ's)
 
 // B12b: an entity's update as sv_main.c writes it (Quake VR's flags) into `out`: its length. `tail` bytes of Quake VR's
@@ -1048,7 +1072,7 @@ void fillSnapshot(Snapshot& s, int n, int len, int seed)
 // `cur` encoded against `base` (nullptr none) within `budget`, decoded back against it: the client's equals `sent`.
 [[nodiscard]] bool roundTrip(const Snapshot* base, const Snapshot& cur, int budget, int& bytes)
 {
-    SelftestScratch& t = selftestScratch;
+    SelftestScratch& t = selftestScratch.get();
     sizebuf_t        buf{};
     buf.data    = t.data;
     buf.maxsize = sizeof(t.data);
@@ -1063,7 +1087,7 @@ void fillSnapshot(Snapshot& s, int n, int len, int seed)
 
 void selftest_f()
 {
-    SelftestScratch& t = selftestScratch;
+    SelftestScratch& t = selftestScratch.get();
     testkit::Tally   tally;
     const auto       check = [&](bool ok, const char* what)
     {
@@ -1077,6 +1101,13 @@ void selftest_f()
     fillSnapshot(t.base, 40, 16, 0);
     const bool whole = roundTrip(nullptr, t.base, 4096, fullBytes) && sameSnapshot(t.sent, t.base);
     check(whole, va("a snapshot without a base: whole, read back the same (%d records, %d bytes)", 41, fullBytes));
+    int exactBytes = 0;
+    check(whole && roundTrip(nullptr, t.base, fullBytes, exactBytes) && exactBytes == fullBytes &&
+              sameSnapshot(t.sent, t.base),
+          "all records arrive when their actual key headers fit the budget exactly");
+    check(whole && roundTrip(nullptr, t.base, fullBytes - 1, exactBytes) && exactBytes < fullBytes &&
+              t.sent.records.size() < t.base.records.size(),
+          "one byte below the exact budget, only complete records arrive");
     const bool same = roundTrip(&t.base, t.base, 4096, sameBytes) && sameSnapshot(t.sent, t.base);
     check(same && sameBytes == 0, va("the same again against it: read back the same in %d bytes", sameBytes));
     fillSnapshot(t.cur, 40, 16, 0);
@@ -1190,7 +1221,7 @@ void selftest_f()
         buf.data    = t.data;
         buf.maxsize = sizeof(t.data);
         encode(&t.base, t.cur, &buf, 4096, t.sent, selftestFlags, nullptr, prio, unsent, -1, cosm, 30);
-        const int cosmeticBytes = cosmeticWritten;
+        const int cosmeticBytes = encoder.get().cosmeticWritten;
         net_message             = buf;
         MSG_BeginReading();
         bool cosOk  = n <= 64 && last > 0 && decode(&t.base, buf.cursize, t.read, selftestFlags, nullptr) &&
@@ -1218,7 +1249,7 @@ void selftest_f()
             ZA_MEMSET(unsent, 0, sizeof(unsent));
             buf.cursize = 0;
             encode(&t.base, t.cur, &buf, 4096, t.sent, selftestFlags, nullptr, prio, unsent, -1, cosm, 120, k == 0 ? 1 : 100000);
-            fillBytes[k] = cosmeticWritten;
+            fillBytes[k] = encoder.get().cosmeticWritten;
             for (za::SizeT i = 0; i < n && i < 64; i++)
             {
                 fillOthers += !cosm[i] && unsent[i] ? 1 : 0;
@@ -1376,6 +1407,7 @@ void classesReport()
     if (sv.active)
     {
         const progs::ServerVm vm;
+        const auto&           sentByEnt = encoder.get().sentByEnt;
         for (za::SizeT n = 1; n < sentByEnt.size() && static_cast<int>(n) < qcvm->num_edicts; n++)
         {
             const SentTally& t = sentByEnt[n];
@@ -1423,7 +1455,7 @@ void init()
     {
         if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "reset"))
         {
-            sentByEnt.clear();
+            encoder.get().sentByEnt.clear();
         }
         classesReport();
     });
@@ -1432,6 +1464,7 @@ void init()
     Cmd_AddCommand("vr_net_posewaits",
                    []
     {
+        auto& poseWaits = encoder.get().poseWaits;
         if (Cmd_Argc() > 1)
         {
             poseWaits.slot = Q_atoi(Cmd_Argv(1));

@@ -2455,7 +2455,6 @@ extern "C" void VR_ClientReset(client_t* client)
     qvr::mem::resetConnection(clientNum);
     netmove::serverReset(clientNum);   // (his moves' sequence and bases: a new connection's start again)
     predict::serverReset(clientNum);   // (his queued moves and their clock, B8)
-    netsnap::serverReset(clientNum);   // (and his snapshots: the next whole until he acknowledges one, B7b)
     voicechat::serverReset(clientNum); // (his voice frames and budget, B10v)
     if (const int local = NET_QSocketLocalSeat(client->netconnection); local >= 0)
     {
@@ -3308,7 +3307,7 @@ extern "C" void VR_WriteEntityUpdate(sizebuf_t* msg, edict_t* ent, int bits)
 extern "C" void VR_WriteClientSpawnState(sizebuf_t* msg)
 {
     // (his client cleared its snapshots for this map: the next goes whole, B7b; the counts kept)
-    netsnap::serverReset(static_cast<int>(host_client - svs.clients), true);
+    netsnap::serverResetMap(static_cast<int>(host_client - svs.clients));
     if (vrProtocol())
     {
         worldtext::serverWriteAll(msg);

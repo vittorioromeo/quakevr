@@ -21,7 +21,7 @@ void              serverRecord(int key, const za::U8* data, int len);
 void              serverEnd(sizebuf_t* msg);
 void serverCharge(int bytes);          // the datagram whose snapshot serverEnd wrote: its size, off his rate's bucket
 void serverAck(int slot, za::U32 seq); // QVR_CLC_MOVES's acknowledgement
-void serverReset(int slot, bool keepCounts = false); // a new connection's (or, counts kept, a new map's spawn)
+void serverResetMap(int slot);         // A new map on an existing connection keeps sequence and traffic counters.
 // (B13c) What his client drew a record from: the server times of his kept snapshots made at or before `upTo` that
 // carried record `key` new or changed (his interpolation buffer took a place from each), newest first, at most `most`,
 // back to one without the record (out of his sight: his buffer starts again after it) -> their count; `oldest`: the

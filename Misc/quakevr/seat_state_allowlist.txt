@@ -239,3 +239,7 @@ Quake/vr/vr_playerhit_test.cpp|poseProbe SharedWorld The pose test owns a bot on
 Quake/vr/vr_server.cpp|botLeanTest SharedWorld A temporary pose applied to a bot cannot survive its world.
 Quake/vr/vr_server.cpp|heldBroadcast PerConnection Deferred datagrams follow their recipient and are flushed on snapshot reset.
 Quake/vr/vr_server.cpp|netStats PerConnection Entity traffic and peak sizes follow one connected recipient.
+Quake/vr/vr_netsnap.cpp|serverSlots PerConnection Snapshot bases, interpolation history, acknowledgements and rate buckets belong to the receiving connection.
+Quake/vr/vr_netsnap.cpp|encoder SharedWorld One serial encoder reuses work buffers and counts records by world entity.
+Quake/vr/vr_netsnap.cpp|packet SharedWorld A snapshot under construction references a single world and its current recipient.
+Quake/vr/vr_netsnap.cpp|selftestScratch SharedWorld Console codec tests reuse snapshot buffers while the world is loaded.
