@@ -3927,7 +3927,7 @@ void Host_InitCommands (void)
 	Host_InitSaveThread ();
 	// QVR BEGIN: presentation commands only exist on interactive hosts.
 	if (Host_LocalClient ())
-		Host_LocalClient ()->initCommands ();
+		Host_LocalClient ()->initClient ();
 	// QVR END
 
 	Cmd_AddCommand ("maps", Host_Maps_f); //johnfitz

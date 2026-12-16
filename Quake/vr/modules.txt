@@ -516,7 +516,7 @@ client local vr/vr_stealth
 server authoritative vr/vr_stealth_server
 client local vr/vr_flashlight
 server authoritative vr/vr_flashlight_save
-client local vr/vr_ao_seat_test vr/vr_flycam vr/vr_humstudio vr/vr_inputlag
+client local vr/vr_ao_seat_test vr/vr_flycam vr/vr_humstudio vr/vr_inputlag vr/vr_keyfilter
 server authoritative vr/vr_humstudio_server
 client local vr/vr_weaponwheel
 server authoritative vr/vr_weaponwheel_server

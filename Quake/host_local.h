@@ -7,7 +7,7 @@ typedef struct
 	const struct model_view_s *models;
 	const struct net_driver_s *loopback;
 	int count;
-	void (*initCommands) (void);
+	void (*initClient) (void);
 	void (*resetDemos) (void);
 	qboolean (*confirmQuit) (void);
 	void (*quit) (void);

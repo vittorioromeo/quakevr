@@ -35,7 +35,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "console.h"
 #include "gl_model.h"
 #include "vr/vr_textedit.h"
-#include "input.h"
 #include "host.h"
 #include "filelist.h"
 #include "vr/vr_alloccount.h"
@@ -1062,24 +1061,7 @@ void Sys_Sleep (unsigned long msecs)
 	SDL_Delay (msecs);
 }
 
-void Sys_SendKeyEvents (void)
-{
-	IN_Commands();		//ericw -- allow joysticks to add keys so they can be used to confirm SCR_ModalMessage
-	IN_SendKeyEvents();
-}
-
-void Sys_ActivateKeyFilter (qboolean active)
-{
-}
-
-// QVR BEGIN: file cache, crash report, Android, key filter hooks
-void Sys_KeyFilterStats (qboolean *active, double *maxgap, qboolean reset) // QVR
-{
-	*active = false;
-	*maxgap = 0.0;
-}
-
-// QVR END
+// QVR: client event pumping and keyboard filter moved to vr/vr_keyfilter.cpp.
 void *Sys_LoadLibrary (const char *path)
 {
 	return dlopen (path, RTLD_LAZY);
