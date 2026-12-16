@@ -12774,3 +12774,5 @@ Restored release-tracy after the split by passing the VM identity, function tabl
 - Torso gear: replaced box clips with leather loops, stitched tabs and blackened iron studs using the existing holster skin. One low lighter strap and two flashlight rings use the worn model path and existing attachment poses. Regenerate with Misc/quakevr/make_gear_straps.py.
 
 - Flat Chest Holsters in Advanced Settings > Debug > Tunables adds mirrored position and angle offsets in flat play. Always Show Shoulder Holsters in Movement > Locomotion > Third-Person Camera defaults on while the camera is away from the eyes.
+
+- Water: use the view's world availability for flood lighting, reuse the server particle sender for steam and track the caustics volume's map and flood generations together. Skip drained lightmap-only surfaces when mapping visible leaves, fixing a crash when the last original pool face disappears.

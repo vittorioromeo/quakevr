@@ -1299,7 +1299,12 @@ void gatherFaces(MeshBuild& b)
             area += za::fabs(twice) * 0.5;
             f.group = groupFor(b, static_cast<int>(t->type), f.normal[2], f.poly[0].z, static_cast<int>(faces.size()));
         }
-        faceOfSurface[static_cast<za::SizeT>(i)] = static_cast<int>(faces.size());
+        // Drained surfaces remain lighting templates, but makeFaces omits them. They have
+        // no mesh face for findLeaves to attach visibility to (possibly no faces remain).
+        if (!f.suppressed)
+        {
+            faceOfSurface[static_cast<za::SizeT>(i)] = static_cast<int>(faces.size());
+        }
         faces.pushBack(ZA_MOVE(f));
     }
 }
