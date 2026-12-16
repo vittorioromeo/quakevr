@@ -14,7 +14,7 @@
 
 #include "vr_seat_observations.hpp"
 #include "vr_svstatus.hpp"
-#include "vr_local_motion.hpp"
+#include "vr_local_motion_client.hpp"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
 #include <stdlib.h>
@@ -468,7 +468,6 @@ bool secondaryDown[HAND_COUNT] = {};
 bool primaryDown[HAND_COUNT] = {};
 
 glm::vec2 moveAxes{0.f};
-bool      snapTurnArmed = true;
 
 // Smooth + Teleport (vr_teleport_enabled 2; vr_teleport.cpp; archive/ROUND24.md "Teleport and smooth locomotion together"): the
 // turning stick pushed forward aims a teleport with its hand, back to the middle lands, pulled back cancels. Its left and
@@ -481,7 +480,12 @@ struct TeleportStick
     bool settling{false}; // cancelled: the stick is the teleport's until back in the middle
     bool ran{false};      // routeSticks's walking branch ran this frame
 };
-TeleportStick teleStick;
+struct TurnState
+{
+    TeleportStick teleport;
+    bool          snapTurnArmed{true};
+};
+seat::PerSeat<TurnState, seat::Lifetime::Client, seat::Replication::Local> turnStates{"turning stick"};
 
 // The comfort vignette (vr_comfort_vignette): how much the sticks move and turn you now (0 .. 1, eased), this frame's
 // smooth turn (0 .. 1), and the seconds left of a snap turn's pulse.
@@ -838,7 +842,7 @@ void stickKey(StickKey& k, float value, bool menu)
     }
 }
 
-void turn(float x)
+void turn(float x, bool& snapTurnArmed)
 {
     if (!vr_enable_joystick_turn.value)
     {
@@ -2826,24 +2830,24 @@ void buttonChanged(const InputState& in, int h, const ButtonKeys& b, bool now)
 }
 
 // The turning stick taken from aiming (a menu, a mode, swimming, another Teleport choice): an aim under way cancelled.
-void teleportStickOff()
+void teleportStickOff(const SeatCtx& ctx, TeleportStick& teleStick)
 {
     if (teleStick.aiming)
     {
-        teleport::stickAim(1 - hands::moveHand(), false, true);
+        teleport::stickAim(ctx, 1 - hands::moveHand(), false, true);
     }
     teleStick = TeleportStick{};
 }
 
 // The turning stick `st` of hand `hand` in the game (TeleportStick): true while it is the teleport's (no turning, no
 // +moveup, no walking).
-[[nodiscard]] bool teleportStick(glm::vec2 st, int hand, const localmotion::Sample& motion)
+[[nodiscard]] bool teleportStick(const SeatCtx& ctx, TurnState& state, glm::vec2 st, int hand, const localmotion::Sample& motion)
 {
-    TeleportStick& t = teleStick;
+    TeleportStick& t = state.teleport;
     t.ran            = true;
     if (!teleport::stickMode() || !motion.valid || motion.waterLevel >= 2)
     {
-        teleportStickOff();
+        teleportStickOff(ctx, t);
         t.ran = true;
         return false;
     }
@@ -2867,43 +2871,46 @@ void teleportStickOff()
             }
             return false;
         }
-        t.aiming      = true;
-        t.armed       = false;
-        snapTurnArmed = false;
+        t.aiming            = true;
+        t.armed             = false;
+        state.snapTurnArmed = false;
     }
     if (st.y < -0.5f)
     {
         t.aiming   = false;
         t.settling = true;
-        teleport::stickAim(hand, false, true);
+        teleport::stickAim(ctx, hand, false, true);
         return true;
     }
     if (len < 0.3f)
     {
         t.aiming = false;
-        teleport::stickAim(hand, false, false);
+        teleport::stickAim(ctx, hand, false, false);
         return false;
     }
-    teleport::stickAim(hand, true, false);
+    teleport::stickAim(ctx, hand, true, false);
     return true;
 }
 
-void routeSticksTo(const InputState& in, const HandInput& off, const HandInput& main, bool active);
+void routeSticksTo(const SeatCtx& ctx, TurnState& state, const InputState& in, const HandInput& off, const HandInput& main, bool active);
 
 // The sticks: the menu's keys, a tool's or mode's, or walking and turning.
 void routeSticks(const InputState& in, const HandInput& off, const HandInput& main, bool active)
 {
-    teleStick.ran = false;
-    routeSticksTo(in, off, main, active);
+    const auto ctx       = seat::currentCtx({});
+    auto&      state     = turnStates.get(ctx);
+    auto&      teleStick = state.teleport;
+    teleStick.ran        = false;
+    routeSticksTo(ctx, state, in, off, main, active);
     if (!teleStick.ran)
     {
-        teleportStickOff();
+        teleportStickOff(ctx, teleStick);
         (void)slide::stickGesture(main.stick, false); // (a menu or a tool has the sticks: no slide gesture held)
     }
     slide::frame(); // (vr_slide_test)
 }
 
-void routeSticksTo(const InputState& in, const HandInput& off, const HandInput& main, bool active)
+void routeSticksTo(const SeatCtx& ctx, TurnState& state, const InputState& in, const HandInput& off, const HandInput& main, bool active)
 {
     const bool menu = key_dest != key_game;
     if (menu)
@@ -3014,11 +3021,12 @@ void routeSticksTo(const InputState& in, const HandInput& off, const HandInput& 
         {
             turning.y = 0.f;
         }
-        const auto motion = localmotion::hosted(seat::currentCtx({}).index());
-        const bool aims   = teleportStick(turning, 1 - hands::moveHand(), motion);
+        const auto motion = localmotion::sample(ctx);
+        const bool aims   = teleportStick(ctx, state, turning, 1 - hands::moveHand(), motion);
         // (vr_slide: the turning stick pulled straight down slides, and is then no +movedown and no turn: only on foot
         // out of the water, where +movedown does nothing -- swimming or flying it is +movedown as ever.)
-        const bool onFoot = !motion.valid || (motion.walking && motion.waterLevel < 2);
+        // A remote snapshot reports immersion but has no movetype. Keep land gestures available there.
+        const bool onFoot = !motion.valid || ((motion.walking || !svstatus::local().active) && motion.waterLevel < 2);
         const bool slides = slide::stickGesture(turning, !aims && vr_slide.value != 0.f && onFoot && !flatplay::active());
         // (vrkick2, vr_stick_up: the turning stick flicked straight up on foot kicks (1; 0 nothing, the default since
         // noreloadbtn), and is then no +moveup: on foot out of the water it does nothing -- swimming or flying it is +moveup.)
@@ -3036,7 +3044,7 @@ void routeSticksTo(const InputState& in, const HandInput& off, const HandInput& 
         if (active && !aims && !slides)
         {
             // (vr_debug_stick_turn: a held push for an unworn headset's tests, spacewarp3)
-            turn(za::clamp(turning.x + vr_debug_stick_turn.value, -1.f, 1.f));
+            turn(za::clamp(turning.x + vr_debug_stick_turn.value, -1.f, 1.f), state.snapTurnArmed);
         }
     }
 }

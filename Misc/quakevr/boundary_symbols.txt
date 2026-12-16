@@ -80,7 +80,6 @@ server -> client ?overlayLines@axestick@qvr@@YAXPEBDU?$vec@$02M$0A@@glm@@AEBU34@
 server -> client ?palmPoint@hands@qvr@@YA?AU?$vec@$02M$0A@@glm@@AEBUState@12@H@Z
 server -> client ?panelBoardRead@gadget@qvr@@YAMPEBDMMMMH@Z
 server -> client ?playbackTarget@motion@qvr@@YAHXZ
-server -> client ?playerBox@teleport@qvr@@YAXAEAU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?point@lines@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@MAEBU?$vec@$03M$0A@@4@@Z
 server -> client ?poleWeapon@twohand@qvr@@YA_NH@Z
 server -> client ?printPins@foegrab@qvr@@YAXXZ
@@ -99,7 +98,6 @@ server -> client ?releaseShift@localeffects@qvr@@YA?AU?$vec@$02M$0A@@glm@@HH@Z
 server -> client ?renderedVertices@disarmview@qvr@@YA_NHAEAV?$Vector@U?$vec@$02M$0A@@glm@@@za@@@Z
 server -> client ?replicaBrushes@carveview@qvr@@YAXV?$FunctionRef@$$A6AXPEBDPEBM1HH_N@Z@za@@@Z
 server -> client ?requestJoin@seatobs@qvr@@YAXH_N@Z
-server -> client ?resolve@teleport@qvr@@YA?AUAim@12@AEBU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?revolver@localeffects@qvr@@YA?AU?$vec@$02M$0A@@glm@@HHHH@Z
 server -> client ?rubbleFx@carveview@qvr@@YAXAEAV?$Vector@UIslandBit@carveview@qvr@@@za@@AEBU?$vec@$02N$0A@@glm@@1NIPEBDN@Z
 server -> client ?runningArms@hosted@armrun@qvr@@YA_NH@Z
@@ -108,14 +106,11 @@ server -> client ?scale@physicsview@qvr@@YAMH@Z
 server -> client ?sceneLine@lines@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@0MAEBU?$vec@$03M$0A@@4@1@Z
 server -> client ?seatLimit@seatobs@qvr@@YAHXZ
 server -> client ?selfViewTest_f@portals@qvr@@YAXXZ
-server -> client ?sendForTest@teleport@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@@Z
 server -> client ?settledGeneration@textweaks@qvr@@YAIXZ
 server -> client ?shot_f@portals@qvr@@YAXXZ
-server -> client ?showForTest@teleport@qvr@@YAXAEBUAim@12@H@Z
 server -> client ?signedOn@seatobs@qvr@@YA_NH@Z
 server -> client ?skinned@disarmview@qvr@@YA_NH@Z
 server -> client ?skyFogInfo@ad@qvr@@YAXXZ
-server -> client ?status@teleport@qvr@@YA?AUStatus@12@XZ
 server -> client ?step@modelobs@qvr@@YA_NHMAEAUStep@12@@Z
 server -> client ?stepsOf@detail@flatpress@qvr@@YA?AUElbowSteps@avatar@3@H@Z
 server -> client ?strikeQuery@rigstudio@qvr@@YA?AU?$vec@$02M$0A@@glm@@H@Z

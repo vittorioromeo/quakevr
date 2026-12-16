@@ -2726,11 +2726,9 @@ Quake/vr/vr_input.cpp|playbackCommands 1
 Quake/vr/vr_input.cpp|previous 1
 Quake/vr/vr_input.cpp|primaryDown 1
 Quake/vr/vr_input.cpp|secondaryDown 1
-Quake/vr/vr_input.cpp|snapTurnArmed 1
 Quake/vr/vr_input.cpp|stickDebugFrames 1
 Quake/vr/vr_input.cpp|stickKeys 1
 Quake/vr/vr_input.cpp|stickTest 1
-Quake/vr/vr_input.cpp|teleStick 1
 Quake/vr/vr_inputlag.cpp|@cl 8
 Quake/vr/vr_inputlag.cpp|@cl_entities 2
 Quake/vr/vr_inputlag.cpp|@cls 2
@@ -4050,11 +4048,7 @@ Quake/vr/vr_takes.cpp|test 1
 Quake/vr/vr_takes.cpp|textVerts 1
 Quake/vr/vr_takes.cpp|ui 1
 Quake/vr/vr_takes.cpp|wasReady 1
-Quake/vr/vr_teleport.cpp|@currentCtx 1
-Quake/vr/vr_teleport.cpp|@seat::current 4
-Quake/vr/vr_teleport.cpp|both 1
-Quake/vr/vr_teleport_snaptest.cpp|@qcvm 1
-Quake/vr/vr_teleport_snaptest.cpp|@sv 2
+Quake/vr/vr_teleport.cpp|@seat::current 2
 Quake/vr/vr_temporal.cpp|@cl 2
 Quake/vr/vr_temporal.cpp|@cl_entities 1
 Quake/vr/vr_temporal.cpp|@r_refdef 2
@@ -5681,10 +5675,6 @@ reviewed:Quake/vr/vr_stereo.cpp|portalWarm 1
 reviewed:Quake/vr/vr_stereo.cpp|qcomFoveated 1
 reviewed:Quake/vr/vr_svtickprof.cpp|state 1
 reviewed:Quake/vr/vr_svtickprof.cpp|vr_svprof_on 1
-reviewed:Quake/vr/vr_teleport.cpp|forced 1
-reviewed:Quake/vr/vr_teleport.cpp|forcedAt 1
-reviewed:Quake/vr/vr_teleport.cpp|showFrames 1
-reviewed:Quake/vr/vr_teleport_snaptest.cpp|snap 1
 reviewed:Quake/vr/vr_texstudio_window.cpp|win 1
 reviewed:Quake/vr/vr_text3d.cpp|boardIcons 1
 reviewed:Quake/vr/vr_text3d.cpp|imageBoardCount 1

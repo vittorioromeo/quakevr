@@ -47,6 +47,7 @@
 #include "vr_lines.hpp"
 #include "vr_main.hpp"
 #include "vr_local_motion_client.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace_client.hpp"
@@ -85,13 +86,6 @@ struct Gesture
     return seat::part<Gesture>(seat::current(), seat::Part::Teleport);
 }
 
-// seat-shared: vr_teleport_snap_test's (the headset's): a landing sent with the next move as if released (sendForTest)
-bool forced{false};
-// seat-shared: vr_teleport_snap_test's (the headset's): ... where
-glm::vec3 forcedAt{0.f};
-// seat-shared: vr_teleport_snap_test's (the headset's): lastAim drawn this many more moves (showForTest)
-int showFrames{0};
-
 constexpr float floorNormal   = 0.75f; // a floor or a gentle slope
 constexpr float aimHalfHeight = 12.f; // the aimed box's feet this far under the aim's line (its height is the player's)
 constexpr float snapStep      = 12.f; // the snap's search: rings this far apart
@@ -127,13 +121,13 @@ void teleportUp_f()
 
 // Smooth + Teleport's rule: from the ground only (this machine's server's player, or a remote client's own as his
 // server sends it: B3d; VR_ClientTeleport checks again).
-[[nodiscard]] bool standing()
+[[nodiscard]] bool standing(const SeatCtx& ctx)
 {
     if (climb::holding(HAND_OFF) || climb::holding(HAND_MAIN))
     {
         return false;
     }
-    const auto player = localmotion::sample(seat::currentCtx({}));
+    const auto player = localmotion::sample(ctx);
     return player.onGround && player.waterLevel < 2;
 }
 
@@ -171,10 +165,11 @@ void teleportUp_f()
 // `spot` (his origin there; facing as he does: a teleport keeps his yaw), see-through in `tint`, its faces turned away
 // from the eyes left out and its outline stronger (a ghost's rim); a cylinder fading upwards where no body is posed.
 // A ring on the floor under it either way.
-void drawGhost(const hands::State& s, const glm::vec3& spot, const glm::vec4& tint)
+void drawGhost(const hands::State& s, const Aim& aim, const glm::vec4& tint)
 {
-    glm::vec3 lo, hi;
-    playerBox(lo, hi);
+    const auto&     spot = aim.spot;
+    const auto&     lo   = aim.mins;
+    const auto&     hi   = aim.maxs;
     const glm::vec3 feet = spot + glm::vec3{0.f, 0.f, lo.z};
     GhostScratch&   g    = ghostScratch;
     if (avatar::posedMesh(g.verts, g.tris, g.parts, true) && g.tris.size() >= 3 && !g.verts.empty())
@@ -265,8 +260,7 @@ void drawAim(const hands::State& s, const Aim& aim, int hand)
                                                               : glm::vec4{1.f, 0.f, 0.f, 0.5f};
     const glm::vec4 faded{color.r, color.g, color.b, 0.f};
 
-    glm::vec3 lo, hi;
-    playerBox(lo, hi);
+    const auto&     lo       = aim.mins;
     const glm::vec3 start    = s.pos[hand];
     const glm::vec3 feet     = aim.spot + glm::vec3{0.f, 0.f, lo.z};
     const glm::vec3 fadedEnd = glm::mix(start, feet, 0.15f);
@@ -274,7 +268,7 @@ void drawAim(const hands::State& s, const Aim& aim, int hand)
     lines::line(fadedEnd, feet, 0.6f, color, color);
     if (aim.struck)
     {
-        drawGhost(s, aim.spot, color);
+        drawGhost(s, aim, color);
     }
 }
 
@@ -301,351 +295,355 @@ struct BothTest
     glm::vec3      aimed{0.f};
     char           saved[4][32]{}; // vr_teleport_enabled, vr_snap_turn, vr_stick_swap, vr_enable_joystick_turn
 };
-BothTest both;
 
 cvar_t* const bothCvars[4] = {&vr_teleport_enabled, &vr_snap_turn, &vr_stick_swap, &vr_enable_joystick_turn};
 
-void bothCheck(bool ok, const char* what)
+struct BothRun
 {
-    if (both.tally.check(ok, "teleport both", what))
+    BothTest&           both;
+    const Gesture&      g;
+    const SeatCtx&      ctx;
+    const hands::State& handsState;
+    void                bothCheck(bool ok, const char* what)
     {
-        Con_Printf("teleport both: ok %s\n", what);
-    }
-}
-
-[[nodiscard]] glm::vec3 bothOrigin(const localmotion::Sample* p)
-{
-    return {p->origin[0], p->origin[1], p->origin[2]};
-}
-
-[[nodiscard]] float bothSpeed(const localmotion::Sample* p)
-{
-    return glm::length(glm::vec2{p->velocity[0], p->velocity[1]});
-}
-
-[[nodiscard]] float bothFlat(glm::vec3 a, glm::vec3 b)
-{
-    return glm::length(glm::vec2{a.x - b.x, a.y - b.y});
-}
-
-[[nodiscard]] float bothYaw()
-{
-    return hands::current().headAngles.y;
-}
-
-[[nodiscard]] bool bothGrounded(const localmotion::Sample* p)
-{
-    return p->onGround;
-}
-
-// Back to vrtesthall's open floor facing its 640 free units (unless "here").
-void bothPlace(localmotion::Sample* p)
-{
-    if (!both.here)
-    {
-        teleportfixture::place(0);
-        *p = localmotion::hosted(0);
-    }
-}
-
-void bothNext(const localmotion::Sample* p, const char* commands)
-{
-    both.phase++;
-    both.frames = 0;
-    both.mark   = bothOrigin(p);
-    both.yaw    = bothYaw();
-    both.speed  = bothSpeed(p);
-    both.sentAt = gesture().sent;
-    if (commands)
-    {
-        Cbuf_AddText(commands);
-    }
-}
-
-void bothFinish()
-{
-    for (int i = 0; i < 4; i++)
-    {
-        Cvar_SetQuick(bothCvars[i], both.saved[i]);
-    }
-    Cbuf_AddText("-teleport; -jump; vr_mock_stick main 0 0; vr_mock_stick off 0 0; vr_mock_hand main; vr_mock_hand off\n");
-    both.tally.verdict("teleport both");
-    both.active = false;
-}
-
-void bothTimeout(const char* what)
-{
-    bothCheck(false, va("timed out: %s", what));
-    bothFinish();
-}
-
-// Phases: each waits on its condition (the player, an aim, a landing) or a counted span the logic needs (a walk's
-// frames, a settle), and gives up after bothPhaseFrames.
-void bothTick()
-{
-    auto  sample = localmotion::hosted(0); // bothTick tests seat 0 only
-    auto* p      = sample.valid ? &sample : nullptr;
-    if (!p)
-    {
-        if (++both.frames > bothPhaseFrames)
+        if (both.tally.check(ok, "teleport both", what))
         {
-            bothTimeout("no player");
+            Con_Printf("teleport both: ok %s\n", what);
         }
-        return;
     }
-    both.frames++;
-    const float moved  = bothFlat(bothOrigin(p), both.mark);
-    const float turned = za::fabs(geom::yawDelta(bothYaw(), both.yaw));
-    const bool  aiming = gesture().wasHeld;
-    if (aiming)
+
+    [[nodiscard]] glm::vec3 bothOrigin(const localmotion::Sample* p)
     {
-        both.aimed = gesture().impact; // (the last aim's spot: where a release sends the player)
+        return {p->origin[0], p->origin[1], p->origin[2]};
     }
-    switch (both.phase)
+
+    [[nodiscard]] float bothSpeed(const localmotion::Sample* p)
     {
-        case 0: // place the player, the hands pointing down ahead
-            if (!bothGrounded(p) || !vrActive())
+        return glm::length(glm::vec2{p->velocity[0], p->velocity[1]});
+    }
+
+    [[nodiscard]] float bothFlat(glm::vec3 a, glm::vec3 b)
+    {
+        return glm::length(glm::vec2{a.x - b.x, a.y - b.y});
+    }
+
+    [[nodiscard]] float bothYaw()
+    {
+        return handsState.headAngles.y;
+    }
+
+    [[nodiscard]] bool bothGrounded(const localmotion::Sample* p)
+    {
+        return p->onGround;
+    }
+
+    // Back to vrtesthall's open floor facing its 640 free units (unless "here").
+    void bothPlace(localmotion::Sample* p)
+    {
+        if (!both.here)
+        {
+            teleportfixture::place(ctx.index(), {0.f, -288.f, 25.f}, 90.f, true);
+            *p = localmotion::hosted(ctx.index());
+        }
+    }
+
+    void bothNext(const localmotion::Sample* p, const char* commands)
+    {
+        both.phase++;
+        both.frames = 0;
+        both.mark   = bothOrigin(p);
+        both.yaw    = bothYaw();
+        both.speed  = bothSpeed(p);
+        both.sentAt = g.sent;
+        if (commands)
+        {
+            Cbuf_AddText(commands);
+        }
+    }
+
+    void bothFinish()
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            Cvar_SetQuick(bothCvars[i], both.saved[i]);
+        }
+        Cbuf_AddText(
+            "-teleport; -jump; vr_mock_stick main 0 0; vr_mock_stick off 0 0; vr_mock_hand main; vr_mock_hand off\n");
+        both.tally.verdict("teleport both");
+        both.active = false;
+    }
+
+    void bothTimeout(const char* what)
+    {
+        bothCheck(false, va("timed out: %s", what));
+        bothFinish();
+    }
+
+    // Phases: each waits on its condition (the player, an aim, a landing) or a counted span the logic needs (a walk's
+    // frames, a settle), and gives up after bothPhaseFrames.
+    void bothTick()
+    {
+        auto  sample = localmotion::hosted(ctx.index()); // bothTick tests seat 0 only
+        auto* p      = sample.valid ? &sample : nullptr;
+        if (!p)
+        {
+            if (++both.frames > bothPhaseFrames)
             {
-                break;
+                bothTimeout("no player");
             }
-            Cvar_SetQuick(&vr_teleport_enabled, "2");
-            Cvar_SetQuick(&vr_snap_turn, "45");
-            Cvar_SetQuick(&vr_stick_swap, "0");
-            Cvar_SetQuick(&vr_enable_joystick_turn, "1");
-            bothPlace(p);
-            bothNext(p,
-                     "vr_mock_stick main 0 0; vr_mock_stick off 0 0; vr_mock_hand main 0.2 1.1 -0.3 60 0 0; "
-                     "vr_mock_hand off -0.2 1.1 -0.3 60 0 0\n");
             return;
-        case 1: // settled (the place and the turn taken, on the ground): walk with the moving stick
-            if (both.frames < 24 || !bothGrounded(p))
-            {
-                break;
-            }
-            bothNext(p, "vr_mock_stick off 0 1\n");
-            return;
-        case 2: // half a second's walk: moved, no aim, no teleport, no turn
-            if (both.frames < 36)
-            {
+        }
+        both.frames++;
+        const float moved  = bothFlat(bothOrigin(p), both.mark);
+        const float turned = za::fabs(geom::yawDelta(bothYaw(), both.yaw));
+        const bool  aiming = g.wasHeld;
+        if (aiming)
+        {
+            both.aimed = g.impact; // (the last aim's spot: where a release sends the player)
+        }
+        switch (both.phase)
+        {
+            case 0: // place the player, the hands pointing down ahead
+                if (!bothGrounded(p) || !vrActive())
+                {
+                    break;
+                }
+                Cvar_SetQuick(&vr_teleport_enabled, "2");
+                Cvar_SetQuick(&vr_snap_turn, "45");
+                Cvar_SetQuick(&vr_stick_swap, "0");
+                Cvar_SetQuick(&vr_enable_joystick_turn, "1");
+                bothPlace(p);
+                bothNext(p,
+                         "vr_mock_stick main 0 0; vr_mock_stick off 0 0; vr_mock_hand main 0.2 1.1 -0.3 60 0 0; "
+                         "vr_mock_hand off -0.2 1.1 -0.3 60 0 0\n");
+                return;
+            case 1: // settled (the place and the turn taken, on the ground): walk with the moving stick
+                if (both.frames < 24 || !bothGrounded(p))
+                {
+                    break;
+                }
+                bothNext(p, "vr_mock_stick off 0 1\n");
+                return;
+            case 2: // half a second's walk: moved, no aim, no teleport, no turn
+                if (both.frames < 36)
+                {
+                    if (aiming)
+                    {
+                        bothCheck(false, va("walking aims nothing (frame %d)", both.frames));
+                    }
+                    break;
+                }
+                bothCheck(moved > 48.f && g.sent == both.sentAt && turned < 0.5f,
+                          va("the moving stick walks: %.0f units, %d teleports, turned %.1f", moved, g.sent - both.sentAt, turned));
+                bothNext(p, "vr_mock_stick main 0 1\n"); // (still walking: the aim begins at a run)
+                return;
+            case 3: // the turning stick forward: aiming, onto a valid spot
+                if (!aiming || !g.impactValid)
+                {
+                    break;
+                }
+                bothNext(p, nullptr);
+                return;
+            case 4: // eight frames' aim, the moving stick still pushed: slowing (not walking), not turning, no +moveup
+                if ((ctx.seat().input.up.state & 1) != 0)
+                {
+                    bothCheck(false, "the aim is no +moveup");
+                    bothFinish();
+                    return;
+                }
+                if (both.frames < 8)
+                {
+                    break;
+                }
+                bothCheck(aiming && turned < 0.5f && bothSpeed(p) < both.speed - 10.f,
+                          va("aiming: no turn (%.1f), no walk (speed %.0f -> %.0f)", turned, both.speed, bothSpeed(p)));
+                bothNext(p, "vr_mock_stick main 0 0; vr_mock_stick off 0 0\n");
+                both.speed = bothSpeed(p);
+                return;
+            case 5: // let go: the landing, on the aimed spot, standing still
+                if (g.sent == both.sentAt || glm::distance(bothOrigin(p), both.aimed) > 1.f)
+                {
+                    break;
+                }
+                bothCheck(g.sent == both.sentAt + 1 && moved > 48.f && glm::distance(bothOrigin(p), both.aimed) < 1.f &&
+                              bothSpeed(p) < 1.f && turned < 0.5f,
+                          va("jumped %.0f units, landed %.1f from the aimed spot, speed %.0f before -> %.1f, turned %.1f",
+                             moved,
+                             glm::distance(bothOrigin(p), both.aimed),
+                             both.speed,
+                             bothSpeed(p),
+                             turned));
+                bothNext(p, nullptr);
+                return;
+            case 6: // settle, then aim again
+                if (both.frames < 12)
+                {
+                    break;
+                }
+                bothNext(p, "vr_mock_stick main 0 1\n");
+                return;
+            case 7: // aiming: pull back to cancel
+                if (!aiming)
+                {
+                    break;
+                }
+                bothNext(p, "vr_mock_stick main 0 -1\n");
+                return;
+            case 8: // the aim ended: back to the middle
                 if (aiming)
                 {
-                    bothCheck(false, va("walking aims nothing (frame %d)", both.frames));
+                    break;
                 }
-                break;
-            }
-            bothCheck(moved > 48.f && gesture().sent == both.sentAt && turned < 0.5f,
-                      va("the moving stick walks: %.0f units, %d teleports, turned %.1f",
-                         moved,
-                         gesture().sent - both.sentAt,
-                         turned));
-            bothNext(p, "vr_mock_stick main 0 1\n"); // (still walking: the aim begins at a run)
-            return;
-        case 3: // the turning stick forward: aiming, onto a valid spot
-            if (!aiming || !gesture().impactValid)
-            {
-                break;
-            }
-            bothNext(p, nullptr);
-            return;
-        case 4: // eight frames' aim, the moving stick still pushed: slowing (not walking), not turning, no +moveup
-            if ((seat::current().input.up.state & 1) != 0)
-            {
-                bothCheck(false, "the aim is no +moveup");
+                bothNext(p, "vr_mock_stick main 0 0\n");
+                return;
+            case 9: // a dozen frames: no teleport, no turn
+                if (both.frames < 12)
+                {
+                    break;
+                }
+                bothCheck(g.sent == both.sentAt && turned < 0.5f && moved < 1.f,
+                          va("pulled back cancels: %d teleports, turned %.1f, moved %.1f", g.sent - both.sentAt, turned, moved));
+                bothNext(p, "vr_mock_stick main 1 0\n");
+                return;
+            case 10: // the turning stick's right: a 45-degree snap, no aim
+                if (turned < 1.f && both.frames < 12)
+                {
+                    break;
+                }
+                bothCheck(za::fabs(turned - 45.f) < 1.f && !aiming && g.sent == both.sentAt,
+                          va("left and right still snap-turn: %.1f degrees, aiming %d", turned, aiming ? 1 : 0));
+                bothNext(p, "vr_mock_stick main 0 0\n");
+                return;
+            case 11: // settle, then jump
+                if (both.frames < 12)
+                {
+                    break;
+                }
+                bothNext(p, "+jump\n");
+                return;
+            case 12: // in the air: aim
+                if (bothGrounded(p))
+                {
+                    break;
+                }
+                bothNext(p, "-jump; vr_mock_stick main 0 1\n");
+                return;
+            case 13: // aiming in the air: red; let go while still in the air
+                if (!aiming)
+                {
+                    break;
+                }
+                bothCheck(!g.impactValid && !bothGrounded(p),
+                          va("in the air the aim is red (valid %d)", g.impactValid ? 1 : 0));
+                bothNext(p, "vr_mock_stick main 0 0\n");
+                return;
+            case 14: // landed by falling, a few frames on: no teleport
+                if (!bothGrounded(p) || both.frames < 4)
+                {
+                    break;
+                }
+                bothCheck(g.sent == both.sentAt, va("no teleport from the air: %d sent", g.sent - both.sentAt));
+                Cvar_SetQuick(&vr_teleport_enabled, "1");
+                bothPlace(p);
+                bothNext(p, "vr_mock_stick main 0 1\n");
+                return;
+            case 15: // Teleport 1 (unchanged): the turning stick's forward is +moveup, no aim
+                if (both.frames < 8)
+                {
+                    break;
+                }
+                bothCheck(!aiming && (ctx.seat().input.up.state & 1) != 0,
+                          va("Teleport 1: the stick's forward is +moveup, aiming %d", aiming ? 1 : 0));
+                bothNext(p, "vr_mock_stick main 0 0; +teleport\n");
+                return;
+            case 16: // ... and +teleport aims with the off hand
+                if (!aiming || !g.impactValid)
+                {
+                    break;
+                }
+                bothCheck(g.aimHand == HAND_OFF, "Teleport 1: +teleport aims with the off hand");
+                bothNext(p, "-teleport\n");
+                return;
+            case 17:
+                if (g.sent == both.sentAt || glm::distance(bothOrigin(p), both.aimed) > 1.f)
+                {
+                    break;
+                }
+                bothCheck(true, "Teleport 1: +teleport lands");
+                Cvar_SetQuick(&vr_teleport_enabled, "0");
+                bothNext(p, "+teleport; vr_mock_stick main 0 1\n");
+                return;
+            case 18: // Teleport 0: neither aims
+                if (both.frames < 12)
+                {
+                    break;
+                }
+                bothCheck(!aiming && g.sent == both.sentAt, "Teleport 0: neither +teleport nor the stick aims");
+                Cvar_SetQuick(&vr_teleport_enabled, "2");
+                Cvar_SetQuick(&vr_stick_swap, "1");
+                bothPlace(p);
+                bothNext(p, "-teleport; vr_mock_stick main 0 0\n");
+                return;
+            case 19: // the sticks swapped (vr_stick_swap 1): the off hand's stick aims
+                if (both.frames < 12)
+                {
+                    break;
+                }
+                bothNext(p, "vr_mock_stick off 0 1\n");
+                return;
+            case 20:
+                if (!aiming || !g.impactValid)
+                {
+                    break;
+                }
+                bothCheck(g.aimHand == HAND_OFF, "sticks swapped: the off hand's stick aims with the off hand");
+                bothNext(p, "vr_mock_stick off 0 0\n");
+                return;
+            case 21:
+                if (g.sent == both.sentAt || glm::distance(bothOrigin(p), both.aimed) > 1.f)
+                {
+                    break;
+                }
+                bothCheck(bothSpeed(p) < 1.f, "sticks swapped: lands");
+                bothNext(p, "vr_mock_stick main 0 1\n");
+                return;
+            case 22: // ... and the main hand's walks
+                if (both.frames < 36)
+                {
+                    if (aiming)
+                    {
+                        bothCheck(false, va("sticks swapped: walking aims nothing (frame %d)", both.frames));
+                    }
+                    break;
+                }
+                bothCheck(moved > 48.f && g.sent == both.sentAt,
+                          va("sticks swapped: the main hand's stick walks: %.0f units, %d teleports",
+                             moved,
+                             g.sent - both.sentAt));
                 bothFinish();
                 return;
-            }
-            if (both.frames < 8)
-            {
-                break;
-            }
-            bothCheck(aiming && turned < 0.5f && bothSpeed(p) < both.speed - 10.f,
-                      va("aiming: no turn (%.1f), no walk (speed %.0f -> %.0f)", turned, both.speed, bothSpeed(p)));
-            bothNext(p, "vr_mock_stick main 0 0; vr_mock_stick off 0 0\n");
-            both.speed = bothSpeed(p);
-            return;
-        case 5: // let go: the landing, on the aimed spot, standing still
-            if (gesture().sent == both.sentAt || glm::distance(bothOrigin(p), both.aimed) > 1.f)
-            {
-                break;
-            }
-            bothCheck(gesture().sent == both.sentAt + 1 && moved > 48.f &&
-                          glm::distance(bothOrigin(p), both.aimed) < 1.f && bothSpeed(p) < 1.f && turned < 0.5f,
-                      va("jumped %.0f units, landed %.1f from the aimed spot, speed %.0f before -> %.1f, turned %.1f",
-                         moved,
-                         glm::distance(bothOrigin(p), both.aimed),
-                         both.speed,
-                         bothSpeed(p),
-                         turned));
-            bothNext(p, nullptr);
-            return;
-        case 6: // settle, then aim again
-            if (both.frames < 12)
-            {
-                break;
-            }
-            bothNext(p, "vr_mock_stick main 0 1\n");
-            return;
-        case 7: // aiming: pull back to cancel
-            if (!aiming)
-            {
-                break;
-            }
-            bothNext(p, "vr_mock_stick main 0 -1\n");
-            return;
-        case 8: // the aim ended: back to the middle
-            if (aiming)
-            {
-                break;
-            }
-            bothNext(p, "vr_mock_stick main 0 0\n");
-            return;
-        case 9: // a dozen frames: no teleport, no turn
-            if (both.frames < 12)
-            {
-                break;
-            }
-            bothCheck(gesture().sent == both.sentAt && turned < 0.5f && moved < 1.f,
-                      va("pulled back cancels: %d teleports, turned %.1f, moved %.1f",
-                         gesture().sent - both.sentAt,
-                         turned,
-                         moved));
-            bothNext(p, "vr_mock_stick main 1 0\n");
-            return;
-        case 10: // the turning stick's right: a 45-degree snap, no aim
-            if (turned < 1.f && both.frames < 12)
-            {
-                break;
-            }
-            bothCheck(za::fabs(turned - 45.f) < 1.f && !aiming && gesture().sent == both.sentAt,
-                      va("left and right still snap-turn: %.1f degrees, aiming %d", turned, aiming ? 1 : 0));
-            bothNext(p, "vr_mock_stick main 0 0\n");
-            return;
-        case 11: // settle, then jump
-            if (both.frames < 12)
-            {
-                break;
-            }
-            bothNext(p, "+jump\n");
-            return;
-        case 12: // in the air: aim
-            if (bothGrounded(p))
-            {
-                break;
-            }
-            bothNext(p, "-jump; vr_mock_stick main 0 1\n");
-            return;
-        case 13: // aiming in the air: red; let go while still in the air
-            if (!aiming)
-            {
-                break;
-            }
-            bothCheck(!gesture().impactValid && !bothGrounded(p),
-                      va("in the air the aim is red (valid %d)", gesture().impactValid ? 1 : 0));
-            bothNext(p, "vr_mock_stick main 0 0\n");
-            return;
-        case 14: // landed by falling, a few frames on: no teleport
-            if (!bothGrounded(p) || both.frames < 4)
-            {
-                break;
-            }
-            bothCheck(gesture().sent == both.sentAt, va("no teleport from the air: %d sent", gesture().sent - both.sentAt));
-            Cvar_SetQuick(&vr_teleport_enabled, "1");
-            bothPlace(p);
-            bothNext(p, "vr_mock_stick main 0 1\n");
-            return;
-        case 15: // Teleport 1 (unchanged): the turning stick's forward is +moveup, no aim
-            if (both.frames < 8)
-            {
-                break;
-            }
-            bothCheck(!aiming && (seat::current().input.up.state & 1) != 0,
-                      va("Teleport 1: the stick's forward is +moveup, aiming %d", aiming ? 1 : 0));
-            bothNext(p, "vr_mock_stick main 0 0; +teleport\n");
-            return;
-        case 16: // ... and +teleport aims with the off hand
-            if (!aiming || !gesture().impactValid)
-            {
-                break;
-            }
-            bothCheck(gesture().aimHand == HAND_OFF, "Teleport 1: +teleport aims with the off hand");
-            bothNext(p, "-teleport\n");
-            return;
-        case 17:
-            if (gesture().sent == both.sentAt || glm::distance(bothOrigin(p), both.aimed) > 1.f)
-            {
-                break;
-            }
-            bothCheck(true, "Teleport 1: +teleport lands");
-            Cvar_SetQuick(&vr_teleport_enabled, "0");
-            bothNext(p, "+teleport; vr_mock_stick main 0 1\n");
-            return;
-        case 18: // Teleport 0: neither aims
-            if (both.frames < 12)
-            {
-                break;
-            }
-            bothCheck(!aiming && gesture().sent == both.sentAt, "Teleport 0: neither +teleport nor the stick aims");
-            Cvar_SetQuick(&vr_teleport_enabled, "2");
-            Cvar_SetQuick(&vr_stick_swap, "1");
-            bothPlace(p);
-            bothNext(p, "-teleport; vr_mock_stick main 0 0\n");
-            return;
-        case 19: // the sticks swapped (vr_stick_swap 1): the off hand's stick aims
-            if (both.frames < 12)
-            {
-                break;
-            }
-            bothNext(p, "vr_mock_stick off 0 1\n");
-            return;
-        case 20:
-            if (!aiming || !gesture().impactValid)
-            {
-                break;
-            }
-            bothCheck(gesture().aimHand == HAND_OFF, "sticks swapped: the off hand's stick aims with the off hand");
-            bothNext(p, "vr_mock_stick off 0 0\n");
-            return;
-        case 21:
-            if (gesture().sent == both.sentAt || glm::distance(bothOrigin(p), both.aimed) > 1.f)
-            {
-                break;
-            }
-            bothCheck(bothSpeed(p) < 1.f, "sticks swapped: lands");
-            bothNext(p, "vr_mock_stick main 0 1\n");
-            return;
-        case 22: // ... and the main hand's walks
-            if (both.frames < 36)
-            {
-                if (aiming)
-                {
-                    bothCheck(false, va("sticks swapped: walking aims nothing (frame %d)", both.frames));
-                }
-                break;
-            }
-            bothCheck(moved > 48.f && gesture().sent == both.sentAt,
-                      va("sticks swapped: the main hand's stick walks: %.0f units, %d teleports",
-                         moved,
-                         gesture().sent - both.sentAt));
-            bothFinish();
-            return;
-        default:
-            bothFinish();
-            return;
+            default:
+                bothFinish();
+                return;
+        }
+        if (both.frames > bothPhaseFrames)
+        {
+            bothTimeout(va("phase %d (teleports %d, moved %.0f, aiming %d, valid %d, on the ground %d)",
+                           both.phase,
+                           g.sent - both.sentAt,
+                           moved,
+                           aiming ? 1 : 0,
+                           g.impactValid ? 1 : 0,
+                           bothGrounded(p) ? 1 : 0));
+        }
     }
-    if (both.frames > bothPhaseFrames)
-    {
-        bothTimeout(va("phase %d (teleports %d, moved %.0f, aiming %d, valid %d, on the ground %d)",
-                       both.phase,
-                       gesture().sent - both.sentAt,
-                       moved,
-                       aiming ? 1 : 0,
-                       gesture().impactValid ? 1 : 0,
-                       bothGrounded(p) ? 1 : 0));
-    }
-}
+};
 
 void bothTest_f()
 {
+    if (Cmd_LocalSeat() != 0)
+        return; // Exercises the primary headset and its mock sticks.
+    auto& both = seat::part<BothTest>(seat::current(), seat::Part::TeleportBoth);
     if (both.active)
     {
         Con_Printf("teleport both: already running\n");
@@ -678,11 +676,11 @@ Status status()
     return {g.wasHeld, g.impactValid, g.impact, g.sent, g.lastAim.landing == Landing::Snapped};
 }
 
-void playerBox(glm::vec3& lo, glm::vec3& hi)
+void playerBox(int seat, glm::vec3& lo, glm::vec3& hi)
 {
     lo                = {-16.f, -16.f, -24.f};
     hi                = {16.f, 16.f, 32.f};
-    const auto player = localmotion::hosted(CL_SeatIndex());
+    const auto player = localmotion::hosted(seat);
     if (player.valid && player.maxs.x - player.mins.x == 32.f && player.maxs.y - player.mins.y == 32.f)
     {
         lo = player.mins;
@@ -690,11 +688,12 @@ void playerBox(glm::vec3& lo, glm::vec3& hi)
     }
 }
 
-Aim resolve(const glm::vec3& start, const glm::vec3& end)
+Aim resolve(int seat, const glm::vec3& start, const glm::vec3& end)
 {
-    Aim       aim;
-    glm::vec3 lo, hi;
-    playerBox(lo, hi);
+    Aim aim;
+    playerBox(seat, aim.mins, aim.maxs);
+    const auto& lo = aim.mins;
+    const auto& hi = aim.maxs;
     // The aimed box: the player's width (32 wide: his own narrowed box hosting, vr_hull.hpp moveBox) and height (Quake's
     // hull's, or his crouched box's, from its feet), its feet aimHalfHeight under the line: where it stops, his box fits.
     const auto found = worldtrace::move(start, {lo.x, lo.y, -aimHalfHeight}, {hi.x, hi.y, aimHalfHeight}, end, MOVE_NORMAL);
@@ -778,26 +777,14 @@ Aim resolve(const glm::vec3& start, const glm::vec3& end)
     return aim;
 }
 
-void sendForTest(const glm::vec3& target)
-{
-    forced   = true;
-    forcedAt = target;
-}
-
-void showForTest(const Aim& aim, int frames)
-{
-    gesture().lastAim = aim;
-    showFrames        = frames;
-}
-
 bool stickMode()
 {
     return mode() == 2;
 }
 
-void stickAim(int hand, bool on, bool cancel)
+void stickAim(const SeatCtx& ctx, int hand, bool on, bool cancel)
 {
-    Gesture& g  = gesture();
+    Gesture& g  = seat::part<Gesture>(ctx.mutableSeat(), seat::Part::Teleport);
     g.stickHeld = on && !cancel;
     g.stickHand = hand;
     if (cancel)
@@ -806,29 +793,21 @@ void stickAim(int hand, bool on, bool cancel)
     }
 }
 
-bool update(const hands::State& s, glm::vec3& target)
+bool update(const SeatCtx& ctx, const hands::State& s, glm::vec3& target)
 {
-    Gesture& g = gesture();
-    if (seat::current().index == 0) // (the tests play seat 1)
+    Gesture& g = seat::part<Gesture>(ctx.mutableSeat(), seat::Part::Teleport);
+    if (auto* both = seat::partIfMade<BothTest>(ctx.mutableSeat(), seat::Part::TeleportBoth); both && both->active)
+        BothRun{*both, g, ctx, s}.bothTick();
+    switch (snapTestTick(ctx, vrActive(), s.valid, g.lastAim, target))
     {
-        if (both.active)
-        {
-            bothTick();
-        }
-        snapTestTick(CL_SeatIndex(), vrActive());
-        if (showFrames > 0 && s.valid)
-        {
-            showFrames--;
+        case SnapAction::Show:
             drawAim(s, g.lastAim, HAND_OFF);
             return false;
-        }
-        if (forced)
-        {
-            forced = false;
-            target = forcedAt;
-            g.sent++;
+        case SnapAction::Send:
+            ++g.sent;
             return true;
-        }
+        case SnapAction::None:
+            break;
     }
 
     const bool button = g.held && mode() != 0;
@@ -842,9 +821,11 @@ bool update(const hands::State& s, glm::vec3& target)
     bool release = false;
     if (aiming)
     {
-        g.lastAim = resolve(s.playerOrigin, s.pos[g.aimHand] + hands::forward(s.rot[g.aimHand]) * vr_teleport_range.value);
+        g.lastAim     = resolve(ctx.index(),
+                                s.playerOrigin,
+                                s.pos[g.aimHand] + hands::forward(s.rot[g.aimHand]) * vr_teleport_range.value);
         g.impact      = g.lastAim.spot;
-        g.impactValid = g.lastAim.landing != Landing::None && (!stickMode() || standing());
+        g.impactValid = g.lastAim.landing != Landing::None && (!stickMode() || standing(ctx));
         if (!g.impactValid)
         {
             g.lastAim.landing = Landing::None; // (red: not from the air in Smooth + Teleport)

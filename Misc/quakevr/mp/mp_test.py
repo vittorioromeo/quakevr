@@ -5006,6 +5006,23 @@ def teleport_own(s):
             same(r[names[0]]["value"], 300) and same(r[names[1]]["value"], 2), repr(r))
     srv.cmd("developer 1")  # (the server's "teleport: ..." lines)
 
+    # Exercise the actual turning stick too. +teleport bypasses the stick's movement sample.
+    def stick_report(y, aiming):
+        b.cmd("vr_mock_stick main 0 %d" % y)
+        for _ in range(20):
+            report = next((line for line in status(b) if line.startswith("mp_teleport:")), "")
+            if "aiming=%d" % aiming in report:
+                break
+        return report
+
+    stick_report(0, 0)
+    held = stick_report(1, 1)
+    cancelled = stick_report(-1, 0)
+    stick_report(0, 0)
+    s.check("B can aim with the turning stick and cancel without sending a teleport",
+            "aiming=1" in held and "aiming=0" in cancelled and "sent=0" in cancelled,
+            repr((held, cancelled)))
+
     def let_go(mode, start, stop, axis):
         """B aims in `mode`, `start`s moving and lets go once the server has him 6 units on (`axis` 2: up) -> (the
         server's lines of the teleport, B's origin before, his aim)."""

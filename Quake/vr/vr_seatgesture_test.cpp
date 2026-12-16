@@ -142,7 +142,8 @@ void go(const Step s)
     {
         return false;
     }
-    const teleport::Aim a = teleport::resolve(hs.playerOrigin,
+    const teleport::Aim a = teleport::resolve(s,
+                                              hs.playerOrigin,
                                               hs.pos[HAND_OFF] + hands::forward(hs.rot[HAND_OFF]) * vr_teleport_range.value);
     spot = a.spot;
     return a.landing != teleport::Landing::None;
