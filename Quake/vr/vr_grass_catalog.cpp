@@ -1,4 +1,5 @@
 // Shared texture-name overrides. Grout mask pixels and relief images stay on the client.
+#include "vr_alloccount.h"
 #include "vr_grassmarks.hpp"
 #include "vr_process.hpp"
 #include "q_types.h"
@@ -111,7 +112,7 @@ void loadMarks()
         }
         marks.entries.pushBack(e);
     });
-    free(data);
+    VR_HeapFree(data);
     Con_DPrintf("grass: %d texture marks from %s\n", static_cast<int>(marks.entries.size()), marksName());
 }
 

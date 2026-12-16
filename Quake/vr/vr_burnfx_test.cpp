@@ -273,7 +273,14 @@ void takeTorch(const int ahead = 48)
         "vr_physics_spawn light_torch_small_walltorch ");
     Cbuf_AddText(va("%d 0\n", ahead));
     waits(20);
-    Cbuf_AddText("+grabright\nvr_mock_button main grip 1\nvr_test_walltorch_shot 24\n");
+    // The grip solver uses the actual point of contact. Put the handle in the palm before taking
+    // the torch, as in grip_pickups_test. A distant forced grab can catch the burning end.
+    if (flatplay::active())
+        Cbuf_AddText("+grabright\nvr_mock_button main grip 1\nvr_test_walltorch_shot 24\n");
+    else
+        Cbuf_AddText(
+            "vr_rigid_place near:light_torch_small_walltorch main -1.4 0 -2.37 90 0 0 -10 0 0\n"
+            "+grabright\nvr_mock_button main grip 1\n");
 }
 
 void nextThing()

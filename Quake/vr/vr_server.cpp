@@ -1,5 +1,6 @@
 // vr_server.cpp -- server side of the Quake VR protocol extensions (see vr_protocol.hpp).
 
+#include "vr_alloccount.h"
 #include "q_types.h"
 #include "cvar_type.h"
 #include <stdlib.h>
@@ -747,7 +748,7 @@ bool soundLoops_(int num)
                 const auto info = GetWavinfo(sv.sound_precache[num], data, static_cast<int>(com_filesize));
                 known           = info.samples > 0 && info.loopstart >= 0 ? 1 : 0;
             }
-            free(data);
+            VR_HeapFree(data);
         }
     }
     return known > 0;

@@ -9,7 +9,8 @@ client local vr/vr_flataimsens vr/vr_flatattach vr/vr_flatfgrab vr/vr_flathand v
 client local vr/vr_flatprocreload vr/vr_flatreload vr/vr_flatsight vr/vr_flatswap vr/vr_flatxhair vr/vr_grass
 shared process vr/vr_moss_catalog vr/vr_grass_catalog
 shared stateless vr/vr_surface_material vr/vr_vegetation vr/vr_web_geometry
-server authoritative vr/vr_web_contact
+shared stateless vr/vr_moss_geometry
+server authoritative vr/vr_web_contact vr/vr_moss_contact
 client local vr/vr_grassbend vr/vr_grassburn vr/vr_grasscut vr/vr_grassmarks vr/vr_handrig vr/vr_hitreact
 client local vr/vr_hitreact_skin vr/vr_holsterzones vr/vr_hotblade vr/vr_lancecharge vr/vr_lighter
 client local vr/vr_lighter_pose vr/vr_lighting vr/vr_meleehud vr/vr_modelwatch vr/vr_nailslide vr/vr_posestudio

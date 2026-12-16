@@ -5035,8 +5035,6 @@ reviewed:Quake/vr/vr_amb_moss.cpp|carvedStrands 1
 reviewed:Quake/vr/vr_amb_moss.cpp|gusts 1
 reviewed:Quake/vr/vr_amb_moss.cpp|partScratch 1
 reviewed:Quake/vr/vr_amb_moss.cpp|pusherCands 1
-reviewed:Quake/vr/vr_amb_moss.cpp|serverFace 1
-reviewed:Quake/vr/vr_amb_moss.cpp|serverFaceReset 1
 reviewed:Quake/vr/vr_amb_moss.cpp|state 1
 reviewed:Quake/vr/vr_amb_moss.cpp|test 1
 reviewed:Quake/vr/vr_amb_moss.cpp|wanted 1

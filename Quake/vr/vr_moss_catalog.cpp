@@ -1,4 +1,5 @@
 // Texture overrides and material defaults shared between server probes and rendered growth.
+#include "vr_alloccount.h"
 #include "vr_moss_catalog.hpp"
 #include "vr_surface_material.hpp"
 #include "vr_process.hpp"
@@ -135,7 +136,7 @@ void marksLoad()
         }
         catalog.entries.pushBack(m);
     });
-    free(data);
+    VR_HeapFree(data);
     Con_DPrintf("moss: %d texture marks from %s\n", static_cast<int>(catalog.entries.size()), marksFile());
 }
 

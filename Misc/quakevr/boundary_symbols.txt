@@ -202,7 +202,6 @@ server -> client ?seen_f@local@toolgun@qvr@@YAXXZ
 server -> client ?selfViewTest_f@portals@qvr@@YAXXZ
 server -> client ?sendForTest@teleport@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@@Z
 server -> client ?serverBox@animsmooth@qvr@@YA_NPEAUqmodel_s@@AEBUServerLerp@12@AEAU?$vec@$02M$0A@@glm@@2@Z
-server -> client ?serverContact@ambmoss@qvr@@YA_NPEAUqmodel_s@@PEBDAEBU?$vec@$02M$0A@@glm@@2M@Z
 server -> client ?serverPoints@animsmooth@qvr@@YA_NPEAUqmodel_s@@AEBUServerLerp@12@PEAU?$vec@$02M$0A@@glm@@HPEBH@Z
 server -> client ?settled@worldrelight@qvr@@YA_NXZ
 server -> client ?settledGeneration@textweaks@qvr@@YAIXZ
