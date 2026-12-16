@@ -696,7 +696,7 @@ void qvr::menu::press_f()
     bool locked         = false;
     for (int p = 0; p < pageCount && !found; p++)
     {
-        if (q_strcasecmp(pages[p].title, title))
+        if (q_strcasecmp(pages[p].title, title) && (p != pageIndex(pageChanged) || q_strcasecmp(title, "Changed Settings")))
         {
             continue;
         }

@@ -352,7 +352,7 @@ inline constexpr Page pages[] = {
     {"Ragdolls - Shambler", pageRagdollShambler, pageRagdolls, LevelDeveloper},                   // 129
     {"Ragdolls - Gremlin", pageRagdollGremlin, pageRagdolls, LevelDeveloper},                     // 130
     {"Ragdolls - Mummy", pageRagdollMummy, pageRagdolls, LevelDeveloper},                         // 131
-    {"Changed Settings", pageChanged, pageAdvanced, LevelStandard},                                    // 132 (archive/MENU_REVIEW.md)
+    {"Modified Settings", pageChanged, pageAdvanced, LevelStandard},                                    // 132 (archive/MENU_REVIEW.md)
     {"Search", pageSearch, pageMain, LevelStandard},                                               // 133 (the corner's Search; vr_menu_search.inc)
     {"Console", pageConsole, pageMain, LevelStandard},                                             // 134 (the corner's Console; vr_menu_console.inc)
     {"Tips", pageTips, pageAdvanced, LevelStandard},                                                   // 135 (vr_tips.cpp)
@@ -497,10 +497,10 @@ inline constexpr Page pages[] = {
     {"Armed Humanoid Replacements", pageArmedRepl, pageArmedGrunts}, // (vr_menu_gameplay.inc; QC vr_armedrepl.qc)
     {"Armour", pageArmedArmour, pageArmedGrunts}, // (vr_menu_gameplay.inc; QC vr_agarmor.qc)
     {"Worn Backpacks", pageArmedPacks, pageArmedGrunts}, // (vr_menu_gameplay.inc; QC vr_wornpack.qc)
-    {"Worn Backpacks - Grunts", pageArmedPackGrunt, pageArmedPacks},
-    {"Worn Backpacks - Knights", pageArmedPackKnight, pageArmedPacks},
-    {"Worn Backpacks - Death Knights", pageArmedPackDKnight, pageArmedPacks},
-    {"Worn Backpacks - Enforcers", pageArmedPackEnforcer, pageArmedPacks},
+    {"Worn Backpacks - Grunts", pageArmedPackGrunt, pageArmedPacks, LevelDeveloper},
+    {"Worn Backpacks - Knights", pageArmedPackKnight, pageArmedPacks, LevelDeveloper},
+    {"Worn Backpacks - Death Knights", pageArmedPackDKnight, pageArmedPacks, LevelDeveloper},
+    {"Worn Backpacks - Enforcers", pageArmedPackEnforcer, pageArmedPacks, LevelDeveloper},
     {"Armed Grunts - Weapon Holds", pageArmedHolds, pageArmedGrunts}, // (vr_menu_gameplay.inc; vr_agholds.inc)
     {"Armed Grunts - IK Stretch", pageArmedStretch, pageArmedGrunts}, // (vr_menu_gameplay.inc; agpose::stretch)
     {"Armed Grunts - AI Behaviour", pageArmedAI, pageArmedGrunts}, // (vr_menu_gameplay.inc; QC vr_armedgrunt_ai.qc)

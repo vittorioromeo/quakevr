@@ -17,8 +17,10 @@
 
 struct SearchEntry
 {
-    za::String    label;    // the row's label, or the page's title
-    za::String    path;     // the pages above it, from its root (menuRoots): "Advanced Settings > Combat"
+    za::String    label; // the row's label, or the page's title
+    za::String    path;  // the pages above it, from its root (menuRoots): "Advanced Settings > Combat"
+    za::String    section;
+    int           sourceRow{-1};
     za::String    lowLabel; // lower case, for matching
     za::String    lowHelp;
     za::String    lowPath;
@@ -60,22 +62,25 @@ struct SearchEntry
     return false;
 }
 
-// The filter row over the text box (Show: Both, Cvars, Tunables): only a development build's, which has tunables (a
-// release build's are constants: no Tunables pages, no row, every result shown). Cvars: every result not a tunable
-// (the menus' settings, and their actions and pages). Kept while the game runs, as the text is; not saved.
+// Release builds omit the two filters that distinguish runtime tunables from cvars.
 enum SearchFilter
 {
     SearchBoth,
     SearchCvars,
     SearchTunables,
+    SearchGameplay,
     SearchFilterCount
 };
-constexpr const char* searchFilterLabels[SearchFilterCount] = {"Both", "Cvars", "Tunables"};
+constexpr const char* searchFilterLabels[SearchFilterCount] = {"Both", "Cvars", "Tunables", "Gameplay"};
 #ifdef QVR_RELEASE
-constexpr bool searchFilterShown = false;
+constexpr int searchFilters[] = {SearchBoth, SearchGameplay};
 #else
-constexpr bool searchFilterShown = true;
+constexpr int searchFilters[] = {SearchBoth, SearchCvars, SearchTunables, SearchGameplay};
 #endif
+const char* searchFilterTitle(int i)
+{
+    return i == SearchBoth ? "All" : searchFilterLabels[i];
+}
 
 struct SearchResult
 {
@@ -95,6 +100,10 @@ struct SearchState
     textedit::StringField    edit; // the box's caret and selection (vr_textedit.hpp)
     za::Vector<SearchEntry>  index;
     za::Vector<SearchResult> results;
+    bool                     stale{true};
+    int                      parent[pageCount]{};
+    int                      pageEntry[pageCount]{};
+    int                      drag{-1};
     int                      resultScroll{0};   // the first result shown
     int                      hoverResult{-1};   // under the laser or the mouse
     int                      focusResult{-1};   // the sticks' selection: a result (-1: the laser's)
@@ -110,9 +119,11 @@ struct SearchState
 };
 SearchState search;
 
-// What an entry is kept by in the recent list: its kind, the pages above it and its label.
+// A cvar identifies repeated labels within a page. Actions and pages retain their path keys.
 [[nodiscard]] za::String searchEntryKey(const SearchEntry& e)
 {
+    if (e.cvar)
+        return za::String{"setting|"} + pages[e.page].title + "|" + e.cvar->name;
     return za::String{e.isPage ? "page|" : "row|"} + e.path + (e.path.empty() ? "" : " > ") + e.label;
 }
 
@@ -127,10 +138,29 @@ void searchResolveRecent()
     search.recentEntries.clear();
     for (const za::String& key : search.recent)
     {
-        int found = -1;
-        for (int i = 0; i < static_cast<int>(search.index.size()) && found < 0; i++)
+        const za::StringView saved{key};
+        const bool           setting = saved.startsWith("setting|");
+        const auto           bar     = saved.rfind('|');
+        const auto           name    = setting ? saved.substrByPosLen(bar + 1) : za::StringView{};
+        int                  found   = -1;
+        for (int i = 0; i < static_cast<int>(search.index.size()); ++i)
         {
-            found = searchEntryKey(search.index[i]) == key ? i : -1;
+            const auto& e = search.index[i];
+            if (setting)
+            {
+                if (!e.cvar || name != e.cvar->name || searchEntryKey(e) != key)
+                    continue;
+            }
+            else
+            {
+                if (!saved.endsWith(e.label.cStr()))
+                    continue;
+                const auto old = za::String{e.isPage ? "page|" : "row|"} + e.path + (e.path.empty() ? "" : " > ") + e.label;
+                if (old != key)
+                    continue;
+            }
+            found = i;
+            break;
         }
         search.recentEntries.pushBack(found);
     }
@@ -565,6 +595,7 @@ bool walkPageTree(PageTree& t, double until = 0.0)
 void buildSearchIndex()
 {
     search.index.clear();
+    search.drag   = -1;
     const int was = levelOverride;
     levelOverride = LevelDeveloper;
 #ifndef QVR_RELEASE
@@ -595,8 +626,11 @@ void buildSearchIndex()
         {
             continue;
         }
+        search.parent[p]    = from[p];
+        search.pageEntry[p] = -1;
         if (p != PageMain)
         {
+            search.pageEntry[p] = static_cast<int>(search.index.size());
             SearchEntry e;
             e.label    = link[p];
             e.path     = isMenuRoot(p) ? za::String{} : paths[from[p]]; // (Advanced Settings: its own root)
@@ -609,25 +643,40 @@ void buildSearchIndex()
             e.lowPath  = lowered(e.path.cStr());
             search.index.pushBack(ZA_MOVE(e));
         }
-        for (const Item& item : items(p))
+        const auto& rows = items(p);
+        za::String  section;
+        for (const Item& item : rows)
         {
+            if (item.kind == Item::Header)
+            {
+                section          = item.label ? item.label : "";
+                const auto split = za::StringView{section}.find('>');
+                if (split > 0 && split != za::StringView::nPos &&
+                    za::StringView{section}.substrByPosLen(0, split - 1) ==
+                        za::StringView{section}.substrByPosLen(split + 2))
+                    section = za::String{za::StringView{section}.substrByPosLen(0, split - 1)};
+            }
             if (!indexedRow(item))
             {
                 continue; // (links: their pages; the lists' rows: their own)
             }
             SearchEntry e;
-            e.label    = item.label;
-            e.path     = paths[p];
-            e.page     = p;
-            e.level    = q_max(needs[p], item.level);
-            e.vrHidden = item.vrHidden;
-            e.tunable  = onTunables(p);
-            e.lowLabel = lowered(item.label);
-            e.lowHelp  = lowered(item.helpText);
-            e.lowPath  = lowered(e.path.cStr());
-            e.lowCvar  = item.cvar ? lowered(item.cvar->name) : za::String{};
-            e.cvar     = item.kind != Item::Action && item.kind != Item::Key ? item.cvar : nullptr;
-            e.ranged   = e.cvar && itemRange(item, e.lo, e.hi);
+            e.sourceRow = static_cast<int>(&item - &rows[0]);
+            e.section   = section;
+            e.label     = item.label;
+            e.path      = paths[p];
+            e.page      = p;
+            e.level     = q_max(needs[p], item.level);
+            e.vrHidden  = item.vrHidden;
+            e.tunable   = onTunables(p);
+            e.lowLabel  = lowered(item.label);
+            e.lowHelp   = lowered(item.helpText);
+            e.lowPath   = lowered(e.path.cStr());
+            if (!section.empty())
+                e.lowPath += za::String{" > "} + lowered(section.cStr());
+            e.lowCvar = item.cvar ? lowered(item.cvar->name) : za::String{};
+            e.cvar    = item.kind != Item::Action && item.kind != Item::Key ? item.cvar : nullptr;
+            e.ranged  = e.cvar && itemRange(item, e.lo, e.hi);
             search.index.pushBack(ZA_MOVE(e));
         }
     }
@@ -640,15 +689,14 @@ void buildSearchIndex()
         searchLoadRecent();
     }
     searchResolveRecent();
+    search.results.clear();
+    search.stale = true;
 }
 
-// The filter row's choice lets the entry through (a release build: every entry).
 [[nodiscard]] bool searchFilterPasses(const SearchEntry& e)
 {
-    if constexpr (!searchFilterShown)
-    {
-        return true;
-    }
+    if (search.filter == SearchGameplay)
+        return e.level < LevelDeveloper && !e.tunable;
     return search.filter == SearchBoth || e.tunable == (search.filter == SearchTunables);
 }
 
@@ -696,6 +744,8 @@ void splitQuery(const za::String& phrase, za::Vector<za::String>& words, za::Vec
 
 void runSearch()
 {
+    search.stale = false;
+    search.drag = search.hoverResult = -1;
     search.results.clear();
     search.resultScroll = 0;
     search.focusResult  = -1;
@@ -733,25 +783,33 @@ void runSearch()
                                              [&](const SearchResult& k)
         {
             const SearchEntry& o = search.index[k.entry];
-            return o.page == e.page && o.isPage == e.isPage && o.label == e.label;
+            return o.page == e.page && o.isPage == e.isPage && o.label == e.label && o.section == e.section &&
+                   o.cvar == e.cvar;
         });
         if (!twice && static_cast<int>(kept.size()) < searchMaxResults)
         {
             kept.pushBack(r);
+            if (static_cast<int>(kept.size()) == searchMaxResults)
+                break;
         }
     }
+    // Rank before grouping so a precise developer match survives the result cap.
+    za::stableSort(kept.begin(), kept.end(), [](const SearchResult& a, const SearchResult& b) {
+        return search.index[a.entry].level < LevelDeveloper && search.index[b.entry].level >= LevelDeveloper;
+    });
     search.results = ZA_MOVE(kept);
 }
 
 // Opens the result's page on its row (raising Menu Detail to show it); Back from it: Search.
 // Opens an entry's page on it (a result picked, or one of the recent list's), and notes it in the recent list.
-void openEntry(int entry)
+void openEntry(int entry, bool remember = true)
 {
     if (entry < 0 || entry >= static_cast<int>(search.index.size()))
     {
         return;
     }
-    searchNoteRecent(entry);
+    if (remember)
+        searchNoteRecent(entry);
     const SearchEntry& e = search.index[entry];
     if (e.level > menuLevel())
     {
@@ -794,6 +852,8 @@ void openEntry(int entry)
             }
             if (list[i].label && selectable(list[i]) && label == list[i].label)
             {
+                if (list[i].folded)
+                    setFolded(target, rowSection(list, i), false);
                 ui().cursors[target] = i;
                 ui().scrolls[target] = q_max(i - 3, 0);
                 // (flashed and centred as the page is drawn: drawFlash, vr_menu_flash_time)
@@ -858,7 +918,7 @@ struct SearchLayout
     float filterX0[SearchFilterCount]{}, filterX1[SearchFilterCount]{}; // its buttons (SearchFilter)
 };
 
-constexpr float searchResultHeight = 18.f; // a result's two lines (menu y)
+constexpr float searchResultHeight = 32.f; // a result's two lines (menu y)
 
 // The text box at the top of the left column (`boxHalf`: half its height, true pixels; `gap`: room under it, true
 // pixels), the recent list right under it, the results right of them from `splitFraction` across. The page's own keys
@@ -885,25 +945,26 @@ constexpr float searchResultHeight = 18.f; // a result's two lines (menu y)
     return s;
 }
 
-// The Search page's layout: searchLayout's, with the filter row (a development build's) over the text box, at the
+// Layout of Search including the filter row over the text box, at the
 // results' top, and the box and the recent list a row lower.
 [[nodiscard]] SearchLayout searchPageLayout()
 {
-    SearchLayout s = searchLayout();
-    if constexpr (searchFilterShown)
+    SearchLayout s    = searchLayout();
+    const float  step = (2.f * s.half + 3.f) / s.k;
+    s.filter          = true;
+    s.filterYc        = s.boxY;
+    s.boxY += step;
+    s.recentTop += step;
+    float total = 0.f;
+    for (int i : searchFilters)
+        total += 2.f + static_cast<float>(strlen(searchFilterTitle(i)));
+    const float unit = (s.split - 6.f - s.left) / total;
+    float       x    = s.left;
+    for (int i : searchFilters)
     {
-        const float step = (2.f * s.half + 3.f) / s.k;
-        s.filter         = true;
-        s.filterYc       = s.boxY;
-        s.boxY += step;
-        s.recentTop += step;
-        constexpr float labelWidth = 8.f * 6.f; // "Show: "
-        const float     each       = (s.split - 6.f - s.left - labelWidth) / static_cast<float>(SearchFilterCount);
-        for (int i = 0; i < SearchFilterCount; i++)
-        {
-            s.filterX0[i] = s.left + labelWidth + each * static_cast<float>(i) + 1.f;
-            s.filterX1[i] = s.left + labelWidth + each * static_cast<float>(i + 1) - 1.f;
-        }
+        s.filterX0[i] = x + 1.f;
+        x += unit * (2.f + static_cast<float>(strlen(searchFilterTitle(i))));
+        s.filterX1[i] = x - 1.f;
     }
     return s;
 }
@@ -912,7 +973,7 @@ constexpr float searchResultHeight = 18.f; // a result's two lines (menu y)
 [[nodiscard]] int searchFilterAt(const SearchLayout& s, float x, float y)
 {
     const float h = (s.half + 1.5f) / s.k;
-    for (int i = 0; s.filter && i < SearchFilterCount; i++)
+    for (int i : searchFilters)
     {
         if (x >= s.filterX0[i] - 1.f && x <= s.filterX1[i] + 1.f && y >= s.filterYc - h && y <= s.filterYc + h)
         {
@@ -1007,13 +1068,127 @@ bool searchEditKey(int key)
     return r != TEXTEDIT_IGNORED;
 }
 
+// Resolve by identity, never retain a pointer into a page across a rebuild.
+const Item* searchControl(int r)
+{
+    if (r < 0 || r >= static_cast<int>(search.results.size()))
+        return nullptr;
+    const auto& e = search.index[search.results[r].entry];
+    if (!e.cvar || slotValue(*e.cvar))
+        return nullptr;
+    const int was = levelOverride;
+    levelOverride = LevelDeveloper;
+#ifndef QVR_RELEASE
+    const bool unfiltered  = tunablesPageUnfiltered;
+    tunablesPageUnfiltered = true;
+#endif
+    const auto& rows = items(e.page);
+    levelOverride    = was;
+#ifndef QVR_RELEASE
+    tunablesPageUnfiltered = unfiltered;
+#endif
+    if (e.sourceRow < 0 || e.sourceRow >= static_cast<int>(rows.size()))
+        return nullptr;
+    const Item& item = rows[e.sourceRow];
+    if (item.cvar != e.cvar || !item.label || e.label != item.label)
+        return nullptr;
+    if ((item.kind == Item::Slider && !colourRowOf(item.cvar)) || (item.kind == Item::Cycle && !item.choices.empty()) ||
+        (item.kind == Item::Classic && !M_Options_Opens(item.arg)))
+        return &item;
+    return nullptr;
+}
+
+int searchControlX(const SearchLayout& s)
+{
+    return static_cast<int>(s.right - q_min(164.f, (s.right - s.split) * .54f));
+}
+
+float searchCardY(const SearchLayout& s, int r)
+{
+    return s.resultsTop + searchResultHeight * static_cast<float>(r - search.resultScroll);
+}
+
+// Lay out from the leaf so the subsection survives even on a narrow panel.
+// A page chip opens that ancestor. The last chip opens the exact setting.
+int searchTrail(const SearchLayout& s, int r, float mx, float my, bool paint)
+{
+    const auto& e     = search.index[search.results[r].entry];
+    const float y     = searchCardY(s, r) + 22.f;
+    float       left  = s.split + 6.f;
+    const float right = s.right - 4.f;
+    const bool  dev   = e.level >= LevelDeveloper;
+    if (dev)
+    {
+        if (paint)
+            searchText(left, y - 3.f, 6.f, 56.f, "Developer", true);
+        left += 60.f;
+    }
+    struct Chip
+    {
+        const char* text;
+        int         entry;
+        float       width;
+    };
+    Chip            chips[12];
+    int             n    = 0;
+    float           used = 0;
+    constexpr float size = 6.f;
+    char            tail[96];
+    const auto      add = [&](const char* label, int entry)
+    {
+        if (n >= 12)
+            return false;
+        float w = 8.f + size * static_cast<float>(strlen(label));
+        if (used + w > right - left)
+        {
+            if (n)
+                return false;
+            const int len = CLAMP(1, static_cast<int>((right - left - 8.f) / size) - 2, 92);
+            q_snprintf(tail, sizeof(tail), "..%s", label + q_max(0, static_cast<int>(strlen(label)) - len));
+            label = tail;
+            w     = 8.f + size * static_cast<float>(strlen(label));
+        }
+        chips[n++] = {label, entry, w};
+        used += w + 2.f * size;
+        return true;
+    };
+    if (!e.section.empty())
+        add(e.section.cStr(), search.results[r].entry);
+    int page = e.isPage ? search.parent[e.page] : e.page;
+    if (!e.section.empty() && e.section == pages[page].title)
+        page = search.parent[page];
+    while (page >= 0)
+    {
+        const int   entry = search.pageEntry[page];
+        const char* title = entry >= 0 ? search.index[entry].label.cStr() : pages[page].title;
+        if (!add(title, entry) || search.parent[page] == page)
+            break;
+        page = search.parent[page];
+    }
+    int hit = -1;
+    for (int i = n - 1; i >= 0; --i)
+    {
+        const auto& c   = chips[i];
+        const bool  hot = mx >= left && mx < left + c.width && za::fabs(my - y) <= 6.f;
+        if (hot)
+            hit = c.entry >= 0 ? c.entry : -2;
+        if (paint)
+            menuui::drawCrumbChip(left, left + c.width, y, 5.5f * s.k, size, 4.f, c.text, hot, i == 0, i != 0);
+        left += c.width + 2.f * size;
+    }
+    return hit;
+}
+
 void drawSearch()
 {
     if (search.index.empty())
     {
         buildSearchIndex(); // (opened another way than its button: the menu reopened on it, menu_vr)
-        runSearch();
     }
+    if (search.stale)
+        runSearch();
+    if (!Key_Seat()->down[K_MOUSE1])
+        search.drag = -1;
     const SearchLayout       s = searchPageLayout();
     const menupaint::Painter p;
     namespace colors = menupaint::colors;
@@ -1026,8 +1201,7 @@ void drawSearch()
     // The filter row: the choice lit, a bar under its label.
     if (s.filter)
     {
-        searchText(s.left, s.filterYc - 4.f, 8.f, s.filterX0[0] - s.left, "Show:", false);
-        for (int i = 0; i < SearchFilterCount; i++)
+        for (int i : searchFilters)
         {
             const bool hot    = search.hoverFilter == i || search.focusFilter == i;
             const bool chosen = search.filter == i;
@@ -1038,11 +1212,12 @@ void drawSearch()
                       s.half - 1.f,
                       2.f,
                       hot ? colors::buttonHover : colors::boxFill);
-            const char* label = searchFilterLabels[i];
-            const float w     = 8.f * static_cast<float>(strlen(label));
+            const char* label = searchFilterTitle(i);
+            const float size  = q_min(8.f, (s.filterX1[i] - s.filterX0[i] - 7.f) / static_cast<float>(strlen(label)));
+            const float w     = size * static_cast<float>(strlen(label));
             searchText((s.filterX0[i] + s.filterX1[i] - w) * 0.5f,
-                       s.filterYc - 5.f,
-                       8.f,
+                       s.filterYc - size * .6f,
+                       size,
                        s.filterX1[i] - s.filterX0[i],
                        label,
                        hot || chosen);
@@ -1085,7 +1260,7 @@ void drawSearch()
             {
                 p.rounded(s.left - 1.f, s.split - 5.f, y + 3.5f, 6.f * s.k, 2.f, colors::listHover);
             }
-            za::StringView  where{e.path};
+            za::StringView  where{e.section.empty() ? e.path : e.section};
             const za::SizeT cut = where.rfind('>');
             if (cut != za::StringView::nPos && cut + 2 <= where.size())
             {
@@ -1124,44 +1299,41 @@ void drawSearch()
     for (int r = search.resultScroll; r < n && r < search.resultScroll + search.visibleResults; r++)
     {
         const SearchEntry& e   = search.index[search.results[r].entry];
-        const float        y   = s.resultsTop + searchResultHeight * static_cast<float>(r - search.resultScroll);
-        const bool         hot = search.hoverResult == r || search.focusResult == r;
+        const float        y   = searchCardY(s, r);
+        const bool         hot = search.hoverResult == r || (search.hoverResult < 0 && search.focusResult == r);
+        const bool         dev = e.level >= LevelDeveloper;
         if (hot)
+            p.rounded(x0 - 2.f, s.right, y + 15.f, 15.f * s.k, 3.f, colors::highlightEdge);
+        p.rounded(x0 - 1.f,
+                  s.right - 1.f,
+                  y + 15.f,
+                  14.f * s.k,
+                  2.f,
+                  hot   ? colors::buttonHover
+                  : dev ? glm::vec4{.12f, .07f, .04f, .93f}
+                        : glm::vec4{.17f, .035f, .023f, .75f});
+        const Item* item       = searchControl(r);
+        const int   vx         = searchControlX(s);
+        const float labelWidth = (item ? static_cast<float>(vx) : s.right) - x0 - 10.f;
+        const char* mode       = e.lowCvar == "vr_render_scale"        ? " (Headset)"
+                                 : e.lowCvar == "vr_flat_render_scale" ? " (Desktop)"
+                                                                       : "";
+        char        name[192];
+        q_snprintf(name, sizeof(name), "%s%s%s", e.label.cStr(), mode, e.isPage ? " >" : "");
+        const float size = CLAMP(5.f, labelWidth / q_max(1.f, static_cast<float>(strlen(name))), 8.f);
+        searchText(x0 + 4.f, y + 8.f - size * .5f, size, labelWidth, name, true);
+        if (item)
         {
-            p.rounded(x0 - 2.f, s.right, y + 7.5f, 8.5f * s.k, 2.f, colors::listHover);
+            const bool dim = lockedItem(*item) || otherModeItem(*item);
+            if (dim)
+                pushRowColor(1.f, 1.f, 1.f, .5f);
+            int       end = vx, widest = vx;
+            const int top = static_cast<int>(y + 4.f);
+            drawItemValue(*item, vx, top, top, 8, false, end, widest, static_cast<int>(s.right) - vx - 4);
+            if (dim)
+                GL_PopCanvasColor();
         }
-        char name[160];
-        q_snprintf(name,
-                   sizeof(name),
-                   "%s%s%s",
-                   e.label.cStr(),
-                   e.isPage ? " >"
-                   : e.cvar ? "   "
-                            : "",
-                   e.cvar ? e.cvar->string : "");
-        const float nameSize = za::fmax(5.f, za::fmin(8.f, width / q_max(static_cast<float>(strlen(name)), 1.f)));
-        searchText(x0, y + (8.f - nameSize), nameSize, width, name, true);
-        za::String where{e.path};
-        if (search.results[r].byCvar)
-        {
-            where += va(": %s", e.lowCvar.cStr()); // (the end kept when cut: the name found)
-        }
-        if (e.level > menuLevel())
-        {
-            where += va(" (%s)", levelName(e.level));
-        }
-        const int   fit   = static_cast<int>(width / 5.f);
-        const char* shown = where.cStr();
-        if (static_cast<int>(where.size()) > fit)
-        {
-            shown += where.size() - static_cast<za::SizeT>(fit) + 2; // its end: the pages nearest the result
-            searchText(x0, y + 9.f, 5.f, 10.f, "..", false);
-            searchText(x0 + 10.f, y + 9.f, 5.f, width - 10.f, shown, false);
-        }
-        else
-        {
-            searchText(x0, y + 9.f, 5.f, width, shown, false);
-        }
+        searchTrail(s, r, search.hoverResult == r ? m_mousex : s.left, m_mousey, true);
     }
     if (n > search.visibleResults)
     {
@@ -1179,25 +1351,25 @@ void drawSearch()
     if (selected >= 0 && selected < n)
     {
         const auto& e = search.index[search.results[selected].entry];
-        drawHelp(va("%s%s%s%s%s",
+        drawHelp(va("%s%s%s%s%s%s%s%s",
                     e.path.cStr(),
+                    e.section.empty() ? "" : " > ",
+                    e.section.cStr(),
                     e.path.empty() ? "" : " > ",
                     e.label.cStr(),
                     e.cvar ? " = " : "",
-                    e.cvar ? e.cvar->string : ""));
+                    e.cvar ? e.cvar->string : "",
+                    search.results[selected].byCvar ? va(" (%s)", e.lowCvar.cStr()) : ""));
         return;
     }
-    drawHelp(
-        search.focusFilter >= 0 || search.hoverFilter >= 0
-            ? "Show: Both lists the menus' settings and the tunables; Cvars only the settings (their actions and "
-              "pages too); Tunables only the Tunables pages' constants (a development build's). Not saved."
-        : search.focusRecent >= 0 || search.hoverRecent >= 0
-            ? "Opened recently, the latest first: pick one to open its page on it again, as a result. Kept across "
-              "starts (quakevr/search_recent.txt)."
-        : n == 0 || (search.focusResult < 0 && search.hoverResult < 0)
-            ? "Type with the floating keyboard under the panel (or a keyboard); the results update as you go. Pick one "
-              "to open its page on it; Back returns here."
-            : "A result above Menu Detail (in brackets) raises it to show its page. Back returns to these results.");
+    drawHelp(search.focusFilter >= 0 || search.hoverFilter >= 0
+                 ? "Gameplay excludes Developer tools and tunables. All includes every menu detail level."
+             : search.focusRecent >= 0 || search.hoverRecent >= 0
+                 ? "Opened recently, the latest first: pick one to open its page on it again, as a result. Kept across "
+                   "starts (quakevr/search_recent.txt)."
+             : n == 0 || (search.focusResult < 0 && search.hoverResult < 0)
+                 ? "Type to search. Drag a slider or click a value to edit it. Select a label to open its page."
+                 : "Use Left and Right to adjust a selected value. Enter opens its page.");
 }
 
 // ----------------------------------------------------------------------------
@@ -1240,7 +1412,10 @@ void searchMove(int dx, int dy)
     {
         if (dx != 0)
         {
-            const int next = search.focusFilter + dx;
+            int next = search.focusFilter + dx;
+#ifdef QVR_RELEASE
+            next = search.focusFilter + dx * SearchGameplay;
+#endif
             if (next >= 0 && next < SearchFilterCount)
             {
                 search.focusFilter = next;
@@ -1324,6 +1499,14 @@ void searchKey(int key)
         default:
             break;
     }
+    if ((key == K_LEFTARROW || key == K_RIGHTARROW) && search.focusResult >= 0)
+    {
+        if (const Item* item = searchControl(search.focusResult))
+        {
+            change(*item, key == K_LEFTARROW ? -1 : 1);
+            return;
+        }
+    }
     if (searchEditKey(key))
     {
         return;
@@ -1399,7 +1582,36 @@ void searchKey(int key)
                 openRecent(recent);
                 return;
             }
-            openResult(searchResultAt(s, m_mousex, m_mousey));
+            if (const int r = searchResultAt(s, m_mousex, m_mousey); r >= 0)
+            {
+                const int hit = searchTrail(s, r, m_mousex, m_mousey, false);
+                if (hit == -2)
+                {
+                    openFromAnywhere(PageMain);
+                    return;
+                }
+                if (hit >= 0)
+                {
+                    openEntry(hit);
+                    return;
+                }
+                const int vx = searchControlX(s);
+                if (m_mousex >= vx - 3 && m_mousey < searchCardY(s, r) + 15.f)
+                {
+                    if (const Item* item = searchControl(r))
+                    {
+                        if (item->kind == Item::Slider || classicBar(*item))
+                        {
+                            search.drag = r;
+                            setSliderAt(*item, midPos + m_mousex - vx);
+                        }
+                        else
+                            change(*item, 1);
+                        return;
+                    }
+                }
+                openResult(r);
+            }
             return;
         default:
             return; // (typing: VR_Menu_Char)
@@ -1409,10 +1621,17 @@ void searchKey(int key)
 void searchMouse(float x, float y)
 {
     textedit::mouseMove(search.query, search.edit, searchMaxQuery, x); // (a drag in the box: its selection)
-    const SearchLayout s      = searchPageLayout();
-    const int          filter = searchFilterAt(s, x, y);
-    const int          result = filter >= 0 ? -1 : searchResultAt(s, x, y);
-    const int          recent = result >= 0 || filter >= 0 ? -1 : searchRecentAt(s, x, y);
+    const SearchLayout s = searchPageLayout();
+    if (search.drag >= 0 && Key_Seat()->down[K_MOUSE1])
+    {
+        if (const Item* item = searchControl(search.drag))
+            setSliderAt(*item, midPos + x - searchControlX(s));
+        return;
+    }
+    search.drag      = -1;
+    const int filter = searchFilterAt(s, x, y);
+    const int result = filter >= 0 ? -1 : searchResultAt(s, x, y);
+    const int recent = result >= 0 || filter >= 0 ? -1 : searchRecentAt(s, x, y);
     if ((result >= 0 && result != search.hoverResult) || (recent >= 0 && recent != search.hoverRecent) ||
         (filter >= 0 && filter != search.hoverFilter))
     {

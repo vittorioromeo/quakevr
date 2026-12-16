@@ -2657,7 +2657,8 @@ void loadPositions()
         }
         for (int p = 0; p < pageCount; p++)
         {
-            if (!savedAnchors[p].valid && fields[0] == pages[p].title)
+            if (!savedAnchors[p].valid &&
+                (fields[0] == pages[p].title || (p == pageIndex(pageChanged) && fields[0] == "Changed Settings")))
             {
                 savedAnchors[p] = {true, fields[1], fields[2], Q_atoi(fields[3].cStr()), Q_atoi(fields[4].cStr())};
                 savedRank[p]    = rank++;
@@ -2874,7 +2875,8 @@ Folds folds;
 
 [[nodiscard]] za::String foldKey(int page, const char* header)
 {
-    za::String key{pages[page].title};
+    // Preserve the serialized page identifier across the display title change.
+    za::String key{page == pageIndex(pageChanged) ? "Changed Settings" : pages[page].title};
     key += "|";
     key += header ? header : "";
     return key;
@@ -2975,7 +2977,7 @@ void applyFolds(int page, za::Vector<Item>& list)
     za::Vector<Item>(&built)[pageCount] = menuPages.built;
     bool (&done)[pageCount]             = menuPages.done;
     const bool weaponOffsets            = weaponOffsetsPage(PageRef::at(page));
-    if (vrSettingsPage(page))
+    if (vrSettingsPage(page) || page == pageIndex(pageLocomotionSettings))
     {
         syncWrappers(); // Turning Mode, Move Towards, the hands: as their settings are now
     }
@@ -6251,6 +6253,132 @@ void drawItem(const Item& item, int y, float open, bool selected)
     rowFade = 1.f;
 }
 
+void searchText(float x, float y, float size, float width, const char* text, bool white);
+
+// The same value widget is used on its page and in Search.
+void drawItemValue(const Item& item, int left, int y, int y8, int dim, bool selected, int& right, int& widest, int width = 0)
+{
+    // A card can be narrower than a page. Fit just the value, keeping the bar at its normal size.
+    const auto valueText = [&](const char* text, int offset)
+    {
+        if (!width || offset + dim * static_cast<int>(ZA_STRLEN(text)) <= width)
+            return text;
+        const float space = static_cast<float>(q_max(0, width - offset));
+        const float size  = q_max(5.f, space / static_cast<float>(q_max(1, static_cast<int>(ZA_STRLEN(text)))));
+        searchText(left + offset, y + (8.f - size) * .5f, size, space, text, false);
+        return "";
+    };
+    char buf[64];
+    switch (item.kind)
+    {
+        case Item::Slider:
+        {
+            if (const ColourRow* colour = colourRowOf(item.cvar)) // (a colour's row: its swatch and values, vr_menu_colour.inc)
+            {
+                char text[96];
+                colourRowText(*colour, text, sizeof(text));
+                drawColourRow(*colour, left, y8, text);
+                right  = left + colourRowTextX + 8 * static_cast<int>(ZA_STRLEN(text));
+                widest = left + colourRowTextX + 8 * colourRowTextWidest(*colour);
+                break;
+            }
+            const float value = valueOf(item);
+            if (item.negativeLabel && value < 0.f)
+            {
+                q_strlcpy(buf, item.negativeLabel, sizeof(buf));
+            }
+            else
+            {
+                sliderText(item, value, buf, sizeof(buf));
+            }
+            // Past an end: the thumb stays there, marked, and the value (the real one) is white.
+            const float range = (value - item.min) / (item.max - item.min);
+            const int   past  = item.negativeLabel && value < 0.f ? 0 : pastEnd(item, value);
+            char        tinted[64];
+            const char* text = valueText(past ? COM_TintString(buf, tinted, sizeof(tinted)) : buf, 96);
+            if (!menuui::drawSlider(left, y8, range, past, text))
+            {
+                M_DrawSlider(left, y8, CLAMP(0.f, range, 1.f), text);
+            }
+            right  = left + 96 + 8 * static_cast<int>(ZA_STRLEN(buf));
+            widest = left + 96 + 8 * widestSliderText(item);
+            break;
+        }
+        case Item::Cycle:
+            if (isToggle(item))
+            {
+                M_DrawCheckbox(left, y8, item.unavailable ? 0.f : valueOf(item)); // a switch in the VR menu style
+                right = left + 20;
+            }
+            else
+            {
+                const char* choice = valueText(item.choices[currentChoice(item)].label, 0);
+                if (item.look == Item::Big)
+                {
+                    M_PrintWhiteEx(left, y, dim, choice); // (Run Setup's Difficulty: its choice stands out)
+                }
+                else
+                {
+                    M_PrintEx(left, y, dim, choice);
+                }
+                right = left + dim * static_cast<int>(ZA_STRLEN(choice));
+                for (const Choice& c : item.choices)
+                {
+                    widest = za::max(widest, left + dim * static_cast<int>(ZA_STRLEN(c.label)));
+                }
+            }
+            break;
+        case Item::Action:
+            M_PrintEx(left - 4, y, dim, "...");
+            right = left - 4 + 3 * dim;
+            if (item.filterMatches > 0) // (a submenu with the filter's matches in it: menufilter2)
+            {
+                const char* note = va("%d match%s", item.filterMatches, item.filterMatches == 1 ? "" : "es");
+                M_PrintWhiteEx(right + dim, y, dim, note);
+                right += dim * (1 + static_cast<int>(ZA_STRLEN(note)));
+            }
+            break;
+        case Item::Key:
+            right = left + za::max(80, drawKeyRow(item, y8, selected));
+            break;
+        case Item::Classic: // (Ironwail's option: its value as its own row draws it)
+        {
+            if (M_Options_Opens(item.arg))
+            {
+                M_PrintEx(left - 4, y, dim, "...");
+                right = left - 4 + 3 * dim;
+                break;
+            }
+            float     frac = 0.f;
+            const int how  = M_Options_Value(item.arg, buf, sizeof(buf), &frac);
+            if (how == 1)
+            {
+                const char* text = valueText(buf, 96);
+                if (!menuui::drawSlider(left, y8, frac, 0, text))
+                {
+                    M_DrawSlider(left, y8, frac, text);
+                }
+                right  = left + 96 + 8 * static_cast<int>(ZA_STRLEN(buf));
+                widest = left + 96 + 8 * classicBarChars; // (its values unlisted: room for them)
+            }
+            else if (how == 2)
+            {
+                M_DrawCheckbox(left, y8, frac);
+                right = left + 20;
+            }
+            else
+            {
+                M_PrintEx(left, y, dim, valueText(buf, 0));
+                right  = left + dim * static_cast<int>(ZA_STRLEN(buf));
+                widest = left + dim * classicTextChars;
+            }
+            break;
+        }
+        default:
+            break;
+    }
+}
+
 void drawItemLooked(const Item& item, int y, float open, bool selected)
 {
     if (item.kind == Item::Header)
@@ -6464,114 +6592,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
         M_PrintWhite(labelX - 10, y + (dim - 8) / 2, "*");
     }
 
-    char buf[64];
-    switch (item.kind)
-    {
-        case Item::Slider:
-        {
-            if (const ColourRow* colour = colourRowOf(item.cvar)) // (a colour's row: its swatch and values, vr_menu_colour.inc)
-            {
-                char text[96];
-                colourRowText(*colour, text, sizeof(text));
-                drawColourRow(*colour, midPos, y8, text);
-                right  = midPos + colourRowTextX + 8 * static_cast<int>(ZA_STRLEN(text));
-                widest = midPos + colourRowTextX + 8 * colourRowTextWidest(*colour);
-                break;
-            }
-            const float value = valueOf(item);
-            if (item.negativeLabel && value < 0.f)
-            {
-                q_strlcpy(buf, item.negativeLabel, sizeof(buf));
-            }
-            else
-            {
-                sliderText(item, value, buf, sizeof(buf));
-            }
-            // Past an end: the thumb stays there, marked, and the value (the real one) is white.
-            const float range = (value - item.min) / (item.max - item.min);
-            const int   past  = item.negativeLabel && value < 0.f ? 0 : pastEnd(item, value);
-            char        tinted[64];
-            const char* text = past ? COM_TintString(buf, tinted, sizeof(tinted)) : buf;
-            if (!menuui::drawSlider(midPos, y8, range, past, text))
-            {
-                M_DrawSlider(midPos, y8, CLAMP(0.f, range, 1.f), text);
-            }
-            right  = midPos + 96 + 8 * static_cast<int>(ZA_STRLEN(buf));
-            widest = midPos + 96 + 8 * widestSliderText(item);
-            break;
-        }
-        case Item::Cycle:
-            if (isToggle(item))
-            {
-                M_DrawCheckbox(midPos, y8, item.unavailable ? 0.f : valueOf(item)); // a switch in the VR menu style
-                right = midPos + 20;
-            }
-            else
-            {
-                const char* choice = item.choices[currentChoice(item)].label;
-                if (item.look == Item::Big)
-                {
-                    M_PrintWhiteEx(midPos, y, dim, choice); // (Run Setup's Difficulty: its choice stands out)
-                }
-                else
-                {
-                    M_PrintEx(midPos, y, dim, choice);
-                }
-                right = midPos + dim * static_cast<int>(ZA_STRLEN(choice));
-                for (const Choice& c : item.choices)
-                {
-                    widest = za::max(widest, midPos + dim * static_cast<int>(ZA_STRLEN(c.label)));
-                }
-            }
-            break;
-        case Item::Action:
-            M_PrintEx(midPos - 4, y, dim, "...");
-            right = midPos - 4 + 3 * dim;
-            if (item.filterMatches > 0) // (a submenu with the filter's matches in it: menufilter2)
-            {
-                const char* note = va("%d match%s", item.filterMatches, item.filterMatches == 1 ? "" : "es");
-                M_PrintWhiteEx(right + dim, y, dim, note);
-                right += dim * (1 + static_cast<int>(ZA_STRLEN(note)));
-            }
-            break;
-        case Item::Key:
-            right = midPos + za::max(80, drawKeyRow(item, y8, selected));
-            break;
-        case Item::Classic: // (Ironwail's option: its value as its own row draws it)
-        {
-            if (M_Options_Opens(item.arg))
-            {
-                M_PrintEx(midPos - 4, y, dim, "...");
-                right = midPos - 4 + 3 * dim;
-                break;
-            }
-            float     frac = 0.f;
-            const int how  = M_Options_Value(item.arg, buf, sizeof(buf), &frac);
-            if (how == 1)
-            {
-                if (!menuui::drawSlider(midPos, y8, frac, 0, buf))
-                {
-                    M_DrawSlider(midPos, y8, frac, buf);
-                }
-                right  = midPos + 96 + 8 * static_cast<int>(ZA_STRLEN(buf));
-                widest = midPos + 96 + 8 * classicBarChars; // (its values unlisted: room for them)
-            }
-            else if (how == 2)
-            {
-                M_DrawCheckbox(midPos, y8, frac);
-                right = midPos + 20;
-            }
-            else
-            {
-                M_PrintEx(midPos, y, dim, buf);
-                right  = midPos + dim * static_cast<int>(ZA_STRLEN(buf));
-                widest = midPos + dim * classicTextChars;
-            }
-            break;
-        }
-        default:
-            break;
-    }
+    drawItemValue(item, midPos, y, y8, dim, selected, right, widest);
     if (dimmed)
     {
         GL_PopCanvasColor();
@@ -8564,7 +8585,7 @@ void checkLinks()
         const int                            target = search.index[e].page;
         const za::String                     label  = search.index[e].label;
         [[maybe_unused]] const cvar_t* const cvar   = search.index[e].isPage ? nullptr : search.index[e].cvar;
-        openEntry(e);
+        openEntry(e, false); // The navigation sweep must not replace the player's actual recent list.
         entries++;
         bool landed = key_dest == key_menu && m_state == m_vr && ui().page == target;
 #ifndef QVR_RELEASE
@@ -8829,7 +8850,8 @@ void qvr::menu::command_f()
         const char* title = Cmd_Args() + ZA_STRLEN(Cmd_Argv(1)) + 1;
         for (int p = PageMain; p < pageCount; p++)
         {
-            if (!q_strcasecmp(pages[p].title, title))
+            if (!q_strcasecmp(pages[p].title, title) ||
+                (p == pageIndex(pageChanged) && !q_strcasecmp(title, "Changed Settings")))
             {
                 VR_Menu_Open();
                 openInTree(p);

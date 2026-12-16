@@ -6192,7 +6192,7 @@ QVR_TOGGLE(vr_walljump,
            "Costs stamina; a few in one jump, never twice off the same wall. On the desktop screen and in a headset alike; in "
            "multiplayer the host's setting counts. Every number: Tunables > Movement > Wall Jumps (vr_walljump).")
 QVR_CYCLE(vr_snap_turn,
-          "Turning",
+          "Turning Mode",
           "Smooth: the turning stick turns you steadily (Turn Speed). Snap: each push turns you at once by the angle.",
           {0.f, "Smooth"},
           {30.f, "Snap 30"},
