@@ -214,22 +214,6 @@ bool busy(int h)
     return false;
 }
 
-const char* whyName(Why why)
-{
-    switch (why)
-    {
-        case Why::Free:
-            return "free";
-        case Why::TwoHand:
-            return "two-handed grip's hand";
-        case Why::Kept:
-            return "kept";
-        case Why::None:
-            break;
-    }
-    return "none";
-}
-
 const char* userName(User user)
 {
     switch (user)

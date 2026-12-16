@@ -5,6 +5,8 @@
 #include "gl_model.h"
 #include "vr_held_place.hpp"
 #include "vr_held_geometry.hpp"
+#include "vr_hands.hpp"
+#include "vr_geom.hpp"
 #include "vr_grip_geometry.hpp"
 #include "vr_weapon_geometry.hpp"
 #include "vr_model_space.hpp"
@@ -74,6 +76,17 @@ static glm::vec3 uprightWeaponTurn(const glm::vec3& rot, int slot, bool mirrored
 {
     return composeWeaponTurn(rot, weaponAngleOffsets(slot, mirrored), glm::mat3{1.f});
 }
+glm::vec3 hands::palmPoint(const State& s, int hand)
+{
+    return s.palmValid[hand] ? s.pos[hand] + redirect(s.palmLocal[hand], s.rot[hand]) : s.pos[hand];
+}
+
+glm::mat3 view::weaponTurnInHand(int slot)
+{
+    const glm::vec3 o = view_detail::weaponAngleOffsets(slot, false);
+    return hands::basisOf(glm::vec3{-o.x, o.y, o.z});
+}
+
 int view::reverseGripChoiceAt(qmodel_s*        model,
                               const float*     position,
                               const float*     angles,

@@ -4744,12 +4744,6 @@ bool drawnWeaponOrigin(int hand, glm::vec3& out)
     return true;
 }
 
-glm::mat3 weaponTurnInHand(int slot)
-{
-    const glm::vec3 o = view_detail::weaponAngleOffsets(slot, false);
-    return anglesBasis(glm::vec3{-o.x, o.y, o.z}); // (as weaponTurn composes it with the hand)
-}
-
 namespace
 {
 bool placeOnMount(ViewEntity& out, const ViewEntity& gun, int slot, const attach::Mount& m, qmodel_t* model, int ssgHand, float ssgOpen);

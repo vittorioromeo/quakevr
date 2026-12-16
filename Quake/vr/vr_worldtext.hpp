@@ -69,7 +69,29 @@ void              serverFloatText(const glm::vec3& pos, const char* text, const 
 // The server's texts (the Rig Studio places its subject clear of them: vr_rigstudio.cpp findStage).
 [[nodiscard]] const za::Vector<WorldText>& serverTextList();
 // A text's half size in world units (its longest line and its lines, 8 units a character at scale 1): x across, y down.
-[[nodiscard]] glm::vec2 halfSize(const WorldText& t);
+[[nodiscard]] inline glm::vec2 halfSize(const WorldText& t)
+{
+    const char* text = t.text.cStr();
+    if (text[0] == '{' && text[1] == 'a' && text[2] == 'r' && text[3] == 'e' && text[4] == 'n' && text[5] == 'a' &&
+        text[6] == ':')
+    {
+        return glm::vec2{static_cast<float>(panelWidth), static_cast<float>(panelHeight)} * (t.scale * 0.5f);
+    }
+    int longest = 0, line = 0, lines = 1;
+    for (const char* c = text; *c; c++)
+    {
+        if (*c == '\n')
+        {
+            lines++;
+            line = 0;
+            continue;
+        }
+        line++;
+        longest = line > longest ? line : longest;
+    }
+    const float charSize = 8.f * t.scale; // (vr_text3d.cpp's: a line 1.25 of it)
+    return glm::vec2{charSize * static_cast<float>(longest), charSize * 1.25f * static_cast<float>(lines)} * 0.5f;
+}
 
 // Client side.
 void clientReset();
