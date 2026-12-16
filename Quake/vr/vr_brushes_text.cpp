@@ -510,12 +510,12 @@ void rotate(Brush& b, const glm::dmat3& r, const glm::dvec3& pivot, bool lockTex
         }
         else
         {
-            f.normal        = n;
-            f.dist          = d;
-            const double su = f.scaleU, sv = f.scaleV;
+            f.normal            = n;
+            f.dist              = d;
+            const double savedU = f.scaleU, savedV = f.scaleV;
             defaultAlignment(f);
-            f.scaleU = su;
-            f.scaleV = sv;
+            f.scaleU = savedU;
+            f.scaleV = savedV;
         }
     }
 }
@@ -872,14 +872,14 @@ bool fromText(za::StringView text, Brush& out, za::String& error)
                 sinv = -1.0;
                 cosv = 0.0;
             }
-            const int sv = vecs[0].x != 0.0 ? 0 : vecs[0].y != 0.0 ? 1 : 2;
-            const int tv = vecs[1].x != 0.0 ? 0 : vecs[1].y != 0.0 ? 1 : 2;
+            const int axisS = vecs[0].x != 0.0 ? 0 : vecs[0].y != 0.0 ? 1 : 2;
+            const int axisT = vecs[1].x != 0.0 ? 0 : vecs[1].y != 0.0 ? 1 : 2;
             for (glm::dvec3& v : vecs)
             {
-                const double ns = cosv * v[sv] - sinv * v[tv];
-                const double nt = sinv * v[sv] + cosv * v[tv];
-                v[sv]           = ns;
-                v[tv]           = nt;
+                const double ns = cosv * v[axisS] - sinv * v[axisT];
+                const double nt = sinv * v[axisS] + cosv * v[axisT];
+                v[axisS]        = ns;
+                v[axisT]        = nt;
             }
             f.uAxis    = vecs[0];
             f.vAxis    = vecs[1];

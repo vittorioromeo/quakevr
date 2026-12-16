@@ -242,7 +242,8 @@ client local vr/vr_maptex vr/vr_menu_pages_body vr/vr_menu_pages_debug vr/vr_men
 client local vr/vr_menu_pages_physics vr/vr_menu_pages_props vr/vr_menu_pages_settings
 client local vr/vr_menu_pages_vrsettings vr/vr_menubrand vr/vr_modelkeep vr/vr_modelload
 # Derived solely from model assets. The invalidatable lookup cache holds no player or simulation state.
-shared stateless vr/vr_modelmetadata vr/vr_mount vr/vr_anchor_text vr/vr_mdl_rest
+shared process vr/vr_modelmetadata
+shared stateless vr/vr_mount vr/vr_anchor_text vr/vr_mdl_rest
 client local vr/vr_monstermods vr/vr_motion_child vr/vr_music vr/vr_normalmaps vr/vr_obs vr/vr_painknock
 client local vr/vr_pbr vr/vr_perfrec vr/vr_permdecals vr/vr_posebones vr/vr_posecheck vr/vr_posemotion
 client local vr/vr_rangerhead vr/vr_reflex vr/vr_relight_bsp vr/vr_relight_glow vr/vr_relight_maps
@@ -290,10 +291,12 @@ client local vr/vr_agarmor_check
 client local vr/vr_aggrip_view
 server authoritative vr/vr_agholds
 shared process vr/vr_aggrip vr/vr_mgroup_data
-shared stateless vr/vr_agoffgrip
+shared process vr/vr_agoffgrip
 server authoritative vr/vr_agposerec
 shared process vr/vr_armourdata
-shared stateless vr/vr_brushes_text vr/vr_carveislands vr/vr_datafile vr/vr_dwell vr/vr_quoth
+shared process vr/vr_dwell
+shared process vr/vr_quoth
+shared stateless vr/vr_brushes_text vr/vr_carveislands vr/vr_datafile
 shared stateless vr/vr_strings vr/vr_worldcells_test
 server authoritative vr/vr_box3d_hands vr/vr_box3d_mesh
 client local vr/vr_avatar_lieback vr/vr_avatar_roll vr/vr_avatar_situp
@@ -338,7 +341,7 @@ server authoritative vr/vr_meleeroom_server
 server authoritative vr/vr_box3d_props vr/vr_geomod_vis_server vr/vr_hull vr/vr_rigid
 shared replicated vr/vr_brushes_model vr/vr_geomoddoors_frac vr/vr_worldcells
 shared process vr/vr_props
-shared stateless vr/vr_weapons
+shared process vr/vr_weapons
 client local vr/vr_brushlight vr/vr_worldrelight
 server authoritative vr/vr_map_resources_server
 shared process vr/vr_map_resources
@@ -411,7 +414,8 @@ client local vr/vr_grip_client
 shared stateless vr/vr_grip_default
 client local vr/vr_held
 server authoritative vr/vr_held_server
-shared stateless vr/vr_held_model vr/vr_model_parts
+shared process vr/vr_held_model
+shared stateless vr/vr_model_parts
 server authoritative vr/vr_flatkick_disarm vr/vr_flatkick_jump vr/vr_flatkick_restagger vr/vr_flatkick_spot
 server authoritative vr/vr_flatkick_stomp vr/vr_flatkick_tilt
 server authoritative vr/vr_magholster_test vr/vr_scenario
@@ -542,7 +546,7 @@ server authoritative vr/vr_box3d_diag
 client local vr/vr_box3d_diag_view
 server authoritative vr/vr_meleeaudit
 client local vr/vr_meleeaudit_view
-shared stateless vr/vr_drill
+shared process vr/vr_drill
 client local vr/vr_drill_view
 server authoritative vr/vr_drill_server
 server authoritative vr/vr_drill_test

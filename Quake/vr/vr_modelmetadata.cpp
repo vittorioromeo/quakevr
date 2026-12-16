@@ -18,7 +18,7 @@
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_modelmetadata.h"
 #include "cvars/vr_cvars_prop.hpp"
-#include "vr_mem.hpp"
+#include "vr_asset_cache.hpp"
 #include "vr_zancle.hpp"
 #include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/Memcmp.hpp"
@@ -400,8 +400,8 @@ struct Models
         return mem::list(models);
     }
 };
-mem::Cache<Models>  cache{"model metadata", mem::MapChange | mem::GameDirChange | mem::ModelReload};
-const ModelMetadata empty{};
+mem::AssetCache<Models> cache{"model metadata", mem::MapChange | mem::ModelReload};
+const ModelMetadata     empty{};
 
 CachedModel& cached(const qmodel_t* model)
 {

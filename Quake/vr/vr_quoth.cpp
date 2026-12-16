@@ -1,3 +1,4 @@
+#include "vr_process.hpp"
 // vr_quoth.cpp -- Quoth support, the engine's side (vr_quoth.hpp; docs/vr-port/QUOTH.md).
 
 #include "vr_quoth.hpp"
@@ -41,12 +42,17 @@ constexpr const char* notContent[] = {
     "autoexec.cfg",
 };
 
-bool versionWarned = false; // (the "another version" line said once)
 
 } // namespace
 
 namespace qvr::quoth
 {
+
+struct VersionNotice
+{
+    bool warned{};
+};
+mem::Process<VersionNotice> versionNotice;
 
 int versionStatus(const char* folder)
 {
@@ -54,9 +60,9 @@ int versionStatus(const char* folder)
     q_snprintf(path, sizeof(path), "%s/pak2.pak", folder);
     Sys_MatchFileCase(path);
     const int status = qvr::sha256::fileMatches(path, VR_QUOTH_PIN_SIZE, VR_QUOTH_PIN_SHA) ? 1 : 3;
-    if (status != 1 && !versionWarned)
+    if (status != 1 && !versionNotice.warned)
     {
-        versionWarned = true;
+        versionNotice.warned = true;
         Con_Printf(
             "VR: Quoth in %s is not 2.2 (its pak2.pak differs). Quake VR plays Quoth 2.2 (quoth2pt2full_2.zip): "
             "install it over this one.\n",

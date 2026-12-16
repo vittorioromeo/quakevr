@@ -174,3 +174,11 @@ Quake/vr/vr_monsterdata.cpp|settings Process Monster cvar backing strings, looku
 Quake/vr/vr_props.cpp|store Process Held object configuration and its name lookup survive seat changes and map loads.
 Quake/vr/vr_props.cpp|lookups AssetCache Model pointers belong to the loaded map and prop settings invalidate name matches.
 Quake/vr/vr_box3d_props.cpp|shapeState SharedWorld Shape revision and comparison inputs apply to the current physics world across all connections.
+Quake/vr/vr_weapons.cpp|config Process Offset preferences and conversion history belong to the loaded configuration across all seats.
+Quake/vr/vr_weapons.cpp|models AssetCache Model and attachment slot lookups and derived transforms expire when model addresses can be reused.
+Quake/vr/vr_modelmetadata.cpp|cache AssetCache Shared model facts expire on model reload and world changes.
+Quake/vr/vr_held_model.cpp|modelBoxes AssetCache Derived bounds expire with the models used to compute them.
+Quake/vr/vr_drill.cpp|drill AssetCache Model identity is shared by all players and invalidated on model reload.
+Quake/vr/vr_agoffgrip.cpp|offGripState Process Parsed configuration and the single studio editing it belong to the game session.
+Quake/vr/vr_dwell.cpp|versionNotice Process Warn once for this content pack across all local views.
+Quake/vr/vr_quoth.cpp|versionNotice Process Warn once for this content pack across all local views.

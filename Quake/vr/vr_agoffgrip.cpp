@@ -1,6 +1,7 @@
 // vr_agoffgrip.cpp -- see vr_agoffgrip.hpp.
 
 #include "vr_agoffgrip.hpp"
+#include "vr_process.hpp"
 
 #include "cvar_type.h"
 #include "q_defs.h"
@@ -47,7 +48,7 @@ struct OffGripState
     int                      studioKind{-1}, studioClass{-1}, studioSlot{-1}, studioCount{0};
     int                      studioFrame{-1}; // (the frame it was told: stale after a few, the studio closed)
 };
-OffGripState offGripState; // seat-shared: the config's text and the one studio's subject
+mem::Process<OffGripState> offGripState; // seat-shared: the config's text and the one studio's subject
 
 [[nodiscard]] const char* weaponId(int slot)
 {
