@@ -659,11 +659,6 @@ Quake/snd_dma.c|sound_started 1
 Quake/snd_dma.c|soundtime 1
 Quake/snd_dma.c|total_channels 1
 Quake/snd_flac.c|flac_codec 1
-Quake/snd_mem.c|data_p 1
-Quake/snd_mem.c|iff_chunk_len 1
-Quake/snd_mem.c|iff_data 1
-Quake/snd_mem.c|iff_end 1
-Quake/snd_mem.c|last_chunk 1
 Quake/snd_mikmod.c|mikmod_codec 1
 Quake/snd_mix.c|paintbuffer 1
 Quake/snd_mix.c|s_filterinput 1

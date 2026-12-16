@@ -19,8 +19,13 @@
 #include "Zancle/Container/Vector.hpp"
 
 
+namespace qvr::testkit
+{
+struct Tally;
+}
 namespace qvr::audio
 {
+void reportLoops(testkit::Tally& tally);
 
 struct Listener
 {

@@ -47,7 +47,54 @@
 
 namespace qvr::audio
 {
+namespace
+{
+// The looping sounds this client plays on entities (its dynamic channels: a sample with a cue point), listed in `list`
+// as " <entity>/<channel>:<sample>". What the player hears, whatever the server believes.
+int clientLoops(za::String& list)
+{
+    S_MixJoin();
+    int n = 0;
+    for (int i = NUM_AMBIENTS; i < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; i++)
+    {
+        const channel_t& ch = snd_channels[i];
+        if (!ch.sfx)
+        {
+            continue;
+        }
+        const sfxcache_t* const sc = S_LoadSound(ch.sfx);
+        if (sc && sc->loopstart >= 0)
+        {
+            n++;
+            list += va(" %d/%d:%s", ch.entnum, ch.entchannel, ch.sfx->name);
+        }
+    }
+    return n;
+}
 
+} // namespace
+
+void reportLoops(testkit::Tally& tally)
+{
+    const char* what = Cmd_Argv(1);
+    za::String  heard;
+    const int   playing = clientLoops(heard);
+    if (!ZA_STRCMP(what, "client"))
+    {
+        Con_Printf("vr_snd_loops: this client plays %d loops%s\n", playing, heard.cStr());
+        return;
+    }
+    const int  most  = Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 0;
+    const int  least = Cmd_Argc() > 4 ? Q_atoi(Cmd_Argv(4)) : 0;
+    const bool ok    = tally.check(playing <= most && playing >= least);
+    Con_Printf("sndloops %s: %s: this client plays %d loops (%d .. %d)%s\n",
+               Cmd_Argc() > 2 ? Cmd_Argv(2) : "",
+               ok ? "PASS" : "FAIL",
+               playing,
+               least,
+               most,
+               heard.cStr());
+}
 namespace detail
 {
 
@@ -768,7 +815,7 @@ WrapTest wrapTest;
 
 } // namespace
 
-// vr_snd_wav_check: snd_mem.c GetWavinfo on WAVs whose last chunk is too short for what is read of it (fmt, cue, LIST:
+// vr_snd_wav_check: vr_wav.cpp GetWavinfo on WAVs whose last chunk is too short for what is read of it (fmt, cue, LIST:
 // vkQuake d235ab8c's crash), a good Cool Edit loop and a loop longer than the data (was Sys_Error), each against an
 // unreadable page: a read past the file faults, caught. Ends on "vr_snd_wav_check: N passed, M failed".
 void wavCheck_f()
@@ -808,6 +855,21 @@ void wavCheck_f()
     good.listMark(50);
     good.finish();
     check("Cool Edit loop", good, 60, 10, 1);
+
+    WavBytes odd;
+    odd.riff();
+    odd.fmt();
+    odd.data(101);
+    odd.cue(10);
+    odd.finish();
+    check("odd length data before a cue", odd, 101, 10, 1);
+
+    WavBytes plain;
+    plain.riff();
+    plain.fmt();
+    plain.data(63);
+    plain.finish();
+    check("unlooped after a loop", plain, 63, -1, 1);
 
     WavBytes shortList;
     shortList.riff();

@@ -66,7 +66,7 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "q_sound.h"
+#include "vr_wav.h"
 #include "gl_model.h"
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
@@ -733,34 +733,15 @@ bool soundLoops_(int num)
         unsigned int pathId = 0;
         if (byte* data = COM_LoadMallocFile(va("sound/%s", sv.sound_precache[num]), &pathId))
         {
-            known = GetWavinfo(sv.sound_precache[num], data, com_filesize).loopstart >= 0 ? 1 : 0;
+            if (com_filesize > 0 && com_filesize <= 0x7fffffff)
+            {
+                const auto info = GetWavinfo(sv.sound_precache[num], data, static_cast<int>(com_filesize));
+                known           = info.samples > 0 && info.loopstart >= 0 ? 1 : 0;
+            }
             free(data);
         }
     }
     return known > 0;
-}
-
-// The looping sounds this client plays on entities (its dynamic channels: a sample with a cue point), listed in `list`
-// as " <entity>/<channel>:<sample>". What the player hears, whatever the server believes.
-int clientLoops(za::String& list)
-{
-    S_MixJoin();
-    int n = 0;
-    for (int i = NUM_AMBIENTS; i < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; i++)
-    {
-        const channel_t& ch = snd_channels[i];
-        if (!ch.sfx)
-        {
-            continue;
-        }
-        const sfxcache_t* const sc = S_LoadSound(ch.sfx);
-        if (sc && sc->loopstart >= 0)
-        {
-            n++;
-            list += va(" %d/%d:%s", ch.entnum, ch.entchannel, ch.sfx->name);
-        }
-    }
-    return n;
 }
 
 // vr_snd_loops: the loops playing, by the server's account. `vr_snd_loops check <label> [most] [least]`: PASS when
@@ -771,7 +752,8 @@ int clientLoops(za::String& list)
 // a looping weapon's trigger <taps> times in one server frame (written, measured, taken back: nothing is sent; `send`:
 // kept, every client reads them: a remote client must end with no loop, mp_test.py doorloop), PASS
 // when they fit the frame's reliable buffer and a client's message.
-void soundLoops_f()
+} // namespace
+void qvr::server::soundLoopsCommand(void (*clientReport)(testkit::Tally&))
 {
     SoundLoops&       s    = soundLoops;
     const char* const what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
@@ -783,23 +765,10 @@ void soundLoops_f()
     }
     if (!ZA_STRCMP(what, "client") || !ZA_STRCMP(what, "clientcheck"))
     {
-        za::String heard;
-        const int  playing = clientLoops(heard);
-        if (!ZA_STRCMP(what, "client"))
-        {
-            Con_Printf("vr_snd_loops: this client plays %d loops%s\n", playing, heard.cStr());
-            return;
-        }
-        const int  most  = Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 0;
-        const int  least = Cmd_Argc() > 4 ? Q_atoi(Cmd_Argv(4)) : 0;
-        const bool ok    = s.tally.check(playing <= most && playing >= least);
-        Con_Printf("sndloops %s: %s: this client plays %d loops (%d .. %d)%s\n",
-                   Cmd_Argc() > 2 ? Cmd_Argv(2) : "",
-                   ok ? "PASS" : "FAIL",
-                   playing,
-                   least,
-                   most,
-                   heard.cStr());
+        if (clientReport)
+            clientReport(s.tally);
+        else
+            Con_Printf("vr_snd_loops: no local mixer\n");
         return;
     }
     if (!sv.active)
@@ -962,6 +931,8 @@ void soundLoops_f()
     Con_Printf("vr_snd_loops: %d loops playing%s\n", n, list.cStr());
 }
 
+namespace
+{
 // Entity `ed` silenced for every client, reliably (doorloop: the one way an entity's sounds are stopped). `all`: what
 // it plays on every channel svc_stopsound can name (0 .. 7 of an entity under 8192: a mover left inert, its loop and
 // its one-shots); else the loops the server started on it alone (ED_Free: nothing sent for an entity that plays none).
@@ -4322,7 +4293,6 @@ void init()
     Cmd_AddCommand("vr_net_stats", netStats_f);
     Cmd_AddCommand("vr_net_broadcast_report", broadcastReport_f); // [reset]: the broadcast's bytes sent and culled (B13b)
     Cmd_AddCommand("vr_net_reliable_test", netReliableTest_f);
-    Cmd_AddCommand("vr_snd_loops", soundLoops_f);
     climb::init();
     foegrab::init();
     legsweep::init();
