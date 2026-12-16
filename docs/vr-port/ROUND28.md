@@ -12780,3 +12780,5 @@ Restored release-tracy after the split by passing the VM identity, function tabl
 - Player textures: four lossless body PNGs (00 plain, 01 green, 02 yellow, 03 red), one hand skin, one tint mask per kind. Only dynamic wounds paint damage. Turning them off leaves clean skins. Blender export and normal baking follow the new indices. make_vrbody.py --armor-colors scratch/armor derives yellow and red from the green plates.
 
 - Ranger vest: the unarmoured body wears a soft folded pullover with two short leather tabs and a dark undershirt. Updated the packed Blender skin, chest relief and clothing tint mask. Body PNG edits trigger normal rebakes on export.
+
+- Ranger trousers: rust canvas with soft ribbed thigh pads, leather bindings, knee folds and rear flap pockets. Updated all four body skins, the Blender source, clothing tint mask and both normal maps.

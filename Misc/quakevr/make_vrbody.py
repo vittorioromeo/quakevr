@@ -161,7 +161,7 @@ SIDES = 8
 PAD = 2.0 / 128  # normalized margin inherited from the authored 256-square atlas
 
 # Skin blocks (u0, v0, u1, v1): skin (the arms), the head, the torso ("leather": the ranger's vest, belt and the top of
-# his trousers), the legs ("cloth": trousers and thigh plates), the feet and the boots' shafts, the
+# his trousers), the legs ("cloth": trousers and thigh pads), the feet and the boots' shafts, the
 # bracers.
 BLOCKS = {
     "skin": (0.0, 0.0, 0.5, 0.4),
@@ -834,7 +834,7 @@ def write_md5anim(path):
 
 # The skins, painted texel by texel in Quake's palette (every texel one of its colours, never a fullbright one): the
 # ranger's clothes (progs/player.mdl's skin: his arms 116-123, the olive vest 19-27, red-brown camouflage trousers
-# 97-104, olive thigh plates, dark brown belt, boots and bracers 171-174), the worn armour in the armour's colours
+# 97-104, olive thigh pads, dark brown belt, boots and bracers 171-174), the worn armour in the armour's colours
 # (progs/armor.mdl's skins). Each block is painted as it is wrapped round the body
 # (loft(): u round the ring from its first axis, v along the loft), with the light from above painted in as Quake's
 # skins have it: folds and quilting lit on their upper side, seams, stitches and the shadows where parts meet.
@@ -950,7 +950,7 @@ def vest_texel(bu, bv, d, s, t):
     """The torso block without armour: the top of the trousers, the belt, the pullover vest, the collar."""
     front = around(bu, 0.0)
     if bv < 0.1:
-        return trousers_texel(bu, bv * 0.2, d, s, t, top=True)
+        return trousers_texel(d, s, t)
     if bv < 0.2:  # the belt, its buckle in front, stitched along both edges
         if front < 0.045:
             if front < 0.03 and 0.125 < bv < 0.175:
@@ -1068,38 +1068,82 @@ def armor_texel(bu, bv, armor, d, s, t):
     return pick(ramp, x, d)
 
 
-def trousers_texel(bu, bv, d, s, t, top=False):
+def trousers_texel(d, s, t):
     c = camo(s, t)
     x = 0.2 if c < -0.35 else 0.75 if c > 0.4 else 0.45
     x += 0.1 * (vnoise(s * 70, t * 70, 12) - 0.5)
-    if not top:
-        if around(bu, 0.25) < 0.01 or around(bu, 0.75) < 0.01:
-            return pick(CLOTH, 0.05, d) if int(bv * 120) % 2 else pick(CLOTH, 0.3, d)  # side seams, stitched
-        # Creases: behind the knee (folds), across its front, at the ankle (bunched over the boot).
-        if 0.42 < bv < 0.62 and around(bu, 0.5) < 0.2:
-            f = math.sin((bv - 0.42) / 0.2 * math.pi * 3 + 3 * around(bu, 0.5))
-            x += 0.25 * f
-        if 0.44 < bv < 0.56 and around(bu, 0.0) < 0.18:
-            x += 0.15 * math.sin((bv - 0.44) / 0.12 * math.pi * 2)
-        if bv > 0.85:
-            x += 0.2 * math.sin(bu * math.pi * 16) - 0.1
-        if bv < 0.05:
-            x -= 0.2
     return pick(CLOTH, x, d)
 
 
 def legs_texel(bu, bv, d, s, t):
-    front = around(bu, 0.0)
-    if front < 0.13 and 0.06 < bv < 0.42:  # the thigh plates: ridged, lit along each ridge's top
-        if front > 0.118 or bv < 0.072 or bv > 0.408:
-            return pick(LEATHER, 0.05, d)
-        k = ((bv - 0.06) % 0.07) / 0.07
-        x = 0.85 if k > 0.86 else 0.2 if k < 0.14 else 0.35 + 0.35 * k
-        x -= 0.25 * max(0.0, front - 0.08) / 0.05
-        if front < 0.105 and front > 0.095 and abs(k - 0.5) < 0.1:
-            return pick(METAL, 0.7, d)                               # a rivet on each ridge
-        return pick(LEATHER, x, d)
-    return trousers_texel(bu, bv, d, s, t)
+    """Worn red canvas, with ribbed padding on the thigh and a flap pocket behind."""
+    u = min(1., max(0., bu))
+    front = min(u, 1 - u)
+    back = .5 - front
+    side = abs(front - .25)
+    # Sample the fabric around the leg so the grain meets across the front UV seam.
+    angle = u * math.tau
+    weave = vnoise(5 * math.sin(angle), bv * 62 + 5 * math.cos(angle), 18)
+    grain = .09 * (d - .5) + .15 * (weave - .5)
+    trim = (0, 174, 173, 172, 171, 170)
+
+    # Three padded ribs under a continuous bound edge, tapering towards the knee.
+    y = bv - .017 * (front / .16)**2
+    radius = .141 - .030 * bv
+    pad = max(front - radius, (abs(y - .31) - .147) * 1.5)
+    pad += .022 * max(0., 1 - abs(y - .31) / .16) * front
+    corner = max(0., front - radius + .053) * max(0., abs(y - .31) - .102)
+    pad += 15 * corner
+    if pad < .012:
+        if pad > -.004:
+            return pick(trim, .38 if pad < .003 else .11, d)
+        k = ((y - .163) * 3 / .294) % 1.
+        shade = .20 + .395 * math.sin(math.pi*k)**.7 - .17*k - .23*(front / radius)**3
+        shade += .10 * math.exp(-((k - .24)/.11)**2)
+        return pick(LEATHER, shade + grain, d)
+
+    # The bindings continue behind the leg.
+    for band in (.289, .407):
+        dy = abs(bv - band + .012 * math.cos(u * math.tau))
+        if dy < .024:
+            return pick(trim, .14 if dy > .017 else .50 + grain - dy * 6, d)
+
+    # The rear pocket bows down a little under the flap. A single dull brass snap.
+    py = bv + .011 * (back / .132)**2
+    pocket = max(back - .127, (.073 - py)*1.55, (py - .227)*1.55)
+    pocket += 12 * max(0., back - .087) * max(0., py - .19)
+    if pocket < .01:
+        flap = py - .142
+        if pocket > -.002 or 0 < flap < .012:
+            return CLOTH[0]
+        if back < .023 and abs(flap + .006) < .027:
+            snap = math.hypot(back, (flap + .005)*1.6)
+            if snap < .016:
+                return pick(trim, .95 if flap < -.006 else .63, d)
+            return trim[2]
+        light = .43 - .20*(back/.127)**2 + .12*math.cos(34*py)
+        if flap < 0:
+            light += .15
+        return pick(CLOTH, light + grain, d)
+
+    # Folds pull towards the hip and bunch up behind the bent knee and above the boot.
+    def fold(line, width):
+        q = (bv - line) / width
+        return .72 * math.exp(-((q + 1.4) / 1.6)**2) - math.exp(-q*q)
+
+    shade = .31 + grain + .105 * camo(.15 * math.sin(angle), bv) - .14 * (1 - side * 4)**2
+    shade += .24 * fold(.15 - .39*front, .014) + .13 * fold(.24 - .51*front, .012)
+    shade += .12 * fold(.47 + .20*front, .011)
+    shade += .20 * fold(.524 - .14*front, .015)
+    shade += .10 * fold(.57 - .06*math.sin(2*math.pi*u), .019)
+    shade += .23 * fold(.58 + .024*math.cos(4*math.pi*u), .015)
+    shade += .16 * fold(.649 - .14*back, .014)
+    shade -= .16 * math.exp(-((bv - .50) / .07)**2) * math.exp(-(back / .14)**2)
+    if side < .009:
+        shade -= .23
+    elif side < .019 and int(bv*96) % 2:
+        shade += .12
+    return pick(CLOTH, shade, d)
 
 
 def shaft_texel(bu, bv, d, s, t):
