@@ -384,7 +384,7 @@ the switch's commits). Rules while the code still has the converted shape:
     reference.
   - a string the code makes: `PR_SetEngineString ("text")` (a static string), or an `initstrings` value of a global.
   - frame functions (`QCPP_STATE`): run `python Misc/quakevr/game_frames.py` after adding or changing them (it
-    regenerates game_frames.cpp, the dequant's frame table, from the code; `--check` says whether it is current).
+    regenerates vr_mdl_frames.inc, the dequant's frame table, from the code; `--check` says whether it is current).
   The build fails on a definition past `qglobals`/`qfields` (a Sys_Error at the load names it).
 - Test code stays out of releases: a test file (`*_test.cpp`, the stealth tests, `vr_testutil.cpp`) is wrapped whole
   in `#ifdef QVR_TESTS` ... `#endif` (game_rt.h defines it unless `QVR_NO_TESTS`: a release build's

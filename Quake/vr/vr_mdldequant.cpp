@@ -8,7 +8,7 @@
 // there (a fast swing, a hold) stays.
 //
 // - Animations: the loops the server's QuakeC plays (QcLoop: knight_stand1 .. knight_stand9, then knight_stand1 again;
-//   found from the progs' frame functions when the model is first dequantised) are runs of their own, smoothed round the
+//   generated from the game code by game_frames.py) are runs of their own, smoothed round the
 //   loop (cyclic: the last pose into the first, so the loop's seam is as smooth as its inside). The rest: a frame group
 //   (several poses in one frame: a flame's flicker) is one looping run; single frames run on while their names' stems
 //   (the name less its trailing digits: walk1..walk8) stay the same and their poses follow, split where the model jumps
@@ -43,13 +43,10 @@
 #include "strl_fn.h"
 #include "common.h"
 #include "cmd.h"
-#include "pr_comp.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "modelgen.h"
 #include "vr_mdl_vertices_internal.hpp"
-#include "vr_mem.hpp"
+#include "vr_process.hpp"
 
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Strnlen.hpp"
@@ -64,7 +61,6 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_api_render.h"
-#include "../game/game_frames.h"
 
 
 using namespace qvr;
@@ -99,10 +95,9 @@ struct LoadTotals
     int       models{0};
     double    seconds{0.0};
     za::SizeT bytes{0};
-    int       withoutProgs{0}; // (no server progs loaded: no progs loops)
 };
 
-LoadTotals loadTotals;
+mem::Process<LoadTotals> loadTotals;
 
 // Triangles collapsed into one point in a stored pose (a muzzle flash folded away at rest: VR_AliasFlameRefs, the
 // shotguns' generated flames) stay one point there: each corner solved on its own would take its own offset (up to half
@@ -189,279 +184,18 @@ void stemOf(const char* name, char out[17])
     return values[values.size() / 2];
 }
 
-// --- The progs' loops ---------------------------------------------------------------------------------------------
-//
-// Nothing in a .mdl says which of its animations loop, and QVR's own monsters' frames have no names (or numbers) to
-// split them by: the QuakeC knows. Its frame functions (void() knight_stand9 = [$stand9, knight_stand1] {...}) compile
-// to an OP_STATE (the frame, the next function), so the chain from a function that a model's own code names
-// (monster_knight: self.th_stand = knight_stand1) comes round to a loop: frames 0..8. A model's code is the functions
-// that name the model (setmodel (self, "progs/knight.mdl")). A loop that several models' functions name goes to the
-// models that name it more than half as often as the most (a spawner naming several monsters' loops once: not to all of
-// them; a monster's other models, mon_soldier.mdl for soldier.mdl, too); of a model's loops that overlap, the most
-// named stays. Only loops of consecutive frames count (frames 0, 1, ..., 8, then 0).
-
+// The same immutable animation data is available before a server starts and on remote clients.
+struct FrameStep
+{
+    int fn, frame, next;
+};
 struct QcLoop
 {
-    char model[MAX_QPATH]{};
-    int  firstFrame{0};
-    int  count{0};
-    int named{0}; // the functions naming the model and a function of the loop (overlaps: the most named that fits, qcLoopsOf)
+    const char* model;
+    int         firstFrame, count;
 };
+#include "vr_mdl_frames.inc"
 
-// The server progs' loops: made on the first model dequantised with that progs loaded (a few ms), kept for its key.
-struct QcKey
-{
-    unsigned           crc{0};
-    int                states{-1};
-    int                functions{0};
-    int                globals{0};
-    [[nodiscard]] bool operator==(const QcKey& o) const
-    {
-        return crc == o.crc && states == o.states && functions == o.functions && globals == o.globals;
-    }
-};
-struct QcLoopCache
-{
-    QcKey              key;
-    double             ms{0.0}; // (vr_mdl_dequant_check)
-    za::Vector<QcLoop> loops;
-    auto               members()
-    {
-        return mem::list(key, ms, loops);
-    }
-};
-mem::Cache<QcLoopCache> qcLoops{"mdl dequant loops", mem::GameDirChange};
-
-// A frame function's frame and next function (its QCPP_STATE: game_frames.cpp, by function number), or false.
-[[nodiscard]] bool stateOf(const qcvm_t& vm, int func, int& frame, int& next)
-{
-    if (func <= 0 || func >= vm.progs->numfunctions)
-    {
-        return false;
-    }
-    int lo = 0, hi = qcpp_frames.numstates;
-    while (lo < hi)
-    {
-        const int mid = (lo + hi) / 2;
-        if (qcpp_frames.states[mid].fn < func)
-        {
-            lo = mid + 1;
-        }
-        else
-        {
-            hi = mid;
-        }
-    }
-    if (lo >= qcpp_frames.numstates || qcpp_frames.states[lo].fn != func)
-    {
-        return false;
-    }
-    frame = qcpp_frames.states[lo].frame;
-    next  = qcpp_frames.states[lo].next;
-    return true;
-}
-
-// The loop a chain of frame functions comes round to (by its lowest function: the same loop from any of its functions),
-// if its frames are consecutive (some rotation of first, first + 1, ...) and three or more.
-struct Cycle
-{
-    int key{0};
-    int firstFrame{0};
-    int count{0};
-};
-[[nodiscard]] bool cycleOf(const qcvm_t& vm, int func, za::Vector<int>& chain, Cycle& out)
-{
-    chain.clear();
-    for (int steps = 0; steps < 1024; steps++)
-    {
-        int frame = 0, next = 0;
-        if (!stateOf(vm, func, frame, next))
-        {
-            return false;
-        }
-        for (za::SizeT i = 0; i < chain.size(); i++)
-        {
-            if (chain[i] != func)
-            {
-                continue;
-            }
-            const int n = static_cast<int>(chain.size() - i);
-            if (n < 3)
-            {
-                return false;
-            }
-            int lowFrame = 1 << 30, at = 0, key = chain[i];
-            for (int k = 0; k < n; k++)
-            {
-                int fr = 0, nx = 0;
-                (void)stateOf(vm, chain[i + static_cast<za::SizeT>(k)], fr, nx);
-                key = za::min(key, chain[i + static_cast<za::SizeT>(k)]);
-                if (fr < lowFrame)
-                {
-                    lowFrame = fr;
-                    at       = k;
-                }
-            }
-            for (int k = 0; k < n; k++)
-            {
-                int fr = 0, nx = 0;
-                (void)stateOf(vm, chain[i + static_cast<za::SizeT>((at + k) % n)], fr, nx);
-                if (fr != lowFrame + k)
-                {
-                    return false;
-                }
-            }
-            out = Cycle{key, lowFrame, n};
-            return true;
-        }
-        chain.pushBack(func);
-        func = next;
-    }
-    return false;
-}
-
-// The loops of the server progs loaded now (none without one: a model loaded before any map keeps its own runs).
-void buildQcLoops()
-{
-    const qcvm_t& vm = sv.qcvm;
-    if (!vm.progs)
-    {
-        return;
-    }
-    const dprograms_t* pr = vm.progs;
-    const QcKey        key{vm.crc, qcpp_frames.numstates, pr->numfunctions, pr->numglobals};
-    if (qcLoops.key == key)
-    {
-        return;
-    }
-    const double t0 = Sys_DoubleTime();
-    qcLoops.key     = key;
-    qcLoops.loops.clear();
-
-    // each function's models and frame functions named: game_frames.cpp (Misc/quakevr/game_frames.py, from the game
-    // code: the ".mdl" strings and the frame functions each function names)
-    za::Vector<const char*> names;
-    const auto              modelId = [&](const char* s)
-    {
-        for (za::SizeT k = 0; k < names.size(); k++)
-        {
-            if (!q_strcasecmp(names[k], s))
-            {
-                return static_cast<int>(k);
-            }
-        }
-        names.pushBack(s);
-        return static_cast<int>(names.size() - 1);
-    };
-    struct Support
-    {
-        Cycle cycle;
-        int   model{0};
-        int   count{0}; // the functions naming the model and a function of the loop
-    };
-    za::Vector<Support> support;
-    za::Vector<int>     models, refs, counted, chain;
-    const auto          addUnique = [](za::Vector<int>& list, int value)
-    {
-        for (const int x : list)
-        {
-            if (x == value)
-            {
-                return;
-            }
-        }
-        list.pushBack(value);
-    };
-    const auto flush = [&]()
-    {
-        counted.clear();
-        for (const int ref : refs)
-        {
-            Cycle c;
-            // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: an out-parameter the code fills (it does not follow it)
-            if (models.empty() || !cycleOf(vm, ref, chain, c))
-            {
-                continue;
-            }
-            bool seen = false;
-            for (const int k : counted)
-            {
-                seen = seen || k == c.key;
-            }
-            if (seen)
-            {
-                continue;
-            }
-            counted.pushBack(c.key);
-            for (const int m : models)
-            {
-                bool found = false;
-                for (Support& s : support)
-                {
-                    if (s.cycle.key == c.key && s.model == m)
-                    {
-                        s.count++;
-                        found = true;
-                    }
-                }
-                if (!found)
-                {
-                    support.pushBack(Support{c, m, 1});
-                }
-            }
-        }
-        models.clear();
-        refs.clear();
-    };
-    int cur = -1;
-    for (int u = 0; u < qcpp_frames.numuses; u++)
-    {
-        const QCppFrameUse& use = qcpp_frames.uses[u];
-        if (use.fn != cur)
-        {
-            flush();
-            cur = use.fn;
-        }
-        if (use.model)
-        {
-            addUnique(models, modelId(use.model));
-        }
-        else if (use.ref > 0 && use.ref < pr->numfunctions)
-        {
-            addUnique(refs, use.ref);
-        }
-    }
-    flush();
-
-    // each loop to the models naming it more than half as often as the most (a model's overlapping loops: chosen by its
-    // frames, qcLoopsOf: a function naming two models, AD's Hunter Ogre's spawn precaching progs/ogre.mdl for its
-    // upgrade, gives the original's model its own loops too)
-    for (za::SizeT i = 0; i < support.size(); i++)
-    {
-        const Support& s    = support[i];
-        bool           keep = true;
-        for (za::SizeT j = 0; j < support.size() && keep; j++)
-        {
-            const Support& o = support[j];
-            if (i != j && o.cycle.key == s.cycle.key && o.count >= 2 * s.count)
-            {
-                keep = false;
-            }
-        }
-        if (keep)
-        {
-            QcLoop loop;
-            q_strlcpy(loop.model, names[static_cast<za::SizeT>(s.model)], sizeof(loop.model));
-            loop.firstFrame = s.cycle.firstFrame;
-            loop.count      = s.cycle.count;
-            loop.named      = s.count;
-            qcLoops.loops.pushBack(loop);
-        }
-    }
-    qcLoops.ms = (Sys_DoubleTime() - t0) * 1000.0;
-}
-
-// A run of frames split at its jumps (unrelated animations: frames without names), each part's loop found.
 void pushNamedRun(za::Vector<Run>& runs, const trivertx_t* verts, int numverts, Run run)
 {
     if (run.count < 3)
@@ -553,51 +287,41 @@ void pushNamedRun(za::Vector<Run>& runs, const trivertx_t* verts, int numverts, 
 // follows), overlapping ones: the most named.
 [[nodiscard]] za::Vector<QcLoop> qcLoopsOf(const aliashdr_t* hdr, const char* model)
 {
-    za::Vector<QcLoop> fit, chosen;
+    za::Vector<QcLoop> chosen;
     if (!model)
-    {
         return chosen;
-    }
-    for (const QcLoop& loop : qcLoops.loops)
+    // Candidates are grouped by model, strongest evidence first. Reject an overlap
+    // only after the stronger candidate has actually matched this model's frames.
+    int lo = 0, hi = Q_COUNTOF(modelLoops);
+    while (lo < hi)
     {
-        if (loop.firstFrame < 0 || loop.count < 1 || loop.firstFrame + loop.count > hdr->numframes ||
-            q_strcasecmp(loop.model, model))
-        {
+        const int mid = (lo + hi) / 2;
+        if (q_strcasecmp(modelLoops[mid].model, model) < 0)
+            lo = mid + 1;
+        else
+            hi = mid;
+    }
+    for (int i = lo; i < Q_COUNTOF(modelLoops); ++i)
+    {
+        const QcLoop& loop = modelLoops[i];
+        if (q_strcasecmp(loop.model, model))
+            break;
+        if (loop.firstFrame < 0 || loop.firstFrame + loop.count > hdr->numframes)
             continue;
-        }
         bool fits = !namedOn(hdr, loop.firstFrame - 1) && !namedOn(hdr, loop.firstFrame + loop.count - 1);
         for (int k = 0; k < loop.count && fits; k++)
         {
             const maliasframedesc_t& f = hdr->frames[loop.firstFrame + k];
             fits                       = f.numposes == 1 && f.firstpose == hdr->frames[loop.firstFrame].firstpose + k;
         }
-        if (fits)
-        {
-            fit.pushBack(loop);
-        }
-    }
-    za::Vector<char> taken(fit.size(), 0);
-    for (za::SizeT round = 0; round < fit.size(); round++)
-    {
-        za::SizeT best = fit.size();
-        for (za::SizeT i = 0; i < fit.size(); i++)
-        {
-            if (!taken[i] && (best == fit.size() || fit[i].named > fit[best].named))
-            {
-                best = i;
-            }
-        }
-        taken[best]            = 1;
-        const QcLoop& b        = fit[best];
-        bool          overlaps = false;
+        if (!fits)
+            continue;
+        bool overlaps = false;
         for (const QcLoop& c : chosen)
-        {
-            overlaps = overlaps || (c.firstFrame < b.firstFrame + b.count && b.firstFrame < c.firstFrame + c.count);
-        }
+            overlaps = overlaps ||
+                       (c.firstFrame < loop.firstFrame + loop.count && loop.firstFrame < c.firstFrame + c.count);
         if (!overlaps)
-        {
-            chosen.pushBack(b);
-        }
+            chosen.pushBack(loop);
     }
     return chosen;
 }
@@ -798,7 +522,6 @@ void compute(const aliashdr_t* hdr,
         const float* n = r_avertexnormals[verts[i].lightnormalindex % NUMVERTEXNORMALS];
         normals[i]     = packNormal(n[0], n[1], n[2]);
     }
-    buildQcLoops();
     const za::Vector<Run> runs    = runsOf(hdr, model);
     int                   longest = 0;
     for (const Run& r : runs)
@@ -1362,13 +1085,11 @@ void check_f()
     }
     Con_Printf(
         "mdldequant: loads: %d models dequantised in %.1f ms, %.1f KB of offsets; progs loops: "
-        "%d (%d without a progs, built in %.1f ms)\n",
+        "%d (generated)\n",
         loadTotals.models,
         loadTotals.seconds * 1000.0,
         static_cast<double>(loadTotals.bytes) / 1024.0,
-        static_cast<int>(qcLoops.loops.size()),
-        loadTotals.withoutProgs,
-        qcLoops.ms);
+        static_cast<int>(Q_COUNTOF(modelLoops)));
 }
 
 } // namespace
@@ -1393,7 +1114,6 @@ constexpr char dequantMagic[5] = "QVRD";
 [[nodiscard]] unsigned long long dequantKey(const aliashdr_t* hdr, const char* model)
 {
     using qvr::diskcache::fnv;
-    buildQcLoops();
     const int          counts[3] = {hdr->numposes, hdr->numverts, hdr->numframes};
     unsigned long long h         = fnv(qvr::diskcache::fnvStart, counts, sizeof(counts));
     h = fnv(h, posesOf(hdr), static_cast<za::SizeT>(hdr->numposes) * hdr->numverts * sizeof(trivertx_t));
@@ -1458,7 +1178,6 @@ extern "C" void VR_MdlDequantCompute(const char* model, const void* aliashdr, un
     const auto*  hdr = static_cast<const aliashdr_t*>(aliashdr);
     const double t0  = Sys_DoubleTime();
     computeCached(hdr, model, out);
-    loadTotals.withoutProgs += sv.qcvm.progs ? 0 : 1;
     loadTotals.models++;
     loadTotals.seconds += Sys_DoubleTime() - t0;
     loadTotals.bytes += static_cast<za::SizeT>(hdr->numposes) * hdr->numverts * 2 * sizeof(unsigned);
@@ -1496,7 +1215,23 @@ void prepare(const qmodel_s* model)
 
 bool frameFunction(int func, int& frame, int& next)
 {
-    return qcvm && qcvm->progs && stateOf(*qcvm, func, frame, next);
+    int lo = 0, hi = Q_COUNTOF(frameSteps);
+    while (lo < hi)
+    {
+        const int        mid  = (lo + hi) / 2;
+        const FrameStep& step = frameSteps[mid];
+        if (step.fn == func)
+        {
+            frame = step.frame;
+            next  = step.next;
+            return true;
+        }
+        if (step.fn < func)
+            lo = mid + 1;
+        else
+            hi = mid;
+    }
+    return false;
 }
 
 void poseSuccessors(const void* aliashdr, const char* model, short* next, unsigned char* progs)
@@ -1507,7 +1242,6 @@ void poseSuccessors(const void* aliashdr, const char* model, short* next, unsign
         next[p]  = -1;
         progs[p] = 0;
     }
-    buildQcLoops();
     for (const Run& r : runsOf(hdr, model))
     {
         for (int k = 0; k < r.count && r.first + k < hdr->numposes; k++)

@@ -419,7 +419,6 @@ shared -> server ?modelOf@brushes@qvr@@YA_NHAEAPEAUqmodel_s@@AEAU?$vec@$02M$0A@@
 shared -> server ?pending@blastcarve@qvr@@YAHXZ
 shared -> server ?pendingStep@blastcarve@qvr@@YAHXZ
 shared -> server ?precache@mapresources@qvr@@YAPEBUqmodel_s@@XZ
-shared -> server ?prepare@mdldequant@qvr@@YAXPEBUqmodel_s@@@Z
 shared -> server ?promotedList@geomod@qvr@@YAAEBV?$Vector@H@za@@XZ
 shared -> server ?registerTestCommands@geomodwater@qvr@@YAXXZ
 shared -> server ?remove@brushes@qvr@@YA_NH@Z

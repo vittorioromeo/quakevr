@@ -2967,7 +2967,7 @@ Quake/vr/vr_kickcancel.cpp|@cl 1
 Quake/vr/vr_kickcancel.cpp|kickCache 1
 Quake/vr/vr_kickcancel.cpp|kickcancelScratch 1
 Quake/vr/vr_ladders.cpp|@SV_Move 3
-Quake/vr/vr_ladders.cpp|@qcvm 7
+Quake/vr/vr_ladders.cpp|@qcvm 6
 Quake/vr/vr_ladders.cpp|@sv 8
 Quake/vr/vr_ladders_client.cpp|@currentCtx 1
 Quake/vr/vr_lagcomp.cpp|@SV_Move 2
@@ -3170,10 +3170,6 @@ Quake/vr/vr_mapinstall.cpp|trimmedCapMb 1
 Quake/vr/vr_mapinstall.cpp|worker 1
 Quake/vr/vr_mapstyle.cpp|@sv 2
 Quake/vr/vr_mapstyle.cpp|grid 1
-Quake/vr/vr_mdldequant.cpp|@qcvm 3
-Quake/vr/vr_mdldequant.cpp|@sv 2
-Quake/vr/vr_mdldequant.cpp|loadTotals 1
-Quake/vr/vr_mdldequant.cpp|qcLoops 1
 Quake/vr/vr_meleeaudit.cpp|@qcvm 11
 Quake/vr/vr_meleeaudit.cpp|@sv 9
 Quake/vr/vr_meleeaudit_view.cpp|@cl 13

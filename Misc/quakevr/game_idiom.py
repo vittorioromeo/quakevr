@@ -40,7 +40,7 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 GAME = os.path.join(ROOT, 'Quake', 'game')
-SKIP = {'game_table.cpp', 'game_defs.cpp', 'game_frames.cpp'}
+SKIP = {'game_table.cpp', 'game_defs.cpp'}
 KEYWORDS = set('alignas alignof and asm auto bool break case catch char class const constexpr continue default delete '
                'do double else enum explicit export extern false float for friend goto if inline int long mutable '
                'namespace new noexcept not nullptr operator or private protected public register return short signed '

@@ -71,7 +71,7 @@ server authoritative game/doors game/dwell/dw_bosses game/dwell/dw_common game/d
 server authoritative game/dwell/dw_monsters game/dwell/dw_test game/fight game/frikbot/bot game/frikbot/bot_ai
 server authoritative game/frikbot/bot_ed game/frikbot/bot_fight game/frikbot/bot_misc game/frikbot/bot_move
 server authoritative game/frikbot/bot_nav game/frikbot/bot_phys game/frikbot/bot_way game/game_defs
-server authoritative game/game_frames game/game_gview_check game/game_table game/hip_brk game/hip_clock
+server authoritative game/game_gview_check game/game_table game/hip_brk game/hip_clock
 server authoritative game/hip_clock_test game/hip_count game/hip_decoy game/hip_expl game/hip_holes game/hip_items
 server authoritative game/hip_misc game/hip_mon_arma game/hip_mon_grem game/hip_mon_scrge game/hip_mon_spike
 server authoritative game/hip_part game/hip_push game/hip_quake game/hip_rot game/hip_rubbl game/hip_spawn
@@ -328,7 +328,8 @@ shared stateless vr/vr_netsnap_codec
 server authoritative vr/vr_predict
 client predicted vr/vr_predict_client
 shared predicted vr/vr_predict_input
-server authoritative vr/vr_box3d_debugdraw vr/vr_hosterror vr/vr_mdldequant
+server authoritative vr/vr_box3d_debugdraw vr/vr_hosterror
+shared process vr/vr_mdldequant
 server authoritative vr/vr_weight_diag
 shared stateless vr/vr_verlet
 client local vr/vr_meleeroom

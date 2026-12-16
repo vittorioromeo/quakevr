@@ -50,7 +50,7 @@ constexpr Check checks[] = {
     {"setpos_walk", checkSetposWalk, "no test script walks after a setpos with its noclip still on"},
     {"glsl_main", checkGlslMain, "every GLSL shader stage (raw strings with #version, .glsl files) defines void main( (a renamed entry point fails to link)"},
     {"glsl_bindings", checkGlslBindings, "every GLSL storage buffer, uniform block and image binding (and the engine's storage binds) under the limits we target: 16, 24, 8 (Quake/vr/vr_gllimits.cpp) [files...]"},
-    {"game_frames", checkGameFrames, "Quake/game/game_frames.cpp is current (Misc/quakevr/game_frames.py --check; Python)"},
+    {"game_frames", checkGameFrames, "Quake/vr/vr_mdl_frames.inc is current (Misc/quakevr/game_frames.py --check; Python)"},
     {"game_fnum", checkGameFnum, "each rewritten game file's fnum constants match their game_table.cpp lines (name and index)"},
     {"game_types", checkGameTypes, "game_fields.h/game_globals.h type strings, entities and functions as the tables do (Misc/quakevr/game_types.py --check; Python)"},
     {"game_bi", checkGameBi, "Quake/game/game_bi.h (the builtins' typed wrappers) is what Misc/quakevr/game_bi.py --gen writes from game_bi.txt (Python)"},

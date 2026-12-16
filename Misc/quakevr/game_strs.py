@@ -28,7 +28,7 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 GAME = os.path.join(ROOT, "Quake", "game")
-SKIP = {"game_defs.cpp", "game_table.cpp", "game_frames.cpp", "game_gview_check.cpp"}
+SKIP = {"game_defs.cpp", "game_table.cpp", "game_gview_check.cpp"}
 
 IMM = re.compile(r'\bQSTR(S?)\((\d+), "((?:[^"\\\n]|\\.)*)"\)')
 ENTRY = re.compile(r'^constexpr game::StrImm (\w+) \{(\d+)\}; // ')

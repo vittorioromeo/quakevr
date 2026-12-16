@@ -22,18 +22,12 @@ Backlog "Model vertex wobble", item (1). Code: `Quake/vr/vr_mdldequant.cpp` (its
 - Per vertex and axis, along each animation run, the path with the least squared second differences that stays within
   +/- half a byte step of every stored value (projected accelerated gradient, FISTA with adaptive restart; stops when no
   value moves 0.001 step). Still vertices are skipped.
-- Loops from the progs (`QcLoop`): nothing in a .mdl says which animations loop, and QVR's soldier, knight, dog and
-  player have no frame names (knight: "1".."97"; shambler: "From ASE"), so the idle loop used to be merged into the next
-  animation and smoothed with free ends: the seam got a kink (the itch). The server's QuakeC knows: its frame functions
-  (`void() knight_stand9 = [$stand9, knight_stand1]`) compile to OP_STATE (frame, next function); following the chain from
-  each function that a model's code names (any function naming the model's string immediate, `"progs/knight.mdl"`, e.g.
-  monster_knight's `th_stand = knight_stand1`) comes round to the loop. Only string immediates count (not named
-  variables, locals or the parameter/return globals: their live values are whatever they last held, and gave every model
-  every loop). A loop goes to the models naming it at least half as often as the most (a spawner naming several
-  monsters' loops once is outvoted; mon_soldier.mdl shares soldier.mdl's); overlapping loops of a model: the most named.
-  Only consecutive frames (some rotation of f, f+1, ...), three or more, all single poses. Built once per progs (3-5 ms,
-  575 loops for QVR's), on the first model dequantised with it loaded; a model dequantised with no server progs keeps
-  the runs below. These runs are smoothed cyclically (the last pose into the first).
+- Some models have no usable frame names. Misc/quakevr/game_frames.py derives their candidate
+  animation loops from QCPP_STATE chains. Each function naming a model and a loop counts once.
+  A candidate needs more than half the votes of that loop's most frequently named model and
+  at least three consecutive frames in cyclic order. The loader checks the actual single poses
+  and frame names, then accepts non-overlapping matches in descending vote order. This works
+  before starting a server, on remote clients, and on dedicated servers.
 - Other runs: a frame group is a loop; single frames run on while their names' stems (name less trailing digits) match
   and their poses follow; split where a step between two frames is over 3x the median of the four steps round it. A run
   whose last pose is within 1.5x its median step of its first loops.

@@ -1468,6 +1468,18 @@ def dedicated(s):
     server, client = materials(srv), materials(a)
     s.check("the dedicated server and client see the same usable wall materials and default",
             int(server[0]) > 0 and server == client, f"server {server}, client {client}")
+
+    def animation(peer):
+        since = peer.mark()
+        peer.cmd("vr_mdl_dequant_check progs/knight.mdl")
+        end, _ = peer.wait(r"mdldequant: loads:", 15, since, "compiled animation loop report")
+        return [line.strip() for line in peer.lines[since:end]
+                if "check progs/knight.mdl:" in line and "progs loops:" in line]
+
+    server_loops, client_loops = animation(srv), animation(a)
+    s.check("the remote client uses the same knight animation loops and seam values as the server",
+            len(server_loops) == 1 and server_loops == client_loops,
+            f"server {server_loops}, client {client_loops}")
     since = a.mark()
     a.cmd("pause")
     _, refused = a.wait(r"Pause not allowed", 10, since, "A's pause refused")

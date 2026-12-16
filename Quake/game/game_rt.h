@@ -46,8 +46,8 @@ extern builtin_t qcpp_builtins[QCPP_MAXFUNCS]; // each builtin's engine function
 
 // The game's tables, from which the engine builds the server's progs at each load (vr_qccpp.cpp VR_QCCpp_BuiltinProgs:
 // there is no progs.dat and no fixed image since vmimage, docs/vr-port/QC_TO_CPP.md section 12): game_table.cpp's
-// functions and fields, game_defs.cpp's global definitions and initial values, game_frames.cpp's frame table (generated
-// by Misc/quakevr/game_frames.py). Adding a function, global or field is a line in these tables (CODE_STYLE.md, "Game
+// functions and fields, game_defs.cpp's global definitions and initial values.
+// Adding a function, global or field is a line in these tables (CODE_STYLE.md, "Game
 // code: globals, fields and functions").
 using QCppFn = void (*) ();
 struct QCppFunction // a progs function (dfunction_t), by its number
@@ -92,7 +92,6 @@ struct QCppDefs // game_defs.cpp
 	const QCppInitS* strings;
 	int numstrings;
 };
-#include "game_frames.h"
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/Ceil.hpp"

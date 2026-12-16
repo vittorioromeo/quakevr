@@ -16,7 +16,7 @@ import subprocess
 import sys
 
 TREE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-TABLES = ('game_table.cpp', 'game_defs.cpp', 'game_frames.cpp')
+TABLES = ('game_table.cpp', 'game_defs.cpp')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compile_db  # noqa: E402
 import qvr_paths  # noqa: E402
