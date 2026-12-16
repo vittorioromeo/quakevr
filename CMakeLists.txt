@@ -146,8 +146,8 @@ add_executable(ironwail ${IWAIL_SRC})
 if (QVR_DEDICATED)
     set_target_properties(ironwail PROPERTIES OUTPUT_NAME qvr-dedicated)
     # Only the host and modules embedding interactive integration tests need distinct objects.
-    set_property(SOURCE Quake/main_sdl.c Quake/host.c Quake/vr/vr_main.cpp Quake/vr/vr_climbrope.cpp Quake/vr/vr_toolgun_view.cpp
-                 APPEND PROPERTY COMPILE_DEFINITIONS QVR_DEDICATED)
+    qvr_source_define(QVR_DEDICATED Quake/main_sdl.c Quake/host.c Quake/vr/vr_main.cpp
+                      Quake/vr/vr_climbrope.cpp Quake/vr/vr_toolgun_view.cpp)
 endif()
 endif()
 include(Quake/vr/vr.cmake) # QVR

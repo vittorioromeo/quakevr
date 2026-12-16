@@ -1,5 +1,12 @@
 # One registry for configuration, unity and standalone builds. Paths are
 # relative to Quake and omit .cpp. Reject stale entries as well as omissions.
+# clang-cl requires the same macro environment as the target PCH. Keep private
+# definitions local to the selected sources, including in unity builds.
+function(qvr_source_define definition)
+    set_property(SOURCE ${ARGN} APPEND PROPERTY COMPILE_DEFINITIONS "${definition}")
+    set_source_files_properties(${ARGN} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+endfunction()
+
 function(qvr_classify registry)
     foreach(path IN LISTS ARGN)
         if(NOT path MATCHES "/(vr/[^/]+|game/.+)[.]cpp$")
