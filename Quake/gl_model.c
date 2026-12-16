@@ -50,6 +50,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "spritegn.h"
 #include "gl_model.h"
 #include "gl_model_view.h"
+#include "vr/vr_beastarmour_model.h"
 #include "vr/vr_profile.h"
 #include "host.h"
 #include "host_local.h"
@@ -84,6 +85,13 @@ static const model_view_t *Mod_View (void)
 {
 	const host_local_t *local = Host_LocalClient ();
 	return local ? local->models : NULL;
+}
+
+void Mod_UploadMesh (qmodel_t *mod, aliashdr_t *hdr)
+{
+	const model_view_t *view = Mod_View ();
+	if (view)
+		view->uploadMesh (mod, hdr);
 }
 // QVR END
 static cvar_t	external_ents = {"external_ents", "1", CVAR_ARCHIVE};
@@ -505,11 +513,13 @@ static qmodel_t *Mod_LoadModelRun (qmodel_t *mod, qboolean crash)
 //
 	// QVR BEGIN: load timing, the load panel, Tracy, derived and relit model files
 	t0 = Sys_DoubleTime (); // QVR: a load while a map is in play counted (VR_NoteModelLoad: vr_cache_info)
-	if (Mod_View ()) Mod_View ()->pump (); // QVR: a map load's panel kept drawn through its model loads (flatloadbar; cheap when not due)
+	const model_view_t *view = Mod_View ();
+	if (view) view->pump (); // QVR: a map load's panel kept drawn through its model loads (flatloadbar; cheap when not due)
 	VR_TracyBegin ("model metadata and file", 0); // QVR: (profiling builds)
 	VR_ModelMetadataChanged (mod); // QVR: alias-cache eviction and explicit reload invalidate copied metadata
 	VR_ModelSourcesForget (mod); // QVR: the files it was made from (a campaign switch's check: recorded below)
-	if (VR_SyntheticModel (mod)) // QVR: a model made in memory from another (a ragdoll's skinned body, vr/vr_ragdoll.cpp)
+	// Armour debris supplies server bounds. Skinned display copies only exist on interactive hosts.
+	if (VR_BeastArmourModel (mod, view ? view->padSkin : NULL) || (view && view->synthetic (mod)))
 	{
 		if (mod->type == mod_alias)
 			Mod_AliasSortKey (mod); // (its own name's key, not its source's)
@@ -523,7 +533,7 @@ static qmodel_t *Mod_LoadModelRun (qmodel_t *mod, qboolean crash)
 	}
 	buf = VR_DerivedModelFile (mod->name, &mod->path_id); // QVR: a model made from another's file (a taken torch's flame)
 	derived = buf != NULL; // QVR
-	qmodel_t *skinSource = derived && Mod_View () ? Mod_View ()->skinSource (mod->name) : NULL; // QVR: (after its own load, if it loads now)
+	qmodel_t *skinSource = derived && view ? view->skinSource (mod->name) : NULL; // QVR: (after its own load, if it loads now)
 	char relit[MAX_QPATH * 2];
 	const char *modelFile = derived ? mod->name : VR_ModelFile (mod->name, relit);
 	if (!buf)
@@ -3244,7 +3254,8 @@ qboolean loadMd5Replacement(qmodel_t* mod, char	*path)
 		{
 			double t0 = Sys_DoubleTime (); // QVR BEGIN: load timing (vr_startup_times)
 			qboolean result = VR_ModelReplacementOk (mod->name, md5buffer); // QVR: the jointed hand's file checked first
-			char* extended = result ? VR_ModelReplacementExtend (mod->name, md5buffer) : NULL; // QVR: the gloves' shells added
+			const model_view_t *view = Mod_View ();
+			char* extended = result && view ? view->gloveShells (mod->name, md5buffer) : NULL; // QVR: visual mesh only
 			char* withhead = result ? VR_RangerHeadExtend (mod->name, extended ? extended : md5buffer) : NULL; // QVR: the detailed head's mesh added
 			double t1 = Sys_DoubleTime ();
 			result = result && Mod_LoadMD5MeshModel (mod, withhead ? withhead : extended ? extended : md5buffer);
@@ -4491,7 +4502,7 @@ static qboolean Mod_LoadMD5MeshModel (qmodel_t *mod, const char *buffer)
 		MD5EXPECT("}");
 	}
 
-	if (Mod_View ()) Mod_View ()->uploadMesh (mod, outhdr); // QVR: no GPU on dedicated
+	Mod_UploadMesh (mod, outhdr); // QVR: no GPU on dedicated
 
 	// Note: the md5 format does not have its own modelflags, yet we still need to know about trails and rotating etc, so we reuse the flags from the mdl version.
 

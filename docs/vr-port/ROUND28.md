@@ -12735,3 +12735,9 @@ Windows, Android, both release checks, dedicated, 601 standalone compilations an
 The impact sample catalogue and grunt choices are shared. Local rubble playback, sample handles and menu previews belong to the client. The physics sound header forward declares the engine objects it uses. The island diagnostic aims from the command player's reported head or vanilla eye, independent of which seat rendered last. In the before/after comparison one wall sample rounded to Z 76 instead of 75 and took a different number of fragments. Both wall cases remained 15/15. There is no change to the carving algorithm.
 
 Voice 38/38, geomodx 26/26, islands 7/7, multiplayer climbing 14/14, rope climbing 12/12, prop grip 11/11 and dedicated 25/25. Windows, both release checks, Android, dedicated, 607 standalone compilations, 43 direct consumer checks and architecture checks passed. The dedicated engine/game inventory fell to 21, the client-free diagnostic link to 140 unresolved symbols.
+
+### Shared model loading checkpoint (2026-12-16)
+
+- Shared head geometry, MD5 hand validation and enemy armour generation now serve dedicated collision and local rendering. Glove shells, visual model copies and GPU uploads stay on the client. Corrected skin offsets for generated armour. The armour screenshot test forces a fresh draw before capture.
+- On 10eadabaa9 the Windows client, dedicated, both release checks, Android native build, 616 standalone compiles and architecture guards passed. Both hand shapes passed 837 model checks each, armour passed 9/9 and seven multiplayer suites passed 99/99. The classic helmet mask failure also reproduced before the split.
+- Remaining work is in [BACKLOG.md](BACKLOG.md). The dedicated build still references 119 client symbols from server modules plus 16 from other engine and game objects. Shared modules import neither side. The state inventory has 5,835 legacy entries and 627 reviewed shared values.

@@ -570,10 +570,6 @@ void setWorn(int owner, int num, int type, int pieces)
 
 bool makeModel(qmodel_t* mod)
 {
-    if (beastarmour::makeModel(mod))
-    {
-        return true; // a beast's piece shaped by armour.txt, its leather junctions (vr_beastarmour.cpp)
-    }
     // "<model>#bridge": the joints' leather (vr_agarmor_bridge.cpp)
     if (const za::SizeT len = ZA_STRLEN(mod->name), suffix = ZA_STRLEN(bridgeSuffix);
         len > suffix && !ZA_STRCMP(mod->name + len - suffix, bridgeSuffix))

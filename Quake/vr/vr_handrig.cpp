@@ -13,9 +13,6 @@
 #include "zone.h"
 #include "console.h"
 #include "gl_model.h"
-#include "gl_texmgr.h"
-#include "image.h"
-#include "vr_engine_render.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_alloccount.h"
 // vr_handrig.cpp -- see vr_handrig.hpp.
@@ -49,8 +46,8 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_handrig.hpp"
 #include "vr_handrig_pose.hpp"
+#include "vr_handrig_mesh.hpp"
 #include "vr_mem.hpp"
-#include "vr_view.hpp"
 
 #include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Algorithm/Copy.hpp"
@@ -97,37 +94,23 @@ struct ModelCheck
     za::String name; // the model's (its slot is reused by another after a game change)
     bool       usable{false};
 };
-// The models given shells as they loaded (VR_ModelReplacementExtend): by name, how many (after their one mesh).
-struct ShellModels
-{
-    static constexpr int capacity = 8;
-    struct Entry
-    {
-        char name[MAX_QPATH]{};
-        int  count{0};
-    };
-    Entry entries[capacity]{};
-    int   count{0};
-};
-
 struct RigModels
 {
-    ModelCheck  checked;
-    ShellModels shells;
-    bool        reloading{}; // Explicit reload is synchronous. Report it even outside developer mode.
-    auto        members()
+    ModelCheck checked;
+    bool       reloading{}; // Explicit reload is synchronous. Report it even outside developer mode.
+    auto       members()
     {
-        return mem::list(checked, shells, reloading);
+        return mem::list(checked, reloading);
     }
 };
-// Shell counts follow the loaded mesh, including models retained over a game switch.
-// reset() discards the last validation independently of the retained shell list.
 mem::Cache<RigModels> rigModels{"hand model metadata", mem::Never};
+
+} // namespace
 
 // ----------------------------------------------------------------------------
 // Reading the MD5 files
 
-za::String format(const char* fmt, ...)
+za::String md5Format(const char* fmt, ...)
 {
     char    buf[1024];
     va_list args;
@@ -137,6 +120,8 @@ za::String format(const char* fmt, ...)
     return buf;
 }
 
+namespace
+{
 // Tokens as md5hand.py reads them: quoted names, ( ) { } alone, // comments skipped. The first error sticks.
 class Reader
 {
@@ -158,7 +143,7 @@ public:
     {
         if (error_.empty())
         {
-            error_ = format("%s, line %d: %s", what_, line_, message.cStr());
+            error_ = md5Format("%s, line %d: %s", what_, line_, message.cStr());
         }
     }
 
@@ -230,7 +215,7 @@ public:
         const za::String t = next();
         if (!failed() && t != s)
         {
-            fail(format("expected \"%s\", found \"%s\"", s, t.cStr()));
+            fail(md5Format("expected \"%s\", found \"%s\"", s, t.cStr()));
         }
     }
 
@@ -245,7 +230,7 @@ public:
         const long v   = strtol(t.cStr(), &end, 10);
         if (t.empty() || *end)
         {
-            fail(format("expected a whole number, found \"%s\"", t.cStr()));
+            fail(md5Format("expected a whole number, found \"%s\"", t.cStr()));
         }
         return v;
     }
@@ -261,11 +246,11 @@ public:
         const double v   = strtod(t.cStr(), &end);
         if (t.empty() || *end)
         {
-            fail(format("expected a number, found \"%s\"", t.cStr()));
+            fail(md5Format("expected a number, found \"%s\"", t.cStr()));
         }
         else if (!ZA_ISFINITE(v))
         {
-            fail(format("%s is not a finite number", t.cStr()));
+            fail(md5Format("%s is not a finite number", t.cStr()));
         }
         return v;
     }
@@ -288,35 +273,7 @@ private:
     za::String  error_;
 };
 
-struct Md5Joint
-{
-    za::String name;
-    long       parent{0};
-    float      pos[3]{};
-    float      quat[3]{};
-};
-
-struct Md5Weight
-{
-    long   joint{0};
-    float  bias{0.f};
-    double offset[3]{}; // read in double: see the top
-};
-
-struct Md5Vert
-{
-    long  first{0}, count{0};
-    float st[2]{}; // (the gloves' shells: where their skin mask is read)
-};
-
-struct Md5Mesh
-{
-    za::Vector<Md5Joint>          joints;
-    za::Vector<Md5Vert>           verts;
-    za::Vector<za::Array<int, 3>> tris;
-    za::Vector<Md5Weight>         weights;
-    za::String                    shader; // (the gloves' shells use it too: the hand's skins)
-};
+} // namespace
 
 bool parseMesh(Shape readingShape, const char* text, Md5Mesh& m, za::String& error)
 {
@@ -337,11 +294,11 @@ bool parseMesh(Shape readingShape, const char* text, Md5Mesh& m, za::String& err
     const long numMeshes = r.integer();
     if (!r.failed() && numMeshes != 1)
     {
-        r.fail(format("%ld meshes: the hand is one mesh (in Blender, one object)", numMeshes));
+        r.fail(md5Format("%ld meshes: the hand is one mesh (in Blender, one object)", numMeshes));
     }
     if (!r.failed() && (numJoints < 1 || numJoints > 256))
     {
-        r.fail(format("%ld joints", numJoints));
+        r.fail(md5Format("%ld joints", numJoints));
     }
     r.expect("joints");
     r.expect("{");
@@ -366,7 +323,7 @@ bool parseMesh(Shape readingShape, const char* text, Md5Mesh& m, za::String& err
     const long numVerts = r.integer();
     if (!r.failed() && (numVerts < 3 || numVerts > 65535))
     {
-        r.fail(format("%ld vertices", numVerts));
+        r.fail(md5Format("%ld vertices", numVerts));
     }
     for (long v = 0; v < numVerts && !r.failed(); v++)
     {
@@ -385,7 +342,7 @@ bool parseMesh(Shape readingShape, const char* text, Md5Mesh& m, za::String& err
     const long numTris = r.integer();
     if (!r.failed() && (numTris < 1 || numTris > 65535))
     {
-        r.fail(format("%ld triangles", numTris));
+        r.fail(md5Format("%ld triangles", numTris));
     }
     for (long t = 0; t < numTris && !r.failed(); t++)
     {
@@ -402,7 +359,7 @@ bool parseMesh(Shape readingShape, const char* text, Md5Mesh& m, za::String& err
     const long numWeights = r.integer();
     if (!r.failed() && (numWeights < 1 || numWeights > 1 << 20))
     {
-        r.fail(format("%ld weights", numWeights));
+        r.fail(md5Format("%ld weights", numWeights));
     }
     for (long w = 0; w < numWeights && !r.failed(); w++)
     {
@@ -419,6 +376,8 @@ bool parseMesh(Shape readingShape, const char* text, Md5Mesh& m, za::String& err
     return !r.failed();
 }
 
+namespace
+{
 // The md5anim's joints (the engine's MD5 loader refuses a model whose anim doesn't list the mesh's joints).
 bool parseAnim(Shape readingShape, const char* text, za::Vector<za::Pair<za::String, long>>& hierarchy, za::String& error)
 {
@@ -832,7 +791,7 @@ bool readRig(Shape readingShape, const char* meshText, Rig& out, za::String& err
     {
         if (!za::anyOf(m.joints.begin(), m.joints.end(), [&](const Md5Joint& mj) { return mj.name == j.name; }))
         {
-            missing += format("%s\"%s\"", missing.empty() ? "" : ", ", j.name);
+            missing += md5Format("%s\"%s\"", missing.empty() ? "" : ", ", j.name);
         }
     }
     for (const Md5Joint& mj : m.joints)
@@ -841,32 +800,32 @@ bool readRig(Shape readingShape, const char* meshText, Rig& out, za::String& err
             return mj.name == j.name;
         }))
         {
-            unknown += format("%s\"%s\"", unknown.empty() ? "" : ", ", mj.name.cStr());
+            unknown += md5Format("%s\"%s\"", unknown.empty() ? "" : ", ", mj.name.cStr());
         }
     }
     if (!missing.empty() || !unknown.empty())
     {
-        error = format("%s: the bones must be the hand's %d, unrenamed.%s%s%s%s%s%s Bones can be moved, not renamed or deleted.",
-                       meshFile,
-                       data::numJoints,
-                       missing.empty() ? "" : " Missing: ",
-                       missing.cStr(),
-                       missing.empty() ? "" : ".",
-                       unknown.empty() ? "" : " Not the hand's: ",
-                       unknown.cStr(),
-                       unknown.empty() ? "" : ".");
+        error = md5Format("%s: the bones must be the hand's %d, unrenamed.%s%s%s%s%s%s Bones can be moved, not renamed or deleted.",
+                          meshFile,
+                          data::numJoints,
+                          missing.empty() ? "" : " Missing: ",
+                          missing.cStr(),
+                          missing.empty() ? "" : ".",
+                          unknown.empty() ? "" : " Not the hand's: ",
+                          unknown.cStr(),
+                          unknown.empty() ? "" : ".");
         return false;
     }
     if (static_cast<int>(m.joints.size()) != data::numJoints)
     {
-        error = format("%s: %d joints, the hand has %d", meshFile, static_cast<int>(m.joints.size()), data::numJoints);
+        error = md5Format("%s: %d joints, the hand has %d", meshFile, static_cast<int>(m.joints.size()), data::numJoints);
         return false;
     }
     for (int j = 0; j < data::numJoints; j++)
     {
         if (m.joints[j].name != data::joints[j].name)
         {
-            error = format(
+            error = md5Format(
                 "%s: joint %d is \"%s\", the hand's is \"%s\" there (export the hand with the Quake VR add-on: it "
                 "writes them in order)",
                 meshFile,
@@ -877,10 +836,10 @@ bool readRig(Shape readingShape, const char* meshText, Rig& out, za::String& err
         }
         if (m.joints[j].parent < -1 || m.joints[j].parent >= data::numJoints)
         {
-            error = format("%s: joint \"%s\"'s parent %ld is not a joint",
-                           meshFile,
-                           m.joints[j].name.cStr(),
-                           m.joints[j].parent);
+            error = md5Format("%s: joint \"%s\"'s parent %ld is not a joint",
+                              meshFile,
+                              m.joints[j].name.cStr(),
+                              m.joints[j].parent);
             return false;
         }
     }
@@ -899,27 +858,27 @@ bool readRig(Shape readingShape, const char* meshText, Rig& out, za::String& err
         }
         if (static_cast<int>(hierarchy.size()) != data::numJoints)
         {
-            error = format("%s lists %d joints, the mesh %d", animFile, static_cast<int>(hierarchy.size()), data::numJoints);
+            error = md5Format("%s lists %d joints, the mesh %d", animFile, static_cast<int>(hierarchy.size()), data::numJoints);
             return false;
         }
         for (int j = 0; j < data::numJoints; j++)
         {
             if (hierarchy[j].first != m.joints[j].name || hierarchy[j].second != m.joints[j].parent)
             {
-                error = format("%s's joint %d (\"%s\", parent %ld) is not the mesh's (\"%s\", parent %ld): export both files together",
-                               animFile,
-                               j,
-                               hierarchy[j].first.cStr(),
-                               hierarchy[j].second,
-                               m.joints[j].name.cStr(),
-                               m.joints[j].parent);
+                error = md5Format("%s's joint %d (\"%s\", parent %ld) is not the mesh's (\"%s\", parent %ld): export both files together",
+                                  animFile,
+                                  j,
+                                  hierarchy[j].first.cStr(),
+                                  hierarchy[j].second,
+                                  m.joints[j].name.cStr(),
+                                  m.joints[j].parent);
                 return false;
             }
         }
     }
     else
     {
-        error = format("%s is missing (the engine needs it with the mesh)", animFile);
+        error = md5Format("%s is missing (the engine needs it with the mesh)", animFile);
         return false;
     }
 
@@ -930,16 +889,16 @@ bool readRig(Shape readingShape, const char* meshText, Rig& out, za::String& err
         const Md5Weight& mw = m.weights[w];
         if (mw.joint < 0 || mw.joint >= data::numJoints)
         {
-            error = format("%s: weight %ld is on joint %ld: there is no such joint", meshFile, w, mw.joint);
+            error = md5Format("%s: weight %ld is on joint %ld: there is no such joint", meshFile, w, mw.joint);
             return false;
         }
         if (!(mw.bias > 0.f) || mw.bias > 1.0001f)
         {
-            error = format("%s: weight %ld (on \"%s\") is %g: weights are above 0 and at most 1",
-                           meshFile,
-                           w,
-                           data::joints[mw.joint].name,
-                           mw.bias);
+            error = md5Format("%s: weight %ld (on \"%s\") is %g: weights are above 0 and at most 1",
+                              meshFile,
+                              w,
+                              data::joints[mw.joint].name,
+                              mw.bias);
             return false;
         }
     }
@@ -950,7 +909,7 @@ bool readRig(Shape readingShape, const char* meshText, Rig& out, za::String& err
         const Md5Vert& mv = m.verts[v];
         if (mv.count <= 0)
         {
-            error = format(
+            error = md5Format(
                 "%s: vertex %ld has no weights: it is weighted to no bone (in Blender: select it, give it a weight "
                 "on the bone it should move with)",
                 meshFile,
@@ -959,20 +918,20 @@ bool readRig(Shape readingShape, const char* meshText, Rig& out, za::String& err
         }
         if (mv.first < 0 || mv.first + mv.count > numWeights)
         {
-            error = format("%s: vertex %ld's weights (%ld from %ld) run past the file's %ld: weights are missing",
-                           meshFile,
-                           v,
-                           mv.count,
-                           mv.first,
-                           numWeights);
+            error = md5Format("%s: vertex %ld's weights (%ld from %ld) run past the file's %ld: weights are missing",
+                              meshFile,
+                              v,
+                              mv.count,
+                              mv.first,
+                              numWeights);
             return false;
         }
         if (mv.count > 4)
         {
-            error = format("%s: vertex %ld has %ld weights; the hand takes 4 at most (in Blender: Weights > Limit Total, 4)",
-                           meshFile,
-                           v,
-                           mv.count);
+            error = md5Format("%s: vertex %ld has %ld weights; the hand takes 4 at most (in Blender: Weights > Limit Total, 4)",
+                              meshFile,
+                              v,
+                              mv.count);
             return false;
         }
         double  total = 0.0;
@@ -987,22 +946,22 @@ bool readRig(Shape readingShape, const char* meshText, Rig& out, za::String& err
         }
         if (za::fabs(total - 1.0) > 0.01)
         {
-            error = format("%s: vertex %ld's weights add up to %.3f, not 1 (in Blender: Weights > Normalize All)",
-                           meshFile,
-                           v,
-                           total);
+            error = md5Format("%s: vertex %ld's weights add up to %.3f, not 1 (in Blender: Weights > Normalize All)",
+                              meshFile,
+                              v,
+                              total);
             return false;
         }
         out_v.pos = restPlace(m, mv);
         if (!ZA_ISFINITE(out_v.pos.x) || !ZA_ISFINITE(out_v.pos.y) || !ZA_ISFINITE(out_v.pos.z) ||
             glm::length(out_v.pos) > 100.f)
         {
-            error = format("%s: vertex %ld is at (%g %g %g), nowhere near the hand",
-                           meshFile,
-                           v,
-                           out_v.pos.x,
-                           out_v.pos.y,
-                           out_v.pos.z);
+            error = md5Format("%s: vertex %ld is at (%g %g %g), nowhere near the hand",
+                              meshFile,
+                              v,
+                              out_v.pos.x,
+                              out_v.pos.y,
+                              out_v.pos.z);
             return false;
         }
     }
@@ -1016,7 +975,7 @@ bool readRig(Shape readingShape, const char* meshText, Rig& out, za::String& err
         {
             if (i < 0 || i >= numVerts)
             {
-                error = format("%s: triangle %d uses vertex %d; there are %ld", meshFile, static_cast<int>(t), i, numVerts);
+                error = md5Format("%s: triangle %d uses vertex %d; there are %ld", meshFile, static_cast<int>(t), i, numVerts);
                 return false;
             }
         }
@@ -1024,12 +983,12 @@ bool readRig(Shape readingShape, const char* meshText, Rig& out, za::String& err
     }
     if (degenerate * 2 > static_cast<int>(m.tris.size()))
     {
-        error = format("%s: %d of its %d triangles have no area", meshFile, degenerate, static_cast<int>(m.tris.size()));
+        error = md5Format("%s: %d of its %d triangles have no area", meshFile, degenerate, static_cast<int>(m.tris.size()));
         return false;
     }
     if (degenerate)
     {
-        report.notes.pushBack(format("%d triangles use a vertex twice", degenerate));
+        report.notes.pushBack(md5Format("%d triangles use a vertex twice", degenerate));
     }
     out.triangles = m.tris;
 
@@ -1042,7 +1001,7 @@ bool readRig(Shape readingShape, const char* meshText, Rig& out, za::String& err
     }
     if (glm::length(hi - lo) < 1.f)
     {
-        error = format("%s: the whole mesh is %.3g units across (a hand is about 20)", meshFile, glm::length(hi - lo));
+        error = md5Format("%s: the whole mesh is %.3g units across (a hand is about 20)", meshFile, glm::length(hi - lo));
         return false;
     }
     const Classes         classes            = classify(out);
@@ -1051,7 +1010,7 @@ bool readRig(Shape readingShape, const char* meshText, Rig& out, za::String& err
     {
         if (za::count(classes.finger.begin(), classes.finger.end(), f) == 0)
         {
-            report.notes.pushBack(format("no vertex rides the %s (its spheres stay the shipped hand's)", names[f]));
+            report.notes.pushBack(md5Format("no vertex rides the %s (its spheres stay the shipped hand's)", names[f]));
         }
     }
 
@@ -1067,7 +1026,7 @@ bool readRig(Shape readingShape, const char* meshText, Rig& out, za::String& err
         {
             if (glm::distance(out.pivot[f][k], out.pivot[f][k + 1]) < 0.05f)
             {
-                error = format("%s: %s's joints %d and %d are at the same place", meshFile, names[f], k + 1, k + 2);
+                error = md5Format("%s: %s's joints %d and %d are at the same place", meshFile, names[f], k + 1, k + 2);
                 return false;
             }
         }
@@ -1077,7 +1036,7 @@ bool readRig(Shape readingShape, const char* meshText, Rig& out, za::String& err
         const data::Joint& dj = data::joints[j];
         if (dj.kind == data::PartJoint && glm::distance(vec(m.joints[j].pos), out.pivot[dj.finger][dj.index]) > 0.01f)
         {
-            report.notes.pushBack(format("\"%s\" isn't at its joint's pivot: it turns there all the same", dj.name));
+            report.notes.pushBack(md5Format("\"%s\" isn't at its joint's pivot: it turns there all the same", dj.name));
         }
         if (dj.kind == data::PalmJoint && glm::length(vec(m.joints[j].pos)) > 0.01f)
         {
@@ -1122,598 +1081,7 @@ void printReport(const char* who, const Rig& r, const Report& report, bool loud)
     }
 }
 
-// ----------------------------------------------------------------------------
-// The gloves' shells (vr_glove_thickness; archive/ROUND22.md, "Glove depth")
-//
-// A glove (vr_gloves) is a layer of its own over the hand: for each kind (fingerless: the skin mask's G, full: its B;
-// make_skin_masks.py) the hand's triangles it covers, cut along the mask's edge, and a wall along the cut down to the
-// skin, added to the hand's model as its meshes 2 and 3 (VR_ModelReplacementExtend) with the hand's own joints and
-// weights (a vertex on a cut: its edge's ends' blended), so they bend with the fingers. None of it is in the rig (the
-// collisions and the grasp have the hand's own mesh only). As written they lie on the skin; the vertex shader pushes
-// each vertex out along its normal by its share of the thickness, marked in its u (u + 2 (1 + 15 share)): all of it,
-// none at the wall's foot, and tapered to none near the hand's open end (the wrist, inside the sleeve or the bracer).
-// Made as the model loads, from whatever hand the file has (edited in Blender too) and skin 0's mask.
-
-constexpr float shellEdge    = 0.4f; // the mask's value the shells are cut at (0 off the glove, 0.55 at its edge)
-constexpr int   shellSteps   = 24;   // the mask read this many times along an edge the cut crosses
-constexpr float shellTaperMm = 6.f;  // the push tapered to nothing over this much near the hand's open end
-constexpr int   shellShares  = 15;   // a vertex's share of the push in steps of 1/15 (its u's mark)
-
-
-// The skin mask (RGBA bytes) read as the GPU reads it, bilinearly.
-struct ShellMask
-{
-    const byte* rgba{nullptr};
-    int         width{0}, height{0};
-
-    [[nodiscard]] float at(int channel, glm::vec2 st) const
-    {
-        const glm::vec2 p  = st * glm::vec2(static_cast<float>(width), static_cast<float>(height)) - 0.5f;
-        const glm::vec2 f0 = glm::floor(p), f = p - f0;
-        const int       x0 = static_cast<int>(f0.x), y0 = static_cast<int>(f0.y);
-        const auto      texel = [&](int x, int y)
-        {
-            x = CLAMP(0, x, width - 1);
-            y = CLAMP(0, y, height - 1);
-            return static_cast<float>(
-                       rgba[(static_cast<za::SizeT>(y) * static_cast<za::SizeT>(width) + static_cast<za::SizeT>(x)) * 4 +
-                            static_cast<za::SizeT>(channel)]) /
-                   255.f;
-        };
-        return glm::mix(glm::mix(texel(x0, y0), texel(x0 + 1, y0), f.x),
-                        glm::mix(texel(x0, y0 + 1), texel(x0 + 1, y0 + 1), f.x),
-                        f.y);
-    }
-};
-
-// Where a shell covers: the hand's mask's channel (from `edge` up), or a bare forearm's cuff on the body's skin
-// (cuff: as vr_view.cpp gloveCuffRange: below u x, from v y to v w; a ramp across y, 0.5 on it, so that the cut is
-// found exactly there).
-struct ShellField
-{
-    const ShellMask* mask{nullptr};
-    int              channel{0};
-    float            cuff[4]{};
-    float            edge{shellEdge};
-
-    [[nodiscard]] float at(glm::vec2 st) const
-    {
-        if (mask)
-        {
-            return mask->at(channel, st);
-        }
-        return st.x < cuff[0] && st.y < cuff[3] ? za::fmax(0.f, za::fmin(1.f, 0.5f + 20.f * (st.y - cuff[1]))) : 0.f;
-    }
-};
-
-// What both shells are made from: the hand's vertices' rest places, each one's weld (the first vertex at its place:
-// the file splits them at the skin's seams) and the hand's open edges (by welds).
-struct ShellHand
-{
-    const Md5Mesh&         m;
-    za::Vector<glm::dvec3> place;
-    za::Vector<int>        weld;
-    za::Vector<glm::dvec3> openA, openB;
-    double                 unitsPerMm;
-
-    ShellHand(const Md5Mesh& mesh, float perMm) : m(mesh), unitsPerMm(perMm)
-    {
-        const za::SizeT n = m.verts.size();
-        place.resize(n);
-        weld.resize(n);
-        for (za::SizeT v = 0; v < n; v++)
-        {
-            glm::dvec3 p{0.0};
-            for (long i = 0; i < m.verts[v].count; i++)
-            {
-                const Md5Weight& w = m.weights[static_cast<za::SizeT>(m.verts[v].first + i)];
-                const Md5Joint&  j = m.joints[static_cast<za::SizeT>(w.joint)];
-                const glm::dvec3 q{j.quat[0], j.quat[1], j.quat[2]}, o{w.offset[0], w.offset[1], w.offset[2]};
-                const double     qw = -za::sqrt(za::fmax(0.0, 1.0 - glm::dot(q, q))); // (MD5: w from xyz, negative)
-                p += static_cast<double>(w.bias) *
-                     (glm::dvec3{j.pos[0], j.pos[1], j.pos[2]} + o + 2.0 * glm::cross(q, glm::cross(q, o) + qw * o));
-            }
-            place[v] = p;
-        }
-        // welds: a table by place (open addressing)
-        za::Vector<int> table;
-        table.resize(n * 4);
-        for (int& t : table)
-        {
-            t = -1;
-        }
-        for (za::SizeT v = 0; v < n; v++)
-        {
-            za::U64 bits[3];
-            ZA_MEMCPY(bits, &place[v], sizeof(bits));
-            za::SizeT h = static_cast<za::SizeT>((bits[0] * 0x9E3779B97F4A7C15ull ^ bits[1] * 0xC2B2AE3D27D4EB4Full ^
-                                                  bits[2] * 0x165667B19E3779F9ull) >>
-                                                 17) %
-                          table.size();
-            for (;; h = (h + 1) % table.size())
-            {
-                if (table[h] < 0)
-                {
-                    table[h] = static_cast<int>(v);
-                    weld[v]  = static_cast<int>(v);
-                    break;
-                }
-                if (place[static_cast<za::SizeT>(table[h])] == place[v])
-                {
-                    weld[v] = table[h];
-                    break;
-                }
-            }
-        }
-        // open edges: used by one triangle (by welds; a table of the edges and their uses)
-        za::Vector<za::U64> keys;
-        za::Vector<int>     uses;
-        keys.resize(m.tris.size() * 6 + 1);
-        uses.resize(keys.size());
-        for (za::SizeT i = 0; i < keys.size(); i++)
-        {
-            keys[i] = ~0ull;
-            uses[i] = 0;
-        }
-        for (const za::Array<int, 3>& t : m.tris)
-        {
-            for (int k = 0; k < 3; k++)
-            {
-                const int     a = weld[static_cast<za::SizeT>(t[k])], b = weld[static_cast<za::SizeT>(t[(k + 1) % 3])];
-                const za::U64 key = static_cast<za::U64>(za::min(a, b)) << 32 | static_cast<za::U32>(za::max(a, b));
-                for (za::SizeT h = static_cast<za::SizeT>((key * 0x9E3779B97F4A7C15ull) >> 20) % keys.size();;
-                     h           = (h + 1) % keys.size())
-                {
-                    if (keys[h] == key || keys[h] == ~0ull)
-                    {
-                        keys[h] = key;
-                        uses[h]++;
-                        break;
-                    }
-                }
-            }
-        }
-        for (za::SizeT h = 0; h < keys.size(); h++)
-        {
-            if (uses[h] == 1)
-            {
-                openA.pushBack(place[static_cast<za::SizeT>(keys[h] >> 32)]);
-                openB.pushBack(place[static_cast<za::SizeT>(keys[h] & 0xffffffffu)]);
-            }
-        }
-    }
-
-    // A place's share of the push: tapered near the open edges.
-    [[nodiscard]] int mark(const glm::dvec3& p) const
-    {
-        double best = 1e30;
-        for (za::SizeT i = 0; i < openA.size(); i++)
-        {
-            const glm::dvec3 ab = openB[i] - openA[i];
-            const double t = za::fmax(0.0, za::fmin(1.0, glm::dot(p - openA[i], ab) / za::fmax(glm::dot(ab, ab), 1e-12)));
-            const glm::dvec3 d = p - (openA[i] + t * ab);
-            best               = za::fmin(best, glm::dot(d, d));
-        }
-        const double k = za::fmin(1.0, za::sqrt(best) / (static_cast<double>(shellTaperMm) * unitsPerMm));
-        return 1 + static_cast<int>(static_cast<double>(shellShares) * k * k * (3.0 - 2.0 * k) + 0.5);
-    }
-};
-
-// One glove's shell (channel 1 the mask's G, fingerless; 2 its B, full), as an MD5 mesh.
-struct Shell
-{
-    struct Vert
-    {
-        glm::vec2 st;
-        int       mark{1};
-        za::SizeT first{0}, count{0};
-    };
-    struct Cross // a cut across one of the file's edges (a < b): its vertex and the wall's foot under it
-    {
-        int a, b, top, foot;
-    };
-    struct Cut // where the cut crosses an edge between two welds (a < b), from a: the same for all its files' edges
-    {
-        int   a, b;
-        float t;
-    };
-
-    const ShellHand&              hand;
-    const ShellField&             field;
-    const char*                   what;
-    za::Vector<float>             value; // the mask at each weld (its copies' mean)
-    za::Vector<int>               copy;  // each of the hand's vertices' in the shell (-1 none yet)
-    za::Vector<Cross>             crosses;
-    za::Vector<Cut>               cuts;
-    za::Vector<Vert>              verts;
-    za::Vector<Md5Weight>         weights;
-    za::Vector<za::Array<int, 3>> tris;
-    int                           walls{0};
-
-    Shell(const ShellHand& h, const ShellField& f, const char* name) : hand(h), field(f), what(name)
-    {
-        const Md5Mesh&  m = hand.m;
-        const za::SizeT n = m.verts.size();
-        value.resize(n);
-        za::Vector<int> copies;
-        copies.resize(n);
-        copy.resize(n);
-        for (za::SizeT v = 0; v < n; v++)
-        {
-            value[v]  = 0.f;
-            copies[v] = 0;
-            copy[v]   = -1;
-        }
-        for (za::SizeT v = 0; v < n; v++)
-        {
-            const za::SizeT w = static_cast<za::SizeT>(hand.weld[v]);
-            value[w] += field.at(glm::vec2(m.verts[v].st[0], m.verts[v].st[1]));
-            copies[w]++;
-        }
-        for (za::SizeT v = 0; v < n; v++)
-        {
-            value[v] = copies[v] ? value[v] / static_cast<float>(copies[v]) : 0.f;
-        }
-        for (const za::Array<int, 3>& t : m.tris)
-        {
-            int in = 0;
-            for (int i : t)
-            {
-                in += inside(i);
-            }
-            if (in == 3)
-            {
-                tris.pushBack({copyOf(t[0]), copyOf(t[1]), copyOf(t[2])});
-                continue;
-            }
-            if (in == 0)
-            {
-                continue;
-            }
-            int r = 0; // turned (the winding kept) so that P is the one inside (1) or R the one outside (2)
-            while (in == 1 ? !inside(t[r]) : inside(t[(r + 2) % 3]))
-            {
-                r++;
-            }
-            const int P = t[r], Q = t[(r + 1) % 3], R = t[(r + 2) % 3];
-            if (in == 1)
-            {
-                const Cross pq = cross(P, Q), pr = cross(P, R);
-                tris.pushBack({copyOf(P), pq.top, pr.top});
-                wall(pq, pr);
-            }
-            else
-            {
-                const Cross qr = cross(Q, R), rp = cross(P, R);
-                tris.pushBack({copyOf(P), copyOf(Q), qr.top});
-                tris.pushBack({copyOf(P), qr.top, rp.top});
-                wall(qr, rp);
-            }
-        }
-    }
-
-    [[nodiscard]] bool inside(int v) const
-    {
-        return value[static_cast<za::SizeT>(hand.weld[static_cast<za::SizeT>(v)])] >= field.edge;
-    }
-
-    int addVert(glm::vec2 st, int mark, const Md5Weight* w, za::SizeT count)
-    {
-        Vert out{st, mark, weights.size(), count};
-        for (za::SizeT i = 0; i < count; i++)
-        {
-            weights.pushBack(w[i]);
-        }
-        verts.pushBack(out);
-        return static_cast<int>(verts.size() - 1);
-    }
-
-    int copyOf(int v)
-    {
-        int& c = copy[static_cast<za::SizeT>(v)];
-        if (c < 0)
-        {
-            const Md5Vert& mv = hand.m.verts[static_cast<za::SizeT>(v)];
-            c                 = addVert(glm::vec2(mv.st[0], mv.st[1]),
-                                        hand.mark(hand.place[static_cast<za::SizeT>(v)]),
-                                        &hand.m.weights[static_cast<za::SizeT>(mv.first)],
-                                        static_cast<za::SizeT>(mv.count));
-        }
-        return c;
-    }
-
-    // Where along the file's edge from `in` (inside) to `out` the mask falls below the edge (0..1).
-    [[nodiscard]] float march(int in, int out) const
-    {
-        const Md5Vert&  a = hand.m.verts[static_cast<za::SizeT>(in)];
-        const Md5Vert&  b = hand.m.verts[static_cast<za::SizeT>(out)];
-        const glm::vec2 sa(a.st[0], a.st[1]), sb(b.st[0], b.st[1]);
-        float           prev = field.at(sa), prevT = 0.f;
-        for (int i = 1; i <= shellSteps; i++)
-        {
-            const float t = static_cast<float>(i) / static_cast<float>(shellSteps);
-            const float v = field.at(glm::mix(sa, sb, t));
-            if (v < field.edge)
-            {
-                const float k = (prev - field.edge) / za::fmax(prev - v, 1e-6f);
-                return prevT + (t - prevT) * za::fmax(0.f, za::fmin(1.f, k));
-            }
-            prev  = v;
-            prevT = t;
-        }
-        return 1.f;
-    }
-
-    // The cut's vertex on the file's edge between `in` (inside) and `out`, and the wall's foot there.
-    Cross cross(int in, int out)
-    {
-        const int lo = za::min(in, out), hi = za::max(in, out);
-        for (const Cross& c : crosses)
-        {
-            if (c.a == lo && c.b == hi)
-            {
-                return c;
-            }
-        }
-        const int wi = hand.weld[static_cast<za::SizeT>(in)], wo = hand.weld[static_cast<za::SizeT>(out)];
-        const int wa = za::min(wi, wo), wb = za::max(wi, wo);
-        float     t = -1.f; // from the lower weld's end
-        for (const Cut& c : cuts)
-        {
-            if (c.a == wa && c.b == wb)
-            {
-                t = c.t;
-            }
-        }
-        if (t < 0.f)
-        {
-            const float fromIn = march(in, out);
-            t                  = wi == wa ? fromIn : 1.f - fromIn;
-            cuts.pushBack({wa, wb, t});
-        }
-        const int va = wi == wa ? in : out, vb = wi == wa ? out : in; // (the files' vertices at the welds' ends)
-        // the ends' weights blended, a joint's offsets weighted by their biases (the rest place: the ends' blended)
-        Md5Weight    blend[16];
-        double       sum[16][3];
-        za::SizeT    count   = 0;
-        const double ts[2]   = {1.0 - static_cast<double>(t), static_cast<double>(t)};
-        const int    ends[2] = {va, vb};
-        for (int e = 0; e < 2; e++)
-        {
-            const Md5Vert& mv = hand.m.verts[static_cast<za::SizeT>(ends[e])];
-            for (long i = 0; i < mv.count; i++)
-            {
-                const Md5Weight& w = hand.m.weights[static_cast<za::SizeT>(mv.first + i)];
-                za::SizeT        k = 0;
-                while (k < count && blend[k].joint != w.joint)
-                {
-                    k++;
-                }
-                if (k == count)
-                {
-                    if (count == 16)
-                    {
-                        continue;
-                    }
-                    blend[count]  = Md5Weight{w.joint, 0.f, {}};
-                    sum[count][0] = sum[count][1] = sum[count][2] = 0.0;
-                    count++;
-                }
-                const double b = ts[e] * static_cast<double>(w.bias);
-                blend[k].offset[0] += b; // (the bias, summed in double first)
-                for (int c = 0; c < 3; c++)
-                {
-                    sum[k][c] += b * w.offset[c];
-                }
-            }
-        }
-        for (za::SizeT k = 0; k < count; k++)
-        {
-            const double b = blend[k].offset[0];
-            blend[k].bias  = static_cast<float>(b);
-            for (int c = 0; c < 3; c++)
-            {
-                blend[k].offset[c] = b > 0.0 ? sum[k][c] / b : 0.0;
-            }
-        }
-        za::SizeT kept = 0; // (none of a joint's weight blended away)
-        for (za::SizeT k = 0; k < count; k++)
-        {
-            if (blend[k].bias > 0.f)
-            {
-                blend[kept++] = blend[k];
-            }
-        }
-        const Md5Vert&   a  = hand.m.verts[static_cast<za::SizeT>(va)];
-        const Md5Vert&   b  = hand.m.verts[static_cast<za::SizeT>(vb)];
-        const glm::vec2  st = glm::mix(glm::vec2(a.st[0], a.st[1]), glm::vec2(b.st[0], b.st[1]), t);
-        const glm::dvec3 p  = glm::mix(hand.place[static_cast<za::SizeT>(va)],
-                                       hand.place[static_cast<za::SizeT>(vb)],
-                                       static_cast<double>(t));
-        Cross            c{lo, hi, 0, 0};
-        c.top  = addVert(st, hand.mark(p), blend, kept);
-        c.foot = addVert(st, 1, blend, kept);
-        crosses.pushBack(c);
-        return c;
-    }
-
-    // The wall along the cut from `a` to `b` (the shell's winding): from the skin up to the shell, facing out of it.
-    void wall(const Cross& a, const Cross& b)
-    {
-        tris.pushBack({a.foot, b.foot, a.top});
-        tris.pushBack({a.top, b.foot, b.top});
-        walls += 2;
-    }
-
-    [[nodiscard]] za::String text(const za::String& shader) const
-    {
-        za::String s = format("\nmesh {\n\t// the gloves' shell (%s): Quake VR makes it as it loads (vr_handrig.cpp gloveShells)\n\tshader \"%s\"\n\n\tnumverts %d\n",
-                              what,
-                              shader.cStr(),
-                              static_cast<int>(verts.size()));
-        for (za::SizeT i = 0; i < verts.size(); i++)
-        {
-            const Vert& v = verts[i];
-            const float u = za::fmax(0.f, za::fmin(v.st.x, 0.99998f)) + 2.f * static_cast<float>(v.mark);
-            s += format("\tvert %d ( %.9g %.9g ) %d %d\n",
-                        static_cast<int>(i),
-                        static_cast<double>(u),
-                        static_cast<double>(v.st.y),
-                        static_cast<int>(v.first),
-                        static_cast<int>(v.count));
-        }
-        s += format("\n\tnumtris %d\n", static_cast<int>(tris.size()));
-        for (za::SizeT i = 0; i < tris.size(); i++)
-        {
-            s += format("\ttri %d %d %d %d\n", static_cast<int>(i), tris[i][0], tris[i][1], tris[i][2]);
-        }
-        s += format("\n\tnumweights %d\n", static_cast<int>(weights.size()));
-        for (za::SizeT i = 0; i < weights.size(); i++)
-        {
-            const Md5Weight& w = weights[i];
-            s += format("\tweight %d %ld %.9g ( %.17g %.17g %.17g )\n",
-                        static_cast<int>(i),
-                        w.joint,
-                        static_cast<double>(w.bias),
-                        w.offset[0],
-                        w.offset[1],
-                        w.offset[2]);
-        }
-        s += "}\n";
-        return s;
-    }
-};
-
-// The hand's file with the gloves' shells added (VR_HeapStrdup'd), or null (the hand alone: no mask, an odd file);
-// `body`: a bare-forearmed body's (vrbody*_bare) with its cuff's shell (the gloves' cuff over the wrist) instead.
-char* gloveShells(const char* text, bool body)
-{
-    const double start = Sys_DoubleTime();
-    Md5Mesh      m;
-    za::String   error;
-    if (!parseMesh(StandardShape, text, m, error)) // (VR_ModelReplacementOk said why)
-    {
-        return nullptr;
-    }
-    for (const Md5Weight& w : m.weights)
-    {
-        if (w.joint < 0 || static_cast<za::SizeT>(w.joint) >= m.joints.size())
-        {
-            return nullptr;
-        }
-    }
-    for (const Md5Vert& v : m.verts)
-    {
-        if (v.first < 0 || v.count < 1 || static_cast<za::SizeT>(v.first + v.count) > m.weights.size())
-        {
-            return nullptr;
-        }
-    }
-    const char* count = ZA_STRSTR(text, "numMeshes");
-    if (!count)
-    {
-        return nullptr;
-    }
-    count += ZA_STRLEN("numMeshes");
-    while (*count == ' ' || *count == '\t')
-    {
-        count++;
-    }
-    if (count[0] != '1' || !ZA_STRCHR(" \t\r\n", count[1]))
-    {
-        return nullptr;
-    }
-    const ShellHand hand(m, body ? bodyUnitsPerMm : rigUnitsPerMm);
-    za::String      out{text, static_cast<za::SizeT>(count - text)};
-    if (body)
-    {
-        ShellField field;
-        field.edge = 0.5f;
-        view::gloveCuffRange(field.cuff);
-        const Shell cuff(hand, field, "the cuff");
-        if (cuff.tris.empty())
-        {
-            return nullptr;
-        }
-        out += "2";
-        out += count + 1;
-        out += cuff.text(m.shader);
-        Con_DPrintf("the gloves' cuff shell: %d triangles (%d its edge's); the body %d, %d open edges; %.1f ms\n",
-                    static_cast<int>(cuff.tris.size()),
-                    cuff.walls,
-                    static_cast<int>(m.tris.size()),
-                    static_cast<int>(hand.openA.size()),
-                    (Sys_DoubleTime() - start) * 1000.0);
-        return VR_HeapStrdup(out.cStr());
-    }
-    const int      mark  = Hunk_LowMark();
-    int            width = 0, height = 0;
-    enum srcformat pixels = SRC_INDEXED;
-    const byte*    rgba   = Image_LoadImage("progs/hand_rig_00_00_skinmask", &width, &height, &pixels);
-    if (!rgba || pixels != SRC_RGBA || width < 2 || height < 2)
-    {
-        Hunk_FreeToLowMark(mark);
-        Con_DPrintf("the gloves' shells: no progs/hand_rig_00_00_skinmask (RGBA): the gloves are painted on the skin\n");
-        return nullptr;
-    }
-    const ShellMask mask{rgba, width, height};
-    ShellField      fingerlessField, fullField;
-    fingerlessField.mask = fullField.mask = &mask;
-    fingerlessField.channel               = 1;
-    fullField.channel                     = 2;
-    const Shell fingerless(hand, fingerlessField, "fingerless"), full(hand, fullField, "full");
-    Hunk_FreeToLowMark(mark);
-    if (fingerless.tris.empty() || full.tris.empty())
-    {
-        return nullptr;
-    }
-    out += "3";
-    out += count + 1;
-    out += fingerless.text(m.shader);
-    out += full.text(m.shader);
-    Con_DPrintf("the gloves' shells: fingerless %d triangles (%d its edge's), full %d (%d); the hand %d, %d open edges; %.1f ms\n",
-                static_cast<int>(fingerless.tris.size()),
-                fingerless.walls,
-                static_cast<int>(full.tris.size()),
-                full.walls,
-                static_cast<int>(m.tris.size()),
-                static_cast<int>(hand.openA.size()),
-                (Sys_DoubleTime() - start) * 1000.0);
-    return VR_HeapStrdup(out.cStr());
-}
-
 } // namespace
-
-int gloveShellSurfaces(const char* modelName)
-{
-    for (int i = 0; i < rigModels.shells.count; i++)
-    {
-        if (!ZA_STRCMP(rigModels.shells.entries[i].name, modelName))
-        {
-            return rigModels.shells.entries[i].count;
-        }
-    }
-    return 0;
-}
-
-const char* modelName()
-{
-    if (vr_hand_shape.value < 0.5f)
-    {
-        return modelNames[StandardShape];
-    }
-    if (!feminineTried())
-    {
-        // Loaded as it is first chosen (VR_ModelReplacementOk reads its rig); prepareModels loads it with the map.
-        (void)view::viewModel(modelNames[FeminineShape]);
-        if (!feminineTried())
-        {
-            rejectFeminine();
-            Con_Warning("the feminine hand: %s didn't load: the standard hand is drawn\n", meshFiles[FeminineShape]);
-        }
-    }
-    return modelNames[shapeInUse()];
-}
 
 void reset()
 {
@@ -1937,36 +1305,4 @@ extern "C" int VR_ModelReplacementOk(const char* name, const char* md5mesh)
     printReport(who, r, report, reloading);
     install(shape, ZA_MOVE(r));
     return 1;
-}
-
-// ... and then, the file the engine loads instead: the jointed hand's with its gloves' shells, a bare-forearmed body's
-// with its cuff's (gloveShells), or null; the models with shells noted (gloveShellSurfaces).
-extern "C" char* VR_ModelReplacementExtend(const char* name, const char* md5mesh)
-{
-    using namespace qvr::handrig;
-    const qvr::modelmeta::ModelMetadata info = qvr::modelmeta::describePath(name);
-    const bool                          hand = info.has(qvr::modelmeta::Trait::RigHandInsensitive) ||
-                                               info.has(qvr::modelmeta::Trait::RigHandFInsensitive);
-    const za::SizeT                     len  = ZA_STRLEN(name);
-    const bool body = !ZA_STRNCMP(name, "progs/vrbody", 12) && len > 9 && !ZA_STRCMP(name + len - 9, "_bare.mdl");
-    if (!hand && !body)
-    {
-        return nullptr;
-    }
-    char*               text = gloveShells(md5mesh, body);
-    ShellModels::Entry* slot = nullptr;
-    for (int i = 0; i < rigModels.shells.count && !slot; i++)
-    {
-        slot = !ZA_STRCMP(rigModels.shells.entries[i].name, name) ? &rigModels.shells.entries[i] : nullptr;
-    }
-    if (!slot && text && rigModels.shells.count < ShellModels::capacity)
-    {
-        slot = &rigModels.shells.entries[rigModels.shells.count++];
-        q_strlcpy(slot->name, name, sizeof(slot->name));
-    }
-    if (slot)
-    {
-        slot->count = text ? (body ? 1 : 2) : 0; // (the file's own meshes: one, checked by gloveShells)
-    }
-    return text;
 }

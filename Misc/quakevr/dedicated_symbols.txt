@@ -11,11 +11,6 @@ ironwail -> client ?receivedArmour@viewprobes@qvr@@YAHHH@Z
 ironwail -> client ?roundsPerMag@pouchitems@qvr@@YAHH@Z
 ironwail -> client VR_DerivedModelFile
 ironwail -> client VR_Init
-ironwail -> client VR_ModelReplacementExtend
-ironwail -> client VR_ModelReplacementOk
-ironwail -> client VR_RangerHeadExtend
-ironwail -> client VR_RangerHeadMesh
 ironwail -> client VR_Shutdown
 ironwail -> client VR_StopDownloads
-ironwail -> client VR_SyntheticModel
 qvr_server -> client BGM_TrackAvailable
