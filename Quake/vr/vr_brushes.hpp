@@ -38,7 +38,9 @@
 
 namespace qvr::brushes
 {
-void syncLayouts();
+void               syncLayouts();
+[[nodiscard]] bool trySyncLighting();
+void               syncLighting(); // Join optional local lighting readers before changing collision or models.
 
 constexpr const char* className   = "func_qvr_brush";
 constexpr const char* modelPrefix = "*qvrbrush/"; // + the id
@@ -272,7 +274,7 @@ struct ReserveStats
     int    slots{0}, maxSlots{0}, modelRoom{0}, slotBytes{0};
     double lightmapBytes{0.0};
     int    grown{0};
-    double grownMs{0.0};
+    double grownMs{0.0}, rebuildMs{0.0}, slotsMs{0.0};
 };
 void reserveStats(ReserveStats& out);
 // The light of brush `id`'s face `face` (its index in Brush::faces): the first style's mean over its luxels (0..255,

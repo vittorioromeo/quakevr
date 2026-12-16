@@ -984,8 +984,7 @@ extern "C"
     int VR_RuntimeBrushSlotsMax(void); // ... the most the reserve may grow to this map (vr_brush_budget_mb)
     int R_RuntimeBrushRebuild(
         void); // the reserve grown (brushgrow: 1 in place, its slots kept) or made again (0: the brushes re-sent)
-    int    R_RuntimeBrushSlotBytes(void); // a slot's bytes (buffers, lightmap and their copies; the map's lux)
-    double R_LightmapBytes(void);         // the lightmap's (texture and copy, the lux's too)
+    double R_LightmapBytes(void);  // the lightmap's (texture and copy, the lux's too)
     float  R_LightmapVScale(void); // brushgrow: the vertices' lightmap v times this (the frame data's LightmapScale.y)
     void VR_RuntimeBrushesUpload(void); // R_NewMap, after the brush buffers: the brushes there are into their slots again
     void VR_RuntimeBrushGroupsMoved(void); // brushgrow: a growth in place moved the groups' commands: they are written again

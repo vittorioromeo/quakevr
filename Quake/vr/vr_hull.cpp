@@ -34,7 +34,6 @@
 #include "vr_engine_server.hpp"
 #include "vr_hull.hpp"
 #include "vr_blastkinds.hpp"
-#include "vr_brushlight.hpp" // (geomodperf2: its bake stopped before the carved world changes)
 #include "vr_profile.h"
 #include "vr_hull_internal.hpp"
 #include "vr_geom.hpp"
@@ -1734,7 +1733,7 @@ void placeBoxes(const za::Vector<glm::dvec3>& boxes)
 
 void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& boxes)
 {
-    brushlight::sync(); // (the brush light's bake on the pool traces the carved world: stopped before it changes)
+    brushes::syncLighting(); // (the brush light's bake on the pool traces the carved world: stopped before it changes)
     joinCarved();
     const bool posted = nextCarve.job.valid();
     nextCarve.job     = jobs::Future<void>{};
@@ -1763,7 +1762,7 @@ void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& box
 
 void clearCarved()
 {
-    brushlight::sync(); // (as setCarved)
+    brushes::syncLighting(); // (as setCarved)
     joinCarved();
     nextCarve = NextCarve{};
     // (the index of the brushes it was made for stays: serverBrushes makes another world's when one is asked for)

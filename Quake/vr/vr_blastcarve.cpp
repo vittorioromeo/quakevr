@@ -29,7 +29,6 @@
 #include "vr_brushes.hpp"
 #include "vr_carveislands.hpp"
 #include "vr_carveperf.hpp"
-#include "vr_brushlight.hpp" // (carvefast5: its slices stopped within a bound before a step: lightStopped)
 #include "vr_deform.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomod_net.hpp"
@@ -943,7 +942,7 @@ namespace
 // flush waits as before.
 [[nodiscard]] bool lightStopped()
 {
-    if (state.flush || brushlight::trySync())
+    if (state.flush || brushes::trySyncLighting())
     {
         return true;
     }

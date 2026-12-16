@@ -354,7 +354,7 @@ shared replicated vr/vr_geomoddoors_frac vr/vr_worldcells
 shared process vr/vr_props
 shared process vr/vr_weapons
 client local vr/vr_brushlight vr/vr_worldrelight
-server authoritative vr/vr_map_resources_server
+client local vr/vr_replica_map vr/vr_brush_upload
 shared process vr/vr_map_resources
 client local vr/vr_weapons_client
 shared replicated vr/vr_geomod_vis
@@ -453,8 +453,8 @@ server authoritative vr/vr_box3d_ragdoll
 shared replicated vr/vr_geomod_water
 client local vr/vr_geomod_water_client
 server authoritative vr/vr_geomod_water_server
-server authoritative vr/vr_brushes
-client local vr/vr_brush_view
+server authoritative vr/vr_brushes vr/vr_brush_export
+client local vr/vr_brush_view vr/vr_brush_slots
 server authoritative vr/vr_ad vr/vr_agshotmeasure vr/vr_fatigue vr/vr_portals_gates
 client local vr/vr_agshot_view vr/vr_ad_client vr/vr_fatigue_client
 client local vr/vr_toolgun_brush

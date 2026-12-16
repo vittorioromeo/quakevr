@@ -1,5 +1,5 @@
 #pragma once
-// Private to the registry writer and the shared collision queries.
+// Live entries are shared by the registry writer, collision readers and the local renderer.
 #include "vr_brush_draw.h"
 #include "vr_brushes_internal.hpp"
 #include "vr_brushlight.hpp"
@@ -134,11 +134,12 @@ struct LiveBrushes
 {
     za::Vector<za::UniquePtr<Entry>> entries;
     za::Vector<za::UniquePtr<Group>> groups;
+    za::Vector<za::UniquePtr<Entry>> staged;            // hidden until the writer commits a swap
     za::U32                          revisions{0};      // the models made (each its own revision)
     za::U32                          worldRevisions{0}; // skylight3: ... those of the world's pieces and their groups
     auto                             members()
     {
-        return mem::list(entries, groups, revisions, worldRevisions);
+        return mem::list(entries, groups, staged, revisions, worldRevisions);
     }
 };
 extern mem::Cache<LiveBrushes> liveBrushes;
@@ -150,6 +151,13 @@ extern mem::Cache<LiveBrushes> liveBrushes;
         return nullptr;
     }
     return liveBrushes.entries[static_cast<za::SizeT>(id - 1)].get();
+}
+
+[[nodiscard]] inline Group* groupAt(int k)
+{
+    return k >= 0 && k < static_cast<int>(liveBrushes.groups.size())
+               ? liveBrushes.groups[static_cast<za::SizeT>(k)].get()
+               : nullptr;
 }
 
 [[nodiscard]] Group* groupFromName(const char* name);

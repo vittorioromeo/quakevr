@@ -1,5 +1,6 @@
 #include "vr_api_fs.h"
 #include "vr_brush_view.hpp"
+#include "vr_brushes_internal.hpp"
 #include "vr_geom.hpp"
 #include "vr_api_runtime.h"
 #include "vr_api_render.h"

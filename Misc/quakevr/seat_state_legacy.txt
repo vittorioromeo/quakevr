@@ -887,7 +887,7 @@ Quake/vr/iw/r_alias_caches.c|aliasinstperpixel 1
 Quake/vr/iw/r_alias_caches.c|aliaslightflat 1
 Quake/vr/iw/r_alias_posedbox.c|aliasboneboxes 1
 Quake/vr/iw/r_alias_posedbox.c|aliasboneboxnext 1
-Quake/vr/iw/r_brush_runtime.c|@cl 7
+Quake/vr/iw/r_brush_runtime.c|@cl 5
 Quake/vr/iw/r_sprite_copies.c|@cl 2
 Quake/vr/iw/r_world_arrays.c|@cl 1
 Quake/vr/iw/r_world_arrays.c|bmodel_merge 1
@@ -1508,10 +1508,8 @@ Quake/vr/vr_brush_action.cpp|@sv 1
 Quake/vr/vr_brush_view.cpp|@cl 8
 Quake/vr/vr_brush_view.cpp|@cl_entities 3
 Quake/vr/vr_brush_view.cpp|@cls 2
-Quake/vr/vr_brushbake.cpp|@cl 2
-Quake/vr/vr_brushbake.cpp|baked 1
 Quake/vr/vr_brushes.cpp|@qcvm 3
-Quake/vr/vr_brushes.cpp|@sv 47
+Quake/vr/vr_brushes.cpp|@sv 45
 Quake/vr/vr_brushes.cpp|adoptEdict 1
 Quake/vr/vr_brushes.cpp|registry 1
 Quake/vr/vr_brushes.cpp|saveState 1
@@ -4945,7 +4943,6 @@ reviewed:Quake/vr/vr_box3d_gunbody.cpp|gripTestSkin 1
 reviewed:Quake/vr/vr_box3d_hands.cpp|handModels 1
 reviewed:Quake/vr/vr_box3d_ledgebreak.cpp|lbTest 1
 reviewed:Quake/vr/vr_brushes.cpp|journal 1
-reviewed:Quake/vr/vr_brushes.cpp|layJob 1
 reviewed:Quake/vr/vr_brushes.cpp|replica 1
 reviewed:Quake/vr/vr_brushes.cpp|slotsEmptied 1
 reviewed:Quake/vr/vr_brushlight.cpp|bakeRenderWorld 1

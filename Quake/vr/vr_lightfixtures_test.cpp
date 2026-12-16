@@ -1,3 +1,4 @@
+#include "vr_carve_observations.hpp"
 // vr_lightfixtures_test.cpp -- a light fixture blasted away puts its lights out, self-test (vr_lightfixtures.hpp;
 // Misc/quakevr/lightfixtures_test.sh). vr_lightfixtures_test <phase>, on e1m1, each ending on
 // "lightfixtures_<phase>: N passed, M failed":
@@ -102,15 +103,15 @@ Case kase; // seat-shared: the self-test's (kept across the save's load)
 {
     glm::dvec3       e = glm::dvec3{kase.compiled};
     const glm::dvec3 q = kase.at + kase.atNormal * 1.0;
-    for (int j = 0; j < brushlight::lightCount(); j++)
+    for (int j = 0; j < carveobs::view().lightCount(); j++)
     {
         brushlight::LightView l;
-        if (!brushlight::lightView(j, l) || !l.off || l.style != 0 || glm::dot(kase.atNormal, l.origin - q) <= 0.0 ||
-            !compiledClear(q, l.origin))
+        if (!carveobs::view().lightView(j, l) || !l.off || l.style != 0 ||
+            glm::dot(kase.atNormal, l.origin - q) <= 0.0 || !compiledClear(q, l.origin))
         {
             continue;
         }
-        e -= l.colour * brushlight::lightShareAt(j, q, kase.atNormal);
+        e -= l.colour * carveobs::view().lightShareAt(j, q, kase.atNormal);
     }
     return glm::vec3{glm::max(e, glm::dvec3{0.0})};
 }
@@ -120,11 +121,11 @@ void find(testkit::Tally& t)
     kase = Case{};
     glm::vec3 now, compiled, shown;
     int       style = 0; // (the surface's first: the one the probe reads, the light's)
-    for (int j = 0; j < brushlight::lightCount() && !kase.found; j++)
+    for (int j = 0; j < carveobs::view().lightCount() && !kase.found; j++)
     {
         brushlight::LightView l;
         glm::dvec3            fc, fn;
-        if (!brushlight::lightView(j, l) || l.generated || l.style != 0 || l.value < 150.0 || fixtureOf(j, fc, fn) == 0)
+        if (!carveobs::view().lightView(j, l) || l.generated || l.style != 0 || l.value < 150.0 || fixtureOf(j, fc, fn) == 0)
         {
             continue;
         }
@@ -146,7 +147,7 @@ void find(testkit::Tally& t)
             {
                 continue;
             }
-            const double own = brushlight::lightShareAt(j, p + n, n) * 3.0;
+            const double own = carveobs::view().lightShareAt(j, p + n, n) * 3.0;
             if (own < 0.35 * static_cast<double>(sum(compiled)) || own > 0.8 * static_cast<double>(sum(compiled)) ||
                 !compiledClear(p + n, l.origin))
             {
@@ -237,7 +238,7 @@ void blastFixture()
 [[nodiscard]] bool lightOut()
 {
     brushlight::LightView l;
-    return brushlight::lightView(kase.light, l) && l.off;
+    return carveobs::view().lightView(kase.light, l) && l.off;
 }
 
 // Again next frame (false) until the relight is idle; true: settled (or out of tries).
@@ -586,11 +587,11 @@ QVR_DEBUG_CMD void test_f()
         if (blastcarve::pending() == 0 && host_framecount - kase.lastBlastFrame > 2)
         {
             glm::dvec3 c, n;
-            while (kase.tries < brushlight::lightCount() && fixtureOf(kase.tries, c, n) == 0)
+            while (kase.tries < carveobs::view().lightCount() && fixtureOf(kase.tries, c, n) == 0)
             {
                 kase.tries++;
             }
-            if (kase.tries < brushlight::lightCount())
+            if (kase.tries < carveobs::view().lightCount())
             {
                 kase.fixture       = c;
                 kase.fixtureNormal = n;
@@ -598,7 +599,7 @@ QVR_DEBUG_CMD void test_f()
                 kase.tries++;
             }
         }
-        if (kase.tries < brushlight::lightCount() || blastcarve::pending() > 0)
+        if (kase.tries < carveobs::view().lightCount() || blastcarve::pending() > 0)
         {
             Cbuf_InsertText("wait\nvr_lightfixtures_test blastall\n");
             return;
@@ -614,7 +615,7 @@ QVR_DEBUG_CMD void test_f()
         if (!strcmp(phase, "again"))
         {
             worldrelight::sync();
-            brushlight::setOutsideSkip(strcmp(cull, "noskip") != 0); // (geomodlights2's A/B)
+            carveobs::view().setOutsideSkip(strcmp(cull, "noskip") != 0); // (geomodlights2's A/B)
             worldrelight::resetStats();
             ambient::gridRelightResetStats();
             cells::changedAll();
@@ -634,7 +635,7 @@ QVR_DEBUG_CMD void test_f()
         t.check(true, name, "relit");
         kase.tries = 0;
         worldrelight::sync();
-        brushlight::setOutsideSkip(true);
+        carveobs::view().setOutsideSkip(true);
     }
     else if (!strcmp(phase, "minlight") || !strcmp(phase, "minlightwait"))
     {
@@ -646,9 +647,9 @@ QVR_DEBUG_CMD void test_f()
             (void)worldrelight::probe(glm::vec3{kase.at}, glm::vec3{kase.atNormal}, now, compiled, shown);
             worldrelight::sync();
             kase.minimum     = (now + compiled) * 0.5f;
-            kase.mapMinlight = brushlight::minlightBytes() * 2.0;
-            kase.mapMinlight = brushlight::minlightBytes() * 2.0;
-            brushlight::setMinlight(glm::dvec3{kase.minimum} * 2.0); // (lightmap bytes to light units: rangeScale)
+            kase.mapMinlight = carveobs::view().minlightBytes() * 2.0;
+            kase.mapMinlight = carveobs::view().minlightBytes() * 2.0;
+            carveobs::view().setMinlight(glm::dvec3{kase.minimum} * 2.0); // (lightmap bytes to light units: rangeScale)
             worldrelight::resetStats();
             ambient::gridRelightResetStats();
             cells::changedAll();
@@ -685,7 +686,7 @@ QVR_DEBUG_CMD void test_f()
         t.check(sum(now) <= sum(compiled) + 3.f, name, "not over its compiled light");
         t.check(sum(now) > sum(kase.now) + 3.f, name, "brighter than without the minimum");
         worldrelight::sync();
-        brushlight::setMinlight(kase.mapMinlight);
+        carveobs::view().setMinlight(kase.mapMinlight);
         kase.tries = 0;
     }
     else if (!strcmp(phase, "models"))

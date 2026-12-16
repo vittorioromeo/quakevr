@@ -334,6 +334,7 @@
 #include "vr_weaponwheel.hpp"
 #include "vr_brushes.hpp"
 #include "vr_brush_materials.hpp"
+#include "vr_brush_view.hpp"
 #include "vr_deform.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomod_diag.hpp"
@@ -2646,6 +2647,7 @@ extern "C" void VR_Init()
              lightfixtures::unlitTwin,
              geomodwater::isFloodModel,
              toolgun::brushtool::commandTexture});
+        brushview::registerUploads({modelcollide::forget, decals::removeOn, decals::countOn});
         clientworld::attachLocalView();
         ragdoll::attachLocalView();
     }
@@ -2790,6 +2792,7 @@ extern "C" void VR_Init()
     meleeroom::registerCommands();   // (the melee practice room's panel: vr_melee_spawn, vr_melee_clear, vr_melee_heal)
 #ifndef QVR_DEDICATED
     // These console fixtures drive a local player's view on a live server.
+    carveobs::registerView();
     playerhit::registerPoseTests();
     geomod::registerCommands();
     geomodx::registerCommands();

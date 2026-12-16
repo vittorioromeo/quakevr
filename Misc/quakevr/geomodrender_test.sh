@@ -43,8 +43,9 @@ done
 # frames after it settled: the crater's cell as light as the floor was (the map lights cast no shadow of the carved
 # world's groups: the pieces' own tops had darkened, the "dark square"). Flat. RUNARGS: run.sh's options (--lto).
 P="setpos 1542 154 -8 34 90 0"
-S="vr_geomod 1;vr_geomod_protect 0;map e2m1;wait15;god;notarget;$P;wait30;r_lightmap 1;wait3;screenshot;r_lightmap 0"
-S="$S;$T blastaim;$T settle;$P;wait600;r_lightmap 1;wait3;screenshot;r_lightmap 0;echo geomodrender: floor shots done"
+# The nearby dog and its shadow can cross the measured cell after the explosion even with notarget on.
+S="nomonsters 1;vr_geomod 1;vr_geomod_protect 0;map e2m1;wait15;god;notarget;$P;wait30;r_lightmap 1;wait3;screenshot;r_lightmap 0"
+S="$S;$T blastaim;$T settle;$P;wait600;r_lightmap 1;wait3;screenshot;r_lightmap 0;nomonsters 0;echo geomodrender: floor shots done"
 S="$S;toggleconsole;quit"
 LOG="$HERE/../../scratch/geomodrender_floor.log"
 bash "$KIT/run.sh" $RUNARGS "$AGENT" -ExtraArgs "-flatscreenmode" -Clean -Script "$S" \
@@ -103,7 +104,8 @@ expect_verdict "$log" "geomodx_inworld" "bridge: it broke there, no piece in the
 # a byte); written as the bake lays them (each style's RGB side by side) they drew rainbow squares. slotlight: every
 # settled piece's slot read back as the shader reads it equals its bake, every style; 3+ style maps among them.
 S="vr_geomod 1;vr_geomod_protect 0;map start;wait15;god;notarget;impulse 9;wait30"
-for a in "10 160" "10 180" "-10 200" "30 170" "0 120" "20 140"; do
+# The third impact must hit the m5_5 wall. At yaw 200 the trace ends on an untextured obstruction and never carves.
+for a in "10 160" "10 180" "-10 220" "30 170" "0 120" "20 140"; do
 	S="$S;setpos -30 2368 60 $a 0;wait5;$T blastview;$T settle"
 done
 S="$S;setpos -30 2300 60 10 90 0;wait120;vr_geomod_test slotlight 20;screenshot;echo geomodrender: styles done"

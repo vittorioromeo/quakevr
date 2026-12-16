@@ -94,6 +94,8 @@ def main():
     check(client, trace + "auto hullQuery = &SV_HullPointContents;")
     check(client, trace + "auto liveTrace = &SV_Move;", "undeclared identifier 'SV_Move'")
     check(client, trace + "auto liveClip = &SV_ClipMoveToEntity;", "undeclared identifier 'SV_ClipMoveToEntity'")
+    check("vr/vr_brushes.cpp", '#include "vr_carve_observations.hpp"', "Carve observations require an interactive test")
+    check("vr/vr_brushes.cpp", '#include "vr_replica_publish.hpp"', "Servers cannot publish replica map state")
     check(client, '#include "vr_map_publish.h"', "Client views cannot publish authoritative map state")
     check(client, '#include "vr_moveguard.hpp"', "Use vr_move_limits.hpp for prediction")
     check(client, '#include "vr_bot_pose.hpp"', "Bot poses belong to server simulation")
@@ -144,8 +146,10 @@ def main():
     check("vr/vr_verlet.cpp", '#include "vr_trace_server.hpp"', "Server-only header")
     check("vr/vr_meleeroom.cpp", '#include "server.h"', "server.h is unavailable")
     check("vr/vr_meleeroom_server.cpp", '#include "client.h"', "client.h is unavailable")
-    for unit in ("vr/vr_hull.cpp", "vr/vr_map_resources_server.cpp", "vr/vr_geomod_vis_server.cpp"):
+    for unit in ("vr/vr_hull.cpp", "vr/vr_brushes.cpp", "vr/vr_geomod_vis_server.cpp"):
         check(unit, '#include "client.h"', "client.h is unavailable")
+    for unit in ("vr/vr_replica_map.cpp", "vr/vr_brush_upload.cpp"):
+        check(unit, '#include "server.h"', "server.h is unavailable")
     for unit in ("vr/vr_geomod_vis.cpp", "vr/vr_worldcells.cpp","vr/vr_map_resources.cpp"):
         check(unit, '#include "server.h"', "server.h is unavailable")
         check(unit, '#include "client.h"', "client.h is unavailable")

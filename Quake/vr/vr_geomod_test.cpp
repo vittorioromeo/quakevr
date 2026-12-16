@@ -61,9 +61,26 @@
 #include "vr_geomod_diag.hpp"
 #include "vr_nav.hpp"
 #include "vr_crosshair.hpp"
-#include "vr_brushlight.hpp"
 
 extern "C" byte* SV_FatPVS(vec3_t org, qmodel_t* worldmodel); // (sv_main.c)
+
+namespace qvr::carveobs
+{
+#ifdef QVR_INTERACTIVE_TEST_TU
+namespace
+{
+View observations{};
+}
+void attach(const View& source)
+{
+    observations = source;
+}
+const View& view()
+{
+    return observations;
+}
+#endif
+} // namespace qvr::carveobs
 
 namespace qvr::geomod
 {
@@ -577,7 +594,7 @@ void wallStands(testkit::Tally& t, const char* name, double sideOffset, edict_t*
             sn = -sn;
             sd = -sd;
         }
-        if (glm::dot(sn, n) < 0.99 || za::abs(sd - d) > 1.0 || !brushlight::surfaceHolds(m, &s, p, 1.0))
+        if (glm::dot(sn, n) < 0.99 || za::abs(sd - d) > 1.0 || !carveobs::view().surfaceHolds(m, &s, p, 1.0))
         {
             continue;
         }
@@ -801,7 +818,7 @@ void shown(testkit::Tally& t, const char* name)
         if (const brushes::Brush* b = id ? brushes::find(id) : nullptr; b && isWorldPiece(b->group))
         {
             ++all;
-            on += carveobs::received(e) ? 1 : 0;
+            on += carveobs::view().received(e) ? 1 : 0;
         }
     }
     Con_Printf("geomod: %d of %d world pieces on the client\n", on, all);
@@ -1051,8 +1068,8 @@ void placeInCrater(testkit::Tally& t, const char* name, edict_t* player, double 
 void visClient(testkit::Tally& t, const char* name)
 {
     const int door = visCase.door;
-    t.check(carveobs::received(door), name, "the door is on the client (sent from the crater)");
-    const auto* vis = carveobs::craterVis(visCase.eye);
+    t.check(carveobs::view().received(door), name, "the door is on the client (sent from the crater)");
+    const auto* vis = carveobs::view().craterVis(visCase.eye);
     t.check(vis && door > 0 && edictIn(EDICT_NUM(door), vis), name, "the view's PVS has the door's leaves (drawn)");
     t.check(vis && hasBit(vis, leafBit(leafAt(eyeOf(wall.before)))) && hasBit(vis, leafBit(leafAt(eyeOf(wall.behind)))),
             name,
@@ -1262,7 +1279,7 @@ QVR_DEBUG_CMD void test_f()
     if (!strcmp(phase, "slotlight")) // lmcolour: [min3] the pieces' light drawn as baked (min3: maps of 3+ styles wanted)
     {
         const int                     min3 = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 0;
-        const brushes::SlotLightCheck c    = brushes::checkSlotLight(true);
+        const brushes::SlotLightCheck c    = carveobs::view().checkSlotLight(true);
         Con_Printf("geomod: slotlight -- %d slots, %d maps (%d of 3+ styles), %d drawn otherwise\n",
                    c.slots,
                    c.maps,
@@ -1694,7 +1711,7 @@ QVR_DEBUG_CMD void test_f()
                 }
                 double mean  = 0.0;
                 bool   baked = false;
-                if (kind < 0 || !brushes::faceLight(b.id, static_cast<int>(k), mean, baked))
+                if (kind < 0 || !carveobs::view().faceLight(b.id, static_cast<int>(k), mean, baked))
                 {
                     continue;
                 }
@@ -1733,7 +1750,7 @@ QVR_DEBUG_CMD void test_f()
                 double mean  = 0.0;
                 bool   baked = false;
                 if (contentsAt(c + b.faces[static_cast<za::SizeT>(face)].normal * 2.0) == CONTENTS_EMPTY &&
-                    brushes::faceLight(b.id, face, mean, baked) && baked)
+                    carveobs::view().faceLight(b.id, face, mean, baked) && baked)
                 {
                     rock += mean;
                     ++rocks;
