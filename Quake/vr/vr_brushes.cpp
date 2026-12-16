@@ -36,7 +36,7 @@
 #include "vr_alloccount.h"
 #include "vr_brushes.hpp"
 #include "vr_brush_materials.hpp"
-#include "vr_brushes_internal.hpp"
+#include "vr_brush_query_internal.hpp"
 #include "vr_geom.hpp"
 #include "vr_progs.hpp"
 #include "vr_trace_server.hpp"
@@ -101,38 +101,6 @@ namespace
 // ---------------------------------------------------------------------------------------------------------------------
 // The brushes of the map.
 
-// carvefast3: a part of a slot's lightmap rectangle (x, y, w, h in it; w 0: none): where a bake changed a brush's
-// light, which is all its fade writes (R_RuntimeBrushLightmapPart).
-struct SlotPart
-{
-    int rect[4]{0, 0, 0, 0};
-
-    [[nodiscard]] bool empty() const
-    {
-        return rect[2] <= 0 || rect[3] <= 0;
-    }
-
-    void grow(const SlotPart& o)
-    {
-        if (o.empty())
-        {
-            return;
-        }
-        if (empty())
-        {
-            *this = o;
-            return;
-        }
-        const int x0 = za::min(rect[0], o.rect[0]), y0 = za::min(rect[1], o.rect[1]);
-        const int x1 = za::max(rect[0] + rect[2], o.rect[0] + o.rect[2]);
-        const int y1 = za::max(rect[1] + rect[3], o.rect[1] + o.rect[3]);
-        rect[0]      = x0;
-        rect[1]      = y0;
-        rect[2]      = x1 - x0;
-        rect[3]      = y1 - y0;
-    }
-};
-
 constexpr SlotPart wholeSlot{{0, 0, brushlight::rectWidth, brushlight::rectHeight}};
 
 // ... the smallest part outside which rectangles `a` and `b` are equal (empty: equal all over).
@@ -165,93 +133,6 @@ constexpr SlotPart wholeSlot{{0, 0, brushlight::rectWidth, brushlight::rectHeigh
     return x1 < 0 ? SlotPart{} : SlotPart{{x0, y0, x1 - x0 + 1, y1 - y0 + 1}};
 }
 
-struct Entry
-{
-    Brush                brush;
-    int                  edict{0};
-    qmodel_t*            model{nullptr};
-    za::UniquePtr<Built> built;
-    za::UniquePtr<Built> retired; // the one before (a pointer into it kept a frame somewhere is still good)
-    za::U32              revision{0};
-    bool                 dirty{false}; // its slot to write (upload)
-    // geomodperf3: made but not shown yet (create's `hidden`: a crater's pieces, made over a few frames): its entity
-    // has no model and is not linked (not sent, not drawn, not collided) until show(); a save leaves it out.
-    bool hidden{false};
-    int  modelIndex{0}; // its model's precache index (the server's; show() sets the entity's model from it)
-    // Its light (vr_brushlight.cpp): its faces' lightmaps in its slot's rectangle and their texels (the seed,
-    // then the bake's), laid out at its upload after each change of its faces (lightReady false); the serial its bake
-    // carries (a result for an older layout dropped); rebake: a brush near it changed (its shadows).
-    za::Vector<brushlight::Map> maps;
-    brushlight::Texels          texels;
-    bool                        lightReady{false};
-    bool                        baked{false};
-    bool    fullBake{false}; // its light light.exe's (the relit world's: vr_brushbake.cpp), not the game's bake
-    bool    rebake{false};
-    za::U32 lightSerial{0};
-    // geomodrelight2: a bake come while it was shown fades in from what it showed (fadeFrom: its slot's light texels
-    // then; empty: no fade) over vr_brush_bake_world_fade, in vr_brush_bake_world_steps lightmap writes (bakeFades).
-    za::Vector<unsigned> fadeFrom;
-    double               fadeStart{0.0};
-    int                  fadeStep{-1};
-    // carvefast3: ... the parts of its rectangle the fade's bakes changed (the texels', the light directions'): all a
-    // step writes; and the directions written for this fade already (once: they do not fade)
-    SlotPart fadeLight, fadeLux;
-    bool     fadeLuxDone{false};
-    // geomodquest: its slot in the brush buffers (any free one, not its id's: a swap's brushes are written beside the
-    // ones they replace), the revision written there (ready: the slot holds its model), the key of its light's layout
-    // on the job pool (0: none under way), and staged: a swap's brush prepared before it is made (Swap; no model, no
-    // entity, not in the registry: registry.staged's).
-    int     slot{-1};
-    za::U32 uploaded{0};
-    za::U32 layKey{0};
-    bool    staged{false};
-    // geomodcap2: a world piece's (geomod's world, bedrock and core pieces: groupable) own model (no precached name, no
-    // entity: built in world space), drawn and collided through its group's (Group), its index there (-1: none); its
-    // slot's draw commands as written (copied into its group's).
-    za::UniquePtr<qmodel_t>            own;
-    int                                group{-1};
-    za::Vector<bmodel_draw_indirect_t> cmds;
-};
-
-// geomodcap2: the world pieces of a cell of the world (groupCell units a side) as one model (`*qvrgroup/<n>`, n its
-// index + 1: their faces, their hulls a tree over them: merge) and one entity (SOLID_BSP, at the origin), so a crater's
-// hundreds of pieces cost the frame (QuakeC's, the physics', the messages', the client's entities) a few entities, not
-// hundreds, and take no model names. Its draw commands its shown members' (their slots' commands copied in turn, by
-// texture type) in a run of the groups' commands (r_brush.c's after the slots'). Made again when a member comes, goes,
-// changes or shows (hullDirty: the model, its revision; cmdDirty: the commands, a member's slot written).
-constexpr float groupCell = 512.f;
-
-struct Group
-{
-    glm::ivec3             cell{0};
-    za::Vector<int>        members; // brush ids
-    za::Vector<int>        parts;   // ... the ones in its model (shown, solid or drawn), in its order
-    qmodel_t*              model{nullptr};
-    int                    modelIndex{0};
-    int                    edict{0};
-    za::UniquePtr<Built>   built, retired;
-    za::Vector<int>        used;                        // its model's texture of each of its commands
-    za::Vector<texture_t*> cmdTextures;                 // ... each command's texture
-    za::Vector<texture_t*> textures;                    // its model's: its faces' (merge's), then cmdTextures
-    int                    texofs[TEXTYPE_COUNT + 1]{}; // its commands' by texture type
-    za::U32                revision{0};
-    bool                   hullDirty{false};
-    bool                   cmdDirty{false};
-    int                    cmdFirst{-1}; // its run of the groups' commands (-1: none)
-    int                    cmdCount{0};
-    za::U32                drawSerial{0}; // darksquare: changes each time they are written (groupDrawSerial)
-    // geomoddraw: its parts' boxes as a tree (partNodes[0] the root; a leaf's parts partOrder[first, first + count)),
-    // so a trace meets the parts its way only (clipBox), not each of a crater's hundreds
-    struct PartNode
-    {
-        glm::vec3 lo{0.f}, hi{0.f};
-        int       child[2]{-1, -1};
-        int       first{0}, count{0};
-    };
-    za::Vector<PartNode> partNodes;
-    za::Vector<int>      partOrder; // brush ids
-};
-
 // carvefast4: a group's model as a swap's commit will leave it, merged ahead on the job pool (mergeBody): its cell,
 // the parts foreseen in their order (the group's members less the swap's removes, then its made pieces: remakeGroup
 // takes the model only if its parts are exactly these), the model less its surfaces, and what mergeSurfaces needs.
@@ -283,15 +164,12 @@ struct UndoStep
 };
 constexpr za::SizeT undoDepth = 64;
 
-// The listen server's brushes by id - 1 (an id: a slot in the brush buffers), the main thread's. Emptied with the world.
+// Server edits, staged work and upload scheduling. Committed pieces live in the shared index.
 struct Registry
 {
-    za::Vector<za::UniquePtr<Entry>> entries;
-    za::Vector<UndoStep>             undo;              // oldest first, up to undoDepth
-    bool                             undoing{false};    // (an undo's own edits not recorded)
-    za::U32                          revisions{0};      // the models made (each its own revision)
-    za::U32                          worldRevisions{0}; // skylight3: ... those of the world's pieces and their groups
-    za::U32                          groupDraws{0};     // the groups' commands written (each its group's drawSerial)
+    za::Vector<UndoStep> undo;           // oldest first, up to undoDepth
+    bool                 undoing{false}; // (an undo's own edits not recorded)
+    za::U32              groupDraws{0};  // the groups' commands written (each its group's drawSerial)
     bool          sweep{false};      // a world began: its brush entities without a brush removed (a saved game's), once
     bool          uploadAll{false};  // the map's buffers made again (R_NewMap): every slot written again
     int           lastSpawned{0};    // vr_brush_spawn's last thing (vr_brush_ent last)
@@ -318,7 +196,6 @@ struct Registry
     // geomodcap2: the groups (by index), the runs of their commands let go, the pieces' models no brush has now (taken
     // again: never freed while a map lasts, a pointer to one kept somewhere stays good), a batch's depth (the groups
     // made again at its end, not at each change), and the brush names (`*qvrbrush/`, `*qvrgroup/`) precached
-    za::Vector<za::UniquePtr<Group>>    groups;
     za::Vector<CmdRun>                  freedRuns;
     za::Vector<za::UniquePtr<qmodel_t>> spareModels;
     int                                 batch{0};
@@ -435,15 +312,6 @@ void recordUndo(UndoStep::Kind kind, int id, const Brush* before)
     registry.undo.pushBack(ZA_MOVE(s));
 }
 
-[[nodiscard]] Entry* entryOf(int id)
-{
-    if (id <= 0 || id > static_cast<int>(registry.entries.size()))
-    {
-        return nullptr;
-    }
-    return registry.entries[static_cast<za::SizeT>(id - 1)].get();
-}
-
 // geomodcap: the budget a PC's or a Quest's brushes get (vr_brush_budget_mb 0), megabytes; the ids kept back from the
 // models' lists (the precache's, the known models') for the models a map precaches later.
 #ifdef __ANDROID__
@@ -530,24 +398,6 @@ void freeSlot(int slot)
 }
 
 za::U32 slotsEmptied = 1; // seat-shared: the slots' epoch (reset: every slot free again)
-
-// geomodcap2: the group whose model's name it is (`*qvrgroup/<n>`), null: none.
-[[nodiscard]] Group* groupFromName(const char* name)
-{
-    const za::SizeT n = ZA_STRLEN(groupPrefix);
-    if (!name || ZA_STRNCMP(name, groupPrefix, n) != 0)
-    {
-        return nullptr;
-    }
-    const int k = atoi(name + n) - 1;
-    return k >= 0 && k < static_cast<int>(registry.groups.size()) ? registry.groups[static_cast<za::SizeT>(k)].get() : nullptr;
-}
-
-[[nodiscard]] Group* groupOf(const qmodel_t* model)
-{
-    Group* g = model && model->name[0] == '*' ? groupFromName(model->name) : nullptr;
-    return g && g->model == model ? g : nullptr;
-}
 
 // geomodcap: the brush ids the models' lists have room for (each id its own model, `*qvrbrush/<id>`: a precache slot
 // and a known model): theirs less the other models' and roomMargin; and as many as the server info's message has room
@@ -754,8 +604,8 @@ void rebakeNear(const Entry* e, const glm::vec3& lo, const glm::vec3& hi)
                      hi + reach,
                      [&](int id)
     {
-        Entry* other = id <= static_cast<int>(registry.entries.size())
-                           ? registry.entries[static_cast<za::SizeT>(id - 1)].get()
+        Entry* other = id <= static_cast<int>(liveBrushes.entries.size())
+                           ? liveBrushes.entries[static_cast<za::SizeT>(id - 1)].get()
                            : nullptr;
         if (other && other != e && other->built && !other->built->surfaces.empty())
         {
@@ -786,10 +636,10 @@ void rebuild(Entry& e, bool empty, bool texturesOnly = false)
     build(empty ? nullptr : &e.brush, *e.built, groupable(e.brush));
     if (!texturesOnly)
     {
-        e.revision = ++registry.revisions;
-        registry.worldRevisions += geomod::isWorldPiece(e.brush.group) ? 1u : 0u;
-        if (e.brush.id > 0 && e.brush.id <= static_cast<int>(registry.entries.size()) &&
-            registry.entries[static_cast<za::SizeT>(e.brush.id - 1)].get() == &e)
+        e.revision = ++liveBrushes.revisions;
+        liveBrushes.worldRevisions += geomod::isWorldPiece(e.brush.group) ? 1u : 0u;
+        if (e.brush.id > 0 && e.brush.id <= static_cast<int>(liveBrushes.entries.size()) &&
+            liveBrushes.entries[static_cast<za::SizeT>(e.brush.id - 1)].get() == &e)
         {
             placeInCells(e.brush.id, empty ? nullptr : e.built.get());
         }
@@ -901,7 +751,9 @@ void spareModel(Entry& e)
 
 [[nodiscard]] Group* groupAt(int k)
 {
-    return k >= 0 && k < static_cast<int>(registry.groups.size()) ? registry.groups[static_cast<za::SizeT>(k)].get() : nullptr;
+    return k >= 0 && k < static_cast<int>(liveBrushes.groups.size())
+               ? liveBrushes.groups[static_cast<za::SizeT>(k)].get()
+               : nullptr;
 }
 
 void markGroup(int k, bool hull)
@@ -951,9 +803,9 @@ void joinGroup(Entry& e)
     }
     leaveGroup(e);
     int k = -1, spare = -1;
-    for (za::SizeT i = 0; i < registry.groups.size() && k < 0; i++)
+    for (za::SizeT i = 0; i < liveBrushes.groups.size() && k < 0; i++)
     {
-        const Group* g = registry.groups[i].get();
+        const Group* g = liveBrushes.groups[i].get();
         if (!g)
         {
             spare = spare < 0 ? static_cast<int>(i) : spare;
@@ -965,17 +817,17 @@ void joinGroup(Entry& e)
     }
     if (k < 0)
     {
-        k = spare >= 0 ? spare : static_cast<int>(registry.groups.size());
-        if (k == static_cast<int>(registry.groups.size()))
+        k = spare >= 0 ? spare : static_cast<int>(liveBrushes.groups.size());
+        if (k == static_cast<int>(liveBrushes.groups.size()))
         {
-            registry.groups.pushBack(nullptr);
+            liveBrushes.groups.pushBack(nullptr);
         }
-        registry.groups[static_cast<za::SizeT>(k)]       = za::makeUnique<Group>();
-        registry.groups[static_cast<za::SizeT>(k)]->cell = cell;
+        liveBrushes.groups[static_cast<za::SizeT>(k)]       = za::makeUnique<Group>();
+        liveBrushes.groups[static_cast<za::SizeT>(k)]->cell = cell;
     }
-    registry.groups[static_cast<za::SizeT>(k)]->members.pushBack(e.brush.id);
+    liveBrushes.groups[static_cast<za::SizeT>(k)]->members.pushBack(e.brush.id);
     e.group = k;
-    markGroup(k, !e.hidden || !registry.groups[static_cast<za::SizeT>(k)]->model); // (a new group: its model made)
+    markGroup(k, !e.hidden || !liveBrushes.groups[static_cast<za::SizeT>(k)]->model); // (a new group: its model made)
 }
 
 // The groups' commands (the reserve's: twice the slots' room, a group's run taken anew at each change).
@@ -1009,7 +861,7 @@ void freeRun(Group& g)
         taken.pushBack(registry.freedRuns[i]);
         i++;
     }
-    for (const auto& g : registry.groups)
+    for (const auto& g : liveBrushes.groups)
     {
         if (g && g->cmdFirst >= 0)
         {
@@ -1384,7 +1236,7 @@ void buildPartTree(Group& g)
 // Group `k`'s model made again from its shown members (none left: the group, its entity and its run let go).
 void remakeGroup(int k)
 {
-    Group& g    = *registry.groups[static_cast<za::SizeT>(k)];
+    Group& g    = *liveBrushes.groups[static_cast<za::SizeT>(k)];
     g.hullDirty = false;
     if (g.members.empty())
     {
@@ -1405,7 +1257,7 @@ void remakeGroup(int k)
             ledges::forget(g.model);
             modelcollide::forget(g.model);
         }
-        registry.groups[static_cast<za::SizeT>(k)].reset();
+        liveBrushes.groups[static_cast<za::SizeT>(k)].reset();
         return;
     }
     za::Vector<const Built*> parts;
@@ -1428,8 +1280,8 @@ void remakeGroup(int k)
     }
     g.retired  = ZA_MOVE(g.built);
     g.built    = ZA_MOVE(built);
-    g.revision = ++registry.revisions;
-    registry.worldRevisions++;
+    g.revision = ++liveBrushes.revisions;
+    liveBrushes.worldRevisions++;
     if (sv.active)
     {
         placeGroupEntity(g, k);
@@ -1454,9 +1306,9 @@ void syncGroups(bool commands)
     {
         return;
     }
-    for (za::SizeT k = 0; k < registry.groups.size(); k++)
+    for (za::SizeT k = 0; k < liveBrushes.groups.size(); k++)
     {
-        if (registry.groups[k] && registry.groups[k]->hullDirty)
+        if (liveBrushes.groups[k] && liveBrushes.groups[k]->hullDirty)
         {
             remakeGroup(static_cast<int>(k));
         }
@@ -1465,7 +1317,7 @@ void syncGroups(bool commands)
     {
         return;
     }
-    for (auto& g : registry.groups)
+    for (auto& g : liveBrushes.groups)
     {
         if (g && g->cmdDirty)
         {
@@ -1735,8 +1587,8 @@ LayJob layJob; // seat-shared: the listen server's brushes (one registry)
 // Whether `e` (maybe freed: only compared) is still a brush of the registry's or a staged one.
 [[nodiscard]] bool entryAlive(const Entry* e, int id)
 {
-    if (id > 0 && id <= static_cast<int>(registry.entries.size()) &&
-        registry.entries[static_cast<za::SizeT>(id - 1)].get() == e)
+    if (id > 0 && id <= static_cast<int>(liveBrushes.entries.size()) &&
+        liveBrushes.entries[static_cast<za::SizeT>(id - 1)].get() == e)
     {
         return true;
     }
@@ -1826,7 +1678,7 @@ void dropLayouts()
         layJob.job = jobs::Future<void>{};
     }
     layJob.items.clear();
-    for (auto& e : registry.entries)
+    for (auto& e : liveBrushes.entries)
     {
         if (e)
         {
@@ -1859,7 +1711,7 @@ void upload(int slot, Entry* e); // (below)
 template <typename F>
 void forEachLive(F&& f)
 {
-    for (auto& e : registry.entries)
+    for (auto& e : liveBrushes.entries)
     {
         if (e)
         {
@@ -2450,9 +2302,9 @@ void delete_f()
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "all"))
     {
         int n = 0;
-        for (za::SizeT i = 0; i < registry.entries.size(); i++)
+        for (za::SizeT i = 0; i < liveBrushes.entries.size(); i++)
         {
-            if (registry.entries[i] && remove(static_cast<int>(i) + 1))
+            if (liveBrushes.entries[i] && remove(static_cast<int>(i) + 1))
             {
                 n++;
             }
@@ -2550,7 +2402,7 @@ void groups_f()
     int all = 0, grouped = 0, loose = 0, offWorld = 0;
     // (questbugs) each kind's pieces, faces and triangles: world, bedrock, core, other
     int kindCount[4]{}, kindFaces[4]{}, kindTris[4]{};
-    for (const auto& e : registry.entries)
+    for (const auto& e : liveBrushes.entries)
     {
         if (!e)
         {
@@ -2596,9 +2448,9 @@ void groups_f()
     {
         return;
     }
-    for (za::SizeT k = 0; k < registry.groups.size(); k++)
+    for (za::SizeT k = 0; k < liveBrushes.groups.size(); k++)
     {
-        const Group* g = registry.groups[k].get();
+        const Group* g = liveBrushes.groups[k].get();
         if (!g)
         {
             continue;
@@ -2841,7 +2693,7 @@ void rebake_f()
     }
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "all"))
     {
-        for (auto& e : registry.entries)
+        for (auto& e : liveBrushes.entries)
         {
             if (e)
             {
@@ -3232,18 +3084,6 @@ void setReplica(bool on)
     replica = on;
 }
 
-bool modelOf(int id, qmodel_t*& model, glm::vec3& origin)
-{
-    const Entry* e = entryOf(id);
-    if (!e || !e->model || !e->built)
-    {
-        return false;
-    }
-    model  = e->model;
-    origin = e->built->origin;
-    return true;
-}
-
 int create(const Brush& b, int wantId, bool hidden)
 {
     QVR_CARVE_PERF(Create);
@@ -3270,7 +3110,7 @@ int create(const Brush& b, int wantId, bool hidden)
     }
     for (int i = 0; i < cap && !id; i++)
     {
-        if (i >= static_cast<int>(registry.entries.size()) || !registry.entries[static_cast<za::SizeT>(i)])
+        if (i >= static_cast<int>(liveBrushes.entries.size()) || !liveBrushes.entries[static_cast<za::SizeT>(i)])
         {
             id = i + 1;
             break;
@@ -3282,23 +3122,23 @@ int create(const Brush& b, int wantId, bool hidden)
         return 0;
     }
     brushlight::sync(); // (the bake on the pool walks the registry: stopped before it changes)
-    if (id > static_cast<int>(registry.entries.size()))
+    if (id > static_cast<int>(liveBrushes.entries.size()))
     {
-        registry.entries.resize(static_cast<za::SizeT>(id));
+        liveBrushes.entries.resize(static_cast<za::SizeT>(id));
     }
-    registry.entries[static_cast<za::SizeT>(id - 1)] = za::makeUnique<Entry>();
-    Entry& e                                         = *registry.entries[static_cast<za::SizeT>(id - 1)];
-    e.brush                                          = b;
-    e.brush.id                                       = id;
-    e.brush.rev                                      = b.rev > 0 ? b.rev : 1;
-    e.edict                                          = adopt;
-    registry.byEdictStale                            = true;
-    e.hidden                                         = hidden && sv.active; // (a replica's: shown as made)
-    e.slot                                           = takeSlot();
+    liveBrushes.entries[static_cast<za::SizeT>(id - 1)] = za::makeUnique<Entry>();
+    Entry& e                                            = *liveBrushes.entries[static_cast<za::SizeT>(id - 1)];
+    e.brush                                             = b;
+    e.brush.id                                          = id;
+    e.brush.rev                                         = b.rev > 0 ? b.rev : 1;
+    e.edict                                             = adopt;
+    registry.byEdictStale                               = true;
+    e.hidden                                            = hidden && sv.active; // (a replica's: shown as made)
+    e.slot                                              = takeSlot();
     if (e.slot < 0)
     {
         Con_Printf("brush: not made: no slot free (%d, some held by a crater's pieces being made)\n", cap);
-        registry.entries[static_cast<za::SizeT>(id - 1)].reset();
+        liveBrushes.entries[static_cast<za::SizeT>(id - 1)].reset();
         return 0;
     }
     rebuild(e, false);
@@ -3306,7 +3146,7 @@ int create(const Brush& b, int wantId, bool hidden)
     {
         freeSlot(e.slot);
         placeInCells(id, nullptr);
-        registry.entries[static_cast<za::SizeT>(id - 1)].reset();
+        liveBrushes.entries[static_cast<za::SizeT>(id - 1)].reset();
         return 0;
     }
     recordUndo(UndoStep::Kind::Made, id, nullptr);
@@ -3405,7 +3245,7 @@ bool remove(int id)
     freeSlot(e->slot);
     leaveGroup(*e); // (geomodcap2: its group made again without it, now)
     spareModel(*e);
-    registry.entries[static_cast<za::SizeT>(id - 1)].reset();
+    liveBrushes.entries[static_cast<za::SizeT>(id - 1)].reset();
     syncGroups();
     if (num > 0 && sv.active)
     {
@@ -3419,14 +3259,9 @@ bool remove(int id)
     return true;
 }
 
-za::U32 editSerial()
-{
-    return registry.revisions;
-}
-
 za::U32 worldPieceSerial()
 {
-    return registry.worldRevisions;
+    return liveBrushes.worldRevisions;
 }
 
 void show(int id)
@@ -3509,7 +3344,7 @@ namespace
     const int cap = capacity();
     for (int i = 0; i < cap; i++)
     {
-        if (i >= static_cast<int>(registry.entries.size()) || !registry.entries[static_cast<za::SizeT>(i)])
+        if (i >= static_cast<int>(liveBrushes.entries.size()) || !liveBrushes.entries[static_cast<za::SizeT>(i)])
         {
             return i + 1;
         }
@@ -3523,18 +3358,18 @@ int install(za::UniquePtr<Entry> ep)
     QVR_CARVE_PERF(Create);
     const int id = ep->brush.id;
     brushlight::sync(); // (the bake on the pool walks the registry: stopped before it changes)
-    if (id > static_cast<int>(registry.entries.size()))
+    if (id > static_cast<int>(liveBrushes.entries.size()))
     {
-        registry.entries.resize(static_cast<za::SizeT>(id));
+        liveBrushes.entries.resize(static_cast<za::SizeT>(id));
     }
-    registry.entries[static_cast<za::SizeT>(id - 1)] = ZA_MOVE(ep);
-    registry.byEdictStale                            = true;
-    Entry&     e                                     = *registry.entries[static_cast<za::SizeT>(id - 1)];
-    const bool written                               = e.uploaded == e.revision;
-    e.staged                                         = false;
-    e.hidden                                         = false;
-    e.revision                                       = ++registry.revisions;
-    registry.worldRevisions += geomod::isWorldPiece(e.brush.group) ? 1u : 0u;
+    liveBrushes.entries[static_cast<za::SizeT>(id - 1)] = ZA_MOVE(ep);
+    registry.byEdictStale                               = true;
+    Entry&     e                                        = *liveBrushes.entries[static_cast<za::SizeT>(id - 1)];
+    const bool written                                  = e.uploaded == e.revision;
+    e.staged                                            = false;
+    e.hidden                                            = false;
+    e.revision                                          = ++liveBrushes.revisions;
+    liveBrushes.worldRevisions += geomod::isWorldPiece(e.brush.group) ? 1u : 0u;
     e.uploaded = written ? e.revision : 0;
     e.lightSerial++;
     placeInCells(id, e.built.get());
@@ -3546,7 +3381,7 @@ int install(za::UniquePtr<Entry> ep)
     {
         freeSlot(e.slot);
         placeInCells(id, nullptr);
-        registry.entries[static_cast<za::SizeT>(id - 1)].reset();
+        liveBrushes.entries[static_cast<za::SizeT>(id - 1)].reset();
         return 0;
     }
     bindSlot(e);
@@ -3633,7 +3468,7 @@ int retexture(const glm::vec3& lo, const glm::vec3& hi)
     int count = 0;
     for (const int id : ids)
     {
-        Entry* e = id > 0 && id <= static_cast<int>(registry.entries.size()) ? entryOf(id) : nullptr;
+        Entry* e = id > 0 && id <= static_cast<int>(liveBrushes.entries.size()) ? entryOf(id) : nullptr;
         if (!e || !e->built || e->built->surfaces.empty())
         {
             continue;
@@ -3661,7 +3496,7 @@ int retexture(const glm::vec3& lo, const glm::vec3& hi)
 int facesWith(bool (*wanted)(const texture_s*))
 {
     int count = 0;
-    for (const auto& e : registry.entries)
+    for (const auto& e : liveBrushes.entries)
     {
         if (!e || !e->built)
         {
@@ -3792,9 +3627,9 @@ void aheadStart(Swap& s)
         }
         const glm::ivec3 cell = !e->built->surfaces.empty() ? cellOf(*e->built) : glm::ivec3{0};
         int              k    = -1;
-        for (za::SizeT i = 0; i < registry.groups.size() && k < 0; i++)
+        for (za::SizeT i = 0; i < liveBrushes.groups.size() && k < 0; i++)
         {
-            if (registry.groups[i] && registry.groups[i]->cell == cell)
+            if (liveBrushes.groups[i] && liveBrushes.groups[i]->cell == cell)
             {
                 k = static_cast<int>(i);
             }
@@ -4031,19 +3866,13 @@ void aheadCheck(bool on)
     registry.aheadStats    = AheadStats{};
 }
 
-const Brush* find(int id)
-{
-    const Entry* e = entryOf(id);
-    return e ? &e->brush : nullptr;
-}
-
 int ofEntity(int num)
 {
     if (num <= 0)
     {
         return 0;
     }
-    for (const auto& g : registry.groups) // (geomodcap2: a group's entity: its first piece's)
+    for (const auto& g : liveBrushes.groups) // (geomodcap2: a group's entity: its first piece's)
     {
         if (g && g->edict == num)
         {
@@ -4056,9 +3885,9 @@ int ofEntity(int num)
         if (registry.byEdictStale)
         {
             registry.byEdict.clear();
-            for (za::SizeT i = 0; i < registry.entries.size(); i++)
+            for (za::SizeT i = 0; i < liveBrushes.entries.size(); i++)
             {
-                const int ed = registry.entries[i] ? registry.entries[i]->edict : 0;
+                const int ed = liveBrushes.entries[i] ? liveBrushes.entries[i]->edict : 0;
                 if (ed > 0)
                 {
                     if (registry.byEdict.size() <= static_cast<za::SizeT>(ed))
@@ -4086,7 +3915,7 @@ int ofEntity(int num)
 
 int ofEntityAt(int num, const glm::vec3& at)
 {
-    for (const auto& g : registry.groups)
+    for (const auto& g : liveBrushes.groups)
     {
         if (!g || g->edict != num || num <= 0)
         {
@@ -4135,34 +3964,13 @@ int entityOf(int id)
     return e ? e->edict : 0;
 }
 
-int count()
-{
-    int n = 0;
-    for (const auto& e : registry.entries)
-    {
-        n += e ? 1 : 0;
-    }
-    return n;
-}
-
-void forEach(za::FunctionRef<void(const Brush&)> f)
-{
-    for (const auto& e : registry.entries)
-    {
-        if (e)
-        {
-            f(e->brush);
-        }
-    }
-}
-
 SlotLightCheck checkSlotLight(bool print)
 {
     SlotLightCheck             out;
     const qvr_brush_reserve_t* r = R_RuntimeBrushReserve();
     const za::SizeT            n = static_cast<za::SizeT>(QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH);
     za::Vector<unsigned>       drawn(n, 0u);
-    for (const auto& e : registry.entries)
+    for (const auto& e : liveBrushes.entries)
     {
         if (!e || e->slot < 0 || e->slot >= r->slots || !r->lmxy || !e->lightReady || e->dirty ||
             e->uploaded != e->revision || !e->fadeFrom.empty() || e->texels.light.size() != n)
@@ -4386,7 +4194,7 @@ void allToText(za::String& out)
     out.clear();
     out += va("// qvrbrushes 1 map %s bsp %08x\n", sv.name, mapHash());
     za::String one;
-    for (const auto& e : registry.entries)
+    for (const auto& e : liveBrushes.entries)
     {
         if (e && !e->hidden) // (a crater's pieces not shown yet: its box is not saved either)
         {
@@ -4417,9 +4225,9 @@ int fromAllText(za::StringView text, bool replace, za::String& warning)
     }
     if (replace)
     {
-        for (za::SizeT i = 0; i < registry.entries.size(); i++)
+        for (za::SizeT i = 0; i < liveBrushes.entries.size(); i++)
         {
-            if (registry.entries[i])
+            if (liveBrushes.entries[i])
             {
                 remove(static_cast<int>(i) + 1);
             }
@@ -4530,226 +4338,6 @@ void restoreAfterLoad()
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// The models.
-
-bool isGroup(const qmodel_t* model)
-{
-    return groupOf(model) != nullptr;
-}
-
-za::U32 revision(const qmodel_t* model)
-{
-    if (!isRuntime(model))
-    {
-        return 0;
-    }
-    if (const Group* g = groupOf(model))
-    {
-        return g->revision;
-    }
-    const Entry* e = entryOf(idFromName(model->name));
-    return e && e->model == model ? e->revision : 0u;
-}
-
-namespace
-{
-void clearTrace(const glm::vec3& end, trace_t& trace)
-{
-    ZA_MEMSET(&trace, 0, sizeof(trace));
-    trace.fraction = 1.f;
-    trace.inopen   = true;
-    VectorCopy(end, trace.endpos);
-}
-
-// clipBox's against one brush's planes (model space) and its bevels: hulls 1 and 2's before they were pushed out.
-// crouchfps: a line (no box: `mins` and `maxs` 0) takes each plane's distance as it is (the box's share of it is 0),
-// and the planes are left once the move is known to miss (outside at its start, and in past a plane only after it is
-// out past another: nothing a later plane says changes that). A line near a crater met a dozen of its parts' boxes
-// and read every plane of each, 250 a line, to find it met one or none.
-bool clipConvex(const za::Vector<glm::vec4>& planes,
-                const glm::vec3&             start,
-                const glm::vec3&             mins,
-                const glm::vec3&             maxs,
-                const glm::vec3&             end,
-                trace_t&                     trace)
-{
-    clearTrace(end, trace);
-    float      enter = -1.f, leave = 1.f;
-    int        lead     = -1;
-    bool       startOut = false, getOut = false;
-    const bool line = mins == glm::vec3{0.f} && maxs == glm::vec3{0.f};
-    for (za::SizeT i = 0; i < planes.size(); i++)
-    {
-        const glm::vec3 n{planes[i]};
-        float           dist = planes[i].w;
-        if (!line)
-        {
-            glm::vec3 ofs;
-            for (int k = 0; k < 3; k++)
-            {
-                ofs[k] = n[k] < 0.f ? maxs[k] : mins[k];
-            }
-            dist = planes[i].w - glm::dot(ofs, n);
-        }
-        const float d1 = glm::dot(start, n) - dist, d2 = glm::dot(end, n) - dist;
-        if (d2 > 0.f)
-        {
-            getOut = true;
-        }
-        if (d1 > 0.f)
-        {
-            startOut = true;
-        }
-        if (d1 > 0.f && d2 >= d1)
-        {
-            return true; // (wholly in front of a plane: never in it)
-        }
-        if (d1 <= 0.f && d2 <= 0.f)
-        {
-            continue;
-        }
-        if (d1 > d2)
-        {
-            const float f = (d1 - distEpsilon) / (d1 - d2);
-            if (f > enter)
-            {
-                enter = f;
-                lead  = static_cast<int>(i);
-            }
-        }
-        else
-        {
-            const float f = (d1 + distEpsilon) / (d1 - d2);
-            leave         = za::min(leave, f);
-        }
-        if (startOut && enter >= leave)
-        {
-            return true; // (a miss: `enter` only grows from here and `leave` only shrinks)
-        }
-    }
-    if (!startOut)
-    {
-        trace.startsolid = true;
-        trace.allsolid   = !getOut;
-        trace.inopen     = !trace.allsolid;
-        if (trace.allsolid)
-        {
-            return true;
-        }
-        // (starting in it, getting out: Quake's trace from within a solid goes on to the end)
-        return true;
-    }
-    if (enter < leave && enter > -1.f && lead >= 0)
-    {
-        const float f  = za::max(enter, 0.f);
-        trace.fraction = f;
-        for (int k = 0; k < 3; k++)
-        {
-            trace.endpos[k] = start[k] + f * (end[k] - start[k]);
-        }
-        const glm::vec3 n{planes[static_cast<za::SizeT>(lead)]};
-        glm::vec3       ofs;
-        for (int k = 0; k < 3; k++)
-        {
-            ofs[k] = n[k] < 0.f ? maxs[k] : mins[k];
-        }
-        VectorCopy(n, trace.plane.normal);
-        trace.plane.dist = planes[static_cast<za::SizeT>(lead)].w - glm::dot(ofs, n);
-    }
-    return true;
-}
-} // namespace
-
-bool clipBox(const qmodel_t*  model,
-             const glm::vec3& start,
-             const glm::vec3& mins,
-             const glm::vec3& maxs,
-             const glm::vec3& end,
-             trace_t&         trace)
-{
-    const Group* const g = groupOf(model); // (a group's model is a runtime one: no second look at its name)
-    if (!g && !isRuntime(model))
-    {
-        return false;
-    }
-    clearTrace(end, trace);
-    if (g) // (geomodcap2: its pieces' each, the nearest hit kept)
-    {
-        // geomoddraw: only the parts whose box the swept box meets (the parts tree: a crater's hundreds of pieces
-        // were each clipped by every trace near the cell)
-        if (g->partNodes.empty())
-        {
-            return true;
-        }
-        const glm::vec3 d = end - start;
-        int             stack[64];
-        int             top = 0;
-        stack[top++]        = 0;
-        while (top > 0)
-        {
-            const Group::PartNode& n = g->partNodes[static_cast<za::SizeT>(stack[--top])];
-            // (the node's box grown by the moving box and a unit, against the segment: slabs)
-            const glm::vec3 lo = n.lo - maxs - 1.f, hi = n.hi - mins + 1.f;
-            float           t0 = 0.f, t1 = 1.f;
-            bool            meets = true;
-            for (int k = 0; k < 3 && meets; k++)
-            {
-                if (d[k] > -1e-6f && d[k] < 1e-6f)
-                {
-                    meets = start[k] >= lo[k] && start[k] <= hi[k];
-                    continue;
-                }
-                float a = (lo[k] - start[k]) / d[k], b = (hi[k] - start[k]) / d[k];
-                if (a > b)
-                {
-                    za::genericSwap(a, b);
-                }
-                t0    = za::max(t0, a);
-                t1    = za::min(t1, b);
-                meets = t0 <= t1;
-            }
-            if (!meets)
-            {
-                continue;
-            }
-            if (n.child[0] >= 0 && top + 2 <= 64)
-            {
-                stack[top++] = n.child[0];
-                stack[top++] = n.child[1];
-                continue;
-            }
-            for (int i = n.first; i < n.first + n.count; i++)
-            {
-                const Entry* e = entryOf(g->partOrder[static_cast<za::SizeT>(i)]);
-                if (!e || !e->built || e->built->clipnodes[1].empty())
-                {
-                    continue;
-                }
-                trace_t t;
-                (void)clipConvex(e->built->clipPlanes, start, mins, maxs, end, t);
-                if (t.allsolid)
-                {
-                    trace = t;
-                    return true;
-                }
-                const bool startsolid = trace.startsolid || t.startsolid;
-                if (t.fraction < trace.fraction)
-                {
-                    trace = t;
-                }
-                trace.startsolid = startsolid;
-            }
-        }
-        return true;
-    }
-    const Entry* e = entryOf(idFromName(model->name));
-    if (!e || e->model != model || !e->built || e->built->clipnodes[1].empty())
-    {
-        return true; // (nothing solid)
-    }
-    return clipConvex(e->built->clipPlanes, start, mins, maxs, end, trace);
-}
-
 namespace
 {
 
@@ -4796,7 +4384,7 @@ void holdRebakes(bool on)
 
 void forEachGroupModel(za::FunctionRef<void(qmodel_t* model)> f)
 {
-    for (const auto& g : registry.groups)
+    for (const auto& g : liveBrushes.groups)
     {
         if (g && g->model && g->built && !g->built->surfaces.empty() && g->cmdFirst >= 0)
         {
@@ -4837,7 +4425,7 @@ bool forEachPart(const qmodel_t* model, za::FunctionRef<void(const za::Vector<gl
 
 void brushModels(za::FunctionRef<void(const detail::Built&, int, int, const qmodel_t*, const qmodel_t*)> visit)
 {
-    for (const auto& ep : registry.entries)
+    for (const auto& ep : liveBrushes.entries)
     {
         if (!ep || !ep->built || ep->built->surfaces.empty())
             continue;
@@ -4860,11 +4448,11 @@ bool blocks(const glm::vec3& a, const glm::vec3& b, int except, bool worldPieces
                      glm::max(a, b),
                      [&](int id)
     {
-        if (hit || id > static_cast<int>(registry.entries.size()))
+        if (hit || id > static_cast<int>(liveBrushes.entries.size()))
         {
             return;
         }
-        const Entry* ep = registry.entries[static_cast<za::SizeT>(id - 1)].get();
+        const Entry* ep = liveBrushes.entries[static_cast<za::SizeT>(id - 1)].get();
         if (!ep || !ep->built || ep->built->surfaces.empty() || ep->brush.id == except ||
             (worldPieces && !geomod::isWorldPiece(ep->brush.group)))
         {
@@ -4930,7 +4518,7 @@ void reset()
     registry.roomFrame = -1;
     ++slotsEmptied; // (the floods' slots too: vr_geomod_water.cpp)
     // The models keep their names (the next map's load may find them in mod_known): empty until made again.
-    for (auto& e : registry.entries)
+    for (auto& e : liveBrushes.entries)
     {
         if (e && e->model)
         {
@@ -4941,18 +4529,18 @@ void reset()
             registry.spareModels.pushBack(ZA_MOVE(e->own)); // (geomodcap2: kept: a pointer to it stays good)
         }
     }
-    for (auto& g : registry.groups)
+    for (auto& g : liveBrushes.groups)
     {
         if (g && g->model)
         {
             apply(g->model, nullptr, 0);
         }
     }
-    registry.groups.clear();
+    liveBrushes.groups.clear();
     registry.freedRuns.clear();
     registry.batch      = 0;
     registry.brushNames = 0;
-    registry.entries.clear();
+    liveBrushes.entries.clear();
     cells::clear(cells::brushIndex());
     cells::changedAll();
     registry.undo.clear();
@@ -4978,9 +4566,9 @@ mem::Reset clientStateReset{"brushes replica", mem::ResetEvent::ClientWorld, mem
 
 void edictFreed(int num)
 {
-    for (za::SizeT k = 0; k < registry.groups.size(); k++) // (geomodcap2: a group's: made again at the next sync)
+    for (za::SizeT k = 0; k < liveBrushes.groups.size(); k++) // (geomodcap2: a group's: made again at the next sync)
     {
-        Group* g = registry.groups[k].get();
+        Group* g = liveBrushes.groups[k].get();
         if (g && g->edict == num && num > 0)
         {
             g->edict     = 0;
@@ -5175,7 +4763,7 @@ void updateView()
         return;
     }
     QVR_CARVE_PERF(Bake);
-    for (auto& e : registry.entries)
+    for (auto& e : liveBrushes.entries)
     {
         if (e && e->rebake && e->fullBake)
         {
@@ -5273,7 +4861,7 @@ void updateView()
     {
         registry.worldLightStale = false;
         registry.worldLightSeen  = worldrelight::changes();
-        for (auto& e : registry.entries)
+        for (auto& e : liveBrushes.entries)
         {
             if (e && e->lightReady && !e->fullBake && !e->rebake && worldLightOvertook(*e))
             {
@@ -5287,7 +4875,7 @@ void updateView()
 bool rebakeCheck(int& landed, int& changed, za::U32& lightHash)
 {
     bool waiting = brushlight::pending() > 0 || !registry.fading.empty() || !worldrelight::idle();
-    for (auto& e : registry.entries)
+    for (auto& e : liveBrushes.entries)
     {
         waiting = waiting || (e && (e->rebake || e->dirty || !e->lightReady));
     }
@@ -5295,7 +4883,7 @@ bool rebakeCheck(int& landed, int& changed, za::U32& lightHash)
     {
         registry.rebakeCheck = true;
         registry.bakeLanded = registry.bakeChanged = 0;
-        for (auto& e : registry.entries)
+        for (auto& e : liveBrushes.entries)
         {
             if (e && e->lightReady && !e->fullBake && e->built && !e->built->surfaces.empty())
             {
@@ -5312,7 +4900,7 @@ bool rebakeCheck(int& landed, int& changed, za::U32& lightHash)
     landed               = registry.bakeLanded;
     changed              = registry.bakeChanged;
     lightHash            = 2166136261u; // (every brush's light and light directions, in the ids' order)
-    for (auto& e : registry.entries)
+    for (auto& e : liveBrushes.entries)
     {
         if (e)
         {
@@ -5365,8 +4953,8 @@ void rebakeIn(const glm::vec3& lo, const glm::vec3& hi)
                      hi,
                      [&](int id)
     {
-        Entry* e = id >= 1 && id <= static_cast<int>(registry.entries.size())
-                       ? registry.entries[static_cast<za::SizeT>(id - 1)].get()
+        Entry* e = id >= 1 && id <= static_cast<int>(liveBrushes.entries.size())
+                       ? liveBrushes.entries[static_cast<za::SizeT>(id - 1)].get()
                        : nullptr;
         if (e && e->built && !e->built->surfaces.empty())
         {
@@ -5482,7 +5070,7 @@ extern "C" void VR_RuntimeBrushGroupsMoved(void)
 {
     // The groups' commands' room made again (a load's, a rebuild's, brushgrow's growth in place): every group's
     // commands written again (not drawn until then: syncGroups), the runs they had forgotten.
-    for (auto& g : qvr::brushes::registry.groups)
+    for (auto& g : qvr::brushes::liveBrushes.groups)
     {
         if (g)
         {
@@ -5504,7 +5092,7 @@ extern "C" void VR_RuntimeBrushGroupsMoved(void)
 extern "C" void VR_RuntimeBrushesUpload(void)
 {
     // The map's buffers made again: every brush's slot written again (its model not drawn until then).
-    for (auto& e : qvr::brushes::registry.entries)
+    for (auto& e : qvr::brushes::liveBrushes.entries)
     {
         if (e && e->model)
         {

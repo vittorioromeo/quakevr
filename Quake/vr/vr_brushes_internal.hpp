@@ -11,36 +11,8 @@
 #include "gl_model.h"
 #include "vr_brushes.hpp"
 
-#include "vr_box3d.hpp"
-#include "vr_brushbake.hpp"
-#include "vr_brushlight.hpp"
-#include "vr_decals.hpp"
-#include "vr_files.hpp"
-#include "vr_held.hpp"
-#include "vr_ledges.hpp"
-#include "vr_mem.hpp"
-#include "vr_modelcollide.hpp"
-
-#include "Zancle/Base/IntTypes.hpp"
-#include "Zancle/Base/SizeT.hpp"
-#include "Zancle/Container/InPlaceVector.hpp"
 #include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Container/Vector.hpp"
-#include "Zancle/Math/Ceil.hpp"
-#include "Zancle/Math/Clamp.hpp"
-#include "Zancle/Math/Cos.hpp"
-#include "Zancle/Math/Fabs.hpp"
-#include "Zancle/Math/Floor.hpp"
-#include "Zancle/Math/MinMax.hpp"
-#include "Zancle/Math/Remainder.hpp"
-#include "Zancle/Math/Round.hpp"
-#include "Zancle/Math/Sin.hpp"
-#include "Zancle/Math/Sqrt.hpp"
-#include "Zancle/String/String.hpp"
-#include "Zancle/Vocabulary/UniquePtr.hpp"
-
-#include <stdio.h>
-#include <stdlib.h>
 
 namespace qvr::brushes::detail
 {

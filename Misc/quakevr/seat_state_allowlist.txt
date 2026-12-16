@@ -584,3 +584,4 @@ Quake/vr/vr_hull.cpp|kept Cache The map cache retains collision data across leve
 Quake/vr/vr_ragdoll.cpp|draw Cache Draw data describes ragdolls in the current scene.
 Quake/vr/vr_view.cpp|magShapeCache Cache Magazine geometry follows model and game reloads.
 Quake/vr/vr_geomod_index.cpp|carveIndex Cache Carve readers share box bounds and promoted indices. The simulation joins both worker jobs before clearing them.
+Quake/vr/vr_brush_query.cpp|liveBrushes Cache The server or replica owns the committed brushes. The writer detaches models and joins readers before clearing the map.
