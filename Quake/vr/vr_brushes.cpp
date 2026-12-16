@@ -1878,7 +1878,7 @@ void dropLayoutsReset()
 mem::Reset layServerStop{"brush light layouts", mem::ResetEvent::ServerWorld, mem::ResetPhase::World, &dropLayoutsReset}; // seat-shared: a registration
 mem::Reset layClientStop{"brush light layouts", mem::ResetEvent::ClientWorld, mem::ResetPhase::World, &dropLayoutsReset}; // seat-shared: a registration
 
-// Whether the client draws the brushes now (brushes::frame writes their slots): else a wait for them would not end.
+// Whether the client draws the brushes now (brushes::updateView writes their slots): else a wait for them would not end.
 [[nodiscard]] bool drawing()
 {
     return brushview::drawMap() != nullptr;
@@ -1908,7 +1908,7 @@ void forEachLive(F&& f)
     return !e.hidden && !e.staged;
 }
 
-// The slots of the brushes made or changed written (brushes::frame; `settle`: all of them now, the pool's layouts
+// The slots of the brushes made or changed written (brushes::updateView; `settle`: all of them now, the pool's layouts
 // waited for). A shown brush is never drawn from nothing: its light laid out at once (on the pool, waited for) and its
 // slot written this frame. One not shown yet (a crater's hidden pieces, a swap's staged ones) has its light laid out
 // on the pool over the frames (geomodquest) and its slot written within vr_brush_upload_ms a frame (one at least), as
@@ -5212,7 +5212,7 @@ void bakeFades()
 
 } // namespace
 
-void frame()
+void updateWorld()
 {
     if (registry.sweep && sv.active && sv.state == ss_active)
     {
@@ -5251,6 +5251,10 @@ void frame()
         }
     }
     syncGroups(); // (geomodcap2: a group whose entity something freed: made again)
+}
+
+void updateView()
+{
     // (the client in the game, its light styles come: the flat light and the bake read the world's light with them)
     if (!drawing())
     {

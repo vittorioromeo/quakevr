@@ -105,6 +105,9 @@
 #include "vr_api_host.h"
 #include "vr_api_runtime.h"
 #include "vr_api_proto.h"
+#include "vr_ladders.hpp"
+#include "vr_brushes.hpp"
+#include "vr_permanent.hpp"
 #include "vr_api_phys.h"
 #include "vr_api_content.h"
 #include "vr_netmove_server.hpp"
@@ -3613,6 +3616,14 @@ void writeAvatars()
 
 } // namespace
 
+
+// Run even between physics ticks. A local edit is visible to the very next simulation step.
+extern "C" void VR_UpdatePlacedEntities()
+{
+    qvr::brushes::updateWorld();
+    qvr::ladders::frame();
+    qvr::permanent::frame();
+}
 
 extern "C" void VR_ServerFrameBegin()
 {

@@ -1957,7 +1957,7 @@ def toolsync(s):
 
     # (toolsync3) A ladder with B's own spawn panel settings (his 200 long, the server's own 128): carried in his action.
     since = srv.mark()
-    b.cmd("vr_ladder_spawn_length 200; vr_toolgun_tool 0; vr_toolgun_select Ladder; vr_toolgun_test_aim ahead 96 -64; "
+    b.cmd("vr_ladder_spawn_length 200; vr_ladder_spawn_metal 1; vr_toolgun_tool 0; vr_toolgun_select Ladder; vr_toolgun_test_aim ahead 96 -64; "
           "%svr_toolgun_test_trigger 1; %svr_toolgun_test_trigger 0" % (frames(10), frames(3)))
     _, l = srv.wait(r"toolgun: spawned \d+ vr_ladder at", 30, since, "the server made B's ladder")
     lad = int(re.search(r"spawned (\d+) vr_ladder", l).group(1))
@@ -1973,6 +1973,15 @@ def toolsync(s):
     b.cmd("vr_rope_spawn_length 192; vr_rope_spawn_thickness 3; vr_rope_spawn_span 0; "
           "vr_toolgun_select Rope; vr_toolgun_test_aim ahead 112 -64; %secho preview_ready" % frames(10))
     b.wait(r"preview_ready", 20, what="B selected a rope")
+    # Inspect the actual generated brushes after the ladder has settled. A headless host
+    # must resolve the same material without having to upload anything to a GPU.
+    mk = srv.mark()
+    srv.cmd("vr_brush_list; echo toolsync_material")
+    end, _ = srv.wait(r"toolsync_material", 10, mk, "the server's ladder brushes")
+    faces = re.findall(r"group %x, rev \d+, \d+ faces, ([^,]+)," % ((1 << 20) + lad),
+                       "\n".join(srv.lines[mk:end]))
+    s.check("the server keeps B's metal material on every ladder brush",
+            bool(faces) and set(faces) == {"qvrladder_metal"}, "%d brushes, %s" % (len(faces), sorted(set(faces))))
     server, other, owner = rope_reports([srv, a, b])
     preview = re.search(r"rope_preview: thick=3\.00 top=([-\d.]+),([-\d.]+),([-\d.]+)", "\n".join(owner))
     s.check("B alone previews his rope", bool(preview) and not any("rope_preview:" in line for line in server + other),

@@ -157,9 +157,6 @@ void updateGhost()
             tg().ghostOrigin = foot + fwd * tg().offset.x + right * tg().offset.y + glm::vec3{0.f, 0.f, tg().offset.z};
             tg().ghostAngles = glm::vec3{0.f, yaw + tg().turn.y, 0.f};
         }
-        ladders::Params p = ladders::fromCvars();
-        p.wall            = tg().ghostWall;
-        ladders::setGhost(tg().ghostOrigin, tg().ghostAngles.y, p);
     }
     tg().ghost = true;
     probeLook();

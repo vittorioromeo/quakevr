@@ -433,8 +433,9 @@ void registerDiagCommands(); // vr_brush_selftest, vr_brush_trace (vr_brushes_di
 void reset();
 // An entity removed (vr_builtins.cpp onEdictFree): its brush goes with it.
 void edictFreed(int num);
-// Once a host frame (vr_main.cpp): the slots written for the brushes made or changed (their light found), entities
-// left from a saved game without their brush (brushes aren't saved yet) removed.
-void frame();
+// Host frame before simulation. Restore map brushes and rebuild dirty group hulls even without a renderer.
+void updateWorld();
+// Only when drawing a client view. Upload changed slots and advance their lighting.
+void updateView();
 
 } // namespace qvr::brushes

@@ -1,3 +1,5 @@
+#include "vr_ladder_material.hpp"
+#include "vr_edictindex.hpp"
 // vr_ladders.cpp -- climbable ladders the toolgun makes (vr_ladders.hpp; docs/vr-port/TOOLGUN.md, "Ladders"): an entity
 // that holds the ladder, runtime brushes that are its solid rails, rungs and brackets (climbed as any brush ladder),
 // seen as the world with id1's wood or metal textures (as the climbing poles' tubes while it moves); and vr_ladder_test.
@@ -619,11 +621,15 @@ void testFrame()
         }
         default:
         {
-            const float feet     = pl->v.origin[2] + pl->v.mins[2];
-            const int   bits     = climbBits(test.seat);
-            bool        climbing = false;
-            const int   flat     = climb::flatLadders(pl, climbing);
-            test.flatClimbed     = test.flatClimbed || (flat > test.flatBefore && climbing);
+            const float feet = pl->v.origin[2] + pl->v.mins[2];
+            int         bits = 0;
+            glm::vec3   at{}, out{};
+            for (int h = 0; h < 2; ++h)
+                if (climb::serverHold(pl, h, at, out))
+                    bits |= 1 << h;
+            bool      climbing = false;
+            const int flat     = climb::flatLadders(pl, climbing);
+            test.flatClimbed   = test.flatClimbed || (flat > test.flatBefore && climbing);
             if (bits)
             {
                 test.handBits |= bits;
@@ -972,13 +978,9 @@ void frame()
         return;
     }
     const progs::ServerVm vm;
-    for (int i = svs.maxclients + 1; i < qcvm->num_edicts; i++)
+    for (int i = edictindex::nextClassname(svs.maxclients, className); i; i = edictindex::nextClassname(i, className))
     {
-        edict_t* e = EDICT_NUM(i);
-        if (e->free || !isClass(PR_GetString(e->v.classname)))
-        {
-            continue;
-        }
+        edict_t*   e = EDICT_NUM(i);
         const Pose s = poseOf(e);
         laddersState.drawn.pushBack(s);
         keep(i, e, s);

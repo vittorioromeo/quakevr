@@ -166,3 +166,4 @@ Quake/vr/vr_server.cpp|clientMoves PerConnection Latest accepted move belongs to
 Quake/vr/vr_server.cpp|commandBudgets PerConnection Command allowance and diagnostics belong to the sender.
 Quake/vr/vr_server.cpp|reliableStats PerConnection Reliable stream statistics track the recipient connection.
 Quake/vr/vr_server.cpp|talkGuards PerConnection Chat flood history expires when its sender leaves.
+Quake/vr/vr_ladder_material.cpp|looks Process The two base-game pixel buffers back brush faces for the process lifetime. Missing textures are retried on map change.

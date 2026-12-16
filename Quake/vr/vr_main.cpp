@@ -346,7 +346,6 @@
 #include "vr_meleeroom.hpp"
 #include "vr_geomod_water.hpp"
 #include "vr_ladders.hpp"
-#include "vr_permanent.hpp"
 #include "vr_upscale.hpp"
 #include "vr_api_host.h"
 #include "vr_api_runtime.h"
@@ -3352,11 +3351,13 @@ extern "C" void VR_BeginFrame()
         weaponwheel::frame(hands::current()); // the weapon wheel: its cursor, the lit slot (vr_weaponwheel.cpp)
         waveeditor::frame(hands::current());  // the Arena Wave Editor's panel and lasers, in a headset
         worldui::frame(hands::current());     // the maps' menu panels: pointed at, their mouse (vr_worldui.cpp)
-        brushes::frame();                     // the boxes made in the game: their slots written (vr_brushes.cpp)
-        carvesupport::clientFrame();          // the flames whose pedestal a carve took put out (vr_carvesupport.cpp)
-        ladders::frame(); // the toolgun's ladders: their brushes made where they stand (vr_ladders.cpp)
-        permanent::frame(); // the permanent entities the physgun moved: their entries rewritten once still (vr_permanent.cpp)
     }
+}
+
+extern "C" void VR_UpdateBrushView()
+{
+    brushes::updateView();
+    carvesupport::clientFrame();
 }
 
 extern "C" int VR_RuntimeMenuPause()

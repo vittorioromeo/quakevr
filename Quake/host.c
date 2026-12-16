@@ -1402,6 +1402,12 @@ void _Host_Frame (double time)
 	}
 	// QVR END
 
+	// QVR BEGIN: apply local tool input and pending map edits before the next simulation step.
+	VR_UpdatePlacedEntities ();
+	if (Host_HasClient ())
+		VR_UpdateBrushView ();
+	// QVR END
+
 //check the stdin for commands (dedicated servers)
 	Host_GetConsoleCommands ();
 	VR_MpTestFrame (); // QVR BEGIN: host harness runs before optional local diagnostics

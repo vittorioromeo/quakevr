@@ -1,3 +1,4 @@
+#include "vr_ladder_material.hpp"
 #include "vr_map_resources.hpp"
 // vr_brushes_model.cpp -- the brush model (vr_brushes.cpp): polygons from a brush's planes, and the Quake brush model
 // made from them (planes, hulls 0/1/2 as chains, edges, textures, surfaces, nodes) and set on a qmodel_t.
@@ -211,7 +212,7 @@ void chain(const za::Vector<glm::dvec4>& faces, za::Vector<mplane_t>& planes, za
         }
     }
     const auto* view = materialView();
-    return view ? view->generated(name) : nullptr;
+    return view ? view->generated(name) : ladders::material(name);
 }
 
 // The bevels a box swept against a convex brush needs (Quake 2's qbsp, AddBrushBevels), appended to `planes` (its

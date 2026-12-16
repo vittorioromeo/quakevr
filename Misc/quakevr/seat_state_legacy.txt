@@ -2969,7 +2969,7 @@ Quake/vr/vr_kickcancel.cpp|kickcancelScratch 1
 Quake/vr/vr_ladders.cpp|@SV_Move 3
 Quake/vr/vr_ladders.cpp|@qcvm 7
 Quake/vr/vr_ladders.cpp|@sv 8
-Quake/vr/vr_ladders_client.cpp|@currentCtx 2
+Quake/vr/vr_ladders_client.cpp|@currentCtx 1
 Quake/vr/vr_lagcomp.cpp|@SV_Move 2
 Quake/vr/vr_lagcomp.cpp|@qcvm 8
 Quake/vr/vr_lagcomp.cpp|@sv 7
@@ -5772,7 +5772,6 @@ reviewed:Quake/vr/vr_ladders.cpp|test 1
 reviewed:Quake/vr/vr_ladders_client.cpp|builtFrame 1
 reviewed:Quake/vr/vr_ladders_client.cpp|cord 1
 reviewed:Quake/vr/vr_ladders_client.cpp|laddersScratch 1
-reviewed:Quake/vr/vr_ladders_client.cpp|looks 1
 reviewed:Quake/vr/vr_lagcomp.cpp|history 1
 reviewed:Quake/vr/vr_lagcomp.cpp|saved 1
 reviewed:Quake/vr/vr_lagcomp.cpp|seen 1
