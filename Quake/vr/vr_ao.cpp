@@ -70,7 +70,7 @@
 #include "Zancle/Concurrency/Atomic.hpp"
 #include "Zancle/Concurrency/AtomicMutex.hpp"
 #include "Zancle/Concurrency/LockGuard.hpp"
-#include "Zancle/Container/AnkerlUnorderedDense.hpp"
+#include "vr_name_hash.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
@@ -1053,26 +1053,10 @@ struct Baked
     za::Vector<unsigned char> vis;
 };
 // By name; looked up by a model's name without making a za::String of it (a transparent hash).
-struct NameHash
-{
-    using is_transparent = void;
-    [[nodiscard]] za::SizeT operator()(za::StringView s) const
-    {
-        return ankerl::unordered_dense::hash<za::StringView>{}(s);
-    }
-};
-struct NameEqual
-{
-    using is_transparent = void;
-    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const
-    {
-        return a == b;
-    }
-};
-ankerl::unordered_dense::map<za::String, Baked, NameHash, NameEqual> baked;
-double                                                               bakeSeconds = 0.0; // vr_ao_show
-int                                                                  bakeModels  = 0;
-int                                                                  bakeHits    = 0;
+ankerl::unordered_dense::map<za::String, Baked, qza::NameHash, qza::NameEqual> baked;
+double                                                                         bakeSeconds = 0.0; // vr_ao_show
+int                                                                            bakeModels  = 0;
+int                                                                            bakeHits    = 0;
 double     queueSeconds = 0.0; // the main thread's share: hashing, copying the poses
 za::String slowestModel;
 double     slowestSeconds = 0.0;
@@ -1657,10 +1641,10 @@ constexpr int BAKE_THREADS = 4;
 
 struct BakeQueue
 {
-    za::AtomicMutex                                                        mutex;
-    za::Vector<za::UniquePtr<BakeJob>>                                     pending; // (first in, first out)
-    za::Vector<za::UniquePtr<BakeJob>>                                     done;
-    ankerl::unordered_dense::map<za::String, za::U64, NameHash, NameEqual> queued; // queued or being baked: name, hash
+    za::AtomicMutex                    mutex;
+    za::Vector<za::UniquePtr<BakeJob>> pending; // (first in, first out)
+    za::Vector<za::UniquePtr<BakeJob>> done;
+    ankerl::unordered_dense::map<za::String, za::U64, qza::NameHash, qza::NameEqual> queued; // queued or being baked: name, hash
     bool               running{false}; // a task bakes the queued models (until none is left)
     jobs::Future<void> runner;         // that task (the main thread's: waited for at shutdown, ao::shutdown)
     za::Atomic<bool>   stop{false};    // set at shutdown: the bake under way gives up

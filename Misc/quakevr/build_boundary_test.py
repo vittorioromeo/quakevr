@@ -184,6 +184,10 @@ def main():
         check(unit, '#include "vr_voicechat.hpp"', "Voice capture and playback belong to the client")
     for unit in (client, "vr/vr_handfit.cpp"):
         check(unit, '#include "vr_shared_world.hpp"', "Server world storage is unavailable")
+    replica = '#include "vr_replicated_map.hpp"\nstruct Cells {}; void clear(){} qvr::mem::ReplicatedMap<Cells,clear> cells{"host","replica"};'
+    check("vr/vr_worldcells.cpp", replica)
+    for unit in (client, "vr/vr_server.cpp"):
+        check(unit, replica, "Replicated map storage belongs to shared modules")
     process = '#include "vr_process.hpp"\nstruct Timer { int ticks{}; }; qvr::mem::Process<Timer> timer;\n'
     for unit in (client, "vr/vr_server.cpp"):
         check(unit, process, "Process services belong to shared process modules")

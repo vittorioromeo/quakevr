@@ -24,7 +24,7 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Memcpy.hpp"
-#include "Zancle/Container/AnkerlUnorderedDense.hpp"
+#include "vr_name_hash.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
@@ -89,28 +89,12 @@ struct Image
     return i.bytes() + qvr::mem::heldBytes(i.key.name);
 }
 
-struct NameHash
-{
-    using is_transparent = void;
-    [[nodiscard]] za::U64 operator()(za::StringView s) const
-    {
-        return ankerl::unordered_dense::hash<za::StringView>{}(s);
-    }
-};
-struct NameEqual
-{
-    using is_transparent = void;
-    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const
-    {
-        return a == b;
-    }
-};
 
 struct ImageCache
 {
     za::Vector<Image> images; // (an image removed: the last one moved into its place)
-    ankerl::unordered_dense::map<za::String, za::SizeT, NameHash, NameEqual> byName; // name -> its index in images
-    auto                                                                     members()
+    ankerl::unordered_dense::map<za::String, za::SizeT, qza::NameHash, qza::NameEqual> byName; // name -> its index in images
+    auto members()
     {
         return qvr::mem::list(images, byName);
     }

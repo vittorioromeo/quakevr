@@ -32,6 +32,9 @@
 // vr_world_scale: a ledge is geometry, in map units.
 
 #include "vr_map_resources.hpp"
+#include "vr_name_hash.hpp"
+#include "vr_asset_cache.hpp"
+#include "vr_process.hpp"
 #include "q_types.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -153,7 +156,12 @@ struct WorldClips
     char                                           world[MAX_QPATH]{};
     int                                            vertexes{0}, surfaces{0};
     ankerl::unordered_dense::map<int, ClipBrushes> models;
-} worldClips;
+    auto                                           members()
+    {
+        return mem::list(world, vertexes, surfaces, models);
+    }
+};
+mem::AssetCache<WorldClips> worldClips{"ledge clip brushes"};
 
 // BRUSHLIST: for each model a header (version, the model's number, its brushes, their planes), then for each brush its
 // bounds (6 floats), its contents and plane count (2 shorts), its planes (4 floats each: normal, distance).
@@ -685,12 +693,18 @@ void lineLedges(const Hull& h, const Line& line, za::Vector<Edge>& edges, za::Ve
 }
 
 jobs::Site linesSite{"ledge lines"}; // (its parallelFor: vr_jobs_sites)
-za::U32    lastSerial = 0;           // the last map made's Map::serial (build, the main thread)
+// The cache can be dropped, but an active hand may still hold its serial number.
+struct Revisions
+{
+    za::U32 lastSerial{};
+    int     dropped{}, forgotten{};
+};
+mem::Process<Revisions> revisions;
 
 [[nodiscard]] za::UniquePtr<Map> build(const qmodel_t* model)
 {
     auto map          = za::makeUnique<Map>();
-    map->serial       = ++lastSerial;
+    map->serial       = ++revisions.lastSerial;
     const double t0   = Sys_DoubleTime();
     hull_t*      hull = const_cast<hull_t*>(&model->hulls[0]);
     if (model->type == mod_brush && hull->clipnodes && hull->planes && model->surfaces)
@@ -739,10 +753,15 @@ za::U32    lastSerial = 0;           // the last map made's Map::serial (build, 
 // The maps made, by model name ("*N" for the world's inline models), for the world model they were made with.
 struct Cache
 {
-    char                                                         world[MAX_QPATH]{};
-    int                                                          vertexes{0}, surfaces{0};
-    ankerl::unordered_dense::map<za::String, za::UniquePtr<Map>> maps;
-} cache;
+    char world[MAX_QPATH]{};
+    int  vertexes{0}, surfaces{0};
+    ankerl::unordered_dense::map<za::String, za::UniquePtr<Map>, qza::NameHash, qza::NameEqual> maps;
+    auto                                                                                        members()
+    {
+        return mem::list(world, vertexes, surfaces, maps);
+    }
+};
+mem::AssetCache<Cache> cache{"ledge maps"};
 
 [[nodiscard]] bool cacheCurrent()
 {
@@ -750,12 +769,10 @@ struct Cache
     return w && !ZA_STRCMP(cache.world, w->name) && cache.vertexes == w->numvertexes && cache.surfaces == w->numsurfaces;
 }
 
-int dropped   = 0; // generation()
-int forgotten = 0; // forgets()
 
 void resetCache()
 {
-    dropped++;
+    revisions.dropped++;
     cache.maps.clear();
     cache.world[0] = 0;
     if (const qmodel_t* w = worldModel())
@@ -1226,7 +1243,7 @@ za::SizeT Map::bytes() const
 
 int generation()
 {
-    return dropped;
+    return revisions.dropped;
 }
 
 void forget(const qmodel_t* model)
@@ -1235,17 +1252,17 @@ void forget(const qmodel_t* model)
     {
         return;
     }
-    const auto it = cache.maps.find(za::String{model->name});
+    const auto it = cache.maps.find(za::StringView{model->name});
     if (it != cache.maps.end())
     {
         cache.maps.erase(it);
-        forgotten++;
+        revisions.forgotten++;
     }
 }
 
 int forgets()
 {
-    return forgotten;
+    return revisions.forgotten;
 }
 
 bool alive(const Map* m, za::U32 serial)
@@ -1270,7 +1287,7 @@ const Map* of(const qmodel_t* model)
     {
         resetCache();
     }
-    auto it = cache.maps.find(model->name);
+    auto it = cache.maps.find(za::StringView{model->name});
     if (it == cache.maps.end())
     {
         it                  = cache.maps.emplace(model->name, build(model)).first;

@@ -37,7 +37,7 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strstr.hpp"
-#include "Zancle/Container/AnkerlUnorderedDense.hpp"
+#include "vr_name_hash.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -61,24 +61,8 @@ constexpr double listSeconds = 0.0002; // a frame's listing of newly loaded mode
 constexpr const char* companions[]   = {"_0_norm.png", "_0.png", "_0_glow.png", "_0_luma.png"};
 constexpr const char* replacements[] = {".md5mesh", ".md5anim"};
 
-struct NameHash
-{
-    using is_transparent = void;
-    [[nodiscard]] za::U64 operator()(za::StringView s) const
-    {
-        return ankerl::unordered_dense::hash<za::StringView>{}(s);
-    }
-};
-struct NameEqual
-{
-    using is_transparent = void;
-    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const
-    {
-        return a == b;
-    }
-};
-using Names    = ankerl::unordered_dense::set<za::String, NameHash, NameEqual>;        // a folder's files (lower case)
-using Listings = ankerl::unordered_dense::map<za::String, Names, NameHash, NameEqual>; // by folder
+using Names = ankerl::unordered_dense::set<za::String, qza::NameHash, qza::NameEqual>; // a folder's files (lower case)
+using Listings = ankerl::unordered_dense::map<za::String, Names, qza::NameHash, qza::NameEqual>; // by folder
 
 struct File
 {
