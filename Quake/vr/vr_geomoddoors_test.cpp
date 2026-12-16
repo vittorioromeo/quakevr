@@ -742,7 +742,8 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
         // (Of the free sides, the one from which the thing as it is drawn is nearest the chest: a panel lying tilted
         // fills a corner of its box, and from the far side no arm reaches it -- doorgrab3, 53 units.)
         const float off = held::surfaceDistance(e, at + glm::vec3{0.f, 0.f, 8.f});
-        if (boxPasses(at + glm::vec3{0.f, 0.f, 2.f}, at, pl) && boxPasses(at + dir * 16.f, at, pl) && (!found || off < near))
+        if ((!found || off < near) && boxPasses(at + glm::vec3{0.f, 0.f, 2.f}, at, pl) &&
+            boxPasses(at + dir * 16.f, at, pl) && boxPasses(at, at, pl))
         {
             best  = at;
             near  = off;
@@ -757,6 +758,9 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
     // (Quake's view angles: the pitch positive looking down)
     vec3_t angles{-glm::degrees(atan2f(to.z, glm::length(glm::vec2{to.x, to.y}))), glm::degrees(atan2f(to.y, to.x)), 0.f};
     geom::store(best, pl->v.origin);
+    // This is a teleport. If a settling chip overlaps the new position,
+    // SV_CheckStuck must search here, not restore a position across the map.
+    VectorCopy(pl->v.origin, pl->v.oldorigin);
     VectorCopy(vec3_origin, pl->v.velocity);
     VectorCopy(angles, pl->v.angles);
     VectorCopy(angles, pl->v.v_angle);
