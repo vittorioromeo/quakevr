@@ -12600,3 +12600,13 @@ Shared material rules, growth geometry, web placement and fire timing now run wi
 
 - Grass 95, moss 40, webs 38, grass burn 25, split burn 6, torch 23 each in VR mock and flat. Serial and parallel bend fields matched for 120 frames.
 - Dedicated grass fire 10, moss fire 11 and slide 9 passed. Release with and without tests, Android, dedicated without PCH, 497 standalone compiles and architecture checks passed.
+
+### Campaign and gameplay state boundaries (2026-12-16)
+
+Campaign transitions live with the server loader. The interactive caller supplies scenario hints, selection checks and checklist validation. Dedicated validation reports skipped UI checks.
+
+The state gate now includes game code and expansions, with reviewed test fixtures under QVR_TESTS, server counters, reset registrations, caches and scratch buffers. It skips repeated prefix scans of braced rows in the large VM tables. PerMapConnection clears slot data on reuse and all rows on a world change, including reload inputs, contact history, inventory snapshots and held placements. No input queue or additional tick. Eleven registrations moved out of common headers. Legacy inventory 6187 to 5933. Server imports of client code 397 to 390 interactive and 269 to 262 dedicated.
+
+- Scenario validation 542 files, 207 selections, 126 tags and two scene runs. Campaign, follow and map checks 63. Dedicated ammo, item and tool synchronization, rejoin and startup 118.
+- Reset checks 42, shared hand interactions 30, momentum 8, grunt cases 271/277/279, tool checks and inventory identity passed. The reload fixtures now empty the slower shotgun before testing. Procedural reload 104 and dual reload 64 passed, including explicit empty-start checks.
+- After registration moves, resets 42, world cells, seat sync 60 and seat view 28 passed. Standalone compiles 525, dedicated without PCH, both release configurations, Android and architecture gates passed.
