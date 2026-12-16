@@ -21,12 +21,13 @@ namespace qvr::mem
 namespace
 {
 
-// The list's head: constant-initialised (zero before any static initialiser runs), so a set registered from another
-// file's initialiser finds it ready.
-constinit Registration* head = nullptr;
-
-// The resets' list, in their order (event, phase, system): constant-initialised as the sets' head.
-constinit Reset* resetHead = nullptr;
+// Ready before registration in any translation unit, and still valid during static teardown.
+struct Registries
+{
+    Registration* sets{};
+    Reset*        resets{};
+};
+constinit mem::Process<Registries> registries;
 
 // vr_resets' watch on resetAll (main thread): each reset printed as it runs, and kept until vr_resets takes them.
 struct ResetState
@@ -58,14 +59,14 @@ Registration::Registration(const char* system, Kind kind, unsigned events) noexc
     system_(system),
     kind_(kind),
     events_(events),
-    next_(head)
+    next_(registries.sets)
 {
-    head = this;
+    registries.sets = this;
 }
 
 Registration::~Registration()
 {
-    for (Registration** r = &head; *r; r = &(*r)->next_)
+    for (Registration** r = &registries.sets; *r; r = &(*r)->next_)
     {
         if (*r == this)
         {
@@ -77,7 +78,7 @@ Registration::~Registration()
 
 Registration* Registration::first()
 {
-    return head;
+    return registries.sets;
 }
 
 void on(Event event)
@@ -198,7 +199,7 @@ Reset::Reset(const char* system, ResetEvent event, ResetPhase phase, void (*forg
 {
     // After every reset whose place is not after this one's (one with the same event, phase and name: vr_resets test
     // fails on it, its place being the initialisers' order).
-    Reset** at = &resetHead;
+    Reset** at = &registries.resets;
     while (*at && !before(*this, **at))
     {
         at = &(*at)->next_;
@@ -209,7 +210,7 @@ Reset::Reset(const char* system, ResetEvent event, ResetPhase phase, void (*forg
 
 Reset::~Reset()
 {
-    for (Reset** r = &resetHead; *r; r = &(*r)->next_)
+    for (Reset** r = &registries.resets; *r; r = &(*r)->next_)
     {
         if (*r == this)
         {
@@ -221,7 +222,7 @@ Reset::~Reset()
 
 const Reset* Reset::first()
 {
-    return resetHead;
+    return registries.resets;
 }
 
 static void dispatchResets(ResetEvent event, int slot)

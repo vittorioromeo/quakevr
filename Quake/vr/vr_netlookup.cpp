@@ -1,3 +1,4 @@
+#include "vr_process.hpp"
 #include "vr_alloccount.h"
 // vr_netlookup.cpp -- host names looked up on a worker for the datagram layer (net_dgrm.c: the room service's name, the
 // server browser's favourites and recent servers), never on the game thread (review 2026-11-18, finding 6: with no
@@ -70,7 +71,7 @@ struct Lookups
 {
     za::Array<Entry, maxNames> entries;
 };
-Lookups lookups;
+mem::Process<Lookups> lookups;
 
 // getaddrinfo on the worker (no engine state touched: the name copied in, the address returned)
 Found resolve(const za::Array<char, nameLength>& name, double delay, bool fail) noexcept

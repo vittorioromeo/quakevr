@@ -23,7 +23,11 @@ if [ -n "$SRC" ]; then
     TAG=src
 fi
 SPARSE=cfgtest_sparse_$TAG
-OUT=$(bash $KIT/run.sh $AGENT -Script "${LOAD}vr_config_test dumpfull cfgtest_full_$TAG.cfg;writeconfig;vr_config_test tracked;vr_config_test othercopy;writeconfig;vr_config_test checkmerge;vr_config_test tracked;vr_config_test trackedit;vr_config_test snap;writeconfig $SPARSE;vr_config_test checkfile $SPARSE.cfg;vr_config_test scramble;exec $SPARSE.cfg;vr_config_test compare;vr_config_test newdefault;exec $SPARSE.cfg;vr_config_test checkdefault;vr_config_test done;toggleconsole;quit" \
-    -Filter "^config_test:|from another copy|rror|CRASH" -QuitOn "^config_test: [0-9]+ passed" -Timeout 300 2>&1 | grep -v "^$")
+OUT=$(bash $KIT/run.sh $AGENT -Script "${LOAD}vr_config_test dumpfull cfgtest_full_$TAG.cfg;writeconfig;vr_config_test tracked;vr_config_test othercopy;writeconfig;vr_config_test checkmerge;vr_config_test tracked;vr_config_test trackedit;vr_config_test snap;writeconfig $SPARSE;vr_config_test checkfile $SPARSE.cfg;vr_config_test scramble;exec $SPARSE.cfg;vr_config_test compare;vr_config_test newdefault;exec $SPARSE.cfg;vr_config_test checkdefault;vr_cfg_version 220;vr_worn_backpack_x 5;vr_migrate_config;vr_worn_backpack_grunt_x;vr_cfg_version 220;vr_worn_backpack_grunt_x 3;vr_migrate_config;vr_worn_backpack_grunt_x;vr_config_test done;toggleconsole;quit" \
+    -Filter "vr_worn_backpack_grunt_x|^config_test:|from another copy|rror|CRASH" -QuitOn "^config_test: [0-9]+ passed" -Timeout 300 2>&1 | grep -v "^$")
 echo "$OUT"
 echo "$OUT" | grep -q "^config_test: [1-9][0-9]* passed, 0 failed" || exit 1
+# A retired line belongs to just the config that contained it.
+for value in 5 3; do
+    echo "$OUT" | grep -Fq "\"vr_worn_backpack_grunt_x\" is \"$value\"" || exit 1
+done

@@ -417,7 +417,9 @@ za::Vector<za::StringView> mutableNames(const za::Vector<za::StringView>& t)
     {
         return names;
     }
-    if (has(classKeys, t[0]) && (t.size() <= 2 || contains(t, ":")) && !contains(t, "@body"))
+    const bool      scopedEnum = t.size() >= 3 && t[0] == "enum" && (t[1] == "class" || t[1] == "struct");
+    const za::SizeT afterName  = scopedEnum ? 3 : 2;
+    if (has(classKeys, t[0]) && (t.size() <= afterName || (t[0] == "enum" && t[afterName] == ":")) && !contains(t, "@body"))
     {
         return names; // a forward declaration: `struct X;`, `enum class E : int;`
     }

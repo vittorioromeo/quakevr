@@ -103,7 +103,9 @@ enum class CostStep : za::U8
     MeshBuild, // the wave mesh made again
     Count
 };
-void costAdd(CostStep step, double ms);
+void               costAdd(CostStep step, double ms, int cells = 0, int polys = 0);
+[[nodiscard]] bool floodsDisabled();
+[[nodiscard]] bool handleCostCommand();
 
 void registerCommands();     // vr_geomod_water (the stats and hash)
 void registerTestCommands(); // vr_geomodwater_test (vr_geomodwater_test.cpp)

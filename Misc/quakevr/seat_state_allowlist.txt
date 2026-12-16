@@ -214,3 +214,23 @@ Quake/vr/vr_tracy.cpp|thread thread_local Profiler state belongs to the calling 
 Quake/vr/vr_tracy.cpp|qcOpen thread_local QuakeC trace nesting follows this thread's call stack.
 Quake/vr/vr_tracy.cpp|qcDepth thread_local Current depth of this thread's QuakeC trace.
 Quake/vr/vr_tracy.cpp|qcOverflow thread_local Profiler overflow follows this thread's QuakeC trace.
+Quake/vr/vr_alloccount.cpp|stacks Process One stack table for mutually exclusive main-thread and live heap traces.
+Quake/vr/vr_alloccount.cpp|blocks Process Live allocations across all threads are indexed under the heap trace lock.
+Quake/vr/vr_allocsites.cpp|sampling Process One main-thread heap sampling session and its command output buffer span level changes.
+Quake/vr/vr_netlookup.cpp|lookups Process Main thread owns DNS entries across sessions and joins outstanding lookups at shutdown.
+Quake/vr/vr_sleep.cpp|hr Process The main frame clock learns the host timer lateness across maps.
+Quake/vr/vr_diagnostics.cpp|diag Process Process debug log and graphics diagnostics share the session output directory and lock.
+Quake/vr/vr_platform_win.cpp|hiRes Process One Windows timer for the main frame cap.
+Quake/vr/vr_platform_win.cpp|children Process The job object ends managed child processes at game shutdown.
+Quake/vr/vr_tunables.cpp|configFile Process The running game has one configuration file and override registry shared by all maps.
+Quake/vr/vr_android.cpp|android Process The app selects its storage directories once at startup.
+Quake/vr/vr_android.cpp|logLines Process All threads append to one logcat stream under the SDL spin lock.
+Quake/vr/vr_android.cpp|dataVersion Process The installed data version and notice apply to the whole app.
+Quake/vr/vr_tunables.cpp|testTally Process A multi-command configuration test accumulates checks up to its verdict.
+Quake/vr/vr_worldcells_test.cpp|sample ReplicatedMap Subscriber measurements expire with their host or replica grid.
+Quake/vr/vr_geomod_trace.cpp|options Process The console comparison switch is shared by concurrent traces and cannot bypass hosted collision.
+Quake/vr/vr_geomod_water_cost.cpp|recording Process A profiling run records main-thread flood observations across map changes until explicitly cleared.
+Quake/vr/vr_predict_log.cpp|selection Process A diagnostic move number selects tracing on both sides without sharing per-body trace state.
+Quake/vr/vr_mem.cpp|registries Process Intrusive memory and reset lists span static registration through teardown.
+Quake/vr/vr_cvars.cpp|migration Process Retired settings are consumed and cleared after each config execution.
+Quake/vr/vr_cvars.cpp|registry Process Original defaults, settings kinds and the main-thread override stack belong to the cvar system.

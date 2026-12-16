@@ -1,6 +1,7 @@
 // Per-thread C++ and engine-owned C heap counters; stack capture is opt-in and allocation-free.
 // Requested bytes measure request traffic, not live heap size. External DLL heaps are outside coverage.
 
+#include "vr_process.hpp"
 #include "vr_alloccount.hpp"
 #include "q_stdinc.h"
 #include "vr_alloccount.h"
@@ -50,13 +51,17 @@ struct TracedStack
     za::U64               bytes;
     za::U64               frameCount, frameBytes, peakCount, peakBytes;
 };
-TracedStack       traceTable[traceSlots];
-za::U64           traceTotal = 0, traceDropped = 0;
-thread_local bool tracing = false; // this thread's allocations are traced
+struct StackTraceTable
+{
+    TracedStack rows[traceSlots]{};
+    za::U64     total = 0, dropped = 0;
+};
+constinit qvr::mem::Process<StackTraceTable> stacks;
+thread_local bool                            tracing = false; // this thread's allocations are traced
 
 [[gnu::noinline]] void record(qvr::alloccount::Kind kind, za::SizeT bytes)
 {
-    traceTotal++;
+    stacks.total++;
 #ifdef _WIN32
     void*         pc[traceDepth];
     ULONG         hash  = 0;
@@ -64,7 +69,7 @@ thread_local bool tracing = false; // this thread's allocations are traced
     hash ^= static_cast<ULONG>(kind) * 0x9e3779b9u;
     for (za::SizeT i = hash & (traceSlots - 1), probes = 0; probes < traceSlots; i = (i + 1) & (traceSlots - 1), probes++)
     {
-        TracedStack& t = traceTable[i];
+        TracedStack& t = stacks.rows[i];
         if (t.count == 0)
         {
             ZA_MEMCPY(t.pc, pc, sizeof(void*) * depth);
@@ -86,7 +91,7 @@ thread_local bool tracing = false; // this thread's allocations are traced
             return;
         }
     }
-    traceDropped++;
+    stacks.dropped++;
 #else
     (void)kind;
     (void)bytes;
@@ -312,10 +317,10 @@ const char* kindName(Kind kind)
 
 void traceBegin()
 {
-    ZA_MEMSET(traceTable, 0, sizeof(traceTable));
-    traceTotal   = 0;
-    traceDropped = 0;
-    tracing      = true;
+    ZA_MEMSET(stacks.rows, 0, sizeof(stacks.rows));
+    stacks.total   = 0;
+    stacks.dropped = 0;
+    tracing        = true;
 }
 
 void traceEnd()
@@ -325,7 +330,7 @@ void traceEnd()
 
 void traceFrameEnd(bool retainPeak)
 {
-    for (TracedStack& t : traceTable)
+    for (TracedStack& t : stacks.rows)
     {
         if (retainPeak)
         {
@@ -380,7 +385,7 @@ namespace
 
 // ---- The live-block trace (vr_heap_sites) ----------------------------------------------------------------------------
 // Every thread's blocks of a size range, from liveBegin to liveEnd, each kept by its address with its stack's place in
-// traceTable until it is freed: traceTable's count and bytes are each stack's blocks still live (peakCount marks a slot
+// stacks.rows until it is freed: the table's count and bytes are each stack's blocks still live (peakCount marks a slot
 // taken; the table is vr_alloc_sites', the two never run together). Allocation-free (it runs inside malloc): the
 // address table is VirtualAlloc's, made once and kept.
 namespace
@@ -393,11 +398,15 @@ struct LiveBlock
     za::U64 size;
 };
 constexpr za::SizeT liveSlots = za::SizeT{1} << 21; // (a power of two)
-LiveBlock*          liveTable = nullptr;
-za::SizeT           liveUsed  = 0;
-za::U64             liveMin = 0, liveMax = 0, liveDropped = 0, liveAllocs = 0;
-bool                liveOn = false;
-za::AtomicMutex     liveLock;
+struct LiveBlocks
+{
+    LiveBlock*      table = nullptr;
+    za::SizeT       used  = 0;
+    za::U64         min = 0, max = 0, dropped = 0, allocs = 0;
+    bool            on = false;
+    za::AtomicMutex lock;
+};
+constinit qvr::mem::Process<LiveBlocks> blocks;
 
 [[nodiscard]] za::SizeT liveHash(const void* p)
 {
@@ -412,7 +421,7 @@ za::AtomicMutex     liveLock;
     const za::U32 depth = RtlCaptureStackBackTrace(2, traceDepth, pc, &hash); // (past liveStack and liveHook)
     for (za::SizeT i = hash & (traceSlots - 1), probes = 0; probes < traceSlots; i = (i + 1) & (traceSlots - 1), probes++)
     {
-        TracedStack& t = traceTable[i];
+        TracedStack& t = stacks.rows[i];
         if (t.peakCount == 0)
         {
             ZA_MEMCPY(t.pc, pc, sizeof(void*) * depth);
@@ -434,35 +443,35 @@ za::AtomicMutex     liveLock;
 void liveForget(void* p)
 {
     za::SizeT i = liveHash(p);
-    while (liveTable[i].p && liveTable[i].p != p)
+    while (blocks.table[i].p && blocks.table[i].p != p)
     {
         i = (i + 1) & (liveSlots - 1);
     }
-    if (!liveTable[i].p)
+    if (!blocks.table[i].p)
     {
         return; // (not traced)
     }
-    TracedStack& t = traceTable[liveTable[i].stack];
+    TracedStack& t = stacks.rows[blocks.table[i].stack];
     t.count--;
-    t.bytes -= liveTable[i].size;
-    --liveUsed;
+    t.bytes -= blocks.table[i].size;
+    --blocks.used;
     // backward shift: the entries after it that probed past it move up
-    for (za::SizeT j = (i + 1) & (liveSlots - 1); liveTable[j].p; j = (j + 1) & (liveSlots - 1))
+    for (za::SizeT j = (i + 1) & (liveSlots - 1); blocks.table[j].p; j = (j + 1) & (liveSlots - 1))
     {
-        const za::SizeT home = liveHash(liveTable[j].p);
+        const za::SizeT home = liveHash(blocks.table[j].p);
         if (((j - home) & (liveSlots - 1)) >= ((j - i) & (liveSlots - 1)))
         {
-            liveTable[i] = liveTable[j];
-            i            = j;
+            blocks.table[i] = blocks.table[j];
+            i               = j;
         }
     }
-    liveTable[i].p = nullptr;
+    blocks.table[i].p = nullptr;
 }
 
 void liveHook(void* p, za::SizeT size)
 {
-    za::LockGuard guard{liveLock};
-    if (!liveOn)
+    za::LockGuard guard{blocks.lock};
+    if (!blocks.on)
     {
         return;
     }
@@ -471,29 +480,29 @@ void liveHook(void* p, za::SizeT size)
         liveForget(p);
         return;
     }
-    if (size < liveMin || size > liveMax)
+    if (size < blocks.min || size > blocks.max)
     {
         return; // (a new block: never in the table, its address's last block was forgotten as it was freed)
     }
-    ++liveAllocs;
+    ++blocks.allocs;
     const za::I32 s = liveStack();
-    if (s < 0 || liveUsed * 4 >= liveSlots * 3)
+    if (s < 0 || blocks.used * 4 >= liveSlots * 3)
     {
-        ++liveDropped;
+        ++blocks.dropped;
         return;
     }
     za::SizeT i = liveHash(p);
-    while (liveTable[i].p && liveTable[i].p != p)
+    while (blocks.table[i].p && blocks.table[i].p != p)
     {
         i = (i + 1) & (liveSlots - 1);
     }
-    if (!liveTable[i].p)
+    if (!blocks.table[i].p)
     {
-        ++liveUsed;
+        ++blocks.used;
     }
-    liveTable[i] = LiveBlock{p, static_cast<za::U32>(s), size};
-    traceTable[s].count++;
-    traceTable[s].bytes += size;
+    blocks.table[i] = LiveBlock{p, static_cast<za::U32>(s), size};
+    stacks.rows[s].count++;
+    stacks.rows[s].bytes += size;
 }
 
 } // namespace
@@ -501,23 +510,23 @@ void liveHook(void* p, za::SizeT size)
 bool liveBegin(za::U64 minSize, za::U64 maxSize)
 {
 #ifdef _WIN32
-    if (!liveTable)
+    if (!blocks.table)
     {
-        liveTable = static_cast<LiveBlock*>(
+        blocks.table = static_cast<LiveBlock*>(
             VirtualAlloc(nullptr, liveSlots * sizeof(LiveBlock), MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE));
-        if (!liveTable)
+        if (!blocks.table)
             return false;
     }
     {
-        za::LockGuard guard{liveLock};
-        ZA_MEMSET(traceTable, 0, sizeof(traceTable));
-        ZA_MEMSET(liveTable, 0, liveSlots * sizeof(LiveBlock));
-        traceTotal = traceDropped = 0;
-        liveUsed                  = 0;
-        liveDropped = liveAllocs = 0;
-        liveMin                  = minSize;
-        liveMax                  = maxSize;
-        liveOn                   = true;
+        za::LockGuard guard{blocks.lock};
+        ZA_MEMSET(stacks.rows, 0, sizeof(stacks.rows));
+        ZA_MEMSET(blocks.table, 0, liveSlots * sizeof(LiveBlock));
+        stacks.total = stacks.dropped = 0;
+        blocks.used                   = 0;
+        blocks.dropped = blocks.allocs = 0;
+        blocks.min                     = minSize;
+        blocks.max                     = maxSize;
+        blocks.on                      = true;
     }
     VR_CrtHeapSetTrace(&liveHook);
     return true;
@@ -531,28 +540,28 @@ bool liveBegin(za::U64 minSize, za::U64 maxSize)
 void liveEnd(za::U64& allocs, za::U64& live, za::U64& dropped)
 {
     VR_CrtHeapSetTrace(nullptr);
-    za::LockGuard guard{liveLock};
-    liveOn  = false;
-    allocs  = liveAllocs;
-    live    = liveUsed;
-    dropped = liveDropped;
+    za::LockGuard guard{blocks.lock};
+    blocks.on = false;
+    allocs    = blocks.allocs;
+    live      = blocks.used;
+    dropped   = blocks.dropped;
 }
 
 bool liveTracing()
 {
-    return liveOn;
+    return blocks.on;
 }
 
 za::Vector<Site> traceSites(za::U64& total, za::U64& dropped, bool peakFrame)
 {
-    total = traceTotal;
+    total = stacks.total;
     if (peakFrame)
     {
         total = 0;
-        for (const auto& t : traceTable)
+        for (const auto& t : stacks.rows)
             total += t.peakCount;
     }
-    dropped = traceDropped;
+    dropped = stacks.dropped;
     za::Vector<Site> sites;
 #ifdef _WIN32
     using SymInitialize_t        = BOOL(WINAPI*)(HANDLE, PCSTR, BOOL);
@@ -610,7 +619,7 @@ za::Vector<Site> traceSites(za::U64& total, za::U64& dropped, bool peakFrame)
         }
     };
 
-    for (const TracedStack& t : traceTable)
+    for (const TracedStack& t : stacks.rows)
     {
         const za::U64 count = peakFrame ? t.peakCount : t.count;
         const za::U64 bytes = peakFrame ? t.peakBytes : t.bytes;

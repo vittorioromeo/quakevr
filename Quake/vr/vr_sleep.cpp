@@ -8,6 +8,7 @@
 
 
 #ifdef _WIN32
+    #include "vr_process.hpp"
     #include "Zancle/Math/Clamp.hpp"
     #include "Zancle/Math/MinMax.hpp"
     #include "Zancle/Math/Sqrt.hpp"
@@ -29,7 +30,7 @@ struct HiResTimer
     double m2       = 0.0;
     double count    = 1.0;
 };
-HiResTimer hr;
+constinit qvr::mem::Process<HiResTimer> hr;
 
 using qvr::plat::hiResSleep;
 #endif

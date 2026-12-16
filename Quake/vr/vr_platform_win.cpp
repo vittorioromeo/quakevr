@@ -2,6 +2,7 @@
 
 #ifdef _WIN32
 
+    #include "vr_process.hpp"
     #include "vr_platform.h"
 
     #include "Zancle/Base/Strlen.hpp"
@@ -102,7 +103,7 @@ struct HiResTimer
     HANDLE timer = nullptr;
     bool   tried = false;
 };
-HiResTimer hiRes; // seat-shared: one OS timer for the process's frame cap (the main thread's)
+constinit mem::Process<HiResTimer> hiRes;
 
 } // namespace
 
@@ -206,7 +207,11 @@ bool hiResSleep(double seconds)
 
 namespace
 {
-HANDLE spawnJob = nullptr; // seat-shared: ends the endWithUs processes with the game's (made on the first; main thread)
+struct ChildProcesses
+{
+    HANDLE job = nullptr;
+};
+constinit mem::Process<ChildProcesses> children;
 
 // Wide text for CreateProcessW (UTF-16; no terminator unless added: Zancle has no wide string).
 using Wide = za::Vector<wchar_t>;
@@ -375,19 +380,19 @@ void* spawn(const Spawn& s, char* error, za::SizeT errorSize)
     if (s.endWithUs)
     {
         // Ended with the game, whatever ends the game (a job object closed with its last handle, at the process's end).
-        if (!spawnJob)
+        if (!children.job)
         {
-            spawnJob = CreateJobObjectW(nullptr, nullptr);
-            if (spawnJob)
+            children.job = CreateJobObjectW(nullptr, nullptr);
+            if (children.job)
             {
                 JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
                 limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-                SetInformationJobObject(spawnJob, JobObjectExtendedLimitInformation, &limits, sizeof(limits));
+                SetInformationJobObject(children.job, JobObjectExtendedLimitInformation, &limits, sizeof(limits));
             }
         }
-        if (spawnJob)
+        if (children.job)
         {
-            AssignProcessToJobObject(spawnJob, pi.hProcess); // (if it fails, VR_Shutdown still stops it on a normal quit)
+            AssignProcessToJobObject(children.job, pi.hProcess); // (if it fails, VR_Shutdown still stops it on a normal quit)
         }
         ResumeThread(pi.hThread);
     }
@@ -431,10 +436,10 @@ int spawnId(void* process)
 
 void spawnCloseJob()
 {
-    if (spawnJob)
+    if (children.job)
     {
-        CloseHandle(spawnJob);
-        spawnJob = nullptr;
+        CloseHandle(children.job);
+        children.job = nullptr;
     }
 }
 

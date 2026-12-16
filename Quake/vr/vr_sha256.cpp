@@ -123,7 +123,6 @@ void compress(za::U32 (&h)[8], const za::U8* block)
 }
 
 const bool shaNiPresent = detectShaNi();
-bool       shaNiOn      = shaNiPresent; // (vr_sha256_test turns it off to compare the portable blocks)
 
 // The SHA blocks' operations: with clang, what its emmintrin.h / tmmintrin.h / smmintrin.h / shaintrin.h define each
 // intrinsic as (the same builtin or vector expression: the same code), without parsing <immintrin.h>; else the intrinsics.
@@ -291,13 +290,15 @@ QVR_TARGET_SHA void compressShaNi(za::U32 (&h)[8], const za::U8* data, za::SizeT
     ni::storeu(&h[0], state0);
     ni::storeu(&h[4], state1);
 }
+#else
+constexpr bool shaNiPresent = false;
 #endif
 
 // `count` 64-byte blocks into the state: the SHA extensions' when the processor has them, else compress().
-void compressBlocks(za::U32 (&h)[8], const za::U8* data, za::SizeT count)
+void compressBlocks(za::U32 (&h)[8], const za::U8* data, za::SizeT count, [[maybe_unused]] bool accelerated)
 {
 #if defined(_M_X64) || defined(__x86_64__)
-    if (shaNiOn)
+    if (accelerated)
     {
         compressShaNi(h, data, count);
         return;
@@ -337,6 +338,11 @@ Digest of(const void* data, za::SizeT n)
 
 void Hasher::update(const void* data, za::SizeT n)
 {
+    updateBlocks(data, n, shaNiPresent);
+}
+
+void Hasher::updateBlocks(const void* data, za::SizeT n, bool accelerated)
+{
     const za::U8* p = static_cast<const za::U8*>(data);
     total += n;
     if (held)
@@ -350,12 +356,12 @@ void Hasher::update(const void* data, za::SizeT n)
         {
             return;
         }
-        compressBlocks(h, block, 1);
+        compressBlocks(h, block, 1, accelerated);
         held = 0;
     }
     if (n >= 64)
     {
-        compressBlocks(h, p, n / 64);
+        compressBlocks(h, p, n / 64, accelerated);
         p += n / 64 * 64;
         n %= 64;
     }
@@ -367,6 +373,11 @@ void Hasher::update(const void* data, za::SizeT n)
 }
 
 Digest Hasher::finish()
+{
+    return finishBlocks(shaNiPresent);
+}
+
+Digest Hasher::finishBlocks(bool accelerated)
 {
     // The tail, the 0x80 byte, zeros, and the length in bits (big-endian): one block or two.
     za::U8 tail[128] = {};
@@ -381,7 +392,7 @@ Digest Hasher::finish()
     {
         tail[tailBytes - 1 - i] = static_cast<za::U8>(bits >> (i * 8));
     }
-    compressBlocks(h, tail, tailBytes / 64);
+    compressBlocks(h, tail, tailBytes / 64, accelerated);
     Digest d{};
     for (int i = 0; i < 8; i++)
     {
@@ -546,17 +557,16 @@ void selfTest_f()
         {
             const za::SizeT n = len == 301 ? data.size() : len;
             lengths++;
-            shaNiOn         = true;
             double       t0 = Sys_DoubleTime();
             const Digest a  = of(data.data(), n);
             niMs += (Sys_DoubleTime() - t0) * 1000.0;
-            shaNiOn        = false;
-            t0             = Sys_DoubleTime();
-            const Digest b = of(data.data(), n);
+            t0 = Sys_DoubleTime();
+            Hasher portable;
+            portable.updateBlocks(data.data(), n, false);
+            const Digest b = portable.finishBlocks(false);
             portableMs += (Sys_DoubleTime() - t0) * 1000.0;
             same += ZA_MEMCMP(a.bytes, b.bytes, sizeof(a.bytes)) == 0;
         }
-        shaNiOn = true;
         total++;
         passed += same == lengths;
         Con_Printf(

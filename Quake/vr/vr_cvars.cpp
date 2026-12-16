@@ -533,16 +533,6 @@ const NamedDefaultChange namedDefaultChanges[] = {
 // 230: the new handheld props take slots 72 and 73. Move any models claimed there by an older config.
 // 231: reclaim the two slots if earlier player models still occupy them. Keep custom grips in the alternate slots.
 constexpr int configVersion = 231;
-// 190: vr_struggle_classes retired for the monster groups' Struggle settings: the value of its line in the config just
-// executed (VR_RetiredCvar keeps it), moved into the groups by mgroups::migrateStruggleClasses if it was custom.
-za::String retiredStruggleClasses;
-bool       retiredStruggleSeen = false;
-// 203: Gun Model Pitch (vr_gunmodelpitch, retired 2026-11-02) moved into Hand Pitch: its line's value in the config
-// just executed (VR_RetiredCvar keeps it; its default 7 when there is none).
-float retiredGunModelPitch = weapons::gunModelPitchBase;
-// 227: r_scale (Ironwail's, removed by flatscale): its line's value in the config just executed (VR_RetiredCvar keeps
-// it; 0 when there is none).
-float retiredRScale = 0.f; // seat-shared: the config's line, read by the migration
 // 221: the worn pack's one fit: its config lines' values (VR_RetiredCvar keeps them), each kind's slider, what the death knight adds.
 struct RetiredPackFit
 {
@@ -554,17 +544,42 @@ struct RetiredPackFit
     bool        seen;
     float       value;
 };
-RetiredPackFit retiredPackFits[] = {
-    // clang-format off
-    {"vr_worn_backpack_x", vr_worn_backpack_grunt_x, vr_worn_backpack_knight_x, vr_worn_backpack_dknight_x, 0.f, false, 0.f},
-    {"vr_worn_backpack_y", vr_worn_backpack_grunt_y, vr_worn_backpack_knight_y, vr_worn_backpack_dknight_y, 0.f, false, 0.f},
-    {"vr_worn_backpack_z", vr_worn_backpack_grunt_z, vr_worn_backpack_knight_z, vr_worn_backpack_dknight_z, 6.f, false, 0.f},
-    {"vr_worn_backpack_scale", vr_worn_backpack_grunt_scale, vr_worn_backpack_knight_scale, vr_worn_backpack_dknight_scale, 0.f, false, 0.f},
-    {"vr_worn_backpack_pitch", vr_worn_backpack_grunt_pitch, vr_worn_backpack_knight_pitch, vr_worn_backpack_dknight_pitch, 0.f, false, 0.f},
-    {"vr_worn_backpack_yaw", vr_worn_backpack_grunt_yaw, vr_worn_backpack_knight_yaw, vr_worn_backpack_dknight_yaw, 0.f, false, 0.f},
-    {"vr_worn_backpack_roll", vr_worn_backpack_grunt_roll, vr_worn_backpack_knight_roll, vr_worn_backpack_dknight_roll, 0.f, false, 0.f},
-    // clang-format on
+// Collected by VR_RetiredCvar for just one execution, including a config that needs no upgrade.
+struct ConfigMigration
+{
+    // 190: vr_struggle_classes retired for the monster groups' Struggle settings: the value of its line in the config just
+    // executed (VR_RetiredCvar keeps it), moved into the groups by mgroups::migrateStruggleClasses if it was custom.
+    za::String struggleClasses;
+    bool       struggleSeen = false;
+    // 203: Gun Model Pitch (vr_gunmodelpitch, retired 2026-11-02) moved into Hand Pitch: its line's value in the config
+    // just executed (VR_RetiredCvar keeps it; its default 7 when there is none).
+    float gunModelPitch = weapons::gunModelPitchBase;
+    // 227: r_scale (Ironwail's, removed by flatscale): its line's value in the config just executed (VR_RetiredCvar
+    // keeps it; 0 when there is none).
+    float          renderScale = 0.f;
+    RetiredPackFit packFits[7] = {
+        // clang-format off
+        {"vr_worn_backpack_x", vr_worn_backpack_grunt_x, vr_worn_backpack_knight_x, vr_worn_backpack_dknight_x, 0.f, false, 0.f},
+        {"vr_worn_backpack_y", vr_worn_backpack_grunt_y, vr_worn_backpack_knight_y, vr_worn_backpack_dknight_y, 0.f, false, 0.f},
+        {"vr_worn_backpack_z", vr_worn_backpack_grunt_z, vr_worn_backpack_knight_z, vr_worn_backpack_dknight_z, 6.f, false, 0.f},
+        {"vr_worn_backpack_scale", vr_worn_backpack_grunt_scale, vr_worn_backpack_knight_scale, vr_worn_backpack_dknight_scale, 0.f, false, 0.f},
+        {"vr_worn_backpack_pitch", vr_worn_backpack_grunt_pitch, vr_worn_backpack_knight_pitch, vr_worn_backpack_dknight_pitch, 0.f, false, 0.f},
+        {"vr_worn_backpack_yaw", vr_worn_backpack_grunt_yaw, vr_worn_backpack_knight_yaw, vr_worn_backpack_dknight_yaw, 0.f, false, 0.f},
+        {"vr_worn_backpack_roll", vr_worn_backpack_grunt_roll, vr_worn_backpack_knight_roll, vr_worn_backpack_dknight_roll, 0.f, false, 0.f},
+        // clang-format on
+    };
+
+    void clear()
+    {
+        struggleSeen = false;
+        struggleClasses.clear();
+        gunModelPitch = weapons::gunModelPitchBase;
+        renderScale   = 0.f;
+        for (auto& fit : packFits)
+            fit.seen = false;
+    }
 };
+mem::Process<ConfigMigration> migration;
 
 // Defaults changed after the last full configs (configVersion 217, 1.0.x and every 1.1 beta), with each one's value
 // then. defaultChanges is frozen at 218 because a sparse config's line is the player's choice; but a full config holds
@@ -694,6 +709,7 @@ struct WrittenValue
 // as they were: the next close finds the same settings changed and writes again.
 struct ConfigTrack
 {
+    bool        menuWasOpen{};
     bool        on = false;
     za::String  gamedir;
     SettingsMap file; // the archived settings in the config, as read or written
@@ -960,6 +976,7 @@ void migrateConfig_f()
     // (the version it was saved with: migrateConfig moves it on)
     const bool sparse = Cmd_Argc() == 1 && static_cast<int>(vr_cfg_version.value) >= sparseConfigVersion;
     migrateConfig();
+    migration.clear();
     const char* path = va("%s/%s", com_gamedir, CONFIG_NAME);
     trackConfig(path);
     if (sparse)
@@ -1011,11 +1028,10 @@ void migrateConfig()
             }
         }
     }
-    if (from < 190 && retiredStruggleSeen)
+    if (from < 190 && migration.struggleSeen)
     {
-        mgroups::migrateStruggleClasses(retiredStruggleClasses.cStr()); // (a custom list into the groups' Struggle)
+        mgroups::migrateStruggleClasses(migration.struggleClasses.cStr()); // (a custom list into the groups' Struggle)
     }
-    retiredStruggleSeen = false;
     props::takeShippedSlots(from); // (the held objects' slots shipped since: 183 AD's health vial)
     // (after the slots: a shipped slot's rows meet its own model's values, not those of a model that had taken it)
     for (const NamedDefaultChange& c : namedDefaultChanges)
@@ -1056,17 +1072,16 @@ void migrateConfig()
         const int poses = agpose::dropShippedEqual();
         Con_DPrintf("VR: armed grunts: %d pose keys equal to the new defaults dropped\n", poses);
     }
-    if (from < 203 && retiredGunModelPitch != weapons::gunModelPitchBase)
+    if (from < 203 && migration.gunModelPitch != weapons::gunModelPitchBase)
     {
         // configVersion 203: Gun Model Pitch lost its menu row (Hand Pitch turns both hands, the guns and the aim
         // together, as it did). What it was past 7 goes into both hands' pitch, subtracted (measured with vr_aim_check: Gun Model
         // Pitch +10 aims where vr_gunangle/vr_offhandpitch -10 do; Hand Pitch adds to both, a higher one aims lower).
-        const float extra = retiredGunModelPitch - weapons::gunModelPitchBase;
+        const float extra = migration.gunModelPitch - weapons::gunModelPitchBase;
         Cvar_SetValueQuick(&vr_gunangle, vr_gunangle.value - extra);
         Cvar_SetValueQuick(&vr_offhandpitch, vr_offhandpitch.value - extra);
-        Con_DPrintf("VR: Gun Model Pitch %g moved into Hand Pitch (-%g)\n", retiredGunModelPitch, extra);
+        Con_DPrintf("VR: Gun Model Pitch %g moved into Hand Pitch (-%g)\n", migration.gunModelPitch, extra);
     }
-    retiredGunModelPitch = weapons::gunModelPitchBase;
     if (from < 205 && sameValue(vr_heat_haze_half.string, "1"))
     {
         // configVersion 205: Heat Haze Detail full size by default, as High and Ultra set it; the presets below High
@@ -1101,7 +1116,7 @@ void migrateConfig()
     }
     if (from < 221)
     {
-        for (RetiredPackFit& r : retiredPackFits)
+        for (RetiredPackFit& r : migration.packFits)
         {
             if (r.seen)
             {
@@ -1151,7 +1166,7 @@ void migrateConfig()
     }
     if (from < 227)
     {
-        const int n = static_cast<int>(retiredRScale);
+        const int n = static_cast<int>(migration.renderScale);
         if (n >= 2)
         {
             Cvar_SetValueQuick(&vr_flat_render_scale, za::max(1.f / static_cast<float>(n), 0.25f));
@@ -1159,7 +1174,6 @@ void migrateConfig()
             Con_DPrintf("VR: r_scale %d: now vr_flat_render_scale %g with Nearest upscaling\n", n, vr_flat_render_scale.value);
         }
     }
-    retiredRScale = 0.f;
     // (229: nothing left to set: vr_holster_mode is gone (quickslotrm), its config line dropped quietly by
     // retiredCvars; the holsters are the one weapon mode.)
     Cvar_SetValueQuick(&vr_cfg_version, static_cast<float>(configVersion));
@@ -1169,7 +1183,14 @@ void migrateConfig()
 // ones compiled in. "vr_default name value" sets a cvar and makes the value its default, so resets
 // and presets return to it; the saved config still wins, as it's executed after.
 // The engine cvars' own defaults, before vr_default replaced them.
-ankerl::unordered_dense::map<za::String, za::String> engineDefaults;
+struct CvarRegistry
+{
+    ankerl::unordered_dense::map<za::String, za::String> engineDefaults;
+    za::Vector<cvars::detail::KindRow>                   kinds;
+    bool                                                 kindsBuilt{};
+    cvars::Override*                                     newestOverride{};
+};
+mem::Process<CvarRegistry> registry;
 
 void default_f()
 {
@@ -1193,7 +1214,7 @@ void default_f()
     if (ZA_STRNCMP(var->name, "vr_", 3) != 0)
     {
         // The engine's own default, for vr_savedefaults (vr_ cvars have compiledDefaults).
-        engineDefaults.try_emplace(var->name, var->default_string ? var->default_string : "");
+        registry.engineDefaults.try_emplace(var->name, var->default_string ? var->default_string : "");
     }
     Cvar_Set(var->name, Cmd_Argv(2));
     Z_Free(const_cast<char*>(var->default_string));
@@ -1234,16 +1255,14 @@ const KindBits kindBitsAll[] = {
 }
 
 // (built at start: the rows with a kind, and a row with two kinds named)
-za::Vector<cvars::detail::KindRow> kindRowsWith;
-bool                               kindRowsBuilt = false;
 
 void buildKindRows()
 {
-    if (kindRowsBuilt)
+    if (registry.kindsBuilt)
     {
         return;
     }
-    kindRowsBuilt = true;
+    registry.kindsBuilt = true;
     for (const KindBits& k : kindBitsAll)
     {
         if (k.bits == 0)
@@ -1256,7 +1275,7 @@ void buildKindRows()
             Con_Warning("vr_cvars.inc: %s has more than one kind (QVR_RULE, QVR_PREF, QVR_OWN): none taken\n", k.var->name);
             continue;
         }
-        kindRowsWith.pushBack({k.var, kind});
+        registry.kinds.pushBack({k.var, kind});
     }
 }
 
@@ -1310,8 +1329,8 @@ void saveDefaults_f()
         {
             continue;
         }
-        const auto  it  = engineDefaults.find(var->name);
-        const char* def = it != engineDefaults.end() ? it->second.cStr() : var->default_string;
+        const auto  it  = registry.engineDefaults.find(var->name);
+        const char* def = it != registry.engineDefaults.end() ? it->second.cStr() : var->default_string;
         if (def && !sameValue(var->string, def))
         {
             fprintf(f, "vr_default %s \"%s\"\n", var->name, var->string);
@@ -1472,7 +1491,7 @@ constexpr const char* retiredCvars[] = {
     // 2026-12-04 (ropephys): blades always cut ropes (no switch); an empty hand pushes a rope whenever it touches it
     "vr_rope_cut",
     "vr_rope_hand_push_speed",
-    "r_scale", // 2026-11-30 (flatscale): Ironwail's 3D view at 1/N, now vr_flat_render_scale (the migration to 227: retiredRScale)
+    "r_scale", // 2026-11-30 (flatscale): Ironwail's 3D view at 1/N, now vr_flat_render_scale (the migration to 227: migration.renderScale)
     // 2026-10-16: the props' two-handed throw window, now the tuning constant vr_throw_2h_window (0.2; no cvar to alias)
     "vr_carry_two_hands_window",
     // Removed without a line here (a beta 4 config printed "Unknown command" for them; release pass 2026-11-08):
@@ -1544,7 +1563,7 @@ constexpr const char* retiredCvars[] = {
     "vr_hipnotic_available",
     "vr_rogue_available",
     "vr_tips_seen",
-    "vr_gunmodelpitch", // (an old config's value moved into Hand Pitch by the migration to 203: retiredGunModelPitch)
+    "vr_gunmodelpitch", // (an old config's value moved into Hand Pitch by the migration to 203: migration.gunModelPitch)
     "vr_kdtrig_tackle_on", // (an old config's 0: vr_kdtrig_tackle 0)
     "vr_agrunt_fall_keep_window",
     "vr_agrunt_fall_keep_height",
@@ -1604,7 +1623,7 @@ constexpr const char* retiredCvars[] = {
     "vr_foegrab_throw_always",
     "vr_foegrab_throw_when_hurt",
     // 2026-10-23: the struggling classes' list, replaced by the monster groups' Struggle settings (vr_mgrp_<group>_struggle*;
-    // archive/ROUND22.md, "Struggle in the monster groups"); a config older than 190 has its value moved (retiredStruggleClasses).
+    // archive/ROUND22.md, "Struggle in the monster groups"); a config older than 190 has its value moved (migration.struggleClasses).
     "vr_struggle_classes",
     // 2026-10-27: the enforcer's pistols in one hand, now the Weapon Holds' Auto (vr_agrunt_hold_enforcer_*; its
     // default 1 was Auto's, it was never in his config; archive/ROUND22.md, "Armed humanoids' weapon holds").
@@ -1862,8 +1881,8 @@ extern "C" int VR_RetiredCvar(const char* name)
         {
             if (!q_strcasecmp(name, "vr_struggle_classes") && Cmd_Argc() > 1)
             {
-                qvr::retiredStruggleClasses = Cmd_Argv(1); // (its config line's value, for the migration to 190)
-                qvr::retiredStruggleSeen    = true;
+                qvr::migration.struggleClasses = Cmd_Argv(1); // (its config line's value, for the migration to 190)
+                qvr::migration.struggleSeen    = true;
             }
             if (!q_strcasecmp(name, "vr_kdtrig_tackle_on") && Cmd_Argc() > 1 && Q_atof(Cmd_Argv(1)) == 0.f &&
                 qvr::vr_cfg_version.value >= 177.f)
@@ -1871,7 +1890,7 @@ extern "C" int VR_RetiredCvar(const char* name)
                 // (Shoulder Charges turned off: now its chance 0. Before 177 off was the default, which 177 turned on.)
                 Cvar_SetQuick(&qvr::vr_kdtrig_tackle, "0");
             }
-            for (qvr::RetiredPackFit& r : qvr::retiredPackFits)
+            for (qvr::RetiredPackFit& r : qvr::migration.packFits)
             {
                 if (Cmd_Argc() > 1 && !q_strcasecmp(name, r.name))
                 {
@@ -1881,11 +1900,11 @@ extern "C" int VR_RetiredCvar(const char* name)
             }
             if (!q_strcasecmp(name, "r_scale") && Cmd_Argc() > 1)
             {
-                qvr::retiredRScale = static_cast<float>(Q_atof(Cmd_Argv(1))); // (for the migration to 227)
+                qvr::migration.renderScale = static_cast<float>(Q_atof(Cmd_Argv(1))); // (for the migration to 227)
             }
             if (!q_strcasecmp(name, "vr_gunmodelpitch") && Cmd_Argc() > 1)
             {
-                qvr::retiredGunModelPitch = static_cast<float>(Q_atof(Cmd_Argv(1))); // (for the migration to 203)
+                qvr::migration.gunModelPitch = static_cast<float>(Q_atof(Cmd_Argv(1))); // (for the migration to 203)
             }
             return 1;
         }
@@ -2202,14 +2221,9 @@ void configTrackAgain(const char* path)
     }
 }
 
-namespace
-{
-bool configMenuWasOpen = false; // configFrame: the menu or the console was open last frame
-} // namespace
-
 void configFrame(bool open)
 {
-    bool& wasOpen = configMenuWasOpen;
+    bool& wasOpen = configTrack.menuWasOpen;
     if (wasOpen && !open)
     {
         saveConfigNow();
@@ -2217,27 +2231,23 @@ void configFrame(bool open)
     wasOpen = open;
 }
 
-namespace
-{
-cvars::Override* newestOverride = nullptr; // the Overrides alive, newest first (Override::older): the main thread's
-} // namespace
 
-cvars::Override::Override(cvar_t& var, float value) : var(var), was(var.string), older(newestOverride)
+cvars::Override::Override(cvar_t& var, float value) : var(var), was(var.string), older(registry.newestOverride)
 {
-    newestOverride = this;
+    registry.newestOverride = this;
     Cvar_SetValueQuick(&var, value);
 }
 
-cvars::Override::Override(cvar_t& var, const char* value) : var(var), was(var.string), older(newestOverride)
+cvars::Override::Override(cvar_t& var, const char* value) : var(var), was(var.string), older(registry.newestOverride)
 {
-    newestOverride = this;
+    registry.newestOverride = this;
     Cvar_SetQuick(&var, value);
 }
 
 cvars::Override::~Override()
 {
     Cvar_SetQuick(&var, was.cStr());
-    Override** link = &newestOverride; // (the newest, unless one was ended out of order: za::Optional's reset)
+    Override** link = &registry.newestOverride; // (the newest, unless one was ended out of order: za::Optional's reset)
     while (*link && *link != this)
     {
         link = &(*link)->older;
@@ -2251,7 +2261,7 @@ cvars::Override::~Override()
 int cvars::Override::putBackAll()
 {
     int n = 0;
-    while (Override* o = newestOverride)
+    while (Override* o = registry.newestOverride)
     {
         Con_Printf("Host_Error: %s put back to \"%s\" (a cvars::Override the error jumped out of)\n",
                    o->var.name,
@@ -2279,14 +2289,14 @@ void cvars::Snapshot::restore()
 const cvars::detail::KindRow* cvars::detail::kindRows(int& count)
 {
     buildKindRows();
-    count = static_cast<int>(kindRowsWith.size());
-    return kindRowsWith.data();
+    count = static_cast<int>(registry.kinds.size());
+    return registry.kinds.data();
 }
 
 cvars::Kind cvars::kindOf(const cvar_t* var)
 {
     buildKindRows();
-    for (const detail::KindRow& k : kindRowsWith)
+    for (const detail::KindRow& k : registry.kinds)
     {
         if (k.var == var)
         {

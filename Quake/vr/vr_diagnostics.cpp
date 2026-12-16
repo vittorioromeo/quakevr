@@ -19,6 +19,7 @@
 //     Meta's are not looked for.
 // Off (the default), none of it runs: one branch in the GL debug callback, which is only installed with -gldebug.
 
+#include "vr_process.hpp"
 #include <stdlib.h>
 #include "cvars/vr_cvars_misc_d.hpp"
 #include "q_stdinc.h"
@@ -75,7 +76,7 @@ struct DiagnosticsState
     SRWLOCK lock = SRWLOCK_INIT; // debug_output.log is written from any thread
 #endif
 };
-DiagnosticsState diag;
+constinit mem::Process<DiagnosticsState> diag;
 // The game's own OutputDebugString (Sys_Printf: the console, in console.log already) left out of debug_output.log; a
 // wide message's narrow copy (Windows raises both) too.
 thread_local bool ownOutput  = false;
