@@ -248,7 +248,8 @@ client local vr/vr_menu_pages_vrsettings vr/vr_menubrand vr/vr_modelkeep vr/vr_m
 # Derived solely from model assets. The invalidatable lookup cache holds no player or simulation state.
 shared process vr/vr_modelmetadata
 shared stateless vr/vr_mount vr/vr_anchor_text vr/vr_mdl_rest
-client local vr/vr_monstermods vr/vr_motion_child vr/vr_music vr/vr_normalmaps vr/vr_obs vr/vr_painknock
+shared stateless vr/vr_monstermods
+client local vr/vr_motion_child vr/vr_music vr/vr_normalmaps vr/vr_obs vr/vr_painknock
 client local vr/vr_pbr vr/vr_permdecals vr/vr_posebones vr/vr_posecheck vr/vr_posemotion
 client local vr/vr_rangerhead vr/vr_reflex vr/vr_relight_bsp vr/vr_relight_glow vr/vr_relight_maps
 client local vr/vr_relight_process vr/vr_relight_tool vr/vr_relight_vis vr/vr_reloadsys vr/vr_renderdoc
@@ -317,7 +318,7 @@ shared stateless vr/vr_files vr/vr_pch vr/vr_platform_posix
 shared process vr/vr_runlogs vr/vr_brush_materials vr/vr_ladder_material
 shared stateless vr/vr_save_context vr/vr_bspx
 shared process vr/vr_ad_files vr/vr_campaign_files vr/vr_campaign_registry vr/vr_mapcatalog vr/vr_package_registry
-shared process vr/vr_fscache
+shared process vr/vr_relight_source vr/vr_fscache
 shared process vr/vr_modelcache vr/vr_fixedclock vr/vr_startup vr/vr_startlog
 shared stateless vr/vr_wav vr/vr_zancle
 client local vr/vr_armourstudio_gizmo vr/vr_armourstudio_window vr/vr_doom vr/vr_flail vr/vr_flatgrenade

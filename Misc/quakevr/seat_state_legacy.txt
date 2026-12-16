@@ -2305,7 +2305,6 @@ Quake/vr/vr_gadgetlock.cpp|@cls 2
 Quake/vr/vr_gadgetlock.cpp|@currentCtx 1
 Quake/vr/vr_gadgetlock_server.cpp|@sv 1
 Quake/vr/vr_gamedir.cpp|@cls 1
-Quake/vr/vr_gamedir.cpp|relitPath 1
 Quake/vr/vr_gameplay.cpp|@SV_Move 2
 Quake/vr/vr_gameplay.cpp|@qcvm 1
 Quake/vr/vr_gameplaypresets.cpp|@cl 1
@@ -3542,7 +3541,6 @@ Quake/vr/vr_rangerhead.cpp|placed 1
 Quake/vr/vr_rangerhead.cpp|ranger 1
 Quake/vr/vr_relight.cpp|@cl 5
 Quake/vr/vr_relight.cpp|batch 1
-Quake/vr/vr_relight.cpp|customChecks 1
 Quake/vr/vr_relight.cpp|detailText 1
 Quake/vr/vr_relight.cpp|indicatorText 1
 Quake/vr/vr_relight.cpp|mapText 1

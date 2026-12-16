@@ -40,7 +40,7 @@
 #include "vr_gfx.hpp"
 #include "vr_mem.hpp"
 #include "vr_modellight.hpp"
-#include "vr_relight.hpp"
+#include "vr_model_file.h"
 #include "vr_avatar.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_sightalign.hpp"
@@ -136,7 +136,8 @@ void campaignProbeCommand()
                campaignAt(VR_ActiveCampaign()).folder);
     if (!ZA_STRNCMP(file, "maps/", 5))
     {
-        Con_Printf("VR campaign relit: %s -> %s\n", file, VR_ModelFile(file));
+        char relit[MAX_QPATH * 2];
+        Con_Printf("VR campaign relit: %s -> %s\n", file, VR_ModelFile(file, relit));
     }
 }
 
@@ -383,48 +384,6 @@ extern "C" void VR_RegisterPackStatus()
                campaignAt(VR_ActiveCampaign()).schema,
                campaignStatus(VR_ActiveCampaign()));
     reportPackStatus();
-}
-
-// Relit maps (Misc/quakevr/relight_maps.py, vr_relit_maps): relit/<game>/maps/<map>.bsp, found
-// in any game folder (the script writes into quakevr), replaces maps/<map>.bsp when that comes
-// from <game>; its .lit sits next to it. A map relit in the game (vr_relight.cpp, vr_relight_use) is in
-// relit_custom/<game>/maps/ instead, and wins. Per game, since id1, hipnotic and rogue all have a
-// start.bsp and an end.bsp; a mod's own version of a map is left alone.
-namespace
-{
-char relitPath[MAX_QPATH * 2]; // VR_ModelFile's answer: valid until its next call (the main thread)
-} // namespace
-
-extern "C" const char* VR_ModelFile(const char* name)
-{
-    if (!qvr::vr_relit_maps.value || ZA_STRNCMP(name, "maps/", 5) != 0)
-    {
-        return name;
-    }
-
-    unsigned int pathId = 0;
-    if (!COM_FileExists(name, &pathId))
-    {
-        return name;
-    }
-    const char* folder = com_filesource;
-    if (!folder[0])
-    {
-        return name;
-    }
-
-    char game[MAX_OSPATH];
-    VR_GameFolderName(folder, game, sizeof(game));
-    char (&relit)[MAX_QPATH * 2] = relitPath;
-    // Relit in the game (vr_relight.cpp: relit_custom/<game>/maps/), over relight_maps.py's.
-    q_snprintf(relit, sizeof(relit), "relit_custom/%s/%s", game, name);
-    // (only while it was made from the map the game finds now: a stale one is moved aside, vr_relight.cpp)
-    if (qvr::vr_relight_use.value && COM_FileExists(relit, nullptr) && qvr::relight::customCurrent(game, name))
-    {
-        return relit;
-    }
-    q_snprintf(relit, sizeof(relit), "relit/%s/%s", game, name);
-    return COM_FileExists(relit, nullptr) ? relit : name;
 }
 
 // COM_SwitchGame, after Mod_ResetAll and the renderer's reload: the caches that hold models' pointers (their slots are

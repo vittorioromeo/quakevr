@@ -619,3 +619,4 @@ Quake/vr/vr_agarms.cpp|state ClientMetrics Pose timings, hash comparisons and re
 Quake/vr/vr_aglegs.cpp|aglegsState ClientMetrics Per-kind knee and lean measurements accumulate until cleared by their report.
 Quake/vr/vr_perfrec.cpp|rec Process One capture owns its output, pending events and timing ring across worlds and views.
 Quake/vr/vr_perfrec.cpp|segment Process Capture segments track the same host frames as the recording.
+Quake/vr/vr_relight_source.cpp|customChecks AssetCache Relit BSP source identity is keyed by mounted file path and timestamps for all hosts and seats.

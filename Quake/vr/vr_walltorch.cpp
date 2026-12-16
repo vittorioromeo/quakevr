@@ -75,6 +75,7 @@ extern "C" byte* VR_AdArmedModelFile(const char* name, unsigned int* path_id); /
 #include "Zancle/Base/Strcmp.hpp"
 #include "vr_api_core.h"
 #include "vr_api_fs.h"
+#include "vr_model_file.h"
 #include "vr_api_proto.h"
 #include "cmd.h"
 
@@ -531,7 +532,8 @@ extern "C" byte* VR_LoadModelFile(const char* name, unsigned int* path_id)
     {
         return made;
     }
-    return COM_LoadMallocFile(VR_ModelFile(name), path_id);
+    char relit[MAX_QPATH * 2];
+    return COM_LoadMallocFile(VR_ModelFile(name, relit), path_id);
 }
 
 // Mod_LoadModel: the file of a model made from another's, or NULL. progs/vrtorch.mdl: ours with the wall torch's skin

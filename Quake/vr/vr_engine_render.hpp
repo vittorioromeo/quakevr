@@ -24,7 +24,7 @@ extern "C"
     int       Mod_KnownCount(void);  // gl_model.c
     qmodel_t* Mod_KnownModel(int i); // gl_model.c: the i-th known model, NULL past them (vr_modelwatch.cpp)
     int       Mod_KnownMax(void);    // gl_model.c
-    qboolean  Mod_CheckFullbrights(byte* pixels, int count); // gl_model.c (vr_modelload.cpp)
+    qboolean  Mod_CheckFullbrights(byte* pixels, int count); // gl_model_view.c (vr_modelload.cpp)
     int       TexMgr_Count(void);                            // gl_texmgr.c
     int       TexMgr_Max(void);                              // gl_texmgr.c
     unsigned int TexMgr_FreeCount(void); // gl_texmgr.c: textures freed so far (a cached gltexture_t* is stale once it moves)

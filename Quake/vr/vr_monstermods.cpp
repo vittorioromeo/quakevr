@@ -29,7 +29,6 @@
 #include "console.h"
 #include "modelgen.h"
 #include "gl_model.h"
-#include "glquake.h"
 #include "vr_alloccount.h"
 #include "vr_bytes.hpp"
 #include "vr_mdlbuild.hpp"

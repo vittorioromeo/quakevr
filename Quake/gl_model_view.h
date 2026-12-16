@@ -9,7 +9,7 @@ typedef struct model_view_s
     void (*releaseBuffer) (qmodel_t *model);
     void (*releaseTextures) (qmodel_t *model);
     void (*translateSkins) (void);
-    void (*prefetch) (qmodel_t *model, dmiptexlump_t *textures, int count, char path[MAX_QPATH]);
+    void (*prefetch) (qmodel_t *model, dmiptexlump_t *textures, int count);
     void (*upload) (qmodel_t *model, texture_t *texture, int pixels, const char *path, size_t offset);
     void (*endPrefetch) (void);
     void (*animate) (qmodel_t *model);
@@ -22,6 +22,9 @@ typedef struct model_view_s
     void (*skinNormals) (qmodel_t *, void *, const stvert_t *, const dtriangle_t *);
     const aliashdr_t *(*beginSkins) (qmodel_t *, qmodel_t *, const aliashdr_t *);
     void (*skin) (qmodel_t *, aliashdr_t *, const aliashdr_t *, int, int, byte *, size_t);
+    int (*md3Skins) (qmodel_t *, aliashdr_t *, size_t, md3Header_t *, const texture_t *);
+    void (*md5Skins) (qmodel_t *, aliashdr_t *, const char *);
+    qboolean (*usesSkin) (const aliashdr_t *, const qmodel_t *);
 } model_view_t;
 
 extern const model_view_t gl_model_view;
