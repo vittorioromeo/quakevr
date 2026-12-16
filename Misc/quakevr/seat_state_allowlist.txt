@@ -603,7 +603,8 @@ Quake/vr/vr_admodels.cpp|sourceInfo AssetCache Diagnostic provenance of the moun
 Quake/vr/vr_adcrossbow.cpp|crossbow AssetCache Mounted sound and alias frame metadata shared by all seats.
 Quake/vr/vr_handrig_pose.cpp|rigs Process Shared loaded hand definitions and revision for the selected rig, installed together by the model loader.
 Quake/vr/vr_grasp.cpp|gripCache Cache Meshes and pure grip solutions are keyed by model, pose, rig and solver inputs. Invalidate their pointers together.
-Quake/vr/vr_handrig.cpp|rigModels Cache Shared model validation, shell counts and reload reporting belong to the hand mesh loader.
+Quake/vr/vr_handrig.cpp|rigModels Cache Shared model validation and reload reporting belong to the hand mesh loader.
+Quake/vr/vr_handrig_view.cpp|shells Cache The local glove surfaces follow retained model slots across campaign changes.
 Quake/vr/vr_reverse_geometry.cpp|geometry AssetCache Shared handle axes and pivots by model and settings generation. Clear on model reload.
 Quake/vr/vr_dazzle_test.cpp|sub TestFixture The single active studio test owns a subject and restores the edited keys.
 Quake/vr/vr_dazzle_test.cpp|test TestFixture The studio key test advances once per interactive frame.
@@ -625,3 +626,4 @@ Quake/vr/vr_keyfilter.cpp|keyboardFilter Device Single Windows keyboard hook, pe
 Quake/vr/vr_limit_hits.cpp|totals Process Engine overflow counters and once-only warnings accumulate on the main thread across all maps.
 Quake/vr/vr_limits.cpp|reportTime ClientMetrics Elapsed time between explicit local diagnostic commands across map changes.
 Quake/vr/vr_physsound_client.cpp|localSounds Device One mixer owns the impact sample handles for all views, refreshed when a map is prepared.
+Quake/vr/vr_rangerhead.cpp|ranger Process Session-latched head geometry and persistent skin pixels shared by all body builds, including server helmet fitting. Model slots are revalidated before reuse.

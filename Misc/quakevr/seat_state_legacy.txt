@@ -3518,8 +3518,6 @@ Quake/vr/vr_ragtool.cpp|@sv 12
 Quake/vr/vr_ragtool.cpp|tool 1
 Quake/vr/vr_ragtool_client.cpp|@cl 3
 Quake/vr/vr_ragtool_client.cpp|@r_refdef 1
-Quake/vr/vr_rangerhead.cpp|placed 1
-Quake/vr/vr_rangerhead.cpp|ranger 1
 Quake/vr/vr_relight.cpp|@cl 5
 Quake/vr/vr_relight.cpp|batch 1
 Quake/vr/vr_relight.cpp|detailText 1

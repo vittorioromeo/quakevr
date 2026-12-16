@@ -17,6 +17,9 @@ typedef struct model_view_s
     qboolean (*noVis) (void);
     void (*modelFlags) (qmodel_t *model);
     void (*sprite) (qmodel_t *, mspriteframe_t *, int, byte *, const byte *);
+    int (*padSkin) (int size);
+    char *(*gloveShells) (const char *, const char *);
+    int (*synthetic) (qmodel_t *);
     qmodel_t *(*skinSource) (const char *);
     void (*skinEdges) (const char *, int, int, int, const int *, int, const int *, int);
     void (*skinNormals) (qmodel_t *, void *, const stvert_t *, const dtriangle_t *);
