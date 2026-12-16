@@ -64,8 +64,6 @@ server -> client ?embedArmGapCmOf@avatar@qvr@@YAMHH@Z
 server -> client ?embedArmPastCmOf@avatar@qvr@@YAMHH@Z
 server -> client ?embedArmPastFromOf@avatar@qvr@@YAXHHAEAU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?event@highlights@qvr@@YAXPEBDM00N@Z
-server -> client ?exitBoardName@setup@qvr@@YAPEBDXZ
-server -> client ?expandPaths@menu@qvr@@YA?AVString@za@@VStringView@4@HPEAH@Z
 server -> client ?fireSpeed@burnfx@qvr@@YAMXZ
 server -> client ?fireTime@burnfx@qvr@@YAMXZ
 server -> client ?firstSeat@local@toolgun@qvr@@YA_NXZ
