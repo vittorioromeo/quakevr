@@ -170,6 +170,7 @@ struct Registry
     double             grownSlotsMs{0.0};
     int                roomFrame{-1};
     int                room{0};
+    int                occupied{0};
     za::Vector<za::U8> slotUsed;    // geomodquest: the slots taken (by index)
     za::Vector<int>    slotFreedAt; // ... the host frame each was let go in (taken again frames later)
     // The swaps' brushes prepared (Swap, by key), and the keys and staged revisions given out (a staged brush's
@@ -301,19 +302,6 @@ constexpr int slotRest = 4;
         registry.slotUsed.resize(static_cast<za::SizeT>(cap), 0);
         registry.slotFreedAt.resize(static_cast<za::SizeT>(cap), -slotRest);
     }
-    int taken = -1;
-    for (int i = 0; i < cap && i < static_cast<int>(registry.slotUsed.size()); i++)
-    {
-        taken = registry.slotUsed[static_cast<za::SizeT>(i)] ? taken : i;
-        if (taken >= 0)
-        {
-            break;
-        }
-    }
-    if (taken < 0 && here && grow())
-    {
-        return takeSlot(); // (the new slots, free)
-    }
     int resting = -1;
     for (int i = 0; i < cap; i++)
     {
@@ -327,12 +315,18 @@ constexpr int slotRest = 4;
             resting = resting < 0 ? i : resting;
             continue;
         }
+        ++registry.occupied;
         registry.slotUsed[k] = 1;
         return i;
     }
     if (resting >= 0)
     {
+        ++registry.occupied;
         registry.slotUsed[static_cast<za::SizeT>(resting)] = 1;
+    }
+    else if (here && grow())
+    {
+        return takeSlot();
     }
     return resting;
 }
@@ -341,6 +335,7 @@ void freeSlot(int slot)
 {
     if (slot >= 0 && slot < static_cast<int>(registry.slotUsed.size()))
     {
+        registry.occupied -= registry.slotUsed[static_cast<za::SizeT>(slot)];
         registry.slotUsed[static_cast<za::SizeT>(slot)]    = 0;
         registry.slotFreedAt[static_cast<za::SizeT>(slot)] = host_framecount;
     }
@@ -3550,6 +3545,7 @@ void reset()
     liveBrushes.staged.clear();
     registry.stagedKeys.clear();
     registry.slotUsed.clear();
+    registry.occupied = 0;
     registry.slotFreedAt.clear();
     registry.wantSlots = 0; // (geomodcap: the next map's load starts small again)
     registry.grown     = 0;
@@ -3691,13 +3687,8 @@ void finishUpload()
     // frame (a slot it needed: its pieces' work and the rebuild in one frame)
     if (reserveHere())
     {
-        int used = 0;
-        for (const za::U8 u : registry.slotUsed)
-        {
-            used += u ? 1 : 0;
-        }
         const int have = R_RuntimeBrushReserve()->slots;
-        if (have > 0 && used * 4 >= have * 3 && have < maxSlots())
+        if (have > 0 && registry.occupied * 4 >= have * 3 && have < maxSlots())
         {
             (void)grow();
         }

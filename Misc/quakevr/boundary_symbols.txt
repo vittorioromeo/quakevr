@@ -9,7 +9,6 @@ server -> client ?armPart@agarms@qvr@@YA_NPEBUqmodel_s@@HHAEAPEBV?$Vector@H@za@@
 server -> client ?armedMesh@drawnpose@qvr@@YA_NHAEAV?$Vector@U?$vec@$02M$0A@@glm@@@za@@PEAV34@PEAI@Z
 server -> client ?armedMeshView@drawnpose@qvr@@YA_NHAEAPEBU?$vec@$02M$0A@@glm@@0AEA_KAEAI@Z
 server -> client ?armsInTurn@hosted@armrun@qvr@@YA_NH@Z
-server -> client ?augment@brushbake@qvr@@YA_NPEBE_KAEAV?$Vector@E@za@@AEAVString@4@33AEBUOptions@12@@Z
 server -> client ?bend@admelee@qvr@@YA?AU?$vec@$01M$0A@@glm@@HM@Z
 server -> client ?bladeWoundAge@bloodstream@qvr@@YAMH@Z
 server -> client ?bone@drawnpose@qvr@@YA?AW4Source@12@HHAEAURigid@rigpose@2@AEAM@Z

@@ -14,8 +14,15 @@
 
 #pragma once
 
-#include "vr_brushlight.hpp"
-#include "vr_brushes.hpp"
+namespace qvr::brushes
+{
+struct Brush;
+}
+namespace qvr::brushlight
+{
+struct Map;
+struct Texels;
+} // namespace qvr::brushlight
 #include "Zancle/Base/SizeT.hpp"
 
 #include "Zancle/Container/Vector.hpp"
