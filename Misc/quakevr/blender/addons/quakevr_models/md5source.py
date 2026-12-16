@@ -60,7 +60,7 @@ def contents(folder, model):
         lo = f.lower()
         if not lo.startswith(model.lower() + ("." if lo.endswith(".md5mesh") else "_")) or "_norm" in lo:
             continue
-        if not lo.endswith((".md5mesh", ".lmp", ".tga")) or lo.endswith("_skinmask.tga"):
+        if not lo.endswith((".md5mesh", ".lmp", "_00.png")):
             continue
         with open(os.path.join(folder, f), "rb") as fh:
             data = fh.read()
@@ -128,10 +128,9 @@ def export(context, blend, out, report):
     else:
         from . import body_blender as BB
         from . import md5body
-        from . import qpal
         try:
             BB.export_body(context, ob, path, report)
-        except (BB.BodyError, md5body.Md5Error, qpal.TgaError, OSError, ValueError) as e:
+        except (BB.BodyError, md5body.Md5Error, OSError, ValueError) as e:
             raise Md5SourceError(str(e))
     if contents(folder, model) == unchanged:
         report({'INFO'}, "the mesh and the skins are as they were: the normal maps kept")

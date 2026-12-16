@@ -39,7 +39,6 @@ from . import md5source
 from . import mdl
 from . import mdl_blender as MB
 from . import normal_blender as NB
-from . import qpal
 from . import texflow
 
 REPORT_TEXT = "Quake VR export report"
@@ -217,7 +216,7 @@ class QVR_OT_import_body(bpy.types.Operator, ImportHelper):
             ob = active_model(context, BB.KIND)
             if ob is not None:
                 NB.show(ob, NB.map_for(os.path.dirname(self.filepath), "body", int(self.skin)))
-        except (md5body.Md5Error, BB.BodyError, qpal.TgaError, OSError) as e:
+        except (md5body.Md5Error, BB.BodyError, OSError, ValueError) as e:
             self.report({'ERROR'}, str(e))
             return {'CANCELLED'}
         return {'FINISHED'}
@@ -259,7 +258,7 @@ class QVR_OT_export_body(bpy.types.Operator, ExportHelper):
         try:
             BB.export_body(context, ob, self.filepath, self.report, self.write_skin, self.carry, self.quantize,
                            self.builds)
-        except (BB.BodyError, md5body.Md5Error, qpal.TgaError, OSError, ValueError) as e:
+        except (BB.BodyError, md5body.Md5Error, OSError, ValueError) as e:
             self.report({'ERROR'}, str(e))
             return {'CANCELLED'}
         if self.bake_normals:

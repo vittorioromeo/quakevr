@@ -849,7 +849,6 @@ LEATHER = [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]  # the olive vest
 CLOTH = [96, 97, 98, 99, 100, 101, 102, 103, 104]            # the red-brown trousers
 BROWN = [0, 175, 174, 173, 114, 172, 171, 170]               # dark leather: belt, boots, bracers
 METAL = [2, 4, 6, 8, 10, 12]                                 # buckles, rivets
-LACE = [25, 27, 29, 30, 31]
 
 # The armour's colours (progs/armor.mdl's skins 0-2): green, yellow, red, dark to light.
 ARMOR_RAMPS = {
@@ -948,7 +947,7 @@ def head_texel(bu, bv, d, s, t):
 
 
 def vest_texel(bu, bv, d, s, t):
-    """The torso block without armour: the top of the trousers, the belt, the quilted vest, the collar."""
+    """The torso block without armour: the top of the trousers, the belt, the pullover vest, the collar."""
     front = around(bu, 0.0)
     if bv < 0.1:
         return trousers_texel(bu, bv * 0.2, d, s, t, top=True)
@@ -967,34 +966,67 @@ def vest_texel(bu, bv, d, s, t):
         return pick(BROWN, 0.4 + 0.2 * (bv - 0.1) / 0.1 + 0.12 * (vnoise(s * 80, t * 40, 7) - 0.5), d)
     if bv > 0.9:  # the collar, rolled: lit along its top
         return pick(BROWN, 0.75 if bv > 0.95 else 0.45 if bv > 0.92 else 0.2, d)
-    # Quilted: vertical channels, lit in their middles, stitched between; horizontal stitch rows.
-    ch = (bu * 18.0) % 1.0
-    x = 0.4 + 0.14 * math.sin(math.pi * ch)
-    if ch < 0.05 or ch > 0.95:
-        x = 0.22
-    row = (bv - 0.2) % 0.1
-    if row < 0.012:
-        x = min(x, 0.2) if int(bu * 200) % 2 == 0 else x - 0.1
-    elif row < 0.03:
-        x -= 0.08                                                    # the padding pinched under the stitch row
-    x += 0.1 * (vnoise(s * 40, t * 40, 8) - 0.5)
-    # Shadows where the vest meets the belt, the collar and the arms.
-    if bv < 0.25:
-        x -= 0.25 * (0.25 - bv) / 0.05
-    if bv > 0.85:
-        x -= 0.2 * (bv - 0.85) / 0.05
-    if bv > 0.7 and (around(bu, 0.25) < 0.06 or around(bu, 0.75) < 0.06):
-        x -= 0.18 * (bv - 0.7) / 0.2
-    if front < 0.02:  # the lacing down the front: crossing laces over a dark slit
-        k = (bv * 45) % 1.0
-        if abs(front / 0.02 - k) < 0.22 or abs(front / 0.02 - (1 - k)) < 0.22:
-            return pick(LACE, 0.3 + 0.5 * (1 - k), d)
-        return LEATHER[0]
-    if around(bu, 0.25) < 0.008 or around(bu, 0.75) < 0.008:  # side seams
-        return LEATHER[1]
-    if front > 0.3 and abs(bv - 0.8) < 0.008:  # the back's yoke
-        return LEATHER[2]
-    return pick(LEATHER, x, d)
+    # A pullover with a dipped throat and a loose hem. The UV seam runs down
+    # the sternum, so measure folds around the ring instead of shading each half.
+    bu = min(1., max(0., bu))
+    front = min(bu, 1. - bu)
+    x = min(front, .5 - front)
+    back = front > .25
+
+    def ridge(a, width):
+        return math.exp(-(a / width) ** 2)
+
+    # Use a 240 by 120 grid for the cloth grain so the elongated atlas keeps chunky texels.
+    u = (min(239, int(bu * 240)) + .5) / 240
+    v = (int(bv * 120) + .5) / 120
+    grain = h01(round(u * 240) % 240, round(v * 120), 4)
+    wear = .12 * (vnoise(u * 74, v * 50, 5) - .5) + .075 * (grain - .5)
+    trim = (0, 174, 173, 172, 171, 170)  # stay outside the shirt and trouser dye ramps
+    neck = .915 - (.055 if back else .125) * max(0., 1 - (x / .104)**2)
+    hem = .234 + .064 * ridge(x, .12)
+    if v < hem - .01 or v > neck + .01:
+        # Ribbed, dark brown undershirt visible above the belt and at the neck.
+        shade = .25 + .16 * (int(u * 112) % 2) - .18 * ridge(v - hem, .025)
+        return pick(trim, shade + wear, d)
+    if v > neck - .012:
+        return pick(trim, .58 if v < neck else .12, d)
+
+    side = .25 - x
+    armhole = side - .125 * math.sqrt(max(0., (v - .51) / .39))
+    if armhole < .008:
+        if armhole < -.016:
+            return pick(trim, .25 + .22 * ridge(armhole + .04, .02) + wear, d)
+        return pick(trim, .68 if -.011 < armhole < -.004 else .08, d)
+
+    # Painted light on the shoulders, with a shadow under the arm openings.
+    shade = .49 + .19 * (v - .5) - .34 * (x / .25) ** 2 + wear
+    shade += .10 * ridge(x - .084, .065) * ridge(v - .79, .12)
+    shade -= .24 * ridge(armhole, .035)
+    shade += .10 * ridge(v - neck + .033, .018)
+    shade += .11 * ridge(v - hem - .034, .023) - .31 * ridge(v - hem, .015)
+    # Broad creases pulled from the armholes, fading out towards the sides.
+    def fold(y, width):
+        return ridge(v - y - width * 1.4, width * 1.65) * .63 - ridge(v - y, width)
+
+    if back:
+        shade += .18 * fold(.66 - .8*x, .032) + .12 * fold(.40 + .5*x, .024)
+        shade -= .10 * ridge(x, .042)
+    else:
+        shade += .26 * fold(.50 + .026*ridge(x, .037) - .52*x, .024)
+        shade += .16 * fold(.436 - .56*x, .015) * ridge(x - .062, .069)
+        shade += .15 * fold(.57 + .48*x, .018) * ridge(x, .08)
+        shade += .10 * ridge(x - .044, .044) * ridge(v - .38, .08)
+        # Two short weathered hide tabs across a shallow notch.
+        if x < .022 and v > .617 + 8*x:
+            shade -= .38
+        for y in (.655, .74):
+            dy = v - y + .009 * ridge(x, .025)
+            shade += .23 * fold(y + .23*x, .014) * ridge(x, .063)
+            if x < .031 and abs(dy) < .020:
+                if abs(dy) > .013 or x > .026:
+                    return trim[1]
+                return pick(trim, .56 + dy * 16 + wear, d)
+    return pick(LEATHER, shade, grain)
 
 
 def armor_texel(bu, bv, armor, d, s, t):
