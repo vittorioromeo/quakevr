@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "fbf5d894b48521c0")
+#pragma detect_mismatch("qvr_tunables_table", "44c39268a1330d02")
 #endif
 
 namespace qvr
@@ -47,7 +47,7 @@ inline constexpr Tunable vr_flashlight_high_yaw{"vr_flashlight_high_yaw", "0", t
 inline constexpr Tunable vr_flashlight_high_roll{"vr_flashlight_high_roll", "0", tunableValue("0")};
 inline constexpr Tunable vr_flashlight_mount_preview{"vr_flashlight_mount_preview", "0", tunableValue("0")};
 #else
-extern Tunable tunables[3787]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3793]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_flashlight_brightness = tunables[303];
 inline constexpr Tunable& vr_flashlight_range = tunables[304];
 inline constexpr Tunable& vr_flashlight_beam = tunables[305];

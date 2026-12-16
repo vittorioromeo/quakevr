@@ -4137,7 +4137,7 @@ Quake/vr/vr_toolsync_test.cpp|@cl 2
 Quake/vr/vr_toolsync_test.cpp|@cl_entities 5
 Quake/vr/vr_torso.cpp|est 1
 Quake/vr/vr_touch.cpp|touchState 1
-Quake/vr/vr_trace.cpp|@cl 26
+Quake/vr/vr_trace.cpp|@cl 25
 Quake/vr/vr_trace.cpp|@cl_entities 3
 Quake/vr/vr_trace.cpp|@cls 1
 Quake/vr/vr_trace.cpp|@currentCtx 2

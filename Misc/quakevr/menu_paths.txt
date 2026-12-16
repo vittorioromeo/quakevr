@@ -6667,6 +6667,12 @@ vr_climb_water_leniency|2|Tunables|Water: Extra Grab Reach|Advanced Settings > D
 vr_climb_water_min_height|2|Tunables|Water: Lowest Ledge|Advanced Settings > Debug > Tunables > Water: Lowest Ledge
 vr_climb_water_grab_time|2|Tunables|Water: Grab Window|Advanced Settings > Debug > Tunables > Water: Grab Window
 vr_climbpush_water_high|2|Tunables|Push: Water Edge Over Eyes|Advanced Settings > Debug > Tunables > Push: Water Edge Over Eyes
+vr_flat_chest_holster_x|2|Tunables|Flat Chest Holsters: Forward|Advanced Settings > Debug > Tunables > Flat Chest Holsters: Forward
+vr_flat_chest_holster_y|2|Tunables|Flat Chest Holsters: Outward|Advanced Settings > Debug > Tunables > Flat Chest Holsters: Outward
+vr_flat_chest_holster_z|2|Tunables|Flat Chest Holsters: Up|Advanced Settings > Debug > Tunables > Flat Chest Holsters: Up
+vr_flat_chest_holster_pitch|2|Tunables|Flat Chest Holsters: Pitch|Advanced Settings > Debug > Tunables > Flat Chest Holsters: Pitch
+vr_flat_chest_holster_yaw|2|Tunables|Flat Chest Holsters: Yaw|Advanced Settings > Debug > Tunables > Flat Chest Holsters: Yaw
+vr_flat_chest_holster_roll|2|Tunables|Flat Chest Holsters: Roll|Advanced Settings > Debug > Tunables > Flat Chest Holsters: Roll
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -11222,6 +11228,7 @@ vr_flat_visor_boot_seq|1|Visor HUD Look|Visor Boot Sequence|Advanced Settings > 
 @page|1|Third-Person Camera||Advanced Settings > Movement > Locomotion > Third-Person Camera
 vr_flat_tp|1|Third-Person Camera|Third-Person Camera|Advanced Settings > Movement > Locomotion > Third-Person Camera > Third-Person Camera
 |1|Third-Person Camera|Toggle Now|Advanced Settings > Movement > Locomotion > Third-Person Camera > Toggle Now
+vr_flat_tp_shoulder_holsters|1|Third-Person Camera|Always Show Shoulder Holsters|Advanced Settings > Movement > Locomotion > Third-Person Camera > Always Show Shoulder Holsters
 vr_flat_tp_back|1|Third-Person Camera|Distance Behind|Advanced Settings > Movement > Locomotion > Third-Person Camera > Distance Behind
 vr_flat_tp_right|1|Third-Person Camera|Shoulder Offset|Advanced Settings > Movement > Locomotion > Third-Person Camera > Shoulder Offset
 vr_flat_tp_up|1|Third-Person Camera|Height Above Eyes|Advanced Settings > Movement > Locomotion > Third-Person Camera > Height Above Eyes

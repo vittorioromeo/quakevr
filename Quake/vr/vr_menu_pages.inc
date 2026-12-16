@@ -205,6 +205,7 @@
         row(opt::vr_flat_tp),
         action("Toggle Now", [] { Cbuf_AddText("vr_flat_tp_toggle\n"); })
             .help("The third-person camera on or off now (vr_flat_tp_toggle: bind it to a key to switch while playing)."),
+        row(opt::vr_flat_tp_shoulder_holsters),
         header("Where It Stands"),
         row(opt::vr_flat_tp_back),
         row(opt::vr_flat_tp_right),

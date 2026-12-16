@@ -4228,3 +4228,11 @@ QVR_TUNABLE(vr_climb_water_leniency, "8") // cm: in water a grab reaches this mu
 QVR_TUNABLE(vr_climb_water_min_height, "18") // units: afloat in water, a ledge's top need only be this high over the feet to be taken (a bank level with the water is 27 to 34 over a swimmer's feet; on land: vr_climb_min_height, 30)
 QVR_TUNABLE(vr_climb_water_grab_time, "1.5") // s: afloat in water, a grip pressed at no hold keeps looking for one this long while it stays pressed (a hand pulled down to a pool's edge takes it as it comes; in the air: vr_climb_air_grab_time)
 QVR_TUNABLE(vr_climbpush_water_high, "20") // units: in water (waist deep or more) the top may be this much further over the eyes (a pool's edge over a swimmer's head)
+
+// Additional chest holster placement in flat play.
+QVR_TUNABLE(vr_flat_chest_holster_x, "0")
+QVR_TUNABLE(vr_flat_chest_holster_y, "0")
+QVR_TUNABLE(vr_flat_chest_holster_z, "0")
+QVR_TUNABLE(vr_flat_chest_holster_pitch, "0")
+QVR_TUNABLE(vr_flat_chest_holster_yaw, "0")
+QVR_TUNABLE(vr_flat_chest_holster_roll, "0")

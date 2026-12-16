@@ -158,10 +158,16 @@ namespace
 // (seatedShift) on top.
 [[nodiscard]] glm::vec3 crouchShift(const hands::State& s, int holster, float w)
 {
-    const glm::vec3 seatedMove = seatedShift(s, holster);
+    glm::vec3 baseMove = seatedShift(s, holster);
+    if ((holster == LeftUpper || holster == RightUpper) && flatplay::active())
+    {
+        baseMove += inBodyFacing(s,
+                                 holster,
+                                 {vr_flat_chest_holster_x.value, vr_flat_chest_holster_y.value, vr_flat_chest_holster_z.value});
+    }
     if (w == 0.f)
     {
-        return seatedMove;
+        return baseMove;
     }
     glm::vec3 v;
     switch (holster)
@@ -182,7 +188,7 @@ namespace
             v = {vr_ammo_pouch_crouch_x.value, vr_ammo_pouch_crouch_y.value, vr_ammo_pouch_crouch_z.value};
             break;
     }
-    return inBodyFacing(s, holster, v) * w + seatedMove;
+    return inBodyFacing(s, holster, v) * w + baseMove;
 }
 
 [[nodiscard]] float threshold(Holster holster)

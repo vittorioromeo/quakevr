@@ -892,12 +892,12 @@ int ownAdded[MAX_SPLITSEATS] = {}; // seat-shared: by seat, its view entities ad
     }
     return (hide & 4) &&
            (&ve == &entities().body || &ve == &entities().shoulder || among(entities().plate) ||
-            among(entities().fuelTank) || among(entities().pauldron) || among(entities().pauldronArm) ||
-            among(entities().holster) || among(entities().holsterSlot) || among(entities().holsterButton) ||
-            &ve == &entities().pouch || &ve == &entities().ammoPouch || among(entities().ammoPouchItem) ||
-            among(entities().holsterMag) || among(entities().holsterWell) || among(entities().holsterSsgFrame) ||
-            among(entities().holsterSsgBarrels) || among(entities().rvHolsterFrame) ||
-            among(entities().rvHolsterCrane) || among(entities().rvHolsterCyl) ||
+            among(entities().gearMount) || among(entities().fuelTank) || among(entities().pauldron) ||
+            among(entities().pauldronArm) || among(entities().holster) || among(entities().holsterSlot) ||
+            among(entities().holsterButton) || &ve == &entities().pouch || &ve == &entities().ammoPouch ||
+            among(entities().ammoPouchItem) || among(entities().holsterMag) || among(entities().holsterWell) ||
+            among(entities().holsterSsgFrame) || among(entities().holsterSsgBarrels) ||
+            among(entities().rvHolsterFrame) || among(entities().rvHolsterCrane) || among(entities().rvHolsterCyl) ||
             (&ve >= &entities().rvHolsterShell[0][0] && &ve < &entities().rvHolsterShell[0][0] + HolsterCount * 6));
 }
 
@@ -952,6 +952,19 @@ view::ViewEntity& addClone(const view::ViewEntity& ve, const glm::mat4& mirror)
 }
 
 } // namespace view_detail
+
+// Mounts stay at the belt pose even when the item is in a hand. Model axes match the
+// existing anchors: X out of the torso and Z from the base of the lighter or tail of the lamp.
+static constexpr const char* gearMountModels[] = {"progs/vrstrap_lamp.mdl", "progs/vrstrap_lighter.mdl"};
+
+void magholster::gearMount(Gear gear, const glm::vec3& anchor, const glm::vec3& outward, const glm::vec3& axis, float scale)
+{
+    const int       i     = static_cast<int>(gear);
+    auto&           mount = entities().gearMount[i];
+    const glm::vec3 a     = hands::anglesFromVectors(outward, axis);
+    place(mount, view::viewModel(gearMountModels[i]), anchor, {-a.x, a.y, a.z}, 0, false);
+    mount.ent.scale = static_cast<byte>(ENTSCALE_ENCODE(scale));
+}
 
 qmodel_t* view::viewModel(const char* name)
 {
@@ -1014,7 +1027,12 @@ void view::prepareModels()
     // VR or not: the view's own entities are set up and drawn whenever the map is Quake VR's (hands::update, and
     // VR_SetupViewEntities), flat mode (vr_enabled 0) too; it skipped them, and its first frame loaded them (90 ms, their
     // md5 replacements too). As the view setup asks for them (setupBody and its pauldrons, setupHolsters, setupGadget, the hands, the buttons).
-    za::Vector<const char*> names{handrig::modelName(), "progs/vrgadget.mdl", "progs/vrgadget_strap.mdl", "progs/wpnbutton.mdl"};
+    za::Vector<const char*> names{handrig::modelName(),
+                                  "progs/vrgadget.mdl",
+                                  "progs/vrgadget_strap.mdl",
+                                  "progs/wpnbutton.mdl",
+                                  gearMountModels[0],
+                                  gearMountModels[1]};
     if (qvr::body::mode() >= 1)
     {
         const int build = avatar::bodyBuild();
@@ -1848,6 +1866,10 @@ struct HolsterPose
         case LeftUpper:
         case RightUpper:
             return glm::vec3{vr_upper_holster_pitch.value, vr_upper_holster_yaw.value, vr_upper_holster_roll.value} +
+                   (flatplay::active() ? glm::vec3{vr_flat_chest_holster_pitch.value,
+                                                   vr_flat_chest_holster_yaw.value,
+                                                   vr_flat_chest_holster_roll.value}
+                                       : glm::vec3{0.f}) +
                    glm::vec3{vr_upper_holster_crouch_pitch.value,
                              vr_upper_holster_crouch_yaw.value,
                              vr_upper_holster_crouch_roll.value} *
@@ -2300,7 +2322,8 @@ void idleAttachments(
         const cvar_t& drawPair   = kind == weapons::HolsterKind::Shoulder ? vr_holster_weapons_draw_shoulder
                                    : kind == weapons::HolsterKind::Upper  ? vr_holster_weapons_draw_upper
                                                                           : vr_holster_weapons_draw_hip;
-        const bool    pairHidden = drawPair.value == 0.f;
+        const bool    pairHidden = drawPair.value == 0.f &&
+                                   !(shoulder && vr_flat_tp_shoulder_holsters.value && flattp::away());
         if (isHandModel(model) || ((deadHidden || pairHidden) && !previewHere && !posedHere))
         {
             model = nullptr;
@@ -5358,7 +5381,7 @@ int drawGroup(const entity_t* e)
         QVR_DRAW_RANGE(holsterFrontButton, VR_DRAW_HOLSTERED), QVR_DRAW_RANGE(worldFrontButton, VR_DRAW_LYING),
         QVR_DRAW_RANGE(body, VR_DRAW_BODY), QVR_DRAW_RANGE(plate, VR_DRAW_BODY), QVR_DRAW_RANGE(pauldron, VR_DRAW_BODY), QVR_DRAW_RANGE(pauldronArm, VR_DRAW_BODY), QVR_DRAW_RANGE(shoulder, VR_DRAW_BODY),
         QVR_DRAW_RANGE(gadget, VR_DRAW_WORN), QVR_DRAW_RANGE(gadgetStrap, VR_DRAW_WORN), QVR_DRAW_RANGE(flashlight, VR_DRAW_WORN),
-        QVR_DRAW_RANGE(lighter, VR_DRAW_WORN),
+        QVR_DRAW_RANGE(lighter, VR_DRAW_WORN), QVR_DRAW_RANGE(gearMount, VR_DRAW_WORN),
         QVR_DRAW_RANGE(fuelTank, VR_DRAW_WORN),
         QVR_DRAW_RANGE(pouch, VR_DRAW_WORN), QVR_DRAW_RANGE(ammoPouch, VR_DRAW_WORN), QVR_DRAW_RANGE(ammoPouchItem, VR_DRAW_WORN),
         QVR_DRAW_RANGE(prlPair, VR_DRAW_HELD),
@@ -7355,6 +7378,7 @@ extern "C" void VR_SetupViewEntities()
     }
     {
         QVR_PROFILE("view gear");
+        entities().gearMount[0].visible = entities().gearMount[1].visible = false;
         flashlight::setupView(s, entities().flashlight);
         lighter::update(s);
         lighterpose::setupView(s, entities().lighter);
@@ -7697,8 +7721,8 @@ extern "C" void VR_SetupViewEntities()
             QVR_PROFILE("rubble");
             rubble::frame(); // a crater's rubble: thrown, settling, fading (vr_rubble.cpp)
         }
-        geomodnet::addToScene();   // a remote client's own carved world's pieces (vr_geomod_net.cpp)
-        geomodwater::addToScene(); // the floods' surfaces (vr_geomod_water.cpp)
+        geomodnet::addToScene(); // a remote client's own carved world's pieces (vr_geomod_net.cpp)
+        geomodwater::addToScene(ctx.client().worldmodel != nullptr); // the floods' surfaces (vr_geomod_water.cpp)
         fireparticles::frame();
         flamewobble::frame(); // flames stirred by a fast hand (vr_flamewobble.cpp)
         bloodstream::frame(); // blood pouring from bullet holes (vr_bloodstream.cpp), the monsters and ragdolls posed

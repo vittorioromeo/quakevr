@@ -999,10 +999,8 @@ namespace
 {
 struct GearChain
 {
-    glm::mat4 mount{1.f};
-    int       mountedFrame{-1};
-    Slot      slot;
-    int       updated{-1}, built{-1};
+    Slot slot;
+    int  updated{-1}, built{-1};
 };
 struct GearChains
 {
@@ -1028,52 +1026,6 @@ coil::Cord& gearCord(Gear gear)
 {
     return chain(gear).slot.cords[Tether];
 }
-void gearMount(Gear gear, const glm::vec3& anchor, const glm::vec3& outward, const glm::vec3& axis, float scale)
-{
-    auto& g        = chain(gear);
-    g.mountedFrame = host_framecount;
-    g.mount        = glm::mat4{glm::vec4{outward * scale, 0.f},
-                               glm::vec4{glm::cross(axis, outward) * scale, 0.f},
-                               glm::vec4{axis * scale, 0.f},
-                               glm::vec4{anchor, 1.f}};
-}
-
-// Open spring clip with a leather backing, steel jaws and brass studs. The tether exits between the jaws.
-static void drawMount(Gear gear, const glm::mat4& model)
-{
-    gfx::Vertex verts[36 * 8];
-    za::SizeT   count = 0;
-    const auto  box   = [&](glm::vec3 centre, glm::vec3 half, glm::vec3 colour)
-    {
-        for (int face = 0; face < 6; ++face)
-        {
-            const int   axis  = face / 2;
-            const float sign  = face % 2 ? 1.f : -1.f;
-            const float shade = axis == 0 && sign > 0 ? 1.f : (axis == 1 ? .65f : .8f);
-            for (int corner : {0, 1, 3, 0, 3, 2})
-            {
-                glm::vec3 p{};
-                p[axis]           = sign;
-                p[(axis + 1) % 3] = (corner & 1 ? 1.f : -1.f) * sign;
-                p[(axis + 2) % 3] = corner & 2 ? 1.f : -1.f;
-                verts[count++]    = {centre + p * half, {}, glm::vec4{colour * shade, 1.f}};
-            }
-        }
-    };
-    const bool      lamp = gear == Gear::Lamp;
-    const float     w = lamp ? 1.06f : .84f, d = lamp ? .96f : .40f;
-    const glm::vec3 iron{.28f, .24f, .21f};
-    box({-d - .10f, 0, .53f}, {.16f, w + .24f, 1.04f}, {.23f, .115f, .06f});
-    box({0, 0, -.12f}, {d + .10f, w + .15f, .12f}, iron);
-    for (float side : {-1.f, 1.f})
-    {
-        box({0, side * (w + .08f), .56f}, {d + .08f, .11f, .66f}, iron);
-        box({d + .08f, side * (w - .12f), .56f}, {.10f, .26f, .66f}, iron * .7f);
-        box({d + .19f, side * (w - .12f), .56f}, {.04f, .11f, .12f}, {.68f, .44f, .18f});
-    }
-    gfx::draw({verts, count}, gfx::sceneViewProjection() * model, {.depthWrite = true});
-}
-
 void gearChain(Gear gear, const hands::State& s, const glm::vec3& home, const glm::vec3& end, bool loose)
 {
     auto& g = chain(gear);
@@ -1286,8 +1238,6 @@ void drawOpaque()
     for (auto gear : {Gear::Lamp, Gear::Lighter})
     {
         auto& g = chain(gear);
-        if (g.mountedFrame == host_framecount)
-            drawMount(gear, g.mount);
         if (g.updated == host_framecount)
         {
             drawSlot(g.slot, g.built != host_framecount, 1.f);

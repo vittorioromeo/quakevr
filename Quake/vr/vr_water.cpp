@@ -382,8 +382,14 @@ void buildVolume(qmodel_t* m)
                 hash);
 }
 
-int     volumeGeneration = -1; // the map's (worldGeneration) the volume was built for (ensureVolume)
-za::U32 volumeFloodGen   = ~0u;
+// All seats sample the same caustics texture. A map reload can reuse the same model and name.
+struct VolumeGeneration
+{
+    int     map{-1};
+    za::U32 floods{~0u};
+    bool    operator==(const VolumeGeneration&) const = default;
+};
+VolumeGeneration volumeGeneration{};
 
 void ensureVolume()
 {
@@ -392,16 +398,11 @@ void ensureVolume()
     {
         return;
     }
-    int&          generation = volumeGeneration;
-    const za::U32 fgen       = geomodwater::meshGeneration();
-    if (m != volumeModel || ZA_STRCMP(m->name, volumeName) != 0 ||
-        generation !=
-            worldGeneration() || // the same model can hold another map: a map name loaded again (vr_relit_maps switched)
-        volumeFloodGen != fgen)
+    const VolumeGeneration current{worldGeneration(), geomodwater::meshGeneration()};
+    if (m != volumeModel || ZA_STRCMP(m->name, volumeName) != 0 || volumeGeneration != current)
     {
         buildVolume(m);
-        generation     = worldGeneration();
-        volumeFloodGen = fgen;
+        volumeGeneration = current;
     }
 }
 
@@ -1298,7 +1299,12 @@ void gatherFaces(MeshBuild& b)
             area += za::fabs(twice) * 0.5;
             f.group = groupFor(b, static_cast<int>(t->type), f.normal[2], f.poly[0].z, static_cast<int>(faces.size()));
         }
-        faceOfSurface[static_cast<za::SizeT>(i)] = static_cast<int>(faces.size());
+        // Drained surfaces remain lighting templates, but makeFaces omits them. They have
+        // no mesh face for findLeaves to attach visibility to (possibly no faces remain).
+        if (!f.suppressed)
+        {
+            faceOfSurface[static_cast<za::SizeT>(i)] = static_cast<int>(faces.size());
+        }
         faces.pushBack(ZA_MOVE(f));
     }
 }
