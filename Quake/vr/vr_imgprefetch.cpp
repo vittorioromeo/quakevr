@@ -40,7 +40,7 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
-#include "Zancle/Container/AnkerlUnorderedDense.hpp"
+#include "vr_name_hash.hpp"
 #include "cvars/vr_cvars_misc_t.hpp"
 #include "vr_extmaps.hpp"
 #include "vr_api_runtime.h"
@@ -85,28 +85,12 @@ za::SizeT                           next   = 0; // the items before it are all c
 bool                                active = false;
 
 // The map load's textures (VR_TexturePrefetchBegin to VR_TexturePrefetchEnd, main thread but the counts).
-struct NameHash
-{
-    using is_transparent = void;
-    [[nodiscard]] za::U64 operator()(za::StringView s) const
-    {
-        return ankerl::unordered_dense::hash<za::StringView>{}(s);
-    }
-};
-struct NameEqual
-{
-    using is_transparent = void;
-    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const
-    {
-        return a == b;
-    }
-};
 constexpr long long aheadBudget = 256ll << 20; // decoded pixels not yet taken, at most (the tasks stop past it)
-ankerl::unordered_dense::map<za::String, Item*, NameHash, NameEqual> batchByName;
+ankerl::unordered_dense::map<za::String, Item*, qza::NameHash, qza::NameEqual> batchByName;
 // Images read ahead and not asked for (the pack's maps of a texture its picture doesn't match): not read again this
 // session (a load that asks decodes it itself).
-ankerl::unordered_dense::set<za::String, NameHash, NameEqual> unasked;
-bool                                                          batchOpen = false;
+ankerl::unordered_dense::set<za::String, qza::NameHash, qza::NameEqual> unasked;
+bool                                                                    batchOpen = false;
 int                   batchTasks = 0; // the tasks wanted (the pool's workers, up to 8)
 za::Atomic<long long> aheadBytes{0};  // the batch's pixels decoded and not taken
 za::Atomic<int>       liveTasks{0};

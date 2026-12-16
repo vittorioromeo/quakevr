@@ -1578,9 +1578,6 @@ Quake/vr/vr_brushes.cpp|registry 1
 Quake/vr/vr_brushes.cpp|saveState 1
 Quake/vr/vr_brushes.cpp|serverWorldReset 1
 Quake/vr/vr_brushes_diag.cpp|@SV_Move 1
-Quake/vr/vr_brushes_model.cpp|emptyBuilt 1
-Quake/vr/vr_brushes_model.cpp|emptyClipnode 1
-Quake/vr/vr_brushes_model.cpp|emptyPlane 1
 Quake/vr/vr_brushlight.cpp|@cl 2
 Quake/vr/vr_brushlight.cpp|@sv 5
 Quake/vr/vr_brushlight.cpp|bakes 1
@@ -2977,11 +2974,6 @@ Quake/vr/vr_ledge_debug.cpp|@currentCtx 1
 Quake/vr/vr_ledge_debug.cpp|drawScratch 1
 Quake/vr/vr_ledge_debug_server.cpp|@qcvm 2
 Quake/vr/vr_ledge_debug_server.cpp|@sv 4
-Quake/vr/vr_ledges.cpp|cache 1
-Quake/vr/vr_ledges.cpp|dropped 1
-Quake/vr/vr_ledges.cpp|forgotten 1
-Quake/vr/vr_ledges.cpp|lastSerial 1
-Quake/vr/vr_ledges.cpp|worldClips 1
 Quake/vr/vr_legsweep.cpp|@qcvm 12
 Quake/vr/vr_legsweep.cpp|@sv 4
 Quake/vr/vr_legsweep.cpp|measureCache 1
@@ -5551,7 +5543,6 @@ reviewed:Quake/vr/vr_geomod_water.cpp|costFull 1
 reviewed:Quake/vr/vr_geomod_water.cpp|costLog 1
 reviewed:Quake/vr/vr_geomod_water.cpp|floodsOff 1
 reviewed:Quake/vr/vr_geomoddoors.cpp|state 1
-reviewed:Quake/vr/vr_geomoddoors_frac.cpp|cache 1
 reviewed:Quake/vr/vr_geomoddoors_test.cpp|carry 1
 reviewed:Quake/vr/vr_geomodents_test.cpp|edgeFrac 1
 reviewed:Quake/vr/vr_geomodents_test.cpp|edgeNum 1

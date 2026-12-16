@@ -1,3 +1,4 @@
+#include "vr_replicated_map.hpp"
 #include "vr_map_resources.hpp"
 // vr_geomoddoors_frac.cpp -- a door's pieces when it breaks (geomoddoors2): see vr_geomoddoors_frac.hpp.
 
@@ -429,7 +430,16 @@ struct Cached
     Recipe r;
     Region region;
 };
-za::Vector<Cached> cache; // seat-shared: the server's last break (a remote client makes its own)
+struct Fragments
+{
+    za::Vector<Cached> pieces;
+};
+void                                           forgetFragments();
+mem::ReplicatedMap<Fragments, forgetFragments> fragments{"door regions", "door regions replica"};
+void                                           forgetFragments()
+{
+    fragments.pieces.clear();
+}
 
 // A surface's texture (its texinfo's number in the model's list, the world's; null: none).
 [[nodiscard]] const texture_t* texOf(const qmodel_t* m, const msurface_t& s)
@@ -557,13 +567,14 @@ void putf(za::Vector<byte>& out, float v)
     const qmodel_t* door = doorModel(r.sub);
     Region          region;
     bool            found = false;
-    for (Cached& c : cache)
+    for (Cached& c : fragments.pieces)
     {
-        if (!found && sameRecipe(c.r, r))
+        if (sameRecipe(c.r, r))
         {
             region = ZA_MOVE(c.region); // (made by children() this frame: taken)
             c.r    = Recipe{};
             found  = true;
+            break;
         }
     }
     if (!door || (!found && !regionOf(r, door, region)))
@@ -913,7 +924,7 @@ bool info(const Recipe& r, Info& out)
 
 int children(const Recipe& parent, int n, Info* out, bool* ok)
 {
-    cache.clear();
+    forgetFragments();
     const qmodel_t*   door = doorModel(parent.sub);
     Region            region;
     za::Vector<Part>  parts;
@@ -940,7 +951,7 @@ int children(const Recipe& parent, int n, Info* out, bool* ok)
         if (ok[i])
         {
             fill(c.region, door, out[i]);
-            cache.pushBack(ZA_MOVE(c));
+            fragments.pieces.pushBack(ZA_MOVE(c));
             made++;
         }
     }

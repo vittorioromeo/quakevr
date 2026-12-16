@@ -340,7 +340,8 @@ client local vr/vr_meleeroom
 server authoritative vr/vr_meleeroom_server
 server authoritative vr/vr_box3d_props vr/vr_geomod_vis_server vr/vr_hull vr/vr_rigid
 shared process vr/vr_worldcells_registry
-shared replicated vr/vr_brushes_model vr/vr_geomoddoors_frac vr/vr_worldcells
+shared process vr/vr_brushes_model
+shared replicated vr/vr_geomoddoors_frac vr/vr_worldcells
 shared process vr/vr_props
 shared process vr/vr_weapons
 client local vr/vr_brushlight vr/vr_worldrelight
@@ -494,7 +495,7 @@ client local vr/vr_explosiondebris
 server authoritative vr/vr_explosiondebris_server
 client local vr/vr_dirparryviz
 server authoritative vr/vr_dirparryviz_server
-shared replicated vr/vr_ledges
+shared process vr/vr_ledges
 server authoritative vr/vr_ledge_debug_server
 client local vr/vr_ledge_debug
 server authoritative vr/vr_ladders

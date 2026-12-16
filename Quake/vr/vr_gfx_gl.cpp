@@ -43,7 +43,7 @@
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strlen.hpp"
-#include "Zancle/Container/AnkerlUnorderedDense.hpp"
+#include "vr_name_hash.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -1729,23 +1729,7 @@ void bindWindow()
 }
 
 // By name; looked up by a const char* without making a za::String of it (a transparent hash).
-struct NameHash
-{
-    using is_transparent = void;
-    [[nodiscard]] za::U64 operator()(za::StringView s) const
-    {
-        return ankerl::unordered_dense::hash<za::StringView>{}(s);
-    }
-};
-struct NameEqual
-{
-    using is_transparent = void;
-    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const
-    {
-        return a == b;
-    }
-};
-ankerl::unordered_dense::map<za::String, qpic_t*, NameHash, NameEqual> pics;
+ankerl::unordered_dense::map<za::String, qpic_t*, qza::NameHash, qza::NameEqual> pics;
 
 [[nodiscard]] qpic_t* picNamed(const char* name)
 {

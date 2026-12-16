@@ -18,7 +18,7 @@
 #include "vr_slottable.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
-#include "Zancle/Container/AnkerlUnorderedDense.hpp"
+#include "vr_name_hash.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
@@ -56,29 +56,13 @@ constexpr Entry entries[monsterValueCount] = {
 constexpr const char* dataPath = "data/monsters.txt";
 
 // Looked up by a lowered name without making a za::String of it (findStandIn: the lunges' QC, every few frames).
-struct NameHash
-{
-    using is_transparent = void;
-    [[nodiscard]] za::SizeT operator()(za::StringView s) const
-    {
-        return ankerl::unordered_dense::hash<za::StringView>{}(s);
-    }
-};
-struct NameEqual
-{
-    using is_transparent = void;
-    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const
-    {
-        return a == b;
-    }
-};
 struct Settings
 {
     za::Array<za::String, monsterValueCount> texts;      // each value's text now
     za::Array<za::String, monsterValueCount> defaults;   // ... and monsters.txt's
     za::Vector<const char*>                  classnames; // monsters.txt's blocks' names, in vr_monsterdata.inc's order
     za::Vector<const char*>                  keyNames;   // ... and its keys
-    ankerl::unordered_dense::map<za::String, int, NameHash, NameEqual> byName; // a value's index by its old cvar name
+    ankerl::unordered_dense::map<za::String, int, qza::NameHash, qza::NameEqual> byName; // a value's index by its old cvar name
 
     unsigned masses{};
 };

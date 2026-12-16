@@ -33,7 +33,7 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
-#include "Zancle/Container/AnkerlUnorderedDense.hpp"
+#include "vr_name_hash.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
@@ -69,22 +69,6 @@ constexpr int settingsVersion = 68;
 
 // Model name -> slot (-1: none), and model -> slot, found again whenever a vr_prop_id_NN changes. By name: looked up
 // by a model's name without making a za::String of it (a transparent hash).
-struct NameHash
-{
-    using is_transparent = void;
-    [[nodiscard]] za::SizeT operator()(za::StringView s) const
-    {
-        return ankerl::unordered_dense::hash<za::StringView>{}(s);
-    }
-};
-struct NameEqual
-{
-    using is_transparent = void;
-    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const
-    {
-        return a == b;
-    }
-};
 // Which of the models drawn at their own sizes a model is (ownScale): Quake's grenades, the rocket and the nails in
 // flight.
 enum class Own : za::U8
@@ -150,8 +134,8 @@ mem::Process<PropSettings> store;
 // can then refer to a different file.
 struct ModelSlots
 {
-    ankerl::unordered_dense::map<za::String, int, NameHash, NameEqual> slotCache;
-    ankerl::unordered_dense::map<const qmodel_t*, int>                 modelSlotCache;
+    ankerl::unordered_dense::map<za::String, int, qza::NameHash, qza::NameEqual> slotCache;
+    ankerl::unordered_dense::map<const qmodel_t*, int>                           modelSlotCache;
 
     auto members()
     {

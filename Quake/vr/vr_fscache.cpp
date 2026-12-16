@@ -40,7 +40,7 @@
 #include "Zancle/Concurrency/AtomicMutex.hpp"
 #include "Zancle/Concurrency/LockGuard.hpp"
 #include "Zancle/Concurrency/Thread.hpp"
-#include "Zancle/Container/AnkerlUnorderedDense.hpp"
+#include "vr_name_hash.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
@@ -56,23 +56,7 @@ za::Atomic<bool> fscacheEnabled{false};
 za::Atomic<bool> forgetAsked{false}; // VR_FileCacheForget from another thread
 za::ThreadId     owner; // the main thread: VR_FileCacheEnable's first caller (VR_TimeStart, before any other thread)
 // By name; looked up by a view of a stack buffer (a transparent hash): no za::String made a lookup (48 K a big map's load).
-struct NameHash
-{
-    using is_transparent = void;
-    [[nodiscard]] za::U64 operator()(za::StringView s) const
-    {
-        return ankerl::unordered_dense::hash<za::StringView>{}(s);
-    }
-};
-struct NameEqual
-{
-    using is_transparent = void;
-    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const
-    {
-        return a == b;
-    }
-};
-using Names = ankerl::unordered_dense::set<za::String, NameHash, NameEqual>;
+using Names = ankerl::unordered_dense::set<za::String, qza::NameHash, qza::NameEqual>;
 
 // A directory's identity, whatever the name it is reached by (Windows: its volume's serial and file index; elsewhere
 // its device and inode).
@@ -91,7 +75,7 @@ struct Listing
     DirId id;
     bool  known{false};
 };
-ankerl::unordered_dense::map<za::String, Listing, NameHash, NameEqual> dirs; // by its name as looked up (folded)
+ankerl::unordered_dense::map<za::String, Listing, qza::NameHash, qza::NameEqual> dirs; // by its name as looked up (folded)
 
 // The names COM_FindFile found in no search path while loading (as asked: a pak's names are case-sensitive), not
 // looked for again until the window ends (PROFILE_20261016 B4: a warm AD load asks 4800 names 28000 times, most of

@@ -1,3 +1,4 @@
+#include "vr_process.hpp"
 #include "vr_ladder_material.hpp"
 #include "vr_map_resources.hpp"
 // vr_brushes_model.cpp -- the brush model (vr_brushes.cpp): polygons from a brush's planes, and the Quake brush model
@@ -963,9 +964,13 @@ void merge(const za::Vector<const Built*>& parts, Built& out)
 }
 
 // The empty model (a name whose brush is gone, or a save's: nothing solid, nothing drawn). Never freed.
-Built       emptyBuilt;
-mclipnode_t emptyClipnode{0, {CONTENTS_EMPTY, CONTENTS_EMPTY}};
-mplane_t    emptyPlane{{0.f, 0.f, 1.f}, 0.f, PLANE_Z, 0, {0, 0}};
+struct EmptyModel
+{
+    Built       emptyBuilt;
+    mclipnode_t emptyClipnode{0, {CONTENTS_EMPTY, CONTENTS_EMPTY}};
+    mplane_t    emptyPlane{{0.f, 0.f, 1.f}, 0.f, PLANE_Z, 0, {0, 0}};
+};
+mem::Process<EmptyModel> fallback;
 
 // The qmodel_t made to show `b` (null: empty). Its slot's fields (texofs, firstcmd, vbo_firstvert) are the upload's.
 void apply(qmodel_t* mod, Built* b, int sortId)
@@ -978,7 +983,7 @@ void apply(qmodel_t* mod, Built* b, int sortId)
     mod->flags            = 0;
     mod->sortkey          = static_cast<za::U32>((0x8000 + sortId) & MODSORT_MODELMASK) << MODSORT_FRAMEBITS;
     const bool empty      = !b || b->surfaces.empty();
-    Built&     d          = empty ? emptyBuilt : *b;
+    Built&     d          = empty ? fallback.emptyBuilt : *b;
     for (int i = 0; i < 3; i++)
     {
         mod->mins[i] = mod->clipmins[i] = d.mins[i];
@@ -1002,7 +1007,7 @@ void apply(qmodel_t* mod, Built* b, int sortId)
     mod->numsubmodels      = 0;
     mod->submodels         = nullptr;
     mod->numplanes         = static_cast<int>(d.planes.size());
-    mod->planes            = d.planes.empty() ? &emptyPlane : d.planes.data();
+    mod->planes            = d.planes.empty() ? &fallback.emptyPlane : d.planes.data();
     mod->numleafs          = 1;
     mod->leafs             = d.leafs;
     mod->numvertexes       = static_cast<int>(d.vertexes.size());
@@ -1018,7 +1023,7 @@ void apply(qmodel_t* mod, Built* b, int sortId)
     mod->numsurfedges      = static_cast<int>(d.surfedges.size());
     mod->surfedges         = d.surfedges.data();
     mod->numclipnodes      = static_cast<int>(d.clipnodes[0].size());
-    mod->clipnodes         = d.clipnodes[0].empty() ? &emptyClipnode : d.clipnodes[0].data();
+    mod->clipnodes         = d.clipnodes[0].empty() ? &fallback.emptyClipnode : d.clipnodes[0].data();
     mod->nummarksurfaces   = 0;
     mod->marksurfaces      = nullptr;
     for (int h = 0; h < MAX_MAP_HULLS; h++)
@@ -1026,10 +1031,10 @@ void apply(qmodel_t* mod, Built* b, int sortId)
         hull_t&                        hull  = mod->hulls[h];
         const int                      src   = h < 3 ? h : 0;
         const za::Vector<mclipnode_t>& nodes = d.clipnodes[src];
-        hull.clipnodes                       = nodes.empty() ? &emptyClipnode : const_cast<mclipnode_t*>(nodes.data());
-        hull.planes                          = mod->planes;
-        hull.firstclipnode                   = nodes.empty() ? CONTENTS_EMPTY : 0;
-        hull.lastclipnode                    = nodes.empty() ? 0 : static_cast<int>(nodes.size()) - 1;
+        hull.clipnodes     = nodes.empty() ? &fallback.emptyClipnode : const_cast<mclipnode_t*>(nodes.data());
+        hull.planes        = mod->planes;
+        hull.firstclipnode = nodes.empty() ? CONTENTS_EMPTY : 0;
+        hull.lastclipnode  = nodes.empty() ? 0 : static_cast<int>(nodes.size()) - 1;
         for (int i = 0; i < 3; i++)
         {
             hull.clip_mins[i] = world && h > 0 && h < 3 ? world->hulls[h].clip_mins[i] : 0.f;
