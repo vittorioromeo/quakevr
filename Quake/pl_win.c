@@ -27,7 +27,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "strl_fn.h"
 #include "common.h"
 #include "zone.h"
-#include "vid.h"
 #include "keys.h"
 #include "SDL_stdinc.h"
 #include "SDL_version.h"
@@ -48,7 +47,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 static HICON icon;
 static HICON icon_small; // QVR
 
-void PL_SetWindowIcon (void)
+void PL_SetWindowIcon (struct SDL_Window *window) // QVR: no dependency on the video backend
 {
 	HINSTANCE handle;
 	SDL_SysWMinfo wminfo;
@@ -68,7 +67,7 @@ void PL_SetWindowIcon (void)
 
 	SDL_VERSION(&wminfo.version);
 
-	if (SDL_GetWindowWMInfo((SDL_Window*) VID_GetWindow(), &wminfo) != SDL_TRUE)
+	if (SDL_GetWindowWMInfo(window /* QVR: supplied by the caller */, &wminfo) != SDL_TRUE)
 		return;	/* wrong SDL version */
 
 	hwnd = wminfo.info.win.window;

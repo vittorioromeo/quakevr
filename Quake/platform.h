@@ -29,7 +29,8 @@ extern "C" {
 #endif
 
 /* platform dependent way to set the window icon */
-void PL_SetWindowIcon(void);
+struct SDL_Window; // QVR: supplied by the video backend
+void PL_SetWindowIcon(struct SDL_Window *window); // QVR
 
 /* platform dependent cleanup */
 void PL_VID_Shutdown (void);

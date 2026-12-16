@@ -22,44 +22,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "q_defs.h" // QVR: (includes rounds) was quakedef.h, q_stdinc.h, arch_def.h, net_sys.h
 #include "net_defs.h"
 
-#include "net_dgrm.h"
-#include "net_loop.h"
-
-net_driver_t net_drivers[] =
-{
-	{	"Loopback",
-		false,
-		Loop_Init,
-		Loop_Listen,
-		Loop_SearchForHosts,
-		Loop_Connect,
-		Loop_CheckNewConnections,
-		Loop_GetMessage,
-		Loop_SendMessage,
-		Loop_SendUnreliableMessage,
-		Loop_CanSendMessage,
-		Loop_CanSendUnreliableMessage,
-		Loop_Close,
-		Loop_Shutdown
-	},
-
-	{	"Datagram",
-		false,
-		Datagram_Init,
-		Datagram_Listen,
-		Datagram_SearchForHosts,
-		Datagram_Connect,
-		Datagram_CheckNewConnections,
-		Datagram_GetMessage,
-		Datagram_SendMessage,
-		Datagram_SendUnreliableMessage,
-		Datagram_CanSendMessage,
-		Datagram_CanSendUnreliableMessage,
-		Datagram_Close,
-		Datagram_Shutdown
-	}
-};
-
+// QVR: NET_Init installs the available transports. Slot 0 is reserved for loopback.
+net_driver_t net_drivers[2];
 const int net_numdrivers = Q_COUNTOF(net_drivers);
 
 

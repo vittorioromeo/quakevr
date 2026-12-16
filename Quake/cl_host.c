@@ -28,6 +28,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "cmd.h"
 #include "host.h"
 #include "host_local.h"
+#include "net_loop.h"
 #include "console.h"
 #include "keys.h"
 #include "client.h"
@@ -478,6 +479,7 @@ static void ConnectMap (const char *parms)
 
 const host_local_t cl_host = {
 	.models = &gl_model_view,
+	.loopback = &loop_driver,
 	.initCommands = RegisterCommands,
 	.resetDemos = Host_Resetdemos,
 	.confirmQuit = ConfirmQuit,

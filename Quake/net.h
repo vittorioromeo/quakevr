@@ -61,7 +61,8 @@ void NET_RestoreMessage (void); // QVR: net_message back on its own buffer, empt
 extern	int		net_activeconnections;
 
 
-void	NET_Init (void);
+struct net_driver_s; // QVR: optional loopback transport
+void	NET_Init (const struct net_driver_s *loopback); // QVR
 void	NET_Shutdown (void);
 
 const char	*NET_RoomCode (void); // QVR BEGIN: (B23) this host's room code ("": none; net_dgrm.c)

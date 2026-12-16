@@ -2183,7 +2183,7 @@ void	VID_Init (void)
 	VR_GLStep ("vsync (VID_ApplyVSync)"); // QVR
 	VID_ApplyVSync ();
 
-	PL_SetWindowIcon();
+	PL_SetWindowIcon(draw_context); // QVR: pass the window directly
 
 	GL_Init ();
 	VR_GLStep ("GL state (GL_SetupState)"); // QVR
