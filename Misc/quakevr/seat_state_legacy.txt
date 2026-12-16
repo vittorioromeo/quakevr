@@ -2479,7 +2479,7 @@ Quake/vr/vr_geomod_sender.cpp|@loop:for(inti=0;i<n;++i) 2
 Quake/vr/vr_geomod_sender.cpp|@sv 7
 Quake/vr/vr_geomod_test.cpp|@SV_Move 1
 Quake/vr/vr_geomod_test.cpp|@qcvm 9
-Quake/vr/vr_geomod_test.cpp|@sv 19
+Quake/vr/vr_geomod_test.cpp|@sv 16
 Quake/vr/vr_geomod_vis_server.cpp|@sv 1
 Quake/vr/vr_geomod_water_client.cpp|@cl_numvisedicts 2
 Quake/vr/vr_geomod_water_client.cpp|@cl_visedicts 1

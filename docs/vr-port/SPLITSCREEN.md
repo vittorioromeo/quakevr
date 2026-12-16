@@ -273,6 +273,17 @@ per engine instance such as the host clock and mounted model caches. Both statel
 modules exclude player and replicated storage. The seat-state check still reviews each global.
 Policy checks cannot implement network transport or prove that a new field reaches a peer.
 
+A test that requires a live local view and a server together may declare the `interactive` policy.
+Keep its normal client or server side. CMake accepts this policy only for VR units ending in
+`_test` or `_test_view`. Register these commands together in the interactive section of
+`vr_main.cpp`. Dedicated builds omit their objects and registrations. Keep standalone server
+tests and all production code on their usual policies.
+
+Use `mem::ReplicatedMap` for derived data that follows the host world or a remote replica.
+A local signon preserves the hosted map. A thread-local buffer follows its worker even across
+seats, so clear scratch between uses and record each name and reason in
+`Misc/quakevr/seat_state_allowlist.txt`.
+
 Movement prediction and simulation share `vr_pmove.cpp`. It receives world queries through the body callbacks
 and uses the flag constants in `q_edict_flags.h`. Neither engine state header is available there.
 Use `ClientWorld` to clear shared map effects when the primary client resets. A secondary signon must clear

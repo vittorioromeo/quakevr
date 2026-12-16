@@ -141,7 +141,4 @@ private:
     Stats                  st;
 };
 
-// vr_geomodaudio_test (vr_audiocarve_test.cpp; Misc/quakevr/geomodaudio_test.sh).
-void carveTest_f();
-
 } // namespace qvr::audio

@@ -37,11 +37,9 @@ void water_f()
 }
 } // namespace
 
-void registerTestCommands(); // vr_geomodwater_test.cpp
 void registerCommands()
 {
     Cmd_AddCommand("vr_geomod_water", water_f);
-    registerTestCommands();
 }
 
 void serverFrame()

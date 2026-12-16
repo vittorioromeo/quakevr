@@ -212,7 +212,7 @@ server authoritative vr/vr_box3d_crush vr/vr_box3d_diag_piles vr/vr_box3d_diag_p
 server authoritative vr/vr_box3d_ledgebreak vr/vr_box3d_portaltest vr/vr_box3d_presstest vr/vr_box3d_ragparts
 server authoritative vr/vr_box3d_standing vr/vr_box3d_struggle vr/vr_box3d_wornpack vr/vr_brushes_diag
 server authoritative vr/vr_burn_server vr/vr_closequarters vr/vr_edictindex vr/vr_foegrab_diag
-server authoritative vr/vr_geomoddoors_test vr/vr_geomodledge_test vr/vr_geomodprotect_test vr/vr_hull_diag
+server authoritative vr/vr_geomodledge_test vr/vr_geomodprotect_test vr/vr_hull_diag
 server authoritative vr/vr_hull_holes vr/vr_lighter_server vr/vr_limbmodel vr/vr_mgroups vr/vr_navshaft
 server authoritative vr/vr_restocktest vr/vr_runsetup vr/vr_server vr/vr_spawnspread vr/vr_svtickprof
 server authoritative vr/vr_unstick
@@ -272,7 +272,7 @@ client local vr/vr_amb_motes vr/vr_amb_shafts vr/vr_ambient vr/vr_avatar_plankte
 client local vr/vr_bloodprints vr/vr_bodyblood vr/vr_climbdrawn vr/vr_crosshair vr/vr_drillfx vr/vr_drillsound
 client local vr/vr_dynamite_fx vr/vr_grasssound vr/vr_gunsfx vr/vr_haze vr/vr_modellight vr/vr_rope
 client local vr/vr_shadows vr/vr_shock vr/vr_sightalign vr/vr_water vr/vr_window
-server authoritative vr/vr_box3d vr/vr_carveislands_test vr/vr_crates vr/vr_deform vr/vr_geomodwater_test
+server authoritative vr/vr_box3d vr/vr_carveislands_test vr/vr_crates vr/vr_deform
 server authoritative vr/vr_ledgeshow vr/vr_nav vr/vr_physics_water vr/vr_propthink
 client local vr/vr_angvel vr/vr_rig2_reach vr/vr_skinedge vr/vr_texmips
 shared predicted vr/vr_pmove
@@ -318,8 +318,7 @@ shared process vr/vr_profile_systems vr/vr_profile
 server authoritative vr/vr_profile_server
 client local vr/vr_ragdoll_diag vr/vr_seatmenupad_test vr/vr_seatopts_test vr/vr_splithotplug_test
 client local vr/vr_splitshadow_test vr/vr_splitupscale_test vr/vr_textweaks vr/vr_view vr/vr_vrkick
-server authoritative vr/vr_geomodsmall_test vr/vr_mem_diag vr/vr_notectx_server vr/vr_rigstudio_swing vr/vr_svstatus
-server authoritative vr/vr_worldrelight_test
+server authoritative vr/vr_mem_diag vr/vr_notectx_server vr/vr_rigstudio_swing vr/vr_svstatus
 server authoritative vr/vr_poselineup_server
 client local vr/vr_burnfx_test vr/vr_ctrlicons vr/vr_deskaudio vr/vr_floorcal vr/vr_gore vr/vr_highlights
 client local vr/vr_holstersetup vr/vr_magholster vr/vr_menupause vr/vr_motion_eval vr/vr_poserec
@@ -361,13 +360,12 @@ client local vr/vr_mpdownload vr/vr_rubble vr/vr_seated vr/vr_visor
 server authoritative vr/vr_mpdownload_server vr/vr_scene_fixture vr/vr_gadgetlock_server
 client local vr/vr_menu vr/vr_menuui
 server authoritative vr/vr_menu_server
-server authoritative vr/vr_audiocarve_test vr/vr_blastcarve vr/vr_debris vr/vr_geomod vr/vr_geomoddoors
-server authoritative vr/vr_geomodents_test vr/vr_geomodphys_test vr/vr_geomodtrace_test vr/vr_geomodx_test
-client local vr/vr_carve_view vr/vr_geomoddoors_client vr/vr_geomodtrace_client_test vr/vr_carve_observations_test
+server authoritative vr/vr_blastcarve vr/vr_debris vr/vr_geomod vr/vr_geomoddoors
+client local vr/vr_carve_view vr/vr_geomoddoors_client
 client replicated vr/vr_geomod_net
 server authoritative vr/vr_geomod_sender
 shared replicated vr/vr_geomod_trace
-server authoritative vr/vr_carvesupport vr/vr_carvesupport_test
+server authoritative vr/vr_carvesupport
 client local vr/vr_seatmenu vr/vr_seatrender
 client replicated vr/vr_carvesupport_view
 server authoritative vr/vr_seat_observations
@@ -449,7 +447,6 @@ client local vr/vr_geomod_water_client
 server authoritative vr/vr_geomod_water_server
 server authoritative vr/vr_brushes
 client local vr/vr_brush_view
-server authoritative vr/vr_geomod_test
 server authoritative vr/vr_ad vr/vr_agshotmeasure vr/vr_fatigue vr/vr_portals_gates
 client local vr/vr_agshot_view vr/vr_ad_client vr/vr_fatigue_client
 client local vr/vr_toolgun_brush
@@ -464,7 +461,7 @@ server authoritative vr/vr_disarmhull
 client local vr/vr_disarmviz
 client local vr/vr_disarmhull_client
 server authoritative vr/vr_disarmviz_server
-server authoritative vr/vr_footsteps vr/vr_lightfixtures_test vr/vr_ragtest
+server authoritative vr/vr_footsteps vr/vr_ragtest
 client local vr/vr_model_observations
 client local vr/vr_playersteps
 server authoritative vr/vr_playersteps_server
@@ -553,8 +550,14 @@ client local vr/vr_meleeaudit_view
 shared process vr/vr_drill
 client local vr/vr_drill_view
 server authoritative vr/vr_drill_server
-server authoritative vr/vr_drill_test
-client local vr/vr_drill_test_view
+# Listen-host tests need both simulation and presentation, including their view probes.
+server authoritative vr/vr_geomod_diag
+server interactive vr/vr_geomod_test vr/vr_geomodx_test vr/vr_geomodwater_test vr/vr_geomodsmall_test
+server interactive vr/vr_geomodents_test vr/vr_geomodtrace_test
+client interactive vr/vr_geomodtrace_client_test vr/vr_carve_observations_test
+server interactive vr/vr_geomoddoors_test vr/vr_geomodphys_test vr/vr_worldrelight_test vr/vr_lightfixtures_test
+server interactive vr/vr_carvesupport_test vr/vr_audiocarve_test vr/vr_drill_test
+client interactive vr/vr_drill_test_view
 server authoritative vr/vr_legsweep
 client local vr/vr_legsweep_profile
 client local vr/vr_flatlegsweep

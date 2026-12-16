@@ -563,7 +563,6 @@ void fixtures_f()
 void registerCommands()
 {
     Cmd_AddCommand("vr_light_fixtures", fixtures_f);
-    registerTestCommands();
 }
 
 } // namespace qvr::lightfixtures
