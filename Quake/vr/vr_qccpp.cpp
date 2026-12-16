@@ -320,7 +320,7 @@ extern "C"
         const int     iters = vm->qcpp_iters;
         vm->qcpp_iters      = 0;
         vm->trace           = false;
-        VR_TracyQC(vm->functions + fnum);
+        VR_TracyQC(vm, vm->functions, fnum);
         {
             const SvProfScope prof(SVP_COUNT + fnum);
             p->functions[fnum].fn();

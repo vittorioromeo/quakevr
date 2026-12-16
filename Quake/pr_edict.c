@@ -50,6 +50,17 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "SDL_atomic.h"
 #include "SDL_stdinc.h"
 #include "vr/vr_tracy.h"
+// QVR BEGIN: resolve builtin names on the VM side of the profiler boundary
+#ifdef QVR_TRACY
+static const char *PR_TracyBuiltin (int number)
+{
+    for (int j = 0; j < pr_numbuiltindefs; ++j)
+        if (pr_builtindefs[j].number == number)
+            return pr_builtindefs[j].name;
+    return NULL;
+}
+#endif
+// QVR END
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_progs.h"
 #include "vr/vr_api_proto.h"
@@ -2612,7 +2623,11 @@ qboolean PR_LoadProgs (const char *filename, qboolean fatal)
 	VR_OnProgsLoaded (); // QVR
 	VR_QCCpp_ProgsLoaded (); // QVR: the game code checks this progs is its image at the next call
 	PR_WarnUnboundBuiltins (); // QVR: after the VR builtins are bound
-	VR_TracyQCProgs (); // QVR: Tracy builds only; after VR_OnProgsLoaded bound the VR builtins
+// QVR BEGIN: register the loaded function table after VR_OnProgsLoaded bound the VR builtins
+#ifdef QVR_TRACY
+    VR_TracyQCProgs (qcvm, qcvm->functions, qcvm->progs->numfunctions, PR_GetString, PR_TracyBuiltin);
+#endif
+// QVR END
 	// QVR END
 
 	return true;

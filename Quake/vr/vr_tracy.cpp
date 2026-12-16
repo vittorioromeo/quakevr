@@ -871,7 +871,7 @@ struct QCEntry
 };
 struct QCTable
 {
-    const qcvm_t*       vm{};
+    const void*         vm{};
     const dfunction_t*  functions{};
     int                 count{};
     za::Vector<QCEntry> entries;
@@ -899,58 +899,55 @@ const ___tracy_source_location_data* qcLocation(const char* name, const char* ki
     qcInterned.emplace(qcKey, loc);
     return loc;
 }
-const char* qcBuiltinName(const dfunction_t& f, char (&buffer)[32])
-{
-    const char* name = PR_GetString(f.s_name);
-    if (name && *name)
-        return name;
-    for (int j = 0; j < pr_numbuiltindefs; j++)
-        if (pr_builtindefs[j].number == -f.first_statement)
-            return pr_builtindefs[j].name;
-    q_snprintf(buffer, sizeof(buffer), "builtin #%d", -f.first_statement);
-    return buffer;
-}
 } // namespace
 extern "C" void VR_TracyBeginLoc(const struct vr_tracy_loc* loc)
 {
     beginStatic(reinterpret_cast<const ___tracy_source_location_data*>(loc), true);
 }
-extern "C" void VR_TracyQCProgs()
+extern "C" void VR_TracyQCProgs(const void* vm, const void* data, int count, const char* (*lookup)(int), const char* (*builtin)(int))
 {
-    QCTable* table = nullptr;
+    const auto* functions = static_cast<const dfunction_t*>(data);
+    QCTable*    table     = nullptr;
     for (QCTable& t : qcTables)
-        if (t.vm == qcvm)
+        if (t.vm == vm)
             table = &t;
     for (QCTable& t : qcTables)
         if (!table && !t.vm)
             table = &t;
     if (!table)
         table = &qcTables[za::getArraySize(qcTables) - 1];
-    table->vm        = qcvm;
-    table->functions = qcvm->functions;
-    table->count     = qcvm->progs ? qcvm->progs->numfunctions : 0;
+    table->vm        = vm;
+    table->functions = functions;
+    table->count     = count;
     table->entries.assign(static_cast<za::SizeT>(table->count), {});
     for (int i = 0; i < table->count; i++)
     {
-        const dfunction_t& f    = qcvm->functions[i];
-        const char*        file = PR_GetString(f.s_file);
+        const dfunction_t& f    = functions[i];
+        const char*        file = lookup(f.s_file);
         if (!file)
             file = "";
         if (f.first_statement >= 0)
         {
-            const char* name  = PR_GetString(f.s_name);
+            const char* name  = lookup(f.s_name);
             table->entries[i] = {qcLocation(name && *name ? name : "?", qcFunctionKind, file), 1};
             continue;
         }
         char        buffer[32];
-        const char* name    = qcBuiltinName(f, buffer);
-        const bool  trivial = za::anyOf(qcTrivialBuiltins,
-                                        qcTrivialBuiltins + za::getArraySize(qcTrivialBuiltins),
-                                        [name](const char* b) { return ZA_STRCMP(b, name) == 0; });
-        table->entries[i]   = {qcLocation(name, qcBuiltinKind, file), trivial ? 3.f : 2.f};
+        const char* name = lookup(f.s_name);
+        if (!name || !*name)
+            name = builtin(-f.first_statement);
+        if (!name || !*name)
+        {
+            q_snprintf(buffer, sizeof(buffer), "builtin #%d", -f.first_statement);
+            name = buffer;
+        }
+        const bool trivial = za::anyOf(qcTrivialBuiltins,
+                                       qcTrivialBuiltins + za::getArraySize(qcTrivialBuiltins),
+                                       [name](const char* b) { return ZA_STRCMP(b, name) == 0; });
+        table->entries[i]  = {qcLocation(name, qcBuiltinKind, file), trivial ? 3.f : 2.f};
     }
 }
-extern "C" void VR_TracyQC(const void* function)
+extern "C" void VR_TracyQC(const void* vm, const void* functions, int i)
 {
     if (qcDepth >= 1024)
     {
@@ -960,10 +957,9 @@ extern "C" void VR_TracyQC(const void* function)
     const ___tracy_source_location_data* loc = nullptr;
     if (qcDetail.value > 0 && TracyCIsConnected)
         for (const QCTable& t : qcTables)
-            if (t.vm == qcvm)
+            if (t.vm == vm)
             {
-                const ptrdiff_t i = static_cast<const dfunction_t*>(function) - t.functions;
-                if (t.functions == qcvm->functions && i >= 0 && i < t.count && t.entries[i].level <= qcDetail.value)
+                if (t.functions == functions && i >= 0 && i < t.count && t.entries[i].level <= qcDetail.value)
                     loc = t.entries[i].loc;
                 break;
             }
