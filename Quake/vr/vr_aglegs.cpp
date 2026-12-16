@@ -1,6 +1,7 @@
 // vr_aglegs.cpp -- armed humanoids' legs posed for a crouch (vr_aglegs.hpp; archive/ROUND22.md, "Armed humanoids' legs:
 // the pickup's kneel").
 
+#include "vr_client_metrics.hpp"
 #include "q_types.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -29,9 +30,8 @@
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "vr_geom.hpp"
 #include "vr_client_scene.hpp"
-#include "vr_asset_cache.hpp"
-#include "vr_arm_models.hpp"
-#include "vr_arm_bindings.hpp"
+#include "vr_leg_skin.hpp"
+#include "vr_limb_math.hpp"
 
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -81,29 +81,7 @@ constexpr float reachShare    = 0.95f; // ... until its shoulder is within this 
 constexpr float reachRate     = 120.f; // ... changing at most so fast (degrees a second)
 constexpr float floorReach    = 8.f;   // units (the model's): a floor traced this far above or below its soles at rest
 
-struct LegRest
-{
-    int       thigh{-1}, shin{-1};
-    glm::vec3 H{0.f}, K{0.f}, A{0.f}, T{0.f}; // rest (pose 0, model units): hip, knee, ankle, toe
-    float     sole{0.f};                      // its foot's lowest (z)
-    float     L1{0.f}, L2{0.f};               // thigh (H-K), shin (K-A)
-    glm::vec3 hinge{0.f, -1.f, 0.f};          // its knee's way's normal (rest)
-    glm::vec3 fwd{1.f, 0.f, 0.f};             // its foot's way (level)
-};
-
-struct Model
-{
-    const qmodel_t*       model{nullptr};
-    bool                  ok{false};
-    LegRest               side[2];
-    int                   pelvis{-1};
-    glm::vec3             P0{0.f};   // the pelvis's pivot (rest)
-    float                 hipH{0.f}; // its hips over its soles (rest)
-    za::Vector<glm::vec4> row;       // each vertex's rest row (w set by restRow)
-    za::Vector<glm::vec3> rest;
-    za::Vector<int>       verts; // its legs' vertices
-};
-
+using namespace qvr::legskin;
 struct Ent
 {
     int             ent{0};
@@ -166,15 +144,6 @@ struct LeanStats
     float chestYaw[leanBins]{}; // ... of its chest's yaw as solved (signed the same way: the upper body kept aimed)
 };
 
-struct LegModels
-{
-    za::Vector<Model> models;
-    auto              members()
-    {
-        return mem::list(models);
-    }
-};
-mem::AssetCache<LegModels> legModels{"leg skins", mem::ModelReload};
 struct LegPoses
 {
     Ent  ents[maxEnts];
@@ -186,28 +155,13 @@ struct LegMeasurements
     Stats     stats[agpose::numKinds];
     LeanStats leanStats;
 };
-LegMeasurements aglegsState;
+mem::ClientMetrics<LegMeasurements> aglegsState;
 
 
-[[nodiscard]] glm::vec3 norm(const glm::vec3& v, const glm::vec3& fallback)
-{
-    const float l = glm::length(v);
-    return l > 1e-5f ? v / l : fallback;
-}
-
-[[nodiscard]] rigpose::Rigid compose(const rigpose::Rigid& a, const rigpose::Rigid& b)
-{
-    return rigpose::Rigid{glm::normalize(a.rot * b.rot), a.rot * b.pos + a.pos};
-}
-
-[[nodiscard]] rigpose::Rigid inverse(const rigpose::Rigid& a)
-{
-    rigpose::Rigid r;
-    r.rot = glm::inverse(a.rot);
-    r.pos = -(r.rot * a.pos);
-    return r;
-}
-
+using limbmath::compose;
+using limbmath::inverse;
+using limbmath::kneeWay;
+using limbmath::norm;
 // A frame (x along `fw`, z towards `upHint`) as a turn.
 [[nodiscard]] glm::quat frameRot(const glm::vec3& fw, const glm::vec3& upHint)
 {
@@ -222,180 +176,6 @@ LegMeasurements aglegsState;
 [[nodiscard]] glm::quat alignRot(const glm::vec3& a, const glm::vec3& b, const glm::vec3& c, const glm::vec3& d)
 {
     return glm::normalize(frameRot(c, d) * glm::inverse(frameRot(a, b)));
-}
-
-using hitreact_detail::boneNamed;
-
-// The knee's way across the hip-to-ankle line (u): towards `pole`, else forward.
-[[nodiscard]] glm::vec3 kneeWay(const glm::vec3& u, const glm::vec3& towards)
-{
-    glm::vec3 v = towards - u * glm::dot(towards, u);
-    if (glm::length(v) < 0.3f)
-    {
-        v = glm::vec3{1.f, 0.f, 0.f} - u * u.x;
-    }
-    return norm(v, glm::vec3{1.f, 0.f, 0.f});
-}
-
-// One leg's vertex weights (its row's x, y) at rest place `r`.
-void weigh(const LegRest& L, int side, const glm::vec3& r, glm::vec4& row)
-{
-    const glm::vec3 dT    = norm(L.K - L.H, glm::vec3{0.f, 0.f, -1.f});
-    const glm::vec3 dS    = norm(L.A - L.K, glm::vec3{0.f, 0.f, -1.f});
-    const glm::vec3 nk    = norm(dT + dS, dS);
-    const float     bandK = 0.16f * L.L2 + 0.5f;
-    const float     fK    = geom::smoothstep(-bandK, bandK, glm::dot(r - L.K, nk), 1e-4f);
-    const float     bandA = 0.25f * (L.A.z - L.sole) + 0.3f;
-    const float     fF    = geom::smoothstep(-bandA, bandA, L.A.z - r.z, 1e-4f);
-    float           bone = 0.f, f = 0.f, hip = 0.f;
-    if (fF > 0.0005f)
-    {
-        bone = fF >= 0.9995f ? 2.f : 1.f;
-        f    = bone > 1.5f ? 0.f : fF;
-    }
-    else if (fK > 0.0005f)
-    {
-        bone = fK >= 0.9995f ? 1.f : 0.f;
-        f    = bone > 0.5f ? 0.f : fK;
-    }
-    else
-    {
-        hip = 1.f - geom::smoothstep(-0.1f * L.L1, 0.35f * L.L1, glm::dot(r - L.H, dT), 1e-4f);
-    }
-    row.x = 9.f + static_cast<float>(side) * 4.f + bone + za::min(f, 0.999f);
-    row.y = hip;
-}
-
-// `model`'s legs, found once a model (null: none).
-const Model* modelOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::Rig& rig)
-{
-    for (Model& m : legModels.models)
-    {
-        if (m.model == model)
-        {
-            return m.ok ? &m : nullptr;
-        }
-    }
-    if (!hdr || hdr->numverts != rig.numVerts || rig.numPoses < 1)
-    {
-        return nullptr;
-    }
-    legModels.models.pushBack(Model{});
-    Model& m = legModels.models.back();
-    m.model  = model;
-    mdldequant::prepare(model); // (its rest places as drawn: dequantised, whether or not it was uploaded yet)
-    m.pelvis                  = boneNamed(rig, "pelvis");
-    const char*     thighs[2] = {"thigh_r", "thigh_l"};
-    const char*     shins[2]  = {"shin_r", "shin_l"};
-    const za::SizeT nv        = static_cast<za::SizeT>(hdr->numverts);
-    m.rest.resize(nv);
-    for (za::SizeT v = 0; v < nv; v++)
-    {
-        m.rest[v] = mdldequant::modelVertex(hdr, 0, 0, 0.f, static_cast<int>(v));
-    }
-    bool  ok   = m.pelvis >= 0 && rig.bones[m.pelvis].parent < 0;
-    float hips = 0.f;
-    for (int s = 0; s < 2 && ok; s++)
-    {
-        LegRest& L = m.side[s];
-        L.thigh    = boneNamed(rig, thighs[s]);
-        L.shin     = boneNamed(rig, shins[s]);
-        ok = L.thigh >= 0 && L.shin >= 0 && rig.bones[L.thigh].parent == m.pelvis && rig.bones[L.shin].parent == L.thigh;
-        if (!ok)
-        {
-            break;
-        }
-        L.H = rig.bones[L.thigh].pivot;
-        L.K = rig.bones[L.shin].pivot;
-        // (the authored rig's foot a bone of its own, on the shin: its boot the shin's here, as the derived rigs' boots are)
-        const int  foot  = rig.authored ? boneNamed(rig, s == 0 ? "foot_r" : "foot_l") : -1;
-        const auto lower = [&](za::SizeT v)
-        { return rig.vertBone[v] == L.shin || (foot >= 0 && rig.vertBone[v] == foot); };
-        // (the ankle and the toe: the shin's vertices low down, its foot)
-        float zmin = 1e9f;
-        for (za::SizeT v = 0; v < nv; v++)
-        {
-            if (lower(v))
-            {
-                zmin = za::min(zmin, m.rest[v].z);
-            }
-        }
-        const float len = L.K.z - zmin;
-        if (zmin > 1e8f || len < 2.f)
-        {
-            ok = false;
-            break;
-        }
-        // (its boot: the shin's vertices low down, heel to toe along the body's forward; the ankle over its back third)
-        L.sole     = zmin;
-        L.fwd      = glm::vec3{1.f, 0.f, 0.f};
-        float heel = 1e9f, toe = -1e9f, ys = 0.f;
-        int   nf = 0;
-        for (za::SizeT v = 0; v < nv; v++)
-        {
-            const glm::vec3& r = m.rest[v];
-            if (lower(v) && r.z < zmin + 0.35f * len)
-            {
-                heel = za::min(heel, r.x);
-                toe  = za::max(toe, r.x);
-                ys += r.y;
-                nf++;
-            }
-        }
-        if (nf == 0)
-        {
-            ok = false;
-            break;
-        }
-        const float y     = ys / static_cast<float>(nf);
-        L.A               = glm::vec3{heel + 0.3f * (toe - heel), y, zmin + 0.28f * len};
-        L.T               = glm::vec3{toe, y, zmin};
-        L.L1              = glm::length(L.K - L.H);
-        L.L2              = glm::length(L.A - L.K);
-        const glm::vec3 u = norm(L.A - L.H, glm::vec3{0.f, 0.f, -1.f});
-        L.hinge           = norm(glm::cross(u, kneeWay(u, L.K - L.H)), glm::vec3{0.f, -1.f, 0.f});
-        hips += (L.H.z - L.sole) * 0.5f;
-        ok = L.L1 > 1.f && L.L2 > 1.f;
-    }
-    m.hipH = hips;
-    m.P0   = m.pelvis >= 0 ? rig.bones[m.pelvis].pivot : glm::vec3{0.f};
-    m.row.resize(nv);
-    const int  feet[2] = {rig.authored ? boneNamed(rig, "foot_r") : -1, rig.authored ? boneNamed(rig, "foot_l") : -1};
-    const auto lowerOf = [&](int s, za::SizeT v)
-    { return rig.vertBone[v] == m.side[s].shin || (feet[s] >= 0 && rig.vertBone[v] == feet[s]); };
-    for (za::SizeT v = 0; v < nv && ok; v++)
-    {
-        glm::vec4 row{0.f};
-        for (int s = 0; s < 2; s++)
-        {
-            const LegRest& L = m.side[s];
-            if (rig.vertBone[v] == L.thigh || lowerOf(s, v))
-            {
-                weigh(L, s, m.rest[v], row);
-                row.z = agarms::packedNormal(hdr, static_cast<int>(v));
-                m.verts.pushBack(static_cast<int>(v));
-            }
-        }
-        m.row[v] = row;
-    }
-    m.ok = ok && m.hipH > 4.f;
-    if (!m.ok)
-    {
-        Con_DPrintf("aglegs: %s: no legs found (hips %.1f over the soles)\n", model->name, m.hipH);
-    }
-    return m.ok ? &m : nullptr;
-}
-
-[[nodiscard]] const Model* modelFor(const qmodel_t* model)
-{
-    for (const Model& m : legModels.models)
-    {
-        if (m.model == model && m.ok)
-        {
-            return &m;
-        }
-    }
-    return nullptr;
 }
 
 Ent* entOf(int ent, bool make)
@@ -689,22 +469,9 @@ void pose(const Model& m, Ent& st, const aglegs::Take& take, float dt, const glm
 namespace qvr::aglegs
 {
 
-bool hasSkin(const qmodel_t* model)
-{
-    return modelFor(model) != nullptr;
-}
-
 bool enabled()
 {
     return vr_aglegs.value != 0.f;
-}
-
-za::Span<const glm::vec4> restRows(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::Rig& rig)
-{
-    const Model* m = modelOf(model, hdr, rig);
-    if (!m)
-        return {};
-    return {m->row.data(), m->row.size()};
 }
 
 bool solve(const entity_t*       e,
@@ -895,7 +662,7 @@ void loadState(int ent, const unsigned char* in, int len)
 void resetModels()
 {
     legPoses.clear();
-    aglegsState = LegMeasurements{};
+    aglegsState.clear();
 }
 
 bool lean(const entity_t* e, const ragdoll::Rig& rig, const glm::vec3& origin, float yawDeg, bool hold, rigpose::Rigid& out)
@@ -1050,7 +817,7 @@ void info_f()
         Con_Printf("vr_aglegs_info: cleared\n");
         return;
     }
-    for (const Model& m : legModels.models)
+    for (const Model& m : legskin::models())
     {
         if (!m.model)
         {

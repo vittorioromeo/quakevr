@@ -2796,6 +2796,7 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_toolgun_tworope_test", toolgun::local::twoPointTest_f);
     carveobs::registerView();
     playerhit::registerPoseTests();
+    hitmodel::registerViewChecks();
     dazzletest::init();
     geomod::registerCommands();
     geomodx::registerCommands();

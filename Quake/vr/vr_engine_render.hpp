@@ -5,6 +5,7 @@
 // that no engine header declares (vr_engine.hpp's list, split so that a VR file includes only the part it uses; docs/vr-port/PORTING.md).
 
 #pragma once
+#include "vr_model_lerp.h"
 
 #include "q_types.h"
 #include "cvar_type.h"
@@ -42,8 +43,6 @@ extern "C"
                                 int          size,
                                 int*         w,
                                 int*         h); // gl_texmgr.c: one of glt's images read back (vr_sights.cpp's probe)
-    extern cvar_t       r_lerpmodels;            // r_alias.c
-    extern cvar_t       r_lerpmove;              // gl_rmain.c
     extern cvar_t       gl_farclip;              // gl_rmain.c
     extern cvar_t       vid_fsaa;                // gl_vidsdl.c
     extern cvar_t       r_oit;                   // gl_rmain.c

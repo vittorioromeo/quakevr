@@ -1,5 +1,6 @@
 #pragma once
 #include "vr_agarms.hpp"
+#include "vr_limb_math.hpp"
 #include "vr_geom_closest.hpp"
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
@@ -50,25 +51,9 @@ struct Skin
     glm::quat         gunRot{1.f, 0.f, 0.f, 0.f};   // ... and its turn (a hand's grip turn other than it: carried)
 };
 
-[[nodiscard]] inline glm::vec3 norm(const glm::vec3& v, const glm::vec3& fallback)
-{
-    const float l = glm::length(v);
-    return l > 1e-5f ? v / l : fallback;
-}
-[[nodiscard]] inline rigpose::Rigid compose(const rigpose::Rigid& a, const rigpose::Rigid& b)
-{
-    rigpose::Rigid r;
-    r.rot = glm::normalize(a.rot * b.rot);
-    r.pos = a.rot * b.pos + a.pos;
-    return r;
-}
-[[nodiscard]] inline rigpose::Rigid inverse(const rigpose::Rigid& a)
-{
-    rigpose::Rigid r;
-    r.rot = glm::inverse(a.rot);
-    r.pos = -(r.rot * a.pos);
-    return r;
-}
+using limbmath::compose;
+using limbmath::inverse;
+using limbmath::norm;
 [[nodiscard]] inline float bodyShare(const glm::vec4& row)
 {
     return row.y - 2.f * za::floor(row.y * 0.5f);

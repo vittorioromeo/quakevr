@@ -18,6 +18,7 @@
 #include "mathlib.h"
 #include "protocol.h"
 #include "console.h"
+#include "cmd.h"
 #include "render.h"
 #include "client.h"
 #include "modelgen.h"
@@ -68,15 +69,20 @@ bool clientLerp(entity_t* e, DrawnLerp& out)
     }
     render::drawnPlace(*e, out.origin, out.angles);
     out.entity = e;
+    out.sample = [](const DrawnLerp& l, const aliashdr_t* hdr, const int* verts, int n, glm::vec3* points)
+    {
+        return vr_armour_on_drawn.value != 0.f && l.entity->model && Mod_Extradata(l.entity->model) == hdr &&
+               animsmooth::drawnPoints(l.entity, l.pose1, l.pose2, l.blend, verts, n, points);
+    };
     return true;
 }
 
 
-bool detail::connectedView()
+static bool connectedView()
 {
     return cls.state == ca_connected;
 }
-bool detail::viewTriangles(int num, const qmodel_s* model, FrameInfo& info, za::Vector<glm::vec3>& drawn)
+static bool viewTriangles(int num, const qmodel_s* model, FrameInfo& info, za::Vector<glm::vec3>& drawn)
 {
     if (num <= 0 || num >= cl_max_edicts)
         return false;
@@ -97,9 +103,15 @@ bool detail::viewTriangles(int num, const qmodel_s* model, FrameInfo& info, za::
             e.movelerpstart};
     return true;
 }
-void detail::watchEntity(int num)
+static void watchEntity(int num)
 {
     animsmooth::captureDraws(num > 0 && num < cl_max_edicts ? &cl_entities[num] : nullptr);
+}
+void registerViewChecks()
+{
+    Cmd_AddCommand("vr_drawnlerp_watch", [] { watchLerp(watchEntity); });
+    Cmd_AddCommand("vr_hitmodel_check", [] { checkView(connectedView(), viewTriangles); });
+    Cmd_AddCommand("vr_hitzones_check", [] { checkZones(connectedView(), zoneReport()); });
 }
 void debugDraw()
 {
@@ -785,8 +797,12 @@ const ZoneReport& detail::zoneReport()
 extern "C" void VR_DrawnLerpSample(const entity_t* e, int pose1, int pose2, float blend, const float* origin, const float* angles)
 {
     using namespace qvr::hitmodel;
-    const int num = detail::watchedNumber();
+    const auto& watch = detail::watchedFrame();
+    const int   num   = watch.num;
     if (num <= 0 || num >= cl_max_edicts || e != &cl_entities[num])
+        return;
+    const double time = cl.time;
+    if (time == watch.lastTime)
         return;
     DrawnLerp drawn;
     drawn.pose1  = pose1;
@@ -794,5 +810,7 @@ extern "C" void VR_DrawnLerpSample(const entity_t* e, int pose1, int pose2, floa
     drawn.blend  = blend;
     drawn.origin = {origin[0], origin[1], origin[2]};
     drawn.angles = {angles[0], angles[1], angles[2]};
-    detail::sampleDraw(num, cl.time, drawn, e);
+    DrawnLerp armour;
+    if (clientLerp(const_cast<entity_t*>(e), armour))
+        detail::sampleDraw(num, time, drawn, armour, qvr::animsmooth::capturedPoints);
 }

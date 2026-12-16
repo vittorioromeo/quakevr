@@ -86,6 +86,7 @@ namespace
 // vr_anim_smooth_trace <frames> [<entity> | <model> [<jolt>]]
 void trace_f()
 {
+    auto& trace = smoothDebug.trace;
     if (Cmd_Argc() < 2)
     {
         Con_Printf(
@@ -108,6 +109,7 @@ void trace_f()
 // vr_anim_smooth_pin off | <frame1> <frame2> <blend> [<frame0> <frame3> [<entity> | <model>]]
 void pin_f()
 {
+    auto& pin = smoothDebug.pin;
     if (Cmd_Argc() >= 2 && !ZA_STRCMP(Cmd_Argv(1), "off"))
     {
         pin = Pin{};
@@ -176,8 +178,8 @@ void info_f()
                stats.points,
                stats.pointSeconds * 1000.0,
                stats.pointCalls ? stats.pointSeconds * 1e6 / stats.pointCalls : 0.0);
-    Con_Printf("animsmooth: pinned entity %d, traced entity %d (-1: none)\n", pin.ent, trace.ent);
-    stats = Stats{};
+    Con_Printf("animsmooth: pinned entity %d, traced entity %d (-1: none)\n", smoothDebug.pin.ent, smoothDebug.trace.ent);
+    stats.clear();
     for (const auto& [model, mp] : smoothCache.models)
     {
         if (!mp || (Cmd_Argc() >= 2 && !ZA_STRSTR(model->name, Cmd_Argv(1))))

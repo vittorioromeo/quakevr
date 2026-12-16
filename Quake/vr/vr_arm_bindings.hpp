@@ -10,6 +10,7 @@ struct Rigid;
 }
 namespace qvr::agarms
 {
+inline constexpr int blockRows = 26; // the instance's arm rows after its bones' kicks (vr_animsmooth.cpp, RigArm)
 // Model-space data shared by the server, pose solver and animation upload.
 // Both spans are indexed by alias vertex and invalidated together on a model reload.
 float packedNormal(const aliashdr_t* hdr, int v);

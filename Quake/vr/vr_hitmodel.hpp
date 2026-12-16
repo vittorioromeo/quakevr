@@ -30,6 +30,7 @@
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 
+struct aliashdr_t;
 struct edict_s;
 struct entity_s;
 struct qmodel_s;
@@ -132,10 +133,14 @@ struct DrawnLerp
     // The client entity drawn (clientLerp's): its vertices then as the shader draws them (animsmooth::drawnPoints: the
     // spline, the rebuild; vr_armour_on_drawn), not the frames' bytes. Null: the frames' lerp of the bytes.
     const entity_s* entity{nullptr};
+    bool (*sample)(const DrawnLerp&, const aliashdr_t*, const int*, int, glm::vec3*){nullptr};
 };
 // Client entity `e`'s drawn lerp now (an alias model; false otherwise). Advances its frame lerp as drawing it would
 // (VR_AliasLerpNow): call it in the frame it is drawn, before or after the draw.
+#if !defined(QVR_SERVER_TU) && !defined(QVR_SHARED_TU)
 [[nodiscard]] bool clientLerp(entity_s* e, DrawnLerp& out);
+void               registerViewChecks();
+#endif
 // drawnVertexPoints with that lerp laid on the model in place of the hit model's own (a ragdoll or an armed humanoid's
 // skinned body: theirs, as drawnVertexPoints): what is drawn on the body keeps to the body drawn (the beasts' armour:
 // the one source of its pose; archive/ROUND26.md, "doglerp").

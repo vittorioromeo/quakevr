@@ -383,8 +383,8 @@ za::StringView wrapper(za::StringView space, za::StringView type)
 {
     constexpr za::Array<za::StringView, 6> seatTypes =
         {"PerSeat", "PerConnection", "PerMapConnection", "SharedWorld", "LocalSink", "DebugOnly"};
-    constexpr za::Array<za::StringView, 7> memTypes =
-        {"ClientScene", "ReplicatedMap", "AssetCache", "Process", "Device", "Scratch", "Cache"};
+    constexpr za::Array<za::StringView, 8> memTypes =
+        {"ClientMetrics", "ClientScene", "ReplicatedMap", "AssetCache", "Process", "Device", "Scratch", "Cache"};
     if (space == "seat")
         for (auto name : seatTypes)
             if (name == type)
@@ -1273,7 +1273,8 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
                     ++problems;
                     continue;
                 }
-                if ((d.storage == "Device" || d.storage == "ClientScene") && !clientModules.contains(rel))
+                if ((d.storage == "Device" || d.storage == "ClientScene" || d.storage == "ClientMetrics") &&
+                    !clientModules.contains(rel))
                 {
                     out.line("{}:{}: {} requires a client module", rel, d.nameLine, key);
                     ++problems;

@@ -204,6 +204,11 @@ def main():
     for unit in ("vr/vr_startup.cpp", "vr/vr_server.cpp"):
         check(unit, render_generation, "no member named 'worldGeneration'")
     scene = '#include "vr_client_scene.hpp"\nstruct Scene {}; qvr::mem::ClientScene<Scene> scene{"test"};\n'
+    metrics = '#include "vr_client_metrics.hpp"\nstruct Counts {int n{};}; qvr::mem::ClientMetrics<Counts> counts;\n'
+    check(client, metrics)
+    check(client, metrics + "auto second = counts;", "deleted")
+    for unit in ("vr/vr_startup.cpp", "vr/vr_server.cpp"):
+        check(unit, metrics, "Client measurements belong to a client module")
     check(client, scene)
     check(client, scene + "auto second = scene;", "deleted")
     for unit in ("vr/vr_startup.cpp", "vr/vr_server.cpp"):
