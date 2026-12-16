@@ -30,6 +30,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "server.h"
 #include "console.h"
 #include "host.h"
+#include "host_local.h"
 #include "client_seat.h"
 #include "vr/vr_tracy.h"
 #include "vr/vr_api_host.h"
@@ -558,7 +559,11 @@ static void Slist_Poll (void *unused)
 	slistInProgress = false;
 	slistSilent = false;
 	slistLocal = true;
-	VR_BrowserSearchDone (); // QVR: (B13) its rows printed if asked (vr_mp_browse)
+	// QVR BEGIN: finish the local browser's pending output, if any
+	const host_local_t *local = Host_LocalClient ();
+	if (local)
+		local->browserSearchDone ();
+	// QVR END
 }
 
 

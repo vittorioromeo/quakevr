@@ -33,6 +33,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "common.h"
 #include "bspfile.h"
 #include "mathlib.h"
+#include "movement_roll.h"
 #include "cvar.h"
 #include "protocol.h"
 #include "cmd.h"
@@ -103,36 +104,12 @@ cvar_t	r_viewmodel_quake = {"r_viewmodel_quake", "0", CVAR_ARCHIVE};
 // smoothing statics are the seat's view (seatview_t, client.h): the draws pass the seat's, messages and commands change
 // the current seat's.
 
-/*
-===============
-V_CalcRoll
-
-Used by view and sv_user
-===============
-*/
+// QVR BEGIN: only the local view uses camera comfort settings
 float V_CalcRoll (vec3_t angles, vec3_t velocity)
 {
-	vec3_t	forward, right, up;
-	float	sign;
-	float	side;
-	float	value;
-
-	AngleVectors (angles, forward, right, up);
-	side = DotProduct (velocity, right);
-	sign = side < 0 ? -1 : 1;
-	side = fabs(side);
-
-	value = cl_rollangle.value;
-//	if (cl.inwater)
-//		value *= 6;
-
-	if (side < cl_rollspeed.value)
-		side = side * value / cl_rollspeed.value;
-	else
-		side = value;
-
-	return side*sign;
+	return Movement_Roll (angles, velocity, cl_rollangle.value, cl_rollspeed.value);
 }
+// QVR END
 
 
 /*

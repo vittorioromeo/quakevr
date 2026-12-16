@@ -15,7 +15,7 @@
 #include "console.h"
 #include "modelgen.h"
 #include "gl_model.h"
-#include "gl_texmgr.h"
+#include "vr_palette.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Strchr.hpp"
@@ -190,18 +190,14 @@ void limbmodelPutf(za::Vector<byte>& out, float v)
 
 [[nodiscard]] byte nearestPalette(const float want[3])
 {
-    int   best  = 73; // (Quake's blood particles' colour: a palette that isn't loaded, a dedicated server)
-    float bestD = 1e9f;
+    const byte* palette = VR_BasePalette();
+    int         best    = 73;
+    float       bestD   = 1e9f;
     for (int i = 0; i < 224; i++)
     {
-        const unsigned v = d_8to24table[i];
-        if (v == 0u)
-        {
-            continue; // (no palette loaded: a dedicated server, whose skins nobody sees)
-        }
-        const float dr = static_cast<float>(v & 255u) - want[0];
-        const float dg = static_cast<float>((v >> 8) & 255u) - want[1];
-        const float db = static_cast<float>((v >> 16) & 255u) - want[2];
+        const float dr = palette[3 * i] - want[0];
+        const float dg = palette[3 * i + 1] - want[1];
+        const float db = palette[3 * i + 2] - want[2];
         const float d  = dr * dr + dg * dg + db * db;
         if (d < bestD)
         {

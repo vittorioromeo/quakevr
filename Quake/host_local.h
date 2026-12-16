@@ -7,6 +7,11 @@ typedef struct
 	const struct model_view_s *models;
 	const struct net_driver_s *loopback;
 	int count;
+	const qboolean *consoleReady;
+	void (*joinMix) (const char *file, int line);
+	int (*browserAddressCount) (void);
+	const char *(*browserAddress) (int index);
+	void (*browserSearchDone) (void);
 	void (*initClient) (void);
 	void (*resetDemos) (void);
 	qboolean (*confirmQuit) (void);
@@ -26,6 +31,7 @@ typedef struct
 	void (*disconnect) (void);
 	void (*activate) (void);
 	void (*beginLoading) (void);
+	void (*loadCount) (int done, int total);
 	void (*closeMenu) (void);
 	void (*finishLoad) (qboolean connect);
 	void (*connectMap) (const char *parms);

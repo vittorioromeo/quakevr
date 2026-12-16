@@ -1,5 +1,5 @@
 """Check actual Windows object dependencies, including undeclared extern calls.
-Run on the non-LTO Ninja dev build. Only objects in the active graph participate.
+Run on non-LTO Ninja builds. Dedicated checks also cover native engine and game objects.
 """
 from pathlib import Path
 import argparse
@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def symbols(build, ninja, side, nm):
-    files = re.findall(r"^build (CMakeFiles/qvr_" + side + r"\.dir/[^:\n]+\.obj):", ninja, re.M)
+    files = re.findall(r"^build (CMakeFiles/" + re.escape(side) + r"\.dir/[^:\n]+\.obj):", ninja, re.M)
     if not files:
         raise SystemExit(f"No {side} objects in {build}")
     defined, imported = set(), set()
@@ -27,6 +27,18 @@ def symbols(build, ninja, side, nm):
     return defined, imported
 
 
+def native_imports(objects):
+    """Client-only definitions needed outside the existing VR-to-VR check."""
+    client = objects["qvr_client"][0]
+    client_defs = client | objects["qvr_engine_client"][0]
+    owners = ("qvr_server", "qvr_shared", "qvr_engine_server", "qvr_engine_shared", "ironwail")
+    # Inline and template symbols can also be emitted by a non-client object.
+    only_client = client_defs.difference(*(objects[key][0] for key in owners))
+    return {f"{key} -> client {name}" for key in owners
+            for name in objects[key][1] & only_client
+            if key not in ("qvr_server", "qvr_shared") or name not in client}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build", type=Path, default=ROOT / "build/win-release")
@@ -40,9 +52,11 @@ def main():
         if not cached or not Path(cached[1]).is_file():
             parser.error("Pass --nm path/to/llvm-nm")
         nm = Path(cached[1])
-    client, _ = symbols(args.build, ninja, "client", nm)
-    server, calls = symbols(args.build, ninja, "server", nm)
-    shared, shared_calls = symbols(args.build, ninja, "shared", nm)
+    objects = {key: symbols(args.build, ninja, key, nm)
+               for key in ("qvr_client", "qvr_server", "qvr_shared")}
+    client, _ = objects["qvr_client"]
+    server, calls = objects["qvr_server"]
+    shared, shared_calls = objects["qvr_shared"]
     # Exclude inline and template definitions available on both sides.
     edges = {"server -> client": (calls & client) - server - shared,
              "shared -> client": (shared_calls & client) - shared - server,
@@ -55,10 +69,18 @@ def main():
     common = {row for row in rows if not row.startswith("interactive ")}
     interactive = {row.removeprefix("interactive ") for row in rows} - common
     allowed = common if dedicated else common | interactive
-    for name in sorted(actual - allowed):
-        print(name)
-    if actual - allowed:
-        raise SystemExit(f"{len(actual - allowed)} new dependencies")
+    extra = actual - allowed
+    if dedicated:
+        for key in ("qvr_engine_client", "qvr_engine_server", "qvr_engine_shared", "ironwail"):
+            objects[key] = symbols(args.build, ninja, key, nm)
+        native = native_imports(objects)
+        native_file = baseline.with_name("dedicated_symbols.txt")
+        extra |= native - set(native_file.read_text(encoding="utf-8").splitlines())
+        print(f"Dedicated engine and game imports from client: {len(native)}")
+    if extra:
+        for name in sorted(extra):
+            print(name)
+        raise SystemExit(f"{len(extra)} new dependencies")
     if args.tighten:
         if not dedicated and args.build.resolve() != (ROOT / "build/win-release").resolve():
             raise SystemExit("Tighten against the Windows development or dedicated build")
@@ -67,6 +89,7 @@ def main():
         if dedicated:
             # Preserve the interactive inventory until it is independently rebuilt.
             interactive |= common - actual
+            native_file.write_bytes("".join(name + "\n" for name in sorted(native)).encode("utf-8"))
         else:
             interactive &= actual
         remaining = actual - interactive

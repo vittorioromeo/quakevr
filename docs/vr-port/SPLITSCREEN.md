@@ -338,7 +338,11 @@ interactive build. Lines marked `interactive` allow a dependency only in the int
 build, for example a listen-host test that samples a rendered pose. After removing imports,
 run `boundary_symbols.py --tighten` against the full Windows development build, then
 `boundary_symbols.py --build build/win-dedicated --tighten` against the dedicated build.
-The architecture check rejects additions to the mixed list. Run `seat_matrix_test.sh <agent>`
+The dedicated check also compares engine and game object imports against
+`dedicated_symbols.txt`. It counts client-only definitions by importing target and skips
+VR-to-VR imports already checked above. A definition emitted by a non-client object, such
+as a shared template instantiation, needs no client object. Dedicated tightening updates both
+inventories. The architecture check rejects additions to the mixed list. Run `seat_matrix_test.sh <agent>`
 for client reset, mock VR, desktop and two-seat views. Run the MP suite with
 `--only mp_seat_matrix,mp_seat_matrix_listen` for the same ownership checks across two processes
 on dedicated and listen servers. These tests cover the view API. Test the actual feature's

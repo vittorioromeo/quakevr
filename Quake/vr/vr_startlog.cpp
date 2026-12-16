@@ -175,7 +175,7 @@ void emit(int indent, const char* fmt, ...)
     }
     const bool l = loud();
     shared.quiet.storeRelaxed(!l);
-    if (l && con_initialized)
+    if (l && Con_Ready())
     {
         Con_SafePrintf("%s", line); // (no screen update for it while loading)
     }

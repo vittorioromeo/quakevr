@@ -34,11 +34,15 @@ def main(base):
     if previous.returncode == 0:
         current = mixed((ROOT / registry).read_text(encoding="utf-8"))
         bad.extend("New mixed C source: " + name for name in sorted(current - mixed(previous.stdout)))
-    for name in ("seat_state_legacy.txt", "boundary_symbols.txt"):
+    for name in ("seat_state_legacy.txt", "boundary_symbols.txt", "dedicated_symbols.txt"):
         path = "Misc/quakevr/" + name
+        symbols = name.endswith("_symbols.txt")
+        new = limits((ROOT / path).read_text(encoding="utf-8"), symbols)
+        if name == "dedicated_symbols.txt" and not subprocess.check_output(
+                ["git", "ls-tree", "--name-only", base, "--", path], cwd=ROOT):
+            continue  # First introduction of this inventory.
         before = subprocess.check_output(["git", "show", f"{base}:{path}"], cwd=ROOT, encoding="utf-8")
-        old = limits(before, name.startswith("boundary"))
-        new = limits((ROOT / path).read_text(encoding="utf-8"), name.startswith("boundary"))
+        old = limits(before, symbols)
         for key, count in new.items():
             if count > old.get(key, 0):
                 bad.append(f"{key}: {old.get(key, 0)} -> {count}")

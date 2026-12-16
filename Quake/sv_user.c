@@ -36,7 +36,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "view.h"
+#include "movement_roll.h"
 // QVR: server logic is independent of the current view
 #include "world.h"
 // QVR: local input policy lives in host.c
@@ -463,7 +463,8 @@ void SV_ClientThink (void)
 	angles = sv_player->v.angles;
 
 	VectorAdd (sv_player->v.v_angle, sv_player->v.punchangle, v_angle);
-	angles[ROLL] = V_CalcRoll (sv_player->v.angles, sv_player->v.velocity)*4;
+	// QVR: Quake's default model lean for every player, independent of the host's camera settings.
+	angles[ROLL] = Movement_Roll (sv_player->v.angles, sv_player->v.velocity, 2.f, 200.f)*4;
 	if (!sv_player->v.fixangle)
 	{
 		angles[PITCH] = -v_angle[PITCH]/3;

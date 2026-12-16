@@ -4,6 +4,7 @@ import re
 import subprocess
 import tempfile
 
+from boundary_symbols import native_imports
 from qvr_paths import find_cmake
 
 
@@ -136,6 +137,18 @@ endif()
         native("mixed sv_probe", "Wrong engine side")
         native("host util", "Invalid engine classification")
     check_storage(classifier.parent)
+    objects = {
+        "qvr_client": ({"view", "inline"}, set()),
+        "qvr_engine_client": ({"draw"}, set()),
+        "qvr_server": (set(), {"view", "draw"}),
+        "qvr_shared": (set(), {"inline"}),
+        "qvr_engine_shared": ({"inline"}, {"draw"}),
+        "qvr_engine_server": (set(), {"view"}),
+        "ironwail": (set(), {"view", "inline", "external"}),
+    }
+    if native_imports(objects) != {"qvr_server -> client draw", "qvr_engine_shared -> client draw",
+                                  "qvr_engine_server -> client view", "ironwail -> client view"}:
+        raise SystemExit("Incorrect dedicated engine dependency inventory")
     print("Module policy checks passed")
 
 

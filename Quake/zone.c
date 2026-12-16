@@ -32,9 +32,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "cvar.h"
 #include "cmd.h"
 #include "console.h"
-#include "q_sound.h"
-#include "gl_model.h"
-#include "gl_texmgr.h"
+#include "host_local.h"
+#include "gl_model_view.h"
 #include "vr/vr_alloccount.h"
 #include "SDL_thread.h"
 #include "vr/vr_tracy.h"
@@ -348,6 +347,15 @@ CACHE MEMORY
 #include "vr/iw/zone_cache.c" // QVR: the cache's entries ("nohunk"); was cache_system_t, Cache_Move, Cache_FreeLow, its LRU, Cache_TryAlloc
 
 // QVR BEGIN: the cache's entry list; Cache_FlushExcept (a campaign switch)
+// Finish any local mix before touching cache blocks. Keep the caller's line for snd_mixstats.
+static const host_local_t *Cache_JoinMix (int line)
+{
+	const host_local_t *local = Host_LocalClient ();
+	if (local)
+		local->joinMix (__FILE__, line);
+	return local;
+}
+
 /*
 ============
 Cache_Flush
@@ -357,7 +365,7 @@ Throw everything out, so new data will be demand cached
 */
 void Cache_Flush (void)
 {
-	S_MixJoin (); // QVR: the pool's mix (S_MixKick) done first
+	Cache_JoinMix (__LINE__);
 	while (cache_head.cnext && cache_head.cnext != &cache_head)
 		Cache_Free (cache_head.cnext->user, true); // reclaim the space //johnfitz -- added second argument
 }
@@ -371,7 +379,7 @@ void Cache_FlushExcept (qboolean (*keep) (cache_user_t *c))
 {
 	memblock_t	*b, *next;
 
-	S_MixJoin (); // QVR: the pool's mix (S_MixKick) done first
+	Cache_JoinMix (__LINE__);
 	for (b = cache_head.cnext; b && b != &cache_head; b = next)
 	{
 		next = b->cnext;
@@ -435,7 +443,7 @@ void Cache_Free (cache_user_t *c, qboolean freetextures) //johnfitz -- added sec
 {
 	memblock_t	*b, *o;
 
-	S_MixJoin (); // QVR: the pool's mix (S_MixKick) done first
+	const host_local_t *local = Cache_JoinMix (__LINE__);
 	Zone_CheckThread ();
 
 	if (!c->data)
@@ -463,8 +471,8 @@ void Cache_Free (cache_user_t *c, qboolean freetextures) //johnfitz -- added sec
 	//johnfitz -- if a model becomes uncached, free the gltextures.  This only works
 	//becuase the cache_user_t is the last component of the qmodel_t struct.  Should
 	//fail harmlessly if *c is actually part of an sfx_t struct.  I FEEL DIRTY
-	if (freetextures)
-		TexMgr_FreeTexturesForOwner ((qmodel_t *)(c + 1) - 1);
+	if (freetextures && local)
+		local->models->releaseTextures ((qmodel_t *)(c + 1) - 1);
 }
 
 
