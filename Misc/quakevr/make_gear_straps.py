@@ -7,6 +7,7 @@ from PIL import Image
 
 import genguard
 import mdlgen
+import make_holster
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS / 'blender/addons/quakevr_models'))
@@ -15,50 +16,41 @@ import qpal
 PROGS = TOOLS.parents[1] / 'quakevr/progs'
 W, H = 256, 128
 REGIONS = dict(tab=(8, 64, 40, 120), edge=(56, 68, 109, 75),
-               lining=(55, 87, 181, 111), brass=(200, 74, 232, 106))
+               lining=(55, 87, 181, 111), iron=(200, 74, 232, 106))
 
 
 def leather():
-    """Warm saddle leather, burnished edges, dark lining, waxed thread and brass."""
-    rng = np.random.default_rng(413)
+    """Reuse the hip and shoulder holster skin, including its blackened iron."""
+    size = make_holster.SKIN
+    source = np.frombuffer(make_holster.paint_skin(), dtype=np.uint8).reshape(size, size)
     y, x = np.indices((H, W))
-    def grain(size):
-        a = rng.standard_normal((H//size, W//size)).astype('f')
-        return np.asarray(Image.fromarray(a).resize((W, H), Image.Resampling.BICUBIC))
 
-    fine, stains = grain(1), grain(7)
-    wear = fine * .125 + grain(2) * .12 + stains * .14 + grain(14) * .11
-    rgb = (1 + wear[..., None]) * [81, 33, 17]
-    height = .09 * fine + .16 * stains
-    def paint(mask, col, relief=0, variation=1):
-        rgb[mask] = (1 + wear[mask, None] * variation) * col
-        height[mask] += relief
+    skin = np.empty((H, W), dtype=np.uint8)
 
-    # Continuous strap UVs. The little holes are recessed in the skin.
-    edge = np.minimum(abs(y - 9), abs(y - 31))
-    paint(edge <= 2, [84, 36, 20], -.35)
-    paint(edge == 1, [125, 64, 32], .4)
-    for u in range(10, W, 16):
-        r = (x-u)**2 + (y-20)**2
-        paint(r <= 7, [177, 88, 42], .12)
-        paint(r <= 4, [37, 15, 8], -1.3, .4)
-        paint((r <= 3) & (y < 21), [13, 7, 5], -.5)
-    paint(y >= 50, [58, 25, 13])
-    paint((y >= 64) & (y < 79) & (x > 50), [116, 55, 28])
-    paint((y >= 80) & (x > 50), [34, 15, 8])
-    # Stitched mounting ears with a recessed border.
-    rim = np.minimum(16 - abs(x-24), 28 - abs(y-92))
-    paint(rim == 1, [165, 84, 40], .35)
-    paint((rim >= 3) & (rim <= 5), [43, 17, 10], -.3)
-    paint((rim == 4) & (np.where(abs(x-24) == 12, y, x) % 6 < 4), [208, 146, 77], .8, .45)
-    d = ((x-216)**2 + (y-90)**2)**.5
-    paint(d < 24, [91, 48, 14], 0, .4)
-    paint(d < 14, [188, 117, 41], .2, .38)
-    paint((x-213)**2 + (y-85)**2 < 40, [255, 207, 103], .1, .2)
+    def patch(name, rect):
+        a,b,c,d = make_holster.REGIONS[name]
+        left, top, right, bottom = rect
+        v, u = np.indices((bottom-top, right-left))
+        skin[top:bottom,left:right] = source[b + v//2 % (d-b), a + u//2 % (c-a)]
+
+    patch('rim', (0, 0, W, H))
+    patch('loop', (0, 4, W, 36))
+    patch('welt', (52, 64, 114, 80))
+    patch('iron', (196, 70, 236, 111))
+    plate = make_holster.REGIONS['plate']
+    skin[64:121, 8:41] = Image.fromarray(source).crop(plate).resize((33, 57), Image.Resampling.NEAREST)
+    # Sparse belt holes and a single worn highlight on each stud.
+    holes = ((x-2)%24-12)**2 + (y-20)**2
+    skin[holes <= 5] = 16
+    skin[holes <= 2] = 0
+    skin[(x-213)**2 + (y-85)**2 < 32] = 5
+    rgb = np.asarray(qpal.PALETTE, dtype=np.uint8)[skin]
+    height = rgb.mean(axis=2) / 180
+    height[holes <= 5] -= .45
     dv, du = np.gradient(height)
     normals = np.stack((-du, dv, np.ones_like(du)), axis=2)
     normals /= np.linalg.norm(normals, axis=2, keepdims=True)
-    return Image.fromarray(rgb.clip(0, 255).astype('uint8')), Image.fromarray((127.5*normals+127.5).round().astype('uint8'))
+    return skin.tobytes(), Image.fromarray(rgb), Image.fromarray((127.5*normals+127.5).round().astype('uint8'))
 
 
 def loop(mesh, z, lamp):
@@ -67,8 +59,8 @@ def loop(mesh, z, lamp):
     def ring(inset):
         a = []
         for corner in range(4):
-            for j in range(6 if lamp else 5):
-                t = (corner + j/(6 if lamp else 4))*tau/4
+            for j in range(5 if lamp else 4):
+                t = (corner + j/(5 if lamp else 3))*tau/4
                 a.append(((hx-r)*(1 if corner in (0, 3) else -1) + (r-inset)*cos(t),
                           (hy-r)*(1 if corner < 2 else -1) + (r-inset)*sin(t)))
         return a + [a[0]]
@@ -93,10 +85,10 @@ def loop(mesh, z, lamp):
 def rivet(mesh, x, y, z, r):
     # Low domes, readable even with the palette skin.
     def circle(depth, radius):
-        return [(x+depth, y+radius*cos(i*tau/10), z+radius*sin(i*tau/10)) for i in range(10)]
+        return [(x+depth, y+radius*cos(i*tau/8), z+radius*sin(i*tau/8)) for i in range(8)]
     rim, crown = circle(-.004, r), circle(.035, r*.77)
-    for i in range(10):
-        mesh.quad(rim[i-1], rim[i], crown[i], crown[i-1], 'brass')
+    for i in range(8):
+        mesh.quad(rim[i-1], rim[i], crown[i], crown[i-1], 'iron')
         base = len(mesh.verts)
         for p in (crown[i-1], crown[i], (x+.055,y,z)):
             mesh.verts.append((p, mdlgen.norm((r,p[1]-y,p[2]-z)),
@@ -129,10 +121,7 @@ def model(lamp):
 
 
 def main():
-    color, normal = leather()
-    palette = Image.new('P', (1,1))
-    palette.putpalette(bytes(c for rgb in qpal.PALETTE[:224] for c in rgb))
-    skin = color.quantize(palette=palette, dither=Image.Dither.NONE).tobytes()
+    skin, color, normal = leather()
     for item in ('lamp','lighter'):
         mesh = model(item=='lamp')
         paths = [str(PROGS / ('vrstrap_'+item+'.mdl'+suffix)) for suffix in ('','_0.png','_0_norm.png')]
