@@ -20,14 +20,13 @@
 #include "cmd.h"
 #include "console.h"
 #include "modelgen.h"
-#include "gl_texmgr.h"
-#include "glquake.h"
 #include "vr_alloccount.h"
 #include "vr_mdlbuild.hpp"
 #include "vr_bytes.hpp"
 #include "vr_adguns.hpp"
 
 #include "vr_units.hpp"
+#include "vr_palette.h"
 #include "vr_geom.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
@@ -48,9 +47,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "vr_api_fs.h"
 
-#include <stdlib.h>
 
 namespace qvr::adguns
 {
@@ -293,9 +290,8 @@ struct Paint
 
 [[nodiscard]] glm::vec3 palette(int i)
 {
-    const unsigned c = d_8to24table[i & 255];
-    return glm::vec3{static_cast<float>(c & 255u), static_cast<float>((c >> 8) & 255u), static_cast<float>((c >> 16) & 255u)} /
-           255.f;
+    const byte* rgb = VR_BasePalette() + 3 * (i & 255);
+    return glm::vec3{rgb[0], rgb[1], rgb[2]} / 255.f;
 }
 
 // The colours of the colours in the palette: the nearest of the lit ones (0..223) or the fullbright ones (224..254; one
@@ -634,13 +630,13 @@ void box(Build& b, const glm::vec3& c, const glm::vec3& h, const Rect& r)
             for (int k = 0; k < 4; k++)
             {
                 glm::vec3   p  = c + n * h[axis];
-                const float su = (k == 1 || k == 2) ? 1.f : -1.f, sv = k >= 2 ? 1.f : -1.f;
+                const float su = (k == 1 || k == 2) ? 1.f : -1.f, sideV = k >= 2 ? 1.f : -1.f;
                 p[u] += su * h[u];
-                p[v] += sv * h[v];
+                p[v] += sideV * h[v];
                 idx[k] = b.vertex(p,
                                   n,
                                   static_cast<float>(r.x) + (su > 0.f ? static_cast<float>(r.w - 1) : 0.f),
-                                  static_cast<float>(r.y) + (sv > 0.f ? static_cast<float>(r.h - 1) : 0.f));
+                                  static_cast<float>(r.y) + (sideV > 0.f ? static_cast<float>(r.h - 1) : 0.f));
             }
             b.tri(idx[0], idx[1], idx[2], n);
             b.tri(idx[0], idx[2], idx[3], n);
@@ -1700,7 +1696,7 @@ void writeMdl(const Build& b, const glm::vec3& from, int flags, float sizeField,
 [[nodiscard]] bool buildVariant(int variant, unsigned int* path_id, Built& out, const char*& why, MeshStats* stats = nullptr)
 {
     unsigned int pathId = 0;
-    byte*        src    = COM_LoadMallocFile(VR_ModelFile(baseModel), &pathId);
+    byte*        src    = COM_LoadMallocFile(baseModel, &pathId);
     if (!src)
     {
         why = "vr_adrifle_base.mdl not found";
@@ -1712,7 +1708,7 @@ void writeMdl(const Build& b, const glm::vec3& from, int flags, float sizeField,
     if (variant == Grenade)
     {
         unsigned int rockPath = 0;
-        rock                  = COM_LoadMallocFile(VR_ModelFile(launcherModel), &rockPath);
+        rock                  = COM_LoadMallocFile(launcherModel, &rockPath);
         rockSize              = rock ? static_cast<za::SizeT>(com_filesize) : 0;
     }
     const bool ok = makeVariant(variant, src, size, rock, rockSize, out, why, stats);
@@ -1848,7 +1844,7 @@ byte* variantFile(const char* name, unsigned int* path_id)
     if (const char* model = ownModelFile(name))
     {
         // (its own model; without it, the old recoloured rifle as below)
-        if (byte* own = COM_LoadMallocFile(VR_ModelFile(model), path_id))
+        if (byte* own = COM_LoadMallocFile(model, path_id))
         {
             Con_DPrintf("AD gun model: %s: %s\n", name, model);
             return own;
@@ -1906,7 +1902,7 @@ byte* flashFile(const char* name, unsigned int* path_id)
     }
     const char* d       = at + ZA_STRLEN(flashSuffix);
     const int   variant = d[0] >= '0' && d[0] < '0' + variantCount && d[1] == 0 ? d[0] - '0' : -1;
-    byte*       src     = COM_LoadMallocFile(VR_ModelFile(flashBase), path_id);
+    byte*       src     = COM_LoadMallocFile(flashBase, path_id);
     if (!src || variant < 0)
     {
         return src;
@@ -1947,7 +1943,7 @@ void variants_f()
         }
         Built     b;
         MeshStats s;
-        s.verbose        = Cmd_Argc() > 1 && atoi(Cmd_Argv(1)) != 0; // (vr_adgun_variants 1: each open or doubled edge)
+        s.verbose = Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) != 0; // (vr_adgun_variants 1: each open or doubled edge)
         const char*  why = "";
         const double t0  = Sys_DoubleTime();
         if (!buildVariant(v, nullptr, b, why, &s))

@@ -3,6 +3,7 @@
 #include "render.h"
 #include "client.h"
 #include "gl_model.h"
+#include "mathlib.h"
 #include "glquake.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"

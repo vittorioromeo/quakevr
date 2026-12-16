@@ -245,7 +245,7 @@ static void weaponModelMuzzle(edict_t* e, float* r)
     {
         return;
     }
-    const auto muzzle = localeffects::muzzle(model, slot, geom::vec(e->v.origin), geom::vec(e->v.angles));
+    const auto muzzle = modelspace::muzzle(model, slot, geom::vec(e->v.origin), geom::vec(e->v.angles));
     for (int i = 0; i < 3; i++)
     {
         r[i] = muzzle[i];

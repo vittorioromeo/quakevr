@@ -530,7 +530,7 @@ void R_WorldLitLeavesBuild (void); // QVR: the world leaves' boxes for the split
 // QVR END
 qboolean R_CullBox (vec3_t emins, vec3_t emaxs);
 qboolean R_CullModelForEntity (entity_t *e);
-void R_EntityMatrix (float matrix[16], vec3_t origin, vec3_t angles, unsigned char scale);
+// QVR: R_EntityMatrix moved to mathlib.h
 // QVR BEGIN: drawn-move debugging and continuous move lerps (vr_stealth.cpp)
 int VR_DebugDrawnOn (void); // QVR: vr_debug_drawn_moves set: some models' drawn moves are logged (vr_stealth.cpp)
 void VR_DebugDrawnRestart (const entity_t *e, int moved); // QVR: a new move lerp starts (moved: its origin changed, not only its angles)

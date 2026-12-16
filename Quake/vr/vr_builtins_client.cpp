@@ -74,26 +74,6 @@ selfcollide::FlameTouch mapTouch(int seat, const glm::vec3& a, const glm::vec3& 
     });
     return t;
 }
-glm::vec3 muzzle(qmodel_s* model, int slot, const glm::vec3& origin, const glm::vec3& angles)
-{
-    entity_t ent{};
-    ent.model = model;
-    for (int i = 0; i < 3; i++)
-    {
-        ent.origin[i] = origin[i];
-        ent.angles[i] = angles[i];
-    }
-    const glm::vec3 muzzle = view::anchorPosition(ent,
-                                                  false,
-                                                  1.f,
-                                                  weapons::anchor(slot, weapons::Key::MuzzleAnchor),
-                                                  weapons::vec(slot,
-                                                               weapons::Key::MuzzleOffsetX,
-                                                               weapons::Key::MuzzleOffsetY,
-                                                               weapons::Key::MuzzleOffsetZ));
-
-    return muzzle;
-}
 glm::vec3 revolver(int seat, int what, int entity, int part)
 {
     glm::vec3 result{-1.f};

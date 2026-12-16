@@ -30,6 +30,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "sys.h"
 #include "common.h"
 #include "mathlib.h"
+#include "protocol.h"
 #ifdef USE_SSE2
 #include <emmintrin.h> // (its SSE2 paths)
 #endif
@@ -75,6 +76,7 @@ float	anglemod(float a)
 	return a;
 }
 
+#include "vr/iw/mathlib_entity.c" // QVR: the shared entity transform
 #include "vr/iw/mathlib_anglemod.c" // QVR: AngleMod360 and its kin (moved out as it was)
 
 /*

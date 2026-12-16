@@ -64,6 +64,7 @@ struct Shape
 void reset();
 
 // The shape of `e`'s model at `frame` (or the entity's own if < 0); nullptr if it has none.
+[[nodiscard]] const Shape* modelShape(const qmodel_t* model, int frame);
 [[nodiscard]] const Shape* shapeOf(const entity_t& e, int frame);
 
 // A shape of triangles of its own coordinates (a ragdoll's limb, its rest pose: vr_view.cpp), kept as shapeOf's are, by

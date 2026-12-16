@@ -95,6 +95,7 @@
 #include "Zancle/String/StringView.hpp"
 #include "vr_api_runtime.h"
 #include "vr_api_fs.h"
+#include "vr_palette.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -540,23 +541,6 @@ struct Fnv
     return loadRules(text.cStr(), "relight_textures.cfg");
 }
 
-[[nodiscard]] const byte* paletteNow(za::Vector<unsigned char>& keep)
-{
-    byte* pal = COM_LoadMallocFile("gfx/palette.lmp", nullptr);
-    if (!pal || com_filesize < 768)
-    {
-        if (pal)
-        {
-            VR_HeapFree(pal);
-        }
-        return nullptr;
-    }
-    keep.resize(768);
-    ZA_MEMCPY(keep.data(), pal, 768);
-    VR_HeapFree(pal);
-    return keep.data();
-}
-
 // The map now in play ("e1m1"), or false.
 [[nodiscard]] bool currentMap(char* out, za::SizeT size)
 {
@@ -571,16 +555,9 @@ struct Fnv
 // The lights relight_maps.py would give light for this map, with these settings: (text, report).
 [[nodiscard]] za::String lightsFor(const Bsp& b, const char* game, const char* map, const Look& look, Report& report)
 {
-    za::Vector<unsigned char> pal;
-    const byte*               palette = paletteNow(pal);
-    if (!palette)
-    {
-        Con_Printf("Relight: gfx/palette.lmp not found: glowing textures will not light\n");
-        return {};
-    }
     const za::Vector<Rule> rules = rulesNow();
-    VR_FileCacheEnable(1); // (each folder listed once while the glow images are looked for, as in a map's load)
-    za::String out = glowLights(b, palette, rules, game, map, strengths(look), report);
+    VR_FileCacheEnable(1); // List each folder once while finding glow images.
+    za::String out = glowLights(b, VR_BasePalette(), rules, game, map, strengths(look), report);
     VR_FileCacheEnable(0);
     return out;
 }

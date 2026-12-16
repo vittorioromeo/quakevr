@@ -959,12 +959,6 @@ Quake/vr/vr_ad_gearlights.inc|@cls 1
 Quake/vr/vr_ad_gearlights.inc|pageButton 1
 Quake/vr/vr_adcrossbow.cpp|@cl 4
 Quake/vr/vr_adcrossbow.cpp|@seat::current 1
-Quake/vr/vr_adcrossbow.cpp|boltSound 1
-Quake/vr/vr_adcrossbow.cpp|known 1
-Quake/vr/vr_adgunart.cpp|@sv 3
-Quake/vr/vr_admelee.cpp|@sv 4
-Quake/vr/vr_admelee.cpp|bends 1
-Quake/vr/vr_admelee.cpp|bendsGameDir 1
 Quake/vr/vr_adtank.cpp|@cl 30
 Quake/vr/vr_adtank.cpp|@cl_entities 16
 Quake/vr/vr_adtank.cpp|@loop:for(intn=1;n<cl.num_entities;n++) 1
@@ -973,9 +967,6 @@ Quake/vr/vr_adtank_server.cpp|@sv 6
 Quake/vr/vr_adweapons.cpp|@cl 15
 Quake/vr/vr_adweapons.cpp|@cl_entities 1
 Quake/vr/vr_adweapons.cpp|@seat::current 2
-Quake/vr/vr_adweapons.cpp|@sv 3
-Quake/vr/vr_adweapons.cpp|artLoaded 1
-Quake/vr/vr_adweapons.cpp|spinModel 1
 Quake/vr/vr_agarmor.cpp|@cl 7
 Quake/vr/vr_agarmor.cpp|@cl_entities 19
 Quake/vr/vr_agarmor.cpp|@cl_numvisedicts 7
@@ -2476,10 +2467,6 @@ Quake/vr/vr_gpustats.cpp|running 1
 Quake/vr/vr_gpustats.cpp|vramReader 1
 Quake/vr/vr_gpustats.cpp|wake 1
 Quake/vr/vr_gpustats.cpp|worker 1
-Quake/vr/vr_grasp.cpp|remembered 1
-Quake/vr/vr_grasp.cpp|rememberedNext 1
-Quake/vr/vr_grasp.cpp|rememberedUsed 1
-Quake/vr/vr_grasp.cpp|shapes 1
 Quake/vr/vr_grass.cpp|@cl 105
 Quake/vr/vr_grass.cpp|@cl_entities 18
 Quake/vr/vr_grass.cpp|@cls 9
@@ -2537,13 +2524,6 @@ Quake/vr/vr_handpose.cpp|@seat::current 1
 Quake/vr/vr_handpose.cpp|shape 1
 Quake/vr/vr_handreach_test.cpp|@cl 2
 Quake/vr/vr_handreach_test.cpp|@cls 1
-Quake/vr/vr_handrig.cpp|checked 1
-Quake/vr/vr_handrig.cpp|currentRigs 1
-Quake/vr/vr_handrig.cpp|readingShape 1
-Quake/vr/vr_handrig.cpp|reloading 1
-Quake/vr/vr_handrig.cpp|rigGeneration 1
-Quake/vr/vr_handrig.cpp|shapeState 1
-Quake/vr/vr_handrig.cpp|shellModels 1
 Quake/vr/vr_hands.cpp|@cl 17
 Quake/vr/vr_hands.cpp|@cl_entities 1
 Quake/vr/vr_hands.cpp|@cls 2
@@ -4931,7 +4911,6 @@ reviewed:Quake/vr/vr_bindsetup.cpp|panelModel 1
 reviewed:Quake/vr/vr_bindsetup.cpp|picCount 1
 reviewed:Quake/vr/vr_bindsetup.cpp|pics 1
 reviewed:Quake/vr/vr_bindsetup.cpp|worldScreen 1
-reviewed:Quake/vr/vr_blade.cpp|fitScratch 1
 reviewed:Quake/vr/vr_blastcarve.cpp|state 1
 reviewed:Quake/vr/vr_body.cpp|gearAnchorTest 1
 reviewed:Quake/vr/vr_body.cpp|legsMoveOff 1

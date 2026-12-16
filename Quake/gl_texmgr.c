@@ -60,6 +60,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // QVR BEGIN: includes (the VR modules' C API)
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_fs.h"
+#include "vr/vr_palette.h" // QVR: shared CPU palette
 #include "vr/vr_api_proto.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
@@ -878,20 +879,14 @@ TexMgr_LoadPalette -- johnfitz -- was VID_SetPalette, moved here, renamed, rewri
 */
 void TexMgr_LoadPalette (void)
 {
-	byte *pal, *src, *colormap;
+	// QVR BEGIN: the host reads the base palette once for models, relighting and textures
+	const byte *pal = VR_BasePalette (), *src;
+	byte *colormap;
 	int i, j, mark, numfb;
 	FILE *f;
 
-	COM_FOpenFile ("gfx/palette.lmp", &f, NULL);
-	if (!f)
-		Sys_Error ("Couldn't load gfx/palette.lmp");
-
 	mark = Hunk_LowMark ();
-	pal = (byte *) Hunk_Alloc (768); // QVR: was Hunk_AllocNoFill (zone.c's NoFill forms, the same, were removed)
-	if (fread (pal, 768, 1, f) != 1)
-		Sys_Error ("Failed reading gfx/palette.lmp");
-	fclose(f);
-
+	// QVR END
 	COM_FOpenFile ("gfx/colormap.lmp", &f, NULL);
 	if (!f)
 		Sys_Error ("Couldn't load gfx/colormap.lmp");

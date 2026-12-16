@@ -16,13 +16,10 @@
 #include "console.h"
 #include "render.h"
 #include "gl_model.h"
-#include "glquake.h"
 #include "vr_handrig.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_grasp.hpp"
 #include "vr_jobs.hpp"
-#include "vr_render.hpp"
-#include "vr_api_render.h"
 
 #include "Zancle/Algorithm/Copy.hpp"
 #include "Zancle/Algorithm/Fill.hpp"
@@ -1200,8 +1197,6 @@ struct CachedShape
     Shape      shape;
     bool       valid{false};
 };
-ankerl::unordered_dense::map<ShapeKey, za::UniquePtr<CachedShape>, ShapeKeyHash> shapes; // (pointers into it are kept)
-
 // ----------------------------------------------------------------------------
 // Afresh solves remembered (round 22, profiling). A solve with no solve before and nothing else in the way is a pure
 // function of the shape, its place in the hand, the settings and the fingers' shifts (the solver reads nothing else),
@@ -1221,9 +1216,20 @@ struct Remembered
     Solution     solution;
 };
 constexpr int rememberedCount = 32; // a hand's weapons, grips and fits, both hands (no heap: a fixed table)
-za::Array<Remembered, rememberedCount> remembered{};
-int                                    rememberedNext = 0;
-int                                    rememberedUsed = 0;
+struct GripCache
+{
+    ankerl::unordered_dense::map<ShapeKey, za::UniquePtr<CachedShape>, ShapeKeyHash> shapes; // (pointers into it are kept)
+
+    za::Array<Remembered, rememberedCount> solutions{};
+    int                                    cursor{}, used{};
+    auto                                   members()
+    {
+        return mem::list(shapes, solutions, cursor, used);
+    }
+};
+// Held hands and solutions retain shape pointers. Only reset() can retire them together.
+// Unrelated model reloads (e.g. a rig edit) must leave live shape pointers valid.
+mem::Cache<GripCache> gripCache{"grasp meshes and solutions", mem::Never};
 
 [[nodiscard]] bool sameSettings(const Settings& a, const Settings& b)
 {
@@ -1255,11 +1261,10 @@ int                                    rememberedUsed = 0;
     return true;
 }
 
-bool buildShape(const entity_t& e, int frame, Shape& out)
+bool buildShape(const qmodel_t* model, int frame, Shape& out)
 {
     out.tris.clear();
-    out.space             = za::makeUnique<Shape::Space>();
-    const qmodel_t* model = e.model;
+    out.space = za::makeUnique<Shape::Space>();
     if (model->type == mod_brush)
     {
         for (int i = 0; i < model->nummodelsurfaces; i++)
@@ -1333,7 +1338,7 @@ bool buildShape(const entity_t& e, int frame, Shape& out)
 
 void reset()
 {
-    shapes.clear();
+    gripCache.shapes.clear();
     forgetSolves();
 }
 
@@ -1344,9 +1349,9 @@ glm::quat thumbTurn(float opposition, float swing, float lift)
 
 void forgetSolves()
 {
-    za::fill(remembered, Remembered{});
-    rememberedNext = 0;
-    rememberedUsed = 0;
+    za::fill(gripCache.solutions, Remembered{});
+    gripCache.cursor = 0;
+    gripCache.used   = 0;
 }
 
 void makeShape(const za::Vector<Triangle>& tris, Shape& out)
@@ -1376,44 +1381,27 @@ void makeShape(const za::Vector<Triangle>& tris, Shape& out)
     measureWinding(space);
 }
 
-glm::mat4 shapeToWorld(const entity_t& e, bool mirrored)
-{
-    float m[16];
-    if (e.model && e.model->type == mod_brush)
-    {
-        vec3_t origin, angles{-e.angles[0], e.angles[1], e.angles[2]};
-        VectorCopy(e.origin, origin);
-        R_EntityMatrix(m, origin, angles, e.scale);
-        VR_BrushTransform(&e, m);
-    }
-    else
-    {
-        render::entityMatrix(e, mirrored, e.scale, glm::vec3{0.f}, m);
-    }
-    glm::mat4 r;
-    for (int c = 0; c < 16; c++)
-    {
-        r[c / 4][c % 4] = m[c];
-    }
-    return r;
-}
-
 const Shape* shapeOf(const entity_t& e, int frame)
 {
-    if (!e.model || (e.model->type != mod_alias && e.model->type != mod_brush))
+    return modelShape(e.model, frame >= 0 ? frame : e.frame);
+}
+
+const Shape* modelShape(const qmodel_t* model, int frame)
+{
+    if (!model || (model->type != mod_alias && model->type != mod_brush))
     {
         return nullptr;
     }
-    const int    f      = e.model->type == mod_alias ? (frame >= 0 ? frame : e.frame) : 0;
-    CachedShape& cached = qza::stableAt<CachedShape>(shapes, ShapeKey{e.model, f});
-    if (cached.name != e.model->name)
+    const int    f      = model->type == mod_alias ? frame : 0;
+    CachedShape& cached = qza::stableAt<CachedShape>(gripCache.shapes, ShapeKey{model, f});
+    if (cached.name != model->name)
     {
         if (!cached.name.empty())
         {
             forgetSolves(); // a slot's shape made again in place: the solves remembered for it are another model's
         }
-        cached.name  = e.model->name;
-        cached.valid = buildShape(e, f, cached.shape);
+        cached.name  = model->name;
+        cached.valid = buildShape(model, f, cached.shape);
     }
     return cached.valid ? &cached.shape : nullptr;
 }
@@ -1424,8 +1412,8 @@ const Shape* keptShape(const qmodel_t* model, int id, const za::Vector<Triangle>
     {
         return nullptr;
     }
-    const auto it = shapes.find(ShapeKey{model, id});
-    if (it != shapes.end() && it->second && it->second->name == model->name)
+    const auto it = gripCache.shapes.find(ShapeKey{model, id});
+    if (it != gripCache.shapes.end() && it->second && it->second->name == model->name)
     {
         return it->second->valid ? &it->second->shape : nullptr;
     }
@@ -1433,7 +1421,7 @@ const Shape* keptShape(const qmodel_t* model, int id, const za::Vector<Triangle>
     {
         return nullptr;
     }
-    CachedShape& cached = qza::stableAt<CachedShape>(shapes, ShapeKey{model, id});
+    CachedShape& cached = qza::stableAt<CachedShape>(gripCache.shapes, ShapeKey{model, id});
     if (!cached.name.empty())
     {
         forgetSolves(); // (as shapeOf: made again in place)
@@ -1442,24 +1430,6 @@ const Shape* keptShape(const qmodel_t* model, int id, const za::Vector<Triangle>
     makeShape(*tris, cached.shape);
     cached.valid = !tris->empty();
     return cached.valid ? &cached.shape : nullptr;
-}
-
-bool worldTriangles(const entity_t& e, bool mirrored, int frame, za::Vector<Triangle>& out)
-{
-    out.clear();
-    const Shape* shape = shapeOf(e, frame);
-    if (!shape)
-    {
-        return false;
-    }
-    const glm::mat4 m = shapeToWorld(e, mirrored);
-    for (const Triangle& t : shape->tris)
-    {
-        out.pushBack({{glm::vec3{m * glm::vec4{t.p[0], 1.f}},
-                       glm::vec3{m * glm::vec4{t.p[1], 1.f}},
-                       glm::vec3{m * glm::vec4{t.p[2], 1.f}}}});
-    }
-    return !out.empty();
 }
 
 glm::vec3 palmCentre()
@@ -1487,11 +1457,11 @@ void solve(const handrig::Pose& start,
     const bool memo = !previous && !extra;
     if (memo)
     {
-        for (int i = 0; i < rememberedUsed; i++)
+        for (int i = 0; i < gripCache.used; i++)
         {
-            if (sameInputs(remembered[static_cast<za::SizeT>(i)], start, shape, shapeToRig, settings))
+            if (sameInputs(gripCache.solutions[static_cast<za::SizeT>(i)], start, shape, shapeToRig, settings))
             {
-                out         = remembered[static_cast<za::SizeT>(i)].solution;
+                out         = gripCache.solutions[static_cast<za::SizeT>(i)].solution;
                 out.seconds = za::nanosecondsToSeconds(za::Clock::nowNanoseconds() - t0);
                 return;
             }
@@ -1717,16 +1687,16 @@ void solve(const handrig::Pose& start,
     out.seconds = za::nanosecondsToSeconds(za::Clock::nowNanoseconds() - t0);
     if (memo)
     {
-        Remembered& r = remembered[static_cast<za::SizeT>(rememberedNext)];
+        Remembered& r = gripCache.solutions[static_cast<za::SizeT>(gripCache.cursor)];
         r.shape       = &shape;
         r.tris        = shape.tris.size();
         r.rig         = handrig::generation();
         r.shapeToRig  = shapeToRig;
         r.settings    = settings;
         za::copy(start.shift, start.shift + handrig::FingerCount, r.shift);
-        r.solution     = out;
-        rememberedNext = (rememberedNext + 1) % rememberedCount;
-        rememberedUsed = za::min(rememberedUsed + 1, rememberedCount);
+        r.solution       = out;
+        gripCache.cursor = (gripCache.cursor + 1) % rememberedCount;
+        gripCache.used   = za::min(gripCache.used + 1, rememberedCount);
     }
 }
 

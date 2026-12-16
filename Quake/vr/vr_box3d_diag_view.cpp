@@ -5,6 +5,7 @@
 #include "vr_api_render.h"
 #include "modelgen.h"
 #include "gl_model.h"
+#include "mathlib.h"
 #include "glquake.h"
 #include "Zancle/Math/Sqrt.hpp"
 namespace qvr::physicsview

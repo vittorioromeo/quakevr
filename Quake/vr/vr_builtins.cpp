@@ -6,6 +6,7 @@
 
 #include "vr_grip_geometry.hpp"
 #include "vr_weapon_geometry.hpp"
+#include "vr_model_space.hpp"
 #include "vr_held_place.hpp"
 #include "vr_local_effects.hpp"
 #include "vr_modelcollide_hosted.hpp"
