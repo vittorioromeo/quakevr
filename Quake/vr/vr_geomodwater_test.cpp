@@ -655,10 +655,8 @@ QVR_DEBUG_CMD void test_f()
     }
     const progs::ServerVm vm;
     edict_t*              player = progs::placementPlayer(Cmd_LocalSeat());
-    if (!player)
-        return;
-    const char* phase = Cmd_Argv(1);
-    char        name[64];
+    const char*           phase  = Cmd_Argv(1);
+    char                  name[64];
     q_snprintf(name, sizeof(name), "geomodwater_%s", phase);
     testkit::Tally t;
     if (!player)
@@ -667,12 +665,13 @@ QVR_DEBUG_CMD void test_f()
         t.verdict(name);
         return;
     }
+    qmodel_t* const world = sv.worldmodel;
     if (!strcmp(phase, "liquids"))
     {
         int n[3]{};
-        for (int i = 1; i <= sv.worldmodel->numleafs; ++i)
+        for (int i = 1; i <= world->numleafs; ++i)
         {
-            const int k = worldtrace::liquidKind(sv.worldmodel->leafs[i].contents);
+            const int k = worldtrace::liquidKind(world->leafs[i].contents);
             n[0] += k == CONTENTS_WATER;
             n[1] += k == CONTENTS_SLIME;
             n[2] += k == CONTENTS_LAVA;
@@ -1077,6 +1076,10 @@ QVR_DEBUG_CMD void test_f()
         t.check(s.cells == ts.cells && s.hash == ts.hash, name, "the flood after the load is the one saved");
         t.check(s.rising == 0, name, "it comes back settled");
         t.check(ts.under != glm::dvec3{0.0} && now(ts.under) == ts.kind, name, "a point under its surface still liquid");
+        const glm::vec3 sample{ts.under};
+        const int       original = worldtrace::contentsOf(world, sample);
+        t.check(original == CONTENTS_SOLID, name, "the compiled hull remains solid for navigation and door frames");
+        t.check(VR_LiquidContents(world, &sample.x, original) == ts.kind, name, "the active world sees the restored flood");
     }
     else if (!strcmp(phase, "dry"))
     {

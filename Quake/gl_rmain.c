@@ -1130,7 +1130,7 @@ void R_SetupView (void)
 	r_viewleaf = Mod_PointInLeaf (r_origin, cl.worldmodel);
 	r_viewleaf = VR_PortalViewLeaf (r_viewleaf); // QVR: through a teleporter, the destination's (its PVS, its contents; vr/vr_portals.cpp)
 
-	V_SetContentsColor (VR_LiquidContents (cl.worldmodel, r_origin, r_viewleaf->contents)); // QVR: liquid contents from the view's spot (VR_LiquidContents: vr_water.cpp)
+	V_SetContentsColor (VR_LiquidContents (cl.worldmodel, r_origin, r_viewleaf->contents)); // QVR: liquid contents from the view's spot (VR_LiquidContents: vr_liquid_contents.cpp)
 	V_CalcBlend ();
 
 	//johnfitz -- calculate r_fovx and r_fovy here
@@ -1140,7 +1140,7 @@ void R_SetupView (void)
 	if (r_waterwarp.value)
 	{
 		int contents = Mod_PointInLeaf (r_origin, cl.worldmodel)->contents;
-		contents = VR_LiquidContents (cl.worldmodel, r_origin, contents); // QVR: liquid contents from the view's spot (VR_LiquidContents: vr_water.cpp)
+		contents = VR_LiquidContents (cl.worldmodel, r_origin, contents); // QVR: liquid contents from the view's spot (VR_LiquidContents: vr_liquid_contents.cpp)
 		qboolean forced = M_ForcedUnderwater ();
 		if (contents == CONTENTS_WATER || contents == CONTENTS_SLIME || contents == CONTENTS_LAVA || cl.forceunderwater || forced)
 		{

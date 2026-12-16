@@ -19,7 +19,6 @@ ironwail -> client VR_Shutdown
 ironwail -> client VR_StopDownloads
 ironwail -> client VR_SyntheticModel
 qvr_engine_server -> client VR_LimitHit
-qvr_engine_server -> client VR_LiquidContents
 qvr_engine_server -> client VR_NoteMapSpawn
 qvr_engine_server -> client VR_Rig2Latch
 qvr_server -> client BGM_TrackAvailable

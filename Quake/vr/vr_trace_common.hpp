@@ -22,7 +22,9 @@ namespace qvr::worldtrace
     {
         c = CONTENTS_WATER;
     }
-    return VR_LiquidContents(world, v, c);
+    // Door frames compare the compiled hull with the carved world. Navigation workers must
+    // also stay off mutable flood cells, even when building tiles for the current map.
+    return c == CONTENTS_SOLID ? c : VR_LiquidContents(world, v, c);
 }
 
 // The liquid contents `c` is: CONTENTS_WATER (a current too), _SLIME or _LAVA; 0 for anything else (the sky, a solid).
