@@ -231,3 +231,6 @@ Quake/vr/vr_worldcells_test.cpp|sample ReplicatedMap Subscriber measurements exp
 Quake/vr/vr_geomod_trace.cpp|options Process The console comparison switch is shared by concurrent traces and cannot bypass hosted collision.
 Quake/vr/vr_geomod_water_cost.cpp|recording Process A profiling run records main-thread flood observations across map changes until explicitly cleared.
 Quake/vr/vr_predict_log.cpp|selection Process A diagnostic move number selects tracing on both sides without sharing per-body trace state.
+Quake/vr/vr_mem.cpp|registries Process Intrusive memory and reset lists span static registration through teardown.
+Quake/vr/vr_cvars.cpp|migration Process Retired settings are consumed and cleared after each config execution.
+Quake/vr/vr_cvars.cpp|registry Process Original defaults, settings kinds and the main-thread override stack belong to the cvar system.

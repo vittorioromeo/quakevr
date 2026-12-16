@@ -1828,15 +1828,6 @@ Quake/vr/vr_crtheap_info.c|qvrTidies 1
 Quake/vr/vr_crtheap_info.c|qvrTidyLast 1
 Quake/vr/vr_crtheap_info.c|qvrTidyMs 1
 Quake/vr/vr_crtheap_info.c|qvrTidyUs 1
-Quake/vr/vr_cvars.cpp|configMenuWasOpen 1
-Quake/vr/vr_cvars.cpp|engineDefaults 1
-Quake/vr/vr_cvars.cpp|kindRowsBuilt 1
-Quake/vr/vr_cvars.cpp|kindRowsWith 1
-Quake/vr/vr_cvars.cpp|newestOverride 1
-Quake/vr/vr_cvars.cpp|retiredGunModelPitch 1
-Quake/vr/vr_cvars.cpp|retiredPackFits 1
-Quake/vr/vr_cvars.cpp|retiredStruggleClasses 1
-Quake/vr/vr_cvars.cpp|retiredStruggleSeen 1
 Quake/vr/vr_dazzledata.cpp|@sv 1
 Quake/vr/vr_dazzletest.cpp|@qcvm 5
 Quake/vr/vr_dazzletest.cpp|@sv 11
@@ -3108,8 +3099,6 @@ Quake/vr/vr_meleeshow.cpp|@cls 4
 Quake/vr/vr_meleeshow.cpp|@currentCtx 1
 Quake/vr/vr_meleeshow_server.cpp|@sv 6
 Quake/vr/vr_meleetell.cpp|@sv 1
-Quake/vr/vr_mem.cpp|head 1
-Quake/vr/vr_mem.cpp|resetHead 1
 Quake/vr/vr_mem_diag.cpp|resetsTest 1
 Quake/vr/vr_menu.cpp|@cls 2
 Quake/vr/vr_menu.cpp|builds 1
@@ -3271,7 +3260,6 @@ Quake/vr/vr_modelload.cpp|md5islands_h 1
 Quake/vr/vr_modelload.cpp|md5islands_surf 1
 Quake/vr/vr_modelload.cpp|numskinnormalmaps 1
 Quake/vr/vr_modelload.cpp|skinnormalmaps 1
-Quake/vr/vr_modelmetadata.hpp|Category 1
 Quake/vr/vr_modelwatch.cpp|watch 1
 Quake/vr/vr_motion.cpp|@cl 12
 Quake/vr/vr_motion.cpp|@cls 2
@@ -5266,7 +5254,6 @@ reviewed:Quake/vr/vr_continue.cpp|missingNew 1
 reviewed:Quake/vr/vr_coopmarkers.cpp|drawn 1
 reviewed:Quake/vr/vr_coopmarkers_test.inc|coopTest 1
 reviewed:Quake/vr/vr_ctrlicons.cpp|drawnStats 1
-reviewed:Quake/vr/vr_cvars.cpp|retiredRScale 1
 reviewed:Quake/vr/vr_d3dbridge.cpp|bridge 1
 reviewed:Quake/vr/vr_dazzledata.cpp|hints 1
 reviewed:Quake/vr/vr_dazzletest.cpp|sub 1
