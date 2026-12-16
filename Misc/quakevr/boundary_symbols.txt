@@ -102,7 +102,6 @@ server -> client ?init@netrag@qvr@@YAXXZ
 server -> client ?initClient@navfollow@qvr@@YAXXZ
 server -> client ?initView@meleeaudit@qvr@@YAXXZ
 server -> client ?isMade@adweapons@qvr@@YA_NPEBD@Z
-server -> client ?itemCount@checklist@qvr@@YAHXZ
 server -> client ?kindOfModel@admelee@qvr@@YAHPEBD@Z
 server -> client ?labelCount@permanent@qvr@@YAHXZ
 server -> client ?laidCount@decals@qvr@@YA_JXZ
@@ -166,7 +165,6 @@ server -> client ?reachErr@agarms@qvr@@YA_NHAEAM00PEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?reachView@portals@qvr@@YAXXZ
 server -> client ?reacting@modelobs@qvr@@YA_NH@Z
 server -> client ?recordEvent@motion@qvr@@YAX$$QEAUEvent@12@@Z
-server -> client ?refresh@checklist@qvr@@YAX_N@Z
 server -> client ?registerClientCommands@geomoddoors@qvr@@YAXXZ
 server -> client ?registerOverlay@ragtool@qvr@@YAXXZ
 server -> client ?releaseShift@localeffects@qvr@@YA?AU?$vec@$02M$0A@@glm@@HH@Z
@@ -191,7 +189,6 @@ server -> client ?run@brushlight@qvr@@YAXNV?$FunctionRef@$$A6AXHIAEBUTexels@brus
 server -> client ?runningArms@hosted@armrun@qvr@@YA_NH@Z
 server -> client ?sampleArm@detail@flatpress@qvr@@YA?AUArmSample@123@H_N@Z
 server -> client ?scale@physicsview@qvr@@YAMH@Z
-server -> client ?scenario@checklist@qvr@@YAPEBDH@Z
 server -> client ?sceneLine@lines@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@0MAEBU?$vec@$03M$0A@@4@1@Z
 server -> client ?screenText@brushtool@toolgun@qvr@@YAPEBDXZ
 server -> client ?seatLimit@seatobs@qvr@@YAHXZ
@@ -209,7 +206,6 @@ server -> client ?shape@blade@qvr@@YA?AUShape@12@H@Z
 server -> client ?shieldHeadClear@hitreact@qvr@@YA_NHAEAM0@Z
 server -> client ?shot_f@portals@qvr@@YAXXZ
 server -> client ?showForTest@teleport@qvr@@YAXAEBUAim@12@H@Z
-server -> client ?showHint@scenario@qvr@@YAXAEBVString@za@@M_N@Z
 server -> client ?shown@panel@toolgun@qvr@@YA_NXZ
 server -> client ?signedOn@local@toolgun@qvr@@YA_NXZ
 server -> client ?signedOn@seatobs@qvr@@YA_NH@Z
@@ -243,7 +239,6 @@ server -> client ?trail@meleeaudit@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?transformOf@textweaks@qvr@@YA_NPEBUtexture_s@@AEAUTransform@12@@Z
 server -> client ?triangle@lines@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@00AEBU?$vec@$03M$0A@@4@_N@Z
 server -> client ?trySync@brushlight@qvr@@YA_NXZ
-server -> client ?validateSelection@scenario@qvr@@YAHP6AHPEBD@Z@Z
 server -> client ?variantOf@adguns@qvr@@YAHPEBD@Z
 server -> client ?view@flatlegsweep@qvr@@YAXMAEAU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?viewInfo_f@portals@qvr@@YAXXZ
@@ -264,8 +259,6 @@ server -> client VR_MapLoadingWanted
 server -> client VR_MusicCampaignTrack
 server -> client VR_NoLiquidEffects
 server -> client VR_PerfEvent
-server -> client VR_SelectCampaignNoMap
-server -> client VR_SelectCampaignNoMapNative
 server -> client vr_perf_recording
 shared -> server ??0GroupBatch@brushes@qvr@@QEAA@XZ
 shared -> server ??1GroupBatch@brushes@qvr@@QEAA@XZ

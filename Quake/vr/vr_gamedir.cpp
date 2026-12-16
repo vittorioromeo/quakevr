@@ -249,22 +249,6 @@ extern "C" const char* VR_CampaignHelp(int index)
                   ? va("Experimental: starts a new single-player %s game (asks first). It may have bugs.", c.title)
                   : "Native gameplay is being ported; campaign play is unavailable.");
 }
-extern "C" void VR_SelectCampaign(int index)
-{
-    selectCampaign(index, false, true);
-}
-extern "C" int VR_SelectCampaignNoMap(int index)
-{
-    return !VR_CampaignUnavailable(index) && selectCampaign(index, false, false, false) ? 1 : 0;
-}
-// (vr_scenario's add-on maps: an experimental campaign is selected the developer's way, as `vr_campaign_native` and a
-// -game start do; VR_SelectCampaignNoMap refuses it, so once another campaign was selected AD's maps were never found.)
-extern "C" int VR_SelectCampaignNoMapNative(int index)
-{
-    return VR_CampaignInstalled(index) && selectCampaign(index, index >= 3 && !campaignAt(index).nativeReady, false, false)
-               ? 1
-               : 0;
-}
 // Multiplayer (mpcampaign; vr_mpdownload.cpp): a remote client plays the campaign of the server it joins (QVR_SVC_CAMPAIGN,
 // before each svc_serverinfo), made the active one as the selector makes it (no map started), and its own campaign
 // comes back once it left. Before, a client kept its own: one on Dissolution joining a Quake coop server read rogue's

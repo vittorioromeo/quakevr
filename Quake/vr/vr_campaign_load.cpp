@@ -135,6 +135,22 @@ extern "C" int VR_CampaignUnavailable(int index)
            (soloOnly(index) && campaignMultiplayerRequested());
 }
 
+extern "C" void VR_SelectCampaign(int index)
+{
+    selectCampaign(index, false, true);
+}
+extern "C" int VR_SelectCampaignNoMap(int index)
+{
+    return !VR_CampaignUnavailable(index) && selectCampaign(index, false, false, false) ? 1 : 0;
+}
+// (vr_scenario's add-on maps: an experimental campaign is selected the developer's way, as `vr_campaign_native` and a
+// -game start do; VR_SelectCampaignNoMap refuses it, so once another campaign was selected AD's maps were never found.)
+extern "C" int VR_SelectCampaignNoMapNative(int index)
+{
+    return VR_CampaignInstalled(index) && selectCampaign(index, index >= 3 && !campaignAt(index).nativeReady, false, false)
+               ? 1
+               : 0;
+}
 extern "C" int VR_CanLoadCampaignMap(const char* map)
 {
     if (!gameDirAlreadyAdded(vrGameDir))
