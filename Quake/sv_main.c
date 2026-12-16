@@ -61,6 +61,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_progs.h"
 #include "vr/vr_api_coopsave.h"
 #include "vr/vr_api_proto.h"
+#include "vr/vr_map_publish.h" // QVR: map resource publication
 #include "vr/vr_api_content.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
@@ -2356,14 +2357,17 @@ static void SV_SpawnServerRun (const char *server)
 	q_strlcpy (sv.name, server, sizeof(sv.name));
 	q_snprintf (sv.modelname, sizeof(sv.modelname), "maps/%s.bsp", server);
 	VR_StepBegin ("server: world model (BSP)"); // QVR: the start-up trace (vr_startlog.cpp)
+	VR_SetHostWorld (NULL, sv.protocolflags, 0); // QVR: model policy before the first precache
 	sv.worldmodel = Mod_ForName (sv.modelname, false);
 	if (!sv.worldmodel)
 	{
 		Con_Printf ("Couldn't spawn server %s\n", sv.modelname);
 		sv.active = false;
+		VR_ReleaseHostWorld (); // QVR: failed load
 		return;
 	}
 	sv.models[1] = sv.worldmodel;
+	VR_SetHostWorld (sv.worldmodel, sv.protocolflags, 0); // QVR: brush creation during spawn
 
 //
 // clear world interaction links
@@ -2412,6 +2416,7 @@ static void SV_SpawnServerRun (const char *server)
 	// QVR END
 
 	sv.active = true;
+	VR_SetHostWorld (sv.worldmodel, sv.protocolflags, 1); // QVR: publish the active world before physics
 
 // all setup is completed, any further precache statements are errors
 	sv.state = ss_active;

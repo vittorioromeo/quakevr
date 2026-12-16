@@ -3126,8 +3126,6 @@ Quake/vr/vr_main.cpp|statusSample 1
 Quake/vr/vr_main.cpp|unpacedSwap 1
 Quake/vr/vr_main.cpp|windowFocusCache 1
 Quake/vr/vr_main.cpp|worldGen 1
-Quake/vr/vr_map_resources_server.cpp|@qcvm 1
-Quake/vr/vr_map_resources_server.cpp|@sv 7
 Quake/vr/vr_mapcheck.cpp|@cl 2
 Quake/vr/vr_mapcheck.cpp|@cls 4
 Quake/vr/vr_mapcheck_server.cpp|@sv 5
