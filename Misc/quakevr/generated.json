@@ -1979,6 +1979,30 @@
   "by": "vrpouch_ammo.blend",
   "source": "Misc/quakevr/src_models/blend/vrpouch_ammo/vrpouch_ammo.blend"
  },
+ "quakevr/progs/vrstrap_lamp.mdl": {
+  "sha256": "ca5428419139ead3b17a02013673e58e8ac9fccd95e07ea6d96bfa8871ecae1c",
+  "by": "make_gear_straps.py"
+ },
+ "quakevr/progs/vrstrap_lamp.mdl_0.png": {
+  "sha256": "336c7852f2fad6bb1e528298c7d72822262aebc96e72350a1ea6fcc456ceffd3",
+  "by": "make_gear_straps.py"
+ },
+ "quakevr/progs/vrstrap_lamp.mdl_0_norm.png": {
+  "sha256": "2cdeb434481a372fd5d2d6590313045ae40e85c75dd2456bd72ec55aebdee7ef",
+  "by": "make_gear_straps.py"
+ },
+ "quakevr/progs/vrstrap_lighter.mdl": {
+  "sha256": "ea520d1c2e3aae9fcb4b2770c3320e1ad50467c8e05c9b332a5c0b0250dd35aa",
+  "by": "make_gear_straps.py"
+ },
+ "quakevr/progs/vrstrap_lighter.mdl_0.png": {
+  "sha256": "336c7852f2fad6bb1e528298c7d72822262aebc96e72350a1ea6fcc456ceffd3",
+  "by": "make_gear_straps.py"
+ },
+ "quakevr/progs/vrstrap_lighter.mdl_0_norm.png": {
+  "sha256": "2cdeb434481a372fd5d2d6590313045ae40e85c75dd2456bd72ec55aebdee7ef",
+  "by": "make_gear_straps.py"
+ },
  "quakevr/progs/vrtorch.mdl": {
   "by": "vrtorch.blend",
   "source": "Misc/quakevr/src_models/blend/vrtorch/vrtorch.blend"

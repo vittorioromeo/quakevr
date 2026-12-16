@@ -13,6 +13,7 @@
 # Session: VR
 
 [New: not yet sorted]
+Flat-screen or VR: Look at the chest in a mirror, then take the lighter. Check that the leather band clears the emblem and the empty loops look attached. {tags:flatscreen,vr,body} {test:hub_start}
 Flat-screen or VR: Compare Sky: Dust Cache 0 and 1 under Advanced Settings > Debug > Tunables in a sunbeam. Look for repeating dust, jumps as you move and stereo shimmer. Restore -1 afterward. {tags:flatscreen,vr,graphics} {test:hub_start}
 Flat-screen: Shove an attacking grunt twice, then try a front kick. Judge the short opening on repeat shoves and whether the stronger kick earns its longer recovery. {tags:flatscreen,enemies} {test:hub_start}
 Flat-screen or VR: Find the stick on the E1M1 opening ramp. Check how often loose supplies and hidden crate rewards turn up during a campaign. {tags:vr,flatscreen,physics} {test:campaign_supplies}
