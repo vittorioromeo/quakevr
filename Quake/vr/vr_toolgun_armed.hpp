@@ -1,6 +1,4 @@
 #pragma once
-#include <glm/vec3.hpp>
-#include "progs.h"
 namespace qvr::toolgun
 {
 // The Armed Humanoid page (the panel's; QC vr_armedmon_ui.qc; docs/vr-port/ARMED_MONSTERS.md): the armed monsters'
@@ -27,9 +25,5 @@ void                      refresh();
 [[nodiscard]] bool        chosen(); // the spawn tool's choice is the page's
 void                      choose(); // the page's choice made the spawn tool's (the cvars made valid for the kind first)
 [[nodiscard]] const char* ghostModel(int hand); // the choice's held weapons' models (0 right, 1 left; "": none)
-// An armed monster of kind `kind` holding `code` (0: its own or the pool's; -1 unarmed) and `code2` in its left hand (0
-// none; dropped if the two don't pair), standing at `feet` facing `yaw`, made as the spawn tool makes the page's choice
-// but with no armour (the Death Studio's subject); null if it could not be made.
-edict_t* spawnAt(int kind, int code, int code2, const glm::vec3& feet, float yaw);
 } // namespace armed
 } // namespace qvr::toolgun

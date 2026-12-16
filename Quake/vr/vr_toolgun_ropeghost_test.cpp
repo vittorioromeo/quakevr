@@ -151,7 +151,7 @@ void start()
         constexpr float       yaw = 180.f; // (the ghost facing -x: a strung rope goes +x, away from the player)
         za::Vector<glm::vec3> points;
         s.ghost[i] = climbrope::placement::preview({c.classname, c.at, c.b, yaw, c.twoPoint}, climbrope::placementTrace, points);
-        edict_t* e = spawnEntryAt(entry, c.at, yaw);
+        edict_t* e = spawnEntryAt(progs::placementPlayer(Cmd_LocalSeat()), entry, c.at, yaw);
         if (e && c.twoPoint)
         {
             climbrope::toolgunStrung(e, c.at, c.b); // (twoPointPlace's)

@@ -68,6 +68,7 @@
 
 #include "vr_ad.hpp" // AD support
 #include "vr_backend.hpp"
+#include "vr_agarmor.hpp"
 #include "vr_beastarmour.hpp"
 #include "vr_box3d.hpp"
 #include "vr_brushes.hpp"
@@ -447,19 +448,12 @@ struct ArmourChoice
     return ac;
 }
 
-// The player a tool's change is for: the action's (served), else the seat's.
-[[nodiscard]] edict_t* actorPlayer()
-{
-    edict_t* const a = toolact::serving() ? toolact::actor() : nullptr;
-    return a ? a : progs::loopbackPlayer(activeSeat());
-}
-
-
 // vr_toolgun_spawn_trace [entry] [frames]: an entry (the panel's choice) made ahead of the player, its state printed
 // the frame it is made and the next frames (the server's model, scale, box, origin, offset; the client's model and
 // scale), then removed.
 struct SpawnTrace
 {
+    int seat{};
     int entry{-1};
     int num{0};
     int frame{0};
@@ -1475,6 +1469,7 @@ SpawnTest spawnTest;
 // failed" (toolgun_spawnall_test.sh's).
 struct SpawnSweep
 {
+    int                       seat{-1};
     bool                      active{false};
     int                       entry{0}; // the entry made (or next to make)
     int                       last{0};
@@ -1527,7 +1522,7 @@ void spawnTestCheck()
         const progs::ServerVm vm;
         if (!EDICT_NUM(m.num)->free)
         {
-            hostRemove(m.num, false);
+            hostRemove(toolact::actor(), m.num, false);
         }
     }
     Con_Printf("spawntest: check %d alive, %d gone, %d invisible\n", alive, gone, invisible);
@@ -1605,7 +1600,7 @@ void sweepCheck()
     const int made = replacement ? replacement : w.num;
     if (!EDICT_NUM(made)->free)
     {
-        hostRemove(made);
+        hostRemove(progs::placementPlayer(w.seat), made);
     }
     w.num = 0;
     w.entry++;
@@ -1645,7 +1640,7 @@ void sweepFrame()
     {
         w.wasLive.pushBack(EDICT_NUM(n)->free ? 0 : 1);
     }
-    const edict_t* player = progs::playerBySlot(0);
+    edict_t* player = progs::placementPlayer(w.seat);
     if (!player)
     {
         w.active = false;
@@ -1656,7 +1651,7 @@ void sweepFrame()
                                 player->v.origin[1] + za::sin(glm::radians(yaw)) * 128.f,
                                 player->v.origin[2] + player->v.mins[2]};
     const progs::ToolSpawn plain;
-    edict_t*               e = toolgun::spawnEntryAt(w.entry, feet, yaw + 180.f);
+    edict_t*               e = toolgun::spawnEntryAt(player, w.entry, feet, yaw + 180.f);
     if (!e)
     {
         // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): entry <= last < spawnableTotal
@@ -1732,7 +1727,7 @@ void traceFrame()
     {
         if (!EDICT_NUM(t.num)->free)
         {
-            hostRemove(t.num);
+            hostRemove(progs::placementPlayer(t.seat), t.num);
         }
         Con_Printf("spawntrace: %d end\n", t.entry);
         t = {};
@@ -1760,7 +1755,7 @@ void spawnTrace_f()
     const progs::ServerVm vm;
     if (spawnTrace.num && !EDICT_NUM(spawnTrace.num)->free)
     {
-        hostRemove(spawnTrace.num);
+        hostRemove(progs::placementPlayer(spawnTrace.seat), spawnTrace.num);
     }
     const edict_t* player = toolact::actor();
     if (!player)
@@ -1783,7 +1778,7 @@ void spawnTrace_f()
         Con_Printf("spawntrace: %d %s failed\n", i, s.label);
         return;
     }
-    spawnTrace = SpawnTrace{i, NUM_FOR_EDICT(e), 0, Cmd_Argc() > 2 ? za::max(Q_atoi(Cmd_Argv(2)), 1) : 4};
+    spawnTrace = SpawnTrace{Cmd_LocalSeat(), i, NUM_FOR_EDICT(e), 0, Cmd_Argc() > 2 ? za::max(Q_atoi(Cmd_Argv(2)), 1) : 4};
     Con_Printf("spawntrace: %d \"%s\" %s made %d\n", i, s.label, s.classname, spawnTrace.num);
     traceLine();
 }
@@ -1806,6 +1801,7 @@ void spawnTest_f()
     {
         const int from    = za::clamp(Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 0, 0, spawnableTotal - 1);
         spawnSweep        = SpawnSweep{};
+        spawnSweep.seat   = Cmd_LocalSeat();
         spawnSweep.active = true;
         spawnSweep.entry  = from;
         spawnSweep.last = za::clamp(Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : spawnableTotal - 1, from, spawnableTotal - 1);
@@ -1862,7 +1858,7 @@ void spawnTest_f()
 
 } // namespace qvr::toolgun::local
 
-edict_t* qvr::toolgun::spawnEntryAt(int i, const glm::vec3& feet, float yaw, bool permanent, bool asMap)
+edict_t* qvr::toolgun::spawnEntryAt(edict_t* player, int i, const glm::vec3& feet, float yaw, bool permanent, bool asMap)
 {
     if (i < 0 || i >= spawnableTotal || !sv.active || !entryAvailable(spawnables[i]))
     {
@@ -1885,11 +1881,11 @@ edict_t* qvr::toolgun::spawnEntryAt(int i, const glm::vec3& feet, float yaw, boo
     a.c     = feet;    // (a rope: hung from the ceiling above the feet, as the spawn tool hangs one)
     a.armour[4] = 5.f; // (no beast armour of the page's: the skill's roll)
     a.armour[0] = a.armour[1] = a.armour[2] = a.armour[3] = 0.f;
-    const toolact::Result r                               = toolact::submitHost(a);
+    const toolact::Result r                               = toolact::submitFor(player, a);
     return r.ok ? progs::edictAt(r.num) : nullptr;
 }
 
-edict_t* qvr::toolgun::armed::spawnAt(int kind, int code, int code2, const glm::vec3& feet, float yaw)
+edict_t* qvr::toolgun::armed::spawnAt(edict_t* player, int kind, int code, int code2, const glm::vec3& feet, float yaw)
 {
     armedRefresh();
     const ArmedCatalogue& c = armedCat;
@@ -1916,11 +1912,11 @@ edict_t* qvr::toolgun::armed::spawnAt(int kind, int code, int code2, const glm::
     {
         f = 0.f;
     }
-    const toolact::Result r = toolact::submitHost(a);
+    const toolact::Result r = toolact::submitFor(player, a);
     return r.ok ? progs::edictAt(r.num) : nullptr;
 }
 
-bool qvr::toolgun::physgunMove(int num, const glm::vec3& to, float yaw)
+bool qvr::toolgun::physgunMove(edict_t* player, int num, const glm::vec3& to, float yaw)
 {
     if (!sv.active || num <= svs.maxclients)
     {
@@ -1948,25 +1944,25 @@ bool qvr::toolgun::physgunMove(int num, const glm::vec3& to, float yaw)
     a.num = num;
     a.a   = to;
     a.b   = glm::vec3{1.f, 0.f, 0.f};
-    if (!toolact::submitHost(a).ok)
+    if (!toolact::submitFor(player, a).ok)
     {
         return false;
     }
     a.op = toolact::Op::DragMove;
     a.c  = glm::vec3{r.angles.x, yaw, r.angles.z};
     a.d  = to;
-    (void)toolact::submitHost(a);
+    (void)toolact::submitFor(player, a);
     a      = {};
     a.op   = toolact::Op::DragEnd;
     a.num  = num;
     a.kind = 1;
-    (void)toolact::submitHost(a);
+    (void)toolact::submitFor(player, a);
     return true;
 }
 
-void qvr::toolgun::armArmedSpawn(edict_t* e)
+void qvr::toolgun::armArmedSpawn(edict_t* player, edict_t* e)
 {
-    armedArmour(e, armourNow());
+    armedArmour(player, e, armourNow());
 }
 
 bool qvr::toolgun::beastChosen()
@@ -2346,7 +2342,7 @@ void armedAltAmmoTest_f()
             toolgun::armed::choose();
             toolact::Action a = spawnAction(tg().sel, at, angles);
             a.flags |= toolact::spawnQuiet;
-            const toolact::Result r   = toolact::submitHost(a);
+            const toolact::Result r   = toolact::submitFor(toolact::actor(), a);
             int                   wid = -9, flags = -9;
             {
                 const progs::ServerVm vm;
@@ -2370,7 +2366,7 @@ void armedAltAmmoTest_f()
             (ok ? passed : failed)++;
             if (r.ok && r.num > 0)
             {
-                hostRemove(r.num, true);
+                hostRemove(toolact::actor(), r.num, true);
             }
         }
     }
@@ -2431,12 +2427,26 @@ void beastArmourTest(Verdict& verdict, const glm::vec3& at, const glm::vec3& ang
             const float           before = rolls ? *rolls : -1.f;
             edict_t*              e      = entry >= 0 ? spawnChoice(tg().sel, at, angles) : nullptr;
             const progs::ServerVm vm;
-            const int             type   = e ? static_cast<int>(progs::fieldFloat(e, f.vr_ar_type)) : -1;
-            const int             mask   = e ? static_cast<int>(progs::fieldFloat(e, f.vr_ar_mask)) : -1;
-            const int             slots  = e ? beastarmour::slots(e) : 0;
-            const int             core   = (3 | (e ? beastarmour::cuirassGroup(e) : 0)) & slots;
-            const bool            rolled = rolls && *rolls == before + 1.f;
-            bool                  ok     = e && slots > 0 && rolled == (c.armour == 5);
+            const int             type  = e ? static_cast<int>(progs::fieldFloat(e, f.vr_ar_type)) : -1;
+            const int             mask  = e ? static_cast<int>(progs::fieldFloat(e, f.vr_ar_mask)) : -1;
+            const int             slots = e ? beastarmour::slots(e) : 0;
+            // Independently breakable segments start equipped with their owner (e.g. the scrag's tail).
+            const auto worn = [&](int base)
+            {
+                int bits = base & slots;
+                for (int i = agarmor::NumPieces; i < agarmor::NumMaskBits; ++i)
+                {
+                    if (!(slots & (1 << i)))
+                        continue;
+                    const int owner = beastarmour::bitOwner(e, i);
+                    if (owner >= 0 && owner < agarmor::NumPieces && (base & (1 << owner)))
+                        bits |= 1 << i;
+                }
+                return bits;
+            };
+            const int  core   = worn(3 | (e ? beastarmour::cuirassGroup(e) : 0));
+            const bool rolled = rolls && *rolls == before + 1.f;
+            bool       ok     = e && slots > 0 && rolled == (c.armour == 5);
             if (c.armour == 5)
             {
                 ok = ok && type >= 1 && type <= 3 && mask != 0 && (mask & ~slots) == 0;
@@ -2450,7 +2460,7 @@ void beastArmourTest(Verdict& verdict, const glm::vec3& at, const glm::vec3& ang
                 const bool typeOk = c.armour < 4 ? type == c.armour : type >= 1 && type <= 3;
                 const bool maskOk = c.pieces == 0   ? mask == core
                                     : c.pieces == 1 ? mask == slots
-                                                    : (mask & core) == core && (mask & ~slots) == 0;
+                                                    : (mask & core) == core && mask == worn(mask & agarmor::allPieces);
                 ok                = ok && typeOk && maskOk;
                 between           = between || (c.pieces == 2 && mask != core && mask != slots);
             }
@@ -2465,7 +2475,7 @@ void beastArmourTest(Verdict& verdict, const glm::vec3& at, const glm::vec3& ang
                        rolled ? "rolled" : "roll held"));
             if (e)
             {
-                hostRemove(NUM_FOR_EDICT(e));
+                hostRemove(toolact::actor(), NUM_FOR_EDICT(e));
             }
         }
     }
@@ -2487,8 +2497,9 @@ void beastArmourTest(Verdict& verdict, const glm::vec3& at, const glm::vec3& ang
 // then Reset and Clear putting both back to their defaults. Ends on "toolgun armour test: N passed, M failed".
 void armedArmourTest_f()
 {
-    int        passed = 0, failed = 0;
-    const auto verdict = [&](bool ok, const char* what)
+    const toolact::HostScope host{Cmd_LocalSeat()};
+    int                      passed = 0, failed = 0;
+    const auto               verdict = [&](bool ok, const char* what)
     {
         Con_Printf("toolgun armour test: %s: %s\n", ok ? "PASS" : "FAIL", what);
         (ok ? passed : failed)++;
@@ -2505,7 +2516,7 @@ void armedArmourTest_f()
     glm::vec3 at{0.f}, angles{0.f};
     {
         const progs::ServerVm vm;
-        const edict_t*        player = progs::placementPlayer(Cmd_LocalSeat());
+        const edict_t*        player = toolact::actor();
         if (!player)
             return;
         const float yaw = glm::radians(player->v.angles[1]);
@@ -2552,7 +2563,7 @@ void armedArmourTest_f()
                 verdict(e && !ZA_STRCMP(model, kindModels[kind]) && typeOk && maskOk, what);
                 if (e)
                 {
-                    hostRemove(NUM_FOR_EDICT(e));
+                    hostRemove(toolact::actor(), NUM_FOR_EDICT(e));
                 }
             }
         }
@@ -2606,8 +2617,9 @@ void armedIconsTest_f()
 // two guns, two blades; never a blade then a gun, nor a big gun with a blade. Ends on "toolgun pair test: N passed, M failed".
 void armedPairTest_f()
 {
-    int        passed = 0, failed = 0;
-    const auto verdict = [&](bool ok, const char* what)
+    const toolact::HostScope host{Cmd_LocalSeat()};
+    int                      passed = 0, failed = 0;
+    const auto               verdict = [&](bool ok, const char* what)
     {
         Con_Printf("toolgun pair test: %s: %s\n", ok ? "PASS" : "FAIL", what);
         (ok ? passed : failed)++;
@@ -2624,7 +2636,7 @@ void armedPairTest_f()
     glm::vec3 at{0.f}, angles{0.f};
     {
         const progs::ServerVm vm;
-        const edict_t*        player = progs::placementPlayer(Cmd_LocalSeat());
+        const edict_t*        player = toolact::actor();
         if (!player)
             return;
         const float yaw = glm::radians(player->v.angles[1]);
@@ -2675,7 +2687,7 @@ void armedPairTest_f()
                 what);
         if (e)
         {
-            hostRemove(NUM_FOR_EDICT(e));
+            hostRemove(toolact::actor(), NUM_FOR_EDICT(e));
         }
     }
     armedDefaults();
@@ -2891,8 +2903,7 @@ void toolgunStatus_f()
             const glm::vec3  root = box3d::ragdollPoint(tg().drag.num, 0, glm::vec3{0.f}, true);
             const glm::vec3& to   = tg().drag.last;
             glm::vec3        grip{0.f}, r0{0.f};
-            edict_t* const   seat   = progs::loopbackPlayer(activeSeat());
-            const int        holder = seat ? NUM_FOR_EDICT(seat) - 1 : -1;
+            const int        holder = progs::clientSlot(progs::loopbackPlayer(Cmd_LocalSeat()));
             const float      lag    = tg().drag.ragdoll && box3d::physgunRagdollPoints(holder, grip, r0)
                                           ? glm::distance(grip, to)
                                           : -1.f;

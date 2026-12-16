@@ -80,7 +80,6 @@ fixed-player Quake/vr/vr_ragtest.cpp 5  # Single-player scripted ragdoll fixture
 fixed-player Quake/vr/vr_scenario.cpp 3  # Primary scene driver.
 fixed-player Quake/vr/vr_seatsync_server.cpp 4  # Two-seat test initiator.
 fixed-player Quake/vr/vr_server.cpp 3  # Sound loop fixture.
-fixed-player Quake/vr/vr_toolgun.cpp 1  # Single-player spawn sweep fixture.
 fixed-player Quake/vr/vr_toolsync_server_test.cpp 1  # Two-seat synchronization fixture.
 
 # --- player-edict: use progs::loopbackPlayer(seat) / progs::placementPlayer(Cmd_LocalSeat()) (vr_progs.hpp)
