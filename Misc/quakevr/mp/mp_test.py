@@ -1460,7 +1460,7 @@ def dedicated(s):
     s.check("a status line when A comes in, with his ping", True, joined.strip())
     since = srv.mark()
     srv.cmd("vr_netrag_selftest; vr_mp_bodylog 0.1 900 2")
-    srv.wait(r"netrag selftest: 1 passed, 0 failed", 10, since, "ragdoll codec on the server")
+    srv.wait(r"netrag selftest: 2 passed, 0 failed", 10, since, "ragdoll codec on the server")
     srv.wait(r"usage: vr_mp_bodylog", 10, since, "empty body log slot rejected")
     s.check("the server won't fall back to A for an empty slot",
             not any("mp_bl: side=sv" in line for line in srv.lines[since:]))

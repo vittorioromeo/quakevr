@@ -71,6 +71,7 @@ void selftest_f()
     const bool readOk = !msg_badread;
     msg_badread       = savedBad;
     check("200 turns read back within 0.25 degrees", readOk && worst < 0.25f, worst);
+    tally.check(ragdoll::server::testSnapshotRest(), "netrag selftest", "remote rest, accumulated motion, turn, cut and grab");
     tally.verdict("netrag selftest");
 }
 
@@ -138,7 +139,7 @@ void logServerFrame(int slot)
 bool serverWrite(int num, sizebuf_t* m)
 {
     ragdoll::NetPose p;
-    if (!ragdoll::server::serverPose(num, p) || !p.rig || p.bodies <= 0 || p.bodies > ragdoll::maxBones)
+    if (!ragdoll::server::snapshotPose(num, p) || !p.rig || p.bodies <= 0 || p.bodies > ragdoll::maxBones)
     {
         return false;
     }

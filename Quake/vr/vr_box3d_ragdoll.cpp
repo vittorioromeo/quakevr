@@ -3502,7 +3502,17 @@ void writeRagdoll(edict_t* ent, Slot& s)
     s.asleep = !awake;
     // (The time of the message after this step: qcvm->time is advanced after the physics, SV_Physics.)
     const bool bleeds = limbsBleed(ent, r.born);
-    ragdoll::server::publish(r.num, r.rig, r.count, rot.data(), pos.data(), r.scale, qcvm->time + host_frametime, localHands, r.cut, bleeds);
+    ragdoll::server::publish(r.num,
+                             r.rig,
+                             r.count,
+                             rot.data(),
+                             pos.data(),
+                             r.scale,
+                             qcvm->time + host_frametime,
+                             localHands,
+                             r.cut,
+                             bleeds,
+                             !held && ent->v.health <= 0.f);
     fitRagdollGuns(r, ent, s); // (its gun shapes on its hands as drawn from this pose: vr_box3d_gunbody.cpp)
     RagdollBodies::Written& w = r.written;
     w.valid                   = r.count > 0;

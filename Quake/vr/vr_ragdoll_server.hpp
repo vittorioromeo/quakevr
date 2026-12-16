@@ -32,7 +32,8 @@ void publish(int              num,
              double           time,
              int              heldBy,
              za::U32          cut,
-             bool             bleeds);
+             bool             bleeds,
+             bool             looseCorpse);
 // The same pose as its last publish at a later step's `time` (box3d: a ragdoll asleep, unchanged): drawn still, and its
 // next real publish lerps from it as from any step before (no snap when it wakes). False: nothing to carry on (publish).
 [[nodiscard]] bool republish(int num, const Rig* rig, double time);
@@ -40,7 +41,11 @@ void               unpublish(int num);
 [[nodiscard]] bool published(int num); // edict `num` has a ragdoll published (drawn with it, not its animation)
 void               unpublishAll();
 
+// Physics, local rendering and diagnostics always see the current step. Only
+// remote snapshots can reuse a previous pose for an unheld corpse.
 [[nodiscard]] bool serverPose(int num, NetPose& out);
+[[nodiscard]] bool snapshotPose(int num, NetPose& out);
+[[nodiscard]] bool testSnapshotRest();
 [[nodiscard]] bool skinnedVertices(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals = nullptr);
 #endif
 } // namespace qvr::ragdoll::server
