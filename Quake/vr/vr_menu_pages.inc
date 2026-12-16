@@ -514,6 +514,7 @@
 [[nodiscard]] za::Vector<Item> pageLocomotionSettings()
 {
     return {
+        header("Movement"),
         row(opt::vr_comfort_preset),
         row(opt::vr_movement_mode),
         row(opt::vr_deadzone),
@@ -536,6 +537,7 @@
         row(opt::vr_crouch_speed),
         row(opt::vr_crouch_speed_scale),
         row(opt::vr_slope_walk),
+        header("Sliding and Wall Jumps"),
         row(opt::vr_slide),
         row(opt::vr_slide_stick_threshold),
         row(opt::vr_slide_stick_angle),
@@ -563,6 +565,7 @@
         row(opt::vr_flat_aim_sens),
         row(opt::vr_flat_aim_sens_match),
         row(opt::vr_flat_wall_shot),
+        header("Desktop Crosshair"),
         row(opt::vr_flat_xhair),
         row(opt::vr_flat_xhair_style),
         row(opt::vr_flat_xhair_size),
@@ -578,6 +581,7 @@
         row(opt::vr_flat_xhair_kick_max),
         row(opt::vr_flat_xhair_kick_smooth),
         row(opt::vr_flat_xhair_reload_alpha),
+        header("Desktop Reloading and Holsters"),
         row(opt::vr_flat_reload),
         row(opt::vr_flat_autoreload),
         row(opt::vr_flat_proc_reload),
@@ -603,6 +607,7 @@
         row(opt::vr_flat_grenade),
         row(opt::vr_flat_grenade_arm_mode),
         row(opt::vr_flat_swap_anim),
+        header("Desktop Handling and Shoving"),
         row(opt::vr_flat_grab_preview),
         row(opt::vr_flat_grab_hold),
         row(opt::vr_flat_overhand_both),
@@ -618,6 +623,7 @@
         row(opt::vr_flat_shove_hold_time),
         row(opt::vr_flat_shove_recover_time),
         row(opt::vr_flat_shove_anim_reach),
+        header("Desktop View"),
         row(opt::vr_flat_hud),
         row(opt::vr_flat_visor),
         open("Visor HUD Look", pageIndex(pageVisorSettings)).help("The visor HUD's panels, mounts, glass, depth and effects."),
@@ -628,6 +634,7 @@
         row(opt::vr_flat_death_vomit),
         row(opt::vr_flat_death_vomit_look),
         row(opt::vr_flat_body_height),
+        header("Desktop Climbing"),
         row(opt::vr_flat_mantle),
         row(opt::vr_flat_mantle_reach),
         row(opt::vr_flat_mantle_height),
@@ -642,6 +649,7 @@
         row(opt::vr_flat_tp),
         open("Third-Person Camera", pageIndex(pageFlatThirdPerson))
             .help("The over-the-shoulder camera's offsets, shoulder, field of view, walls and aiming."),
+        header("Desktop Speed Effects"),
         row(opt::vr_flat_speed_fov),
         row(opt::vr_flat_speed_fov_max),
         row(opt::vr_flat_speed_fov_from),
@@ -655,6 +663,7 @@
         row(opt::vr_flat_lean),
         row(opt::vr_flat_lean_toggle),
         row(opt::vr_flat_lean_mouse),
+        header("Desktop Free Camera"),
         row(opt::vr_flat_flycam),
         row(opt::vr_flat_flycam_pause),
         row(opt::vr_flat_flycam_speed),
@@ -672,9 +681,11 @@
         row(opt::vr_closequarters_brake),
         row(opt::vr_closequarters_braking),
         header("Turning"),
-        row(opt::vr_snap_turn),
+        row(opt::vr_menu_turning),
+        cycle("Snap Angle", vr_snap_turn, {{0.f, "Smooth"}, {30.f, "30"}, {45.f, "45"}, {90.f, "90"}})
+            .help("Choose the angle for each snap. Turning Mode Off disables stick turning."),
         row(opt::vr_turn_speed),
-        row(opt::vr_enable_joystick_turn),
+        row(opt::vr_enable_joystick_turn).developer(),
         header("Teleport"),
         row(opt::vr_teleport_enabled),
         row(opt::vr_teleport_range),
@@ -696,6 +707,7 @@
 [[nodiscard]] za::Vector<Item> pageClimbing()
 {
     return {
+        header("Climbing"),
         row(opt::vr_climb_min_height),
         row(opt::vr_climb_fling),
         row(opt::vr_climb_momentum),
@@ -787,6 +799,7 @@ void resetSwimming()
 [[nodiscard]] za::Vector<Item> pageSwimSettings()
 {
     return {
+        header("Swimming"),
         row(opt::vr_swim),
         row(opt::vr_swim_shallow_speed).developer(),
         row(opt::vr_swim_wade_speed).developer(),

@@ -455,6 +455,8 @@ int qvr::menu::pageByTitle(za::StringView title)
 {
     for (int p = 0; p < pageCount; p++)
     {
+        if (p == pageIndex(pageChanged) && title == "Changed Settings")
+            return p;
         if (za::StringView{pages[p].title}.size() == title.size() &&
             !q_strncasecmp(pages[p].title, title.data(), static_cast<int>(title.size())))
         {
@@ -785,6 +787,29 @@ void qvr::menu::editedSetting(const char* name)
 void qvr::menu::openSearch()
 {
     openSearchPage();
+}
+
+void qvr::menu::openFavorites()
+{
+    const int target = pageIndex(pageFavorites);
+    if (m_state != m_vr || ui().page != target)
+        openFromAnywhere(target);
+}
+
+void qvr::menu::openDeskAudio()
+{
+    const int target = pageIndex(pageVrsHudHapticsSound);
+    openFromAnywhere(target);
+    const auto& list = items(target);
+    for (int j = 0; j < static_cast<int>(list.size()); ++j)
+        if (list[j].cvar == &vr_menu_desk_audio)
+        {
+            if (list[j].folded)
+                setFolded(target, rowSection(list, j), false);
+            ui().cursors[target] = j;
+            ui().scrolls[target] = q_max(0, j - 3);
+            break;
+        }
 }
 
 void qvr::menu::openConsole()
@@ -3575,21 +3600,37 @@ void qvr::menu::searchFilterTest_f()
                   va("the page the column's full width (x %.1f..%.1f, the column %.1f..%.1f)", s.left, s.right, cx0, cx1));
         }
         search.query = searchFilterTestText;
-        if constexpr (!searchFilterShown)
+        searchSetFilter(SearchGameplay);
+        check(!za::anyOf(search.results.begin(),
+                         search.results.end(),
+                         [](const SearchResult& r)
         {
-            search.filter = SearchTunables; // (ignored: no tunables)
-            runSearch();
-            const bool anyTunable = za::anyOf(search.index.begin(), search.index.end(), [](const SearchEntry& e) {
-                return e.tunable;
-            });
-            Con_Printf("menu_search_filter: a release build, %d results for \"%s\"\n",
-                       static_cast<int>(search.results.size()),
-                       searchFilterTestText);
-            check(!searchPageLayout().filter, "no filter row (a release build)");
-            check(!anyTunable && !search.results.empty(), "no tunables; every result shown whatever the filter");
-            finish();
-            return;
+            const auto& e = search.index[r.entry];
+            return e.tunable || e.level >= LevelDeveloper;
+        }),
+              "Gameplay hides developer tools and tuning");
+#ifdef QVR_RELEASE
+        searchSetFilter(SearchBoth);
+        check(searchPageLayout().filter && allOf(false) && !search.results.empty(),
+              "All and Gameplay available without tunables");
+        finish();
+        return;
+#else
+        search.query = "brightness";
+        searchSetFilter(SearchTunables);
+        int  named      = 0;
+        bool flashlight = false;
+        for (int r = 0; r < static_cast<int>(search.results.size()); ++r)
+        {
+            const auto& e = search.index[search.results[r].entry];
+            if (e.label == "Brightness" && !e.section.empty())
+                ++named;
+            if (e.lowCvar == "vr_flashlight_brightness")
+                flashlight = e.section == "Flashlight" && searchControl(r) != nullptr;
         }
+        check(flashlight && named >= 2, "Brightness keeps Flashlight and other sections distinct and editable");
+        search.query = searchFilterTestText;
+#endif
         for (int f = 0; f < SearchFilterCount; f++)
         {
             searchSetFilter(f);
@@ -3784,7 +3825,7 @@ void qvr::menu::search_f()
     if (Cmd_Argc() < 2)
     {
         Con_Printf(
-            "vr_menu_search [-filter both|cvars|tunables] [-open] <text>: the VR menus' settings, actions and "
+            "vr_menu_search [-filter all|cvars|tunables|gameplay] [-open] <text>: the VR menus' settings, actions and "
             "pages matching it, best first (-filter: the Search page's filter row set so, kept; a development "
             "build's; -open: the best opened, as Search's first result picked)\n");
         return;
@@ -3794,20 +3835,21 @@ void qvr::menu::search_f()
     if (!strcmp(Cmd_Argv(arg), "-filter") && Cmd_Argc() > arg + 1)
     {
         int f = -1;
-        for (int i = 0; i < SearchFilterCount; i++)
+        for (int i : searchFilters)
         {
             f = !q_strcasecmp(Cmd_Argv(arg + 1), searchFilterLabels[i]) ? i : f;
         }
-        if (!searchFilterShown || f < 0)
+        if (!q_strcasecmp(Cmd_Argv(arg + 1), "all"))
+            f = SearchBoth;
+        if (f < 0)
         {
-            Con_Printf("vr_menu_search: %s\n",
-                       searchFilterShown ? "-filter both, cvars or tunables" : "no filter (a release build: no tunables)");
+            Con_Printf("vr_menu_search: %s\n", "choose a visible filter (All or Gameplay in release builds)");
             return;
         }
         searchSetFilter(f);
         const SearchLayout s = searchPageLayout();
         Con_Printf("vr_menu_search: filter %s; its buttons at", searchFilterLabels[search.filter]);
-        for (int i = 0; i < SearchFilterCount; i++)
+        for (int i : searchFilters)
         {
             Con_Printf(" %s %.0f %.0f", searchFilterLabels[i], (s.filterX0[i] + s.filterX1[i]) * 0.5f, s.filterYc);
         }
@@ -3845,18 +3887,20 @@ void qvr::menu::search_f()
     }
     Con_Printf("vr_menu_search \"%s\"%s: %d results (of %d rows and pages)\n",
                search.query.cStr(),
-               searchFilterShown ? va(" (show %s)", searchFilterLabels[search.filter]) : "",
+               va(" (show %s)", searchFilterLabels[search.filter]),
                static_cast<int>(search.results.size()),
                static_cast<int>(search.index.size()));
     for (int r = 0; r < static_cast<int>(search.results.size()) && r < 15; r++)
     {
         const SearchEntry& e = search.index[search.results[r].entry];
-        Con_Printf("%2d %.2f %s%s | %s%s%s\n",
+        Con_Printf("%2d %.2f %s%s | %s%s%s%s%s\n",
                    r + 1,
                    search.results[r].score,
                    e.label.cStr(),
                    e.isPage ? " (page)" : "",
                    e.path.cStr(),
+                   e.section.empty() ? "" : " > ",
+                   e.section.cStr(),
                    search.results[r].byCvar ? va(": %s", e.lowCvar.cStr()) : "",
                    e.level > menuLevel() ? va(" (%s)", levelName(e.level)) : "");
     }
@@ -4164,8 +4208,8 @@ void qvr::menu::selectEnd(int dir)
     if (m_state == m_vr && ui().page == pageIndex(pageSearch))
     {
         // From the corner's buttons: the filter row's choice (a development build's), else the first result.
-        search.focusFilter = searchFilterShown ? search.filter : -1;
-        search.focusResult = searchFilterShown || search.results.empty() ? -1 : search.resultScroll;
+        search.focusFilter = search.filter;
+        search.focusResult = -1;
         return;
     }
     if (m_state == m_vr && ui().page == pageIndex(pageConsole))

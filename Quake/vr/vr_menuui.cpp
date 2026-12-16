@@ -701,7 +701,8 @@ enum Tool
     ToolQuicksave,
     ToolQuickload,
     // (Main Menu retired: the breadcrumb trail's first crumb is it, from every menu; menunav4, his item 9.)
-    ToolSearch,   // the VR menus' Search page (vr_menu_search.inc)
+    ToolSearch, // the VR menus' Search page (vr_menu_search.inc)
+    ToolFavorites,
     ToolConsole,  // Quake's console with a keyboard (vr_menu_console.inc)
     ToolSettings, // the Options page (the merged Options, the VR menu's root)
     ToolAdvanced,
@@ -727,6 +728,7 @@ constexpr const char*
                           "Quicksave",
                           "Quickload",
                           "Search",
+                          "Favorites",
                           "Console",
                           "Options",
                           "Adv. Settings",
@@ -746,6 +748,7 @@ constexpr const char*
                          "quicksave",
                          "quickload",
                          "search",
+                         "favorites",
                          "console",
                          "settings",
                          "advanced",
@@ -879,8 +882,8 @@ void warmSaveDefaults()
 // Map), tools (Relighting, New Panel), recording (OBS, Recording), the developer's.
 [[nodiscard]] bool toolGroupStart(int tool)
 {
-    return tool == ToolQuicksave || tool == ToolSearch || tool == ToolMaps || tool == ToolRelighting ||
-           tool == ToolObs || tool == ToolToolgun;
+    return tool == ToolQuicksave || tool == ToolSearch || tool == ToolConsole || (tool == ToolSettings && !vrActive()) ||
+           tool == ToolMaps || tool == ToolRelighting || tool == ToolObs || tool == ToolToolgun;
 }
 
 [[nodiscard]] int toolGroupsBefore(int tool)
@@ -1494,7 +1497,6 @@ void drawCrumbs(const Painter& p)
     {
         crumbHovered = crumbAt(c, m_mousex, m_mousey);
     }
-    const float sep = c.size * 2.f;
     for (int i = 0; i < c.n; i++)
     {
         if (c.x1[i] < c.x0[i])
@@ -1503,32 +1505,7 @@ void drawCrumbs(const Painter& p)
         }
         const bool here = i == c.n - 1;
         const bool hot  = i == crumbHovered && !here;
-        // The chip: a thin frame; lit under the pointer; the last filled (you are here).
-        p.rounded(c.x0[i], c.x1[i], c.yc, c.half, c.half, hot || here ? colors::highlightEdge : colors::boxBorder);
-        p.rounded(c.x0[i] + 1.f,
-                  c.x1[i] - 1.f,
-                  c.yc,
-                  c.half - 1.f,
-                  c.half - 1.f,
-                  hot    ? colors::buttonHover
-                  : here ? glm::vec4{0.30f, 0.17f, 0.05f, 0.95f}
-                         : colors::boxFill);
-        float x = c.x0[i] + c.pad;
-        for (const char* ch = c.crumbs[i].label; *ch; ch++, x += c.size)
-        {
-            Draw_CharacterEx(x, c.yc - c.size * 0.5f, c.size, c.size, hot || here ? *ch : (*ch | 128));
-        }
-        // The chevron to the next shown (or to "...").
-        if (i < c.n - 1)
-        {
-            const float mx = c.x1[i] + sep * 0.5f, arm = c.size * 0.3f;
-            for (int s = 0; s < 5; s++)
-            {
-                const float t  = static_cast<float>(s) / 4.f;
-                const float px = mx - arm * 0.5f + arm * (1.f - za::fabs(t * 2.f - 1.f));
-                p.disc(px, c.yc + (t - 0.5f) * 2.f * arm / c.k, 0.9f, colors::fill);
-            }
-        }
+        menuui::drawCrumbChip(c.x0[i], c.x1[i], c.yc, c.half, c.size, c.pad, c.crumbs[i].label, hot, here, !here);
     }
     if (c.ellipsisX > -1e8f)
     {
@@ -2860,6 +2837,37 @@ void layoutChecks(const char* stage)
 
 namespace qvr::menuui
 {
+void drawCrumbChip(float x0, float x1, float yc, float half, float size, float pad, const char* label, bool hot, bool here, bool arrow)
+{
+    const Painter p;
+    // The chip: a thin frame; lit under the pointer; the last filled (you are here).
+    p.rounded(x0, x1, yc, half, half, hot || here ? colors::highlightEdge : colors::boxBorder);
+    p.rounded(x0 + 1.f,
+              x1 - 1.f,
+              yc,
+              half - 1.f,
+              half - 1.f,
+              hot    ? colors::buttonHover
+              : here ? glm::vec4{0.30f, 0.17f, 0.05f, 0.95f}
+                     : colors::boxFill);
+    float x = x0 + pad;
+    for (const char* ch = label; *ch; ch++, x += size)
+    {
+        Draw_CharacterEx(x, yc - size * 0.5f, size, size, hot || here ? *ch : (*ch | 128));
+    }
+    // The chevron to the next shown (or to "...").
+    if (arrow)
+    {
+        const float mx = x1 + size, arm = size * 0.3f;
+        for (int s = 0; s < 5; s++)
+        {
+            const float t  = static_cast<float>(s) / 4.f;
+            const float px = mx - arm * 0.5f + arm * (1.f - za::fabs(t * 2.f - 1.f));
+            p.disc(px, yc + (t - 0.5f) * 2.f * arm / p.k, 0.9f, colors::fill);
+        }
+    }
+}
+
 
 void bindPanelReport()
 {
@@ -4210,6 +4218,9 @@ void useTool(int tool, int hand)
         case ToolSearch:
             menu::openSearch();
             break;
+        case ToolFavorites:
+            menu::openFavorites();
+            break;
         case ToolConsole:
             menu::openConsole();
             break;
@@ -5339,6 +5350,15 @@ void drawToolIcon(const Painter& p, int tool, float x, float yc, const glm::vec4
                 p.rect(x + 5.5f + t, x + 7.f + t, yc + (2.f + t) / p.k, 0.9f, ink);
             }
             break;
+        case ToolFavorites:
+        {
+            constexpr int star[] = {8, 8, 127, 62, 28, 54, 34};
+            for (int r = 0; r < 7; ++r)
+                for (int j = 0; j < 7; ++j)
+                    if (star[r] & (1 << j))
+                        p.rect(x + j + 1.f, x + j + 2.f, yc + (r - 3.f) / p.k, .55f, ink);
+            break;
+        }
         case ToolConsole:
             // A prompt: ">" and "_".
             p.arrowHeadRight(x + 4.f, 4.f, yc - 1.f / p.k, 3.f, ink);
@@ -6161,6 +6181,9 @@ void qvr::menuui::openMenu(int state)
         case m_maps:
             Cmd_TokenizeString("menu_maps"); // it looks at its command's arguments
             M_Menu_Maps_f();
+            break;
+        case m_splitscreen:
+            M_Splitscreen_Resume();
             break;
         case m_multiplayer:
             M_Menu_MultiPlayer_f();

@@ -2278,7 +2278,7 @@ za::Vector<Item> pageDebugReports()
             .help("menu_splitscreen: the join screen (Multiplayer > Splitscreen, flatscreen): controllers join with A or "
                   "Start, leave with B; a joined controller's Start starts the game (or goes back to it). "
                   "Without a controller: seat_mockpad <pad> 1, then seat_join <pad> (a pretend one, the console's)."),
-        toggle("Local Co-op: Flat-Screen Player", vr_coop_flatseat)
+        toggle("Diagnostic: Force Desktop Seat", vr_coop_flatseat)
             .help("vr_coop_flatseat (mixedseats; SPLITSCREEN.md, \"Mixed VR + flat seats\"): in the headset hosting a local "
                   "coop or deathmatch game (maxplayers 2 or more), a second player joins on the desktop window: the "
                   "keyboard, the mouse and the controllers are his, the headset's controllers yours. Phase 1: he plays "

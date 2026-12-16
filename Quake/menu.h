@@ -73,6 +73,7 @@ enum m_state_e {
 // QVR: splitscreen phase 10 (docs/vr-port/SPLITSCREEN.md): the join screen (vr/vr_splitjoin.cpp)
 void M_Menu_MultiPlayer_f (void);
 void M_Menu_Splitscreen_f (void);
+void M_Splitscreen_Resume (void);
 void M_Splitscreen_Draw (void);
 void M_Splitscreen_Key (int key);
 void M_Splitscreen_Mousemove (int cx, int cy);
