@@ -2933,11 +2933,6 @@ extern "C" void VR_Init()
     savefx::init(); // vr_savefx_info, vr_savefx_test (vr_savefx.cpp)
     client::init();
     server::init();
-#ifdef QVR_DEDICATED
-    Cmd_AddCommand("vr_snd_loops", [] { server::soundLoopsCommand(nullptr); });
-#else
-    Cmd_AddCommand("vr_snd_loops", [] { server::soundLoopsCommand(audio::reportLoops); });
-#endif
     climb::stats::registerViewCommands();
     mapcheck::init();
     coopmarkers::init();

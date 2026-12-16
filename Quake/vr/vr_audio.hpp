@@ -17,16 +17,10 @@
 #include "Zancle/Concurrency/Atomic.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "vr_audio_loops.hpp"
 
-
-namespace qvr::testkit
-{
-struct Tally;
-}
 namespace qvr::audio
 {
-void reportLoops(testkit::Tally& tally);
-
 struct Listener
 {
     glm::vec3 pos{0.f};

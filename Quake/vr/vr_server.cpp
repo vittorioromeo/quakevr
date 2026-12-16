@@ -9,7 +9,7 @@
 #include "vr_mem.hpp"
 #include "vr_connection.hpp"
 #include "vr_shared_world.hpp"
-#include "vr_rigstudio.hpp"
+#include "vr_server_init.hpp"
 #include "vr_fatigue.hpp"
 #include "vr_axestick.hpp"
 #include "vr_agarmor.hpp"
@@ -46,11 +46,11 @@
 #include "vr_move.hpp"
 #include "vr_moveguard.hpp"
 #include "vr_mpavatar.hpp"
+#include "vr_player_dimensions.hpp"
 #include "Zancle/Base/IsFinite.hpp"
 #include "vr_voicerelay.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_toolgun_server.hpp"
-#include "vr_motion.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include "q_limits.h"
@@ -148,6 +148,7 @@ struct ClientMove
     bool      valid{false};
     VrMove    move;
     glm::vec3 base{0.f}; // the player origin the hand fields are placed from (see rebaseHands)
+    float     remoteHeight{-1.f};
 };
 seat::PerConnection<ClientMove, seat::Replication::Authoritative> clientMoves{"clientMoves"};
 
@@ -760,8 +761,7 @@ bool soundLoops_(int num)
 // a looping weapon's trigger <taps> times in one server frame (written, measured, taken back: nothing is sent; `send`:
 // kept, every client reads them: a remote client must end with no loop, mp_test.py doorloop), PASS
 // when they fit the frame's reliable buffer and a client's message.
-} // namespace
-void qvr::server::soundLoopsCommand(void (*clientReport)(testkit::Tally&))
+void soundLoops_f()
 {
     SoundLoops&       s    = soundLoops;
     const char* const what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
@@ -773,8 +773,8 @@ void qvr::server::soundLoopsCommand(void (*clientReport)(testkit::Tally&))
     }
     if (!ZA_STRCMP(what, "client") || !ZA_STRCMP(what, "clientcheck"))
     {
-        if (clientReport)
-            clientReport(s.tally);
+        if (const auto* local = clientworld::local())
+            local->reportLoops(s.tally);
         else
             Con_Printf("vr_snd_loops: no local mixer\n");
         return;
@@ -939,8 +939,6 @@ void qvr::server::soundLoopsCommand(void (*clientReport)(testkit::Tally&))
     Con_Printf("vr_snd_loops: %d loops playing%s\n", n, list.cStr());
 }
 
-namespace
-{
 // Entity `ed` silenced for every client, reliably (doorloop: the one way an entity's sounds are stopped). `all`: what
 // it plays on every channel svc_stopsound can name (0 .. 7 of an entity under 8192: a mover left inert, its loop and
 // its one-shots); else the loops the server started on it alone (ED_Free: nothing sent for an entity that plays none).
@@ -2075,7 +2073,8 @@ void netStats_f()
         Con_Printf("vr_net_stats: reset\n");
         return;
     }
-    VR_ClientReliableStats(); // (mpoverflow: this game's own client's reliable stream, when connected)
+    if (const auto* local = clientworld::local())
+        local->reportReliable(); // (mpoverflow: this game's own client's reliable stream, when connected)
     if (!sv.active)
     {
         Con_Printf("vr_net_stats: no server here\n");
@@ -2671,10 +2670,13 @@ void applyVrMove(client_t* client, const VrMove& sent)
     // The head's height over the floor, a share of his standing eye height (vr_height_calibration; 1 standing): how the
     // world places it (vr_hands.cpp: the head over the box's origin less vr_floor_offset, in metres times the units).
     // Seated or flatscreen: 1. QC's shoulder charge asks for him standing tall (vr_kdtrig_tackle_stand).
-    const bool  remote        = client->netconnection && !SV_IsLocalClient(client);
-    const bool  trackedHeight = remote && move.body.valid && move.body.standingHeight >= 0.5f &&
-                                move.body.standingHeight <= 3.f && ZA_ISFINITE(move.body.headHeight);
-    const float standing = !remote ? units::eyeHeight() * units::metresToUnits()
+    const bool remote        = client->netconnection && !SV_IsLocalClient(client);
+    const bool trackedHeight = remote && move.body.valid && move.body.standingHeight >= 0.5f &&
+                               move.body.standingHeight <= 3.f && ZA_ISFINITE(move.body.headHeight);
+    if (trackedHeight && move.body.headHeight >= 0.f && move.body.headHeight <= 3.f)
+        clientMoves.get(clientNum).remoteHeight = move.body.headHeight;
+    const auto  stance   = mpavatar::standing(clientNum);
+    const float standing = !remote ? stance.eyeHeight
                            : trackedHeight
                                ? move.body.standingHeight * moveguard::unitsPerMetre(moveguard::slotScale(clientNum))
                                : units::botEyeUnits();
@@ -2694,8 +2696,7 @@ void applyVrMove(client_t* client, const VrMove& sent)
                   upright         ? 1.f
                   : flat          ? za::clamp(1.f - flatDrop / standing, 0.f, 1.f)
                   : trackedHeight ? za::clamp(move.body.headHeight / move.body.standingHeight, 0.f, 2.f)
-                  : remote        ? (move.headPos.z - ent->v.origin[2] + 22.f) / standing
-                                  : (move.headPos.z - ent->v.origin[2] - vr_floor_offset.value) / standing);
+                                  : (move.headPos.z - ent->v.origin[2] - stance.floorOffset) / standing);
     setFieldFloat(ent, f.offhand_hotspot, move.hotspots[0]);
     setFieldFloat(ent, f.sawcord, move.sawCord);
     setFieldFloat(ent, f.handdrop, move.handDrop);
@@ -3670,7 +3671,9 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
     QVR_TRACY_CALL("sv end: climbable ropes",
                    qvr::climbrope::serverFrame(
                        worldRan != 0)); // the climbable ropes stepped, pushed, sent (vr_climbrope.cpp; paused: they stand)
-    qvr::rigstudio::serverFrame();      // the Rig Studio's scene: its subject made and held (nothing while closed)
+    const auto* localView = clientworld::local();
+    if (localView)
+        localView->studioFrame(); // the Rig Studio's scene: its subject made and held (nothing while closed)
 
     // The next move read starts the next frame's buttons and bits (VR_MoveMerges; any protocol: the buttons too).
     for (int i = 0; i < svs.maxclients; ++i)
@@ -3713,8 +3716,9 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
     broadcastNewPrecaches(sv.sound_precache, precaches.get().sounds, QVR_SVC_PRECACHE_SOUND);
     serverrules::serverFrame(); // a server rule changed: every client gets the new value
 
-    qvr::motion::serverFrame();  // the motion recorder's sample of this server frame
-    qvr::fatigue::serverFrame(); // vr_debug_stamina_hold
+    if (localView)
+        localView->recordFrame(); // the motion recorder's sample of this server frame
+    qvr::fatigue::serverFrame();  // vr_debug_stamina_hold
 }
 
 namespace qvr::server
@@ -3895,6 +3899,12 @@ namespace
 // Forgotten with the server's world (vr_mem.hpp's resets): the clients' moves, the avatars sent, the sounds' loops.
 mem::Reset serverWorldReset{"server", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &resetClients};
 } // namespace
+
+float remoteHeadHeight(int slot)
+{
+    const auto& m = clientMoves.get(slot);
+    return m.valid ? m.remoteHeight : -1.f;
+}
 
 const VrMove* clientMove(const edict_t* player)
 {
@@ -4300,6 +4310,7 @@ void init()
     Cmd_AddCommand("vr_dumpplayer", dumpPlayer_f);
     Cmd_AddCommand("vr_plate_locations", plateLocations_f);
     Cmd_AddCommand("vr_think_spread_stats", VR_ThinkSpreadStats); // vr_physics.cpp
+    Cmd_AddCommand("vr_snd_loops", soundLoops_f);
     Cmd_AddCommand("vr_net_stats", netStats_f);
     Cmd_AddCommand("vr_net_broadcast_report", broadcastReport_f); // [reset]: the broadcast's bytes sent and culled (B13b)
     Cmd_AddCommand("vr_net_reliable_test", netReliableTest_f);

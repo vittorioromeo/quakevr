@@ -1,6 +1,8 @@
 // vr_mpavatar.cpp -- other players' VR state (QVR_SVC_AVATAR; vr_mpavatar.hpp): kept, drawn, reported.
 
 #include "vr_mpavatar_cal.hpp"
+#include "vr_player_dimensions.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_playercolour.hpp"
@@ -2235,7 +2237,12 @@ void printCalibrations()
 void calibration::publishLocal(int slot)
 {
     // Solo simulation uses only body dimensions. Local holsters are already in the pose.
-    accept(slot, ownCalibration(!svstatus::local().singlePlayer()), flatplay::active(), vr_net_avatarcal_interval.value);
+    const float upm = units::metresToUnits();
+    accept(slot,
+           ownCalibration(!svstatus::local().singlePlayer()),
+           flatplay::active(),
+           vr_net_avatarcal_interval.value,
+           {upm, units::eyeHeight() * upm, vr_floor_offset.value});
 }
 const Calibration* calibrationOf(int ent)
 {
