@@ -2,7 +2,7 @@
 
 **Approved and implemented on next.** Existing cvar names remain valid. The old Changed Settings title still resolves in saved positions, fold keys and page lookups.
 
-Search now shows editable cards. Drag a slider, click a switch or cycle a choice. On a keyboard or controller, select a result and use Left and Right. Enter or a click on the label opens the original page. Breadcrumbs lead to ancestors and the last section chip opens the source row. Back returns to the search. Specialized controls such as colour pickers and per-slot offsets use their original editors.
+Search now shows editable cards. Drag a slider, click a switch or pick a dropdown choice. Select the star to pin a setting or the * to reset it. Insert and Delete act on the keyboard selection. The sidebar counts resolved favorites in menu_shortcuts.txt. Options > More contains the three history and modified-settings links. On a keyboard or controller, select a result and use Left and Right. Enter or a click on the label opens the original page. Breadcrumbs lead to ancestors and the last section chip opens the source row. Back returns to the search. Specialized controls such as colour pickers and per-slot offsets use their original editors.
 
 All groups Developer matches after everyday results. Gameplay excludes Developer and Tunables. Development builds also offer Cvars and Tunables. A setting's page and cvar identify it in recent searches, so identical labels under different headings stay distinct. Old path entries are still read.
 

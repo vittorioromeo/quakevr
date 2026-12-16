@@ -13,9 +13,6 @@ za::Vector<Item> pageMain()
     return {
         // (Classic Quake's rows were here until 2026-11-13: the Style is the Run Setup screen's now, asked at each run's
         // start; Options > Gameplay > Gameplay Presets and the pavilion's Classic Quake board stay.)
-        header("Personal"),
-        open("Settings Shortcuts", pageIndex(pageShortcuts))
-            .help("Favorites, history, modified settings and Menu Detail. Ctrl+F searches all settings."),
         header("Calibration"),
         open("Height and Hand Calibration", pageIndex(pageVrsHeightHands))
             .help("Your height (Set Height Now measures it), the world's scale, the floor's height, and the drawn hands "
@@ -80,6 +77,11 @@ za::Vector<Item> pageMain()
                   "graphics card. My Settings sets your own back; the first line says which the settings match now."),
 
         header("More"),
+        open("Recently Changed Settings", pageIndex(pageRecentSettings))
+            .help("The last 30 distinct settings you edited, including resets."),
+        open("All Modified Settings", pageIndex(pageChanged))
+            .help("Every setting that differs from its default. Select * to reset one."),
+        open("Recently Visited Pages", pageIndex(pageRecentPages)).help("Return to one of the last eight pages."),
         // (The Mods row and Ironwail's Mods screen are gone: optfix, his item 12. The campaigns play through `game`.)
         classic("OPT_CONSOLE")
             .bothModes()

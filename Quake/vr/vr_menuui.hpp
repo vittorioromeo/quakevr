@@ -78,7 +78,7 @@ void layoutTest_f();
 // (con_height_vr 1) fills it; its text is of a readable size. Prints "console_zone: N passed, M failed".
 void            consoleZoneTest_f();
 constexpr float zoomButtonsHeight = 20.f; // their height and width (true pixels: vr_menuui.cpp's ToolbarLayout)
-constexpr float zoomButtonsWidth  = 222.f;
+constexpr float zoomButtonsWidth  = 212.f;
 // The zoom buttons' top edge (menu y; the canvas's bottom without the VR menu style): the right edge's banner keeps
 // above them.
 [[nodiscard]] float zoomButtonsTop();

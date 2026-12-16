@@ -2605,6 +2605,7 @@ struct MenuPages
     za::String             profile;
 
     za::Vector<Item> built[pageCount];
+    int              resolvedFavorites{-1};
     int              level[pageCount]{}; // the menu detail level each was built for
     int  cvars[pageCount]{}; // how many cvars there were (Cvar_Count): a row whose cvar came later, left out till then
     int  aa[pageCount]{};    // the antialiasing rows' state (aaRowsState: which are dimmed)
@@ -2615,7 +2616,7 @@ struct MenuPages
     bool unstamped[pageCount]{}; // built for resolvePath alone (pathsOnly): its rows' modes not stamped yet
     auto members()
     {
-        return qvr::mem::list(favorites, edits, visits, profile, built, done, level, cvars, aa, qcTests, vr, stamping, unstamped);
+        return qvr::mem::list(favorites, edits, visits, profile, built, resolvedFavorites, done, level, cvars, aa, qcTests, vr, stamping, unstamped);
     }
 };
 mem::Cache<MenuPages> menuPages{"menu pages", mem::Never};
@@ -3777,12 +3778,12 @@ void stepFolds(int page, const za::Vector<Item>& list)
 // wheel, the stick, the keys, the bar dragged, a row selected off the page) adds its distance (a page's height at
 // most), which closes on 0 at vr_menu_smooth_scroll_speed a second; another page, the page rebuilt or the setting off:
 // 0. Only the drawing lags: the scroll, the cursor and what a click takes are where the scroll puts them.
-[[nodiscard]] int scrollLag(const za::Vector<Item>& list, int scroll)
+template <class Distance>
+[[nodiscard]] int scrollLag(int n, int scroll, int space, Distance distance)
 {
     MenuInstance& u  = ui();
     const float   dt = CLAMP(0.f, static_cast<float>(realtime - u.lagStepped), 0.1f);
     u.lagStepped     = realtime;
-    const int n      = static_cast<int>(list.size());
     if (vr_menu_smooth_scroll.value == 0.f || u.page != u.lagPage || builds[u.page] != u.lagBuild || u.lagScroll > n ||
         scroll > n)
     {
@@ -3790,12 +3791,8 @@ void stepFolds(int page, const za::Vector<Item>& list)
     }
     else if (scroll != u.lagScroll)
     {
-        int d = 0;
-        for (int k = q_min(scroll, u.lagScroll); k < q_max(scroll, u.lagScroll) && k < n; k++)
-        {
-            d += rowGap(list, k) + rowHeight(list, k);
-        }
-        const float most = static_cast<float>(q_max(listSpace(list), 8));
+        const int   d    = distance(q_min(scroll, u.lagScroll), q_max(scroll, u.lagScroll));
+        const float most = static_cast<float>(q_max(space, 8));
         u.scrollLag      = CLAMP(-most, u.scrollLag + static_cast<float>(scroll > u.lagScroll ? d : -d), most);
     }
     u.lagPage   = u.page;
@@ -4196,17 +4193,24 @@ za::Vector<Item> pageRecentPages()
     return out;
 }
 
-// Resolve only when a list opens. Use the same widgets and validation as the original page.
+// Resolve saved pages for the list and the cached sidebar count. Missing settings are skipped.
 za::Vector<Item> shortcutRows(int page, const ShortcutNames& names)
 {
     za::Vector<Item> out;
-    if (ui().page == page && !names.empty())
+    if ((ui().page == page || page == pageIndex(pageFavorites)) && !names.empty())
     {
         const int was = levelOverride;
         levelOverride = LevelDeveloper;
+#ifndef QVR_RELEASE
+        const bool oldUnfiltered = tunablesPageUnfiltered;
+        tunablesPageUnfiltered   = true;
+#endif
         for (const auto& key : names)
         {
             const za::StringView name = shortcutName(key);
+            if (name.empty() ||
+                za::anyOf(out.begin(), out.end(), [&](const Item& item) { return name == item.cvar->name; }))
+                continue;
             const auto title = za::StringView{key}.substrByPosLen(name.size() < key.size() ? name.size() + 1 : key.size());
             for (int p = 0; p < pageCount; p++)
             {
@@ -4226,8 +4230,13 @@ za::Vector<Item> shortcutRows(int page, const ShortcutNames& names)
                 break;
             }
         }
+#ifndef QVR_RELEASE
+        tunablesPageUnfiltered = oldUnfiltered;
+#endif
         levelOverride = was;
     }
+    if (page == pageIndex(pageFavorites))
+        menuPages.resolvedFavorites = static_cast<int>(out.size());
     if (out.empty())
         out.pushBack(open("Open Options", PageMain)
                          .help(page == pageIndex(pageFavorites)
@@ -5626,6 +5635,8 @@ void closeDropDown()
 }
 
 // The open list's row, or null (closed now if its page or row is gone, or the corner's buttons took the selection).
+const Item* searchControl(int r);
+
 [[nodiscard]] const Item* dropDownItem()
 {
     if (!ui().dropDown.open)
@@ -5637,20 +5648,23 @@ void closeDropDown()
         closeDropDown();
         return nullptr;
     }
-    const auto& list = items(ui().page);
-    if (ui().dropDown.row >= static_cast<int>(list.size()))
+    const int   row    = ui().dropDown.row;
+    const Item* choice = nullptr;
+    if (ui().page == pageIndex(pageSearch))
+        choice = searchControl(row);
+    else
+    {
+        const auto& list = items(ui().page);
+        if (row >= 0 && row < static_cast<int>(list.size()))
+            choice = &list[row];
+    }
+    if (!choice || choice->kind != Item::Cycle || choice->cvar != ui().dropDown.cvar ||
+        static_cast<int>(choice->choices.size()) != ui().dropDown.count || lockedItem(*choice))
     {
         closeDropDown();
         return nullptr;
     }
-    const Item& item = list[ui().dropDown.row];
-    if (item.kind != Item::Cycle || item.cvar != ui().dropDown.cvar ||
-        static_cast<int>(item.choices.size()) != ui().dropDown.count)
-    {
-        closeDropDown();
-        return nullptr;
-    }
-    return &item;
+    return choice;
 }
 
 void dropDownShowHover()
@@ -5669,7 +5683,7 @@ void dropDownShowHover()
 // The list of `item`'s choices (the page's row `row`), opened by its row: as wide as its longest
 // label, as many rows as fit (12 at most; it scrolls past that), the current choice over the row
 // where the screen allows, kept inside the menu.
-void openDropDown(const Item& item, int row)
+void openDropDown(const Item& item, int row, int valueX = midPos, int cardY = 0, int cardRight = 0)
 {
     const Layout l       = layout();
     const int    n       = static_cast<int>(item.choices.size());
@@ -5704,14 +5718,16 @@ void openDropDown(const Item& item, int row)
     d.width         = ((d.chars + 1) / 2) * 16; // as M_DrawTextBox draws it
     const int right = inWorld ? static_cast<int>(view[2]) - 6 : static_cast<int>(glcanvas.right) - 12;
     const int left  = inWorld ? static_cast<int>(view[0]) + 6 : static_cast<int>(glcanvas.left) + 12;
-    d.x             = midPos - 12;
+    d.x             = valueX - 12;
+    if (cardRight)
+        d.x = q_min(d.x, cardRight - d.width - 4);
     if (d.x + d.width > right)
     {
         d.x = q_max(right - d.width, left);
     }
 
     // Up and down: the current choice level with the row, the box inside the menu.
-    const int rowY = l.listTop + rowTop(items(ui().page), ui().scrolls[ui().page], row);
+    const int rowY = cardRight ? cardY : l.listTop + rowTop(items(ui().page), ui().scrolls[ui().page], row);
     d.top          = rowY - (cur - d.scroll) * 8;
     d.top          = CLAMP(boxTop, d.top, q_max(boxTop, boxBottom - d.rows * 8));
     qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
@@ -6379,6 +6395,43 @@ void drawItemValue(const Item& item, int left, int y, int y8, int dim, bool sele
     }
 }
 
+void drawFavorite(const Item& item, float x, float cy, bool selected)
+{
+    const bool               pinned = pinnedSetting(item.cvar->name);
+    const menupaint::Painter p;
+    const auto ink = pinned ? menupaint::colors::thumb : glm::vec4{.72f, .66f, .55f, selected ? .85f : .38f};
+    // Pixel star, dim until pinned.
+    constexpr int mask[] = {8, 8, 127, 62, 28, 54, 34};
+    for (int r = 0; r < 7; ++r)
+        for (int j = 0; j < 7; ++j)
+            if (mask[r] & (1 << j))
+                p.rect(x + j - 3.5f, x + j - 2.5f, cy + (r - 3.f) / p.k, .52f, ink);
+}
+
+bool shortcutAction(const Item& item, bool pin, bool reset, int source)
+{
+    if (reset && item.kind != Item::Key && rowChanged(item) && !lockedItem(item))
+    {
+        noteEdit(item.cvar);
+        resetRow(item);
+        menuPages.done[source] = false;
+        return true;
+    }
+    if (pin && canFavorite(item) && !worldPanelPage(ui().page))
+    {
+        rememberShortcut(menuPages.favorites, item.cvar->name, 4096, true, ui().page == pageIndex(pageSearch) ? source : -1);
+        menuPages.done[pageIndex(pageFavorites)] = false;
+        menuui::uiSound(menuui::UiSound::Select);
+        return true;
+    }
+    return false;
+}
+
+bool favoriteKey(int key)
+{
+    return key == K_INS || (key == K_XBUTTON && Key_Seat()->down[K_LSHOULDER]);
+}
+
 void drawItemLooked(const Item& item, int y, float open, bool selected)
 {
     if (item.kind == Item::Header)
@@ -6574,16 +6627,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
     M_PrintEx(labelX, y, dim, item.label);
     if (canFavorite(item) && m_state == m_vr && !worldPanelPage(ui().page))
     {
-        const bool               pinned = favorite(item);
-        const menupaint::Painter p;
-        const float              x = midPos - 9.f, cy = y8 + 4.f;
-        const auto ink = pinned ? menupaint::colors::thumb : glm::vec4{.72f, .66f, .55f, selected ? .85f : .38f};
-        // Pixel star, hollow until pinned.
-        constexpr int mask[] = {8, 8, 127, 62, 28, 54, 34};
-        for (int r = 0; r < 7; ++r)
-            for (int j = 0; j < 7; ++j)
-                if ((mask[r] & (1 << j)) && (pinned || !(r >= 2 && r <= 4 && j == 3)))
-                    p.rect(x + j - 3.5f, x + j - 2.5f, cy + (r - 3.f) / p.k, .52f, ink);
+        drawFavorite(item, midPos - 9.f, y8 + 4.f, selected);
     }
     if (marked)
     {
@@ -8746,6 +8790,7 @@ void qvr::menu::command_f()
         if (Cmd_Argc() == 3 && !q_strcasecmp(Cmd_Argv(2), "reload"))
             menuPages.profile = za::String{};
         loadShortcuts();
+        Con_Printf("MFAVCOUNT|%d\n", qvr::menu::favoriteCount());
         for (const auto& key : menuPages.favorites)
             Con_Printf("MPIN|%s\n", key.cStr());
         for (const auto& key : menuPages.edits)
@@ -9250,6 +9295,7 @@ extern "C" void VR_Menu_Draw()
     if (ui().page == pageIndex(pageSearch))
     {
         drawSearch();
+        drawDropDown();
         return;
     }
     if (ui().page == pageIndex(pageConsole))
@@ -9378,7 +9424,16 @@ extern "C" void VR_Menu_Draw()
     // While the sticks' selection is on the corner's buttons, no row is selected (nor its help shown).
     const bool rowSelected = !VR_MenuSideFocus();
     // Smooth scrolling (scrollLag): while the rows slide, those coming in drawn too, the list's part clipped.
-    const int lag   = scrollLag(list, scroll);
+    const int lag   = scrollLag(n,
+                                scroll,
+                                listSpace(list),
+                                [&](int first, int last)
+    {
+        int d = 0;
+        for (int k = first; k < last; ++k)
+            d += rowGap(list, k) + rowHeight(list, k);
+        return d;
+    });
     int       first = scroll, end = q_min(n, scroll + rows);
     for (int y = 0; lag > 0 && first > 0 && y < lag;)
     {
@@ -9477,7 +9532,8 @@ extern "C" void VR_Menu_Key(int key, int repeat)
     }
     if (ui().page == pageIndex(pageSearch))
     {
-        searchKey(key);
+        if (!dropDownKey(key))
+            searchKey(key, repeat);
         return;
     }
     if (ui().page == pageIndex(pageConsole))
@@ -9531,7 +9587,7 @@ extern "C" void VR_Menu_Key(int key, int repeat)
     {
         return;
     }
-    const bool pinKey = key == K_INS || (key == K_XBUTTON && Key_Seat()->down[K_LSHOULDER]);
+    const bool pinKey = favoriteKey(key);
     if ((!pinKey && filterKey(key)) || (key == K_MOUSE1 && VR_MenuSideFocus()))
     {
         return; // (the filter panel's: vr_menu_filter.inc)
@@ -9545,22 +9601,11 @@ extern "C" void VR_Menu_Key(int key, int repeat)
             const auto& item = list[i];
             const int   dim  = item.look == Item::Normal ? 8 : letterSize(item);
             const float mark = midPos - 34.f - dim * static_cast<int>(ZA_STRLEN(item.label));
-            if (rowChanged(item) && !lockedItem(item) &&
-                ((key == K_MOUSE1 && za::fabs(m_mousex - mark) < 6.f) || (key == K_DEL && item.kind != Item::Key)))
-            {
-                noteEdit(item.cvar);
-                resetRow(item);
-                menuPages.done[ui().page] = false;
+            if (shortcutAction(item,
+                               pinKey || (key == K_MOUSE1 && za::fabs(m_mousex - (midPos - 9.f)) < 4.8f),
+                               key == K_DEL || (key == K_MOUSE1 && za::fabs(m_mousex - mark) < 6.f),
+                               ui().page))
                 return;
-            }
-            if (canFavorite(item) && !worldPanelPage(ui().page) &&
-                (pinKey || (key == K_MOUSE1 && za::fabs(m_mousex - (midPos - 9.f)) < 4.8f)))
-            {
-                rememberShortcut(menuPages.favorites, item.cvar->name, 4096, true);
-                menuPages.done[pageIndex(pageFavorites)] = false;
-                menuui::uiSound(menuui::UiSound::Select);
-                return;
-            }
         }
     }
 
@@ -9804,7 +9849,7 @@ extern "C" void VR_Menu_Char(int key)
 {
     if (Key_Seat()->down[K_CTRL] && (key == 'f' || key == 'F'))
         return;
-    if (ui().page == pageIndex(pageSearch) && key >= 32 && key < 127)
+    if (!ui().dropDown.open && ui().page == pageIndex(pageSearch) && key >= 32 && key < 127)
     {
         typeInSearch(static_cast<char>(key));
     }
@@ -9835,7 +9880,8 @@ extern "C" void VR_Menu_Mousemove(float cx, float cy)
 {
     if (ui().page == pageIndex(pageSearch))
     {
-        searchMouse(cx, cy);
+        if (!dropDownMousemove(cx, cy))
+            searchMouse(cx, cy);
         return;
     }
     if (ui().page == pageIndex(pageConsole))

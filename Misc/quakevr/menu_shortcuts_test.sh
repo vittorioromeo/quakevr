@@ -57,4 +57,17 @@ run_menu mixed "menu_splitscreen;wait5;vr_mock_key downarrow;vr_mock_key downarr
 grep -aq 'menu_vr pos: page .*"Desk Player Audio Output"' "$log/mixed.log"
 grep -aq 'vr_mock_key: mouse2, menu 27,' "$log/mixed.log"
 check 1 "mixed setup desk audio and Back"
+run_menu pins "menu_vr title Search;wait8;vr_menu_search gamma;wait8;menu_vr shortcuts;vr_mock_mouse 302 -42 click;wait5;menu_vr shortcuts reload;vr_mock_key downarrow;vr_mock_key ins;wait5;menu_vr shortcuts reload;gamma 1.15;wait5;vr_mock_mouse 92 -42 click;wait5;gamma;menu_vr expect Search" -ExtraArgs -flatscreenmode
+awk -F'|' '/^MFAVCOUNT/ {n[++i]=$2} END {exit !(i==3 && n[1]==n[3] && (n[2]-n[1])^2==1)}' "$log/pins.log"
+grep -aq '^"gamma" is "1" (default)' "$log/pins.log"
+check 1 "search star, reload, counter, keyboard toggle and inline reset"
+
+run_menu combo "menu_vr title Search;wait8;vr_menu_dropdown 2;vr_menu_search upscaling;wait5;vr_mock_mouse 337 -39 click;wait5;menu_vr pos;vr_mock_key downarrow;vr_mock_key enter;wait5;menu_vr expect Search"
+grep -aq 'menu_vr pos: list open on row 0' "$log/combo.log"
+check 1 "choose from the search dropdown in mock VR"
+
+run_menu eye "menu_vr title Options - Display and Graphics;wait10;vr_mock_mouse eye click;wait10;vr_mock_mouse corner tr;vr_mock_mouse press;wait5;vr_mock_mouse wheel down;wait5;vr_mock_mouse release;wait5;vr_mock_mouse eye click;wait5" -ExtraArgs -flatscreenmode
+grep -aq 'vr_mock_mouse: press, .*dragging the panel' "$log/eye.log"
+grep -aq 'vr_mock_mouse: wheel down, .*panel size 0\.' "$log/eye.log"
+check 1 "drag and resize the preview frame"
 verdict

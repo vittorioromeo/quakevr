@@ -124,6 +124,7 @@ extern "C" qboolean M_Main_ContinueRows(float* top, float* nextTop); // menu_mai
 #include "Zancle/Math/Fmax.hpp"
 #include "Zancle/Math/Fmin.hpp"
 #include "Zancle/Math/Lround.hpp"
+#include "Zancle/Math/Round.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Pow.hpp"
@@ -891,7 +892,7 @@ void warmSaveDefaults()
     int groups = 0;
     for (int t = 1; t <= tool; t++)
     {
-        groups += toolGroupStart(t) ? 1 : 0;
+        groups += !toolHidden(t) && toolGroupStart(t) ? 1 : 0;
     }
     return groups;
 }
@@ -1132,7 +1133,7 @@ struct ToolbarLayout
     // The third button, "RESET" (the shipped size, the flat panel's middle too): wide enough for its label.
     [[nodiscard]] float zoomWidth(int button) const
     {
-        return button == newsButton ? 100.f : button == 2 ? 8.f * 5.f + 6.f : zoomSide();
+        return button == newsButton ? 90.f : button == 2 ? 8.f * 5.f + 6.f : zoomSide();
     }
     [[nodiscard]] float zoomGap() const
     {
@@ -1190,7 +1191,7 @@ struct ToolbarLayout
 constexpr int columnInset = 8; // Ironwail's lists this far inside the content column's edges (menu x: VR_MenuBounds)
 
 static_assert(2.f * ToolbarLayout::half == menuui::zoomButtonsHeight, "vr_menuui.hpp");
-static_assert(3.f * 2.f * ToolbarLayout::half + 4.f * ToolbarLayout::gap + 46.f + 100.f == menuui::zoomButtonsWidth,
+static_assert(3.f * 2.f * ToolbarLayout::half + 4.f * ToolbarLayout::gap + 46.f + 90.f == menuui::zoomButtonsWidth,
               "vr_menuui.hpp");
 
 // From the menu canvas's transform (as the menus lay out, and whether or not it is the one set).
@@ -1246,10 +1247,12 @@ static_assert(3.f * 2.f * ToolbarLayout::half + 4.f * ToolbarLayout::gap + 46.f 
     }
     if (VR_MenuPreview())
     {
-        l.zoomRight = za::fmin(right - ToolbarLayout::corner,
-                               160.f + CLAMP(160.f, vr_menu_column_width.value, 2000.f) * 0.5f + ToolbarLayout::gap +
-                                   l.zoomSide());
-        l.zoomMid   = l.bottom - (ToolbarLayout::corner + l.zoomHalf()) / l.k;
+        float x0, x1, y0, y1;
+        if (menuui::contentColumn(x0, x1, y0, y1))
+        {
+            l.zoomRight = za::fmin(right, x1 + l.zoomSide());
+            l.zoomMid   = y1 - l.zoomHalf() / l.k;
+        }
     }
     else
     {
@@ -2469,14 +2472,30 @@ struct WindowRect
     return r;
 }
 
+// Preview shifts the menu canvas within the original viewport. Project only
+// the visible column for frame drawing and corner picking, leaving zoom intact.
+WindowRect flatFrameRect()
+{
+    auto  r = flatRect();
+    float left, right, top, bottom;
+    if (VR_MenuPreview() && menuui::contentColumn(left, right, top, bottom))
+    {
+        drawtransform_t t;
+        Draw_GetCanvasTransform(CANVAS_MENU, &t);
+        r.x += za::round((1.f + t.offset[0] + left * t.scale[0]) * r.w * .5f);
+        r.w = za::round((right - left) * t.scale[0] * r.w * .5f);
+    }
+    return r;
+}
+
 // The corner whose grab zone a window spot is in (-1: none): from grabOutside outside the corner to the corner buttons'
 // margin inside it (ToolbarLayout::corner: never over a button).
 [[nodiscard]] int flatCornerAt(const glm::vec2& m)
 {
-    const WindowRect r = flatRect();
+    const WindowRect r = flatFrameRect();
     drawtransform_t  t;
     Draw_GetCanvasTransform(CANVAS_MENU, &t);
-    const float inside = za::fmax(4.f, ToolbarLayout::corner * t.scale[0] * r.w * 0.5f);
+    const float inside = za::fmax(4.f, ToolbarLayout::corner * t.scale[0] * flatRect().w * 0.5f);
     for (int c = 0; c < 4; c++)
     {
         const bool  right = (c & 1) != 0, bottom = (c & 2) != 0;
@@ -3780,7 +3799,7 @@ void mockMouse_f()
         {
             if (!q_strcasecmp(Cmd_Argv(2), names[c]))
             {
-                const WindowRect r   = flatRect();
+                const WindowRect r   = flatFrameRect();
                 const float      out = FlatPanel::grabOutside * 0.5f;
                 window               = {(c & 1) ? r.x + r.w + out : r.x - out, (c & 2) ? r.y + r.h + out : r.y - out};
                 byWindow             = true;
@@ -4688,7 +4707,7 @@ extern "C" int VR_MenuFlatMouse(int screenx, int screeny)
         f.moves++;
         return 1;
     }
-    f.corner = VR_MenuPreview() ? -1 : flatCornerAt(f.mouse);
+    f.corner = flatCornerAt(f.mouse);
     showFlatCursor(f.corner >= 0);
     return 0;
 }
@@ -4725,7 +4744,7 @@ extern "C" void VR_MenuDrawFlatFrame()
     }
     GL_SetCanvas(CANVAS_DEFAULT); // (the window's viewport again: the handles reach outside the panel)
     const FlatPanel& f = flatPanelState;
-    const WindowRect r = flatRect();
+    const WindowRect r = flatFrameRect();
     // Window pixels to the default canvas's units (the window's virtual screen).
     const float gx   = static_cast<float>(vid.guiwidth) / static_cast<float>(glwidth);
     const float gy   = static_cast<float>(vid.guiheight) / static_cast<float>(glheight);
@@ -5771,14 +5790,15 @@ extern "C" void VR_MenuDrawOverlay()
             {
                 float x = ix + ToolbarLayout::icon + ToolbarLayout::labelGap;
                 GL_PushCanvasColor(1.f, 1.f, 1.f, enabled ? 1.f : 0.4f);
-                for (const char* c = t == ToolChecklist                        ? checklistLabel
-                                     : t == ToolSearch && !menuui::inHeadset() ? "Search  Ctrl+F"
-                                                                               : toolLabel(t);
-                     *c;
-                     c++, x += 8.f)
-                {
-                    Draw_CharacterEx(x, yc - 4.f, 8.f, 8.f, hot || t == ToolSearch ? *c : (*c | 128));
-                }
+                const char* label = t == ToolChecklist ? checklistLabel : toolLabel(t);
+                for (const char* c = label; *c; ++c, x += 8.f)
+                    Draw_CharacterEx(x, yc - 4.f, 8.f, 8.f, hot && t != ToolSearch && t != ToolFavorites ? *c : (*c | 128));
+                const char* suffix = t == ToolFavorites                        ? va("%d", menu::favoriteCount())
+                                     : t == ToolSearch && !menuui::inHeadset() ? "Ctrl+F"
+                                                                               : "";
+                x += 8.f;
+                for (const char* c = suffix; *c; ++c, x += 8.f)
+                    Draw_CharacterEx(x, yc - 4.f, 8.f, 8.f, *c);
                 GL_PopCanvasColor();
             }
         }
@@ -5792,7 +5812,14 @@ extern "C" void VR_MenuDrawOverlay()
         const bool  hot = tb().zoomHovered == z;
         const float x0 = l.zoomX0(z), x1 = x0 + l.zoomWidth(z), yc = l.zoomYc();
         p.rounded(x0, x1, yc, l.bh(), 3.f, hot ? colors::highlightEdge : colors::boxBorder);
-        p.rounded(x0 + 1.f, x1 - 1.f, yc, l.bh() - 1.f, 2.f, hot ? colors::buttonHover : colors::boxFill);
+        p.rounded(x0 + 1.f,
+                  x1 - 1.f,
+                  yc,
+                  l.bh() - 1.f,
+                  2.f,
+                  hot                ? colors::buttonHover
+                  : VR_MenuPreview() ? glm::vec4{.055f, .025f, .02f, 1.f}
+                                     : colors::boxFill);
         const glm::vec4 ink = hot ? colors::thumb : colors::fill;
         if (z == eyeButton)
         {
@@ -5806,7 +5833,7 @@ extern "C" void VR_MenuDrawOverlay()
         if (z == 2 || z == newsButton)
         {
             const char* label = z == 2 ? "RESET" : "Update Highlights";
-            const float size  = z == 2 ? 8.f : 5.5f;
+            const float size  = z == 2 ? 8.f : 4.8f;
             float       x     = x0 + (x1 - x0 - size * static_cast<float>(ZA_STRLEN(label))) * .5f;
             for (; *label; ++label, x += size)
                 Draw_CharacterEx(x, yc - size * .5f, size, size, hot ? *label : (*label | 128));
@@ -5936,10 +5963,9 @@ extern "C" int VR_MenuKey(int key, int repeat)
     }
     // The flat screen's VR layout: a press on a corner of its panel takes hold of it (it follows the mouse while held:
     // VR_MenuFlatMouse); the wheel while held resizes it round the mouse.
-    if (FlatPanel& f = flatPanelState;
-        !VR_MenuPreview() && menuui::flatPanel() && !M_WaitingForKeyBinding() && ui_mouse.value)
+    if (FlatPanel& f = flatPanelState; menuui::flatPanel() && !M_WaitingForKeyBinding() && ui_mouse.value)
     {
-        if (key == K_MOUSE1 && !repeat && (f.corner = flatCornerAt(f.mouse)) >= 0)
+        if (key == K_MOUSE1 && !repeat && zoomAt(m_mousex, m_mousey) < 0 && (f.corner = flatCornerAt(f.mouse)) >= 0)
         {
             f.dragging = true;
             f.grab     = f.mouse - flatCentre();
