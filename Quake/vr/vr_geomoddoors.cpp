@@ -1774,7 +1774,6 @@ QVR_DEBUG_CMD void doors_f()
 void registerCommands()
 {
     Cmd_AddCommand("vr_geomoddoors", doors_f);
-    registerClientCommands();
 }
 
 } // namespace qvr::geomoddoors

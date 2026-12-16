@@ -3681,6 +3681,7 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
     for (int i = 0; i < svs.maxclients; ++i)
     {
         clientBits.get(i).moves = 0;
+        qvr::netrag::logServerFrame(i);
     }
 
     if (!vrProtocol())

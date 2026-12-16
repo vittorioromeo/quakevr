@@ -1151,7 +1151,6 @@ void init()
 {
     tool.flag = COM_CheckParm("-ragtool") != 0;
     Cmd_AddCommand("vr_ragtool", start_f);
-    registerOverlay();
     Cmd_AddCommand("vr_ragtool_exit", exit_f);
     Cmd_AddCommand("vr_ragtool_models", models_f);
     Cmd_AddCommand("vr_ragtool_behaviours", behaviours_f);

@@ -1449,7 +1449,7 @@ void classesReport()
 void init()
 {
     Cmd_AddCommand("vr_netsnap_selftest", selftest_f);
-    netrag::init();
+    netrag::initServer();
     Cmd_AddCommand("vr_net_classes",
                    []
     {

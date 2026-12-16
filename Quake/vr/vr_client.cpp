@@ -1389,6 +1389,11 @@ extern "C" int VR_MoveJump(int state)
     return flatplay::jumpBit(navfollow::jumpNow() ? state | 3 : state); // (vr_nav_follow's hop: a fresh press)
 }
 
+extern "C" void VR_RagdollSwap(void)
+{
+    netrag::swapFrame(moveSeat());
+}
+
 extern "C" void VR_PlayerColourSignon()
 {
     playercolour::signon(moveSeat());
@@ -1666,7 +1671,7 @@ extern "C" int VR_ParseServerMessage(int cmd)
             held::parsePlaces();
             break; // where the server has what our hands hold (vr_held.cpp, B27)
         case QVR_SVC_SNAPSHOT:
-            netsnap::parse();
+            netsnap::parse(moveSeat());
             break; // our state, the entities and avatars, delta-coded (vr_netsnap.cpp)
         case QVR_SVC_PACKAGE:
             mpdownload::parsePackage();

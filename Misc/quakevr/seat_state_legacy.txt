@@ -3181,16 +3181,10 @@ Quake/vr/vr_nethud.cpp|@cls 11
 Quake/vr/vr_nethud.cpp|@seat::current 1
 Quake/vr/vr_netmove.cpp|@sv 4
 Quake/vr/vr_netmove_client.cpp|@currentCtx 1
-Quake/vr/vr_netragdoll.cpp|@cl 8
-Quake/vr/vr_netragdoll.cpp|@cl_entities 3
-Quake/vr/vr_netragdoll.cpp|@cls 2
-Quake/vr/vr_netragdoll.cpp|@loop:for(intnum=cl.maxclients+1;num<cl.num_entities;num++) 1
-Quake/vr/vr_netragdoll.cpp|@seat::current 1
 Quake/vr/vr_netragdoll_server.cpp|@qcvm 3
 Quake/vr/vr_netragdoll_server.cpp|@sv 3
 Quake/vr/vr_netsnap.cpp|@qcvm 12
 Quake/vr/vr_netsnap.cpp|@sv 3
-Quake/vr/vr_netsnap_client.cpp|@cls 2
 Quake/vr/vr_netsnap_client.cpp|@currentCtx 1
 Quake/vr/vr_normalmaps.cpp|heightmask 1
 Quake/vr/vr_normalmaps.cpp|heightmask_corners 1
@@ -3382,7 +3376,7 @@ Quake/vr/vr_playersteps.cpp|@currentCtx 4
 Quake/vr/vr_playersteps_server.cpp|@qcvm 2
 Quake/vr/vr_portals.cpp|@SV_Move 4
 Quake/vr/vr_portals.cpp|@qcvm 3
-Quake/vr/vr_portals.cpp|@sv 23
+Quake/vr/vr_portals.cpp|@sv 22
 Quake/vr/vr_portals.cpp|builds 1
 Quake/vr/vr_portals.cpp|builtFor 1
 Quake/vr/vr_portals.cpp|builtGeneration 1
@@ -3760,10 +3754,9 @@ Quake/vr/vr_seatmixed_test.cpp|@cl_entities 2
 Quake/vr/vr_seatmixed_test.cpp|@r_refdef 1
 Quake/vr/vr_seatopts_test.cpp|@seat::current 1
 Quake/vr/vr_seatplay.cpp|@seat::at 2
-Quake/vr/vr_seatrender.cpp|@cl 31
-Quake/vr/vr_seatrender.cpp|@cl_entities 4
+Quake/vr/vr_seatrender.cpp|@cl 29
+Quake/vr/vr_seatrender.cpp|@cl_entities 3
 Quake/vr/vr_seatrender.cpp|@cls 1
-Quake/vr/vr_seatrender.cpp|@loop:for(inti=cl.maxclients+1;i<cl.num_entities;i++) 1
 Quake/vr/vr_seatrender.cpp|@r_refdef 3
 Quake/vr/vr_seatsync.cpp|@cl 7
 Quake/vr/vr_seatsync.cpp|@cl_entities 5
@@ -5501,7 +5494,6 @@ reviewed:Quake/vr/vr_navshaft.cpp|mapShafts 1
 reviewed:Quake/vr/vr_netmove.cpp|applying 1
 reviewed:Quake/vr/vr_netmove.cpp|moveLogQuant 1
 reviewed:Quake/vr/vr_netmove.cpp|serverSlots 1
-reviewed:Quake/vr/vr_netragdoll.cpp|bodyLog 1
 reviewed:Quake/vr/vr_panel.cpp|centerPanel 1
 reviewed:Quake/vr/vr_panel.cpp|intermissionTest 1
 reviewed:Quake/vr/vr_panel.cpp|panelInEyesTime 1

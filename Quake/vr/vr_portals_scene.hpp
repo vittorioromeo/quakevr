@@ -70,9 +70,6 @@ const za::Vector<Side>& gateExits();
 } // namespace qvr::portals::detail
 namespace qvr::portals
 {
-void viewInfo_f();
-void lightViews_f();
-void shot_f();
-void selfViewTest_f();
-void reachView();
+// A reach probe reports the server trace first and draws the same seat's hand only if it exists.
+[[nodiscard]] bool reportReach(int seat);
 } // namespace qvr::portals

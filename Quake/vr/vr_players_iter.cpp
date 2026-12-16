@@ -40,6 +40,15 @@ bool localPlayerHands(const SeatCtx& view, glm::vec3 out[2])
     return fresh(p, view.viewEntity(), view.client().worldmodel);
 }
 
+za::Span<const entity_t> nonPlayerEntities(const SeatCtx& view)
+{
+    const auto& client = view.client();
+    const int   first  = client.maxclients + 1;
+    if (!view.entities() || first < 1 || first >= client.num_entities)
+        return {};
+    return {view.entities() + first, static_cast<za::SizeT>(client.num_entities - first)};
+}
+
 void forEachVisiblePlayer(const SeatCtx& view, za::FunctionRef<void(const PlayerSample&)> visit)
 {
     const auto& client = view.client();

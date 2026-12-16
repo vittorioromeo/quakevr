@@ -1459,6 +1459,17 @@ def dedicated(s):
     _, joined = srv.wait(r"status: .* 1 of 4 players: A \d+ ms", 30, since, "the status line with A in")
     s.check("a status line when A comes in, with his ping", True, joined.strip())
     since = srv.mark()
+    srv.cmd("vr_netrag_selftest; vr_mp_bodylog 0.1 900 2")
+    srv.wait(r"netrag selftest: 1 passed, 0 failed", 10, since, "ragdoll codec on the server")
+    srv.wait(r"usage: vr_mp_bodylog", 10, since, "empty body log slot rejected")
+    s.check("the server won't fall back to A for an empty slot",
+            not any("mp_bl: side=sv" in line for line in srv.lines[since:]))
+    since = srv.mark()
+    srv.cmd("vr_mp_bodylog 0.1 900 1")
+    srv.wait(r"mp_bodylog: done", 10, since, "server body log completed without a local view")
+    times = {line.split(" t=")[1].split()[0] for line in srv.lines[since:] if line.startswith("mp_bl: side=sv t=")}
+    s.check("the dedicated server logs nearby bodies on simulation ticks", len(times) > 1, "%d ticks" % len(times))
+    since = srv.mark()
     srv.cmd("vr_plate_locations 1")
     _, plates = srv.wait(r"plate_locations: player 1 ", 15, since, "remote armour locations")
     s.check("all player plates and their halves follow the remote wearer", "near 10 split 9" in plates, plates.strip())

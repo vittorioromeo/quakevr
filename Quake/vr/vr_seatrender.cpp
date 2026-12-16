@@ -1,3 +1,4 @@
+#include "vr_players_iter.hpp"
 // vr_seatrender.cpp -- splitscreen phase 7 (docs/vr-port/SPLITSCREEN.md): the test of each seat drawn in its own tile.
 //
 // vr_seat_render_test <n> (2-4; run in a local coop or deathmatch game, maxplayers n or more, -flatscreenmode, or right
@@ -985,16 +986,18 @@ void checkHands()
 // The grunt the anim run spawned, in seat 1's client (0: not there yet).
 [[nodiscard]] int findGrunt()
 {
-    const Scope in(at(0));
-    for (int i = cl.maxclients + 1; i < cl.num_entities; i++)
+    int found = 0;
+    withLocalSeat(0,
+                  [&](const SeatCtx& ctx)
     {
-        const entity_t& e = cl_entities[i];
-        if (e.model && !q_strcasecmp(e.model->name, gruntModel))
-        {
-            return i;
-        }
-    }
-    return 0;
+        for (const auto& e : nonPlayerEntities(ctx))
+            if (e.model && !q_strcasecmp(e.model->name, gruntModel))
+            {
+                found = static_cast<int>(&e - ctx.entities());
+                break;
+            }
+    });
+    return found;
 }
 
 // The anim steps' read of one drawn frame: both seats' passes drew the probed monster in the last frame, and alike.
