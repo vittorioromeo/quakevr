@@ -118,8 +118,10 @@ void pick(int num)
 
 void probeLook();
 void removeTarget(int num, bool quiet = false);
-void hostRemove(int num, bool quiet = true); // (the host's own removal, through the one path: its tests, the ghost's probe)
-void traceFrame();                           // (vr_toolgun_spawn_trace)
+void hostRemove(edict_t* player,
+                int      num,
+                bool     quiet = true); // (the host's own removal, through the one path: its tests, the ghost's probe)
+void traceFrame();                      // (vr_toolgun_spawn_trace)
 
 // Where the ghost stands: on ghostPoint (or where it was fixed), moved by the offsets along the gun's level way, facing
 // you, turned by the turn.
@@ -226,22 +228,22 @@ void probeLook()
         look.vr.scaleOrigin = fieldVec(e, fields().model_scale_origin);
         look.vr.offset      = fieldVec(e, fields().model_offset);
     }
-    hostRemove(NUM_FOR_EDICT(e));
+    hostRemove(toolact::actor(), NUM_FOR_EDICT(e));
 }
 
 // The toolgun's armour on the monster just spawned (QC VR_AgArmor_Toolgun: `armour` 0 none, the skill's roll stripped
 // too, 1-3 a type, 4 one at random; `pieces` 0 the core, 1 all, 2 random): the Armed Humanoid page's and the Monsters
 // page's on a beast (a beast's slots of them: VR_AgArmor_Give).
-void toolArmour(edict_t* e, float armour, float pieces)
+void toolArmour(edict_t* player, edict_t* e, float armour, float pieces)
 {
     TOOLACT_HOST_ONLY("also the scenarios' armour on their own spawns (armArmedSpawn); else spawnChoice's, served");
     const func_t fn = qvr::progs::findFunction("VR_AgArmor_Toolgun");
-    if (!fn || e->free)
+    if (!player || !fn || e->free)
     {
         return;
     }
     pr_global_struct->time = qcvm->time;
-    pr_global_struct->self = EDICT_TO_PROG(actorPlayer());
+    pr_global_struct->self = EDICT_TO_PROG(player);
     G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
     G_FLOAT(OFS_PARM1)     = static_cast<float>(za::clamp(static_cast<int>(armour), 0, 4));
     G_FLOAT(OFS_PARM2)     = static_cast<float>(za::clamp(static_cast<int>(pieces), 0, 2));
@@ -257,10 +259,10 @@ void toolArmour(edict_t* e, float armour, float pieces)
 
 // The Armed Humanoid page's armour (vr_toolgun_armed_armor, _pieces) on the armed monster just spawned (QC
 // VR_AgArmor_Toolgun: None strips the skill's roll too).
-void armedArmour(edict_t* e, const ArmourChoice& ac)
+void armedArmour(edict_t* player, edict_t* e, const ArmourChoice& ac)
 {
     TOOLACT_HOST_ONLY("also the scenarios' armour on their own spawns (armArmedSpawn); else spawnChoice's, served");
-    if (!sv.active || !e)
+    if (!sv.active || !player || !e)
     {
         return;
     }
@@ -269,12 +271,12 @@ void armedArmour(edict_t* e, const ArmourChoice& ac)
     {
         return;
     }
-    toolArmour(e, ac.armour, ac.pieces);
+    toolArmour(player, e, ac.armour, ac.pieces);
     // And what it is infected with (QC VR_Infect_Toolgun: its outcome precached now, the spawn tool's late precache).
     if (const func_t infect = qvr::progs::findFunction("VR_Infect_Toolgun"); infect && !e->free)
     {
         pr_global_struct->time = qcvm->time;
-        pr_global_struct->self = EDICT_TO_PROG(actorPlayer());
+        pr_global_struct->self = EDICT_TO_PROG(player);
         G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
         G_FLOAT(OFS_PARM1)     = ac.infected;
         PR_ExecuteProgram(infect);
@@ -283,7 +285,7 @@ void armedArmour(edict_t* e, const ArmourChoice& ac)
     if (const func_t elite = qvr::progs::findFunction("VR_Attr_Toolgun"); elite && !e->free)
     {
         pr_global_struct->time = qcvm->time;
-        pr_global_struct->self = EDICT_TO_PROG(actorPlayer());
+        pr_global_struct->self = EDICT_TO_PROG(player);
         G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
         G_FLOAT(OFS_PARM1)     = ac.elite;
         PR_ExecuteProgram(elite);
@@ -323,14 +325,14 @@ void armedArmour(edict_t* e, const ArmourChoice& ac)
     }
     if (e && sel.armed)
     {
-        armedArmour(e, ac);
+        armedArmour(toolact::actor(), e, ac);
     }
     else if (e && beast && sv.active)
     {
         const progs::ServerVm vm;
         if (!e->free && beastarmour::wears(e))
         {
-            toolArmour(e, ac.beastArmour, ac.beastPieces);
+            toolArmour(toolact::actor(), e, ac.beastArmour, ac.beastPieces);
         }
     }
     return e;
@@ -630,7 +632,7 @@ void removeTarget(int num, bool quiet)
     (void)permanent::removing(num); // (a permanent one taken out of the map's companion file too)
     box3d::toolForget(num);
     pr_global_struct->time = qcvm->time;
-    pr_global_struct->self = EDICT_TO_PROG(actorPlayer()); // (the player who fired, not player 1)
+    pr_global_struct->self = EDICT_TO_PROG(toolact::actor()); // (the player who fired, not player 1)
     G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
     PR_ExecuteProgram(fn);
     if (!quiet)
@@ -665,11 +667,11 @@ namespace qvr::toolgun::local
 {
 
 // The host's own removal (its tests, the ghost's probe): through the one path, trusted.
-void hostRemove(int num, bool quiet)
+void hostRemove(edict_t* player, int num, bool quiet)
 {
     toolact::Action a;
     a.op    = toolact::Op::Remove;
     a.num   = num;
     a.flags = quiet ? toolact::spawnQuiet : 0;
-    (void)toolact::submitHost(a);
+    (void)toolact::submitFor(player, a);
 }

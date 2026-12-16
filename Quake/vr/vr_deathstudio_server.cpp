@@ -409,8 +409,8 @@ struct Run
             st.weapon    = defaultWeapon(kind);
             st.weaponFor = row;
         }
-        edict_t* e = kind >= 0 ? toolgun::armed::spawnAt(kind, st.weapon, 0, at.feet, at.yaw)
-                               : toolgun::spawnEntryAt(st.models[static_cast<za::SizeT>(row)], at.feet, at.yaw);
+        edict_t* e = kind >= 0 ? toolgun::armed::spawnAt(player(), kind, st.weapon, 0, at.feet, at.yaw)
+                               : toolgun::spawnEntryAt(player(), st.models[static_cast<za::SizeT>(row)], at.feet, at.yaw);
         if (!e)
         {
             Con_Printf("deathstudio: %s could not be spawned\n", modelName(row));

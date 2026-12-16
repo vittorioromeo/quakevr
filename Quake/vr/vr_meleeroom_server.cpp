@@ -10,6 +10,7 @@
 #include "host.h"
 #include "vr_progs.hpp"
 #include "vr_toolact.hpp"
+#include "vr_toolgun_server.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -61,16 +62,22 @@ seat::SharedWorld<State, seat::Replication::Authoritative> room{"melee room"};
     return e;
 }
 
-void removeEnemy()
+[[nodiscard]] bool removeEnemy(edict_t* player)
 {
     if (enemy())
     {
         toolact::Action a;
         a.op  = toolact::Op::Remove;
         a.num = room.get().enemy;
-        (void)toolact::submitHost(a);
+        (void)toolact::submitFor(player, a);
+        // A refused removal must leave the room tracking its existing opponent.
+        if (enemy())
+        {
+            SV_ClientPrintf("Melee practice: could not remove the previous opponent\n");
+            return false;
+        }
     }
-    room.get().enemy = 0;
+    return true;
 }
 
 // Where the enemy stands: the map's spot (an info_notnull named vr_melee_spot), else in front of `player`.
@@ -119,10 +126,11 @@ void serverSpawn(edict_t* player, int kind, int code)
         }
     }
     code = validWeapon(kind, code);
-    removeEnemy();
+    if (!removeEnemy(player))
+        return;
     const glm::vec3 at  = spotFor(player);
     const float     yaw = glm::degrees(za::atan2(player->v.origin[1] - at.y, player->v.origin[0] - at.x));
-    edict_t*        e   = armed::spawnAt(kind, code, 0, at, yaw);
+    edict_t*        e   = armed::spawnAt(player, kind, code, 0, at, yaw);
     if (!e)
     {
         SV_ClientPrintf("Melee practice: no room for the enemy there\n");
@@ -162,7 +170,8 @@ void serverDo_f()
     else if (!q_strcasecmp(what, "clear"))
     {
         const bool had = enemy() != nullptr;
-        removeEnemy();
+        if (!removeEnemy(player))
+            return;
         Con_Printf("meleeroom: cleared (%s)\n", had ? "its enemy removed" : "no enemy");
     }
     else if (!q_strcasecmp(what, "heal"))

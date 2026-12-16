@@ -530,17 +530,19 @@ void testMake(int seat, const char* classname, const char* label, float ahead, f
     edict_t*  e = nullptr;
     for (int tries = 0; tries < 6 && i >= 0 && !e; tries++, ahead += 32.f)
     {
+        auto* player = progs::loopbackPlayer(seat);
+        if (!player)
+            break;
         glm::vec3 feet{0.f};
         float     yaw = 0.f;
         {
             const progs::ServerVm vm;
-            const edict_t*        player = progs::loopbackPlayer(seat);
-            yaw                          = player->v.angles[1];
-            const float r                = glm::radians(yaw);
+            yaw           = player->v.angles[1];
+            const float r = glm::radians(yaw);
             feet = glm::vec3{player->v.origin[0], player->v.origin[1], player->v.origin[2] + player->v.mins[2]} +
                    glm::vec3{za::cos(r), za::sin(r), 0.f} * ahead + glm::vec3{-za::sin(r), za::cos(r), 0.f} * side;
         }
-        e = toolgun::spawnEntryAt(i, feet, yaw + 180.f, true);
+        e = toolgun::spawnEntryAt(player, i, feet, yaw + 180.f, true);
     }
     check(e != nullptr, va("made %s (entry %d)", classname, i));
 }
@@ -771,7 +773,7 @@ void permanentTest_f()
             test.movedId[k]   = id;
             test.movedFrom[k] = from;
             test.movedTo[k]   = to;
-            testCheck(num > 0 && toolgun::physgunMove(num, to, yaw),
+            testCheck(num > 0 && toolgun::physgunMove(progs::loopbackPlayer(test.seat), num, to, yaw),
                       va("the physgun moved the %s (entry %d, edict %d)", classes[k], id, num));
         }
         return;

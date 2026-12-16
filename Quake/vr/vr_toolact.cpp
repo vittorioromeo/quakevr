@@ -227,7 +227,7 @@ Result dispatch(const Action& a, edict_t* actor, bool trusted, client_t* from = 
     Dispatch              saved = dispatchNow;
     dispatchNow.actor           = actor;
     dispatchNow.client          = from;
-    dispatchNow.seat            = a.seat;
+    dispatchNow.seat            = trusted ? progs::loopbackSeat(actor) : a.seat;
     dispatchNow.depth++;
     const Result r = entries[op].serve(a);
     dispatchNow    = saved;
@@ -553,13 +553,21 @@ void servesHere(const char* function)
     }
 }
 
+Result submitFor(edict_s* player, const Action& a)
+{
+    const int slot = progs::clientSlot(player);
+    if (slot < 0 || progs::playerBySlot(slot) != player || player->free)
+        return {};
+    return dispatch(a, player, true);
+}
+
 Result submitFrom(const Action& a, bool host)
 {
     if (static_cast<unsigned>(a.op) >= static_cast<unsigned>(Op::Count))
         return {};
     edict_t* own = host ? progs::placementPlayer(a.seat) : progs::loopbackPlayer(a.seat);
     if (host)
-        return own ? dispatch(a, own, true) : Result{};
+        return submitFor(own, a);
     if (own && !counters.wire)
         return dispatch(a, own, false);
     Result r;

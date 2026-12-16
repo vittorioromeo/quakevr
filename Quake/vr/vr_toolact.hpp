@@ -104,6 +104,11 @@ Result submit(const Action& a);
 // The host's own (its console's commands, the scenarios, the tests: no seat's toolgun): served at once, for the seat's
 // player, trusted (no toolgun needed). Not hosting: nothing.
 Result submitHost(const Action& a);
+#ifdef QVR_SERVER_TU
+// Server-authored operations only. The server supplies both the action and its player.
+// Never pass a request from the wire here. It must go through the ordinary validation.
+Result submitFor(edict_s* player, const Action& a);
+#endif
 // Whether the current seat's actions can be served (a game: hosted here, or joined).
 [[nodiscard]] bool online();
 // Whether this machine runs the game's server (the seat's previews may read its entities).

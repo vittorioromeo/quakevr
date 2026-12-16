@@ -988,7 +988,7 @@ void putBot(edict_t* b, PlacedBot& pb)
         return;
     }
     za::Vector<int> taken;
-    edict_t*        w = toolgun::spawnEntryAt(pb.weaponEntry, pb.at, pb.yaw);
+    edict_t*        w = toolgun::spawnEntryAt(b, pb.weaponEntry, pb.at, pb.yaw);
     if (!w || !takeIntoHand(b, w, pb.hand, taken))
     {
         note(va("line %d: the bot's \"%s\" not given", pb.line, toolgun::spawnableName(pb.weaponEntry)));
@@ -1180,7 +1180,7 @@ void scenarioPlace()
     bool            gaveTo[2] = {false, false};
     for (const Give& g : s.gives)
     {
-        edict_t* w = toolgun::spawnEntryAt(g.entry, geom::vec(p->v.origin), yaw);
+        edict_t* w = toolgun::spawnEntryAt(p, g.entry, geom::vec(p->v.origin), yaw);
         if (!w)
         {
             note(va("line %d: \"%s\" not available here (its pack's data missing?)", g.line, g.what.cStr()));
@@ -1264,7 +1264,7 @@ void scenarioPlace()
         {
             // As a map makes it (asMap): a Grunt the armed one the settings make, as in a game and as before toolsync
             // (the waterdrips scene's armed grunts: vr_saveload_test); the armed entries and `spawnarmed` their own.
-            e = toolgun::spawnEntryAt(sp.entry, at, faceYaw, false, true);
+            e = toolgun::spawnEntryAt(p, sp.entry, at, faceYaw, false, true);
         }
         else
         {
@@ -1283,7 +1283,7 @@ void scenarioPlace()
         if (vr_toolgun_armed_armor.value != 0.f && !ZA_STRNCMP(asked, "monster_vr_", 11))
         {
             Con_DPrintf("vr_scenario: line %d: the toolgun's armour on edict %d\n", sp.line, NUM_FOR_EDICT(e));
-            toolgun::armArmedSpawn(e);
+            toolgun::armArmedSpawn(p, e);
         }
         made++;
         state.placed.pushBack(Placed{NUM_FOR_EDICT(e), sp.line, e->v.classname, geom::vec(e->v.origin)});

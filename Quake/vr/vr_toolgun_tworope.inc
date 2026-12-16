@@ -653,7 +653,7 @@ void twoPointTestFrame()
                                    num,
                                    climbrope::clientChain(num) ? " as a chain" : "");
                     }
-                    hostRemove(num); // (out of the companion file too)
+                    hostRemove(progs::loopbackPlayer(activeSeat()), num); // (out of the companion file too)
                 }
             }
             twoTestEnd();
