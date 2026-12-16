@@ -10,26 +10,33 @@
 #include "vr_api_phys.h"
 #include "vr_api_content.h"
 #include "vr_map_authority.h"
+#include "vr_process.hpp"
+#include "Zancle/Concurrency/Atomic.hpp"
 #include "Zancle/Base/Memset.hpp"
 namespace qvr::geomodnet
 {
 namespace
 {
-bool predictOff = false; // seat-shared: vr_geomod_net predict 0 (the test's red run: the compiled world predicted)
-thread_local za::Vector<int> nearBrushes; // seat-shared: each grid lighting worker also traces the carved world
+// Lighting workers trace concurrently with changes to the console's prediction comparison.
+struct TraceOptions
+{
+    za::Atomic<bool> predictOff{false};
+};
+constinit mem::Process<TraceOptions> options;
+thread_local za::Vector<int>         nearBrushes; // seat-shared: each grid lighting worker also traces the carved world
 } // namespace
 
 void setMeetsPieces(bool enabled)
 {
-    predictOff = !enabled;
+    options.predictOff.storeRelaxed(!enabled);
 }
 bool meetsPiecesSetting()
 {
-    return !predictOff;
+    return !options.predictOff.loadRelaxed();
 }
 bool worldTraceMeetsPieces()
 {
-    return !(predictOff && !VR_HostsWorld());
+    return meetsPiecesSetting() || VR_HostsWorld();
 }
 
 bool worldTrace(const float* start, const float* mins, const float* maxs, const float* end, trace_t& trace)

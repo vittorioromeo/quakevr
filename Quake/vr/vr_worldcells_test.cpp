@@ -21,6 +21,7 @@
 #include "vr_hull.hpp"
 #include "vr_testkit.hpp"
 #include "vr_worldcells.hpp"
+#include "vr_replicated_map.hpp"
 
 namespace qvr::cells
 {
@@ -129,11 +130,20 @@ struct CarveSeen
     const Subscriber* s;
     int               cells, takes;
 };
-za::Vector<CarveSeen> atCarve; // seat-shared: the test's (one game)
+struct CarveSample
+{
+    za::Vector<CarveSeen> entries;
+};
+void                                         clearSample();
+mem::ReplicatedMap<CarveSample, clearSample> sample{"cells test", "cells replica test"};
+void                                         clearSample()
+{
+    sample.entries.clear();
+}
 
 [[gnu::noinline]] void carvePhase(testkit::Tally& t)
 {
-    atCarve.clear();
+    sample.entries.clear();
     constexpr const char* name = "cells_carve";
     const int             n    = geomod::boxCount();
     if (!t.check(n > 0, name, "a carved box"))
@@ -184,7 +194,7 @@ za::Vector<CarveSeen> atCarve; // seat-shared: the test's (one game)
             t.check(static_cast<int>(s->dirty.size()) == boxCells, name, what);
         }
         Con_Printf("cells: carve: %s: %d cells changed (the box's %d)\n", s->name, static_cast<int>(s->dirty.size()), boxCells);
-        atCarve.pushBack(CarveSeen{s, static_cast<int>(s->dirty.size()), s->takes});
+        sample.entries.pushBack(CarveSeen{s, static_cast<int>(s->dirty.size()), s->takes});
     }
 }
 
@@ -193,7 +203,7 @@ za::Vector<CarveSeen> atCarve; // seat-shared: the test's (one game)
 {
     constexpr const char* name = "cells_took";
     int                   took = 0;
-    for (const CarveSeen& c : atCarve)
+    for (const CarveSeen& c : sample.entries)
     {
         const Subscriber& s = *c.s;
         if (s.takes == c.takes)
@@ -210,7 +220,7 @@ za::Vector<CarveSeen> atCarve; // seat-shared: the test's (one game)
         Con_Printf("cells: took: %s: %d cells, %d items rebuilt for them\n", s.name, s.lastCells, s.lastRebuilt);
     }
     t.check(took > 0, name, "a module took the carve's cells");
-    atCarve.clear();
+    sample.entries.clear();
 }
 
 [[gnu::noinline]] void hullPhase(testkit::Tally& t)
