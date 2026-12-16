@@ -9,7 +9,7 @@ AGENT=${1:?agent}
 source "$(dirname "$0")/qvrtest.sh"
 run_it() {
     bash $KIT/run.sh $AGENT -Timeout 240 -ExtraArgs -flatscreenmode \
-        -Script "sv_random_seed 1; ${3}map vrtesthall; wait30; god; notarget; vr_rigstudio $1 $2; wait60; vr_rigstudio_test_swingpath 14,16" \
+        -Script "sv_random_seed 1; map vrtesthall; wait30; god; notarget; vr_rigstudio $1 $2; wait60; ${3}vr_rigstudio_test_swingpath 14,16" \
         -QuitOn "^rigstudio swingpath: [0-9]+ passed" -Filter "^rigstudio swingpath: "
 }
 out=$(run_it monster_vr_grunt 13 "")
@@ -18,6 +18,7 @@ expect_verdict "$out" "rigstudio swingpath" "a sword grunt's overhead and horizo
 out=$(run_it monster_vr_enforcer 2 "")
 echo "$out" | grep -a "worst\|FAIL\|passed"
 expect_verdict "$out" "rigstudio swingpath" "an axe enforcer's overhead and horizontal swings: the tip in one plane between two keys"
+# The comparison switch belongs to the world. Enable it after the studio loads its map.
 out=$(run_it monster_vr_grunt 13 "vr_swingpath_old 1; ")
 echo "$out" | grep -a "worst\|FAIL\|passed" | sed 's/^/the old blend: /'
 v=$(grep -aE "rigstudio swingpath: [0-9]+ passed, [0-9]+ failed" <<<"$out" | tail -1)

@@ -56,7 +56,8 @@
 #include "tunables/vr_tunables_misc_p.hpp"
 #include "vr_files.hpp"
 #include "vr_slide.hpp"
-#include "vr_units.hpp"
+#include "vr_player_dimensions.hpp"
+#include "vr_server.hpp"
 #include "vr_jobs.hpp"
 #include "vr_mem.hpp"
 #include "vr_physics.hpp"
@@ -7629,17 +7630,16 @@ float localEyeCap(int seatIndex)
 
 namespace
 {
-// His standing eyes over his feet less crouchSpeedStandMargin (crouchSpeedMax's slowing starts under it): the server's
-// calibration, as .vr_stand takes it (vr_server.cpp; a remote headset player's too, as there). No calibration: none.
-[[nodiscard]] float crouchSpeedStandTop(const edict_t* ent)
+// Slow only below this player's own standing height. A tracked guest's head and floor are in
+// the same move, so a custom floor or a jump in prediction does not change the crouch depth.
+[[nodiscard]] float crouchSpeedStandTop(const edict_t* ent, int num)
 {
-    const float perMetre = units::metresToUnits();
-    const float standing = units::eyeHeight() * perMetre;
-    if (standing <= 0.f)
-    {
-        return 1e9f;
-    }
-    return standing + vr_floor_offset.value - ent->v.mins[2] - crouchSpeedStandMargin * perMetre;
+    const auto  stance  = mpavatar::standing(num - 1);
+    const float margin  = crouchSpeedStandMargin * stance.unitsPerMetre;
+    const float tracked = server::remoteHeadHeight(num - 1);
+    if (tracked >= 0.f)
+        return crouchEye[num] + (stance.eyeHeight - tracked * stance.unitsPerMetre) - margin;
+    return stance.eyeHeight + stance.floorOffset - ent->v.mins[2] - margin;
 }
 } // namespace
 
@@ -7667,7 +7667,7 @@ float crouchSpeedMax(edict_t* ent, float maxspeed)
         // (pouchspeed: never over his own standing eyes less crouchSpeedStandMargin -- a shorter player's, or after a
         // floor calibration, stood under the tallest crouched box's top and was slowed standing upright.)
         float       levels[maxCrouchLevels];
-        const float top = za::min(levels[crouchLevels(sv.worldmodel, levels) - 1], crouchSpeedStandTop(ent));
+        const float top = za::min(levels[crouchLevels(sv.worldmodel, levels) - 1], crouchSpeedStandTop(ent, num));
         want            = za::clamp((top - crouchEye[num]) / crouchSpeedBand, 0.f, 1.f);
     }
     float&      share = crouchSlowShare[num];

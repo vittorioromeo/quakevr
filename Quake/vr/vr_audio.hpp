@@ -17,11 +17,10 @@
 #include "Zancle/Concurrency/Atomic.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
-
+#include "vr_audio_loops.hpp"
 
 namespace qvr::audio
 {
-
 struct Listener
 {
     glm::vec3 pos{0.f};

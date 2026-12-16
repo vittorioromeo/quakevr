@@ -106,6 +106,11 @@ void qvr::clientworld::loadError(const char* text)
         view->notice(text);
 }
 
+const qvr::clientworld::Hooks* qvr::clientworld::local()
+{
+    return localWorld.get();
+}
+
 void qvr::clientworld::attach(const Hooks& hooks)
 {
     localWorld.attach(hooks);

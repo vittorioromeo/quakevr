@@ -21,7 +21,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_gadget.hpp"
 #include "vr_main.hpp"
-#include "vr_menu.hpp"
+#include "vr_menu_paths.hpp"
 #include "vr_msgtokens.hpp"
 #include "vr_panel.hpp"
 #include "vr_protocol.hpp"
@@ -229,8 +229,15 @@ void clientParse(int subcmd)
         case QVR_SVC_WORLDTEXT_TEXT:
         {
             const char* text = MSG_ReadString();
-            wt.raw           = msgtokens::has(text) ? za::String{text} : za::String{};
-            wt.text          = wt.raw.empty() ? za::String{text} : msgtokens::expand(text);
+            // Resolve the local menu once, before the mode/key tokens that can change during play.
+            za::String paths;
+            if (ZA_STRSTR(text, "{menu:"))
+            {
+                paths = menu::expandPaths(text, 34, nullptr);
+                text  = paths.cStr();
+            }
+            wt.raw  = msgtokens::has(text) ? za::String{text} : za::String{};
+            wt.text = wt.raw.empty() ? za::String{text} : msgtokens::expand(text);
             break;
         }
         case QVR_SVC_WORLDTEXT_POS:

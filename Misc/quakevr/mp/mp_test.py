@@ -2342,6 +2342,26 @@ def avatarcal(s):
     _, n = reports_until(s, [srv], distinct_dimensions, "each player's climbing dimensions in millimetres")
     s.check("server resolves each player's own arm length and shoulder displacement", True, "after %d reports" % n)
 
+    # B's eyes at full height are below the tallest crouch box. A has a different calibration.
+    # Require the actual low-head move before accepting a full-speed result.
+    b.cmd("vr_height_calibration 1.48; vr_floor_offset -26; vr_mock_hand head 0 1.48 0")
+
+    def stance(head, stick):
+        def settled(lines):
+            reports = cal_of(lines[0], "mp_stance")
+            return cal_of(lines[0], "mp_avatar_cal_sv").get(eb, {}).get("height") == 1480 and \
+                abs(reports.get(eb, {}).get("tracked", -1) - head) <= 5 and \
+                reports.get(eb, {}).get("stick") == stick
+
+        _, count = reports_until(s, [srv], settled, "B's head %d mm, stick %d per mille" % (head, stick), tries=60)
+        s.check("short guest at %d mm has stick multiplier %.2f" % (head, stick / 1000), True, "after %d reports" % count)
+
+    stance(1480, 1000)
+    b.cmd("vr_mock_hand head 0 1.00 0")
+    stance(1000, 500)
+    b.cmd("vr_mock_hand head 0 1.48 0")
+    stance(1480, 1000)
+
     a.cmd("vr_gloves 1")
     (lb,), n = reports_until(s, [b], lambda ls: (cal_of(ls[0], "mp_avatar_cal").get(ea) or {}).get("gloves") == 1,
                              "A's gloves changed: B has the change")

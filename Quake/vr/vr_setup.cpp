@@ -1212,9 +1212,4 @@ bool waitsOnMenu()
     return flow.step == Step::BodyReview || flow.step == Step::Paused;
 }
 
-const char* exitBoardName()
-{
-    return exitToTutorial() ? "VR TUTORIAL" : "VR HUB";
-}
-
 } // namespace qvr::setup

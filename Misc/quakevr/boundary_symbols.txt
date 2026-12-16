@@ -64,15 +64,12 @@ server -> client ?embedArmGapCmOf@avatar@qvr@@YAMHH@Z
 server -> client ?embedArmPastCmOf@avatar@qvr@@YAMHH@Z
 server -> client ?embedArmPastFromOf@avatar@qvr@@YAXHHAEAU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?event@highlights@qvr@@YAXPEBDM00N@Z
-server -> client ?exitBoardName@setup@qvr@@YAPEBDXZ
-server -> client ?expandPaths@menu@qvr@@YA?AVString@za@@VStringView@4@HPEAH@Z
 server -> client ?fireSpeed@burnfx@qvr@@YAMXZ
 server -> client ?fireTime@burnfx@qvr@@YAMXZ
 server -> client ?firstSeat@local@toolgun@qvr@@YA_NXZ
 server -> client ?fist@held@qvr@@YAAEBV?$Vector@U?$vec@$03M$0A@@glm@@@za@@H@Z
 server -> client ?fistInWorld@held@qvr@@YAXHAEBU?$vec@$02M$0A@@glm@@0AEAV?$Vector@U?$vec@$03M$0A@@glm@@@za@@@Z
 server -> client ?flameOnYou@walltorch@qvr@@YAIHAEAU?$vec@$02M$0A@@glm@@0@Z
-server -> client ?flatEyeHeight@units@qvr@@YAMXZ
 server -> client ?foeDrawnFrames@meleeshow@qvr@@YAHXZ
 server -> client ?foeDrawnSegments@meleeshow@qvr@@YAHXZ
 server -> client ?forget@modelcollide@qvr@@YAXPEBUqmodel_s@@@Z
@@ -210,8 +207,6 @@ server -> client ?sendForTest@teleport@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@@Z
 server -> client ?serverBox@animsmooth@qvr@@YA_NPEAUqmodel_s@@AEBUServerLerp@12@AEAU?$vec@$02M$0A@@glm@@2@Z
 server -> client ?serverContact@ambmoss@qvr@@YA_NPEAUqmodel_s@@PEBDAEBU?$vec@$02M$0A@@glm@@2M@Z
 server -> client ?serverContact@ambwebs@qvr@@YA_NPEAUqmodel_s@@AEBU?$vec@$02M$0A@@glm@@1M@Z
-server -> client ?serverFrame@motion@qvr@@YAXXZ
-server -> client ?serverFrame@rigstudio@qvr@@YAXXZ
 server -> client ?serverPoints@animsmooth@qvr@@YA_NPEAUqmodel_s@@AEBUServerLerp@12@PEAU?$vec@$02M$0A@@glm@@HPEBH@Z
 server -> client ?settled@worldrelight@qvr@@YA_NXZ
 server -> client ?settledGeneration@textweaks@qvr@@YAIXZ
@@ -268,7 +263,6 @@ server -> client ?weaponLocalGeometry@modelgrip@qvr@@YA_NPEAUqmodel_s@@AEAU?$vec
 server -> client ?weaponTurnInHand@view@qvr@@YA?AU?$mat@$02$02M$0A@@glm@@H@Z
 server -> client ?whyName@flathand@qvr@@YAPEBDW4Why@12@@Z
 server -> client ?zoneReport@detail@hitmodel@qvr@@YAAEBUZoneReport@123@XZ
-server -> client VR_ClientReliableStats
 server -> client VR_LiquidContents
 server -> client VR_LoadModelFile
 server -> client VR_MapLoadingDone

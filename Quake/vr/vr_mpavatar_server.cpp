@@ -54,6 +54,7 @@ struct Slot
 {
     Calibration value;
     bool        has{};
+    Standing    stance{};
     bool        localFlat{};
     bool        dirty{};
     double      nextRelay{};
@@ -148,7 +149,12 @@ void printSlots()
             if (received.get(slot).has)
             {
                 print("mp_avatar_cal_sv", slot + 1, received.get(slot).value);
-                const auto d = serverDimensions(slot, hull::isFlat(EDICT_NUM(slot + 1)));
+                auto*      player = EDICT_NUM(slot + 1);
+                const auto d      = serverDimensions(slot, hull::isFlat(player));
+                Con_Printf("mp_stance: ent=%d stick=%d tracked=%d\n",
+                           slot + 1,
+                           static_cast<int>(za::lround(1000.f * hull::crouchStickScale(player))),
+                           static_cast<int>(za::lround(1000.f * server::remoteHeadHeight(slot))));
                 Con_Printf("mp_avatar_dimensions: ent=%d arm=%d back=%d up=%d out=%d\n",
                            slot + 1,
                            static_cast<int>(za::lround(1000.f * d.armMetres)),
@@ -162,10 +168,11 @@ void printSlots()
 
 // Both transports supply the same bounded calibration. Flat mode is known locally
 // before the first move. Remote players supply that bit through their move.
-void accept(int slot, const Calibration& c, bool localFlat, float relayInterval)
+void accept(int slot, const Calibration& c, bool localFlat, float relayInterval, Standing stance)
 {
     auto& player     = received.get(slot);
     player.localFlat = localFlat;
+    player.stance    = stance;
     if (!player.has || !(player.value == c))
     {
         player.value = c;
@@ -199,7 +206,9 @@ void avatarcal_f()
     {
         c.v[i] = clampValue(i, Q_atoi(Cmd_Argv(2 + i)));
     }
-    accept(slot, c, false, 0.f);
+    // The map's default floor until a tracked move supplies the height above this player's own floor.
+    const float upm = units::perMetre * (static_cast<float>(c.v[calScale]) / 1000.f);
+    accept(slot, c, false, 0.f, {upm, upm * (static_cast<float>(c.v[calHeight]) / 1000.f), -22.f});
 }
 
 } // namespace calibration
@@ -215,6 +224,14 @@ bool serverWorldScale(int slot, float& scale)
     }
     scale = static_cast<float>(received.get(slot).value.v[scaleField]) / 1000.f;
     return true;
+}
+
+Standing standing(int slot)
+{
+    if (slot >= 0 && slot < MAX_SCOREBOARD && received.get(slot).has)
+        return received.get(slot).stance;
+    const float upm = units::perMetre * units::defaultWorldScale();
+    return {upm, units::modelEyeHeight * upm, -22.f};
 }
 
 float serverMetresToUnits(int slot)

@@ -5,9 +5,10 @@
 #include "server.h"
 #include "vr_api_proto.h"
 #include "console.h"
-#include "vr_setup.hpp"
-#include "vr_menu_paths.hpp"
+#include "cvar_type.h"
+#include "cvars/vr_cvars_misc_t.hpp"
 #include "Zancle/Base/Strstr.hpp"
+#include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Strlen.hpp"
 using namespace qvr::protocol;
 namespace qvr::worldtext
@@ -53,21 +54,23 @@ int serverMake()
 void serverSetText(int handle, const char* text)
 {
     WorldText& wt = serverText(handle);
-    // The calibration room's doorway board names where it leads ({calibration exit}: the tutorial at a first start,
-    // else the hub; vr_setup.hpp), as the room loads.
+    // Match QC changelevel_touch on the host even when a joiner's tutorial history differs.
     constexpr const char* exitToken = "{calibration exit}";
     if (const char* at = ZA_STRSTR(text, exitToken))
     {
         za::String expanded;
-        expanded.append(text, static_cast<za::SizeT>(at - text));
-        expanded.append(setup::exitBoardName());
-        expanded.append(at + ZA_STRLEN(exitToken));
-        serverSetText(handle, expanded.cStr());
-        return;
+        do
+        {
+            expanded.append(text, static_cast<za::SizeT>(at - text));
+            expanded.append(vr_tutorial_started.value == 0.f ? "VR TUTORIAL" : "VR HUB");
+            text = at + ZA_STRLEN(exitToken);
+            at   = ZA_STRSTR(text, exitToken);
+        } while (at);
+        expanded.append(text);
+        wt.text = ZA_MOVE(expanded);
     }
-    // A board may name a VR Settings page ({menu:Locomotion}): its path from the main menu, as the menus are now (the
-    // calibration room's boards, vr_setup.hpp).
-    wt.text = ZA_STRSTR(text, "{menu:") ? menu::expandPaths(text, 34, nullptr) : za::String{text};
+    else
+        wt.text = text;
     if (sizebuf_t* msg = broadcast())
     {
         writeText(msg, handle, wt);

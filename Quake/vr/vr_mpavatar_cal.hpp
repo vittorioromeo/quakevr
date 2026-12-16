@@ -10,6 +10,10 @@ struct Rig;
 }
 } // namespace qvr
 
+namespace qvr::mpavatar
+{
+struct Standing;
+}
 namespace qvr::mpavatar::calibration
 {
 // "vr_avatarcal <version> <the fields>": another version's is ignored (5: holstersync; 6: mpsync's voice)
@@ -29,7 +33,7 @@ extern const Field  calFields[numCalFields];
 int                 clampValue(int, int);
 void                publishLocal(int slot);
 constexpr int       defaultBodyBuild = 1;
-void                accept(int slot, const Calibration& value, bool flat, float relayInterval);
+void                accept(int slot, const Calibration& value, bool flat, float relayInterval, Standing stance);
 void                print(const char*, int, const Calibration&);
 void                printVec(const char*, const glm::vec3&);
 void                printCurls(const char*, const VrDrawnHand&);

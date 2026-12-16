@@ -9,7 +9,7 @@
 #include "vr_mem.hpp"
 #include "vr_connection.hpp"
 #include "vr_shared_world.hpp"
-#include "vr_rigstudio.hpp"
+#include "vr_server_init.hpp"
 #include "vr_fatigue.hpp"
 #include "vr_axestick.hpp"
 #include "vr_agarmor.hpp"
@@ -46,11 +46,11 @@
 #include "vr_move.hpp"
 #include "vr_moveguard.hpp"
 #include "vr_mpavatar.hpp"
+#include "vr_player_dimensions.hpp"
 #include "Zancle/Base/IsFinite.hpp"
 #include "vr_voicerelay.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_toolgun_server.hpp"
-#include "vr_motion.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include "q_limits.h"
@@ -66,7 +66,7 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "q_sound.h"
+#include "vr_wav.h"
 #include "gl_model.h"
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
@@ -148,6 +148,7 @@ struct ClientMove
     bool      valid{false};
     VrMove    move;
     glm::vec3 base{0.f}; // the player origin the hand fields are placed from (see rebaseHands)
+    float     remoteHeight{-1.f};
 };
 seat::PerConnection<ClientMove, seat::Replication::Authoritative> clientMoves{"clientMoves"};
 
@@ -234,10 +235,6 @@ constexpr int currentBitsMask = (1 << 1) | (1 << 3) | (1 << 6) | (1 << 8) | (1 <
     return current | ((previousFrame & currentBitsMask) << 1);
 }
 
-// Precaches the clients already know about (from serverinfo or a previous broadcast).
-int broadcastModelCount = 0;
-int broadcastSoundCount = 0;
-
 template <int N>
 [[nodiscard]] int precacheCount(const char* const (&list)[N])
 {
@@ -260,13 +257,21 @@ struct RecentPrecache
     const char* name{nullptr};
     double      until{0.0}; // (the server's time)
 };
-constexpr double                      recentPrecacheTime = 0.5;
-za::InPlaceVector<RecentPrecache, 64> recentPrecaches;
+constexpr double recentPrecacheTime = 0.5;
+// Names already sent in serverinfo or a broadcast, and the short unreliable replay window.
+struct KnownPrecaches
+{
+    int                                   models{};
+    int                                   sounds{};
+    za::InPlaceVector<RecentPrecache, 64> recent;
+};
+seat::SharedWorld<KnownPrecaches, seat::Replication::Authoritative> precaches{"broadcast precaches"};
 
 template <int N>
 void broadcastNewPrecaches(const char* const (&list)[N], int& known, int subcmd)
 {
-    const int count = precacheCount(list);
+    auto&     recentPrecaches = precaches.get().recent;
+    const int count           = precacheCount(list);
     for (; known < count; known++)
     {
         MSG_WriteByte(&sv.reliable_datagram, svc_quakevr);
@@ -303,7 +308,6 @@ void broadcastNewPrecaches(const char* const (&list)[N], int& known, int subcmd)
 // a frame (the weapon gone: discarded, replaced, its prop removed) is freed here, and the clients told its id is gone
 // (QVR_SVC_WEAPONGONE: its blood forgotten, vr_wounds.cpp).
 
-za::Vector<unsigned char> instReferenced; // per edict, this frame's sweep: something refers to it
 
 // The record `ent`'s field `refOfs` refers to, or null.
 [[nodiscard]] edict_t* weaponInst(edict_t* ent, int refOfs)
@@ -361,7 +365,7 @@ za::Vector<unsigned char> instReferenced; // per edict, this frame's sweep: some
 }
 
 // questopt5: per record edict, the edict that referred to it at the last whole sweep (0: none known)
-za::Vector<int> instReferrer; // seat-shared: the server's (one world)
+seat::SharedWorld<za::Vector<int>, seat::Replication::Authoritative> referrers{"instance referrers"};
 
 // Whether every record still has the referrer the last whole sweep found for it, referring to it now: then the whole
 // sweep would free nothing, and is skipped. It reads each edict's head and its record id (one line of its fields) and
@@ -370,7 +374,8 @@ za::Vector<int> instReferrer; // seat-shared: the server's (one world)
 // new since, a referrer freed or changed): the same records freed, the same frame.
 [[nodiscard]] bool weaponInstsKept(const int* refs, int nrefs, int count)
 {
-    const FieldOffsets& f = fields();
+    const auto&         instReferrer = referrers.get();
+    const FieldOffsets& f            = fields();
     // (questopt5-17: through the edicts with .wi_uid not 0, the edict index's, rather than a read of every edict's;
     // sv_perf_off 4096: the walk)
     const bool walk = static_cast<int>(sv_perf_off.value) & 4096;
@@ -429,10 +434,9 @@ void sweepWeaponInsts()
     {
         return;
     }
+    auto& instReferrer = referrers.get();
     instReferrer.clear();
     instReferrer.resize(static_cast<za::SizeT>(count), 0);
-    instReferenced.clear();
-    instReferenced.resize(static_cast<za::SizeT>(count), 0);
     for (int i = 1; i < count; i++)
     {
         edict_t* e = EDICT_NUM(i);
@@ -447,8 +451,7 @@ void sweepWeaponInsts()
                 const int n = NUM_FOR_EDICT(r);
                 if (n > 0 && n < count)
                 {
-                    instReferenced[static_cast<za::SizeT>(n)] = 1;
-                    instReferrer[static_cast<za::SizeT>(n)]   = i;
+                    instReferrer[static_cast<za::SizeT>(n)] = i;
                 }
             }
         }
@@ -457,7 +460,7 @@ void sweepWeaponInsts()
     {
         edict_t*    e   = EDICT_NUM(i);
         const float uid = e->free ? 0.f : fieldFloat(e, f.wi_uid);
-        if (uid <= 0.f || instReferenced[static_cast<za::SizeT>(i)])
+        if (uid <= 0.f || instReferrer[static_cast<za::SizeT>(i)] != 0)
         {
             continue;
         }
@@ -506,7 +509,6 @@ struct TracerBatch
     float to[32][3]{};
     int   count{0};
 };
-TracerBatch tracerBatch{}; // seat-shared: one server datagram before per-client filtering
 
 struct BroadcastRoom
 {
@@ -538,7 +540,6 @@ struct BroadcastRoom
     int                  numQueued;
 };
 
-BroadcastRoom broadcastRoom{};
 
 // Messages about one entity (an armed humanoid's pose, QVR_SVC_ARMPOSE: server::scopedBegin) this frame, written after the
 // broadcast into the datagram of each client whose entity update carried that entity (its PVS: VR_NoteEntityInSight)
@@ -566,7 +567,15 @@ struct ScopedRoom
     int             dropped; // messages with no room this frame (vr_debug_net)
 };
 
-ScopedRoom scopedRoom{};
+
+// Framing, per-entity messages and tracers are assembled once for the world before recipient filtering.
+struct DatagramBuffers
+{
+    BroadcastRoom broadcastRoom;
+    ScopedRoom    scopedRoom;
+    TracerBatch   tracerBatch;
+};
+seat::SharedWorld<DatagramBuffers, seat::Replication::Authoritative> datagrams{"broadcast buffers"};
 
 [[nodiscard]] int coordBytes()
 {
@@ -661,7 +670,7 @@ void noteExplosion(const qvr::ServerCtx& ctx, int at)
 
 void broadcastMark(int at)
 {
-    BroadcastRoom& b = broadcastRoom;
+    BroadcastRoom& b = datagrams.get().broadcastRoom;
     b.msgAt          = at;
     if (at <= 0 || (b.numMarks > 0 && b.marks[b.numMarks - 1] >= at))
     {
@@ -733,34 +742,15 @@ bool soundLoops_(int num)
         unsigned int pathId = 0;
         if (byte* data = COM_LoadMallocFile(va("sound/%s", sv.sound_precache[num]), &pathId))
         {
-            known = GetWavinfo(sv.sound_precache[num], data, com_filesize).loopstart >= 0 ? 1 : 0;
+            if (com_filesize > 0 && com_filesize <= 0x7fffffff)
+            {
+                const auto info = GetWavinfo(sv.sound_precache[num], data, static_cast<int>(com_filesize));
+                known           = info.samples > 0 && info.loopstart >= 0 ? 1 : 0;
+            }
             free(data);
         }
     }
     return known > 0;
-}
-
-// The looping sounds this client plays on entities (its dynamic channels: a sample with a cue point), listed in `list`
-// as " <entity>/<channel>:<sample>". What the player hears, whatever the server believes.
-int clientLoops(za::String& list)
-{
-    S_MixJoin();
-    int n = 0;
-    for (int i = NUM_AMBIENTS; i < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; i++)
-    {
-        const channel_t& ch = snd_channels[i];
-        if (!ch.sfx)
-        {
-            continue;
-        }
-        const sfxcache_t* const sc = S_LoadSound(ch.sfx);
-        if (sc && sc->loopstart >= 0)
-        {
-            n++;
-            list += va(" %d/%d:%s", ch.entnum, ch.entchannel, ch.sfx->name);
-        }
-    }
-    return n;
 }
 
 // vr_snd_loops: the loops playing, by the server's account. `vr_snd_loops check <label> [most] [least]`: PASS when
@@ -783,23 +773,10 @@ void soundLoops_f()
     }
     if (!ZA_STRCMP(what, "client") || !ZA_STRCMP(what, "clientcheck"))
     {
-        za::String heard;
-        const int  playing = clientLoops(heard);
-        if (!ZA_STRCMP(what, "client"))
-        {
-            Con_Printf("vr_snd_loops: this client plays %d loops%s\n", playing, heard.cStr());
-            return;
-        }
-        const int  most  = Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 0;
-        const int  least = Cmd_Argc() > 4 ? Q_atoi(Cmd_Argv(4)) : 0;
-        const bool ok    = s.tally.check(playing <= most && playing >= least);
-        Con_Printf("sndloops %s: %s: this client plays %d loops (%d .. %d)%s\n",
-                   Cmd_Argc() > 2 ? Cmd_Argv(2) : "",
-                   ok ? "PASS" : "FAIL",
-                   playing,
-                   least,
-                   most,
-                   heard.cStr());
+        if (const auto* local = clientworld::local())
+            local->reportLoops(s.tally);
+        else
+            Con_Printf("vr_snd_loops: no local mixer\n");
         return;
     }
     if (!sv.active)
@@ -1139,8 +1116,8 @@ extern "C" void VR_SoundLog(int ent, int channel, const char* sample, int volume
 
 extern "C" void VR_BroadcastClear()
 {
-    tracerBatch.count = 0;
-    BroadcastRoom& b  = broadcastRoom;
+    datagrams.get().tracerBatch.count = 0;
+    BroadcastRoom& b                  = datagrams.get().broadcastRoom;
     if (qvr::vr_debug_net.value && (b.qcDrops || b.unsent))
     {
         Con_Printf(
@@ -1176,7 +1153,7 @@ extern "C" void VR_BroadcastClear()
     b.qcDropped = b.qcDrops = b.unsent = b.entities = 0;
     SZ_Clear(&sv.datagram);
 
-    ScopedRoom& r = scopedRoom;
+    ScopedRoom& r = datagrams.get().scopedRoom;
     if (qvr::vr_debug_net.value && r.dropped)
     {
         Con_Printf("vr_debug_net: %d armed humanoids' poses had no room (%d B this frame)\n", r.dropped, r.room.cursize);
@@ -1209,7 +1186,7 @@ extern "C" void VR_BroadcastClear()
 
 sizebuf_t* qvr::server::scopedBegin(int ent, bool always)
 {
-    ScopedRoom& r = scopedRoom;
+    ScopedRoom& r = datagrams.get().scopedRoom;
     if ((!always && qvr::vr_net_cullposes.value == 0.f) || !sv.active || !r.room.data)
     {
         return nullptr;
@@ -1230,7 +1207,7 @@ sizebuf_t* qvr::server::scopedBegin(int ent, bool always)
 
 void qvr::server::scopedEnd(int kind)
 {
-    ScopedRoom& r = scopedRoom;
+    ScopedRoom& r = datagrams.get().scopedRoom;
     if (r.openEnt < 0)
     {
         return;
@@ -1247,7 +1224,7 @@ void noteBroadcastEntitiesWalked();
 // SV_WriteEntitiesToClient: a client's walk of the entities begins; each one in its sight (its PVS) is noted.
 extern "C" void VR_NoteEntitiesBegin()
 {
-    ScopedRoom& r = scopedRoom;
+    ScopedRoom& r = datagrams.get().scopedRoom;
     r.stamp++;
     if (static_cast<int>(r.seen.size()) < qcvm->max_edicts)
     {
@@ -1258,7 +1235,7 @@ extern "C" void VR_NoteEntitiesBegin()
 
 extern "C" void VR_NoteEntityInSight(int ent)
 {
-    ScopedRoom& r = scopedRoom;
+    ScopedRoom& r = datagrams.get().scopedRoom;
     if (ent >= 0 && ent < static_cast<int>(r.seen.size()))
     {
         r.seen[static_cast<za::SizeT>(ent)] = r.stamp;
@@ -1280,7 +1257,7 @@ namespace
 // (its keyframe's wait), and to a snapshot client (`snap`) none: they went in its snapshot (VR_SnapEnd).
 extern "C" void VR_WriteScoped(sizebuf_t* msg, int local, int snap)
 {
-    const ScopedRoom& r    = scopedRoom;
+    const ScopedRoom& r    = datagrams.get().scopedRoom;
     const bool        cull = !local && qvr::vr_net_cullposes.value != 0.f;
     int               from = 0;
     for (int i = 0; i < r.numMsgs; i++)
@@ -1325,7 +1302,7 @@ extern "C" void VR_SnapTake(sizebuf_t* msg, int at, int key)
 // ... the avatars in its sight (unchanged or not: the snapshot codes each against the one it acknowledged), then written.
 extern "C" void VR_SnapEnd(sizebuf_t* msg)
 {
-    const ScopedRoom& r    = scopedRoom;
+    const ScopedRoom& r    = datagrams.get().scopedRoom;
     const bool        cull = qvr::vr_net_cullposes.value != 0.f;
     int               from = 0;
     for (int i = 0; i < r.numMsgs; i++)
@@ -1342,7 +1319,7 @@ extern "C" void VR_SnapEnd(sizebuf_t* msg)
     // before): a record each, an entity's poses of this frame together (one a frame, as a rule).
     if (cull && qvr::vr_net_snapposes.value != 0.f)
     {
-        ScopedRoom& w = scopedRoom;
+        ScopedRoom& w = datagrams.get().scopedRoom;
         from          = 0;
         for (int i = 0; i < r.numMsgs; i++)
         {
@@ -1406,7 +1383,7 @@ extern "C" void VR_SnapEnd(sizebuf_t* msg)
 
 void qvr::server::queueBroadcast(const byte* data, int len)
 {
-    BroadcastRoom& b    = broadcastRoom;
+    BroadcastRoom& b    = datagrams.get().broadcastRoom;
     const int      used = b.numQueued > 0 ? b.queuedEnds[b.numQueued - 1] : 0;
     if (len <= 0 || b.numQueued >= BroadcastRoom::maxQueued || used + len > static_cast<int>(sizeof(b.queued)))
     {
@@ -1418,7 +1395,7 @@ void qvr::server::queueBroadcast(const byte* data, int len)
 
 void qvr::server::commandBroadcastBegin()
 {
-    BroadcastRoom& b = broadcastRoom;
+    BroadcastRoom& b = datagrams.get().broadcastRoom;
     b.numMarks       = 0;
     b.qcEnd          = -1;
     b.dropAt         = -1;
@@ -1429,7 +1406,7 @@ void qvr::server::commandBroadcastBegin()
 void qvr::server::commandBroadcastEnd()
 {
     VR_FlushTracers();
-    const BroadcastRoom& b    = broadcastRoom;
+    const BroadcastRoom& b    = datagrams.get().broadcastRoom;
     const int            used = b.numQueued > 0 ? b.queuedEnds[b.numQueued - 1] : 0;
     if (sv.datagram.cursize + used <= static_cast<int>(sizeof(b.queued)))
     {
@@ -1451,7 +1428,7 @@ void qvr::server::commandBroadcastEnd()
 // PR_ExecuteProgram, a run of the server's QuakeC from the engine (not nested in a builtin): QuakeC is between messages.
 extern "C" void VR_BroadcastQCRun()
 {
-    broadcastRoom.dropAt = -1;
+    datagrams.get().broadcastRoom.dropAt = -1;
     broadcastMark(sv.datagram.cursize);
 }
 
@@ -1459,7 +1436,7 @@ extern "C" void VR_BroadcastQCRun()
 // or the sink. VR_BroadcastWritten after it.
 extern "C" sizebuf_t* VR_BroadcastDest(int len)
 {
-    BroadcastRoom& b  = broadcastRoom;
+    BroadcastRoom& b  = datagrams.get().broadcastRoom;
     sizebuf_t&     dg = sv.datagram;
     if (b.dropAt >= 0)
     {
@@ -1496,7 +1473,7 @@ extern "C" sizebuf_t* VR_BroadcastDest(int len)
 
 extern "C" void VR_BroadcastWritten(sizebuf_t* dest)
 {
-    BroadcastRoom& b = broadcastRoom;
+    BroadcastRoom& b = datagrams.get().broadcastRoom;
     if (dest != &sv.datagram)
     {
         return;
@@ -1526,7 +1503,7 @@ extern "C" void VR_BroadcastMessageEnd()
 // bytes so far): all of it, or the longest part ending on a boundary.
 extern "C" int VR_BroadcastSendable(int before, int room)
 {
-    BroadcastRoom& b    = broadcastRoom;
+    BroadcastRoom& b    = datagrams.get().broadcastRoom;
     const int      size = sv.datagram.cursize;
     b.entities          = q_max(b.entities, before);
     if (size <= room)
@@ -1654,7 +1631,7 @@ constexpr float soundMargin     = 64.f; // units more
     {
         return true;
     }
-    return !s.walked || scopedInSight(scopedRoom, ent);
+    return !s.walked || scopedInSight(datagrams.get().scopedRoom, ent);
 }
 
 // The broadcast's message at `at` (before `end`): its length and whether this client sees or hears it. False: not one
@@ -1824,7 +1801,7 @@ FilteredBroadcast filtered; // seat-shared: scratch for one server snapshot at a
 template <class Visit>
 void visitBroadcast(Visit visit)
 {
-    const auto& b    = broadcastRoom;
+    const auto& b    = datagrams.get().broadcastRoom;
     const int   c    = sv.datagram.cursize ? coordBytes() : 0;
     int         from = 0;
     for (int i = 0; i <= b.numMarks; i++)
@@ -1924,7 +1901,7 @@ extern "C" void VR_WriteBroadcast(sizebuf_t* msg, int local, const edict_t* clen
         }
         return;
     }
-    auto& b         = broadcastRoom;
+    auto& b         = datagrams.get().broadcastRoom;
     b.entities      = q_max(b.entities, msg->cursize);
     const auto send = [&](BroadcastSlice part, bool seen)
     {
@@ -1969,9 +1946,9 @@ extern "C" void VR_HoldBroadcast(client_t* client)
     buf.data           = h.data;
     buf.maxsize        = static_cast<int>(sizeof(h.data));
     buf.cursize        = h.size;
-    const int entities = broadcastRoom.entities; // (its stat: a datagram's entities, not this buffer's)
+    const int entities = datagrams.get().broadcastRoom.entities; // (its stat: a datagram's entities, not this buffer's)
     VR_WriteBroadcast(&buf, 0, client->edict);
-    broadcastRoom.entities = entities;
+    datagrams.get().broadcastRoom.entities = entities;
     heldCounts.held += static_cast<za::U64>(buf.cursize - h.size);
     h.size = buf.cursize;
 }
@@ -2096,7 +2073,8 @@ void netStats_f()
         Con_Printf("vr_net_stats: reset\n");
         return;
     }
-    VR_ClientReliableStats(); // (mpoverflow: this game's own client's reliable stream, when connected)
+    if (const auto* local = clientworld::local())
+        local->reportReliable(); // (mpoverflow: this game's own client's reliable stream, when connected)
     if (!sv.active)
     {
         Con_Printf("vr_net_stats: no server here\n");
@@ -2161,7 +2139,8 @@ extern "C" void VR_NetStatsEntities(edict_t* clent, int sent, int insight, int b
 
 extern "C" void VR_ReliableSent()
 {
-    broadcastRoom.peakReliable = q_max(broadcastRoom.peakReliable, sv.reliable_datagram.cursize);
+    datagrams.get().broadcastRoom.peakReliable = q_max(datagrams.get().broadcastRoom.peakReliable,
+                                                       sv.reliable_datagram.cursize);
 }
 
 // ----------------------------------------------------------------------------
@@ -2691,10 +2670,13 @@ void applyVrMove(client_t* client, const VrMove& sent)
     // The head's height over the floor, a share of his standing eye height (vr_height_calibration; 1 standing): how the
     // world places it (vr_hands.cpp: the head over the box's origin less vr_floor_offset, in metres times the units).
     // Seated or flatscreen: 1. QC's shoulder charge asks for him standing tall (vr_kdtrig_tackle_stand).
-    const bool  remote        = client->netconnection && !SV_IsLocalClient(client);
-    const bool  trackedHeight = remote && move.body.valid && move.body.standingHeight >= 0.5f &&
-                                move.body.standingHeight <= 3.f && ZA_ISFINITE(move.body.headHeight);
-    const float standing = !remote ? units::eyeHeight() * units::metresToUnits()
+    const bool remote        = client->netconnection && !SV_IsLocalClient(client);
+    const bool trackedHeight = remote && move.body.valid && move.body.standingHeight >= 0.5f &&
+                               move.body.standingHeight <= 3.f && ZA_ISFINITE(move.body.headHeight);
+    if (trackedHeight && move.body.headHeight >= 0.f && move.body.headHeight <= 3.f)
+        clientMoves.get(clientNum).remoteHeight = move.body.headHeight;
+    const auto  stance   = mpavatar::standing(clientNum);
+    const float standing = !remote ? stance.eyeHeight
                            : trackedHeight
                                ? move.body.standingHeight * moveguard::unitsPerMetre(moveguard::slotScale(clientNum))
                                : units::botEyeUnits();
@@ -2714,8 +2696,7 @@ void applyVrMove(client_t* client, const VrMove& sent)
                   upright         ? 1.f
                   : flat          ? za::clamp(1.f - flatDrop / standing, 0.f, 1.f)
                   : trackedHeight ? za::clamp(move.body.headHeight / move.body.standingHeight, 0.f, 2.f)
-                  : remote        ? (move.headPos.z - ent->v.origin[2] + 22.f) / standing
-                                  : (move.headPos.z - ent->v.origin[2] - vr_floor_offset.value) / standing);
+                                  : (move.headPos.z - ent->v.origin[2] - stance.floorOffset) / standing);
     setFieldFloat(ent, f.offhand_hotspot, move.hotspots[0]);
     setFieldFloat(ent, f.sawcord, move.sawCord);
     setFieldFloat(ent, f.handdrop, move.handDrop);
@@ -3327,6 +3308,7 @@ extern "C" void VR_WriteClientSpawnState(sizebuf_t* msg)
 // half second (recentPrecaches), so what uses them in the same datagram finds them.
 extern "C" void VR_WriteRecentPrecaches(sizebuf_t* msg)
 {
+    auto& recentPrecaches = precaches.get().recent;
     while (!recentPrecaches.empty() && recentPrecaches[0].until < qcvm->time)
     {
         recentPrecaches.erase(recentPrecaches.begin());
@@ -3689,7 +3671,9 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
     QVR_TRACY_CALL("sv end: climbable ropes",
                    qvr::climbrope::serverFrame(
                        worldRan != 0)); // the climbable ropes stepped, pushed, sent (vr_climbrope.cpp; paused: they stand)
-    qvr::rigstudio::serverFrame();      // the Rig Studio's scene: its subject made and held (nothing while closed)
+    const auto* localView = clientworld::local();
+    if (localView)
+        localView->studioFrame(); // the Rig Studio's scene: its subject made and held (nothing while closed)
 
     // The next move read starts the next frame's buttons and bits (VR_MoveMerges; any protocol: the buttons too).
     for (int i = 0; i < svs.maxclients; ++i)
@@ -3728,12 +3712,13 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
                                    // VM, sent to him alone (QVR_SVC_FLATPRESS); the host's own is found in apply
 
     // Late precaches (setmodel on an unprecached model, precache_* after load).
-    broadcastNewPrecaches(sv.model_precache, broadcastModelCount, QVR_SVC_PRECACHE_MODEL);
-    broadcastNewPrecaches(sv.sound_precache, broadcastSoundCount, QVR_SVC_PRECACHE_SOUND);
+    broadcastNewPrecaches(sv.model_precache, precaches.get().models, QVR_SVC_PRECACHE_MODEL);
+    broadcastNewPrecaches(sv.sound_precache, precaches.get().sounds, QVR_SVC_PRECACHE_SOUND);
     serverrules::serverFrame(); // a server rule changed: every client gets the new value
 
-    qvr::motion::serverFrame();  // the motion recorder's sample of this server frame
-    qvr::fatigue::serverFrame(); // vr_debug_stamina_hold
+    if (localView)
+        localView->recordFrame(); // the motion recorder's sample of this server frame
+    qvr::fatigue::serverFrame();  // vr_debug_stamina_hold
 }
 
 namespace qvr::server
@@ -3914,6 +3899,12 @@ namespace
 // Forgotten with the server's world (vr_mem.hpp's resets): the clients' moves, the avatars sent, the sounds' loops.
 mem::Reset serverWorldReset{"server", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &resetClients};
 } // namespace
+
+float remoteHeadHeight(int slot)
+{
+    const auto& m = clientMoves.get(slot);
+    return m.valid ? m.remoteHeight : -1.f;
+}
 
 const VrMove* clientMove(const edict_t* player)
 {
@@ -4249,7 +4240,7 @@ void sendFired(edict_t* shooter, int hand)
 
 extern "C" void VR_FlushTracers()
 {
-    TracerBatch& tb = tracerBatch;
+    TracerBatch& tb = datagrams.get().tracerBatch;
     if (tb.count <= 0)
     {
         return;
@@ -4287,7 +4278,7 @@ void sendTracer(edict_t* shooter, int hand, const float from[3], const float to[
 {
     const int    ent  = NUM_FOR_EDICT(shooter);
     const int    h    = hand == 0 || hand == 1 ? hand : 255; // (HAND_OFF, HAND_MAIN)
-    TracerBatch& tb   = tracerBatch;
+    TracerBatch& tb   = datagrams.get().tracerBatch;
     const bool   same = tb.count > 0 && tb.count < 32 && tb.ent == ent && tb.hand == h && tb.from[0] == from[0] &&
                         tb.from[1] == from[1] && tb.from[2] == from[2];
     if (!same)
@@ -4319,10 +4310,10 @@ void init()
     Cmd_AddCommand("vr_dumpplayer", dumpPlayer_f);
     Cmd_AddCommand("vr_plate_locations", plateLocations_f);
     Cmd_AddCommand("vr_think_spread_stats", VR_ThinkSpreadStats); // vr_physics.cpp
+    Cmd_AddCommand("vr_snd_loops", soundLoops_f);
     Cmd_AddCommand("vr_net_stats", netStats_f);
     Cmd_AddCommand("vr_net_broadcast_report", broadcastReport_f); // [reset]: the broadcast's bytes sent and culled (B13b)
     Cmd_AddCommand("vr_net_reliable_test", netReliableTest_f);
-    Cmd_AddCommand("vr_snd_loops", soundLoops_f);
     climb::init();
     foegrab::init();
     legsweep::init();
@@ -4334,9 +4325,9 @@ void init()
 // Everything precached while loading is in the serverinfo that clients receive.
 void onSpawnServerAfterLoad()
 {
-    broadcastModelCount = precacheCount(sv.model_precache);
-    broadcastSoundCount = precacheCount(sv.sound_precache);
-    recentPrecaches.clear();
+    precaches.get().models = precacheCount(sv.model_precache);
+    precaches.get().sounds = precacheCount(sv.sound_precache);
+    precaches.get().recent.clear();
     serverrules::serverReset(); // (the clients get every rule with their spawn state)
 }
 

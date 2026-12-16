@@ -314,7 +314,7 @@ shared stateless vr/vr_save_context vr/vr_bspx
 shared process vr/vr_ad_files vr/vr_campaign_files vr/vr_campaign_registry vr/vr_mapcatalog vr/vr_package_registry
 shared process vr/vr_fscache
 shared process vr/vr_modelcache vr/vr_fixedclock vr/vr_startup vr/vr_startlog
-shared stateless vr/vr_zancle
+shared stateless vr/vr_wav vr/vr_zancle
 client local vr/vr_armourstudio_gizmo vr/vr_armourstudio_window vr/vr_doom vr/vr_flail vr/vr_flatgrenade
 client local vr/vr_flathand_test vr/vr_panel vr/vr_poselineup vr/vr_profile_client vr/vr_profile_panel
 shared process vr/vr_profile_systems vr/vr_profile

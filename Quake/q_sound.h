@@ -108,17 +108,9 @@ typedef struct channel_t // QVR (includes12): tagged for forward typedefs (vr_ap
 /* QVR: a channel's playback rate (1 as recorded) */
 #define S_CHANPITCH(ch)	((ch)->pitch > 0.f ? (ch)->pitch : 1.f)
 
-#define WAV_FORMAT_PCM	1
-
-typedef struct
-{
-	int	rate;
-	int	width;
-	int	channels;
-	int	loopstart;
-	int	samples;
-	int	dataofs;		/* chunk starts this many bytes from file start	*/
-} wavinfo_t;
+// QVR BEGIN: shared WAV metadata
+#include "vr/vr_wav.h"
+// QVR END
 
 void S_Init (void);
 void S_Startup (void);
@@ -274,7 +266,7 @@ extern	cvar_t		bgmvolume;
 void S_LocalSound (const char *name);
 sfxcache_t *S_LoadSound (sfx_t *s);
 
-wavinfo_t GetWavinfo (const char *name, byte *wav, int wavlength);
+// QVR: GetWavinfo is declared in vr_wav.h.
 
 void SND_InitScaletable (void);
 

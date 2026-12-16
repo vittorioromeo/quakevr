@@ -15,6 +15,8 @@
 #include "vr_drips.hpp"
 #include "vr_savefx.hpp"
 #include "vr_rigstudio.hpp"
+#include "vr_motion.hpp"
+#include "vr_audio_loops.hpp"
 #include "vr_weaponstudio.hpp"
 #include "vr_api_fs.h"
 #include "vr_api_content.h"
@@ -96,7 +98,11 @@ void compareModels(const char* const* names, int models, bool verbose, const cha
 
 void attachLocalView()
 {
-    attach({clientprefs::joined,
+    attach({rigstudio::serverFrame,
+            motion::serverFrame,
+            VR_ClientReliableStats,
+            audio::reportLoops,
+            clientprefs::joined,
             brushlight::sync,
             water::finishLoads,
             clearClients,
