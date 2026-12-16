@@ -1728,7 +1728,15 @@ void Host_Init (void)
 	// QVR BEGIN: the VR module's init and the startup timings
 	VR_TimeMark ("console, progs, models, net, server init"); // QVR
 	VR_StepBegin ("VR init (cvars, commands)"); // QVR
-	VR_Init (); // QVR
+#ifndef QVR_DEDICATED // QVR: interactive host attaches local sinks before cvars/server init
+	if (Host_HasClient ())
+		VR_ClientAttach ();
+#endif
+	VR_ServerInit (); // QVR
+#ifndef QVR_DEDICATED // QVR: interactive host registers client commands and services
+	if (Host_HasClient ())
+		VR_ClientInit ();
+#endif
 	VR_TestCommands (); // QVR: command tests also run on hosts without a view
 	VR_MpTestInit (); // QVR BEGIN: host harness runs before optional local diagnostics
 #ifndef QVR_DEDICATED // QVR: interactive host only
@@ -1902,11 +1910,19 @@ void Host_Shutdown(void)
 
 // stop downloads before shutting down networking
 	Modlist_ShutDown ();
-	VR_StopDownloads (); // QVR: the map index's fetch and a map install, cancelled and joined before libcurl goes
+	// QVR BEGIN: stop server and optional client downloads before libcurl goes
+	VR_ServerStopDownloads ();
+#ifndef QVR_DEDICATED
+	if (Host_HasClient ())
+		VR_ClientStopDownloads ();
+#endif
+	// QVR END
 
 	NET_Shutdown ();
 	VR_TimeQuitMark ("downloads stopped, network"); // QVR
 
+	// QVR BEGIN: interactive host shuts down client subsystems before server jobs join
+#ifndef QVR_DEDICATED
 	if (Host_HasClient ()) // QVR: no local view on dedicated hosts
 	{
 		if (con_initialized)
@@ -1918,18 +1934,19 @@ void Host_Shutdown(void)
 		VR_TimeQuitMark ("history, music, sound"); // QVR
 		IN_Shutdown ();
 		VR_TimeQuitMark ("input"); // QVR
-		VR_Shutdown (); // QVR
+		VR_ClientShutdown (); // QVR
+		VR_ServerShutdown (); // QVR
 		VR_TimeQuitMark ("VR shut down (backend, pool, caches)"); // QVR
 		VID_Shutdown();
-		// QVR BEGIN: the quit's timings
 		VR_TimeQuitMark ("video (GL context, window)"); // QVR
 	}
 	else
+#endif
 	{
-		VR_Shutdown (); // QVR: a dedicated server's worker threads joined too (the jobs pool, the image prefetch)
+		VR_ServerShutdown (); // QVR: a dedicated server's worker threads joined too (the jobs pool)
 		VR_TimeQuitMark ("VR shut down (backend, pool, caches)"); // QVR
-		// QVR END
 	}
+	// QVR END
 
 	VR_TimeQuitEnd (host_parms->errstate != 0); // QVR: printed while the log is open, kept for the next session
 	LOG_Close ();

@@ -1,0 +1,202 @@
+#include "vr_api_host.h"
+#include "vr_api_runtime.h"
+#include "vr_api_fs.h"
+#include "vr_api_content.h"
+#include "vr_config.hpp"
+#include "vr_jobs.hpp"
+#include "vr_ragtool.hpp"
+#include "vr_arenadirector.hpp"
+#include "vr_armourdata.hpp"
+#include "vr_restocktest.hpp"
+#include "vr_meleeaudit.hpp"
+#include "vr_meleetell.hpp"
+#include "vr_adguns.hpp"
+#include "vr_admelee.hpp"
+#include "vr_adweapons.hpp"
+#include "vr_box3d.hpp"
+#include "vr_weapons.hpp"
+#include "vr_props.hpp"
+#include "vr_mdldequant.hpp"
+#include "vr_diskcache.hpp"
+#include "vr_edictindex.hpp"
+#include "vr_findradius.hpp"
+#include "vr_propthink.hpp"
+#include "vr_monsterdata.hpp"
+#include "vr_mgroups.hpp"
+#include "vr_fatigue.hpp"
+#include "vr_toolgun.hpp"
+#include "vr_brushes.hpp"
+#include "vr_deform.hpp"
+#include "vr_worldcells.hpp"
+#include "vr_carvesupport.hpp"
+#include "vr_geomodtex.hpp"
+#include "vr_geomod_water.hpp"
+#include "vr_geomodledge_test.hpp"
+#include "vr_geomoddoors.hpp"
+#include "vr_carveperf.hpp"
+#include "vr_ladders.hpp"
+#include "vr_geomodprotect_test.hpp"
+#include "vr_carveislands_test.hpp"
+#include "vr_voicerelay.hpp"
+#include "vr_closequarters.hpp"
+#include "vr_rangerhead.hpp"
+#include "vr_climbrope.hpp"
+#include "vr_hull.hpp"
+#include "vr_nav.hpp"
+#include "vr_navfollow.hpp"
+#include "vr_unstick.hpp"
+#include "vr_server.hpp"
+#include "vr_carry2h.hpp"
+#include "vr_grasp.hpp"
+#include "vr_handrig.hpp"
+#include "vr_physics.hpp"
+#include "vr_hitmodel.hpp"
+#include "vr_mem.hpp"
+#include "vr_anchor.hpp"
+#include "vr_portals.hpp"
+#include "vr_ragtest.hpp"
+#include "vr_ragdoll.hpp"
+#include "vr_alloccount.hpp"
+#include "vr_hosterror.hpp"
+#include "vr_runsetup.hpp"
+#include "vr_profile.hpp"
+#include "vr_ad.hpp"
+#include "vr_rules.hpp"
+#include "vr_cheats.hpp"
+#include "vr_blowline.hpp"
+#include "vr_mapstyle.hpp"
+#include "vr_geomod.hpp"
+#include "vr_geomod_diag.hpp"
+#include "vr_scenario.hpp"
+#include "vr_scenario_view.hpp"
+#include "vr_kickcancel.hpp"
+#include "vr_timescale.hpp"
+#include "cmd.h"
+
+extern "C" void VR_RegisterContinue(void);
+extern "C" void VR_FileCacheRegisterCommands(void);
+extern "C" void VR_ModelCacheClear_f(void);
+extern "C" void VR_DiskPackTest_f(void);
+extern "C" void VR_SvProfRegister(void);
+extern "C" void VR_QCCpp_Init(void);
+namespace qvr::held
+{
+void fistContactTest_f();
+}
+
+extern "C" void VR_ServerInit()
+{
+    using namespace qvr;
+    VR_TimeInit();        // vr_startup_times, vr_walltime
+    VR_SimdTestInit();    // vr_simd_test
+    VR_AndroidInit();     // vr_android_test
+    VR_DiagnosticsInit(); // vr_diagnostics_status
+    VR_LogsInit();        // bugreport, vr_logs_status
+    jobs::start();        // the game's thread pool (vr_jobs.hpp), first: the systems below post to it
+    registerCvars();
+
+    ragtool::init();
+    arenadirector::registerCommands();
+    armourdata::init();
+    restocktest::init();
+    meleeaudit::init();
+    meleetell::init();
+    VR_RegisterContinue();
+    Cmd_AddCommand("vr_adgun_models", adguns::info_f);
+    mapstyle::registerCommands();
+    Cmd_AddCommand("vr_admelee_models", admelee::info_f);
+    Cmd_AddCommand("vr_flail_info", box3d::flailInfo_f);
+    Cmd_AddCommand("vr_adgun_variants", adguns::variants_f);
+    Cmd_AddCommand("vr_adweapon_models", adweapons::info_f);
+    Cmd_AddCommand("vr_wofs_dump", weapons::dump_f);
+    Cmd_AddCommand("vr_prop_dump", props::dump_f);
+    Cmd_AddCommand("vr_prop_heads", props::heads_f);
+    VR_FileCacheRegisterCommands();
+    jobs::registerCommands();
+    mdldequant::registerCommands();
+#ifdef QVR_DEDICATED
+    Cmd_AddCommand("vr_cache_info", diskcache::info_f);
+#endif
+    Cmd_AddCommand("vr_model_cache_clear", VR_ModelCacheClear_f);
+    Cmd_AddCommand("vr_disk_pack_test", VR_DiskPackTest_f);
+    blowline::registerCommands();
+    edictindex::registerCommands();
+    findradius::registerCommands();
+    propthink::registerCommands();
+    VR_SvProfRegister();
+    weapons::registerCvars();
+    props::registerCvars();
+    monsterdata::registerCvars();
+    mgroups::registerCvars();
+    fatigue::registerCommands();
+    mgroups::registerCommands();
+
+    toolgun::registerCommands();
+    brushes::registerCommands();
+    deform::registerCommands();
+    cells::registerCommands();
+    carvesupport::registerCommands();
+    geomodtex::registerCommands();
+    geomodwater::registerCommands();
+    geomodledge::registerCommands();
+    geomoddoors::registerCommands();
+#ifdef QVR_DEDICATED
+    Cmd_AddCommand("vr_geomod_dump", [] { geomod::dump(nullptr); });
+    Cmd_AddCommand("vr_geomodx_dump", [] { geomod::dumpBlasts(-1); });
+#endif
+    carveperf::registerCommands();
+    ladders::registerCommands();
+    geomodprotect::registerCommands();
+    carveislandstest::registerCommands();
+    box3d::init();
+#ifdef QVR_DEDICATED
+    Cmd_AddCommand("vr_scenario", [] { scenario::command(nullptr); });
+#endif
+    voicechat::serverInit();
+    closequarters::init();
+    rangerhead::init();
+    Cmd_AddCommand("vr_body_head_info", rangerhead::info_f);
+    climbrope::init();
+    hull::init();
+    nav::init();
+    navfollow::init();
+    unstick::init();
+    server::init();
+    Cmd_AddCommand("vr_carry_load_test", carry2h::loadTest_f);
+    Cmd_AddCommand("vr_carry_drag_test", carry2h::dragTest_f);
+    Cmd_AddCommand("vr_carry2h_grip_test", carry2h::gripTest_f);
+    Cmd_AddCommand("vr_grasp_spheres", grasp::spheres_f);
+    Cmd_AddCommand("vr_hand_rig_info", handrig::info_f);
+    Cmd_AddCommand("vr_prop_touch_stats", physics::propTouchStats_f);
+    Cmd_AddCommand("vr_test_handcontact", physics::testHandContact_f);
+    Cmd_AddCommand("vr_agrunt_grab_bench", physics::grabBench_f);
+    Cmd_AddCommand("vr_fistcontact_test", held::fistContactTest_f);
+    hitmodel::registerDiagCommands();
+    mem::registerDiagCommands();
+    anchor::registerCommands();
+    portals::registerCommands();
+    ragtest::registerCommands();
+    Cmd_AddCommand("vr_ragdoll_rig_sweep", ragdoll::rigSweep_f);
+    Cmd_AddCommand("vr_ragdoll_rig_spans", ragdoll::rigSpans_f);
+    Cmd_AddCommand("vr_ragdoll_rig_hulls_test", ragdoll::rigHullsTest_f);
+    allocsites::registerCommands();
+    hosterror::registerCommands();
+    runsetup::init();
+    profile::init();
+    ad::registerCommands();
+    rules::registerCommands();
+    cheats::registerCommands();
+    VR_QCCpp_Init();
+}
+
+extern "C" void VR_ServerStopDownloads()
+{
+}
+
+extern "C" void VR_ServerShutdown()
+{
+    qvr::hull::finishLoads();
+    qvr::box3d::finishLoads();
+    VR_TexCacheFinishWrites();
+    qvr::jobs::shutdown();
+}

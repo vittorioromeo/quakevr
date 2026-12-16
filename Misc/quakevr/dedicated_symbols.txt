@@ -1,3 +1,0 @@
-ironwail -> client VR_Init
-ironwail -> client VR_Shutdown
-ironwail -> client VR_StopDownloads
