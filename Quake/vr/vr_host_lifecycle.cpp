@@ -79,6 +79,7 @@
 #include "vr_mapcheck_files.hpp"
 #include "vr_meleeroom_internal.hpp"
 #include "vr_weaponwheel_pick.hpp"
+#include "vr_campaign_files.hpp"
 #include "cmd.h"
 
 extern "C" void VR_RegisterContinue(void);
@@ -102,6 +103,7 @@ extern "C" void VR_ServerInit()
     VR_LogsInit();        // bugreport, vr_logs_status
     jobs::start();        // the game's thread pool (vr_jobs.hpp), first: the systems below post to it
     registerCvars();
+    catalog::publishPackStatus();
 
     ragtool::init();
     arenadirector::registerCommands();

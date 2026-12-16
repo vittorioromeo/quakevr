@@ -742,6 +742,19 @@ void publishCampaign(bool syncHub)
     }
 }
 
+void publishPackStatus()
+{
+    Cvar_SetROM("vr_hipnotic_status", va("%d", campaignAt(1).status));
+    Cvar_SetROM("vr_rogue_status", va("%d", campaignAt(2).status));
+    publishCampaign();
+    Con_Printf("VR active campaign: %s (%d); schema %d; %s.\n",
+               campaignAt(VR_ActiveCampaign()).folder,
+               VR_ActiveCampaign(),
+               campaignAt(VR_ActiveCampaign()).schema,
+               campaignStatus(VR_ActiveCampaign()));
+    reportPackStatus();
+}
+
 int missingLanguage(int index, const char** first)
 {
     if (index < 3 || index > 5)

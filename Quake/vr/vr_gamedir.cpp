@@ -381,8 +381,6 @@ void gameDataNoticeCommand(); // (below)
 extern "C" void VR_RegisterPackStatus()
 {
     Cmd_AddCommand("vr_music_which", musicWhichCommand);
-    Cvar_SetROM("vr_hipnotic_status", va("%d", campaignAt(1).status));
-    Cvar_SetROM("vr_rogue_status", va("%d", campaignAt(2).status));
     Cmd_AddCommand("vr_pack_status", reportPackStatus);
     Cmd_AddCommand("vr_campaign_menu", VR_OpenCampaignSelector);
     Cmd_AddCommand("vr_campaign_status", reportCampaigns);
@@ -391,13 +389,6 @@ extern "C" void VR_RegisterPackStatus()
     Cmd_AddCommand("vr_campaign_native", campaignSelectCommand);
     Cmd_AddCommand("vr_campaign_hub", campaignHubCommand);
     Cmd_AddCommand("vr_gamedata_notice", gameDataNoticeCommand);
-    publishCampaign();
-    Con_Printf("VR active campaign: %s (%d); schema %d; %s.\n",
-               campaignAt(VR_ActiveCampaign()).folder,
-               VR_ActiveCampaign(),
-               campaignAt(VR_ActiveCampaign()).schema,
-               campaignStatus(VR_ActiveCampaign()));
-    reportPackStatus();
 }
 
 // COM_SwitchGame, after Mod_ResetAll and the renderer's reload: the caches that hold models' pointers (their slots are
