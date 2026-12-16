@@ -33,7 +33,7 @@
 #include "vr_hands.hpp"
 #include "vr_mdlbuild.hpp"
 #include "vr_particles.hpp"
-#include "vr_physsound.hpp"
+#include "vr_physsound_client.hpp"
 #include "vr_profile.hpp"
 #include "vr_random.hpp"
 #include "vr_trace_client.hpp"

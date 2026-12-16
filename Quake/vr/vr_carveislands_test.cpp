@@ -26,7 +26,8 @@
 #include "console.h"
 #include "mathlib.h"
 #include "progs.h"
-#include "render.h"
+#include "vr_move.hpp"
+#include "vr_server.hpp"
 #include "server.h"
 #include "world.h"
 #include "Zancle/Base/IntTypes.hpp"
@@ -497,10 +498,15 @@ QVR_DEBUG_CMD void test_f()
         t.verdict(name);
         return;
     }
-    // The surface the view looks at (as vr_geomodsmall_test aim), and how deep its solid goes as compiled.
-    vec3_t fwd, right, up;
-    AngleVectors(r_refdef.viewangles, fwd, right, up);
-    const glm::dvec3 from{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    // Trace the issuing player's reported view, independent of which seat rendered last.
+    const VrMove*    move   = server::clientMove(player);
+    glm::vec3        angles = move ? move->headAngles
+                                   : glm::vec3{player->v.v_angle[0], player->v.v_angle[1], player->v.v_angle[2]};
+    const glm::dvec3 from = move ? glm::dvec3{move->headPos}
+                                 : glm::dvec3{player->v.origin[0], player->v.origin[1], player->v.origin[2]} +
+                                       glm::dvec3{player->v.view_ofs[0], player->v.view_ofs[1], player->v.view_ofs[2]};
+    vec3_t           fwd, right, up;
+    AngleVectors(&angles.x, fwd, right, up);
     const glm::dvec3 dir{fwd[0], fwd[1], fwd[2]};
     const trace_t    hit = worldtrace::serverLine(glm::vec3{from}, glm::vec3{from + dir * 1024.0}, player);
     const glm::dvec3 top{hit.endpos[0], hit.endpos[1], hit.endpos[2]};

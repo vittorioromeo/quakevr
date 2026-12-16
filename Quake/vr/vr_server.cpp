@@ -4318,7 +4318,6 @@ void init()
     Cmd_AddCommand("vr_net_stats", netStats_f);
     Cmd_AddCommand("vr_net_broadcast_report", broadcastReport_f); // [reset]: the broadcast's bytes sent and culled (B13b)
     Cmd_AddCommand("vr_net_reliable_test", netReliableTest_f);
-    climb::init();
     foegrab::init();
     legsweep::init();
     bodycontact::init();

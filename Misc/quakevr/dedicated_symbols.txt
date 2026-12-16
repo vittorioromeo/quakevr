@@ -19,7 +19,3 @@ ironwail -> client VR_Shutdown
 ironwail -> client VR_StopDownloads
 ironwail -> client VR_SyntheticModel
 qvr_server -> client BGM_TrackAvailable
-qvr_server -> client S_LocalSound
-qvr_server -> client S_PrecacheSound
-qvr_server -> client S_StartSoundPitch
-qvr_server -> client r_refdef

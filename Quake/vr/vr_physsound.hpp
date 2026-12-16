@@ -4,12 +4,13 @@
 // See vr_physsound.cpp.
 #pragma once
 #include <glm/vec3.hpp>
-#include "q_defs.h"
-#include "progs.h"
-#include "gl_model.h"
+#include "vr_model_fwd.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 
+
+typedef struct edict_s    edict_t;
+typedef struct msurface_s msurface_t;
 
 namespace qvr::physsound
 {
@@ -41,12 +42,6 @@ enum class Material : za::U8
 // A door, or a piece of one, broke into pieces at `at` (the server's: vr_geomoddoors.cpp): its material's heavy
 // knock, `volume` loud (before vr_physsound). The recording's name ("" none sent).
 const char* breakSound(Material material, const glm::vec3& at, float volume);
-
-// The client's own impacts (no entity, no network: a crater's rubble, vr_rubble.cpp): `material`'s knock of `weight`
-// (0 light, 1 medium, 2 heavy) at `at`, `volume` loud (before vr_physsound), at playback rate `pitch`. localPrecache:
-// the recordings found (a map's load: none loads in the middle of a blast).
-void localImpact(Material material, int weight, const glm::vec3& at, float volume, float pitch);
-void localPrecache();
 
 // A new map, loading (VR_OnSpawnServerBeforeLoad): the sounds precached (with Quake VR's progs), the bodies' state
 // forgotten.

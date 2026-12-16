@@ -32,7 +32,7 @@
 #include "vr_geomod.hpp"
 #include "vr_gunfx.hpp"
 #include "vr_particles.hpp"
-#include "vr_physsound.hpp"
+#include "vr_physsound_client.hpp"
 #include "vr_random.hpp"
 #include "vr_rubble.hpp"
 #include "vr_seat.hpp"

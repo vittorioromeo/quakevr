@@ -33,6 +33,7 @@
 #include "vr_agpose.hpp"
 #include "vr_box3d.hpp"
 #include "vr_climb.hpp"
+#include "vr_grunts.hpp"
 #include "vr_grip.hpp"
 #include "vr_hands.hpp"
 #include "vr_held.hpp"
