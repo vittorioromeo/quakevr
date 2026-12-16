@@ -3,6 +3,7 @@
 
 // vr_heap [stats | collect | live [rows] | test | stress [threads] [ms]]: the process's C heap (mimalloc, vr_crtheap.c).
 
+#include "vr_process.hpp"
 #include "cvar_type.h"
 #include "vr_random.hpp"
 #include "q_stdinc.h"
@@ -50,42 +51,48 @@ namespace qvr::allocsites
 namespace
 {
 
-int               framesLeft   = 0; // of the trace under way (0: none)
-int               framesTraced = 0;
-int               linesShown   = 25;
-alloccount::Stats started{}, last{}, finished{};
-za::U64           peakRequests = 0, peakBytes = 0;
-int               peakFrame     = 0;
-int               peakHostFrame = 0;
-bool              showPeak      = false;
+constexpr int liveRowsMax = 1024;
+struct HeapSampling
+{
+    int                 framesLeft   = 0; // of the trace under way (0: none)
+    int                 framesTraced = 0;
+    int                 linesShown   = 25;
+    alloccount::Stats   started{}, last{}, finished{};
+    za::U64             peakRequests = 0, peakBytes = 0;
+    int                 peakFrame     = 0;
+    int                 peakHostFrame = 0;
+    bool                showPeak      = false;
+    VR_CrtHeapSizeRow_t liveRows[liveRowsMax]{};
+};
+constinit qvr::mem::Process<HeapSampling> sampling;
 
 void report()
 {
     za::U64                            total = 0, dropped = 0;
     const za::Vector<alloccount::Site> sites  = alloccount::traceSites(total, dropped);
-    const double                       frames = static_cast<double>(za::max(framesTraced, 1));
+    const double                       frames = static_cast<double>(za::max(sampling.framesTraced, 1));
     Con_Printf("vr_alloc_sites: %llu heap events in %d frames (%.2f a frame), %d sites%s\n",
                static_cast<unsigned long long>(total),
-               framesTraced,
+               sampling.framesTraced,
                static_cast<double>(total) / frames,
                static_cast<int>(sites.size()),
                dropped ? va(" (%llu not placed: the table was full)", static_cast<unsigned long long>(dropped)) : "");
     for (int i = 0; i < 6; ++i)
     {
         const auto    kind  = static_cast<alloccount::Kind>(i);
-        const za::U64 calls = finished.calls[i] - started.calls[i];
+        const za::U64 calls = sampling.finished.calls[i] - sampling.started.calls[i];
         Con_Printf("vr_alloc_sites totals: %-7s %llu (%.3f/frame)\n",
                    alloccount::kindName(kind),
                    static_cast<unsigned long long>(calls),
                    static_cast<double>(calls) / frames);
     }
     Con_Printf("vr_alloc_sites requests: %llu bytes; peak %llu requests, %llu bytes at trace frame %d\n",
-               static_cast<unsigned long long>(finished.requestedBytes - started.requestedBytes),
-               static_cast<unsigned long long>(peakRequests),
-               static_cast<unsigned long long>(peakBytes),
-               peakFrame);
-    Con_Printf("vr_alloc_sites peak_host_frame: %d\n", peakHostFrame);
-    if (showPeak)
+               static_cast<unsigned long long>(sampling.finished.requestedBytes - sampling.started.requestedBytes),
+               static_cast<unsigned long long>(sampling.peakRequests),
+               static_cast<unsigned long long>(sampling.peakBytes),
+               sampling.peakFrame);
+    Con_Printf("vr_alloc_sites peak_host_frame: %d\n", sampling.peakHostFrame);
+    if (sampling.showPeak)
     {
         const auto peakSites = alloccount::traceSites(total, dropped, true);
         for (const auto& s : peakSites)
@@ -101,7 +108,7 @@ void report()
     int shown = 0;
     for (const alloccount::Site& s : sites)
     {
-        if (shown++ >= linesShown)
+        if (shown++ >= sampling.linesShown)
         {
             break;
         }
@@ -443,29 +450,29 @@ void heapPrint(const char* text, void*)
 
 // vr_heap live [rows]: the live blocks by block size, the most bytes first (VR_CrtHeapLiveBySize). A leak shows as a
 // size whose live bytes keep growing between two of these.
-constexpr int       liveRowsMax = 1024;
-VR_CrtHeapSizeRow_t liveRows[liveRowsMax];
+
 
 void heapLive(int shown)
 {
-    const int          n    = VR_CrtHeapLiveBySize(liveRows, liveRowsMax);
+    const int          n    = VR_CrtHeapLiveBySize(sampling.liveRows, liveRowsMax);
     unsigned long long live = 0, committed = 0, blocks = 0, reserved = 0, pages = 0, emptyPages = 0, empty = 0;
     unsigned long long emptyAbandoned = 0, emptyOther = 0;
     for (int i = 0; i < n; ++i)
     {
-        live += liveRows[i].liveBytes;
-        committed += liveRows[i].committedBytes;
-        blocks += liveRows[i].blocks;
-        reserved += liveRows[i].reservedBytes;
-        pages += liveRows[i].pages;
-        emptyPages += liveRows[i].emptyPages;
-        empty += liveRows[i].emptyBytes;
-        emptyAbandoned += liveRows[i].emptyAbandonedBytes;
-        emptyOther += liveRows[i].emptyOtherBytes;
+        live += sampling.liveRows[i].liveBytes;
+        committed += sampling.liveRows[i].committedBytes;
+        blocks += sampling.liveRows[i].blocks;
+        reserved += sampling.liveRows[i].reservedBytes;
+        pages += sampling.liveRows[i].pages;
+        emptyPages += sampling.liveRows[i].emptyPages;
+        empty += sampling.liveRows[i].emptyBytes;
+        emptyAbandoned += sampling.liveRows[i].emptyAbandonedBytes;
+        emptyOther += sampling.liveRows[i].emptyOtherBytes;
     }
-    za::insertionSort(liveRows, liveRows + za::max(n, 0), [](const VR_CrtHeapSizeRow_t& a, const VR_CrtHeapSizeRow_t& b) {
-        return a.liveBytes > b.liveBytes;
-    }); // (n is small)
+    za::insertionSort(sampling.liveRows,
+                      sampling.liveRows + za::max(n, 0),
+                      [](const VR_CrtHeapSizeRow_t& a, const VR_CrtHeapSizeRow_t& b)
+    { return a.liveBytes > b.liveBytes; }); // (n is small)
     constexpr double mb = 1024.0 * 1024.0;
     Con_Printf(
         "vr_heap live: %.1f MB in %llu blocks of %d sizes; %llu pages of %.1f MB (%.1f MB of blocks made), "
@@ -488,7 +495,7 @@ void heapLive(int shown)
             static_cast<double>(za::max(VR_CrtHeapThreadTidies(1), 1ull)));
     for (int i = 0; i < za::min(n, shown); ++i)
     {
-        const VR_CrtHeapSizeRow_t& r = liveRows[i];
+        const VR_CrtHeapSizeRow_t& r = sampling.liveRows[i];
         Con_Printf(
             "vr_heap_live: size=%llu pages=%llu blocks=%llu live_kb=%llu committed_kb=%llu reserved_kb=%llu "
             "empty=%llu\n",
@@ -583,7 +590,7 @@ void heapSites_f()
         Con_Printf("vr_heap_sites <min bytes> [max bytes] | stop [lines]\n");
         return;
     }
-    if (framesLeft > 0 || alloccount::liveTracing())
+    if (sampling.framesLeft > 0 || alloccount::liveTracing())
     {
         Con_Printf("vr_heap_sites: a trace is already under way\n");
         return;
@@ -598,19 +605,19 @@ void heapSites_f()
 
 void command_f()
 {
-    if (framesLeft > 0 || alloccount::liveTracing())
+    if (sampling.framesLeft > 0 || alloccount::liveTracing())
     {
-        Con_Printf("vr_alloc_sites: already tracing (%d frames left)\n", framesLeft);
+        Con_Printf("vr_alloc_sites: already tracing (%d frames left)\n", sampling.framesLeft);
         return;
     }
-    framesTraced = Cmd_Argc() > 1 ? za::max(Q_atoi(Cmd_Argv(1)), 1) : 300;
-    linesShown   = Cmd_Argc() > 2 ? za::max(Q_atoi(Cmd_Argv(2)), 1) : 25;
-    framesLeft   = framesTraced;
-    showPeak     = Cmd_Argc() > 3 && Q_atoi(Cmd_Argv(3)) != 0;
-    Con_Printf("vr_alloc_sites: tracing the main thread's heap events for %d frames\n", framesTraced);
-    started = last = finished = alloccount::statsThisThread();
-    peakRequests = peakBytes = 0;
-    peakFrame = peakHostFrame = 0;
+    sampling.framesTraced = Cmd_Argc() > 1 ? za::max(Q_atoi(Cmd_Argv(1)), 1) : 300;
+    sampling.linesShown   = Cmd_Argc() > 2 ? za::max(Q_atoi(Cmd_Argv(2)), 1) : 25;
+    sampling.framesLeft   = sampling.framesTraced;
+    sampling.showPeak     = Cmd_Argc() > 3 && Q_atoi(Cmd_Argv(3)) != 0;
+    Con_Printf("vr_alloc_sites: tracing the main thread's heap events for %d frames\n", sampling.framesTraced);
+    sampling.started = sampling.last = sampling.finished = alloccount::statsThisThread();
+    sampling.peakRequests = sampling.peakBytes = 0;
+    sampling.peakFrame = sampling.peakHostFrame = 0;
     alloccount::traceBegin();
 }
 
@@ -630,7 +637,7 @@ void registerCommands()
 
 extern "C" void VR_AllocationFrameEnd()
 {
-    if (framesLeft <= 0)
+    if (sampling.framesLeft <= 0)
         return;
     const auto now      = alloccount::statsThisThread();
     za::U64    requests = 0;
@@ -638,19 +645,19 @@ extern "C" void VR_AllocationFrameEnd()
          {alloccount::Kind::New, alloccount::Kind::Malloc, alloccount::Kind::Calloc, alloccount::Kind::Realloc})
     {
         const int i = static_cast<int>(k);
-        requests += now.calls[i] - last.calls[i];
+        requests += now.calls[i] - sampling.last.calls[i];
     }
-    const bool retainPeak = requests > peakRequests;
+    const bool retainPeak = requests > sampling.peakRequests;
     if (retainPeak)
     {
-        peakRequests  = requests;
-        peakBytes     = now.requestedBytes - last.requestedBytes;
-        peakFrame     = framesTraced - framesLeft + 1;
-        peakHostFrame = host_framecount;
+        sampling.peakRequests  = requests;
+        sampling.peakBytes     = now.requestedBytes - sampling.last.requestedBytes;
+        sampling.peakFrame     = sampling.framesTraced - sampling.framesLeft + 1;
+        sampling.peakHostFrame = host_framecount;
     }
     alloccount::traceFrameEnd(retainPeak);
-    last = finished = now;
-    if (--framesLeft > 0)
+    sampling.last = sampling.finished = now;
+    if (--sampling.framesLeft > 0)
     {
         return;
     }

@@ -6,6 +6,7 @@
 // (-fakeandroid, QVR_FAKE_ANDROID=1 in the environment, or a build with QVR_FAKE_ANDROID defined). Off on the PC by
 // default: nothing here changes a PC run without the switch. vr_android_test checks the layer (Debug > Startup).
 
+#include "vr_process.hpp"
 #include "vr_api_runtime.h"
 #include "vr_api_fs.h"
 #include "q_version.h"
@@ -85,7 +86,8 @@ struct Android
     char base[maxPath]{};     // the base folder (id1 and quakevr in it)
     char crashDir[maxPath]{}; // <base>/quakevr/crash: vr_crash.cpp's reports
     bool firstRun = false;    // no config at start: the Quest's graphics settings applied (VR_AndroidFirstRun)
-} android;
+};
+constinit qvr::mem::Process<Android> android;
 
 // No config (ironwail.cfg) in `gamedir` yet: the game's first run there.
 bool noConfigIn(const char* gamedir)
@@ -99,27 +101,20 @@ struct LogLines
 {
     SDL_SpinLock lock = 0;
     char         line[logLineSize]{};
-    za::SizeT    len          = 0;
-    void (*sink)(const char*) = nullptr; // (vr_android_test's capture; null: os::log)
-} logLines;
+    za::SizeT    len = 0;
+};
+constinit qvr::mem::Process<LogLines> logLines;
 
-void emitLine()
+template <class Sink>
+void logText(LogLines& lines, const char* text, Sink sink)
 {
-    logLines.line[logLines.len] = '\0';
-    if (logLines.sink)
+    SDL_AtomicLock(&lines.lock);
+    const auto emitLine = [&]
     {
-        logLines.sink(logLines.line);
-    }
-    else
-    {
-        os::log(logLines.line, false);
-    }
-    logLines.len = 0;
-}
-
-void logText(const char* text)
-{
-    SDL_AtomicLock(&logLines.lock);
+        lines.line[lines.len] = '\0';
+        sink(lines.line);
+        lines.len = 0;
+    };
     for (const char* c = text; c && *c; c++)
     {
         if (*c == '\n')
@@ -128,14 +123,14 @@ void logText(const char* text)
         }
         else
         {
-            logLines.line[logLines.len++] = *c;
-            if (logLines.len + 1 >= sizeof logLines.line)
+            lines.line[lines.len++] = *c;
+            if (lines.len + 1 >= sizeof lines.line)
             {
                 emitLine(); // (a line longer than the buffer: in pieces)
             }
         }
     }
-    SDL_AtomicUnlock(&logLines.lock);
+    SDL_AtomicUnlock(&lines.lock);
 }
 
 void copyPath(char (&out)[maxPath], const char* a, const char* b = "")
@@ -198,32 +193,6 @@ bool fakeRequested(int argc, char** argv)
 #endif
 }
 
-// vr_android_test's logcat capture.
-struct LogCapture
-{
-    int       lines   = 0;
-    za::SizeT chars   = 0;
-    za::SizeT longest = 0;
-    char      first[64]{};
-    char      second[64]{};
-} logCapture;
-
-void captureLine(const char* line)
-{
-    const za::SizeT n = ZA_STRLEN(line);
-    if (logCapture.lines == 0)
-    {
-        q_strlcpy(logCapture.first, line, sizeof logCapture.first);
-    }
-    else if (logCapture.lines == 1)
-    {
-        q_strlcpy(logCapture.second, line, sizeof logCapture.second);
-    }
-    logCapture.lines++;
-    logCapture.chars += n;
-    logCapture.longest = n > logCapture.longest ? n : logCapture.longest;
-}
-
 // vr_android_test: the layer's checks (an Android build, or the PC's fake-Android mode).
 void androidTest_f()
 {
@@ -254,38 +223,52 @@ void androidTest_f()
             va("the crash reports go elsewhere: %s", VR_CrashReportDir()));
 
     // The console's text into logcat: pieces joined into lines, a newline a message, an overlong line in pieces.
-    SDL_AtomicLock(&logLines.lock);
-    const za::SizeT pending = logLines.len; // (text of the game's own, waiting for its newline: kept aside)
-    char            kept[logLineSize];
-    ZA_MEMCPY(kept, logLines.line, pending);
-    logLines.len  = 0;
-    logLines.sink = captureLine;
-    SDL_AtomicUnlock(&logLines.lock);
-    logCapture = {};
-    logText("abc");
-    logText("def\nghi\n");
+    LogLines sample;
+    // vr_android_test's logcat capture.
+    struct LogCapture
+    {
+        int       lines   = 0;
+        za::SizeT chars   = 0;
+        za::SizeT longest = 0;
+        char      first[64]{};
+        char      second[64]{};
+    } logCapture;
+
+    const auto captureLine = [&](const char* line)
+    {
+        const za::SizeT n = ZA_STRLEN(line);
+        if (logCapture.lines == 0)
+        {
+            q_strlcpy(logCapture.first, line, sizeof logCapture.first);
+        }
+        else if (logCapture.lines == 1)
+        {
+            q_strlcpy(logCapture.second, line, sizeof logCapture.second);
+        }
+        logCapture.lines++;
+        logCapture.chars += n;
+        logCapture.longest = n > logCapture.longest ? n : logCapture.longest;
+    };
+    logText(sample, "abc", captureLine);
+    logText(sample, "def\nghi\n", captureLine);
     t.check(logCapture.lines == 2, name, va("%d log lines from \"abc\" \"def\\nghi\\n\", not 2", logCapture.lines));
     t.check(!ZA_STRCMP(logCapture.first, "abcdef") && !ZA_STRCMP(logCapture.second, "ghi"), name, "log lines not joined");
-    logText("jkl");
+    logText(sample, "jkl", captureLine);
     t.check(logCapture.lines == 2, name, "a line without its newline sent");
-    logText("\n");
+    logText(sample, "\n", captureLine);
     char longLine[2600];
     ZA_MEMSET(longLine, 'x', sizeof longLine - 2);
     longLine[sizeof longLine - 2] = '\n';
     longLine[sizeof longLine - 1] = '\0';
     logCapture                    = {};
-    logText(longLine);
+    logText(sample, longLine, captureLine);
     t.check(logCapture.lines == 3 && logCapture.chars == sizeof longLine - 2 && logCapture.longest < logLineSize,
             name,
             va("a %d-character line: %d messages, %d characters",
                static_cast<int>(sizeof longLine - 2),
                logCapture.lines,
                static_cast<int>(logCapture.chars)));
-    SDL_AtomicLock(&logLines.lock);
-    logLines.sink = nullptr;
-    ZA_MEMCPY(logLines.line, kept, pending);
-    logLines.len = pending;
-    SDL_AtomicUnlock(&logLines.lock);
+
 
     // The first run (the Quest's graphics settings then): a folder without a config is one, a folder with one is not.
     t.check(noConfigIn(android.crashDir), name, "a config seen where there is none");
@@ -568,7 +551,7 @@ extern "C" int VR_Android(void)
 
 extern "C" void VR_AndroidLog(const char* text)
 {
-    logText(text);
+    logText(logLines, text, [](const char* line) { os::log(line, false); });
 }
 
 // A quit's shutdown bounded (Host_Shutdown, once the config is written; the activity's destroy sends SDL_QUIT, and
@@ -603,7 +586,7 @@ struct DataVersion
     bool mismatch    = false; // not the app's
     bool noticeShown = false;
 };
-DataVersion dataVersion; // seat-shared: one app install, its data version
+constinit qvr::mem::Process<DataVersion> dataVersion;
 
 // A version as compared: its first word (a development package's "1.2.0-beta5-dev (date commit)"), a development
 // build's "-dev" dropped.

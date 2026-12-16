@@ -26,6 +26,11 @@ public:
     [[nodiscard]] Digest finish(); // (once; the hasher is spent after it)
 
 private:
+    // The test compares both implementations without changing the mode of other hashers.
+    friend void          selfTest_f();
+    void                 updateBlocks(const void* data, za::SizeT n, bool accelerated);
+    [[nodiscard]] Digest finishBlocks(bool accelerated);
+
     za::U32   h[8] = {0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19};
     za::U8    block[64] = {};
     za::SizeT held      = 0; // bytes in `block`

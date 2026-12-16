@@ -302,16 +302,18 @@ server authoritative vr/vr_box3d_hands vr/vr_box3d_mesh
 client local vr/vr_avatar_lieback vr/vr_avatar_roll vr/vr_avatar_situp
 server authoritative vr/vr_avatar_probe_server
 shared stateless vr/vr_magmount
-shared stateless vr/vr_alloccount vr/vr_allocsites vr/vr_android vr/vr_diagnostics
+shared process vr/vr_alloccount vr/vr_allocsites vr/vr_diagnostics vr/vr_netlookup
+shared process vr/vr_platform_win vr/vr_sleep vr/vr_tunables
+shared process vr/vr_android
 shared process vr/vr_diskcache vr/vr_diskpack
 shared process vr/vr_jobs vr/vr_jobs_diag vr/vr_jobs_engine
-shared stateless vr/vr_files vr/vr_netlookup vr/vr_pch vr/vr_platform_posix vr/vr_platform_win
+shared stateless vr/vr_files vr/vr_pch vr/vr_platform_posix
 shared process vr/vr_runlogs vr/vr_brush_materials vr/vr_ladder_material
 shared stateless vr/vr_save_context vr/vr_bspx
 shared process vr/vr_ad_files vr/vr_campaign_files vr/vr_campaign_registry vr/vr_mapcatalog vr/vr_package_registry
 shared process vr/vr_fscache
 shared process vr/vr_modelcache vr/vr_fixedclock vr/vr_startup vr/vr_startlog
-shared stateless vr/vr_sleep vr/vr_tunables vr/vr_zancle
+shared stateless vr/vr_zancle
 client local vr/vr_armourstudio_gizmo vr/vr_armourstudio_window vr/vr_doom vr/vr_flail vr/vr_flatgrenade
 client local vr/vr_flathand_test vr/vr_panel vr/vr_poselineup vr/vr_profile_client vr/vr_profile_panel
 shared process vr/vr_profile_systems vr/vr_profile
