@@ -312,16 +312,6 @@ int R_RuntimeBrushRebuild (void)
 	return 0;
 }
 
-// QVR (geomodcap): a slot's bytes: its share of the brush buffers (vertices, indices, the draw commands and their
-// copy) and of the lightmap (the texture and its copy, the light's directions' too when the map has them).
-int R_RuntimeBrushSlotBytes (void)
-{
-	const int lm = QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH * (int) sizeof (unsigned) * 2;
-	const int lux = cl.worldmodel && cl.worldmodel->luxdata;
-	return QVR_BRUSH_SLOT_VERTS * (int) sizeof (glvert_t) + QVR_BRUSH_SLOT_INDEXES * (int) sizeof (GLuint) +
-		QVR_BRUSH_SLOT_CMDS * (int) sizeof (bmodel_draw_indirect_t) * 2 * 3 + (lux ? lm * 2 : lm);
-}
-
 // QVR (geomodcap): the lightmap's bytes (the texture and its copy, the light's directions' too).
 double R_LightmapBytes (void)
 {

@@ -590,3 +590,5 @@ Quake/vr/vr_brush_upload.cpp|layJob Cache The brush layout job owns copied faces
 Quake/vr/vr_brush_upload.cpp|lighting Cache Lighting changes and fading brushes belong to the drawn map and clear with the registry.
 Quake/vr/vr_geomod_test.cpp|observations TestFixture Interactive carving tests bind the view once before command registration. No scene pointers are cached.
 Quake/vr/vr_brushbake.cpp|baked Cache Baked submodel metadata belongs to the loaded client BSP and expires before map storage can be reused.
+Quake/vr/vr_brush_slots.cpp|gpu Device Brush buffer reserve and command retirements belong to the renderer across local views.
+Quake/vr/vr_brush_slots.cpp|batchScratch Scratch Reused transient draw command ranges and textures for a group upload.

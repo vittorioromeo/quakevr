@@ -471,7 +471,7 @@ void writeSlots(bool all, bool settle)
     };
     forEachLive([&](Entry& e) { pass(true, e); });
     forEachLive([&](Entry& e) { pass(false, e); });
-    submitGroups(); // (geomodcap2: the groups whose members' slots were written: their commands, this frame)
+    uploadGroups(); // (geomodcap2: the groups whose members' slots were written: their commands, this frame)
 }
 
 // geomodcutpool: the slots of `list` alone written now (writeSlots' settle for these: their light laid out here, the
@@ -520,7 +520,7 @@ void writeNow(const za::Vector<Entry*>& list)
         e->dirty = false;
         upload(e->slot, e);
     }
-    submitGroups();
+    uploadGroups();
 }
 
 // Its model drawn from its slot (the draw commands' place; a staged brush's when it is made: install).
@@ -1124,7 +1124,8 @@ void updateView()
     // The bakes: the brushes a change near them darkened or lit queued again, then a few milliseconds of the work.
     // (geomodrelight: the world's own light round the craters, the bake stopped; geomodrelight2: started after the
     // queueing, whose cancels stop every slice, so its slices run beside the bake's until the next frame's sync)
-    if (vr_brush_bake.value == 0.f || !currentDrawMap()) // (a remote client bakes its replica's: vr_geomod_net.cpp)
+    if (vr_brush_bake.value == 0.f ||
+        !currentDrawMap(brushview::drawMap())) // (a remote client bakes its replica's: vr_geomod_net.cpp)
     {
         worldrelight::frame();
         return;
@@ -1330,15 +1331,26 @@ void clearLighting()
 {
     brushlight::clear();
     lighting.release();
+    resetSlots();
 }
 } // namespace
+void detail::rewriteSlots()
+{
+    writeSlots(true, false);
+}
 } // namespace qvr::brushes
 namespace qvr::brushview
 {
-void registerUploads()
+void registerUploads(const SurfaceView& surfaces)
 {
     using namespace brushes;
-    attach({brushlight::sync,
+    attach({surfaces,
+            registerSlots(),
+            drawMap,
+            modelName,
+            modelStatus,
+            brushlight::trySync,
+            brushlight::sync,
             brushlight::cancel,
             dropLayouts,
             clearLighting,

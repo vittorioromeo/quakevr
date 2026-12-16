@@ -50,15 +50,12 @@
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
-#include "vr_decals.hpp"
 #include "vr_files.hpp"
 #include "vr_ledges.hpp"
 #include "vr_lightfixtures.hpp"
 #include "vr_mem.hpp"
-#include "vr_modelcollide.hpp"
 #include "vr_nav.hpp"
 #include "vr_geomod.hpp"
-#include "vr_geomod_water.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcmp.hpp"
@@ -104,6 +101,11 @@ void attach(const Uploads& view)
 namespace qvr::brushes
 {
 using brushview::uploads;
+bool trySyncLighting()
+{
+    const auto* view = uploads.get();
+    return !view || view->trySync();
+}
 void syncLighting()
 {
     if (const auto* view = uploads.get())
@@ -129,12 +131,6 @@ struct GroupAhead
     MergeLinks               links;
 };
 
-// A run of the groups' commands let go (taken again slotRest frames later: the frames in flight may draw from it).
-struct CmdRun
-{
-    int first{0}, count{0}, freedAt{0};
-};
-
 // An edit undone by vr_brush_undo: a brush made (undone: removed), changed or removed (undone: back as it was before).
 struct UndoStep
 {
@@ -154,23 +150,13 @@ struct Registry
 {
     za::Vector<UndoStep> undo;           // oldest first, up to undoDepth
     bool                 undoing{false}; // (an undo's own edits not recorded)
-    za::U32              groupDraws{0};  // the groups' commands written (each its group's drawSerial)
     bool          sweep{false};      // a world began: its brush entities without a brush removed (a saved game's), once
-    bool          uploadAll{false};  // the map's buffers made again (R_NewMap): every slot written again
     int           lastSpawned{0};    // vr_brush_spawn's last thing (vr_brush_ent last)
     TextureChoice consoleTexture;    // dedicated console only
     bool          loadedSave{false}; // this world is a saved game's (its brushes from it: no brush file loaded for it)
-    const qmodel_t* reserveWorld{nullptr}; // the world whose load made the brush buffers' reserve (R_NewMap)
-    // geomodcap: the slots the reserve's next build makes (0: a map's load's own), its growths this map and their
-    // time; the models' room for brush ids (worked out once a host frame)
-    int                wantSlots{0};
-    int                grown{0};
-    double             grownMs{0.0};
-    double             grownRebuildMs{0.0}; // perfnight_pc: the last growth's buffers made again, its slots written
-    double             grownSlotsMs{0.0};
-    int                roomFrame{-1};
-    int                room{0};
-    int                occupied{0};
+    int           roomFrame{-1};
+    int           room{0};
+    int           occupied{0};
     za::Vector<za::U8> slotUsed;    // geomodquest: the slots taken (by index)
     za::Vector<int>    slotFreedAt; // ... the host frame each was let go in (taken again frames later)
     // The swaps' brushes prepared (Swap, by key), and the keys and staged revisions given out (a staged brush's
@@ -181,7 +167,6 @@ struct Registry
     // geomodcap2: the groups (by index), the runs of their commands let go, the pieces' models no brush has now (taken
     // again: never freed while a map lasts, a pointer to one kept somewhere stays good), a batch's depth (the groups
     // made again at its end, not at each change), and the brush names (`*qvrbrush/`, `*qvrgroup/`) precached
-    za::Vector<CmdRun>                  freedRuns;
     za::Vector<za::UniquePtr<qmodel_t>> spareModels;
     int                                 batch{0};
     // geomoddraw: the boxes rebakeNear was given in a batch, as one (flushRebake at its end: each brush near a crater
@@ -269,34 +254,29 @@ constexpr double budgetMbDefault = 256.0;
 #endif
 constexpr int roomMargin = 128;
 
-// geomodcap: the most slots the reserve may grow to this map (the budget over a slot's bytes; the lightmap's room).
-[[nodiscard]] int maxSlots()
+// Use the original unlit budget for a headless server. A local renderer also
+// accounts for its directional map and available texture rows.
+int maxSlots()
 {
-    const double mb = vr_brush_budget_mb.value > 0.f ? static_cast<double>(vr_brush_budget_mb.value) : budgetMbDefault;
-    const double bytes = mb * 1048576.0 / static_cast<double>(za::max(R_RuntimeBrushSlotBytes(), 1));
-    return R_RuntimeBrushSlotsFor(static_cast<int>(za::min(bytes, static_cast<double>(QVR_BRUSH_MAX_SLOTS))));
+    const auto* view = uploads.get();
+    return view ? view->slots.limit() : slotBudget(false);
 }
 
 [[nodiscard]] bool drawing()
 {
-    return uploads.get() && brushview::drawMap();
+    return uploads.get() && uploads.get()->drawingMap();
 }
-void syncGroups(bool commands = false); // (below)
-// Whether the reserve drawn from here is this map's (made at its load: R_NewMap), so it can grow.
-[[nodiscard]] bool reserveHere();
-// geomodcap: the reserve grown (doubled, up to maxSlots); false: it can't. Below.
-bool grow();
 
 // geomodquest: a free slot taken, -1: none (geomodcap: the reserve grown first when it has none). The lowest let go at
 // least slotRest host frames ago (the frames in flight may still draw from it: its writes are unsynchronized,
 // r_brush_runtime.c), else the lowest. Before the reserve is made for this map (a saved game's brushes made before the
 // client's load) or with none drawn here, any up to maxSlots (the map's load makes as many as were taken).
-constexpr int slotRest = 4;
 
 [[nodiscard]] int takeSlot()
 {
-    const bool here = reserveHere();
-    const int  cap  = here ? R_RuntimeBrushReserve()->slots : maxSlots();
+    const auto* view = uploads.get();
+    const int   room = view ? view->slots.available() : -1;
+    const int   cap  = room >= 0 ? room : maxSlots();
     if (static_cast<int>(registry.slotUsed.size()) < cap)
     {
         registry.slotUsed.resize(static_cast<za::SizeT>(cap), 0);
@@ -324,7 +304,7 @@ constexpr int slotRest = 4;
         ++registry.occupied;
         registry.slotUsed[static_cast<za::SizeT>(resting)] = 1;
     }
-    else if (here && grow())
+    else if (view && room >= 0 && view->slots.grow())
     {
         return takeSlot();
     }
@@ -360,7 +340,7 @@ constexpr int serverInfoMargin = 16384;
     registry.brushNames = 0;
     for (int i = 1; i < MAX_MODELS; i++)
     {
-        const char* name = sv.active ? sv.model_precache[i] : brushview::modelName(i);
+        const char* name = sv.active ? sv.model_precache[i] : (uploads.get() ? uploads.get()->modelName(i) : nullptr);
         if (!name)
         {
             break;
@@ -386,51 +366,6 @@ constexpr int serverInfoMargin = 16384;
     return registry.room;
 }
 
-[[nodiscard]] bool reserveHere()
-{
-    const auto* map = brushview::drawMap();
-    return uploads.get() && map && registry.reserveWorld == map && (!sv.active || sv.worldmodel == map);
-}
-
-bool grow()
-{
-    const int had  = R_RuntimeBrushReserve()->slots;
-    const int want = R_RuntimeBrushSlotsFor(za::min(za::max(had * 2, 64), maxSlots()));
-    if (!reserveHere() || want <= had)
-    {
-        return false;
-    }
-    const double t0 = Sys_DoubleTime();
-    syncLighting(); // (the bake on the pool reads the slots)
-    const double t1    = Sys_DoubleTime();
-    registry.wantSlots = want;
-    const bool   kept  = R_RuntimeBrushRebuild() != 0;
-    const double t2    = Sys_DoubleTime();
-    if (kept) // brushgrow: grown in place, the slots as they were: the groups' commands written again now
-    {
-        syncGroups(true);
-    }
-    else // Every brush written into its slot again now (not drawn until then: no frame without them).
-    {
-        registry.uploadAll = false;
-        uploads.get()->writeSlots(true, false);
-    }
-    const double ms = (Sys_DoubleTime() - t0) * 1000.0;
-    registry.grown++;
-    registry.grownMs += ms;
-    registry.grownRebuildMs = (t2 - t1) * 1000.0;
-    registry.grownSlotsMs   = ms - (t2 - t0) * 1000.0;
-    Con_DPrintf("brushes: room for %d made (%d before, %d brushes), %.1f ms (bake wait %.1f, rebuild %.1f, slots %.1f)\n",
-                R_RuntimeBrushReserve()->slots,
-                had,
-                count(),
-                ms,
-                (t1 - t0) * 1000.0,
-                (t2 - t1) * 1000.0,
-                ms - (t2 - t0) * 1000.0);
-    return R_RuntimeBrushReserve()->slots > had;
-}
-
 } // namespace
 
 // How many brushes the map may have at once (geomodcap): as many as the budget's slots (the reserve grows to them).
@@ -443,14 +378,12 @@ int capacity()
 
 void reserveStats(ReserveStats& out)
 {
-    const qvr_brush_reserve_t* r = R_RuntimeBrushReserve();
-    out.slots                    = reserveHere() ? r->slots : 0;
-    out.maxSlots                 = maxSlots();
-    out.modelRoom                = modelRoom();
-    out.slotBytes                = R_RuntimeBrushSlotBytes();
-    out.lightmapBytes            = R_LightmapBytes();
-    out.grown                    = registry.grown;
-    out.grownMs                  = registry.grownMs;
+    out           = {};
+    out.maxSlots  = maxSlots();
+    out.modelRoom = modelRoom();
+    out.slotBytes = slotBytes(false);
+    if (const auto* view = uploads.get())
+        view->slots.stats(out);
 }
 
 int takeRenderSlot()
@@ -473,13 +406,16 @@ namespace
 
 // What else keeps things of a model learns that it changed: the ledges (climbing), the held weapons' triangles, the
 // decals on its old faces (only those: the world's beside it stay).
-void forgetModel(qmodel_t* mod, int id, const glm::vec3& oldLo, const glm::vec3& oldHi)
+void forgetModel(qmodel_t* mod, int id = 0, const glm::vec3& oldLo = glm::vec3{1.f}, const glm::vec3& oldHi = glm::vec3{0.f})
 {
     ledges::forget(mod);
-    modelcollide::forget(mod);
+    const auto* view = uploads.get();
+    if (!view)
+        return;
+    view->surfaces.forget(mod);
     if (oldLo.x <= oldHi.x)
     {
-        decals::removeOn(id, oldLo - glm::vec3{2.f}, oldHi + glm::vec3{2.f});
+        view->surfaces.removeMarks(id, oldLo - glm::vec3{2.f}, oldHi + glm::vec3{2.f});
     }
 }
 
@@ -651,8 +587,7 @@ void ownModel(Entry& e)
         {
             e.own = ZA_MOVE(registry.spareModels.back());
             registry.spareModels.popBack();
-            ledges::forget(e.own.get());
-            modelcollide::forget(e.own.get());
+            forgetModel(e.own.get());
         }
         else
         {
@@ -753,161 +688,6 @@ void joinGroup(Entry& e)
     markGroup(k, !e.hidden || !liveBrushes.groups[static_cast<za::SizeT>(k)]->model); // (a new group: its model made)
 }
 
-// The groups' commands (the reserve's: twice the slots' room, a group's run taken anew at each change).
-[[nodiscard]] int groupCmdRoom()
-{
-    return R_RuntimeBrushReserve()->slots * QVR_BRUSH_SLOT_CMDS * 2;
-}
-
-void freeRun(Group& g)
-{
-    if (g.cmdFirst >= 0)
-    {
-        registry.freedRuns.pushBack(CmdRun{g.cmdFirst, g.cmdCount, host_framecount});
-    }
-    g.cmdFirst = -1;
-    g.cmdCount = 0;
-}
-
-// A run of `n` commands free (not a group's, nor let go under slotRest frames ago): the first that fits, -1: none.
-[[nodiscard]] int takeRun(int n)
-{
-    za::Vector<CmdRun> taken;
-    for (za::SizeT i = 0; i < registry.freedRuns.size();)
-    {
-        if (host_framecount - registry.freedRuns[i].freedAt >= slotRest)
-        {
-            registry.freedRuns[i] = registry.freedRuns.back();
-            registry.freedRuns.popBack();
-            continue;
-        }
-        taken.pushBack(registry.freedRuns[i]);
-        i++;
-    }
-    for (const auto& g : liveBrushes.groups)
-    {
-        if (g && g->cmdFirst >= 0)
-        {
-            taken.pushBack(CmdRun{g->cmdFirst, g->cmdCount, 0});
-        }
-    }
-    for (za::SizeT i = 1; i < taken.size(); i++) // (by their first: a few dozen)
-    {
-        for (za::SizeT j = i; j > 0 && taken[j].first < taken[j - 1].first; j--)
-        {
-            const CmdRun t = taken[j];
-            taken[j]       = taken[j - 1];
-            taken[j - 1]   = t;
-        }
-    }
-    int at = 0;
-    for (const CmdRun& r : taken)
-    {
-        if (r.first - at >= n)
-        {
-            return at;
-        }
-        at = za::max(at, r.first + r.count);
-    }
-    return groupCmdRoom() - at >= n ? at : -1;
-}
-
-// The group's model's textures: its faces' (merge's, their texinfo's texnum) and after them each command's (`used`
-// points there: the commands keep theirs while the model is made again, until they are written again).
-void bindGroupTextures(Group& g);
-
-// The group's commands drawn by its model (its run, its textures): after the commands are written, and after the model
-// is made again (apply drew it from nothing: its last commands drawn until they are written again).
-void bindGroupDraw(Group& g)
-{
-    if (!g.model)
-    {
-        return;
-    }
-    bindGroupTextures(g);
-    g.model->firstcmd = R_RuntimeBrushReserve()->firstgroupcmd + za::max(g.cmdFirst, 0);
-    for (int i = 0; i <= TEXTYPE_COUNT; i++)
-    {
-        g.model->texofs[i] = g.cmdFirst >= 0 ? g.texofs[i] : 0;
-    }
-}
-
-void bindGroupTextures(Group& g)
-{
-    g.textures.clear();
-    g.used.clear();
-    const int faces = g.built ? static_cast<int>(g.built->textures.size()) : 0;
-    for (int i = 0; i < faces; i++)
-    {
-        g.textures.pushBack(g.built->textures[static_cast<za::SizeT>(i)]);
-    }
-    for (za::SizeT j = 0; j < g.cmdTextures.size(); j++)
-    {
-        g.textures.pushBack(g.cmdTextures[j]);
-        g.used.pushBack(faces + static_cast<int>(j));
-    }
-    g.model->textures     = g.textures.data();
-    g.model->numtextures  = static_cast<int>(g.textures.size());
-    g.model->usedtextures = g.used.data();
-}
-
-// The group's draw commands written: its parts' slots' commands (those written: uploaded), by texture type, in a new
-// run (the old one let go once this one is taken: a group is never drawn from nothing).
-void writeGroupCommands(Group& g)
-{
-    g.cmdDirty = false;
-    if (!g.model || !g.built)
-    {
-        return;
-    }
-    za::Vector<bmodel_draw_indirect_t> cmds;
-    za::Vector<texture_t*>             textures;
-    int                                texofs[TEXTYPE_COUNT + 1]{};
-    for (int ty = 0; ty < TEXTYPE_COUNT; ty++)
-    {
-        texofs[ty] = static_cast<int>(cmds.size());
-        for (const int id : g.parts)
-        {
-            const Entry* e = entryOf(id);
-            if (!e || !e->built || e->slot < 0 || e->uploaded != e->revision || e->built->surfaces.empty())
-            {
-                continue;
-            }
-            const Built& b = *e->built;
-            for (int j = b.texofs[ty]; j < b.texofs[ty + 1] && j < static_cast<int>(e->cmds.size()); j++)
-            {
-                if (e->cmds[static_cast<za::SizeT>(j)].count > 0)
-                {
-                    cmds.pushBack(e->cmds[static_cast<za::SizeT>(j)]);
-                    textures.pushBack(b.textures[static_cast<za::SizeT>(b.used[static_cast<za::SizeT>(j)])]);
-                }
-            }
-        }
-    }
-    texofs[TEXTYPE_COUNT] = static_cast<int>(cmds.size());
-    const int n           = static_cast<int>(cmds.size());
-    const int first       = n > 0 ? takeRun(n) : -1;
-    if (n > 0 && first < 0)
-    {
-        g.cmdDirty = true; // (no run free now: the next frame's, the old ones rested; the old commands drawn till then)
-        return;
-    }
-    freeRun(g);
-    g.drawSerial = ++registry.groupDraws;
-    if (n > 0)
-    {
-        R_RuntimeGroupCommands(first, cmds.data(), n);
-        g.cmdFirst = first;
-        g.cmdCount = n;
-    }
-    g.cmdTextures = ZA_MOVE(textures);
-    for (int i = 0; i <= TEXTYPE_COUNT; i++)
-    {
-        g.texofs[i] = g.cmdFirst >= 0 ? texofs[i] : 0;
-    }
-    bindGroupDraw(g);
-}
-
 // The group's entity (made if it has none: SOLID_BSP at the origin) and model (`*qvrgroup/<k + 1>`, precached once).
 void placeGroupEntity(Group& g, int k)
 {
@@ -939,7 +719,8 @@ void placeGroupEntity(Group& g, int k)
         g.modelIndex = index;
     }
     apply(g.model, g.built.get(), 0x7000 + k);
-    bindGroupDraw(g);
+    if (auto* view = uploads.get())
+        view->slots.bind(g);
     edict_t* ed = g.edict > 0 ? EDICT_NUM(g.edict) : nullptr;
     if (!ed || ed->free)
     {
@@ -989,7 +770,8 @@ void placeGroupModel(Group& g, int k)
         }
     }
     apply(g.model, g.built.get(), 0x7000 + k);
-    bindGroupDraw(g);
+    if (auto* view = uploads.get())
+        view->slots.bind(g);
 }
 
 // geomoddraw: node `n` of the group's parts tree over partOrder[first, first + count): its box, then split at the
@@ -1173,12 +955,12 @@ void remakeGroup(int k)
                 ED_Free(ed);
             }
         }
-        freeRun(g);
+        if (auto* view = uploads.get())
+            view->slots.retire(g);
         if (g.model)
         {
             apply(g.model, nullptr, 0);
-            ledges::forget(g.model);
-            modelcollide::forget(g.model);
+            forgetModel(g.model);
         }
         liveBrushes.groups[static_cast<za::SizeT>(k)].reset();
         return;
@@ -1215,19 +997,17 @@ void remakeGroup(int k)
     }
     if (g.model)
     {
-        ledges::forget(g.model);
-        modelcollide::forget(g.model);
+        forgetModel(g.model);
     }
     g.cmdDirty = true;
 }
 
-// The groups changed made again now (in a batch: at its end); `commands`: their draw commands written too (once a
-// frame, after the slots: writeSlots; till then a group draws its last ones, its removed pieces' slots resting).
-void syncGroups(bool commands)
+// Finish changed hulls at the end of the batch, before the view uses them.
+bool syncGroups()
 {
     if (registry.batch > 0)
     {
-        return;
+        return false;
     }
     for (za::SizeT k = 0; k < liveBrushes.groups.size(); k++)
     {
@@ -1236,17 +1016,7 @@ void syncGroups(bool commands)
             remakeGroup(static_cast<int>(k));
         }
     }
-    if (!commands || !drawing() || !reserveHere())
-    {
-        return;
-    }
-    for (auto& g : liveBrushes.groups)
-    {
-        if (g && g->cmdDirty)
-        {
-            writeGroupCommands(*g);
-        }
-    }
+    return true;
 }
 
 
@@ -1671,22 +1441,6 @@ void duplicate_f()
     }
 }
 
-// brushgrow: the reserve grown once now, as a brush that finds no free slot grows it (doubled, up to the budget's): its
-// time and the lightmap's scale after (under 1: grown in place, the texture taller than the world's vertices know).
-void grow_f()
-{
-    const int  had = R_RuntimeBrushReserve()->slots;
-    const bool ok  = grow();
-    Con_Printf("brushes: grow %s: slots %d -> %d, %.1f ms (rebuild %.1f, slots %.1f), lightmap v scale %.4f\n",
-               ok ? "done" : "not done (none to grow, or at the budget)",
-               had,
-               R_RuntimeBrushReserve()->slots,
-               registry.grownRebuildMs + registry.grownSlotsMs,
-               registry.grownRebuildMs,
-               registry.grownSlotsMs,
-               static_cast<double>(R_LightmapVScale()));
-}
-
 void list_f()
 {
     ReserveStats rs;
@@ -1702,14 +1456,17 @@ void list_f()
         rs.modelRoom,
         rs.grown,
         rs.grownMs,
-        registry.grownRebuildMs,
-        registry.grownSlotsMs);
+        rs.rebuildMs,
+        rs.slotsMs);
     forEach([](const Brush& b)
     {
         glm::dvec3   lo, hi;
-        const bool   ok    = bounds(b, lo, hi);
-        const Entry* e     = entryOf(b.id);
-        const int    marks = decals::countOn(b.id, glm::vec3{lo} - glm::vec3{2.f}, glm::vec3{hi} + glm::vec3{2.f});
+        const bool   ok   = bounds(b, lo, hi);
+        const Entry* e    = entryOf(b.id);
+        const auto*  view = uploads.get();
+        const int marks = ok && view
+                              ? view->surfaces.marks(b.id, glm::vec3{lo} - glm::vec3{2.f}, glm::vec3{hi} + glm::vec3{2.f})
+                              : 0;
         Con_Printf("  %d: entity %d, group %x, rev %u, %d faces, %s, %.0f %.0f %.0f .. %.0f %.0f %.0f, %d decals%s\n",
                    b.id,
                    e ? e->edict : 0,
@@ -1789,7 +1546,7 @@ void groups_f()
         {
             continue;
         }
-        const char* status = brushview::modelStatus(g->edict, g->model);
+        const char* status = uploads.get() ? uploads.get()->modelStatus(g->edict, g->model) : "no client entity";
         Con_Printf("  group %d: cell %d %d %d, %d members (%d drawn), run %d+%d%s, %s %d surfaces, entity %d (%s)\n",
                    static_cast<int>(k),
                    g->cell.x,
@@ -3547,9 +3304,6 @@ void reset()
     registry.slotUsed.clear();
     registry.occupied = 0;
     registry.slotFreedAt.clear();
-    registry.wantSlots = 0; // (geomodcap: the next map's load starts small again)
-    registry.grown     = 0;
-    registry.grownMs   = 0.0;
     registry.roomFrame = -1;
     ++slotsEmptied; // (the floods' slots too: vr_geomod_water.cpp)
     // The models keep their names (the next map's load may find them in mod_known): empty until made again.
@@ -3572,7 +3326,6 @@ void reset()
         }
     }
     liveBrushes.groups.clear();
-    registry.freedRuns.clear();
     registry.batch      = 0;
     registry.brushNames = 0;
     liveBrushes.entries.clear();
@@ -3665,34 +3418,38 @@ void updateWorld()
 
 namespace detail
 {
-void submitGroups()
+bool prepareGroups()
 {
-    syncGroups(true);
+    return syncGroups();
 }
-
-bool beginUpload()
+int occupiedSlots()
 {
-    return registry.uploadAll;
+    return registry.occupied;
 }
-
-bool currentDrawMap()
+int slotsNeeded()
 {
-    return !sv.active || sv.worldmodel == brushview::drawMap();
-}
-
-void finishUpload()
-{
-    registry.uploadAll = false;
-    // geomodcap2: the reserve grown ahead (three quarters of its slots taken), at a frame's start, not in a carve's
-    // frame (a slot it needed: its pieces' work and the rebuild in one frame)
-    if (reserveHere())
+    int need = 0;
+    for (za::SizeT i = 0; i < registry.slotUsed.size(); i++)
     {
-        const int have = R_RuntimeBrushReserve()->slots;
-        if (have > 0 && registry.occupied * 4 >= have * 3 && have < maxSlots())
-        {
-            (void)grow();
-        }
+        need = registry.slotUsed[i] ? static_cast<int>(i) + 1 : need;
     }
+    return need;
+}
+bool currentDrawMap(const qmodel_t* map)
+{
+    return !sv.active || sv.worldmodel == map;
+}
+int slotBytes(bool lux)
+{
+    constexpr int lm = QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH * sizeof(unsigned) * 2;
+    return QVR_BRUSH_SLOT_VERTS * sizeof(glvert_t) + QVR_BRUSH_SLOT_INDEXES * sizeof(GLuint) +
+           QVR_BRUSH_SLOT_CMDS * sizeof(bmodel_draw_indirect_t) * 2 * 3 + (lux ? lm * 2 : lm);
+}
+int slotBudget(bool lux)
+{
+    const double mb = vr_brush_budget_mb.value > 0.f ? static_cast<double>(vr_brush_budget_mb.value) : budgetMbDefault;
+    const double bytes = mb * 1048576.0 / static_cast<double>(za::max(slotBytes(lux), 1));
+    return static_cast<int>(za::min(bytes, static_cast<double>(QVR_BRUSH_MAX_SLOTS)));
 }
 } // namespace detail
 
@@ -3707,7 +3464,6 @@ void registerCommands()
     Cmd_AddCommand("vr_brush_delete", delete_f);
     Cmd_AddCommand("vr_brush_duplicate", duplicate_f);
     Cmd_AddCommand("vr_brush_list", list_f);
-    Cmd_AddCommand("vr_brush_grow", grow_f);
     Cmd_AddCommand("vr_brush_groups", groups_f);
     Cmd_AddCommand("vr_brush_text", text_f);
     Cmd_AddCommand("vr_brush_textures", textures_f);
@@ -3759,7 +3515,8 @@ extern "C" int VR_RuntimeBrushModel(qmodel_t* mod)
         apply(mod, g && g->model == mod ? g->built.get() : nullptr, 0);
         if (g && g->model == mod)
         {
-            bindGroupDraw(*g);
+            if (auto* view = uploads.get())
+                view->slots.bind(*g);
         }
         return 1;
     }
@@ -3785,73 +3542,6 @@ extern "C" int VR_RuntimeBrushModel(qmodel_t* mod)
         apply(mod, nullptr, id); // (a save's brush, or one gone: empty)
     }
     return 1;
-}
-
-extern "C" int VR_RuntimeBrushSlots(void)
-{
-    // geomodcap: what grow() asked for, else (a map's load) vr_brush_slots_start, or as many as its brushes took before
-    // it (a saved game's, made before the client's load), at most the budget's.
-    using namespace qvr::brushes;
-    if (registry.wantSlots > 0)
-    {
-        return registry.wantSlots;
-    }
-    int need = 0;
-    for (za::SizeT i = 0; i < registry.slotUsed.size(); i++)
-    {
-        need = registry.slotUsed[i] ? static_cast<int>(i) + 1 : need;
-    }
-    // (perfnight_quest: with the destructible world on, vr_brush_slots_start_carving: its first growths out of play)
-    const float first = qvr::geomod::enabled() ? qvr::vr_brush_slots_start_carving.value : qvr::vr_brush_slots_start.value;
-    const int start = za::max(static_cast<int>(first), (need + 63) / 64 * 64);
-    return za::min(start, maxSlots());
-}
-
-extern "C" int VR_RuntimeBrushSlotsMax(void)
-{
-    return qvr::brushes::maxSlots();
-}
-
-extern "C" void VR_RuntimeBrushGroupsMoved(void)
-{
-    // The groups' commands' room made again (a load's, a rebuild's, brushgrow's growth in place): every group's
-    // commands written again (not drawn until then: syncGroups), the runs they had forgotten.
-    for (auto& g : qvr::brushes::liveBrushes.groups)
-    {
-        if (g)
-        {
-            g->cmdFirst = -1;
-            g->cmdCount = 0;
-            g->cmdDirty = true;
-            if (g->model)
-            {
-                for (int i = 0; i <= TEXTYPE_COUNT; i++)
-                {
-                    g->model->texofs[i] = 0;
-                }
-            }
-        }
-    }
-    qvr::brushes::registry.freedRuns.clear();
-}
-
-extern "C" void VR_RuntimeBrushesUpload(void)
-{
-    // The map's buffers made again: every brush's slot written again (its model not drawn until then).
-    for (auto& e : qvr::brushes::liveBrushes.entries)
-    {
-        if (e && e->model)
-        {
-            for (int i = 0; i <= TEXTYPE_COUNT; i++)
-            {
-                e->model->texofs[i] = 0;
-            }
-        }
-    }
-    VR_RuntimeBrushGroupsMoved(); // (geomodcap2: the groups' commands written again with them)
-    qvr::brushes::registry.uploadAll    = true;
-    qvr::brushes::registry.reserveWorld = qvr::brushview::loadingMap();
-    qvr::geomodwater::reupload(); // (the floods' surfaces' slots: vr_geomod_water.cpp)
 }
 
 extern "C" const char* VR_SaveBrushLines(void)

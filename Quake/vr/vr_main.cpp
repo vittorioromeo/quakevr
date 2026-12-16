@@ -2647,7 +2647,7 @@ extern "C" void VR_Init()
              lightfixtures::unlitTwin,
              geomodwater::isFloodModel,
              toolgun::brushtool::commandTexture});
-        brushview::registerUploads();
+        brushview::registerUploads({modelcollide::forget, decals::removeOn, decals::countOn});
         clientworld::attachLocalView();
         ragdoll::attachLocalView();
     }

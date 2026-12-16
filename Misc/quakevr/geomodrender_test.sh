@@ -43,8 +43,9 @@ done
 # frames after it settled: the crater's cell as light as the floor was (the map lights cast no shadow of the carved
 # world's groups: the pieces' own tops had darkened, the "dark square"). Flat. RUNARGS: run.sh's options (--lto).
 P="setpos 1542 154 -8 34 90 0"
-S="vr_geomod 1;vr_geomod_protect 0;map e2m1;wait15;god;notarget;$P;wait30;r_lightmap 1;wait3;screenshot;r_lightmap 0"
-S="$S;$T blastaim;$T settle;$P;wait600;r_lightmap 1;wait3;screenshot;r_lightmap 0;echo geomodrender: floor shots done"
+# The nearby dog and its shadow can cross the measured cell after the explosion even with notarget on.
+S="nomonsters 1;vr_geomod 1;vr_geomod_protect 0;map e2m1;wait15;god;notarget;$P;wait30;r_lightmap 1;wait3;screenshot;r_lightmap 0"
+S="$S;$T blastaim;$T settle;$P;wait600;r_lightmap 1;wait3;screenshot;r_lightmap 0;nomonsters 0;echo geomodrender: floor shots done"
 S="$S;toggleconsole;quit"
 LOG="$HERE/../../scratch/geomodrender_floor.log"
 bash "$KIT/run.sh" $RUNARGS "$AGENT" -ExtraArgs "-flatscreenmode" -Clean -Script "$S" \

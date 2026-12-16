@@ -887,7 +887,7 @@ Quake/vr/iw/r_alias_caches.c|aliasinstperpixel 1
 Quake/vr/iw/r_alias_caches.c|aliaslightflat 1
 Quake/vr/iw/r_alias_posedbox.c|aliasboneboxes 1
 Quake/vr/iw/r_alias_posedbox.c|aliasboneboxnext 1
-Quake/vr/iw/r_brush_runtime.c|@cl 7
+Quake/vr/iw/r_brush_runtime.c|@cl 5
 Quake/vr/iw/r_sprite_copies.c|@cl 2
 Quake/vr/iw/r_world_arrays.c|@cl 1
 Quake/vr/iw/r_world_arrays.c|bmodel_merge 1
@@ -1509,7 +1509,7 @@ Quake/vr/vr_brush_view.cpp|@cl 8
 Quake/vr/vr_brush_view.cpp|@cl_entities 3
 Quake/vr/vr_brush_view.cpp|@cls 2
 Quake/vr/vr_brushes.cpp|@qcvm 3
-Quake/vr/vr_brushes.cpp|@sv 47
+Quake/vr/vr_brushes.cpp|@sv 45
 Quake/vr/vr_brushes.cpp|adoptEdict 1
 Quake/vr/vr_brushes.cpp|registry 1
 Quake/vr/vr_brushes.cpp|saveState 1
