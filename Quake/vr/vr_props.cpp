@@ -12,8 +12,9 @@
 #include "console.h"
 #include "gl_model.h"
 #include "host.h"
-#include "vr_box3d.hpp"
-#include "vr_mem.hpp"
+#include "vr_ragdoll_settings.hpp"
+#include "vr_asset_cache.hpp"
+#include "vr_process.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_props.hpp"
 #include "cvars/vr_cvars_debug.hpp"
@@ -66,17 +67,6 @@ constexpr const char* keyNames[numKeys] = {
 // as vr_weapons.cpp's (CODE_STYLE.md, "Settings and the config").
 constexpr int settingsVersion = 68;
 
-// Every slot's values, from quakevr/data/props.txt (registerCvars), with the player's changes over them (the config's
-// vr_prop_<key>_NN lines): stand-ins, not cvars.
-cvar_t                            standIns[numSlots * numKeys]{};
-DataTable<Key, numSlots, numKeys> slots{standIns};
-
-
-[[nodiscard]] cvar_t& cvarAt(int slot, Key key)
-{
-    return slots.at(slot, key);
-}
-
 // Model name -> slot (-1: none), and model -> slot, found again whenever a vr_prop_id_NN changes. By name: looked up
 // by a model's name without making a za::String of it (a transparent hash).
 struct NameHash
@@ -95,9 +85,6 @@ struct NameEqual
         return a == b;
     }
 };
-ankerl::unordered_dense::map<za::String, int, NameHash, NameEqual> slotCache;
-ankerl::unordered_dense::map<const qmodel_t*, int>                 modelSlotCache;
-
 // Which of the models drawn at their own sizes a model is (ownScale): Quake's grenades, the rocket and the nails in
 // flight.
 enum class Own : za::U8
@@ -134,41 +121,75 @@ enum class Own : za::U8
     return !ZA_STRCMP(name, "progs/missile.mdl") ? Own::Rocket : Own::None;
 }
 
-// Each slot's, by its vr_prop_id_NN (size(): many times a frame for every entity drawn or touched), found again
-// whenever an ID changes (clearSlotCaches, as slotCache) and once the settings are read: read only otherwise.
-za::Array<Own, numSlots> slotOwn{};
+// keyByName's last few names (QC's propvalue: the same literals every frame), by their text.
+struct RecentName
+{
+    char name[32]{};
+    Key  key{Key::Count};
+};
+
+struct PropSettings
+{
+    // Every slot's values, from quakevr/data/props.txt (registerCvars), with the player's changes over them (the
+    // config's vr_prop_<key>_NN lines): stand-ins, not cvars.
+    cvar_t                            standIns[numSlots * numKeys]{};
+    DataTable<Key, numSlots, numKeys> slots{standIns};
+
+    // Recomputed on load and whenever a prop ID changes.
+    za::Array<Own, numSlots> slotOwn{};
+
+    float      keyDefaultValues[numKeys]{};
+    unsigned   generation = 1;
+    RecentName recentNames[4]{};
+    int        recentNamesNext{};
+    mem::Reset serverWorldReset{"props", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &resetModelCache};
+};
+mem::Process<PropSettings> store;
+
+// A remote client can change maps without a local server reset. A model address
+// can then refer to a different file.
+struct ModelSlots
+{
+    ankerl::unordered_dense::map<za::String, int, NameHash, NameEqual> slotCache;
+    ankerl::unordered_dense::map<const qmodel_t*, int>                 modelSlotCache;
+
+    auto members()
+    {
+        return mem::list(slotCache, modelSlotCache);
+    }
+};
+mem::AssetCache<ModelSlots> lookups{"prop model slots", mem::MapChange};
+
+[[nodiscard]] cvar_t& cvarAt(int slot, Key key)
+{
+    return store.slots.at(slot, key);
+}
 
 void findSlotOwn()
 {
     for (int slot = 0; slot < numSlots; slot++)
     {
-        slotOwn[static_cast<za::SizeT>(slot)] = ownOf(cvarAt(slot, Key::ID).string);
+        store.slotOwn[static_cast<za::SizeT>(slot)] = ownOf(cvarAt(slot, Key::ID).string);
     }
 }
 
-// The keys' defaults as numbers (value() of no slot).
-float keyDefaultValues[numKeys];
-
-// Counts the changes to the settings (settingsGeneration).
-unsigned generation = 1;
-
 void clearSlotCaches()
 {
-    slotCache.clear();
-    modelSlotCache.clear();
+    lookups.slotCache.clear();
+    lookups.modelSlotCache.clear();
     findSlotOwn();
-    generation++;
+    store.generation++;
 }
 
 // Any setting's change: what was made from the settings is looked at again; an ID's: the slots are found again.
 void onChanged(cvar_t* var)
 {
-    generation++;
+    store.generation++;
     if ((vr_debug_carry.value || developer.value) && host_initialized)
     {
-        Con_Printf("props: %s %s (generation %u, frame %d)\n", var->name, var->string, generation, host_framecount);
+        Con_Printf("props: %s %s (generation %u, frame %d)\n", var->name, var->string, store.generation, host_framecount);
     }
-    if (slots.keyOf(var) == static_cast<int>(Key::ID))
+    if (store.slots.keyOf(var) == static_cast<int>(Key::ID))
     {
         clearSlotCaches();
     }
@@ -214,7 +235,7 @@ void migrate()
 // A setting at a key's own default: untouched by its config.
 [[nodiscard]] bool atKeyDefault(int slot, int key)
 {
-    return sameValue(cvarAt(slot, static_cast<Key>(key)).string, slots.keyDefault(key));
+    return sameValue(cvarAt(slot, static_cast<Key>(key)).string, store.slots.keyDefault(key));
 }
 
 // The slots given shipped defaults since a config version (quakevr/data/props.txt): {the configVersion that gives it, the slot}.
@@ -436,7 +457,7 @@ void registerCvars()
 {
     // Every slot's values from quakevr/data/props.txt (the defaults; the config's lines go over them).
     const DataFileSpec spec{"data/props.txt", "prop", "vr_props.inc", numSlots, keyNames};
-    if (!slots.load(spec, "vr_prop_", onChanged))
+    if (!store.slots.load(spec, "vr_prop_", onChanged))
     {
         Con_Printf("\x02No %s in the game folder: every held object's settings are 0 (reinstall the game)\n", spec.path);
     }
@@ -444,28 +465,28 @@ void registerCvars()
     // as theirs, so that the drawn grenade is placed again at once too (vr_held.cpp), not at its next take.
     for (cvar_t* var : {&vr_grenade_pouch_hold_pitch, &vr_grenade_pouch_hold_yaw, &vr_grenade_pouch_hold_roll})
     {
-        Cvar_SetCallback(var, [](cvar_t*) { generation++; });
+        Cvar_SetCallback(var, [](cvar_t*) { store.generation++; });
     }
     for (int key = 0; key < numKeys; key++)
     {
-        keyDefaultValues[key] = static_cast<float>(atof(slots.keyDefault(key)));
+        store.keyDefaultValues[key] = static_cast<float>(atof(store.slots.keyDefault(key)));
     }
     findSlotOwn(); // (the IDs as read: a change from now on calls onChanged)
 }
 
 cvar_t* findStandIn(const char* name)
 {
-    return q_strncasecmp(name, "vr_prop_", 8) == 0 ? slots.find(name) : nullptr;
+    return q_strncasecmp(name, "vr_prop_", 8) == 0 ? store.slots.find(name) : nullptr;
 }
 
 bool setStandIn(cvar_t* var, const char* value)
 {
-    return slots.set(var, value);
+    return store.slots.set(var, value);
 }
 
 za::Span<cvar_t> standIns()
 {
-    return {slots.begin(), static_cast<za::SizeT>(slots.end() - slots.begin())};
+    return {store.slots.begin(), static_cast<za::SizeT>(store.slots.end() - store.slots.begin())};
 }
 
 int slotsUsed()
@@ -486,7 +507,7 @@ int slotForModel(const char* model)
         return -1;
     }
     migrate();
-    if (const auto it = slotCache.find(za::StringView{model}); it != slotCache.end())
+    if (const auto it = lookups.slotCache.find(za::StringView{model}); it != lookups.slotCache.end())
     {
         return it->second;
     }
@@ -499,7 +520,7 @@ int slotForModel(const char* model)
             break;
         }
     }
-    slotCache.emplace(model, found);
+    lookups.slotCache.emplace(model, found);
     return found;
 }
 
@@ -510,12 +531,12 @@ int slotForModel(const qmodel_t* model)
         return -1;
     }
     migrate();
-    if (const auto it = modelSlotCache.find(model); it != modelSlotCache.end())
+    if (const auto it = lookups.modelSlotCache.find(model); it != lookups.modelSlotCache.end())
     {
         return it->second;
     }
     const int found = slotForModel(model->name);
-    modelSlotCache.emplace(model, found);
+    lookups.modelSlotCache.emplace(model, found);
     return found;
 }
 
@@ -524,22 +545,16 @@ void resetModelCache()
     clearSlotCaches();
 }
 
-namespace
-{
-// Forgotten with the server's world (vr_mem.hpp's resets): the models' slots (the models' names may be others' now).
-mem::Reset serverWorldReset{"props", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &resetModelCache};
-} // namespace
-
 unsigned settingsGeneration()
 {
-    return generation;
+    return store.generation;
 }
 
 float value(int slot, Key key)
 {
     if (slot < 0 || slot >= numSlots)
     {
-        return keyDefaultValues[static_cast<int>(key)];
+        return store.keyDefaultValues[static_cast<int>(key)];
     }
     const float v = cvarAt(slot, key).value;
     if (key == Key::Mass && v < 0.f)
@@ -608,7 +623,7 @@ namespace
 
 float size(int slot)
 {
-    const float own = slot >= 0 && slot < numSlots ? ownScale(slotOwn[static_cast<za::SizeT>(slot)]) : 1.f;
+    const float own = slot >= 0 && slot < numSlots ? ownScale(store.slotOwn[static_cast<za::SizeT>(slot)]) : 1.f;
     return za::clamp(value(slot, Key::Size), 0.05f, 10.f) * own;
 }
 
@@ -656,20 +671,11 @@ cvar_t* cvar(int slot, Key key)
     return slot >= 0 && slot < numSlots ? &cvarAt(slot, key) : nullptr;
 }
 
-// keyByName's last few names (QC's propvalue: the same literals every frame), by their text.
-struct RecentName
-{
-    char name[32]{};
-    Key  key{Key::Count};
-};
-RecentName recentNames[4];
-int        recentNamesNext = 0;
-
 Key keyByName(const char* name)
 {
     // The last few names asked (QC's propvalue: the same literals every frame, "forcegrab" for every prop in a force
     // grab's reach), by their text; else the keys' names in turn.
-    for (const RecentName& r : recentNames)
+    for (const RecentName& r : store.recentNames)
     {
         if (r.name[0] && !ZA_STRCMP(r.name, name))
         {
@@ -685,10 +691,11 @@ Key keyByName(const char* name)
             break;
         }
     }
-    if (ZA_STRLEN(name) < sizeof(recentNames[0].name))
+    if (ZA_STRLEN(name) < sizeof(store.recentNames[0].name))
     {
-        RecentName& r   = recentNames[recentNamesNext];
-        recentNamesNext = (recentNamesNext + 1) % static_cast<int>(sizeof(recentNames) / sizeof(recentNames[0]));
+        RecentName& r         = store.recentNames[store.recentNamesNext];
+        store.recentNamesNext = (store.recentNamesNext + 1) %
+                                static_cast<int>(sizeof(store.recentNames) / sizeof(store.recentNames[0]));
         q_strlcpy(r.name, name, sizeof(r.name));
         r.key = found;
     }

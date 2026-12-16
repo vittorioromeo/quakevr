@@ -4,7 +4,7 @@
 #include "vr_held.hpp"
 #include "vr_hands.hpp"
 #include "vr_held_transform.hpp"
-#include "vr_mem.hpp"
+#include "vr_asset_cache.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -50,7 +50,7 @@ struct ModelBoxCache
     }
 };
 // seat-shared: a cache of the shared models
-mem::Cache<ModelBoxCache> modelBoxes{"held model boxes", mem::MapChange | mem::GameDirChange | mem::ModelReload};
+mem::AssetCache<ModelBoxCache> modelBoxes{"held model boxes", mem::MapChange | mem::ModelReload};
 
 } // namespace
 glm::mat3 axesFromAngles(const float* angles, bool brush)

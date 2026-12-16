@@ -1331,16 +1331,18 @@ void propQueriesTest_f()
         Con_Printf("vr_prop_query_test: enter a map first\n");
         return;
     }
-    qcvm_t* oldVm = nullptr;
-    PR_PushQCVM(&sv.qcvm, &oldVm);
-    const float verify         = vr_prop_query_verify.value;
-    vr_prop_query_verify.value = 1.f;
+    const auto* subject = progs::placementPlayer(Cmd_LocalSeat());
+    if (!subject)
+    {
+        Con_Printf("vr_prop_query_test: no active player\n");
+        return;
+    }
+    const progs::ServerVm vm;
+    const float           verify = vr_prop_query_verify.value;
+    vr_prop_query_verify.value   = 1.f;
     physics::testModelQueries();
     float saved[OFS_PARM3 + 3 - OFS_PARM0];
     ZA_MEMCPY(saved, qcvm->globals + OFS_PARM0, sizeof(saved));
-    const auto* subject = progs::placementPlayer(Cmd_LocalSeat());
-    if (!subject)
-        return;
     const glm::vec3 player = geom::vec(subject->v.origin);
     for (int k = 0; k < 96; k++)
     {
@@ -1354,7 +1356,6 @@ void propQueriesTest_f()
     }
     ZA_MEMCPY(qcvm->globals + OFS_PARM0, saved, sizeof(saved));
     vr_prop_query_verify.value = verify;
-    PR_PopQCVM(oldVm);
     Con_Printf("prop force-grab queries: PASS 96 exact ordered-chain comparisons\n");
 }
 

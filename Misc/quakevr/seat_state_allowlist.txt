@@ -170,3 +170,15 @@ Quake/vr/vr_ladder_material.cpp|looks Process The two base-game pixel buffers ba
 Quake/vr/vr_mdldequant.cpp|loadTotals Process Main-thread model load telemetry accumulates across games for the lifetime of the engine.
 Quake/vr/vr_brush_materials.cpp|textureCache AssetCache Brush texture metadata belongs to the mounted BSP and clears on map or game directory change.
 Quake/vr/vr_beastarmour_layout.cpp|beastAssets AssetCache Model layouts and stable precache names belong to the mounted game data.
+Quake/vr/vr_monsterdata.cpp|settings Process Monster cvar backing strings, lookup and mass revision are shared by all players.
+Quake/vr/vr_props.cpp|store Process Held object configuration and its name lookup survive seat changes and map loads.
+Quake/vr/vr_props.cpp|lookups AssetCache Model pointers belong to the loaded map and prop settings invalidate name matches.
+Quake/vr/vr_box3d_props.cpp|shapeState SharedWorld Shape revision and comparison inputs apply to the current physics world across all connections.
+Quake/vr/vr_weapons.cpp|config Process Offset preferences and conversion history belong to the loaded configuration across all seats.
+Quake/vr/vr_weapons.cpp|models AssetCache Model and attachment slot lookups and derived transforms expire when model addresses can be reused.
+Quake/vr/vr_modelmetadata.cpp|cache AssetCache Shared model facts expire on model reload and world changes.
+Quake/vr/vr_held_model.cpp|modelBoxes AssetCache Derived bounds expire with the models used to compute them.
+Quake/vr/vr_drill.cpp|drill AssetCache Model identity is shared by all players and invalidated on model reload.
+Quake/vr/vr_agoffgrip.cpp|offGripState Process Parsed configuration and the single studio editing it belong to the game session.
+Quake/vr/vr_dwell.cpp|versionNotice Process Warn once for this content pack across all local views.
+Quake/vr/vr_quoth.cpp|versionNotice Process Warn once for this content pack across all local views.

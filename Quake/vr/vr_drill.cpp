@@ -13,6 +13,7 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_drill.hpp"
+#include "vr_asset_cache.hpp"
 #include "vr_drillfx.hpp"
 #include "vr_geom.hpp"
 #include "vr_hand.hpp"
@@ -82,8 +83,16 @@ constexpr BitStep steps[] = {
 };
 // clang-format on
 constexpr int   stepCount   = static_cast<int>(sizeof(steps) / sizeof(steps[0]));
-constexpr float modelTipLen = 69.47f;  // the model's grip (its origin) to the pilot's tip (69.4, 0, -3)
-const qmodel_t* drillModel  = nullptr; // seat-shared: progs/v_drill.mdl, looked up once (the model table keeps it)
+constexpr float modelTipLen = 69.47f; // the model's grip (its origin) to the pilot's tip (69.4, 0, -3)
+struct DrillAsset
+{
+    const qmodel_t* model{};
+    auto            members()
+    {
+        return mem::list(model);
+    }
+};
+mem::AssetCache<DrillAsset> drill{"drill dimensions", mem::MapChange | mem::ModelReload};
 } // namespace
 
 const BitStep* bitSteps(int& count)
@@ -94,6 +103,7 @@ const BitStep* bitSteps(int& count)
 
 float unitsPerModelUnit(float handToTip)
 {
+    auto& drillModel = drill.model;
     if (!drillModel)
     {
         drillModel = Mod_ForName("progs/v_drill.mdl", false);

@@ -3,15 +3,16 @@
 
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include "vr_menu_internal.hpp"
-#include "client.h"             // (its .inc files)
-#include "cmd.h"                // (its .inc files)
-#include "common.h"             // (its .inc files)
-#include "console.h"            // (its .inc files)
-#include "cvar.h"               // (its .inc files)
-#include "gl_model.h"           // (its .inc files)
-#include "vr_backend.hpp"       // (its .inc files)
-#include "vr_barrelmask.hpp"    // (its .inc files)
-#include "vr_bladeedit.hpp"     // (its .inc files)
+#include "client.h"          // (its .inc files)
+#include "cmd.h"             // (its .inc files)
+#include "common.h"          // (its .inc files)
+#include "console.h"         // (its .inc files)
+#include "cvar.h"            // (its .inc files)
+#include "gl_model.h"        // (its .inc files)
+#include "vr_backend.hpp"    // (its .inc files)
+#include "vr_barrelmask.hpp" // (its .inc files)
+#include "vr_bladeedit.hpp"  // (its .inc files)
+#include "vr_ragdoll_settings.hpp"
 #include "vr_box3d.hpp"         // (its .inc files)
 #include "vr_flashlight.hpp"    // (its .inc files)
 #include "vr_hands.hpp"         // (its .inc files)

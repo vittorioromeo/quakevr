@@ -830,7 +830,7 @@ HandModel handModels[MAX_SCOREBOARD + 1][2]; // by edict number (1..maxclients) 
             key.mirrored = r->mirrored;
             // (his magazine as he draws it seated in it: the gun's own magazine model, B6b)
             key.mag        = vr_reload_mag_collide.value && r->mag ? magazineModelOf(model) : nullptr;
-            key.generation = shapeGeneration;
+            key.generation = shapeGeneration();
             inHand         = r->inHand;
             return key;
         }

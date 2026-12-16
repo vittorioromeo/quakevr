@@ -1428,6 +1428,9 @@ def dedicated(s):
     srv.wait(r"mp_server: map=e1m1", 120, what="the server on e1m1")
     # Query before any client connects. The authoritative simulation needs the shipped marks at spawn.
     since = srv.mark()
+    srv.cmd("vr_prop_query_verify 0; vr_prop_query_test; vr_prop_query_verify")
+    _, verify = srv.wait(r'"vr_prop_query_verify" is "', 10, since, "verification flag before sign-on")
+    s.check("an empty-server query leaves verification disabled", '"0"' in verify.split(" is ")[1].split(" ")[0], verify.strip())
     srv.cmd("vr_profile 1; vr_geomod_tex adoor01_2")
     _, mark = srv.wait(r"vr_geomod_tex: adoor01_2 ", 10, since, "a marked door material")
     s.check("the server loads material overrides without a renderer", "material wood (its mark)" in mark and "inside qvrinwood" in mark,

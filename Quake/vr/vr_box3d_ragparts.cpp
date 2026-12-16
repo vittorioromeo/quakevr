@@ -39,6 +39,7 @@
 // vr_box3d_internal.hpp.
 
 #include "vr_box3d_internal.hpp"
+#include "vr_ragdoll_settings.hpp"
 #include "vr_goresound.hpp"
 #include "vr_hull.hpp"
 #include "vr_handfit.hpp"
@@ -69,6 +70,9 @@
 
 namespace box3d::detail
 {
+using qvr::box3d::detail::Tune;
+[[nodiscard]] float tune(const edict_t* ent, Tune t);
+
 // A blast of `damage` at `at` (box3d::blast) on a ragdoll's parts: each thrown as a prop of the whole ragdoll's mass
 // would be (thrown together, the nearer parts harder: it tumbles), if the blast sees its middle.
 void blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage)
@@ -3567,7 +3571,7 @@ enum class Kind : za::U8
     Leg,
     Other
 };
-constexpr float headShare = 0.07f, jawShare = 0.01f;
+constexpr float jawShare      = 0.01f;
 constexpr float upperArmShare = 0.035f, forearmShare = 0.02f, handShare = 0.008f;
 constexpr float thighShare = 0.095f, shinShare = 0.045f, footShare = 0.015f;
 
@@ -3727,53 +3731,6 @@ glm::vec3 limbPiece(edict_t* ent, int bone, int what)
     }
     const float mass = za::max(tune(ent, Tune::Mass), 1.f);
     return glm::vec3{mass * share, mass, share};
-}
-
-namespace
-{
-[[nodiscard]] const RagdollClass* headClass(const char* model)
-{
-    for (const RagdollClass& c : ragdollClasses)
-    {
-        if (model && c.head && !ZA_STRCMP(model, c.head))
-        {
-            return &c;
-        }
-    }
-    // AD support: AD's heads, as their monster's nearest class (h_dknight.mdl the death knight's, monster_hell_knight)
-    if (const char* classname = ad::headVrClass(model))
-    {
-        for (const RagdollClass& c : ragdollClasses)
-        {
-            if (!ZA_STRCMP(classname, c.classname))
-            {
-                return &c;
-            }
-        }
-    }
-    return nullptr;
-}
-} // namespace
-
-bool monsterHead(const char* model)
-{
-    return headClass(model) != nullptr;
-}
-
-float headPropMass(const char* model)
-{
-    // As a head cut off its ragdoll (limbPiece, then the QC's VR_Limb_SetMass): the class's mass times the head's
-    // share (every rig's head and jaw: headShare) times vr_limbs_mass_scale (at least 0.05: its 0, the pieces weighed
-    // by their volume as before, retired in round 23).
-    const RagdollClass* c     = headClass(model);
-    const float         scale = za::max(vr_limbs_mass_scale.value, 0.05f);
-    if (!c)
-    {
-        return 0.f;
-    }
-    const auto  i    = static_cast<za::SizeT>(Tune::Mass);
-    const float mass = za::max(c->own[i]->value >= 0.f ? c->own[i]->value : *ragdollGlobals[i], 1.f);
-    return za::max(mass * limbmass::headShare * scale, 0.05f);
 }
 
 glm::vec3 limbPlace(edict_t* ent, int bone, int what)

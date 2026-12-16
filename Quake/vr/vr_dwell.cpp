@@ -1,3 +1,4 @@
+#include "vr_process.hpp"
 // vr_dwell.cpp -- Dwell support, the engine's side (vr_dwell.hpp; docs/vr-port/DWELL.md).
 
 #include "vr_dwell.hpp"
@@ -29,21 +30,26 @@ constexpr Shadowed shadowedFiles[] = {
 #undef VR_DWELL_SHADOWED
 
 constexpr const char* ownerStatus[] = {nullptr, "vr_hipnotic_status", "vr_rogue_status", "vr_ad_status"};
-bool                  versionWarned = false; // (the "another version" line said once)
 
 } // namespace
 
 namespace qvr::dwell
 {
 
+struct VersionNotice
+{
+    bool warned{};
+};
+mem::Process<VersionNotice> versionNotice;
+
 int versionStatus(const char* folder)
 {
     char path[MAX_OSPATH];
     q_snprintf(path, sizeof(path), "%s/progs.dat", folder);
     const int status = qvr::sha256::fileMatches(path, VR_DWELL_PROGS_SIZE, VR_DWELL_PROGS_SHA) ? 1 : 3;
-    if (status != 1 && !versionWarned)
+    if (status != 1 && !versionNotice.warned)
     {
-        versionWarned = true;
+        versionNotice.warned = true;
         Con_Printf(
             "VR: Dwell in %s is not v2.2 (its progs.dat differs). Quake VR plays Dwell v2.2 (dwellv2p2.zip): "
             "install it over this one.\n",

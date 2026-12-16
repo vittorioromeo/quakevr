@@ -1,4 +1,6 @@
 #include "vr_map_resources.hpp"
+#include "vr_process.hpp"
+#include "vr_asset_cache.hpp"
 // vr_weapons.cpp -- see vr_weapons.hpp.
 
 #include "cvar_type.h"
@@ -54,7 +56,6 @@
 #include "vr_zancle.hpp"
 #include "vr_api_core.h"
 
-
 namespace qvr
 {
 cvar_t weaponStandIns[weaponSlotCount * weaponKeyCount]{}; // (the weapon table's: vr_cvars.hpp)
@@ -73,13 +74,41 @@ constexpr const char* keyNames[numKeys] = {
 #undef QVR_WEAPON_KEY
 };
 
+// AD support: the AD weapons that inherited another slot's settings until 48, and from which.
+struct Uninherited
+{
+    int slot;
+    int from;
+};
+constexpr Uninherited uninherited[]  = {{27, 21}, {28, 21}, {29, 21}, {30, 21}, {31, 21}, {33, 0}, {34, 2}, {35, 7}};
+constexpr int         numUninherited = sizeof(uninherited) / sizeof(uninherited[0]);
+
 // Every slot's values, from quakevr/data/weapons.txt (loadTable), with the player's changes over them (the config's
 // vr_wofs_<key>_NN lines): stand-ins named vr_wofs_<key>_NN, not cvars (vr_slottable.hpp DataTable); the named values
 // (vr_weaponvalues.inc) by their old cvar names. Their storage is qvr::weaponStandIns (vr_cvars.hpp: those names are
 // references into it).
 static_assert(numSlots == weaponSlotCount && numKeys == weaponKeyCount);
-// seat-shared: the weapons' settings (preferences) and their caches of the shared models
-DataTable<Key, numSlots, numKeys> slots{weaponStandIns};
+struct WeaponSettings
+{
+    DataTable<Key, numSlots, numKeys> slots{weaponStandIns};
+
+    za::Array<OldRecoil, numSlots> oldRecoil{}; // this start's (oldRecoilDefaults, then the config's lines)
+    OldRecoilGlobals               oldRecoilGlobals;
+    bool                           recoilConverted = false; // this start converted them (a config from before 74)
+
+    // The vr_wofs_version the config had before migrate() ran (a step that undoes an older one's mistake asks it).
+    float migratedFrom = 0.f;
+
+    // Counts the changes to the settings (settingsGeneration).
+    unsigned generation = 1;
+
+    int fistCache = -2;
+
+    // The inherited slots' defaults before 48 (weapons.txt's, but vr_weapons_before48.inc's where they changed in 48):
+    // a config's value that is still one of these was a placeholder that gave way to the parent's.
+    za::Array<const char*, numUninherited * numKeys> oldDefaults{};
+};
+mem::Process<WeaponSettings> config;
 
 // The named values (vr_weaponvalues.inc): slot, key and old cvar name.
 struct NamedValue
@@ -94,10 +123,9 @@ constexpr NamedValue namedValues[] = {
 #undef QVR_WEAPON_VALUE
 };
 
-
 [[nodiscard]] cvar_t& cvarAt(int slot, Key key)
 {
-    return slots.at(slot, key);
+    return config.slots.at(slot, key);
 }
 
 // The recoil settings before vr_wofs_version 74 (OldRecoil; archive/ROUND23.md, "Recoil in cm, degrees and seconds"): each
@@ -123,13 +151,6 @@ constexpr OldRecoilDefault oldRecoilDefaults[] =
     {37, {1, 1, 1, 1, 0.15f, 1}}, {38, {1, 1.6f, 1, 1, 0.16f, 1}}};
 // clang-format on
 
-// seat-shared: the weapons' settings (preferences) and their caches of the shared models
-za::Array<OldRecoil, numSlots> oldRecoil{}; // this start's (oldRecoilDefaults, then the config's lines)
-// seat-shared: the weapons' settings (preferences) and their caches of the shared models
-OldRecoilGlobals oldRecoilGlobals;
-// seat-shared: the weapons' settings (preferences) and their caches of the shared models
-bool recoilConverted = false; // this start converted them (a config from before 74)
-
 // The retired per-slot names (vr_wofs_<name>_NN) and the value each held.
 struct OldRecoilName
 {
@@ -146,9 +167,9 @@ constexpr OldRecoilName oldRecoilNames[] = {{"fx_recoil", &OldRecoil::on},
 // A step before 74 on an old recoil value: where the config still holds `before`, the slot's old shipped value.
 void takeOldRecoil(int slot, float OldRecoil::* field, float before)
 {
-    if (ZA_MATH_FABSF(oldRecoil[slot].*field - before) < 1e-4f)
+    if (ZA_MATH_FABSF(config.oldRecoil[slot].*field - before) < 1e-4f)
     {
-        oldRecoil[slot].*field = oldRecoilDefault(slot).*field;
+        config.oldRecoil[slot].*field = oldRecoilDefault(slot).*field;
     }
 }
 
@@ -169,22 +190,8 @@ void takeOldRecoil(int slot, float OldRecoil::* field, float before)
         return false;
     }
     const cvar_t& parent = cvarAt(slot, Key::InheritFrom);
-    return !slots.listed(slot, key) || ZA_STRCMP(parent.string, parent.default_string) != 0;
+    return !config.slots.listed(slot, key) || ZA_STRCMP(parent.string, parent.default_string) != 0;
 }
-
-// Model -> slot, and the fist's slot (-2: not looked up yet), found again whenever a
-// vr_wofs_id_NN cvar changes.
-// seat-shared: the weapons' settings (preferences) and their caches of the shared models
-ankerl::unordered_dense::map<const qmodel_t*, int> slotCache;
-// A part drawn on its gun (slotForPart) with no slot of its own -> its gun's slot, likewise.
-// seat-shared: the weapons' settings (preferences) and their caches of the shared models
-ankerl::unordered_dense::map<const qmodel_t*, int> partSlotCache;
-// seat-shared: the weapons' settings (preferences) and their caches of the shared models
-int fistCache = -2;
-
-// Counts the changes to the settings (settingsGeneration).
-// seat-shared: the weapons' settings (preferences) and their caches of the shared models
-unsigned generation = 1;
 
 // Model -> its drawn transform (modelTransform), with what it was made from besides the model.
 struct TransformMemo
@@ -193,16 +200,28 @@ struct TransformMemo
     float          inputs[7]{};
     ModelTransform t;
 };
-// seat-shared: the weapons' settings (preferences) and their caches of the shared models
-ankerl::unordered_dense::map<const qmodel_t*, TransformMemo> transformCache;
+struct WeaponModels
+{
+    // Per-model lookups invalidated when an ID changes.
+    ankerl::unordered_dense::map<const qmodel_t*, int> slotCache;
+    // A part drawn on its gun (slotForPart) with no slot of its own -> its gun's slot, likewise.
+    ankerl::unordered_dense::map<const qmodel_t*, int>           partSlotCache;
+    ankerl::unordered_dense::map<const qmodel_t*, TransformMemo> transformCache;
+
+    auto members()
+    {
+        return mem::list(slotCache, partSlotCache, transformCache);
+    }
+};
+mem::AssetCache<WeaponModels> models{"weapon models", mem::MapChange};
 
 void onIdChanged(cvar_t* /* var */)
 {
-    slotCache.clear();
-    partSlotCache.clear();
-    fistCache = -2;
-    transformCache.clear();
-    generation++;
+    models.slotCache.clear();
+    models.partSlotCache.clear();
+    config.fistCache = -2;
+    models.transformCache.clear();
+    config.generation++;
 }
 
 // Any setting's change: what was made from the settings is looked at again (an ID's: the slots found again too).
@@ -245,7 +264,7 @@ void resetCaches()
 
 unsigned settingsGeneration()
 {
-    return generation;
+    return config.generation;
 }
 
 namespace
@@ -329,20 +348,6 @@ constexpr const char* oldAdMeleeTips[] = {"41.5783 -0.0077 82.5216",
                                           "35.565 -0.2178 93.7812",
                                           "18.6015 -0.0368 92.3618"};
 
-// AD support: the AD weapons that inherited another slot's settings until 48, and from which.
-struct Uninherited
-{
-    int slot;
-    int from;
-};
-constexpr Uninherited uninherited[]  = {{27, 21}, {28, 21}, {29, 21}, {30, 21}, {31, 21}, {33, 0}, {34, 2}, {35, 7}};
-constexpr int         numUninherited = sizeof(uninherited) / sizeof(uninherited[0]);
-
-// Their defaults before 48 (weapons.txt's, but vr_weapons_before48.inc's where they changed in 48): a config's value
-// that is still one of these was a placeholder that gave way to the parent's.
-// seat-shared: the weapons' settings (preferences) and their caches of the shared models
-za::Array<const char*, numUninherited * numKeys> oldDefaults{};
-
 [[nodiscard]] constexpr int uninheritedIndex(int slot)
 {
     for (int i = 0; i < numUninherited; i++)
@@ -422,7 +427,7 @@ void resetSlot(int slot)
         cvar_t& var = cvarAt(slot, static_cast<Key>(key));
         Cvar_SetQuick(&var, var.default_string);
     }
-    oldRecoil[slot] = oldRecoilDefault(slot); // (the recoil keys before 74: a step before it resetting the slot)
+    config.oldRecoil[slot] = oldRecoilDefault(slot); // (the recoil keys before 74: a step before it resetting the slot)
 }
 
 // Every anchor of the config that is not a point (vr_wofs_version < 41: a vertex index in the old strip order of the
@@ -515,7 +520,7 @@ void takeUninherited()
         {
             const Key   key = static_cast<Key>(k);
             cvar_t&     var = cvarAt(u.slot, key);
-            const char* old = oldDefaults[i * numKeys + k];
+            const char* old = config.oldDefaults[i * numKeys + k];
             if (!inheritable(key) || ownBefore(u.slot, key) || !old || ZA_STRCMP(var.string, old) != 0)
             {
                 continue;
@@ -526,9 +531,9 @@ void takeUninherited()
         // The old recoil keys of then (on, strength, time; retired at 74: oldRecoil), but the plasma gun's, its own.
         for (float OldRecoil::* field : {&OldRecoil::on, &OldRecoil::strength, &OldRecoil::time})
         {
-            if (u.slot != 35 && oldRecoil[u.slot].*field == OldRecoil{}.*field)
+            if (u.slot != 35 && config.oldRecoil[u.slot].*field == OldRecoil{}.*field)
             {
-                oldRecoil[u.slot].*field = oldRecoil[u.from].*field;
+                config.oldRecoil[u.slot].*field = config.oldRecoil[u.from].*field;
                 taken++;
             }
         }
@@ -694,10 +699,6 @@ void takeAdTuning53()
     takeOldRecoil(34, &OldRecoil::strength, 1.f);
     Con_DPrintf("Weapon settings: the Widowmaker and the AD swords took %d of the author's values\n", taken);
 }
-
-// The vr_wofs_version the config had before migrate() ran (a step that undoes an older one's mistake asks it).
-// seat-shared: the weapons' settings (preferences) and their caches of the shared models
-float migratedFrom = 0.f;
 
 // 54: the tracer in its own colour on the Widowmaker (his config of 2026-10-19; vr_wofs_fx_tr_owncol_35, index 34): taken
 // where the config still holds the old default, 0. (Until 65 this step took index 35, the plasma gun: takeWidowmaker65.)
@@ -938,7 +939,7 @@ void takeWidowmaker65()
         }
     }
     cvar_t&    plasma = cvarAt(35, Key::TracerOwnColour);
-    const bool undone = migratedFrom >= 54.f && ZA_MATH_FABSF(plasma.value - 1.f) < 1e-4f;
+    const bool undone = config.migratedFrom >= 54.f && ZA_MATH_FABSF(plasma.value - 1.f) < 1e-4f;
     if (undone)
     {
         Cvar_SetQuick(&plasma, plasma.default_string);
@@ -1132,11 +1133,11 @@ void takeRecoil73()
     int           taken        = 0;
     for (const int slot : slotsTaken)
     {
-        if (ZA_MATH_FABSF(oldRecoil[slot].on) >= 1e-4f)
+        if (ZA_MATH_FABSF(config.oldRecoil[slot].on) >= 1e-4f)
         {
             continue; // (turned on already: the player's)
         }
-        oldRecoil[slot].on = oldRecoilDefault(slot).on;
+        config.oldRecoil[slot].on = oldRecoilDefault(slot).on;
         takeOldRecoil(slot, &OldRecoil::strength, 1.f);
         takeOldRecoil(slot, &OldRecoil::kick, 1.f);
         takeOldRecoil(slot, &OldRecoil::rise, 1.f);
@@ -1171,8 +1172,8 @@ void takeRecoilUnits74()
     int changed = 0, punched = 0;
     for (int slot = 0; slot < numSlots; slot++)
     {
-        const OldRecoil& o = oldRecoil[slot];
-        const NewRecoil  n = convertRecoil(o, oldRecoilGlobals);
+        const OldRecoil& o = config.oldRecoil[slot];
+        const NewRecoil  n = convertRecoil(o, config.oldRecoilGlobals);
         // A slot whose recoil was the shipped one of then takes today's defaults (his of 2026-10-30 since then), as a
         // setting left alone does: its keys and Haptic Punch stay as they are.
         const NewRecoil then = convertRecoil(oldRecoilDefault(slot), OldRecoilGlobals{});
@@ -1193,7 +1194,7 @@ void takeRecoilUnits74()
             punched += setConverted(slot, Key::HapticPunch, punch.value * za::sqrt(before / now));
         }
     }
-    recoilConverted = true;
+    config.recoilConverted = true;
     Con_DPrintf(
         "Weapon settings: the recoil in cm, degrees and seconds (%d values not the defaults, %d haptic punches "
         "kept)\n",
@@ -1715,7 +1716,7 @@ void migrate()
     {
         return;
     }
-    migratedFrom = vr_wofs_version.value;
+    config.migratedFrom = vr_wofs_version.value;
     for (const Step& step : steps)
     {
         if (vr_wofs_version.value < static_cast<float>(step.version))
@@ -1739,7 +1740,7 @@ void registerCvars()
 {
     // Every slot's values from quakevr/data/weapons.txt (the defaults; the config's lines go over them).
     const DataFileSpec spec{"data/weapons.txt", "weapon", "vr_weapons.inc", numSlots, keyNames};
-    if (!slots.load(spec, "vr_wofs_", onChanged))
+    if (!config.slots.load(spec, "vr_wofs_", onChanged))
     {
         Con_Printf("\x02No %s in the game folder: every weapon's settings are 0 (reinstall the game)\n", spec.path);
     }
@@ -1747,11 +1748,11 @@ void registerCvars()
     // vr_wofs_<key>_NN names still find them.
     for (const NamedValue& v : namedValues)
     {
-        slots.rename(v.slot, v.key, v.name);
+        config.slots.rename(v.slot, v.key, v.name);
     }
     for (int slot = 0; slot < numSlots; slot++)
     {
-        oldRecoil[slot] = oldRecoilDefault(slot); // (the old recoil values at their old defaults)
+        config.oldRecoil[slot] = oldRecoilDefault(slot); // (the old recoil values at their old defaults)
     }
 
     // The AD weapons' defaults before vr_wofs_version 48 (takeUninherited): today's, but those 48 changed.
@@ -1759,11 +1760,11 @@ void registerCvars()
     {
         for (int key = 0; key < numKeys; key++)
         {
-            oldDefaults[i * numKeys + key] = cvarAt(uninherited[i].slot, static_cast<Key>(key)).default_string;
+            config.oldDefaults[i * numKeys + key] = cvarAt(uninherited[i].slot, static_cast<Key>(key)).default_string;
         }
     }
 #define QVR_WEAPON_BEFORE48(slot, key, value) \
-    oldDefaults[uninheritedIndex(slot) * numKeys + static_cast<int>(Key::key)] = value;
+    config.oldDefaults[uninheritedIndex(slot) * numKeys + static_cast<int>(Key::key)] = value;
 #include "vr_weapons_before48.inc"
 #undef QVR_WEAPON_BEFORE48
 }
@@ -1771,17 +1772,17 @@ void registerCvars()
 cvar_t* findStandIn(const char* name)
 {
     // (vr_wofs_<key>_NN, or a named value's old name: vr_reload_port_nail_x, ...)
-    return q_strncasecmp(name, "vr_", 3) == 0 ? slots.find(name) : nullptr;
+    return q_strncasecmp(name, "vr_", 3) == 0 ? config.slots.find(name) : nullptr;
 }
 
 bool setStandIn(cvar_t* var, const char* value)
 {
-    return slots.set(var, value);
+    return config.slots.set(var, value);
 }
 
 za::Span<cvar_t> standIns()
 {
-    return {slots.begin(), static_cast<za::SizeT>(slots.end() - slots.begin())};
+    return {config.slots.begin(), static_cast<za::SizeT>(config.slots.end() - config.slots.begin())};
 }
 
 int slotsUsed()
@@ -1848,9 +1849,9 @@ bool recoilMigrated(int slot, OldRecoil& old, OldRecoilGlobals& globals)
     {
         return false;
     }
-    old     = oldRecoil[slot];
-    globals = oldRecoilGlobals;
-    return recoilConverted;
+    old     = config.oldRecoil[slot];
+    globals = config.oldRecoilGlobals;
+    return config.recoilConverted;
 }
 
 bool retiredTwoHandLine(const char* name, const char* value)
@@ -1892,7 +1893,7 @@ bool retiredRecoilLine(const char* name, const char* value)
     {
         if (value)
         {
-            (name[10] == 'k' || name[10] == 'K' ? oldRecoilGlobals.kickCm : oldRecoilGlobals.riseDeg) = v;
+            (name[10] == 'k' || name[10] == 'K' ? config.oldRecoilGlobals.kickCm : config.oldRecoilGlobals.riseDeg) = v;
         }
         return true;
     }
@@ -1910,7 +1911,7 @@ bool retiredRecoilLine(const char* name, const char* value)
         {
             if (value && slot >= 0 && slot < numSlots)
             {
-                oldRecoil[slot].*n.field = v;
+                config.oldRecoil[slot].*n.field = v;
             }
             return true;
         }
@@ -2301,7 +2302,7 @@ int slotForPart(const qmodel_t* model)
     {
         return slot;
     }
-    if (const auto it = partSlotCache.find(model); it != partSlotCache.end())
+    if (const auto it = models.partSlotCache.find(model); it != models.partSlotCache.end())
     {
         return it->second;
     }
@@ -2329,7 +2330,7 @@ int slotForPart(const qmodel_t* model)
     {
         slot = slotForName("progs/v_revolver.mdl");
     }
-    partSlotCache.emplace(model, slot);
+    models.partSlotCache.emplace(model, slot);
     return slot;
 }
 
@@ -2350,7 +2351,7 @@ int slotForModel(const qmodel_t* model)
     }
 
     migrate();
-    if (const auto it = slotCache.find(model); it != slotCache.end())
+    if (const auto it = models.slotCache.find(model); it != models.slotCache.end())
     {
         return it->second;
     }
@@ -2365,7 +2366,7 @@ int slotForModel(const qmodel_t* model)
         }
     }
 
-    slotCache.emplace(model, found);
+    models.slotCache.emplace(model, found);
     return found;
 }
 
@@ -2406,21 +2407,21 @@ const char* keyName(Key key)
 
 int fistSlot()
 {
-    if (fistCache != -2)
+    if (config.fistCache != -2)
     {
-        return fistCache;
+        return config.fistCache;
     }
 
-    fistCache = -1;
+    config.fistCache = -1;
     for (int slot = 0; slot < numSlots; slot++)
     {
         if (modelmeta::identifyPath(cvarAt(slot, Key::ID).string) == modelmeta::Id::Hand)
         {
-            fistCache = slot;
+            config.fistCache = slot;
             break;
         }
     }
-    return fistCache;
+    return config.fistCache;
 }
 
 bool heldAtOrigin(const qmodel_t* model)
@@ -2596,8 +2597,8 @@ namespace
 
 void onChanged(cvar_t* var)
 {
-    generation++;
-    if (slots.keyOf(var) == static_cast<int>(Key::ID))
+    config.generation++;
+    if (config.slots.keyOf(var) == static_cast<int>(Key::ID))
     {
         onIdChanged(var);
     }
@@ -2650,14 +2651,15 @@ ModelTransform modelTransform(const qmodel_t* model)
                              vr_leg_holster_model_x_offset.value,
                              vr_leg_holster_model_y_offset.value,
                              vr_leg_holster_model_z_offset.value};
-    if (const auto it = transformCache.find(model); it != transformCache.end() && it->second.generation == generation &&
-                                                    ZA_MEMCMP(it->second.inputs, inputs, sizeof(inputs)) == 0)
+    if (const auto it = models.transformCache.find(model);
+        it != models.transformCache.end() && it->second.generation == config.generation &&
+        ZA_MEMCMP(it->second.inputs, inputs, sizeof(inputs)) == 0)
     {
         return it->second.t;
     }
     const ModelTransform t    = makeModelTransform(model); // (may find the slots again: the cache emptied)
-    TransformMemo&       memo = transformCache[model];
-    memo.generation           = generation;
+    TransformMemo&       memo = models.transformCache[model];
+    memo.generation           = config.generation;
     ZA_MEMCPY(memo.inputs, inputs, sizeof(inputs));
     memo.t = t;
     return t;
