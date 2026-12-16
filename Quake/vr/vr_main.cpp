@@ -238,6 +238,8 @@
 #include "vr_muzzlewisps.hpp"
 #include "vr_voicenotes.hpp"
 #include "vr_local_events.hpp"
+#include "vr_derived_models.hpp"
+#include "vr_rubble.hpp"
 #include "vr_clientworld.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_report_view.hpp"
@@ -2662,6 +2664,7 @@ extern "C" void VR_Init()
              textweaks::settledGeneration,
              carveview::lightAt});
         brushview::registerUploads({modelcollide::forget, decals::removeOn, decals::countOn});
+        derivedModels::attachClient({rubble::derivedFile, textweaks::paletteOf});
         clientworld::attachLocalView();
         ragdoll::attachLocalView();
     }

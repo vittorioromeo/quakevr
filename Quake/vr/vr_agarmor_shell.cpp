@@ -1,6 +1,7 @@
 // Model-space armour shared by server queries, derived models and local presentation.
 #include "q_types.h"
 #include "vr_agarmor_plate.hpp"
+#include "vr_alloccount.h"
 #include "vr_asset_cache.hpp"
 #include "vr_process.hpp"
 #include "vr_local_events.hpp"
@@ -4313,6 +4314,185 @@ void overridesChanged()
     {
         localEvents::armourChanged();
     }
+}
+
+namespace
+{
+constexpr const char* plateSkinModelName = "progs/vragarmor.mdl";
+
+void putWord(za::Vector<byte>& f, int v)
+{
+    for (int i = 0; i < 4; i++)
+    {
+        f.pushBack(static_cast<byte>((static_cast<unsigned>(v) >> (8u * static_cast<unsigned>(i))) & 0xffu));
+    }
+}
+
+void putFloat(za::Vector<byte>& f, float v)
+{
+    int i = 0;
+    ZA_MEMCPY(&i, &v, 4);
+    putWord(f, i);
+}
+} // namespace
+
+unsigned char* derivedFile(const char* name, unsigned int* path_id)
+{
+    using namespace detail;
+    const char* hash = ZA_STRSTR(name, "#plate");
+    if (!hash)
+    {
+        return nullptr;
+    }
+    char base[MAX_QPATH];
+    q_strlcpy(base, name, za::min(sizeof(base), static_cast<za::SizeT>(hash - name) + 1));
+    const int    piece  = Q_atoi(hash + 6);
+    const char*  halfAt = ZA_STRCHR(hash + 6, 'h');
+    const int    half   = halfAt ? Q_atoi(halfAt + 1) : -1;
+    const char*  axisAt = halfAt ? ZA_STRCHR(halfAt, 's') : nullptr;
+    const int    axis   = axisAt ? Q_atoi(axisAt + 1) : 0;
+    const Shell* s      = knownWearer(base) ? serverShell(base) : nullptr;
+    if (!s || piece < 0 || piece >= NumPieces)
+    {
+        return nullptr;
+    }
+    const PlateFrame pf       = plateFrameOf(*s, piece);
+    unsigned int     skinPath = 0;
+    byte*            skin     = pf.ok ? COM_LoadMallocFile(plateSkinModelName, &skinPath) : nullptr;
+    if (!skin)
+    {
+        return nullptr;
+    }
+    const za::SizeT skinSize = static_cast<za::SizeT>(com_filesize);
+    int             hdr[3]   = {0, 0, 0};
+    ZA_MEMCPY(hdr, skin + 48, sizeof(hdr));
+    const za::SizeT skinBytes = static_cast<za::SizeT>(hdr[0]) *
+                                (4u + static_cast<za::SizeT>(hdr[1]) * static_cast<za::SizeT>(hdr[2]));
+    if (skinSize < 84u + skinBytes || hdr[0] <= 0)
+    {
+        VR_HeapFree(skin);
+        return nullptr;
+    }
+    za::Vector<int> halfTris;
+    glm::vec3       mid = pf.mid;
+    glm::vec3       cutNormal{0.f};
+    const bool      split = half >= 0 && splitHalf(*s, piece, axis, half, halfTris, mid, &cutNormal);
+    if (half >= 0)
+    {
+        Con_DPrintf("agarmor: %s: %s, %d triangles, its line's normal %.2f %.2f %.2f\n",
+                    name,
+                    split ? "a half" : "no split (whole)",
+                    count(halfTris),
+                    cutNormal.x,
+                    cutNormal.y,
+                    cutNormal.z);
+    }
+    za::Vector<char> used(s->verts.size(), split ? 0 : 1);
+    za::Vector<char> triUsed(s->tris.size() / 3u, split ? 0 : 1);
+    for (const int i : halfTris)
+    {
+        at(triUsed, i / 3) = 1;
+        for (int k = 0; k < 3; k++)
+        {
+            at(used, at(s->tris, i + k)) = 1;
+        }
+    }
+    za::Vector<int>       map(s->verts.size(), -1);
+    za::Vector<glm::vec3> local;
+    za::Vector<glm::vec2> st;
+    glm::vec3             lo{1e9f}, hi{-1e9f};
+    for (int v = 0; v < count(s->verts); v++)
+    {
+        if (at(s->verts, v).piece == piece && at(used, v))
+        {
+            at(map, v)        = count(local);
+            const glm::vec3 q = glm::transpose(pf.rest) * (at(s->verts, v).p - mid);
+            local.pushBack(q);
+            st.pushBack(at(s->verts, v).st);
+            lo = glm::min(lo, q);
+            hi = glm::max(hi, q);
+        }
+    }
+    za::Vector<int> tris;
+    for (int i = 0; i + 2 < count(s->tris); i += 3)
+    {
+        if (at(map, at(s->tris, i)) >= 0 && at(triUsed, i / 3))
+        {
+            tris.pushBack(at(map, at(s->tris, i)));
+            tris.pushBack(at(map, at(s->tris, s->body.nativeFlip ? i + 2 : i + 1)));
+            tris.pushBack(at(map, at(s->tris, s->body.nativeFlip ? i + 1 : i + 2)));
+        }
+    }
+    const glm::vec3  scale = glm::max((hi - lo) / 255.f, glm::vec3{1e-4f});
+    za::Vector<byte> f;
+    putWord(f, IDPOLYHEADER);
+    putWord(f, ALIAS_VERSION);
+    for (int i = 0; i < 3; i++)
+    {
+        putFloat(f, scale[i]);
+    }
+    for (int i = 0; i < 3; i++)
+    {
+        putFloat(f, lo[i]);
+    }
+    putFloat(f, glm::length(glm::max(glm::abs(lo), glm::abs(hi))));
+    for (int i = 0; i < 3; i++)
+    {
+        putFloat(f, 0.f);
+    }
+    putWord(f, hdr[0]);
+    putWord(f, hdr[1]);
+    putWord(f, hdr[2]);
+    putWord(f, count(local));
+    putWord(f, count(tris) / 3);
+    putWord(f, 1);
+    putWord(f, 0);
+    putWord(f, 0);
+    putFloat(f, 8.f);
+    for (za::SizeT i = 0; i < skinBytes; i++)
+    {
+        f.pushBack(skin[84 + i]);
+    }
+    VR_HeapFree(skin);
+    for (const glm::vec2& t : st)
+    {
+        putWord(f, 0);
+        putWord(f, za::clamp(static_cast<int>(t.x), 0, hdr[1] - 1));
+        putWord(f, za::clamp(static_cast<int>(t.y), 0, hdr[2] - 1));
+    }
+    for (int i = 0; i + 2 < count(tris); i += 3)
+    {
+        putWord(f, 1);
+        putWord(f, at(tris, i));
+        putWord(f, at(tris, i + 1));
+        putWord(f, at(tris, i + 2));
+    }
+    putWord(f, 0);
+    const byte box[8] = {0, 0, 0, 0, 255, 255, 255, 0};
+    for (byte b : box)
+    {
+        f.pushBack(b);
+    }
+    for (int i = 0; i < 16; i++)
+    {
+        f.pushBack(static_cast<byte>(i < 5 ? "plate"[i] : 0));
+    }
+    for (const glm::vec3& q : local)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            f.pushBack(static_cast<byte>(za::clamp(static_cast<int>((q[i] - lo[i]) / scale[i] + 0.5f), 0, 255)));
+        }
+        f.pushBack(0);
+    }
+    byte* out = static_cast<byte*>(VR_HeapMalloc(f.size()));
+    ZA_MEMCPY(out, f.data(), f.size());
+    com_filesize = static_cast<int>(f.size());
+    if (path_id)
+    {
+        *path_id = skinPath;
+    }
+    return out;
 }
 
 } // namespace qvr::agarmor

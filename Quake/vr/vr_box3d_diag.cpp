@@ -30,6 +30,7 @@
 #include "vr_convex.hpp"
 #include "vr_held.hpp"
 #include "vr_limbmodel.hpp"
+#include "vr_derived_models.hpp"
 #include "vr_mem_reset.hpp"
 #include "vr_props.hpp"
 #include "vr_ragactive.hpp"
@@ -895,6 +896,7 @@ void startup()
     Cmd_AddCommand("vr_ragdoll_speeds", ragdollSpeeds_f);
     Cmd_AddCommand("vr_ragdoll_arm_test", ragdollArmTest_f);
     Cmd_AddCommand("vr_limb_models", limbmodel::info_f);
+    derivedModels::attachServer({limbmodel::derivedFile});
     Cmd_AddCommand("vr_ragdoll_blast_test", ragdollBlastTest_f);
     Cmd_AddCommand("vr_ragdoll_active_list", ragdollActiveList_f);
     Cmd_AddCommand("vr_raggoals_stats", ragactive::goalsStats_f);
