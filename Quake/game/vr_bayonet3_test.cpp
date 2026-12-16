@@ -24,8 +24,9 @@
 #include "console.h"
 #include "cmd.h"
 #include "cvar.h"
-#include "../vr/vr_held.hpp"
+#include "../vr/vr_view_probes.hpp"
 #include "Zancle/Math/Atan2.hpp"
+#include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 #include "../vr/vr_srvrandom.hpp"
 
@@ -448,8 +449,13 @@ void grabRead ()
 	const Ent p (bt.player);
 	const Ent b (bt.bayonet);
 	const bool held = qc::VR_Carry_Held (p, bt.hand) == b;
-	bt.grabGap = qvr::held::lastCarryCheckGap (bt.hand == handMain ? 1 : 0);
-	const float handle = qvr::held::lastCarryCheckHandle (bt.hand == handMain ? 1 : 0);
+	#ifdef QVR_DEDICATED
+	bt.grabGap = 0.0f;
+	const float handle = 0.0f;
+	#else
+	bt.grabGap = qvr::viewprobes::lastCarryCheckGap (bt.hand == handMain ? 1 : 0);
+	const float handle = qvr::viewprobes::lastCarryCheckHandle (bt.hand == handMain ? 1 : 0);
+	#endif
 	const char* what = bt.grabCase == 0           ? "floating"
 	                   : bt.grabCase == grabCaseH ? "lying on the floor, H"
 	                                              : "lying on the floor";
@@ -478,8 +484,10 @@ void grabRead ()
 	            p->v_angle.x,
 	            p->v_angle.y);
 	check (held, va ("grab: the %s bayonet (%s) stays in the hand", how, what));
+	#ifndef QVR_DEDICATED
 	check (bt.grabGap <= gapTolerance, va ("grab: the fist closes on the %s bayonet (%s; within 1 cm)", how, what));
 	check (handle <= handleTolerance, va ("grab: the %s bayonet's handle in the fist (%s; within 1 cm)", how, what));
+	#endif
 	if (bt.grabCase >= grabFixed && grabSweep[bt.grabCase - grabFixed].off)
 	{
 		qc::VRSetHandEmpty (p, handMain);
@@ -513,9 +521,13 @@ void takeRead ()
 	QCPP_VM ();
 	if (bt.frames < 2)
 		return;
-	const float gap = qvr::held::lastCarryCheckGap (1);
+	#ifdef QVR_DEDICATED
+	Con_Printf ("bayonet3: taken: fist gap check skipped on dedicated host (requires local viewer)\n");
+	#else
+	const float gap = qvr::viewprobes::lastCarryCheckGap (1);
 	Con_Printf ("bayonet3: taken: fist gap %.2f cm (the force grab's %.2f)\n", gap, bt.grabGap);
 	check (gap <= gapTolerance, "take: the fist closes on a bayonet taken by the grip (gap within 1 cm)");
+	#endif
 	Cvar_SetValue ("sv_gravity", bt.gravity0);
 	to (Step::StabSpawn);
 }

@@ -167,6 +167,8 @@ struct State : Scene
     za::U32                                        solvedInjectSerial = 0;
     int                                            boxes              = 0;
     za::Vector<Injection>                          injections;
+    za::Vector<SavedInjection>                     pendingSavedInjections;
+    bool                                           hasPendingSavedInjections = false;
     ankerl::unordered_dense::map<za::U64, Cell>    cells;
     ankerl::unordered_dense::set<za::U64>          promotedPool;
     glm::dvec3                                     promoLo{1e30}, promoHi{-1e30};
@@ -3124,12 +3126,6 @@ void clearInjections()
     }
 }
 
-namespace
-{
-za::Vector<SavedInjection> pendingSavedInjections;            // seat-shared: savegame load scratch
-bool                       hasPendingSavedInjections = false; // seat-shared: savegame load scratch
-} // namespace
-
 void appendSaveLines(za::String& out)
 {
     for (const Injection& inj : state.injections)
@@ -3143,35 +3139,35 @@ void appendSaveLines(za::String& out)
 
 void readSaveLines(const char* text)
 {
-    pendingSavedInjections.clear();
-    hasPendingSavedInjections = true;
+    state.pendingSavedInjections.clear();
+    state.hasPendingSavedInjections = true;
     for (const char* p = text ? strstr(text, "// qvrliq ") : nullptr; p; p = strstr(p + 1, "// qvrliq "))
     {
         int x = 0, y = 0, z = 0, contents = CONTENTS_WATER, vol = 0;
         if (sscanf(p, "// qvrliq %d %d %d %d %d", &x, &y, &z, &contents, &vol) == 5 && vol > 0 &&
             (contents == CONTENTS_WATER || contents == CONTENTS_SLIME || contents == CONTENTS_LAVA))
         {
-            pendingSavedInjections.pushBack(SavedInjection{glm::ivec3{x, y, z}, contents, za::min(vol, 24000)});
+            state.pendingSavedInjections.pushBack(SavedInjection{glm::ivec3{x, y, z}, contents, za::min(vol, 24000)});
         }
     }
 }
 
 void restoreAfterLoad()
 {
-    if (!hasPendingSavedInjections)
+    if (!state.hasPendingSavedInjections)
     {
         return;
     }
-    hasPendingSavedInjections = false;
+    state.hasPendingSavedInjections = false;
     state.injections.clear();
-    for (const SavedInjection& s : pendingSavedInjections)
+    for (const SavedInjection& s : state.pendingSavedInjections)
     {
         if (state.injections.size() < 32 && s.volume > 0)
         {
             state.injections.pushBack(Injection{s.seed, s.contents, s.volume});
         }
     }
-    pendingSavedInjections.clear();
+    state.pendingSavedInjections.clear();
     if (!state.injections.empty())
     {
         state.injectSerial++;

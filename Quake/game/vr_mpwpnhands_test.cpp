@@ -589,6 +589,10 @@ void caseFrame ()
 
 void lookFrame ()
 {
+	#ifdef QVR_DEDICATED
+	Con_Printf ("mpwpnhands: ownGunLook skipped on dedicated host (requires local viewer)\n");
+	nextCase ();
+	#else
 	const qvr::VrGunLook l = qvr::viewprobes::ownGunLook (1);
 	const bool ok = (l.flags & noMag) == mt.lookFlags && l.clip == mt.lookClip;
 	if (!ok && ++mt.frames < lookFrames)
@@ -596,6 +600,7 @@ void lookFrame ()
 	Con_Printf ("mpwpnhands: A's client shows his gun: flags %d, clip %d (after %d frames)\n", l.flags, l.clip, mt.frames);
 	check (ok, "A's client shows his gun as B left it (his stats: magazine, clip)");
 	nextCase ();
+	#endif
 }
 
 int findBot ()

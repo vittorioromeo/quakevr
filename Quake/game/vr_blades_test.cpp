@@ -30,7 +30,7 @@
 #include "cmd.h"
 #include "cvar.h"
 #include "../vr/vr_axestick.hpp"
-#include "../vr/vr_hotblade.hpp"
+#include "../vr/vr_view_probes.hpp"
 #include "../vr/vr_srvrandom.hpp"
 
 #ifdef QVR_TESTS
@@ -635,11 +635,15 @@ void glowSettleFrame ()
 	QCPP_VM ();
 	if (++bt.frames < glowFrames)
 		return;
+	#ifdef QVR_DEDICATED
+	Con_Printf ("blades: glow: skipped on dedicated host (requires local viewer)\n");
+	#else
 	const Ent w (bt.blade);
 	float gun = 0.0f;
-	const float on = w && !w.ed ()->free ? qvr::hotblade::attachedGlow (NUM_FOR_EDICT (w.ed ()), gun) : -1.0f;
+	const float on = w && !w.ed ()->free ? qvr::viewprobes::attachedGlow (NUM_FOR_EDICT (w.ed ()), gun) : -1.0f;
 	Con_Printf ("blades: glow: the lying shotgun's bayonet drawn glowing %.2f (-1 not drawn), the gun %.2f\n", on, gun);
 	check (on > 0.0f && gun == 0.0f, "glow: a hot bayonet on a lying gun glows on the bayonet, not the gun");
+	#endif
 	finish ();
 }
 

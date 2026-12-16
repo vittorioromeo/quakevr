@@ -251,6 +251,7 @@ def main():
     check("game/vr_carry.cpp", probes, "View probes are only available")
     check("game/vr_propguns_test.cpp", probes)
     check("game/vr_propguns_test.cpp", "#define QVR_NO_TESTS\n" + probes + "\nauto fn = &qvr::viewprobes::ownGunLook;", "viewprobes")
+    check("game/vr_propguns_test.cpp", "#define QVR_DEDICATED\n" + probes + "\nauto fn = &qvr::viewprobes::ownGunLook;", "viewprobes")
 
 
     for unit in ("vr/vr_server.cpp", "game/vr_carry.cpp"):

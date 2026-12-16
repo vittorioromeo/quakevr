@@ -7,6 +7,8 @@
     #include "vr_beastarmour.hpp"
     #include "vr_view.hpp"
     #include "vr_shells.hpp"
+    #include "vr_hotblade.hpp"
+    #include "vr_held.hpp"
 
 namespace qvr::viewprobes
 {
@@ -56,6 +58,21 @@ VrGunLook ownGunLook(int hand)
 float drawnAttachGap(const char* where, int ent)
 {
     return view::drawnAttachGap(where, ent);
+}
+
+float attachedGlow(int entnum, float& gunGlow)
+{
+    return hotblade::attachedGlow(entnum, gunGlow);
+}
+
+float lastCarryCheckGap(int hand)
+{
+    return held::lastCarryCheckGap(hand);
+}
+
+float lastCarryCheckHandle(int hand)
+{
+    return held::lastCarryCheckHandle(hand);
 }
 } // namespace qvr::viewprobes
 #endif

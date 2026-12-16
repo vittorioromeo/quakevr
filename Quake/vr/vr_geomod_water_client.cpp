@@ -12,6 +12,7 @@
 #include "vr_api_render.h"
 #include "Zancle/Container/InPlaceVector.hpp"
 #include "Zancle/Base/Memset.hpp"
+#include <math.h>
 #include <glm/common.hpp>
 namespace qvr::geomodwater
 {
@@ -735,6 +736,13 @@ void addToScene(bool hasWorld)
         makeModels(state, hasWorld);
         costAdd(CostStep::Models, (Sys_DoubleTime() - t0) * 1000.0);
     }
+    const auto pushVisEdict = [](entity_t& e)
+    {
+        if (cl_numvisedicts < MAX_VISEDICTS)
+        {
+            cl_visedicts[cl_numvisedicts++] = &e;
+        }
+    };
     const double now = realtime;
     for (const za::UniquePtr<FloodModel>& m : floodRender.models)
     {
@@ -742,7 +750,7 @@ void addToScene(bool hasWorld)
         {
             upload(*m, hasWorld);
         }
-        if (!m->uploaded || cl_numvisedicts >= MAX_VISEDICTS)
+        if (!m->uploaded)
         {
             continue;
         }
@@ -781,13 +789,12 @@ void addToScene(bool hasWorld)
             e.origin[i] = 0.f;
             e.angles[i] = 0.f;
         }
-        e.origin[2]                     = dz;
-        cl_visedicts[cl_numvisedicts++] = &e;
+        e.origin[2] = dz;
+        pushVisEdict(e);
     }
     for (const za::UniquePtr<CascadeModel>& cm : floodRender.cascades)
     {
-        if (cl_numvisedicts >= MAX_VISEDICTS || cm->cascade < 0 ||
-            static_cast<za::SizeT>(cm->cascade) >= state.cascades.size())
+        if (cm->cascade < 0 || static_cast<za::SizeT>(cm->cascade) >= state.cascades.size())
         {
             continue;
         }
@@ -806,7 +813,7 @@ void addToScene(bool hasWorld)
             e.origin[i] = 0.f;
             e.angles[i] = 0.f;
         }
-        cl_visedicts[cl_numvisedicts++] = &e;
+        pushVisEdict(e);
     }
 }
 
