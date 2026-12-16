@@ -33,9 +33,64 @@ struct FloodRender
 {
     za::Vector<za::UniquePtr<FloodModel>> models;
     za::Vector<unsigned>                  flatLight;
+    texture_t                             fallbackTex[3]{};
 };
 mem::Device<FloodRender> floodRender;
-void                     dropModels()
+
+// Procedural 32x32 fallback liquid texture for maps without a matching BSP water/slime/lava texture.
+[[nodiscard]] texture_t* fallbackLiquidTexture(int contents)
+{
+    const int  idx = contents == CONTENTS_SLIME ? 1 : contents == CONTENTS_LAVA ? 2 : 0;
+    texture_t& tx  = floodRender.fallbackTex[idx];
+    if (tx.gltexture)
+    {
+        return &tx;
+    }
+    constexpr const char* names[3] = {"*qvr_water", "*qvr_slime", "*qvr_lava"};
+    constexpr textype_t   types[3] = {TEXTYPE_WATER, TEXTYPE_SLIME, TEXTYPE_LAVA};
+    constexpr int         sz       = 32;
+    byte                  rgba[sz * sz * 4];
+    for (int y = 0; y < sz; ++y)
+    {
+        for (int x = 0; x < sz; ++x)
+        {
+            const float w = 0.5f + 0.25f * sinf(static_cast<float>(x) * 0.3927f) +
+                            0.25f * cosf(static_cast<float>(y) * 0.3927f);
+            byte*       p = rgba + (y * sz + x) * 4;
+            if (idx == 0) // Water
+            {
+                p[0] = static_cast<byte>(35.f + 40.f * w);
+                p[1] = static_cast<byte>(90.f + 55.f * w);
+                p[2] = static_cast<byte>(135.f + 65.f * w);
+            }
+            else if (idx == 1) // Slime
+            {
+                p[0] = static_cast<byte>(45.f + 45.f * w);
+                p[1] = static_cast<byte>(130.f + 80.f * w);
+                p[2] = static_cast<byte>(30.f + 30.f * w);
+            }
+            else // Lava
+            {
+                p[0] = static_cast<byte>(195.f + 55.f * w);
+                p[1] = static_cast<byte>(55.f + 95.f * w);
+                p[2] = static_cast<byte>(10.f + 25.f * w);
+            }
+            p[3] = 255;
+        }
+    }
+    tx = texture_t{};
+    q_strlcpy(tx.name, names[idx], sizeof(tx.name));
+    tx.width     = sz;
+    tx.height    = sz;
+    tx.type      = types[idx];
+    tx.gltexture = TexMgr_FindTexture(nullptr, names[idx]);
+    if (!tx.gltexture)
+    {
+        tx.gltexture = TexMgr_LoadImage(nullptr, names[idx], sz, sz, SRC_RGBA, rgba, "", 0, TEXPREF_MIPMAP);
+    }
+    return &tx;
+}
+void dropModels()
 {
     for (const za::UniquePtr<FloodModel>& m : floodRender.models)
     {
@@ -74,9 +129,10 @@ void fillModel(FloodModel& fm, const za::Vector<const Surface*>& polys, const So
     ti.texnum = 0;
     ti.flags  = TEX_SPECIAL;
     b.texinfo.pushBack(ti);
-    b.textures.pushBack(src.tex);
+    texture_t* const tex = src.tex ? src.tex : fallbackLiquidTexture(src.contents);
+    b.textures.pushBack(tex);
     b.used.pushBack(0);
-    const int type = src.tex ? src.tex->type : TEXTYPE_WATER;
+    const int type = tex ? tex->type : TEXTYPE_WATER;
     for (int i = 0; i <= TEXTYPE_COUNT; ++i)
     {
         b.texofs[i] = i > type ? 1 : 0;
@@ -294,13 +350,9 @@ void makeModels(Scene& state)
     }
     for (za::SizeT k = 0; k < groups.size(); ++k)
     {
-        const Rise&   r   = state.rises[static_cast<za::SizeT>(groupRise[k])];
-        const Source& src = state.sources[static_cast<za::SizeT>(r.source)];
-        if (!src.tex)
-        {
-            continue;
-        }
-        const int slot = brushes::takeRenderSlot();
+        const Rise&   r    = state.rises[static_cast<za::SizeT>(groupRise[k])];
+        const Source& src  = state.sources[static_cast<za::SizeT>(r.source)];
+        const int     slot = brushes::takeRenderSlot();
         if (slot < 0)
         {
             break; // (the map's runtime brush room taken: the rest not drawn)
