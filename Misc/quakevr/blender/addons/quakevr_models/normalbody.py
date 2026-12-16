@@ -114,24 +114,20 @@ def collar_h(bu, bv):
 
 
 def vest_h(bu, bv):
-    """The torso without armour (u 0 the front; v the trousers' top 0 to the collar 1): the belt, the quilted vest as
-    the author painted it (24fa2de6: padded bands across the body between stitched rows, no channels down it), the
-    laced front, the side seams and the back's yoke, the rolled collar."""
+    """The painted cloth carries the small creases. Round the hem and raise the two tabs."""
     front = around(bu, 0.0)
-    row = (bv - 0.2) % 0.1
-    quilt = 0.09 * np.sin(np.pi * row / 0.1) ** 0.7
-    quilt -= 0.07 * ridge(np.minimum(row, 0.1 - row), 0.012) + 0.03 * ridge(row - 0.02, 0.008)
-    lace_zone = smooth((0.022 - front) / 0.004)
-    k = (bv * 45) % 1.0
-    lace = np.maximum(ridge(front / 0.02 - k, 0.2), ridge(front / 0.02 - (1 - k), 0.2))
-    v = quilt * (1 - lace_zone) + lace_zone * (0.06 * lace - 0.06)
-    v -= 0.05 * (ridge(around(bu, 0.25), 0.006) + ridge(around(bu, 0.75), 0.006))
-    v -= 0.04 * ridge(bv - 0.8, 0.006) * smooth((front - 0.3) / 0.02)
-    return belt_h(bu, bv) + band(bv, 0.2, 0.9, 0.006) * v + collar_h(bu, bv)
+    x = np.minimum(front, .5 - front)
+    hem = .234 + .064 * np.exp(-(x / .12)**2)
+    chest = smooth((.25 - front) / .08)
+    v = .08 * smooth((bv - hem) / .025) + .04 * ridge(bv - hem - .025, .02)
+    v -= .06 * ridge(bv - .50 - .026*np.exp(-(x / .037)**2) + .52*x, .026) * chest
+    for y in (.655, .74):
+        v += .09 * smooth((.031 - front) / .009) * ridge(bv - y + .009*np.exp(-(front / .025)**2), .017)
+    return belt_h(bu, bv) + band(bv, .2, .9, .006) * v + collar_h(bu, bv)
 
 
 def armor_h(bu, bv):
-    """The armoured torso (skins 4-15): five overlapping lames, each rising to its rolled lower edge over the gap under
+    """The armoured torso (skins 1-3): five overlapping lames, each rising to its rolled lower edge over the gap under
     it, the front closure, rivets near each lame's top, the side straps; the belt and collar as the vest's."""
     plate = band(bv, 0.2, 0.9, 0.004)
     front = around(bu, 0.0)
@@ -253,7 +249,7 @@ def paint_heights(low, skin):
 
 
 def field(armor, paint=None):
-    """The body's heights at texel coordinates: the clothes' (skins 0-3) or the armoured torso's (4-15), with the
+    """The body's heights at texel coordinates: the clothes' (skin 0) or the armoured torso's (1-3), with the
     author's painting's (`paint`: paint_heights) where given."""
     names = list(BODY_BLOCKS)
     painted = nb.sampler(paint, paint.shape[1] / BODY_SKIN) if paint is not None else None
