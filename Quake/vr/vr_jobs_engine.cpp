@@ -18,6 +18,7 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_api_runtime.h"
+#include "vr_process.hpp"
 
 namespace qvr::jobs
 {
@@ -27,7 +28,6 @@ namespace
 
 // vr_jobs_threads: the pool made again with that many workers (0: the hardware's threads less one), whatever is
 // queued run first.
-int askedWorkers = 0; // seat-shared: the pool's: the count asked for by name (the command line, the cvar); 0: the CPUs'
 
 // fitCpus's look kept: the count the CPUs would give now when it is not the pool's, and in how many looks in a row.
 struct Fit
@@ -35,15 +35,21 @@ struct Fit
     int want{0};
     int looks{0};
 };
-Fit fit; // seat-shared: the pool's (the process's one)
+struct EnginePool
+{
+    int          askedWorkers{}; // zero uses the CPU count
+    Fit          fit;
+    za::ThreadId mainThread;
+};
+mem::Process<EnginePool> enginePool;
 
 void onThreads(cvar_t* var)
 {
-    askedWorkers = za::clamp(static_cast<int>(var->value), 0, 64);
-    fit          = {};
+    enginePool.askedWorkers = za::clamp(static_cast<int>(var->value), 0, 64);
+    enginePool.fit          = {};
     if (pool())
     {
-        restart(za::clamp(static_cast<int>(var->value), 0, 64));
+        restart(enginePool.askedWorkers);
         Con_Printf("vr_jobs: %d workers\n", workers());
     }
 }
@@ -66,7 +72,6 @@ void onSpin(cvar_t* var)
 // apply; the cvar itself is read after the pool is made, its callback remaking it).
 namespace
 {
-za::ThreadId mainThread; // (start's: VR_Init runs on the main thread)
 
 // A parallelFor's caller alone over a second (setStallReport): developer 1 prints it, from the main thread only (the
 // console is the main thread's; a worker's nested call says nothing).
@@ -81,11 +86,11 @@ void printStall(const char* line)
 
 void start()
 {
-    mainThread = za::ThisThread::getId();
+    enginePool.mainThread = za::ThisThread::getId();
     setStallReport(printStall);
-    const int i  = COM_CheckParm("+vr_jobs_threads");
-    askedWorkers = i && i + 1 < com_argc ? za::clamp(Q_atoi(com_argv[i + 1]), 0, 64) : 0;
-    init(askedWorkers);
+    const int i             = COM_CheckParm("+vr_jobs_threads");
+    enginePool.askedWorkers = i && i + 1 < com_argc ? za::clamp(Q_atoi(com_argv[i + 1]), 0, 64) : 0;
+    init(enginePool.askedWorkers);
 }
 
 // The pool follows the CPUs the game may run on (mixstall, 2026-12-12). A Quest 3 starts the game on all six CPUs and
@@ -110,32 +115,32 @@ constexpr int fitLooks = 3;
 
 bool fitCpusLook(int usableWorkers)
 {
-    if (askedWorkers > 0 || !pool())
+    if (enginePool.askedWorkers > 0 || !pool())
     {
-        fit = {};
+        enginePool.fit = {};
         return false;
     }
     const int want = za::clamp(usableWorkers, 1, 31);
     if (want == workers())
     {
-        fit = {};
+        enginePool.fit = {};
         return false;
     }
-    if (want != fit.want)
+    if (want != enginePool.fit.want)
     {
-        fit = {want, 1};
+        enginePool.fit = {want, 1};
         return false;
     }
-    if (fit.looks < fitLooks)
+    if (enginePool.fit.looks < fitLooks)
     {
-        fit.looks++;
+        enginePool.fit.looks++;
     }
-    if (fit.looks < fitLooks || !idleNow())
+    if (enginePool.fit.looks < fitLooks || !idleNow())
     {
         return false;
     }
     const int before = workers();
-    fit              = {};
+    enginePool.fit   = {};
     restart(want);
     Con_Printf("vr_jobs: %d workers now, %d before (the game may run on %d CPUs)\n", workers(), before, hardwareThreads());
     return true;
@@ -143,12 +148,12 @@ bool fitCpusLook(int usableWorkers)
 
 int askedWorkerCount() noexcept
 {
-    return askedWorkers;
+    return enginePool.askedWorkers;
 }
 
 void fitCpus(unsigned frame)
 {
-    if ((frame & 63u) != 0u && fit.looks < fitLooks)
+    if ((frame & 63u) != 0u && enginePool.fit.looks < fitLooks)
     {
         return; // (every 64th frame; every frame once the count has held and the pool is waited for)
     }
@@ -189,5 +194,5 @@ extern "C" void VR_ParallelFor(int site, int count, int chunk, void (*body)(int 
 extern "C" int VR_OnMainThread(void)
 {
     // (before VR_Init, only the main thread runs)
-    return qvr::jobs::mainThread == za::ThreadId{} || za::ThisThread::getId() == qvr::jobs::mainThread;
+    return qvr::jobs::enginePool.mainThread == za::ThreadId{} || za::ThisThread::getId() == qvr::jobs::enginePool.mainThread;
 }

@@ -3,6 +3,7 @@
 // root now, one way to make a folder, prune it, write a file and count.
 
 #include "vr_diskcache.hpp"
+#include "vr_process.hpp"
 #include "cvar_type.h"
 #include <stdio.h>
 #include "q_stdinc.h"
@@ -13,7 +14,6 @@
 #include "common.h"
 #include "vr_api_fs.h"
 #include "vr_gamepaths.hpp"
-#include "vr_testkit.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Strstr.hpp"
@@ -89,10 +89,6 @@ struct Counts
         shippedTold{0}; // misses the shipped cache had no file for; said at a load's end
     za::Atomic<long long> bytesRead{0}, bytesWritten{0}, readUs{0};
 };
-Counts counts[static_cast<int>(Product::Count)];
-
-za::Atomic<bool> playing{false};
-
 // Models loaded from their files while a map is in play (VR_NoteModelLoad: the main thread's): a first use the map's
 // load didn't precache, its load the frame's hitch. vr_cache_info counts them; developer 1 prints each.
 struct ModelLoadsInPlay
@@ -101,12 +97,21 @@ struct ModelLoadsInPlay
     double    ms{0.0};
     double    worstMs{0.0};
 };
-ModelLoadsInPlay modelLoadsInPlay;
-
-// The folders made ready this session (prepare), by their whole path: any thread.
-za::AtomicMutex        preparedLock;
-za::Vector<za::String> prepared;
-za::AtomicMutex prepareLocks[static_cast<int>(Product::Count)]; // held through a product's prune and folder making
+// Preparing a product already serializes pruning and folder creation. Keep its directory
+// list under that same lock so independent products do not block one another.
+struct ProductFolders
+{
+    za::AtomicMutex        lock;
+    za::Vector<za::String> prepared;
+};
+struct DiskCache
+{
+    Counts           counts[static_cast<int>(Product::Count)];
+    ProductFolders   folders[static_cast<int>(Product::Count)];
+    za::Atomic<bool> playing{false};
+    ModelLoadsInPlay loads;
+};
+qvr::mem::Process<DiskCache> disk;
 
 za::String rootDir()
 {
@@ -221,13 +226,77 @@ bool readFile(const za::String& path, const char (&magic)[5], unsigned& a, unsig
     return ok;
 }
 
-// The files being written on the game's pool (write; the main thread's list): finished at the latest by
-// VR_TexCacheFinishWrites (the game's shutdown), the oldest waited for when too many are under way (each holds its
-// bytes). Until a file is renamed into place it is not there: the same key asked for meanwhile is made again (the same
-// bytes), as before its first write.
-za::Vector<qvr::jobs::Future<void>> writes;
-constexpr za::SizeT                 writesMost = 64;
+// The files being written on the game's pool (write; main thread and parallel model preparation): finished at the
+// latest by VR_TexCacheFinishWrites (the game's shutdown), the oldest waited for when too many are under way (each
+// holds its bytes). Until a file is renamed into place it is not there: the same key asked for meanwhile is made again
+// (the same bytes), as before its first write.
+struct Writes
+{
+    static constexpr za::SizeT capacity = 64;
+    qvr::jobs::Future<void>    queue[capacity];
+    za::SizeT                  first{}, count{};
 
+    za::AtomicMutex lock;
+    using Write = qvr::jobs::Future<void>;
+
+    // Producers include the parallel mesh builders. Transfer ownership while locked,
+    // then wait outside the lock. A waiter may itself execute the queued write.
+    Write pop()
+    {
+        Write oldest = ZA_MOVE(queue[first]);
+        first        = (first + 1) % capacity;
+        --count;
+        return oldest;
+    }
+
+    template <class F>
+    void submit(F&& fn)
+    {
+        if (!qvr::jobs::pool())
+        {
+            fn();
+            return;
+        }
+        for (;;)
+        {
+            Write oldest;
+            {
+                za::LockGuard guard{lock};
+                while (count && queue[first].ready())
+                    pop().get();
+                if (count < capacity)
+                {
+                    QVR_TRACY_SCOPE(scope, "disk cache submit");
+                    queue[(first + count) % capacity] = qvr::jobs::async(ZA_MOVE(fn));
+                    ++count;
+                    return;
+                }
+                oldest = pop();
+            }
+            QVR_TRACY_SCOPE(scope, "disk cache oldest wait");
+            const double t0 = Sys_DoubleTime();
+            oldest.get();
+            if (VR_OnMainThread())
+                VR_TimeAdd("disk cache: a write waited for (64 under way)", Sys_DoubleTime() - t0);
+        }
+    }
+
+    void finish()
+    {
+        for (;;)
+        {
+            Write oldest;
+            {
+                za::LockGuard guard{lock};
+                if (!count)
+                    return;
+                oldest = pop();
+            }
+            oldest.get();
+        }
+    }
+};
+qvr::mem::Process<Writes> writes;
 
 constexpr char normalMagic[5] = "QVRN";
 
@@ -247,7 +316,7 @@ struct Shipped
     za::Vector<za::String> paths;                           // their files (the folder's)
     char missBuild[static_cast<int>(Product::Count)][32]{}; // the build a product's last shipped miss asked for
 };
-Shipped shipped; // seat-shared: one disk cache, the shipped files
+qvr::mem::Process<Shipped> shipped;
 
 void shippedLoad()
 {
@@ -317,7 +386,7 @@ void shippedTell(const char* map)
     za::LockGuard guard(shipped.lock);
     for (int i = 0; i < static_cast<int>(Product::Count); i++)
     {
-        Counts&         c      = counts[i];
+        Counts&         c      = disk.counts[i];
         const long long missed = c.shippedMissed.loadSeqCst() - c.shippedTold.loadSeqCst();
         if (missed <= 0)
         {
@@ -362,6 +431,30 @@ void shippedTell(const char* map)
 namespace qvr::diskcache
 {
 
+// Exercise the real submission path with parallel producers and more jobs than ring slots,
+// without writing files or draining another subsystem's pending writes.
+bool testWriteQueue()
+{
+    auto* pool = jobs::pool();
+    if (!pool)
+        return false;
+    constexpr za::SizeT  n = 8 * Writes::capacity;
+    za::Atomic<unsigned> visits[n]{};
+    Writes               local;
+    pool->parallelFor(n,
+                      4,
+                      [&](za::SizeT first, za::SizeT end)
+    {
+        for (auto i = first; i < end; ++i)
+            local.submit([&, i] { visits[i].fetchAddRelaxed(1); });
+    });
+    local.finish();
+    for (auto& visit : visits)
+        if (visit.loadRelaxed() != 1)
+            return false;
+    return true;
+}
+
 za::String root()
 {
     return rootDir();
@@ -384,20 +477,16 @@ za::String prepare(Product p, const char* build)
     // One thread prunes and makes the product's folder; any other asking meanwhile (a write's job, the main thread)
     // waits for it: no file is written before its folder is made, none while the prune runs (it never removes one that
     // is being written).
-    za::LockGuard folderGuard(prepareLocks[static_cast<int>(p)]);
-    {
-        za::LockGuard guard(preparedLock);
-        if (za::find(prepared.begin(), prepared.end(), dir) != prepared.end())
-        {
-            return dir;
-        }
-    }
+    auto&         folders = disk.folders[static_cast<int>(p)];
+    za::LockGuard folderGuard(folders.lock);
+    auto&         prepared = folders.prepared;
+    if (za::find(prepared.begin(), prepared.end(), dir) != prepared.end())
+        return dir;
     prune(p, kindDir, build);
     {
         QVR_TRACY_SCOPE(tracyScope, "disk cache directories");
         files::createDirectories(dir.cStr());
     }
-    za::LockGuard guard(preparedLock);
     prepared.pushBack(dir);
     return dir;
 }
@@ -443,7 +532,7 @@ int modeOf(Product p)
 
 void noteHit(Product p, za::SizeT bytes, double seconds)
 {
-    Counts& c = counts[static_cast<int>(p)];
+    Counts& c = disk.counts[static_cast<int>(p)];
     c.hits.fetchAddSeqCst(1);
     c.bytesRead.fetchAddSeqCst(static_cast<long long>(bytes));
     c.readUs.fetchAddSeqCst(static_cast<long long>(seconds * 1e6));
@@ -451,9 +540,9 @@ void noteHit(Product p, za::SizeT bytes, double seconds)
 
 void noteMiss(Product p, const char* what)
 {
-    Counts& c = counts[static_cast<int>(p)];
+    Counts& c = disk.counts[static_cast<int>(p)];
     c.misses.fetchAddSeqCst(1);
-    if (playing.loadRelaxed())
+    if (disk.playing.loadRelaxed())
     {
         c.missesInPlay.fetchAddSeqCst(1);
         if (developer.value)
@@ -465,19 +554,19 @@ void noteMiss(Product p, const char* what)
 
 void noteWrite(Product p, za::SizeT bytes)
 {
-    Counts& c = counts[static_cast<int>(p)];
+    Counts& c = disk.counts[static_cast<int>(p)];
     c.written.fetchAddSeqCst(1);
     c.bytesWritten.fetchAddSeqCst(static_cast<long long>(bytes));
 }
 
 void noteRejected(Product p)
 {
-    counts[static_cast<int>(p)].rejected.fetchAddSeqCst(1);
+    disk.counts[static_cast<int>(p)].rejected.fetchAddSeqCst(1);
 }
 
 void noteChecked(Product p, bool same, const char* what)
 {
-    Counts& c = counts[static_cast<int>(p)];
+    Counts& c = disk.counts[static_cast<int>(p)];
     (same ? c.same : c.differed).fetchAddSeqCst(1);
     if (!same)
     {
@@ -496,7 +585,7 @@ unsigned long long budgetOf(Product p)
 
 void setInPlay(bool inPlay, const char* map)
 {
-    if (!playing.exchangeRelaxed(inPlay) && inPlay)
+    if (!disk.playing.exchangeRelaxed(inPlay) && inPlay)
     {
         flushPacks(false); // (a load's new packed records written on the pool)
         shippedTell(map);  // (the shipped cache's misses of the load, and why)
@@ -505,7 +594,7 @@ void setInPlay(bool inPlay, const char* map)
 
 bool inPlay()
 {
-    return playing.loadRelaxed();
+    return disk.playing.loadRelaxed();
 }
 
 bool read(Product            p,
@@ -567,12 +656,12 @@ void noteShippedMiss(Product p, const char* build)
         }
         q_strlcpy(shipped.missBuild[static_cast<int>(p)], build, sizeof(shipped.missBuild[0]));
     }
-    counts[static_cast<int>(p)].shippedMissed.fetchAddSeqCst(1);
+    disk.counts[static_cast<int>(p)].shippedMissed.fetchAddSeqCst(1);
 }
 
 void noteShippedHit(Product p)
 {
-    counts[static_cast<int>(p)].shippedHits.fetchAddSeqCst(1);
+    disk.counts[static_cast<int>(p)].shippedHits.fetchAddSeqCst(1);
 }
 
 int readRgbaAt(const za::String& folder, unsigned long long key, unsigned char* rgba, int width, int height, double& seconds)
@@ -636,20 +725,7 @@ void write(Product            p,
     {
         ZA_MEMCPY(bytes.data() + 4 + sizeof(header), data, length);
     }
-    while (!writes.empty() && writes.front().ready())
-    {
-        writes.erase(writes.begin());
-    }
-    if (writes.size() >= writesMost)
-    {
-        QVR_TRACY_SCOPE(tracyScope, "disk cache oldest wait");
-        const double t0 = Sys_DoubleTime();
-        writes.front().wait();
-        VR_TimeAdd("disk cache: a write waited for (64 under way)", Sys_DoubleTime() - t0); // load timing (vr_startup_times)
-        writes.erase(writes.begin());
-    }
-    QVR_TRACY_SCOPE(submitScope, "disk cache submit");
-    writes.pushBack(jobs::async([p, path, buildName = za::String{build}, bytes = ZA_MOVE(bytes)]
+    writes.submit([p, path, buildName = za::String{build}, bytes = ZA_MOVE(bytes)]
     {
         QVR_TRACY_SCOPE(tracyScope, "disk cache write async");
         (void)prepare(p, buildName.cStr());
@@ -658,7 +734,7 @@ void write(Product            p,
         {
             noteWrite(p, bytes.size());
         }
-    }));
+    });
 }
 
 za::String buildOf(const unsigned* parts, za::SizeT count)
@@ -676,7 +752,7 @@ void info_f()
     {
         const Product      p     = static_cast<Product>(i);
         const ProductInfo& info  = infoOf(p);
-        const Counts&      c     = counts[i];
+        const Counts&      c     = disk.counts[i];
         long long          files = 0, bytes = 0;
         const za::String   kindDir = rootDir() + "/" + info.kind;
         files::forEachEntry(kindDir.cStr(),
@@ -740,9 +816,9 @@ void info_f()
                    static_cast<double>(shippedBytes) / 1048576.0);
     }
     Con_Printf("  models loaded in play: %lld (%.1f ms, the worst %.1f ms)\n",
-               modelLoadsInPlay.count,
-               modelLoadsInPlay.ms,
-               modelLoadsInPlay.worstMs);
+               disk.loads.count,
+               disk.loads.ms,
+               disk.loads.worstMs);
 }
 
 } // namespace qvr::diskcache
@@ -824,16 +900,16 @@ extern "C" void VR_NoteModelLoad(const char* name, double seconds)
         return;
     }
     const double ms = seconds * 1000.0;
-    ++modelLoadsInPlay.count;
-    modelLoadsInPlay.ms += ms;
-    modelLoadsInPlay.worstMs = ms > modelLoadsInPlay.worstMs ? ms : modelLoadsInPlay.worstMs;
+    ++disk.loads.count;
+    disk.loads.ms += ms;
+    disk.loads.worstMs = ms > disk.loads.worstMs ? ms : disk.loads.worstMs;
     Con_DPrintf("model loaded in play: %s, %.1f ms\n", name, ms);
 }
 
 // The files still being written finished (VR_Shutdown, before the pool goes).
 extern "C" void VR_TexCacheFinishWrites(void)
 {
-    writes.clear();               // (each Future waits for its write)
+    writes.finish();
     qvr::diskcache::closePacks(); // (the packed products' new records)
 }
 

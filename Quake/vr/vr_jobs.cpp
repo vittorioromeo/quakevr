@@ -5,14 +5,7 @@
 #include "Zancle/Base/SourceLocation.hpp"
 #include "vr_crtheap.h"
 #include "vr_tracy.h"
-#ifdef QVR_TRACY
-    #include "Zancle/Concurrency/Atomic.hpp"
-namespace
-{
-za::Atomic<unsigned> tracyQueued{0};
-}
-#endif
-
+#include "vr_process.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -41,11 +34,6 @@ struct Counters
 {
     za::Atomic<za::SizeT> tasks, claimedByWaiter, loops, serialLoops, chunksCaller, chunksHelpers;
 };
-Counters counters; // every pool's, since start-up (vr_jobs_info)
-
-za::Atomic<Pool*> game{nullptr};
-za::Atomic<bool>  parallelOn{true};
-
 using MO = za::MemoryOrder;
 
 // What each worker runs now (describeNow): where its job was posted (line > 0) or its parallelFor's site (line 0),
@@ -59,14 +47,27 @@ struct Busy
     za::Atomic<unsigned>    line{0};
     za::Atomic<za::I64>     since{0};
 };
-Busy busy[maxBusy]; // seat-shared: the job pool's (one process)
+struct Pools
+{
+    Counters                          counters;
+    za::Atomic<Pool*>                 game{nullptr};
+    za::Atomic<bool>                  parallelOn{true};
+    Busy                              busy[maxBusy];
+    za::Atomic<za::SizeT>             pendingTasks{0};
+    za::Atomic<void (*)(const char*)> stallReport{nullptr};
+    Site*                             siteList{}; // constant initialization before any registered site's constructor
+#ifdef QVR_TRACY
+    za::Atomic<unsigned> tracyQueued{0};
+#endif
+};
+constinit mem::Process<Pools> pools;
 struct BusySlot
 {
     Busy* slot{nullptr};
 
     BusySlot()
     {
-        for (Busy& entry : busy)
+        for (Busy& entry : pools.busy)
         {
             int free = 0;
             if (entry.owned.compareExchangeStrong<MO::Acquire, MO::Relaxed>(free, 1))
@@ -85,8 +86,6 @@ struct BusySlot
         }
     }
 };
-za::Atomic<za::SizeT>             pendingTasks{0};      // seat-shared: all pools, from post through execution
-za::Atomic<void (*)(const char*)> stallReport{nullptr}; // seat-shared: the job pool's (one process)
 
 thread_local BusySlot worker; // seat-shared: one diagnostic slot per worker thread
 
@@ -153,7 +152,7 @@ bool detail::Job::claimAndRun() noexcept
     }
 #endif
     execute();
-    counters.tasks.fetchAddRelaxed(1u);
+    pools.counters.tasks.fetchAddRelaxed(1u);
     phase.storeRelease(2);
     phase.notifyAll();
     return true;
@@ -164,7 +163,7 @@ void detail::Job::wait() noexcept
     QVR_TRACY_SCOPE(scope, "Job wait or claim");
     if (claimAndRun())
     {
-        counters.claimedByWaiter.fetchAddRelaxed(1u);
+        pools.counters.claimedByWaiter.fetchAddRelaxed(1u);
         return;
     }
     for (int p; (p = phase.loadAcquire()) != 2;)
@@ -206,18 +205,18 @@ void Pool::post(detail::JobPtr<detail::Job> job)
 {
     QVR_TRACY_SCOPE(scope, "Job enqueue");
 #ifdef QVR_TRACY
-    VR_TracyPlot("Job queue entries", tracyQueued.fetchAddRelaxed(1) + 1);
+    VR_TracyPlot("Job queue entries", pools.tracyQueued.fetchAddRelaxed(1) + 1);
 #endif
-    pendingTasks.fetchAddRelaxed(1u);
+    pools.pendingTasks.fetchAddRelaxed(1u);
     impl->threads->post([job = ZA_MOVE(job)]
     {
         VR_TracyThreadName("Quake VR worker");
 #ifdef QVR_TRACY
-        VR_TracyPlot("Job queue entries", tracyQueued.fetchSubRelaxed(1) - 1);
+        VR_TracyPlot("Job queue entries", pools.tracyQueued.fetchSubRelaxed(1) - 1);
 #endif
         const BusyScope busyNow{job->file, job->line};
         job->claimAndRun();
-        pendingTasks.fetchSubRelease(1u);
+        pools.pendingTasks.fetchSubRelease(1u);
         VR_CrtHeapThreadTidy(); // (the worker's own heap, at most once a vr_heap_thread_tidy: vr_crtheap.h)
     });
 }
@@ -318,14 +317,13 @@ void recordJoin(Site* site, za::I64 since, za::I64 callerDone, za::I64 firstHelp
     }
 }
 
-Site* siteList = nullptr; // (constant-initialised: every Site's constructor, at static initialisation, finds it)
 
 constexpr za::I64 stallNanoseconds = 1'000'000'000; // a split call's caller alone this long: stallReport
 
 // The stall line (stallReport): the call's caller has run alone over a second (`during`), or the call has ended.
 void reportStall(const char* name, za::SizeT mine, za::SizeT chunks, za::I64 start, za::SizeT gatesAtStart, bool during) noexcept
 {
-    void (*const report)(const char*) = stallReport.loadAcquire();
+    void (*const report)(const char*) = pools.stallReport.loadAcquire();
     if (!report)
     {
         return;
@@ -362,14 +360,14 @@ void reportStall(const char* name, za::SizeT mine, za::SizeT chunks, za::I64 sta
 
 } // namespace
 
-Site::Site(const char* name) noexcept : name{name}, next{siteList}
+Site::Site(const char* name) noexcept : name{name}, next{pools.siteList}
 {
-    siteList = this;
+    pools.siteList = this;
 }
 
 Site* sites() noexcept
 {
-    return siteList;
+    return pools.siteList;
 }
 
 void Pool::parallelFor(za::SizeT count, za::SizeT chunk, FunctionRef<void(za::SizeT, za::SizeT)> body, bool parallel, Site* site) noexcept
@@ -394,8 +392,8 @@ void Pool::parallelFor(za::SizeT count, za::SizeT chunk, FunctionRef<void(za::Si
     if (!parallel || chunks == 1)
     {
         // The same chunks, in order, on this thread.
-        counters.serialLoops.fetchAddRelaxed(1u);
-        counters.chunksCaller.fetchAddRelaxed(chunks);
+        pools.counters.serialLoops.fetchAddRelaxed(1u);
+        pools.counters.chunksCaller.fetchAddRelaxed(chunks);
         QVR_TRACY_SCOPE(serialScope, "Job serial chunks"); // (the work itself, apart from the dispatch's self time)
         for (za::SizeT begin = 0; begin < count; begin += chunk)
         {
@@ -411,7 +409,7 @@ void Pool::parallelFor(za::SizeT count, za::SizeT chunk, FunctionRef<void(za::Si
     // The helpers' chunks are the rest: every chunk runs exactly once, and za::parallelFor makes `chunks` of them (the
     // same (count - 1) / chunk + 1 for the explicit chunk passed; with every gate taken the caller runs all of them).
     // Only the caller writes `mine` (no atomic per chunk: most calls have chunk 1); a helper only reads the id.
-    counters.loops.fetchAddRelaxed(1u);
+    pools.counters.loops.fetchAddRelaxed(1u);
     const za::ThreadId  caller = za::ThisThread::getId();
     const char* const   name   = site ? site->name : "parallelFor";
     const za::I64       start  = site ? since : za::Clock::nowNanoseconds();
@@ -466,8 +464,8 @@ void Pool::parallelFor(za::SizeT count, za::SizeT chunk, FunctionRef<void(za::Si
     {
         reportStall(name, mine, chunks, start, gatesAtStart, false);
     }
-    counters.chunksCaller.fetchAddRelaxed(mine);
-    counters.chunksHelpers.fetchAddRelaxed(chunks - mine);
+    pools.counters.chunksCaller.fetchAddRelaxed(mine);
+    pools.counters.chunksHelpers.fetchAddRelaxed(chunks - mine);
     record(site, count, true, mine, chunks - mine, since);
     recordJoin(site, since, callerDone, firstHelper.loadRelaxed(), mine);
 }
@@ -504,7 +502,7 @@ struct WorkerIds
     int                 count{0};
     za::U32             tids[64]{};
 };
-WorkerIds workerIds; // seat-shared: the process's one thread pool
+mem::Process<WorkerIds> workerIds;
 
 #if defined(__linux__)
 // One task a worker, each held until every worker has taken one (at most 200 ms), so no worker takes two: each names
@@ -574,22 +572,22 @@ za::U32 poolGeneration() noexcept
 
 void init(int workers)
 {
-    if (game.loadSeqCst())
+    if (pools.game.loadSeqCst())
     {
         return;
     }
     const int n = workers > 0 ? workers : za::min(static_cast<int>(za::ThreadPool::getOptimalWorkerCount()), 31);
     setHeapTidy(VR_CrtHeapThreadTidyPeriod()); // (before the workers start: they take the idle hook from the first wait)
-    game.storeSeqCst(new Pool{n});
+    pools.game.storeSeqCst(new Pool{n});
 #if defined(__linux__)
-    noteWorkers(*game.loadSeqCst(), n);
+    noteWorkers(*pools.game.loadSeqCst(), n);
 #endif
 }
 
 void shutdown()
 {
     // Null first: a task still running during the join finds no pool (its parallelFor runs on its own thread).
-    delete game.exchangeSeqCst(nullptr);
+    delete pools.game.exchangeSeqCst(nullptr);
 }
 
 void restart(int workers)
@@ -602,7 +600,7 @@ bool idleNow() noexcept
 {
     // BusyScope is diagnostic only. After pool restarts a worker may have no slot, and
     // a task must stay visible even between leaving the queue and starting its work.
-    if (pendingTasks.loadAcquire() != 0)
+    if (pools.pendingTasks.loadAcquire() != 0)
     {
         return false;
     }
@@ -638,7 +636,7 @@ void setHeapTidy(int milliseconds)
 
 Pool* pool() noexcept
 {
-    return game.loadAcquire();
+    return pools.game.loadAcquire();
 }
 
 int workers() noexcept
@@ -649,7 +647,7 @@ int workers() noexcept
 
 void setParallel(bool on) noexcept
 {
-    parallelOn.storeRelaxed(on);
+    pools.parallelOn.storeRelaxed(on);
 }
 
 const char* describeNow(char* out, za::SizeT size) noexcept
@@ -668,13 +666,13 @@ const char* describeNow(char* out, za::SizeT size) noexcept
     int   nGroups = 0, nBusy = 0;
     for (int i = 0; i < maxBusy; i++)
     {
-        const char* what = busy[i].what.loadAcquire();
+        const char* what = pools.busy[i].what.loadAcquire();
         if (!what)
         {
             continue;
         }
-        const unsigned line = busy[i].line.loadRelaxed();
-        const za::I64  took = now - busy[i].since.loadRelaxed();
+        const unsigned line = pools.busy[i].line.loadRelaxed();
+        const za::I64  took = now - pools.busy[i].since.loadRelaxed();
         nBusy++;
         int g = 0;
         while (g < nGroups && !(groups[g].what == what && groups[g].line == line))
@@ -692,7 +690,7 @@ const char* describeNow(char* out, za::SizeT size) noexcept
         snprintf(out,
                  size,
                  "pool: %zu tasks pending and %zu helpers queued, %zu of 64 gates, %d of %d workers busy",
-                 pendingTasks.loadRelaxed(),
+                 pools.pendingTasks.loadRelaxed(),
                  p ? p->helpersQueued() : 0,
                  p ? p->gatesInUse() : 0,
                  nBusy,
@@ -727,23 +725,23 @@ const char* describeNow(char* out, za::SizeT size) noexcept
 
 void setStallReport(void (*report)(const char* line)) noexcept
 {
-    stallReport.storeRelease(report);
+    pools.stallReport.storeRelease(report);
 }
 
 bool parallel() noexcept
 {
-    return parallelOn.loadRelaxed();
+    return pools.parallelOn.loadRelaxed();
 }
 
 Stats stats() noexcept
 {
     Stats s;
-    s.tasks           = counters.tasks.loadRelaxed();
-    s.claimedByWaiter = counters.claimedByWaiter.loadRelaxed();
-    s.loops           = counters.loops.loadRelaxed();
-    s.serialLoops     = counters.serialLoops.loadRelaxed();
-    s.chunksCaller    = counters.chunksCaller.loadRelaxed();
-    s.chunksHelpers   = counters.chunksHelpers.loadRelaxed();
+    s.tasks           = pools.counters.tasks.loadRelaxed();
+    s.claimedByWaiter = pools.counters.claimedByWaiter.loadRelaxed();
+    s.loops           = pools.counters.loops.loadRelaxed();
+    s.serialLoops     = pools.counters.serialLoops.loadRelaxed();
+    s.chunksCaller    = pools.counters.chunksCaller.loadRelaxed();
+    s.chunksHelpers   = pools.counters.chunksHelpers.loadRelaxed();
     return s;
 }
 
@@ -764,7 +762,7 @@ void parallelFor(Site& site, za::SizeT count, za::SizeT chunk, FunctionRef<void(
     {
         chunk = count;
     }
-    counters.serialLoops.fetchAddRelaxed(1u);
+    pools.counters.serialLoops.fetchAddRelaxed(1u);
     for (za::SizeT begin = 0; begin < count; begin += chunk)
     {
         body(begin, za::min(begin + chunk, count));

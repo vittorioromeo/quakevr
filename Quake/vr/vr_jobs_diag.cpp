@@ -8,6 +8,7 @@
 #include "cvar.h"
 #include "Zancle/Trait/Decay.hpp"
 #include "vr_jobs.hpp"
+#include "vr_process.hpp"
 
 #include "Zancle/Algorithm/Count.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
@@ -46,7 +47,7 @@ void postOnly(Pool& p, F&& f)
     p.post(detail::JobPtr<detail::Job>{new detail::JobOf<void, ZA_DECAY(F)>(ZA_FORWARD(f))});
 }
 
-Site testSite{"vr_jobs_test"}; // (the self-test's chunks counted)
+jobs::Site testSite{"vr_jobs_test"}; // (the self-test's chunks counted)
 
 void sleepMs(int ms)
 {
@@ -99,7 +100,7 @@ struct ThreadsInfo
     za::Vector<ThreadTimes> base;
     double                  since{0.0};
 };
-ThreadsInfo threadsInfo; // seat-shared: the process's threads (a console command)
+mem::Process<ThreadsInfo> threadsInfo;
 
 struct ThreadStat
 {
@@ -445,17 +446,19 @@ void test_f()
     {
         za::Atomic<int> gate{0};
         za::Atomic<int> blocked{0};
+        // Every waiter must leave the gate before this scope ends. The unrelated task
+        // can finish on the first worker released while others are still waking up.
+        za::Vector<Future<void>> waiters;
         for (int i = 0; i < pool.workers(); i++)
         {
-            postOnly(pool,
-                     [&]
+            waiters.pushBack(pool.async([&]
             {
                 blocked.fetchAddSeqCst(1);
                 while (gate.loadSeqCst() == 0)
                 {
                     gate.waitOnceSeqCst(0);
                 }
-            });
+            }));
         }
         while (blocked.loadSeqCst() < pool.workers())
         {
@@ -463,7 +466,7 @@ void test_f()
         }
         // An unrelated task queued behind the blocked ones: the caller must not run it while it waits (B4).
         za::Atomic<int> unrelated{0}; // 1: run by a worker, 2: by the caller
-        postOnly(pool, [&] { unrelated.storeSeqCst(za::ThisThread::getId() == self ? 2 : 1); });
+        auto            queued = pool.async([&] { unrelated.storeSeqCst(za::ThisThread::getId() == self ? 2 : 1); });
         const Stats     before = stats();
         za::Atomic<int> mine{0}, total{0};
         pool.parallelFor(1000,
@@ -481,6 +484,7 @@ void test_f()
         const bool  untouched = unrelated.loadSeqCst() == 0;
         gate.storeSeqCst(1);
         gate.notifyAll();
+        waiters.clear();
         for (int i = 0; i < 1000 && unrelated.loadSeqCst() == 0; i++)
         {
             sleepMs(1); // (the workers free again: the queued task and the stale helpers run now)
@@ -592,13 +596,12 @@ void test_f()
         za::Atomic<int> release{0};
         za::Atomic<int> held{0};
         Hold            hold{pool, release};
-        postOnly(pool,
-                 [&]
+        auto            holder = pool.async([&]
         {
             hold.go(63);
             held.storeSeqCst(1);
         });
-        bool full = false;
+        bool            full   = false;
         for (int i = 0; i < 2000 && !(full = pool.gatesInUse() == 64); i++)
         {
             sleepMs(1);

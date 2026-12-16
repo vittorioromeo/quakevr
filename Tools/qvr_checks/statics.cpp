@@ -385,6 +385,7 @@ struct FileScopeDecl
         Process,
         Device,
         JobSite,
+        ThreadLocal,
         LocalSink,
         DebugOnly
     } storage = Storage::Raw;
@@ -913,6 +914,10 @@ Scan scan(const fs::path& path, bool seats = false)
                 if (pos + 4 < dt.size() && dt[pos] == "jobs" && dt[pos + 1] == "::" && dt[pos + 2] == "Site" &&
                     d.names.size() == 1 && dt[pos + 3] == d.names[0] && dt[pos + 4] == "{")
                     d.storage = FileScopeDecl::Storage::JobSite;
+                // Engine worker scratch and profiler counters are per-thread, never per player.
+                // Keep requiring a review for every name including comma-separated declarations.
+                if (pos < dt.size() && dt[pos] == "thread_local")
+                    d.storage = FileScopeDecl::Storage::ThreadLocal;
                 d.toks.clear();
                 result.fileScope.pushBack(ZA_MOVE(d));
             }
@@ -1243,14 +1248,16 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
                     ++problems;
                     continue;
                 }
-                if (d.storage == Storage::ReplicatedMap || d.storage == Storage::Device || d.storage == Storage::Process ||
-                    d.storage == Storage::SharedWorld || d.storage == Storage::PerConnection ||
-                    d.storage == Storage::AssetCache || d.storage == Storage::JobSite || d.storage == Storage::LocalSink)
+                if (d.storage == Storage::ReplicatedMap || d.storage == Storage::Device ||
+                    d.storage == Storage::Process || d.storage == Storage::SharedWorld ||
+                    d.storage == Storage::PerConnection || d.storage == Storage::AssetCache ||
+                    d.storage == Storage::JobSite || d.storage == Storage::LocalSink || d.storage == Storage::ThreadLocal)
                 {
                     const char* kind   = d.storage == Storage::ReplicatedMap ? "ReplicatedMap"
                                          : d.storage == Storage::Device      ? "Device"
                                          : d.storage == Storage::Process     ? "Process"
                                          : d.storage == Storage::LocalSink   ? "LocalSink"
+                                         : d.storage == Storage::ThreadLocal ? "thread_local"
                                          : d.storage == Storage::JobSite     ? "jobs::Site"
                                          : d.storage == Storage::AssetCache  ? "AssetCache"
                                          : d.storage == Storage::SharedWorld ? "SharedWorld"

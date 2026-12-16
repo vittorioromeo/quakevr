@@ -191,3 +191,26 @@ Quake/vr/vr_geomoddoors_frac.cpp|fragments ReplicatedMap Fracture recipes index 
 Quake/vr/vr_ledges.cpp|revisions Process Held ledge references use monotonic generations across cache replacements.
 Quake/vr/vr_ledges.cpp|worldClips AssetCache Clip geometry follows the mounted BSP and survives same-map save loads.
 Quake/vr/vr_ledges.cpp|cache AssetCache Derived ledges follow the mounted BSP with runtime geometry explicitly invalidated.
+Quake/vr/vr_fscache.cpp|looseFiles Process Main-thread directory listings follow process search paths and startup or load windows.
+Quake/vr/vr_fscache.cpp|roots Process Locked directory identities shared by engine file writers and lookup windows.
+Quake/vr/vr_fscache.cpp|pending Process Workers queue written paths for the main file cache across world changes.
+Quake/vr/vr_diskcache.cpp|disk Process Derived file preparation and accounting are shared by all worlds and file workers.
+Quake/vr/vr_diskcache.cpp|writes Process Pending disk writes span maps and drain before the process pool stops.
+Quake/vr/vr_diskcache.cpp|shipped Process The read-only release index is fixed for the executable's base folder.
+Quake/vr/vr_diskpack.cpp|packs Process Each product serializes its own segments and pending writes across map changes.
+Quake/vr/vr_jobs.cpp|pools Process Pool scheduling, profiler counters and the static site registry belong to the process.
+Quake/vr/vr_jobs.cpp|worker thread_local Each worker releases its own busy slot on exit.
+Quake/vr/vr_jobs.cpp|workerIds Process Worker thread identifiers are refreshed when the engine pool restarts.
+Quake/vr/vr_jobs_engine.cpp|enginePool Process The main thread and pool size policy span maps and seats.
+Quake/vr/vr_jobs_diag.cpp|testSite jobs::Site The self-test measures actual scheduled chunks across pools.
+Quake/vr/vr_jobs_diag.cpp|threadsInfo Process The console samples CPU times of the process threads between commands.
+Quake/vr/vr_geomod_trace.cpp|nearBrushes thread_local Each concurrent lighting trace owns its candidate scratch.
+Quake/vr/vr_decals.cpp|rngState thread_local Atlas generation can run on a worker or main thread.
+Quake/vr/vr_diagnostics.cpp|ownOutput thread_local Prevent recursive output on the emitting thread.
+Quake/vr/vr_diagnostics.cpp|skipNarrow thread_local Track nested diagnostic output on the emitting thread.
+Quake/vr/vr_alloccount.cpp|counters thread_local Count allocations on the measured thread only.
+Quake/vr/vr_alloccount.cpp|tracing thread_local Trace allocations only on the requesting thread.
+Quake/vr/vr_tracy.cpp|thread thread_local Profiler state belongs to the calling thread.
+Quake/vr/vr_tracy.cpp|qcOpen thread_local QuakeC trace nesting follows this thread's call stack.
+Quake/vr/vr_tracy.cpp|qcDepth thread_local Current depth of this thread's QuakeC trace.
+Quake/vr/vr_tracy.cpp|qcOverflow thread_local Profiler overflow follows this thread's QuakeC trace.

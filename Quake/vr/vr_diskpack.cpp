@@ -17,6 +17,7 @@
 // The main thread and the pool both may read: one lock a product.
 
 #include "vr_diskcache.hpp"
+#include "vr_process.hpp"
 #include "cvar_type.h"
 #include <stdio.h>
 #include "q_stdinc.h"
@@ -107,8 +108,11 @@ struct Store
     int                              rejected{0}, merged{0}; // this session's (the test's checks)
     za::U64                          lastStamp{0}; // the newest segment name's stamp in the folder (read or given)
 };
-Store stores[static_cast<int>(Product::Count)]; // seat-shared: one disk cache for the process
-Store packTestStore;                            // seat-shared: vr_disk_pack_test's (its own folder)
+struct Packs
+{
+    Store products[static_cast<int>(Product::Count)];
+};
+qvr::mem::Process<Packs> packs;
 
 // Segment names' stamps (gemrev4 1.1): microseconds since 1970 (no older build's uptime stamp reaches 2001's).
 constexpr za::U64 wallStampFloor = 978307200000000ull; // 2001-01-01
@@ -696,7 +700,7 @@ bool readPacked(Product            p,
 {
     QVR_TRACY_SCOPE(tracyScope, "disk pack read");
     const double t0 = Sys_DoubleTime();
-    Store&       st = stores[static_cast<int>(p)];
+    Store&       st = packs.products[static_cast<int>(p)];
     {
         za::LockGuard guard(st.lock);
         st.product = p;
@@ -738,7 +742,7 @@ void writePacked(Product            p,
                  const void* data,
                  za::SizeT   length)
 {
-    Store&        st = stores[static_cast<int>(p)];
+    Store&        st = packs.products[static_cast<int>(p)];
     za::LockGuard guard(st.lock);
     st.product = p;
     openStore(st, folderOf(p, build), build);
@@ -747,7 +751,7 @@ void writePacked(Product            p,
 
 void flushPacks(bool wait)
 {
-    for (Store& st : stores)
+    for (Store& st : packs.products)
     {
         za::LockGuard guard(st.lock);
         if (wait)
@@ -763,7 +767,7 @@ void flushPacks(bool wait)
 
 void closePacks()
 {
-    for (Store& st : stores)
+    for (Store& st : packs.products)
     {
         za::LockGuard guard(st.lock);
         finishStore(st);
@@ -773,7 +777,7 @@ void closePacks()
 
 void packsInfo()
 {
-    for (Store& st : stores)
+    for (Store& st : packs.products)
     {
         za::LockGuard guard(st.lock);
         if (st.dir.empty())
@@ -799,7 +803,7 @@ void packsInfo()
 
 void clearPacked(Product p)
 {
-    Store&        st = stores[static_cast<int>(p)];
+    Store&        st = packs.products[static_cast<int>(p)];
     za::LockGuard guard(st.lock);
     finishStore(st);
     st.pending.clear();
@@ -823,6 +827,11 @@ extern "C" void VR_ModelCacheClear_f(void)
     }
 }
 
+namespace qvr::diskcache
+{
+bool testWriteQueue();
+}
+
 // vr_disk_pack_test (ROUND26 "diskcache"): the packs' layer on a test folder (`<cache root>/packtest`, removed at its
 // start and end): records written and read back the same (in the session, from the next session's segment), a
 // damaged record, index, short and other-version segment each read as missing and made again, a stale build's folder
@@ -841,9 +850,10 @@ extern "C" void VR_DiskPackTest_f(void)
         Con_Printf("%s: %s: %s\n", testName, ok ? "PASS" : "FAIL", what);
         tally.check(ok);
     };
+    check(testWriteQueue(), "parallel producers, every queued write completes once across ring wraparounds");
     const za::String top = root() + "/packtest";
     qvr::files::removeAll(top.cStr());
-    Store& st    = packTestStore;
+    Store st;
     st.counted   = false;
     auto dirOf   = [&](const char* build) { return top + "/" + build; };
     auto bytesOf = [](int k, za::SizeT n)
