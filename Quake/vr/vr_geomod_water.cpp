@@ -1642,6 +1642,19 @@ void solve(Job& j)
                 {
                     pushSeed(dropToFloor(s));
                 }
+                else if (b.isInjection)
+                {
+                    for (int n = 0; n < 6; ++n)
+                    {
+                        glm::ivec3 d = s;
+                        d[n >> 1] += (n & 1) ? -1 : 1;
+                        if (passable(d))
+                        {
+                            pushSeed(dropToFloor(d));
+                            break;
+                        }
+                    }
+                }
             }
             int                                   rem     = b.volume;
             double                                eqLevel = minZ * cell;
@@ -2007,10 +2020,10 @@ void solve(Job& j)
             {
                 continue;
             }
-            const Source& base  = j.sources[static_cast<za::SizeT>(b.baseSrc)];
-            const int     eqSrc = za::fabs(b.eqLevel - base.level) < 0.01
-                                      ? b.baseSrc
-                                      : sourceAt(j, middleOf(b.filledCells[0]), b.contents, b.eqLevel, &base);
+            const Source base  = j.sources[static_cast<za::SizeT>(b.baseSrc)];
+            const int    eqSrc = za::fabs(b.eqLevel - base.level) < 0.01
+                                     ? b.baseSrc
+                                     : sourceAt(j, middleOf(b.filledCells[0]), b.contents, b.eqLevel, &base);
             for (const glm::ivec3& c : b.filledCells)
             {
                 const za::U64 k = keyOf(c.x, c.y, c.z);

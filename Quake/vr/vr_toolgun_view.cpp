@@ -1389,13 +1389,14 @@ void frame(const hands::State& s)
         }
         case Tool::Liquid:
         {
-            if (tg().trigger && a.valid && realtime >= tg().nextLiquidPour)
+            if ((fire || tg().trigger) && a.valid && (fire || realtime >= tg().nextLiquidPour))
             {
                 constexpr int   kContents[3] = {CONTENTS_WATER, CONTENTS_SLIME, CONTENTS_LAVA};
                 const int       idx          = za::clamp(tg().liquidKind, 0, 2);
+                const float     dist         = za::min(a.worldDistance, a.targetDistance);
                 toolact::Action act;
                 act.op   = toolact::Op::LiquidPour;
-                act.a    = a.from + a.dir * a.worldDistance + a.normal * 8.f;
+                act.a    = a.from + a.dir * za::max(0.f, dist - 8.f);
                 act.kind = kContents[idx];
                 act.num  = 192;
                 (void)toolact::submit(act);
