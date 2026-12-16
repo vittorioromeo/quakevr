@@ -96,7 +96,7 @@ void serverFrame()
         {
             continue;
         }
-        if (now - r.t0 >= riseSeconds)
+        if (riseDone(r, now))
         {
             r.settled = true;
             continue;

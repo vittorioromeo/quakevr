@@ -165,7 +165,7 @@ struct VolumeFill
                                          p.z >= floodLo.z && p.z <= floodHi.z;
             if (isWet || inFloodBox)
             {
-                const int c = geomodwater::contents(&p.x, isWet ? CONTENTS_WATER : CONTENTS_EMPTY);
+                const int c = geomodwater::settledContents(&p.x, isWet ? CONTENTS_WATER : CONTENTS_EMPTY);
                 isWet       = (c == CONTENTS_WATER || c == CONTENTS_SLIME);
             }
         }

@@ -16,10 +16,10 @@ struct Source
     float      vecs[2][4]{};
 };
 
-// The flood's part a working out added: it rises from zStart (its lowest cell's bottom) to the level.
+// The flood's part a working out added: it rises/drains from zStart to level over `duration` seconds.
 struct Rise
 {
-    double     t0 = 0.0, zStart = 0.0, level = 0.0;
+    double     t0 = 0.0, zStart = 0.0, level = 0.0, duration = riseSeconds;
     glm::dvec3 breach{0.0}; // its cells' middle that met the liquid, at the surface
     int        source  = 0;
     bool       settled = false;
@@ -36,7 +36,8 @@ struct Surface
 
 [[nodiscard]] inline bool riseDone(const Rise& r, double now)
 {
-    return r.settled || now - r.t0 >= riseSeconds;
+    const double dur = r.duration > 0.0 ? r.duration : riseSeconds;
+    return r.settled || now - r.t0 >= dur;
 }
 
 [[nodiscard]] inline double riseHeight(const Rise& r, double now)
@@ -45,7 +46,8 @@ struct Surface
     {
         return r.level;
     }
-    const double f = za::clamp((now - r.t0) / riseSeconds, 0.0, 1.0);
+    const double dur = r.duration > 0.0 ? r.duration : riseSeconds;
+    const double f   = za::clamp((now - r.t0) / dur, 0.0, 1.0);
     return r.zStart + (r.level - r.zStart) * f * f * (3.0 - 2.0 * f);
 }
 

@@ -1271,10 +1271,18 @@ void solve(Job& j)
         glm::ivec3 c{0};
         int        capZ = 0;
         int        src  = 0;
+        glm::ivec3 breach{0};
     };
-    za::Vector<AirSeed>    allAirSeeds;
-    za::Vector<glm::ivec3> comp;
-    za::Vector<za::U64>    compSeeds;
+    struct CarvedGroup
+    {
+        int                    src = 0;
+        glm::ivec3             breach{0};
+        za::Vector<glm::ivec3> cells;
+    };
+    za::Vector<AirSeed>     allAirSeeds;
+    za::Vector<CarvedGroup> carvedGroups;
+    za::Vector<glm::ivec3>  comp;
+    za::Vector<za::U64>     compSeeds;
     for (const Seed& s : seeds)
     {
         if (tested[s.key] != 4)
@@ -1330,7 +1338,7 @@ void solve(Job& j)
                 }
                 // The map's own air: record spill entry and track lip for spill FX.
                 const int cap = za::min(levelCell, n == 5 ? d.z : c.z);
-                allAirSeeds.pushBack(AirSeed{d, cap, s.source});
+                allAirSeeds.pushBack(AirSeed{d, cap, s.source, s.c});
                 const double z = (n == 4 ? c.z + 1 : c.z) * cell;
                 if (z < lip - 0.01)
                 {
@@ -1346,6 +1354,9 @@ void solve(Job& j)
         {
             j.spills.pushBack(Spill{static_cast<za::U16>(src), lipAt, lipDir});
         }
+        CarvedGroup cg;
+        cg.src    = src;
+        cg.breach = s.c;
         for (const glm::ivec3& c : comp)
         {
             Cell fc;
@@ -1353,7 +1364,9 @@ void solve(Job& j)
             j.cells[keyOf(c.x, c.y, c.z)] = fc;
             j.lo                          = glm::min(j.lo, glm::dvec3{c} * cell);
             j.hi                          = glm::max(j.hi, (glm::dvec3{c} + 1.0) * cell);
+            cg.cells.pushBack(c);
         }
+        carvedGroups.pushBack(ZA_MOVE(cg));
         for (const za::U64 k : compSeeds)
         {
             j.breach.pushBack(k);
@@ -1365,115 +1378,122 @@ void solve(Job& j)
     if ((!allAirSeeds.empty() || !j.cells.empty() || !j.injections.empty()) &&
         j.cells.size() < static_cast<za::SizeT>(maxCells))
     {
-        // Try promoting each breached BSP liquid pool (by base source) to finite volume.
+        // Promote each distinct connected BSP liquid pool independently (even if multiple pools share the same height).
         struct PoolInfo
         {
+            int                    baseSrc    = 0;
             bool                   finite     = false;
             int                    minBreachZ = 1 << 20;
             int                    maxCapZ    = -(1 << 20);
             za::Vector<glm::ivec3> cells;
+            za::Vector<glm::ivec3> airSeeds;
+            za::Vector<glm::ivec3> carvedCells;
         };
-        ankerl::unordered_dense::map<int, PoolInfo> pools;
-        for (const AirSeed& as : allAirSeeds)
+        za::Vector<PoolInfo>                       pools;
+        ankerl::unordered_dense::map<za::U64, int> cellToPool;
+        const auto                                 poolForBreach = [&](const glm::ivec3& breach, int baseSrc) -> int
         {
-            PoolInfo& pi  = pools[as.src];
-            pi.minBreachZ = za::min(pi.minBreachZ, as.c.z);
-            pi.maxCapZ    = za::max(pi.maxCapZ, as.capZ);
-        }
-        for (const auto& kv : j.cells)
-        {
-            if (kv.second.air || kv.second.lid)
+            const int want = j.sources[static_cast<za::SizeT>(baseSrc)].contents;
+            for (int n = 0; n < 6; ++n)
             {
-                continue;
-            }
-            const int        src = static_cast<int>(kv.second.source);
-            const glm::ivec3 c   = cellAt(kv.first);
-            PoolInfo&        pi  = pools[src];
-            pi.minBreachZ        = za::min(pi.minBreachZ, c.z);
-            pi.maxCapZ = za::max(pi.maxCapZ, static_cast<int>(za::floor((j.sources[src].level - below) / cell)));
-        }
-        for (auto& pkv : pools)
-        {
-            const int     baseSrc = pkv.first;
-            PoolInfo&     pi      = pkv.second;
-            const Source& base    = j.sources[static_cast<za::SizeT>(baseSrc)];
-            // Find a compiled liquid cell adjacent to any seed for this base source.
-            glm::ivec3 start{0};
-            bool       foundStart = false;
-            for (const Seed& s : seeds)
-            {
-                if (s.source != baseSrc)
+                glm::ivec3 d = breach;
+                d[n >> 1] += (n & 1) ? -1 : 1;
+                if (compiledAt(world, middleOf(d)) != want)
                 {
                     continue;
                 }
-                for (int n = 0; n < 6 && !foundStart; ++n)
+                const za::U64 dk  = keyOf(d.x, d.y, d.z);
+                const auto    pit = cellToPool.find(dk);
+                if (pit != cellToPool.end())
                 {
-                    glm::ivec3 d = s.c;
-                    d[n >> 1] += (n & 1) ? -1 : 1;
-                    if (compiledAt(world, middleOf(d)) == base.contents)
+                    return pit->second;
+                }
+                ankerl::unordered_dense::set<za::U64> seen;
+                za::Vector<glm::ivec3>                q;
+                seen.insert(dk);
+                q.pushBack(d);
+                bool overflow = false;
+                for (za::SizeT qi = 0; qi < q.size(); ++qi)
+                {
+                    if (static_cast<int>(q.size()) > maxPoolCells)
                     {
-                        start      = d;
-                        foundStart = true;
+                        overflow = true;
+                        break;
+                    }
+                    const glm::ivec3 c = q[qi];
+                    for (int m = 0; m < 6; ++m)
+                    {
+                        glm::ivec3 nb = c;
+                        nb[m >> 1] += (m & 1) ? -1 : 1;
+                        const za::U64 nbk = keyOf(nb.x, nb.y, nb.z);
+                        if (seen.find(nbk) != seen.end())
+                        {
+                            continue;
+                        }
+                        if (compiledAt(world, middleOf(nb)) == want)
+                        {
+                            seen.insert(nbk);
+                            q.pushBack(nb);
+                        }
                     }
                 }
-                if (foundStart)
+                if (overflow || q.empty())
                 {
-                    break;
-                }
-            }
-            if (!foundStart)
-            {
-                continue;
-            }
-            ankerl::unordered_dense::set<za::U64> seen;
-            za::Vector<glm::ivec3>                q;
-            seen.insert(keyOf(start.x, start.y, start.z));
-            q.pushBack(start);
-            bool overflow = false;
-            for (za::SizeT qi = 0; qi < q.size(); ++qi)
-            {
-                if (static_cast<int>(q.size()) > maxPoolCells)
-                {
-                    overflow = true;
-                    break;
-                }
-                const glm::ivec3 c = q[qi];
-                for (int n = 0; n < 6; ++n)
-                {
-                    glm::ivec3 d = c;
-                    d[n >> 1] += (n & 1) ? -1 : 1;
-                    const za::U64 dk = keyOf(d.x, d.y, d.z);
-                    if (seen.find(dk) != seen.end())
+                    for (const glm::ivec3& c : q)
                     {
-                        continue;
+                        cellToPool.emplace(keyOf(c.x, c.y, c.z), -1);
                     }
-                    if (compiledAt(world, middleOf(d)) == base.contents)
-                    {
-                        seen.insert(dk);
-                        q.pushBack(d);
-                    }
+                    return -1;
                 }
-            }
-            if (!overflow && !q.empty())
-            {
-                pi.finite = true;
-                pi.cells  = ZA_MOVE(q);
+                const int idx = static_cast<int>(pools.size());
+                PoolInfo  pi;
+                pi.baseSrc = baseSrc;
+                pi.finite  = true;
+                pi.cells   = ZA_MOVE(q);
                 for (const glm::ivec3& c : pi.cells)
                 {
-                    j.promotedPool.insert(keyOf(c.x, c.y, c.z));
+                    const za::U64 ck = keyOf(c.x, c.y, c.z);
+                    cellToPool.emplace(ck, idx);
+                    j.promotedPool.insert(ck);
                     j.promoLo = glm::min(j.promoLo, glm::dvec3{c} * cell);
                     j.promoHi = glm::max(j.promoHi, (glm::dvec3{c} + 1.0) * cell);
                 }
+                pools.pushBack(ZA_MOVE(pi));
+                return idx;
             }
-        }
+            return -1;
+        };
 
-        // First handle all finite promoted pools via exact layer-by-layer volume redistribution.
         za::Vector<AirSeed> infiniteSeeds;
         for (const AirSeed& as : allAirSeeds)
         {
-            if (!pools[as.src].finite)
+            const int pid = poolForBreach(as.breach, as.src);
+            if (pid < 0)
             {
                 infiniteSeeds.pushBack(as);
+            }
+            else
+            {
+                PoolInfo& pi  = pools[static_cast<za::SizeT>(pid)];
+                pi.minBreachZ = za::min(pi.minBreachZ, as.c.z);
+                pi.maxCapZ    = za::max(pi.maxCapZ, as.capZ);
+                pi.airSeeds.pushBack(as.c);
+            }
+        }
+        for (const CarvedGroup& cg : carvedGroups)
+        {
+            const int pid = poolForBreach(cg.breach, cg.src);
+            if (pid < 0)
+            {
+                continue;
+            }
+            PoolInfo& pi = pools[static_cast<za::SizeT>(pid)];
+            const int capZ = static_cast<int>(za::floor((j.sources[static_cast<za::SizeT>(cg.src)].level - below) / cell));
+            pi.maxCapZ = za::max(pi.maxCapZ, capZ);
+            for (const glm::ivec3& c : cg.cells)
+            {
+                pi.minBreachZ = za::min(pi.minBreachZ, c.z);
+                pi.carvedCells.pushBack(c);
             }
         }
         // Build unified finite-volume basins from promoted BSP pools + Toolgun liquid injections.
@@ -1495,29 +1515,27 @@ void solve(Job& j)
             bool                   isInjection = false;
             bool                   merged      = false;
             int                    injectIdx   = -1;
-            za::Vector<int>        sourceIds;
+            za::Vector<glm::ivec3> carvedCells;
             za::Vector<glm::ivec3> seeds;
             za::Vector<glm::ivec3> trapped;
             za::Vector<glm::ivec3> filledCells;
             za::Vector<Drop>       drops;
         };
         za::Vector<Basin> basins;
-        for (auto& pkv : pools)
+        for (PoolInfo& pi : pools)
         {
-            const int baseSrc = pkv.first;
-            PoolInfo& pi      = pkv.second;
             if (!pi.finite)
             {
                 continue;
             }
-            const Source& base = j.sources[static_cast<za::SizeT>(baseSrc)];
+            const Source& base = j.sources[static_cast<za::SizeT>(pi.baseSrc)];
             Basin         b;
-            b.contents   = base.contents;
-            b.baseSrc    = baseSrc;
-            b.minBreachZ = pi.minBreachZ;
-            b.maxCapZ    = pi.maxCapZ;
-            b.origLevel  = base.level;
-            b.sourceIds.pushBack(baseSrc);
+            b.contents    = base.contents;
+            b.baseSrc     = pi.baseSrc;
+            b.minBreachZ  = pi.minBreachZ;
+            b.maxCapZ     = pi.maxCapZ;
+            b.origLevel   = base.level;
+            b.carvedCells = ZA_MOVE(pi.carvedCells);
             for (const glm::ivec3& c : pi.cells)
             {
                 if (c.z < pi.minBreachZ)
@@ -1533,19 +1551,13 @@ void solve(Job& j)
                     }
                 }
             }
-            for (const AirSeed& as : allAirSeeds)
+            for (const glm::ivec3& c : pi.airSeeds)
             {
-                if (as.src == baseSrc)
-                {
-                    b.seeds.pushBack(as.c);
-                }
+                b.seeds.pushBack(c);
             }
-            for (const auto& kv : j.cells)
+            for (const glm::ivec3& c : b.carvedCells)
             {
-                if (!kv.second.air && !kv.second.lid && static_cast<int>(kv.second.source) == baseSrc)
-                {
-                    b.seeds.pushBack(cellAt(kv.first));
-                }
+                b.seeds.pushBack(c);
             }
             basins.pushBack(ZA_MOVE(b));
         }
@@ -1858,9 +1870,9 @@ void solve(Job& j)
                         bd.maxCapZ    = za::max(bd.maxCapZ, bs.maxCapZ);
                         bd.origLevel  = za::max(bd.origLevel, bs.origLevel);
                         bd.isInjection &= bs.isInjection;
-                        for (const int sid : bs.sourceIds)
+                        for (const glm::ivec3& cc : bs.carvedCells)
                         {
-                            bd.sourceIds.pushBack(sid);
+                            bd.carvedCells.pushBack(cc);
                         }
                         for (const glm::ivec3& s : bs.seeds)
                         {
@@ -2119,27 +2131,21 @@ void solve(Job& j)
                     j.hi         = glm::max(j.hi, (glm::dvec3{c} + 1.0) * cell);
                 }
             }
-            for (auto it = j.cells.begin(); it != j.cells.end();)
+            for (const glm::ivec3& cc : b.carvedCells)
             {
-                if (!it->second.air && !it->second.lid)
+                const auto it = j.cells.find(keyOf(cc.x, cc.y, cc.z));
+                if (it == j.cells.end() || it->second.air || it->second.lid)
                 {
-                    bool ours = false;
-                    for (const int sid : b.sourceIds)
-                    {
-                        ours |= static_cast<int>(it->second.source) == sid;
-                    }
-                    if (ours)
-                    {
-                        const glm::ivec3 c = cellAt(it->first);
-                        if (c.z * cell >= b.eqLevel)
-                        {
-                            it = j.cells.erase(it);
-                            continue;
-                        }
-                        it->second.source = static_cast<za::U16>(eqSrc);
-                    }
+                    continue;
                 }
-                ++it;
+                if (cc.z * cell >= b.eqLevel)
+                {
+                    j.cells.erase(it);
+                }
+                else
+                {
+                    it->second.source = static_cast<za::U16>(eqSrc);
+                }
             }
         }
 
@@ -2553,6 +2559,12 @@ void apply(Job& j)
             Rise& r = state.rises[static_cast<za::SizeT>(riseOf[s])];
             r.breach = breachCount[s] > 0 ? r.breach / static_cast<double>(breachCount[s]) : (state.lo + state.hi) * 0.5;
             r.breach.z = r.level;
+            r.duration = za::clamp(za::fabs(r.level - r.zStart) / 28.0, 1.0, 4.0);
+        }
+        if (drainRiseOf[s] >= 0)
+        {
+            Rise& r    = state.rises[static_cast<za::SizeT>(drainRiseOf[s])];
+            r.duration = za::clamp(za::fabs(r.level - r.zStart) / 28.0, 1.0, 4.0);
         }
     }
     if (state.world != j.world)
@@ -2581,13 +2593,30 @@ void apply(Job& j)
     state.cascades                        = ZA_MOVE(j.cascades);
     for (Cascade& c : state.cascades)
     {
-        const int  cKind   = c.source >= 0 && static_cast<za::SizeT>(c.source) < state.sources.size()
-                                 ? state.sources[static_cast<za::SizeT>(c.source)].contents
-                                 : CONTENTS_WATER;
-        const bool active  = c.source >= 0 && static_cast<za::SizeT>(c.source) < riseOf.size() &&
-                             (riseOf[static_cast<za::SizeT>(c.source)] >= 0 ||
-                              drainRiseOf[static_cast<za::SizeT>(c.source)] >= 0);
-        bool       matched = false;
+        const int  cKind  = c.source >= 0 && static_cast<za::SizeT>(c.source) < state.sources.size()
+                                ? state.sources[static_cast<za::SizeT>(c.source)].contents
+                                : CONTENTS_WATER;
+        const int  rIdx   = c.source >= 0 && static_cast<za::SizeT>(c.source) < riseOf.size()
+                                ? riseOf[static_cast<za::SizeT>(c.source)]
+                                : -1;
+        const int  dIdx   = c.source >= 0 && static_cast<za::SizeT>(c.source) < drainRiseOf.size()
+                                ? drainRiseOf[static_cast<za::SizeT>(c.source)]
+                                : -1;
+        const bool active = rIdx >= 0 || dIdx >= 0;
+        if (active)
+        {
+            double riseDur = riseSeconds;
+            if (rIdx >= 0)
+            {
+                riseDur = za::max(riseDur, state.rises[static_cast<za::SizeT>(rIdx)].duration);
+            }
+            if (dIdx >= 0)
+            {
+                riseDur = za::max(riseDur, state.rises[static_cast<za::SizeT>(dIdx)].duration);
+            }
+            c.duration = riseDur + 0.5;
+        }
+        bool matched = false;
         for (const Cascade& oc : oldCascades)
         {
             const int oKind = oc.source >= 0 && static_cast<za::SizeT>(oc.source) < oldSources.size()
@@ -2597,13 +2626,19 @@ void apply(Job& j)
             {
                 c.t0     = active ? now : oc.t0;
                 c.fxNext = active ? now : oc.fxNext;
-                matched  = true;
+                if (!active)
+                {
+                    c.duration = oc.duration;
+                }
+                matched = true;
                 break;
             }
         }
         if (!matched)
         {
-            c.t0     = settle && !c.persistent ? now - c.duration - 1.0 : now;
+            // Only spawn a new waterfall when liquid actually moved in this basin (prevents phantom waterfalls
+            // when blasting new holes in already-depleted pools or dry wall sections).
+            c.t0     = (settle || !active) && !c.persistent ? now - c.duration - 1.0 : now;
             c.fxNext = now;
         }
     }
@@ -2737,7 +2772,9 @@ bool suppressedPoint(const glm::vec3& p)
     return state.promotedPool.find(keyOf(ci.x, ci.y, ci.z)) != state.promotedPool.end();
 }
 
-int contents(const float* p, int c)
+namespace
+{
+[[nodiscard]] int contentsImpl(const float* p, int c, bool settled)
 {
     if (state.cells.empty() && state.promotedPool.empty())
     {
@@ -2767,8 +2804,9 @@ int contents(const float* p, int c)
         {
             return CONTENTS_EMPTY; // promoted pool cell drained!
         }
-        const Rise& r = state.rises[own->second.rise];
-        return q.z < riseHeight(r, realtime) ? state.sources[own->second.source].contents : CONTENTS_EMPTY;
+        const double h = settled ? state.sources[own->second.source].level
+                                 : riseHeight(state.rises[own->second.rise], realtime);
+        return q.z < h ? state.sources[own->second.source].contents : CONTENTS_EMPTY;
     }
     if (state.cells.empty())
     {
@@ -2812,8 +2850,19 @@ int contents(const float* p, int c)
     {
         return c;
     }
-    const Rise& r = state.rises[hit->rise];
-    return q.z < riseHeight(r, realtime) ? state.sources[hit->source].contents : c;
+    const double h = settled ? state.sources[hit->source].level : riseHeight(state.rises[hit->rise], realtime);
+    return q.z < h ? state.sources[hit->source].contents : c;
+}
+} // namespace
+
+int contents(const float* p, int c)
+{
+    return contentsImpl(p, c, false);
+}
+
+int settledContents(const float* p, int c)
+{
+    return contentsImpl(p, c, true);
 }
 
 bool crossing(const qmodel_t*   world,
