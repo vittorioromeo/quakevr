@@ -230,7 +230,9 @@ bool drawnBoneImpl(int num, int b, glm::quat& rot, glm::vec3& pos);
 }
 namespace agarms
 {
+#ifndef QVR_NO_TESTS
 int oldWaysImpl();
+#endif
 bool drawnArmBoneImpl(int num, const qmodel_s* model, const ragdoll::Rig& rig, int bone, glm::quat& rot, glm::vec3& pos);
 bool reachErrImpl(int tag, float& missR, float& missL, float& second, glm::vec3* by);
 bool drawnHandFromHeadImpl(int num, int side, glm::vec3& out, int& frame);
@@ -383,31 +385,33 @@ void attachAll()
     h.hitreactDrawnHead          = hitreact::drawnHeadImpl;
     h.hitreactRagdollWeaponStep  = hitreact::ragdollWeaponStepImpl;
     h.rig2DrawnBone              = rig2::drawnBoneImpl;
-    h.agarmsOldWays              = agarms::oldWaysImpl;
-    h.agarmsDrawnArmBone         = agarms::drawnArmBoneImpl;
-    h.agarmsReachErr             = agarms::reachErrImpl;
-    h.agarmsDrawnHandFromHead    = agarms::drawnHandFromHeadImpl;
-    h.handsCurrent               = hands::currentImpl;
-    h.handposeWallPush           = handpose::wallPushImpl;
-    h.physicsviewScale           = physicsview::scaleImpl;
-    h.physicsviewHeldVertices    = physicsview::heldVerticesImpl;
-    h.physicsviewHead            = physicsview::headImpl;
-    h.adtankCrossLocalHose       = adtank::crossLocalHoseImpl;
-    h.agshotmeasureObserved      = agshotmeasure::observedImpl;
-    h.armrunRunningArms          = armrun::hosted::runningArmsImpl;
-    h.armrunArmsInTurn           = armrun::hosted::armsInTurnImpl;
-    h.armrunNoteSwish            = armrun::hosted::noteSwishImpl;
-    h.localeffectsConnected      = localeffects::connectedImpl;
-    h.localeffectsRevolver       = localeffects::revolverImpl;
-    h.localeffectsThrowAim       = localeffects::throwAimImpl;
-    h.localeffectsReleaseShift   = localeffects::releaseShiftImpl;
-    h.localeffectsAnimation      = localeffects::animationImpl;
-    h.localeffectsMapTouch       = localeffects::mapTouchImpl;
-    h.ragdollDrawnTugStretch     = ragdoll::drawnTugStretchImpl;
-    h.bloodstreamBladeWoundAge   = bloodstream::bladeWoundAgeImpl;
-    h.gadgetPanelBoardRead       = gadget::panelBoardReadImpl;
-    h.shockSurfaceDrawCount      = shock::surfaceDrawCountImpl;
-    h.walltorchFlameOnYou        = walltorch::flameOnYouImpl;
+#ifndef QVR_NO_TESTS
+    h.agarmsOldWays = agarms::oldWaysImpl;
+#endif
+    h.agarmsDrawnArmBone       = agarms::drawnArmBoneImpl;
+    h.agarmsReachErr           = agarms::reachErrImpl;
+    h.agarmsDrawnHandFromHead  = agarms::drawnHandFromHeadImpl;
+    h.handsCurrent             = hands::currentImpl;
+    h.handposeWallPush         = handpose::wallPushImpl;
+    h.physicsviewScale         = physicsview::scaleImpl;
+    h.physicsviewHeldVertices  = physicsview::heldVerticesImpl;
+    h.physicsviewHead          = physicsview::headImpl;
+    h.adtankCrossLocalHose     = adtank::crossLocalHoseImpl;
+    h.agshotmeasureObserved    = agshotmeasure::observedImpl;
+    h.armrunRunningArms        = armrun::hosted::runningArmsImpl;
+    h.armrunArmsInTurn         = armrun::hosted::armsInTurnImpl;
+    h.armrunNoteSwish          = armrun::hosted::noteSwishImpl;
+    h.localeffectsConnected    = localeffects::connectedImpl;
+    h.localeffectsRevolver     = localeffects::revolverImpl;
+    h.localeffectsThrowAim     = localeffects::throwAimImpl;
+    h.localeffectsReleaseShift = localeffects::releaseShiftImpl;
+    h.localeffectsAnimation    = localeffects::animationImpl;
+    h.localeffectsMapTouch     = localeffects::mapTouchImpl;
+    h.ragdollDrawnTugStretch   = ragdoll::drawnTugStretchImpl;
+    h.bloodstreamBladeWoundAge = bloodstream::bladeWoundAgeImpl;
+    h.gadgetPanelBoardRead     = gadget::panelBoardReadImpl;
+    h.shockSurfaceDrawCount    = shock::surfaceDrawCountImpl;
+    h.walltorchFlameOnYou      = walltorch::flameOnYouImpl;
     attach(h);
 }
 } // namespace clientview
