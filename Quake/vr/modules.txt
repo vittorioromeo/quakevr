@@ -302,7 +302,8 @@ shared process vr/vr_dwell
 shared process vr/vr_quoth
 shared stateless vr/vr_brushes_text vr/vr_carveislands vr/vr_datafile
 shared stateless vr/vr_strings
-shared replicated vr/vr_worldcells_test
+server authoritative vr/vr_worldcells_test
+shared replicated vr/vr_worldcells_sample vr/vr_geomod_index
 server authoritative vr/vr_box3d_hands vr/vr_box3d_mesh
 client local vr/vr_avatar_lieback vr/vr_avatar_roll vr/vr_avatar_situp
 server authoritative vr/vr_avatar_probe_server

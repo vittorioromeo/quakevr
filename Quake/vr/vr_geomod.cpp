@@ -42,6 +42,7 @@
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_geomod.hpp"
+#include "vr_geomod_index.hpp"
 #include "vr_worldcells.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_geomod_water.hpp"
@@ -49,6 +50,7 @@
 
 namespace qvr::geomod
 {
+using detail::carveIndex;
 namespace
 {
 
@@ -58,12 +60,9 @@ constexpr za::U8 breakable = 0, bedrock = 1, skyKind = 2;
 // This map's carve (the server's world: emptied with it).
 struct State
 {
-    za::Vector<glm::dvec3> boxes;    // lo, hi pairs
-    za::Vector<za::U8>     kind;     // [world brush]: breakable, bedrock, skyKind; empty: not classified yet
-    za::Vector<int>        promoted; // the world brushes promoted (by any box)
-    int                    bedrockCount = 0, skyCount = 0;
-    double                 classifyMs = 0.0;
-    unsigned               version    = 1; // the renderer's upload (vr_geomod_draw.cpp)
+    za::Vector<za::U8> kind; // [world brush]: breakable, bedrock, skyKind; empty: not classified yet
+    int                bedrockCount = 0, skyCount = 0;
+    double             classifyMs = 0.0;
     // geomodprotect: the zones the carves keep to (protectedZones: made on the main thread, read by promote's pool),
     // for the world and the settings they were made with; the surface layer's depth.
     za::Vector<ProtectZone> zones;
@@ -111,9 +110,9 @@ void reset()
 {
     cancelStaged(); // (a crater's promote under way: its job joined, its hidden pieces dropped)
     dropClassify(); // (the pool's classification of the world going: joined first)
-    state.boxes.clear();
+    carveIndex.boxes.clear();
     state.kind.clear();
-    state.promoted.clear();
+    carveIndex.promoted.clear();
     state.bedrockCount = state.skyCount = 0;
     state.classifyMs                    = 0.0;
     state.zones.clear();
@@ -126,7 +125,7 @@ void reset()
     state.brushSub.clear();
     state.worldCount = 0;
     state.owned.clear();
-    ++state.version;
+    ++carveIndex.version;
     hull::clearCarved(); // (the collision's carve emptied too: it needs no world, which may be gone)
     cells::clear(cells::boxIndex());
     cellBoxes = 0;
@@ -1168,13 +1167,13 @@ void lessEarlierBoxes(const brushes::Brush& b, const char* tex, za::Vector<brush
         return;
     }
     za::Vector<brushes::Brush> next;
-    for (za::SizeT k = 0; k + 1 < state.boxes.size(); k += 2)
+    for (za::SizeT k = 0; k + 1 < carveIndex.boxes.size(); k += 2)
     {
-        if (!overlaps(plo, phi, state.boxes[k], state.boxes[k + 1]))
+        if (!overlaps(plo, phi, carveIndex.boxes[k], carveIndex.boxes[k + 1]))
         {
             continue;
         }
-        const za::Vector<deform::FacetPlane> facets = boxFacets(state.boxes[k], state.boxes[k + 1]);
+        const za::Vector<deform::FacetPlane> facets = boxFacets(carveIndex.boxes[k], carveIndex.boxes[k + 1]);
         next.clear();
         for (const brushes::Brush& part : out)
         {
@@ -1274,9 +1273,9 @@ void syncBoxCells()
 {
     cells::ensureGrid();
     cells::DynIndex& d  = cells::boxIndex();
-    const int        n  = static_cast<int>(state.boxes.size() / 2);
-    const auto       lo = [](int i) { return glm::vec3{state.boxes[static_cast<za::SizeT>(i) * 2]}; };
-    const auto       hi = [](int i) { return glm::vec3{state.boxes[static_cast<za::SizeT>(i) * 2 + 1]}; };
+    const int        n  = static_cast<int>(carveIndex.boxes.size() / 2);
+    const auto       lo = [](int i) { return glm::vec3{carveIndex.boxes[static_cast<za::SizeT>(i) * 2]}; };
+    const auto       hi = [](int i) { return glm::vec3{carveIndex.boxes[static_cast<za::SizeT>(i) * 2 + 1]}; };
     if (cellBoxes >= 0 && n == cellBoxes + 1 && d.world == cells::grid().world)
     {
         cells::place(d, n, lo(n - 1), hi(n - 1));
@@ -1297,9 +1296,9 @@ void syncBoxCells()
 // The collision's view of the carve: every promoted brush less every box.
 void syncHull()
 {
-    hull::setCarved(state.promoted, state.boxes);
+    hull::setCarved(carveIndex.promoted, carveIndex.boxes);
     syncBoxCells();
-    ++state.version;
+    ++carveIndex.version;
 }
 
 void addPromoted(int i)
@@ -1308,14 +1307,14 @@ void addPromoted(int i)
     {
         return; // (a ghost's brush: its entity is never solid, nothing to carve out of its collision)
     }
-    for (const int p : state.promoted)
+    for (const int p : carveIndex.promoted)
     {
         if (p == i)
         {
             return;
         }
     }
-    state.promoted.pushBack(i);
+    carveIndex.promoted.pushBack(i);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1753,7 +1752,6 @@ jobs::Site promoteSite{"geomod promote"}; // seat-shared: a parallelFor site (vr
 // a frame, then shown with the box applied at once.
 struct Staged
 {
-    bool                                   on{false};
     glm::dvec3                             lo{0.0}, hi{0.0};
     za::Vector<int>                        met;
     za::Vector<za::Vector<brushes::Brush>> each; // [met]: its pieces (the job's)
@@ -1808,7 +1806,7 @@ bool stage(const glm::dvec3& lo, const glm::dvec3& hi)
     {
         return false;
     }
-    if (static_cast<int>(state.boxes.size() / 2) >= maxBoxes)
+    if (static_cast<int>(carveIndex.boxes.size() / 2) >= maxBoxes)
     {
         Con_Printf("geomod: not carved: the map holds %d carved boxes at most\n", maxBoxes);
         return false;
@@ -1816,12 +1814,12 @@ bool stage(const glm::dvec3& lo, const glm::dvec3& hi)
     const double t0 = Sys_DoubleTime();
     ensureClassified();
     (void)protectedZones(); // (geomodprotect: the zones made here, before the job; the pool reads them and the depth)
-    state.coreDepth = za::max(0.0, static_cast<double>(vr_geomod_protect_depth.value));
-    Staged& g       = staged;
-    g               = Staged{};
-    g.on            = true;
-    g.lo            = lo;
-    g.hi            = hi;
+    state.coreDepth    = za::max(0.0, static_cast<double>(vr_geomod_protect_depth.value));
+    Staged& g          = staged;
+    g                  = Staged{};
+    carveIndex.staging = true;
+    g.lo               = lo;
+    g.hi               = hi;
     refreshEntities(); // (geomodents: the static brush entities there now; the pool reads the list)
     brushesIn(lo, hi, g.met);
     nearScope(lo, hi);            // (the surfaces the pieces' faces are looked up on; until the pieces are taken)
@@ -1830,7 +1828,7 @@ bool stage(const glm::dvec3& lo, const glm::dvec3& hi)
     g.each.resize(g.met.size());
     g.rocks.resize(g.met.size(), 0);
     // The collision's carve after it: the promoted brushes with the met ones (addPromoted's order), the boxes with it.
-    za::Vector<int> promoted = state.promoted;
+    za::Vector<int> promoted = carveIndex.promoted;
     for (const int i : g.met)
     {
         bool has = !collides(i); // (addPromoted's rule: a ghost's brush is not in the collision's carve)
@@ -1843,7 +1841,7 @@ bool stage(const glm::dvec3& lo, const glm::dvec3& hi)
             promoted.pushBack(i);
         }
     }
-    za::Vector<glm::dvec3> boxes = state.boxes;
+    za::Vector<glm::dvec3> boxes = carveIndex.boxes;
     boxes.pushBack(lo);
     boxes.pushBack(hi);
     hull::postCarved(promoted, boxes);
@@ -1869,16 +1867,11 @@ bool stage(const glm::dvec3& lo, const glm::dvec3& hi)
     return true;
 }
 
-bool staging()
-{
-    return staged.on;
-}
-
 bool advance(double budgetMs, PromoteStats& st, bool& ok)
 {
     Staged& g = staged;
     ok        = false;
-    if (!g.on)
+    if (!carveIndex.staging)
     {
         return true;
     }
@@ -1954,8 +1947,8 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok)
             brushes::show(id);
         }
     }
-    state.boxes.pushBack(g.lo);
-    state.boxes.pushBack(g.hi);
+    carveIndex.boxes.pushBack(g.lo);
+    carveIndex.boxes.pushBack(g.hi);
     for (const int i : g.met)
     {
         addPromoted(i);
@@ -1974,17 +1967,18 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok)
     {
         st.core += isUncarvable(piece.group) && piece.group != bedrockGroup ? 1 : 0;
     }
-    st.ms     = g.ms + (Sys_DoubleTime() - t0) * 1000.0;
-    st.frames = g.frames + 1;
-    ok        = true;
-    g         = Staged{};
+    st.ms              = g.ms + (Sys_DoubleTime() - t0) * 1000.0;
+    st.frames          = g.frames + 1;
+    ok                 = true;
+    carveIndex.staging = false;
+    g                  = Staged{};
     return true;
 }
 
 void cancelStaged(bool removePieces)
 {
     Staged& g = staged;
-    if (!g.on)
+    if (!carveIndex.staging)
     {
         return;
     }
@@ -2000,7 +1994,8 @@ void cancelStaged(bool removePieces)
             (void)brushes::remove(id);
         }
     }
-    g = Staged{}; // (the posted carve is dropped by the next setCarved or clearCarved)
+    carveIndex.staging = false;
+    g                  = Staged{}; // (the posted carve is dropped by the next setCarved or clearCarved)
 }
 
 void protectProbe(const glm::dvec3& p)
@@ -2084,27 +2079,6 @@ bool promote(const glm::dvec3& lo, const glm::dvec3& hi, PromoteStats& st)
     return ok;
 }
 
-int boxCount()
-{
-    return static_cast<int>(state.boxes.size() / 2);
-}
-
-void box(int i, glm::vec3& lo, glm::vec3& hi)
-{
-    lo = glm::vec3{state.boxes[static_cast<za::SizeT>(i) * 2]};
-    hi = glm::vec3{state.boxes[static_cast<za::SizeT>(i) * 2 + 1]};
-}
-
-const za::Vector<glm::dvec3>& boxList()
-{
-    return state.boxes;
-}
-
-const za::Vector<int>& promotedList()
-{
-    return state.promoted;
-}
-
 void setBoxes(const za::Vector<glm::dvec3>& boxes)
 {
     cancelStaged(true);
@@ -2114,12 +2088,12 @@ void setBoxes(const za::Vector<glm::dvec3>& boxes)
     }
     ensureClassified();
     refreshEntities(); // (geomodents: the static brush entities' brushes the boxes met)
-    state.boxes = boxes;
-    state.promoted.clear();
-    for (za::SizeT k = 0; k + 1 < state.boxes.size(); k += 2)
+    carveIndex.boxes = boxes;
+    carveIndex.promoted.clear();
+    for (za::SizeT k = 0; k + 1 < carveIndex.boxes.size(); k += 2)
     {
         za::Vector<int> met;
-        brushesIn(state.boxes[k], state.boxes[k + 1], met);
+        brushesIn(carveIndex.boxes[k], carveIndex.boxes[k + 1], met);
         for (const int i : met)
         {
             addPromoted(i);
@@ -2127,11 +2101,6 @@ void setBoxes(const za::Vector<glm::dvec3>& boxes)
     }
     cellBoxes = -1; // (the cells' boxes all placed again: a list of the same length may hold others)
     syncHull();
-}
-
-unsigned version()
-{
-    return state.version;
 }
 
 bool skyIn(const glm::dvec3& lo, const glm::dvec3& hi)
@@ -2329,7 +2298,7 @@ void serverFrame()
                 (void)brushes::remove(id);
             }
             rec.merge(lo, hi);
-            ++state.version;
+            ++carveIndex.version;
             Con_DPrintf("geomod: entity %d (*%d) removed: its %d pieces with it\n", num, sub, static_cast<int>(ids.size()));
         }
         state.owned[k] = state.owned.back();
@@ -2365,10 +2334,10 @@ const char* saveLines(const char* prefix)
 {
     saveText.clear();
     saveText += prefix ? prefix : "";
-    for (za::SizeT k = 0; k + 1 < state.boxes.size(); k += 2)
+    for (za::SizeT k = 0; k + 1 < carveIndex.boxes.size(); k += 2)
     {
-        const glm::dvec3& lo = state.boxes[k];
-        const glm::dvec3& hi = state.boxes[k + 1];
+        const glm::dvec3& lo = carveIndex.boxes[k];
+        const glm::dvec3& hi = carveIndex.boxes[k + 1];
         saveText += va("// qvrgeo %.3f %.3f %.3f %.3f %.3f %.3f", lo.x, lo.y, lo.z, hi.x, hi.y, hi.z);
         for (const double d : {lo.x, lo.y, lo.z, hi.x, hi.y, hi.z}) // (and their bits: the box back exactly, xplatmath)
         {
