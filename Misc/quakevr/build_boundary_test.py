@@ -94,6 +94,7 @@ def main():
     check(client, trace + "auto hullQuery = &SV_HullPointContents;")
     check(client, trace + "auto liveTrace = &SV_Move;", "undeclared identifier 'SV_Move'")
     check(client, trace + "auto liveClip = &SV_ClipMoveToEntity;", "undeclared identifier 'SV_ClipMoveToEntity'")
+    check(client, '#include "vr_bot_pose.hpp"', "Bot poses belong to server simulation")
     check(client, '#include "vr_engine_server.hpp"', "Server engine functions are unavailable")
     player = '#include "vr_progs.hpp"\n'
     check("vr/vr_server.cpp", player + "auto lookup = &qvr::progs::loopbackPlayer;")

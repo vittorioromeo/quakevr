@@ -97,7 +97,7 @@
 #include "vr_engine_server.hpp"
 #include "vr_engine_sound.hpp"
 #include "vr_tunables_api.hpp"
-#include "vr_flatplay.hpp"
+#include "vr_bot_pose.hpp"
 #include "vr_physics.hpp"
 #include "vr_physsound.hpp"
 #include "vr_portals.hpp"

@@ -5509,7 +5509,6 @@ reviewed:Quake/vr/vr_flatmove.cpp|rungTest 1
 reviewed:Quake/vr/vr_flatmove.cpp|rungVerts 1
 reviewed:Quake/vr/vr_flatmove.cpp|waterLadderTest 1
 reviewed:Quake/vr/vr_flatmove_server.cpp|leanHitOff 1
-reviewed:Quake/vr/vr_flatplay.cpp|bot 1
 reviewed:Quake/vr/vr_flatplay.cpp|crouchTrace 1
 reviewed:Quake/vr/vr_flatplay.cpp|flickTest 1
 reviewed:Quake/vr/vr_flatplay.cpp|meleeProbe 1
