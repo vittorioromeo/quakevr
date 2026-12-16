@@ -337,6 +337,30 @@ void sweepNode(Sweep& s, int num, double p1f, double p2f, const glm::dvec3& p1, 
     sweepChild(s, num, side ^ 1, midf2, p2f, p1 + (p2 - p1) * frac2, p2);
 }
 
+// Whether a world-space point lies inside any carved box (for filtering uncarved hull-1 clip brushes at a breach).
+[[nodiscard]] bool carvedBoxesContain(const Carved& c, const glm::dvec3& p)
+{
+    const glm::vec3 q{p};
+    for (za::SizeT k = 0; k + 1 < c.blocks.size(); k += 2)
+    {
+        const glm::vec3* bl = &c.blocks[k];
+        if (q.x < bl[0].x || q.y < bl[0].y || q.z < bl[0].z || q.x > bl[1].x || q.y > bl[1].y || q.z > bl[1].z)
+        {
+            continue;
+        }
+        const za::SizeT end = za::min((k + 2) * boxBlock, c.boxes.size());
+        for (za::SizeT i = k * boxBlock; i + 1 < end; i += 2)
+        {
+            const glm::vec3* b = &c.boxes[i];
+            if (q.x >= b[0].x && q.y >= b[0].y && q.z >= b[0].z && q.x <= b[1].x && q.y <= b[1].y && q.z <= b[1].z)
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 // The clip brushes reaching into a leaf, each once a sweep. Kept out of sweepChild: inlined there, the loop made
 // every sweep through the tree twice as slow (MSVC), clip brushes or not.
 QVR_NOINLINE void clipLeafClips(Sweep& s, za::SizeT key)
@@ -347,7 +371,39 @@ QVR_NOINLINE void clipLeafClips(Sweep& s, za::SizeT key)
         if (s.b->clipStamp[c] != s.b->stamp)
         {
             s.b->clipStamp[c] = s.b->stamp;
+            if (!s.over)
+            {
+                clipToBrush(s, s.b->brushes[c]);
+                continue;
+            }
+            const double       prevFrac   = s.fraction;
+            const Plane* const prevPlane  = s.hitPlane;
+            const bool         prevStart  = s.startsolid;
+            const bool         prevGetout = s.getout;
             clipToBrush(s, s.b->brushes[c]);
+            if (s.startsolid && !prevStart)
+            {
+                if (carvedBoxesContain(*s.over, s.start) ||
+                    carvedBoxesContain(*s.over, s.start - glm::dvec3{0.0, 0.0, 24.0}))
+                {
+                    s.fraction   = prevFrac;
+                    s.hitPlane   = prevPlane;
+                    s.startsolid = prevStart;
+                    s.getout     = prevGetout;
+                }
+            }
+            else if (s.fraction < prevFrac && s.hitPlane)
+            {
+                const glm::dvec3 hitCenter = s.start + (s.end - s.start) * s.fraction;
+                const glm::dvec3 n{s.hitPlane->normal};
+                const double back = za::abs(n.x) * 16.0 + za::abs(n.y) * 16.0 + (n.z > 0.0 ? 24.0 : 32.0) * za::abs(n.z);
+                const glm::dvec3 contact = hitCenter - n * back;
+                if (carvedBoxesContain(*s.over, contact) || carvedBoxesContain(*s.over, hitCenter))
+                {
+                    s.fraction = prevFrac;
+                    s.hitPlane = prevPlane;
+                }
+            }
         }
     }
 }
@@ -442,7 +498,11 @@ bool boxInTree(const Brushes&    b,
                     b.clipStamp[c] = b.stamp;
                     if (boxInBrush(b, b.brushes[c], p, ext))
                     {
-                        return true;
+                        if (!over ||
+                            (!carvedBoxesContain(*over, p) && !carvedBoxesContain(*over, p - glm::dvec3{0.0, 0.0, 24.0})))
+                        {
+                            return true;
+                        }
                     }
                 }
             }
