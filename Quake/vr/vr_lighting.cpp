@@ -63,6 +63,7 @@
 #include "glquake.h"
 #include "host.h"
 #include "vr_engine_render.hpp"
+#include "vr_alias_caster.h"
 #include "vr_profile.h"
 #include "vr_gfx.hpp"
 #include "vr_glutil.hpp"
@@ -491,12 +492,6 @@ struct LayeredDraw
     glm::vec4 clip;
 };
 static_assert(sizeof(LayeredDraw) == 6 * 64 + 16);
-struct LayeredCaster
-{
-    entity_t*     e;
-    unsigned char bits; // its faces
-};
-
 // The alias renderer draws a run of casters of the same model and skin as one instanced batch: casters in that order
 // (the depth is the nearest whatever the order).
 bool castersInBatchOrder(const entity_t* a, const entity_t* b)
@@ -517,8 +512,7 @@ struct CasterScratch
     za::Vector<glm::mat4>       brushModels; // the brush casters' model matrices
     za::Vector<entity_t*>       faceCasters; // the alias casters drawn in this face (layered: in their faces)
     za::Vector<unsigned char>   posed;       // whether each alias caster is posed by bones
-    za::Vector<unsigned char>   faceBits;    // layered: each of faceCasters' faces (bit f: face f)
-    za::Vector<LayeredCaster>   layered;     // layered: the casters to sort by model (the alias renderer's batches)
+    za::Vector<alias_caster_t>  layered;     // layered: the casters to sort by model (the alias renderer's batches)
     za::Vector<entity_t*>       holey;       // layered: the holey-skinned casters, drawn a face at a time
     za::Vector<unsigned char>   holeyBits;   // their faces
     za::Vector<LayeredDraw>     draws;       // layered: the world's and the brush casters' draws
@@ -526,7 +520,7 @@ struct CasterScratch
     za::Vector<IndirectCommand> commands;    // and commands
     auto                        members()
     {
-        return qvr::mem::list(brushModels, faceCasters, posed, faceBits, layered, holey, holeyBits, draws, entries, commands);
+        return qvr::mem::list(brushModels, faceCasters, posed, layered, holey, holeyBits, draws, entries, commands);
     }
 };
 mem::Scratch<CasterScratch> casterScratch{"shadow casters"};
@@ -1017,29 +1011,19 @@ void drawLayered(const glm::vec3&  light,
             }
             else
             {
-                cs.layered.pushBack({e, static_cast<unsigned char>(bits)});
+                cs.layered.pushBack({e, static_cast<unsigned char>(bits), cs.posed[i]});
             }
         }
         // By model and skin: the alias renderer draws a run of the same model and skin as one batch (the depth is the
         // nearest whatever the order).
-        za::quickSort(cs.layered.begin(), cs.layered.end(), [](const LayeredCaster& a, const LayeredCaster& b) {
+        za::quickSort(cs.layered.begin(), cs.layered.end(), [](const alias_caster_t& a, const alias_caster_t& b) {
             return castersInBatchOrder(a.e, b.e);
         });
-        cs.faceCasters.clear();
-        cs.faceBits.clear();
-        for (const LayeredCaster& c : cs.layered)
-        {
-            cs.faceCasters.pushBack(c.e);
-            cs.faceBits.pushBack(c.bits);
-        }
         profile::end();
-        if (!cs.faceCasters.empty())
+        if (!cs.layered.empty())
         {
             QVR_TRACY_CALL("shadow alias layered draw",
-                           R_DrawAliasModelsDepthLayered(cs.faceCasters.data(),
-                                                         cs.faceBits.data(),
-                                                         static_cast<int>(cs.faceCasters.size()),
-                                                         &vps[0][0][0]));
+                           R_DrawAliasModelsDepthLayered(cs.layered.data(), static_cast<int>(cs.layered.size()), &vps[0][0][0]));
         }
         // The holey ones a face at a time (glViewport sets every viewport: after the layered draws).
         for (int face = 0; face < numViews && !cs.holey.empty(); face++)
