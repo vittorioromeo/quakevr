@@ -453,13 +453,20 @@ Returns true if the box is completely outside the frustum
 */
 qboolean R_CullBox (vec3_t emins, vec3_t emaxs)
 {
+	// QVR BEGIN: layered shadow selection can test a face without replacing the view frustum.
+	return R_CullBoxPlanes (frustum, emins, emaxs);
+}
+
+qboolean R_CullBoxPlanes (const mplane_t *planes, vec3_t emins, vec3_t emaxs)
+{
 	int i;
-	mplane_t *p;
+	const mplane_t *p;
+	// QVR END
 	byte signbits;
 	float vec[3];
 	for (i = 0;i < 4;i++)
 	{
-		p = frustum + i;
+		p = planes + i; // QVR: explicit face
 		signbits = p->signbits;
 		vec[0] = ((signbits & 1) ? emins : emaxs)[0];
 		vec[1] = ((signbits & 2) ? emins : emaxs)[1];

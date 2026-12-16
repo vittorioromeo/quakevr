@@ -378,11 +378,3 @@ static unsigned char R_AliasFacesOf (unsigned char faces, const vec3_t mins, con
 	}
 	return out;
 }
-
-static int R_AliasFaceCount (unsigned faces)
-{
-	int n = 0;
-	for (; faces; faces &= faces - 1u)
-		n++;
-	return n;
-}

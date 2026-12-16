@@ -796,7 +796,8 @@ bool viewHasCasters(const glm::vec3&                 light,
                     float                            size,
                     bool                             brushes,
                     bool                             aliases,
-                    const za::Vector<unsigned char>& posed)
+                    const za::Vector<unsigned char>& posed,
+                    const mplane_t*                  facePlanes = nullptr)
 {
     if (brushes && !brushCasters.empty())
     {
@@ -807,7 +808,11 @@ bool viewHasCasters(const glm::vec3&                 light,
         return false;
     }
     mplane_t planes[4];
-    viewFrustum(light, view, size, planes);
+    if (!facePlanes)
+    {
+        viewFrustum(light, view, size, planes);
+        facePlanes = planes;
+    }
     for (za::SizeT i = 0; i < aliasCasters.size(); i++)
     {
         const entity_t* e = aliasCasters[i];
@@ -822,17 +827,7 @@ bool viewHasCasters(const glm::vec3&                 light,
         {
             r = viewEntityReach(e);
         }
-        const glm::vec3 c{e->origin[0], e->origin[1], e->origin[2]};
-        bool            inside = true;
-        for (const mplane_t& p : planes)
-        {
-            if (p.normal[0] * c.x + p.normal[1] * c.y + p.normal[2] * c.z - p.dist < -r)
-            {
-                inside = false;
-                break;
-            }
-        }
-        if (inside)
+        if (sphereInView(facePlanes, e->origin, r))
         {
             return true;
         }
@@ -892,7 +887,7 @@ void drawLayered(const glm::vec3&  light,
                                 static_cast<float>(static_cast<int>(size)),
                                 static_cast<float>(static_cast<int>(size)));
         facesDrawn++;
-        if (faceMask && viewHasCasters(light, view, size, brushes, aliases, cs.posed))
+        if (faceMask && viewHasCasters(light, view, size, brushes, aliases, cs.posed, planes[face]))
         {
             *faceMask |= 1u << face;
         }
@@ -982,35 +977,29 @@ void drawLayered(const glm::vec3&  light,
     if (aliases && !aliasCasters.empty())
     {
         QVR_PROFILE("shadow alias draw");
-        mplane_t savedFrustum[4];
-        ZA_MEMCPY(savedFrustum, frustum, sizeof(savedFrustum));
         profile::begin("shadow caster faces", false); // which faces each caster reaches
         cs.layered.clear();
         cs.holey.clear();
         cs.holeyBits.clear();
         for (za::SizeT i = 0; i < aliasCasters.size(); i++)
         {
-            entity_t*   e     = aliasCasters[i];
-            const bool  view  = VR_IsViewEntity(e);
-            const float reach = view ? viewEntityReach(e) : 0.f;
-            unsigned    bits  = cs.posed[i] ? visible : 0u;
-            // A face at a time: in the face's casters by the sphere (the view entities) or R_CullModelForEntity, then
-            // culled by the alias renderer's own R_CullModelForEntity (its bounds once here, R_CullBox each face).
-            vec3_t mins, maxs;
+            entity_t* e    = aliasCasters[i];
+            unsigned  bits = visible;
+            // Posed casters are culled later against their animated bounds.
             if (!cs.posed[i])
             {
+                bits              = 0;
+                const bool  view  = VR_IsViewEntity(e);
+                const float reach = view ? viewEntityReach(e) : 0.f;
+                vec3_t      mins, maxs;
                 R_GetEntityBounds(e, mins, maxs);
-            }
-            for (int face = 0; face < numViews && !cs.posed[i]; face++)
-            {
-                if (!(visible & (1u << face)))
+                for (int face = 0; face < numViews; face++)
                 {
-                    continue;
-                }
-                ZA_MEMCPY(frustum, planes[face], sizeof(planes[face]));
-                if ((!view || sphereInView(frustum, e->origin, reach)) && !R_CullBox(mins, maxs))
-                {
-                    bits |= 1u << face;
+                    if ((visible & (1u << face)) && (!view || sphereInView(planes[face], e->origin, reach)) &&
+                        !R_CullBoxPlanes(planes[face], mins, maxs))
+                    {
+                        bits |= 1u << face;
+                    }
                 }
             }
             if (!bits)
@@ -1031,7 +1020,6 @@ void drawLayered(const glm::vec3&  light,
                 cs.layered.pushBack({e, static_cast<unsigned char>(bits)});
             }
         }
-        ZA_MEMCPY(frustum, savedFrustum, sizeof(savedFrustum));
         // By model and skin: the alias renderer draws a run of the same model and skin as one batch (the depth is the
         // nearest whatever the order).
         za::quickSort(cs.layered.begin(), cs.layered.end(), [](const LayeredCaster& a, const LayeredCaster& b) {
@@ -1071,6 +1059,8 @@ void drawLayered(const glm::vec3&  light,
             za::quickSort(cs.faceCasters.begin(), cs.faceCasters.end(), castersInBatchOrder); // (as a face at a time's)
             const ShadowView& view = views[face];
             glViewport(static_cast<int>(view.at.x), static_cast<int>(view.at.y), static_cast<int>(size), static_cast<int>(size));
+            mplane_t savedFrustum[4];
+            ZA_MEMCPY(savedFrustum, frustum, sizeof(savedFrustum));
             ZA_MEMCPY(frustum, planes[face], sizeof(planes[face]));
             float savedViewProj[16];
             ZA_MEMCPY(savedViewProj, r_matviewproj, sizeof(savedViewProj));
