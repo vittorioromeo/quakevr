@@ -36,9 +36,8 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
-#include "Zancle/Container/Array.hpp"
 #include "vr_api_host.h"
-#include "vr_api_content.h"
+#include "vr_client_metrics.hpp"
 
 
 namespace qvr::limits
@@ -46,19 +45,6 @@ namespace qvr::limits
 
 namespace
 {
-
-struct Hit
-{
-    const char* name;
-    const char* what;
-    int         count;
-};
-
-za::Array<Hit, QVR_LIMIT_COUNT> hits{{
-    {"MAX_TEMP_ENTITIES", "temporary entities (beams' segments, torch flames) not drawn", 0},
-    {"MAX_DLIGHTS", "dynamic lights taking over the first one", 0},
-    {"datagram", "frames whose farther entities were not sent (Packet overflow)", 0},
-}};
 
 // One row: its usage against its maximum; a usage at 80% or more of the maximum is highlighted.
 void row(const char* name, int used, int max, const char* note)
@@ -92,33 +78,19 @@ int staticSoundChannels()
                : 0; // 0 without sound
 }
 
-} // namespace
-
-void hit(int limit)
+struct ReportTime
 {
-    if (limit < 0 || limit >= QVR_LIMIT_COUNT)
-    {
-        return;
-    }
-    Hit& h = hits[static_cast<za::SizeT>(limit)];
-    if (h.count++ == 0)
-    {
-        Con_Printf(
-            "\x02"
-            "Limit reached: %s: %s (vr_limits)\n",
-            h.name,
-            h.what);
-    }
-}
-
-double lastTimeCommand = 0.0; // "vr_limits time"'s last (Sys_DoubleTime; 0: none)
+    double last{};
+};
+mem::ClientMetrics<ReportTime> reportTime;
+} // namespace
 
 void command_f()
 {
     // "vr_limits time": the time since the last one (a stress test's timing: vr_limits time; exec big.cfg; vr_limits time).
     if (Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "time"))
     {
-        double&      last = lastTimeCommand;
+        double&      last = reportTime.last;
         const double now  = Sys_DoubleTime();
         Con_Printf("vr_limits time: %.1f ms since the last\n", last > 0.0 ? (now - last) * 1000.0 : 0.0);
         last = now;
@@ -260,18 +232,7 @@ void command_f()
     row("decals", decals::liveCount(), static_cast<int>(vr_decal_max.value), "vr_decal_max; the oldest go first");
     row("particles", particles::liveCount(), particles::capacity(), "the rest not spawned");
 
-    Con_Printf(
-        "\x02"
-        "Overflows this session (were silent)\n");
-    for (const Hit& h : hits)
-    {
-        Con_Printf("%s%-22s %9d  %s\n", h.count ? "\x02" : "", h.name, h.count, h.what);
-    }
+    printHits();
 }
 
 } // namespace qvr::limits
-
-extern "C" void VR_LimitHit(int limit)
-{
-    qvr::limits::hit(limit);
-}

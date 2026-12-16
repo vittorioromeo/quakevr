@@ -12,8 +12,8 @@ struct ServerUsage
     int  strings{}, maxStrings{}, fields{}, globals{};
 };
 ServerUsage serverUsage();
-// A limit whose overflow used to be silent was reached (QVR_LIMIT_*, vr_api.h): counted, warned about once a session.
-void hit(int limit);
+// The process-wide counters include server datagram overflows even without a local client.
+void printHits();
 
 // vr_limits: every limit's usage against its maximum.
 void command_f();

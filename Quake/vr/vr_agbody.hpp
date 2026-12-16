@@ -56,7 +56,7 @@ struct Proxies
 // The model's proxies as its arms' solve last fitted them (null: none yet): what a tool draws, so it shows the
 // shape the solve uses (a fit asked with other shares would show another, and fit the model anew each time).
 [[nodiscard]] const Proxies* fitted(const qmodel_t* model);
-void resetModels(); // the models' proxies and the uppers forgotten (a rig file reloaded: rig2::latch)
+void resetModels(); // the models' proxies and the uppers forgotten (a rig file reloaded: rig2::resetGame)
 
 // The proxies now: each one's segment and turn (model space) on `posed` (rest -> now, a bone each; `kick` on top, or null).
 struct Posed

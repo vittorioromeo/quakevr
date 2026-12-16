@@ -2639,7 +2639,9 @@ extern "C" void VR_Init()
              bodycal::migrate,
              gfxpresets::firstStartForGpu,
              bodycal::endPreview,
-             agarmor::invalidateModels});
+             agarmor::invalidateModels,
+             ragdoll::resetViewModels,
+             VR_GLMapSpawned});
         brushes::attachMaterials(
             {[](const char* name) -> texture_s*
         {

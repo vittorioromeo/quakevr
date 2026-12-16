@@ -44,7 +44,6 @@
 #include "vr_engine_render.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_headaim.hpp"
-#include "vr_mem.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_render.hpp"
 #include "vr_rigdata.hpp"
@@ -239,19 +238,6 @@ BonesCache bonesCache;
 }
 
 } // namespace
-
-// ---- The latch's reset ----
-
-void resetGame()
-{
-    // What was made from the grunt's rig (the other one now): made again as it is next needed.
-    ragdoll::retireAuthored();
-    agarms::resetModels();
-    aglegs::resetModels();
-    agbody::resetModels();
-    mem::on(mem::ModelReload); // (the animation smoothing's per-model data: vr_animsmooth.cpp)
-    rigdata::newMap();         // (the Rig Studio's animations: each rig's own files, read again)
-}
 
 // ---- The arms and legs laid on the authored rig ----
 
@@ -1709,3 +1695,10 @@ void motionTest_f()
 }
 
 } // namespace qvr::rig2
+
+void qvr::ragdoll::resetViewModels()
+{
+    agarms::resetModels();
+    aglegs::resetModels();
+    agbody::resetModels();
+}

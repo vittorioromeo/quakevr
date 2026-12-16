@@ -108,8 +108,8 @@ struct Rig
     za::Vector<VertWeights> weights;
 };
 
-// rig2::latch (a rig file reloaded): the rigs made from the authored rigs handed out no more (kept: ragdolls point to
-// them), made again from the files when next asked for.
+// rig2::resetGame (a rig file reloaded): the rigs made from the authored rigs handed out no more (kept: ragdolls point
+// to them), made again from the files when next asked for.
 void retireAuthored();
 
 // A body's own proportions on an authored rig (a dead player's: his arms and shoulders as his avatar is drawn;
@@ -216,6 +216,7 @@ struct NetPose
 };
 #ifdef QVR_CLIENT_TU
 void               attachLocalView();
+void               resetViewModels();
 void               unpublish(int num);
 [[nodiscard]] bool published(int num); // present in this client's view
 void               publishNet(int num, const NetPose& older, const NetPose& newer, double clock);

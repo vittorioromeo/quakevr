@@ -298,7 +298,7 @@ void printErr();
 bool reachErr(int tag, float& missR, float& missL, float& second, glm::vec3* by = nullptr);
 
 void registerCommands();
-// The models' skins and the entities' arms forgotten (a rig file reloaded: rig2::latch; made again as drawn).
+// The models' skins and the entities' arms forgotten (a rig file reloaded: rig2::resetGame; made again as drawn).
 void resetModels();
 // vr_armjitter_old (the arms' motion test's before: vr_meleeaudit.hpp, ROUND28 "meleesmooth"): the old ways kept for
 // its comparison, by bit: 1 the elbow's place from its samples' parabola alone, 2 the turn out of the torso by its
