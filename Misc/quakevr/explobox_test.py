@@ -77,7 +77,7 @@ def case_e5m1():
     side = "%.1f %.1f %.1f" % (mid[0], mid[1], hi[2] - 4)
     lift = "%.1f %.1f %.1f" % (mid[0] - 12, mid[1], hi[2] + 12)
     cmds = ["vr_campaign_select dopa", "wait30", "map e5m1", "wait60", "god", "notarget", "vr_physics_list func_explode",
-            "vr_physics_approach func_explode",
+            "vr_physics_approach func_explode feet",
             # taken: the hand on its top, gripped, raised 24 units
             "vr_physics_player near func_explode 180 40", "wait30", "vr_mock_hand_to main " + side, "wait10"]
     cmds += grip("main", True) + ["wait30", "vr_mock_hand_to main " + lift, "wait120", "vr_physics_list func_explode"]
@@ -104,6 +104,8 @@ def case_e5m1():
     m = re.search(r"vr_physics_approach: (\d+) func_explode .*?: (\d+) of 16 met it", out)
     T.check(m and int(m.group(2)) >= 4, "e5m1: the player's box meets box %s where it is drawn (%s of 16 ways)"
             % (m.group(1) if m else "?", m.group(2) if m else "none"))
+    T.check("vr_physics_approach: feet ray=1 overlap=1" in out,
+            "e5m1: climbing feet find the box top and detect its interior without an active VM")
     held = {n: (o, k) for n, c, o, k in b[1]}
     h = held.get(235)
     T.check(h and h[1] == "held" and h[0][2] - f[0][2] > 4 and abs(h[0][0] - (f[0][0] - 12)) < 6,
@@ -120,7 +122,8 @@ def case_e5m1():
 
 def case_ad():
     cmds = ["vr_campaign_native ad", "wait30", "map vrtesthall", "wait60", "god", "notarget",
-            "vr_physics_spawn misc_explobox 96", "wait60", "vr_physics_list props", "vr_physics_fling nearest 250",
+            "vr_physics_spawn misc_explobox 96", "wait60", "vr_physics_list props",
+            "vr_physics_approach misc_explobox feet", "vr_physics_fling nearest 250",
             "wait120", "vr_physics_list props", "vr_physics_player near misc_explobox 180 64", "wait20",
             "vr_physics_fire 1", "wait10", "vr_physics_fire 1", "wait10", "vr_physics_fire 1", "wait60",
             "vr_physics_list props"]
@@ -134,6 +137,8 @@ def case_ad():
     T.check(len(box) == 1 and box[0][2] == "prop", "ad: AD's model box is a Box3D prop (%s)" % box)
     if not box:
         return
+    T.check("vr_physics_approach: feet ray=1 overlap=1" in out,
+            "ad: climbing feet find the model box and its interior without an active VM")
     n0, o0, _ = box[0]
     after = [(o, k) for n, c, o, k in b[1] if n == n0]
     moved = after and ((after[0][0][0] - o0[0]) ** 2 + (after[0][0][1] - o0[1]) ** 2) ** 0.5

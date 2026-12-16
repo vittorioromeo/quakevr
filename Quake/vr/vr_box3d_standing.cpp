@@ -163,9 +163,14 @@ namespace box3d::detail
 // Whether prop `num` is a solid prop (an explosive box) with a body: what players stand on, shove and are let out of.
 [[nodiscard]] bool solidProp(int num)
 {
-    return num > svs.maxclients && num < static_cast<int>(world->slots.size()) && num < qcvm->num_edicts &&
-           world->slots[num].kind == Kind::Prop && B3_IS_NON_NULL(world->slots[num].body) && !EDICT_NUM(num)->free &&
-           static_cast<int>(EDICT_NUM(num)->v.solid) == SOLID_BBOX;
+    if (num <= svs.maxclients || num >= static_cast<int>(world->slots.size()))
+        return false;
+    const Slot& slot = world->slots[num];
+    if (slot.kind != Kind::Prop || B3_IS_NULL(slot.body))
+        return false;
+    // Avatar foothold rays also run during rendering, with no current VM or with the client's VM.
+    const edict_t* prop = qvr::progs::edictAt(num);
+    return prop && static_cast<int>(prop->v.solid) == SOLID_BBOX;
 }
 
 namespace
