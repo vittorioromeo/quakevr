@@ -12659,3 +12659,7 @@ The state gate now includes game code and expansions, with reviewed test fixture
 ### Shared performance recording and per-seat light samples (2026-12-16)
 - Shared recording accepts a frame snapshot from the client. Worker event producers use the same atomic recording flag. The light diagnostics address an explicit local seat and recordings total the local views.
 - Solo 220-frame CSV retained marks, save and e1m1 to e1m2 transition. Split 150-frame CSV recorded 0/3 lights with three in seat two only, then zero after clear. Fixed clock 2/2, dedicated 22/22, lockstep 20/20. Standalone source checks, boundary checks, desktop release with and without tests, no-PCH dedicated and Android builds passed.
+
+### Host commands without local client imports (2026-12-16)
+- Client registers connect, reconnect, demo and model preview commands and resolves the command seat. Optional synchronous local callbacks handle map/loading presentation, demo state, equipment, input and quit. Dedicated commands use server state without accessing client memory.
+- Guarded map transitions 254/254 (one, two, four and desk), save/load 30/30 flat and VR mock, campaign dedicated 19/19 and listen 18/18, dedicated 22/22 and seat matrix 10/10. Standalone compilation 576/576, boundary checks, no-PCH dedicated, desktop release with and without tests and Android passed. Diagnostic link without client object libraries dropped from 264 to 244 unresolved symbols, none from host_cmd.c.
