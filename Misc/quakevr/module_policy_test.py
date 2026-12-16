@@ -62,6 +62,8 @@ endif()
         check("server process vr/vr_probe", "Invalid replication policy")
         check("client replicated vr/vr_probe")
         check("server authoritative vr/vr_probe")
+        check("server interactive vr/vr_probe", "Only interactive test modules")
+        check("shared interactive vr/vr_probe", "Only interactive test modules")
         check("shared local vr/vr_probe", "Invalid replication policy")
         check("bridge replicated vr/vr_probe # exchanges snapshots", "Unknown module side")
         check("", "Declare side")
@@ -74,6 +76,31 @@ endif()
         check("client local vr/vr_probe vr/vr_probe", "Duplicate module")
         check("", "Expected client module", client="shared stateless")
         check("", "Expected server module", game="client local")
+        # Exercise both variants. A view-dependent fixture stays on its declared side
+        # in interactive builds and never enters a dedicated object library.
+        (root / "modules.txt").write_text("server interactive vr/vr_probe_test\n"
+                                         "client interactive vr/vr_probe_test_view\n"
+                                         "server authoritative vr/vr_logic_test\n", encoding="utf-8")
+        script.write_text(f"""cmake_minimum_required(VERSION 3.16)
+include("{classifier.as_posix()}")
+foreach(QVR_DEDICATED OFF ON)
+    qvr_classify("{root.as_posix()}/modules.txt" "/Quake/vr/vr_probe_test.cpp"
+                 "/Quake/vr/vr_probe_test_view.cpp" "/Quake/vr/vr_logic_test.cpp")
+    if(NOT "/Quake/vr/vr_logic_test.cpp" IN_LIST QVR_SERVER_SRC)
+        message(FATAL_ERROR "server tests must remain available")
+    endif()
+    if(QVR_DEDICATED)
+        list(LENGTH QVR_EXCLUDED_SRC count)
+        if(NOT count EQUAL 2 OR QVR_CLIENT_SRC OR "/Quake/vr/vr_probe_test.cpp" IN_LIST QVR_SERVER_SRC)
+            message(FATAL_ERROR "dedicated host compiled a view fixture")
+        endif()
+    elseif(NOT "/Quake/vr/vr_probe_test.cpp" IN_LIST QVR_SERVER_SRC OR
+           NOT "/Quake/vr/vr_probe_test_view.cpp" IN_LIST QVR_CLIENT_SRC OR QVR_EXCLUDED_SRC)
+        message(FATAL_ERROR "interactive test on wrong side")
+    endif()
+endforeach()
+""", encoding="utf-8")
+        subprocess.run([cmake, "-P", script], check=True)
         # A platform-specific source may be inactive in the current build.
         engine = root / "Quake"
         engine.mkdir()

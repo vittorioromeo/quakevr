@@ -105,6 +105,7 @@ enum class CostStep : za::U8
 };
 void costAdd(CostStep step, double ms);
 
-void registerCommands(); // vr_geomod_water (the stats and hash), vr_geomodwater_test (vr_geomodwater_test.cpp)
+void registerCommands();     // vr_geomod_water (the stats and hash)
+void registerTestCommands(); // vr_geomodwater_test (vr_geomodwater_test.cpp)
 
 } // namespace qvr::geomodwater

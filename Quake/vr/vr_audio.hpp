@@ -351,6 +351,7 @@ void outTest_f();
 
 // VR_Init (the commands), VR_Shutdown (Steam Audio's objects, the library).
 void init();
+void carveTest_f(); // vr_geomodaudio_test on an interactive host
 void shutdown();
 
 // The game-time render's WAV (vr_timescale_wav; the highlights log's sync marks): a new file from the next sample

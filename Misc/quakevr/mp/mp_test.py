@@ -1431,6 +1431,11 @@ def dedicated(s):
     srv.cmd("vr_prop_query_verify 0; vr_prop_query_test; vr_prop_query_verify")
     _, verify = srv.wait(r'"vr_prop_query_verify" is "', 10, since, "verification flag before sign-on")
     s.check("an empty-server query leaves verification disabled", '"0"' in verify.split(" is ")[1].split(" ")[0], verify.strip())
+    srv.cmd("vr_geomod_dump; vr_geomodx_dump")
+    _, world = srv.wait(r"geomod dump: boxes=\d+ world brushes=[1-9]\d*", 15, since, "world geometry before sign-on")
+    _, blasts = srv.wait(r"geomodx: \d+ carved, \d+ refused", 15, since, "carve statistics before sign-on")
+    s.check("empty server exposes geometry and carve diagnostics without a local view", True,
+            world.strip() + " " + blasts.strip())
     srv.cmd("vr_profile 1; vr_geomod_tex adoor01_2")
     _, mark = srv.wait(r"vr_geomod_tex: adoor01_2 ", 10, since, "a marked door material")
     s.check("the server loads material overrides without a renderer", "material wood (its mark)" in mark and "inside qvrinwood" in mark,

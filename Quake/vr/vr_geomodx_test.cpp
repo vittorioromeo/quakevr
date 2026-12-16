@@ -72,6 +72,7 @@
 #include "vr_testkit.hpp"
 #include "vr_trace_server.hpp"
 #include "vr_geomodx_test.hpp"
+#include "vr_geomod_diag.hpp"
 
 namespace qvr::geomodx
 {
@@ -2915,23 +2916,7 @@ QVR_DEBUG_CMD void test_f()
 
 void dump_f()
 {
-    const blastcarve::Stats& st = blastcarve::stats();
-    Con_Printf("geomodx: %d carved, %d refused; outcomes:", st.carved, st.refused);
-    for (int i = 0; i < static_cast<int>(blastcarve::Outcome::Count); ++i)
-    {
-        Con_Printf(" %s %d", blastcarve::outcomeName(static_cast<blastcarve::Outcome>(i)), st.outcomes[i]);
-    }
-    Con_Printf(
-        "; last: %d pieces, promote %.2f ms, cut %.2f ms; worst step %.2f ms; brushes %d of %d, boxes %d; "
-        "rubble %d live\n",
-        st.pieces,
-        st.promoteMs,
-        st.cutMs,
-        st.worstMs,
-        brushes::count(),
-        brushes::capacity(),
-        geomod::boxCount(),
-        rubble::liveCount());
+    geomod::dumpBlasts(rubble::liveCount());
     carveobs::printView();
 }
 

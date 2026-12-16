@@ -14,7 +14,7 @@
 #include <stddef.h>
 #include "vr_rigstudio_internal.hpp"
 #include "vr_meleeaudit.hpp"
-#include "vr_progs.hpp"
+#include "vr_rigstudio_scene.hpp"
 #include "vr_meleetell.hpp"
 #include "vr_testkit.hpp"
 #include "cvars/vr_cvars_misc_r.hpp"
@@ -23,8 +23,6 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "host.h"
 #include "thirdparty/imgui/imgui.h"
@@ -106,17 +104,6 @@ SwingTest stw; // seat-shared: the Rig Studio's test
     return ImVec2{v.x, v.y};
 }
 
-[[nodiscard]] edict_t* subjectEd()
-{
-    if (!sv.active || st.subject <= 0 || st.subject >= sv.qcvm.num_edicts)
-    {
-        return nullptr;
-    }
-    const progs::ServerVm vm; // (asked from the client frame too: the server's edicts)
-    edict_t*              e = EDICT_NUM(st.subject);
-    return e->free ? nullptr : e;
-}
-
 // The direction the Pose Studio Data's pose picks (-1: not a sword's, axe's or hammer's swing).
 [[nodiscard]] int pickedKind()
 {
@@ -145,7 +132,8 @@ struct Frame
 
 [[nodiscard]] bool frameOf(Frame& f)
 {
-    if (!subjectEd() || st.note.ent != st.subject || !mt::noted(st.subject, f.wc, f.scale, f.shift, f.dz, f.ride))
+    if (!scene::valid(st.subject) || st.note.ent != st.subject ||
+        !mt::noted(st.subject, f.wc, f.scale, f.shift, f.dz, f.ride))
     {
         return false;
     }
@@ -721,14 +709,6 @@ void swingKeysUi()
 // first made again past that entity number, the numbers under it taken by empty entities.
 namespace
 {
-void crowd(int upTo)
-{
-    const progs::ServerVm vm;
-    while (upTo < qcvm->max_edicts - 64 && NUM_FOR_EDICT(ED_Alloc()) < upTo)
-    {
-    }
-}
-
 void testSwing_f()
 {
     if (!st.open)
@@ -743,7 +723,7 @@ void testSwing_f()
     stw.past = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 0;
     if (stw.past > 0)
     {
-        crowd(stw.past);
+        scene::crowdForTest(stw.past);
         respawn();
     }
     Con_Printf("rigstudio swing: begun\n");

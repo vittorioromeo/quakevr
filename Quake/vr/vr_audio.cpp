@@ -2071,7 +2071,6 @@ void init()
     Cmd_AddCommand("vr_snd_mixcheck_test", mixCheckTest_f);
     Cmd_AddCommand("vr_snd_precache_test", precacheTest_f);
     Cmd_AddCommand("vr_snd_hold_test", holdTest_f);
-    Cmd_AddCommand("vr_geomodaudio_test", carveTest_f); // (geomodaudio: vr_audiocarve_test.cpp)
     makeInterpTable();
 }
 

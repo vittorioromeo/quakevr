@@ -376,7 +376,6 @@ void support_f()
 void registerCommands()
 {
     Cmd_AddCommand("vr_carve_support", support_f);
-    registerTestCommands();
 }
 
 } // namespace qvr::carvesupport

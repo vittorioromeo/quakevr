@@ -1,4 +1,5 @@
 #include "vr_rigstudio_scene.hpp"
+#include "vr_limits.hpp"
 #include "vr_rigstudio.hpp"
 #include "vr_progs.hpp"
 #include "vr_rigstudio_hosted.hpp"
@@ -187,6 +188,18 @@ constexpr float    subjectConeDeg = 32.f, textNear = 320.f;
 
 
 } // namespace
+// Exercise large subject IDs without handing the editor a VM or an edict.
+void crowdForTest(int upTo)
+{
+    const auto usage = limits::serverUsage();
+    if (!usage.active || upTo <= 0 || upTo >= usage.maxEdicts - 64)
+        return;
+    const progs::ServerVm vm;
+    while (NUM_FOR_EDICT(ED_Alloc()) < upTo)
+    {
+    }
+}
+
 bool valid(int subject)
 {
     if (!sv.active)

@@ -1120,7 +1120,6 @@ void info_f()
 void registerCommands()
 {
     Cmd_AddCommand("vr_brush_bake_world_info", info_f);
-    registerTestCommands();
 }
 
 } // namespace qvr::worldrelight
