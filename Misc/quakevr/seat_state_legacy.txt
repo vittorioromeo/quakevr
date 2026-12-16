@@ -142,13 +142,8 @@ Quake/gl_model.c|mod_namecache 1
 Quake/gl_model.c|mod_novis 1
 Quake/gl_model.c|mod_novis_capacity 1
 Quake/gl_model.c|mod_numknown 1
-Quake/gl_model.c|pheader 1
-Quake/gl_model.c|posenum 1
-Quake/gl_model.c|poseverts 1
 Quake/gl_model.c|r_notexture_mip 1
 Quake/gl_model.c|r_notexture_mip2 1
-Quake/gl_model.c|stverts 1
-Quake/gl_model.c|triangles 1
 Quake/gl_refrag.c|cl_efrags 1
 Quake/gl_refrag.c|r_emaxs 1
 Quake/gl_rlight.c|gl_lightclustertexture 1
@@ -766,7 +761,6 @@ Quake/vr/iw/console_mod_state.c|con_buttonargs 1
 Quake/vr/iw/console_mod_state.c|con_buttonlabels 1
 Quake/vr/iw/gl_fog_check.c|@cl 9
 Quake/vr/iw/gl_mesh_pools.c|@cl 1
-Quake/vr/iw/gl_model_surfhash.c|@cl 1
 Quake/vr/iw/gl_rlight_holdspoint.c|@cl 1
 Quake/vr/iw/gl_rmain_sceneviewport.c|@r_refdef 9
 Quake/vr/iw/gl_rmain_stereosingle.c|@cl_numvisedicts 2
@@ -4585,7 +4579,6 @@ reviewed:Quake/console.c|con_inputpress 1
 reviewed:Quake/console.c|con_lastprintredraw 1
 reviewed:Quake/console.c|con_seats 1
 reviewed:Quake/cvar.c|cvar_changes 1
-reviewed:Quake/gl_model.c|loadskinsource 1
 reviewed:Quake/gl_rmain.c|gl_framebufs_serial 1
 reviewed:Quake/gl_rmisc.c|write_staging 1
 reviewed:Quake/gl_screen.c|glheight 1
