@@ -970,6 +970,29 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
                 // (on along the way to that point: into a convex thing, as every crate and every piece of a door is)
                 const glm::vec3 at = to + (glm::distance(from, to) > 0.01f ? glm::normalize(to - from) : glm::vec3{0.f}) *
                                               inset;
+                // Capture the intended contact before the first physics step. The hand can
+                // legitimately touch two nearby fragments, or push one before gripping.
+                Con_Printf("geomoddoors: %s target %d at %.1f %.1f %.1f, reach %.1f %.1f %.1f, player z %.1f height %.1f speed %.1f\n",
+                           hand,
+                           NUM_FOR_EDICT(held),
+                           to.x,
+                           to.y,
+                           to.z,
+                           at.x,
+                           at.y,
+                           at.z,
+                           pl->v.origin[2],
+                           pl->v.maxs[2] - pl->v.mins[2],
+                           glm::length(geom::vec(pl->v.velocity)));
+                for (auto* piece : bitsOf(0).all)
+                {
+                    const float gap = held::surfaceDistance(piece, at);
+                    if (gap >= 0.f && gap <= 12.f)
+                        Con_Printf("geomoddoors: near reach %d surface %.2f speed %.1f\n",
+                                   NUM_FOR_EDICT(piece),
+                                   gap,
+                                   glm::length(geom::vec(piece->v.velocity)));
+                }
                 Con_Printf("geomoddoors: the %s hand reaches %.0f units from the chest\n",
                            hand,
                            static_cast<double>(glm::distance(at, chest)));

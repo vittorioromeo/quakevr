@@ -260,10 +260,6 @@ server -> client VR_MusicCampaignTrack
 server -> client VR_NoLiquidEffects
 server -> client VR_PerfEvent
 server -> client vr_perf_recording
-shared -> server ?carvedContents@hull@qvr@@YA_NAEBU?$vec@$02M$0A@@glm@@AEAH@Z
-shared -> server ?carvedReach@hull@qvr@@YA_NAEBU?$vec@$02M$0A@@glm@@0@Z
-shared -> server ?worldSolidPlanes@hull@qvr@@YA_NHAEAU?$vec@$02N$0A@@glm@@0AEAV?$Vector@U?$vec@$03N$0A@@glm@@@za@@@Z
-shared -> server VR_GeomodClipWorld
 interactive server -> client ??1Simulation@audio@qvr@@QEAA@XZ
 interactive server -> client ?angles@observation@climbrope@qvr@@YA?AU?$vec@$02M$0A@@glm@@XZ
 interactive server -> client ?appendBrushModel@audio@qvr@@YAXPEBUqmodel_s@@AEAUMesh@12@M@Z

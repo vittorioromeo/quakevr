@@ -2416,23 +2416,6 @@ void restoreAfterLoad()
 // ---------------------------------------------------------------------------------------------------------------------
 // Collision's bridge (vr_api_phys.h): world.c's world clip and SV_PointContents. Main thread.
 
-extern "C" int VR_GeomodClipWorld(const float* start, const float* mins, const float* maxs, const float* end, trace_t* trace, int rocket)
-{
-    using namespace qvr;
-    if (geomod::boxCount() == 0)
-    {
-        return 0;
-    }
-    const glm::vec3 s{start[0], start[1], start[2]}, e{end[0], end[1], end[2]};
-    const glm::vec3 mn{mins[0], mins[1], mins[2]}, mx{maxs[0], maxs[1], maxs[2]};
-    if (!hull::carvedReach(glm::min(s, e) + mn - 1.f, glm::max(s, e) + mx + 1.f))
-    {
-        return 0;
-    }
-    const bool clips = !rocket && (mx.x > mn.x || mx.y > mn.y || mx.z > mn.z);
-    return hull::carvedTrace(s, mn, mx, e, clips, *trace) ? 1 : 0;
-}
-
 // geomodents: a static brush entity's own clip (world.c's SV_ClipMoveToEntityQVR): a move reaching a carved box meets
 // its brushes less the boxes (its pieces there are runtime brushes of their own). 0: as compiled.
 extern "C" int VR_GeomodClipEntity(edict_t* ent, const float* start, const float* mins, const float* maxs, const float* end, trace_t* trace)

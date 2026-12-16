@@ -515,7 +515,7 @@ Quake/vr/vr_hitmodel.cpp|posedScratch Scratch Reusable hit model posed buffers, 
 Quake/vr/vr_hitreact.cpp|reacts Cache Reactions are indexed by entity number.
 Quake/vr/vr_hitreact_skin.cpp|clearCache Cache Clearance samples are derived from head geometry.
 Quake/vr/vr_hitreact_skin.cpp|clearScratch Scratch Reusable dazzle head clearance buffers, released at map change.
-Quake/vr/vr_hull.cpp|carved Cache The collision world shares carved hull data.
+Quake/vr/vr_hull_query.cpp|carved Cache The collision world shares carved hull data.
 Quake/vr/vr_hull.cpp|classCache Cache Monster classification is checked against the edict classname.
 Quake/vr/vr_imgcache.cpp|cache Cache Decoded image resources share one memory budget.
 Quake/vr/vr_kickcancel.cpp|kickCache Cache Per-model entries verify model name and vertex count.
@@ -577,7 +577,7 @@ Quake/vr/vr_wounds.cpp|woundsScratch Scratch Reusable wounds buffers, released a
 Quake/vr/vr_animsmooth.cpp|smoothDebug Cache Counters are shared across animation diagnostics on one map.
 Quake/vr/vr_animsmooth.cpp|smoothCache Cache Smooth rig data follows the models and game directory.
 Quake/vr/vr_box3d_api.cpp|gunShapes Cache Collision shape data belongs to the loaded model set.
-Quake/vr/vr_hull.cpp|built Cache Map brushes back the collision queries of every actor.
+Quake/vr/vr_hull_query.cpp|built Cache Map brushes back the collision queries of every actor.
 Quake/vr/vr_hull.cpp|tree Cache One spatial index serves the map.
 Quake/vr/vr_hull.cpp|monsterTrees Cache Monster hull indices are keyed by shape and map.
 Quake/vr/vr_hull.cpp|kept Cache The map cache retains collision data across level changes.
