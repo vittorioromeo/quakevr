@@ -12718,3 +12718,11 @@ Cache frees join the local mixer and release renderer textures only on interacti
 Dedicated CI now checks remaining native engine and game imports of client-only definitions, including C. A missing allowance for VR_Rig2Latch failed as intended in a scratch copy. Of 39 additional imports, 29 remain. The diagnostic link excluding all client objects reports 149 unresolved symbols, down from 159.
 
 Windows dev, both release checks, Android, dedicated, 597 standalone compilations and architecture checks passed. Model space 837, resets 42, tuning 39 and 15 stages, browser 11, lookup 9, campaign 19 and listen 18, dedicated 25, lockstep 20, seat matrices 10 and 9 passed. The flatscreen start foothold probe passed. Injected movement still reached server velocity on frame one, view position on frame two and mouse yaw reached client, server and view on frame one.
+
+### World contents and host diagnostics (2026-12-16)
+
+The current world's liquid and teleporter checks now live outside rendering. Compiled hull samples for worker navigation and door frames ignore mutable floods. The save/load test checks the same point as compiled rock and as live liquid. Water UI including split views 16/16, flood suite 21/21, multiplayer floods 10/10 and doors 27/27.
+
+Map and package crash context, rig reloads and engine limit counters now run without a view. Only interactive hosts notify the GL startup tracker and invalidate drawn arm, leg and body data. In-memory rig perturbation, reload and map change recovered the same 26-model hash 876601219b5b677e. Server animation 4/4, smoothing 9/9, AD rigs 65/65, two-seat arms 4/4, dedicated 25/25, rejoin 20/20, map checks 11/11.
+
+Windows, Android, both release checks, dedicated, 601 standalone compilations and architecture checks passed. Neither native engine server nor native shared object groups import client-only symbols. Dedicated still imports 119 VR and 25 additional game or mixed dependencies. The link excluding both client object groups still has 144 unresolved symbols.
