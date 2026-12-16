@@ -68,8 +68,8 @@ def run_pass(name, masks_in, skin):
 
 shipped = read(os.path.join(QVR, "humlook_masks.txt"))
 painted = set(int(l.split()[2]) for l in shipped.decode().splitlines() if l.startswith("paint progs/vrbody "))
-skin = next(k for k in range(16) if k not in painted and
-            os.path.exists(os.path.join(QVR, "progs", "vrbody_%02d_00.tga" % k)))
+skin = next(k for k in range(4) if k not in painted and
+            os.path.exists(os.path.join(QVR, "progs", "vrbody_%02d_00.png" % k)))
 print("humstudio_roundtrip: painting skin %d (his file paints skins %s)" % (skin, sorted(painted)))
 c1 = run_pass("shipped", shipped, skin)
 c2 = run_pass("painted", shipped + (PAINT % (skin, skin)).encode(), skin)

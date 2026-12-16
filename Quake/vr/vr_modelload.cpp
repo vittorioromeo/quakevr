@@ -647,8 +647,8 @@ static void Mod_MD5SkinNormalMap(
 /*
 ===============
 Mod_MD5SharedNormalMap -- the skin whose authored normal map (progs/<shader>_NN_00_norm or _bump) skin `skin` uses
-if it has none of its own: the nearest one before it that has one (the body's: skin 0's for the clothes, skin 4's for
-all the armours' 12), else skin 0's name (its made map then).
+if it has none of its own: the nearest one before it that has one (the body's: skin 0's for the clothes, skin 1's for
+all three armours), else skin 0's name (its made map then).
 ===============
 */
 static void Mod_MD5SharedNormalMap(const char* shader, int skin, char* out, za::SizeT size)

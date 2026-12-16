@@ -4,8 +4,7 @@
 #
 # The engine's names (gl_model.c): an alias model's skins read progs/<model>.mdl_<skin>_norm, else skin 0's (one map
 # serves every skin: they share the texture coordinates); an MD5 mesh's skin progs/<shader>_<NN>_00_norm, else the
-# nearest skin before it that has one (Mod_MD5SharedNormalMap): the body's skin 0 map serves its clothes (skins 0-3),
-# skin 4's the armoured torso (4-15).
+# nearest skin before it that has one (Mod_MD5SharedNormalMap): the body's skin 0 map serves its clothes and skin 1's serves all three armours.
 
 import os
 
@@ -65,7 +64,7 @@ def outputs(progs, target):
     if target == HAND:
         return [os.path.join(progs, "hand_rig_00_00_norm.png")]
     if target == BODY:
-        return [os.path.join(progs, "vrbody_00_00_norm.png"), os.path.join(progs, "vrbody_04_00_norm.png")]
+        return [os.path.join(progs, "vrbody_00_00_norm.png"), os.path.join(progs, "vrbody_01_00_norm.png")]
     return [os.path.join(progs, m + "_0_norm.png") for m in (target,) + SHARED.get(target, ())]
 
 
@@ -77,11 +76,11 @@ def hand_skin(progs):
 
 
 def body_skin(progs, index):
-    """The body's skin `index` (vrbody_NN_00.tga, as the author painted it) as RGB, or None."""
-    path = os.path.join(progs, "vrbody_%02d_00.tga" % index)
+    """The body's skin `index` (vrbody_NN_00.png, as the author painted it) as RGB, or None."""
+    path = os.path.join(progs, "vrbody_%02d_00.png" % index)
     if not os.path.exists(path):
         return None
-    paint = nb.read_tga(path)
+    paint = nb.read_png(path)[:, :, :3]
     size = normalbody.BODY_SKIN
     ys = np.minimum(paint.shape[0] - 1, ((np.arange(size) + 0.5) * paint.shape[0] / size).astype(int))
     xs = np.minimum(paint.shape[1] - 1, ((np.arange(size) + 0.5) * paint.shape[1] / size).astype(int))
@@ -145,7 +144,7 @@ def bake(progs, target, base=None, details=True):
         low = body_low(progs)
         a, b = outputs(progs, target)
         return {a: nb.to_rgba8(*normalbody.bake(low, BODY_SCALE, False, base, details, body_skin(progs, 0))),
-                b: nb.to_rgba8(*normalbody.bake(low, BODY_SCALE, True, base, details, body_skin(progs, 4)))}
+                b: nb.to_rgba8(*normalbody.bake(low, BODY_SCALE, True, base, details, body_skin(progs, 1)))}
     path = os.path.join(progs, target)
     low = nb.mdl_low(path)
     img, alpha = normaltiles.bake(low, nb.skin_rgb(low.model), normaltiles.recipe(target), base=base, details=details)

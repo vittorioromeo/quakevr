@@ -2901,9 +2901,8 @@ za::Vector<Item> pageTextureStudio()
                   "Body: Quake VR's body, its clothes' mask (the shirt and trousers dyed in each player's colour): Line Up "
                   "shows five, the first in your Player Effects Colour below, then red, blue, green, yellow; paint and "
                   "save its mask as the others'. Its colours have no table row (the Colour sliders do nothing)."),
-        slider("Player Body Skin", vr_humstudio_bodyskin, 0.f, 15.f, 1.f, "%.0f")
-            .help("vr_humstudio_bodyskin: the player body's skin lined up and painted (0 bare, 1-3 wounded, 4-7 green "
-                  "armour, 8-11 yellow, 12-15 red: Quake VR's body skins). Each skin has its own painted texels."),
+        slider("Player Body Skin", vr_humstudio_bodyskin, 0.f, 3.f, 1.f, "%.0f")
+            .help("Player body for painting: 0 bare, 1 green, 2 yellow, 3 red armour."),
         playerColourRow(), // (clothhue2: the Player Body lineup's first figure wears it, live)
         cycle("Weapon Category",
               vr_humstudio_cat,

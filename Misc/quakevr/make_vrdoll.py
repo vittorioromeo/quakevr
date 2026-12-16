@@ -5,7 +5,7 @@
 # For each build (vr_body_build 0..3: lean, athletic, brawny, feminine) it writes
 #   quakevr/progs/vrdoll<_build>.mdl      the build's body (its md5mesh's bind pose) as a .mdl, one frame, the feet at
 #                                         z = -24 (player.mdl's: the bottom of the player's box), facing +x; its skin the
-#                                         build's bare, unarmoured skin (vrbody_00_00.tga) in Quake's palette, a quarter of
+#                                         build's bare, unarmoured skin (vrbody_00_00.png) in Quake's palette, a quarter of
 #                                         its size. What the ragdoll code rigs and simulates (vr_ragdoll.cpp fromAuthored);
 #                                         drawn as itself only where the dead player's own body cannot be (vr_mp_body 0
 #                                         on a client of a server that made it, more than 8 bodies in sight)
@@ -111,25 +111,11 @@ def read_md5(path):
     return joints, verts, tris, weights
 
 
-def read_tga(path):
-    data = open(path, 'rb').read()
-    idlen, cmtype, itype = data[0], data[1], data[2]
-    w, h = struct.unpack_from('<HH', data, 12)
-    bpp, desc = data[16], data[17]
-    assert cmtype == 0 and itype == 2 and bpp in (24, 32), 'an uncompressed true-colour TGA'
-    step = bpp // 8
-    off = 18 + idlen
-    rows = []
-    for r in range(h):
-        row = data[off + r * w * step: off + (r + 1) * w * step]
-        rows.append([(row[i * step + 2], row[i * step + 1], row[i * step]) for i in range(w)])
-    if not desc & 0x20:
-        rows.reverse()  # (bottom-up stored: top row first here)
-    return w, h, rows
-
-
-def skin_of(tga_path, pal):
-    w, h, rows = read_tga(tga_path)
+def skin_of(path, pal):
+    from PIL import Image
+    img = Image.open(path).convert("RGB")
+    w, h = img.size
+    pixels = img.load()
     sw, sh = w // SKIN_DIV, h // SKIN_DIV
     cache = {}
     out = bytearray()
@@ -137,9 +123,8 @@ def skin_of(tga_path, pal):
         for x in range(sw):
             acc = [0, 0, 0]
             for dy in range(SKIN_DIV):
-                row = rows[y * SKIN_DIV + dy]
                 for dx in range(SKIN_DIV):
-                    c = row[x * SKIN_DIV + dx]
+                    c = pixels[x * SKIN_DIV + dx, y * SKIN_DIV + dy]
                     acc[0] += c[0]
                     acc[1] += c[1]
                     acc[2] += c[2]
@@ -254,7 +239,7 @@ def build(src, dst, pal, quiet):
                 normals[v][k] += n[k]
     normals = [norm(tuple(n)) if dot(n, n) > 1e-12 else (0.0, 0.0, 1.0) for n in normals]
 
-    sw, sh, skin = skin_of(os.path.join(PROGS, 'vrbody_00_00.tga'), pal)
+    sw, sh, skin = skin_of(os.path.join(PROGS, 'vrbody_00_00.png'), pal)
     sts = [(max(0, min(sw - 1, int(round(u * sw)))), max(0, min(sh - 1, int(round(v * sh))))) for (u, v, _, _) in verts]
     write_mdl(os.path.join(PROGS, dst + '.mdl'), positions, normals, sts, out_tris, skin, sw, sh, 'doll')
 

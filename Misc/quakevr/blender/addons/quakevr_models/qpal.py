@@ -1,6 +1,5 @@
-# qpal.py -- Quake's palette, colours to palette indices, and the body's .tga skins. Plain Python.
+# qpal.py -- Quake's palette, colours to palette indices. Plain Python.
 
-import struct
 
 # id's gfx/palette.lmp. Indices 224..255 are fullbright: they glow in the dark (the sights, screens, lights).
 PALETTE_HEX = (
@@ -68,56 +67,3 @@ class Quantizer:
             else:
                 out[i] = self.nearest(c, o is not None and o >= FULLBRIGHT)
         return out
-
-
-# ----------------------------------------------------------------------------
-# TGA (the body's skins: uncompressed true colour, 24 or 32 bits)
-
-
-class TgaError(Exception):
-    pass
-
-
-def read_tga(path):
-    """(header bytes, width, height, [(r, g, b)] rows top to bottom, alpha list or None, top_first)."""
-    with open(path, "rb") as f:
-        data = f.read()
-    if len(data) < 18:
-        raise TgaError("%s: too short for a TGA" % path)
-    idlen, cmap, itype = data[0], data[1], data[2]
-    w, h = struct.unpack_from("<HH", data, 12)
-    bpp, desc = data[16], data[17]
-    if itype != 2 or cmap != 0 or bpp not in (24, 32):
-        raise TgaError("%s: not an uncompressed 24- or 32-bit TGA (type %d, %d bits); save it uncompressed" %
-                       (path, itype, bpp))
-    off = 18 + idlen
-    n = bpp // 8
-    if len(data) < off + w * h * n:
-        raise TgaError("%s: the file ends early" % path)
-    top_first = bool(desc & 0x20)
-    rows = []
-    alpha = [] if n == 4 else None
-    for y in range(h):
-        src = y if top_first else h - 1 - y
-        o = off + src * w * n
-        for x in range(w):
-            b, g, r = data[o + x * n:o + x * n + 3]
-            rows.append((r, g, b))
-            if alpha is not None:
-                alpha.append(data[o + x * n + 3])
-    return data[:off], w, h, rows, alpha, top_first
-
-
-def write_tga(path, header, w, h, rgb, alpha=None, top_first=False):
-    """header: the original's first bytes (its type, size, bits and origin are kept), rgb rows top to bottom."""
-    n = header[16] // 8
-    out = bytearray(header)
-    for y in range(h):
-        src = y if top_first else h - 1 - y
-        for x in range(w):
-            r, g, b = rgb[src * w + x]
-            out += bytes((b, g, r))
-            if n == 4:
-                out.append(alpha[src * w + x] if alpha is not None else 255)
-    with open(path, "wb") as f:
-        f.write(out)

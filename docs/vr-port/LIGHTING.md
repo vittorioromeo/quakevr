@@ -423,7 +423,7 @@ light a surface almost straight on, where a tilt of θ only dims it by 1 − cos
 - **Authored maps** (`VR_LoadNormalMap`, vr_normalmaps.cpp): an alias skin looks for `progs/<model>.mdl_<skin>_norm` (DarkPlaces'
   names; a group's frames `_<skin>_<frame>`), then `_bump` (a height map: white high), then skin 0's (all skins share
   the texture coordinates); an MD5 mesh's skin `progs/<shader>_<ss>_<ff>_norm` / `_bump`, then the nearest earlier
-  skin's that has one (`Mod_MD5SharedNormalMap`: the body's armour skins 04-15 take `vrbody_04_00_norm`), then
+  skin's that has one (`Mod_MD5SharedNormalMap`: the body's armour skins 01-03 take `vrbody_01_00_norm`), then
   `progs/<shader>_00_00_*`. One file serves all the skins that use it with one texture (`TexMgr_LoadNormalMap` finds
   it by name among the model's). Any of Ironwail's image formats (tga, png, jpg, pcx, lmp). They work under Quake's 8-bit
   skin as under a full-colour replacement. They are marked `NORMALMAP_FILE`; the alias instance's `AO.z` carries the

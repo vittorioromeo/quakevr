@@ -5,8 +5,8 @@ without a restart:
 
 | Model | Files in `quakevr/progs` |
 |---|---|
-| The body (torso, head, arms, legs), in three builds (and the feminine one) | `vrbody_lean`, `vrbody` (athletic), `vrbody_brawny`, `vrbody_fem`: each a `.md5mesh` and a `.md5anim`; 16 skins shared by them, `vrbody_00_00.tga` .. `vrbody_15_00.tga`. Source: `Misc/quakevr/src_models/blend/vrbody/vrbody.blend` |
-| The jointed hand | `hand_rig.md5mesh`, `.md5anim`, its 4 skins `hand_rig_0N_00.lmp`, and the feminine hand `hand_rig_f` made from it. Source: `Misc/quakevr/src_models/blend/hand_rig/hand_rig.blend` ([HANDS_IN_BLENDER.md](HANDS_IN_BLENDER.md)) |
+| The body (torso, head, arms, legs), in three builds (and the feminine one) | `vrbody_lean`, `vrbody` (athletic), `vrbody_brawny`, `vrbody_fem`: each a `.md5mesh` and a `.md5anim`; four shared skins, `vrbody_00_00.png` .. `vrbody_03_00.png`. Source: `Misc/quakevr/src_models/blend/vrbody/vrbody.blend` |
+| The jointed hand | `hand_rig.md5mesh`, `.md5anim`, its skin `hand_rig_00_00.lmp`, and the feminine hand `hand_rig_f` made from it. Source: `Misc/quakevr/src_models/blend/hand_rig/hand_rig.blend` ([HANDS_IN_BLENDER.md](HANDS_IN_BLENDER.md)) |
 | The weapons | `v_*.mdl` (`v_shot.mdl`, `v_nail2.mdl`, `v_axe.mdl`...) |
 | The wrist gadget | `vrgadget.mdl` (the casing) and `vrgadget_strap.mdl` (a strap) |
 | The flashlight, the holster, the pauldrons, the spent shell, the ammo button... | every other `.mdl`: see [the table](#the-flashlight-and-the-other-models) |
@@ -281,7 +281,7 @@ Saved unedited, it writes the shipped files byte for byte. It holds the athletic
 builds as its shape keys (below) and the plain skin, `vrbody_00_00`, packed.
 
 The generator, make_vrbody.py, no longer writes what the .blend owns (`Misc/quakevr/generated.json`: the four builds'
-`.md5mesh`, `.md5anim` and `.mdl` stubs, the 16 skins): run, it leaves them as they are and says so. It still makes
+`.md5mesh`, `.md5anim` and `.mdl` stubs, the four skins): run, it leaves them as they are and says so. It still makes
 the bare-forearm meshes (`vrbody*_bare`, below) and `Quake/vr/vr_bodybare.inc`.
 
 (Made once by `blender -b --factory-startup --python Misc/quakevr/blend_build.py -- vrbody`, which imports the shipped
@@ -350,17 +350,18 @@ end fits it; it prints the wrist's colour and size the engine uses (`vr_view.cpp
 
 ### The skins
 
-The 16 skins are one per armour and damage state: skin `armour × 4 + damage`. Armour 0 is none, then green, yellow and
-red; damage 0 is clean, and 1..3 add scratches and blood. The three builds share them.
+All builds share four PNGs. Skin 00 is unarmoured, 01 green, 02 yellow and 03 red.
+Wounds are painted at runtime. The four skins share `vrbody_00_00_skinmask.tga`.
 
-- **Paint the plain skin (00).** The export writes it and carries your changes into the other 15: each keeps its
-  armour plates and wounds where they are, and takes your paint everywhere else. The option is **Into the Other
-  Skins**.
-- **To change an armour or a wound itself,** import with that skin chosen (for example `vrbody_06_00: yellow armour,
-  wounded`) and paint it. The export writes that skin alone.
+- **Paint the plain skin (00).** With **Into the Other Skins** enabled, the exporter copies changes to
+  matching pixels in each armour skin and preserves the plates.
+- **To edit one armour colour**, import that skin and paint it directly.
+- **To recolour green plates**, run `python Misc/quakevr/make_vrbody.py --armor-colors scratch/armor`.
+  It remaps ten shades on the torso where the green skin differs from the plain one. Review the yellow
+  and red PNGs before copying them into `quakevr/progs`, especially if you painted separate variants.
 - **Quake's palette:** the body's skins are painted in Quake's palette colours, like the rest of the game. The export
   puts every changed texel on the nearest palette colour (texels you didn't change keep their exact colour), and never
-  on a glowing one. Untick **Quake's Palette** to keep full colour: the game draws a `.tga` in full colour, but it
+  on a glowing one. Untick **Quake's Palette** to keep full colour: the game draws a `.png` in full colour, but it
   won't look like Quake.
 
 ### Export
@@ -368,7 +369,7 @@ red; damage 0 is clean, and 1..3 add scratches and blood. The three builds share
 Click **Export Body**, or **File > Export > Quake VR Body**. The path defaults to the file you imported. It writes:
 
 - the `.md5mesh` and the `.md5anim`;
-- with **Skin** ticked, the skin (and, from the plain skin, the other 15);
+- with **Skin** ticked, the skin (and, from the plain skin, the other three);
 - with **The Other Builds Too**, the other two builds' `.md5mesh` and `.md5anim`.
 
 The export keeps the joints exactly, and every vertex you didn't change with its own numbers: **an unedited body comes
@@ -473,7 +474,7 @@ The generators in `Misc/quakevr` make the shipped models:
 
 | Generator | Writes |
 |---|---|
-| `make_vrbody.py` | the three builds and the 16 skins |
+| `make_vrbody.py` | the three builds and the four skins |
 | `polish_weapons.py` (from `src_models/r21`), and the earlier `improve_weapons*.py`, `make_swords.py` | the weapons until 2026-11: **retired**, every weapon's source is a .blend ([section 9](#every-weapon-2026-11)) |
 | `gunlooks.py` (after `polish_weapons.py`: `--capture`, then it, then `bake_normals.py`) | the shotgun's and nailguns' skins and rivets, `g_shot0.mdl`, `g_nail.mdl`: **retired** likewise |
 | `make_gadget.py` | `vrgadget.mdl`, `vrgadget_strap.mdl` |
@@ -611,7 +612,7 @@ too coarse to carry. `Misc/quakevr/bake_normals.py` bakes them from the model fi
 | Model | Its map |
 |---|---|
 | A weapon, the gadget, the flashlight... | `<model>.mdl_0_norm.png` (all its skins) |
-| The body, all three builds | `vrbody_00_00_norm.png` (the clothes: skins 00-03), `vrbody_04_00_norm.png` (the armoured torso: 04-15) |
+| The body, all three builds | `vrbody_00_00_norm.png` (clothes, skin 00), `vrbody_01_00_norm.png` (the armoured torso, 01-03) |
 
 **What they carry:** the edges rounded, faceted tubes made round, the seams, rivets and stitches painted into the skins
 raised or grooved, wood grained; on the generated models what their generators paint on each material (the

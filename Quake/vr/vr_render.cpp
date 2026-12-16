@@ -1231,64 +1231,22 @@ extern "C" void VR_AliasLightModifier(const entity_t* e, float lightcolor[3])
 namespace
 {
 
-// The skin masks looked up so far (vr_skin_tone), per (model, kind, skin): the texture, or none (its file missing: not
-// searched for again). Cleared when any texture is freed (TexMgr_FreeCount: a map change, a model flush), since a kept
-// pointer may then name a freed or reused texture. The masks themselves are unowned: one copy for every body model
-// (the builds, bare or with bracers) using that skin, freed at a game change.
-struct SkinMaskEntry
-{
-    const qmodel_t* model{nullptr};
-    int             kind{0};
-    int             skin{0};
-    gltexture_t*    texture{nullptr}; // (null: the file is missing)
-};
+// All builds and armour colours share one tint mask. Cache misses as well as hits
+// until textures are freed (a model flush or a game change).
 struct SkinMaskCache
 {
-    unsigned int  frees{0};
-    int           count{0};
-    SkinMaskEntry entries[16]{};
+    unsigned int frees{};
+    gltexture_t* textures[2]{}; // hand, body
 };
 SkinMaskCache skinMasks;
-
-void skinMasksValidate()
-{
-    if (skinMasks.frees != TexMgr_FreeCount())
-    {
-        skinMasks.frees = TexMgr_FreeCount();
-        skinMasks.count = 0;
-    }
-    if (skinMasks.count > static_cast<int>(sizeof(skinMasks.entries) / sizeof(skinMasks.entries[0])) - 3)
-    {
-        skinMasks.count = 0; // (full: those in use, three at most, are looked up again)
-    }
-}
-
-// The entry for a model's skin mask (kind 1 a hand's, 2 the body's), or null when it is not looked up yet.
-[[nodiscard]] const SkinMaskEntry* skinMaskFind(const qmodel_t* model, int kind, int skin)
-{
-    for (int i = 0; i < skinMasks.count; i++)
-    {
-        const SkinMaskEntry& c = skinMasks.entries[i];
-        if (c.model == model && c.kind == kind && c.skin == skin)
-        {
-            return &c;
-        }
-    }
-    return nullptr;
-}
-
-[[nodiscard]] int skinMaskSkin(const entity_t* e, int kind)
-{
-    return CLAMP(0, e->skinnum, kind == 1 ? 3 : 15);
-}
 
 void gloveLayersUpdate(const entity_t* const* own, int count); // (below)
 
 // A skin mask's texture (kind 1 a hand's, 2 the body's), found by name or read from its file; null if it has none.
-[[nodiscard]] gltexture_t* skinMaskTexture(int kind, int skin)
+[[nodiscard]] gltexture_t* skinMaskTexture(int kind)
 {
     char path[MAX_QPATH];
-    q_snprintf(path, sizeof(path), "progs/%s_%02d_00_skinmask", kind == 1 ? "hand_rig" : "vrbody", skin);
+    q_snprintf(path, sizeof(path), "progs/%s_00_00_skinmask", kind == 1 ? "hand_rig" : "vrbody");
     gltexture_t* texture = TexMgr_FindTexture(nullptr, path);
     if (!texture)
     {
@@ -1318,7 +1276,6 @@ void gloveLayersUpdate(const entity_t* const* own, int count); // (below)
 
 // The masks are loaded before any alias batches hold pointers into the movable model cache. Drawing only
 // looks up a mask: Image_LoadImage/TexMgr_LoadImage may move that cache and must not run inside a draw loop.
-// Each (model, skin) is searched for once (a missing file too) until textures are freed.
 void VR_PrecacheSkinMasks()
 {
     entity_t* own[3]{};
@@ -1328,7 +1285,10 @@ void VR_PrecacheSkinMasks()
 
 void qvr::render::precacheSkinMasks(entity_t* const* ents, int count)
 {
-    skinMasksValidate();
+    if (skinMasks.frees != TexMgr_FreeCount())
+    {
+        skinMasks = SkinMaskCache{TexMgr_FreeCount()};
+    }
     for (int i = 0; i < count; i++)
     {
         entity_t* e = ents[i];
@@ -1341,12 +1301,15 @@ void qvr::render::precacheSkinMasks(entity_t* const* ents, int count)
         {
             continue;
         }
-        const int skin = skinMaskSkin(e, kind);
-        if (skinMaskFind(e->model, kind, skin))
+        auto& mask = skinMasks.textures[kind - 1];
+        if (!mask)
         {
-            continue;
+            mask = skinMaskTexture(kind);
+            if (!mask)
+            {
+                mask = blacktexture;
+            }
         }
-        skinMasks.entries[skinMasks.count++] = SkinMaskEntry{e->model, kind, skin, skinMaskTexture(kind, skin)};
     }
     gloveLayersUpdate(ents, count);
 }
@@ -1358,23 +1321,20 @@ gltexture_t* VR_AliasSkinMask(const entity_t* e)
     {
         return blacktexture;
     }
-    const SkinMaskEntry* c = skinMaskFind(e->model, kind, skinMaskSkin(e, kind));
-    return c && c->texture ? c->texture : blacktexture;
+    gltexture_t* mask = skinMasks.textures[kind - 1];
+    return mask ? mask : blacktexture;
 }
 
 namespace
 {
 
-// The gloves' painted leather (vr_glove_paint; make_glove_paint.py, docs/vr-port/GLOVES.md) per hand skin
-// (hand_rig_0N_00): progs/hand_rig_0N_00_glove (RGB the leather's detail, A its wear) and _glove_height (its relief),
-// else skin 0's. Looked up once (a missing file too) until a texture is freed; freed and read again from their files at
-// every map (worldGeneration) and on vr_gloves_reload, so edits show then. Unowned: one copy for every hand model.
+// All hands share the same glove paint and relief. Reload on map changes and vr_gloves_reload.
 struct GloveLayer
 {
     bool         looked{false};
     gltexture_t* paint{nullptr};  // (null: no painted layer: the shader's leather alone)
     gltexture_t* height{nullptr}; // its relief, made a normal map (gloveHeightToNormals; null: none: flat)
-    // Painted nails' mask (vr_nails; make_nail_mask.py): progs/hand_rig_0N_00_nails, else skin 0's; looked up only
+    // Painted nails' mask (vr_nails; make_nail_mask.py): progs/hand_rig_00_00_nails; looked up only
     // while vr_nails is on (nothing read or bound otherwise).
     bool         nailsLooked{false};
     gltexture_t* nails{nullptr};
@@ -1384,7 +1344,7 @@ struct GloveLayers
     unsigned int frees{0};
     int          world{-1};     // the map they were read for
     bool         reload{false}; // vr_gloves_reload
-    GloveLayer   skins[4]{};
+    GloveLayer   hand{};
     // The bare forearms' cuff (armseams2; make_glove_paint.py paint_cuff): progs/vrbody_cuff_glove and _glove_height,
     // painted on the cuff's rows of the body's skin from the same leather as the hand's palm (one for every body skin)
     GloveLayer cuff{};
@@ -1475,21 +1435,13 @@ void gloveHeightToNormals(byte* rgba, int width, int height, float texelsPerMm)
     return texture;
 }
 
-[[nodiscard]] gltexture_t* gloveTexture(int skin, const char* suffix)
+[[nodiscard]] gltexture_t* gloveTexture(const char* suffix)
 {
     const bool relief = !q_strcasecmp(suffix, "glove_height");
     const bool exact  = relief || !q_strcasecmp(suffix, "nails"); // (uncompressed: a normal map; the nails' soft edge)
-    for (const int s : {skin, 0})
-    {
-        char path[MAX_QPATH];
-        q_snprintf(path, sizeof(path), "progs/hand_rig_%02d_00_%s", s, suffix);
-        gltexture_t* texture = gloveTextureAt(path, relief, exact);
-        if (texture || s == 0)
-        {
-            return texture;
-        }
-    }
-    return nullptr;
+    char       path[MAX_QPATH];
+    q_snprintf(path, sizeof(path), "progs/hand_rig_00_00_%s", suffix);
+    return gloveTextureAt(path, relief, exact);
 }
 
 // Outside the draw loops (VR_PrecacheSkinMasks): the layers freed for a new map or a reload, looked up again when used.
@@ -1499,16 +1451,13 @@ void gloveLayersUpdate(const entity_t* const* own, int count)
     {
         gloveLayers.world  = worldGeneration();
         gloveLayers.reload = false;
-        for (int skin = 0; skin < 4; skin++) // (by name: a kept pointer may be stale by now)
+        for (const char* suffix : {"glove", "glove_height", "nails"})
         {
-            for (const char* suffix : {"glove", "glove_height", "nails"})
+            char path[MAX_QPATH];
+            q_snprintf(path, sizeof(path), "progs/hand_rig_00_00_%s", suffix);
+            if (gltexture_t* t = TexMgr_FindTexture(nullptr, path))
             {
-                char path[MAX_QPATH];
-                q_snprintf(path, sizeof(path), "progs/hand_rig_%02d_00_%s", skin, suffix);
-                if (gltexture_t* t = TexMgr_FindTexture(nullptr, path))
-                {
-                    TexMgr_FreeTexture(t); // (read again from its file when next used: edits show)
-                }
+                TexMgr_FreeTexture(t);
             }
         }
         for (const char* path : {cuffPaintPath, cuffHeightPath})
@@ -1518,20 +1467,14 @@ void gloveLayersUpdate(const entity_t* const* own, int count)
                 TexMgr_FreeTexture(t);
             }
         }
-        for (GloveLayer& l : gloveLayers.skins)
-        {
-            l = GloveLayer{};
-        }
+        gloveLayers.hand = GloveLayer{};
         gloveLayers.cuff = GloveLayer{};
     }
     if (gloveLayers.frees != TexMgr_FreeCount())
     {
         gloveLayers.frees = TexMgr_FreeCount();
-        for (GloveLayer& l : gloveLayers.skins)
-        {
-            l = GloveLayer{};
-        }
-        gloveLayers.cuff = GloveLayer{};
+        gloveLayers.hand  = GloveLayer{};
+        gloveLayers.cuff  = GloveLayer{};
     }
     for (int i = 0; i < count; i++)
     {
@@ -1551,17 +1494,17 @@ void gloveLayersUpdate(const entity_t* const* own, int count)
         {
             continue;
         }
-        GloveLayer& l = gloveLayers.skins[skinMaskSkin(e, 1)];
+        GloveLayer& l = gloveLayers.hand;
         if (!l.looked)
         {
             l.looked = true;
-            l.paint  = gloveTexture(skinMaskSkin(e, 1), "glove");
-            l.height = l.paint ? gloveTexture(skinMaskSkin(e, 1), "glove_height") : nullptr;
+            l.paint  = gloveTexture("glove");
+            l.height = l.paint ? gloveTexture("glove_height") : nullptr;
         }
         if (float nails[4]; !l.nailsLooked && view::nailLook(e, nails))
         {
             l.nailsLooked = true;
-            l.nails       = gloveTexture(skinMaskSkin(e, 1), "nails");
+            l.nails       = gloveTexture("nails");
         }
     }
     gloveLayers.frees = TexMgr_FreeCount(); // (what was loaded above freed nothing)
@@ -1574,7 +1517,7 @@ void gloveLayersUpdate(const entity_t* const* own, int count)
     {
         return nullptr;
     }
-    const GloveLayer& l = gloveLayers.skins[skinMaskSkin(e, 1)];
+    const GloveLayer& l = gloveLayers.hand;
     return l.looked && l.paint ? &l : nullptr;
 }
 
@@ -1600,15 +1543,15 @@ void gloveLayersUpdate(const entity_t* const* own, int count)
 void VR_PrewarmSkinMasks()
 {
     gloveLayersUpdate(nullptr, 0); // (the new map's reload: their old textures freed)
-    (void)skinMaskTexture(1, 0);
-    (void)skinMaskTexture(2, 0);
-    if (gloveTexture(0, "glove")) // (as gloveLayersUpdate looks them up)
+    (void)skinMaskTexture(1);
+    (void)skinMaskTexture(2);
+    if (gloveTexture("glove")) // (as gloveLayersUpdate looks them up)
     {
-        (void)gloveTexture(0, "glove_height");
+        (void)gloveTexture("glove_height");
     }
     if (vr_nails.value > 0.f)
     {
-        (void)gloveTexture(0, "nails");
+        (void)gloveTexture("nails");
     }
 }
 
@@ -1663,7 +1606,7 @@ gltexture_t* nailMask(const entity_t* e)
     {
         return nullptr;
     }
-    const GloveLayer& l = gloveLayers.skins[skinMaskSkin(e, 1)];
+    const GloveLayer& l = gloveLayers.hand;
     return l.nailsLooked ? l.nails : nullptr;
 }
 

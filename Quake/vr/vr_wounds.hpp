@@ -16,7 +16,7 @@
 //
 // Wetness dries in about 28 seconds (dripping while wet), from the waterline down; embers cool in a few seconds; blood
 // and char stay (on corpses for good). The player's own body and jointed hands take the wounds where the blow came
-// from, instead of the wound skins (the armour skins stay), and heal: blood and char fade as health comes back, and all
+// from, and heal: blood and char fade as health comes back, and all
 // of it goes on respawning. A new map starts clean, as does a loaded game (the masks are the client's only).
 //
 // Your body's fine mask is one a side (its arms and legs share their skin's texels, mirrored), and the blood on your
@@ -55,8 +55,6 @@ void burst(const float org[3], float size);
 // received painted, drying, cooling and healing, the drips.
 void frame();
 
-// Whether the player's body and hands show their wounds painted (vr_wounds) rather than the wound skins.
-[[nodiscard]] bool replacesSkins();
 
 // A new map, a disconnect, a game directory change: every mask freed (the texture kept).
 void clear();
@@ -91,12 +89,6 @@ bool handprintOn(int num, const glm::vec3& at, float radius, float strength);
 // prop it carries) where the palm is (`at`, `radius` units round), the weapon's going with it (dropped, holstered,
 // taken again). False: nothing held, or none painted.
 bool gripPrint(int hand, const glm::vec3& at, float radius, float strength);
-
-// The gore's bloody hands and washing (vr_gore_hands, vr_gore_wash*, vr_gore_reopen*; vr_wounds.cpp): with the wound
-// skins (vr_wounds 0), the damage skin the player's `part` (0 the off hand, 1 the main hand, 2 the body), drawn at
-// `origin` (null: unknown), shows for the damage skin `level`: none after a wash until the wounds re-open (or a new
-// hit), at least a bloody one while a gib's blood is on a hand.
-[[nodiscard]] int skinLevel(int part, int level, const float* origin);
 
 // The point on a model a blow at `org` going `dir` (unit) struck, as the wounds and dents place it: `tris` its
 // triangles as drawn (three corners each, the world), the front face the line through `org` meets nearest it, else the

@@ -180,10 +180,7 @@ void handsTest_f()
     const float amount = Cmd_Argc() > 2 ? static_cast<float>(atof(Cmd_Argv(2))) : za::max(0.25f, vr_gore_hands.value);
     if (!vr_wounds.value)
     {
-        skinParts[hand].gib = za::clamp(static_cast<int>(za::lround(amount * 2.f)), 1, 3);
-        Con_Printf("vr_gore_hands_test: the %s hand's skin %d (the wound skins)\n",
-                   hand ? "main" : "off",
-                   skinParts[hand].gib);
+        Con_Printf("vr_gore_hands_test: dynamic wounds disabled\n");
         return;
     }
     if (!ensureTexture())
@@ -345,15 +342,6 @@ void handsInfo_f()
                 Con_Printf("  %s: blood on %d texels (%.1f)\n", names[i], count[i], sum[i]);
             }
         }
-    }
-    else
-    {
-        Con_Printf("  wound skins: off hand %d, main hand %d (gib %d %d), body washed %s\n",
-                   skinParts[0].gib,
-                   skinParts[1].gib,
-                   skinParts[0].gibEnt,
-                   skinParts[1].gibEnt,
-                   skinParts[2].washed > -1e8 ? "yes" : "no");
     }
     // Your gear's blood (vr_gore_gear): held, lying about, kept for a hand.
     for (int i = 0; i < maskCount() && array; i++)

@@ -24,9 +24,7 @@ colour's brightness) or they vanish. `0`: smooth, with the shader's fine pebbled
 | `hand_rig_00_00_glove.png` | **RGB** the leather's detail, *multiplied* with the chosen colour: 128 grey leaves the colour as it is, darker darkens it (creases, grime), lighter lightens it (thread, scratches). A coloured texel shifts the hue (coloured thread). Paint in grey and every glove colour works. **A** the wear: 0 none, 255 worn through: the leather goes paler, greyer and matte there (a black glove's scuffs go grey, a brown one's tan). Knuckles, finger joints, fingertips. |
 | `hand_rig_00_00_glove_height.png` | Greyscale relief: 128 flat, lighter raised, darker sunk (seam grooves, wrinkles, stitches, grain); 0..255 spans 2.5 mm. Only its slope matters: the light picks out the edges. The engine makes it a normal map as it reads it (steepened twice, as the bracers' and pauldrons' baked relief is), so edit the heights, never a normal map. Optional: without it the layer is flat. |
 
-Every hand skin (the clean hand and the three bloodied ones, `hand_rig_00..03_00`) uses these. To give one of them
-its own, save a copy as `hand_rig_0N_00_glove.png` (and `_glove_height.png`); it is used for that skin instead.
-Without any `_glove` file the gloves draw the plain procedural leather as before.
+Both hand models share these files. Dynamic wounds appear over the glove paint.
 
 Keep the alpha channel when you save (PNG RGBA, not premultiplied; most editors show it as transparency: a worn
 texel looks *more opaque*). TGA and JPG load too (same name, other extension; PNG is found first).
@@ -71,10 +69,9 @@ fingernails in the colour you pick: `vr_nail_hue` (355), `_saturation` (0.85), `
 (0.32: a classic deep red) and `vr_nail_gloss` (0.6; 0 matte, 1 a glassy top coat). Full gloves cover them; fingerless
 gloves leave them showing. `vr_skin_tone` tints the skin round the nail, never the polish.
 
-The mask is `quakevr/progs/hand_rig_0N_00_nails.png` (one per hand skin, 1024 x 1024 like the glove paint, greyscale:
+The mask is `quakevr/progs/hand_rig_00_00_nails.png` (1024 x 1024 like the glove paint, greyscale:
 255 polish, 0 none, a ~0.3 mm soft edge). It covers each nail plate as `make_hand_rig.py` paints it: from the cuticle's
-curve (the middle nearest the knuckle) out to the free edge, its sides just inside the nail folds; the bloodied skins'
-static blood is cut out of theirs so the blood stays over the polish. Paint over it in any editor to change the shape
+curve (the middle nearest the knuckle) out to the free edge, its sides just inside the nail folds. Paint over it in any editor to change the shape
 (a missing skin's file falls back to skin 0's); **Reload Glove Paint** (`vr_gloves_reload`) or a map change reads it
 again. Regenerate with `py -3.13 Misc/quakevr/make_nail_mask.py [--preview scratch/nails_preview.png]` (guarded like
 the glove paint: it won't overwrite a hand-edited mask without `--force`).

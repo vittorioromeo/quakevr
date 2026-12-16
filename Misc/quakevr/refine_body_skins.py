@@ -9,7 +9,6 @@ bake_normals.py body afterwards; make_vrbody.py's guard protects this authored p
 """
 from pathlib import Path
 import shutil
-import struct
 import sys
 import numpy as np
 
@@ -58,15 +57,10 @@ def refine(paint):
         out[np.ix_(ys, xs)] = np.clip(np.rint(color), 0, 255).astype(np.uint8)
     return out
 
-def write_tga(path, rgb):
-    h, w = rgb.shape[:2]
-    header = struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, w, h, 24, 32)
-    path.write_bytes(header + rgb[..., ::-1].tobytes())
-
 def main():
     source = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent.parent / 'quakevr/progs'
     output = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE.parent.parent / 'quakevr/progs'
-    paths = [source / ('vrbody_%02d_00.tga' % i) for i in range(16)]
+    paths = [source / ('vrbody_%02d_00.tga' % i) for i in range(0, 16, 4)]
     paints = [nb.read_tga(str(p)) for p in paths]
     if any(p.shape[:2] != (256, 256) for p in paints):
         raise ValueError('Use the 256-square authored originals; do not refine already-refined paint')
@@ -78,9 +72,9 @@ def main():
             if not target.exists():
                 shutil.copy2(p, target)
         print('original authored paint preserved in', backup)
-    for p, paint in zip(paths, paints):
-        write_tga(output / p.name, refine(paint))
-    print('refined 16 authored skins to %dx%d; only skin/bracer RGB interpolated and detailed' % (SKIN_SIZE, SKIN_HEIGHT))
+    for n, paint in enumerate(paints):
+        nb.write_png(output / ("vrbody_%02d_00.png" % n), refine(paint))
+    print('refined 4 authored skins to %dx%d; only skin/bracer RGB interpolated and detailed' % (SKIN_SIZE, SKIN_HEIGHT))
 
 if __name__ == '__main__':
     main()

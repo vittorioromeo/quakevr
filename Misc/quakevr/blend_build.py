@@ -17,13 +17,13 @@ BLENDER = os.environ.get("BLENDER", r"C:\Program Files\Blender Foundation\Blende
 
 
 # The skinned md5 models (MODELS_IN_BLENDER.md, sections 3 and 5): the jointed hand (its .blend makes the feminine hand
-# from it on export, and its blood skins from the clean one) and the body (the athletic build, the other builds as its
-# shape keys; the 16 skins from the plain one). The files each .blend's export writes, and so owns.
+# from it on export) and the body (the athletic build, the other builds as its
+# shape keys; the four skins from the plain one). The files each .blend's export writes, and so owns.
 MD5 = {
     "hand_rig": ["hand_rig.md5mesh", "hand_rig.md5anim", "hand_rig.mdl", "hand_rig_f.md5mesh", "hand_rig_f.md5anim",
-                 "hand_rig_f.mdl"] + ["hand_rig_%02d_00.lmp" % d for d in range(4)],
+                 "hand_rig_f.mdl", "hand_rig_00_00.lmp"],
     "vrbody": ["vrbody%s.%s" % (b, e) for b in ("", "_lean", "_brawny", "_fem") for e in ("md5mesh", "md5anim", "mdl")]
-              + ["vrbody_%02d_00.tga" % n for n in range(16)],
+              + ["vrbody_%02d_00.png" % n for n in range(4)],
 }
 
 

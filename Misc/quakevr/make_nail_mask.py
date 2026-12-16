@@ -1,11 +1,10 @@
 """Make the painted nails' masks (vr_nails; docs/vr-port/GLOVES.md, "Painted nails") on the jointed hand's skin layout,
 twice the skin's resolution (1024 x 1024, 3 texels a mm, as the gloves' painted leather):
-  progs/hand_rig_0N_00_nails.png  greyscale, the polish's cover: 255 on each nail plate, 0 off it, a soft edge (~0.3 mm)
+  progs/hand_rig_00_00_nails.png  greyscale, the polish's cover: 255 on each nail plate, 0 off it, a soft edge (~0.3 mm)
                                   round it. It follows the plate as make_hand_rig.py paints it (the back of each
                                   finger's last segment): its proximal edge the cuticle's curve (the middle nearest the
                                   knuckle, the corners rounded), its sides just inside the nail's dark folds, out to the
-                                  free edge; nothing on the fingertip pads or the skin round the nail. Each bloodied skin's
-                                  static blood (hand_rig_01..03_00) is left out (the blood stays over the polish).
+                                  free edge; nothing on the fingertip pads or the skin round the nail.
 The shader (vr_glsl.h QVR_ALIAS_FS_LIGHT) tints the nail by the chosen colour inside it, keeping the hand's own
 shading, and adds the polish's gloss. Deterministic. Run with numpy and Pillow (py 3.13):
   py -3.13 Misc/quakevr/make_nail_mask.py [--preview scratch/nails_preview.png]
@@ -19,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import genguard
 import make_hand_rig as hand
-from make_skin_masks import grow, spread, lmp
+from make_skin_masks import spread, lmp
 from mdlpolish import palette
 
 PROGS = HERE.parent.parent / 'quakevr/progs'
@@ -36,7 +35,7 @@ SOFT_MM = 0.3  # the soft edge's half width
 
 
 def outputs():
-    return [PROGS / f'hand_rig_{n:02d}_00_nails.png' for n in range(4)]
+    return [PROGS / 'hand_rig_00_00_nails.png']
 
 
 def plate(rig, name, p, n):
@@ -85,16 +84,10 @@ def main():
         m = part == i + 1
         cover[m] = plate(rig, name, pos[m], norm[m])
     cover = np.clip(spread(cover, covered, 6), 0, 1)
-    clean = lmp(PROGS / 'hand_rig_00_00.lmp')
-    for n, out in enumerate(outputs()):
-        idx = lmp(PROGS / f'hand_rig_{n:02d}_00.lmp')
-        kept = ~grow(~(idx == clean))  # static blood (and a texel round it) left out
-        kept = np.repeat(np.repeat(kept, SCALE, 0), SCALE, 1)
-        mask = cover * kept
-        Image.fromarray(np.round(mask * 255).astype(np.uint8), 'L').save(out, optimize=True)
-        print(f'nails {n}: {(mask > 0.5).sum()} texels covered, {((mask > 0.02) & (mask < 0.98)).sum()} on the edge')
+    Image.fromarray(np.round(cover * 255).astype(np.uint8)).save(outputs()[0], optimize=True)
     guard.finish()
     if preview:
+        clean = lmp(PROGS / 'hand_rig_00_00.lmp')
         pal = palette()
         skin = pal[np.repeat(np.repeat(clean, SCALE, 0), SCALE, 1)] / 255.0
         red = np.array([1.0, 0.1, 0.15])

@@ -792,7 +792,7 @@ struct HandDraw
     glm::vec3       origin{0.f};  // the rig entity's place and angles (entity_t's)
     glm::vec3       angles{0.f};
     bool            mirrored{false}; // the off hand: the right hand's rig mirrored
-    int             skin{0};         // its skin (yours: a wound's blood level)
+    int             skin{0};         // model skin
     handrig::Pose*  pose{nullptr};   // its fingers' shifts, curls and thumb
     handrig::Posed* posed{nullptr};  // out: posed
     float*          bones{nullptr};  // out: the skinning matrices (handrig::data::numJoints * 12 floats)

@@ -415,7 +415,7 @@ void roundTripCmd()
     Con_Printf("classicroundtrip: %d settings, %d textures compared; last press: %s\n", cvarsSeen, texSeen, classic.line);
     t.check(!classicActive() && vr_classic_quake.value == 0.f, name, "Classic Quake off again");
     t.check(cvarsSeen > 1000 && cvarsDiffer == 0, name, "every setting as before");
-    t.check(relief, name, "the gloves' relief loaded (progs/hand_rig_0N_00_glove_height)");
+    t.check(relief, name, "the gloves' relief loaded (progs/hand_rig_00_00_glove_height)");
     t.check(texSeen > 10 && texDiffer == 0, name, "every texture read from a file as before (the gloves' relief too)");
     roundTrip.cvars.clear();
     roundTrip.textures.clear();

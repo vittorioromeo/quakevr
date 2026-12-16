@@ -80,7 +80,6 @@
 #include "vr_view.hpp"
 #include "vr_weaponfx.hpp"
 #include "vr_weapons.hpp"
-#include "vr_wounds.hpp"
 #include "vr_view_internal.hpp"
 #include "vr_tunable_type.hpp"
 #include "vr_seat.hpp"
@@ -148,8 +147,7 @@ namespace
 }
 } // namespace
 
-// How hurt the player is, 0..3 (vr_body_state): the body's and the hands' damage skins
-// (make_vrbody.py, make_bloody_hands.py).
+// Health band for body blood effects.
 [[nodiscard]] int damageLevel()
 {
     if (!vr_body_state.value)
@@ -2865,14 +2863,13 @@ void setupRigHand(int hand, const glm::vec3& pos, const glm::vec3& handRot, bool
         ve.ent.angles[2] = a.z;
         rh.rigToWorld    = motion * rh.rigToWorld;
     }
-    // Posed, skinned and placed as every player's jointed hand is (view::drawHand), where the solve put it; wounds
-    // painted instead (vr_wounds.cpp), or the wound skins washed and a gib's blood (wounds::skinLevel).
+    // Posed, skinned and placed as every player's jointed hand is (view::drawHand), where the solve put it.
     view::HandDraw hd;
     hd.shown    = !hide;
     hd.origin   = vec3Of(ve.ent.origin);
     hd.angles   = vec3Of(ve.ent.angles);
     hd.mirrored = mirrored;
-    hd.skin     = wounds::replacesSkins() ? 0 : wounds::skinLevel(hand, damageLevel(), ve.ent.origin);
+    hd.skin     = 0;
     hd.pose     = &rh.pose;
     hd.posed    = &rh.posed;
     hd.bones    = rh.skin.data();
