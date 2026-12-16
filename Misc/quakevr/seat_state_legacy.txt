@@ -1516,7 +1516,6 @@ Quake/vr/vr_box3d_internal.hpp|meshInputs 1
 Quake/vr/vr_box3d_internal.hpp|pendingMesh 1
 Quake/vr/vr_box3d_internal.hpp|scratch 1
 Quake/vr/vr_box3d_internal.hpp|serverPhysicsStart 1
-Quake/vr/vr_box3d_internal.hpp|shapeGeneration 1
 Quake/vr/vr_box3d_internal.hpp|stepTiming 1
 Quake/vr/vr_box3d_internal.hpp|toolRecords 1
 Quake/vr/vr_box3d_internal.hpp|world 1
@@ -1537,7 +1536,6 @@ Quake/vr/vr_box3d_props.cpp|@SV_Move 2
 Quake/vr/vr_box3d_props.cpp|@qcvm 21
 Quake/vr/vr_box3d_props.cpp|@sv 4
 Quake/vr/vr_box3d_props.cpp|poleLinesNow 1
-Quake/vr/vr_box3d_props.cpp|shapeInputs 1
 Quake/vr/vr_box3d_ragdoll.cpp|@qcvm 44
 Quake/vr/vr_box3d_ragdoll.cpp|@sv 7
 Quake/vr/vr_box3d_ragdoll.cpp|gunPrepPending 1
@@ -1607,7 +1605,7 @@ Quake/vr/vr_bttrails.cpp|strongest 1
 Quake/vr/vr_bttrails.cpp|trails 1
 Quake/vr/vr_builtins.cpp|@SV_Move 1
 Quake/vr/vr_builtins.cpp|@qcvm 24
-Quake/vr/vr_builtins.cpp|@sv 17
+Quake/vr/vr_builtins.cpp|@sv 16
 Quake/vr/vr_builtins.cpp|cvarPrefs 1
 Quake/vr/vr_builtins.cpp|forcegrabGridStats 1
 Quake/vr/vr_builtins.cpp|pullSearch 1
@@ -3346,11 +3344,6 @@ Quake/vr/vr_modelload.cpp|skinnormalmaps 1
 Quake/vr/vr_modelmetadata.cpp|cache 1
 Quake/vr/vr_modelmetadata.hpp|Category 1
 Quake/vr/vr_modelwatch.cpp|watch 1
-Quake/vr/vr_monsterdata.cpp|byName 1
-Quake/vr/vr_monsterdata.cpp|classnames 1
-Quake/vr/vr_monsterdata.cpp|defaults 1
-Quake/vr/vr_monsterdata.cpp|keyNames 1
-Quake/vr/vr_monsterdata.cpp|texts 1
 Quake/vr/vr_motion.cpp|@cl 12
 Quake/vr/vr_motion.cpp|@cls 2
 Quake/vr/vr_motion.cpp|@sv 63
@@ -3782,15 +3775,6 @@ Quake/vr/vr_progs_client.cpp|@cl_entities 1
 Quake/vr/vr_progs_client.cpp|@cls 2
 Quake/vr/vr_progs_client.cpp|@seat::at 1
 Quake/vr/vr_proneroll.cpp|@currentCtx 1
-Quake/vr/vr_props.cpp|generation 1
-Quake/vr/vr_props.cpp|keyDefaultValues 1
-Quake/vr/vr_props.cpp|modelSlotCache 1
-Quake/vr/vr_props.cpp|recentNames 1
-Quake/vr/vr_props.cpp|recentNamesNext 1
-Quake/vr/vr_props.cpp|serverWorldReset 1
-Quake/vr/vr_props.cpp|slotCache 1
-Quake/vr/vr_props.cpp|slotOwn 1
-Quake/vr/vr_props.cpp|slots 1
 Quake/vr/vr_propthink.cpp|@qcvm 2
 Quake/vr/vr_propthink.cpp|@sv 4
 Quake/vr/vr_pushfloat_test.cpp|@sv 3

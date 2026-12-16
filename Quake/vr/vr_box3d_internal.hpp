@@ -38,7 +38,6 @@
 #include "cvars/vr_cvars_box3d.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_ragdoll.hpp"
-#include "vr_monstervalues.hpp"
 #include "tunables/vr_tunables_ragdoll.hpp"
 #include "vr_mem.hpp"
 #include "vr_physsound.hpp"
@@ -1459,236 +1458,6 @@ void overlapShrunk(b3BodyId body, float sink, b3QueryFilter filter, b3OverlapRes
 void noteCorpseInside(int num, const Slot& s);
 void addCorpseShapes(edict_t* ent, int num, qmodel_t* model, Slot& s);
 
-// Its settings: the global ones (Gibs and Corpses > Ragdolls), each replaced for a monster class by its own when that
-// is not -1 (Ragdolls > Grunt: vr_ragdoll_army_*; > Knight: vr_ragdoll_knight_*). A row a class.
-enum class Tune : za::U8
-{
-    Start,
-    Mass,
-    Friction,
-    JointFriction,
-    JointStiffness,
-    Limits,
-    Damping,
-    Blast,
-    Inherit,
-    Count
-};
-
-struct RagdollClass
-{
-    const char* classname;
-    // The head its QC throws (ThrowHead): its prop's Mass -1 weighs what this class's head cut off its ragdoll does
-    // (headPropMass). The mummy's is the zombie's model, weighed as the zombie's.
-    const char*                                             head;
-    za::Array<cvar_t*, static_cast<za::SizeT>(Tune::Count)> own;
-};
-
-// The global values the classes' own fall back to (their values: the settings' and the tuning constants' alike).
-inline const za::Array<const float*, static_cast<za::SizeT>(Tune::Count)>
-    ragdollGlobals{&vr_ragdoll_start.value,
-                   &vr_ragdoll_mass.value,
-                   &vr_ragdoll_friction.value,
-                   &vr_ragdoll_joint_friction.value,
-                   &vr_ragdoll_joint_stiffness.value,
-                   &vr_ragdoll_limits.value,
-                   &vr_ragdoll_damping.value,
-                   &vr_ragdoll_blast.value,
-                   &vr_ragdoll_inherit.value};
-
-inline const RagdollClass ragdollClasses[] = {
-    {"monster_army",
-     "progs/h_guard.mdl",
-     {&vr_ragdoll_army_start,
-      &vr_ragdoll_army_mass,
-      &vr_ragdoll_army_friction,
-      &vr_ragdoll_army_joint_friction,
-      &vr_ragdoll_army_joint_stiffness,
-      &vr_ragdoll_army_limits,
-      &vr_ragdoll_army_damping,
-      &vr_ragdoll_army_blast,
-      &vr_ragdoll_army_inherit}},
-    {"monster_knight",
-     "progs/h_knight.mdl",
-     {&vr_ragdoll_knight_start,
-      &vr_ragdoll_knight_mass,
-      &vr_ragdoll_knight_friction,
-      &vr_ragdoll_knight_joint_friction,
-      &vr_ragdoll_knight_joint_stiffness,
-      &vr_ragdoll_knight_limits,
-      &vr_ragdoll_knight_damping,
-      &vr_ragdoll_knight_blast,
-      &vr_ragdoll_knight_inherit}},
-    {"monster_ogre",
-     "progs/h_ogre.mdl",
-     {&vr_ragdoll_ogre_start,
-      &vr_ragdoll_ogre_mass,
-      &vr_ragdoll_ogre_friction,
-      &vr_ragdoll_ogre_joint_friction,
-      &vr_ragdoll_ogre_joint_stiffness,
-      &vr_ragdoll_ogre_limits,
-      &vr_ragdoll_ogre_damping,
-      &vr_ragdoll_ogre_blast,
-      &vr_ragdoll_ogre_inherit}},
-    {"monster_ogre_marksman",
-     "progs/h_ogre.mdl",
-     {&vr_ragdoll_ogre_start,
-      &vr_ragdoll_ogre_mass,
-      &vr_ragdoll_ogre_friction,
-      &vr_ragdoll_ogre_joint_friction,
-      &vr_ragdoll_ogre_joint_stiffness,
-      &vr_ragdoll_ogre_limits,
-      &vr_ragdoll_ogre_damping,
-      &vr_ragdoll_ogre_blast,
-      &vr_ragdoll_ogre_inherit}},
-    {"monster_enforcer",
-     "progs/h_mega.mdl",
-     {&vr_ragdoll_enforcer_start,
-      &vr_ragdoll_enforcer_mass,
-      &vr_ragdoll_enforcer_friction,
-      &vr_ragdoll_enforcer_joint_friction,
-      &vr_ragdoll_enforcer_joint_stiffness,
-      &vr_ragdoll_enforcer_limits,
-      &vr_ragdoll_enforcer_damping,
-      &vr_ragdoll_enforcer_blast,
-      &vr_ragdoll_enforcer_inherit}},
-    {"monster_hell_knight",
-     "progs/h_hellkn.mdl",
-     {&vr_ragdoll_hknight_start,
-      &vr_ragdoll_hknight_mass,
-      &vr_ragdoll_hknight_friction,
-      &vr_ragdoll_hknight_joint_friction,
-      &vr_ragdoll_hknight_joint_stiffness,
-      &vr_ragdoll_hknight_limits,
-      &vr_ragdoll_hknight_damping,
-      &vr_ragdoll_hknight_blast,
-      &vr_ragdoll_hknight_inherit}},
-    {"monster_dog",
-     "progs/h_dog.mdl",
-     {&vr_ragdoll_dog_start,
-      &vr_ragdoll_dog_mass,
-      &vr_ragdoll_dog_friction,
-      &vr_ragdoll_dog_joint_friction,
-      &vr_ragdoll_dog_joint_stiffness,
-      &vr_ragdoll_dog_limits,
-      &vr_ragdoll_dog_damping,
-      &vr_ragdoll_dog_blast,
-      &vr_ragdoll_dog_inherit}},
-    {"monster_wizard",
-     "progs/h_wizard.mdl",
-     {&vr_ragdoll_wizard_start,
-      &vr_ragdoll_wizard_mass,
-      &vr_ragdoll_wizard_friction,
-      &vr_ragdoll_wizard_joint_friction,
-      &vr_ragdoll_wizard_joint_stiffness,
-      &vr_ragdoll_wizard_limits,
-      &vr_ragdoll_wizard_damping,
-      &vr_ragdoll_wizard_blast,
-      &vr_ragdoll_wizard_inherit}},
-    {"monster_zombie",
-     "progs/h_zombie.mdl",
-     {&vr_ragdoll_zombie_start,
-      &vr_ragdoll_zombie_mass,
-      &vr_ragdoll_zombie_friction,
-      &vr_ragdoll_zombie_joint_friction,
-      &vr_ragdoll_zombie_joint_stiffness,
-      &vr_ragdoll_zombie_limits,
-      &vr_ragdoll_zombie_damping,
-      &vr_ragdoll_zombie_blast,
-      &vr_ragdoll_zombie_inherit}},
-    {"monster_demon1",
-     "progs/h_demon.mdl",
-     {&vr_ragdoll_demon_start,
-      &vr_ragdoll_demon_mass,
-      &vr_ragdoll_demon_friction,
-      &vr_ragdoll_demon_joint_friction,
-      &vr_ragdoll_demon_joint_stiffness,
-      &vr_ragdoll_demon_limits,
-      &vr_ragdoll_demon_damping,
-      &vr_ragdoll_demon_blast,
-      &vr_ragdoll_demon_inherit}},
-    {"monster_shambler",
-     "progs/h_shams.mdl",
-     {&vr_ragdoll_shambler_start,
-      &vr_ragdoll_shambler_mass,
-      &vr_ragdoll_shambler_friction,
-      &vr_ragdoll_shambler_joint_friction,
-      &vr_ragdoll_shambler_joint_stiffness,
-      &vr_ragdoll_shambler_limits,
-      &vr_ragdoll_shambler_damping,
-      &vr_ragdoll_shambler_blast,
-      &vr_ragdoll_shambler_inherit}},
-    {"monster_gremlin",
-     "progs/h_grem.mdl",
-     {&vr_ragdoll_gremlin_start,
-      &vr_ragdoll_gremlin_mass,
-      &vr_ragdoll_gremlin_friction,
-      &vr_ragdoll_gremlin_joint_friction,
-      &vr_ragdoll_gremlin_joint_stiffness,
-      &vr_ragdoll_gremlin_limits,
-      &vr_ragdoll_gremlin_damping,
-      &vr_ragdoll_gremlin_blast,
-      &vr_ragdoll_gremlin_inherit}},
-    // Dawn of the Machine's ranged knight (QC vr_mg3_rknight.qc): a death knight's build, the death knight's settings.
-    {"monster_ranged_knight",
-     "progs/h_hellkn.mdl",
-     {&vr_ragdoll_hknight_start,
-      &vr_ragdoll_hknight_mass,
-      &vr_ragdoll_hknight_friction,
-      &vr_ragdoll_hknight_joint_friction,
-      &vr_ragdoll_hknight_joint_stiffness,
-      &vr_ragdoll_hknight_limits,
-      &vr_ragdoll_hknight_damping,
-      &vr_ragdoll_hknight_blast,
-      &vr_ragdoll_hknight_inherit}},
-    {"monster_mummy",
-     nullptr,
-     {&vr_ragdoll_mummy_start,
-      &vr_ragdoll_mummy_mass,
-      &vr_ragdoll_mummy_friction,
-      &vr_ragdoll_mummy_joint_friction,
-      &vr_ragdoll_mummy_joint_stiffness,
-      &vr_ragdoll_mummy_limits,
-      &vr_ragdoll_mummy_damping,
-      &vr_ragdoll_mummy_blast,
-      &vr_ragdoll_mummy_inherit}},
-    {"monster_shalrath",
-     "progs/h_shal.mdl",
-     {&vr_ragdoll_vore_start,
-      &vr_ragdoll_vore_mass,
-      &vr_ragdoll_vore_friction,
-      &vr_ragdoll_vore_joint_friction,
-      &vr_ragdoll_vore_joint_stiffness,
-      &vr_ragdoll_vore_limits,
-      &vr_ragdoll_vore_damping,
-      &vr_ragdoll_vore_blast,
-      &vr_ragdoll_vore_inherit}},
-    // Dawn of the Machine's super shambler: the shambler's settings (Ragdoll Settings > Shambler) and head gib.
-    {"monster_super_shambler",
-     "progs/h_shams.mdl",
-     {&vr_ragdoll_shambler_start,
-      &vr_ragdoll_shambler_mass,
-      &vr_ragdoll_shambler_friction,
-      &vr_ragdoll_shambler_joint_friction,
-      &vr_ragdoll_shambler_joint_stiffness,
-      &vr_ragdoll_shambler_limits,
-      &vr_ragdoll_shambler_damping,
-      &vr_ragdoll_shambler_blast,
-      &vr_ragdoll_shambler_inherit}},
-    {"monster_scourge",
-     "progs/h_scourg.mdl",
-     {&vr_ragdoll_centroid_start,
-      &vr_ragdoll_centroid_mass,
-      &vr_ragdoll_centroid_friction,
-      &vr_ragdoll_centroid_joint_friction,
-      &vr_ragdoll_centroid_joint_stiffness,
-      &vr_ragdoll_centroid_limits,
-      &vr_ragdoll_centroid_damping,
-      &vr_ragdoll_centroid_blast,
-      &vr_ragdoll_centroid_inherit}},
-};
-[[nodiscard]] float tune(const edict_t* ent, Tune t);
-
 void blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage); // (below)
 
 // Active deaths (vr_ragdoll_active; vr_ragactive.hpp; archive/ROUND22.md, "Active ragdolls: core and deaths"): the
@@ -1875,9 +1644,9 @@ float holdPropDrag(int num, edict_t* player, int hand, const glm::vec3& target, 
 // Whether player `player` pushes prop or ragdoll `num` with his hands (vr_flat_grab_push): his body's capsule doesn't shove it (preSolve).
 [[nodiscard]] bool dragsProp(int player, int num);
 // Whether any player has prop `num` by a hand's hold on it (dragged by its surface with H, or on a blade).
-[[nodiscard]] bool  propInHands(int num);
-[[nodiscard]] float grabReach(int player, int hand);
-inline unsigned     shapeGeneration = 1;
+[[nodiscard]] bool     propInHands(int num);
+[[nodiscard]] float    grabReach(int player, int hand);
+[[nodiscard]] unsigned shapeGeneration();
 
 void                           writeProp(edict_t* ent, Slot& s);
 [[nodiscard]] b3Quat           rotationOf(edict_t* ent, const Slot& s);
@@ -2113,7 +1882,6 @@ using namespace detail;
 namespace qvr::box3d
 {
 bool  canRagdoll(edict_t* ent);
-float headPropMass(const char* model);
 int   nearestProp(int seatIndex);
 int   nearestProp(const edict_t* player);
 float propMass(edict_t* ent);

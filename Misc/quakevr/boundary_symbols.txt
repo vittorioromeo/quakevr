@@ -389,7 +389,6 @@ shared -> server ?dropCarvedParts@hull@qvr@@YAXXZ
 shared -> server ?editSerial@brushes@qvr@@YAIXZ
 shared -> server ?find@brushes@qvr@@YAPEBUBrush@12@H@Z
 shared -> server ?forEach@brushes@qvr@@YAXV?$FunctionRef@$$A6AXAEBUBrush@brushes@qvr@@@Z@za@@@Z
-shared -> server ?headPropMass@box3d@qvr@@YAMPEBD@Z
 shared -> server ?modelOf@brushes@qvr@@YA_NHAEAPEAUqmodel_s@@AEAU?$vec@$02M$0A@@glm@@@Z
 shared -> server ?promotedList@geomod@qvr@@YAAEBV?$Vector@H@za@@XZ
 shared -> server ?remove@brushes@qvr@@YA_NH@Z

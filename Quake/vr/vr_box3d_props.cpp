@@ -39,6 +39,9 @@
 // vr_box3d_internal.hpp.
 
 #include "vr_box3d_internal.hpp"
+#include "vr_monsterdata.hpp"
+#include "vr_shared_world.hpp"
+#include "cvars/vr_cvars_misc_l.hpp"
 #include "vr_climbrope.hpp"
 #include "cvars/vr_cvars_box3d.hpp"
 #include "cvars/vr_cvars_debug.hpp"
@@ -331,35 +334,31 @@ namespace
 
 // What a prop's drawn box and Mass are made from besides its entity (localBox, massSetting): the weapon and prop
 // settings (their changes counted), the scales and offsets every weapon's drawing follows, Quake VR's protocol, and the
-// ragdolls' masses a monster's head weighs a share of (Mass -1: headPropMass; their sum). Its count goes up whenever
-// any of them changes (updateShapeGeneration, once a frame).
+// ragdolls' masses a monster's head weighs a share of (Mass -1: headPropMass; tracked at the source). Its count goes up
+// whenever any of them changes (updateShapeGeneration, once a frame).
 struct ShapeInputs
 {
-    unsigned weapons{0}, props{0};
+    unsigned weapons{0}, props{0}, masses{0};
     bool     quakevr{false};
-    float    scales[9]{};
+    float    scales[10]{};
     bool     operator==(const ShapeInputs& o) const
     {
-        return weapons == o.weapons && props == o.props && quakevr == o.quakevr &&
+        return weapons == o.weapons && props == o.props && masses == o.masses && quakevr == o.quakevr &&
                !ZA_MEMCMP(scales, o.scales, sizeof(scales));
     }
 };
-ShapeInputs shapeInputs;
-
-[[nodiscard]] float headMassSum()
+struct ShapeState
 {
-    float sum = 0.f;
-    for (const RagdollClass& c : ragdollClasses)
-    {
-        sum += c.head ? qvr::box3d::headPropMass(c.head) : 0.f;
-    }
-    return sum;
-}
+    ShapeInputs inputs;
+    unsigned    revision{1};
+};
+seat::SharedWorld<ShapeState, seat::Replication::Authoritative> shapeState{"prop shapes"};
 
 void updateShapeGeneration()
 {
     const ShapeInputs now{weapons::settingsGeneration(),
                           props::settingsGeneration(),
+                          monsterdata::massGeneration(),
                           mapresources::vrModels(),
                           {vr_world_scale.value,
                            vr_gunmodelscale.value,
@@ -368,12 +367,14 @@ void updateShapeGeneration()
                            vr_leg_holster_model_x_offset.value,
                            vr_leg_holster_model_y_offset.value,
                            vr_leg_holster_model_z_offset.value,
-                           headMassSum(),
+                           vr_ragdoll_mass.value,
+                           vr_limbs_mass_scale.value,
                            geomoddoors::weight()}}; // (Door Debris Weight: the pieces lying about weigh by it at once)
-    if (!(now == shapeInputs))
+    auto&             state = shapeState.get();
+    if (!(now == state.inputs))
     {
-        shapeInputs = now;
-        shapeGeneration++;
+        state.inputs = now;
+        ++state.revision;
     }
 }
 
@@ -485,7 +486,7 @@ void trimPropHulls()
             // box and solidity (a model drawn as its box).
             const glm::vec3 mins = vec(ent->v.mins), maxs = vec(ent->v.maxs);
             const bool      solid = isSolidProp(ent);
-            if (s.checkedGeneration == shapeGeneration && s.checkedMins == mins && s.checkedMaxs == maxs &&
+            if (s.checkedGeneration == shapeState.get().revision && s.checkedMins == mins && s.checkedMaxs == maxs &&
                 s.checkedSolid == solid)
             {
                 return false;
@@ -505,7 +506,7 @@ void trimPropHulls()
             {
                 return true;
             }
-            s.checkedGeneration = shapeGeneration;
+            s.checkedGeneration = shapeState.get().revision;
             s.checkedMins       = mins;
             s.checkedMaxs       = maxs;
             s.checkedSolid      = solid;
@@ -544,6 +545,11 @@ void trimPropHulls()
     return anglemod(static_cast<float>(100.0 * sv.qcvm.time));
 }
 } // namespace
+
+unsigned shapeGeneration()
+{
+    return shapeState.get().revision;
+}
 
 // A body's turn: an actor's hull turns with its yaw (Quake's box and the players' capsules don't turn), the rest
 // with their angles.

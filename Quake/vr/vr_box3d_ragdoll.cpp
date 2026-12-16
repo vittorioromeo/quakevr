@@ -50,6 +50,7 @@
 // vr_box3d_internal.hpp.
 
 #include "vr_box3d_internal.hpp"
+#include "vr_ragdoll_settings.hpp"
 #include "vr_agarms.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_rig2.hpp"
@@ -75,6 +76,8 @@
 
 namespace box3d::detail
 {
+using qvr::box3d::detail::Tune;
+
 namespace
 {
 // ----------------------------------------------------------------------------
@@ -97,16 +100,7 @@ constexpr double recentBlastTime = 0.6; // s: a blast this recent throws a ragdo
 // The setting `t` for `ent`'s ragdoll: its class's own, else the global one.
 [[nodiscard]] float tune(const edict_t* ent, Tune t)
 {
-    const auto i = static_cast<za::SizeT>(t);
-    const char* classname = ad::vrClass(PR_GetString(ent->v.classname)); // AD support: AD's monsters as their nearest class
-    for (const RagdollClass& c : ragdollClasses)
-    {
-        if (!ZA_STRCMP(classname, c.classname) && c.own[i]->value >= 0.f)
-        {
-            return c.own[i]->value;
-        }
-    }
-    return *ragdollGlobals[i];
+    return qvr::box3d::detail::classSetting(PR_GetString(ent->v.classname), t);
 }
 
 namespace

@@ -19,6 +19,8 @@ namespace qvr::monsterdata
 // Reads quakevr/data/monsters.txt into monsterValues[] (their defaults; the config's lines go over them) and adds
 // vr_monster_dump.
 void registerCvars();
+// Invalidate cached prop weights even when two class edits cancel out.
+[[nodiscard]] unsigned massGeneration();
 
 [[nodiscard]] cvar_t*          findStandIn(const char* name); // the value by its old cvar name (any case), or null
 bool                           setStandIn(cvar_t* var, const char* value); // false: `var` is not one of monsterValues[]
