@@ -7,7 +7,6 @@ server -> client ?animation@localeffects@qvr@@YAXHPEBDH0@Z
 server -> client ?appendBrushModel@audio@qvr@@YAXPEBUqmodel_s@@AEAUMesh@12@M@Z
 server -> client ?apply@textweaks@qvr@@YA?AU?$vec@$02M$0A@@glm@@AEBUTransform@12@AEBU34@@Z
 server -> client ?applyToSeats@carvesupport@qvr@@YAXPEBUqmodel_s@@IIAEAV?$Vector@UItem@carvesupport@qvr@@@za@@@Z
-server -> client ?armLengthMetres@bodycal@qvr@@YAMXZ
 server -> client ?armPart@agarms@qvr@@YA_NPEBUqmodel_s@@HHAEAPEBV?$Vector@H@za@@@Z
 server -> client ?armedMesh@drawnpose@qvr@@YA_NHAEAV?$Vector@U?$vec@$02M$0A@@glm@@@za@@PEAV34@PEAI@Z
 server -> client ?armedMeshView@drawnpose@qvr@@YA_NHAEAPEBU?$vec@$02M$0A@@glm@@0AEA_KAEAI@Z
@@ -293,7 +292,6 @@ server -> client ?shadows@carveobs@qvr@@YA?AUShadows@12@XZ
 server -> client ?shape@blade@qvr@@YA?AUShape@12@H@Z
 server -> client ?shieldHeadClear@hitreact@qvr@@YA_NHAEAM0@Z
 server -> client ?shot_f@portals@qvr@@YAXXZ
-server -> client ?shoulderShift@bodycal@qvr@@YA?AU?$vec@$02M$0A@@glm@@XZ
 server -> client ?showForTest@teleport@qvr@@YAXAEBUAim@12@H@Z
 server -> client ?showHint@scenario@qvr@@YAXAEBVString@za@@M_N@Z
 server -> client ?shown@panel@toolgun@qvr@@YA_NXZ

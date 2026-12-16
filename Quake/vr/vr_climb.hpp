@@ -188,7 +188,7 @@ bool takeState(edict_t* ent, TakeRules& r, TakeMemory& m);
 int moveTake(edict_t* ent, pmove::Body& b, TakeRules& r, const pmove::Input& in);
 // Client (a remote client's replay, MP B8j part 2): the same take on the world alone, his replayed body `b` (a hold
 // taken: b.hang), `m` and `r` the state's, kept through the moves.
-void replayTake(pmove::Body& b, TakeMemory& m, TakeRules& r, const pmove::Input& in);
+void replayTake(pmove::Body& b, TakeMemory& m, TakeRules& r, const pmove::Input& in, float metresToUnits);
 
 // Server: the player's holds as stats (STAT_QVR_CLIMB*), for the drawn hands.
 void calcStats(edict_t* ent, int* statsi);
