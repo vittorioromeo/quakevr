@@ -47,6 +47,7 @@
 #include "console.h"
 #include "q_sound.h"
 #include "client.h"
+#include "mathlib.h"
 #include "glquake.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "vr_hands.hpp"

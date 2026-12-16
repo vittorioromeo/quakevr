@@ -8,7 +8,8 @@
 // and defined in the file that owns them.
 
 #include "cvar_type.h"
-#include "vr_magmount.hpp"
+#include "vr_load_geometry.hpp"
+#include "vr_held_geometry.hpp"
 #include "vr_view.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -95,136 +96,6 @@ constexpr int maxWorldRails = 32; // (bayomounts: the bayonet's mounts on guns i
 constexpr int maxWorldSsgs      = 4; // super shotguns lying about broken open, drawn open (setupWorldSsgs)
 constexpr int maxWorldRevolvers = 2; // heavy revolvers lying about or stuck swung out, drawn so (setupWorldRevolvers)
 
-// The guns' loading ports (immersive reloading; docs/vr-port/RELOAD.md): where a round held in the other hand goes
-// in, in the model's space (+x forward, +y left, +z up, frame 0; mirrored with the model in the off hand): the shotgun's
-// under its receiver (polish_weapons.py loading_port: the opening's middle, a little below its frame). Sent to the server
-// with each move (VrMove::loadPort -> .loadportpos, .offloadportpos), which loads a round held within the gun's radius
-// of it (QC vr_reload.qc).
-// Each moved by its gun's Load Point offsets and sized by its radius (Weapons > Reloading: vr_reload_port_<gun>_x/y/z,
-// model units: +x forward, +y left, +z up; _radius, world units), tuned with vr_reload_show_ports.
-struct LoadPort
-{
-    modelmeta::Id model;
-    glm::vec3     point;
-    cvar_t*       offset[3];
-    cvar_t*       radius;
-    bool          magazine; // a magazine's well (the pull's reach too); else a shell port
-    bool  front = false;    // a launcher's muzzle (front loaded: a round goes in butt first, back along the barrel)
-    float depth = 0.f;      // and how far in a round slides (model units: view::loadPath)
-    bool side = false; // a shell port on the gun's inner side (+y; mirrored in the off hand): its opening faces out there
-};
-constexpr LoadPort loadPorts[] = {
-    {modelmeta::Id::VShot,
-     {13.6f, 0.f, 0.3f},
-     {&vr_reload_port_shot_x, &vr_reload_port_shot_y, &vr_reload_port_shot_z},
-     &vr_reload_port_shot_radius,
-     false},
-    // The super shotgun's breech face, between its chambers (make_ssg_open.py's barrels: ssgBreech), turned down with
-    // the barrels as it is drawn open (setupWeapon): a held taped pair's middle there loads both.
-    {modelmeta::Id::VShot2,
-     {12.7f, 0.f, 7.f},
-     {&vr_reload_port_sshot_x, &vr_reload_port_sshot_y, &vr_reload_port_sshot_z},
-     &vr_reload_port_sshot_radius,
-     false},
-    // The magazine guns' wells: where the attached magazine's top sits when seated (make_mags.py's seats): a held
-    // magazine's top (its reference point: magProps) brought there, within the two radii, seats it.
-    {modelmeta::Id::VNail,
-     {6.9f, 0.f, -1.45f},
-     {&vr_reload_port_nail_x, &vr_reload_port_nail_y, &vr_reload_port_nail_z},
-     &vr_reload_port_nail_radius,
-     true},
-    {modelmeta::Id::VLava,
-     {6.9f, 0.f, -1.45f},
-     {&vr_reload_port_nail_x, &vr_reload_port_nail_y, &vr_reload_port_nail_z},
-     &vr_reload_port_nail_radius,
-     true},
-    // clang-format off
-    {modelmeta::Id::VNail2, {7.2f, 5.17f, 1.76f},
-        {&vr_reload_port_snail_x, &vr_reload_port_snail_y, &vr_reload_port_snail_z}, &vr_reload_port_snail_radius, true},
-    {modelmeta::Id::VLava2, {7.2f, 5.17f, 1.76f},
-        {&vr_reload_port_snail_x, &vr_reload_port_snail_y, &vr_reload_port_snail_z}, &vr_reload_port_snail_radius, true},
-    {modelmeta::Id::VLight, {11.6f, 0.f, 3.f},
-        {&vr_reload_port_light_x, &vr_reload_port_light_y, &vr_reload_port_light_z}, &vr_reload_port_light_radius, true},
-    {modelmeta::Id::VPlasma, {11.6f, 0.f, 3.f},
-        {&vr_reload_port_light_x, &vr_reload_port_light_y, &vr_reload_port_light_z}, &vr_reload_port_light_radius, true},
-    // The nail pistol's: its grip's bottom, where its magazine's top goes in (make_nailpistol_mags.py: 5.25 down the grip
-    // from the seated top), slapped up into the grip from there.
-    // The heavy revolver's: its cylinder's back face's middle (on its axis; README: 3.764 0 5.608 home), on the crane swung
-    // out (modelLoadPort): a held shell there goes into the empty chamber nearest it (QC vr_revolver.qc).
-    {modelmeta::Id::VRevolver, {3.764f, 0.f, 5.608f},
-        {&vr_reload_port_revolver_x, &vr_reload_port_revolver_y, &vr_reload_port_revolver_z}, &vr_reload_port_revolver_radius, false},
-    {modelmeta::Id::VNailPistol, {-0.6237f, 0.f, -2.934f},
-        {&vr_reload_port_npistol_x, &vr_reload_port_npistol_y, &vr_reload_port_npistol_z}, &vr_reload_port_npistol_radius, true},
-    {modelmeta::Id::VNailPistolLava, {-0.6237f, 0.f, -2.934f}, // (its lava nails' look, nplava)
-        {&vr_reload_port_npistol_x, &vr_reload_port_npistol_y, &vr_reload_port_npistol_z}, &vr_reload_port_npistol_radius, true},
-    // clang-format on
-    // AD support: AD's Plasma Gun: its cell's well on its inner side (vr_adweapons.cpp plasmaSeat; vr_magmount.cpp magMounts).
-    {modelmeta::Id::AdVrPlasma,
-     {11.6f, 2.1f, 4.5f},
-     {&vr_reload_port_adplasma_x, &vr_reload_port_adplasma_y, &vr_reload_port_adplasma_z},
-     &vr_reload_port_adplasma_radius,
-     true},
-    // AD support: the Widowmaker's shell port (his VR notes 2026-10-18), on its receiver's inner side by the rear handle
-    // (vr_adweapons.cpp widowmakerParts: the opening's middle, on the side's face): a handful held there goes into its tube.
-    {modelmeta::Id::AdVrWidowmaker,
-     {6.5f, 3.6f, 5.6f},
-     {&vr_reload_port_widow_x, &vr_reload_port_widow_y, &vr_reload_port_widow_z},
-     &vr_reload_port_widow_radius,
-     false,
-     false,
-     0.f,
-     true},
-    // Dwell support (dwellwpn3): the Rotary Shotgun as a gauntlet's shell port (vr_adweapons.cpp rotaryGauntletParts:
-    // the opening's middle, on the block on its housing's inner side). The QC loads it as the Widowmaker (its tube, a
-    // handful a touch, vr_reload_port_widow_radius), so the Widowmaker's Load Point offsets move it too.
-    {modelmeta::Id::DwVrRotary,
-     {5.f, 7.25f, 0.f},
-     {&vr_reload_port_widow_x, &vr_reload_port_widow_y, &vr_reload_port_widow_z},
-     &vr_reload_port_widow_radius,
-     false,
-     false,
-     0.f,
-     true},
-    // The launchers' muzzles (front loaded; QC vr_reload.qc, "Front-loaded launchers"): the middle of the barrel's
-    // mouth (measured on the models: the grenade launcher's hexagonal barrel ends at x 31.4, its middle 5.9 up; the
-    // rocket launcher's tube at x 56.1, 4.55 up), the way in back along the barrel (-x), the opening facing forward.
-    {modelmeta::Id::VRock,
-     {31.4f, 0.f, 5.9f},
-     {&vr_reload_port_gl_x, &vr_reload_port_gl_y, &vr_reload_port_gl_z},
-     &vr_reload_port_gl_radius,
-     false,
-     true,
-     9.f},
-    {modelmeta::Id::VMulti,
-     {31.45f, 0.f, 6.f},
-     {&vr_reload_port_gl_x, &vr_reload_port_gl_y, &vr_reload_port_gl_z},
-     &vr_reload_port_gl_radius,
-     false,
-     true,
-     9.f},
-    {modelmeta::Id::VProx,
-     {31.4f, 0.f, 5.95f},
-     {&vr_reload_port_prox_x, &vr_reload_port_prox_y, &vr_reload_port_prox_z},
-     &vr_reload_port_prox_radius,
-     false,
-     true,
-     8.f},
-    {modelmeta::Id::VRock2,
-     {56.1f, 0.f, 4.55f},
-     {&vr_reload_port_rl_x, &vr_reload_port_rl_y, &vr_reload_port_rl_z},
-     &vr_reload_port_rl_radius,
-     false,
-     true,
-     16.f},
-    {modelmeta::Id::VMulti2,
-     {56.15f, 0.f, 4.55f},
-     {&vr_reload_port_rl_x, &vr_reload_port_rl_y, &vr_reload_port_rl_z},
-     &vr_reload_port_rl_radius,
-     false,
-     true,
-     16.f},
-};
-
 // The other hand holding a gun's attached magazine, per magazine (MagMount::kind; Weapons > Reloading, each gun's page:
 // vr_reload_hold_<kind>_*): its drawn pose's offset there (x y z units, pitch yaw roll degrees: visual only) and its
 // fingers (fitted round the magazine, or each at its curl).
@@ -251,26 +122,7 @@ struct MagHold
 constexpr MagHold magHolds[] = {QVR_MAG_HOLD(nail), QVR_MAG_HOLD(snail), QVR_MAG_HOLD(light), QVR_MAG_HOLD(npistol)};
 #undef QVR_MAG_HOLD
 
-// An attached magazine's shape (magazineBox): the box round its model's vertices (frame 0) in the gun's model space,
-// along its length (from its seat to its middle: MagMount) and across it. Kept per model (models' slots: a game change,
-// a model reload).
-struct MagShape
-{
-    const qmodel_t* model{nullptr};
-    glm::vec3       centre{0.f};
-    glm::vec3 axis[3]{glm::vec3{0.f}, glm::vec3{0.f}, glm::vec3{0.f}}; // unit: along it (towards the seat), across, through
-    float half[3]{0.f, 0.f, 0.f};
-};
-struct MagShapeCache
-{
-    za::Vector<MagShape> shapes;
-    auto                 members()
-    {
-        return qvr::mem::list(shapes);
-    }
-};
-extern mem::Cache<MagShapeCache> magShapeCache;
-[[nodiscard]] float              boxDistance(const glm::vec3 (&box)[4], const glm::vec3& p);
+[[nodiscard]] float boxDistance(const glm::vec3 (&box)[4], const glm::vec3& p);
 
 // Whether the guns' magazines are drawn on them (a gun without its magazine in: none, QVR_WPNFLAG_NOMAG): immersive
 // reloading (the server's mode as it applies, STAT_QVR_RELOADMODE 3), or flat-screen play whatever its reload (his
@@ -314,8 +166,6 @@ inline RevolverDrawn (&rvHands())[2];
 float revolverStep(RevolverDrawn& st, const qmodel_t* gun, int hand);
 // Any revolver's, by its state `bits` (QC .vr_rv_hud) and its cylinder's turn (.vr_rv_cyl).
 float revolverStep(RevolverDrawn& st, const qmodel_t* gun, int bits, float turn);
-// A point of v_revolver.mdl (its Body's frame) on its crane, the crane swung out `swing` degrees.
-[[nodiscard]] glm::vec3 revolverCraneTurn(const glm::vec3& p, float swing);
 // (Yours, in hand `hand`: its flags from the server; the Reload Studio's lock may draw it open, flatprocreload::lockOpens.)
 float ssgHandStep(SsgDrawn& st, const qmodel_t* gun, int hand);
 // Any super shotgun's, `breaks`: whether it breaks open (yours: ssgBreaks; another's: his look).
@@ -535,7 +385,6 @@ void forEachEntity(F&& f)
     entities().members([&f](auto&&... m) { (visitEntity(f, m), ...); });
 }
 
-[[nodiscard]] bool isHandModel(const qmodel_t* model);
 // Flat play's procedural reload locked at a key (the Reload Studio): its item placed on `hand` as drawn at (`pos`,
 // `rot`), before that hand's grasp (vr_view.cpp; reloadstudio2). False: the lock draws no item in that hand.
 bool                    placePrlItem(int hand, const glm::vec3& pos, const glm::vec3& rot);
@@ -569,10 +418,8 @@ struct ViewScratch
     za::Vector<glm::vec4>       boneSpheres;         // vr_debug_hand_bones's
     za::Vector<glm::vec4>       collideSpheres[2];   // vr_body_collide's hands (selfCollideDrawn: Drawn views them)
     za::Vector<glm::vec4>       collideRig;          // and the rig's
-    za::Vector<glm::vec3>       limbPoints; // a held ragdoll limb's triangles, as the rig gives them (limbHold)
-    za::Vector<grasp::Triangle> limbTris;   // and as its shape is made of
-    za::Vector<glm::vec3>       magRest;    // an attached magazine's vertices (magazineShape)
-    za::Vector<glm::vec3>       magNow;
+    za::Vector<glm::vec3>       limbPoints;   // a held ragdoll limb's triangles, as the rig gives them (limbHold)
+    za::Vector<grasp::Triangle> limbTris;     // and as its shape is made of
     za::Vector<glm::vec4>       anywhereFist; // an empty hand's fist in the world (fistSurfaceGap)
     za::Vector<glm::vec3>       buttMiddle;   // a held gun's butt's points (heldWeaponButt)
     za::Vector<glm::vec3>       surfaceVerts; // a drawn hand's vertices, posed (drawnHandSurface)
@@ -592,8 +439,6 @@ struct ViewScratch
                               collideRig,
                               limbPoints,
                               limbTris,
-                              magRest,
-                              magNow,
                               anywhereFist,
                               buttMiddle,
                               surfaceVerts,
@@ -624,7 +469,6 @@ bool mantleHeld(const hands::State& s, int hand, glm::vec3& pos, glm::vec3& rot)
 // hands on each other's weapon, the reload's parts, the draw from a holster, the morph, the physics' record of the gun).
 inline bool             otherSubject{false};
 [[nodiscard]] glm::vec3 composeAngles(const glm::vec3& rot, const glm::vec3& offsets);
-[[nodiscard]] glm::vec3 weaponAngleOffsets(int slot, bool mirrored);
 [[nodiscard]] glm::vec3 idleAttachmentAngles(const glm::vec3& aliasAngles, int slot, bool mirrored, const glm::vec3& offsets);
 
 // Clip sizes seen on the guns in the hands (the stats only give the held guns'), for the holstered ones' screens.
@@ -1507,7 +1351,6 @@ glm::vec3 anchorPosition(const entity_t& e, bool mirrored, float zeroBlend, cons
 glm::vec3 screenPosition(const ViewEntity& ve, const char* anchor, const glm::vec3& extra);
 glm::vec3 screenPosition(const entity_t& e, bool mirrored, float zeroBlend, const char* anchor, const glm::vec3& extra);
 const ViewEntity* find(const entity_t* e);
-bool              modelLoadPort(const qmodel_t* model, float ssgOpen, glm::vec3& at, glm::vec3& axis, glm::vec3& face);
 glm::vec3         modelPoint(const ViewEntity& ve, const glm::vec3& point);
 bool              weaponFrame(const hands::State& s, int hand, WeaponFrame& out);
 void              printDrawnAttachments(); // vr_attach_report

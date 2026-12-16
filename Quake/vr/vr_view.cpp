@@ -238,7 +238,6 @@
 
 namespace view_detail
 {
-mem::Cache<MagShapeCache> magShapeCache{"magazine shapes", mem::GameDirChange | mem::ModelReload};
 mem::Scratch<ViewScratch> scratch{"view hands"};
 
 namespace
@@ -489,7 +488,7 @@ constexpr MagProp magProps[] = {
 {
     if (mount.kind == 3)
     {
-        for (const LoadPort& port : loadPorts)
+        for (const LoadPort& port : loadPorts())
         {
             if (port.model == mount.gun)
             {
@@ -751,11 +750,6 @@ double                rvPrinted   = -1.0;       // (setupRevolverParts' debug pr
 
 } // namespace
 
-glm::vec3 revolverCraneTurn(const glm::vec3& p, float swing)
-{
-    return rvPivot + rvTurnX(p - rvPivot, -swing);
-}
-
 // The heavy revolver `gun` in `hand` as drawn now: its crane stepped towards out or home, its cylinder the shortest way
 // towards its turn (fast enough for a hand's spin). Its swing.
 float revolverStep(RevolverDrawn& st, const qmodel_t* gun, int hand)
@@ -952,16 +946,6 @@ view::ViewEntity& addClone(const view::ViewEntity& ve, const glm::mat4& mirror)
 }
 } // namespace
 
-[[nodiscard]] bool isHandModel(const qmodel_t* model)
-{
-    if (!model)
-    {
-        return false;
-    }
-
-    const auto& info = modelmeta::get(model);
-    return info.is(modelmeta::Id::Hand) || info.is(modelmeta::Id::HandRig) || info.is(modelmeta::Id::HandRigF);
-}
 [[nodiscard]] qmodel_t* precachedModel(int index)
 {
     return index > 0 && index < MAX_MODELS ? cl.model_precache[index] : nullptr;
@@ -1478,146 +1462,6 @@ bool view::groundHotspotPoint(int entity, int index, glm::vec3& out)
         return false;
     }
     out = (a + b) * 0.5f;
-    return true;
-}
-
-namespace
-{
-// A Two-Handed Hand Anchor this far ahead of the handle (along the weapon's forward, units) is a
-// handle of its own (the Widowmaker's front handle: 11.7); the pistols' anchors sit at their grips (-2.4..0).
-constexpr float cupHandleAhead = 8.f;
-} // namespace
-
-bool qvr::modelgrip::secondGrip(qmodel_t* model, glm::vec3& second, int& type)
-{
-    return view::secondGripAt(model, 1, second, type, nullptr);
-}
-
-bool view::secondGripAt(qmodel_t* model, int nth, glm::vec3& second, int& type, int* hotspot)
-{
-    second = glm::vec3{0.f};
-    type   = 0;
-    if (nth <= 0)
-    {
-        return false;
-    }
-    const int slot = model && model->type == mod_alias ? weapons::slotForModel(model) : -1;
-    if (slot < 0 || slot == weapons::fistSlot())
-    {
-        return false;
-    }
-    entity_t e{};
-    e.model  = model;
-    e.scale  = ENTSCALE_DEFAULT;
-    int seen = 0; // (the two-handed hotspots before this one: the first is Auto's)
-    for (int i = 0; i < weapons::maxHotspots && type == 0; i++)
-    {
-        const weapons::Hotspot h = weapons::hotspot(slot, i);
-        glm::vec3              a, b, at{0.f};
-        int                    t = 0;
-        if (h.type == weapons::HotspotType::Grip && groundHotspotZone(e, slot, h, a, b))
-        {
-            at = (a + b) * 0.5f;
-            t  = 1;
-        }
-        else if (h.type == weapons::HotspotType::Cup)
-        {
-            t                  = 2;
-            const char* anchor = weapons::anchor(slot, Key::TwoHHandAnchor);
-            if (anchor && anchor[0])
-            {
-                const glm::vec3 front = anchorPosition(e, false, 1.f, anchor, glm::vec3{0.f});
-                if (front.x >= cupHandleAhead)
-                {
-                    at = front; // (a front handle: the off hand there, not cupping the hand on the rear one)
-                    t  = 1;
-                }
-            }
-        }
-        if (t != 0 && ++seen == nth)
-        {
-            second = at;
-            type   = t;
-            if (hotspot)
-            {
-                *hotspot = i;
-            }
-        }
-    }
-    return type != 0;
-}
-
-int view::secondGripCount(qmodel_t* model)
-{
-    const int slot = model && model->type == mod_alias ? weapons::slotForModel(model) : -1;
-    if (slot < 0 || slot == weapons::fistSlot())
-    {
-        return 0;
-    }
-    entity_t e{};
-    e.model = model;
-    e.scale = ENTSCALE_DEFAULT;
-    int n   = 0;
-    for (int i = 0; i < weapons::maxHotspots; i++)
-    {
-        const weapons::Hotspot h = weapons::hotspot(slot, i);
-        glm::vec3              a, b;
-        if (h.type == weapons::HotspotType::Cup ||
-            (h.type == weapons::HotspotType::Grip && groundHotspotZone(e, slot, h, a, b)))
-        {
-            n++;
-        }
-    }
-    return n;
-}
-
-bool qvr::modelgrip::weaponLocalGeometry(qmodel_t* model, glm::vec3& muzzle, glm::vec3& butt, glm::vec3& second, int& secondType)
-{
-    const int slot = model && model->type == mod_alias ? weapons::slotForModel(model) : -1;
-    if (slot < 0 || slot == weapons::fistSlot())
-    {
-        return false;
-    }
-    // Drawn as a weapon lying (or held by a monster) is, at the origin unturned: its own frame (x forward, y left, z up).
-    entity_t e{};
-    e.model = model;
-    e.scale = ENTSCALE_DEFAULT;
-    muzzle  = view::anchorPosition(e,
-                                   false,
-                                   1.f,
-                                   weapons::anchor(slot, Key::MuzzleAnchor),
-                                   weapons::vec(slot, Key::MuzzleOffsetX, Key::MuzzleOffsetY, Key::MuzzleOffsetZ));
-    // Its butt: the middle of its points within a unit of its rearmost along the line from its handle to the muzzle.
-    butt                 = glm::vec3{0.f};
-    const glm::vec3 axis = glm::normalize(muzzle + glm::vec3{0.f, 0.f, 1e-6f});
-    if (const grasp::Shape* shape = grasp::shapeOf(e, -1))
-    {
-        const glm::mat4 m    = grasp::shapeToWorld(e, false);
-        float           rear = 1e30f;
-        for (const grasp::Triangle& t : shape->tris)
-        {
-            for (const glm::vec3& p : t.p)
-            {
-                rear = za::min(rear, glm::dot(glm::vec3{m * glm::vec4{p, 1.f}}, axis));
-            }
-        }
-        glm::vec3 sum{0.f};
-        int       n = 0;
-        for (const grasp::Triangle& t : shape->tris)
-        {
-            for (const glm::vec3& p : t.p)
-            {
-                const glm::vec3 v{m * glm::vec4{p, 1.f}};
-                if (glm::dot(v, axis) <= rear + 1.f)
-                {
-                    sum += v;
-                    n++;
-                }
-            }
-        }
-        butt = n > 0 ? sum / static_cast<float>(n) : glm::vec3{0.f};
-    }
-    (void)secondGrip(model, second, secondType); // (1 a point; 2 a Cup's under the handle; 0 none)
     return true;
 }
 
@@ -5260,7 +5104,7 @@ bool modelLoadPath(const qmodel_t* model, float ssgOpen, glm::vec3& port, glm::v
         return false;
     }
     const auto& info = modelmeta::get(model);
-    for (const LoadPort& lp : loadPorts)
+    for (const LoadPort& lp : loadPorts())
     {
         if (!info.is(lp.model) || lp.magazine)
         {
@@ -5485,50 +5329,6 @@ glm::vec3 revolverOutward(float swing)
 glm::vec3 ssgTurned(const glm::vec3& p, float deg, bool point)
 {
     return ssgTurn(p, deg, point);
-}
-
-bool modelLoadPort(const qmodel_t* model, float ssgOpen, glm::vec3& at, glm::vec3& axis, glm::vec3& face)
-{
-    if (!model || model->type != mod_alias)
-    {
-        return false;
-    }
-    const auto& info = modelmeta::get(model);
-    for (const LoadPort& port : loadPorts)
-    {
-        if (!info.is(port.model))
-        {
-            continue;
-        }
-        const bool ssg = port.model == modelmeta::Id::VShot2;
-        const glm::vec3 point = port.point + glm::vec3{port.offset[0]->value, port.offset[1]->value, port.offset[2]->value};
-        // The way a round lies going in: the tube's or the barrels' forward (+x), a well's seated magazine's feed end
-        // (its middle to its seat: magazineShape's first axis, whether one is in or not). Its opening's outward way: a
-        // well's and the breech's back along the axis, the shotgun's port down, a launcher's muzzle forward (a round
-        // goes in butt first: its nose along the axis).
-        glm::vec3 way{1.f, 0.f, 0.f};
-        if (const MagMount* mount = port.magazine ? magMountFor(model) : nullptr)
-        {
-            way = glm::normalize(mount->seat - mount->centre);
-        }
-        const glm::vec3 out = port.side              ? glm::vec3{0.f, 1.f, 0.f}
-                              : port.front           ? way
-                              : port.magazine || ssg ? -way
-                                                     : glm::vec3{0.f, 0.f, -1.f};
-        if (port.model == modelmeta::Id::VRevolver)
-        {
-            // The heavy revolver's cylinder's back face, on the crane swung out `ssgOpen` degrees (about +x: its axis stays).
-            at   = revolverCraneTurn(point, ssgOpen);
-            axis = way;
-            face = -way;
-            return true;
-        }
-        at   = ssg ? ssgTurn(point, ssgOpen) : point;
-        axis = ssg ? ssgTurn(way, ssgOpen, false) : way;
-        face = ssg ? ssgTurn(out, ssgOpen, false) : out;
-        return true;
-    }
-    return false;
 }
 
 bool weaponButtonHandTarget(int hand, float angle, float azimuth, float units, glm::vec3& out)
@@ -6054,21 +5854,6 @@ ModelSpace::ModelSpace(const ViewEntity& ve) : origin_{ve.ent.origin[0], ve.ent.
     const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(e.model));
     scaleOrigin_    = {hdr->scale_origin[0], hdr->scale_origin[1], hdr->scale_origin[2]};
     scale_          = {hdr->scale[0], hdr->scale[1], hdr->scale[2]};
-}
-
-glm::vec3 ModelSpace::point(const glm::vec3& p) const
-{
-    if (!alias_)
-    {
-        return origin_;
-    }
-    const float*    m = m_;
-    const glm::vec3 v{(p.x - scaleOrigin_.x) / scale_.x,
-                      (p.y - scaleOrigin_.y) / scale_.y,
-                      (p.z - scaleOrigin_.z) / scale_.z};
-    return {m[0] * v.x + m[4] * v.y + m[8] * v.z + m[12],
-            m[1] * v.x + m[5] * v.y + m[9] * v.z + m[13],
-            m[2] * v.x + m[6] * v.y + m[10] * v.z + m[14]};
 }
 
 glm::vec3 modelPoint(const ViewEntity& ve, const glm::vec3& point)

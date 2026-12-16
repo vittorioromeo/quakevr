@@ -48,6 +48,7 @@
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_handrig.hpp"
+#include "vr_handrig_pose.hpp"
 #include "vr_mem.hpp"
 #include "vr_view.hpp"
 
@@ -89,161 +90,6 @@ namespace
 
 using geom::vec;
 
-// ----------------------------------------------------------------------------
-// The compiled rig (vr_handrig_data.inc)
-
-Rig compiledRig()
-{
-    Rig r;
-    r.source = "compiled";
-    for (int f = 0; f < FingerCount; f++)
-    {
-        for (int k = 0; k < jointsPerFinger; k++)
-        {
-            r.pivot[f][k] = vec(data::pivots[f][k]);
-            for (int fr = 0; fr < data::numFrames; fr++)
-            {
-                const float* q    = data::turns[f][fr][k];
-                r.turns[f][fr][k] = glm::quat{q[3], q[0], q[1], q[2]};
-            }
-        }
-    }
-    // The palm's vertices, then the fingers' (the fingers' first rings and the webs are in both: duplicates).
-    r.vertices.reserve(data::numPalmVertices + data::numVertices);
-    for (const data::PalmVertex& pv : data::palmVertices)
-    {
-        Vertex v;
-        v.pos   = vec(pv.pos);
-        v.count = pv.count;
-        za::copy(pv.joint, pv.joint + 4, v.joint);
-        za::copy(pv.weight, pv.weight + 4, v.weight);
-        r.vertices.pushBack(v);
-    }
-    for (const data::Vertex& dv : data::vertices)
-    {
-        Vertex v;
-        v.pos   = vec(dv.pos);
-        v.count = dv.count;
-        za::copy(dv.joint, dv.joint + 4, v.joint);
-        za::copy(dv.weight, dv.weight + 4, v.weight);
-        r.vertices.pushBack(v);
-    }
-    for (const auto& t : data::palmTriangles)
-    {
-        r.triangles.pushBack({t[0], t[1], t[2]});
-    }
-    for (const auto& t : data::fingerTriangles)
-    {
-        r.triangles.pushBack({data::numPalmVertices + t[0], data::numPalmVertices + t[1], data::numPalmVertices + t[2]});
-    }
-    for (const data::SegmentSphere& s : data::segmentSpheres)
-    {
-        r.segmentSpheres.pushBack({s.finger, s.bone, vec(s.c), s.r});
-    }
-    for (const auto& s : data::palmSpheres)
-    {
-        r.palmSpheres.pushBack({vec(s), s[3]});
-    }
-    for (const auto& s : data::thenarSpheres)
-    {
-        r.thenarSpheres.pushBack({vec(s), s[3]});
-    }
-    return r;
-}
-
-// The shipped hand: the reference edits are measured against.
-// Built before main (no first-call guard): only constexpr data goes in (vr_handrig_data.inc).
-const Rig referenceRig = compiledRig();
-
-// Each shape's rig (vr_hand_shape): the shipped one (compiled) until its file is read, then the file's, or a
-// reloaded one (vr_hand_reload; the main thread). The feminine shape's is the standard compiled one until its file is
-// read (its tables are not compiled in: its rig comes from its file alone, refitted to it as the edited hands' are).
-Rig currentRigs[ShapeCount] = {compiledRig(), compiledRig()};
-
-// Whether a shape's file was read: not yet (the feminine hand loads when it is first chosen), read and in use, or
-// refused or missing (the standard hand is drawn instead, until vr_hand_reload reads it).
-enum class ShapeState : unsigned char
-{
-    Untried,
-    Ready,
-    Failed
-};
-ShapeState shapeState[ShapeCount] = {ShapeState::Ready, ShapeState::Untried};
-Shape      readingShape           = StandardShape; // the shape whose files are being read (named in the messages)
-
-const Rig& reference()
-{
-    return referenceRig;
-}
-
-// The shape drawn and grasped with: the chosen one once its file is read.
-[[nodiscard]] Shape shapeInUse()
-{
-    return vr_hand_shape.value >= 0.5f && shapeState[FeminineShape] == ShapeState::Ready ? FeminineShape : StandardShape;
-}
-
-Rig& current()
-{
-    return currentRigs[shapeInUse()];
-}
-
-unsigned rigGeneration = 1;
-bool     reloading = false; // vr_hand_reload is loading the model: its report is printed, not only in developer mode
-
-[[nodiscard]] glm::quat turnAt(int finger, int joint, int frame)
-{
-    return current().turns[finger][frame][joint];
-}
-
-[[nodiscard]] glm::quat turn(int finger, int joint, float curl)
-{
-    const float c = za::fmin(za::fmax(curl, 0.f), static_cast<float>(data::numFrames - 1));
-    const int   a = za::min(static_cast<int>(c), data::numFrames - 2);
-    return glm::slerp(turnAt(finger, joint, a), turnAt(finger, joint, a + 1), c - static_cast<float>(a));
-}
-
-// A turn about a joint's pivot.
-[[nodiscard]] Rigid about(int finger, int joint, const glm::quat& q)
-{
-    const glm::mat3 r     = glm::mat3_cast(q);
-    const glm::vec3 pivot = current().pivot[finger][joint];
-    return {r, pivot - r * pivot};
-}
-
-void segments(const Pose& p,
-              int         finger,
-              const float curls[jointsPerFinger],
-              Rigid       out[jointsPerFinger + 1],
-              glm::quat   turns[jointsPerFinger])
-{
-    out[0] = {glm::mat3{1.f}, p.shift[finger]};
-    for (int k = 0; k < jointsPerFinger; k++)
-    {
-        glm::quat q = turn(finger, k, curls[k]);
-        if (finger == Thumb && k == 0)
-        {
-            q = p.metacarpal * q;
-        }
-        q          = glm::normalize(q);
-        turns[k]   = q;
-        out[k + 1] = out[k] * about(finger, k, q);
-    }
-}
-
-// A vertex where its joints put it (the GPU's blend).
-[[nodiscard]] glm::vec3 blend(const Posed& posed, const Vertex& v)
-{
-    if (v.count == 1)
-    {
-        return posed.joint[v.joint[0]](v.pos);
-    }
-    glm::vec3 out{0.f};
-    for (int i = 0; i < v.count; i++)
-    {
-        out += v.weight[i] * posed.joint[v.joint[i]](v.pos);
-    }
-    return out;
-}
 
 struct ModelCheck
 {
@@ -251,7 +97,32 @@ struct ModelCheck
     za::String name; // the model's (its slot is reused by another after a game change)
     bool       usable{false};
 };
-ModelCheck checked;
+// The models given shells as they loaded (VR_ModelReplacementExtend): by name, how many (after their one mesh).
+struct ShellModels
+{
+    static constexpr int capacity = 8;
+    struct Entry
+    {
+        char name[MAX_QPATH]{};
+        int  count{0};
+    };
+    Entry entries[capacity]{};
+    int   count{0};
+};
+
+struct RigModels
+{
+    ModelCheck  checked;
+    ShellModels shells;
+    bool        reloading{}; // Explicit reload is synchronous. Report it even outside developer mode.
+    auto        members()
+    {
+        return mem::list(checked, shells, reloading);
+    }
+};
+// Shell counts follow the loaded mesh, including models retained over a game switch.
+// reset() discards the last validation independently of the retained shell list.
+mem::Cache<RigModels> rigModels{"hand model metadata", mem::Never};
 
 // ----------------------------------------------------------------------------
 // Reading the MD5 files
@@ -447,7 +318,7 @@ struct Md5Mesh
     za::String                    shader; // (the gloves' shells use it too: the hand's skins)
 };
 
-bool parseMesh(const char* text, Md5Mesh& m, za::String& error)
+bool parseMesh(Shape readingShape, const char* text, Md5Mesh& m, za::String& error)
 {
     Reader r(text, meshFiles[readingShape]);
     r.expect("MD5Version");
@@ -549,7 +420,7 @@ bool parseMesh(const char* text, Md5Mesh& m, za::String& error)
 }
 
 // The md5anim's joints (the engine's MD5 loader refuses a model whose anim doesn't list the mesh's joints).
-bool parseAnim(const char* text, za::Vector<za::Pair<za::String, long>>& hierarchy, za::String& error)
+bool parseAnim(Shape readingShape, const char* text, za::Vector<za::Pair<za::String, long>>& hierarchy, za::String& error)
 {
     Reader r(text, animFiles[readingShape]);
     r.expect("MD5Version");
@@ -945,12 +816,12 @@ void derive(Rig& out, Report& report)
 }
 
 // progs/hand_rig.md5mesh (and .md5anim; the shape's: readingShape) as a rig, or why not.
-bool readRig(const char* meshText, Rig& out, za::String& error, Report& report)
+bool readRig(Shape readingShape, const char* meshText, Rig& out, za::String& error, Report& report)
 {
     const char* const meshFile = meshFiles[readingShape];
     const char* const animFile = animFiles[readingShape];
     Md5Mesh           m;
-    if (!parseMesh(meshText, m, error))
+    if (!parseMesh(readingShape, meshText, m, error))
     {
         return false;
     }
@@ -1019,7 +890,7 @@ bool readRig(const char* meshText, Rig& out, za::String& error, Report& report)
     {
         za::Vector<za::Pair<za::String, long>> hierarchy;
         za::String                             animError;
-        const bool ok = parseAnim(reinterpret_cast<const char*>(anim), hierarchy, animError);
+        const bool ok = parseAnim(readingShape, reinterpret_cast<const char*>(anim), hierarchy, animError);
         VR_HeapFree(anim);
         if (!ok)
         {
@@ -1221,10 +1092,8 @@ bool readRig(const char* meshText, Rig& out, za::String& error, Report& report)
 
 void install(Shape shape, Rig&& r)
 {
-    currentRigs[shape] = ZA_MOVE(r);
-    shapeState[shape]  = ShapeState::Ready;
-    rigGeneration++;
-    checked = ModelCheck{};
+    installRig(shape, ZA_MOVE(r));
+    rigModels.checked = ModelCheck{};
 }
 
 void printReport(const char* who, const Rig& r, const Report& report, bool loud)
@@ -1270,19 +1139,6 @@ constexpr int   shellSteps   = 24;   // the mask read this many times along an e
 constexpr float shellTaperMm = 6.f;  // the push tapered to nothing over this much near the hand's open end
 constexpr int   shellShares  = 15;   // a vertex's share of the push in steps of 1/15 (its u's mark)
 
-// The models given shells as they loaded (VR_ModelReplacementExtend): by name, how many (after their one mesh).
-struct ShellModels
-{
-    static constexpr int capacity = 8;
-    struct Entry
-    {
-        char name[MAX_QPATH]{};
-        int  count{0};
-    };
-    Entry entries[capacity]{};
-    int   count{0};
-};
-ShellModels shellModels;
 
 // The skin mask (RGBA bytes) read as the GPU reads it, bilinearly.
 struct ShellMask
@@ -1735,7 +1591,7 @@ char* gloveShells(const char* text, bool body)
     const double start = Sys_DoubleTime();
     Md5Mesh      m;
     za::String   error;
-    if (!parseMesh(text, m, error)) // (VR_ModelReplacementOk said why)
+    if (!parseMesh(StandardShape, text, m, error)) // (VR_ModelReplacementOk said why)
     {
         return nullptr;
     }
@@ -1830,11 +1686,11 @@ char* gloveShells(const char* text, bool body)
 
 int gloveShellSurfaces(const char* modelName)
 {
-    for (int i = 0; i < shellModels.count; i++)
+    for (int i = 0; i < rigModels.shells.count; i++)
     {
-        if (!ZA_STRCMP(shellModels.entries[i].name, modelName))
+        if (!ZA_STRCMP(rigModels.shells.entries[i].name, modelName))
         {
-            return shellModels.entries[i].count;
+            return rigModels.shells.entries[i].count;
         }
     }
     return 0;
@@ -1846,114 +1702,27 @@ const char* modelName()
     {
         return modelNames[StandardShape];
     }
-    if (shapeState[FeminineShape] == ShapeState::Untried)
+    if (!feminineTried())
     {
         // Loaded as it is first chosen (VR_ModelReplacementOk reads its rig); prepareModels loads it with the map.
         (void)view::viewModel(modelNames[FeminineShape]);
-        if (shapeState[FeminineShape] == ShapeState::Untried)
+        if (!feminineTried())
         {
-            shapeState[FeminineShape] = ShapeState::Failed;
+            rejectFeminine();
             Con_Warning("the feminine hand: %s didn't load: the standard hand is drawn\n", meshFiles[FeminineShape]);
         }
     }
     return modelNames[shapeInUse()];
 }
 
-const Rig& rig()
-{
-    return current();
-}
-
-unsigned generation()
-{
-    return rigGeneration * 2u + static_cast<unsigned>(shapeInUse());
-}
-
-void pose(const Pose& p, Posed& out)
-{
-    for (int f = 0; f < FingerCount; f++)
-    {
-        segments(p, f, p.curl[f], out.segment[f], out.turn[f]);
-    }
-    const glm::quat none{1.f, 0.f, 0.f, 0.f};
-    for (int j = 0; j < data::numJoints; j++)
-    {
-        const data::Joint& d = data::joints[j];
-        switch (d.kind)
-        {
-            case data::PalmJoint:
-                out.joint[j] = Rigid{};
-                break;
-            case data::SegmentJoint:
-                out.joint[j] = out.segment[d.finger][d.index];
-                break;
-            case data::PartJoint:
-                // After the segment before the joint, the joint's turn by its share (slerped: the ring there keeps its
-                // size however far the joint turns).
-                out.joint[j] = out.segment[d.finger][d.index] *
-                               about(d.finger,
-                                     d.index,
-                                     glm::normalize(glm::slerp(none, out.turn[d.finger][d.index], d.share)));
-                break;
-        }
-    }
-}
-
-void vertices(const Posed& posed, za::Vector<glm::vec3>& out, za::SizeT stride)
-{
-    const Rig& r = current();
-    stride       = za::max(stride, za::SizeT{1});
-    out.resize(r.vertices.empty() ? 0 : 1 + (r.vertices.size() - 1) / stride);
-    for (za::SizeT v = 0; v < out.size(); v++)
-    {
-        out[v] = blend(posed, r.vertices[v * stride]);
-    }
-}
-
-void fingerSegments(const Pose& p, int finger, const float curls[jointsPerFinger], Rigid out[jointsPerFinger + 1])
-{
-    glm::quat turns[jointsPerFinger];
-    segments(p, finger, curls, out, turns);
-}
-
-float jointRate(int finger, int joint)
-{
-    float rate = 0.f;
-    for (int f = 0; f + 1 < data::numFrames - 1; f++) // the closing path, frames 0..4
-    {
-        glm::quat d = glm::normalize(glm::inverse(turnAt(finger, joint, f)) * turnAt(finger, joint, f + 1));
-        if (d.w < 0.f)
-        {
-            d = -d;
-        }
-        rate = za::fmax(rate, glm::angle(d));
-    }
-    return rate;
-}
-
-void skin(const Posed& posed, float out[data::numJoints * 12])
-{
-    for (int j = 0; j < data::numJoints; j++)
-    {
-        const Rigid& m = posed.joint[j];
-        float*       o = out + j * 12;
-        for (int row = 0; row < 3; row++)
-        {
-            o[row * 4 + 0] = m.r[0][row];
-            o[row * 4 + 1] = m.r[1][row];
-            o[row * 4 + 2] = m.r[2][row];
-            o[row * 4 + 3] = m.t[row];
-        }
-    }
-}
-
 void reset()
 {
-    checked = ModelCheck{};
+    rigModels.checked = ModelCheck{};
 }
 
 bool usable(qmodel_t* model)
 {
+    auto& checked = rigModels.checked;
     if (model == checked.model && (!model || checked.name == model->name))
     {
         return checked.usable;
@@ -1998,9 +1767,7 @@ void reload_f()
     Rig        r;
     za::String error;
     Report     report;
-    readingShape  = shape;
-    const bool ok = readRig(reinterpret_cast<const char*>(text), r, error, report);
-    readingShape  = StandardShape;
+    const bool ok = readRig(shape, reinterpret_cast<const char*>(text), r, error, report);
     VR_HeapFree(text);
     if (!ok)
     {
@@ -2014,9 +1781,9 @@ void reload_f()
         Con_Warning("vr_hand_reload: %s not found\n", modelNames[shape]);
         return;
     }
-    reloading = true;
+    rigModels.reloading = true;
     Mod_ReloadAliasModel(model); // the engine reads the files again; VR_ModelReplacementOk puts the rig in use
-    reloading = false;
+    rigModels.reloading = false;
     reset();
     mem::on(mem::ModelReload); // the registered caches of models' data (vr_mem.hpp)
     if (!usable(model))
@@ -2030,7 +1797,7 @@ void reload_f()
 
 void info_f()
 {
-    const Rig& r   = current();
+    const Rig& r   = rig();
     const Rig& ref = reference();
     Con_Printf("vr_hand_rig_info: the rig in use is %s (%d vertices, %d triangles, %d + %d + %d spheres), the %s shape\n",
                r.source.cStr(),
@@ -2096,13 +1863,13 @@ void info_f()
         Con_Printf("vr_hand_rig_info: the rig in use is the compiled one, bit for bit\n");
     }
     // The feminine shape against the standard one's file: its joints must be the same (only the skin round them moves).
-    if (shapeInUse() == FeminineShape && currentRigs[StandardShape].source == "compiled")
+    if (shapeInUse() == FeminineShape && standardRig().source == "compiled")
     {
         Con_Printf("vr_hand_rig_info: the standard hand's file isn't loaded yet (vr_hand_shape 0 loads it): no comparison\n");
     }
     else if (shapeInUse() == FeminineShape)
     {
-        const Rig& s          = currentRigs[StandardShape];
+        const Rig& s          = standardRig();
         bool       samePivots = true, sameTurns = true;
         float      most = 0.f;
         for (int f = 0; f < FingerCount; f++)
@@ -2147,18 +1914,17 @@ extern "C" int VR_ModelReplacementOk(const char* name, const char* md5mesh)
     Rig          r;
     za::String   error;
     Report       report;
-    const double start    = Sys_DoubleTime();
-    readingShape          = shape;
-    const bool ok         = readRig(md5mesh, r, error, report);
-    readingShape          = StandardShape;
-    report.ms             = (Sys_DoubleTime() - start) * 1000.0;
-    const char* const who = reloading ? "vr_hand_reload" : feminine ? "the feminine hand" : "the jointed hand";
+    const double start          = Sys_DoubleTime();
+    const bool   ok             = readRig(shape, md5mesh, r, error, report);
+    report.ms                   = (Sys_DoubleTime() - start) * 1000.0;
+    const bool        reloading = rigModels.reloading;
+    const char* const who       = reloading ? "vr_hand_reload" : feminine ? "the feminine hand" : "the jointed hand";
     if (!ok)
     {
         Con_Warning("%s: %s\n", who, error.cStr());
         if (feminine)
         {
-            shapeState[FeminineShape] = ShapeState::Failed;
+            rejectFeminine();
             Con_Printf("the feminine hand: the standard hand is drawn until the file is fixed (then vr_hand_reload)\n");
         }
         else if (!reloading)
@@ -2189,13 +1955,13 @@ extern "C" char* VR_ModelReplacementExtend(const char* name, const char* md5mesh
     }
     char*               text = gloveShells(md5mesh, body);
     ShellModels::Entry* slot = nullptr;
-    for (int i = 0; i < shellModels.count && !slot; i++)
+    for (int i = 0; i < rigModels.shells.count && !slot; i++)
     {
-        slot = !ZA_STRCMP(shellModels.entries[i].name, name) ? &shellModels.entries[i] : nullptr;
+        slot = !ZA_STRCMP(rigModels.shells.entries[i].name, name) ? &rigModels.shells.entries[i] : nullptr;
     }
-    if (!slot && text && shellModels.count < ShellModels::capacity)
+    if (!slot && text && rigModels.shells.count < ShellModels::capacity)
     {
-        slot = &shellModels.entries[shellModels.count++];
+        slot = &rigModels.shells.entries[rigModels.shells.count++];
         q_strlcpy(slot->name, name, sizeof(slot->name));
     }
     if (slot)

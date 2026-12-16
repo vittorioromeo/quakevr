@@ -439,7 +439,7 @@ Quake/game/vr_armedgrunt_altammo.cpp|spawnOverride SharedWorld The server spawn 
 Quake/vr/vr_adtank.cpp|adtankScratch Scratch Reusable adtank buffers, released at map change.
 Quake/vr/vr_aliasprep.cpp|transformScratch Scratch Reusable alias transform ahead buffers, released at map change.
 Quake/vr/vr_ambient.cpp|gridAheadScratch Scratch Reusable light grid ahead buffers, released at map change.
-Quake/vr/vr_anchor.cpp|anchorCache Cache Anchors depend on model files and sockets.
+Quake/vr/vr_anchor_mesh.cpp|anchorCache Cache Anchors depend on model files and sockets.
 Quake/vr/vr_animsmooth.cpp|restBuffers Cache Animation rest data is shared by rigs.
 Quake/vr/vr_animsmooth.cpp|batches Scratch Reusable anim smooth buffers, released at map change.
 Quake/vr/vr_animsmooth.cpp|memos Cache Each animating entity has its own memo.
@@ -581,7 +581,7 @@ Quake/vr/vr_hull.cpp|tree Cache One spatial index serves the map.
 Quake/vr/vr_hull.cpp|monsterTrees Cache Monster hull indices are keyed by shape and map.
 Quake/vr/vr_hull.cpp|kept Cache The map cache retains collision data across level changes.
 Quake/vr/vr_ragdoll.cpp|draw Cache Draw data describes ragdolls in the current scene.
-Quake/vr/vr_view.cpp|magShapeCache Cache Magazine geometry follows model and game reloads.
+Quake/vr/vr_load_geometry.cpp|magazineAssets AssetCache Seated magazine bounds and model lookups expire on model, map or game change.
 Quake/vr/vr_geomod_index.cpp|carveIndex Cache Carve readers share box bounds and promoted indices. The simulation joins both worker jobs before clearing them.
 Quake/vr/vr_brush_query.cpp|liveBrushes Cache The server or replica owns the committed brushes. The writer detaches models and joins readers before clearing the map.
 Quake/vr/vr_brushes.cpp|uploads LocalSink Synchronous notifications to the local renderer for edits, slot writes and lighting fences.
@@ -603,3 +603,6 @@ Quake/vr/vr_admelee.cpp|profiles AssetCache Model profiles are shared by all pla
 Quake/vr/vr_palette.cpp|basePalette Process The host loads the mounted RGB table at startup and after each game switch for all model builders and views.
 Quake/vr/vr_admodels.cpp|sourceInfo AssetCache Diagnostic provenance of the mounted Widowmaker model.
 Quake/vr/vr_adcrossbow.cpp|crossbow AssetCache Mounted sound and alias frame metadata shared by all seats.
+Quake/vr/vr_handrig_pose.cpp|rigs Process Shared loaded hand definitions and revision for the selected rig, installed together by the model loader.
+Quake/vr/vr_grasp.cpp|gripCache Cache Meshes and pure grip solutions are keyed by model, pose, rig and solver inputs. Invalidate their pointers together.
+Quake/vr/vr_handrig.cpp|rigModels Cache Shared model validation, shell counts and reload reporting belong to the hand mesh loader.

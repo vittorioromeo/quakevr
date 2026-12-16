@@ -75,6 +75,8 @@
 #include "vr_view.hpp"
 #include "vr_weapons.hpp"
 #include "vr_view_internal.hpp"
+#include "vr_testkit.hpp"
+#include "vr_held_place.hpp"
 #include "vr_admelee.hpp"
 #include "vr_attach.hpp"
 #include "vr_flatplay.hpp"
@@ -2512,6 +2514,83 @@ void flatPoseProbe_f()
     }
 }
 #ifndef QVR_NO_TESTS
+// Compare the simulation's authored placement with the normal render path.
+static void modelSpaceTest_f()
+{
+    constexpr auto name = "vr_model_space_test";
+    testkit::Tally tally;
+    int            models = 0, ports = 0, magazines = 0;
+    for (int slot = 0; slot < weapons::numSlots; ++slot)
+    {
+        const auto* id    = weapons::cvar(slot, Key::ID);
+        auto*       model = id && id->string[0] ? Mod_ForName(id->string, false) : nullptr;
+        if (!model || model->type != mod_alias || slot == weapons::fistSlot())
+            continue;
+        ++models;
+        ViewEntity gun;
+        auto&      e = gun.ent;
+        e.model      = model;
+        e.scale      = ENTSCALE_DEFAULT;
+        gun.visible  = true;
+        const glm::vec3 origin{121.f, -75.f, 44.f};
+        const glm::vec3 angles{-18.f, 37.f, 69.f};
+        geom::store(origin, e.origin);
+        geom::store(angles, e.angles);
+        const auto same = [&](glm::vec3 a, glm::vec3 b) { tally.check(glm::length(a - b) < 0.001f, name, model->name); };
+        same(lyingModelPoint(model, origin, angles, {3.f, 5.f, -7.f}), modelPoint(gun, {3.f, 5.f, -7.f}));
+        for (int i = 0; i < 2; ++i)
+            same(modelspace::muzzle(model, slot, origin, angles, i != 0),
+                 anchorPosition(e,
+                                i != 0,
+                                1.f,
+                                weapons::anchor(slot, Key::MuzzleAnchor),
+                                weapons::vec(slot, Key::MuzzleOffsetX, Key::MuzzleOffsetY, Key::MuzzleOffsetZ)));
+        for (int h = 0; h < 2; ++h)
+        {
+            HeldPlace place;
+            if (!placeHeld(model, h, origin, angles, place))
+            {
+                tally.check(isHandModel(model) || weapons::slotForModel(model) < 0 ||
+                                weapons::slotForModel(model) == weapons::fistSlot(),
+                            name,
+                            model->name);
+                continue;
+            }
+            const auto turn = weaponTurn(angles, place.slot, h == HAND_OFF, 0.f);
+            same(place.angles, {-turn.x, turn.y, turn.z});
+            geom::store(place.angles, e.angles);
+            same(place.muzzle,
+                 anchorPosition(e,
+                                h == HAND_OFF,
+                                1.f,
+                                weapons::anchor(place.slot, Key::MuzzleAnchor),
+                                weapons::vec(place.slot, Key::MuzzleOffsetX, Key::MuzzleOffsetY, Key::MuzzleOffsetZ)));
+            geom::store(angles, e.angles);
+        }
+        glm::vec3 p, a, f, w, axis, face;
+        if (modelLoadPort(model, 30.f, p, a, f))
+        {
+            ++ports;
+            if (tally.check(lyingLoadPort(model, origin, angles, 30.f, w, axis, face), name, model->name))
+            {
+                const auto at = modelPoint(gun, p);
+                same(w, at);
+                same(axis, glm::normalize(modelPoint(gun, p + a) - at));
+                same(face, glm::normalize(modelPoint(gun, p + f) - at));
+            }
+        }
+        if (const MagMount* mount = magMountFor(model))
+        {
+            ++magazines;
+            glm::vec3 box[4];
+            if (tally.check(lyingMagBox(model, origin, angles, box), name, model->name))
+                same(box[0], modelPoint(gun, magShapeCentre(*mount)));
+        }
+    }
+    tally.check(models > 0 && ports > 0 && magazines > 0, name, "missing model coverage");
+    Con_Printf("%s: %d models, %d ports, %d magazines\n", name, models, ports, magazines);
+    tally.verdict(name);
+}
 // Sample the rendered skin independently of the fit's sparse hull probes.
 // Distances in cm, thumb through little finger, then the palm side only.
 static void gripContacts_f()
@@ -2591,6 +2670,7 @@ void qvr::view::registerDiagCommands()
     Cmd_AddCommand("vr_grasp_dump", graspDump_f);
     Cmd_AddCommand("vr_grasp_bench", graspBench_f);
 #ifndef QVR_NO_TESTS
+    Cmd_AddCommand("vr_model_space_test", modelSpaceTest_f);
     Cmd_AddCommand("vr_grip_contacts", gripContacts_f);
 #endif
     Cmd_AddCommand("vr_ragdoll_hand_probe", ragdollHandProbe_f);

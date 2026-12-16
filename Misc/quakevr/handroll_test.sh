@@ -33,6 +33,12 @@ S="$S;vr_test_give_wid 16;impulse 149;wait5;impulse 175;wait30" # enforcer's rif
 poses enf_ssg
 S="$S;vr_test_give_wid 2;impulse 149;wait5;impulse 170;wait30" # axe, empty
 poses axe_empty
-S="$S;echo handroll done;toggleconsole;quit"
-bash "$KIT/run.sh" "$AGENT" -Script "$S" -Filter "^handroll|^hand_check|rror" -QuitOn "handroll done" -Timeout 300 > "$T/handroll.log" 2>&1
+S="$S;vr_model_space_test;echo handroll done;toggleconsole;quit"
+bash "$KIT/run.sh" "$AGENT" -Script "$S" -Filter "^handroll|^hand_check|^vr_model_space_test|rror" -QuitOn "handroll done" -Timeout 300 > "$T/handroll.log" 2>&1
+# The server uses the same authored transform as the rendered hands, including off-hand mirroring.
+if ! grep -E '^vr_model_space_test: [1-9][0-9]* passed, 0 failed' "$T/handroll.log"; then
+    grep '^vr_model_space_test:' "$T/handroll.log"
+    echo "FAIL: missing or mismatched model placement"
+    exit 1
+fi
 python "C:/OHWorkspace/qvr-agents/$AGENT/Misc/quakevr/handroll_check.py" "$T/handroll.log"

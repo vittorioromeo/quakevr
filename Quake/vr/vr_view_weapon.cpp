@@ -82,77 +82,10 @@
 
 namespace view_detail
 {
-namespace
-{
-// The box round a magazine's vertices in its well (vr_mag_on_<gun>.mdl), along the mount's length; false for a model
-// without Quake vertices.
-[[nodiscard]] bool magazineShape(const MagMount& mount, qmodel_t* model, MagShape& out)
-{
-    for (const MagShape& m : magShapeCache.shapes)
-    {
-        if (m.model == model)
-        {
-            out = m;
-            return true;
-        }
-    }
-    if (!model || model->type != mod_alias)
-    {
-        return false;
-    }
-    const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(model));
-    if (hdr->poseverttype != aliashdr_t::PV_QUAKE1 || !hdr->vertexes || hdr->numverts <= 0)
-    {
-        return false;
-    }
-    MagShape shape;
-    shape.model            = model;
-    const glm::vec3 up     = glm::normalize(mount.seat - mount.centre);
-    glm::vec3       across = glm::cross(up, glm::vec3{0.f, 1.f, 0.f});
-    if (glm::length(across) < 0.3f)
-    {
-        across = glm::cross(up, glm::vec3{1.f, 0.f, 0.f});
-    }
-    across        = glm::normalize(across);
-    shape.axis[0] = up;
-    shape.axis[1] = across;
-    shape.axis[2] = glm::cross(up, across);
-    glm::vec3 lo{1e30f}, hi{-1e30f};
-    entity_t  ent{};
-    ent.model                   = model;
-    za::Vector<glm::vec3>& rest = scratch.magRest;
-    za::Vector<glm::vec3>& now  = scratch.magNow;
-    if (!anchor::posedVertices(ent, 1.f, rest, now))
-    {
-        return false;
-    }
-    for (const glm::vec3& b : rest)
-    {
-        const glm::vec3 p{b.x * hdr->scale[0] + hdr->scale_origin[0],
-                          b.y * hdr->scale[1] + hdr->scale_origin[1],
-                          b.z * hdr->scale[2] + hdr->scale_origin[2]};
-        for (int i = 0; i < 3; i++)
-        {
-            const float t = glm::dot(p, shape.axis[i]);
-            lo[i]         = za::min(lo[i], t);
-            hi[i]         = za::max(hi[i], t);
-        }
-    }
-    for (int i = 0; i < 3; i++)
-    {
-        shape.half[i] = (hi[i] - lo[i]) * 0.5f;
-        shape.centre += shape.axis[i] * ((hi[i] + lo[i]) * 0.5f);
-    }
-    magShapeCache.shapes.pushBack(shape);
-    out = shape;
-    return true;
-}
-} // namespace
-
 glm::vec3 magShapeCentre(const MagMount& mount)
 {
     MagShape shape;
-    return magazineShape(mount, viewModel(mount.model), shape) ? shape.centre : mount.centre;
+    return magazineShape(mount, shape) ? shape.centre : mount.centre;
 }
 
 void place(view::ViewEntity& ve, qmodel_t* model, const glm::vec3& origin, const glm::vec3& angles, int frame, bool mirrored)
@@ -194,18 +127,6 @@ void place(view::ViewEntity& ve, qmodel_t* model, const glm::vec3& origin, const
     const glm::mat3 m = axes(rot) * axes(offsets);
     return hands::anglesFromVectors(glm::normalize(m[0]), glm::normalize(m[2]));
 }
-[[nodiscard]] glm::vec3 weaponAngleOffsets(int slot, bool mirrored)
-{
-    glm::vec3 o = weapons::vec(slot, Key::Pitch, Key::Yaw, Key::Roll);
-    o.x += weapons::gunModelPitchBase; // (what the player sets past it turns the hand too: hands::wholeOffset)
-    if (mirrored)
-    {
-        o.y = -o.y;
-        o.z = -o.z;
-    }
-    return o;
-}
-
 namespace
 {
 // Quake angles (not an alias model's) to axes: forward, left, up.
@@ -636,32 +557,9 @@ namespace
 }
 } // namespace
 
-// Where a hotspot's point is drawn: the weapon entity's frame, as its model's vertices before their own scaling.
-[[nodiscard]] glm::mat4 hotspotFrame(const entity_t& e, bool mirrored)
+glm::mat4 hotspotFrame(const entity_t& e, bool mirrored)
 {
-    float  m[16];
-    vec3_t origin, angles;
-    VectorCopy(e.origin, origin);
-    VectorCopy(e.angles, angles);
-    R_EntityMatrix(m, origin, angles, ENTSCALE_DEFAULT);
-    if (mirrored)
-    {
-        ApplyScale(m, 1.f, -1.f, 1.f);
-    }
-    if (const weapons::ModelTransform t = weapons::modelTransform(e.model); t.active)
-    {
-        ApplyScale(m, t.k, t.k, t.k);
-        ApplyTranslation(m, t.offset.x, t.offset.y, t.offset.z);
-    }
-    glm::mat4 r;
-    for (int c = 0; c < 4; c++)
-    {
-        for (int row = 0; row < 4; row++)
-        {
-            r[c][row] = m[c * 4 + row];
-        }
-    }
-    return r;
+    return hotspotTransform(e.model, e.origin, e.angles, mirrored);
 }
 
 namespace
@@ -728,7 +626,7 @@ void recordDrawnWeapon(const hands::State& s, int hand)
 [[nodiscard]] glm::vec3 weaponTurn(const glm::vec3& rot, int slot, bool mirrored, float flip)
 {
     const glm::vec3 o = weaponAngleOffsets(slot, mirrored);
-    return basisAngles(anglesBasis(rot) * reverseTurn(slot, mirrored, flip) * anglesBasis(glm::vec3{-o.x, o.y, o.z}));
+    return composeWeaponTurn(rot, o, reverseTurn(slot, mirrored, flip));
 }
 
 // The reverse grip (his request 2026-11-13: "daggers and swords can be held 'upside down' easily, while maintaining a
@@ -1323,7 +1221,7 @@ void magazineBox(hands::State& s, int hand, const view::ViewEntity& ve, qmodel_t
     if (const MagMount* seat = !floating && magazinesShown() ? magMountFor(model) : nullptr)
     {
         MagShape sh;
-        if (magazineShape(*seat, viewModel(seat->model), sh))
+        if (magazineShape(*seat, sh))
         {
             const glm::vec3 c   = view::modelPoint(ve, sh.centre);
             const glm::vec3 up  = view::modelPoint(ve, sh.centre + sh.axis[0]) - c;
@@ -1347,7 +1245,7 @@ void magazineBox(hands::State& s, int hand, const view::ViewEntity& ve, qmodel_t
                                   ? magMountFor(model)
                                   : nullptr;
     MagShape        shape;
-    if (!mount || !magazineShape(*mount, viewModel(mount->model), shape))
+    if (!mount || !magazineShape(*mount, shape))
     {
         return;
     }
@@ -1477,7 +1375,7 @@ void placeLoadPort(const WeaponFrame& wf, float portOpen)
     if (model && slot >= 0)
     {
         const auto& info = modelmeta::get(model);
-        for (const LoadPort& port : loadPorts)
+        for (const LoadPort& port : loadPorts())
         {
             if (info.is(port.model))
             {
@@ -2180,7 +2078,7 @@ void embeddedMagazines()
                                     ? magMountFor(e->model)
                                     : nullptr;
         MagShape        shape;
-        if (!mount || !magazineShape(*mount, view::viewModel(mount->model), shape))
+        if (!mount || !magazineShape(*mount, shape))
         {
             if (s.magBoxEmbedded[hand])
             {
@@ -2209,75 +2107,6 @@ void embeddedMagazines()
 
 namespace qvr::view
 {
-bool lyingMagBox(qmodel_t* model, const glm::vec3& origin, const glm::vec3& angles, glm::vec3 (&box)[4])
-{
-    const MagMount* mount = model && model->type == mod_alias ? magMountFor(model) : nullptr;
-    MagShape        shape;
-    if (!mount || !magazineShape(*mount, viewModel(mount->model), shape))
-    {
-        return false;
-    }
-    ViewEntity gun; // (drawn as a weapon lying there is: its origin and angles, its first frame)
-    gun.ent.model = model;
-    gun.ent.scale = ENTSCALE_DEFAULT;
-    gun.visible   = true;
-    for (int i = 0; i < 3; i++)
-    {
-        gun.ent.origin[i] = origin[i];
-        gun.ent.angles[i] = angles[i];
-    }
-    box[0] = modelPoint(gun, shape.centre);
-    for (int i = 0; i < 3; i++)
-    {
-        box[i + 1] = modelPoint(gun, shape.centre + shape.axis[i] * shape.half[i]) - box[0];
-    }
-    return true;
-}
-
-bool lyingLoadPort(qmodel_t*        model,
-                   const glm::vec3& origin,
-                   const glm::vec3& angles,
-                   float            open,
-                   glm::vec3&       at,
-                   glm::vec3&       axis,
-                   glm::vec3&       face)
-{
-    glm::vec3 p, a, f;
-    if (!model || model->type != mod_alias || !modelLoadPort(model, open, p, a, f))
-    {
-        return false;
-    }
-    ViewEntity gun; // (drawn as a weapon lying there is: lyingMagBox's)
-    gun.ent.model = model;
-    gun.ent.scale = ENTSCALE_DEFAULT;
-    gun.visible   = true;
-    for (int i = 0; i < 3; i++)
-    {
-        gun.ent.origin[i] = origin[i];
-        gun.ent.angles[i] = angles[i];
-    }
-    at                  = modelPoint(gun, p);
-    const glm::vec3 way = modelPoint(gun, p + a) - at;
-    const glm::vec3 out = modelPoint(gun, p + f) - at;
-    axis                = glm::length(way) > 1e-4f ? glm::normalize(way) : glm::vec3{0.f};
-    face                = glm::length(out) > 1e-4f ? glm::normalize(out) : glm::vec3{0.f};
-    return true;
-}
-
-glm::vec3 lyingModelPoint(qmodel_t* model, const glm::vec3& origin, const glm::vec3& angles, const glm::vec3& p)
-{
-    ViewEntity gun; // (drawn as a weapon lying there is: lyingLoadPort's)
-    gun.ent.model = model;
-    gun.ent.scale = ENTSCALE_DEFAULT;
-    gun.visible   = true;
-    for (int i = 0; i < 3; i++)
-    {
-        gun.ent.origin[i] = origin[i];
-        gun.ent.angles[i] = angles[i];
-    }
-    return modelPoint(gun, p);
-}
-
 int attachmentsDrawn(entity_t* out[], int gunUid[], int max)
 {
     int        n   = 0;
@@ -2309,58 +2138,3 @@ int attachmentsDrawn(entity_t* out[], int gunUid[], int max)
     return n;
 }
 } // namespace qvr::view
-
-bool view::placeHeld(qmodel_t* model, int hand, const glm::vec3& pos, const glm::vec3& rot, HeldPlace& out)
-{
-    using namespace view_detail;
-    static_assert(weapons::maxHotspots == 4);
-    out            = HeldPlace{};
-    const int slot = model && model->type == mod_alias ? weapons::slotForModel(model) : -1;
-    if (slot < 0 || slot == weapons::fistSlot() || isHandModel(model))
-    {
-        return false;
-    }
-    // (setupWeapon's for another's: drawn as held by `hand` at its controller, the off hand's mirrored)
-    out.slot           = slot;
-    out.mirrored       = hand == HAND_OFF;
-    const glm::vec3 wt = weaponTurn(rot, slot, out.mirrored, 0.f);
-    out.origin         = pos;
-    out.angles         = glm::vec3{-wt.x, wt.y, wt.z};
-    entity_t e{};
-    e.model = model;
-    e.scale = ENTSCALE_DEFAULT;
-    for (int i = 0; i < 3; i++)
-    {
-        e.origin[i] = out.origin[i];
-        e.angles[i] = out.angles[i];
-    }
-    out.muzzle = anchorPosition(e,
-                                out.mirrored,
-                                1.f,
-                                weapons::anchor(slot, Key::MuzzleAnchor),
-                                weapons::vec(slot, Key::MuzzleOffsetX, Key::MuzzleOffsetY, Key::MuzzleOffsetZ));
-    // (placeHotspots' and weaponHotspot's, upright: a grip's point on the weapon as drawn, a blade's middle along the
-    // hand to the muzzle)
-    const glm::mat4 frame = hotspotFrame(e, out.mirrored);
-    for (int i = 0; i < weapons::maxHotspots; i++)
-    {
-        const weapons::Hotspot h = weapons::hotspot(slot, i);
-        if (weapons::isGripType(h.type))
-        {
-            out.spot[i] = glm::vec3{frame * glm::vec4{h.pos, 1.f}};
-        }
-        else if (h.type == weapons::HotspotType::Blade)
-        {
-            const glm::vec3 toTip = out.muzzle - pos;
-            out.spot[i]      = glm::mix(pos + toTip * weapons::bladeFrom(h), pos + toTip * weapons::bladeTo(h), 0.5f);
-            out.spotShare[i] = h.pos.x;
-        }
-        else
-        {
-            continue;
-        }
-        out.spotType[i] = static_cast<int>(h.type);
-        out.spotBias[i] = h.bias;
-    }
-    return true;
-}

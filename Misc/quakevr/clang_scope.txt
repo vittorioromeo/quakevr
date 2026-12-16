@@ -70,4 +70,5 @@
 - Quake/vr/vr_bodybare.inc
 - Quake/vr/vr_dwell_data.inc
 - Quake/vr/vr_handrig_data.inc
+- Quake/vr/vr_handrig_data_mesh.inc
 - Quake/vr/vr_quoth_data.inc

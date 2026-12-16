@@ -148,6 +148,7 @@ void RotationMatrix(float matrix[16], float angle, int axis);
 void TranslationMatrix(float matrix[16], float x, float y, float z);
 void ScaleMatrix(float matrix[16], float x, float y, float z);
 void IdentityMatrix(float matrix[16]);
+void R_EntityMatrix (float matrix[16], const vec3_t origin, const vec3_t angles, unsigned char scale); // QVR: also used outside the renderer
 void ApplyScale(float matrix[16], float x, float y, float z);
 void ApplyTranslation(float matrix[16], float x, float y, float z);
 void MatrixTranspose4x3(const float src[16], float dst[12]);

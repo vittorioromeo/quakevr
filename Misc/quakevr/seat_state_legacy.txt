@@ -2467,10 +2467,6 @@ Quake/vr/vr_gpustats.cpp|running 1
 Quake/vr/vr_gpustats.cpp|vramReader 1
 Quake/vr/vr_gpustats.cpp|wake 1
 Quake/vr/vr_gpustats.cpp|worker 1
-Quake/vr/vr_grasp.cpp|remembered 1
-Quake/vr/vr_grasp.cpp|rememberedNext 1
-Quake/vr/vr_grasp.cpp|rememberedUsed 1
-Quake/vr/vr_grasp.cpp|shapes 1
 Quake/vr/vr_grass.cpp|@cl 105
 Quake/vr/vr_grass.cpp|@cl_entities 18
 Quake/vr/vr_grass.cpp|@cls 9
@@ -2528,13 +2524,6 @@ Quake/vr/vr_handpose.cpp|@seat::current 1
 Quake/vr/vr_handpose.cpp|shape 1
 Quake/vr/vr_handreach_test.cpp|@cl 2
 Quake/vr/vr_handreach_test.cpp|@cls 1
-Quake/vr/vr_handrig.cpp|checked 1
-Quake/vr/vr_handrig.cpp|currentRigs 1
-Quake/vr/vr_handrig.cpp|readingShape 1
-Quake/vr/vr_handrig.cpp|reloading 1
-Quake/vr/vr_handrig.cpp|rigGeneration 1
-Quake/vr/vr_handrig.cpp|shapeState 1
-Quake/vr/vr_handrig.cpp|shellModels 1
 Quake/vr/vr_hands.cpp|@cl 17
 Quake/vr/vr_hands.cpp|@cl_entities 1
 Quake/vr/vr_hands.cpp|@cls 2

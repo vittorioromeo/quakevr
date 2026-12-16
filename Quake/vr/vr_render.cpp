@@ -119,7 +119,6 @@ namespace
 
 void applyPre(const entity_t* e, bool mirrored, const glm::vec3* extra, const client::EntityVr* net, float m[16])
 {
-    const weapons::ModelTransform t = weapons::modelTransform(e->model);
 
     // A thing put away, shrinking into a holster or pouch (vr_collectfx.cpp), about its origin: all of it.
     if (const float k = collectfx::shrink(e); k != 1.f)
@@ -150,27 +149,7 @@ void applyPre(const entity_t* e, bool mirrored, const glm::vec3* extra, const cl
         ApplyScale(m, ve->scale.x, ve->scale.y, ve->scale.z);
     }
 
-    if (extra)
-    {
-        // Tuned at the default scale, like the models they attach to.
-        const float s = t.active ? weapons::offsetScale() : 1.f;
-        ApplyTranslation(m, extra->x * s, extra->y * s, extra->z * s);
-    }
-
-    if (net && net->scale != glm::vec3{0.f})
-    {
-        // The network scale is an offset from 1, applied about model_scale_origin.
-        const glm::vec3& o = net->scaleOrigin;
-        ApplyTranslation(m, -o.x, -o.y, -o.z);
-        ApplyScale(m, net->scale.x + 1.f, net->scale.y + 1.f, net->scale.z + 1.f);
-        ApplyTranslation(m, o.x, o.y, o.z);
-    }
-
-    if (t.active)
-    {
-        ApplyScale(m, t.k, t.k, t.k);
-        ApplyTranslation(m, t.offset.x, t.offset.y, t.offset.z);
-    }
+    modelspace::applySlot(e->model, extra, net ? &net->scale : nullptr, net ? &net->scaleOrigin : nullptr, m);
 }
 
 void applyPost(const entity_t* e, const client::EntityVr* net, float m[16])
