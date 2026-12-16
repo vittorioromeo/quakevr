@@ -32,3 +32,8 @@ qboolean BGM_TrackAvailable (int track)
 
 	return numexts > 0 && VR_FindMusicTrack (track, exts, numexts, &file);
 }
+
+static int BGM_TrackAvailableHook (int track)
+{
+	return BGM_TrackAvailable (track) ? 1 : 0;
+}

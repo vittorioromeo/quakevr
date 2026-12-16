@@ -17,11 +17,11 @@
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"
-#include "cmd.h"
 #include "console.h"
-#include "client.h"
 #include "vr_api_fs.h"
 #include "vr_api_content.h"
+#include "vr_local_sink.hpp"
+#include "vr_process.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strrchr.hpp"
 
@@ -35,11 +35,21 @@ constexpr int         campaignTrackBase = 128;
 constexpr int         campaignTrackSpan = 16;
 constexpr const char* trackStems[]      = {"track", "Track"};
 
-// The GOG original's install (its tracks may be in <install>/music), found once; empty when it is not installed.
-char gogOriginalRoot[MAX_OSPATH] = {};
-bool gogOriginalKnown            = false;
-// A missing track is said once per track (a map reload, or every map of an episode, is not a new message).
-bool missingSaid[maxTracks] = {};
+struct MusicCache
+{
+    // The GOG original's install (its tracks may be in <install>/music), found once; empty when it is not installed.
+    char gogOriginalRoot[MAX_OSPATH] = {};
+    bool gogOriginalKnown            = false;
+    // A missing track is said once per track (a map reload, or every map of an episode, is not a new message).
+    bool missingSaid[maxTracks] = {};
+};
+qvr::mem::Process<MusicCache> musicCache;
+
+struct TrackAvailabilityHook
+{
+    int (*available)(int) = nullptr;
+};
+qvr::seat::LocalSink<TrackAvailabilityHook> trackAvailabilityHook;
 
 bool isCampaignFolder(const char* name)
 {
@@ -185,15 +195,15 @@ bool findInRoot(const char* root, const char* folder, int track, const char* con
 
 const char* gogOriginal()
 {
-    if (!gogOriginalKnown)
+    if (!musicCache.gogOriginalKnown)
     {
-        gogOriginalKnown = true;
-        if (COM_CheckParm("-nogog") || !Sys_GetGOGQuakeDir(gogOriginalRoot, sizeof(gogOriginalRoot)))
+        musicCache.gogOriginalKnown = true;
+        if (COM_CheckParm("-nogog") || !Sys_GetGOGQuakeDir(musicCache.gogOriginalRoot, sizeof(musicCache.gogOriginalRoot)))
         {
-            gogOriginalRoot[0] = '\0';
+            musicCache.gogOriginalRoot[0] = '\0';
         }
     }
-    return gogOriginalRoot;
+    return musicCache.gogOriginalRoot;
 }
 
 // The track in one campaign folder: where the search path has it, then the owned installs (last, highest priority,
@@ -228,11 +238,11 @@ bool findInFolder(const char* folder, int track, const char* const* exts, int nu
 
 void sayMissing(int code, const char* what)
 {
-    if (missingSaid[code])
+    if (musicCache.missingSaid[code])
     {
         return;
     }
-    missingSaid[code] = true;
+    musicCache.missingSaid[code] = true;
     Con_Printf("[skipnotify]VR music: no %s in the game folders or the owned installs\n", what);
 }
 
@@ -241,9 +251,8 @@ void sayMissing(int code, const char* what)
 // vr_music_which [track]: the file a track plays from (the map's own by default), "VR music which: track N -> <path>
 // (from <source>)" or "-> none"; for tests (music_test.sh: Dwell's and Quoth's folders never play over another
 // campaign's tracks) and Debug > Tools' "Music File".
-extern "C" void VR_MusicWhich_f()
+extern "C" void VR_MusicWhichTrack(int track)
 {
-    const int             track  = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : cl.cdtrack;
     constexpr const char* exts[] = {"ogg", "opus", "mp3", "flac", "wav"};
     vr_musicfile_t        file{};
     if (!VR_FindMusicTrack(track, exts, int(countof(exts)), &file))
@@ -257,6 +266,22 @@ extern "C" void VR_MusicWhich_f()
                file.pak ? " : " : "",
                file.pak ? file.name : "",
                file.source[0] ? file.source : "a campaign folder");
+}
+
+extern "C" void VR_SetMusicTrackAvailableHook(int (*hook)(int))
+{
+    trackAvailabilityHook.attach(TrackAvailabilityHook{hook});
+}
+
+extern "C" int VR_MusicTrackAvailable(int track)
+{
+    if (const TrackAvailabilityHook* hook = trackAvailabilityHook.get(); hook && hook->available)
+    {
+        return hook->available(track);
+    }
+    constexpr const char* exts[] = {"ogg", "opus", "mp3", "flac", "wav"};
+    vr_musicfile_t        file{};
+    return VR_FindMusicTrack(track, exts, int(countof(exts)), &file) ? 1 : 0;
 }
 
 extern "C" int VR_MusicCampaignTrack(const char* folder, int track)

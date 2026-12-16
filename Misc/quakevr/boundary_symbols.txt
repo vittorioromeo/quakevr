@@ -116,7 +116,6 @@ server -> client VR_LoadModelFile
 server -> client VR_MapLoadingDone
 server -> client VR_MapLoadingFrame
 server -> client VR_MapLoadingWanted
-server -> client VR_MusicCampaignTrack
 interactive server -> client ??1Simulation@audio@qvr@@QEAA@XZ
 interactive server -> client ?angles@observation@climbrope@qvr@@YA?AU?$vec@$02M$0A@@glm@@XZ
 interactive server -> client ?appendBrushModel@audio@qvr@@YAXPEBUqmodel_s@@AEAUMesh@12@M@Z

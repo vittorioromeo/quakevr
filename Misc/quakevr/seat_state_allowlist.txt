@@ -103,6 +103,8 @@ Quake/vr/vr_ragdoll_server.cpp|records SharedWorld Each active physics entity ha
 Quake/vr/vr_ragdoll_server.cpp|local LocalSink One listen view dispatcher forwards poses to the local seats on the main thread.
 Quake/vr/vr_agrigbase.cpp|rigbaseState AssetCache Model measurements and derived rows depend on the mounted rig files and their generations.
 Quake/vr/vr_local_events.cpp|observers LocalSink Synchronous setting and test notifications for the local UI and voice notes only.
+Quake/vr/vr_music.cpp|musicCache Process Process-wide GOG install path and one-time missing-track log cache.
+Quake/vr/vr_music.cpp|trackAvailabilityHook LocalSink Optional interactive audio callback for live music codec availability.
 Quake/vr/vr_progs.cpp|localWorld LocalSink One interactive world receives load and save lifecycle events for local presentation only.
 Quake/vr/vr_startup.cpp|progress LocalSink Startup trace and benchmark notifications for the optional local view only.
 Quake/vr/vr_runlogs.cpp|logs Process Owns the log files and console buffer from startup through exit, including crash reporting.

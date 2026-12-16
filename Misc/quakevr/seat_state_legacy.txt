@@ -3130,10 +3130,6 @@ Quake/vr/vr_mptest_server.cpp|@sv 12
 Quake/vr/vr_msgtokens.cpp|@cls 1
 Quake/vr/vr_msgtokens.cpp|expandedForC 1
 Quake/vr/vr_msgtokens.cpp|testRun 1
-Quake/vr/vr_music.cpp|@cl 1
-Quake/vr/vr_music.cpp|gogOriginalKnown 1
-Quake/vr/vr_music.cpp|gogOriginalRoot 1
-Quake/vr/vr_music.cpp|missingSaid 1
 Quake/vr/vr_muzzlewisps.cpp|@cl 9
 Quake/vr/vr_muzzlewisps.cpp|advancedFrame 1
 Quake/vr/vr_muzzlewisps.cpp|blowHeld 1
@@ -4446,7 +4442,7 @@ Quake/vr/vr_worldui.cpp|@r_refdef 30
 Quake/vr/vr_worldui.cpp|@seat::current 3
 Quake/vr/vr_wound_hosted.cpp|@qcvm 1
 Quake/vr/vr_wound_hosted.cpp|@sv 6
-Quake/vr/vr_wounds.cpp|@cl 85
+Quake/vr/vr_wounds.cpp|@cl 82
 Quake/vr/vr_wounds.cpp|@cl_entities 36
 Quake/vr/vr_wounds.cpp|@loop:for(inti=1;i<cl.num_entities&&!caps.empty();i++) 1
 Quake/vr/vr_wounds.cpp|@loop:for(intnum=1;num<cl.num_entities;num++) 1

@@ -1145,7 +1145,7 @@ extern "C" int VR_ServerMusicTrack(int mapTrack)
         return mapTrack;
     }
     const int t = static_cast<int>(*track);
-    return t < 128 || BGM_TrackAvailable(t) ? t : mapTrack;
+    return t < 128 || VR_MusicTrackAvailable(t) ? t : mapTrack;
 }
 
 extern "C" void VR_OnBeginLoadGame()

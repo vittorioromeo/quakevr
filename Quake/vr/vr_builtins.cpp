@@ -919,7 +919,7 @@ void PF_avatarbody()
 void PF_campaignmusic()
 {
     const int track     = VR_MusicCampaignTrack(G_STRING(OFS_PARM0), static_cast<int>(G_FLOAT(OFS_PARM1)));
-    G_FLOAT(OFS_RETURN) = track && BGM_TrackAvailable(track) ? static_cast<float>(track) : 0.f;
+    G_FLOAT(OFS_RETURN) = track && VR_MusicTrackAvailable(track) ? static_cast<float>(track) : 0.f;
 }
 
 // ----------------------------------------------------------------------------
