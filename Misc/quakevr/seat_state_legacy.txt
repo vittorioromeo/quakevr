@@ -959,8 +959,6 @@ Quake/vr/vr_ad_gearlights.inc|@cls 1
 Quake/vr/vr_ad_gearlights.inc|pageButton 1
 Quake/vr/vr_adcrossbow.cpp|@cl 4
 Quake/vr/vr_adcrossbow.cpp|@seat::current 1
-Quake/vr/vr_adcrossbow.cpp|boltSound 1
-Quake/vr/vr_adcrossbow.cpp|known 1
 Quake/vr/vr_adtank.cpp|@cl 30
 Quake/vr/vr_adtank.cpp|@cl_entities 16
 Quake/vr/vr_adtank.cpp|@loop:for(intn=1;n<cl.num_entities;n++) 1
@@ -969,9 +967,6 @@ Quake/vr/vr_adtank_server.cpp|@sv 6
 Quake/vr/vr_adweapons.cpp|@cl 15
 Quake/vr/vr_adweapons.cpp|@cl_entities 1
 Quake/vr/vr_adweapons.cpp|@seat::current 2
-Quake/vr/vr_adweapons.cpp|@sv 3
-Quake/vr/vr_adweapons.cpp|artLoaded 1
-Quake/vr/vr_adweapons.cpp|spinModel 1
 Quake/vr/vr_agarmor.cpp|@cl 7
 Quake/vr/vr_agarmor.cpp|@cl_entities 19
 Quake/vr/vr_agarmor.cpp|@cl_numvisedicts 7

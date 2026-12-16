@@ -7,7 +7,7 @@
 
 #include "cvars/vr_cvars_adgun.hpp"
 #include "cvars/vr_cvars_debug.hpp"
-#include "vr_mem.hpp"
+#include "vr_asset_cache.hpp"
 #include "tunables/vr_tunables_adgun.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
@@ -85,7 +85,7 @@ struct AdCrossbowSeat
 
 // The next bolt's shimmer as it morphs in (Misc/quakevr/make_adweapon_sounds.py; vr_adgun_crossbow_bolt_sound).
 constexpr const char* boltSoundName = "vr/xbow_bolt_in.wav";
-sfx_t*                boltSound     = nullptr;
+
 
 // The model checked once: AD's crossbow with the added frames (another release, the stand-in: none).
 struct Known
@@ -93,7 +93,16 @@ struct Known
     const qmodel_t* model{nullptr};
     bool            bow{false};
 };
-Known known;
+struct CrossbowAssets
+{
+    Known  known;
+    sfx_t* boltSound{};
+    auto   members()
+    {
+        return mem::list(known, boltSound);
+    }
+};
+mem::AssetCache<CrossbowAssets> crossbow{"crossbow assets"};
 
 [[nodiscard]] bool isBow(const qmodel_t* m)
 {
@@ -101,6 +110,7 @@ Known known;
     {
         return false;
     }
+    Known& known = crossbow.known;
     if (m != known.model)
     {
         known.model = m;
@@ -346,16 +356,16 @@ void frame(view::ViewEntity (&weapons)[2], view::ViewEntity (&bolts)[2])
         if (boltIn && !h.boltIn && h.shotAt >= 0.0)
         {
             const float volume = za::clamp(vr_adgun_crossbow_bolt_sound.value, 0.f, 1.f);
-            if (boltSound && volume > 0.f)
+            if (crossbow.boltSound && volume > 0.f)
             {
-                audio::playAt(boltSound, h.centre, volume, 2.f);
+                audio::playAt(crossbow.boltSound, h.centre, volume, 2.f);
             }
             if (vr_debug_weaponfx.value)
             {
                 Con_Printf("crossbow hand %d: bolt morphs in %.3f s after the shot (%s, volume %.2f)\n",
                            hand,
                            since,
-                           boltSound ? boltSoundName : "no sound system",
+                           crossbow.boltSound ? boltSoundName : "no sound system",
                            volume);
             }
         }
@@ -380,8 +390,8 @@ void frame(view::ViewEntity (&weapons)[2], view::ViewEntity (&bolts)[2])
 
 void clear()
 {
-    bowSeat() = AdCrossbowSeat{};
-    known     = Known{};
+    bowSeat()      = AdCrossbowSeat{};
+    crossbow.known = Known{};
 }
 
 namespace
@@ -397,7 +407,7 @@ void registerCommands()
 
 void prepare()
 {
-    boltSound = S_PrecacheSound(boltSoundName);
+    crossbow.boltSound = S_PrecacheSound(boltSoundName);
 }
 
 } // namespace qvr::adcrossbow

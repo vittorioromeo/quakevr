@@ -631,3 +631,4 @@ shared process vr/vr_admelee
 shared stateless vr/vr_blade_shape
 shared process vr/vr_palette
 shared stateless vr/vr_adgunart vr/vr_adguns
+shared process vr/vr_admodels
