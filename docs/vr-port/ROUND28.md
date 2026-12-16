@@ -12610,3 +12610,9 @@ The state gate now includes game code and expansions, with reviewed test fixture
 - Scenario validation 542 files, 207 selections, 126 tags and two scene runs. Campaign, follow and map checks 63. Dedicated ammo, item and tool synchronization, rejoin and startup 118.
 - Reset checks 42, shared hand interactions 30, momentum 8, grunt cases 271/277/279, tool checks and inventory identity passed. The reload fixtures now empty the slower shotgun before testing. Procedural reload 104 and dual reload 64 passed, including explicit empty-start checks.
 - After registration moves, resets 42, world cells, seat sync 60 and seat view 28 passed. Standalone compiles 525, dedicated without PCH, both release configurations, Android and architecture gates passed.
+
+### Shared carving and collision (2026-12-16)
+
+* Moved carve bounds, cell sampling, island grouping, live brush queries and hull sweeps into shared code. Queries read the published hull directly. The server still builds and publishes it synchronously. Group loose pieces in stable linear passes after union-find, preserving order in 2,750 differential cases.
+* Measured zero shared imports from client or server on both Windows graphs. The interactive server still imports 390 client symbols, the dedicated build 262. Passed Windows, release with and without tests, Android, dedicated, 531 standalone compiles and boundary guards.
+* Repeated the 40,000-move comparison with identical aggregate outcomes and the seeded 1,440-frame walk (3,562 units, zero stuck or embedded). Passed cells, save, trace, physics, islands, multiplayer portal, carving, join, flood, water and lockstep, plus 371 render, 60 sync, 89 seat and 28 view checks. Water passed 21/21 on rerun after one 0.901 ms sample over 0.5 ms. The loose door test remains variable (24/27 then 26/27, including a client position mismatch after a grip). Added reach diagnostics and retained all assertions. See BACKLOG.
