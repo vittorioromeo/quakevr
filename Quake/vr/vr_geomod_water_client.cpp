@@ -258,7 +258,7 @@ void fillModel(FloodModel& fm, const za::Vector<const Surface*>& polys, const So
     b.mins = lo - 1.f;
     b.maxs = hi + 1.f;
     q_snprintf(fm.mod.name, sizeof(fm.mod.name), "*qvrflood/%d", index);
-    brushes::detail::apply(&fm.mod, &b, 0x4000 + index);
+    brushes::detail::apply(&fm.mod, &b, 0x4000 + index, MOD_BRUSH_RUNTIME_WATER, index);
     for (int i = 0; i <= TEXTYPE_COUNT; ++i)
     {
         fm.mod.texofs[i] = 0; // (drawn once its slot is written)
@@ -469,7 +469,7 @@ void fillCascadeModel(CascadeModel& cm, const Cascade& c, const Source& src, int
     b.mins = lo - 1.f;
     b.maxs = hi + 1.f;
     q_snprintf(cm.mod.name, sizeof(cm.mod.name), "*qvrfall/%d", index);
-    brushes::detail::apply(&cm.mod, &b, 0x4800 + index);
+    brushes::detail::apply(&cm.mod, &b, 0x4800 + index, MOD_BRUSH_RUNTIME_WATER, index);
     for (int i = 0; i <= TEXTYPE_COUNT; ++i)
     {
         cm.mod.texofs[i] = 0;

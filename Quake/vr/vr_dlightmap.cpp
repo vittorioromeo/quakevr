@@ -741,8 +741,7 @@ void lightPairs(const Light* lights, bool darkplaces, float angle)
 // A brush entity the build lights (a door, a lift: the map's own, unturned; its texels in the lightmap).
 [[nodiscard]] bool litBrush(const entity_t* ent)
 {
-    return ent && ent->model && ent->model->type == mod_brush && ent->model != cl.worldmodel &&
-           ent->model->name[0] == '*' && ent->angles[0] == 0.f && ent->angles[1] == 0.f && ent->angles[2] == 0.f;
+    return ent && Mod_IsBspSubmodel(ent->model) && ent->angles[0] == 0.f && ent->angles[1] == 0.f && ent->angles[2] == 0.f;
 }
 
 void build()
@@ -893,7 +892,7 @@ void gatherInputs()
         const entity_t* ent = cl_visedicts[e];
         if (litBrush(ent))
         {
-            in.pushBack(static_cast<float>(Q_atoi(ent->model->name + 1))); // (which: its "*N")
+            in.pushBack(static_cast<float>(ent->model->brush_id)); // (which: its "*N")
             in.pushBack(ent->origin[0]);
             in.pushBack(ent->origin[1]);
             in.pushBack(ent->origin[2]);

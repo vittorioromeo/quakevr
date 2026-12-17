@@ -1125,12 +1125,11 @@ int trackBrushEntities(Simulation& sim, float unitsPerMetre)
     {
         const entity_t* e = &cl_entities[i];
         const qmodel_t* m = e->model;
-        if (!m || m->type != mod_brush || !qvr::modelmeta::has(m, qvr::modelmeta::Trait::Submodel) ||
-            qvr::brushes::isRuntime(m)) // (a box made in the game is no submodel of the map's: "*qvrbrush/N")
+        if (!Mod_IsBspSubmodel(m))
         {
             continue;
         }
-        const int sub = atoi(m->name + 1);
+        const int sub = m->brush_id;
         // Quake's rotation (angle vectors: forward, left, up as columns), turned into Steam Audio's axes (C R C^T, C
         // the change of axes), and the offset.
         vec3_t f, r, u;

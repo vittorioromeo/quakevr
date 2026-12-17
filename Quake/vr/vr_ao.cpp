@@ -729,10 +729,10 @@ void addBrush(const entity_t* e, float strength)
         return;
     }
     // A brush model the map's lighting saw where it was built: only as much as it has moved from there.
-    if (qvr::modelmeta::has(model, qvr::modelmeta::Trait::Submodel))
+    if (Mod_IsBspSubmodel(model))
     {
         parseBakedSubmodels();
-        const int n = atoi(model->name + 1);
+        const int n = model->brush_id;
         if (n > 0 && n < static_cast<int>(bakedSubmodels.size()) && bakedSubmodels[n])
         {
             strength *= za::clamp(VectorLength(e->origin) / 16.f, 0.f, 1.f);
@@ -740,7 +740,7 @@ void addBrush(const entity_t* e, float strength)
     }
     // A piece of the carved world (a crater's, a promoted wall's) is the world where it was: its light baked as the
     // world's, never an occluder of its own (geomodperf4: hundreds of boxes a frame after a run of blasts).
-    if (qvr::brushes::isRuntime(model))
+    if (Mod_IsRuntimeBrush(model))
     {
         const qvr::brushes::Brush* b = qvr::brushes::find(qvr::brushes::ofModel(model->name));
         strength                     = b && qvr::geomod::isWorldPiece(b->group) ? 0.f : strength;

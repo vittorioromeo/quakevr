@@ -974,11 +974,13 @@ struct EmptyModel
 mem::Process<EmptyModel> fallback;
 
 // The qmodel_t made to show `b` (null: empty). Its slot's fields (texofs, firstcmd, vbo_firstvert) are the upload's.
-void apply(qmodel_t* mod, Built* b, int sortId)
+void apply(qmodel_t* mod, Built* b, int sortId, brush_kind_t kind, int brushId)
 {
     const qmodel_t* world = mapresources::brushWorld();
     mod->needload         = false;
     mod->type             = mod_brush;
+    mod->brush_kind       = kind;
+    mod->brush_id         = brushId;
     mod->numframes        = 2;
     mod->synctype         = ST_SYNC;
     mod->flags            = 0;
