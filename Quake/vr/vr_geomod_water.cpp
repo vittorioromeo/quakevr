@@ -155,7 +155,9 @@ struct Job
     // (questbugs) What it met, for `vr_geomod_water why`: the boxes a liquid meets, their compiled solid cells next to
     // a liquid, those of them carved open, those over the liquid's level, the breaches; the promoted brushes and those
     // whose planes were found.
-    int wetBoxes = 0, nextTo = 0, open = 0, over = 0, breaches = 0, promoted = 0, promoFound = 0;
+    int  wetBoxes = 0, nextTo = 0, open = 0, over = 0, breaches = 0, promoted = 0, promoFound = 0;
+    int  react[9]{}; // (fluidreact) Stats::react
+    char reactWhy[512]{};
 };
 
 struct State : Scene
@@ -219,11 +221,13 @@ void reset()
     state.rises.clear();
     state.surfaces.clear();
     state.pieceBounds.clear();
-    state.world   = nullptr;
-    state.version = 0;
-    state.serial  = 0;
-    state.boxes   = 0;
-    state.st      = Stats{};
+    state.world        = nullptr;
+    state.version      = 0;
+    state.serial       = 0;
+    state.boxes        = 0;
+    state.st           = Stats{};
+    state.obsidianMade = state.reactions = state.steamBursts = state.steamParticles = state.steamMaxFrame = 0;
+    state.splashes                                                                                        = 0;
     state.meshGen++;
     state.meshEpoch++;
     state.settledRises = 0;
@@ -238,6 +242,13 @@ void reset()
     vec3_t    q{static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(p.z)};
     const int c = Mod_PointInLeaf(q, const_cast<qmodel_t*>(world))->contents;
     return worldtrace::liquidKind(c) ? worldtrace::liquidKind(c) : c;
+}
+
+// (fluidreact) Whether two liquids react (water or slime with lava: obsidian sets where they meet).
+[[nodiscard]] bool reacts(int a, int b)
+{
+    const auto cool = [](int k) { return k == CONTENTS_WATER || k == CONTENTS_SLIME; };
+    return (a == CONTENTS_LAVA && cool(b)) || (b == CONTENTS_LAVA && cool(a));
 }
 
 // Whether a liquid leaf of the world meets lo..hi (its BSP walked over the box).
@@ -1601,7 +1612,9 @@ void solve(Job& j)
 
         // Gravity-first finite-volume water-fill helper (shared across all basins).
         ankerl::unordered_dense::map<za::U64, za::U8> basePassCache;
-        const auto                                    fillBasin = [&](Basin& b)
+        // (fluidreact) cells set solid by a reaction this working out (the obsidian to come): no basin fills them
+        ankerl::unordered_dense::set<za::U64> reactBlocked;
+        const auto                            fillBasin = [&](Basin& b)
         {
             b.filledCells.clear();
             b.drops.clear();
@@ -1621,8 +1634,21 @@ void solve(Job& j)
                     return false;
                 }
                 const za::U64 k = keyOf(c.x, c.y, c.z);
+                if (!reactBlocked.empty() && reactBlocked.find(k) != reactBlocked.end())
+                {
+                    return false;
+                }
                 if (j.promotedPool.find(k) != j.promotedPool.end())
                 {
+                    // (fluidreact) never into a pool of the liquid it reacts with (lava's for water or slime, theirs
+                    // for lava): they meet at its edge, where obsidian sets
+                    const auto pit = cellToPool.find(k);
+                    if (pit != cellToPool.end() && pit->second >= 0 &&
+                        reacts(b.contents,
+                               j.sources[static_cast<za::SizeT>(pools[static_cast<za::SizeT>(pit->second)].baseSrc)].contents))
+                    {
+                        return false;
+                    }
                     return c.z >= b.minBreachZ && !inPiece(j.pieces, middleOf(c));
                 }
                 const auto cit = basePassCache.find(k);
@@ -1908,88 +1934,404 @@ void solve(Job& j)
             }
         }
 
-        // Detect (Water or Slime) + Lava contacts -> Obsidian crust + Steam!
-        ankerl::unordered_dense::set<za::U64>      obsidianSet;
-        za::Vector<glm::ivec3>                     obsidianCells;
-        ankerl::unordered_dense::map<za::U64, int> kindAt;
-        for (const Basin& b : basins)
+        // (fluidreact) Where water or slime meets lava, obsidian seals them: neither flows into the other's basin. The
+        // touching cells (the reacting basins' filled and trapped cells, and the map's own unpromoted liquid beside
+        // them) are each labelled by the liquid reaching it first from its own pool. Where the two met through a carved
+        // opening (a blasted wall or floor between them: carved cells joining the lava's side to the cool one's, with
+        // no air of the one meeting the other's), the opening's cells up to the liquids' surface become obsidian: a
+        // plug in the hole, each pool keeping its own cells, volume and level. Met in the open (a poured liquid, both
+        // in one air space), the contact cells do (the lava's, else the cool one's; never a pool's own). The basins
+        // then fill again around it until no contact is left; a later blast through the plug is sealed the same way.
+        ankerl::unordered_dense::set<za::U64> obsidianSet;
+        za::Vector<glm::ivec3>                obsidianCells;
+        za::Vector<int>                       consumed;
+        consumed.assign(j.injections.size(), 0);
+        const auto sideOf = [](int k) -> za::U8
         {
-            if (b.merged)
-            {
-                continue;
-            }
-            for (const glm::ivec3& c : b.filledCells)
-            {
-                const za::U64 k  = keyOf(c.x, c.y, c.z);
-                const auto    it = kindAt.find(k);
-                if (it != kindAt.end() &&
-                    ((it->second == CONTENTS_LAVA && (b.contents == CONTENTS_WATER || b.contents == CONTENTS_SLIME)) ||
-                     (b.contents == CONTENTS_LAVA && (it->second == CONTENTS_WATER || it->second == CONTENTS_SLIME))))
-                {
-                    if (obsidianSet.insert(k).second)
-                    {
-                        obsidianCells.pushBack(c);
-                    }
-                }
-                else
-                {
-                    kindAt[k] = b.contents;
-                }
-            }
-        }
-        // Also catch adjacent basin-vs-basin or basin-vs-unpromoted-BSP-liquid Lava/(Water|Slime) contacts.
-        for (const Basin& b : basins)
+            return k == CONTENTS_LAVA ? 1 : k == CONTENTS_WATER || k == CONTENTS_SLIME ? 2 : 0;
+        };
+        const auto cutBetween = [&](const glm::ivec3& a, const glm::ivec3& b)
+        { return inPiece(j.pieces, (middleOf(a) + middleOf(b)) * 0.5); };
+        for (int rpass = 0; rpass < 3; ++rpass)
         {
-            if (b.merged)
+            struct RCell
             {
-                continue;
-            }
-            const bool isLava = b.contents == CONTENTS_LAVA;
-            const bool isCool = b.contents == CONTENTS_WATER || b.contents == CONTENTS_SLIME;
-            if (!isLava && !isCool)
+                za::U8 sides  = 0;     // the basins' sides filling it (1 lava, 2 cool)
+                za::U8 label  = 0;     // the side reaching it first from its pool
+                za::U8 reach  = 0;     // the sides reaching it through no carved cell
+                bool   stock  = false; // the map's own liquid (no basin's)
+                bool   pool   = false; // a pool's own cell (a liquid as compiled)
+                bool   carved = false; // solid as compiled: a carved opening's
+            };
+            ankerl::unordered_dense::map<za::U64, RCell> region;
+            za::Vector<glm::ivec3>                       rcells;
+            za::Vector<glm::ivec3>                       srcs[2];
+            double                                       topLevel = -1e30;
+            const auto                                   add      = [&](const glm::ivec3& c, za::U8 side, bool stock)
             {
-                continue;
-            }
-            for (const glm::ivec3& c : b.filledCells)
+                const auto [it, fresh] = region.try_emplace(keyOf(c.x, c.y, c.z));
+                if (fresh)
+                {
+                    const int was     = compiledAt(world, middleOf(c));
+                    it->second.stock  = stock;
+                    it->second.pool   = sideOf(was) != 0;
+                    it->second.carved = was == CONTENTS_SOLID;
+                    rcells.pushBack(c);
+                }
+                it->second.sides |= side;
+            };
+            for (const Basin& b : basins)
             {
-                const za::U64 ck = keyOf(c.x, c.y, c.z);
-                if (obsidianSet.find(ck) != obsidianSet.end())
+                const za::U8 side = sideOf(b.contents);
+                if (b.merged || side == 0 || b.filledCells.empty())
                 {
                     continue;
                 }
-                for (int n = 0; n < 6; ++n)
+                if (!b.isInjection)
+                {
+                    topLevel = za::max(topLevel, b.origLevel);
+                }
+                else
+                {
+                    srcs[side - 1].pushBack(b.filledCells[0]);
+                }
+                const auto addAll = [&](const za::Vector<glm::ivec3>& list)
+                {
+                    for (const glm::ivec3& c : list)
+                    {
+                        add(c, side, false);
+                        if (!b.isInjection && j.promotedPool.find(keyOf(c.x, c.y, c.z)) != j.promotedPool.end() &&
+                            compiledAt(world, middleOf(c)) == b.contents)
+                        {
+                            srcs[side - 1].pushBack(c);
+                        }
+                    }
+                };
+                addAll(b.filledCells);
+                addAll(b.trapped);
+            }
+            // The map's own liquid of the other kind beside them (a stock pool: no basin of its own).
+            for (za::SizeT i = 0, n = rcells.size(); i < n; ++i)
+            {
+                const glm::ivec3 c     = rcells[i];
+                const za::U8     sides = region[keyOf(c.x, c.y, c.z)].sides;
+                for (int m = 0; m < 6; ++m)
                 {
                     glm::ivec3 d = c;
-                    d[n >> 1] += (n & 1) ? -1 : 1;
-                    const za::U64 dk  = keyOf(d.x, d.y, d.z);
-                    int           dkc = 0;
-                    const auto    kit = kindAt.find(dk);
-                    if (kit != kindAt.end())
+                    d[m >> 1] += (m & 1) ? -1 : 1;
+                    const za::U64 dk = keyOf(d.x, d.y, d.z);
+                    if (region.find(dk) != region.end() || j.promotedPool.find(dk) != j.promotedPool.end())
                     {
-                        dkc = kit->second;
+                        continue;
                     }
-                    else if (j.promotedPool.find(dk) == j.promotedPool.end())
+                    const za::U8 ds = sideOf(compiledAt(world, middleOf(d)));
+                    if (ds != 0 && (sides & (3 - ds)) != 0 && !cutBetween(c, d))
                     {
-                        dkc = compiledAt(world, middleOf(d));
-                    }
-                    if ((isLava && (dkc == CONTENTS_WATER || dkc == CONTENTS_SLIME)) || (isCool && dkc == CONTENTS_LAVA))
-                    {
-                        if (obsidianSet.insert(ck).second)
-                        {
-                            obsidianCells.pushBack(c);
-                        }
-                        break;
+                        add(d, ds, true);
+                        srcs[ds - 1].pushBack(d);
                     }
                 }
             }
+            if (rpass == 0)
+            {
+                for (const Basin& b : basins)
+                {
+                    j.react[0] += !b.merged && sideOf(b.contents) == 1 ? 1 : 0;
+                    j.react[1] += !b.merged && sideOf(b.contents) == 2 ? 1 : 0;
+                    if (b.merged || sideOf(b.contents) == 0 || b.filledCells.empty())
+                    {
+                        continue;
+                    }
+                    glm::ivec3 lo{1 << 20}, hi{-(1 << 20)};
+                    for (const glm::ivec3& c : b.filledCells)
+                    {
+                        lo = glm::min(lo, c);
+                        hi = glm::max(hi, c);
+                    }
+                    char line[192];
+                    q_snprintf(line,
+                               sizeof(line),
+                               "[%s%s vol %d filled %d trapped %d (%d %d %d)-(%d %d %d) level %.0f->%.0f breach %d] ",
+                               b.contents == CONTENTS_LAVA ? "lava" : "cool",
+                               b.isInjection ? " poured" : "",
+                               b.volume,
+                               static_cast<int>(b.filledCells.size()),
+                               static_cast<int>(b.trapped.size()),
+                               lo.x * 8,
+                               lo.y * 8,
+                               lo.z * 8,
+                               hi.x * 8 + 8,
+                               hi.y * 8 + 8,
+                               hi.z * 8 + 8,
+                               b.origLevel,
+                               b.eqLevel,
+                               b.minBreachZ * 8);
+                    q_strlcat(j.reactWhy, line, sizeof(j.reactWhy));
+                }
+                j.react[2] = static_cast<int>(rcells.size());
+                j.react[3] = static_cast<int>(srcs[0].size() * 100000 + srcs[1].size());
+            }
+            if (srcs[0].empty() || srcs[1].empty())
+            {
+                break;
+            }
+            // Each cell's first liquid (both from their pools at once), then each side's reach through no carved cell.
+            // (`bit` 0: the labels, through any cell; else that side's reach, through no carved one)
+            za::Vector<glm::ivec3> q;
+            const auto             spread = [&](za::U8 bit)
+            {
+                for (za::SizeT qi = 0; qi < q.size(); ++qi)
+                {
+                    const glm::ivec3 c = q[qi];
+                    const za::U8     l = bit != 0 ? bit : region[keyOf(c.x, c.y, c.z)].label;
+                    for (int m = 0; m < 6; ++m)
+                    {
+                        glm::ivec3 d = c;
+                        d[m >> 1] += (m & 1) ? -1 : 1;
+                        const auto it = region.find(keyOf(d.x, d.y, d.z));
+                        if (it == region.end() || (bit != 0 ? (it->second.reach & bit) : it->second.label) != 0 ||
+                            (bit != 0 && it->second.carved) || cutBetween(c, d))
+                        {
+                            continue;
+                        }
+                        if (bit != 0)
+                        {
+                            it->second.reach |= bit;
+                        }
+                        else
+                        {
+                            it->second.label = l;
+                        }
+                        q.pushBack(d);
+                    }
+                }
+            };
+            for (int s = 0; s < 2; ++s)
+            {
+                for (const glm::ivec3& c : srcs[s])
+                {
+                    RCell& rc = region[keyOf(c.x, c.y, c.z)];
+                    if (rc.label == 0)
+                    {
+                        rc.label = static_cast<za::U8>(s + 1);
+                        q.pushBack(c);
+                    }
+                }
+            }
+            spread(0);
+            for (int s = 0; s < 2; ++s)
+            {
+                const za::U8 bit = static_cast<za::U8>(s + 1);
+                q.clear();
+                for (const glm::ivec3& c : srcs[s])
+                {
+                    RCell& rc = region[keyOf(c.x, c.y, c.z)];
+                    if (!rc.carved && (rc.reach & bit) == 0)
+                    {
+                        rc.reach |= bit;
+                        q.pushBack(c);
+                    }
+                }
+                spread(bit);
+            }
+            // The contacts: a lava cell beside a cool one.
+            za::Vector<glm::ivec3> made;
+            const auto             solidify = [&](const glm::ivec3& c)
+            {
+                const za::U64 k = keyOf(c.x, c.y, c.z);
+                if (obsidianSet.insert(k).second)
+                {
+                    obsidianCells.pushBack(c);
+                    reactBlocked.insert(k);
+                    made.pushBack(c);
+                }
+            };
+            za::Vector<glm::ivec3> contactA, contactB;
+            bool                   open = false;
+            for (const glm::ivec3& a : rcells)
+            {
+                const RCell& ra = region[keyOf(a.x, a.y, a.z)];
+                if (ra.label != 1)
+                {
+                    continue;
+                }
+                for (int m = 0; m < 6; ++m)
+                {
+                    glm::ivec3 d = a;
+                    d[m >> 1] += (m & 1) ? -1 : 1;
+                    const auto it = region.find(keyOf(d.x, d.y, d.z));
+                    if (it == region.end() || it->second.label != 2 || cutBetween(a, d))
+                    {
+                        continue;
+                    }
+                    contactA.pushBack(a);
+                    contactB.pushBack(d);
+                    open = open || ((ra.reach & 1) != 0 && (it->second.reach & 2) != 0);
+                }
+            }
+            if (rpass == 0)
+            {
+                j.react[4] = static_cast<int>(contactA.size()) * (open ? -1 : 1);
+                for (const auto& [rk, r] : region)
+                {
+                    if (r.label == 1)
+                    {
+                        const glm::ivec3 rc{static_cast<int>((rk >> 32) & 0xffffu) - 32768,
+                                            static_cast<int>((rk >> 16) & 0xffffu) - 32768,
+                                            static_cast<int>(rk & 0xffffu) - 32768};
+                        for (int m = 0; m < 6; ++m)
+                        {
+                            glm::ivec3 d = rc;
+                            d[m >> 1] += (m & 1) ? -1 : 1;
+                            const auto it = region.find(keyOf(d.x, d.y, d.z));
+                            j.react[6] += it != region.end() && it->second.label == 2 ? 1 : 0;
+                        }
+                    }
+                    j.react[7] += r.label == 1 ? 1 : 0;
+                    j.react[8] += r.label == 2 ? 1 : 0;
+                }
+            }
+            if (contactA.empty())
+            {
+                break;
+            }
+            // A carved opening between them: plugged (its cells joined through carved ones, next to both sides' reach).
+            const int topZ = topLevel > -1e29 ? static_cast<int>(za::floor((topLevel - 0.01) / cell)) : -(1 << 20);
+            ankerl::unordered_dense::set<za::U64> seen;
+            for (const glm::ivec3& start : rcells)
+            {
+                const za::U64 sk = keyOf(start.x, start.y, start.z);
+                if (!region[sk].carved || seen.find(sk) != seen.end())
+                {
+                    continue;
+                }
+                za::Vector<glm::ivec3> comp;
+                comp.pushBack(start);
+                seen.insert(sk);
+                za::U8 touches = 0;
+                for (za::SizeT ci = 0; ci < comp.size(); ++ci)
+                {
+                    const glm::ivec3 c = comp[ci];
+                    for (int m = 0; m < 6; ++m)
+                    {
+                        glm::ivec3 d = c;
+                        d[m >> 1] += (m & 1) ? -1 : 1;
+                        const za::U64 dk = keyOf(d.x, d.y, d.z);
+                        const auto    it = region.find(dk);
+                        if (it == region.end() || cutBetween(c, d))
+                        {
+                            continue;
+                        }
+                        if (!it->second.carved)
+                        {
+                            touches |= it->second.reach;
+                        }
+                        else if (seen.insert(dk).second)
+                        {
+                            comp.pushBack(d);
+                        }
+                    }
+                }
+                if (touches != 3)
+                {
+                    continue;
+                }
+                // ... with the rest of the opening up to the liquids' surface (to be flooded once the pool is back up).
+                for (za::SizeT ci = 0; ci < comp.size() && comp.size() < 4096; ++ci)
+                {
+                    const glm::ivec3 c = comp[ci];
+                    for (int m = 0; m < 6; ++m)
+                    {
+                        glm::ivec3 d = c;
+                        d[m >> 1] += (m & 1) ? -1 : 1;
+                        const za::U64 dk = keyOf(d.x, d.y, d.z);
+                        if (d.z > topZ || region.find(dk) != region.end() || seen.find(dk) != seen.end() ||
+                            cutBetween(c, d))
+                        {
+                            continue;
+                        }
+                        const glm::dvec3 dm = middleOf(d);
+                        if (compiledAt(world, dm) == CONTENTS_SOLID && openIn(j, dm, CONTENTS_SOLID))
+                        {
+                            seen.insert(dk);
+                            comp.pushBack(d);
+                        }
+                    }
+                }
+                for (const glm::ivec3& c : comp)
+                {
+                    solidify(c);
+                }
+            }
+            // Met in the open (or through no opening found): the contact cells, the lava's unless a pool's own.
+            if (open || made.empty())
+            {
+                for (za::SizeT i = 0; i < contactA.size(); ++i)
+                {
+                    const RCell& ra = region[keyOf(contactA[i].x, contactA[i].y, contactA[i].z)];
+                    const RCell& rb = region[keyOf(contactB[i].x, contactB[i].y, contactB[i].z)];
+                    if (open && !((ra.reach & 1) != 0 && (rb.reach & 2) != 0) && !made.empty())
+                    {
+                        continue;
+                    }
+                    if (!ra.stock && !ra.pool)
+                    {
+                        solidify(contactA[i]);
+                    }
+                    else if (!rb.stock && !rb.pool)
+                    {
+                        solidify(contactB[i]);
+                    }
+                    else
+                    {
+                        solidify(!ra.stock ? contactA[i] : contactB[i]);
+                    }
+                }
+            }
+            if (rpass == 0)
+            {
+                j.react[5] = static_cast<int>(made.size());
+            }
+            if (made.empty())
+            {
+                break;
+            }
+            // The basins filled again around the obsidian (a poured liquid's volume less its cells that set).
+            ankerl::unordered_dense::set<za::U64> madeSet;
+            for (const glm::ivec3& c : made)
+            {
+                madeSet.insert(keyOf(c.x, c.y, c.z));
+            }
+            for (Basin& b : basins)
+            {
+                if (b.merged || sideOf(b.contents) == 0 || b.filledCells.empty())
+                {
+                    continue;
+                }
+                if (b.isInjection && b.injectIdx >= 0 && static_cast<za::SizeT>(b.injectIdx) < consumed.size())
+                {
+                    int lost = 0;
+                    for (const glm::ivec3& c : b.filledCells)
+                    {
+                        lost += madeSet.find(keyOf(c.x, c.y, c.z)) != madeSet.end() ? 1 : 0;
+                    }
+                    lost = za::min(lost, b.volume);
+                    consumed[static_cast<za::SizeT>(b.injectIdx)] += lost;
+                    b.volume -= lost;
+                }
+                fillBasin(b);
+            }
         }
-        // Greedily merge obsidian contact cells into compact 3D boxes (at most 12 per reaction).
+        // Greedily merge obsidian cells into compact 3D boxes (at most obsidianBoxesMax a working out; any left set in
+        // the next, the boxes made solid by then).
+        constexpr za::SizeT obsidianBoxesMax = 32;
+        constexpr int       obsidianSpan     = 64;
         if (!obsidianCells.empty())
         {
             ankerl::unordered_dense::set<za::U64> remObs = obsidianSet;
             for (const glm::ivec3& start : obsidianCells)
             {
-                if (j.obsidianBoxes.size() >= 12)
+                if (j.obsidianBoxes.size() >= obsidianBoxesMax)
                 {
                     break;
                 }
@@ -1999,11 +2341,11 @@ void solve(Job& j)
                     continue;
                 }
                 int dx = 1, dy = 1, dz = 1;
-                while (dx < 16 && remObs.find(keyOf(start.x + dx, start.y, start.z)) != remObs.end())
+                while (dx < obsidianSpan && remObs.find(keyOf(start.x + dx, start.y, start.z)) != remObs.end())
                 {
                     ++dx;
                 }
-                while (dy < 16)
+                while (dy < obsidianSpan)
                 {
                     bool ok = true;
                     for (int ix = 0; ix < dx && ok; ++ix)
@@ -2016,7 +2358,7 @@ void solve(Job& j)
                     }
                     ++dy;
                 }
-                while (dz < 16)
+                while (dz < obsidianSpan)
                 {
                     bool ok = true;
                     for (int iy = 0; iy < dy && ok; ++iy)
@@ -2050,7 +2392,7 @@ void solve(Job& j)
         }
 
         // Commit all active basins to j.cells (skipping cells that solidified into obsidian).
-        j.consumedInject.assign(j.injections.size(), 0);
+        j.consumedInject = ZA_MOVE(consumed);
         for (const Basin& b : basins)
         {
             if (b.merged || b.filledCells.empty())
@@ -2807,7 +3149,12 @@ void apply(Job& j)
     state.st.polys       = static_cast<int>(state.surfaces.size());
     state.st.hash        = j.hash;
     state.st.builds++;
-    state.st.jobMs    = j.ms;
+    state.st.jobMs = j.ms;
+    q_strlcpy(state.st.reactWhy, j.reactWhy, sizeof(state.st.reactWhy));
+    for (int i = 0; i < 9; ++i)
+    {
+        state.st.react[i] = j.react[i];
+    }
     state.st.ms       = state.gatherMs + (Sys_DoubleTime() - t0) * 1000.0;
     state.st.gatherMs = state.gatherMs;
     state.meshGen++;
@@ -3421,7 +3768,48 @@ Stats stats()
     {
         s.rising += !r.settled && realtime - r.t0 < riseSeconds ? 1 : 0;
     }
+    s.obsidian       = state.obsidianMade;
+    s.reactions      = state.reactions;
+    s.steamBursts    = state.steamBursts;
+    s.steamParticles = state.steamParticles;
+    s.steamMaxFrame  = state.steamMaxFrame;
+    s.splashes       = state.splashes;
     return s;
+}
+
+KindCounts kindCounts()
+{
+    KindCounts k;
+    if (!state.world)
+    {
+        return k;
+    }
+    for (const auto& [key, c] : state.cells)
+    {
+        if (c.lid || c.source >= state.sources.size())
+        {
+            continue;
+        }
+        const int kind = state.sources[c.source].contents;
+        k.water += kind == CONTENTS_WATER ? 1 : 0;
+        k.slime += kind == CONTENTS_SLIME ? 1 : 0;
+        k.lava += kind == CONTENTS_LAVA ? 1 : 0;
+        const glm::ivec3 cc{static_cast<int>((key >> 32) & 0xffffu) - 32768,
+                            static_cast<int>((key >> 16) & 0xffffu) - 32768,
+                            static_cast<int>(key & 0xffffu) - 32768};
+        const int        was = compiledAt(state.world, middleOf(cc));
+        if ((kind == CONTENTS_LAVA && (was == CONTENTS_WATER || was == CONTENTS_SLIME)) ||
+            (was == CONTENTS_LAVA && (kind == CONTENTS_WATER || kind == CONTENTS_SLIME)))
+        {
+            if (k.overrun++ == 0)
+            {
+                k.at   = glm::vec3{middleOf(cc)};
+                k.from = c.fromPool;
+                k.air  = c.air;
+            }
+        }
+    }
+    return k;
 }
 
 namespace
