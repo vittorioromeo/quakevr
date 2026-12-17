@@ -3,7 +3,7 @@
 // Everything is laid out in the glass's own plane, in font pixels as the CRT screens' (a pixel is the screen's scale,
 // 0.1 * wpntxt_scale world units): x right, y up, z out of the glass towards the reader. The glass is sized by its
 // digits (two, three for a fuel gauge or a count of 100 and more) and the tick columns either side; the bezel round it
-// is a chamfered frame (an inner lip, a flat front, a chamfered outer edge, its sides sunk 3 pixels behind the glass,
+// is a chamfered frame (an inner lip, a flat front, a chamfered outer edge, its sides sunk 6 pixels behind the glass,
 // into the gun) with a rivet in each corner.
 
 #include "vr_oneusescreen.hpp"
@@ -260,11 +260,11 @@ void bezel(const Place& at, const glm::vec2& g, const glm::vec3& light)
     const Loop      lipOut = loop(g + glm::vec2{0.7f}, c + 0.3f, 1.3f);
     const Loop      front  = loop(g + glm::vec2{2.9f}, c + 0.6f, 1.3f);
     const Loop      edge   = loop(g + glm::vec2{3.6f}, c + 0.9f, 0.6f);
-    const Loop      back   = loop(g + glm::vec2{3.6f}, c + 0.9f, -3.f);
-    band(at, lipIn, lipOut, -1.f, 0.6f, light); // the inner lip, facing in and out
-    band(at, lipOut, front, 0.f, 1.f, light);   // the front
-    band(at, front, edge, 1.f, 1.f, light);     // the chamfer
-    band(at, edge, back, 1.f, 0.f, light);      // the sides (into the gun)
+    const Loop back = loop(g + glm::vec2{3.6f}, c + 0.9f, -6.f); // (deep: a glass tilted on a flat top stays boxed in down to it)
+    band(at, lipIn, lipOut, -1.f, 0.6f, light);                  // the inner lip, facing in and out
+    band(at, lipOut, front, 0.f, 1.f, light);                    // the front
+    band(at, front, edge, 1.f, 1.f, light);                      // the chamfer
+    band(at, edge, back, 1.f, 0.f, light);                       // the sides (into the gun)
     for (za::SizeT i = 1; i + 1 < back.size(); i++)
     {
         litQuad(at, back[0], back[i], back[i + 1], back[i + 1], glm::vec3{0.f, 0.f, -1.f}, metal, light);
