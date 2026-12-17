@@ -3194,32 +3194,71 @@ void runObstacleBatch(NavClass& c)
             }
         }
     }
-    // The carve's geometry (geomodnav): the class's snapshot triangulated when newer, binned for the carved tiles.
+    // The carve's geometry (geomodnav): filter the snapshot to brushes that can overlap the dirty tiles' XY box
+    // (half-space separating-plane test) so each crater only triangulates local brushes instead of every carved brush
+    // in the map.
     za::Vector<unsigned char>   carveWant;
     za::Vector<za::Vector<int>> carveBins, carveBrushBins;
+    int                         carveMinX = c.tilesX, carveMaxX = -1, carveMinY = c.tilesY, carveMaxY = -1;
     for (const ObstacleTile& t : c.obsTiles)
     {
         if (t.carved)
         {
             carveWant.resize(c.binned.size(), 0);
             carveWant[static_cast<za::SizeT>(t.y * c.tilesX + t.x)] = 1;
+            carveMinX                                               = za::min(carveMinX, t.x);
+            carveMaxX                                               = za::max(carveMaxX, t.x);
+            carveMinY                                               = za::min(carveMinY, t.y);
+            carveMaxY                                               = za::max(carveMaxY, t.y);
         }
     }
+    Geometry localCarveGeo;
     if (!carveWant.empty())
     {
-        if (c.carveGeoGen != c.carveSrc.gen)
+        const float tw     = static_cast<float>(cfg.tileSize) * cfg.cs;
+        const float border = static_cast<float>(cfg.borderSize) * cfg.cs;
+        const float qMinX  = g.bmin.x + static_cast<float>(carveMinX) * tw - border - 2.f;
+        const float qMaxX  = g.bmin.x + static_cast<float>(carveMaxX + 1) * tw + border + 2.f;
+        const float qMinY  = -(g.bmin.z + static_cast<float>(carveMaxY + 1) * tw + border) - 2.f;
+        const float qMaxY  = -(g.bmin.z + static_cast<float>(carveMinY) * tw - border) + 2.f;
+        const float qMinZ  = g.world ? g.world->mins[2] - worldBoxMargin : -1e30f;
+        const float qMaxZ  = g.world ? g.world->maxs[2] + worldBoxMargin : 1e30f;
+        BrushSet    filtered;
+        filtered.brushes.reserve(c.carveSrc.set.brushes.size());
+        filtered.planes.reserve(c.carveSrc.set.planes.size());
+        for (const hull::NavBrush& b : c.carveSrc.set.brushes)
         {
-            c.carveGeo       = Geometry{};
-            c.carveGeo.world = g.world;
-            BrushSet set     = c.carveSrc.set; // (a copy: triangulate cuts a brush past the world's box in it)
-            triangulate(set, c.carveGeo, s.slope);
-            c.carveGeo.planes = ZA_MOVE(set.planes);
-            c.carveGeo.solids = ZA_MOVE(set.brushes);
-            c.carveGeo.bmin   = g.bmin; // (binned and built on the map's grid)
-            c.carveGeo.bmax   = g.bmax;
-            c.carveGeoGen     = c.carveSrc.gen;
+            bool outside = false;
+            for (int k = 0; k < b.count; ++k)
+            {
+                const glm::vec4& p = c.carveSrc.set.planes[static_cast<za::SizeT>(b.first + k)];
+                const float minVal = (p.x > 0.f ? p.x * qMinX : p.x * qMaxX) + (p.y > 0.f ? p.y * qMinY : p.y * qMaxY) +
+                                     (p.z > 0.f ? p.z * qMinZ : p.z * qMaxZ);
+                if (minVal > p.w + 0.01f)
+                {
+                    outside = true;
+                    break;
+                }
+            }
+            if (outside)
+            {
+                continue;
+            }
+            hull::NavBrush nb = b;
+            nb.first          = static_cast<int>(filtered.planes.size());
+            for (int k = 0; k < b.count; ++k)
+            {
+                filtered.planes.pushBack(c.carveSrc.set.planes[static_cast<za::SizeT>(b.first + k)]);
+            }
+            filtered.brushes.pushBack(nb);
         }
-        binTiles(c.carveGeo, grid, cfg, &carveWant, carveBins, carveBrushBins);
+        localCarveGeo.world = g.world;
+        triangulate(filtered, localCarveGeo, s.slope);
+        localCarveGeo.planes = ZA_MOVE(filtered.planes);
+        localCarveGeo.solids = ZA_MOVE(filtered.brushes);
+        localCarveGeo.bmin   = g.bmin; // (binned and built on the map's grid)
+        localCarveGeo.bmax   = g.bmax;
+        binTiles(localCarveGeo, grid, cfg, &carveWant, carveBins, carveBrushBins);
     }
     jobs::parallelFor(tileSite,
                       c.obsTiles.size(),
@@ -3235,7 +3274,7 @@ void runObstacleBatch(NavClass& c)
             CarveTile     carve;
             if (t.carved)
             {
-                carve = CarveTile{&c.carveGeo, &carveBins[ti], &carveBrushBins[ti], &c.carveSrc.removed};
+                carve = CarveTile{&localCarveGeo, &carveBins[ti], &carveBrushBins[ti], &c.carveSrc.removed};
             }
             const bool any = !c.obsBins[ti].empty() || (t.carved && !carveBins[ti].empty());
             if (any &&

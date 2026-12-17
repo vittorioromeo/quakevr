@@ -17,6 +17,7 @@
 #include "sys.h"
 #include "strl_fn.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "Zancle/Math/Cbrt.hpp"
@@ -469,40 +470,114 @@ void mergeGather(const glm::dvec3& lo, const glm::dvec3& hi, MergeWork& w)
 // Pure data (the pool's): the gathered pieces merged where they can be, in memory.
 void mergeSolve(MergeWork& w)
 {
-    za::Vector<MergeItem>& near  = w.near;
-    const auto             touch = [](const MergeItem& a, const MergeItem& b)
+    za::Vector<MergeItem>& near = w.near;
+    if (near.size() < 2)
     {
-        constexpr double e = 0.05;
-        return a.lo.x <= b.hi.x + e && b.lo.x <= a.hi.x + e && a.lo.y <= b.hi.y + e && b.lo.y <= a.hi.y + e &&
-               a.lo.z <= b.hi.z + e && b.lo.z <= a.hi.z + e;
-    };
+        return;
+    }
+    constexpr double e = 0.05;
+    // Partition by brush group (different groups never merge) and run X-axis sweep-and-prune per group so distant
+    // pairs break early instead of O(N^2)/O(N^3) all-pairs scanning.
+    za::Vector<za::SizeT> order;
+    order.reserve(near.size());
     for (za::SizeT i = 0; i < near.size(); ++i)
     {
-        for (za::SizeT j = i + 1; j < near.size() && near[i].alive; ++j)
+        if (near[i].alive)
         {
-            brushes::Brush c;
-            if (!near[j].alive || near[i].b.group != near[j].b.group || !touch(near[i], near[j]) ||
-                !merged(near[i], near[j], c))
+            order.pushBack(i);
+        }
+    }
+    za::quickSort(order.begin(),
+                  order.end(),
+                  [&](za::SizeT a, za::SizeT b)
+    {
+        if (near[a].b.group != near[b].b.group)
+        {
+            return near[a].b.group < near[b].b.group;
+        }
+        return near[a].lo.x < near[b].lo.x;
+    });
+    za::SizeT start = 0;
+    while (start < order.size())
+    {
+        const int group = near[order[start]].b.group;
+        za::SizeT end   = start + 1;
+        while (end < order.size() && near[order[end]].b.group == group)
+        {
+            ++end;
+        }
+        if (end - start >= 2)
+        {
+            za::Vector<za::SizeT> items(order.begin() + static_cast<za::PtrDiffT>(start),
+                                        order.begin() + static_cast<za::PtrDiffT>(end));
+            bool                  mergedAny = true;
+            while (mergedAny && items.size() >= 2)
             {
-                continue;
-            }
-            for (MergeItem* it : {&near[i], &near[j]})
-            {
-                if (it->b.id)
+                mergedAny = false;
+                za::quickSort(items.begin(), items.end(), [&](za::SizeT a, za::SizeT b) {
+                    return near[a].lo.x < near[b].lo.x;
+                });
+                for (za::SizeT p = 0; p < items.size(); ++p)
                 {
-                    w.gone.pushBack(it->b.id);
-                    it->b.id = 0;
+                    const za::SizeT i = items[p];
+                    if (!near[i].alive)
+                    {
+                        continue;
+                    }
+                    for (za::SizeT q = p + 1; q < items.size(); ++q)
+                    {
+                        const za::SizeT j = items[q];
+                        if (!near[j].alive)
+                        {
+                            continue;
+                        }
+                        if (near[j].lo.x > near[i].hi.x + e)
+                        {
+                            break; // sorted by lo.x: no remaining item in this group can touch near[i]
+                        }
+                        if (near[i].lo.y > near[j].hi.y + e || near[j].lo.y > near[i].hi.y + e ||
+                            near[i].lo.z > near[j].hi.z + e || near[j].lo.z > near[i].hi.z + e)
+                        {
+                            continue;
+                        }
+                        brushes::Brush c;
+                        if (!merged(near[i], near[j], c))
+                        {
+                            continue;
+                        }
+                        for (MergeItem* it : {&near[i], &near[j]})
+                        {
+                            if (it->b.id)
+                            {
+                                w.gone.pushBack(it->b.id);
+                                it->b.id = 0;
+                            }
+                        }
+                        near[j].alive    = false;
+                        near[i].b.faces  = c.faces;
+                        near[i].changed  = true;
+                        near[i].cutPiece = near[i].cutPiece || near[j].cutPiece;
+                        near[i].shaped   = false; // (grown: its corners and volume made again when next needed)
+                        (void)brushes::bounds(near[i].b, near[i].lo, near[i].hi);
+                        ++w.fewer;
+                        mergedAny = true;
+                    }
+                }
+                if (mergedAny)
+                {
+                    za::SizeT kept = 0;
+                    for (za::SizeT p = 0; p < items.size(); ++p)
+                    {
+                        if (near[items[p]].alive)
+                        {
+                            items[kept++] = items[p];
+                        }
+                    }
+                    items.resize(kept);
                 }
             }
-            near[j].alive    = false;
-            near[i].b.faces  = c.faces;
-            near[i].changed  = true;
-            near[i].cutPiece = near[i].cutPiece || near[j].cutPiece;
-            near[i].shaped   = false; // (grown: its corners and volume made again when next needed)
-            (void)brushes::bounds(near[i].b, near[i].lo, near[i].hi);
-            ++w.fewer;
-            j = i; // (the grown one tried against the others again)
         }
+        start = end;
     }
 }
 

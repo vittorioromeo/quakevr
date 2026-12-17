@@ -160,20 +160,22 @@ struct Job
 
 struct State : Scene
 {
-    const qmodel_t*                                world              = nullptr;
-    unsigned                                       version            = 0;
-    za::U32                                        serial             = 0;
-    za::U32                                        injectSerial       = 0;
-    za::U32                                        solvedInjectSerial = 0;
-    int                                            boxes              = 0;
-    za::Vector<Injection>                          injections;
-    za::Vector<SavedInjection>                     pendingSavedInjections;
-    bool                                           hasPendingSavedInjections = false;
-    ankerl::unordered_dense::map<za::U64, Cell>    cells;
-    ankerl::unordered_dense::set<za::U64>          promotedPool;
-    glm::dvec3                                     promoLo{1e30}, promoHi{-1e30};
-    glm::dvec3                                     lo{0.0}, hi{0.0}; // the flooded cells' bounds
-    ankerl::unordered_dense::map<int, PieceBounds> pieceBounds; // a world piece's bounds by its id (its revision's)
+    const qmodel_t*                             world              = nullptr;
+    unsigned                                    version            = 0;
+    za::U32                                     serial             = 0;
+    za::U32                                     injectSerial       = 0;
+    za::U32                                     solvedInjectSerial = 0;
+    int                                         boxes              = 0;
+    za::Vector<glm::dvec3>                      solvedBoxes;        // boxes accounted for by the current flood state
+    za::U64                                     floodBrushHash = 0; // hash of solid brushes overlapping existing floods
+    za::Vector<Injection>                       injections;
+    za::Vector<SavedInjection>                  pendingSavedInjections;
+    bool                                        hasPendingSavedInjections = false;
+    ankerl::unordered_dense::map<za::U64, Cell> cells;
+    ankerl::unordered_dense::set<za::U64>       promotedPool;
+    glm::dvec3                                  promoLo{1e30}, promoHi{-1e30};
+    glm::dvec3                                  lo{0.0}, hi{0.0}; // the flooded cells' bounds
+    ankerl::unordered_dense::map<int, PieceBounds> pieceBounds;   // a world piece's bounds by its id (its revision's)
     bool                                           settle = false;
     Stats                                          st;
     ankerl::unordered_dense::map<int, za::UniquePtr<Piece>> promo; // a promoted brush's planes and bounds (by its index)
@@ -211,6 +213,8 @@ void reset()
     state.drainSheets.clear();
     state.injectSerial       = 0;
     state.solvedInjectSerial = 0;
+    state.solvedBoxes.clear();
+    state.floodBrushHash = 0;
     state.sources.clear();
     state.rises.clear();
     state.surfaces.clear();
@@ -2356,16 +2360,60 @@ void solve(Job& j)
     {
         makeSurfaces(j);
     }
-    for (za::SizeT s = 0; s < j.sources.size(); ++s)
+    za::Vector<za::U8> usedSource(j.sources.size(), 0);
+    for (const auto& kv : j.cells)
     {
-        bool used = false;
-        for (const auto& kv : j.cells)
+        if (kv.second.source < usedSource.size() && !usedSource[kv.second.source])
         {
-            used |= kv.second.source == s;
+            usedSource[kv.second.source] = 1;
+            ++j.floods;
         }
-        j.floods += used ? 1 : 0;
     }
     j.ms = (Sys_DoubleTime() - t0) * 1000.0;
+}
+
+// Order-independent hash of solid runtime brushes overlapping [lo, hi] (includes face count + first plane dist so
+// reused brush IDs with the same rev still invalidate).
+[[nodiscard]] za::U64 solidBrushHashIn(const glm::dvec3& lo, const glm::dvec3& hi)
+{
+    za::U64 h = 0;
+    brushes::forEach([&](const brushes::Brush& b)
+    {
+        if (geomod::isGhostPiece(b.group) || b.kind != brushes::Kind::Solid)
+        {
+            return;
+        }
+        glm::dvec3 blo{0.0}, bhi{0.0};
+        qmodel_t*  m = nullptr;
+        glm::vec3  o{0.f};
+        if (brushes::modelOf(b.id, m, o) && m)
+        {
+            blo = glm::dvec3{o.x + m->mins[0], o.y + m->mins[1], o.z + m->mins[2]};
+            bhi = glm::dvec3{o.x + m->maxs[0], o.y + m->maxs[1], o.z + m->maxs[2]};
+        }
+        else if (!brushes::bounds(b, blo, bhi))
+        {
+            return;
+        }
+        if (blo.x > hi.x || bhi.x < lo.x || blo.y > hi.y || bhi.y < lo.y || blo.z > hi.z || bhi.z < lo.z)
+        {
+            return;
+        }
+        za::U64 k = (static_cast<za::U64>(static_cast<za::U32>(b.id)) << 32) ^ (static_cast<za::U64>(b.rev) << 16) ^
+                    static_cast<za::U64>(b.faces.size());
+        if (!b.faces.empty())
+        {
+            const auto d = static_cast<za::U64>(static_cast<za::I64>(za::round(b.faces[0].dist * 16.0)));
+            k ^= d * 0x9e3779b97f4a7c15ull;
+        }
+        h += mix(k);
+    });
+    return h;
+}
+
+[[nodiscard]] bool boxesOverlap(const glm::dvec3& aLo, const glm::dvec3& aHi, const glm::dvec3& bLo, const glm::dvec3& bHi)
+{
+    return aLo.x <= bHi.x && aHi.x >= bLo.x && aLo.y <= bHi.y && aHi.y >= bLo.y && aLo.z <= bHi.z && aHi.z >= bLo.z;
 }
 
 // The job's lists taken from the carved world (main thread) and the job posted.
@@ -2752,10 +2800,12 @@ void apply(Job& j)
     state.serial             = j.serial;
     state.solvedInjectSerial = j.injectSerial;
     state.boxes              = j.boxCount;
-    state.st.floods          = j.floods;
-    state.st.cells           = static_cast<int>(state.cells.size());
-    state.st.polys           = static_cast<int>(state.surfaces.size());
-    state.st.hash            = j.hash;
+    state.solvedBoxes        = ZA_MOVE(j.boxes);
+    state.floodBrushHash = !state.cells.empty() ? solidBrushHashIn(state.lo - 2.0 * cell, state.hi + 2.0 * cell) : 0u;
+    state.st.floods      = j.floods;
+    state.st.cells       = static_cast<int>(state.cells.size());
+    state.st.polys       = static_cast<int>(state.surfaces.size());
+    state.st.hash        = j.hash;
     state.st.builds++;
     state.st.jobMs    = j.ms;
     state.st.ms       = state.gatherMs + (Sys_DoubleTime() - t0) * 1000.0;
@@ -2810,6 +2860,52 @@ void updateFloods(bool carving)
     if (geomod::staging() || carving)
     {
         return; // (a crater's steps under way: worked out once, when its last is made)
+    }
+    // Skip full-map gather + async flood solve when the carve only added dry boxes disjoint from all existing floods
+    // and no solid runtime brush inside existing floods changed.
+    if (state.world == world && state.solvedInjectSerial == state.injectSerial && !state.settle &&
+        state.pendingObsidian.empty() && state.injections.empty())
+    {
+        const za::Vector<glm::dvec3>& boxList = geomod::boxList();
+        bool                          prefix  = state.solvedBoxes.size() <= boxList.size();
+        for (za::SizeT i = 0; prefix && i < state.solvedBoxes.size(); ++i)
+        {
+            prefix = state.solvedBoxes[i] == boxList[i];
+        }
+        if (prefix)
+        {
+            bool affects = false;
+            for (za::SizeT i = state.solvedBoxes.size(); i + 1 < boxList.size() && !affects; i += 2)
+            {
+                const glm::dvec3 lo = boxList[i], hi = boxList[i + 1];
+                if (liquidIn(world->nodes, lo - cell, hi + cell))
+                {
+                    affects = true;
+                }
+                else if (!state.cells.empty() && boxesOverlap(lo - 2.0 * cell, hi + 2.0 * cell, state.lo, state.hi))
+                {
+                    affects = true;
+                }
+                else if (!state.promotedPool.empty() &&
+                         boxesOverlap(lo - 2.0 * cell, hi + 2.0 * cell, state.promoLo, state.promoHi))
+                {
+                    affects = true;
+                }
+            }
+            if (!affects && !state.cells.empty())
+            {
+                affects = solidBrushHashIn(state.lo - 2.0 * cell, state.hi + 2.0 * cell) != state.floodBrushHash;
+            }
+            if (!affects)
+            {
+                state.version     = geomod::version();
+                state.serial      = brushes::editSerial();
+                state.boxes       = boxes;
+                state.solvedBoxes = boxList;
+                state.st.builds++;
+                return;
+            }
+        }
     }
     gather(world, boxes);
     if (state.settle)
