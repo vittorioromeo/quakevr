@@ -4515,7 +4515,7 @@ constexpr int cornerStepCount = (int)(sizeof (cornerSteps) / sizeof (cornerSteps
 constexpr float cornerRay = 832.0f; // units: how far each ray looks
 constexpr float cornerWall = 16.0f; // units: a place kept this far off the wall a ray met
 constexpr int cornerMax = cornerDirs * (cornerStepCount + 1);
-constexpr int cornerTests = 40; // line tests at most per ear (the shortest ways first)
+constexpr int cornerTests = 12; // line tests at most per ear (the shortest ways first)
 constexpr float cornerDetour = 1.6f; // a way round longer than this many times the straight line is no corner
 constexpr float cornerDetourAdd = 128.0f; // plus this (short lines: a doorway's step aside)
 
@@ -4629,9 +4629,9 @@ float VR_Stealth_NoiseLine (glm::vec3 org, glm::vec3 ear, Ent m, Ent src)
 		{
 			// QVR hearing: round one corner, along the way round it; the rooms beyond, less
 			const float d = qbi::vlen (ear - org);
-			const float way = cornerWay (org, ear, ig, d * cornerDetour + cornerDetourAdd);
 			const float wall = qbi::cvar_hget (G->cvarh_vr_stealth_noise_wall);
 			const float rooms = qvr::vr_stealth_noise_rooms.value;
+			const float way = wall > rooms ? cornerWay (org, ear, ig, d * cornerDetour + cornerDetourAdd) : 0.0f;
 			ternary_77510 = way > 0.0f ? qbi::max_ (rooms, wall * d / qbi::max_ (d, way)) : rooms;
 		}
 		else if (QI (t0))
