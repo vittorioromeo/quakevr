@@ -1,0 +1,11 @@
+# obs_spectator_tip: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". flashobs: with OBS running
+# (here as if running: vr_obs_process_check 2) and the window not the Spectator Camera, a wrist tip suggests it, once
+# a session (ROUND28 "flashobs").
+title e1m1 with OBS as if running and the window an eye's view: the Spectator Camera tip
+cvar vr_obs_process_check 2
+cvar vr_window_view 0
+cvar vr_obs_spectator_tip 1
+map e1m1
+god
+notarget
+hint Look at your wrist gadget: a tip says OBS is running and the Spectator Camera's switch is bottom left of the menu. Once a session only: restart the game to see it again. Turning off Recording > Spectator Camera Tip stops it for good.

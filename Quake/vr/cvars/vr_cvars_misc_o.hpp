@@ -12,6 +12,7 @@ extern cvar_t vr_obs;
 extern cvar_t vr_obs_port;
 extern cvar_t vr_obs_password;
 extern cvar_t vr_obs_process_check;
+extern cvar_t vr_obs_spectator_tip;
 extern cvar_t vr_obs_mock;
 extern cvar_t vr_obs_mock_dir;
 extern cvar_t vr_obsrec_ghost_hands;
