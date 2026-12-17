@@ -13165,3 +13165,26 @@ Tests: vr_systems_test 34 digests (above); stealth suite 81/0; aihear_survey 99/
 them across listeners would need every trace hook that reads the ignored entity (SV_Move's passedict: owners, AD pellets,
 portal walks, hit models) shown not to care for a monster's line; not done. The carved world's line cost itself (5x) is
 the clipping's, not the stealth code's.
+
+## visorghost: the console and menus never drawn into the visor's panels (branch agent/visorghost, 2026-12-17)
+
+- **What he saw**: part of the console stuck inside a flat-screen visor panel's back plate for the rest of the game,
+  gone only when the view was resized (the panels' atlas built again). Also the dead menu's flicker: with the player
+  dead, opening the menu or console made it drop out on some frames.
+- **Why** (vr_visor.cpp `draw`): the panels' atlas (`LayerPass::atlas`) is drawn again only when what it shows changed;
+  a panel's picture changing binds the atlas's FBO and a slot's viewport. When every panel was faded out (dead: the
+  visor's fade 0; a boot's dark start after a map load or respawn) `draw` returned before binding the view again, and
+  nothing after it in `R_RenderView` binds one (the flat crosshair only when it draws; `GL_Set2D` sets a viewport alone),
+  so that frame's 2D pass (console, menus, notify lines) went into the atlas at window coordinates: lost from the
+  screen that frame (the flicker), kept in the slots that are not drawn again with a new picture (the frame and glows'
+  slot, `SlotOver`; the side panels' in the reproduction) until the next full build.
+- **Fix**: the view's framebuffer and viewport bound again right after the atlas work, before every way out of `draw`.
+- **Check**: `vr_flat_visor_fx atlas` (Debug menu, Flatscreen Play: "Visor: Check Panels' Atlas") reads the atlas's slots back,
+  builds it again and compares texel by texel: "visor: atlas check: panels P, texels T, differing D (by slot; panels
+  mask)". The contents' slots are left out of D (each kept from when its picture last changed, the screens' flicker at
+  that clock: never the same as a fresh drawing; drawn again with each new picture).
+- **Test** `Misc/quakevr/visorghost_test.sh <agent>` (+ visorghost_check.py; flat, fixed frames): alive, dead with
+  the console printing, dead with the menu up then respawned, the console down through a restart; each case's check
+  must show differing 0. Before the fix: deadcon 124640, deadmenu 240128 texels in the side panels' frame slots, the
+  menu's red text plainly in both side panels after the respawn (review/visorghost/before_after.png, top; after:
+  bottom). His screenshot: review/visorghost/visor_console_ghost.webp.
