@@ -45,6 +45,8 @@ QVR_TUNABLE(vr_box3d_player_push_speed, "2.5") // m/s, the most a player's body 
 QVR_TUNABLE(vr_box3d_giveway_after, "0.35") // doorgrab4: seconds a player's walk is held up by a broken door's solid pieces (stopped at one, getting on slower than vr_box3d_giveway_speed) before his body passes them and they are pushed out of him: a pile in a doorway never keeps him out (0: never, they hold him as a crate does)
 QVR_TUNABLE(vr_box3d_giveway_speed, "0.6") // ... m/s: slower than this at a piece he is held up (a piece he shoves along at a walk is not one he is held by)
 QVR_TUNABLE(vr_box3d_giveway_pass, "0.75") // ... seconds his body then passes the pieces
+QVR_TUNABLE(vr_box3d_touch_speed, "16") // box3dpre: units/s, a prop's hit box along its flight (touchNearby) only from this speed up: slower, it cannot slip past anything in a tick and Box3D's own contacts report its touches (under 1: from 1)
+QVR_TUNABLE(vr_box3d_float_rest, "768") // box3dpre: units; a prop floating calm for 3 s farther than this from every player stops bobbing and may fall asleep (it wakes when touched, when a player comes within it or when the water changes); nearer, it floats and bobs (0: never rests)
 
 // Sound > Other
 QVR_TUNABLE(vr_snd_hrtf_sofa, "") // an HRTF of your own: a .sofa file in the game folder (empty: Steam Audio's)

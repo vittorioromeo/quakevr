@@ -59,6 +59,7 @@
 
 #include "vr_box3d_internal.hpp"
 #include "vr_decals.hpp"
+#include "vr_geomod_water.hpp"
 #include "vr_material_shared.h"
 #include "vr_move.hpp"
 #include "vr_nav.hpp"
@@ -137,6 +138,7 @@ void touchNearby(edict_t* ent, const glm::vec3& from, const glm::vec3& to)
     vec3_t start, end, mins{-half, -half, -half}, maxs{half, half, half};
     store(from, start);
     store(to, end);
+    world->pre.svMoves += stepTiming ? 1u : 0u;
     const int  throwhit = fields().throwhit;
     const bool thrown   = throwhit >= 0 && fieldFloat(ent, throwhit) == 0.f;
     // Precise hits (vr_hitmodel.cpp): a monster is met at its model as drawn, grown by the hit box's
@@ -471,7 +473,37 @@ void capAwakeGibs()
 // once a frame: the lift by how deep it is, the drag, floating flat, the bob).
 void beforeStep(float dt)
 {
-    const float g = sv_gravity.value;
+    const float      g      = sv_gravity.value;
+    const bool       timing = stepTiming; // (vr_physics_steptime: World::PreStats)
+    World::PreStats& pre    = world->pre;
+    const double     t0     = timing ? Sys_DoubleTime() : 0.0;
+    {
+        // (box3dpre) the floods and the carved world as they are: the kept columns' (submergedKept), the resting floaters'
+        const geomodwater::Stats ws = geomodwater::stats();
+        world->floodEpoch           = (static_cast<za::U32>(ws.builds) * 2654435761u) ^ ws.hash ^
+                                      (geomodwater::injectionSerial() * 40503u) ^
+                                      (ws.rising > 0 ? static_cast<za::U32>(world->steps) : 0u);
+        world->waterEpoch           = ws.rising == 0 ? (world->floodEpoch | 0x80000000u) : 0u;
+    }
+    const float touchSpeed = za::max(vr_box3d_touch_speed.value, 1.f);
+    const float restFar    = vr_box3d_float_rest.value;
+    // Whether a player is within vr_box3d_float_rest units of `p` (the floaters near one bob; the others may rest).
+    const auto playerNear = [&](const glm::vec3& p)
+    {
+        for (int i = 1; i <= svs.maxclients; i++) // (the players' edicts: always there)
+        {
+            if (!svs.clients[i - 1].active)
+            {
+                continue;
+            }
+            const glm::vec3 d = vec(EDICT_NUM(i)->v.origin) - p;
+            if (glm::dot(d, d) < restFar * restFar)
+            {
+                return true;
+            }
+        }
+        return false;
+    };
     // (the slots with a body only: World::slotsActive; every other's arrival and lift are 0 already)
     for (int num = nextActiveSlot(0); num > 0 && num < static_cast<int>(world->slots.size()) && num < qcvm->num_edicts;
          num     = nextActiveSlot(num))
@@ -486,14 +518,28 @@ void beforeStep(float dt)
         }
         if (s.kind != Kind::Prop || !b3Body_IsAwake(s.body))
         {
+            // (box3dpre) A floater at rest asleep (vr_box3d_float_rest) floats and bobs again when the water changes
+            // or a player comes near (looked at twice a second, each in its own tick).
+            if (s.kind == Kind::Prop && s.resting &&
+                (s.restEpoch != world->floodEpoch || restFar <= 0.f ||
+                 (((world->steps + num) & 31) == 0 && playerNear(world->toU(b3Body_GetWorldCenter(s.body))))))
+            {
+                s.resting = false;
+                s.calm    = 0.f;
+                b3Body_SetAwake(s.body, true);
+            }
             continue;
         }
         edict_t*        ent = EDICT_NUM(num);
         const glm::vec3 com = world->toU(b3Body_GetWorldCenter(s.body));
         glm::vec3       vel = world->toU(b3Body_GetLinearVelocity(s.body));
+        pre.awakeProps += timing ? 1u : 0u;
 
-        if (glm::length(vel) > 1.f)
+        const float speed = glm::length(vel);
+        if (speed > 1.f)
         {
+            pre.moving += timing ? 1u : 0u;
+            const double ta = timing ? Sys_DoubleTime() : 0.0;
             // A thrown axe whose blade goes into something this step, blade first, sticks in it (vr_axestick.cpp): it
             // is no longer a prop.
             if (axestick::beforeStep(ent, com, vel, glmv(b3Body_GetAngularVelocity(s.body)), dt))
@@ -501,9 +547,18 @@ void beforeStep(float dt)
                 destroyBody(s);
                 continue;
             }
-            if (!s.chunk) // (a chunk touches nothing: its box along its flight is only a cost)
+            const double tt = timing ? Sys_DoubleTime() : 0.0;
+            pre.axeS += tt - ta;
+            // (a chunk touches nothing: its box along its flight is only a cost; box3dpre: nor a thing under
+            // vr_box3d_touch_speed, a floater's bob or a slide's end, which cannot slip past anything in a tick)
+            if (!s.chunk && speed >= touchSpeed)
             {
                 touchNearby(ent, com, com + vel * dt);
+                if (timing)
+                {
+                    pre.touchCalls++;
+                    pre.touchS += Sys_DoubleTime() - tt;
+                }
             }
             if (ent->free || kindOf(ent, num, {}) != Kind::Prop)
             {
@@ -561,29 +616,63 @@ void beforeStep(float dt)
             }
         }
 
+        const double tw  = timing ? Sys_DoubleTime() : 0.0;
         const b3AABB box = b3Body_ComputeAABB(s.body);
         const float  lo = box.lowerBound.z * world->m2u, hi = box.upperBound.z * world->m2u;
-        const float  part   = g > 0.f ? submerged(com, lo, hi) : 0.f;
+        bool         kept   = false;
+        const float  part   = g > 0.f ? submergedKept(s.water, com, lo, hi, nullptr, &kept) : 0.f;
         const bool   wet    = part > 0.f;
         s.wet               = wet;
         const float density = wet ? waterDensity(ent) : 0.f;
         const bool  floats  = density > 1.f;
+        // (box3dpre) Floating calm for 3 s far from every player (vr_box3d_float_rest): it rests -- no bob, and Box3D
+        // may put it to sleep where it floats (a pool of gore and dropped guns left behind was stepped for ever).
+        if (floats && restFar > 0.f && glm::dot(vel, vel) < 8.f * 8.f && !s.flight && !playerNear(com))
+        {
+            s.calm += dt;
+        }
+        else
+        {
+            s.calm = 0.f;
+        }
+        const bool rests = s.calm > 3.f;
+        s.resting        = rests;
+        s.restEpoch      = world->floodEpoch;
+        if (timing)
+        {
+            const double took = Sys_DoubleTime() - tw;
+            pre.waterS += took;
+            pre.waterCalls++;
+            pre.waterKept += kept ? 1u : 0u;
+            pre.calmed += rests ? 1u : 0u;
+            pre.waterSlow += took > 5e-6 ? 1u : 0u;
+            if (took > pre.waterWorstS)
+            {
+                pre.waterWorstS  = took;
+                pre.waterWorstAt = com;
+            }
+            pre.wet += wet ? 1u : 0u;
+            pre.floating += floats ? 1u : 0u;
+            pre.floatingGibs += floats && s.gib ? 1u : 0u;
+        }
         // Floating, it bobs: never asleep. Sunk, it may sleep once it rests on something (the pool's floor, another
         // prop): there its lift and drag only hold it still, as on land (a pool full of rocks no longer stepped every
         // frame); not while it sinks (a slow one would fall asleep half way down).
-        const bool sleepless = wet && (floats || !touching);
+        const bool sleepless = wet && (floats ? !rests : !touching);
         if (sleepless != s.sleepless)
         {
             b3Body_EnableSleep(s.body, !sleepless);
             s.sleepless = sleepless;
         }
+        pre.sleepless += timing && sleepless ? 1u : 0u;
         if (!wet)
         {
             continue;
         }
         const float halfHeight = za::max((hi - lo) * 0.5f, 0.5f);
-        const float bob = floats ? 1.f + 0.04f * za::sin(static_cast<float>(qcvm->time) * 2.1f + static_cast<float>(num))
-                                 : 1.f;
+        const float bob = floats && !rests
+                              ? 1.f + 0.04f * za::sin(static_cast<float>(qcvm->time) * 2.1f + static_cast<float>(num))
+                              : 1.f;
         // The lift is a force through the step, against the gravity (Box3D's, in the same sub-steps: at rest, where
         // they balance, nothing moves and the velocity stays nought). The drag is on the velocity before the step, so
         // that after the step's lift and gravity it is the old solver's: the drag on (velocity + lift - gravity),
@@ -617,6 +706,11 @@ void beforeStep(float dt)
         }
         b3Body_SetLinearVelocity(s.body, world->toM(vel));
         b3Body_SetAngularVelocity(s.body, b3v(spin));
+    }
+    if (timing)
+    {
+        pre.beforeS += Sys_DoubleTime() - t0;
+        pre.ticks++;
     }
 }
 
@@ -732,13 +826,13 @@ namespace
 // One awake body in a liquid: its lift for this step (applied; returned for liftAgain: N up) and its drag. 0 out of any.
 // `getOwn` is only invoked when the body is actually wet (avoids string/field lookups for dry ragdolls and corpses).
 template <typename GetOwn>
-[[nodiscard]] float bodyInLiquid(b3BodyId body, GetOwn&& getOwn, float g, float dt)
+[[nodiscard]] float bodyInLiquid(b3BodyId body, WaterColumn& column, GetOwn&& getOwn, float g, float dt)
 {
     const b3AABB    box = b3Body_ComputeAABB(body);
     const float     lo = box.lowerBound.z * world->m2u, hi = box.upperBound.z * world->m2u;
     const glm::vec3 com      = world->toU(b3Body_GetWorldCenter(body));
     int             contents = CONTENTS_EMPTY;
-    const float     part     = submerged(com, lo, hi, &contents);
+    const float     part     = submergedKept(column, com, lo, hi, &contents); // (box3dpre: kept while it stays there)
     if (part <= 0.f)
     {
         return 0.f;
@@ -778,6 +872,9 @@ void ragdollsInLiquids(float dt)
         }
         return; // (all off: as before)
     }
+    const bool       timing = stepTiming; // (vr_physics_steptime: World::PreStats)
+    World::PreStats& pre    = world->pre;
+    const double     t0     = timing ? Sys_DoubleTime() : 0.0;
     for (RagdollBodies& r : world->ragdolls)
     {
         r.lift = {};
@@ -785,13 +882,53 @@ void ragdollsInLiquids(float dt)
         {
             continue;
         }
-        float own = -1.f;
+        // (box3dpre) One check for the whole ragdoll before its parts: the box round its awake parts holds no liquid
+        // leaf and is clear of the floods -- none of them is tested (a dry ragdoll's fifteen columns a tick).
+        if (world->waterEpoch != 0u)
+        {
+            glm::vec3 lo{0.f}, hi{0.f};
+            bool      any = false;
+            for (int b = 0; b < r.count; b++)
+            {
+                const b3BodyId body = r.body[static_cast<za::SizeT>(b)];
+                if (!partCut(r, b) && b3Body_IsValid(body) && b3Body_IsAwake(body))
+                {
+                    const b3AABB    box = b3Body_ComputeAABB(body);
+                    const glm::vec3 a = world->toU(box.lowerBound), c = world->toU(box.upperBound);
+                    lo  = any ? glm::min(lo, a) : a;
+                    hi  = any ? glm::max(hi, c) : c;
+                    any = true;
+                }
+            }
+            if (!any)
+            {
+                continue;
+            }
+            if (!boxMayBeWet(lo - 1.f, hi + 1.f))
+            {
+                if (timing)
+                {
+                    pre.ragdolls++;
+                    pre.ragdollsDry++;
+                }
+                continue;
+            }
+        }
+        float own   = -1.f;
+        bool  first = true;
         for (int b = 0; b < r.count; b++)
         {
             const b3BodyId body = r.body[static_cast<za::SizeT>(b)];
             if (!partCut(r, b) && b3Body_IsValid(body) && b3Body_IsAwake(body))
             {
+                if (timing)
+                {
+                    pre.ragdolls += first ? 1u : 0u;
+                    pre.bones++;
+                }
+                first                             = false;
                 r.lift[static_cast<za::SizeT>(b)] = bodyInLiquid(body,
+                                                                 r.water[static_cast<za::SizeT>(b)],
                                                                  [&]()
                 {
                     if (own < 0.f)
@@ -802,6 +939,7 @@ void ragdollsInLiquids(float dt)
                 },
                                                                  g,
                                                                  dt);
+                pre.bonesWet += timing && r.lift[static_cast<za::SizeT>(b)] != 0.f ? 1u : 0u;
             }
         }
         if (vr_debug_ragdoll.value >= 2.f && r.lift[0] != 0.f) // (its pelvis in a liquid: the sink speed tests')
@@ -824,8 +962,13 @@ void ragdollsInLiquids(float dt)
         Slot& s = world->slots[num];
         if (s.kind == Kind::Corpse && s.corpseDynamic && s.ragdoll < 0 && b3Body_IsValid(s.body) && b3Body_IsAwake(s.body))
         {
-            s.lift = bodyInLiquid(s.body, [&]() { return ownFloat(EDICT_NUM(num)); }, g, dt);
+            s.lift = bodyInLiquid(s.body, s.water, [&]() { return ownFloat(EDICT_NUM(num)); }, g, dt);
+            pre.corpses += timing ? 1u : 0u;
         }
+    }
+    if (timing)
+    {
+        pre.liquidsS += Sys_DoubleTime() - t0;
     }
 }
 
@@ -1985,6 +2128,7 @@ extern "C" void VR_PhysicsFrameEnd(void)
         strikeTestFrame();      // (vr_prop_strike_test under way: the hand's next move)
         portalSleepTestFrame(); // (vr_physics_portal_sleep_test under way: the last step's copies, the next phase)
         gunShapesTestFrame();   // (vr_physics_gun_shapes_test under way: the gun's copy)
+        waterTestFrame();       // (vr_box3d_water_test under way: its floaters, its throws)
         const SvProfNamedScope prof("nav serverFrame");
         nav::serverFrame(); // (the props' marks on the navmesh: their rests looked at, their tiles' rebuilds joined)
     }

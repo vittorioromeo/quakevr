@@ -22,6 +22,7 @@
 #include "vr_box3d_internal.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
@@ -127,6 +128,102 @@ void steptime_f()
                    corpses,
                    parts,
                    others);
+    }
+    {
+        // (box3dpre) before the step: beforeStep (the props' hit boxes and water) and ragdollsInLiquids, a tick
+        const World::PreStats& p = world->pre;
+        const double           k = 1.0 / za::max(p.ticks, 1);
+        Con_Printf(
+            "vr_physics_steptime pre: %d ticks, before %.4f ms (touch %.4f, axe %.4f, water %.4f), liquids %.4f ms a "
+            "tick\n",
+            p.ticks,
+            p.beforeS * 1000.0 * k,
+            p.touchS * 1000.0 * k,
+            p.axeS * 1000.0 * k,
+            p.waterS * 1000.0 * k,
+            p.liquidsS * 1000.0 * k);
+        Con_Printf(
+            "vr_physics_steptime pre props: %.1f awake, %.1f moving, %.1f touchNearby, %.2f SV_Move, %.1f water "
+            "tests (%.1f kept), %.1f wet, %.1f sleepless, %.1f floating (%.1f gibs), %.1f calmed a tick\n",
+            static_cast<double>(p.awakeProps) * k,
+            static_cast<double>(p.moving) * k,
+            static_cast<double>(p.touchCalls) * k,
+            static_cast<double>(p.svMoves) * k,
+            static_cast<double>(p.waterCalls) * k,
+            static_cast<double>(p.waterKept) * k,
+            static_cast<double>(p.wet) * k,
+            static_cast<double>(p.sleepless) * k,
+            static_cast<double>(p.floating) * k,
+            static_cast<double>(p.floatingGibs) * k,
+            static_cast<double>(p.calmed) * k);
+        Con_Printf(
+            "vr_physics_steptime pre ragdolls: %.1f with awake parts (%.1f dry by their box), %.1f parts tested, "
+            "%.1f wet, %.1f corpses a tick\n",
+            static_cast<double>(p.ragdolls) * k,
+            static_cast<double>(p.ragdollsDry) * k,
+            static_cast<double>(p.bones) * k,
+            static_cast<double>(p.bonesWet) * k,
+            static_cast<double>(p.corpses) * k);
+        Con_Printf("vr_physics_steptime pre water: %.2f tests over 5 us a tick, the slowest %.1f us at (%.0f %.0f %.0f)\n",
+                   static_cast<double>(p.waterSlow) * k,
+                   p.waterWorstS * 1e6,
+                   static_cast<double>(p.waterWorstAt.x),
+                   static_cast<double>(p.waterWorstAt.y),
+                   static_cast<double>(p.waterWorstAt.z));
+        world->pre = World::PreStats{};
+    }
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "props"))
+    {
+        // (box3dpre) the awake props now by class: how many, wet, kept awake in water, moving (over 1 u/s)
+        struct ClassCount
+        {
+            const char* name;
+            int         awake, wet, sleepless, moving;
+        };
+        za::Vector<ClassCount> classes;
+        const progs::ServerVm  vm;
+        progs::forEachEdict(1,
+                            [&](edict_t* e)
+        {
+            const za::SizeT num = static_cast<za::SizeT>(NUM_FOR_EDICT(e));
+            if (num >= world->slots.size())
+            {
+                return;
+            }
+            const Slot& s = world->slots[num];
+            if (s.kind != Kind::Prop || B3_IS_NULL(s.body) || !b3Body_IsValid(s.body) || !b3Body_IsAwake(s.body))
+            {
+                return;
+            }
+            const char* name = PR_GetString(e->v.classname);
+            ClassCount* c    = nullptr;
+            for (ClassCount& x : classes)
+            {
+                if (!ZA_STRCMP(x.name, name))
+                {
+                    c = &x;
+                    break;
+                }
+            }
+            if (!c)
+            {
+                classes.pushBack(ClassCount{name, 0, 0, 0, 0});
+                c = &classes.back();
+            }
+            c->awake++;
+            c->wet += s.wet ? 1 : 0;
+            c->sleepless += s.sleepless ? 1 : 0;
+            c->moving += b3Length(b3Body_GetLinearVelocity(s.body)) * world->m2u > 1.f ? 1 : 0;
+        });
+        for (const ClassCount& c : classes)
+        {
+            Con_Printf("vr_physics_steptime awake %s: %d, %d wet, %d sleepless, %d moving\n",
+                       c.name,
+                       c.awake,
+                       c.wet,
+                       c.sleepless,
+                       c.moving);
+        }
     }
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "bins"))
     {

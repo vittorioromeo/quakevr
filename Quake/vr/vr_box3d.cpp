@@ -249,13 +249,19 @@ constexpr float sinkDensity  = 0.5f;
 
 namespace
 {
+// The world's point hull: the liquid leaves' (SV_PointContents').
+[[nodiscard]] hull_t* worldPointHull()
+{
+    return &sv.worldmodel->hulls[0];
+}
+
 // The deepest node of the world's hull 0 above every point (x, y, z), z from `zlo` to `zhi`: SV_HullPointContents
 // from it gives what it gives from the root, for any point of that column. Each plane's distance is the expression
 // SV_HullPointContents works out, a monotone function of z (x and y fixed), so the ends on one side put the whole
 // column there. (A leaf's contents, below 0, when the column is in one leaf.)
 [[nodiscard]] int columnNode(float x, float y, float zlo, float zhi)
 {
-    hull_t* hull = &sv.worldmodel->hulls[0];
+    hull_t* hull = worldPointHull();
     vec3_t  a{x, y, zlo}, b{x, y, zhi};
     int     num = 0;
     while (num >= 0)
@@ -305,7 +311,12 @@ namespace
 // The part of the column from `lo` to `hi` (z) at `c` under water (0 to 1), by the BSP's liquid leaves. Every point
 // it tries is on one column: the hull's walk down to that column's node is done once (MG3.md M3-28: a body's
 // 2 to 15 point tests each step, 0.26 ms a frame of secret2's fight).
-[[nodiscard]] float submerged(const glm::vec3& c, float lo, float hi, int* outContents)
+namespace
+{
+// submerged(), and what it found of the column for submergedKept: `wetLo` the lowest point found wet (lo, or the middle
+// with the bottom in a floor; the column's bottom in one liquid leaf), `surface` the liquid's top (the column's top
+// when all of it is under).
+[[nodiscard]] float submergedColumn(const glm::vec3& c, float lo, float hi, int* outContents, float& wetLo, float& surface)
 {
     const float zmin     = za::min(lo, c.z);
     const float zmax     = za::max(hi, c.z);
@@ -327,6 +338,8 @@ namespace
         {
             *outContents = liq;
         }
+        wetLo   = zmin;
+        surface = zmax;
         return 1.f;
     }
     float under = lo;
@@ -344,8 +357,10 @@ namespace
     {
         *outContents = liq;
     }
+    wetLo = under;
     if (wetFrom(node, c.x, c.y, hi, mayFlood))
     {
+        surface = hi;
         return 1.f;
     }
     float above = hi;
@@ -354,7 +369,172 @@ namespace
         const float mid                                          = (under + above) * 0.5f;
         (wetFrom(node, c.x, c.y, mid, mayFlood) ? under : above) = mid;
     }
-    return CLAMP(0.f, ((under + above) * 0.5f - lo) / za::max(hi - lo, 0.01f), 1.f);
+    surface = (under + above) * 0.5f;
+    return CLAMP(0.f, (surface - lo) / za::max(hi - lo, 0.01f), 1.f);
+}
+} // namespace
+
+[[nodiscard]] float submerged(const glm::vec3& c, float lo, float hi, int* outContents)
+{
+    float wetLo = 0.f, surface = 0.f;
+    return submergedColumn(c, lo, hi, outContents, wetLo, surface);
+}
+
+// (box3dpre) A body lying, floating or bobbing in place asked the world for its column's water every tick: up to ten
+// points, each through the flood's cells and, in a crater under a flood, every piece of the carved brush there (his
+// profiler3.sav: up to 50 us a body, 6 ms a tick). The column's water does not change while the floods and the carved
+// world stay as they are (World::waterEpoch), so what one test found of it serves the next ticks: the surface between
+// the lowest point found wet and the highest found dry (submerged()'s own assumption: one surface between them).
+[[nodiscard]] float submergedKept(WaterColumn& k, const glm::vec3& c, float lo, float hi, int* outContents, bool* kept)
+{
+    using State           = WaterColumn::State;
+    constexpr float tol   = 1.f; // units: the column's reach round where it was tested
+    const za::U32   epoch = world->waterEpoch;
+    const bool      same  = epoch != 0u && k.state != State::None && k.epoch == epoch && za::abs(c.x - k.x) <= tol &&
+                            za::abs(c.y - k.y) <= tol;
+    if (kept)
+    {
+        *kept = false;
+    }
+    if (same)
+    {
+        float part = -1.f;
+        if (k.state == State::Dry)
+        {
+            part = za::abs(lo - k.wetLo) <= tol && za::abs(c.z - k.wetHi) <= tol ? 0.f : -1.f;
+        }
+        else if (k.state == State::Surface)
+        {
+            const bool under = (lo >= k.wetLo && lo < k.wetHi) || (c.z >= k.wetLo && c.z < k.wetHi);
+            part = under && hi > k.wetHi && hi <= k.dryHi ? CLAMP(0.f, (k.wetHi - lo) / za::max(hi - lo, 0.01f), 1.f) : -1.f;
+        }
+        else
+        {
+            const bool under = (lo >= k.wetLo && lo <= k.wetHi) || (c.z >= k.wetLo && c.z <= k.wetHi);
+            part             = under && hi >= k.wetLo && hi <= k.wetHi ? 1.f : -1.f;
+        }
+        if (part >= 0.f)
+        {
+            if (outContents && part > 0.f)
+            {
+                *outContents = k.contents;
+            }
+            if (kept)
+            {
+                *kept = true;
+            }
+            return part;
+        }
+    }
+    float       wetLo = 0.f, surface = 0.f;
+    int         liq  = CONTENTS_EMPTY;
+    const float part = submergedColumn(c, lo, hi, &liq, wetLo, surface);
+    if (outContents && part > 0.f)
+    {
+        *outContents = liq;
+    }
+    if (epoch == 0u)
+    {
+        k.state = State::None;
+        return part;
+    }
+    WaterColumn n{};
+    n.x        = same ? k.x : c.x; // (the column stays where it was first tested: it does not creep with the body)
+    n.y        = same ? k.y : c.y;
+    n.epoch    = epoch;
+    n.contents = liq;
+    if (part <= 0.f)
+    {
+        n.state = State::Dry;
+        n.wetLo = lo;
+        n.wetHi = c.z;
+    }
+    else if (surface < hi)
+    {
+        n.state = State::Surface;
+        n.wetLo = wetLo;
+        n.wetHi = surface;
+        n.dryHi = hi;
+        if (same && k.state == State::Surface && za::abs(k.wetHi - surface) <= 0.5f) // (the same surface: both known)
+        {
+            n.wetLo = za::min(n.wetLo, k.wetLo);
+            n.dryHi = za::max(n.dryHi, k.dryHi);
+        }
+    }
+    else
+    {
+        n.state = State::Full;
+        n.wetLo = wetLo;
+        n.wetHi = za::max(hi, surface);
+        if (same && k.state == State::Full && n.wetLo <= k.wetHi && n.wetHi >= k.wetLo) // (they meet: one stretch)
+        {
+            n.wetLo = za::min(n.wetLo, k.wetLo);
+            n.wetHi = za::max(n.wetHi, k.wetHi);
+        }
+    }
+    k = n;
+    return part;
+}
+
+// One check for a whole ragdoll (ragdollsInLiquids): the leaves of the world's hull 0 the box reaches
+// (SV_PointContents' walk, both sides of a plane the box straddles), and the floods' reach (geomodwater::mayAffectBox).
+[[nodiscard]] bool boxMayBeWet(const glm::vec3& lo, const glm::vec3& hi)
+{
+    if (geomodwater::mayAffectBox(lo, hi))
+    {
+        return true;
+    }
+    const hull_t* hull = worldPointHull();
+    int           stack[64];
+    int           n = 0;
+    stack[n++]      = 0;
+    while (n > 0)
+    {
+        int num = stack[--n];
+        while (num >= 0)
+        {
+            const mclipnode_t* node  = hull->clipnodes + num;
+            const mplane_t*    plane = hull->planes + node->planenum;
+            float              dlo, dhi; // the box's least and greatest distance from the plane
+            if (plane->type < 3)
+            {
+                dlo = lo[plane->type] - plane->dist;
+                dhi = hi[plane->type] - plane->dist;
+            }
+            else
+            {
+                dlo = dhi = -plane->dist;
+                for (int a = 0; a < 3; a++)
+                {
+                    const float nrm = plane->normal[a];
+                    dlo += nrm * (nrm >= 0.f ? lo[a] : hi[a]);
+                    dhi += nrm * (nrm >= 0.f ? hi[a] : lo[a]);
+                }
+            }
+            if (dlo >= 0.f)
+            {
+                num = node->children[0];
+            }
+            else if (dhi < 0.f)
+            {
+                num = node->children[1];
+            }
+            else
+            {
+                if (n >= 64)
+                {
+                    return true; // (too many to walk: it may be)
+                }
+                stack[n++] = node->children[1];
+                num        = node->children[0];
+            }
+        }
+        if (worldtrace::isLiquid(num))
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 // Weapons (thrown, dropped, or a map's weapon pickup) and keys: hard, detailed shapes.

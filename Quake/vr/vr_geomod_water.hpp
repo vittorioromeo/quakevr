@@ -46,6 +46,8 @@ void addToScene(bool hasWorld);
 // leaf's CONTENTS_SOLID for a view in one: VR_LiquidContents), else `c`. Cheap without a flood.
 [[nodiscard]] int  contents(const float* p, int c);
 [[nodiscard]] bool mayAffectColumn(float x, float y, float zlo, float zhi);
+// ... and a box (mayAffectColumn for each of its columns: Box3D's one check for a whole ragdoll).
+[[nodiscard]] bool mayAffectBox(const glm::vec3& lo, const glm::vec3& hi);
 [[nodiscard]] int  settledContents(const float* p, int c);
 
 // Whether a compiled BSP liquid surface at `p` belongs to a promoted finite pool now drawn dynamically.

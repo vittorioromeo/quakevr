@@ -638,3 +638,4 @@ Quake/vr/vr_seat.cpp|cl_seat CLinkage Native client dispatch pointer changed by 
 Quake/vr/vr_tracy.cpp|vr_tracy_physics_zones CLinkage Frame-latched Tracy profiling flag shared with C.
 Quake/vr/vr_tracy.cpp|vr_tracy_render_zones CLinkage Frame-latched Tracy profiling flag shared with C.
 Quake/vr/vr_tracy.cpp|vr_tracy_gpu_zones CLinkage Frame-latched Tracy profiling flag shared with C.
+Quake/vr/vr_box3d_watertest.cpp|waterTestState SharedWorld One self-test's crates and grunts are entities of the server map's shared physics world.

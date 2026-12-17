@@ -12846,3 +12846,77 @@ Follows box3dpre ("Not fixed": each water lookup under a flood walks every piece
 - **Not done**: a long sweep still meets every piece in its bounds' box (4.7 us): walking the tree along the line
   would change the brush-test count and needs its own proof of the same hits. `geomodwater::contents` still asks
   `carvedContents` 86-264 times a tick (box3dpre's follow-up keeps resting bodies' answers).
+
+## box3dpre: Box3D's work before the step in a carved, flooded pool (branch agent/box3dpre, 2026-12-17)
+
+His profiler3.sav capture (F:\qvr_trace9_profiler3.tracy): `box3d before step` 0.19 -> 5.98 ms a tick over 66 s.
+
+- **What the capture shows** (tracy-csvexport, 10 s windows): the awake props stay at about 100 a tick and the ragdolls
+  at about 8 the whole time; the cost of each grows, 2 -> 50 us a prop and 8 -> 270 us a ragdoll. The hit-model clips
+  inside beforeStep are 0.005 ms a tick. So it is not a growing pile of awake bodies and not touchNearby: it is each
+  body's water test (`submerged`, up to ten point lookups a tick).
+- **Reproduced** headless on the saved game (scratch/box3dpre_make_repro.py writes the script: every monster blasted,
+  then rounds of 20 blasts into the pool's floor): beforeStep 0.13 -> 0.67 -> 0.46 -> 1.33 -> 1.82 -> 2.01 ms a tick
+  (ThinLTO, alone) while the carved pieces go 1270 -> 7791; 1.94 of the 2.01 ms is the water test, 33-46 tests a tick
+  over 5 us, single ones up to 3.9 ms, all in columns below the pool's compiled floor (craters under the flood). The
+  saved game already has 3 floods of 33472 cells: every column in their bounds takes the slow path.
+- **Fixed**: a body that stays in its column (1 unit) keeps what the last test found of it (`WaterColumn`,
+  `submergedKept`: the surface, how far known wet and dry) until the floods or the carved world change
+  (`World::waterEpoch`: geomodwater's builds, hash and injections; off while a flood rises). A ragdoll whose box holds
+  no liquid leaf and is clear of the floods tests no part (`boxMayBeWet`, `geomodwater::mayAffectBox`). A prop's hit box
+  along its flight (touchNearby) only from `vr_box3d_touch_speed` (16 units/s). A prop floating calm for 3 s farther
+  than `vr_box3d_float_rest` (768 units) from every player stops bobbing and may sleep; it wakes when touched, when a
+  player comes within that distance (looked at twice a second) or when the water changes. `vr_box3d_water_cache 0`,
+  `vr_box3d_touch_speed 0`, `vr_box3d_float_rest 0`: as before.
+- **Measured** on the pile left after the blasts, the old way and the new alternated (ABBA twice, 360 ticks each,
+  ThinLTO, alone, medians): beforeStep 0.143 -> 0.018 ms a tick, ragdollsInLiquids 0.014 -> 0.007, Box3D's step
+  0.191 -> 0.143; awake props 27 -> 8.5, water tests asked of the world 27 -> 0.7, tests over 5 us 1.11 -> 0.09.
+- **Not fixed**: while blasts go on, the fresh rubble and gore move through those columns, so nothing is kept, and each
+  lookup is as slow as before (the 2 ms above). From reading the code, not measured: `geomodwater::contents` for a
+  point solid as compiled under a flood calls `hull::carvedContents`, which tries every piece of the carved brush
+  there (`boxInBrush` over pieceCount, no bounds reject, no index). That loop needs an index of a brush's pieces.
+- `vr_physics_steptime` prints the split (before: touch, axe, water; liquids), the counts a tick and the slowest water
+  test with its place; `vr_physics_steptime props` lists the awake props by class.
+- One run of nine crashed 6.5 s in, during the first blasts (access violation in mi_malloc under
+  VR_GeomodBoxesBind's uploadBoxes); not reproduced in the eight others, cause not found.
+
+## box3dpre2: box3dpre finished: no switch, its tests, the reproduction's crash found (branch agent/box3dpre, 2026-12-17)
+
+- **Settings**: `vr_box3d_water_cache` is gone (a body's kept water column is always on; off only while a flood
+  rises, as before). `vr_box3d_touch_speed` (16) and `vr_box3d_float_rest` (768) are QVR_TUNABLEs (Debug > Tunables:
+  "Prop Touch Sweep From", "Far Floaters Rest Beyond"), no longer cvars.
+- **The four failing tests are next's**: run the same way on origin/next c78348ece8 (the grassslide tree: the same
+  tree content, built) and on this branch: geomodwater 13/8 both (the same FAIL lines and flood hash 7d2d1e57),
+  agrunt_283 280/30 both, ragdoll_stagger 78/2 both, raggrab 101/5 both. `geomodwater::mayAffectBox` changes none.
+- **vr_box3d_water_test** (Quake/vr/vr_box3d_watertest.cpp; `bash Misc/quakevr/box3d_water_test.sh <agent>`; map
+  vrliquidtest with vr_geomod 1; the Debug menu, Physics Stress: "Water: Floaters and Thrown Hits Test"), 25 checks, one verdict line
+  `box3dwater: N passed, M failed`: a crate dropped and a crate thrown (QC VR_Carry_Throw) into bay 1's pool float at
+  its surface and bob with the player 250 units away (centre moving 1.2-3 units in 6 s, never asleep nor resting);
+  with him 2350 units away they rest asleep after 3.5 s and stay still (0.000 units in 3 s); he comes back: awake
+  within 13 frames, bobbing again; far again, a crate sent down on one wakes it (the other stays at rest); all at rest
+  again, one blast into bay 6's tank wall, 1200 units from them, changes the floods and both are awake in the same
+  tick. Then the throws: an axe (the tests' throw, impulse 209 at the grunt's chest from 90 units) and a crate thrown
+  at 700 units/s hurt a grunt on land (30 -> 21, 30 -> -21) and one standing in bay 8's pool, thrown from over its
+  surface (30 -> 27, 30 -> -4: slowed by the water).
+  What the test found of its own making: an axe thrown level with a grunt's middle from the floor strikes the floor
+  with its handle first (no damage: hence the chest); `vr_test_axe_what 2`'s explosive box hurts nothing on land
+  either (a spin aid); a crate only made far from every player did not fall within 4 s (the touching crate is given a
+  speed, as vr_physics_fling gives).
+- **The reproduction's crash** (2026-12-17_19-45-16.dmp) **is not this branch's**: the bad pointer mimalloc read is the
+  eight characters "progs/do" in the free list of its page of 16 KB blocks (page 0x2e110052c00, block size 0x4000):
+  a 16 KB block handed out twice, its second owner's first bytes taken for the next free block. This branch's new
+  state (WaterColumn in Slot and RagdollBodies, a 64-entry stack in boxMayBeWet) allocates nothing and writes no
+  text. Run again ten times, run 4 **hung** in the first blasts; its stacks (cdb, not stopping it): the main thread
+  and a worker both in `water::gridRise` under `particles::buildLying`'s parallelFor. `gridRise`'s cache of the
+  liquid grid's crossings is one unsynchronised open-addressed table (first size 1024 slots of 16 bytes: the 16 KB
+  block); since 34a4f4ba78 (next, 2026-12-17 16:04, "parallel lying particles") the lying particles' chunks ask it
+  from several threads. Two threads in `growRises` free the old table twice (the crash, wherever the block is handed
+  out next: here VR_GeomodBoxesBind's uploadBoxes); or the table is left full of this view's stamps and a probe never
+  ends (the hang). It needs lying particles on a waved liquid and more than 512 crossings a view: a pool full of gore.
+- **Fixed here, the small way**: `buildLying` goes on the threads only while the liquids are flat (then lieOnLiquid
+  asks no rise); with waves this thread alone, as before 34a4f4ba78. That gives up that commit's gain on waved liquids:
+  a cache a chunk (or the rises worked out before the parallelFor) would get it back; not done here.
+- **Runs**: the blast reproduction (profiler3.sav, 90 monsters blasted, then four rounds of 20 blasts into the pool's
+  floor; scratch/box3dpre2_crash10.sh) before the fix: 3 runs through, the 4th hung; after it: 10 of 10 through, no
+  crash report, no timeout. Targeted tests: all pass but ragdoll_stagger 78/2, raggrab 101/5 and shot_shape 0/1, each
+  the same on next.

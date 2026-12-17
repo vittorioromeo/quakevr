@@ -2174,7 +2174,12 @@ void buildLying()
         }
     };
     constexpr za::SizeT chunkStep = 16;
-    if (lying.size() < chunkStep * 2 || jobs::workers() <= 0)
+    // (box3dpre2) On the threads only while the liquids are flat: off them lieOnLiquid asks water::surfaceRise, whose
+    // cache of the grid's crossings (vr_water.cpp gridRise) is one table a view, filled and grown as it is asked. Two
+    // threads growing it freed its first 16 KB twice (the heap's free list then held another owner's bytes: the access
+    // violation in mi_malloc under VR_GeomodBoxesBind) or left it full, so a probe never ended (the game hung in
+    // gridRise): the blast reproduction, a run in five. With waves this thread alone, as before 34a4f4ba78.
+    if (lying.size() < chunkStep * 2 || jobs::workers() <= 0 || !flat)
     {
         buildRange(0, lying.size(), lyingVertices, lyingCount, lyingScratch.grid);
         return;
