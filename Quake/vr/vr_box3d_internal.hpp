@@ -991,8 +991,8 @@ struct World
     };
     PreStats pre{};
     // (box3dpre) The floods and the carved world's state (geomodwater's builds, cells and injections), from beforeStep:
-    // floodEpoch whenever they change; waterEpoch the same while the kept columns may be used (vr_box3d_water_cache,
-    // no flood rising), else 0.
+    // floodEpoch whenever they change; waterEpoch the same while the kept columns may be used (no flood
+    // rising), else 0.
     za::U32 floodEpoch{0}, waterEpoch{0};
     // (ropes9) The climbing poles' bodies (syncPoles): a kinematic capsule each, the props' and corpses' only (as the
     // world's), from its top `a` to its bottom; made again when it changes length or turns, else moved to it.
@@ -1769,6 +1769,8 @@ void                    portalSleepTest_f();    // vr_physics_portal_sleep_test 
 void                    portalSleepTestFrame(); // (its next phase, each server frame)
 void                    gunShapesTest_f();      // vr_physics_gun_shapes_test (vr_box3d_portaltest.cpp)
 void                    gunShapesTestFrame();   // (its next phase, each server frame)
+void                    waterTest_f();          // vr_box3d_water_test (vr_box3d_watertest.cpp)
+void                    waterTestFrame();       // (its next phase, each server frame)
 void                    ledgeStompFrame();      // players' feet on hands holding a ledge (vr_box3d_ledgebreak.cpp)
 void                    ledgeBreakTest_f();     // vr_ledgebreak_test (vr_box3d_ledgebreak.cpp)
 void                    ledgeBreakTestFrame();  // (its next step, each server frame)

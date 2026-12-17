@@ -48,6 +48,8 @@ QVR_TUNABLE_SLIDER(vr_box3d_player_push_speed, "Box3d Player Push Speed", 0.0f, 
 QVR_TUNABLE_SLIDER(vr_box3d_giveway_after, "Door Pieces Give Way After", 0.0f, 2.0f, 0.05f, "%.2f", 0.0f, 10.0f, "seconds a player's walk is held up by a broken door's solid pieces before his body passes them and they are pushed out of him: a pile in a doorway never keeps him out (0: never, they hold him as a crate does)")
 QVR_TUNABLE_SLIDER(vr_box3d_giveway_speed, "Door Pieces Give Way Under", 0.0f, 3.0f, 0.1f, "%.1f", 0.0f, 10.0f, "... m/s: slower than this at a piece he is held up (a piece he shoves along at a walk is not one he is held by)")
 QVR_TUNABLE_SLIDER(vr_box3d_giveway_pass, "Door Pieces Give Way For", 0.0f, 3.0f, 0.05f, "%.2f", 0.0f, 10.0f, "... seconds his body then passes the pieces")
+QVR_TUNABLE_SLIDER(vr_box3d_touch_speed, "Prop Touch Sweep From", 0.0f, 64.0f, 1.0f, "%.0f u/s", 0.0f, 400.0f, "A prop's hit box is swept along its flight only from this speed up: slower, it cannot slip past anything in a tick and Box3D's own contacts report its touches (under 1: from 1)")
+QVR_TUNABLE_SLIDER(vr_box3d_float_rest, "Far Floaters Rest Beyond", 0.0f, 2048.0f, 64.0f, "%.0f u", 0.0f, 8192.0f, "A prop floating calm for 3 s farther than this from every player stops bobbing and may fall asleep (it wakes when touched, when a player comes within it or when the water changes); nearer, it floats and bobs (0: never rests)")
 
 QVR_TUNABLE_GROUP("Sound > Other")
 QVR_TUNABLE_TEXT(vr_snd_hrtf_sofa, "Snd Hrtf Sofa", "an HRTF of your own: a .sofa file in the game folder (empty: Steam Audio's)")

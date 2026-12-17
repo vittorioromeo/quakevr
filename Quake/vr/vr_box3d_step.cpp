@@ -483,7 +483,7 @@ void beforeStep(float dt)
         world->floodEpoch           = (static_cast<za::U32>(ws.builds) * 2654435761u) ^ ws.hash ^
                                       (geomodwater::injectionSerial() * 40503u) ^
                                       (ws.rising > 0 ? static_cast<za::U32>(world->steps) : 0u);
-        world->waterEpoch = vr_box3d_water_cache.value != 0.f && ws.rising == 0 ? (world->floodEpoch | 0x80000000u) : 0u;
+        world->waterEpoch           = ws.rising == 0 ? (world->floodEpoch | 0x80000000u) : 0u;
     }
     const float touchSpeed = za::max(vr_box3d_touch_speed.value, 1.f);
     const float restFar    = vr_box3d_float_rest.value;
@@ -2128,6 +2128,7 @@ extern "C" void VR_PhysicsFrameEnd(void)
         strikeTestFrame();      // (vr_prop_strike_test under way: the hand's next move)
         portalSleepTestFrame(); // (vr_physics_portal_sleep_test under way: the last step's copies, the next phase)
         gunShapesTestFrame();   // (vr_physics_gun_shapes_test under way: the gun's copy)
+        waterTestFrame();       // (vr_box3d_water_test under way: its floaters, its throws)
         const SvProfNamedScope prof("nav serverFrame");
         nav::serverFrame(); // (the props' marks on the navmesh: their rests looked at, their tiles' rebuilds joined)
     }

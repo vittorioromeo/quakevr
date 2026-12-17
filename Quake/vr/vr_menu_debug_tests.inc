@@ -545,6 +545,10 @@ za::Vector<Item> pageDebugTests()
                   "shoot or blow them up."),
         command("Mixed Pile", "vr_physics_bigpile mixed")
             .help("vr_physics_bigpile mixed: Pile Size props, rocks and bricks, with every fourth column small crates."),
+        command("Water: Floaters and Thrown Hits Test", "vr_box3d_water_test")
+            .help("vr_box3d_water_test (map vrliquidtest, vr_geomod 1): crates dropped and thrown into a pool float and "
+                  "bob near you, rest asleep far from you, wake when you come near, when touched and when the floods "
+                  "change; a thrown axe and crate hurt a grunt on land and one standing in water. Console verdict."),
         command("Clear the Piles", "vr_physics_clearpiles")
             .help("vr_physics_clearpiles: every prop these put there taken away, and every broken crate's pieces."),
         command("Physics Step Time", "vr_physics_steptime")

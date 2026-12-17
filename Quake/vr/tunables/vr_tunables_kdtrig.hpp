@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "44c39268a1330d02")
+#pragma detect_mismatch("qvr_tunables_table", "766acc7f8fe36b8b")
 #endif
 
 namespace qvr
@@ -69,61 +69,61 @@ inline constexpr Tunable vr_kdtrig_wounded_min{"vr_kdtrig_wounded_min", "5", tun
 inline constexpr Tunable vr_kdtrig_wounded_push{"vr_kdtrig_wounded_push", "1", tunableValue("1")};
 inline constexpr Tunable vr_kdtrig_wounded_health{"vr_kdtrig_wounded_health", "0.3", tunableValue("0.3")};
 #else
-extern Tunable tunables[3793]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_kdtrig_cooldown = tunables[1487];
-inline constexpr Tunable& vr_kdtrig_blast = tunables[1488];
-inline constexpr Tunable& vr_kdtrig_blast_min = tunables[1489];
-inline constexpr Tunable& vr_kdtrig_blast_push = tunables[1490];
-inline constexpr Tunable& vr_kdtrig_blast_range = tunables[1491];
-inline constexpr Tunable& vr_kdtrig_weight = tunables[1492];
-inline constexpr Tunable& vr_kdtrig_weight_topple = tunables[1493];
-inline constexpr Tunable& vr_kdtrig_weight_stagger = tunables[1494];
-inline constexpr Tunable& vr_kdtrig_bump_stagger = tunables[1495];
-inline constexpr Tunable& vr_kdtrig_look = tunables[1496];
-inline constexpr Tunable& vr_kdtrig_ledge = tunables[1497];
-inline constexpr Tunable& vr_kdtrig_ledge_min = tunables[1498];
-inline constexpr Tunable& vr_kdtrig_ledge_push = tunables[1499];
-inline constexpr Tunable& vr_kdtrig_ledge_drop = tunables[1500];
-inline constexpr Tunable& vr_kdtrig_shotgun = tunables[1501];
-inline constexpr Tunable& vr_kdtrig_shotgun_push = tunables[1502];
-inline constexpr Tunable& vr_kdtrig_shotgun_range = tunables[1503];
-inline constexpr Tunable& vr_kdtrig_shotgun_pellets = tunables[1504];
-inline constexpr Tunable& vr_kdtrig_tackle_push = tunables[1505];
-inline constexpr Tunable& vr_kdtrig_tackle_speed = tunables[1506];
-inline constexpr Tunable& vr_kdtrig_tackle_weight = tunables[1507];
-inline constexpr Tunable& vr_kdtrig_tackle_turn = tunables[1508];
-inline constexpr Tunable& vr_kdtrig_tackle_low = tunables[1509];
-inline constexpr Tunable& vr_kdtrig_tackle_reach = tunables[1510];
-inline constexpr Tunable& vr_kdtrig_tackle_hold = tunables[1511];
-inline constexpr Tunable& vr_kdtrig_tackle_stand = tunables[1512];
-inline constexpr Tunable& vr_kdtrig_tackle_head = tunables[1513];
-inline constexpr Tunable& vr_kdtrig_tackle_face = tunables[1514];
-inline constexpr Tunable& vr_kdtrig_tackle_leniency = tunables[1515];
-inline constexpr Tunable& vr_kdtrig_tackle_knock = tunables[1516];
-inline constexpr Tunable& vr_kdtrig_tackle_bump = tunables[1517];
-inline constexpr Tunable& vr_kdtrig_tackle_stamina = tunables[1518];
-inline constexpr Tunable& vr_kdtrig_tackle_contact = tunables[1519];
-inline constexpr Tunable& vr_kdtrig_tackle_cooldown = tunables[1520];
-inline constexpr Tunable& vr_kdtrig_slope = tunables[1521];
-inline constexpr Tunable& vr_kdtrig_slope_min = tunables[1522];
-inline constexpr Tunable& vr_kdtrig_slope_push = tunables[1523];
-inline constexpr Tunable& vr_kdtrig_slope_angle = tunables[1524];
-inline constexpr Tunable& vr_kdtrig_stairs = tunables[1525];
-inline constexpr Tunable& vr_kdtrig_stairs_min = tunables[1526];
-inline constexpr Tunable& vr_kdtrig_stairs_push = tunables[1527];
-inline constexpr Tunable& vr_kdtrig_blow = tunables[1528];
-inline constexpr Tunable& vr_kdtrig_blow_min = tunables[1529];
-inline constexpr Tunable& vr_kdtrig_blow_push = tunables[1530];
-inline constexpr Tunable& vr_kdtrig_blow_blade = tunables[1531];
-inline constexpr Tunable& vr_kdtrig_thrown = tunables[1532];
-inline constexpr Tunable& vr_kdtrig_thrown_push = tunables[1533];
-inline constexpr Tunable& vr_kdtrig_thrown_speed = tunables[1534];
-inline constexpr Tunable& vr_kdtrig_thrown_least = tunables[1535];
-inline constexpr Tunable& vr_kdtrig_thrown_window = tunables[1536];
-inline constexpr Tunable& vr_kdtrig_wounded = tunables[1548];
-inline constexpr Tunable& vr_kdtrig_wounded_min = tunables[1549];
-inline constexpr Tunable& vr_kdtrig_wounded_push = tunables[1550];
-inline constexpr Tunable& vr_kdtrig_wounded_health = tunables[1551];
+extern Tunable tunables[3795]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_kdtrig_cooldown = tunables[1489];
+inline constexpr Tunable& vr_kdtrig_blast = tunables[1490];
+inline constexpr Tunable& vr_kdtrig_blast_min = tunables[1491];
+inline constexpr Tunable& vr_kdtrig_blast_push = tunables[1492];
+inline constexpr Tunable& vr_kdtrig_blast_range = tunables[1493];
+inline constexpr Tunable& vr_kdtrig_weight = tunables[1494];
+inline constexpr Tunable& vr_kdtrig_weight_topple = tunables[1495];
+inline constexpr Tunable& vr_kdtrig_weight_stagger = tunables[1496];
+inline constexpr Tunable& vr_kdtrig_bump_stagger = tunables[1497];
+inline constexpr Tunable& vr_kdtrig_look = tunables[1498];
+inline constexpr Tunable& vr_kdtrig_ledge = tunables[1499];
+inline constexpr Tunable& vr_kdtrig_ledge_min = tunables[1500];
+inline constexpr Tunable& vr_kdtrig_ledge_push = tunables[1501];
+inline constexpr Tunable& vr_kdtrig_ledge_drop = tunables[1502];
+inline constexpr Tunable& vr_kdtrig_shotgun = tunables[1503];
+inline constexpr Tunable& vr_kdtrig_shotgun_push = tunables[1504];
+inline constexpr Tunable& vr_kdtrig_shotgun_range = tunables[1505];
+inline constexpr Tunable& vr_kdtrig_shotgun_pellets = tunables[1506];
+inline constexpr Tunable& vr_kdtrig_tackle_push = tunables[1507];
+inline constexpr Tunable& vr_kdtrig_tackle_speed = tunables[1508];
+inline constexpr Tunable& vr_kdtrig_tackle_weight = tunables[1509];
+inline constexpr Tunable& vr_kdtrig_tackle_turn = tunables[1510];
+inline constexpr Tunable& vr_kdtrig_tackle_low = tunables[1511];
+inline constexpr Tunable& vr_kdtrig_tackle_reach = tunables[1512];
+inline constexpr Tunable& vr_kdtrig_tackle_hold = tunables[1513];
+inline constexpr Tunable& vr_kdtrig_tackle_stand = tunables[1514];
+inline constexpr Tunable& vr_kdtrig_tackle_head = tunables[1515];
+inline constexpr Tunable& vr_kdtrig_tackle_face = tunables[1516];
+inline constexpr Tunable& vr_kdtrig_tackle_leniency = tunables[1517];
+inline constexpr Tunable& vr_kdtrig_tackle_knock = tunables[1518];
+inline constexpr Tunable& vr_kdtrig_tackle_bump = tunables[1519];
+inline constexpr Tunable& vr_kdtrig_tackle_stamina = tunables[1520];
+inline constexpr Tunable& vr_kdtrig_tackle_contact = tunables[1521];
+inline constexpr Tunable& vr_kdtrig_tackle_cooldown = tunables[1522];
+inline constexpr Tunable& vr_kdtrig_slope = tunables[1523];
+inline constexpr Tunable& vr_kdtrig_slope_min = tunables[1524];
+inline constexpr Tunable& vr_kdtrig_slope_push = tunables[1525];
+inline constexpr Tunable& vr_kdtrig_slope_angle = tunables[1526];
+inline constexpr Tunable& vr_kdtrig_stairs = tunables[1527];
+inline constexpr Tunable& vr_kdtrig_stairs_min = tunables[1528];
+inline constexpr Tunable& vr_kdtrig_stairs_push = tunables[1529];
+inline constexpr Tunable& vr_kdtrig_blow = tunables[1530];
+inline constexpr Tunable& vr_kdtrig_blow_min = tunables[1531];
+inline constexpr Tunable& vr_kdtrig_blow_push = tunables[1532];
+inline constexpr Tunable& vr_kdtrig_blow_blade = tunables[1533];
+inline constexpr Tunable& vr_kdtrig_thrown = tunables[1534];
+inline constexpr Tunable& vr_kdtrig_thrown_push = tunables[1535];
+inline constexpr Tunable& vr_kdtrig_thrown_speed = tunables[1536];
+inline constexpr Tunable& vr_kdtrig_thrown_least = tunables[1537];
+inline constexpr Tunable& vr_kdtrig_thrown_window = tunables[1538];
+inline constexpr Tunable& vr_kdtrig_wounded = tunables[1550];
+inline constexpr Tunable& vr_kdtrig_wounded_min = tunables[1551];
+inline constexpr Tunable& vr_kdtrig_wounded_push = tunables[1552];
+inline constexpr Tunable& vr_kdtrig_wounded_health = tunables[1553];
 #endif
 
 } // namespace qvr
