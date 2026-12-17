@@ -46,6 +46,9 @@ Flat-screen or VR: Sweep the metal floor of the firing range, then the grass nex
 VR: Drag a downed enemy by the wrist, hold still, then move again. Try as host and as a guest. Check for a pause or jump when the limb starts moving again. {tags:vr,enemies,physics,multiplayer} {test:raggrab_limbs}
 Flat-screen or VR: Join a remote game and use the toolgun to place a rope or chain. Check its preview against the ceiling and the anchor it makes. {tags:vr,flatscreen,multiplayer,tools} {test:mp_coop_passive}
 - [ ] Dedicated server builds and runs without client libraries or OpenGL (`qvr-dedicated.exe`, client-free architecture migration) {tags:vr}
+- [ ] Torso leather holsters (flashlight & lighter) stay rigidly attached to the torso without extra bobbing in flatscreen play {tags:vr}
+- [ ] Pre-placed corpses in expansion maps (e.g. Dawn of the Machine) start asleep when converted to ragdolls on approach, with no visible jolt {tags:vr}
+- [ ] Floating weapon pickups do nothing on body touch and must be force-grabbed or hand-grabbed like dropped weapons {tags:vr}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
