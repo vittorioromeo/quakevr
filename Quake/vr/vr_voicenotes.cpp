@@ -1128,16 +1128,19 @@ void frame()
         shotDone();
     }
     noteTestFrame();
-    const hands::State& hs = hands::current();
     if (!recording)
     {
         // A headset's confirmation, where REC was (the flat screen's: indicator()).
-        if (vrActive() && hs.valid && flashText && realtime < flashUntil)
+        if (vrActive() && flashText && realtime < flashUntil)
         {
-            const float     m2u = units::metresToUnits();
-            const glm::vec3 fwd = hands::forward(glm::vec3{0.f, hs.headAngles.y, 0.f});
-            const glm::vec3 at  = hs.head + fwd * (0.7f * m2u) - glm::vec3{0.f, 0.f, 0.28f * m2u};
-            text3d::queue(flashText, at, glm::vec3{0.f, hs.headAngles.y, 0.f}, text3d::Align::Centre, 0.05f);
+            const hands::State& hs = hands::current();
+            if (hs.valid)
+            {
+                const float     m2u = units::metresToUnits();
+                const glm::vec3 fwd = hands::forward(glm::vec3{0.f, hs.headAngles.y, 0.f});
+                const glm::vec3 at  = hs.head + fwd * (0.7f * m2u) - glm::vec3{0.f, 0.f, 0.28f * m2u};
+                text3d::queue(flashText, at, glm::vec3{0.f, hs.headAngles.y, 0.f}, text3d::Align::Centre, 0.05f);
+            }
         }
         return;
     }
@@ -1151,26 +1154,29 @@ void frame()
 
     // "REC 0:12", small and low in the view (the hand is at the mouth, right before the eyes); not until the note's
     // screenshot is taken (it would be in the picture). The flat screen's: indicator().
-    const hands::State& s = hs;
-    if (s.valid && vrActive() && !shotPending)
+    if (vrActive() && !shotPending)
     {
-        char text[32];
-        q_snprintf(text,
-                   sizeof(text),
-                   "REC %d:%02d",
-                   static_cast<int>(samples.size() / rate) / 60,
-                   static_cast<int>(samples.size() / rate) % 60);
-        const float     m2u = units::metresToUnits();
-        const glm::vec3 fwd = hands::forward(glm::vec3{0.f, s.headAngles.y, 0.f});
-        const glm::vec3 at  = s.head + fwd * (0.7f * m2u) - glm::vec3{0.f, 0.f, 0.28f * m2u};
-        text3d::queue(text, at, glm::vec3{0.f, s.headAngles.y, 0.f}, text3d::Align::Centre, 0.07f);
-        if (silentWarn)
+        const hands::State& s = hands::current();
+        if (s.valid)
         {
-            text3d::queue(silentFlash,
-                          at - glm::vec3{0.f, 0.f, 0.06f * m2u},
-                          glm::vec3{0.f, s.headAngles.y, 0.f},
-                          text3d::Align::Centre,
-                          0.035f);
+            char text[32];
+            q_snprintf(text,
+                       sizeof(text),
+                       "REC %d:%02d",
+                       static_cast<int>(samples.size() / rate) / 60,
+                       static_cast<int>(samples.size() / rate) % 60);
+            const float     m2u = units::metresToUnits();
+            const glm::vec3 fwd = hands::forward(glm::vec3{0.f, s.headAngles.y, 0.f});
+            const glm::vec3 at  = s.head + fwd * (0.7f * m2u) - glm::vec3{0.f, 0.f, 0.28f * m2u};
+            text3d::queue(text, at, glm::vec3{0.f, s.headAngles.y, 0.f}, text3d::Align::Centre, 0.07f);
+            if (silentWarn)
+            {
+                text3d::queue(silentFlash,
+                              at - glm::vec3{0.f, 0.f, 0.06f * m2u},
+                              glm::vec3{0.f, s.headAngles.y, 0.f},
+                              text3d::Align::Centre,
+                              0.035f);
+            }
         }
     }
 }

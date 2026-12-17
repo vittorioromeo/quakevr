@@ -503,7 +503,8 @@ void findPiecesIn(const qmodel_t* model, const Hull& h, int begin, int end, za::
         {
             const glm::vec3 v0 = poly[k], v1 = poly[(k + 1) % poly.size()];
             const glm::vec2 e{v1.x - v0.x, v1.y - v0.y};
-            if (glm::length(e) < 0.25f)
+            const float     minEdge = Mod_IsRuntimeBrush(model) ? 4.f : 0.25f;
+            if (glm::length(e) < minEdge)
             {
                 continue;
             }
@@ -764,9 +765,10 @@ struct Cache
     char world[MAX_QPATH]{};
     int  vertexes{0}, surfaces{0};
     ankerl::unordered_dense::map<za::String, za::UniquePtr<Map>, qza::NameHash, qza::NameEqual> maps;
+    ankerl::unordered_dense::map<za::String, double, qza::NameHash, qza::NameEqual>             forgottenAt;
     auto                                                                                        members()
     {
-        return mem::list(world, vertexes, surfaces, maps);
+        return mem::list(world, vertexes, surfaces, maps, forgottenAt);
     }
 };
 mem::AssetCache<Cache> cache{"ledge maps"};
@@ -782,6 +784,7 @@ void resetCache()
 {
     revisions.dropped++;
     cache.maps.clear();
+    cache.forgottenAt.clear();
     cache.world[0] = 0;
     if (const qmodel_t* w = worldModel())
     {
@@ -1266,6 +1269,10 @@ void forget(const qmodel_t* model)
         cache.maps.erase(it);
         revisions.forgotten++;
     }
+    if (Mod_IsRuntimeBrush(model))
+    {
+        cache.forgottenAt[model->name] = Sys_DoubleTime();
+    }
 }
 
 int forgets()
@@ -1298,6 +1305,17 @@ const Map* of(const qmodel_t* model)
     auto it = cache.maps.find(za::StringView{model->name});
     if (it == cache.maps.end())
     {
+        // Defer rebuilding runtime carved-brush ledges during active explosions/carving
+        // so grenade barrages do not stall the main thread rebuilding mid-blast groups.
+        if (Mod_IsRuntimeBrush(model))
+        {
+            const auto   fit = cache.forgottenAt.find(za::StringView{model->name});
+            const double now = Sys_DoubleTime();
+            if (fit != cache.forgottenAt.end() && now >= fit->second && (now - fit->second) < 0.35)
+            {
+                return nullptr;
+            }
+        }
         it                  = cache.maps.emplace(model->name, build(model)).first;
         it->second->ofWorld = model == worldModel();
     }

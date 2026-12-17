@@ -1382,35 +1382,39 @@ namespace
 // A particle's grid over the liquid, laid one at a time (the main thread).
 struct LyingScratch
 {
-    za::Vector<gfx::Vertex> grid;
-    auto                    members()
+    za::Vector<gfx::Vertex>             grid;
+    za::Vector<za::Vector<gfx::Vertex>> chunks;
+    auto                                members()
     {
-        return qvr::mem::list(grid);
+        return qvr::mem::list(grid, chunks);
     }
 };
 mem::Scratch<LyingScratch> lyingScratch{"particles"};
 
 } // namespace
 
-void lieOnLiquid(const Particle&  p,
-                 const glm::vec3& r,
-                 const glm::vec3& u,
-                 const glm::vec4& uv,
-                 const glm::vec4& color,
-                 const glm::vec3& eye,
-                 bool             flat,
-                 float            waveCell,
-                 float            eyeDistance)
+void lieOnLiquid(const Particle&          p,
+                 const glm::vec3&         r,
+                 const glm::vec3&         u,
+                 const glm::vec4&         uv,
+                 const glm::vec4&         color,
+                 const glm::vec3&         eye,
+                 bool                     flat,
+                 float                    waveCell,
+                 float                    eyeDistance,
+                 za::Vector<gfx::Vertex>& outVerts,
+                 za::SizeT&               outCount,
+                 za::Vector<gfx::Vertex>& grid)
 {
     // (at least a unit: the grid's triangles are a little off the bilinear surface worked out here)
     const float lift = za::max(p.org.z - p.floor, 1.f);
     // Flat liquids (or past gridRise's 1024-unit fade distance): a single quad without per-vertex wave lookups.
     if (flat || eyeDistance > 1024.f)
     {
-        const za::SizeT end = lyingCount + 6;
-        if (lyingVertices.size() < end)
+        const za::SizeT end = outCount + 6;
+        if (outVerts.size() < end)
         {
-            lyingVertices.resize(end);
+            outVerts.resize(end);
         }
         const float z = p.floor + lift;
         auto        v = [&](float su, float sr, float tu, float tv) -> gfx::Vertex
@@ -1423,20 +1427,19 @@ void lieOnLiquid(const Particle&  p,
         const gfx::Vertex b   = v(1.f, -1.f, uv.z, uv.y);
         const gfx::Vertex c   = v(-1.f, 1.f, uv.x, uv.w);
         const gfx::Vertex d   = v(1.f, 1.f, uv.z, uv.w);
-        gfx::Vertex*      out = lyingVertices.data() + lyingCount;
+        gfx::Vertex*      out = outVerts.data() + outCount;
         out[0]                = a;
         out[1]                = b;
         out[2]                = d;
         out[3]                = a;
         out[4]                = d;
         out[5]                = c;
-        lyingCount            = end;
+        outCount              = end;
         return;
     }
-    const float              step = za::max(10.f, waveCell * 0.75f);
-    const int                cap  = eyeDistance > 512.f ? 4 : 8;
-    const int                n    = za::clamp(static_cast<int>(za::ceil(1.5f * p.scale / step)), 1, cap);
-    za::Vector<gfx::Vertex>& grid = lyingScratch.grid;
+    const float step = za::max(10.f, waveCell * 0.75f);
+    const int   cap  = eyeDistance > 512.f ? 4 : 8;
+    const int   n    = za::clamp(static_cast<int>(za::ceil(1.5f * p.scale / step)), 1, cap);
     grid.resize(static_cast<za::SizeT>((n + 1) * (n + 1)));
     for (int j = 0; j <= n; j++)
     {
@@ -1449,12 +1452,12 @@ void lieOnLiquid(const Particle&  p,
                 {pos, {uv.x + (uv.z - uv.x) * fu, uv.y + (uv.w - uv.y) * fr}, color, 0.f};
         }
     }
-    const za::SizeT end = lyingCount + static_cast<za::SizeT>(n * n * 6);
-    if (lyingVertices.size() < end)
+    const za::SizeT end = outCount + static_cast<za::SizeT>(n * n * 6);
+    if (outVerts.size() < end)
     {
-        lyingVertices.resize(end);
+        outVerts.resize(end);
     }
-    gfx::Vertex* out = lyingVertices.data() + lyingCount;
+    gfx::Vertex* out = outVerts.data() + outCount;
     for (int j = 0; j < n; j++)
     {
         for (int i = 0; i < n; i++)
@@ -1472,7 +1475,7 @@ void lieOnLiquid(const Particle&  p,
             out += 6;
         }
     }
-    lyingCount = end;
+    outCount = end;
 }
 
 // ---- Lit particles (vr_particle_light) -------------------------------------------------------
@@ -2104,55 +2107,106 @@ void buildLying()
     const auto [cull, fadeFrom] = nearLimits();
     const bool  flat            = water::surfaceFlat();
     const float waveCell        = water::surfaceCell();
-    for (const za::U32 i : lying)
+    const auto  buildRange =
+        [&](za::SizeT begin, za::SizeT end, za::Vector<gfx::Vertex>& outVerts, za::SizeT& outCount, za::Vector<gfx::Vertex>& grid)
     {
-        Particle&   p           = pool[i];
-        const float eyeDistance = glm::distance(p.org, eye);
-        if (eyeDistance < cull)
+        for (za::SizeT li = begin; li < end; ++li)
         {
-            continue;
-        }
-        float nearFade = 1.f;
-        if (eyeDistance < fadeFrom)
-        {
-            const float f = za::clamp((eyeDistance - cull) / za::max(fadeFrom - cull, 1e-3f), 0.f, 1.f);
-            nearFade      = f * f * (3.f - 2.f * f);
-        }
-        const float reach = 1.5f * p.scale + 64.f;
-        vec3_t      mins  = {p.org.x - reach, p.org.y - reach, p.org.z - reach};
-        vec3_t      maxs  = {p.org.x + reach, p.org.y + reach, p.org.z + reach};
-        if (R_CullBox(mins, maxs))
-        {
-            continue;
-        }
-        if (p.angle != p.csAngle)
-        {
-            p.cs      = {za::cos(p.angle), za::sin(p.angle)};
-            p.csAngle = p.angle;
-        }
-        const float c = p.cs.x;
-        const float s = p.cs.y;
-        // Lying on the horizontal plane.
-        const glm::vec3 pr{1.f, 0.f, 0.f};
-        const glm::vec3 pu{0.f, 1.f, 0.f};
-        glm::vec3       r = (pr * c + pu * s) * (0.75f * p.scale);
-        glm::vec3       u = (pu * c - pr * s) * (0.75f * p.scale);
-        if (p.streak > 0.f)
-        {
-            const glm::vec3 ray    = glm::normalize(p.org - eye);
-            const glm::vec3 across = p.vel - ray * glm::dot(p.vel, ray);
-            const float     speed  = glm::length(across);
-            if (speed > 1.f)
+            const za::U32 i           = lying[li];
+            Particle&     p           = pool[i];
+            const float   eyeDistance = glm::distance(p.org, eye);
+            if (eyeDistance < cull)
             {
-                const glm::vec3 along = across / speed;
-                r                     = glm::cross(along, ray) * (0.75f * p.scale);
-                u                     = along * (0.75f * p.scale + za::min(p.streak * speed, 8.f));
+                continue;
             }
+            float nearFade = 1.f;
+            if (eyeDistance < fadeFrom)
+            {
+                const float f = za::clamp((eyeDistance - cull) / za::max(fadeFrom - cull, 1e-3f), 0.f, 1.f);
+                nearFade      = f * f * (3.f - 2.f * f);
+            }
+            const float reach = 1.5f * p.scale + 64.f;
+            vec3_t      mins  = {p.org.x - reach, p.org.y - reach, p.org.z - reach};
+            vec3_t      maxs  = {p.org.x + reach, p.org.y + reach, p.org.z + reach};
+            if (R_CullBox(mins, maxs))
+            {
+                continue;
+            }
+            if (p.angle != p.csAngle)
+            {
+                p.cs      = {za::cos(p.angle), za::sin(p.angle)};
+                p.csAngle = p.angle;
+            }
+            const float c = p.cs.x;
+            const float s = p.cs.y;
+            // Lying on the horizontal plane.
+            const glm::vec3 pr{1.f, 0.f, 0.f};
+            const glm::vec3 pu{0.f, 1.f, 0.f};
+            glm::vec3       r = (pr * c + pu * s) * (0.75f * p.scale);
+            glm::vec3       u = (pu * c - pr * s) * (0.75f * p.scale);
+            if (p.streak > 0.f)
+            {
+                const glm::vec3 ray    = glm::normalize(p.org - eye);
+                const glm::vec3 across = p.vel - ray * glm::dot(p.vel, ray);
+                const float     speed  = glm::length(across);
+                if (speed > 1.f)
+                {
+                    const glm::vec3 along = across / speed;
+                    r                     = glm::cross(along, ray) * (0.75f * p.scale);
+                    u                     = along * (0.75f * p.scale + za::min(p.streak * speed, 8.f));
+                }
+            }
+            const float     a     = za::min(p.color.a, 1.f);
+            const glm::vec4 color = glm::vec4{glm::vec3{p.color} * lightOf[i] * a, p.additive ? 0.f : a} * nearFade;
+            lieOnLiquid(p, r, u, cellUv[p.cell], color, eye, flat, waveCell, eyeDistance, outVerts, outCount, grid);
         }
-        const float     a     = za::min(p.color.a, 1.f);
-        const glm::vec4 color = glm::vec4{glm::vec3{p.color} * lightOf[i] * a, p.additive ? 0.f : a} * nearFade;
-        lieOnLiquid(p, r, u, cellUv[p.cell], color, eye, flat, waveCell, eyeDistance);
+    };
+    constexpr za::SizeT chunkStep = 16;
+    if (lying.size() < chunkStep * 2 || jobs::workers() <= 0)
+    {
+        buildRange(0, lying.size(), lyingVertices, lyingCount, lyingScratch.grid);
+        return;
     }
+    const za::SizeT numChunks = (lying.size() + chunkStep - 1) / chunkStep;
+    if (lyingScratch.chunks.size() < numChunks)
+    {
+        lyingScratch.chunks.resize(numChunks);
+    }
+    za::Vector<za::SizeT> counts(numChunks, 0);
+    jobs::parallelFor(instanceSite,
+                      numChunks,
+                      1,
+                      [&](za::SizeT c0, za::SizeT c1)
+    {
+        za::Vector<gfx::Vertex> localGrid;
+        for (za::SizeT c = c0; c < c1; ++c)
+        {
+            const za::SizeT b = c * chunkStep;
+            const za::SizeT e = za::min(b + chunkStep, lying.size());
+            za::SizeT       n = 0;
+            buildRange(b, e, lyingScratch.chunks[c], n, localGrid);
+            counts[c] = n;
+        }
+    });
+    za::SizeT total = 0;
+    for (za::SizeT c = 0; c < numChunks; ++c)
+    {
+        total += counts[c];
+    }
+    if (lyingVertices.size() < total)
+    {
+        lyingVertices.resize(total);
+    }
+    za::SizeT dst = 0;
+    for (za::SizeT c = 0; c < numChunks; ++c)
+    {
+        if (counts[c] > 0)
+        {
+            ZA_MEMCPY(lyingVertices.data() + dst, lyingScratch.chunks[c].data(), counts[c] * sizeof(gfx::Vertex));
+            dst += counts[c];
+        }
+    }
+    lyingCount = total;
 }
 
 // vr_particle_jobs_test: the particle passes on the game's threads against this thread alone (archive/ROUND24.md, "Particles on

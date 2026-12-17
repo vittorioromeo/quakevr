@@ -3496,11 +3496,14 @@ AMB_NOISE_GLSL
 "    return den != 0.0 && s > 0.0 ? s : 1e9; // (the far plane, the sky: nothing)\n"
 "}\n"
 "#else\n"
+// QVR BEGIN: half-resolution sun volume support (March.z > 0.5: gl_FragCoord is already in half-res Distances space)
 "float SunSceneS(vec2 p, vec3 r, float d0) // the opaque scene along r (units of r), from its distances (half size)\n"
 "{\n"
 "    ivec2 last = min(textureSize(Distances, 0), ivec2((SceneViewport.xy + SceneViewport.zw + 1.0) * 0.5)) - 1;\n"
-"    return texelFetch(Distances, clamp(ivec2(p * 0.5), ivec2(0), last), 0).r / d0;\n"
+"    ivec2 tc = March.z > 0.5 ? ivec2(p + SceneViewport.xy * 0.5) : ivec2(p * 0.5);\n"
+"    return texelFetch(Distances, clamp(tc, ivec2(0), last), 0).r / d0;\n"
 "}\n"
+// QVR END
 "#endif\n"
 "\n"
 "#ifdef SUN_DUST_CACHE\n"
@@ -3611,6 +3614,25 @@ AMB_NOISE_GLSL
 "    col += (SunIgn(gl_FragCoord.xy + vec2(17.0, 5.0)) - 0.5) * (March.y / 255.0);\n"
 "    Out = vec4(max(col, vec3(0.0)), 0.0); // (added: premultiplied, no alpha)\n"
 "}\n";
+
+// QVR BEGIN: half-resolution sun volume additive composite (vr/vr_amb_sunvol.cpp)
+static const char amb_sunvol_composite_vertex_shader[] =
+"void main()\n"
+"{\n"
+"    vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)) * 2.0 - 1.0;\n"
+"    gl_Position = vec4(p, 0.0, 1.0);\n"
+"}\n";
+
+static const char amb_sunvol_composite_fragment_shader[] =
+"layout(binding = 0) uniform sampler2D HalfSun;\n"
+"layout(location = 0) uniform vec4 InvViewport;\n"
+"layout(location = 0) out vec4 Out;\n"
+"void main()\n"
+"{\n"
+"    vec2 uv = (gl_FragCoord.xy - InvViewport.xy) * InvViewport.zw;\n"
+"    Out = vec4(texture(HalfSun, uv).rgb, 0.0);\n"
+"}\n";
+// QVR END
 
 static const char amb_motes_vertex_shader[] =
 FRAMEDATA_BUFFER

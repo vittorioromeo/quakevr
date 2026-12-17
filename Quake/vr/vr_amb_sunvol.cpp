@@ -65,9 +65,10 @@ struct Baked
     za::Vector<glm::ivec3> bricks;      // the motes' (moteBricks)
     // questdefaults (the march clipped, vr_amb_shafts_clip): the box in the texture's 0..1 where a filtered sample can
     // be above 0 (the lit cells' box and the half cell round it the filter reaches; lo > hi: no light anywhere).
-    glm::vec3 litLo{0.f}, litHi{1.f};
-    GLuint    tex{0}, dust{0};
-    bool      uploaded{false};
+    glm::vec3         litLo{0.f}, litHi{1.f};
+    GLuint            tex{0}, dust{0};
+    gfx::RenderTarget halfTarget;
+    bool              uploaded{false};
 };
 Baked baked; // seat-shared: the map's sun volume
 
@@ -245,6 +246,7 @@ void release()
         GL_DeleteNativeTexture(baked.dust);
         baked.dust = 0;
     }
+    baked.halfTarget.destroy();
     baked.uploaded = false;
     baked.texels.clear();
     baked.bricks.clear();
@@ -740,6 +742,43 @@ bool draw(const glm::vec3& color, const float far, const unsigned distances, con
         }
         GL_BindNative(GL_TEXTURE6, GL_TEXTURE_3D, baked.dust);
     }
+
+    // Desktop/PCVR (where Distances is already half-res): raymarch at half resolution into a half-res RGBA16F FBO
+    // (1/4 the pixels!) and composite onto the scene FBO with bilinear filtering.
+    bool      useHalf     = false;
+    GLint     prevFbo     = 0;
+    GLint     prevVp[4]   = {0, 0, 0, 0};
+    GLboolean prevScissor = GL_FALSE;
+    if (distances && glprogs.amb_sunvol_composite)
+    {
+        glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &prevFbo);
+        glGetIntegerv(GL_VIEWPORT, prevVp);
+        const int               hw = za::max(1, (prevVp[2] + 1) / 2);
+        const int               hh = za::max(1, (prevVp[3] + 1) / 2);
+        gfx::RenderTargetFormat fmt{};
+        fmt.internalFormat = GL_RGBA16F;
+        fmt.clampToEdge    = true;
+        fmt.maxLevel0      = true;
+        fmt.fboName        = "vr sun volume half fbo";
+        if (prevVp[2] >= 4 && prevVp[3] >= 4 && baked.halfTarget.ensure(hw, hh, fmt, "vr sun volume half"))
+        {
+            prevScissor = glIsEnabled(GL_SCISSOR_TEST);
+            if (prevScissor)
+            {
+                glDisable(GL_SCISSOR_TEST);
+            }
+            GL_BindFramebufferFunc(GL_FRAMEBUFFER, baked.halfTarget.fbo);
+            glViewport(0, 0, hw, hh);
+            glClearColor(0.f, 0.f, 0.f, 0.f);
+            glClear(GL_COLOR_BUFFER_BIT);
+            useHalf = true;
+        }
+        else
+        {
+            GL_BindFramebufferFunc(GL_FRAMEBUFFER, static_cast<GLuint>(prevFbo));
+        }
+    }
+
     GL_UseProgram(program);
     if (distances)
     {
@@ -749,7 +788,7 @@ bool draw(const glm::vec3& color, const float far, const unsigned distances, con
     GL_Uniform4fFunc(2,
                      static_cast<float>(za::clamp(static_cast<int>(vr_amb_shafts_steps.value), 4, 64)),
                      za::clamp(vr_amb_shafts_dither.value, 0.f, 2.f),
-                     0.f,
+                     useHalf ? 1.f : 0.f,
                      0.f);
     for (int i = 0; i < 3; ++i)
     {
@@ -761,10 +800,37 @@ bool draw(const glm::vec3& color, const float far, const unsigned distances, con
     const glm::vec3 hi = clip ? baked.litHi : glm::vec3{1.f};
     GL_Uniform4fFunc(7, lo.x, lo.y, lo.z, 0.f);
     GL_Uniform4fFunc(8, hi.x, hi.y, hi.z, 0.f);
-    GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // (what GLS_BLEND_ALPHA expects)
+
+    if (useHalf)
+    {
+        GL_SetState(GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+
+        GL_BindFramebufferFunc(GL_FRAMEBUFFER, static_cast<GLuint>(prevFbo));
+        glViewport(prevVp[0], prevVp[1], prevVp[2], prevVp[3]);
+        if (prevScissor)
+        {
+            glEnable(GL_SCISSOR_TEST);
+        }
+        GL_UseProgram(glprogs.amb_sunvol_composite);
+        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, baked.halfTarget.tex);
+        GL_Uniform4fFunc(0,
+                         static_cast<float>(prevVp[0]),
+                         static_cast<float>(prevVp[1]),
+                         1.f / static_cast<float>(prevVp[2]),
+                         1.f / static_cast<float>(prevVp[3]));
+        GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
+        glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // (what GLS_BLEND_ALPHA expects)
+    }
+    else
+    {
+        GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
+        glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // (what GLS_BLEND_ALPHA expects)
+    }
     return true;
 }
 
