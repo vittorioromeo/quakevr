@@ -1,6 +1,7 @@
 #include "vr_svstatus.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_beastarmour_layout.hpp"
+#include "vr_modelmetadata.hpp"
 // vr_beastarmour.cpp -- see vr_beastarmour.hpp (the beasts' armour: rigid pieces on their derived rigs' bones, their
 // tweaks from armour.txt and the leather junctions between them).
 
@@ -324,7 +325,7 @@ void drawnReport_f()
     {
         const entity_t* v = cl_visedicts[i];
         debris += v && v->model && v >= cl_entities && v < cl_entities + cl_max_edicts &&
-                          !ZA_STRNCMP(v->model->name, "progs/vrbarmor_", 15)
+                          modelmeta::has(v->model, modelmeta::Trait::BeastArmour)
                       ? 1
                       : 0;
     }

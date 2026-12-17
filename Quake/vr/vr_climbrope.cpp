@@ -32,6 +32,7 @@
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progs.h"
+#include "vr_entclass.hpp"
 #include "server.h"
 #include "console.h"
 #include "gl_model.h"
@@ -531,11 +532,11 @@ void passSolids(Rope& r)
     // (sysprefs2, A Loco 9) The climbing capability set at spawn (vr_climbable: 1 rope, 2 pole, 3 a pole another
     // entity's model draws); a save from before it: the classname.
     const float cap       = progs::fieldFloatOr(e, f.vr_climbable, 0.f);
-    pr.pole               = cap > 0.f ? cap >= 2.f : !ZA_STRCMP(PR_GetString(e->v.classname), "vr_pole");
+    pr.pole               = cap > 0.f ? cap >= 2.f : entclass::is(e, entclass::Kind::VrPole);
     pr.modelled           = cap == 3.f;
     const bool styled     = progs::fieldFloatOr(e, f.rope_style, 0.f) >= 1.f;
     pr.metal              = pr.pole && styled && !pr.modelled;
-    pr.chain              = !pr.pole && (!ZA_STRCMP(PR_GetString(e->v.classname), "vr_chain") || styled);
+    pr.chain              = !pr.pole && (entclass::is(e, entclass::Kind::VrChain) || styled);
     const float length    = progs::fieldFloatOr(e, f.rope_length, 0.f);
     pr.length             = length > 0.f ? za::clamp(length, 16.f, 2048.f) : 256.f;
     const float thickness = progs::fieldFloatOr(e, f.rope_thickness, 0.f);
@@ -7816,7 +7817,7 @@ void solidTestFrame()
     if (t.nail > 0)
     {
         edict_t* n = EDICT_NUM(t.nail);
-        if (!n->free && ZA_STRCMP(PR_GetString(n->v.classname), "spike") == 0)
+        if (!n->free && entclass::is(n, entclass::Kind::Spike))
         {
             t.nailAt = vecOf(n->v.origin);
             if (t.frames <= solidTestGiveUp)
@@ -9701,7 +9702,7 @@ void toolgunPlaced(edict_t* e, const glm::vec3& at, float yaw)
 
 void toolgunStrung(edict_t* e, const glm::vec3& a, const glm::vec3& b, const SpawnSettings& s)
 {
-    const bool pole = !ZA_STRCMP(PR_GetString(e->v.classname), "vr_pole");
+    const bool pole = entclass::is(e, entclass::Kind::VrPole);
     spawnSettings(e, a, pole, s);
     // Its top the higher end (a slanted one is climbed up from its lower end as a map's is); its end never the world's
     // origin (a zero rope_end: none).
@@ -9716,7 +9717,7 @@ void toolgunStrung(edict_t* e, const glm::vec3& a, const glm::vec3& b, const Spa
 
 void toolgunPlaced(edict_t* e, const glm::vec3& at, float yaw, const SpawnSettings& s)
 {
-    const bool pole = !ZA_STRCMP(PR_GetString(e->v.classname), "vr_pole");
+    const bool pole = entclass::is(e, entclass::Kind::VrPole);
     spawnSettings(e, at, pole, s); // (hung: its top and length set here, placeWith's: layoutPlaced's Hung)
     const progs::FieldOffsets& f = progs::fields();
     using namespace placement;

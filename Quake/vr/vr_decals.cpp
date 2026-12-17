@@ -1100,15 +1100,15 @@ za::Vector<gfx::Vertex> entityVertices, entityLocal; // (drawEntityDecals')
 [[nodiscard]] bool markable(const entity_t& e)
 {
     const qmodel_t* m = e.model;
-    if (!vr_decal_entities.value || !m || m->type != mod_brush || m == cl.worldmodel || VR_IsRuntimeBrushModel(m))
+    if (!vr_decal_entities.value || !m || m->type != mod_brush || m == cl.worldmodel || Mod_IsRuntimeBrush(m))
     {
         return false;
     }
-    if (m->name[0] == '*')
+    if (Mod_IsBspSubmodel(m))
     {
         return !permdecals::on();
     }
-    return ZA_STRNCMP(m->name, "maps/b_", 7) != 0;
+    return !modelmeta::has(m, modelmeta::Trait::AmmoBox);
 }
 
 // The markable brush entity along `from` -> `to` nearer than the world's `fraction` (1: none), or 0.

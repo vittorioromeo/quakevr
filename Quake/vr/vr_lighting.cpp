@@ -554,9 +554,8 @@ void collectBrushes(const BrushCandidates& candidates, const glm::vec3& light, f
         // map's lights are in its light already (its pieces' baked by vr_brushlight). Cast, the pieces shadowed their
         // own coplanar tops: the crater's cell went dark under r_lightmap 1 (the "dark square", geomoddraw).
         if (!e.model || e.model->type != mod_brush || e.model == cl.worldmodel || e.msgtime != cl.mtime[0] ||
-            (itemsOnly && qvr::modelmeta::has(e.model, qvr::modelmeta::Trait::Submodel) &&
-             !qvr::brushes::isRuntime(e.model)) ||
-            (itemsOnly && qvr::brushes::isGroup(e.model)) || !touches(&e, light, radius))
+            (itemsOnly && (Mod_IsBspSubmodel(e.model) || e.model->brush_kind == MOD_BRUSH_RUNTIME_GROUP)) ||
+            !touches(&e, light, radius))
         {
             continue;
         }
@@ -586,8 +585,7 @@ void collectBrushes(const BrushCandidates& candidates, const glm::vec3& light, f
     for (int c = 0; c < collectfx::maxCopies; c++)
     {
         entity_t* e = collectfx::liveCopy(c);
-        if (!e || e->model->type != mod_brush || qvr::modelmeta::has(e->model, qvr::modelmeta::Trait::Submodel) ||
-            !touches(e, light, radius))
+        if (!e || e->model->type != mod_brush || Mod_IsInlineBrush(e->model) || !touches(e, light, radius))
         {
             continue;
         }

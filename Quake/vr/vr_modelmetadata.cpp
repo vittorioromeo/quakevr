@@ -479,7 +479,15 @@ bool isSubmodel(const qmodel_t* model)
     // (describePath's test for the trait's rule, Prefix "*", on the same name)
     constexpr Rule rule = rules[static_cast<int>(Trait::Submodel)];
     static_assert(rule.match == Match::Prefix && rule.text[0] == '*' && rule.text[1] == 0, "isSubmodel has the rule's test");
-    return model && qvr::strings::startsWith(packPathOf(model->name), "*");
+    if (!model)
+    {
+        return false;
+    }
+    if (Mod_IsInlineBrush(model))
+    {
+        return true;
+    }
+    return model->needload && qvr::strings::startsWith(packPathOf(model->name), "*");
 }
 
 retro::Category category(const qmodel_t* model)

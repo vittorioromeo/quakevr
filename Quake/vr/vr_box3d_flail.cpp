@@ -19,6 +19,7 @@
 // The view draws the head and its chain (vr_flail.cpp) where the step left them (flailHead).
 
 #include "q_types.h"
+#include "vr_entclass.hpp"
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -758,18 +759,19 @@ void flailInfo_f()
     progs::forEachEdict(svs.maxclients + 1,
                         [&](edict_t* e)
     {
-        const char* klass  = PR_GetString(e->v.classname);
-        const bool  head   = !ZA_STRCMP(klass, "vr_flailhead");
-        const bool  handle = !ZA_STRCMP(klass, "thrown_weapon") &&
-                             !ZA_STRCMP(PR_GetString(e->v.model), qvr::admelee::flailModel);
+        const auto ek     = qvr::entclass::kind(e);
+        const bool head   = ek == qvr::entclass::Kind::VrFlailhead;
+        const bool handle = ek == qvr::entclass::Kind::ThrownWeapon &&
+                            !ZA_STRCMP(PR_GetString(e->v.model), qvr::admelee::flailModel);
         if (!head && !handle)
         {
             return;
         }
-        const int  ofs    = fieldInt(e, link);
-        edict_t*   other  = ofs ? PROG_TO_EDICT(ofs) : nullptr;
+        const int ofs   = fieldInt(e, link);
+        edict_t*  other = ofs ? PROG_TO_EDICT(ofs) : nullptr;
         const bool mutual = other && !other->free && fieldInt(other, link) == EDICT_TO_PROG(e) &&
-                            !ZA_STRCMP(PR_GetString(other->v.classname), head ? "thrown_weapon" : "vr_flailhead");
+                            qvr::entclass::is(other,
+                                              head ? qvr::entclass::Kind::ThrownWeapon : qvr::entclass::Kind::VrFlailhead);
         heads += head ? 1 : 0;
         handles += handle ? 1 : 0;
         paired += head && mutual ? 1 : 0;

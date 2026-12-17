@@ -197,4 +197,8 @@ QVR_MODEL_TRAIT(ArmourLeather, Suffix, "#bridge") // the armour's joints' leathe
 QVR_MODEL_TRAIT(AmmoBoxInsensitive, PrefixInsensitive, "maps/b_")
 QVR_MODEL_TRAIT(RigHandInsensitive, ExactInsensitive, "progs/hand_rig.mdl")
 QVR_MODEL_TRAIT(RigHandFInsensitive, ExactInsensitive, "progs/hand_rig_f.mdl")
+QVR_MODEL_TRAIT(GibBrain, Prefix, "progs/gib_brain")
+QVR_MODEL_TRAIT(FuelTank, Prefix, "progs/vr_fueltank")
+QVR_MODEL_TRAIT(BeastArmour, Prefix, "progs/vrbarmor_")
+QVR_MODEL_TRAIT(Doll, Prefix, "progs/vrdoll")
 // clang-format on

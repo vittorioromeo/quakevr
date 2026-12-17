@@ -17,6 +17,7 @@
 #include "mathlib.h"
 #include "cmd.h"
 #include "progs.h"
+#include "vr_entclass.hpp"
 #include "server.h"
 #include "console.h"
 #include "render.h"
@@ -863,7 +864,7 @@ void gripTest_f()
         for (int i = 1; i < qcvm->num_edicts; i++)
         {
             edict_t*    e = EDICT_NUM(i);
-            const float d = e->free || ZA_STRCMP(PR_GetString(e->v.classname), "vr_crate") != 0
+            const float d = e->free || !entclass::is(e, entclass::Kind::VrCrate)
                                 ? 1e9f
                                 : glm::distance(geom::vec(e->v.origin), from);
             if (d < best)

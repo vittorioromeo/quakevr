@@ -5,6 +5,7 @@
 #include <glm/gtc/quaternion.hpp>
 #include "q_defs.h"
 #include "progs.h"
+#include "vr_entclass.hpp"
 #include "server.h"
 #include "console.h"
 #include "host.h"
@@ -65,7 +66,7 @@ constexpr float gunSafety = 0.1f;
     }
     edict_t* p = PROG_TO_EDICT(fieldInt(ent, ofs));
     if (!p || p == sv.qcvm.edicts || p->free || PROG_TO_EDICT(p->v.owner) != ent ||
-        (static_cast<int>(p->v.effects) & heldFx) == 0 || ZA_STRCMP(PR_GetString(p->v.classname), "vr_ag_weapon") != 0)
+        (static_cast<int>(p->v.effects) & heldFx) == 0 || !qvr::entclass::is(p, qvr::entclass::Kind::AgWeapon))
     {
         return nullptr;
     }

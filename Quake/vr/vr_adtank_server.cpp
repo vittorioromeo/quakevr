@@ -11,6 +11,7 @@
 #include "server.h"
 #include "console.h"
 #include "vr_edictindex.hpp"
+#include "vr_entclass.hpp"
 #include "vr_progs.hpp"
 #include "vr_geom.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -30,14 +31,14 @@ int crossHose(int seatIndex, int tank, const glm::vec3& p0, const glm::vec3& p1,
     if (!sv.active || tank <= svs.maxclients || link < 0)
         return -2;
     auto* t = progs::edictAt(tank);
-    if (!t || !t->v.modelindex || ZA_STRCMP(PR_GetString(t->v.classname), "vr_fueltank"))
+    if (!t || !t->v.modelindex || !entclass::is(t, entclass::Kind::VrFueltank))
         return -2;
     const int ofs = progs::fieldInt(t, link);
     if (!ofs)
         return -2;
     auto* gun = PROG_TO_EDICT(ofs);
     if (gun->free || !gun->v.modelindex || progs::fieldInt(gun, link) != EDICT_TO_PROG(t) ||
-        ZA_STRCMP(PR_GetString(gun->v.classname), "thrown_weapon"))
+        !entclass::is(gun, entclass::Kind::ThrownWeapon))
         return -2;
     const auto a = geom::vec(t->v.origin), b = geom::vec(gun->v.origin);
     float      along, portion;
@@ -63,11 +64,11 @@ void serverCounts(int& tanks, int& guns, int& paired, int& orphans, int& bare)
     progs::forEachEdict(svs.maxclients + 1,
                         [&](edict_t* e)
     {
-        const char* klass = PR_GetString(e->v.classname);
-        const bool  tank  = !ZA_STRCMP(klass, "vr_fueltank");
-        const bool  gun   = !ZA_STRCMP(klass, "thrown_weapon") && e->v.model &&
-                            adguns::variantOf(PR_GetString(e->v.model)) >= 0 &&
-                            fuelled(adguns::variantOf(PR_GetString(e->v.model)));
+        const auto k    = entclass::kind(e);
+        const bool tank = k == entclass::Kind::VrFueltank;
+        const bool gun  = k == entclass::Kind::ThrownWeapon && e->v.model &&
+                          adguns::variantOf(PR_GetString(e->v.model)) >= 0 &&
+                          fuelled(adguns::variantOf(PR_GetString(e->v.model)));
         if (!tank && !gun)
         {
             return;
@@ -75,7 +76,7 @@ void serverCounts(int& tanks, int& guns, int& paired, int& orphans, int& bare)
         const int  ofs    = progs::fieldInt(e, link);
         edict_t*   other  = ofs ? PROG_TO_EDICT(ofs) : nullptr;
         const bool mutual = other && !other->free && progs::fieldInt(other, link) == EDICT_TO_PROG(e) &&
-                            !ZA_STRCMP(PR_GetString(other->v.classname), tank ? "thrown_weapon" : "vr_fueltank");
+                            entclass::is(other, tank ? entclass::Kind::ThrownWeapon : entclass::Kind::VrFueltank);
         if (tank)
         {
             tanks++;
@@ -159,7 +160,7 @@ int wornAttachments(int limit, Attachment (&out)[wornMax])
          n     = edictindex::nextClassname(n, "vr_fueltank_worn"))
     {
         edict_t* e = EDICT_NUM(n);
-        if (e->free || !e->v.modelindex || ZA_STRCMP(PR_GetString(e->v.classname), "vr_fueltank_worn") != 0)
+        if (e->free || !e->v.modelindex || !entclass::is(e, entclass::Kind::VrFueltankWorn))
         {
             continue;
         }

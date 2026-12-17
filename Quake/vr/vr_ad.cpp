@@ -38,10 +38,11 @@
 #include "Zancle/Math/Exp.hpp"
 #include "vr_api_progs.h"
 #include "vr_api_content.h"
+#include "vr_entclass.hpp"
 
 bool qvr::ad::precisePellet(const edict_s* ent)
 {
-    return ent && !ZA_STRCMP(PR_GetString(ent->v.classname), "proj_bullet");
+    return qvr::entclass::is(ent, qvr::entclass::Kind::ProjBullet);
 }
 
 bool qvr::ad::sitsInTheMap(const edict_s* ent)
@@ -300,6 +301,6 @@ extern "C" int VR_AD_PelletsPass(const edict_t* mover, const edict_t* target)
     {
         return 0;
     }
-    return ZA_STRCMP(PR_GetString(mover->v.classname), "proj_bullet") == 0 &&
-           ZA_STRCMP(PR_GetString(target->v.classname), "proj_bullet") == 0;
+    return qvr::entclass::is(mover, qvr::entclass::Kind::ProjBullet) &&
+           qvr::entclass::is(target, qvr::entclass::Kind::ProjBullet);
 }
