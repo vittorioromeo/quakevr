@@ -29,8 +29,10 @@
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "vr_mem.hpp"
 #include "vr_progs.hpp"
+#include "vr_testkit.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -1870,8 +1872,245 @@ void walkTestFrame(edict_t* ent)
     }
 }
 
+namespace
+{
+// vr_hull_carved [check [n] | walkall <0|1> | time <0|1>]: the carved world's pieces by place (carvedidx). Alone: the
+// pieces, their trees, and the game's own asks of them since it last printed (counted after `time 1`). check: n random
+// points, boxes and sweeps round the carved boxes and at the pieces' edges, each asked through the trees and by walking
+// every piece (as before the trees; `walkall 1` keeps the game doing so, for timings): the answers compared bit for
+// bit, the two ways timed in turn. Ends on "carvedidx_test: N passed, M failed".
+void carved_f()
+{
+    const char* sub = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
+    if (Cmd_Argc() > 2 && !ZA_STRCMP(sub, "walkall"))
+    {
+        carved.asks.walkAll.storeRelaxed(Q_atoi(Cmd_Argv(2)) != 0);
+        Con_Printf("vr_hull_carved: %s\n",
+                   carved.asks.walkAll.loadRelaxed() ? "every piece walked" : "the trees' pieces walked");
+        return;
+    }
+    const auto resetAsks = []
+    {
+        carved.asks.contents.storeRelaxed(0);
+        carved.asks.contentsNs.storeRelaxed(0);
+        carved.asks.traces.storeRelaxed(0);
+        carved.asks.traceNs.storeRelaxed(0);
+    };
+    if (Cmd_Argc() > 2 && !ZA_STRCMP(sub, "time"))
+    {
+        carved.asks.on.storeRelaxed(Q_atoi(Cmd_Argv(2)) != 0);
+        resetAsks();
+        return;
+    }
+    int brushes = 0, pieces = 0, most = 0;
+    for (za::SizeT i = 0; i < carved.pieceFirst.size() && i < carved.pieceCount.size(); ++i)
+    {
+        if (carved.pieceFirst[i] >= 0)
+        {
+            ++brushes;
+            pieces += carved.pieceCount[i];
+            most = za::max(most, carved.pieceCount[i]);
+        }
+    }
+    int trees = 0, leaves = 0;
+    for (const int root : carved.pieceTree)
+    {
+        trees += root >= 0;
+    }
+    for (const PieceNode& node : carved.treeNodes)
+    {
+        leaves += node.count > 0;
+    }
+    Con_Printf(
+        "vr_hull_carved: %d boxes, %d carved brushes, %d pieces (most in one: %d); %d trees, %d nodes, %d leaves of "
+        "%d pieces, made in %.3f ms%s\n",
+        static_cast<int>(carved.boxes.size() / 2),
+        brushes,
+        pieces,
+        most,
+        trees,
+        static_cast<int>(carved.treeNodes.size()),
+        leaves,
+        static_cast<int>(carved.treePieces.size()),
+        carved.treeMs,
+        carved.asks.walkAll.loadRelaxed() ? "; every piece walked (walkall 1)" : "");
+    if (carved.asks.on.loadRelaxed())
+    {
+        const double nc = static_cast<double>(carved.asks.contents.loadRelaxed());
+        const double nt = static_cast<double>(carved.asks.traces.loadRelaxed());
+        const double cn = static_cast<double>(carved.asks.contentsNs.loadRelaxed());
+        const double tn = static_cast<double>(carved.asks.traceNs.loadRelaxed());
+        Con_Printf("vr_hull_carved asks: contents %.0f, %.3f us each, %.3f ms in all; traces %.0f, %.3f us each, %.3f ms in all\n",
+                   nc,
+                   cn * 1e-3 / za::max(nc, 1.0),
+                   cn * 1e-6,
+                   nt,
+                   tn * 1e-3 / za::max(nt, 1.0),
+                   tn * 1e-6);
+        resetAsks();
+    }
+    if (ZA_STRCMP(sub, "check"))
+    {
+        return;
+    }
+    trace_t         probe;
+    const qmodel_t* world = carvedWorldModel();
+    if (carved.boxes.size() < 2 || !world ||
+        !carvedTrace(glm::vec3{0.f}, glm::vec3{0.f}, glm::vec3{0.f}, glm::vec3{0.f}, false, probe))
+    {
+        Con_Printf("vr_hull_carved check: nothing carved\n");
+        testkit::verdict("carvedidx_test", 0, 1);
+        return;
+    }
+    const Brushes& b = built; // (the carve's: carvedTrace met them)
+    const int      n = Cmd_Argc() > 2 ? za::clamp(Q_atoi(Cmd_Argv(2)), 100, 2000000) : 20000;
+    struct Ask
+    {
+        glm::vec3 start, end, mins, maxs;
+        bool      clips;
+    };
+    struct Answer
+    {
+        int     known, contents, brushTests;
+        trace_t trace;
+    };
+    za::FastNonCryptoRng rng{4321u}; // the same asks every run
+    const auto           u01  = [&rng] { return rng.getF(0.f, 1.f); };
+    const auto           pick = [&u01](za::SizeT count)
+    { return za::min(count - 1, static_cast<za::SizeT>(u01() * static_cast<float>(count))); };
+    // A place: on, just off or inside a piece's bounds (where a tree could lose a piece), or round a carved box.
+    const auto place = [&]
+    {
+        if (!carved.pieces.brushes.empty() && u01() < 0.5f)
+        {
+            const Brush& br = carved.pieces.brushes[pick(carved.pieces.brushes.size())];
+            glm::vec3    p;
+            for (int a = 0; a < 3; ++a)
+            {
+                const float r = u01(), t = u01();
+                p[a] = r < 0.08f   ? br.mins[a]
+                       : r < 0.16f ? br.maxs[a]
+                       : r < 0.33f ? br.mins[a] + (t - 0.5f) * 0.25f
+                       : r < 0.5f  ? br.maxs[a] + (t - 0.5f) * 0.25f
+                                   : br.mins[a] + (br.maxs[a] - br.mins[a]) * t;
+            }
+            return p;
+        }
+        const za::SizeT k  = 2 * pick(carved.boxes.size() / 2);
+        const glm::vec3 lo = carved.boxes[k] - 48.f, hi = carved.boxes[k + 1] + 48.f;
+        return lo + (hi - lo) * glm::vec3{u01(), u01(), u01()};
+    };
+    const glm::vec3   boxes[4][2] = {{glm::vec3{0.f}, glm::vec3{0.f}},
+                                     {glm::vec3{-4.f}, glm::vec3{4.f}},
+                                     {glm::vec3{-16.f, -16.f, -24.f}, glm::vec3{16.f, 16.f, 32.f}},
+                                     {glm::vec3{-32.f, -32.f, -24.f}, glm::vec3{32.f, 32.f, 64.f}}};
+    const char* const names[4]    = {"points' contents", "boxes at rest", "short sweeps", "long sweeps"};
+    const bool        walked      = carved.asks.walkAll.loadRelaxed();
+    const bool        timed       = carved.asks.on.loadRelaxed();
+    carved.asks.on.storeRelaxed(false); // (the check's own asks are not the game's)
+    za::Vector<Ask>    asks(static_cast<za::SizeT>(n));
+    za::Vector<Answer> answers[2];
+    int                passed = 0, failed = 0;
+    for (int kind = 0; kind < 4; ++kind)
+    {
+        for (Ask& ask : asks)
+        {
+            const za::SizeT box = kind == 0 ? 0 : kind == 1 ? 1 + pick(3) : pick(4);
+            ask.start           = place();
+            ask.mins            = boxes[box][0];
+            ask.maxs            = boxes[box][1];
+            ask.clips           = u01() < 0.5f;
+            ask.end             = ask.start;
+            if (kind >= 2)
+            {
+                const glm::vec3 dir{u01() * 2.f - 1.f, u01() * 2.f - 1.f, u01() * 2.f - 1.f};
+                ask.end += dir * (kind == 2 ? 48.f : 100.f + 800.f * u01());
+            }
+        }
+        double ns[2]{};
+        for (const int walk : {0, 1, 1, 0})
+        {
+            carved.asks.walkAll.storeRelaxed(walk != 0);
+            za::Vector<Answer>& out = answers[walk];
+            out.clear();
+            out.resize(asks.size(), Answer{});
+            const auto t0 = za::Clock::nowNanoseconds();
+            for (za::SizeT i = 0; i < asks.size(); ++i)
+            {
+                const Ask& ask = asks[i];
+                Answer&    a   = out[i];
+                if (kind == 0)
+                {
+                    a.known = carvedContents(ask.start, a.contents) ? 1 : 0;
+                    continue;
+                }
+                const Result r = boxTrace(b,
+                                          world->hulls[0],
+                                          b.subs[0].head,
+                                          ask.start,
+                                          ask.mins,
+                                          ask.maxs,
+                                          ask.end,
+                                          0,
+                                          nullptr,
+                                          nullptr,
+                                          &carved,
+                                          ask.clips);
+                a.trace        = r.trace;
+                a.brushTests   = r.brushTests;
+            }
+            ns[walk] += static_cast<double>(za::Clock::nowNanoseconds() - t0);
+        }
+        int differ = 0;
+        for (za::SizeT i = 0; i < asks.size(); ++i)
+        {
+            const Answer&  x = answers[0][i];
+            const Answer&  y = answers[1][i];
+            const trace_t& s = x.trace;
+            const trace_t& t = y.trace;
+            const bool same = x.known == y.known && (!x.known || x.contents == y.contents) && x.brushTests == y.brushTests &&
+                              s.allsolid == t.allsolid && s.startsolid == t.startsolid && s.inopen == t.inopen &&
+                              s.inwater == t.inwater && !ZA_MEMCMP(&s.fraction, &t.fraction, sizeof(s.fraction)) &&
+                              !ZA_MEMCMP(s.endpos, t.endpos, sizeof(s.endpos)) &&
+                              !ZA_MEMCMP(s.plane.normal, t.plane.normal, sizeof(s.plane.normal)) &&
+                              !ZA_MEMCMP(&s.plane.dist, &t.plane.dist, sizeof(s.plane.dist));
+            if (!same && differ++ < 3)
+            {
+                Con_Printf("vr_hull_carved check FAIL %s: from %.3f %.3f %.3f to %.3f %.3f %.3f box %.0f: tree %d/%d/%.6f, walked %d/%d/%.6f\n",
+                           names[kind],
+                           asks[i].start.x,
+                           asks[i].start.y,
+                           asks[i].start.z,
+                           asks[i].end.x,
+                           asks[i].end.y,
+                           asks[i].end.z,
+                           asks[i].maxs.x,
+                           x.known,
+                           x.contents,
+                           s.fraction,
+                           y.known,
+                           y.contents,
+                           t.fraction);
+            }
+        }
+        passed += n - differ;
+        failed += differ;
+        Con_Printf("vr_hull_carved check %s: %d asked, %d differ; %.3f us each by the trees, %.3f us walking every piece\n",
+                   names[kind],
+                   n,
+                   differ,
+                   ns[0] * 1e-3 / (2.0 * n),
+                   ns[1] * 1e-3 / (2.0 * n));
+    }
+    carved.asks.walkAll.storeRelaxed(walked);
+    carved.asks.on.storeRelaxed(timed);
+    testkit::verdict("carvedidx_test", passed, failed);
+}
+} // namespace
+
 void registerDiagCommands()
 {
+    Cmd_AddCommand("vr_hull_carved", carved_f);
     Cmd_AddCommand("vr_hull_cachetest", cacheTest_f);
     Cmd_AddCommand("vr_hull_preloadtest", preloadTest_f);
     Cmd_AddCommand("vr_hull_stats", stats_f);

@@ -4021,7 +4021,7 @@ QVR_TUNABLE(vr_amb_shafts_spot_anchor, "24") // a spot light's cone is only made
 QVR_TUNABLE(vr_amb_motes_density, "1") // dust motes (vr_amb_motes.cpp): how many in each lit volume, times this
 QVR_TUNABLE(vr_amb_motes_size, "0.1") // units: a mote's half size (ash twice this); on screen whole pixels, at most vr_amb_motes_pixels
 QVR_TUNABLE(vr_amb_motes_pixels, "3") // pixels: the most a mote is across on screen (a square, as Quake's particles; ash about twice)
-QVR_TUNABLE(vr_amb_motes_bright, "0.25") // how brightly the motes catch the light
+QVR_TUNABLE(vr_amb_motes_bright, "0.35") // how brightly the motes catch the light
 QVR_TUNABLE(vr_amb_motes_speed, "1.65") // how fast they drift (with the grass's wind, Grass Wind)
 QVR_TUNABLE(vr_amb_motes_twinkle, "1") // 0..1: how much a mote glints as it turns (slowly)
 QVR_TUNABLE(vr_amb_motes_flashlight, "1") // 1: dust motes in your torch's beam
@@ -4230,9 +4230,9 @@ QVR_TUNABLE(vr_climb_water_grab_time, "1.5") // s: afloat in water, a grip press
 QVR_TUNABLE(vr_climbpush_water_high, "20") // units: in water (waist deep or more) the top may be this much further over the eyes (a pool's edge over a swimmer's head)
 
 // Additional chest holster placement in flat play.
-QVR_TUNABLE(vr_flat_chest_holster_x, "0")
-QVR_TUNABLE(vr_flat_chest_holster_y, "0")
+QVR_TUNABLE(vr_flat_chest_holster_x, "-4.75")
+QVR_TUNABLE(vr_flat_chest_holster_y, "1.75")
 QVR_TUNABLE(vr_flat_chest_holster_z, "0")
-QVR_TUNABLE(vr_flat_chest_holster_pitch, "0")
-QVR_TUNABLE(vr_flat_chest_holster_yaw, "0")
-QVR_TUNABLE(vr_flat_chest_holster_roll, "0")
+QVR_TUNABLE(vr_flat_chest_holster_pitch, "-23")
+QVR_TUNABLE(vr_flat_chest_holster_yaw, "39")
+QVR_TUNABLE(vr_flat_chest_holster_roll, "20")
