@@ -788,6 +788,7 @@ struct MeshFace
     int      group    = -1;    // its level group's (a kind, a side, a height), -1: not level
     int      pvsFrame = -1;    // r_framecount it was last in the view's PVS (VR_WaterMarkVis)
     int      lava     = -1;    // its entry in Mesh::lava (the top of a level lava face), -1: none
+    int      rise     = -1;    // (geomodwater) >= 0: rise index, <= -2: drain sheet index, -1: static map water
     bool     flood    = false; // (geomodwater2) a flood's surface (vr_geomod_water.cpp), not the map's own face
 };
 
@@ -819,6 +820,7 @@ struct Mesh
     // this view's: (first index, count) pairs, a texture's from ranges[texBegin[texnum]] to ranges[texEnd[texnum]]
     int                      framecount = -1;
     za::Vector<unsigned>     ranges;
+    za::Vector<float>        rangeZ; // vertical Z offset per (first, count) range pair (0 for static/settled)
     za::Vector<int>          texBegin, texEnd;
     za::Vector<LavaTop>      lava;           // the heat haze's (vr_haze.cpp)
     za::Vector<ShoreSegment> shore;          // the shore's foam particles' (vr_particles.cpp shoreFoam)
@@ -828,6 +830,7 @@ struct Mesh
     za::U32                    floodGen = 0, floodEpoch = 0;
     bool                       floodsTaken = false;
     za::Vector<char>           floodRises;
+    za::Vector<char>           floodDrains;
     FloodMeshStats             floodStats;
     za::Vector<FloodLightVert> floodLight; // (floodLightCheck's)
 };
@@ -1049,6 +1052,7 @@ struct SrcFace
     // the map's of its texture: the texture's coordinates continued over the plane, the lightmap's clamped to that
     // face's), its bounds and the leaves it is seen from its own
     int             tmpl    = -1;
+    int             rise    = -1; // >= 0: geomodwater rise; <= -2: geomodwater drain sheet; -1: map surface
     float           lmLo[2] = {}, lmHi[2] = {};
     float           lo3[3] = {}, hi3[3] = {};
     za::Vector<int> leaves;
@@ -1248,6 +1252,7 @@ void freeMesh()
     mesh.built       = false;
     mesh.floodsTaken = false;
     mesh.floodRises.clear();
+    mesh.floodDrains.clear();
     mesh.floodLight.clear();
     mesh.floodStats = FloodMeshStats{};
 }
@@ -1624,7 +1629,9 @@ void gatherFloods(MeshBuild& b)
                     f.lmHi[a] = za::max(f.lmHi[a], t.verts[k].st[2 + a]);
                 }
             }
-            vec3_t lo = {f.mins[0] - 8.f, f.mins[1] - 8.f, z - 8.f}, hi = {f.maxs[0] + 8.f, f.maxs[1] + 8.f, z + 8.f};
+            const float zLo = za::min(z, mf.zMin), zHi = za::max(z, mf.zMax);
+            vec3_t      lo = {f.mins[0] - 8.f, f.mins[1] - 8.f, zLo - 8.f};
+            vec3_t      hi = {f.maxs[0] + 8.f, f.maxs[1] + 8.f, zHi + 8.f};
             leavesIn(m->nodes, lo, hi, m, f.leaves);
             // A face deep inside the old wall can have no nearby leaves, or only an unrelated room's.
             // Use the opening as well, so the entire sheet is visible through the breach.
@@ -1633,16 +1640,27 @@ void gatherFloods(MeshBuild& b)
                 f.leaves.pushBack(mf.openingLeaf);
             }
             b.area += za::fabs(twice) * 0.5;
+            f.rise  = mf.rise;
             f.group = groupFor(b, type, f.normal[2], z, static_cast<int>(faces.size()));
             faces.pushBack(ZA_MOVE(f));
-            za::Vector<char>& held = b.out->floodRises; // (its rise's model left out while this mesh is in use)
             if (mf.rise >= 0)
             {
+                za::Vector<char>& held = b.out->floodRises; // (its rise's model left out while this mesh is in use)
                 if (static_cast<za::SizeT>(mf.rise) >= held.size())
                 {
                     held.resize(static_cast<za::SizeT>(mf.rise) + 1, 0);
                 }
                 held[static_cast<za::SizeT>(mf.rise)] = 1;
+            }
+            else if (mf.rise <= -2)
+            {
+                const za::SizeT   di   = static_cast<za::SizeT>(-(mf.rise + 2));
+                za::Vector<char>& held = b.out->floodDrains;
+                if (di >= held.size())
+                {
+                    held.resize(di + 1, 0);
+                }
+                held[di] = 1;
             }
         }
     }
@@ -2023,6 +2041,7 @@ void placeFaces(MeshBuild& b)
 
         MeshFace out;
         out.texnum = f.texnum;
+        out.rise   = f.rise;
         out.flood  = s == nullptr;
         for (int a = 0; a < 3; a++)
         {
@@ -2259,6 +2278,7 @@ void takeFloods(MeshBuild& b, Mesh& out)
     out.floodEpoch  = geomodwater::meshEpoch();
     out.floodsTaken = true;
     out.floodRises.clear();
+    out.floodDrains.clear();
 }
 
 // (geomodwater2) The floods' checks (floodMeshStats): their faces' texture coordinates their template's texinfo's
@@ -2502,6 +2522,7 @@ void putFloodBuild(FloodBuild& fb)
     mesh.floodEpoch  = o.floodEpoch;
     mesh.floodsTaken = true;
     mesh.floodRises  = ZA_MOVE(o.floodRises);
+    mesh.floodDrains = ZA_MOVE(o.floodDrains);
     mesh.floodStats  = o.floodStats;
     mesh.floodLight  = ZA_MOVE(o.floodLight);
     mesh.framecount  = -1; // (this frame's views pick their faces again)
@@ -2591,9 +2612,21 @@ int floodBuildsJoined()
 
 bool meshHoldsFloodRise(int rise)
 {
-    return mesh.built && mesh.vbo && mesh.floodsTaken && cl.worldmodel == mesh.model && meshWanted() &&
-           mesh.floodEpoch == geomodwater::meshEpoch() && rise >= 0 &&
-           static_cast<za::SizeT>(rise) < mesh.floodRises.size() && mesh.floodRises[static_cast<za::SizeT>(rise)];
+    if (!(mesh.built && mesh.vbo && mesh.floodsTaken && cl.worldmodel == mesh.model && meshWanted() &&
+          mesh.floodEpoch == geomodwater::meshEpoch()))
+    {
+        return false;
+    }
+    if (rise >= 0)
+    {
+        return static_cast<za::SizeT>(rise) < mesh.floodRises.size() && mesh.floodRises[static_cast<za::SizeT>(rise)];
+    }
+    if (rise <= -2)
+    {
+        const za::SizeT di = static_cast<za::SizeT>(-(rise + 2));
+        return di < mesh.floodDrains.size() && mesh.floodDrains[di];
+    }
+    return false;
 }
 
 void setFloodDiagnostics(bool enabled)
@@ -2853,6 +2886,7 @@ void markMesh(const byte* vis)
     }
     mesh.framecount = r_framecount;
     mesh.ranges.clear();
+    mesh.rangeZ.clear();
     const za::SizeT numtex = static_cast<za::SizeT>(mesh.model->numtextures);
     mesh.texBegin.clear();
     mesh.texBegin.resize(numtex, 0);
@@ -2871,7 +2905,14 @@ void markMesh(const byte* vis)
             lastTex                                        = f.texnum;
             mesh.texBegin[static_cast<za::SizeT>(lastTex)] = static_cast<int>(mesh.ranges.size());
         }
-        if (eye[0] * f.normal[0] + eye[1] * f.normal[1] + eye[2] * f.normal[2] - f.dist < -2.f * kMaxSwell)
+        bool        visRise = true;
+        const float dz      = f.rise != -1 ? geomodwater::riseOffset(f.rise, &visRise) : 0.f;
+        if (!visRise)
+        {
+            continue;
+        }
+        if (eye[0] * f.normal[0] + eye[1] * f.normal[1] + eye[2] * f.normal[2] - (f.dist + f.normal[2] * dz) <
+            -2.f * kMaxSwell)
         {
             continue;
         }
@@ -2889,9 +2930,11 @@ void markMesh(const byte* vis)
         float  d2 = 0.f;
         for (int a = 0; a < 3; a++)
         {
-            mins[a]       = f.mins[a] - kMaxSwell;
-            maxs[a]       = f.maxs[a] + kMaxSwell;
-            const float d = za::max(f.mins[a] - eye[a], 0.f, eye[a] - f.maxs[a]);
+            const float fmin = f.mins[a] + (a == 2 ? dz : 0.f);
+            const float fmax = f.maxs[a] + (a == 2 ? dz : 0.f);
+            mins[a]          = fmin - kMaxSwell;
+            maxs[a]          = fmax + kMaxSwell;
+            const float d    = za::max(fmin - eye[a], 0.f, eye[a] - fmax);
             d2 += d * d;
         }
         if (!seen || R_CullBox(mins, maxs))
@@ -2902,7 +2945,7 @@ void markMesh(const byte* vis)
         const unsigned  first = flat ? f.flat : f.full, count = flat ? f.flatCount : f.fullCount;
         const za::SizeT n = mesh.ranges.size();
         if (n > static_cast<za::SizeT>(mesh.texBegin[static_cast<za::SizeT>(lastTex)]) &&
-            mesh.ranges[n - 2] + mesh.ranges[n - 1] == first)
+            mesh.ranges[n - 2] + mesh.ranges[n - 1] == first && mesh.rangeZ.back() == dz)
         {
             mesh.ranges[n - 1] += count;
         }
@@ -2910,6 +2953,7 @@ void markMesh(const byte* vis)
         {
             mesh.ranges.pushBack(first);
             mesh.ranges.pushBack(count);
+            mesh.rangeZ.pushBack(dz);
         }
     }
     if (lastTex >= 0)
@@ -4393,8 +4437,8 @@ extern "C" int VR_WaterMeshActive(void)
     return water::mesh.framecount == r_framecount && water::mesh.vbo != 0;
 }
 
-// The (first index, count) pairs of the mesh's triangles of the world's texture texnum seen this view.
-extern "C" int VR_WaterMeshRanges(int texnum, const unsigned** ranges)
+// The (first index, count) pairs and per-range Z offsets of the mesh's triangles of the world's texture texnum seen this view.
+extern "C" int VR_WaterMeshRanges(int texnum, const unsigned** ranges, const float** zOffsets)
 {
     if (texnum < 0 || static_cast<za::SizeT>(texnum) >= water::mesh.texBegin.size())
     {
@@ -4402,6 +4446,10 @@ extern "C" int VR_WaterMeshRanges(int texnum, const unsigned** ranges)
     }
     const int begin = water::mesh.texBegin[static_cast<za::SizeT>(texnum)];
     *ranges         = water::mesh.ranges.data() + begin;
+    if (zOffsets)
+    {
+        *zOffsets = water::mesh.rangeZ.data() + (begin / 2);
+    }
     return (water::mesh.texEnd[static_cast<za::SizeT>(texnum)] - begin) / 2;
 }
 

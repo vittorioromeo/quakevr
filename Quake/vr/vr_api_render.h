@@ -215,7 +215,10 @@ extern "C"
     void VR_WaterMarkVis(
         const unsigned char* vis); // R_MarkSurfaces: the geometric waves' mesh faces seen this view (vis: the PVS, null all)
     int VR_WaterMeshActive(void); // R_DrawBrushModels_Water: nonzero to draw the world's liquids from that mesh
-    int VR_WaterMeshRanges(int texnum, const unsigned** ranges); // ... its (first index, count) pairs for a world texture
+    int VR_WaterMeshRanges(
+        int              texnum,
+        const unsigned** ranges,
+        const float**    zOffsets); // ... its (first index, count) pairs and per-range Z offsets for a world texture
     void VR_WaterMeshBind(void); // ... binds its buffers, attributes 0-4 (4: the swells' pin, the foam's distance to the shore)
     void VR_DrawHeatHaze(void);         // R_RenderScene, after the translucent pass: heat haze (vr_haze.cpp)
     void VR_DrawSceneTranslucent(void); // R_RenderScene, after the translucent pass (particles, blended 3D text)

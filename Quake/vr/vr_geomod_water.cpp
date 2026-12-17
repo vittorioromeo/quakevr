@@ -3128,6 +3128,49 @@ void settleNext()
     state.settle = true;
 }
 
+float riseOffset(int rise, bool* visible)
+{
+    if (visible)
+    {
+        *visible = true;
+    }
+    const double now = realtime;
+    if (rise >= 0)
+    {
+        if (static_cast<za::SizeT>(rise) >= state.rises.size())
+        {
+            return 0.f;
+        }
+        const Rise& r = state.rises[static_cast<za::SizeT>(rise)];
+        return riseDone(r, now) ? 0.f : static_cast<float>(riseHeight(r, now) - r.level);
+    }
+    if (rise <= -2)
+    {
+        const za::SizeT di = static_cast<za::SizeT>(-(rise + 2));
+        if (di >= state.drainSheets.size())
+        {
+            if (visible)
+            {
+                *visible = false;
+            }
+            return 0.f;
+        }
+        const DrainSheet& ds = state.drainSheets[di];
+        if (now >= ds.t0 + ds.duration)
+        {
+            if (visible)
+            {
+                *visible = false;
+            }
+            return 0.f;
+        }
+        const double f = za::clamp((now - ds.t0) / za::max(ds.duration, 0.1), 0.0, 1.0);
+        const double s = f * f * (3.0 - 2.0 * f);
+        return static_cast<float>((ds.zEnd - ds.zStart) * s);
+    }
+    return 0.f;
+}
+
 void meshFaces(za::Vector<MeshFace>& out)
 {
     out.clear();
@@ -3139,8 +3182,7 @@ void meshFaces(za::Vector<MeshFace>& out)
             continue;
         }
         const Rise& r = state.rises[static_cast<za::SizeT>(s.rise)];
-        if (!riseDone(r, now) || static_cast<za::SizeT>(r.source) >= state.sources.size() ||
-            !state.sources[static_cast<za::SizeT>(r.source)].tex)
+        if (static_cast<za::SizeT>(r.source) >= state.sources.size() || !state.sources[static_cast<za::SizeT>(r.source)].tex)
         {
             continue;
         }
@@ -3152,7 +3194,31 @@ void meshFaces(za::Vector<MeshFace>& out)
         f.tex      = state.sources[static_cast<za::SizeT>(r.source)].tex;
         f.contents = state.sources[static_cast<za::SizeT>(r.source)].contents;
         f.rise     = s.rise;
+        f.zMin     = static_cast<float>(za::min(r.zStart, r.level));
+        f.zMax     = static_cast<float>(za::max(r.zStart, r.level));
         // Each surface was clipped to a single carve box. Snapshot its opening before the mesh job runs.
+        f.openingLeaf = geomod::openingLeafAt(f.poly[0]);
+        out.pushBack(ZA_MOVE(f));
+    }
+    for (za::SizeT di = 0; di < state.drainSheets.size(); ++di)
+    {
+        const DrainSheet& ds = state.drainSheets[di];
+        if (now >= ds.t0 + ds.duration || ds.w.size() < 3 || ds.source < 0 ||
+            static_cast<za::SizeT>(ds.source) >= state.sources.size() ||
+            !state.sources[static_cast<za::SizeT>(ds.source)].tex)
+        {
+            continue;
+        }
+        MeshFace f;
+        for (const glm::dvec3& q : ds.w)
+        {
+            f.poly.pushBack(glm::vec3{q});
+        }
+        f.tex         = state.sources[static_cast<za::SizeT>(ds.source)].tex;
+        f.contents    = state.sources[static_cast<za::SizeT>(ds.source)].contents;
+        f.rise        = -(static_cast<int>(di) + 2);
+        f.zMin        = static_cast<float>(za::min(ds.zStart, ds.zEnd));
+        f.zMax        = static_cast<float>(za::max(ds.zStart, ds.zEnd));
         f.openingLeaf = geomod::openingLeafAt(f.poly[0]);
         out.pushBack(ZA_MOVE(f));
     }
