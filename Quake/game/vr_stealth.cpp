@@ -541,6 +541,12 @@ void VR_Stealth_Found (Ent self)
 	// };
 }
 
+bool VR_Stealth_Waking (Ent self)
+{
+	QCPP_VM ();
+	return self && self->think == G->VR_Stealth_Found;
+}
+
 // vr_stealth.qc:159
 float VR_Stealth_MeterOn (Ent self)
 {
@@ -2450,6 +2456,8 @@ void ambushHears (int e, glm::vec3 org, float range, int src, float kind, float 
 bool seesFight (int m, glm::vec3 eye)
 {
 	QCPP_VM ();
+	if (Ent (m)->enemy != G->world)
+		return false;
 	const float view = qbi::cvar_hget (G->cvarh_vr_stealth_share_view);
 	if (qvr::vr_stealth_share_fight.value == 0.0f || view <= 0.0f || qc::VR_Stealth_Ambusher (Ent (m)) != 0.0f)
 		return false;

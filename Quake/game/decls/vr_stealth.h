@@ -18,6 +18,7 @@ game::Ent VR_Stealth_Path (game::Ent);
 void VR_Stealth_SetPath (game::Ent, game::Ent);
 float VR_Stealth_Walks (game::Ent);
 void VR_Stealth_Found (game::Ent);
+bool VR_Stealth_Waking (game::Ent);
 float VR_Stealth_MeterOn (game::Ent);
 float VR_Stealth_Hearing (game::Ent);
 float VR_Stealth_Ambusher (game::Ent);

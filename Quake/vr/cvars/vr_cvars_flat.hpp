@@ -72,6 +72,7 @@ extern cvar_t vr_flat_1h_dagger;
 extern cvar_t vr_flat_1h_axe;
 extern cvar_t vr_flat_overhand_both;
 extern cvar_t vr_flat_grab_hold;
+extern cvar_t vr_flat_drag_slowdown;
 extern cvar_t vr_flat_key_cycle_left;
 extern cvar_t vr_flat_key_cycle_right;
 extern cvar_t vr_flat_key_holster_left;

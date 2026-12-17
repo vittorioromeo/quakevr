@@ -28,6 +28,7 @@
 #include "vr_box3d.hpp"
 #include "cvars/vr_cvars_box3d.hpp"
 #include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "tunables/vr_tunables_misc_c.hpp"
 #include "tunables/vr_tunables_misc_h.hpp"
@@ -668,15 +669,37 @@ DragLoad dragLoad(edict_t* player)
     int       nums[2]{0, 0};
     for (int h = 0; h < 2; h++)
     {
-        box3d::RagdollHold hold;
-        nums[h] = box3d::ragdollHold(self, h, hold) ? hold.num : foegrab::heldBy(player, h);
+        box3d::RagdollHold  hold;
+        box3d::PropDragHold prop;
+        bool                isProp = false;
+        if (box3d::ragdollHold(self, h, hold))
+        {
+            nums[h] = hold.num;
+        }
+        else if (const int foe = foegrab::heldBy(player, h); foe > 0)
+        {
+            nums[h] = foe;
+        }
+        else if (box3d::propDragHold(self, h, prop))
+        {
+            nums[h] = prop.num;
+            isProp  = true;
+        }
         if (nums[h] <= 0 || nums[h] >= qcvm->num_edicts || (h && nums[h] == nums[0]))
         {
-            continue; // (both hands on one body: it counts once, half each)
+            continue; // (both hands on one body or prop: it counts once, half each)
         }
         edict_t* const body = EDICT_NUM(nums[h]);
-        const float    rag  = box3d::ragdollBodyMass(nums[h]);
-        const float    kg   = rag > 0.f ? rag : foegrab::monsterMass(player, body);
+        float          kg   = 0.f;
+        if (isProp)
+        {
+            kg = box3d::propMass(body);
+        }
+        else
+        {
+            const float rag = box3d::ragdollBodyMass(nums[h]);
+            kg              = rag > 0.f ? rag : foegrab::monsterMass(player, body);
+        }
         d.bodies++;
         d.mass += kg;
         d.cut += za::max(vr_carry_drag.value, 0.f) * kg / dragGruntKg;
@@ -1168,9 +1191,17 @@ void forgetEntity(int num)
 
 extern "C" float VR_CarryMoveScale(edict_t* player)
 {
-    const float speed = qvr::carry2h::moveScale(player) * (1.f - qvr::carry2h::dragLoad(player).cut);
-    // Keyboard movement goes straight to full speed. Give heavy loads time to follow the grab.
-    if (speed >= 0.75f || !player || !qvr::hull::isFlat(player))
+    const qvr::carry2h::DragLoad drag  = qvr::carry2h::dragLoad(player);
+    const float                  speed = qvr::carry2h::moveScale(player) * (1.f - drag.cut);
+    if (!player || !qvr::hull::isFlat(player))
         return speed;
-    return speed * (1.f - 0.4f * za::clamp((0.75f - speed) / 0.45f, 0.f, 1.f));
+    // Keyboard movement goes straight to full speed. Give heavy drags and loads time to follow the grab.
+    const float extra = za::clamp(qvr::vr_flat_drag_slowdown.value, 0.f, 0.90f);
+    if (extra <= 0.f)
+        return speed;
+    if (drag.bodies > 0)
+        return speed * (1.f - extra);
+    if (speed >= 0.75f)
+        return speed;
+    return speed * (1.f - extra * za::clamp((0.75f - speed) / 0.45f, 0.f, 1.f));
 }

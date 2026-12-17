@@ -7,6 +7,7 @@
 #include "decls/vr_ad.h"
 #include "decls/vr_agarmor.h"
 #include "decls/vr_mg.h"
+#include "decls/vr_stealth.h"
 #include "gview/monsters.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -274,7 +275,8 @@ void walkmonster_start_go ()
 		game::self ().set (&qfields::think, G->FoundTarget);
 		// }else if(self.think != self.th_run){
 	}
-	else if (E (G->self)->think != E (G->self)->th_run)
+	else if (E (G->self)->think != E (G->self)->th_run && E (G->self)->think != G->FoundTarget &&
+	         !qc::VR_Stealth_Waking (game::self ()))
 	{
 		// self.enemy = world;
 		game::self ().set (&qfields::enemy, G->world);
@@ -449,7 +451,8 @@ void flymonster_start_go ()
 		return;
 	}
 	// }else if(self.think != self.th_run){
-	if (E (G->self)->think != E (G->self)->th_run)
+	if (E (G->self)->think != E (G->self)->th_run && E (G->self)->think != G->FoundTarget &&
+	    !qc::VR_Stealth_Waking (game::self ()))
 	{
 		// self.enemy = world;
 		game::self ().set (&qfields::enemy, G->world);
@@ -602,7 +605,8 @@ void swimmonster_start_go ()
 		game::self ().set (&qfields::think, G->FoundTarget);
 		// }else if(self.think != self.th_run){
 	}
-	else if (E (G->self)->think != E (G->self)->th_run)
+	else if (E (G->self)->think != E (G->self)->th_run && E (G->self)->think != G->FoundTarget &&
+	         !qc::VR_Stealth_Waking (game::self ()))
 	{
 		// self.enemy = world;
 		game::self ().set (&qfields::enemy, G->world);

@@ -1088,7 +1088,12 @@ float FindTarget ()
 		return 0.0f;
 	}
 	// VR_Stealth_Tick(); // QVR: the stealth AI's meter drains, beams, torches and bodies seen (vr_stealth.qc)
+	const bool hadEnemy = self->enemy != G->world;
 	qc::VR_Stealth_Tick ();
+	if (!hadEnemy && self->enemy != G->world)
+	{
+		return G->TRUE_;
+	}
 	// if(self.charmed)
 	if (self->charmed != 0.0f)
 	{

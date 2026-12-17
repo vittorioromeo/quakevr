@@ -615,6 +615,7 @@
         header("Desktop Handling and Shoving"),
         row(opt::vr_flat_grab_preview),
         row(opt::vr_flat_grab_hold),
+        row(opt::vr_flat_drag_slowdown),
         row(opt::vr_flat_overhand_both),
         row(opt::vr_flat_1h_dagger),
         row(opt::vr_flat_1h_axe),

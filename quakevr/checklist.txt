@@ -50,6 +50,8 @@ Flat-screen or VR: Join a remote game and use the toolgun to place a rope or cha
 - [ ] Pre-placed corpses in expansion maps (e.g. Dawn of the Machine) start asleep when converted to ragdolls on approach, with no visible jolt {tags:vr}
 - [ ] Floating weapon pickups do nothing on body touch and must be force-grabbed or hand-grabbed like dropped weapons {tags:vr}
 - Optimize flatscreen hands/flatsight CPU overhead, skip dead slerp work on authored rigs, and prewarm moss/#rig2/#armor at map load {tags:vr}
+- Fix arena unarmed grunts freezing in stand state when waking via ally-seen-fighting during spawn {tags:vr}
+- Count dragged heavy props in drag slowdown and add customizable `vr_flat_drag_slowdown` (default 0.55) for flatscreen dragging {tags:vr}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
