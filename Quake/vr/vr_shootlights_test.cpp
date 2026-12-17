@@ -425,6 +425,16 @@ void pose(const char* what)
         view(findLamp("tlight11", false, nullptr), 72.0);
         return;
     }
+    if (!q_strcasecmp(what, "bandnear")) // (the band's view from close by, nothing shot: for its glass)
+    {
+        view(findLamp("tlight11", false, nullptr), 40.0);
+        return;
+    }
+    if (!q_strcasecmp(what, "bandbreak")) // (the band broken, the view kept: its burst)
+    {
+        shoot(findLamp("tlight11", false, nullptr), 100.f);
+        return;
+    }
     if (!q_strcasecmp(what, "bandhit")) // (the band hit once, the view kept: its glass)
     {
         shoot(findLamp("tlight11", false, nullptr), 5.f);

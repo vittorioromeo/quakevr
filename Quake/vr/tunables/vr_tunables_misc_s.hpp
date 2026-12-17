@@ -134,7 +134,7 @@ inline constexpr Tunable vr_shootlights_health{"vr_shootlights_health", "20", tu
 inline constexpr Tunable vr_shootlights_splash{"vr_shootlights_splash", "1", tunableValue("1")};
 inline constexpr Tunable vr_shootlights_reach{"vr_shootlights_reach", "96", tunableValue("96")};
 inline constexpr Tunable vr_shootlights_own{"vr_shootlights_own", "1.3", tunableValue("1.3")};
-inline constexpr Tunable vr_shootlights_dark{"vr_shootlights_dark", "0.18", tunableValue("0.18")};
+inline constexpr Tunable vr_shootlights_dark{"vr_shootlights_dark", "0.04", tunableValue("0.04")};
 inline constexpr Tunable vr_shootlights_flicker{"vr_shootlights_flicker", "0.4", tunableValue("0.4")};
 inline constexpr Tunable vr_shootlights_out{"vr_shootlights_out", "0.25", tunableValue("0.25")};
 #else
