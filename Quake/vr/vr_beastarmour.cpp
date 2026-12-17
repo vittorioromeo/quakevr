@@ -403,7 +403,7 @@ void relinkBody(entity_t* e, int num, int type, int pieces, int wear, const Host
     QVR_PROFILE("beast armour");
     const bool       local = ent != nullptr;
     BeastarmourKind* k     = local ? resolved(*ent) : kindOf(e->model->name);
-    if (!k || kindOf(e->model->name) != k || (!local && !resolve(*k)))
+    if (!k || (local && kindOf(e->model->name) != k) || (!local && !resolve(*k)))
     {
         return;
     }
@@ -491,17 +491,26 @@ void relinkBody(entity_t* e, int num, int type, int pieces, int wear, const Host
                            static_cast<double>(off));
             }
         }
-        qmodel_t* m = Mod_ForName(s.drawnName(), false);
-        if (!m)
+        qmodel_t* m        = s.cachedDrawn;
+        int       numSkins = s.cachedNumSkins;
+        if (!m || m->name[0] == '\0' || s.cachedShaped != s.shaped || (s.shaped && s.drawnModel != m))
         {
-            continue;
+            m = Mod_ForName(s.drawnName(), false);
+            if (!m)
+            {
+                s.cachedDrawn = nullptr;
+                continue;
+            }
+            s.drawnModel = s.shaped ? m : nullptr;
+            // (a shaped piece's skins are its .mdl's: its own model's count)
+            const qmodel_t* skinned = s.shaped ? Mod_ForName(s.model, false) : m;
+            numSkins = skinned && skinned->type == mod_alias
+                           ? static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(skinned)))->numskins
+                           : 1;
+            s.cachedDrawn    = m;
+            s.cachedShaped   = s.shaped;
+            s.cachedNumSkins = numSkins;
         }
-        s.drawnModel = s.shaped ? m : nullptr;
-        // (a shaped piece's skins are its .mdl's: its own model's count)
-        const qmodel_t* skinned = s.shaped ? Mod_ForName(s.model, false) : m;
-        const int numSkins = skinned && skinned->type == mod_alias
-                                 ? static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(skinned)))->numskins
-                                 : 1;
         const int level = (wear >> agarmor::NumMaskBits) & (1 << bitOf(s)) ? 2 : (wear & (1 << bitOf(s))) ? 1 : 0;
         bs.numPiecesDrawn += i < numSlots ? 1 : 0;
         if (log)

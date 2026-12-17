@@ -1177,6 +1177,8 @@ static qboolean R_AliasPosedJoin (const entity_t *e)
 	hdr = (aliashdr_t *) Mod_Extradata (e->model);
 	if (VR_AliasSurfaceFirst (e, hdr) != VR_AliasSurfaceFirst (ibuf.ent, hdr))
 		return false;
+	if (aliasdepth && !(e->model->flags & MF_HOLEY)) // depth-only opaque casters do not sample skin masks
+		return true;
 	return VR_AliasSkinMask (e) == VR_AliasSkinMask (ibuf.ent);
 }
 // QVR END
@@ -1192,15 +1194,15 @@ static int R_Alias_CanAddToBatch (const entity_t *e, qboolean posed) // QVR: 0 i
 		return ALIASBREAK_FULL; // QVR (drawcalls)
 
 	// different models/skins
-	// QVR BEGIN (drawcalls: model and skin apart; was one test)
+	// QVR BEGIN (drawcalls: model and skin apart; depth-only opaque casters bind no skin textures or player colors)
 	if (ibuf.ent->model != e->model)
 		return ALIASBREAK_MODEL;
-	if (ibuf.ent->skinnum != e->skinnum)
+	if (!(aliasdepth && !(e->model->flags & MF_HOLEY)) && ibuf.ent->skinnum != e->skinnum)
 		return ALIASBREAK_SKIN;
 	// QVR END
 
 	// players have custom colors
-	if (!gl_nocolors.value && CL_IsPlayerEnt (ibuf.ent))
+	if (!aliasdepth && !gl_nocolors.value && CL_IsPlayerEnt (ibuf.ent)) // QVR: depth-only casters ignore player colors
 		return ALIASBREAK_COLORS; // QVR (drawcalls)
 
 	// QVR BEGIN: bone matrices are per entity (a posed batch: R_AliasPosedJoin)
