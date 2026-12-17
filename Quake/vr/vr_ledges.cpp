@@ -503,7 +503,7 @@ void findPiecesIn(const qmodel_t* model, const Hull& h, int begin, int end, za::
         {
             const glm::vec3 v0 = poly[k], v1 = poly[(k + 1) % poly.size()];
             const glm::vec2 e{v1.x - v0.x, v1.y - v0.y};
-            const float     minEdge = Mod_IsRuntimeBrush(model) ? 4.f : 0.25f;
+            const float     minEdge = Mod_IsRuntimeBrush(model) ? 8.f : 0.25f;
             if (glm::length(e) < minEdge)
             {
                 continue;
@@ -712,11 +712,12 @@ mem::Process<Revisions> revisions;
 
 [[nodiscard]] za::UniquePtr<Map> build(const qmodel_t* model)
 {
-    auto map          = za::makeUnique<Map>();
-    map->serial       = ++revisions.lastSerial;
-    const double t0   = Sys_DoubleTime();
-    hull_t*      hull = const_cast<hull_t*>(&model->hulls[0]);
-    if (model->type == mod_brush && hull->clipnodes && hull->planes && model->surfaces)
+    auto map                    = za::makeUnique<Map>();
+    map->serial                 = ++revisions.lastSerial;
+    const double t0             = Sys_DoubleTime();
+    hull_t*      hull           = const_cast<hull_t*>(&model->hulls[0]);
+    const bool   skipHeavyGroup = model->brush_kind == MOD_BRUSH_RUNTIME_GROUP && model->nummodelsurfaces > 384;
+    if (!skipHeavyGroup && model->type == mod_brush && hull->clipnodes && hull->planes && model->surfaces)
     {
         const Hull        h{hull, clipBrushesOf(model)};
         za::Vector<Piece> pieces;

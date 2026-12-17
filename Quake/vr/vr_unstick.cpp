@@ -579,11 +579,13 @@ extern "C" void VR_WalkMoveDebug(edict_t* ent, const char* what, const trace_t* 
                static_cast<int>(ent->v.flags) & (FL_ONGROUND | FL_WATERJUMP));
     if (trace)
     {
-        Con_Printf("; trace %.3f, normal %.3f %.3f %.3f%s",
+        Con_Printf("; trace %.3f, normal %.3f %.3f %.3f, ent %d (%s)%s",
                    trace->fraction,
                    trace->plane.normal[0],
                    trace->plane.normal[1],
                    trace->plane.normal[2],
+                   trace->ent ? NUM_FOR_EDICT(trace->ent) : -1,
+                   trace->ent ? PR_GetString(trace->ent->v.classname) : "none",
                    trace->startsolid ? ", start solid" : "");
     }
     Con_Printf("\n");

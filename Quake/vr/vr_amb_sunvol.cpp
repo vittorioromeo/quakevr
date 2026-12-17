@@ -22,6 +22,7 @@
 #include "SDL_video.h"
 
 #include "tunables/vr_tunables_amb.hpp"
+#include "vr_api_render.h"
 #include "vr_engine_render.hpp"
 #include "vr_glutil.hpp"
 #include "vr_jobs.hpp"
@@ -745,14 +746,16 @@ bool draw(const glm::vec3& color, const float far, const unsigned distances, con
 
     // Desktop/PCVR (where Distances is already half-res): raymarch at half resolution into a half-res RGBA16F FBO
     // (1/4 the pixels!) and composite onto the scene FBO with bilinear filtering.
-    bool      useHalf     = false;
-    GLint     prevFbo     = 0;
-    GLint     prevVp[4]   = {0, 0, 0, 0};
-    GLboolean prevScissor = GL_FALSE;
+    // Query scene FBO and viewport from engine state (zero glGetIntegerv driver syncs).
+    bool   useHalf   = false;
+    GLuint prevFbo   = 0;
+    int    prevVp[4] = {0, 0, 0, 0};
     if (distances && glprogs.amb_sunvol_composite)
     {
-        glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &prevFbo);
-        glGetIntegerv(GL_VIEWPORT, prevVp);
+        unsigned sc = 0, sd = 0;
+        int      ss = 0;
+        prevFbo     = VR_SceneTarget(&sc, &sd, &ss, prevVp);
+        R_SceneViewport(prevVp);
         const int               hw = za::max(1, (prevVp[2] + 1) / 2);
         const int               hh = za::max(1, (prevVp[3] + 1) / 2);
         gfx::RenderTargetFormat fmt{};
@@ -760,22 +763,17 @@ bool draw(const glm::vec3& color, const float far, const unsigned distances, con
         fmt.clampToEdge    = true;
         fmt.maxLevel0      = true;
         fmt.fboName        = "vr sun volume half fbo";
-        if (prevVp[2] >= 4 && prevVp[3] >= 4 && baked.halfTarget.ensure(hw, hh, fmt, "vr sun volume half"))
+        if (prevFbo != 0 && prevVp[2] >= 4 && prevVp[3] >= 4 && baked.halfTarget.ensure(hw, hh, fmt, "vr sun volume half"))
         {
-            prevScissor = glIsEnabled(GL_SCISSOR_TEST);
-            if (prevScissor)
-            {
-                glDisable(GL_SCISSOR_TEST);
-            }
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, baked.halfTarget.fbo);
             glViewport(0, 0, hw, hh);
             glClearColor(0.f, 0.f, 0.f, 0.f);
             glClear(GL_COLOR_BUFFER_BIT);
             useHalf = true;
         }
-        else
+        else if (prevFbo != 0)
         {
-            GL_BindFramebufferFunc(GL_FRAMEBUFFER, static_cast<GLuint>(prevFbo));
+            GL_BindFramebufferFunc(GL_FRAMEBUFFER, prevFbo);
         }
     }
 
@@ -806,12 +804,8 @@ bool draw(const glm::vec3& color, const float far, const unsigned distances, con
         GL_SetState(GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
         glDrawArrays(GL_TRIANGLES, 0, 3);
 
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, static_cast<GLuint>(prevFbo));
+        GL_BindFramebufferFunc(GL_FRAMEBUFFER, prevFbo);
         glViewport(prevVp[0], prevVp[1], prevVp[2], prevVp[3]);
-        if (prevScissor)
-        {
-            glEnable(GL_SCISSOR_TEST);
-        }
         GL_UseProgram(glprogs.amb_sunvol_composite);
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, baked.halfTarget.tex);
         GL_Uniform4fFunc(0,
