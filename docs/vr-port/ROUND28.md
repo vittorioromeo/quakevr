@@ -12921,6 +12921,38 @@ His profiler3.sav capture (F:\qvr_trace9_profiler3.tracy): `box3d before step` 0
   crash report, no timeout. Targeted tests: all pass but ragdoll_stagger 78/2, raggrab 101/5 and shot_shape 0/1, each
   the same on next.
 
+## wavecache: lying particles on the threads again on waved liquids, race-free (branch agent/wavecache, 2026-12-17)
+
+- **What it was worth** (vr_profile on the blast reproduction, waves on, this thread alone as box3dpre2 left it):
+  "particle lying" 0.3-1.4 ms an eye on average in the gory windows, up to 3-16 ms in the worst frame of a window.
+- **The cache** (vr_water.hpp `water::RiseCache`): surfaceRise takes the caller's cache instead of one global table.
+  Same table as before (open addressed, stamped by view, doubling at half full) with two changes: a slot is the
+  lookup's exact arguments (the crossing's grid key, the exact height, the liquid; before: the key alone, the first
+  height asked in its half unit won), so what a cache holds is what working it out again gives, whichever thread's
+  cache it is in; and the last cell's four rises are kept (a particle's grid asks the same cell vertex after vertex:
+  four table lookups saved each time). The drops (particles `run`, main thread) have their own (`dropScratch`).
+- **buildLying** (vr_particles.cpp): the `|| !flat` gate is gone. On the threads (16 particles a chunk, from 32
+  lying) the work is split into lanes (`LyingLane`: a grid and a RiseCache each, in lyingScratch): one lane for every
+  4 chunks, at most the pool's threads + 1; each lane pulls the next chunk from an atomic counter until none is left,
+  so a thread that starts late finds them gone. A lane is one parallelFor item, so one thread at a time; no lock.
+  The chunks' vertices are copied out in chunk order as before. A lane a chunk worked out 2-3x the rises of this
+  thread alone (each lane's cache starts cold); 4 chunks a lane keeps that near 3x at most with 8 lanes.
+- **vr_particle_lying_test [times]** (Debug > Automation: "Lying Particles on Threads Self-Test"): in the next view
+  with particles, buildLying `times` times (8) on this thread alone and always split, ABBA, from cold caches; the
+  vertices' hash must be the same every time; prints each way's median ms, the rises worked out each way and "other
+  heights" (lookups of a crossing kept at another height in the same half unit: 0 means the old first-wins cache gave
+  the same vertices too), then `vr_particle_lying_test: N passed, M failed`.
+- **Proof** (the blast reproduction with `vr_particle_lying_test 20` at each window's end, scratch/wavecache_crash10.sh;
+  his game was running for most of it: low-impact runs, 8 CPUs at idle priority): 10 of 10 runs through, no crash
+  report, no timeout; 50 self-tests, every hash the same serial and parallel. Medians serial -> threads over the 25
+  windows with 300+ lying: 0.169 -> 0.112 ms an eye's buildLying (median of the windows; mean 0.177 -> 0.134), the heaviest 0.485 -> 0.303
+  and 0.364 -> 0.187 ms; a few windows of ~400 lying with flat quads mostly are even (0.09-0.10 both). No --exclusive
+  LTO A/B: the author's game was running the whole time (run.ps1 refused the timing run).
+- **Against before**: "other heights" was 0 in 48 of the 50 windows (the same vertices as the old cache); in 2 it was
+  1840: particles whose floors differ by under a half unit (a splash's `surface` and blood's `floorZ + 0.3`) on one
+  crossing, where the old cache gave all of them the first one's rise (whichever the pool asked first) and each now
+  gets its own (the height moves the 512-1024 unit fade and the ripples' 4-unit band by a fraction of a unit).
+
 ## fluidprop: a finite pool's water moves, it is never made anew (branch agent/fluidprop, 2026-12-17)
 
 His fluidbug0..3 saves (brief_fluidprop.md; bugs 1, 2, 4, 5 of his list; 3 and 6 are fluidflow's and fluidreact's).
@@ -13297,6 +13329,25 @@ the clipping's, not the stealth code's.
 - **Tests**: dlss_test 3/1 (the Quality + flat TAA case: "TAA resolved as well as DLSS", the same on next's exe, 2 of
   2), dlssfg_test 8/0 (a first run's "real frames well under the FPS limit" on a busy machine passed again),
   split_upscale 152/0, split_hotplug 53/0, d3dfail 10/0, reflex 3/0, flathdr 5/0.
+
+## wavecache2: wavecache's tests against next and its timing A/B (branch agent/wavecache, 2026-12-18)
+
+No code change; wavecache ("wavecache" above) as it was, merged with origin/next 39347d422b.
+- **The failures against next** (each run the same way, run_baseline.py `--only`, on this branch and on a build of
+  next 358a19d4f5 in the same tree): arena_6 7/1 ("the map grows no faster than a wave clear's drops") is next's too:
+  next failed it 2 of 3 runs at once (floor 113 -> 127, 125, 133 over 13 waves; the limit is 13) and passed 1 of 1 alone;
+  this branch passed it 8/0 after the merge. reload 110/6 did not come back: 116/0 on both, twice here. raggrab 101/5
+  on both, the same five FAIL lines (armedknight in a slightly moving hand, seeds 7-9: BACKLOG's known slip; "too steep
+  to push from"; "saved and loaded in its wind-up"). geomodwater_test 13/8 on both before the merge (the same flood
+  hash, the "many craters" phase's wet verdicts; it never calls surfaceRise), 14/8 after (next's new obsidian phase).
+- **First runs of the rest**: vr_particle_jobs_test PASS on e1m1 and on profiler3 after a blast (103-120k lying seen,
+  hashes the same), water_ui_test 16/0, the lying self-test on the blast repro after the merge: every hash the same.
+- **A/B** (ThinLTO, run.sh --exclusive with pcprof.lock: no other game, his closed; the blast repro with waves on,
+  `vr_particle_lying_test 20` at each window's end: this thread alone and split, ABBA from cold caches, medians of 20;
+  6 runs, scratch/wc2_ab.sh, wc2_med.py): 16 windows with 300+ lying: buildLying an eye 0.100 -> 0.086 ms (median of
+  the windows), per window 0.70x the serial time (median), the heaviest 0.331 -> 0.164, 0.225 -> 0.150, 0.224 -> 0.152.
+  8 windows of 69-294 lying: 0.003 -> 0.005 ms (the ~70-lying ones: 2 us more for the pool's dispatch on under 100
+  vertices; 0.071 -> 0.062 at 294). Left as is (the 32-lying split threshold is wavecache's design).
 
 ## fluidflow: a flood's flow shows -- a sheet out of the breach, a rush of spray (branch agent/fluidflow, 2026-12-18)
 
