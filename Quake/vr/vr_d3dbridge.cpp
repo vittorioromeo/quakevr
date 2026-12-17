@@ -159,6 +159,10 @@ struct Bridge
     bool             checkWanted = false;
     bool             checked     = false;
     int              differing   = 0;
+    // dlsscpu: what GL's last wait (lockForGL) covered: the work queue's submissions and the present queue's copies
+    bool   glWaited        = false;
+    UINT64 glWaitedMain    = 0;
+    LONG64 glWaitedPresent = 0;
     // the present thread
     HANDLE             threadHandle = nullptr;
     HANDLE             beatTimer    = nullptr; // the present thread's high-resolution waitable timer (nullptr: Sleep's)
@@ -697,6 +701,7 @@ void teardown()
     release(bridge.swap);
     release(bridge.factory2);
     release(bridge.shared);
+    bridge.glWaited = false; // (the next device's first lockForGL waits)
     freeRecorder(bridge.main);
     freeRecorder(bridge.thread);
     release(bridge.ready);
@@ -1183,10 +1188,22 @@ bool lockForGL()
         return false;
     }
     // (the present queue's copies submitted so far read images GL may now write: the window image, a set's)
-    if (const LONG64 copied = InterlockedCompareExchange64(&bridge.presentSubmitted, 0, 0))
+    const LONG64 copied = InterlockedCompareExchange64(&bridge.presentSubmitted, 0, 0);
+    // dlsscpu: neither queue given work since GL's last wait (DLSS's inputs after the last frame's output, a seat's
+    // after the seat before's, frame generation's after DLSS's): GL's commands already follow all of D3D's. Each GL
+    // semaphore call has NVIDIA's threaded GL driver catch up with the main thread, so a hand-over skipped saves that
+    // round trip (and the queue's signal); the first call of the frame still pays the driver's backlog.
+    if (bridge.glWaited && bridge.glWaitedMain == bridge.main.value && bridge.glWaitedPresent == copied)
+    {
+        return true;
+    }
+    if (copied)
     {
         bridge.queue->Wait(bridge.thread.fence, static_cast<UINT64>(copied));
     }
+    bridge.glWaited        = true;
+    bridge.glWaitedMain    = bridge.main.value;
+    bridge.glWaitedPresent = copied;
     bridge.sharedValue++;
     bridge.queue->Signal(bridge.shared, bridge.sharedValue);
     bridge.gl.semaphoreParameter(bridge.semaphore, kD3D12FenceValue, &bridge.sharedValue);
