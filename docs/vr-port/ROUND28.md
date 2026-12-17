@@ -12995,7 +12995,7 @@ starting the leather's solves at relink (async) rather than at its first draw.
   at most 96 a frame) and no lava cell is where the map had water (overrun 0); the lava still fills the holes in the
   wall it reaches below its level (on the old obsidian). A fresh start map is the fair check.
 - **Not done here** (fluidprop's): the level resetting lower then rising back, the fill not going down as gaps open.
-<<<<<<< HEAD
+
 ## rigidtoss: a settled pile of gore costs nothing a tick (branch agent/rigidtoss, 2026-12-17)
 
 His capture (F:\qvr_trace9_profiler3.tracy): "rigid bodies" (VR_RigidToss, SV_Physics_Toss's hook, once a tick for
@@ -13040,7 +13040,6 @@ every toss and bounce entity) 0.43 ms a frame, 244 calls, growing with the pile.
   Box3D wakes them, but that needs Box3D's write-back to wake the index; not this task's.
 - Tools: scratch/rigidtoss_make_repro.py (the reproduction's cfg), rigidtoss_ab.sh / rigidtoss_ab_table.py (the A/B).
 - **Tests**: held_over_props fails its two torch cases (2.51 cm) the same on the base; the rest pass (explosion_debris, throw_spin, prop_climb, turned_box, teleporter_edges, agrunt_214/280, the targeted rest).
-=======
 
 ## agcost: the armed humanoids' arms solve at half the cost, bit for bit (branch agent/agcost, 2026-12-17)
 
@@ -13099,4 +13098,3 @@ frames                               1520     1520     1520     1520
   memo the draw reuses (animsmooth::drawnPoints).
 - **Tests**: targeted (tests_for.py: agrunt batch, teleporter_edges, build_boundary): 124 pass; agrunt_12 19/2 in
   the batch, 21/0 alone twice on both next and the change (a batch flake).
->>>>>>> origin/next
