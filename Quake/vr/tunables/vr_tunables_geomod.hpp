@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "766acc7f8fe36b8b")
+#pragma detect_mismatch("qvr_tunables_table", "828c94c8380736ec")
 #endif
 
 namespace qvr
@@ -82,7 +82,7 @@ inline constexpr Tunable vr_geomod_look_rock_sat{"vr_geomod_look_rock_sat", "1",
 inline constexpr Tunable vr_geomod_look_rock_relief{"vr_geomod_look_rock_relief", "3", tunableValue("3")};
 inline constexpr Tunable vr_geomod_look_rock_scale{"vr_geomod_look_rock_scale", "0.5", tunableValue("0.5")};
 #else
-extern Tunable tunables[3795]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3802]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_geomod_blast_radius_min = tunables[157];
 inline constexpr Tunable& vr_geomod_blast_radius_max = tunables[158];
 inline constexpr Tunable& vr_geomod_blast_reserve = tunables[159];

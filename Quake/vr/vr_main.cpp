@@ -126,6 +126,7 @@
 #include "vr_gameplaypresets.hpp"
 #include "vr_bloodstream.hpp"
 #include "vr_goresound.hpp"
+#include "vr_shootlights.hpp"
 #include "vr_grasssound.hpp"
 #include "vr_grasshands.hpp"
 #include "vr_bloodprints.hpp"
@@ -2749,6 +2750,7 @@ extern "C" void VR_ClientInit()
     worldui::registerCommands();      // (the maps' menu panels: vr_worldui_*)
     weaponwheel::registerCommands();  // (the weapon wheel: vr_wheel_pick, vr_weaponwheel_dump, vr_weaponwheel_test)
     worldrelight::registerCommands(); // (the world's light round the craters: vr_brush_bake_world_info, its test)
+    shootlights::registerCommands();  // (vr_shootlights: the lamps of light textures shot out)
     lightfixtures::registerCommands(); // (geomodlights: a light fixture blasted away puts its lights out: vr_light_fixtures, its test)
     geomodnet::registerCommands(); // (the carved world in multiplayer: vr_geomod_net, vr_geomod_replica)
     textweaks::registerCommands(); // (vr_textweak, vr_textweaks_reload, vr_textweaks_test)
@@ -2771,6 +2773,7 @@ extern "C" void VR_ClientInit()
     geomoddoors::registerTestCommands();
     worldrelight::registerTestCommands();
     lightfixtures::registerTestCommands();
+    shootlights::registerTestCommands();
     carvesupport::registerTestCommands();
     Cmd_AddCommand("vr_geomodaudio_test", audio::carveTest_f);
     drill::initTest();

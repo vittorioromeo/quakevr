@@ -3,6 +3,9 @@
 // on top of its material's: crater size, resistance (the damage a crater of a size takes), rubble, a blown-off door's
 // weight. Kept in quakevr/data/geomod_textures.txt (vr_geomod_tex_file), one line a texture, sorted, only what is set:
 //   <texture> [material <unknown|metal|stone|brick|rock|wood|dirt>] [size <x>] [resist <x>] [debris <x>] [weight <x>]
+//             [lightshoot <0|1>] [lighthealth <x>]
+// shootlights (vr_shootlights.hpp): whether its lamps are shot out (unmarked: a glowing texture, not animated, is)
+// and their health, times.
 // Read at each map's load (geomod::loadMaterials) and by vr_geomod_tex_reload; written by the Texture Tweaks window
 // (vr_texstudio) and vr_geomod_tex. A change takes at the next carve.
 //
@@ -21,8 +24,10 @@ struct Marks
     int   material{-1}; // a blastcarve::Material, -1 none (its name's)
     float size{1.f};    // its craters' radius, times (Materials Matter on)
     float resist{1.f}; // the damage its craters take, times: a blast carves as one of damage / resist (Materials Matter on)
-    float debris{1.f}; // its craters' rubble, times
-    float weight{1.f}; // a blown-off door of it: its density, times
+    float debris{1.f};      // its craters' rubble, times
+    float weight{1.f};      // a blown-off door of it: its density, times
+    int   lightShoot{-1};   // shootlights: its lamps shot out: -1 auto (a glowing texture not animated), 0 no, 1 yes
+    float lightHealth{1.f}; // ... their health, times
 };
 
 // `texture`'s marks (an animation's "+0"/"-0" prefix skipped; any case). Any thread: the table is fixed-size, a mark

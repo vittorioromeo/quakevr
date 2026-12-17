@@ -1071,6 +1071,9 @@ bool spawn(const glm::vec3& org, const glm::vec3& dir, Preset preset, int count)
         case Preset::WoodDust:
             woodDust(org, dir, count);
             break;
+        case Preset::GlassShards:
+            glassShards(org, dir, count);
+            break;
         case Preset::ChainsawSmoke:
             chainsawSmoke(org, glm::length(dir) > 0.01f ? glm::normalize(dir) : dir, count);
             break;

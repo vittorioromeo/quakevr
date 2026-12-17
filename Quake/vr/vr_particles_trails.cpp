@@ -184,6 +184,42 @@ void woodDust(const glm::vec3& org, const glm::vec3& dir, int count)
     });
 }
 
+// shootlights (Preset::GlassShards): a lamp's glass hit or broken -- thin pale shards glinting as they tumble, thrown
+// out along `dir` (the surface's facing) and falling; a quick warm flash where it was struck.
+void glassShards(const glm::vec3& org, const glm::vec3& dir, int count)
+{
+    const double    now = cl.time; // (one read: the frame's time)
+    const glm::vec3 out = glm::length(dir) > 0.01f ? glm::normalize(dir) : glm::vec3{0.f, 0.f, -1.f};
+    make(count,
+         [&](Particle& p, int)
+    {
+        p.cell        = CellSpark;
+        const float w = vrand::range(rng, 0.75f, 1.f);
+        p.color       = glm::vec4{w * 0.82f, w * 0.93f, w, vrand::range(rng, 0.7f, 1.f)};
+        p.die         = now + vrand::range(rng, 0.7f, 1.5f);
+        p.scale       = vrand::range(rng, 0.35f, 0.9f);
+        p.type        = Rock;
+        p.spinBack    = rndi(0, 2);
+        p.acc         = gravity(1.f);
+        p.org         = org + inBox(1.5f);
+        p.vel         = out * vrand::range(rng, 30.f, 120.f) + inBox(70.f);
+    });
+    make(static_cast<float>(count) * 0.25f,
+         [&](Particle& p, int)
+    {
+        p.cell           = CellSpark;
+        p.color          = glm::vec4{1.f, 0.92f, 0.7f, 1.f};
+        const float life = vrand::range(rng, 0.08f, 0.18f);
+        p.die            = now + life;
+        p.scale          = vrand::range(rng, 0.6f, 1.2f);
+        p.type           = Custom;
+        p.fade           = -1.f / life;
+        p.additive       = true;
+        p.org            = org + inBox(1.f);
+        p.vel            = out * vrand::range(rng, 10.f, 40.f) + inBox(20.f);
+    });
+}
+
 // (walljumpdust) A wall jump's foot on the wall (Preset::WallDust): `count` small soft puffs of greyish-brown dust on
 // the wall's face at `org`, drifting out along its facing `n` (unit) at vr_walljump_dust_speed, spreading a little,
 // slowing fast and settling, gone in about vr_walljump_dust_life; and a grain or two of grit falling off. Never a
@@ -710,7 +746,8 @@ void mist(const glm::vec3& org, const glm::vec3& dir, int count, bool wet)
 // many (0 off), vr_water_splash_size: how big, vr_water_splash_ring_speed and _ring_size: the rings.
 void splash(const glm::vec3& org, const glm::vec3& dir, int count)
 {
-    const float amount = za::clamp(vr_water_splash.value, 0.f, 3.f);
+    const double now    = cl.time; // (one read: the frame's time)
+    const float  amount = za::clamp(vr_water_splash.value, 0.f, 3.f);
     if (amount <= 0.f)
     {
         return;
@@ -763,7 +800,7 @@ void splash(const glm::vec3& org, const glm::vec3& dir, int count)
         const float     a = rndAngle();
         const glm::vec3 out{za::cos(a), za::sin(a), 0.f};
         drop(p, vrand::range(rng, 0.6f, 0.9f));
-        p.die   = cl.time + 2.5;
+        p.die   = now + 2.5;
         p.scale = vrand::range(rng, 0.7f, 1.4f) * (0.85f + 0.2f * size) * big; // 2-5 cm across
         p.fade  = lava ? -0.5f : -0.12f;
         p.plink = !lava && i % 4 == 0;
@@ -779,7 +816,7 @@ void splash(const glm::vec3& org, const glm::vec3& dir, int count)
         const float     a = rndAngle();
         const glm::vec3 out{za::cos(a), za::sin(a), 0.f};
         drop(p, vrand::range(rng, 0.45f, 0.75f));
-        p.die   = cl.time + vrand::range(rng, 0.8f, 1.4f);
+        p.die   = now + vrand::range(rng, 0.8f, 1.4f);
         p.scale = vrand::range(rng, 0.35f, 0.7f) * (0.9f + 0.2f * size) * big;
         p.fade  = -0.5f;
         p.org   = org + out * vrand::range(rng, 0.5f, 2.5f) * size + glm::vec3{0.f, 0.f, 0.5f};
@@ -792,7 +829,7 @@ void splash(const glm::vec3& org, const glm::vec3& dir, int count)
          [&](Particle& p, int i)
     {
         drop(p, 0.85f);
-        p.die   = cl.time + 3.0;
+        p.die   = now + 3.0;
         p.scale = vrand::range(rng, 0.9f, 1.7f) * (0.85f + 0.35f * size) * big;
         p.fade  = lava ? -0.4f : -0.1f;
         p.streak *= 1.3f;
@@ -807,7 +844,7 @@ void splash(const glm::vec3& org, const glm::vec3& dir, int count)
         p.cell     = lava ? CellExplosion : CellSpray;
         p.additive = lava;
         p.color    = glm::vec4{foam, lava ? 0.4f : 0.55f};
-        p.die      = cl.time + 0.9;
+        p.die      = now + 0.9;
         p.scale    = vrand::range(rng, 1.6f, 2.4f) * (0.7f + 0.4f * size) * big;
         p.type     = Custom;
         p.fade     = -0.7f;
@@ -829,7 +866,7 @@ void splash(const glm::vec3& org, const glm::vec3& dir, int count)
         p.cell     = lava ? CellExplosion : CellSpray;
         p.additive = lava;
         p.color    = glm::vec4{foam * vrand::range(rng, 0.9f, 1.1f), lava ? 0.4f : vrand::range(rng, 0.4f, 0.6f)};
-        p.die      = cl.time + 1.2;
+        p.die      = now + 1.2;
         p.scale    = vrand::range(rng, 1.8f, 3.2f) * (0.6f + 0.45f * size) * big;
         p.type     = Custom;
         p.fade     = lava ? -0.6f : -0.55f;
@@ -850,7 +887,7 @@ void splash(const glm::vec3& org, const glm::vec3& dir, int count)
         {
             p.cell  = CellSmoke;
             p.color = glm::vec4{foam, vrand::range(rng, 0.1f, 0.16f)};
-            p.die   = cl.time + 2.2;
+            p.die   = now + 2.2;
             p.scale = vrand::range(rng, 3.f, 4.5f) * size * big;
             p.type  = Custom;
             p.fade  = -0.075f;
@@ -873,7 +910,7 @@ void splash(const glm::vec3& org, const glm::vec3& dir, int count)
         p.cell               = CellFoam;
         lying(p);
         p.color = glm::vec4{lava ? glm::vec3{0.2f, 0.06f, 0.02f} : foam, lava ? 0.6f : vrand::range(rng, 0.5f, 0.7f)};
-        p.die   = cl.time + life;
+        p.die   = now + life;
         p.scale = vrand::range(rng, 2.2f, 3.5f) * (0.6f + 0.45f * size) * big;
         p.type  = Custom;
         p.fade  = -p.color.a / life;
@@ -899,7 +936,7 @@ void splash(const glm::vec3& org, const glm::vec3& dir, int count)
             p.cell           = CellRing;
             lying(p);
             p.color = glm::vec4{lava ? glm::vec3{0.22f, 0.06f, 0.02f} : foam, (lava ? 0.6f : 0.55f) / (1.f + 0.5f * fi)};
-            p.die   = cl.time + life;
+            p.die   = now + life;
             p.scale = (1.5f + fi) * (0.7f + 0.4f * size) * ringSize * big / 0.525f;
             p.type  = Custom;
             p.fade  = -p.color.a / life;
@@ -917,7 +954,7 @@ void splash(const glm::vec3& org, const glm::vec3& dir, int count)
             p.cell     = CellSpark;
             p.additive = true;
             p.color    = glm::vec4{fireColor(), 1.f};
-            p.die      = cl.time + vrand::range(rng, 0.6f, 1.2f);
+            p.die      = now + vrand::range(rng, 0.6f, 1.2f);
             p.scale    = vrand::range(rng, 0.25f, 0.45f);
             p.type     = Custom;
             p.fade     = -1.f;
@@ -933,7 +970,7 @@ void splash(const glm::vec3& org, const glm::vec3& dir, int count)
         {
             p.cell  = CellSmoke;
             p.color = glm::vec4{0.2f, 0.17f, 0.15f, 0.5f};
-            p.die   = cl.time + 2.5;
+            p.die   = now + 2.5;
             p.scale = vrand::range(rng, 1.2f, 1.8f) * size;
             p.type  = TxSmoke;
             p.acc   = gravity(-0.05f);

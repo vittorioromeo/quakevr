@@ -4238,3 +4238,10 @@ QVR_TUNABLE(vr_flat_chest_holster_z, "0")
 QVR_TUNABLE(vr_flat_chest_holster_pitch, "-23")
 QVR_TUNABLE(vr_flat_chest_holster_yaw, "39")
 QVR_TUNABLE(vr_flat_chest_holster_roll, "20")
+QVR_TUNABLE(vr_shootlights, "1") // shootlights: the lamps of light-emitting textures (their glowing regions) shot out by bullets, nails and blasts: glass, the lamp dark, its lights out and the room relit (vr_shootlights.cpp; 0: never)
+QVR_TUNABLE(vr_shootlights_health, "20") // ... a lamp's health (damage), times its texture's Light Health (Texture Tweaks): a shotgun blast's pellets on it twice
+QVR_TUNABLE(vr_shootlights_splash, "1") // ... a blast's damage on a lamp (Quake's falloff, its line clear), times
+QVR_TUNABLE(vr_shootlights_reach, "96") // ... a light entity's lamps: those on the surfaces it faces within this many units (at the map's first break)
+QVR_TUNABLE(vr_shootlights_own, "1.3") // ... the nearest of them and those within this many times its distance (+8): it goes out once they are all broken
+QVR_TUNABLE(vr_shootlights_dark, "0.18") // ... a broken lamp's glowing texels drawn this bright (times what was drawn there)
+QVR_TUNABLE(vr_shootlights_flicker, "0.4") // ... a hit lamp flickers this many seconds

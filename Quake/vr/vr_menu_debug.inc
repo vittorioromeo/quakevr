@@ -3499,6 +3499,12 @@ za::Vector<Item> pageDebugTools()
             .help("vr_light_fixtures [off|on|auto all|<light>|near x y z r]: the light fixtures the map has, the lights each "
                   "holds and which are out (a fixture blasted away puts its lights out); or lights forced off or on, the "
                   "room relit (console)."),
+        command("Shot-Out Lights", "vr_shootlights")
+            .help("vr_shootlights: the lamps of the map's light textures (their glowing parts, each shot out on its own: "
+                  "glass, the lamp dark, its lights out and the room relit), the textures that have them and the broken "
+                  "ones (console)."),
+        command("Mend Shot-Out Lights", "vr_shootlights mend")
+            .help("vr_shootlights mend: every lamp shot out whole again, its lights back on."),
         command("Carved Supports", "vr_carve_support")
             .help("vr_carve_support: the map's wall torches and standing flames, what each is mounted on and which lost it "
                   "to a carve (a torch whose wall is carved away falls, a flame whose pedestal is goes out; console)."),

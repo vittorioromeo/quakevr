@@ -1,6 +1,7 @@
 // weapons.cpp -- the game code of QuakeC's weapons.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_shootlights.hpp" // (shootlights: a lamp of a light texture hit)
 #include "decls/weapons.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -4418,6 +4419,9 @@ void TraceAttack (float damage, glm::vec3 dir)
 	{
 		// BroadcastGunshotEffect(org);
 		qc::BroadcastGunshotEffect (org);
+		// QVR: a lamp of a light texture struck: its glass, its light (shootlights, vr_shootlights.cpp)
+		if (G->trace_ent == G->world)
+			qvr::shootlights::bullet (G->trace_endpos, dir, damage);
 	}
 	// };
 }
@@ -6775,6 +6779,11 @@ void spike_touch ()
 			// WriteVec3(MSG_BROADCAST, self.origin);
 		}
 		bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+		// QVR: a lamp of a light texture struck (shootlights, vr_shootlights.cpp)
+		if (G->other == G->world)
+			qvr::shootlights::projectile (E (G->self)->origin,
+			                              E (G->self)->velocity,
+			                              qc::VR_WpnDmg (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_nail, 9.0f));
 	}
 	// VR_Proj_End();
 	qc::VR_Proj_End ();
@@ -6850,6 +6859,13 @@ void superspike_touch ()
 		qc::WriteByte (G->cVR_OffHand, G->TRUE_);
 		// WriteVec3(MSG_BROADCAST, self.origin);
 		bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+		// QVR: a lamp of a light texture struck (shootlights, vr_shootlights.cpp)
+		if (G->other == G->world)
+			qvr::shootlights::projectile (E (G->self)->origin,
+			                              E (G->self)->velocity,
+			                              qc::VR_WpnDmg (Ent (QI (E (G->self)->owner.bits ())),
+			                                             G->cvarh_vr_dmg_super_nail,
+			                                             18.0f));
 	}
 	// VR_Proj_End();
 	qc::VR_Proj_End ();
