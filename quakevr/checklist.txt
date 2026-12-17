@@ -53,6 +53,8 @@ Flat-screen or VR: In the liquid lab's bay 5, blast the reservoir's east wall, w
 Flat-screen or VR: Drain bay 3's floating pool through its floor, then fire rockets at the room's floor. No waterfall pours from the empty pool. {tags:physics,graphics} {test:liquid_propagation}
 Flat-screen or VR: Pour a little water with the Toolgun on a big floor, then blast a crater in it. You get a small puddle, not a film over the whole floor. The crater fills from the puddle and the puddle shrinks without vanishing first. {tags:physics,graphics,tools} {test:liquid_propagation}
 Flat-screen or VR: Flood bay 1's dry room through the wall, then blast more holes in its floor. The water level eases down with each hole and never drops to a crater's floor and rises back. {tags:physics,graphics} {test:liquid_propagation}
+Flat-screen or VR: switch the flashlight on (on the belt, in a hand, clipped on a gun, or worn with Always on Head), then go to the next level: it starts switched off, still where you left it, so the next level's monsters are not woken by its beam; a save made with it lit and loaded keeps it lit. {tags:vr,flatscreen} {test:flashlight_level_change}
+VR: with OBS Studio running and the window not showing the Spectator Camera, a tip on your wrist gadget suggests the Spectator Camera (its switch bottom left of the menu), once a session; Recording > Spectator Camera Tip off stops it for good, and it never shows with the Spectator Camera already on. {tags:vr,recording} {test:obs_spectator_tip}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}

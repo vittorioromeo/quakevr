@@ -106,7 +106,10 @@ void flicks();
 // A fresh game's baseline: off, on the chest. Loading subsequently restores the saved state.
 void reset();
 // Player field/level parm persistence. Transient poses and model pointers are rebuilt.
-void saveState();
+// `levelChange` (a changelevel, not a save): the light switched off where it is, belt, hand, gun or head, in every
+// mode and in flat play, and saved so (his note 2026-12-17: a lit beam alerts the next level's monsters). A loaded
+// save keeps its own.
+void saveState(bool levelChange = false);
 void restoreState();
 
 // Whether `hand` holds the flashlight: that hand does not force grab (its move tells the server,
