@@ -2311,7 +2311,7 @@ static void Host_Changelevel_f (void)
 
 	if (local) local->activate (); // QVR: dismiss console/menu
 	PR_SwitchQCVM(&sv.qcvm);
-	if (local) local->saveEquipment (); // QVR: the flashlight carried over
+	if (local) local->saveEquipment (1); // QVR: the flashlight carried over, switched off
 	SV_SaveSpawnparms ();
 	SV_SpawnServer (level, -1); // QVR: no save campaign
 	PR_SwitchQCVM(NULL);
@@ -2655,7 +2655,7 @@ static void Host_SavegameRun (void)
 
 	VR_RigStudioBeforeSave (); // QVR: (rigposes) the Rig Studio's Compare grid never in a save
 	PR_SwitchQCVM (&sv.qcvm);
-	if (local) local->saveEquipment (); // QVR: the flashlight saved
+	if (local) local->saveEquipment (0); // QVR: the flashlight saved
 	VR_ClimbRopeBeforeSave (); // QVR: (ropefray) loose cut ropes saved as they lie
 	VR_GeomodBeforeSave (); // QVR: (geomodsave) the craters under way and queued carved whole first
 	SaveData_Fill (&save_data);

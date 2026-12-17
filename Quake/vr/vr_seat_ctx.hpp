@@ -81,6 +81,10 @@ public:
     {
         return net_.cstatic.state == ca_connected && client().worldmodel;
     }
+    [[nodiscard]] bool signedOn() const // in the level: its signon done (the world loaded in and the player spawned)
+    {
+        return hasWorld() && net_.cstatic.signon == SIGNONS;
+    }
     [[nodiscard]] bool connected() const
     {
         return net_.cstatic.state == ca_connected && net_.cstatic.netcon;
