@@ -1651,10 +1651,19 @@ void draw(unsigned framebuffer, int x, int y, int w, int h)
         }
     }
     za::Array<glm::vec2, VisorPanelCount> fades{};
+    bool                                  anyDrawn = false;
     for (int p = 0; p < VisorPanelCount; p++)
     {
         fades[p]                = panelFade(p);
-        state().panels[p].drawn = lp.panels[p].built && fades[p].x > 0.f;
+        const bool drawn        = lp.panels[p].built && fades[p].x > 0.f;
+        state().panels[p].drawn = drawn;
+        anyDrawn                = anyDrawn || drawn;
+    }
+    if (!anyDrawn)
+    {
+        lp.tintDrawn = false;
+        GL_EndGroup();
+        return;
     }
     // Bullet time's mask wanted (its look leaves the panels alone: tintMask), its target ready.
     lp.tintDrawn = vr_flat_visor_no_bt_tint.value != 0.f && bullettime::look().strength > 0.f &&
@@ -1779,13 +1788,11 @@ void renderHeadset()
     {
         return;
     }
-    GLint wasFramebuffer = 0, wasViewport[4]{};
-    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &wasFramebuffer);
-    glGetIntegerv(GL_VIEWPORT, wasViewport);
-    const auto restore = [&]
+    const GLuint wasFramebuffer = GL_BoundDrawFramebuffer();
+    const auto   restore        = [&]
     {
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, static_cast<GLuint>(wasFramebuffer));
-        glViewport(wasViewport[0], wasViewport[1], wasViewport[2], wasViewport[3]);
+        GL_BindFramebufferFunc(GL_FRAMEBUFFER, wasFramebuffer);
+        glViewport(glx, gly, glwidth, glheight);
     };
     QVR_GPU_PROFILE("headset centre popup");
     LayerPass&    lp = hp.layer;

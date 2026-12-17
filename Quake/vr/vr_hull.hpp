@@ -240,6 +240,8 @@ void clearCarved();
 // The next carve's pieces made on the job pool (geomodperf3: a crater's promote, over its frames): setCarved with the
 // same lists takes them (with others, or none posted, it makes its own there as before).
 void postCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& boxes);
+// True when no background postCarved job is still running on the worker pool (lets advance() yield instead of stalling).
+[[nodiscard]] bool carvedReady();
 // worldcells: a carve adding boxes after the last one's keeps each carved brush's parts and subtracts the new boxes
 // alone (the same pieces as made from nothing); the brushes the last setCarved kept so (the test, vr_cells_dump).
 [[nodiscard]] int carvedPartsReused();

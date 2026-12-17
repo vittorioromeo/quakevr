@@ -604,7 +604,6 @@ bool present(int interval)
     {
         return false;
     }
-    const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
     glDisable(GL_SCISSOR_TEST);
     windowInto(s.backbuffer.gl, w, h, false, true);
     windowInto(s.real.gl, w, h, true, false);
@@ -642,10 +641,6 @@ bool present(int interval)
     if (!d3dbridge::submit() || !ok)
     {
         fail(why[0] ? why : "Couldn't record Frame Generation's commands.");
-        if (scissor)
-        {
-            glEnable(GL_SCISSOR_TEST);
-        }
         return false;
     }
 
@@ -678,10 +673,6 @@ bool present(int interval)
         inspect(s, fg.sets[(fg.cur + kSets - 1) % kSets], count);
     }
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
-    if (scissor)
-    {
-        glEnable(GL_SCISSOR_TEST);
-    }
     d3dbridge::unlockForD3D();
 
     // the present thread's: generated at once, the real one evenly after
@@ -987,11 +978,9 @@ extern "C" void VR_FrameGenView(void)
     {
         return;
     }
-    const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
     glDisable(GL_SCISSOR_TEST);
-    GLint drawFbo = 0, readFbo = 0;
-    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &drawFbo);
-    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &readFbo);
+    const GLuint drawFbo = GL_BoundDrawFramebuffer();
+    const GLuint readFbo = GL_BoundReadFramebuffer();
     // The view is in the post-process's source (the float scene, the flat look) until GL_EndRendering's post-process,
     // after the 2D pass: run it now too (into the window: GL's back buffer, or HDR output's float target), so the copy
     // is the frame as the present shows it, less the 2D pass (it used to be the last frame's back buffer: the HUD's
@@ -1001,11 +990,7 @@ extern "C" void VR_FrameGenView(void)
         GL_PostProcess();
     }
     dlssfg::windowInto(dlssfg::fg.hudless.gl, w, h, false, true);
-    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(drawFbo));
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(readFbo));
-    if (scissor)
-    {
-        glEnable(GL_SCISSOR_TEST);
-    }
+    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, drawFbo);
+    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, readFbo);
     dlssfg::fg.hudlessTaken = true;
 }

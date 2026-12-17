@@ -419,10 +419,10 @@ extern "C" void VR_ImGuiRender(void)
     {
         return;
     }
-    GLint     drawFb = 0, readFb = 0, unpackAlign = 4, unpackRow = 0, unpackSkipRows = 0, unpackSkipPixels = 0;
-    GLboolean depthMask = GL_TRUE, colorMask[4] = {GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE};
-    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &drawFb);
-    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &readFb);
+    const GLuint drawFb      = GL_BoundDrawFramebuffer();
+    const GLuint readFb      = GL_BoundReadFramebuffer();
+    GLint        unpackAlign = 4, unpackRow = 0, unpackSkipRows = 0, unpackSkipPixels = 0;
+    GLboolean    depthMask = GL_TRUE, colorMask[4] = {GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE};
     glGetIntegerv(GL_UNPACK_ALIGNMENT, &unpackAlign);
     glGetIntegerv(GL_UNPACK_ROW_LENGTH, &unpackRow);
     glGetIntegerv(GL_UNPACK_SKIP_ROWS, &unpackSkipRows);
@@ -468,8 +468,8 @@ extern "C" void VR_ImGuiRender(void)
     {
         glEnable(GL_FRAMEBUFFER_SRGB);
     }
-    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(drawFb));
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(readFb));
+    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, drawFb);
+    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, readFb);
 }
 
 // ImGui's item hooks (IMGUI_ENABLE_TEST_ENGINE, imconfig.h): only the ID check's. Called only while it runs.

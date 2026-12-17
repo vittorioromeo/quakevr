@@ -38,7 +38,7 @@ namespace qvr::dlss
 // `sceneFbo`'s colour at the window view's size. False: it failed (the reason kept; TAA resolves instead this frame).
 struct Inputs
 {
-    unsigned sceneFbo, colorTex, depthTex, motionTex, maskTex;
+    unsigned sceneFbo, colorTex, depthTex, motionTex, maskTex, maskProgram;
     int      renderWidth, renderHeight;
     float    jitterX, jitterY; // render pixels
     bool     reset;

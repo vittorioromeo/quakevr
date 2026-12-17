@@ -1394,19 +1394,10 @@ extern "C" void VR_TemporalResolve(unsigned fbo, unsigned color, unsigned depth)
     const GLuint groupsX = static_cast<GLuint>((temporalState.width + 15) / 16),
                  groupsY = static_cast<GLuint>((temporalState.height + 15) / 16);
 
-    { // the reactive mask from the stencil
-        QVR_GPU_PROFILE("taa mask");
-        GL_UseProgram(temporalState.maskProgram);
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, depth);
-        glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_STENCIL_TEXTURE_MODE, GL_STENCIL_INDEX);
-        GL_BindImageTextureFunc(3, temporalState.maskTex, 0, GL_FALSE, 0, GL_WRITE_ONLY, VR_GLESImageFormat(GL_R8));
-        GL_DispatchComputeFunc(groupsX, groupsY, 1);
-        glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_STENCIL_TEXTURE_MODE, GL_DEPTH_COMPONENT);
-        GL_MemoryBarrierFunc(GL_TEXTURE_FETCH_BARRIER_BIT | GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
-    }
-
     // Flat DLSS resolves in the TAA's place, the same inputs (vr_dlss.cpp): its result in the scene at the window
     // view's size; the TAA's history restarts if it takes over again. (A failure: the TAA resolves this frame.)
+    // DLSS writes the reactive mask straight into its own shared R8 target alongside depth, avoiding the intermediate
+    // maskTex write and blit.
     if (temporalState.flat && mode == 0 && dlss::active())
     {
         QVR_GPU_PROFILE("dlss");
@@ -1416,6 +1407,7 @@ extern "C" void VR_TemporalResolve(unsigned fbo, unsigned color, unsigned depth)
                depth,
                temporalState.motionTex,
                temporalState.maskTex,
+               temporalState.maskProgram,
                temporalState.width,
                temporalState.height,
                temporalState.jitter[0],
@@ -1441,6 +1433,17 @@ extern "C" void VR_TemporalResolve(unsigned fbo, unsigned color, unsigned depth)
             VectorCopy(e.angles, e.prevAngles);
             return;
         }
+    }
+
+    { // the reactive mask from the stencil
+        QVR_GPU_PROFILE("taa mask");
+        GL_UseProgram(temporalState.maskProgram);
+        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, depth);
+        glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_STENCIL_TEXTURE_MODE, GL_STENCIL_INDEX);
+        GL_BindImageTextureFunc(3, temporalState.maskTex, 0, GL_FALSE, 0, GL_WRITE_ONLY, VR_GLESImageFormat(GL_R8));
+        GL_DispatchComputeFunc(groupsX, groupsY, 1);
+        glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_STENCIL_TEXTURE_MODE, GL_DEPTH_COMPONENT);
+        GL_MemoryBarrierFunc(GL_TEXTURE_FETCH_BARRIER_BIT | GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
     }
 
     {

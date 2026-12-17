@@ -397,6 +397,7 @@ struct WallMemo
     bool      valid[2]{false, false};
     WallKey   key[2]{};
     WallFound found[2]{};
+    double    lastTime[2]{0.0, 0.0};
 };
 
 // A seat's ironsight, its crosshair memo and its wall searches' (SPLITSCREEN.md, phase 4a): the seat owns it
@@ -1874,6 +1875,51 @@ void eachFound(WallFound& f, int h, F&& both)
     both(f.slideAtOnce, t.slideAtOnce[h]);
 }
 
+// Whether two wall-search keys share discrete state and are close enough to reuse the cached result (same-frame pose
+// passes that differ slightly while walking, or high-FPS frames > 120 Hz with tiny motion). Never used when
+// vr_fixed_frames is set so deterministic sweeps/tests remain bit-exact.
+[[nodiscard]] bool wallKeyReusable(const WallKey& a, const WallKey& b, double lastTime)
+{
+    if (a == b)
+    {
+        return true;
+    }
+    if (vr_fixed_frames.value != 0.f)
+    {
+        return false;
+    }
+    if (a.slot != b.slot || a.model != b.model || a.holding != b.holding || a.punching != b.punching ||
+        a.muzzleValid != b.muzzleValid || a.muzzleKnown != b.muzzleKnown || a.sightPosed != b.sightPosed ||
+        a.floor != b.floor || a.backDrawn != b.backDrawn)
+    {
+        return false;
+    }
+    const auto near3 = [](const glm::vec3& u, const glm::vec3& v, float maxDist2)
+    {
+        const glm::vec3 d = u - v;
+        return glm::dot(d, d) <= maxDist2;
+    };
+    const bool sameFrame = a.frame == b.frame;
+    if (sameFrame)
+    {
+        // Within a single frame, flatplay::poseHands runs up to 3x (frame start, move, view); reuse when the weapon
+        // pose only shifted slightly (e.g. walk bob / sub-frame move) instead of re-tracing ~1,300 lines.
+        return near3(a.head, b.head, 1.0f) && near3(a.pos, b.pos, 1.0f) && near3(a.playerOrigin, b.playerOrigin, 1.0f) &&
+               glm::dot(a.aim, b.aim) >= 0.9995f && za::abs(a.adsT - b.adsT) <= 0.02f;
+    }
+    // Across frames above 120 Hz, reuse when the player and weapon are nearly stationary.
+    if (realtime < lastTime || realtime - lastTime >= (1.0 / 120.0))
+    {
+        return false;
+    }
+    return near3(a.head, b.head, 0.0625f) && near3(a.pos, b.pos, 0.0625f) &&
+           near3(a.playerOrigin, b.playerOrigin, 0.0625f) && near3(a.muzzle, b.muzzle, 0.0625f) &&
+           near3(a.viewAngles, b.viewAngles, 0.0625f) && near3(a.rot, b.rot, 0.0625f) &&
+           glm::dot(a.aim, b.aim) >= 0.9999f && za::abs(a.adsT - b.adsT) <= 0.01f &&
+           za::abs(a.wallOn - b.wallOn) <= 0.01f && za::abs(a.slide - b.slide) <= 0.01f &&
+           za::abs(a.tilt - b.tilt) <= 0.01f;
+}
+
 // What wallSearch found for this hand earlier in the frame from the same reads (WallMemo), else its search.
 void wallSearchMemo(const hands::State& s,
                     int                 h,
@@ -1895,7 +1941,7 @@ void wallSearchMemo(const hands::State& s,
     {
         asked.slide = m.key[h].slide;
     }
-    if (m.valid[h] && m.key[h] == asked)
+    if (m.valid[h] && wallKeyReusable(m.key[h], asked, m.lastTime[h]))
     {
         eachFound(m.found[h], h, [](const auto& kept, auto& now) { now = kept; });
         way      = m.found[h].way;
@@ -1906,6 +1952,7 @@ void wallSearchMemo(const hands::State& s,
     eachFound(m.found[h], h, [](auto& kept, const auto& now) { kept = now; });
     m.found[h].roomMost = roomMost;
     m.key[h]            = key;
+    m.lastTime[h]       = realtime;
     m.valid[h]          = true;
 }
 

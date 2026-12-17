@@ -283,21 +283,22 @@ namespace
 }
 
 // Whether (x, y, z) is in water, slime or lava (SV_PointContents' answer), the hull walked from `node`
-// (columnNode's, for a point of its column).
-[[nodiscard]] int wetContentsFrom(int node, float x, float y, float z)
+// (columnNode's, for a point of its column). `mayFlood`: whether geomodwater::mayAffectColumn saw a flood in this column.
+[[nodiscard]] int wetContentsFrom(int node, float x, float y, float z, bool mayFlood)
 {
     vec3_t p{x, y, z};
     int    contents = SV_HullPointContents(&sv.worldmodel->hulls[0], node, p); // (SV_PointContents' steps)
     if (worldtrace::isLiquid(contents))
     {
         contents = worldtrace::liquidKind(contents); // (a current: water)
+        mayFlood = true;
     }
-    return VR_LiquidContents(sv.worldmodel, p, contents);
+    return mayFlood ? VR_LiquidContents(sv.worldmodel, p, contents) : contents;
 }
 
-[[nodiscard]] bool wetFrom(int node, float x, float y, float z)
+[[nodiscard]] bool wetFrom(int node, float x, float y, float z, bool mayFlood)
 {
-    return worldtrace::isLiquid(wetContentsFrom(node, x, y, z));
+    return worldtrace::isLiquid(wetContentsFrom(node, x, y, z, mayFlood));
 }
 } // namespace
 
@@ -306,17 +307,18 @@ namespace
 // 2 to 15 point tests each step, 0.26 ms a frame of secret2's fight).
 [[nodiscard]] float submerged(const glm::vec3& c, float lo, float hi, int* outContents)
 {
-    const float zmin = za::min(lo, c.z);
-    const float zmax = za::max(hi, c.z);
-    const int   node = columnNode(c.x, c.y, zmin, zmax);
+    const float zmin     = za::min(lo, c.z);
+    const float zmax     = za::max(hi, c.z);
+    const int   node     = columnNode(c.x, c.y, zmin, zmax);
+    const bool  mayFlood = geomodwater::mayAffectColumn(c.x, c.y, zmin, zmax);
     // Single-leaf column clear of carved flood cells: no per-point walk or binary search needed.
-    if (node < 0 && !geomodwater::mayAffectColumn(c.x, c.y, zmin, zmax))
+    if (node < 0 && !mayFlood)
     {
         if (!worldtrace::isLiquid(node))
         {
             return 0.f;
         }
-        const int liq = wetContentsFrom(node, c.x, c.y, c.z);
+        const int liq = wetContentsFrom(node, c.x, c.y, c.z, false);
         if (!worldtrace::isLiquid(liq))
         {
             return 0.f;
@@ -328,10 +330,10 @@ namespace
         return 1.f;
     }
     float under = lo;
-    int   liq   = wetContentsFrom(node, c.x, c.y, lo);
+    int   liq   = wetContentsFrom(node, c.x, c.y, lo, mayFlood);
     if (!worldtrace::isLiquid(liq))
     {
-        liq = wetContentsFrom(node, c.x, c.y, c.z);
+        liq = wetContentsFrom(node, c.x, c.y, c.z, mayFlood);
         if (!worldtrace::isLiquid(liq))
         {
             return 0.f;
@@ -342,15 +344,15 @@ namespace
     {
         *outContents = liq;
     }
-    if (wetFrom(node, c.x, c.y, hi))
+    if (wetFrom(node, c.x, c.y, hi, mayFlood))
     {
         return 1.f;
     }
     float above = hi;
     for (int i = 0; i < 7; i++)
     {
-        const float mid                                = (under + above) * 0.5f;
-        (wetFrom(node, c.x, c.y, mid) ? under : above) = mid;
+        const float mid                                          = (under + above) * 0.5f;
+        (wetFrom(node, c.x, c.y, mid, mayFlood) ? under : above) = mid;
     }
     return CLAMP(0.f, ((under + above) * 0.5f - lo) / za::max(hi - lo, 0.01f), 1.f);
 }
