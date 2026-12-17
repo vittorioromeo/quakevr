@@ -13188,3 +13188,36 @@ the clipping's, not the stealth code's.
   must show differing 0. Before the fix: deadcon 124640, deadmenu 240128 texels in the side panels' frame slots, the
   menu's red text plainly in both side panels after the respawn (review/visorghost/before_after.png, top; after:
   bottom). His screenshot: review/visorghost/visor_console_ghost.webp.
+
+## dlsscpu: DLSS's GL/D3D hand-overs on the main thread (branch agent/dlsscpu, 2026-12-17)
+
+- **What the time is** (vr_profile scopes inside each call, flat DLSS on vrstart, ThinLTO, exclusive): no resource is
+  made a frame (ensureTargets keeps them; the colour format is asked only on a change), no CPU wait for the GPU (the
+  allocator's fence wait 0.000 ms), one lock for all the inputs already. NGX's evaluate 0.09-0.12 ms, the list's
+  reset 0.02, ExecuteCommandLists + signal 0.04: the "dlss d3d" zone, NGX's own CPU. The rest is GL's semaphore calls:
+  **every one of them (glSemaphoreParameterui64vEXT, glSignalSemaphoreEXT, glWaitSemaphoreEXT) waits for NVIDIA's
+  threaded GL driver to catch up with the main thread**. The first of the frame pays the driver's whole backlog (the
+  scene's commands not yet sent: 0.12-0.15 ms here, the 0.32 ms "dlss inputs" of his trace), each later one a round
+  trip (0.005-0.02 ms). Taking a call away moves the backlog to the next: with the inputs' lock gone the unlock's
+  parameter call took 0.15 instead of 0.06; a ring of 64 semaphores over the one fence, their values set ahead (no
+  parameter call a hand-over), moved it to glSignalSemaphoreEXT (0.17-0.21). The ring was dropped (no gain, a 0.3 ms
+  batch every 32 frames).
+- **Changed**: lockForGL returns at once when neither queue was given work since GL's last wait (the work queue's
+  recorder value and the present queue's copies unchanged): GL's commands already come after all of D3D's. That is
+  DLSS's inputs every frame (the last frame's output lock covered DLSS's reads), each splitscreen seat after the
+  first, and frame generation's first lock after DLSS's output. One queue signal, one parameter call and one GL wait
+  fewer a frame (a seat). Same GPU work: the image is unchanged.
+- **A/B** (ABBAABBA, ThinLTO, exclusive, 1800 frames each, medians A -> B): "dlss inputs" (with the unlock) 0.238 ->
+  0.205 ms, "dlss unlock" 0.080 -> 0.203 (the backlog moved there), "dlss d3d" 0.172 -> 0.171, "dlss output" 0.013 ->
+  0.015, the whole "dlss" scope 0.428 -> 0.390, GPU "dlss" 0.61 -> 0.62 (noise). One B run was disturbed (GPU 3.9 ms)
+  and left out of the GPU median only.
+- **Same look**: a hash can't show it: vrstart's frames differ run to run on next too (DLSS off: 1.6% of the pixels;
+  DLSS on: A against A 5.1-5.4%, mean 0.09). B against A: 5.6-5.7%, mean 0.09-0.10, the same; no corruption.
+- **Left**: the backlog itself is GL's own work for the scene, paid wherever the first sync falls. Taking more off the
+  main thread means NGX's recording (the "dlss d3d" 0.17 ms) on another thread: GL may wait for the D3D fence value
+  before D3D signals it (D3D12 fences allow it), so the main thread need not wait for the recording. Not done: NGX
+  then runs off the main thread (frame generation's evaluate shares its parameters) and a failure there must still
+  signal the fence or GL waits for ever.
+- **Tests**: dlss_test 3/1 (the Quality + flat TAA case: "TAA resolved as well as DLSS", the same on next's exe, 2 of
+  2), dlssfg_test 8/0 (a first run's "real frames well under the FPS limit" on a busy machine passed again),
+  split_upscale 152/0, split_hotplug 53/0, d3dfail 10/0, reflex 3/0, flathdr 5/0.
