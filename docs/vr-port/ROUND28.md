@@ -13366,14 +13366,17 @@ burst, a break sound, that region dark and its light(s) off through lightfixture
   Texture Studio's Destruction section ("Shootable Light" Auto/Off/On with a status line, "Light Health"), saved
   like the other tweaks (vr_geomodtex). Auto: glowing regions, not animated (`+`/`-` prefixed: slime/lava/sky-like
   textures and animated panels are left out), glow <= 0.75 of the texture.
-- **Server** (vr_shootlights_server.cpp, SharedWorld): bullets (TraceAttack on the world), nails (spike/superspike
-  touch on the world) and blasts (T_RadiusDamage: Quake's falloff, its line clear, x vr_shootlights_splash) add
-  damage per lamp per frame; a lamp in a carved-away place does not count. Health vr_shootlights_health (20) x the
+- **Server** (vr_shootlights_server.cpp, SharedWorld): bullets (TraceAttack, AD's ad_TraceAttack), lightning beams'
+  ends (LightningDamage, AD's ad_LightningDamage), any game's missiles meeting the world (SV_Impact's hook
+  VR_ShootlightsImpact: a flying, bouncing or tossed entity over 100 u/s, not a player; vr_shootlights_missile 10, so
+  nails, bolts, plasma and AD's bullets of every game) and blasts (T_RadiusDamage: Quake's falloff, its line clear,
+  x vr_shootlights_splash) add damage per lamp per frame; a lamp in a carved-away place does not count. Health vr_shootlights_health (20) x the
   texture's Light Health. Hits go unreliable on the datagram (QVR_SVC_SHOOTLIGHT kind 1, heard-only); breaks go
   reliable in order to each spawned client (kind 2 live, 3 quiet for a joining or loading client, 4 clear).
   QVR_NET_VERSION 74. Saves keep `// qvrlamp surface region ti tj` lines (read before the load's reset, applied after).
 - **Client** (vr_shootlights_client.cpp): a broken lamp's region drawn dark by a modulate overlay (a mottled mask,
-  x vr_shootlights_dark 0.18); a hit flickers its glow (vr_shootlights_flicker 0.4 s); glass shards (particle preset
+  x vr_shootlights_dark 0.04: the glow is HDR, 0.18 still read as a pale lamp); the unshot draw is untouched (a frame
+  with vr_shootlights 0 and 1 the same); `vr_shootlights_seen` prints the client's broken lamps and their sign; a hit flickers its glow (vr_shootlights_flicker 0.4 s); glass shards (particle preset
   GlassShards) and the synthesised sounds vr/glass_hit1..3, vr/glass_break1..3 (Misc/quakevr/make_glass_sounds.py).
 - **Lights out**: a light owns the lamps it faces within vr_shootlights_reach (96), the nearest and those within
   vr_shootlights_own (1.3) x its distance + 8 (by cluster); a generated `_surface` light owns its surface's lamps.
@@ -13384,7 +13387,12 @@ burst, a break sound, that region dark and its light(s) off through lightfixture
 - **Test**: `map e1m1; wait15; god; vr_shootlights_test start` (25 checks): a tlight02 lamp hit once (no break, a glass
   sound), twice (broken, the client's burst and break), its tile's other lamp whole; tlight11 frame miss, band hit
   breaks its cluster; a blast breaks a lamp; the floor under its light relit darker (147 -> 69), the light out,
-  another tlight02 light on; save/load keeps the broken lamps and the light out.
+  another tlight02 light on; two missiles (SV_Impact's hook) break a third lamp, one does not; save/load keeps the
+  broken lamps and the light out (28 checks). Multiplayer: `mp_test.py suite --only mp_shootlights` (10 checks): the
+  host breaks a lamp, remote B sees the same lamps broken, a late joiner C too.
+  Review: review/shootlights/composite.png (tlight02 before/after, tlight11 before/after, glass hit and break burst).
+  Note for screenshots: `notarget` (e1m1's grunts otherwise shoot the pillar's band during the long waits).
   Screenshots: `vr_shootlights_test pose lamp|band|glass|look` (review/shootlights/).
 - **Open**: only the lamp's glow flickers on a hit (not the room light); animated textures are not auto-shootable;
-  other hitscan paths (lightning, the expansions' own hitscan weapons) are not hooked.
+  a broken band pillar can show a one-pixel lit edge on its neighbouring face at a grazing angle; agrunt 21/31/32 fail
+  the same on next 5e9619d4a9 (not this change), agrunt 276 only in the batch.

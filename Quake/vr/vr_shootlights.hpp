@@ -66,6 +66,8 @@ void draw();  // the broken and flickering lamps darkened (each eye, the opaque 
 
 // vr_shootlights [mend]: the map's lamps, those broken; mend: every one whole again (server). Debug > World.
 void registerCommands();
+// vr_shootlights_seen (the client's: its broken lamps and their sign, for the multiplayer test)
+void registerClientCommands();
 // vr_shootlights_test (vr_shootlights_test.cpp).
 void registerTestCommands();
 

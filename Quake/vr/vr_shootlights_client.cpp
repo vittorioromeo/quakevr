@@ -10,6 +10,7 @@
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include "common.h"
+#include "cmd.h"
 #include "console.h"
 #include "q_sound.h"
 #include "client.h"
@@ -480,6 +481,31 @@ void lightsOfLamp(int i, int* out, int max, int& n)
 const Counts& counts()
 {
     return counted;
+}
+
+namespace
+{
+void seen_f()
+{
+    // (the lamps by number: the same world gives the same numbers on every machine)
+    za::U32 sign  = 2166136261u;
+    int     count = 0;
+    for (za::SizeT i = 0; i < client.broken.size(); i++)
+    {
+        if (clientBroken(static_cast<int>(i)))
+        {
+            sign = (sign ^ static_cast<za::U32>(i)) * 16777619u;
+            count++;
+        }
+    }
+    const bool here = !client.broken.empty();
+    Con_Printf("shootlights_seen: %d broken, sign %08x%s\n", here ? count : 0, here ? sign : 0u, here ? "" : " (no world)");
+}
+} // namespace
+
+void registerClientCommands()
+{
+    Cmd_AddCommand("vr_shootlights_seen", seen_f);
 }
 
 } // namespace qvr::shootlights
