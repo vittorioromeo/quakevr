@@ -277,6 +277,41 @@ void CarvedWorld::make(void* user, za::Vector<Simulation::Part>& out)
         w.cellMade.clear();
         w.cellMade.resize(w.cellTris.size());
     }
+    // Polygonize dirty runtime brushes on the worker thread (keeps brushes::forEachPolygon off the main thread).
+    za::Vector<glm::vec3> piecePoints;
+    za::Vector<PiecePoly> piecePolys;
+    for (const brushes::Brush& b : r.pieceBrushes)
+    {
+        brushes::forEachPolygon(b,
+                                [&](int face, const glm::dvec3* points, int count)
+        {
+            if (count < 3 || face < 0 || static_cast<za::SizeT>(face) >= b.faces.size())
+            {
+                return;
+            }
+            const brushes::Face& f = b.faces[static_cast<za::SizeT>(face)];
+            glm::dvec3           nrm{0.0};
+            for (int k = 1; k + 1 < count && glm::dot(nrm, nrm) < 1e-12; k++)
+            {
+                nrm = glm::cross(points[k] - points[0], points[k + 1] - points[0]);
+            }
+            const bool flip = glm::dot(nrm, f.normal) < 0.0;
+            PiecePoly  pp;
+            pp.first    = static_cast<int>(piecePoints.size());
+            pp.count    = count;
+            pp.material = static_cast<za::U8>(materialOf(f.texture, f.texture[0] == '{'));
+            pp.lo       = glm::vec3{1e30f};
+            pp.hi       = glm::vec3{-1e30f};
+            for (int k = 0; k < count; k++)
+            {
+                const glm::vec3 p = glm::vec3{points[flip ? count - 1 - k : k]};
+                piecePoints.pushBack(p);
+                pp.lo = glm::min(pp.lo, p);
+                pp.hi = glm::max(pp.hi, p);
+            }
+            piecePolys.pushBack(pp);
+        });
+    }
     za::Vector<polyclip::Poly> parts, next;
     za::Vector<int>            near;
     for (const int c : r.cells)
@@ -323,14 +358,14 @@ void CarvedWorld::make(void* user, za::Vector<Simulation::Part>& out)
             }
         }
         // The pieces' faces in it.
-        for (const PiecePoly& pp : r.piecePolys)
+        for (const PiecePoly& pp : piecePolys)
         {
             if (pp.lo.x > cellHi.x || pp.hi.x < cellLo.x || pp.lo.y > cellHi.y || pp.hi.y < cellLo.y ||
                 pp.lo.z > cellHi.z || pp.hi.z < cellLo.z)
             {
                 continue;
             }
-            const glm::vec3* p = r.piecePoints.data() + pp.first;
+            const glm::vec3* p = piecePoints.data() + pp.first;
             for (int k = 1; k + 1 < pp.count; k++)
             {
                 polyclip::Poly clipped;
@@ -396,11 +431,12 @@ void CarvedWorld::copyOnce(const qmodel_t* model)
 void CarvedWorld::restart(Simulation& sim)
 {
     sim.waitParts();
-    world      = nullptr;
-    upm        = 0.f;
-    geoVersion = 0;
-    editSerial = 0;
-    started    = false;
+    world       = nullptr;
+    upm         = 0.f;
+    geoVersion  = 0;
+    editSerial  = 0;
+    lastBuildAt = 0.0;
+    started     = false;
     cellTris.clear();
     cellMade.clear();
     wholeTris.clear();
@@ -438,10 +474,16 @@ void CarvedWorld::frame(Simulation& sim, const qmodel_t* model, float unitsPerMe
         return;
     }
     const double start = Sys_DoubleTime();
-    geoVersion         = version;
-    editSerial         = serial;
-    req                = Request{};
-    req.upm            = upm;
+    // Coalesce rapid explosion bursts in live play so Steam Audio's Embree BVH isn't rebuilt/committed on every
+    // intermediate promote/merge/cut step. Keep the first carve and vr_fixed_frames tests immediate.
+    if (started && vr_fixed_frames.value == 0.f && lastBuildAt > 0.0 && start - lastBuildAt < 0.25)
+    {
+        return;
+    }
+    geoVersion = version;
+    editSerial = serial;
+    req        = Request{};
+    req.upm    = upm;
     if (!started)
     {
         started = true;
@@ -587,35 +629,7 @@ void CarvedWorld::frame(Simulation& sim, const qmodel_t* model, float unitsPerMe
         {
             continue;
         }
-        brushes::forEachPolygon(*b,
-                                [&](int face, const glm::dvec3* points, int count)
-        {
-            if (count < 3 || face < 0 || static_cast<za::SizeT>(face) >= b->faces.size())
-            {
-                return;
-            }
-            const brushes::Face& f = b->faces[static_cast<za::SizeT>(face)];
-            glm::dvec3           nrm{0.0};
-            for (int k = 1; k + 1 < count && glm::dot(nrm, nrm) < 1e-12; k++)
-            {
-                nrm = glm::cross(points[k] - points[0], points[k + 1] - points[0]);
-            }
-            const bool flip = glm::dot(nrm, f.normal) < 0.0;
-            PiecePoly  pp;
-            pp.first    = static_cast<int>(req.piecePoints.size());
-            pp.count    = count;
-            pp.material = static_cast<za::U8>(materialOf(f.texture, f.texture[0] == '{'));
-            pp.lo       = glm::vec3{1e30f};
-            pp.hi       = glm::vec3{-1e30f};
-            for (int k = 0; k < count; k++)
-            {
-                const glm::vec3 p = glm::vec3{points[flip ? count - 1 - k : k]};
-                req.piecePoints.pushBack(p);
-                pp.lo = glm::min(pp.lo, p);
-                pp.hi = glm::max(pp.hi, p);
-            }
-            req.piecePolys.pushBack(pp);
-        });
+        req.pieceBrushes.pushBack(*b);
     }
     req.boxes    = boxes;
     req.detached = detached;
@@ -632,6 +646,7 @@ void CarvedWorld::frame(Simulation& sim, const qmodel_t* model, float unitsPerMe
     }
     st.cells    = static_cast<int>(n);
     st.detached = apart;
+    lastBuildAt = start;
     (void)sim.buildParts(make, this, ZA_MOVE(keep));
     st.lastCells   = static_cast<int>(req.cells.size());
     st.lastRegions = remade;

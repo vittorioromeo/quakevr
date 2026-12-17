@@ -13,6 +13,7 @@
 #include <glm/vec3.hpp>
 #include "gl_model.h"
 #include "vr_audiosim.hpp"
+#include "vr_brushes.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -73,14 +74,13 @@ private:
     // What a build reads (the pool's): written by the main thread only while no build is pending.
     struct Request
     {
-        bool                   split{false}; // the map's faces cut into the cells first (the first carve's)
-        za::Vector<za::U8>     regions;      // the base's made again (by region)
-        za::Vector<int>        cells;        // made again
-        za::Vector<glm::dvec3> boxes;        // all of them (lo, hi pairs)
-        za::Vector<za::U8>     detached;
-        za::Vector<glm::vec3>  piecePoints;
-        za::Vector<PiecePoly>  piecePolys;
-        float                  upm{1.f};
+        bool                       split{false}; // the map's faces cut into the cells first (the first carve's)
+        za::Vector<za::U8>         regions;      // the base's made again (by region)
+        za::Vector<int>            cells;        // made again
+        za::Vector<glm::dvec3>     boxes;        // all of them (lo, hi pairs)
+        za::Vector<za::U8>         detached;
+        za::Vector<brushes::Brush> pieceBrushes; // polygonized on the worker thread in make()
+        float                      upm{1.f};
     };
 
     static void make(void* user, za::Vector<Simulation::Part>& out);
@@ -115,8 +115,9 @@ private:
     unsigned        epoch{0}; // the scene's (Simulation::epoch) the parts are for
     unsigned        geoVersion{0};
     za::U32         editSerial{0};
-    bool            started{false};  // the map's first carve seen (the cells' state set, the split asked for)
-    const qmodel_t* copied{nullptr}; // the map whose faces and grid are below (prepare)
+    double          lastBuildAt{0.0}; // coalesce rapid explosion bursts in live play
+    bool            started{false};   // the map's first carve seen (the cells' state set, the split asked for)
+    const qmodel_t* copied{nullptr};  // the map whose faces and grid are below (prepare)
 
     // The map's faces (Quake's units), copied at its start (prepare); cut into the cells by the first build.
     za::Vector<glm::vec3>       facePoints;

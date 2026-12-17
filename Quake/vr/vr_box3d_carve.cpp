@@ -746,12 +746,29 @@ void carveFrame()
         take(ZA_MOVE(todo)); // (none to clip: the parts' own meshes again, or nothing changed)
         return;
     }
-    za::Vector<const b3MeshData*> bases;
+    // Incremental clipping: when a chunk already has a carved mesh and boxes were only added, clip the existing carved
+    // mesh against only the new box(es) instead of re-clipping the entire base chunk against every historical box.
+    za::Vector<const b3MeshData*>      srcs;
+    za::Vector<za::Vector<glm::dvec3>> clipBoxes;
+    srcs.reserve(todo.size());
+    clipBoxes.reserve(todo.size());
     for (const World::Remake& r : todo)
     {
-        bases.pushBack(world->level[r.part].base);
+        const World::LevelPart& p = world->level[r.part];
+        za::Vector<glm::dvec3>  delta;
+        if (p.carved && !r.boxes.empty() && addedBoxes(p.boxes, r.boxes, delta) && !delta.empty())
+        {
+            srcs.pushBack(p.carved);
+            clipBoxes.pushBack(ZA_MOVE(delta));
+        }
+        else
+        {
+            srcs.pushBack(p.base);
+            clipBoxes.pushBack(r.boxes);
+        }
     }
-    world->carveJob = jobs::async([todo = ZA_MOVE(todo), bases = ZA_MOVE(bases), m2u = world->m2u]() mutable
+    world->carveJob = jobs::async(
+        [todo = ZA_MOVE(todo), srcs = ZA_MOVE(srcs), clipBoxes = ZA_MOVE(clipBoxes), m2u = world->m2u]() mutable
     {
         const carveperf::PoolScope poolTime{carveperf::Pool::Box3d};
         jobs::parallelFor(carveSite,
@@ -764,7 +781,7 @@ void carveFrame()
                 if (!todo[k].boxes.empty())
                 {
                     const double t0 = Sys_DoubleTime();
-                    todo[k].mesh    = carvedMeshOf(bases[k], todo[k].boxes, m2u);
+                    todo[k].mesh    = carvedMeshOf(srcs[k], clipBoxes[k], m2u);
                     todo[k].ms      = (Sys_DoubleTime() - t0) * 1000.0;
                 }
             }

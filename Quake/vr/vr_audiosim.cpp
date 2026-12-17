@@ -394,7 +394,8 @@ void Simulation::applyParts(PartsBuilt&& p)
         }
         Built b{nullptr, w.mesh, 0, 0.0};
         releaseBuilt(b);
-        worldParts.erase(worldParts.begin() + static_cast<za::PtrDiffT>(i));
+        worldParts[i] = worldParts.back();
+        worldParts.popBack();
     }
     // The new ones in (an empty one: none).
     int builtTris = 0;
