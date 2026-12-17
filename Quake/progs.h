@@ -72,6 +72,12 @@ typedef struct edict_s
 	float		freetime;		/* sv.time when the object was freed */
 	double		thinkcount;		/* QVR: its thinks run (SV_RunThink; the game's thinkcount: the armed grunts' census) */
 	unsigned char	thinkdefer;	/* QVR: server frames its due think has waited (vr_think_spread: VR_ThinkSpreadDefer) */
+	// QVR BEGIN: self-validating cached classname classification (vr_entclass.hpp)
+	string_t	vr_cls_str;
+	unsigned int	vr_cls_gen;
+	unsigned char	vr_cls_kind;
+	unsigned char	vr_cls_flags;
+	// QVR END
 	entvars_t	v;			/* C exported fields from progs */
 
 	/* other fields from progs come immediately after */

@@ -43,6 +43,7 @@
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progs.h"
+#include "vr_entclass.hpp"
 #include "server.h"
 #include "console.h"
 #include "gl_model.h"
@@ -166,7 +167,7 @@ void debugBoxTouch(edict_t* target, edict_t* player, int which)
 // A weapon lying about or flying (QC's thrown_weapon: dropped, thrown, a monster's, one placed in a map).
 [[nodiscard]] bool thrownWeapon(edict_t* target)
 {
-    return !ZA_STRCMP(PR_GetString(target->v.classname), "thrown_weapon");
+    return entclass::is(target, entclass::Kind::ThrownWeapon);
 }
 
 // Such a weapon is also taken where the fist meets its drawn shape: its box is a small cube round
@@ -182,7 +183,7 @@ void debugBoxTouch(edict_t* target, edict_t* player, int which)
 // monster's arm or chest, or swung past it, took it; the author's note vrtesthall_2026-10-24_01-10-14).
 [[nodiscard]] bool armedWeapon(edict_t* target)
 {
-    return !ZA_STRCMP(PR_GetString(target->v.classname), "vr_ag_weapon");
+    return entclass::is(target, entclass::Kind::AgWeapon);
 }
 
 // The armed monster holding `weapon` when it is a living ragdoll (staggering, down, in the physical tug: every

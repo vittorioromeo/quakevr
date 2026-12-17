@@ -15,6 +15,7 @@
 #include "render.h"
 #include "client.h"
 #include "gl_model.h"
+#include "vr_modelmetadata.hpp"
 #include "tunables/vr_tunables_smallgibs.hpp"
 #include "vr_mem.hpp"
 #include "vr_units.hpp"
@@ -73,7 +74,7 @@ float  peak      = 0.f;  // the most squash drawn
 
 [[nodiscard]] bool isBrain(const entity_t* e)
 {
-    return e && e->model && e->model->type == mod_alias && ZA_STRNCMP(e->model->name, "progs/gib_brain", 15) == 0;
+    return e && e->model && e->model->type == mod_alias && modelmeta::has(e->model, modelmeta::Trait::GibBrain);
 }
 
 void step(Spring& s, float dt)

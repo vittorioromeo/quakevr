@@ -14,6 +14,7 @@
 #include "protocol.h"
 #include "cmd.h"
 #include "progs.h"
+#include "vr_entclass.hpp"
 #include "server.h"
 #include "console.h"
 #include "host.h"
@@ -66,7 +67,7 @@ constexpr float   most = 256.f; // (a value farther than this: not a hand's, the
     for (int i = svs.maxclients + 1; i < sv.qcvm.num_edicts; i++)
     {
         edict_t* e = edictOf(i);
-        if (!e || e->free || !e->v.modelindex || ZA_STRCMP(PR_GetString(e->v.classname), "thrown_weapon") != 0)
+        if (!e || e->free || !e->v.modelindex || !entclass::is(e, entclass::Kind::ThrownWeapon))
         {
             continue;
         }

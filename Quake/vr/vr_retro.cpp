@@ -1601,7 +1601,7 @@ extern "C" void VR_RetroCall(entity_t* e, const texture_t* t, float out[4])
     {
         return;
     }
-    const bool      liquid = t->name[0] == '*' && ZA_STRNCMP(t->name, "*teleport", 9) != 0;
+    const bool      liquid = TEXTYPE_ISLIQUID(t->type) && t->type != TEXTYPE_TELE;
     const Override* to     = overrideFor(t, true, t->name);
     if (liquid || to)
     {
@@ -1617,7 +1617,7 @@ extern "C" int VR_RetroTexturePlain(const texture_t* t)
     {
         return 1;
     }
-    const bool liquid = t->name[0] == '*' && ZA_STRNCMP(t->name, "*teleport", 9) != 0;
+    const bool liquid = TEXTYPE_ISLIQUID(t->type) && t->type != TEXTYPE_TELE;
     return liquid || overrideFor(t, true, t->name) ? 0 : 1;
 }
 

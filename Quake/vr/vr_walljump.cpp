@@ -13,6 +13,7 @@
 #include "cmd.h"
 #include "console.h"
 #include "server.h"
+#include "vr_entclass.hpp"
 #include "world.h"
 #include "progs.h"
 #include "vr_box3d.hpp"
@@ -1095,7 +1096,7 @@ bool kicksOff(edict_t* e)
     {
         return e->v.health > 0.f; // (a live player or monster: a body)
     }
-    if (!ZA_STRCMP(PR_GetString(e->v.classname), "vr_pole_solid"))
+    if (entclass::is(e, entclass::Kind::VrPoleSolid))
     {
         return true; // (a solid pole's boxes)
     }
@@ -2287,7 +2288,7 @@ RestTest restTest; // seat-shared: vr_walljump_rest_test's state (the host's lev
             known = t.num[k] == i;
         }
         // (Not a weapon as a prop: his held or holstered one rides his hand or body, off any floor.)
-        if (!known && !e->free && box3d::isBox3DProp(i) && ZA_STRCMP(PR_GetString(e->v.classname), "thrown_weapon") != 0)
+        if (!known && !e->free && box3d::isBox3DProp(i) && !entclass::is(e, entclass::Kind::ThrownWeapon))
         {
             t.num[t.count]    = i;
             t.first[t.count]  = e->v.origin[2];

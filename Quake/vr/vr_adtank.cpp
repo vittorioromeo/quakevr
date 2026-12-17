@@ -2,6 +2,7 @@
 #include "vr_seat_ctx.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_adtank_hosted.hpp"
+#include "vr_modelmetadata.hpp"
 // vr_adtank.cpp -- see vr_adtank.hpp.
 
 #include "vr_hand.hpp"
@@ -1254,7 +1255,7 @@ void updateSeen(const glm::vec3& eye)
     for (int n = 1; n < cl.num_entities; n++)
     {
         const entity_t& e = cl_entities[n];
-        if (!e.model || e.model->type != mod_alias || ZA_STRNCMP(e.model->name, "progs/vr_fueltank", 17) != 0 ||
+        if (!e.model || e.model->type != mod_alias || !modelmeta::has(e.model, modelmeta::Trait::FuelTank) ||
             e.msgtime != cl.mtime[0])
         {
             continue;

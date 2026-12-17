@@ -65,6 +65,7 @@
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progs.h"
+#include "vr_entclass.hpp"
 #include "server.h"
 #include "console.h"
 #include "vr_wav.h"
@@ -3215,7 +3216,7 @@ extern "C" void VR_WriteEntityUpdate(sizebuf_t* msg, edict_t* ent, int bits)
         MSG_WriteShort(msg, gun);
         if (gun)
         {
-            const bool worn   = !ZA_STRCMP(PR_GetString(ent->v.classname), "vr_fueltank_worn");
+            const bool worn   = qvr::entclass::is(ent, qvr::entclass::Kind::VrFueltankWorn);
             const int  wearer = worn && ent->v.owner ? NUM_FOR_EDICT(PROG_TO_EDICT(ent->v.owner)) : 0;
             MSG_WriteShort(msg, wearer);
             if (!wearer)
@@ -3738,7 +3739,7 @@ bool isBot(int slot)
     const FieldOffsets& f   = fields();
     edict_t* const      ent = EDICT_NUM(slot + 1);
     return !ent->free && ent->v.modelindex != 0.f && f.ishuman >= 0 && fieldFloatOr(ent, f.ishuman, 1.f) == 0.f &&
-           !ZA_STRCMP(PR_GetString(ent->v.classname), "player");
+           qvr::entclass::is(ent, qvr::entclass::Kind::Player);
 }
 
 bool botHeld(edict_t* bot, int hand, view::HeldPlace& out)

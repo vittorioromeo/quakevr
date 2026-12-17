@@ -18,6 +18,7 @@
 #include "mathlib.h"
 #include "pr_comp.h"
 #include "server.h"
+#include "vr_entclass.hpp"
 #include "console.h"
 #include "gl_model.h"
 #include "world.h"
@@ -1029,7 +1030,7 @@ void ladderPvsTest_f()
     for (int n = 1; n < qcvm->num_edicts && !ladder; n++)
     {
         edict_t* e = EDICT_NUM(n);
-        if (!e->free && !ZA_STRCMP(PR_GetString(e->v.classname), "vr_ladder") &&
+        if (!e->free && entclass::is(e, entclass::Kind::VrLadder) &&
             glm::distance(glm::vec3{e->v.origin[0], e->v.origin[1], e->v.origin[2]}, glm::vec3{550.f, 704.f, 0.f}) < 16.f)
         {
             ladder = e;

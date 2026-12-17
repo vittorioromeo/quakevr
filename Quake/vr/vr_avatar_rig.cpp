@@ -5,6 +5,7 @@
 #include "vr_units_bot.hpp"
 #include "common.h"
 #include "gl_model.h"
+#include "vr_modelmetadata.hpp"
 #include "console.h"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
@@ -70,7 +71,7 @@ namespace
 
 bool calibration::isDollRig(const ragdoll::Rig* rig)
 {
-    return rig && rig->model && ZA_STRNCMP(rig->model->name, "progs/vrdoll", 12) == 0;
+    return rig && rig->model && modelmeta::has(rig->model, modelmeta::Trait::Doll);
 }
 
 const ragdoll::Rig* calibration::fitRig(const ragdoll::Rig* rig, const Calibration* c, float scale, int owner)

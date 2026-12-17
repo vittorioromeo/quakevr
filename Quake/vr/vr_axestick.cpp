@@ -47,6 +47,7 @@
 #include "mathlib.h"
 #include "pr_comp.h"
 #include "progs.h"
+#include "vr_entclass.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "server.h"
 #include "console.h"
@@ -1794,7 +1795,7 @@ bool beforeStep(edict_t* ent, const glm::vec3& com, const glm::vec3& vel, const 
     }
     if (owner < 1 || owner > svs.maxclients)
     {
-        if (vr_debug_axestick.value >= 3 && !ZA_STRCMP(PR_GetString(ent->v.classname), "thrown_weapon"))
+        if (vr_debug_axestick.value >= 3 && entclass::is(ent, entclass::Kind::ThrownWeapon))
         {
             report(ent, "not looked at: its owner is %d, not a player", owner);
         }
@@ -2641,7 +2642,7 @@ void serverFrame(bool worldRan)
         // wpnany: a stuck prop (a loose bayonet: no think of its own) runs QC's stuck think as a thrown weapon does
         // from its own (wpnthrow_think): a hand's tug pulls it out, it falls with its host, its wound bleeds. One path.
         if (const func_t thinkFn = bindings().AxeStick_Think;
-            thinkFn && worldRan && ZA_STRCMP(PR_GetString(ent->v.classname), "thrown_weapon") != 0)
+            thinkFn && worldRan && !entclass::is(ent, entclass::Kind::ThrownWeapon))
         {
             const int oldSelf      = pr_global_struct->self;
             pr_global_struct->self = EDICT_TO_PROG(ent);

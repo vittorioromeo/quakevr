@@ -109,9 +109,8 @@ struct Entry
     bool  swapped{false};
 };
 ankerl::unordered_dense::map<const texture_t*, Entry> cache;
-const qmodel_t*                                       cacheWorld                = nullptr;
-char                                                  cacheWorldName[MAX_QPATH] = {};
-int                                                   cacheGeneration           = -1;
+const qmodel_t*                                       cacheWorld      = nullptr;
+int                                                   cacheGeneration = -1;
 
 // * any run of characters, ? one; both lower case.
 bool match(const char* p, const char* s)
@@ -576,14 +575,12 @@ Entry resolve(const texture_t* t)
 // A new map: the cfg read again (it may have been edited) and every texture looked at anew.
 void checkWorld()
 {
-    if (cacheWorld == cl.worldmodel && cacheGeneration == worldGeneration() &&
-        (!cl.worldmodel || !ZA_STRCMP(cacheWorldName, cl.worldmodel->name)))
+    if (cacheWorld == cl.worldmodel && cacheGeneration == worldGeneration())
     {
         return;
     }
     cacheWorld      = cl.worldmodel;
     cacheGeneration = worldGeneration();
-    q_strlcpy(cacheWorldName, cl.worldmodel ? cl.worldmodel->name : "", sizeof(cacheWorldName));
     cache.clear();
     const za::SizeT        before = kinds.size();
     za::Vector<za::String> names;
@@ -625,9 +622,8 @@ void onGameDirChanged()
     kinds.clear();
     detailRules.clear();
     cache.clear();
-    cacheWorld        = nullptr;
-    cacheGeneration   = -1;
-    cacheWorldName[0] = '\0';
+    cacheWorld      = nullptr;
+    cacheGeneration = -1;
 }
 
 namespace

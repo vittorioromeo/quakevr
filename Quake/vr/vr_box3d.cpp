@@ -19,6 +19,7 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_engine_server.hpp"
+#include "vr_entclass.hpp"
 #include "vr_box3d.hpp"
 #include "vr_geomod_water.hpp"
 #include "vr_geomoddoors.hpp"
@@ -941,9 +942,9 @@ void syncPropRopes()
         {
             continue;
         }
-        const char* klass = PR_GetString(t->v.classname);
-        const bool  tank  = !ZA_STRCMP(klass, "vr_fueltank");
-        if (!tank && ZA_STRCMP(klass, "vr_flailhead") != 0)
+        const auto tk   = qvr::entclass::kind(t);
+        const bool tank = tk == qvr::entclass::Kind::VrFueltank;
+        if (!tank && tk != qvr::entclass::Kind::VrFlailhead)
         {
             continue;
         }
@@ -951,7 +952,7 @@ void syncPropRopes()
         edict_t*              g    = PROG_TO_EDICT(fieldInt(t, link));
         const int             gn   = NUM_FOR_EDICT(g);
         if (gn <= svs.maxclients || g->free || fieldInt(g, link) != EDICT_TO_PROG(t) ||
-            ZA_STRCMP(PR_GetString(g->v.classname), "thrown_weapon") != 0 ||
+            !qvr::entclass::is(g, qvr::entclass::Kind::ThrownWeapon) ||
             (!tank && ZA_STRCMP(PR_GetString(g->v.model), qvr::admelee::flailModel) != 0))
         {
             continue;
