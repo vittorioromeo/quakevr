@@ -16047,6 +16047,16 @@ QVR_CYCLE(vr_flat_grab_hold,
           "Hold: hold the key to grab and carry, let go to release (vr_flat_grab_hold).",
           {0.f, "Toggle"},
           {1.f, "Hold"})
+QVR_SLIDER(vr_flat_drag_slowdown,
+           "Heavy Drag Slowdown",
+           0.f,
+           0.90f,
+           0.05f,
+           "%.2f",
+           noExt,
+           "Playing on the desktop screen (-flatscreenmode): extra walk-speed reduction while dragging heavy props or bodies "
+           "with Grab / Pull (H by default) so keyboard movement doesn't break the grip. Higher slows you more; 0: none "
+           "beyond Drag Slowdown (vr_flat_drag_slowdown).")
 QVR_TOGGLE(vr_flat_1h_dagger,
            "Daggers One-Handed",
            "Playing on the desktop screen (-flatscreenmode): a dagger is always held in one hand. The free hand never takes it, "
