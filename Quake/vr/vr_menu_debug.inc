@@ -2084,9 +2084,16 @@ za::Vector<Item> pageDebugReports()
                   "cells, those from a map's pool), the pools' cells drained and the waterfalls showing. vr_geomod_water "
                   "trace toggles a line a pool each time the floods are worked out; vr_geomod_water slice xz <y> <x0> "
                   "<z0> <x1> <z1> draws the cells along x at y (d: a pool's drained, v: flooded over its level)."),
-        command("Blast Where You Look", "vr_geomodwater_test blastview")
-            .help("vr_geomodwater_test blastview [damage] [pitch yaw]: a rocket's blast (120 unless said) where your view "
-                  "meets the world (or along the view given: a save's v_angle), for the floods' propagation checks."),
+        command("Blast Where You Look", "vr_geomodwater_test look")
+            .help("vr_geomodwater_test look [pitch yaw [x y z]]: a rocket's blast (120) where your view looks (or along "
+                  "those angles, from that eye), as a shot there would carve it; then vr_geomodwater_test react: once "
+                  "the floods are quiet, the liquids by kind, any overrunning the other's basin, the obsidian made where "
+                  "water met lava and its steam (bursts, particles, the most in a frame), in the console."),
+        command("Liquids' Reactions Report", "vr_geomodwater_test react none")
+            .help("vr_geomodwater_test react [none]: once the floods are quiet, the flooded cells by liquid, those of "
+                  "one liquid where the map had the other (overrun: none once sealed), the obsidian boxes made where "
+                  "water or slime met lava, their reactions and steam bursts and particles (one capped burst a "
+                  "reaction), in the console."),
         command("Carved World Floods' Cost", "vr_geomod_water cost")
             .help("vr_geomod_water cost on starts a fresh recording, cost off stops it. This report prints a "
                   "row a carve in milliseconds: on the main thread its lists, its result, the rising surface's models, "

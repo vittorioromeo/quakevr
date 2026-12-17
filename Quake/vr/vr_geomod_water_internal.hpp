@@ -107,6 +107,8 @@ struct Scene
     bool       modelsStale  = false;
     bool       wakePending  = false;
     glm::dvec3 wakeLo{0.0}, wakeHi{0.0};
+    // (fluidreact) the server's obsidian and steam so far (Stats' obsidian..splashes)
+    int obsidianMade = 0, reactions = 0, steamBursts = 0, steamParticles = 0, steamMaxFrame = 0, splashes = 0;
 };
 
 // The solved surfaces and their disposable render slots share a map lifetime.
