@@ -12995,3 +12995,61 @@ starting the leather's solves at relink (async) rather than at its first draw.
   at most 96 a frame) and no lava cell is where the map had water (overrun 0); the lava still fills the holes in the
   wall it reaches below its level (on the old obsidian). A fresh start map is the fair check.
 - **Not done here** (fluidprop's): the level resetting lower then rising back, the fill not going down as gaps open.
+
+## agcost: the armed humanoids' arms solve at half the cost, bit for bit (branch agent/agcost, 2026-12-17)
+
+His ask: cut the armed grunts' per-frame CPU cost with no behaviour or look change (trace9 on profiler3.sav: arms solve
+0.28 ms a frame, VR_AG_PropThink 0.28, place pose 0.08).
+
+- **Where the solve's time went** (Tracy zones added for the measurement only, profiler3.sav, 1200 frames): of the arms
+  solve's 0.46 ms a frame, 0.43 was `solveArmOnce` (18.7 calls a frame, 3.3 a solve, 23 us each): the elbow's 36
+  samples round its circle each worked out its whole cost, the body's five proxy depths (up to 15 ellipsoids) and the
+  hand's bend (two frames turned into quaternions, two atan2s, an angle-axis) the dearest parts. Reach checks
+  (`reachAt`), the retarget and the rest were under 0.03 ms.
+- **The change** (`vr_agarms.cpp` solveArmOnce): the scan works each sample's cheap costs first (wrist comfort, pole,
+  shoulder, last place, limits), a floor under its whole cost (the bend's and body's are never below 0, and a float sum
+  never falls as one of its terms grows); then in that floor's order the bend's (a higher floor: past the best found,
+  skipped) and the body's, stopping once the floor passes the best whole cost. The first sample of the least cost wins
+  as in order (ties by index), the neighbours' costs (the parabola, the golden refine) are worked out whole; a NaN
+  floor or a body cost that could be negative (a negative vr_agarms_skin_retry_weight) scans all, as before. Also: the
+  rest forearm's frame turned back once a solve (alignRot's `frameRot(f0r, hinge)`, the same at every sample), the
+  upper arm's and forearm's ways normalized once a sample (`norm`'s formula, shared by the limits, the bend and the
+  pole). About 3 bodies a call are worked out now instead of 36+.
+- **Bit for bit**: a temporary self-check in the build (scratch/agcost_verify.py, not committed) ran the old cost
+  (HEAD~1's termsAt, in order) beside the new scan in every solveArmOnce of a 1500-frame profiler3 run: 28,244 calls,
+  every sample's whole cost, the best index, its cost and both neighbours' identical to the bit; 0 differ.
+  vr_agarms_hash over two runs is not a usable check on this save: two unseeded runs of next itself differ, and with
+  sv_random_seed 7 two runs of next agreed but two of the change did not agree with each other (the fight's physics
+  and threads are not run-to-run deterministic), so the in-process check is the proof.
+- **A/B** (release-tracy, ThinLTO, `--exclusive`, profiler3.sav 1500 frames, mock headset, god; ms a frame, zones'
+  whole time; A origin/next 358a19d4f5, B the change):
+
+```
+frames 1520
+armed pose: arms solve                     self  0.1350 ms/f  tot  0.1350 ms/f    5.49 /f    24.57 us self/call
+game: VR_AG_PropThink                      self  0.1230 ms/f  tot  0.1257 ms/f   68.97 /f     1.78 us self/call
+armed arms: place pose                     self  0.0848 ms/f  tot  0.0848 ms/f   16.93 /f     5.01 us self/call
+armed arms: solve batch                    self  0.0004 ms/f  tot  0.0664 ms/f    0.99 /f     0.39 us self/call
+armed pose: arms reused (lod)              self  0.0059 ms/f  tot  0.0059 ms/f   11.44 /f     0.52 us self/call
+frames 1520
+armed pose: arms solve                     self  0.3273 ms/f  tot  0.3273 ms/f    5.84 /f    56.02 us self/call
+game: VR_AG_PropThink                      self  0.1338 ms/f  tot  0.1370 ms/f   68.97 /f     1.94 us self/call
+armed arms: place pose                     self  0.0860 ms/f  tot  0.0860 ms/f   17.01 /f     5.06 us self/call
+armed arms: solve batch                    self  0.0004 ms/f  tot  0.1225 ms/f    0.99 /f     0.40 us self/call
+armed pose: arms reused (lod)              self  0.0058 ms/f  tot  0.0058 ms/f   11.17 /f     0.52 us self/call
+zone                                  TA1      TB1      TB2      TA2   A med   B med
+armed pose: arms solve             0.2740   0.1744   0.1350   0.3273  0.3007  0.1547
+armed arms: solve batch            0.1107   0.0765   0.0664   0.1225  0.1166  0.0714
+game: VR_AG_PropThink              0.1386   0.1499   0.1257   0.1370  0.1378  0.1378
+armed arms: place pose             0.0814   0.0967   0.0848   0.0860  0.0837  0.0907
+armed pose: arms reused (lod)      0.0055   0.0066   0.0059   0.0058  0.0057  0.0063
+frames                               1520     1520     1520     1520
+```
+
+  The solve halves (52-56 us a call to 25-30), the main thread's wait on the batch falls 0.117 -> 0.071 ms; PropThink and place pose are unchanged code (their spread is the
+  runs'). Measured but not changed (left for a later pass): PropThink's 0.36 ms (1200 frames, shared run) is spread
+  over its callees: the native pose (agpose) 12.5 us x 6.6 a frame, the parry frame 2.6 us x 22, WeaponStruck 2.9 us
+  x 15, ThinkLod 1 us x 45, the dazzle tick 2.3 us x 6.6; place pose's 5-9 us a call is mostly the animation spline's
+  memo the draw reuses (animsmooth::drawnPoints).
+- **Tests**: targeted (tests_for.py: agrunt batch, teleporter_edges, build_boundary): 124 pass; agrunt_12 19/2 in
+  the batch, 21/0 alone twice on both next and the change (a batch flake).
