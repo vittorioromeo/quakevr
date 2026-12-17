@@ -1689,6 +1689,10 @@ za::Vector<Item> pageDebugReports()
         command("Visor: Power On", "vr_flat_visor_fx boot")
             .help("vr_flat_visor_fx boot: the visor powers on again as at a spawn: its boot sequence (vr_flat_visor_boot_seq: "
                   "dark, the power-up sound, the panels fading in glitching) and the sweep."),
+        command("Visor: Check Panels' Atlas", "vr_flat_visor_fx atlas")
+            .help("vr_flat_visor_fx atlas: the visor's panels as kept (their atlas) against a fresh drawing of them, texel by "
+                  "texel (\"visor: atlas check: ... differing 0\"; more: something else drew into them, as the console or a "
+                  "menu once did; visorghost_test.sh)."),
         command("Visor: Power On, Traced", "vr_flat_visor_fx trace 1; vr_flat_visor_fx boot")
             .help("vr_flat_visor_fx trace 1, then boot: every boot from now prints its phases in the console as it ends "
                   "(\"visorboot: ...\": frames dark, fading, glitching, sweeping, the sound; vr_flat_visor_fx trace 0 stops)."),
