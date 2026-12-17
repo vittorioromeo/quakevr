@@ -13188,3 +13188,17 @@ the clipping's, not the stealth code's.
   must show differing 0. Before the fix: deadcon 124640, deadmenu 240128 texels in the side panels' frame slots, the
   menu's red text plainly in both side panels after the respawn (review/visorghost/before_after.png, top; after:
   bottom). His screenshot: review/visorghost/visor_console_ghost.webp.
+
+## deadmenu: the menu flickering out while dead in lava, verified fixed by visorghost (branch agent/deadmenu, 2026-12-17)
+- **His report:** load beforedeath, fall in the lava, open the menu: an orange flicker, the menu there and gone.
+- **Cause** (found here; fixed by visorghost, `vr_visor.cpp` draw): flat only. Dead, every visor panel is faded out; on a
+  frame where a panel's picture changed, draw returned with the visor atlas's FBO still bound, so that frame's 2D pass
+  (menu, console) went into the atlas and the window showed the bare scene: in lava, the full orange colour shift.
+- **Repro** (scratch only, not a suite): flat, `-RealTime`, beforedeath, wait on `deathview: in body` (developer 1),
+  togglemenu, a screenshot every frame for 120 frames, plus (temporary) a probe of the window's centre pixel after the
+  post-process. Before visorghost: 2-5 of 120 frames orange with no menu (pixel 255 113 34; the menu's 28 11 7); fixed
+  frames never showed it. After (origin/next 2933470184): flat 120/120 frames with the menu, the console 120 frames
+  steady after its slide, VR 120/120 (VR never showed it: its menu is drawn in the eye's UI pass, after the
+  post-process). Before/after: review/deadmenu/before_after.png (the frame before, the bad frame, the fixed frame).
+- Unchanged: dead, a menu eases the view out of the head (vr_death_view_menu_time); the lava tint behind the menu
+  follows that view.
