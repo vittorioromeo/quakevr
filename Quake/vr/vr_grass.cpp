@@ -359,6 +359,8 @@ struct GrassState
     seat::PerSeat<GrassView, seat::Lifetime::Managed, seat::Replication::Local> views;
     int                 lastSplats{0}; // the bend map's shapes splatted the last frame
     int                 lastActiveImpulses{0};
+    double              lastBendNow{-1.0};
+    glm::vec3           lastBendCam{0.f};
     int                 lastDrawnChunks{0};
     za::U32             lastDrawnInstances{0};
     za::Vector<za::U32> drawnChunkList; // (scratch: this view's chunks drawn, state.chunks indices: drawContact's)
@@ -2897,9 +2899,16 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
 
     // The bend map (grassv2): every bender splatted as shapes, what they leave springing back by its own age (no slots:
     // every one near grass in the map's window counts, out to its edge).
+    // Throttle updates above ~77 Hz when no impulses are active and the camera hasn't shifted a tile (the GPU shader
+    // smoothly decays existing bends with `now`).
+    const bool runBends = interact &&
+                          (state.lastBendNow < 0.0 || now < state.lastBendNow || (now - state.lastBendNow) >= 0.013 ||
+                           state.impulseCount > 0 || glm::distance(camPos, state.lastBendCam) >= 32.f || !first);
     SplatCount n;
-    if (interact)
+    if (runBends)
     {
+        state.lastBendNow = now;
+        state.lastBendCam = camPos;
         QVR_PROFILE("grass bends");
         bendmap::frameBegin(camPos, static_cast<float>(now), spring);
         const glm::vec2 fade       = bendmap::fadeSpan();

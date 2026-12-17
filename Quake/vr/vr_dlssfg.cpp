@@ -667,7 +667,7 @@ bool present(int interval)
         GL_DispatchComputeFunc(static_cast<GLuint>((w + 15) / 16), static_cast<GLuint>((h + 15) / 16), 1);
         images[i] = s.upright[i].d3d;
     }
-    GL_MemoryBarrierFunc(GL_ALL_BARRIER_BITS);
+    GL_MemoryBarrierFunc(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT | GL_TEXTURE_FETCH_BARRIER_BIT);
     GL_BindImageTextureFunc(0, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, imageFormat);
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
     GL_UseProgram(0);

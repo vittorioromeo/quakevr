@@ -110,8 +110,10 @@ struct Dlss
     struct View
     {
         d3dbridge::Shared color, depth, motion, mask, out;
-        int               colorFormat = 0; // the scene's GL internal format the shared colour was made for
-        int               featureKey  = 0; // its last pass's mode and flags (0: none yet; evaluate)
+        int               colorFormat  = 0; // the scene's GL internal format the shared colour was made for
+        GLuint            lastColorTex = 0; // scene color texture whose internal format is cached in colorFormat
+        int               featureKey   = 0; // its last pass's mode and flags (0: none yet; evaluate)
+        bool              blitVerified = false;
         ViewStats         stats;
     };
     View     views[kViews];
@@ -310,7 +312,8 @@ void fail(const char* what)
     {
         return true;
     }
-    v.colorFormat = colorFormat;
+    v.colorFormat  = colorFormat;
+    v.blitVerified = false;
     // splitfix: the old ones may still be in the GPU's work: this view's last DLSS pass (its NGX feature, which the
     // module makes again at the new sizes), frame generation's (the depth and motion) or the present thread's. A
     // texture released under them was the device removed (0x887A0005) as a third seat joined his splitscreen game (the
@@ -444,11 +447,16 @@ bool evaluate(const Inputs& in)
         return false;
     }
     Dlss::View& v           = d.views[in.view];
-    GLint       colorFormat = 0;
-    // (audit_pc: this frame's first GL query, it waits for NVIDIA's driver thread to take the frame's commands, ~0.4 ms
-    // CPU; without it the next sync point, the inputs' lock, waits as long: "dlss inputs" in vr_profile)
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, in.colorTex);
-    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_INTERNAL_FORMAT, &colorFormat);
+    GLint       colorFormat = v.colorFormat;
+    // Query internal format only when the scene colour texture handle or dimensions change (avoids a synchronous GL
+    // query stalling the driver thread every frame).
+    if (in.colorTex != v.lastColorTex || colorFormat == 0 || v.color.w != rw || v.color.h != rh || v.out.w != ow ||
+        v.out.h != oh)
+    {
+        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, in.colorTex);
+        glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_INTERNAL_FORMAT, &colorFormat);
+        v.lastColorTex = in.colorTex;
+    }
     if (!ensureTargets(v, rw, rh, ow, oh, colorFormat))
     {
         return false;
@@ -481,7 +489,7 @@ bool evaluate(const Inputs& in)
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, in.depthTex);
         GL_BindImageTextureFunc(0, v.depth.gl, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R32F);
         GL_DispatchComputeFunc(static_cast<GLuint>((rw + 15) / 16), static_cast<GLuint>((rh + 15) / 16), 1);
-        GL_MemoryBarrierFunc(GL_ALL_BARRIER_BITS);
+        GL_MemoryBarrierFunc(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT | GL_TEXTURE_FETCH_BARRIER_BIT);
         GL_BindImageTextureFunc(0, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R32F);
         GL_BindFramebufferFunc(GL_FRAMEBUFFER, in.sceneFbo);
         QVR_PROFILE("dlss unlock");
@@ -543,11 +551,19 @@ bool evaluate(const Inputs& in)
     GL_FramebufferTexture2DFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, in.colorTex, 0);
     const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST); // (a blit is scissored: the view's render-size scissor)
     glDisable(GL_SCISSOR_TEST);
-    while (glGetError() != GL_NO_ERROR)
+    const bool checkBlit = !v.blitVerified;
+    if (checkBlit)
     {
+        while (glGetError() != GL_NO_ERROR)
+        {
+        }
     }
     GL_BlitFramebufferFunc(0, 0, ow, oh, 0, 0, ow, oh, GL_COLOR_BUFFER_BIT, GL_NEAREST);
-    const GLenum err = glGetError();
+    const GLenum err = checkBlit ? glGetError() : GL_NO_ERROR;
+    if (checkBlit && err == GL_NO_ERROR)
+    {
+        v.blitVerified = true;
+    }
     if (d.probe)
     {
         // (vr_dlss_probe: DLSS's output and the scene after the copy, near the top right corner and the middle)
@@ -584,10 +600,8 @@ bool evaluate(const Inputs& in)
         glEnable(GL_SCISSOR_TEST);
     }
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, in.sceneFbo);
-    {
-        QVR_PROFILE("dlss unlock");
-        d3dbridge::unlockForD3D();
-    }
+    // Note: no unlockForD3D() needed here; nothing on D3D12 reads v.out.d3d until next frame's evaluate(), which
+    // already calls unlockForD3D() after copying inputs. Skipping it avoids an unnecessary mid-frame glFlush().
     if (err != GL_NO_ERROR)
     {
         char what[64];
