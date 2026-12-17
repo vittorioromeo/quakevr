@@ -507,8 +507,9 @@ QVR_TUNABLE(vr_crate_flaregun_max, "2") // most flare guns on crates in a map
 QVR_TUNABLE(vr_forcegrab_outline, "1") // the glow round what a hand's force grab points at (strength, 0 off)
 QVR_TUNABLE(vr_forcegrab_fx_along, "1") // units: the effect's start moved from the palm's middle towards the fingers (negative: towards the wrist)
 QVR_TUNABLE(vr_forcegrab_fx_out, "0.6") // units: and out of the palm's surface, on its side (negative: into the hand)
-QVR_TUNABLE(vr_forcegrab_distance, "200") // units objects can be pulled from,
-QVR_TUNABLE(vr_forcegrab_cone, "15") // degreesoff where the hand points
+QVR_TUNABLE(vr_forcegrab_distance, "260") // units objects can be pulled from (forcegrab3, 2026-12-17: was 200),
+QVR_TUNABLE(vr_forcegrab_cone, "22") // degrees off where the hand points (forcegrab3: was 15; a sighted point at arm's length is ~28 off the arm's line)
+QVR_TUNABLE(vr_forcegrab_palm, "1") // an open hand (grip not held) aims with its palm too: the way the palm faces (forcegrab3; 0: the pointing line only)
 QVR_TUNABLE(vr_forcegrab_flick_speed, "1.0") // m/s back or up the hand flicks to pull,
 QVR_TUNABLE(vr_forcegrab_flick_turn, "250") // or degrees/s the fingers swing that way
 QVR_TUNABLE(vr_forcegrab_time, "0.35") // seconds of flight, plus

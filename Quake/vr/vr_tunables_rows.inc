@@ -512,6 +512,7 @@ QVR_TUNABLE_SLIDER(vr_forcegrab_fx_along, "Effect Start: Towards Fingers", -4.f,
 QVR_TUNABLE_SLIDER(vr_forcegrab_fx_out, "Effect Start: Off The Palm", -2.f, 4.f, 0.1f, "%.1f u", -10.f, 10.f, "And this far out of the palm's surface, on the palm's side (vr_forcegrab_fx_out).")
 QVR_TUNABLE_SLIDER(vr_forcegrab_distance, "Distance", 100.0f, 1500.0f, 25.0f, "%.0f", 100.0f, 4000.0f, "units objects can be pulled from,")
 QVR_TUNABLE_SLIDER(vr_forcegrab_cone, "Aim Cone", 3.0f, 45.0f, 1.0f, "%.0f deg", 3.0f, 213.0f, "How far off where the hand points an object may be.")
+QVR_TUNABLE_CYCLE(vr_forcegrab_palm, "Open Palm Aims", "An open hand (grip not held) also aims with its palm: at what the palm faces, as well as where the fingers point.", {0.0f, "Off"}, {1.0f, "On"})
 QVR_TUNABLE_SLIDER(vr_forcegrab_flick_speed, "Flick Speed", 0.3f, 3.0f, 0.1f, "%.1f m/s", 0.3f, 13.8f, "How fast the hand moves back or up to pull.")
 QVR_TUNABLE_SLIDER(vr_forcegrab_flick_turn, "Flick Turn", 50.0f, 800.0f, 25.0f, "%.0f deg/s", 50.0f, 3800.0f, "Or how fast the fingers swing back or up.")
 QVR_TUNABLE_SLIDER(vr_forcegrab_time, "Flight Time", 0.15f, 1.0f, 0.05f, "%.2f s", 0.15f, 4.4f, "seconds of flight, plus")

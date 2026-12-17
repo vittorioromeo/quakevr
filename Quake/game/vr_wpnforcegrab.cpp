@@ -12,6 +12,7 @@
 #include "gview/vr_wpnforcegrab.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/tunables/vr_tunables_misc_f.hpp"
 
 namespace
 {
@@ -545,22 +546,51 @@ float VR_Grab_TouchPickup (Ent e)
 }
 
 // vr_wpnforcegrab.qc:238
+// The hand's target: the best along where it points and, while it is open (its grip not held: on a controller the
+// fingers are then open; a tracked hand's grip is its fist), the best along the way its palm faces (forcegrab3, his
+// note 2026-12-17: a player reaching out aims with the open palm as often as with the fingers; vr_forcegrab_palm).
+// The palm faces out of the hand's side: the right controller's left, the left controller's right (the main hand is
+// the right controller, left-handed too; vr_grip_default.cpp's palm normal). The higher score wins (nearer the line's
+// middle, then nearer); the pointing line wins a tie. v_forward is left the hand's forward, as before.
 Ent VR_Forcegrab_FindTarget (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Forcegrab_FindTarget);
-	// makeforward(VRGetHandRot(xHand));
-	bi::makeforward (
-	    (self->handrot * float (xHand != G->cVR_OffHand)) + (self->offhandrot * float (xHand == G->cVR_OffHand)));
-	// return VR_Forcegrab_FindTargetAlong(VRGetHandPos(xHand), v_forward);
-	return qc::VR_Forcegrab_FindTargetAlong (self,
-	                                         (self->handpos * float (xHand != G->cVR_OffHand)) +
-	                                             (self->offhandpos * float (xHand == G->cVR_OffHand)),
-	                                         G->v_forward);
+	const bool offHand = xHand == G->cVR_OffHand;
+	const glm::vec3 handRot = offHand ? self->offhandrot : self->handrot;
+	const glm::vec3 handPos = offHand ? self->offhandpos : self->handpos;
+	bi::makeforward (handRot);
+	const glm::vec3 forward = G->v_forward;
+	float pointedScore = 0.0f, palmScore = 0.0f;
+	const Ent pointed = qc::VR_Forcegrab_FindTargetAlong (self, handPos, forward, &pointedScore);
+	constexpr int offGrabbing = 2, mainGrabbing = 8; // QVR_VRBITS0_OFFHAND_GRABBING, _MAINHAND_GRABBING
+	const bool gripped = ((int)self->vrbits0 & (offHand ? offGrabbing : mainGrabbing)) != 0;
+	if (qvr::vr_forcegrab_palm.value == 0.0f || gripped)
+	{
+		return pointed;
+	}
+	const glm::vec3 oldRight = G->v_right, oldUp = G->v_up;
+	bi::makevectors (handRot);
+	const glm::vec3 palm = offHand ? G->v_right : G->v_right * -1.0f;
+	G->v_forward = forward;
+	G->v_right = oldRight;
+	G->v_up = oldUp;
+	const Ent palmed = qc::VR_Forcegrab_FindTargetAlong (self, handPos, palm, &palmScore);
+	if (palmed != G->world && (pointed == G->world || palmScore > pointedScore))
+	{
+		return palmed;
+	}
+	return pointed;
 }
 
 // vr_wpnforcegrab.qc:245
 Ent VR_Forcegrab_FindTargetAlong (Ent self, glm::vec3 handPos, glm::vec3 aim)
+{
+	return qc::VR_Forcegrab_FindTargetAlong (self, handPos, aim, nullptr);
+}
+
+// The same, with the answer's score (`scoreOut`, if given; 0: none): VR_Forcegrab_FindTarget compares its two lines.
+Ent VR_Forcegrab_FindTargetAlong (Ent self, glm::vec3 handPos, glm::vec3 aim, float* scoreOut)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Forcegrab_FindTargetAlong);
@@ -619,8 +649,25 @@ Ent VR_Forcegrab_FindTargetAlong (Ent self, glm::vec3 handPos, glm::vec3 aim)
 				{
 					bi::traceline (handPos, c, 4097.0f, self);
 					// if(vlen(trace_endpos - VR_Forcegrab_Centre(e)) > 8)
-					QSETV (OFS_RETURN, qc::VR_Forcegrab_Centre (Ent (e)));
-					t0 = QI (qbi::vlen (G->trace_endpos - QV (OFS_RETURN)) > 8.0f);
+					const glm::vec3 centre = qc::VR_Forcegrab_Centre (Ent (e));
+					QSETV (OFS_RETURN, centre);
+					t0 = QI (qbi::vlen (G->trace_endpos - centre) > 8.0f);
+					if (t0)
+					{
+						// (forcegrab3) Its middle hidden, its top may not be: a flat kit on a shelf over the head shows
+						// its near edge past the shelf's lip, its middle under it (vrtutorial's lesson 5: the lip hid
+						// the middle from nearly all the room's floor). The point of its top nearest the hand, a unit
+						// in, reached within 2 units (the hand taken where the pull's image puts the thing).
+						const glm::vec3 lo = E (e)->absmin, hi = E (e)->absmax;
+						const glm::vec3 handThere = handPos + (centre - c);
+						const glm::vec3 topAt (qbi::min_ (qbi::max_ (handThere.x, lo.x + 1.0f),
+						                                  qbi::max_ (lo.x + 1.0f, hi.x - 1.0f)),
+						                       qbi::min_ (qbi::max_ (handThere.y, lo.y + 1.0f),
+						                                  qbi::max_ (lo.y + 1.0f, hi.y - 1.0f)),
+						                       qbi::max_ (centre.z, hi.z - 1.0f));
+						bi::traceline (handPos, c + (topAt - centre), 4097.0f, self);
+						t0 = QI (qbi::vlen (G->trace_endpos - topAt) > 2.0f);
+					}
 					if (t0)
 					{
 						// continue;
@@ -689,6 +736,10 @@ Ent VR_Forcegrab_FindTargetAlong (Ent self, glm::vec3 handPos, glm::vec3 aim)
 		}
 	s103002:
 		e = E (e)->chain.ofs ();
+	}
+	if (scoreOut)
+	{
+		*scoreOut = bestScore;
 	}
 	// return best;
 	return Ent (best);

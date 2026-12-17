@@ -2863,6 +2863,7 @@ void VR_PickupTest_Frame ()
 	bool t0;
 	// VR_LMTest_Frame(); // (its next step, once a load's first frames ran)
 	qc::VR_LMTest_Frame ();
+	qc::VR_FgAimTest_Frame (); // (27's next step: vr_fgaim_test.cpp)
 	// VR_SLTest_Frame();
 	qc::VR_SLTest_Frame ();
 	// if(keytip_step)
@@ -3115,6 +3116,12 @@ void VR_PickupTest_Frame ()
 		case 24:
 			// VR_CrucialLiftTest_Run(); // (ad_crucial's raised lift lowered by its super shotgun's pickup: vr_itemrules_test.qc)
 			qc::VR_CrucialLiftTest_Run ();
+			break;
+		case 26:
+			qc::VR_FgAimTest_Run (game::self ()); // (the force grab's aim, scripted hand poses: vr_fgaim_test.cpp)
+			break;
+		case 27:
+			qc::VR_FgAimTest_Start (game::self ()); // (the open palm's grab, live; VR_FgAimTest_Frame runs it on)
 			break;
 	}
 	// self = oself;

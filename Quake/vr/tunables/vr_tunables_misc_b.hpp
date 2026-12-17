@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "766acc7f8fe36b8b")
+#pragma detect_mismatch("qvr_tunables_table", "e3cd3b5763fad5e2")
 #endif
 
 namespace qvr
@@ -66,7 +66,7 @@ inline constexpr Tunable vr_burnfx_sound{"vr_burnfx_sound", "0.6", tunableValue(
 inline constexpr Tunable vr_burnfx_full{"vr_burnfx_full", "15", tunableValue("15")};
 inline constexpr Tunable vr_burnfx_embers{"vr_burnfx_embers", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3795]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3796]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_box3d_substeps = tunables[27];
 inline constexpr Tunable& vr_box3d_player_push = tunables[28];
 inline constexpr Tunable& vr_box3d_hand_push_speed = tunables[29];
@@ -105,19 +105,19 @@ inline constexpr Tunable& vr_box3d_hand_mass = tunables[342];
 inline constexpr Tunable& vr_box3d_press_max = tunables[343];
 inline constexpr Tunable& vr_box3d_push_force = tunables[344];
 inline constexpr Tunable& vr_box3d_weapon_arm_mass = tunables[345];
-inline constexpr Tunable& vr_button_weapon_reach = tunables[577];
-inline constexpr Tunable& vr_button_prop = tunables[578];
-inline constexpr Tunable& vr_button_prop_reach = tunables[579];
-inline constexpr Tunable& vr_button_throw_speed = tunables[580];
-inline constexpr Tunable& vr_bash_deflect_radius = tunables[1147];
-inline constexpr Tunable& vr_bash_damage = tunables[1467];
-inline constexpr Tunable& vr_bash_push = tunables[1468];
-inline constexpr Tunable& vr_bot_navmesh_range = tunables[3092];
-inline constexpr Tunable& vr_bot_navmesh_memory = tunables[3093];
-inline constexpr Tunable& vr_bot_navmesh_detour = tunables[3094];
-inline constexpr Tunable& vr_burnfx_sound = tunables[3627];
-inline constexpr Tunable& vr_burnfx_full = tunables[3628];
-inline constexpr Tunable& vr_burnfx_embers = tunables[3629];
+inline constexpr Tunable& vr_button_weapon_reach = tunables[578];
+inline constexpr Tunable& vr_button_prop = tunables[579];
+inline constexpr Tunable& vr_button_prop_reach = tunables[580];
+inline constexpr Tunable& vr_button_throw_speed = tunables[581];
+inline constexpr Tunable& vr_bash_deflect_radius = tunables[1148];
+inline constexpr Tunable& vr_bash_damage = tunables[1468];
+inline constexpr Tunable& vr_bash_push = tunables[1469];
+inline constexpr Tunable& vr_bot_navmesh_range = tunables[3093];
+inline constexpr Tunable& vr_bot_navmesh_memory = tunables[3094];
+inline constexpr Tunable& vr_bot_navmesh_detour = tunables[3095];
+inline constexpr Tunable& vr_burnfx_sound = tunables[3628];
+inline constexpr Tunable& vr_burnfx_full = tunables[3629];
+inline constexpr Tunable& vr_burnfx_embers = tunables[3630];
 #endif
 
 } // namespace qvr
