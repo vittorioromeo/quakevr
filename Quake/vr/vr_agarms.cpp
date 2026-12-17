@@ -869,6 +869,8 @@ ArmOut solveArmOnce(const Side&      sd,
     const float     wristHardAt = natWristAt * za::min(bendMost, za::max(lim.wrist, 10.f)) * (pi / 180.f);
     const float     bendLetGo   = natBendAt * za::min(bendMost, za::max(lim.wrist, 10.f) + natWristFree * (180.f / pi));
     const glm::vec3 f0r         = glm::normalize(sd.W - sd.E);
+    // (agcost: alignRot's turn back from the rest forearm's frame, the same at every elbow: worked out once)
+    const glm::quat restFore = glm::inverse(frameRot(f0r, sd.hinge));
     // The elbow's costs at `phi` round its circle: its wrist's comfort, its pole, its shoulder's (up past it, in across
     // the chest), its last place's, the body's proxies.
     struct Terms
@@ -879,16 +881,35 @@ ArmOut solveArmOnce(const Side&      sd,
     // the upper arm from the rest's carried along the shortest arc onto it, as shoulderPast's swing-twist, cheaper)
     const glm::vec3 uK = o.K.rot * glm::normalize(sd.E - sd.S), hK = o.K.rot * sd.hinge;
     const float     coneCos = za::cos(lim.cone), twistCos = za::cos(lim.twistMost);
-    const float     armR    = sd.armR;
-    const auto      termsAt = [&](float cosine, float sine)
+    const float     armR = sd.armR;
+    // (agcost: the elbow's costs in two parts, the body's last: the circle's scan below works the body's out only for
+    // the places that can still be the best; the upper arm's and forearm's ways worked out once a place, as `norm`)
+    const auto elbowAt = [&](float cosine, float sine) { return C + rho * (cosine * e1 + sine * e2); };
+    // (the hand's whole bend's share of the wrist's cost, from its forearm's way `f` and hinge `hb`: never below 0)
+    const auto bendAt = [&](const glm::vec3& f, const glm::vec3& hb)
+    {
+        glm::quat rb     = glm::normalize(frameRot(f, hb) * restFore); // (alignRot(f0r, sd.hinge, f, hb))
+        rb               = rb * glm::angleAxis(twistAbout(glm::inverse(rb) * H.rot, f0r) * lim.twistShare, f0r);
+        const float over = za::max(0.f, angleDeg(glm::inverse(rb) * H.rot) - bendLetGo) * (pi / 180.f);
+        return natWristHard * over * over;
+    };
+    // (`later`: the bend's share left out of the wrist's cost, its way and hinge kept there for bendAt)
+    const auto termsBut = [&](const glm::vec3& E, glm::vec3* later = nullptr)
     {
         Terms           t{};
-        const glm::vec3 E = C + rho * (cosine * e1 + sine * e2);
+        const glm::vec3 eS  = E - S1;
+        const float     eSl = glm::length(eS);
+        const bool      eOk = eSl > 1e-5f;
+        const glm::vec3 u   = eOk ? eS / eSl : dir; // (norm(E - S1, dir))
+        const glm::vec3 wE  = W1 - E;
+        const float     wEl = glm::length(wE);
+        const bool      wOk = wEl > 1e-5f;
+        glm::vec3       h1{0.f};
         if (lim.limits)
         {
             // (the upper arm past its shoulder's cone or twisted past its limit)
-            const glm::vec3 u1 = norm(E - S1, dir), f1 = norm(W1 - E, dir);
-            const glm::vec3 h1 = norm(glm::cross(u1, f1), norm(glm::cross(u1, e1), sd.hinge));
+            const glm::vec3 u1 = u, f1 = wOk ? wE / wEl : dir;
+            h1 = norm(glm::cross(u1, f1), norm(glm::cross(u1, e1), sd.hinge));
             // (the angles worked out only past their limits: their cosines against the limits' first)
             const float     cu = glm::dot(u1, axisNow);
             const float     sw = cu < coneCos ? za::acos(za::clamp(cu, -1.f, 1.f)) - lim.cone : 0.f;
@@ -904,7 +925,7 @@ ArmOut solveArmOnce(const Side&      sd,
             tw      = za::max(0.f, tw - lim.twistMost);
             t.limit = limitWeight * (1.f - 0.9f * lim.soft) * (sw * sw + tw * tw);
         }
-        const glm::vec3 f     = norm(W1 - E, fWant);
+        const glm::vec3 f     = wOk ? wE / wEl : fWant; // (norm(W1 - E, fWant))
         const float     wrist = za::acos(za::clamp(glm::dot(f, fWant), -1.f, 1.f));
         {
             const float soft = za::max(0.f, wrist - natWristFree), hard = za::max(0.f, wrist - wristHardAt);
@@ -912,15 +933,21 @@ ArmOut solveArmOnce(const Side&      sd,
             {
                 // (rigauto1b: and the hand's whole bend on its forearm, its twist the forearm leaves too, as the bones
                 // below and a second grip's let-go measure it: hard past natBendAt of the let-go's or its most)
-                const glm::vec3 ub = norm(E - S1, dir);
-                const glm::vec3 hb = norm(glm::cross(ub, f), norm(glm::cross(ub, e1), sd.hinge));
-                glm::quat       rb = alignRot(f0r, sd.hinge, f, hb);
-                rb               = rb * glm::angleAxis(twistAbout(glm::inverse(rb) * H.rot, f0r) * lim.twistShare, f0r);
-                const float over = za::max(0.f, angleDeg(glm::inverse(rb) * H.rot) - bendLetGo) * (pi / 180.f);
-                t.wrist += natWristHard * over * over;
+                const glm::vec3 ub = u;
+                // (the limits' hinge when its forearm's way was this one: W1 - E not degenerate)
+                const glm::vec3 hb = lim.limits && wOk ? h1 : norm(glm::cross(ub, f), norm(glm::cross(ub, e1), sd.hinge));
+                if (later)
+                {
+                    later[0] = f;
+                    later[1] = hb;
+                }
+                else
+                {
+                    t.wrist += bendAt(f, hb);
+                }
             }
         }
-        const glm::vec3 eDir = norm(E - S1, pref);
+        const glm::vec3 eDir = eOk ? eS / eSl : pref; // (norm(E - S1, pref))
         t.pole               = poleWeight * (1.f - glm::dot(eDir, pref));
         // An elbow up past its shoulder, or in across the chest.
         const float up = glm::dot(E - S1, chestUp);
@@ -933,7 +960,12 @@ ArmOut solveArmOnce(const Side&      sd,
             const glm::vec3 dd = E - pe;
             t.prev             = 0.01f * unit2 * glm::dot(dd, dd);
         }
-        if (nearBody)
+        return t;
+    };
+    // (the body's cost, Terms::body: never below 0)
+    const auto bodyAt = [&](const glm::vec3& E)
+    {
+        float body = 0.f;
         {
             // (vr_agarms_body: the elbow, the forearm's middle and the upper arm's lower half out of the torso, the
             // pelvis and the head, a little clear of them; vr_agarms_arm_clear: the upper arm's skin, not only its
@@ -965,12 +997,22 @@ ArmOut solveArmOnce(const Side&      sd,
                 }
                 // (skinretry: added after the body's cost below is set; it was added before, then overwritten)
                 // (skinretry2: weighed vr_agarms_skin_retry_weight times, eased in: lim.retryShare)
-                t.body = (dep > 0.f ? bw * dep * dep : 0.f) + lim.retryWeight * lim.retryShare * bodyWeight * skin * skin;
+                body = (dep > 0.f ? bw * dep * dep : 0.f) + lim.retryWeight * lim.retryShare * bodyWeight * skin * skin;
             }
             else
             {
-                t.body = dep > 0.f ? bw * dep * dep : 0.f;
+                body = dep > 0.f ? bw * dep * dep : 0.f;
             }
+        }
+        return body;
+    };
+    const auto termsAt = [&](float cosine, float sine)
+    {
+        const glm::vec3 E = elbowAt(cosine, sine);
+        Terms           t = termsBut(E);
+        if (nearBody)
+        {
+            t.body = bodyAt(E);
         }
         return t;
     };
@@ -980,16 +1022,93 @@ ArmOut solveArmOnce(const Side&      sd,
     int        best  = 0;
     float      bestC = 1e30f;
     float      cs[numSamples];
+    // The circle's samples, the first cheapest the best (agcost): each place's costs but the hand's bend's and the
+    // body's first (a floor under its whole cost: those two are never below 0 and a float sum never falls as one of
+    // its terms grows), then in that floor's order, until it passes the best whole cost found, the bend's (a higher
+    // floor: past the best, the place is skipped) and the body's; the first sample of the least cost wins, as it did
+    // in order. (A NaN floor, or a body's cost that could be below 0: all, in order.)
+    Terms     ts[numSamples];
+    glm::vec3 es[numSamples];
+    glm::vec3 later[numSamples][2];
+    float     floorC[numSamples];
+    bool      bent[numSamples]{}, whole[numSamples]{};
+    bool      ordered = lim.retryWeight >= 0.f && lim.retryShare >= 0.f;
     for (int i = 0; i < numSamples; i++)
     {
-        cs[i] = sum(termsAt(elbowCircle.sample[i].x, elbowCircle.sample[i].y));
-        if (cs[i] < bestC)
+        es[i]     = elbowAt(elbowCircle.sample[i].x, elbowCircle.sample[i].y);
+        ts[i]     = termsBut(es[i], later[i]);
+        floorC[i] = sum(ts[i]);
+        ordered   = ordered && floorC[i] == floorC[i];
+    }
+    const auto bendOf = [&](int i)
+    {
+        if (!bent[i])
         {
-            bestC = cs[i];
-            best  = i;
+            ts[i].wrist += bendAt(later[i][0], later[i][1]);
+            bent[i] = true;
+        }
+    };
+    const auto wholeAt = [&](int i)
+    {
+        if (!whole[i])
+        {
+            bendOf(i);
+            if (nearBody)
+            {
+                ts[i].body = bodyAt(es[i]);
+            }
+            cs[i]    = sum(ts[i]);
+            whole[i] = true;
+        }
+        return cs[i];
+    };
+    if (!ordered)
+    {
+        for (int i = 0; i < numSamples; i++)
+        {
+            if (wholeAt(i) < bestC)
+            {
+                bestC = cs[i];
+                best  = i;
+            }
         }
     }
-    const float c0 = cs[(best + numSamples - 1) % numSamples], c2 = cs[(best + 1) % numSamples];
+    else
+    {
+        int order[numSamples];
+        for (int i = 0; i < numSamples; i++)
+        {
+            int at = i;
+            for (; at > 0 && floorC[order[at - 1]] > floorC[i]; at--)
+            {
+                order[at] = order[at - 1];
+            }
+            order[at] = i;
+        }
+        bool have = false;
+        for (int k = 0; k < numSamples; k++)
+        {
+            const int i = order[k];
+            if (have ? floorC[i] > bestC : !(floorC[i] < bestC))
+            {
+                break; // (this one and every one after it: their whole costs past the best's, or never below 1e30)
+            }
+            bendOf(i);
+            const float bentC = sum(ts[i]); // (the body's still 0: the higher floor)
+            if (have ? bentC > bestC || (bentC == bestC && i > best) : !(bentC < bestC))
+            {
+                continue; // (it cannot be the best: the next ones' floors may be lower than its own)
+            }
+            const float c = wholeAt(i);
+            if (c < bestC || (have && c == bestC && i < best))
+            {
+                bestC = c;
+                best  = i;
+                have  = true;
+            }
+        }
+    }
+    const float c0 = wholeAt((best + numSamples - 1) % numSamples), c2 = wholeAt((best + 1) % numSamples);
     const float den = c0 - 2.f * bestC + c2;
     const float off = den > 1e-6f ? za::clamp(0.5f * (c0 - c2) / den, -0.5f, 0.5f) : 0.f;
     float       phi = 2.f * pi * (static_cast<float>(best) + off) / static_cast<float>(numSamples);
