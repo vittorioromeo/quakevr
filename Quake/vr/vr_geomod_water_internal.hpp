@@ -76,6 +76,7 @@ struct Cascade
     double     t0         = 0.0;
     double     duration   = 2.2;
     bool       persistent = false;
+    bool       injection  = false; // (fluidprop) a Toolgun pour's (else a pool's: shown only while the pool drains)
     double     fxNext     = 0.0;
 };
 

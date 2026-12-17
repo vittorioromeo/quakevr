@@ -69,6 +69,8 @@ struct TestState
     int        builds = 0; // the floods worked out before the blast (settle waits for another)
     float      health = 0.f;
     int        carves = 0, quiet = 0, quietBuilds = 0; // (geoflood, `carve`/`wet`) carves made; frames with nothing new
+    double     probe      = 0.0;                       // (fluidprop, `poolcheck level ... keep`)
+    double     watchFirst = 0.0, watchLo = 0.0, watchHi = 0.0; // (fluidprop, `watch`) the surface seen
     // (questbugs, `busy <seconds>`) every worker of the pool kept busy that long (the Quest's ad_tears after a blast)
     za::Vector<qvr::jobs::Future<void>> busy;
 };
@@ -86,6 +88,22 @@ za::Atomic<bool> busyStop{false}; // seat-shared: `busy`'s workers let go (settl
 {
     vec3_t q{static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(p.z)};
     return SV_PointContents(q);
+}
+
+// (fluidprop) The liquid's top over the column (x, y) between z0 and z1 (z0: none), settled or as shown now.
+[[nodiscard]] double surfaceOver(double x, double y, double z0, double z1, bool settled = true)
+{
+    for (double z = z1 - 0.125; z >= z0; z -= 0.25) // (off the quarter grid: never on a compiled surface's plane)
+    {
+        const float q[3]{static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)};
+        const int   c = settled ? settledContents(q, compiled(glm::dvec3{x, y, z}))
+                                : contents(q, compiled(glm::dvec3{x, y, z}));
+        if (worldtrace::isLiquid(c))
+        {
+            return z + 0.125;
+        }
+    }
+    return z0;
 }
 
 [[nodiscard]] const char* kindName(int k)
@@ -804,6 +822,177 @@ QVR_DEBUG_CMD void test_f()
         ++ts.carves;
         t.verdict(name);
         return;
+    }
+    else if (!strcmp(phase, "blastview"))
+    {
+        // (fluidprop) `blastview [damage] [pitch yaw]`: a blast where the player's view meets the world (a rocket's
+        // 120 unless said), along the view given (a save's v_angle: the mock headset turns his own) or his own: his
+        // saves' "shoot where I look".
+        const float dmg = Cmd_Argc() > 2 ? static_cast<float>(atof(Cmd_Argv(2))) : 120.f;
+        vec3_t      ang{player->v.v_angle[0], player->v.v_angle[1], 0.f};
+        if (Cmd_Argc() > 4)
+        {
+            ang[0] = static_cast<float>(atof(Cmd_Argv(3)));
+            ang[1] = static_cast<float>(atof(Cmd_Argv(4)));
+        }
+        vec3_t f, r, u;
+        AngleVectors(ang, f, r, u);
+        const glm::dvec3 dir{f[0], f[1], f[2]};
+        const glm::dvec3 eye{player->v.origin[0], player->v.origin[1], player->v.origin[2] + player->v.view_ofs[2]};
+        const trace_t    tr = worldtrace::serverLine(glm::vec3{eye}, glm::vec3{eye + dir * 4096.0}, player);
+        const glm::dvec3 hit{tr.endpos[0], tr.endpos[1], tr.endpos[2]};
+        const glm::dvec3 nrm{tr.plane.normal[0], tr.plane.normal[1], tr.plane.normal[2]};
+        Con_Printf("geomodwater: blastview from (%.0f %.0f %.0f) meets (%.0f %.0f %.0f) normal (%.2f %.2f %.2f)\n",
+                   eye.x,
+                   eye.y,
+                   eye.z,
+                   hit.x,
+                   hit.y,
+                   hit.z,
+                   nrm.x,
+                   nrm.y,
+                   nrm.z);
+        t.check(tr.fraction < 1.f, name, "the view meets the world");
+        if (tr.fraction < 1.f)
+        {
+            const blastcarve::Outcome out = blastAt(hit, nrm, dmg);
+            t.check(out == blastcarve::Outcome::Queued, name, va("blasted (%s)", blastcarve::outcomeName(out)));
+        }
+        ts.frames = 0;
+        ts.quiet  = 0;
+        ts.builds = stats().builds;
+        ++ts.carves;
+        t.verdict(name);
+        return;
+    }
+    else if (!strcmp(phase, "pools"))
+    {
+        // (fluidprop) `pools [now]`: once the floods are worked out and settled (40 frames with nothing new; `now`: at
+        // once), the flooded cells by liquid and height (poolStats), the total kept for `poolcheck`.
+        const bool  at = Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "now");
+        const Stats s  = stats();
+        ts.quiet       = s.builds == ts.quietBuilds && s.rising == 0 && blastcarve::pending() == 0 ? ts.quiet + 1 : 0;
+        ts.quietBuilds = s.builds;
+        if (!at && waitFor(s.builds > ts.builds && ts.quiet >= 40, 900, phase))
+        {
+            return;
+        }
+        const PoolStats ps = poolStats();
+        Con_Printf("geomodwater: pools %d volume %.1f promoted %d drained %d cascades %d builds %d\n",
+                   static_cast<int>(ps.pools.size()),
+                   ps.volume,
+                   ps.promoted,
+                   ps.drained,
+                   ps.cascades,
+                   s.builds);
+        for (const PoolStat& p : ps.pools)
+        {
+            Con_Printf("geomodwater:   %s level %.2f cells %d fromPool %d volume %.1f z %.0f..%.0f\n",
+                       kindName(p.contents),
+                       p.level,
+                       p.cells,
+                       p.fromPool,
+                       p.volume,
+                       p.zLo,
+                       p.zHi);
+        }
+        t.check(at || s.builds > ts.builds, name, "worked out again");
+        ts.builds = s.builds;
+    }
+    else if (!strcmp(phase, "inject") && Cmd_Argc() > 6)
+    {
+        // (fluidprop) `inject x y z kind cells`: the Toolgun's liquid pour there (kind: water, slime, lava).
+        const char* k    = Cmd_Argv(5);
+        const int   kind = !strcmp(k, "lava") ? CONTENTS_LAVA : !strcmp(k, "slime") ? CONTENTS_SLIME : CONTENTS_WATER;
+        inject(glm::vec3{static_cast<float>(atof(Cmd_Argv(2))),
+                         static_cast<float>(atof(Cmd_Argv(3))),
+                         static_cast<float>(atof(Cmd_Argv(4)))},
+               kind,
+               atoi(Cmd_Argv(6)));
+        ts.frames = 0;
+        ts.quiet  = 0;
+        ts.builds = stats().builds;
+        t.check(true, name, "poured");
+    }
+    else if (!strcmp(phase, "poolcheck") && Cmd_Argc() > 3)
+    {
+        // (fluidprop) once settled (`pools` first): `poolcheck volume <v> <tol>` the floods' liquid that much;
+        // `wet|dry x y z` a point liquid or not; `cascades <most>` the waterfalls showing; `cells <least> <most>`;
+        // `level x y z0 z1 keep|below|above|same`: the surface over the column kept, or lower/higher/the same as kept.
+        const PoolStats ps   = poolStats();
+        const char*     what = Cmd_Argv(2);
+        if (!strcmp(what, "volume") && Cmd_Argc() > 4)
+        {
+            const double v = atof(Cmd_Argv(3)), tol = atof(Cmd_Argv(4));
+            t.check(za::fabs(ps.volume - v) <= tol, name, va("volume %.1f, %.1f +- %.1f wanted", ps.volume, v, tol));
+        }
+        else if ((!strcmp(what, "wet") || !strcmp(what, "dry")) && Cmd_Argc() > 5)
+        {
+            const glm::dvec3 p{atof(Cmd_Argv(3)), atof(Cmd_Argv(4)), atof(Cmd_Argv(5))};
+            const float      q[3]{static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(p.z)};
+            const bool       liquid = worldtrace::isLiquid(settledContents(q, compiled(p))); // (the floods' own answer)
+            t.check(liquid == (what[0] == 'w'), name, va("(%.0f %.0f %.0f) %s", p.x, p.y, p.z, liquid ? "liquid" : "dry"));
+        }
+        else if (!strcmp(what, "cascades") && Cmd_Argc() > 4)
+        {
+            t.check(ps.cascades >= atoi(Cmd_Argv(3)) && ps.cascades <= atoi(Cmd_Argv(4)),
+                    name,
+                    va("%d waterfalls showing, %s..%s wanted", ps.cascades, Cmd_Argv(3), Cmd_Argv(4)));
+        }
+        else if (!strcmp(what, "cells") && Cmd_Argc() > 4)
+        {
+            int cells = 0;
+            for (const PoolStat& p : ps.pools)
+            {
+                cells += p.cells;
+            }
+            t.check(cells >= atoi(Cmd_Argv(3)) && cells <= atoi(Cmd_Argv(4)),
+                    name,
+                    va("%d cells, %s..%s wanted", cells, Cmd_Argv(3), Cmd_Argv(4)));
+        }
+        else if (!strcmp(what, "level") && Cmd_Argc() > 7)
+        {
+            const double h   = surfaceOver(atof(Cmd_Argv(3)), atof(Cmd_Argv(4)), atof(Cmd_Argv(5)), atof(Cmd_Argv(6)));
+            const char*  how = Cmd_Argv(7);
+            if (!strcmp(how, "keep"))
+            {
+                ts.probe = h;
+                t.check(true, name, va("surface %.2f kept", h));
+            }
+            else
+            {
+                const bool ok = !strcmp(how, "below")   ? h < ts.probe - 0.25
+                                : !strcmp(how, "above") ? h > ts.probe + 0.25
+                                                        : za::fabs(h - ts.probe) <= 0.25;
+                t.check(ok, name, va("surface %.2f, %s %.2f", h, how, ts.probe));
+            }
+        }
+        else
+        {
+            t.check(false, name, "usage");
+        }
+    }
+    else if (!strcmp(phase, "watch") && Cmd_Argc() > 6)
+    {
+        // (fluidprop) `watch x y z0 z1 frames`: the surface over the column each frame that many (as shown, rising):
+        // it only eases from where it was to where it settles, never below both or over both (his fluidbug3: the
+        // pool sank to a crater's floor and rose back).
+        const double h = surfaceOver(atof(Cmd_Argv(2)), atof(Cmd_Argv(3)), atof(Cmd_Argv(4)), atof(Cmd_Argv(5)), false);
+        if (ts.frames == 0)
+        {
+            ts.watchFirst = ts.watchLo = ts.watchHi = h;
+        }
+        ts.watchLo = za::min(ts.watchLo, h);
+        ts.watchHi = za::max(ts.watchHi, h);
+        if (waitFor(false,
+                    atoi(Cmd_Argv(6)),
+                    va("%s %s %s %s %s %s", phase, Cmd_Argv(2), Cmd_Argv(3), Cmd_Argv(4), Cmd_Argv(5), Cmd_Argv(6))))
+        {
+            return;
+        }
+        const double lo = za::min(ts.watchFirst, h), hi = za::max(ts.watchFirst, h);
+        Con_Printf("geomodwater: watch first %.2f last %.2f lowest %.2f highest %.2f\n", ts.watchFirst, h, ts.watchLo, ts.watchHi);
+        t.check(ts.watchLo >= lo - 1.0 && ts.watchHi <= hi + 1.0, name, "the surface only eased");
     }
     else if (!strcmp(phase, "bore") && Cmd_Argc() > 8)
     {
