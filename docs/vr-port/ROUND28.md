@@ -12921,6 +12921,274 @@ His profiler3.sav capture (F:\qvr_trace9_profiler3.tracy): `box3d before step` 0
   crash report, no timeout. Targeted tests: all pass but ragdoll_stagger 78/2, raggrab 101/5 and shot_shape 0/1, each
   the same on next.
 
+## aliascpu: the armour's joint leather made at once on the job pool (branch agent/aliascpu, 2026-12-17)
+
+His ask: cut the CPU cost of drawing alias models with no look change. Where the time goes (his profiler3 trace, flat
+play, ~450 models a frame, ~1.2 ms of alias self time; our flat profile of the same save with temporary sub-zones):
+- Already once a frame or batched (left alone): the second eye's instance data (eye cache), the first eye's transform
+  taken from the shadow pass (`R_AliasTransformShared`), the posed boxes kept by pose serial, light grid and transforms
+  run ahead (vr_aliasprep.cpp), wave5's opaque shadow casters. Flushes are near the floor: `vr_gl_passes 1` shows 255
+  batches a frame breaking on model 137, skin 58, mirror 8 (already sorted by skin; a different skin is a different
+  texture), so bigger batches would need texture arrays: not done.
+- The largest single item: "box bones" (the posed-box cull asking for bones) on the armoured grunts' joint leather
+  (`agarmor::bonePoses`, `#bridge` entities): each leather's Hermite-tube bones (up to 252 a body) solved on the main
+  thread when that leather is first drawn, ~44 joints a frame, 0.21-0.23 ms a frame (`vr_agarmor_bridge_stats`).
+  Bodies animate every frame, so the pose-serial keep (questopt5-10) rarely helps.
+- The rest is spread thin (per-model hooks, transforms of culled models, per-instance lookups, 0.01-0.07 ms each).
+
+Change (vr_agarmor.cpp `bridgesAhead`): the first leather asked for in a frame makes every leather of its seat's set at
+once: on the main thread its pose serial and its body's bones (`VR_AliasBonePoses`: published before the views, the
+same whenever asked), then the solves (`solveBridgeBones`, pure: reads the shell and the bones, writes its own slot) on
+the job pool (`jobs::Site` "armour leather ahead"), each slot marked made; the later requests return the slot as before.
+The bench (`vr_agarmor_bridge_bench`) and trace (`vr_agarmor_bridge_trace`) keep the one-by-one path. `r_perf_off
+536870912`: one by one, as before (the A/B).
+
+Same bones bit for bit: a temporary check (not committed) compared, on profiler3 flat and VR for 300 frames, each
+leather made ahead against the serial solve of the same inputs (2469 + 2469: 0 differ) and against the bones made anew
+from its body's bones at every draw (3725 flat + 6526 VR draws: 0 differ). Screenshots of two runs with the same
+setting already differ (particles), so a whole-image hash cannot show it; the bone compare is the proof.
+
+A/B (ThinLTO, `run.sh --exclusive`, ABBA, 300 frames after 200, vr_profile detail 3: the alias zones' self ms summed):
+
+| scene | before (one by one) | after (ahead) | leather main-thread us/frame |
+|---|---|---|---|
+| profiler3 flat | 1.20, 1.06 (median 1.13) | 0.95, 0.91 (0.93) | 220, 206 -> 125, 118 |
+| start, VR | 1.74, 1.62 (1.68) | 1.71, 1.64 (1.67) | no armour there: no change |
+
+Not done (small, each under ~0.05 ms, or risky): skipping the pre/post transform hooks for models culled in every view
+(the hooks record drawn matrices: rigstudio, dirparryviz, lerp state); `agarmor::sourceOf` asked twice a transform;
+starting the leather's solves at relink (async) rather than at its first draw.
+
+## fluidreact: water or slime meeting lava seals with an obsidian plug (branch agent/fluidreact, 2026-12-17)
+
+- **What he sees**: a hole blasted between a water (or slime) pool and a lava pool (start's wall between its water and
+  lava rooms) gets a dark obsidian plug (the bedrock texture, `geomod::worldGroup`: destructible) where the liquids
+  meet, up to the liquids' surface; the hole above it stays open. Each liquid stays in its own room at its own level;
+  one steam puff and hiss where they met. Blasting the plug (or another breach) seals again at the new frontier with a
+  fresh puff.
+- **Before** (his fluidbug4, one rocket): the basins filled independently and each could flow into the other's pool
+  cells; the overlap became obsidian 12 boxes a working out, the lava refilled past it and reacted again: 77 reactions,
+  922 obsidian boxes, 25816 steam particles (336 in a frame, 28 a box), the lava over the water's room (19614 lava cells).
+  After: 1 reaction, 12 boxes, one burst of 84 particles, no liquid in the other's basin.
+- **How** (vr_geomod_water.cpp solve, after the same-liquid/slime merges): a basin never fills a promoted pool cell of a
+  liquid it reacts with (`reacts()`; fillBasin's passable: they meet at its edge). Then up to 3 passes: the reacting
+  basins' cells (and the map's own unpromoted liquid of the other kind beside them) are labelled by the liquid that
+  reaches each first from its own pool, and each side's reach through no carved cell is found. A carved component (a
+  blasted opening) next to both sides' reach is the plug: its cells plus the carved-open cells joined to it up to the
+  highest pool's level. Met in the open (a poured liquid, one air space) the contact cells set instead (the lava's,
+  else the cool one's; never a pool's own cell). The obsidian cells are blocked (`reactBlocked`) and the basins refill;
+  a poured liquid loses the cells that set. Boxes: greedy 3D merge, spans up to 64 cells, at most 32 a working out
+  (any left set in the next).
+- **Steam** (vr_geomod_water_server.cpp): the boxes made grouped by nearness (96 units) into at most `steamBurstsCap`
+  (3) places, one burst and one flow sound each, `steamCap` (96) particles a reaction in all (12 + 6 a box, shared).
+- **Debug** (Debug > Carved World): "Blast Where You Look" (`vr_geomodwater_test look [pitch yaw [x y z]]`: a
+  rocket's 120 blast along the view; it traces the world only, so it passes through runtime brushes such as a plug),
+  "Liquids' Reactions Report" (`vr_geomodwater_test react [none]`: once quiet, cells by liquid, overrun cells, obsidian
+  boxes, reactions, steam bursts/particles/most a frame, splashes, and the last working out's reacting basins).
+  `kindat x y z <kind>`: that liquid there. Stats gained obsidian/reactions/steam*/splashes/react/reactWhy;
+  `geomodwater::kindCounts()`.
+- **Test**: geomodwater_test.sh's start case (look from his fluidbug4 spot, react, kindat water/lava, carve the plug
+  from the lava side, react, kindat: 8 verdicts). The rest of geomodwater_test.sh: the same FAIL lines as next
+  (lipcheck, wet, lightcheck, the three many-craters runs; box3dpre2's comparison).
+- **His saves**: fluidbug4 (fresh start, his rocket) as above. fluidbug3 (made before this fix): it carries the old
+  obsidian (3922 brushes) and his holes; loaded, 4 reactions seal the remaining openings (128 boxes, 384 particles,
+  at most 96 a frame) and no lava cell is where the map had water (overrun 0); the lava still fills the holes in the
+  wall it reaches below its level (on the old obsidian). A fresh start map is the fair check.
+- **Not done here** (fluidprop's): the level resetting lower then rising back, the fill not going down as gaps open.
+
+## rigidtoss: a settled pile of gore costs nothing a tick (branch agent/rigidtoss, 2026-12-17)
+
+His capture (F:\qvr_trace9_profiler3.tracy): "rigid bodies" (VR_RigidToss, SV_Physics_Toss's hook, once a tick for
+every toss and bounce entity) 0.43 ms a frame, 244 calls, growing with the pile.
+
+- **Measured first** (profiler3.sav, every monster blasted, then rounds of 20 blasts into the pool's floor; counters and
+  sub-scopes, since removed): every toss entity there is a rigid body; in a settled window 95% are asleep (Box3D's
+  write-back: FL_ONGROUND, velocity 0, the same origin) and 92% rest where keepInWorld last found them free (its own
+  early out). Their cost was not keepInWorld but (1) VR_PortalToss, which worked out each body's drawn middle
+  (`physics::modelCentre`: the shape's key, the box memo, the axes) before looking whether a gate exists or the thing
+  moves, about as much as keepInWorld; and (2) the profiler's own scope (its begin and end) round every call. An awake
+  body that moved asked `buried()` anew: the shape's key twice, the drawn centre's key, its byte-wise hash and map
+  lookup, the box memo, then the two contents (~3 us a body while blasts land).
+- **Fixed** (`vr_rigid.cpp`, `vr_portals_gates.cpp`), the same steps and answers as before:
+  - VR_RigidToss: a Box3D body (.vr_rigid, toss or bounce) asleep, resting where it was last found free
+    (`restsWhereFree`, keepInWorld's own test; an explosion's chunk needs no free place), its first contents known, is
+    handed straight to VR_PortalToss and box3d::toss, before the "rigid bodies" scope opens. Everything else as before.
+  - VR_PortalToss: the middle is worked out only when there is a gate and the thing moves (or
+    vr_portals_debug_split prints it).
+  - The buried memo keeps the two middles (box and drawn shape, in the body's axes) with the shape's key and frame they
+    came from: a body that moved with the same shape and frame asks only its axes and the two contents.
+    `vr_prop_query_verify 1` checks them against `buried()` (the reproduction ran through with it on: no mismatch).
+- **Measured** (ThinLTO, --exclusive, ABBA, medians of 2; A = origin/next's two files; both builds with a temporary
+  timer round the whole call in SV_Physics_Toss, ~0.05 us of its own a call; "settled": 720 ticks with nothing blasted,
+  "blasts": the rounds of blasts before it). ms a tick:
+
+  | interval | calls a tick | "rigid bodies" A | B | whole call A | B | us a call A | B |
+  |---|---|---|---|---|---|---|---|
+  | blasts 0 (90 monsters) | 761 / 763 | 0.570 | 0.385 | 0.546 | 0.419 | 0.72 | 0.55 |
+  | settled 0 | 874 / 872 | 0.365 | 0.180 | 0.407 | 0.260 | 0.46 | 0.30 |
+  | blasts 1 | 697 / 690 | 0.370 | 0.200 | 0.402 | 0.269 | 0.58 | 0.39 |
+  | settled 1 | 594 / 577 | 0.205 | 0.055 | 0.232 | 0.104 | 0.39 | 0.18 |
+  | blasts 2 | 605 / 585 | 0.270 | 0.120 | 0.302 | 0.176 | 0.50 | 0.30 |
+  | settled 2 | 507 / 487 | 0.095 | 0.015 | 0.122 | 0.061 | 0.24 | 0.13 |
+  | blasts 3 | 576 / 570 | 0.205 | 0.105 | 0.232 | 0.160 | 0.40 | 0.28 |
+  | settled 3 | 479 / 474 | 0.090 | 0.015 | 0.116 | 0.058 | 0.24 | 0.12 |
+
+  A settled pile's body now costs ~0.07 us (the timer's two clock reads are the rest of the 0.12); what is left grows
+  with the awake bodies, not the pile. "rigid bodies" no longer times the asleep ones (they are outside its scope).
+- **Not done**: the asleep bodies are still visited by SV_Physics's edict loop (SV_RunThink, VR_PhysicsEntityBegin/End,
+  the sendinterval): the edict index's sleep (vr_edictindex.cpp, questopt5-4) could take them out of the walk until
+  Box3D wakes them, but that needs Box3D's write-back to wake the index; not this task's.
+- Tools: scratch/rigidtoss_make_repro.py (the reproduction's cfg), rigidtoss_ab.sh / rigidtoss_ab_table.py (the A/B).
+- **Tests**: held_over_props fails its two torch cases (2.51 cm) the same on the base; the rest pass (explosion_debris, throw_spin, prop_climb, turned_box, teleporter_edges, agrunt_214/280, the targeted rest).
+
+## agcost: the armed humanoids' arms solve at half the cost, bit for bit (branch agent/agcost, 2026-12-17)
+
+His ask: cut the armed grunts' per-frame CPU cost with no behaviour or look change (trace9 on profiler3.sav: arms solve
+0.28 ms a frame, VR_AG_PropThink 0.28, place pose 0.08).
+
+- **Where the solve's time went** (Tracy zones added for the measurement only, profiler3.sav, 1200 frames): of the arms
+  solve's 0.46 ms a frame, 0.43 was `solveArmOnce` (18.7 calls a frame, 3.3 a solve, 23 us each): the elbow's 36
+  samples round its circle each worked out its whole cost, the body's five proxy depths (up to 15 ellipsoids) and the
+  hand's bend (two frames turned into quaternions, two atan2s, an angle-axis) the dearest parts. Reach checks
+  (`reachAt`), the retarget and the rest were under 0.03 ms.
+- **The change** (`vr_agarms.cpp` solveArmOnce): the scan works each sample's cheap costs first (wrist comfort, pole,
+  shoulder, last place, limits), a floor under its whole cost (the bend's and body's are never below 0, and a float sum
+  never falls as one of its terms grows); then in that floor's order the bend's (a higher floor: past the best found,
+  skipped) and the body's, stopping once the floor passes the best whole cost. The first sample of the least cost wins
+  as in order (ties by index), the neighbours' costs (the parabola, the golden refine) are worked out whole; a NaN
+  floor or a body cost that could be negative (a negative vr_agarms_skin_retry_weight) scans all, as before. Also: the
+  rest forearm's frame turned back once a solve (alignRot's `frameRot(f0r, hinge)`, the same at every sample), the
+  upper arm's and forearm's ways normalized once a sample (`norm`'s formula, shared by the limits, the bend and the
+  pole). About 3 bodies a call are worked out now instead of 36+.
+- **Bit for bit**: a temporary self-check in the build (scratch/agcost_verify.py, not committed) ran the old cost
+  (HEAD~1's termsAt, in order) beside the new scan in every solveArmOnce of a 1500-frame profiler3 run: 28,244 calls,
+  every sample's whole cost, the best index, its cost and both neighbours' identical to the bit; 0 differ.
+  vr_agarms_hash over two runs is not a usable check on this save: two unseeded runs of next itself differ, and with
+  sv_random_seed 7 two runs of next agreed but two of the change did not agree with each other (the fight's physics
+  and threads are not run-to-run deterministic), so the in-process check is the proof.
+- **A/B** (release-tracy, ThinLTO, `--exclusive`, profiler3.sav 1500 frames, mock headset, god; ms a frame, zones'
+  whole time; A origin/next 358a19d4f5, B the change):
+
+```
+frames 1520
+armed pose: arms solve                     self  0.1350 ms/f  tot  0.1350 ms/f    5.49 /f    24.57 us self/call
+game: VR_AG_PropThink                      self  0.1230 ms/f  tot  0.1257 ms/f   68.97 /f     1.78 us self/call
+armed arms: place pose                     self  0.0848 ms/f  tot  0.0848 ms/f   16.93 /f     5.01 us self/call
+armed arms: solve batch                    self  0.0004 ms/f  tot  0.0664 ms/f    0.99 /f     0.39 us self/call
+armed pose: arms reused (lod)              self  0.0059 ms/f  tot  0.0059 ms/f   11.44 /f     0.52 us self/call
+frames 1520
+armed pose: arms solve                     self  0.3273 ms/f  tot  0.3273 ms/f    5.84 /f    56.02 us self/call
+game: VR_AG_PropThink                      self  0.1338 ms/f  tot  0.1370 ms/f   68.97 /f     1.94 us self/call
+armed arms: place pose                     self  0.0860 ms/f  tot  0.0860 ms/f   17.01 /f     5.06 us self/call
+armed arms: solve batch                    self  0.0004 ms/f  tot  0.1225 ms/f    0.99 /f     0.40 us self/call
+armed pose: arms reused (lod)              self  0.0058 ms/f  tot  0.0058 ms/f   11.17 /f     0.52 us self/call
+zone                                  TA1      TB1      TB2      TA2   A med   B med
+armed pose: arms solve             0.2740   0.1744   0.1350   0.3273  0.3007  0.1547
+armed arms: solve batch            0.1107   0.0765   0.0664   0.1225  0.1166  0.0714
+game: VR_AG_PropThink              0.1386   0.1499   0.1257   0.1370  0.1378  0.1378
+armed arms: place pose             0.0814   0.0967   0.0848   0.0860  0.0837  0.0907
+armed pose: arms reused (lod)      0.0055   0.0066   0.0059   0.0058  0.0057  0.0063
+frames                               1520     1520     1520     1520
+```
+
+  The solve halves (52-56 us a call to 25-30), the main thread's wait on the batch falls 0.117 -> 0.071 ms; PropThink and place pose are unchanged code (their spread is the
+  runs'). Measured but not changed (left for a later pass): PropThink's 0.36 ms (1200 frames, shared run) is spread
+  over its callees: the native pose (agpose) 12.5 us x 6.6 a frame, the parry frame 2.6 us x 22, WeaponStruck 2.9 us
+  x 15, ThinkLod 1 us x 45, the dazzle tick 2.3 us x 6.6; place pose's 5-9 us a call is mostly the animation spline's
+  memo the draw reuses (animsmooth::drawnPoints).
+- **Tests**: targeted (tests_for.py: agrunt batch, teleporter_edges, build_boundary): 124 pass; agrunt_12 19/2 in
+  the batch, 21/0 alone twice on both next and the change (a batch flake).
+
+## stealthnoise: why a noise cost 2-15 ms in a fight, and the fix (branch agent/stealthnoise, 2026-12-17)
+
+His trace (F:\qvr_trace9_profiler3.tracy, profiler3.sav fight): `VR_Stealth_NoiseThink` 342 calls in 66 s, mean 1.74 ms,
+p99 9.3 ms, 7-9 ms mid-fight, 15 ms at the end. Each call is one noise (a shot, a step, a prop landing, a blast) heard by
+the monsters within 1.6 times its range.
+
+**Why** (stage timers round each part of `VR_Stealth_NoiseThinkNow`, a scratch build; profiler3.sav, 80 blasts into the
+pool's floor, every noise of that run: 1480 noises, 2.69 s, 1.8 ms a noise, as his trace's mean):
+- 99% in `VR_Stealth_NoisePath`, the per-listener line from the noise to its ear (16460 listeners): the round-a-corner
+  search `cornerWay` 1.81 s, `pvsvisible` 0.61 s, the straight line test 0.21 s. Gather, hearing, alert, spot, gates:
+  under 3% together.
+- **The corner search was a line-test search with no bound.** For every listener blocked from the noise but in its PVS,
+  `cornerWay` sorted the places in clear air about the noise (16 rays, 7 steps each) by the way round them and line-tested
+  them, the shortest first, up to 12, whether or not any way round could make that monster hear the noise. Far listeners
+  (most of them in a fight: a gun's 1650 range gathers 2640 units round it) never could (a wall's share, 0.5, times
+  their reach falls short of their distance), so they tried all 12 and found nothing: 14090 searches, 239689 line
+  tests, 162 a noise. Blasts (their source is the world) also built the 16 rays again for each listener, as the rays
+  ignore the listener (5071 builds for 1480 noises).
+- **The line tests got 5x dearer as craters piled up** (a line 2 us on the save as loaded, 10-13 us after the blasts:
+  the carved world's clipping), which is why his noises grew from 0.65 ms (median) to 7-15 ms over the fight.
+- **`pvsvisible` built a whole PVS row to read one bit**: with carved boxes (geomod) it copied the ear's PVS row and OR'd
+  in the row of every opening leaf the ear sees (VR_GeomodFatPVS), 39 us a call on the carved map1, once per listener.
+
+**The fix** (`Quake/game/vr_stealth.cpp`, `Quake/vr/vr_stealth_server.cpp`, `Quake/vr/vr_geomod_vis.cpp`):
+- The corner search is bounded by the listener's reach (`WayBound`): the think knows the reach (range times its
+  hearing) and its distance; a way round counts only if reach times what the line would return for it (its liquid share
+  times the corner's, the same float steps as the think's own test) reaches the ear. The share only falls as the way
+  grows, so the ways that don't count are the longest ones: the search tries the others, in the same order, and finds
+  the same way, or nothing where the way it used to find wasn't heard either. Where even the shortest way (the straight
+  line's length) wouldn't count, no search and no rays at all. Callers that don't know a reach (the gates, the
+  ambushers) search as before.
+- `pvsvisible` reads the one bit (`geomod::fatPvsHas`): the ear's PVS has it, or an opening the ear is in has it in its
+  union, or an opening the ear sees has it in the row of a leaf the ear lacks: VR_GeomodFatPVS's row, that bit alone.
+- Tracy zones: `game: stealth noise`, `game: stealth gather`, `game: stealth noise path`, `game: stealth noise corner`,
+  `game: stealth noise corner places`, `game: stealth noise gates`.
+
+**Same hearing, proven**: `vr_systems_test 34` (aihear_noisebench, new): a fixed set of noises (gun and step from you put
+beside a monster, prop and blast from the world; three rounds over the map's first 96 monsters), each think run at once
+and timed, a digest per noise of every edict's heard marks (stl_heard, stl_heard_kind, stl_heard_src), stealth state
+and phase, alert point, power and kind, lost point and enemy. Per-noise digests identical before and after on four
+scenes (561 noises): e1m1 (69), e1m1 after three blasts (69), profiler3.sav (219), profiler3.sav with 8 more blasts
+carved (204, 44 carved boxes). (A seeded run is deterministic; the save run 200 frames in is not, nor a long blast
+phase: their digests differ run to run on the same build.)
+
+**Numbers** (after, the same scratch timers, the same 80-blast script: 1138 noises, the blast phase's own count varies):
+0.40 ms a noise (was 1.8); 92 line tests a noise for the corners (was 162); `pvsvisible` 1.2 us a call (was 39);
+corner-place builds 3116 (was 5071).
+
+**A/B** (ThinLTO, `run.sh --exclusive`, ABBAABBA, medians of 4 runs each; the bench on profiler3.sav with 8 more blasts,
+seeded: 204 noises, digest 970de6c3 in all 8 runs):
+
+| ms a noise | before | after |
+|---|---|---|
+| mean | 0.107 | 0.060 |
+| p99 | 0.761 | 0.376 |
+| total (204 noises) | 21.7 | 12.1 |
+
+The bench's noises are lighter than a fight's (most are beside monsters, heard near); the fight-like case is the
+blast run above: 1.8 -> 0.40 ms a noise (stage timers, two runs, not interleaved: that run is not deterministic).
+Tests: vr_systems_test 34 digests (above); stealth suite 81/0; aihear_survey 99/0, aihear_allies 16/0, aihear_fight
+5/0; the targeted arena and agrunt cases 21/21.
+
+**Left**: a blast's corner rays are still built per listener in reach of a corner (they ignore the listener); sharing
+them across listeners would need every trace hook that reads the ignored entity (SV_Move's passedict: owners, AD pellets,
+portal walks, hit models) shown not to care for a monster's line; not done. The carved world's line cost itself (5x) is
+the clipping's, not the stealth code's.
+
+## visorghost: the console and menus never drawn into the visor's panels (branch agent/visorghost, 2026-12-17)
+
+- **What he saw**: part of the console stuck inside a flat-screen visor panel's back plate for the rest of the game,
+  gone only when the view was resized (the panels' atlas built again). Also the dead menu's flicker: with the player
+  dead, opening the menu or console made it drop out on some frames.
+- **Why** (vr_visor.cpp `draw`): the panels' atlas (`LayerPass::atlas`) is drawn again only when what it shows changed;
+  a panel's picture changing binds the atlas's FBO and a slot's viewport. When every panel was faded out (dead: the
+  visor's fade 0; a boot's dark start after a map load or respawn) `draw` returned before binding the view again, and
+  nothing after it in `R_RenderView` binds one (the flat crosshair only when it draws; `GL_Set2D` sets a viewport alone),
+  so that frame's 2D pass (console, menus, notify lines) went into the atlas at window coordinates: lost from the
+  screen that frame (the flicker), kept in the slots that are not drawn again with a new picture (the frame and glows'
+  slot, `SlotOver`; the side panels' in the reproduction) until the next full build.
+- **Fix**: the view's framebuffer and viewport bound again right after the atlas work, before every way out of `draw`.
+- **Check**: `vr_flat_visor_fx atlas` (Debug menu, Flatscreen Play: "Visor: Check Panels' Atlas") reads the atlas's slots back,
+  builds it again and compares texel by texel: "visor: atlas check: panels P, texels T, differing D (by slot; panels
+  mask)". The contents' slots are left out of D (each kept from when its picture last changed, the screens' flicker at
+  that clock: never the same as a fresh drawing; drawn again with each new picture).
+- **Test** `Misc/quakevr/visorghost_test.sh <agent>` (+ visorghost_check.py; flat, fixed frames): alive, dead with
+  the console printing, dead with the menu up then respawned, the console down through a restart; each case's check
+  must show differing 0. Before the fix: deadcon 124640, deadmenu 240128 texels in the side panels' frame slots, the
+  menu's red text plainly in both side panels after the respawn (review/visorghost/before_after.png, top; after:
+  bottom). His screenshot: review/visorghost/visor_console_ghost.webp.
+
 ## dlsscpu: DLSS's GL/D3D hand-overs on the main thread (branch agent/dlsscpu, 2026-12-17)
 
 - **What the time is** (vr_profile scopes inside each call, flat DLSS on vrstart, ThinLTO, exclusive): no resource is

@@ -44,6 +44,7 @@ Quake/vr/vr_ragdoll_rigs.cpp|proportionedRigs AssetCache Model proportions ident
 # Per-call-site atomic timing and work counters aggregate all seats and workers.
 Quake/vr/vr_agarms.cpp|solveSite jobs::Site Process-wide worker statistics for armed humanoids' arms solves.
 Quake/vr/vr_aliasprep.cpp|prepSite jobs::Site Process-wide worker statistics for alias set-up ahead.
+Quake/vr/vr_agarmor.cpp|bridgeAheadSite jobs::Site Process-wide worker statistics for the armour leather made ahead.
 Quake/vr/vr_amb_moss.cpp|partsSite jobs::Site Process-wide worker statistics for moss chunk parts.
 Quake/vr/vr_amb_sunvol.cpp|columnsSite jobs::Site Process-wide worker statistics for sun volume columns.
 Quake/vr/vr_ambient.cpp|gridProbesSite jobs::Site Process-wide worker statistics for model light grid probes.
@@ -362,6 +363,7 @@ Quake/game/vr_agposecache_test.cpp|pc TestFixture Only the server agposecache te
 Quake/game/vr_aihear_test.cpp|sv_ TestFixture Only the server aihear test.cpp|sv  test owns this fixture during its run.
 Quake/game/vr_aihear_test.cpp|fi_ TestFixture Only the server aihear test.cpp|fi  test owns this fixture during its run.
 Quake/game/vr_aihear_test.cpp|al_ TestFixture Only the server aihear test.cpp|al  test owns this fixture during its run.
+Quake/game/vr_aihear_test.cpp|nb_ TestFixture Only the server aihear test owns this fixture during its run (the noise bench, synchronous).
 Quake/game/vr_ammosync_test.cpp|as TestFixture Only the server ammosync test.cpp|as test owns this fixture during its run.
 Quake/game/vr_arena_test.cpp|vr_at11_fallen_msg TestFixture Only the server arena test.cpp|vr at11 fallen msg test owns this fixture during its run.
 Quake/game/vr_arena_test.cpp|vr_at6_drops_msg TestFixture Only the server arena test.cpp|vr at6 drops msg test owns this fixture during its run.

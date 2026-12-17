@@ -1689,6 +1689,10 @@ za::Vector<Item> pageDebugReports()
         command("Visor: Power On", "vr_flat_visor_fx boot")
             .help("vr_flat_visor_fx boot: the visor powers on again as at a spawn: its boot sequence (vr_flat_visor_boot_seq: "
                   "dark, the power-up sound, the panels fading in glitching) and the sweep."),
+        command("Visor: Check Panels' Atlas", "vr_flat_visor_fx atlas")
+            .help("vr_flat_visor_fx atlas: the visor's panels as kept (their atlas) against a fresh drawing of them, texel by "
+                  "texel (\"visor: atlas check: ... differing 0\"; more: something else drew into them, as the console or a "
+                  "menu once did; visorghost_test.sh)."),
         command("Visor: Power On, Traced", "vr_flat_visor_fx trace 1; vr_flat_visor_fx boot")
             .help("vr_flat_visor_fx trace 1, then boot: every boot from now prints its phases in the console as it ends "
                   "(\"visorboot: ...\": frames dark, fading, glitching, sweeping, the sound; vr_flat_visor_fx trace 0 stops)."),
@@ -2079,6 +2083,16 @@ za::Vector<Item> pageDebugReports()
             .help("vr_geomod_water [boxes]: the craters flooded from a liquid they broke into (floods, cells, surface "
                   "polygons and models, rising, the main thread's and the pool's milliseconds, spills, the cells' hash: the same on a "
                   "remote client); boxes: each carved box, whether a liquid meets it, its carved cells next to one."),
+        command("Blast Where You Look", "vr_geomodwater_test look")
+            .help("vr_geomodwater_test look [pitch yaw [x y z]]: a rocket's blast (120) where your view looks (or along "
+                  "those angles, from that eye), as a shot there would carve it; then vr_geomodwater_test react: once "
+                  "the floods are quiet, the liquids by kind, any overrunning the other's basin, the obsidian made where "
+                  "water met lava and its steam (bursts, particles, the most in a frame), in the console."),
+        command("Liquids' Reactions Report", "vr_geomodwater_test react none")
+            .help("vr_geomodwater_test react [none]: once the floods are quiet, the flooded cells by liquid, those of "
+                  "one liquid where the map had the other (overrun: none once sealed), the obsidian boxes made where "
+                  "water or slime met lava, their reactions and steam bursts and particles (one capped burst a "
+                  "reaction), in the console."),
         command("Carved World Floods' Cost", "vr_geomod_water cost")
             .help("vr_geomod_water cost on starts a fresh recording, cost off stops it. This report prints a "
                   "row a carve in milliseconds: on the main thread its lists, its result, the rising surface's models, "

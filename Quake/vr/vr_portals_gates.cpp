@@ -2061,16 +2061,24 @@ extern "C" void VR_PortalToss(edict_t* ent)
     {
         build();
     }
+    const glm::vec3 v     = vec(ent->v.velocity);
+    const bool      debug = vr_portals_debug_split.value != 0.f;
+    // No gate, or still (a body asleep): nothing to carry, and its middle not worked out (rigidtoss: every rigid body a
+    // tick asked its drawn middle, gates or none, moving or not).
+    const bool idle = sides.empty() || glm::dot(v, v) < 1.f;
+    if (idle && !debug)
+    {
+        return;
+    }
     // Its middle's path (a box's origin is at its foot: one sliding on a floor under a gate's sill is in its gate): a
     // model's drawn middle (a rigid body's box is its model's, not its Quake box: physics::modelCentre), else its box's.
     const glm::vec3 mid = physics::modelCentre(ent) - vec(ent->v.origin);
-    const glm::vec3 o = vec(ent->v.origin) + mid, v = vec(ent->v.velocity);
-    const bool      debug = vr_portals_debug_split.value != 0.f;
+    const glm::vec3 o   = vec(ent->v.origin) + mid;
     if (debug)
     {
         Con_Printf("toss %d: middle %.1f %.1f %.1f velocity %.1f %.1f %.1f\n", NUM_FOR_EDICT(ent), o.x, o.y, o.z, v.x, v.y, v.z);
     }
-    if (sides.empty() || glm::dot(v, v) < 1.f)
+    if (idle)
     {
         return;
     }
