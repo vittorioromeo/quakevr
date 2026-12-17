@@ -12921,6 +12921,100 @@ His profiler3.sav capture (F:\qvr_trace9_profiler3.tracy): `box3d before step` 0
   crash report, no timeout. Targeted tests: all pass but ragdoll_stagger 78/2, raggrab 101/5 and shot_shape 0/1, each
   the same on next.
 
+## wavecache: lying particles on the threads again on waved liquids, race-free (branch agent/wavecache, 2026-12-17)
+
+- **What it was worth** (vr_profile on the blast reproduction, waves on, this thread alone as box3dpre2 left it):
+  "particle lying" 0.3-1.4 ms an eye on average in the gory windows, up to 3-16 ms in the worst frame of a window.
+- **The cache** (vr_water.hpp `water::RiseCache`): surfaceRise takes the caller's cache instead of one global table.
+  Same table as before (open addressed, stamped by view, doubling at half full) with two changes: a slot is the
+  lookup's exact arguments (the crossing's grid key, the exact height, the liquid; before: the key alone, the first
+  height asked in its half unit won), so what a cache holds is what working it out again gives, whichever thread's
+  cache it is in; and the last cell's four rises are kept (a particle's grid asks the same cell vertex after vertex:
+  four table lookups saved each time). The drops (particles `run`, main thread) have their own (`dropScratch`).
+- **buildLying** (vr_particles.cpp): the `|| !flat` gate is gone. On the threads (16 particles a chunk, from 32
+  lying) the work is split into lanes (`LyingLane`: a grid and a RiseCache each, in lyingScratch): one lane for every
+  4 chunks, at most the pool's threads + 1; each lane pulls the next chunk from an atomic counter until none is left,
+  so a thread that starts late finds them gone. A lane is one parallelFor item, so one thread at a time; no lock.
+  The chunks' vertices are copied out in chunk order as before. A lane a chunk worked out 2-3x the rises of this
+  thread alone (each lane's cache starts cold); 4 chunks a lane keeps that near 3x at most with 8 lanes.
+- **vr_particle_lying_test [times]** (Debug > Automation: "Lying Particles on Threads Self-Test"): in the next view
+  with particles, buildLying `times` times (8) on this thread alone and always split, ABBA, from cold caches; the
+  vertices' hash must be the same every time; prints each way's median ms, the rises worked out each way and "other
+  heights" (lookups of a crossing kept at another height in the same half unit: 0 means the old first-wins cache gave
+  the same vertices too), then `vr_particle_lying_test: N passed, M failed`.
+- **Proof** (the blast reproduction with `vr_particle_lying_test 20` at each window's end, scratch/wavecache_crash10.sh;
+  his game was running for most of it: low-impact runs, 8 CPUs at idle priority): 10 of 10 runs through, no crash
+  report, no timeout; 50 self-tests, every hash the same serial and parallel. Medians serial -> threads over the 25
+  windows with 300+ lying: 0.169 -> 0.112 ms an eye's buildLying (median of the windows; mean 0.177 -> 0.134), the heaviest 0.485 -> 0.303
+  and 0.364 -> 0.187 ms; a few windows of ~400 lying with flat quads mostly are even (0.09-0.10 both). No --exclusive
+  LTO A/B: the author's game was running the whole time (run.ps1 refused the timing run).
+- **Against before**: "other heights" was 0 in 48 of the 50 windows (the same vertices as the old cache); in 2 it was
+  1840: particles whose floors differ by under a half unit (a splash's `surface` and blood's `floorZ + 0.3`) on one
+  crossing, where the old cache gave all of them the first one's rise (whichever the pool asked first) and each now
+  gets its own (the height moves the 512-1024 unit fade and the ripples' 4-unit band by a fraction of a unit).
+
+## fluidprop: a finite pool's water moves, it is never made anew (branch agent/fluidprop, 2026-12-17)
+
+His fluidbug0..3 saves (brief_fluidprop.md; bugs 1, 2, 4, 5 of his list; 3 and 6 are fluidflow's and fluidreact's).
+Reproduced headless first (`vr_geomod_water trace 1`, `load fluidbugN`, `vr_geomodwater_test blastview 120 <pitch>
+<yaw>` along the save's own v_angle: the mock headset turns his).
+
+**Causes, measured.**
+- fluidbug0 (bay 5): his first breach (east, lip z 40) drained the reservoir to 40, its cells under 40 kept as they were
+  ("trapped" under the lowest breach); the second breach (west) opened the west floor's crater through the air pocket
+  under the west wall (the map's own air beside the water from z 0 to 48): never met, as the kept cells take part in
+  nothing. A pool poured its water at every breach at once, the lowest room first: water under one breach's lip ran out
+  of another's.
+- One surface a basin: a pool held under its breach's lip by a lower room's flood showed that room's level over its
+  own cells (its water gone from them: fluidbug0's reservoir counted 2799 of its 6272 cells; bay 4's upper pool 5600 of
+  8000).
+- fluidbug2: a partial last layer flooded the whole connected floor layer (a film 1.2 units deep, 50320 cells, over the
+  main floor); the blast re-solved it and every changed cell shared one rise starting at the lowest new cell's floor.
+- fluidbug3: the start map's lava (16192 cells) is finite; its surface sank to a crater's floor and rose back for the
+  same shared-rise reason. Its level does go down (-122.53 to -122.65 after his shot); the water pools there were not
+  promoted (`trace` now prints every pool's size: see Open).
+- fluidbug1: a waterfall restarts whenever its flood's source gets any rise: a crater in the room's floor replayed the
+  emptied pool's falls.
+
+**Fix** (`vr_geomod_water.cpp`): stateless still (the result is the carved world's, any order of carves, saves
+unchanged), but right:
+- A finite pool's whole volume is poured back from its own floor (`fillBasin`, gravity-first as before): it fills the
+  pool and whatever its layers meet, a way down at any height (breach, floor hole, crater, the map's air beside it)
+  taking the water first. Every breach is found in either order; the water under the lowest way out stays.
+- Each body of the result its own level: the one the last layer reached at eqLevel, one left behind under a lip full to
+  its top (`levels`, connected through filled cells, not across a thin wall). Carved breach cells not filled are dry.
+  Basins no longer merge across a thin wall (the midpoint test fillBasin uses).
+- The last layer: spread over all of it while the film is at least `minFilm` (0.25 of a cell) deep, else a puddle of
+  that depth round where the water came in (BFS order).
+- A layer is walked only as far as the water left can still wet as that film (`reachCap` = rem / minFilm cells,
+  nearest first): a hole farther off is out of its reach. Before, a 200-cell pour on his fluidbug2 floor ran 36+ cells
+  across it into a deep crater and vanished (the pool at z -144 gained its 200 cells).
+- `apply`: a cell already liquid eases from the height shown now, one rise per source and old height (`movedRise`);
+  new cells rise from their floor on their own. No more sinking to a crater's floor and back.
+- A pool's waterfall plays only while pool cells round its top newly dry (`newlyDry`); Toolgun pours as before.
+- Tools: `vr_geomod_water pools` / `trace` / `slice xz`; Debug > Carved World "Carved World Floods by Pool" (the blast
+  is fluidreact's "Blast Where You Look"); test phases `blastview`, `pools`, `inject`, `poolcheck`, `watch`.
+
+**Tests**: `Misc/quakevr/fluidprop_test.sh` (vrliquidtest; one scene a bug) 6/0: bay 5 breached in both orders
+(volume 6272 kept exactly, west crater wet), bay 3 emptied pool (no waterfall after a floor blast), a 200-cell pour
+(800-cell puddle, then 308 after a crater in it, volume 200 kept, surface only easing), the same pour with a crater
+dug 36 cells off first (`farhole`: it stays a puddle where it fell), bay 1 (47.85 to 47.29 after a floor crater, easing
+48 to 47.25, volume kept). carve_liquid 5/0, box3d_water 2/0, vrdestruct 54/0, geomodsave 37/0. geomodwater 14/8 and
+mp_geomodwater 9/1, the same scenes failing on origin/next a23523e91f built and run the same way (a second tree):
+geomodwater's lipcheck, wet, lightcheck (the last), the four "many craters" cases and "every phase's verdict 0 failed";
+mp_geomodwater's "the host's settle" ((almost) none of it under the surface dry).
+
+**Screenshots** (`review/fluidprop/`, before = next, after = this branch, his saves flat-screen): fluidbug0 the right
+dam's crater filled after the left one drained the reservoir; fluidbug1 no waterfall from the emptied pool after a
+blast at the floor; fluidbug2 a 200-cell pour where his view looks, then a rocket there (settled, mid-way, settled):
+next's film over the whole floor against a pour that runs into the small pit beside it and then fills the new crater.
+(On next his "puddle" was that film: on this branch the save itself shows no puddle there.)
+
+**Open** (for fluidflow): geomodwater's wet oracle and lipcheck should measure against the pool's current level (or
+those pools be kept infinite); merged pools re-pour from both floors at once (a higher pool's water under its own lip
+can leave it); removed puddle cells vanish rather than drain (and a crater's filling shows only once the solve lands:
+dry 60 frames after the blast in the fluidbug2 pair); SV_PointContents ignores floods until a first carve
+(vr_geomod.cpp:2481: a Toolgun puddle on an uncarved map is not swimmable).
 ## aliascpu: the armour's joint leather made at once on the job pool (branch agent/aliascpu, 2026-12-17)
 
 His ask: cut the CPU cost of drawing alias models with no look change. Where the time goes (his profiler3 trace, flat
@@ -12995,6 +13089,51 @@ starting the leather's solves at relink (async) rather than at its first draw.
   at most 96 a frame) and no lava cell is where the map had water (overrun 0); the lava still fills the holes in the
   wall it reaches below its level (on the old obsidian). A fresh start map is the fair check.
 - **Not done here** (fluidprop's): the level resetting lower then rising back, the fill not going down as gaps open.
+
+## rigidtoss: a settled pile of gore costs nothing a tick (branch agent/rigidtoss, 2026-12-17)
+
+His capture (F:\qvr_trace9_profiler3.tracy): "rigid bodies" (VR_RigidToss, SV_Physics_Toss's hook, once a tick for
+every toss and bounce entity) 0.43 ms a frame, 244 calls, growing with the pile.
+
+- **Measured first** (profiler3.sav, every monster blasted, then rounds of 20 blasts into the pool's floor; counters and
+  sub-scopes, since removed): every toss entity there is a rigid body; in a settled window 95% are asleep (Box3D's
+  write-back: FL_ONGROUND, velocity 0, the same origin) and 92% rest where keepInWorld last found them free (its own
+  early out). Their cost was not keepInWorld but (1) VR_PortalToss, which worked out each body's drawn middle
+  (`physics::modelCentre`: the shape's key, the box memo, the axes) before looking whether a gate exists or the thing
+  moves, about as much as keepInWorld; and (2) the profiler's own scope (its begin and end) round every call. An awake
+  body that moved asked `buried()` anew: the shape's key twice, the drawn centre's key, its byte-wise hash and map
+  lookup, the box memo, then the two contents (~3 us a body while blasts land).
+- **Fixed** (`vr_rigid.cpp`, `vr_portals_gates.cpp`), the same steps and answers as before:
+  - VR_RigidToss: a Box3D body (.vr_rigid, toss or bounce) asleep, resting where it was last found free
+    (`restsWhereFree`, keepInWorld's own test; an explosion's chunk needs no free place), its first contents known, is
+    handed straight to VR_PortalToss and box3d::toss, before the "rigid bodies" scope opens. Everything else as before.
+  - VR_PortalToss: the middle is worked out only when there is a gate and the thing moves (or
+    vr_portals_debug_split prints it).
+  - The buried memo keeps the two middles (box and drawn shape, in the body's axes) with the shape's key and frame they
+    came from: a body that moved with the same shape and frame asks only its axes and the two contents.
+    `vr_prop_query_verify 1` checks them against `buried()` (the reproduction ran through with it on: no mismatch).
+- **Measured** (ThinLTO, --exclusive, ABBA, medians of 2; A = origin/next's two files; both builds with a temporary
+  timer round the whole call in SV_Physics_Toss, ~0.05 us of its own a call; "settled": 720 ticks with nothing blasted,
+  "blasts": the rounds of blasts before it). ms a tick:
+
+  | interval | calls a tick | "rigid bodies" A | B | whole call A | B | us a call A | B |
+  |---|---|---|---|---|---|---|---|
+  | blasts 0 (90 monsters) | 761 / 763 | 0.570 | 0.385 | 0.546 | 0.419 | 0.72 | 0.55 |
+  | settled 0 | 874 / 872 | 0.365 | 0.180 | 0.407 | 0.260 | 0.46 | 0.30 |
+  | blasts 1 | 697 / 690 | 0.370 | 0.200 | 0.402 | 0.269 | 0.58 | 0.39 |
+  | settled 1 | 594 / 577 | 0.205 | 0.055 | 0.232 | 0.104 | 0.39 | 0.18 |
+  | blasts 2 | 605 / 585 | 0.270 | 0.120 | 0.302 | 0.176 | 0.50 | 0.30 |
+  | settled 2 | 507 / 487 | 0.095 | 0.015 | 0.122 | 0.061 | 0.24 | 0.13 |
+  | blasts 3 | 576 / 570 | 0.205 | 0.105 | 0.232 | 0.160 | 0.40 | 0.28 |
+  | settled 3 | 479 / 474 | 0.090 | 0.015 | 0.116 | 0.058 | 0.24 | 0.12 |
+
+  A settled pile's body now costs ~0.07 us (the timer's two clock reads are the rest of the 0.12); what is left grows
+  with the awake bodies, not the pile. "rigid bodies" no longer times the asleep ones (they are outside its scope).
+- **Not done**: the asleep bodies are still visited by SV_Physics's edict loop (SV_RunThink, VR_PhysicsEntityBegin/End,
+  the sendinterval): the edict index's sleep (vr_edictindex.cpp, questopt5-4) could take them out of the walk until
+  Box3D wakes them, but that needs Box3D's write-back to wake the index; not this task's.
+- Tools: scratch/rigidtoss_make_repro.py (the reproduction's cfg), rigidtoss_ab.sh / rigidtoss_ab_table.py (the A/B).
+- **Tests**: held_over_props fails its two torch cases (2.51 cm) the same on the base; the rest pass (explosion_debris, throw_spin, prop_climb, turned_box, teleporter_edges, agrunt_214/280, the targeted rest).
 
 ## agcost: the armed humanoids' arms solve at half the cost, bit for bit (branch agent/agcost, 2026-12-17)
 
@@ -13157,3 +13296,91 @@ the index finger; the open palm should work too, and range and angle be a bit mo
 **Left**: the shelf kit is still hidden from most of the room's floor (the lip): raising it on the shelf, or the shelf
 lower, would make lesson 5 easier (vrtutorial_gen.py; not done here). A thin thing on a thin slab is still taken from
 under the slab by the 8-unit rule (old behaviour; the slab bottom is within 8 of a flat kit's middle).
+## visorghost: the console and menus never drawn into the visor's panels (branch agent/visorghost, 2026-12-17)
+
+- **What he saw**: part of the console stuck inside a flat-screen visor panel's back plate for the rest of the game,
+  gone only when the view was resized (the panels' atlas built again). Also the dead menu's flicker: with the player
+  dead, opening the menu or console made it drop out on some frames.
+- **Why** (vr_visor.cpp `draw`): the panels' atlas (`LayerPass::atlas`) is drawn again only when what it shows changed;
+  a panel's picture changing binds the atlas's FBO and a slot's viewport. When every panel was faded out (dead: the
+  visor's fade 0; a boot's dark start after a map load or respawn) `draw` returned before binding the view again, and
+  nothing after it in `R_RenderView` binds one (the flat crosshair only when it draws; `GL_Set2D` sets a viewport alone),
+  so that frame's 2D pass (console, menus, notify lines) went into the atlas at window coordinates: lost from the
+  screen that frame (the flicker), kept in the slots that are not drawn again with a new picture (the frame and glows'
+  slot, `SlotOver`; the side panels' in the reproduction) until the next full build.
+- **Fix**: the view's framebuffer and viewport bound again right after the atlas work, before every way out of `draw`.
+- **Check**: `vr_flat_visor_fx atlas` (Debug menu, Flatscreen Play: "Visor: Check Panels' Atlas") reads the atlas's slots back,
+  builds it again and compares texel by texel: "visor: atlas check: panels P, texels T, differing D (by slot; panels
+  mask)". The contents' slots are left out of D (each kept from when its picture last changed, the screens' flicker at
+  that clock: never the same as a fresh drawing; drawn again with each new picture).
+- **Test** `Misc/quakevr/visorghost_test.sh <agent>` (+ visorghost_check.py; flat, fixed frames): alive, dead with
+  the console printing, dead with the menu up then respawned, the console down through a restart; each case's check
+  must show differing 0. Before the fix: deadcon 124640, deadmenu 240128 texels in the side panels' frame slots, the
+  menu's red text plainly in both side panels after the respawn (review/visorghost/before_after.png, top; after:
+  bottom). His screenshot: review/visorghost/visor_console_ghost.webp.
+
+## deadmenu: the menu flickering out while dead in lava, verified fixed by visorghost (branch agent/deadmenu, 2026-12-17)
+- **His report:** load beforedeath, fall in the lava, open the menu: an orange flicker, the menu there and gone.
+- **Cause** (found here; fixed by visorghost, `vr_visor.cpp` draw): flat only. Dead, every visor panel is faded out; on a
+  frame where a panel's picture changed, draw returned with the visor atlas's FBO still bound, so that frame's 2D pass
+  (menu, console) went into the atlas and the window showed the bare scene: in lava, the full orange colour shift.
+- **Repro** (scratch only, not a suite): flat, `-RealTime`, beforedeath, wait on `deathview: in body` (developer 1),
+  togglemenu, a screenshot every frame for 120 frames, plus (temporary) a probe of the window's centre pixel after the
+  post-process. Before visorghost: 2-5 of 120 frames orange with no menu (pixel 255 113 34; the menu's 28 11 7); fixed
+  frames never showed it. After (origin/next 2933470184): flat 120/120 frames with the menu, the console 120 frames
+  steady after its slide, VR 120/120 (VR never showed it: its menu is drawn in the eye's UI pass, after the
+  post-process). Before/after: review/deadmenu/before_after.png (the frame before, the bad frame, the fixed frame).
+- Unchanged: dead, a menu eases the view out of the head (vr_death_view_menu_time); the lava tint behind the menu
+  follows that view.
+
+## dlsscpu: DLSS's GL/D3D hand-overs on the main thread (branch agent/dlsscpu, 2026-12-17)
+
+- **What the time is** (vr_profile scopes inside each call, flat DLSS on vrstart, ThinLTO, exclusive): no resource is
+  made a frame (ensureTargets keeps them; the colour format is asked only on a change), no CPU wait for the GPU (the
+  allocator's fence wait 0.000 ms), one lock for all the inputs already. NGX's evaluate 0.09-0.12 ms, the list's
+  reset 0.02, ExecuteCommandLists + signal 0.04: the "dlss d3d" zone, NGX's own CPU. The rest is GL's semaphore calls:
+  **every one of them (glSemaphoreParameterui64vEXT, glSignalSemaphoreEXT, glWaitSemaphoreEXT) waits for NVIDIA's
+  threaded GL driver to catch up with the main thread**. The first of the frame pays the driver's whole backlog (the
+  scene's commands not yet sent: 0.12-0.15 ms here, the 0.32 ms "dlss inputs" of his trace), each later one a round
+  trip (0.005-0.02 ms). Taking a call away moves the backlog to the next: with the inputs' lock gone the unlock's
+  parameter call took 0.15 instead of 0.06; a ring of 64 semaphores over the one fence, their values set ahead (no
+  parameter call a hand-over), moved it to glSignalSemaphoreEXT (0.17-0.21). The ring was dropped (no gain, a 0.3 ms
+  batch every 32 frames).
+- **Changed**: lockForGL returns at once when neither queue was given work since GL's last wait (the work queue's
+  recorder value and the present queue's copies unchanged): GL's commands already come after all of D3D's. That is
+  DLSS's inputs every frame (the last frame's output lock covered DLSS's reads), each splitscreen seat after the
+  first, and frame generation's first lock after DLSS's output. One queue signal, one parameter call and one GL wait
+  fewer a frame (a seat). Same GPU work: the image is unchanged.
+- **A/B** (ABBAABBA, ThinLTO, exclusive, 1800 frames each, medians A -> B): "dlss inputs" (with the unlock) 0.238 ->
+  0.205 ms, "dlss unlock" 0.080 -> 0.203 (the backlog moved there), "dlss d3d" 0.172 -> 0.171, "dlss output" 0.013 ->
+  0.015, the whole "dlss" scope 0.428 -> 0.390, GPU "dlss" 0.61 -> 0.62 (noise). One B run was disturbed (GPU 3.9 ms)
+  and left out of the GPU median only.
+- **Same look**: a hash can't show it: vrstart's frames differ run to run on next too (DLSS off: 1.6% of the pixels;
+  DLSS on: A against A 5.1-5.4%, mean 0.09). B against A: 5.6-5.7%, mean 0.09-0.10, the same; no corruption.
+- **Left**: the backlog itself is GL's own work for the scene, paid wherever the first sync falls. Taking more off the
+  main thread means NGX's recording (the "dlss d3d" 0.17 ms) on another thread: GL may wait for the D3D fence value
+  before D3D signals it (D3D12 fences allow it), so the main thread need not wait for the recording. Not done: NGX
+  then runs off the main thread (frame generation's evaluate shares its parameters) and a failure there must still
+  signal the fence or GL waits for ever.
+- **Tests**: dlss_test 3/1 (the Quality + flat TAA case: "TAA resolved as well as DLSS", the same on next's exe, 2 of
+  2), dlssfg_test 8/0 (a first run's "real frames well under the FPS limit" on a busy machine passed again),
+  split_upscale 152/0, split_hotplug 53/0, d3dfail 10/0, reflex 3/0, flathdr 5/0.
+
+## wavecache2: wavecache's tests against next and its timing A/B (branch agent/wavecache, 2026-12-18)
+
+No code change; wavecache ("wavecache" above) as it was, merged with origin/next 39347d422b.
+- **The failures against next** (each run the same way, run_baseline.py `--only`, on this branch and on a build of
+  next 358a19d4f5 in the same tree): arena_6 7/1 ("the map grows no faster than a wave clear's drops") is next's too:
+  next failed it 2 of 3 runs at once (floor 113 -> 127, 125, 133 over 13 waves; the limit is 13) and passed 1 of 1 alone;
+  this branch passed it 8/0 after the merge. reload 110/6 did not come back: 116/0 on both, twice here. raggrab 101/5
+  on both, the same five FAIL lines (armedknight in a slightly moving hand, seeds 7-9: BACKLOG's known slip; "too steep
+  to push from"; "saved and loaded in its wind-up"). geomodwater_test 13/8 on both before the merge (the same flood
+  hash, the "many craters" phase's wet verdicts; it never calls surfaceRise), 14/8 after (next's new obsidian phase).
+- **First runs of the rest**: vr_particle_jobs_test PASS on e1m1 and on profiler3 after a blast (103-120k lying seen,
+  hashes the same), water_ui_test 16/0, the lying self-test on the blast repro after the merge: every hash the same.
+- **A/B** (ThinLTO, run.sh --exclusive with pcprof.lock: no other game, his closed; the blast repro with waves on,
+  `vr_particle_lying_test 20` at each window's end: this thread alone and split, ABBA from cold caches, medians of 20;
+  6 runs, scratch/wc2_ab.sh, wc2_med.py): 16 windows with 300+ lying: buildLying an eye 0.100 -> 0.086 ms (median of
+  the windows), per window 0.70x the serial time (median), the heaviest 0.331 -> 0.164, 0.225 -> 0.150, 0.224 -> 0.152.
+  8 windows of 69-294 lying: 0.003 -> 0.005 ms (the ~70-lying ones: 2 us more for the pool's dispatch on under 100
+  vertices; 0.071 -> 0.062 at 294). Left as is (the 32-lying split threshold is wavecache's design).

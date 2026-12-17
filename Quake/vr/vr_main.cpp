@@ -2918,6 +2918,7 @@ extern "C" void VR_ClientInit()
     Cmd_AddCommand("vr_particle_waste_report", particles::wasteReport_f);
     Cmd_AddCommand("vr_blood_emitters", particles::bloodEmitters_f);
     Cmd_AddCommand("vr_particle_jobs_test", particles::jobsTest_f);
+    Cmd_AddCommand("vr_particle_lying_test", particles::lyingTest_f);
     Cmd_AddCommand("vr_hotblade_report", hotblade::report_f);
     Cmd_AddCommand("vr_test_dialog", testDialog_f);
     Cmd_AddCommand("vr_test_confirm", testConfirm_f);

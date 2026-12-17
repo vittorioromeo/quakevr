@@ -49,6 +49,10 @@ vr: fix sloped ground hull-seam snags (stuck1/stuck2) by re-verifying zero-fract
 - Rendered rising and draining geomodwater floods through the VR realistic water wave mesh with per-range vertical Z-offset instances (vr_geomod_water.cpp, vr_water.cpp, r_world_liquidmesh.c) so liquids keep their full colour, texture, lighting, waves, refraction, and shoreline foam throughout height transitions. {tags:vr}
 VR: Shoot a rocket into the wall between start's water and lava rooms: a dark obsidian plug sets in the hole where they meet, with one modest puff of steam; the water stays water in its own room and the lava stays in its own, each at its own level. {tags:vr,weapons} {test:start,}
 VR: Blast the obsidian plug again: it seals again at the new frontier with a fresh steam puff, and neither liquid spills into the other's room. {tags:vr,weapons} {test:start,}
+Flat-screen or VR: In the liquid lab's bay 5, blast the reservoir's east wall, wait for it to drain, then blast the west wall low (or in the other order). Water reaches every opening under its level, and the reservoir never refills from nowhere. {tags:physics,graphics} {test:liquid_propagation}
+Flat-screen or VR: Drain bay 3's floating pool through its floor, then fire rockets at the room's floor. No waterfall pours from the empty pool. {tags:physics,graphics} {test:liquid_propagation}
+Flat-screen or VR: Pour a little water with the Toolgun on a big floor, then blast a crater in it. You get a small puddle, not a film over the whole floor. The crater fills from the puddle and the puddle shrinks without vanishing first. {tags:physics,graphics,tools} {test:liquid_propagation}
+Flat-screen or VR: Flood bay 1's dry room through the wall, then blast more holes in its floor. The water level eases down with each hole and never drops to a crater's floor and rises back. {tags:physics,graphics} {test:liquid_propagation}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}

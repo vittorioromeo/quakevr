@@ -141,6 +141,28 @@ struct KindCounts
 };
 [[nodiscard]] KindCounts kindCounts();
 
+// (fluidprop) The flooded cells by liquid and surface height (`vr_geomod_water pools`, the propagation tests):
+// cells, the liquid in them (in cells: a cell under its surface whole, the top one its part), those from a promoted
+// pool, and the promoted pools' cells drained (their compiled liquid now empty).
+struct PoolStat
+{
+    int    contents = 0;
+    double level    = 0.0;
+    int    cells    = 0;
+    int    fromPool = 0;
+    double volume   = 0.0;
+    double zLo = 0.0, zHi = 0.0; // the cells' lowest bottom and highest top
+};
+struct PoolStats
+{
+    za::Vector<PoolStat> pools;
+    int                  promoted = 0; // promoted pool cells (finite: drained or moved)
+    int                  drained  = 0; // ... of them, empty now
+    int                  cascades = 0; // waterfalls showing
+    double               volume   = 0.0;
+};
+[[nodiscard]] PoolStats poolStats();
+
 // (floodtime) What the floods cost, a carve at a time (`vr_geomod_water cost [on|off|clear]`): each timed step's ms
 // added to the carve under way (Gather begins one). Main thread: Gather, Apply, Models, MeshTake, MeshSwap; the pool:
 // Job, MeshBuild (a job run by the main thread -- a loaded game's, one no worker took -- still counts as the pool's).

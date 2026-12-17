@@ -545,6 +545,8 @@ Quake/vr/vr_muzzlewisps.cpp|muzzlewispsScratch Scratch Reusable muzzlewisps buff
 Quake/vr/vr_panel.cpp|panelScratch Scratch Reusable panel buffers, released at map change.
 Quake/vr/vr_particles.cpp|cores Scratch Explosion events merged once by CL_SeatFxEnd, rendered in every view and cleared with the client particle pool.
 Quake/vr/vr_particles.cpp|lyingScratch Scratch Reusable particles buffers, released at map change.
+Quake/vr/vr_particles.cpp|dropScratch Scratch The drops' liquid rise cache of the shared client particle pool, stamped by view, released at map change.
+Quake/vr/vr_particles.cpp|lyingTestAsk ClientMetrics A local diagnostic command's request, measured in the next view with particles whichever seat it is.
 Quake/vr/vr_pbr.cpp|session Cache Companion material resources follow the game directory.
 Quake/vr/vr_permdecals.cpp|permdecalsScratch Scratch Reusable permdecals buffers, released at map change.
 Quake/vr/vr_physics.cpp|physicsScratch Scratch Reusable physics grabs buffers, released at map change.
