@@ -2083,6 +2083,11 @@ za::Vector<Item> pageDebugReports()
             .help("vr_geomod_water [boxes]: the craters flooded from a liquid they broke into (floods, cells, surface "
                   "polygons and models, rising, the main thread's and the pool's milliseconds, spills, the cells' hash: the same on a "
                   "remote client); boxes: each carved box, whether a liquid meets it, its carved cells next to one."),
+        command("Carved World Floods by Pool", "vr_geomod_water pools")
+            .help("vr_geomod_water pools: the flooded cells by liquid and surface height (cells, the liquid in them in "
+                  "cells, those from a map's pool), the pools' cells drained and the waterfalls showing. vr_geomod_water "
+                  "trace toggles a line a pool each time the floods are worked out; vr_geomod_water slice xz <y> <x0> "
+                  "<z0> <x1> <z1> draws the cells along x at y (d: a pool's drained, v: flooded over its level)."),
         command("Blast Where You Look", "vr_geomodwater_test look")
             .help("vr_geomodwater_test look [pitch yaw [x y z]]: a rocket's blast (120) where your view looks (or along "
                   "those angles, from that eye), as a shot there would carve it; then vr_geomodwater_test react: once "
