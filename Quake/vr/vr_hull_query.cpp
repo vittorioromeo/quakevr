@@ -689,7 +689,7 @@ namespace
 // Carved brush i's tree (its root); null: few pieces (or the test aid's walk of them all).
 [[nodiscard]] const PieceNode* treeOf(const Carved& c, za::SizeT i)
 {
-    if (i >= c.pieceTree.size() || c.pieceTree[i] < 0 || carved.asks.walkAll.loadRelaxed())
+    if (i >= c.pieceTree.size() || c.pieceTree[i] < 0 || c.asks.walkAll.loadRelaxed())
     {
         return nullptr;
     }
