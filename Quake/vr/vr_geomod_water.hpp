@@ -118,8 +118,28 @@ struct Stats
     int     spills   = 0;   // floods held at a lip (their crater open to the map's own air below the surface)
     double  lip      = 0.0; // the last of them's level (its lip's height)
     za::U32 hash     = 0;   // the flooded cells, their liquid and height (the same on every machine)
+    // (fluidreact) Where water or slime met lava: the obsidian boxes made (runtime brushes), the reactions (workings
+    // out that made some), their steam bursts and particles (the most in one server frame), and the splashes sent.
+    int obsidian = 0, reactions = 0, steamBursts = 0, steamParticles = 0, steamMaxFrame = 0, splashes = 0;
+    // ... the last working out's: the basins (lava, cool), the touching cells, their lava and cool sources, the
+    // contacts and the cells set to obsidian (its first pass)
+    int  react[9]{};
+    char reactWhy[512]{};
 };
 [[nodiscard]] Stats stats();
+// (fluidreact) A reaction's steam: at most this many bursts (one each place the liquids met), this many particles in all.
+inline constexpr int steamBurstsCap = 3;
+inline constexpr int steamCap       = 96;
+
+// (fluidreact) The flooded cells by liquid, and those whose map liquid reacts with theirs (lava where the map had water
+// or slime, water or slime where it had lava: one liquid overrunning the other's basin; never, once they're sealed).
+struct KindCounts
+{
+    int       water = 0, slime = 0, lava = 0, overrun = 0;
+    glm::vec3 at{0.f};                   // the first overrun cell's middle
+    bool      from = false, air = false; // ... a pool's own cell, flooded as air's
+};
+[[nodiscard]] KindCounts kindCounts();
 
 // (floodtime) What the floods cost, a carve at a time (`vr_geomod_water cost [on|off|clear]`): each timed step's ms
 // added to the carve under way (Gather begins one). Main thread: Gather, Apply, Models, MeshTake, MeshSwap; the pool:
