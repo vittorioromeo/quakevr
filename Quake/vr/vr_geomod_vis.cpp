@@ -484,4 +484,45 @@ bool visibleInOpening(const qmodel_t* world, const byte* pvs, const glm::vec3& l
     }
     return false;
 }
+
+// openView's bit `bit` alone: `pvs` has it, or an opening the view is in has it in its union, or one the view sees has
+// it in the row of one of its leaves `pvs` lacks (no row copied or OR'd: the bit, looked up).
+bool fatPvsHas(const qmodel_t* world, const byte* pvs, int bytes, const glm::vec3& org, int bit)
+{
+    if (visBit(pvs, bit))
+    {
+        return true;
+    }
+    if (!openingsFor(world) || bytes < carveVis.rowBytes || bit >= carveVis.rowBytes * 8)
+    {
+        return false;
+    }
+    for (const Opening& op : carveVis.openings)
+    {
+        if (op.leaves.empty())
+        {
+            continue;
+        }
+        if (inOpening(op, org, org, eyeReach))
+        {
+            if (visBit(op.all.data(), bit))
+            {
+                return true;
+            }
+            continue;
+        }
+        if (!seesOpening(op, pvs))
+        {
+            continue;
+        }
+        for (za::SizeT k = 0; k < op.leaves.size(); ++k)
+        {
+            if (!visBit(pvs, op.leaves[k]) && visBit(carveVis.rows.data() + op.rowAt[k], bit))
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
 } // namespace qvr::geomod
