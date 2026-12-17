@@ -22,6 +22,7 @@
 #include "cvars/vr_cvars_worn.hpp"
 #include "cvars/vr_cvars_body.hpp"
 #include "vr_drawnpose.hpp"
+#include "vr_jobs.hpp"
 #include "q_limits.h"
 #include "sys.h"
 #include "strl_fn.h"
@@ -135,6 +136,7 @@ struct AgArmourSeat
         za::U32 made{0}; // the serial the slot's matrices (wornBones, bridgeBonesOf) were last made for (0: none)
     };
     PoseKey wornKey[maxWorn]{}, bridgeKey[maxBridges]{};
+    bool    aheadDone{false}; // aliascpu: its leather's bones made all at once since its last relink (bridgesAhead)
 };
 // The serial of matrices made from a source of serial `source` by shell `shell` (`slots` of it) for `pieces`: the one
 // given before while those hold, else a new one (VR_NewPoseSerial). 0: the source has none.
@@ -523,6 +525,71 @@ void bridgeBench_f()
     bridgeBench.n = za::clamp(Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 200, 1, 100000);
 }
 
+jobs::Site bridgeAheadSite{"armour leather ahead"}; // seat-shared: a parallelFor site's counters (vr_jobs_sites)
+
+// aliascpu: every leather of a seat's set its bones made at once when the first is asked for (bonePoses), each on the
+// job pool: what each would be when first drawn (made from its body's bones as published before the views, the
+// solve reads nothing else), not one by one on the main thread through the passes. r_perf_off 536870912: as before.
+void bridgesAhead(AgArmourSeat& as, bool keep)
+{
+    as.aheadDone = true;
+    struct Ahead
+    {
+        const Shell* s{nullptr};
+        int          pieces{0};
+        const float* src{nullptr};
+        int          have{0};
+        float*       out{nullptr};
+        int          joints{0};
+    };
+    Ahead     ahead[maxBridges];
+    za::SizeT count = 0;
+    for (int i = 0; i < as.numBridges; i++)
+    {
+        const Shell* s = as.bridgeMade[i] ? nullptr : shellAt(as.bridgeShell[i]);
+        const int    n = s ? s->bridgeVerts : 0;
+        if (n <= 0)
+        {
+            continue;
+        }
+        AgArmourSeat::PoseKey& key = as.bridgeKey[i];
+        const za::U32 pose = armourPoseSerial(key, as.bridgeSource[i], as.bridgePieces[i], as.bridgeShell[i], n);
+        as.bridgeMade[i]   = true;
+        if (keep && pose && pose == key.made)
+        {
+            continue;
+        }
+        const float* src  = nullptr;
+        const int    have = VR_AliasBonePoses(sourceOf(&as.bridgeEnts[i]), &src);
+        ahead[count++]    = {s, as.bridgePieces[i], src, src ? have : 0, as.bridgeBonesOf[i], 0};
+        key.made          = pose;
+    }
+    if (!count)
+    {
+        return;
+    }
+    const bool   everyPass = (static_cast<int>(r_perf_off.value) & 524288) != 0;
+    const double start     = Sys_DoubleTime();
+    jobs::parallelFor(bridgeAheadSite,
+                      count,
+                      1,
+                      [&](za::SizeT begin, za::SizeT end)
+    {
+        for (za::SizeT i = begin; i < end; i++)
+        {
+            Ahead& a = ahead[i];
+            (void)solveBridgeBones(*a.s, a.pieces, a.src, a.have, a.out, a.joints, everyPass);
+        }
+    },
+                      count > 1);
+    int joints = 0;
+    for (za::SizeT i = 0; i < count; i++)
+    {
+        joints += ahead[i].joints;
+    }
+    bridgeStatsAdd(Sys_DoubleTime() - start, joints);
+}
+
 } // namespace
 
 void invalidateModels()
@@ -825,6 +892,7 @@ void relink()
     int&          numBridges   = as.numBridges;
     numWorn                    = 0;
     numBridges                 = 0;
+    as.aheadDone               = false;
     {
         SeatDrawn& sd = seatDrawn[za::clamp(CL_SeatIndex(), 0, MAX_SPLITSEATS - 1)];
         sd.frame      = host_framecount;
@@ -1011,13 +1079,18 @@ int bonePoses(const entity_t* e, const float** matrices, za::U32* serial)
         {
             return n;
         }
+        if (!as->bridgeMade[k] && !as->aheadDone && !(static_cast<int>(r_perf_off.value) & 536870912) &&
+            bridgeBench.n <= 0 && vr_agarmor_bridge_trace.value <= 0.f)
+        {
+            bridgesAhead(*as, keep);
+        }
         if (!as->bridgeMade[k])
         {
             as->bridgeMade[k] = true;
             if (!keep || !pose || pose != key.made)
             {
                 const float* src  = nullptr;
-                const int    have = VR_AliasBonePoses(&cl_entities[as->bridgeSource[k]], &src);
+                const int    have = VR_AliasBonePoses(sourceOf(e), &src);
                 (void)bridgeBones(*s, as->bridgePieces[k], src, src ? have : 0, as->bridgeBonesOf[k]);
                 if (bridgeBench.n > 0 && src)
                 {
