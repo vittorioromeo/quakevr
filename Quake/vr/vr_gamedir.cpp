@@ -1,5 +1,7 @@
 // Campaign selection, joining a host, loading maps and saves, and changing the local view.
 #include "vr_campaign_hosted.hpp"
+#include "vr_seat_ctx.hpp"
+#include "vr_api_content.h"
 #include "cvar_type.h"
 #include "keys_seat.h"
 #include <stdlib.h>
@@ -359,16 +361,26 @@ extern "C" void VR_ForgetJoinedCampaign(void)
     joinedOwnCampaign = -1;
 }
 
-extern "C" void VR_MusicWhich_f(); // vr_music.cpp
 namespace
 {
+void musicWhichCommand()
+{
+    int track = 0;
+    if (Cmd_Argc() > 1)
+    {
+        track = Q_atoi(Cmd_Argv(1));
+    }
+    else
+    {
+        qvr::seat::withLocalSeat(Cmd_LocalSeat(), [&](const qvr::SeatCtx& ctx) { track = ctx.client().cdtrack; });
+    }
+    VR_MusicWhichTrack(track);
+}
 void gameDataNoticeCommand(); // (below)
 } // namespace
 extern "C" void VR_RegisterPackStatus()
 {
-    Cmd_AddCommand("vr_music_which", VR_MusicWhich_f);
-    Cvar_SetROM("vr_hipnotic_status", va("%d", campaignAt(1).status));
-    Cvar_SetROM("vr_rogue_status", va("%d", campaignAt(2).status));
+    Cmd_AddCommand("vr_music_which", musicWhichCommand);
     Cmd_AddCommand("vr_pack_status", reportPackStatus);
     Cmd_AddCommand("vr_campaign_menu", VR_OpenCampaignSelector);
     Cmd_AddCommand("vr_campaign_status", reportCampaigns);
@@ -377,13 +389,6 @@ extern "C" void VR_RegisterPackStatus()
     Cmd_AddCommand("vr_campaign_native", campaignSelectCommand);
     Cmd_AddCommand("vr_campaign_hub", campaignHubCommand);
     Cmd_AddCommand("vr_gamedata_notice", gameDataNoticeCommand);
-    publishCampaign();
-    Con_Printf("VR active campaign: %s (%d); schema %d; %s.\n",
-               campaignAt(VR_ActiveCampaign()).folder,
-               VR_ActiveCampaign(),
-               campaignAt(VR_ActiveCampaign()).schema,
-               campaignStatus(VR_ActiveCampaign()));
-    reportPackStatus();
 }
 
 // COM_SwitchGame, after Mod_ResetAll and the renderer's reload: the caches that hold models' pointers (their slots are

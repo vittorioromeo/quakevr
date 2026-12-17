@@ -157,6 +157,7 @@ static void BGM_Jump_f (void)
 }
 
 static void BGM_Decode_f (void); // QVR: vr_music_decode (below)
+static int BGM_TrackAvailableHook (int track); // QVR: vr_music.cpp availability hook
 
 qboolean BGM_Init (void)
 {
@@ -207,11 +208,13 @@ qboolean BGM_Init (void)
 		}
 	}
 
+	VR_SetMusicTrackAvailableHook (BGM_TrackAvailableHook); // QVR
 	return true;
 }
 
 void BGM_Shutdown (void)
 {
+	VR_SetMusicTrackAvailableHook (NULL); // QVR
 	BGM_Stop();
 /* sever our connections to
  * midi_drv and snd_codec */

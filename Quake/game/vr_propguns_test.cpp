@@ -401,7 +401,9 @@ void settleFrame ()
 	if (!still && pg.frames < settleFrames)
 		return;
 	check (still, "the guns' bodies made, lying still");
+	#ifndef QVR_DEDICATED
 	pg.casings0 = qvr::viewprobes::gunCasingsThrown ();
+	#endif
 	collide ();
 	hands (Ent (pg.player));
 	pg.frames = 0;
@@ -432,6 +434,11 @@ void spinFrame ()
 void drawnFrame ()
 {
 	QCPP_VM ();
+	#ifdef QVR_DEDICATED
+	Con_Printf ("propguns: drawn: skipped on dedicated host (requires local viewer)\n");
+	finish ();
+	return;
+	#else
 	const glm::vec3 d = bi::weapondrawnpose (Ent (pg.open), 0.0f, 62.0f);
 	const int casings = qvr::viewprobes::gunCasingsThrown () - pg.casings0;
 	const bool drawn = d.z == 1.0f && (int)d.y == pg.live;
@@ -473,6 +480,7 @@ void drawnFrame ()
 	Cbuf_AddText ("screenshot\nvr_attach_report\n"); // (the open super shotgun, its bayonet and mount; the revolver loaded)
 	pg.frames = 0;
 	pg.step = Step::Shots;
+	#endif
 }
 
 // propguns2 (vr_test_propguns_shots 1): the super shotgun shut, the revolver's chambers emptied (as after its ejector),

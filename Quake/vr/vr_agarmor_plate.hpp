@@ -107,3 +107,8 @@ struct StudioView
 const StudioView& studioSelection();
 bool              partFrameHosted(const StudioView&, glm::vec3&, glm::mat3&);
 } // namespace qvr::agarmor::detail
+
+namespace qvr::agarmor
+{
+[[nodiscard]] unsigned char* derivedFile(const char* name, unsigned int* path_id);
+} // namespace qvr::agarmor

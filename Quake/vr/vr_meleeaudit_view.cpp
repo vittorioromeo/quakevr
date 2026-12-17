@@ -449,7 +449,7 @@ void arms(const ArmsDrawn& drawn)
 }
 
 
-void trail(const glm::vec3& from, const glm::vec3& to)
+void trailImpl(const glm::vec3& from, const glm::vec3& to)
 {
     vec3_t a{from.x, from.y, from.z}, b{to.x, to.y, to.z};
     R_RocketTrail(a, b, 3);

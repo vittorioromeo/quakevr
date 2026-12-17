@@ -275,7 +275,6 @@ void registerCommands()
 {
     Cmd_AddCommand("vr_explosion_debris_test", explosiondebrisTest_f);
     Cmd_AddCommand("vr_explosion_debris_stats", stats_f);
-    registerServerCommands();
 }
 } // namespace qvr::explosiondebris
 

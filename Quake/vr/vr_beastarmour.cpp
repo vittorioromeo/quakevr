@@ -1234,7 +1234,6 @@ void init()
     Cmd_AddCommand("vr_beastarmour_info", info_f);
     Cmd_AddCommand("vr_beastfit_test", fit::test_f);
     Cmd_AddCommand("vr_beastarmour_lookcheck", lookCheck_f);
-    registerChecks();
     Cmd_AddCommand("vr_beastarmour_drawn", drawnReport_f);
 }
 

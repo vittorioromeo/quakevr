@@ -441,7 +441,7 @@ bool checkSeatSteps(const SeatCtx& first, const SeatCtx& second)
 #endif
 // The server owns water, prone and slide suppression. Only merge the local
 // foot sound for the matching loopback connection. Remote steps stay independent.
-bool localStep(int seatIndex, int ent, bool suppressed)
+bool localStepImpl(int seatIndex, int ent, bool suppressed)
 {
     bool silent = suppressed;
     seat::withLocalSeat(seatIndex,

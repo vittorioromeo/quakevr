@@ -191,8 +191,14 @@ float VR_PPT_Client (Ent p, float what)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PPT_Client);
+	#ifdef QVR_DEDICATED
+	(void)p;
+	(void)what;
+	return -1.0f;
+	#else
 	// return ragdollbone(p, [what, 0, 0], QVR_ARMOR_CLIENT);
 	return qvr::viewprobes::playerPlates (NUM_FOR_EDICT (p.ed ()), static_cast<int> (what));
+	#endif
 }
 
 // vr_playerplates_test.qc:43

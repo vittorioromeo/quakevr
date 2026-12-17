@@ -88,7 +88,7 @@ Capsules buildCopy(entity_t* const copy[3])
     return out;
 }
 
-Capsules current()
+Capsules currentImpl()
 {
     entity_t* own[3]{};
     view::woundTargets(own);
@@ -118,7 +118,7 @@ Capsules current()
 }
 
 
-bool headsetOwner(int seat, int entity)
+bool headsetOwnerImpl(int seat, int entity)
 {
     if (seat < 0 || cls.state != ca_connected || cls.demoplayback)
         return false;

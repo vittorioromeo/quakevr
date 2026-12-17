@@ -1559,7 +1559,7 @@ static int crossDrawn(const TankState& localTank,
     return found;
 }
 
-int crossLocalHose(int seatIndex, int tank, const glm::vec3& p0, const glm::vec3& p1, float radius, glm::vec3& at, float& share)
+int crossLocalHoseImpl(int seatIndex, int tank, const glm::vec3& p0, const glm::vec3& p1, float radius, glm::vec3& at, float& share)
 {
     int found = -2;
     // Remote moves use the server's tether. Only a loopback player has a local simulation.

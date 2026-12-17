@@ -84,7 +84,6 @@ void mapcheck_f()
 
 void init()
 {
-    registerServer();
     Cmd_AddCommand("vr_mapcheck", mapcheck_f);
 }
 

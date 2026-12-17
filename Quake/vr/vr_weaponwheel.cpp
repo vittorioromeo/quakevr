@@ -2126,7 +2126,6 @@ void drawFlat()
 
 void registerCommands()
 {
-    registerPick();
     Cmd_AddCommand("vr_weaponwheel_dump", dump_f);
     Cmd_AddCommand("vr_weaponwheel_test", weaponwheelTest_f);
 }

@@ -327,7 +327,7 @@ void drawFists(const Fists& pose)
 
 } // namespace
 
-bool on()
+bool onImpl()
 {
     return vr_debug_disarm.value != 0.f;
 }

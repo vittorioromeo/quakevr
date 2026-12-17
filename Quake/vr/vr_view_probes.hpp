@@ -5,7 +5,7 @@
     #error "View probes are only available to game tests"
 #endif
 
-#ifndef QVR_NO_TESTS
+#if !defined(QVR_NO_TESTS) && !defined(QVR_DEDICATED)
 namespace qvr
 {
 struct VrGunLook;
@@ -20,5 +20,8 @@ namespace qvr::viewprobes
 [[nodiscard]] int       gunCasingsThrown();
 [[nodiscard]] VrGunLook ownGunLook(int hand);
 [[nodiscard]] float     drawnAttachGap(const char* where, int ent);
+[[nodiscard]] float     attachedGlow(int entnum, float& gunGlow);
+[[nodiscard]] float     lastCarryCheckGap(int hand);
+[[nodiscard]] float     lastCarryCheckHandle(int hand);
 } // namespace qvr::viewprobes
 #endif

@@ -1410,11 +1410,19 @@ void installerSettings_f()
     VR_HeapFree(file);
 }
 
+namespace rig2
+{
+cvar_t vr_rig2anim_check_passed = {"vr_rig2anim_check_passed", "0", CVAR_NONE};
+cvar_t vr_rig2anim_check_failed = {"vr_rig2anim_check_failed", "0", CVAR_NONE};
+} // namespace rig2
+
 void registerCvars()
 {
 #define QVR_CVAR(name, def, flags) Cvar_RegisterVariable(&name);
 #include "vr_cvars.inc"
 #undef QVR_CVAR
+    Cvar_RegisterVariable(&rig2::vr_rig2anim_check_passed);
+    Cvar_RegisterVariable(&rig2::vr_rig2anim_check_failed);
     tunablesInit(); // (vr_tunables.cpp)
 
     Cvar_RegisterVariable(&vr_backend);
@@ -1424,6 +1432,34 @@ void registerCvars()
     Cmd_AddCommand("vr_savedefaults", saveDefaults_f);
     Cmd_AddCommand("vr_config_defaults", configDefaults_f);
 }
+
+namespace localeffects
+{
+namespace
+{
+cvar_t ded_r_wateralpha   = {"r_wateralpha", "1", CVAR_NONE};
+cvar_t ded_v_iyaw_level   = {"v_iyaw_level", "0.3", CVAR_NONE};
+cvar_t ded_v_iroll_level  = {"v_iroll_level", "0.1", CVAR_NONE};
+cvar_t ded_v_ipitch_level = {"v_ipitch_level", "0.3", CVAR_NONE};
+} // namespace
+
+const cvar_t* dedicatedClientCvar(const char* name)
+{
+    if (!isDedicated)
+    {
+        return nullptr;
+    }
+    for (cvar_t* v : {&ded_r_wateralpha, &ded_v_iyaw_level, &ded_v_iroll_level, &ded_v_ipitch_level})
+    {
+        if (q_strcasecmp(v->name, name) == 0)
+        {
+            Cvar_RegisterVariable(v);
+            return v;
+        }
+    }
+    return nullptr;
+}
+} // namespace localeffects
 
 } // namespace qvr
 

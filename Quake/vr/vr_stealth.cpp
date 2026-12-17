@@ -98,7 +98,7 @@ seat::PerSeat<Lighting, seat::Lifetime::Client, seat::Replication::Local> lights
 
 
 } // namespace
-float hostedLight(const qmodel_s* world, const glm::vec3& point)
+float hostedLightImpl(const qmodel_s* world, const glm::vec3& point)
 {
     const auto ctx = seat::currentCtx({});
     if (!world || world != ctx.client().worldmodel)
@@ -535,7 +535,7 @@ void VR_DebugLiftDrawn(const entity_t* e, const float* drawn)
 
 namespace qvr::stealth
 {
-void drawMeter(const glm::vec3& head, const glm::vec3& top, float dist, const char* text, float meter, const glm::vec4& color)
+void drawMeterImpl(const glm::vec3& head, const glm::vec3& top, float dist, const char* text, float meter, const glm::vec4& color)
 {
     constexpr float cells = 20.f;
     // (the bar under the state, its 20 cells the meter's 0..1; the glimpse's cell marked by the track's end)

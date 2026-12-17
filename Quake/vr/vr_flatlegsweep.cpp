@@ -429,7 +429,7 @@ bool torso(float& lean, float& twist)
     return true;
 }
 
-void view(float yaw, glm::vec3& angles, glm::vec3& shift)
+void viewImpl(float yaw, glm::vec3& angles, glm::vec3& shift)
 {
     const Phase p = phase();
     if (p.body <= 0.f)

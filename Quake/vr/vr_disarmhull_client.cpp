@@ -12,16 +12,16 @@
 
 namespace qvr::disarmview
 {
-bool connected()
+bool connectedImpl()
 {
     return cls.state == ca_connected;
 }
-bool skinned(int num)
+bool skinnedImpl(int num)
 {
     return num > 0 && num < cl.num_entities && rig2::sourceModel(&cl_entities[num]) != nullptr;
 }
 // The weapon `p`'s vertices as the renderer draws its client entity (its matrix, its posed vertices), world.
-[[nodiscard]] bool renderedVertices(int num, za::Vector<glm::vec3>& out)
+[[nodiscard]] bool renderedVerticesImpl(int num, za::Vector<glm::vec3>& out)
 {
     out.clear();
     if (!connected() || num <= 0 || num >= cl.num_entities || !cl_entities[num].model ||

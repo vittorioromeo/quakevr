@@ -1275,14 +1275,13 @@ void animFixture(const char* kind, const char* modelName)
 }
 } // namespace
 
-// The last `vr_rig2anim_check end`'s totals (vr_agrunt_test 82 counts them; not saved).
-cvar_t vr_rig2anim_check_passed = {"vr_rig2anim_check_passed", "0", CVAR_NONE};
-cvar_t vr_rig2anim_check_failed = {"vr_rig2anim_check_failed", "0", CVAR_NONE};
+// The last `vr_rig2anim_check end`'s totals (vr_agrunt_test 82 counts them; registered in vr_cvars.cpp so dedicated
+// game code sees the handles too).
+extern cvar_t vr_rig2anim_check_passed;
+extern cvar_t vr_rig2anim_check_failed;
 
 void animCheckInit()
 {
-    Cvar_RegisterVariable(&vr_rig2anim_check_passed);
-    Cvar_RegisterVariable(&vr_rig2anim_check_failed);
 }
 
 void animCheck_f()

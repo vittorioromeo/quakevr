@@ -2,6 +2,7 @@
 #include "q_defs.h"
 #include "gl_model.h"
 #include "vr_grip_geometry.hpp"
+#include "vr_attach.hpp"
 #include "vr_grasp.hpp"
 #include "vr_model_space.hpp"
 #include "vr_weapons.hpp"
@@ -50,5 +51,25 @@ bool qvr::modelgrip::weaponLocalGeometry(qmodel_t* model, glm::vec3& muzzle, glm
         butt = n > 0 ? sum / static_cast<float>(n) : glm::vec3{0.f};
     }
     (void)secondGrip(model, second, secondType); // (1 a point; 2 a Cup's under the handle; 0 none)
+    return true;
+}
+
+bool qvr::attach::fromMuzzle(qmodel_t* model, int kind, int what, glm::vec3& out)
+{
+    out                        = glm::vec3{0.f};
+    const int             slot = model ? weapons::slotForModel(model) : -1;
+    const Mount           m    = mount(slot, kind);
+    const KindInfo* const k    = info(kind);
+    glm::vec3             muzzle{0.f}, butt{0.f}, second{0.f};
+    int                   secondType = 0;
+    if (!m.fits || !k || !modelgrip::weaponLocalGeometry(model, muzzle, butt, second, secondType))
+    {
+        return false;
+    }
+    glm::mat4       mat;
+    const glm::vec3 zero{0.f};
+    modelspace::baseMatrix(model, zero, zero, false, nullptr, &mat[0][0]);
+    const glm::vec3 pt = onGun(m, what == 2 ? k->tip : what == 3 ? k->base : glm::vec3{0.f});
+    out                = glm::vec3{mat * glm::vec4{pt, 1.f}} - muzzle;
     return true;
 }

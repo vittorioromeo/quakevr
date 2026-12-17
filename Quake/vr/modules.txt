@@ -218,7 +218,7 @@ server authoritative vr/vr_box3d_ledgebreak vr/vr_box3d_portaltest vr/vr_box3d_p
 server authoritative vr/vr_box3d_standing vr/vr_box3d_struggle vr/vr_box3d_wornpack vr/vr_brushes_diag
 server authoritative vr/vr_burn_server vr/vr_closequarters vr/vr_edictindex vr/vr_foegrab_diag
 server authoritative vr/vr_geomodledge_test vr/vr_geomodprotect_test vr/vr_hull_diag
-server authoritative vr/vr_hull_holes vr/vr_lighter_server vr/vr_limbmodel vr/vr_mgroups vr/vr_navshaft
+server authoritative vr/vr_host_lifecycle vr/vr_hull_holes vr/vr_lighter_server vr/vr_limbmodel vr/vr_mgroups vr/vr_navshaft
 server authoritative vr/vr_restocktest vr/vr_runsetup vr/vr_server vr/vr_spawnspread vr/vr_svtickprof
 server authoritative vr/vr_unstick
 shared replicated vr/vr_move
@@ -247,10 +247,12 @@ client local vr/vr_maptex vr/vr_menu_pages_body vr/vr_menu_pages_debug vr/vr_men
 client local vr/vr_menu_pages_physics vr/vr_menu_pages_props vr/vr_menu_pages_settings
 client local vr/vr_menu_pages_vrsettings vr/vr_menubrand vr/vr_modelkeep vr/vr_modelload
 # Derived solely from model assets. The invalidatable lookup cache holds no player or simulation state.
-shared process vr/vr_modelmetadata
+shared process vr/vr_modelmetadata vr/vr_derived_models vr/vr_client_view_sink
+client local vr/vr_client_view_attach
 shared stateless vr/vr_mount vr/vr_anchor_text vr/vr_mdl_rest
 shared stateless vr/vr_monstermods
-client local vr/vr_motion_child vr/vr_music vr/vr_normalmaps vr/vr_obs vr/vr_painknock
+shared process vr/vr_music
+client local vr/vr_motion_child vr/vr_normalmaps vr/vr_obs vr/vr_painknock
 client local vr/vr_pbr vr/vr_permdecals vr/vr_posebones vr/vr_posecheck vr/vr_posemotion
 shared process vr/vr_rangerhead
 client local vr/vr_rangerhead_view vr/vr_reflex vr/vr_relight_bsp vr/vr_relight_glow vr/vr_relight_maps

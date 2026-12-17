@@ -72,7 +72,7 @@ Reach&                                                                 reach()
 {
     return reaches.get(seat::currentCtx({}));
 }
-ArmSample sampleArm(int h, bool reset)
+ArmSample sampleArmImpl(int h, bool reset)
 {
     ArmSample        sample;
     avatar::Skeleton sk;
@@ -87,7 +87,7 @@ ArmSample sampleArm(int h, bool reset)
         avatar::elbowStepsReset();
     return sample;
 }
-avatar::ElbowSteps stepsOf(int hand)
+avatar::ElbowSteps stepsOfImpl(int hand)
 {
     return avatar::elbowSteps(hand);
 }
@@ -95,7 +95,7 @@ bool running()
 {
     return flatplay::active();
 }
-bool localClaim(int player, int button)
+bool localClaimImpl(int player, int button)
 {
     bool claim = false;
     seat::forEachLocalSeat([&](const SeatCtx& ctx)
@@ -105,13 +105,13 @@ bool localClaim(int player, int button)
     });
     return claim;
 }
-bool localWatch(int button)
+bool localWatchImpl(int button)
 {
     bool watched = false;
     seat::forEachLocalSeat([&](const SeatCtx& ctx) { watched |= reaches.get(ctx).ent == button; });
     return watched;
 }
-void localFired(int buttonNum, int hand)
+void localFiredImpl(int buttonNum, int hand)
 {
     seat::forEachLocalSeat([&](const SeatCtx& ctx)
     {

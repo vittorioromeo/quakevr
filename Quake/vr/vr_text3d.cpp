@@ -1974,13 +1974,13 @@ void queue(za::StringView            text,
     builtFrame = -1;
 }
 
-void queueOverlay(za::StringView             text,
-                  const glm::vec3&           pos,
-                  const glm::vec3&           angles,
-                  float                      scale,
-                  za::Span<const OverlayBar> bars,
-                  float                      backing,
-                  const glm::vec3*           tint)
+void queueOverlayImpl(za::StringView             text,
+                      const glm::vec3&           pos,
+                      const glm::vec3&           angles,
+                      float                      scale,
+                      za::Span<const OverlayBar> bars,
+                      float                      backing,
+                      const glm::vec3*           tint)
 {
     Queued& q = nextQueued();
     q.text    = text;

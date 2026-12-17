@@ -78,7 +78,9 @@ if (ANDROID) # QVR: the Quest's build (Android/android.cmake: SDL2 from source, 
 	include(${CMAKE_CURRENT_SOURCE_DIR}/Android/android.cmake)
 else()
 find_package(SDL2 REQUIRED)
-find_package(OpenGL REQUIRED)
+if (NOT QVR_DEDICATED)
+	find_package(OpenGL REQUIRED)
+endif()
 find_package(CURL)
 
 find_package(PkgConfig)
@@ -146,8 +148,8 @@ add_executable(ironwail ${IWAIL_SRC})
 if (QVR_DEDICATED)
     set_target_properties(ironwail PROPERTIES OUTPUT_NAME qvr-dedicated)
     # Only the host and modules embedding interactive integration tests need distinct objects.
-    qvr_source_define(QVR_DEDICATED Quake/main_sdl.c Quake/host.c Quake/vr/vr_main.cpp
-                      Quake/vr/vr_climbrope.cpp Quake/vr/vr_toolgun_view.cpp)
+    qvr_source_define(QVR_DEDICATED Quake/main_sdl.c Quake/host.c
+                      Quake/vr/vr_host_lifecycle.cpp Quake/vr/vr_climbrope.cpp)
 endif()
 endif()
 include(Quake/vr/vr.cmake) # QVR
@@ -174,8 +176,8 @@ else()
 	target_compile_definitions(ironwail PRIVATE WITHOUT_CURL)
 endif()
 
-if (ANDROID)
-	# (GLES and EGL: Android/android.cmake)
+if (ANDROID OR QVR_DEDICATED)
+	# (GLES and EGL: Android/android.cmake; dedicated links no renderer or OpenGL)
 elseif (OpenGL::OpenGL)
 	target_link_libraries(ironwail PRIVATE OpenGL::OpenGL)
 else()

@@ -4351,7 +4351,7 @@ void afterLoad()
     qolAfterLoad();
 }
 
-bool qcHold(int ent, int kind, int klass, glm::vec3& out)
+bool qcHoldImpl(int ent, int kind, int klass, glm::vec3& out)
 {
     if (st.open && ent != st.subject && qolHold(ent, kind, klass, out))
     {
@@ -4404,7 +4404,7 @@ bool qcHold(int ent, int kind, int klass, glm::vec3& out)
     return true;
 }
 
-glm::vec3 strikeQuery(int ent)
+glm::vec3 strikeQueryImpl(int ent)
 {
     return detail::strikeQuery(ent);
 }

@@ -53,11 +53,11 @@ namespace
 seat::PerSeat<int, seat::Lifetime::Client, seat::Replication::Local> labelsPerSeat{"permanent labels"};
 constexpr glm::vec3                                                  labelTint{1.f, 0.82f, 0.3f};
 } // namespace
-int labelCount()
+int labelCountImpl()
 {
     return labelsPerSeat.get(seat::currentCtx({}));
 }
-bool drawnAt(int num, const glm::vec3& at, bool rope)
+bool drawnAtImpl(int num, const glm::vec3& at, bool rope)
 {
     if (rope)
     {

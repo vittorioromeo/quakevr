@@ -4295,11 +4295,10 @@ void init()
     Cmd_AddCommand("vr_posestudio_test_pages3", compare::testStart);
     Cmd_AddCommand("vr_posestudio_test_motion", motion::testStart);
     Cmd_AddCommand("vr_posestudio_test_bones", bones::testStart);
-    agpose::registerCommands();
     poselive::init();
 }
 
-glm::vec3 qcHold(int ent, int kind, int klass)
+glm::vec3 qcHoldImpl(int ent, int kind, int klass)
 {
     // (its class noted: the subject's poses listed from it)
     ClassNote* slot = nullptr;

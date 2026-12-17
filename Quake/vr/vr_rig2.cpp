@@ -300,7 +300,7 @@ void drawLive(int entnum, const qmodel_t* model, const rigpose::Rigid* F, int nu
     publishDrawn(entnum, model, F, numBones, false, hidden, st);
 }
 
-bool drawnBone(int num, int b, glm::quat& rot, glm::vec3& pos)
+bool drawnBoneImpl(int num, int b, glm::quat& rot, glm::vec3& pos)
 {
     for (const Drawn& d : drawn)
     {

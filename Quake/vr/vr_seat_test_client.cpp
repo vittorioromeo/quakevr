@@ -10,7 +10,7 @@ extern "C" void IN_MockPad(int k, qboolean on);
 
 namespace qvr::seatobs
 {
-void aim(int seat, float yaw, float pitch)
+void aimImpl(int seat, float yaw, float pitch)
 {
     if (auto* n = CL_SeatNetIfMade(seat))
     {
@@ -19,7 +19,7 @@ void aim(int seat, float yaw, float pitch)
         n->cstate.viewangles[ROLL]  = 0.f;
     }
 }
-bool drawnPose(int seat, int entity, const qmodel_s* model, float (&origin)[3], float (&angles)[3])
+bool drawnPoseImpl(int seat, int entity, const qmodel_s* model, float (&origin)[3], float (&angles)[3])
 {
     const auto* n = CL_SeatNetIfMade(seat);
     if (!n || !n->entities || entity <= 0 || entity >= n->cstate.num_entities || n->entities[entity].model != model)
@@ -32,17 +32,13 @@ bool drawnPose(int seat, int entity, const qmodel_s* model, float (&origin)[3], 
     }
     return true;
 }
-int seatLimit()
-{
-    return seat::maxSeats;
-}
-[[nodiscard]] bool signedOn(const int s)
+[[nodiscard]] bool signedOnImpl(const int s)
 {
     const clientseat_t* n = CL_SeatNetIfMade(s);
     return n && n->cstatic.state == ca_connected && n->cstatic.signon == SIGNONS;
 }
 
-void requestJoin(int pad, bool desk)
+void requestJoinImpl(int pad, bool desk)
 {
     if (desk)
     {

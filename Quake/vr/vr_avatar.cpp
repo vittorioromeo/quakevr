@@ -4033,17 +4033,17 @@ namespace
 }
 } // namespace
 
-float embedArmGapCmOf(int seatIndex, int hand)
+float embedArmGapCmOfImpl(int seatIndex, int hand)
 {
     return hand == 0 || hand == 1 ? armEaseOf(seatIndex).embedGapCm[hand] : 0.f;
 }
 
-float embedArmPastCmOf(int seatIndex, int hand)
+float embedArmPastCmOfImpl(int seatIndex, int hand)
 {
     return hand == 0 || hand == 1 ? armEaseOf(seatIndex).embedPastCm[hand] : 0.f;
 }
 
-void embedArmPastFromOf(int seatIndex, int hand, glm::vec3& seen, glm::vec3& eye)
+void embedArmPastFromOfImpl(int seatIndex, int hand, glm::vec3& seen, glm::vec3& eye)
 {
     const ArmEase& a = armEaseOf(seatIndex);
     seen             = hand == 0 || hand == 1 ? a.pastSeen[hand] : glm::vec3{0.f};

@@ -28,7 +28,7 @@
 namespace qvr::axestick
 {
 
-Placement drawnPose(int seat, int hand, const qmodel_s* model, Pose& out)
+Placement drawnPoseImpl(int seat, int hand, const qmodel_s* model, Pose& out)
 {
     if (seat < 0 || hand < 0 || hand >= HAND_COUNT || !model)
         return Placement::Missing;
@@ -41,7 +41,7 @@ Placement drawnPose(int seat, int hand, const qmodel_s* model, Pose& out)
     return view::drawnWeaponPlaceOf(seat, hand, model, out.origin, out.angles) ? Placement::World : Placement::Missing;
 }
 // `text`'s lines (split at \n and wrapped) one under another from `at`, facing `eye`; the overlay itself draws one line.
-void overlayLines(const char* text, glm::vec3 at, const glm::vec3& eye, float scale, int wrap, float step)
+void overlayLinesImpl(const char* text, glm::vec3 at, const glm::vec3& eye, float scale, int wrap, float step)
 {
     const glm::vec3 toText = at - eye;
     const glm::vec3 turn{0.f, glm::degrees(za::atan2(toText.y, toText.x)), 0.f};

@@ -215,12 +215,20 @@ Max_Fps_f -- ericw
 static qboolean Host_HasClient (void);
 static double Host_StartFixedClock (void)
 {
+#ifdef QVR_DEDICATED
+	return VR_StartFixedClock ();
+#else
 	return Host_HasClient () ? VR_FixedClockStarts () : VR_StartFixedClock ();
+#endif
 }
 
 static void Host_SetNetInterval (void)
 {
+#ifdef QVR_DEDICATED
+	host_netinterval = (host_maxfps.value > 72 || host_maxfps.value <= 0) ? 1.0/72 : 0;
+#else
 	host_netinterval = ((Host_HasClient () && VR_HeadsetUp ()) || host_maxfps.value > 72 || host_maxfps.value <= 0) ? 1.0/72 : 0;
+#endif
 }
 // QVR END
 
@@ -939,6 +947,9 @@ Host_GetFrameInterval
 double Host_GetFrameInterval (void)
 {
 	// QVR BEGIN: a test run's fixed-step frames, as fast as they come (vr_mock_fast)
+#ifdef QVR_DEDICATED
+	return host_maxfps.value ? 1.0 / CLAMP (10.f, host_maxfps.value, 1000.f) : 0.0;
+#else
 	if (!Host_HasClient ())
 		return host_maxfps.value ? 1.0 / CLAMP (10.f, host_maxfps.value, 1000.f) : 0.0;
 	if (VR_Unpaced ()) // QVR: a test run's fixed-step frames, as fast as they come (vr_mock_fast)
@@ -970,6 +981,7 @@ double Host_GetFrameInterval (void)
 
 	VR_ReflexPaces (0.0); // QVR: (no cap: Reflex's sleep mode none either)
 	return 0.0;
+#endif // QVR
 }
 
 /*
@@ -989,13 +1001,21 @@ static void Host_AdvanceTime (double dt)
 	//johnfitz
 	else if (host_framerate.value > 0)
 		host_frametime = host_framerate.value;
-	else if (host_maxfps.value || (Host_HasClient () && VR_HeadsetUp ()))// don't allow really long or short frames // QVR: vrfps: in VR whatever host_maxfps says
+	// QVR BEGIN: vrfps: in VR whatever host_maxfps says; dedicated has no headset
+#ifdef QVR_DEDICATED
+	else if (host_maxfps.value)
+#else
+	else if (host_maxfps.value || (Host_HasClient () && VR_HeadsetUp ()))// don't allow really long or short frames
+#endif
+	// QVR END
 		host_frametime = CLAMP (0.0001, host_frametime, 0.1); //johnfitz -- use CLAMP
 // QVR BEGIN: slow motion (vr_timescale): the whole simulation's time scaled, vr_gametime
 
+#ifndef QVR_DEDICATED
 	if (Host_HasClient ())
 		VR_AdvanceTime (dt);
 	else
+#endif
 		vr_gametime = realtime; // dedicated hosts always run at normal speed
 	if (VR_TimeScale () != 1.0)
 		host_frametime *= VR_TimeScale ();
@@ -1032,8 +1052,10 @@ void Host_GetConsoleCommands (void)
 // QVR BEGIN: submit all local poses in this tick, before simulation reads any player.
 static void Host_BeginSimulation (void)
 {
+#ifndef QVR_DEDICATED
 	if (Host_HasClient ())
 		VR_PublishLocalPoses ();
+#endif
 	VR_ServerFrameBegin ();
 }
 // QVR END
@@ -1045,9 +1067,11 @@ Host_ServerFrame
 */
 void Host_ServerFrame (void)
 {
+#ifndef QVR_DEDICATED // QVR: devstats only on interactive host
 	int		i, active; //johnfitz
-	qboolean	worldran = false; // QVR: SV_Physics ran (the climbable ropes stand while paused)
 	edict_t	*ent; //johnfitz
+#endif // QVR
+	qboolean	worldran = false; // QVR: SV_Physics ran (the climbable ropes stand while paused)
 	const int svprof = vr_svprof_on; // QVR: the tick profiler's root (vr_svtickprof)
 
 	if (svprof)
@@ -1078,14 +1102,24 @@ void Host_ServerFrame (void)
 // move things around and think
 // always pause in single player if in console or menus
 	VR_ProfileBegin ("SV_Physics"); // QVR: profile
-	if (!sv.paused && !VR_LockstepHolds () && VR_HostAllowsInput (svs.maxclients > 1) && (!Host_HasClient () || (!VR_RagtoolHolds () && !VR_RigStudioHolds ()))) // QVR: live preview in VR; the runtime's menu pauses; the ragdoll tool's pause; splitscreen's menus (scr_splitpause)
+	// QVR BEGIN: live preview in VR; the runtime's menu pauses; the ragdoll tool's pause; splitscreen's menus (scr_splitpause)
 	{
-		SV_Physics ();
-		worldran = true; // QVR
+#ifdef QVR_DEDICATED
+		const qboolean studioHolds = false;
+#else
+		const qboolean studioHolds = Host_HasClient () && (VR_RagtoolHolds () || VR_RigStudioHolds ());
+#endif
+		if (!sv.paused && !VR_LockstepHolds () && VR_HostAllowsInput (svs.maxclients > 1) && !studioHolds)
+		{
+			SV_Physics ();
+			worldran = true;
+		}
 	}
+	// QVR END
 	VR_ProfileEnd (); // QVR
 
 //johnfitz -- devstats
+#ifndef QVR_DEDICATED // QVR: dedicated has no client signon
 	if (Host_HasClient () && cls.signon == SIGNONS && (devstats.value || developer.value)) // QVR: counted only when shown or warned about (a walk of every edict a server frame: 4000 in AD's big maps)
 	{
 		for (i=0, active=0; i<qcvm->num_edicts; i++)
@@ -1099,6 +1133,7 @@ void Host_ServerFrame (void)
 		dev_stats.edicts = active;
 		dev_peakstats.edicts = q_max(active, dev_peakstats.edicts);
 	}
+#endif // QVR
 //johnfitz
 
 	if (!VR_LockstepHolds ()) // QVR: (a held lockstep frame changes nothing: its frame end waits for the step)
@@ -1111,13 +1146,16 @@ void Host_ServerFrame (void)
 	VR_ProfileEnd (); // QVR
 
 	SV_CheckAutosave (); // QVR: evaluate the server connections after this tick
+#ifndef QVR_DEDICATED
 	if (Host_HasClient ()) // QVR: a dedicated server cannot open the death menu
 		M_CheckDeathMenu (); // QVR: dead a moment: Respawn, Restart the Level, the autosaves (menu.c)
+#endif
 	if (svprof)
 		VR_SvProfPop (); // QVR
 	// QVR END
 }
 
+#ifndef QVR_DEDICATED // QVR
 typedef struct summary_s {
 	struct {
 		int		players;
@@ -1236,6 +1274,7 @@ static void UpdateWindowTitle (void)
 			Steam_SetStatus_Menu ();
 	}
 }
+#endif // QVR
 // QVR: was CL_LoadCSProgs (Quake VR runs no CSQC)
 
 /*
@@ -1283,6 +1322,7 @@ Host_SendPrespawn
 The signon's "prespawn" once the client has loaded the map (QVR: also a lockstep client's waiting frame's, B14e)
 ==================
 */
+#ifndef QVR_DEDICATED
 static void Host_SendPrespawn (void)
 {
 	if (cl.sendprespawn)
@@ -1295,6 +1335,7 @@ static void Host_SendPrespawn (void)
 }
 
 #include "vr/iw/host_nextseat.c" // QVR: splitscreen: the seat loop's next seat (moved out as it was)
+#endif
 
 #include "vr/iw/host_fixedclock.c" // QVR: fixed frames: the clocks from the same values every run (moved out as it was)
 // QVR END
@@ -1311,9 +1352,13 @@ void _Host_Frame (double time)
 	static double	accumtime = 0;
 	double time1, time2, time3;
 	qboolean ranserver = false;
-	int seat; // QVR: the seat loop's (Host_NextSeat)
-	usercmd_t pendingcmds[MAX_SPLITSEATS]; // QVR: each seat's look and move gathered this frame
-	qboolean shaderwait; // QVR
+	// QVR BEGIN: local seats only on interactive host
+#ifndef QVR_DEDICATED
+	int seat; // the seat loop's (Host_NextSeat)
+	usercmd_t pendingcmds[MAX_SPLITSEATS]; // each seat's look and move gathered this frame
+#endif
+	qboolean shaderwait;
+	// QVR END
 
 	time1 = Sys_DoubleTime ();
 	VR_TRACY_DETAIL (1, "frame: profile begin", VR_ProfileFrame ()); // QVR: ends the last frame's profile, begins this one's
@@ -1333,6 +1378,7 @@ void _Host_Frame (double time)
 	// QVR: a client of the harness's lockstep server its moves ahead (vr_mp_lockstep_ahead, B14b): the frame reads the
 	// inbox, the commands and the server's messages, and nothing else: no time passes, no move is made. (B14e) Also until
 	// it is in the game; it reads up to the message its next move waits for, no further (CL_ReadLockstep)
+#ifndef QVR_DEDICATED
 	if (Host_HasClient () && VR_LockstepWaits ())
 	{
 		VR_MpTestFrame ();
@@ -1345,13 +1391,20 @@ void _Host_Frame (double time)
 	}
 
 	time = Host_HasClient () ? VR_HostFrameTime (time) : VR_FixedFrameTime (time); // QVR: a motion take playing back: its recorded frame times
+#else
+	time = VR_FixedFrameTime (time);
+#endif
 	if (Host_StartFixedClock () > 0.0) // QVR: (fixed frames on before this frame: its time is already the fixed one)
 		Host_FixedClockStart (&accumtime, 0.0);
 	// QVR END
 
 	// QVR BEGIN: while the queued shaders compile (gl_shaders.c, QUEST_OPTIMISATIONS.md 6zi) the frames show the loading panel alone and
 	// no time passes (nor a random number drawn): what follows is the same however long the compile took
+#ifdef QVR_DEDICATED
+	shaderwait = false;
+#else
 	shaderwait = Host_HasClient () && GL_ShadersPending ();
+#endif
 	if (!shaderwait)
 	{
 	// QVR END
@@ -1368,6 +1421,7 @@ void _Host_Frame (double time)
 	VR_TRACY_DETAIL (1, "frame: async drain", AsyncQueue_Drain (&async_queue)); // QVR: (profiling builds: a zone)
 
 	// QVR BEGIN: only a local client samples devices and waits on shaders.
+#ifndef QVR_DEDICATED
 	if (Host_HasClient ())
 	{
 		VR_ReflexFrameBegin (); // QVR: NVIDIA Reflex's sleep and the simulation's start (vr/vr_reflex.cpp)
@@ -1395,19 +1449,24 @@ void _Host_Frame (double time)
 		if (host_framecount == 0) VR_TimeMark ("first frame: input, VR backend start"); // QVR
 		// QVR END
 	}
+#endif
 	// QVR END
 
 	// QVR BEGIN: apply local tool input and pending map edits before the next simulation step.
 	VR_UpdatePlacedEntities ();
+#ifndef QVR_DEDICATED
 	if (Host_HasClient ())
 		VR_UpdateBrushView ();
+#endif
 	// QVR END
 
 //check the stdin for commands (dedicated servers)
 	Host_GetConsoleCommands ();
 	VR_MpTestFrame (); // QVR BEGIN: host harness runs before optional local diagnostics
+#ifndef QVR_DEDICATED
 	if (Host_HasClient ())
 		VR_MpTestViewFrame ();
+#endif
 	// QVR END
 	VR_ServerStatusFrame (); // QVR: a dedicated server's status line (vr_sv_status; vr/vr_svstatus.cpp)
 
@@ -1428,6 +1487,7 @@ void _Host_Frame (double time)
 	NET_Poll();
 
 	// QVR BEGIN: gather input from local seats only.
+#ifndef QVR_DEDICATED
 	if (Host_HasClient ())
 	{
 		CL_SeatFrame (); // QVR: splitscreen: seats joining the local game connect, seats out of it let go (vr/vr_seatplay.cpp)
@@ -1442,12 +1502,17 @@ void _Host_Frame (double time)
 		}
 		CL_SeatSet (0); // QVR: splitscreen: seat 0 current again
 	}
+#endif
 	// QVR END
 
 	//Run the server+networking (client->server->client), at a different rate from everyt
 	// QVR BEGIN: a motion take playing back runs its recorded server frames
 	double vrframetime; // QVR: a motion take playing back runs its recorded server frames
+#ifdef QVR_DEDICATED
+	int vrserver = VR_FixedServerFrame (&vrframetime);
+#else
 	int vrserver = Host_HasClient () ? VR_ServerFrameOverride (&vrframetime) : VR_FixedServerFrame (&vrframetime);
+#endif
 	int ticks = 0, tick; // QVR: the server's ticks this frame (host_fixedtick: as many as the time built up holds)
 	double ticklen = 0.0;
 	if (vrserver >= 0) // QVR: a motion take's recorded server frames (VR_ServerFrameOverride)
@@ -1491,6 +1556,7 @@ void _Host_Frame (double time)
 		if ((vrserver >= 0 || host_netinterval) && VR_TimeScale () != 1.0)
 			host_frametime *= VR_TimeScale (); // QVR: slow motion: the server's frames (as many, each shorter)
 		// QVR BEGIN: a dedicated server receives moves from the network.
+#ifndef QVR_DEDICATED
 		if (Host_HasClient ())
 		{
 			VR_ProfileBegin ("client send"); // QVR: profile
@@ -1505,6 +1571,7 @@ void _Host_Frame (double time)
 			VR_ProfileEnd (); // QVR
 			// QVR END
 		}
+#endif
 		// QVR END
 
 		if (sv.active)
@@ -1523,6 +1590,7 @@ void _Host_Frame (double time)
 	}
 
 	// QVR BEGIN: read, render and mix only for local views.
+#ifndef QVR_DEDICATED
 	if (Host_HasClient ())
 	{
 	// fetch results from server
@@ -1577,6 +1645,9 @@ void _Host_Frame (double time)
 		UpdateWindowTitle();
 	}
 	else if (host_speeds.value)
+#else
+	if (host_speeds.value)
+#endif
 		time2 = time3 = Sys_DoubleTime ();
 	// QVR END
 
@@ -1616,18 +1687,22 @@ void _Host_Frame (double time)
 	}
 
 	// QVR BEGIN: motion recording belongs to the interactive view. Every host finishes allocation sampling.
+#ifndef QVR_DEDICATED
 	if (Host_HasClient ())
 	{
 		VR_TRACY_DETAIL (1, "frame: end", VR_HostFrameEnd ());
 	}
 	else
+#endif
 		VR_AllocationFrameEnd ();
 	// QVR: start-up and load timing. A dedicated server has no signon of its own: its load ends at its first frame with
 	// the map running (MP_PLAN B26: was never, its load window open for the whole game: the file cache and the heap's
 	// load hold kept, the start-up trace's "still in map load" every 2 s)
+#ifndef QVR_DEDICATED
 	if (Host_HasClient ())
 		VR_TimeFrameEnd (cls.signon == SIGNONS, cls.state != ca_connected && !sv.active, cls.signon);
 	else
+#endif
 		VR_TimeFrameEnd (sv.active, !sv.active, 0);
 	// QVR END
 	host_framecount++;
@@ -1728,7 +1803,15 @@ void Host_Init (void)
 	// QVR BEGIN: the VR module's init and the startup timings
 	VR_TimeMark ("console, progs, models, net, server init"); // QVR
 	VR_StepBegin ("VR init (cvars, commands)"); // QVR
-	VR_Init (); // QVR
+#ifndef QVR_DEDICATED // QVR: interactive host attaches local sinks before cvars/server init
+	if (Host_HasClient ())
+		VR_ClientAttach ();
+#endif
+	VR_ServerInit (); // QVR
+#ifndef QVR_DEDICATED // QVR: interactive host registers client commands and services
+	if (Host_HasClient ())
+		VR_ClientInit ();
+#endif
 	VR_TestCommands (); // QVR: command tests also run on hosts without a view
 	VR_MpTestInit (); // QVR BEGIN: host harness runs before optional local diagnostics
 #ifndef QVR_DEDICATED // QVR: interactive host only
@@ -1874,16 +1957,22 @@ void Host_Shutdown(void)
 	isdown = true;
 	// QVR BEGIN: quit timing (vr_startup_times; from the quit command if it began there)
 	VR_TimeQuitBegin (); // QVR: quit timing (vr_startup_times; from the quit command if it began there)
+#ifndef QVR_DEDICATED
 	if (Host_HasClient ())
 		VR_GLStartupShutdown (host_parms->errstate != 0); // QVR: a quit or an error ends the GL start-up's log well (vr/vr_glsafe.cpp)
+#endif
 	VR_LogsEnd (); // QVR: the OpenXR messages' summary (vr/vr_runlogs.cpp)
 	VR_DiagnosticsEnd (0); // QVR: diagnostics mode: the summaries, the logs copied, the folder shown (vr/vr_diagnostics.cpp)
 	VR_TimeQuitMark ("logs ended (GL start-up, OpenXR, diagnostics)"); // QVR
 	// QVR END
 
 // keep Con_Printf from trying to update the screen
-	if (Host_HasClient ()) // QVR: a dedicated server has no screen
+	// QVR BEGIN: a dedicated server has no screen
+#ifndef QVR_DEDICATED
+	if (Host_HasClient ())
 		scr_disabled_for_loading = true;
+#endif
+	// QVR END
 
 	Steam_Shutdown ();
 
@@ -1902,11 +1991,19 @@ void Host_Shutdown(void)
 
 // stop downloads before shutting down networking
 	Modlist_ShutDown ();
-	VR_StopDownloads (); // QVR: the map index's fetch and a map install, cancelled and joined before libcurl goes
+	// QVR BEGIN: stop server and optional client downloads before libcurl goes
+	VR_ServerStopDownloads ();
+#ifndef QVR_DEDICATED
+	if (Host_HasClient ())
+		VR_ClientStopDownloads ();
+#endif
+	// QVR END
 
 	NET_Shutdown ();
 	VR_TimeQuitMark ("downloads stopped, network"); // QVR
 
+	// QVR BEGIN: interactive host shuts down client subsystems before server jobs join
+#ifndef QVR_DEDICATED
 	if (Host_HasClient ()) // QVR: no local view on dedicated hosts
 	{
 		if (con_initialized)
@@ -1918,18 +2015,19 @@ void Host_Shutdown(void)
 		VR_TimeQuitMark ("history, music, sound"); // QVR
 		IN_Shutdown ();
 		VR_TimeQuitMark ("input"); // QVR
-		VR_Shutdown (); // QVR
+		VR_ClientShutdown (); // QVR
+		VR_ServerShutdown (); // QVR
 		VR_TimeQuitMark ("VR shut down (backend, pool, caches)"); // QVR
 		VID_Shutdown();
-		// QVR BEGIN: the quit's timings
 		VR_TimeQuitMark ("video (GL context, window)"); // QVR
 	}
 	else
+#endif
 	{
-		VR_Shutdown (); // QVR: a dedicated server's worker threads joined too (the jobs pool, the image prefetch)
+		VR_ServerShutdown (); // QVR: a dedicated server's worker threads joined too (the jobs pool)
 		VR_TimeQuitMark ("VR shut down (backend, pool, caches)"); // QVR
-		// QVR END
 	}
+	// QVR END
 
 	VR_TimeQuitEnd (host_parms->errstate != 0); // QVR: printed while the log is open, kept for the next session
 	LOG_Close ();
@@ -1996,16 +2094,21 @@ void Host_ReloadGame (const char *paths, qboolean vrCampaign)
 	//clear out and reload appropriate data
 	VR_OnModelsResetting (); // QVR: the pool's jobs that read the old world's model joined before it goes
 	Cache_FlushExcept (VR_ModelCacheKept); // QVR: Cache_Flush but the kept models'
+#ifndef QVR_DEDICATED
 	if (Host_HasClient ())
 		S_ForgetGameSounds (); // QVR: the old game's sounds' slots freed (the list never fills over many mods)
+#endif
 	Mod_ResetAll();
 	VR_LoadBasePalette (); // QVR: refresh after switching game directories
 	// QVR: nothing points at the reset models: the client's state as at start-up (CL_ForgetModels), the server's world
 	// (shut down above) gone too. Frames before the next map (the Loading... notice's) see no world, not a cleared one.
+#ifndef QVR_DEDICATED
 	if (Host_HasClient ())
 		CL_ForgetModels ();
+#endif
 	sv.worldmodel = NULL;
 	memset (sv.models, 0, sizeof (sv.models));
+#ifndef QVR_DEDICATED
 	if (Host_HasClient ())
 	{
 		Sky_ClearAll ();
@@ -2016,23 +2119,29 @@ void Host_ReloadGame (const char *paths, qboolean vrCampaign)
 		BGM_Stop ();
 		VR_OnGameDirChanged ();
 	}
+#endif
 	VR_ResetGameCaches ();
 	VR_ModelsKeepEnd (); // QVR
 	ExtraMaps_Init ();
+#ifndef QVR_DEDICATED
 	if (Host_HasClient ())
 	{
 		Host_LocalClient ()->resetDemos ();
 		DemoList_Rebuild ();
 	}
+#endif
 	SaveList_Rebuild ();
+#ifndef QVR_DEDICATED
 	if (Host_HasClient ())
 	{
 		SkyList_Rebuild ();
 		M_CheckMods ();
 	}
+#endif
 	Cvar_SetQuick (&max_edicts, max_edicts.default_string);
 
 	// 2026 update compat: enable scr_usekfont (for word wrapping) in case mg3 is used with original id1 data.
+#ifndef QVR_DEDICATED
 	if (Host_HasClient ())
 		Cvar_SetValueQuick (&scr_usekfont, mg3 ? 1.0f : 0.0f);
 
@@ -2040,6 +2149,9 @@ void Host_ReloadGame (const char *paths, qboolean vrCampaign)
 
 	if (!vrCampaign && Host_HasClient ())
 		VID_Lock ();
+#else
+	Con_Printf("\n\"game\" changed to \"%s\"\n", COM_GetGameNames(true));
+#endif
 	LOC_Load ();
 
 	if (vrCampaign)

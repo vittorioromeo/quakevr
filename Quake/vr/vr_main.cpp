@@ -238,6 +238,9 @@
 #include "vr_muzzlewisps.hpp"
 #include "vr_voicenotes.hpp"
 #include "vr_local_events.hpp"
+#include "vr_derived_models.hpp"
+#include "vr_client_view_sink.hpp"
+#include "vr_rubble.hpp"
 #include "vr_clientworld.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_report_view.hpp"
@@ -2626,64 +2629,52 @@ extern "C" void VR_AttachHostView()
     runlogs::attachReportView({appendXRReport, reportSaved});
 }
 
-extern "C" void VR_Init()
+extern "C" void VR_ClientAttach()
 {
     state = new State{};
-    if (!isDedicated)
+    localEvents::attach(
+        {seat::lookOwn,
+         notectx::settingChanged,
+         notectx::testRun,
+         resetTestInput,
+         seat::playTestPrint,
+         bodycal::migrate,
+         gfxpresets::firstStartForGpu,
+         bodycal::endPreview,
+         agarmor::invalidateModels,
+         ragdoll::resetViewModels,
+         VR_GLMapSpawned});
+    brushes::attachMaterials(
+        {[](const char* name) -> texture_s*
     {
-        localEvents::attach(
-            {seat::lookOwn,
-             notectx::settingChanged,
-             notectx::testRun,
-             resetTestInput,
-             seat::playTestPrint,
-             bodycal::migrate,
-             gfxpresets::firstStartForGpu,
-             bodycal::endPreview,
-             agarmor::invalidateModels,
-             ragdoll::resetViewModels,
-             VR_GLMapSpawned});
-        brushes::attachMaterials(
-            {[](const char* name) -> texture_s*
-        {
-            if (auto* rock = geomod::rockTexture(name))
-                return rock;
-            return ladders::texture(name);
-        },
-             lightfixtures::dark,
-             lightfixtures::unlitTwin,
-             geomodwater::isFloodModel,
-             toolgun::brushtool::commandTexture,
-             [](const texture_s* t, const glm::vec3& mean)
-        {
-            textweaks::Transform look;
-            return textweaks::transformOf(t, look) ? textweaks::apply(look, mean / 255.f) * 255.f : mean;
-        },
-             textweaks::settledGeneration,
-             carveview::lightAt});
-        brushview::registerUploads({modelcollide::forget, decals::removeOn, decals::countOn});
-        clientworld::attachLocalView();
-        ragdoll::attachLocalView();
-    }
+        if (auto* rock = geomod::rockTexture(name))
+            return rock;
+        return ladders::texture(name);
+    },
+         lightfixtures::dark,
+         lightfixtures::unlitTwin,
+         geomodwater::isFloodModel,
+         toolgun::brushtool::commandTexture,
+         [](const texture_s* t, const glm::vec3& mean)
+    {
+        textweaks::Transform look;
+        return textweaks::transformOf(t, look) ? textweaks::apply(look, mean / 255.f) * 255.f : mean;
+    },
+         textweaks::settledGeneration,
+         carveview::lightAt});
+    brushview::registerUploads({modelcollide::forget, decals::removeOn, decals::countOn});
+    derivedModels::attachClient({rubble::derivedFile, textweaks::paletteOf});
+    clientview::attachAll();
+    clientworld::attachLocalView();
+    ragdoll::attachLocalView();
+}
 
-    VR_TimeInit(); // vr_startup_times, vr_walltime
-    if (!isDedicated)
-    {
-        VR_GLSafeInit(); // vr_glsafe_retry, vr_glsafe_status, vr_gles_report
-    }
-    VR_SimdTestInit();    // vr_simd_test
-    VR_AndroidInit();     // vr_android_test
-    VR_DiagnosticsInit(); // vr_diagnostics_status
-    VR_LogsInit();        // bugreport, vr_logs_status
-    jobs::start();        // the game's thread pool (vr_jobs.hpp), first: the systems below post to it
-    if (!isDedicated)
-        imgprefetch::start(); // the images the start-up and the first map load decode, decoded ahead (the file system is up)
-    registerCvars();
-    if (!isDedicated)
-    {
-        Cmd_AddCommand("vr_menu_body_clone_info", bodyclone::info_f);
-        registerConfigDiag();
-    }
+extern "C" void VR_ClientInit()
+{
+    VR_GLSafeInit();      // vr_glsafe_retry, vr_glsafe_status, vr_gles_report
+    imgprefetch::start(); // the images the start-up and the first map load decode, decoded ahead (the file system is up)
+    Cmd_AddCommand("vr_menu_body_clone_info", bodyclone::info_f);
+    registerConfigDiag();
     if (VR_Unattended())
     {
         // (deepquest2) An unmanned run (the Quest's perf and test scripts: nobody wears the headset) draws a worn
@@ -2694,90 +2685,45 @@ extern "C" void VR_Init()
         Cvar_SetQuick(&vr_debug_head_pitch, "10");
         Cvar_SetQuick(&vr_debug_hands_front, "1");
     }
-    ragtool::init();  // -ragtool, vr_ragtool (vr_ragtool.cpp): before flatplay, whose mode the flag implies
-    flatplay::init(); // -flatscreenmode (vr_flatplay.cpp): the flag the whole mode hangs on, read once here
-    if (!isDedicated)
-        waveeditor::init();            // vr_waveeditor, vr_arena_play (vr_waveeditor.cpp, vr_arenawaves.cpp)
-    arenadirector::registerCommands(); // vr_arena_director_test/_print/_reload (vr_arenadirector.cpp)
+    flatplay::init();   // -flatscreenmode (vr_flatplay.cpp): the flag the whole mode hangs on, read once here
+    waveeditor::init(); // vr_waveeditor, vr_arena_play (vr_waveeditor.cpp, vr_arenawaves.cpp)
     rigstudio::init(); // vr_rigstudio (vr_rigstudio.cpp), its data (vr_rigdata.cpp) and the game's side (vr_rigseq.cpp): their commands
-    if (!isDedicated)
-        weaponstudio::init(); // vr_weaponstudio, vr_weaponstudio_open/_close/_slot/_align/_preview/_test
-                              // (vr_weaponstudio.cpp): the keys' window (vr_weaponstudio_ui.cpp); its own pages over
-                              // the menus' stand-ins; its camera's fly speed is a tunable
-    shoulderjoin::init();     // the player body's shoulder joins (vr_shoulderjoin.cpp): vr_body_shoulders_info
-    agarmor::init(); // the armed humanoids' armour shells (vr_agarmor.cpp): vr_agarmor_info, _check, _rebuild, _set
-    armourdata::init(); // the armour's hand tweaks, quakevr/data/armour.txt (vr_armourdata.cpp): read; vr_armour_reload, _print
-    if (!isDedicated)
-    {
-        texstudio::init(); // vr_texstudio: the Texture Tweaks window (vr_texstudio_window.cpp)
-        armourstudio::init(); // the Armour Studio (vr_armourstudio.cpp): vr_armourstudio, _close, _save, _undo, _reset_*; vr_armour_test
-    }
-    restocktest::init(); // vr_restock_test: a map's supplies stay bounded (vr_restocktest.cpp)
-    if (!isDedicated)
-        menupause::init(); // vr_menupause_test: the menu holds the player's animations (vr_menupause.cpp)
-    meleeaudit::init();    // the melee audit's logger (vr_meleeaudit.cpp): vr_meleeaudit_log, vr_meleeaudit_shots
-    meleetell::init();     // the readable enemy swing's self-test (vr_meleetell.cpp): vr_meleetell_selftest
+    weaponstudio::init(); // vr_weaponstudio, vr_weaponstudio_open/_close/_slot/_align/_preview/_test
+    shoulderjoin::init(); // the player body's shoulder joins (vr_shoulderjoin.cpp): vr_body_shoulders_info
+    agarmor::init();   // the armed humanoids' armour shells (vr_agarmor.cpp): vr_agarmor_info, _check, _rebuild, _set
+    texstudio::init(); // vr_texstudio: the Texture Tweaks window (vr_texstudio_window.cpp)
+    armourstudio::init(); // the Armour Studio (vr_armourstudio.cpp): vr_armourstudio, _close, _save, _undo, _reset_*; vr_armour_test
+    menupause::init(); // vr_menupause_test: the menu holds the player's animations (vr_menupause.cpp)
     VR_RegisterPackStatus();
-    VR_RegisterContinue();
-    Cmd_AddCommand("vr_adgun_models", adguns::info_f); // AD support: the AD soldiers' gun models (vr_adguns.cpp)
     adcrossbow::registerCommands();                    // AD support: vr_adgun_crossbow_info (vr_adcrossbow.cpp)
-    mapstyle::registerCommands();  // vr_mapstyle, vr_mapstyle_dump: a map's style per area (vr_mapstyle.cpp)
-    adweapons::registerCommands(); // AD support: vr_ad_widowmaker_spin_info (vr_adweapons.cpp)
-    Cmd_AddCommand("vr_admelee_models", admelee::info_f); // AD support: the AD melee weapons' models (vr_admelee.cpp)
-    Cmd_AddCommand("vr_flail_info", box3d::flailInfo_f); // AD support: the death sergeant's flail's head (vr_box3d_flail.cpp)
-    Cmd_AddCommand("vr_adgun_variants",
-                   adguns::variants_f); // AD support: the AD guns as our burst rifle's variants (vr_adgunart.cpp)
-    adtank::init();                     // AD support: vr_adgun_hose_info (vr_adtank.cpp)
-    Cmd_AddCommand("vr_adweapon_models", adweapons::info_f); // AD support: AD's upgraded weapons' VR models (vr_adweapons.cpp)
-    Cmd_AddCommand("vr_wofs_dump", weapons::dump_f);         // the weapon settings in use, per slot (vr_weapons.cpp)
+    adweapons::registerCommands();                     // AD support: vr_ad_widowmaker_spin_info (vr_adweapons.cpp)
+    adtank::init();                                    // AD support: vr_adgun_hose_info (vr_adtank.cpp)
     Cmd_AddCommand("vr_wofs_check", weapons::check_f); // no weapon with its own model inherits (vr_weapons_test.cpp)
     Cmd_AddCommand("vr_wofs_test", weapons::test_f);   // every edit lands where its weapon reads it
-    Cmd_AddCommand("vr_prop_dump", props::dump_f);     // the held objects' settings, per slot (vr_props.cpp)
-    Cmd_AddCommand("vr_prop_heads", props::heads_f);   // the monster heads' prop slots and their weights (vr_props.cpp)
     Cmd_AddCommand("vr_gloves_reload", render::glovesReload_f); // the gloves' painted leather read again (vr_render.cpp)
-    VR_FileCacheRegisterCommands();
-    vkeyboard::registerCommands(); // vr_keyboard_test, _reset, _info (vr_vkeyboard.cpp)
+    vkeyboard::registerCommands();                              // vr_keyboard_test, _reset, _info (vr_vkeyboard.cpp)
     TextEdit_Init();               // vr_textedit_test, vr_textedit_show (vr_textedit_test.cpp)
     bindsetup::registerCommands(); // menu_bindsetup, vr_bindsetup_print/_test/_detect_test (vr_bindsetup.cpp)
-    jobs::registerCommands();
     animsmooth::registerCommands();
-    mdldequant::registerCommands();
     Cmd_AddCommand("vr_cache_info",
                    []
     {
         diskcache::info_f();
-        if (!isDedicated)
-            warmup::printProgress();
+        warmup::printProgress();
     });
-    if (!isDedicated)
-    {
-        Cmd_AddCommand("vr_program_cache_clear", VR_ProgCacheClear_f);
-        Cmd_AddCommand("vr_program_cache_test", VR_ProgCacheTest_f);
-    }
-    Cmd_AddCommand("vr_model_cache_clear", VR_ModelCacheClear_f); // the packed products removed (vr_diskpack.cpp)
-    Cmd_AddCommand("vr_disk_pack_test", VR_DiskPackTest_f);       // tests: the packs' layer (vr_diskpack.cpp)
-    Cmd_AddCommand("vr_tex_upload_check", TexMgr_UploadCheck_f);  // the 2D textures read back and hashed
+    Cmd_AddCommand("vr_program_cache_clear", VR_ProgCacheClear_f);
+    Cmd_AddCommand("vr_program_cache_test", VR_ProgCacheTest_f);
+    Cmd_AddCommand("vr_tex_upload_check", TexMgr_UploadCheck_f); // the 2D textures read back and hashed
     warmup::registerCommands();
     hitreact::registerCommands();
     headaim::registerCommands();
     dirparryviz::registerCommands();
-    blowline::registerCommands();
     temporal::registerCommands();  // vr_temporal_error (vr_temporal.cpp)
     reflex::registerCommands();    // vr_reflex_stats, vr_reflex_test, vr_d3dbridge_check (vr_reflex.cpp)
     spacewarp::registerCommands(); // vr_spacewarp_check (vr_spacewarp.cpp)
-    edictindex::registerCommands();
-    findradius::registerCommands(); // vr_findradius_stats (vr_findradius.cpp)
-    propthink::registerCommands();  // vr_itemthink_verify, vr_itemthink_stats (vr_propthink.cpp)
-    VR_SvProfRegister();            // vr_svtickprof (vr_svtickprof.cpp)
-    weapons::registerCvars();
-    props::registerCvars();
-    monsterdata::registerCvars(); // the monsters' per-class values, quakevr/data/monsters.txt; vr_monster_dump
-    mgroups::registerCvars();     // the monster groups' values, quakevr/data/groups.txt; vr_mgroup_dump
     retro::registerCvars();
     weight::registerCommands();
-    fatigue::registerCommands();
     painknock::registerCommands();
-    mgroups::registerCommands();   // vr_mgroup_list (vr_mgroups.cpp)
     xrruntime::registerCommands(); // (before the backend first starts: XR_RUNTIME_JSON as the game was started with it)
     Cvar_SetCallback(&vr_enabled, onBackendSettingChanged);
     Cvar_SetCallback(&vr_backend, onBackendSettingChanged);
@@ -2792,28 +2738,18 @@ extern "C" void VR_Init()
     menu::init();
     Cmd_AddCommand("menu_vr", menu::command_f);
     Cmd_AddCommand("vr_fpscap_test", fpscapTest_f); // Frame Rate Limit and V-Sync: the flat screen's only (fpscap)
-    toolgun::registerCommands();
-    if (!isDedicated)
-        toolgun::registerViewCommands();
+    toolgun::registerViewCommands();
     toolgun::panel::registerCommands();
     toolgun::brushtool::registerCommands();
-    arenacards::registerCommands();  // (the Survival Arena's perk cards)
-    worldui::registerCommands();     // (the maps' menu panels: vr_worldui_*)
-    weaponwheel::registerCommands(); // (the weapon wheel: vr_wheel_pick, vr_weaponwheel_dump, vr_weaponwheel_test)
-    brushes::registerCommands();
-    deform::registerCommands();       // (the deformation experiment: vr_test_chunkwall, vr_test_carve_sphere)
-    cells::registerCommands();        // (the world's cells: vr_cells_dump, vr_cells_test)
+    arenacards::registerCommands();   // (the Survival Arena's perk cards)
+    worldui::registerCommands();      // (the maps' menu panels: vr_worldui_*)
+    weaponwheel::registerCommands();  // (the weapon wheel: vr_wheel_pick, vr_weaponwheel_dump, vr_weaponwheel_test)
     worldrelight::registerCommands(); // (the world's light round the craters: vr_brush_bake_world_info, its test)
     lightfixtures::registerCommands(); // (geomodlights: a light fixture blasted away puts its lights out: vr_light_fixtures, its test)
-    carvesupport::registerCommands(); // (attachfall: torches and flames whose support a carve took: vr_carve_support, its test)
-    geomodnet::registerCommands();   // (the carved world in multiplayer: vr_geomod_net, vr_geomod_replica)
-    textweaks::registerCommands();   // (vr_textweak, vr_textweaks_reload, vr_textweaks_test)
-    geomodtex::registerCommands();   // (texmarksmat: vr_geomod_tex, vr_geomod_tex_reload, vr_geomod_tex_reset)
-    geomodwater::registerCommands(); // (the carved world's floods: vr_geomod_water, vr_geomodwater_test)
-    geomodledge::registerCommands(); // (blasted ledges and ladders: vr_geomodledge_test)
-    geomoddoors::registerCommands(); // (doors blown off their hinges: vr_geomoddoors, vr_geomod_doors_cl)
-    maptex::registerCommands();      // (a map's textures filled from the player's Quake maps by name: vr_maptex)
-    meleeroom::registerCommands();   // (the melee practice room's panel: vr_melee_spawn, vr_melee_clear, vr_melee_heal)
+    geomodnet::registerCommands(); // (the carved world in multiplayer: vr_geomod_net, vr_geomod_replica)
+    textweaks::registerCommands(); // (vr_textweak, vr_textweaks_reload, vr_textweaks_test)
+    maptex::registerCommands();    // (a map's textures filled from the player's Quake maps by name: vr_maptex)
+    meleeroom::registerCommands(); // (the melee practice room's panel: vr_melee_spawn, vr_melee_clear, vr_melee_heal)
 #ifndef QVR_DEDICATED
     // These console fixtures drive a local player's view on a live server.
     Cmd_AddCommand("vr_toolgun_tworope_test", toolgun::local::twoPointTest_f);
@@ -2834,66 +2770,53 @@ extern "C" void VR_Init()
     carvesupport::registerTestCommands();
     Cmd_AddCommand("vr_geomodaudio_test", audio::carveTest_f);
     drill::initTest();
-#else
-    Cmd_AddCommand("vr_geomod_dump", [] { geomod::dump(nullptr); });
-    Cmd_AddCommand("vr_geomodx_dump", [] { geomod::dumpBlasts(-1); });
 #endif
-    carveperf::registerCommands(); // (the carved world's cost a frame: vr_geomod_perf)
-    ladders::registerCommands();
-    geomodprotect::registerCommands();
-    carveislandstest::registerCommands(); // (a carve takes what it leaves hanging in the air: vr_carveislands_test)
-    box3d::init(); // (the physics' commands: vr_physics_spawn ... known before any map, for vr_scenario validate)
-    if (!isDedicated)
-    {
-        Cmd_AddCommand("vr_menu_search", menu::search_f);
-        Cmd_AddCommand("vr_menu_slider_step", menu::sliderStep_f);
-        Cmd_AddCommand("vr_appearance_random", menu::randomAppearance_f);
-        Cmd_AddCommand("maps_page_stats", menu::mapsPageStats_f); // (the map browser page: vr_menu_maps.inc)
-        Cmd_AddCommand("maps_page", menu::mapsPage_f);
-        Cmd_AddCommand("maps_page_pick", menu::mapsPagePick_f);
-        Cmd_AddCommand("vr_runsetup", menu::runSetup_f);
-        Cmd_AddCommand("vr_runsetup_screen_test", menu::runSetupScreenTest_f);
-        Cmd_AddCommand("vr_runlaunch_test", menu::runLaunchTest_f);
-        Cmd_AddCommand("vr_continue_rows_test", menu::continueRowsTest_f);
-        Cmd_AddCommand("vr_menu_flash_test", menu::flashTest_f);
-        Cmd_AddCommand("vr_menu_preset_cycle_test", menu::presetCycleTest_f);
-        Cmd_AddCommand("vr_menu_search_filter_test", menu::searchFilterTest_f);
-        Cmd_AddCommand("vr_menu_filter_test", menu::filterTest_f);
-        Cmd_AddCommand("vr_menu_listfilter_test", menu::listFilterTest_f);
-        Cmd_AddCommand("menu_listfilter", menu::listFilter_f);
-        Cmd_AddCommand("vr_menu_ironwail_test", menu::ironwailTest_f);
-        Cmd_AddCommand("vr_menu_colour_test", menu::colourTest_f);
-        Cmd_AddCommand("vr_menu_colourpop_test", menu::colourPopTest_f);
-        Cmd_AddCommand("vr_menu_note_test", menu::menuNoteTest_f);
-        Cmd_AddCommand("vr_menu_filter", menu::filter_f);
-        Cmd_AddCommand("vr_menu_quick_test", menu::quickMenuTest_f);
-        Cmd_AddCommand("vr_menu_layout_test", menuui::layoutTest_f);
-        Cmd_AddCommand("vr_update_highlights", updatepanel::command_f);
-        Cmd_AddCommand("vr_menu_highlights_test", updatepanel::test_f);
-        Cmd_AddCommand("vr_console_zone_test", menuui::consoleZoneTest_f);
-        Cmd_AddCommand("vr_menu_stop_test", menu::stopTest_f);
-        Cmd_AddCommand("vr_tips_reset", tips::reset_f);
-        Cmd_AddCommand("vr_tips_test", tips::test_f);
-        Cmd_AddCommand("vr_msgtokens_test", msgtokens::test_f);
-        ctrlicons::init(); // vr_ctrlicons_test (vr_ctrlicons.cpp)
-        Cmd_AddCommand("vr_mock_laser", menuui::mockLaser_f);
-        Cmd_AddCommand("vr_spectator_third_report", window::thirdReport);
-        Cmd_AddCommand("vr_spectator_preview_report", menuui::spectatorPreviewReport_f);
-        Cmd_AddCommand("vr_laser_finger_test", menuui::laserFingerTest_f);
-        Cmd_AddCommand("vr_menu_bindpanel_vr_test", menuui::bindPanelVrTest_f);
-        Cmd_AddCommand("vr_menu_panel", menuui::panelPlace_f);
-        Cmd_AddCommand("vr_menu_zoom", menuui::zoom_f);
-        Cmd_AddCommand("vr_menu_panels", menu::panels_f);
-        Cmd_AddCommand("vr_mock_mouse", menuui::mockMouse_f);
-        Cmd_AddCommand("vr_mock_key", menuui::mockKey_f);
-        Cmd_AddCommand("vr_bigfont", bigfont::report_f);
-        fontstyle::init(); // Menu > Fonts (vr_fontstyle.cpp): its cvars rebuild the font as they change; vr_fontstyle_test
-        text3d::init();    // vr_fontstyle_live_test (vr_text3d.cpp)
-        Cmd_AddCommand("vr_checklist", checklist::command_f);
-    }
-#ifdef QVR_DEDICATED
-    Cmd_AddCommand("vr_scenario", [] { scenario::command(nullptr); });
-#else
+    Cmd_AddCommand("vr_menu_search", menu::search_f);
+    Cmd_AddCommand("vr_menu_slider_step", menu::sliderStep_f);
+    Cmd_AddCommand("vr_appearance_random", menu::randomAppearance_f);
+    Cmd_AddCommand("maps_page_stats", menu::mapsPageStats_f); // (the map browser page: vr_menu_maps.inc)
+    Cmd_AddCommand("maps_page", menu::mapsPage_f);
+    Cmd_AddCommand("maps_page_pick", menu::mapsPagePick_f);
+    Cmd_AddCommand("vr_runsetup", menu::runSetup_f);
+    Cmd_AddCommand("vr_runsetup_screen_test", menu::runSetupScreenTest_f);
+    Cmd_AddCommand("vr_runlaunch_test", menu::runLaunchTest_f);
+    Cmd_AddCommand("vr_continue_rows_test", menu::continueRowsTest_f);
+    Cmd_AddCommand("vr_menu_flash_test", menu::flashTest_f);
+    Cmd_AddCommand("vr_menu_preset_cycle_test", menu::presetCycleTest_f);
+    Cmd_AddCommand("vr_menu_search_filter_test", menu::searchFilterTest_f);
+    Cmd_AddCommand("vr_menu_filter_test", menu::filterTest_f);
+    Cmd_AddCommand("vr_menu_listfilter_test", menu::listFilterTest_f);
+    Cmd_AddCommand("menu_listfilter", menu::listFilter_f);
+    Cmd_AddCommand("vr_menu_ironwail_test", menu::ironwailTest_f);
+    Cmd_AddCommand("vr_menu_colour_test", menu::colourTest_f);
+    Cmd_AddCommand("vr_menu_colourpop_test", menu::colourPopTest_f);
+    Cmd_AddCommand("vr_menu_note_test", menu::menuNoteTest_f);
+    Cmd_AddCommand("vr_menu_filter", menu::filter_f);
+    Cmd_AddCommand("vr_menu_quick_test", menu::quickMenuTest_f);
+    Cmd_AddCommand("vr_menu_layout_test", menuui::layoutTest_f);
+    Cmd_AddCommand("vr_update_highlights", updatepanel::command_f);
+    Cmd_AddCommand("vr_menu_highlights_test", updatepanel::test_f);
+    Cmd_AddCommand("vr_console_zone_test", menuui::consoleZoneTest_f);
+    Cmd_AddCommand("vr_menu_stop_test", menu::stopTest_f);
+    Cmd_AddCommand("vr_tips_reset", tips::reset_f);
+    Cmd_AddCommand("vr_tips_test", tips::test_f);
+    Cmd_AddCommand("vr_msgtokens_test", msgtokens::test_f);
+    ctrlicons::init(); // vr_ctrlicons_test (vr_ctrlicons.cpp)
+    Cmd_AddCommand("vr_mock_laser", menuui::mockLaser_f);
+    Cmd_AddCommand("vr_spectator_third_report", window::thirdReport);
+    Cmd_AddCommand("vr_spectator_preview_report", menuui::spectatorPreviewReport_f);
+    Cmd_AddCommand("vr_laser_finger_test", menuui::laserFingerTest_f);
+    Cmd_AddCommand("vr_menu_bindpanel_vr_test", menuui::bindPanelVrTest_f);
+    Cmd_AddCommand("vr_menu_panel", menuui::panelPlace_f);
+    Cmd_AddCommand("vr_menu_zoom", menuui::zoom_f);
+    Cmd_AddCommand("vr_menu_panels", menu::panels_f);
+    Cmd_AddCommand("vr_mock_mouse", menuui::mockMouse_f);
+    Cmd_AddCommand("vr_mock_key", menuui::mockKey_f);
+    Cmd_AddCommand("vr_bigfont", bigfont::report_f);
+    fontstyle::init(); // Menu > Fonts (vr_fontstyle.cpp): its cvars rebuild the font as they change; vr_fontstyle_test
+    text3d::init();    // vr_fontstyle_live_test (vr_text3d.cpp)
+    Cmd_AddCommand("vr_checklist", checklist::command_f);
+#ifndef QVR_DEDICATED
     Cmd_AddCommand("vr_scenario", [] { scenario::command(scenario::validateView); });
 #endif
     lightstyle::registerCommands();
@@ -2901,16 +2824,11 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_recenter", hands::recenter_f);
     Cmd_AddCommand("vr_body_error", hands::bodyError_f);
     Cmd_AddCommand("vr_startgame", VR_StartGame_f);
-    if (!isDedicated)
-        registerMockCommands();
-    if (!isDedicated)
-    {
-        input::init();
-        inputlag::registerCommands();
-        voicenotes::init();
-        voicechat::init();
-    }
-    voicechat::serverInit();
+    registerMockCommands();
+    input::init();
+    inputlag::registerCommands();
+    voicenotes::init();
+    voicechat::init();
     muzzlewisps::init();
     highlights::init();
     lootbeams::init();
@@ -2919,14 +2837,8 @@ extern "C" void VR_Init()
     skinedge::init();
     sights::init();
     voice::init();
-    closequarters::init();
-    rangerhead::init();
-    Cmd_AddCommand("vr_body_head_info", rangerhead::info_f);
-    if (!isDedicated)
-    {
-        Cmd_AddCommand("vr_body_skin_mask_check", rangerhead::skinMaskCheck_f);
-        Cmd_AddCommand("vr_body_head_check", rangerhead::check_f);
-    }
+    Cmd_AddCommand("vr_body_skin_mask_check", rangerhead::skinMaskCheck_f);
+    Cmd_AddCommand("vr_body_head_check", rangerhead::check_f);
     posing::init();
     holstersetup::init();
     blade::init();
@@ -2950,7 +2862,6 @@ extern "C" void VR_Init()
     cellcord::init();
     pouchitems::init();
     magholster::init();
-    climbrope::init();
     ropeshadow::init(); // vr_rope_shadow_info, _test, _bench (vr_ropeshadow.cpp)
     detail::init();
     worldarrays::init();
@@ -2958,29 +2869,21 @@ extern "C" void VR_Init()
     pbr::init();
     imgcache::init();
     modelkeep::init();
-    hull::init();
-    nav::init();
-    navfollow::init();
-    unstick::init();
-    if (!isDedicated)
-    {
-        particles::init();
-        decals::init();
-        grass::init();
-        ambfx::init();          // vr_amb_info, vr_amb_goto, vr_amb_fx_test (vr_amb_fx.cpp)
-        ambwebs::init();        // vr_amb_webs_test, _info, _goto, _tear, _burn (vr_amb_webs.cpp)
-        ambflies::init();       // vr_amb_flies_test (vr_amb_flies.cpp)
-        pushfloat::init();      // vr_push_float_test (vr_pushfloat_test.cpp)
-        magholstertest::init(); // vr_magholster_test, vr_magholster_test_spots (vr_magholster_test.cpp)
-        handreach::init();      // vr_hand_reach_test (vr_handreach_test.cpp)
-        ambshafts::init();      // light shafts and dust motes (vr_amb_shafts.cpp, vr_amb_motes.cpp)
-        dynres::init();         // vr_dynres_rules (the per-map rules: questdefaults)
-        ambmoss::init();
-        burnfx::init(); // vr_burnfx_info, vr_burnfx_test (vr_burnfx.cpp)
-        savefx::init(); // vr_savefx_info, vr_savefx_test (vr_savefx.cpp)
-        client::init();
-    }
-    server::init();
+    particles::init();
+    decals::init();
+    grass::init();
+    ambfx::init();          // vr_amb_info, vr_amb_goto, vr_amb_fx_test (vr_amb_fx.cpp)
+    ambwebs::init();        // vr_amb_webs_test, _info, _goto, _tear, _burn (vr_amb_webs.cpp)
+    ambflies::init();       // vr_amb_flies_test (vr_amb_flies.cpp)
+    pushfloat::init();      // vr_push_float_test (vr_pushfloat_test.cpp)
+    magholstertest::init(); // vr_magholster_test, vr_magholster_test_spots (vr_magholster_test.cpp)
+    handreach::init();      // vr_hand_reach_test (vr_handreach_test.cpp)
+    ambshafts::init();      // light shafts and dust motes (vr_amb_shafts.cpp, vr_amb_motes.cpp)
+    dynres::init();         // vr_dynres_rules (the per-map rules: questdefaults)
+    ambmoss::init();
+    burnfx::init(); // vr_burnfx_info, vr_burnfx_test (vr_burnfx.cpp)
+    savefx::init(); // vr_savefx_info, vr_savefx_test (vr_savefx.cpp)
+    client::init();
     climb::stats::registerViewCommands();
     mapcheck::init();
     coopmarkers::init();
@@ -2988,93 +2891,67 @@ extern "C" void VR_Init()
     avatar::init();               // vr_body_pitch, vr_body_pitch_test (vr_avatar_pitch.cpp)
     Cmd_AddCommand("vr_carry_check", held::carryCheck_f);
     Cmd_AddCommand("vr_held_report", held::heldReport_f); // what each hand is drawn holding (attach_test.sh)
-    Cmd_AddCommand("vr_carry_load_test", carry2h::loadTest_f);
-    Cmd_AddCommand("vr_carry_drag_test", carry2h::dragTest_f);
-    Cmd_AddCommand("vr_carry2h_grip_test", carry2h::gripTest_f);
-    Cmd_AddCommand("vr_grasp_spheres", grasp::spheres_f);
     Cmd_AddCommand("vr_grip_fit_last", gripfit::last_f);
     Cmd_AddCommand("vr_grip_fit_drawn", gripfit::drawn_f);
     Cmd_AddCommand("vr_hand_reload", handrig::reload_f);
-    Cmd_AddCommand("vr_hand_rig_info", handrig::info_f);
     Cmd_AddCommand("vr_modelmetadata_test", [] { modelmeta::test(cl.model_precache, MAX_MODELS); });
-    Cmd_AddCommand("vr_prop_touch_stats", physics::propTouchStats_f);
-    Cmd_AddCommand("vr_test_handcontact", physics::testHandContact_f);
-    Cmd_AddCommand("vr_agrunt_grab_bench", physics::grabBench_f);
-    Cmd_AddCommand("vr_fistcontact_test", held::fistContactTest_f); // the fist's gap and inside test (vr_fistcontact_test.cpp)
     Cmd_AddCommand("vr_model_collide_bench", modelcollide::bench_f);
     Cmd_AddCommand("vr_gun_wall_depth", handpose::gunWallDepth_f);
-
-    hitmodel::registerDiagCommands(); // vr_hitmodel_bench, _stats, _check, vr_hitzones_check (vr_hitmodel_diag.cpp)
-    mem::registerDiagCommands();      // vr_resets: the registered resets listed, traced, checked (vr_mem_diag.cpp)
-    if (!isDedicated)
-    {
-        closeup::registerDiagCommands(); // vr_debug_closeup, vr_debug_coverage: the up-close GPU scene (vr_closeup_diag.cpp)
-        Cmd_AddCommand("vr_body_collide_bench", selfcollide::bench_f);
-        wounds::registerDiagCommands(); // vr_wounds_test, _info, _dump, vr_gore_hands_*, vr_gore_wash_test... (vr_wounds_diag.cpp)
-        Cmd_AddCommand("vr_gore_dents_info", dents::info_f);
-        Cmd_AddCommand("vr_cleanskins", cleanskins::list_f);
-        Cmd_AddCommand("vr_gore_mist_test", particles::mistTest_f);
-        Cmd_AddCommand("vr_water_blood_test", water::bloodTest_f);
-        Cmd_AddCommand("vr_water_view_test", water::viewTest_f);
-        Cmd_AddCommand("vr_water_ui_test", water::uiTest_f);
-        Cmd_AddCommand("vr_water_seat_test", water::seatTest_f);
-        Cmd_AddCommand("vr_water_blood_info", water::bloodInfo_f);
-        Cmd_AddCommand("vr_water_foam_info", particles::shoreFoamInfo_f);
-        Cmd_AddCommand("vr_water_blood_spray", particles::bloodSprayTest_f);
-        Cmd_AddCommand("vr_particle_light_report", particles::lightReport_f);
-        Cmd_AddCommand("vr_particle_waste_report", particles::wasteReport_f);
-        Cmd_AddCommand("vr_blood_emitters", particles::bloodEmitters_f);
-        Cmd_AddCommand("vr_particle_jobs_test", particles::jobsTest_f);
-        Cmd_AddCommand("vr_hotblade_report", hotblade::report_f);
-        Cmd_AddCommand("vr_test_dialog", testDialog_f);
-        Cmd_AddCommand("vr_test_confirm", testConfirm_f);
-    }
-    anchor::registerCommands();
+    closeup::registerDiagCommands(); // vr_debug_closeup, vr_debug_coverage: the up-close GPU scene (vr_closeup_diag.cpp)
+    Cmd_AddCommand("vr_body_collide_bench", selfcollide::bench_f);
+    wounds::registerDiagCommands(); // vr_wounds_test, _info, _dump, vr_gore_hands_*, vr_gore_wash_test... (vr_wounds_diag.cpp)
+    Cmd_AddCommand("vr_gore_dents_info", dents::info_f);
+    Cmd_AddCommand("vr_cleanskins", cleanskins::list_f);
+    Cmd_AddCommand("vr_gore_mist_test", particles::mistTest_f);
+    Cmd_AddCommand("vr_water_blood_test", water::bloodTest_f);
+    Cmd_AddCommand("vr_water_view_test", water::viewTest_f);
+    Cmd_AddCommand("vr_water_ui_test", water::uiTest_f);
+    Cmd_AddCommand("vr_water_seat_test", water::seatTest_f);
+    Cmd_AddCommand("vr_water_blood_info", water::bloodInfo_f);
+    Cmd_AddCommand("vr_water_foam_info", particles::shoreFoamInfo_f);
+    Cmd_AddCommand("vr_water_blood_spray", particles::bloodSprayTest_f);
+    Cmd_AddCommand("vr_particle_light_report", particles::lightReport_f);
+    Cmd_AddCommand("vr_particle_waste_report", particles::wasteReport_f);
+    Cmd_AddCommand("vr_blood_emitters", particles::bloodEmitters_f);
+    Cmd_AddCommand("vr_particle_jobs_test", particles::jobsTest_f);
+    Cmd_AddCommand("vr_hotblade_report", hotblade::report_f);
+    Cmd_AddCommand("vr_test_dialog", testDialog_f);
+    Cmd_AddCommand("vr_test_confirm", testConfirm_f);
     kickcancel::registerCommands(); // vr_kickcancel_info, vr_kickcancel_test
-    portals::registerCommands();    // vr_portals_info
-    ragtest::registerCommands();    // vr_ragdoll_act
-    // (at start-up, not with the other ragdoll commands at the first physics use: they run before any map, the
-    // campaign's game folders on the search path)
-    Cmd_AddCommand("vr_ragdoll_rig_sweep", ragdoll::rigSweep_f);
-    Cmd_AddCommand("vr_ragdoll_rig_spans", ragdoll::rigSpans_f);
-    Cmd_AddCommand("vr_ragdoll_rig_hulls_test", ragdoll::rigHullsTest_f);
     Cmd_AddCommand("vr_ragdoll_info", ragdoll::info_f);
     Cmd_AddCommand("vr_torso_report", torso::report_f);
-    bodytrack::registerCommands(); // vr_bodytrack_status, vr_bodytrack_stats
-    dlightmap::registerCommands(); // vr_gl_world_dlmap_info
-    seated::registerCommands();    // vr_seated_status, vr_crouch_toggle, vr_seated_height_now
-    seat::registerCommands();      // vr_seat_test (splitscreen seats: two seats' state kept apart)
-    if (!isDedicated)
-    {
-        seat::registerPlayCommands();     // seat_join, seat_leave, vr_seat_play_test (seats joining the local game)
-        seat::registerRenderCommands();   // vr_seat_render_test (each seat drawn in its tile)
-        seat::registerViewCommands();     // vr_seat_view_test (splitview: what each seat draws of the others)
-        ao::registerSeatTest();           // vr_ao_seat_test (aoseat: each seat's occluders round its own view)
-        seat::registerBloodTest();        // vr_seat_blood_test (sysseat: the blood on you for every seat)
-        seat::registerSplitShadowTest();  // vr_split_shadow_test (splitshadow: the map lights' shadows of seats apart)
-        flatfeet::init();                 // vr_feet_floor, vr_flat_feet_test (flatfeet: the drawn feet on the floor)
-        seat::registerMenuCommands();     // seats 2-4's menus, scr_splitmenu, scr_splitpause, vr_seat_menu_test
-        seat::registerSyncCommands();     // vr_seat_sync_test (splitsync)
-        seat::registerLocalCommands();    // vr_seat_local_test (seatlocal: the seat matrix)
-        seat::registerMapsCommands();     // vr_seat_maps_test (splitcrash: the level changes with a carved world)
-        seat::registerSpreadCommands();   // vr_spawn_spread_test (spawnspread: players arriving where another stands)
-        seat::registerToolsyncCommands(); // vr_toolsync_split_test (toolsync2)
-        seat::registerGestureCommands(); // vr_seat_gesture_test (revseat: each seat's own teleport aim and drill loops)
-        seat::registerMixedCommands();   // vr_seat_mixed_test (mixedseats: the headset's seat and the desk seat)
-        seat::registerJoinCommands();    // menu_splitscreen (the join screen), vr_split_join_test
-        Cmd_AddCommand("vr_body_crouch_report", body::crouchReport_f);
-        Cmd_AddCommand("vr_body_neck_report", avatar::neckReport_f);
-        Cmd_AddCommand("vr_flat_holster_bob_report", body::flatHolsterBobReport_f);
-        Cmd_AddCommand("vr_gear_anchor_test", body::gearAnchorTest_f);
-        Cmd_AddCommand("vr_gear_swim_report", body::gearSwimReport_f);
-        Cmd_AddCommand("vr_gear_swim_test", body::gearSwimTest_f);
-        Cmd_AddCommand("vr_holster_zones_report", zones::report_f);
-        Cmd_AddCommand("vr_decal_count", decals::count_f);
-        Cmd_AddCommand("vr_decal_stress", decals::stress_f);
-        Cmd_AddCommand("vr_decal_carve_test", decals::carveTest_f);
-        Cmd_AddCommand("vr_decal_at", decals::at_f);
-        Cmd_AddCommand("vr_permdecal_info", permdecals::info_f);
-    }
+    bodytrack::registerCommands();    // vr_bodytrack_status, vr_bodytrack_stats
+    dlightmap::registerCommands();    // vr_gl_world_dlmap_info
+    seated::registerCommands();       // vr_seated_status, vr_crouch_toggle, vr_seated_height_now
+    seat::registerCommands();         // vr_seat_test (splitscreen seats: two seats' state kept apart)
+    seat::registerPlayCommands();     // seat_join, seat_leave, vr_seat_play_test (seats joining the local game)
+    seat::registerRenderCommands();   // vr_seat_render_test (each seat drawn in its tile)
+    seat::registerViewCommands();     // vr_seat_view_test (splitview: what each seat draws of the others)
+    ao::registerSeatTest();           // vr_ao_seat_test (aoseat: each seat's occluders round its own view)
+    seat::registerBloodTest();        // vr_seat_blood_test (sysseat: the blood on you for every seat)
+    seat::registerSplitShadowTest();  // vr_split_shadow_test (splitshadow: the map lights' shadows of seats apart)
+    flatfeet::init();                 // vr_feet_floor, vr_flat_feet_test (flatfeet: the drawn feet on the floor)
+    seat::registerMenuCommands();     // seats 2-4's menus, scr_splitmenu, scr_splitpause, vr_seat_menu_test
+    seat::registerSyncCommands();     // vr_seat_sync_test (splitsync)
+    seat::registerLocalCommands();    // vr_seat_local_test (seatlocal: the seat matrix)
+    seat::registerMapsCommands();     // vr_seat_maps_test (splitcrash: the level changes with a carved world)
+    seat::registerSpreadCommands();   // vr_spawn_spread_test (spawnspread: players arriving where another stands)
+    seat::registerToolsyncCommands(); // vr_toolsync_split_test (toolsync2)
+    seat::registerGestureCommands();  // vr_seat_gesture_test (revseat: each seat's own teleport aim and drill loops)
+    seat::registerMixedCommands();    // vr_seat_mixed_test (mixedseats: the headset's seat and the desk seat)
+    seat::registerJoinCommands();     // menu_splitscreen (the join screen), vr_split_join_test
+    Cmd_AddCommand("vr_body_crouch_report", body::crouchReport_f);
+    Cmd_AddCommand("vr_body_neck_report", avatar::neckReport_f);
+    Cmd_AddCommand("vr_flat_holster_bob_report", body::flatHolsterBobReport_f);
+    Cmd_AddCommand("vr_gear_anchor_test", body::gearAnchorTest_f);
+    Cmd_AddCommand("vr_gear_swim_report", body::gearSwimReport_f);
+    Cmd_AddCommand("vr_gear_swim_test", body::gearSwimTest_f);
+    Cmd_AddCommand("vr_holster_zones_report", zones::report_f);
+    Cmd_AddCommand("vr_decal_count", decals::count_f);
+    Cmd_AddCommand("vr_decal_stress", decals::stress_f);
+    Cmd_AddCommand("vr_decal_carve_test", decals::carveTest_f);
+    Cmd_AddCommand("vr_decal_at", decals::at_f);
+    Cmd_AddCommand("vr_permdecal_info", permdecals::info_f);
     Cmd_AddCommand("vr_limits", limits::command_f);
     bench::registerCommands(); // vr_bench_begin, vr_bench_end, vr_bench_seed
     Cmd_AddCommand("vr_decal_atlas", decals::atlas_f);
@@ -3092,68 +2969,46 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_prepare_models", prepare::precacheModels_f); // (Setup's preparation run, vr_prepare.cpp)
     Cmd_AddCommand("vr_vram_report", vram::report_f);
     Cmd_AddCommand("vr_foveated_gaze_test", foveated::gazeTest_f); // (vr_foveated.cpp: eye-tracked foveation)
-    allocsites::registerCommands();                                // vr_alloc_sites
     Cmd_AddCommand("vr_crash_test", VR_CrashTest_f);
-    hosterror::registerCommands(); // vr_hosterror_test (vr_hosterror.cpp)
     lighting::init();
     gfxpresets::init();      // vr_graphics_preset, My Settings (vr_gfxpresets.cpp)
     gorepresets::init();     // vr_gore_preset, vr_gore_preset_status, vr_gore_preset_test (vr_gorepresets.cpp)
     gameplaypresets::init(); // vr_gameplay_preset, vr_classic_quake, vr_gameplay_preset_test (vr_gameplaypresets.cpp)
-    runsetup::init();        // vr_run, vr_runsetup_test (vr_runsetup.cpp; the Run Setup screen: vr_menu_runsetup.inc)
-    if (!isDedicated)
-    {
-        flatlook::init();     // vr_flatlook_info (vr_flatlook.cpp)
-        flathdr::init();      // vr_flathdr_info, vr_flathdr_test (vr_flathdr.cpp)
-        upscale::init();      // vr_flat_render_scale's callback (vr_upscale.cpp)
-        visor::init();        // vr_flat_visor_report, vr_flat_visor_fx (vr_visor.cpp)
-        stereosingle::init(); // vr_stereo_single_info
-        stereo::init();       // vr_stereo_targets_test
-        viewtrace::init();    // vr_debug_views (vr_viewtrace.cpp)
-    }
-    timescale::init(); // vr_slowmo
-    if (!isDedicated)
-    {
-        Cvar_SetCallback(&vr_map_liquid_alpha, [](cvar_t*) { R_UpdateLiquidAlpha(); });
-        envmap::init();
-        profile::initView();
-        physsound::registerPreviews();
-        portals::registerViewCommands();
-        ragtool::registerOverlay();
-        navfollow::initClient();
-        geomoddoors::registerClientCommands();
-        meleeaudit::initView();
-        Cmd_AddCommand("vr_ragdoll_draw_info", ragdoll::drawInfo_f);
-        Cmd_AddCommand("vr_drawn_motion_test", ragdoll::motionTest_f);
-    }
-    profile::init();
-    if (!isDedicated)
-    {
-        doom::init();  // vr_doom and its commands (qvr_doom.dll loaded when first opened)
-        audio::init(); // spatial audio's commands (vr_snd_info, vr_snd_test...); Steam Audio is loaded on first use
-    }
-    mapindex::registerCommands(); // maps_list, maps_info, maps_stats, maps_fetch
-    slipseer::registerCommands(); // maps_slipseer, maps_slipseer_get, maps_slipseer_test (vr_slipseer.cpp)
-    if (!isDedicated)
-    {
-        discord::registerCommands();    // vr_discord_status, vr_discord_test (vr_discord.cpp)
-        update::registerCommands();     // vr_update_status, vr_update_check_now, vr_update_compare (vr_update.cpp)
-        obs::registerCommands();        // vr_obs_status, vr_obs_toggle, vr_obs_connect (vr_obs.cpp)
-        takes::registerCommands();      // vr_take, vr_clip, the ratings and marks (vr_takes.cpp)
-        renderdoc::registerCommands();  // vr_renderdoc_capture, vr_renderdoc_status (vr_renderdoc.cpp)
-        modelwatch::registerCommands(); // vr_model_watch_status (vr_modelwatch.cpp)
-        blender::registerCommands();    // vr_edit_in_blender, vr_model_show, vr_blender_test (vr_blender.cpp)
-    }
-    ad::registerCommands();         // vr_ad_info (vr_ad.cpp: Arcane Dimensions)
-    rules::registerCommands();      // vr_ruleset_info (vr_rules.cpp: the map's ruleset)
+    flatlook::init();        // vr_flatlook_info (vr_flatlook.cpp)
+    flathdr::init();         // vr_flathdr_info, vr_flathdr_test (vr_flathdr.cpp)
+    upscale::init();         // vr_flat_render_scale's callback (vr_upscale.cpp)
+    visor::init();           // vr_flat_visor_report, vr_flat_visor_fx (vr_visor.cpp)
+    stereosingle::init();    // vr_stereo_single_info
+    stereo::init();          // vr_stereo_targets_test
+    viewtrace::init();       // vr_debug_views (vr_viewtrace.cpp)
+    timescale::init();       // vr_slowmo
+    Cvar_SetCallback(&vr_map_liquid_alpha, [](cvar_t*) { R_UpdateLiquidAlpha(); });
+    envmap::init();
+    profile::initView();
+    physsound::registerPreviews();
+    portals::registerViewCommands();
+    ragtool::registerOverlay();
+    navfollow::initClient();
+    geomoddoors::registerClientCommands();
+    meleeaudit::initView();
+    Cmd_AddCommand("vr_ragdoll_draw_info", ragdoll::drawInfo_f);
+    Cmd_AddCommand("vr_drawn_motion_test", ragdoll::motionTest_f);
+    doom::init();  // vr_doom and its commands (qvr_doom.dll loaded when first opened)
+    audio::init(); // spatial audio's commands (vr_snd_info, vr_snd_test...); Steam Audio is loaded on first use
+    mapindex::registerCommands();   // maps_list, maps_info, maps_stats, maps_fetch
+    slipseer::registerCommands();   // maps_slipseer, maps_slipseer_get, maps_slipseer_test (vr_slipseer.cpp)
+    discord::registerCommands();    // vr_discord_status, vr_discord_test (vr_discord.cpp)
+    update::registerCommands();     // vr_update_status, vr_update_check_now, vr_update_compare (vr_update.cpp)
+    obs::registerCommands();        // vr_obs_status, vr_obs_toggle, vr_obs_connect (vr_obs.cpp)
+    takes::registerCommands();      // vr_take, vr_clip, the ratings and marks (vr_takes.cpp)
+    renderdoc::registerCommands();  // vr_renderdoc_capture, vr_renderdoc_status (vr_renderdoc.cpp)
+    modelwatch::registerCommands(); // vr_model_watch_status (vr_modelwatch.cpp)
+    blender::registerCommands();    // vr_edit_in_blender, vr_model_show, vr_blender_test (vr_blender.cpp)
     mapinstall::registerCommands(); // maps_get, maps_install, maps_installed, maps_uninstall
     mapinstall::start(); // the installed-map list read (vr_mapinstall.cpp): nothing is downloaded here: nothing here waits
     relight::registerCommands(); // vr_relight, vr_relight_cancel, vr_relight_revert... (vr_relight.cpp)
     loading::registerCommands(); // vr_loading_wait (vr_loading.cpp)
-    cheats::registerCommands();  // vr_scene_clean, vr_scene_count (vr_cheats.cpp)
-    // vr_qc_cpp_info (vr_qccpp.cpp): the game code's flavour; vmremove dropped its call, so the linker stripped the
-    // flavour string package-quakevr.ps1 and check_apk.sh look for in the exe (beta7: "ironwail.exe has no game code").
-    VR_QCCpp_Init();
-    noteDeprecatedFlags(); // -vrmock, -vr-hide-mirror, -vr-unattended: their new names said
+    noteDeprecatedFlags();       // -vrmock, -vr-hide-mirror, -vr-unattended: their new names said
 
     state->restartRequested = true;
 }
@@ -3171,7 +3026,7 @@ extern "C" void VR_BeforeVideoInit()
 
 // Host_Shutdown, before NET_Shutdown: libcurl's global state (curl_global_cleanup) and winsock go there, and a
 // transfer still running on one of these threads would read them freed (the quit crash inside curl_multi_perform).
-extern "C" void VR_StopDownloads()
+extern "C" void VR_ClientStopDownloads()
 {
     mapindex::finish();
     slipseer::finish(); // Slipseer's pages (vr_slipseer.cpp)
@@ -3181,33 +3036,28 @@ extern "C" void VR_StopDownloads()
     relight::tool::finish(); // an ericw-tools download (Graphics > Relighting), cancelled (vr_relight_tool.cpp)
 }
 
-extern "C" void VR_Shutdown()
+extern "C" void VR_ClientShutdown()
 {
-    if (!isDedicated)
-    {
-        waveeditor::shutdown();
-        texstudio::shutdown();          // (the Texture Tweaks window: likewise)
-        armourstudio::windowShutdown(); // (its ImGui window closed, the input grab given back)
-        reloadstudio::shutdown();       // (likewise)
-        deathstudio::shutdown();        // (likewise)
+    waveeditor::shutdown();
+    texstudio::shutdown();          // (the Texture Tweaks window: likewise)
+    armourstudio::windowShutdown(); // (its ImGui window closed, the input grab given back)
+    reloadstudio::shutdown();       // (likewise)
+    deathstudio::shutdown();        // (likewise)
 #ifndef QVR_DEDICATED
-        dazzletest::shutdown();
+    dazzletest::shutdown();
 #endif
-        weaponstudio::shutdown(); // (its window closed, its preview humanoid let go)
-        rigstudio::shutdown(); // (the studio closed: its settings put back; ImGui let go, the GL context still there)
-        doom::shutdown();      // Doom's settings saved, qvr_doom.dll unloaded
-    }
-    hull::finishLoads(); // (a map load's builds, if a quit came in the middle of one)
-    box3d::finishLoads();
-    mapindex::finish();      // the map index fetch, cancelled and joined (vr_mapindex.cpp)
-    slipseer::finish();      // Slipseer's listing or page fetch, the same (vr_slipseer.cpp)
-    update::finish();        // the update check, the same (vr_update.cpp)
-    obs::finish();           // OBS's connection, the same (vr_obs.cpp)
-    discord::finish();       // Discord's activity cleared, its thread joined (vr_discord.cpp)
-    mapinstall::finish();    // a map download or unpacking, cancelled and joined (vr_mapinstall.cpp)
-    relight::shutdown();     // a light process still running stopped (vr_relight.cpp)
-    imgprefetch::shutdown(); // (the decoding tasks finished)
-    ao::shutdown();          // (the models' occlusion bakes, VR or not)
+    weaponstudio::shutdown(); // (its window closed, its preview humanoid let go)
+    rigstudio::shutdown();    // (the studio closed: its settings put back; ImGui let go, the GL context still there)
+    doom::shutdown();         // Doom's settings saved, qvr_doom.dll unloaded
+    mapindex::finish();       // the map index fetch, cancelled and joined (vr_mapindex.cpp)
+    slipseer::finish();       // Slipseer's listing or page fetch, the same (vr_slipseer.cpp)
+    update::finish();         // the update check, the same (vr_update.cpp)
+    obs::finish();            // OBS's connection, the same (vr_obs.cpp)
+    discord::finish();        // Discord's activity cleared, its thread joined (vr_discord.cpp)
+    mapinstall::finish();     // a map download or unpacking, cancelled and joined (vr_mapinstall.cpp)
+    relight::shutdown();      // a light process still running stopped (vr_relight.cpp)
+    imgprefetch::shutdown();  // (the decoding tasks finished)
+    ao::shutdown();           // (the models' occlusion bakes, VR or not)
     grass::shutdown();
     ambwebs::shutdown();
     ambshafts::shutdown();
@@ -3229,11 +3079,8 @@ extern "C" void VR_Shutdown()
     voicenotes::finishWrites(); // the screenshots and notes still being saved (VR or not)
     qvr::warmup::stop();        // the background warm-up stopped (its item under way finished)
     VR_SkinNormalsDrop();       // the skins' normal maps still on jobs (vr_normalmaps.cpp), before the pool goes
-    if (!isDedicated)
-        diskcache::finishProgramWrites();
-    VR_TexCacheFinishWrites(); // the cache files still being written (vr_diskcache.cpp)
-    audio::shutdown();         // (its simulations finished, Steam Audio's objects released, phonon.dll unloaded)
-    jobs::shutdown();          // last: whatever the systems above left queued run, the workers joined
+    diskcache::finishProgramWrites();
+    audio::shutdown(); // (its simulations finished, Steam Audio's objects released, phonon.dll unloaded)
 }
 
 // vr_display_clock (VR_HostFrameTime): the display times' steps, and this frame's time on the wall clock (the diagnostics').
@@ -4096,7 +3943,11 @@ extern "C" int VR_ServerFrameOverride(double* frametime)
     return qvr::motion::serverFrameOverride(*frametime);
 }
 
-bool qvr::debugViewInGame()
+namespace qvr
+{
+bool debugViewInGameImpl();
+}
+bool qvr::debugViewInGameImpl()
 {
     return key_dest == key_game;
 }

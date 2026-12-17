@@ -328,12 +328,12 @@ void setFist(int hand, const za::Vector<glm::vec4>& spheres)
     }
 }
 
-const za::Vector<glm::vec4>& fist(int hand)
+const za::Vector<glm::vec4>& fistImpl(int hand)
 {
     return hand == 0 || hand == 1 ? hs().fists[hand] : noFist;
 }
 
-void fistInWorld(int hand, const glm::vec3& pos, const glm::vec3& angles, za::Vector<glm::vec4>& out)
+void fistInWorldImpl(int hand, const glm::vec3& pos, const glm::vec3& angles, za::Vector<glm::vec4>& out)
 {
     out.clear();
     if (hand < 0 || hand > 1)

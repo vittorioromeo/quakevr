@@ -547,7 +547,7 @@ void init()
     Cmd_AddCommand("vr_highlight_mark", mark_f);
 }
 
-bool active()
+bool activeImpl()
 {
     return session.active;
 }
@@ -598,7 +598,7 @@ void shutdown()
     }
 }
 
-void event(const char* kind, float score, const char* subject, const char* detail, double since)
+void eventImpl(const char* kind, float score, const char* subject, const char* detail, double since)
 {
     if (!session.active)
     {

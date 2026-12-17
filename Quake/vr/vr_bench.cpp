@@ -928,7 +928,6 @@ void registerCommands()
     Cmd_AddCommand("vr_bench_end", end_f);
     Cmd_AddCommand("vr_bench_mark", mark_f);
     Cmd_AddCommand("vr_bench_seed", seed_f);
-    registerServerCommands();
 }
 
 } // namespace qvr::bench

@@ -1654,7 +1654,6 @@ void parseEvent()
 
 void registerCommands()
 {
-    registerAttributes();
     Cmd_AddCommand("vr_humlook_reload",
                    []
     {

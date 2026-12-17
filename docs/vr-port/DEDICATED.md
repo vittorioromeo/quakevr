@@ -23,4 +23,4 @@ To test a separate host with regular clients, use the [multiplayer harness](../.
 py -3 Misc/quakevr/mp/mp_test.py --server-exe build/win-dedicated/qvr-dedicated.exe coop
 ~~~
 
-The dedicated preset skips OpenXR, the wrist game, DLSS and optional playback codecs. It still links client and renderer objects and imports system OpenGL. The architecture workflow builds and starts the executable on Windows and checks compiled dependencies against the current inventory. A fully isolated server link remains open.
+The dedicated preset excludes `qvr_client`, `qvr_engine_client`, ImGui, Opus/RNNoise, OpenXR, the wrist game, DLSS, optional playback codecs, and OpenGL. The architecture workflow builds and starts the standalone dedicated executable on Windows, checks that no client objects or OpenGL/OpenXR/audio DLLs are linked or imported, and runs the loopback smoke test.

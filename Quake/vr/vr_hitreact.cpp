@@ -1251,7 +1251,7 @@ void liveRelease(ArmPose& s, entity_t* e)
 namespace qvr::hitreact
 {
 
-bool ragdollWeaponStep(int num, const qmodel_t* src, const qmodel_t* weapon, int side, float scale, rigpose::Rigid& out)
+bool ragdollWeaponStepImpl(int num, const qmodel_t* src, const qmodel_t* weapon, int side, float scale, rigpose::Rigid& out)
 {
     rigpose::Rigid w, hand;
     int            handBone = -1;
@@ -1263,7 +1263,7 @@ bool ragdollWeaponStep(int num, const qmodel_t* src, const qmodel_t* weapon, int
     return true;
 }
 
-bool drawnWeaponTurn(int prop, glm::vec3& turn, glm::vec3& off)
+bool drawnWeaponTurnImpl(int prop, glm::vec3& turn, glm::vec3& off)
 {
     for (const DrawnTurn& d : drawnTurns)
     {
@@ -1277,7 +1277,7 @@ bool drawnWeaponTurn(int prop, glm::vec3& turn, glm::vec3& off)
     return false;
 }
 
-bool drawnWeapon(int prop, glm::vec3& at, glm::vec3& fw, glm::vec3& up)
+bool drawnWeaponImpl(int prop, glm::vec3& at, glm::vec3& fw, glm::vec3& up)
 {
     for (const DrawnTurn& d : drawnTurns)
     {
@@ -1300,7 +1300,7 @@ bool drawnWeapon(int prop, glm::vec3& at, glm::vec3& fw, glm::vec3& up)
     return false;
 }
 
-bool drawnArm(int ent, int side, glm::vec3& shoulder, glm::vec3& elbow, glm::vec3& hand)
+bool drawnArmImpl(int ent, int side, glm::vec3& shoulder, glm::vec3& elbow, glm::vec3& hand)
 {
     const ArmPose* s = armPoseOf(ent, false);
     if (!s || side < 0 || side > 1 || ent <= 0 || ent >= cl.num_entities || s->seenFrame < 0 ||
@@ -1352,7 +1352,7 @@ bool poseStretch(int ent, float& by)
     return true;
 }
 
-bool drawnHead(int ent, glm::vec3& head)
+bool drawnHeadImpl(int ent, glm::vec3& head)
 {
     const ArmPose* s = armPoseOf(ent, false);
     glm::vec3      m{0.f};

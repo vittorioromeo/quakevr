@@ -745,7 +745,7 @@ int qcLoop(int ent)
     return live.on && ent == live.ent ? loopNow() : -1;
 }
 
-void qcKey(int ent, float arg, double time)
+void qcKeyImpl(int ent, float arg, double time)
 {
     if (!live.on || ent != live.ent)
     {

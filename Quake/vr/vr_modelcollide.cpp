@@ -1661,7 +1661,7 @@ glm::vec3 drawnOffset(int hand)
     return hand == 0 || hand == 1 ? history.drawn[hand] + history.pressed[hand] : glm::vec3{0.f};
 }
 
-Contact localContact(int seat, int hand)
+Contact localContactImpl(int seat, int hand)
 {
     Contact result;
     if (seat >= 0 && hand >= 0 && hand <= 1)

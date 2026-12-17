@@ -1589,7 +1589,7 @@ void info_f()
     measureNext = true; // (the next frame's arcs: bodyshock-arcs)
 }
 
-int surfaceDrawCount()
+int surfaceDrawCountImpl()
 {
     return surfaceDraws;
 }

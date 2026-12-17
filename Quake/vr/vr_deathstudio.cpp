@@ -1568,7 +1568,7 @@ bool open()
     return st.open;
 }
 
-bool holds()
+bool holdsImpl()
 {
     if (!st.open || !st.paused)
     {

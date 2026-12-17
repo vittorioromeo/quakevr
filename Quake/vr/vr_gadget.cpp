@@ -1979,7 +1979,7 @@ namespace
 }
 } // namespace
 
-float panelBoardRead(const char* text, float x, float y, float w, float h, int what)
+float panelBoardReadImpl(const char* text, float x, float y, float w, float h, int what)
 {
     if (what >= 4)
     {

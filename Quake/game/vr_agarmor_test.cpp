@@ -265,6 +265,10 @@ float VR_ART_ClientWear (Ent c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ART_ClientWear);
+	#ifdef QVR_DEDICATED
+	(void)c;
+	return -1.0f;
+	#else
 	float w66, ternary, t0;
 	// float w66 = ragdollbone(c, '2 0 0', QVR_ARMOR_CLIENT);
 	w66 = qvr::viewprobes::receivedArmour (NUM_FOR_EDICT (c.ed ()), 2);
@@ -277,6 +281,7 @@ float VR_ART_ClientWear (Ent c)
 	t0 = qvr::viewprobes::receivedArmour (NUM_FOR_EDICT (c.ed ()), 3) * 4096.0f;
 	ternary = w66 + t0;
 	return ternary;
+	#endif
 }
 
 // vr_agarmor_test.qc:92
@@ -1287,6 +1292,11 @@ float VR_ART_Heard (Ent c, float wear)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ART_Heard);
+	#ifdef QVR_DEDICATED
+	(void)c;
+	(void)wear;
+	return 0.0f;
+	#else
 	float t1 = F (84051); // (read before written on a path: the VM's slot)
 	float t0;
 	// return VR_ART_ClientWear(c) == wear && ragdollbone(c, '0 0 0', QVR_ARMOR_CLIENT) == c.vr_ar_type &&
@@ -1302,6 +1312,7 @@ float VR_ART_Heard (Ent c, float wear)
 		t1 = qvr::viewprobes::receivedArmour (NUM_FOR_EDICT (c.ed ()), 1) == E (c)->vr_ar_mask;
 	}
 	return t0 && t1;
+	#endif
 }
 
 // vr_agarmor_test.qc:503
@@ -1962,6 +1973,15 @@ void VR_AgArmor_TestFrame ()
 	}
 	// entity c = vr_art_c;
 	c = G->vr_art_c.ofs ();
+	#ifdef QVR_DEDICATED
+	(void)c;
+	(void)heard;
+	t0 = (bi::find (G->world, fld::classname, qstr::vr_ar_debris).ofs () != G->world.ofs ());
+	if (t0 && (G->time < G->vr_art_until))
+	{
+		return;
+	}
+	#else
 	// float heard = VR_ART_ClientWear(c) == vr_art_cwear && ragdollbone(c, '0 0 0', QVR_ARMOR_CLIENT) == c.vr_ar_type &&
 	F (OFS_RETURN) = qc::VR_ART_ClientWear (Ent (c));
 	t0 = F (OFS_RETURN) == G->vr_art_cwear;
@@ -1990,6 +2010,7 @@ void VR_AgArmor_TestFrame ()
 	// c.vr_ar_type, c.vr_ar_mask, vr_art_cwear));
 	bi::sprintf (qstr::enforcer_the_client_s_word_type, t0, t1, F (OFS_RETURN), E (c)->vr_ar_type, E (c)->vr_ar_mask, G->vr_art_cwear);
 	qc::VR_ART_Check (heard, Str (QI (F (OFS_RETURN))));
+	#endif
 	// VR_ART_Check(find(world, classname, "vr_ar_debris") == world, "the debris gone after its fade (else timed out)");
 	bi::find (G->world, fld::classname, qstr::vr_ar_debris);
 	qc::VR_ART_Check (float (I (OFS_RETURN) == G->world.ofs ()), qstr::the_debris_gone_after_its_fade);

@@ -102,7 +102,21 @@ void hold(User user, int h, bool returning = false);
 // Whether some user holds hand `h` (flatplay::freeHandBusy: a grip's hand lets go). False outside flat play.
 [[nodiscard]] bool busy(int h);
 
-[[nodiscard]] const char* whyName(Why why);
+[[nodiscard]] inline const char* whyName(Why why)
+{
+    switch (why)
+    {
+        case Why::Free:
+            return "free";
+        case Why::TwoHand:
+            return "two-handed grip's hand";
+        case Why::Kept:
+            return "kept";
+        case Why::None:
+            break;
+    }
+    return "none";
+}
 [[nodiscard]] const char* userName(User user);
 
 // vr_flathand_test, vr_flathand_report (vr_flathand_test.cpp): the commands, and the test's next step each frame.

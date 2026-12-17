@@ -8,7 +8,7 @@
 #include "vr_seat_dispatch.hpp"
 namespace qvr::modelobs
 {
-bool step(int num, float frameLength, Step& out)
+bool stepImpl(int num, float frameLength, Step& out)
 {
     const auto ctx = seat::currentCtx({});
     if (!ctx.entities() || num <= 0 || num >= ctx.client().num_entities)
@@ -19,7 +19,7 @@ bool step(int num, float frameLength, Step& out)
     out = {d.previouspose, d.currentpose, ctx.client().time, d.lerpstart, static_cast<float>(d.lerptime)};
     return true;
 }
-bool reacting(int num)
+bool reactingImpl(int num)
 {
     const auto ctx = seat::currentCtx({});
     return ctx.entities() && num > 0 && num < ctx.client().num_entities && hitreact::reacting(&ctx.entities()[num]);
