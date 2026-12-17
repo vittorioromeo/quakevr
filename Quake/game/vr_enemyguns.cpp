@@ -1164,56 +1164,80 @@ void VR_EnemyGun_SpentThink ()
 	// };
 }
 
-// vr_enemyguns.qc:507
-void VR_EnemyGun_Spent (Ent self, float xHand)
+// The one-use weapons' spent tell (oneusecues, ROUND28; his words 2026-12-17: "reuse the same electrical effect
+// consistently for each one-use gun that runs out of ammo/fuel ... so that it becomes a consistent tell"): every one-use
+// weapon (VR_Weapon_Spent's: the burst rifle, the enforcer's rifle, AD's soldiers' guns, the ogre's chainsaw and the
+// drill, the flare gun) plays the burst rifle's cue the moment it empties and on each dry trigger pull or cord pull
+// after: the crackle (misc/power.wav), lightning's lasting arcs over it (in a hand: vr_shock.cpp's gun shock, its
+// shake and buzz; lying: a struck corpse's) and its battery smoke (VR_EnemyGun_SpentThink, on the weapon's instance:
+// it follows the weapon from hand to floor). `sounder` plays the crackle, `owner` holds it (world: lying, `inst` a
+// lying weapon's), `what` names it in vr_debug_shots' lines; `dry`: a dry pull (not replayed while the last crackles).
+void VR_OneUse_Spent (Ent sounder, Ent owner, Ent inst, game::Str what, float xHand, bool dry)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EnemyGun_Spent);
-	float smoke, crackle, vol, t0;
-	int inst;
-	// entity inst = VRGetEntWeaponInst(self, xHand);
-	inst = qc::VRGetEntWeaponInst (self, xHand).ofs ();
-	// float smoke = max(0, cvar_hget(cvarh_vr_enemygun_spent_smoke));
-	smoke = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_enemygun_spent_smoke));
-	// float crackle = max(0, cvar_hget(cvarh_vr_enemygun_spent_crackle));
-	crackle = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_enemygun_spent_crackle));
-	// if(inst == world || (smoke <= 0 && crackle <= 0))
-	if (inst == G->world.ofs () || ((smoke <= 0.0f) && (crackle <= 0.0f)))
+	const float smoke = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_enemygun_spent_smoke));
+	const float crackle = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_enemygun_spent_crackle));
+	if (inst.isWorld () || ((smoke <= 0.0f) && (crackle <= 0.0f)))
 	{
-		// return;
 		return;
 	}
-	// inst.wi_spent = time;
-	Ent (inst).set (&qfields::wi_spent, G->time);
-	// inst.wi_spent_where = 0;
-	Ent (inst).set (&qfields::wi_spent_where, 0.0f);
-	// inst.wi_spent_owner = self;
-	Ent (inst).set (&qfields::wi_spent_owner, self);
-	// inst.wi_spent_puffs = 0;
-	Ent (inst).set (&qfields::wi_spent_puffs, 0.0f);
-	// inst.think = VR_EnemyGun_SpentThink;
-	Ent (inst).set (&qfields::think, G->VR_EnemyGun_SpentThink);
-	// inst.nextthink = time + 0.05;
-	Ent (inst).set (&qfields::nextthink, G->time + 0.0500000007f);
-	// float vol = cvar_hget(cvarh_vr_enemygun_spent_volume);
-	vol = qbi::cvar_hget (G->cvarh_vr_enemygun_spent_volume);
-	// if(crackle > 0 && vol > 0)
+	if (dry && inst->wi_spent > 0.0f && G->time - inst->wi_spent < crackle)
+	{
+		return; // (still crackling from the last)
+	}
+	inst.set (&qfields::wi_spent, G->time);
+	inst.set (&qfields::wi_spent_where, 0.0f);
+	inst.set (&qfields::wi_spent_owner, owner);
+	inst.set (&qfields::wi_spent_puffs, 0.0f);
+	inst.set (&qfields::think, G->VR_EnemyGun_SpentThink);
+	inst.set (&qfields::nextthink, G->time + 0.0500000007f);
+	const float vol = qbi::cvar_hget (G->cvarh_vr_enemygun_spent_volume);
 	if ((crackle > 0.0f) && (vol > 0.0f))
 	{
 		// sound(self, CHAN_AUTO, "misc/power.wav", min(1, vol), ATTN_NORM);
-		qc::sound (self, G->cVR_OffHand, qstr::misc_power_wav, qbi::min_ (1.0f, vol), G->TRUE_);
+		qc::sound (sounder, G->cVR_OffHand, qstr::misc_power_wav, qbi::min_ (1.0f, vol), G->TRUE_);
 	}
-	// if(cvar_hget(cvarh_vr_debug_shots))
-	t0 = qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f;
-	if (QI (t0))
+	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
 	{
-		// VR_EnemyGun_Name(VRGetWeapon(xHand)), xHand, smoke, crackle, vol));
-		I (OFS_RETURN) = qc::VR_EnemyGun_Name (
-		                     (self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand)))
-		                     .id ();
-		bi::dprint (bi::sprintf (qstr::spent_gun_s_hand_g_empty, F (OFS_RETURN), xHand, smoke, crackle, vol));
+		if (dry)
+		{
+			bi::dprint (bi::sprintf (game::Str::engine ("spent gun: %s (hand %g) dry pull: its cue again\n"), what, xHand));
+		}
+		else
+		{
+			bi::dprint (bi::sprintf (qstr::spent_gun_s_hand_g_empty, what, xHand, smoke, crackle, vol));
+		}
 	}
-	// };
+}
+
+// The name of the one-use weapon in `self`'s `xHand` (vr_debug_shots' lines).
+game::Str VR_OneUse_Name (Ent self, float xHand)
+{
+	QCPP_VM ();
+	const float wid = xHand == G->cVR_OffHand ? self->weapon2 : self->weapon;
+	const float flags = xHand == G->cVR_OffHand ? self->weaponflags2 : self->weaponflags;
+	if (wid == 14.0f) // WID_CHAINSAW (the drill: its flag)
+	{
+		return game::Str::engine (((int)flags & 1) != 0 ? "drill" : "chainsaw");
+	}
+	if (wid == 30.0f) // WID_FLAREGUN
+	{
+		return game::Str::engine ("flare gun");
+	}
+	return qc::VR_EnemyGun_Name (wid);
+}
+
+// The tell of the one-use weapon in `self`'s `xHand`: emptied now, or a dry pull (VR_OneUse_Spent).
+void VR_OneUse_SpentIn (Ent self, float xHand, bool dry)
+{
+	qc::VR_OneUse_Spent (self, self, qc::VRGetEntWeaponInst (self, xHand), qc::VR_OneUse_Name (self, xHand), xHand, dry);
+}
+
+// vr_enemyguns.qc:507
+void VR_EnemyGun_Spent (Ent self, float xHand)
+{
+	const FnFrame frame (fnum::VR_EnemyGun_Spent);
+	qc::VR_OneUse_SpentIn (self, xHand, false);
 }
 
 // vr_enemyguns.qc:536
@@ -1330,6 +1354,7 @@ void VR_EnemyGun_Attack (float xHand, float xWeapon, float xAttackFinished, int 
 			           G->TRUE_);
 			// *xOutAttackFinished = time + 0.5;
 			QCPP_STOREP (xOutAttackFinished, QI (G->time + 0.5f));
+			qc::VR_OneUse_SpentIn (game::self (), xHand, true); // its spent tell again (oneusecues)
 			// if(cvar_hget(cvarh_vr_debug_shots))
 			t3 = qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f;
 			if (QI (t3))
