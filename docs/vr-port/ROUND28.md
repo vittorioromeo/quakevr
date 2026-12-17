@@ -12921,6 +12921,44 @@ His profiler3.sav capture (F:\qvr_trace9_profiler3.tracy): `box3d before step` 0
   crash report, no timeout. Targeted tests: all pass but ragdoll_stagger 78/2, raggrab 101/5 and shot_shape 0/1, each
   the same on next.
 
+## aliascpu: the armour's joint leather made at once on the job pool (branch agent/aliascpu, 2026-12-17)
+
+His ask: cut the CPU cost of drawing alias models with no look change. Where the time goes (his profiler3 trace, flat
+play, ~450 models a frame, ~1.2 ms of alias self time; our flat profile of the same save with temporary sub-zones):
+- Already once a frame or batched (left alone): the second eye's instance data (eye cache), the first eye's transform
+  taken from the shadow pass (`R_AliasTransformShared`), the posed boxes kept by pose serial, light grid and transforms
+  run ahead (vr_aliasprep.cpp), wave5's opaque shadow casters. Flushes are near the floor: `vr_gl_passes 1` shows 255
+  batches a frame breaking on model 137, skin 58, mirror 8 (already sorted by skin; a different skin is a different
+  texture), so bigger batches would need texture arrays: not done.
+- The largest single item: "box bones" (the posed-box cull asking for bones) on the armoured grunts' joint leather
+  (`agarmor::bonePoses`, `#bridge` entities): each leather's Hermite-tube bones (up to 252 a body) solved on the main
+  thread when that leather is first drawn, ~44 joints a frame, 0.21-0.23 ms a frame (`vr_agarmor_bridge_stats`).
+  Bodies animate every frame, so the pose-serial keep (questopt5-10) rarely helps.
+- The rest is spread thin (per-model hooks, transforms of culled models, per-instance lookups, 0.01-0.07 ms each).
+
+Change (vr_agarmor.cpp `bridgesAhead`): the first leather asked for in a frame makes every leather of its seat's set at
+once: on the main thread its pose serial and its body's bones (`VR_AliasBonePoses`: published before the views, the
+same whenever asked), then the solves (`solveBridgeBones`, pure: reads the shell and the bones, writes its own slot) on
+the job pool (`jobs::Site` "armour leather ahead"), each slot marked made; the later requests return the slot as before.
+The bench (`vr_agarmor_bridge_bench`) and trace (`vr_agarmor_bridge_trace`) keep the one-by-one path. `r_perf_off
+536870912`: one by one, as before (the A/B).
+
+Same bones bit for bit: a temporary check (not committed) compared, on profiler3 flat and VR for 300 frames, each
+leather made ahead against the serial solve of the same inputs (2469 + 2469: 0 differ) and against the bones made anew
+from its body's bones at every draw (3725 flat + 6526 VR draws: 0 differ). Screenshots of two runs with the same
+setting already differ (particles), so a whole-image hash cannot show it; the bone compare is the proof.
+
+A/B (ThinLTO, `run.sh --exclusive`, ABBA, 300 frames after 200, vr_profile detail 3: the alias zones' self ms summed):
+
+| scene | before (one by one) | after (ahead) | leather main-thread us/frame |
+|---|---|---|---|
+| profiler3 flat | 1.20, 1.06 (median 1.13) | 0.95, 0.91 (0.93) | 220, 206 -> 125, 118 |
+| start, VR | 1.74, 1.62 (1.68) | 1.71, 1.64 (1.67) | no armour there: no change |
+
+Not done (small, each under ~0.05 ms, or risky): skipping the pre/post transform hooks for models culled in every view
+(the hooks record drawn matrices: rigstudio, dirparryviz, lerp state); `agarmor::sourceOf` asked twice a transform;
+starting the leather's solves at relink (async) rather than at its first draw.
+
 ## fluidreact: water or slime meeting lava seals with an obsidian plug (branch agent/fluidreact, 2026-12-17)
 
 - **What he sees**: a hole blasted between a water (or slime) pool and a lava pool (start's wall between its water and
