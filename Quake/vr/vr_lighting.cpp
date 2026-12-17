@@ -459,19 +459,37 @@ struct BrushCaster
 za::Vector<BrushCaster> brushCasters;
 za::Vector<entity_t*>   aliasCasters;
 
-// Rebuilt for every shadow-render invocation, including each portal camera. Only the model type is
-// filtered here: msgtime, itemsOnly, scale and origin remain live per-light tests in collectBrushes.
-using BrushCandidates = za::Vector<entity_t*>; // (shadowScratch's: its room kept from frame to frame)
+// Rebuilt for every shadow-render invocation, including each portal camera. Pre-filters active brush entities and
+// caches per-entity bounds/orientation once per frame instead of recomputing VR_EntityScale/touches/bounds per light.
+struct BrushCandidate
+{
+    entity_t* e;
+    glm::vec3 origin;
+    glm::vec3 lo, hi; // world-space AABB (valid when unturned)
+    bool      unturned;
+    bool      isStaticMap; // BSP submodel or runtime world group (skipped when itemsOnly)
+};
+using BrushCandidates = za::Vector<BrushCandidate>; // (shadowScratch's: its room kept from frame to frame)
 
 void collectBrushCandidates(BrushCandidates& candidates)
 {
     for (int i = 1; i < cl.num_entities; i++)
     {
         entity_t* e = &cl_entities[i];
-        if (e->model && e->model->type == mod_brush)
+        if (!e->model || e->model->type != mod_brush || e->model == cl.worldmodel || e->msgtime != cl.mtime[0])
         {
-            candidates.pushBack(e);
+            continue;
         }
+        const bool unturned = e->angles[0] == 0.f && e->angles[1] == 0.f && e->angles[2] == 0.f && VR_EntityScale(e) == 1.f;
+        const glm::vec3 o = geom::vec(e->origin);
+        BrushCandidate  c;
+        c.e           = e;
+        c.origin      = o;
+        c.lo          = unturned ? geom::vec(e->model->mins) + o : glm::vec3{0.f};
+        c.hi          = unturned ? geom::vec(e->model->maxs) + o : glm::vec3{0.f};
+        c.unturned    = unturned;
+        c.isStaticMap = Mod_IsBspSubmodel(e->model) || e->model->brush_kind == MOD_BRUSH_RUNTIME_GROUP;
+        candidates.pushBack(c);
     }
 }
 
@@ -546,32 +564,53 @@ bool touches(const entity_t* e, const glm::vec3& light, float radius)
 void collectBrushes(const BrushCandidates& candidates, const glm::vec3& light, float radius, bool itemsOnly)
 {
     brushCasters.clear();
-    for (entity_t* candidate : candidates)
+    for (const BrushCandidate& c : candidates)
     {
-        entity_t& e = *candidate;
+        entity_t& e = *c.e;
         // (the boxes made in the game are not in the baked light either: vr_brushes.cpp)
         // Nor, for a map light, a carved world's group of pieces (geomodcap2): it is the world, whose shadows from the
         // map's lights are in its light already (its pieces' baked by vr_brushlight). Cast, the pieces shadowed their
         // own coplanar tops: the crater's cell went dark under r_lightmap 1 (the "dark square", geomoddraw).
-        if (!e.model || e.model->type != mod_brush || e.model == cl.worldmodel || e.msgtime != cl.mtime[0] ||
-            (itemsOnly && (Mod_IsBspSubmodel(e.model) || e.model->brush_kind == MOD_BRUSH_RUNTIME_GROUP)) ||
-            !touches(&e, light, radius))
+        if (itemsOnly && c.isStaticMap)
         {
             continue;
         }
-        // Unturned (a carved world's group of pieces, geomodcap2: a whole cell's, at the origin): its box and each
-        // face's own against the light's reach, not a sphere around the origin -- a group's would meet every light.
-        const bool unturned = e.angles[0] == 0.f && e.angles[1] == 0.f && e.angles[2] == 0.f && VR_EntityScale(&e) == 1.f;
-        const glm::vec3   o     = geom::vec(e.origin);
+        if (c.unturned)
+        {
+            if (!boxNear(c.lo, c.hi, light, radius))
+            {
+                continue;
+            }
+        }
+        else if (!touches(&e, light, radius))
+        {
+            continue;
+        }
         const za::SizeT   first = indices.size();
         const msurface_t* s     = e.model->surfaces + e.model->firstmodelsurface;
-        if (unturned && !boxNear(geom::vec(e.model->mins) + o, geom::vec(e.model->maxs) + o, light, radius))
+        if (c.unturned)
         {
-            continue;
+            // Transform light into model-local space once instead of adding origin to every surface's mins/maxs.
+            const glm::vec3 lp  = light - c.origin;
+            const float     loX = lp.x - radius, hiX = lp.x + radius;
+            const float     loY = lp.y - radius, hiY = lp.y + radius;
+            const float     loZ = lp.z - radius, hiZ = lp.z + radius;
+            for (int k = 0; k < e.model->nummodelsurfaces; k++, s++)
+            {
+                if (hiX < s->mins[0] || loX > s->maxs[0] || hiY < s->mins[1] || loY > s->maxs[1] || hiZ < s->mins[2] ||
+                    loZ > s->maxs[2])
+                {
+                    continue;
+                }
+                if (boxNear(geom::vec(s->mins), geom::vec(s->maxs), lp, radius))
+                {
+                    addSurface(s);
+                }
+            }
         }
-        for (int k = 0; k < e.model->nummodelsurfaces; k++, s++)
+        else
         {
-            if (!unturned || boxNear(geom::vec(s->mins) + o, geom::vec(s->maxs) + o, light, radius))
+            for (int k = 0; k < e.model->nummodelsurfaces; k++, s++)
             {
                 addSurface(s);
             }
@@ -1012,10 +1051,15 @@ void drawLayered(const glm::vec3&  light,
                 cs.layered.pushBack({e, static_cast<unsigned char>(bits), cs.posed[i]});
             }
         }
-        // By model and skin: the alias renderer draws a run of the same model and skin as one batch (the depth is the
-        // nearest whatever the order).
-        za::quickSort(cs.layered.begin(), cs.layered.end(), [](const alias_caster_t& a, const alias_caster_t& b) {
-            return castersInBatchOrder(a.e, b.e);
+        // By model and posed state: depth-only opaque casters bind no skin textures, so all skins of the same model
+        // batch into one layered draw (grouped by posed so animated and unposed instances don't interleave).
+        za::quickSort(cs.layered.begin(),
+                      cs.layered.end(),
+                      [](const alias_caster_t& a, const alias_caster_t& b)
+        {
+            const za::UIntPtrT ma = reinterpret_cast<za::UIntPtrT>(a.e->model);
+            const za::UIntPtrT mb = reinterpret_cast<za::UIntPtrT>(b.e->model);
+            return ma != mb ? ma < mb : a.posed < b.posed;
         });
         profile::end();
         if (!cs.layered.empty())

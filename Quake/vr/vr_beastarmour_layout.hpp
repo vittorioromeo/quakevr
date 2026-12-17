@@ -87,7 +87,10 @@ struct Slot
         return shaped ? tweakedName : model;
     }
     qmodel_t* drawnModel{nullptr}; // (the tweaked model as last drawn: given back when the tweaks change)
-    int       joins{-1};           // the piece its junction joins (-1 none)
+    qmodel_t* cachedDrawn{nullptr};
+    bool      cachedShaped{false};
+    int       cachedNumSkins{1};
+    int       joins{-1}; // the piece its junction joins (-1 none)
 };
 
 // A junction's leather, as made in the rest pose (its piece's and the joined piece's tweaks on them).
