@@ -63,19 +63,82 @@ QVR: the world's liquids of this pass (translucent or not) from the geometric wa
 static void R_DrawLiquidMesh (int baseinst, qboolean translucent, unsigned state)
 {
 	qmodel_t *model = cl.worldmodel;
+	entity_t *worldent = &cl_entities[0];
 	int j, k, n;
+	bmodel_gpu_instance_t rise_insts[65];
+	float rise_z[65];
+	int num_rise_insts = 0;
+
+	// If any flood range in this pass is actively rising or draining (zOffset != 0), build a compact local instance
+	// table translating the world instance vertically so the wave mesh renders height transitions with full colour,
+	// lighting, waves, refraction, and shoreline foam.
+	for (j = model->texofs[TEXTYPE_FIRSTLIQUID]; j < model->texofs[TEXTYPE_LASTLIQUID+1]; j++)
+	{
+		texture_t *t = model->textures[model->usedtextures[j]];
+		const unsigned *ranges;
+		const float *zoffsets;
+		if ((GL_WaterAlphaForEntityTextureType (worldent, t->type) < 1.f) != translucent)
+			continue;
+		n = VR_WaterMeshRanges (model->usedtextures[j], &ranges, &zoffsets);
+		for (k = 0; k < n; k++)
+		{
+			if (zoffsets[k] != 0.f)
+			{
+				int r, found = -1;
+				if (!num_rise_insts)
+				{
+					rise_insts[0] = bmodel_instances[baseinst];
+					rise_z[0] = 0.f;
+					num_rise_insts = 1;
+				}
+				for (r = 1; r < num_rise_insts; r++)
+					if (rise_z[r] == zoffsets[k])
+					{
+						found = r;
+						break;
+					}
+				if (found < 0 && num_rise_insts < (int)countof (rise_insts))
+				{
+					rise_insts[num_rise_insts] = rise_insts[0];
+					rise_insts[num_rise_insts].world[11] += zoffsets[k];
+					rise_insts[num_rise_insts].prevworld[11] += zoffsets[k];
+					rise_z[num_rise_insts] = zoffsets[k];
+					num_rise_insts++;
+				}
+			}
+		}
+	}
+	if (num_rise_insts > 0)
+	{
+		GLuint ibuf;
+		GLbyte *iofs;
+		GL_Upload (GL_SHADER_STORAGE_BUFFER, rise_insts, sizeof (rise_insts[0]) * num_rise_insts, &ibuf, &iofs);
+		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 2, ibuf, (GLintptr)iofs, sizeof (rise_insts[0]) * num_rise_insts);
+	}
 
 	GL_SetState ((state & ~GLS_MASK_ATTRIBS) | GLS_ATTRIBS(5));
 	for (j = model->texofs[TEXTYPE_FIRSTLIQUID]; j < model->texofs[TEXTYPE_LASTLIQUID+1]; j++)
 	{
 		texture_t *t = model->textures[model->usedtextures[j]];
 		const unsigned *ranges;
-		if ((GL_WaterAlphaForEntityTextureType (&cl_entities[0], t->type) < 1.f) != translucent)
+		const float *zoffsets;
+		if ((GL_WaterAlphaForEntityTextureType (worldent, t->type) < 1.f) != translucent)
 			continue;
-		n = VR_WaterMeshRanges (model->usedtextures[j], &ranges);
+		n = VR_WaterMeshRanges (model->usedtextures[j], &ranges, &zoffsets);
 		for (k = 0; k < n; k++)
 		{
+			int inst = num_rise_insts > 0 ? 0 : baseinst;
 			bmodel_draw_indirect_t *cmd;
+			if (num_rise_insts > 0 && zoffsets[k] != 0.f)
+			{
+				int r;
+				for (r = 1; r < num_rise_insts; r++)
+					if (rise_z[r] == zoffsets[k])
+					{
+						inst = r;
+						break;
+					}
+			}
 			if (num_bmodel_calls == MAX_BMODEL_DRAWS)
 				R_FlushLiquidMeshCalls ();
 			cmd = &liquid_mesh_cmds[num_bmodel_calls];
@@ -84,8 +147,8 @@ static void R_DrawLiquidMesh (int baseinst, qboolean translucent, unsigned state
 			cmd->instanceCount = 1;
 			cmd->baseVertex = 0;
 			// QVR: ES's field is reservedMustBeZero; the instance comes from the call there (no bindless)
-			cmd->baseInstance = VR_GLESForm (VR_GLES_FORM_GLSL) ? 0 : baseinst;
-			R_AddBModelCall (0, baseinst, 1, R_TextureAnimation (t, 0), false, &cl_entities[0]);
+			cmd->baseInstance = VR_GLESForm (VR_GLES_FORM_GLSL) ? 0 : inst;
+			R_AddBModelCall (0, inst, 1, R_TextureAnimation (t, 0), false, worldent);
 		}
 	}
 	R_FlushLiquidMeshCalls ();

@@ -762,9 +762,9 @@ void addToScene(bool hasWorld)
                 continue;
             }
             const DrainSheet& ds = state.drainSheets[static_cast<za::SizeT>(m->drain)];
-            if (now >= ds.t0 + ds.duration)
+            if (now >= ds.t0 + ds.duration || water::meshHoldsFloodRise(-(m->drain + 2)))
             {
-                continue;
+                continue; // (drawn through the wave mesh with full colour, waves, and shoreline foam)
             }
             const double f = za::clamp((now - ds.t0) / za::max(ds.duration, 0.1), 0.0, 1.0);
             const double s = f * f * (3.0 - 2.0 * f);
@@ -773,9 +773,9 @@ void addToScene(bool hasWorld)
         else
         {
             const Rise& r = state.rises[static_cast<za::SizeT>(m->rise)];
-            if (riseDone(r, now) && water::meshHoldsFloodRise(m->rise))
+            if (water::meshHoldsFloodRise(m->rise))
             {
-                continue; // (drawn as the map's own liquid: the wave mesh's faces)
+                continue; // (drawn as the map's own liquid: the wave mesh's faces, including during height transitions)
             }
             dz = static_cast<float>(riseHeight(r, now) - r.level);
         }

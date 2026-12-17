@@ -71,10 +71,15 @@ struct MeshFace
     za::Vector<glm::vec3> poly;
     const ::texture_s*    tex         = nullptr;
     int                   contents    = 0;
-    int                   rise        = 0;
-    int                   openingLeaf = 0; // a PVS leaf for the entire carved opening, even deep in compiled solid
+    int                   rise        = 0;   // >= 0: state.rises[rise]; <= -2: state.drainSheets[-(rise + 2)]
+    int                   openingLeaf = 0;   // a PVS leaf for the entire carved opening, even deep in compiled solid
+    float                 zMin        = 0.f; // lowest Z of this rise/drain transition (for PVS leaf gathering)
+    float                 zMax        = 0.f; // highest Z of this rise/drain transition
 };
-void                  meshFaces(za::Vector<MeshFace>& out);
+void meshFaces(za::Vector<MeshFace>& out);
+// Current vertical offset (units) of a flood rise (>= 0) or drain sheet (<= -2) relative to its mesh geometry.
+// Sets *visible = false when an ephemeral drain sheet has finished draining.
+[[nodiscard]] float   riseOffset(int rise, bool* visible = nullptr);
 [[nodiscard]] za::U32 meshGeneration();
 [[nodiscard]] za::U32 volumeGeneration();
 [[nodiscard]] za::U32 meshEpoch();

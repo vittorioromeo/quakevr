@@ -464,6 +464,8 @@ def bay7_utube_conduit():
     add_open_tank_walls(384, -640, 544, -384, 0, 128, t=16, tex=WALL)
     # Water in west basin: z = 0..96
     B.append(box(96, -640, 0, 256, -384, 96, WATER))
+    # Keep the sealed sump cavity hollow in qbsp's FillOutside (hull 1/2 collision).
+    ent("info_notnull", 320, -512, -40)
     # Observation deck
     B.append(box(96, -368, 136, 544, -224, 144, TRIM, FLOOR))
     board(
@@ -496,10 +498,15 @@ def bay8_floor_drain_obstacles():
     add_open_tank_walls(x0, y0, 1072, y1, 0, 64, t=16, tex=WALL)
     # Water in upper pool: z = 0..48
     B.append(box(x0, y0, 0, 1072, y1, 48, WATER))
-    # Lighting inside the subterranean chamber so you can see the pillar, half-wall, and sealed pocket
+    # Lighting inside the subterranean chamber so you can see the pillar, half-wall, and sealed pocket.
+    # Also place info_notnull markers in each sealed compartment: qbsp ignores light entities during FillOutside,
+    # which otherwise fills the entire lower chamber as CONTENTS_SOLID in collision hulls 1 & 2.
     light(792, -512, -32, 220, "0.8")
     light(1016, -512, -32, 220, "0.8")
     light(1136, -512, -32, 180, "0.8")
+    ent("info_notnull", 792, -512, -80)
+    ent("info_notnull", 1016, -512, -80)
+    ent("info_notnull", 1136, -512, -80)
     # Observation deck
     B.append(box(x0, -336, 136, x1, -224, 144, TRIM, FLOOR))
     board(

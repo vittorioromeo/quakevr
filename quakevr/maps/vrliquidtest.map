@@ -2074,6 +2074,11 @@
 }
 // entity 42
 {
+"classname" "info_notnull"
+"origin" "320 -512 -40"
+}
+// entity 43
+{
 "classname" "func_worldtext_banner"
 "origin" "320 -230 196"
 "worldtext" "7. U-TUBE / SUMP CONDUIT\nSubmerged U-bend (z=-64) with 2 floor plugs.\nTests gravity-only sump vs connected-level rise."
@@ -2081,28 +2086,43 @@
 "worldtext_scale" "0.28"
 "angle" "90"
 }
-// entity 43
+// entity 44
 {
 "classname" "light"
 "origin" "792 -512 -32"
 "light" "220"
 "wait" "0.8"
 }
-// entity 44
+// entity 45
 {
 "classname" "light"
 "origin" "1016 -512 -32"
 "light" "220"
 "wait" "0.8"
 }
-// entity 45
+// entity 46
 {
 "classname" "light"
 "origin" "1136 -512 -32"
 "light" "180"
 "wait" "0.8"
 }
-// entity 46
+// entity 47
+{
+"classname" "info_notnull"
+"origin" "792 -512 -80"
+}
+// entity 48
+{
+"classname" "info_notnull"
+"origin" "1016 -512 -80"
+}
+// entity 49
+{
+"classname" "info_notnull"
+"origin" "1136 -512 -80"
+}
+// entity 50
 {
 "classname" "func_worldtext_banner"
 "origin" "960 -230 196"
