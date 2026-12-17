@@ -779,7 +779,22 @@ qboolean SV_RecursiveHullCheck (hull_t *hull, int num, float p1f, float p2f, vec
 {
 	if (sv_fte_hulltrace.value && p1f == 0.f && p2f == 1.f)
 		return SV_FteHullCheck (hull, num, p1, p2, trace);
-	return SV_QuakeHullCheck (hull, num, p1f, p2f, p1, p2, trace);
+	if (!SV_QuakeHullCheck (hull, num, p1f, p2f, p1, p2, trace))
+	{
+		// QVR: classic Quake's DIST_EPSILON backup can snag on a phantom internal split plane at fraction 0
+		// on sloped/narrow VR hull seams (e.g. vrstart ramp). Re-verify zero-fraction grazing hits with FTE's
+		// exact hull trace (only fires on the rare fraction==0 grazing case: zero hot-path overhead).
+		if (p1f == 0.f && p2f == 1.f && trace->fraction == 0.f && !trace->startsolid && !trace->allsolid)
+		{
+			memset (trace, 0, sizeof (*trace));
+			trace->fraction = 1.f;
+			trace->allsolid = true;
+			VectorCopy (p2, trace->endpos);
+			return SV_FteHullCheck (hull, num, p1, p2, trace);
+		}
+		return false;
+	}
+	return true;
 }
 
 /*
