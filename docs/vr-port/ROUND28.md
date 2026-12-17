@@ -13329,3 +13329,22 @@ the clipping's, not the stealth code's.
 - **Tests**: dlss_test 3/1 (the Quality + flat TAA case: "TAA resolved as well as DLSS", the same on next's exe, 2 of
   2), dlssfg_test 8/0 (a first run's "real frames well under the FPS limit" on a busy machine passed again),
   split_upscale 152/0, split_hotplug 53/0, d3dfail 10/0, reflex 3/0, flathdr 5/0.
+
+## wavecache2: wavecache's tests against next and its timing A/B (branch agent/wavecache, 2026-12-18)
+
+No code change; wavecache ("wavecache" above) as it was, merged with origin/next 39347d422b.
+- **The failures against next** (each run the same way, run_baseline.py `--only`, on this branch and on a build of
+  next 358a19d4f5 in the same tree): arena_6 7/1 ("the map grows no faster than a wave clear's drops") is next's too:
+  next failed it 2 of 3 runs at once (floor 113 -> 127, 125, 133 over 13 waves; the limit is 13) and passed 1 of 1 alone;
+  this branch passed it 8/0 after the merge. reload 110/6 did not come back: 116/0 on both, twice here. raggrab 101/5
+  on both, the same five FAIL lines (armedknight in a slightly moving hand, seeds 7-9: BACKLOG's known slip; "too steep
+  to push from"; "saved and loaded in its wind-up"). geomodwater_test 13/8 on both before the merge (the same flood
+  hash, the "many craters" phase's wet verdicts; it never calls surfaceRise), 14/8 after (next's new obsidian phase).
+- **First runs of the rest**: vr_particle_jobs_test PASS on e1m1 and on profiler3 after a blast (103-120k lying seen,
+  hashes the same), water_ui_test 16/0, the lying self-test on the blast repro after the merge: every hash the same.
+- **A/B** (ThinLTO, run.sh --exclusive with pcprof.lock: no other game, his closed; the blast repro with waves on,
+  `vr_particle_lying_test 20` at each window's end: this thread alone and split, ABBA from cold caches, medians of 20;
+  6 runs, scratch/wc2_ab.sh, wc2_med.py): 16 windows with 300+ lying: buildLying an eye 0.100 -> 0.086 ms (median of
+  the windows), per window 0.70x the serial time (median), the heaviest 0.331 -> 0.164, 0.225 -> 0.150, 0.224 -> 0.152.
+  8 windows of 69-294 lying: 0.003 -> 0.005 ms (the ~70-lying ones: 2 us more for the pool's dispatch on under 100
+  vertices; 0.071 -> 0.062 at 294). Left as is (the 32-lying split threshold is wavecache's design).
