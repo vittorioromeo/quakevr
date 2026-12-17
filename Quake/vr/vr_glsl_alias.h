@@ -865,38 +865,42 @@
 "					spec += plit * (pow(max(dot(bumped, normalize(pdir + toEye)), 0.0), SpecLobe.x) * SpecLobe.y * LightTweak.z) * pcol;\n" \
 "			}\n" \
 "#else\n" \
-"			Light l = Lights[ofs + uint(j)];\n" \
-"			if (l.shadow.w != 0.)\n" \
+"			uint lk = ofs + uint(j);\n" \
+"			vec4 l_shadow = Lights[lk].shadow;\n" \
+"			vec3 l_origin = Lights[lk].origin;\n" \
+"			if (l_shadow.w != 0.)\n" \
 "			{\n" /* a map light's shadow of moving things (propshadow; ShadowFlags 256: vr_shadow_maplight_models), on the */ \
 "				if ((ShadowFlags & 256u) != 0u)\n" /* model's own light as on the world's baked light: in its units (Quake's light */ \
 "				{\n" /* times `unit`), faded out towards where the light grazes it (no acne along a curved mesh's terminator); at */ \
-"					float mndl = dot(n, normalize(l.origin - spos));\n" /* most as dark as a full shadow on the floor (the model's */ \
+"					float mndl = dot(n, normalize(l_origin - spos));\n" /* most as dark as a full shadow on the floor (the model's */ \
 "					if (mndl > 0.)\n" /* one light can't tell this light's share from the fill and other lights' that the lightmap keeps) */ \
-"						ownShade *= mix(1.0, max(MapLightShadow(l, spos, n, baked / (255.0 * unit)), 1.0 - 0.9 * l.color.x), smoothstep(0.0, 0.25, mndl));\n" \
+"						ownShade *= mix(1.0, max(MapLightShadow(lk, l_origin, l_shadow, spos, n, baked / (255.0 * unit)), 1.0 - 0.9 * Lights[lk].color.x), smoothstep(0.0, 0.25, mndl));\n" \
 "				}\n" \
 "				continue;\n" \
 "			}\n" \
-"			vec3 tl = l.origin - pos;\n" \
+"			float l_radius = Lights[lk].radius;\n" \
+"			vec3 tl = l_origin - pos;\n" \
 "			float d2 = dot(tl, tl);\n" \
-"			if (d2 >= l.radius * l.radius)\n" \
+"			if (d2 >= l_radius * l_radius)\n" \
 "				continue;\n" \
 "			float inv = inversesqrt(max(d2, 1e-12));\n" \
 "			float d = d2 * inv;\n" \
 "			vec3 dir = tl * inv;\n" \
-"			float lit = (darkplaces ? DarkPlacesAtten(d, l.radius) : (l.radius - d) * unit) * (1.0 - smoothstep(0.0, 1.0, l.spot.w + dot(l.spot.xyz, dir))); // SpotCone\n" \
-"			if (lit > 0. && l.shadow.z > 0.)\n" \
-"#ifdef QVR_LITE_ONEFILTER\n" /* the ES lite form (C4l): one filter's code (vr_glsl_lighting.h) */ \
-"				lit *= mix(RetroShadowQuant(DlightShadowMap(l, spos, n)), 1.0, l.shadow2.y);\n" \
-"#else\n" \
-"				lit *= mix(RetroShadowQuant(l.shadow2.x > 0. ? SpotShadow(l, spos, n) : ShadowLookup(ShadowAtlas, l.shadow.xyz, ShadowOffset(spos - l.origin, n, l.shadow.z))), 1.0, l.shadow2.y);\n" \
-"#endif\n" \
+"			vec4 l_spot = Lights[lk].spot;\n" \
+"			float lit = (darkplaces ? DarkPlacesAtten(d, l_radius) : (l_radius - d) * unit) * (1.0 - smoothstep(0.0, 1.0, l_spot.w + dot(l_spot.xyz, dir))); // SpotCone\n" \
+"			if (lit > 0. && l_shadow.z > 0.)\n" \
+"			{\n" \
+"				vec2 sh2 = Lights[lk].shadow2.xy;\n" \
+"				lit *= mix(RetroShadowQuant(DlightShadowMap(lk, l_origin, l_shadow, sh2.x, spos, n)), 1.0, sh2.y);\n" \
+"			}\n" \
 "			if (lit <= 0.)\n" \
 "				continue;\n" \
 "			float ndl = dot(bumped, dir);\n" \
-"			float ambient = darkplaces ? l.minlight : 0.3;\n" \
-"			total += lit * mix(1.0, ambient + (1.0 - ambient) * angleScale * max(ndl, 0.0), DlightAngle) * l.color;\n" \
+"			vec3 l_color = Lights[lk].color;\n" \
+"			float ambient = darkplaces ? Lights[lk].minlight : 0.3;\n" \
+"			total += lit * mix(1.0, ambient + (1.0 - ambient) * angleScale * max(ndl, 0.0), DlightAngle) * l_color;\n" \
 "			if (LightTweak.z > 0. && ndl > 0.)\n" \
-"				spec += lit * (pow(max(dot(bumped, normalize(dir + toEye)), 0.0), SpecLobe.x) * SpecLobe.y * LightTweak.z) * l.color;\n" \
+"				spec += lit * (pow(max(dot(bumped, normalize(dir + toEye)), 0.0), SpecLobe.x) * SpecLobe.y * LightTweak.z) * l_color;\n" \
 "#endif\n" /* (the plain form) */ \
 "		}\n" \
 "	}\n" \
@@ -980,9 +984,10 @@
 "	if (s.x > 0.)\n" \
 "	{\n" \
 "		float f = 1.0 - clamp(dot(n, v), 0.0, 1.0);\n" \
+"		float f2 = f * f;\n" \
 "		vec3 back = n - v;\n" \
 "		back *= inversesqrt(max(dot(back, back), 1e-6));\n" \
-"		add += min(in_color.rgb, vec3(1.0)) * min(AmbientCube(back), vec3(1.5)) * (pow(f, 4.0) * s.x * 0.6) * skin; // capped: in bright light (outdoors, the sky behind) models glowed\n" \
+"		add += min(in_color.rgb, vec3(1.0)) * min(AmbientCube(back), vec3(1.5)) * (f2 * f2 * s.x * 0.6) * skin; // capped: in bright light (outdoors, the sky behind) models glowed\n" \
 "	}\n" \
 "	float metal = s.y > 0. ? MetalMask(skin) * s.y : 0.;\n" \
 "	if (s.w > 0.) // vr_weapon_reflections 2: the cube as a sharp mirror (a test)\n" \
@@ -993,7 +998,9 @@
 "		float ndv = clamp(dot(nb, v), 0.0, 1.0);\n" \
 "		vec3 env = textureLod(EnvCube, reflect(-v, nb), s.z).rgb;\n" \
 "		vec3 f0 = clamp(mix(vec3(0.5), skin * 1.5, 0.5), 0.0, 1.0);\n" \
-"		vec3 fres = f0 + (1.0 - f0) * pow(1.0 - ndv, 5.0);\n" \
+"		float om = 1.0 - ndv;\n" \
+"		float om2 = om * om;\n" \
+"		vec3 fres = f0 + (1.0 - f0) * (om2 * om2 * om);\n" \
 "		float dark = smoothstep(0.02, 0.35, dot(in_color.rgb, vec3(0.3333)));\n" \
 "		add += env * fres * (metal * dark * 1.5);\n" \
 "	}\n" \
@@ -1129,11 +1136,12 @@
 "\n" \
 "// A fine mask's relief in units: blood sunk into the skin (a little at its edge, most at a wound's core), char\n" \
 "// crusted and cracked (FrameWater3.zw: their strengths).\n" \
-"float WoundHeight(vec2 uv, vec4 wi)\n" \
+"float WoundHeight(vec2 uv, vec4 wi, ivec3 fineSize)\n" \
 "{\n" \
-"	vec4 m = WoundFine(uv, wi);\n" \
+"	vec2 p = clamp(clamp(uv, 0.0, 1.0) * wi.yz, vec2(0.5), wi.yz - 0.5) / vec2(fineSize.xy);\n" \
+"	vec4 m = textureLod(WoundMasksFine, vec3(p, in_woundside > 0.5 ? float(fineSize.z - 1) : -wi.x - 1.0), 0.0);\n" \
 "	float burn = smoothstep(0.16, 0.44, m.g);\n" \
-"	float crust = WoundNoise(uv * 150.0) * 0.6 + WoundNoise(uv * 380.0 + 3.1) * 0.4;\n" \
+"	float crust = burn > 0.0 ? WoundNoise(uv * 150.0) * 0.6 + WoundNoise(uv * 380.0 + 3.1) * 0.4 : 0.0;\n" \
 "	float blood = smoothstep(0.2, 0.44, m.r) * 0.35 + smoothstep(0.5, 0.95, m.r) * 0.65;\n" \
 "	return FrameWater3.z * burn * (1.0 - 0.6 * smoothstep(0.2, 0.44, m.r)) * (0.3 * crust - 0.1) - FrameWater3.w * 0.2 * blood; // (blood over char smooths it)\n" \
 "}\n" \
@@ -1171,9 +1179,10 @@
 "		soft = 1.0;\n" \
 "		if (FrameWater3.z + FrameWater3.w > 0.0 && m.r + m.g > 0.0)\n" \
 "		{\n" \
+"			ivec3 fineSize = textureSize(WoundMasksFine, 0);\n" \
 "			vec2 e = 1.5 / wi.yz; // central differences, a texel and a half each way (soft rims)\n" \
-"			w.slope = vec2(WoundHeight(uv + vec2(e.x, 0.0), wi) - WoundHeight(uv - vec2(e.x, 0.0), wi),\n" \
-"				WoundHeight(uv + vec2(0.0, e.y), wi) - WoundHeight(uv - vec2(0.0, e.y), wi)) / (2.0 * e);\n" \
+"			w.slope = vec2(WoundHeight(uv + vec2(e.x, 0.0), wi, fineSize) - WoundHeight(uv - vec2(e.x, 0.0), wi, fineSize),\n" \
+"				WoundHeight(uv + vec2(0.0, e.y), wi, fineSize) - WoundHeight(uv - vec2(0.0, e.y), wi, fineSize)) / (2.0 * e);\n" \
 "		}\n" \
 "	}\n" \
 "	else\n" \
@@ -1227,12 +1236,15 @@ QVR_BAYER4_GLSL \
 "	vec3 v = normalize(-in_pos);\n" \
 "	vec3 l = normalize(in_bumplight.xyz);\n" \
 "	float ndh = max(dot(n, normalize(l + v)), 0.0);\n" \
-"	float s = pow(ndh, 48.0);\n" \
+"	float s12 = pow(ndh, 12.0);\n" \
+"	float s24 = s12 * s12;\n" \
+"	float s = s24 * s24;\n" \
 "	float nv = 1.0 - clamp(dot(n, v), 0.0, 1.0);\n" \
-"	float f = pow(nv, 4.0);\n" \
-"	vec3 sheen = min(in_color.rgb, vec3(1.0)) * (w.gloss * s * 0.35 + w.wet * (s * 0.35 + pow(ndh, 12.0) * 0.08 + f * 0.12));\n" \
+"	float nv2 = nv * nv;\n" \
+"	float f = nv2 * nv2;\n" \
+"	vec3 sheen = min(in_color.rgb, vec3(1.0)) * (w.gloss * s * 0.35 + w.wet * (s * 0.35 + s12 * 0.08 + f * 0.12));\n" \
 "	if (instances[in_instance].GloveShell.w > 1.5) // a brain chunk (VR_AliasWetCoat): its rim warm and red, the light come through the soft tissue\n" \
-"		sheen += min(in_color.rgb, vec3(1.0)) * vec3(0.13, 0.03, 0.026) * (nv * nv * min(w.wet, 1.0));\n" \
+"		sheen += min(in_color.rgb, vec3(1.0)) * vec3(0.13, 0.03, 0.026) * (nv2 * min(w.wet, 1.0));\n" \
 "	return sheen;\n" \
 "}\n" \
 "\n" \
@@ -1312,7 +1324,9 @@ QVR_BAYER4_GLSL \
 "	vec3 v = normalize(-in_pos);\n" \
 "	vec3 l = normalize(in_bumplight.xyz);\n" \
 "	float s = pow(max(dot(n, normalize(l + v)), 0.0), 18.0);\n" \
-"	float f = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 4.0);\n" \
+"	float nv = 1.0 - clamp(dot(n, v), 0.0, 1.0);\n" \
+"	float nv2 = nv * nv;\n" \
+"	float f = nv2 * nv2;\n" \
 "	return min(in_color.rgb, vec3(1.0)) * k * (s * 0.12 + f * 0.05);\n" \
 "}\n" \
 "\n" \
@@ -1337,7 +1351,9 @@ QVR_BAYER4_GLSL \
 "	if (k <= 0.0 || g <= 0.0)\n" \
 "		return vec3(0.0);\n" \
 "	vec3 v = normalize(-in_pos);\n" \
-"	float fres = 0.04 + 0.96 * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 5.0);\n" \
+"	float nv = 1.0 - clamp(dot(n, v), 0.0, 1.0);\n" \
+"	float nv2 = nv * nv;\n" \
+"	float fres = 0.04 + 0.96 * (nv2 * nv2 * nv);\n" \
 "	vec3 lit = min(in_color.rgb, vec3(1.0));\n" \
 "	vec3 add = lit * min(AmbientCube(reflect(-v, n)), vec3(1.5)) * (fres * g);\n" \
 "	if (dot(in_bumplight.xyz, in_bumplight.xyz) > 0.0)\n" \

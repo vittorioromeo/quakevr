@@ -812,8 +812,12 @@
 "	if (carve_on) // QVR: a carved decal's crater (QVR_WORLD_FS_CARVE) in the baked light, from where it comes (deluxemaps), else\n" \
 "	{ // from its side towards the light that reaches it; then its normal for the dynamic lights and the sheen\n" \
 "		vec3 carve_n = normalize(facing + carve_bend);\n" \
-"		vec4 carve_lux = (ShadowFlags & 128u) != 0u ? LuxDirection(lmuv, facing, duvdx, duvdy, dpdx, dpdy) : vec4(0.);\n" \
-"		vec3 carve_l = carve_lux.w > 0. ? LuxLight(facing, carve_lux.xyz) : carve_light;\n" \
+"		vec3 carve_l = luxdir;\n" \
+"		if (carve_l == vec3(0.))\n" \
+"		{\n" \
+"			vec4 carve_lux = (ShadowFlags & 128u) != 0u && (LightTweak.w <= 0. || LightTweak.y <= 0.) ? LuxDirection(lmuv, facing, duvdx, duvdy, dpdx, dpdy) : vec4(0.);\n" \
+"			carve_l = carve_lux.w > 0. ? LuxLight(facing, carve_lux.xyz) : carve_light;\n" \
+"		}\n" \
 "		float carve_f = max(dot(carve_n, carve_l), 0.0) / max(dot(facing, carve_l), 0.2);\n" \
 "		total_light *= mix(1.0, clamp(carve_f, 0.15, 1.8), 0.85);\n" \
 "		bumped = normalize(bumped + carve_bend);\n" \
@@ -858,27 +862,28 @@
 
 // a light's shadow and spot cone (rl_pos, rl_spos, rl_mpos: in_pos, or retro lighting's blocks: vr_retrolight.h;
 // rl_spos_same: rl_spos is rl_pos; to_eye: the unit direction from rl_pos to the eye)
-#define QVR_WORLD_FS_LIGHT_SHADOW                                                                                                                                 \
-    "					if (l.shadow.w != 0.) // QVR: a map light's shadow of moving things\n"                                                                                  \
-    "					{\n"                                                                                                                                                    \
-    "						total_light *= MapLightShadow(l, rl_mpos, facing, total_light);\n"                                                                                     \
-    "						continue;\n"                                                                                                                                           \
-    "					}\n"                                                                                                                                                    \
-    "					if (darkplaces) // QVR: DarkPlaces' falloff, colours brighter than 1 (vr_dlight_falloff)\n"                                                             \
-    "					{\n"                                                                                                                                                    \
-    "						vec3 tl = l.origin - rl_pos; // its distance and direction worked out once (as the models' loop)\n"                                                    \
-    "						float d2 = dot(tl, tl);\n"                                                                                                                             \
-    "						if (d2 >= l.radius * l.radius)\n"                                                                                                                      \
-    "							continue;\n"                                                                                                                                          \
-    "						float inv = inversesqrt(max(d2, 1e-12));\n"                                                                                                            \
-    "						vec3 dir = tl * inv;\n"                                                                                                                                \
-    "						float lit = DarkPlacesAtten(d2 * inv, l.radius) * LightShadow(l, rl_spos, facing, SpotCone(l, rl_spos_same ? dir : normalize(l.origin - rl_spos)));\n" \
-    "						if (lit <= 0.)\n"                                                                                                                                      \
-    "							continue;\n"                                                                                                                                          \
-    "						float ndl = dot(bumped, dir);\n"                                                                                                                       \
-    "						dynamic_light += lit * 0.5 * LightAngleDP(l, ndl) * l.color; // halved: the lightmap is doubled below\n"                                               \
-    "						specular_light += lit * LightSpecular(bumped, ndl, dir, to_eye) * l.color;\n"                                                                          \
-    "						continue;\n"                                                                                                                                           \
+#define QVR_WORLD_FS_LIGHT_SHADOW                                                                                                                                                                    \
+    "					if (l_shadow.w != 0.) // QVR: a map light's shadow of moving things\n"                                                                                                                     \
+    "					{\n"                                                                                                                                                                                       \
+    "						total_light *= MapLightShadow(lk, l_origin, l_shadow, rl_mpos, facing, total_light);\n"                                                                                                   \
+    "						continue;\n"                                                                                                                                                                              \
+    "					}\n"                                                                                                                                                                                       \
+    "					if (darkplaces) // QVR: DarkPlaces' falloff, colours brighter than 1 (vr_dlight_falloff)\n"                                                                                                \
+    "					{\n"                                                                                                                                                                                       \
+    "						vec3 tl = l_origin - rl_pos; // its distance and direction worked out once (as the models' loop)\n"                                                                                       \
+    "						float d2 = dot(tl, tl);\n"                                                                                                                                                                \
+    "						if (d2 >= l_radius * l_radius)\n"                                                                                                                                                         \
+    "							continue;\n"                                                                                                                                                                             \
+    "						float inv = inversesqrt(max(d2, 1e-12));\n"                                                                                                                                               \
+    "						vec3 dir = tl * inv;\n"                                                                                                                                                                   \
+    "						float lit = DarkPlacesAtten(d2 * inv, l_radius) * LightShadow(lk, l_origin, l_shadow, rl_spos, facing, SpotCone(Lights[lk].spot, rl_spos_same ? dir : normalize(l_origin - rl_spos)));\n" \
+    "						if (lit <= 0.)\n"                                                                                                                                                                         \
+    "							continue;\n"                                                                                                                                                                             \
+    "						vec3 l_color = Lights[lk].color;\n"                                                                                                                                                       \
+    "						float ndl = dot(bumped, dir);\n"                                                                                                                                                          \
+    "						dynamic_light += lit * 0.5 * LightAngleDP(Lights[lk].minlight, ndl) * l_color; // halved: the lightmap is doubled below\n"                                                                \
+    "						specular_light += lit * LightSpecular(bumped, ndl, dir, to_eye) * l_color;\n"                                                                                                             \
+    "						continue;\n"                                                                                                                                                                              \
     "					}\n"
 
 // force grab's glow; the liquid's look
@@ -887,7 +892,7 @@
 "	{\n" \
 "		float rim = 1.0 - abs(dot(facing, normalize(EyePos - in_pos)));\n" \
 "		vec3 glowColor = in_glow > 1.5 ? vec3(1.0, 0.12, 0.06) : SceneTone.yzw; // QVR: the player's hue\n" \
-"		result.rgb += glowColor * (in_glow > 1.5 ? in_glow - 2.0 : in_glow) * (pow(rim, 2.0) * 1.1 + 0.12);\n" \
+"		result.rgb += glowColor * (in_glow > 1.5 ? in_glow - 2.0 : in_glow) * (rim * rim * 1.1 + 0.12);\n" \
 "	}\n" \
 "#if MODE == " QS_STRINGIFY (WORLDSHADER_WATER) "\n" \
 "	float liquid_alpha = in_alpha; // QVR: the liquid's look (vr_water_*)\n" \

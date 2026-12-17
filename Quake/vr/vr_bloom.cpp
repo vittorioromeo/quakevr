@@ -130,7 +130,8 @@ vec3 TapSmaller(vec2 uv) { return texture(Smaller, clamp(uv, SmallerDrawn.xy, Sm
 vec3 TapOwn(vec2 uv) { return texture(Own, clamp(uv, OwnDrawn.xy, OwnDrawn.zw)).rgb; }
 void main()
 {
-    vec2 uv = gl_FragCoord.xy / vec2(textureSize(Own, 0));
+    vec2 invOwn = 1.0 / vec2(textureSize(Own, 0));
+    vec2 uv = gl_FragCoord.xy * invOwn;
     vec2 su = uv * SmallerScale;
     vec2 o = Params.zw * Params.x;
     if(Soft > 0.0) // the tent wider by the blur's variance (2 Soft own texels squared; the tent's: 2 spread squared)
@@ -143,7 +144,7 @@ void main()
     vec3 own;
     if(Soft > 0.0) // four bilinear taps 2 Soft texels out: the blur, in both directions
     {
-        vec2 t = 2.0 * Soft / vec2(textureSize(Own, 0));
+        vec2 t = (2.0 * Soft) * invOwn;
         own = (TapOwn(uv + vec2(-t.x, -t.y)) + TapOwn(uv + vec2(t.x, -t.y)) + TapOwn(uv + vec2(-t.x, t.y)) +
                TapOwn(uv + vec2(t.x, t.y))) * 0.25;
     }

@@ -649,12 +649,13 @@ vec2 layerOf(vec2 v)
     vec2 q = mid + (vec2((n.x + 1.0) * mid.x, (1.0 - n.y) * mid.y) - mid) / Lens.w;
     return Pop.xy + (q - Pop.xy) * Pop.z;
 }
+vec2 invAtlas;
 vec4 slot(vec2 corner, vec2 q, float scale)
 {
     vec2 t = vec2(q.x - Box.x, Box.y + Box.w - q.y);
     if (any(lessThan(t, vec2(-1.0))) || any(greaterThan(t, Box.zw + 1.0)))
         return vec4(0.0);
-    return textureLod(Atlas, (corner + t * scale) / vec2(textureSize(Atlas, 0)), 0.0);
+    return textureLod(Atlas, (corner + t * scale) * invAtlas, 0.0);
 }
 // The panel's shapes at q (the glass's coverage: main's, the face over the back plate): their gradient's, both read
 // with the face's sway, one tap (exact at rest, a few pixels off for the back plate's edges while it lags)
@@ -684,6 +685,7 @@ vec4 panelAt(vec2 v, int n, inout float ink)
 }
 void main()
 {
+    invAtlas = 1.0 / vec2(textureSize(Atlas, 0));
     vec2 p = gl_FragCoord.xy - Rect.xy;
     if (Tear.x > 0.0)
     {
