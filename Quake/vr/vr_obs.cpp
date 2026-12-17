@@ -39,6 +39,13 @@
 #include "Zancle/String/StringView.hpp"
 #include "vr_sha256.hpp"
 #include "vr_files.hpp"
+#include "vr_gadget.hpp"
+#include "vr_main.hpp"
+#include "vr_window.hpp"
+#include "cvars/vr_cvars_misc_t.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
+#include "vr_seat_ctx.hpp"
+#include "screen.h"
 
 #include "SDL_timer.h"
 
@@ -1587,8 +1594,68 @@ void registerCommands()
     Cmd_AddCommand("vr_obs_request", request_f);
 }
 
+// ---------------------------------------------------------------- the Spectator Camera suggested (flashobs)
+
+// His words 2026-12-17: "perhaps detect if OBS is open and prompt the user to turn on spectator camera". Once a session
+// (vr_obs_spectator_tip), on entering a level in the headset with OBS running on this PC (its process, looked for once
+// a level, while it loads in: no frame of play waits on it; vr_obs_process_check 2 or the mock: as if running) and the
+// window not the Spectator Camera, a tip on the wrist gadget (as vr_tips 2's: it waits until seen) says where it is.
+namespace
+{
+struct SpectatorTip
+{
+    bool        suggested = false;   // this session's suggestion made
+    const void* world     = nullptr; // the world OBS was last looked for in
+    bool        obsSeen   = false;   // OBS was running as that world loaded in (not yet acted on)
+};
+// The headset's seat's (0), kept for the session: the owner is this file, nothing resets it.
+seat::PerSeat<SpectatorTip, seat::Lifetime::Managed, seat::Replication::Local> spectatorTips;
+
+constexpr const char* spectatorTipText =
+    "OBS is running. For steady, wide footage, switch on the Spectator Camera: bottom left of the menu.\n"
+    "(Never again: Recording settings, Spectator Camera Tip)";
+
+[[nodiscard]] bool spectatorOn()
+{
+    return static_cast<int>(vr_window_view.value) == static_cast<int>(window::ViewSetting::Spectator);
+}
+
+void suggestSpectator(const SeatCtx& view)
+{
+    SpectatorTip& tip = spectatorTips.get(view);
+    if (tip.suggested || vr_obs_spectator_tip.value == 0.f || !view.hasWorld() || !headsetUp())
+    {
+        return;
+    }
+    if (view.client().worldmodel != tip.world) // a level loading in (its signon under way): OBS looked for once
+    {
+        tip.world       = view.client().worldmodel;
+        const int check = static_cast<int>(vr_obs_process_check.value);
+        tip.obsSeen     = !spectatorOn() &&
+                          (check == 2 || mockOn() || (getenv("QVR_TEST_BACKGROUND") == nullptr && obsRunning() == 1));
+    }
+    if (!tip.obsSeen || !view.signedOn())
+    {
+        return;
+    }
+    tip.obsSeen = false;
+    if (spectatorOn()) // (switched on meanwhile)
+    {
+        return;
+    }
+    tip.suggested = true;
+    Con_DPrintf("obs: the Spectator Camera suggested (OBS running, the window view %d)\n",
+                static_cast<int>(vr_window_view.value));
+    if (!gadget::tip(spectatorTipText, za::max(vr_tips_time.value, 8.f)))
+    {
+        SCR_CenterPrintFor(spectatorTipText, 8.f); // (no hologram: the HUD not the gadget)
+    }
+}
+} // namespace
+
 void poll()
 {
+    seat::withLocalSeat(0, suggestSpectator); // (the headset's seat)
     const bool menuOpen = (key_dest == key_menu && m_state != m_none) || stay;
     if (mockOn())
     {
