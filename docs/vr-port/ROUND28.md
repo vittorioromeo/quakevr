@@ -12958,3 +12958,40 @@ A/B (ThinLTO, `run.sh --exclusive`, ABBA, 300 frames after 200, vr_profile detai
 Not done (small, each under ~0.05 ms, or risky): skipping the pre/post transform hooks for models culled in every view
 (the hooks record drawn matrices: rigstudio, dirparryviz, lerp state); `agarmor::sourceOf` asked twice a transform;
 starting the leather's solves at relink (async) rather than at its first draw.
+
+## fluidreact: water or slime meeting lava seals with an obsidian plug (branch agent/fluidreact, 2026-12-17)
+
+- **What he sees**: a hole blasted between a water (or slime) pool and a lava pool (start's wall between its water and
+  lava rooms) gets a dark obsidian plug (the bedrock texture, `geomod::worldGroup`: destructible) where the liquids
+  meet, up to the liquids' surface; the hole above it stays open. Each liquid stays in its own room at its own level;
+  one steam puff and hiss where they met. Blasting the plug (or another breach) seals again at the new frontier with a
+  fresh puff.
+- **Before** (his fluidbug4, one rocket): the basins filled independently and each could flow into the other's pool
+  cells; the overlap became obsidian 12 boxes a working out, the lava refilled past it and reacted again: 77 reactions,
+  922 obsidian boxes, 25816 steam particles (336 in a frame, 28 a box), the lava over the water's room (19614 lava cells).
+  After: 1 reaction, 12 boxes, one burst of 84 particles, no liquid in the other's basin.
+- **How** (vr_geomod_water.cpp solve, after the same-liquid/slime merges): a basin never fills a promoted pool cell of a
+  liquid it reacts with (`reacts()`; fillBasin's passable: they meet at its edge). Then up to 3 passes: the reacting
+  basins' cells (and the map's own unpromoted liquid of the other kind beside them) are labelled by the liquid that
+  reaches each first from its own pool, and each side's reach through no carved cell is found. A carved component (a
+  blasted opening) next to both sides' reach is the plug: its cells plus the carved-open cells joined to it up to the
+  highest pool's level. Met in the open (a poured liquid, one air space) the contact cells set instead (the lava's,
+  else the cool one's; never a pool's own cell). The obsidian cells are blocked (`reactBlocked`) and the basins refill;
+  a poured liquid loses the cells that set. Boxes: greedy 3D merge, spans up to 64 cells, at most 32 a working out
+  (any left set in the next).
+- **Steam** (vr_geomod_water_server.cpp): the boxes made grouped by nearness (96 units) into at most `steamBurstsCap`
+  (3) places, one burst and one flow sound each, `steamCap` (96) particles a reaction in all (12 + 6 a box, shared).
+- **Debug** (Debug > Carved World): "Blast Where You Look" (`vr_geomodwater_test look [pitch yaw [x y z]]`: a
+  rocket's 120 blast along the view; it traces the world only, so it passes through runtime brushes such as a plug),
+  "Liquids' Reactions Report" (`vr_geomodwater_test react [none]`: once quiet, cells by liquid, overrun cells, obsidian
+  boxes, reactions, steam bursts/particles/most a frame, splashes, and the last working out's reacting basins).
+  `kindat x y z <kind>`: that liquid there. Stats gained obsidian/reactions/steam*/splashes/react/reactWhy;
+  `geomodwater::kindCounts()`.
+- **Test**: geomodwater_test.sh's start case (look from his fluidbug4 spot, react, kindat water/lava, carve the plug
+  from the lava side, react, kindat: 8 verdicts). The rest of geomodwater_test.sh: the same FAIL lines as next
+  (lipcheck, wet, lightcheck, the three many-craters runs; box3dpre2's comparison).
+- **His saves**: fluidbug4 (fresh start, his rocket) as above. fluidbug3 (made before this fix): it carries the old
+  obsidian (3922 brushes) and his holes; loaded, 4 reactions seal the remaining openings (128 boxes, 384 particles,
+  at most 96 a frame) and no lava cell is where the map had water (overrun 0); the lava still fills the holes in the
+  wall it reaches below its level (on the old obsidian). A fresh start map is the fair check.
+- **Not done here** (fluidprop's): the level resetting lower then rising back, the fill not going down as gaps open.

@@ -10,6 +10,8 @@
 #include "vr_trace_server.hpp"
 #include "vr_physics.hpp"
 #include "vr_progs.hpp"
+#include "Zancle/Math/MinMax.hpp"
+#include <glm/common.hpp>
 #include <glm/geometric.hpp>
 namespace qvr::geomodwater
 {
@@ -60,24 +62,64 @@ void serverFrame()
     }
     if (!state.pendingObsidian.empty())
     {
-        za::Vector<ObsidianBox> todo = ZA_MOVE(state.pendingObsidian);
+        int                     frameSteam = 0;
+        za::Vector<ObsidianBox> todo       = ZA_MOVE(state.pendingObsidian);
         state.pendingObsidian.clear();
         const progs::ServerVm vm;
         const char* const     tex = geomod::bedrockTexture();
+        // (fluidreact) One steam burst (and hiss) a place the liquids met, not one a box: the boxes made grouped by
+        // nearness (within 96 units; at most steamBurstsCap places), the reaction's steamCap particles shared out.
+        struct Burst
+        {
+            glm::dvec3 lo{1e30}, hi{-1e30};
+            int        boxes = 0;
+        };
+        za::Vector<Burst> bursts;
         for (const ObsidianBox& ob : todo)
         {
             brushes::Brush b = brushes::box(ob.lo, ob.hi, tex);
             b.group          = geomod::worldGroup; // destructible by geomod (unlike geomod::bedrockGroup)
-            if (brushes::create(b) > 0)
+            if (brushes::create(b) <= 0)
             {
-                const glm::vec3 top{static_cast<float>((ob.lo.x + ob.hi.x) * 0.5),
-                                    static_cast<float>((ob.lo.y + ob.hi.y) * 0.5),
-                                    static_cast<float>(ob.hi.z + 2.0)};
-                constexpr float up[3] = {0.f, 0.f, 1.f};
-                progs::sendParticle2(&top.x, up, static_cast<int>(particles::Preset::Steam), 28);
-                physics::flowSound(top, 0.9f);
+                continue;
             }
+            ++state.obsidianMade;
+            const glm::dvec3 mid  = (ob.lo + ob.hi) * 0.5;
+            Burst*           near = nullptr;
+            double           best = 1e30;
+            for (Burst& u : bursts)
+            {
+                const double d = glm::length(mid - (u.lo + u.hi) * 0.5);
+                if (d < best)
+                {
+                    best = d;
+                    near = &u;
+                }
+            }
+            if (!near || (best > 96.0 && static_cast<int>(bursts.size()) < steamBurstsCap))
+            {
+                bursts.pushBack(Burst{});
+                near = &bursts.back();
+            }
+            near->lo = glm::min(near->lo, ob.lo);
+            near->hi = glm::max(near->hi, ob.hi);
+            ++near->boxes;
         }
+        for (const Burst& u : bursts)
+        {
+            const int       count = za::min(12 + 6 * u.boxes, steamCap / static_cast<int>(bursts.size()));
+            const glm::vec3 top{static_cast<float>((u.lo.x + u.hi.x) * 0.5),
+                                static_cast<float>((u.lo.y + u.hi.y) * 0.5),
+                                static_cast<float>(u.hi.z + 2.0)};
+            constexpr float up[3] = {0.f, 0.f, 1.f};
+            progs::sendParticle2(&top.x, up, static_cast<int>(particles::Preset::Steam), count);
+            physics::flowSound(top, 0.9f);
+            ++state.steamBursts;
+            state.steamParticles += count;
+            frameSteam += count;
+        }
+        state.reactions += bursts.empty() ? 0 : 1;
+        state.steamMaxFrame = za::max(state.steamMaxFrame, frameSteam);
     }
     constexpr double fxEvery = 0.2;
     const double     now     = realtime;
@@ -88,6 +130,7 @@ void serverFrame()
             // A spill over a lip: the liquid falling out of the crater, sloshing.
             f.next = now + fxEvery;
             spill(glm::vec3{f.at}, glm::vec3{f.dir}, (f.count++ & 1) == 0);
+            ++state.splashes;
         }
     }
     for (Rise& r : state.rises)
@@ -108,6 +151,7 @@ void serverFrame()
         r.fxNext = now + fxEvery;
         breach(glm::vec3{r.breach}, r.fxCount == 0);
         ++r.fxCount;
+        ++state.splashes;
     }
     for (Cascade& c : state.cascades)
     {
@@ -125,6 +169,7 @@ void serverFrame()
                                   static_cast<float>(c.zBot + 2.0)};
         const progs::ServerVm vm;
         physics::waterSplash(bot, glm::vec3{0.f, 0.f, 1.f}, 14.f, physics::SplashSound::None);
+        ++state.splashes;
     }
 }
 
