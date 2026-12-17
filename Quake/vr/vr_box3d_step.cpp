@@ -536,11 +536,11 @@ void beforeStep(float dt)
         bool touching = false;
         if (b3Body_GetContactCapacity(s.body) > 0)
         {
-            za::Array<b3ContactData, 8> contacts{};
-            if (b3Body_GetContactData(s.body, contacts.data(), static_cast<int>(contacts.size())) > 0)
+            b3ContactData contact{};
+            if (b3Body_GetContactData(s.body, &contact, 1) > 0)
             {
                 touching          = true;
-                const bool   slow = glm::length(vel) < 0.5f * world->m2u;
+                const bool   slow = glm::dot(vel, vel) < (0.5f * world->m2u) * (0.5f * world->m2u);
                 const b3Vec3 w    = b3Body_GetAngularVelocity(s.body);
                 const float  k    = za::exp((slow || s.soft ? -6.f : -1.f) * (s.soft ? 2.f : 1.f) * dt);
                 b3Body_SetAngularVelocity(s.body, b3Vec3{w.x * k, w.y * k, w.z * k});
@@ -730,7 +730,9 @@ namespace
 }
 
 // One awake body in a liquid: its lift for this step (applied; returned for liftAgain: N up) and its drag. 0 out of any.
-[[nodiscard]] float bodyInLiquid(b3BodyId body, float own, float g, float dt)
+// `getOwn` is only invoked when the body is actually wet (avoids string/field lookups for dry ragdolls and corpses).
+template <typename GetOwn>
+[[nodiscard]] float bodyInLiquid(b3BodyId body, GetOwn&& getOwn, float g, float dt)
 {
     const b3AABB    box = b3Body_ComputeAABB(body);
     const float     lo = box.lowerBound.z * world->m2u, hi = box.upperBound.z * world->m2u;
@@ -748,6 +750,7 @@ namespace
     {
         return 0.f;
     }
+    const float own   = getOwn();
     const float force = b3Body_GetMass(body) * g * za::max(lift, 0.f) * own * part / world->m2u;
     if (force > 0.f)
     {
@@ -788,11 +791,17 @@ void ragdollsInLiquids(float dt)
             const b3BodyId body = r.body[static_cast<za::SizeT>(b)];
             if (!partCut(r, b) && b3Body_IsValid(body) && b3Body_IsAwake(body))
             {
-                if (own < 0.f)
+                r.lift[static_cast<za::SizeT>(b)] = bodyInLiquid(body,
+                                                                 [&]()
                 {
-                    own = ownFloat(EDICT_NUM(r.num));
-                }
-                r.lift[static_cast<za::SizeT>(b)] = bodyInLiquid(body, own * (torsoPart(*r.rig, b) ? 1.15f : 0.9f), g, dt);
+                    if (own < 0.f)
+                    {
+                        own = ownFloat(EDICT_NUM(r.num));
+                    }
+                    return own * (torsoPart(*r.rig, b) ? 1.15f : 0.9f);
+                },
+                                                                 g,
+                                                                 dt);
             }
         }
         if (vr_debug_ragdoll.value >= 2.f && r.lift[0] != 0.f) // (its pelvis in a liquid: the sink speed tests')
@@ -815,7 +824,7 @@ void ragdollsInLiquids(float dt)
         Slot& s = world->slots[num];
         if (s.kind == Kind::Corpse && s.corpseDynamic && s.ragdoll < 0 && b3Body_IsValid(s.body) && b3Body_IsAwake(s.body))
         {
-            s.lift = bodyInLiquid(s.body, ownFloat(EDICT_NUM(num)), g, dt);
+            s.lift = bodyInLiquid(s.body, [&]() { return ownFloat(EDICT_NUM(num)); }, g, dt);
         }
     }
 }

@@ -85,6 +85,11 @@ GLuint GL_BoundDrawFramebuffer (void)
 	return gl_drawframebuffer;
 }
 
+GLuint GL_BoundReadFramebuffer (void)
+{
+	return gl_readframebuffer;
+}
+
 void GL_CheckBoundFramebuffers (const char *where)
 {
 	GLint draw = 0, read = 0;

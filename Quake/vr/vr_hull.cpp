@@ -1684,6 +1684,11 @@ void postCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& bo
     });
 }
 
+bool carvedReady()
+{
+    return !nextCarve.job.valid() || nextCarve.job.ready();
+}
+
 [[nodiscard]] za::U32 curveKey(const glm::dvec3& p)
 {
     za::U32 key = 0;

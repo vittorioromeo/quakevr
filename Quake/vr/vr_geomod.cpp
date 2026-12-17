@@ -1902,6 +1902,7 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok)
     }
     const double          t0 = Sys_DoubleTime();
     const progs::ServerVm vm; // (the brushes' entities spawn in the server's VM)
+    bool                  createdAny = false;
     // The pieces made hidden, a few a frame (the frame's budget), all or none (the map's room: vr_brush_budget_mb).
     while (g.next < g.made.size())
     {
@@ -1918,6 +1919,7 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok)
         {
             g.log.made.pushBack(*b); // (the record's: geomodnet)
         }
+        createdAny = true;
         ++g.next;
         if (g.next < g.made.size() && (Sys_DoubleTime() - t0) * 1000.0 >= budgetMs)
         {
@@ -1925,6 +1927,14 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok)
             ++g.frames;
             return false;
         }
+    }
+    // Don't pile GroupBatch/brushes::show + syncHull onto the same tick if creating the final pieces already used the
+    // frame budget, and don't block the main thread waiting on the background postCarved hull job.
+    if (budgetMs < 1e9 && ((createdAny && (Sys_DoubleTime() - t0) * 1000.0 >= budgetMs) || !hull::carvedReady()))
+    {
+        g.ms += (Sys_DoubleTime() - t0) * 1000.0;
+        ++g.frames;
+        return false;
     }
     // All made, shown once each one's slot is written (geomodquest: their light laid out on the pool, their slots a
     // budget a frame; a second at 72 Hz at most, or a save's flush: now).

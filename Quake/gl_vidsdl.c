@@ -1120,11 +1120,10 @@ object (a name never bound can't take a label), the draw binding put back. At cr
 */
 void GL_LabelNewFramebuffer (GLuint fbo, const char *name)
 {
-	GLint prev = 0;
-	glGetIntegerv (GL_DRAW_FRAMEBUFFER_BINDING, &prev);
+	const GLuint prev = GL_BoundDrawFramebuffer ();
 	GL_BindFramebufferFunc (GL_DRAW_FRAMEBUFFER, fbo);
 	GL_ObjectLabelFunc (GL_FRAMEBUFFER, fbo, -1, name);
-	GL_BindFramebufferFunc (GL_DRAW_FRAMEBUFFER, (GLuint) prev);
+	GL_BindFramebufferFunc (GL_DRAW_FRAMEBUFFER, prev);
 	// QVR END
 }
 

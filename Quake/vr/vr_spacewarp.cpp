@@ -452,8 +452,11 @@ void eyePass(const EyeInputs& in)
     // Every texel written whatever the scene left on (spacewarp3): a stencil or scissor test still on from the eye's
     // draws (the runtime's depth image's stencil is never cleared: undefined after the invalidate) wrote only some of
     // the GPU's tiles; the rest kept depth 0, at the near plane, and the made-up frames tore black squares there.
-    const GLboolean stencilWas = glIsEnabled(GL_STENCIL_TEST);
-    const GLboolean scissorWas = glIsEnabled(GL_SCISSOR_TEST);
+    // Querying glIsEnabled every eye stalls NVIDIA's threaded driver, so only check/log when vr_debug_glstate is on;
+    // unconditionally disabling both keeps the tile-safety guarantee on every frame.
+    const bool      debugState = VR_DebugGLState() != 0;
+    const GLboolean stencilWas = debugState ? glIsEnabled(GL_STENCIL_TEST) : GL_FALSE;
+    const GLboolean scissorWas = debugState ? glIsEnabled(GL_SCISSOR_TEST) : GL_FALSE;
     if ((stencilWas || scissorWas) && !spacewarpState.toldLeft)
     {
         spacewarpState.toldLeft = true; // (once a session)

@@ -1589,6 +1589,8 @@ struct FrameLight
 {
     glm::vec3 pos;
     float     radius;
+    float     radius2;
+    float     invRadius;
     glm::vec3 color;
     glm::vec4 spot; // gpulight_t's (VR_SpotCone; w 0: a point light)
 };
@@ -1603,7 +1605,7 @@ jobs::Site lightSite{"particle light"}; // (its parallelFor: vr_jobs_sites)
 // reached one) from which lightParticles splits it between threads: combined (6800 lit, 21 lights, 91000 reaches)
 // splits, 0.3 ms off the main thread; explosions_storm (1400 lit, 13 lights, 800 reaches), particles_dense (5700,
 // 5, 100) and combat_48 (2400, 6, 200) stay on the caller (a split's start costs more than it saves there).
-constexpr za::SizeT splitLightWork = 65536;
+constexpr za::SizeT splitLightWork = 16384;
 double              lightMsSum     = 0.0; // lightParticles' time over the frames since the last report
 int                 lightFrames    = 0;
 long long           lightTraceSum  = 0; // ... and the traces it made
@@ -1760,31 +1762,30 @@ void lightmapOf(Particle& p, za::SizeT index, LightStats& st)
 }
 
 // DarkPlaces' falloff (vr_dlight_falloff; DarkPlacesAtten, vr_glsl.h).
-[[nodiscard]] float darkplacesAtten(float dist, float radius)
+[[nodiscard]] float darkplacesAtten(float dist, float invRadius)
 {
-    const float d = dist / za::max(radius, 1.f);
+    const float d = dist * invRadius;
     return za::clamp((1.f - d) * 2.f / (1.f + d * d), 0.f, 1.f);
 }
 
 // Retro lighting's levels (the models' own light's: vr_retrolight_model_steps a unit, a unit the lightmap's whole
 // range, twice Quake's full light) on a light `l` (1: Quake's full), the hue kept. No dither (one light a quad).
-[[nodiscard]] glm::vec3 retroLevels(const glm::vec3& l)
+[[nodiscard]] glm::vec3 retroLevels(const glm::vec3& l, float steps, float invSteps, bool sqrtSpacing)
 {
-    const float steps = za::clamp(vr_retrolight_model_steps.value, 0.f, 256.f);
-    const float m     = za::max(l.x, l.y, l.z) * 0.5f;
+    const float m = za::max(l.x, l.y, l.z) * 0.5f;
     if (steps <= 0.f || m <= 1e-5f)
     {
         return l;
     }
     // Even in brightness: the levels in the square root of the light (m^0.5, then back by squaring); else in the light
     // itself. (A square root and a product: two powf calls a particle were a quarter millisecond a frame in a fight.)
-    if (vr_retrolight_spacing.value != 0.f)
+    if (sqrtSpacing)
     {
-        const float q = za::max(za::floor(za::sqrt(m) * steps + 0.5f), 0.f) / steps;
+        const float q = za::max(za::floor(za::sqrt(m) * steps + 0.5f), 0.f) * invSteps;
         return l * (q * q / m);
     }
     const float q = za::floor(m * steps + 0.5f);
-    return l * (za::max(q, 0.f) / steps / m);
+    return l * (za::max(q, 0.f) * invSteps / m);
 }
 
 // What litLight needs of the frame.
@@ -1793,7 +1794,8 @@ struct LitFrame
     const float*      curve; // lighting::lightCurve of each lightmap value
     const FrameLight* lights;
     int               lightCount;
-    bool              darkplaces, retro;
+    bool              darkplaces, retro, retroSqrt;
+    float             retroSteps, invRetroSteps;
 };
 
 // A lit particle's light: its lightmap's (after the contrast, as the world's) and the dynamic lights added after it.
@@ -1805,14 +1807,14 @@ struct LitFrame
         const FrameLight& l  = lf.lights[k];
         const glm::vec3   to = p.org - l.pos;
         const float       d2 = glm::dot(to, to);
-        if (d2 >= l.radius * l.radius)
+        if (d2 >= l.radius2)
         {
             continue;
         }
         reached++;
         const float dist = za::sqrt(d2);
-        float add = lf.darkplaces ? darkplacesAtten(dist, l.radius) * 128.f : l.radius - dist; // (128: Quake's full)
-        if (l.spot.w != 0.f && dist > 1e-3f)                                                   // VR_SpotCone's
+        float add = lf.darkplaces ? darkplacesAtten(dist, l.invRadius) * 128.f : l.radius - dist; // (128: Quake's full)
+        if (l.spot.w != 0.f && dist > 1e-3f)                                                      // VR_SpotCone's
         {
             const float t = za::clamp(l.spot.w - glm::dot(glm::vec3{l.spot}, to) / dist, 0.f, 1.f);
             add *= 1.f - t * t * (3.f - 2.f * t);
@@ -1823,7 +1825,7 @@ struct LitFrame
         }
     }
     const glm::vec3 f = glm::clamp(c * (1.f / 128.f), glm::vec3{0.f}, glm::vec3{2.f});
-    return lf.retro ? retroLevels(f) : f;
+    return lf.retro ? retroLevels(f, lf.retroSteps, lf.invRetroSteps, lf.retroSqrt) : f;
 }
 
 // Every particle's light this frame (lightOf), and the dynamic lights that reach any.
@@ -1849,6 +1851,8 @@ void lightParticles()
             const glm::vec3 axis{l.spot[0], l.spot[1], l.spot[2]};
             frameLights[frameLightCount++] = {{l.pos[0], l.pos[1], l.pos[2]},
                                               l.radius,
+                                              l.radius * l.radius,
+                                              1.f / za::max(l.radius, 1.f),
                                               {l.color[0], l.color[1], l.color[2]},
                                               glm::dot(axis, axis) > 0.f ? glm::vec4{axis, l.spot[3]} : glm::vec4{0.f}};
         }
@@ -1863,8 +1867,16 @@ void lightParticles()
         lighting::lightCurve(k);
         curve[v] = k[0];
     }
-    const bool     retro = retrolight::on() && vr_retrolight_models.value != 0.f;
-    const LitFrame lf{curve, frameLights, frameLightCount, darkplaces, retro};
+    const bool     retro      = retrolight::on() && vr_retrolight_models.value != 0.f;
+    const float    retroSteps = retro ? za::clamp(vr_retrolight_model_steps.value, 0.f, 256.f) : 0.f;
+    const LitFrame lf{curve,
+                      frameLights,
+                      frameLightCount,
+                      darkplaces,
+                      retro,
+                      vr_retrolight_spacing.value != 0.f,
+                      retroSteps,
+                      retroSteps > 0.f ? 1.f / retroSteps : 0.f};
     // The lightmap's light in order on this thread: the traces share a budget and a cache, and R_LightPoint its globals
     // (and the model's data: never read on the pool's threads). With many particles and lights, the dynamic lights
     // after it on the game's threads (each writing only its own lightOf: the same results however it is split);
@@ -1909,7 +1921,7 @@ void lightParticles()
         za::Atomic<za::SizeT> reached{0};
         jobs::parallelFor(lightSite,
                           pool.size(),
-                          1024,
+                          512,
                           [&](za::SizeT begin, za::SizeT end)
         {
             za::SizeT n = 0;
