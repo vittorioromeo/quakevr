@@ -271,6 +271,10 @@ enum class Depth
 // contents: SV_PointContents reads the world's hull only). The same inputs give the same answer, so a body lying
 // still (AD's sepulcher: ~500 a tick, not on the ground, so not skipped by keepInWorld's resting test) is not asked
 // again. vr_prop_query_verify 1 asks anyway and compares; sv_perf_off 131072: always asked, as before.
+// The two middles in its axes (buried's: the box's and the drawn shape's) depend on its shape and frame alone, so a body
+// moving with the same ones (an awake body: a new origin and angles every frame) does not work them out again
+// (rigidtoss: a third of the asks a frame under a pile of gore landing, each the shape's key, the drawn centre's key,
+// hash and lookup, and the box's memo).
 struct BuriedMemo
 {
     ShapeKey        shape;
@@ -278,6 +282,8 @@ struct BuriedMemo
     const qmodel_t* world = nullptr;
     Depth           depth = Depth::Free;
     bool            valid = false;
+    glm::vec3       boxMiddle{0.f}, shapeMiddle{0.f}; // (in its axes, from its origin; valid with `valid`)
+    bool            hasShapeMiddle = false;           // (held::drawnCentre's answer)
 };
 
 struct FreePlace
@@ -307,13 +313,18 @@ mem::Cache<BuriedMemoCache> buriedMemos{"rigid buried memos",
 constexpr int    putBackStreak     = 8;
 constexpr double putBackStreakTime = 0.25;
 
-[[nodiscard]] Depth buried(edict_t* ent, bool rigid)
+// A rigid body's two middles in its axes (buried's): its box's, and its drawn shape's (false: it has none).
+[[nodiscard]] bool rigidMiddles(edict_t* ent, glm::vec3& box, glm::vec3& shape)
 {
-    if (!rigid)
-    {
-        const trace_t tr = SV_Move(ent->v.origin, ent->v.mins, ent->v.maxs, ent->v.origin, MOVE_NOMONSTERS, ent);
-        return tr.allsolid ? Depth::Buried : Depth::Free;
-    }
+    glm::vec3 lo, hi;
+    localBox(ent, lo, hi);
+    box = (lo + hi) * 0.5f;
+    return held::drawnCentre(ent, shape); // (the mean of its drawn corners, kept by model, pose and transform)
+}
+
+// How deep a rigid body is, from its middles (rigidMiddles) where it is now.
+[[nodiscard]] Depth rigidDepth(edict_t* ent, const glm::vec3& boxMiddle, const glm::vec3& shapeMiddle, bool hasShapeMiddle)
+{
     // Its box's middle, and its drawn shape's (the mean of its corners: inside its convex hull, the body Box3D keeps
     // out of the level). Buried with both in a wall, free with neither. The box's middle alone is often outside the
     // shape: a nailgun resting against the firing range's south wall had it in the wall, and was put back every frame
@@ -325,16 +336,25 @@ constexpr double putBackStreakTime = 0.25;
         vec3_t          c{at.x, at.y, at.z};
         return SV_PointContents(c) == CONTENTS_SOLID;
     };
-    glm::vec3 lo, hi;
-    localBox(ent, lo, hi);
-    const bool box = inSolid((lo + hi) * 0.5f);
-    glm::vec3  middle;
-    if (!held::drawnCentre(ent, middle)) // (the mean of its drawn corners, kept by model, pose and transform)
+    const bool box = inSolid(boxMiddle);
+    if (!hasShapeMiddle)
     {
         return box ? Depth::Buried : Depth::Free;
     }
-    const bool shape = inSolid(middle);
+    const bool shape = inSolid(shapeMiddle);
     return box && shape ? Depth::Buried : box || shape ? Depth::Partly : Depth::Free;
+}
+
+[[nodiscard]] Depth buried(edict_t* ent, bool rigid)
+{
+    if (!rigid)
+    {
+        const trace_t tr = SV_Move(ent->v.origin, ent->v.mins, ent->v.maxs, ent->v.origin, MOVE_NOMONSTERS, ent);
+        return tr.allsolid ? Depth::Buried : Depth::Free;
+    }
+    glm::vec3  box, shape;
+    const bool hasShape = rigidMiddles(ent, box, shape);
+    return rigidDepth(ent, box, shape, hasShape);
 }
 
 // buried(ent, true) through the place's memo (BuriedMemo).
@@ -356,14 +376,40 @@ constexpr double putBackStreakTime = 0.25;
         }
         return memo.depth;
     }
+    // Moved or turned with the same shape and frame (an awake body): the same middles, asked where it is now.
+    if (!memo.valid || memo.frame != ent->v.frame || !sameShapeKey(memo.shape, shape))
+    {
+        memo.hasShapeMiddle = rigidMiddles(ent, memo.boxMiddle, memo.shapeMiddle);
+    }
     memo.shape = shape;
     memo.world = sv.worldmodel;
     memo.frame = ent->v.frame;
     ZA_MEMCPY(memo.origin, ent->v.origin, sizeof(memo.origin));
     ZA_MEMCPY(memo.angles, ent->v.angles, sizeof(memo.angles));
-    memo.depth = buried(ent, true);
+    memo.depth = rigidDepth(ent, memo.boxMiddle, memo.shapeMiddle, memo.hasShapeMiddle);
     memo.valid = true;
+    if (vr_prop_query_verify.value && buried(ent, true) != memo.depth)
+    {
+        Sys_Error("rigid buried middles cache changed entity %d", NUM_FOR_EDICT(ent));
+    }
     return memo.depth;
+}
+
+[[nodiscard]] FreePlace& freePlaceOf(int num)
+{
+    if (num >= static_cast<int>(freePlaces.size()))
+    {
+        freePlaces.resize(static_cast<za::SizeT>(num) + 64);
+    }
+    return freePlaces[static_cast<za::SizeT>(num)];
+}
+
+// Resting where it was last found free: whether it is buried changes nothing (buried or not, it stays and its free
+// place is this one), so it is not asked (a trace every frame for every item). Box3D's bodies asleep (FL_ONGROUND, the
+// same origin every frame) are most of a settled pile.
+[[nodiscard]] bool restsWhereFree(const edict_t* ent, const FreePlace& place)
+{
+    return place.valid && (static_cast<int>(ent->v.flags) & FL_ONGROUND) && geom::vec(ent->v.origin) == place.origin;
 }
 
 void keepInWorld(edict_t* ent, bool rigid)
@@ -374,16 +420,9 @@ void keepInWorld(edict_t* ent, bool rigid)
         return;
     }
 
-    const int num = NUM_FOR_EDICT(ent);
-    if (num >= static_cast<int>(freePlaces.size()))
-    {
-        freePlaces.resize(static_cast<za::SizeT>(num) + 64);
-    }
-    FreePlace& place = freePlaces[num];
-
-    // Resting where it was last found free: whether it is buried changes nothing (buried or not, it
-    // stays and its free place is this one), so it is not asked (a trace every frame for every item).
-    if (place.valid && (static_cast<int>(ent->v.flags) & FL_ONGROUND) && geom::vec(ent->v.origin) == place.origin)
+    const int  num   = NUM_FOR_EDICT(ent);
+    FreePlace& place = freePlaceOf(num);
+    if (restsWhereFree(ent, place))
     {
         return;
     }
@@ -597,19 +636,45 @@ bool placeCommandRegistered = false; // (vr_rigid_place: registered on the first
 
 // SV_Physics_Toss, after the think. Items and rigid bodies are kept in the world first; a rigid body is then
 // Box3D's (nonzero: Quake's toss leaves it), and everything else goes on with Quake's toss (zero).
+namespace
+{
+// A rigid body's part of VR_RigidToss once it is kept in the world and its first contents are known.
+[[nodiscard]] int handRigidToBox3D(edict_t* ent)
+{
+    // Through a teleporter its path crosses (vr_portals.cpp): moved, turned and sped on as a teleport, which Box3D takes up.
+    VR_PortalToss(ent);
+
+    // Box3D moves it, with the others, at the frame's end (VR_PhysicsFrameEnd; its water transitions too).
+    return box3d::toss(ent) ? 1 : 0;
+}
+} // namespace
+
 extern "C" int VR_RigidToss(edict_t* ent)
 {
-    QVR_PROFILE("rigid bodies");
     if (!placeCommandRegistered) // a test command (no init hook of its own)
     {
         placeCommandRegistered = true;
         Cmd_AddCommand("vr_rigid_place", place_f);
     }
-    const FieldOffsets& f     = fields();
-    const bool          rigid = f.vr_rigid >= 0 && fieldFloat(ent, f.vr_rigid) != 0.f;
+    const FieldOffsets& f        = fields();
+    const bool          rigid    = f.vr_rigid >= 0 && fieldFloat(ent, f.vr_rigid) != 0.f;
+    const int           movetype = static_cast<int>(ent->v.movetype);
+    const bool          boxed    = rigid && (movetype == MOVETYPE_TOSS || movetype == MOVETYPE_BOUNCE); // (Box3D's)
     // (Not an explosion's chunk, vr_explosiondebris.cpp: a sphere at its origin that Box3D keeps out of the level; its
     // drawn centre and box asked every frame were the most of its cost.)
-    if (!(rigid && f.vr_xdebris >= 0 && fieldFloat(ent, f.vr_xdebris) > 0.f))
+    const bool xdebris = rigid && f.vr_xdebris >= 0 && fieldFloat(ent, f.vr_xdebris) > 0.f;
+
+    // A body of Box3D's asleep where it was last found free (keepInWorld: nothing to ask), its first contents known:
+    // only handed on, outside the profiler's scope (its begin and end were most of such a body's cost). Most of a
+    // settled pile of gore and debris (rigidtoss: 460 of 480 a tick on profiler3.sav's): the same steps as below.
+    const bool asleep = (static_cast<int>(ent->v.flags) & FL_ONGROUND) != 0; // (Box3D's write-back)
+    if (boxed && asleep && ent->v.watertype != 0.f && (xdebris || restsWhereFree(ent, freePlaceOf(NUM_FOR_EDICT(ent)))))
+    {
+        return handRigidToBox3D(ent);
+    }
+
+    QVR_PROFILE("rigid bodies");
+    if (!xdebris)
     {
         keepInWorld(ent, rigid);
     }
@@ -622,18 +687,12 @@ extern "C" int VR_RigidToss(edict_t* ent)
         ent->v.watertype = CONTENTS_EMPTY;
     }
 
-    const int movetype = static_cast<int>(ent->v.movetype);
-    if (!rigid || (movetype != MOVETYPE_TOSS && movetype != MOVETYPE_BOUNCE))
+    if (!boxed)
     {
         physics::predictWaterEntry(ent); // its splash, if it goes into water in this move
         return 0;
     }
-
-    // Through a teleporter its path crosses (vr_portals.cpp): moved, turned and sped on as a teleport, which Box3D takes up.
-    VR_PortalToss(ent);
-
-    // Box3D moves it, with the others, at the frame's end (VR_PhysicsFrameEnd; its water transitions too).
-    return box3d::toss(ent) ? 1 : 0;
+    return handRigidToBox3D(ent);
 }
 
 namespace qvr::physics
