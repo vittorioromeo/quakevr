@@ -1262,7 +1262,8 @@ static void R_AddBModelPassCalls (entity_t **ents, int count, textype_t texbegin
 		qmodel_t *model = e->model;
 		qboolean isworld = (e == &cl_entities[0]);
 		qboolean isstatic = PTR_IN_RANGE (e, cl_static_entities, cl_static_entities + MAX_STATIC_ENTITIES);
-		qboolean zfix = !isworld && !isstatic;
+		qboolean isdecal = isstatic && pass == BP_ALPHATEST; // QVR: Ironwail (Andrei Drexler, its issue 584): only a static entity's alpha-tested surfaces (decals) go without the push
+		qboolean zfix = !isworld && !isdecal; // QVR: was !isworld && !isstatic (Ironwail, issue 584)
 		int frame = isworld ? 0 : e->frame;
 		int numtex = model->texofs[texend] - model->texofs[texbegin];
 
