@@ -1190,6 +1190,11 @@ void VR_SysTest_Frame ()
 	{
 		qc::VR_AiHearTest_Start (33.0f);
 	}
+	// if(ask == 34) // a fixed set of noises beside the map's monsters, timed: who heard what (vr_aihear_test.cpp)
+	if (ask == 34.0f)
+	{
+		qc::VR_AiHearTest_Start (34.0f);
+	}
 	// if(ask == 23) // propbayonet: a bayonet gun held off its grip stabs in and sticks, never fires stuck (vr_propbayonet_test.cpp)
 	if (ask == 23.0f)
 	{
