@@ -169,7 +169,7 @@ void                    setFlag(edict_t* ent, int flag, bool on);
 [[nodiscard]] bool      isSolidProp(edict_t* ent);
 void                    localBox(edict_t* ent, qmodel_t* model, glm::vec3& lo, glm::vec3& hi);
 [[nodiscard]] float     waterDensity(edict_t* ent);
-[[nodiscard]] float     submerged(const glm::vec3& c, float lo, float hi);
+[[nodiscard]] float     submerged(const glm::vec3& c, float lo, float hi, int* outContents = nullptr);
 [[nodiscard]] bool      isWeaponLike(edict_t* ent);
 [[nodiscard]] bool      isGrenade(const qmodel_t* model);
 

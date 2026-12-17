@@ -3844,6 +3844,16 @@ float surfaceRise(const glm::vec3& p, int contents, const glm::vec3& eye)
     return (h00 * (1.f - fx) + h10 * fx) * (1.f - fy) + (h01 * (1.f - fx) + h11 * fx) * fy;
 }
 
+bool surfaceFlat()
+{
+    return mesh.framecount != r_framecount || gridPinCell <= 0.f || gridPinCount == 0;
+}
+
+float surfaceCell()
+{
+    return gridPinCell;
+}
+
 void releaseTargets()
 {
     for (Distances& d : distances)

@@ -305,18 +305,21 @@ Wet* addSaved(const entity_t* e, int num, What what, int hand)
 // bottom in the liquid under the bridge's brush, soaked for ever though never in it; his notes
 // e1m1_2026-11-16_00-59-25, e1m2_2026-11-16_01-02-28). The world's floors and the moving brush models
 // (worldtrace::world). Only over a liquid: the trace is for the few things there.
-void groundBox(glm::vec3& lo, const glm::vec3& hi)
+int groundBox(glm::vec3& lo, const glm::vec3& hi)
 {
     const glm::vec3 mid{0.5f * (lo.x + hi.x), 0.5f * (lo.y + hi.y), 0.5f * (lo.z + hi.z)};
-    if (liquidAt({mid.x, mid.y, lo.z + 1.f}) == 0)
+    const int       liq = liquidAt({mid.x, mid.y, lo.z + 1.f});
+    if (liq == 0)
     {
-        return;
+        return 0;
     }
     const trace_t tr = worldtrace::world(mid, {mid.x, mid.y, lo.z});
     if (!tr.startsolid && !tr.allsolid && tr.fraction < 1.f)
     {
         lo.z = za::min(worldtrace::endPos(tr).z, hi.z - 1.f);
+        return liquidAt({mid.x, mid.y, lo.z + 1.f});
     }
+    return liq;
 }
 
 // In a liquid at its box's bottom: soaked, the waterline found (the top's, or the surface between, to a unit).
@@ -394,16 +397,15 @@ void scan(float dt)
         {
             continue;
         }
-        groundBox(lo, hi);
-        Wet* w = find(&e);
+        const int botLiq = groundBox(lo, hi);
+        Wet*      w      = find(&e);
         if (!w)
         {
             w = addSaved(&e, i, What::Thing, -1);
         }
         if (!w)
         {
-            const glm::vec3 bottom{0.5f * (lo.x + hi.x), 0.5f * (lo.y + hi.y), lo.z + 1.f};
-            if (liquidAt(bottom) <= 0)
+            if (botLiq <= 0)
             {
                 continue; // dry and out of any liquid: nothing to look after
             }

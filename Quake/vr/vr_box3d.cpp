@@ -20,6 +20,7 @@
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_box3d.hpp"
+#include "vr_geomod_water.hpp"
 #include "vr_geomoddoors.hpp"
 #include "vr_held.hpp"
 #include "vr_jobs.hpp"
@@ -282,7 +283,7 @@ namespace
 
 // Whether (x, y, z) is in water, slime or lava (SV_PointContents' answer), the hull walked from `node`
 // (columnNode's, for a point of its column).
-[[nodiscard]] bool wetFrom(int node, float x, float y, float z)
+[[nodiscard]] int wetContentsFrom(int node, float x, float y, float z)
 {
     vec3_t p{x, y, z};
     int    contents = SV_HullPointContents(&sv.worldmodel->hulls[0], node, p); // (SV_PointContents' steps)
@@ -290,31 +291,62 @@ namespace
     {
         contents = worldtrace::liquidKind(contents); // (a current: water)
     }
-    return worldtrace::isLiquid(VR_LiquidContents(sv.worldmodel, p, contents));
+    return VR_LiquidContents(sv.worldmodel, p, contents);
+}
+
+[[nodiscard]] bool wetFrom(int node, float x, float y, float z)
+{
+    return worldtrace::isLiquid(wetContentsFrom(node, x, y, z));
 }
 } // namespace
 
 // The part of the column from `lo` to `hi` (z) at `c` under water (0 to 1), by the BSP's liquid leaves. Every point
 // it tries is on one column: the hull's walk down to that column's node is done once (MG3.md M3-28: a body's
 // 2 to 15 point tests each step, 0.26 ms a frame of secret2's fight).
-[[nodiscard]] float submerged(const glm::vec3& c, float lo, float hi)
+[[nodiscard]] float submerged(const glm::vec3& c, float lo, float hi, int* outContents)
 {
-    const int node  = columnNode(c.x, c.y, za::min(lo, c.z), za::max(hi, c.z));
-    float     under = lo;
-    if (!wetFrom(node, c.x, c.y, lo))
+    const float zmin = za::min(lo, c.z);
+    const float zmax = za::max(hi, c.z);
+    const int   node = columnNode(c.x, c.y, zmin, zmax);
+    // Single-leaf column clear of carved flood cells: no per-point walk or binary search needed.
+    if (node < 0 && !geomodwater::mayAffectColumn(c.x, c.y, zmin, zmax))
     {
-        if (!wetFrom(node, c.x, c.y, c.z))
+        if (!worldtrace::isLiquid(node))
+        {
+            return 0.f;
+        }
+        const int liq = wetContentsFrom(node, c.x, c.y, c.z);
+        if (!worldtrace::isLiquid(liq))
+        {
+            return 0.f;
+        }
+        if (outContents)
+        {
+            *outContents = liq;
+        }
+        return 1.f;
+    }
+    float under = lo;
+    int   liq   = wetContentsFrom(node, c.x, c.y, lo);
+    if (!worldtrace::isLiquid(liq))
+    {
+        liq = wetContentsFrom(node, c.x, c.y, c.z);
+        if (!worldtrace::isLiquid(liq))
         {
             return 0.f;
         }
         under = c.z; // the bottom in a floor
+    }
+    if (outContents)
+    {
+        *outContents = liq;
     }
     if (wetFrom(node, c.x, c.y, hi))
     {
         return 1.f;
     }
     float above = hi;
-    for (int i = 0; i < 12; i++)
+    for (int i = 0; i < 7; i++)
     {
         const float mid                                = (under + above) * 0.5f;
         (wetFrom(node, c.x, c.y, mid) ? under : above) = mid;

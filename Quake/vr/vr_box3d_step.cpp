@@ -705,14 +705,16 @@ namespace
 {
     const b3AABB    box = b3Body_ComputeAABB(body);
     const float     lo = box.lowerBound.z * world->m2u, hi = box.upperBound.z * world->m2u;
-    const glm::vec3 com  = world->toU(b3Body_GetWorldCenter(body));
-    const float     part = submerged(com, lo, hi);
+    const glm::vec3 com      = world->toU(b3Body_GetWorldCenter(body));
+    int             contents = CONTENTS_EMPTY;
+    const float     part     = submerged(com, lo, hi, &contents);
     if (part <= 0.f)
     {
         return 0.f;
     }
     float lift = 0.f, drag = 0.f;
-    if (!liquidFeel(worldtrace::serverLiquidContents(glm::vec3{com.x, com.y, lo + 1.f}), lift, drag) &&
+    if (!liquidFeel(contents, lift, drag) &&
+        !liquidFeel(worldtrace::serverLiquidContents(glm::vec3{com.x, com.y, lo + 1.f}), lift, drag) &&
         !liquidFeel(worldtrace::serverLiquidContents(com), lift, drag))
     {
         return 0.f;
@@ -751,12 +753,16 @@ void ragdollsInLiquids(float dt)
         {
             continue;
         }
-        const float own = ownFloat(EDICT_NUM(r.num));
+        float own = -1.f;
         for (int b = 0; b < r.count; b++)
         {
             const b3BodyId body = r.body[static_cast<za::SizeT>(b)];
             if (!partCut(r, b) && b3Body_IsValid(body) && b3Body_IsAwake(body))
             {
+                if (own < 0.f)
+                {
+                    own = ownFloat(EDICT_NUM(r.num));
+                }
                 r.lift[static_cast<za::SizeT>(b)] = bodyInLiquid(body, own * (torsoPart(*r.rig, b) ? 1.15f : 0.9f), g, dt);
             }
         }

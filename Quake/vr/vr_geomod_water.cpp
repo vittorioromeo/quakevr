@@ -2891,7 +2891,7 @@ namespace
     {
         hit = &own->second;
     }
-    else
+    else if (c == CONTENTS_SOLID)
     {
         // A neighbour's (the part of a cell at the crater's wall whose middle is in the rock): solid as compiled.
         for (int n = 0; n < 6 && !hit; ++n)
@@ -2921,6 +2921,27 @@ namespace
 int contents(const float* p, int c)
 {
     return contentsImpl(p, c, false);
+}
+
+bool mayAffectColumn(float x, float y, float zlo, float zhi)
+{
+    if (!state.cells.empty())
+    {
+        if (x >= state.lo.x - cell && x <= state.hi.x + cell && y >= state.lo.y - cell && y <= state.hi.y + cell &&
+            zhi >= state.lo.z - cell && zlo <= state.hi.z + cell)
+        {
+            return true;
+        }
+    }
+    if (!state.promotedPool.empty())
+    {
+        if (x >= state.promoLo.x && x <= state.promoHi.x && y >= state.promoLo.y && y <= state.promoHi.y &&
+            zhi >= state.promoLo.z && zlo <= state.promoHi.z)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 int settledContents(const float* p, int c)
