@@ -2303,6 +2303,9 @@ void lyingTest()
     bool               same  = true;
     za::SizeT          verts = 0;
     za::SizeT worked[2]      = {0, 0}; // the crossings' rises worked out (the caches' entries), the last time each way
+    // Lookups of a crossing kept for another height or liquid within its half unit (this thread alone, every time): 0
+    // means the vertices are those of the cache before wavecache too (it gave the first one's rise for its key).
+    za::SizeT others = 0;
     for (int t = 0; t < times * 2; t++)
     {
         const int way = (t & 1) ^ ((t >> 1) & 1); // 0 1 1 0 0 1 1 0 ...
@@ -2322,6 +2325,7 @@ void lyingTest()
         for (const LyingLane& l : lyingScratch.lanes)
         {
             worked[way] += l.rises.frame == r_framecount ? l.rises.count : 0;
+            others += way == 0 && l.rises.frame == r_framecount ? l.rises.others : 0;
         }
     }
     splitMode = Split::Auto;
@@ -2330,7 +2334,7 @@ void lyingTest()
     za::quickSort(ms[1].begin(), ms[1].end());
     Con_Printf(
         "vr_particle_lying_test: %d lying, %d vertices, liquids %s, %d workers; this thread %.3f ms, threads %.3f "
-        "ms (medians of %d); rises worked out %d, %d; hash %016llx %s\n",
+        "ms (medians of %d); rises worked out %d, %d; other heights %d; hash %016llx %s\n",
         static_cast<int>(lying.size()),
         static_cast<int>(verts),
         water::surfaceFlat() ? "flat" : "waved",
@@ -2340,6 +2344,7 @@ void lyingTest()
         times,
         static_cast<int>(worked[0]),
         static_cast<int>(worked[1]),
+        static_cast<int>(others),
         static_cast<unsigned long long>(first),
         same ? "the same every time" : "DIFFERS");
     testkit::Tally tally;

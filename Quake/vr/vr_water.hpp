@@ -198,8 +198,9 @@ struct RiseCache
     };
     za::Vector<Slot> slots;
     za::SizeT        count{0}; // this view's
-    unsigned         stamp{0};
-    int              frame{-1}; // r_framecount of the view it holds (-1: none; set it to forget the view's)
+    za::SizeT others{0};       // this view's lookups of a crossing kept for another height or liquid (in its half unit)
+    unsigned  stamp{0};
+    int       frame{-1}; // r_framecount of the view it holds (-1: none; set it to forget the view's)
     // The last lookup's cell (its four crossings' rises): a particle's grid asks the same one for vertex after vertex.
     long long lastX{0}, lastY{0};
     float     lastZ{0.f};

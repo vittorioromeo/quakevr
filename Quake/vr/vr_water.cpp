@@ -3932,8 +3932,9 @@ void growRises(RiseCache& c)
 {
     if (c.frame != r_framecount)
     {
-        c.frame = r_framecount;
-        c.count = 0;
+        c.frame  = r_framecount;
+        c.count  = 0;
+        c.others = 0;
         if (++c.stamp == 0) // wrapped (after years of views): every slot emptied once
         {
             za::fill(c.slots, RiseCache::Slot{});
@@ -3950,9 +3951,13 @@ void growRises(RiseCache& c)
     for (; c.slots[i].stamp == c.stamp; i = (i + 1) & mask)
     {
         const RiseCache::Slot& s = c.slots[i];
-        if (s.key == key && s.z == z && s.kind == kind)
+        if (s.key == key)
         {
-            return s.rise;
+            if (s.z == z && s.kind == kind)
+            {
+                return s.rise;
+            }
+            c.others++; // (before wavecache this one's rise: vr_particle_lying_test)
         }
     }
     RiseCache::Slot& slot = c.slots[i];
