@@ -90,6 +90,9 @@
 #include "vr_particles_internal.hpp"
 #include "vr_dynamite_fx.hpp"
 #include "Zancle/Algorithm/Erase.hpp"
+#include "Zancle/Algorithm/Sort.hpp"
+#include "vr_testkit.hpp"
+#include "vr_client_metrics.hpp"
 #include "vr_api_core.h"
 #include "vr_api_proto.h"
 #include "vr_api_client.h"
@@ -429,6 +432,17 @@ struct Plink
 };
 za::Vector<Plink> plinks;
 
+// The drops' rises (run, this thread): water::surfaceRise's cache of the liquid grid's crossings, this view's.
+struct DropScratch
+{
+    water::RiseCache rises;
+    auto             members()
+    {
+        return qvr::mem::list(rises);
+    }
+};
+mem::Scratch<DropScratch> dropScratch{"particles"};
+
 // The particles on the game's threads (simulate, fillInstances): each chunk writes only its own particles and instance
 // records (fixed slots), anything shared (the liquids' rise cache, the rings, the compaction, the bounds) after it on this
 // thread in the pool's order: the same results bit for bit whatever the threads (vr_particle_jobs_test). Split from
@@ -580,7 +594,7 @@ void simulate(float dt)
             // A drop falling to its liquid: the surface where it is, raised or sunk by the waves and ripples (close to it).
             if (p.liquid && !p.flat && p.vel.z < 0.f && p.org.z < p.floor + 48.f)
             {
-                p.rise = water::surfaceRise({p.org.x, p.org.y, p.floor + 0.5f}, p.liquid, eye);
+                p.rise = water::surfaceRise({p.org.x, p.org.y, p.floor + 0.5f}, p.liquid, eye, dropScratch.rises);
             }
             // A drop going back into its liquid: a little ring where it went in (added after the loop).
             if (p.plink && p.org.z < p.floor + p.rise && p.vel.z < 0.f && p.die >= cl.time && plinks.size() < 48)
@@ -1382,14 +1396,26 @@ za::SizeT lyingCount = 0; // this view's (lyingVertices only grows: no vertex co
 namespace
 {
 
-// A particle's grid over the liquid, laid one at a time (the main thread).
+// What one thread at a time lays with (buildLying: the main thread alone, or one lane of its parallelFor): a particle's
+// grid over the liquid, and the rises at the liquid grid's crossings this view (water::surfaceRise's cache: kept for
+// the lane's next chunks, and the view's other eye starts afresh).
+struct LyingLane
+{
+    za::Vector<gfx::Vertex> grid;
+    water::RiseCache        rises;
+};
+[[nodiscard]] za::SizeT heldBytes(const LyingLane& l) // (vr_mem.hpp)
+{
+    return mem::heldBytes(l.grid) + heldBytes(l.rises);
+}
+
 struct LyingScratch
 {
-    za::Vector<gfx::Vertex>             grid;
+    za::Vector<LyingLane>               lanes; // [0] the main thread's when alone
     za::Vector<za::Vector<gfx::Vertex>> chunks;
     auto                                members()
     {
-        return qvr::mem::list(grid, chunks);
+        return qvr::mem::list(lanes, chunks);
     }
 };
 mem::Scratch<LyingScratch> lyingScratch{"particles"};
@@ -1407,7 +1433,7 @@ void lieOnLiquid(const Particle&          p,
                  float                    eyeDistance,
                  za::Vector<gfx::Vertex>& outVerts,
                  za::SizeT&               outCount,
-                 za::Vector<gfx::Vertex>& grid)
+                 LyingLane&               lane)
 {
     // (at least a unit: the grid's triangles are a little off the bilinear surface worked out here)
     const float lift = za::max(p.org.z - p.floor, 1.f);
@@ -1440,9 +1466,10 @@ void lieOnLiquid(const Particle&          p,
         outCount              = end;
         return;
     }
-    const float step = za::max(10.f, waveCell * 0.75f);
-    const int   cap  = eyeDistance > 512.f ? 4 : 8;
-    const int   n    = za::clamp(static_cast<int>(za::ceil(1.5f * p.scale / step)), 1, cap);
+    const float              step = za::max(10.f, waveCell * 0.75f);
+    const int                cap  = eyeDistance > 512.f ? 4 : 8;
+    const int                n    = za::clamp(static_cast<int>(za::ceil(1.5f * p.scale / step)), 1, cap);
+    za::Vector<gfx::Vertex>& grid = lane.grid;
     grid.resize(static_cast<za::SizeT>((n + 1) * (n + 1)));
     for (int j = 0; j <= n; j++)
     {
@@ -1450,7 +1477,7 @@ void lieOnLiquid(const Particle&          p,
         {
             const float fu = static_cast<float>(i) / n, fr = static_cast<float>(j) / n;
             glm::vec3   pos = p.org + u * (2.f * fu - 1.f) + r * (2.f * fr - 1.f);
-            pos.z           = p.floor + lift + water::surfaceRise({pos.x, pos.y, p.floor}, p.liquid, eye);
+            pos.z           = p.floor + lift + water::surfaceRise({pos.x, pos.y, p.floor}, p.liquid, eye, lane.rises);
             grid[static_cast<za::SizeT>(j * (n + 1) + i)] =
                 {pos, {uv.x + (uv.z - uv.x) * fu, uv.y + (uv.w - uv.y) * fr}, color, 0.f};
         }
@@ -2123,7 +2150,7 @@ void buildLying()
     const bool  flat            = water::surfaceFlat();
     const float waveCell        = water::surfaceCell();
     const auto  buildRange =
-        [&](za::SizeT begin, za::SizeT end, za::Vector<gfx::Vertex>& outVerts, za::SizeT& outCount, za::Vector<gfx::Vertex>& grid)
+        [&](za::SizeT begin, za::SizeT end, za::Vector<gfx::Vertex>& outVerts, za::SizeT& outCount, LyingLane& lane)
     {
         for (za::SizeT li = begin; li < end; ++li)
         {
@@ -2173,39 +2200,59 @@ void buildLying()
             }
             const float     a     = za::min(p.color.a, 1.f);
             const glm::vec4 color = glm::vec4{glm::vec3{p.color} * lightOf[i] * a, p.additive ? 0.f : a} * nearFade;
-            lieOnLiquid(p, r, u, cellUv[p.cell], color, eye, flat, waveCell, eyeDistance, outVerts, outCount, grid);
+            lieOnLiquid(p, r, u, cellUv[p.cell], color, eye, flat, waveCell, eyeDistance, outVerts, outCount, lane);
         }
     };
     constexpr za::SizeT chunkStep = 16;
-    // (box3dpre2) On the threads only while the liquids are flat: off them lieOnLiquid asks water::surfaceRise, whose
-    // cache of the grid's crossings (vr_water.cpp gridRise) is one table a view, filled and grown as it is asked. Two
-    // threads growing it freed its first 16 KB twice (the heap's free list then held another owner's bytes: the access
-    // violation in mi_malloc under VR_GeomodBoxesBind) or left it full, so a probe never ended (the game hung in
-    // gridRise): the blast reproduction, a run in five. With waves this thread alone, as before 34a4f4ba78.
-    if (lying.size() < chunkStep * 2 || jobs::workers() <= 0 || !flat)
+    const bool          split     = splitMode == Split::Always || splitMode == Split::AlwaysSmall ||
+                                    (splitMode == Split::Auto && lying.size() >= chunkStep * 2);
+    if (!split || jobs::workers() <= 0)
     {
-        buildRange(0, lying.size(), lyingVertices, lyingCount, lyingScratch.grid);
+        if (lyingScratch.lanes.empty())
+        {
+            lyingScratch.lanes.resize(1);
+        }
+        buildRange(0, lying.size(), lyingVertices, lyingCount, lyingScratch.lanes[0]);
         return;
     }
+    // On the threads, waves or not: a lane a thread at a time, each with its own grid and cache of the liquid's rises
+    // (LyingLane; before wavecache one table for all, filled and grown as asked from every thread: its first 16 KB
+    // freed twice or left full, a probe never ending: box3dpre2). Each lane takes the next chunk of 16 until none is
+    // left (the ones that start late find them gone), its cache kept for its next chunks (neighbours in the pool share
+    // crossings). A rise kept is what working it out again gives (its exact lookup: RiseCache), so the vertices are the
+    // same bit for bit whichever lane laid a chunk, and the same as this thread alone (vr_particle_lying_test).
     const za::SizeT numChunks = (lying.size() + chunkStep - 1) / chunkStep;
     if (lyingScratch.chunks.size() < numChunks)
     {
         lyingScratch.chunks.resize(numChunks);
     }
-    za::Vector<za::SizeT> counts(numChunks, 0);
-    jobs::parallelFor(instanceSite,
-                      numChunks,
-                      1,
-                      [&](za::SizeT c0, za::SizeT c1)
+    // A lane for every 4 chunks at most: a lane's cache starts cold, so many of few chunks would work out the shared
+    // crossings again in each (the blast reproduction: 2-3 times this thread's alone with a lane a chunk).
+    constexpr za::SizeT chunksPerLane = 4;
+    const za::SizeT     numLanes      = za::clamp((numChunks + chunksPerLane - 1) / chunksPerLane,
+                                                  za::SizeT{1},
+                                                  static_cast<za::SizeT>(jobs::workers()) + 1);
+    if (lyingScratch.lanes.size() < numLanes)
     {
-        za::Vector<gfx::Vertex> localGrid;
-        for (za::SizeT c = c0; c < c1; ++c)
+        lyingScratch.lanes.resize(numLanes);
+    }
+    za::Vector<za::SizeT> counts(numChunks, 0);
+    za::Atomic<za::SizeT> nextChunk{0};
+    jobs::parallelFor(instanceSite,
+                      numLanes,
+                      1,
+                      [&](za::SizeT l0, za::SizeT l1)
+    {
+        for (za::SizeT l = l0; l < l1; ++l)
         {
-            const za::SizeT b = c * chunkStep;
-            const za::SizeT e = za::min(b + chunkStep, lying.size());
-            za::SizeT       n = 0;
-            buildRange(b, e, lyingScratch.chunks[c], n, localGrid);
-            counts[c] = n;
+            for (za::SizeT c = nextChunk.fetchAddRelaxed(1); c < numChunks; c = nextChunk.fetchAddRelaxed(1))
+            {
+                const za::SizeT b = c * chunkStep;
+                const za::SizeT e = za::min(b + chunkStep, lying.size());
+                za::SizeT       n = 0;
+                buildRange(b, e, lyingScratch.chunks[c], n, lyingScratch.lanes[l]);
+                counts[c] = n;
+            }
         }
     });
     za::SizeT total = 0;
@@ -2227,6 +2274,92 @@ void buildLying()
         }
     }
     lyingCount = total;
+}
+
+// vr_particle_lying_test [times]: the next view's lying particles (buildLying, in that view: its camera, frustum and
+// waves) laid `times` times on this thread alone and on the game's threads (8; always split, however few), the two ways
+// interleaved (ABBA), each from cold caches of the liquid's rises (as a view starts): their vertices' hash must be the
+// same each way and every time. Prints each way's median time, the lying particles, the vertices and whether the
+// liquids are waved in that view, then `vr_particle_lying_test: 1 passed, 0 failed` (or `0 passed, 1 failed`).
+struct LyingTestAsk
+{
+    int times{0}; // asked of the next view with particles (the main thread)
+};
+mem::ClientMetrics<LyingTestAsk> lyingTestAsk;
+
+void lyingTest()
+{
+    const int times         = lyingTestAsk.times;
+    lyingTestAsk.times      = 0;
+    const auto hashVertices = []
+    {
+        za::U64                    h = 1469598103934665603ull;
+        const unsigned char* const b = reinterpret_cast<const unsigned char*>(lyingVertices.data());
+        for (za::SizeT k = 0; k < lyingCount * sizeof(gfx::Vertex); k++)
+        {
+            h = (h ^ b[k]) * 1099511628211ull;
+        }
+        return h;
+    };
+    za::Vector<double> ms[2];
+    za::U64            first = 0;
+    bool               same  = true;
+    za::SizeT          verts = 0;
+    za::SizeT worked[2]      = {0, 0}; // the crossings' rises worked out (the caches' entries), the last time each way
+    // Lookups of a crossing kept for another height or liquid within its half unit (this thread alone, every time): 0
+    // means the vertices are those of the cache before wavecache too (it gave the first one's rise for its key).
+    za::SizeT others = 0;
+    for (int t = 0; t < times * 2; t++)
+    {
+        const int way = (t & 1) ^ ((t >> 1) & 1); // 0 1 1 0 0 1 1 0 ...
+        splitMode     = way == 0 ? Split::Never : Split::Always;
+        for (LyingLane& l : lyingScratch.lanes)
+        {
+            l.rises.frame = -1; // (cold: as a view starts)
+        }
+        const za::I64 t0 = za::Clock::nowNanoseconds();
+        buildLying();
+        ms[way].pushBack(static_cast<double>(za::Clock::nowNanoseconds() - t0) * 1e-6);
+        const za::U64 h = hashVertices();
+        first           = t == 0 ? h : first;
+        same            = same && h == first;
+        verts           = lyingCount;
+        worked[way]     = 0;
+        for (const LyingLane& l : lyingScratch.lanes)
+        {
+            worked[way] += l.rises.frame == r_framecount ? l.rises.count : 0;
+            others += way == 0 && l.rises.frame == r_framecount ? l.rises.others : 0;
+        }
+    }
+    splitMode = Split::Auto;
+    buildLying(); // (this view's, as usual)
+    za::quickSort(ms[0].begin(), ms[0].end());
+    za::quickSort(ms[1].begin(), ms[1].end());
+    Con_Printf(
+        "vr_particle_lying_test: %d lying, %d vertices, liquids %s, %d workers; this thread %.3f ms, threads %.3f "
+        "ms (medians of %d); rises worked out %d, %d; other heights %d; hash %016llx %s\n",
+        static_cast<int>(lying.size()),
+        static_cast<int>(verts),
+        water::surfaceFlat() ? "flat" : "waved",
+        jobs::workers(),
+        ms[0].empty() ? 0.0 : ms[0][ms[0].size() / 2],
+        ms[1].empty() ? 0.0 : ms[1][ms[1].size() / 2],
+        times,
+        static_cast<int>(worked[0]),
+        static_cast<int>(worked[1]),
+        static_cast<int>(others),
+        static_cast<unsigned long long>(first),
+        same ? "the same every time" : "DIFFERS");
+    testkit::Tally tally;
+    tally.check(!lying.empty(), "vr_particle_lying_test", "no lying particles in this view");
+    tally.check(same, "vr_particle_lying_test", "the vertices differ between the ways or the times");
+    tally.verdict("vr_particle_lying_test");
+}
+
+void lyingTest_f()
+{
+    lyingTestAsk.times = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 1, 500) : 8;
+    Con_Printf("vr_particle_lying_test: %d times each way in the next view with particles\n", lyingTestAsk.times);
 }
 
 // vr_particle_jobs_test: the particle passes on the game's threads against this thread alone (archive/ROUND24.md, "Particles on
@@ -2604,6 +2737,10 @@ SceneDraw prepareScene()
         {
             QVR_PROFILE("particle lying");
             buildLying();
+        }
+        if (lyingTestAsk.times > 0)
+        {
+            lyingTest(); // (vr_particle_lying_test)
         }
         if (instanceCount > 0)
         {

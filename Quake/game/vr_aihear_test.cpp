@@ -1,4 +1,4 @@
-// vr_aihear_test.cpp -- vr_systems_test 31 and 32 (aihear: his VR notes e1m1_2026-11-30_17-16-45 and 17-17-15: "some
+// vr_aihear_test.cpp -- vr_systems_test 31-34 (aihear: his VR notes e1m1_2026-11-30_17-16-45 and 17-17-15: "some
 // enemies ... do not react to gunfire when there is gunfire in the same room they are in"; enemies should "see one of
 // their allies getting hit or being alerted" and be alerted by those cues). docs/vr-port/STEALTH.md, "Noise" and
 // "Hostile and Alert propagation".
@@ -26,6 +26,13 @@
 //   shares and the ones that came to look. Each monster's first reaction (Hostile, Alert or killed) is printed, the
 //   totals by class. Checks: the ones in the room or near round a corner react; of the far or separated ones (far, behind
 //   a shut door, through solid walls; not in ambush) at most fightFarMax do. Verdict "aihear_fight: N passed, M failed".
+//   34 (aihear_noisebench, any map with monsters: e1m1, profiler3.sav; stealthnoise, ROUND28): a fixed set of noises
+//   (gun and step from you put there, prop and blast from the world; three rounds) beside the map's first benchMonsters
+//   monsters, each noise's think (VR_Stealth_NoiseThink) run at once and timed. Per noise a digest of every edict's
+//   heard marks, stealth state, alert point and power and enemy, how many changed and its ms; at the end the digest of
+//   them all and the times (mean, median, p99, max). The digests are the behaviour: the same between two builds (the
+//   same game state) means the same monsters heard the same noises the same way. Verdict "aihear_noisebench: N passed,
+//   M failed" (1 passed when some monster heard something).
 // All run over frames (VR_AiHearTest_Frame, from VR_SysTest_Frame); every wait is a counted number of frames the AI
 // needs (its noise and share thinks, FoundTarget's 0.1-0.3 s); a case's give-up is a FAIL "timed out".
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
@@ -39,6 +46,8 @@
 #include "console.h"
 #include "cmd.h"
 #include "cvar.h"
+#include "Zancle/Base/BitCast.hpp"
+#include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -600,6 +609,182 @@ void fightFrame ()
 		fightFinish ();
 }
 
+// ---- 34: a fixed set of noises, timed, with who heard what ----------------------------------------------------------
+
+} // namespace
+namespace qc
+{
+void VR_Stealth_SnprofPrint ();
+} // namespace qc
+namespace
+{
+constexpr int benchMonsters = 96; // monsters a round's noises are made beside (the first ones in edict order)
+constexpr int benchRounds = 3; // rounds over them (each noise's kind and side turned by the round)
+constexpr float benchAside = 160.0f; // units: a noise this far beside its monster (short of a wall)
+
+struct NoiseBench
+{
+	int monsters[benchMonsters] = {};
+	int monsterCount = 0;
+	za::U32 stateOf[maxEdicts] = {};
+	double ms[benchMonsters * benchRounds] = {};
+};
+NoiseBench nb_;
+
+za::U32 fnvAdd (za::U32 h, float f)
+{
+	const za::U32 bits = ZA_BIT_CAST (za::U32, f);
+	for (int k = 0; k < 4; k++)
+	{
+		h ^= (bits >> (k * 8)) & 0xffu;
+		h *= 16777619u;
+	}
+	return h;
+}
+
+// what a monster heard and how it took it: the noise's marks, its stealth state, its enemy
+za::U32 heardState (int i)
+{
+	QCPP_VM ();
+	const Ent e = edict (i);
+	za::U32 h = 2166136261u;
+	if (EDICT_NUM (i)->free)
+		return h;
+	h = fnvAdd (h, e->stl_heard);
+	h = fnvAdd (h, e->stl_heard_kind);
+	h = fnvAdd (h, (float)e->stl_heard_src.ofs ());
+	h = fnvAdd (h, e->stl_state);
+	h = fnvAdd (h, e->stl_phase);
+	h = fnvAdd (h, e->stl_point.x);
+	h = fnvAdd (h, e->stl_point.y);
+	h = fnvAdd (h, e->stl_point.z);
+	h = fnvAdd (h, e->stl_via);
+	h = fnvAdd (h, e->stl_alert_power);
+	h = fnvAdd (h, e->stl_alert_kind);
+	h = fnvAdd (h, e->stl_lost_at.x);
+	h = fnvAdd (h, e->stl_lost_at.y);
+	h = fnvAdd (h, e->stl_lost_at.z);
+	h = fnvAdd (h, (float)e->enemy.ofs ());
+	return h;
+}
+
+void noiseBench ()
+{
+	QCPP_VM ();
+	nb_ = NoiseBench {};
+	const Ent p = edict (1);
+	const float flags0 = p->flags;
+	const glm::vec3 home = p->origin;
+	p.set (&qfields::flags, (float)(((int)flags0 | flGod) & ~flNotarget));
+	for (int i = 2; i < qcvm->num_edicts && i < maxEdicts && nb_.monsterCount < benchMonsters; i++)
+		if (liveMonster (i))
+			nb_.monsters[nb_.monsterCount++] = i;
+	for (int i = 1; i < qcvm->num_edicts && i < maxEdicts; i++)
+		nb_.stateOf[i] = heardState (i);
+	const float kinds[4] = {G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->TRUE_, G->VR_ATT_DAGGER_, G->AID_LAVA_NAILS_};
+	const char* const kindNames[4] = {"gun", "step", "prop", "blast"};
+	const float ranges[4] = {1100.0f * Cvar_VariableValue ("vr_stealth_noise_guns"),
+	                         Cvar_VariableValue ("vr_stealth_noise_run"),
+	                         Cvar_VariableValue ("vr_stealth_noise_props"),
+	                         960.0f * Cvar_VariableValue ("vr_stealth_noise_blasts")};
+	Con_Printf ("aihear_noisebench: %d monsters, %d rounds; ranges gun %.0f step %.0f prop %.0f blast %.0f\n",
+	            nb_.monsterCount,
+	            benchRounds,
+	            ranges[0],
+	            ranges[1],
+	            ranges[2],
+	            ranges[3]);
+	za::U32 all = 2166136261u;
+	int n = 0, heardAll = 0;
+	for (int r = 0; r < benchRounds; r++)
+		for (int k = 0; k < nb_.monsterCount; k++)
+		{
+			const int mi = nb_.monsters[k];
+			const Ent m = edict (mi);
+			if (EDICT_NUM (mi)->free)
+				continue;
+			const int kind = (k + r) % 4;
+			const float yaw = (float)(k * 37 + r * 90) * (3.14159265f / 180.0f);
+			const glm::vec3 dir (ZA_MATH_COSF (yaw), ZA_MATH_SINF (yaw), 0.0f);
+			const glm::vec3 from = m->origin + glm::vec3 (0.0f, 0.0f, 8.0f);
+			bi::traceline (from, from + dir * benchAside, 1.0f, m);
+			const glm::vec3 at = G->trace_endpos - dir * (16.0f * G->trace_fraction);
+			const bool own = kind < 2;
+			if (own)
+			{
+				bi::setorigin (Ent (p.ofs ()), at);
+				p.set (&qfields::velocity, glm::vec3 (0.0f));
+			}
+			const Ent src = own ? Ent (p.ofs ()) : G->world;
+			// (as VR_Stealth_Noise: the noise's entity, its think run now)
+			const Ent ev = bi::spawn ();
+			ev.set (&qfields::classname, Str::engine ("stl_noise"));
+			bi::setorigin (ev, at);
+			ev.set (&qfields::owner, src);
+			ev.set (&qfields::dmg, ranges[kind]);
+			ev.set (&qfields::cnt, kinds[kind]);
+			const Ent was = G->self;
+			G->self = ev;
+			const za::I64 t0 = za::Clock::nowNanoseconds ();
+			qc::VR_Stealth_NoiseThink ();
+			const double ms = (double)(za::Clock::nowNanoseconds () - t0) / 1e6;
+			G->self = was;
+			nb_.ms[n] = ms;
+			int heard = 0;
+			za::U32 h = 2166136261u;
+			for (int i = 2; i < qcvm->num_edicts && i < maxEdicts; i++)
+			{
+				const za::U32 s = heardState (i);
+				heard += s != nb_.stateOf[i];
+				nb_.stateOf[i] = s;
+				h = (h ^ s) * 16777619u;
+			}
+			all = (all ^ h) * 16777619u;
+			heardAll += heard;
+			Con_Printf ("aihear_noisebench: noise %d %s at %.0f %.0f %.0f range %.0f: %d changed, digest %08x, %.3f ms\n",
+			            n,
+			            kindNames[kind],
+			            at.x,
+			            at.y,
+			            at.z,
+			            ranges[kind],
+			            heard,
+			            h,
+			            ms);
+			n++;
+		}
+	bi::setorigin (Ent (p.ofs ()), home);
+	p.set (&qfields::flags, flags0);
+	// the times: mean, median, p99, max
+	double sorted[benchMonsters * benchRounds];
+	double sum = 0.0;
+	for (int i = 0; i < n; i++)
+	{
+		sorted[i] = nb_.ms[i];
+		sum += nb_.ms[i];
+		for (int j = i; j > 0 && sorted[j] < sorted[j - 1]; j--)
+		{
+			const double t = sorted[j];
+			sorted[j] = sorted[j - 1];
+			sorted[j - 1] = t;
+		}
+	}
+	if (n > 0)
+		Con_Printf (
+		    "aihear_noisebench: %d noises, %d changes, digest %08x; ms a noise: mean %.3f median %.3f p99 %.3f max "
+		    "%.3f, total %.1f\n",
+		    n,
+		    heardAll,
+		    all,
+		    sum / n,
+		    sorted[n / 2],
+		    sorted[(n * 99) / 100],
+		    sorted[n - 1],
+		    sum);
+	const bool ok = n > 0 && heardAll > 0;
+	Con_Printf ("aihear_noisebench: %d passed, %d failed\n", ok ? 1 : 0, ok ? 0 : 1);
+}
+
 // ---- 32: the allies -------------------------------------------------------------------------------------------------
 
 enum class AllyStep
@@ -842,6 +1027,8 @@ void VR_AiHearTest_Start (float which)
 		surveyBegin ();
 	else if (which == 33.0f)
 		fightBegin ();
+	else if (which == 34.0f)
+		noiseBench ();
 	else
 		allyBegin ();
 	G->self = was;

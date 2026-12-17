@@ -14,6 +14,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "../vr/tunables/vr_tunables_stealth.hpp"
+#include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the noise think's zones)
 
 namespace
 {
@@ -4423,6 +4424,7 @@ Ent VR_Stealth_Gather (glm::vec3 org, float rad)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Stealth_Gather);
+	QVR_TRACY_SCOPE (tracyZone, "game: stealth gather");
 	float t1 = F (80710); // (read before written on a path: the VM's slot)
 	float t0;
 	int first, last, e;
@@ -4537,6 +4539,7 @@ const CornerPlaces& cornerPlaces (glm::vec3 org, int ig)
 	auto& corners = corners_.get ();
 	if (corners.time == G->time && corners.ig == ig && corners.org == org)
 		return corners;
+	QVR_TRACY_SCOPE (tracyZone, "game: stealth noise corner places");
 	corners.org = org;
 	corners.time = G->time;
 	corners.ig = ig;
@@ -4562,17 +4565,37 @@ const CornerPlaces& cornerPlaces (glm::vec3 org, int ig)
 	return corners;
 }
 
-// the length of the shortest way round one corner from the noise to the ear (within most); 0: none
-float cornerWay (glm::vec3 org, glm::vec3 ear, int ig, float most)
+// (stealthnoise) Which ways round a corner can make the ear hear the noise: the listener's reach (range times its
+// hearing) times what VR_Stealth_NoiseLine returns for that way (f, its liquid share, times the corner's share) at least
+// the ear's distance -- the caller's own test, in the same float steps (VR_Stealth_NoiseThinkNow). A longer way gives a
+// smaller share, so the ways not heard are the longest ones: the search round the corner tries the others alone, in the
+// same order, and finds the same way, or none where the one it would have found was not heard either (then the caller
+// hears nothing, as before). Without it a listener out of reach of any way round (most of them: far, or a wall's share
+// too small) had every way tried, a line test each, up to cornerTests (ROUND28 "stealthnoise"). reach 0: every way
+// counts (callers that don't know it: the gates, the ambushers).
+struct WayBound
+{
+	float reach = 0.0f, hearAt = 0.0f, f = 1.0f, wall = 0.0f, rooms = 0.0f, d = 0.0f;
+	[[nodiscard]] bool counts (float way) const
+	{
+		if (reach <= 0.0f || f < 0.0f || wall < 0.0f || d <= 0.0f)
+			return true;
+		return !(reach * (f * qbi::max_ (rooms, wall * d / qbi::max_ (d, way))) < hearAt);
+	}
+};
+
+// the length of the shortest way round one corner from the noise to the ear (within most); 0: none (or none that counts)
+float cornerWay (glm::vec3 org, glm::vec3 ear, int ig, float most, const WayBound& bound)
 {
 	QCPP_VM ();
+	QVR_TRACY_SCOPE (tracyZone, "game: stealth noise corner");
 	const auto& corners = cornerPlaces (org, ig);
 	float way[cornerMax];
 	bool tried[cornerMax];
 	for (int i = 0; i < corners.n; i++)
 	{
 		way[i] = corners.len[i] + qbi::vlen (ear - corners.at[i]);
-		tried[i] = way[i] > most;
+		tried[i] = way[i] > most || !bound.counts (way[i]);
 	}
 	for (int t = 0; t < cornerTests; t++)
 	{
@@ -4589,10 +4612,8 @@ float cornerWay (glm::vec3 org, glm::vec3 ear, int ig, float most)
 	}
 	return 0.0f;
 }
-} // namespace
-
-// vr_stealth.qc:1845
-float VR_Stealth_NoiseLine (glm::vec3 org, glm::vec3 ear, Ent m, Ent src)
+// VR_Stealth_NoiseLine's work, for a caller that knows the listener's reach (WayBound; reach 0: every way round counts)
+float noiseLine (glm::vec3 org, glm::vec3 ear, Ent m, Ent src, float reach, float hearAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Stealth_NoiseLine);
@@ -4631,7 +4652,11 @@ float VR_Stealth_NoiseLine (glm::vec3 org, glm::vec3 ear, Ent m, Ent src)
 			const float d = qbi::vlen (ear - org);
 			const float wall = qbi::cvar_hget (G->cvarh_vr_stealth_noise_wall);
 			const float rooms = qvr::vr_stealth_noise_rooms.value;
-			const float way = wall > rooms ? cornerWay (org, ear, ig, d * cornerDetour + cornerDetourAdd) : 0.0f;
+			const WayBound bound {reach, hearAt, f, wall, rooms, d};
+			// (none looked for where no way round would count, the shortest one -- the straight line's length -- included)
+			const float way = wall > rooms && bound.counts (d)
+			                      ? cornerWay (org, ear, ig, d * cornerDetour + cornerDetourAdd, bound)
+			                      : 0.0f;
 			ternary_77510 = way > 0.0f ? qbi::max_ (rooms, wall * d / qbi::max_ (d, way)) : rooms;
 		}
 		else if (QI (t0))
@@ -4665,6 +4690,22 @@ float VR_Stealth_NoiseLine (glm::vec3 org, glm::vec3 ear, Ent m, Ent src)
 	return f;
 }
 
+// VR_Stealth_NoisePath for a listener whose reach is known (VR_Stealth_NoiseThinkNow: heard where reach times the
+// result is at least hearAt)
+float noisePathFor (glm::vec3 org, Ent m, Ent src, float reach, float hearAt)
+{
+	const FnFrame frame (fnum::VR_Stealth_NoisePath);
+	QVR_TRACY_SCOPE (tracyZone, "game: stealth noise path");
+	return noiseLine (org, E (m)->origin + E (m)->view_ofs, m, src, reach, hearAt);
+}
+} // namespace
+
+// vr_stealth.qc:1845
+float VR_Stealth_NoiseLine (glm::vec3 org, glm::vec3 ear, Ent m, Ent src)
+{
+	return noiseLine (org, ear, m, src, 0.0f, 0.0f);
+}
+
 // vr_stealth.qc:1868
 float VR_Stealth_NoisePath (glm::vec3 org, Ent m, Ent src)
 {
@@ -4678,6 +4719,7 @@ void VR_Stealth_NoiseGates (glm::vec3 org, float range, Ent src, float kind, flo
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Stealth_NoiseGates);
+	QVR_TRACY_SCOPE (tracyZone, "game: stealth noise gates");
 	float t1 = F (77540); // (read before written on a path: the VM's slot)
 	float count, ternary, g_, b, a, d, reach, f, ternary_77533, spotted, t0;
 	int t2 = I (80711); // (read before written on a path: the VM's slot)
@@ -4976,6 +5018,7 @@ void VR_Stealth_NoiseThinkNow ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Stealth_NoiseThinkNow);
+	QVR_TRACY_SCOPE (tracyZone, "game: stealth noise");
 	float t1 = F (80710); // (read before written on a path: the VM's slot)
 	float range, kind, own, hunt, d, reach, spotted;
 	int ev, src, e, t0;
@@ -5047,7 +5090,7 @@ void VR_Stealth_NoiseThinkNow ()
 			}
 			else
 			{
-				reach = reach * qc::VR_Stealth_NoisePath (org, Ent (e), Ent (src));
+				reach = reach * noisePathFor (org, Ent (e), Ent (src), reach, d);
 				// if(reach < d)
 				if (reach < d)
 				{
