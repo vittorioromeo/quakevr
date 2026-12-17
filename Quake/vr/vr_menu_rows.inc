@@ -3412,8 +3412,9 @@ QVR_SLIDER(vr_enemygun_spent_smoke,
            0.5f,
            "%.1f s",
            ext(0.f, 60.f),
-           "A burst rifle or a laser rifle whose last round you fire smokes this long, in the hand or dropped: it "
-           "is done, drop it (0: never).")
+           "A one-use weapon you empty (a burst rifle, a laser rifle, an AD soldier's gun, a chainsaw or drill out "
+           "of fuel, a flare gun) smokes this long, in the hand or dropped, and again at each dry pull: it is done, "
+           "drop it (0: never).")
 QVR_SLIDER(vr_enemygun_spent_crackle,
            "Spent Crackle",
            0.f,
