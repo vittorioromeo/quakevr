@@ -335,6 +335,18 @@ QVR_CVAR(vr_box3d_gib_bullets, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_box3d_gib_sleep, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_box3d_gibs_awake_max, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_box3d_gibs_awake_speed, "1", CVAR_NONE)
+// box3dpre (his profiler3.sav: Box3D's work before the step grew from 0.2 to 6 ms a tick as he blasted craters into a
+// flooded pool full of gore: each body's water test, up to ten points a tick, cost up to 50 us in a carved, flooded
+// column). vr_box3d_water_cache 1: a body that stays in its column (1 unit) keeps the column's water (its surface,
+// how far it is known wet and dry) until the floods or the carved world change, and a ragdoll whose box holds no liquid
+// tests no part (0: every body's column every tick, as before; an A/B switch). vr_box3d_touch_speed (units/s): a
+// prop's hit box along its flight (touchNearby) only from this speed up -- slower, it cannot slip past anything in a
+// tick and Box3D's own contacts report its touches (0: from 1 unit/s, as before). vr_box3d_float_rest (units; 0 never):
+// a prop floating calm for 3 s farther than this from every player stops bobbing and may fall asleep (it wakes when
+// touched, when a player comes within it or when the water changes); nearer, it floats and bobs as before.
+QVR_CVAR(vr_box3d_water_cache, "1", CVAR_NONE)
+QVR_CVAR(vr_box3d_touch_speed, "16", CVAR_NONE)
+QVR_CVAR(vr_box3d_float_rest, "768", CVAR_NONE)
 QVR_CVAR(vr_box3d_threads_bodies, "300", CVAR_ARCHIVE) // with it: only while at least this many bodies are awake (fewer: the main thread alone, which is faster then; 0: always; 2026-10-20 whole-frame benches: 150 cost play_gore_fight 0.08 ms and its p99 spikes, 300 the fastest in props_500/ragdolls_32, gore_blast within the noise; archive/ROUND22.md, "play_gore_fight's cost")
 QVR_CVAR(vr_box3d_workers, "4", CVAR_ARCHIVE)        // with it: at most this many threads step Box3D, the main thread one of them (0: as many as the pool has, up to 32; measured: 4 as fast as 8 up to ~500 awake, leaving cores to the render thread)
 QVR_CVAR(vr_box3d_mesh_ghosts, "1", CVAR_NONE)     // 1: Box3D's ghost collision handling on the world mesh (upstream's since #212); 0 off: ragdoll climbs held ledges' lips better, but a crawling ogre jittered on the floor (ROUND25.md "box3dup"). Debug menu

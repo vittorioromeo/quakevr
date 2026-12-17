@@ -3050,6 +3050,17 @@ bool mayAffectColumn(float x, float y, float zlo, float zhi)
     return false;
 }
 
+bool mayAffectBox(const glm::vec3& lo, const glm::vec3& hi)
+{
+    if (!state.cells.empty() && hi.x >= state.lo.x - cell && lo.x <= state.hi.x + cell && hi.y >= state.lo.y - cell &&
+        lo.y <= state.hi.y + cell && hi.z >= state.lo.z - cell && lo.z <= state.hi.z + cell)
+    {
+        return true;
+    }
+    return !state.promotedPool.empty() && hi.x >= state.promoLo.x && lo.x <= state.promoHi.x &&
+           hi.y >= state.promoLo.y && lo.y <= state.promoHi.y && hi.z >= state.promoLo.z && lo.z <= state.promoHi.z;
+}
+
 int settledContents(const float* p, int c)
 {
     return contentsImpl(p, c, true);

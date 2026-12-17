@@ -170,8 +170,35 @@ void                    setFlag(edict_t* ent, int flag, bool on);
 void                    localBox(edict_t* ent, qmodel_t* model, glm::vec3& lo, glm::vec3& hi);
 [[nodiscard]] float     waterDensity(edict_t* ent);
 [[nodiscard]] float     submerged(const glm::vec3& c, float lo, float hi, int* outContents = nullptr);
-[[nodiscard]] bool      isWeaponLike(edict_t* ent);
-[[nodiscard]] bool      isGrenade(const qmodel_t* model);
+// (box3dpre) A body's column of water as last worked out (submergedKept): good while the body stays within a unit of
+// (x, y) and the floods and the carved world are as they were (World::waterEpoch).
+struct WaterColumn
+{
+    enum class State : za::U8
+    {
+        None,
+        Dry,     // `wetLo` and `wetHi`: the bottom and the middle tested, both dry
+        Surface, // wet from `wetLo` up to the surface `wetHi`, dry from it up to `dryHi`
+        Full     // wet from `wetLo` up to `wetHi`
+    };
+    float   x{0.f}, y{0.f};
+    float   wetLo{0.f}, wetHi{0.f}, dryHi{0.f};
+    int     contents{0}; // the liquid's (CONTENTS_WATER, _SLIME, _LAVA)
+    za::U32 epoch{0};
+    State   state{State::None};
+};
+// submerged() for a body that keeps its column: nothing is asked of the world while it stays in it and its bottom, its
+// middle and its top stay where the column's water is known. `kept` (optional): whether it was.
+[[nodiscard]] float submergedKept(WaterColumn&     k,
+                                  const glm::vec3& c,
+                                  float            lo,
+                                  float            hi,
+                                  int*             outContents = nullptr,
+                                  bool*            kept        = nullptr);
+// Whether the box may hold a liquid: a liquid leaf of the world in it, or a flood's cells near it.
+[[nodiscard]] bool boxMayBeWet(const glm::vec3& lo, const glm::vec3& hi);
+[[nodiscard]] bool isWeaponLike(edict_t* ent);
+[[nodiscard]] bool isGrenade(const qmodel_t* model);
 
 constexpr float smallPropSleepThreshold = 0.15f; // m/s: a prop with its own mass (a small gib) sleeps under it (Box3D's: 0.05)
 
@@ -220,15 +247,19 @@ struct Slot // what one edict is in the world (by its number)
     bool  wet{false};       // in water (its lift and drag: beforeStep)
     bool  sleepless{false}; // Box3D's sleep off: floating (it bobs), or sinking through the water (beforeStep)
     float lift{0.f};        // N up: its lift in water this frame (beforeStep), given again in each piece of the step
-    bool  bullet{false};    // fast: continuous collision against other props too
-    bool  chunk{false};     // an explosion's chunk (isChunk)
-    bool  gib{false};   // props: gore or debris (isGibProp): no bullet, its own sleep and the awake cap (questspikes3)
-    bool  soft{false};  // isSoft
-    bool  brush{false}; // angles as a brush model's
-    bool  doorBody{false};  // props: a door blown off its hinges (geomoddoors::isBody): its Quake box follows its turn
-    float doorDensity{0.f}; // ... the density it was made with (Door Debris Weight moved: made again)
-    int   doorLeaf{0};      // ... the door leaf it is of (geomoddoors::leafOf: a break's leaves don't meet at first)
-    bool  spins{false};     // a fixture drawn spinning (an EF_ROTATE model: the map's pickups): its shape turns with it
+    WaterColumn water{};    // (box3dpre) its column of water kept (submergedKept)
+    float       calm{0.f};  // (box3dpre) s it has floated calm far from every player (vr_box3d_float_rest)
+    bool    resting{false}; // ... over 3 s: no bob, Box3D's sleep on (beforeStep wakes it: a player near, the water)
+    za::U32 restEpoch{0};   // ... the floods then (World::floodEpoch)
+    bool    bullet{false};  // fast: continuous collision against other props too
+    bool    chunk{false};   // an explosion's chunk (isChunk)
+    bool    gib{false};  // props: gore or debris (isGibProp): no bullet, its own sleep and the awake cap (questspikes3)
+    bool    soft{false}; // isSoft
+    bool    brush{false};    // angles as a brush model's
+    bool    doorBody{false}; // props: a door blown off its hinges (geomoddoors::isBody): its Quake box follows its turn
+    float   doorDensity{0.f}; // ... the density it was made with (Door Debris Weight moved: made again)
+    int     doorLeaf{0};      // ... the door leaf it is of (geomoddoors::leafOf: a break's leaves don't meet at first)
+    bool    spins{false}; // a fixture drawn spinning (an EF_ROTATE model: the map's pickups): its shape turns with it
     const qmodel_t* mag{nullptr}; // props: a gun's seated magazine its body was made with (seatedMagazine; nullptr none)
     int   attach{0};              // props: the gun's attachment its body was made with (fittedAttachment; 0 none)
     float open{0.f}; // props, held props: the degrees its parts were posed open in its body (held::propOpen; propguns)
@@ -426,7 +457,8 @@ struct RagdollBodies
     za::Array<Meet, 4> meets{};
     int                meetCount{0};
     // Each part's lift in a liquid this frame (N, up; ragdollsInLiquids), given again for the step's later pieces.
-    za::Array<float, ragdoll::maxBones> lift{};
+    za::Array<float, ragdoll::maxBones>       lift{};
+    za::Array<WaterColumn, ragdoll::maxBones> water{}; // (box3dpre) each part's column of water kept (submergedKept)
     // Its active drive's forces this frame (N, world; ragactive::Parts::force), given again for the step's later pieces
     // (liftAgain), only in the frame they were set (`driveForceAt`, the server's time).
     za::Array<glm::vec3, ragdoll::maxBones> driveForce{};
@@ -944,6 +976,24 @@ struct World
     int gibsAwake = 0; // (questspikes3) gore and debris props awake at the last capAwakeGibs (vr_box3d_gibs_awake_max on)
     int gibsAwakeMost = 0; // ... the most since vr_physics_steptime printed
     int gibsSettled   = 0; // ... settled by it (calls: a gib over the cap is settled again each frame until asleep)
+    // (box3dpre) vr_physics_steptime: where the time before the step goes (beforeStep, ragdollsInLiquids), summed over
+    // the ticks since it last printed; kept only once vr_physics_steptime was asked for (stepTiming).
+    struct PreStats
+    {
+        double    beforeS{0.0}, touchS{0.0}, axeS{0.0}, waterS{0.0}, liquidsS{0.0}; // s
+        int       ticks{0};
+        za::U64   awakeProps{0}, moving{0}, touchCalls{0}, svMoves{0}, waterCalls{0}, waterKept{0};
+        za::U64   wet{0}, sleepless{0}, floating{0}, floatingGibs{0}, calmed{0};
+        za::U64   ragdolls{0}, ragdollsDry{0}, bones{0}, bonesWet{0}, corpses{0};
+        za::U64   waterSlow{0}; // the props' water tests over 5 us
+        double    waterWorstS{0.0};
+        glm::vec3 waterWorstAt{0.f}; // ... where the slowest was
+    };
+    PreStats pre{};
+    // (box3dpre) The floods and the carved world's state (geomodwater's builds, cells and injections), from beforeStep:
+    // floodEpoch whenever they change; waterEpoch the same while the kept columns may be used (vr_box3d_water_cache,
+    // no flood rising), else 0.
+    za::U32 floodEpoch{0}, waterEpoch{0};
     // (ropes9) The climbing poles' bodies (syncPoles): a kinematic capsule each, the props' and corpses' only (as the
     // world's), from its top `a` to its bottom; made again when it changes length or turns, else moved to it.
     struct PoleBody

@@ -12790,3 +12790,36 @@ Restored release-tracy after the split by passing the VM identity, function tabl
 - Split VR host lifecycle into `VR_ServerInit` / `VR_ServerStopDownloads` / `VR_ServerShutdown` (`vr_host_lifecycle.cpp`) and `VR_ClientAttach` / `VR_ClientInit` / `VR_ClientStopDownloads` / `VR_ClientShutdown` (`vr_main.cpp`), moved 8 server-side command registrations, campaign pack status publication (`catalog::publishPackStatus`), and `vr_rig2anim_check_*` cvars to server/shared init, and routed all optional interactive view/overlay/studio callbacks through `vr_client_view_sink.cpp` (`LocalSink`).
 - Updated `CMakeLists.txt`, `Quake/vr/vr.cmake`, `Quake/host.c`, and `Misc/quakevr/boundary_symbols.py` so `QVR_DEDICATED` skips `OpenGL` and client object libraries, verifies zero `qvr_client` / `qvr_engine_client` objects in `build.ninja`, and rejects `OPENGL32.dll`, `openxr_loader.dll`, and `phonon.dll` imports via `llvm-readobj`. Verified both Release (`QVR_PCH=OFF`) and unoptimized Debug (`/Od`) dedicated builds link and pass `dedicated_smoke.py` and `boundary_symbols.py`.
 - Verified interactive release, `QVR_NO_TESTS=ON` (`ship_relcheck.sh`), PCH+Unity (`QVR_PCH=ON -DQVR_UNITY=ON`), Android native (`libquakevr.so`), full architecture/boundary/scanner checks, `world_switch_test.sh`, `plates_model_test.sh`, `seat_render_test.sh`, `seat_sync_test.sh` (60/0), `vr_hosterror_test` (15/0), `vr_model_space_test` (837/0), `vr_systems_test 58` (12/0), and 14/15 dedicated MP suites (`dedicated` 25/0, `coop`, `avatarcal` 14/0, `hoses` 12/0, `hoses_poison` 12/0, `cutmode` 7/0, `cutmode_vr` 7/0, `seat_matrix` 10/0, `seat_matrix_listen` 9/0, `geomodjoin` 21/0, `beastmp_dedicated` 17/0, `body` 13/0, `lagcomp` 17/0, `rejoin` 20/0; `geomodwater` replica hash/cells/polys/models matched 100%, with 1 pre-existing listen-host settle dryness failure).
+
+## box3dpre: Box3D's work before the step in a carved, flooded pool (branch agent/box3dpre, 2026-12-17)
+
+His profiler3.sav capture (F:\qvr_trace9_profiler3.tracy): `box3d before step` 0.19 -> 5.98 ms a tick over 66 s.
+
+- **What the capture shows** (tracy-csvexport, 10 s windows): the awake props stay at about 100 a tick and the ragdolls
+  at about 8 the whole time; the cost of each grows, 2 -> 50 us a prop and 8 -> 270 us a ragdoll. The hit-model clips
+  inside beforeStep are 0.005 ms a tick. So it is not a growing pile of awake bodies and not touchNearby: it is each
+  body's water test (`submerged`, up to ten point lookups a tick).
+- **Reproduced** headless on the saved game (scratch/box3dpre_make_repro.py writes the script: every monster blasted,
+  then rounds of 20 blasts into the pool's floor): beforeStep 0.13 -> 0.67 -> 0.46 -> 1.33 -> 1.82 -> 2.01 ms a tick
+  (ThinLTO, alone) while the carved pieces go 1270 -> 7791; 1.94 of the 2.01 ms is the water test, 33-46 tests a tick
+  over 5 us, single ones up to 3.9 ms, all in columns below the pool's compiled floor (craters under the flood). The
+  saved game already has 3 floods of 33472 cells: every column in their bounds takes the slow path.
+- **Fixed**: a body that stays in its column (1 unit) keeps what the last test found of it (`WaterColumn`,
+  `submergedKept`: the surface, how far known wet and dry) until the floods or the carved world change
+  (`World::waterEpoch`: geomodwater's builds, hash and injections; off while a flood rises). A ragdoll whose box holds
+  no liquid leaf and is clear of the floods tests no part (`boxMayBeWet`, `geomodwater::mayAffectBox`). A prop's hit box
+  along its flight (touchNearby) only from `vr_box3d_touch_speed` (16 units/s). A prop floating calm for 3 s farther
+  than `vr_box3d_float_rest` (768 units) from every player stops bobbing and may sleep; it wakes when touched, when a
+  player comes within that distance (looked at twice a second) or when the water changes. `vr_box3d_water_cache 0`,
+  `vr_box3d_touch_speed 0`, `vr_box3d_float_rest 0`: as before.
+- **Measured** on the pile left after the blasts, the old way and the new alternated (ABBA twice, 360 ticks each,
+  ThinLTO, alone, medians): beforeStep 0.143 -> 0.018 ms a tick, ragdollsInLiquids 0.014 -> 0.007, Box3D's step
+  0.191 -> 0.143; awake props 27 -> 8.5, water tests asked of the world 27 -> 0.7, tests over 5 us 1.11 -> 0.09.
+- **Not fixed**: while blasts go on, the fresh rubble and gore move through those columns, so nothing is kept, and each
+  lookup is as slow as before (the 2 ms above). From reading the code, not measured: `geomodwater::contents` for a
+  point solid as compiled under a flood calls `hull::carvedContents`, which tries every piece of the carved brush
+  there (`boxInBrush` over pieceCount, no bounds reject, no index). That loop needs an index of a brush's pieces.
+- `vr_physics_steptime` prints the split (before: touch, axe, water; liquids), the counts a tick and the slowest water
+  test with its place; `vr_physics_steptime props` lists the awake props by class.
+- One run of nine crashed 6.5 s in, during the first blasts (access violation in mi_malloc under
+  VR_GeomodBoxesBind's uploadBoxes); not reproduced in the eight others, cause not found.
