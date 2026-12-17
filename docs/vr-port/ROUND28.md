@@ -12920,3 +12920,54 @@ His profiler3.sav capture (F:\qvr_trace9_profiler3.tracy): `box3d before step` 0
   floor; scratch/box3dpre2_crash10.sh) before the fix: 3 runs through, the 4th hung; after it: 10 of 10 through, no
   crash report, no timeout. Targeted tests: all pass but ragdoll_stagger 78/2, raggrab 101/5 and shot_shape 0/1, each
   the same on next.
+
+## fluidprop: a finite pool's water moves, it is never made anew (branch agent/fluidprop, 2026-12-17)
+
+His fluidbug0..3 saves (brief_fluidprop.md; bugs 1, 2, 4, 5 of his list; 3 and 6 are fluidflow's and fluidreact's).
+Reproduced headless first (`vr_geomod_water trace 1`, `load fluidbugN`, `vr_geomodwater_test blastview 120 <pitch>
+<yaw>` along the save's own v_angle: the mock headset turns his).
+
+**Causes, measured.**
+- fluidbug0 (bay 5): his first breach (east, lip z 40) drained the reservoir to 40, its cells under 40 kept as they were
+  ("trapped" under the lowest breach); the second breach (west) opened the west floor's crater through the air pocket
+  under the west wall (the map's own air beside the water from z 0 to 48): never met, as the kept cells take part in
+  nothing. A pool poured its water at every breach at once, the lowest room first: water under one breach's lip ran out
+  of another's.
+- One surface a basin: a pool held under its breach's lip by a lower room's flood showed that room's level over its
+  own cells (its water gone from them: fluidbug0's reservoir counted 2799 of its 6272 cells; bay 4's upper pool 5600 of
+  8000).
+- fluidbug2: a partial last layer flooded the whole connected floor layer (a film 1.2 units deep, 50320 cells, over the
+  main floor); the blast re-solved it and every changed cell shared one rise starting at the lowest new cell's floor.
+- fluidbug3: the start map's lava (16192 cells) is finite; its surface sank to a crater's floor and rose back for the
+  same shared-rise reason. Its level does go down (-122.53 to -122.65 after his shot); the water pools there were not
+  promoted (`trace` now prints every pool's size: see Open).
+- fluidbug1: a waterfall restarts whenever its flood's source gets any rise: a crater in the room's floor replayed the
+  emptied pool's falls.
+
+**Fix** (`vr_geomod_water.cpp`): stateless still (the result is the carved world's, any order of carves, saves
+unchanged), but right:
+- A finite pool's whole volume is poured back from its own floor (`fillBasin`, gravity-first as before): it fills the
+  pool and whatever its layers meet, a way down at any height (breach, floor hole, crater, the map's air beside it)
+  taking the water first. Every breach is found in either order; the water under the lowest way out stays.
+- Each body of the result its own level: the one the last layer reached at eqLevel, one left behind under a lip full to
+  its top (`levels`, connected through filled cells, not across a thin wall). Carved breach cells not filled are dry.
+  Basins no longer merge across a thin wall (the midpoint test fillBasin uses).
+- The last layer: spread over all of it while the film is at least `minFilm` (0.25 of a cell) deep, else a puddle of
+  that depth round where the water came in (BFS order).
+- `apply`: a cell already liquid eases from the height shown now, one rise per source and old height (`movedRise`);
+  new cells rise from their floor on their own. No more sinking to a crater's floor and back.
+- A pool's waterfall plays only while pool cells round its top newly dry (`newlyDry`); Toolgun pours as before.
+- Tools: `vr_geomod_water pools` / `trace` / `slice xz`; Debug > Reports "Carved World Floods by Pool" and "Blast Where
+  You Look" (`vr_geomodwater_test blastview`); test phases `blastview`, `pools`, `inject`, `poolcheck`, `watch`.
+
+**Tests**: `Misc/quakevr/fluidprop_test.sh` (vrliquidtest; one scene a bug) 5/0: bay 5 breached in both orders
+(volume 6272 kept exactly, west crater wet), bay 3 emptied pool (no waterfall after a floor blast), a 200-cell pour
+(800-cell puddle, then 308 after a crater in it, volume 200 kept, surface only easing), bay 1 (47.85 to 47.29 after a
+floor crater, easing 48 to 47.25, volume kept). carve_liquid 5/0, box3d_water 2/0, geomodwater 13/8 (as on next: the
+geoflood "many craters" and lipcheck cases assume a pool's level never moves; with finite pools it drops by the
+craters' volume).
+
+**Open**: geomodwater's wet oracle and lipcheck should measure against the pool's current level (or those pools be
+kept infinite); merged pools re-pour from both floors at once (a higher pool's water under its own lip can leave it);
+removed puddle cells vanish rather than drain; SV_PointContents ignores floods until a first carve
+(vr_geomod.cpp:2481: a Toolgun puddle on an uncarved map is not swimmable); no before/after screenshots committed.
