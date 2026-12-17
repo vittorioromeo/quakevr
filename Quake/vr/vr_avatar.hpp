@@ -45,6 +45,9 @@ struct Torso
 // The spine's pose from the head alone (usable before the hands are placed). `crouchPose`: with the crouched pose's
 // offsets (vr_body_crouch_*) as deep as the body crouches; off for a reference pose (standing(), the calibration's).
 [[nodiscard]] Torso torso(const hands::State& s, bool crouchPose = true, float walkMotion = 1.f);
+// The pelvis and chest frames of the drawn body (in flatscreen play, includes flatplay::bodyRide and matches the
+// already-posed skeleton so torso-mounted leather holsters and gear move rigidly with the torso).
+[[nodiscard]] Torso drawnTorso(const hands::State& s);
 
 // (vrbody) Where a headset body's gear point (a holster, a pouch) is: on the body as drawn (`onBody`) while no hand
 // is near, so nothing floats off the hips; at its steady spot (`steady`) once a hand is within headsetGearNear units

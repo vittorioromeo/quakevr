@@ -480,9 +480,9 @@ float VR_Grab_CanTake (Ent player, Ent e, float how)
 		{
 			return G->TRUE_;
 		}
-		// A thrown weapon, or a weapon pickup in single player (deathmatch and coop: walked over for its ammo).
-		const bool spWeapon = !G->deathmatch && !G->coop && e->handtouch == G->weapon_touch;
-		if ((QCPP_SEQ (e->classname, qstr::thrown_weapon) || spWeapon) && solid)
+		// A thrown weapon, or a floating weapon pickup (never taken passively by body touch).
+		const bool weaponPickup = e->handtouch == G->weapon_touch;
+		if ((QCPP_SEQ (e->classname, qstr::thrown_weapon) || weaponPickup) && solid)
 		{
 			return G->TRUE_;
 		}
@@ -499,10 +499,10 @@ float VR_Grab_CanTake (Ent player, Ent e, float how)
 	{
 		return qc::VR_WallTorch_ForceGrabbable (e);
 	}
-	// A dropped thing (a prop, a pickup object, a thrown weapon), or a weapon pickup in single player.
+	// A dropped thing (a prop, a pickup object, a thrown weapon), or a floating weapon pickup.
 	const bool dropped = ((int)e->flags & (int)G->FL_FORCEGRABBABLE_) != 0 || QCPP_SEQ (e->classname, qstr::thrown_weapon);
-	const bool spWeapon = !G->deathmatch && !G->coop && e->handtouch == G->weapon_touch;
-	if ((!dropped && !spWeapon) || e->solid == solidNot)
+	const bool weaponPickup = e->handtouch == G->weapon_touch;
+	if ((!dropped && !weaponPickup) || e->solid == solidNot)
 	{
 		return 0.0f;
 	}

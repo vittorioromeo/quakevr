@@ -772,7 +772,7 @@ bool headModeWas = false; // vr_flashlight was 2 when last set (onModeChanged)
 // holsters; the hip holster's slot is 12 cm further out, beyond the torch's reach, so a draw from it takes the gun.
 [[nodiscard]] Pose mountPose(const hands::State& s)
 {
-    const avatar::Torso torso = avatar::torso(s);
+    const avatar::Torso torso = avatar::drawnTorso(s);
     const glm::vec3     up    = torso.pelvis.rot[0];
     const glm::vec3     fwd   = torso.pelvis.rot[2];
     const glm::vec3     left  = glm::cross(up, fwd);
@@ -3765,7 +3765,7 @@ void setBeltTurn(const hands::State& s, const glm::quat& rot)
     }
     // The turn in the pelvis's frame (mountPose's): rot's axes (the beam, its left, the switch's side) from hanging lens
     // down, switch forward (base: the beam -z, its left y, the switch x), then Rz(a) Ry(b) Rx(c) read back (beltTurn).
-    const avatar::Torso torso = avatar::torso(s);
+    const avatar::Torso torso = avatar::drawnTorso(s);
     const glm::vec3     up = torso.pelvis.rot[0], fwd = torso.pelvis.rot[2];
     const glm::mat3     frame{fwd, glm::cross(up, fwd), up};
     const glm::mat3     base{glm::vec3{0.f, 0.f, -1.f}, glm::vec3{0.f, 1.f, 0.f}, glm::vec3{1.f, 0.f, 0.f}};

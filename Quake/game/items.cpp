@@ -1844,6 +1844,11 @@ void VR_PickupObj_Handtouch ()
 	}
 	if (t0 && F (OFS_RETURN))
 	{
+		if (E (G->other)->ishuman != 0.0f && E (G->self)->vr_pickup_obj == G->VR_ATT_DAGGER_)
+		{
+			// Floating weapon pickups do nothing on body touch; the player must hand-grab or force-grab them.
+			return;
+		}
 		// if(other.ishuman && VRHandsTracked(other) && !VR_FlatPlay(other) && self.vr_pickup_obj != QVR_PICKUPOBJ_WEAPON)
 		t0 = E (G->other)->ishuman;
 		if (t0 != 0.0f)
@@ -2204,15 +2209,22 @@ void weapon_touch ()
 	int stemp;
 	// touchinghandIsBody = VRIsTouchingHandFake(other);
 	touchinghandIsBody = qc::VRIsTouchingHandFake (G->other);
+	if (E (G->other)->ishuman != 0.0f && touchinghandIsBody != 0.0f)
+	{
+		// Floating weapon pickups do nothing on body touch; the player must hand-grab or force-grab them.
+		return;
+	}
 	// if(other.ishuman && !touchinghandIsBody)
 	t0 = E (G->other)->ishuman;
 	if (t0 && (!touchinghandIsBody))
 	{
-		// if(!VR_HandGrabUtil_IsHandGrabbing(other, VRGetTouchingHand(other)) ||
+		// if((!forcegrabCatching && !VR_HandGrabUtil_IsHandGrabbing(other, VRGetTouchingHand(other))) ||
 		t0 = qc::VRGetTouchingHand (G->other);
 		t1 = E (G->other)->vrbits0;
-		t0 = !(((!(!(float)((int)t1 & (int)G->FL_CLIENT_))) * (t0 != G->cVR_OffHand)) +
-		       ((!(!(float)((int)E (G->other)->vrbits0 & (int)G->VR_ATT_DAGGER_))) * (t0 == G->cVR_OffHand)));
+		t0 = G->forcegrabCatching != 0.0f
+		         ? 0.0f
+		         : !(((!(!(float)((int)t1 & (int)G->FL_CLIENT_))) * (t0 != G->cVR_OffHand)) +
+		             ((!(!(float)((int)E (G->other)->vrbits0 & (int)G->VR_ATT_DAGGER_))) * (t0 == G->cVR_OffHand)));
 		if (!QI (t0))
 		{
 			// !VR_Hand_Free(other, VRGetTouchingHand(other), VR_HANDFREE_LOCKED))
