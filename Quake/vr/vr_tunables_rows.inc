@@ -4177,3 +4177,4 @@ QVR_TUNABLE_SLIDER(vr_shootlights_reach, "A Light's Lamps: Reach", 16.0f, 256.0f
 QVR_TUNABLE_SLIDER(vr_shootlights_own, "A Light's Lamps: Spread", 1.0f, 3.0f, 0.05f, "x%.2f", 1.0f, 10.0f, "Its lamps: the nearest and those within this many times its distance (+8 units); it goes out when all are broken.")
 QVR_TUNABLE_SLIDER(vr_shootlights_dark, "Broken Lamp Brightness", 0.0f, 1.0f, 0.01f, "%.2f", 0.0f, 1.0f, "A broken lamp's glowing texels drawn this bright (times what was drawn there).")
 QVR_TUNABLE_SLIDER(vr_shootlights_flicker, "Hit Lamp Flicker", 0.0f, 2.0f, 0.05f, "%.2f s", 0.0f, 10.0f, "A hit lamp flickers this many seconds.")
+QVR_TUNABLE_SLIDER(vr_shootlights_out, "A Light Out at Lamps Broken", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "A light goes out once this share of its lamps is broken (at least one). 0.25: one of the four lamps of a tlight02 tile.")

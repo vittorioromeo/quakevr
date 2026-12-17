@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "828c94c8380736ec")
+#pragma detect_mismatch("qvr_tunables_table", "ff8ea03e121a54e9")
 #endif
 
 namespace qvr
@@ -46,7 +46,7 @@ inline constexpr Tunable vr_body_gait_hip_turn{"vr_body_gait_hip_turn", "25", tu
 inline constexpr Tunable vr_body_gait_heel{"vr_body_gait_heel", "15", tunableValue("15")};
 inline constexpr Tunable vr_body_gait_toe{"vr_body_gait_toe", "25", tunableValue("25")};
 #else
-extern Tunable tunables[3802]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3803]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_body_arm_soft = tunables[281];
 inline constexpr Tunable& vr_body_crouch_lean_most = tunables[2872];
 inline constexpr Tunable& vr_body_shoulderjoin_size = tunables[3641];

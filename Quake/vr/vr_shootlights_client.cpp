@@ -16,6 +16,7 @@
 #include "gl_model.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_brushlight.hpp"
@@ -425,16 +426,20 @@ bool lightOut(int light)
     }
     if (client.outSerial != client.serial)
     {
-        client.outSerial = client.serial;
+        client.outSerial   = client.serial;
+        const double share = za::clamp(static_cast<double>(vr_shootlights_out.value), 0.0, 1.0);
         client.out.assign(client.lampsOfLight.size(), 0);
         for (za::SizeT j = 0; j < client.lampsOfLight.size(); j++)
         {
-            bool all = !client.lampsOfLight[j].empty();
+            // (out once this share of its lamps is broken, one at least)
+            const int n      = static_cast<int>(client.lampsOfLight[j].size());
+            const int needed = za::max(1, static_cast<int>(za::ceil(share * n - 1e-6)));
+            int       broken = 0;
             for (const int i : client.lampsOfLight[j])
             {
-                all = all && client.broken[static_cast<za::SizeT>(i)];
+                broken += client.broken[static_cast<za::SizeT>(i)] ? 1 : 0;
             }
-            client.out[j] = all ? 1 : 0;
+            client.out[j] = n > 0 && broken >= needed ? 1 : 0;
         }
     }
     return client.out[static_cast<za::SizeT>(light)] != 0;

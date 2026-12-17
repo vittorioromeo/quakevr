@@ -4245,3 +4245,4 @@ QVR_TUNABLE(vr_shootlights_reach, "96") // ... a light entity's lamps: those on 
 QVR_TUNABLE(vr_shootlights_own, "1.3") // ... the nearest of them and those within this many times its distance (+8): it goes out once they are all broken
 QVR_TUNABLE(vr_shootlights_dark, "0.18") // ... a broken lamp's glowing texels drawn this bright (times what was drawn there)
 QVR_TUNABLE(vr_shootlights_flicker, "0.4") // ... a hit lamp flickers this many seconds
+QVR_TUNABLE(vr_shootlights_out, "0.25") // ... a light goes out once this share of its lamps is broken (at least one; id's tlight02 strips: one light a tile of four lamps)

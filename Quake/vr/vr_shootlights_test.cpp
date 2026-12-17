@@ -65,29 +65,12 @@ Test test; // seat-shared: the self-test's (kept across the save's load)
     return light >= 0 && brushlight::lightView(light, l) && l.off;
 }
 
-// A light whose lamps are lamp `i` alone (or -1).
+// A light of lamp `i` (or -1).
 [[nodiscard]] int ownLight(int i)
 {
     int lights[16], n = 0;
     lightsOfLamp(i, lights, 16, n);
-    for (int k = 0; k < n; k++)
-    {
-        int lamps = 0;
-        for (int j = 0; j < serverLamps(); j++)
-        {
-            int ls[16], m = 0;
-            lightsOfLamp(j, ls, 16, m);
-            for (int q = 0; q < m; q++)
-            {
-                lamps += ls[q] == lights[k] ? 1 : 0;
-            }
-        }
-        if (lamps == 1)
-        {
-            return lights[k];
-        }
-    }
-    return -1;
+    return n > 0 ? lights[0] : -1;
 }
 
 void shoot(int i, float damage)
@@ -172,20 +155,53 @@ void start()
     test.t.check(test.lamp >= 0, name, "a tlight02 lamp with a light of its own");
     if (test.lamp < 0)
     {
+        Con_Printf("shootlights: %d lamps, %d lights\n", serverLamps(), brushlight::lightCount());
+        for (int i = 0, shown = 0; i < serverLamps() && shown < 12; i++)
+        {
+            LampView v;
+            int      lights[16], n = 0;
+            if (serverLamp(i, v) && !q_strcasecmp(v.texture, "tlight02"))
+            {
+                lightsOfLamp(i, lights, 16, n);
+                Con_Printf("shootlights: lamp %d at %.0f %.0f %.0f: %d lights (first %d)\n",
+                           i,
+                           v.centre.x,
+                           v.centre.y,
+                           v.centre.z,
+                           n,
+                           n ? lights[0] : -1);
+                shown++;
+            }
+        }
         test.t.verdict(name);
         return;
     }
     test.light = ownLight(test.lamp);
     LampView v;
     (void)serverLamp(test.lamp, v);
-    // (another lamp of its tile, with a light of its own)
-    for (int i = 0; i < serverLamps() && test.sibling < 0; i++)
+    // (another lamp of its tile; and another tlight02 lamp's light, not one of this lamp's: on after the break)
+    int mine[16], mineN = 0;
+    lightsOfLamp(test.lamp, mine, 16, mineN);
+    for (int i = 0; i < serverLamps() && (test.sibling < 0 || test.siblingLight < 0); i++)
     {
         LampView s;
-        if (i != test.lamp && serverLamp(i, s) && s.surface == v.surface && s.ti == v.ti && s.tj == v.tj && ownLight(i) >= 0)
+        if (i == test.lamp || !serverLamp(i, s))
         {
-            test.sibling      = i;
-            test.siblingLight = ownLight(i);
+            continue;
+        }
+        if (test.sibling < 0 && s.surface == v.surface && s.ti == v.ti && s.tj == v.tj)
+        {
+            test.sibling = i;
+        }
+        const int other  = ownLight(i);
+        bool      shared = false;
+        for (int k = 0; k < mineN; k++)
+        {
+            shared = shared || mine[k] == other;
+        }
+        if (test.siblingLight < 0 && other >= 0 && !shared && !q_strcasecmp(s.texture, "tlight02"))
+        {
+            test.siblingLight = other;
         }
     }
     brushlight::LightView l;
@@ -219,7 +235,7 @@ void start()
         static_cast<double>(test.probeAt.z),
         static_cast<double>(test.before));
     test.t.check(probed && test.before > 30.f, name, "the floor under its light probed, lit");
-    test.t.check(test.sibling >= 0, name, "another lamp of its tile with a light of its own");
+    test.t.check(test.sibling >= 0 && test.siblingLight >= 0, name, "another lamp of its tile; another lamp's light");
     shoot(test.lamp, 12.f);
     next("hit1");
 }
@@ -326,7 +342,7 @@ void relit()
                off(test.light) ? "out" : "on",
                off(test.siblingLight) ? "out" : "on");
     test.t.check(off(test.light), name, "the broken lamp's light out");
-    test.t.check(test.siblingLight >= 0 && !off(test.siblingLight), name, "the other lamp's light on");
+    test.t.check(test.siblingLight >= 0 && !off(test.siblingLight), name, "another tlight02 lamp's light still on");
     test.t.check(sum(now) < test.before * 0.95f, name, "the floor under it darker (relit)");
     test.was = counts();
     Cbuf_InsertText(va("save %s\nload %s\nwait\nwait\nvr_shootlights_test loaded\n", save, save));
@@ -387,6 +403,7 @@ void test_f()
         Con_Printf("vr_shootlights_test: no map\n");
         return;
     }
+    const progs::ServerVm vm; // (the server's traces and damage)
     if (!strcmp(phase, "pose"))
     {
         pose(Cmd_Argc() >= 3 ? Cmd_Argv(2) : "lamp");
