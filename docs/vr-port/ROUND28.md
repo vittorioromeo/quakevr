@@ -13390,6 +13390,16 @@ moving at all.
   a shrinking puddle's removed cells vanishing, a crater filling only once its solve lands (solver work, not the flow's
   look); a Toolgun pour breaching out of a closed room has no flow (an injection's openings are not carved groups); no
   lava pool in vrliquidtest, so lava's flow was seen only as a pour's fall.
-- **Tests**: fluidflow_test 2/0, fluidprop_test 6/0; geomodwater's wet ("many craters", first order) and lipcheck run
-  alone: still failing as on next (above). Not run: mp_geomodwater, the full suites. Screenshots `review/fluidflow/`
-  (flat, 40 frames after the blast or pour; the lab is dark): bay 1's breach, bay 3's drain, a lava pour.
+- **Tests**: fluidflow_test 2/0, fluidprop_test 6/0. Against origin/next 5e9619d4a9 built in a second tree, run the
+  same way: vrdestruct 54/0, geomodsave 37/0, carve_liquid 5/0 on both; mp_geomodwater 9/1 on both ("the host's
+  settle"); geomodwater the same FAIL lines on both (lipcheck's lip and fill, wet's dry samples -- the same 588 of 12399
+  -- the four many-craters scenes, settle/meshcheck "dry under the surface", floorcheck, lightcheck, swimcheck), the
+  main-thread cost checks (0.5 ms) failing on both. lipcheck's cost interleaved A,B x3: this branch 0.61 0.53 0.57
+  (median 0.57), next 0.55 0.63 0.47 (0.55): noise on a busy machine, not the flows (applyFlows: up to 8 flows, a
+  column of cell lookups each). The wet check against the level now changed no verdict in these scenes (their pools
+  endless or unchanged): none newly passes or fails.
+- **Look**: the flow's sheet takes its place's light but never under 96 of 255 (churned water, full of air: it read
+  black in the lab's dark rooms). `review/fluidflow/composite.png` (flat, 40 frames in, two `vr_test_dlights` lights
+  ahead for the breach and the drain): bay 1's breach, bay 3's drain, a lava pour; `breach_water.png` the first alone.
+- **Left for a later task** (solver): merging pools pouring from both floors, a shrinking puddle's cells vanishing
+  instead of draining, a crater filling only once its solve lands, vrtesthall's dry crater-bottom samples.

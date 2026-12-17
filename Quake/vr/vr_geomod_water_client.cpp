@@ -493,7 +493,13 @@ struct SheetQuad
 
 // A sheet's quads uploaded to its slot, each both ways round (the model's surfaces: 2 a quad, fillSheetModel); its
 // flat light taken once, at `lightAt`.
-void uploadSheet(CascadeModel& cm, const SheetQuad* quads, int count, const glm::vec3& lightAt, bool hasWorld, float gain = 0.5f)
+void uploadSheet(CascadeModel&    cm,
+                 const SheetQuad* quads,
+                 int              count,
+                 const glm::vec3& lightAt,
+                 bool             hasWorld,
+                 float            gain  = 0.5f,
+                 float            least = 28.f)
 {
     const qvr_brush_reserve_t*                          r          = R_RuntimeBrushReserve();
     brushes::detail::Built&                             b          = cm.built;
@@ -559,9 +565,9 @@ void uploadSheet(CascadeModel& cm, const SheetQuad* quads, int count, const glm:
                 mid[2] += 16.f;
                 R_LightPointColor(mid, 0.f, &lc, rgb);
             }
-            const unsigned r8 = static_cast<unsigned>(za::clamp(rgb[0] * gain, 28.f, 255.f));
-            const unsigned g8 = static_cast<unsigned>(za::clamp(rgb[1] * gain, 28.f, 255.f));
-            const unsigned b8 = static_cast<unsigned>(za::clamp(rgb[2] * gain, 28.f, 255.f));
+            const unsigned r8 = static_cast<unsigned>(za::clamp(rgb[0] * gain, least, 255.f));
+            const unsigned g8 = static_cast<unsigned>(za::clamp(rgb[1] * gain, least, 255.f));
+            const unsigned b8 = static_cast<unsigned>(za::clamp(rgb[2] * gain, least, 255.f));
             lightTexel        = 0xff000000u | (b8 << 16) | (g8 << 8) | r8;
         }
         floodRender.flatLight.assign(static_cast<za::SizeT>(QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH), lightTexel);
@@ -715,7 +721,7 @@ bool uploadFlow(CascadeModel& cm, const Flow& f, const FlowNow& fn, double now, 
             arc                   = arc1;
         }
     }
-    uploadSheet(cm, quads, flowSegments * 2, glm::vec3{f.mouth.x, f.mouth.y, (fn.zLo + fn.zHi) * 0.5}, hasWorld, 0.8f); // (churned: paler)
+    uploadSheet(cm, quads, flowSegments * 2, glm::vec3{f.mouth.x, f.mouth.y, (fn.zLo + fn.zHi) * 0.5}, hasWorld, 0.8f, 96.f); // (churned, full of air: paler, never dark)
     return true;
 }
 
