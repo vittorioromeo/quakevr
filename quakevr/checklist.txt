@@ -59,6 +59,7 @@ vr: eliminate carved ledge and caustics volume hitches during destruction (vr_le
 vr: add typed brush_kind_t and brush_id to qmodel_t (gl_model.h/c, vr_brushes_model.cpp) and replace model->name string parsing and atoi(name + 1) across vr_ledges, vr_brush_materials, vr_brush_query, vr_ao, vr_audiosim, vr_dlightmap, vr_geomod, and vr_permdecals {tags:vr}
 vr: replace hot classname, model->name, and texture->name string checks with typed lookups (vr_entclass.hpp self-validating edict_t classname cache; modelmeta::Trait bits for gib_brain/vr_fueltank/vrbarmor_/vrdoll/AmmoBox; TEXTYPE_ISLIQUID in vr_retro; Mod_IsBspSubmodel/Mod_IsInlineBrush in vr_lighting & vr_modelmetadata; remove redundant cacheWorldName in vr_detail) {tags:vr}
 vr: half-res amb sun volume (vr_amb_sunvol.cpp, gl_shaders.h/c), eliminate redundant handsUpdate() in vr_voicenotes.cpp, defer carved-brush ledge rebuilds during explosions in vr_ledges.cpp, cap stealth cornerTests to 12 in vr_stealth.cpp, and parallelize particle buildLying() in vr_particles.cpp {tags:vr}
+vr: remove per-frame DLSS GL queries/error stalls and redundant post-blit unlockForD3D() glFlush() (vr_dlss.cpp), narrow GL_ALL_BARRIER_BITS in vr_dlss.cpp/vr_dlssfg.cpp, and throttle grass bendmap updates above ~77 Hz in vr_grass.cpp {tags:vr}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
