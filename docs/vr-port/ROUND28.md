@@ -12958,7 +12958,7 @@ His profiler3.sav capture (F:\qvr_trace9_profiler3.tracy): `box3d before step` 0
   wall it reaches below its level (on the old obsidian). A fresh start map is the fair check.
 - **Not done here** (fluidprop's): the level resetting lower then rising back, the fill not going down as gaps open.
 
-## agcost: the armed humanoids' arms solve a third cheaper, bit for bit (branch agent/agcost, 2026-12-17)
+## agcost: the armed humanoids' arms solve at half the cost, bit for bit (branch agent/agcost, 2026-12-17)
 
 His ask: cut the armed grunts' per-frame CPU cost with no behaviour or look change (trace9 on profiler3.sav: arms solve
 0.28 ms a frame, VR_AG_PropThink 0.28, place pose 0.08).
