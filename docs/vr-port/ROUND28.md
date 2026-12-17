@@ -13297,3 +13297,47 @@ the clipping's, not the stealth code's.
 - **Tests**: dlss_test 3/1 (the Quality + flat TAA case: "TAA resolved as well as DLSS", the same on next's exe, 2 of
   2), dlssfg_test 8/0 (a first run's "real frames well under the FPS limit" on a busy machine passed again),
   split_upscale 152/0, split_hotplug 53/0, d3dfail 10/0, reflex 3/0, flathdr 5/0.
+
+## oneusescreen: the one-use guns' amber ammo screens, in a bezel of their own (branch agent/oneusescreen, 2026-12-18)
+
+His words (2026-12-17, after a player missed that enemy guns are one-use): "add an ammo/fuel screen with a different
+look (to distinguish it from reloadable weapons) on all one use guns", amber and a different font as his mockup
+(`qvr-kit/scratch/notes_oneuse/oneuse_screen_mockup.webp`), red with a big X when spent, a small metal enclosure that
+comes with the screen (not baked into the gun's model), the style picked per weapon in Weapon Offsets.
+
+- **The look** (`Quake/vr/vr_oneusescreen.cpp`): drawn as geometry, not through the CRT image: amber seven-segment
+  digits (slanted, the unlit segments a faint ghost "8" as a real LED display) right-aligned in 2 places (3 for fuel or
+  a full count of 100+), five tick bars either side lit from the bottom as full as the gun is (`ceil(5 * count /
+  full)`, at least one while any is left), on dark amber glass a little lighter at its top. Spent (count 0): the glass
+  turns dark red, the digits' ghosts red, no tick lit, a big red X corner to corner. "--" when the count is not known
+  (a lying gun the server tells no clip for). Fuel guns (`wpntxt_fuel 1`) show the percentage of `wpntxt_full`, never 0
+  while any is left.
+- **The bezel**: a chamfered frame made with it (an inner lip, a flat front, a chamfered outer edge, sides 6 font
+  pixels deep so a glass tilted on a flat top stays boxed in down to the gun) and a domed rivet in each corner, lit per
+  face by the world's light at the screen as the alias models are (`coil::lightAt`: the view model's minimum light
+  included) and a fixed key light. Its own offset (font pixels), turn and size (times the glass; 0 none) per weapon.
+- **Where it is drawn**: every place the CRT screens are queued branches on the weapon's style
+  (`oneusescreen::styled`): a held gun (`vr_view_weapon.cpp` queueWeaponText: its count the hand's ammo counter), and
+  `vr_view.cpp` idleAttachments (holstered, lying about: the networked clip, another player's held gun: his gun look's
+  clip), so flat play and other players see the same state. Drawn in `VR_DrawSceneOpaque` after the screens' panels
+  (not through a portal), the seat's own entries only, `flatModelFov`, with the ammo screens' own motion for SpaceWarp
+  (`text3d::otherScreenMotion`: indices 32..47 of text3d's motion table). No CRT glow light for it.
+- **Keys** (`vr_weapons.inc`, weapons.txt `defaults`): `wpntxt_style` (0 Regular, 1 One-Use), `wpntxt_full`,
+  `wpntxt_fuel`, `wpnbez_x/_y/_z`, `wpnbez_pitch/_yaw/_roll`, `wpnbez_scale` (1). Weapon Offsets > Ammo Screen: a
+  Style row under its header, and a "One-Use Screen" section (Full Count, Counts: Rounds / Fuel %, Bezel X/Y/Z,
+  Pitch/Yaw/Roll, Scale). Weapon Studio classes them (`wpntxt_fuel` a choice, `wpnbez_scale` a scale).
+- **Defaults**: One-Use, shown, on every one-use gun (QC `VR_Weapon_Spent`'s: the enemy guns, the chainsaw's id with
+  the drill, the flare gun): slot 21 burst rifle (full 30, `vr_gruntgun_ammo`), 22 laser rifle (20,
+  `vr_enfrifle_ammo`), 37 flare gun (2), 20 chainsaw and 60 drill (fuel, 100: the tank), AD's 58 rocket (4), 59
+  grenade (6), 27 plasma (20), 28 defender (8), 29 centurion (30), 30 flamethrower and 31 poison sprayer (fuel, 100), 32
+  crossbow (10). Placed on the top of the receiver (the chainsaw's and drill's engine), tilted back to the eye (pitch
+  60), raised off the top by `wpntxt_z`; anchors snap to the model's vertices (`wpntxt_av`), so the lift is the
+  extra offset (about 0.86 / Scale model units per unit). The AD guns keep their earlier screen places (their models
+  need AD's art: not drawn in the test base, not re-placed here).
+- **Test**: `vr_oneuse_screen_test <name> full|low|empty [slot]` (the main hand's last queued One-Use screen: drawn,
+  its style, its slot, full: every tick and the count at its full; low: fewer ticks; empty: spent, the X, no ticks,
+  count 0). `Misc/quakevr/oneuse_screen_test.sh <agent> [shots] [guns]`: flat play, e1m1, each of grunt, enf, flare,
+  saw, drill, ad20, ad26 given (`vr_test_give_wid`, impulse 149), checked full, made low (impulse 214 / one flare /
+  impulse 227) and checked, emptied (fired / run dry) and checked; `shots` composes the close-ups
+  (`vr_debug_screen_cam`). Scenario `oneuse_screens` (a burst rifle and a flare gun in vrtesthall).
+- Review: `review/oneusescreen/guns.png` (every one-use gun's screen full, low, empty), `menu.png` (the page).
