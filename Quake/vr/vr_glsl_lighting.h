@@ -11,13 +11,16 @@
     "	vec3 dp1perp = cross(n, dpdx);\n"                                                                                                                                           \
     "	vec3 t = dp2perp * duvdx.x + dp1perp * duvdy.x;\n"                                                                                                                          \
     "	vec3 b = dp2perp * duvdx.y + dp1perp * duvdy.y;\n"                                                                                                                          \
-    "	float k = inversesqrt(max(max(dot(t, t), dot(b, b)), 1e-24));\n"                                                                                                            \
+    "	float tt = dot(t, t), bb = dot(b, b);\n"                                                                                                                                    \
+    "	float k;\n"                                                                                                                                                                 \
     "	if (axes)\n"                                                                                                                                                                \
     "	{\n"                                                                                                                                                                        \
-    "		t *= inversesqrt(max(dot(t, t), 1e-24));\n"                                                                                                                                \
-    "		b *= inversesqrt(max(dot(b, b), 1e-24));\n"                                                                                                                                \
+    "		t *= inversesqrt(max(tt, 1e-24));\n"                                                                                                                                       \
+    "		b *= inversesqrt(max(bb, 1e-24));\n"                                                                                                                                       \
     "		k = 1.0;\n"                                                                                                                                                                \
     "	}\n"                                                                                                                                                                        \
+    "	else\n"                                                                                                                                                                     \
+    "		k = inversesqrt(max(max(tt, bb), 1e-24));\n"                                                                                                                               \
     "	vec4 s = RetroAux(tex, uv, duvdx, duvdy); // QVR: smooth, or the retro textures' blocks (vr_retro.h)\n"                                                                     \
     "	vec2 m = s.xy * 2.0 - 1.0; // x and y (RG8): z makes it unit length\n"                                                                                                      \
     "	float z = sqrt(max(1.0 - dot(m, m), 0.0025));\n"                                                                                                                            \
@@ -146,90 +149,85 @@ QVR_RETROLIGHT_GLSL /* QVR: retro lighting (vr_retrolight.h) */ \
 "// A spot light's cone at a point, dir the unit direction from it to the light: 1 inside its inner cone, smoothly\n"\
 "// down to 0 at its outer one; 1 for a point light (spot: xyz the direction / (cos inner - cos outer), w cos inner /\n"\
 "// (cos inner - cos outer); zero for a point light).\n"\
-"float SpotCone(Light l, vec3 dir)\n"\
+"float SpotCone(vec4 spot, vec3 dir)\n"\
 "{\n"\
-"	return 1.0 - smoothstep(0.0, 1.0, l.spot.w + dot(l.spot.xyz, dir));\n"\
+"	return 1.0 - smoothstep(0.0, 1.0, spot.w + dot(spot.xyz, dir));\n"\
 "}\n"\
 "\n"\
-"// A spot light's shadow: one tile (l.shadow: xy origin, z size), a perspective projection about its direction,\n"\
-"// l.shadow2.x the tangent of the tile's half angle (inside its border); right and up as vr_lighting.cpp's spotFrame.\n"\
-"// SpotShadowAt: where it reads (xy the atlas texel, z the reference depth); SpotShadow: the filtered compare there.\n"\
-"vec3 SpotShadowAt(Light l, vec3 pos, vec3 n)\n"\
+"// A spot light's shadow: one tile (shadow: xy origin, z size), a perspective projection about its direction,\n"\
+"// spread the tangent of the tile's half angle (inside its border); right and up as vr_lighting.cpp's spotFrame.\n"\
+"// SpotShadowAt: where it reads (xy the atlas texel, z the reference depth).\n"\
+"vec3 SpotShadowAt(uint lk, vec3 origin, vec4 shadow, float spread, vec3 pos, vec3 n)\n"\
 "{\n"\
-"	vec3 fwd = normalize(l.spot.xyz);\n"\
+"	vec3 fwd = normalize(Lights[lk].spot.xyz);\n"\
 "	vec3 right = normalize(cross(fwd, abs(fwd.z) < 0.9 ? vec3(0., 0., 1.) : vec3(1., 0., 0.)));\n"\
 "	vec3 up = cross(right, fwd);\n"\
-"	float size = l.shadow.z, spread = l.shadow2.x;\n"\
-"	vec3 d = pos - l.origin;\n"\
+"	float size = shadow.z;\n"\
+"	vec3 d = pos - origin;\n"\
 "	float texel = 2.0 * max(dot(d, fwd), SHADOW_NEAR) * spread / max(size - 2.0 * SHADOW_BORDER, 1.0);\n"\
 "	float grazing = 1.0 - clamp(dot(n, -d) / max(length(d), 1e-3), 0.0, 1.0);\n"\
 "	d += n * texel * ShadowBias * (1.0 + grazing);\n"\
 "	float z = max(dot(d, fwd), SHADOW_NEAR);\n"\
 "	vec2 st = clamp(vec2(dot(d, right), dot(d, up)) / (z * spread), -1.0, 1.0);\n"\
 "	float k = 1.0 - 2.0 * SHADOW_BORDER / size;\n"\
-"	return vec3(l.shadow.xy + (st * (0.5 * k) + 0.5) * size, SHADOW_NEAR / z * (1.0 + 0.002 * ShadowBias));\n"\
-"}\n"\
-"float SpotShadow(Light l, vec3 pos, vec3 n)\n"\
-"{\n"\
-"	vec3 at = SpotShadowAt(l, pos, n);\n"\
-"	return ShadowFilter(ShadowAtlas, at.xy, at.z);\n"\
+"	return vec3(shadow.xy + (st * (0.5 * k) + 0.5) * size, SHADOW_NEAR / z * (1.0 + 0.002 * ShadowBias));\n"\
 "}\n"\
 "\n"\
 "// A virtual light follows exactly the movement transform. Its straight ray in the destination\n"\
 "// represents the folded source/exit path; attenuation therefore keeps its full travelled distance.\n"\
-"float PortalLightPath(Light l, vec3 pos)\n"\
+"// Gate fields are loaded lazily from Lights[lk] only when gatelo.w > 0 (avoids 7 vec4 SSBO loads on normal lights).\n"\
+"float PortalLightPath(uint lk, vec3 origin, vec3 pos)\n"\
 "{\n"\
 "#if defined(QVR_PROBE_NOGATE) || defined(QVR_LITE_NOPORTALLIGHT)\n" /* QVR: vr_gles_define's probe (C4l); the ES lite form (C4l): no portal lights (vr_portals 0: none made) */ \
 "    return 1.0;\n"\
 "#endif\n"\
-"    if (l.gatelo.w <= 0.0) return 1.0;\n"\
-"    float a = dot(l.origin, l.gateplane.xyz) - l.gateplane.w;\n"\
-"    float b = dot(pos, l.gateplane.xyz) - l.gateplane.w;\n"\
+"    vec4 gatelo = Lights[lk].gatelo;\n"\
+"    if (gatelo.w <= 0.0) return 1.0;\n"\
+"    vec4 gateplane = Lights[lk].gateplane;\n"\
+"    float a = dot(origin, gateplane.xyz) - gateplane.w;\n"\
+"    float b = dot(pos, gateplane.xyz) - gateplane.w;\n"\
 "    if (a >= 0.0 || b <= 0.0) return 0.0;\n"\
-"    vec3 entry = mix(l.origin, pos, -a / (b - a));\n"\
-"    vec4 p = vec4(entry, 1.0), light = vec4(l.origin, 1.0);\n"\
-"    vec3 sourceEntry = vec3(dot(l.gateinverse[0], p), dot(l.gateinverse[1], p), dot(l.gateinverse[2], p));\n"\
-"    if (any(lessThan(sourceEntry, l.gatelo.xyz - 0.1)) || any(greaterThan(sourceEntry, l.gatehi.xyz + 0.1))) return 0.0;\n"\
-"    vec3 sourceLight = vec3(dot(l.gateinverse[0], light), dot(l.gateinverse[1], light), dot(l.gateinverse[2], light));\n"\
-"    return ShadowLookup(ShadowAtlas, l.gateshadow.xyz, sourceEntry - sourceLight);\n"\
+"    vec3 entry = mix(origin, pos, -a / (b - a));\n"\
+"    vec4 p = vec4(entry, 1.0), light = vec4(origin, 1.0);\n"\
+"    vec4 gi0 = Lights[lk].gateinverse[0], gi1 = Lights[lk].gateinverse[1], gi2 = Lights[lk].gateinverse[2];\n"\
+"    vec3 sourceEntry = vec3(dot(gi0, p), dot(gi1, p), dot(gi2, p));\n"\
+"    if (any(lessThan(sourceEntry, gatelo.xyz - 0.1)) || any(greaterThan(sourceEntry, Lights[lk].gatehi.xyz + 0.1))) return 0.0;\n"\
+"    vec3 sourceLight = vec3(dot(gi0, light), dot(gi1, light), dot(gi2, light));\n"\
+"    return ShadowLookup(ShadowAtlas, Lights[lk].gateshadow.xyz, sourceEntry - sourceLight);\n"\
 "}\n"\
 "\n"\
-"#ifdef QVR_LITE_ONEFILTER\n" /* QVR: the ES lite form (C4l; QUEST_OPTIMISATIONS.md 6s): a spot's and a point light's shadow map read by one */ \
-"// filter's code (SpotShadow's and ShadowLookup's two copies of it cost ~2.5 ms of the Quest 3's GPU in a fight, by their\n"\
-"// presence alone): the filtered compare of a dynamic light's shadow map (l.shadow.z > 0) at pos (normal n).\n"\
-"float DlightShadowMap(Light l, vec3 pos, vec3 n)\n"\
+"// A spot's and a point light's shadow maps read by one filter's code (unified across Desktop, PCVR, and Quest ES;\n"\
+"// avoids emitting two full copies of ShadowFilter in the dynamic light loop).\n"\
+"float DlightShadowMap(uint lk, vec3 origin, vec4 shadow, float spread, vec3 pos, vec3 n)\n"\
 "{\n"\
 "	vec3 at;\n"\
-"	if (l.shadow2.x > 0.)\n"\
-"		at = SpotShadowAt(l, pos, n);\n"\
+"#ifdef QVR_PROBE_NOSPOTSHADOW\n" /* QVR: vr_gles_define's probe (C4l): no spot lights' shadow code */ \
+"	if (false)\n"\
+"#else\n"\
+"	if (spread > 0.)\n"\
+"#endif\n"\
+"		at = SpotShadowAt(lk, origin, shadow, spread, pos, n);\n"\
 "	else\n"\
 "	{\n"\
 "		float cell;\n"\
-"		vec3 f = ShadowFace(l.shadow.z, ShadowOffset(pos - l.origin, n, l.shadow.z), cell);\n"\
-"		at = vec3(l.shadow.xy + f.xy, f.z);\n"\
+"		vec3 f = ShadowFace(shadow.z, ShadowOffset(pos - origin, n, shadow.z), cell);\n"\
+"		at = vec3(shadow.xy + f.xy, f.z);\n"\
 "	}\n"\
 "	return ShadowFilter(ShadowAtlas, at.xy, at.z);\n"\
 "}\n"\
-"#endif\n"\
 "\n"\
-"// A dynamic light's shadow at pos (normal n), times its cone there (SpotCone: 1 for a point light). l.shadow2.y: the share\n"\
+"// A dynamic light's shadow at pos (normal n), times its cone there (SpotCone: 1 for a point light). shadow2.y: the share\n"\
 "// its shadow lets through (fading in or out: vr_lighting.cpp's selectDlights; 0 a full shadow).\n"\
-"float LightShadow(Light l, vec3 pos, vec3 n, float cone)\n"\
+"float LightShadow(uint lk, vec3 origin, vec4 shadow, vec3 pos, vec3 n, float cone)\n"\
 "{\n"\
 "#ifdef QVR_PROBE_NOSHADOW\n" /* QVR: vr_gles_define's probe (C4e): no shadow code */ \
 "	return cone;\n"\
 "#endif\n"\
-"	cone *= PortalLightPath(l, pos);\n"\
-"	if (l.shadow.z <= 0. || cone <= 0.)\n"\
+"	cone *= PortalLightPath(lk, origin, pos);\n"\
+"	if (shadow.z <= 0. || cone <= 0.)\n"\
 "		return cone;\n"\
-"#ifdef QVR_PROBE_NOSPOTSHADOW\n" /* QVR: vr_gles_define's probe (C4l): no spot lights' shadow code */ \
-"	if (false)\n"\
-"#elif defined(QVR_LITE_ONEFILTER)\n" \
-"	return cone * mix(RetroShadowQuant(DlightShadowMap(l, pos, n)), 1.0, l.shadow2.y);\n"\
-"#endif\n"\
-"	if (l.shadow2.x > 0.)\n"\
-"		return cone * mix(RetroShadowQuant(SpotShadow(l, pos, n)), 1.0, l.shadow2.y); // QVR: in retro lighting's levels\n"\
-"	return cone * mix(RetroShadowQuant(ShadowLookup(ShadowAtlas, l.shadow.xyz, ShadowOffset(pos - l.origin, n, l.shadow.z))), 1.0, l.shadow2.y);\n"\
+"	vec2 sh2 = Lights[lk].shadow2.xy;\n"\
+"	return cone * mix(RetroShadowQuant(DlightShadowMap(lk, origin, shadow, sh2.x, pos, n)), 1.0, sh2.y);\n"\
 "}\n"\
 "\n"\
 "// Quake's dynamic lights ignore the angle they reach a surface at: DlightAngle blends in Lambert's (ndl: the normal\n"\
@@ -247,9 +245,9 @@ QVR_RETROLIGHT_GLSL /* QVR: retro lighting (vr_retrolight.h) */ \
 "}\n"\
 "\n"\
 "// DarkPlaces' angle term: Lambert's, over the light's ambient (its minlight: an explosion lights what faces away too).\n"\
-"float LightAngleDP(Light l, float ndl)\n"\
+"float LightAngleDP(float minlight, float ndl)\n"\
 "{\n"\
-"	return mix(1.0, l.minlight + (1.0 - l.minlight) * max(ndl, 0.0), DlightAngle);\n"\
+"	return mix(1.0, minlight + (1.0 - minlight) * max(ndl, 0.0), DlightAngle);\n"\
 "}\n"\
 "\n"\
 "// QVR: specular anti-aliasing (vr_specular_aa: Parallax.w, 0 off). Bumps smaller than a pixel make the sheen sparkle\n"\
@@ -296,26 +294,27 @@ QVR_SAMPLER_TWINS(QVR_BUMPED_NORMAL_FUNCS)\
 "\n"\
 "// A map light's shadow of moving things: the share of the baked light `lit` at pos (normal n) that the\n"\
 "// light gave and something moving now blocks, where the world itself does not (the baked light has that).\n"\
-"float MapLightShadow(Light l, vec3 pos, vec3 n, vec3 lit)\n"\
+"float MapLightShadow(uint lk, vec3 origin, vec4 shadow, vec3 pos, vec3 n, vec3 lit)\n"\
 "{\n"\
 "#if defined(QVR_PROBE_NOSHADOW) || defined(QVR_LITE_NOMAPSHADOW)\n" /* QVR: vr_gles_define's probe (C4e): no shadow code; the ES lite form (C4l): no map light shadows (vr_shadow_maplights 0: no light has one) */ \
 "	return 1.0;\n"\
 "#endif\n"\
-"	vec3 d = pos - l.origin;\n"\
+"	vec3 d = pos - origin;\n"\
 "	float dist = length(d);\n"\
-"	float given = (l.shadow2.z - dist * l.shadow2.w) * (0.5 + 0.5 * max(dot(n, -d / max(dist, 1e-3)), 0.0)) / 255.0;\n"\
+"	vec4 sh2 = Lights[lk].shadow2;\n"\
+"	float given = (sh2.z - dist * sh2.w) * (0.5 + 0.5 * max(dot(n, -d / max(dist, 1e-3)), 0.0)) / 255.0;\n"\
 "	if (given <= 0.)\n"\
 "		return 1.0;\n"\
 "	float cell;\n"\
-"	vec3 f = ShadowFace(l.shadow.z, ShadowOffset(d, n, l.shadow.z), cell); // the same place in both maps' blocks\n"\
-"	if (((uint(l.shadow.w) - 1u) & (1u << uint(cell))) == 0u) // nothing moving drawn in this face (l.shadow.w: 1 + the\n"\
+"	vec3 f = ShadowFace(shadow.z, ShadowOffset(d, n, shadow.z), cell); // the same place in both maps' blocks\n"\
+"	if (((uint(shadow.w) - 1u) & (1u << uint(cell))) == 0u) // nothing moving drawn in this face (shadow.w: 1 + the\n"\
 "		return 1.0; // faces that have, vr_lighting.cpp)\n"\
-"	float moving = ShadowFilter(ShadowAtlas, l.shadow.xy + f.xy, f.z); // first: nothing moving in the way, mostly\n"\
+"	float moving = ShadowFilter(ShadowAtlas, shadow.xy + f.xy, f.z); // first: nothing moving in the way, mostly\n"\
 "	if (moving > 0.999) // (the filter's weights may not sum to exactly 1)\n"\
 "		return 1.0;\n"\
-"	float blocked = ShadowFilter(ShadowStatic, l.shadow2.xy + f.xy, f.z) * (1.0 - moving);\n"\
+"	float blocked = ShadowFilter(ShadowStatic, sh2.xy + f.xy, f.z) * (1.0 - moving);\n"\
 "	float lum = max(lit.r, max(lit.g, lit.b));\n"\
-"	return RetroShadowQuant(1.0 - clamp(given / max(lum, 1e-3), 0.0, 1.0) * blocked * l.color.x); // QVR: in retro lighting's levels\n"\
+"	return RetroShadowQuant(1.0 - clamp(given / max(lum, 1e-3), 0.0, 1.0) * blocked * Lights[lk].color.x); // QVR: in retro lighting's levels\n"\
 "}\n"\
 "\n"
 
@@ -371,8 +370,9 @@ QVR_SAMPLER_TWINS(QVR_BUMPED_NORMAL_FUNCS)\
     "float AOEllipsoid(vec3 q, vec3 m, float reach)\n"                                                                                                                \
     "{\n"                                                                                                                                                             \
     "	float d = max(length(q), 1e-4);\n"                                                                                                                              \
-    "	float h = -dot(m, q) / d;\n"                                                                                                                                    \
-    "	float s = min(1.0 / d, 1.0);\n"                                                                                                                                 \
+    "	float invd = 1.0 / d;\n"                                                                                                                                        \
+    "	float h = -dot(m, q) * invd;\n"                                                                                                                                 \
+    "	float s = min(invd, 1.0);\n"                                                                                                                                    \
     "	float ff = h >= s ? h * s * s : h <= -s ? 0.0 : (h + s) * (h + s) * s * 0.25;\n"                                                                                \
     "	return ff * (1.0 - smoothstep(1.0, reach, d));\n"                                                                                                               \
     "}\n"                                                                                                                                                             \

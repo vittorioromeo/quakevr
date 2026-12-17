@@ -61,10 +61,11 @@ void main()
     vec2 p = gl_FragCoord.xy - Rect.xy;
     vec2 uv = p * Rect.zw;
     vec3 c = texelFetch(Scene, ivec2(p), 0).rgb;
-    vec2 q = (uv * 2.0 - 1.0) * vec2(Visor.w, 1.0); // the screen's height 2, 0 at the middle
+    vec2 q = vec2(0.0);
     float edge = 0.0;
     if (Visor.x > 0.0)
     {
+        q = (uv * 2.0 - 1.0) * vec2(Visor.w, 1.0); // the screen's height 2, 0 at the middle
         edge = smoothstep(0.45, 1.0, length(q) / length(vec2(Visor.w, 1.0))); // 1 in the corners
         float f = (1.5 * edge + 4.0 * Visor.y * (0.3 + edge)) * Visor.x;      // the fringe, pixels
         if (f > 0.05)
@@ -78,7 +79,9 @@ void main()
     if (GlowOn > 0.0)
         c += texture(Glow, uv).rgb;
     float hi = max(Tone.x, 1.0); // the curve's top: 1, or HDR output's peak (the same curve under it: the SDR picture's colours)
-    vec3 c0 = Tone.x > 0.0 ? QvrTonemapTo(max(c, 0.0), Tone.yz, hi) : clamp(c, 0.0, 1.0); // as shown without the grade
+    vec3 c0 = vec3(0.0);
+    if (Grade.x < 1.0)
+        c0 = Tone.x > 0.0 ? QvrTonemapTo(max(c, 0.0), Tone.yz, hi) : clamp(c, 0.0, 1.0); // as shown without the grade
     if (Grade.x > 0.0)
     {
         vec2 kw = Tone.x > 0.0 ? vec2(Tone.y, max(Tone.z, 1.25 * Grade2.y)) : vec2(0.7, max(1.5, 1.25 * Grade2.y));
@@ -87,16 +90,21 @@ void main()
         g = clamp(g, 0.0, 1.0);
         float s = Grade2.x * 0.08;
         g = s < 0.0 ? max(g + s, 0.0) / (1.0 + s) : g + s * (1.0 - g);
-        const float pivot = 0.45;
-        vec3 lo = pivot * pow(g / pivot, vec3(Grade.w));
-        vec3 hi = 1.0 - (1.0 - pivot) * pow(max((1.0 - g) / (1.0 - pivot), 0.0), vec3(Grade.w));
-        g = mix(lo, hi, step(pivot, g)) + past;
+        if (abs(Grade.w - 1.0) > 1e-4)
+        {
+            const float pivot = 0.45;
+            bvec3 above = greaterThanEqual(g, vec3(pivot));
+            vec3 base = mix(g * (1.0 / pivot), max((1.0 - g) * (1.0 / (1.0 - pivot)), 0.0), above);
+            vec3 pw = pow(base, vec3(Grade.w));
+            g = mix(pivot * pw, 1.0 - (1.0 - pivot) * pw, above);
+        }
+        g += past;
         float l = dot(g, vec3(0.2126, 0.7152, 0.0722));
         vec3 tint = mix(vec3(0.95, 0.99, 1.07), vec3(1.09, 1.0, 0.86), smoothstep(0.15, 0.7, l));
         g *= mix(vec3(1.0), tint, Grade.y);
         l = dot(g, vec3(0.2126, 0.7152, 0.0722));
         g = max(mix(vec3(l), g, Grade.z), 0.0);
-        c0 = mix(c0, g, Grade.x);
+        c0 = Grade.x < 1.0 ? mix(c0, g, Grade.x) : g;
     }
     if (Tone.w > 0.0) // HDR's emissive boost: the scene's brightest (lamps, flashes, explosions) brighter still
         c0 *= 1.0 + Tone.w * smoothstep(0.7, 1.5, max(c0.r, max(c0.g, c0.b)));

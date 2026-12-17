@@ -159,8 +159,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
     "		float det = dot(n, cross(dpdx, dpdy));\n"                                                                              \
     "		if (abs(det) > 1e-12)\n"                                                                                               \
     "		{\n"                                                                                                                   \
-    "			vec3 gs = (cross(dpdy, n) * duvdx.x + cross(n, dpdx) * duvdy.x) / det;\n"                                             \
-    "			vec3 gt = (cross(dpdy, n) * duvdx.y + cross(n, dpdx) * duvdy.y) / det;\n"                                             \
+    "			vec3 dp2perp = cross(dpdy, n), dp1perp = cross(n, dpdx);\n"                                                           \
+    "			float invDet = 1.0 / det;\n"                                                                                          \
+    "			vec3 gs = (dp2perp * duvdx.x + dp1perp * duvdy.x) * invDet;\n"                                                        \
+    "			vec3 gt = (dp2perp * duvdx.y + dp1perp * duvdy.y) * invDet;\n"                                                        \
     "			vec2 tpu = max(vec2(length(gs), length(gt)) * lq, vec2(1e-4));\n"                                                     \
     "			tpu = exp2(floor(log2(tpu) * 8.0 + 0.5) * 0.125);\n"                                                                  \
     "			RetroGrid = lq / (block * tpu);\n"                                                                                    \

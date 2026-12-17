@@ -16,16 +16,20 @@
     "	float reach = ParallaxReach(dist, cosa, depth); // along the ray; times sin(a) along the surface\n"                               \
     "	if (reach * reach < 0.11 * max(dot(dpdx, dpdx), dot(dpdy, dpdy)) || abs(det) < 1e-12)\n"                                          \
     "		return uv;\n"                                                                                                                    \
-    "	vec3 gu = (cross(dpdy, n) * duvdx.x + cross(n, dpdx) * duvdy.x) / det; // the coordinates' change per unit\n"                     \
-    "	vec3 gv = (cross(dpdy, n) * duvdx.y + cross(n, dpdx) * duvdy.y) / det;\n"                                                         \
+    "	vec3 dp2perp = cross(dpdy, n);\n"                                                                                                 \
+    "	vec3 dp1perp = cross(n, dpdx);\n"                                                                                                 \
+    "	float invDet = 1.0 / det;\n"                                                                                                      \
+    "	vec3 gu = (dp2perp * duvdx.x + dp1perp * duvdy.x) * invDet; // the coordinates' change per unit\n"                                \
+    "	vec3 gv = (dp2perp * duvdx.y + dp1perp * duvdy.y) * invDet;\n"                                                                    \
     "	vec3 shift = (ray + n * cosa) * reach; // along the surface, from the relief's top to its bottom\n"                               \
     "	vec2 duv = vec2(dot(shift, gu), dot(shift, gv));\n"                                                                               \
     "	// the walk from uv - duv * plane (the top) to uv + duv * (1 - plane); the surface never below the texture's average\n"           \
     "	// height (its smallest mip's), so a flat one (all at the top) or one mostly at the top isn't raised over the props\n"            \
     "	float plane = ParallaxPlane > 0. ? min(ParallaxPlane, 1.0 - textureLod(tex, QVR_UV(uv), 16.0).a) : 0.;\n"                         \
+    "	vec2 size = vec2(textureSize(tex, 0).xy);\n"                                                                                      \
     "	if (uvclamp.z > uvclamp.x || uvclamp.w > uvclamp.y)\n"                                                                            \
     "	{\n"                                                                                                                              \
-    "		vec2 margin = 0.5 / vec2(textureSize(tex, 0).xy);\n"                                                                             \
+    "		vec2 margin = 0.5 / size;\n"                                                                                                     \
     "		vec2 base = floor(uv - (uvclamp.xy + uvclamp.zw) * 0.5 + 0.5); // the whole textures the face is moved by\n"                     \
     "		vec2 lo = uvclamp.xy + base + margin - uv, hi = uvclamp.zw + base - margin - uv; // how far it may go\n"                         \
     "		float k = 1.0;\n"                                                                                                                \
@@ -42,7 +46,6 @@
     "	}\n"                                                                                                                              \
     "	uv -= duv * plane; // where the ray crosses the relief's top; ParallaxDist from the surface: less reach * plane\n"                \
     "	float over_surface = reach * plane;\n"                                                                                            \
-    "	vec2 size = vec2(textureSize(tex, 0).xy);\n"                                                                                      \
     "	float px = length(duvdx * size), py = length(duvdy * size); // the pixel's footprint in texels, its two ways\n"                   \
     "	float lod = max(log2(max(min(px, py), max(px, py) * 0.125)), 0.); // the mip level read (8x anisotropic)\n"                       \
     "	float texels = length(duv * size) * exp2(-lod); // the texels the ray crosses there\n"                                            \
@@ -248,7 +251,7 @@
     "		ray /= max(dist, 1e-3);\n"                                                                                                  \
     "		float reach = ParallaxReach(dist, -dot(ray, n), in_pdepth); // (also with ParallaxPlane: its texture's cap unknown here)\n" \
     "		if (reach > 0.)\n"                                                                                                          \
-    "			gl_FragDepth = ParallaxFragDepth(ViewProj, in_pos, normalize(in_pos - EyePos), reach * 1.01 + 0.01,\n"                     \
+    "			gl_FragDepth = ParallaxFragDepth(ViewProj, in_pos, ray, reach * 1.01 + 0.01,\n"                                            \
     "				(in_flags & CF_USE_POLYGON_OFFSET) != 0u);\n"                                                                             \
     "	}\n"                                                                                                                         \
     "}\n"
@@ -787,7 +790,9 @@
     "	vec2 p2 = mat2(0.8, 0.6, -0.6, 0.8) * p * 1.31 + vec2(3.1, 1.7);\n"                                                                                                                                    \
     "	s = sin(p2 + 0.6 * sin(p2.yx * vec2(1.3, 1.1) + vec2(t * 1.2 + 2.0, t * 1.56 + 2.0)));\n"                                                                                                              \
     "	float l2 = 1.0 - abs(s.x + s.y) * 0.5;\n"                                                                                                                                                              \
-    "	float c = pow(max(l1, l2), 8.0);\n"                                                                                                                                                                    \
+    "	float lm = max(l1, l2);\n"                                                                                                                                                                             \
+    "	lm *= lm; lm *= lm;\n"                                                                                                                                                                                 \
+    "	float c = lm * lm;\n"                                                                                                                                                                                  \
     "	return 1.0 + wet * Water2.y * (0.4 + 0.6 * abs(facing.z)) * (c * 1.6 - 0.5);\n"                                                                                                                        \
     "}\n"                                                                                                                                                                                                    \
     "\n"
