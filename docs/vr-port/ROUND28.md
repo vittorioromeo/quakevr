@@ -12996,6 +12996,51 @@ starting the leather's solves at relink (async) rather than at its first draw.
   wall it reaches below its level (on the old obsidian). A fresh start map is the fair check.
 - **Not done here** (fluidprop's): the level resetting lower then rising back, the fill not going down as gaps open.
 
+## rigidtoss: a settled pile of gore costs nothing a tick (branch agent/rigidtoss, 2026-12-17)
+
+His capture (F:\qvr_trace9_profiler3.tracy): "rigid bodies" (VR_RigidToss, SV_Physics_Toss's hook, once a tick for
+every toss and bounce entity) 0.43 ms a frame, 244 calls, growing with the pile.
+
+- **Measured first** (profiler3.sav, every monster blasted, then rounds of 20 blasts into the pool's floor; counters and
+  sub-scopes, since removed): every toss entity there is a rigid body; in a settled window 95% are asleep (Box3D's
+  write-back: FL_ONGROUND, velocity 0, the same origin) and 92% rest where keepInWorld last found them free (its own
+  early out). Their cost was not keepInWorld but (1) VR_PortalToss, which worked out each body's drawn middle
+  (`physics::modelCentre`: the shape's key, the box memo, the axes) before looking whether a gate exists or the thing
+  moves, about as much as keepInWorld; and (2) the profiler's own scope (its begin and end) round every call. An awake
+  body that moved asked `buried()` anew: the shape's key twice, the drawn centre's key, its byte-wise hash and map
+  lookup, the box memo, then the two contents (~3 us a body while blasts land).
+- **Fixed** (`vr_rigid.cpp`, `vr_portals_gates.cpp`), the same steps and answers as before:
+  - VR_RigidToss: a Box3D body (.vr_rigid, toss or bounce) asleep, resting where it was last found free
+    (`restsWhereFree`, keepInWorld's own test; an explosion's chunk needs no free place), its first contents known, is
+    handed straight to VR_PortalToss and box3d::toss, before the "rigid bodies" scope opens. Everything else as before.
+  - VR_PortalToss: the middle is worked out only when there is a gate and the thing moves (or
+    vr_portals_debug_split prints it).
+  - The buried memo keeps the two middles (box and drawn shape, in the body's axes) with the shape's key and frame they
+    came from: a body that moved with the same shape and frame asks only its axes and the two contents.
+    `vr_prop_query_verify 1` checks them against `buried()` (the reproduction ran through with it on: no mismatch).
+- **Measured** (ThinLTO, --exclusive, ABBA, medians of 2; A = origin/next's two files; both builds with a temporary
+  timer round the whole call in SV_Physics_Toss, ~0.05 us of its own a call; "settled": 720 ticks with nothing blasted,
+  "blasts": the rounds of blasts before it). ms a tick:
+
+  | interval | calls a tick | "rigid bodies" A | B | whole call A | B | us a call A | B |
+  |---|---|---|---|---|---|---|---|
+  | blasts 0 (90 monsters) | 761 / 763 | 0.570 | 0.385 | 0.546 | 0.419 | 0.72 | 0.55 |
+  | settled 0 | 874 / 872 | 0.365 | 0.180 | 0.407 | 0.260 | 0.46 | 0.30 |
+  | blasts 1 | 697 / 690 | 0.370 | 0.200 | 0.402 | 0.269 | 0.58 | 0.39 |
+  | settled 1 | 594 / 577 | 0.205 | 0.055 | 0.232 | 0.104 | 0.39 | 0.18 |
+  | blasts 2 | 605 / 585 | 0.270 | 0.120 | 0.302 | 0.176 | 0.50 | 0.30 |
+  | settled 2 | 507 / 487 | 0.095 | 0.015 | 0.122 | 0.061 | 0.24 | 0.13 |
+  | blasts 3 | 576 / 570 | 0.205 | 0.105 | 0.232 | 0.160 | 0.40 | 0.28 |
+  | settled 3 | 479 / 474 | 0.090 | 0.015 | 0.116 | 0.058 | 0.24 | 0.12 |
+
+  A settled pile's body now costs ~0.07 us (the timer's two clock reads are the rest of the 0.12); what is left grows
+  with the awake bodies, not the pile. "rigid bodies" no longer times the asleep ones (they are outside its scope).
+- **Not done**: the asleep bodies are still visited by SV_Physics's edict loop (SV_RunThink, VR_PhysicsEntityBegin/End,
+  the sendinterval): the edict index's sleep (vr_edictindex.cpp, questopt5-4) could take them out of the walk until
+  Box3D wakes them, but that needs Box3D's write-back to wake the index; not this task's.
+- Tools: scratch/rigidtoss_make_repro.py (the reproduction's cfg), rigidtoss_ab.sh / rigidtoss_ab_table.py (the A/B).
+- **Tests**: held_over_props fails its two torch cases (2.51 cm) the same on the base; the rest pass (explosion_debris, throw_spin, prop_climb, turned_box, teleporter_edges, agrunt_214/280, the targeted rest).
+
 ## agcost: the armed humanoids' arms solve at half the cost, bit for bit (branch agent/agcost, 2026-12-17)
 
 His ask: cut the armed grunts' per-frame CPU cost with no behaviour or look change (trace9 on profiler3.sav: arms solve
