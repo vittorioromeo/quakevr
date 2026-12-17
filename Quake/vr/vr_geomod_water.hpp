@@ -44,8 +44,9 @@ void addToScene(bool hasWorld);
 
 // The liquid a flood has at p (`c`: the carved world's contents there -- CONTENTS_EMPTY in a crater, or the compiled
 // leaf's CONTENTS_SOLID for a view in one: VR_LiquidContents), else `c`. Cheap without a flood.
-[[nodiscard]] int contents(const float* p, int c);
-[[nodiscard]] int settledContents(const float* p, int c);
+[[nodiscard]] int  contents(const float* p, int c);
+[[nodiscard]] bool mayAffectColumn(float x, float y, float zlo, float zhi);
+[[nodiscard]] int  settledContents(const float* p, int c);
 
 // Whether a compiled BSP liquid surface at `p` belongs to a promoted finite pool now drawn dynamically.
 [[nodiscard]] bool suppressedPoint(const glm::vec3& p);

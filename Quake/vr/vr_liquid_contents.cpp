@@ -11,8 +11,17 @@ extern "C" int VR_NoLiquidEffects(qmodel_t* model, const float* point)
     {
         return 0;
     }
-    const mleaf_t* leaf = Mod_PointInLeaf(const_cast<float*>(point), model);
-    bool           tele = false, liquid = false;
+    mleaf_t* leaf = Mod_PointInLeaf(const_cast<float*>(point), model);
+    if (leaf->tele_liquid == 1)
+    {
+        return 0;
+    }
+    if (leaf->tele_liquid == 3)
+    {
+        return 1;
+    }
+    bool tele = false, liquid = false;
+    bool hitTele = false;
     for (int i = 0; i < leaf->nummarksurfaces; i++)
     {
         const int index = leaf->firstmarksurface[i];
@@ -27,7 +36,7 @@ extern "C" int VR_NoLiquidEffects(qmodel_t* model, const float* point)
             continue;
         }
         tele = true;
-        if (za::fabs(DotProduct(point, surface.plane->normal) - surface.plane->dist) > 2.f)
+        if (hitTele || za::fabs(DotProduct(point, surface.plane->normal) - surface.plane->dist) > 2.f)
         {
             continue;
         }
@@ -38,10 +47,25 @@ extern "C" int VR_NoLiquidEffects(qmodel_t* model, const float* point)
         }
         if (within)
         {
-            return 1;
+            hitTele = true;
         }
     }
-    return tele && !liquid && qvr::worldtrace::isLiquid(leaf->contents);
+    if (leaf->tele_liquid == 0)
+    {
+        if (!tele)
+        {
+            leaf->tele_liquid = 1;
+        }
+        else if (!liquid && qvr::worldtrace::isLiquid(leaf->contents))
+        {
+            leaf->tele_liquid = 3;
+        }
+        else
+        {
+            leaf->tele_liquid = 2;
+        }
+    }
+    return hitTele || (tele && !liquid && qvr::worldtrace::isLiquid(leaf->contents));
 }
 
 extern "C" int VR_LiquidContents(qmodel_t* model, const float* point, int contents)

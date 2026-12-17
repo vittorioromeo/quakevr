@@ -1397,11 +1397,45 @@ void lieOnLiquid(const Particle&  p,
                  const glm::vec3& u,
                  const glm::vec4& uv,
                  const glm::vec4& color,
-                 const glm::vec3& eye)
+                 const glm::vec3& eye,
+                 bool             flat,
+                 float            waveCell,
+                 float            eyeDistance)
 {
-    const int n = za::clamp(static_cast<int>(za::ceil(1.5f * p.scale / 10.f)), 1, 12);
     // (at least a unit: the grid's triangles are a little off the bilinear surface worked out here)
-    const float              lift = za::max(p.org.z - p.floor, 1.f);
+    const float lift = za::max(p.org.z - p.floor, 1.f);
+    // Flat liquids (or past gridRise's 1024-unit fade distance): a single quad without per-vertex wave lookups.
+    if (flat || eyeDistance > 1024.f)
+    {
+        const za::SizeT end = lyingCount + 6;
+        if (lyingVertices.size() < end)
+        {
+            lyingVertices.resize(end);
+        }
+        const float z = p.floor + lift;
+        auto        v = [&](float su, float sr, float tu, float tv) -> gfx::Vertex
+        {
+            glm::vec3 pos = p.org + u * su + r * sr;
+            pos.z         = z;
+            return {pos, {tu, tv}, color, 0.f};
+        };
+        const gfx::Vertex a   = v(-1.f, -1.f, uv.x, uv.y);
+        const gfx::Vertex b   = v(1.f, -1.f, uv.z, uv.y);
+        const gfx::Vertex c   = v(-1.f, 1.f, uv.x, uv.w);
+        const gfx::Vertex d   = v(1.f, 1.f, uv.z, uv.w);
+        gfx::Vertex*      out = lyingVertices.data() + lyingCount;
+        out[0]                = a;
+        out[1]                = b;
+        out[2]                = d;
+        out[3]                = a;
+        out[4]                = d;
+        out[5]                = c;
+        lyingCount            = end;
+        return;
+    }
+    const float              step = za::max(10.f, waveCell * 0.75f);
+    const int                cap  = eyeDistance > 512.f ? 4 : 8;
+    const int                n    = za::clamp(static_cast<int>(za::ceil(1.5f * p.scale / step)), 1, cap);
     za::Vector<gfx::Vertex>& grid = lyingScratch.grid;
     grid.resize(static_cast<za::SizeT>((n + 1) * (n + 1)));
     for (int j = 0; j <= n; j++)
@@ -2068,6 +2102,8 @@ void buildLying()
     gfx::sceneCamera(eye, right, up);
     // Near the eye as the others (the particle vertex shader): faded from vr_particle_near_fade to _near_cull, none nearer.
     const auto [cull, fadeFrom] = nearLimits();
+    const bool  flat            = water::surfaceFlat();
+    const float waveCell        = water::surfaceCell();
     for (const za::U32 i : lying)
     {
         Particle&   p           = pool[i];
@@ -2115,7 +2151,7 @@ void buildLying()
         }
         const float     a     = za::min(p.color.a, 1.f);
         const glm::vec4 color = glm::vec4{glm::vec3{p.color} * lightOf[i] * a, p.additive ? 0.f : a} * nearFade;
-        lieOnLiquid(p, r, u, cellUv[p.cell], color, eye);
+        lieOnLiquid(p, r, u, cellUv[p.cell], color, eye, flat, waveCell, eyeDistance);
     }
 }
 
