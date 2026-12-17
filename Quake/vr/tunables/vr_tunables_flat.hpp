@@ -1034,12 +1034,12 @@ inline constexpr Tunable vr_flat_body_quake_bob{"vr_flat_body_quake_bob", "0", t
 inline constexpr Tunable vr_flat_hdr_emissive{"vr_flat_hdr_emissive", "0", tunableValue("0")};
 inline constexpr Tunable vr_flat_hdr_gamma{"vr_flat_hdr_gamma", "2.2", tunableValue("2.2")};
 inline constexpr Tunable vr_flat_hdr_whiten{"vr_flat_hdr_whiten", "0", tunableValue("0")};
-inline constexpr Tunable vr_flat_chest_holster_x{"vr_flat_chest_holster_x", "0", tunableValue("0")};
-inline constexpr Tunable vr_flat_chest_holster_y{"vr_flat_chest_holster_y", "0", tunableValue("0")};
+inline constexpr Tunable vr_flat_chest_holster_x{"vr_flat_chest_holster_x", "-4.75", tunableValue("-4.75")};
+inline constexpr Tunable vr_flat_chest_holster_y{"vr_flat_chest_holster_y", "1.75", tunableValue("1.75")};
 inline constexpr Tunable vr_flat_chest_holster_z{"vr_flat_chest_holster_z", "0", tunableValue("0")};
-inline constexpr Tunable vr_flat_chest_holster_pitch{"vr_flat_chest_holster_pitch", "0", tunableValue("0")};
-inline constexpr Tunable vr_flat_chest_holster_yaw{"vr_flat_chest_holster_yaw", "0", tunableValue("0")};
-inline constexpr Tunable vr_flat_chest_holster_roll{"vr_flat_chest_holster_roll", "0", tunableValue("0")};
+inline constexpr Tunable vr_flat_chest_holster_pitch{"vr_flat_chest_holster_pitch", "-23", tunableValue("-23")};
+inline constexpr Tunable vr_flat_chest_holster_yaw{"vr_flat_chest_holster_yaw", "39", tunableValue("39")};
+inline constexpr Tunable vr_flat_chest_holster_roll{"vr_flat_chest_holster_roll", "20", tunableValue("20")};
 #else
 extern Tunable tunables[3793]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_flat_gun_ahead = tunables[1914];
