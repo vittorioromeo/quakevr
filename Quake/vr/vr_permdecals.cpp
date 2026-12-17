@@ -830,11 +830,11 @@ int bakeEntities(const Stamp& s, double due)
     {
         entity_t*       e = &cl_entities[i];
         const qmodel_t* m = e->model;
-        if (!m || m->type != mod_brush || m->name[0] != '*' || VR_IsRuntimeBrushModel(m))
+        if (!Mod_IsBspSubmodel(m))
         {
             continue;
         }
-        const int number = atoi(m->name + 1);
+        const int number = m->brush_id;
         if (number <= 0 || number >= static_cast<int>(map.submodels.size()) ||
             map.submodels[static_cast<za::SizeT>(number)] != m)
         {
@@ -1566,9 +1566,9 @@ extern "C" void VR_PermDecalsLayout(void)
     for (int j = 1; j < MAX_MODELS; j++)
     {
         const qmodel_t* sub = cl.model_precache[j];
-        if (sub && sub->type == mod_brush && sub->name[0] == '*')
+        if (Mod_IsBspSubmodel(sub))
         {
-            const int n = atoi(sub->name + 1);
+            const int n = sub->brush_id;
             if (n > 0 && n < MAX_MODELS)
             {
                 map.submodels[static_cast<za::SizeT>(n)] = sub;

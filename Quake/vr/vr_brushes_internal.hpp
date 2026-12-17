@@ -81,7 +81,7 @@ struct MergeLinks
 };
 void               mergeBody(const za::Vector<const Built*>& parts, Built& out, MergeLinks& links);
 void               mergeSurfaces(const za::Vector<const Built*>& parts, Built& out, const MergeLinks& links);
-void               apply(qmodel_t* mod, Built* b, int sortId);
+void               apply(qmodel_t* mod, Built* b, int sortId, brush_kind_t kind, int brushId);
 bool               parseVec(int first, glm::dvec3& v);
 [[nodiscard]] bool serverReady();
 

@@ -241,13 +241,9 @@ void readClipBrushes(const qmodel_t* w)
         readClipBrushes(w);
     }
     int num = 0;
-    if (model->name[0] == '*')
+    if (Mod_IsBspSubmodel(model))
     {
-        if (model->name[1] < '0' || model->name[1] > '9')
-        {
-            return nullptr; // runtime brush model (e.g. carved geomod piece/group), not a BSP submodel
-        }
-        num = Q_atoi(model->name + 1);
+        num = model->brush_id;
     }
     else if (model != w)
     {

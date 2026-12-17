@@ -226,7 +226,7 @@ void selftest_f()
         Built built;
         build(&b, built);
         qmodel_t m{};
-        apply(&m, &built, 0);
+        apply(&m, &built, 0, MOD_BRUSH_RUNTIME, 0);
         // (its corners' average: inside a convex brush; the box tests on the flat-topped ones, where a level top is)
         glm::vec3 mid{0.f};
         for (const mvertex_t& v : built.vertexes)

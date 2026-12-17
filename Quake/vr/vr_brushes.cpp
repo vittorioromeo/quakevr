@@ -512,7 +512,7 @@ void rebuild(Entry& e, bool empty, bool texturesOnly = false)
     }
     if (e.model)
     {
-        apply(e.model, e.built.get(), e.brush.id);
+        apply(e.model, e.built.get(), e.brush.id, MOD_BRUSH_RUNTIME, e.brush.id);
         if (!texturesOnly)
         {
             forgetModel(e.model, e.brush.id, oldLo, oldHi);
@@ -600,7 +600,7 @@ void ownModel(Entry& e)
     if (e.model != e.own.get())
     {
         e.model = e.own.get();
-        apply(e.model, e.built.get(), e.brush.id);
+        apply(e.model, e.built.get(), e.brush.id, MOD_BRUSH_RUNTIME, e.brush.id);
     }
 }
 
@@ -609,7 +609,7 @@ void spareModel(Entry& e)
 {
     if (e.own)
     {
-        apply(e.own.get(), nullptr, 0);
+        apply(e.own.get(), nullptr, 0, MOD_BRUSH_RUNTIME, 0);
         registry.spareModels.pushBack(ZA_MOVE(e.own));
     }
     e.model = nullptr;
@@ -719,7 +719,7 @@ void placeGroupEntity(Group& g, int k)
         g.model      = sv.models[index];
         g.modelIndex = index;
     }
-    apply(g.model, g.built.get(), 0x7000 + k);
+    apply(g.model, g.built.get(), 0x7000 + k, MOD_BRUSH_RUNTIME_GROUP, k);
     if (auto* view = uploads.get())
         view->slots.bind(g);
     edict_t* ed = g.edict > 0 ? EDICT_NUM(g.edict) : nullptr;
@@ -770,7 +770,7 @@ void placeGroupModel(Group& g, int k)
             return;
         }
     }
-    apply(g.model, g.built.get(), 0x7000 + k);
+    apply(g.model, g.built.get(), 0x7000 + k, MOD_BRUSH_RUNTIME_GROUP, k);
     if (auto* view = uploads.get())
         view->slots.bind(g);
 }
@@ -960,7 +960,7 @@ void remakeGroup(int k)
             view->slots.retire(g);
         if (g.model)
         {
-            apply(g.model, nullptr, 0);
+            apply(g.model, nullptr, 0, MOD_BRUSH_RUNTIME_GROUP, -1);
             forgetModel(g.model);
         }
         liveBrushes.groups[static_cast<za::SizeT>(k)].reset();
@@ -1069,7 +1069,7 @@ bool placeEntity(Entry& e)
         if (e.model != mod)
         {
             e.model = mod;
-            apply(mod, e.built.get(), e.brush.id);
+            apply(mod, e.built.get(), e.brush.id, MOD_BRUSH_RUNTIME, e.brush.id);
         }
         return true;
     }
@@ -1103,7 +1103,7 @@ bool placeEntity(Entry& e)
     if (e.model != mod)
     {
         e.model = mod;
-        apply(mod, e.built.get(), e.brush.id);
+        apply(mod, e.built.get(), e.brush.id, MOD_BRUSH_RUNTIME, e.brush.id);
     }
     e.modelIndex = index;
     edict_t* ed  = e.edict > 0 ? EDICT_NUM(e.edict) : nullptr;
@@ -3312,7 +3312,7 @@ void reset()
     {
         if (e && e->model)
         {
-            apply(e->model, nullptr, e->brush.id);
+            apply(e->model, nullptr, e->brush.id, MOD_BRUSH_RUNTIME, e->brush.id);
         }
         if (e && e->own)
         {
@@ -3323,7 +3323,7 @@ void reset()
     {
         if (g && g->model)
         {
-            apply(g->model, nullptr, 0);
+            apply(g->model, nullptr, 0, MOD_BRUSH_RUNTIME_GROUP, -1);
         }
     }
     liveBrushes.groups.clear();
@@ -3512,8 +3512,9 @@ extern "C" int VR_RuntimeBrushModel(qmodel_t* mod)
     if (mod->name[0] == '*' && !ZA_STRNCMP(mod->name, groupPrefix, ZA_STRLEN(groupPrefix)))
     {
         // geomodcap2: a group's (its entity's precache, a saved game's: empty until the group places it)
-        Group* g = groupFromName(mod->name);
-        apply(mod, g && g->model == mod ? g->built.get() : nullptr, 0);
+        const int k = Q_atoi(mod->name + ZA_STRLEN(groupPrefix)) - 1;
+        Group*    g = groupAt(k);
+        apply(mod, g && g->model == mod ? g->built.get() : nullptr, 0, MOD_BRUSH_RUNTIME_GROUP, k);
         if (g && g->model == mod)
         {
             if (auto* view = uploads.get())
@@ -3529,18 +3530,18 @@ extern "C" int VR_RuntimeBrushModel(qmodel_t* mod)
     Entry* e = entryOf(id);
     if (e && e->own)
     {
-        apply(mod, nullptr, id); // (geomodcap2: a world piece draws from its own model: this name an older save's)
+        apply(mod, nullptr, id, MOD_BRUSH_RUNTIME, id); // (geomodcap2: a world piece draws from its own model: this name an older save's)
     }
     else if (e && e->built)
     {
         e->model = mod;
-        apply(mod, e->built.get(), id);
+        apply(mod, e->built.get(), id, MOD_BRUSH_RUNTIME, id);
         e->dirty    = true;
         e->uploaded = 0;
     }
     else
     {
-        apply(mod, nullptr, id); // (a save's brush, or one gone: empty)
+        apply(mod, nullptr, id, MOD_BRUSH_RUNTIME, id); // (a save's brush, or one gone: empty)
     }
     return 1;
 }

@@ -2437,7 +2437,7 @@ extern "C" int VR_GeomodClipEntity(edict_t* ent, const float* start, const float
         return 0;
     }
     const int idx = static_cast<int>(ent->v.modelindex);
-    if (idx <= 0 || idx >= MAX_MODELS || !sv.models[idx] || sv.models[idx]->name[0] != '*')
+    if (idx <= 0 || idx >= MAX_MODELS || !Mod_IsBspSubmodel(sv.models[idx]))
     {
         return 0;
     }
@@ -2448,7 +2448,7 @@ extern "C" int VR_GeomodClipEntity(edict_t* ent, const float* start, const float
     {
         return 0;
     }
-    if (!hull::carvedSubTrace(atoi(sv.models[idx]->name + 1), s, mn, mx, e, *trace))
+    if (!hull::carvedSubTrace(sv.models[idx]->brush_id, s, mn, mx, e, *trace))
     {
         return 0;
     }

@@ -2630,6 +2630,8 @@ visdone:
 	// we're looping through the submodels starting at 0.  Submodel 0 is the main model, so we don't have to
 	// worry about clobbering data the first time through, since it's the same data.  At the end of the loop,
 	// we create a new copy of the data to use the next time through.
+	mod->brush_kind = MOD_BRUSH_NONE; // QVR: typed brush classification
+	mod->brush_id = -1; // QVR: not a submodel
 	for (i=0 ; i<mod->numsubmodels ; i++)
 	{
 		bm = &mod->submodels[i];
@@ -2680,6 +2682,8 @@ visdone:
 			loadmodel = Mod_FindName (name);
 			*loadmodel = *mod;
 			strcpy (loadmodel->name, name);
+			loadmodel->brush_kind = MOD_BRUSH_SUBMODEL; // QVR: inline BSP submodel
+			loadmodel->brush_id = i + 1; // QVR: BSP submodel index
 			mod = loadmodel;
 		}
 	}

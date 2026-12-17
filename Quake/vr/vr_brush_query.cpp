@@ -33,7 +33,7 @@ mem::Cache<LiveBrushes> liveBrushes{"live brushes", mem::Never};
 
 [[nodiscard]] Group* groupOf(const qmodel_t* model)
 {
-    Group* g = model && model->name[0] == '*' ? groupFromName(model->name) : nullptr;
+    Group* g = model && model->brush_kind == MOD_BRUSH_RUNTIME_GROUP ? groupAt(model->brush_id) : nullptr;
     return g && g->model == model ? g : nullptr;
 }
 
@@ -101,7 +101,7 @@ za::U32 revision(const qmodel_t* model)
     {
         return g->revision;
     }
-    const Entry* e = entryOf(idFromName(model->name));
+    const Entry* e = entryOf(model->brush_kind == MOD_BRUSH_RUNTIME ? model->brush_id : 0);
     return e && e->model == model ? e->revision : 0u;
 }
 
@@ -296,7 +296,7 @@ bool clipBox(const qmodel_t*  model,
         }
         return true;
     }
-    const Entry* e = entryOf(idFromName(model->name));
+    const Entry* e = entryOf(model->brush_kind == MOD_BRUSH_RUNTIME ? model->brush_id : 0);
     if (!e || e->model != model || !e->built || e->built->clipnodes[1].empty())
     {
         return true; // (nothing solid)

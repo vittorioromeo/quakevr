@@ -448,6 +448,16 @@ enum
 	MODSORT_ALIAS_ALPHATEST		= 1 << (MODSORT_BITS - 1),
 };
 
+// QVR BEGIN: brush_kind_t for O(1) brush model classification instead of parsing model->name
+typedef enum {
+	MOD_BRUSH_NONE = 0,		// non-brush, world, or external .bsp (e.g. ammo box)
+	MOD_BRUSH_SUBMODEL,		// inline BSP submodel ("*1", "*2", ...)
+	MOD_BRUSH_RUNTIME,		// runtime brush ("*qvrbrush/<id>")
+	MOD_BRUSH_RUNTIME_GROUP,	// runtime carved cell group ("*qvrgroup/<n>")
+	MOD_BRUSH_RUNTIME_WATER,	// runtime carved water flood/cascade ("*qvrflood/", "*qvrfall/")
+} brush_kind_t;
+// QVR END
+
 typedef struct qmodel_s
 {
 	char		name[MAX_QPATH];
@@ -480,6 +490,9 @@ typedef struct qmodel_s
 //
 // brush model
 //
+	brush_kind_t brush_kind; // QVR: typed brush classification (avoids model->name string parsing)
+	int			brush_id; // QVR: BSP submodel index (1..N), runtime brush/group id, or -1
+
 	int			firstmodelsurface, nummodelsurfaces;
 
 	int			numsubmodels;
@@ -590,6 +603,23 @@ byte	*Mod_NoVisPVS (qmodel_t *model);
 void Mod_SetExtraFlags (qmodel_t *mod);
 size_t Mod_SanitizeMapDescription (char *dst, size_t dstsize, const char *src);
 qboolean Mod_LoadMapDescription (char *desc, size_t maxchars, const char *map);
+
+// QVR BEGIN: O(1) brush model kind helpers
+static inline qboolean Mod_IsBspSubmodel (const qmodel_t *m)
+{
+	return m && m->brush_kind == MOD_BRUSH_SUBMODEL;
+}
+
+static inline qboolean Mod_IsRuntimeBrush (const qmodel_t *m)
+{
+	return m && (m->brush_kind == MOD_BRUSH_RUNTIME || m->brush_kind == MOD_BRUSH_RUNTIME_GROUP);
+}
+
+static inline qboolean Mod_IsInlineBrush (const qmodel_t *m)
+{
+	return m && m->brush_kind != MOD_BRUSH_NONE;
+}
+// QVR END
 
 #ifdef __cplusplus // QVR: C linkage for the C++ files
 }

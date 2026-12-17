@@ -66,7 +66,7 @@ namespace detail
 } // namespace detail
 bool isRuntime(const qmodel_t* model)
 {
-    return model && model->name[0] == '*' && detail::isBrushName(model->name);
+    return Mod_IsRuntimeBrush(model) != 0;
 }
 
 bool usableTexture(const texture_t* t)
