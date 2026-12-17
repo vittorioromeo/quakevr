@@ -443,3 +443,25 @@ void registerCommands()
 }
 
 } // namespace qvr::shootlights
+
+// SV_Impact: any missile meeting the static world (vr_api_progs.h).
+extern "C" void VR_ShootlightsImpact(edict_t* e1, edict_t* e2)
+{
+    if (!e1 || !e2 || NUM_FOR_EDICT(e2) != 0 || NUM_FOR_EDICT(e1) == 0) // (e2 the world)
+    {
+        return;
+    }
+    const int move = static_cast<int>(e1->v.movetype);
+    if (move != MOVETYPE_FLYMISSILE && move != MOVETYPE_FLY && move != MOVETYPE_BOUNCE && move != MOVETYPE_TOSS)
+    {
+        return;
+    }
+    const glm::vec3 v{e1->v.velocity[0], e1->v.velocity[1], e1->v.velocity[2]};
+    if (glm::length(v) < 100.f || NUM_FOR_EDICT(e1) <= svs.maxclients) // (a moving missile, never a player)
+    {
+        return;
+    }
+    qvr::shootlights::projectile(glm::vec3{e1->v.origin[0], e1->v.origin[1], e1->v.origin[2]},
+                                 v,
+                                 static_cast<float>(qvr::vr_shootlights_missile.value));
+}

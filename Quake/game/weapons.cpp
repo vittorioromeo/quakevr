@@ -5282,6 +5282,9 @@ void LightningDamage (glm::vec3 p1, glm::vec3 p2, Ent from, float damage)
 	lc = bi::lagcompbegin (G->self);
 	// traceline(p1, p2, MOVE_HITGIBS | MOVE_HITMODEL | vr_lightning_hitpass, self); // VR: gibs and heads too (vr_gib_destroy), monsters' models (precise hits),
 	bi::traceline (p1, p2, (float)((int)768.0f | (int)G->vr_lightning_hitpass), G->self);
+	// QVR: the beam's end on a lamp of a light texture (shootlights, vr_shootlights.cpp)
+	if (G->trace_ent == G->world && G->trace_fraction < 1.0f)
+		qvr::shootlights::projectile (G->trace_endpos, p2 - p1, damage);
 	// VR_ShotPush(trace_ent, p1, trace_endpos, p2 - p1, QVR_SHOTPUSH_LIGHTNING, damage / 30);
 	qc::VR_ShotPush (G->trace_ent, p1, G->trace_endpos, p2 - p1, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, damage / 30.0f);
 	// VR_Gib_TraceHeld(p1, p2);              // and one held in the other hand
@@ -6779,11 +6782,6 @@ void spike_touch ()
 			// WriteVec3(MSG_BROADCAST, self.origin);
 		}
 		bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
-		// QVR: a lamp of a light texture struck (shootlights, vr_shootlights.cpp)
-		if (G->other == G->world)
-			qvr::shootlights::projectile (E (G->self)->origin,
-			                              E (G->self)->velocity,
-			                              qc::VR_WpnDmg (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_nail, 9.0f));
 	}
 	// VR_Proj_End();
 	qc::VR_Proj_End ();
@@ -6859,13 +6857,6 @@ void superspike_touch ()
 		qc::WriteByte (G->cVR_OffHand, G->TRUE_);
 		// WriteVec3(MSG_BROADCAST, self.origin);
 		bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
-		// QVR: a lamp of a light texture struck (shootlights, vr_shootlights.cpp)
-		if (G->other == G->world)
-			qvr::shootlights::projectile (E (G->self)->origin,
-			                              E (G->self)->velocity,
-			                              qc::VR_WpnDmg (Ent (QI (E (G->self)->owner.bits ())),
-			                                             G->cvarh_vr_dmg_super_nail,
-			                                             18.0f));
 	}
 	// VR_Proj_End();
 	qc::VR_Proj_End ();

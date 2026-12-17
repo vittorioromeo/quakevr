@@ -201,6 +201,7 @@ void SV_Impact (edict_t *e1, edict_t *e2)
 	old_other = pr_global_struct->other;
 
 	pr_global_struct->time = qcvm->time;
+	VR_ShootlightsImpact (e1, e2); // QVR: a missile meeting a lamp of a light texture (shootlights)
 	if (e1->v.touch && e1->v.solid != SOLID_NOT)
 	{
 		pr_global_struct->self = EDICT_TO_PROG(e1);

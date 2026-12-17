@@ -192,7 +192,10 @@ extern "C"
                                    // its box): the grid's query reaches up so far for those riding it (ambfix3)
     // flathandpress2: nonzero when player `player` walking into button `button` must not press it (SV_Impact): a flat
     // hand reaches for it and presses it itself (vr_flatpress.cpp claims).
-    int  VR_FlatPressClaims(struct edict_s* player, struct edict_s* button);
+    int VR_FlatPressClaims(struct edict_s* player, struct edict_s* button);
+    // shootlights: missile `e1` (a flying or bouncing one) meeting the static world `e2` (SV_Impact, before the
+    // touches): a lamp of a light texture there takes its damage (vr_shootlights_server.cpp).
+    void VR_ShootlightsImpact(struct edict_s* e1, struct edict_s* e2);
     void VR_PlayerBumps(struct edict_s* ent,
                         struct edict_s* other,
                         const float* normal); // SV_FlyMove, a move stopped by a plane of `other`: a player walking into

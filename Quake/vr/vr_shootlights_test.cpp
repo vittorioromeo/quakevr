@@ -27,6 +27,7 @@
 #include "server.h"
 #include "gl_model.h"
 #include "Zancle/Math/MinMax.hpp"
+#include "vr_api_progs.h"
 #include "vr_brushlight.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
@@ -44,7 +45,7 @@ constexpr const char* save = "shootlights_test";
 struct Test
 {
     testkit::Tally t;
-    int            lamp{-1}, sibling{-1}, band{-1}, blasted{-1};
+    int            lamp{-1}, sibling{-1}, band{-1}, blasted{-1}, missile{-1};
     double         posePitch{0.0}; // (pose: the head's pitch to the lamp, for pose lookat)
     int            light{-1};      // a light of `lamp`'s alone
     int            siblingLight{-1};
@@ -352,10 +353,58 @@ void band()
     next("splash");
 }
 
+// A missile (a flying entity) meeting the world on lamp `i`, as SV_Impact calls it.
+void missileOn(int i)
+{
+    LampView m;
+    if (!serverLamp(i, m))
+    {
+        return;
+    }
+    edict_t* e    = ED_Alloc();
+    e->v.movetype = MOVETYPE_FLYMISSILE;
+    for (int k = 0; k < 3; k++)
+    {
+        e->v.origin[k]   = static_cast<float>(m.centre[k] + m.normal[k] * 2.0);
+        e->v.velocity[k] = static_cast<float>(-m.normal[k] * 1000.0);
+    }
+    VR_ShootlightsImpact(e, EDICT_NUM(0));
+    ED_Free(e);
+}
+
+void missile()
+{
+    test.t.check(test.missile >= 0 && !serverBroken(test.missile), name, "one missile on a lamp: not broken");
+    missileOn(test.missile);
+    next("missile2");
+}
+
+void missile2()
+{
+    test.t.check(test.missile >= 0 && serverBroken(test.missile), name, "a second missile: broken");
+    next("relit");
+}
+
 void splashed()
 {
     test.t.check(test.blasted >= 0 && serverBroken(test.blasted), name, "a blast by it broke the other lamp");
-    next("relit");
+    // (a missile meeting the world on a third lamp, through the engine's SV_Impact hook: any game's nails and bolts)
+    LampView a, b, m;
+    (void)serverLamp(test.lamp, a);
+    (void)serverLamp(test.blasted, b);
+    int missile = -1;
+    for (int i = 0; i < serverLamps() && missile < 0; i++)
+    {
+        if (serverLamp(i, m) && !serverBroken(i) && !q_strcasecmp(m.texture, "tlight02") &&
+            glm::length(m.centre - a.centre) > 64.0 && glm::length(m.centre - b.centre) > 64.0)
+        {
+            missile = i;
+        }
+    }
+    test.t.check(missile >= 0, name, "a third tlight02 lamp");
+    test.missile = missile;
+    missileOn(missile);
+    next("missile");
 }
 
 void relit()
@@ -480,6 +529,14 @@ void test_f()
     else if (!strcmp(phase, "hit1"))
     {
         hit1();
+    }
+    else if (!strcmp(phase, "missile"))
+    {
+        missile();
+    }
+    else if (!strcmp(phase, "missile2"))
+    {
+        missile2();
     }
     else if (!strcmp(phase, "hit2"))
     {
