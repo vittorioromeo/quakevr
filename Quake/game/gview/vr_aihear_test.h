@@ -17,7 +17,13 @@ struct qgv_vr_aihear_test
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[4723];
+	int _79[538];
+	float TRUE_; // 617
+	float VR_ATT_DAGGER_; // 618
+	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
+	int _620[14];
+	float AID_LAVA_NAILS_; // 634
+	int _635[4167];
 	float sight_entity_time; // 4802
 };
 

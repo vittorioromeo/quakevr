@@ -362,6 +362,7 @@ Quake/game/vr_agposecache_test.cpp|pc TestFixture Only the server agposecache te
 Quake/game/vr_aihear_test.cpp|sv_ TestFixture Only the server aihear test.cpp|sv  test owns this fixture during its run.
 Quake/game/vr_aihear_test.cpp|fi_ TestFixture Only the server aihear test.cpp|fi  test owns this fixture during its run.
 Quake/game/vr_aihear_test.cpp|al_ TestFixture Only the server aihear test.cpp|al  test owns this fixture during its run.
+Quake/game/vr_aihear_test.cpp|nb_ TestFixture Only the server aihear test owns this fixture during its run (the noise bench, synchronous).
 Quake/game/vr_ammosync_test.cpp|as TestFixture Only the server ammosync test.cpp|as test owns this fixture during its run.
 Quake/game/vr_arena_test.cpp|vr_at11_fallen_msg TestFixture Only the server arena test.cpp|vr at11 fallen msg test owns this fixture during its run.
 Quake/game/vr_arena_test.cpp|vr_at6_drops_msg TestFixture Only the server arena test.cpp|vr at6 drops msg test owns this fixture during its run.
