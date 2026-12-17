@@ -12790,3 +12790,59 @@ Restored release-tracy after the split by passing the VM identity, function tabl
 - Split VR host lifecycle into `VR_ServerInit` / `VR_ServerStopDownloads` / `VR_ServerShutdown` (`vr_host_lifecycle.cpp`) and `VR_ClientAttach` / `VR_ClientInit` / `VR_ClientStopDownloads` / `VR_ClientShutdown` (`vr_main.cpp`), moved 8 server-side command registrations, campaign pack status publication (`catalog::publishPackStatus`), and `vr_rig2anim_check_*` cvars to server/shared init, and routed all optional interactive view/overlay/studio callbacks through `vr_client_view_sink.cpp` (`LocalSink`).
 - Updated `CMakeLists.txt`, `Quake/vr/vr.cmake`, `Quake/host.c`, and `Misc/quakevr/boundary_symbols.py` so `QVR_DEDICATED` skips `OpenGL` and client object libraries, verifies zero `qvr_client` / `qvr_engine_client` objects in `build.ninja`, and rejects `OPENGL32.dll`, `openxr_loader.dll`, and `phonon.dll` imports via `llvm-readobj`. Verified both Release (`QVR_PCH=OFF`) and unoptimized Debug (`/Od`) dedicated builds link and pass `dedicated_smoke.py` and `boundary_symbols.py`.
 - Verified interactive release, `QVR_NO_TESTS=ON` (`ship_relcheck.sh`), PCH+Unity (`QVR_PCH=ON -DQVR_UNITY=ON`), Android native (`libquakevr.so`), full architecture/boundary/scanner checks, `world_switch_test.sh`, `plates_model_test.sh`, `seat_render_test.sh`, `seat_sync_test.sh` (60/0), `vr_hosterror_test` (15/0), `vr_model_space_test` (837/0), `vr_systems_test 58` (12/0), and 14/15 dedicated MP suites (`dedicated` 25/0, `coop`, `avatarcal` 14/0, `hoses` 12/0, `hoses_poison` 12/0, `cutmode` 7/0, `cutmode_vr` 7/0, `seat_matrix` 10/0, `seat_matrix_listen` 9/0, `geomodjoin` 21/0, `beastmp_dedicated` 17/0, `body` 13/0, `lagcomp` 17/0, `rejoin` 20/0; `geomodwater` replica hash/cells/polys/models matched 100%, with 1 pre-existing listen-host settle dryness failure).
+
+## carvedidx: a carved brush's pieces found by place (branch agent/carvedidx, 2026-12-17)
+
+Follows box3dpre ("Not fixed": each water lookup under a flood walks every piece of the carved brush there).
+
+- **Measured first** (profiler3.sav, box3dpre's blasts: every monster, then 4 rounds of 20 into the pool's floor; 180
+  boxes, 1238 carved brushes, 4481 pieces, 1443 of them in one brush, the pool's floor): `hull::carvedContents` 4.9 us a
+  call on the settled pile (86 calls a tick, 0.42 ms) and 8.0 us while blasts land (240 a tick, 1.96 ms a tick: nearly
+  all of `box3d water and hits`, 1.7 ms). The sweeps were not the cost: 0.76-0.85 us a world trace (they already
+  skipped a piece by its bounds), 0.07 ms a tick at most.
+- **The cause**: a brush carved by many boxes is its pieces in a flat list (`Carved::pieceFirst/pieceCount`); the
+  contents test and the box-at-rest test (`boxInCarved`) tried each piece's planes, the sweep (`clipCarved`) each
+  piece's bounds.
+- **Fixed** (`vr_hull_query.cpp`): each carved brush of 16 pieces or more gets a tree of boxes over its pieces
+  (`PieceNode`, `makePieceTrees`: halved at the middle piece along the longest side, leaves of 4; a piece's box is its
+  bounds and half a unit, plus 0.0015 a unit of its size for a face that stands in for an axial bevel). Built with the
+  pieces on the carve's job (`makeCarved`), published with them (`setCarved`), dropped with them. A point or a box at
+  rest tests the pieces of the leaves that hold it (`pieceHolds`, the one loop for `carvedContents` and `boxInCarved`);
+  a sweep gathers the pieces of the leaves its bounds meet as bits and meets them in the pieces' own order
+  (`gatherPieces`: the first piece wins a tie, as before), each still passed by `sweepMisses` first, so the traces'
+  results and their brush-test counts are the old ones by construction. A box that holds the whole tree, or a brush of
+  more than 16384 pieces, is walked whole as before. A grid was tried first and dropped: the pieces are long slabs,
+  each in many cells, and a crater's cells held up to 365 pieces (0.39 us a point against the tree's 0.18).
+- **Same answers**: `vr_hull_carved check [n]` (Debug > World and Physics > Carved World Pieces Check) asks n random
+  points, boxes at rest (3 sizes), short and long sweeps, placed round the carved boxes and on, just off and inside the
+  pieces' bounds, through the trees and by walking every piece, and compares contents, fraction, end, plane, the solid
+  flags and the brush-test count bit for bit: 80000 of 80000 the same on the blasted pool (twice), and on e1m1
+  (`Misc/quakevr/carvedidx_test.sh`). `vr_hull_carved` alone prints the pieces and trees; `vr_hull_carved time 1`
+  counts and times the game's own asks; `vr_hull_carved walkall 1` walks every piece again (the timings' other side;
+  no cvar: the state is in `Carved::asks`, let go at a map change).
+- **Measured** (ThinLTO, alone, every piece walked against the trees alternated ABBA twice, medians; same pieces):
+
+  | | walked | trees |
+  |---|---|---|
+  | carvedContents, settled pile (86 a tick) | 4.87 us, 0.42 ms a tick | 0.24 us, 0.021 ms a tick |
+  | carvedContents, blasts landing (240-264 a tick) | 8.05 us, 1.96 ms a tick | 0.17 us, 0.045 ms a tick |
+  | `box3d water and hits` (beforeStep and the rest), settled | 0.29 ms a tick (worst 0.5-0.6) | 0.09 (worst 0.2) |
+  | ... blasts landing | 1.69 ms a tick (worst 3.1-6.2) | 0.19 (worst 0.30-0.39) |
+  | world trace through the carve (SV_Move's), settled (15 a tick) | 0.85 us | 0.76 us |
+  | ... blasts landing (93-109 a tick) | 0.76 us, 0.072 ms a tick | 0.44 us, 0.047 ms a tick |
+  | check: random points / boxes at rest / short / long sweeps | 1.63 / 2.71 / 2.45 / 6.14 us | 0.15 / 0.31 / 1.24 / 4.73 us |
+
+  The trees' build: 0.17 ms for the 4481 pieces (11 trees, 1277 nodes), on the carve's job with the pieces; nothing
+  added to the main thread but three vectors moved. Box3D's own step is unchanged (0.26 ms settled).
+- **Tests** (plain build): carvedidx 80000/0 (e1m1), geomodtrace 21/0 twice, geomodphys 25/0, carve_liquid 5/0,
+  geomodnav 6/0, geomodsave 37/0, carvesupport, carveislands 7/0, geomodents 7/0, geomodx 26/0, geomodvoid 9/0,
+  selfchecks 11/0. geomodwater 13/8, geomod 12/2 and geomodledge 4/1 fail the same on origin/next (run the same way in
+  this tree: the same FAIL lines, none only here); drill 38/23 is BACKLOG's known 23.
+- **The look**: e1m1's start blasted ten times, run with every piece walked and twice through the trees: the same
+  carve (10 boxes, 20 carved brushes, 218 pieces) and no flood in each; the screenshots differ run to run as much
+  between the two tree runs (29% of the pixels: rubble, gore and smoke are not the same twice) as between walked and
+  trees (26%), so a pixel compare says nothing here. The proof that nothing changed is the check above: the same
+  carved state asked both ways.
+- **Not done**: a long sweep still meets every piece in its bounds' box (4.7 us): walking the tree along the line
+  would change the brush-test count and needs its own proof of the same hits. `geomodwater::contents` still asks
+  `carvedContents` 86-264 times a tick (box3dpre's follow-up keeps resting bodies' answers).
