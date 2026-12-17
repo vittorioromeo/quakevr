@@ -6,6 +6,9 @@
 #include "vr_hull_query.hpp"
 #include "vr_geomod.hpp"
 #include "vr_api_phys.h"
+#include "Zancle/Algorithm/NthElement.hpp"
+#include "Zancle/Base/Ctzll.hpp"
+#include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
@@ -683,6 +686,70 @@ namespace
     return true;
 }
 
+// Carved brush i's tree (its root); null: few pieces (or the test aid's walk of them all).
+[[nodiscard]] const PieceNode* treeOf(const Carved& c, za::SizeT i)
+{
+    if (i >= c.pieceTree.size() || c.pieceTree[i] < 0 || carved.asks.walkAll.loadRelaxed())
+    {
+        return nullptr;
+    }
+    return &c.treeNodes[static_cast<za::SizeT>(c.pieceTree[i])];
+}
+
+constexpr za::SizeT treeMostWords = 256; // a gathered walk's pieces, 64 each: a brush of more is walked whole
+constexpr int       treeMostDeep  = 64;  // a walk's nodes waiting (the tree halves: 2 a level)
+
+// Carved brush i's pieces in the leaves the box lo..hi meets, as bits in words (each once, in their order); false:
+// they are to be walked whole (the box holds the whole tree, or the brush has more pieces than bits).
+[[nodiscard]] bool gatherPieces(
+    const Carved&     c,
+    const PieceNode&  root,
+    za::SizeT         i,
+    const glm::dvec3& lo,
+    const glm::dvec3& hi,
+    za::U64*          words,
+    za::SizeT&        numWords)
+{
+    numWords = (static_cast<za::SizeT>(c.pieceCount[i]) + 63) / 64;
+    if (numWords > treeMostWords || (lo.x <= root.lo.x && lo.y <= root.lo.y && lo.z <= root.lo.z && hi.x >= root.hi.x &&
+                                     hi.y >= root.hi.y && hi.z >= root.hi.z))
+    {
+        return false;
+    }
+    for (za::SizeT w = 0; w < numWords; ++w)
+    {
+        words[w] = 0;
+    }
+    const PieceNode* nodes = c.treeNodes.data();
+    const za::U32*   list  = c.treePieces.data();
+    const PieceNode* wait[treeMostDeep];
+    int              top = 0;
+    wait[top++]          = &root;
+    while (top > 0)
+    {
+        const PieceNode& n = *wait[--top];
+        if (lo.x > n.hi.x || lo.y > n.hi.y || lo.z > n.hi.z || hi.x < n.lo.x || hi.y < n.lo.y || hi.z < n.lo.z)
+        {
+            continue;
+        }
+        if (n.count == 0 && top + 2 <= treeMostDeep)
+        {
+            wait[top++] = nodes + n.first + 1;
+            wait[top++] = nodes + n.first;
+            continue;
+        }
+        if (n.count == 0)
+        {
+            return false; // (deeper than any tree made: walked whole)
+        }
+        for (za::U32 k = n.first, e = n.first + n.count; k < e; ++k)
+        {
+            words[list[k] >> 6] |= za::U64{1} << (list[k] & 63u);
+        }
+    }
+    return true;
+}
+
 bool clipCarved(Sweep& s, int brush)
 {
     za::SizeT i = 0;
@@ -693,10 +760,31 @@ bool clipCarved(Sweep& s, int brush)
     const Carved&  c     = *s.over;
     const Brushes* saved = s.b;
     s.b                  = &c.pieces; // (clipToBrush reads its planes from the sweep's brushes)
-    // (crouchfps: a line near a carve walks some 30 pieces and meets none's box: those left here, not a call each)
-    for (int k = c.pieceFirst[i], e = c.pieceFirst[i] + c.pieceCount[i]; k < e; ++k)
+    const Brush* pieces  = c.pieces.brushes.data() + c.pieceFirst[i];
+    // The pieces of the leaves the sweep's bounds meet, in their own order (a tie between two pieces' faces goes to the first).
+    za::U64   words[treeMostWords];
+    za::SizeT numWords = 0;
+    if (const PieceNode* root = treeOf(c, i);
+        root && gatherPieces(c, *root, i, glm::dvec3{s.sweepMins}, glm::dvec3{s.sweepMaxs}, words, numWords))
     {
-        const Brush& piece = c.pieces.brushes[static_cast<za::SizeT>(k)];
+        for (za::SizeT w = 0; w < numWords; ++w)
+        {
+            for (za::U64 bits = words[w]; bits != 0; bits &= bits - 1)
+            {
+                const Brush& piece = pieces[w * 64 + static_cast<za::SizeT>(ZA_CTZLL(bits))];
+                if (!sweepMisses(s, piece))
+                {
+                    clipToBrush(s, piece);
+                }
+            }
+        }
+        s.b = saved;
+        return true;
+    }
+    // (crouchfps: a line near a carve walks some 30 pieces and meets none's box: those left here, not a call each)
+    for (int k = 0, e = c.pieceCount[i]; k < e; ++k)
+    {
+        const Brush& piece = pieces[k];
         if (!sweepMisses(s, piece))
         {
             clipToBrush(s, piece);
@@ -706,6 +794,59 @@ bool clipCarved(Sweep& s, int brush)
     return true;
 }
 
+// Whether a piece of carved brush i (carvedIndex's) overlaps the box at p (a point: ext 0).
+[[nodiscard]] bool pieceHolds(const Carved& c, za::SizeT i, const glm::dvec3& p, const glm::dvec3& ext)
+{
+    const Brush* pieces = c.pieces.brushes.data() + c.pieceFirst[i];
+    if (const PieceNode* root = treeOf(c, i))
+    {
+        const glm::dvec3 lo = p - glm::abs(ext), hi = p + glm::abs(ext);
+        const PieceNode* nodes = c.treeNodes.data();
+        const za::U32*   list  = c.treePieces.data();
+        const PieceNode* wait[treeMostDeep];
+        int              top  = 0;
+        bool             deep = false;
+        wait[top++]           = root;
+        while (top > 0 && !deep)
+        {
+            const PieceNode& n = *wait[--top];
+            if (lo.x > n.hi.x || lo.y > n.hi.y || lo.z > n.hi.z || hi.x < n.lo.x || hi.y < n.lo.y || hi.z < n.lo.z)
+            {
+                continue;
+            }
+            if (n.count == 0)
+            {
+                deep = top + 2 > treeMostDeep; // (deeper than any tree made: walked whole, below)
+                if (!deep)
+                {
+                    wait[top++] = nodes + n.first + 1;
+                    wait[top++] = nodes + n.first;
+                }
+                continue;
+            }
+            for (za::U32 k = n.first, e = n.first + n.count; k < e; ++k)
+            {
+                if (boxInBrush(c.pieces, pieces[list[k]], p, ext))
+                {
+                    return true;
+                }
+            }
+        }
+        if (!deep)
+        {
+            return false;
+        }
+    }
+    for (int k = 0, e = c.pieceCount[i]; k < e; ++k)
+    {
+        if (boxInBrush(c.pieces, pieces[k], p, ext))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 int boxInCarved(const Carved& c, int brush, const glm::dvec3& p, const glm::dvec3& ext)
 {
     za::SizeT i = 0;
@@ -713,17 +854,105 @@ int boxInCarved(const Carved& c, int brush, const glm::dvec3& p, const glm::dvec
     {
         return -1;
     }
-    for (int k = c.pieceFirst[i], e = c.pieceFirst[i] + c.pieceCount[i]; k < e; ++k)
-    {
-        if (boxInBrush(c.pieces, c.pieces.brushes[static_cast<za::SizeT>(k)], p, ext))
-        {
-            return 1;
-        }
-    }
-    return 0;
+    return pieceHolds(c, i, p, ext) ? 1 : 0;
 }
 
 } // namespace
+namespace
+{
+struct TreeItem
+{
+    glm::vec3 lo, hi; // the piece's reach
+    za::U32   piece;
+};
+constexpr za::SizeT treeLeafMost = 4;
+
+// items[begin, end) as treeNodes[node]: a leaf of them, or halved at the middle one along the longest side of their
+// centres' bounds.
+void makePieceNode(za::Vector<PieceNode>& treeNodes,
+                   za::Vector<za::U32>&   treePieces,
+                   za::Vector<TreeItem>&  items,
+                   za::SizeT              node,
+                   za::SizeT              begin,
+                   za::SizeT              end)
+{
+    glm::vec3 lo{1e30f}, hi{-1e30f}, clo{1e30f}, chi{-1e30f};
+    for (za::SizeT k = begin; k < end; ++k)
+    {
+        lo                 = glm::min(lo, items[k].lo);
+        hi                 = glm::max(hi, items[k].hi);
+        const glm::vec3 at = items[k].lo + items[k].hi;
+        clo                = glm::min(clo, at);
+        chi                = glm::max(chi, at);
+    }
+    treeNodes[node].lo = lo;
+    treeNodes[node].hi = hi;
+    if (end - begin <= treeLeafMost)
+    {
+        treeNodes[node].first = static_cast<za::U32>(treePieces.size());
+        treeNodes[node].count = static_cast<za::U32>(end - begin);
+        for (za::SizeT k = begin; k < end; ++k)
+        {
+            treePieces.pushBack(items[k].piece);
+        }
+        return;
+    }
+    const glm::vec3 size = chi - clo;
+    const int       axis = size.x >= size.y && size.x >= size.z ? 0 : size.y >= size.z ? 1 : 2;
+    const za::SizeT mid  = begin + (end - begin) / 2;
+    za::nthElement(items.begin() + begin,
+                   items.begin() + mid,
+                   items.begin() + end,
+                   [axis](const TreeItem& x, const TreeItem& y)
+    { return x.lo[axis] + x.hi[axis] < y.lo[axis] + y.hi[axis]; });
+    const za::SizeT child = treeNodes.size();
+    treeNodes[node].first = static_cast<za::U32>(child);
+    treeNodes[node].count = 0;
+    treeNodes.resize(child + 2);
+    makePieceNode(treeNodes, treePieces, items, child, begin, mid);
+    makePieceNode(treeNodes, treePieces, items, child + 1, mid, end);
+}
+} // namespace
+namespace detail
+{
+void makePieceTrees(const Brushes&         pieces,
+                    const za::Vector<int>& first,
+                    const za::Vector<int>& count,
+                    za::Vector<int>&       pieceTree,
+                    za::Vector<PieceNode>& treeNodes,
+                    za::Vector<za::U32>&   treePieces)
+{
+    pieceTree.clear();
+    pieceTree.resize(first.size(), -1);
+    treeNodes.clear();
+    treePieces.clear();
+    za::Vector<TreeItem> items;
+    for (za::SizeT i = 0; i < first.size() && i < count.size(); ++i)
+    {
+        if (first[i] < 0 || count[i] < pieceTreeFewest)
+        {
+            continue;
+        }
+        const Brush*    brushes = pieces.brushes.data() + first[i];
+        const za::SizeT num     = static_cast<za::SizeT>(count[i]);
+        items.clear();
+        for (za::SizeT k = 0; k < num; ++k)
+        {
+            // A piece's reach: its bounds and what its planes may hold past them. A box met by the planes' test
+            // (boxInBrush) is inside the piece's axial bevels, which are its bounds; where a face within emitBrush's
+            // hasNormal of an axis stands in for one, it leans up to 0.0015 a unit along the piece. Half a unit over
+            // that for the build's own epsilons.
+            const Brush& br  = brushes[k];
+            const float  pad = 0.5f +
+                               0.0015f * ((br.maxs.x - br.mins.x) + (br.maxs.y - br.mins.y) + (br.maxs.z - br.mins.z));
+            items.pushBack(TreeItem{br.mins - pad, br.maxs + pad, static_cast<za::U32>(k)});
+        }
+        pieceTree[i] = static_cast<int>(treeNodes.size());
+        treeNodes.resize(treeNodes.size() + 1);
+        makePieceNode(treeNodes, treePieces, items, treeNodes.size() - 1, 0, num);
+    }
+}
+} // namespace detail
 bool worldSolidPlanes(int i, glm::dvec3& lo, glm::dvec3& hi, za::Vector<glm::dvec4>& planes)
 {
     planes.clear();
@@ -774,6 +1003,33 @@ bool carvedReach(const glm::vec3& lo, const glm::vec3& hi)
     return false;
 }
 
+namespace
+{
+// One of the game's asks of the carved world, counted and timed while vr_hull_carved time is on.
+struct AskTimer
+{
+    AskCell<za::U64>* calls;
+    AskCell<za::U64>* ns;
+    za::I64           t0;
+    AskTimer(AskCell<za::U64>& theCalls, AskCell<za::U64>& theNs) :
+        calls{carved.asks.on.loadRelaxed() ? &theCalls : nullptr},
+        ns{&theNs},
+        t0{calls ? za::Clock::nowNanoseconds() : 0}
+    {
+    }
+    ~AskTimer()
+    {
+        if (calls)
+        {
+            calls->fetchAddRelaxed(1);
+            ns->fetchAddRelaxed(static_cast<za::U64>(za::Clock::nowNanoseconds() - t0));
+        }
+    }
+    AskTimer(const AskTimer&)            = delete;
+    AskTimer& operator=(const AskTimer&) = delete;
+};
+} // namespace
+
 bool carvedTrace(const glm::vec3& start, const glm::vec3& mins, const glm::vec3& maxs, const glm::vec3& end, bool clips, trace_t& trace)
 {
     const Brushes* b = publishedBrushes();
@@ -781,6 +1037,7 @@ bool carvedTrace(const glm::vec3& start, const glm::vec3& mins, const glm::vec3&
     {
         return false;
     }
+    const AskTimer timer{carved.asks.traces, carved.asks.traceNs};
     trace = boxTrace(*b, carvedWorldModel()->hulls[0], b->subs[0].head, start, mins, maxs, end, 0, nullptr, nullptr, &carved, clips)
                 .trace;
     return true;
@@ -797,6 +1054,7 @@ bool carvedContents(const glm::vec3& p, int& contents)
     {
         return false;
     }
+    const AskTimer   timer{carved.asks.contents, carved.asks.contentsNs};
     const glm::dvec3 q{p};
     const int        key = leafAt(*b, q, contents);
     za::SizeT        i   = 0;
@@ -804,15 +1062,7 @@ bool carvedContents(const glm::vec3& p, int& contents)
     {
         return true; // (the leaf as compiled: not a carved brush's)
     }
-    contents = CONTENTS_EMPTY;
-    for (int k = carved.pieceFirst[i], e = carved.pieceFirst[i] + carved.pieceCount[i]; k < e; ++k)
-    {
-        if (boxInBrush(carved.pieces, carved.pieces.brushes[static_cast<za::SizeT>(k)], q, glm::dvec3{0.0}))
-        {
-            contents = CONTENTS_SOLID;
-            break;
-        }
-    }
+    contents = pieceHolds(carved, i, q, glm::dvec3{0.0}) ? CONTENTS_SOLID : CONTENTS_EMPTY;
     return true;
 }
 
