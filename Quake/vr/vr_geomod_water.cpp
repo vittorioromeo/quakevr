@@ -27,6 +27,7 @@
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Floor.hpp"
@@ -57,8 +58,9 @@ constexpr double quarter = 2.0; // a cell's eight quarters' middles: this far fr
 constexpr int    maxCells     = 96000; // the most cells flooded (carved + air rooms)
 constexpr int    maxAirCells  = 48000; // per-breach cap when flooding into compiled air (CONTENTS_EMPTY)
 constexpr int    maxPoolCells = 32768; // max compiled BSP liquid cells promoted to finite-volume draining
-constexpr double below        = 0.05;  // the surface's outline taken this far under it
-constexpr double jobWaitMax   = 0.25;  // a working out no worker took this long (seconds) is run on the main thread
+constexpr double minFilm    = 0.25; // (fluidprop) a finite flood's thinnest film (of a cell): less water makes a puddle
+constexpr double below      = 0.05; // the surface's outline taken this far under it
+constexpr double jobWaitMax = 0.25; // a working out no worker took this long (seconds) is run on the main thread
 
 struct Cell
 {
@@ -155,9 +157,11 @@ struct Job
     // (questbugs) What it met, for `vr_geomod_water why`: the boxes a liquid meets, their compiled solid cells next to
     // a liquid, those of them carved open, those over the liquid's level, the breaches; the promoted brushes and those
     // whose planes were found.
-    int  wetBoxes = 0, nextTo = 0, open = 0, over = 0, breaches = 0, promoted = 0, promoFound = 0;
-    int  react[9]{}; // (fluidreact) Stats::react
-    char reactWhy[512]{};
+    int        wetBoxes = 0, nextTo = 0, open = 0, over = 0, breaches = 0, promoted = 0, promoFound = 0;
+    bool       trace = false; // (fluidprop, `vr_geomod_water trace`) the basins' working out said when applied
+    za::String notes;
+    int        react[9]{}; // (fluidreact) Stats::react
+    char       reactWhy[512]{};
 };
 
 struct State : Scene
@@ -188,6 +192,7 @@ struct State : Scene
     // (geomodwater2) the wave mesh's view of the surfaces (meshFaces): changed with them; the rises numbered anew
     za::U32 meshGen = 0, meshEpoch = 0;
     int     settledRises = 0;
+    bool    trace        = false; // (fluidprop) `vr_geomod_water trace`: each working out's basins said
 };
 void                             reset();
 mem::ReplicatedMap<State, reset> state{"geomodwater", "geomodwater replica"};
@@ -1434,7 +1439,7 @@ void solve(Job& j)
                 bool overflow = false;
                 for (za::SizeT qi = 0; qi < q.size(); ++qi)
                 {
-                    if (static_cast<int>(q.size()) > maxPoolCells)
+                    if (static_cast<int>(q.size()) > (j.trace ? 4 * 1024 * 1024 : maxPoolCells))
                     {
                         overflow = true;
                         break;
@@ -1455,6 +1460,22 @@ void solve(Job& j)
                             q.pushBack(nb);
                         }
                     }
+                }
+                if (j.trace)
+                {
+                    // (fluidprop, `trace`) a pool's whole size (too big: worked out to the end to say how big)
+                    char line[160];
+                    q_snprintf(line,
+                               sizeof(line),
+                               "geomodwater: pool kind %d at (%d %d %d): %d cells%s\n",
+                               want,
+                               d.x,
+                               d.y,
+                               d.z,
+                               static_cast<int>(q.size()),
+                               static_cast<int>(q.size()) > maxPoolCells ? " (too big: a source)" : "");
+                    j.notes += line;
+                    overflow |= static_cast<int>(q.size()) > maxPoolCells;
                 }
                 if (overflow || q.empty())
                 {
@@ -1515,6 +1536,18 @@ void solve(Job& j)
                 pi.carvedCells.pushBack(c);
             }
         }
+        if (j.trace)
+        {
+            char line[160];
+            q_snprintf(line,
+                       sizeof(line),
+                       "geomodwater: airSeeds %d infinite %d carvedGroups %d pools %d\n",
+                       static_cast<int>(allAirSeeds.size()),
+                       static_cast<int>(infiniteSeeds.size()),
+                       static_cast<int>(carvedGroups.size()),
+                       static_cast<int>(pools.size()));
+            j.notes += line;
+        }
         // Build unified finite-volume basins from promoted BSP pools + Toolgun liquid injections.
         struct Drop
         {
@@ -1540,6 +1573,7 @@ void solve(Job& j)
             za::Vector<glm::ivec3> seeds;
             za::Vector<glm::ivec3> trapped;
             za::Vector<glm::ivec3> filledCells;
+            za::Vector<double>     levels; // (fluidprop) each filled cell's surface (its body's: fillBasin)
             za::Vector<Drop>       drops;
         };
         za::Vector<Basin> basins;
@@ -1549,12 +1583,17 @@ void solve(Job& j)
             {
                 continue;
             }
+            // (fluidprop) A finite pool's whole volume poured back in from its own floor, filling the pool and what its
+            // breaches open to layer by layer from the bottom up: a layer that meets a way down (a breach's lip, a hole
+            // in the floor, a crater, the map's air beside it) sends the water down there first, so the pool keeps
+            // what lies under its lowest way out, finds every way out at its height (the second breach as the first,
+            // in either order) and gives the rest away. Before: the cells under the lowest breach were kept as they
+            // were and the rest poured in at every breach at once, so a pool's water under one breach's lip ran out
+            // of another's while a way out lower down (a hole into the map's air beside it) was never met.
             const Source& base = j.sources[static_cast<za::SizeT>(pi.baseSrc)];
             Basin         b;
             b.contents    = base.contents;
             b.baseSrc     = pi.baseSrc;
-            b.minBreachZ  = pi.minBreachZ;
-            b.maxCapZ     = pi.maxCapZ;
             b.origLevel   = base.level;
             b.carvedCells = ZA_MOVE(pi.carvedCells);
             for (const glm::ivec3& c : pi.cells)
@@ -1562,26 +1601,16 @@ void solve(Job& j)
                 b.poolMinZ = za::min(b.poolMinZ, c.z);
                 b.poolLoXY = glm::min(b.poolLoXY, glm::ivec2{c.x, c.y});
                 b.poolHiXY = glm::max(b.poolHiXY, glm::ivec2{c.x, c.y});
-                if (c.z < pi.minBreachZ)
-                {
-                    b.trapped.pushBack(c);
-                }
-                else
-                {
-                    ++b.volume;
-                    if (c.z == pi.minBreachZ)
-                    {
-                        b.seeds.pushBack(c);
-                    }
-                }
             }
-            for (const glm::ivec3& c : pi.airSeeds)
+            b.minBreachZ = b.poolMinZ;
+            b.maxCapZ    = za::max(pi.maxCapZ, static_cast<int>(za::floor((base.level - 0.01) / cell)));
+            b.volume     = static_cast<int>(pi.cells.size());
+            for (const glm::ivec3& c : pi.cells)
             {
-                b.seeds.pushBack(c);
-            }
-            for (const glm::ivec3& c : b.carvedCells)
-            {
-                b.seeds.pushBack(c);
+                if (c.z == b.poolMinZ)
+                {
+                    b.seeds.pushBack(c);
+                }
             }
             basins.pushBack(ZA_MOVE(b));
         }
@@ -1716,9 +1745,10 @@ void solve(Job& j)
                     }
                 }
             }
-            int                                   rem     = b.volume;
-            double                                eqLevel = minZ * cell;
-            int                                   curZ    = minZ;
+            int                                   rem       = b.volume;
+            za::SizeT                             lastStart = 0; // (fluidprop) the last layer's first filled cell
+            double                                eqLevel   = minZ * cell;
+            int                                   curZ      = minZ;
             za::Vector<glm::ivec3>                seedsQ, supportedSeeds, layer;
             ankerl::unordered_dense::set<za::U64> inLayer;
             while (rem > 0 && static_cast<int>(b.filledCells.size()) < budget)
@@ -1742,6 +1772,10 @@ void solve(Job& j)
                 layer.clear();
                 inLayer.clear();
                 bool droppedLower = false;
+                // (fluidprop) The water walks this layer only as far as it can still wet as a film minFilm deep (the
+                // cells nearest where it came in first): a hole farther than that is out of its reach, so a small
+                // pour stays a puddle and does not run across the whole floor into any hole on it (fluidbug2).
+                const za::SizeT reachCap = static_cast<za::SizeT>(static_cast<double>(rem) / minFilm) + 1;
                 for (const glm::ivec3& s : seedsQ)
                 {
                     const za::U64 sk = keyOf(s.x, s.y, s.z);
@@ -1785,6 +1819,10 @@ void solve(Job& j)
                             droppedLower = true;
                             continue;
                         }
+                        if (layer.size() >= reachCap)
+                        {
+                            continue;
+                        }
                         inLayer.insert(dk);
                         layer.pushBack(d);
                     }
@@ -1806,7 +1844,8 @@ void solve(Job& j)
                 if (cnt <= rem)
                 {
                     rem -= cnt;
-                    eqLevel = (curZ + 1) * cell;
+                    eqLevel   = (curZ + 1) * cell;
+                    lastStart = b.filledCells.size();
                     for (const glm::ivec3& c : layer)
                     {
                         filled.insert(keyOf(c.x, c.y, c.z));
@@ -1827,10 +1866,19 @@ void solve(Job& j)
                 }
                 else
                 {
-                    const double frac = za::clamp(static_cast<double>(rem) / static_cast<double>(cnt), 0.15, 1.0);
-                    eqLevel           = curZ * cell + frac * cell;
-                    for (const glm::ivec3& c : layer)
+                    // (fluidprop) The last layer part full: spread over all of it while that leaves a film at least
+                    // minFilm deep; less water than that makes a puddle round where it came in (the layer's cells in
+                    // the order the water reached them), not a film over the whole floor (a little water on a big
+                    // floor covered all of it: his fluidbug2).
+                    const double frac = static_cast<double>(rem) / static_cast<double>(cnt);
+                    const int take = frac >= minFilm
+                                         ? cnt
+                                         : za::clamp(static_cast<int>(static_cast<double>(rem) / minFilm + 0.5), 1, cnt);
+                    eqLevel   = curZ * cell + za::max(frac, minFilm) * cell;
+                    lastStart = b.filledCells.size();
+                    for (int i = 0; i < take; ++i)
                     {
+                        const glm::ivec3& c = layer[static_cast<za::SizeT>(i)];
                         filled.insert(keyOf(c.x, c.y, c.z));
                         b.filledCells.pushBack(c);
                     }
@@ -1838,11 +1886,100 @@ void solve(Job& j)
                 }
             }
             b.eqLevel = b.isInjection ? eqLevel : za::min(eqLevel, b.origLevel);
+            // (fluidprop) Each body of the water its own surface: the one the last layer reached stands at eqLevel;
+            // one the water left for a way down at its top (a pool under its breach's lip, a crater filled on the
+            // way) stays full to its top layer. Before, every cell took eqLevel: a pool held under a lip by a lower
+            // room's flood showed that room's level, under its own cells (empty, its water gone).
+            // (lastStart on: the last layer's cells)
+            b.levels.clear();
+            b.levels.resize(b.filledCells.size(), b.eqLevel);
+            ankerl::unordered_dense::map<za::U64, int> index;
+            for (za::SizeT i = 0; i < b.filledCells.size(); ++i)
+            {
+                const glm::ivec3& c = b.filledCells[i];
+                index.emplace(keyOf(c.x, c.y, c.z), static_cast<int>(i));
+            }
+            za::Vector<za::U8> seen;
+            seen.resize(b.filledCells.size(), 0);
+            za::Vector<int> comp;
+            for (za::SizeT i = 0; i < b.filledCells.size(); ++i)
+            {
+                if (seen[i])
+                {
+                    continue;
+                }
+                comp.clear();
+                comp.pushBack(static_cast<int>(i));
+                seen[i]      = 1;
+                int  topZ    = b.filledCells[i].z;
+                bool hasLast = false;
+                for (za::SizeT h = 0; h < comp.size(); ++h)
+                {
+                    const glm::ivec3 c = b.filledCells[static_cast<za::SizeT>(comp[h])];
+                    topZ               = za::max(topZ, c.z);
+                    hasLast |= static_cast<za::SizeT>(comp[h]) >= lastStart;
+                    for (int n = 0; n < 6; ++n)
+                    {
+                        glm::ivec3 d = c;
+                        d[n >> 1] += (n & 1) ? -1 : 1;
+                        const auto it = index.find(keyOf(d.x, d.y, d.z));
+                        if (it != index.end() && !seen[static_cast<za::SizeT>(it->second)] && !blockedBetween(c, d))
+                        {
+                            seen[static_cast<za::SizeT>(it->second)] = 1;
+                            comp.pushBack(it->second);
+                        }
+                    }
+                }
+                if (!hasLast)
+                {
+                    const double full = b.isInjection ? (topZ + 1) * cell : za::min((topZ + 1) * cell, b.origLevel);
+                    for (const int k : comp)
+                    {
+                        b.levels[static_cast<za::SizeT>(k)] = full;
+                    }
+                }
+            }
         };
 
         for (Basin& b : basins)
         {
             fillBasin(b);
+        }
+        if (j.trace)
+        {
+            for (const Basin& b : basins)
+            {
+                glm::ivec3 slo{1 << 20}, shi{-(1 << 20)};
+                for (const glm::ivec3& s : b.seeds)
+                {
+                    slo = glm::min(slo, s);
+                    shi = glm::max(shi, s);
+                }
+                char line[320];
+                q_snprintf(line,
+                           sizeof(line),
+                           "geomodwater: basin kind %d inj %d vol %d minBreachZ %d maxCapZ %d orig %.1f eq %.1f trapped %d "
+                           "filled %d seeds %d (%d %d %d)..(%d %d %d) carved %d drops %d\n",
+                           b.contents,
+                           b.isInjection ? 1 : 0,
+                           b.volume,
+                           b.minBreachZ,
+                           b.maxCapZ,
+                           b.origLevel,
+                           b.eqLevel,
+                           static_cast<int>(b.trapped.size()),
+                           static_cast<int>(b.filledCells.size()),
+                           static_cast<int>(b.seeds.size()),
+                           slo.x,
+                           slo.y,
+                           slo.z,
+                           shi.x,
+                           shi.y,
+                           shi.z,
+                           static_cast<int>(b.carvedCells.size()),
+                           static_cast<int>(b.drops.size()));
+                j.notes += line;
+            }
         }
 
         // Resolve same-liquid merges and Water+Slime -> Slime reactions across touching basins.
@@ -1883,7 +2020,9 @@ void solve(Job& j)
                             d[n >> 1] += (n & 1) ? -1 : 1;
                         }
                         const auto oit = owner.find(keyOf(d.x, d.y, d.z));
-                        if (oit != owner.end() && oit->second != bi && !basins[static_cast<za::SizeT>(oit->second)].merged)
+                        // (fluidprop) not through a thin wall between the two cells (fillBasin's blockedBetween)
+                        if (oit != owner.end() && oit->second != bi && !basins[static_cast<za::SizeT>(oit->second)].merged &&
+                            (n < 0 || !inPiece(j.pieces, (middleOf(c) + middleOf(d)) * 0.5)))
                         {
                             const int ko = basins[static_cast<za::SizeT>(oit->second)].contents;
                             if (ko == ba.contents || (ba.contents == CONTENTS_WATER && ko == CONTENTS_SLIME) ||
@@ -2437,12 +2576,18 @@ void solve(Job& j)
                     c.source     = eqSrc;
                     c.duration   = b.isInjection ? 1.4 : riseSeconds + 1.4;
                     c.persistent = false;
+                    c.injection  = b.isInjection;
                     j.cascades.pushBack(c);
                 }
             }
-            for (const glm::ivec3& c : b.filledCells)
+            const bool                            perCell = b.levels.size() == b.filledCells.size();
+            ankerl::unordered_dense::set<za::U64> committed; // (the breaches' carved cells filled)
+            int                                   lastSrc = eqSrc;
+            double                                lastLvl = b.eqLevel;
+            for (za::SizeT ci = 0; ci < b.filledCells.size(); ++ci)
             {
-                const za::U64 k = keyOf(c.x, c.y, c.z);
+                const glm::ivec3& c = b.filledCells[ci];
+                const za::U64     k = keyOf(c.x, c.y, c.z);
                 if (obsidianSet.find(k) != obsidianSet.end())
                 {
                     if (b.injectIdx >= 0 && static_cast<za::SizeT>(b.injectIdx) < j.consumedInject.size())
@@ -2451,15 +2596,26 @@ void solve(Job& j)
                     }
                     continue;
                 }
+                // (fluidprop) the cell's body's surface (fillBasin's levels), its source found once a height
+                const double lvl = perCell ? b.levels[ci] : b.eqLevel;
+                if (za::fabs(lvl - lastLvl) >= 0.01)
+                {
+                    lastLvl = lvl;
+                    lastSrc = za::fabs(lvl - b.eqLevel) < 0.01    ? eqSrc
+                              : za::fabs(lvl - base.level) < 0.01 ? b.baseSrc
+                                                                  : sourceAt(j, middleOf(c), b.contents, lvl, &base);
+                }
+                const int  src      = lastSrc;
                 const auto existing = j.cells.find(k);
                 const bool wasPool  = j.promotedPool.find(k) != j.promotedPool.end();
                 if (existing != j.cells.end() && !existing->second.air)
                 {
-                    existing->second.source = static_cast<za::U16>(eqSrc);
+                    existing->second.source = static_cast<za::U16>(src);
+                    committed.insert(k);
                     continue;
                 }
                 Cell fc;
-                fc.source    = static_cast<za::U16>(eqSrc);
+                fc.source    = static_cast<za::U16>(src);
                 fc.air       = true;
                 fc.fromPool  = wasPool;
                 fc.origLevel = wasPool ? static_cast<float>(b.origLevel) : 0.0f;
@@ -2486,22 +2642,17 @@ void solve(Job& j)
                     j.hi         = glm::max(j.hi, (glm::dvec3{c} + 1.0) * cell);
                 }
             }
-            const double keepLevel = !b.trapped.empty() ? za::max(b.eqLevel, b.minBreachZ * cell) : b.eqLevel;
+            // (fluidprop) The breaches' carved cells the water did not fill are dry (the filled took their body's
+            // level above; before, every carved cell under eqLevel took eqSrc, the rest went).
             for (const glm::ivec3& cc : b.carvedCells)
             {
-                const auto it = j.cells.find(keyOf(cc.x, cc.y, cc.z));
-                if (it == j.cells.end() || it->second.air || it->second.lid)
+                const za::U64 ck = keyOf(cc.x, cc.y, cc.z);
+                const auto    it = j.cells.find(ck);
+                if (it == j.cells.end() || it->second.air || it->second.lid || committed.find(ck) != committed.end())
                 {
                     continue;
                 }
-                if (cc.z * cell >= keepLevel)
-                {
-                    j.cells.erase(it);
-                }
-                else
-                {
-                    it->second.source = static_cast<za::U16>(eqSrc);
-                }
+                j.cells.erase(it);
             }
             // If an upper promoted pool emptied completely into a lower basin (e.g. floor breach), emit a visual
             // DrainSheet so the upper water surface smoothly lowers to its floor instead of vanishing in 1 frame.
@@ -2769,6 +2920,7 @@ void solve(Job& j)
     j->boxCount          = boxCount;
     j->boxes             = geomod::boxList();
     j->injections        = state.injections;
+    j->trace             = state.trace;
     for (za::SizeT k = 0; k + 1 < j->boxes.size(); k += 2)
     {
         Piece b;
@@ -2838,6 +2990,8 @@ void gather(const qmodel_t* world, int boxCount)
     costAdd(CostStep::Gather, state.gatherMs);
 }
 
+void dumpPools(); // (`vr_geomod_water pools`; each working out's under `trace`)
+
 // The job's floods made the world's (main thread): its new cells rise (their rise: their source's lowest cell to its
 // surface), the old keep theirs.
 void apply(Job& j)
@@ -2847,6 +3001,10 @@ void apply(Job& j)
     const bool                                  settle = state.settle || state.world != j.world;
     ankerl::unordered_dense::map<za::U64, Cell> old    = ZA_MOVE(state.cells);
     state.settle                                       = false;
+    if (!j.notes.empty())
+    {
+        Con_Printf("%s", j.notes.cStr());
+    }
     if (state.world != j.world)
     {
         state.rises.clear();
@@ -2854,17 +3012,21 @@ void apply(Job& j)
         state.meshEpoch++;
         state.settledRises = 0;
     }
-    const za::Vector<Source> oldSources = state.sources;
-    state.sources                       = ZA_MOVE(j.sources);
-    state.cells                         = ZA_MOVE(j.cells);
-    state.promotedPool                  = ZA_MOVE(j.promotedPool);
-    state.promoLo                       = j.promoLo;
-    state.promoHi                       = j.promoHi;
-    state.lo                            = j.lo;
-    state.hi                            = j.hi;
-    za::Vector<int> riseOf, drainRiseOf, breachCount;
+    const za::Vector<Source> oldSources                     = state.sources;
+    state.sources                                           = ZA_MOVE(j.sources);
+    state.cells                                             = ZA_MOVE(j.cells);
+    const ankerl::unordered_dense::set<za::U64> oldPromoted = ZA_MOVE(state.promotedPool);
+    state.promotedPool                                      = ZA_MOVE(j.promotedPool);
+    state.promoLo                                           = j.promoLo;
+    state.promoHi                                           = j.promoHi;
+    state.lo                                                = j.lo;
+    state.hi                                                = j.hi;
+    za::Vector<int> riseOf, drainRiseOf, easeRiseOf, settledOf, breachCount;
     riseOf.resize(state.sources.size(), -1);
     drainRiseOf.resize(state.sources.size(), -1);
+    easeRiseOf.resize(state.sources.size(), -1);
+    settledOf.resize(state.sources.size(), -1);
+    ankerl::unordered_dense::map<za::U64, int> movedRise; // (fluidprop) a source's and an old height's rise
     breachCount.resize(state.sources.size(), 0);
     bool anyNewRise = false;
     for (auto& kv : state.cells)
@@ -2893,33 +3055,42 @@ void apply(Job& j)
             prevZ    = static_cast<double>(kv.second.origLevel);
             hasPrevZ = true;
         }
-        if (hasPrevZ && prevZ > ns.level + 0.05)
+        if (hasPrevZ && za::fabs(prevZ - ns.level) > 0.05)
         {
-            int& dr = drainRiseOf[kv.second.source];
-            if (dr < 0)
+            // (fluidprop) A cell already liquid whose level moved: it eases from the height shown now to its new
+            // level, with the cells of its source that were at that same height (one rise each such height). Before,
+            // one rise a source: a rising cell shared the new cells' rise, which starts at the lowest new cell's floor
+            // (a crater flooded beside a pool sank the whole pool's surface to the crater's floor and raised it back:
+            // his fluidbug3; a puddle vanished and came back: fluidbug2), a draining one the highest old surface's.
+            const za::U64 mk = (static_cast<za::U64>(kv.second.source) << 32) |
+                               static_cast<za::U32>(static_cast<za::I32>(za::round(prevZ * 4.0)));
+            const auto    mi = movedRise.find(mk);
+            if (mi != movedRise.end())
             {
-                Rise nr;
-                nr.t0      = now;
-                nr.zStart  = prevZ;
-                nr.level   = ns.level;
-                nr.breach  = glm::dvec3{middleOf(ci).x, middleOf(ci).y, ns.level};
-                nr.source  = kv.second.source;
-                nr.settled = settle;
-                nr.fxNext  = now;
-                state.rises.pushBack(nr);
-                dr         = static_cast<int>(state.rises.size()) - 1;
-                anyNewRise = true;
+                kv.second.rise = static_cast<za::U16>(mi->second);
+                continue;
             }
-            else
-            {
-                state.rises[static_cast<za::SizeT>(dr)].zStart = za::max(state.rises[static_cast<za::SizeT>(dr)].zStart, prevZ);
-            }
-            kv.second.rise = static_cast<za::U16>(dr);
+            Rise nr;
+            nr.t0       = now;
+            nr.zStart   = prevZ;
+            nr.level    = ns.level;
+            nr.breach   = glm::dvec3{middleOf(ci).x, middleOf(ci).y, ns.level};
+            nr.source   = kv.second.source;
+            nr.settled  = settle;
+            nr.fxNext   = now;
+            nr.duration = za::clamp(za::fabs(ns.level - prevZ) / 28.0, 1.0, 4.0);
+            state.rises.pushBack(nr);
+            const int ri = static_cast<int>(state.rises.size()) - 1;
+            movedRise.emplace(mk, ri);
+            int& first     = prevZ > ns.level ? drainRiseOf[kv.second.source] : easeRiseOf[kv.second.source];
+            first          = first < 0 ? ri : first;
+            anyNewRise     = true;
+            kv.second.rise = static_cast<za::U16>(ri);
             continue;
         }
-        if (hasPrevZ && za::fabs(prevZ - ns.level) <= 0.05)
+        if (hasPrevZ)
         {
-            int& dr = drainRiseOf[kv.second.source];
+            int& dr = settledOf[kv.second.source];
             if (dr < 0)
             {
                 Rise nr;
@@ -3005,20 +3176,49 @@ void apply(Job& j)
             state.spills.pushBack(f);
         }
     }
+    // (fluidprop) The promoted pools' cells dry now that were liquid before (the map's, or flooded).
+    za::Vector<glm::ivec3> newlyDry;
+    if (!settle)
+    {
+        for (const za::U64 k : state.promotedPool)
+        {
+            if (state.cells.find(k) == state.cells.end() &&
+                (old.find(k) != old.end() || oldPromoted.find(k) == oldPromoted.end()))
+            {
+                newlyDry.pushBack(cellAt(k));
+            }
+        }
+    }
     const za::Vector<Cascade> oldCascades = ZA_MOVE(state.cascades);
     state.cascades                        = ZA_MOVE(j.cascades);
     for (Cascade& c : state.cascades)
     {
-        const int  cKind  = c.source >= 0 && static_cast<za::SizeT>(c.source) < state.sources.size()
-                                ? state.sources[static_cast<za::SizeT>(c.source)].contents
-                                : CONTENTS_WATER;
-        const int  rIdx   = c.source >= 0 && static_cast<za::SizeT>(c.source) < riseOf.size()
-                                ? riseOf[static_cast<za::SizeT>(c.source)]
-                                : -1;
-        const int  dIdx   = c.source >= 0 && static_cast<za::SizeT>(c.source) < drainRiseOf.size()
-                                ? drainRiseOf[static_cast<za::SizeT>(c.source)]
-                                : -1;
-        const bool active = rIdx >= 0 || dIdx >= 0;
+        const int cKind = c.source >= 0 && static_cast<za::SizeT>(c.source) < state.sources.size()
+                              ? state.sources[static_cast<za::SizeT>(c.source)].contents
+                              : CONTENTS_WATER;
+        const int rIdx  = c.source >= 0 && static_cast<za::SizeT>(c.source) < riseOf.size()
+                              ? riseOf[static_cast<za::SizeT>(c.source)]
+                              : -1;
+        const int dIdx  = c.source >= 0 && static_cast<za::SizeT>(c.source) < drainRiseOf.size()
+                              ? drainRiseOf[static_cast<za::SizeT>(c.source)]
+                              : -1;
+        // (fluidprop) A pool's waterfall plays while the pool loses water there (its cells round the fall's top newly
+        // dry); a working out that only moved water elsewhere in its flood (a crater blasted in the floor it landed
+        // on) no longer replays it from an emptied pool (his fluidbug1).
+        bool drainsHere = c.injection;
+        if (!drainsHere)
+        {
+            const glm::ivec3 top = cellOf(c.top);
+            for (const glm::ivec3& d : newlyDry)
+            {
+                if (d.z >= top.z - 2 && za::abs(d.x - top.x) <= 6 && za::abs(d.y - top.y) <= 6)
+                {
+                    drainsHere = true;
+                    break;
+                }
+            }
+        }
+        const bool active = c.injection ? rIdx >= 0 || dIdx >= 0 : drainsHere;
         if (active)
         {
             double riseDur = riseSeconds;
@@ -3160,6 +3360,11 @@ void apply(Job& j)
     state.meshGen++;
     costAdd(CostStep::Apply, state.st.ms - state.gatherMs, state.st.cells, state.st.polys);
     costAdd(CostStep::Job, j.ms);
+    if (state.trace)
+    {
+        Con_Printf("geomodwater: applied build %d at %.2f (job %.2f ms)\n", state.st.builds, now, j.ms);
+        dumpPools();
+    }
 }
 
 } // namespace
@@ -3777,6 +3982,57 @@ Stats stats()
     return s;
 }
 
+PoolStats poolStats()
+{
+    PoolStats out;
+    for (const auto& kv : state.cells)
+    {
+        const Cell& c = kv.second;
+        if (c.lid || c.source >= state.sources.size())
+        {
+            continue;
+        }
+        const Source& s  = state.sources[c.source];
+        PoolStat*     ps = nullptr;
+        for (PoolStat& p : out.pools)
+        {
+            if (p.contents == s.contents && za::fabs(p.level - s.level) < 0.05)
+            {
+                ps = &p;
+                break;
+            }
+        }
+        if (!ps)
+        {
+            PoolStat p;
+            p.contents = s.contents;
+            p.level    = s.level;
+            p.zLo      = 1e30;
+            p.zHi      = -1e30;
+            out.pools.pushBack(p);
+            ps = &out.pools.back();
+        }
+        const double z0 = cellAt(kv.first).z * cell;
+        const double v  = za::clamp((s.level - z0) / cell, 0.0, 1.0);
+        ++ps->cells;
+        ps->fromPool += c.fromPool ? 1 : 0;
+        ps->volume += v;
+        ps->zLo = za::min(ps->zLo, z0);
+        ps->zHi = za::max(ps->zHi, z0 + cell);
+        out.volume += v;
+    }
+    for (const za::U64 k : state.promotedPool)
+    {
+        ++out.promoted;
+        out.drained += state.cells.find(k) == state.cells.end() ? 1 : 0;
+    }
+    for (const Cascade& c : state.cascades)
+    {
+        out.cascades += c.persistent || realtime - c.t0 < c.duration ? 1 : 0;
+    }
+    return out;
+}
+
 KindCounts kindCounts()
 {
     KindCounts k;
@@ -3814,6 +4070,29 @@ KindCounts kindCounts()
 
 namespace
 {
+
+// `vr_geomod_water pools`: the flooded cells by liquid and height (poolStats).
+void dumpPools()
+{
+    const PoolStats ps = poolStats();
+    Con_Printf("geomodwater: pools %d volume %.1f promoted %d drained %d cascades %d\n",
+               static_cast<int>(ps.pools.size()),
+               ps.volume,
+               ps.promoted,
+               ps.drained,
+               ps.cascades);
+    for (const PoolStat& p : ps.pools)
+    {
+        Con_Printf("geomodwater: pool kind %d level %.2f cells %d fromPool %d volume %.1f z %.0f..%.0f\n",
+                   p.contents,
+                   p.level,
+                   p.cells,
+                   p.fromPool,
+                   p.volume,
+                   p.zLo,
+                   p.zHi);
+    }
+}
 
 // `vr_geomod_water boxes`: each box, whether a liquid meets it, its carved cells and those next to a liquid.
 void dumpBoxes()
@@ -3937,9 +4216,12 @@ void why(int pending, int step)
 void slice()
 {
     const qmodel_t* world = hull::carvedWorldModel();
-    if (!world || geomod::boxCount() == 0 || Cmd_Argc() < 7)
+    // (fluidprop) `slice xz <y> <x0> <z0> <x1> <z1>`: a section along x (a row a z, the top first) at y.
+    const bool xz = Cmd_Argc() > 1 + 6 && !q_strcasecmp(Cmd_Argv(2), "xz");
+    const int  a0 = xz ? 3 : 2;
+    if (!world || geomod::boxCount() == 0 || Cmd_Argc() < a0 + 5)
     {
-        Con_Printf("geomodwater_slice: <z> <x0> <y0> <x1> <y1> (a carved world)\n");
+        Con_Printf("geomodwater_slice: [xz] <z or y> <x0> <y0 or z0> <x1> <y1 or z1> (a carved world)\n");
         return;
     }
     state.done.wait();
@@ -3947,34 +4229,44 @@ void slice()
     bucketAll(j->boxp);
     bucketAll(j->pieces);
     bucketAll(j->promo);
-    const glm::ivec3 a = cellOf(glm::dvec3{atof(Cmd_Argv(3)), atof(Cmd_Argv(4)), atof(Cmd_Argv(2))});
-    const glm::ivec3 b = cellOf(glm::dvec3{atof(Cmd_Argv(5)), atof(Cmd_Argv(6)), atof(Cmd_Argv(2))});
-    Con_Printf("geomodwater_slice: z %.0f..%.0f x %.0f..%.0f, y %.0f down to %.0f\n",
-               a.z * cell,
-               (a.z + 1) * cell,
+    const double     fix = atof(Cmd_Argv(a0));
+    const double     x0 = atof(Cmd_Argv(a0 + 1)), v0 = atof(Cmd_Argv(a0 + 2));
+    const double     x1 = atof(Cmd_Argv(a0 + 3)), v1 = atof(Cmd_Argv(a0 + 4));
+    const glm::ivec3 a  = cellOf(xz ? glm::dvec3{x0, fix, v0} : glm::dvec3{x0, v0, fix});
+    const glm::ivec3 b  = cellOf(xz ? glm::dvec3{x1, fix, v1} : glm::dvec3{x1, v1, fix});
+    const int        r0 = xz ? a.z : a.y, r1 = xz ? b.z : b.y;
+    Con_Printf("geomodwater_slice: %s %.0f x %.0f..%.0f, rows %.0f down to %.0f\n",
+               xz ? "y" : "z",
+               fix,
                a.x * cell,
                (b.x + 1) * cell,
-               (b.y + 1) * cell,
-               a.y * cell);
+               (r1 + 1) * cell,
+               r0 * cell);
     char line[256];
-    for (int y = b.y; y >= a.y; --y)
+    for (int r = r1; r >= r0; --r)
     {
         int n = 0;
         for (int x = a.x; x <= b.x && n < 250; ++x)
         {
-            const glm::dvec3 m        = middleOf(glm::ivec3{x, y, a.z});
+            const glm::ivec3 c        = xz ? glm::ivec3{x, a.y, r} : glm::ivec3{x, r, a.z};
+            const glm::dvec3 m        = middleOf(c);
             const int        cc       = compiledAt(world, m);
-            const auto       it       = state.cells.find(keyOf(x, y, a.z));
+            const za::U64    k        = keyOf(c.x, c.y, c.z);
+            const auto       it       = state.cells.find(k);
             int              hc       = 0;
             const bool       hullOpen = hull::carvedContents(glm::vec3{m}, hc) && hc == CONTENTS_EMPTY;
             char             ch       = '#';
             if (it != state.cells.end())
             {
-                ch = it->second.lid ? 'L' : hullOpen ? 'W' : 'w'; // (w: flooded, its middle solid in the hull)
+                const Source& s = state.sources[it->second.source];
+                ch              = it->second.lid   ? 'L'
+                                  : m.z >= s.level ? 'v' // (v: a flooded cell whose middle is over its level)
+                                  : hullOpen       ? (s.contents == CONTENTS_LAVA ? 'A' : 'W')
+                                                   : 'w'; // (w: flooded, its middle solid in the hull)
             }
             else if (worldtrace::isLiquid(cc))
             {
-                ch = '~';
+                ch = state.promotedPool.find(k) != state.promotedPool.end() ? 'd' : '~'; // (d: a pool's, drained)
             }
             else if (cc != CONTENTS_SOLID)
             {
@@ -3991,7 +4283,7 @@ void slice()
             line[n++] = ch;
         }
         line[n] = 0;
-        Con_Printf("geomodwater_slice: %5.0f %s\n", (y + 0.5) * cell, line);
+        Con_Printf("geomodwater_slice: %5.0f %s\n", (r + 0.5) * cell, line);
     }
 }
 
@@ -4052,6 +4344,17 @@ QVR_DEBUG_CMD void waterReport(int pending, int step, int (*hostedContents)(floa
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "boxes"))
     {
         dumpBoxes();
+        return;
+    }
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "pools"))
+    {
+        dumpPools();
+        return;
+    }
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "trace"))
+    {
+        state.trace = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) != 0 : !state.trace;
+        Con_Printf("geomodwater: trace %s\n", state.trace ? "on" : "off");
         return;
     }
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "why"))

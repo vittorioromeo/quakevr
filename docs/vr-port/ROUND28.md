@@ -12921,6 +12921,68 @@ His profiler3.sav capture (F:\qvr_trace9_profiler3.tracy): `box3d before step` 0
   crash report, no timeout. Targeted tests: all pass but ragdoll_stagger 78/2, raggrab 101/5 and shot_shape 0/1, each
   the same on next.
 
+## fluidprop: a finite pool's water moves, it is never made anew (branch agent/fluidprop, 2026-12-17)
+
+His fluidbug0..3 saves (brief_fluidprop.md; bugs 1, 2, 4, 5 of his list; 3 and 6 are fluidflow's and fluidreact's).
+Reproduced headless first (`vr_geomod_water trace 1`, `load fluidbugN`, `vr_geomodwater_test blastview 120 <pitch>
+<yaw>` along the save's own v_angle: the mock headset turns his).
+
+**Causes, measured.**
+- fluidbug0 (bay 5): his first breach (east, lip z 40) drained the reservoir to 40, its cells under 40 kept as they were
+  ("trapped" under the lowest breach); the second breach (west) opened the west floor's crater through the air pocket
+  under the west wall (the map's own air beside the water from z 0 to 48): never met, as the kept cells take part in
+  nothing. A pool poured its water at every breach at once, the lowest room first: water under one breach's lip ran out
+  of another's.
+- One surface a basin: a pool held under its breach's lip by a lower room's flood showed that room's level over its
+  own cells (its water gone from them: fluidbug0's reservoir counted 2799 of its 6272 cells; bay 4's upper pool 5600 of
+  8000).
+- fluidbug2: a partial last layer flooded the whole connected floor layer (a film 1.2 units deep, 50320 cells, over the
+  main floor); the blast re-solved it and every changed cell shared one rise starting at the lowest new cell's floor.
+- fluidbug3: the start map's lava (16192 cells) is finite; its surface sank to a crater's floor and rose back for the
+  same shared-rise reason. Its level does go down (-122.53 to -122.65 after his shot); the water pools there were not
+  promoted (`trace` now prints every pool's size: see Open).
+- fluidbug1: a waterfall restarts whenever its flood's source gets any rise: a crater in the room's floor replayed the
+  emptied pool's falls.
+
+**Fix** (`vr_geomod_water.cpp`): stateless still (the result is the carved world's, any order of carves, saves
+unchanged), but right:
+- A finite pool's whole volume is poured back from its own floor (`fillBasin`, gravity-first as before): it fills the
+  pool and whatever its layers meet, a way down at any height (breach, floor hole, crater, the map's air beside it)
+  taking the water first. Every breach is found in either order; the water under the lowest way out stays.
+- Each body of the result its own level: the one the last layer reached at eqLevel, one left behind under a lip full to
+  its top (`levels`, connected through filled cells, not across a thin wall). Carved breach cells not filled are dry.
+  Basins no longer merge across a thin wall (the midpoint test fillBasin uses).
+- The last layer: spread over all of it while the film is at least `minFilm` (0.25 of a cell) deep, else a puddle of
+  that depth round where the water came in (BFS order).
+- A layer is walked only as far as the water left can still wet as that film (`reachCap` = rem / minFilm cells,
+  nearest first): a hole farther off is out of its reach. Before, a 200-cell pour on his fluidbug2 floor ran 36+ cells
+  across it into a deep crater and vanished (the pool at z -144 gained its 200 cells).
+- `apply`: a cell already liquid eases from the height shown now, one rise per source and old height (`movedRise`);
+  new cells rise from their floor on their own. No more sinking to a crater's floor and back.
+- A pool's waterfall plays only while pool cells round its top newly dry (`newlyDry`); Toolgun pours as before.
+- Tools: `vr_geomod_water pools` / `trace` / `slice xz`; Debug > Carved World "Carved World Floods by Pool" (the blast
+  is fluidreact's "Blast Where You Look"); test phases `blastview`, `pools`, `inject`, `poolcheck`, `watch`.
+
+**Tests**: `Misc/quakevr/fluidprop_test.sh` (vrliquidtest; one scene a bug) 6/0: bay 5 breached in both orders
+(volume 6272 kept exactly, west crater wet), bay 3 emptied pool (no waterfall after a floor blast), a 200-cell pour
+(800-cell puddle, then 308 after a crater in it, volume 200 kept, surface only easing), the same pour with a crater
+dug 36 cells off first (`farhole`: it stays a puddle where it fell), bay 1 (47.85 to 47.29 after a floor crater, easing
+48 to 47.25, volume kept). carve_liquid 5/0, box3d_water 2/0, vrdestruct 54/0, geomodsave 37/0. geomodwater 14/8 and
+mp_geomodwater 9/1, the same scenes failing on origin/next a23523e91f built and run the same way (a second tree):
+geomodwater's lipcheck, wet, lightcheck (the last), the four "many craters" cases and "every phase's verdict 0 failed";
+mp_geomodwater's "the host's settle" ((almost) none of it under the surface dry).
+
+**Screenshots** (`review/fluidprop/`, before = next, after = this branch, his saves flat-screen): fluidbug0 the right
+dam's crater filled after the left one drained the reservoir; fluidbug1 no waterfall from the emptied pool after a
+blast at the floor; fluidbug2 a 200-cell pour where his view looks, then a rocket there (settled, mid-way, settled):
+next's film over the whole floor against a pour that runs into the small pit beside it and then fills the new crater.
+(On next his "puddle" was that film: on this branch the save itself shows no puddle there.)
+
+**Open** (for fluidflow): geomodwater's wet oracle and lipcheck should measure against the pool's current level (or
+those pools be kept infinite); merged pools re-pour from both floors at once (a higher pool's water under its own lip
+can leave it); removed puddle cells vanish rather than drain (and a crater's filling shows only once the solve lands:
+dry 60 frames after the blast in the fluidbug2 pair); SV_PointContents ignores floods until a first carve
+(vr_geomod.cpp:2481: a Toolgun puddle on an uncarved map is not swimmable).
 ## aliascpu: the armour's joint leather made at once on the job pool (branch agent/aliascpu, 2026-12-17)
 
 His ask: cut the CPU cost of drawing alias models with no look change. Where the time goes (his profiler3 trace, flat
@@ -13188,6 +13250,20 @@ the clipping's, not the stealth code's.
   must show differing 0. Before the fix: deadcon 124640, deadmenu 240128 texels in the side panels' frame slots, the
   menu's red text plainly in both side panels after the respawn (review/visorghost/before_after.png, top; after:
   bottom). His screenshot: review/visorghost/visor_console_ghost.webp.
+
+## deadmenu: the menu flickering out while dead in lava, verified fixed by visorghost (branch agent/deadmenu, 2026-12-17)
+- **His report:** load beforedeath, fall in the lava, open the menu: an orange flicker, the menu there and gone.
+- **Cause** (found here; fixed by visorghost, `vr_visor.cpp` draw): flat only. Dead, every visor panel is faded out; on a
+  frame where a panel's picture changed, draw returned with the visor atlas's FBO still bound, so that frame's 2D pass
+  (menu, console) went into the atlas and the window showed the bare scene: in lava, the full orange colour shift.
+- **Repro** (scratch only, not a suite): flat, `-RealTime`, beforedeath, wait on `deathview: in body` (developer 1),
+  togglemenu, a screenshot every frame for 120 frames, plus (temporary) a probe of the window's centre pixel after the
+  post-process. Before visorghost: 2-5 of 120 frames orange with no menu (pixel 255 113 34; the menu's 28 11 7); fixed
+  frames never showed it. After (origin/next 2933470184): flat 120/120 frames with the menu, the console 120 frames
+  steady after its slide, VR 120/120 (VR never showed it: its menu is drawn in the eye's UI pass, after the
+  post-process). Before/after: review/deadmenu/before_after.png (the frame before, the bad frame, the fixed frame).
+- Unchanged: dead, a menu eases the view out of the head (vr_death_view_menu_time); the lava tint behind the menu
+  follows that view.
 
 ## dlsscpu: DLSS's GL/D3D hand-overs on the main thread (branch agent/dlsscpu, 2026-12-17)
 
