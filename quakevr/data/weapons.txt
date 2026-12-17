@@ -2069,7 +2069,7 @@ weapon 20
     wpntxt_x "0"
     wpntxt_y "0"
     wpntxt_yaw "0"
-    wpntxt_z "0.3"
+    wpntxt_z "0.4"
     wpntxtmode "1"
     x "-1.59"
     y "6.7"
