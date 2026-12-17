@@ -49,6 +49,7 @@ Flat-screen or VR: Join a remote game and use the toolgun to place a rope or cha
 - [ ] Torso leather holsters (flashlight & lighter) stay rigidly attached to the torso without extra bobbing in flatscreen play {tags:vr}
 - [ ] Pre-placed corpses in expansion maps (e.g. Dawn of the Machine) start asleep when converted to ragdolls on approach, with no visible jolt {tags:vr}
 - [ ] Floating weapon pickups do nothing on body touch and must be force-grabbed or hand-grabbed like dropped weapons {tags:vr}
+- Optimize flatscreen hands/flatsight CPU overhead, skip dead slerp work on authored rigs, and prewarm moss/#rig2/#armor at map load {tags:vr}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}

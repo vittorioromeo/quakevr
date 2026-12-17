@@ -28,6 +28,7 @@
 #include "vr_audio.hpp"
 #include "vr_admelee.hpp"
 #include "vr_agarmor.hpp"
+#include "vr_rig2.hpp"
 #include "vr_shoulderjoin.hpp"
 #include "vr_armourdata.hpp"
 #include "vr_armourstudio.hpp"
@@ -2394,6 +2395,7 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"detail textures", detail::prepare},
     {"liquids", water::prepare},
     {"grass", grass::prepare},
+    {"moss", ambmoss::prepare},          // ambient: underside faces indexed at load (avoids 14 ms first-frame hitch)
     {"ambient effects", ambfx::prepare}, // the embers, steam and drips sources (vr_amb_fx.cpp)
     {"cobwebs", ambwebs::prepare},       // ambient: cobwebs placed (vr_amb_webs.cpp)
     {"flies", ambflies::prepare},        // ambient: the flies' buzz (vr_amb_flies.cpp)
@@ -2421,6 +2423,8 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"rope shadows", ropeshadow::warm},           // (their depth program, when Rope Shadows is on)
     {"cords", gfx::prepareTube},                  // (the torch's cord's first draw: 25.6 ms mid-game, Tracy qvr_gpu1)
     {"smooth rigs", animsmooth::prepare},         // 6-27 ms a monster kind's first smooth draw
+    {"rig2 models", rig2::prepare},               // prebuild #rig2 skinned models (avoids mid-combat relink hitch)
+    {"armour shells", agarmor::prepare},          // prebuild #armor/#bridge shells (avoids mid-combat relink hitch)
     {"env cube world", envmap::prepare},          // 2-12 ms the first frame
     {"gun anchors", view::prepareWorldWeapons},   // ~10 ms the first gun lying near
     {"skin masks", VR_PrewarmSkinMasks},          // 17-75 ms the first frame (your hands' glove paint read again)

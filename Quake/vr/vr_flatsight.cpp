@@ -102,6 +102,7 @@
 #include "glquake.h"
 #include "host.h"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_revspin.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flycam.hpp"
@@ -308,6 +309,8 @@ struct Sight
 // the stance) with the same line and nothing in the world moved since: the same point. Each pose begins it afresh.
 struct CrossMemo
 {
+    int       frame{-1};
+    double    mtime{-1.0};
     bool      armed{false}; // (apply under way)
     bool      valid{false};
     glm::vec3 org{0.f}, end{0.f}, point{0.f};
@@ -2847,8 +2850,16 @@ void apply(hands::State& s, const glm::vec3& aim, const glm::vec3& reach)
     // hands::placeFlat, which runs before hands::update raises that flag for the frame (vr_hands.cpp), and what is read
     // here is the pose flatplay just made and the hotspot and muzzle the view placed last frame -- the same thing
     // flatplay's own pose works on.
-    crossMemo()       = CrossMemo{};
-    crossMemo().armed = true;
+    CrossMemo& m     = crossMemo();
+    double     mtime = -1.0;
+    seat::withLocalSeat(CL_SeatIndex(), [&](const SeatCtx& ctx) { mtime = ctx.client().mtime[0]; });
+    if (m.frame != host_framecount || m.mtime != mtime)
+    {
+        m       = CrossMemo{};
+        m.frame = host_framecount;
+        m.mtime = mtime;
+    }
+    m.armed = true;
     oneHanded(st().holding, st().helping);
     st().adsWanted = adsApplies();
     // The pose is made several times a frame in flatscreen play (flatplay::poseHands: at the frame's start, for the

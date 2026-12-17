@@ -2744,6 +2744,35 @@ int testDamage(const int burns, const int cuts)
     return burnt + cut;
 }
 
+void prepare()
+{
+    if (!vr_moss.value || !glprogs.moss)
+    {
+        return;
+    }
+    const clientseat_t* net = seat::netIfMade(CL_SeatIndex());
+    if (!net || !net->cstate.worldmodel)
+    {
+        return;
+    }
+    const client_state_t& c = net->cstate;
+    if (state.model != c.worldmodel || state.worldGen != worldGeneration() || q_strcasecmp(state.mapName, c.mapname) != 0)
+    {
+        state.burns.clear();
+        state.cutsKept.clear();
+        gusts                = Gusts{};
+        float          shift = 0.f;
+        savefx::Reader saved = savefx::take(savefx::Section::Moss, c.mapname, shift);
+        if (saved.ok && !loadFx(saved, shift))
+        {
+            Con_Printf("vr_moss: the saved game's burns and cuts are cut short: not kept\n");
+            state.burns.clear();
+            state.cutsKept.clear();
+        }
+        indexWorld(c.worldmodel);
+    }
+}
+
 void draw()
 {
     grass::grasshands::alsoWanted(vr_moss.value != 0.f);

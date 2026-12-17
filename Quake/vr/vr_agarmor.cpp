@@ -10,6 +10,7 @@
 #include "client_seat.h"
 #include "vr_testkit.hpp"
 #include "vr_agarmor.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_agarmor_internal.hpp"
 
 #include "cvar.h"
@@ -767,6 +768,42 @@ bool makeModel(qmodel_t* mod)
     Hunk_MoveToCache(start, &mod->cache, hdr, mod->name); // its hunk blocks, without a copy (archive/ROUND25.md, "nohunk")
     Con_DPrintf("agarmor: %s made (%d vertices, %d triangles, %d bones)\n", mod->name, numVerts, numIndexes / 3, numBones);
     return true;
+}
+
+void prepare()
+{
+    if (vr_agarmor.value == 0.f)
+    {
+        return;
+    }
+    const clientseat_t* net = seat::netIfMade(CL_SeatIndex());
+    if (!net || !net->cstate.worldmodel)
+    {
+        return;
+    }
+    const client_state_t& c = net->cstate;
+    for (int i = 1; i < MAX_MODELS && c.model_precache[i]; i++)
+    {
+        qmodel_t* m = c.model_precache[i];
+        if (m->type != mod_alias || ZA_STRCHR(m->name, '#'))
+        {
+            continue;
+        }
+        const qmodel_t* sk = rig2::skinnedFor(m);
+        if (!sk)
+        {
+            continue;
+        }
+        if (armorFor(sk))
+        {
+            const int    shell = shellNamed(m->name);
+            const Shell* s     = shellAt(shell);
+            if (s && s->bridgeVerts > 0)
+            {
+                (void)bridgeFor(sk);
+            }
+        }
+    }
 }
 
 void relink()

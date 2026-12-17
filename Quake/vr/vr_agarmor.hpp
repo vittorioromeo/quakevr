@@ -125,6 +125,7 @@ void parseEvent();
 // Mod_LoadModel's "<model>#armor" (vr_ragdoll.cpp VR_SyntheticModel). False: not one (or no rig, no armour for it).
 [[nodiscard]] bool makeModel(qmodel_t* mod);
 // VR_Rig2Swap, after the authored rig's swaps: an armour entity added for each armoured body drawn on it.
+void prepare(); // VR_NewMap: prebuild #armor and #bridge models for precached authored-rig monsters
 void relink();
 // VR_AliasBonePoses: an armour entity's bones (its source's as drawn, a hidden piece's collapsed). 0: not one.
 // `serial` (optional): the matrices' pose serial (questopt5-10: from its source's, VR_AliasBonePosesSerial; 0: none).

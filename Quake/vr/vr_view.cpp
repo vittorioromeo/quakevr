@@ -7061,7 +7061,7 @@ extern "C" void VR_SetupViewEntities()
     {
         // Flatscreen: the hands made again from the view drawn now (the origin the client has just moved the player to),
         // locked to it (vr_flatplay.cpp drawnOffset, below, adds only the looks: the sway, the bob and the turn's lag).
-        hands::relatch();
+        hands::relatchForView();
     }
     hands::State& s = hands::current();
     if (stereo::isRenderingEye())

@@ -56,6 +56,7 @@
 #include "vr_profile.hpp"
 #include "vr_seated.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_proneroll.hpp"
 #include "vr_slide.hpp"
 #include "vr_trace_client.hpp"
@@ -198,6 +199,24 @@ struct Rig
     State         state;
     TrackingState seatedTracking; // seated (vr_seated.hpp): this frame's tracking raised
     int           stateFrame = -1;
+    // Snapshot of the client inputs when handsUpdate() last ran in flatscreen play, so VR_SetupViewEntities can skip
+    // redundant relatch() passes on frames where no server tick or view/origin change occurred since frame start / move.
+    struct FlatLatchKey
+    {
+        int       frame{-1};
+        double    mtime{-1.0};
+        double    gametime{-1.0};
+        int       viewentity{0};
+        glm::vec3 origin{0.f};
+        glm::vec3 angles{0.f};
+        glm::vec3 velocity{0.f};
+        float     viewheight{0.f};
+        int       weapon0{0};
+        int       health{0};
+        bool      valid{false};
+        bool      operator==(const FlatLatchKey&) const = default;
+    };
+    FlatLatchKey flatLatch;
     // Each hand's calibrated point off its tracked one (tracking space, metres): its velocity is the tracked one's plus
     // the turn's (update, updateVelocities). Not the throws': they go with the controller's grip (updateVelocities).
     glm::vec3 calibratedOffset[2]{glm::vec3{0.f}, glm::vec3{0.f}};
@@ -1020,10 +1039,34 @@ void handsUpdate()
     if (vrActive())
     {
         placeTracked(t, m2u, seatedLift);
+        rig().flatLatch.frame = -1;
     }
     else
     {
         QVR_TRACY_CALL("hands: place flat", placeFlat(aim, yaw));
+        if (flatplay::active())
+        {
+            seat::withLocalSeat(CL_SeatIndex(),
+                                [&](const SeatCtx& ctx)
+            {
+                const auto& client = ctx.client();
+                rig().flatLatch    = {host_framecount,
+                                      client.mtime[0],
+                                      vr_gametime,
+                                      client.viewentity,
+                                      {player.origin[0], player.origin[1], player.origin[2]},
+                                      {client.viewangles[0], client.viewangles[1], client.viewangles[2]},
+                                      {client.velocity[0], client.velocity[1], client.velocity[2]},
+                                      client.viewheight,
+                                      client.stats[STAT_WEAPON],
+                                      client.stats[STAT_HEALTH],
+                                      true};
+            });
+        }
+        else
+        {
+            rig().flatLatch.frame = -1;
+        }
     }
 
     QVR_TRACY_CALL("hands: velocities", updateVelocities(vrActive() ? &t : nullptr));
@@ -1249,6 +1292,40 @@ void relatch()
     rig().stateFrame    = -1;
     (void)current();
     rig().previous = keep;
+}
+
+void relatchForView()
+{
+    if (!vrActive() && flatplay::active() && rig().stateFrame == host_framecount && rig().state.valid)
+    {
+        bool unchanged = false;
+        seat::withLocalSeat(CL_SeatIndex(),
+                            [&](const SeatCtx& ctx)
+        {
+            const auto& client = ctx.client();
+            if (ctx.hasWorld() && client.viewentity > 0)
+            {
+                const entity_t&         player = ctx.entities()[client.viewentity];
+                const Rig::FlatLatchKey now{host_framecount,
+                                            client.mtime[0],
+                                            vr_gametime,
+                                            client.viewentity,
+                                            {player.origin[0], player.origin[1], player.origin[2]},
+                                            {client.viewangles[0], client.viewangles[1], client.viewangles[2]},
+                                            {client.velocity[0], client.velocity[1], client.velocity[2]},
+                                            client.viewheight,
+                                            client.stats[STAT_WEAPON],
+                                            client.stats[STAT_HEALTH],
+                                            true};
+                unchanged = (rig().flatLatch == now);
+            }
+        });
+        if (unchanged)
+        {
+            return;
+        }
+    }
+    relatch();
 }
 
 void refresh()

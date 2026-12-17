@@ -599,17 +599,27 @@ bool relinkSkinnedBegin(const ArmPose&    s,
     }
     // Its bones as drawn (kickInstance's), their hit reactions (the chest's carries the shoulders, and the weapons).
     rigpose::Rigid* posed = w.posed;
-    const float     b     = pose1 == pose2 ? 0.f : za::clamp(blend, 0.f, 1.f);
-    for (int i = 0; i < rig->numBones; i++)
-    {
-        const rigpose::Rigid k1 = rigpose::key(*rig, pose1, i), k2 = rigpose::key(*rig, pose2, i);
-        posed[i].rot = glm::slerp(k1.rot, k2.rot, b);
-        posed[i].pos = glm::mix(k1.pos, k2.pos, b);
-    }
     if (rig->authored)
     {
         QVR_TRACY_SCOPE(tracySmooth, "armed pose: smooth");
         rig2::posedSmooth(e, hdr, *rig, pose1, pose2, blend, posed); // (drawn from these: r_lerpmodels 3's spline)
+    }
+    else if (pose1 == pose2 || blend <= 0.f)
+    {
+        for (int i = 0; i < rig->numBones; i++)
+        {
+            posed[i] = rigpose::key(*rig, pose1, i);
+        }
+    }
+    else
+    {
+        const float b = za::clamp(blend, 0.f, 1.f);
+        for (int i = 0; i < rig->numBones; i++)
+        {
+            const rigpose::Rigid k1 = rigpose::key(*rig, pose1, i), k2 = rigpose::key(*rig, pose2, i);
+            posed[i].rot = glm::slerp(k1.rot, k2.rot, b);
+            posed[i].pos = glm::mix(k1.pos, k2.pos, b);
+        }
     }
     // The Rig Studio's animations (vr_rigseq.cpp; kickInstance draws them so): its bones from them, the layers below on top.
     bool layerArms = false;
