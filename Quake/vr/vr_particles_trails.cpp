@@ -1316,6 +1316,134 @@ void electricTrail(const glm::vec3& from, const glm::vec3& to)
 }
 } // namespace detail
 
+// (fluidflow) See vr_particles.hpp. Half drops thrown out with the stream (falling with it, gone at the height it
+// lands at), a fifth spray torn off it, a sixth thrown up where it lands, the rest foam on the liquid there (or drops
+// off a dry floor); lava's: hot drops, a glow for its spray, sparks thrown up, embers flung out of the opening.
+int rush(const Rush& r)
+{
+    if (!vr_particles.value || r.count <= 0 || !ensureAtlas())
+    {
+        return 0;
+    }
+    const za::SizeT before = pool.size();
+    const bool      lava   = r.liquid == CONTENTS_LAVA;
+    const bool      slime  = r.liquid == CONTENTS_SLIME;
+    const float     shade  = lava ? 1.f : shadeAt(r.org);
+    const glm::vec3 tint   = lava    ? glm::vec3{1.f, 0.42f, 0.1f}
+                             : slime ? glm::vec3{0.42f, 0.78f, 0.2f}
+                                     : glm::vec3{0.8f, 0.9f, 1.f};
+    const glm::vec3 foam   = glm::mix(tint, glm::vec3{1.f}, slime ? 0.3f : 0.7f) * shade;
+    const float     speed  = glm::length(r.vel);
+    const glm::vec3 way    = speed > 1e-3f ? r.vel / speed : glm::vec3{0.f};
+    const auto      hot    = []
+    { return glm::mix(glm::vec3{1.f, 0.38f, 0.06f}, glm::vec3{1.f, 0.88f, 0.5f}, vrand::range(rng, 0.f, 1.f)); };
+    const auto inOpening = [&]
+    {
+        return glm::vec3{r.org.x, r.org.y, vrand::range(rng, r.zLo, za::max(r.zLo, r.zHi))} +
+               r.across * vrand::range(rng, -1.f, 1.f);
+    };
+    const auto atLanding = [&]
+    { return r.landAt + r.across * vrand::range(rng, -0.8f, 0.8f) + glm::vec3{0.f, 0.f, 1.f}; };
+    make(static_cast<float>(r.count),
+         [&](Particle& p, int i)
+    {
+        const float pick = vrand::range(rng, 0.f, 1.f);
+        p.type           = Custom;
+        p.lighting       = lava ? Lighting::Emissive : Lighting::Auto;
+        if (pick < 0.5f)
+        {
+            p.cell   = CellDrop;
+            p.color  = glm::vec4{lava ? hot() : glm::mix(tint * shade, foam, 0.5f) * vrand::range(rng, 0.9f, 1.15f),
+                                 lava ? 1.f : vrand::range(rng, 0.55f, 0.85f)};
+            p.streak = lava ? 0.012f : 0.02f;
+            p.acc    = gravity(1.f);
+            p.floor  = r.landAt.z;
+            p.die    = r.time + 2.0;
+            p.fade   = lava ? -0.4f : -0.2f;
+            p.scale  = vrand::range(rng, 0.6f, 1.3f);
+            p.org    = inOpening();
+            p.vel    = r.vel * vrand::range(rng, 0.8f, 1.12f) + inBox(10.f) +
+                       glm::vec3{0.f, 0.f, vrand::range(rng, -10.f, 25.f)};
+        }
+        else if (pick < 0.7f)
+        {
+            p.cell     = lava ? CellExplosion : CellSpray;
+            p.additive = lava;
+            p.color    = glm::vec4{lava ? hot() * 0.8f : foam, lava ? 0.35f : vrand::range(rng, 0.3f, 0.5f)};
+            p.die      = r.time + vrand::range(rng, 0.6f, 1.f);
+            p.scale    = vrand::range(rng, 1.4f, 2.6f);
+            p.fade     = -0.5f;
+            p.grow     = 2.5f;
+            p.drag     = 1.6f;
+            p.spin     = vrand::range(rng, -0.8f, 0.8f);
+            p.acc      = gravity(0.5f);
+            p.org      = inOpening();
+            p.vel      = r.vel * vrand::range(rng, 0.4f, 0.8f) + inBox(14.f);
+        }
+        else if (pick < 0.87f)
+        {
+            p.cell     = lava ? CellSpark : CellSpray;
+            p.additive = lava;
+            p.color    = lava ? glm::vec4{fireColor(), 1.f} : glm::vec4{foam, vrand::range(rng, 0.35f, 0.55f)};
+            p.die      = r.time + vrand::range(rng, 0.7f, 1.2f);
+            p.scale    = lava ? vrand::range(rng, 0.3f, 0.5f) : vrand::range(rng, 1.8f, 3.2f);
+            p.fade     = lava ? -1.f : -0.5f;
+            p.grow     = lava ? 0.f : 3.f;
+            p.drag     = lava ? 0.8f : 1.8f;
+            p.acc      = gravity(lava ? 0.35f : 0.4f);
+            p.org      = atLanding();
+            p.vel = way * vrand::range(rng, 10.f, 40.f) + inBox(18.f) + glm::vec3{0.f, 0.f, vrand::range(rng, 30.f, 90.f)};
+        }
+        else if (lava)
+        {
+            p.cell     = CellSpark;
+            p.additive = true;
+            p.color    = glm::vec4{fireColor(), 1.f};
+            p.die      = r.time + vrand::range(rng, 0.5f, 1.1f);
+            p.scale    = vrand::range(rng, 0.25f, 0.45f);
+            p.fade     = -1.f;
+            p.drag     = 0.8f;
+            p.spin     = vrand::range(rng, -6.f, 6.f);
+            p.acc      = gravity(0.35f);
+            p.org      = (i & 1) ? inOpening() : atLanding();
+            p.vel      = onSphere() * vrand::range(rng, 20.f, 60.f) + r.vel * 0.3f +
+                         glm::vec3{0.f, 0.f, vrand::range(rng, 40.f, 110.f)};
+        }
+        else if (r.onLiquid)
+        {
+            const float life = vrand::range(rng, 1.5f, 2.5f);
+            p.cell           = CellFoam;
+            p.flat           = true;
+            p.floor          = r.landAt.z;
+            p.color          = glm::vec4{foam, vrand::range(rng, 0.5f, 0.7f)};
+            p.die            = r.time + life;
+            p.fade           = -p.color.a / life;
+            p.scale          = vrand::range(rng, 2.f, 3.5f);
+            p.grow           = 1.2f;
+            p.drag           = 2.f;
+            p.spin           = vrand::range(rng, -0.3f, 0.3f);
+            p.org            = r.landAt + r.across * vrand::range(rng, -1.f, 1.f) + way * vrand::range(rng, 0.f, 16.f) +
+                               glm::vec3{0.f, 0.f, 0.3f};
+            p.vel            = glm::vec3{way.x, way.y, 0.f} * vrand::range(rng, 10.f, 30.f) +
+                               glm::vec3{inBox(6.f).x, inBox(6.f).y, 0.f};
+        }
+        else
+        {
+            p.cell   = CellDrop;
+            p.color  = glm::vec4{foam, vrand::range(rng, 0.5f, 0.8f)};
+            p.streak = 0.016f;
+            p.acc    = gravity(1.f);
+            p.floor  = r.landAt.z - 0.5f;
+            p.die    = r.time + 1.5;
+            p.fade   = -0.3f;
+            p.scale  = vrand::range(rng, 0.5f, 1.1f);
+            p.org    = atLanding();
+            p.vel = way * vrand::range(rng, 10.f, 45.f) + inBox(20.f) + glm::vec3{0.f, 0.f, vrand::range(rng, 40.f, 110.f)};
+        }
+    });
+    return static_cast<int>(pool.size() - before);
+}
+
 // A fire model's emission burst: its world-axis upward velocity does not invert with a held torch.
 int fireSource(const glm::vec3& at, float sourceScale)
 {
