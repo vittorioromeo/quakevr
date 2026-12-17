@@ -817,6 +817,7 @@ struct LayerPass
     int       drawnFrame{-1};
     glm::vec4 drawnRect{0.f};
     bool      tintDrawn{false};
+    bool      checkAsked{false}; // vr_flat_visor_fx atlas: the atlas checked against a fresh build at the next draw
 };
 // One a seat (splitprof: splitscreen's seats each draw their visor in their tile; one cached atlas made every seat's
 // pass draw its panels again, ~1 ms CPU each), indexed by the current seat; the program is seat 1's (layerPasses[0]).
@@ -1593,6 +1594,75 @@ void menuBlur(unsigned framebuffer, int x, int y, int w, int h)
     glViewport(x, y, w, h);
 }
 
+// The atlas's slots as they are, read back (each built panel's, every slot: one frame, so the same clock and readings).
+void readSlots(const LayerPass& lp, za::Vector<unsigned char>& out)
+{
+    out.clear();
+    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, lp.atlas.fbo);
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    for (const PanelLayer& pl : lp.panels)
+    {
+        for (int s = 0; pl.built && s < SlotCount; s++)
+        {
+            const int       k  = slotScale(s, lp.ss);
+            const int       sw = static_cast<int>(pl.box.z) * k, sh = static_cast<int>(pl.box.w) * k;
+            const za::SizeT at = out.size();
+            out.resize(at + static_cast<za::SizeT>(sw) * static_cast<za::SizeT>(sh) * 4u);
+            glReadPixels(pl.slot[s].x, pl.slot[s].y, sw, sh, GL_RGBA, GL_UNSIGNED_BYTE, out.data() + at);
+        }
+    }
+}
+
+// vr_flat_visor_fx atlas (the visorghost test, the Debug menu): the atlas as kept against a fresh build of it, texel by
+// texel: anything else drawn into it (the 2D pass's console or menus, visorghost 2026-12-17) shows as texels differing.
+// The contents' slots apart (each drawn when its picture last changed, the screens' flicker at that moment's clock:
+// never the same as now; drawn again with each new picture, so nothing stays in them).
+void checkAtlas(LayerPass& lp, const Layer& layer, int ss)
+{
+    za::Vector<unsigned char> kept, fresh;
+    readSlots(lp, kept);
+    const bool built = buildPanels(lp, layer, ss, -1);
+    readSlots(lp, fresh);
+    const bool same = built && kept.size() == fresh.size();
+    // Texels differing: in all but the contents, by slot (readSlots' order), and which panels (a bit each).
+    int                       panels = 0, differing = 0, panelMask = 0;
+    za::Array<int, SlotCount> bySlot{};
+    za::SizeT                 at = 0;
+    for (int p = 0; p < VisorPanelCount; p++)
+    {
+        const PanelLayer& pl = lp.panels[p];
+        panels += pl.built ? 1 : 0;
+        for (int s = 0; pl.built && s < SlotCount; s++)
+        {
+            const int       k   = slotScale(s, lp.ss);
+            const za::SizeT end = at + static_cast<za::SizeT>(pl.box.z) * static_cast<za::SizeT>(pl.box.w) *
+                                           static_cast<za::SizeT>(k * k) * 4u;
+            for (; same && at < end && end <= kept.size(); at += 4)
+            {
+                const bool d = kept[at] != fresh[at] || kept[at + 1] != fresh[at + 1] ||
+                               kept[at + 2] != fresh[at + 2] || kept[at + 3] != fresh[at + 3];
+                bySlot[s] += d ? 1 : 0;
+                differing += d && s != SlotContents ? 1 : 0;
+                panelMask |= d && s != SlotContents ? 1 << p : 0;
+            }
+            at = end;
+        }
+    }
+    Con_Printf(
+        "visor: atlas check: panels %d, texels %d, differing %d%s (plate %d, face %d, contents %d, over %d, shapes %d; "
+        "panels mask %d)\n",
+        panels,
+        static_cast<int>(kept.size() / 4u),
+        differing,
+        same ? "" : " (not built again: no verdict)",
+        bySlot[SlotPlate],
+        bySlot[SlotFace],
+        bySlot[SlotContents],
+        bySlot[SlotOver],
+        bySlot[SlotShapes],
+        panelMask);
+}
+
 void draw(unsigned framebuffer, int x, int y, int w, int h)
 {
     if (w < 16 || h < 16)
@@ -1620,15 +1690,14 @@ void draw(unsigned framebuffer, int x, int y, int w, int h)
         GL_EndGroup();
         return;
     }
+    if (za::exchange(lp.checkAsked, false) && signature == lp.signature)
+    {
+        checkAtlas(lp, layerFor(w, h), ss);
+    }
     if (signature != lp.signature || vr_flat_visor_cache.value == 0.f)
     {
         QVR_PROFILE("visor layer");
         lp.signature = buildPanels(lp, layerFor(w, h), ss, -1) ? layerSignature(w, h, ss) : 0u; // (the atlas's texture in it)
-        if (!lp.signature)
-        {
-            GL_EndGroup();
-            return;
-        }
     }
     else
     {
@@ -1649,6 +1718,16 @@ void draw(unsigned framebuffer, int x, int y, int w, int h)
                 drawPanel(lp, p, mount);
             }
         }
+    }
+    // Back on the view before any way out: the atlas's FBO and a slot's viewport left bound took what the frame drew
+    // next, the 2D pass's console and menus, into the atlas, kept there till it was built again (the panels all faded:
+    // dead, a boot's dark start; visorghost 2026-12-17).
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebuffer);
+    glViewport(x, y, w, h);
+    if (!lp.signature)
+    {
+        GL_EndGroup();
+        return;
     }
     za::Array<glm::vec2, VisorPanelCount> fades{};
     bool                                  anyDrawn = false;
@@ -1956,13 +2035,18 @@ void fx_f()
         }
         SCR_CenterPrint(text.data());
     }
+    else if (!q_strcasecmp(what, "atlas"))
+    {
+        layerPass().checkAsked = true; // (checkAtlas, at the next draw: "visor: atlas check ...")
+    }
     else
     {
         Con_Printf(
-            "vr_flat_visor_fx damage [amount] | hit [amount] | boot | trace [0|1] | fog [seconds] | center <text>|long: "
-            "the visor's hit glitch (hit: a real damage message from the server, no health taken), its power-on (its "
-            "boot sequence, vr_flat_visor_boot_seq), each boot traced (a verdict line as it ends), its "
-            "fog held up that long (then clearing), a centre print as the game's (\\n a new line)\n");
+            "vr_flat_visor_fx damage [amount] | hit [amount] | boot | trace [0|1] | fog [seconds] | center <text>|long | "
+            "atlas: the visor's hit glitch (hit: a real damage message from the server, no health taken), its power-on "
+            "(its boot sequence, vr_flat_visor_boot_seq), each boot traced (a verdict line as it ends), its fog held up "
+            "that long (then clearing), a centre print as the game's (\\n a new line), its panels' atlas checked against "
+            "a fresh build (texels differing: something else drew into it)\n");
     }
 }
 

@@ -34,6 +34,9 @@ namespace qvr::geomod
                                     const unsigned char*   pvs,
                                     const glm::vec3&       lo,
                                     const glm::vec3&       hi);
+// One bit of VR_GeomodFatPVS's row: whether the PVS `pvs` (`bytes`) of a view at `org`, opened through the carve, has
+// the PVS bit `bit`; the same answer without making the row (PF_pvsvisible: a stealth noise's listeners, one bit each).
+[[nodiscard]] bool fatPvsHas(const struct qmodel_s* world, const unsigned char* pvs, int bytes, const glm::vec3& org, int bit);
 
 // The promoted pieces' brush groups (vr_brushes.hpp's Brush::group): breakable, bedrock (the void: left whole by
 // every carve, drawn darker), and the reinforced core (geomodprotect, "Protected progression" below: left whole, lit as

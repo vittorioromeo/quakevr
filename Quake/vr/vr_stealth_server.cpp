@@ -26,9 +26,6 @@
 #include "world.h"
 #include "vr_engine_server.hpp"
 #include "vr_geomod.hpp"
-#include "vr_api_content.h" // (VR_GeomodFatPVS)
-#include "Zancle/Base/Memcpy.hpp"
-#include "Zancle/Container/Vector.hpp"
 #include "vr_move.hpp"
 #include "vr_physsound.hpp"
 #include "vr_profile.h"
@@ -157,8 +154,6 @@ ProfileScope profileScope;
     return true;
 }
 
-// (geomodtraces) PF_pvsvisible's PVS row opened through the carved world's boxes (VR_GeomodFatPVS): server thread.
-za::Vector<byte> pvsRow; // seat-shared: the server's builtin's scratch row (one server, its thread)
 
 } // namespace
 
@@ -226,11 +221,13 @@ void PF_pvsvisible()
     const byte* pvs = Mod_LeafPVS(la, sv.worldmodel);
     if (geomod::boxCount() > 0) // (geomodtraces: a monster sees through a carve's hole, as PF_checkclient's PVS)
     {
-        const int bytes = (sv.worldmodel->numleafs + 7) >> 3;
-        pvsRow.resize(static_cast<za::SizeT>(bytes));
-        ZA_MEMCPY(pvsRow.data(), pvs, static_cast<za::SizeT>(bytes));
-        VR_GeomodFatPVS(va, pvsRow.data(), bytes, sv.worldmodel);
-        pvs = pvsRow.data();
+        // (stealthnoise: the fat PVS's one bit looked up, not its row made: a noise asks it of each listener, ~30 us a
+        // row on a carved big map)
+        G_FLOAT(
+            OFS_RETURN) = geomod::fatPvsHas(sv.worldmodel, pvs, (sv.worldmodel->numleafs + 7) >> 3, {va[0], va[1], va[2]}, l)
+                              ? 1.f
+                              : 0.f;
+        return;
     }
     G_FLOAT(OFS_RETURN) = (pvs[l >> 3] & (1 << (l & 7))) ? 1.f : 0.f;
 }
