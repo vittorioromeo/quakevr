@@ -1232,6 +1232,14 @@ void recoverClips(Brushes& b, qmodel_t* world)
 namespace
 {
 
+// The carve's pieces gone, their trees with them (carvedidx).
+void clearPieceTrees()
+{
+    carved.pieceTree.clear();
+    carved.treeNodes.clear();
+    carved.treePieces.clear();
+    carved.treeMs = 0.0;
+}
 
 // The carved map as brushes (null without one: carvedWorldModel's), the carve's state made for them when they are
 // another world's.
@@ -1289,6 +1297,7 @@ const Brushes* serverBrushes()
         carved.pieceFirst.resize(total, -1);
         carved.pieceCount.clear();
         carved.pieceCount.resize(total, 0);
+        clearPieceTrees();
         carved.boxes.clear();
     }
     return b;
@@ -1552,6 +1561,11 @@ struct CarvedPieces
     za::Vector<int> first, count;
     CarvedParts     parts;
     int             reused{0}; // brushes whose parts were kept (vr_cells_dump; the test)
+    // The pieces by place (carvedidx: Carved's pieceTree, treeNodes, treePieces), and their build's time.
+    za::Vector<int>       pieceTree;
+    za::Vector<PieceNode> treeNodes;
+    za::Vector<za::U32>   treePieces;
+    double                treeMs{0.0};
 };
 CarvedParts carvedParts;      // seat-shared: the server's world carved (one world): the last setCarved's parts
 int         carvedReused = 0; // seat-shared: ... the brushes whose parts it kept
@@ -1652,6 +1666,9 @@ void makeCarved(const Brushes&                b,
         keep.has[si]                         = 1;
         parts                                = za::Vector<Poly>{};
     }
+    const auto t0 = za::Clock::nowNanoseconds();
+    makePieceTrees(out.pieces, out.first, out.count, out.pieceTree, out.treeNodes, out.treePieces);
+    out.treeMs = static_cast<double>(za::Clock::nowNanoseconds() - t0) * 1e-6;
 }
 
 // The posted carve's job finished (its result kept for setCarved).
@@ -1767,6 +1784,10 @@ void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& box
     carved.pieces.brushes = ZA_MOVE(made->pieces.brushes);
     carved.pieceFirst     = ZA_MOVE(made->first);
     carved.pieceCount     = ZA_MOVE(made->count);
+    carved.pieceTree      = ZA_MOVE(made->pieceTree);
+    carved.treeNodes      = ZA_MOVE(made->treeNodes);
+    carved.treePieces     = ZA_MOVE(made->treePieces);
+    carved.treeMs         = made->treeMs;
     carvedParts           = ZA_MOVE(made->parts);
     carvedReused          = made->reused;
 }
@@ -1787,6 +1808,7 @@ void clearCarved()
     }
     carved.pieces.planes.clear();
     carved.pieces.brushes.clear();
+    clearPieceTrees();
     carved.boxes.clear();
     carved.blocks.clear();
     carved.allLo = glm::vec3{1e30f};

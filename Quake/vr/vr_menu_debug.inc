@@ -2066,6 +2066,11 @@ za::Vector<Item> pageDebugReports()
         command("Carved World Report", "vr_geomod_dump")
             .help("vr_geomod_dump: the carved boxes, the world brushes by kind (breakable, unbreakable, sky) and the "
                   "promoted pieces."),
+        command("Carved World Pieces Check", "vr_hull_carved check")
+            .help("vr_hull_carved check [n]: the carved brushes' pieces and the trees that find them by place, then "
+                  "20000 random points, boxes and sweeps round the craters asked through the trees and by walking "
+                  "every piece: the answers must be the same, and each way is timed. vr_hull_carved time 1 counts the "
+                  "game's own asks (printed by vr_hull_carved); vr_hull_carved walkall 1 walks every piece, as before."),
         command("Carved World: Cost a Frame", "vr_geomod_perf 24")
             .help("vr_geomod_perf [frames]: the recent frames that did carved-world work (an explosion's crater: promote, "
                   "merge, cut; the brushes made, their slots uploaded, their light baked, the rubble), each step's "

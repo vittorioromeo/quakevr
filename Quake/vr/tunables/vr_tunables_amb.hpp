@@ -125,7 +125,7 @@ inline constexpr Tunable vr_amb_shafts_spot_anchor{"vr_amb_shafts_spot_anchor", 
 inline constexpr Tunable vr_amb_motes_density{"vr_amb_motes_density", "1", tunableValue("1")};
 inline constexpr Tunable vr_amb_motes_size{"vr_amb_motes_size", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_amb_motes_pixels{"vr_amb_motes_pixels", "3", tunableValue("3")};
-inline constexpr Tunable vr_amb_motes_bright{"vr_amb_motes_bright", "0.25", tunableValue("0.25")};
+inline constexpr Tunable vr_amb_motes_bright{"vr_amb_motes_bright", "0.35", tunableValue("0.35")};
 inline constexpr Tunable vr_amb_motes_speed{"vr_amb_motes_speed", "1.65", tunableValue("1.65")};
 inline constexpr Tunable vr_amb_motes_twinkle{"vr_amb_motes_twinkle", "1", tunableValue("1")};
 inline constexpr Tunable vr_amb_motes_flashlight{"vr_amb_motes_flashlight", "1", tunableValue("1")};

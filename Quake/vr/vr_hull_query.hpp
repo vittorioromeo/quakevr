@@ -128,6 +128,44 @@ inline za::SizeT heldBytes(const Brushes& b)
 // promoted brush less the boxes: its pieces, made as the build makes a leaf's (emitBrush: Quake 2's bevels), met in
 // the brush's place by the sweep (carvedTrace, its zero-length test included) and by the contents (carvedContents).
 // Everything else keeps meeting the world as it was compiled.
+//
+// A carved brush's pieces by place (carvedidx): a tree of boxes over the pieces' bounds (a little wider:
+// makePieceTrees), halved at the middle piece along its longest side down to leaves of a few pieces. A point's or a
+// box's test walks the pieces of the leaves that hold it alone, a sweep those of the leaves its bounds meet in the
+// pieces' own order: the answers of walking them all (CarvedAsks::walkAll), bit for bit (vr_hull_carved check). A pool
+// floor blasted a hundred times is one brush of over a thousand pieces, most of them long slabs.
+struct PieceNode
+{
+    glm::vec3 lo{0.f}, hi{0.f}; // its pieces' reach
+    za::U32   first = 0;        // a leaf: its pieces in Carved::treePieces; else its two nodes in treeNodes (and + 1)
+    za::U32   count = 0;        // a leaf's pieces; 0: not a leaf
+};
+// A test aid's flag or count (vr_hull_carved): read and written by any thread that asks; a plain value to the cache
+// (let go at a map change with the rest).
+template <class T>
+struct AskCell
+{
+    T               v{};
+    [[nodiscard]] T loadRelaxed() const noexcept
+    {
+        return __atomic_load_n(&v, __ATOMIC_RELAXED);
+    }
+    void storeRelaxed(const T x) noexcept
+    {
+        __atomic_store_n(&v, x, __ATOMIC_RELAXED);
+    }
+    void fetchAddRelaxed(const T x) noexcept
+    {
+        (void)__atomic_fetch_add(&v, x, __ATOMIC_RELAXED);
+    }
+};
+// Test aids (vr_hull_carved): every piece of a carved brush walked, as before the trees (the self-check's and the
+// timings' other side); the game's own asks of the carved world counted and timed while `on`.
+struct CarvedAsks
+{
+    AskCell<bool>    walkAll, on;
+    AskCell<za::U64> contents, contentsNs, traces, traceNs;
+};
 struct Carved
 {
     const mclipnode_t*    clipnodes = nullptr; // the brushes' world (its hull 0): the state is another's if they differ
@@ -137,8 +175,13 @@ struct Carved
     Brushes               pieces;     // the carved brushes' pieces: their planes and brushes (emitBrush's)
     za::Vector<int>       pieceFirst; // [world brush]: its first piece in pieces.brushes; -1: not carved
     za::Vector<int>       pieceCount; // ... and how many (0: wholly inside the boxes)
-    za::Vector<glm::vec3> boxes;      // lo, hi pairs, near ones together (placeBoxes)
-    za::Vector<glm::vec3> blocks;     // lo, hi round each boxBlock of them in turn (carvedReach)
+    za::Vector<int>       pieceTree;  // [world brush]: its tree's root in treeNodes; -1 (or past the end): few pieces
+    za::Vector<PieceNode> treeNodes;
+    za::Vector<za::U32>   treePieces;   // the leaves' pieces, counted from the brush's first
+    double                treeMs = 0.0; // the trees' build (the carve's job)
+    CarvedAsks            asks;
+    za::Vector<glm::vec3> boxes;                       // lo, hi pairs, near ones together (placeBoxes)
+    za::Vector<glm::vec3> blocks;                      // lo, hi round each boxBlock of them in turn (carvedReach)
     glm::vec3             allLo{1e30f}, allHi{-1e30f}; // union of all carved boxes (O(1) reject)
     auto                  members()
     {
@@ -150,6 +193,11 @@ struct Carved
                               pieces,
                               pieceFirst,
                               pieceCount,
+                              pieceTree,
+                              treeNodes,
+                              treePieces,
+                              treeMs,
+                              asks,
                               boxes,
                               blocks,
                               allLo,
@@ -157,6 +205,14 @@ struct Carved
     }
 };
 extern mem::Cache<Carved> carved;
+// The trees of these pieces (first, count: each brush's): brushes of fewer than pieceTreeFewest pieces get none.
+inline constexpr int pieceTreeFewest = 16;
+void                 makePieceTrees(const Brushes&         pieces,
+                                    const za::Vector<int>& first,
+                                    const za::Vector<int>& count,
+                                    za::Vector<int>&       pieceTree,
+                                    za::Vector<PieceNode>& treeNodes,
+                                    za::Vector<za::U32>&   treePieces);
 // The carved boxes for carvedReach: in the order of a curve through the map's cells, so that those near each other are
 // in one block, and each block's bounds (a map holds up to geomod::maxBoxes, and every world trace asks).
 inline constexpr za::SizeT boxBlock    = 16;
