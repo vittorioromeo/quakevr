@@ -48,7 +48,9 @@ struct Shared
 [[nodiscard]] bool makeShared(Shared& s, int w, int h, int dxgiFormat, bool uav = false);
 void               freeShared(Shared& s);
 // The hand-overs: lockForGL before GL touches shared textures (GL's commands wait for D3D's submitted so far),
-// unlockForD3D after (D3D's queue waits for GL's so far). Both cost no CPU wait.
+// unlockForD3D after (D3D's queue waits for GL's so far). Neither waits for the GPU, but each GL semaphore call waits
+// for NVIDIA's threaded GL driver to catch up with the main thread (dlsscpu, ROUND28); lockForGL with no D3D work
+// submitted since the last one costs nothing.
 [[nodiscard]] bool lockForGL();
 void               unlockForD3D();
 
