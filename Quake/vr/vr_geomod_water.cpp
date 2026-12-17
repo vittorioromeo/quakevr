@@ -1772,6 +1772,10 @@ void solve(Job& j)
                 layer.clear();
                 inLayer.clear();
                 bool droppedLower = false;
+                // (fluidprop) The water walks this layer only as far as it can still wet as a film minFilm deep (the
+                // cells nearest where it came in first): a hole farther than that is out of its reach, so a small
+                // pour stays a puddle and does not run across the whole floor into any hole on it (fluidbug2).
+                const za::SizeT reachCap = static_cast<za::SizeT>(static_cast<double>(rem) / minFilm) + 1;
                 for (const glm::ivec3& s : seedsQ)
                 {
                     const za::U64 sk = keyOf(s.x, s.y, s.z);
@@ -1813,6 +1817,10 @@ void solve(Job& j)
                             const glm::dvec2 fdir{static_cast<double>(d.x - c.x), static_cast<double>(d.y - c.y)};
                             pushSeed(dropToFloor(below, fdir));
                             droppedLower = true;
+                            continue;
+                        }
+                        if (layer.size() >= reachCap)
+                        {
                             continue;
                         }
                         inLayer.insert(dk);

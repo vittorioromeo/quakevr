@@ -12954,23 +12954,35 @@ unchanged), but right:
   Basins no longer merge across a thin wall (the midpoint test fillBasin uses).
 - The last layer: spread over all of it while the film is at least `minFilm` (0.25 of a cell) deep, else a puddle of
   that depth round where the water came in (BFS order).
+- A layer is walked only as far as the water left can still wet as that film (`reachCap` = rem / minFilm cells,
+  nearest first): a hole farther off is out of its reach. Before, a 200-cell pour on his fluidbug2 floor ran 36+ cells
+  across it into a deep crater and vanished (the pool at z -144 gained its 200 cells).
 - `apply`: a cell already liquid eases from the height shown now, one rise per source and old height (`movedRise`);
   new cells rise from their floor on their own. No more sinking to a crater's floor and back.
 - A pool's waterfall plays only while pool cells round its top newly dry (`newlyDry`); Toolgun pours as before.
-- Tools: `vr_geomod_water pools` / `trace` / `slice xz`; Debug > Reports "Carved World Floods by Pool" and "Blast Where
-  You Look" (`vr_geomodwater_test blastview`); test phases `blastview`, `pools`, `inject`, `poolcheck`, `watch`.
+- Tools: `vr_geomod_water pools` / `trace` / `slice xz`; Debug > Carved World "Carved World Floods by Pool" (the blast
+  is fluidreact's "Blast Where You Look"); test phases `blastview`, `pools`, `inject`, `poolcheck`, `watch`.
 
-**Tests**: `Misc/quakevr/fluidprop_test.sh` (vrliquidtest; one scene a bug) 5/0: bay 5 breached in both orders
+**Tests**: `Misc/quakevr/fluidprop_test.sh` (vrliquidtest; one scene a bug) 6/0: bay 5 breached in both orders
 (volume 6272 kept exactly, west crater wet), bay 3 emptied pool (no waterfall after a floor blast), a 200-cell pour
-(800-cell puddle, then 308 after a crater in it, volume 200 kept, surface only easing), bay 1 (47.85 to 47.29 after a
-floor crater, easing 48 to 47.25, volume kept). carve_liquid 5/0, box3d_water 2/0, geomodwater 13/8 (as on next: the
-geoflood "many craters" and lipcheck cases assume a pool's level never moves; with finite pools it drops by the
-craters' volume).
+(800-cell puddle, then 308 after a crater in it, volume 200 kept, surface only easing), the same pour with a crater
+dug 36 cells off first (`farhole`: it stays a puddle where it fell), bay 1 (47.85 to 47.29 after a floor crater, easing
+48 to 47.25, volume kept). carve_liquid 5/0, box3d_water 2/0, vrdestruct 54/0, geomodsave 37/0. geomodwater 14/8 and
+mp_geomodwater 9/1, the same scenes failing on origin/next a23523e91f built and run the same way (a second tree):
+geomodwater's lipcheck, wet, lightcheck (the last), the four "many craters" cases and "every phase's verdict 0 failed";
+mp_geomodwater's "the host's settle" ((almost) none of it under the surface dry).
 
-**Open**: geomodwater's wet oracle and lipcheck should measure against the pool's current level (or those pools be
-kept infinite); merged pools re-pour from both floors at once (a higher pool's water under its own lip can leave it);
-removed puddle cells vanish rather than drain; SV_PointContents ignores floods until a first carve
-(vr_geomod.cpp:2481: a Toolgun puddle on an uncarved map is not swimmable); no before/after screenshots committed.
+**Screenshots** (`review/fluidprop/`, before = next, after = this branch, his saves flat-screen): fluidbug0 the right
+dam's crater filled after the left one drained the reservoir; fluidbug1 no waterfall from the emptied pool after a
+blast at the floor; fluidbug2 a 200-cell pour where his view looks, then a rocket there (settled, mid-way, settled):
+next's film over the whole floor against a pour that runs into the small pit beside it and then fills the new crater.
+(On next his "puddle" was that film: on this branch the save itself shows no puddle there.)
+
+**Open** (for fluidflow): geomodwater's wet oracle and lipcheck should measure against the pool's current level (or
+those pools be kept infinite); merged pools re-pour from both floors at once (a higher pool's water under its own lip
+can leave it); removed puddle cells vanish rather than drain (and a crater's filling shows only once the solve lands:
+dry 60 frames after the blast in the fluidbug2 pair); SV_PointContents ignores floods until a first carve
+(vr_geomod.cpp:2481: a Toolgun puddle on an uncarved map is not swimmable).
 ## aliascpu: the armour's joint leather made at once on the job pool (branch agent/aliascpu, 2026-12-17)
 
 His ask: cut the CPU cost of drawing alias models with no look change. Where the time goes (his profiler3 trace, flat
