@@ -5638,7 +5638,6 @@ reviewed:Quake/vr/vr_splitjoin_test.cpp|splitMenuTest 1
 reviewed:Quake/vr/vr_splitshadow_test.cpp|test 1
 reviewed:Quake/vr/vr_splitupscale_test.cpp|test 1
 reviewed:Quake/vr/vr_srvrandom.cpp|drawCount 1
-reviewed:Quake/vr/vr_stealth_server.cpp|pvsRow 1
 reviewed:Quake/vr/vr_stereo.cpp|foveationBitsSummary 1
 reviewed:Quake/vr/vr_stereo.cpp|portalWarm 1
 reviewed:Quake/vr/vr_stereo.cpp|qcomFoveated 1

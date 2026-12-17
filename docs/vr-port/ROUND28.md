@@ -13053,3 +13053,70 @@ frames                               1520     1520     1520     1520
   memo the draw reuses (animsmooth::drawnPoints).
 - **Tests**: targeted (tests_for.py: agrunt batch, teleporter_edges, build_boundary): 124 pass; agrunt_12 19/2 in
   the batch, 21/0 alone twice on both next and the change (a batch flake).
+
+## stealthnoise: why a noise cost 2-15 ms in a fight, and the fix (branch agent/stealthnoise, 2026-12-17)
+
+His trace (F:\qvr_trace9_profiler3.tracy, profiler3.sav fight): `VR_Stealth_NoiseThink` 342 calls in 66 s, mean 1.74 ms,
+p99 9.3 ms, 7-9 ms mid-fight, 15 ms at the end. Each call is one noise (a shot, a step, a prop landing, a blast) heard by
+the monsters within 1.6 times its range.
+
+**Why** (stage timers round each part of `VR_Stealth_NoiseThinkNow`, a scratch build; profiler3.sav, 80 blasts into the
+pool's floor, every noise of that run: 1480 noises, 2.69 s, 1.8 ms a noise, as his trace's mean):
+- 99% in `VR_Stealth_NoisePath`, the per-listener line from the noise to its ear (16460 listeners): the round-a-corner
+  search `cornerWay` 1.81 s, `pvsvisible` 0.61 s, the straight line test 0.21 s. Gather, hearing, alert, spot, gates:
+  under 3% together.
+- **The corner search was a line-test search with no bound.** For every listener blocked from the noise but in its PVS,
+  `cornerWay` sorted the places in clear air about the noise (16 rays, 7 steps each) by the way round them and line-tested
+  them, the shortest first, up to 12, whether or not any way round could make that monster hear the noise. Far listeners
+  (most of them in a fight: a gun's 1650 range gathers 2640 units round it) never could (a wall's share, 0.5, times
+  their reach falls short of their distance), so they tried all 12 and found nothing: 14090 searches, 239689 line
+  tests, 162 a noise. Blasts (their source is the world) also built the 16 rays again for each listener, as the rays
+  ignore the listener (5071 builds for 1480 noises).
+- **The line tests got 5x dearer as craters piled up** (a line 2 us on the save as loaded, 10-13 us after the blasts:
+  the carved world's clipping), which is why his noises grew from 0.65 ms (median) to 7-15 ms over the fight.
+- **`pvsvisible` built a whole PVS row to read one bit**: with carved boxes (geomod) it copied the ear's PVS row and OR'd
+  in the row of every opening leaf the ear sees (VR_GeomodFatPVS), 39 us a call on the carved map1, once per listener.
+
+**The fix** (`Quake/game/vr_stealth.cpp`, `Quake/vr/vr_stealth_server.cpp`, `Quake/vr/vr_geomod_vis.cpp`):
+- The corner search is bounded by the listener's reach (`WayBound`): the think knows the reach (range times its
+  hearing) and its distance; a way round counts only if reach times what the line would return for it (its liquid share
+  times the corner's, the same float steps as the think's own test) reaches the ear. The share only falls as the way
+  grows, so the ways that don't count are the longest ones: the search tries the others, in the same order, and finds
+  the same way, or nothing where the way it used to find wasn't heard either. Where even the shortest way (the straight
+  line's length) wouldn't count, no search and no rays at all. Callers that don't know a reach (the gates, the
+  ambushers) search as before.
+- `pvsvisible` reads the one bit (`geomod::fatPvsHas`): the ear's PVS has it, or an opening the ear is in has it in its
+  union, or an opening the ear sees has it in the row of a leaf the ear lacks: VR_GeomodFatPVS's row, that bit alone.
+- Tracy zones: `game: stealth noise`, `game: stealth gather`, `game: stealth noise path`, `game: stealth noise corner`,
+  `game: stealth noise corner places`, `game: stealth noise gates`.
+
+**Same hearing, proven**: `vr_systems_test 34` (aihear_noisebench, new): a fixed set of noises (gun and step from you put
+beside a monster, prop and blast from the world; three rounds over the map's first 96 monsters), each think run at once
+and timed, a digest per noise of every edict's heard marks (stl_heard, stl_heard_kind, stl_heard_src), stealth state
+and phase, alert point, power and kind, lost point and enemy. Per-noise digests identical before and after on four
+scenes (561 noises): e1m1 (69), e1m1 after three blasts (69), profiler3.sav (219), profiler3.sav with 8 more blasts
+carved (204, 44 carved boxes). (A seeded run is deterministic; the save run 200 frames in is not, nor a long blast
+phase: their digests differ run to run on the same build.)
+
+**Numbers** (after, the same scratch timers, the same 80-blast script: 1138 noises, the blast phase's own count varies):
+0.40 ms a noise (was 1.8); 92 line tests a noise for the corners (was 162); `pvsvisible` 1.2 us a call (was 39);
+corner-place builds 3116 (was 5071).
+
+**A/B** (ThinLTO, `run.sh --exclusive`, ABBAABBA, medians of 4 runs each; the bench on profiler3.sav with 8 more blasts,
+seeded: 204 noises, digest 970de6c3 in all 8 runs):
+
+| ms a noise | before | after |
+|---|---|---|
+| mean | 0.107 | 0.060 |
+| p99 | 0.761 | 0.376 |
+| total (204 noises) | 21.7 | 12.1 |
+
+The bench's noises are lighter than a fight's (most are beside monsters, heard near); the fight-like case is the
+blast run above: 1.8 -> 0.40 ms a noise (stage timers, two runs, not interleaved: that run is not deterministic).
+Tests: vr_systems_test 34 digests (above); stealth suite 81/0; aihear_survey 99/0, aihear_allies 16/0, aihear_fight
+5/0; the targeted arena and agrunt cases 21/21.
+
+**Left**: a blast's corner rays are still built per listener in reach of a corner (they ignore the listener); sharing
+them across listeners would need every trace hook that reads the ignored entity (SV_Move's passedict: owners, AD pellets,
+portal walks, hit models) shown not to care for a monster's line; not done. The carved world's line cost itself (5x) is
+the clipping's, not the stealth code's.
