@@ -584,7 +584,7 @@ void teleportSplash(const glm::vec3& org)
 // if none is found.
 [[nodiscard]] int liquidUnder(const glm::vec3& org)
 {
-    for (const float dz : {-2.f, -6.f, -12.f})
+    for (const float dz : {-0.5f, -2.f, -6.f, -12.f}) // (fluidflow: -0.5 finds a thin film's, a floor's flood)
     {
         if (const int c = liquidAt(org + glm::vec3{0.f, 0.f, dz}))
         {
@@ -1352,26 +1352,27 @@ int rush(const Rush& r)
         p.lighting       = lava ? Lighting::Emissive : Lighting::Auto;
         if (pick < 0.5f)
         {
-            p.cell   = CellDrop;
-            p.color  = glm::vec4{lava ? hot() : glm::mix(tint * shade, foam, 0.5f) * vrand::range(rng, 0.9f, 1.15f),
-                                 lava ? 1.f : vrand::range(rng, 0.55f, 0.85f)};
-            p.streak = lava ? 0.012f : 0.02f;
-            p.acc    = gravity(1.f);
-            p.floor  = r.landAt.z;
-            p.die    = r.time + 2.0;
-            p.fade   = lava ? -0.4f : -0.2f;
-            p.scale  = vrand::range(rng, 0.6f, 1.3f);
-            p.org    = inOpening();
-            p.vel    = r.vel * vrand::range(rng, 0.8f, 1.12f) + inBox(10.f) +
-                       glm::vec3{0.f, 0.f, vrand::range(rng, -10.f, 25.f)};
+            p.cell     = lava ? CellGlow : CellDrop; // (lava's a glowing blob: a clear drop reads grey on it)
+            p.additive = lava;
+            p.color    = glm::vec4{lava ? hot() : glm::mix(tint * shade, foam, 0.5f) * vrand::range(rng, 0.9f, 1.15f),
+                                   lava ? 0.9f : vrand::range(rng, 0.55f, 0.85f)};
+            p.streak   = lava ? 0.012f : 0.02f;
+            p.acc      = gravity(1.f);
+            p.floor    = r.landAt.z;
+            p.die      = r.time + 2.0;
+            p.fade     = lava ? -0.4f : -0.2f;
+            p.scale    = vrand::range(rng, 0.6f, 1.3f);
+            p.org      = inOpening();
+            p.vel      = r.vel * vrand::range(rng, 0.8f, 1.12f) + inBox(10.f) +
+                         glm::vec3{0.f, 0.f, vrand::range(rng, -10.f, 25.f)};
         }
         else if (pick < 0.7f)
         {
             p.cell     = lava ? CellExplosion : CellSpray;
             p.additive = lava;
-            p.color    = glm::vec4{lava ? hot() * 0.8f : foam, lava ? 0.35f : vrand::range(rng, 0.3f, 0.5f)};
+            p.color    = glm::vec4{lava ? hot() * 0.8f : foam, lava ? 0.35f : vrand::range(rng, 0.4f, 0.65f)};
             p.die      = r.time + vrand::range(rng, 0.6f, 1.f);
-            p.scale    = vrand::range(rng, 1.4f, 2.6f);
+            p.scale    = vrand::range(rng, 1.8f, 3.2f);
             p.fade     = -0.5f;
             p.grow     = 2.5f;
             p.drag     = 1.6f;

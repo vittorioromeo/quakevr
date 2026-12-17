@@ -112,11 +112,8 @@ struct FlowNow
     double head = 0.0, below = 0.0, strength = 0.0;
     double zLo = 0.0, zHi = 0.0, speed = 0.0, land = 0.0;
 };
-// (fluidflow) the flows' rush: at most this many particles a second a stream, this many in all (flowEffects)
-inline constexpr float  flowRate      = 120.f;
-inline constexpr float  flowRateTotal = 240.f;
-inline constexpr int    flowsDrawn    = 4;     // flows' sheets drawn at once (their runtime brush slots)
-inline constexpr double flowGravity   = 800.0; // the arc's (Quake's sv_gravity)
+inline constexpr int    flowsDrawn  = 4;     // flows' sheets drawn at once (their runtime brush slots)
+inline constexpr double flowGravity = 800.0; // the arc's (Quake's sv_gravity)
 
 // A visual draining surface for a promoted pool that emptied completely into a lower room (e.g. floor breach).
 // Smoothly lowers from zStart to zEnd over `duration` seconds, then disappears.

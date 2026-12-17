@@ -167,16 +167,20 @@ struct PoolStats
 
 // (fluidflow) The floods' flows now (vr_geomodwater_test `flowwatch`): the flows pouring out of an opening (the first
 // one's mouth, way, where it lands, strength 0..1, liquid), the waterfalls showing, the rush's particles made in all
-// and the most in one second, the flows' sheets drawn last frame.
+// and the most in one second, the flows' sheets drawn last frame; the first waterfall's top and bottom.
 struct FlowReport
 {
     int        flows = 0, falls = 0, kind = 0;
-    glm::dvec3 mouth{0.0}, landing{0.0};
+    glm::dvec3 mouth{0.0}, landing{0.0}, fallTop{0.0};
     glm::dvec2 dir{0.0};
-    double     strength = 0.0;
+    double     strength = 0.0, fallBot = 0.0;
     int        made = 0, mostASecond = 0, sheetsDrawn = 0;
 };
 [[nodiscard]] FlowReport flowReport();
+// (fluidflow) The rush of particles along a flow or a waterfall: at most flowRate a second a stream (at its strongest),
+// flowRateTotal a second in all (vr_geomod_water_client.cpp flowEffects).
+inline constexpr float flowRate      = 120.f;
+inline constexpr float flowRateTotal = 240.f;
 
 // (floodtime) What the floods cost, a carve at a time (`vr_geomod_water cost [on|off|clear]`): each timed step's ms
 // added to the carve under way (Gather begins one). Main thread: Gather, Apply, Models, MeshTake, MeshSwap; the pool:

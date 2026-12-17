@@ -3259,7 +3259,11 @@ FlowReport flowReport()
     {
         if (c.persistent || now - c.t0 < c.duration)
         {
-            ++r.falls;
+            if (r.falls++ == 0)
+            {
+                r.fallTop = c.top;
+                r.fallBot = c.zBot;
+            }
         }
     }
     r.made        = state.fxMade;
