@@ -4,6 +4,7 @@
 #include "client_seat.h"
 #include "vr_random.hpp"
 #include "vr_rig2.hpp"
+#include "vr_seat.hpp"
 #include "vr_api_render.h"
 #include "q_defs.h"
 #include "q_limits.h"
@@ -351,6 +352,25 @@ qmodel_t* skinnedFor(const qmodel_t* model)
     }
     catchUpAO(sk, const_cast<qmodel_t*>(model));
     return sk;
+}
+
+void prepare()
+{
+    const clientseat_t* net = seat::netIfMade(CL_SeatIndex());
+    if (!net || !net->cstate.worldmodel)
+    {
+        return;
+    }
+    const client_state_t& c = net->cstate;
+    for (int i = 1; i < MAX_MODELS && c.model_precache[i]; i++)
+    {
+        qmodel_t* m = c.model_precache[i];
+        if (m->type != mod_alias || ZA_STRCHR(m->name, '#'))
+        {
+            continue;
+        }
+        (void)skinnedFor(m);
+    }
 }
 
 void swapModels()

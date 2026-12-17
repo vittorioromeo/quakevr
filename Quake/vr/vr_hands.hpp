@@ -232,6 +232,7 @@ void refresh();
 // are kept: they are measured between the frames' first poses, as ever (a pose made again at the frame's end would be
 // next frame's, and the hands would difference to standing still).
 void relatch();
+void relatchForView();
 
 // Updated at most once per host frame; valid only while connected to a VR-protocol server (or demoViewOnly()).
 [[nodiscard]] State& current();

@@ -166,6 +166,7 @@ void               write(const Rig& rig, za::String& out);
 // The Rig Studio's subject drawn with the rig (Range of Motion: Game display): `entnum` drawn this frame
 // with these bones (cleared each frame after drawing: swapModels / restoreModels, beside the ragdolls').
 void drawPosed(int entnum, const qmodel_t* model, const rigpose::Rigid* F, int numBones);
+void prepare(); // VR_NewMap: prebuild #rig2 skinned models for precached authored-rig monsters
 void swapModels();
 void restoreModels();
 // `serial` (optional): the skin's pose serial (questopt5-10: a new one whenever it changed; VR_AliasBonePosesSerial)

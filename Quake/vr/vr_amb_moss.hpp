@@ -33,6 +33,7 @@ class SeatCtx;
 namespace qvr::ambmoss
 {
 void init();      // its commands (once at client init)
+void prepare();   // VR_NewMap: index the world's underside faces during map load instead of the first frame
 void shutdown();  // its buffers freed (video shutdown)
 void draw();      // the opaque scene pass (VR_DrawSceneOpaque, after the grass)
 void testFrame(); // vr_moss_test's steps, once a host frame
