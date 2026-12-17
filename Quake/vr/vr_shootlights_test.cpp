@@ -45,7 +45,8 @@ struct Test
 {
     testkit::Tally t;
     int            lamp{-1}, sibling{-1}, band{-1}, blasted{-1};
-    int            light{-1}; // a light of `lamp`'s alone
+    double         posePitch{0.0}; // (pose: the head's pitch to the lamp, for pose lookat)
+    int            light{-1};      // a light of `lamp`'s alone
     int            siblingLight{-1};
     glm::vec3      probeAt{0.f}, probeNormal{0.f, 0.f, 1.f};
     float          before{0.f};
@@ -129,22 +130,51 @@ void view(int i, double back)
     {
         return;
     }
-    const glm::dvec3 out = v.normal.z < -0.7 ? glm::dvec3{0.6, 0.0, -0.8} : v.normal;
-    const trace_t tr = worldtrace::serverLine(glm::vec3{v.centre + v.normal * 4.0}, glm::vec3{v.centre + out * back});
-    const glm::dvec3 cam = glm::dvec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]} - out * 8.0;
-    for (int k = 0; k < 3; k++)
+    // (the floor under the lamp, then `back` units along the lamp's facing or the free side, the player standing
+    // there; the mock head turned to the lamp)
+    const glm::vec3  centre{v.centre + v.normal * 4.0};
+    const trace_t    down  = worldtrace::serverLine(centre, centre - glm::vec3{0.f, 0.f, 1024.f});
+    const glm::vec3  floor = glm::vec3{down.endpos[0], down.endpos[1], down.endpos[2]} + glm::vec3{0.f, 0.f, 26.f};
+    glm::vec3        best  = floor;
+    float            far   = -1.f;
+    const glm::dvec3 side  = glm::length(glm::dvec2{v.normal.x, v.normal.y}) > 0.3
+                                 ? glm::normalize(glm::dvec3{v.normal.x, v.normal.y, 0.0})
+                                 : glm::dvec3{1.0, 0.0, 0.0};
+    for (int k = 0; k < 8; k++)
     {
-        player->v.origin[k]   = static_cast<float>(cam[k]);
-        player->v.velocity[k] = 0.f;
+        const double    yaw = glm::atan(side.y, side.x) + k * glm::radians(45.0);
+        const glm::vec3 to  = floor + glm::vec3{glm::cos(yaw), glm::sin(yaw), 0.0} * static_cast<float>(back);
+        const trace_t   tr  = worldtrace::serverLine(floor, to);
+        if (tr.fraction * static_cast<float>(back) > far + 8.f)
+        {
+            far  = tr.fraction * static_cast<float>(back);
+            best = floor + (glm::vec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]} - floor) * 0.85f;
+        }
     }
-    player->v.origin[2] -= 22.f;
-    const glm::dvec3 to = v.centre - cam;
-    player->v.angles[0] = player->v.v_angle[0] = static_cast<float>(
-        -glm::degrees(glm::atan(to.z, glm::length(glm::dvec2{to.x, to.y}))));
-    player->v.angles[1] = player->v.v_angle[1] = static_cast<float>(glm::degrees(glm::atan(to.y, to.x)));
-    player->v.angles[2] = player->v.v_angle[2] = 0.f;
-    player->v.fixangle                         = 1.f;
-    SV_LinkEdict(player, false);
+    const glm::dvec3 to    = v.centre - glm::dvec3{best + glm::vec3{0.f, 0.f, 22.f}};
+    const double     pitch = -glm::degrees(glm::atan(to.z, glm::length(glm::dvec2{to.x, to.y})));
+    const double     yaw   = glm::degrees(glm::atan(to.y, to.x));
+    test.posePitch         = pitch;
+    Con_Printf(
+        "shootlights: pose: lamp %d at %.0f %.0f %.0f (normal %.1f %.1f %.1f), the player at %.0f %.0f %.0f, "
+        "pitch %.0f yaw %.0f\n",
+        i,
+        v.centre.x,
+        v.centre.y,
+        v.centre.z,
+        v.normal.x,
+        v.normal.y,
+        v.normal.z,
+        static_cast<double>(best.x),
+        static_cast<double>(best.y),
+        static_cast<double>(best.z),
+        pitch,
+        yaw);
+    Cbuf_InsertText(va("setpos %.0f %.0f %.0f\nvr_mock_turn_to %.0f\n",
+                       static_cast<double>(best.x),
+                       static_cast<double>(best.y),
+                       static_cast<double>(best.z),
+                       yaw));
 }
 
 void start()
@@ -385,6 +415,31 @@ void pose(const char* what)
         return;
     }
     const int i = findLamp("tlight02", true, nullptr);
+    if (!q_strcasecmp(what, "lookat")) // (after a pose and its turn: the head pitched to the lamp)
+    {
+        Cbuf_InsertText(va("vr_mock_look %.0f 0\n", test.posePitch));
+        return;
+    }
+    if (!q_strcasecmp(what, "bandlook")) // (the band's view, nothing shot)
+    {
+        view(findLamp("tlight11", false, nullptr), 72.0);
+        return;
+    }
+    if (!q_strcasecmp(what, "bandhit")) // (the band hit once, the view kept: its glass)
+    {
+        shoot(findLamp("tlight11", false, nullptr), 5.f);
+        return;
+    }
+    if (!q_strcasecmp(what, "hit")) // (the lamp hit once, the view kept: its glass)
+    {
+        shoot(findLamp("tlight02", true, nullptr), 5.f);
+        return;
+    }
+    if (!q_strcasecmp(what, "look")) // (lamp's view, nothing shot: the before)
+    {
+        view(i, 160.0);
+        return;
+    }
     if (!q_strcasecmp(what, "glass"))
     {
         shoot(i, 5.f);

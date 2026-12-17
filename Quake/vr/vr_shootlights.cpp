@@ -35,6 +35,7 @@ namespace
 constexpr int    minTexels    = 8;     // a region this big or more is a lamp
 constexpr int    mostTiles    = 4096;  // a surface's tiles looked at, at most (a region's)
 constexpr double onFace       = 0.3;   // a lamp: this share of its region's box on the face, at least
+constexpr double onBandFace   = 0.01;  // ... a band's: any sliver (its cluster breaks as one; none left lit)
 constexpr double bandTouch    = 2.0;   // a band's lamps this near each other are one light
 constexpr float  mostGlow     = 0.75f; // auto: a texture glowing over more of it is no lamp (a lava rock, a sign)
 constexpr int    labelTexMost = 1024;  // a texture's side, at most
@@ -345,7 +346,7 @@ void surfaceLamps(World& w, const qmodel_t& m, int item, za::Vector<glm::dvec2>&
                 clipAxis(poly, 0, a + g.w, -1.0, scratch);
                 clipAxis(poly, 1, b, 1.0, scratch);
                 clipAxis(poly, 1, b + g.h, -1.0, scratch);
-                if (poly.size() < 3 || area(poly) < onFace * g.w * g.h)
+                if (poly.size() < 3 || area(poly) < (g.band ? onBandFace : onFace) * g.w * g.h)
                 {
                     continue;
                 }
