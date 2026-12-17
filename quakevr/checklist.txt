@@ -13,42 +13,23 @@
 # Session: VR
 
 [New: not yet sorted]
-Flat-screen or VR: Look at the chest in a mirror, then take the lighter. Check that the leather band clears the emblem and the empty loops look attached. {tags:flatscreen,vr,body} {test:hub_start}
-Flat-screen or VR: Compare Sky: Dust Cache 0 and 1 under Advanced Settings > Debug > Tunables in a sunbeam. Look for repeating dust, jumps as you move and stereo shimmer. Restore -1 afterward. {tags:flatscreen,vr,graphics} {test:hub_start}
 Flat-screen: Shove an attacking grunt twice, then try a front kick. Judge the short opening on repeat shoves and whether the stronger kick earns its longer recovery. {tags:flatscreen,enemies} {test:hub_start}
-Flat-screen or VR: Find the stick on the E1M1 opening ramp. Check how often loose supplies and hidden crate rewards turn up during a campaign. {tags:vr,flatscreen,physics} {test:campaign_supplies}
-Flat-screen: Open Run Setup, check that Starting Gun has no star, then open Favorites and check for stale run entries. {tags:flatscreen,menus} {test:hub_start}
-Flat-screen: Look up and down with the lighter in either hand. Adjust Lighter Hand Pitch, Yaw and Roll. Check that Block Aim During Reload prevents an interrupted reload. {tags:flatscreen,body,weapons} {test:hub_start}
-Flat-screen or VR: Check the empty and occupied belt clips for the light and lighter, then watch the blast flash, dust and delayed cuts during a long chain reaction. {tags:flatscreen,vr,body,graphics,physics} {test:highlight_destruction}
 Flat-screen: Drag a heavy crate or ragdoll at full walking speed. Check that the grip stays connected and normal speed returns on release. {tags:flatscreen,physics} {test:highlight_destruction}
-Flat-screen or VR: Die in a campaign while holding Fire. Release and press again. Check the cause and statistics, dismiss with Back and reopen. Automatic should ignore a held click. {tags:vr,flatscreen,menus} {test:deathload}
-Flat-screen or VR: Watch an ogre near the test hall pool. Check whether it avoids deep water, seeks the steps after falling in, and its submerged grenades sink. {tags:vr,flatscreen,enemies,physics} {test:ogre_shore}
-Flat-screen or VR: Search for Upscaling. Pick a dropdown choice, pin the result and reset it with *. Restart and check the Favorites count. Try dragging the scrollbar on a long search. {tags:vr,flatscreen,menus} {test:hub_start}
-Flat-screen: Toggle the eye, drag the narrow panel by a corner, resize with the wheel while holding it, then toggle the eye again. {tags:flatscreen,menus} {test:hub_start}
-Flat-screen or VR: Search for brightness. Check the subsection on each card, adjust Gamma in place, open Display from the breadcrumb and go Back. Try Gameplay and the Favorites shortcut below Search. {tags:vr,flatscreen,menus} {test:hub_start}
 VR: In Multiplayer > VR and Flatscreen, choose a skill, visit Desk Player Audio, then go Back and check your selection. {tags:vr,menus,audio} {test:hub_start}
-Flat-screen or VR: Pin Contrast using its star. Edit it under Settings Shortcuts > Favorites and find it in Recently Changed. Search for brightness and check Back returns to the results. {tags:vr,flatscreen,menus} {test:hub_start}
 VR: Lean as you walk through the turning gate. Try it locally and on a remote server. The turn should preserve your lean without a second snap. {tags:vr,multiplayer,body} {test:portal_turn}
-Flat-screen or VR: Adjust sound and music beside the shortcuts, close and reopen Update Highlights, then cancel Quit. Only the pointed control should light up. {tags:vr,flatscreen,menus,audio} {test:hub_start}
-Flat-screen or VR: In Display and Graphics press the eye, adjust gamma while watching the world on the right, then press the eye again to restore the sidebars. {tags:vr,flatscreen,menus,graphics} {test:hub_start}
 VR: In the destruction yard, turn around and check that the six sticks and six bundles rest on the bench. Check the grip and fuse animation on both sizes and the wall torches at the shelter and brick store. {tags:vr,physics,weapons} {test:highlight_destruction}
 VR: Check the lighter opposite the flashlight and adjust it in Holster Setup. Try both hands, a wrist flick, a trigger tap near the lid, a grip transfer, swiping then covering the flame for a second, a soft and a strong breath, inversion, the river and releasing it. {tags:vr,physics} {test:highlight_destruction}
 VR: Check the bundles stand steady behind spawn. Check grip, fuse sag, frayed tips and the initial sizzle on both sizes. Check the wall torches at the chapel and store entrances. {tags:vr,physics,weapons} {test:highlight_destruction}
 VR: Reverse direction quickly while brushing grass. Check a hovering prop leaves it alone until contact, then stomp it. Watch how it bends outward and recovers after a blast. Check that the dust clears the view. {tags:vr,physics,graphics} {test:highlight_destruction}
-VR: Throw the flashlight and the open lighter. Watch each chain follow, settle and retract. Check the lighter snaps shut on the belt. Try the size slider and listen for pickup and ignition. {tags:vr,physics} {test:highlight_destruction}
 VR: Slowly pass a rock from one hand to the other at the edge of reach. Check that the fingers close around it or the grab misses, and tiny objects still pinch. {tags:vr,physics} {test:highlight_destruction}
 Flat-screen: Draw the lighter with L beside a nail pistol. Check that the wrist stays relaxed, the fingers hold the case and the other hand keeps the pistol. Try 3, TAB, DROP and EMPTY HAND. {tags:flatscreen,menus,physics} {test:agrunt_emptydrop}
 Flat-screen: At the rear bench, take a stick or bundle and the lighter. Swap hands. Tap attack with the prop hand, then hold and release. Repeat with attack held through ignition. {tags:flatscreen,physics,weapons} {test:highlight_destruction}
 VR: Pass a torch, rock and dynamite bundle between hands at awkward angles. Release either hand and check for floating props, fingers through the mesh or a sudden jump. {tags:vr,physics,body} {test:highlight_destruction}
-VR: Take ammo, armour and health pickups by a corner or a narrow side. Pass them between hands and check that fingers stay on the surface. {tags:vr,physics,body} {test:grip_range}
-VR: Hold a brick by its end and a torch near the top. Try a low or angled grip on a bundle and check that your wrist stays near the spot you chose. {tags:vr,physics,body} {test:highlight_destruction}
-Flat-screen or VR: Sweep the metal floor of the firing range, then the grass next to it. Only exposed grass should scatter clippings. {tags:flatscreen,vr,physics,graphics} {test:grass_sound_firingrange}
 VR: Drag a downed enemy by the wrist, hold still, then move again. Try as host and as a guest. Check for a pause or jump when the limb starts moving again. {tags:vr,enemies,physics,multiplayer} {test:raggrab_limbs}
 Flat-screen or VR: Join a remote game and use the toolgun to place a rope or chain. Check its preview against the ceiling and the anchor it makes. {tags:vr,flatscreen,multiplayer,tools} {test:mp_coop_passive}
 - [ ] Dedicated server builds and runs without client libraries or OpenGL (`qvr-dedicated.exe`, client-free architecture migration) {tags:vr}
 - [ ] Torso leather holsters (flashlight & lighter) stay rigidly attached to the torso without extra bobbing in flatscreen play {tags:vr}
 - [ ] Pre-placed corpses in expansion maps (e.g. Dawn of the Machine) start asleep when converted to ragdolls on approach, with no visible jolt {tags:vr}
-- [ ] Floating weapon pickups do nothing on body touch and must be force-grabbed or hand-grabbed like dropped weapons {tags:vr}
 - Optimize flatscreen hands/flatsight CPU overhead, skip dead slerp work on authored rigs, and prewarm moss/#rig2/#armor at map load {tags:vr}
 - Fix arena unarmed grunts freezing in stand state when waking via ally-seen-fighting during spawn {tags:vr}
 - Count dragged heavy props in drag slowdown and add customizable `vr_flat_drag_slowdown` (default 0.55) for flatscreen dragging {tags:vr}
@@ -71,16 +52,11 @@ vr: fix sloped ground hull-seam snags (stuck1/stuck2) by re-verifying zero-fract
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
 VR: Grab the Rottweiler by its front or back legs, head or body. One hand should lift it more easily than a fiend. Let go and watch it get back up. {tags:vr,enemies,physics} {test:ragdog}
 VR: Drag the grunt by a leg, an arm and its torso. Your grip should stay on the part you grabbed as it twists to aim at you. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
-VR: Hold a standing enforcer, knight or ogre by the arm or belly. Larger enemies should shove sooner, free both your hands and push you back about half a metre without damage or a camera turn. {tags:vr,enemies,physics,body} {test:raggrab_limbs}
-VR: Release the enemy during its wind-up, then try pulling it down instead. Both interrupt the shove. A grounded enemy stays in your grip. {tags:vr,enemies,physics,body} {test:raggrab_limbs}
-VR: Turn off VR Settings > Gameplay > Holding Enemies > Held Enemies Shove You Off. Hold an enemy upright until it breaks free. You should feel no shove. {tags:vr,enemies,physics,body,menus} {test:raggrab_limbs}
 
 [2. VR: Movement and combat]
 VR: Move your melee weapon slowly up and down in front of a guarding grunt. Watch for twitching hands or sudden jumps as the guard rises. {tags:vr,enemies,weapons} {test:agrunt_guard}
 VR: Start the fuelled drill with the cord. It should catch within three full pulls. Try the chainsaw too. {tags:vr,weapons} {test:drill_range}
 VR: Flip the Crystal Lance twice with B or Y. Check that the grip changes without a cell dropping or the pouch count changing. {tags:vr,weapons,dwell} {test:lance_flip}
-VR: Disable Advanced Settings > Movement > Climbing > Only With Weapons. Brace an empty palm on the block, then walk past swinging your arms. Compare Strictness 0.5 and 2 for accidental grabs. {tags:vr,body,physics} {test:mantle_room}
-VR: Swim against the pool edge. You should stay in until you pull up, push down with a weapon or make a fast two-handed downstroke. Try the stroke close to the wall too. {tags:vr,body,physics,weapons} {test:start_pool}
 VR: Rocket jump past an ogre with the sword edge out. Speed should make it cut. Walking, running or snap-turning into a grunt may stick the blade but should never sever a limb. {tags:vr,weapons,enemies,physics} {test:agrunt_melee_arcs}
 VR: Play three or four Survival Arena waves. Watch for a hitch at each wave start and note how the pacing feels. {tags:vr,arena,enemies} {test:arena_run}
 
@@ -162,7 +138,6 @@ VR: Join the PC host over weak Wi-Fi with voice chat. Remove the headset for 30 
 
 [9. Flat-screen: Drill and melee]
 Flat-screen: Start the drill and walk into a wall. With the trigger up the view should stay clear. Tap, hold and release fire. The drill should move smoothly to the crosshair and back. {tags:flatscreen,weapons,physics} {test:drill_range}
-Flat-screen or VR: Watch a sword knight, axe grunt and hammer or mace wielder fight. Check their guards, wind-ups, blows and parries for natural timing. {tags:flatscreen,vr,weapons,enemies} {test:pose_grunts_melee}
 
 [10. Flat-screen: Rig Studio]
 ## Weapon classes and grips
