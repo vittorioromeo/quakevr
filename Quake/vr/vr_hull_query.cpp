@@ -341,6 +341,10 @@ void sweepNode(Sweep& s, int num, double p1f, double p2f, const glm::dvec3& p1, 
 [[nodiscard]] bool carvedBoxesContain(const Carved& c, const glm::dvec3& p)
 {
     const glm::vec3 q{p};
+    if (q.x < c.allLo.x || q.y < c.allLo.y || q.z < c.allLo.z || q.x > c.allHi.x || q.y > c.allHi.y || q.z > c.allHi.z)
+    {
+        return false;
+    }
     for (za::SizeT k = 0; k + 1 < c.blocks.size(); k += 2)
     {
         const glm::vec3* bl = &c.blocks[k];
@@ -742,6 +746,11 @@ bool carvedReach(const glm::vec3& lo, const glm::vec3& hi)
 {
     const qmodel_t* world = carvedWorldModel();
     if (carved.boxes.empty() || !world || carved.clipnodes != world->hulls[0].clipnodes)
+    {
+        return false;
+    }
+    if (lo.x > carved.allHi.x || lo.y > carved.allHi.y || lo.z > carved.allHi.z || hi.x < carved.allLo.x ||
+        hi.y < carved.allLo.y || hi.z < carved.allLo.z)
     {
         return false;
     }

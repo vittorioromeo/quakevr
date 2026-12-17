@@ -2880,13 +2880,10 @@ namespace
     {
         return c;
     }
-    if (int carved = 0; c == CONTENTS_SOLID && (!hull::carvedContents(glm::vec3{q}, carved) || carved != CONTENTS_EMPTY))
-    {
-        return c; // (solid as compiled and not carved open: the rock round the crater)
-    }
-    const glm::ivec3 ci  = cellOf(q);
-    const Cell*      hit = nullptr;
-    auto             own = state.cells.find(keyOf(ci.x, ci.y, ci.z));
+    const glm::ivec3 ci            = cellOf(q);
+    const Cell*      hit           = nullptr;
+    bool             fromNeighbour = false;
+    auto             own           = state.cells.find(keyOf(ci.x, ci.y, ci.z));
     if (own != state.cells.end())
     {
         hit = &own->second;
@@ -2901,12 +2898,9 @@ namespace
             const auto it = state.cells.find(keyOf(d.x, d.y, d.z));
             if (it != state.cells.end())
             {
-                hit = &it->second;
+                hit           = &it->second;
+                fromNeighbour = true;
             }
-        }
-        if (hit && state.world && compiledAt(state.world, q) != CONTENTS_SOLID)
-        {
-            hit = nullptr;
         }
     }
     if (!hit)
@@ -2914,7 +2908,23 @@ namespace
         return c;
     }
     const double h = settled ? state.sources[hit->source].level : riseHeight(state.rises[hit->rise], realtime);
-    return q.z < h ? state.sources[hit->source].contents : c;
+    if (q.z >= h)
+    {
+        return c;
+    }
+    if (c == CONTENTS_SOLID)
+    {
+        int carved = 0;
+        if (!hull::carvedContents(glm::vec3{q}, carved) || carved != CONTENTS_EMPTY)
+        {
+            return c; // (solid as compiled and not carved open: the rock round the crater)
+        }
+        if (fromNeighbour && state.world && compiledAt(state.world, q) != CONTENTS_SOLID)
+        {
+            return c;
+        }
+    }
+    return state.sources[hit->source].contents;
 }
 } // namespace
 
