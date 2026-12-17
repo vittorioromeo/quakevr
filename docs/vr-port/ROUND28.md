@@ -12823,3 +12823,44 @@ His profiler3.sav capture (F:\qvr_trace9_profiler3.tracy): `box3d before step` 0
   test with its place; `vr_physics_steptime props` lists the awake props by class.
 - One run of nine crashed 6.5 s in, during the first blasts (access violation in mi_malloc under
   VR_GeomodBoxesBind's uploadBoxes); not reproduced in the eight others, cause not found.
+
+## box3dpre2: box3dpre finished: no switch, its tests, the reproduction's crash found (branch agent/box3dpre, 2026-12-17)
+
+- **Settings**: `vr_box3d_water_cache` is gone (a body's kept water column is always on; off only while a flood
+  rises, as before). `vr_box3d_touch_speed` (16) and `vr_box3d_float_rest` (768) are QVR_TUNABLEs (Debug > Tunables:
+  "Prop Touch Sweep From", "Far Floaters Rest Beyond"), no longer cvars.
+- **The four failing tests are next's**: run the same way on origin/next c78348ece8 (the grassslide tree: the same
+  tree content, built) and on this branch: geomodwater 13/8 both (the same FAIL lines and flood hash 7d2d1e57),
+  agrunt_283 280/30 both, ragdoll_stagger 78/2 both, raggrab 101/5 both. `geomodwater::mayAffectBox` changes none.
+- **vr_box3d_water_test** (Quake/vr/vr_box3d_watertest.cpp; `bash Misc/quakevr/box3d_water_test.sh <agent>`; map
+  vrliquidtest with vr_geomod 1; the Debug menu, Physics Stress: "Water: Floaters and Thrown Hits Test"), 25 checks, one verdict line
+  `box3dwater: N passed, M failed`: a crate dropped and a crate thrown (QC VR_Carry_Throw) into bay 1's pool float at
+  its surface and bob with the player 250 units away (centre moving 1.2-3 units in 6 s, never asleep nor resting);
+  with him 2350 units away they rest asleep after 3.5 s and stay still (0.000 units in 3 s); he comes back: awake
+  within 13 frames, bobbing again; far again, a crate sent down on one wakes it (the other stays at rest); all at rest
+  again, one blast into bay 6's tank wall, 1200 units from them, changes the floods and both are awake in the same
+  tick. Then the throws: an axe (the tests' throw, impulse 209 at the grunt's chest from 90 units) and a crate thrown
+  at 700 units/s hurt a grunt on land (30 -> 21, 30 -> -21) and one standing in bay 8's pool, thrown from over its
+  surface (30 -> 27, 30 -> -4: slowed by the water).
+  What the test found of its own making: an axe thrown level with a grunt's middle from the floor strikes the floor
+  with its handle first (no damage: hence the chest); `vr_test_axe_what 2`'s explosive box hurts nothing on land
+  either (a spin aid); a crate only made far from every player did not fall within 4 s (the touching crate is given a
+  speed, as vr_physics_fling gives).
+- **The reproduction's crash** (2026-12-17_19-45-16.dmp) **is not this branch's**: the bad pointer mimalloc read is the
+  eight characters "progs/do" in the free list of its page of 16 KB blocks (page 0x2e110052c00, block size 0x4000):
+  a 16 KB block handed out twice, its second owner's first bytes taken for the next free block. This branch's new
+  state (WaterColumn in Slot and RagdollBodies, a 64-entry stack in boxMayBeWet) allocates nothing and writes no
+  text. Run again ten times, run 4 **hung** in the first blasts; its stacks (cdb, not stopping it): the main thread
+  and a worker both in `water::gridRise` under `particles::buildLying`'s parallelFor. `gridRise`'s cache of the
+  liquid grid's crossings is one unsynchronised open-addressed table (first size 1024 slots of 16 bytes: the 16 KB
+  block); since 34a4f4ba78 (next, 2026-12-17 16:04, "parallel lying particles") the lying particles' chunks ask it
+  from several threads. Two threads in `growRises` free the old table twice (the crash, wherever the block is handed
+  out next: here VR_GeomodBoxesBind's uploadBoxes); or the table is left full of this view's stamps and a probe never
+  ends (the hang). It needs lying particles on a waved liquid and more than 512 crossings a view: a pool full of gore.
+- **Fixed here, the small way**: `buildLying` goes on the threads only while the liquids are flat (then lieOnLiquid
+  asks no rise); with waves this thread alone, as before 34a4f4ba78. That gives up that commit's gain on waved liquids:
+  a cache a chunk (or the rises worked out before the parallelFor) would get it back; not done here.
+- **Runs**: the blast reproduction (profiler3.sav, 90 monsters blasted, then four rounds of 20 blasts into the pool's
+  floor; scratch/box3dpre2_crash10.sh) before the fix: 3 runs through, the 4th hung; after it: 10 of 10 through, no
+  crash report, no timeout. Targeted tests: all pass but ragdoll_stagger 78/2, raggrab 101/5 and shot_shape 0/1, each
+  the same on next.
