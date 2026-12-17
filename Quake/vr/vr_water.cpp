@@ -147,6 +147,7 @@ struct VolumeFill
     float                      cell;
     bool                       hasFloods = false;
     glm::vec3                  floodLo{0.f}, floodHi{0.f};
+    int                        ox{0}, oy{0}, oz{0};
 
     // The centre of cell `i` along `axis`: the very float the point test was given (the same expression).
     [[nodiscard]] float centre(int axis, int i) const
@@ -169,7 +170,7 @@ struct VolumeFill
                 isWet       = (c == CONTENTS_WATER || c == CONTENTS_SLIME);
             }
         }
-        texels[(static_cast<za::SizeT>(z) * ny + y) * nx + x] = isWet ? 255 : 0;
+        texels[(static_cast<za::SizeT>(z - oz) * ny + (y - oy)) * nx + (x - ox)] = isWet ? 255 : 0;
     }
 
     // The cells of `box`, from `node` down: a whole box goes to the side of a node's plane all its centres are on,
@@ -244,7 +245,7 @@ struct VolumeFill
             {
                 for (int y = box.lo[1]; y < box.hi[1]; y++)
                 {
-                    ZA_MEMSET(&texels[(static_cast<za::SizeT>(z) * ny + y) * nx + box.lo[0]],
+                    ZA_MEMSET(&texels[(static_cast<za::SizeT>(z - oz) * ny + (y - oy)) * nx + (box.lo[0] - ox)],
                               val,
                               static_cast<za::SizeT>(box.hi[0] - box.lo[0]));
                 }
@@ -267,11 +268,27 @@ struct VolumeFill
 jobs::Site layersSite{"water volume"}; // (its parallelFor: vr_jobs_sites)
 jobs::Site meshSite{"water mesh"};     // (buildMesh's rims and faces, a face at a time: vr_jobs_sites)
 
+// All seats sample the same caustics texture. A map reload can reuse the same model and name.
+struct VolumeGeneration
+{
+    int       map{-1};
+    za::U32   floods{~0u};
+    double    lastFloodBuild{-1.0};
+    int       dims[3]{0, 0, 0};
+    bool      hasFloods{false};
+    glm::vec3 floodLo{0.f}, floodHi{0.f};
+};
+VolumeGeneration volumeGeneration{};
+
 void buildVolume(qmodel_t* m)
 {
     volumeModel = m;
     q_strlcpy(volumeName, m->name, sizeof(volumeName));
-    volumeWet = false;
+    volumeWet                  = false;
+    volumeGeneration.dims[0]   = 0;
+    volumeGeneration.dims[1]   = 0;
+    volumeGeneration.dims[2]   = 0;
+    volumeGeneration.hasFloods = false;
 
     za::Vector<char> wet(static_cast<za::SizeT>(m->numleafs) + 1, 0);
     float            mins[3] = {1e9f, 1e9f, 1e9f}, maxs[3] = {-1e9f, -1e9f, -1e9f};
@@ -333,7 +350,13 @@ void buildVolume(qmodel_t* m)
         volumeScale[a]  = 1.f / (dims[a] * cell);
     }
 
-    volumeCell = cell;
+    volumeCell                 = cell;
+    volumeGeneration.dims[0]   = dims[0];
+    volumeGeneration.dims[1]   = dims[1];
+    volumeGeneration.dims[2]   = dims[2];
+    volumeGeneration.hasFloods = hasFloods && floodLo.x <= floodHi.x;
+    volumeGeneration.floodLo   = floodLo;
+    volumeGeneration.floodHi   = floodHi;
 
     const int                 nx = dims[0], ny = dims[1], nz = dims[2];
     za::Vector<unsigned char> texels(static_cast<za::SizeT>(nx) * ny * nz);
@@ -385,18 +408,91 @@ void buildVolume(qmodel_t* m)
                 hash);
 }
 
-// All seats sample the same caustics texture. A map reload can reuse the same model and name.
-struct VolumeGeneration
+// Incremental caustics sub-volume update when geomodwater floods/drains within the existing 3D texture bounds.
+// Avoids rebuilding and re-uploading up to 4M voxels on the main thread during grenade destruction.
+[[nodiscard]] bool tryUpdateVolumeSubBox(qmodel_t* m)
 {
-    int     map{-1};
-    za::U32 floods{~0u};
-    double  lastFloodBuild{-1.0};
-    bool    same(const VolumeGeneration& o) const
+    if (!volumeTex || !volumeWet || volumeGeneration.dims[0] <= 0 || volumeGeneration.dims[1] <= 0 ||
+        volumeGeneration.dims[2] <= 0 || volumeCell <= 0.f)
     {
-        return map == o.map && floods == o.floods;
+        return false;
     }
-};
-VolumeGeneration volumeGeneration{};
+    glm::vec3  curLo{0.f}, curHi{0.f};
+    const bool curHas = geomodwater::bounds(curLo, curHi) && curLo.x <= curHi.x;
+    if (curHas)
+    {
+        curLo -= glm::vec3{16.f};
+        curHi += glm::vec3{16.f};
+    }
+    const bool prevHas = volumeGeneration.hasFloods;
+    if (!curHas && !prevHas)
+    {
+        return true;
+    }
+    glm::vec3 dirtyLo = curHas ? curLo : volumeGeneration.floodLo;
+    glm::vec3 dirtyHi = curHas ? curHi : volumeGeneration.floodHi;
+    if (curHas && prevHas)
+    {
+        dirtyLo = glm::min(dirtyLo, volumeGeneration.floodLo);
+        dirtyHi = glm::max(dirtyHi, volumeGeneration.floodHi);
+    }
+    for (int a = 0; a < 3; a++)
+    {
+        const float volHi = volumeOrigin[a] + static_cast<float>(volumeGeneration.dims[a]) * volumeCell;
+        if (dirtyLo[a] < volumeOrigin[a] || dirtyHi[a] > volHi)
+        {
+            return false; // flood expanded outside current 3D volume bounds: full rebuild needed
+        }
+    }
+    int lo[3], hi[3];
+    for (int a = 0; a < 3; a++)
+    {
+        lo[a] = za::clamp(static_cast<int>(za::floor((dirtyLo[a] - volumeOrigin[a]) / volumeCell)),
+                          0,
+                          volumeGeneration.dims[a]);
+        hi[a] = za::clamp(static_cast<int>(za::ceil((dirtyHi[a] - volumeOrigin[a]) / volumeCell)),
+                          0,
+                          volumeGeneration.dims[a]);
+    }
+    const int sx = hi[0] - lo[0], sy = hi[1] - lo[1], sz = hi[2] - lo[2];
+    if (sx > 0 && sy > 0 && sz > 0)
+    {
+        za::Vector<char> wet(static_cast<za::SizeT>(m->numleafs) + 1, 0);
+        for (int i = 0; i <= m->numleafs; i++)
+        {
+            if (wetLeaf(m, m->leafs + i))
+            {
+                wet[i] = 1;
+            }
+        }
+        za::Vector<unsigned char> subTexels(static_cast<za::SizeT>(sx) * sy * sz);
+        const VolumeFill volume{m, wet, subTexels, sx, sy, volumeCell, curHas, curLo, curHi, lo[0], lo[1], lo[2]};
+        if (sz >= 4)
+        {
+            jobs::parallelFor(layersSite,
+                              static_cast<za::SizeT>(sz),
+                              1,
+                              [&](za::SizeT z0, za::SizeT z1)
+            {
+                volume.fill(m->nodes,
+                            CellBox{{lo[0], lo[1], lo[2] + static_cast<int>(z0)},
+                                    {hi[0], hi[1], lo[2] + static_cast<int>(z1)}});
+            });
+        }
+        else
+        {
+            volume.fill(m->nodes, CellBox{{lo[0], lo[1], lo[2]}, {hi[0], hi[1], hi[2]}});
+        }
+        GL_BindNative(GL_TEXTURE7, GL_TEXTURE_3D, volumeTex);
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        GL_TexSubImage3DFunc(GL_TEXTURE_3D, 0, lo[0], lo[1], lo[2], sx, sy, sz, GL_RED, GL_UNSIGNED_BYTE, subTexels.data());
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    }
+    volumeGeneration.hasFloods = curHas;
+    volumeGeneration.floodLo   = curLo;
+    volumeGeneration.floodHi   = curHi;
+    return true;
+}
 
 void ensureVolume()
 {
@@ -405,21 +501,27 @@ void ensureVolume()
     {
         return;
     }
-    const VolumeGeneration current{worldGeneration(), geomodwater::volumeGeneration(), realtime};
-    const bool sameMap = m == volumeModel && ZA_STRCMP(m->name, volumeName) == 0 && volumeGeneration.map == current.map;
+    const int     curMap    = worldGeneration();
+    const za::U32 curFloods = geomodwater::volumeGeneration();
+    const bool    sameMap   = m == volumeModel && ZA_STRCMP(m->name, volumeName) == 0 && volumeGeneration.map == curMap;
     if (!sameMap)
     {
         buildVolume(m);
-        volumeGeneration = current;
+        volumeGeneration.map            = curMap;
+        volumeGeneration.floods         = curFloods;
+        volumeGeneration.lastFloodBuild = realtime;
     }
-    else if (volumeGeneration.floods != current.floods)
+    else if (volumeGeneration.floods != curFloods)
     {
-        // Throttle flood-only caustics volume rebuilds during rapid geomod carving (still updates within 0.25s).
         if (vr_water_caustics.value > 0.f &&
-            (volumeGeneration.lastFloodBuild < 0.0 || realtime - volumeGeneration.lastFloodBuild >= 0.25))
+            (volumeGeneration.lastFloodBuild < 0.0 || realtime - volumeGeneration.lastFloodBuild >= 0.1))
         {
-            buildVolume(m);
-            volumeGeneration = current;
+            if (!tryUpdateVolumeSubBox(m))
+            {
+                buildVolume(m);
+            }
+            volumeGeneration.floods         = curFloods;
+            volumeGeneration.lastFloodBuild = realtime;
         }
     }
 }

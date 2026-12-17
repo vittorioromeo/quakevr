@@ -73,7 +73,4 @@ const qmodel_s* loadingMap();
 namespace qvr::brushes
 {
 void brushModels(za::FunctionRef<void(const detail::Built&, int, int, const qmodel_s*, const qmodel_s*)> visit);
-void brushModelsIn(const glm::vec3&                                                                        lo,
-                   const glm::vec3&                                                                        hi,
-                   za::FunctionRef<void(const detail::Built&, int, int, const qmodel_s*, const qmodel_s*)> visit);
 } // namespace qvr::brushes
