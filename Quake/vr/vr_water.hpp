@@ -22,6 +22,8 @@
 
 #pragma once
 
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
 
 #include <glm/vec2.hpp>
@@ -177,10 +179,42 @@ void bloodInfo_f();
 // the splash's rings ride their crest.
 [[nodiscard]] float rippleSpeed(int contents);
 
+// surfaceRise's rises at the grid's crossings, each worked out once a view and kept here for the next lookups there (a
+// splash's rings and foam share their crossings, and their drops). Owned by the caller, one for each thread that asks
+// at once (a scratch member: vr_particles.cpp's lanes), never shared between threads. A flat table, open addressed,
+// at most half full (it doubles before it would be more); its slots carry the view they were filled in (a stamp of
+// its own: r_framecount starts again at each map), so a new view clears nothing and, once the table has grown to what
+// the views need, allocates nothing. A slot is one lookup's exact arguments (the crossing, the height, the liquid):
+// what it holds is what working it out again would give, whichever thread's cache it is in.
+struct RiseCache
+{
+    struct Slot
+    {
+        za::U64  key{0}; // the crossing and the height in half units (the pins' grid key)
+        float    z{0.f}; // the height asked
+        int      kind{0};
+        unsigned stamp{0}; // the view it holds a rise for (0: none yet)
+        float    rise{0.f};
+    };
+    za::Vector<Slot> slots;
+    za::SizeT        count{0}; // this view's
+    za::SizeT others{0};       // this view's lookups of a crossing kept for another height or liquid (in its half unit)
+    unsigned  stamp{0};
+    int       frame{-1}; // r_framecount of the view it holds (-1: none; set it to forget the view's)
+    // The last lookup's cell (its four crossings' rises): a particle's grid asks the same one for vertex after vertex.
+    long long lastX{0}, lastY{0};
+    float     lastZ{0.f};
+    int       lastKind{0};
+    unsigned  lastStamp{0}; // (0: none)
+    float     last[4]{};
+};
+[[nodiscard]] za::SizeT heldBytes(const RiseCache& c); // (vr_mem.hpp)
+
 // How far this view's geometric waves and ripples raise the world's level liquid surface at p (p.z its flat height;
 // CONTENTS_* the liquid), as its mesh is drawn (interpolated between the grid's crossings; 0 where it is not, or
-// flat), for things lying on it or going into it. eye: this view's (they fade out far from it).
-[[nodiscard]] float surfaceRise(const glm::vec3& p, int contents, const glm::vec3& eye);
+// flat), for things lying on it or going into it. eye: this view's (they fade out far from it). cache: this thread's
+// (RiseCache).
+[[nodiscard]] float surfaceRise(const glm::vec3& p, int contents, const glm::vec3& eye, RiseCache& cache);
 [[nodiscard]] bool  surfaceFlat();
 [[nodiscard]] float surfaceCell();
 

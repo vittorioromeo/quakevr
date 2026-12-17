@@ -8,6 +8,7 @@
 #include "client_seat.h"
 #include "vr_geom.hpp"
 #include "vr_main.hpp"
+#include "vr_mem.hpp"
 #include "vr_profile.hpp"
 #include "vr_envmap.hpp"
 #include "vr_portals.hpp"
@@ -3904,71 +3905,64 @@ namespace
     return h;
 }
 
-// LiquidDisplace's rise at a crossing of the grid (0 off the mesh's level tops); each one worked out once a view (the
-// splashes' rings and foam share their crossings, and their drops). A flat table, open addressed, whose slots carry
-// the view they were filled in (a stamp of our own: r_framecount starts again at each map): a new view needs no
-// clearing and, once the table has grown to what the views need, allocates nothing. At most half full: it doubles
-// (the view's entries moved over) before it would be more.
-struct RiseSlot
+// LiquidDisplace's rise at a crossing of the grid (0 off the mesh's level tops), each one worked out once a view in
+// the caller's cache (RiseCache: vr_water.hpp). The table doubles (the view's entries moved over) before it would be
+// more than half full.
+void growRises(RiseCache& c)
 {
-    za::U64  key{0};
-    unsigned stamp{0}; // riseStamp of the view it holds a rise for (0: none yet)
-    float    rise{0.f};
-};
-za::Vector<RiseSlot> gridRises;
-za::SizeT            gridRisesCount = 0; // this view's
-unsigned             riseStamp      = 0;
-int                  gridRisesFrame = -1;
-
-void growRises()
-{
-    za::Vector<RiseSlot> old(gridRises.empty() ? 1024 : gridRises.size() * 2);
-    old.swap(gridRises);
-    const za::SizeT mask = gridRises.size() - 1;
-    for (const RiseSlot& s : old)
+    za::Vector<RiseCache::Slot> old(c.slots.empty() ? 1024 : c.slots.size() * 2);
+    old.swap(c.slots);
+    const za::SizeT mask = c.slots.size() - 1;
+    for (const RiseCache::Slot& s : old)
     {
-        if (s.stamp != riseStamp)
+        if (s.stamp != c.stamp)
         {
             continue;
         }
         za::SizeT i = gridSlot(s.key, mask);
-        while (gridRises[i].stamp == riseStamp)
+        while (c.slots[i].stamp == c.stamp)
         {
             i = (i + 1) & mask;
         }
-        gridRises[i] = s;
+        c.slots[i] = s;
     }
 }
 
-[[nodiscard]] float gridRise(long long ix, long long iy, float z, int kind, const glm::vec3& eye)
+[[nodiscard]] float gridRise(long long ix, long long iy, float z, int kind, const glm::vec3& eye, RiseCache& c)
 {
-    if (gridRisesFrame != r_framecount)
+    if (c.frame != r_framecount)
     {
-        gridRisesFrame = r_framecount;
-        gridRisesCount = 0;
-        if (++riseStamp == 0) // wrapped (after years of views): every slot emptied once
+        c.frame  = r_framecount;
+        c.count  = 0;
+        c.others = 0;
+        if (++c.stamp == 0) // wrapped (after years of views): every slot emptied once
         {
-            za::fill(gridRises, RiseSlot{});
-            riseStamp = 1;
+            za::fill(c.slots, RiseCache::Slot{});
+            c.stamp = 1;
         }
     }
-    if ((gridRisesCount + 1) * 2 > gridRises.size())
+    if ((c.count + 1) * 2 > c.slots.size())
     {
-        growRises();
+        growRises(c);
     }
     const za::U64   key  = gridKey(ix, iy, z);
-    const za::SizeT mask = gridRises.size() - 1;
+    const za::SizeT mask = c.slots.size() - 1;
     za::SizeT       i    = gridSlot(key, mask);
-    for (; gridRises[i].stamp == riseStamp; i = (i + 1) & mask)
+    for (; c.slots[i].stamp == c.stamp; i = (i + 1) & mask)
     {
-        if (gridRises[i].key == key)
+        const RiseCache::Slot& s = c.slots[i];
+        if (s.key == key)
         {
-            return gridRises[i].rise;
+            if (s.z == z && s.kind == kind)
+            {
+                return s.rise;
+            }
+            c.others++; // (before wavecache this one's rise: vr_particle_lying_test)
         }
     }
-    RiseSlot& slot = gridRises[i];
-    slot           = {key, riseStamp, 0.f};
-    gridRisesCount++;
+    RiseCache::Slot& slot = c.slots[i];
+    slot                  = {key, z, kind, c.stamp, 0.f};
+    c.count++;
     float&      rise     = slot.rise;
     const float pinValue = gridPin(key);
     if (pinValue == 0.f)
@@ -3993,7 +3987,12 @@ void growRises()
 
 } // namespace
 
-float surfaceRise(const glm::vec3& p, int contents, const glm::vec3& eye)
+za::SizeT heldBytes(const RiseCache& c)
+{
+    return mem::heldBytes(c.slots);
+}
+
+float surfaceRise(const glm::vec3& p, int contents, const glm::vec3& eye, RiseCache& cache)
 {
     if (mesh.framecount != r_framecount || gridPinCell <= 0.f || gridPinCount == 0)
     {
@@ -4003,9 +4002,21 @@ float surfaceRise(const glm::vec3& p, int contents, const glm::vec3& eye)
     const float     gx = p.x / gridPinCell, gy = p.y / gridPinCell;
     const long long ix = static_cast<long long>(za::floor(gx)), iy = static_cast<long long>(za::floor(gy));
     const float     fx = gx - static_cast<float>(ix), fy = gy - static_cast<float>(iy);
-    const float     h00 = gridRise(ix, iy, p.z, kind, eye), h10 = gridRise(ix + 1, iy, p.z, kind, eye);
-    const float     h01 = gridRise(ix, iy + 1, p.z, kind, eye), h11 = gridRise(ix + 1, iy + 1, p.z, kind, eye);
-    return (h00 * (1.f - fx) + h10 * fx) * (1.f - fy) + (h01 * (1.f - fx) + h11 * fx) * fy;
+    float*          h = cache.last;
+    if (cache.frame != r_framecount || cache.lastStamp != cache.stamp || ix != cache.lastX || iy != cache.lastY ||
+        p.z != cache.lastZ || kind != cache.lastKind)
+    {
+        h[0]            = gridRise(ix, iy, p.z, kind, eye, cache);
+        h[1]            = gridRise(ix + 1, iy, p.z, kind, eye, cache);
+        h[2]            = gridRise(ix, iy + 1, p.z, kind, eye, cache);
+        h[3]            = gridRise(ix + 1, iy + 1, p.z, kind, eye, cache);
+        cache.lastX     = ix;
+        cache.lastY     = iy;
+        cache.lastZ     = p.z;
+        cache.lastKind  = kind;
+        cache.lastStamp = cache.stamp;
+    }
+    return (h[0] * (1.f - fx) + h[1] * fx) * (1.f - fy) + (h[2] * (1.f - fx) + h[3] * fx) * fy;
 }
 
 bool surfaceFlat()

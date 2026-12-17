@@ -1158,6 +1158,10 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_particle_jobs_test (in a map): the particles about and a burst of each kind before you stepped 240 "
                   "times on the main thread alone and split between the threads: PASS when every particle and drawn "
                   "record is the same bit for bit each way (nothing in the game changes)."),
+        command("Lying Particles on Threads Self-Test", "vr_particle_lying_test")
+            .help("vr_particle_lying_test [times] (in a map): the next view's splash rings, foam and gore lying on the "
+                  "liquids (riding their waves) laid 8 times on the main thread alone and 8 split between the threads: "
+                  "passes when the vertices are the same bit for bit every time; each way's median time."),
         command("Physics Threads Determinism", "vr_physics_mtbench 300 300 chains")
             .help("vr_physics_mtbench 300 300 chains: a physics world of its own (boxes and ragdoll-like jointed "
                   "chains) stepped from the same start with 1, 2, 3, 4 ... threads: the same hash with every count."),
