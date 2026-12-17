@@ -1714,9 +1714,13 @@ void placeBoxes(const za::Vector<glm::dvec3>& boxes)
     za::quickSort(order.begin(), order.end(), [](const Placed& x, const Placed& y) { return x.key < y.key; });
     carved.boxes.clear();
     carved.blocks.clear();
+    carved.allLo = glm::vec3{1e30f};
+    carved.allHi = glm::vec3{-1e30f};
     for (za::SizeT i = 0; i < order.size(); ++i)
     {
         const glm::vec3 lo{boxes[order[i].at]}, hi{boxes[order[i].at + 1]};
+        carved.allLo = glm::min(carved.allLo, lo);
+        carved.allHi = glm::max(carved.allHi, hi);
         carved.boxes.pushBack(lo);
         carved.boxes.pushBack(hi);
         if (i % boxBlock == 0)
@@ -1742,6 +1746,8 @@ void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& box
     {
         carved.boxes.clear(); // (nothing carved: a remote client's next map, its brushes not made yet)
         carved.blocks.clear();
+        carved.allLo = glm::vec3{1e30f};
+        carved.allHi = glm::vec3{-1e30f};
         return;
     }
     placeBoxes(boxes);
@@ -1778,6 +1784,8 @@ void clearCarved()
     carved.pieces.brushes.clear();
     carved.boxes.clear();
     carved.blocks.clear();
+    carved.allLo = glm::vec3{1e30f};
+    carved.allHi = glm::vec3{-1e30f};
     carvedParts  = CarvedParts{};
     carvedReused = 0;
 }

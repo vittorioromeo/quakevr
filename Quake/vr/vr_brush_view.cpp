@@ -37,9 +37,11 @@ using detail::Built;
 namespace
 {
 template <class Fn>
-void forEachDrawn(Fn&& f)
+void forEachDrawnIn(const glm::vec3& lo, const glm::vec3& hi, Fn&& f)
 {
-    brushModels([&](const Built& b, int id, int num, const qmodel_t* drawn, const qmodel_t* piece)
+    brushModelsIn(lo,
+                  hi,
+                  [&](const Built& b, int id, int num, const qmodel_t* drawn, const qmodel_t* piece)
     {
         if (num >= cl.num_entities)
             return;
@@ -54,7 +56,9 @@ void facesIn(const glm::vec3&                                                   
              za::FunctionRef<void(const za::Vector<glm::vec3>& poly, const glm::vec3& normal, int id)> f)
 {
     za::Vector<glm::vec3> poly;
-    forEachDrawn([&](const Built& b, int id, const qmodel_t*, const entity_t& ent)
+    forEachDrawnIn(lo,
+                   hi,
+                   [&](const Built& b, int id, const qmodel_t*, const entity_t& ent)
     {
         const glm::vec3 origin{ent.origin[0], ent.origin[1], ent.origin[2]};
 
@@ -91,11 +95,19 @@ void facesIn(const glm::vec3&                                                   
 
 bool traceLine(const glm::vec3& start, const glm::vec3& end, glm::vec3& where, glm::vec3& normal, float& fraction)
 {
-    bool hit = false;
-    fraction = 1.f;
-    forEachDrawn([&](const Built&, int, const qmodel_t* model, const entity_t& ent)
+    bool hit        = false;
+    fraction        = 1.f;
+    glm::vec3 curLo = glm::min(start, end);
+    glm::vec3 curHi = glm::max(start, end);
+    forEachDrawnIn(curLo,
+                   curHi,
+                   [&](const Built& b, int, const qmodel_t* model, const entity_t& ent)
     {
         const glm::vec3 origin{ent.origin[0], ent.origin[1], ent.origin[2]};
+        if (glm::any(glm::lessThan(origin + b.maxs, curLo)) || glm::any(glm::greaterThan(origin + b.mins, curHi)))
+        {
+            return;
+        }
 
         trace_t tr;
         if (clipBox(model, start - origin, glm::vec3{0.f}, glm::vec3{0.f}, end - origin, tr) && !tr.startsolid &&
@@ -104,6 +116,8 @@ bool traceLine(const glm::vec3& start, const glm::vec3& end, glm::vec3& where, g
             fraction = tr.fraction;
             where    = geom::vec(tr.endpos) + origin;
             normal   = geom::vec(tr.plane.normal);
+            curLo    = glm::min(start, where);
+            curHi    = glm::max(start, where);
             hit      = true;
         }
     });

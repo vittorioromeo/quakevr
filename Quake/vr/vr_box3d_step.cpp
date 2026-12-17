@@ -105,6 +105,35 @@ void touchNearby(edict_t* ent, const glm::vec3& from, const glm::vec3& to)
     {
         return;
     }
+    edict_t* const worldEnt = qcvm->edicts;
+    // Fast broadphase: touchNearby only impacts damageable non-world entities. When no damageable entity lies near
+    // the prop's 1-tick swept AABB, skip SV_Move (which clips against the carved world and all static BSPs).
+    {
+        const float pad = half + 16.f;
+        vec3_t      lo{za::min(from.x, to.x) - pad, za::min(from.y, to.y) - pad, za::min(from.z, to.z) - pad};
+        vec3_t      hi{za::max(from.x, to.x) + pad, za::max(from.y, to.y) + pad, za::max(from.z, to.z) + pad};
+        edict_t*    nearEdicts[64];
+        int         nNear = 0;
+        SV_AreaEdicts(lo, hi, nearEdicts, &nNear, 64);
+        if (nNear < 64)
+        {
+            edict_t* const owner  = PROG_TO_EDICT(ent->v.owner);
+            bool           anyHit = false;
+            for (int i = 0; i < nNear; ++i)
+            {
+                edict_t* const e = nearEdicts[i];
+                if (e && !e->free && e != ent && e != worldEnt && e != owner && e->v.takedamage != 0.f)
+                {
+                    anyHit = true;
+                    break;
+                }
+            }
+            if (!anyHit)
+            {
+                return;
+            }
+        }
+    }
     vec3_t start, end, mins{-half, -half, -half}, maxs{half, half, half};
     store(from, start);
     store(to, end);
@@ -115,7 +144,7 @@ void touchNearby(edict_t* ent, const glm::vec3& from, const glm::vec3& to)
     const int precise = MOVE_HITMODEL | (static_cast<int>(hitmodel::Class::Thrown) << MOVE_HITMODEL_CLASS_SHIFT);
     const trace_t tr = SV_Move(start, mins, maxs, end, (thrown ? (MOVE_NORMAL | MOVE_HITGIBS) : MOVE_NORMAL) | precise, ent);
     edict_t* hit = tr.ent;
-    if (!hit || hit == qcvm->edicts || hit->free || hit == PROG_TO_EDICT(ent->v.owner) || hit->v.takedamage == 0.f)
+    if (!hit || hit == worldEnt || hit->free || hit == PROG_TO_EDICT(ent->v.owner) || hit->v.takedamage == 0.f)
     {
         return;
     }

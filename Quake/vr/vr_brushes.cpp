@@ -3229,6 +3229,47 @@ void brushModels(za::FunctionRef<void(const detail::Built&, int, int, const qmod
             visit(*ep->built, ep->brush.id, num, model, ep->model);
     }
 }
+void brushModelsIn(const glm::vec3&                                                                        lo,
+                   const glm::vec3&                                                                        hi,
+                   za::FunctionRef<void(const detail::Built&, int, int, const qmodel_t*, const qmodel_t*)> visit)
+{
+    if (liveBrushes.entries.empty())
+    {
+        return;
+    }
+    const cells::DynIndex& index = cells::brushIndex();
+    if (!index.world || index.world != cells::grid().world)
+    {
+        brushModels(visit);
+        return;
+    }
+    cells::forEachIn(index,
+                     lo,
+                     hi,
+                     [&](int id)
+    {
+        if (id <= 0 || id > static_cast<int>(liveBrushes.entries.size()))
+        {
+            return;
+        }
+        const Entry* ep = liveBrushes.entries[static_cast<za::SizeT>(id - 1)].get();
+        if (!ep || !ep->built || ep->built->surfaces.empty())
+        {
+            return;
+        }
+        const Group* g = groupAt(ep->group);
+        if (g && ep->hidden)
+        {
+            return;
+        }
+        const int   num   = g ? g->edict : ep->edict;
+        const auto* model = g ? g->model : ep->model;
+        if (num > 0 && model)
+        {
+            visit(*ep->built, ep->brush.id, num, model, ep->model);
+        }
+    });
+}
 bool blocks(const glm::vec3& a, const glm::vec3& b, int except, bool worldPieces)
 {
     // (worldcells: the brushes in the cells the segment's box meets, not every brush; any thread, the bake's: the

@@ -348,9 +348,12 @@ void buildVolume(qmodel_t* m)
     });
     const double ms   = static_cast<double>(clock.getElapsedTime().asMicroseconds()) / 1e3;
     za::U32      hash = 2166136261u; // (FNV-1a: the same texels whatever the threads, developer 1)
-    for (const unsigned char t : texels)
+    if (developer.value)
     {
-        hash = (hash ^ t) * 16777619u;
+        for (const unsigned char t : texels)
+        {
+            hash = (hash ^ t) * 16777619u;
+        }
     }
 
     if (!volumeTex)
@@ -387,7 +390,11 @@ struct VolumeGeneration
 {
     int     map{-1};
     za::U32 floods{~0u};
-    bool    operator==(const VolumeGeneration&) const = default;
+    double  lastFloodBuild{-1.0};
+    bool    same(const VolumeGeneration& o) const
+    {
+        return map == o.map && floods == o.floods;
+    }
 };
 VolumeGeneration volumeGeneration{};
 
@@ -398,11 +405,22 @@ void ensureVolume()
     {
         return;
     }
-    const VolumeGeneration current{worldGeneration(), geomodwater::volumeGeneration()};
-    if (m != volumeModel || ZA_STRCMP(m->name, volumeName) != 0 || volumeGeneration != current)
+    const VolumeGeneration current{worldGeneration(), geomodwater::volumeGeneration(), realtime};
+    const bool sameMap = m == volumeModel && ZA_STRCMP(m->name, volumeName) == 0 && volumeGeneration.map == current.map;
+    if (!sameMap)
     {
         buildVolume(m);
         volumeGeneration = current;
+    }
+    else if (volumeGeneration.floods != current.floods)
+    {
+        // Throttle flood-only caustics volume rebuilds during rapid geomod carving (still updates within 0.25s).
+        if (vr_water_caustics.value > 0.f &&
+            (volumeGeneration.lastFloodBuild < 0.0 || realtime - volumeGeneration.lastFloodBuild >= 0.25))
+        {
+            buildVolume(m);
+            volumeGeneration = current;
+        }
     }
 }
 

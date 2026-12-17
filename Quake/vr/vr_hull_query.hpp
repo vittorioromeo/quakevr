@@ -139,9 +139,21 @@ struct Carved
     za::Vector<int>       pieceCount; // ... and how many (0: wholly inside the boxes)
     za::Vector<glm::vec3> boxes;      // lo, hi pairs, near ones together (placeBoxes)
     za::Vector<glm::vec3> blocks;     // lo, hi round each boxBlock of them in turn (carvedReach)
+    glm::vec3             allLo{1e30f}, allHi{-1e30f}; // union of all carved boxes (O(1) reject)
     auto                  members()
     {
-        return qvr::mem::list(clipnodes, firstBrush, numBrushes, worldCount, contents, pieces, pieceFirst, pieceCount, boxes, blocks);
+        return qvr::mem::list(clipnodes,
+                              firstBrush,
+                              numBrushes,
+                              worldCount,
+                              contents,
+                              pieces,
+                              pieceFirst,
+                              pieceCount,
+                              boxes,
+                              blocks,
+                              allLo,
+                              allHi);
     }
 };
 extern mem::Cache<Carved> carved;
