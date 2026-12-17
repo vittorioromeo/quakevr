@@ -80,7 +80,7 @@ glm::mat3 beltFrame(const avatar::Torso& torso)
 // The clip sits at the bottom of the case. Its broad face points away from the torso.
 void mount(const hands::State& s, glm::vec3& origin, glm::quat& rot)
 {
-    const avatar::Torso torso = avatar::torso(s);
+    const avatar::Torso torso = avatar::drawnTorso(s);
     const glm::mat3     axes  = beltFrame(torso);
     const float         side  = sideSign();
     const float         depth = avatar::buildShape(avatar::bodyBuild()).belt;
@@ -201,7 +201,7 @@ void setBeltTurn(const hands::State& s, const glm::quat& rot)
 {
     if (!s.valid)
         return;
-    const glm::mat3 m   = glm::transpose(beltFrame(avatar::torso(s))) * glm::mat3_cast(rot);
+    const glm::mat3 m   = glm::transpose(beltFrame(avatar::drawnTorso(s))) * glm::mat3_cast(rot);
     const auto      set = [](cvar_t& var, float angle)
     {
         const float degrees = ZA_MATH_ROUNDF(glm::degrees(angle) * 2.f) * 0.5f;

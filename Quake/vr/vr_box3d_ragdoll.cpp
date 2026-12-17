@@ -1621,12 +1621,28 @@ bool createRagdoll(edict_t* ent, int num, Slot& s, bool now)
         createRagdollStart(w, ent, num, s, now);
     }
     // A blast that has just killed him (or hit him as he died) throws him now (blastKilled makes him at once).
+    bool blasted = false;
     for (const World::RecentBlast& rb : world->recentBlasts)
     {
         if (rb.damage > 0.f && qcvm->time - rb.time < recentBlastTime)
         {
             blastRagdoll(*w.r, rb.at, rb.damage);
+            blasted = true;
         }
+    }
+    // A mapper's pre-placed corpse (vr_corpse_placed) is converted to a ragdoll when a player approaches, so it must
+    // start asleep in its placed pose instead of waking under gravity/floor contacts and visibly jolting. Any shot,
+    // blast, grab, kick, or collision wakes the island normally.
+    if (!now && !blasted && fieldFloatOr(ent, fields().vr_corpse_placed, 0.f) != 0.f)
+    {
+        for (int b = 0; b < r.count; b++)
+        {
+            const b3BodyId body = r.body[static_cast<za::SizeT>(b)];
+            b3Body_SetLinearVelocity(body, b3Vec3_zero);
+            b3Body_SetAngularVelocity(body, b3Vec3_zero);
+            b3Body_SetAwake(body, false);
+        }
+        s.asleep = true;
     }
     return true;
 }

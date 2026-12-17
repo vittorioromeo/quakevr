@@ -3104,6 +3104,30 @@ Follower::Follower(const hands::State& s, float untilt, float legsLeftOut) :
     }
 }
 
+Torso drawnTorso(const hands::State& s)
+{
+    if (posingOther() || !localFlat())
+    {
+        return torso(s);
+    }
+    const auto&        bodyState     = activeBody();
+    const auto&        posed         = bodyState.posed;
+    const auto&        posedSkeleton = bodyState.skeleton;
+    const glm::vec3    ride          = flatplay::bodyRide(s);
+    const hands::State leaned        = drawnLean(s);
+    if (posed.ent && posed.flat && s.bodyYaw == posed.bodyYaw && s.headAngles == posed.headAngles &&
+        glm::length((leaned.head + ride) - posedSkeleton.head) <= 0.01f)
+    {
+        return {{posedSkeleton.pelvisFrame.pos, posedSkeleton.pelvisFrame.rot},
+                {posedSkeleton.chestFrame.pos, posedSkeleton.chestFrame.rot},
+                crouchPoseShare(leaned)};
+    }
+    Torso t = torso(leaned);
+    t.pelvis.pos += ride;
+    t.chest.pos += ride;
+    return t;
+}
+
 glm::vec3 Follower::operator()(Part part, const glm::vec3& standingPoint) const
 {
     const glm::vec3 at = carried(part, standingPoint, true);

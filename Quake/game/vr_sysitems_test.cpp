@@ -162,58 +162,39 @@ void walkOverCase (Ent p)
 	p.set (&qfields::touchinghand, G->VR_ATT_DAGGER_); // cVR_FakeHand: the body
 	qc::VR_WeaponUtil_EntDelWeapon (p, widNailgun);
 
-	// 1. a free holster takes it
-	const float slot = qc::VR_FlatHolster_FreeFor (p, G->TRUE_, -1.0f, -1.0f);
-	float filled[6];
-	int nFilled = 0;
-	if (slot >= 0.0f)
-	{
-		const Ent gun = walkOnto (p);
-		const float hs = qc::VR_FlatHolster_Hotspot (slot);
-		const bool stowed = qc::getHolsterWeapon (p, hs) == widNailgun && E (p)->weapon == widShotgun &&
-		                    E (p)->weapon2 == widShotgun && E (gun)->solid == 0.0f;
-		check (stowed, "walk-over, hands busy: the nailgun goes into the free holster, the hands keep their guns");
-		qc::setHolsterWeapon (p, hs, 0.0f);
-		qc::setHolsterWeaponModel (p, hs, G->string_null);
-		qc::setHolsterWeaponFlags (p, hs, 0.0f);
-		qc::VRSetEntHolsterWeaponInst (p, hs, G->world);
-		bi::remove (gun);
-	}
-	else
-	{
-		check (false, "walk-over: no free holster to start with (the map's loadout fills them)");
-	}
-
-	// 2. every holster full: its ammo, the weapon owned
-	qc::VR_WeaponUtil_EntDelWeapon (p, widNailgun);
-	for (float s = qc::VR_FlatHolster_FreeFor (p, G->TRUE_, -1.0f, -1.0f); s >= 0.0f && nFilled < 6;
-	     s = qc::VR_FlatHolster_FreeFor (p, G->TRUE_, -1.0f, -1.0f))
-	{
-		filled[nFilled++] = qc::VR_FlatHolster_Hotspot (s);
-		qc::setHolsterWeapon (p, qc::VR_FlatHolster_Hotspot (s), widAxe);
-	}
+	// 1. Body overlap (walk-over) leaves a floating weapon pickup untouched (neither taken nor vanished).
 	const float before = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (p, ammoId);
 	const Ent gun = walkOnto (p);
 	const float after = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (p, ammoId);
-	const bool ammo = after > before && qc::VR_WeaponUtil_EntHasWeapon (p, widNailgun) != 0.0f &&
-	                  E (p)->weapon == widShotgun && E (p)->weapon2 == widShotgun && E (gun)->solid == 0.0f;
-	Con_Printf ("sysitems_test: walk-over ammo %g -> %g\n", before, after);
-	check (ammo, "walk-over, hands and holsters full: its ammo is taken and the nailgun owned, the gun gone");
+	const bool ignored = E (gun)->solid != 0.0f && after == before &&
+	                     qc::VR_WeaponUtil_EntHasWeapon (p, widNailgun) == 0.0f && E (p)->weapon == widShotgun &&
+	                     E (p)->weapon2 == widShotgun;
+	check (ignored, "walk-over leaves floating weapon pickup untouched until grabbed");
 	bi::remove (gun);
-	// The client busy bit can precede this frame's derived hand reservation.
+
+	// 2. Even with an empty main hand, passive body touch does not pick it up.
+	p.set (&qfields::weapon, 0.0f);
+	const Ent gunEmpty = walkOnto (p);
+	const bool stillIgnored = E (gunEmpty)->solid != 0.0f && E (p)->weapon == 0.0f;
+	check (stillIgnored, "walk-over with an empty hand still leaves floating weapon pickup untouched");
+
+	// 3. Explicit hand grab (as force-grab / hand touch delivers) takes it into that free hand.
 	const float savedBits = p->vrbits0;
-	p.set (&qfields::weapon2, 0.f);
-	p.set (&qfields::vrbits0, float (static_cast<int> (savedBits) | (1 << 17)));
-	qc::VR_WeaponUtil_EntDelWeapon (p, widNailgun);
-	const Ent reserved = walkOnto (p);
-	check (p->weapon == widShotgun && p->weapon2 == 0.f, "walk-over preserves a client-reserved off hand");
-	bi::remove (reserved);
-	p.set (&qfields::vrbits0, savedBits);
-	p.set (&qfields::weapon2, widShotgun);
-	for (int k = 0; k < nFilled; k++)
+	p.set (&qfields::touchinghand, G->TRUE_);
+	p.set (&qfields::vrbits0, float (static_cast<int> (savedBits) | static_cast<int> (G->FL_CLIENT_)));
 	{
-		qc::setHolsterWeapon (p, filled[k], 0.0f);
+		const Ent oself = G->self;
+		const Ent oother = G->other;
+		G->self = gunEmpty;
+		G->other = p;
+		qc::weapon_touch ();
+		G->self = oself;
+		G->other = oother;
 	}
+	check (E (gunEmpty)->solid == 0.0f && E (p)->weapon == widNailgun,
+	       "hand grab takes floating weapon pickup into the grabbing hand");
+	bi::remove (gunEmpty);
+	p.set (&qfields::vrbits0, savedBits);
 
 	// put him back
 	qc::VR_AmmoUtil_SetAmmoCountByAmmoId (p, ammoId, savedAmmo);
