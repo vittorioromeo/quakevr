@@ -13120,3 +13120,40 @@ Tests: vr_systems_test 34 digests (above); stealth suite 81/0; aihear_survey 99/
 them across listeners would need every trace hook that reads the ignored entity (SV_Move's passedict: owners, AD pellets,
 portal walks, hit models) shown not to care for a monster's line; not done. The carved world's line cost itself (5x) is
 the clipping's, not the stealth code's.
+
+## forcegrab3: the open palm aims the force grab, a little more lenient (branch agent/forcegrab3, 2026-12-17)
+
+His note (a YouTuber's playthrough): the player aimed at things with his open palm, the force grab only looked along
+the index finger; the open palm should work too, and range and angle be a bit more lenient.
+
+- **The open palm aims too** (`VR_Forcegrab_FindTarget`, vr_wpnforcegrab.cpp): while the hand is open (its grip not
+  held; on a controller the fingers are then open, a tracked hand's grip is its fist), the target is searched along the
+  pointing line and along the way the palm faces (out of the hand's side: the right controller's left, the left's
+  right, as vr_grip_default.cpp's palm normal and the grenade catch's). The higher score wins (`cos(angle) - 0.0002 *
+  distance`, as before: nearer the line's middle, then nearer); the pointing line wins a tie. The eligible haptic and
+  particles follow the answer, so they show for either line. `vr_forcegrab_palm` (tunable, 1; Debug > Tunables >
+  Carrying and Throwing > Force Grab > Open Palm Aims) turns the palm line off. The finger curl is not used: the server
+  has only the grip (the drawn curls reach it in multiplayer alone), and "no grip" is the open hand on every input.
+- **More lenient**: `vr_forcegrab_cone` 15 -> 22 degrees, `vr_forcegrab_distance` 200 -> 260 units. The cone: a point
+  sighted over the fingertip at arm's length is ~28 degrees off the arm's line (eyes 22 cm over and 18 cm beside the
+  shoulder, 60 cm reach); 15 took only aims within about half of that, 22 takes three quarters while the score still
+  prefers what is nearest the line's middle. The case 4 degrees past the old edge (19) is taken now, not at 15.
+- **A thing on a ledge is seen by its top** (`VR_Forcegrab_FindTargetAlong`): measured on vrtutorial's lesson-5 shelf,
+  the real reason it was hard: the kit lies flat (3.4 units tall) on a shelf 64 units up, so from the floor the shelf's
+  lip hides its middle, and the walls rule (the line must end within 8 units of the middle) refused it from all but 4 of
+  the room's 1018 floor spots at chest height (34 with the hand raised). Now, the middle hidden, the line to the point of
+  its top nearest the hand (a unit in) counts if it ends within 2 units of it. Walls still block (the test: through a
+  wall, not taken); bodies_block unchanged. Room 5's floor, the kit in reach (old / new rules): chest height 4 (0%) /
+  139 (14%), hand raised 34 (3%) / 234 (23%).
+- Flat-screen unchanged: it aims by the view, no palm line (`VR_Forcegrab_FlatPreview` runs before), and keeps the old
+  reach and cone through its own tunables, `vr_forcegrab_flat_distance` 200 and `vr_forcegrab_flat_cone` 15
+  (FindTargetAlong reads them for a flat player). The ledge rule (the top seen) holds for it too.
+- Tests: `vr_pickup_test 26` (vr_fgaim_test.cpp, map vrtutorial; scripted main-hand poses, one FindTarget call each):
+  pointing (taken), open palm facing it with the fingers up (taken), palm away (not), palm facing it with the grip held
+  (not), 19 degrees off (taken; not with the cone at 15), past a wall (not), the floor measurement; `vr_pickup_test 27`
+  live: the mock's main hand raised open, palm to the shelf kit, fingers up (where they point misses it), trigger, flick
+  back: the kit reaches the hand (screenshot a third of the way). Both: `Misc/quakevr/forcegrab_aim_test.sh`.
+
+**Left**: the shelf kit is still hidden from most of the room's floor (the lip): raising it on the shelf, or the shelf
+lower, would make lesson 5 easier (vrtutorial_gen.py; not done here). A thin thing on a thin slab is still taken from
+under the slab by the 8-unit rule (old behaviour; the slab bottom is within 8 of a flat kit's middle).

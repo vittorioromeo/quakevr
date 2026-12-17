@@ -603,6 +603,12 @@ Ent VR_Forcegrab_FindTargetAlong (Ent self, glm::vec3 handPos, glm::vec3 aim, fl
 	range = qbi::cvar_hget (G->cvarh_vr_forcegrab_distance);
 	// float minCos = cos(cvar_hget(cvarh_vr_forcegrab_cone) * 0.0174533);
 	minCos = qbi::cos (qbi::cvar_hget (G->cvarh_vr_forcegrab_cone) * 0.0174532998f);
+	if (qc::VR_FlatPlay (self) != 0.0f)
+	{
+		// (forcegrab3) flat-screen play aims by the view: its own reach and cone, the old 200 units and 15 degrees
+		range = qvr::vr_forcegrab_flat_distance.value;
+		minCos = qbi::cos (qvr::vr_forcegrab_flat_cone.value * 0.0174532998f);
+	}
 	// entity best = world;
 	best = G->world.ofs ();
 	// float bestScore = 0;
