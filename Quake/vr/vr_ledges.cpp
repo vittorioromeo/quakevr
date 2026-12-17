@@ -240,8 +240,20 @@ void readClipBrushes(const qmodel_t* w)
     {
         readClipBrushes(w);
     }
-    const int  num = model->name[0] == '*' ? Q_atoi(model->name + 1) : 0;
-    const auto it  = worldClips.models.find(num);
+    int num = 0;
+    if (model->name[0] == '*')
+    {
+        if (model->name[1] < '0' || model->name[1] > '9')
+        {
+            return nullptr; // runtime brush model (e.g. carved geomod piece/group), not a BSP submodel
+        }
+        num = Q_atoi(model->name + 1);
+    }
+    else if (model != w)
+    {
+        return nullptr;
+    }
+    const auto it = worldClips.models.find(num);
     return it != worldClips.models.end() && !it->second.brushes.empty() ? &it->second : nullptr;
 }
 
@@ -526,7 +538,7 @@ jobs::Site piecesSite{"ledge pieces"}; // (its parallelFor: vr_jobs_sites)
 // one thread).
 void findPieces(const qmodel_t* model, const Hull& h, za::Vector<Piece>& pieces, int& faces)
 {
-    constexpr int runFaces = 2048;
+    constexpr int runFaces = 256;
     struct Run
     {
         za::Vector<Piece> pieces;
