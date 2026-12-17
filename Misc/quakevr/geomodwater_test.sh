@@ -76,6 +76,16 @@ many "from the rim outward, a tunnel, its save loaded" 12 "$r1;$r2;$r3;$r4;$r5;$
 check $([ "$lit" = "2" ] && echo 1 || echo 0) "many craters: the floods lit as the pool, before the save and loaded ($lit of 2 lightchecks passed)"
 many "toward the rim (dry until joined)" 11 "$r7 any;$r3 any;$r2 any;$r1;$r6;$r8;$r5;$r4;$d3;$d2;$d1"
 many "two rim craters joined later" 11 "$r5;$r1;$r8;$r4;$d2;$d1;$d3;$r3;$r7;$r2;$r6"
+# fluidreact (his fluidbug4, 2026-12-17): start's wall between the water and the lava rooms shot from where he stood
+# (look: a rocket's blast along his view): obsidian plugs the hole, each liquid kept in its own room at its own level
+# (no flood cell of one where the map had the other; kindat), one capped steam burst a reaction (react); the plug shot
+# again: sealed again at the new frontier with a fresh burst.
+E="$T look 29.394 129.161 818 857 -10;$T react;$T kindat 680 997 -140 water;$T kindat 760 997 -116 lava"
+rlog=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map start;wait15;god;notarget;$E;$E;echo fluidreact: done;toggleconsole;quit" \
+	-Filter "^geomodwater|^fluidreact" -QuitOn "fluidreact: done" -Timeout 300 2>&1 | tr -d '\r')
+echo "$rlog" | grep -a "^geomodwater: \(look\|react\)\|FAIL" | cut -c1-240
+n=$(grep -aEc "^geomodwater_(look|react|kindat): [0-9]+ passed, 0 failed" <<<"$rlog")
+check $([ "$n" = "8" ] && echo 1 || echo 0) "water meets lava (start): obsidian seals them, each kept, the steam capped ($n of 8 verdicts passed)"
 # (blast, settle, swim and swimcheck run twice, water then slime; then a lower room breached: every verdict 0 failed)
 bad=$(grep -aEc "^geomodwater_[a-z]+: [0-9]+ passed, [1-9][0-9]* failed" <<<"$log")
 check $([ "$bad" = "0" ] && echo 1 || echo 0) "every phase's verdict 0 failed ($bad not)"

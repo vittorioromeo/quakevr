@@ -2079,6 +2079,16 @@ za::Vector<Item> pageDebugReports()
             .help("vr_geomod_water [boxes]: the craters flooded from a liquid they broke into (floods, cells, surface "
                   "polygons and models, rising, the main thread's and the pool's milliseconds, spills, the cells' hash: the same on a "
                   "remote client); boxes: each carved box, whether a liquid meets it, its carved cells next to one."),
+        command("Blast Where You Look", "vr_geomodwater_test look")
+            .help("vr_geomodwater_test look [pitch yaw [x y z]]: a rocket's blast (120) where your view looks (or along "
+                  "those angles, from that eye), as a shot there would carve it; then vr_geomodwater_test react: once "
+                  "the floods are quiet, the liquids by kind, any overrunning the other's basin, the obsidian made where "
+                  "water met lava and its steam (bursts, particles, the most in a frame), in the console."),
+        command("Liquids' Reactions Report", "vr_geomodwater_test react none")
+            .help("vr_geomodwater_test react [none]: once the floods are quiet, the flooded cells by liquid, those of "
+                  "one liquid where the map had the other (overrun: none once sealed), the obsidian boxes made where "
+                  "water or slime met lava, their reactions and steam bursts and particles (one capped burst a "
+                  "reaction), in the console."),
         command("Carved World Floods' Cost", "vr_geomod_water cost")
             .help("vr_geomod_water cost on starts a fresh recording, cost off stops it. This report prints a "
                   "row a carve in milliseconds: on the main thread its lists, its result, the rising surface's models, "

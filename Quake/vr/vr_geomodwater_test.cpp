@@ -69,6 +69,7 @@ struct TestState
     int        builds = 0; // the floods worked out before the blast (settle waits for another)
     float      health = 0.f;
     int        carves = 0, quiet = 0, quietBuilds = 0; // (geoflood, `carve`/`wet`) carves made; frames with nothing new
+    int        reactions = 0, obsidian = 0; // (fluidreact, `look`/`react`) the reactions, obsidian before the blast
     // (questbugs, `busy <seconds>`) every worker of the pool kept busy that long (the Quest's ad_tears after a blast)
     za::Vector<qvr::jobs::Future<void>> busy;
 };
@@ -788,6 +789,136 @@ QVR_DEBUG_CMD void test_f()
         }
         ts.frames = 0;
         ts.builds = stats().builds;
+    }
+    else if (!strcmp(phase, "look"))
+    {
+        // (fluidreact) `look [pitch yaw [x y z]]`: a rocket's blast (120) where the view looks, his "a rocket where I'm
+        // looking" from a save: the player's eye and v_angle (a loaded save's), else those angles (from an eye at x y z).
+        glm::dvec3 eye{player->v.origin[0] + player->v.view_ofs[0],
+                       player->v.origin[1] + player->v.view_ofs[1],
+                       player->v.origin[2] + player->v.view_ofs[2]};
+        double     pitch = player->v.v_angle[0], yaw = player->v.v_angle[1];
+        if (Cmd_Argc() > 3)
+        {
+            pitch = atof(Cmd_Argv(2));
+            yaw   = atof(Cmd_Argv(3));
+        }
+        if (Cmd_Argc() > 6)
+        {
+            eye = glm::dvec3{atof(Cmd_Argv(4)), atof(Cmd_Argv(5)), atof(Cmd_Argv(6))};
+        }
+        const double     p = glm::radians(pitch), y = glm::radians(yaw);
+        const glm::dvec3 dir{glm::cos(p) * glm::cos(y), glm::cos(p) * glm::sin(y), -glm::sin(p)};
+        const trace_t    tr = worldtrace::serverLine(glm::vec3{eye}, glm::vec3{eye + dir * 4096.0});
+        if (t.check(tr.fraction < 1.f, name, "a surface where the view looks"))
+        {
+            ts.hit    = glm::dvec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]};
+            ts.normal = glm::dvec3{tr.plane.normal[0], tr.plane.normal[1], tr.plane.normal[2]};
+            Con_Printf("geomodwater: look from (%.0f %.0f %.0f) at %.1f %.1f: hit (%.0f %.0f %.0f) normal (%.2f %.2f %.2f)\n",
+                       eye.x,
+                       eye.y,
+                       eye.z,
+                       pitch,
+                       yaw,
+                       ts.hit.x,
+                       ts.hit.y,
+                       ts.hit.z,
+                       ts.normal.x,
+                       ts.normal.y,
+                       ts.normal.z);
+            const blastcarve::Outcome out = blastAt(ts.hit, ts.normal, 120.f);
+            t.check(out == blastcarve::Outcome::Queued, name, va("blasted (%s)", blastcarve::outcomeName(out)));
+        }
+        ts.frames    = 0;
+        ts.quiet     = 0;
+        ts.builds    = stats().builds;
+        ts.reactions = stats().reactions;
+        ts.obsidian  = stats().obsidian;
+        ++ts.carves;
+    }
+    else if (!strcmp(phase, "react"))
+    {
+        // (fluidreact) `react [none]`: once the floods are quiet after a blast (`look`, `carve`), where water or slime
+        // met lava: obsidian made (`none`: none) sealing them, neither liquid in the other's basin, the steam one
+        // capped burst a reaction.
+        const bool  none = Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "none");
+        const Stats s    = stats();
+        ts.quiet         = s.builds == ts.quietBuilds && s.rising == 0 && blastcarve::pending() == 0 ? ts.quiet + 1 : 0;
+        ts.quietBuilds   = s.builds;
+        if (waitFor(s.builds > ts.builds && ts.quiet >= 60, 1200, va("%s %s", phase, Cmd_Argc() > 2 ? Cmd_Argv(2) : "")))
+        {
+            return;
+        }
+        const KindCounts k = kindCounts();
+        Con_Printf(
+            "geomodwater: react builds=%d cells=%d water=%d slime=%d lava=%d overrun=%d obsidian=%d reactions=%d "
+            "(+%d) steam=%d in %d bursts (most a frame %d) splashes=%d\n",
+            s.builds,
+            s.cells,
+            k.water,
+            k.slime,
+            k.lava,
+            k.overrun,
+            s.obsidian,
+            s.reactions,
+            s.reactions - ts.reactions,
+            s.steamParticles,
+            s.steamBursts,
+            s.steamMaxFrame,
+            s.splashes);
+        Con_Printf(
+            "geomodwater: react last: basins lava %d cool %d, touching %d, sources %d lava %d cool, contacts %d "
+            "(< 0: in the open), set %d; both %d, lava's %d, cool's %d\n",
+            s.react[0],
+            s.react[1],
+            s.react[2],
+            s.react[3] / 100000,
+            s.react[3] % 100000,
+            s.react[4],
+            s.react[5],
+            s.react[6],
+            s.react[7],
+            s.react[8]);
+        Con_Printf("geomodwater: react basins %s\n", s.reactWhy);
+        if (k.overrun > 0)
+        {
+            Con_Printf("geomodwater: react overrun first at (%.0f %.0f %.0f)%s%s\n",
+                       k.at.x,
+                       k.at.y,
+                       k.at.z,
+                       k.from ? " pool's" : "",
+                       k.air ? " air" : "");
+        }
+        t.check(s.builds > ts.builds, name, "the floods worked out after the blast");
+        if (none)
+        {
+            t.check(s.reactions == ts.reactions, name, "no new reaction");
+        }
+        else
+        {
+            t.check(s.obsidian > ts.obsidian,
+                    name,
+                    va("obsidian made where water met lava (%d boxes)", s.obsidian - ts.obsidian));
+            t.check(s.reactions > ts.reactions && s.reactions - ts.reactions <= 3,
+                    name,
+                    va("sealed in 1 to 3 reactions (%d)", s.reactions - ts.reactions));
+        }
+        t.check(k.overrun == 0, name, va("neither liquid in the other's basin (%d cells overrun)", k.overrun));
+        t.check(s.steamMaxFrame <= steamCap, name, va("at most %d steam particles a frame (%d)", steamCap, s.steamMaxFrame));
+        t.check(s.steamBursts <= s.reactions * steamBurstsCap,
+                name,
+                va("at most %d steam bursts a reaction (%d in %d)", steamBurstsCap, s.steamBursts, s.reactions));
+        ts.reactions = s.reactions;
+        ts.obsidian  = s.obsidian;
+    }
+    else if (!strcmp(phase, "kindat") && Cmd_Argc() > 5)
+    {
+        // (fluidreact) `kindat x y z <water|slime|lava>`: that liquid there now (a pool kept its own level and kind).
+        const glm::dvec3 p{atof(Cmd_Argv(2)), atof(Cmd_Argv(3)), atof(Cmd_Argv(4))};
+        const char*      k = Cmd_Argv(5);
+        const int want     = !strcmp(k, "slime") ? CONTENTS_SLIME : !strcmp(k, "lava") ? CONTENTS_LAVA : CONTENTS_WATER;
+        const int have     = now(p);
+        t.check(have == want, name, va("%s at (%.0f %.0f %.0f) (contents %d)", k, p.x, p.y, p.z, have));
     }
     else if (!strcmp(phase, "carve") && Cmd_Argc() > 7)
     {
