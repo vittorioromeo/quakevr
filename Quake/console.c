@@ -177,6 +177,7 @@ static double	vr_con_times[VR_CON_TIMES];
 static unsigned char	vr_con_server[VR_CON_TIMES];
 static int	vr_con_kind;
 static void Con_NotifyInfo_f (void); // QVR: vr_notify_info
+static void Con_TabSelftest_f (void); // QVR: con_tab_selftest
 // QVR END
 
 int			con_vislines;
@@ -1315,6 +1316,7 @@ void Con_Init (void)
 	Cmd_AddCommand ("con_view", Con_View_f);
 
 	Cmd_AddCommand ("vr_notify_info", Con_NotifyInfo_f); // QVR
+	Cmd_AddCommand ("con_tab_selftest", Con_TabSelftest_f); // QVR
 	// QVR END
 
 	Cmd_AddCommand ("toggleconsole", Con_ToggleConsole_f);
@@ -1647,6 +1649,14 @@ void Con_LogCenterPrint (const char *str)
 //johnfitz -- tab completion stuff
 //unique defs
 char key_tabpartial[MAXCMDLINE];
+// QVR BEGIN: Ironwail PR 539 (Jesse Elliott): the tab matches ranked, the exact one first
+enum ConsoleMatchRank
+{
+	EXACT,
+	PREFIX,
+	INTERNAL
+};
+// QVR END
 typedef struct tab_s
 {
 	const char	*name;
@@ -1654,6 +1664,7 @@ typedef struct tab_s
 	struct tab_s	*next;
 	struct tab_s	*prev;
 	int			count;
+	enum ConsoleMatchRank	rank; // QVR: Ironwail PR 539 (Jesse Elliott)
 } tab_t;
 tab_t	*tablist;
 
@@ -1676,6 +1687,30 @@ typedef struct cmdalias_s
 } cmdalias_t;
 extern	cmdalias_t	*cmd_alias;
 
+// QVR BEGIN: Ironwail PR 539 (Jesse Elliott): the order of the tab list (Con_FinishTabList sorts by it; upstream inserts by it)
+int Con_CompareTabEntry (enum ConsoleMatchRank rank, const char* name, const tab_t* t)
+{
+	if (rank != t->rank) {
+		return rank - t->rank;
+	}
+	return q_strnaturalcmp (name, t->name);
+}
+
+int Con_MatchRank (const char *name, const char *partial)
+{
+	if (q_strcasestr (name, partial) != name) {
+		return INTERNAL; // partial not at start of string
+	}
+	else if (name[strlen(partial)])
+	{
+		return PREFIX; // partial prefixes whole string
+	}
+	else {
+		return EXACT; // partial matches string exactly
+	}
+}
+// QVR END
+
 /*
 ============
 Con_AddToTabList -- johnfitz
@@ -1695,9 +1730,12 @@ void Con_AddToTabList (const char *name, const char *partial, const char *type)
 	char	*i_bash, *i_bash2;
 	const char *i_name, *i_name2;
 	int		namelen, typelen; // QVR: the tab matches kept as found
+	enum ConsoleMatchRank rank; // QVR: Ironwail PR 539 (Jesse Elliott)
 
 	if (!Con_Match (name, partial))
 		return;
+
+	rank = Con_MatchRank (name, partial); // QVR: Ironwail PR 539 (Jesse Elliott)
 
 	if (!*bash_partial && bash_singlematch)
 	{
@@ -1745,6 +1783,7 @@ void Con_AddToTabList (const char *name, const char *partial, const char *type)
 		memcpy ((char *) t->type, type, typelen);
 	}
 	t->count = 1;
+	t->rank = rank; // QVR: Ironwail PR 539 (Jesse Elliott)
 
 	// QVR BEGIN: the tab matches sorted only when the list is wanted (Con_FinishTabList); was the insertion into tablist
 	VEC_PUSH (con_tab_found, t); // QVR: kept in the order found, sorted only when the list is wanted (Con_FinishTabList)
@@ -1755,7 +1794,8 @@ void Con_AddToTabList (const char *name, const char *partial, const char *type)
 Con_FinishTabList -- QVR
 
 The matches found (con_tab_found, in the order Con_AddToTabList was given them) as tablist: sorted by
-q_strnaturalcmp, those equal in it in the order found, a name found again counted on its first (its type kept), as Ironwail's
+Con_CompareTabEntry (the rank, then q_strnaturalcmp: one name has one rank, so a name found again still lies in the
+run of its equals), those equal in it in the order found, a name found again counted on its first (its type kept), as Ironwail's
 insertion made it, match by match (each a walk along the list: thousands of matches, "v" in the console, took
 a quarter of a second a key). A merge sort: stable, n log n.
 ============
@@ -1788,7 +1828,7 @@ static void Con_FinishTabList (void)
 			b = mid;
 			k = lo;
 			while (a < mid && b < hi)
-				dst[k++] = q_strnaturalcmp (src[b]->name, src[a]->name) < 0 ? src[b++] : src[a++];
+				dst[k++] = Con_CompareTabEntry (src[b]->rank, src[b]->name, src[a]) < 0 ? src[b++] : src[a++];
 			while (a < mid)
 				dst[k++] = src[a++];
 			while (b < hi)
@@ -1804,7 +1844,7 @@ static void Con_FinishTabList (void)
 	for (i = 0; i < n; )
 	{
 		first = kept;
-		for (j = i; j < n && (j == i || !q_strnaturalcmp (src[j]->name, src[i]->name)); j++)
+		for (j = i; j < n && (j == i || !Con_CompareTabEntry (src[j]->rank, src[j]->name, src[i])); j++)
 		{
 			for (k = first; k < kept; k++)
 			{
@@ -2261,6 +2301,220 @@ void Con_TabComplete (tabcomplete_t mode)
 		Con_TabComplete (TABCOMPLETE_AUTOHINT);
 	}
 }
+
+// QVR BEGIN: con_tab_selftest (the tab list's order: the exact match, the names the partial begins, those it lies inside)
+/*
+============
+Con_TabSelftest_f -- QVR
+
+con_tab_selftest: the tab list's order (the exact match first, then the names the partial begins, then those it
+lies inside; natural order within each), a name found again counted on its first, what Tab, Tab again and Shift+Tab
+put on the line, and the time of the list for "v" (thousands of names). Ends on "con_tab_selftest: N passed, M failed".
+============
+*/
+static const struct { const char *name, *type; } con_tabtest_found[] =
+{
+	{"zabc", "cvar"}, {"abc10", "cvar"}, {"abc", "cvar"}, {"abc2", "command"}, {"xabcx", "cvar"},
+	{"abc", "command"}, {"ABC", "alias"}, {"abcd", "cvar"}, {"aabc", "cvar"}, {"zabc", "alias"},
+};
+static const char *const con_tabtest_want[] = {"abc", "ABC", "abc2", "abc10", "abcd", "aabc", "xabcx", "zabc"};
+
+static void Con_TabSelftest_Check (int counts[2], qboolean ok, const char *what)
+{
+	if (ok)
+		counts[0]++;
+	else
+	{
+		counts[1]++;
+		Con_SafePrintf ("con_tab_selftest: FAILED %s\n", what);
+	}
+}
+
+static void Con_TabSelftest_Reset (void)
+{
+	tablist = NULL;
+	VEC_CLEAR (con_tab_found);
+	con_tab_listed = false;
+	bash_partial[0] = 0;
+	bash_singlematch = 1;
+}
+
+// the list in order: no rank before a better one, natural order within a rank, no name twice, a closed loop
+static qboolean Con_TabSelftest_Ordered (void)
+{
+	tab_t	*t, *u;
+
+	if (!tablist)
+		return false;
+	t = tablist;
+	do
+	{
+		if (t->next->prev != t)
+			return false;
+		if (t->next != tablist && Con_CompareTabEntry (t->rank, t->name, t->next) > 0)
+			return false;
+		for (u = t->next; u != tablist && !Con_CompareTabEntry (t->rank, t->name, u); u = u->next)
+			if (!strcmp (t->name, u->name))
+				return false;
+		t = t->next;
+	} while (t != tablist);
+	return true;
+}
+
+static void Con_TabSelftest_SetLine (const char *text)
+{
+	q_snprintf (key_lines[edit_line], MAXCMDLINE, "]%s", text);
+	key_linepos = (int) strlen (key_lines[edit_line]);
+}
+
+static qboolean Con_TabSelftest_LineIs (const char *text)
+{
+	return !strcmp (key_lines[edit_line] + 1, text);
+}
+
+static void Con_TabSelftest_f (void)
+{
+	const char	*partial = "volume"; // a cvar's whole name that also lies inside others (bgmvolume)
+	char		savedline[MAXCMDLINE], savedpartial[MAXCMDLINE], savedhint[MAXCMDLINE];
+	char		first[MAXCMDLINE], second[MAXCMDLINE], third[MAXCMDLINE], last[MAXCMDLINE], common[MAXCMDLINE];
+	int			savedpos, mark, matches;
+	size_t		i;
+	qboolean	savedshift, ok;
+	tab_t		*t;
+	double		t0, best;
+	int			counts[2] = {0, 0}; // passed, failed
+
+	q_strlcpy (savedline, key_lines[edit_line], sizeof (savedline));
+	q_strlcpy (savedpartial, key_tabpartial, sizeof (savedpartial));
+	q_strlcpy (savedhint, key_tabhint, sizeof (savedhint));
+	savedpos = key_linepos;
+	savedshift = Key_Seat ()->down[K_SHIFT];
+	Key_Seat ()->down[K_SHIFT] = false;
+
+// the order and the names found twice, on a list given by hand
+	mark = Hunk_LowMark ();
+	Con_TabSelftest_Reset ();
+	for (i = 0; i < countof (con_tabtest_found); i++)
+		Con_AddToTabList (con_tabtest_found[i].name, "abc", con_tabtest_found[i].type);
+	Con_FinishTabList ();
+	ok = tablist != NULL;
+	for (i = 0, t = tablist; ok && i < countof (con_tabtest_want); i++, t = t->next)
+		ok = !strcmp (t->name, con_tabtest_want[i]);
+	Con_TabSelftest_Check (counts, ok && t == tablist, "order: exact, then begins, then inside, natural within each");
+	Con_TabSelftest_Check (counts, Con_TabSelftest_Ordered (), "hand list ordered, no name twice, a closed loop");
+	Con_TabSelftest_Check (counts, tablist && tablist->count == 2 && tablist->type && !strcmp (tablist->type, "cvar"),
+		"a name found again is counted on its first, whose type stays");
+	Con_TabSelftest_Check (counts, tablist && tablist->next->count == 1 && !strcmp (tablist->next->type, "alias"),
+		"a name differing only in case stays, after the one found before it");
+	Con_TabSelftest_Check (counts, tablist && tablist->prev->count == 2 && !strcmp (tablist->prev->type, "cvar"),
+		"a name found again among those the partial lies inside");
+	Con_TabSelftest_Check (counts, !strcmp (bash_partial, "abc") && !bash_singlematch, "the common part of the hand list");
+	Hunk_FreeToLowMark (mark);
+
+// the real list: a cvar's name that lies inside other names
+	first[0] = second[0] = third[0] = last[0] = '\0';
+	Con_TabSelftest_SetLine (partial);
+	mark = Hunk_LowMark ();
+	BuildTabList (partial);
+	Con_FinishTabList ();
+	Con_TabSelftest_Check (counts, Cvar_FindVar (partial) && Cvar_FindVar ("bgmvolume") && tablist && tablist->next != tablist,
+		"the cvars volume and bgmvolume are there");
+	Con_TabSelftest_Check (counts, Con_TabSelftest_Ordered (), "real list ordered, no name twice, a closed loop");
+	if (tablist)
+	{
+		q_strlcpy (first, tablist->name, sizeof (first));
+		q_strlcpy (second, tablist->next->name, sizeof (second));
+		q_strlcpy (third, tablist->next->next->name, sizeof (third));
+		q_strlcpy (last, tablist->prev->name, sizeof (last));
+		Con_TabSelftest_Check (counts, tablist->rank == EXACT && tablist->next->rank != EXACT && tablist->prev->rank == INTERNAL,
+			"the exact match leads, one it lies inside is last");
+	}
+	Con_TabSelftest_Check (counts, !strcmp (first, partial), "the exact match is the list's first");
+	Con_TabSelftest_Check (counts, !strcmp (bash_partial, partial) && !bash_singlematch, "the common part is the partial");
+	Hunk_FreeToLowMark (mark);
+	Con_SafePrintf ("con_tab_selftest: \"%s\" lists %s, %s, %s ... %s\n", partial, first, second, third, last);
+
+// Tab, Tab again, Shift+Tab: what is on the line
+	key_tabpartial[0] = '\0';
+	Con_TabComplete (TABCOMPLETE_USER);
+	Con_TabSelftest_Check (counts, Con_TabSelftest_LineIs (partial), "Tab: the common part (the line as typed)");
+	Con_TabComplete (TABCOMPLETE_USER);
+	Con_TabSelftest_Check (counts, Con_TabSelftest_LineIs (second), "Tab again: the one after the exact match");
+	Con_TabComplete (TABCOMPLETE_USER);
+	Con_TabSelftest_Check (counts, Con_TabSelftest_LineIs (third), "a third Tab: the next in the list");
+	Key_Seat ()->down[K_SHIFT] = true;
+	Con_TabComplete (TABCOMPLETE_USER);
+	Con_TabSelftest_Check (counts, Con_TabSelftest_LineIs (second), "Shift+Tab: one back");
+	Con_TabComplete (TABCOMPLETE_USER);
+	Con_TabSelftest_Check (counts, Con_TabSelftest_LineIs (first), "Shift+Tab: back on the exact match");
+	Con_TabComplete (TABCOMPLETE_USER);
+	Con_TabSelftest_Check (counts, Con_TabSelftest_LineIs (last), "Shift+Tab from the exact match: the list's last");
+	Key_Seat ()->down[K_SHIFT] = false;
+	Con_TabComplete (TABCOMPLETE_USER);
+	Con_TabSelftest_Check (counts, Con_TabSelftest_LineIs (first), "Tab from the last: around to the exact match");
+
+// a partial no name equals: Tab gives the common part, Tab again the list's first (or the one after the common part,
+// when that is a name)
+	Con_TabSelftest_SetLine ("olum");
+	mark = Hunk_LowMark ();
+	BuildTabList ("olum");
+	Con_FinishTabList ();
+	q_strlcpy (common, bash_partial, sizeof (common));
+	first[0] = '\0';
+	if (tablist)
+	{
+		q_strlcpy (first, tablist->name, sizeof (first));
+		t = tablist;
+		do
+		{
+			if (!q_strcasecmp (t->name, common))
+			{
+				q_strlcpy (first, t->next->name, sizeof (first));
+				break;
+			}
+			t = t->next;
+		} while (t != tablist);
+	}
+	Con_TabSelftest_Check (counts, Con_TabSelftest_Ordered (), "the list for \"olum\" ordered, no name twice");
+	Hunk_FreeToLowMark (mark);
+	key_tabpartial[0] = '\0';
+	Con_TabComplete (TABCOMPLETE_USER);
+	Con_TabSelftest_Check (counts, common[0] && Con_TabSelftest_LineIs (common), "Tab on \"olum\": the common part");
+	Con_TabComplete (TABCOMPLETE_USER);
+	Con_TabSelftest_Check (counts, first[0] && Con_TabSelftest_LineIs (first), "Tab again on \"olum\": the first of the list");
+
+// the time of the list for "v" (the most names): the best of 20
+	Con_TabSelftest_SetLine ("v");
+	matches = 0;
+	best = 1e9;
+	ok = true;
+	for (i = 0; i < 20; i++)
+	{
+		mark = Hunk_LowMark ();
+		t0 = Sys_DoubleTime ();
+		BuildTabList ("v");
+		Con_FinishTabList ();
+		best = q_min (best, Sys_DoubleTime () - t0);
+		if (!i)
+		{
+			matches = (int) VEC_SIZE (con_tab_found);
+			ok = Con_TabSelftest_Ordered ();
+		}
+		Hunk_FreeToLowMark (mark);
+	}
+	Con_SafePrintf ("con_tab_selftest: \"v\" %d matches listed in %.2f ms (best of 20)\n", matches, best * 1000.0);
+	Con_TabSelftest_Check (counts, ok, "the list for \"v\" ordered, no name twice");
+	Con_TabSelftest_Check (counts, matches > 1000 && best < 0.05, "the list for \"v\": over 1000 names in under 50 ms");
+
+	Con_TabSelftest_Reset ();
+	q_strlcpy (key_lines[edit_line], savedline, MAXCMDLINE);
+	q_strlcpy (key_tabpartial, savedpartial, sizeof (key_tabpartial));
+	q_strlcpy (key_tabhint, savedhint, sizeof (key_tabhint));
+	key_linepos = savedpos;
+	Key_Seat ()->down[K_SHIFT] = savedshift;
+	Con_SafePrintf ("con_tab_selftest: %d passed, %d failed\n", counts[0], counts[1]);
+}
+// QVR END
 
 /*
 ==============================================================================
