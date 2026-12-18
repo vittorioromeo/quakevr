@@ -413,6 +413,7 @@ Quake/game/vr_momentum_test.cpp|mt TestFixture Only the server momentum test.cpp
 Quake/game/vr_mpgame_test.cpp|run TestFixture Only the server mpgame test.cpp|run test owns this fixture during its run.
 Quake/game/vr_mpwpnhands_test.cpp|mt TestFixture Only the server mpwpnhands test.cpp|mt test owns this fixture during its run.
 Quake/game/vr_pitkill_test.cpp|pk TestFixture Only the server pitkill test.cpp|pk test owns this fixture during its run.
+Quake/game/vr_playerdisarm_test.cpp|keptGruntDisarm TestFixture Only the server playerdisarm test owns this fixture during its run.
 Quake/game/vr_propbayonet_test.cpp|pb TestFixture Only the server propbayonet test.cpp|pb test owns this fixture during its run.
 Quake/game/vr_propguns_test.cpp|pg TestFixture Only the server propguns test.cpp|pg test owns this fixture during its run.
 Quake/game/vr_rag1108_test.cpp|tankShift TestFixture Only the server rag1108 test.cpp|tankShift test owns this fixture during its run.

@@ -14258,6 +14258,12 @@ Each test of the list run once on 21cb3d2a80, its failing lines read, then the c
 list is settled; what is left, with what is known, is in the kit's NEXT_FAILS.md.
 
 **The game was broken, fixed.**
+- **An armed enemy's sword or axe blow hit you three times at once** (VR and flat), when it had been held back because
+  your weapon was near its way: 33 damage for 11, and a parry of it counted three times. Since 1355a0093f (12-13) a
+  swing's way is chosen by two trial poses before the real one (`agSwingDryAt`); the grunt and its weapons are put back
+  after each, you are not, and the trial pose also ran the held blow (`VR_DRP_Frame`). A trial now counts the held blow
+  as done. vr_pd_test 2 (6/2, "ended (12 of 4)") is 8/0 on seeds 1 to 4; those blows hurt a third of what they did
+  since 12-13, as before it.
 - **A bayonet or a dagger on a gun did not stick in what it was thrust into** (VR and flat, every gun that takes one).
   `attach::fromMuzzle`, the server's measure of where the blade is, moved to `vr_grip_geometry.cpp` in 834d78bf38
   (12-16) and put a point in the model's own units through `modelspace::baseMatrix`, which takes the file's raw vertices:
@@ -14280,9 +14286,16 @@ list is settled; what is left, with what is known, is in the kit's NEXT_FAILS.md
   62 units away, the reach 41).
 - attachmenu_test: every gun's own dagger offset is 0 in his defaults of ddfec80d6e (the rocket launcher's x aside).
 - build_boundary: the 12 new dependencies are vr_shootlights_test.cpp's (a test that looks at both sides), listed.
+- vr_prop_impact_test 8 (no punch hurt the crate): the mock hand closed its fist within reach of the crate's top edge,
+  took hold of it (`vr_climb_props`), climbed the crate and came off with the hand open, and an open hand pushed out
+  strikes nothing. The fist now closes before the first case: 12 of 12 punches land, 3/0.
+- vr_pd_test 2's scene: the gun a blow knocks out of your hand flew into the grunt and took its axe, so no more blows
+  came to count (hidden while each counted three times). The test sets `vr_agrunt_disarm` 0 and puts it back.
 
 **Only the worker's base**: dwell_lance, flatthrust and flatlance need Dwell's data in `bases/<tree>/qbase`.
 **Passing on next now**: settings_page, vr_classic_roundtrip_test, vr_obsrec_test, vr_fontstyle_live_test, blend_texflow.
 
 **Looked at, not it**: `vr_embed_keepblade` (meleedisarm) is not behind attach, spear or embed_blood: the same results
-with it 1 and 0.
+with it 1 and 0. A flat player's bare fists do hurt an explosive box: 8 and 6 of its 20 health a jab with his body 2
+units from its face. From 10 units the jab is at the arm's end, 3.0 m/s and slower, and does nothing (a crate from 4
+units: 9 a jab). Its reach, and not vr_prop_impact_test 8's cause.
