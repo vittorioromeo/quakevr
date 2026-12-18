@@ -21,7 +21,8 @@ extern "C"
 {
     extern cvar_t r_particles;          // r_part.c: particle effects enabled
     extern cvar_t gl_overbright_models; // gl_rmain.c (vr_humlook.cpp: the light a model is drawn in, the shader doubling it)
-    int       Mod_KnownCount(void);  // gl_model.c
+    int       Mod_KnownCount(void);  // gl_model.c: the slots up to the last one in use
+    int       Mod_KnownUsed(void);   // gl_model.c (vr/iw/gl_model_slots.c): the slots in use
     qmodel_t* Mod_KnownModel(int i); // gl_model.c: the i-th known model, NULL past them (vr_modelwatch.cpp)
     int       Mod_KnownMax(void);    // gl_model.c
     qboolean  Mod_CheckFullbrights(byte* pixels, int count); // gl_model_view.c (vr_modelload.cpp)

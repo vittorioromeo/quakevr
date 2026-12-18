@@ -79,6 +79,7 @@ static qmodel_t *Mod_LoadModel (qmodel_t *mod, qboolean crash);
 static void Mod_AliasSortKey (qmodel_t *mod); // QVR
 
 static void Mod_Print (void);
+static void Mod_Slots_f (void); // QVR (modknown)
 
 // QVR BEGIN: one optional presentation boundary for native model loads.
 static const model_view_t *Mod_View (void)
@@ -163,6 +164,7 @@ void Mod_Init (void)
 	Cvar_SetCallback (&r_enhancedmodels_prio, R_ENHANCEDMODELS_f);
 
 	Cmd_AddCommand ("mcache", Mod_Print);
+	Cmd_AddCommand ("vr_model_slots", Mod_Slots_f); // QVR (modknown)
 
 	//johnfitz -- create notexture miptex
 	// QVR: with their 32 x 32 texels after them (black), as every map texture has: Quake VR's readers of a map's textures
@@ -330,6 +332,7 @@ byte *Mod_NoVisPVS (qmodel_t *model)
 	return mod_novis;
 }
 
+#include "vr/iw/gl_model_slots.c" // QVR (modknown): the old maps' models let go, their slots reused
 #include "vr/iw/gl_model_reload.c" // QVR: Mod_ReloadAliasModel, an alias model read again (vr_hand_reload) (moved out as it was)
 
 /*
@@ -350,6 +353,7 @@ void Mod_ClearAll (void)
 			if (Mod_View ()) Mod_View ()->releaseTextures (mod); // QVR: local GPU only //johnfitz
 		}
 	}
+	Mod_EmptyOldSlots (); // QVR (modknown): the table never fills over many maps
 }
 
 void Mod_ResetAll (void)
@@ -407,7 +411,10 @@ static qmodel_t *Mod_FindName (const char *name)
 	h &= MOD_NAME_CACHE - 1;
 	i = mod_namecache[h] - 1;
 	if (i >= 0 && i < mod_numknown && !strcmp (mod_known[i].name, name))
+	{
+		mod_known[i].lastmap = mod_slots.mapnum; // (modknown)
 		return &mod_known[i];
+	}
 	// QVR END
 
 	for (i=0 , mod=mod_known ; i<mod_numknown ; i++, mod++)
@@ -427,14 +434,15 @@ static qmodel_t *Mod_FindName (const char *name)
 		}
 		if (i == mod_numknown)
 		{
-			if (mod_numknown == MAX_MOD_KNOWN)
-				Sys_Error ("mod_numknown == MAX_MOD_KNOWN");
+			if (mod_numknown >= Mod_SlotsLimit ()) // (modknown)
+				Mod_SlotsFull (name);
 			mod_numknown++;
 		}
 		q_strlcpy (mod->name, name, MAX_QPATH);
 		mod->needload = true;
 		// QVR END
 	}
+	mod->lastmap = mod_slots.mapnum; // QVR (modknown): asked for in this map
 
 	return mod;
 }

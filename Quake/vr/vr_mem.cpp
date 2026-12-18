@@ -158,6 +158,8 @@ const char* name(ResetEvent event)
             return "client-world";
         case ResetEvent::ClientState:
             return "client";
+        case ResetEvent::ModelSlots:
+            return "model-slots";
         case ResetEvent::ServerConnection:
             return "connection";
         case ResetEvent::Test:

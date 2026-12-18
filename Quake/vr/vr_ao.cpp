@@ -2193,6 +2193,11 @@ void ao::onGameDirChanged()
     }
 }
 
+namespace
+{
+qvr::mem::Reset aoModelSlotsReset{"ao", qvr::mem::ResetEvent::ModelSlots, qvr::mem::ResetPhase::State, &qvr::ao::onGameDirChanged};
+} // namespace
+
 // vr_ao_finish: waits here for the models' occlusion bakes under way (the map's models, a spawn's), then takes them in:
 // a benchmark's set-up, so that a load's background work never runs inside its measured window.
 namespace

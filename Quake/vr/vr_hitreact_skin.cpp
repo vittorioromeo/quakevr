@@ -135,7 +135,7 @@ struct ClearCache
     }
 };
 mem::Cache<ClearCache> clearCache{"dazzle head clearance samples",
-                                  mem::GameDirChange | mem::ModelReload}; // seat-shared: per model
+                                  mem::GameDirChange | mem::ModelSlots | mem::ModelReload}; // seat-shared: per model
 
 struct ClearScratch
 {

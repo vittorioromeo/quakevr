@@ -116,7 +116,7 @@ struct ChainTable
         return mem::list(progs, before);
     }
 };
-mem::Cache<ChainTable> chains{"blow lines' frame chains", mem::GameDirChange};
+mem::Cache<ChainTable> chains{"blow lines' frame chains", mem::GameDirChange | mem::ModelSlots};
 
 // The models read so far.
 struct KnownModels
@@ -127,7 +127,7 @@ struct KnownModels
         return mem::list(models);
     }
 };
-mem::Cache<KnownModels> known{"blow lines", mem::GameDirChange};
+mem::Cache<KnownModels> known{"blow lines", mem::GameDirChange | mem::ModelSlots};
 
 const aliashdr_t* headerOf(const qmodel_t* model)
 {

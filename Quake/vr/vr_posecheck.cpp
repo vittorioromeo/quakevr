@@ -15,6 +15,7 @@
 #include "Zancle/Base/IsFiniteBits.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_geom.hpp"
+#include "vr_mem_reset.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "vr_seat.hpp"
 
@@ -39,6 +40,11 @@ struct ModelRange
     glm::vec3 minExtent{0.f};
 };
 ankerl::unordered_dense::map<const qmodel_t*, ModelRange> modelRanges;
+void                                                      forgetRanges()
+{
+    modelRanges.clear();
+}
+mem::Reset posecheckModelSlotsReset{"posecheck", mem::ResetEvent::ModelSlots, mem::ResetPhase::State, &forgetRanges};
 
 [[nodiscard]] glm::vec3 poseExtent(const aliashdr_t* hdr, const trivertx_t* a, const trivertx_t* b, float blend)
 {

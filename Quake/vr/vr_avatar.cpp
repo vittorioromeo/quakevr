@@ -3193,6 +3193,11 @@ void reset()
     infos.clear();
 }
 
+namespace
+{
+qvr::mem::Reset avatarModelSlotsReset{"avatar", qvr::mem::ResetEvent::ModelSlots, qvr::mem::ResetPhase::State, &reset};
+} // namespace
+
 bool usable(qmodel_t* model)
 {
     if (const ModelInfo* known = infoOf(model))

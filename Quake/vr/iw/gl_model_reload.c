@@ -38,7 +38,7 @@ void Mod_ReloadAliasModel (qmodel_t *mod)
 	for (i = 0, m = mod_known; view && i < mod_numknown; i++, m++) // read again after it: its textures are freed now
 	{
 		hdr = m != mod && m->type == mod_alias && !m->needload ? (aliashdr_t *) Cache_Check (&m->cache) : NULL;
-		if (hdr && view->usesSkin (hdr, mod))
+		if (hdr && view->skinOwner (hdr) == mod)
 		{
 			view->releaseBuffer (m);
 			Cache_Free (&m->cache, true);

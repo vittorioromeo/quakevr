@@ -29,6 +29,7 @@
 #include "vr_engine_render.hpp"
 #include "vr_files.hpp"
 #include "vr_limbmodel.hpp"
+#include "vr_mem_reset.hpp"
 #include "vr_strings.hpp"
 #include "vr_view.hpp"
 
@@ -126,6 +127,8 @@ void forget()
     watch.changedThisCycle = false;
     watch.waiting          = false;
 }
+// (it watches by slot: listed again)
+mem::Reset modelwatchModelSlotsReset{"modelwatch", mem::ResetEvent::ModelSlots, mem::ResetPhase::State, &forget};
 
 using strings::lower;
 

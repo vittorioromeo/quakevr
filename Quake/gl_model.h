@@ -471,6 +471,8 @@ typedef struct qmodel_s
 
 	int			flags;
 	uint32_t	sortkey;
+	int			lastmap;	// QVR (modknown): the map change after which it was last asked for by name (Mod_FindName)
+	qboolean	dropped;	// QVR (modknown): going at this map change (vr/iw/gl_model_slots.c)
 	uint32_t	vrdrawprog;	// QVR (questopt5-8): the program its last opaque batch was shaded by (R_AliasSortByProgram)
 
 //
