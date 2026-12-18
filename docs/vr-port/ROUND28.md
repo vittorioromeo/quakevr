@@ -14549,3 +14549,20 @@ lamp review "No button should break".
   `s6_button`, `s6_blade`. shootlights2 (`extra`) has a new phase: a removed pillar leaves no dark lamp in the air. His
   saves were also played flat with real shots, 4 per save: the lamp he aimed at goes dark in 3 to 7 (8's was broken
   already). One pistol bullet only makes a lamp flicker.
+
+## smallpicks: three of his answers (branch agent/smallpicks, 2026-12-18)
+
+From the questions page ("Yes, 1.25 seconds", "Yes, update it", "Fine as it is now").
+
+- **A stuck blade comes back for 1.25 s** (`vr_embed_followthrough_time`, was 1 s; Debug > Tunables, "Hold: Follow-Through
+  Gives Back"): pull or step away within that of the stab and the blade comes out into the hand, later it stays in the
+  body. Only the default changed: the config is sparse, so it reaches everyone who left the setting alone. meleedisarm_test.py
+  has two more cases, `edgein` and `edgeout`: the arm runs out about 1.15 s and 1.4 s after the stick, the blade comes back
+  and stays in; the run-out's own time is checked, so a drift of the mock's play can't pass for either.
+- **v_shot.blend's "hs 1"** (the support hand's grip) stood where it was before 226a273cc7 (9.66 -0.67 -2.8964), so a save in
+  Blender wrote that back over his grip in weapons.txt. It is at weapons.txt's 10.42792 -0.797272 -2.981335 now (the grip's
+  pitch, yaw and roll are weapons.txt's alone: the empty has none). Saved by Blender 5.2.2, the version that wrote the file.
+- **Other sources with an empty that isn't where weapons.txt says** (a save there writes the old value back; not edited).
+  Grips: v_multi.blend (slot 13), v_rock2.blend (slot 6), "hs 1" both. Anchors: `wpntxt_av` in v_chainsaw.blend, v_enfrifle.blend
+  and v_gruntgun.blend, `wpnbtn_av` in v_nailpistol.blend.
+- **spectator_third** expects the main menu as it is: the preview in the bindings reminder's place, the reminder not shown.
