@@ -1380,6 +1380,11 @@ float VR_PickupObj_Enabled (Ent xItem)
 		t0 = qbi::cvar_hget (G->cvarh_vr_armor_wear) != 0.0f;
 		return t0;
 	}
+	// A map's weapon is one whatever Weapons and Keys says (VR_PickupObj_Mark).
+	if (E (xItem)->vr_pickup_obj == G->VR_ATT_DAGGER_)
+	{
+		return G->TRUE_;
+	}
 	// return cvar_hget(cvarh_vr_item_objects) != 0;
 	t0 = qbi::cvar_hget (G->cvarh_vr_item_objects) != 0.0f;
 	return t0;
@@ -1905,6 +1910,12 @@ void VR_PickupObj_Mark (Ent self, float xKind)
 	if (xKind == G->TRUE_)
 	{
 		ternary = QI (!qbi::cvar_hget (G->cvarh_vr_armor_wear));
+	}
+	// pickkey (his answer 2026-12-18: "I would like the player to have to force-grab weapons even in flatscreen"): a
+	// map's weapon always takes a hand or a force grab, so it is an object under "Touch takes them" too.
+	else if (xKind == G->VR_ATT_DAGGER_)
+	{
+		ternary = 0;
 	}
 	else
 	{
