@@ -91,6 +91,7 @@ constexpr game::StrImm the_player {64279}; // "the player"
 constexpr game::StrImm the_player_s_nail_pistol {75408}; // "the player's nail pistol"
 constexpr game::StrImm the_player_s_nailgun {75406}; // "the player's nailgun"
 constexpr game::StrImm the_player_s_super_nailgun {75407}; // "the player's super nailgun"
+constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
 constexpr game::StrImm timed_out_step_g {75437}; // "timed out (step %g)"
 constexpr game::StrImm vr_debug_box3d_1_vr_physics {75446}; // "vr_debug_box3d 1; vr_physics_list spike; vr_debug_box3d %g\n"
 constexpr game::StrImm vr_mock_hand_main_0_03 {75349}; // "vr_mock_hand main 0.03 1.69 -0.20 70 0 0\n"
@@ -702,6 +703,15 @@ void VR_NLT_BagStep ()
 	// if(vr_nlt_frames == 1)
 	if (G->vr_nlt_frames == 1.0f)
 	{
+		// (The weapons this test's own grunts dropped lie in the nails' way: a nail pushed one, it slid into the bag and
+		// turned it, and the next nail that passed the bag was counted as having pushed it. The map's own lie far off.)
+		for (Ent w = bi::find (G->world, fld::classname, qstr::thrown_weapon); w;)
+		{
+			const Ent next = bi::find (w, fld::classname, qstr::thrown_weapon);
+			if (qbi::vlen (w->origin - E (G->vr_nlt_player)->origin) < 400.0f)
+				bi::remove (w);
+			w = next;
+		}
 		// makevectors('0 1 0' * vr_nlt_player.angles_y);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (G->vr_nlt_player)->angles.y);
 		// traceline(vr_nlt_player.origin, vr_nlt_player.origin + v_forward * 160, TRUE, vr_nlt_player);
