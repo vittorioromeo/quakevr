@@ -15171,3 +15171,25 @@ old position back into the game for any weapon.
   differs in each. Exports before and after: the shipped model files byte for byte; before, each wrote its old position to
   weapons.txt, now none writes anything there.
 - **All source .blends scanned again** (149 and the 5 in models_src, 146 empties): none differs from weapons.txt.
+
+## lampverdicts3: his third review of the lamp textures (branch agent/lampverdicts3, 2026-12-18)
+
+- **The marks:** 28 more textures in `quakevr/data/geomod_textures.txt` (`Misc/quakevr/lamp_verdicts_rest2_1218.txt`, his
+  export; none was in an earlier one): 10 lights, 18 not. Five of the lights he called right (lit_ly5, mg_cwall1_9,
+  platbut1, q2_baselt_a, slip2): the engine's lamps on them are the page's, texel for texel, nothing to fix. No texture
+  outside the 28 changed: each is the only picture of its name, and no other name has the pixels of one.
+- **platbut1 is a light by its mark and still never breaks**: it is only on rogue's r1m7, on the four lift buttons
+  (func_elvtr_button *56 to *59), and no button's lamps break (shootlights6). Shot, struck and blasted there: all four
+  whole. Its mark was 0 since shootlights6; his review's 1 changes nothing in play. Of the 28, light3_3 is on a button too
+  (hip3m2 *43) and light1_4 (r1m5 *44): whole there, broken on walls.
+- **light3_3's frames** (Arcane Dimensions' ad_ac) are names of their own, not an animation: light3_3 and light3_3e3
+  lights, light3_3e1 and e2 (unlit) not. The marks don't mix (checked on ad_ac).
+- **The five "light, green wrong"**: light1_4 he has painted himself since (lamp_paint.txt), so it is done. light3_3 breaks
+  as before, only the middle of three of its five tubes, until it is painted. dlight_1 (ad_e1m1), dlight_22 (ad_swampy) and
+  light3_3e3 (ad_ac) have no lamp found, so nothing breaks yet: their tubes are 187 to 191 bright, the cut is 200. Masks for
+  these four are proposed on agent/lampverdicts3-masks, waiting for his OK.
+- **lamp_verdicts_test.py**: a "repaint" row is held to lamps on it, not to the mask he refused; one the page showed no
+  lamp on, to none until lamp_paint.txt has it (listed at the top of its output).
+- **Tests:** lamp_verdicts_test 1911/0 (4 textures not checked, as lampverdicts2 lists); shootlights 28/0, shootlights2
+  31/0; shootlights5 15/0, 9/0, 21/0, 7/0, 5/0; shootlights6 all 0 failed; `s6_button` on hip3m2 10/0 and r1m5 7/0, on r1m7
+  5/1 (the one: "the same texture on a wall broken", and no wall has platbut1); geomodtex 5/0; texstudio 44/0.
