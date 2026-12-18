@@ -2496,9 +2496,10 @@ def rules(s):
                                                              "vr_geomod_rubble_amount"]}
     want = dict({k: "rule" for k in RULES}, vr_gunangle="pref", vr_bash_sound="own", vr_geomod_rubble="own",
                 vr_geomod_rubble_amount="own")
+    # (The pages are the menus', a client's: B's report alone counts the unset ones. A dedicated server starts no client
+    # since the client/server split, 2026-12-16, and says only its count and kinds.)
     s.check("every setting on a rule page has its kind (none unset); the rules', a preference's and a sound's as written",
-            hs.get("unset") == "0" and h.get("unset") == "0" and kinds == want,
-            "unset: server %s, B %s; kinds %r" % (hs.get("unset"), h.get("unset"), kinds))
+            h.get("unset") == "0" and kinds == want, "unset: B %s; server's kinds %r" % (h.get("unset"), kinds))
 
     since = b.mark()
     b.cmd("vr_menu_press Gameplay Presets > Classic;echo mp_pressed")  # (";": the line's end is not in the label)

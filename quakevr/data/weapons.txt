@@ -595,9 +595,9 @@ weapon 1
     fgr_bias_middle "0.52"
     // Round 21: the two-handed grips as hotspots, worked out from the round-20 keys' defaults.
     hs1_type "1"
-    hs1_x "10.42792"
-    hs1_y "-0.797272"
-    hs1_z "-2.981335"
+    hs1_x "9.66"
+    hs1_y "-0.67"
+    hs1_z "-2.8964"
     hs2_type "3"
     hs2_x "-3.5"
     hs2_y "-1.7"
