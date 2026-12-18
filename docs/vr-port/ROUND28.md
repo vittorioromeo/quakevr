@@ -14973,6 +14973,27 @@ Found by testfails3. Both causes are in vr_box3d_gunbody.cpp, both about a livin
 - **Not this branch's:** vr_agrunt_test 248 gives 15 to 26 of 26 on next at seeds 1 to 4, another result at the same seed from
   run to run; 259's "kept down 40 s" fails alone on next too (NEXT_FAILS).
 
+## fr_blows: agrunt 47 and 84 were out of date, the enemies' blows are right (branch agent/fr_blows, 2026-12-18)
+
+Tests only; the game is unchanged.
+
+- **agrunt 47, "super axe" and "AD shadow axe", 0 hits.** An enemy with either axe still hurts you: 3 blows, 22 each, 11
+  after the armed scale, alone or with no craters. The test fights 36 enemies one after another on the same floor, you held
+  in place. Since 1f8c01f241 (12-13, the destructible world on by default) the launcher cases before them carve that
+  floor, and the super axe's enemy stood in the crater, 58 units under you, for its 15 s (the shadow axe's was not
+  measured; no craters cure it the same). 5fd702fdf6, the last pass, had `vr_geomod` 0. The test now runs with
+  `vr_geomod_explosions` 0 and puts it back after (`VR_AG_BlastCarveTestsBegin`, as deathgun's and altammo's).
+- **A second fault of the same test, seen with the craters off:** a grenade fired by the grenade launcher's enemy went off
+  beside the next one (AD plasma rifle) and gibbed it before its first shot. Each case now clears the last one's shots.
+- **agrunt 84, the shove 0.91 s long.** Meant: 8360548338 (12-12) made his tuned unarmed multipliers the defaults (wind-up
+  1 to 2.35, follow-through and recovery 1 to 1.15). On Normal the shove's phases went from 0.56 to 0.84 s and its push
+  lands at 0.54 s, not 0.30; it ends at its next think (every 0.1 s), so 0.91. The test asked for 0.4 to 0.68 s. It now
+  asks for the phases' own length, and at most one think and a frame more: a narrower window (0.12 s, was 0.28) that
+  follows the multipliers and the difficulty.
+- **Tests:** agrunt 47 110/0 at seeds 1 and 2, its cases 11 to 20 30/0 and 21 to 29 27/0 (both failed before), and
+  `vr_geomod_explosions` is 1 again after each; agrunt 84 20/0 on Normal (0.91 s for 0.842) and on Nightmare (0.71 s for
+  0.660). Batched together: 47, 84, 19 and 79 pass; 203 79/2, as on 12-13.
+
 ## fr_foes: explosive grunts' red clothes after a settings reset; the exposed-player aim test (branch agent/fr_foes, 2026-12-18)
 
 Two failures of the 2026-12-18 full run (next e7201b0b43), and two that are older.
