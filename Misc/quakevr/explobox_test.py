@@ -5,6 +5,8 @@
         into one, and blown up by nails (vr_physics_fire 1: one box fewer, its blast where it lies now).
   ad    Arcane Dimensions' model box (misc_explobox under AD's rules: ad_misc_explobox) on vrtesthall: a prop, slid
         (vr_physics_fling), blown up by nails.
+  hurt  vrragtriggers' box beside the player (flat play, no god): blown up by his axe, his dagger and by nails it takes the
+        same health off him every way, and kills at 100 health (ROUND28 "cratefeel").
 
 Needs the rerelease's dopa/pak0.pak (Steam's folder; the case is skipped without it). Verdict: `explobox: N passed, M failed`.
 """
@@ -17,7 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from qvrtest import Tally, run_sh, grip  # noqa: E402
 
 AGENT = sys.argv[1] if len(sys.argv) > 1 else "dagger"
-CASES = sys.argv[2:] or ["e5m1", "ad"]
+CASES = sys.argv[2:] or ["e5m1", "ad", "hurt"]
 STEAM = "C:/Program Files (x86)/Steam/steamapps/common/Quake"
 T = Tally("explobox")
 LIST = re.compile(r"^\s+(\d+) (\S+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) angles .* \((\w+)\)", re.M)
@@ -146,6 +148,29 @@ def case_ad():
     T.check(not [1 for n, c, o, k in b[2] if n == n0 and c == "misc_explobox"], "ad: nails blow it up")
 
 
+def case_hurt():
+    # He stands beside the box at 816 -584 (its corner 800 -600), looking at it: explosionbug0's place. 500 health, so
+    # what the blast takes shows; then 100: it kills.
+    ways = [("the axe", ["impulse 152", "wait40", "+attack", "wait12", "-attack"]),
+            ("the dagger", ["impulse 163", "wait40"] + ["+attack", "wait12", "-attack", "wait40"] * 3),
+            ("nails", ["vr_physics_fire 1 816 -584 32", "wait12"] * 3)]
+    cmds = []
+    for name, blow in ways:
+        cmds += ["map vrragtriggers", "wait60", "notarget", "setpos 803 -624 24 11 68 0", "wait20", "give h 500", "wait5"]
+        cmds += blow + ["wait60", "echo HURT " + name, "edict 1"]
+    cmds += ["map vrragtriggers", "wait60", "notarget", "setpos 803 -624 24 11 68 0", "wait20"] + ways[0][1]
+    cmds += ["wait60", "echo HURT dead", "edict 1"]
+    out = run_sh(AGENT, ["-ExtraArgs", "-flatscreenmode", "-Filter", "^HURT|^health |explobox", "-QuitOn", "explobox: run over",
+                         "-Timeout", "240", "-Script", ";".join(["developer 1"] + cmds) + ";echo explobox: run over;wait5;toggleconsole;quit"])
+    left = {m.group(1).strip(): float(m.group(2)) for m in re.finditer(r"^HURT (.*)\n(?:.*\n)*?health +(-?[\d.]+)", out, re.M)}
+    blown = out.count("explobox: blows up at '816")
+    T.check(blown == 4, "hurt: the box beside him blown up every time (%d of 4)" % blown)
+    lost = [500 - left.get(name, 500) for name, _ in ways]
+    T.check(min(lost) > 60, "hurt: the blast takes his health, by %s" % ", ".join("%s %g" % (w[0], l) for w, l in zip(ways, lost)))
+    T.check(max(lost) - min(lost) <= 12, "hurt: as much whichever way it was set off")
+    T.check(left.get("dead", 100) <= 0, "hurt: it kills him at 100 health (%s left)" % left.get("dead"))
+
+
 for case in CASES:
-    {"e5m1": case_e5m1, "ad": case_ad}[case]()
+    {"e5m1": case_e5m1, "ad": case_ad, "hurt": case_hurt}[case]()
 sys.exit(T.verdict())

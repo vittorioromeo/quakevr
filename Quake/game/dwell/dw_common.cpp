@@ -10,6 +10,7 @@
 #include "gview/dwell/dw_common.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr_radiuslist.h"
 
 namespace
 {
@@ -445,7 +446,8 @@ void DW_Blast (Ent inflictor, Ent attacker, float dmg, float radius)
 	float d, f, take, t0;
 	int e;
 	// entity e = findradius(inflictor.origin, radius);
-	e = bi::findradius (E (inflictor)->origin, radius).ofs ();
+	RadiusList victims (E (inflictor)->origin, radius); // (listed first: a victim's own blast links .chain anew)
+	e = victims.next ();
 	// while(e)
 	for (;;)
 	{
@@ -480,7 +482,7 @@ void DW_Blast (Ent inflictor, Ent attacker, float dmg, float radius)
 			}
 			// e = e.chain;
 		}
-		e = E (e)->chain.ofs ();
+		e = victims.next ();
 	}
 	// }
 	// };

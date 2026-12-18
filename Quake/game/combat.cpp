@@ -38,6 +38,7 @@
 #include "vr_dynamite.h"
 #include "game_consts.h"
 #include "vr_dmgflags.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -8163,7 +8164,8 @@ void T_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ignore)
 	// vr_hl_blast_depth = vr_hl_blast_depth + 1;
 	G->vr_hl_blast_depth = G->vr_hl_blast_depth + 1.0f;
 	// head = findradius(inflictor.origin, damage+40);
-	head = bi::findradius (E (inflictor)->origin, damage + 40.0f).ofs ();
+	RadiusList victims (E (inflictor)->origin, damage + 40.0f); // (listed first: a victim's own blast links .chain anew)
+	head = victims.next ();
 	// while(head)
 	for (;;)
 	{
@@ -8235,7 +8237,7 @@ void T_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ignore)
 				}
 			}
 		}
-		head = E (head)->chain.ofs ();
+		head = victims.next ();
 	}
 	// }
 	G->IsExplosionDamage = 0.0f; // (sysaudit: the blast over, nothing after it counts as one)
