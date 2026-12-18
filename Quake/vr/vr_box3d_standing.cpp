@@ -307,7 +307,8 @@ namespace
 // body and can't be pushed out of it (jammed against the doorway's frame): each step deeper into it is stopped
 // (VR_PropLetsOut) with no bump, as the whole move is in it (SV_FlyMove: allsolid); uncounted, he stood there for good
 // (doorway: e1m1, sv_random_seed 7). And one he creeps up or along by fits: no frame's pace alone tells (a jerk at
-// 0.9 m/s started the count again, 4 s long, at 0.4 m/s in all: seed 12), so his way over the whole time counts too.
+// 0.9 m/s started the count again, 4 s long, at 0.4 m/s in all: seed 12), so his way over a longer time counts too
+// (creepLook: a push starts as slowly, and over 0.35 s alone he passed the piece he had begun to shove: flat, seed 2).
 // Both only while he walks (his stick or keys): a piece leaning on him as he stands there is no walk held up.
 // (Measured 2026-12-13, e1m1's first door blown
 // and a remote player walking into its doorway: on origin/next he stood there for good, 3 runs of 3; with the pieces
@@ -336,10 +337,11 @@ void noteHeldUp(float dt)
             world->heldUp[static_cast<za::SizeT>(b.player)].bumped = true;
         }
     }
-    constexpr double bumpGap = 0.1;   // s: stopped at one this lately, he is still at it (his moves and the
-                                      // world's steps don't come one for one)
-    constexpr double lookMost = 0.25; // s: a longer time since the last look is a clock that jumped (a load)
-    const double     now      = qcvm->time;
+    constexpr double bumpGap = 0.1;    // s: stopped at one this lately, he is still at it (his moves and the
+                                       // world's steps don't come one for one)
+    constexpr float  creepLook = 3.f;  // times vr_box3d_giveway_after: his way is judged over so long (about a second)
+    constexpr double lookMost  = 0.25; // s: a longer time since the last look is a clock that jumped (a load)
+    const double     now       = qcvm->time;
     for (int i = 1; i <= svs.maxclients && i < qcvm->num_edicts; i++)
     {
         World::HeldUp& h = world->heldUp[static_cast<za::SizeT>(i)];
@@ -380,7 +382,7 @@ void noteHeldUp(float dt)
         h.window  = h.walks ? h.window + static_cast<float>(span) : 0.f;
         h.from    = h.walks ? h.from : at;
         bool slow = h.held >= after;
-        if (h.window >= after)
+        if (h.window >= after * creepLook)
         {
             const float way = glm::length(glm::vec2{at.x - h.from.x, at.y - h.from.y}) / world->m2u; // m
             slow            = slow || way < vr_box3d_giveway_speed.value * h.window;

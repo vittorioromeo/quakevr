@@ -15323,7 +15323,8 @@ vr_box3d_standing.cpp: let by for 0.75 s after 0.35 s slower than 0.6 m/s). Two 
   never heard of it, and he stood there for good. He saw the panels across the opening; pushing on never helped. Such a
   stopped step counts now (`HeldUp::heldIn`).
 - **Creeping.** Seed 12, VR, after the touch steps: he crept up a leaning panel at 0.4 m/s for 4 s. One frame over 0.6 m/s
-  started the count again. His way over the whole 0.35 s counts too now (`window`, `from`).
+  started the count again. His way over about a second counts too now (`window`, `from`, `creepLook`). Not over the same
+  0.35 s: a push starts as slowly, and he passed the 9 kg piece he had begun to shove (flat, seed 2: 1 unit, not 67).
 - Both only while his stick or keys move him: without that, a piece leaning on a player who stood still was soon passed by
   him (the test's `letby`, 5 seeds of 12).
 - `vr_debug_box3d 2` prints his place, pace and count at each frame he is at such pieces.
@@ -15338,7 +15339,10 @@ its end (the patch: agcost, scratch/dw_reach_over_the_heap.patch):
 - aimed anew from 24 units off, once the piece lies still: 4 of 12. A light piece rolls 4 to 5 units under the fist;
 - and following the piece until the fist touches it, the straight way wherever it is clear: 3 of 12.
 
-**Tests.** @TESTS@
+**Tests.** geomoddoors_test on the merged tree: seeds 1, 4, 9, 10 and 11 49/0, 7 48/0 (it has no extra walk); 2, 5, 6 and 8
+48/1, 3 47/2, 12 45/4: all of these a piece the mock hand missed. Every walk through the doorway passes at all twelve, flat and
+VR. Seed 12's creeping walk, with the pieces as the second reach threw them: 77 units past the doorway (23 short of it
+before). mp_geomoddoors 27/0, telecarve 9/0, vrdestruct 54/0.
 
 mp_geomoddoors_ad (5/1, "B never put at") is next's: it passes on 5e9619d4a9 (15/0) and fails the same way on 278745e131
 and ca12a48c8b. NEXT_FAILS has the row; the cause was not looked for.
