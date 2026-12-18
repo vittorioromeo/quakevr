@@ -1,0 +1,9 @@
+# holster_kick: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". crouchtut (ROUND28): a kick
+# (the right stick's click, RTHUMB vr_kick) with the hand by a magnetic holster binds nothing unless the hand holds a
+# gun and is still. Test: Misc/quakevr/crouch_test.sh (vr_crouch_toggle_test holster).
+title Magnetic holsters: a kick by your hip kicks; holding a gun still there, the click binds it
+map vrfiringrange
+god
+notarget
+give "Shotgun" main
+hint Empty right hand by your right hip, click the right stick: you kick, the holster binds nothing. Take the shotgun to a holster, hold it still and click the right stick: it binds (as the left stick's click always does); click again to unbind. Swing it through a holster while clicking: you kick.
