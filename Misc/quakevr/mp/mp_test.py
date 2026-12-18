@@ -9786,8 +9786,11 @@ def flatparry(s):
                         dmg is not None and dmg > 0 and not lines, "damage %s; parries: %s" % (dmg, lines))
             a.cmd("vr_mock_play")
     a.cmd("vr_mock_button main grip 0")
-    b.cmd("impulse 150; impulse 170")
-    weapon_until(s, srv, eb, 0)
+    b.cmd("impulse 170")  # (his off hand, then the main: two impulses in one server frame, only the last one counts)
+    server_time_past(srv, server_time(srv) + 0.25)
+    b.cmd("impulse 150")
+    has = weapon_until(s, srv, eb, 0)[-1]
+    s.check("flat B's hands are empty for the jab (the server's report)", has == 0, "weapon %s" % has)
     face_off(s, srv, b, a, eb, ea)
     guard_up(s, srv, a, ea)
     got = None

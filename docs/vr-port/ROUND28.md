@@ -14273,9 +14273,10 @@ the weapon might sometimes count as a parry because of its direction. Leave VR b
   (`vr_dirparry_window`, `_stroke`), in which the key may still go down; bashes, batting a projectile back with a swing
   (`VR_Deflect`: it never went through the parry) and the motion log.
 - **Tests**: `flatnoparry_test.sh` (new; eleven holds against a knight, an ogre, a sword grunt and a hell knight, just held
-  and after swings): 24/0, 652 blows with the key up and none parried, the key held 15 of 15 parried, let go 46 of 46
-  landed; next's code 20/4 (13 parried with the key up, 6 more after letting go). `mp_flatparry` (new; a headset and a flat
-  player on one server): 15/0. flatparry 43/0, flatparry2 64/0, flatfists 21/0, mp_melee 37/0 (its first run, on a loaded
+  and after swings): 24/0. 653 landed blows logged with the key up, none parried; 30 of them met the held weapon (one
+  with a full score) and none was cut, vr_dirparry_partial 1. The key held: all 12 parried; let go: all 40 landed. An
+  earlier form of the test on next's code: 20/4 (13 parried with the key up, 6 more after letting go). `mp_flatparry` (new; a headset and a flat
+  player on one server): 16/0. flatparry 43/0, flatparry2 64/0, flatfists 21/0, mp_melee 37/0 (its first run, on a loaded
   machine, missed the 30 ms jitter check, 37/1). The headset's, the same counts on next's code built in the same tree:
   vr_agrunt_test 35, 60, 96, 98, 212, 213 and 216 pass, 78 33/15 with every line the same, 238 7/1, vr_pd_test 1 13/0,
   2 6/2, 3 10/0 (78, 238 and vr_pd_test 2 fail on next: NEXT_FAILS); parryinterrupt 9/0 and parry_pose pass (not run on
