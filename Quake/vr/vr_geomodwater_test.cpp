@@ -79,8 +79,9 @@ struct TestState
     int        boxes  = 0;
     int        builds = 0; // the floods worked out before the blast (settle waits for another)
     float      health = 0.f;
-    int        carves = 0, quiet = 0, quietBuilds = 0; // (geoflood, `carve`/`wet`) carves made; frames with nothing new
-    double     probe      = 0.0;                       // (fluidprop, `poolcheck level ... keep`)
+    int        carves = 0, quiet = 0, quietBuilds = 0,
+               fallsMost  = 0;   // (geoflood, `carve`/`wet`) carves made; frames with nothing new
+    double     probe      = 0.0; // (fluidprop, `poolcheck level ... keep`)
     double     watchFirst = 0.0, watchLo = 0.0, watchHi = 0.0; // (fluidprop, `watch`) the surface seen
     int        reactions = 0, obsidian = 0; // (fluidreact, `look`/`react`) the reactions, obsidian before the blast
     // (questbugs, `busy <seconds>`) every worker of the pool kept busy that long (the Quest's ad_tears after a blast)
@@ -912,20 +913,23 @@ QVR_DEBUG_CMD void test_f()
             s.steamBursts,
             s.steamMaxFrame,
             s.splashes);
-        Con_Printf(
-            "geomodwater: react last: basins lava %d cool %d, touching %d, sources %d lava %d cool, contacts %d "
-            "(< 0: in the open), set %d; both %d, lava's %d, cool's %d\n",
-            s.react[0],
-            s.react[1],
-            s.react[2],
-            s.react[3] / 100000,
-            s.react[3] % 100000,
-            s.react[4],
-            s.react[5],
-            s.react[6],
-            s.react[7],
-            s.react[8]);
-        Con_Printf("geomodwater: react basins %s\n", s.reactWhy);
+        if (s.reactWhy[0]) // (`vr_geomod_water trace 1`)
+        {
+            Con_Printf(
+                "geomodwater: react last: basins lava %d cool %d, touching %d, sources %d lava %d cool, contacts %d "
+                "(< 0: in the open), set %d; both %d, lava's %d, cool's %d\n",
+                s.react[0],
+                s.react[1],
+                s.react[2],
+                s.react[3] / 100000,
+                s.react[3] % 100000,
+                s.react[4],
+                s.react[5],
+                s.react[6],
+                s.react[7],
+                s.react[8]);
+            Con_Printf("geomodwater: react basins %s\n", s.reactWhy);
+        }
         if (k.overrun > 0)
         {
             Con_Printf("geomodwater: react overrun first at (%.0f %.0f %.0f)%s%s\n",
@@ -1027,11 +1031,14 @@ QVR_DEBUG_CMD void test_f()
     else if (!strcmp(phase, "pools"))
     {
         // (fluidprop) `pools [now]`: once the floods are worked out and settled (40 frames with nothing new; `now`: at
-        // once), the flooded cells by liquid and height (poolStats), the total kept for `poolcheck`.
+        // once), the flooded cells by liquid and height (poolStats), the total kept for `poolcheck`, and the most
+        // waterfalls seen meanwhile for `poolcheck cascades` (a pool's fall drawn as a flow counts).
         const bool  at = Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "now");
         const Stats s  = stats();
         ts.quiet       = s.builds == ts.quietBuilds && s.rising == 0 && blastcarve::pending() == 0 ? ts.quiet + 1 : 0;
         ts.quietBuilds = s.builds;
+        const FlowReport falls = flowReport();
+        ts.fallsMost           = za::max(ts.frames == 0 ? 0 : ts.fallsMost, falls.flows + falls.falls);
         if (!at && waitFor(s.builds > ts.builds && ts.quiet >= 40, 900, phase))
         {
             return;
@@ -1076,7 +1083,7 @@ QVR_DEBUG_CMD void test_f()
     else if (!strcmp(phase, "poolcheck") && Cmd_Argc() > 3)
     {
         // (fluidprop) once settled (`pools` first): `poolcheck volume <v> <tol>` the floods' liquid that much;
-        // `wet|dry x y z` a point liquid or not; `cascades <most>` the waterfalls showing; `cells <least> <most>`;
+        // `wet|dry x y z` a point liquid or not; `cascades <least> <most>` the waterfalls seen during `pools`; `cells <least> <most>`;
         // `level x y z0 z1 keep|below|above|same`: the surface over the column kept, or lower/higher/the same as kept.
         const PoolStats ps   = poolStats();
         const char*     what = Cmd_Argv(2);
@@ -1094,9 +1101,9 @@ QVR_DEBUG_CMD void test_f()
         }
         else if (!strcmp(what, "cascades") && Cmd_Argc() > 4)
         {
-            t.check(ps.cascades >= atoi(Cmd_Argv(3)) && ps.cascades <= atoi(Cmd_Argv(4)),
+            t.check(ts.fallsMost >= atoi(Cmd_Argv(3)) && ts.fallsMost <= atoi(Cmd_Argv(4)),
                     name,
-                    va("%d waterfalls showing, %s..%s wanted", ps.cascades, Cmd_Argv(3), Cmd_Argv(4)));
+                    va("%d waterfalls seen, %s..%s wanted", ts.fallsMost, Cmd_Argv(3), Cmd_Argv(4)));
         }
         else if (!strcmp(what, "cells") && Cmd_Argc() > 4)
         {

@@ -659,7 +659,7 @@ Result boxTrace(const Brushes&   b,
     s.halfspace = halfspace;
     s.turn      = turn;
     s.over      = over;
-    s.oldSweep  = oldSweep || (over && over->asks.oldSweep.loadRelaxed());
+    s.oldSweep  = oldSweep;
     if (head >= 0)
     {
         if (start == end && !halfspace)

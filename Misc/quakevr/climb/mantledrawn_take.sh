@@ -1,7 +1,7 @@
 #!/bin/bash
 # mantledrawn_take.sh <agent> <take.csv> <drawn mode> [extra console commands]: one of his voice notes' instant replays
-# (quakevr/notes/vrmantle_*_replay.csv) played on map vrmantle with vr_climb_debug_drawn <mode> (1: the hands as they
-# are, 3: as before vrfeel2), as ROUND28 "vrfeel s1" replays a note's take: the player put at the take's first place,
+# (quakevr/notes/vrmantle_*_replay.csv) played on map vrmantle with vr_climb_debug_drawn <mode> (1: a line a climb,
+# 2: a line a frame too), as ROUND28 "vrfeel s1" replays a note's take: the player put at the take's first place,
 # his world scale, height and floor, the mock's head at his, then vr_motion_play ... noplace. Prints the climb's lines
 # and the "climbdrawn:" lines (mantledrawn_test.sh's take cases sum them up).
 AGENT=${1:?agent}

@@ -1874,11 +1874,11 @@ void walkTestFrame(edict_t* ent)
 
 namespace
 {
-// vr_hull_carved [check [n] | walkall <0|1> | time <0|1> | oldsweep <0|1> | verify <0|1> | verdict]: the carved world's
+// vr_hull_carved [check [n] | walkall <0|1> | time <0|1> | verify <0|1> | verdict]: the carved world's
 // pieces by place (carvedidx). Alone: the pieces, their trees, and the game's own asks of them since it last printed
 // (counted after `time 1`: their time, the carved brushes a sweep met and the pieces it clipped). check: n random
 // points, boxes and sweeps round the carved boxes and at the pieces' edges, each asked through the trees and by walking
-// every piece as before the trees and carvedtrace (`walkall 1`, `oldsweep 1` keep the game doing so, for timings): the
+// every piece as before the trees and carvedtrace (`walkall 1` keeps the game doing so, for timings): the
 // answers compared bit for bit, the two ways timed in turn. Ends on "carvedidx_test: N passed, M failed". verify 1:
 // every carved sweep the game asks is asked the old way too (carvedtrace) and the two compared; `vr_hull_carved
 // verdict` prints the count and ends on "carvedtrace_verify: N passed, M failed".
@@ -1890,13 +1890,6 @@ void carved_f()
         carved.asks.walkAll.storeRelaxed(Q_atoi(Cmd_Argv(2)) != 0);
         Con_Printf("vr_hull_carved: %s\n",
                    carved.asks.walkAll.loadRelaxed() ? "every piece walked" : "the trees' pieces walked");
-        return;
-    }
-    if (Cmd_Argc() > 2 && !ZA_STRCMP(sub, "oldsweep"))
-    {
-        carved.asks.oldSweep.storeRelaxed(Q_atoi(Cmd_Argv(2)) != 0);
-        Con_Printf("vr_hull_carved: %s\n",
-                   carved.asks.oldSweep.loadRelaxed() ? "sweeps as before carvedtrace" : "sweeps meet pieces once, by line");
         return;
     }
     if (Cmd_Argc() > 2 && !ZA_STRCMP(sub, "verify"))
@@ -1966,10 +1959,9 @@ void carved_f()
                    nt,
                    tn * 1e-3 / za::max(nt, 1.0),
                    tn * 1e-6);
-        Con_Printf("vr_hull_carved sweeps: %.2f carved brushes met, %.2f pieces clipped a trace%s\n",
+        Con_Printf("vr_hull_carved sweeps: %.2f carved brushes met, %.2f pieces clipped a trace\n",
                    static_cast<double>(carved.asks.visits.loadRelaxed()) / za::max(nt, 1.0),
-                   static_cast<double>(carved.asks.pieceClips.loadRelaxed()) / za::max(nt, 1.0),
-                   carved.asks.oldSweep.loadRelaxed() ? " (oldsweep 1)" : "");
+                   static_cast<double>(carved.asks.pieceClips.loadRelaxed()) / za::max(nt, 1.0));
         resetAsks();
     }
     if (carved.asks.verify.loadRelaxed())
@@ -2040,9 +2032,7 @@ void carved_f()
                                      {glm::vec3{-32.f, -32.f, -24.f}, glm::vec3{32.f, 32.f, 64.f}}};
     const char* const names[4]    = {"points' contents", "boxes at rest", "short sweeps", "long sweeps"};
     const bool        walked      = carved.asks.walkAll.loadRelaxed();
-    const bool        oldSweep    = carved.asks.oldSweep.loadRelaxed();
-    carved.asks.oldSweep.storeRelaxed(false); // (the check asks both ways itself)
-    const bool timed = carved.asks.on.loadRelaxed();
+    const bool        timed       = carved.asks.on.loadRelaxed();
     carved.asks.on.storeRelaxed(false); // (the check's own asks are not the game's)
     za::Vector<Ask>    asks(static_cast<za::SizeT>(n));
     za::Vector<Answer> answers[2];
@@ -2143,7 +2133,6 @@ void carved_f()
             tests[1] / n);
     }
     carved.asks.walkAll.storeRelaxed(walked);
-    carved.asks.oldSweep.storeRelaxed(oldSweep);
     carved.asks.on.storeRelaxed(timed);
     testkit::verdict("carvedidx_test", passed, failed);
 }

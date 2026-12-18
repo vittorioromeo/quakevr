@@ -4,8 +4,8 @@
 # the entirety of the shotgun is inside the wall"). Map vrmantle; the plays mantledrawn_plays.py's and
 # vrmantle_plays.py's; the numbers vr_climb_debug_drawn's "climbdrawn:" lines (vr_climbdrawn.cpp: how deep the drawn
 # fist, the weapon and the forearm were in the level from the hold to 0.75 s past the climb, the drawn hand's largest
-# step in a frame against its controller, when it was back at its own place). Each case runs twice: the hands as
-# before (vr_climb_debug_drawn 3) for the "before" number, then as they are. Cases:
+# step in a frame against its controller, when it was back at its own place). (Until reviewrest each case also ran
+# with the hands as before vrfeel2, for a "before" number: ROUND28 "vrfeel2" has those.) Cases:
 #   hang_<wid>   his note's case with weapon <wid> (2 axe, 4 shotgun, 5 super shotgun, 6 nailgun, 8, 10 rocket
 #                launcher, 13 sword): pushed down on the 48 block's top 16 units in from its lip, hanging from it, the
 #                wrist turned 35 degrees down, then pushed on into the mantle
@@ -23,8 +23,7 @@
 #                (the takes' checks: "settled" as the plays' depth; "landing", a hold's first 5 frames, reported;
 #                mantledrawn_frames.py, mantledrawn_take.sh, mantledrawn_cut.py)
 # Checks, the hands as they are: the weapon, the fist and the forearm at most MOST_CM deep (2; a hold's first 5 frames, its landing, apart and reported), the drawn hand's
-# largest step STEP units (3.5), back at its own place within 0.5 s of the climb's end; and the same mantle as before
-# (the same "mantled onto" line: the function untouched).
+# largest step STEP units (3.5), back at its own place within 0.5 s of the climb's end; and a mantle.
 # Prints "mantledrawn: PASS|FAIL ..." per check and "mantledrawn: N passed, M failed"; each game ends on VM_DONE.
 AGENT=${1:?agent}
 shift
@@ -39,7 +38,7 @@ MOST_CM=${MOST_CM:-2}
 STEP=${STEP:-3.5}
 ALL="hang_2 hang_4 hang_5 hang_6 hang_8 hang_10 hang_13 push_5 push_13 both fists grip waist fire take2 take1"
 NOTES=${NOTES:-C:/OHWorkspace/quakevr-iw/quakevr/notes}
-# take <name> <file> <t0> <t1> <dx>: the cut replayed with the hands as before and as they are, each run's takestats
+# take <name> <file> <t0> <t1> <dx>: the cut replayed, the run's takestats
 take() {
   local src=$NOTES/$2
   if [ ! -f "$src" ]; then
@@ -47,17 +46,13 @@ take() {
     return
   fi
   python "$HERE/mantledrawn_cut.py" "$src" "$3" "$4" "$D/$1.csv" >/dev/null
-  DX=$5 bash "$HERE/mantledrawn_take.sh" "$AGENT" "$D/$1.csv" 4 >"$D/$1_before.txt" 2>&1
   DX=$5 bash "$HERE/mantledrawn_take.sh" "$AGENT" "$D/$1.csv" 2 >"$D/$1_after.txt" 2>&1
-  local b a
-  b=$(python "$HERE/mantledrawn_frames.py" "$D/$1_before.txt")
+  local a
   a=$(python "$HERE/mantledrawn_frames.py" "$D/$1_after.txt")
   f() { echo "$1" | sed -n "s/.* $2 \([-0-9.]*\).*/\1/p"; }
   check $([ "$(f "$a" holds)" -ge 1 ] && echo 1 || echo 0) "$1: his take replayed: $(f "$a" holds) holds"
-  check $(le "$(f "$a" settled)" "$MOST_CM") "$1: the hand, weapon and forearm at most $MOST_CM cm in the level once settled: $(f "$a" settled) cm (before $(f "$b" settled)); landing (a hold's first 5 frames) $(f "$a" landing) cm (before $(f "$b" landing))"
-  check $(le "$(f "$a" step)" "$STEP") "$1: no pop: the largest step in a frame $(f "$a" step) units (before $(f "$b" step))"
-  check $([ "$(grep -c "pushes at\|mantled onto" "$D/$1_after.txt")" = "$(grep -c "pushes at\|mantled onto" "$D/$1_before.txt")" ] && echo 1 || echo 0) \
-    "$1: the same holds and mantles as before ($(grep -c "pushes at" "$D/$1_after.txt") holds, $(grep -c "mantled onto" "$D/$1_after.txt") mantles)"
+  check $(le "$(f "$a" settled)" "$MOST_CM") "$1: the hand, weapon and forearm at most $MOST_CM cm in the level once settled: $(f "$a" settled) cm; landing (a hold's first 5 frames) $(f "$a" landing) cm"
+  check $(le "$(f "$a" step)" "$STEP") "$1: no pop: the largest step in a frame $(f "$a" step) units"
 }
 CASES=${*:-$ALL}
 QT_NAME=mantledrawn
@@ -65,8 +60,8 @@ source "$HERE/../qvrtest.sh"
 PRE="wait15; god; notarget; vr_climb_debug 1; vr_weapon_grip_mode 0; vr_water_jump 0; vr_climb_push 1; vr_climb_push_weapons 1; vr_climb_push_water 0; vr_climb_push_strict 1"
 AT48="setpos 48 -18 24 0 90 0; noclip; wait40"
 gun() { echo "+grabmain; wait2; vr_test_give_wid $1; impulse 149; wait10"; }
-run() { # run <drawn mode> <script>
-  bash "$KIT/run.sh" "$AGENT" -Script "map vrmantle; $PRE; vr_climb_debug_drawn $1; $2" -QuitOn VM_DONE -Timeout 240 -Filter "climb:|climbdrawn:|mdfire:|VM_DONE" 2>&1 |
+run() { # run <script>
+  bash "$KIT/run.sh" "$AGENT" -Script "map vrmantle; $PRE; vr_climb_debug_drawn 1; $1" -QuitOn VM_DONE -Timeout 240 -Filter "climb:|climbdrawn:|mdfire:|VM_DONE" 2>&1 |
     grep -a "climb:\|climbdrawn:\|mdfire:\|VM_DONE" | grep -v "grunt\|hold search\|eases onto" | tr -d '\r'
 }
 # worst <log> <field>: the largest of a "climbdrawn:" field over the log's lines (fist, gun, arm: cm; step: units; back: s)
@@ -74,33 +69,30 @@ worst() { echo "$1" | grep "^climbdrawn:" | sed -n "s/.* $2 \([-0-9.]*\).*/\1/p"
 least() { echo "$1" | grep "^climbdrawn:" | sed -n "s/.* $2 \([-0-9.]*\).*/\1/p" | sort -g | head -1; }
 mantle_of() { echo "$1" | grep "mantled onto" | head -1; }
 le() { awk -v a="$1" -v b="$2" 'BEGIN { exit !(a != "" && a + 0 <= b + 0) }' && echo 1 || echo 0; }
-judge() { # judge <case> <before log> <after log> <what>
-  local c=$1 b=$2 a=$3
+judge() { # judge <case> <log> <what>
+  local c=$1 a=$2
   local n
   n=$(echo "$a" | grep -c "^climbdrawn:")
-  check $([ "$n" -ge 1 ] && echo 1 || echo 0) "$c: $4: a hand held and was measured ($n lines)"
-  check $(le "$(worst "$a" gun)" "$MOST_CM") "$c: the weapon at most $MOST_CM cm in the level: $(worst "$a" gun) cm (before $(worst "$b" gun)); landing $(worst "$a" landing) cm (before $(worst "$b" landing))"
+  check $([ "$n" -ge 1 ] && echo 1 || echo 0) "$c: $3: a hand held and was measured ($n lines)"
+  check $(le "$(worst "$a" gun)" "$MOST_CM") "$c: the weapon at most $MOST_CM cm in the level: $(worst "$a" gun) cm; landing $(worst "$a" landing) cm"
   # (grip: a gripping hand's fingers are drawn closed round the lip, in its corner: the grip's own look, 4 cm)
-  check $(le "$(worst "$a" fist)" "$([ "$c" = grip ] && echo 4.5 || echo "$MOST_CM")") "$c: the drawn fist: $(worst "$a" fist) cm (before $(worst "$b" fist))"
-  check $(le "$(worst "$a" arm)" "$MOST_CM") "$c: the forearm: $(worst "$a" arm) cm (before $(worst "$b" arm))"
-  check $(le "$(worst "$a" step)" "$STEP") "$c: no pop: the drawn hand's largest step in a frame $(worst "$a" step) units (before $(worst "$b" step))"
+  check $(le "$(worst "$a" fist)" "$([ "$c" = grip ] && echo 4.5 || echo "$MOST_CM")") "$c: the drawn fist: $(worst "$a" fist) cm"
+  check $(le "$(worst "$a" arm)" "$MOST_CM") "$c: the forearm: $(worst "$a" arm) cm"
+  check $(le "$(worst "$a" step)" "$STEP") "$c: no pop: the drawn hand's largest step in a frame $(worst "$a" step) units"
   check $(awk -v lo="$(least "$a" back)" -v hi="$(worst "$a" back)" 'BEGIN { exit !(lo != "" && lo + 0 >= 0 && hi + 0 <= 0.5) }' && echo 1 || echo 0) \
-    "$c: no sticking: back at its own place $(worst "$a" back) s after the climb (before $(worst "$b" back))"
-  check $([ "$(mantle_of "$a")" = "$(mantle_of "$b")" ] && echo 1 || echo 0) "$c: the climb itself the same as before ($(mantle_of "$a" | cut -c1-60))"
+    "$c: no sticking: back at its own place $(worst "$a" back) s after the climb"
+  check $([ -n "$(mantle_of "$a")" ] && echo 1 || echo 0) "$c: the climb ends in a mantle ($(mantle_of "$a" | cut -c1-60))"
 }
-# fire: hang_fire.txt's shots with the hands as before (4) and as they are (2); impulse 154's shotgun, held without the grip
+# fire: hang_fire.txt's shots; impulse 154's shotgun, held without the grip
 fire() {
   local s="vr_weapon_grip_mode 1; developer 1; vr_debug_shots 1; impulse 9; wait2; impulse 154; wait10; $AT48; vr_mock_play $D/hang_fire.txt"
-  local m
-  for m in 4 2; do
-    bash "$KIT/run.sh" "$AGENT" -Script "map vrmantle; $PRE; vr_climb_debug_drawn $m; $s" -QuitOn VM_DONE -Timeout 240 -Filter "shot: from|climb:|VM_DONE" 2>&1 |
-      tr -d '\r' >"$D/fire_$m.txt"
-  done
+  bash "$KIT/run.sh" "$AGENT" -Script "map vrmantle; $PRE; vr_climb_debug_drawn 2; $s" -QuitOn VM_DONE -Timeout 240 -Filter "shot: from|climb:|VM_DONE" 2>&1 |
+    tr -d '\r' >"$D/fire.txt"
   local v text
   while read -r v text; do
     check $([ "$v" = ok ] && echo 1 || echo 0) "fire: $text"
-  done < <(python "$HERE/mantledrawn_shots.py" "$D/fire_4.txt" "$D/fire_2.txt")
-  check $([ "$(grep -a "mantled onto" "$D/fire_2.txt")" = "$(grep -a "mantled onto" "$D/fire_4.txt")" ] && echo 1 || echo 0) "fire: the climb itself the same as before"
+  done < <(python "$HERE/mantledrawn_shots.py" "$D/fire.txt")
+  check $(grep -qa "mantled onto" "$D/fire.txt" && echo 1 || echo 0) "fire: the climb ends in a mantle"
 }
 for c in $CASES; do
   case $c in
@@ -115,9 +107,8 @@ for c in $CASES; do
     take1) take take1 vrmantle_2026-12-12_23-27-49_replay.csv 25.2 29.0 0; continue ;;
     *) echo "unknown case $c"; continue ;;
   esac
-  before=$(run 3 "$s")
-  after=$(run 1 "$s")
-  judge "$c" "$before" "$after" "$what"
+  after=$(run "$s")
+  judge "$c" "$after" "$what"
   echo "== $c"
   echo "$after" | grep "climbdrawn:\|mantled onto\|pushes at" | cut -c1-200
 done

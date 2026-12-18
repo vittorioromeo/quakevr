@@ -3627,6 +3627,25 @@ void reset()
     killLights();
 }
 
+namespace
+{
+// Out for the next level, left where it is worn.
+void putOut(FlashlightState& lamp)
+{
+    lamp.on = false;
+    if (headMode())
+    {
+        lamp.mode = Mode::OnHead; // worn but off: restoreState lights a head lamp only when restored off the head
+    }
+}
+} // namespace
+
+void remoteLevelChange()
+{
+    putOut(st());
+    Con_DPrintf("flashlight: put out for the server's next level\n");
+}
+
 void saveState(bool levelChange)
 {
     const auto ctx  = seat::currentCtx({});
@@ -3635,11 +3654,7 @@ void saveState(bool levelChange)
     {
         // Off in the client too: splitscreen and coop save no parm (saveLamp: one player only), so the seat's own
         // state is what the next level starts from; and a frame run before the new world is seen saves this.
-        lamp.on = false;
-        if (headMode())
-        {
-            lamp.mode = Mode::OnHead; // worn but off: restoreState lights a head lamp only when restored off the head
-        }
+        putOut(lamp);
     }
     unsigned packed{};
     if (lamp.restorePending || ctx.client().intermission)
@@ -3898,6 +3913,11 @@ extern "C" void VR_SaveFlashlightState(int levelChange)
         return;
     }
     forEachTorchSeat([] { qvr::flashlight::saveState(true); });
+}
+
+extern "C" void VR_OnRemoteLevelChange()
+{
+    qvr::flashlight::remoteLevelChange();
 }
 
 // A new game, a map started afresh or a save loaded (host_cmd.c), not a changelevel: the

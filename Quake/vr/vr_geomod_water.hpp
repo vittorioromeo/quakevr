@@ -124,7 +124,7 @@ struct Stats
     // out that made some), their steam bursts and particles (the most in one server frame), and the splashes sent.
     int obsidian = 0, reactions = 0, steamBursts = 0, steamParticles = 0, steamMaxFrame = 0, splashes = 0;
     // ... the last working out's: the basins (lava, cool), the touching cells, their lava and cool sources, the
-    // contacts and the cells set to obsidian (its first pass)
+    // contacts and the cells set to obsidian (its first pass); counted while `vr_geomod_water trace` is on
     int  react[9]{};
     char reactWhy[512]{};
 };

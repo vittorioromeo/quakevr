@@ -195,8 +195,7 @@ void frame()
         const float fist = d.fist, gun = d.gun, arm = d.arm;
         d.fist = d.gun = d.arm = 0.f;
         measure(h, d, now);
-        if ((vr_climb_debug_drawn.value == 2.f || vr_climb_debug_drawn.value == 4.f) &&
-            (d.held || d.fist > 0.f || d.gun > 0.f || d.arm > 0.f))
+        if (vr_climb_debug_drawn.value == 2.f && (d.held || d.fist > 0.f || d.gun > 0.f || d.arm > 0.f))
         {
             Con_Printf("climbdrawnframe: %s %s%s fist %.1f gun %.1f arm %.1f cm, from its controller %.1f %.1f %.1f\n",
                        h == HAND_MAIN ? "main" : "off",
