@@ -734,6 +734,8 @@ QVR_TUNABLE(vr_shot_push_pellet, "6") // N s, each shotgun and double shotgun pe
 QVR_TUNABLE(vr_shot_push_nail, "12") // N s, a nail's (the nailgun's, scrags', knights', enforcers' lasers)
 QVR_TUNABLE(vr_shot_push_supernail, "24") // N s, a super nailgun nail's
 QVR_TUNABLE(vr_shot_push_lightning, "6") // N s, each bolt of the lightning gun's beam (10 a second; a shambler's by its damage)
+QVR_TUNABLE(vr_shot_push_solid, "3.5") // times a shot's push above on a solid prop (a crate, a barrel, an explosive box): under it the floor's friction holds them still
+QVR_TUNABLE(vr_shot_push_solid_speed, "4") // m/s, the most shots make the point they hit on a solid prop go: a blast's pellets add up, never launch it
 QVR_TUNABLE(vr_shot_push_speed, "10") // m/s, the most a shot makes what it hits go (light things: a gib, a small gun)
 QVR_TUNABLE(vr_throw_self_grace, "0.35") // s after you throw or let go of a thing before it can hurt you (thrown up, falling back on you; 0: at once)
 QVR_TUNABLE(vr_throw_grab_press, "0.7")

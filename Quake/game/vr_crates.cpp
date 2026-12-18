@@ -2827,19 +2827,19 @@ void VR_Crates_Frame ()
 			qc::VR_Crowbar_OnCrate (Ent (e), i);
 			// VR_FlareGun_OnCrate(e, i); // (vr_crate_flaregun; after the crowbar: it lies beside one there)
 			qc::VR_FlareGun_OnCrate (Ent (e), i);
-			if (i == supplies.stickCrate || i == supplies.bundleCrate)
-				Ent (e).set (&qfields::contents, Str::engine (i == supplies.bundleCrate ? "vr_dynbundle" : "vr_dynamite"));
+			if (const auto loot = supplies.inCrate (static_cast<int> (i)); loot != qvr::crates::Supply::None)
+				Ent (e).set (&qfields::contents,
+				             Str::engine (loot == qvr::crates::Supply::Bundle ? "vr_dynbundle" : "vr_dynamite"));
 			// }
 		}
 		i = i + 1.0f;
 	}
-	for (int k = 0; k < supplies.count; ++k)
-		dynamite::supply (supplies.loose[k].at, supplies.loose[k].kind == qvr::crates::Supply::Bundle);
+	for (const auto& spot : supplies.loose)
+		dynamite::supply (spot.at, spot.kind == qvr::crates::Supply::Bundle);
 	if (qbi::cvar_hget (G->cvarh_developer))
-		Con_Printf ("campaign supplies: %d loose, stick crate %d, bundle crate %d\n",
-		            supplies.count,
-		            supplies.stickCrate,
-		            supplies.bundleCrate);
+		Con_Printf ("campaign supplies: %d loose, %d in crates\n",
+		            static_cast<int> (supplies.loose.size ()),
+		            static_cast<int> (supplies.crates.size ()));
 }
 } // namespace qc
 

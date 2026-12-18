@@ -8,6 +8,7 @@
 #include "gview/copper/cu_combat.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr_radiuslist.h"
 
 namespace
 {
@@ -1019,7 +1020,8 @@ void cu_T_RadiusDamage (Ent cu_inflictor, Ent cu_attacker, float cu_damage, Ent 
 	}
 	// cu_head = findradius(cu_inflictor.origin, cu_min(512, cu_damage + 40));
 	F (OFS_RETURN) = qc::cu_min (512.0f, cu_damage + 40.0f);
-	cu_head = bi::findradius (E (cu_inflictor)->origin, F (OFS_RETURN)).ofs ();
+	RadiusList victims (E (cu_inflictor)->origin, F (OFS_RETURN)); // (listed first: a victim's own blast links .chain anew)
+	cu_head = victims.next ();
 	// while (cu_head)
 	for (;;)
 	{
@@ -1100,7 +1102,7 @@ void cu_T_RadiusDamage (Ent cu_inflictor, Ent cu_attacker, float cu_damage, Ent 
 			}
 			// cu_head = cu_head.chain;
 		}
-		cu_head = E (cu_head)->chain.ofs ();
+		cu_head = victims.next ();
 	}
 	// }
 	// }

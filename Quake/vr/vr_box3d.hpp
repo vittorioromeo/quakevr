@@ -51,7 +51,12 @@ bool push(edict_t*         ent,
 // part). False if it is not a Box3D prop or ragdoll. (stomp3: the stomp test's push.)
 bool pointVelocity(edict_t* ent, const glm::vec3& at, glm::vec3& out);
 
-// A shot from `start` to `end` (world units): the first loose prop it passes through pushed (push) where it goes in,
+// A shot's push on the prop or ragdoll `ent` (push: `velocity` in units/s, `pusherMass` in kg). A solid prop (a crate, a
+// barrel, an explosive box) takes vr_shot_push_solid times its momentum, its point moving at most at
+// vr_shot_push_solid_speed: felt through the floor's friction, and a blast's pellets add up without launching it.
+bool shotPush(edict_t* ent, const glm::vec3& at, const glm::vec3& velocity, float pusherMass);
+
+// A shot from `start` to `end` (world units): the first loose prop it passes through pushed (shotPush) where it goes in,
 // with `velocity` and `pusherMass` (a pellet, a nail: Quake's traces pass through the pickups lying about,
 // SOLID_TRIGGER). That prop's edict number, 0 if none.
 int shot(const glm::vec3& start, const glm::vec3& end, const glm::vec3& velocity, float pusherMass);

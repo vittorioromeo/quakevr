@@ -14251,3 +14251,135 @@ game plays differently.
   vr_snd_test 41/0, vr_model_light_grid_test 13/0, vr_prop_impact_test 23/0, 12/3, 4/0. Failing as NEXT_FAILS says:
   modladder 9/1 (AD's ladder), blend_autoexport 5/1 (the export's bytes), vr_fontstyle_live_test 0/1. tunables_test
   cannot run in a lane (it looks for the tree's tunables.cfg: 10 false failures there).
+
+## flatparry: on the flat screen only the parry key parries (branch agent/flatparry, 2026-12-18)
+
+His words: "In flatscreen, only an intentional parry (default: right-click) should count as a parry. Nowadays even holding
+the weapon might sometimes count as a parry because of its direction. Leave VR behavior unchanged."
+
+- **The cause**: the key's guard (`VR_Parry_FlatGuard`, `VR_Parry_FlatFists`) was tried first, and a blow it did not take
+  went on to the headset's rules, which read where the weapon is: a sword, axe or gun the game poses in a flat player's
+  hands lay across some blows.
+- **The rule**: QC `VR_PoseParries(p)` (vr_util.cpp): a headset's player and a bot always, as before; a flat player only
+  while his own move's guard bits are up (`.handsynth` 64 / 128: the key held and the guard half way in). It is asked per
+  player (`.vr_flatscreen`, his client's), so a headset and a flat screen on one server each keep their rule. No setting.
+- **Where it is asked**: a blow with no line of its own (`VR_Parry_HandFor`), the crossed arms, an armed humanoid's swing
+  each frame and a held back blow (`VR_DRP_Frame`, `VR_DRP_HeldThink`), the directional reading of a blow and its partial
+  cut (`VR_DRP_Blow`: monsters, bots and players), the guard's time for a well-timed parry (`VR_Parry_GuardFrame`: a flat
+  guard is up from its key) and QC's probe (impulse 249). Sounds, sparks, stamina and the stagger follow from the parry.
+- **Unchanged with the key held**: any blow from the front cone; from the sides and behind, the guard's pose as before.
+- **Still reading a flat player's pose, left alone**: a landed blow on the held weapon loosens the grip (`VR_PD_Blow`: a
+  blow the pose used to parry now counts there too); a blow near the weapon is still held back a moment
+  (`vr_dirparry_window`, `_stroke`), in which the key may still go down; bashes, batting a projectile back with a swing
+  (`VR_Deflect`: it never went through the parry) and the motion log.
+- **Tests**: `flatnoparry_test.sh` (new; eleven holds against a knight, an ogre, a sword grunt and a hell knight, just held
+  and after swings): 24/0. 653 landed blows logged with the key up, none parried; 30 of them met the held weapon (one
+  with a full score) and none was cut, vr_dirparry_partial 1. The key held: all 12 parried; let go: all 40 landed. An
+  earlier form of the test on next's code: 20/4 (13 parried with the key up, 6 more after letting go). `mp_flatparry` (new; a headset and a flat
+  player on one server): 16/0. flatparry 43/0, flatparry2 64/0, flatfists 21/0, mp_melee 37/0 (its first run, on a loaded
+  machine, missed the 30 ms jitter check, 37/1). The headset's, the same counts on next's code built in the same tree:
+  vr_agrunt_test 35, 60, 96, 98, 212, 213 and 216 pass, 78 33/15 with every line the same, 238 7/1, vr_pd_test 1 13/0,
+  2 6/2, 3 10/0 (78, 238 and vr_pd_test 2 fail on next: NEXT_FAILS); parryinterrupt 9/0 and parry_pose pass (not run on
+  next's code).
+## cratefeel: the campaign's dynamite, shot crates and a box's blast (branch agent/cratefeel, 2026-12-18)
+
+His flat-screen feedback, points 4 to 6. All three are in game code both ways of playing share.
+
+- **A blast hurts everyone in its reach, also when it sets off another box.** Beside two explosive boxes (his save,
+  vrragtriggers) the first one's blast never hurt him, whether a dagger, an axe or nails set it off. `findradius` links
+  what it finds through the one `.chain` field, and the blast hurt its victims while walking it: when the second box blew
+  up, its own blast linked the chain anew, and whoever was still to come in the first one's was skipped, the player
+  with them. A blast now lists its victims first (`RadiusList`, `game/vr_radiuslist.h`, in findradius's order; one
+  removed meanwhile is passed over): T_RadiusDamage, AD's, Copper's, Dwell's and Chthon's blasts and the eel's shock. A new
+  loop that hurts what findradius found uses it too. His save: 100 health before, -39 now, with the dagger.
+- **Shots move crates.** The push was there (`VR_ShotPush`) but went into the floor's friction: a nail moved a small
+  crate 0.1 units. `box3d::shotPush` (shared by every shot) gives a solid prop (crates, barrels, explosive boxes)
+  `vr_shot_push_solid` 3.5 times the momentum, up to `vr_shot_push_solid_speed` 4 m/s instead of 10, so a blast's pellets
+  add up and none launches it. Push Strength (`vr_shot_push`) scales it as before; the server does it, clients see it.
+  Units moved along the shot, small crate (40 kg) / large (65 kg), before and now:
+
+  | shot | before | now |
+  |---|---|---|
+  | one pellet | 0 / 0 | 0.2 / 0.1 |
+  | shotgun | 0.8 / 0.3 | 5.0 / 2.6 |
+  | super shotgun | 4.1 / 1.7 | 12.1 / 8.3 |
+  | one nail | 0.1 / 0 | 0.8 / 0.3 |
+  | nailgun, 10 nails | 0.8 / 0.3 | 7.7 / 3.4 |
+  | one super nail | 0.3 / 0.1 | 2.1 / 1.1 |
+  | super nailgun, 10 | 3.5 / 1.3 | 25.5 / 11.0 |
+  | lightning gun, 1 s | not measured | 19.8 / 7.4 |
+
+  Ten nails 13 units off its middle turn a small crate 11 degrees (2 before). A nail into a stack of three leaves it
+  standing and asleep.
+- **Dynamite.** The stick on E1M1's first ramp is gone (it was placed there by name). **Dynamite Amount**
+  (`vr_dynamite_chance`, Crates page under Dynamite in Campaigns, 0 to 4 times, default 1 = as before; from the next map)
+  scales the chance and the number of sticks in the crates and of those lying by them and in corners and secrets. On
+  E1M1 to E1M3 together: none at 0, 7 at 1, 26 at 4.
+- **Not fixed, not this task's**: a flat player's bare fists do nothing to the explosive box (12 punches); the same as
+  vr_prop_impact_test 8 in the kit's NEXT_FAILS.
+- **Tests**: crateshot_test.py is new (the table above, `--measure` for it alone); explobox_test.py has `hurt` (axe, dagger
+  and nails take the same health); campaign_supplies_test.sh checks the amount and E1M1's start.
+
+## gpulight: a GPU `light` (qbspserver's `vklight`) tried for the in-game relight; nothing changed in the game (branch agent/gpulight, 2026-12-18)
+
+github.com/teiman/qbspserver at 590b6633 has an ericw-tools fork (on 2.0.0-alpha11) whose `light` traces direct light,
+bounced light and ambient occlusion on the GPU (Vulkan ray query). Built as it is (VS CMake and Ninja, MSVC 19.52, Vulkan SDK
+1.4.370.0, Embree 4.4.0, oneTBB 2021.11.0) and run on the very inputs and options the game gives `light.exe`:
+`-threads 31 -extra4 -dirt -dirtscale 0.5 -dirtdepth 96 -bounce -bouncescale 1.2 -lit -lux -lightgrid` (`-bounceextra 2`
+only for ours). i9-13900K (32 threads), RTX 4090, driver 621.01. Everything is in `F:\QVR-Work\gpulight` (3.3 GB).
+
+**Verdict: about twice as fast with the same look, but not worth carrying now.** It saves 1 s on e1m1, 3 s on e3m5, 15 s on
+ad_mountain, only on PCs with a ray tracing GPU, for about 3,300 added lines in `light/`. What is left of its time is mostly
+the light grid, still on the CPU (8.1 of 10.8 s on ad_mountain): a faster light grid would help every PC, ours included (7.9
+of our 25.5 s).
+
+- **Wall time**, medians, interleaved, the author's game closed (A ours with -bounceextra 2; B `vklight`; C `vklight -cpu`):
+
+  | Map (runs) | A | B | C | B's speed against A |
+  |---|---|---|---|---|
+  | e1m1 (5) | 2.18 s | 1.14 s | 4.31 s | 1.9x |
+  | e3m5 (5) | 5.84 s | 2.73 s | 11.55 s | 2.1x |
+  | ad_mountain (3) | 25.50 s | 10.82 s | 47.02 s | 2.4x |
+
+  e3m5 was timed four times: A's medians 5.07, 5.58, 5.84 and 7.22 s, B's 2.57 to 2.84 s (the first two beside the author's
+  game; the 7.22 s one had his game closed, its cause not found). The table has the last.
+- **Where the time goes** (ad_mountain, s): A: bounce 12.5, light grid 7.9, direct 3.8. B: light grid 8.1, GPU bounce stage
+  0.81, GPU direct stage 0.41, the rest under 0.5 each. In one B run's own log the bounce stage was 907 ms = 266 prep, 457 GPU,
+  10 apply (the rest not itemised), the direct 529 ms = 68 prep, 120 dirt, 38 GPU, 47 apply. No ray was traced again on the CPU there.
+- **Same look** (.lit bytes face by face, of 255):
+
+  | Map | B against A: mean / max / over 2 | B against C (the GPU's own) | A against ours without -bounceextra |
+  |---|---|---|---|
+  | e1m1 | 0.34 / 112 / 1.18% | 0.041 / 107 / 0.24% | 0.31 / 27 / 0.93% |
+  | e3m5 | 0.20 / 29 / 0.25% | 0.015 / 29 / 0.08% | 0.19 / 19 / 0.17% |
+  | ad_mountain | 0.14 / 76 / 0.30% | 0.019 / 76 / 0.07% | 0.13 / 16 / 0.23% |
+
+  Most of B against A is our own -bounceextra. C is ours without -bounceextra to the byte (.bsp light, .lit, .lux, light grid).
+  B's light grid differs by 1 at most (0.5 to 1.1% of bytes). On ad_mountain 11 light styles of a face are in only one of B
+  and C. Their own check (`ERICW_GPU_VALIDATE=1`, direct light, samples off by more than 2): 3,225 of 2,286,496; 3,181 of
+  4,682,720; 23,706 of 9,295,632. Renders of three of the worst places a map (`images\<map>_A_B.png`, A left): no difference
+  seen; 0.02 to 1.3% of pixels over 8.
+- **Deterministic?** The light yes (two B runs, each map: 0 bytes differ face by face), the files no: the lightmaps' order in
+  the file changes every run, with `-cpu` too, as in stock. Our patch 0001 (packing in face order) is what it lacks.
+- **In play** (mock headset paced at 90 Hz, 2688 x 2784 an eye, e1m1, the game itself relighting ad_mountain; 2 x 3 windows each):
+
+  | | p50 | p99 | worst frame | missed refreshes a relight |
+  |---|---|---|---|---|
+  | no relight | 11.1 ms | 12.0 to 14.0 ms | 13 to 24 ms | 0 to 3 (in 15 s) |
+  | A (25 to 27 s) | 11.1 ms | 13.5 to 16.7 ms | 40 to 43 ms | 4 to 14 |
+  | B (11 to 12 s) | 11.1 ms | 20.7 to 22.5 ms | 41 to 47 ms | 15 to 25 |
+
+  One A window of the six is left out: 38 s, p99 321 ms, worst 935 ms, 1,660 missed; not seen again, cause not found. B's
+  misses come with a GPU load of its own (the eyes' GPU p99 7.6 to 8.9 ms, 2.3 to 2.9 without). On a 4090 with 2 ms eyes; a
+  slower card or a heavier scene would feel it more (not measured).
+- **GPU memory:** 525 MiB dedicated and 414 MiB shared at most (ad_mountain); a batch lights two maps at once.
+- **Without the GPU path** (tested with environment variables, no driver touched): no Vulkan driver, no ray query (the SDK's
+  profiles layer hides it) or no shader files: a warning, then the CPU, exit 0. But `vulkan-1.dll` is a plain import: without
+  that file the program cannot start (read from its import table). A GPU error in the middle ends the run with an error, no CPU
+  fallback (from the code: `FError`).
+- **Carrying it into our fork** (from the code): `trace_gpu_vulkan.cc` 1,210 lines, three shaders 617, `ltface.cc` +1,356/-96,
+  `light.cc` +40, CMake +48, `trace_gpu.hh` 233. Of our patch 0001 only `ltface.cc` fails to apply (their bounce loop is
+  rewritten); its other files and 0003 apply; 0002 builds on 0001's `ltface.cc`. -bounceextra would stay for the CPU path only.
+  To ship: +0.25 MB of exe and 48 KB of shaders; `vulkan-1.dll` comes with the graphics driver (make it delay loaded). Needs
+  Vulkan 1.2 with acceleration structures, ray query and buffer device address: nothing in it is NVIDIA's own, but AMD, Intel
+  and Linux (it has the code for it and a build.sh) are untested here.
