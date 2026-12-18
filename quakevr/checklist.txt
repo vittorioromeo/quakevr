@@ -71,6 +71,7 @@ VR: The force grab is more forgiving: aim up to 22 degrees off (was 15) and from
 VR: standing, pulling the turning stick straight down toggles a crouch (your view drops about half a metre, CROUCH lit on the wrist gadget); again stands you up; crouching for real lets it go; running fast it still slides; under water it still swims down (setting: Crouch Button, Off / Stick Down / Left Click / Right Click) {tags:vr} {test:crouch_toggle_standing}
 VR: clicking the right stick (kick) with the hand by a holster kicks instead of binding the holster; holding a gun still there, the click still binds it {tags:vr,weapons} {test:holster_kick}
 Flat-screen or VR: the tutorial has new short steps: crouch, spectator camera, magnetic holsters, neck snap and limbs, one-use guns' amber screen and red X, the flashlight beam drawing enemies, a chainsaw with its fuel screen and dry cord, kick and stomp; the parry step names the counter {tags:vr,flatscreen} {test:tutorial_crouchtut}
+Flat-screen or VR: shooting a lamp's glass sounds real now: recorded glass hits (a knock, a crack, a crunch) and recorded bulb and fluorescent-tube breaks with the shards tinkling, in place of the generated ones {tags:vr,flatscreen} {test:map}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
