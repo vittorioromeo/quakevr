@@ -1840,6 +1840,10 @@ za::Vector<Item> pageDebugReports()
                   "Button Off, not running fast: the slide); an old config's seated crouch button migrated. Also "
                   "\"holster\" (vrfiringrange: the kick's click at a holster kicks unless a gun is held still there) and "
                   "\"swim\" (vrtutorial's pool). Ends \"vr_crouch_toggle_test: N passed, M failed\"."),
+        command("Crouch Over a Death and a Level Test", "map vrtesthall; notarget; vr_crouch_toggle_test life")
+            .help("vr_crouch_toggle_test life (headset): crouched by the toggle, a death keeps the view's height until you are "
+                  "alive again, standing; the next level and a save loaded alive keep the crouch; a disconnect and a map "
+                  "started anew stand you up. Ends \"vr_crouch_toggle_test: N passed, M failed\"."),
         command("Wall Jump Test", "map vrtesthall; god; notarget; vr_walljump_test")
             .help("vr_walljump_test: runs at a wall at 45 and 80 degrees in the air and jumps near it: the way out the bank "
                   "shot's, a little lift, stamina paid, the grunt and the foot's knock sent; then a jump just after leaving "
@@ -2091,7 +2095,7 @@ za::Vector<Item> pageDebugReports()
             .help("vr_hull_carved verify 1: every sweep the game asks of the carved world is asked again as before "
                   "carvedtrace (each leaf of a carved brush meeting its pieces again, every piece in the sweep's "
                   "bounds) and the answers compared bit for bit; vr_hull_carved prints the count, vr_hull_carved verdict "
-                  "ends on a verdict, verify 0 stops. vr_hull_carved oldsweep 1 keeps the game sweeping the old way."),
+                  "ends on a verdict, verify 0 stops."),
         command("Carved World: Cost a Frame", "vr_geomod_perf 24")
             .help("vr_geomod_perf [frames]: the recent frames that did carved-world work (an explosion's crater: promote, "
                   "merge, cut; the brushes made, their slots uploaded, their light baked, the rubble), each step's "

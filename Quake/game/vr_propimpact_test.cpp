@@ -4196,6 +4196,12 @@ void VR_PropImp_TestFrame ()
 			G->vr_propimp_hp_phase = 0.0f;
 			// vr_propimp_hp_hits = 0;
 			G->vr_propimp_hp_hits = 0.0f;
+			// The fist closes first, out of reach of the crate (the wait after a case, as if before the first): a grip
+			// pressed near its top edge takes hold and climbs it (vr_climb_props), the hand open after: no blow is a punch.
+			G->vr_propimp_hp_case = -1.0f;
+			G->vr_propimp_hp_phase = 3.0f;
+			G->vr_propimp_hp_frames = 0.0f;
+			bi::localcmd (Str::engine ("vr_mock_button main grip 1\n"));
 			// float yaw = rint(self.angles_y / 90) * 90;
 			yaw = qbi::rint (E (G->self)->angles.y / 90.0f) * 90.0f;
 			// makevectors('0 1 0' * yaw);

@@ -86,6 +86,7 @@ Tests:
              entity at rest, the precaches, statics, light styles); B leaves and joins again: his slot and things
              (vr_mp_rejoin_keep), a suicide gives his level-start ones; B's game killed comes back on another port:
              his ghost closed at once, his slot and things; the server quits: C is told, still running.
+    levelkeeps   (reviewrest) an online client's torch out and his crouch kept at a level change; a death, a disconnect
     rejoin_keep  (review finding 8) the leavers' table: a game under a leaver's name with another vr_mp_clientkey is
              a new player; a leaver away across a level change respawns with what he carried into it; the 17th leaver's
              record takes the oldest's place; the leaver path in a level loaded from a coop save.
@@ -2498,9 +2499,10 @@ def rules(s):
                                                              "vr_geomod_rubble_amount"]}
     want = dict({k: "rule" for k in RULES}, vr_gunangle="pref", vr_bash_sound="own", vr_geomod_rubble="own",
                 vr_geomod_rubble_amount="own")
+    # (The pages are the menus', a client's: B's report alone counts the unset ones. A dedicated server starts no client
+    # since the client/server split, 2026-12-16, and says only its count and kinds.)
     s.check("every setting on a rule page has its kind (none unset); the rules', a preference's and a sound's as written",
-            hs.get("unset") == "0" and h.get("unset") == "0" and kinds == want,
-            "unset: server %s, B %s; kinds %r" % (hs.get("unset"), h.get("unset"), kinds))
+            h.get("unset") == "0" and kinds == want, "unset: B %s; server's kinds %r" % (h.get("unset"), kinds))
 
     since = b.mark()
     b.cmd("vr_menu_press Gameplay Presets > Classic;echo mp_pressed")  # (";": the line's end is not in the label)
@@ -6795,6 +6797,77 @@ def come_back(s, srv, inst, name, level, what):
     inst.cmd("name %s; %s" % (name, s.connect_cmd(inst)))
     _, j = inst.wait(r"mp_event: .*joined map=%s" % level, 120, since, what)
     return int(fields(j)["self"]), wait_quietly(srv, r"coop: %s is back" % name, 5, since_srv, what + " (his things)")
+
+
+def levelkeeps(s):
+    """(reviewrest) What a level change, a death and a disconnect do to an online client's own torch and crouch toggle:
+    B's lit torch is out on the next level, worn where it was; his crouch toggle stays. A's death leaves B crouched; B's
+    own stands him up once he is alive again; crouched when he leaves, he stands in the game he joins next."""
+    srv, a, b, ea, eb = join(s)
+    a.cmd("name A")
+    b.cmd("name B")
+    names_until(srv, ("A", "B"))
+
+    def lamp_until(done, what, tries=60):
+        """B's own torch by report until done(flags) -> its flags."""
+        flags = None
+        for _ in range(tries):
+            (lb,) = reports(s, [b])
+            flags = gun_lines(lb, "mp_lamp_own", eb).get(0, {}).get("flags")
+            if flags is not None and done(int(flags)):
+                break
+        s.note("%s: flags %s" % (what, flags))
+        return int(flags or 0)
+
+    def crouch(what, done, tries=60):
+        """vr_seated_status until done(toggled, eased) -> (toggled, eased)."""
+        got = None
+        for _ in range(tries):
+            since = b.mark()
+            b.cmd("vr_seated_status")
+            _, line = b.wait(r"^seated: .*crouch toggle (on|off)", 10, since, what)
+            m = re.search(r"crouch toggle (on|off) \(([0-9.]+)\)", line)
+            got = (m.group(1) == "on", float(m.group(2)))
+            if done(*got):
+                break
+        return got
+
+    b.cmd("vr_flashlight 1; vr_flashlight_clip_head right; vr_flashlight_toggle; vr_crouch_toggle")
+    lit = lamp_until(lambda f: f & 4, "B's torch on his head, lit")
+    down = crouch("B crouched", lambda on, eased: on and eased > 0.98)
+    s.check("B: his torch lit on his head, his crouch toggled", lit & 4 and down[0], "flags %d, crouch %s" % (lit, down))
+    since_a, since_b = a.mark(), b.mark()
+    srv.cmd("changelevel e1m2")
+    a.wait(r"mp_event: .*joined map=e1m2", 120, since_a, "A on e1m2")
+    b.wait(r"mp_event: .*joined map=e1m2", 120, since_b, "B on e1m2")
+    after = lamp_until(lambda f: f & 1, "B's torch on e1m2")
+    s.check("the next level: B's torch out, still on him", after & 1 and not after & 4, "flags %d" % after)
+    down = crouch("B on e1m2", lambda on, eased: True)
+    s.check("the next level: B still crouched", down[0] and down[1] > 0.98, "%s" % (down,))
+    b.cmd("vr_flashlight_toggle")
+    again = lamp_until(lambda f: f & 4, "B's torch lit again")
+    s.check("his switch lights it again", again & 4, "flags %d" % again)
+
+    srv.cmd("vr_hurt 1000 %d" % (ea - 1))
+    inventories_until(srv, lambda inv, m: inv.get(ea - 1, {}).get("health", 1) <= 0)
+    down = crouch("B after A's death", lambda on, eased: True)
+    s.check("A's death leaves B crouched", down[0] and down[1] > 0.98, "%s" % (down,))
+    srv.cmd("vr_hurt 1000 %d" % (eb - 1))
+    inventories_until(srv, lambda inv, m: inv.get(eb - 1, {}).get("health", 1) <= 0)
+    down = crouch("B dead", lambda on, eased: True)
+    s.check("B dead: the view keeps its height", down[0] and down[1] > 0.98, "%s" % (down,))
+    respawn_if_dead(srv, b, eb)
+    down = crouch("B alive again", lambda on, eased: not on)
+    s.check("B alive again: standing", not down[0] and down[1] < 0.02, "%s" % (down,))
+
+    b.cmd("vr_crouch_toggle")
+    crouch("B crouched again", lambda on, eased: on and eased > 0.98)
+    leave(srv, b, "B", "B leaving crouched")
+    since_b = b.mark()
+    b.cmd(s.connect_cmd(b))
+    b.wait(r"mp_event: .*joined map=e1m2", 120, since_b, "B back")
+    down = crouch("B back", lambda on, eased: True)
+    s.check("B left crouched: standing in the next game", not down[0] and down[1] < 0.02, "%s" % (down,))
 
 
 def rejoin_keep(s):
@@ -14983,6 +15056,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             flow(s)
         elif test == "mp_rejoin":
             rejoin(s)
+        elif test == "mp_levelkeeps":
+            levelkeeps(s)
         elif test == "mp_rejoin_keep":
             rejoin_keep(s)
         elif test == "mp_download":
@@ -15231,6 +15306,7 @@ SUITE = [
     ("mp_mapcheck", ()),
     ("mp_flow", ()),
     ("mp_rejoin", ()),
+    ("mp_levelkeeps", ()),
     ("mp_rejoin_keep", ()),
     ("mp_download", ()),
     ("mp_pickup", ()),

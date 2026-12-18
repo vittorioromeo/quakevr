@@ -529,7 +529,7 @@ jobs::Site bridgeAheadSite{"armour leather ahead"}; // seat-shared: a parallelFo
 
 // aliascpu: every leather of a seat's set its bones made at once when the first is asked for (bonePoses), each on the
 // job pool: what each would be when first drawn (made from its body's bones as published before the views, the
-// solve reads nothing else), not one by one on the main thread through the passes. r_perf_off 536870912: as before.
+// solve reads nothing else), not one by one on the main thread through the passes.
 void bridgesAhead(AgArmourSeat& as, bool keep)
 {
     as.aheadDone = true;
@@ -1079,8 +1079,7 @@ int bonePoses(const entity_t* e, const float** matrices, za::U32* serial)
         {
             return n;
         }
-        if (!as->bridgeMade[k] && !as->aheadDone && !(static_cast<int>(r_perf_off.value) & 536870912) &&
-            bridgeBench.n <= 0 && vr_agarmor_bridge_trace.value <= 0.f)
+        if (!as->bridgeMade[k] && !as->aheadDone && bridgeBench.n <= 0 && vr_agarmor_bridge_trace.value <= 0.f)
         {
             bridgesAhead(*as, keep);
         }

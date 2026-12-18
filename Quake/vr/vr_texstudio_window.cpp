@@ -45,6 +45,7 @@
 #include "vr_reloadstudio.hpp"
 #include "vr_rigstudio.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_testkit.hpp"
 #include "vr_textweaks.hpp"
 #include "vr_texstudio.hpp"
@@ -157,9 +158,10 @@ struct Window
     unsigned           paintGen{0xffffffffu};
     za::Vector<za::U8> paintMask;
     bool               stroking{false};
-    bool               toPaint{false}; // (vr_texstudio paint <texture>: scrolled to Paint Lamps once)
-    int                paintTool{0};   // 0 paint, 1 erase, 2 fill a bright region
-    int                brush{1};       // the brush's radius in texels (1: one texel)
+    bool               toPaint{false};   // (vr_texstudio paint <texture>: scrolled to Paint Lamps once)
+    const char*        inFront{nullptr}; // (shootlights6: the model before the texture under the crosshair; null: none)
+    int                paintTool{0};     // 0 paint, 1 erase, 2 fill a bright region
+    int                brush{1};         // the brush's radius in texels (1: one texel)
 
     bool walking[4]{}; // W A S D held
 
@@ -460,7 +462,7 @@ void show(const char* name, const bool lock)
 
 // ---- The aim ----------------------------------------------------------------------------------------------------------
 
-[[nodiscard]] const texture_t* textureAlong(const glm::vec3& from, const glm::vec3& dir)
+[[nodiscard]] const texture_t* textureAlong(const glm::vec3& from, const glm::vec3& dir, float* distance = nullptr)
 {
     const texture_t* found = nullptr;
     float            near  = reach;
@@ -490,11 +492,80 @@ void show(const char* name, const bool lock)
             look(e->model, glm::vec3{e->origin[0], e->origin[1], e->origin[2]});
         }
     }
+    // (shootlights6: the map's static brush models -- func_illusionary's lamps, grates -- are in cl_visedicts only
+    // while a view is drawn)
+    seat::withLocalSeat(0,
+                        [&](const SeatCtx& view)
+    {
+        for (int i = 0; i < view.client().num_statics; ++i)
+        {
+            const entity_t& e = view.statics()[i];
+            if (e.model && e.model->type == mod_brush)
+            {
+                look(e.model, glm::vec3{e.origin[0], e.origin[1], e.origin[2]});
+            }
+        }
+    });
+    if (distance)
+    {
+        *distance = near;
+    }
+    return found;
+}
+
+// The model (a torch, a thing lying there) the line meets before `near` units, by its box: its name; null: none.
+[[nodiscard]] const char* modelAlong(const glm::vec3& from, const glm::vec3& dir, float near)
+{
+    const char* found = nullptr;
+    const auto  look  = [&](const entity_t& e)
+    {
+        if (!e.model || e.model->type != mod_alias)
+        {
+            return;
+        }
+        float lo = 0.f, hi = near;
+        for (int a = 0; a < 3; ++a)
+        {
+            const float at = from[a] - e.origin[a];
+            if (za::fabs(dir[a]) < 1e-6f)
+            {
+                if (at < e.model->mins[a] || at > e.model->maxs[a])
+                {
+                    return;
+                }
+                continue;
+            }
+            const float t0 = (e.model->mins[a] - at) / dir[a], t1 = (e.model->maxs[a] - at) / dir[a];
+            lo = za::max(lo, za::min(t0, t1));
+            hi = za::min(hi, za::max(t0, t1));
+        }
+        if (lo > 1.f && lo <= hi && lo < near) // (not his own: the view starts in it)
+        {
+            near  = lo;
+            found = e.model->name;
+        }
+    };
+    seat::withLocalSeat(0,
+                        [&](const SeatCtx& view)
+    {
+        for (int i = 0; i < view.visibleCount(); ++i)
+        {
+            if (view.visible(i))
+            {
+                look(*view.visible(i));
+            }
+        }
+        for (int i = 0; i < view.client().num_statics; ++i)
+        {
+            look(view.statics()[i]);
+        }
+    });
     return found;
 }
 
 // The texture at a point of the screen (0..1 across and down; the middle: the crosshair's).
-[[nodiscard]] const texture_t* textureOnScreen(const float x, const float y)
+// `model`: the model in front of it there (null: none).
+[[nodiscard]] const texture_t* textureOnScreen(const float x, const float y, const char** model = nullptr)
 {
     if (!cl.worldmodel)
     {
@@ -507,7 +578,14 @@ void show(const char* name, const bool lock)
     const float     sy   = (1.f - y * 2.f) * tanf(r_refdef.fov_y * half);
     const glm::vec3 dir  = glm::normalize(
         glm::vec3{f[0], f[1], f[2]} + glm::vec3{r[0], r[1], r[2]} * sx + glm::vec3{u[0], u[1], u[2]} * sy);
-    return textureAlong(glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]}, dir);
+    const glm::vec3  from{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    float            away  = reach;
+    const texture_t* found = textureAlong(from, dir, &away);
+    if (model)
+    {
+        *model = modelAlong(from, dir, away);
+    }
+    return found;
 }
 
 void stopWalking()
@@ -1093,7 +1171,8 @@ void drawDestruction()
         editOnce(GroupDestruction, "Shootable Light", [&](Settings& s) { s.marks.lightShoot = shoot - 1; });
     }
     tip("Whether a shot or a blow breaks its lamps (its glowing parts): glass, the lamp dark, its light dimmed by its share "
-        "and the room relit. Auto: yes for a glowing texture (an animated one: a light's).");
+        "and the room relit. Auto: yes for a glowing texture (an animated one: a light's). On a button or a switch you press "
+        "it never breaks, whatever this says.");
     ImGui::SameLine();
     if (lamps < 0)
     {
@@ -1398,6 +1477,11 @@ void drawTexture()
         return;
     }
     ImGui::Text("%s%s", win.name, win.lock ? "" : "  (under the crosshair)");
+    if (!win.lock && win.inFront) // (shootlights6: what it can't edit, said)
+    {
+        ImGui::TextDisabled("In front of it: %s, a model with its own skin. Only the map's textures can be edited here.",
+                            win.inFront);
+    }
 
     win.relatives.clear();
     for (int i = 0; i < static_cast<int>(win.textures.size()); ++i)
@@ -1999,7 +2083,8 @@ void frame()
     findTextures();
     if (!win.lock && win.edit.changes.empty() && win.heldId == 0)
     {
-        if (const texture_t* tx = textureOnScreen(0.5f, 0.5f))
+        win.inFront = nullptr;
+        if (const texture_t* tx = textureOnScreen(0.5f, 0.5f, &win.inFront))
         {
             show(textweaks::keyOf(tx->name), false);
         }

@@ -72,6 +72,7 @@
 #include "tunables/vr_tunables_embed.hpp"
 #include "tunables/vr_tunables_misc_a.hpp"
 #include "tunables/vr_tunables_misc_d.hpp"
+#include "tunables/vr_tunables_misc_s.hpp"
 #include "vr_held.hpp"
 #include "vr_heldpose.hpp"
 #include "vr_hitmodel.hpp"
@@ -80,6 +81,7 @@
 #include "vr_edictindex.hpp"
 #include "vr_progs.hpp"
 #include "vr_ragdoll_server.hpp"
+#include "vr_shootlights.hpp"
 #include "vr_protocol.hpp"
 #include "vr_grip_mode.hpp"
 #include "vr_units.hpp"
@@ -913,6 +915,16 @@ void findBodies(edict_t* ent, const glm::vec3& com, float reach)
 
 void callStuck(func_t fn, edict_t* ent, edict_t* host, int kind, float speed)
 {
+    // shootlights6: a blade in a lamp breaks it as a thrown thing's hard hit does (its own contact ends here, stuck:
+    // vr_box3d_step.cpp's noteLampHits never sees it)
+    if (kind == Level)
+    {
+        shootlights::strike(fieldVec(ent, fields().vr_stick_at),
+                            fieldVec(ent, fields().vr_stick_dir),
+                            speed / units::metresToUnits() * static_cast<float>(vr_shootlights_prop.value),
+                            host,
+                            2.f);
+    }
     const int oldSelf       = pr_global_struct->self;
     const int oldOther      = pr_global_struct->other;
     pr_global_struct->self  = EDICT_TO_PROG(ent);

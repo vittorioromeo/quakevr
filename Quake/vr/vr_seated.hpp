@@ -48,7 +48,8 @@ bool raise(const TrackingState& in, TrackingState& out);
 [[nodiscard]] float handDrop(float realY);
 
 // The crouch toggle (vr_crouch_toggle) is on: the view and the body lowered by vr_seated_crouch_depth, seated or
-// standing (crouchtut; never in flat play). The wrist gadget's crouched mark.
+// standing (crouchtut; never in flat play). The wrist gadget's crouched mark. Let go by a death (once alive again), a
+// disconnect or a new game; kept into the next level.
 [[nodiscard]] bool toggled();
 
 // A stick press chosen for the crouch toggle (vr_crouch_button 2, 3): `now` is the press (true) or its release. True: the
@@ -62,6 +63,11 @@ bool raise(const TrackingState& in, TrackingState& out);
 
 // vr_crouch_toggle_test (Debug > Tests; a headset, the mock's): one frame of it (vr_input.cpp, after the sticks).
 void testFrame(const SeatCtx& ctx);
+
+// CL_Disconnect (seat 0, the headset's): standing at the next game, a running vr_crouch_toggle_test ended. Not while
+// `loadingSave`: a save loaded while alive keeps the toggle as it is.
+void disconnected();
+void loadingSave(bool on);
 
 // The chosen crouch stick is also the one that starts bullet time (vr_bullettime_trigger): both happen on a press.
 [[nodiscard]] bool crouchButtonConflict();

@@ -1164,12 +1164,7 @@ float restStep(Pin& pin, int hand, int bits, glm::vec3& pos, const glm::vec3& ro
         r.prevOk = r.drawnFrame == host_framecount - 1;
         r.prevAt = r.drawnAt;
     }
-#ifndef QVR_NO_TESTS
-    // (vr_climb_debug_drawn 3: the log with the hands as they were drawn before, at their controllers: its "before")
-    if (flatplay::active() || vr_climb_debug_drawn.value >= 3.f)
-#else
     if (flatplay::active())
-#endif
     {
         r = Pin::Rest{};
         return 0.f;

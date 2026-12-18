@@ -4192,5 +4192,6 @@ QVR_TUNABLE_SLIDER(vr_shootlights_glass, "Lamp Glass Amount", 0.0f, 4.0f, 0.1f, 
 QVR_TUNABLE_SLIDER(vr_shootlights_glass_size, "Lamp Glass Size", 0.25f, 4.0f, 0.05f, "x%.2f", 0.1f, 10.0f, "The glass shards this many times as big.")
 QVR_TUNABLE_SLIDER(vr_shootlights_hit_volume, "Lamp Hit Volume", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "A hit lamp's glass clink: its volume.")
 QVR_TUNABLE_SLIDER(vr_shootlights_break_volume, "Lamp Break Volume", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "A broken lamp's smash: its volume.")
+QVR_TUNABLE_SLIDER(vr_shootlights_loose, "Hollow Lamp Depth", 0.0f, 128.0f, 4.0f, "%.0f units", 0.0f, 1024.0f, "A lamp with nothing solid behind it breaks when a nail, a thrown thing or a blow goes through it and stops within this many units behind it. Bullets break it anywhere on their way. 0: such lamps never break.")
 QVR_TUNABLE_SLIDER(vr_shootlights_near, "Lamp Near-Miss Reach", 0.0f, 32.0f, 1.0f, "%.0f texels", 0.0f, 64.0f, "A hit on a light texture between its lamps counts on the nearest lamp on that face this many texels away or nearer (0: only a hit on a lamp).")
 QVR_TUNABLE_SLIDER(vr_shootlights_attenuation, "Lamp Glass Sound Falloff", 0.1f, 2.0f, 0.05f, "%.2f", 0.0f, 4.0f, "The glass sounds' attenuation (1 as a monster's; 0.5 heard twice as far).")

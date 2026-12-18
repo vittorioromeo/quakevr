@@ -14252,6 +14252,60 @@ game plays differently.
   modladder 9/1 (AD's ladder), blend_autoexport 5/1 (the export's bytes), vr_fontstyle_live_test 0/1. tunables_test
   cannot run in a lane (it looks for the tree's tunables.cfg: 10 false failures there).
 
+## testfails: the tests failing on origin/next, sorted (branch agent/testfails, 2026-12-18)
+
+Each test of the list run once on 21cb3d2a80, its failing lines read, then the commit behind it looked for. Half the
+list is settled; what is left, with what is known, is in the kit's NEXT_FAILS.md.
+
+**The game was broken, fixed.**
+- **An armed enemy's sword or axe blow hit you three times at once** (VR and flat), when it had been held back because
+  your weapon was near its way: 33 damage for 11, and a parry of it counted three times. Since 1355a0093f (12-13) a
+  swing's way is chosen by two trial poses before the real one (`agSwingDryAt`); the grunt and its weapons are put back
+  after each, you are not, and the trial pose also ran the held blow (`VR_DRP_Frame`). A trial now counts the held blow
+  as done. vr_pd_test 2 (6/2, "ended (12 of 4)") is 8/0 on seeds 1 to 4; those blows hurt a third of what they did
+  since 12-13, as before it.
+- **A bayonet or a dagger on a gun did not stick in what it was thrust into** (VR and flat, every gun that takes one).
+  `attach::fromMuzzle`, the server's measure of where the blade is, moved to `vr_grip_geometry.cpp` in 834d78bf38
+  (12-16) and put a point in the model's own units through `modelspace::baseMatrix`, which takes the file's raw vertices:
+  its scale was applied twice and the blade shrank to 1.6 units, 22 units from the drawn one. The blow found the blade
+  "44 cm off its model" and did not stick. Now `view::lyingModelPoint`, which undoes the file's scale. attach_test
+  41/11 before; its VR, flat, dagger, every-gun, hand-trip and embedsettle parts all pass after.
+- **A tug at an enemy's weapon held its other arm** (or its gun). The tug takes the limb nearest the middle of the hand
+  that holds the weapon; `ragdollPartMiddle` gave the body's mass centre, and the hand's body carries its gun's box with
+  its weight (vr_box3d_gunbody.cpp), so the middle lay 11 units down the barrel, by the support hand. Now the limb's own
+  shapes' centre, without the gun's and the blade's; and the rig's loose weapon is never what a tug holds (as a body
+  grab, b528610a11). agrunt 21 7/0 (6/1 to 3/4), 31 and 32 6/0 (5/1), 39 5/0, 74 and 91 1/0.
+- **A dedicated server had no `vr_serverrules`**: the command was registered only where the client starts. It has its
+  own now (`registerServerCommands`; without the "unset" count: the rule pages it checks are the menus'). mp_rules 16/0.
+
+**The test was out of date, updated** (the change named beside each expectation).
+- menu_flat_panel: Quit asks in one confirmation (67a2f34bbd). Its config is now looked for in the lane's own folder.
+- flatitems: the super shotgun left lying is not taken by walking over it (dc5f81255b, floating weapons need a hand).
+- flatgrabthrow: Heavy Drag Slowdown 0.55 (188261adf0) pinned to 0 for the old distances, and a new run with it on;
+  the shoved grunt grabbed from 30 units nearer (435c0dc186: the shove lands 0.08 s sooner and 1.1 times harder; he was
+  62 units away, the reach 41). The dead ogre of "ragpush" dies without the dying stagger: its steps took him out of H's
+  reach at some seeds (0 of 3 alone, 3 of 3 with it off).
+- attachmenu_test: every gun's own dagger offset is 0 in his defaults of ddfec80d6e (the rocket launcher's x aside).
+- build_boundary: the 12 new dependencies are vr_shootlights_test.cpp's (a test that looks at both sides), listed.
+- vr_prop_impact_test 8 (no punch hurt the crate): the mock hand closed its fist within reach of the crate's top edge,
+  took hold of it (`vr_climb_props`), climbed the crate and came off with the hand open, and an open hand pushed out
+  strikes nothing. The fist now closes before the first case: 12 of 12 punches land, 3/0.
+- vr_pd_test 2's scene: the gun a blow knocks out of your hand flew into the grunt and took its axe, so no more blows
+  came to count (hidden while each counted three times). The test sets `vr_agrunt_disarm` 0 and puts it back.
+
+**Only the worker's base**: dwell_lance, flatthrust and flatlance need Dwell's data in `bases/<tree>/qbase`.
+**Passing on next now**: settings_page, vr_classic_roundtrip_test, vr_obsrec_test, vr_fontstyle_live_test, blend_texflow.
+
+**For him**: `v_shot.blend` still has the shotgun's support grip ("hs 1") from before his offsets of 226a273cc7 (11-10).
+Saving it in Blender with export on writes the old grip into weapons.txt; that is blend_autoexport's 5/1 (its six model
+files match the shipped ones). blend_autoexport and blend_texflow both put weapons.txt back as they found it, so run
+side by side in one tree they can leave the old numbers there.
+
+**Looked at, not it**: `vr_embed_keepblade` (meleedisarm) is not behind attach, spear or embed_blood: the same results
+with it 1 and 0. A flat player's bare fists do hurt an explosive box: 8 and 6 of its 20 health a jab with his body 2
+units from its face. From 10 units the jab is at the arm's end, 3.0 m/s and slower, and does nothing (a crate from 4
+units: 9 a jab). Its reach, and not vr_prop_impact_test 8's cause.
+
 ## seedfails: the seeded tests' failures at other seeds: one game bug, the rest the tests' own (branch agent/seedfails, 2026-12-18)
 
 - **Game bug, found, not fixed: props fall out of the world through a deep crater.** When blasts at one spot dig down to
@@ -14409,3 +14463,89 @@ of our 25.5 s).
   To ship: +0.25 MB of exe and 48 KB of shaders; `vulkan-1.dll` comes with the graphics driver (make it delay loaded). Needs
   Vulkan 1.2 with acceleration structures, ray query and buffer device address: nothing in it is NVIDIA's own, but AMD, Intel
   and Linux (it has the code for it and a build.sh) are untested here.
+
+## reviewrest: the rest of the 2026-12-18 code review (branch agent/reviewrest, 2026-12-18)
+
+Points 2, 5 to 11 of the outside review's part 2, each its own commit (1, 3 and 4: agent/shootlights6).
+
+- **2**: `r_perf_off` bit 29 is gone; the bridges' look-ahead is always on.
+- **5, stacked pools (real)**: a flood kept liquid out of everything under the highest breach (`minBreachZ`), so an upper
+  pool let down into an emptied lower one stayed up in the hole. Proof, in vrgeomodwater's new sealed "stack" (two pools
+  over a dry basement): before, in both orders, (80 800 -40) was water and the basement held 3456 of 6912; now both pools
+  reach it. `minBreachZ` is removed; what stays out is only the pool's own piece; pools merge until nothing changes.
+- **6, the reaction scan**: which liquids can meet is asked first (the pools' and the world's leafs); with one kind the
+  three scans are skipped, and their texts are made only when tracing. LTO, 60 of each way in turn, medians: vrliquidtest's bay 1 (13963 cells)
+  9.54 -> 7.23 ms, vrtesthall's first crater (22045 cells) 12.92 -> 9.52 ms, the results' hash the same. On the solver's
+  thread: no frame time changes. With both kinds (start's water and lava) nothing is skipped: same counts as before.
+- **7, brush slots**: an ended flow, waterfall or drain sheet gives its slot back in place and the rest stay drawn
+  (`dropEnded`), instead of a whole rebuild when the flows ran out.
+- **8, the stick crouch** (`crouch.on`): death ends it, but the view stays where it was until he is alive again (respawn,
+  restart, a save loaded after dying); a disconnect (a server's drop too) and a new game or `map` start standing; a level
+  change keeps it, alone and online. Only the toggle and its easing are reset, per player, and a stick or button still
+  held does not toggle again by its release. Let go where a connected game is left, not at a
+  load's second disconnect. A save loaded while alive: as before, the toggle stays as it was at that
+  moment (it is not in the save). The test's own state (`crouch.test.on`) ends with the world too.
+- **9**: an online client's flashlight goes out at a level change, as alone and on the host; worn where it was.
+- **10**: the Recording page's three lines about the headset's window show in VR only.
+- **11**: `vr_climb_debug_drawn` 3 and 4 and `carved.asks.oldSweep` removed, with what only they used. The sweep's own
+  old way stays as a parameter: `carved.asks.verify` compares against it.
+- **324b24b46f read once**: fluid, model cache, visor, one-use screen, stick crouch: no mistake found. Left over from it:
+  a debug text that always said "trapped 0" (removed with point 5).
+- **Tests**: crouch_test 25/0 (a death, the next level, a load, a disconnect, a new map: 7), fluidprop_test 8/0, fluidflow
+  2/0, mantledrawn 96/0, flash_level 17/0, oneuse_screen 77/0, modelslots 9/0 (--quick), carvedidx 2/0,
+  the Recording page dumped flat and VR (they differ by the three lines only),the new mp_levelkeeps 14/0 (an
+  online client's torch and crouch over a level change and a death), menu paths 0 missing. Failing the same on next:
+  geomodwater_test 14/8 (8eb5354b6d's fluid code built here: the same checks, the same dry counts on every line, the same
+  hashes; its 0.5 ms main thread check sits at its limit on both), mp_geomodwater 9/1, mp_geomodflood 7/12.
+- fluidprop_test's emptied pool failed on next too: it looked for a waterfall once the floods had settled, when it has
+  ended. `pools` now keeps the most falls seen while settling, so "not replayed" is checked over that whole time.
+
+## shootlights6: the lamps of his saves lightbug3 to 8, blades in lamps, no button breaks (branch agent/shootlights6, 2026-12-18)
+
+His words: "the pointed-at lamps don't seem to be shootable despite their textures in vr_texstudio being marked as such",
+"Throwing a bladed weapon that can embed into wall point-first into a light doesn't seem to damage/break it", "the
+pointed-at lamps still don't seem to be shootable, but they do not appear as textures in vr_texstudio", and after the
+lamp review "No button should break".
+
+- **lightbug3, 4, 5 (mg3 start): the fixture is drawn but not solid.** mg_tech04_8g/8f are world faces with nothing solid
+  behind them, 4 to 8 units in front of a solid beam. The shot went through and the lookup, from 4 units before the end,
+  found the beam. 1745 world lamp faces are so, on 28 maps of the local games (most: mg1 horde3, horde4, horde7, mg3 start,
+  mg1 mge2m2, mge3m1, mg3 map3).
+- **lightbug6, 7 (mg1 start): the lamp is a brush model made static** (wmet4_21_JM on `*33` and `*4`, a func_illusionary:
+  the server keeps no entity, the client draws it). Shots go through. lightbug8's is the same texture on solid world
+  geometry, so that one broke. About 1500 lamp faces are so (most: ad_azad, mg1 hub, ad_tfuma, mg1 start).
+- **Loose lamps** (vr_shootlights_internal.hpp, `looseAlong`): `Lamp::loose` (the point a unit behind is open), and the
+  models in `VR_ShootlightsNoteStatic` (PF_makestatic) or on a SOLID_NOT entity. `hitAt` looks back along the shot for the
+  first whole one it went through, before the lamp at its end: a player's or a monster's own shot from where they stand;
+  a nail, a thrown thing or a blow within `vr_shootlights_loose` (32) units of where it stopped. A blast reaches them
+  from behind too. A nail that flies through a lamp hanging further than that from a wall does not break it.
+- **A lamp's surface number was sent as 16 bits.** 19 maps have more than 65535 surfaces (mg1 hub, start, mge1m1, mge2m1,
+  mge2m2, mge4m1, mge5m2; mg3 map2b, map5, map6, map7, secret2; ad_azad, lavatomb, magna, sepulcher, swampy, tears,
+  tfuma): a lamp past that broke on the server and stayed lit on screen. 32 bits now, network version 75.
+- **Blades**: a blade that sticks never gets to Box3D's hard hit, which is what breaks a lamp for the blunt side.
+  `callStuck` (vr_axestick.cpp, every way a blade sticks) strikes the lamp at the same damage for its speed.
+- **Buttons**: an entity whose classname has "button" in it (func_button, func_axe_button, func_elvtr_button,
+  mge2m2_electrode_button) has no breakable lamps, whatever its texture's mark; one broken in an older save is whole
+  after the load. `_switch_1`, `newspd_but1`, `speedbz_but1` (marked lamps in his review) and `platbut1` are marked 0 for
+  any other brush that shows them; lamp_verdicts_test.py has them in `NO_BUTTON_BREAKS`, his export files unchanged.
+  Kept as he marked them: `switch_1` (an arrow sign on plain walls in 16 maps, on a button in 2), `bmk_pnl07a`.
+- **A removed brush entity's dark lamp stayed in the air**: places are stamped with the host frame and drawn only when
+  this frame or the last drew the entity (so the other eye, seat or view of a frame still counts).
+- **uncarvedPieces' one-second timer**: a line meets a carved wall's piece only once its model is made, a frame or more
+  after its box moved `geomod::version()`; the timer was there to ask again. The cache is keyed on
+  `brushes::worldPieceSerial()` as well now, which changes with each such model. A carved func_wall's or func_illusionary's
+  broken lamp loses its carved part too.
+- **A static brush model's lamps dim their room light** (makeLights skipped every brush model).
+- **vr_texstudio** did not see static brush models (they are in cl_visedicts only while a view is drawn); it does now. A
+  model before the wall under the crosshair is named: "a model with its own skin. Only the map's textures can be edited
+  here."
+- The boundary check's 12 rows for the shootlights test module are the same as agent/testfails' (e15a3af466).
+- `vr_shootlights_lamps aim [x y z pitch yaw]` also names the loose lamp a line goes through, the entities it passes, and
+  a button.
+- **His paint over the review**: he painted `mg_tech04_8g`'s lamps in vr_texstudio after the review ("Paint", 20dd3fc77e).
+  lamp_verdicts_test.py asks of a painted texture only that its lamps are lamps, not the review page's mask.
+- **Tests**: `bash Misc/quakevr/shootlights6_test.sh <agent>` (new): each of the six saves' aims (3/0 each; lightbug6 by
+  the gun's line, since the eyes' line passes 3 units under the lamp), `s6_loose` on mg1's and mg3's start, `s6_many`,
+  `s6_button`, `s6_blade`. shootlights2 (`extra`) has a new phase: a removed pillar leaves no dark lamp in the air. His
+  saves were also played flat with real shots, 4 per save: the lamp he aimed at goes dark in 3 to 7 (8's was broken
+  already). One pistol bullet only makes a lamp flicker.
