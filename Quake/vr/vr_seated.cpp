@@ -59,7 +59,8 @@ enum class TestMode
 {
     Crouch,
     Holster,
-    Swim
+    Swim,
+    Life
 };
 
 struct CrouchTest
@@ -87,6 +88,10 @@ struct Crouch
     bool   stickTaken[HAND_COUNT] = {}; // the stick press taken at its press (vr_crouch_button): its release is too
     slide::StickGesture down;           // the turning stick pulled down (vr_crouch_button 1)
     int                 toggles{0};     // vr_crouch_toggle's runs (the test)
+    bool                alive{false};   // seen alive in this world (its first health arrived)
+    bool                died{false};    // died since: standing once alive again
+    bool                loading{false}; // a save is being loaded: its disconnect keeps the toggle
+    int                 worlds{0};      // the worlds entered (the test)
     CrouchTest          test;
 };
 Crouch crouch;
@@ -151,6 +156,28 @@ void cancelByRealCrouch(const TrackingState& in)
     {
         crouch.on = false;
         Con_Printf("vr_crouch_toggle: standing (you crouched for real)\n");
+    }
+}
+
+// Dying lets the toggle go, once you are alive again (a respawn, a restart, a save loaded): not in the death view,
+// which would rise. At once, not eased: the view is a new one there.
+void standAfterDeath()
+{
+    if (cls.signon != SIGNONS)
+    {
+        return;
+    }
+    if (cl.stats[STAT_HEALTH] <= 0)
+    {
+        crouch.died |= crouch.alive; // (before the new world's first health arrives it reads 0 too)
+        return;
+    }
+    crouch.alive = true;
+    if (crouch.died)
+    {
+        crouch.died  = false;
+        crouch.on    = false;
+        crouch.eased = 0.f;
     }
 }
 
@@ -282,6 +309,7 @@ float handDrop(float realY)
 
 bool raise(const TrackingState& in, TrackingState& out)
 {
+    standAfterDeath();
     cancelByRealCrouch(in);
     easeCrouch();
     const float up = lift();
@@ -344,14 +372,16 @@ bool stickDown(float x, float y, bool allowed, bool slides)
 }
 
 // ---------------------------------------------------------------------------------------------------------------- test
-// vr_crouch_toggle_test <crouch|holster|swim> (Debug > Tests; the mock headset; Misc/quakevr/crouch_test.sh runs the
-// three): crouch (vrtesthall): vr_crouch_toggle standing lowers the head by the depth and back, a real crouch lets it
+// vr_crouch_toggle_test <crouch|holster|swim|life> (Debug > Tests; the mock headset; Misc/quakevr/crouch_test.sh runs the
+// four): crouch (vrtesthall): vr_crouch_toggle standing lowers the head by the depth and back, a real crouch lets it
 // go, seated it lowers the lift by the depth; the turning stick pulled down toggles it (on, off), not with
 // vr_crouch_button 0, not while running fast (the slide wins); an old config's vr_seated_crouch_button 1 and 2 become 2
 // and 3. holster (vrfiringrange, the shotgun in the right hip holster): the right stick's click (vr_kick) with the
 // empty hand at that holster kicks, binds nothing; the left stick's binds there as before; the main hand holding the
 // gun still at an empty holster binds with the kick's click, no kick. swim (vrtutorial's lesson 4 pool): under water
-// the stick pulled down swims down (+movedown) and toggles nothing.
+// the stick pulled down swims down (+movedown) and toggles nothing. life (vrtesthall, no god): crouched, a death keeps
+// the view's height until you are alive again, standing; the next level and a save loaded alive keep the crouch; a
+// disconnect and a map started anew stand you up.
 namespace
 {
 
@@ -376,7 +406,7 @@ void ctEnd()
     Cbuf_AddText(
         "vr_mock_stick main 0 0\nvr_mock_stick off 0 0\nvr_mock_button main stickclick 0\n"
         "vr_mock_button off stickclick 0\nvr_mock_button main grip 0\n-grabright\nvr_mock_hand main\n"
-        "vr_mock_hand off\nvr_mock_hand head\n-speed\n");
+        "vr_mock_hand off\nvr_mock_hand head\n-speed\n-jump\n");
     Cvar_SetValueQuick(&vr_crouch_button, crouch.test.buttonWas);
     Cvar_SetValueQuick(&vr_bodycal_seated, crouch.test.seatedWas);
     if (crouch.test.mode == TestMode::Holster && crouch.test.rthumbSaved)
@@ -400,7 +430,12 @@ void ctCut(const char* why)
 
 void worldLeft()
 {
-    ctCut("the map changed");
+    crouch.alive = false;
+    crouch.worlds++;
+    if (crouch.test.mode != TestMode::Life) // (it goes through several)
+    {
+        ctCut("the map changed");
+    }
 }
 
 mem::Reset crouchWorldReset{"crouch", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &worldLeft}; // seat-shared: a registration
@@ -793,6 +828,129 @@ void swimStep(const SeatCtx& ctx)
     }
 }
 
+// The toggle over a death, the next level, a save loaded, a disconnect and a new map (one run, vrtesthall).
+void lifeStep(const SeatCtx& ctx)
+{
+    CrouchTest& t     = crouch.test;
+    const bool  alive = crouch.alive && stat(ctx, STAT_HEALTH) > 0;
+    const bool  moved = crouch.worlds != t.was && alive && t.frames > 3;
+    switch (t.step)
+    {
+        case 0:
+            Cvar_SetValueQuick(&vr_bodycal_seated, 0.f);
+            Cvar_SetValueQuick(&vr_crouch_button, 1.f);
+            crouch.on = false;
+            ctNext();
+            break;
+        case 1: // crouched by the stick, held down through the death and the respawn
+            if (ctWait(alive && onGround() && crouch.eased < 0.01f && t.frames > 10, "on the ground, standing"))
+            {
+                t.was = crouch.toggles;
+                Cbuf_AddText("vr_mock_stick main 0 -1\n");
+                ctNext();
+            }
+            break;
+        case 2:
+            if (ctWait(crouch.on && crouch.eased > 0.99f, "the stick's crouch eased in"))
+            {
+                Cbuf_AddText("vr_hurt 1000\n");
+                ctNext();
+            }
+            break;
+        case 3:
+            if (ctWait(crouch.died, "dead"))
+            {
+                t.seen = false;
+                ctNext();
+            }
+            break;
+        case 4:
+            t.seen |= !crouch.on || crouch.eased < 0.99f;
+            if (t.frames == 72)
+            {
+                ctCheck(!t.seen && stat(ctx, STAT_HEALTH) <= 0, "dead for a second: the view keeps its height");
+                Cbuf_AddText("+jump\n");
+                ctNext();
+            }
+            break;
+        case 5:
+            if (ctWait(alive && !crouch.died, "alive again"))
+            {
+                ctCheck(!toggled() && crouch.eased == 0.f, va("alive again: standing at once (eased %.2f)", crouch.eased));
+                Cbuf_AddText("-jump\n");
+                ctNext();
+            }
+            break;
+        case 6:
+            if (t.frames == 20)
+            {
+                Cbuf_AddText("vr_mock_stick main 0 0\n");
+            }
+            if (t.frames == 40)
+            {
+                ctCheck(crouch.toggles == t.was + 1 && !crouch.on,
+                        "the stick held since before, then let go: no new toggle");
+                Cmd_ExecuteString("vr_crouch_toggle", src_command);
+                ctNext();
+            }
+            break;
+        case 7:
+            if (ctWait(crouch.eased > 0.99f, "crouched again"))
+            {
+                t.was = crouch.worlds;
+                Cbuf_AddText("changelevel vrtesthall\n");
+                ctNext();
+            }
+            break;
+        case 8:
+            if (ctWait(moved, "the next level"))
+            {
+                ctCheck(toggled() && crouch.eased > 0.99f, va("the next level: still crouched (eased %.2f)", crouch.eased));
+                t.was = crouch.worlds;
+                Cbuf_AddText("save crouch_life;load crouch_life\n");
+                ctNext();
+            }
+            break;
+        case 9:
+            if (ctWait(moved, "the save loaded"))
+            {
+                ctCheck(toggled() && crouch.eased > 0.99f,
+                        va("a save loaded alive: as it was, crouched (eased %.2f)", crouch.eased));
+                t.was = crouch.worlds;
+                Cbuf_AddText("disconnect;map vrtesthall\n");
+                ctNext();
+            }
+            break;
+        case 10:
+        case 12:
+            if (ctWait(moved, "the next game"))
+            {
+                ctCheck(!toggled() && crouch.eased == 0.f,
+                        va("%s: standing (eased %.2f)",
+                           t.step == 10 ? "disconnected, a new game" : "a map from the console",
+                           crouch.eased));
+                if (t.step == 12)
+                {
+                    ctEnd();
+                    return;
+                }
+                Cmd_ExecuteString("vr_crouch_toggle", src_command);
+                ctNext();
+            }
+            break;
+        case 11:
+            if (ctWait(crouch.eased > 0.99f, "crouched for the new map"))
+            {
+                t.was = crouch.worlds;
+                Cbuf_AddText("map vrtesthall\n");
+                ctNext();
+            }
+            break;
+        default:
+            break;
+    }
+}
+
 void crouchTest_f()
 {
     const char* arg = Cmd_Argc() > 1 ? Cmd_Argv(1) : "crouch";
@@ -800,6 +958,7 @@ void crouchTest_f()
     crouch.test           = CrouchTest{};
     crouch.test.mode      = !q_strcasecmp(arg, "holster") ? TestMode::Holster
                             : !q_strcasecmp(arg, "swim")  ? TestMode::Swim
+                            : !q_strcasecmp(arg, "life")  ? TestMode::Life
                                                           : TestMode::Crouch;
     crouch.test.buttonWas = vr_crouch_button.value;
     crouch.test.seatedWas = vr_bodycal_seated.value;
@@ -810,7 +969,21 @@ void crouchTest_f()
 
 void disconnected()
 {
-    ctCut("disconnected");
+    if (crouch.loading)
+    {
+        return;
+    }
+    crouch.on    = false;
+    crouch.eased = 0.f;
+    if (crouch.test.mode != TestMode::Life)
+    {
+        ctCut("disconnected");
+    }
+}
+
+void loadingSave(bool on)
+{
+    crouch.loading = on;
 }
 
 void testFrame(const SeatCtx& ctx)
@@ -837,6 +1010,9 @@ void testFrame(const SeatCtx& ctx)
         case TestMode::Swim:
             swimStep(ctx);
             break;
+        case TestMode::Life:
+            lifeStep(ctx);
+            break;
     }
 }
 
@@ -853,4 +1029,9 @@ void registerCommands()
 extern "C" void VR_CrouchDisconnected(void)
 {
     qvr::seated::disconnected();
+}
+
+extern "C" void VR_CrouchLoading(int on)
+{
+    qvr::seated::loadingSave(on != 0);
 }

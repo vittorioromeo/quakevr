@@ -1840,6 +1840,10 @@ za::Vector<Item> pageDebugReports()
                   "Button Off, not running fast: the slide); an old config's seated crouch button migrated. Also "
                   "\"holster\" (vrfiringrange: the kick's click at a holster kicks unless a gun is held still there) and "
                   "\"swim\" (vrtutorial's pool). Ends \"vr_crouch_toggle_test: N passed, M failed\"."),
+        command("Crouch Over a Death and a Level Test", "map vrtesthall; notarget; vr_crouch_toggle_test life")
+            .help("vr_crouch_toggle_test life (headset): crouched by the toggle, a death keeps the view's height until you are "
+                  "alive again, standing; the next level and a save loaded alive keep the crouch; a disconnect and a map "
+                  "started anew stand you up. Ends \"vr_crouch_toggle_test: N passed, M failed\"."),
         command("Wall Jump Test", "map vrtesthall; god; notarget; vr_walljump_test")
             .help("vr_walljump_test: runs at a wall at 45 and 80 degrees in the air and jumps near it: the way out the bank "
                   "shot's, a little lift, stamina paid, the grunt and the foot's knock sent; then a jump just after leaving "

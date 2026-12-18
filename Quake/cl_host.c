@@ -120,6 +120,14 @@ static void EndGame (qboolean error)
 	}
 }
 
+// QVR: a save loaded (Host_Loadgame_f): as CL_Disconnect, the crouch toggle kept
+static void LoadDisconnect (void)
+{
+	VR_CrouchLoading (1);
+	CL_Disconnect ();
+	VR_CrouchLoading (0);
+}
+
 // Scoped by the command dispatcher, including server-sent reconnect on a secondary connection.
 static clientseat_t *CommandClient (void)
 {
@@ -507,6 +515,7 @@ const host_local_t cl_host = {
 	.saveEquipment = VR_SaveFlashlightState,
 	.stopLoop = StopLoop,
 	.disconnect = CL_Disconnect,
+	.loadDisconnect = LoadDisconnect,
 	.activate = Activate,
 	.loadCount = VR_LoadCount,
 	.beginLoading = SCR_BeginLoadingPlaque,
