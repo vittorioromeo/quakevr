@@ -22,6 +22,10 @@
 //   A carved fixture still goes out as before (lightfixtures; a lamp in a carved box is no longer drawn dark here).
 // - Texture Tweaks (vr_texstudio): per texture "Shootable Light" (auto: a glowing texture not animated, its glow under
 //   three quarters of it; on; off) and "Light Health" (x), kept in geomod_textures.txt (vr_geomodtex.hpp).
+// - shootlights5: a light panel without fullbrights (any name) is lit by its brightest texels (panelCut); a `{`
+//   texture's see-through index 255 is never lamp; lava and fire by name are no lamps unmarked; a small texture's lamps
+//   may be smaller (minTexelsOf). Paint Lamps (Texture Tweaks): a texture's lamp texels by hand (lamp_paint.txt),
+//   exactly those. Light Strength: its lamps' lights relit that strong (lightGain; lightfixtures).
 #pragma once
 
 #include <glm/vec3.hpp>
