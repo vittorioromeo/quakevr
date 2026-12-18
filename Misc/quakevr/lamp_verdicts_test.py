@@ -95,6 +95,13 @@ def main(agent, dry, games):
             if not line.startswith("# "):
                 n, h, _, _, texels, fnv = line.split()
                 masks[(n.lower(), h)] = (n, texels, fnv)
+    # (a texture he painted lamps on by hand in vr_texstudio, after the page: his paint is the later word -- lamps there,
+    # not the page's mask; shootlights6: mg_tech04_8g, "Paint" 20dd3fc77e)
+    painted = {x.split()[0].lower() for x in open(TREE + "/quakevr/data/lamp_paint.txt", encoding="utf-8")
+               if x.strip() and not x.startswith("//")}
+    for k, (n, _, _) in list(masks.items()):
+        if k[0] in painted:
+            masks[k] = (n, "-", "-")
     lit = lambda low: verdicts.base(low) in marks and marks[verdicts.base(low)][1] == "1"
     maps = local_maps()
     lines = collections.defaultdict(list)  # (game, map) -> lines

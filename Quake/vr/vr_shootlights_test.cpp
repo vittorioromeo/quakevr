@@ -505,6 +505,7 @@ struct Extra
     za::Vector<int> four;  // (the four lamps of `light`)
     za::Vector<int> tried; // (the lamps crates were thrown at)
     double          area{0.0}, pillarZ{0.0};
+    glm::vec3       stood{0.f}; // (where the player was before the pillar's phases)
     float           floor0{0.f}, floorLast{0.f};
     glm::vec3       probeAt{0.f}, probeNormal{0.f, 0.f, 1.f};
     Counts          was;
@@ -1031,8 +1032,29 @@ void extraPillar()
     nextExtra("x_pillar1", 2);
 }
 
+// The player beside the pillar's lamp (shootlights6: its entity is sent and drawn only in his sight), or back.
+void standByPillar(bool back)
+{
+    edict_t* player = progs::placementPlayer(Cmd_LocalSeat());
+    LampView v;
+    if (!player || !serverLamp(extra.pillar, v))
+    {
+        return;
+    }
+    const glm::vec3 c{v.centre}, n{v.normal};
+    const trace_t   room = worldtrace::serverLine(c + n * 1.f, c + n * 100.f);
+    geom::store(back ? extra.stood : c + n * (1.f + room.fraction * 80.f), player->v.origin);
+    geom::store(glm::vec3{0.f}, player->v.velocity);
+    SV_LinkEdict(player, false);
+}
+
 void extraPillar1()
 {
+    if (const edict_t* player = progs::placementPlayer(Cmd_LocalSeat()))
+    {
+        extra.stood = glm::vec3{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
+    }
+    standByPillar(false);
     extra.t.check(serverBroken(extra.pillar) && clientBroken(extra.pillar), name2, "the rising pillar's lamp broken");
     extra.was   = counts();
     extra.tries = 0;
@@ -1042,6 +1064,7 @@ void extraPillar1()
 void extraPillar2()
 {
     // (until it stops: the same place 10 frames)
+    standByPillar(false);
     LampView v;
     (void)serverLamp(extra.pillar, v);
     extra.tries++;
@@ -2214,10 +2237,12 @@ void sixGone()
     }
     if (++extra.tries < 6)
     {
+        standByPillar(false);
         nextExtra("x_gone", 1);
         return;
     }
     extra.tries = 0;
+    standByPillar(true);
     extra.t.check(clientDarkArea(extra.pillar) <= 0.0, name2, "the pillar gone: its dark lamp with it (none left in the air)");
     nextExtra("x_shotgun0");
 }

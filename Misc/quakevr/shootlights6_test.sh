@@ -12,7 +12,7 @@ aim() { bash $KIT/run.sh "$A" -Filter "$F" -QuitOn "$V" -Timeout 240 -Script "vr
 aim mg3 "646.36 275.91 110.03 -57.41 39.90"
 aim mg3 "337.03 1800.38 110.03 -39.97 124.67"
 aim mg3 "71.57 1822.05 174.03 -49.52 179.01"
-aim mg1 "419.10 -52.29 46.02 -50.86 27.44"
+aim mg1 "419.10 -52.29 46.02 -52.37 27.20" # (lightbug6: where his gun points; his eyes' line passes 3 units under the lamp)
 aim mg1 "186.40 315.85 46.00 25.68 50.18"
 aim mg1 "186.40 315.85 46.00 -27.06 1.67"
 bash $KIT/run.sh "$A" -Filter "$F" -QuitOn "$Q" -Timeout 240 -Script "vr_campaign_native mg1;map start;wait15;god;vr_shootlights_test s6_loose"
