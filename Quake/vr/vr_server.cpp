@@ -1730,11 +1730,11 @@ constexpr float soundMargin     = 64.f; // units more
                     }
                     return true;
                 }
-                case QVR_SVC_SHOOTLIGHT: // [byte kind 1][short][byte][short][short][coord3 at][char3][byte]: a lamp hit
-                    len = 2 + 1 + 2 + 1 + 2 + 2 + 3 * c + 3 + 1;
+                case QVR_SVC_SHOOTLIGHT: // [byte kind 1][long][byte][short][short][coord3 at][char3][byte]: a lamp hit
+                    len = 2 + 1 + 4 + 1 + 2 + 2 + 3 * c + 3 + 1; // (vr_shootlights_server.cpp serverFrame, writeKey)
                     if (at + len > end || d[at + 2] != 1)
                         return false;
-                    seen = soundHeard(coordsAt(d + at + 10), 1.f);
+                    seen = soundHeard(coordsAt(d + at + 12), 1.f);
                     return true;
                 case QVR_SVC_GORESOUND: // [byte kind][short entity][coord3 at][byte strength]: a sound at ATTN_NORM
                     len = 2 + 1 + 2 + 3 * c + 1;
