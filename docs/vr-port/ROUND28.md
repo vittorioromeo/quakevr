@@ -14897,8 +14897,8 @@ compares are the same on both sides: three things only one side had were not.
   height if it emptied there (-392 here). The check also samples down to 40 under that lip: nothing over it is wet,
   but in this crater no open point lies under it either, so "almost all under the lip filled" proves nothing there.
 
-**Tests**: new `mp_geomodobsidian` (start's wall, then its plug, then a late joiner): 4 of its checks failed with no
-obsidian sent, 1 with the stale flood, 16/0 now. mp_geomodflood: every flood the host's (its 2 to 4 failures left are the
+**Tests**: new `mp_geomodobsidian` (start's wall, then its plug, then a late joiner): 6 of its 16 checks failed with no
+obsidian sent, 1 with the stale flood, 16/0 now. mp_geomodflood: every flood the host's (its 2 to 6 failures left are the
 0.5 ms main thread check, as geomodwater_test's). mp_geomodwater 10/0, mp_geomodjoin 21/0, mp_telecarve 14/0,
 fluidflow 2/0, fluidprop 8/0, telecarve 9/0, geomodsave 37/0, vrdestruct 54/0, geomodx 26/0. mp_geomod: once stopped at
 its own step "B never put at" (the carved worlds already checked equal), 40/0 the next run.
