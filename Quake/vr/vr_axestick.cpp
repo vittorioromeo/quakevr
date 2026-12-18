@@ -2454,8 +2454,18 @@ int stickHeld(edict_t* ent, edict_t* host, const glm::vec3& at, const glm::vec3&
     }
     else
     {
-        // (The blow landed short of its drawn model, or it isn't there. QC tries again as the blade comes on: VR_Embed_Wait.)
-        reason(ent, "a hand's blow at %s: the blade %.1f units short of its model (placed %s)", hostName, away, placed);
+        // (The blow landed short of its drawn model, or it isn't there. QC tries again as the blade comes on:
+        // VR_Embed_Wait.) (An edge's blow: how far its edge leads the way it goes, 1 dead ahead: a swing that leads
+        // with the cheek or the back is told from one that falls short.)
+        reason(ent,
+               "a hand's blow at %s: the blade %.1f units short of its model (placed %s, its edge leading %.2f, going %.2f %.2f %.2f)",
+               hostName,
+               away,
+               placed,
+               blade->how != howPoint ? bestLead : 1.f,
+               way.x,
+               way.y,
+               way.z);
         setFieldFloat(ent, f.vr_stick_depth, away);
         return -1;
     }
