@@ -36,11 +36,15 @@ namespace qvr::shootlights
 namespace
 {
 
-constexpr int    minTexels = 8;    // a region this big or more is a lamp (on a small texture: minTexelsOf)
-constexpr int    mostTiles = 4096; // a surface's tiles looked at, at most (a region's)
-constexpr double onFace    = 0.3;  // a lamp: this share of its region's box on the face, at least
+constexpr int minTexels = 8;    // a region this big or more is a lamp (on a small texture: minTexelsOf)
+constexpr int mostTiles = 4096; // a surface's tiles looked at, at most (a region's)
+// a lamp: this share of its region's box on the face, at least, or this many texels of it (lampverdicts2: was 0.3 of
+// boxes that reached to the texture's edge; on the local games' maps 14 of 29000 faces with a lamp that show some of
+// its glow lost it, 1600 that had none have one, and 4700 faces that show none of its glow no longer have one)
+constexpr double onFace       = 0.15;
+constexpr double onFaceTexels = 32.0;
 // lampverdicts: on a face of a light so marked (lightshoot 1), also a part of a lamp that is this share of the face and
-// this many texels: a texture cut to its lamp's edge, a thin strip of light (Dimension of the Machine's baselt_c)
+// this many texels: a small face cut out of its lamp (Arcane Dimensions' +0fieldmod)
 constexpr double litFace       = 0.4;
 constexpr double litFaceTexels = 16.0;
 constexpr double onBandFace    = 0.01;  // ... a band's: any sliver (its cluster breaks as one; none left lit)
@@ -78,10 +82,14 @@ constexpr int         mostFrames = 10; // an animation's frames, at most (+0 to 
 // The longest run of unoccupied places round a ring of `n`: the occupied ones begin after it (`start`), `len` long.
 void span(const za::Vector<za::U8>& occupied, int n, int& start, int& len)
 {
+    // (from a free place right after an occupied one: the run that wraps round the ring's end is counted whole.
+    // lampverdicts2: from the first free place, most lamps' boxes reached to the texture's edge, and a face cut close
+    // round one, Quoth's ceil_nu5, held too little of it to have a lamp)
     int free = -1;
     for (int i = 0; i < n && free < 0; i++)
     {
-        free = occupied[static_cast<za::SizeT>(i)] ? -1 : i;
+        const bool before = occupied[static_cast<za::SizeT>(i > 0 ? i - 1 : n - 1)] != 0;
+        free              = before && !occupied[static_cast<za::SizeT>(i)] ? i : -1;
     }
     if (free < 0)
     {
@@ -510,7 +518,9 @@ void surfaceLamps(World& w, const qmodel_t& m, int item, int sub, za::Vector<glm
         hi = glm::max(hi, st);
     }
     const double W = tl.W, H = tl.H;
-    const double enough = geomodtex::marksOf(tl.tex->name).lightShoot == 1 ? za::max(area(face) * litFace, litFaceTexels) : 1e30;
+    const double enough = geomodtex::marksOf(tl.tex->name).lightShoot == 1
+                              ? za::min(za::max(area(face) * litFace, litFaceTexels), onFaceTexels)
+                              : onFaceTexels;
     for (za::SizeT r = 0; r < tl.regions.size(); r++)
     {
         const Region& g  = tl.regions[r];

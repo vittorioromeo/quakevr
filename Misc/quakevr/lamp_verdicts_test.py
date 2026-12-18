@@ -1,6 +1,7 @@
 # lamp_verdicts_test.py <agent> [--dry] [--game <mg1,...>] -- his lamp review (lampverdicts, 2026-12-18) held to the
-# engine: every texture of lamp_verdicts_1218.txt he called a light has lamps a shot breaks, with the very mask the page
-# showed him (lamp_verdicts_1218_masks.txt), every one he called wrong has none; and the marks shipped are his verdicts.
+# engine: every texture of his exports (lamp_verdicts_1218.txt; lamp_verdicts_rest_1218.txt, the shorter page's, partial)
+# he called a light has lamps a shot breaks, with the very mask the page showed him (..._masks.txt), every one he called
+# wrong has none; and the marks shipped are his verdicts.
 # - The maps: the fewest that hold every texture (each pixel variant of a name), and for every light's animation frame
 #   that a map's faces carry a map of it (an unlit frame: its lit frame's lamps, lamps on the faces).
 # - One engine run a game (vr_campaign_native; Arcane Dimensions: vr_campaign_native ad), vr_shootlights_test verdicts
@@ -17,9 +18,14 @@ import qvrtest
 
 TREE = os.path.dirname(os.path.dirname(HERE)).replace("\\", "/")
 MAPS_A_RUN = 8
-# on these maps the light's faces show next to none of its lamps: nothing to break there
-UNLIT_FACES = {("ad_tfuma", "bz2_5g")}  # (4 faces, a strip of 8 texels, 8% of it lamp)
+# on these maps the light's faces show none of its lamps (bz2_5g's: 8% of a strip of 8 texels): nothing to break there
+UNLIT_FACES = {("ad_tfuma", "bz2_5g"), ("ad_mountain", "bblight"), ("hip1m4", "comp1_6"), ("e1m6", "light1_7"),
+               ("ad_tfuma", "speedbz_mtrimly"), ("start", "sym10_2"), ("tim14", "tlight02"), ("horde7", "baselt_c")}
+NOT_MAPS = re.compile(r"glass\d+")  # (Arcane Dimensions' glass pieces: brush models, the game does not spawn them)
 LANES = 4  # runs at once, each in its lane's game folder
+# his verdicts, and the pictures he gave them on
+ROWS = ("lamp_verdicts_1218.txt", "lamp_verdicts_1218_same.txt", "lamp_verdicts_rest_1218.txt")
+MASKS = ("lamp_verdicts_1218_masks.txt", "lamp_verdicts_rest_1218_masks.txt")
 TAKE = {"button_0": "wrong", "light_sf24": "light", "r_cruxluminis": "light"}  # (his words, the coordinator's brief)
 
 
@@ -58,6 +64,7 @@ def local_maps():
                 for name, d in review.pak_entries(p):
                     low = name.lower()
                     if low.startswith("maps/") and low.endswith(".bsp") and not os.path.basename(low).startswith("b_") and (
+                            not NOT_MAPS.fullmatch(os.path.basename(low)[:-4])) and (
                             game != "id1" or os.path.basename(low)[:-4] in loads):
                         tex = {n.lower(): (n, hashlib.md5(px.tobytes()).hexdigest()[:12]) for n, px in review.bsp_textures(d)}
                         out[(game, os.path.basename(low)[:-4])] = (tex, bsp_faces(d))
@@ -66,7 +73,7 @@ def local_maps():
 
 def main(agent, dry, games):
     t = qvrtest.Tally("lamp_verdicts_test")
-    rows = verdicts.read_rows(HERE + "/lamp_verdicts_1218.txt") + verdicts.read_rows(HERE + "/lamp_verdicts_1218_same.txt")
+    rows = [r for name in ROWS for r in verdicts.read_rows(HERE + "/" + name)]
     marks, liquids, noted, refused = verdicts.decide(rows, TAKE)
     t.check(not refused and not noted, "every row decided %s" % (refused + noted))
     shipped = {}
@@ -78,10 +85,11 @@ def main(agent, dry, games):
     t.check(not wrong_marks, "geomod_textures.txt has his verdicts (not: %s)" % wrong_marks)
 
     masks = {}  # (name, hash) -> (texels, fnv)
-    for line in open(HERE + "/lamp_verdicts_1218_masks.txt", encoding="utf-8"):
-        if not line.startswith("# "):
-            n, h, _, _, texels, fnv = line.split()
-            masks[(n.lower(), h)] = (n, texels, fnv)
+    for name in MASKS:
+        for line in open(HERE + "/" + name, encoding="utf-8"):
+            if not line.startswith("# "):
+                n, h, _, _, texels, fnv = line.split()
+                masks[(n.lower(), h)] = (n, texels, fnv)
     lit = lambda low: verdicts.base(low) in marks and marks[verdicts.base(low)][1] == "1"
     maps = local_maps()
     lines = collections.defaultdict(list)  # (game, map) -> lines
@@ -101,6 +109,17 @@ def main(agent, dry, games):
             on = "1" if low in maps[m][1] and (m[1], low) not in UNLIT_FACES else "0"
             lines[m].append("%s %s %s %s %s %s" % (m[1], n, *(("1", texels, fnv) if lit(low) else ("0", "-", "-")), on))
         left -= where[m]
+    # a light whose map above has it on no face, or on faces that show no lamp: on one that does, if any
+    seen = {x.split()[1].lower() for v in lines.values() for x in v if x.endswith(" 1")}
+    for low, h in sorted(masks):
+        if lit(low) and low not in seen:
+            m = next((m for m in sorted(maps, key=lambda m: (m not in lines, m))
+                      if low in maps[m][1] and maps[m][0].get(low, ("", ""))[1] == h and (m[1], low) not in UNLIT_FACES), None)
+            if m:
+                seen.add(low)
+                lines[m].append("%s %s 1 %s %s 1" % (m[1], masks[(low, h)][0], *masks[(low, h)][1:]))
+            else:
+                print("lamp_verdicts_test: no map here shows its lamps on a face: %s" % masks[(low, h)][0])
     # a light's frames on faces: each once, with lamps there
     done = set()
     for m in sorted(maps, key=lambda m: (m not in lines, m)):
