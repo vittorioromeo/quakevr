@@ -912,20 +912,23 @@ QVR_DEBUG_CMD void test_f()
             s.steamBursts,
             s.steamMaxFrame,
             s.splashes);
-        Con_Printf(
-            "geomodwater: react last: basins lava %d cool %d, touching %d, sources %d lava %d cool, contacts %d "
-            "(< 0: in the open), set %d; both %d, lava's %d, cool's %d\n",
-            s.react[0],
-            s.react[1],
-            s.react[2],
-            s.react[3] / 100000,
-            s.react[3] % 100000,
-            s.react[4],
-            s.react[5],
-            s.react[6],
-            s.react[7],
-            s.react[8]);
-        Con_Printf("geomodwater: react basins %s\n", s.reactWhy);
+        if (s.reactWhy[0]) // (`vr_geomod_water trace 1`)
+        {
+            Con_Printf(
+                "geomodwater: react last: basins lava %d cool %d, touching %d, sources %d lava %d cool, contacts %d "
+                "(< 0: in the open), set %d; both %d, lava's %d, cool's %d\n",
+                s.react[0],
+                s.react[1],
+                s.react[2],
+                s.react[3] / 100000,
+                s.react[3] % 100000,
+                s.react[4],
+                s.react[5],
+                s.react[6],
+                s.react[7],
+                s.react[8]);
+            Con_Printf("geomodwater: react basins %s\n", s.reactWhy);
+        }
         if (k.overrun > 0)
         {
             Con_Printf("geomodwater: react overrun first at (%.0f %.0f %.0f)%s%s\n",

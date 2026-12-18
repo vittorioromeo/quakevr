@@ -2165,8 +2165,55 @@ void solve(Job& j)
         };
         const auto cutBetween = [&](const glm::ivec3& a, const glm::ivec3& b)
         { return inPiece(j.pieces, (middleOf(a) + middleOf(b)) * 0.5); };
-        for (int rpass = 0; rpass < 3; ++rpass)
+        // (reviewrest) Nothing reacts without both sides: the basins' liquids, then the map's own beside them.
+        za::U8 sides = 0;
+        for (const Basin& b : basins)
         {
+            sides |= b.merged || b.filledCells.empty() ? 0 : sideOf(b.contents);
+        }
+        for (int i = 1; i <= world->numleafs && (sides == 1 || sides == 2); ++i)
+        {
+            sides |= sideOf(worldtrace::liquidKind(world->leafs[i].contents));
+        }
+        const int rpasses = sides == 3 ? 3 : 0;
+        if (j.trace)
+        {
+            for (const Basin& b : basins)
+            {
+                j.react[0] += !b.merged && sideOf(b.contents) == 1 ? 1 : 0;
+                j.react[1] += !b.merged && sideOf(b.contents) == 2 ? 1 : 0;
+                if (b.merged || sideOf(b.contents) == 0 || b.filledCells.empty())
+                {
+                    continue;
+                }
+                glm::ivec3 lo{1 << 20}, hi{-(1 << 20)};
+                for (const glm::ivec3& c : b.filledCells)
+                {
+                    lo = glm::min(lo, c);
+                    hi = glm::max(hi, c);
+                }
+                char line[192];
+                q_snprintf(line,
+                           sizeof(line),
+                           "[%s%s vol %d filled %d (%d %d %d)-(%d %d %d) level %.0f->%.0f] ",
+                           b.contents == CONTENTS_LAVA ? "lava" : "cool",
+                           b.isInjection ? " poured" : "",
+                           b.volume,
+                           static_cast<int>(b.filledCells.size()),
+                           lo.x * 8,
+                           lo.y * 8,
+                           lo.z * 8,
+                           hi.x * 8 + 8,
+                           hi.y * 8 + 8,
+                           hi.z * 8 + 8,
+                           b.origLevel,
+                           b.eqLevel);
+                q_strlcat(j.reactWhy, line, sizeof(j.reactWhy));
+            }
+        }
+        for (int rpass = 0; rpass < rpasses; ++rpass)
+        {
+            const bool said = j.trace && rpass == 0;
             struct RCell
             {
                 za::U8 sides  = 0;     // the basins' sides filling it (1 lava, 2 cool)
@@ -2244,40 +2291,8 @@ void solve(Job& j)
                     }
                 }
             }
-            if (rpass == 0)
+            if (said)
             {
-                for (const Basin& b : basins)
-                {
-                    j.react[0] += !b.merged && sideOf(b.contents) == 1 ? 1 : 0;
-                    j.react[1] += !b.merged && sideOf(b.contents) == 2 ? 1 : 0;
-                    if (b.merged || sideOf(b.contents) == 0 || b.filledCells.empty())
-                    {
-                        continue;
-                    }
-                    glm::ivec3 lo{1 << 20}, hi{-(1 << 20)};
-                    for (const glm::ivec3& c : b.filledCells)
-                    {
-                        lo = glm::min(lo, c);
-                        hi = glm::max(hi, c);
-                    }
-                    char line[192];
-                    q_snprintf(line,
-                               sizeof(line),
-                               "[%s%s vol %d filled %d (%d %d %d)-(%d %d %d) level %.0f->%.0f] ",
-                               b.contents == CONTENTS_LAVA ? "lava" : "cool",
-                               b.isInjection ? " poured" : "",
-                               b.volume,
-                               static_cast<int>(b.filledCells.size()),
-                               lo.x * 8,
-                               lo.y * 8,
-                               lo.z * 8,
-                               hi.x * 8 + 8,
-                               hi.y * 8 + 8,
-                               hi.z * 8 + 8,
-                               b.origLevel,
-                               b.eqLevel);
-                    q_strlcat(j.reactWhy, line, sizeof(j.reactWhy));
-                }
                 j.react[2] = static_cast<int>(rcells.size());
                 j.react[3] = static_cast<int>(srcs[0].size() * 100000 + srcs[1].size());
             }
@@ -2379,7 +2394,7 @@ void solve(Job& j)
                     open = open || ((ra.reach & 1) != 0 && (it->second.reach & 2) != 0);
                 }
             }
-            if (rpass == 0)
+            if (said)
             {
                 j.react[4] = static_cast<int>(contactA.size()) * (open ? -1 : 1);
                 for (const auto& [rk, r] : region)
@@ -2498,7 +2513,7 @@ void solve(Job& j)
                     }
                 }
             }
-            if (rpass == 0)
+            if (said)
             {
                 j.react[5] = static_cast<int>(made.size());
             }
