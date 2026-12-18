@@ -724,6 +724,7 @@ struct World
         za::Vector<za::Pair<za::SizeT, BoxSides>> sides;
         bool                                      again{false}; // a box gone or another in its place: all of them
     };
+    bool                  carveFirst{true}; // this world's first carveFrame is still to come
     unsigned              carveVersion{0};
     jobs::Future<Carving> carveJob;
     unsigned              carveJobVersion{0};

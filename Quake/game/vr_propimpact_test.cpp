@@ -803,34 +803,56 @@ float VR_PropImp_ThrowMult (float r)
 
 namespace
 {
-// The spot `dist` ahead of the player at his feet, or over it where the ground is higher (craterfloor: test 1's boxes blow a
-// crater under him; 24 under his middle was then inside the floor round it, and a thing put in the rock falls out of the
-// world: Box3D's level is its faces, hollow behind them). `back`: that far towards him is clear too, a crate's height (what
-// is thrown at it starts there). v_forward made by the caller.
+// A flat spot `dist` from the player to put things on (craterfloor): ahead of him, else turned by eighths of a circle to the
+// first one with level ground under a crate and nothing in the way `back` towards him, a crate's height (what is thrown at
+// it starts there). Test 1's boxes blow a crater ahead of him, and he falls into it: 24 under his middle was then inside
+// the rock round it (a thing put there falls out of the world: Box3D's level is its faces, hollow behind them), and a
+// crate on its rim is only grazed. Makes v_forward and the others, that way; none flat: ahead, over the ground.
 [[nodiscard]] glm::vec3 groundAhead (Ent player, float dist, float back)
 {
 	QCPP_VM ();
-	const glm::vec3 at = (E (player)->origin + (G->v_forward * dist)) + glm::vec3 (0.0f, 0.0f, -24.0f);
-	for (float lift = 0.0f; lift <= 192.0f; lift += 1.0f)
+	const float yaw = E (player)->v_viewangle.y;
+	glm::vec3 ahead {0.0f};
+	for (int turn = 0; turn < 8; ++turn)
 	{
-		const glm::vec3 p = at + glm::vec3 (0.0f, 0.0f, lift);
-		bool clear = true;
-		for (float up = 1.0f; up <= 33.0f && clear; up += 16.0f)
+		bi::makevectors (glm::vec3 (0.0f, yaw + (45.0f * static_cast<float> (turn)), 0.0f));
+		const glm::vec3 at = (E (player)->origin + (G->v_forward * dist)) + glm::vec3 (0.0f, 0.0f, -24.0f);
+		glm::vec3 spot = at;
+		bool clear = false;
+		for (float lift = 0.0f; lift <= 192.0f && !clear; lift += 1.0f)
 		{
-			const glm::vec3 a = p + glm::vec3 (0.0f, 0.0f, up);
-			clear = bi::pointcontents (a) != G->CONTENT_SOLID_;
-			if (clear && back > 0.0f)
+			spot = at + glm::vec3 (0.0f, 0.0f, lift);
+			clear = true;
+			for (float up = 1.0f; up <= 33.0f && clear; up += 16.0f)
 			{
-				bi::traceline (a, a - (G->v_forward * back), G->TRUE_, player);
-				clear = G->trace_fraction == 1.0f;
+				const glm::vec3 a = spot + glm::vec3 (0.0f, 0.0f, up);
+				clear = bi::pointcontents (a) != G->CONTENT_SOLID_;
+				if (clear && back > 0.0f)
+				{
+					bi::traceline (a, a - (G->v_forward * back), G->TRUE_, player);
+					clear = G->trace_fraction == 1.0f;
+				}
 			}
 		}
-		if (clear)
+		if (turn == 0)
 		{
-			return p;
+			ahead = clear ? spot : at;
+		}
+		bool flat = clear;
+		for (int k = 0; k < 5 && flat; ++k)
+		{
+			const glm::vec3 side ((k & 1) ? 20.0f : -20.0f, (k & 2) ? 20.0f : -20.0f, 8.0f);
+			const glm::vec3 from = spot + (k == 4 ? glm::vec3 (0.0f, 0.0f, 8.0f) : side);
+			bi::traceline (from, from - glm::vec3 (0.0f, 0.0f, 12.0f), G->TRUE_, player);
+			flat = G->trace_fraction < 1.0f && glm::abs (G->trace_endpos.z - spot.z) < 2.0f;
+		}
+		if (flat)
+		{
+			return spot;
 		}
 	}
-	return at;
+	bi::makevectors (glm::vec3 (0.0f, yaw, 0.0f));
+	return ahead;
 }
 } // namespace
 

@@ -31,9 +31,9 @@
 // floorwait and wallwait also check that the carve made again only the level's chunks it met.
 //   deep       -- (e1m1, craterfloor) blasts at one spot of a clear floor, each where the last one's hole ended: deep <n:6>
 //                 <frames apart:1>; deepdrop: the map's crates and pickups dropped in, one after
-//                 the other; deepcheck (once they rest): every one lies in the crater, none under it.
-//   edge       -- (e1m1) a pickup slid along where a crater's box will have its side, then the crater;
-//                 edgecarved: the same slide again beside it.
+//                 the other; deepcheck (once they rest): every one lies in the crater, none under it. deepsaved: the same after a save and its load.
+//   edge       -- (craterfloor) a crater, and a pickup slid over its box's side where the floor is whole;
+//                 (e1m3) edgeplain: the same slide on the map loaded again without the crater (edgeslid, edgeplainslid: their ends).
 //   stress     -- (any map) blasts all over it, up to four at one spot, its static brush models too: stress <n> <seed>
 //   sample     -- (any map, any carve) points in and round the carved boxes, short lines from each along the axes and
 //                 aslant: the game's trace and Box3D's cast end at the same place. sample <points a box> [<a name>]
@@ -99,6 +99,8 @@ struct State
     glm::dvec3      deepAt{0.0};         // the deep crater's spot on the old floor, and its bottom's height
     double          deepZ     = 0.0;
     bool            deepFound = false;
+    bool            edgeFound = false;
+    glm::dvec3      edgeFrom{0.0}, edgeWay{1.0, 0.0, 0.0}; // the edge's slide: its start, its way
     glm::dvec3      edgeRest[2]{}; // where the pickup slid along the box's edge rests: before the carve, after
     double          edgeLift[2]{}; // ... its most height over the floor
     za::Vector<int> dropped;       // the crates and pickups dropped in it
@@ -458,6 +460,44 @@ void sampleBox(const glm::dvec3& lo, const glm::dvec3& hi, int points, za::U32& 
     }
 }
 
+// The line a pickup slides on over the side of the carve's box lo..hi round `at` (edge), the crater out of its reach:
+// its start and its way; false: none of the four sides has level floor with room over it all the way.
+[[nodiscard]] bool besideFloor(const glm::dvec3& at,
+                               const glm::dvec3& lo,
+                               const glm::dvec3& hi,
+                               edict_t*          pass,
+                               glm::dvec3&       from,
+                               glm::dvec3&       way)
+{
+    for (int k = 0; k < 4; ++k)
+    {
+        const int    along = k & 1, beside = along ^ 1;
+        const double out = k & 2 ? 1.0 : -1.0;
+        glm::dvec3   w{0.0}, o{0.0}, p = at;
+        w[along]  = 1.0;
+        o[beside] = out;
+        p[along]  = lo[along] - 24.0; // (starts outside the box, slides in over its corner)
+        p[beside] = (k & 2 ? hi : lo)[beside] + out * 6.0;
+        bool ok   = true;
+        for (double d = -18.0; d <= 200.0 && ok; d += 8.0)
+        {
+            for (int j = 0; j < 2 && ok; ++j)
+            {
+                const glm::dvec3 q = p + w * d + o * (18.0 * j);
+                const trace_t    t = line(q + glm::dvec3{0.0, 0.0, 56.0}, q - glm::dvec3{0.0, 0.0, 8.0}, pass);
+                ok                 = !t.startsolid && t.fraction < 1.f && glm::abs(t.endpos[2] - at.z) < 0.5;
+            }
+        }
+        if (ok)
+        {
+            from = p + glm::dvec3{0.0, 0.0, 2.0};
+            way  = w;
+            return true;
+        }
+    }
+    return false;
+}
+
 // A waiting phase: again next frame (its own verdict then), until `done` or `most` frames.
 bool waitFor(bool done, int most, const char* again)
 {
@@ -778,36 +818,57 @@ QVR_DEBUG_CMD void test_f()
         t.check(st.deepFound && st.deepAt.z - st.deepZ > 24.0, name, va("a deep crater (%.1f)", st.deepAt.z - st.deepZ));
         st.frames = 0;
     }
-    else if (!strcmp(phase, "edge") || !strcmp(phase, "edgecarved"))
+    else if (!strcmp(phase, "edge") || !strcmp(phase, "edgeplain"))
     {
-        // (a pickup slid along the line the crater's box has its side on: before the blast, then after it)
+        // (a pickup slid over the side of a crater's box, its floor whole there; then the same on the map without it)
         const int k = !strcmp(phase, "edge") ? 0 : 1;
-        if (k == 1 && st.frames == 0 && box3d::levelCarveVersion() != geomod::version())
-        {
-            Cbuf_InsertText("wait\nvr_geomodphys_test edgecarved\n"); // (Box3D's level not made again yet)
-            return;
-        }
         if (st.frames == 0)
         {
-            st.still        = 0;
-            st.edgeLift[k]  = 0.0;
-            st.prop         = pickup(0);
-            const bool flat = k == 1 || clearFloor(player, true, st.floorAt);
-            if (!t.check(flat && st.prop > 0, name, "a flat floor and a pickup to slide"))
+            bool ok = st.edgeFound;
+            if (k == 0)
+            {
+                st.edgeFound = ok = false;
+                if (clearFloor(player, true, st.floorAt) &&
+                    blastAt(st.floorAt, up, 240.f) == blastcarve::Outcome::Queued && geomod::boxCount() > 0)
+                {
+                    glm::vec3 lo{0.f}, hi{0.f};
+                    geomod::box(geomod::boxCount() - 1, lo, hi);
+                    st.edgeFound = ok = besideFloor(st.floorAt, glm::dvec3{lo}, glm::dvec3{hi}, player, st.edgeFrom, st.edgeWay);
+                }
+            }
+            st.prop = pickup(0);
+            if (!t.check(ok && st.prop > 0, name, "level floor over the side of a crater's box, and a pickup to slide"))
             {
                 t.verdict(name);
                 return;
             }
+            st.still = 0;
+        }
+        if (waitFor(box3d::levelCarveVersion() == geomod::version() && st.frames >= 30, 200, phase) && st.still == 0)
+        {
+            return; // (Box3D's level made again; the map's items placed)
+        }
+        if (st.still == 0)
+        {
             edict_t* e = EDICT_NUM(st.prop);
             for (int i = 0; i < 3; ++i)
             {
                 e->v.angles[i] = e->v.avelocity[i] = 0.f;
             }
-            Cbuf_InsertText(va("vr_physics_loose %d\n", st.prop));
-            put(e, st.floorAt + glm::dvec3{-92.0, -68.0, 2.0}, glm::dvec3{220.0, 0.0, 0.0});
+            put(e, st.edgeFrom, st.edgeWay * 220.0);
+            st.edgeLift[k] = 0.0;
+            st.still       = 1;
+            st.frames      = 0;
+            q_snprintf(name, sizeof(name), "%sslid", phase);
+            Cbuf_InsertText(va("vr_physics_loose %d\nwait\nvr_geomodphys_test %s\n", st.prop, name));
+            return;
         }
+    }
+    else if (!strcmp(phase, "edgeslid") || !strcmp(phase, "edgeplainslid"))
+    {
+        const int      k = !strcmp(phase, "edgeslid") ? 0 : 1;
         const edict_t* e = EDICT_NUM(st.prop);
-        st.still = glm::length(glm::vec3{e->v.velocity[0], e->v.velocity[1], e->v.velocity[2]}) > 1.f ? 0 : st.still + 1;
+        st.still = glm::length(glm::vec3{e->v.velocity[0], e->v.velocity[1], e->v.velocity[2]}) > 1.f ? 1 : st.still + 1;
         if (st.frames > 2)
         {
             st.edgeLift[k] = glm::max(st.edgeLift[k], double{e->v.origin[2]} - st.floorAt.z);
@@ -817,35 +878,26 @@ QVR_DEBUG_CMD void test_f()
             return;
         }
         st.edgeRest[k] = originOf(e);
-        Con_Printf("geomodphys: %s -- slid to (%.1f %.1f %.1f), at most %.2f over the floor\n",
+        Con_Printf("geomodphys: %s -- from (%.1f %.1f) to (%.1f %.1f %.1f), at most %.2f over the floor, %d boxes\n",
                    phase,
+                   st.edgeFrom.x,
+                   st.edgeFrom.y,
                    st.edgeRest[k].x,
                    st.edgeRest[k].y,
                    st.edgeRest[k].z,
-                   st.edgeLift[k]);
+                   st.edgeLift[k],
+                   geomod::boxCount());
+        t.check(glm::dot(st.edgeRest[k] - st.edgeFrom, st.edgeWay) > 40.0 && glm::abs(st.edgeRest[k].z - st.floorAt.z) < 8.0,
+                name,
+                "it slid, and rests on the floor");
         if (k == 1)
         {
             t.check(glm::length(st.edgeRest[1] - st.edgeRest[0]) < 6.0 && glm::abs(st.edgeLift[1] - st.edgeLift[0]) < 0.5,
                     name,
-                    "no bump where the crater's box ends: it slides as over the whole floor");
-        }
-        else
-        {
-            (void)blastAt(st.floorAt, up, 240.f);
-            glm::vec3 lo{0.f}, hi{0.f};
-            if (t.check(geomod::boxCount() > 0, name, "the crater between the two slides"))
-            {
-                geomod::box(geomod::boxCount() - 1, lo, hi);
-                Con_Printf("geomodphys: edge -- the slide's start (%.0f %.0f), the box (%.0f %.0f) to (%.0f %.0f)\n",
-                           st.floorAt.x - 92.0,
-                           st.floorAt.y - 68.0,
-                           lo.x,
-                           lo.y,
-                           hi.x,
-                           hi.y);
-            }
+                    "no bump over the box's side: it slides as on the map without the crater");
         }
         st.frames = 0;
+        st.still  = 0;
     }
     else if (!strcmp(phase, "deepdrop"))
     {
@@ -855,7 +907,7 @@ QVR_DEBUG_CMD void test_f()
             st.dropNext = 0;
             for (const char* kind : {"vr_crate", "item_"})
             {
-                for (int i = nextOf(kind, 0); i > 0 && st.dropped.size() < 16; i = nextOf(kind, i))
+                for (int i = nextOf(kind, 0); i > 0 && st.dropped.size() < (kind[0] == 'v' ? 5u : 8u); i = nextOf(kind, i))
                 {
                     if (glm::length(originOf(EDICT_NUM(i)) - st.deepAt) > 160.0)
                     {
@@ -864,13 +916,15 @@ QVR_DEBUG_CMD void test_f()
                 }
             }
         }
-        if (st.frames % 12 == 0 && st.dropNext < st.dropped.size()) // (one after the other: room for each)
+        if (st.frames % 48 == 0 && st.dropNext < st.dropped.size()) // (one after the other: each well below the next)
         {
             const int num = st.dropped[st.dropNext++];
-            Cbuf_InsertText(va("vr_physics_loose %d\n", num));
             put(EDICT_NUM(num), st.deepAt + up * 24.0, glm::dvec3{0.0});
+            ++st.frames;
+            Cbuf_InsertText(va("vr_physics_loose %d\nwait\nvr_geomodphys_test %s\n", num, phase));
+            return;
         }
-        if (waitFor(st.dropNext >= st.dropped.size(), 400, phase))
+        if (waitFor(st.dropNext >= st.dropped.size(), 800, phase))
         {
             return;
         }
@@ -878,9 +932,9 @@ QVR_DEBUG_CMD void test_f()
         st.frames = 0;
         st.still  = 0;
     }
-    else if (!strcmp(phase, "deepcheck"))
+    else if (!strcmp(phase, "deepcheck") || !strcmp(phase, "deepsaved"))
     {
-        int moving = 0, out = 0, crates = 0;
+        int moving = 0, out = 0, crates = 0, in = 0;
         for (const int i : st.dropped)
         {
             const edict_t* e = EDICT_NUM(i);
@@ -903,6 +957,7 @@ QVR_DEBUG_CMD void test_f()
             }
             crates += !strncmp(PR_GetString(e->v.classname), "vr_crate", 8) ? 1 : 0;
             const glm::dvec3 p = originOf(e);
+            in += p.z > st.deepZ - 24.0 && p.z < st.deepAt.z - 8.0 ? 1 : 0;
             if (p.z < st.deepZ - 24.0)
             {
                 ++out;
@@ -920,6 +975,7 @@ QVR_DEBUG_CMD void test_f()
                    static_cast<int>(st.dropped.size()),
                    crates,
                    out));
+        t.check(in >= 3, name, va("%d of them down in the crater", in));
         st.frames = 0;
     }
     else if (!strcmp(phase, "geomodoff"))

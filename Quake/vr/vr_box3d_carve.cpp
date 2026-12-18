@@ -964,6 +964,8 @@ void carveFrame()
         return;
     }
     const unsigned version = qvr::geomod::version();
+    const bool     first   = world->carveFirst;
+    world->carveFirst      = false;
     if (world->carveJob.valid())
     {
         // (taken once made, never waited for here: geomodquest -- vrstart's 140k triangles took 70 ms on a PC, waited
@@ -1097,9 +1099,9 @@ void carveFrame()
         });
         return out;
     });
-    if (world->carveVersion == 0)
+    if (first)
     {
-        world->carveJob.wait(); // (a saved game's craters, as the map starts: their floors there before anything falls)
+        world->carveJob.wait(); // (a saved game's craters, as its world is made: their floors there before anything falls)
         take(world->carveJob.get());
     }
 }
