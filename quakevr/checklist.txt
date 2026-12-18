@@ -79,7 +79,6 @@ Flat-screen: Texture Tweaks > Destruction > Paint Lamps: paint, erase or fill a 
 Flat-screen or VR: Texture Tweaks > Destruction > Light Strength makes a lamp texture's light brighter or dimmer in the room at once (no reload) {tags:flatscreen,vr} {test:shootlights5_test}
 Flat-screen or VR: The textures you marked as lights in the review page break when shot (154, in the original game, the expansions, Arcane Dimensions and Quoth); screens, buttons, key signs, paintings and explosive boxes' glowing bits no longer do {tags:mods,weapons} {test:lamp_verdicts_test.py}
 Flat-screen or VR: Dawn of the Machine's tech03_lght strips on map3 can be shot out even while switched off {tags:mods,weapons} {test:lamp_verdicts_test.py}
-Flat-screen or VR: Dimension of the Machine's thin baselt_c light strips (horde7) can be shot out {tags:mods,weapons} {test:lamp_verdicts_test.py}
 Flat-screen or VR: One rocket or grenade breaks only the lamps close to its blast (about 53 units): the room's other lights stay lit until you hit them too {tags:flatscreen,vr,weapons} {test:vrdestruct}
 
 [1. VR: Grabbing enemies]
