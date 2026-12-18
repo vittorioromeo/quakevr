@@ -14319,3 +14319,67 @@ His flat-screen feedback, points 4 to 6. All three are in game code both ways of
   vr_prop_impact_test 8 in the kit's NEXT_FAILS.
 - **Tests**: crateshot_test.py is new (the table above, `--measure` for it alone); explobox_test.py has `hurt` (axe, dagger
   and nails take the same health); campaign_supplies_test.sh checks the amount and E1M1's start.
+
+## gpulight: a GPU `light` (qbspserver's `vklight`) tried for the in-game relight; nothing changed in the game (branch agent/gpulight, 2026-12-18)
+
+github.com/teiman/qbspserver at 590b6633 has an ericw-tools fork (on 2.0.0-alpha11) whose `light` traces direct light,
+bounced light and ambient occlusion on the GPU (Vulkan ray query). Built as it is (VS CMake and Ninja, MSVC 19.52, Vulkan SDK
+1.4.370.0, Embree 4.4.0, oneTBB 2021.11.0) and run on the very inputs and options the game gives `light.exe`:
+`-threads 31 -extra4 -dirt -dirtscale 0.5 -dirtdepth 96 -bounce -bouncescale 1.2 -lit -lux -lightgrid` (`-bounceextra 2`
+only for ours). i9-13900K (32 threads), RTX 4090, driver 621.01. Everything is in `F:\QVR-Work\gpulight` (3.3 GB).
+
+**Verdict: about twice as fast with the same look, but not worth carrying now.** It saves 1 s on e1m1, 3 s on e3m5, 15 s on
+ad_mountain, only on PCs with a ray tracing GPU, for about 3,300 added lines in `light/`. What is left of its time is mostly
+the light grid, still on the CPU (8.1 of 10.8 s on ad_mountain): a faster light grid would help every PC, ours included (7.9
+of our 25.5 s).
+
+- **Wall time**, medians, interleaved, the author's game closed (A ours with -bounceextra 2; B `vklight`; C `vklight -cpu`):
+
+  | Map (runs) | A | B | C | B's speed against A |
+  |---|---|---|---|---|
+  | e1m1 (5) | 2.18 s | 1.14 s | 4.31 s | 1.9x |
+  | e3m5 (5) | 5.84 s | 2.73 s | 11.55 s | 2.1x |
+  | ad_mountain (3) | 25.50 s | 10.82 s | 47.02 s | 2.4x |
+
+  e3m5 was timed four times: A's medians 5.07, 5.58, 5.84 and 7.22 s, B's 2.57 to 2.84 s (the first two beside the author's
+  game; the 7.22 s one had his game closed, its cause not found). The table has the last.
+- **Where the time goes** (ad_mountain, s): A: bounce 12.5, light grid 7.9, direct 3.8. B: light grid 8.1, GPU bounce stage
+  0.81, GPU direct stage 0.41, the rest under 0.5 each. In one B run's own log the bounce stage was 907 ms = 266 prep, 457 GPU,
+  10 apply (the rest not itemised), the direct 529 ms = 68 prep, 120 dirt, 38 GPU, 47 apply. No ray was traced again on the CPU there.
+- **Same look** (.lit bytes face by face, of 255):
+
+  | Map | B against A: mean / max / over 2 | B against C (the GPU's own) | A against ours without -bounceextra |
+  |---|---|---|---|
+  | e1m1 | 0.34 / 112 / 1.18% | 0.041 / 107 / 0.24% | 0.31 / 27 / 0.93% |
+  | e3m5 | 0.20 / 29 / 0.25% | 0.015 / 29 / 0.08% | 0.19 / 19 / 0.17% |
+  | ad_mountain | 0.14 / 76 / 0.30% | 0.019 / 76 / 0.07% | 0.13 / 16 / 0.23% |
+
+  Most of B against A is our own -bounceextra. C is ours without -bounceextra to the byte (.bsp light, .lit, .lux, light grid).
+  B's light grid differs by 1 at most (0.5 to 1.1% of bytes). On ad_mountain 11 light styles of a face are in only one of B
+  and C. Their own check (`ERICW_GPU_VALIDATE=1`, direct light, samples off by more than 2): 3,225 of 2,286,496; 3,181 of
+  4,682,720; 23,706 of 9,295,632. Renders of three of the worst places a map (`images\<map>_A_B.png`, A left): no difference
+  seen; 0.02 to 1.3% of pixels over 8.
+- **Deterministic?** The light yes (two B runs, each map: 0 bytes differ face by face), the files no: the lightmaps' order in
+  the file changes every run, with `-cpu` too, as in stock. Our patch 0001 (packing in face order) is what it lacks.
+- **In play** (mock headset paced at 90 Hz, 2688 x 2784 an eye, e1m1, the game itself relighting ad_mountain; 2 x 3 windows each):
+
+  | | p50 | p99 | worst frame | missed refreshes a relight |
+  |---|---|---|---|---|
+  | no relight | 11.1 ms | 12.0 to 14.0 ms | 13 to 24 ms | 0 to 3 (in 15 s) |
+  | A (25 to 27 s) | 11.1 ms | 13.5 to 16.7 ms | 40 to 43 ms | 4 to 14 |
+  | B (11 to 12 s) | 11.1 ms | 20.7 to 22.5 ms | 41 to 47 ms | 15 to 25 |
+
+  One A window of the six is left out: 38 s, p99 321 ms, worst 935 ms, 1,660 missed; not seen again, cause not found. B's
+  misses come with a GPU load of its own (the eyes' GPU p99 7.6 to 8.9 ms, 2.3 to 2.9 without). On a 4090 with 2 ms eyes; a
+  slower card or a heavier scene would feel it more (not measured).
+- **GPU memory:** 525 MiB dedicated and 414 MiB shared at most (ad_mountain); a batch lights two maps at once.
+- **Without the GPU path** (tested with environment variables, no driver touched): no Vulkan driver, no ray query (the SDK's
+  profiles layer hides it) or no shader files: a warning, then the CPU, exit 0. But `vulkan-1.dll` is a plain import: without
+  that file the program cannot start (read from its import table). A GPU error in the middle ends the run with an error, no CPU
+  fallback (from the code: `FError`).
+- **Carrying it into our fork** (from the code): `trace_gpu_vulkan.cc` 1,210 lines, three shaders 617, `ltface.cc` +1,356/-96,
+  `light.cc` +40, CMake +48, `trace_gpu.hh` 233. Of our patch 0001 only `ltface.cc` fails to apply (their bounce loop is
+  rewritten); its other files and 0003 apply; 0002 builds on 0001's `ltface.cc`. -bounceextra would stay for the CPU path only.
+  To ship: +0.25 MB of exe and 48 KB of shaders; `vulkan-1.dll` comes with the graphics driver (make it delay loaded). Needs
+  Vulkan 1.2 with acceleration structures, ray query and buffer device address: nothing in it is NVIDIA's own, but AMD, Intel
+  and Linux (it has the code for it and a build.sh) are untested here.
