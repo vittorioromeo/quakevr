@@ -193,8 +193,7 @@ struct State : Scene
     double             postedAt = 0.0; // when the job was posted (Sys_DoubleTime)
     // (geomodwater2) the wave mesh's view of the surfaces (meshFaces): changed with them; the rises numbered anew
     za::U32 meshGen = 0, meshEpoch = 0;
-    int     settledRises = 0;
-    bool    trace        = false; // (fluidprop) `vr_geomod_water trace`: each working out's basins said
+    bool    trace = false; // (fluidprop) `vr_geomod_water trace`: each working out's basins said
 };
 void                             reset();
 mem::ReplicatedMap<State, reset> state{"geomodwater", "geomodwater replica"};
@@ -239,7 +238,6 @@ void reset()
     state.splashes                                                                                        = 0;
     state.meshGen++;
     state.meshEpoch++;
-    state.settledRises = 0;
 }
 
 
@@ -1496,12 +1494,10 @@ void solve(Job& j)
         // Promote each distinct connected BSP liquid pool independently (even if multiple pools share the same height).
         struct PoolInfo
         {
-            int                    baseSrc    = 0;
-            bool                   finite     = false;
-            int                    minBreachZ = 1 << 20;
-            int                    maxCapZ    = -(1 << 20);
+            int                    baseSrc = 0;
+            bool                   finite  = false;
+            int                    maxCapZ = -(1 << 20);
             za::Vector<glm::ivec3> cells;
-            za::Vector<glm::ivec3> airSeeds;
             za::Vector<glm::ivec3> carvedCells;
         };
         za::Vector<PoolInfo>                       pools;
@@ -1605,10 +1601,8 @@ void solve(Job& j)
             }
             else
             {
-                PoolInfo& pi  = pools[static_cast<za::SizeT>(pid)];
-                pi.minBreachZ = za::min(pi.minBreachZ, as.c.z);
-                pi.maxCapZ    = za::max(pi.maxCapZ, as.capZ);
-                pi.airSeeds.pushBack(as.c);
+                PoolInfo& pi = pools[static_cast<za::SizeT>(pid)];
+                pi.maxCapZ   = za::max(pi.maxCapZ, as.capZ);
             }
         }
         for (const CarvedGroup& cg : carvedGroups)
@@ -1623,7 +1617,6 @@ void solve(Job& j)
             pi.maxCapZ = za::max(pi.maxCapZ, capZ);
             for (const glm::ivec3& c : cg.cells)
             {
-                pi.minBreachZ = za::min(pi.minBreachZ, c.z);
                 pi.carvedCells.pushBack(c);
             }
         }
@@ -1662,7 +1655,6 @@ void solve(Job& j)
             glm::ivec2             poolLoXY{1 << 20}, poolHiXY{-(1 << 20)};
             za::Vector<glm::ivec3> carvedCells;
             za::Vector<glm::ivec3> seeds;
-            za::Vector<glm::ivec3> trapped;
             za::Vector<glm::ivec3> filledCells;
             za::Vector<double>     levels; // (fluidprop) each filled cell's surface (its body's: fillBasin)
             za::Vector<Drop>       drops;
@@ -2058,7 +2050,7 @@ void solve(Job& j)
                            b.maxCapZ,
                            b.origLevel,
                            b.eqLevel,
-                           static_cast<int>(b.trapped.size()),
+                           0,
                            static_cast<int>(b.filledCells.size()),
                            static_cast<int>(b.seeds.size()),
                            slo.x,
@@ -2084,10 +2076,6 @@ void solve(Job& j)
                     continue;
                 }
                 for (const glm::ivec3& c : basins[static_cast<za::SizeT>(bi)].filledCells)
-                {
-                    owner.emplace(keyOf(c.x, c.y, c.z), bi);
-                }
-                for (const glm::ivec3& c : basins[static_cast<za::SizeT>(bi)].trapped)
                 {
                     owner.emplace(keyOf(c.x, c.y, c.z), bi);
                 }
@@ -2146,10 +2134,6 @@ void solve(Job& j)
                         for (const glm::ivec3& s : bs.seeds)
                         {
                             bd.seeds.pushBack(s);
-                        }
-                        for (const glm::ivec3& t : bs.trapped)
-                        {
-                            bd.trapped.pushBack(t);
                         }
                         bs.merged = true;
                         fillBasin(bd);
@@ -2238,7 +2222,6 @@ void solve(Job& j)
                     }
                 };
                 addAll(b.filledCells);
-                addAll(b.trapped);
             }
             // The map's own liquid of the other kind beside them (a stock pool: no basin of its own).
             for (za::SizeT i = 0, n = rcells.size(); i < n; ++i)
@@ -2286,7 +2269,7 @@ void solve(Job& j)
                                b.isInjection ? " poured" : "",
                                b.volume,
                                static_cast<int>(b.filledCells.size()),
-                               static_cast<int>(b.trapped.size()),
+                               0,
                                lo.x * 8,
                                lo.y * 8,
                                lo.z * 8,
@@ -2679,14 +2662,6 @@ void solve(Job& j)
             {
                 const glm::ivec3& c = b.filledCells[ci];
                 const za::U64     k = keyOf(c.x, c.y, c.z);
-                if (obsidianSet.find(k) != obsidianSet.end())
-                {
-                    if (b.injectIdx >= 0 && static_cast<za::SizeT>(b.injectIdx) < j.consumedInject.size())
-                    {
-                        ++j.consumedInject[static_cast<za::SizeT>(b.injectIdx)];
-                    }
-                    continue;
-                }
                 // (fluidprop) the cell's body's surface (fillBasin's levels), its source found once a height
                 const double lvl = perCell ? b.levels[ci] : b.eqLevel;
                 if (za::fabs(lvl - lastLvl) >= 0.01)
@@ -2714,25 +2689,6 @@ void solve(Job& j)
                 j.lo         = glm::min(j.lo, glm::dvec3{c} * cell);
                 j.hi         = glm::max(j.hi, (glm::dvec3{c} + 1.0) * cell);
             }
-            if (!b.trapped.empty())
-            {
-                const double trapLevel = za::max(b.eqLevel, b.minBreachZ * cell);
-                const int    trapSrc   = za::fabs(trapLevel - b.eqLevel) < 0.01
-                                             ? eqSrc
-                                             : sourceAt(j, middleOf(b.trapped[0]), b.contents, trapLevel, &base);
-                for (const glm::ivec3& c : b.trapped)
-                {
-                    const za::U64 k = keyOf(c.x, c.y, c.z);
-                    Cell          fc;
-                    fc.source    = static_cast<za::U16>(trapSrc);
-                    fc.air       = true;
-                    fc.fromPool  = true;
-                    fc.origLevel = static_cast<float>(b.origLevel);
-                    j.cells[k]   = fc;
-                    j.lo         = glm::min(j.lo, glm::dvec3{c} * cell);
-                    j.hi         = glm::max(j.hi, (glm::dvec3{c} + 1.0) * cell);
-                }
-            }
             // (fluidprop) The breaches' carved cells the water did not fill are dry (the filled took their body's
             // level above; before, every carved cell under eqLevel took eqSrc, the rest went).
             for (const glm::ivec3& cc : b.carvedCells)
@@ -2747,7 +2703,7 @@ void solve(Job& j)
             }
             // If an upper promoted pool emptied completely into a lower basin (e.g. floor breach), emit a visual
             // DrainSheet so the upper water surface smoothly lowers to its floor instead of vanishing in 1 frame.
-            if (!b.isInjection && b.trapped.empty() && b.poolMinZ < (1 << 19) && b.eqLevel < b.poolMinZ * cell + 0.5 &&
+            if (!b.isInjection && b.poolMinZ < (1 << 19) && b.eqLevel < b.poolMinZ * cell + 0.5 &&
                 b.origLevel > b.poolMinZ * cell + 2.0 && b.poolLoXY.x <= b.poolHiXY.x)
             {
                 DrainSheet ds;
@@ -3145,7 +3101,7 @@ void applyFlows(Job& j, const za::Vector<Source>& oldSources, double now, bool s
         if (f.fromRise >= 0)
         {
             const Rise& r = state.rises[static_cast<za::SizeT>(f.fromRise)];
-            if (!r.settled && r.zStart > r.level + 0.5)
+            if (!riseDone(r, now) && r.zStart > r.level + 0.5)
             {
                 moving = true;
                 until  = za::max(until, r.t0 + r.duration);
@@ -3160,7 +3116,7 @@ void applyFlows(Job& j, const za::Vector<Source>& oldSources, double now, bool s
         if (f.toRise >= 0)
         {
             const Rise& r = state.rises[static_cast<za::SizeT>(f.toRise)];
-            if (!r.settled && r.level > r.zStart + 0.5)
+            if (!riseDone(r, now) && r.level > r.zStart + 0.5)
             {
                 moving = true;
                 until  = za::max(until, r.t0 + r.duration);
@@ -3179,9 +3135,8 @@ void applyFlows(Job& j, const za::Vector<Source>& oldSources, double now, bool s
             if (glm::length(o.mouth - f.mouth) < 8.0 && o.source < static_cast<int>(oldSources.size()) &&
                 oldSources[static_cast<za::SizeT>(o.source)].contents == kind && o.until > now)
             {
-                f.t0         = o.t0; // (the same flow: its arc kept, not grown anew)
-                f.owed       = o.owed;
-                f.splashNext = o.splashNext;
+                f.t0   = o.t0; // (the same flow: its arc kept, not grown anew)
+                f.owed = o.owed;
             }
         }
         if (f.until <= now)
@@ -3291,7 +3246,6 @@ void apply(Job& j)
         state.rises.clear();
         old.clear();
         state.meshEpoch++;
-        state.settledRises = 0;
     }
     const za::Vector<Source> oldSources                     = state.sources;
     state.sources                                           = ZA_MOVE(j.sources);
@@ -3302,10 +3256,9 @@ void apply(Job& j)
     state.promoHi                                           = j.promoHi;
     state.lo                                                = j.lo;
     state.hi                                                = j.hi;
-    za::Vector<int> riseOf, drainRiseOf, easeRiseOf, settledOf, breachCount;
+    za::Vector<int> riseOf, drainRiseOf, settledOf, breachCount;
     riseOf.resize(state.sources.size(), -1);
     drainRiseOf.resize(state.sources.size(), -1);
-    easeRiseOf.resize(state.sources.size(), -1);
     settledOf.resize(state.sources.size(), -1);
     ankerl::unordered_dense::map<za::U64, int> movedRise; // (fluidprop) a source's and an old height's rise
     breachCount.resize(state.sources.size(), 0);
@@ -3363,8 +3316,10 @@ void apply(Job& j)
             state.rises.pushBack(nr);
             const int ri = static_cast<int>(state.rises.size()) - 1;
             movedRise.emplace(mk, ri);
-            int& first     = prevZ > ns.level ? drainRiseOf[kv.second.source] : easeRiseOf[kv.second.source];
-            first          = first < 0 ? ri : first;
+            if (prevZ > ns.level && drainRiseOf[kv.second.source] < 0)
+            {
+                drainRiseOf[kv.second.source] = ri;
+            }
             anyNewRise     = true;
             kv.second.rise = static_cast<za::U16>(ri);
             continue;
@@ -3392,7 +3347,7 @@ void apply(Job& j)
         {
             Rise nr;
             nr.t0      = now;
-            nr.zStart  = hasPrevZ ? prevZ : 1e30;
+            nr.zStart  = 1e30;
             nr.level   = ns.level;
             nr.source  = kv.second.source;
             nr.settled = settle;
@@ -3401,8 +3356,8 @@ void apply(Job& j)
             r          = static_cast<int>(state.rises.size()) - 1;
             anyNewRise = true;
         }
-        Rise& rise  = state.rises[static_cast<za::SizeT>(r)];
-        rise.zStart = hasPrevZ ? za::min(rise.zStart, prevZ) : za::min(rise.zStart, static_cast<double>(ci.z) * cell);
+        Rise& rise     = state.rises[static_cast<za::SizeT>(r)];
+        rise.zStart    = za::min(rise.zStart, static_cast<double>(ci.z) * cell);
         kv.second.rise = static_cast<za::U16>(r);
     }
     for (const za::U64 key : j.breach)
@@ -3427,11 +3382,6 @@ void apply(Job& j)
             Rise& r = state.rises[static_cast<za::SizeT>(riseOf[s])];
             r.breach = breachCount[s] > 0 ? r.breach / static_cast<double>(breachCount[s]) : (state.lo + state.hi) * 0.5;
             r.breach.z = r.level;
-            r.duration = za::clamp(za::fabs(r.level - r.zStart) / 28.0, 1.0, 4.0);
-        }
-        if (drainRiseOf[s] >= 0)
-        {
-            Rise& r    = state.rises[static_cast<za::SizeT>(drainRiseOf[s])];
             r.duration = za::clamp(za::fabs(r.level - r.zStart) / 28.0, 1.0, 4.0);
         }
     }
@@ -3590,9 +3540,12 @@ void apply(Job& j)
         state.wakeLo      = state.lo;
         state.wakeHi      = state.hi;
     }
-    for (const ObsidianBox& ob : j.obsidianBoxes)
+    if (VR_HostsWorld())
     {
-        state.pendingObsidian.pushBack(ob);
+        for (const ObsidianBox& ob : j.obsidianBoxes)
+        {
+            state.pendingObsidian.pushBack(ob);
+        }
     }
     if (!j.consumedInject.empty() && j.injectSerial == state.injectSerial)
     {
@@ -3955,9 +3908,13 @@ bool crossing(const qmodel_t*   world,
     {
         test(source.level);
     }
-    for (za::SizeT i = state.rises.size(); i > 0 && !state.rises[i - 1].settled; --i)
+    for (za::SizeT i = state.rises.size(); i > 0; --i)
     {
-        test(riseHeight(state.rises[i - 1], realtime));
+        const Rise& r = state.rises[i - 1];
+        if (!riseDone(r, realtime))
+        {
+            test(riseHeight(r, realtime));
+        }
     }
     return found;
 }
@@ -4071,17 +4028,6 @@ void meshFaces(za::Vector<MeshFace>& out)
 
 za::U32 meshGeneration()
 {
-    // (a rise that settled since changes the surfaces meshFaces gives: counted here, so the two always agree)
-    int settled = 0;
-    for (const Rise& r : state.rises)
-    {
-        settled += riseDone(r, realtime) ? 1 : 0;
-    }
-    if (settled != state.settledRises)
-    {
-        state.settledRises = settled;
-        state.meshGen++;
-    }
     return state.meshGen;
 }
 
@@ -4253,7 +4199,7 @@ Stats stats()
     s.rising = 0;
     for (const Rise& r : state.rises)
     {
-        s.rising += !r.settled && realtime - r.t0 < riseSeconds ? 1 : 0;
+        s.rising += !riseDone(r, realtime) ? 1 : 0;
     }
     s.obsidian       = state.obsidianMade;
     s.reactions      = state.reactions;

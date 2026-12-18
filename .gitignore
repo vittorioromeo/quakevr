@@ -64,5 +64,7 @@ Windows/**/*.pdb
 
 # Local menu profile
 /quakevr/menu_shortcuts.txt
+cache/
+*.stackdump
 # shootlights5: the lamp review page holds the games' textures (Misc/quakevr/make_lamp_review.py makes it): never committed
 review/shootlights5/index.html

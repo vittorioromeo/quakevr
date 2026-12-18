@@ -2188,6 +2188,10 @@ void idleAttachments(
         }
         if (oneusescreen::styled(slot))
         {
+            if (lightPlayer > 0 && vr_weapon_screen.value != 0.f)
+            {
+                emissive::otherWeaponScreenLight(lightPlayer, lightSide, pos, idleAttachmentAngles(drawn, slot, mirrored, angles));
+            }
             // A one-use gun's (vr_oneusescreen.hpp): its clip, the rounds or fuel it has left (-1 not told).
             oneusescreen::queue(slot, pos, idleAttachmentAngles(drawn, slot, mirrored, angles), mirrored, clip);
             return;

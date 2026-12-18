@@ -26,7 +26,6 @@
 #include "vr_testkit.hpp"
 #include "tunables/vr_tunables_flat.hpp"
 #include "common.h"
-#include "client.h"
 #include "Zancle/Math/Abs.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
@@ -73,6 +72,7 @@ struct CrouchTest
     bool           seen{false};
     float          buttonWas{1.f}, seatedWas{0.f};
     char           rthumbWas[128]{};
+    bool           rthumbSaved{false};
     testkit::Tally tally;
 };
 
@@ -377,7 +377,7 @@ void ctEnd()
         "vr_mock_hand off\nvr_mock_hand head\n-speed\n");
     Cvar_SetValueQuick(&vr_crouch_button, crouch.test.buttonWas);
     Cvar_SetValueQuick(&vr_bodycal_seated, crouch.test.seatedWas);
-    if (crouch.test.mode == TestMode::Holster)
+    if (crouch.test.mode == TestMode::Holster && crouch.test.rthumbSaved)
     {
         Key_SetBinding(K_RTHUMB, crouch.test.rthumbWas);
     }
@@ -607,6 +607,7 @@ void holsterStep(const SeatCtx& ctx)
     {
         case 0:
             q_strlcpy(t.rthumbWas, Key_Seat()->bindings[K_RTHUMB] ? Key_Seat()->bindings[K_RTHUMB] : "", sizeof(t.rthumbWas));
+            t.rthumbSaved = true;
             Key_SetBinding(K_RTHUMB, "vr_kick");
             Cbuf_AddText("vr_mock_hand_to main holster 3\n");
             ctNext();

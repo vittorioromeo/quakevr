@@ -731,6 +731,7 @@ extern "C" void VR_ProgCacheTest_f(void)
         check(aside && progCache.hits == 0 && progCache.misses == total, "set aside: every program compiled");
         check(progPackCount() >= total, "set aside: the pack written whole again");
         warm("set aside: then every program from its binary");
+        (void)qvr::files::remove(bad.cStr());
     }
     tally.verdict(testName);
 }

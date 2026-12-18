@@ -48,13 +48,8 @@ struct Queued
 {
     glm::vec3 pos{};
     glm::vec3 right{}, up{}, out{}; // the glass's axes (unit)
-    float     pixel{0.f};           // world units a font pixel
-    int       count{0};             // rounds or fuel left (-1 not known)
-    int       full{0};
-    bool      fuel{false};
-    glm::vec3 bezelOffset{0.f}; // font pixels, along the glass's right, up and out
-    glm::vec3 bezelAngles{0.f}; // degrees: pitch about its right, yaw about its up, roll about its out
-    float     bezelScale{1.f};
+    za::SizeT firstVert{0};         // slice in scratch.batch (built once in queue(), drawn per eye)
+    za::SizeT vertCount{0};
     int       seat{0};
 };
 
@@ -196,6 +191,25 @@ void emissiveQuad(const Place&     at,
     emissiveTri(at, a, c, d, colour);
 }
 
+void litTri(const Place&     at,
+            const glm::vec3& a,
+            const glm::vec3& b,
+            const glm::vec3& c,
+            const glm::vec3& hint,
+            const glm::vec3& albedo,
+            const glm::vec3& light)
+{
+    glm::vec3 n = glm::cross(b - a, c - a);
+    if (glm::dot(n, hint) < 0.f)
+    {
+        n = -n;
+    }
+    const glm::vec3 w     = glm::normalize(at.axes * n);
+    const float     shade = 0.5f + 0.5f * za::max(0.f, glm::dot(w, keyLight)) + 0.12f * za::max(0.f, w.z);
+    const glm::vec3 col   = glm::min(albedo * light * shade, glm::vec3{1.f});
+    emissiveTri(at, a, b, c, col);
+}
+
 // A lit face of the bezel: its colour from its normal (world), turned to face `hint` (local: which way it should face).
 void litQuad(const Place&     at,
              const glm::vec3& a,
@@ -249,7 +263,7 @@ void rivet(const Place& at, const glm::vec2& c, float z, float r, const glm::vec
         const glm::vec3 t0{c + d0 * (r * 0.55f), z + r * 0.75f}, t1{c + d1 * (r * 0.55f), z + r * 0.75f};
         const glm::vec3 top{c, z + r * 0.85f};
         litQuad(at, b0, b1, t1, t0, glm::vec3{(d0 + d1) * 0.5f, 0.6f}, rivetMetal, light);
-        litQuad(at, t0, t1, top, top, glm::vec3{0.f, 0.f, 1.f}, rivetMetal, light);
+        litTri(at, t0, t1, top, glm::vec3{0.f, 0.f, 1.f}, rivetMetal, light);
     }
 }
 
@@ -267,7 +281,7 @@ void bezel(const Place& at, const glm::vec2& g, const glm::vec3& light)
     band(at, edge, back, 1.f, 0.f, light);                       // the sides (into the gun)
     for (za::SizeT i = 1; i + 1 < back.size(); i++)
     {
-        litQuad(at, back[0], back[i], back[i + 1], back[i + 1], glm::vec3{0.f, 0.f, -1.f}, metal, light);
+        litTri(at, back[0], back[i], back[i + 1], glm::vec3{0.f, 0.f, -1.f}, metal, light);
     }
     const glm::vec2 r = g + glm::vec2{1.8f};
     for (const glm::vec2 s : {glm::vec2{1.f, 1.f}, glm::vec2{-1.f, 1.f}, glm::vec2{-1.f, -1.f}, glm::vec2{1.f, -1.f}})
@@ -462,43 +476,50 @@ void queue(int slot, const glm::vec3& pos, const glm::vec3& angles, bool mirrore
     q.pos = pos;
     vec3_t av{angles.x, angles.y, angles.z}, f, r, u;
     AngleVectors(av, f, r, u);
-    q.right       = {r[0], r[1], r[2]};
-    q.up          = {u[0], u[1], u[2]};
-    q.out         = glm::normalize(glm::cross(q.right, q.up)); // (facing back along the gun: as the CRT screens' glass)
-    q.pixel       = 0.1f * weapons::value(slot, Key::WpnTextScale);
-    q.count       = count;
-    q.full        = static_cast<int>(weapons::value(slot, Key::WpnTextFull) + 0.5f);
-    q.fuel        = weapons::value(slot, Key::WpnTextFuel) != 0.f;
-    q.bezelOffset = weapons::vec(slot, Key::WpnBezelX, Key::WpnBezelY, Key::WpnBezelZ);
-    q.bezelAngles = weapons::vec(slot, Key::WpnBezelPitch, Key::WpnBezelYaw, Key::WpnBezelRoll);
-    q.bezelScale  = weapons::value(slot, Key::WpnBezelScale);
+    q.right = {r[0], r[1], r[2]};
+    q.up    = {u[0], u[1], u[2]};
+    q.out   = glm::normalize(glm::cross(q.right, q.up)); // (facing back along the gun: as the CRT screens' glass)
+    const float pixel       = 0.1f * weapons::value(slot, Key::WpnTextScale);
+    const int   full        = static_cast<int>(weapons::value(slot, Key::WpnTextFull) + 0.5f);
+    const bool  fuel        = weapons::value(slot, Key::WpnTextFuel) != 0.f;
+    glm::vec3   bezelOffset = weapons::vec(slot, Key::WpnBezelX, Key::WpnBezelY, Key::WpnBezelZ);
+    glm::vec3   bezelAngles = weapons::vec(slot, Key::WpnBezelPitch, Key::WpnBezelYaw, Key::WpnBezelRoll);
+    const float bezelScale  = weapons::value(slot, Key::WpnBezelScale);
     if (mirrored)
     {
         // (The glass is never mirrored; the bezel keeps its place on the mirrored gun as the CRT screens' offset.)
-        q.bezelOffset.x = -q.bezelOffset.x;
-        q.bezelAngles.y = -q.bezelAngles.y;
-        q.bezelAngles.z = -q.bezelAngles.z;
+        bezelOffset.x = -bezelOffset.x;
+        bezelAngles.y = -bezelAngles.y;
+        bezelAngles.z = -bezelAngles.z;
+    }
+    const Face screenFace = faceOf(count, full, fuel);
+    if (pixel > 0.f)
+    {
+        q.firstVert       = scratch.batch.size();
+        const glm::vec2 g = glassHalf(screenFace.places);
+        const glm::mat3 axes{q.right * pixel, q.up * pixel, q.out * pixel};
+        face({q.pos, axes}, screenFace, g);
+        if (bezelScale > 0.f)
+        {
+            const glm::mat3 turned = axes * localTurn(bezelAngles) * bezelScale;
+            bezel({q.pos + axes * bezelOffset, turned}, g, coil::lightAt(q.pos));
+        }
+        q.vertCount = scratch.batch.size() - q.firstVert;
     }
     q.seat = CL_SeatIndex();
     scratch.queued.pushBack(q);
     if (hand == HAND_MAIN || hand == HAND_OFF)
     {
-        const Face f = faceOf(count, q.full, q.fuel);
         shownBy.get()[static_cast<za::SizeT>(hand)] =
             {.frame = host_framecount,
              .slot  = slot,
              .count = count,
-             .full  = q.full,
-             .shown = f.number,
-             .ticks = f.ticks,
-             .fuel  = q.fuel,
-             .spent = f.spent};
+             .full  = full,
+             .shown = screenFace.number,
+             .ticks = screenFace.ticks,
+             .fuel  = fuel,
+             .spent = screenFace.spent};
     }
-}
-
-const Shown& shown(int hand)
-{
-    return shownBy.get()[static_cast<za::SizeT>(CLAMP(0, hand, 1))];
 }
 
 void drawOpaque(const glm::mat4& viewProjection)
@@ -507,36 +528,28 @@ void drawOpaque(const glm::mat4& viewProjection)
     int       index = 0;
     for (const Queued& q : scratch.queued)
     {
-        if (q.seat != seat || q.pixel <= 0.f)
+        const int slot = index++; // (seat-shared motion table: keep slot indices distinct across splitscreen seats)
+        if (q.seat != seat || q.vertCount == 0)
         {
             continue;
         }
-        scratch.batch.clear();
-        const Face      f = faceOf(q.count, q.full, q.fuel);
-        const glm::vec2 g = glassHalf(f.places);
-        const glm::mat3 axes{q.right * q.pixel, q.up * q.pixel, q.out * q.pixel};
-        face({q.pos, axes}, f, g);
-        if (q.bezelScale > 0.f)
-        {
-            const glm::mat3 turned = axes * localTurn(q.bezelAngles) * q.bezelScale;
-            bezel({q.pos + axes * q.bezelOffset, turned}, g, coil::lightAt(q.pos));
-        }
         glm::mat4 now{glm::mat3{q.right, q.up, q.out}};
         now[3] = glm::vec4{q.pos, 1.f};
-        gfx::draw(scratch.batch,
+        gfx::draw(za::Span<const gfx::Vertex>{scratch.batch.data() + q.firstVert, q.vertCount},
                   viewProjection,
                   {.shade        = gfx::Shade::Color,
                    .blend        = gfx::Blend::Opaque,
                    .depthTest    = true,
                    .depthWrite   = true,
                    .flatModelFov = true,
-                   .prevFromNow  = text3d::otherScreenMotion(index++, now, &scratch)});
+                   .prevFromNow  = text3d::otherScreenMotion(slot, now, &scratch)});
     }
 }
 
 void clear()
 {
     scratch.queued.clear();
+    scratch.batch.clear();
 }
 
 void init()
