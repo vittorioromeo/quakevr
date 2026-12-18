@@ -278,6 +278,8 @@ power lightshoot 0
 prompt lightshoot 0
 qd_lightpanel material metal
 qd_lightstrip material metal
+qvr_button lightshoot 0
+qvr_target lightshoot 0
 r_cruxluminis lightshoot 1
 r_microluminis lightshoot 1
 RARROW lightshoot 1
