@@ -545,10 +545,10 @@ void easeGunMass(RagdollBodies& r, int side, bool dead, float dt)
 void easeSelfMass(RagdollBodies& r, int side, float dt)
 {
     const za::SizeT i = static_cast<za::SizeT>(side);
-    // (gunfriction: on its feet, staggering, it carries its gun in across the chest to the off hand, the gun touches
-    // the chest, and at twice its weight it sagged short of that hand: the enforcer's rifle 5-7 units, the grunt's gun
-    // 8 at 2 seeds of 4. So none for a gun on the hand, at most gunForearmCarry for one fixed on the forearm (the
-    // grunt's: over 6 once in 11 staggers). A fall and a player's hold keep the whole of it.)
+    // (gunfriction: on its feet, staggering, it carries its gun in across the chest to the off hand, the gun touches the
+    // chest, and at twice its weight it sagged short of that hand: the enforcer's rifle 5-7 units, the grunt's gun over 6
+    // in 6 of 14 staggers at once to twice its weight (3 of 29 at 0 to 0.75). So none for a gun on the hand, at most
+    // gunForearmCarry for one fixed on the forearm (the grunt's). A fall and a player's hold keep the whole of it.)
     const bool  onHand  = ZA_STRNCMP(r.rig->bones[r.gunPart[i]].name, "forearm", 7) != 0;
     const bool  carries = r.active.on && r.active.stagger.on && !r.manhandled;
     const float set     = za::clamp(vr_knockdown_gun_self_weight.value, 0.f, 10.f);

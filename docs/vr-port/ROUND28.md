@@ -14904,6 +14904,42 @@ fluidflow 2/0, fluidprop 8/0, telecarve 9/0, geomodsave 37/0, vrdestruct 54/0, g
 its own step "B never put at" (the carved worlds already checked equal), 40/0 the next run.
 `vr_geomod_water cells` lists the flooded cells; the online tests print the first cells that differ.
 
+## closeswing: blows that landed on nothing (branch agent/closeswing, 2026-12-18)
+
+Two causes, not one. A player's close swing on the flat screen lands: 200 of 200.
+
+- **flatmelee5 "close sword swing", 0 damage: the test's fault.** Its case before (a reversed spear) ended when the spear
+  stuck, with the thrust's motion still running. The sword was handed over in mid-thrust, 24 units from the new grunt, and
+  now and then stuck in him; the press then pulled it out instead of swinging. Each case now waits for the last motion to
+  end (`VR_HandMotionAction` 0). No commit broke it that was found. Why the leftover thrust sticks in some runs only,
+  with fixed frames, was not traced.
+- **`vr_systems_test 102` "closeswing"** (flat, vrtesthall; `vr_closeswing_test.cpp`): 50 fire-button swings each of the
+  sword and the axe at a standing and a walking grunt (60 units/s: towards you, away, across), 16 to 40 units, rested.
+  0 missed in all four sets; damage a hit 61 (sword) and 57 (axe) standing, 61 and 53 walking. The walker steps every
+  0.1 s as a monster does: a monster moved every frame with its think far off is drawn, and struck, up to 30 units behind
+  its origin (the step's ease restarts each frame), which made an earlier version of this test miss 10 of 50.
+- **vr_embed_test 28 case 6, an axe on a lying corpse.** Not Seated: the hands were at their height. He falls 55 to 73
+  units away, and past about 60 the arm ended 14 units short of him. The case now steps up to 44 units from his chest and
+  aims at the chest joint (`VR_ET_Chest`'s 6 units up are in the air over a lying one).
+- **With the blow landing, the game's part showed:** the axe's own body pushes the corpse ahead at the hand's speed for a
+  frame or two before the blow registers, so the edge was 2.4 to 4.0 units short of him when it struck. The blade went in
+  only from 1.8 cm (0.6 units), and he was further off at each later try (5.4, 7.8, 10 units): the axe came away from a
+  blow that had struck. An edge that lands now goes in from the melee's radius, 3 units, and from 4.5 on a ragdoll
+  (`edgeTouch`, vr_axestick.cpp `stickHeld`), as testfails3 did for stabs. It must still lead and not come side on. Reach
+  and damage are unchanged: the 200 swings above without the edge's reach 61.1 / 61.1 / 57.0 / 53.3 a hit, with 3 units
+  61.1 / 60.9 / 57.0 / 53.3, as it is now 61.1 / 61.0 / 58.3 / 53.3.
+- **Case 9 "pulled out: back in the hand":** the test's tug read 0.78 of the 0.80 m/s a living body asks. It takes 0.6 s
+  now, not 0.8.
+
+**Left**
+- vr_embed_test 28 case 6 can still miss: in 1 of 3 runs of an earlier build the swing registered no blow on the corpse at
+  all (no trace in it; another of the three failed the same line, its log not kept; 8 later runs all hit). The axe
+  pushing the body ahead of its own blow is the likely cause, not proved: a held weapon's body that waits for the blow
+  would be the fix at the root.
+- flatlance_test failed 1 of 4 runs, "many thrusts: 0 landed": the Lance stood straight up through all ten thrusts, the
+  ogre 33 units off. Not looked into.
+- vr_embed_test 13: 68/4, the four lines of archive/ROUND25.md.
+
 ## gunfriction: a staggering enemy's gun comes back to its off hand (branch agent/gunfriction, 2026-12-18)
 
 Found by testfails3. Both causes are in vr_box3d_gunbody.cpp, both about a living ragdoll's gun off the level.
@@ -14929,7 +14965,10 @@ Found by testfails3. Both causes are in vr_box3d_gunbody.cpp, both about a livin
   | Now | 2.5, 1.6, 2.4, 7.1 | 2.4, 1.7, 2.3, 2.2 | 2.9, 3.3, 2.4, 2.5 |
   | The test's own case now | 3.7 | 2.4 | 2.7 |
 
-- **Left:** the grunt's hand still ends over 6 units off now and then (1 of 11 staggers at a quarter, 1 of 7 at none), and
-  the same seed gives another result from run to run. Not looked into.
+- **Left:** the grunt's hand still ends over 6 units off now and then: 2 of 12 staggers at a quarter (7.1, 6.9). Over every
+  weight tried: 3 of 29 at 0 to 0.75 of its weight, 6 of 14 at once to twice it. The same seed gives another result from
+  run to run. Not looked into.
+- Final build: ragdoll_stagger 80/0 (78/2 on next), raggrab 106/0 (its 3 armed knight lines failed on next), judo 16/0,
+  agrunt 258 7/0. Before and after: qvr-kit/scratch/gunfriction_grip.jpg (not committed).
 - **Not this branch's:** vr_agrunt_test 248 gives 15 to 26 of 26 on next at seeds 1 to 4, another result at the same seed from
   run to run; 259's "kept down 40 s" fails alone on next too (NEXT_FAILS).

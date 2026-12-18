@@ -136,7 +136,7 @@ server authoritative game/vr_armedgrunt_strike_test game/vr_armedgrunt_test game
 server authoritative game/vr_armedgrunt_twohand_test game/vr_armedknight_test game/vr_armedmon game/vr_armedmon_ui
 server authoritative game/vr_armedrepl game/vr_armedrepl_test game/vr_armourstudio game/vr_attach
 server authoritative game/vr_attach_test game/vr_attrs game/vr_attrs_test game/vr_axestick game/vr_axestick_test
-server authoritative game/vr_bayonet game/vr_bayonet3_test game/vr_bayothrow_test game/vr_beastarmour_test
+server authoritative game/vr_bayonet game/vr_bayonet3_test game/vr_bayothrow_test game/vr_closeswing_test game/vr_beastarmour_test
 server authoritative game/vr_blade_test game/vr_bladedrop_test game/vr_bladeprop_test game/vr_blades_test
 server authoritative game/vr_botgrab_test game/vr_botnav_test game/vr_bots_test game/vr_bulletorigin_test
 server authoritative game/vr_burning game/vr_burning_test game/vr_burnmark_test game/vr_carry game/vr_chainsaw

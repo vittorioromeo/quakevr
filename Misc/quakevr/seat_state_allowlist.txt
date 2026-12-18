@@ -394,6 +394,7 @@ Quake/game/vr_armedgrunt_ragrate_test.cpp|rr TestFixture Only the server armedgr
 Quake/game/vr_armedgrunt_ragspring_test.cpp|rs TestFixture Only the server armedgrunt ragspring test.cpp|rs test owns this fixture during its run.
 Quake/game/vr_bayonet3_test.cpp|bt TestFixture Only the server bayonet3 test.cpp|bt test owns this fixture during its run.
 Quake/game/vr_bayothrow_test.cpp|bt TestFixture Only the server bayothrow test.cpp|bt test owns this fixture during its run.
+Quake/game/vr_closeswing_test.cpp|cs TestFixture Only the server closeswing test.cpp|cs test owns this fixture during its run.
 Quake/game/vr_bladedrop_test.cpp|bd TestFixture Only the server bladedrop test.cpp|bd test owns this fixture during its run.
 Quake/game/vr_bladeprop_test.cpp|bp TestFixture Only the server bladeprop test.cpp|bp test owns this fixture during its run.
 Quake/game/vr_blades_test.cpp|bt TestFixture Only the server blades test.cpp|bt test owns this fixture during its run.

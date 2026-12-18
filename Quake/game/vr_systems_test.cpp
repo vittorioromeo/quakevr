@@ -1128,6 +1128,7 @@ void VR_SysTest_Frame ()
 	qc::VR_BladesTest_Frame (); // (vr_blades_test.cpp: 91's frames)
 	qc::VR_VRBladeTest_Frame (); // (vr_vrblade_test.cpp: 92's frames)
 	qc::VR_BayoThrowTest_Frame (); // (vr_bayothrow_test.cpp: 93's frames)
+	qc::VR_CloseSwingTest_Frame (); // (vr_closeswing_test.cpp: 102's frames)
 	qc::VR_PropGunsTest_Frame (); // (vr_propguns_test.cpp: 88's frames)
 	qc::VR_SysHands2Test_Frame (); // (vr_syshands2_test.cpp: 72-75's frames)
 	qc::VR_EliteReloadTest_Frame (); // (vr_elitereload_test.cpp: 97's frames)
@@ -1269,6 +1270,11 @@ void VR_SysTest_Frame ()
 	if (ask == 93.0f)
 	{
 		qc::VR_BayoThrowTest_Start ();
+	}
+	// if(ask == 102) // closeswing (flat): the fire button's swings at a grunt close ahead land (vr_closeswing_test.cpp)
+	if (ask == 102.0f)
+	{
+		qc::VR_CloseSwingTest_Start ();
 	}
 	// if(ask == 57) // sysauditB2: the pouch trigger while steadying, a loose blade point first and sharp, thrown tuning, the pouch by a lying gun (vr_sysauditb2_test.cpp)
 	if (ask == 57.0f)

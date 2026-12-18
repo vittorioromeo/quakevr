@@ -366,6 +366,20 @@ void VR_E8_Step ()
 				G->vr_ee_target = G->vr_et_m;
 				// vr_eh_down = 1;
 				G->vr_eh_down = 1.0f;
+				// closeswing: at its chest joint itself (vr_eh_part 2: limb 0's middle). VR_ET_Chest's 6 units over it are up
+				// a standing grunt's chest; over a lying one they are in the air, and the axe passed 1.4 to 2.8 units over him.
+				G->vr_eh_part = 2.0f;
+				G->vr_eh_limb = 0.0f;
+				// From `reach` units off it, as the other cases' axes stand off theirs: he falls up to 60 units from you,
+				// where the arm ended 14 units short of him (VR_EH_Blow stands you at vr_eh_home).
+				{
+					constexpr float reach = 44.0f;
+					const glm::vec3 lies = bi::limbplace (G->vr_et_m, 0.0f, 3.0f);
+					glm::vec3 off = G->vr_eh_home - lies;
+					off.z = 0.0f;
+					G->vr_la_home = G->vr_eh_home; // (back there after the case)
+					G->vr_eh_home = glm::vec3 (lies.x, lies.y, G->vr_eh_home.z) + qbi::normalize (off) * reach;
+				}
 				// vr_e8_rag = 2;
 				G->vr_e8_rag = 2.0f;
 				// vr_corpse_last_hit = -1;
@@ -395,6 +409,8 @@ void VR_E8_Step ()
 			G->vr_ee_target = G->world;
 			// vr_eh_down = 0;
 			G->vr_eh_down = 0.0f;
+			G->vr_eh_part = 0.0f;
+			G->vr_eh_home = G->vr_la_home;
 			// vr_e8_rag = 0;
 			G->vr_e8_rag = 0.0f;
 			// cvar_set("vr_limbs_corpses", ftos(vr_e8_limbs));
@@ -558,7 +574,8 @@ void VR_E8_Step ()
 				// VR_EH_HandTo(VRGetHandPos(cVR_MainHand) - w.vr_stick_dir * 50, 1.6);
 				v4 = (E (G->self)->handpos * 1.0f) + (E (G->self)->offhandpos * 0.0f);
 				// testfails3: in 0.8 s, not 1.6: eased in, that tug read 0.40 of the 0.80 m/s an axe in a living body needs.
-				qc::VR_EH_HandTo (v4 - (E (w)->vr_stick_dir * 50.0f), 0.800000012f);
+				// closeswing: 0.6: at 0.8 it read 0.78 in some runs ("tugged too gently"), and the axe stayed in.
+				qc::VR_EH_HandTo (v4 - (E (w)->vr_stick_dir * 50.0f), 0.600000024f);
 			}
 			// VR_ET_To(11);
 			qc::VR_ET_To (11.0f);
