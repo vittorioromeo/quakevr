@@ -14062,3 +14062,45 @@ vrdestruct_test was 45/9, all nine lines in the lights room: one rocket at the n
   39/0, 20/0, 3/0, 15/0; geomodtex 5/0.
 - **Open:** one picture run (e1m1, flat, the old rule) timed out after 240 s with no output at all; the same script
   passed before it and three times after. Not reproduced, cause not known (carvedtrace's section saw one like it).
+
+## modknown: many maps in one session no longer end in "mod_numknown == MAX_MOD_KNOWN" (branch agent/modknown, 2026-12-18)
+
+The lampverdicts worker met it: Arcane Dimensions maps loaded one after another ended the game.
+
+- **What filled the 4096 slots** (headless, AD maps in a row): the eighth map crashed. Slots after each: crucial 1527,
+  grendel 1903, magna 2603, swampy 2878, azad 3009, tfuma 3342, sepulcher 4080, then ad_tears ended it. Of the 4080:
+  rubble models, one a wall texture (`vr_rubble.mdl#<texture>`) 1413; brush models `*N` 1095 (names the maps share: as
+  many as the biggest map's); files (.mdl) 511; limb models 364; derived models 210; armour plates 196; the maps' files
+  and external brush models 163; the rest under 50 each. A name kept its slot for the session.
+- **The fix** (`Quake/vr/iw/gl_model_slots.c`, at `Mod_ClearAll`'s end): a map change that finds more than half the table
+  in use (2048) empties the slots of what only its own map asks for (brush models, sprites, rubble), all at once; if over
+  2048 are left, the other models asked for the longest ago too, a whole map's at a time, with their textures, vertex
+  buffers and cache data. Below 2048 nothing changes. A model whose skins a kept one draws with stays (armour plates).
+- **Who kept a model's pointer across maps**: a new event, `mem::ModelSlots` (caches) and `ResetEvent::ModelSlots`
+  (resets), run after the slots are emptied and at a game switch. Every `AssetCache` has it; so do the anchors, blow
+  lines, axe sticks, ropes, gun shapes, shoulder joins and hand parts, ambient occlusion, the avatar, the sight lines,
+  the wall torches and the rubble. Three kept them past a game switch too, before this: the barrel masks, the pose
+  check's ranges and the model watch (by slot number). The players' coloured skins are freed before the models that own
+  them. Safe as they were: the kick cancel (checks name and poses), collision data (keyed by content), the pool's jobs
+  (joined before `Mod_ClearAll`). A new cache keyed by a `qmodel_t*` needs the event (CODE_STYLE.md).
+- **Now**: 37 steps (33 AD loads, a save loaded, a restart): no error, 1527 to 3324 slots after a map, 19764 reused; five
+  big maps played twice round hold the very same slots and textures both times. `vr_model_slots` prints the counts
+  (`keep <n>`: a test's).
+- **Map load time: worse where slots are emptied (OPEN)**. LTO, alone, interleaved, medians of 4 (c7f58f7b9c / this):
+  loads that empty nothing are the same (e1m1 1318/1324 ms, again 255/255, e1m2 515/486, ad_crucial 1297/1302,
+  ad_grendel 1449/1440, ad_magna 2014/2025); those that do take 43 to 231 ms longer: ad_swampy 1996/2144, ad_azad
+  1849/2006, ad_crucial again 1010/1053, ad_grendel again 1118/1349, ad_tfuma 1600/1711. The session's 11 loads: 14.4 /
+  15.1 s, +4.7%. (The first version dropped the oldest maps' monsters along with the rubble: ad_swampy +18%.) By the
+  stages, what is left is the rigs, anchors and occlusion made again: `ModelSlots` empties those caches whole. Next
+  step: slots of brush models, sprites and rubble reused by their own kind only, so that emptying just those needs no
+  cache emptied; every holder of a brush model's or sprite's pointer has to be checked for it first.
+- **Other tables that grow** (reported, not changed). Textures (`MAX_GLTEXTURES` 16384, also a Sys_Error): grew with the
+  same models' skins, 8271 after seven maps; now 7472 at most over 37. Sounds (`MAX_SFX` 4096): a slot is freed only at
+  a game switch; 582 to 740 an AD map, mostly the same names; read from the code, as headless runs have no sound.
+- **Still a limit**: one map that brings over 2048 models of its own (ad_crucial, loaded first, has 1527).
+- **Tests**: `modelslots_test.py` (new; `--quick`: id1 only, every change made to empty all it can) 12/0.
+  vr_resets 12/0, saveload_test 30/0, changelevel_signon_test 10/0, campaign_supplies_test passed; run_baseline --targeted 138 cases, 135 passed. agrunt_1 fails on and off in that batch, on c7f58f7b9c too (2 of 3 batches), and passes alone on both.
+  Failing the same on c7f58f7b9c: mapflameburn's detach and agrunt_86's "reaction, Hard" (the same line, 2 of 2 on
+  both); mp_dedicated ("world geometry before sign-on") and mp_campfollow (a dedicated server has no
+  `vr_campaign_select`), the same timeouts on both. mp_netsafe 14/0, mp_avatarcal 14/0, mp_body 13/0.
+  build_boundary_test.py not run: it needs a compile_commands.json at the tree's root.
