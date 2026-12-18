@@ -297,13 +297,22 @@ void syncSliders()
         }
         return;
     }
-    bool moved = false;
+    int  numMoved   = 0;
+    bool atDefaults = true;
     for (int i = 0; i < 6; i++)
     {
-        moved      = moved || valueCvars[i]->value != st.vals[i];
+        numMoved += valueCvars[i]->value != st.vals[i] ? 1 : 0;
+        atDefaults = atDefaults && valueCvars[i]->value == static_cast<float>(atof(valueCvars[i]->default_string));
         st.vals[i] = valueCvars[i]->value;
     }
-    if (moved)
+    if (numMoved > 1 && atDefaults)
+    {
+        // (the settings reset -- resetall, a batch's vr_test_reset --, not a slider moved, one at a time: the row's
+        // values shown again. Laid in, the defaults' strength 0 undyed the row picked: the grunt's explosive clothes)
+        st.sel[0] = -1;
+        return;
+    }
+    if (numMoved > 0)
     {
         s->set = true;
         for (int i = 0; i < 3; i++)
