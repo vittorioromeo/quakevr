@@ -51,6 +51,7 @@
 #include "vr_protocol.hpp"
 #include "vr_render.hpp"
 #include "vr_screenstyle.hpp"
+#include "vr_oneusescreen.hpp"
 #include "vr_selfcollide.hpp"
 #include "vr_shock.hpp"
 #include "vr_text3d.hpp"
@@ -359,16 +360,27 @@ void queueWeaponText(const glm::vec3& handRot, bool mirrored, int hand, const vi
         }
     }
 
-    const screenstyle::Style& style = screenstyle::forModel(ve.ent.model ? ve.ent.model->name : nullptr, mirrored);
-    text3d::queue(buf,
-                  pos,
-                  angles,
-                  text3d::Align::Centre,
-                  0.1f * weapons::value(slot, Key::WpnTextScale),
-                  vr_weapon_screen.value != 0.f,
-                  warning ? &tint : nullptr,
-                  &style,
-                  screenGlyphs(slot, clip, clipSize, ammo));
+    // A one-use gun's screen (wpntxt_style 1: vr_oneusescreen.hpp): its rounds or fuel left (the counter), its own look
+    // and bezel; else the CRT glass. (Its place is the screen's own: the style's offset none, for the reports below.)
+    const bool oneUse = oneusescreen::styled(slot);
+    const screenstyle::Style& style = oneUse ? screenstyle::fallback()
+                                             : screenstyle::forModel(ve.ent.model ? ve.ent.model->name : nullptr, mirrored);
+    if (oneUse)
+    {
+        oneusescreen::queue(slot, pos, angles, mirrored, ammo, hand);
+    }
+    else
+    {
+        text3d::queue(buf,
+                      pos,
+                      angles,
+                      text3d::Align::Centre,
+                      0.1f * weapons::value(slot, Key::WpnTextScale),
+                      vr_weapon_screen.value != 0.f,
+                      warning ? &tint : nullptr,
+                      &style,
+                      screenGlyphs(slot, clip, clipSize, ammo));
+    }
     // The two reports below: the main hand's screen, the off hand's with vr_debug_screen_offhand.
     const bool debugHand = main == (vr_debug_screen_offhand.value == 0.f);
     if (debugHand && vr_debug_screen_where.value != 0.f)
@@ -430,7 +442,7 @@ void queueWeaponText(const glm::vec3& handRot, bool mirrored, int hand, const vi
                    static_cast<double>(g.fillCols.y),
                    static_cast<double>(g.fill));
     }
-    if (vr_weapon_screen.value != 0.f)
+    if (vr_weapon_screen.value != 0.f && !oneUse) // (a One-Use screen: no CRT glow)
     {
         emissive::weaponScreenLight(hand, pos, angles); // its faint glow (vr_weapon_screen_light)
     }

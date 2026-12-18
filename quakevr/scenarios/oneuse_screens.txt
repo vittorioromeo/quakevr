@@ -1,0 +1,8 @@
+# oneuse_screens: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". oneusescreen (ROUND28 "oneusescreen"): the one-use guns' amber ammo screens in their metal bezels; fired dry, red with a big X.
+title One-use guns' screens: a burst rifle and a flare gun, fired dry
+map vrtesthall
+god
+notarget
+give "Burst Rifle" main
+give "Flare Gun" off
+hint Both guns are one-use: their amber screens count the rounds and flares left, the tick bars either side emptying. Fire them dry: each screen turns red with a big X. The chainsaw and the drill show their fuel the same way.
