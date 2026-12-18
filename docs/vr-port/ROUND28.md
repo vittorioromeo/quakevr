@@ -15018,3 +15018,30 @@ Two failures of the 2026-12-18 full run (next e7201b0b43), and two that are olde
 - **agrunt_67 and agrunt_203 are not new.** 67 (grab table, 90% wanted): 145 of 168 alone now, 141 of 164 on 12-13; the
   misses are on running foes (axe 3 of 6, sword 4 of 10, crowbar 6 of 10, dual axe 3 of 9). 203: the same two lines
   ("dualdisarm 4", the gap 3.9) on 12-13. Neither looked into further.
+
+## fr_hands: a disarmed dual wielder's other weapon (agrunt 203); what moved the enforcer's hold (branch agent/fr_hands, 2026-12-18)
+
+- **agrunt 203: the game was right, the test wrong, twice.** In every run the enemy keeps the other weapon, in his right
+  hand, 3 to 4.8 units from the hand's point all through (the "worst gap" printed is not what failed: the most is 14).
+  - "dualdisarm 4" (his right knocked out, then the last): the sword fell 44 units from him and he was already taking it
+    up again when the 58 frames were over. He looks for a weapon 0.5 to 1 s after a knock, so it hung on the seed. Each
+    knock is now watched with `vr_agrunt_rearm` 0; it is put back for the phase that tests his going for the fallen one,
+    and at the end. "The last knocked out" no longer accepts a weapon taken up from the floor: he must hold nothing.
+  - "dualdisarm 9" (a blow knocks his left out): the test's blow sets the fist's grabbing bit in the same frame, which the
+    game read as a grip pressed just then, on an enemy still staggering: it took the other sword too. A player's fist is
+    closed before it lands. The test now says so (`mainhand_lastreleasetime`).
+  - 81/0 at seeds 1 to 4 (seed 1 was 79/2), case 9 first 27/0 (was 26/1 at seeds 1 to 3).
+- **quothpose: the enforcer's hold of the Centurion's plasma rifle moved by his own choices, not by a fault.** Each was put
+  back by its setting, and the arms compared with the pin of 11-26:
+  - right hand, 3.66 units: Natural Arms on by default (e82b3d6e05, 12-03, his "Please turn it on"), about 2.9; the
+    enforcer's main-hand grip turned with his promoted pose keys (df2b9289f8, 11-30), the rest. At 776fc42e74 with the old
+    solve and the old grip the right hand and elbow are on the pin to 0.1 (the test passes, 0.67). The old solve is gone
+    from the code since, so this took a build of that commit.
+  - left hand, 2.9 units: his Rig Studio defaults (ddfec80d6e, 12-14): the enforcer's Second Grip for every weapon and
+    the rifle's Idle / Carry key. With the old ones its sideways place is back within 0.7.
+  - Ruled out: the gun's model (288f0725fb: with it set aside the arms are the same to 0.1), 769cf7f58c and 7e621f9cf7
+    (the left hand follows ddfec80d6e's values).
+  - Today: the left hand's grip point is on the gun (0.00 units), the right one's 1.39 units off its surface. With the
+    left grips of before 12-14 on today's gun the left would be 2.35 off. The pin is left as it was: his decision, from
+    the pictures (kit `scratch/quothpose_now.png`).
+- `vr_agholds_report` with `vr_agrunt_ik_debug 1` also tells how far each hand's grip point is from its weapon's surface.
