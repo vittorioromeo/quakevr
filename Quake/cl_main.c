@@ -245,6 +245,8 @@ void CL_Disconnect (void)
 		cls.state = ca_disconnected;
 		if (VR_HostsWorld () /* QVR: local server */)
 			Host_ShutdownServer(false);
+		if (CL_SeatIndex () == 0)
+			VR_CrouchDisconnected (); // QVR: a game left (CL_EstablishConnection comes through here again)
 	}
 
 	cls.demoplayback = cls.timedemo = false;
@@ -257,7 +259,6 @@ void CL_Disconnect (void)
 	if (CL_SeatIndex () == 0)
 	{
 		VR_ServerRulesLeft (); // a remote server's rules no longer govern: the player's own back
-		VR_CrouchDisconnected ();
 	}
 	// QVR END
 
