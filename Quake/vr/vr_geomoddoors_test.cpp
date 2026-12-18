@@ -512,23 +512,28 @@ void blockPhase(testkit::Tally& t, const char* name, edict_t* pl)
                e->v.size[0],
                e->v.size[1],
                e->v.size[2]);
-    // A player's box walking into it at its own height, from as near as it starts clear.
-    const glm::vec3 way   = glm::normalize(glm::vec3{from.x - c.x, from.y - c.y, 0.f});
-    const float     half  = 0.5f * za::max(e->v.size[0], e->v.size[1]);
-    bool            tried = false, blocked = false;
-    for (int k = 0; k < 12 && !tried; k++)
+    // A player's box walking into it at its own height, from as near as it starts clear: first the way the missile's
+    // trace came, then from its other sides. (A walk the level stops says nothing about the piece: ad_sepulcher's, at
+    // seeds 7 and 19, lay behind a wall a missile's thin trace passes and a player's box does not: seedfails.)
+    const glm::vec3 first   = glm::normalize(glm::vec3{from.x - c.x, from.y - c.y, 0.f});
+    const float     half    = 0.5f * za::max(e->v.size[0], e->v.size[1]);
+    bool            reached = false, blocked = false;
+    for (int k = 0; k < 48 && !reached; k++)
     {
-        const float reach = 20.f + 16.f * static_cast<float>(k % 4);
-        glm::vec3   p     = c + way * (reach + half);
-        p.z               = c.z + 8.f * static_cast<float>(k / 4); // (its middle, then higher: clear of the floor)
-        glm::vec3 q       = c - way * half;
-        q.z               = p.z;
+        const int       turn  = k / 12; // (quarter turns from the first way)
+        const glm::vec3 side  = (turn & 1) ? glm::vec3{-first.y, first.x, 0.f} : first;
+        const glm::vec3 way   = turn >= 2 ? -side : side;
+        const float     reach = 20.f + 16.f * static_cast<float>(k % 4);
+        glm::vec3       p     = c + way * (reach + half);
+        p.z         = c.z + 8.f * static_cast<float>((k % 12) / 4); // (its middle, then higher: clear of the floor)
+        glm::vec3 q = c - way * half;
+        q.z         = p.z;
         vec3_t        ps{p.x, p.y, p.z}, qs{q.x, q.y, q.z}, mins{-16.f, -16.f, -24.f}, maxs{16.f, 16.f, 32.f};
         const trace_t w = SV_Move(ps, mins, maxs, qs, MOVE_NORMAL, pl);
         if (!w.startsolid)
         {
-            tried   = true;
             blocked = w.fraction < 1.f && w.ent && isBit(w.ent);
+            reached = blocked || w.fraction >= 1.f || !w.ent || NUM_FOR_EDICT(w.ent) != 0;
             Con_Printf("geomoddoors: a player's box from %.0f %.0f %.0f stopped at %.2f by %s\n",
                        p.x,
                        p.y,
@@ -537,7 +542,7 @@ void blockPhase(testkit::Tally& t, const char* name, edict_t* pl)
                        w.ent ? PR_GetString(w.ent->v.classname) : "nothing");
         }
     }
-    t.check(tried && blocked, name, "a player's box walking into it stops at it (or at a piece beside it)");
+    t.check(reached && blocked, name, "a player's box walking into it stops at it (or at a piece beside it)");
     carry.bit   = NUM_FOR_EDICT(e);
     carry.bitAt = c;
 }
@@ -790,7 +795,7 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
 }
 
 // through: the monsters standing in the player's way, from where he sets out to past the doorway, made passable. The
-// walk asks whether the door's pieces let him by; at seeds 3 and 6 one of e1m1's grunts stood before the doorway and
+// walk asks whether the door's pieces let him by; at seed 3 one of e1m1's grunts stood before the doorway and
 // stopped him (seedfails).
 void clearMonsters(const glm::vec3& lo, const glm::vec3& hi, int thin)
 {

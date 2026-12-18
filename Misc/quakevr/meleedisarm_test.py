@@ -12,7 +12,8 @@ and vr_debug_embed 1 (the embed hold's lines). The cases (mock hand plays; slash
 - thrust_*: on meleedisarm_thrust_grunt (a grunt 40 u ahead: the knight's chest plate turns a thrust), the hand driven
   straight forward along the blade at 3 and 5 m/s, then held;
 - gslash_*: three of those slashes (5 m/s) on meleeaudit_slash_sword_grunt: the knight's plates turn most of them, at
-  some seeds all nine, so whether one lodges by the old rule is asked of a grunt, who wears none;
+  some seeds all nine, so whether one lodges by the old rule is asked of a grunt too, without the armour he may roll
+  (vr_agarmor_skill0..3 at 0);
 - thrustback: a 4 m/s thrust; 0.4 s on the player leans back 0.4 m (head and hand), the follow-through stretching the
   arm on the stuck hilt past its reach.
 Checks, on: every slash still lands (as the stab it was read as), none reads as a stab, none sticks or disarms; both
@@ -88,20 +89,22 @@ def cases(out):
     for speed, lead in SLASHES:
         text, length = slash_sweep.play(speed, lead, 90, 1)
         put("slash_s%g_l%d" % (speed, lead), SLASH_SCENE, text, length + 1.5)
-    for speed, lead in GRUNT_SLASHES:
-        text, length = slash_sweep.play(speed, lead, 90, 1)
-        put("gslash_s%g_l%d" % (speed, lead), GRUNT_SCENE, text, length + 1.5)
     for speed in THRUSTS:
         text, length = thrust(speed, False)
         put("thrust_s%g" % speed, THRUST_SCENE, text, length + 2.0)
     text, length = thrust(4.0, True)
     put("thrustback", THRUST_SCENE, text, length + 1.5)
+    for speed, lead in GRUNT_SLASHES:  # (last: they alone are played without armour)
+        text, length = slash_sweep.play(speed, lead, 90, 1)
+        put("gslash_s%g_l%d" % (speed, lead), GRUNT_SCENE, text, length + 1.5)
     return res
 
 
 def script(mode, cs):
     cmds = ["sv_random_seed " + SEED, "developer 1", "vr_debug_axestick 1", "vr_debug_embed 1", "vr_embed_keepblade %d" % (1 if mode == "on" else 0)]
     for cid, sc, path, frames in cs:
+        if cid.startswith("gslash_"):
+            cmds += ["vr_agarmor_skill%d 0" % k for k in range(4)]
         # (each case on its scene loaded afresh: after `vr_scenario reset` the lean of thrustback never stretched the arm)
         cmds += ["vr_scenario " + sc, "wait90", "echo MACASE " + cid, "vr_mock_play " + path, "wait%d" % frames]
     cmds += ["echo MACASE end", "echo meleedisarm_end", "toggleconsole", "quit"]
@@ -166,7 +169,10 @@ def grade(mode, ev):
               "on: the thrust walked back from lodges, then comes back to the hand (held %s, free %s, arm-reach let-go %s)"
               % (tb["held"], tb["free"], tb["reach"]))
     else:
-        check(nstab == nblow, "off: every slash that lands reads as a stab, as on origin/next (%d of %d; along >= 0.4)" % (nstab, nblow))
+        kblow = sum(1 for c in slashes if s[c]["blows"])
+        kstab = sum(1 for c in slashes if s[c]["stabs"])
+        check(kstab == kblow, "off: every slash that lands on the knight reads as a stab, as on origin/next (%d of %d; along >= 0.4)"
+              % (kstab, kblow))
         check(nheld >= 1, "off: a slash lodges as before (%d)" % nheld)
         for c in thrusts:
             check(s[c]["stabs"] > 0 and s[c]["held"], "off: %s reads as a stab and lodges (stabs %d, held %s)"
