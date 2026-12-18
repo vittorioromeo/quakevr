@@ -2216,7 +2216,15 @@ extern "C" float VR_PortalHandles(edict_t* trig, edict_t* who)
 
 namespace qvr::portals::detail
 {
-// (telecarve) A gate whose frame, floor or wall was blasted away: `ent` (a player, a monster) touching trigger `t` with
+// (telecarve) Whether anything round the gate was carved: within a box's width of its opening (the ground it is entered
+// from, its frame, the wall behind).
+[[nodiscard]] bool carvedRound(const Side& sd)
+{
+    constexpr float round = 32.f;
+    return hull::carvedReach(sd.mins - round, sd.maxs + round);
+}
+
+// (telecarve) A gate whose frame, floor or wall was blasted away: the player `ent` touching trigger `t` with
 // its box in the gate's surface, but not able to go through it as it stands. Its opening is the map's, the ground is
 // not any more: from a crater its box hangs under the opening, beside a gone frame it overlaps the edge, behind a gone
 // wall it comes in where the map drew no face. The engine's crossing took it through none of those and kept Quake's
@@ -2224,10 +2232,9 @@ namespace qvr::portals::detail
 // round keeps its own rules (a sill is jumped into, its frame stops you).
 [[nodiscard]] bool carvedOutOfReach(edict_t* ent, int t, double now)
 {
-    constexpr float round = 32.f; // units round the opening a carve counts in (a box's width: the ground it comes from)
-    constexpr float deep  = 16.f; // how far behind its face a gate is still met (its sheet's depth, from behind)
-    constexpr double tries = 0.3; // seconds it may try to step up into the opening
-    constexpr double apart = 0.2; // seconds without touching it for a new meeting
+    constexpr float  deep  = 16.f; // how far behind its face a gate is still met (its sheet's depth, from behind)
+    constexpr double tries = 0.3;  // seconds it may try to step up into the opening
+    constexpr double apart = 0.2;  // seconds without touching it for a new meeting
     ClientState&     cs    = crossingState(ent);
     const glm::vec3  o = vec(ent->v.origin), lo = o + vec(ent->v.mins), hi = o + vec(ent->v.maxs), torso = torsoOf(ent);
     bool             met = false, step = false;
@@ -2235,8 +2242,7 @@ namespace qvr::portals::detail
     {
         const glm::vec3 back = -sd.normal * deep;
         if (sd.trigger != t || glm::any(glm::greaterThan(lo, glm::max(sd.maxs, sd.maxs + back))) ||
-            glm::any(glm::lessThan(hi, glm::min(sd.mins, sd.mins + back))) ||
-            !hull::carvedReach(sd.mins - round, sd.maxs + round))
+            glm::any(glm::lessThan(hi, glm::min(sd.mins, sd.mins + back))) || !carvedRound(sd))
         {
             continue;
         }
@@ -2298,10 +2304,6 @@ float portalHandles(edict_t* trig, edict_t* who, int num)
         }
         return engineCarries(t) && !carvedOutOfReach(who, t, now) ? 1.f : 0.f;
     }
-    if (carvedOutOfReach(who, t, now))
-    {
-        return 0.f;
-    }
     // A monster (vr_portals_monsters): the engine carries it as its torso goes through the opening
     // (VR_PortalMonsterCross), as a player is, at every gate (paired, or out at a destination marker). Its box goes
     // into the opening as it stands, a step up (a sill) or already straddling, or the gate stands free (nothing frames
@@ -2311,8 +2313,12 @@ float portalHandles(edict_t* trig, edict_t* who, int num)
     // vr_portals_monster_giveup seconds (a shambler at a player's gate, caught on the frame) is left to Quake's
     // teleport, so none is stuck there. (Deciding at the first touch, as this did, sent most to Quake's teleport: a box
     // not fitting the opening yet as it touched a trigger reaching out in front of the gate, or a dog wider than dm5's
-    // 48-unit opening.)
-    const glm::vec3 o       = vec(who->v.origin);
+    // 48-unit opening.) At a gate blasted round (telecarve) one that fits is watched as well while it faces into it: a
+    // crater's edge can hold it there, straddling or in front.
+    ClientState&    cs  = crossingState(who);
+    const glm::vec3 o   = vec(who->v.origin);
+    const float     yaw = glm::radians(who->v.angles[YAW]);
+    const glm::vec3 facing{za::cos(yaw), za::sin(yaw), 0.f};
     float           nearest = 1e9f;
     for (const Side& sd : sides)
     {
@@ -2335,7 +2341,12 @@ float portalHandles(edict_t* trig, edict_t* who, int num)
         if (straddling || bodyFitsGateAt(who, sd, o) || bodyFitsGateAt(who, sd, o + glm::vec3{0.f, 0.f, 18.f}) ||
             crossFits(who, sd, o - sd.normal * d))
         {
-            crossingState(who).touchTrigger = -1; // (never given up: it goes in, or stands free of any frame)
+            if (cs.leavingSide < 0 && glm::dot(facing, sd.normal) < 0.f && carvedRound(sd))
+            {
+                nearest = za::min(nearest, za::fabs(d));
+                continue;
+            }
+            cs.touchTrigger = -1; // (never given up: it goes in, or stands free of any frame)
             return 1.f;
         }
         // An opening over a sill it can't step onto, or too low for it: Quake's teleport at the touch (it would only
@@ -2351,7 +2362,6 @@ float portalHandles(edict_t* trig, edict_t* who, int num)
         return 0.f; // (no gate of this trigger it walks through, or none it can walk into)
     }
     // (Watched each frame from here on while it touches the trigger, moving or not: VR_PortalMonsterCross, giveUp.)
-    ClientState& cs = crossingState(who);
     if (cs.givingUp)
     {
         return 0.f;
@@ -2382,11 +2392,13 @@ void giveUp(edict_t* ent, ClientState& cs)
     }
     const glm::vec3 torso   = torsoOf(ent);
     float           nearest = 1e9f;
+    bool            carved  = false;
     for (const Side& sd : sides)
     {
         if (sd.trigger == cs.touchTrigger)
         {
             nearest = za::min(nearest, za::fabs(glm::dot(sd.normal, torso) - sd.dist));
+            carved  = carved || carvedRound(sd);
         }
     }
     if (nearest < cs.touchBest - 1.f)
@@ -2394,7 +2406,9 @@ void giveUp(edict_t* ent, ClientState& cs)
         cs.touchBest  = nearest;
         cs.touchSince = qcvm->time;
     }
-    const float limit = vr_portals_monster_giveup.value;
+    // (telecarve) At a gate blasted round, a crater's edge holds it: no long push against it.
+    constexpr float carvedLimit = 0.3f;
+    const float limit = carved ? za::min(vr_portals_monster_giveup.value, carvedLimit) : vr_portals_monster_giveup.value;
     if (limit <= 0.f || qcvm->time - cs.touchSince < static_cast<double>(limit))
     {
         return;
