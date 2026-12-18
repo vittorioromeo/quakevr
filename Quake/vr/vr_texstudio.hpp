@@ -5,7 +5,7 @@
 namespace qvr::texstudio
 {
 
-void               init();     // vr_texstudio [open|close|toggle|test|<texture>]
+void               init();     // vr_texstudio [open|close|toggle|test|<texture>|paint <texture>]
 void               frame();    // once a host frame, before the other ImGui tools' (it closes when one opens)
 void               shutdown(); // the window closed, the input grab given back
 [[nodiscard]] bool open();

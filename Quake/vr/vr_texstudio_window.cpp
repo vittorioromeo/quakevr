@@ -157,8 +157,9 @@ struct Window
     unsigned           paintGen{0xffffffffu};
     za::Vector<za::U8> paintMask;
     bool               stroking{false};
-    int                paintTool{0}; // 0 paint, 1 erase, 2 fill a bright region
-    int                brush{1};     // the brush's radius in texels (1: one texel)
+    bool               toPaint{false}; // (vr_texstudio paint <texture>: scrolled to Paint Lamps once)
+    int                paintTool{0};   // 0 paint, 1 erase, 2 fill a bright region
+    int                brush{1};       // the brush's radius in texels (1: one texel)
 
     bool walking[4]{}; // W A S D held
 
@@ -874,6 +875,11 @@ void fillRegion(const texture_t* tx, const int x0, const int y0, za::Vector<za::
 void drawPaint(const texture_t* tx)
 {
     ImGui::SeparatorText("Paint Lamps");
+    if (win.toPaint)
+    {
+        ImGui::SetScrollHereY(0.15f);
+        win.toPaint = false;
+    }
     if (!tx || tx->width == 0 || tx->height == 0 || tx->width > 1024 || tx->height > 1024)
     {
         ImGui::TextDisabled("(not on this map: nothing to paint on)");
@@ -903,8 +909,7 @@ void drawPaint(const texture_t* tx)
     noteSpot("fill_tool");
     tip("Paint and Erase: the left button held over the picture. Fill: a click marks the texels joined to it of about "
         "its brightness (a lamp's lit panel).");
-    ImGui::SameLine();
-    ImGui::SetNextItemWidth(90.f);
+    ImGui::SetNextItemWidth(120.f);
     (void)ImGui::SliderInt("Brush", &win.brush, 1, 4);
     // (the picture: as image() lays it out, the lamps over it in green)
     const float  side = 256.f;
@@ -990,13 +995,13 @@ void drawPaint(const texture_t* tx)
     {
         texels += v ? 1 : 0;
     }
-    ImGui::TextDisabled("%s", painted ? "Painted by hand" : "Found from its texels");
-    ImGui::TextDisabled("%d lamp texels", texels);
+    ImGui::TextDisabled("%s", painted ? "Painted" : "Found");
+    ImGui::TextDisabled("%d texels", texels);
     if (in)
     {
         ImGui::TextDisabled("texel %d %d", mx, my);
     }
-    if (button("Start From Found",
+    if (button("From Found",
                "paint_found",
                "Its lamps as found from its texels (fullbrights, or its brightest texels), kept as painted: a start to "
                "paint on."))
@@ -1013,7 +1018,7 @@ void drawPaint(const texture_t* tx)
         });
     }
     ImGui::BeginDisabled(!painted);
-    if (button("Clear Paint", "paint_clear", "Its painted lamps forgotten: found from its texels again."))
+    if (button("Clear", "paint_clear", "Its painted lamps forgotten: found from its texels again."))
     {
         editOnce(GroupDestruction,
                  "Clear Paint",
@@ -1923,13 +1928,22 @@ void startTest()
     }
 }
 
-// vr_texstudio [open|close|toggle|test|<texture>]
+// vr_texstudio [open|close|toggle|test|<texture>|paint <texture>]
 void texstudio_f()
 {
     const char* sub = Cmd_Argc() > 1 ? Cmd_Argv(1) : "toggle";
     if (!strcmp(sub, "test"))
     {
         startTest();
+    }
+    else if (!strcmp(sub, "paint") && Cmd_Argc() > 2) // (shootlights5: on a texture, scrolled to its Paint Lamps)
+    {
+        openWindow();
+        if (win.open)
+        {
+            show(textweaks::keyOf(Cmd_Argv(2)), true);
+            win.toPaint = true;
+        }
     }
     else if (!strcmp(sub, "close") || (!strcmp(sub, "toggle") && win.open))
     {

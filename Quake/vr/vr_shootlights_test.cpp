@@ -1337,6 +1337,17 @@ Five five; // seat-shared (the self-test's)
     return nullptr;
 }
 
+[[nodiscard]] int lampsNamed(const char* name)
+{
+    int n = 0;
+    for (int i = 0; i < serverLamps(); i++)
+    {
+        LampView v;
+        n += serverLamp(i, v) && !q_strcasecmp(v.texture, name) ? 1 : 0;
+    }
+    return n;
+}
+
 void fiveDetect()
 {
     five = Five{};
@@ -1354,28 +1365,20 @@ void fiveDetect()
         const texture_t* t     = worldTexture(name);
         const int        lamps = t ? lampsOf(t) : -1;
         const bool       shot  = t && shootable(t);
-        Con_Printf("shootlights5_detect: %s: %d lamps a tile, %s (want %s)\n",
+        const int        onMap = t ? lampsNamed(t->name) : 0;
+        Con_Printf("shootlights5_detect: %s: %d lamps a tile, %d on the map, %s (want %s)\n",
                    name,
                    lamps,
+                   onMap,
                    shot ? "shot out" : "not shot",
                    want ? "lamps" : "none");
+        five.t.check(!t || !want || onMap > 0, "shootlights5_detect", va("%s: lamps on the map's faces", name));
         five.t.check(t != nullptr, "shootlights5_detect", va("%s on this map", name));
         five.t.check(t && (want ? lamps > 0 && shot : !shot),
                      "shootlights5_detect",
                      va("%s %s", name, want ? "a lamp" : "no lamp"));
     }
     five.t.verdict("shootlights5_detect");
-}
-
-[[nodiscard]] int lampsNamed(const char* name)
-{
-    int n = 0;
-    for (int i = 0; i < serverLamps(); i++)
-    {
-        LampView v;
-        n += serverLamp(i, v) && !q_strcasecmp(v.texture, name) ? 1 : 0;
-    }
-    return n;
 }
 
 void fivePaint(const char* name)
