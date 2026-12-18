@@ -2,6 +2,8 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "../vr/cvars/vr_cvars_agrunt.hpp"
+#include "cvar.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/honey.h"
 #include "decls/vr.h"
@@ -45,7 +47,6 @@ constexpr game::StrImm both_again {73689}; // "both again"
 constexpr game::StrImm both_before {73681}; // "both, before"
 constexpr game::StrImm both_one_hand {73674}; // "both one hand"
 constexpr game::StrImm dualdisarm_g_a_tug_g_over {73684}; // "dualdisarm %g: a tug %g over its %s (left %g)"
-constexpr game::StrImm dualdisarm_g_after_the_last_knock {73691}; // "dualdisarm %g: after the last knock it took up %s from th..."
 constexpr game::StrImm dualdisarm_g_kind_g_s_s {73676}; // "dualdisarm %g (kind %g, %s) %s"
 constexpr game::StrImm dualdisarm_g_not_taken_up_it {73687}; // "dualdisarm %g: not taken up: it at %v, the spare at %v (%..."
 constexpr game::StrImm dualdisarm_g_the_press_found_no {73683}; // "dualdisarm %g: the press found no weapon: grabbed directl..."
@@ -80,6 +81,29 @@ using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
+
+// Each knock's phases watch what it kept, for 58 frames: its going for the fallen one (0.5 to 1 s after a knock, taken up
+// at once when it lies near) is a phase of its own. vr_agrunt_rearm is 0 but in that one, its value kept here; -1 not set
+// aside.
+float rearmKept = -1.0f;
+
+void rearmOff ()
+{
+	if (rearmKept < 0.0f)
+	{
+		rearmKept = qvr::vr_agrunt_rearm.value;
+	}
+	Cvar_SetValueQuick (&qvr::vr_agrunt_rearm, 0.0f);
+}
+
+void rearmBack ()
+{
+	if (rearmKept >= 0.0f)
+	{
+		Cvar_SetValueQuick (&qvr::vr_agrunt_rearm, rearmKept);
+		rearmKept = -1.0f;
+	}
+}
 } // namespace
 
 namespace qc
@@ -460,6 +484,7 @@ void VR_AGDD_Frame ()
 		// if(c >= VR_AGDD_CASES)
 		if (c >= G->IID_HORN_OF_CONJURING_)
 		{
+			rearmBack ();
 			// pl.flags = pl.flags - (pl.flags & (FL_GODMODE | FL_NOTARGET));
 			t0 = E (pl)->flags - (float)((int)E (pl)->flags & (int)192.0f);
 			Ent (pl).set (&qfields::flags, t0);
@@ -484,6 +509,7 @@ void VR_AGDD_Frame ()
 			c = qbi::cvar_hget (G->cvarh_scratch1) - 1.0f;
 			G->vr_agdd_case = c;
 		}
+		rearmOff ();
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons ();
 		// cvar_set("vr_agrunt_test_kind", ftos(VR_AGDD_Kind(c)));
@@ -622,6 +648,9 @@ void VR_AGDD_Frame ()
 			E (g_)->vr_ag_prop.set (&qfields::nextthink, 0.0f);
 			// VR_AGAW_DualBlow(g);
 			qc::VR_AGAW_DualBlow (Ent (g_));
+			// (a fist closed before it struck, not a grip pressed on the weapon: the blow's grabbing bit, new this frame,
+			// would take the other weapon out of the staggered enemy's hand)
+			Ent (pl).set (&qfields::mainhand_lastreleasetime, G->time);
 			// return;
 			return;
 		}
@@ -806,6 +835,7 @@ void VR_AGDD_Frame ()
 		G->vr_agdd_until = G->time + G->IID_EMPATHY_SHIELDS_;
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
+		rearmBack ();
 		// if(VR_AGDD_Method(c))
 		t0 = qc::VR_AGDD_Method (c) != 0.0f;
 		if (QI (t0))
@@ -893,6 +923,7 @@ void VR_AGDD_Frame ()
 		                   float ((E (g_)->vr_ag_prop.bits () && E (g_)->vr_ag_prop2.bits ()) && QF (lh)));
 		// vr_agt_step = 4;
 		G->vr_agt_step = 4.0f;
+		rearmOff ();
 		// return;
 		return;
 	}
@@ -968,8 +999,6 @@ void VR_AGDD_Frame ()
 		qc::VR_AGDD_Phase (Str (t1), float (t0 && t2));
 		// VR_AGDD_Knock(g, 0);
 		qc::VR_AGDD_Knock (Ent (g_), 0.0f);
-		// vr_agdd_knock_at = time;
-		G->vr_agdd_knock_at = G->time;
 		// vr_agt_step = 6;
 		G->vr_agt_step = 6.0f;
 		// return;
@@ -980,57 +1009,11 @@ void VR_AGDD_Frame ()
 	{
 		return;
 	}
-	// if(!g.vr_ag_prop2 && g.vr_ag_wid2 == -1 && g.vr_ag_prop && g.vr_ag_took_at >= vr_agdd_knock_at && !g.vr_ag_took_done)
-	t0 = QCPP_ENOT (E (g_)->vr_ag_prop2);
-	if (QI (t0))
-	{
-		t1 = QI (E (g_)->vr_ag_wid2 == -1.0f);
-	}
-	t0 = t0 && QF (t1);
-	t1 = E (g_)->vr_ag_prop.ofs ();
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (E (g_)->vr_ag_took_at >= G->vr_agdd_knock_at);
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (!E (g_)->vr_ag_took_done);
-	}
-	if (t0 && QF (t1))
-	{
-		// g.vr_ag_prop.netname, g.vr_ag_took_at - vr_agdd_knock_at));
-		qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::dualdisarm_g_after_the_last_knock,
-		                                        c,
-		                                        E (E (g_)->vr_ag_prop)->netname.bits (),
-		                                        E (g_)->vr_ag_took_at - G->vr_agdd_knock_at)
-		                               .bits ())));
-		// VR_AGDD_Phase("the last knocked out", TRUE);
-		qc::VR_AGDD_Phase (qstr::the_last_knocked_out, G->TRUE_);
-		// else
-		// VR_AGDD_Phase("the last knocked out", !g.vr_ag_prop && !g.vr_ag_prop2 && g.vr_ag_wid == -1 && g.vr_ag_wid2 == -1);
-	}
-	else
-	{
-		t0 = QCPP_ENOT (E (g_)->vr_ag_prop);
-		if (QI (t0))
-		{
-			t1 = QI (QCPP_ENOT (E (g_)->vr_ag_prop2));
-		}
-		t0 = t0 && QF (t1);
-		if (QI (t0))
-		{
-			t1 = QI (E (g_)->vr_ag_wid == -1.0f);
-		}
-		t0 = t0 && QF (t1);
-		if (QI (t0))
-		{
-			t1 = QI (E (g_)->vr_ag_wid2 == -1.0f);
-		}
-		qc::VR_AGDD_Phase (qstr::the_last_knocked_out, float (t0 && QF (t1)));
-		// VR_AGT_RemovePair(g);
-	}
+	// VR_AGDD_Phase("the last knocked out", !g.vr_ag_prop && !g.vr_ag_prop2 && g.vr_ag_wid == -1 && g.vr_ag_wid2 == -1);
+	qc::VR_AGDD_Phase (qstr::the_last_knocked_out,
+	                   float (!E (g_)->vr_ag_prop && !E (g_)->vr_ag_prop2 && E (g_)->vr_ag_wid == -1.0f &&
+	                          E (g_)->vr_ag_wid2 == -1.0f));
+	// VR_AGT_RemovePair(g);
 	qc::VR_AGT_RemovePair (Ent (g_));
 	// vr_agdd_case = c + 1;
 	G->vr_agdd_case = c + 1.0f;

@@ -15075,3 +15075,52 @@ tests' faults; no game code changed.
   map ("nothing to take where you look"). Its handtouch is then `itemTouch` (PlaceItem, items.cpp), while VR_Grab_CanTake and
   the flat grab look for `weapon_touch`; and walking over it no longer takes it. Only a hand that happens to meet it does.
   To decide: E takes it, or walking does again under that setting.
+
+## fr_hands: a disarmed dual wielder's other weapon (agrunt 203); what moved the enforcer's hold (branch agent/fr_hands, 2026-12-18)
+
+- **agrunt 203: the game was right, the test wrong, twice.** In every run the enemy keeps the other weapon, in his right
+  hand, 3 to 4.8 units from the hand's point all through (the "worst gap" printed is not what failed: the most is 14).
+  - "dualdisarm 4" (his right knocked out, then the last): the sword fell 44 units from him and he was already taking it
+    up again when the 58 frames were over. He looks for a weapon 0.5 to 1 s after a knock, so it hung on the seed. Each
+    knock is now watched with `vr_agrunt_rearm` 0; it is put back for the phase that tests his going for the fallen one,
+    and at the end. "The last knocked out" no longer accepts a weapon taken up from the floor: he must hold nothing.
+  - "dualdisarm 9" (a blow knocks his left out): the test's blow sets the fist's grabbing bit in the same frame, which the
+    game read as a grip pressed just then, on an enemy still staggering: it took the other sword too. A player's fist is
+    closed before it lands. The test now says so (`mainhand_lastreleasetime`).
+  - 81/0 at seeds 1 to 4 (seed 1 was 79/2), case 9 first 27/0 (was 26/1 at seeds 1 to 3).
+- **quothpose: the enforcer's hold of the Centurion's plasma rifle moved by his own choices, not by a fault.** Each was put
+  back by its setting, and the arms compared with the pin of 11-26:
+  - right hand, 3.66 units: Natural Arms on by default (e82b3d6e05, 12-03, his "Please turn it on"), about 2.9; the
+    enforcer's main-hand grip turned with his promoted pose keys (df2b9289f8, 11-30), the rest. At 776fc42e74 with the old
+    solve and the old grip the right hand and elbow are on the pin to 0.1 (the test passes, 0.67). The old solve is gone
+    from the code since, so this took a build of that commit.
+  - left hand, 2.9 units: his Rig Studio defaults (ddfec80d6e, 12-14): the enforcer's Second Grip for every weapon and
+    the rifle's Idle / Carry key. With the old ones its sideways place is back within 0.7.
+  - Ruled out: the gun's model (288f0725fb: with it set aside the arms are the same to 0.1), 769cf7f58c and 7e621f9cf7
+    (the left hand follows ddfec80d6e's values).
+  - Today: the left hand's grip point is on the gun (0.00 units), the right one's 1.39 units off its surface. With the
+    left grips of before 12-14 on today's gun the left would be 2.35 off. The pin is left as it was: his decision, from
+    the pictures (kit `scratch/quothpose_now.png`).
+- `vr_agholds_report` with `vr_agrunt_ik_debug 1` also tells how far each hand's grip point is from its weapon's surface.
+## fr_shots: shot_shape and agrunt 78, both tests out of date (branch agent/fr_shots, 2026-12-18)
+
+Both failures come from changes that were meant. No game code changed.
+
+- **shot_shape, 142/2: a rocket at the foot of a box on the floor bursts on the floor just before it.** Since 6c2aa79a88
+  (12-13) a rocket meets the level 2 units round its middle (`VR_RocketMoveBox`), so that it doesn't slip through a
+  carved crack; props and monsters still meet its point. Aimed 1 unit over the floor at the upright box's corners, its
+  2 units touch the floor (z 19.11, the floor at 17.11) 1.5 units before the box. With the shipped damage the box is set
+  off all the same. Nails, grenades and pellets reach it as before.
+  The test now measures the floor with a pellet and expects such a rocket there, within 0.5 units, and no other shot.
+  144/0, and it ends on its own verdict line and exit code.
+- **agrunt 78, 47/1: "overhead vs your sword upright".** Not timing. The "early 1" in its line is the count of all
+  parries so far, case 2's here (the line says so now). The saved logs give the change: until 12-11 17:23 the armed
+  grunt's overhead came across you (its way 0.90 sideways, 0.01 down: your upright sword 36 degrees off square, parried).
+  From 12-11 18:11 on, with the readable swings (9d6a030534), it comes down, and today straight down (0.03 sideways,
+  0.81 down): an upright sword lies along the cut, 90 degrees off square. Full marks are within 40 degrees, none at 90,
+  and a parry needs 0.75 of them, so at most 52.5 degrees. Same result on seeds 1 to 3.
+  The same sword in the same place, turned level across (case 2), parries it: 9 degrees off.
+  Case 3 now expects the blow to land, as the first version of this test did (ROUND23), and for the angle only: the swing
+  must come straight down and the angle's marks alone be under the parry's score, so a sideways overhead fails it again.
+- **For him to decide:** a sword held upright, however early, no longer stops an armed grunt's overhead; it did until
+  12-11. If it should, the knob is Angle: Full Marks Within / No Marks At, which loosens every other parry too.
