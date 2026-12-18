@@ -30,23 +30,27 @@ constexpr int classname = 28;
 namespace qb
 {
 } // namespace qb
-// The grab table's try (VR_AGGT_Run). A press is a player's when the feet stood still while the hand followed the weapon
-// (the step in is a setorigin: the hand jumped with it, read 3 to 8 m/s on a gun at rest, and its jolts were blows that
-// knocked the weapon loose) and the foe is still in the state asked for (a runner begins a swing as you meet it: that is
-// the striking rows' case; the point is tried again on a new foe, kMostAgain times).
-constexpr int kMostAgain = 5;
+// The grab table's try (VR_AGGT_Run). A press is a player's when the feet stood still while the hand settled on the
+// weapon: the step in is a setorigin, the mock hand jumped with it (3 to 8 m/s read on a gun at rest, "too fast"), and
+// its jolts were blows that knocked the weapon loose. And the hand doesn't ride a swung blade (glued to it a frame behind
+// it went 4 to 15 m/s, over the grab's limit): while the weapon goes faster than kHandMost against its holder the hand
+// stays where it is, and closes when the blade comes into it. It closes once it has arrived, never on its way there (a
+// metre in a frame: 22 m/s).
+constexpr float kHandMost = 2.0f; // m/s, in real time: what a careful hand goes along with
+constexpr int kRest = 2; // frames the hand has gone no faster than that against you, at the press
 constexpr int kMostFrames = 180; // following one foe, the steps in and the waits after them
 constexpr float kSettled = 8.0f; // of the follow's 12 frames: a step in leaves the last 4 to go with the feet still
 constexpr int kLeastRan = 20; // presses on running blades in a whole table, none of their rows empty
 constexpr int kBlades[] = {0, 1, 2, 3, 7}; // the cases that run at you (VR_AGGT_Wid; a gunner stands and shoots)
 struct GrabTry
 {
-	int point; // which try `again` counts for
-	int again; // how often the foe swung first at this one
-	int swung; // ... and in the whole table
 	int frames; // followed so far
+	glm::vec3 off; // the weapon's point from its holder, the frame before
+	bool held; // the hand stayed where it was, the frame before
+	glm::vec3 hand; // your hand from you, the frame before
+	int rest; // frames it has been slow
+	float act; // the foe's vr_ag_act at the press (a tug ends it: read after one it is always 0)
 	int ran[8]; // the presses on a running foe, a case
-	char msg[160];
 	char ranMsg[200];
 };
 GrabTry tr;
@@ -995,11 +999,6 @@ void VR_AGGT_Run ()
 	{
 		// cvar_set("vr_timescale", ftos(vr_aggt_keepscale));
 		bi::cvar_set (qstr::vr_timescale, Str (QI (bi::ftos (G->vr_aggt_keepscale).bits ())));
-		snprintf (tr.msg,
-		          sizeof tr.msg,
-		          "grabtable: %d presses held back, the foe had begun a swing (tried again, not counted)",
-		          tr.swung);
-		qc::VR_AGT_Print (Str (PR_SetEngineString (tr.msg)));
 		if (qbi::cvar_hget (G->cvarh_scratch1) <= 0.0f && qbi::cvar_hget (G->cvarh_scratch2) <= 0.0f)
 		{
 			int ran = 0;
@@ -1026,8 +1025,6 @@ void VR_AGGT_Run ()
 		{
 			n = 0;
 		}
-		tr.swung = tr.again = 0;
-		tr.point = -1;
 		// cvar_set("vr_mock_hand_to_absolute", "0");
 		bi::cvar_set (qstr::vr_mock_hand_to_absolute, qstr::n0);
 		// for(i = 0; i < 2; i++)
@@ -1256,8 +1253,26 @@ void VR_AGGT_Run ()
 		// vr_aggt_lt = time;
 		G->vr_aggt_lt = G->time;
 	}
+	bool swung = false;
+	const glm::vec3 hand = E (p)->handpos - E (p)->origin;
+	const float handScale = G->vr_hand_time_scale > 0.0f ? G->vr_hand_time_scale : 1.0f;
+	const bool flew = qbi::vlen (hand - tr.hand) * handScale > kHandMost * qc::VRMetersToUnits () * G->frametime;
+	tr.rest = flew ? 0 : tr.rest + 1;
+	tr.hand = hand;
+	if (w)
+	{
+		qc::VR_AG_WeaponLine (Ent (w));
+		const glm::vec3 off = G->vr_ag_wa + (G->vr_ag_wb - G->vr_ag_wa) * f - E (g_)->origin;
+		swung = tr.frames > 0 && qbi::vlen (off - tr.off) * handScale > kHandMost * qc::VRMetersToUnits () * G->frametime;
+		tr.off = off;
+	}
+	if (tr.held && !swung && G->vr_agt_step == 2.0f && G->vr_aggt_track > kSettled && tr.frames < kMostFrames)
+	{
+		G->vr_aggt_track = kSettled; // (it goes to the weapon again: settles there)
+	}
+	tr.held = swung;
 	// if(vr_aggt_track >= 3)
-	if (G->vr_aggt_track >= 3.0f)
+	if (G->vr_aggt_track >= 3.0f && !swung)
 	{
 		// localcmd(sprintf("vr_mock_hand_to main agweaponpalm %g 0 %s\n", f, VR_AGGT_Dual(vr_aggt_case) ? "left" : "either"));
 		t0 = qc::VR_AGGT_Dual (G->vr_aggt_case) != 0.0f;
@@ -1298,7 +1313,7 @@ void VR_AGGT_Run ()
 		// VR_AG_WeaponLine(w);
 		qc::VR_AG_WeaponLine (Ent (w));
 		// float near = VR_AG_SegDist(p.handpos, p.handpos, vr_ag_wa, vr_ag_wb) <= 5;
-		near_ = qc::VR_AG_SegDist (E (p)->handpos, E (p)->handpos, G->vr_ag_wa, G->vr_ag_wb) <= 5.0f;
+		near_ = qc::VR_AG_SegDist (E (p)->handpos, E (p)->handpos, G->vr_ag_wa, G->vr_ag_wb) <= 5.0f && tr.rest >= kRest;
 		// if(vr_aggt_track < VR_AGGT_TRACK || (!near && vr_aggt_track < VR_AGGT_TRACK_MOST))
 		t0 = G->vr_aggt_track < G->IID_EMPATHY_SHIELDS_;
 		if (!QI (t0))
@@ -1329,23 +1344,7 @@ void VR_AGGT_Run ()
 			// return;
 			return;
 		}
-		if (G->vr_aggt_state < 3.0f && qc::VR_AG_Striking (Ent (g_)) != 0.0f)
-		{
-			const int point = int (
-			    ((G->vr_aggt_bt * 100.0f + G->vr_aggt_case) * 10.0f + G->vr_aggt_state) * 100.0f + G->vr_aggt_pt);
-			tr.again = point == tr.point ? tr.again + 1 : 1;
-			tr.point = point;
-			tr.swung++;
-			bi::localcmd (qstr::grabmain_nl);
-			if (tr.again <= kMostAgain)
-			{
-				G->vr_agt_step = 0.0f; // (the same point, a new foe)
-				return;
-			}
-			G->vr_aggt_nost = G->vr_aggt_nost + 1.0f;
-			G->vr_agt_step = qc::VR_AGGT_Next () != 0.0f ? 0.0f : 9.0f;
-			return;
-		}
+		tr.act = E (g_)->vr_ag_act;
 		// vr_aggt_gap = cvar_hget(cvarh_vr_agrunt_grab_gap);
 		G->vr_aggt_gap = qbi::cvar_hget (G->cvarh_vr_agrunt_grab_gap);
 		// VR_AG_WeaponLine(w);
@@ -1541,7 +1540,7 @@ void VR_AGGT_Run ()
 		                 G->vr_aggt_line,
 		                 G->vr_aggt_line1,
 		                 G->vr_aggt_reach,
-		                 E (g_)->vr_ag_act,
+		                 tr.act,
 		                 G->vr_aggt_dt,
 		                 F (OFS_RETURN))
 		        .id ();

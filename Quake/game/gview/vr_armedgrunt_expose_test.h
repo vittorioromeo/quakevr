@@ -19,9 +19,7 @@ struct qgv_vr_armedgrunt_expose_test
 	int _79[537];
 	float cVR_OffHand; // 616
 	float TRUE_; // 617
-	int _618[3];
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[12];
+	int _618[16];
 	float AID_LAVA_NAILS_; // 634
 	int _635[2];
 	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
