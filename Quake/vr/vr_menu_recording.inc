@@ -8,7 +8,7 @@
 
 [[nodiscard]] za::Vector<Item> pageRecording()
 {
-    return {
+    za::Vector<Item> items = {
         row(opt::vr_window_view),
         open("Desktop Mirror: Body and Display", pageIndex(pageBodyDisplay)).help("The desktop mirror is on Body and Display."),
         row(opt::vr_window_hud_mirror),
@@ -18,9 +18,14 @@
         row(opt::vr_recording_clean),
         row(opt::vr_mirror_hz),
         row(opt::vr_window_unfocused_rate).bothModes(),
-        info(qvr::mirrorcap::statusLine),
-        infoLine(qvr::mirrorcap::adviceLine, 0),
-        infoLine(qvr::mirrorcap::adviceLine, 1),
+    };
+    if (vrActive()) // (what the unfocused mirror is held to: nothing to say in flat play, whose window is the game)
+    {
+        items.pushBack(info(qvr::mirrorcap::statusLine));
+        items.pushBack(infoLine(qvr::mirrorcap::adviceLine, 0));
+        items.pushBack(infoLine(qvr::mirrorcap::adviceLine, 1));
+    }
+    za::Vector<Item> rest = {
         header("OBS"),
         row(opt::vr_obs),
         row(opt::vr_obs_spectator_tip),
@@ -138,6 +143,11 @@
         row(opt::vr_highlights_min_score),
         row(opt::vr_highlights_multikill),
     };
+    for (Item& item : rest)
+    {
+        items.pushBack(ZA_MOVE(item));
+    }
+    return items;
 }
 
 // Combat > Bullet Time (vr_bullettime.cpp; archive/ROUND21.md, "Slow motion: bullet time and Sandevistan").
