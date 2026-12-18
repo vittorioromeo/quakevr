@@ -14599,6 +14599,72 @@ Goes on from "testfails". Each test once on 81de61edac, then the failing line fo
   not looks. Which calls, and what darkened the start: not found.
 - flatladder 7/0 alone; in a batch of four its VR rope climb once timed out before it took the rope (6/1), not looked into.
 
+## smallpicks: three of his answers (branch agent/smallpicks, 2026-12-18)
+
+From the questions page ("Yes, 1.25 seconds", "Yes, update it", "Fine as it is now").
+
+- **A stuck blade comes back for 1.25 s** (`vr_embed_followthrough_time`, was 1 s; Debug > Tunables, "Hold: Follow-Through
+  Gives Back"): pull or step away within that of the stab and the blade comes out into the hand, later it stays in the
+  body. Only the default changed: the config is sparse, so it reaches everyone who left the setting alone. meleedisarm_test.py
+  has two more cases, `edgein` and `edgeout`: the arm runs out about 1.15 s and 1.4 s after the stick, the blade comes back
+  and stays in; the run-out's own time is checked, so a drift of the mock's play can't pass for either.
+- **v_shot.blend's "hs 1"** (the support hand's grip) stood where it was before 226a273cc7 (9.66 -0.67 -2.8964), so a save in
+  Blender wrote that back over his grip in weapons.txt. It is at weapons.txt's 10.42792 -0.797272 -2.981335 now (the grip's
+  pitch, yaw and roll are weapons.txt's alone: the empty has none). Saved by Blender 5.2.2, the version that wrote the file.
+- **Other sources with an empty that isn't where weapons.txt says** (a save there writes the old value back; not edited).
+  Grips: v_multi.blend (slot 13), v_rock2.blend (slot 6), "hs 1" both. Anchors: `wpntxt_av` in v_chainsaw.blend, v_enfrifle.blend
+  and v_gruntgun.blend, `wpnbtn_av` in v_nailpistol.blend.
+- **spectator_third** expects the main menu as it is: the preview in the bindings reminder's place, the reminder not shown.
+
+## lightgrid: `light.exe` about twice as fast with the same bytes (a trial on this PC; nothing changed in the game) (branch agent/lightgrid, 2026-12-18)
+
+His answer to "speed up relighting on every PC?": "Try it on this PC first". Nothing is pushed, and Tools/ericw-tools is
+untouched. Everything is in `F:\QVR-Work\lightgrid`: `src\` (our fork, branch `qvr-grid`, two commits on `qvr-fast`),
+`patches\0004` and `0005`, `bin-new\light.exe`, `bench.py`, the logs.
+
+**Two findings.** The same relight can be 1.6 to 2.5 times faster with byte-identical files. And the game never reads the
+light grid it asks for, so that step could go altogether.
+
+- **Wall time**, medians, shipped and new interleaved, alone on the machine (5 runs each, ad_mountain 3), the game's own
+  inputs and options; 8 and 4 threads pinned to as many P-cores:
+
+  | Map | 31 threads | 8 threads | 4 threads |
+  |---|---|---|---|
+  | e1m1 | 2.33 -> 1.35 s (1.7x) | 4.45 -> 2.70 s (1.6x) | 8.51 -> 5.17 s (1.6x) |
+  | e3m5 | 6.75 -> 2.66 s (2.5x) | 11.08 -> 6.45 s (1.7x) | 19.52 -> 10.81 s (1.8x) |
+  | ad_mountain | 44.24 -> 18.09 s (2.4x) | 53.77 -> 25.39 s (2.1x) | 95.98 -> 42.46 s (2.3x) |
+
+  **The absolute times on ad_mountain moved, cause not found:** gpulight timed the same shipped exe on the same input at 24 to
+  26 s earlier that day. A second session here gave 40.68 -> 16.39 s (shipped 33.9 to 46.4, new 10.4 to 17.0), with under
+  20 s of CPU used by anything else in it. Both exes swing, the ratio between their medians was 2.4 and 2.5.
+- **Steps** (ad_mountain, 31 threads, s): bounce 22.87 -> 10.15, light grid 14.34 -> 2.85, direct 4.98 -> 3.31.
+- **Where the grid's time went** (timers, ad_mountain, thread time): tracing rays 16%. The rest was asking every lit face, for
+  each of 115,074 free points, whether it is in sight and bright enough; 35% of it looked for lights on surfaces, of which the map
+  has none. Point in solid tests 0.4%; octree and writing 0.08 s, on one core; the cores were evenly busy. The bounce step
+  is the larger one and lost its time the same way: 45% on scoring 7.6 billion samples, 82% of them too dim to count.
+- **What changed in `light`:**
+  - The lights are laid out in arrays once. A leaf's grid points share the list its PVS sees, and are lit leaf by leaf.
+  - Lights too far or facing away are dropped four at a time (SSE2, as the exe's baseline) by a test with a margin. What is
+    left goes through the old code in the old order, so the sums are the same to the last bit.
+  - The same for a face's samples in the bounce step.
+  - A ray that clearly crosses the inside of the solid or sky triangle that blocked an earlier one is not traced
+    (`-occludercache`, on; 0: off; 2: each such answer checked with a trace).
+  - The surfaces' memory is freed on every core.
+- **Same bytes:** .bsp, .lit and .lux hash the same as the shipped exe's in every run: three maps, 31, 9, 8 and 4 threads;
+  also without -bounceextra, and on e1m1 changed to have what those lack (a sun, lights from surfaces, negative lights,
+  spotlights, each falloff; no bounce; the LIGHTGRIDS format). The skipped rays rest on margins (0.1 unit from any edge),
+  not on a proof: 3.6 billion checked, 0 wrong. Quake 2 maps not tried. Our unchanged source, built here, also writes the
+  shipped exe's bytes.
+- **The game does not read the grid.** It builds its own from the lightmaps (`vr_ambient.cpp`); no code reads
+  `LIGHTGRID_OCTREE` (ROUND23 says so too), and the only BSPX lump asked for by name is `BRUSHLIST`. Without `-lightgrid`
+  the lightmaps, .lit and .lux are the same bytes. Dropping it from `lightOptions` (vr_relight_internal.hpp) and
+  `OUTPUT_ARGS` (relight_maps.py) would save the shipped exe the whole step (0.47, 2.78 and 14.34 s above), the new one
+  0.14, 0.40 and 2.85 s, and 1 MB of ad_mountain's .bsp. Those are the step's times, not a timed run. An input .bsp that
+  already has a grid keeps the old one. Only a map played in another engine would miss it.
+- **To ship it:** the two patches into the fork under a new version label (`-qvr2`), pushed and tagged; a new `light.exe`
+  with its hash and the patches in Tools/ericw-tools; the Windows and source zips on the support release. The game needs no
+  change. `-rtpackets` (experimental, unused) no longer batches the grid's rays.
+
 ## craterfloor: crates and props no longer fall through a crater (branch agent/craterfloor, 2026-12-18)
 
 "seedfails" blamed vr_prop_impact_test 2's 12/3 (after test 1 in the same game) on a missing Box3D floor at the bottom of a
@@ -14671,4 +14737,3 @@ with no solid behind them (a Box3D wall), differences under 2 units.
 - **The crash at the quit with a crater under way:** the blasts waiting (`blastcarve`'s state, a file's static) were torn
   down at exit, in no set order with the brushes' registry and the pool. `blastcarve::shutdown()` lets them go first in
   VR_ServerShutdown. Twenty quits 1 to 20 frames after a blast: next 5 crashed (exits 0xC0000005 and 0xC0000374), this 0.
-
