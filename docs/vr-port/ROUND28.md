@@ -14693,7 +14693,7 @@ with no solid behind them (a Box3D wall), differences under 2 units.
   also after a save and its load; a pickup slides over a box's side as on the uncarved map. vr_prop_impact_test 1 then 2:
   23/0, 15/0. The impact tests also look for a spot that is not in the rock (`groundAhead`): the player stands in test 1's
   crater by then.
-- **geomoddoors_test.sh at its seed 1 says 46/2 with this, 48/0 on next**: a light door piece the mock hand reaches for and
+- **geomoddoors_test.sh at its seed 1 says 46/2 with this, 48/0 on next** (settled in the second round, below): a light door piece the mock hand reaches for and
   misses, and keepmark after it (nothing was let go). The broken pieces come to rest elsewhere with the boxes' sides there
   (without them: 48/0 at seed 1). One run a seed, next against this: 1 48/0, 46/2; 2 47/1, 47/1; 4 48/0, 48/0; 5 46/2, 46/2;
   6 48/0, 47/1. At 5 (both) and 6 (this one only) the player is slowed by the pieces in the doorway: -30 and 50 units past
@@ -14721,6 +14721,12 @@ with no solid behind them (a Box3D wall), differences under 2 units.
   of 12 (with the rim 2), the flat walk 1 each. One seed's result changes from run to run on both sides. Most of the rest
   was the light piece the hand misses (next 6 seeds of 12): the test took the heaviest, in the heap, and the hand met a
   neighbour first. It now takes the heaviest with no other piece in the hand's way, if there is one; the checks are the same.
+  The final build, one run a seed: seed 1 48/0, 2 46/2, 5 47/1, 8 47/1 (2: the VR walk too).
+- **Still open in geomoddoors: the light piece is missed at some seeds.** `reach` sends the hand's point 4 units into the
+  drawn surface, but a grip is asked of the fist (`held::grabTouch`): with vr_debug_carry 3 it ended 3.9 to 5.3 cm short of a
+  2 kg piece at seed 1 and 7.2 cm at seed 2, nothing near it; at seed 5 the hand stayed 4 units above where it was sent,
+  and the next try took the same piece. Taking the piece with the most room instead was no better (45/3, 46/2, 46/2,
+  48/0), so it was left out. To do: aim `reach` by the fist's middle, not the hand's point.
 - **A remote player was thrown out of the game when a lamp was hit** without breaking ("Illegible server message 127"). This
   is what mp_geomod's "client B gets no carve records" was: B had left. shootlights6 (1a3ec57563) made the lamp's surface
   number a long in the message, and the server's filter (`knownMessage`, vr_server.cpp) still counted a short, so it sent B
