@@ -1,0 +1,10 @@
+# mp_obsidian: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". oldtests (ROUND28): start_obsidian in coop, the host's half (a second player's view: a friend connected, or mp_geomodobsidian).
+title Coop: the wall between start's water and lava, a bot beside you
+mp coop
+map start
+start 818 857 -32 129
+god
+cvar vr_geomod 1
+give "Rocket Launcher" main
+cmd give r 100
+bot passive -64 0 "Shotgun"

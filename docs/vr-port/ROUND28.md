@@ -14973,6 +14973,27 @@ Found by testfails3. Both causes are in vr_box3d_gunbody.cpp, both about a livin
 - **Not this branch's:** vr_agrunt_test 248 gives 15 to 26 of 26 on next at seeds 1 to 4, another result at the same seed from
   run to run; 259's "kept down 40 s" fails alone on next too (NEXT_FAILS).
 
+## fr_blows: agrunt 47 and 84 were out of date, the enemies' blows are right (branch agent/fr_blows, 2026-12-18)
+
+Tests only; the game is unchanged.
+
+- **agrunt 47, "super axe" and "AD shadow axe", 0 hits.** An enemy with either axe still hurts you: 3 blows, 22 each, 11
+  after the armed scale, alone or with no craters. The test fights 36 enemies one after another on the same floor, you held
+  in place. Since 1f8c01f241 (12-13, the destructible world on by default) the launcher cases before them carve that
+  floor, and the super axe's enemy stood in the crater, 58 units under you, for its 15 s (the shadow axe's was not
+  measured; no craters cure it the same). 5fd702fdf6, the last pass, had `vr_geomod` 0. The test now runs with
+  `vr_geomod_explosions` 0 and puts it back after (`VR_AG_BlastCarveTestsBegin`, as deathgun's and altammo's).
+- **A second fault of the same test, seen with the craters off:** a grenade fired by the grenade launcher's enemy went off
+  beside the next one (AD plasma rifle) and gibbed it before its first shot. Each case now clears the last one's shots.
+- **agrunt 84, the shove 0.91 s long.** Meant: 8360548338 (12-12) made his tuned unarmed multipliers the defaults (wind-up
+  1 to 2.35, follow-through and recovery 1 to 1.15). On Normal the shove's phases went from 0.56 to 0.84 s and its push
+  lands at 0.54 s, not 0.30; it ends at its next think (every 0.1 s), so 0.91. The test asked for 0.4 to 0.68 s. It now
+  asks for the phases' own length, and at most one think and a frame more: a narrower window (0.12 s, was 0.28) that
+  follows the multipliers and the difficulty.
+- **Tests:** agrunt 47 110/0 at seeds 1 and 2, its cases 11 to 20 30/0 and 21 to 29 27/0 (both failed before), and
+  `vr_geomod_explosions` is 1 again after each; agrunt 84 20/0 on Normal (0.91 s for 0.842) and on Nightmare (0.71 s for
+  0.660). Batched together: 47, 84, 19 and 79 pass; 203 79/2, as on 12-13.
+
 ## fr_foes: explosive grunts' red clothes after a settings reset; the exposed-player aim test (branch agent/fr_foes, 2026-12-18)
 
 Two failures of the 2026-12-18 full run (next e7201b0b43), and two that are older.
@@ -14997,3 +15018,109 @@ Two failures of the 2026-12-18 full run (next e7201b0b43), and two that are olde
 - **agrunt_67 and agrunt_203 are not new.** 67 (grab table, 90% wanted): 145 of 168 alone now, 141 of 164 on 12-13; the
   misses are on running foes (axe 3 of 6, sword 4 of 10, crowbar 6 of 10, dual axe 3 of 9). 203: the same two lines
   ("dualdisarm 4", the gap 3.9) on 12-13. Neither looked into further.
+
+## fr_props: a held torch that shook, a nail through a lying backpack: both the tests' faults (branch agent/fr_props, 2026-12-18)
+
+Two failures of the 2026-12-18 full run. The game is unchanged; no check was loosened.
+
+- **held_over_props, a held torch over 3 or 5 boxes, 2.51 cm in the hand**: not the boxes. The torch's flame set its
+  holder's arm on fire ("your torch's flame on you (5, deepest 4) ... you catch fire", 32 times), and the pain knocks the
+  drawn hand (vr_painknock.cpp): with `vr_burn_self 0` or `vr_pain_knock 0` the torch doesn't move (150 frames, one place).
+  - Since 4ba8909975 (2026-12-14, "Fit VR direct and joining grips to local drawn surfaces") a direct grab holds a thing
+    where the hand closed along it (`surfacePlace`, vr_grip.cpp). Before, the torch went to its handle: 0.00 cm from the
+    fist's grip channel, now 31.17 cm: the test's hand, at 1.25 m, closed at its burning head. Bisected in 4 builds:
+    steady at 200f06b434 (12-14 19:41), shaking at 0b944a59b2 (12-14 22:53), which brings 4ba8909975 in.
+  - The test takes the torch with the hand low (0.5 m), by its handle, as agent/testfails2 did for mapflameburn (whose
+    torch hangs higher: 0.85 m there; here that is still 26 cm above the handle and burns).
+- **vr_nail_test 1, "a lying backpack: no nail flew on through it having pushed it (1 did)"**, at seed 1: no nail pushed
+  the bag. The armed grunt of an earlier step dropped its weapon between you and the bag; four nails pushed it
+  ("shot push ... thrown_weapon"), it slid 50 units at up to 130 u/s into the bag, stopped there and turned it 3.6 degrees,
+  and the nail then passing 14 units off the bag was counted. The same line had been seen and left open twice in
+  ROUND23. The bag's step now first removes the dropped weapons within 400 units of you.
+## ragtwo: two ragdoll tests out of date, the game as it was (branch agent/ragtwo, 2026-12-18)
+
+`ragdoll_grab` 18/1 ("grab rag enforcer: no grab") and `ragdoll_ragtest` 42/1 ("stumble ... NOT begun"). Both were the
+tests' faults; no game code changed.
+
+- **A falling enforcer grabbing another's ragdoll** (`vr_ragdoll_active_grab`; a monster's hand, not the player's: that is
+  raggrab). No commit changed it. The test's rag case with the lying body at 150 to 200 units (steps of 10), seeds 7, 8
+  and 9: 13 of 18 falls grab on 5fd702fdf6 (12-13, the last baseline it passed in) and 13 of 18 on 9ad8698c26, the same
+  cells missing; the knight, 18 of 18 on both. At the test's seed 7 the enforcer only brushes the body, at 1.3 to
+  1.7 m/s, and the same build grabs in one run and misses in the next. `grab_test.sh` now gives the enforcer's rag case
+  seed 8 (3.2 to 6.9 m/s, 6 of 6 distances on both commits). The check is the same.
+- **A grunt killed on the move still stumbles.** 2c92755889 (deaths2, 12-04) made a procedural death's steps a dying
+  stagger, which clears `Death::stumble`, the one flag `stumbleBegan` read. Only `vr_ragdoll_active_baked`'s share of
+  deaths (0.2) kept the flag, so the test hung on that roll; it has failed in every baseline since 12-06. In play (160
+  units/s, seeds 0 to 2): 3 balance steps, 64 to 71 units on, then his legs give at 0.65 to 0.69 s. `stumbleBegan` now
+  takes the old stumble, or a dying stagger with a step or more taken the way he ran (within 45 degrees) and given way.
+- **Seen, not changed:** in 1 of those 3 stumbles both feet were off the floor for 0.44 s of 1.17 (the nail and shotgun
+  deaths' tests allow 0.3 s; 0.10 and 0.04 s in the other two). The stumble's test doesn't check it.
+## oldtests: the mapper-weapon tests take the gun as a player does; every checklist scene exists (branch agent/oldtests, 2026-12-18)
+
+- **mapgun_pickup and mapgun_transfer were out of date**, not the game: since dc5f81255b a floating weapon is never taken by
+  walking into it, and both tests walked. Checked in runs: each of the 8 weapons of the fixture is taken by a hand closed on
+  it in VR and by E (`impulse 46`) on the flat screen, with the same clip and reserve as before.
+- **pickup_test.ps1** now plays two games: the headset's 15 cases (first he stands in the weapon: it must stay; then beside
+  it, the hand on the gun, grip), and 8 on the flat screen (stands in it, then E from 72 units). The checks on clip, reserve
+  and identity are unchanged. It plays a player's default `vr_item_objects 1`; `-ItemObjects 0` plays the old pickups.
+  As an object the gun's box is its model's (3.5 units to its top): a mock hand 4 units over it closes on nothing.
+- **Checklist:** 55 lines named no scene (the place in words inside `{test:}`, or none); each has one now, 21 of them new
+  (`quakevr/scenarios/`: lamps_*, mp_*, pools_stacked, axe_corpse, mg3_corpses, ...). The words of the lines are as they were.
+- **Why the ship let them in:** nothing in the ship looked whether the scene exists. The kit's `scratch/cl_ship_insert.py`
+  now stops before it writes anything when a line's `{test:<id>}` has no `quakevr/scenarios/<id>.txt` ("UNKNOWN SCENE"), so
+  the ship fails at that step; a line with no `{test:}` gets a warning.
+
+**Left**
+- Flat screen with `vr_item_objects 0` ("Weapons and Keys: Touch takes them"; not the default): E refuses every weapon of a
+  map ("nothing to take where you look"). Its handtouch is then `itemTouch` (PlaceItem, items.cpp), while VR_Grab_CanTake and
+  the flat grab look for `weapon_touch`; and walking over it no longer takes it. Only a hand that happens to meet it does.
+  To decide: E takes it, or walking does again under that setting.
+
+## fr_hands: a disarmed dual wielder's other weapon (agrunt 203); what moved the enforcer's hold (branch agent/fr_hands, 2026-12-18)
+
+- **agrunt 203: the game was right, the test wrong, twice.** In every run the enemy keeps the other weapon, in his right
+  hand, 3 to 4.8 units from the hand's point all through (the "worst gap" printed is not what failed: the most is 14).
+  - "dualdisarm 4" (his right knocked out, then the last): the sword fell 44 units from him and he was already taking it
+    up again when the 58 frames were over. He looks for a weapon 0.5 to 1 s after a knock, so it hung on the seed. Each
+    knock is now watched with `vr_agrunt_rearm` 0; it is put back for the phase that tests his going for the fallen one,
+    and at the end. "The last knocked out" no longer accepts a weapon taken up from the floor: he must hold nothing.
+  - "dualdisarm 9" (a blow knocks his left out): the test's blow sets the fist's grabbing bit in the same frame, which the
+    game read as a grip pressed just then, on an enemy still staggering: it took the other sword too. A player's fist is
+    closed before it lands. The test now says so (`mainhand_lastreleasetime`).
+  - 81/0 at seeds 1 to 4 (seed 1 was 79/2), case 9 first 27/0 (was 26/1 at seeds 1 to 3).
+- **quothpose: the enforcer's hold of the Centurion's plasma rifle moved by his own choices, not by a fault.** Each was put
+  back by its setting, and the arms compared with the pin of 11-26:
+  - right hand, 3.66 units: Natural Arms on by default (e82b3d6e05, 12-03, his "Please turn it on"), about 2.9; the
+    enforcer's main-hand grip turned with his promoted pose keys (df2b9289f8, 11-30), the rest. At 776fc42e74 with the old
+    solve and the old grip the right hand and elbow are on the pin to 0.1 (the test passes, 0.67). The old solve is gone
+    from the code since, so this took a build of that commit.
+  - left hand, 2.9 units: his Rig Studio defaults (ddfec80d6e, 12-14): the enforcer's Second Grip for every weapon and
+    the rifle's Idle / Carry key. With the old ones its sideways place is back within 0.7.
+  - Ruled out: the gun's model (288f0725fb: with it set aside the arms are the same to 0.1), 769cf7f58c and 7e621f9cf7
+    (the left hand follows ddfec80d6e's values).
+  - Today: the left hand's grip point is on the gun (0.00 units), the right one's 1.39 units off its surface. With the
+    left grips of before 12-14 on today's gun the left would be 2.35 off. The pin is left as it was: his decision, from
+    the pictures (kit `scratch/quothpose_now.png`).
+- `vr_agholds_report` with `vr_agrunt_ik_debug 1` also tells how far each hand's grip point is from its weapon's surface.
+## fr_shots: shot_shape and agrunt 78, both tests out of date (branch agent/fr_shots, 2026-12-18)
+
+Both failures come from changes that were meant. No game code changed.
+
+- **shot_shape, 142/2: a rocket at the foot of a box on the floor bursts on the floor just before it.** Since 6c2aa79a88
+  (12-13) a rocket meets the level 2 units round its middle (`VR_RocketMoveBox`), so that it doesn't slip through a
+  carved crack; props and monsters still meet its point. Aimed 1 unit over the floor at the upright box's corners, its
+  2 units touch the floor (z 19.11, the floor at 17.11) 1.5 units before the box. With the shipped damage the box is set
+  off all the same. Nails, grenades and pellets reach it as before.
+  The test now measures the floor with a pellet and expects such a rocket there, within 0.5 units, and no other shot.
+  144/0, and it ends on its own verdict line and exit code.
+- **agrunt 78, 47/1: "overhead vs your sword upright".** Not timing. The "early 1" in its line is the count of all
+  parries so far, case 2's here (the line says so now). The saved logs give the change: until 12-11 17:23 the armed
+  grunt's overhead came across you (its way 0.90 sideways, 0.01 down: your upright sword 36 degrees off square, parried).
+  From 12-11 18:11 on, with the readable swings (9d6a030534), it comes down, and today straight down (0.03 sideways,
+  0.81 down): an upright sword lies along the cut, 90 degrees off square. Full marks are within 40 degrees, none at 90,
+  and a parry needs 0.75 of them, so at most 52.5 degrees. Same result on seeds 1 to 3.
+  The same sword in the same place, turned level across (case 2), parries it: 9 degrees off.
+  Case 3 now expects the blow to land, as the first version of this test did (ROUND23), and for the angle only: the swing
+  must come straight down and the angle's marks alone be under the parry's score, so a sideways overhead fails it again.
+- **For him to decide:** a sword held upright, however early, no longer stops an armed grunt's overhead; it did until
+  12-11. If it should, the knob is Angle: Full Marks Within / No Marks At, which loosens every other parry too.

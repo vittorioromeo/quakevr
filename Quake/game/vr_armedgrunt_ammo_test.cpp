@@ -933,6 +933,8 @@ void VR_AGAM_Frame ()
 		qc::VR_AGAM_ClearBackpacks ();
 		// VR_AGT_ClearGibs(); // (the last case's gibbed body's limbs knocked the next one's gun out of its hand)
 		qc::VR_AGT_ClearGibs ();
+		// (a grenade the last case's enemy had fired went off beside this one's and killed it before its first shot)
+		qc::VR_AGT_ClearShots ();
 		// float c = VR_AGT_Class(code);
 		c = qc::VR_AGT_Class (code);
 		// float dist = (c == VR_AG_CLASS_MELEE || c == VR_AG_CLASS_FISTS) ? 70 : c == VR_AG_CLASS_EXPLOSIVE ? 360 : 240;

@@ -1,0 +1,6 @@
+# mg3_corpses: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". oldtests (ROUND28): Dawn of the Machine's map1 and the corpses its mapper laid. Needs MG3.
+title Dawn of the Machine map1: corpses lying about
+campaign mg3
+map map1
+god
+notarget

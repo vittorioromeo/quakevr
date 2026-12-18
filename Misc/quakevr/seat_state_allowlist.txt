@@ -392,6 +392,8 @@ Quake/game/vr_armedgrunt_ragfire_test.cpp|gunPeak TestFixture Only the server ar
 Quake/game/vr_armedgrunt_ragfire_test.cpp|ragfireGuns0 TestFixture Only the server armedgrunt ragfire test.cpp|ragfireGuns0 test owns this fixture during its run.
 Quake/game/vr_armedgrunt_ragrate_test.cpp|rr TestFixture Only the server armedgrunt ragrate test.cpp|rr test owns this fixture during its run.
 Quake/game/vr_armedgrunt_ragspring_test.cpp|rs TestFixture Only the server armedgrunt ragspring test.cpp|rs test owns this fixture during its run.
+Quake/game/vr_armedgrunt_dualdisarm_test.cpp|rearmKept TestFixture Only vr_agrunt_test 203 sets it, on the server: vr_agrunt_rearm as it was before the run, put back after it.
+Quake/game/vr_armedgrunt_test.cpp|blastCarveKeptForTests TestFixture Only vr_agrunt_test 47 sets it, on the server: vr_geomod_explosions as it was before the run, put back after it.
 Quake/game/vr_bayonet3_test.cpp|bt TestFixture Only the server bayonet3 test.cpp|bt test owns this fixture during its run.
 Quake/game/vr_bayothrow_test.cpp|bt TestFixture Only the server bayothrow test.cpp|bt test owns this fixture during its run.
 Quake/game/vr_closeswing_test.cpp|cs TestFixture Only the server closeswing test.cpp|cs test owns this fixture during its run.

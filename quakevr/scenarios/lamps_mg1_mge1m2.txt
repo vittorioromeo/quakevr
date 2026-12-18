@@ -1,0 +1,8 @@
+# lamps_mg1_mge1m2: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". oldtests (ROUND28): Dimension of the Machine's mge1m2: ceil1_17 and ceil1_7 lamps, {mgrate2 grates (shootlights5_test.sh). Needs MG1.
+title Dimension of the Machine mge1m2: round and square ceiling lights, see-through grates
+campaign mg1
+map mge1m2
+god
+notarget
+give "Shotgun" main
+cmd give s 100
