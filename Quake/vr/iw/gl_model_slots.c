@@ -12,6 +12,7 @@
 static struct
 {
 	int		keep;				// vr_model_slots keep <n>: a test's (0: MOD_SLOTS_KEEP)
+	int		limit;				// vr_model_slots limit <n>: a test's smaller table (0: MAX_MOD_KNOWN)
 	int		mapnum;				// the map changes so far (qmodel_t::lastmap)
 	int		peak;				// the most slots ever in use
 	int		changes, emptied;	// the map changes that emptied some, and how many in all
@@ -21,6 +22,20 @@ static struct
 static int Mod_SlotsKeep (void)
 {
 	return mod_slots.keep > 0 ? mod_slots.keep : MOD_SLOTS_KEEP;
+}
+
+static int Mod_SlotsLimit (void)
+{
+	return mod_slots.limit > 0 ? q_min (mod_slots.limit, MAX_MOD_KNOWN) : MAX_MOD_KNOWN;
+}
+
+// No slot for `name`: this map's own models fill what the old maps' left (at least half the table). The map can't go on,
+// the game can: the next map change empties the slots.
+static void Mod_SlotsFull (const char *name)
+{
+	Host_Error ("This map needs more models than the game can hold: all %i slots are in use, none is left for %s.\n"
+		"(They count its monsters, items, doors and lifts, and their parts.) Other maps still load.",
+		Mod_SlotsLimit (), name);
 }
 
 int Mod_KnownUsed (void)
@@ -162,13 +177,16 @@ static void Mod_EmptyOldSlots (void)
 
 /*
 ===================
-Mod_Slots_f -- vr_model_slots: the slots in use; "keep <n>": at most n survive a map change (a test's; 0: the default)
+Mod_Slots_f -- vr_model_slots: the slots in use; tests': "keep <n>": at most n survive a map change, "limit <n>": the
+table holds n (0: the defaults)
 ===================
 */
 static void Mod_Slots_f (void)
 {
 	if (Cmd_Argc () > 2 && !strcmp (Cmd_Argv (1), "keep"))
 		mod_slots.keep = Q_atoi (Cmd_Argv (2));
+	if (Cmd_Argc () > 2 && !strcmp (Cmd_Argv (1), "limit"))
+		mod_slots.limit = Q_atoi (Cmd_Argv (2));
 	mod_slots.peak = q_max (mod_slots.peak, Mod_KnownUsed ());
 	Con_Printf ("model slots: %i in use, peak %i of %i; %i emptied by %i map changes (the last %.1f ms; over %i)\n",
 		Mod_KnownUsed (), mod_slots.peak, MAX_MOD_KNOWN, mod_slots.emptied, mod_slots.changes,

@@ -778,6 +778,7 @@ Mod_ForName
 Mod_KnownCount
 Mod_KnownMax
 Mod_KnownModel
+Mod_KnownUsed
 Mod_LeafPVS
 Mod_LoadMapDescription
 Mod_NoVisPVS

@@ -434,8 +434,8 @@ static qmodel_t *Mod_FindName (const char *name)
 		}
 		if (i == mod_numknown)
 		{
-			if (mod_numknown == MAX_MOD_KNOWN)
-				Sys_Error ("mod_numknown == MAX_MOD_KNOWN");
+			if (mod_numknown >= Mod_SlotsLimit ()) // (modknown)
+				Mod_SlotsFull (name);
 			mod_numknown++;
 		}
 		q_strlcpy (mod->name, name, MAX_QPATH);

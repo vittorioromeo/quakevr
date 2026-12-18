@@ -7,6 +7,8 @@
 # - forced (the only one with --quick): id1 maps with "vr_model_slots keep 1", so that every change lets every model go it
 #   can (the players', hands', weapons' and gore's as well): revisits, a changelevel, save and load, a game switch
 #   (vr_model_slot_test: each drawn entity's model and its textures' chains).
+# - full: a map with more models than fit ("vr_model_slots limit", while the server spawns it and later, in the
+#   client's load) ends in a message that says so, the game still running, and loads with the limit off.
 # Ends on "modelslots_test: N passed, M failed".
 import os
 import re
@@ -23,7 +25,7 @@ SLOTS = re.compile(r"^model slots: (\d+) in use, peak (\d+) of \d+; (\d+) emptie
 TEXTURES = re.compile(r"^textures\s+(\d+) /", re.M)
 BAD = re.compile(r"ENGINE|Sys_Error|Host_Error|Host_EndGame|CRASH|TIMEOUT|timed out|Cache_Free:|TexMgr_FreeTexture:|"
                  r"not found in|FAIL")
-FILTER = r"^MS |^model slots|^textures  |vr_model_slot_test|Error|ENGINE|CRASH|exit=|TIMEOUT|timed out|Cache_Free|TexMgr_Free|FAIL"
+FILTER = r"^MS |Host_Error|^model slots|^textures  |vr_model_slot_test|Error|ENGINE|CRASH|exit=|TIMEOUT|timed out|Cache_Free|TexMgr_Free|FAIL"
 
 
 def play(agent, script, timeout):
@@ -60,6 +62,18 @@ def main():
     used = [r[0] for r in rows]
     t.check(used and max(used) < MAX_SLOTS // 2, "forced: the slots in use stay one map's (%s)" % used)
     t.check(re.search(r"vr_model_slot_test: \d+ passed, 0 failed", text), "forced: a game switch and back draws no emptied slot")
+
+    # (e1m1: some 540 models, the first 300 the server's)
+    for where, limit in (("server's", 60), ("client's", 530)):
+        text = play(agent, ["vr_model_slots limit %d" % limit, "map e1m1", "wait30", "echo MS at stopped",
+                            "vr_model_slots limit 0", "map e1m1", "wait30", "echo MS at loaded", "vr_model_slots",
+                            "toggleconsole", "quit"], 300)
+        said = re.search(r"Host_Error: This map needs more models than the game can hold: all %d slots are in use, none is "
+                         r"left for" % limit, text)  # (then the model's name, on a line of its own when it is long)
+        t.check(said, "full, the %s part: the error says why" % where)
+        counts = [int(m[0]) for m in SLOTS.findall(text[text.find("MS at loaded"):])]
+        t.check("exit=0" in text and "Sys_Error" not in text and "recursively" not in text and counts and counts[-1] > limit,
+                "full, the %s part: the game goes on and the map loads with the limit off (%s slots)" % (where, counts))
 
     if "--quick" not in sys.argv:
         maps = [(m, "map " + m) for m in AD + ROUND] + [(m + "-again", "map " + m) for m in ROUND]
