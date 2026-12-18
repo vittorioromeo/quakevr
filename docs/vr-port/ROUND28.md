@@ -15019,6 +15019,24 @@ Two failures of the 2026-12-18 full run (next e7201b0b43), and two that are olde
   misses are on running foes (axe 3 of 6, sword 4 of 10, crowbar 6 of 10, dual axe 3 of 9). 203: the same two lines
   ("dualdisarm 4", the gap 3.9) on 12-13. Neither looked into further.
 
+## ragtwo: two ragdoll tests out of date, the game as it was (branch agent/ragtwo, 2026-12-18)
+
+`ragdoll_grab` 18/1 ("grab rag enforcer: no grab") and `ragdoll_ragtest` 42/1 ("stumble ... NOT begun"). Both were the
+tests' faults; no game code changed.
+
+- **A falling enforcer grabbing another's ragdoll** (`vr_ragdoll_active_grab`; a monster's hand, not the player's: that is
+  raggrab). No commit changed it. The test's rag case with the lying body at 150 to 200 units (steps of 10), seeds 7, 8
+  and 9: 13 of 18 falls grab on 5fd702fdf6 (12-13, the last baseline it passed in) and 13 of 18 on 9ad8698c26, the same
+  cells missing; the knight, 18 of 18 on both. At the test's seed 7 the enforcer only brushes the body, at 1.3 to
+  1.7 m/s, and the same build grabs in one run and misses in the next. `grab_test.sh` now gives the enforcer's rag case
+  seed 8 (3.2 to 6.9 m/s, 6 of 6 distances on both commits). The check is the same.
+- **A grunt killed on the move still stumbles.** 2c92755889 (deaths2, 12-04) made a procedural death's steps a dying
+  stagger, which clears `Death::stumble`, the one flag `stumbleBegan` read. Only `vr_ragdoll_active_baked`'s share of
+  deaths (0.2) kept the flag, so the test hung on that roll; it has failed in every baseline since 12-06. In play (160
+  units/s, seeds 0 to 2): 3 balance steps, 64 to 71 units on, then his legs give at 0.65 to 0.69 s. `stumbleBegan` now
+  takes the old stumble, or a dying stagger with a step or more taken the way he ran (within 45 degrees) and given way.
+- **Seen, not changed:** in 1 of those 3 stumbles both feet were off the floor for 0.44 s of 1.17 (the nail and shotgun
+  deaths' tests allow 0.3 s; 0.10 and 0.04 s in the other two). The stumble's test doesn't check it.
 ## oldtests: the mapper-weapon tests take the gun as a player does; every checklist scene exists (branch agent/oldtests, 2026-12-18)
 
 - **mapgun_pickup and mapgun_transfer were out of date**, not the game: since dc5f81255b a floating weapon is never taken by
