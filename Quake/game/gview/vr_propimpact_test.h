@@ -35,7 +35,9 @@ struct qgv_vr_propimpact_test
 	int _636[1];
 	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
 	float MOVETYPE_BOUNCE_; // 638
-	int _639[33];
+	int _639[10];
+	float CONTENT_SOLID_; // 649
+	int _650[22];
 	float IID_LAVA_NAILGUN_; // 672
 	int _673[14];
 	float VR_GRAB_GRENADE_POUCH_; // 687

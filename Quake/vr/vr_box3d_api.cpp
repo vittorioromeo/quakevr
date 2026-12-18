@@ -117,6 +117,7 @@ void beforeLoad()
 void finishLoads()
 {
     settleMesh();
+    carveSettle();
     meshInputs.map = nullptr; // (the map's model goes with the hunk: read again at the next load's)
     meshInputs.same.clear();
 }

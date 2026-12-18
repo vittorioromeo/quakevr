@@ -706,12 +706,31 @@ struct World
         b3MeshData*            mesh{nullptr};
         double                 ms{0.0}; // its making's time on the pool
     };
-    unsigned                         carveVersion{0};
-    jobs::Future<za::Vector<Remake>> carveJob;
-    unsigned                         carveJobVersion{0};
-    int                              carveFrames{0};  // the frames the job has run
-    int                              carveRemade{0};  // the parts the last take made again (geomodbox3d's test)
-    double                           carveStart{0.0}; // when the job was started (Sys_DoubleTime: the swap's latency)
+    // craterfloor: the carved boxes' own sides (vr_box3d_carve.cpp sidesOf), a mesh a box, in the boxes' order: the
+    // world beyond a side is solid, but the level's mesh has no face there (a solid's inside), and where the carve took
+    // the pieces up to the side (a loose one fell, a thin one went) a prop left the world. Its corners, three a
+    // triangle: the same again: the shape kept.
+    struct BoxSides
+    {
+        b3ShapeId          shape{b3_nullShapeId};
+        b3MeshData*        mesh{nullptr};
+        glm::dvec3         lo{0.0}, hi{0.0};
+        za::Vector<b3Vec3> corners;
+    };
+    za::Vector<BoxSides> sides;
+    struct Carving // the carve job's: the parts and the boxes' sides made again (each by its box's number)
+    {
+        za::Vector<Remake>                        parts;
+        za::Vector<za::Pair<za::SizeT, BoxSides>> sides;
+        bool                                      again{false}; // a box gone or another in its place: all of them
+    };
+    bool                  carveFirst{true}; // this world's first carveFrame is still to come
+    unsigned              carveVersion{0};
+    jobs::Future<Carving> carveJob;
+    unsigned              carveJobVersion{0};
+    int                   carveFrames{0};  // the frames the job has run
+    int                   carveRemade{0};  // the parts the last take made again (geomodbox3d's test)
+    double                carveStart{0.0}; // when the job was started (Sys_DoubleTime: the swap's latency)
     b3BodyId anchor{b3_nullBodyId}; // a static body without shapes at the origin: body A of the motion lock joints
     za::Vector<za::Pair<int, int>> impacts; // the step's touches (kept: no allocation a frame)
     za::Vector<Shock>  shocks; // props with a .vr_impact hitting something this frame (the hardest hit each)
@@ -918,6 +937,10 @@ struct World
     // hulls let go of (a body made with them may still be about until its slot is made again: freed once no mover body
     // of that model and revision is left, freeRetiredHulls, or with the world).
     ankerl::unordered_dense::map<const qmodel_t*, za::U32> moverHullRevs;
+    // craterfloor: the map's brush models asked about (moverRevision), how many carved boxes meet each static one
+    // (func_wall: vr_geomod.hpp, "Static brush entities"; another: 0), for the boxes' version.
+    ankerl::unordered_dense::map<const qmodel_t*, za::U32> carvedMovers;
+    unsigned                                               carvedMoversVersion{0};
     struct RetiredHull
     {
         const qmodel_t* model;
@@ -1298,6 +1321,7 @@ void                      settleMesh();
 // carvedMeshOf: the mesh itself (`boxes` lo, hi pairs in units), for the job and the tests.
 void                      carveFrame();
 void                      carveRelease();
+void                      carveSettle(); // (the map about to go, which the job reads: waited for)
 [[nodiscard]] b3MeshData* carvedMeshOf(const b3MeshData* base, const za::Vector<glm::dvec3>& boxes, float m2u);
 
 // geomodbox3d (vr_box3d_carve.cpp): the level's mesh in chunks, so that a carve makes again only the chunks its boxes
@@ -1323,6 +1347,11 @@ void                    makeLevelShapes();
 using hullleaves::HalfSpace;
 [[nodiscard]] za::Vector<b3Vec3>             corners(const za::Vector<HalfSpace>& planes, float m2u);
 [[nodiscard]] const za::Vector<b3HullData*>& moverHulls(qmodel_t* model);
+// craterfloor (vr_box3d_carve.cpp): what a brush model's body is made of changes with this: a runtime brush's revision
+// (brushes::revision), or how many carved boxes meet a static brush model (0: as compiled). Main thread. carvedMover:
+// whether boxes meet it, by moverRevision's last answer (only read: the pool too).
+[[nodiscard]] za::U32 moverRevision(const qmodel_t* model);
+[[nodiscard]] bool    carvedMover(const qmodel_t* model);
 // carvefast5 (4b): a group model's pieces' keys (their planes': the same planes, the same key), in moverHulls' order;
 // false: not a group (vr_brushes.cpp forEachPart).
 [[nodiscard]] bool moverPartKeys(qmodel_t* model, za::Vector<za::U64>& keys);

@@ -27,6 +27,7 @@
 #include "vr_convex.hpp"
 #include "vr_diskcache.hpp"
 #include "vr_held.hpp"
+#include "vr_hull.hpp"
 #include "vr_jobs.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_progs.hpp"
@@ -641,6 +642,13 @@ void settleMesh()
 
 namespace
 {
+// A group's pieces (vr_brushes.cpp), or a carved static brush model's (its brushes less the boxes), one by one; false:
+// neither (as compiled).
+[[nodiscard]] bool eachPart(const qmodel_t* model, za::FunctionRef<void(const za::Vector<glm::dvec4>& planes)> f)
+{
+    return brushes::forEachPart(model, f) || (carvedMover(model) && qvr::hull::carvedSubParts(model->brush_id, f));
+}
+
 // A brush model's convex pieces (its hull 0's solid leaves, else its bounds): reads only the model and the world's
 // scale, so the pool can make several models' at once (prebuildMoverHulls), the same pieces as on the main thread.
 struct PartHull
@@ -675,8 +683,8 @@ struct PartHull
     za::Vector<b3HullData*> hulls;
     // geomodcap2: a group of world pieces (vr_brushes.cpp): each piece a convex part (its hull is their union, a leaf's
     // pieces chained: its solid leaves would be many more)
-    const bool                        group = brushes::forEachPart(model,
-                                                                   [&](const za::Vector<glm::dvec4>& planes)
+    const bool                        group = eachPart(model,
+                                                       [&](const za::Vector<glm::dvec4>& planes)
     {
         const za::U64 key = planesKey(planes);
         if (const auto it = world->partHulls.find(key); it != world->partHulls.end())
@@ -717,7 +725,7 @@ struct PartHull
             }
         }
     }
-    if (hulls.empty()) // nothing solid found: its bounds
+    if (hulls.empty() && !carvedMover(model)) // nothing solid found: its bounds (carved: all gone)
     {
         const glm::vec3      lo = vec(model->mins), hi = vec(model->maxs);
         za::Array<b3Vec3, 8> points{};
@@ -741,7 +749,7 @@ struct PartHull
         return false;
     }
     const auto r = world->moverHullRevs.find(model);
-    return (r == world->moverHullRevs.end() ? 0u : r->second) == brushes::revision(model);
+    return (r == world->moverHullRevs.end() ? 0u : r->second) == moverRevision(model);
 }
 
 // moverHulls' lookup, with the pieces already made (prebuildMoverHulls) or made here.
@@ -751,7 +759,7 @@ const za::Vector<b3HullData*>& storeMoverHulls(qmodel_t*                model,
                                                za::Vector<za::U64>*     madeKeys)
 {
     auto          it  = world->moverHulls.find(model);
-    const za::U32 rev = brushes::revision(model);
+    const za::U32 rev = moverRevision(model);
     if (it != world->moverHulls.end())
     {
         const auto    r      = world->moverHullRevs.find(model);
@@ -836,7 +844,7 @@ jobs::Site moverHullSite{"box3d mover hulls"}; // seat-shared: the call site's c
 [[nodiscard]] bool forEachMoverPart(const qmodel_t*                                                          model,
                                     za::FunctionRef<void(za::U64 key, const za::Vector<glm::dvec4>& planes)> f)
 {
-    return brushes::forEachPart(model, [&](const za::Vector<glm::dvec4>& planes) { f(planesKey(planes), planes); });
+    return eachPart(model, [&](const za::Vector<glm::dvec4>& planes) { f(planesKey(planes), planes); });
 }
 
 [[nodiscard]] const b3HullData* partHull(za::U64 key, const za::Vector<glm::dvec4>& planes)

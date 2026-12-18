@@ -1610,6 +1610,13 @@ void flush()
     state.flush = false;
 }
 
+void shutdown()
+{
+    state.active = {}; // (its pool job joined first)
+    state.queue.clear();
+    state.head = 0;
+}
+
 int pending()
 {
     return static_cast<int>(state.queue.size() - state.head);

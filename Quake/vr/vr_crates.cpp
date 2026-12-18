@@ -1540,14 +1540,16 @@ int putPlaced(edict_t* e)
     float top = -1e9f;
     for (int k = -1; k < 4; k++)
     {
-        const glm::vec3 p    = k < 0 ? at : pts[k];
-        const trace_t   down = worldtrace::serverLine(p + glm::vec3{0.f, 0.f, 1.f}, p - glm::vec3{0.f, 0.f, 128.f});
+        const glm::vec3 p = k < 0 ? at : pts[k];
+        // (passing nothing: with the world passed, SV_Move skips what it owns -- the carved world's pieces too, and a
+        // crate placed over a crater went through its floor into the rock: craterfloor)
+        const trace_t down = worldtrace::serverLine(p + glm::vec3{0.f, 0.f, 1.f}, p - glm::vec3{0.f, 0.f, 128.f}, nullptr);
         if (!down.startsolid && down.fraction < 1.f)
         {
             top = za::max(top, down.endpos[2]);
         }
     }
-    // Or on a crate placed before it whose middle is under its origin (a map's stack: the trace above sees the level only,
+    // Or on a crate placed before it whose middle is under its origin (a map's stack: the trace above sees no crates,
     // which put the top one into the ones it stands on; vrstart's range, the author's note vrstart_2026-10-07_23-36-45).
     const int self = NUM_FOR_EDICT(e);
     for (int i = svs.maxclients + 1; i < qcvm->num_edicts; i++)
