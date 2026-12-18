@@ -15153,3 +15153,21 @@ With the lighter off the old build passed the same grid.
 
 **agrunt_74 (downtug) is something else**: its "nothing" misses are on a foe just stood up and not swinging, with the feet
 placed once and still. Not looked into.
+
+## blends6: the last six source .blends hold weapons.txt's positions (branch agent/blends6, 2026-12-18)
+
+His answer "Yes, update all six". "smallpicks" above lists them as not edited: they are now. A save in Blender no longer writes an
+old position back into the game for any weapon.
+
+- **Moved to weapons.txt's numbers**, one empty per file: "hs 1" in v_multi.blend (slot 13) and v_rock2.blend (slot 6);
+  `wpntxt_av` in v_chainsaw.blend (20), v_enfrifle.blend (22) and v_gruntgun.blend (21); `wpnbtn_av` in v_nailpistol.blend (36).
+- **No edit of his lost**: each old position is one weapons.txt itself held before (since 11-01, the burst rifle's since 11-06,
+  the nail pistol's since 11-09), replaced there by a later change (11-16 to 12-18).
+- **`qvr_built_off` of the three `wpntxt_av` empties changed too** (0.677, 0.528, 0.545): the One-Use screens stand that far off
+  the gun's surface on purpose, and the exporter refuses an anchor over 0.1 off unless the empty says it was built so. With the
+  position alone every export of these three was refused. It is the number the add-on's own build writes there. Moving one of
+  these empties in Blender to another place off the surface is still refused.
+- **Compared** (every data-block's properties, custom ones too, saved by 5.2.2, the version that wrote the files): only that empty
+  differs in each. Exports before and after: the shipped model files byte for byte; before, each wrote its old position to
+  weapons.txt, now none writes anything there.
+- **All source .blends scanned again** (149 and the 5 in models_src, 146 empties): none differs from weapons.txt.
