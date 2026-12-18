@@ -6,6 +6,7 @@
 #include "gview/rogue_combat.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -45,7 +46,8 @@ void T_EELZap (game::Ent inflictor, game::Ent attacker, float damage)
 	int head;
 	glm::vec3 org;
 	// head = findradius(inflictor.origin, damage+40);
-	head = bi::findradius (E (inflictor)->origin, damage + 40.0f).ofs ();
+	RadiusList victims (E (inflictor)->origin, damage + 40.0f); // (listed first: a victim's own blast links .chain anew)
+	head = victims.next ();
 	// while (head)
 	for (;;)
 	{
@@ -96,7 +98,7 @@ void T_EELZap (game::Ent inflictor, game::Ent attacker, float damage)
 				}
 			}
 		}
-		head = E (head)->chain.ofs ();
+		head = victims.next ();
 	}
 	// }
 	// };

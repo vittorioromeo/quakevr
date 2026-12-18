@@ -12,6 +12,7 @@
 #include "gview/ad/ad_ai_combat.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr_radiuslist.h"
 
 namespace
 {
@@ -987,7 +988,8 @@ void ad_T_RadiusDamage (Ent ad_inflictor, Ent ad_attacker, float ad_damage, Ent 
 		qvr::blastcarve::blast (ad_inflictor.ed (), ad_damage, ad_ignore.ed (), from);
 	}
 	// ad_head = findradius(ad_imporg, ad_damage+40);
-	ad_head = bi::findradius (ad_imporg, ad_damage + 40.0f).ofs ();
+	RadiusList victims (ad_imporg, ad_damage + 40.0f); // (listed first: a victim's own blast links .chain anew)
+	ad_head = victims.next ();
 	// while (ad_head) {
 	for (;;)
 	{
@@ -1121,7 +1123,7 @@ void ad_T_RadiusDamage (Ent ad_inflictor, Ent ad_attacker, float ad_damage, Ent 
 				}
 			}
 		}
-		ad_head = E (ad_head)->chain.ofs ();
+		ad_head = victims.next ();
 	}
 	// }
 	// };

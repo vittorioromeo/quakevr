@@ -46,6 +46,7 @@
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_ragdoll.hpp"
+#include "tunables/vr_tunables_misc_s.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strstr.hpp"
@@ -617,6 +618,18 @@ bool pointVelocity(edict_t* ent, const glm::vec3& at, glm::vec3& out)
     return true;
 }
 
+bool shotPush(edict_t* ent, const glm::vec3& at, const glm::vec3& velocity, float pusherMass)
+{
+    const float speed = glm::length(velocity);
+    const float top   = vr_shot_push_solid_speed.value * units::metresToUnits();
+    if (!isSolidProp(ent) || speed <= 0.f || top <= 0.f || vr_shot_push_solid.value <= 0.f)
+    {
+        return push(ent, at, velocity, pusherMass);
+    }
+    // The same way with that momentum at the solid props' top speed: the nearer the point is to it, the less each adds.
+    return push(ent, at, velocity * (top / speed), pusherMass * vr_shot_push_solid.value * (speed / top));
+}
+
 int shot(const glm::vec3& start, const glm::vec3& end, const glm::vec3& velocity, float pusherMass)
 {
     const glm::vec3 delta = end - start;
@@ -650,7 +663,7 @@ int shot(const glm::vec3& start, const glm::vec3& end, const glm::vec3& velocity
         return fraction;
     },
                     &hit);
-    if (hit.num <= 0 || !push(EDICT_NUM(hit.num), world->toU(hit.point), velocity, pusherMass))
+    if (hit.num <= 0 || !shotPush(EDICT_NUM(hit.num), world->toU(hit.point), velocity, pusherMass))
     {
         return 0;
     }
