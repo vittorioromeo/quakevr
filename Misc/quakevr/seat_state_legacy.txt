@@ -3831,7 +3831,7 @@ Quake/vr/vr_shock.cpp|struck 1
 Quake/vr/vr_shock.cpp|surfaceDraws 1
 Quake/vr/vr_shootlights_client.cpp|@cl 13
 Quake/vr/vr_shootlights_server.cpp|@sv 17
-Quake/vr/vr_shootlights_test.cpp|@sv 7
+Quake/vr/vr_shootlights_test.cpp|@sv 9
 Quake/vr/vr_sightalign.cpp|@cl 2
 Quake/vr/vr_sightalign.cpp|@cls 2
 Quake/vr/vr_sightalign.cpp|applied 1
@@ -5627,6 +5627,7 @@ reviewed:Quake/vr/vr_shootlights_client.cpp|counted 1
 reviewed:Quake/vr/vr_shootlights_client.cpp|vertices 1
 reviewed:Quake/vr/vr_shootlights_server.cpp|loaded 1
 reviewed:Quake/vr/vr_shootlights_test.cpp|extra 1
+reviewed:Quake/vr/vr_shootlights_test.cpp|five 1
 reviewed:Quake/vr/vr_shootlights_test.cpp|test 1
 reviewed:Quake/vr/vr_sights.cpp|appliedLightness 1
 reviewed:Quake/vr/vr_sights.cpp|sightPrefixes 1

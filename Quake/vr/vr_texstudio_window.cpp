@@ -57,6 +57,7 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -100,6 +101,8 @@ struct Settings
 {
     textweaks::Look      look{};
     geomodtex::Marks     marks{};
+    za::Vector<za::U8>   paint; // (shootlights5: its painted lamps, paintW x paintH; empty: found from its texels)
+    int                  paintW{0}, paintH{0};
     grass::TextureMark   grass{};
     ambmoss::TextureMoss moss{};
 };
@@ -148,6 +151,15 @@ struct Window
     float            held{0.f}; // ... a mark's slider's value meanwhile
     ImGuiID          heldId{0};
     char             said[96]{}; // the last thing done
+
+    // shootlights5: Paint Lamps -- the mask shown (paintFor's at paintGen; during a stroke the stroke's)
+    char               paintFor[nameSize]{};
+    unsigned           paintGen{0xffffffffu};
+    za::Vector<za::U8> paintMask;
+    bool               stroking{false};
+    bool               toPaint{false}; // (vr_texstudio paint <texture>: scrolled to Paint Lamps once)
+    int                paintTool{0};   // 0 paint, 1 erase, 2 fill a bright region
+    int                brush{1};       // the brush's radius in texels (1: one texel)
 
     bool walking[4]{}; // W A S D held
 
@@ -221,6 +233,11 @@ void findTextures()
     Settings s;
     s.look  = textweaks::lookOf(name);
     s.marks = geomodtex::marksOf(name);
+    if (!geomodtex::paintOf(name, s.paintW, s.paintH, s.paint))
+    {
+        s.paint.clear();
+        s.paintW = s.paintH = 0;
+    }
     if (const grass::TextureMark* m = grass::findMark(markName(name, own)))
     {
         s.grass = *m;
@@ -233,7 +250,23 @@ void findTextures()
 {
     return a.material == b.material && a.size == b.size && a.resist == b.resist && a.debris == b.debris &&
            a.weight == b.weight && a.lightShoot == b.lightShoot && a.lightHealth == b.lightHealth &&
-           a.lightCut == b.lightCut && a.lightGrow == b.lightGrow;
+           a.lightCut == b.lightCut && a.lightGrow == b.lightGrow && a.lightStrength == b.lightStrength;
+}
+
+[[nodiscard]] bool samePaint(const Settings& a, const Settings& b)
+{
+    if (a.paint.size() != b.paint.size() || (!a.paint.empty() && (a.paintW != b.paintW || a.paintH != b.paintH)))
+    {
+        return false;
+    }
+    for (za::SizeT i = 0; i < a.paint.size(); ++i)
+    {
+        if ((a.paint[i] != 0) != (b.paint[i] != 0))
+        {
+            return false;
+        }
+    }
+    return true;
 }
 
 [[nodiscard]] bool same(const grass::TextureMark& a, const grass::TextureMark& b)
@@ -249,7 +282,7 @@ void findTextures()
 [[nodiscard]] bool same(const Settings& a, const Settings& b, const unsigned groups)
 {
     return (!(groups & GroupLook) || textweaks::same(a.look, b.look)) &&
-           (!(groups & GroupDestruction) || same(a.marks, b.marks)) &&
+           (!(groups & GroupDestruction) || (same(a.marks, b.marks) && samePaint(a, b))) &&
            (!(groups & GroupGrass) || same(a.grass, b.grass)) && (!(groups & GroupMoss) || same(a.moss, b.moss));
 }
 
@@ -267,6 +300,10 @@ void write(const char* name, const Settings& s, const unsigned groups)
     if ((groups & GroupDestruction) && !same(now.marks, s.marks))
     {
         ok = geomodtex::set(name, s.marks) && ok;
+    }
+    if ((groups & GroupDestruction) && !samePaint(now, s))
+    {
+        ok = geomodtex::setPaint(name, s.paintW, s.paintH, s.paint) && ok;
     }
     if ((groups & GroupGrass) && !same(now.grass, s.grass))
     {
@@ -798,6 +835,203 @@ void drawLook()
         "works on top of what is set here.");
 }
 
+// shootlights5: a bright region of texture `tx` from texel x, y (4-way, round the tile's edges): the texels within
+// fillSpread of its brightness.
+void fillRegion(const texture_t* tx, const int x0, const int y0, za::Vector<za::U8>& mask)
+{
+    constexpr int fillSpread = 40;
+    const int     W = static_cast<int>(tx->width), H = static_cast<int>(tx->height);
+    const za::U8* px     = reinterpret_cast<const za::U8*>(tx + 1);
+    const auto    bright = [&](const int i)
+    {
+        const unsigned c = d_8to24table[px[i]];
+        return static_cast<int>(za::max(c & 0xffu, za::max((c >> 8) & 0xffu, (c >> 16) & 0xffu)));
+    };
+    const int          b0 = bright(y0 * W + x0);
+    za::Vector<int>    stack;
+    za::Vector<za::U8> seen(mask.size(), 0);
+    stack.pushBack(y0 * W + x0);
+    seen[static_cast<za::SizeT>(y0 * W + x0)] = 1;
+    while (!stack.empty())
+    {
+        const int i = stack.back();
+        stack.popBack();
+        mask[static_cast<za::SizeT>(i)] = 1;
+        const int x = i % W, y = i / W;
+        const int next[4] = {y * W + (x + 1) % W, y * W + (x + W - 1) % W, ((y + 1) % H) * W + x, ((y + H - 1) % H) * W + x};
+        for (const int k : next)
+        {
+            if (!seen[static_cast<za::SizeT>(k)] && za::abs(bright(k) - b0) <= fillSpread)
+            {
+                seen[static_cast<za::SizeT>(k)] = 1;
+                stack.pushBack(k);
+            }
+        }
+    }
+}
+
+// shootlights5: its lamps painted by hand on a big picture of it (the left button: paint, erase or fill a bright
+// region), kept in lamp_paint.txt as a stroke ends (Undo takes it back). Painted, its lamps are those texels exactly.
+void drawPaint(const texture_t* tx)
+{
+    ImGui::SeparatorText("Paint Lamps");
+    if (win.toPaint)
+    {
+        ImGui::SetScrollHereY(0.15f);
+        win.toPaint = false;
+    }
+    if (!tx || tx->width == 0 || tx->height == 0 || tx->width > 1024 || tx->height > 1024)
+    {
+        ImGui::TextDisabled("(not on this map: nothing to paint on)");
+        return;
+    }
+    const int       W = static_cast<int>(tx->width), H = static_cast<int>(tx->height);
+    const za::SizeT n       = static_cast<za::SizeT>(W) * static_cast<za::SizeT>(H);
+    const Settings  now     = read(win.name);
+    const bool      painted = !now.paint.empty() && now.paintW == W && now.paintH == H;
+    if (!win.stroking && (q_strcasecmp(win.paintFor, win.name) || win.paintGen != geomodtex::generation()))
+    {
+        q_strlcpy(win.paintFor, win.name, sizeof(win.paintFor));
+        win.paintGen = geomodtex::generation();
+        shootlights::lampMask(tx, win.paintMask);
+    }
+    if (win.paintMask.size() != n)
+    {
+        win.paintMask.assign(n, 0);
+    }
+    (void)ImGui::RadioButton("Paint", &win.paintTool, 0);
+    noteSpot("paint_tool");
+    ImGui::SameLine();
+    (void)ImGui::RadioButton("Erase", &win.paintTool, 1);
+    noteSpot("erase_tool");
+    ImGui::SameLine();
+    (void)ImGui::RadioButton("Fill Bright Region", &win.paintTool, 2);
+    noteSpot("fill_tool");
+    tip("Paint and Erase: the left button held over the picture. Fill: a click marks the texels joined to it of about "
+        "its brightness (a lamp's lit panel).");
+    ImGui::SetNextItemWidth(120.f);
+    (void)ImGui::SliderInt("Brush", &win.brush, 1, 4);
+    // (the picture: as image() lays it out, the lamps over it in green)
+    const float  side = 256.f;
+    const float  most = static_cast<float>(za::max(W, H));
+    const ImVec2 size{side * static_cast<float>(W) / most, side * static_cast<float>(H) / most};
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    const ImVec2 a{at.x + (side - size.x) * 0.5f, at.y + (side - size.y) * 0.5f};
+    image(tx->gltexture, side, isCutout(tx));
+    noteSpot("paint_image");
+    const bool  over = ImGui::IsItemHovered();
+    const float tw = size.x / static_cast<float>(W), th = size.y / static_cast<float>(H);
+    if (ImGui::IsItemVisible())
+    {
+        ImDrawList* list = ImGui::GetWindowDrawList();
+        for (int y = 0; y < H; ++y)
+        {
+            for (int x = 0; x < W;)
+            {
+                if (!win.paintMask[static_cast<za::SizeT>(y * W + x)])
+                {
+                    ++x;
+                    continue;
+                }
+                const int x1 = x;
+                while (x < W && win.paintMask[static_cast<za::SizeT>(y * W + x)])
+                {
+                    ++x;
+                }
+                list->AddRectFilled(ImVec2{a.x + tw * static_cast<float>(x1), a.y + th * static_cast<float>(y)},
+                                    ImVec2{a.x + tw * static_cast<float>(x), a.y + th * static_cast<float>(y + 1)},
+                                    IM_COL32(40, 255, 90, 120));
+            }
+        }
+    }
+    const ImVec2 mouse = ImGui::GetIO().MousePos;
+    const int    mx = static_cast<int>((mouse.x - a.x) / tw), my = static_cast<int>((mouse.y - a.y) / th);
+    const bool   in = over && mouse.x >= a.x && mouse.y >= a.y && mx >= 0 && my >= 0 && mx < W && my < H;
+    if (in && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+    {
+        if (win.paintTool == 2)
+        {
+            fillRegion(tx, mx, my, win.paintMask);
+            win.stroking = true;
+        }
+        else
+        {
+            win.stroking = true;
+        }
+    }
+    if (win.stroking && win.paintTool != 2 && in && ImGui::IsMouseDown(ImGuiMouseButton_Left))
+    {
+        const int r = win.brush - 1;
+        for (int dy = -r; dy <= r; ++dy)
+        {
+            for (int dx = -r; dx <= r; ++dx)
+            {
+                if (dx * dx + dy * dy <= r * r)
+                {
+                    const int x = (mx + dx + W) % W, y = (my + dy + H) % H;
+                    win.paintMask[static_cast<za::SizeT>(y * W + x)] = win.paintTool == 0 ? 1 : 0;
+                }
+            }
+        }
+    }
+    if (win.stroking && !ImGui::IsMouseDown(ImGuiMouseButton_Left))
+    {
+        win.stroking                 = false;
+        const za::Vector<za::U8> was = win.paintMask;
+        editOnce(GroupDestruction,
+                 "Paint Lamps",
+                 [&](Settings& s)
+        {
+            s.paint  = was;
+            s.paintW = W;
+            s.paintH = H;
+        });
+        win.paintGen = 0xffffffffu; // (shown again as kept)
+    }
+    ImGui::SameLine();
+    ImGui::BeginGroup();
+    int texels = 0;
+    for (const za::U8 v : win.paintMask)
+    {
+        texels += v ? 1 : 0;
+    }
+    ImGui::TextDisabled("%s", painted ? "Painted" : "Found");
+    ImGui::TextDisabled("%d texels", texels);
+    if (in)
+    {
+        ImGui::TextDisabled("texel %d %d", mx, my);
+    }
+    if (button("From Found",
+               "paint_found",
+               "Its lamps as found from its texels (fullbrights, or its brightest texels), kept as painted: a start to "
+               "paint on."))
+    {
+        za::Vector<za::U8> found;
+        shootlights::foundMask(tx, found);
+        editOnce(GroupDestruction,
+                 "Paint Lamps",
+                 [&](Settings& s)
+        {
+            s.paint  = found;
+            s.paintW = W;
+            s.paintH = H;
+        });
+    }
+    ImGui::BeginDisabled(!painted);
+    if (button("Clear", "paint_clear", "Its painted lamps forgotten: found from its texels again."))
+    {
+        editOnce(GroupDestruction,
+                 "Clear Paint",
+                 [](Settings& s)
+        {
+            s.paint.clear();
+            s.paintW = s.paintH = 0;
+        });
+    }
+    ImGui::EndDisabled();
+    ImGui::EndGroup();
+}
+
 void drawDestruction()
 {
     using blastcarve::Material;
@@ -867,7 +1101,7 @@ void drawDestruction()
     }
     else if (lamps == 0)
     {
-        ImGui::TextDisabled("(no glowing parts)");
+        ImGui::TextDisabled("(no glowing parts: paint them below)");
     }
     else
     {
@@ -902,9 +1136,30 @@ void drawDestruction()
         editOnce(GroupDestruction, "Light Edge Grow", [&](Settings& s) { s.marks.lightGrow = grow - 1; });
     }
     tip("Each lamp grown by this many texels so its lit rim goes dark with it when broken (lamps never merge).");
-    if (button("Reset Destruction", "reset_destruction", "Back to its material's (its line in geomod_textures.txt removed)."))
+    markRow("Light Strength",
+            GroupDestruction,
+            m.lightStrength,
+            1.f,
+            0.f,
+            4.f,
+            "The light its lamps give, times: the map's lights by its lamps (a light by several textures' lamps: by their "
+            "area) relit that strong round them, at once, no reload (Advanced > Destructible World > Shootable Lights "
+            "on). Also the glow lights vr_relight makes of it, at the map's next relight. Its own look (its glowing "
+            "texels' brightness): Look > Brightness.",
+            [](Settings& s) -> float& { return s.marks.lightStrength; });
+    drawPaint(shown);
+    if (button("Reset Destruction",
+               "reset_destruction",
+               "Back to its material's (its line in geomod_textures.txt removed, its painted lamps too)."))
     {
-        editOnce(GroupDestruction, "Reset Destruction", [](Settings& s) { s.marks = {}; });
+        editOnce(GroupDestruction,
+                 "Reset Destruction",
+                 [](Settings& s)
+        {
+            s.marks = {};
+            s.paint.clear();
+            s.paintW = s.paintH = 0;
+        });
     }
 }
 
@@ -1673,13 +1928,22 @@ void startTest()
     }
 }
 
-// vr_texstudio [open|close|toggle|test|<texture>]
+// vr_texstudio [open|close|toggle|test|<texture>|paint <texture>]
 void texstudio_f()
 {
     const char* sub = Cmd_Argc() > 1 ? Cmd_Argv(1) : "toggle";
     if (!strcmp(sub, "test"))
     {
         startTest();
+    }
+    else if (!strcmp(sub, "paint") && Cmd_Argc() > 2) // (shootlights5: on a texture, scrolled to its Paint Lamps)
+    {
+        openWindow();
+        if (win.open)
+        {
+            show(textweaks::keyOf(Cmd_Argv(2)), true);
+            win.toPaint = true;
+        }
     }
     else if (!strcmp(sub, "close") || (!strcmp(sub, "toggle") && win.open))
     {

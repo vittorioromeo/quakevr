@@ -8,7 +8,16 @@
 // - a blast by another tlight02 lamp breaks it;
 // - a save and its load: the same lamps broken (sent quietly), the light still dimmed.
 // Ends on "shootlights: N passed, M failed".
-// vr_shootlights_test pose lamp|band|glass: a lamp broken (the band's, or one only hit) and the view on it (screenshots).
+// vr_shootlights_test pose lamp|band|glass: a lamp broken (the band's, or one only hit) and the view on it
+// (screenshots). shootlights5 (Misc/quakevr/shootlights5_test.sh):
+//   vr_shootlights_test s5_detect <texture>=<1|0>...: the map's textures shot out (1: lamps, shootable) or not (0);
+//     ends on "shootlights5_detect: N passed, M failed".
+//   (a "{" texture's name as "%name": the console takes "{" for a token of its own)
+//   vr_shootlights_test s5_paint [texture]: lamps painted on it (a 4 x 4 block): kept in lamp_paint.txt and read back,
+//     one lamp a tile, shootable, the server's world's lamps of it; the paint cleared: as found again.
+//     "shootlights5_paint: ...".
+//   vr_shootlights_test s5_strength: a tlight02 lamp's light (e1m1) at Light Strength 2 relights the floor under it
+//     brighter, back at 1 as before. "shootlights5_strength: ...".
 
 #include "vr_shootlights.hpp"
 #include "vr_shootlights_internal.hpp"
@@ -33,6 +42,8 @@
 #include "vr_box3d.hpp"
 #include "vr_brushlight.hpp"
 #include "vr_geomod.hpp"
+#include "vr_geomodtex.hpp"
+#include "vr_lightfixtures.hpp"
 #include "vr_hands.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
@@ -1302,6 +1313,207 @@ void pose(const char* what)
     view(i, 160.0);
 }
 
+// ---- shootlights5 --------------------------------------------------------------------------------------------------
+
+struct Five
+{
+    testkit::Tally t;
+    int            lamp{-1}, light{-1}, tries{0};
+    glm::vec3      probeAt{0.f}, probeNormal{0.f, 0.f, 1.f};
+    float          before{0.f}, strong{0.f};
+};
+Five five; // seat-shared (the self-test's)
+
+[[nodiscard]] const texture_t* worldTexture(const char* name)
+{
+    const qmodel_t* m = sv.worldmodel;
+    for (int i = 0; m && i < m->numtextures; i++)
+    {
+        if (m->textures[i] && !q_strcasecmp(m->textures[i]->name, name))
+        {
+            return m->textures[i];
+        }
+    }
+    return nullptr;
+}
+
+[[nodiscard]] int lampsNamed(const char* name)
+{
+    int n = 0;
+    for (int i = 0; i < serverLamps(); i++)
+    {
+        LampView v;
+        n += serverLamp(i, v) && !q_strcasecmp(v.texture, name) ? 1 : 0;
+    }
+    return n;
+}
+
+void fiveDetect()
+{
+    five = Five{};
+    for (int a = 2; a < Cmd_Argc(); a++)
+    {
+        char name[32];
+        q_strlcpy(name, Cmd_Argv(a), sizeof(name));
+        name[0]       = name[0] == '%' ? '{' : name[0]; // (the console takes a "{" for a token of its own: "%mgrate2")
+        char*      eq = strchr(name, '=');
+        const bool want = !eq || eq[1] != '0';
+        if (eq)
+        {
+            *eq = 0;
+        }
+        const texture_t* t     = worldTexture(name);
+        const int        lamps = t ? lampsOf(t) : -1;
+        const bool       shot  = t && shootable(t);
+        const int        onMap = t ? lampsNamed(t->name) : 0;
+        Con_Printf("shootlights5_detect: %s: %d lamps a tile, %d on the map, %s (want %s)\n",
+                   name,
+                   lamps,
+                   onMap,
+                   shot ? "shot out" : "not shot",
+                   want ? "lamps" : "none");
+        five.t.check(!t || !want || onMap > 0, "shootlights5_detect", va("%s: lamps on the map's faces", name));
+        five.t.check(t != nullptr, "shootlights5_detect", va("%s on this map", name));
+        five.t.check(t && (want ? lamps > 0 && shot : !shot),
+                     "shootlights5_detect",
+                     va("%s %s", name, want ? "a lamp" : "no lamp"));
+    }
+    five.t.verdict("shootlights5_detect");
+}
+
+void fivePaint(const char* name)
+{
+    five                = Five{};
+    testkit::Tally&  t  = five.t;
+    const texture_t* tx = worldTexture(name);
+    if (!t.check(tx != nullptr, "shootlights5_paint", "the texture on this map"))
+    {
+        t.verdict("shootlights5_paint");
+        return;
+    }
+    const int          W = static_cast<int>(tx->width), H = static_cast<int>(tx->height);
+    const int          foundLamps = lampsOf(tx);
+    int                w = 0, h = 0;
+    za::Vector<za::U8> had, mask(static_cast<za::SizeT>(W) * static_cast<za::SizeT>(H), 0), back;
+    const bool         hadPaint = geomodtex::paintOf(name, w, h, had);
+    for (int y = 2; y < 6; y++)
+    {
+        for (int x = 2; x < 6; x++)
+        {
+            mask[static_cast<za::SizeT>(y * W + x)] = 1;
+        }
+    }
+    t.check(geomodtex::setPaint(name, W, H, mask), "shootlights5_paint", "lamp_paint.txt written");
+    geomodtex::load(); // (read back from the file)
+    const bool kept = geomodtex::paintOf(name, w, h, back) && w == W && h == H && back.size() == mask.size();
+    bool       same = kept;
+    for (za::SizeT i = 0; kept && i < mask.size(); i++)
+    {
+        same = same && (back[i] != 0) == (mask[i] != 0);
+    }
+    t.check(same, "shootlights5_paint", "the painted lamps read back from lamp_paint.txt");
+    const int  painted = lampsOf(tx);
+    const int  onMap   = lampsNamed(name);
+    const bool shot    = shootable(tx);
+    Con_Printf("shootlights5_paint: %s %dx%d: found %d lamps a tile, painted %d (%s), the map's lamps of it %d\n",
+               name,
+               W,
+               H,
+               foundLamps,
+               painted,
+               shot ? "shot out" : "not shot",
+               onMap);
+    t.check(painted == 1, "shootlights5_paint", "one lamp a tile, the painted block");
+    t.check(shot, "shootlights5_paint", "shot out (auto)");
+    t.check(onMap > 0, "shootlights5_paint", "the server's world has lamps of it");
+    (void)geomodtex::setPaint(name, hadPaint ? w : 0, hadPaint ? h : 0, had); // (as it was)
+    t.check(lampsOf(tx) == foundLamps, "shootlights5_paint", "the paint cleared: as found again");
+    t.verdict("shootlights5_paint");
+}
+
+void fiveNext(const char* phase, int waits = 2)
+{
+    za::String q;
+    for (int k = 0; k < waits; k++)
+    {
+        q += "wait\n";
+    }
+    q += va("vr_shootlights_test %s\n", phase);
+    Cbuf_InsertText(q.cStr());
+}
+
+[[nodiscard]] bool fiveSettled(const char* phase)
+{
+    if ((lightfixtures::busy() || !worldrelight::idle()) && ++five.tries < 2000)
+    {
+        fiveNext(phase, 1);
+        return false;
+    }
+    five.tries = 0;
+    return true;
+}
+
+[[nodiscard]] float fiveProbe()
+{
+    glm::vec3 now, compiled, shown;
+    (void)worldrelight::probe(five.probeAt, five.probeNormal, now, compiled, shown);
+    return sum(now);
+}
+
+void fiveStrength()
+{
+    five       = Five{};
+    five.lamp  = findLamp("tlight02", true, nullptr);
+    five.light = five.lamp >= 0 ? ownLight(five.lamp) : -1;
+    if (!five.t.check(five.light >= 0, "shootlights5_strength", "a tlight02 lamp with a light of its own"))
+    {
+        five.t.verdict("shootlights5_strength");
+        return;
+    }
+    brushlight::LightView l;
+    (void)brushlight::lightView(five.light, l);
+    const trace_t tr   = worldtrace::serverLine(glm::vec3{l.origin}, glm::vec3{l.origin} - glm::vec3{0.f, 0.f, 512.f});
+    five.probeAt       = glm::vec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]};
+    five.probeNormal   = glm::vec3{tr.plane.normal[0], tr.plane.normal[1], tr.plane.normal[2]};
+    five.before        = fiveProbe();
+    geomodtex::Marks m = geomodtex::marksOf("tlight02");
+    m.lightStrength    = 2.f;
+    five.t.check(geomodtex::set("tlight02", m), "shootlights5_strength", "Light Strength 2 kept");
+    fiveNext("s5_strength1", 4);
+}
+
+void fiveStrength1()
+{
+    if (!fiveSettled("s5_strength1"))
+    {
+        return;
+    }
+    five.strong = fiveProbe();
+    Con_Printf("shootlights5_strength: light %d (gain %.2f): the floor under it %.0f, at strength 2 %.0f\n",
+               five.light,
+               lightGain(five.light),
+               static_cast<double>(five.before),
+               static_cast<double>(five.strong));
+    five.t.check(za::abs(lightGain(five.light) - 2.0) < 0.01, "shootlights5_strength", "its light's gain 2");
+    five.t.check(five.strong > five.before * 1.25f, "shootlights5_strength", "the floor under it brighter (relit)");
+    geomodtex::Marks m = geomodtex::marksOf("tlight02");
+    m.lightStrength    = 1.f;
+    (void)geomodtex::set("tlight02", m);
+    fiveNext("s5_strength2", 4);
+}
+
+void fiveStrength2()
+{
+    if (!fiveSettled("s5_strength2"))
+    {
+        return;
+    }
+    const float now = fiveProbe();
+    Con_Printf("shootlights5_strength: back at 1: %.0f\n", static_cast<double>(now));
+    five.t.check(za::abs(now - five.before) < five.before * 0.05f, "shootlights5_strength", "back at 1: as compiled");
+    five.t.verdict("shootlights5_strength");
+}
+
 void test_f()
 {
     const char* phase = Cmd_Argc() >= 2 ? Cmd_Argv(1) : "start";
@@ -1377,6 +1589,22 @@ void test_f()
     {
         aimed();
     }
+    else if (!strcmp(phase, "s5_paint"))
+    {
+        // (no name: the map's first plain wall texture without lamps, 16 texels or more a side)
+        const char*     pick = Cmd_Argc() >= 3 ? Cmd_Argv(2) : "";
+        const qmodel_t* m    = sv.worldmodel;
+        for (int i = 0; !pick[0] && m && i < m->numtextures; i++)
+        {
+            const texture_t* t = m->textures[i];
+            if (t && t->width >= 16 && t->height >= 16 && t->name[0] != '*' && t->name[0] != '+' && t->name[0] != '{' &&
+                q_strncasecmp(t->name, "sky", 3) && lampsOf(t) == 0)
+            {
+                pick = t->name;
+            }
+        }
+        fivePaint(pick);
+    }
     else
     {
         // (vr_shootlights_test extra: its phases)
@@ -1399,6 +1627,10 @@ void test_f()
             {"x_shotgun0", extraShotgun0},
             {"x_shotgun1", extraShotgun1},
             {"x_shotgun2", extraShotgun2},
+            {"s5_detect", fiveDetect},
+            {"s5_strength", fiveStrength},
+            {"s5_strength1", fiveStrength1},
+            {"s5_strength2", fiveStrength2},
         };
         for (const Phase& p : phases)
         {

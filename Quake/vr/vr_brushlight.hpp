@@ -234,7 +234,8 @@ bool              lightView(int i, LightView& out);
 // Light `i` switched off or on: its share 0 in the bakes from now, its compiled light taken off the world surfaces
 // carveDelta relights. Main thread, the bake and the relight stopped (sync), the map's lights read (prepare).
 void setLightOff(int i, bool off);
-// shootlights2: light `i` dimmed: `dim` (0-1) of it taken off as setLightOff takes all of it (0: lit as compiled).
+// shootlights2: light `i` dimmed: `dim` (0-1) of it taken off as setLightOff takes all of it (0: lit as compiled);
+// shootlights5: below 0 (to -3) brighter, -dim of it added (a texture's Light Strength over 1).
 void setLightDim(int i, double dim);
 // skylight: the soft light a roof holed to the sky throws into the room (vr_skyholes.hpp finds the holes): a few
 // lights after the map's own, in no compiled light, added by the bakes and by carveDelta where their line is clear.

@@ -13874,6 +13874,59 @@ ones don't sound good".
   29/0; `mp_test.py suite --only mp_shootlights` passed; `soundlist` with `-Sound` lists all six loaded;
   sounds_ours_check 0 problems.
 
+## shootlights5: light panels without fullbrights, see-through and lava texels no lamps, Paint Lamps, Light Strength (branch agent/shootlights5, 2026-12-18)
+
+His five points after shootlights4. What changed:
+
+- **Missed lamps (1, 3)**: mg_cwall1_1b, mg_cwall1_3b, mg_tech04_8g/8f/8e (Dawn of the Machine, mg3) and ceil1_17,
+  ceil1_7 (Dimension of the Machine, mg1) have no fullbright texel and no "light" in their names: the old brightness
+  cut (200) was for light names only. Now a texture with fewer fullbrights than a lamp needs also gets the cut when it
+  is a light panel: at least a lamp's worth of texels at brightness 200 or more, those no more than 30 % of it, and
+  their mean at least 2.2 times the texture's median brightness (`panelCut`, vr_shootlights.cpp; a pale stone, a white
+  tile or a sign stays no lamp). A small texture's lamp may be smaller: `minTexelsOf` = a 64th of it, 4 to 8 (16x16:
+  4). ceil1_4 and ceil1_22 (fullbright dots) were found by the earlier rules too; they are now tested on mge1m2's faces.
+- **Grates (4)**: in a `{` texture index 255 is the see-through colour, inside the fullbright range 224-255: {mgrate2's
+  holes were 7 "lamps". Index 255 of a `{` texture is never a lamp texel now (fullbright count, glow, brightness cut).
+- **Lava**: his lightcandidate0.sav had 498 broken lamps, most of them TF_Lava (a lava wall, not a liquid: its glow under
+  three quarters of it, so auto-shootable; blasts by it broke them). A texture named lava, magma, fire or flame (not
+  also light/lite) is no lamp unmarked (`notLamps`); painted or Shootable Light On still makes it one.
+- **lightcandidate0 (2)**: what he points at (eye 260 229 46, view -31.9 58.6 on mg1's start) is world geometry: a
+  26 x 8 unit face turned 45 degrees under the grate, texture wmet4_21_JM (128x32, its strip 113 fullbright texels), the
+  orange light 150 at 296 296 92 just in front of it. It is a lamp (1 a tile, 104 on start) and a bullet along his
+  view breaks it (`vr_shootlights_test aimat 260.36 228.89 46.02 -31.9 58.6` on his save: lamp 469; another one of it,
+  at 321 -321 120, was already broken in the save). Not an entity, a model or a sprite.
+- **Paint Lamps (Texture Tweaks > Destruction)**: the texture at 256 px with its lamp texels in green; Paint, Erase
+  (the left button held, brush 1-4) and Fill Bright Region (a click: the texels joined to it within 40 of its
+  brightness); From Found (the detector's mask kept as painted), Clear. Kept in quakevr/data/lamp_paint.txt (a line a
+  texture: name, width, height, run lengths), read with geomod_textures.txt (vr_geomodtex.cpp: `paintOf`, `setPaint`;
+  each change bumps its generation, so the lamps are found again at once). Painted, the lamps are those texels exactly
+  (no closing, no growing, a lamp of 1 texel or more): a manual Shootable Light On on a texture with no glowing parts
+  now works. Undo/Redo and Copy/Paste carry the paint (Settings.paint). `vr_texstudio paint <texture>` opens the window
+  on it scrolled to Paint Lamps.
+- **Light Strength (5)**: per texture `lightstrength <x>` (0-4) in geomod_textures.txt, a slider under Light Edge Grow.
+  It scales the map's lights whose lamps are of that texture (`shootlights::lightGain`: the lamps' area-weighted mean
+  of their textures' strength) through the live relight: lightfixtures sets brushlight's dim to 1 - (1 - shot) x gain,
+  which may now go below 0 (to -3: brighter; brushlight adds -dim of the compiled light where it took dim off before).
+  A change relights the rooms round those lights at once (lightfixtures watches geomodtex::generation); no reload. It
+  also scales the glow lights vr_relight makes of the texture (vr_relight_glow.cpp), at the map's next relight. It does
+  not change the texture's own glowing texels or the bloom: that is Look > Brightness. A light with no lamps (a light
+  entity far from any lamp texture) is not affected.
+- **Review page**: `python Misc/quakevr/make_lamp_review.py` writes review/shootlights5/index.html (24 MB, one file,
+  images inlined; git-ignored: it holds the games' textures): 1054 textures of id1, hipnotic, rogue, dopa, mg1, mg3 (the
+  rerelease's paks) and AD and Quoth (the kit's), deduplicated by pixels: 497 lamps and 557 near misses (292 animated
+  non-light textures, small or dark glows), each with its lamp mask, buttons correct / wrong / missed lamp, a note,
+  filters, and Export (lamp_verdicts.txt). `python Misc/quakevr/apply_lamp_verdicts.py lamp_verdicts.txt` writes wrong
+  as `lightshoot 0` and missed as `lightshoot 1` into quakevr/data/geomod_textures.txt (a missed one with nothing found
+  then wants its lamps painted). The detector there is a numpy port of findRegions with these rules: keep them in step.
+- **Tests**: `bash Misc/quakevr/shootlights5_test.sh <agent>`: s5_detect on mg1 mge1m2 (ceil1_17/7/4/22 lamps on the
+  map's faces, {mgrate2 none) 15/0, mg1 start (wmet4_21_JM; {mgrate2, TF_Lava none) 9/0, mg3 map1 (the five mg_
+  textures, ceil1_17; {mgrate2 none) 21/0; s5_paint (a 4x4 block painted on the first plain texture, read back from
+  lamp_paint.txt, one lamp a tile, shot out, the server's lamps of it, cleared: as found) 7/0; s5_strength (e1m1: a
+  tlight02 lamp's light at strength 2: the floor under it 147 -> 207; back at 1: 147) 5/0.
+- Review images: review/shootlights5/detect_before_after.png (each named texture as it is, the old rules' lamps, the
+  new), texstudio_paint.png and texstudio_paint_mg1.png (the Paint Lamps view on mg_cwall1_1b, mg_tech04_8e, ceil1_17,
+  ceil1_4).
+
 ## questcache: an interrupted first start on the Quest can never stop the next one (branch agent/questcache, 2026-12-18)
 
 Player report (Discord, standalone Quest): taking the headset off or going to passthrough while the game compiled its

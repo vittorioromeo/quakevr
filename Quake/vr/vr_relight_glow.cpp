@@ -21,6 +21,7 @@
 #include "vr_engine_render.hpp"
 #include "vr_strings.hpp"
 #include "vr_relight_internal.hpp"
+#include "vr_geomodtex.hpp"
 #include "cvars/vr_cvars_misc_e.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -923,7 +924,9 @@ void lightEntity(za::String& out, const V3& origin, double value, double wait, c
                        static_cast<int>(gg * 255 / top),
                        static_cast<int>(bb * 255 / top));
             const double wait = 1 / (1 + sat) / rule.reach;
-            const double own  = rule.scale * strength.scale * kinds[g.kind];
+            // (shootlights5: its Light Strength, Texture Tweaks)
+            const double own = rule.scale * strength.scale * kinds[g.kind] *
+                               static_cast<double>(geomodtex::marksOf(g.name.cStr()).lightStrength);
             if (g.kind == 0)
             {
                 const double each = (rule.hasLight ? rule.light : fixtureLight) * own * 1.0 *
