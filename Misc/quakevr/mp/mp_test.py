@@ -8837,7 +8837,10 @@ def geomoddoors_take(s, a, taker, ent, others):
     if remote:  # (the host's own hand: the phase put it there itself)
         _, l = a.wait(r"geomoddoors: for player %d: vr_mock_hand_to main" % ent, 10, since, "where %s's hand goes" % who)
         taker.cmd(re.search(r"(vr_mock_hand_to main \S+ \S+ \S+)", l).group(1))
-    taker.cmd("wait; wait; +grabright; vr_mock_button main grip 1")
+        taker.cmd("wait; wait; +grabright; vr_mock_button main grip 1")
+    else:  # (its fist stays on the piece, which slides a little as it is touched, while the grip closes: geomoddoors_test.sh `on`)
+        stay = "vr_geomoddoors_test reach main 4 on"
+        a.cmd("%s; +grabright; vr_mock_button main grip 1%s" % (stay, ("; wait; " + stay) * 5))
     a.wait(r"grip: taken \d+ progs/vr_doorbit", 10, since, "the server's take by %s's hand" % who)
     ok, line, thing = took(1, "%s-takes-it" % who)
     s.check("%s takes a piece by his own hand's touch: the server has it in his hand" % who, ok and thing is not None, line)
