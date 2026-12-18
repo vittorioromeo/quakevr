@@ -108,6 +108,16 @@ check $(grep -aq "^flat grab: drags vr_door_bit ([0-9] kg) by its surface" <<<"$
 check $(grep -aq "^flat throw: vr_door_bit thrown" <<<"$log" && echo 1 || echo 0) "flat: a held B throws the piece"
 expect_all "$log" geomoddoors_through 2 "flat: the player walks through the blown door's doorway, its pieces give way"
 expect_all "$log" geomoddoors_letby 1 "flat: the piece a player drags with H gives way to no other player let by, a piece nobody has does"
+# doorway: at seed 7 a panel jammed against the doorway's frame ends up in the player's body, and each step deeper into it
+# is stopped with no bump: uncounted by the give-way rule, he stood there for good (vr_box3d_standing.cpp noteHeldUp).
+if [ "$SEED" != 7 ]; then
+	log7=$(bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -loopbackonly" -Script "sv_random_seed 7;vr_geomod 1;map e1m1;wait15;god;notarget;\
+$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T blast;vr_waitprint 1200 geomoddoors: bodies at rest;\
+$T through;wait5;+forward;wait300;-forward;wait5;$T through check;echo geomoddoors: jammed done;toggleconsole;quit" \
+		-Filter "^geomoddoors|vr_waitprint" -QuitOn "geomoddoors: jammed done" -Timeout 200 2>&1 | tr -d '\r')
+	echo "$log7" | grep -aE "^geomoddoors: (the player's back|he is at)|timed out"
+	expect_all "$log7" geomoddoors_through 2 "flat, seed 7: a piece jammed in his body against the frame gives way too"
+fi
 # doorgrab4: a piece in ONE hand thrown with B. The throw's wind-up swings the hand back past the shoulder: a wide piece
 # met the player's body there and the carry let go of it mid wind-up, nothing thrown (geomoddoors_test 35/1 on
 # 05054d2ce6). The heaviest piece handed to the main hand (take) is the likeliest to meet the body (3 frames of

@@ -15215,6 +15215,37 @@ His two answers of 2026-12-18 on the questions page.
   31/0; shootlights5 15/0, 9/0, 21/0, 7/0, 5/0; shootlights6 all 0 failed; `s6_button` on hip3m2 10/0 and r1m5 7/0, on r1m7
   5/1 (the one: "the same texture on a wall broken", and no wall has platbut1); geomodtex 5/0; texstudio 44/0.
 
+## fr_rest: a dead armed grunt's leg takes its own hits; the broken door's test reaches with the fist (branch agent/fr_rest, 2026-12-18)
+
+- **A dead armed grunt's leg did not always take its own hits** (vr_agarmor_test 5, 23/1). The armed grunt's model
+  (make_vrgrunt.py) has its gun's triangles cut out and its vertices kept, so his rig still had a loose "weapon" piece
+  nothing draws. It got a body beside his corpse; a hit nearer to it than to the leg went to the whole body, so the leg
+  wore nothing and did not come off as a limb. The plates were never missing or out of place (pictures of a corpse in
+  the full set: thigh and shin plates on both legs).
+  - `Rig::undrawn` (vr_ragdoll.hpp; `noteUndrawn`, vr_ragdoll_rigs.cpp): the loose pieces no triangle draws. `limbAt`
+    and `boneAt` skip them, and a dead one's ragdoll gives them no body. A knocked-down living one keeps it: his arms
+    were set with it.
+  - `ragdolllimbs(e, 2)`, the bones cut off, no longer counts a loose piece without a body. It made the test's "limb off"
+    check on the active ragdoll pass at hit 1; now the limb comes off at hit 8, as on the dead one.
+  - The test: the empty place of a plate must read a limb, never the body (his own hand may lie on his thigh), and the
+    wear is asked of a hit on the leg's own surface. 24/0.
+- **geomoddoors: the mock hand reaches with its fist** (taken out again: "doorway", below). The grip asks that the fist touches the drawn surface; the test
+  aimed the hand's point and jumped there. Now `reach` (vr_geomoddoors_test.cpp) presses the fist 0.4 units into the
+  surface after a slowing approach of 24 frames, both hands together, and `reach <hand> <inset> on` keeps it on the piece
+  while the grip closes (geomoddoors_test.sh `on`): a light piece slides a little as it is touched. No check was loosened.
+  The saves are named by seed, so seeds run beside each other.
+  - Now, by seed: 3, 5, 8 and 9 48/0; 1 and 7 47/1; 2 45/3. **Seed 1, the default, was 48/0 with the old aim**: NOT solved.
+  - What is still missed (seed 1, the same in two runs: the 67.5 kg piece and a 2.6 kg one, by one hand; seed 2: a 2.0 kg one,
+    by both) was pushed 7 to 11 units off before the grip. A trace of seed 1 shows the hand's first step, from its parked
+    place to 8 units before the piece in one frame, sweeping through the pieces beside it. Traced (`vr_debug_carry 2`), both
+    seeds took every piece: no touching fist was seen to be refused, so no game fault was found in the grab.
+  - Tried and worse (seeds 1, 2, 5, 9: 43/5 to 47/1): the hand coming slowly from the chest, aimed anew each step, with or
+    without stopping at the first touch. It pushes the light pieces 10 to 19 units off.
+  - Seed 7, flat: the player stops in the blown doorway (257 569 24, piece 319 ahead), at the same place in every run. A
+    separate cause, not looked into. The VR walk stopped there too in some earlier runs (seeds 2, 5 and 7).
+  - mp_geomoddoors: the host keeps his fist on the piece as he grips (27/0). mp_geomoddoors_ad 5/1: "B never put at
+    (-2150, 2208, -40)", in its set-up, before any door; not compared with next.
+
 ## corpseleg: a dead armed grunt's leg takes its own hits (branch agent/corpseleg, 2026-12-18)
 
 agarmor_5 (23/1, "corpse's right thigh and shin worn as their own pieces 0 of 2") was a game fault. The gun cut out of an armed
@@ -15281,3 +15312,37 @@ took the foe, not its gun) still counts as a miss.
 
 **Seen, not fixed:** as that 0.2 s blend ends the drawn weapon jumps 20 to 45 cm in one frame, from the get-up frame's
 hands to its ready pose. A press in just that frame closes on air.
+
+## doorway: a broken door's pieces no longer hold a player in its doorway (branch agent/doorway, 2026-12-18)
+
+**The game's fault, twice.** A broken door's solid pieces give way to a player they hold up (`noteHeldUp`,
+vr_box3d_standing.cpp: let by for 0.75 s after 0.35 s slower than 0.6 m/s). Two ways of being held were not counted:
+- **A piece in his body.** e1m1, `sv_random_seed 7`, flat and VR: a 29 kg panel jammed between him and the doorway's frame
+  got into his box. It can't be pushed out (the frame is behind it), and every step that goes deeper into it is stopped
+  (`VR_PropLetsOut`). The whole move starts in it, so `SV_FlyMove` ends at `allsolid`, before it tells of a bump: the rule
+  never heard of it, and he stood there for good. He saw the panels across the opening; pushing on never helped. Such a
+  stopped step counts now (`HeldUp::heldIn`).
+- **Creeping.** Seed 12, VR, after the touch steps: he crept up a leaning panel at 0.4 m/s for 4 s. One frame over 0.6 m/s
+  started the count again. His way over about a second counts too now (`window`, `from`, `creepLook`). Not over the same
+  0.35 s: a push starts as slowly, and he passed the 9 kg piece he had begun to shove (flat, seed 2: 1 unit, not 67).
+- Both only while his stick or keys move him: without that, a piece leaning on a player who stood still was soon passed by
+  him (the test's `letby`, 5 seeds of 12).
+- `vr_debug_box3d 2` prints his place, pace and count at each frame he is at such pieces.
+
+**The test:** geomoddoors_test.sh walks seed 7's doorway in every run (one check more: 49; at GD_SEED 7 its own walks).
+
+**The reach: not solved, and fr_rest's is out again** (135bce0b40 and 92d8d0ee0b reverted). Seed 1, the default, is 48/0 with
+the old aim and 47/1 with the fist. Over seeds 1 to 12, seeds without a failure: fr_rest's reach 7 (3, 5, 7, 8, 9, 11, 12).
+Tried since, the hand going up, over the pieces and down on the thing's side with the most room, at 3 m/s and slowing to
+its end (the patch: agcost, scratch/dw_reach_over_the_heap.patch):
+- aimed once: 1 of 12. The way takes about 100 frames and the piece has slid or settled 9 to 19 units by then;
+- aimed anew from 24 units off, once the piece lies still: 4 of 12. A light piece rolls 4 to 5 units under the fist;
+- and following the piece until the fist touches it, the straight way wherever it is clear: 3 of 12.
+
+**Tests.** geomoddoors_test on the merged tree: seeds 1, 4, 9, 10 and 11 49/0, 7 48/0 (it has no extra walk); 2, 5, 6 and 8
+48/1, 3 47/2, 12 45/4: all of these a piece the mock hand missed. Every walk through the doorway passes at all twelve, flat and
+VR. Seed 12's creeping walk, with the pieces as the second reach threw them: 77 units past the doorway (23 short of it
+before). mp_geomoddoors 27/0, telecarve 9/0, vrdestruct 54/0.
+
+mp_geomoddoors_ad (5/1, "B never put at") is next's: it passes on 5e9619d4a9 (15/0) and fails the same way on 278745e131
+and ca12a48c8b. NEXT_FAILS has the row; the cause was not looked for.
