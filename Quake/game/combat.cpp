@@ -4,6 +4,7 @@
 #include "vr/vr_server_counter.hpp"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "vr/vr_blastcarve.hpp" // (the explosions' world carve: qvr::blastcarve::blast)
+#include "vr/vr_shootlights.hpp" // (shootlights: the lamps a blast breaks)
 #include "decls/combat.h"
 #include "vr/vr_hull.hpp"
 #include "decls/base.h"
@@ -8142,6 +8143,8 @@ void T_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ignore)
 	}
 	else
 		qvr::blastcarve::blast (inflictor.ed (), damage, ignore.ed ());
+	// QVR: the lamps of light textures near it broken (shootlights, vr_shootlights.cpp)
+	qvr::shootlights::splash (E (inflictor)->origin, damage, damage + 40.0f);
 	// IsExplosionDamage = 1;
 	G->IsExplosionDamage = 1.0f;
 	// vr_limb_blast_at = inflictor.origin; // VR: the limbs near it may pop (vr_limbs.qc, vr_limbs_blast_chance)

@@ -48,6 +48,7 @@
 #include "vr_testkit.hpp"
 #include "vr_textweaks.hpp"
 #include "vr_texstudio.hpp"
+#include "vr_shootlights.hpp"
 #include "vr_waveeditor.hpp"
 #include "vr_weaponstudio.hpp"
 
@@ -231,7 +232,7 @@ void findTextures()
 [[nodiscard]] bool same(const geomodtex::Marks& a, const geomodtex::Marks& b)
 {
     return a.material == b.material && a.size == b.size && a.resist == b.resist && a.debris == b.debris &&
-           a.weight == b.weight;
+           a.weight == b.weight && a.lightShoot == b.lightShoot && a.lightHealth == b.lightHealth;
 }
 
 [[nodiscard]] bool same(const grass::TextureMark& a, const grass::TextureMark& b)
@@ -846,6 +847,42 @@ void drawDestruction()
             4.f,
             "A door of it blown off this many times as heavy, on its material's.",
             [](Settings& s) -> float& { return s.marks.weight; });
+    // shootlights (vr_shootlights.hpp): its lamps, the glowing parts a shot breaks
+    const texture_t*      shown         = textureAt(numberOf(win.name));
+    const int             lamps         = shown ? shootlights::lampsOf(shown) : -1;
+    constexpr const char* lightLabels[] = {"Auto", "Off", "On"};
+    int                   shoot         = m.lightShoot + 1;
+    ImGui::SetNextItemWidth(230.f);
+    if (ImGui::Combo("Shootable Light", &shoot, lightLabels, IM_ARRAYSIZE(lightLabels)))
+    {
+        editOnce(GroupDestruction, "Shootable Light", [&](Settings& s) { s.marks.lightShoot = shoot - 1; });
+    }
+    tip("Whether a shot breaks its lamps (its glowing parts): glass, the lamp dark, its light out and the room relit. Auto: "
+        "yes for a glowing texture that is not animated.");
+    ImGui::SameLine();
+    if (lamps < 0)
+    {
+        ImGui::TextDisabled("(not on this map)");
+    }
+    else if (lamps == 0)
+    {
+        ImGui::TextDisabled("(no glowing parts)");
+    }
+    else
+    {
+        ImGui::TextDisabled("(%d lamp%s a tile: %s)",
+                            lamps,
+                            lamps == 1 ? "" : "s",
+                            shootlights::shootable(shown) ? "shot out" : "not shot");
+    }
+    markRow("Light Health",
+            GroupDestruction,
+            m.lightHealth,
+            1.f,
+            0.25f,
+            8.f,
+            "The damage its lamps take before they break, times (two shotgun blasts at 1).",
+            [](Settings& s) -> float& { return s.marks.lightHealth; });
     if (button("Reset Destruction", "reset_destruction", "Back to its material's (its line in geomod_textures.txt removed)."))
     {
         editOnce(GroupDestruction, "Reset Destruction", [](Settings& s) { s.marks = {}; });

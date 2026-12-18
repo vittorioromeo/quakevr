@@ -52,8 +52,19 @@ namespace qvr::geomodwater
 namespace
 {
 
+// (fluidflow, `flowwatch`) what the frames saw: the first frame a stream was on, how far from the breach, whether it
+// lands lower on its way, its strength (most, last), the frame every stream had ended and the particles made by then,
+// one on again after.
+struct FlowWatch
+{
+    int    start = -1, end = -1, onFrames = 0, made0 = 0, madeEnd = 0;
+    double dist = 0.0, most = 0.0, last = 0.0;
+    bool   along = false, again = false;
+};
+
 struct TestState
 {
+    FlowWatch  flow;
     int        kind  = CONTENTS_WATER;
     double     level = 0.0;
     glm::dvec3 hit{0.0}, normal{1.0, 0.0, 0.0}; // the wall blasted, its face's normal (out of it)
@@ -120,6 +131,18 @@ za::Atomic<bool> busyStop{false}; // seat-shared: `busy`'s workers let go (settl
         z += 1.0;
     }
     return z + 1.0; // (to the unit: the test's own estimate)
+}
+
+// (fluidflow) The liquid's top over p as it is now (to the unit): a finite pool that poured out stands lower than the
+// map's surface (levelOver's), the oracles' reference since fluidprop.
+[[nodiscard]] double levelNow(const glm::dvec3& p)
+{
+    double z = p.z;
+    while (z < p.z + 4096.0 && worldtrace::isLiquid(now(glm::dvec3{p.x, p.y, z + 1.0})))
+    {
+        z += 1.0;
+    }
+    return z + 1.0;
 }
 
 bool waitFor(bool done, int most, const char* again)
@@ -571,9 +594,14 @@ Wet wetOracle(bool print)
                 {
                     continue;
                 }
-                const glm::dvec3 q   = mid(c);
-                const int        liq = compiled(q);
-                float            lv  = -1e30f;
+                const glm::dvec3 q = mid(c);
+                // (fluidflow) a finite pool's liquid as it is now: a cell it drained from joins nothing, and the
+                // carved space it reaches is wet under its level now (lower than the map's once it poured out)
+                if (!worldtrace::isLiquid(now(q)))
+                {
+                    continue;
+                }
+                float lv = -1e30f;
                 for (int nb = 0; nb < 6; ++nb)
                 {
                     glm::ivec3 d = c;
@@ -584,7 +612,7 @@ Wet wetOracle(bool print)
                     }
                     if (lv < -1e29f)
                     {
-                        lv = static_cast<float>(levelOver(q, liq));
+                        lv = static_cast<float>(levelNow(q));
                     }
                     if (mid(d).z >= lv - band)
                     {
@@ -1102,6 +1130,95 @@ QVR_DEBUG_CMD void test_f()
         {
             t.check(false, name, "usage");
         }
+    }
+    else if (!strcmp(phase, "flowwatch") && Cmd_Argc() > 6)
+    {
+        // (fluidflow) `flowwatch x y z frames flow|fall [radius]`, after a blast: the floods' flows (flowReport) every
+        // frame that many. A flow out of the opening (fall: a waterfall) starts within radius (48) of (x y z), lands
+        // lower and on along its way, eases (a flow's strength), ends before the frames run out and leaves nothing (no
+        // sheet drawn, no particle made once every stream ended), its rush never over flowRateTotal a second.
+        const FlowReport r    = flowReport();
+        const bool       fall = !strcmp(Cmd_Argv(6), "fall");
+        const glm::dvec3 at{atof(Cmd_Argv(2)), atof(Cmd_Argv(3)), atof(Cmd_Argv(4))};
+        const double     radius = Cmd_Argc() > 7 ? atof(Cmd_Argv(7)) : 48.0;
+        FlowWatch&       w      = ts.flow;
+        if (ts.frames == 0)
+        {
+            w       = FlowWatch{};
+            w.made0 = r.made;
+        }
+        const bool on  = fall ? r.falls > 0 : r.flows > 0;
+        const bool any = r.flows > 0 || r.falls > 0 || r.sheetsDrawn > 0;
+        if (on && w.start < 0)
+        {
+            w.start = ts.frames;
+            w.dist  = glm::length((fall ? r.fallTop : r.mouth) - at);
+            w.along = fall ? r.fallBot < r.fallTop.z - 8.0
+                           : r.landing.z < r.mouth.z + 1.0 && glm::dot(glm::dvec2{r.landing - r.mouth}, r.dir) >= 0.0;
+            Con_Printf(
+                "geomodwater: flowwatch starts at frame %d: mouth (%.0f %.0f %.0f) lands (%.0f %.0f %.0f) "
+                "strength %.2f kind %d\n",
+                ts.frames,
+                fall ? r.fallTop.x : r.mouth.x,
+                fall ? r.fallTop.y : r.mouth.y,
+                fall ? r.fallTop.z : r.mouth.z,
+                fall ? r.fallTop.x : r.landing.x,
+                fall ? r.fallTop.y : r.landing.y,
+                fall ? r.fallBot : r.landing.z,
+                r.strength,
+                r.kind);
+        }
+        if (on)
+        {
+            w.most = za::max(w.most, r.strength);
+            w.last = r.strength;
+            ++w.onFrames;
+        }
+        if (w.start >= 0 && !any && w.end < 0)
+        {
+            w.end     = ts.frames;
+            w.madeEnd = r.made;
+        }
+        if (w.end >= 0 && any)
+        {
+            w.again = true;
+        }
+        if (waitFor(false,
+                    atoi(Cmd_Argv(5)),
+                    va("%s %s %s %s %s %s %s",
+                       phase,
+                       Cmd_Argv(2),
+                       Cmd_Argv(3),
+                       Cmd_Argv(4),
+                       Cmd_Argv(5),
+                       Cmd_Argv(6),
+                       Cmd_Argc() > 7 ? Cmd_Argv(7) : "48")))
+        {
+            return;
+        }
+        Con_Printf(
+            "geomodwater: flowwatch %d frames on (from %d), ended at %d, strength most %.2f last %.2f, "
+            "particles %d (most %d a second)\n",
+            w.onFrames,
+            w.start,
+            w.end,
+            w.most,
+            w.last,
+            r.made - w.made0,
+            r.mostASecond);
+        t.check(w.start >= 0, name, fall ? "a waterfall showed" : "a flow poured out of the opening");
+        t.check(w.start >= 0 && w.dist <= radius, name, va("it starts at the breach (%.0f units off)", w.dist));
+        t.check(w.along, name, "it falls on along its way");
+        if (!fall)
+        {
+            t.check(w.most > 0.0 && w.last < w.most * 0.75, name, va("it eased (%.2f to %.2f)", w.most, w.last));
+        }
+        t.check(w.end >= 0 && !w.again, name, "it ended as the levels settled");
+        t.check(w.end >= 0 && r.made == w.madeEnd && r.sheetsDrawn == 0, name, "nothing left after it ended");
+        t.check(r.made > w.made0, name, va("a rush of particles (%d)", r.made - w.made0));
+        t.check(r.mostASecond <= static_cast<int>(flowRateTotal) + 8,
+                name,
+                va("at most %.0f particles a second (%d)", flowRateTotal, r.mostASecond));
     }
     else if (!strcmp(phase, "watch") && Cmd_Argc() > 6)
     {

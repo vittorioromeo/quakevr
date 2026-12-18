@@ -102,6 +102,7 @@
 #include "vr_render.hpp"
 #include "vr_rope.hpp"
 #include "vr_screenstyle.hpp"
+#include "vr_oneusescreen.hpp"
 #include "vr_selfcollide.hpp"
 #include "vr_shells.hpp"
 #include "vr_shock.hpp"
@@ -2184,6 +2185,12 @@ void idleAttachments(
         {
             angles.y = -angles.y; // (mirrored as the gun's own angle offsets are: weaponAngleOffsets)
             angles.z = -angles.z;
+        }
+        if (oneusescreen::styled(slot))
+        {
+            // A one-use gun's (vr_oneusescreen.hpp): its clip, the rounds or fuel it has left (-1 not told).
+            oneusescreen::queue(slot, pos, idleAttachmentAngles(drawn, slot, mirrored, angles), mirrored, clip);
+            return;
         }
         glm::vec3 tint{};
         const bool warn = idleAmmoWarning(e.model, clip, clipSize, tint, seenCvar); // (low or empty: vr_ammo_color_warn)
@@ -7703,7 +7710,7 @@ extern "C" void VR_SetupViewEntities()
             rubble::frame(); // a crater's rubble: thrown, settling, fading (vr_rubble.cpp)
         }
         geomodnet::addToScene(); // a remote client's own carved world's pieces (vr_geomod_net.cpp)
-        geomodwater::addToScene(ctx.client().worldmodel != nullptr); // the floods' surfaces (vr_geomod_water.cpp)
+        geomodwater::addToScene(ctx.client().worldmodel != nullptr, ctx.client().time); // the floods (vr_geomod_water.cpp)
         fireparticles::frame();
         flamewobble::frame(); // flames stirred by a fast hand (vr_flamewobble.cpp)
         bloodstream::frame(); // blood pouring from bullet holes (vr_bloodstream.cpp), the monsters and ragdolls posed

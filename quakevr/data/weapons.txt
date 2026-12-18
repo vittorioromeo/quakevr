@@ -373,6 +373,16 @@ defaults
     rev_y "0"
     rev_yaw "0"
     rev_z "0"
+    wpntxt_style "0"
+    wpntxt_full "0"
+    wpntxt_fuel "0"
+    wpnbez_x "0"
+    wpnbez_y "0"
+    wpnbez_z "0"
+    wpnbez_pitch "0"
+    wpnbez_yaw "0"
+    wpnbez_roll "0"
+    wpnbez_scale "1"
 }
 
 // slot 0: progs/v_axe.mdl (vr_wofs_*_01)
@@ -2052,15 +2062,15 @@ weapon 20
     wpnbtn_yaw "0.0"
     wpnbtn_z "0.0"
     wpnbtnmode "0.0"
-    wpntxt_av "46.8292 -6.5483 -6.1195"
-    wpntxt_pitch "0.0"
-    wpntxt_roll "0.0"
-    wpntxt_scale "1.0"
-    wpntxt_x "0.0"
-    wpntxt_y "0.0"
-    wpntxt_yaw "0.0"
-    wpntxt_z "0.0"
-    wpntxtmode "0.0"
+    wpntxt_av "36 2.9 8.35"
+    wpntxt_pitch "60"
+    wpntxt_roll "0"
+    wpntxt_scale "0.45"
+    wpntxt_x "0"
+    wpntxt_y "0"
+    wpntxt_yaw "0"
+    wpntxt_z "0.4"
+    wpntxtmode "1"
     x "-1.59"
     y "6.7"
     yaw "0"
@@ -2103,6 +2113,9 @@ weapon 20
     hs2_sticky "1.5"
     torch_clip "0"
     w_heft "0.6" // chainsaw
+    wpntxt_style "1"
+    wpntxt_full "100"
+    wpntxt_fuel "1"
 }
 
 // slot 21: progs/v_gruntgun.mdl (vr_wofs_*_22)
@@ -2156,15 +2169,15 @@ weapon 21
     wpnbtn_yaw "0.0"
     wpnbtn_z "0.0"
     wpnbtnmode "0.0"
-    wpntxt_av "-0.2000 0.0000 11.1500"
-    wpntxt_pitch "-5.5"
-    wpntxt_roll "0.0"
+    wpntxt_av "6 0 11.7"
+    wpntxt_pitch "60"
+    wpntxt_roll "0"
     wpntxt_scale "0.4"
-    wpntxt_x "-7.25"
-    wpntxt_y "-0.05"
-    wpntxt_yaw "0.0"
-    wpntxt_z "-2"
-    wpntxtmode "0"
+    wpntxt_x "0"
+    wpntxt_y "0"
+    wpntxt_yaw "0"
+    wpntxt_z "0.35"
+    wpntxtmode "1"
     x "16.99"
     y "3.7"
     yaw "0.0"
@@ -2219,7 +2232,9 @@ weapon 21
     fx_gfx_wisp_charge "0.15"
     fx_gfx_wisp_alpha "0.26"
     fx_gfx_wisp_barrels "1"
-    fx_gfx_mask "816:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA_______________________________________DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    fx_gfx_mask "794:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA_______________________________________DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    wpntxt_style "1"
+    wpntxt_full "30"
 }
 
 // slot 22: progs/v_enfrifle.mdl (vr_wofs_*_23)
@@ -2271,15 +2286,15 @@ weapon 22
     wpnbtn_yaw "0.0"
     wpnbtn_z "0.0"
     wpnbtnmode "0.0"
-    wpntxt_av "3.0081 0 9.9282"
-    wpntxt_pitch "50"
-    wpntxt_roll "0.0"
-    wpntxt_scale "0.35"
-    wpntxt_x "0.75"
-    wpntxt_y "0.0"
-    wpntxt_yaw "0.0"
-    wpntxt_z "0.55"
-    wpntxtmode "0"
+    wpntxt_av "12 0 10.7"
+    wpntxt_pitch "60"
+    wpntxt_roll "0"
+    wpntxt_scale "0.4"
+    wpntxt_x "0"
+    wpntxt_y "0"
+    wpntxt_yaw "0"
+    wpntxt_z "0.35"
+    wpntxtmode "1"
     x "8.1"
     y "3.6"
     yaw "0.0"
@@ -2328,6 +2343,8 @@ weapon 22
     fx_gfx_wisp_alpha "0.2"
     fx_gfx_wisp_barrels "1"
     fx_gfx_mask "1402:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAg______P"
+    wpntxt_style "1"
+    wpntxt_full "20"
 }
 
 // slot 23: progs/v_crowbar.mdl (vr_wofs_*_24)
@@ -2717,7 +2734,7 @@ weapon 27
     wpntxt_y "-0.05"
     wpntxt_yaw "0.0"
     wpntxt_z "-2"
-    wpntxtmode "0.0"
+    wpntxtmode "1"
     x "16.700001"
     y "3.7"
     yaw "0.0"
@@ -2762,6 +2779,8 @@ weapon 27
     w_heft "0" // AD soldiers' guns
     fx_punch "0.640513"
     fsight_mode "1"
+    wpntxt_style "1"
+    wpntxt_full "20"
 }
 
 // slot 28: progs/v_gruntgun.mdl#adv34 (vr_wofs_*_29)
@@ -2818,7 +2837,7 @@ weapon 28
     wpntxt_y "-0.05"
     wpntxt_yaw "0.0"
     wpntxt_z "-2"
-    wpntxtmode "0.0"
+    wpntxtmode "1"
     x "16.2978"
     y "3.7"
     yaw "0.0"
@@ -2863,6 +2882,8 @@ weapon 28
     w_heft "0"
     fx_punch "0.640513"
     fsight_mode "1"
+    wpntxt_style "1"
+    wpntxt_full "8"
 }
 
 // slot 29: progs/v_gruntgun.mdl#adv5 (vr_wofs_*_30)
@@ -2919,7 +2940,7 @@ weapon 29
     wpntxt_y "-0.05"
     wpntxt_yaw "0.0"
     wpntxt_z "-2"
-    wpntxtmode "0.0"
+    wpntxtmode "1"
     x "16.300001"
     y "3.7"
     yaw "0.0"
@@ -2964,6 +2985,8 @@ weapon 29
     w_heft "0"
     fx_punch "0.640513"
     fsight_mode "1"
+    wpntxt_style "1"
+    wpntxt_full "30"
 }
 
 // slot 30: progs/v_gruntgun.mdl#adv6 (vr_wofs_*_31)
@@ -3020,7 +3043,7 @@ weapon 30
     wpntxt_y "-0.05"
     wpntxt_yaw "0.0"
     wpntxt_z "-2"
-    wpntxtmode "0.0"
+    wpntxtmode "1"
     x "16.6"
     y "3.7"
     yaw "0.0"
@@ -3069,6 +3092,9 @@ weapon 30
     fx_gfx_mask "1442:AAAAAAAAwDgBAAAAAAAAA-vfwjZAAAAAAAMAAAAAAAw__DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8___________PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAw__________DAAAAAAAAAAAAAAAAw__7________PAHA_________D"
     fsight_mode "1"
     fgr_bias_pinky "0.478"
+    wpntxt_style "1"
+    wpntxt_full "100"
+    wpntxt_fuel "1"
 }
 
 // slot 31: progs/v_gruntgun.mdl#adv7 (vr_wofs_*_32)
@@ -3125,7 +3151,7 @@ weapon 31
     wpntxt_y "-0.05"
     wpntxt_yaw "0.0"
     wpntxt_z "-2"
-    wpntxtmode "0.0"
+    wpntxtmode "1"
     x "16.4"
     y "3.54"
     yaw "0.0"
@@ -3174,6 +3200,9 @@ weapon 31
     fsight_mode "1"
     fgr_bias_pinky "-0.25"
     fgr_bias_thumb "-0.558"
+    wpntxt_style "1"
+    wpntxt_full "100"
+    wpntxt_fuel "1"
 }
 
 // slot 32: progs/w_dcrossbow.mdl#gun (vr_wofs_*_33)
@@ -3234,7 +3263,7 @@ weapon 32
     wpntxt_y "0.0"
     wpntxt_yaw "0.0"
     wpntxt_z "0.55"
-    wpntxtmode "0"
+    wpntxtmode "1"
     x "5.515017"
     y "4.4"
     yaw "0.2"
@@ -3286,6 +3315,8 @@ weapon 32
     w_heft "0.2" // AD crossbow (10.65 kg, but held as a pistol crossbow)
     fx_punch "0.640513"
     fsight_mode "1"
+    wpntxt_style "1"
+    wpntxt_full "10"
 }
 
 // slot 33: progs/v_shadaxe3.mdl#vr (vr_wofs_*_34)
@@ -3742,15 +3773,15 @@ weapon 37
     wpnbtn_yaw "0.0"
     wpnbtn_z "0.0"
     wpnbtnmode "0.0"
-    wpntxt_av "0.5 1.1 4.2"
-    wpntxt_pitch "0"
-    wpntxt_roll "0.0"
-    wpntxt_scale "0.25"
+    wpntxt_av "4.3 0 6.17"
+    wpntxt_pitch "60"
+    wpntxt_roll "0"
+    wpntxt_scale "0.3"
     wpntxt_x "0"
     wpntxt_y "0"
-    wpntxt_yaw "0.0"
-    wpntxt_z "0"
-    wpntxtmode "0"
+    wpntxt_yaw "0"
+    wpntxt_z "0.22"
+    wpntxtmode "1"
     x "0.765076" // (72: was -0.25)
     y "1.031222" // (72: was 0.57)
     yaw "0" // (72: was 0.0)
@@ -3795,6 +3826,8 @@ weapon 37
     reload_port_y "0"
     reload_port_z "0"
     reload_port_radius "2"
+    wpntxt_style "1"
+    wpntxt_full "2"
 }
 
 // slot 38: progs/v_revolver.mdl (vr_wofs_*_39)
@@ -5622,7 +5655,7 @@ weapon 58
     wpntxt_y "-0.05"
     wpntxt_yaw "0.0"
     wpntxt_z "-2"
-    wpntxtmode "0.0"
+    wpntxtmode "1"
     x "16.700001"
     y "3.7"
     yaw "0.0"
@@ -5667,6 +5700,8 @@ weapon 58
     w_heft "0" // AD soldiers' guns
     fx_punch "0.640513"
     fsight_mode "1"
+    wpntxt_style "1"
+    wpntxt_full "4"
 }
 
 // slot 59: progs/v_gruntgun.mdl#adv1 (vr_wofs_*_60): the AD grenade soldier's launcher, its own model
@@ -5733,7 +5768,7 @@ weapon 59
     wpntxt_y "-0.05"
     wpntxt_yaw "0.0"
     wpntxt_z "-2"
-    wpntxtmode "0.0"
+    wpntxtmode "1"
     x "16.6"
     y "3.7"
     yaw "0.0"
@@ -5778,6 +5813,8 @@ weapon 59
     w_heft "0" // AD soldiers' guns
     fx_punch "0.640513"
     fsight_mode "1"
+    wpntxt_style "1"
+    wpntxt_full "6"
 }
 
 // slot 60: progs/v_drill.mdl (vr_wofs_*_61): the drill (drillgun; Misc/quakevr/models_src/drill): the chainsaw's id with
@@ -5817,17 +5854,17 @@ weapon 60
     wpnbtn_yaw "0"
     wpnbtn_z "0"
     wpnbtnmode "0"
-    wpntxt_av "0.0 0.0 0.0"
+    wpntxt_av "18 0 9.0"
     // The fist on the rear D-handle (drillgrip, measured with vr_drill_test measure / vr_chainsaw_fit: the fist's grip
     // channel on the grip bar's axis, x 0 y 0; the chainsaw's Offset had it 3.2 ahead of it and 2.6 to its right).
-    wpntxt_pitch "0"
+    wpntxt_pitch "60"
     wpntxt_roll "0"
-    wpntxt_scale "1"
+    wpntxt_scale "0.4"
     wpntxt_x "0"
     wpntxt_y "0"
     wpntxt_yaw "0"
-    wpntxt_z "0"
-    wpntxtmode "0"
+    wpntxt_z "0.28"
+    wpntxtmode "1"
     x "-0.363"
     y "5.69"
     z "5.1"
@@ -5882,4 +5919,7 @@ weapon 60
     hs3_yaw "7.965672"
     hs3_z "-3.418843"
     pitch "7.5"
+    wpntxt_style "1"
+    wpntxt_full "100"
+    wpntxt_fuel "1"
 }

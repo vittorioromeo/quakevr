@@ -16,6 +16,7 @@
 #include "vr_brushlight.hpp"
 #include "vr_carvesupport.hpp"
 #include "vr_geomod.hpp"
+#include "vr_shootlights.hpp"
 #include "vr_skyholes.hpp"
 #include "vr_worldcells.hpp"
 #include "tunables/vr_tunables_geomod.hpp"
@@ -63,6 +64,7 @@ struct State
     unsigned                    version{0};
     za::U32                     serial{0};
     bool                        forcedChanged{false};
+    za::U32                     shotSerial{0}; // (shootlights::serial when last switched)
     za::Vector<Off>             off;
     za::Vector<int>             near; // (present's scratch)
     za::Vector<Dark>            dark; // skylight: the fixtures all of whose lights are out
@@ -342,7 +344,7 @@ void prepare()
 
 bool busy()
 {
-    return !state.off.empty() || state.forcedChanged;
+    return !state.off.empty() || state.forcedChanged || shootlights::serial() != state.shotSerial;
 }
 
 bool update(za::Vector<int>& changed)
@@ -354,7 +356,9 @@ bool update(za::Vector<int>& changed)
     }
     const unsigned version = geomod::version();
     const za::U32  serial  = brushes::editSerial();
-    if (!state.fresh && !state.forcedChanged && version == state.version && serial == state.serial)
+    const za::U32  shot    = shootlights::serial();
+    if (!state.fresh && !state.forcedChanged && version == state.version && serial == state.serial &&
+        shot == state.shotSerial)
     {
         return false;
     }
@@ -365,6 +369,7 @@ bool update(za::Vector<int>& changed)
     state.version       = version;
     state.serial        = serial;
     state.forcedChanged = false;
+    state.shotSerial    = shot;
     const bool fresh    = state.fresh;
     state.fresh         = false;
     (void)carvesupport::refresh(); // (the torches' and flames' mounts as the carved world is now)
@@ -395,6 +400,7 @@ bool update(za::Vector<int>& changed)
         }
         bool off = enabled && total > 0 && static_cast<double>(gone) >= broken * static_cast<double>(total) - 1e-9;
         off      = off || (enabled && carvesupport::gone(state.mount[j])); // (its torch fell, its flame went out)
+        off      = off || shootlights::lightOut(static_cast<int>(j));      // (its lamps shot out: vr_shootlights.cpp)
         off      = state.forced[j] == 1 ? true : (state.forced[j] == 2 ? false : off);
         brushlight::LightView l;
         if (!brushlight::lightView(static_cast<int>(j), l) || l.sky) // (skylight: a hole's slot: vr_skyholes.cpp's)

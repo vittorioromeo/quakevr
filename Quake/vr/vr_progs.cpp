@@ -1,4 +1,5 @@
 #include "vr_save_context.hpp"
+#include "vr_shootlights.hpp"
 #include "vr_mapinstall.hpp"
 #include "vr_files.hpp"
 // vr_progs.cpp -- binds the Quake VR QuakeC entry points, globals and spawn parms.
@@ -1184,8 +1185,9 @@ extern "C" int VR_ReadSaveInfo(const char* text, const char* relname)
     unsigned int crc        = 0;
     char         build[128] = "?";
     sscanf(line, "// qvr_save %d progs %x build %127[^\r\n]", &format, &crc, build);
-    qvr::brushes::readSaveLines(text); // (made again after the load: restoreAfterLoad)
-    qvr::geomod::readSaveLines(text);  // (the carved world's boxes: set again after the brushes are back)
+    qvr::brushes::readSaveLines(text);     // (made again after the load: restoreAfterLoad)
+    qvr::geomod::readSaveLines(text);      // (the carved world's boxes: set again after the brushes are back)
+    qvr::shootlights::readSaveLines(text); // (the shot-out lamps: broken again after the load)
     if (const auto* view = localWorld.get())
         view->readVisuals(text);
     qvr::permanent::readSaveLines(text);  // (which edicts are the map's permanent entities: VR_OnLoadGame)
@@ -1639,6 +1641,7 @@ extern "C" void VR_OnLoadGame()
     rebindLoadedModels();
     qvr::brushes::restoreAfterLoad(); // (the saved game's brushes on their entities, their models by the names just bound)
     qvr::geomod::restoreAfterLoad(); // (the carved world: its boxes again, the world's collision without the promoted brushes)
+    qvr::shootlights::restoreAfterLoad(); // (the saved game's shot-out lamps broken again)
 
     qvr::walltorch::restoreAfterLoad(); // the map's wall torches the save lacks (made with vr_walltorch 0, now on)
     qvr::permanent::restoreAfterLoad(); // the map's permanent entities added since the save (vr_permanent.cpp)
