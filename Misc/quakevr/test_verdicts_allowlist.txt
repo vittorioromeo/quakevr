@@ -1,0 +1,42 @@
+# The *_test commands that end on no verdict line (Tools/qvr_checks test_verdicts): they show, place or play something
+# to look at or measure, with nothing to pass. A command that checks anything has a verdict instead
+# (testkit::Tally, vr_testkit.hpp). One a row: <command>  # why
+vid_test  # Ironwail's: switches to the menu's video mode
+vr_blood_test  # places blood decals to look at
+vr_bloodprints_test  # bloody soles, to walk and look
+vr_bullettime_tap_feedback_test  # plays the double tap's feedback
+vr_bullettime_trails_test  # bullet trails to look at
+vr_climb_mantle_grunt_test  # plays the grunt
+vr_crash_test  # crashes the game (the crash report's test)
+vr_decal_carve_test  # places a decal to look at
+vr_explosion_debris_test  # an explosion's debris to look at
+vr_flat_hit_test  # runs the commands it is given at the next hit taken (a script's helper)
+vr_foegrab_necksnap_test  # a snap by the held foe, to watch
+vr_foegrab_throw_grunt_test  # plays the grunt
+vr_foegrab_throw_test  # a throw to watch
+vr_foegrab_walk_test  # a held foe walked, to watch
+vr_gore_mist_test  # blood mist to look at
+vr_gore_sound_test  # plays the gore sounds
+vr_gore_stream_test  # a blood stream to look at
+vr_gore_test  # gore to look at
+vr_heavy_test  # the arms under a weight, to feel
+vr_impact_test  # an impact row's effect, to look at
+vr_inputlag_test  # measures (its line is the measure)
+vr_knockdown_test  # knocks the monster ahead down, to watch
+vr_light_test  # places a light
+vr_lootbeam_empty_test  # drops an empty weapon, to look at its beam
+vr_lootbeam_test  # drops loot, to look at the beams
+vr_message_test  # shows a message on the gadget
+vr_pain_test  # a pain knock, to feel
+vr_particle_test  # particles to look at
+vr_prop_press_test  # pushes a prop and prints what happened (a measure)
+vr_prop_strike_test  # strikes a prop and prints what happened (a measure)
+vr_ragdoll_arm_test  # pulls a ragdoll's arm, to watch
+vr_ragdoll_blast_test  # blasts a ragdoll, to watch
+vr_shock_self_test  # a shock on yourself, to look at
+vr_shock_test  # a shock on the monster ahead, to look at
+vr_smoulder_test  # a smouldering body to look at
+vr_stuck_test  # puts you into a wall, to try the way out
+vr_tips_test  # shows the tips
+vr_walltorch_tilt_test  # tilts the map's torches, to look at
+vr_weight_test  # the held weight's numbers (a measure)

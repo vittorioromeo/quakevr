@@ -8,6 +8,8 @@
 #   3. (--idle) a minute of real time on e1m1 with nothing saved: no notification, nothing looked at, no model read
 #      again (vr_model_watch_status). Real time (-RealTime) because the watch asks the disk every half second of real
 #      time: a fast run's minute of game time is a few seconds of it.
+# The export writes the repository's quakevr/progs and quakevr/data/weapons.txt: they are copied first and put back
+# however the test ends (a check tells when the export wrote them differently).
 # Prints PASS/FAIL per check and "blend_autoexport: N passed, M failed"; exits 1 on a failure.
 AGENT=$1
 source "$(dirname "$0")/qvrtest.sh"
@@ -20,6 +22,19 @@ T=$TREE/scratch/ba_autoexport
 M=${BA_MODEL:-v_shot}
 SRC=$TREE/Misc/quakevr/src_models/blend/$M
 fresh_copy() { mkdir -p "$T"; cp "$SRC"/* "$T/"; }
+SAVED=$T/saved
+mkdir -p "$SAVED/progs"
+cp -p "$TREE/quakevr/data/weapons.txt" "$SAVED/"
+cp -p "$TREE"/quakevr/progs/*"$M"* "$SAVED/progs/"
+[ "$M" = soldier ] && cp -p "$TREE"/quakevr/progs/vrgrunt* "$SAVED/progs/"
+put_back() {
+    cmp -s "$SAVED/weapons.txt" "$TREE/quakevr/data/weapons.txt" || cp -p "$SAVED/weapons.txt" "$TREE/quakevr/data/weapons.txt"
+    for f in "$SAVED"/progs/*; do
+        cmp -s "$f" "$TREE/quakevr/progs/$(basename "$f")" || cp -p "$f" "$TREE/quakevr/progs/$(basename "$f")"
+    done
+}
+trap put_back EXIT
+trap 'exit 130' INT TERM HUP
 has() { tr -d '\r\n' < "$2" | grep -qE "$1" && echo 1 || echo 0; } # (run.sh's -Filter wraps long lines)
 
 # 1. A failed check writes nothing.

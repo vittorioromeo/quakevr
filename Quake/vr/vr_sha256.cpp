@@ -1,6 +1,7 @@
 // vr_sha256.cpp -- SHA-256 (FIPS 180-4; vr_sha256.hpp).
 
 #include "vr_sha256.hpp"
+#include "vr_testkit.hpp"
 #include "sys.h"
 #include "console.h"
 #include "Zancle/Base/IntTypes.hpp"
@@ -582,7 +583,7 @@ void selfTest_f()
         Con_Printf("vr_sha256_test: no SHA extensions on this processor (the portable blocks)\n");
     }
 #endif
-    Con_Printf("vr_sha256_test: %d/%d vectors %s\n", passed, total, passed == total ? "match" : "FAILED");
+    testkit::verdict("vr_sha256_test", passed, total - passed);
 }
 
 } // namespace qvr::sha256

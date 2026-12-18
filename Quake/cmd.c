@@ -1167,7 +1167,15 @@ static qboolean Cmd_Dispatch (const char *text, cmd_source_t src, const char **r
 			else if (src == src_server && cmd->srctype != src_server)
 				continue;	//src_server may only execute server commands (such commands must be safe to parse within the context of a network message, so no disconnect/connect/playdemo/etc)
 			else if (cmd->function)
+			// QVR BEGIN: a *_test command's verdict also under its own name (vr/vr_testverdict.cpp)
+			{
+				if (src == src_command)
+					VR_TestCommandBegin (cmd->name);
 				cmd->function ();
+				if (src == src_command)
+					VR_TestCommandEnd ();
+			}
+			// QVR END
 			else
 				Con_Printf ("gamecode not running, cannot \"%s\"\n", Cmd_Argv(0));
 			return true;
@@ -1193,6 +1201,8 @@ static qboolean Cmd_Dispatch (const char *text, cmd_source_t src, const char **r
 	}
 
 // check cvars
+	if (Cmd_Argc () > 1 && Q_atof (Cmd_Argv (1)) != 0.f) // QVR: a *_test cvar starts the game's test (vr/vr_testverdict.cpp)
+		VR_TestCvarSet (Cmd_Argv (0)); // QVR
 	if (!Cvar_Command ())
 	{
 		// QVR BEGIN: a stale config line (vr_cvars.cpp retiredCvars)

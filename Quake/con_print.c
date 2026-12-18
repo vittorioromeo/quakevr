@@ -70,6 +70,7 @@ static void Con_Emit (const char *msg, qboolean safe)
 	local = Host_LocalClient ();
 	if (local)
 		local->print (msg, safe);
+	VR_TestVerdictPrint (msg); // QVR: a test's verdict also under its command's name (vr/vr_testverdict.cpp)
 }
 
 void Con_Printf (const char *fmt, ...)

@@ -1,7 +1,10 @@
-"""tests_for.py [--tree DIR] [--top N] [--why] [file ...] -- the targeted tests for these changed files.
+"""tests_for.py [--tree DIR] [--max N] [--all] [--top N] [--why] [file ...] -- the targeted tests for these changed files.
 
 With no files: the files this branch changed against origin/next, plus uncommitted ones. For each file it prints a
-fixed rule (tables, headers, generated files) or the best few tests, each with the command that runs it:
+fixed rule (tables, headers, generated files), then one list of the tests closest to all of them, at most --max (15),
+each with the command that runs it, the changed file it is for and its last run's time when the kit knows it
+(run_baseline.py's case_times.tsv). A change to a core file maps to half the suite: the list takes every file's best
+test first, then its second, ...; --all prints each file's whole list (its best --top, 6). The tests are:
   - a Misc/quakevr *_test.sh/.py/.ps1 script (with its sibling *_check.py),
   - an mp_test.py scenario (`--only mp_x`),
   - a numbered in-engine test (Quake/game/test_numbers.txt: `vr_embed_test N`, ...) by the scripts that run its numbers,
@@ -15,12 +18,14 @@ import collections, math, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TREE = os.path.normpath(os.path.join(HERE, "..", ".."))
-TOP, WHY, files = 6, False, []
+TOP, MAX, ALL, WHY, files = 6, 15, False, False, []
 args = sys.argv[1:]
 while args:
     a = args.pop(0)
     if a == "--tree": TREE = args.pop(0)
     elif a == "--top": TOP = int(args.pop(0))
+    elif a == "--max": MAX = int(args.pop(0))
+    elif a == "--all": ALL = True
     elif a == "--why": WHY = True
     elif a in ("-h", "--help"): print(__doc__); sys.exit(0)
     else: files.append(a)
@@ -127,8 +132,9 @@ for i, m in enumerate(defs):
     if name in suite or name + "_listen" in suite:
         end = defs[i + 1].start() if i + 1 < len(defs) else len(mp)
         tests["mp " + name] = (mp[m.start():end], "python Misc/quakevr/mp/mp_test.py suite --only " + name)
+aids = set(re.findall(r"^(\w+)\s+#", read(MQ + "/test_verdicts_allowlist.txt"), re.M))  # (they show something: no checks)
 for c, owners in cmd_owner.items():
-    if c.endswith("_test") or c.endswith("_selftest"):
+    if (c.endswith("_test") or c.endswith("_selftest")) and c not in aids:
         tests["engine " + c] = (c + " " + " ".join(owners), "the command %s (in %s)" % (c, ", ".join(sorted(owners))))
 
 # Numbered in-engine tests: each test file of test_numbers.txt, its cvar and numbers, run by the scripts that set
@@ -200,11 +206,43 @@ def rank(rel):
     return toks, scores[:TOP]
 
 
+# The cases' last times, if this machine's kit has them: a script's, a scenario's, a command's seconds.
+def load_times():
+    kit = os.environ.get("QVR_KIT", os.path.join(TREE, "..", "..", "qvr-kit"))
+    out = {}
+    for line in read(os.path.join(kit, "scratch", "refactor", "case_times.tsv")).splitlines():
+        w = line.split("\t")
+        if len(w) > 6 and w[5].isdigit() and not line.startswith("#"):
+            out.setdefault(w[1], int(w[5]))
+            for script in re.findall(r"([\w-]+_test\.(?:sh|py|ps1))", w[6]):
+                out.setdefault(script, int(w[5]))
+    return out
+
+
+TIMES = load_times()
+
+
+def seconds_of(name):
+    """A test's last time: a script's own (its case in the baseline: <x>_test.sh is "x"), an mp scenario's, a command's."""
+    if name.startswith("numbered "):
+        return None  # (its numbers: many cases)
+    base = os.path.basename(name.split(" ")[-1])
+    return next((TIMES[k] for k in (base, re.sub(r"_test\.(sh|py|ps1)$", "", base), re.sub(r"^vr_|_test$", "", base))
+                 if k in TIMES), None)
+
+
+def line_of(sc, n, sh, of=""):
+    s = seconds_of(n)
+    return "    %5.1f  %s%s%s%s" % (sc, tests[n][1], "   ~%d s" % s if s is not None else "", of,
+                                   "   [%s]" % ", ".join(sh) if WHY else "")
+
+
 if not files:
     git = lambda *a: subprocess.run(["git", "-C", TREE] + list(a), capture_output=True, text=True).stdout.split()
     files = sorted(set(git("diff", "--name-only", "origin/next...HEAD") + git("diff", "--name-only", "HEAD")))
     if not files:
         print("tests_for: no changed files (against origin/next); pass files")
+picks = []  # (a changed file, its best tests)
 for f in files:
     rel = rel_of(os.path.abspath(f) if os.path.exists(f) and os.path.isabs(f) else f)
     if rel in RULES:
@@ -217,8 +255,27 @@ for f in files:
             print("%s\n    (not source: no mapping; a smoke run if the game reads it)" % rel)
         continue
     toks, best = rank(rel)
+    if best and not ALL:
+        picks.append((rel, best))
+        continue
     print("%s  (%d names)" % (rel, len(toks)))
     if not best:
         print("    no test names its commands, cvars or functions: a smoke run (map e1m1), and a test of your own")
     for sc, n, sh in best:
-        print("    %5.1f  %s" % (sc, tests[n][1]) + ("   [%s]" % ", ".join(sh) if WHY else ""))
+        print(line_of(sc, n, sh))
+if picks:
+    # Every file's best test first (the closest file's first), then every file's second, ...: a test once.
+    short, seen = [], set()
+    for k in range(TOP):
+        for (sc, n, sh), rel in sorted(((best[k], rel) for rel, best in picks if len(best) > k), reverse=True):
+            if n not in seen:
+                seen.add(n)
+                short.append((sc, n, sh, rel))
+    left = len(short) - MAX
+    short = short[:MAX]
+    known_s = [s for s in (seconds_of(n) for _, n, _, _ in short) if s is not None]
+    print("%d changed files with tests: the %d closest%s" % (
+        len(picks), len(short), " (%d more with --all)" % left if left > 0 else ""))
+    for sc, n, sh, rel in short:
+        print(line_of(sc, n, sh, "   <- " + os.path.basename(rel)))
+    print("their last times: %d s one after another (%d of %d known)" % (sum(known_s), len(known_s), len(short)))

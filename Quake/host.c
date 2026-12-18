@@ -1369,6 +1369,7 @@ void _Host_Frame (double time)
 		VR_TracyAbort();
 		if (Host_LocalClient ()) // QVR: restore the primary seat after a longjmp
 			Host_LocalClient ()->selectSeat (0);
+		VR_TestCommandsReset (false); // QVR: ... and the test commands' (vr/vr_testverdict.cpp)
 		cbuf_executing = 0; // QVR: a Host_Error out of a command left Cbuf_Execute's depth up (cmd.c)
 	// QVR END
 		return;			// something bad happened, or the server disconnected
