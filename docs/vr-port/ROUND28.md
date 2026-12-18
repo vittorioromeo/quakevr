@@ -13403,7 +13403,10 @@ off after every level transition", and "perhaps detect if OBS is open and prompt
   lying", "drips", "bloodstreams" are always-on phases now; vr_bench keeps each phase's per-frame times and writes
   `cpu_phase_pct_ms` (p50, p99, max of each phase that ran). `vr_particle_census` (Debug > Reports: "Particle Census"):
   the live particles by cell and state (flat, on a liquid, still, emissive, bubbles, 10 s more), the last frame's lit.
-- **Not done**: the particle sim and the lightmap pass (no per-kind growth here: 2.5-4.7k particles, 2.9k of them
-  sparks, nothing lying still; the serial pass after the step is half the sim). A first try memoizing the armed
-  humanoids' meshes per bloodstream was dropped: drawnpose::armedMesh memoizes them already. Left: the liquid and trace
-  asks of the carved, flooded world (geomodwater::contents, carved traces), the common cause in his trace.
+- A first try memoizing the armed humanoids' meshes per bloodstream was dropped: drawnpose::armedMesh memoizes them
+  already. His trace predates carvedidx (box trees over carved pieces) and box3dpre, both shipped since: likely why its
+  growth did not reproduce on next.
+- **Open**: (1) the particle sim's growth (0.12 -> 0.33 ms in his trace; here no per-kind growth: 2.5-4.7k particles,
+  2.9k of them sparks, nothing lying still; the serial pass after the step is half the sim); (2) the lightmap pass's
+  (0.10 -> 0.21); (3) the carved, flooded world's liquid and trace asks (geomodwater::contents, carved traces 1.3 -> 3.4
+  us each over this reproduction's carving), the common cause in his trace: to measure again with a new trace on next.
