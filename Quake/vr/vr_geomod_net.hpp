@@ -39,6 +39,8 @@ public:
     // carvefast6: a crater's cut whose pieces were merged with it (blastcarve's settled cut): one record, one replay.
     void cutMerge(const deform::Carve& s, const za::Vector<deform::FacetPlane>& facets);
     void merge(const glm::dvec3& lo, const glm::dvec3& hi);
+    // floodsync: world pieces made by no edit of the carved world (the obsidian a flood sets): sent as they are.
+    void pieces();
 
 private:
     brushes::Journal j;

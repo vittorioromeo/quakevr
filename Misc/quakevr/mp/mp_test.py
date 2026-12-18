@@ -7976,6 +7976,46 @@ def geomodwater_stats(inst):
     return fields(line)
 
 
+def geomodwater_cells(inst):
+    """`vr_geomod_water cells` on `inst` -> {(x, y, z): "kind level what"} of its flooded cells (8 units each)."""
+    since = inst.mark()
+    inst.cmd("vr_geomod_water cells")
+    inst.wait(r"geomodwater_cells: end", 30, since, "%s's flooded cells" % inst.name)
+    out = {}
+    for l in inst.lines[since:]:
+        m = re.search(r"geomodwater_cells: (-?\d+) (-?\d+) (-?\d+)\.\.(-?\d+) (kind .*)", l)
+        if m:
+            for x in range(int(m.group(3)), int(m.group(4)) + 1):
+                out[x, int(m.group(2)), int(m.group(1))] = m.group(5).strip()
+    return out
+
+
+def geomodwater_differ(s, host, inst):
+    """Notes the cells `inst`'s floods and the host's differ in (the first 12)."""
+    want, got = geomodwater_cells(host), geomodwater_cells(inst)
+    # (the cells one of them has and the other not first: a level off in all of them follows from those)
+    off = sorted((k for k in set(want) | set(got) if want.get(k) != got.get(k)), key=lambda k: (k in want and k in got, k))
+    s.note("%s's floods against the host's: %d cells differ; %s" % (inst.name, len(off), "; ".join(
+        "(%d %d %d) host %s, %s %s" % (k + (want.get(k, "dry"), inst.name, got.get(k, "dry"))) for k in off[:12])))
+
+
+def geomodwater_same(s, host, inst, when):
+    """`inst`'s floods against the host's once both have settled (the same cells: their hash) -> the host's fields."""
+    want, got = {}, {}
+    for _ in range(60):  # (a definite end: 60 reads)
+        want, got = geomodwater_stats(host), geomodwater_stats(inst)
+        if got.get("hash") == want.get("hash") and got.get("rising") == "0" and want.get("rising") == "0":
+            break
+        time.sleep(0.25)
+    s.note("%s: host %s; %s %s" % (when, want, inst.name, got))
+    if got.get("hash") != want.get("hash"):
+        geomodwater_differ(s, host, inst)
+    s.check("%s: %s's floods are the host's (the same cells: their hash), from his replica" % (when, inst.name),
+            got.get("side") == "replica" and got.get("hash") == want.get("hash") and
+            got.get("cells") == want.get("cells") and int(want.get("cells", 0)) > 0, "host %s, %s %s" % (want, inst.name, got))
+    return want
+
+
 def geomodwater(s):
     """geomodwater (2026-12-10, 'When a carve breaks into water, the crater space connected to it below the water's
     surface fills with water'): a listen host A blasts a wall under e1m1's water (vr_geomodwater_test blast, settle:
@@ -8048,17 +8088,7 @@ def geomodflood(s):
     a.cmd("god; notarget; vr_geomod 1")
 
     def same(inst, n):
-        want, got = {}, {}
-        for _ in range(60):  # (a definite end: 60 reads)
-            want, got = geomodwater_stats(a), geomodwater_stats(inst)
-            if got.get("hash") == want.get("hash") and got.get("rising") == "0" and want.get("rising") == "0":
-                break
-            time.sleep(0.25)
-        s.note("%d craters: host %s; %s %s" % (n, want, inst.name, got))
-        s.check("%d craters: %s's floods are the host's (the same cells: their hash), from his replica" % (n, inst.name),
-                got.get("side") == "replica" and got.get("hash") == want.get("hash") and
-                got.get("cells") == want.get("cells") and int(want.get("cells", 0)) > 0, "host %s, %s %s" % (want, inst.name, got))
-        return want
+        return geomodwater_same(s, a, inst, "%d craters" % n)
 
     cells = []
     for i, at in enumerate(GEOMODFLOOD_CRATERS):
@@ -8074,6 +8104,33 @@ def geomodflood(s):
     c.cmd(s.connect_cmd(c))
     c.wait(r"mp_event: .*joined map=vrtesthall", 120, what="C joined vrtesthall")
     same(c, len(GEOMODFLOOD_CRATERS))
+
+
+def geomodobsidian(s):
+    """geomodobsidian (floodsync, 2026-12-18): a listen host A blasts start's wall between the water and the lava
+    (geomodwater_test.sh's fluidreact scene): the server sets obsidian where they meet (runtime brushes of the world's
+    group). Remote B, who replays the carves, has those pieces too (his carved world's hash the host's) and the same
+    floods, each liquid in its own room; after a second blast into the plug as well, and for a late joiner C."""
+    srv, a, b, ea, eb = join(s, listen=True, level="start")
+    a.cmd("god; notarget; vr_geomod 1")
+
+    def same(inst, when):
+        want, got = geomod_synced(s, a, [inst])
+        s.check("%s: %s's carved world is the host's, the obsidian in it" % (when, inst.name),
+                got[0].get("hash") == want.get("hash") and int(want.get("boxes", 0)) > 0, "host %s, %s %s" % (want, inst.name, got[0]))
+        geomodwater_same(s, a, inst, when)
+
+    for when, cmd, name in (("the wall blasted", "look 29.394 129.161 818 857 -10", "look"),
+                            ("the plug blasted", "carve 704 997 -126 1 0 0", "carve")):
+        ok, line = geomod_verdict(s, a, "vr_geomodwater_test %s" % cmd, "geomodwater_%s" % name)
+        s.check("%s: carved" % when, ok, line)
+        ok, line = geomod_verdict(s, a, "vr_geomodwater_test react", "geomodwater_react")
+        s.check("%s: obsidian set where the water meets the lava" % when, ok, line)
+        same(b, when)
+    c = s.client("C").start()
+    c.cmd(s.connect_cmd(c))
+    c.wait(r"mp_event: .*joined map=start", 120, what="C joined start")
+    same(c, "a late joiner")
 
 
 GEOMOD_WALK_CORR_MOST = 4.0  # mp_geomod: B's prediction corrections walking through the hole at most, units
@@ -15232,6 +15289,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             geomodwater(s)
         elif test == "mp_geomodflood":
             geomodflood(s)
+        elif test == "mp_geomodobsidian":
+            geomodobsidian(s)
         elif test == "mp_geomodents":
             geomodents(s)
         elif test == "mp_geomodjoin":
@@ -15392,6 +15451,7 @@ SUITE = [
     ("mp_geomodwater", ()),
     ("mp_telecarve", ()),
     ("mp_geomodflood", ()),
+    ("mp_geomodobsidian", ()),
     ("mp_geomodents", ()),
     ("mp_geomodjoin", ()),
     ("mp_drill", ()),
@@ -15440,7 +15500,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["flatparry", "seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "hoses", "hoses_poison", "retransmit", "version", "portal_turn", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "cutmode", "cutmode_vr", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "telecarve", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodskyhole", "grassfire", "mossfire", "slide_grass"])
+    ap.add_argument("test", choices=["flatparry", "seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "hoses", "hoses_poison", "retransmit", "version", "portal_turn", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "cutmode", "cutmode_vr", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "telecarve", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodobsidian", "geomodskyhole", "grassfire", "mossfire", "slide_grass"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")

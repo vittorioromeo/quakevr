@@ -32,6 +32,7 @@
 #include "gl_model.h"
 #include "strl_fn.h"
 #include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_blastcarve.hpp"
 #include "vr_geomod.hpp"
@@ -1433,9 +1434,11 @@ QVR_DEBUG_CMD void test_f()
             return;
         }
         int wetOver = 0, wetUnder = 0, dryUnder = 0, open = 0;
+        // (floodsync: down to 40 under the lip, wherever the pool ran out to)
+        const double lowest = za::min(-64.0, za::floor((s.lip - 40.0 - ts.hit.z) / 4.0) * 4.0);
         for (double d = 0.0; d <= ts.behind; d += 4.0)
         {
-            for (double z = -64.0; z <= 22.0; z += 4.0)
+            for (double z = lowest; z <= 22.0; z += 4.0)
             {
                 const glm::dvec3 q = ts.hit - ts.normal * (d + 2.0) + glm::dvec3{0.0, 0.0, z};
                 if (q.z >= ts.level - 2.0 || compiled(q) != CONTENTS_SOLID || now(q) == CONTENTS_SOLID)

@@ -2979,6 +2979,9 @@ float VR_EH_Blow (float xWid, float xSpeed, float xOff, float xSwing, float t)
 	// if(vr_et_s == 0)
 	if (G->vr_et_s == 0.0f)
 	{
+		// testfails3: standing: a case's thrust may push vrtesthall's POSITION button with its blade, and Seated raises
+		// the hands 43 cm over the places below (test 28's axes went over the bodies).
+		bi::cvar_set (Str::engine ("vr_bodycal_seated"), qstr::n0);
 		// setorigin(self, vr_eh_home); // (where every case starts; the last's body may have punched you off it)
 		bi::setorigin (G->self, G->vr_eh_home);
 		// self.velocity = '0 0 0';

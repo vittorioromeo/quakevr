@@ -450,6 +450,23 @@ void Recorder::merge(const glm::dvec3& lo, const glm::dvec3& hi)
     commit(static_cast<Op&&>(op));
 }
 
+void Recorder::pieces()
+{
+    if (!on)
+    {
+        return;
+    }
+    Op op;
+    op.kind = Kind::Merge; // (its region unused: taken as they are, nothing replayed)
+    op.asIs = true;
+    keep(op, j);
+    if (op.made.empty() && op.removed.empty())
+    {
+        return;
+    }
+    commit(static_cast<Op&&>(op));
+}
+
 void noteRubble(const char* texture, const glm::vec3& at, const glm::vec3& normal, float radius, za::U32 seed, bool drill)
 {
     if (!recordsHere() || lastCut >= server.history.size())

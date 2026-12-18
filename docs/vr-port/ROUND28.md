@@ -14794,3 +14794,112 @@ with no solid behind them (a Box3D wall), differences under 2 units.
 - **The crash at the quit with a crater under way:** the blasts waiting (`blastcarve`'s state, a file's static) were torn
   down at exit, in no set order with the brushes' registry and the pool. `blastcarve::shutdown()` lets them go first in
   VR_ServerShutdown. Twenty quits 1 to 20 frames after a blast: next 5 crashed (exits 0xC0000005 and 0xC0000374), this 0.
+
+### testfails3 (2026-12-18): stabs that stay in; what embed_blood's axes were
+
+**A sword thrust that lands stays in (a game fault, fixed).** Straight sword thrusts at a standing grunt (36: 4.5, 6 and
+8 m/s, from the front and 25 degrees to either side, ending 2 to 25 cm past his front; mock headset) landed 27 blows and
+3 stayed in. A blow lands with the tip up to 3 units off the body, and he is pushed back at about the hand's own speed,
+so the blade never came within vr_embed_touch (1.8 cm) of him. A loose bayonet had 6 cm more for that (vrblade); a hand
+weapon's point has it now too (vr_axestick.cpp stickHeld): 19 and 20 of the 36 stay in (two builds), the same 27 land. It only decides whether
+the blade stays in: hit, damage and parry are settled before it is asked. 21 thrusts beside him or stopping 10 to 25 cm
+short still miss; of 175 sword slashes none lodges, before or after. The test's case 10 went on and off since at least
+11-26; no commit made it so.
+
+**embed_blood's axes (the test's fault, fixed).** `vr_embed_test 28`'s case 2 thrust ended in vrtesthall's POSITION button
+and pressed it (by the blade or the hand, not traced): "Position: Seated" raised the player and his hands 43 cm, and every later axe went over its
+body or struck with its handle's end. The tests' blows stand the player up first now. With the hand where it was sent, the
+axe stays in the dummy and the grunt. 64 axe swings from fuller arcs (hand 0.6 and 0.7 m from the shoulder) never read as
+the handle. Any test near that button can be left Seated by it, the batch's next ones too. The pull at the blade was half
+as fast as a living body's tug asks (0.40 of 0.80 m/s); it takes 0.8 s now, not 1.6. embed_blood
+16/0 (7/9 before).
+
+**Left in it**: case 6, an axe swung down on a lying corpse: the head passes 1.4 to 2.8 units off it at about 7 m/s and no
+blow registers. Case 9's "pulled out: back in the hand" still fails now and then (2 of 3 runs on the merged build).
+
+**Followed, not finished**
+- ragdoll_stagger's grunt and raggrab's armed knight (a regression, b528610a11, 12-13): that commit took the friction off
+  every living ragdoll's held weapon against its own body, meant for a shouldered gun being aimed. With it off only while
+  aiming, the knight keeps his stance to his shove (3 of 3, 22 of 25 degrees) and the grunt's off hand lands 2.4 units
+  from its grip, not 9.5. Not in: ragfire's tests (agrunt 258 and the aims) were not run on it.
+- ragdoll_stagger's enforcer (7 units): passes with vr_knockdown_gun_self_weight 0 (1.9). It passed on 776fc42e74 (12-04)
+  and failed on 47a6e48564 (12-13); the setting came with 0d35a681d6 (12-07), not built.
+- quothpose: the left hand moved after 7e621f9cf7 (12-14 03:11; ddfec80d6e likely), the right one 3 units between
+  8d1631a2fd (11-29) and 776fc42e74 (12-04). In between his promoted keys (985374ebe6, 5d700748ec) and the rig base
+  (0ee0168e4d). Which of them: not built.
+- flatladder: 20 of 20 runs 7/0, 10 alone and 10 beside others. A flake of a busy batch.
+- vr_embed_test 71, flat: 16/0 in every run here; its 12/2 did not come back.
+- vr_embed_test 7 and 24 fail 9 or 10 and 1 lines run alone in VR, the same without these changes: not looked into.
+- vr_embed_test 34: 13/2 (the hand on the held gib), the same on origin/next 57f8ed575d: not looked into.
+- agrunt 78, flash_grab, gles_render_test: not started.
+
+## drypockets: no dry pockets beside a flood (branch agent/drypockets, 2026-12-18)
+
+"testfails2" found small pockets dry well under a flood's surface. Two causes, one of them among the three suspects:
+
+- **A carved point no longer took the water of the cell beside it** (8af474a79a, 12-17, a speed-up; not a suspect). Where a
+  crater's wall cuts an 8 unit cell whose middle is rock, the cell itself is not flooded: `geomodwater::contents` asks its
+  six neighbours. That commit asked them for solid points only, but `VR_GeomodPointContents` (the server's and the client's
+  contents in a carve) hands a carved point over as empty. So every crater wall had dry pockets, up to about half a cell
+  deep. Empty points ask again; the map's own air beside a flood stays air (its compiled contents are looked at last).
+- **The part-carved cells along a pool ("slivers") stayed dry once the pool went down** (d8511bd96c, fluidprop). They flood
+  only while the carved cells beside them have the pool's source, and that was still the map's level. A finite pool that
+  fills a crater ends lower (the hall's -8.0 -> -8.3, vrgeomodwater's trough -16 -> -17), a source of its own, so all of them
+  counted as held back. A sliver goes by its pool's cell as it is now (`sourceNow`); a drained one floods nothing. The same
+  for the lids: none is made over a pool that went down (its own cells draw its surface; from the code, no picture of it).
+- The other two suspects (61b05fecda, d9872f40c1) have no part in it. No wall, cap or stale index either.
+- **What a player gets**: real contents, not only the test's count: what asks for a point's liquid there (the wade and swim
+  checks, floating things, splashes, blood) was told air. Not seen in the picture: the surface is cut from the crater itself,
+  and the hall's first crater looks the same before and after, from over it and from the rim.
+- **Dry points**, hall's eight craters in a row: 24 34 73 93 127 139 141 151 before, 0 at each after.
+- **Cost** (ThinLTO, alone on the machine, old new new old): 1500 frames in the hall's flooded craters 1.059 and 1.030 ms old,
+  1.044 and 1.027 new; the main thread's steps a carve and the solve (14 to 15 ms the hall's slowest) the same.
+- **The 0.5 ms check, alone on the machine**: 0.25 to 0.48 ms a carve with the hall's 22,000 cells (under it), 0.55 to 0.86
+  with e1m1's 37,000 (over it). Four fifths of it is `apply` (the new cells taken over, 0.41 to 0.68 ms), the rest the
+  models (0.08) and the mesh's swap (0.05). One hall carve of the old build took 3.0 ms in `gather`, once. Not changed here.
+- **Left, each with its own cause, none looked into**: lightcheck (it finds no vertex to compare: "compared=0"), lipcheck
+  (the finite pool settles at -296.0, the test wants a flood held at the lip), and mp_geomodflood's host with one cell fewer
+  than its clients (22049 against 22050 at the first crater, the same both before and after the second fix).
+
+## floodsync: a client's floods are the host's again (branch agent/floodsync, 2026-12-18)
+
+"drypockets" left mp_geomodflood's host one flooded cell short of its clients. The carves, their order and the float
+compares are the same on both sides: three things only one side had were not.
+
+- **The one cell: a ladder.** (67 -15 -15), in vrtesthall's pool, 300 units from any crater, dry on the host alone. The
+  floods stop at every solid runtime brush, and a ladder's rails, rungs and brackets are such brushes, made by the server
+  only: a bracket 2 units thick lies over that 8 unit cell's middle. Ladder pieces stop no liquid now
+  (`ladders::isLadderPiece`, `stopsLiquid`): the host floods that cell too.
+- **A whole pool: obsidian.** Where water meets lava the server sets obsidian (world pieces), but outside a
+  `geomodnet::Recorder`: no remote client was told, and as world pieces they are not sent as entities to one that replays
+  the carves. On start's wall between the two rooms the client had no plug (not seen, not solid to his prediction) and his
+  water ran out through the hole: 25,612 flooded cells against the host's 11. Recorded now, sent as they are
+  (`Recorder::pieces`); a late joiner gets them with the history.
+- **A whole pool, by timing.** With the plug sent, the second blast still left the client's old flood. Floods are worked
+  out on the job pool; the check that skips a needless working out compares a hash of the brushes near the floods, taken
+  when a job is applied, not when it read the world. Brushes that came in between were in the hash and not in the flood,
+  and it was never worked out again. Now it is, once, if a brush changed during the job (`brushesMoved`). From the code a
+  host could meet it too (a brush placed during a job); seen on a client only.
+- **Order and late joiners**: a late joiner, who gets everything at once, has the host's floods in both tests. Craters in
+  another order cannot happen online (the records are replayed in the host's order).
+- **Not changed**: a Toolgun brush. Remote clients neither see nor collide with standalone runtime brushes (TOOLGUN.md, a
+  known limit), so a wall built in a flood's way holds the water on the host only. Not tested.
+
+**geomodwater_test's two failures:**
+
+- **lightcheck: the test, and a fault in the game behind it.** It looked for the map's pool at the flood's height; a finite
+  pool that filled a crater stands lower, so nothing was compared. It goes by the pool's height in the map now. That showed
+  a straight step of light along the old rim: a lowered pool's surface is a flood's, and it kept the shadow of the wall
+  that is gone (the compiled rims were worked out for undrained faces only). It is lit as the pool's own face now, its
+  shadow dropped where the wall went. The largest step between two faces in the hall: 31 of 255 before, 0.8 now.
+- **lipcheck: a wrong number from the game.** The pool does run down (e1m1: 26,553 cells, all but 3,390 of them into the
+  lower room), but a spill's level was the map's (-296). It is where the pool stands beside the breach now, or the lip's
+  height if it emptied there (-392 here). The check also samples down to 40 under that lip: nothing over it is wet,
+  but in this crater no open point lies under it either, so "almost all under the lip filled" proves nothing there.
+
+**Tests**: new `mp_geomodobsidian` (start's wall, then its plug, then a late joiner): 6 of its 16 checks failed with no
+obsidian sent, 1 with the stale flood, 16/0 now. mp_geomodflood: every flood the host's (its 2 to 6 failures left are the
+0.5 ms main thread check, as geomodwater_test's). mp_geomodwater 10/0, mp_geomodjoin 21/0, mp_telecarve 14/0,
+fluidflow 2/0, fluidprop 8/0, telecarve 9/0, geomodsave 37/0, vrdestruct 54/0, geomodx 26/0. mp_geomod: once stopped at
+its own step "B never put at" (the carved worlds already checked equal), 40/0 the next run.
+`vr_geomod_water cells` lists the flooded cells; the online tests print the first cells that differ.

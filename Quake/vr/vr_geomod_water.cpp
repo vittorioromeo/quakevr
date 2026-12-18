@@ -41,6 +41,7 @@
 #include "vr_geomod.hpp"
 #include "vr_hull.hpp"
 #include "vr_jobs.hpp"
+#include "vr_ladders.hpp"
 #include "vr_mem.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace_common.hpp"
@@ -116,6 +117,8 @@ struct Spill
 {
     za::U16    source = 0;
     glm::dvec3 at{0.0}, dir{0.0};
+    glm::ivec3 breach{0};   // the carved cell its liquid was met at
+    double     level = 0.0; // (floodsync) where that liquid stands once it has run out (the end of solve)
 };
 
 // A working out on the job pool: the carved world's state it reads, taken on the main thread (gather), and what it
@@ -168,22 +171,25 @@ struct Job
 
 struct State : Scene
 {
-    const qmodel_t*                             world              = nullptr;
-    unsigned                                    version            = 0;
-    za::U32                                     serial             = 0;
-    za::U32                                     injectSerial       = 0;
-    za::U32                                     solvedInjectSerial = 0;
-    int                                         boxes              = 0;
-    za::Vector<glm::dvec3>                      solvedBoxes;        // boxes accounted for by the current flood state
-    za::U64                                     floodBrushHash = 0; // hash of solid brushes overlapping existing floods
-    za::Vector<Injection>                       injections;
-    za::Vector<SavedInjection>                  pendingSavedInjections;
-    bool                                        hasPendingSavedInjections = false;
-    ankerl::unordered_dense::map<za::U64, Cell> cells;
-    ankerl::unordered_dense::set<za::U64>       promotedPool;
-    glm::dvec3                                  promoLo{1e30}, promoHi{-1e30};
-    glm::dvec3                                  lo{0.0}, hi{0.0}; // the flooded cells' bounds
-    ankerl::unordered_dense::map<int, PieceBounds> pieceBounds;   // a world piece's bounds by its id (its revision's)
+    const qmodel_t*        world              = nullptr;
+    unsigned               version            = 0;
+    za::U32                serial             = 0;
+    za::U32                injectSerial       = 0;
+    za::U32                solvedInjectSerial = 0;
+    int                    boxes              = 0;
+    za::Vector<glm::dvec3> solvedBoxes;        // boxes accounted for by the current flood state
+    za::U64                floodBrushHash = 0; // hash of solid brushes overlapping existing floods
+    // (floodsync) Whether the brushes changed while the floods were worked out: the hash, taken as they are applied,
+    // has brushes in it those floods never met (worked out again then, whatever it says).
+    bool                                           brushesMoved = false;
+    za::Vector<Injection>                          injections;
+    za::Vector<SavedInjection>                     pendingSavedInjections;
+    bool                                           hasPendingSavedInjections = false;
+    ankerl::unordered_dense::map<za::U64, Cell>    cells;
+    ankerl::unordered_dense::set<za::U64>          promotedPool;
+    glm::dvec3                                     promoLo{1e30}, promoHi{-1e30};
+    glm::dvec3                                     lo{0.0}, hi{0.0}; // the flooded cells' bounds
+    ankerl::unordered_dense::map<int, PieceBounds> pieceBounds; // a world piece's bounds by its id (its revision's)
     bool                                           settle = false;
     Stats                                          st;
     ankerl::unordered_dense::map<int, za::UniquePtr<Piece>> promo; // a promoted brush's planes and bounds (by its index)
@@ -225,6 +231,7 @@ void reset()
     state.solvedInjectSerial = 0;
     state.solvedBoxes.clear();
     state.floodBrushHash = 0;
+    state.brushesMoved   = false;
     state.sources.clear();
     state.rises.clear();
     state.surfaces.clear();
@@ -384,15 +391,22 @@ void bucketAll(Pieces& out)
     }
 }
 
+// Whether a runtime brush stops a liquid: the world's pieces and the standalone solid ones (the Toolgun's Brush tool's,
+// obsidian). Not a ghost (a func_illusionary's piece, never solid: a flood goes through it, as everything else does),
+// nor a ladder's rails and rungs (floodsync: a bracket 2 units thick over a cell's middle kept that whole cell dry in
+// vrtesthall's pool, on the host alone: a remote client has no ladder brushes, so its flood had a cell more).
+[[nodiscard]] bool stopsLiquid(const brushes::Brush& b)
+{
+    return b.kind == brushes::Kind::Solid && !geomod::isGhostPiece(b.group) && !ladders::isLadderPiece(b.group);
+}
+
 void gatherPieces(Pieces& out)
 {
     ankerl::unordered_dense::map<int, PieceBounds> keep;
     out.slack = seamSlack;
     brushes::forEach([&](const brushes::Brush& b)
     {
-        // (a ghost: a func_illusionary's piece, never solid -- a flood goes through it, as everything else does)
-        // Include standalone solid runtime brushes (Toolgun Brush tool & obsidian crusts) so they block liquids too.
-        if (geomod::isGhostPiece(b.group) || b.kind != brushes::Kind::Solid)
+        if (!stopsLiquid(b))
         {
             return;
         }
@@ -1249,6 +1263,7 @@ void solve(Job& j)
         za::U64    key = 0;
         glm::ivec3 c{0};
         int        source = 0;
+        za::U64    beside = 0; // (drypockets) a sliver's or a lid's: the liquid's cell it was met at
     };
     za::Vector<Seed> seeds, lids; // (lids: carved cells on a liquid's top, its surface their floor: geomodwater3)
     za::Vector<Seed> slivers; // (geoflood: cells along a liquid under its surface, carved in part, their middle rock)
@@ -1358,13 +1373,14 @@ void solve(Job& j)
                                 ++j.over;
                                 if (!sliver && n == 5 && z * cell <= level + below)
                                 {
-                                    lids.pushBack(Seed{key, glm::ivec3{x, y, z}, src}); // (the liquid under it, its top)
+                                    // (the liquid under it, its top)
+                                    lids.pushBack(Seed{key, glm::ivec3{x, y, z}, src, keyOf(d.x, d.y, d.z)});
                                 }
                                 continue;
                             }
                             if (sliver)
                             {
-                                slivers.pushBack(Seed{key, glm::ivec3{x, y, z}, src});
+                                slivers.pushBack(Seed{key, glm::ivec3{x, y, z}, src, keyOf(d.x, d.y, d.z)});
                                 break;
                             }
                             tested[key] = 4;
@@ -1470,7 +1486,7 @@ void solve(Job& j)
         const int src = s.source;
         if (lip < level - 0.01)
         {
-            j.spills.pushBack(Spill{static_cast<za::U16>(src), lipAt, lipDir});
+            j.spills.pushBack(Spill{static_cast<za::U16>(src), lipAt, lipDir, s.c, level});
         }
         addFlow(j, world, exits, s.c, src);
         CarvedGroup cg;
@@ -2862,10 +2878,27 @@ void solve(Job& j)
             }
         }
     }
+    // (drypockets) The source of the liquid a seed was met at as it stands now: a finite pool that poured some of its
+    // water out has a lower level, a source of its own (-1: the pool's cell there has drained).
+    const auto sourceNow = [&](const Seed& s) -> int
+    {
+        if (j.promotedPool.find(s.beside) == j.promotedPool.end())
+        {
+            return s.source;
+        }
+        const auto it = j.cells.find(s.beside);
+        return it != j.cells.end() ? static_cast<int>(it->second.source) : -1;
+    };
     // (geoflood) The slivers along a liquid: flooded as it, unless a carved cell beside one is not (dry, or held lower
     // at a lip: the liquid stops at the breach there, its slivers with it).
     for (const Seed& s : slivers)
     {
+        // (drypockets) Its level now, not the map's: a pool a crater's worth lower left every sliver along it dry.
+        const int src = sourceNow(s);
+        if (src < 0 || j.sources[static_cast<za::SizeT>(src)].level <= s.c.z * cell)
+        {
+            continue;
+        }
         bool held = false;
         for (int n = 0; n < 6 && !held; ++n)
         {
@@ -2873,19 +2906,20 @@ void solve(Job& j)
             d[n >> 1] += (n & 1) ? -1 : 1;
             const za::U64 key = keyOf(d.x, d.y, d.z);
             const auto    it  = tested.find(key);
-            if (it == tested.end() || (it->second != 2 && it->second != 4) || middleOf(d).z >= j.sources[s.source].level)
+            if (it == tested.end() || (it->second != 2 && it->second != 4) ||
+                middleOf(d).z >= j.sources[static_cast<za::SizeT>(src)].level)
             {
                 continue;
             }
             const auto fc = j.cells.find(key);
-            held          = fc == j.cells.end() || fc->second.source != s.source;
+            held          = fc == j.cells.end() || fc->second.source != src;
         }
         if (held)
         {
             continue;
         }
         Cell fc;
-        fc.source      = static_cast<za::U16>(s.source);
+        fc.source      = static_cast<za::U16>(src);
         j.cells[s.key] = fc;
         j.lo           = glm::min(j.lo, glm::dvec3{s.c} * cell);
         j.hi           = glm::max(j.hi, (glm::dvec3{s.c} + 1.0) * cell);
@@ -2893,7 +2927,8 @@ void solve(Job& j)
     // (geomodwater3) The lids no flood took: the liquid's surface drawn in them, at its top (makeSurfaces).
     for (const Seed& s : lids)
     {
-        if (j.cells.find(s.key) != j.cells.end())
+        // (drypockets) none over a pool that went down: its own cells draw its surface, lower (a second sheet otherwise)
+        if (j.cells.find(s.key) != j.cells.end() || sourceNow(s) != s.source)
         {
             continue;
         }
@@ -2904,6 +2939,28 @@ void solve(Job& j)
         j.lo           = glm::min(j.lo, glm::dvec3{s.c} * cell);
         j.hi           = glm::max(j.hi, (glm::dvec3{s.c} + 1.0) * cell);
         j.breach.pushBack(s.key);
+    }
+    // (floodsync) Where each spill's liquid stands now: a finite pool's surface beside the breach, straight down from where
+    // it was met (it ran out to its lowest way out; before, the map's own level was said); emptied there, the lip's height.
+    for (Spill& sp : j.spills)
+    {
+        for (int n = 0; n < 6; ++n)
+        {
+            glm::ivec3 d = sp.breach;
+            d[n >> 1] += (n & 1) ? -1 : 1;
+            if (j.promotedPool.find(keyOf(d.x, d.y, d.z)) == j.promotedPool.end())
+            {
+                continue;
+            }
+            auto it = j.cells.find(keyOf(d.x, d.y, d.z));
+            while (it == j.cells.end() && j.promotedPool.find(keyOf(d.x, d.y, d.z - 1)) != j.promotedPool.end())
+            {
+                --d.z;
+                it = j.cells.find(keyOf(d.x, d.y, d.z));
+            }
+            sp.level = it != j.cells.end() ? j.sources[it->second.source].level : sp.at.z;
+            break;
+        }
     }
     za::U32 h = 0;
     for (const auto& kv : j.cells)
@@ -2937,7 +2994,7 @@ void solve(Job& j)
     za::U64 h = 0;
     brushes::forEach([&](const brushes::Brush& b)
     {
-        if (geomod::isGhostPiece(b.group) || b.kind != brushes::Kind::Solid)
+        if (!stopsLiquid(b))
         {
             return;
         }
@@ -3410,16 +3467,20 @@ void apply(Job& j)
     for (const Spill& sp : j.spills)
     {
         bool known = false;
-        for (const SpillFx& f : state.spills)
+        for (SpillFx& f : state.spills)
         {
-            known |= glm::length(f.at - sp.at) < 1.0;
+            if (glm::length(f.at - sp.at) < 1.0)
+            {
+                known   = true;
+                f.level = sp.level;
+            }
         }
         if (!known)
         {
             SpillFx f;
             f.at    = sp.at;
             f.dir   = sp.dir;
-            f.level = state.sources[sp.source].level;
+            f.level = sp.level;
             f.next  = now + riseSeconds * 0.5;
             f.until = settle ? 0.0 : now + riseSeconds + 3.0;
             state.spills.pushBack(f);
@@ -3597,6 +3658,7 @@ void apply(Job& j)
     state.boxes              = j.boxCount;
     state.solvedBoxes        = ZA_MOVE(j.boxes);
     state.floodBrushHash = !state.cells.empty() ? solidBrushHashIn(state.lo - 2.0 * cell, state.hi + 2.0 * cell) : 0u;
+    state.brushesMoved   = j.serial != brushes::editSerial();
     state.st.floods      = j.floods;
     state.st.cells       = static_cast<int>(state.cells.size());
     state.st.polys       = static_cast<int>(state.surfaces.size());
@@ -3699,7 +3761,8 @@ void updateFloods(bool carving)
             }
             if (!affects && !state.cells.empty())
             {
-                affects = solidBrushHashIn(state.lo - 2.0 * cell, state.hi + 2.0 * cell) != state.floodBrushHash;
+                affects = state.brushesMoved ||
+                          solidBrushHashIn(state.lo - 2.0 * cell, state.hi + 2.0 * cell) != state.floodBrushHash;
             }
             if (!affects)
             {
@@ -3789,9 +3852,11 @@ namespace
     {
         hit = &own->second;
     }
-    else if (c == CONTENTS_SOLID)
+    else
     {
         // A neighbour's (the part of a cell at the crater's wall whose middle is in the rock): solid as compiled.
+        // (drypockets) Asked of an empty point as well: a carved one comes here as empty from VR_GeomodPointContents.
+        // For solid ones only, every crater's wall had dry pockets, up to half a cell deep, under the water.
         for (int n = 0; n < 6 && !hit; ++n)
         {
             glm::ivec3 d = ci;
@@ -3820,10 +3885,10 @@ namespace
         {
             return c; // (solid as compiled and not carved open: the rock round the crater)
         }
-        if (fromNeighbour && state.world && compiledAt(state.world, q) != CONTENTS_SOLID)
-        {
-            return c;
-        }
+    }
+    if (fromNeighbour && state.world && compiledAt(state.world, q) != CONTENTS_SOLID)
+    {
+        return c; // (the map's own air beside a flood)
     }
     return state.sources[hit->source].contents;
 }
@@ -4533,6 +4598,48 @@ void slice()
     }
 }
 
+// (floodsync) `vr_geomod_water cells`: the sources, then every flooded cell, a line a run along x of one kind and level
+// (the multiplayer tests compare a client's with the host's: the hash only says that they differ).
+void dumpCells()
+{
+    for (za::SizeT i = 0; i < state.sources.size(); ++i)
+    {
+        Con_Printf("geomodwater_source: %d kind %d level %.5f\n",
+                   static_cast<int>(i),
+                   state.sources[i].contents,
+                   state.sources[i].level);
+    }
+    const auto what = [](const Cell& c) { return (c.lid ? 1 : 0) | (c.air ? 2 : 0) | (c.fromPool ? 4 : 0); };
+    for (const auto& kv : state.cells)
+    {
+        const glm::ivec3 c    = cellAt(kv.first);
+        const auto       same = [&](int x)
+        {
+            const auto it = state.cells.find(keyOf(x, c.y, c.z));
+            return it != state.cells.end() && it->second.source == kv.second.source && what(it->second) == what(kv.second);
+        };
+        if (same(c.x - 1))
+        {
+            continue; // (a run's later cell: said with its first)
+        }
+        int last = c.x;
+        while (same(last + 1))
+        {
+            ++last;
+        }
+        const Source& s = state.sources[kv.second.source];
+        Con_Printf("geomodwater_cells: %d %d %d..%d kind %d level %.3f what %d\n",
+                   c.z,
+                   c.y,
+                   c.x,
+                   last,
+                   s.contents,
+                   s.level,
+                   what(kv.second));
+    }
+    Con_Printf("geomodwater_cells: end\n");
+}
+
 // (geoflood) `vr_geomod_water at <x> <y> <z>`: what the floods' working out makes of a point, each of its tests.
 void at(int (*hostedContents)(float*))
 {
@@ -4585,6 +4692,11 @@ QVR_DEBUG_CMD void waterReport(int pending, int step, int (*hostedContents)(floa
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "at"))
     {
         at(hostedContents);
+        return;
+    }
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "cells"))
+    {
+        dumpCells();
         return;
     }
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "boxes"))
