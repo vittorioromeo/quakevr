@@ -15214,3 +15214,12 @@ His two answers of 2026-12-18 on the questions page.
 - **Tests:** lamp_verdicts_test 1911/0 (4 textures not checked, as lampverdicts2 lists); shootlights 28/0, shootlights2
   31/0; shootlights5 15/0, 9/0, 21/0, 7/0, 5/0; shootlights6 all 0 failed; `s6_button` on hip3m2 10/0 and r1m5 7/0, on r1m7
   5/1 (the one: "the same texture on a wall broken", and no wall has platbut1); geomodtex 5/0; texstudio 44/0.
+
+## corpseleg: a dead armed grunt's leg takes its own hits (branch agent/corpseleg, 2026-12-18)
+
+agarmor_5 (23/1, "corpse's right thigh and shin worn as their own pieces 0 of 2") was a game fault. The gun cut out of an armed
+grunt's model (its vertices kept for the numbering, make_vrgrunt.py) still lay beside his corpse as an unseen loose piece with a
+physics body, and took the hits meant for the leg next to it: they went to the whole body, so the leg didn't come off.
+`Rig::undrawn` marks loose pieces no triangle draws: hits (`limbAt`, `boneAt`) pass them over, and a corpse has no body for them (a
+knocked-down one keeps it, its arms are set with it). The test hits the leg's own surface, since his hand can lie over the plate's
+spot; that spot must still read as a limb. The same task's change to the geomoddoors test's reach is not in: agent/fr_rest.
