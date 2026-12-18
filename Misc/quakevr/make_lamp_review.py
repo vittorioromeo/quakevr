@@ -1,7 +1,9 @@
 # make_lamp_review.py -- review/shootlights5/index.html: every map texture of the local games that shootlights' lamp
 # detector (Quake/vr/vr_shootlights.cpp findRegions, autoShootable; shootlights5's rules, ported here in numpy) marks as
-# a lamp, and the near misses, each with its lamps overlaid; buttons correct / wrong / missed lamp, a note, and an
-# Export of the verdicts (Misc/quakevr/apply_lamp_verdicts.py turns them into geomod_textures.txt marks).
+# a lamp, and the near misses, each with its lamps overlaid; the same three buttons on both -- light, green right
+# (correct), not a light (wrong), light, green wrong (repaint) --, a note, and an Export of the verdicts
+# (Misc/quakevr/apply_lamp_verdicts.py turns them into geomod_textures.txt marks). The marks and painted lamps already
+# there are not read: the page shows the automatic result.
 #   python Misc/quakevr/make_lamp_review.py [out.html]
 # Reads the rerelease's paks (Steam: id1, hipnotic, rogue, dopa, mg1, mg3) and the kit's qbase ad and quoth paks when
 # there; the images are inlined (data URIs) so the page is one file. Never ship the page: it holds id's textures.
@@ -56,6 +58,12 @@ def bsp_textures(b):
     return out
 
 
+def never_lamp(n):
+    """vr_shootlights.cpp neverLamp: a liquid, the sky, a map editor's."""
+    n = n.lower()
+    return n[:1] == "*" or n.startswith(("sky", "skip", "clip", "hint", "trigger", "notexture")) or (len(n) > 4 and n.endswith("skip"))
+
+
 def light_name(n):
     n = n.lower()
     return n[0] != "*" and not n.startswith("sky") and ("light" in n or "lite" in n)
@@ -85,8 +93,8 @@ def detect(name, px, bright):
     """findRegions + autoShootable (shootlights5): (label or None, lamps, glow share, cut, shootable, why)."""
     H, W = px.shape
     n = H * W
-    if not name or name[0] == "*" or name.lower().startswith("sky") or W > 1024 or H > 1024:
-        return None, 0, 0.0, 0, False, "liquid or sky"
+    if not name or never_lamp(name) or W > 1024 or H > 1024:
+        return None, 0, 0.0, 0, False, "liquid, sky or a map editor's"
     b = bright[px].astype(int)
     see = (px == 255) if name[0] == "{" else np.zeros_like(px, bool)
     lit = (px >= 224) & ~see
@@ -175,7 +183,7 @@ def main(out):
     cards = []
     for (low, h), t in sorted(collect().items()):
         name, px = t["name"], t["px"]
-        if not name:
+        if not name or never_lamp(name):
             continue
         label, lamps, share, cut, shoot, why = detect(name, px, bright)
         b = bright[px]
@@ -196,7 +204,7 @@ def main(out):
                       "w": why, "m": t["maps"][:6], "mc": len(t["maps"]), "s": [int(px.shape[1]), int(px.shape[0])],
                       "t": png(rgb), "o": png(Image.fromarray(mask, "RGBA"))})
     lamps = sum(c["k"] == "lamp" for c in cards)
-    html = PAGE.replace("__DATA__", json.dumps(cards, separators=(",", ":"))).replace("__COUNTS__", "%d lamps, %d near misses" % (lamps, len(cards) - lamps))
+    html = PAGE.replace("__DATA__", json.dumps(cards, separators=(",", ":"))).replace("__COUNTS__", "%d found as lights, %d not" % (lamps, len(cards) - lamps))
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write(html)
@@ -211,19 +219,20 @@ header{position:sticky;top:0;background:#202329;padding:8px 12px;z-index:2;borde
 header button,header select,header input{margin-right:6px}
 #grid{display:flex;flex-wrap:wrap;gap:10px;padding:12px}
 .card{width:290px;background:#22252b;border:1px solid #333;border-radius:6px;padding:8px}
-.card.correct{border-color:#3a8}.card.wrong{border-color:#c44}.card.missed{border-color:#d93}
+.card.correct{border-color:#3a8}.card.wrong{border-color:#c44}.card.repaint{border-color:#d93}
 .pics{display:flex;gap:6px}.pic{position:relative;width:136px;height:136px;background:#000}
 .pic img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 .name{font-weight:600;margin:4px 0 2px}.meta{color:#999;font-size:12px}
-.near .name:after{content:" (near miss)";color:#d93;font-weight:400}
+.near .name:after{content:" (not found as a light)";color:#d93;font-weight:400}
 .btns button{margin:4px 4px 0 0}.btns button.on{outline:2px solid #fff}
 textarea{width:100%;box-sizing:border-box;margin-top:4px;background:#111;color:#ddd;border:1px solid #444}
 </style></head><body>
 <header>
 <b>Shootable lights</b> (__COUNTS__): each texture with its lamps in green, as found (the right picture).
-Mark each: <b>correct</b> (a lamp, rightly), <b>wrong</b> (no lamp: not shot out), <b>missed lamp</b> (a lamp not found:
-paint it in Texture Tweaks). Verdicts are kept in this browser.
-<br>Show <select id="show"><option value="all">all</option><option value="lamp">lamps</option><option value="near">near misses</option><option value="todo">not marked</option></select>
+Say what each texture <i>is</i>, whatever the game does with it now: <b>light, green right</b> (the green is what breaks),
+<b>not a light</b> (never shot out), <b>light, green wrong</b> (the green is wrong or missing: paint it in Texture
+Tweaks). Not marked: it stays as it is now. Verdicts are kept in this browser.
+<br>Show <select id="show"><option value="all">all</option><option value="lamp">found as lights</option><option value="near">not found as lights</option><option value="todo">not marked</option></select>
 <input id="find" placeholder="search name or map">
 <button id="export">Export</button> <span id="tally"></span>
 </header>
@@ -232,11 +241,12 @@ paint it in Texture Tweaks). Verdicts are kept in this browser.
 const CARDS = __DATA__;
 const KEY = "shootlights5_verdicts";
 let v = JSON.parse(localStorage.getItem(KEY) || "{}");
+for (const k in v) if (v[k].v === "missed") v[k].v = "correct"; // (the first page's third button: a light it did not shoot)
 const save = () => { localStorage.setItem(KEY, JSON.stringify(v)); tally(); };
 function tally() {
-  const n = {correct: 0, wrong: 0, missed: 0};
+  const n = {correct: 0, wrong: 0, repaint: 0};
   for (const k in v) if (v[k].v) n[v[k].v]++;
-  document.getElementById("tally").textContent = `${n.correct} correct, ${n.wrong} wrong, ${n.missed} missed`;
+  document.getElementById("tally").textContent = `${n.correct} lights, ${n.wrong} not lights, ${n.repaint} lights to paint`;
 }
 function card(c) {
   const d = document.createElement("div");
@@ -246,7 +256,7 @@ function card(c) {
   <div class="name">${c.n}</div>
   <div class="meta">${c.s[0]}x${c.s[1]}, ${c.l} lamp${c.l == 1 ? "" : "s"} a tile${c.c ? ", by brightness " + c.c : ""}, glow ${Math.round(c.g * 100)}%${c.w ? ", " + c.w : ""}</div>
   <div class="meta">${c.m.join(", ")}${c.mc > c.m.length ? " +" + (c.mc - c.m.length) : ""}</div>
-  <div class="btns"><button data-v="correct">correct</button><button data-v="wrong">wrong</button><button data-v="missed">missed lamp</button></div>
+  <div class="btns">${c.l ? '<button data-v="correct">light, green right</button>' : ""}<button data-v="wrong">not a light</button><button data-v="repaint">light, green wrong</button></div>
   <textarea rows="1" placeholder="note">${e.note || ""}</textarea>`;
   for (const b of d.querySelectorAll("button")) {
     if (b.dataset.v === e.v) b.classList.add("on");
@@ -272,8 +282,8 @@ function draw() {
 document.getElementById("show").onchange = draw;
 document.getElementById("find").oninput = draw;
 document.getElementById("export").onclick = () => {
-  let out = "# shootlights5 lamp verdicts: <texture> <correct|wrong|missed> [# note]\n" +
-            "# python Misc/quakevr/apply_lamp_verdicts.py <this file> (wrong: lightshoot 0; missed: lightshoot 1)\n";
+  let out = "# lamp verdicts 2: <texture> <correct|wrong|repaint> [# note]\n" +
+            "# python Misc/quakevr/apply_lamp_verdicts.py <this file> (correct: a light with the lamps shown; wrong: not a light; repaint: a light, its lamps to be painted)\n";
   for (const c of CARDS) {
     const e = v[c.id]; if (!e || !e.v && !e.note) continue;
     out += `${c.n} ${e.v || "note"}${e.note ? " # " + e.note.replace(/\n/g, " ") : ""}\n`;

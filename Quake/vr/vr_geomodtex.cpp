@@ -37,7 +37,7 @@ namespace qvr::geomodtex
 namespace
 {
 
-constexpr int maxEntries = 512;
+constexpr int maxEntries = 1024; // (lampverdicts: his lamp review's marks are some 270)
 
 struct Entry
 {

@@ -16,7 +16,6 @@
 #include <glm/trigonometric.hpp>
 #include "common.h"
 #include "gl_model.h"
-#include "gl_texmgr.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -26,6 +25,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_geomodtex.hpp"
 #include "vr_lightfixtures.hpp"
+#include "vr_palette.h"
 #include "tunables/vr_tunables_misc_s.hpp"
 
 namespace qvr::shootlights
@@ -36,13 +36,17 @@ namespace qvr::shootlights
 namespace
 {
 
-constexpr int    minTexels    = 8;     // a region this big or more is a lamp (on a small texture: minTexelsOf)
-constexpr int    mostTiles    = 4096;  // a surface's tiles looked at, at most (a region's)
-constexpr double onFace       = 0.3;   // a lamp: this share of its region's box on the face, at least
-constexpr double onBandFace   = 0.01;  // ... a band's: any sliver (its cluster breaks as one; none left lit)
-constexpr double bandTouch    = 2.0;   // a band's lamps this near each other are one light
-constexpr float  mostGlow     = 0.75f; // auto: a texture glowing over more of it is no lamp (a lava rock, a sign)
-constexpr int    labelTexMost = 1024;  // a texture's side, at most
+constexpr int    minTexels = 8;    // a region this big or more is a lamp (on a small texture: minTexelsOf)
+constexpr int    mostTiles = 4096; // a surface's tiles looked at, at most (a region's)
+constexpr double onFace    = 0.3;  // a lamp: this share of its region's box on the face, at least
+// lampverdicts: on a face of a light so marked (lightshoot 1), also a part of a lamp that is this share of the face and
+// this many texels: a texture cut to its lamp's edge, a thin strip of light (Dimension of the Machine's baselt_c)
+constexpr double litFace       = 0.4;
+constexpr double litFaceTexels = 16.0;
+constexpr double onBandFace    = 0.01;  // ... a band's: any sliver (its cluster breaks as one; none left lit)
+constexpr double bandTouch     = 2.0;   // a band's lamps this near each other are one light
+constexpr float  mostGlow      = 0.75f; // auto: a texture glowing over more of it is no lamp (a lava rock, a sign)
+constexpr int    labelTexMost  = 1024;  // a texture's side, at most
 // shootlights2: a light texture painted without fullbrights (id's tlight10, tlight08): its texels this bright (the
 // brightest channel) are its lamps; every lamp grown this many texels (tlight02's lit yellow rim, tlight11's edges)
 constexpr int autoCut  = 200;
@@ -56,6 +60,7 @@ constexpr double panelMost = 0.30;
 // ... and a glowing texture of these names is no lamp unmarked (Dimension of the Machine's TF_Lava: a blast by it
 // broke hundreds of "lamps")
 constexpr const char* notLamps[] = {"lava", "magma", "fire", "flame"};
+constexpr int         mostFrames = 10; // an animation's frames, at most (+0 to +9, +a to +j)
 
 // A lamp's least texels: 8, on a small texture (Dimension of the Machine's 16x16 ceil1_4: lamps of 4-6) a 64th of it,
 // 4 at least.
@@ -107,11 +112,12 @@ void span(const za::Vector<za::U8>& occupied, int n, int& start, int& len)
     len   = n - bestLen;
 }
 
-// A palette entry's brightest channel (0-255).
+// A palette entry's brightest channel (0-255): of the base palette, which a dedicated server has too (the renderer's
+// d_8to24table is black there: its lamps would not be the clients').
 [[nodiscard]] int brightness(za::U8 index)
 {
-    const unsigned c = d_8to24table[index];
-    return static_cast<int>(za::max(c & 0xffu, za::max((c >> 8) & 0xffu, (c >> 16) & 0xffu)));
+    const byte* c = VR_BasePalette() + 3 * index;
+    return za::max(static_cast<int>(c[0]), za::max(static_cast<int>(c[1]), static_cast<int>(c[2])));
 }
 
 // The brightness cut of a texture without (enough) fullbrights (0: none): autoCut for a light texture by name, or
@@ -146,14 +152,31 @@ void span(const za::Vector<za::U8>& occupied, int n, int& start, int& len)
     return panel ? autoCut : 0;
 }
 
-} // namespace
+// A texture that is never a lamp, marked or painted: a liquid (*), the sky, a map editor's (lampverdicts: skip, clip,
+// hint, trigger..., a "...skip").
+[[nodiscard]] bool neverLamp(const char* name)
+{
+    if (name[0] == '*')
+    {
+        return true;
+    }
+    for (const char* start : {"sky", "skip", "clip", "hint", "trigger", "notexture"})
+    {
+        if (!q_strncasecmp(name, start, strlen(start)))
+        {
+            return true;
+        }
+    }
+    const za::SizeT n = strlen(name);
+    return n > 4 && !q_strcasecmp(name + n - 4, "skip");
+}
 
-void findRegions(const texture_t* t, TexLamps& out, bool usePaint)
+// `t`'s own regions (findRegions: those of its animation too).
+void ownRegions(const texture_t* t, TexLamps& out, bool usePaint)
 {
     out     = TexLamps{};
     out.tex = t;
-    if (!t || t->width == 0 || t->height == 0 || t->width > labelTexMost || t->height > labelTexMost ||
-        t->name[0] == '*' || !q_strncasecmp(t->name, "sky", 3))
+    if (!t || t->width == 0 || t->height == 0 || t->width > labelTexMost || t->height > labelTexMost || neverLamp(t->name))
     {
         return;
     }
@@ -345,6 +368,42 @@ void findRegions(const texture_t* t, TexLamps& out, bool usePaint)
     }
 }
 
+} // namespace
+
+void findRegions(const texture_t* t, TexLamps& out, bool usePaint)
+{
+    ownRegions(t, out, usePaint);
+    if (!t || !out.regions.empty() || !t->anim_next || neverLamp(t->name) || geomodtex::marksOf(t->name).lightShoot != 1)
+    {
+        return;
+    }
+    // lampverdicts: a light by its mark, this frame unlit (the maps' faces carry the frame before it is switched on:
+    // Arcane Dimensions' +0bmk_pnl07a, Dawn of the Machine's +0tech03_lght; lit, +a...): its lamps the first lit
+    // frame's of its size
+    for (const texture_t* first : {static_cast<const texture_t*>(t), static_cast<const texture_t*>(t->alternate_anims)})
+    {
+        const texture_t* f = first;
+        for (int k = 0; f && k < mostFrames; k++, f = f->anim_next)
+        {
+            TexLamps lit;
+            if (f != t && f->width == t->width && f->height == t->height)
+            {
+                ownRegions(f, lit, usePaint);
+            }
+            if (!lit.regions.empty())
+            {
+                out     = ZA_MOVE(lit);
+                out.tex = t;
+                return;
+            }
+            if (f->anim_next == first)
+            {
+                break;
+            }
+        }
+    }
+}
+
 namespace
 {
 
@@ -451,6 +510,7 @@ void surfaceLamps(World& w, const qmodel_t& m, int item, int sub, za::Vector<glm
         hi = glm::max(hi, st);
     }
     const double W = tl.W, H = tl.H;
+    const double enough = geomodtex::marksOf(tl.tex->name).lightShoot == 1 ? za::max(area(face) * litFace, litFaceTexels) : 1e30;
     for (za::SizeT r = 0; r < tl.regions.size(); r++)
     {
         const Region& g  = tl.regions[r];
@@ -473,7 +533,7 @@ void surfaceLamps(World& w, const qmodel_t& m, int item, int sub, za::Vector<glm
                 clipAxis(poly, 1, b, 1.0, scratch);
                 clipAxis(poly, 1, b + g.h, -1.0, scratch);
                 const double on = poly.size() < 3 ? 0.0 : area(poly);
-                if (poly.size() < 3 || on < (g.band ? onBandFace : onFace) * g.w * g.h)
+                if (poly.size() < 3 || (on < (g.band ? onBandFace : onFace) * g.w * g.h && on < enough))
                 {
                     continue;
                 }

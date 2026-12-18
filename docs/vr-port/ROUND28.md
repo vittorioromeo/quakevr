@@ -13972,3 +13972,61 @@ shaders left a cache that only deleting it let the game start again.
   runs' own spread of 1714-2040 ms); a cold e1m1 syncs 477-531 files, median 456 ms in all (371-591), on the writers'
   pool threads (vr_cache_info's new "synced to disk" line), none on the main thread. So the per-file sync stays as it
   is; no batching.
+
+## lampverdicts: his review of the lamp textures applied (branch agent/lampverdicts, 2026-12-18)
+
+He went through the lamp review page (`Misc/quakevr/lamp_verdicts_1218.txt`, his export, kept beside the test). "Missed
+light" on a near miss meant "this is a light, the painted lamps are right": so `correct`, `missed` and the two `note`
+rows are lights with the mask the page showed, `wrong` is no light, and the rest keep the automatic result.
+
+- **The marks:** 251 in `quakevr/data/geomod_textures.txt`, 154 lights (`lightshoot 1`), 97 not (`lightshoot 0`): 243
+  from his 321 rows (25 wrong rows are liquids, `*`: never lamps anyway, no mark) and 8 for textures he did not mark
+  that have the very pixels of ones he did (`lamp_verdicts_1218_same.txt`: bal_bbeam2, basebutn1, console_butnall,
+  dem5_2, dem5_3, keys_mtl not; tlight01spot, tlight07fix lights). One mark covers a whole animation. One chain had rows
+  that disagreed: `+0button_0` wrong ("button, want to keep indestructible for readability"), `+abutton_0` missed.
+  Buttons stay whole: `button_0` is wrong.
+- **apply_lamp_verdicts.py** reads both export formats ("# lamp verdicts 2": correct, wrong, repaint, note; and the
+  first page's with `missed`). Rows of one mark that disagree are refused, nothing written, until `--take
+  <texture>=<light|wrong>` says which (before, the last row won silently); a note alone changes nothing and is listed; a
+  mark an earlier review gave the other way is changed and listed; `repaint` is `lightshoot 1` and listed at the end as
+  to be painted. This export: `--take button_0=wrong --take light_sf24=light --take r_cruxluminis=light`.
+- **No mask had to be painted** (`lamp_paint.txt` stays empty): for every light the detector's own mask is, texel for
+  texel, the page's. So a name that is another picture in another game (`tech08_1b`, `tech10_12`, `ceil1_1`...) gets its
+  own pixels' lamps, never another game's mask; the two pictures without bright texels (Arcane Dimensions' and Quoth's
+  `tech08_1b` and `tech10_12`, neither on the page) have none.
+- **Lights the mark alone did not light up**, found by holding the engine to his list (`vr_shootlights.cpp`, for
+  `lightshoot 1` only): (a) the maps' faces carry an animation's frame before it is switched on, without a bright texel
+  (+0bmk_pnl06a, +0bmk_pnl07a, +0newspd_but1, +0tech03_lght, +aSlipside_TF): it takes the lamps of the animation's first
+  lit frame of its size; (b) faces cut to a part of a lamp, under the 30% of it a lamp needs (Dimension of the Machine's
+  baselt_c strips, Arcane Dimensions' +0fieldmod generators and bblight rims, hipdm1's light1_3): a part that is 40% of
+  the face, 16 texels at least, is a lamp.
+- **A dedicated server found no lamps without fullbrights** and its exe did not link: `brightness()` read the renderer's
+  `d_8to24table` (since shootlights2). It reads the base palette now (`VR_BasePalette`), the same colours.
+- **Never lamps, by name:** the map editors' textures (skip, clip, hint, trigger, notexture, a "...skip"), as liquids
+  and the sky. He gave no other rule that holds by name or pixels: computer screens, buttons, key signs, texts and
+  paintings glow as lamps do and share their names' words (`comp3_4`, `key03_1`, `console_sign1` are unmarked lamps), so
+  they are marks, texture by texture.
+- **Unmarked textures whose result changed** (41 names): no longer lamps, by a mark's other frames, plain name or same
+  pixels: ac_console2, ac_console4, ac_console5, basebutn1, basebutn3 (on 13 maps), console_butnall, dem5_2, dem5_3,
+  key04_1_JM, key04_2_JM, keys_mtl, +2light01; editors' textures: clip, hint, hintskip, skip, trigger, triggerdel. Now
+  lamps, other frames of his lights: +1speedbz_but1, +anewspd_but1, +2mghud2, +2mghud4, +3mghud1, +3mghud2, +3mghud4,
+  and the unlit ones +0bmk_pnl06a, +0bmk_pnl07a, +0newspd_but1, +0speedbz_but1, +0tech03_lght, +1indic, +a_switch_1,
+  +affield_b, +affield_g, +affield_r, +afieldmod, +alight8b, +apbtekb, +aSliplite_TF, +aSlipside_TF, +asoctlight02 (of
+  those, +0speedbz_but1, +1indic and most +a frames are on no map's faces). (+0button_0's chain: his own rows.)
+- **The computer screens he may revisit** (wrong, "might want to revisit"; to flip them together, set these names'
+  `lightshoot` to 1 in geomod_textures.txt): ac_console1, ac_console1s, ac_console2, ac_console4, ac_console4s,
+  ac_console5, big_displ, circuit2a, circuit2b, congold2a, congold2b, consec2a, consec2b, consilver2a, consilver2b,
+  console2_stat, console3b, console4a, console4b, console_butn, console_stat, conwhite2b, globe_displ, laser4a, laser4b,
+  laser5a, laser5b, platlaser1, platup1a, prompt, reactor1a, reactor1b, reactor2a, reactor2b, reactor3a, reactor3b,
+  reactor4a, reactor4b, speedbz_con, static, tc_64screen_a, tc_64screen_b, techs_1puter2, thancomp1; and console_butnall
+  (console_butn's pixels). The screens he does want broken are lights: cgrate1_1, mghud1 to mghud4.
+- **The review page** (make_lamp_review.py) asks what each texture is, whatever the game does with it now: "light, green
+  right", "not a light", "light, green wrong" (`repaint`). A near miss is headed "not found as a light", not "near
+  miss". Verdicts kept in the browser from the first page are read, its "missed lamp" as "light, green right".
+- `geomodtex::maxEntries` 512 -> 1024 (the file has 280 lines of marks now).
+- **Test:** `python Misc/quakevr/lamp_verdicts_test.py <agent>` (new; `vr_shootlights_test verdicts <file>` in the
+  engine): every light a lamp with the page's very mask (`lamp_verdicts_1218_masks.txt`: texel counts and hashes, no
+  pixels), every wrong texture none, every light's animation frame on a map's faces with lamps on them. 328 textures on
+  51 maps of the eight games: 1244 checks, 0 failed. Not checked: light3_2 of the newer release's dm8 and RARROW of its
+  test_obstacles (the test base has the older id1 paks). Eight maps a run: a run keeps every map's models, and the 14th
+  Arcane Dimensions map ran out of them (`mod_numknown == MAX_MOD_KNOWN`, as before this branch).

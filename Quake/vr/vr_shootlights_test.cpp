@@ -16,6 +16,8 @@
 //   vr_shootlights_test s5_paint [texture]: lamps painted on it (a 4 x 4 block): kept in lamp_paint.txt and read back,
 //     one lamp a tile, shootable, the server's world's lamps of it; the paint cleared: as found again.
 //     "shootlights5_paint: ...".
+//   vr_shootlights_test verdicts <file>: his lamp review (lampverdicts; Misc/quakevr/lamp_verdicts_test.py makes the
+//     file): map after map, every light a lamp with the mask he saw, every "wrong" none. "lamp_verdicts: ...".
 //   vr_shootlights_test s5_strength: a tlight02 lamp's light (e1m1) at Light Strength 2 relights the floor under it
 //     brighter, back at 1 as before. "shootlights5_strength: ...".
 
@@ -44,6 +46,8 @@
 #include "vr_geomod.hpp"
 #include "vr_geomodtex.hpp"
 #include "vr_lightfixtures.hpp"
+#include "vr_diskcache.hpp"
+#include "vr_files.hpp"
 #include "vr_hands.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
@@ -1337,6 +1341,133 @@ Five five; // seat-shared (the self-test's)
     return nullptr;
 }
 
+// lampverdicts: his lamp review held to the engine, map after map (the list is lamp_verdicts_test.py's, its maps
+// together): each line `<map> <texture> <1|0> <lamp texels|-> <the mask's fnv|-> <1: on the map's faces>`.
+struct Verdicts
+{
+    testkit::Tally t;
+    char           path[MAX_OSPATH]{};
+    int            maps{0};
+};
+Verdicts verdicts; // seat-shared (the self-test's)
+
+[[nodiscard]] int lampsNamed(const char* name);
+
+// vr_shootlights_test verdicts <file> [map]: the map's lines checked (none: the first map's begun), the next loaded.
+void verdictsStep()
+{
+    constexpr const char* what = "lamp_verdicts";
+    if (Cmd_Argc() < 4)
+    {
+        verdicts = Verdicts{};
+        q_strlcpy(verdicts.path, Cmd_Argc() >= 3 ? Cmd_Argv(2) : "", sizeof(verdicts.path));
+    }
+    const char*      here = Cmd_Argc() >= 4 ? Cmd_Argv(3) : "";
+    za::Vector<char> text;
+    if (!verdicts.t.check(files::readBytes(verdicts.path, text), what, "the list read"))
+    {
+        verdicts.t.verdict(what);
+        return;
+    }
+    const bool loaded = !here[0] || !q_strcasecmp(sv.name, here);
+    verdicts.t.check(loaded, what, va("map %s loaded (%s)", here, sv.name));
+    bool       past = !here[0];
+    za::String next;
+    files::forLines(za::StringView{text.data(), text.size()},
+                    [&](const za::StringView line)
+    {
+        files::Words words{line};
+        za::String   map, name, want, texels, hash, faces;
+        if (!words.next(map) || !words.next(name) || !words.next(want) || !words.next(texels) || !words.next(hash) ||
+            !words.next(faces))
+        {
+            return;
+        }
+        if (q_strcasecmp(map.cStr(), here))
+        {
+            if (past && next.empty())
+            {
+                next = map;
+            }
+            return;
+        }
+        past = true;
+        if (!loaded)
+        {
+            return;
+        }
+        const texture_t* tx = worldTexture(name.cStr());
+        if (!verdicts.t.check(tx != nullptr, what, va("%s on %s", name.cStr(), here)))
+        {
+            return;
+        }
+        const bool shot = shootable(tx);
+        if (want.cStr()[0] == '0')
+        {
+            verdicts.t.check(!shot, what, va("%s (%s): no lamp", name.cStr(), here));
+            return;
+        }
+        za::Vector<za::U8> mask;
+        lampMask(tx, mask);
+        int on = 0;
+        for (const za::U8 m : mask)
+        {
+            on += m;
+        }
+        char fnv[24];
+        q_snprintf(fnv, sizeof(fnv), "%016llx", diskcache::fnv(diskcache::fnvStart, mask.data(), mask.size()));
+        verdicts.t.check(shot && lampsOf(tx) > 0, what, va("%s (%s): a lamp, shot out", name.cStr(), here));
+        verdicts.t.check(texels.cStr()[0] == '-' || (on == atoi(texels.cStr()) && !strcmp(fnv, hash.cStr())),
+                         what,
+                         va("%s (%s): its lamps as the page showed them (%d texels, %s; %s)",
+                            name.cStr(),
+                            here,
+                            on,
+                            texels.cStr(),
+                            fnv));
+        if (!verdicts.t.check(faces.cStr()[0] != '1' || lampsNamed(name.cStr()) > 0,
+                              what,
+                              va("%s (%s): lamps on the map's faces", name.cStr(), here)))
+        {
+            const qmodel_t& m = *sv.worldmodel;
+            for (int i = 0, said = 0; i < m.numsurfaces && said < 4; i++)
+            {
+                const msurface_t& s = m.surfaces[i];
+                if (s.texinfo && s.texinfo->texnum >= 0 && m.textures[s.texinfo->texnum] == tx)
+                {
+                    said++;
+                    Con_Printf("lamp_verdicts:   face %d: flags %x, %d edges, s (%g %g %g %g) t (%g %g %g %g)\n",
+                               i,
+                               s.flags,
+                               s.numedges,
+                               static_cast<double>(s.texinfo->vecs[0][0]),
+                               static_cast<double>(s.texinfo->vecs[0][1]),
+                               static_cast<double>(s.texinfo->vecs[0][2]),
+                               static_cast<double>(s.texinfo->vecs[0][3]),
+                               static_cast<double>(s.texinfo->vecs[1][0]),
+                               static_cast<double>(s.texinfo->vecs[1][1]),
+                               static_cast<double>(s.texinfo->vecs[1][2]),
+                               static_cast<double>(s.texinfo->vecs[1][3]));
+                }
+            }
+        }
+    });
+    verdicts.maps += here[0] ? 1 : 0;
+    Con_Printf("%s: %s done, %d maps, %d failed\n", what, here[0] ? here : "-", verdicts.maps, verdicts.t.failed);
+    if (next.empty())
+    {
+        verdicts.t.verdict(what);
+        return;
+    }
+    za::String q = va("map %s\n", next.cStr());
+    for (int k = 0; k < 15; k++)
+    {
+        q += "wait\n";
+    }
+    q += va("vr_shootlights_test verdicts %s %s\n", verdicts.path, next.cStr());
+    Cbuf_AddText(q.cStr());
+}
+
 [[nodiscard]] int lampsNamed(const char* name)
 {
     int n = 0;
@@ -1628,6 +1759,7 @@ void test_f()
             {"x_shotgun1", extraShotgun1},
             {"x_shotgun2", extraShotgun2},
             {"s5_detect", fiveDetect},
+            {"verdicts", verdictsStep},
             {"s5_strength", fiveStrength},
             {"s5_strength1", fiveStrength1},
             {"s5_strength2", fiveStrength2},
