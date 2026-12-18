@@ -115,6 +115,7 @@ VR: Thrust a sword straight into a standing grunt at a normal speed: when the th
 Flat-screen or VR: In the test hall, blast the floor at the pool's edge a few times, let the water settle, then wade into the crater and along its walls. The water should be there right up to the rock: no spot under the surface where you stop swimming or a floating thing drops. {tags:flatscreen,vr} {test:vrtesthall}
 Flat-screen or VR: With a friend connected, blast the wall between start's water and lava rooms: the other player sees the dark obsidian plug too, it stops him, and the water stays in its room on his screen as on yours. Blast the plug: the same again. {tags:multiplayer,flatscreen,vr} {test:start,}
 Flat-screen or VR: Blast a crater at the pool's rim and look along where the edge was: the water is lit evenly across it, with no straight darker line left by the wall that is gone. {tags:flatscreen,vr} {test:vrtesthall,}
+VR: Swing an axe edge first into a dead grunt lying on the floor, from about a step away: when the blow lands, the axe now stays stuck in the body; before, the body often slid off and the axe came away. {tags:vr,weapons} {test:vrtesthall}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
