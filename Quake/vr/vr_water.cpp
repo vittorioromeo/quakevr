@@ -1514,7 +1514,8 @@ void gatherFloods(MeshBuild& b)
         for (za::SizeT i = 0; i < worldFaces && cutAt.size() < kFloodCuts; i++)
         {
             const SrcFace& w = faces[i];
-            if (!w.level || w.texnum != texnum || za::fabs(w.poly[0].z - mf.poly[0].z) > 0.5f ||
+            // (floodsync: a drained pool's faces too, whose surface is this flood now, lower)
+            if (!w.level || w.texnum != texnum || (!w.suppressed && za::fabs(w.poly[0].z - mf.poly[0].z) > 0.5f) ||
                 w.mins[0] > phi.x + kFloodCutReach || w.maxs[0] < plo.x - kFloodCutReach ||
                 w.mins[1] > phi.y + kFloodCutReach || w.maxs[1] < plo.y - kFloodCutReach)
             {
@@ -1685,8 +1686,22 @@ void findRims(MeshBuild& b)
         const SrcFace& f = faces[static_cast<za::SizeT>(i)];
         lo               = {f.mins[0] - 0.1f, f.mins[1] - 0.1f};
         hi               = {f.maxs[0] + 0.1f, f.maxs[1] + 0.1f};
-        return f.level && !f.suppressed;
+        return f.level;
     });
+    // (floodsync) A drained pool's face (suppressed: no mesh of its own, the template of the floods that are its
+    // surface now, lower) has its compiled rims as well: lit without them, the pool's lowered surface kept the shadow
+    // of a wall that is gone, a step of light along the old rim against the crater's. Its neighbours: the map's faces
+    // of its liquid at its height, drained or not; `flood`: such a lowered surface goes on past it.
+    const auto beside = [&](const SrcFace& f, const SrcFace& o)
+    {
+        if (!f.suppressed)
+        {
+            return o.group == f.group;
+        }
+        const SrcFace& at = o.surf >= 0 || o.tmpl < 0 ? o : faces[static_cast<za::SizeT>(o.tmpl)];
+        return o.level && o.texnum == f.texnum && (o.normal[2] > 0.f) == (f.normal[2] > 0.f) &&
+               (o.surf >= 0 || at.suppressed) && za::fabs(at.poly[0].z - f.poly[0].z) <= 0.5f;
+    };
     // (each face's own on the pool, then added to its group's in the faces' order: the same lists as one face after
     // another)
     jobs::parallelFor(meshSite,
@@ -1697,7 +1712,7 @@ void findRims(MeshBuild& b)
         for (za::SizeT fi = faceBegin; fi < faceEnd; fi++)
         {
             const SrcFace& f = faces[fi];
-            if (!f.level || f.suppressed)
+            if (!f.level)
             {
                 continue;
             }
@@ -1733,7 +1748,7 @@ void findRims(MeshBuild& b)
                                        [&](int other)
                         {
                             const SrcFace& o = faces[static_cast<za::SizeT>(other)];
-                            if (other != static_cast<int>(fi) && o.group == f.group && insideXY(o, p))
+                            if (other != static_cast<int>(fi) && beside(f, o) && insideXY(o, p))
                             {
                                 if (o.surf >= 0)
                                 {
@@ -1744,7 +1759,7 @@ void findRims(MeshBuild& b)
                             }
                             return true;
                         });
-                        open  = !world && !flood;
+                        open  = !world && !flood && !f.suppressed; // (no shore of its own)
                         light = f.surf < 0 || world ? 0 : flood ? 2 : 1;
                     }
                     if (light != lightState)
@@ -1934,6 +1949,18 @@ void makeFaces(MeshBuild& b)
                     }
                 }
             }
+            // (floodsync) a drained pool's surface where its own face was (not a crater's beside it): lit as that face
+            // would be, its compiled light but along a rim whose wall is gone
+            bool asPool = false;
+            if (f.tmpl >= 0 && faces[static_cast<za::SizeT>(f.tmpl)].suppressed)
+            {
+                glm::vec2 middle{0.f};
+                for (const glm::vec3& p : f.poly)
+                {
+                    middle += glm::vec2(p) / static_cast<float>(f.poly.size());
+                }
+                asPool = insideXY(faces[static_cast<za::SizeT>(f.tmpl)], middle);
+            }
             const auto vertex = [&](const glm::vec3& p)
             {
                 const za::U64 key = (static_cast<za::U64>(za::llround(p.x * 16.f) & 0x1fffff) << 42) |
@@ -1960,10 +1987,9 @@ void makeFaces(MeshBuild& b)
                     glm::vec3      q = p;
                     for (int a = 0; a < 2; a++)
                     {
-                        const float inset = t.suppressed ? za::min(floodLightInset, (t.maxs[a] - t.mins[a]) * 0.5f) : 0.f;
-                        q[a] = za::clamp(p[a], t.mins[a] + inset, t.maxs[a] - inset);
+                        q[a] = za::clamp(p[a], t.mins[a], t.maxs[a]);
                     }
-                    const auto lit = affine.at(lightPoint(b.lightRims[static_cast<za::SizeT>(f.tmpl)], q, false), 0.f);
+                    const auto lit = affine.at(lightPoint(b.lightRims[static_cast<za::SizeT>(f.tmpl)], q, asPool), 0.f);
                     for (int a = 0; a < 2; a++)
                     {
                         fm.verts.back().st[2 + a] = za::clamp(lit.st[2 + a], f.lmLo[a], f.lmHi[a]);
@@ -2371,6 +2397,22 @@ void checkFloods(const MeshBuild& b)
         const LuxelMap    map(t, b.m->surfaces[t.surf]);
         for (const MeshVert& v : b.made[k].verts)
         {
+            // (floodsync) a drained pool's surface is a flood's: its vertices on the old rim are the pool's own there
+            for (const LightRim& r : b.lightRims[static_cast<za::SizeT>(f.tmpl)])
+            {
+                const glm::vec2 ab = r.b - r.a, d = glm::vec2{v.pos[0], v.pos[1]} - r.a;
+                const float     len = glm::length(ab), along = len > 0.01f ? glm::dot(d, ab) / len : -1.f;
+                if (t.suppressed && r.gone && f.normal[2] > 0.f && along >= 0.f && along <= len &&
+                    za::fabs(glm::dot(d, r.in)) < 1.f)
+                {
+                    dst.floodLight.pushBack(
+                        {{v.pos[0], v.pos[1], v.pos[2]},
+                         {map.at(0, v.st[2]), map.at(1, v.st[3])},
+                         {v.pos[0] + r.in.x * r.depth, v.pos[1] + r.in.y * r.depth},
+                         t.surf,
+                         -1});
+                }
+            }
             if (f.normal[2] > 0.f)
             {
                 dst.floodLight.pushBack(
@@ -2776,9 +2818,11 @@ FloodLightCheck floodLightCheck()
         float           best = 1e30f;
         glm::vec2       rim{};
         const Pool*     rimPool = nullptr;
+        // (floodsync: the pool by its height in the map, the template's: its surface may stand lower now)
+        const float poolZ = ts.plane->normal[2] < 0.f ? -ts.plane->dist : ts.plane->dist;
         for (const Pool& p : pools)
         {
-            if (za::fabs(p.z - v.pos[2]) > 0.5f || p.s->texinfo->texnum != ts.texinfo->texnum)
+            if (za::fabs(p.z - poolZ) > 0.5f || p.s->texinfo->texnum != ts.texinfo->texnum)
             {
                 continue;
             }
@@ -2812,7 +2856,7 @@ FloodLightCheck floodLightCheck()
             const glm::vec2 at = rim + in * depth;
             for (const Pool& p : pools)
             {
-                if (za::fabs(p.z - v.pos[2]) <= 0.5f && p.s->texinfo->texnum == ts.texinfo->texnum && holds(p, at))
+                if (za::fabs(p.z - poolZ) <= 0.5f && p.s->texinfo->texnum == ts.texinfo->texnum && holds(p, at))
                 {
                     ref = lightAtPoint(*p.s, at, p.z);
                     break;
