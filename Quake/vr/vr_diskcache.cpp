@@ -557,10 +557,13 @@ bool writeAtomic(const za::String& path, const Part* parts, int count)
     {
         ok = !parts[i].size || fwrite(parts[i].data, 1, parts[i].size, out) == parts[i].size;
     }
-    const double s0 = Sys_DoubleTime();
-    ok = ok && files::syncFile(out); // (on the disk before the rename: never a short file by the final name)
-    disk.syncs.fetchAddRelaxed(1);
-    disk.syncUs.fetchAddRelaxed(static_cast<long long>((Sys_DoubleTime() - s0) * 1e6));
+    if (ok)
+    {
+        const double s0 = Sys_DoubleTime();
+        ok              = files::syncFile(out); // (on the disk before the rename: never a short file by the final name)
+        disk.syncs.fetchAddRelaxed(1);
+        disk.syncUs.fetchAddRelaxed(static_cast<long long>((Sys_DoubleTime() - s0) * 1e6));
+    }
     ok = fclose(out) == 0 && ok;
     if (!ok || !files::rename(tmp.cStr(), path.cStr()))
     {
@@ -781,6 +784,7 @@ int readRgbaAt(const za::String& folder, unsigned long long key, unsigned char* 
     if (w != static_cast<unsigned>(width) || h != static_cast<unsigned>(height) ||
         data.size() != static_cast<za::SizeT>(width) * height * 4)
     {
+        discard(folder + nameOf(key, "nrm"));
         return 3;
     }
     ZA_MEMCPY(rgba, data.data(), data.size());

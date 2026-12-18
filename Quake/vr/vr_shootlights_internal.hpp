@@ -64,11 +64,12 @@ struct World
     const ::qmodel_s*    model{nullptr};
     char                 name[64]{};
     int                  surfaces{0};
-    unsigned             marks{0}; // (geomodtex::generation when found)
-    za::Vector<TexLamps> textures; // by the world's texture number
-    za::Vector<Lamp>     lamps;    // by surface
-    za::Vector<int>      first;    // a surface's first lamp (surfaces + 1)
-    za::Vector<int>      subFirst; // brush model k's first surface (numsubmodels + 1)
+    unsigned             marks{0};           // (geomodtex::generation when found)
+    za::Vector<TexLamps> textures;           // by the world's texture number
+    za::Vector<Lamp>     lamps;              // by surface
+    za::Vector<int>      first;              // a surface's first lamp (surfaces + 1)
+    int                  numSubmodels{0};    // world's submodel count (for sub-place indexing)
+    bool                 hasSubLamps{false}; // true if any lamp lies on a brush submodel (sub > 0)
 
     [[nodiscard]] const Region& region(const Lamp& l) const;
     [[nodiscard]] bool          current(const ::qmodel_s* m) const;
