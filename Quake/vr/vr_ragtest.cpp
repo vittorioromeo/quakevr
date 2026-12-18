@@ -840,10 +840,23 @@ bool woundBegan(const Run&, const ragactive::State* s, const char*& detail)
     return s && s->death.on && s->death.woundArm >= 0;
 }
 
-bool stumbleBegan(const Run&, const ragactive::State* s, const char*& detail)
+// Killed on the move (fireStumble's walk): his death animation's stumble (Death::stumble), or, a procedural death's
+// since deaths2, a dying stagger's: a balance step or more taken the way he ran, then given way.
+bool stumbleBegan(const Run& run, const ragactive::State* s, const char*& detail)
 {
-    detail = "stumbling on, a leg stepping ahead";
-    return s && s->death.on && s->death.stumble;
+    if (!s || !s->death.on)
+    {
+        return false;
+    }
+    if (s->death.stumble)
+    {
+        detail = "stumbling on, a leg stepping ahead";
+        return true;
+    }
+    detail                  = "a dying stagger: balance steps on the way he ran, then down";
+    const ragtest::Force* f = ragtest::forced(run.num);
+    return f && s->death.staggered && s->death.gaveAt >= 0.0 && s->stagger.steps >= 1 &&
+           glm::dot(s->stagger.dir, f->walk) > 0.7f * glm::length(f->walk);
 }
 
 bool crawlBegan(const Run&, const ragactive::State* s, const char*& detail)

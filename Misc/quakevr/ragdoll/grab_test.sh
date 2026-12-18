@@ -23,12 +23,17 @@ FILTER="grabs at|ragenv: [0-9]+ (left|right) hand (holds|lets go \(grab)|rror|CR
 one() { # one <A> <grab> <before B is passed by> <then>
     # (vr_ragdoll_active_baked 1: a body here is the falling one's prop to grab, where its baked death animation leaves
     # it; deathproc's procedural reel moves it off the falling one's way: "grab rag knight/enforcer" found no grab.)
-    tb_run_sh -Script "sv_random_seed ${SEED:-7};map vrtesthall;wait30;god;notarget;developer 1;vr_debug_ragdoll 1;vr_ragdoll_active_baked 1;vr_knockdown_chance 100;vr_ragdoll_active_grab $2;setpos -150 0 24 0 90 0;wait5;vr_test_spawn $MONSB;vr_test_spawn_dist ${DB:-150};impulse 241;wait5;$3;vr_test_spawn $1;vr_test_spawn_dist 110;impulse 241;wait40;$4;wait300;toggleconsole;quit" -Filter "$FILTER" -Timeout 300 2>&1 | tr -d '\r'
+    tb_run_sh -Script "sv_random_seed ${SEED:-${CASESEED:-7}};map vrtesthall;wait30;god;notarget;developer 1;vr_debug_ragdoll 1;vr_ragdoll_active_baked 1;vr_knockdown_chance 100;vr_ragdoll_active_grab $2;setpos -150 0 24 0 90 0;wait5;vr_test_spawn $MONSB;vr_test_spawn_dist ${DB:-150};impulse 241;wait5;$3;vr_test_spawn $1;vr_test_spawn_dist 110;impulse 241;wait40;$4;wait300;toggleconsole;quit" -Filter "$FILTER" -Timeout 300 2>&1 | tr -d '\r'
 }
 for c in $CASES; do
     pass=0
     all=0
     for m in $MONS; do
+        # (ragtwo 2026-12-18: at seed 7 the enforcer's fall only brushes B's ragdoll, at 1.3 to 1.7 m/s: at 170 he grabbed
+        # in one run and missed in the next of the same build. At seed 8 he falls at it, 3.2 to 6.9 m/s, and grabs with B
+        # at 150 to 200, on 5fd702fdf6 (12-13) and 9ad8698c26 alike.)
+        CASESEED=7
+        [ $c = rag ] && [ $m = 8 ] && CASESEED=8
         case $c in
         death) out=$(one $m 1 "wait1" "vr_test_kill 1") ;;
         rag)   out=$(DB=170 one $m 1 "$RAGB" "vr_test_kill 1") ;;
