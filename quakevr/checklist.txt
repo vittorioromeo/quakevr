@@ -118,6 +118,7 @@ Flat-screen or VR: Blast a crater at the pool's rim and look along where the edg
 VR: Swing an axe edge first into a dead grunt lying on the floor, from about a step away: when the blow lands, the axe now stays stuck in the body; before, the body often slid off and the axe came away. {tags:vr,weapons} {test:axe_corpse}
 Flat-screen or VR: Shove the armed grunt once (kick him in flat): as he gets his balance back, his free hand comes back onto his gun. Before, the gun slid off his body and the two hands stayed apart. {tags:flatscreen,vr,enemies} {test:stagger_grunt}
 Flat-screen or VR: Shove the armed enforcer once (kick him in flat): his free hand ends on his gun again, not a hand's width off it. {tags:flatscreen,vr,enemies} {test:stagger_enforcer}
+VR: Let go of the lighter near your belt and, as it flies home, grip the flashlight while it is lit up: the flashlight comes to your hand, never the lighter passing by. {tags:vr} {test:highlight_destruction}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}

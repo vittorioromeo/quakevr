@@ -123,6 +123,9 @@ void restoreState();
 // QVR_BUTTON_*HANDBUSY, and its aim beam is not drawn).
 [[nodiscard]] bool holds(int hand);
 
+// Whether the lamp was lit up for `hand` in the last view: its next grip press is the lamp's.
+[[nodiscard]] bool litFor(int hand);
+
 // How far `hand` is from where it reaches the lamp not held (on the body, on its way home, on the head; on a gun, the
 // free hand), over that reach: below 1 it is at the lamp (lit, taken by a press). Very large when no hand reaches it.
 // vr_body_collide lets the body go of a hand coming to it (as of a hand coming to a holster): the hand is drawn where

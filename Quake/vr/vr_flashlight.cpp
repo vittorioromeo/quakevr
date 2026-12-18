@@ -3753,6 +3753,11 @@ bool holds(int hand)
     return flashlightEnabled() && st().mode == Mode::Held && st().holder == hand;
 }
 
+bool litFor(int hand)
+{
+    return flashlightEnabled() && hand >= 0 && hand < 2 && st().hovered[hand];
+}
+
 float reachRatio(const hands::State& s, int hand)
 {
     if (!flashlightEnabled() || !st().placed || !s.valid || hand < 0 || hand > 1 || st().mode == Mode::Held ||
