@@ -7,9 +7,9 @@
    "category": "Comfort",
    "subcategory": "Turning",
    "kind": "choice",
-   "label": "Turning",
-   "help": "Smooth: the turning stick turns you steadily (Turn Speed). Snap: each push turns you at once by the angle.",
-   "path": "Advanced Settings > Movement > Locomotion > Turning",
+   "label": "Snap Angle",
+   "help": "Choose the angle for each snap. Turning Mode Off disables stick turning.",
+   "path": "Advanced Settings > Movement > Locomotion > Snap Angle",
    "default": "0",
    "choices": [
     {
@@ -18,15 +18,15 @@
     },
     {
      "value": "30",
-     "label": "Snap 30"
+     "label": "30"
     },
     {
      "value": "45",
-     "label": "Snap 45"
+     "label": "45"
     },
     {
      "value": "90",
-     "label": "Snap 90"
+     "label": "90"
     }
    ]
   },
