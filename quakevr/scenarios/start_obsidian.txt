@@ -1,0 +1,9 @@
+# start_obsidian: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". oldtests (ROUND28): start's wall between the water and the lava rooms, as mp_geomodobsidian blasts it (its look: eye 818 857 -10).
+title Quake's start map: the wall between the water and the lava
+map start
+start 818 857 -32 129
+god
+notarget
+cvar vr_geomod 1
+give "Rocket Launcher" main
+cmd give r 100

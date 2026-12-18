@@ -1,0 +1,8 @@
+# lamps_mg3_map3: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". oldtests (ROUND28): Dawn of the Machine's map3: tech03_lght strips, some switched off (lamp_verdicts_test.py). Needs MG3.
+title Dawn of the Machine map3: its light strips to shoot out
+campaign mg3
+map map3
+god
+notarget
+give "Shotgun" main
+cmd give s 100

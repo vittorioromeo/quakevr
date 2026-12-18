@@ -1,0 +1,9 @@
+# lamps_mg3_start: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". oldtests (ROUND28): Dawn of the Machine's start, where he stood for his save lightbug3 (shootlights6_test.sh aims from there). Needs MG3.
+title Dawn of the Machine's start: a hanging light fixture up ahead
+campaign mg3
+map start
+start 646 276 88 40
+god
+notarget
+give "Shotgun" main
+cmd give s 100

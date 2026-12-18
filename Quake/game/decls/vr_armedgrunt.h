@@ -360,6 +360,8 @@ float VR_AG_AltAmmoChance (float skill, float arena, float wave); // the chance 
 void VR_AG_AltAmmoRoll (game::Ent g, float want, float* flags, game::Ent inst, float want2, float* flags2); // (VR_AM_Spawn)
 void VR_AG_AltAmmoTestsBegin (float t); // (vr_agrunt_test t begins: the chance 0 for the tests before it but 277)
 void VR_AG_AltAmmoTestsEnd (); // (... over: as it was)
+void VR_AG_BlastCarveTestsBegin (float t); // (vr_agrunt_test 47 begins: blasts carve nothing, vr_geomod_explosions 0)
+void VR_AG_BlastCarveTestsEnd (); // (... over: as it was)
 void VR_AGAA_Frame (); // (vr_armedgrunt_altammo_test.cpp: hand-written)
 void VR_HUMS_Frame (); // (vr_humscheme_test.cpp: hand-written)
 void VR_AGCG_Frame (); // (vr_corpsegun_test.cpp: hand-written)

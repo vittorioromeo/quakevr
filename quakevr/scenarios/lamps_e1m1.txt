@@ -1,0 +1,9 @@
+# lamps_e1m1: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". oldtests (ROUND28): a tlight02 ceiling lamp at -368 2680 208, up ahead (vr_shootlights_test pose lamp's view); an axe to throw at it.
+title e1m1: a ceiling lamp to shoot or throw an axe at
+map e1m1
+start -232 2680 -102 180
+god
+notarget
+give "Axe" main
+give "Shotgun" off
+cmd give s 100
