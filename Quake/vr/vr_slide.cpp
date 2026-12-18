@@ -55,11 +55,7 @@ namespace
 {
 
 // The turning stick's gesture (stickGesture): armed back in the middle, held while pulled down.
-struct Gesture
-{
-    bool armed{true};
-    bool held{false};
-};
+using Gesture = StickGesture;
 
 
 // The headset's view drop in a slide (vr_slide_camera; viewDrop): this machine's player, eased.
@@ -849,7 +845,13 @@ float viewDropShare()
 
 bool stickGesture(const glm::vec2& st, bool allowed)
 {
-    Gesture&    g   = presentation().stick;
+    bool started = false;
+    return stickDown(presentation().stick, st, allowed, started);
+}
+
+bool stickDown(StickGesture& g, const glm::vec2& st, bool allowed, bool& started)
+{
+    started         = false;
     const float len = glm::length(st);
     if (len < 0.3f)
     {
@@ -879,6 +881,7 @@ bool stickGesture(const glm::vec2& st, bool allowed)
     {
         g.held  = true;
         g.armed = false;
+        started = true;
     }
     return g.held;
 }

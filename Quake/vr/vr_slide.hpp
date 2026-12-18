@@ -214,6 +214,16 @@ void payParts(Slide& s, double now, const Tuning& t, Pay&& pay)
 [[nodiscard]] bool stickGesture(const glm::vec2& st, bool allowed);
 [[nodiscard]] bool gestureHeld();
 
+// The turning stick pulled straight down, as the slide's gesture reads it (the one rule: vr_slide_stick_angle and
+// _threshold, armed back in the middle): its state, and a frame of it. Returns whether it is held; `started` set on
+// the frame it begins. The slide's own and the crouch toggle's (vr_crouch_button 1, vr_seated.cpp).
+struct StickGesture
+{
+    bool armed{true};
+    bool held{false};
+};
+[[nodiscard]] bool stickDown(StickGesture& g, const glm::vec2& st, bool allowed, bool& started);
+
 // VR_Init: vr_slide_test.
 void init();
 // Every frame (vr_input.cpp): the running test.

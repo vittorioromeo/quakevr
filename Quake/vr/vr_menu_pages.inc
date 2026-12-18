@@ -543,6 +543,8 @@
         row(opt::vr_slide_stick_threshold),
         row(opt::vr_slide_stick_angle),
         row(opt::vr_stick_up),
+        row(opt::vr_crouch_button), // (crouchtut: also on VR Settings > Controls and Seated Play)
+        row(opt::vr_seated_crouch_depth),
         row(opt::vr_slide_body),
         row(opt::vr_slide_legs),
         row(opt::vr_slide_camera),

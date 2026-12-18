@@ -76,6 +76,7 @@ vr_swim|0|Options - Locomotion and Controls|Swimming|Options > Locomotion and Co
 vr_water_jump|0|Options - Locomotion and Controls|Jump Out of Water|Options > Locomotion and Controls > Jump Out of Water
 vr_menu_button|0|Options - Locomotion and Controls|Menu Button|Options > Locomotion and Controls > Menu Button
 vr_stick_up|0|Options - Locomotion and Controls|Turning Stick Up|Options > Locomotion and Controls > Turning Stick Up
+vr_crouch_button|0|Options - Locomotion and Controls|Crouch Button|Options > Locomotion and Controls > Crouch Button
 |0|Options - Locomotion and Controls|Controller Bindings|Options > Locomotion and Controls > Controller Bindings
 |0|Options - Locomotion and Controls|Reset This Page|Options > Locomotion and Controls > Reset This Page
 @page|0|Options - Keyboard, Mouse and Controller||Options > Keyboard, Mouse and Controller
@@ -111,6 +112,7 @@ vr_bullettime_tap_gesture|0|Options - Weapons and Bullet Time|Screen Tap|Options
 vr_bullettime_tap_blow_quiet|0|Options - Weapons and Bullet Time|Quiet After Blows|Options > Weapons and Bullet Time > Quiet After Blows
 |0|Options - Weapons and Bullet Time|Reset This Page|Options > Weapons and Bullet Time > Reset This Page
 @page|0|Options - Gameplay||Options > Gameplay
+vr_geomod|0|Options - Gameplay|Destructible World (Experimental)|Options > Gameplay > Destructible World (Experimental)
 vr_agrunt_repl|0|Options - Gameplay|Replace All Humanoids|Options > Gameplay > Replace All Humanoids
 vr_enemy_drops|0|Options - Gameplay|Enemy Weapon Drops|Options > Gameplay > Enemy Weapon Drops
 vr_enemy_held_drops|0|Options - Gameplay|Dead Enemies' Weapons|Options > Gameplay > Dead Enemies' Weapons
@@ -147,6 +149,7 @@ vr_gadget_arm|0|Options - Body and Flashlight|Wrist Gadget Arm|Options > Body an
 vr_lean_detect|0|Options - Body and Flashlight|Leaning Detection|Options > Body and Flashlight > Leaning Detection
 |0|Options - Body and Flashlight|Reset Position|Options > Body and Flashlight > Reset Position
 vr_flashlight|0|Options - Body and Flashlight|Flashlight|Options > Body and Flashlight > Flashlight
+vr_lighter|0|Options - Body and Flashlight|Belt Lighter|Options > Body and Flashlight > Belt Lighter
 vr_flashlight_side|0|Options - Body and Flashlight|Flashlight Side|Options > Body and Flashlight > Flashlight Side
 |0|Options - Body and Flashlight|Reset This Page|Options > Body and Flashlight > Reset This Page
 @page|0|Options - Player Appearance||Options > Player Appearance
@@ -323,6 +326,7 @@ vr_gadget_arm|1|Body and Display|Wrist Gadget Arm|Advanced Settings > Body and D
 vr_flashlight_side|1|Body and Display|Flashlight Side|Advanced Settings > Body and Display > Flashlight Side
 vr_world_scale|1|Body and Display|World Scale|Advanced Settings > Body and Display > World Scale
 vr_floor_offset|1|Body and Display|Floor Offset|Advanced Settings > Body and Display > Floor Offset
+vr_lighter|1|Body and Display|Belt Lighter|Advanced Settings > Body and Display > Belt Lighter
 vr_flashlight|1|Body and Display|Chest Flashlight|Advanced Settings > Body and Display > Chest Flashlight
 vr_body_mode|1|Body and Display|Body|Advanced Settings > Body and Display > Body
 vr_leg_holster_model_enabled|1|Body and Display|Holster Models|Advanced Settings > Body and Display > Holster Models
@@ -409,6 +413,7 @@ vr_tips_size|1|Tips|Panel Text Size|Advanced Settings > Tips > Panel Text Size
 |1|Tips|Show the Torch Tip Now|Advanced Settings > Tips > Show the Torch Tip Now
 |1|Tips|List This Map's Tips|Advanced Settings > Tips > List This Map's Tips
 |1|Tips|Reset This Page|Advanced Settings > Tips > Reset This Page
+@page|1|Settings Shortcuts||Advanced Settings > Settings Shortcuts
 @page|1|Play||Advanced Settings > Play
 |1|Play|VR Calibration|Advanced Settings > Play > VR Calibration
 |1|Play|VR Hub|Advanced Settings > Play > VR Hub
@@ -660,6 +665,7 @@ vr_flashlight_cord|1|Flashlight|Cord|Advanced Settings > Flashlight > Cord
 vr_flashlight_hue|1|Flashlight|Beam Colour|Advanced Settings > Flashlight > Beam Colour
 vr_flashlight_flick|1|Flashlight|Flick to Turn Over|Advanced Settings > Flashlight > Flick to Turn Over
 vr_flashlight_flick_speed|1|Flashlight|Flick Strength|Advanced Settings > Flashlight > Flick Strength
+vr_magholster_gear_return_range|1|Flashlight|Gear Return Range|Advanced Settings > Flashlight > Gear Return Range
 vr_flashlight_grab_range|1|Flashlight|Grab Range|Advanced Settings > Flashlight > Grab Range
 vr_flashlight_head_range|1|Flashlight|Head Clip Range|Advanced Settings > Flashlight > Head Clip Range
 vr_flashlight_gun_range|1|Flashlight|Gun Clip Range|Advanced Settings > Flashlight > Gun Clip Range
@@ -739,7 +745,7 @@ vr_seated_reach_start|0|Seated Play|Reach: Starts At|Options > Height and Hand C
 vr_seated_reach_floor|0|Seated Play|Reach: Floor At|Options > Height and Hand Calibration > Seated Play > Reach: Floor At
 vr_seated_crouch_depth|0|Seated Play|Crouch Depth|Options > Height and Hand Calibration > Seated Play > Crouch Depth
 |0|Seated Play|Crouch Toggle|Options > Height and Hand Calibration > Seated Play > Crouch Toggle
-vr_seated_crouch_button|0|Seated Play|Crouch Button|Options > Height and Hand Calibration > Seated Play > Crouch Button
+vr_crouch_button|0|Seated Play|Crouch Button|Options > Height and Hand Calibration > Seated Play > Crouch Button
 |0|Seated Play|Print Seated Status|Options > Height and Hand Calibration > Seated Play > Print Seated Status
 |0|Seated Play|Reset This Page|Options > Height and Hand Calibration > Seated Play > Reset This Page
 @page|0|Body Calibration||Options > Body and Equipment > Body Calibration
@@ -792,6 +798,41 @@ vr_blood_health_rate|0|Blood Feedback|Pulse Rate|Options > Comfort, Teleport and
 vr_blood_health_rate_scale|0|Blood Feedback|Low-health Rate Scale|Options > Comfort, Teleport and Turning > Blood Feedback > Low-health Rate Scale
 vr_blood_health_curve|0|Blood Feedback|Health Scaling Curve|Options > Comfort, Teleport and Turning > Blood Feedback > Health Scaling Curve
 |0|Blood Feedback|Reset This Page|Options > Comfort, Teleport and Turning > Blood Feedback > Reset This Page
+@page|0|Lighter||Options > Body and Flashlight > Lighter Settings
+vr_lighter|0|Lighter|Belt Lighter|Options > Body and Flashlight > Lighter Settings > Belt Lighter
+vr_lighter_scale|0|Lighter|Lighter Size|Options > Body and Flashlight > Lighter Settings > Lighter Size
+vr_lighter_flame_scale|0|Lighter|Flame Size|Options > Body and Flashlight > Lighter Settings > Flame Size
+vr_lighter_side|0|Lighter|Side|Options > Body and Flashlight > Lighter Settings > Side
+vr_lighter_cord|0|Lighter|Cord|Options > Body and Flashlight > Lighter Settings > Cord
+vr_lighter_flick|0|Lighter|Wrist Flick|Options > Body and Flashlight > Lighter Settings > Wrist Flick
+vr_magholster_gear_return_range|0|Lighter|Gear Return Range|Options > Body and Flashlight > Lighter Settings > Gear Return Range
+vr_lighter_grab_range|0|Lighter|Grab Range|Options > Body and Flashlight > Lighter Settings > Grab Range
+vr_lighter_flick_speed|0|Lighter|Flick Speed (deg/s)|Options > Body and Flashlight > Lighter Settings > Flick Speed (deg/s)
+vr_lighter_forward|0|Lighter|Belt Forward (m)|Options > Body and Flashlight > Lighter Settings > Belt Forward (m)
+vr_lighter_out|0|Lighter|Belt Out (m)|Options > Body and Flashlight > Lighter Settings > Belt Out (m)
+vr_lighter_up|0|Lighter|Belt Up (m)|Options > Body and Flashlight > Lighter Settings > Belt Up (m)
+vr_lighter_armor_forward|0|Lighter|With Armor (m)|Options > Body and Flashlight > Lighter Settings > With Armor (m)
+vr_lighter_tilt|0|Lighter|Belt Tilt|Options > Body and Flashlight > Lighter Settings > Belt Tilt
+vr_lighter_yaw|0|Lighter|Belt Yaw|Options > Body and Flashlight > Lighter Settings > Belt Yaw
+vr_lighter_roll|0|Lighter|Belt Roll|Options > Body and Flashlight > Lighter Settings > Belt Roll
+vr_lighter_hand_x|0|Lighter|Grip Forward (cm)|Options > Body and Flashlight > Lighter Settings > Grip Forward (cm)
+vr_lighter_hand_y|0|Lighter|Grip Palm (cm)|Options > Body and Flashlight > Lighter Settings > Grip Palm (cm)
+vr_lighter_hand_z|0|Lighter|Grip Up (cm)|Options > Body and Flashlight > Lighter Settings > Grip Up (cm)
+vr_lighter_hand_pitch|0|Lighter|Grip Pitch|Options > Body and Flashlight > Lighter Settings > Grip Pitch
+vr_lighter_hand_yaw|0|Lighter|Grip Yaw|Options > Body and Flashlight > Lighter Settings > Grip Yaw
+vr_lighter_hand_roll|0|Lighter|Grip Roll|Options > Body and Flashlight > Lighter Settings > Grip Roll
+|0|Lighter|Lighter Key|Options > Body and Flashlight > Lighter Settings > Lighter Key
+vr_lighter_fingers|0|Lighter|Fingers|Options > Body and Flashlight > Lighter Settings > Fingers
+vr_lighter_overlap|0|Lighter|Overlap|Options > Body and Flashlight > Lighter Settings > Overlap
+vr_lighter_bias_thumb|0|Lighter|Thumb|Options > Body and Flashlight > Lighter Settings > Thumb
+vr_lighter_bias_index|0|Lighter|Index Finger|Options > Body and Flashlight > Lighter Settings > Index Finger
+vr_lighter_bias_middle|0|Lighter|Middle Finger|Options > Body and Flashlight > Lighter Settings > Middle Finger
+vr_lighter_bias_ring|0|Lighter|Ring Finger|Options > Body and Flashlight > Lighter Settings > Ring Finger
+vr_lighter_bias_pinky|0|Lighter|Little Finger|Options > Body and Flashlight > Lighter Settings > Little Finger
+vr_lighter_thumb_x|0|Lighter|Thumb X (forward)|Options > Body and Flashlight > Lighter Settings > Thumb X (forward)
+vr_lighter_thumb_y|0|Lighter|Thumb Y (palm)|Options > Body and Flashlight > Lighter Settings > Thumb Y (palm)
+vr_lighter_thumb_z|0|Lighter|Thumb Z (up)|Options > Body and Flashlight > Lighter Settings > Thumb Z (up)
+|0|Lighter|Reset This Page|Options > Body and Flashlight > Lighter Settings > Reset This Page
 @page|0|Doom||Options > HUD, Haptics and Sound > Doom on the Wrist Gadget
 |0|Doom|Open or Close Doom|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Open or Close Doom
 |0|Doom|Open the WAD Folder|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Open the WAD Folder
@@ -1208,6 +1249,19 @@ vr_agrunt_w_justice|1|Armed Grunts|Justice Knight's Sword|Advanced Settings > Co
 vr_agrunt_w_judge|1|Armed Grunts|Judicator's Sword|Advanced Settings > Combat > Armed Grunts > Judicator's Sword
 vr_agrunt_w_phantom|1|Armed Grunts|Phantom Sword (Rogue's Data)|Advanced Settings > Combat > Armed Grunts > Phantom Sword (Rogue's Data)
 |1|Armed Grunts|Reset This Page|Advanced Settings > Combat > Armed Grunts > Reset This Page
+@page|1|Worn Backpacks||Advanced Settings > Combat > Worn Backpacks
+vr_worn_backpack_lift_force|1|Worn Backpacks|Pull That Lifts|Advanced Settings > Combat > Worn Backpacks > Pull That Lifts
+vr_worn_backpack_two_hand_mult|1|Worn Backpacks|Two-Hand Pull|Advanced Settings > Combat > Worn Backpacks > Two-Hand Pull
+vr_worn_backpack_pool|1|Worn Backpacks|Damage That Tears It|Advanced Settings > Combat > Worn Backpacks > Damage That Tears It
+vr_worn_backpack_pool_blast|1|Worn Backpacks|Explosions' Share|Advanced Settings > Combat > Worn Backpacks > Explosions' Share
+vr_worn_backpack_pool_fire|1|Worn Backpacks|Fire's Share|Advanced Settings > Combat > Worn Backpacks > Fire's Share
+vr_worn_backpack_hit_roll|1|Worn Backpacks|Extra Hit Chance|Advanced Settings > Combat > Worn Backpacks > Extra Hit Chance
+vr_worn_backpack_hit_ref|1|Worn Backpacks|Hit Damage|Advanced Settings > Combat > Worn Backpacks > Hit Damage
+vr_worn_backpack_impact|1|Worn Backpacks|Landing That Tears It|Advanced Settings > Combat > Worn Backpacks > Landing That Tears It
+vr_worn_backpack_reserve|1|Worn Backpacks|Spare Ammo in It|Advanced Settings > Combat > Worn Backpacks > Spare Ammo in It
+vr_worn_backpack_volume|1|Worn Backpacks|Rip Volume|Advanced Settings > Combat > Worn Backpacks > Rip Volume
+vr_worn_backpack_mass|1|Worn Backpacks|Weight|Advanced Settings > Combat > Worn Backpacks > Weight
+|1|Worn Backpacks|Reset This Page|Advanced Settings > Combat > Worn Backpacks > Reset This Page
 @page|1|Armed Humanoid Replacements||Advanced Settings > Combat > Armed Humanoid Replacements
 vr_agrunt_repl|1|Armed Humanoid Replacements|Replace All Humanoids|Advanced Settings > Combat > Armed Humanoid Replacements > Replace All Humanoids
 vr_agknight|1|Armed Humanoid Replacements|Armed Knights|Advanced Settings > Combat > Armed Humanoid Replacements > Armed Knights
@@ -1394,6 +1448,7 @@ vr_knockdown_ledge_show|1|Knockdowns|Show Ledge Shove Zones|Advanced Settings > 
 @page|1|Holding Enemies||Advanced Settings > Combat > Holding Enemies
 vr_foegrab|1|Holding Enemies|Holding Enemies|Advanced Settings > Combat > Holding Enemies > Holding Enemies
 vr_foegrab_ragdoll|1|Holding Enemies|Grab Limbs as Ragdolls|Advanced Settings > Combat > Holding Enemies > Grab Limbs as Ragdolls
+vr_foegrab_shoveoff|1|Holding Enemies|Held Enemies Shove You Off|Advanced Settings > Combat > Holding Enemies > Held Enemies Shove You Off
 vr_foegrab_leniency|1|Holding Enemies|Touch Leniency|Advanced Settings > Combat > Holding Enemies > Touch Leniency
 vr_foegrab_break|1|Holding Enemies|Let Go Beyond|Advanced Settings > Combat > Holding Enemies > Let Go Beyond
 vr_foegrab_slip|1|Holding Enemies|Held Body Slips Beyond|Advanced Settings > Combat > Holding Enemies > Held Body Slips Beyond
@@ -1574,6 +1629,8 @@ vr_slide|1|Locomotion|Sliding|Advanced Settings > Movement > Locomotion > Slidin
 vr_slide_stick_threshold|1|Locomotion|Slide Stick Pull|Advanced Settings > Movement > Locomotion > Slide Stick Pull
 vr_slide_stick_angle|1|Locomotion|Slide Stick Angle|Advanced Settings > Movement > Locomotion > Slide Stick Angle
 vr_stick_up|1|Locomotion|Turning Stick Up|Advanced Settings > Movement > Locomotion > Turning Stick Up
+vr_crouch_button|1|Locomotion|Crouch Button|Advanced Settings > Movement > Locomotion > Crouch Button
+vr_seated_crouch_depth|1|Locomotion|Crouch Depth|Advanced Settings > Movement > Locomotion > Crouch Depth
 vr_slide_body|1|Locomotion|Slide Body Pose|Advanced Settings > Movement > Locomotion > Slide Body Pose
 vr_slide_legs|1|Locomotion|Slide Legs Follow Slide|Advanced Settings > Movement > Locomotion > Slide Legs Follow Slide
 vr_slide_camera|1|Locomotion|Slide View|Advanced Settings > Movement > Locomotion > Slide View
@@ -1585,6 +1642,10 @@ freelook|1|Locomotion|Mouse Look|Advanced Settings > Movement > Locomotion > Mou
 lookstrafe|1|Locomotion|Look Strafe|Advanced Settings > Movement > Locomotion > Look Strafe
 lookspring|1|Locomotion|Look Spring|Advanced Settings > Movement > Locomotion > Look Spring
 vr_flat_aim_mode|1|Locomotion|Right Click Ironsight|Advanced Settings > Movement > Locomotion > Right Click Ironsight
+vr_flat_block_ads_reload|1|Locomotion|Block Aim During Reload|Advanced Settings > Movement > Locomotion > Block Aim During Reload
+vr_flat_lighter_pitch|1|Locomotion|Lighter Hand Pitch|Advanced Settings > Movement > Locomotion > Lighter Hand Pitch
+vr_flat_lighter_yaw|1|Locomotion|Lighter Hand Yaw|Advanced Settings > Movement > Locomotion > Lighter Hand Yaw
+vr_flat_lighter_roll|1|Locomotion|Lighter Hand Roll|Advanced Settings > Movement > Locomotion > Lighter Hand Roll
 vr_flat_aim_zoom|1|Locomotion|Right Click Aim|Advanced Settings > Movement > Locomotion > Right Click Aim
 vr_flat_zoom_centre|1|Locomotion|Zoom Aim Gun To Centre|Advanced Settings > Movement > Locomotion > Zoom Aim Gun To Centre
 vr_flat_zoom_visor|1|Locomotion|Zoom Aim Visor Look|Advanced Settings > Movement > Locomotion > Zoom Aim Visor Look
@@ -1633,6 +1694,7 @@ vr_flat_grenade_arm_mode|1|Locomotion|Quick Grenade Fire Button|Advanced Setting
 vr_flat_swap_anim|1|Locomotion|Hand Swap Animation|Advanced Settings > Movement > Locomotion > Hand Swap Animation
 vr_flat_grab_preview|1|Locomotion|Force Grab Preview|Advanced Settings > Movement > Locomotion > Force Grab Preview
 vr_flat_grab_hold|1|Locomotion|Grab / Pull Key|Advanced Settings > Movement > Locomotion > Grab / Pull Key
+vr_flat_drag_slowdown|1|Locomotion|Heavy Drag Slowdown|Advanced Settings > Movement > Locomotion > Heavy Drag Slowdown
 vr_flat_overhand_both|1|Locomotion|Quick Melee: Both Fists|Advanced Settings > Movement > Locomotion > Quick Melee: Both Fists
 vr_flat_1h_dagger|1|Locomotion|Daggers One-Handed|Advanced Settings > Movement > Locomotion > Daggers One-Handed
 vr_flat_1h_axe|1|Locomotion|Axes One-Handed|Advanced Settings > Movement > Locomotion > Axes One-Handed
@@ -1695,9 +1757,10 @@ vr_closequarters_angle|1|Locomotion|Angle Leniency|Advanced Settings > Movement 
 vr_closequarters_angle_falloff|1|Locomotion|Angle Falloff|Advanced Settings > Movement > Locomotion > Angle Falloff
 vr_closequarters_brake|1|Locomotion|Brake Momentum|Advanced Settings > Movement > Locomotion > Brake Momentum
 vr_closequarters_braking|1|Locomotion|Braking|Advanced Settings > Movement > Locomotion > Braking
-vr_snap_turn|1|Locomotion|Turning|Advanced Settings > Movement > Locomotion > Turning
+vr_menu_turning|1|Locomotion|Turning Mode|Advanced Settings > Movement > Locomotion > Turning Mode
+vr_snap_turn|1|Locomotion|Snap Angle|Advanced Settings > Movement > Locomotion > Snap Angle
 vr_turn_speed|1|Locomotion|Turn Speed|Advanced Settings > Movement > Locomotion > Turn Speed
-vr_enable_joystick_turn|1|Locomotion|Enable Joystick Turn|Advanced Settings > Movement > Locomotion > Enable Joystick Turn
+vr_enable_joystick_turn|2|Locomotion|Enable Joystick Turn|Advanced Settings > Movement > Locomotion > Enable Joystick Turn
 vr_teleport_enabled|1|Locomotion|Teleport|Advanced Settings > Movement > Locomotion > Teleport
 vr_teleport_range|1|Locomotion|Teleport Range|Advanced Settings > Movement > Locomotion > Teleport Range
 vr_lean_radius|1|Locomotion|Lean|Advanced Settings > Movement > Locomotion > Lean
@@ -1985,6 +2048,7 @@ vr_debris_mp_max|1|Rocks and Bricks|Most in Multiplayer|Advanced Settings > Carr
 |1|Rocks and Bricks|Reset This Page|Advanced Settings > Carrying and Throwing > Rocks and Bricks > Reset This Page
 @page|1|Crates||Advanced Settings > Carrying and Throwing > Crates
 vr_crates|1|Crates|Crates|Advanced Settings > Carrying and Throwing > Crates > Crates
+vr_dynamite_world|1|Crates|Dynamite in Campaigns|Advanced Settings > Carrying and Throwing > Crates > Dynamite in Campaigns
 vr_crate_health|1|Crates|Health|Advanced Settings > Carrying and Throwing > Crates > Health
 vr_prop_break_speed|1|Crates|Break Speed|Advanced Settings > Carrying and Throwing > Crates > Break Speed
 vr_prop_blow_wear|1|Crates|Blows Wear From|Advanced Settings > Carrying and Throwing > Crates > Blows Wear From
@@ -2937,6 +3001,9 @@ vr_rigqol_big_u|2|Tunables|Rig Studio Problems: Big From (u)|Advanced Settings >
 vr_rigqol_small_deg|2|Tunables|Rig Studio Problems: Small From (deg)|Advanced Settings > Debug > Tunables > Rig Studio Problems: Small From (deg)
 vr_rigqol_big_deg|2|Tunables|Rig Studio Problems: Big From (deg)|Advanced Settings > Debug > Tunables > Rig Studio Problems: Big From (deg)
 vr_rigqol_big_grip|2|Tunables|Rig Studio Problems: Big Grip Slide|Advanced Settings > Debug > Tunables > Rig Studio Problems: Big Grip Slide
+vr_rigqol_far_grip|2|Tunables|Rig Studio Problems: Grip Offset Far Off From (u)|Advanced Settings > Debug > Tunables > Rig Studio Problems: Grip Offset Far Off From (u)
+vr_rigqol_far_turn|2|Tunables|Rig Studio Problems: Grip Turn Far Off From (deg)|Advanced Settings > Debug > Tunables > Rig Studio Problems: Grip Turn Far Off From (deg)
+vr_rigqol_far_place|2|Tunables|Rig Studio Problems: Hand Place Far Off From (u)|Advanced Settings > Debug > Tunables > Rig Studio Problems: Hand Place Far Off From (u)
 vr_rigqol_fix_most_u|2|Tunables|Rig Studio Auto-Fix: Most Move|Advanced Settings > Debug > Tunables > Rig Studio Auto-Fix: Most Move
 vr_rigqol_fix_most_deg|2|Tunables|Rig Studio Auto-Fix: Most Turn|Advanced Settings > Debug > Tunables > Rig Studio Auto-Fix: Most Turn
 vr_throw_peak_span|2|Tunables|Throw Peak Span|Advanced Settings > Debug > Tunables > Throw Peak Span
@@ -2956,6 +3023,11 @@ vr_box3d_substeps|2|Tunables|Box3d Substeps|Advanced Settings > Debug > Tunables
 vr_box3d_player_push|2|Tunables|Box3d Player Push|Advanced Settings > Debug > Tunables > Box3d Player Push
 vr_box3d_hand_push_speed|2|Tunables|Box3d Hand Push Speed|Advanced Settings > Debug > Tunables > Box3d Hand Push Speed
 vr_box3d_player_push_speed|2|Tunables|Box3d Player Push Speed|Advanced Settings > Debug > Tunables > Box3d Player Push Speed
+vr_box3d_giveway_after|2|Tunables|Door Pieces Give Way After|Advanced Settings > Debug > Tunables > Door Pieces Give Way After
+vr_box3d_giveway_speed|2|Tunables|Door Pieces Give Way Under|Advanced Settings > Debug > Tunables > Door Pieces Give Way Under
+vr_box3d_giveway_pass|2|Tunables|Door Pieces Give Way For|Advanced Settings > Debug > Tunables > Door Pieces Give Way For
+vr_box3d_touch_speed|2|Tunables|Prop Touch Sweep From|Advanced Settings > Debug > Tunables > Prop Touch Sweep From
+vr_box3d_float_rest|2|Tunables|Far Floaters Rest Beyond|Advanced Settings > Debug > Tunables > Far Floaters Rest Beyond
 vr_snd_limiter_release|2|Tunables|Snd Limiter Release|Advanced Settings > Debug > Tunables > Snd Limiter Release
 vr_xr_res_warn|2|Tunables|Xr Res Warn|Advanced Settings > Debug > Tunables > Xr Res Warn
 vr_xr_res_warn_mpx|2|Tunables|Xr Res Warn Mpx|Advanced Settings > Debug > Tunables > Xr Res Warn Mpx
@@ -2978,6 +3050,7 @@ vr_heavy_auto_from|2|Tunables|Heavy Auto From|Advanced Settings > Debug > Tunabl
 vr_heavy_auto_full|2|Tunables|Heavy Auto Full|Advanced Settings > Debug > Tunables > Heavy Auto Full
 vr_ghost_hands_solid|2|Tunables|Ghost Hands Solid|Advanced Settings > Debug > Tunables > Ghost Hands Solid
 vr_seated_crouch_ease|2|Tunables|Seated Crouch Ease|Advanced Settings > Debug > Tunables > Seated Crouch Ease
+vr_crouch_toggle_cancel|2|Tunables|Crouch Toggle: Real Crouch Lets Go|Advanced Settings > Debug > Tunables > Crouch Toggle: Real Crouch Lets Go
 vr_debris_area_size|2|Tunables|Debris Area Size|Advanced Settings > Debug > Tunables > Debris Area Size
 vr_debris_edicts_left|2|Tunables|Debris Edicts Left|Advanced Settings > Debug > Tunables > Debris Edicts Left
 vr_bodytrack_fade|2|Tunables|Bodytrack Fade|Advanced Settings > Debug > Tunables > Bodytrack Fade
@@ -3097,6 +3170,8 @@ vr_geomod_door_bit_damage|2|Tunables|Door Piece Break Damage|Advanced Settings >
 vr_geomod_door_bit_small|2|Tunables|Door Light Piece Size|Advanced Settings > Debug > Tunables > Door Light Piece Size
 vr_geomod_door_bit_fade|2|Tunables|Door Rubble Life|Advanced Settings > Debug > Tunables > Door Rubble Life
 vr_geomod_door_bit_rubble|2|Tunables|Door Rubble Size|Advanced Settings > Debug > Tunables > Door Rubble Size
+vr_geomod_door_hollow|2|Tunables|Door Pieces Hollow Share|Advanced Settings > Debug > Tunables > Door Pieces Hollow Share
+vr_geomod_door_bit_kg_max|2|Tunables|Door Piece Heaviest (kg)|Advanced Settings > Debug > Tunables > Door Piece Heaviest (kg)
 vr_geomod_door_bits_light|2|Tunables|Door Light Pieces Kept|Advanced Settings > Debug > Tunables > Door Light Pieces Kept
 vr_brush_budget_mb|2|Tunables|Brush Budget|Advanced Settings > Debug > Tunables > Brush Budget
 vr_brush_slots_start|2|Tunables|Brush Slots Start|Advanced Settings > Debug > Tunables > Brush Slots Start
@@ -3108,10 +3183,20 @@ vr_brush_sync_ms|2|Tunables|Brush Sync Ms|Advanced Settings > Debug > Tunables >
 vr_brush_luxel|2|Tunables|Brush Luxel|Advanced Settings > Debug > Tunables > Brush Luxel
 vr_brush_bake_fill|2|Tunables|Brush Bake Fill|Advanced Settings > Debug > Tunables > Brush Bake Fill
 vr_brush_bake_reach|2|Tunables|Brush Bake Reach|Advanced Settings > Debug > Tunables > Brush Bake Reach
+vr_skyhole_gain|2|Tunables|Sky Hole Light|Advanced Settings > Debug > Tunables > Sky Hole Light
+vr_skyhole_cap|2|Tunables|Sky Hole Light Cap|Advanced Settings > Debug > Tunables > Sky Hole Light Cap
+vr_skyhole_reach|2|Tunables|Sky Hole Light Reach|Advanced Settings > Debug > Tunables > Sky Hole Light Reach
+vr_skyhole_bounce|2|Tunables|Sky Hole Sun Bounce|Advanced Settings > Debug > Tunables > Sky Hole Sun Bounce
+vr_skyhole_merge|2|Tunables|Sky Hole Merge|Advanced Settings > Debug > Tunables > Sky Hole Merge
+vr_skyhole_max|2|Tunables|Sky Hole Lights|Advanced Settings > Debug > Tunables > Sky Hole Lights
+vr_skyhole_step|2|Tunables|Sky Hole Area Step|Advanced Settings > Debug > Tunables > Sky Hole Area Step
+vr_skyhole_least|2|Tunables|Sky Hole Least Light|Advanced Settings > Debug > Tunables > Sky Hole Least Light
+vr_skyhole_default|2|Tunables|Sky Hole Default Sky|Advanced Settings > Debug > Tunables > Sky Hole Default Sky
 vr_brush_bake_world_faces|2|Tunables|World Relight Faces|Advanced Settings > Debug > Tunables > World Relight Faces
 vr_brush_bake_world_jobs|2|Tunables|World Relight Jobs|Advanced Settings > Debug > Tunables > World Relight Jobs
 vr_brush_bake_world_fade|2|Tunables|World Relight Fade|Advanced Settings > Debug > Tunables > World Relight Fade
 vr_brush_bake_world_steps|2|Tunables|World Relight Steps|Advanced Settings > Debug > Tunables > World Relight Steps
+vr_brush_bake_world_step_light|2|Tunables|World Relight Step Light|Advanced Settings > Debug > Tunables > World Relight Step Light
 vr_brush_bake_world_uploads|2|Tunables|World Relight Uploads|Advanced Settings > Debug > Tunables > World Relight Uploads
 vr_brush_bedrock_shade|2|Tunables|Brush Bedrock Shade|Advanced Settings > Debug > Tunables > Brush Bedrock Shade
 vr_geomod_look_dirt_bright|2|Tunables|Carve Look Dirt Brightness|Advanced Settings > Debug > Tunables > Carve Look Dirt Brightness
@@ -3314,6 +3399,9 @@ vr_forcegrab_fx_along|2|Tunables|Effect Start: Towards Fingers|Advanced Settings
 vr_forcegrab_fx_out|2|Tunables|Effect Start: Off The Palm|Advanced Settings > Debug > Tunables > Effect Start: Off The Palm
 vr_forcegrab_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
 vr_forcegrab_cone|2|Tunables|Aim Cone|Advanced Settings > Debug > Tunables > Aim Cone
+vr_forcegrab_palm|2|Tunables|Open Palm Aims|Advanced Settings > Debug > Tunables > Open Palm Aims
+vr_forcegrab_flat_distance|2|Tunables|Flat-Screen Distance|Advanced Settings > Debug > Tunables > Flat-Screen Distance
+vr_forcegrab_flat_cone|2|Tunables|Flat-Screen Aim Cone|Advanced Settings > Debug > Tunables > Flat-Screen Aim Cone
 vr_forcegrab_flick_speed|2|Tunables|Flick Speed|Advanced Settings > Debug > Tunables > Flick Speed
 vr_forcegrab_flick_turn|2|Tunables|Flick Turn|Advanced Settings > Debug > Tunables > Flick Turn
 vr_forcegrab_time|2|Tunables|Flight Time|Advanced Settings > Debug > Tunables > Flight Time
@@ -4263,6 +4351,15 @@ vr_foegrab_raggrab_yank|2|Tunables|Limb Grab Leg Yank|Advanced Settings > Debug 
 vr_foegrab_raggrab_firm|2|Tunables|Limb Grab Stands Firm From|Advanced Settings > Debug > Tunables > Limb Grab Stands Firm From
 vr_foegrab_raggrab_firm_gain|2|Tunables|Limb Grab Stands Firm By|Advanced Settings > Debug > Tunables > Limb Grab Stands Firm By
 vr_foegrab_slip_lean|2|Tunables|Slipped: Falls Leaning Past|Advanced Settings > Debug > Tunables > Slipped: Falls Leaning Past
+vr_foegrab_shove_tell|2|Tunables|Shove-Off: Tell Length|Advanced Settings > Debug > Tunables > Shove-Off: Tell Length
+vr_foegrab_shove_body|2|Tunables|Shove-Off: Body Motion|Advanced Settings > Debug > Tunables > Shove-Off: Body Motion
+vr_foegrab_shove_push|2|Tunables|Shove-Off: Pushes You Back|Advanced Settings > Debug > Tunables > Shove-Off: Pushes You Back
+vr_foegrab_shove_lean|2|Tunables|Shove-Off: Not Leaning Past|Advanced Settings > Debug > Tunables > Shove-Off: Not Leaning Past
+vr_foegrab_shove_yank|2|Tunables|Shove-Off: Yank Speed|Advanced Settings > Debug > Tunables > Shove-Off: Yank Speed
+vr_foegrab_raggrab_reach|2|Tunables|Held: Steps After Its Sway|Advanced Settings > Debug > Tunables > Held: Steps After Its Sway
+vr_foegrab_raggrab_pulled|2|Tunables|Held: Pulled Off Its Place|Advanced Settings > Debug > Tunables > Held: Pulled Off Its Place
+vr_foegrab_raggrab_pull|2|Tunables|Held: Firm Pull Distance|Advanced Settings > Debug > Tunables > Held: Firm Pull Distance
+vr_foegrab_raggrab_pull_speed|2|Tunables|Held: Firm Pull Speed|Advanced Settings > Debug > Tunables > Held: Firm Pull Speed
 vr_struggle_pry|2|Tunables|Pry at Your Hand|Advanced Settings > Debug > Tunables > Pry at Your Hand
 vr_struggle_crunch|2|Tunables|Crunch Up|Advanced Settings > Debug > Tunables > Crunch Up
 vr_struggle_claw|2|Tunables|Claw the Floor|Advanced Settings > Debug > Tunables > Claw the Floor
@@ -6504,6 +6601,9 @@ vr_moss_cut_speed|2|Tunables|Cut: Blade Speed|Advanced Settings > Debug > Tunabl
 vr_moss_burn|2|Tunables|Burns|Advanced Settings > Debug > Tunables > Burns
 vr_moss_burn_blast|2|Tunables|Burn: Explosion Reach|Advanced Settings > Debug > Tunables > Burn: Explosion Reach
 vr_moss_burn_flame|2|Tunables|Burn: Flame Reach|Advanced Settings > Debug > Tunables > Burn: Flame Reach
+vr_moss_fire_far|2|Tunables|Burn: Far Glow|Advanced Settings > Debug > Tunables > Burn: Far Glow
+vr_moss_fire_far_start|2|Tunables|Burn: Far Glow From|Advanced Settings > Debug > Tunables > Burn: Far Glow From
+vr_moss_fire_far_full|2|Tunables|Burn: Far Glow Full At|Advanced Settings > Debug > Tunables > Burn: Far Glow Full At
 vr_moss_budget|2|Tunables|Streaming Budget|Advanced Settings > Debug > Tunables > Streaming Budget
 vr_moss_chunk_max|2|Tunables|Most a Chunk|Advanced Settings > Debug > Tunables > Most a Chunk
 vr_burnfx_sound|2|Tunables|Fire Volume|Advanced Settings > Debug > Tunables > Fire Volume
@@ -6550,6 +6650,7 @@ vr_body_gait_hip_turn|2|Tunables|Legs: Diagonal Hip Turn|Advanced Settings > Deb
 vr_body_gait_heel|2|Tunables|Legs: Heel Strike|Advanced Settings > Debug > Tunables > Legs: Heel Strike
 vr_body_gait_toe|2|Tunables|Legs: Toe-Off|Advanced Settings > Debug > Tunables > Legs: Toe-Off
 vr_flat_body_quake_bob|2|Tunables|Body Rides Walk Bob|Advanced Settings > Debug > Tunables > Body Rides Walk Bob
+vr_magholster_kick_still|2|Tunables|Kick Stick: Bind Only Still|Advanced Settings > Debug > Tunables > Kick Stick: Bind Only Still
 vr_magholster_float_still|2|Tunables|Afloat: Still Within|Advanced Settings > Debug > Tunables > Afloat: Still Within
 vr_magholster_float_still_time|2|Tunables|Afloat: Still For|Advanced Settings > Debug > Tunables > Afloat: Still For
 vr_flat_hdr_emissive|2|Tunables|Emissive Boost|Advanced Settings > Debug > Tunables > Emissive Boost
@@ -6674,6 +6775,15 @@ vr_flat_chest_holster_z|2|Tunables|Flat Chest Holsters: Up|Advanced Settings > D
 vr_flat_chest_holster_pitch|2|Tunables|Flat Chest Holsters: Pitch|Advanced Settings > Debug > Tunables > Flat Chest Holsters: Pitch
 vr_flat_chest_holster_yaw|2|Tunables|Flat Chest Holsters: Yaw|Advanced Settings > Debug > Tunables > Flat Chest Holsters: Yaw
 vr_flat_chest_holster_roll|2|Tunables|Flat Chest Holsters: Roll|Advanced Settings > Debug > Tunables > Flat Chest Holsters: Roll
+vr_shootlights|2|Tunables|Lamps Can Be Shot Out|Advanced Settings > Debug > Tunables > Lamps Can Be Shot Out
+vr_shootlights_health|2|Tunables|Lamp Health|Advanced Settings > Debug > Tunables > Lamp Health
+vr_shootlights_splash|2|Tunables|Blast Damage on Lamps|Advanced Settings > Debug > Tunables > Blast Damage on Lamps
+vr_shootlights_reach|2|Tunables|A Light's Lamps: Reach|Advanced Settings > Debug > Tunables > A Light's Lamps: Reach
+vr_shootlights_own|2|Tunables|A Light's Lamps: Spread|Advanced Settings > Debug > Tunables > A Light's Lamps: Spread
+vr_shootlights_dark|2|Tunables|Broken Lamp Brightness|Advanced Settings > Debug > Tunables > Broken Lamp Brightness
+vr_shootlights_missile|2|Tunables|Missile Damage on Lamps|Advanced Settings > Debug > Tunables > Missile Damage on Lamps
+vr_shootlights_flicker|2|Tunables|Hit Lamp Flicker|Advanced Settings > Debug > Tunables > Hit Lamp Flicker
+vr_shootlights_out|2|Tunables|A Light Out at Lamps Broken|Advanced Settings > Debug > Tunables > A Light Out at Lamps Broken
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -7232,6 +7342,7 @@ vr_xr_debug|2|Debug - Profiling and Memory|OpenXR Loader Log|Advanced Settings >
 |2|Debug - Reports|Visor: Real Hit Message|Advanced Settings > Debug > Reports > Visor: Real Hit Message
 |2|Debug - Reports|Visor: Cache On / Off|Advanced Settings > Debug > Reports > Visor: Cache On / Off
 |2|Debug - Reports|Visor: Power On|Advanced Settings > Debug > Reports > Visor: Power On
+|2|Debug - Reports|Visor: Check Panels' Atlas|Advanced Settings > Debug > Reports > Visor: Check Panels' Atlas
 |2|Debug - Reports|Visor: Power On, Traced|Advanced Settings > Debug > Reports > Visor: Power On, Traced
 |2|Debug - Reports|Visor: Centre Message|Advanced Settings > Debug > Reports > Visor: Centre Message
 |2|Debug - Reports|Visor: Long Centre Message|Advanced Settings > Debug > Reports > Visor: Long Centre Message
@@ -7276,6 +7387,7 @@ vr_flat_prl_scrub|2|Debug - Reports|Procedural Reload: Scrub|Advanced Settings >
 |2|Debug - Reports|Front Kick Hit Test|Advanced Settings > Debug > Reports > Front Kick Hit Test
 |2|Debug - Reports|Front Kick Jump Test|Advanced Settings > Debug > Reports > Front Kick Jump Test
 |2|Debug - Reports|VR Kick Test|Advanced Settings > Debug > Reports > VR Kick Test
+|2|Debug - Reports|Crouch Toggle Test|Advanced Settings > Debug > Reports > Crouch Toggle Test
 |2|Debug - Reports|Wall Jump Test|Advanced Settings > Debug > Reports > Wall Jump Test
 |2|Debug - Reports|Wall Jump Off Things Test|Advanced Settings > Debug > Reports > Wall Jump Off Things Test
 |2|Debug - Reports|Crates At Rest On Load Test|Advanced Settings > Debug > Reports > Crates At Rest On Load Test
@@ -7351,8 +7463,14 @@ vr_handsource_force|2|Debug - Reports|Force Hands Synthesized|Advanced Settings 
 |2|Debug - Reports|Wrists and Grips|Advanced Settings > Debug > Reports > Wrists and Grips
 |2|Debug - Reports|Carve the World Ahead|Advanced Settings > Debug > Reports > Carve the World Ahead
 |2|Debug - Reports|Carved World Report|Advanced Settings > Debug > Reports > Carved World Report
+|2|Debug - Reports|Carved World Pieces Check|Advanced Settings > Debug > Reports > Carved World Pieces Check
+|2|Debug - Reports|Carved World Sweeps Verify|Advanced Settings > Debug > Reports > Carved World Sweeps Verify
 |2|Debug - Reports|Carved World: Cost a Frame|Advanced Settings > Debug > Reports > Carved World: Cost a Frame
 |2|Debug - Reports|Carved World Floods|Advanced Settings > Debug > Reports > Carved World Floods
+|2|Debug - Reports|Carved World Floods by Pool|Advanced Settings > Debug > Reports > Carved World Floods by Pool
+|2|Debug - Reports|Blast Where You Look|Advanced Settings > Debug > Reports > Blast Where You Look
+|2|Debug - Reports|Liquids' Reactions Report|Advanced Settings > Debug > Reports > Liquids' Reactions Report
+|2|Debug - Reports|Carved World Floods' Cost|Advanced Settings > Debug > Reports > Carved World Floods' Cost
 |2|Debug - Reports|World Cells Report|Advanced Settings > Debug > Reports > World Cells Report
 |2|Debug - Reports|Carved World in Multiplayer|Advanced Settings > Debug > Reports > Carved World in Multiplayer
 |2|Debug - Reports|Mismatch the Next Carve Replay|Advanced Settings > Debug > Reports > Mismatch the Next Carve Replay
@@ -7414,6 +7532,7 @@ vr_handsource_force|2|Debug - Reports|Force Hands Synthesized|Advanced Settings 
 |2|Debug - Reports|Decals and Gore|Advanced Settings > Debug > Reports > Decals and Gore
 |2|Debug - Reports|Permanent Decals|Advanced Settings > Debug > Reports > Permanent Decals
 |2|Debug - Reports|Particle Lighting|Advanced Settings > Debug > Reports > Particle Lighting
+|2|Debug - Reports|Particle Census|Advanced Settings > Debug > Reports > Particle Census
 |2|Debug - Reports|Model Lighting|Advanced Settings > Debug > Reports > Model Lighting
 |2|Debug - Reports|Ambient Occlusion|Advanced Settings > Debug > Reports > Ambient Occlusion
 |2|Debug - Reports|AO Bakes on Disk|Advanced Settings > Debug > Reports > AO Bakes on Disk
@@ -7443,7 +7562,7 @@ vr_debug_screen_offhand|2|Debug - Reports|Off Hand's Ammo Screen|Advanced Settin
 |2|Debug - Reports|Network: Players Seen|Advanced Settings > Debug > Reports > Network: Players Seen
 |2|Debug - Reports|Network: Map Check Hashes|Advanced Settings > Debug > Reports > Network: Map Check Hashes
 |2|Debug - Reports|Splitscreen: Join Screen|Advanced Settings > Debug > Reports > Splitscreen: Join Screen
-vr_coop_flatseat|2|Debug - Reports|Local Co-op: Flat-Screen Player|Advanced Settings > Debug > Reports > Local Co-op: Flat-Screen Player
+vr_coop_flatseat|2|Debug - Reports|Diagnostic: Force Desktop Seat|Advanced Settings > Debug > Reports > Diagnostic: Force Desktop Seat
 |2|Debug - Reports|Local Co-op: Mixed Seats Test|Advanced Settings > Debug > Reports > Local Co-op: Mixed Seats Test
 |2|Debug - Reports|Local Co-op: Gestures Test|Advanced Settings > Debug > Reports > Local Co-op: Gestures Test
 |2|Debug - Reports|Splitscreen: Join a Seat (Pad 1)|Advanced Settings > Debug > Reports > Splitscreen: Join a Seat (Pad 1)
@@ -7779,6 +7898,8 @@ vr_brush_bake|2|Debug - Tools|Bake the Brushes' Light|Advanced Settings > Debug 
 vr_brush_bake_world|2|Debug - Tools|Relight the World Round Craters|Advanced Settings > Debug > Tools > Relight the World Round Craters
 |2|Debug - Tools|World Relight Status|Advanced Settings > Debug > Tools > World Relight Status
 |2|Debug - Tools|Light Fixtures|Advanced Settings > Debug > Tools > Light Fixtures
+|2|Debug - Tools|Shot-Out Lights|Advanced Settings > Debug > Tools > Shot-Out Lights
+|2|Debug - Tools|Mend Shot-Out Lights|Advanced Settings > Debug > Tools > Mend Shot-Out Lights
 |2|Debug - Tools|Carved Supports|Advanced Settings > Debug > Tools > Carved Supports
 |2|Debug - Tools|Bake Every Brush Again|Advanced Settings > Debug > Tools > Bake Every Brush Again
 |2|Debug - Tools|Bake a Map Copy with Its Brushes|Advanced Settings > Debug > Tools > Bake a Map Copy with Its Brushes
@@ -7846,6 +7967,7 @@ vr_test_pile_crates|2|Debug - Tests|Crates in the Wall|Advanced Settings > Debug
 |2|Debug - Tests|Pile of Bricks|Advanced Settings > Debug > Tests > Pile of Bricks
 |2|Debug - Tests|Wall of Crates|Advanced Settings > Debug > Tests > Wall of Crates
 |2|Debug - Tests|Mixed Pile|Advanced Settings > Debug > Tests > Mixed Pile
+|2|Debug - Tests|Water: Floaters and Thrown Hits Test|Advanced Settings > Debug > Tests > Water: Floaters and Thrown Hits Test
 |2|Debug - Tests|Clear the Piles|Advanced Settings > Debug > Tests > Clear the Piles
 |2|Debug - Tests|Physics Step Time|Advanced Settings > Debug > Tests > Physics Step Time
 |2|Debug - Tests|Explosion Debris Ahead|Advanced Settings > Debug > Tests > Explosion Debris Ahead
@@ -7885,6 +8007,8 @@ vr_test_spawn_tilt|2|Debug - Tests|Box Tilted|Advanced Settings > Debug > Tests 
 |2|Debug - Tests|Rig Studio: Off-Hand Grip Test|Advanced Settings > Debug > Tests > Rig Studio: Off-Hand Grip Test
 |2|Debug - Tests|Rig Studio: Copy Pose Test|Advanced Settings > Debug > Tests > Rig Studio: Copy Pose Test
 |2|Debug - Tests|Rig Studio: Problems Triage and Auto-Fix Test|Advanced Settings > Debug > Tests > Rig Studio: Problems Triage and Auto-Fix Test
+|2|Debug - Tests|Rig Studio: Off-Hand Offset Far Off Test|Advanced Settings > Debug > Tests > Rig Studio: Off-Hand Offset Far Off Test
+|2|Debug - Tests|Rig Studio: Problems by Cause Test|Advanced Settings > Debug > Tests > Rig Studio: Problems by Cause Test
 |2|Debug - Tests|Armed Humanoids: Sword, Axe, Hammer Keys Test|Advanced Settings > Debug > Tests > Armed Humanoids: Sword, Axe, Hammer Keys Test
 |2|Debug - Tests|Rig Studio: Class Picker Test|Advanced Settings > Debug > Tests > Rig Studio: Class Picker Test
 |2|Debug - Tests|Rig Studio: Every Weapon's Dazzle Shield|Advanced Settings > Debug > Tests > Rig Studio: Every Weapon's Dazzle Shield
@@ -8045,6 +8169,20 @@ vr_struggle_force|2|Debug - Tests|Every Downed One Struggles|Advanced Settings >
 |2|Debug - Tests|Stop Trailing Blade Tips|Advanced Settings > Debug > Tests > Stop Trailing Blade Tips
 |2|Debug - Tests|Log Armed Swings|Advanced Settings > Debug > Tests > Log Armed Swings
 |2|Debug - Tests|Stop Logging Armed Swings|Advanced Settings > Debug > Tests > Stop Logging Armed Swings
+|2|Debug - Tests|Scene: Armed Enemies Running at You|Advanced Settings > Debug > Tests > Scene: Armed Enemies Running at You
+|2|Debug - Tests|Running Enemies: Arms as Before|Advanced Settings > Debug > Tests > Running Enemies: Arms as Before
+|2|Debug - Tests|Running Enemies: Arms as Shipped|Advanced Settings > Debug > Tests > Running Enemies: Arms as Shipped
+|2|Debug - Tests|Enemy Swings: Path as Before|Advanced Settings > Debug > Tests > Enemy Swings: Path as Before
+|2|Debug - Tests|Enemy Swings: Path as Shipped|Advanced Settings > Debug > Tests > Enemy Swings: Path as Shipped
+|2|Debug - Tests|Scene: Many Enemies Swinging at the Air|Advanced Settings > Debug > Tests > Scene: Many Enemies Swinging at the Air
+|2|Debug - Tests|Enemy Swings: Measure the Cost|Advanced Settings > Debug > Tests > Enemy Swings: Measure the Cost
+|2|Debug - Tests|Scene: Blades Drawn Where They Hit|Advanced Settings > Debug > Tests > Scene: Blades Drawn Where They Hit
+|2|Debug - Tests|Enemy Blows: Drawn Hand as Before|Advanced Settings > Debug > Tests > Enemy Blows: Drawn Hand as Before
+|2|Debug - Tests|Scene: Hands on Blades in the Blow|Advanced Settings > Debug > Tests > Scene: Hands on Blades in the Blow
+|2|Debug - Tests|Enemy Blows: Wrist Turned Back as Before|Advanced Settings > Debug > Tests > Enemy Blows: Wrist Turned Back as Before
+|2|Debug - Tests|Running Enemies: Measure the Shake|Advanced Settings > Debug > Tests > Running Enemies: Measure the Shake
+|2|Debug - Tests|Log Running Enemies' Arms|Advanced Settings > Debug > Tests > Log Running Enemies' Arms
+|2|Debug - Tests|Stop Logging Running Enemies' Arms|Advanced Settings > Debug > Tests > Stop Logging Running Enemies' Arms
 vr_embed_keepblade|2|Debug - Tests|Slashes Never Lodge|Advanced Settings > Debug > Tests > Slashes Never Lodge
 |2|Debug - Tests|Scene: Slash a Knight (Sword)|Advanced Settings > Debug > Tests > Scene: Slash a Knight (Sword)
 |2|Debug - Tests|Scene: Thrust at a Grunt (Sword)|Advanced Settings > Debug > Tests > Scene: Thrust at a Grunt (Sword)
@@ -8871,6 +9009,7 @@ vr_walltorch_debug|2|Debug - Automation & Self-Tests|Torch Flames to Console|Adv
 |2|Debug - Automation & Self-Tests|Thread Pool Split Bench|Advanced Settings > Debug > Automation & Self-Tests > Thread Pool Split Bench
 |2|Debug - Automation & Self-Tests|Thread Pool Self-Test|Advanced Settings > Debug > Automation & Self-Tests > Thread Pool Self-Test
 |2|Debug - Automation & Self-Tests|Particles on Threads Self-Test|Advanced Settings > Debug > Automation & Self-Tests > Particles on Threads Self-Test
+|2|Debug - Automation & Self-Tests|Lying Particles on Threads Self-Test|Advanced Settings > Debug > Automation & Self-Tests > Lying Particles on Threads Self-Test
 |2|Debug - Automation & Self-Tests|Physics Threads Determinism|Advanced Settings > Debug > Automation & Self-Tests > Physics Threads Determinism
 |2|Debug - Automation & Self-Tests|SHA-256 Self-Test|Advanced Settings > Debug > Automation & Self-Tests > SHA-256 Self-Test
 |2|Debug - Automation & Self-Tests|Grasp Bench|Advanced Settings > Debug > Automation & Self-Tests > Grasp Bench
@@ -8989,19 +9128,6 @@ vr_agarmor_skill3|1|Armour|Chance Armoured|Advanced Settings > Combat > Armed Gr
 vr_agarmor_skill3_type|1|Armour|Best Armour|Advanced Settings > Combat > Armed Grunts > Armour > Best Armour
 vr_agarmor_skill3_pieces|1|Armour|Pieces|Advanced Settings > Combat > Armed Grunts > Armour > Pieces
 |1|Armour|Reset This Page|Advanced Settings > Combat > Armed Grunts > Armour > Reset This Page
-@page|1|Worn Backpacks||Advanced Settings > Combat > Armed Grunts > Worn Backpacks
-vr_worn_backpack_lift_force|1|Worn Backpacks|Pull That Lifts|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Pull That Lifts
-vr_worn_backpack_two_hand_mult|1|Worn Backpacks|Two-Hand Pull|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Two-Hand Pull
-vr_worn_backpack_pool|1|Worn Backpacks|Damage That Tears It|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Damage That Tears It
-vr_worn_backpack_pool_blast|1|Worn Backpacks|Explosions' Share|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Explosions' Share
-vr_worn_backpack_pool_fire|1|Worn Backpacks|Fire's Share|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Fire's Share
-vr_worn_backpack_hit_roll|1|Worn Backpacks|Extra Hit Chance|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Extra Hit Chance
-vr_worn_backpack_hit_ref|1|Worn Backpacks|Hit Damage|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Hit Damage
-vr_worn_backpack_impact|1|Worn Backpacks|Landing That Tears It|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Landing That Tears It
-vr_worn_backpack_reserve|1|Worn Backpacks|Spare Ammo in It|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Spare Ammo in It
-vr_worn_backpack_volume|1|Worn Backpacks|Rip Volume|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Rip Volume
-vr_worn_backpack_mass|1|Worn Backpacks|Weight|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Weight
-|1|Worn Backpacks|Reset This Page|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Reset This Page
 @page|1|Armed Grunts - Weapon Holds||Advanced Settings > Combat > Armed Grunts > Weapon Holds
 |1|Armed Grunts - Weapon Holds|Reset to Defaults|Advanced Settings > Combat > Armed Grunts > Weapon Holds > Reset to Defaults
 vr_agrunt_hold_grunt_axe|1|Armed Grunts - Weapon Holds|Axe|Advanced Settings > Combat > Armed Grunts > Weapon Holds > Axe
@@ -9137,6 +9263,49 @@ vr_agrunt_grip_roll|1|Armed Grunts - Grip Editor|Roll|Advanced Settings > Combat
 |1|Armed Grunts - Grip Editor|Print as Defaults|Advanced Settings > Combat > Armed Grunts > Grip Editor > Print as Defaults
 |1|Armed Grunts - Grip Editor|Reset This One|Advanced Settings > Combat > Armed Grunts > Grip Editor > Reset This One
 |1|Armed Grunts - Grip Editor|Reset This Page|Advanced Settings > Combat > Armed Grunts > Grip Editor > Reset This Page
+@page|2|Worn Backpacks - Grunts||Advanced Settings > Combat > Worn Backpacks > Grunts
+vr_worn_backpack_grunt_x|2|Worn Backpacks - Grunts|Forward|Advanced Settings > Combat > Worn Backpacks > Grunts > Forward
+vr_worn_backpack_grunt_y|2|Worn Backpacks - Grunts|Left|Advanced Settings > Combat > Worn Backpacks > Grunts > Left
+vr_worn_backpack_grunt_z|2|Worn Backpacks - Grunts|Up|Advanced Settings > Combat > Worn Backpacks > Grunts > Up
+vr_worn_backpack_grunt_scale|2|Worn Backpacks - Grunts|Size|Advanced Settings > Combat > Worn Backpacks > Grunts > Size
+vr_worn_backpack_grunt_pitch|2|Worn Backpacks - Grunts|Pitch|Advanced Settings > Combat > Worn Backpacks > Grunts > Pitch
+vr_worn_backpack_grunt_yaw|2|Worn Backpacks - Grunts|Yaw|Advanced Settings > Combat > Worn Backpacks > Grunts > Yaw
+vr_worn_backpack_grunt_roll|2|Worn Backpacks - Grunts|Roll|Advanced Settings > Combat > Worn Backpacks > Grunts > Roll
+|2|Worn Backpacks - Grunts|Reset This Page|Advanced Settings > Combat > Worn Backpacks > Grunts > Reset This Page
+@page|2|Worn Backpacks - Knights||Advanced Settings > Combat > Worn Backpacks > Knights
+vr_worn_backpack_knight_x|2|Worn Backpacks - Knights|Forward|Advanced Settings > Combat > Worn Backpacks > Knights > Forward
+vr_worn_backpack_knight_y|2|Worn Backpacks - Knights|Left|Advanced Settings > Combat > Worn Backpacks > Knights > Left
+vr_worn_backpack_knight_z|2|Worn Backpacks - Knights|Up|Advanced Settings > Combat > Worn Backpacks > Knights > Up
+vr_worn_backpack_knight_scale|2|Worn Backpacks - Knights|Size|Advanced Settings > Combat > Worn Backpacks > Knights > Size
+vr_worn_backpack_knight_pitch|2|Worn Backpacks - Knights|Pitch|Advanced Settings > Combat > Worn Backpacks > Knights > Pitch
+vr_worn_backpack_knight_yaw|2|Worn Backpacks - Knights|Yaw|Advanced Settings > Combat > Worn Backpacks > Knights > Yaw
+vr_worn_backpack_knight_roll|2|Worn Backpacks - Knights|Roll|Advanced Settings > Combat > Worn Backpacks > Knights > Roll
+|2|Worn Backpacks - Knights|Reset This Page|Advanced Settings > Combat > Worn Backpacks > Knights > Reset This Page
+@page|2|Worn Backpacks - Death Knights||Advanced Settings > Combat > Worn Backpacks > Death Knights
+vr_worn_backpack_dknight_x|2|Worn Backpacks - Death Knights|Forward|Advanced Settings > Combat > Worn Backpacks > Death Knights > Forward
+vr_worn_backpack_dknight_y|2|Worn Backpacks - Death Knights|Left|Advanced Settings > Combat > Worn Backpacks > Death Knights > Left
+vr_worn_backpack_dknight_z|2|Worn Backpacks - Death Knights|Up|Advanced Settings > Combat > Worn Backpacks > Death Knights > Up
+vr_worn_backpack_dknight_scale|2|Worn Backpacks - Death Knights|Size|Advanced Settings > Combat > Worn Backpacks > Death Knights > Size
+vr_worn_backpack_dknight_pitch|2|Worn Backpacks - Death Knights|Pitch|Advanced Settings > Combat > Worn Backpacks > Death Knights > Pitch
+vr_worn_backpack_dknight_yaw|2|Worn Backpacks - Death Knights|Yaw|Advanced Settings > Combat > Worn Backpacks > Death Knights > Yaw
+vr_worn_backpack_dknight_roll|2|Worn Backpacks - Death Knights|Roll|Advanced Settings > Combat > Worn Backpacks > Death Knights > Roll
+|2|Worn Backpacks - Death Knights|Reset This Page|Advanced Settings > Combat > Worn Backpacks > Death Knights > Reset This Page
+@page|2|Worn Backpacks - Enforcers||Advanced Settings > Combat > Worn Backpacks > Enforcers
+vr_worn_backpack_enforcer_x|2|Worn Backpacks - Enforcers|Forward|Advanced Settings > Combat > Worn Backpacks > Enforcers > Forward
+vr_worn_backpack_enforcer_y|2|Worn Backpacks - Enforcers|Left|Advanced Settings > Combat > Worn Backpacks > Enforcers > Left
+vr_worn_backpack_enforcer_z|2|Worn Backpacks - Enforcers|Up|Advanced Settings > Combat > Worn Backpacks > Enforcers > Up
+vr_worn_backpack_enforcer_scale|2|Worn Backpacks - Enforcers|Size|Advanced Settings > Combat > Worn Backpacks > Enforcers > Size
+vr_worn_backpack_enforcer_pitch|2|Worn Backpacks - Enforcers|Pitch|Advanced Settings > Combat > Worn Backpacks > Enforcers > Pitch
+vr_worn_backpack_enforcer_yaw|2|Worn Backpacks - Enforcers|Yaw|Advanced Settings > Combat > Worn Backpacks > Enforcers > Yaw
+vr_worn_backpack_enforcer_roll|2|Worn Backpacks - Enforcers|Roll|Advanced Settings > Combat > Worn Backpacks > Enforcers > Roll
+vr_worn_backpack_enforcer_mass|2|Worn Backpacks - Enforcers|Weight|Advanced Settings > Combat > Worn Backpacks > Enforcers > Weight
+vr_adgun_tank_worn_enforcer_back|2|Worn Backpacks - Enforcers|Tank Out|Advanced Settings > Combat > Worn Backpacks > Enforcers > Tank Out
+vr_adgun_tank_worn_enforcer_side|2|Worn Backpacks - Enforcers|Tank Right|Advanced Settings > Combat > Worn Backpacks > Enforcers > Tank Right
+vr_adgun_tank_worn_enforcer_up|2|Worn Backpacks - Enforcers|Tank Up|Advanced Settings > Combat > Worn Backpacks > Enforcers > Tank Up
+vr_adgun_tank_worn_enforcer_pitch|2|Worn Backpacks - Enforcers|Tank Pitch|Advanced Settings > Combat > Worn Backpacks > Enforcers > Tank Pitch
+vr_adgun_tank_worn_enforcer_yaw|2|Worn Backpacks - Enforcers|Tank Yaw|Advanced Settings > Combat > Worn Backpacks > Enforcers > Tank Yaw
+vr_adgun_tank_worn_enforcer_roll|2|Worn Backpacks - Enforcers|Tank Roll|Advanced Settings > Combat > Worn Backpacks > Enforcers > Tank Roll
+|2|Worn Backpacks - Enforcers|Reset This Page|Advanced Settings > Combat > Worn Backpacks > Enforcers > Reset This Page
 @page|1|Ragdoll Triggers - Ledges||Advanced Settings > Combat > Ragdoll Triggers > Ledges
 vr_kdtrig_ledge_on|1|Ragdoll Triggers - Ledges|Ledges|Advanced Settings > Combat > Ragdoll Triggers > Ledges > Ledges
 |1|Ragdoll Triggers - Ledges|Reset This Page|Advanced Settings > Combat > Ragdoll Triggers > Ledges > Reset This Page
@@ -12023,6 +12192,7 @@ vr_amb_webs_show|2|Ambient - Cobwebs and Flies|Cobwebs: Show Them|Advanced Setti
 |2|Ambient - Cobwebs and Flies|Cobwebs: Cut the Nearest Through Its Middle|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Cut the Nearest Through Its Middle
 |2|Ambient - Cobwebs and Flies|Cobwebs: Cut the Nearest Off Its Middle|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Cut the Nearest Off Its Middle
 |2|Ambient - Cobwebs and Flies|Cobwebs: Burn the Nearest|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Burn the Nearest
+|2|Ambient - Cobwebs and Flies|Cobwebs: Burn All Near|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Burn All Near
 |2|Ambient - Cobwebs and Flies|Cobwebs: Info|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Info
 |2|Ambient - Cobwebs and Flies|Cobwebs: Cut Bench|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Cut Bench
 |2|Ambient - Cobwebs and Flies|Cobwebs: Loose Ends|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Loose Ends
@@ -12327,58 +12497,58 @@ vr_adgun_hose_arms|2|Arcane Dimensions Monsters|Fuel Hose Avoids the Arms|Advanc
 |2|Arcane Dimensions Monsters|A Death Knight Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Death Knight Ahead
 |2|Arcane Dimensions Monsters|A Zombie Knight Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Zombie Knight Ahead
 |2|Arcane Dimensions Monsters|A Crossbow Knight Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Crossbow Knight Ahead
-|2|Arcane Dimensions Monsters|A Hunter Ogre Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Hunter Ogre Ahead
-|2|Arcane Dimensions Monsters|A Spider Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Spider Ahead
 |2|Arcane Dimensions Monsters|A Death Guard Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Death Guard Ahead
-|2|Arcane Dimensions Monsters|A Skull Wizard Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Skull Wizard Ahead
-|2|Arcane Dimensions Monsters|A Lost Soul Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Lost Soul Ahead
+|2|Arcane Dimensions Monsters|A Death Fury Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Death Fury Ahead
+|2|Arcane Dimensions Monsters|A Justice Knight Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Justice Knight Ahead
+|2|Arcane Dimensions Monsters|AD's Hell Knight Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > AD's Hell Knight Ahead
+|2|Arcane Dimensions Monsters|A Quoth Death Guard Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Quoth Death Guard Ahead
+|2|Arcane Dimensions Monsters|A Death Lord Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Death Lord Ahead
+|2|Arcane Dimensions Monsters|AD's Knight Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > AD's Knight Ahead
+|2|Arcane Dimensions Monsters|A Hunter Ogre Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Hunter Ogre Ahead
 |2|Arcane Dimensions Monsters|A Mace Hunter Ogre Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Mace Hunter Ogre Ahead
-|2|Arcane Dimensions Monsters|A Boil Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Boil Ahead
-|2|Arcane Dimensions Monsters|A Gaunt Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Gaunt Ahead
+|2|Arcane Dimensions Monsters|A Hammer Hunter Ogre Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Hammer Hunter Ogre Ahead
+|2|Arcane Dimensions Monsters|A Fishing Ogre Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Fishing Ogre Ahead
+|2|Arcane Dimensions Monsters|A Nail Ogre Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Nail Ogre Ahead
 |2|Arcane Dimensions Monsters|A Rocket Soldier Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Rocket Soldier Ahead
 |2|Arcane Dimensions Monsters|A Defender Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Defender Ahead
-|2|Arcane Dimensions Monsters|A Hammer Hunter Ogre Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Hammer Hunter Ogre Ahead
+|2|Arcane Dimensions Monsters|A Centurion Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Centurion Ahead
+|2|Arcane Dimensions Monsters|A Plasma Soldier Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Plasma Soldier Ahead
+|2|Arcane Dimensions Monsters|A Death Sergeant Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Death Sergeant Ahead
+|2|Arcane Dimensions Monsters|A Grenade Soldier Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Grenade Soldier Ahead
+|2|Arcane Dimensions Monsters|A Pyro Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Pyro Ahead
+|2|Arcane Dimensions Monsters|A Fumigator Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Fumigator Ahead
+|2|Arcane Dimensions Monsters|A Stone Golem Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Stone Golem Ahead
+|2|Arcane Dimensions Monsters|An Ice Golem (a Boss) Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > An Ice Golem (a Boss) Ahead
+|2|Arcane Dimensions Monsters|A Steel Claw Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Steel Claw Ahead
+|2|Arcane Dimensions Monsters|A Floyd Automaton Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Floyd Automaton Ahead
+|2|Arcane Dimensions Monsters|A Sentinel Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Sentinel Ahead
+|2|Arcane Dimensions Monsters|Nour (a Boss) Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > Nour (a Boss) Ahead
+|2|Arcane Dimensions Monsters|The Judicator (a Boss) Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > The Judicator (a Boss) Ahead
+|2|Arcane Dimensions Monsters|Vermis (a Boss) Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > Vermis (a Boss) Ahead
+|2|Arcane Dimensions Monsters|A Spider Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Spider Ahead
+|2|Arcane Dimensions Monsters|A Skull Wizard Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Skull Wizard Ahead
+|2|Arcane Dimensions Monsters|A Lost Soul Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Lost Soul Ahead
+|2|Arcane Dimensions Monsters|A Boil Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Boil Ahead
+|2|Arcane Dimensions Monsters|A Gaunt Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Gaunt Ahead
 |2|Arcane Dimensions Monsters|A Gargoyle Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Gargoyle Ahead
 |2|Arcane Dimensions Monsters|A Minotaur Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Minotaur Ahead
-|2|Arcane Dimensions Monsters|A Death Fury Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Death Fury Ahead
 |2|Arcane Dimensions Monsters|An Eliminator Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > An Eliminator Ahead
 |2|Arcane Dimensions Monsters|A Jim Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Jim Ahead
 |2|Arcane Dimensions Monsters|A Swampling Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Swampling Ahead
-|2|Arcane Dimensions Monsters|A Centurion Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Centurion Ahead
 |2|Arcane Dimensions Monsters|A Voreling Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Voreling Ahead
-|2|Arcane Dimensions Monsters|A Stone Golem Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Stone Golem Ahead
-|2|Arcane Dimensions Monsters|A Plasma Soldier Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Plasma Soldier Ahead
 |2|Arcane Dimensions Monsters|A Wraith Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Wraith Ahead
-|2|Arcane Dimensions Monsters|A Death Sergeant Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Death Sergeant Ahead
 |2|Arcane Dimensions Monsters|A Drole Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Drole Ahead
-|2|Arcane Dimensions Monsters|A Grenade Soldier Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Grenade Soldier Ahead
 |2|Arcane Dimensions Monsters|A Bog Lord Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Bog Lord Ahead
 |2|Arcane Dimensions Monsters|A Scorpion Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Scorpion Ahead
 |2|Arcane Dimensions Monsters|A Seeker Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Seeker Ahead
-|2|Arcane Dimensions Monsters|A Justice Knight Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Justice Knight Ahead
-|2|Arcane Dimensions Monsters|A Pyro Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Pyro Ahead
 |2|Arcane Dimensions Monsters|AD's Eel Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > AD's Eel Ahead
 |2|Arcane Dimensions Monsters|A Freddie Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Freddie Ahead
-|2|Arcane Dimensions Monsters|A Fumigator Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Fumigator Ahead
-|2|Arcane Dimensions Monsters|A Fishing Ogre Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Fishing Ogre Ahead
-|2|Arcane Dimensions Monsters|Nour (a Boss) Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > Nour (a Boss) Ahead
 |2|Arcane Dimensions Monsters|AD's Mummy Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > AD's Mummy Ahead
-|2|Arcane Dimensions Monsters|An Ice Golem (a Boss) Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > An Ice Golem (a Boss) Ahead
-|2|Arcane Dimensions Monsters|A Steel Claw Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Steel Claw Ahead
-|2|Arcane Dimensions Monsters|The Judicator (a Boss) Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > The Judicator (a Boss) Ahead
 |2|Arcane Dimensions Monsters|AD's Scrag Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > AD's Scrag Ahead
-|2|Arcane Dimensions Monsters|AD's Hell Knight Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > AD's Hell Knight Ahead
 |2|Arcane Dimensions Monsters|A Gug Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Gug Ahead
 |2|Arcane Dimensions Monsters|A Polyp Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Polyp Ahead
-|2|Arcane Dimensions Monsters|A Nail Ogre Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Nail Ogre Ahead
-|2|Arcane Dimensions Monsters|A Floyd Automaton Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Floyd Automaton Ahead
 |2|Arcane Dimensions Monsters|The Deflector Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > The Deflector Ahead
 |2|Arcane Dimensions Monsters|A Dark Prince Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Dark Prince Ahead
-|2|Arcane Dimensions Monsters|Vermis (a Boss) Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > Vermis (a Boss) Ahead
-|2|Arcane Dimensions Monsters|A Quoth Death Guard Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Quoth Death Guard Ahead
-|2|Arcane Dimensions Monsters|A Death Lord Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Death Lord Ahead
-|2|Arcane Dimensions Monsters|A Sentinel Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > A Sentinel Ahead
-|2|Arcane Dimensions Monsters|AD's Knight Ahead|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > AD's Knight Ahead
 |2|Arcane Dimensions Monsters|AD Tome of Power|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > AD Tome of Power
 |2|Arcane Dimensions Monsters|AD Sharp Shooter|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > AD Sharp Shooter
 |2|Arcane Dimensions Monsters|AD Nail Piercer|Advanced Settings > Debug > Tests > Arcane Dimensions Monsters > AD Nail Piercer
@@ -12642,49 +12812,6 @@ vr_mg3_aggro_groups|2|Dawn of the Machine Tests|Aggro Groups|Advanced Settings >
 |2|Dawn of the Machine: Chthon|Chthon Report|Advanced Settings > Debug > Automation & Self-Tests > Dawn of the Machine: Chthon > Chthon Report
 |2|Dawn of the Machine: Chthon|Chthon Test|Advanced Settings > Debug > Automation & Self-Tests > Dawn of the Machine: Chthon > Chthon Test
 |2|Dawn of the Machine: Chthon|The Boss Map's Fight|Advanced Settings > Debug > Automation & Self-Tests > Dawn of the Machine: Chthon > The Boss Map's Fight
-@page|1|Worn Backpacks - Grunts||Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Grunts
-vr_worn_backpack_grunt_x|1|Worn Backpacks - Grunts|Forward|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Grunts > Forward
-vr_worn_backpack_grunt_y|1|Worn Backpacks - Grunts|Left|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Grunts > Left
-vr_worn_backpack_grunt_z|1|Worn Backpacks - Grunts|Up|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Grunts > Up
-vr_worn_backpack_grunt_scale|1|Worn Backpacks - Grunts|Size|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Grunts > Size
-vr_worn_backpack_grunt_pitch|1|Worn Backpacks - Grunts|Pitch|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Grunts > Pitch
-vr_worn_backpack_grunt_yaw|1|Worn Backpacks - Grunts|Yaw|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Grunts > Yaw
-vr_worn_backpack_grunt_roll|1|Worn Backpacks - Grunts|Roll|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Grunts > Roll
-|1|Worn Backpacks - Grunts|Reset This Page|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Grunts > Reset This Page
-@page|1|Worn Backpacks - Knights||Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Knights
-vr_worn_backpack_knight_x|1|Worn Backpacks - Knights|Forward|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Knights > Forward
-vr_worn_backpack_knight_y|1|Worn Backpacks - Knights|Left|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Knights > Left
-vr_worn_backpack_knight_z|1|Worn Backpacks - Knights|Up|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Knights > Up
-vr_worn_backpack_knight_scale|1|Worn Backpacks - Knights|Size|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Knights > Size
-vr_worn_backpack_knight_pitch|1|Worn Backpacks - Knights|Pitch|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Knights > Pitch
-vr_worn_backpack_knight_yaw|1|Worn Backpacks - Knights|Yaw|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Knights > Yaw
-vr_worn_backpack_knight_roll|1|Worn Backpacks - Knights|Roll|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Knights > Roll
-|1|Worn Backpacks - Knights|Reset This Page|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Knights > Reset This Page
-@page|1|Worn Backpacks - Death Knights||Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Death Knights
-vr_worn_backpack_dknight_x|1|Worn Backpacks - Death Knights|Forward|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Death Knights > Forward
-vr_worn_backpack_dknight_y|1|Worn Backpacks - Death Knights|Left|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Death Knights > Left
-vr_worn_backpack_dknight_z|1|Worn Backpacks - Death Knights|Up|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Death Knights > Up
-vr_worn_backpack_dknight_scale|1|Worn Backpacks - Death Knights|Size|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Death Knights > Size
-vr_worn_backpack_dknight_pitch|1|Worn Backpacks - Death Knights|Pitch|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Death Knights > Pitch
-vr_worn_backpack_dknight_yaw|1|Worn Backpacks - Death Knights|Yaw|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Death Knights > Yaw
-vr_worn_backpack_dknight_roll|1|Worn Backpacks - Death Knights|Roll|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Death Knights > Roll
-|1|Worn Backpacks - Death Knights|Reset This Page|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Death Knights > Reset This Page
-@page|1|Worn Backpacks - Enforcers||Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers
-vr_worn_backpack_enforcer_x|1|Worn Backpacks - Enforcers|Forward|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Forward
-vr_worn_backpack_enforcer_y|1|Worn Backpacks - Enforcers|Left|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Left
-vr_worn_backpack_enforcer_z|1|Worn Backpacks - Enforcers|Up|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Up
-vr_worn_backpack_enforcer_scale|1|Worn Backpacks - Enforcers|Size|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Size
-vr_worn_backpack_enforcer_pitch|1|Worn Backpacks - Enforcers|Pitch|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Pitch
-vr_worn_backpack_enforcer_yaw|1|Worn Backpacks - Enforcers|Yaw|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Yaw
-vr_worn_backpack_enforcer_roll|1|Worn Backpacks - Enforcers|Roll|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Roll
-vr_worn_backpack_enforcer_mass|1|Worn Backpacks - Enforcers|Weight|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Weight
-vr_adgun_tank_worn_enforcer_back|1|Worn Backpacks - Enforcers|Tank Out|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Tank Out
-vr_adgun_tank_worn_enforcer_side|1|Worn Backpacks - Enforcers|Tank Right|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Tank Right
-vr_adgun_tank_worn_enforcer_up|1|Worn Backpacks - Enforcers|Tank Up|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Tank Up
-vr_adgun_tank_worn_enforcer_pitch|1|Worn Backpacks - Enforcers|Tank Pitch|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Tank Pitch
-vr_adgun_tank_worn_enforcer_yaw|1|Worn Backpacks - Enforcers|Tank Yaw|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Tank Yaw
-vr_adgun_tank_worn_enforcer_roll|1|Worn Backpacks - Enforcers|Tank Roll|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Tank Roll
-|1|Worn Backpacks - Enforcers|Reset This Page|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Reset This Page
 @page|2|Ragdolls - Grunt||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Grunt
 vr_ragdoll_army_start|2|Ragdolls - Grunt|Go Limp At|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Grunt > Go Limp At
 vr_ragdoll_army_mass|2|Ragdolls - Grunt|Mass|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Grunt > Mass

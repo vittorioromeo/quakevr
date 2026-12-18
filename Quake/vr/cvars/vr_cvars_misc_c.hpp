@@ -62,6 +62,7 @@ extern cvar_t vr_clash_volume;
 extern cvar_t vr_clash_haptics;
 extern cvar_t vr_clash_cooldown;
 extern cvar_t vr_clash_test;
+extern cvar_t vr_crouch_button;
 extern cvar_t vr_classic_quake;
 extern cvar_t vr_crouch_test;
 extern cvar_t vr_colored_lights;

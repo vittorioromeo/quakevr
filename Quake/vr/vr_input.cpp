@@ -32,6 +32,7 @@
 #include "cvars/vr_cvars_misc_r.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_misc_t.hpp"
+#include "tunables/vr_tunables_flat.hpp"
 #include "vr_chainsaw.hpp"
 #include "vr_magholster.hpp"
 #include "vr_armrun.hpp"
@@ -173,7 +174,7 @@ constexpr int buttonKindCount = static_cast<int>(sizeof(buttonKeys) / sizeof(but
 // commandHand: the grab and flick-reload commands). Only the keys: what reads a hand's own button (the weapon wheel
 // opening round the hand that held its button, the grappling hook's and the reload's bits for the gun in that hand, the
 // flashlight, a voice note at the mouth, the toolgun, the posing modes) keeps the physical hand, and the settings that
-// name a button or a side themselves (vr_menu_button's Y and B, vr_bullettime_trigger's and vr_seated_crouch_button's
+// name a button or a side themselves (vr_menu_button's Y and B, vr_bullettime_trigger's and vr_crouch_button's
 // left and right stick) are the physical ones, as their own rows say. The swap is latched at each press
 // (`buttonSwapLatch`), so a button held while the setting changes lets go of the key it pressed (no key stuck down).
 bool buttonSwapLatch[HAND_COUNT][buttonKindCount]{}; // seat-shared: the headset's controllers (one headset, one VR player)
@@ -2732,12 +2733,15 @@ void buttonChanged(const InputState& in, int h, const ButtonKeys& b, bool now)
     }
     // At a holster with a weapon in it (or one bound), the magnetic holsters' bind button binds it to the
     // holster or unbinds it (vr_magholster_button; vr_magholster.cpp): its key is never sent.
-    if (magholster::button(h, b.button, now))
+    // (crouchtut: a press of the stick whose key kicks binds only from a hand holding a weapon, still: else it kicks.)
+    const char* bound  = b.key[h] > 0 ? Key_Seat()->bindings[b.key[h]] : nullptr;
+    const bool  kicker = b.button == &HandInput::stickClick && bound && !q_strncasecmp(bound, "vr_kick", 7);
+    if (magholster::button(h, b.button, now, kicker))
     {
         logButton(h, b, now, b.key[h], "the magnetic holsters");
         return;
     }
-    // A stick press chosen for the seated crouch toggle (vr_seated_crouch_button) does only that.
+    // A stick press chosen for the crouch toggle (vr_crouch_button 2 or 3) does only that.
     if (b.button == &HandInput::stickClick && seated::stickPress(h, now))
     {
         logButton(h, b, now, b.key[h], "the crouch toggle");
@@ -2906,8 +2910,10 @@ void routeSticks(const InputState& in, const HandInput& off, const HandInput& ma
     {
         teleportStickOff(ctx, teleStick);
         (void)slide::stickGesture(main.stick, false); // (a menu or a tool has the sticks: no slide gesture held)
+        (void)seated::stickDown(main.stick.x, main.stick.y, false, false); // (nor the crouch toggle's)
     }
-    slide::frame(); // (vr_slide_test)
+    slide::frame();         // (vr_slide_test)
+    seated::testFrame(ctx); // (vr_crouch_toggle_test)
 }
 
 void routeSticksTo(const SeatCtx& ctx, TurnState& state, const InputState& in, const HandInput& off, const HandInput& main, bool active)
@@ -3033,8 +3039,15 @@ void routeSticksTo(const SeatCtx& ctx, TurnState& state, const InputState& in, c
         const bool kicks = flatkick::vrStickUp(turning.x,
                                                turning.y,
                                                !aims && onFoot && !flatplay::active() && key_dest == key_game);
+        // (crouchtut, vr_crouch_button 1: pulled straight down on foot it toggles the crouch, unless running fast
+        // enough for vr_slide's slide, which then wins; swimming or flying it is +movedown as ever.)
+        const float runSpeed = motion.valid ? glm::length(glm::vec2{motion.velocity.x, motion.velocity.y}) : 0.f;
+        const bool  crouches = seated::stickDown(turning.x,
+                                                 turning.y,
+                                                 !aims && onFoot && !flatplay::active(),
+                                                 vr_slide.value != 0.f && runSpeed >= vr_flat_slide_min.value);
         stickKey(stickKeys[0], aims || kicks ? 0.f : turning.y, false);
-        stickKey(stickKeys[1], aims || slides ? 0.f : -turning.y, false);
+        stickKey(stickKeys[1], aims || slides || crouches ? 0.f : -turning.y, false);
         stickKey(stickKeys[2], 0.f, false);
         stickKey(stickKeys[3], 0.f, false);
         // (vr_stick_curve_test drives the moving stick while it runs.)

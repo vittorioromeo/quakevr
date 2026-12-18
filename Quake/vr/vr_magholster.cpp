@@ -43,6 +43,7 @@
 #include "vr_weight.hpp"
 #include "vr_input.hpp"
 #include "tunables/vr_tunables_misc_h.hpp"
+#include "tunables/vr_tunables_misc_m.hpp"
 #include "q_sound.h"
 #include <glm/gtc/quaternion.hpp>
 #include "vr_units.hpp"
@@ -84,6 +85,7 @@ struct Input
     bool     faceTaken[2]{};
     int      pending{0};
     unsigned recallSerial{};
+    int      presses{0}; // bind presses taken (bindPresses: the tests)
 };
 // sysaudit2 (Holsters 5): each seat's own (seat::Part::MagHolster): one seat's press or return command was
 // polled by whichever seat came first.
@@ -211,7 +213,9 @@ mem::Scratch<MagScratch> magholsterScratch{"magholster"};
 
 // Whether `hand`'s press of the stick (else the lower face button) is the bind button's, at a holster that has a
 // weapon in it or one bound, or an empty one while that hand holds a weapon.
-[[nodiscard]] bool wants(int hand, bool stick)
+// `kicker`: the stick's key kicks (vr_kick: the right stick's click by default). Then only a hand holding a weapon and
+// still (vr_magholster_kick_still) binds: a kick with the hand resting at a hip holster kicks (crouchtut).
+[[nodiscard]] bool wants(int hand, bool stick, bool kicker)
 {
     if (!inGame() || key_dest != key_game)
     {
@@ -230,6 +234,10 @@ mem::Scratch<MagScratch> magholsterScratch{"magholster"};
     // (Or an empty one while this hand holds a weapon: that weapon bound to it from the hand, not put away first; the
     // author's 2026-10-22 note.)
     const int held = cl.stats[hand == HAND_MAIN ? protocol::STAT_QVR_WEAPONUID : protocol::STAT_QVR_WEAPONUID2];
+    if (stick && kicker && (held == 0 || glm::length(s.ownVel[hand]) >= vr_magholster_kick_still.value))
+    {
+        return false;
+    }
     return slot >= 0 && (cl.stats[protocol::STAT_QVR_HOLSTERWEAPONUID0 + slot] != 0 ||
                          cl.stats[protocol::STAT_QVR_MAGBIND0 + slot] != 0 || held != 0);
 }
@@ -814,7 +822,7 @@ void init()
     Cmd_AddCommand("vr_magholster_return", return_f);
 }
 
-bool button(int hand, bool HandInput::* which, bool now)
+bool button(int hand, bool HandInput::* which, bool now, bool kicker)
 {
     const bool stick = which == &HandInput::stickClick;
     if (!stick && which != &HandInput::primary)
@@ -828,11 +836,12 @@ bool button(int hand, bool HandInput::* which, bool now)
         taken          = false;
         return was;
     }
-    if (!wants(hand, stick))
+    if (!wants(hand, stick, kicker))
     {
         return false;
     }
     taken = true;
+    input().presses++;
     input().pending |= hand == HAND_MAIN ? 2 : 1;
     if (vr_debug_buttons.value)
     {
@@ -841,6 +850,11 @@ bool button(int hand, bool HandInput::* which, bool now)
                    slotOfHotspot(hands::current().hotspot[hand]));
     }
     return true;
+}
+
+int bindPresses()
+{
+    return input().presses;
 }
 
 int poll()

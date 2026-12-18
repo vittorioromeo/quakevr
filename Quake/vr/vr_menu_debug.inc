@@ -1828,6 +1828,12 @@ za::Vector<Item> pageDebugReports()
                   "stomp looking down, a jumping kick in a jump, one from the stick flicked up (vr_stick_up 1): each its "
                   "kind, the body's leg kicking, the game's blow once; the stick held up at vr_stick_up 0 does nothing; "
                   "both sticks clicked stop the kick. Ends \"vr_kick_test: N passed, M failed\"."),
+        command("Crouch Toggle Test", "map vrtesthall; god; notarget; vr_crouch_toggle_test crouch")
+            .help("vr_crouch_toggle_test crouch (headset): the crouch toggle standing (the head lowered by Crouch Depth and back; "
+                  "a real crouch lets it go) and seated; the turning stick pulled down toggles it (not with Crouch "
+                  "Button Off, not running fast: the slide); an old config's seated crouch button migrated. Also "
+                  "\"holster\" (vrfiringrange: the kick's click at a holster kicks unless a gun is held still there) and "
+                  "\"swim\" (vrtutorial's pool). Ends \"vr_crouch_toggle_test: N passed, M failed\"."),
         command("Wall Jump Test", "map vrtesthall; god; notarget; vr_walljump_test")
             .help("vr_walljump_test: runs at a wall at 45 and 80 degrees in the air and jumps near it: the way out the bank "
                   "shot's, a little lift, stamina paid, the grunt and the foot's knock sent; then a jump just after leaving "

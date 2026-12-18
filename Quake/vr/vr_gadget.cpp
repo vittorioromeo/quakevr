@@ -25,6 +25,7 @@
 #include "vr_portals.hpp"
 #include "vr_bullettime.hpp"
 #include "vr_color.hpp"
+#include "vr_seated.hpp"
 #include "vr_gfx.hpp"
 #include "vr_glutil.hpp"
 #include "vr_hue.hpp"
@@ -566,7 +567,8 @@ struct Readout
     float             relightProgress{0.f};
     const char*       level{""};
     int               kills{0}, totalKills{0}, secrets{0}, totalSecrets{0};
-    int               stealth{-1}; // the stealth gem's (STAT_QVR_STEALTH): -1 none
+    int               stealth{-1};     // the stealth gem's (STAT_QVR_STEALTH): -1 none
+    bool              crouched{false}; // the crouch toggle on (seated::toggled): "CROUCH" in the health tile
     int adHud{0};  // AD support: Arcane Dimensions' artifacts, debuffs, custom keys (STAT_QVR_ADHUD), their skins, the
     int adKeys{0}; // soonest artifact's seconds left
     int adTime{0};
@@ -599,6 +601,7 @@ struct Readout
     r.pools[2]    = cl.stats[STAT_ROCKETS];
     r.pools[3]    = cl.stats[STAT_CELLS];
     r.items       = cl.items;
+    r.crouched    = seated::toggled();
     for (int i = 0; i < 4; i++)
     {
         // Quake's thirty seconds from the pickup (cl.item_gettime: the client's time the bit came on).
@@ -1151,6 +1154,15 @@ void layout()
     tile(0, 0, "HEALTH", PicFace + face, r.health, false, r.health < 25 ? blinking(pal.warn) : pal.value, pal);
     tile(1, 0, "ARMOUR", r.armorType >= 0 ? PicArmor + r.armorType : -1, r.armor, false, r.armor > 0 ? pal.value : pal.dim, pal);
     stealthGem(r, pal);
+    if (r.crouched) // (crouchtut: the crouch toggle's mark, right of the label)
+    {
+        // (lit in reverse, as COUNTER: a mark, not a label)
+        const float x = tileX[0] + tileWidth - 50.f;
+        fill(x - 2.f, tileY[0] - 2.f, 6.f * 8.f + 4.f, 11.f, pal.value);
+        gfx::draw2D::color(glm::vec4{pal.background, 1.f});
+        gfx::draw2D::text(x, tileY[0], 8.f, "CROUCH");
+        gfx::draw2D::color(white);
+    }
 
     // Each hand's weapon's ammo (red when empty; "--" for a weapon without).
     for (int h = 0; h < 2; h++)

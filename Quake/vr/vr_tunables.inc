@@ -91,6 +91,7 @@ QVR_TUNABLE(vr_heavy_auto_full, "20") // kg: and this heavy the heaviest (1)
 // Body > Other
 QVR_TUNABLE(vr_ghost_hands_solid, "1") // 1 each ghost hand is one solid translucent object (its nearest surface only), 0 every face blended
 QVR_TUNABLE(vr_seated_crouch_ease, "0.2") // ... seconds it eases over
+QVR_TUNABLE(vr_crouch_toggle_cancel, "0.3") // crouchtut: standing, metres your real eyes go under your standing height (vr_height_calibration) that let the crouch toggle go: you crouched for real
 
 // World > Other
 QVR_TUNABLE(vr_debris_area_size, "384") // units: the side of an area
@@ -4109,6 +4110,7 @@ QVR_TUNABLE(vr_body_gait_hip_turn, "25") // degrees the legs turn at most toward
 QVR_TUNABLE(vr_body_gait_heel, "15") // degrees the toes are up as the heel strikes walking (running a third of it: a midfoot landing)
 QVR_TUNABLE(vr_body_gait_toe, "25") // degrees the heel is up as the toes push off
 QVR_TUNABLE(vr_flat_body_quake_bob, "0") // flatbob: the drawn body rides Quake's walk bob of the view and the forward bob too (0..1; 0: posed off the eye without them, the feet planted and the hips with the gait, the camera and the hands keeping them; 1: the old ride, the hips 6.4 units up and down a step at a run)
+QVR_TUNABLE(vr_magholster_kick_still, "0.6") // crouchtut: m/s; a press of the stick bound to vr_kick binds at a holster only from a hand holding a weapon and moving slower than this (else it kicks)
 QVR_TUNABLE(vr_magholster_float_still, "0.15") // issue87: metres a bound weapon in a liquid may bob or drift and still count as lying still (its float settled: VR_MagHolster_Resting); the bob of a floating gun stays well under it
 QVR_TUNABLE(vr_magholster_float_still_time, "0.5") // issue87: seconds it must stay within that of where it last moved before it counts as resting (then vr_magholster_land_time more before a return)
 QVR_TUNABLE(vr_flat_hdr_emissive, "0") // flathdr: HDR output's emissive boost: the brightest of the scene (lamps, fullbrights past the knee, flashes, explosions) brightened by up to this share (0: none, the SDR picture's colours; 0.5 washed lit textures out: ROUND28 "flathdr2"; the HUD and menus never)
