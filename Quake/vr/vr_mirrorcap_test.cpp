@@ -228,10 +228,10 @@ void caps(testkit::Tally& t)
     s.driverUntil   = 1e9;
     const Result on = act(s);
     say("focused and back", s, on);
-    s               = Scene{};
-    s.driverHz      = 30.0;
-    s.driverUntil   = 30.0;
-    s.hitch         = Hitch{61.0, 800.0, 1};
+    s                = Scene{};
+    s.driverHz       = 30.0;
+    s.driverUntil    = 30.0;
+    s.hitch          = Hitch{61.0, 800.0, 1};
     const Result hit = act(s);
     say("lifted, a hitch in the probe", s, hit);
     t.check(hit.fullAgain >= 0.0 && hit.fullAgain <= 34.0, name, "a hitch in the probe: asked again a second later");
