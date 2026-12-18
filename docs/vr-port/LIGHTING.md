@@ -683,8 +683,9 @@ on disk (as large as the `.lit`s).
 
 **Light grid.** The relights don't ask `light` for its grid any more (`-lightgrid`, dropped 2026-12-18: the game never
 read it and makes its own from the lightmaps, `vr_ambient.cpp`; without it the lightmaps, `.lit` and `.lux` are the same
-bytes, the relight a step shorter; a grid the map had is left out, being of the old light). Maps relit before and some of ours still carry one: the `LIGHTGRID_OCTREE` BSPX
-lump in the `.bsp` (after its 15 lumps, at a multiple of 4: `BSPX`, a count, then 24-byte names with offsets and lengths): the light at points every 32
+bytes, the relight a step shorter; a grid the map had is left out, being of the old light). Maps relit before and some of
+ours still carry one: the `LIGHTGRID_OCTREE` BSPX lump in the `.bsp` (after its 15 lumps, at a multiple of 4: `BSPX`, a
+count, then 24-byte names with offsets and lengths): the light at points every 32
 units (64 in the committed `quakevr/maps`), with no direction: a header (`vec3 grid_dist`, `ivec3 grid_size`, `vec3
 grid_mins`, `uint8 num_styles`, `uint32 root_node`), nodes (`ivec3 division_point`, 8 `uint32` children: bit 31 a
 leaf's index, bit 30 all occluded), leaves (`ivec3 mins, size`, then per point, z-major: `0xff` occluded, else a count
