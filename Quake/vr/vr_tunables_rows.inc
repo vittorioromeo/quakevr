@@ -730,6 +730,8 @@ QVR_TUNABLE_SLIDER(vr_shot_push_pellet, "Pellet Push", 0.0f, 20.0f, 0.5f, "%.1f 
 QVR_TUNABLE_SLIDER(vr_shot_push_nail, "Nail Push", 0.0f, 40.0f, 1.0f, "%.0f N s", 0.0f, 200.0f, "Each nail of the nailgun (and scrags', knights' and enforcers' shots).")
 QVR_TUNABLE_SLIDER(vr_shot_push_supernail, "Super Nail Push", 0.0f, 60.0f, 1.0f, "%.0f N s", 0.0f, 200.0f, "Each nail of the super nailgun.")
 QVR_TUNABLE_SLIDER(vr_shot_push_lightning, "Lightning Push", 0.0f, 20.0f, 0.5f, "%.1f N s", 0.0f, 100.0f, "Each bolt of the lightning beam, 10 a second (a shambler's by its damage).")
+QVR_TUNABLE_SLIDER(vr_shot_push_solid, "Shot Push on Crates", 0.0f, 10.0f, 0.5f, "%.1fx", 0.0f, 50.0f, "Times the pushes above on crates, barrels and explosive boxes: they are heavy and rub on the floor, so it takes more to move them. 0: as anything else.")
+QVR_TUNABLE_SLIDER(vr_shot_push_solid_speed, "Shot Push on Crates: Top Speed", 0.5f, 10.0f, 0.5f, "%.1f m/s", 0.1f, 50.0f, "The fastest shots make a crate, a barrel or an explosive box go where they hit it: a blast's pellets add up, but never launch it.")
 QVR_TUNABLE_SLIDER(vr_shot_push_speed, "Shot Push Top Speed", 1.0f, 40.0f, 1.0f, "%.0f m/s", 0.1f, 100.0f, "The fastest a shot makes what it hits go: light things (a gib, a small gun) fly off at most this fast, heavy ones take the push.")
 QVR_TUNABLE_SLIDER(vr_throw_self_grace, "Your Throws Spare You For", 0.0f, 1.5f, 0.05f, "%.2f s", 0.0f, 5.0f, "What you throw passes through you and can't hurt you for this long after it leaves your hand; after it, it hurts you as it would a monster (a backpack thrown high falling back on you).")
 QVR_TUNABLE_SLIDER(vr_throw_grab_press, "Throw Grab Press", 0.0f, 1.4f, 0.1f, "%.1f", 0.0f, 7.0f, "")

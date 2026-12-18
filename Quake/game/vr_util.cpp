@@ -913,6 +913,14 @@ float VR_FlatFistGuard (Ent p)
 	return t0 && t8;
 }
 
+// flatparry: whether the way `p` holds his weapons (or crosses his arms) may parry a blow. A headset's player and a bot:
+// always, the pose is the parry. A flat-screen player: only while his parry key holds a guard up (his own move's guard
+// bits, VR_FlatGuardHand), never by how the game poses a weapon he just holds or swings.
+bool VR_PoseParries (Ent p)
+{
+	return VR_FlatPlay (p) == 0.0f || VR_FlatGuardHand (p) >= 0.0f;
+}
+
 // vr_util.qc:644
 float VRIsWeaponReloadingEnabled (Ent ent)
 {

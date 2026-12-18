@@ -56,6 +56,7 @@ float VR_HandMotionAction (game::Ent, float);
 float VR_HandTwoFisted (game::Ent, float);
 float VR_FlatGuardHand (game::Ent);
 float VR_FlatFistGuard (game::Ent);
+bool VR_PoseParries (game::Ent);
 float VRIsWeaponReloadingEnabled (game::Ent);
 float VRIsWeaponReloadingEnabledForInst (game::Ent, float, game::Ent);
 float VRIsWeaponReloadingEnabledForWeapon (game::Ent, float);

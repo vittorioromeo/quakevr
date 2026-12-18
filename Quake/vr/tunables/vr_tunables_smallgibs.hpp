@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "f801dbcca3c0844c")
+#pragma detect_mismatch("qvr_tunables_table", "fa0e16c694a85ef4")
 #endif
 
 namespace qvr
@@ -64,56 +64,56 @@ inline constexpr Tunable vr_smallgibs_brains_up{"vr_smallgibs_brains_up", "8.2",
 inline constexpr Tunable vr_smallgibs_brains_gloss{"vr_smallgibs_brains_gloss", "1", tunableValue("1")};
 inline constexpr Tunable vr_smallgibs_brains_jiggle{"vr_smallgibs_brains_jiggle", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3818]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3820]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_smallgibs_brains_jiggle_speed = tunables[74];
-inline constexpr Tunable& vr_smallgibs_min_damage = tunables[1708];
-inline constexpr Tunable& vr_smallgibs_full_damage = tunables[1709];
-inline constexpr Tunable& vr_smallgibs_curve = tunables[1710];
-inline constexpr Tunable& vr_smallgibs_damage_per_gib = tunables[1711];
-inline constexpr Tunable& vr_smallgibs_per_hit = tunables[1712];
-inline constexpr Tunable& vr_smallgibs_shots = tunables[1713];
-inline constexpr Tunable& vr_smallgibs_nails = tunables[1714];
-inline constexpr Tunable& vr_smallgibs_blades = tunables[1715];
-inline constexpr Tunable& vr_smallgibs_blunt = tunables[1716];
-inline constexpr Tunable& vr_smallgibs_props = tunables[1717];
-inline constexpr Tunable& vr_smallgibs_explosions = tunables[1718];
-inline constexpr Tunable& vr_smallgibs_other = tunables[1719];
-inline constexpr Tunable& vr_smallgibs_saw_interval = tunables[1720];
-inline constexpr Tunable& vr_smallgibs_gibbing = tunables[1721];
-inline constexpr Tunable& vr_smallgibs_burst = tunables[1722];
-inline constexpr Tunable& vr_smallgibs_speed = tunables[1723];
-inline constexpr Tunable& vr_smallgibs_up = tunables[1724];
-inline constexpr Tunable& vr_smallgibs_speed_melee = tunables[1725];
-inline constexpr Tunable& vr_smallgibs_up_melee = tunables[1726];
-inline constexpr Tunable& vr_smallgibs_speed_saw = tunables[1727];
-inline constexpr Tunable& vr_smallgibs_up_saw = tunables[1728];
-inline constexpr Tunable& vr_smallgibs_speed_guns = tunables[1729];
-inline constexpr Tunable& vr_smallgibs_up_guns = tunables[1730];
-inline constexpr Tunable& vr_smallgibs_speed_explosions = tunables[1731];
-inline constexpr Tunable& vr_smallgibs_up_explosions = tunables[1732];
-inline constexpr Tunable& vr_smallgibs_speed_thrown = tunables[1733];
-inline constexpr Tunable& vr_smallgibs_up_thrown = tunables[1734];
-inline constexpr Tunable& vr_smallgibs_speed_other = tunables[1735];
-inline constexpr Tunable& vr_smallgibs_up_other = tunables[1736];
-inline constexpr Tunable& vr_smallgibs_speed_gibbing = tunables[1737];
-inline constexpr Tunable& vr_smallgibs_up_gibbing = tunables[1738];
-inline constexpr Tunable& vr_smallgibs_speed_corpse = tunables[1739];
-inline constexpr Tunable& vr_smallgibs_up_corpse = tunables[1740];
-inline constexpr Tunable& vr_smallgibs_speed_burst = tunables[1741];
-inline constexpr Tunable& vr_smallgibs_up_burst = tunables[1742];
-inline constexpr Tunable& vr_smallgibs_size_min = tunables[1743];
-inline constexpr Tunable& vr_smallgibs_size_max = tunables[1744];
-inline constexpr Tunable& vr_smallgibs_mass = tunables[1745];
-inline constexpr Tunable& vr_smallgibs_blow_grace = tunables[1746];
-inline constexpr Tunable& vr_smallgibs_stomp_speed = tunables[1747];
-inline constexpr Tunable& vr_smallgibs_brains_burst = tunables[1748];
-inline constexpr Tunable& vr_smallgibs_brains_pop = tunables[1749];
-inline constexpr Tunable& vr_smallgibs_brains_size = tunables[1750];
-inline constexpr Tunable& vr_smallgibs_brains_mass = tunables[1751];
-inline constexpr Tunable& vr_smallgibs_brains_speed = tunables[1752];
-inline constexpr Tunable& vr_smallgibs_brains_up = tunables[1753];
-inline constexpr Tunable& vr_smallgibs_brains_gloss = tunables[1754];
-inline constexpr Tunable& vr_smallgibs_brains_jiggle = tunables[1755];
+inline constexpr Tunable& vr_smallgibs_min_damage = tunables[1710];
+inline constexpr Tunable& vr_smallgibs_full_damage = tunables[1711];
+inline constexpr Tunable& vr_smallgibs_curve = tunables[1712];
+inline constexpr Tunable& vr_smallgibs_damage_per_gib = tunables[1713];
+inline constexpr Tunable& vr_smallgibs_per_hit = tunables[1714];
+inline constexpr Tunable& vr_smallgibs_shots = tunables[1715];
+inline constexpr Tunable& vr_smallgibs_nails = tunables[1716];
+inline constexpr Tunable& vr_smallgibs_blades = tunables[1717];
+inline constexpr Tunable& vr_smallgibs_blunt = tunables[1718];
+inline constexpr Tunable& vr_smallgibs_props = tunables[1719];
+inline constexpr Tunable& vr_smallgibs_explosions = tunables[1720];
+inline constexpr Tunable& vr_smallgibs_other = tunables[1721];
+inline constexpr Tunable& vr_smallgibs_saw_interval = tunables[1722];
+inline constexpr Tunable& vr_smallgibs_gibbing = tunables[1723];
+inline constexpr Tunable& vr_smallgibs_burst = tunables[1724];
+inline constexpr Tunable& vr_smallgibs_speed = tunables[1725];
+inline constexpr Tunable& vr_smallgibs_up = tunables[1726];
+inline constexpr Tunable& vr_smallgibs_speed_melee = tunables[1727];
+inline constexpr Tunable& vr_smallgibs_up_melee = tunables[1728];
+inline constexpr Tunable& vr_smallgibs_speed_saw = tunables[1729];
+inline constexpr Tunable& vr_smallgibs_up_saw = tunables[1730];
+inline constexpr Tunable& vr_smallgibs_speed_guns = tunables[1731];
+inline constexpr Tunable& vr_smallgibs_up_guns = tunables[1732];
+inline constexpr Tunable& vr_smallgibs_speed_explosions = tunables[1733];
+inline constexpr Tunable& vr_smallgibs_up_explosions = tunables[1734];
+inline constexpr Tunable& vr_smallgibs_speed_thrown = tunables[1735];
+inline constexpr Tunable& vr_smallgibs_up_thrown = tunables[1736];
+inline constexpr Tunable& vr_smallgibs_speed_other = tunables[1737];
+inline constexpr Tunable& vr_smallgibs_up_other = tunables[1738];
+inline constexpr Tunable& vr_smallgibs_speed_gibbing = tunables[1739];
+inline constexpr Tunable& vr_smallgibs_up_gibbing = tunables[1740];
+inline constexpr Tunable& vr_smallgibs_speed_corpse = tunables[1741];
+inline constexpr Tunable& vr_smallgibs_up_corpse = tunables[1742];
+inline constexpr Tunable& vr_smallgibs_speed_burst = tunables[1743];
+inline constexpr Tunable& vr_smallgibs_up_burst = tunables[1744];
+inline constexpr Tunable& vr_smallgibs_size_min = tunables[1745];
+inline constexpr Tunable& vr_smallgibs_size_max = tunables[1746];
+inline constexpr Tunable& vr_smallgibs_mass = tunables[1747];
+inline constexpr Tunable& vr_smallgibs_blow_grace = tunables[1748];
+inline constexpr Tunable& vr_smallgibs_stomp_speed = tunables[1749];
+inline constexpr Tunable& vr_smallgibs_brains_burst = tunables[1750];
+inline constexpr Tunable& vr_smallgibs_brains_pop = tunables[1751];
+inline constexpr Tunable& vr_smallgibs_brains_size = tunables[1752];
+inline constexpr Tunable& vr_smallgibs_brains_mass = tunables[1753];
+inline constexpr Tunable& vr_smallgibs_brains_speed = tunables[1754];
+inline constexpr Tunable& vr_smallgibs_brains_up = tunables[1755];
+inline constexpr Tunable& vr_smallgibs_brains_gloss = tunables[1756];
+inline constexpr Tunable& vr_smallgibs_brains_jiggle = tunables[1757];
 #endif
 
 } // namespace qvr

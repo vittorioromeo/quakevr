@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "f801dbcca3c0844c")
+#pragma detect_mismatch("qvr_tunables_table", "fa0e16c694a85ef4")
 #endif
 
 namespace qvr
@@ -44,7 +44,7 @@ inline constexpr Tunable vr_tracer_g{"vr_tracer_g", "0.8", tunableValue("0.8")};
 inline constexpr Tunable vr_tracer_b{"vr_tracer_b", "0.45", tunableValue("0.45")};
 inline constexpr Tunable vr_tracer_brightness{"vr_tracer_brightness", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3818]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3820]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_touch_depth = tunables[48];
 inline constexpr Tunable& vr_touch_hover = tunables[49];
 inline constexpr Tunable& vr_touch_margin = tunables[50];
@@ -66,14 +66,14 @@ inline constexpr Tunable& vr_torso_side_angle = tunables[269];
 inline constexpr Tunable& vr_torso_deadzone = tunables[270];
 inline constexpr Tunable& vr_torso_speed = tunables[271];
 inline constexpr Tunable& vr_torso_neck_max = tunables[278];
-inline constexpr Tunable& vr_tracer_speed = tunables[831];
-inline constexpr Tunable& vr_tracer_length = tunables[832];
-inline constexpr Tunable& vr_tracer_width = tunables[833];
-inline constexpr Tunable& vr_tracer_chance = tunables[834];
-inline constexpr Tunable& vr_tracer_r = tunables[835];
-inline constexpr Tunable& vr_tracer_g = tunables[836];
-inline constexpr Tunable& vr_tracer_b = tunables[837];
-inline constexpr Tunable& vr_tracer_brightness = tunables[838];
+inline constexpr Tunable& vr_tracer_speed = tunables[833];
+inline constexpr Tunable& vr_tracer_length = tunables[834];
+inline constexpr Tunable& vr_tracer_width = tunables[835];
+inline constexpr Tunable& vr_tracer_chance = tunables[836];
+inline constexpr Tunable& vr_tracer_r = tunables[837];
+inline constexpr Tunable& vr_tracer_g = tunables[838];
+inline constexpr Tunable& vr_tracer_b = tunables[839];
+inline constexpr Tunable& vr_tracer_brightness = tunables[840];
 #endif
 
 } // namespace qvr

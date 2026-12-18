@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "f801dbcca3c0844c")
+#pragma detect_mismatch("qvr_tunables_table", "fa0e16c694a85ef4")
 #endif
 
 namespace qvr
@@ -77,69 +77,69 @@ inline constexpr Tunable vr_foegrab_raggrab_pulled{"vr_foegrab_raggrab_pulled", 
 inline constexpr Tunable vr_foegrab_raggrab_pull{"vr_foegrab_raggrab_pull", "0.25", tunableValue("0.25")};
 inline constexpr Tunable vr_foegrab_raggrab_pull_speed{"vr_foegrab_raggrab_pull_speed", "1.2", tunableValue("1.2")};
 #else
-extern Tunable tunables[3818]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_foegrab_drag_speed = tunables[1318];
-inline constexpr Tunable& vr_foegrab_strength_small = tunables[1319];
-inline constexpr Tunable& vr_foegrab_strength_medium = tunables[1320];
-inline constexpr Tunable& vr_foegrab_strength_large = tunables[1321];
-inline constexpr Tunable& vr_foegrab_mass_light = tunables[1322];
-inline constexpr Tunable& vr_foegrab_mass_heavy = tunables[1323];
-inline constexpr Tunable& vr_foegrab_shove_resist = tunables[1324];
-inline constexpr Tunable& vr_foegrab_throw_twist = tunables[1325];
-inline constexpr Tunable& vr_foegrab_throw_speed = tunables[1326];
-inline constexpr Tunable& vr_foegrab_throw_hurt = tunables[1327];
-inline constexpr Tunable& vr_foegrab_throw_mass_always = tunables[1328];
-inline constexpr Tunable& vr_foegrab_throw_mass_hurt = tunables[1329];
-inline constexpr Tunable& vr_foegrab_throw_push = tunables[1330];
-inline constexpr Tunable& vr_foegrab_throw_lift = tunables[1331];
-inline constexpr Tunable& vr_foegrab_throw_topple = tunables[1332];
-inline constexpr Tunable& vr_foegrab_throw_grunt = tunables[1333];
-inline constexpr Tunable& vr_foegrab_throw_feet_speed = tunables[1334];
-inline constexpr Tunable& vr_foegrab_throw_spin = tunables[1335];
-inline constexpr Tunable& vr_foegrab_throw_hold_strength = tunables[1336];
-inline constexpr Tunable& vr_foegrab_throw_hold_hertz = tunables[1337];
-inline constexpr Tunable& vr_foegrab_lift_strength = tunables[1338];
-inline constexpr Tunable& vr_foegrab_lift_up = tunables[1339];
-inline constexpr Tunable& vr_foegrab_free_push = tunables[1340];
-inline constexpr Tunable& vr_foegrab_leggrab_heavy = tunables[1341];
-inline constexpr Tunable& vr_foegrab_legpull_speed = tunables[1342];
-inline constexpr Tunable& vr_foegrab_legpull_distance = tunables[1343];
-inline constexpr Tunable& vr_foegrab_legpull_topple = tunables[1344];
-inline constexpr Tunable& vr_foegrab_legpull_feet = tunables[1345];
-inline constexpr Tunable& vr_foegrab_legpull_drag_strength = tunables[1346];
-inline constexpr Tunable& vr_foegrab_legpull_hold_strength = tunables[1347];
-inline constexpr Tunable& vr_foegrab_leglift_speed = tunables[1348];
-inline constexpr Tunable& vr_foegrab_leglift_topple = tunables[1349];
-inline constexpr Tunable& vr_foegrab_necksnap_volume = tunables[1350];
-inline constexpr Tunable& vr_foegrab_necksnap_strength = tunables[1351];
-inline constexpr Tunable& vr_foegrab_necksnap_hertz = tunables[1352];
-inline constexpr Tunable& vr_foegrab_necksnap_cone = tunables[1353];
-inline constexpr Tunable& vr_foegrab_necksnap_twist = tunables[1354];
-inline constexpr Tunable& vr_foegrab_necksnap_friction = tunables[1355];
-inline constexpr Tunable& vr_foegrab_necksnap_tough = tunables[1356];
-inline constexpr Tunable& vr_foegrab_raggrab_hold = tunables[1357];
-inline constexpr Tunable& vr_foegrab_raggrab_hertz = tunables[1358];
-inline constexpr Tunable& vr_foegrab_raggrab_pin = tunables[1359];
-inline constexpr Tunable& vr_foegrab_raggrab_lean = tunables[1360];
-inline constexpr Tunable& vr_foegrab_raggrab_give = tunables[1361];
-inline constexpr Tunable& vr_foegrab_raggrab_weak = tunables[1362];
-inline constexpr Tunable& vr_foegrab_raggrab_topple = tunables[1363];
-inline constexpr Tunable& vr_foegrab_raggrab_quick = tunables[1364];
-inline constexpr Tunable& vr_foegrab_raggrab_push = tunables[1365];
-inline constexpr Tunable& vr_foegrab_raggrab_free = tunables[1366];
-inline constexpr Tunable& vr_foegrab_raggrab_yank = tunables[1367];
-inline constexpr Tunable& vr_foegrab_raggrab_firm = tunables[1368];
-inline constexpr Tunable& vr_foegrab_raggrab_firm_gain = tunables[1369];
-inline constexpr Tunable& vr_foegrab_slip_lean = tunables[1370];
-inline constexpr Tunable& vr_foegrab_shove_tell = tunables[1371];
-inline constexpr Tunable& vr_foegrab_shove_body = tunables[1372];
-inline constexpr Tunable& vr_foegrab_shove_push = tunables[1373];
-inline constexpr Tunable& vr_foegrab_shove_lean = tunables[1374];
-inline constexpr Tunable& vr_foegrab_shove_yank = tunables[1375];
-inline constexpr Tunable& vr_foegrab_raggrab_reach = tunables[1376];
-inline constexpr Tunable& vr_foegrab_raggrab_pulled = tunables[1377];
-inline constexpr Tunable& vr_foegrab_raggrab_pull = tunables[1378];
-inline constexpr Tunable& vr_foegrab_raggrab_pull_speed = tunables[1379];
+extern Tunable tunables[3820]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_foegrab_drag_speed = tunables[1320];
+inline constexpr Tunable& vr_foegrab_strength_small = tunables[1321];
+inline constexpr Tunable& vr_foegrab_strength_medium = tunables[1322];
+inline constexpr Tunable& vr_foegrab_strength_large = tunables[1323];
+inline constexpr Tunable& vr_foegrab_mass_light = tunables[1324];
+inline constexpr Tunable& vr_foegrab_mass_heavy = tunables[1325];
+inline constexpr Tunable& vr_foegrab_shove_resist = tunables[1326];
+inline constexpr Tunable& vr_foegrab_throw_twist = tunables[1327];
+inline constexpr Tunable& vr_foegrab_throw_speed = tunables[1328];
+inline constexpr Tunable& vr_foegrab_throw_hurt = tunables[1329];
+inline constexpr Tunable& vr_foegrab_throw_mass_always = tunables[1330];
+inline constexpr Tunable& vr_foegrab_throw_mass_hurt = tunables[1331];
+inline constexpr Tunable& vr_foegrab_throw_push = tunables[1332];
+inline constexpr Tunable& vr_foegrab_throw_lift = tunables[1333];
+inline constexpr Tunable& vr_foegrab_throw_topple = tunables[1334];
+inline constexpr Tunable& vr_foegrab_throw_grunt = tunables[1335];
+inline constexpr Tunable& vr_foegrab_throw_feet_speed = tunables[1336];
+inline constexpr Tunable& vr_foegrab_throw_spin = tunables[1337];
+inline constexpr Tunable& vr_foegrab_throw_hold_strength = tunables[1338];
+inline constexpr Tunable& vr_foegrab_throw_hold_hertz = tunables[1339];
+inline constexpr Tunable& vr_foegrab_lift_strength = tunables[1340];
+inline constexpr Tunable& vr_foegrab_lift_up = tunables[1341];
+inline constexpr Tunable& vr_foegrab_free_push = tunables[1342];
+inline constexpr Tunable& vr_foegrab_leggrab_heavy = tunables[1343];
+inline constexpr Tunable& vr_foegrab_legpull_speed = tunables[1344];
+inline constexpr Tunable& vr_foegrab_legpull_distance = tunables[1345];
+inline constexpr Tunable& vr_foegrab_legpull_topple = tunables[1346];
+inline constexpr Tunable& vr_foegrab_legpull_feet = tunables[1347];
+inline constexpr Tunable& vr_foegrab_legpull_drag_strength = tunables[1348];
+inline constexpr Tunable& vr_foegrab_legpull_hold_strength = tunables[1349];
+inline constexpr Tunable& vr_foegrab_leglift_speed = tunables[1350];
+inline constexpr Tunable& vr_foegrab_leglift_topple = tunables[1351];
+inline constexpr Tunable& vr_foegrab_necksnap_volume = tunables[1352];
+inline constexpr Tunable& vr_foegrab_necksnap_strength = tunables[1353];
+inline constexpr Tunable& vr_foegrab_necksnap_hertz = tunables[1354];
+inline constexpr Tunable& vr_foegrab_necksnap_cone = tunables[1355];
+inline constexpr Tunable& vr_foegrab_necksnap_twist = tunables[1356];
+inline constexpr Tunable& vr_foegrab_necksnap_friction = tunables[1357];
+inline constexpr Tunable& vr_foegrab_necksnap_tough = tunables[1358];
+inline constexpr Tunable& vr_foegrab_raggrab_hold = tunables[1359];
+inline constexpr Tunable& vr_foegrab_raggrab_hertz = tunables[1360];
+inline constexpr Tunable& vr_foegrab_raggrab_pin = tunables[1361];
+inline constexpr Tunable& vr_foegrab_raggrab_lean = tunables[1362];
+inline constexpr Tunable& vr_foegrab_raggrab_give = tunables[1363];
+inline constexpr Tunable& vr_foegrab_raggrab_weak = tunables[1364];
+inline constexpr Tunable& vr_foegrab_raggrab_topple = tunables[1365];
+inline constexpr Tunable& vr_foegrab_raggrab_quick = tunables[1366];
+inline constexpr Tunable& vr_foegrab_raggrab_push = tunables[1367];
+inline constexpr Tunable& vr_foegrab_raggrab_free = tunables[1368];
+inline constexpr Tunable& vr_foegrab_raggrab_yank = tunables[1369];
+inline constexpr Tunable& vr_foegrab_raggrab_firm = tunables[1370];
+inline constexpr Tunable& vr_foegrab_raggrab_firm_gain = tunables[1371];
+inline constexpr Tunable& vr_foegrab_slip_lean = tunables[1372];
+inline constexpr Tunable& vr_foegrab_shove_tell = tunables[1373];
+inline constexpr Tunable& vr_foegrab_shove_body = tunables[1374];
+inline constexpr Tunable& vr_foegrab_shove_push = tunables[1375];
+inline constexpr Tunable& vr_foegrab_shove_lean = tunables[1376];
+inline constexpr Tunable& vr_foegrab_shove_yank = tunables[1377];
+inline constexpr Tunable& vr_foegrab_raggrab_reach = tunables[1378];
+inline constexpr Tunable& vr_foegrab_raggrab_pulled = tunables[1379];
+inline constexpr Tunable& vr_foegrab_raggrab_pull = tunables[1380];
+inline constexpr Tunable& vr_foegrab_raggrab_pull_speed = tunables[1381];
 #endif
 
 } // namespace qvr
