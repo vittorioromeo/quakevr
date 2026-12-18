@@ -3,6 +3,7 @@
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "../vr/cvars/vr_cvars_agrunt.hpp"
+#include "../vr/cvars/vr_cvars_misc_g.hpp" // (vr_geomod_explosions)
 #include "cvar.h"
 #include "vr/vr_meleetell.hpp" // (meleeonly: test 79 quickens the swing)
 #include "decls/vr_armedgrunt.h"
@@ -273,6 +274,31 @@ void VR_AG_AltAmmoTestsEnd ()
 	}
 	Cvar_SetValueQuick (&qvr::vr_agrunt_altammo_chance, chanceKeptForTests);
 	chanceKeptForTests = -1.0f;
+}
+
+// vr_agrunt_test 47 (agammo) fights one enemy after another on one patch of floor, you held in place: since the
+// destructible world is on by default, its launchers' craters took the later axes' enemies 58 units under you, out of
+// reach of any blow. Blasts carve nothing while it runs; -1 not set aside.
+float blastCarveKeptForTests = -1.0f;
+
+void VR_AG_BlastCarveTestsBegin (float t)
+{
+	if (t != 47.0f || blastCarveKeptForTests >= 0.0f)
+	{
+		return;
+	}
+	blastCarveKeptForTests = qvr::vr_geomod_explosions.value;
+	Cvar_SetValueQuick (&qvr::vr_geomod_explosions, 0.0f);
+}
+
+void VR_AG_BlastCarveTestsEnd ()
+{
+	if (blastCarveKeptForTests < 0.0f)
+	{
+		return;
+	}
+	Cvar_SetValueQuick (&qvr::vr_geomod_explosions, blastCarveKeptForTests);
+	blastCarveKeptForTests = -1.0f;
 }
 
 // vr_armedgrunt_test.qc:477
@@ -4671,6 +4697,7 @@ void VR_AGTest_Frame ()
 			G->vr_agt_running = 0.0f;
 			qc::VR_AG_DeathGunTestsEnd ();
 			qc::VR_AG_AltAmmoTestsEnd ();
+			qc::VR_AG_BlastCarveTestsEnd ();
 			// if(vr_agt_was_undrawn)
 			if (G->vr_agt_was_undrawn != 0.0f)
 			{
@@ -4691,6 +4718,7 @@ void VR_AGTest_Frame ()
 	G->vr_agt_running = t;
 	qc::VR_AG_DeathGunTestsBegin (t); // (the tests before deathgun count weapons falling as one dies: it off but for 271)
 	qc::VR_AG_AltAmmoTestsBegin (t); // (... and their guns spawn plain: the alternative ammo's chance 0 but for 277)
+	qc::VR_AG_BlastCarveTestsBegin (t); // (47: its launchers' blasts leave the floor whole)
 	// if(!vr_agt_player)
 	if (!G->vr_agt_player)
 	{

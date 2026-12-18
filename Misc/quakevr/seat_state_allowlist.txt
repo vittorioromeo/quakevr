@@ -392,6 +392,7 @@ Quake/game/vr_armedgrunt_ragfire_test.cpp|gunPeak TestFixture Only the server ar
 Quake/game/vr_armedgrunt_ragfire_test.cpp|ragfireGuns0 TestFixture Only the server armedgrunt ragfire test.cpp|ragfireGuns0 test owns this fixture during its run.
 Quake/game/vr_armedgrunt_ragrate_test.cpp|rr TestFixture Only the server armedgrunt ragrate test.cpp|rr test owns this fixture during its run.
 Quake/game/vr_armedgrunt_ragspring_test.cpp|rs TestFixture Only the server armedgrunt ragspring test.cpp|rs test owns this fixture during its run.
+Quake/game/vr_armedgrunt_test.cpp|blastCarveKeptForTests TestFixture Only vr_agrunt_test 47 sets it, on the server: vr_geomod_explosions as it was before the run, put back after it.
 Quake/game/vr_bayonet3_test.cpp|bt TestFixture Only the server bayonet3 test.cpp|bt test owns this fixture during its run.
 Quake/game/vr_bayothrow_test.cpp|bt TestFixture Only the server bayothrow test.cpp|bt test owns this fixture during its run.
 Quake/game/vr_closeswing_test.cpp|cs TestFixture Only the server closeswing test.cpp|cs test owns this fixture during its run.
@@ -438,6 +439,7 @@ Quake/game/vr_crates.cpp|impactSounds SharedWorld Shared per-entity sound suppre
 Quake/game/vr_stealth.cpp|corners_ SharedWorld All listeners share ray results keyed by source position, ignored entity and server time on this map.
 Quake/game/vr_armedgrunt_test.cpp|deathgunKeptForTests TestFixture The test harness restores the previous cvar at the end of each run, including across maps.
 Quake/game/vr_armedgrunt_test.cpp|chanceKeptForTests TestFixture The test harness restores the previous cvar at the end of each run, including across maps.
+Quake/game/vr_armedgrunt_expose_test.cpp|geomodKeptForTest TestFixture The test puts the previous cvar back at its end (VR_AGX_End).
 Quake/game/combat.cpp|teethBluntHits ServerCounter Face contact test counter across maps.
 Quake/game/vr_copper_bridge.cpp|cuPostHits ServerCounter Copper hit hook test counter across maps.
 Quake/game/vr_weaponinst.cpp|identChanges ServerCounter Inventory guard violations must remain observable across a save and reload.

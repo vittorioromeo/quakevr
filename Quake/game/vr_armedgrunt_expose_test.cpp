@@ -7,11 +7,22 @@
 #include "gview/vr_armedgrunt_expose_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "cvar.h"
+#include "../vr/cvars/vr_cvars_misc_g.hpp"
 
 #ifdef QVR_TESTS
 
 namespace
 {
+// vr_geomod_explosions as it was: off in this test, whose cover must stand for all of a case's shots. (The destructible
+// world is on by default since 1f8c01f241: the first rocket opened the crate, and the grunt rightly aimed at the chest.)
+float geomodKeptForTest = 0.0f;
+
+// A case's shots, and its seconds at most (were 8 and 10: ~50 shots a pooled arm, whose share of hits moves by ~10% from
+// seed to seed, as much as the door frame's check allows between the two aims: seed 1 40% against 60%, seed 2 56% and 56%).
+constexpr float shotsPerCase = 32.0f;
+constexpr float secsPerCase = 40.0f;
+
 namespace g
 {
 constexpr int vr_agx_xs0 = 41986;
@@ -802,6 +813,7 @@ void VR_AGX_End ()
 	bi::setorigin (G->vr_agt_player, G->vr_agx_start);
 	// cvar_set("vr_agrunt_aim_exposed", ftos(vr_agx_keep));
 	bi::cvar_set (qstr::vr_agrunt_aim_exposed, Str (QI (bi::ftos (G->vr_agx_keep).bits ())));
+	Cvar_SetValueQuick (&qvr::vr_geomod_explosions, geomodKeptForTest);
 	// vr_agx_tr_n / max(0.1, vr_agx_tr_secs), vr_agx_tr_n, vr_agx_tr_secs));
 	F (OFS_RETURN) = qbi::max_ (0.100000001f, G->vr_agx_tr_secs);
 	qc::VR_AGT_Print (Str (QI (
@@ -845,6 +857,8 @@ void VR_AGX_Frame ()
 		G->vr_agx_side.z = 0.0f;
 		// vr_agx_keep = cvar_hget(cvarh_vr_agrunt_aim_exposed);
 		G->vr_agx_keep = qbi::cvar_hget (G->cvarh_vr_agrunt_aim_exposed);
+		geomodKeptForTest = qvr::vr_geomod_explosions.value;
+		Cvar_SetValueQuick (&qvr::vr_geomod_explosions, 0.0f);
 		// vr_agx_w = 0;
 		G->vr_agx_w = 0.0f;
 		// vr_agx_case = 0;
@@ -1039,12 +1053,12 @@ void VR_AGX_Frame ()
 		t0 = QF (g_) && t0;
 		if (QI (t0))
 		{
-			t1 = (G->vr_ag_shots_fired - G->vr_agx_shots0) < G->QVR_VRBITS0_MAINHAND_PREVGRABBING_;
+			t1 = (G->vr_ag_shots_fired - G->vr_agx_shots0) < shotsPerCase;
 		}
 		t0 = t0 && t1;
 		if (QI (t0))
 		{
-			t1 = (G->time - G->vr_agx_t0) < G->MOVETYPE_BOUNCE_;
+			t1 = (G->time - G->vr_agx_t0) < secsPerCase;
 		}
 		if (t0 && t1)
 		{

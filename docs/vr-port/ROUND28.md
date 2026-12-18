@@ -14973,6 +14973,52 @@ Found by testfails3. Both causes are in vr_box3d_gunbody.cpp, both about a livin
 - **Not this branch's:** vr_agrunt_test 248 gives 15 to 26 of 26 on next at seeds 1 to 4, another result at the same seed from
   run to run; 259's "kept down 40 s" fails alone on next too (NEXT_FAILS).
 
+## fr_blows: agrunt 47 and 84 were out of date, the enemies' blows are right (branch agent/fr_blows, 2026-12-18)
+
+Tests only; the game is unchanged.
+
+- **agrunt 47, "super axe" and "AD shadow axe", 0 hits.** An enemy with either axe still hurts you: 3 blows, 22 each, 11
+  after the armed scale, alone or with no craters. The test fights 36 enemies one after another on the same floor, you held
+  in place. Since 1f8c01f241 (12-13, the destructible world on by default) the launcher cases before them carve that
+  floor, and the super axe's enemy stood in the crater, 58 units under you, for its 15 s (the shadow axe's was not
+  measured; no craters cure it the same). 5fd702fdf6, the last pass, had `vr_geomod` 0. The test now runs with
+  `vr_geomod_explosions` 0 and puts it back after (`VR_AG_BlastCarveTestsBegin`, as deathgun's and altammo's).
+- **A second fault of the same test, seen with the craters off:** a grenade fired by the grenade launcher's enemy went off
+  beside the next one (AD plasma rifle) and gibbed it before its first shot. Each case now clears the last one's shots.
+- **agrunt 84, the shove 0.91 s long.** Meant: 8360548338 (12-12) made his tuned unarmed multipliers the defaults (wind-up
+  1 to 2.35, follow-through and recovery 1 to 1.15). On Normal the shove's phases went from 0.56 to 0.84 s and its push
+  lands at 0.54 s, not 0.30; it ends at its next think (every 0.1 s), so 0.91. The test asked for 0.4 to 0.68 s. It now
+  asks for the phases' own length, and at most one think and a frame more: a narrower window (0.12 s, was 0.28) that
+  follows the multipliers and the difficulty.
+- **Tests:** agrunt 47 110/0 at seeds 1 and 2, its cases 11 to 20 30/0 and 21 to 29 27/0 (both failed before), and
+  `vr_geomod_explosions` is 1 again after each; agrunt 84 20/0 on Normal (0.91 s for 0.842) and on Nightmare (0.71 s for
+  0.660). Batched together: 47, 84, 19 and 79 pass; 203 79/2, as on 12-13.
+
+## fr_foes: explosive grunts' red clothes after a settings reset; the exposed-player aim test (branch agent/fr_foes, 2026-12-18)
+
+Two failures of the 2026-12-18 full run (next e7201b0b43), and two that are older.
+
+- **agrunt_276, the game's fault (small): a reset of every cvar undyed the explosive grunts' clothes.** The Texture
+  Studio's sliders (`vr_humstudio_r` .. `_tint`) are watched every frame, its page open or not: one that differs from
+  what it last showed is laid into the row picked (`syncSliders`, vr_humstudio.cpp). The row picked by default is the
+  grunt's explosive clothes, and the sliders' defaults have strength 0. So `resetall`, or the `vr_test_reset` between a
+  batch's cases, wrote "no dye" there. Alone the test passed (54/0); with a `resetall` before it, the same two entities
+  failed as in the batch (53/1). This is also BACKLOG's old "~1/54 batched only" (entry removed). The menu's reset
+  (`resetcfg`) touches saved settings only, so a player met it by `resetall` alone.
+  Now several sliders moved in one frame, all to their defaults, are a reset: the row's own values are shown again.
+  Test 276 resets the six sliders itself first, so it checks this alone too.
+- **agrunt_76, the test out of date (1f8c01f241, 2026-12-13, the destructible world on by default; last pass at
+  5fd702fdf6, hours before).** The first rocket opened the test's 8-unit crate; the next were aimed at the chest, which
+  then showed: right in the game, not what the case asks. With `vr_geomod_explosions 0` every rocket goes for the head
+  over the crate, as before. The test now turns it off and puts it back at its end.
+- **agrunt_76's door frame (48% against 61%) was the sample.** The aim did not get worse: 46% on 12-13, 48% now; the
+  other arm, the old aim (`vr_agrunt_aim_exposed 0`), moved from 44% to 61%. Over seeds 1 to 4 (carving off, ~50 shots an
+  arm each) new against old: 40/60, 56/56, 55/54, 46/50. The check allows 10 points, about what 50 shots vary by. The
+  limit is unchanged; a case now takes up to 32 shots or 40 s (were 8 and 10), ~118 shots an arm: seed 1 43% against 43%.
+- **agrunt_67 and agrunt_203 are not new.** 67 (grab table, 90% wanted): 145 of 168 alone now, 141 of 164 on 12-13; the
+  misses are on running foes (axe 3 of 6, sword 4 of 10, crowbar 6 of 10, dual axe 3 of 9). 203: the same two lines
+  ("dualdisarm 4", the gap 3.9) on 12-13. Neither looked into further.
+
 ## fr_props: a held torch that shook, a nail through a lying backpack: both the tests' faults (branch agent/fr_props, 2026-12-18)
 
 Two failures of the 2026-12-18 full run. The game is unchanged; no check was loosened.
