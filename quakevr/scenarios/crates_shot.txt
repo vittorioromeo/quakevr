@@ -1,0 +1,12 @@
+# crates_shot: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". oldtests (ROUND28): vrragtriggers' open floor, crateshot_test.py's: small and large crates, one on another, to shoot.
+title Crates to shoot: small, large and a stack
+map vrragtriggers
+start 0 -300 25 -90
+god
+give "Shotgun" main
+give "Nailgun" off
+cmd impulse 9
+spawn "Wooden Crate" 160 60
+spawn "Large Crate" 160 -60
+spawn "Wooden Crate" 220 0
+spawn "Wooden Crate" 220 0 34

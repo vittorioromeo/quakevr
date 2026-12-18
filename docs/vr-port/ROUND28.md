@@ -15018,3 +15018,24 @@ Two failures of the 2026-12-18 full run (next e7201b0b43), and two that are olde
 - **agrunt_67 and agrunt_203 are not new.** 67 (grab table, 90% wanted): 145 of 168 alone now, 141 of 164 on 12-13; the
   misses are on running foes (axe 3 of 6, sword 4 of 10, crowbar 6 of 10, dual axe 3 of 9). 203: the same two lines
   ("dualdisarm 4", the gap 3.9) on 12-13. Neither looked into further.
+
+## oldtests: the mapper-weapon tests take the gun as a player does; every checklist scene exists (branch agent/oldtests, 2026-12-18)
+
+- **mapgun_pickup and mapgun_transfer were out of date**, not the game: since dc5f81255b a floating weapon is never taken by
+  walking into it, and both tests walked. Checked in runs: each of the 8 weapons of the fixture is taken by a hand closed on
+  it in VR and by E (`impulse 46`) on the flat screen, with the same clip and reserve as before.
+- **pickup_test.ps1** now plays two games: the headset's 15 cases (first he stands in the weapon: it must stay; then beside
+  it, the hand on the gun, grip), and 8 on the flat screen (stands in it, then E from 72 units). The checks on clip, reserve
+  and identity are unchanged. It plays a player's default `vr_item_objects 1`; `-ItemObjects 0` plays the old pickups.
+  As an object the gun's box is its model's (3.5 units to its top): a mock hand 4 units over it closes on nothing.
+- **Checklist:** 55 lines named no scene (the place in words inside `{test:}`, or none); each has one now, 21 of them new
+  (`quakevr/scenarios/`: lamps_*, mp_*, pools_stacked, axe_corpse, mg3_corpses, ...). The words of the lines are as they were.
+- **Why the ship let them in:** nothing in the ship looked whether the scene exists. The kit's `scratch/cl_ship_insert.py`
+  now stops before it writes anything when a line's `{test:<id>}` has no `quakevr/scenarios/<id>.txt` ("UNKNOWN SCENE"), so
+  the ship fails at that step; a line with no `{test:}` gets a warning.
+
+**Left**
+- Flat screen with `vr_item_objects 0` ("Weapons and Keys: Touch takes them"; not the default): E refuses every weapon of a
+  map ("nothing to take where you look"). Its handtouch is then `itemTouch` (PlaceItem, items.cpp), while VR_Grab_CanTake and
+  the flat grab look for `weapon_touch`; and walking over it no longer takes it. Only a hand that happens to meet it does.
+  To decide: E takes it, or walking does again under that setting.
