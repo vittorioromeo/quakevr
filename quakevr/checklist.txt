@@ -112,6 +112,7 @@ Flat-screen or VR: Walk into a teleporter you have blasted all round, from its c
 VR: Aim the teleport arc into a teleporter whose frame is blasted away and let go. You should come out where it leads. {tags:vr} {test:telecarve}
 Flat-screen or VR: Blast the room a teleporter leads to, then let a grunt chase you through. The rubble in the exit should not stop him. {tags:flatscreen,vr,enemies} {test:telecarve}
 VR: Thrust a sword straight into a standing grunt at a normal speed: when the thrust lands, the blade stays in him much more often than before (about 7 thrusts in 10 that land; it was 1 in 9). {tags:vr,weapons} {test:meleeaudit_slash_sword_grunt}
+Flat-screen or VR: In the test hall, blast the floor at the pool's edge a few times, let the water settle, then wade into the crater and along its walls. The water should be there right up to the rock: no spot under the surface where you stop swimming or a floating thing drops. {tags:flatscreen,vr} {test:vrtesthall}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
