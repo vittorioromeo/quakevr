@@ -6,13 +6,15 @@
 # (cm; 0 = steady), the physical prop off its hand's place (cm), and the held-prop wall pushes (vr_debug_carry). Before
 # the fix the client's wall test met the boxes' unscaled brush hulls: 12-15 cm up and down for the box, 42-46 for the
 # torch. PASS: every case 0 pushes and under 0.5 cm.
+# The torch is taken with the hand low, by its handle: since 4ba8909975 (2026-12-14) a hand holds a thing where it closed
+# on it, and held by its head its flame set the holder's arm on fire, whose pain knocks the drawn hand (2.51 cm).
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 fail=0
 for spec in "1 11" "3 11" "5 11" "3 torch" "5 torch"; do
     set -- $spec; n=$1; pick=$2
     s="map vrfiringrange;wait60;god;notarget;developer 1;vr_debug_carry 1"
     if [ "$pick" = torch ]; then
-        s="$s;vr_physics_spawn light_torch_small_walltorch 64 0;vr_mock_hand main 0.1 1.25 -0.25 70 0 0;vr_mock_hand off -0.25 0.85 -0.15 0 0 0;wait20;+grabright;vr_mock_button main grip 1;vr_test_walltorch_shot 24;wait30;vr_mock_hand main 0.15 0.75 -0.15 0 0 0;wait20"
+        s="$s;vr_physics_spawn light_torch_small_walltorch 64 0;vr_mock_hand main 0.1 0.5 -0.25 70 0 0;vr_mock_hand off -0.25 0.85 -0.15 0 0 0;wait20;+grabright;vr_mock_button main grip 1;vr_test_walltorch_shot 24;wait30;vr_mock_hand main 0.15 0.75 -0.15 0 0 0;wait20"
     else
         s="$s;vr_mock_hand off -0.2 0.85 -0.15 0 0 0;vr_mock_hand main 0.25 0.85 -0.15 0 0 0;wait10;+graboff;vr_mock_button off grip 1;vr_test_held_pick 11;impulse 252;wait20;vr_mock_hand off 0.15 0.75 -0.15 0 0 0;wait10"
     fi

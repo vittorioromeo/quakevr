@@ -1,0 +1,8 @@
+# lamps_start: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". oldtests (ROUND28): lamps to shoot out: a tlight02 ceiling lamp at -56 1648 352, ahead and up (vr_shootlights_test pose lamp's, from the floor under its view).
+title Quake's start map: a ceiling lamp to shoot, others round it
+map start
+start 80 1648 104 180
+god
+notarget
+give "Shotgun" main
+cmd give s 100

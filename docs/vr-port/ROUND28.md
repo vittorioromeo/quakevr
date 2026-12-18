@@ -15019,6 +15019,63 @@ Two failures of the 2026-12-18 full run (next e7201b0b43), and two that are olde
   misses are on running foes (axe 3 of 6, sword 4 of 10, crowbar 6 of 10, dual axe 3 of 9). 203: the same two lines
   ("dualdisarm 4", the gap 3.9) on 12-13. Neither looked into further.
 
+## fr_props: a held torch that shook, a nail through a lying backpack: both the tests' faults (branch agent/fr_props, 2026-12-18)
+
+Two failures of the 2026-12-18 full run. The game is unchanged; no check was loosened.
+
+- **held_over_props, a held torch over 3 or 5 boxes, 2.51 cm in the hand**: not the boxes. The torch's flame set its
+  holder's arm on fire ("your torch's flame on you (5, deepest 4) ... you catch fire", 32 times), and the pain knocks the
+  drawn hand (vr_painknock.cpp): with `vr_burn_self 0` or `vr_pain_knock 0` the torch doesn't move (150 frames, one place).
+  - Since 4ba8909975 (2026-12-14, "Fit VR direct and joining grips to local drawn surfaces") a direct grab holds a thing
+    where the hand closed along it (`surfacePlace`, vr_grip.cpp). Before, the torch went to its handle: 0.00 cm from the
+    fist's grip channel, now 31.17 cm: the test's hand, at 1.25 m, closed at its burning head. Bisected in 4 builds:
+    steady at 200f06b434 (12-14 19:41), shaking at 0b944a59b2 (12-14 22:53), which brings 4ba8909975 in.
+  - The test takes the torch with the hand low (0.5 m), by its handle, as agent/testfails2 did for mapflameburn (whose
+    torch hangs higher: 0.85 m there; here that is still 26 cm above the handle and burns).
+- **vr_nail_test 1, "a lying backpack: no nail flew on through it having pushed it (1 did)"**, at seed 1: no nail pushed
+  the bag. The armed grunt of an earlier step dropped its weapon between you and the bag; four nails pushed it
+  ("shot push ... thrown_weapon"), it slid 50 units at up to 130 u/s into the bag, stopped there and turned it 3.6 degrees,
+  and the nail then passing 14 units off the bag was counted. The same line had been seen and left open twice in
+  ROUND23. The bag's step now first removes the dropped weapons within 400 units of you.
+## ragtwo: two ragdoll tests out of date, the game as it was (branch agent/ragtwo, 2026-12-18)
+
+`ragdoll_grab` 18/1 ("grab rag enforcer: no grab") and `ragdoll_ragtest` 42/1 ("stumble ... NOT begun"). Both were the
+tests' faults; no game code changed.
+
+- **A falling enforcer grabbing another's ragdoll** (`vr_ragdoll_active_grab`; a monster's hand, not the player's: that is
+  raggrab). No commit changed it. The test's rag case with the lying body at 150 to 200 units (steps of 10), seeds 7, 8
+  and 9: 13 of 18 falls grab on 5fd702fdf6 (12-13, the last baseline it passed in) and 13 of 18 on 9ad8698c26, the same
+  cells missing; the knight, 18 of 18 on both. At the test's seed 7 the enforcer only brushes the body, at 1.3 to
+  1.7 m/s, and the same build grabs in one run and misses in the next. `grab_test.sh` now gives the enforcer's rag case
+  seed 8 (3.2 to 6.9 m/s, 6 of 6 distances on both commits). The check is the same.
+- **A grunt killed on the move still stumbles.** 2c92755889 (deaths2, 12-04) made a procedural death's steps a dying
+  stagger, which clears `Death::stumble`, the one flag `stumbleBegan` read. Only `vr_ragdoll_active_baked`'s share of
+  deaths (0.2) kept the flag, so the test hung on that roll; it has failed in every baseline since 12-06. In play (160
+  units/s, seeds 0 to 2): 3 balance steps, 64 to 71 units on, then his legs give at 0.65 to 0.69 s. `stumbleBegan` now
+  takes the old stumble, or a dying stagger with a step or more taken the way he ran (within 45 degrees) and given way.
+- **Seen, not changed:** in 1 of those 3 stumbles both feet were off the floor for 0.44 s of 1.17 (the nail and shotgun
+  deaths' tests allow 0.3 s; 0.10 and 0.04 s in the other two). The stumble's test doesn't check it.
+## oldtests: the mapper-weapon tests take the gun as a player does; every checklist scene exists (branch agent/oldtests, 2026-12-18)
+
+- **mapgun_pickup and mapgun_transfer were out of date**, not the game: since dc5f81255b a floating weapon is never taken by
+  walking into it, and both tests walked. Checked in runs: each of the 8 weapons of the fixture is taken by a hand closed on
+  it in VR and by E (`impulse 46`) on the flat screen, with the same clip and reserve as before.
+- **pickup_test.ps1** now plays two games: the headset's 15 cases (first he stands in the weapon: it must stay; then beside
+  it, the hand on the gun, grip), and 8 on the flat screen (stands in it, then E from 72 units). The checks on clip, reserve
+  and identity are unchanged. It plays a player's default `vr_item_objects 1`; `-ItemObjects 0` plays the old pickups.
+  As an object the gun's box is its model's (3.5 units to its top): a mock hand 4 units over it closes on nothing.
+- **Checklist:** 55 lines named no scene (the place in words inside `{test:}`, or none); each has one now, 21 of them new
+  (`quakevr/scenarios/`: lamps_*, mp_*, pools_stacked, axe_corpse, mg3_corpses, ...). The words of the lines are as they were.
+- **Why the ship let them in:** nothing in the ship looked whether the scene exists. The kit's `scratch/cl_ship_insert.py`
+  now stops before it writes anything when a line's `{test:<id>}` has no `quakevr/scenarios/<id>.txt` ("UNKNOWN SCENE"), so
+  the ship fails at that step; a line with no `{test:}` gets a warning.
+
+**Left**
+- Flat screen with `vr_item_objects 0` ("Weapons and Keys: Touch takes them"; not the default): E refuses every weapon of a
+  map ("nothing to take where you look"). Its handtouch is then `itemTouch` (PlaceItem, items.cpp), while VR_Grab_CanTake and
+  the flat grab look for `weapon_touch`; and walking over it no longer takes it. Only a hand that happens to meet it does.
+  To decide: E takes it, or walking does again under that setting.
+
 ## fr_hands: a disarmed dual wielder's other weapon (agrunt 203); what moved the enforcer's hold (branch agent/fr_hands, 2026-12-18)
 
 - **agrunt 203: the game was right, the test wrong, twice.** In every run the enemy keeps the other weapon, in his right

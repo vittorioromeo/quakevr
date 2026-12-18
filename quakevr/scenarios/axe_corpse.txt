@@ -1,0 +1,7 @@
+# axe_corpse: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". oldtests (ROUND28): vrtesthall: a grunt's corpse a step ahead, an axe in the hand (a close swing's blade stays in it: closeswing).
+title An axe and a dead grunt lying a step ahead
+map vrtesthall
+god
+notarget
+give "Axe" main
+spawn "Grunt Corpse" 60 0
