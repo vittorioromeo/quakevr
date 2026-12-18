@@ -60,7 +60,12 @@ struct qgv_vr_embed_1108_test
 	float vr_eh_down; // 16833
 	int _16834[1];
 	game::Ent vr_ee_target; // 16835
-	int _16836[197];
+	int _16836[4];
+	float vr_eh_part; // 16840
+	float vr_eh_limb; // 16841
+	int _16842[92];
+	glm::vec3 vr_la_home; // 16934
+	int _16937[96];
 	float vr_e8_v; // 17033
 	glm::vec3 vr_e8_at; // 17034
 	float vr_e8_brake; // 17037
