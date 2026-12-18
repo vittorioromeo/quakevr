@@ -171,12 +171,18 @@ struct Bits
     return out;
 }
 
-// Whether Quake's player box passes from `a` to `b`: `type` MOVE_NORMAL (the world and the solid entities, the player
-// passed) or MOVE_NOMONSTERS (the world and the doors: the pieces aside).
+// Quake's player box moved from `a` to `b`: `type` MOVE_NORMAL (the world and the solid entities, the player passed) or
+// MOVE_NOMONSTERS (the world and the doors: the pieces aside).
+[[nodiscard]] trace_t boxTrace(const glm::vec3& a, const glm::vec3& b, edict_t* pl, int type = MOVE_NORMAL)
+{
+    vec3_t s{a.x, a.y, a.z}, e{b.x, b.y, b.z}, mins{-16.f, -16.f, -24.f}, maxs{16.f, 16.f, 32.f};
+    return SV_Move(s, mins, maxs, e, type, pl);
+}
+
+// Whether it passes all the way.
 [[nodiscard]] bool boxPasses(const glm::vec3& a, const glm::vec3& b, edict_t* pl, int type = MOVE_NORMAL)
 {
-    vec3_t        s{a.x, a.y, a.z}, e{b.x, b.y, b.z}, mins{-16.f, -16.f, -24.f}, maxs{16.f, 16.f, 32.f};
-    const trace_t tr = SV_Move(s, mins, maxs, e, type, pl);
+    const trace_t tr = boxTrace(a, b, pl, type);
     return !tr.startsolid && !tr.allsolid && tr.fraction >= 1.f;
 }
 
@@ -754,6 +760,13 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
     {
         return false;
     }
+    // (Down to what he stands on there, the floor or a piece: a piece lying on a heap put him in the air, the hand was
+    // aimed while he fell, and it ended units below the piece, on a neighbour or on nothing: seedfails.)
+    const trace_t down = boxTrace(best, best - glm::vec3{0.f, 0.f, 96.f}, pl);
+    if (!down.startsolid && down.fraction < 1.f)
+    {
+        best.z = down.endpos[2];
+    }
     const glm::vec3 eye = best + glm::vec3{0.f, 0.f, 24.f}, to = mid - eye;
     // (Quake's view angles: the pitch positive looking down)
     vec3_t angles{-glm::degrees(atan2f(to.z, glm::length(glm::vec2{to.x, to.y}))), glm::degrees(atan2f(to.y, to.x)), 0.f};
@@ -774,6 +787,31 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
                static_cast<double>(angles[1]),
                static_cast<double>(glm::length(to)));
     return true;
+}
+
+// through: the monsters standing in the player's way, from where he sets out to past the doorway, made passable. The
+// walk asks whether the door's pieces let him by; at seeds 3 and 6 one of e1m1's grunts stood before the doorway and
+// stopped him (seedfails).
+void clearMonsters(const glm::vec3& lo, const glm::vec3& hi, int thin)
+{
+    glm::vec3 from = lo - glm::vec3{16.f}, to = hi + glm::vec3{16.f};
+    from[thin] -= 58.f;
+    to[thin] += 24.f;
+    progs::forEachEdict(1,
+                        [&](edict_t* e)
+    {
+        if (e->free || !(static_cast<int>(e->v.flags) & FL_MONSTER) || static_cast<int>(e->v.solid) == SOLID_NOT)
+        {
+            return;
+        }
+        const glm::vec3 a = geom::vec(e->v.absmin), b = geom::vec(e->v.absmax);
+        if (a.x < to.x && b.x > from.x && a.y < to.y && b.y > from.y && a.z < to.z && b.z > from.z)
+        {
+            e->v.solid = SOLID_NOT;
+            SV_LinkEdict(e, false);
+            Con_Printf("geomoddoors: %s %d stood in the way: passable now\n", PR_GetString(e->v.classname), NUM_FOR_EDICT(e));
+        }
+    });
 }
 
 // vr_geomoddoors_test's doorgrab phases; false: not one of them.
@@ -1095,6 +1133,18 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
                        static_cast<double>(glm::distance(glm::clamp(m, lo, hi), m)),
                        static_cast<double>(glm::distance(glm::clamp(o, lo, hi), o)));
         }
+        // (What the player's hands have instead: pieces lie in a heap, and the fist takes the one it meets first.)
+        progs::forEachEdict(1,
+                            [&](edict_t* e)
+        {
+            if (!e->free && e != held && holderOf(e) == pl)
+            {
+                Con_Printf("geomoddoors: the hands have entity %d (%s, %.1f kg) instead\n",
+                           NUM_FOR_EDICT(e),
+                           PR_GetString(e->v.classname),
+                           static_cast<double>(box3d::propMass(e)));
+            }
+        });
         t.check(there, name, "the thing is there");
         t.check((mine ? (both ? 2 : 1) : 0) == hands,
                 name,
@@ -1182,6 +1232,33 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
             Con_Printf("geomoddoors: the player's back is %.0f units past the doorway's far side, %.2f s after he set out\n",
                        static_cast<double>(past),
                        qcvm->time - carry.throughAt);
+            if (past <= 0.f)
+            {
+                // What stops him: the first thing his box meets on the way on.
+                glm::vec3 on = geom::vec(pl->v.origin);
+                on[thin] += 64.f;
+                const trace_t tr = boxTrace(geom::vec(pl->v.origin), on, pl);
+                Con_Printf(
+                    "geomoddoors: he is at %.0f %.0f %.0f, the doorway %.0f %.0f %.0f to %.0f %.0f %.0f; ahead: %s %d (%s) at "
+                    "%.0f units%s, its side %.2f %.2f %.2f\n",
+                    static_cast<double>(pl->v.origin[0]),
+                    static_cast<double>(pl->v.origin[1]),
+                    static_cast<double>(pl->v.origin[2]),
+                    static_cast<double>(lo.x),
+                    static_cast<double>(lo.y),
+                    static_cast<double>(lo.z),
+                    static_cast<double>(hi.x),
+                    static_cast<double>(hi.y),
+                    static_cast<double>(hi.z),
+                    tr.ent ? PR_GetString(tr.ent->v.classname) : "nothing",
+                    tr.ent ? NUM_FOR_EDICT(tr.ent) : 0,
+                    tr.ent ? PR_GetString(tr.ent->v.model) : "",
+                    static_cast<double>(tr.fraction * 64.f),
+                    tr.startsolid ? " (he is in it)" : "",
+                    static_cast<double>(tr.plane.normal[0]),
+                    static_cast<double>(tr.plane.normal[1]),
+                    static_cast<double>(tr.plane.normal[2]));
+            }
             t.check(past > 0.f, name, "the player walked through the doorway, out of its far side");
         }
         else if (door)
@@ -1196,6 +1273,7 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
             VectorCopy(angles, pl->v.v_angle);
             pl->v.fixangle = 1.f;
             SV_LinkEdict(pl, false);
+            clearMonsters(lo, hi, thin);
             carry.throughAt = qcvm->time;
         }
     }

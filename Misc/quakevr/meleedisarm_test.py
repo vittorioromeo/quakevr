@@ -11,7 +11,9 @@ and vr_debug_embed 1 (the embed hold's lines). The cases (mock hand plays; slash
   cases that read as stabs and stuck (3 of them disarmed) in the audit's sweep;
 - thrust_*: on meleedisarm_thrust_grunt (a grunt 40 u ahead: the knight's chest plate turns a thrust), the hand driven
   straight forward along the blade at 3 and 5 m/s, then held;
-- thrustback: a 4 m/s thrust; 0.6 s on the player leans back 0.4 m (head and hand), the follow-through stretching the
+- gslash_*: three of those slashes (5 m/s) on meleeaudit_slash_sword_grunt: the knight's plates turn most of them, at
+  some seeds all nine, so whether one lodges by the old rule is asked of a grunt, who wears none;
+- thrustback: a 4 m/s thrust; 0.4 s on the player leans back 0.4 m (head and hand), the follow-through stretching the
   arm on the stuck hilt past its reach.
 Checks, on: every slash still lands (as the stab it was read as), none reads as a stab, none sticks or disarms; both
 thrusts read as stabs and stick; the leaned-back thrust comes back to the hand ("comes free"), never "out of the
@@ -39,7 +41,10 @@ SEED = os.environ.get("MD_SEED", "1")  # sv_random_seed: the knight's and the gr
 SHOULDER = slash_sweep.SHOULDER
 SLASHES = [(s, l) for s in (3.0, 5.0, 8.0) for l in (20, 35, 50)]
 THRUSTS = [3.0, 5.0]
+GRUNT_SLASHES = [(5.0, l) for l in (20, 35, 50)]
 SLASH_SCENE = "meleeaudit_slash_sword_knight"
+GRUNT_SCENE = "meleeaudit_slash_sword_grunt"
+LEAN_AT = 0.4  # s after the thrust's end: past the hold's settle, and the arm runs out well inside the 1 s window
 THRUST_SCENE = os.environ.get("MD_SCENE", "meleedisarm_thrust_grunt")
 THRUST_Z = tuple(float(v) for v in os.environ.get("MD_Z", "-0.2 -0.6").split())
 
@@ -55,13 +60,15 @@ def thrust(speed, back):
         lines.append("%.4f main %.4f %.4f %.4f 0 0 0" % (0.3 + dur * i / steps, x, y, z0 + (z1 - z0) * i / steps))
     end = 0.3 + dur
     if back:
-        # the follow-through: 0.6 s after the blade went in (past the hold's settle, about 0.35 s, before which the arm's gap is
-        # not yet measured) the player throws his weight back, head and hand together,
+        # the follow-through: LEAN_AT s after the blade went in (past the hold's settle, about 0.35 s, before which the arm's
+        # gap is not yet measured; at 0.6 s the arm ran out 1.02 s after the stick at some seeds, just past
+        # vr_embed_followthrough_time, 1 s) the player throws his weight back, head and hand together,
         # LEAN m over 0.15 s (the hand pinned on the stuck hilt: the drawn arm is stretched past its reach)
         lean = float(os.environ.get("MD_LEAN", "0.4"))
-        lines += ["0 head 0 1.7 0", "%.4f head 0 1.7 0" % (end + 0.6), "%.4f head 0 1.7 %.4f" % (end + 0.75, lean),
-                  "%.4f main %.4f %.4f %.4f 0 0 0" % (end + 0.6, x, y, z1),
-                  "%.4f main %.4f %.4f %.4f 0 0 0" % (end + 0.75, x, y, z1 + lean),
+        at = end + LEAN_AT
+        lines += ["0 head 0 1.7 0", "%.4f head 0 1.7 0" % at, "%.4f head 0 1.7 %.4f" % (at + 0.15, lean),
+                  "%.4f main %.4f %.4f %.4f 0 0 0" % (at, x, y, z1),
+                  "%.4f main %.4f %.4f %.4f 0 0 0" % (at + 0.15, x, y, z1 + lean),
                   "%.4f head 0 1.7 %.4f" % (end + 1.5, lean)]
         end += 1.5
     return "\n".join(lines) + "\n", end
@@ -81,6 +88,9 @@ def cases(out):
     for speed, lead in SLASHES:
         text, length = slash_sweep.play(speed, lead, 90, 1)
         put("slash_s%g_l%d" % (speed, lead), SLASH_SCENE, text, length + 1.5)
+    for speed, lead in GRUNT_SLASHES:
+        text, length = slash_sweep.play(speed, lead, 90, 1)
+        put("gslash_s%g_l%d" % (speed, lead), GRUNT_SCENE, text, length + 1.5)
     for speed in THRUSTS:
         text, length = thrust(speed, False)
         put("thrust_s%g" % speed, THRUST_SCENE, text, length + 2.0)
@@ -133,14 +143,17 @@ def summary(ev):
 def grade(mode, ev):
     s = {c: summary(e) for c, e in ev.items()}
     slashes = [c for c in s if c.startswith("slash_")]
+    grunt = [c for c in s if c.startswith("gslash_")]
     thrusts = [c for c in s if c.startswith("thrust_")]
-    check(len(slashes) == len(SLASHES) and len(thrusts) == len(THRUSTS) and "thrustback" in s,
-          "%s: every case ran (%d slashes, %d thrusts, back %s)" % (mode, len(slashes), len(thrusts), "thrustback" in s))
-    nblow = sum(1 for c in slashes if s[c]["blows"])
-    nstab = sum(1 for c in slashes if s[c]["stabs"])
-    nheld = sum(1 for c in slashes if s[c]["held"])
-    ndis = sum(1 for c in slashes if s[c]["disarmed"])
-    check(nblow >= len(slashes) - 1, "%s: the slashes land as before, the slow ones too (%d of %d with a blow)" % (mode, nblow, len(slashes)))
+    check(len(slashes) == len(SLASHES) and len(grunt) == len(GRUNT_SLASHES) and len(thrusts) == len(THRUSTS) and "thrustback" in s,
+          "%s: every case ran (%d slashes at the knight, %d at the grunt, %d thrusts, back %s)"
+          % (mode, len(slashes), len(grunt), len(thrusts), "thrustback" in s))
+    both = slashes + grunt
+    nblow = sum(1 for c in both if s[c]["blows"])
+    nstab = sum(1 for c in both if s[c]["stabs"])
+    nheld = sum(1 for c in both if s[c]["held"])
+    ndis = sum(1 for c in both if s[c]["disarmed"])
+    check(nblow >= len(both) - 1, "%s: the slashes land as before, the slow ones too (%d of %d with a blow)" % (mode, nblow, len(both)))
     tb = s.get("thrustback", summary([]))
     if mode == "on":
         check(nstab == 0, "on: no slash reads as a stab (%d did)" % nstab)

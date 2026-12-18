@@ -438,6 +438,11 @@ bool followThrough (const float takenAt)
 {
 	QCPP_VM ();
 	const float window = qvr::vr_embed_followthrough_time.value;
+	if (qbi::cvar_hget (G->cvarh_vr_debug_axestick))
+		bi::dprint (Str::engine (
+		    va ("embedhold: the arm ran out %.2f s after the hand took it (a follow-through: within %.2f s)\n",
+		        static_cast<double> (G->time - takenAt),
+		        static_cast<double> (window))));
 	return qvr::vr_embed_keepblade.value != 0.0f && window > 0.0f && G->time - takenAt <= window;
 }
 } // namespace

@@ -1259,6 +1259,18 @@ void VR_PropImp_LightStep (Ent self)
 		// vr_propimp_lt_crate = VR_Crate_TestSpawn(at, 1, 0, FALSE);
 		G->vr_propimp_lt_crate = qc::VR_Crate_TestSpawn (at, 1.0f, 0.0f, G->cVR_OffHand);
 	}
+	// (The pieces of crates broken before, this test's or an earlier one's, out of the lane: a thrown crate that clipped
+	// one met the other at 9 m/s, too slow to hurt it: seedfails.)
+	for (Ent piece (bi::find (G->world, fld::classname, Str::engine ("vr_crate_piece")).ofs ()); piece != G->world;)
+	{
+		const Ent next (bi::find (piece, fld::classname, Str::engine ("vr_crate_piece")).ofs ());
+		if (qbi::vlen (E (piece)->origin - at) < 160.0f)
+		{
+			qc::VR_Carry_Forget (piece);
+			bi::remove (piece);
+		}
+		piece = next;
+	}
 	// vector mid = (vr_propimp_lt_crate.absmin + vr_propimp_lt_crate.absmax) * 0.5;
 	mid = (E (G->vr_propimp_lt_crate)->absmin + E (G->vr_propimp_lt_crate)->absmax) * 0.5f;
 	// vector from = mid - v_forward * 56;
