@@ -136,12 +136,23 @@ void weaponBox(const qmodel_t* m, glm::vec3& mid, glm::vec3& half)
            region == VR_REGION_LEG || (region == VR_REGION_ARM && !ZA_STRNCMP(b.name, "upperarm", 8));
 }
 
+// Ragdoll `r`'s weapon's friction: its corpse's on the level (`level`) and on its own body while it staggers; none on
+// its own body while it aims, falls or lies, so that a shouldered gun slides out along it. (gunfriction: without it in
+// a stagger too, a held knight's sword slid over its legs and it lost its stance, and a grunt's gun arm stayed a hand's
+// width short of its off hand.)
+[[nodiscard]] float gunFriction(const RagdollBodies& r, bool level)
+{
+    const bool staggers = r.active.on && r.active.stagger.on && !r.active.aim.on;
+    return level || staggers ? world->slots[r.num].corpseFriction : 0.f;
+}
+
 // A gun shape: the box (half sizes `h`, metres) at `xf` in hand part body `body` of ragdoll `num`, `density` (kg/m^3).
 // corpsegun: it weighs (vr_knockdown_gun_weight). Weightless (before), its contacts with the level held only the hand's
 // own tiny mass and turn at the end of a 24-unit lever: Box3D's soft contacts scale with the mass they move, so the
 // arm's drive and the body's weight pressed its far end into the floor (12-17 units deep with all four contact points
 // alive) while the hand stayed out. Its weight and turn on the hand stiffen those contacts in proportion.
 // `level`: it meets the level too (RagdollBodies::gunLevel), else only its own body (next's).
+// `friction`: gunFriction's.
 [[nodiscard]] b3ShapeId makeGunShape(
     b3BodyId           body,
     int                num,
@@ -155,8 +166,7 @@ void weaponBox(const qmodel_t* m, glm::vec3& mid, glm::vec3& half)
     b3ShapeDef      sd       = shapeDef(num, catGun, catCorpse | (level ? gunLevelMask : 0));
     sd.enableCustomFiltering = true; // (shouldCollide: gunMeets)
     sd.enablePreSolveEvents  = true; // (selfTouches: a stagger's, a get-up's, a reach's, a deep overlap's)
-    // Let a shouldered gun slide out along the body. Restore friction when levelOn adds the floor.
-    sd.baseMaterial.friction = level ? friction : 0.f;
+    sd.baseMaterial.friction = friction;
     sd.density               = density;
     return b3CreateHullShape(body, &sd, &box.base);
 }
@@ -385,9 +395,10 @@ void unweldWrist(RagdollBodies& r, int side)
 // in and out, and held a little after its last touch (a gun bumping along the floor). Pressed in, its own body's
 // contacts on it yield (gunPressed, selfTouches): a grunt lying on its gun pinched the light gun between its heavy
 // torso and the floor and pushed it 7-9 units in, at full mass too; its body settles on the gun instead.
-constexpr float gunMassEase = 0.04f; // s: its mass eased in or out over this (3 steps at 72 Hz)
-constexpr float gunMassDeep = 0.5f;  // units: on once a contact point with the level is this deep (resting: ~0.2)
-constexpr float gunMassHold = 0.1f;  // s: kept this long after its shape last touched the level
+constexpr float gunMassEase = 0.04f;     // s: its mass eased in or out over this (3 steps at 72 Hz)
+constexpr float gunMassDeep = 0.5f;      // units: on once a contact point with the level is this deep (resting: ~0.2)
+constexpr float gunMassHold = 0.1f;      // s: kept this long after its shape last touched the level
+constexpr float gunForearmCarry = 0.25f; // a staggering one's forearm gun: its most weight on its own body (easeSelfMass)
 // s: and on as it comes at the level fast: where its fastest corner gets in this (a fall's impact: weightless as it
 // landed, a downed shotgun grunt's gun went 3 units into the floor at once, a rocket launcher 16)
 constexpr float gunMassAhead = 0.1f;
@@ -533,14 +544,21 @@ void easeGunMass(RagdollBodies& r, int side, bool dead, float dt)
 // A body swung by a player needs the temporary mass until its weapon comes clear again.
 void easeSelfMass(RagdollBodies& r, int side, float dt)
 {
-    const za::SizeT i      = static_cast<za::SizeT>(side);
-    const float     weight = za::clamp(vr_knockdown_gun_self_weight.value, 0.f, 10.f);
-    const bool pushed = (r.manhandled || !(r.active.on && r.active.aim.on)) && r.gunDensity[i] > 0.f && weight > 0.f &&
-                        gunSelfPushed(r, side);
-    r.gunUntouched[i] = pushed ? 0.f : r.gunUntouched[i] + za::max(dt, 0.f);
-    const float goal  = pushed || r.gunUntouched[i] <= gunMassHold ? weight : 0.f;
-    const float most  = za::max(weight, 1.f) * za::max(dt, 0.f) / gunMassEase;
-    const float now   = goal > r.gunShare[i] ? goal : za::max(goal, r.gunShare[i] - most);
+    const za::SizeT i = static_cast<za::SizeT>(side);
+    // (gunfriction: on its feet, staggering, it carries its gun in across the chest to the off hand, the gun touches the
+    // chest, and at twice its weight it sagged short of that hand: the enforcer's rifle 5-7 units, the grunt's gun over 6
+    // in 6 of 14 staggers at once to twice its weight (3 of 29 at 0 to 0.75). So none for a gun on the hand, at most
+    // gunForearmCarry for one fixed on the forearm (the grunt's). A fall and a player's hold keep the whole of it.)
+    const bool  onHand  = ZA_STRNCMP(r.rig->bones[r.gunPart[i]].name, "forearm", 7) != 0;
+    const bool  carries = r.active.on && r.active.stagger.on && !r.manhandled;
+    const float set     = za::clamp(vr_knockdown_gun_self_weight.value, 0.f, 10.f);
+    const float weight  = !carries ? set : onHand ? 0.f : za::min(set, gunForearmCarry);
+    const bool  pushed = (r.manhandled || !(r.active.on && r.active.aim.on)) && r.gunDensity[i] > 0.f && weight > 0.f &&
+                         gunSelfPushed(r, side);
+    r.gunUntouched[i]  = pushed ? 0.f : r.gunUntouched[i] + za::max(dt, 0.f);
+    const float goal   = pushed || r.gunUntouched[i] <= gunMassHold ? weight : 0.f;
+    const float most   = za::max(weight, 1.f) * za::max(dt, 0.f) / gunMassEase;
+    const float now    = goal > r.gunShare[i] ? goal : za::max(goal, r.gunShare[i] - most);
     if (now != r.gunShare[i])
     {
         r.gunShare[i] = now;
@@ -992,7 +1010,7 @@ void createRagdollGuns(RagdollBodies& r, edict_t* ent, int num, const Slot& s)
         const float selfWeight = za::clamp(vr_knockdown_gun_self_weight.value, 0.f, 10.f);
         r.gunShare[i] = r.gunLevel[i] ? (ent->v.health <= 0.f || vr_knockdown_gun_heavy.value == 0.f ? 1.f : 0.f) : selfWeight;
         r.gunUntouched[i] = r.gunLevel[i] ? gunMassHold + 1.f : 0.f;
-        r.gun[i]     = makeGunShape(body, num, s.corpseFriction, xf, h, r.gunDensity[i] * r.gunShare[i], r.gunLevel[i]);
+        r.gun[i] = makeGunShape(body, num, gunFriction(r, r.gunLevel[i]), xf, h, r.gunDensity[i] * r.gunShare[i], r.gunLevel[i]);
         r.gunProp[i] = NUM_FOR_EDICT(p);
         // (gunbody258: a living one's off the level welded and swept too, its weight while its body pushes on it:
         // easeSelfMass)
@@ -1059,6 +1077,7 @@ void updateRagdollGuns(RagdollBodies& r, edict_t* ent)
             {
                 easeSelfMass(r, side, static_cast<float>(host_frametime));
             }
+            b3Shape_SetFriction(r.gun[i], gunFriction(r, r.gunLevel[i]));
             continue;
         }
         if (valid)
@@ -1142,7 +1161,7 @@ void refitGun(RagdollBodies& r, int side, b3Transform xf, const Slot& s)
     if (!r.gunLevel[i])
     {
         b3DestroyShape(r.gun[i], false);
-        r.gun[i] = makeGunShape(body, r.num, s.corpseFriction, xf, r.gunHalf[i], r.gunDensity[i] * r.gunShare[i], false);
+        r.gun[i] = makeGunShape(body, r.num, gunFriction(r, false), xf, r.gunHalf[i], r.gunDensity[i] * r.gunShare[i], false);
         r.gunLocal[i] = xf;
         if (vr_knockdown_debug.value >= 2.f)
         {
@@ -1188,7 +1207,13 @@ void refitGun(RagdollBodies& r, int side, b3Transform xf, const Slot& s)
         return;
     }
     b3DestroyShape(r.gun[i], false);
-    r.gun[i] = makeGunShape(body, r.num, s.corpseFriction, xf, r.gunHalf[i], r.gunDensity[i] * r.gunShare[i], r.gunLevel[i]);
+    r.gun[i]      = makeGunShape(body,
+                                 r.num,
+                                 gunFriction(r, r.gunLevel[i]),
+                                 xf,
+                                 r.gunHalf[i],
+                                 r.gunDensity[i] * r.gunShare[i],
+                                 r.gunLevel[i]);
     r.gunLocal[i] = xf;
     if (vr_knockdown_debug.value >= 2.f)
     {
