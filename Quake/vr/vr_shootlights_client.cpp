@@ -17,6 +17,7 @@
 #include "client.h"
 #include "host.h"
 #include "gl_model.h"
+#include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
@@ -283,6 +284,8 @@ void glassBurst(const glm::vec3& at, const glm::vec3& n, int count, bool broke)
 
 // The lights each lamp belongs to (brushlight's lights read: lightfixtures' frame prepared them). A brush model's
 // lamps (a door's, a rising pillar's) move: no light of the map's is theirs; but a static one's (shootlights6) stay.
+// mpdoorsad: each texture's marks asked once, a light looks only at the lamps in its reach (by x) and at its own
+// clusters. Every light by every lamp, the marks asked for each pair, froze a client for 3.4 s on ad_sepulcher.
 void makeLights()
 {
     const int lights = brushlight::lightCount();
@@ -297,9 +300,40 @@ void makeLights()
     const World& w    = client.world;
     client.lampsOfLight.assign(static_cast<za::SizeT>(lights), za::Vector<int>{});
     client.lightsOfLamp.assign(w.lamps.size(), za::Vector<int>{});
-    const double    reach = za::max(static_cast<double>(vr_shootlights_reach.value), 1.0);
-    const double    own   = za::max(static_cast<double>(vr_shootlights_own.value), 1.0);
-    za::Vector<int> near;
+    const double reach = za::max(static_cast<double>(vr_shootlights_reach.value), 1.0);
+    const double own   = za::max(static_cast<double>(vr_shootlights_own.value), 1.0);
+
+    za::Vector<za::U8> shootable(w.textures.size(), 0);
+    for (za::SizeT k = 0; k < w.textures.size(); k++)
+    {
+        shootable[k] = markedShootable(w.textures[k]) ? 1 : 0;
+    }
+    // The shootable lamps: each cluster's, by number, and those with a place (the world's, a static model's), by x.
+    struct Placed
+    {
+        glm::dvec3 centre{0.0}, normal{0.0};
+        int        lamp{-1};
+    };
+    za::Vector<Placed>          placed;
+    za::Vector<za::Vector<int>> inCluster(w.lamps.size());
+    for (za::SizeT i = 0; i < w.lamps.size(); i++)
+    {
+        const Lamp& m = w.lamps[i];
+        if (!shootable[static_cast<za::SizeT>(m.texture)])
+        {
+            continue;
+        }
+        inCluster[static_cast<za::SizeT>(m.cluster)].pushBack(static_cast<int>(i));
+        const Place p = m.sub > 0 ? client.statics[static_cast<za::SizeT>(m.sub)] : Place{};
+        if (m.sub == 0 || p.found)
+        {
+            placed.pushBack(Placed{p.turn * m.centre + p.origin, p.turn * m.normal, static_cast<int>(i)});
+        }
+    }
+    za::quickSort(placed.begin(), placed.end(), [](const Placed& a, const Placed& b) { return a.centre.x < b.centre.x; });
+
+    za::Vector<int> near;                        // (places in `placed`)
+    za::Vector<int> takenBy(w.lamps.size(), -1); // (the last light that took the lamp)
     for (int j = 0; j < lights; j++)
     {
         brushlight::LightView l;
@@ -314,7 +348,7 @@ void makeLights()
                  l.surface >= 0 && l.surface < w.surfaces && i < w.first[static_cast<za::SizeT>(l.surface) + 1];
                  i++)
             {
-                if (markedShootable(w.textures[static_cast<za::SizeT>(w.lamps[static_cast<za::SizeT>(i)].texture)]))
+                if (shootable[static_cast<za::SizeT>(w.lamps[static_cast<za::SizeT>(i)].texture)])
                 {
                     mine.pushBack(i);
                 }
@@ -322,53 +356,56 @@ void makeLights()
         }
         else
         {
+            const double from = l.origin.x - reach - 1.0, to = l.origin.x + reach + 1.0;
+            za::SizeT    lo = 0, hi = placed.size();
+            while (lo < hi)
+            {
+                const za::SizeT mid = (lo + hi) / 2;
+                if (placed[mid].centre.x < from)
+                {
+                    lo = mid + 1;
+                }
+                else
+                {
+                    hi = mid;
+                }
+            }
             double nearest = 1e30;
             near.clear();
-            for (za::SizeT i = 0; i < w.lamps.size(); i++)
+            for (za::SizeT k = lo; k < placed.size() && placed[k].centre.x <= to; k++)
             {
-                const Lamp& m = w.lamps[i];
-                const Place p = m.sub > 0 ? client.statics[static_cast<za::SizeT>(m.sub)] : Place{};
-                if ((m.sub != 0 && !p.found) || !markedShootable(w.textures[static_cast<za::SizeT>(m.texture)]))
+                const glm::dvec3 away = l.origin - placed[k].centre;
+                const double     d    = glm::length(away);
+                if (d <= reach && glm::dot(away, placed[k].normal) > 0.0)
                 {
-                    continue;
-                }
-                const glm::dvec3 from = l.origin - (p.turn * m.centre + p.origin);
-                const double     d    = glm::length(from);
-                if (d <= reach && glm::dot(from, p.turn * m.normal) > 0.0)
-                {
-                    near.pushBack(static_cast<int>(i));
+                    near.pushBack(static_cast<int>(k));
                     nearest = za::min(nearest, d);
                 }
             }
-            for (const int i : near)
+            for (const int k : near)
             {
-                const Lamp& m = w.lamps[static_cast<za::SizeT>(i)];
-                const Place p = m.sub > 0 ? client.statics[static_cast<za::SizeT>(m.sub)] : Place{};
-                if (glm::length(l.origin - (p.turn * m.centre + p.origin)) <= nearest * own + 8.0)
+                const Placed& m = placed[static_cast<za::SizeT>(k)];
+                if (glm::length(l.origin - m.centre) <= nearest * own + 8.0)
                 {
-                    mine.pushBack(i);
+                    mine.pushBack(m.lamp);
                 }
             }
+            za::quickSort(mine.begin(), mine.end(), [](int a, int b) { return a < b; });
         }
         // (a band's touching lamps: all of them, its one light)
+        for (const int i : mine)
+        {
+            takenBy[static_cast<za::SizeT>(i)] = j;
+        }
         const za::SizeT direct = mine.size();
         for (za::SizeT k = 0; k < direct; k++)
         {
-            const int cluster = w.lamps[static_cast<za::SizeT>(mine[k])].cluster;
-            for (za::SizeT i = 0; i < w.lamps.size(); i++)
+            for (const int i : inCluster[static_cast<za::SizeT>(w.lamps[static_cast<za::SizeT>(mine[k])].cluster)])
             {
-                if (w.lamps[i].cluster == cluster && static_cast<int>(i) != mine[k] &&
-                    markedShootable(w.textures[static_cast<za::SizeT>(w.lamps[i].texture)]))
+                if (takenBy[static_cast<za::SizeT>(i)] != j)
                 {
-                    bool had = false;
-                    for (const int q : mine)
-                    {
-                        had = had || q == static_cast<int>(i);
-                    }
-                    if (!had)
-                    {
-                        mine.pushBack(static_cast<int>(i));
-                    }
+                    takenBy[static_cast<za::SizeT>(i)] = j;
+                    mine.pushBack(i);
                 }
             }
         }
