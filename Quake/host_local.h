@@ -26,7 +26,7 @@ typedef struct
 	int (*loadingWaiting) (void);
 	qboolean (*confirmLoad) (void);
 	void (*freshStart) (void);
-	void (*saveEquipment) (void);
+	void (*saveEquipment) (int levelChange); // QVR: 1 at a changelevel: the flashlight put out
 	void (*stopLoop) (void);
 	void (*disconnect) (void);
 	void (*activate) (void);

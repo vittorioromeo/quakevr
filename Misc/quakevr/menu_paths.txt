@@ -826,6 +826,7 @@ vr_recording_clean|1|Recording|Recording Mode (No Tips or Messages)|Advanced Set
 vr_mirror_hz|1|Recording|Window Frame Rate|Advanced Settings > Body and Display > Recording (Window View) > Window Frame Rate
 vr_window_unfocused_rate|1|Recording|Window Frame Rate When Not Focused|Advanced Settings > Body and Display > Recording (Window View) > Window Frame Rate When Not Focused
 vr_obs|1|Recording|OBS Recording Control|Advanced Settings > Body and Display > Recording (Window View) > OBS Recording Control
+vr_obs_spectator_tip|1|Recording|Spectator Camera Tip|Advanced Settings > Body and Display > Recording (Window View) > Spectator Camera Tip
 |1|Recording|Start or Stop Recording|Advanced Settings > Body and Display > Recording (Window View) > Start or Stop Recording
 |1|Recording|Connect to OBS Now|Advanced Settings > Body and Display > Recording (Window View) > Connect to OBS Now
 vr_obsrec_ghost_hands|1|Recording|No Ghost Hands While Recording|Advanced Settings > Body and Display > Recording (Window View) > No Ghost Hands While Recording

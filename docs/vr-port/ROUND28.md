@@ -13392,3 +13392,30 @@ No code change; wavecache ("wavecache" above) as it was, merged with origin/next
   the windows), per window 0.70x the serial time (median), the heaviest 0.331 -> 0.164, 0.225 -> 0.150, 0.224 -> 0.152.
   8 windows of 69-294 lying: 0.003 -> 0.005 ms (the ~70-lying ones: 2 us more for the pool's dispatch on under 100
   vertices; 0.071 -> 0.062 at 294). Left as is (the 32-lying split threshold is wavecache's design).
+
+## flashobs: the flashlight out at every level change; OBS running suggests the Spectator Camera (branch agent/flashobs, 2026-12-17)
+
+His words: "enemies are alerted when they see a beam of light. I will make the player's flashlight automatically start
+off after every level transition", and "perhaps detect if OBS is open and prompt the user to turn on spectator camera".
+
+- **Flashlight**: a changelevel (the console's, or a level's exit after its intermission) switches the torch off where
+  it is: on the belt, in a hand, clipped on a gun, worn (Always on Head: still worn, off), and in flat play (F's state no
+  longer carried). A loaded save keeps the save's state; a new game is as before (Always on Head: lit at a fresh start).
+  The hook: `Host_Changelevel_f` calls `saveEquipment(1)` (host_local.h; a save `saveEquipment(0)`) ->
+  `VR_SaveFlashlightState(1)` -> `flashlight::saveState(true)` for each local torch seat (`forEachTorchSeat`, shared
+  with `VR_OnFreshStart`). It puts the seat's own lamp out (splitscreen and coop save no parm: the client's state is
+  what the next level starts from) and, Always on Head, marks it OnHead (restoreState lights a head lamp only when
+  restored from off the head). An intermission's exit: the per-frame save waits intermissions out, so the parm saved as
+  the intermission began is taken and its lit bit cleared (`flashlight: put out for the level change (intermission)`).
+- **OBS tip** (vr_obs.cpp, `suggestSpectator`, from `obs::poll` for seat 0): once a session (`vr_obs_spectator_tip`,
+  Recording > OBS > Spectator Camera Tip, on by default), in the headset, OBS is looked for once a level as it loads in
+  (Toolhelp, as the OBS row's check; `vr_obs_process_check 2` or `vr_obs_mock 1`: as if running; the kit's test runs
+  never look) and, once the level is entered with the window not the Spectator Camera, a wrist-gadget tip (gadget::tip,
+  as vr_tips 2's: waits until the gadget is seen; no hologram: a centre print) says "OBS is running. For steady, wide
+  footage, switch on the Spectator Camera: bottom left of the menu. (Never again: Recording settings, Spectator Camera
+  Tip)". Never with the Spectator Camera on (so never while OBS records with it on); not in flat play. State in a
+  `PerSeat<..., Lifetime::Managed>` (never reset: the session's). `SeatCtx::signedOn()` added (the signon done).
+- **Tests**: `Misc/quakevr/flashgrab/flash_level_test.py` 17/0 (belt, held, Always on Head, flat; changelevel and an
+  exit's intermission; save/load kept lit); `Misc/quakevr/obs_spectator_tip_test.sh` 4/0 (not with the Spectator
+  Camera on, not with the tip off, shown once, not again; the eye image of the tip on the gadget).
+  Scenes: `flashlight_level_change`, `obs_spectator_tip`.
