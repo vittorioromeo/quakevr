@@ -15125,6 +15125,96 @@ Both failures come from changes that were meant. No game code changed.
 - **For him to decide:** a sword held upright, however early, no longer stops an armed grunt's overhead; it did until
   12-11. If it should, the knob is Angle: Full Marks Within / No Marks At, which loosens every other parry too.
 
+## fr_grab: the grab table's hand is a player's; a lit flashlight is what the grip takes (branch agent/fr_grab, 2026-12-18)
+
+**flash_grab m3_534: the game's.** Before the press the belt lighter was loose, flying home (the spot before had taken it),
+and the flashlight was the one lit. In the frame between the view that lit it and the press the lighter came nearer, and
+the grip asks the lighter first (`vr_input.cpp`), so it went to the hand. Now a lit flashlight keeps the press
+(`flashlight::litFor`, asked by `lighter::button`). An earlier try refused the lighter on the belt only; it was in the air.
+With the lighter off the old build passed the same grid.
+
+**agrunt_67 (and 209): the test's hand, not the game and not the balance.** No grab rule or tunable was changed.
+- The misses were "too fast" (the grab's limit, `vr_agrunt_grab_speed` 1.25 m/s) and "knocked", with the fist on the
+  weapon. The hand measured 3 to 8 m/s on a gun at rest, 4 to 15 m/s on a swung blade and 22 m/s as it flew to one.
+- Why: the test moves you in by `setorigin` each frame and the mock hand jumped with it; it was glued to a swung blade a
+  frame behind it; and it closed on its way there. No player's hand does any of these.
+- Now (`vr_armedgrunt_grab_test.cpp`): after a step in the feet stand still for the last 4 frames; while the weapon goes
+  over 2 m/s against its holder the hand stays where it is and the blade comes to it; it closes after 2 frames at no more
+  than 2 m/s against you (its own speed, not the game's verdict).
+- The 90% wanted is unchanged, and no press is left out of the count. A foe the hand never meets is "state not reached", as
+  before, and there are more of those on running swords. So the table now also fails unless 20 presses were on running
+  blades, with none of the five kinds empty.
+- Long hafts and blades: the grip measures the whole drawn weapon, not its handle (every tenth of the length is tried).
+- Taken, idle, ready and running: 143/149 (seed 1), 143/147 (seed 2), 138/153 (seed 3); bullet time 147/147. Before: 138/164 to 145/168.
+  Mid-swing (no floor): 66/71, 70/75, 66/72, before 60/80.
+- `grabtry`'s `act` is now the foe's at the press. It was read after the outcome, and a tug ends the swing, so every grab
+  that held looked like one on a foe not swinging.
+- Gunners are never measured running or ready (0 of 10 reached, before and now): they don't come that near.
+
+**agrunt_74 (downtug) is something else**: its "nothing" misses are on a foe just stood up and not swinging, with the feet
+placed once and still. Not looked into.
+
+## blends6: the last six source .blends hold weapons.txt's positions (branch agent/blends6, 2026-12-18)
+
+His answer "Yes, update all six". "smallpicks" above lists them as not edited: they are now. A save in Blender no longer writes an
+old position back into the game for any weapon.
+
+- **Moved to weapons.txt's numbers**, one empty per file: "hs 1" in v_multi.blend (slot 13) and v_rock2.blend (slot 6);
+  `wpntxt_av` in v_chainsaw.blend (20), v_enfrifle.blend (22) and v_gruntgun.blend (21); `wpnbtn_av` in v_nailpistol.blend (36).
+- **No edit of his lost**: each old position is one weapons.txt itself held before (since 11-01, the burst rifle's since 11-06,
+  the nail pistol's since 11-09), replaced there by a later change (11-16 to 12-18).
+- **`qvr_built_off` of the three `wpntxt_av` empties changed too** (0.677, 0.528, 0.545): the One-Use screens stand that far off
+  the gun's surface on purpose, and the exporter refuses an anchor over 0.1 off unless the empty says it was built so. With the
+  position alone every export of these three was refused. It is the number the add-on's own build writes there. Moving one of
+  these empties in Blender to another place off the surface is still refused.
+- **Compared** (every data-block's properties, custom ones too, saved by 5.2.2, the version that wrote the files): only that empty
+  differs in each. Exports before and after: the shipped model files byte for byte; before, each wrote its old position to
+  weapons.txt, now none writes anything there.
+- **All source .blends scanned again** (149 and the 5 in models_src, 146 empties): none differs from weapons.txt.
+
+## pickkey: a map's weapon takes a grab under "Touch takes them" too; the enforcer's hold pinned anew (branch agent/pickkey, 2026-12-18)
+
+His two answers of 2026-12-18 on the questions page.
+
+- **"I would like the player to have to force-grab weapons even in flatscreen."** A map's weapon is now a pickup object
+  whatever Weapons and Keys (`vr_item_objects`) says: `VR_PickupObj_Mark` and `VR_PickupObj_Enabled` (items.cpp) ask the
+  setting only for the rest. So with 0, "Touch takes them", one path serves both settings: Force Grab and Grab / Pull take
+  it on the flat screen, the grip and the force grab in VR, with the same clip and reserve; walking into it leaves it.
+  Before, its handtouch under 0 was `itemTouch`, which `VR_Grab_CanTake` does not know for a weapon's. Teaching the grab
+  rules that touch instead was left out: a weapon left for the others (coop) or respawning (deathmatch) would then also
+  have needed its way back from the hand, which the pickup object has.
+  What else follows under 0: the weapon's box is its model's, and an open hand knocks it, as under Objects.
+- **Keys, runes, the suits and the horn under 0 are as they were**: touched or walked into, they are taken.
+- **The keys, by default:** Force Grab is mouse 4 (D-pad right on a gamepad), from a distance; Grab / Pull is H, within
+  0.70 m. E leans right: "E" in "oldtests" above and in some comments is the force grab's key of long ago.
+- The setting's help text and the cvar's comment say so. A saved game from before under 0 has it from the next map on.
+- **mapgun_pickup** plays four games at once, each in a lane: the headset's 15 cases and the flat screen's 8 weapons, by
+  Force Grab from 72 units and by Grab / Pull from 12, each under both settings (`-ItemObjects` is gone). First he stands
+  in the weapon in every case: it must stay. Scene `flat_weapon_pickup`.
+- **"Yes, keep this hold": quothpose's pin is today's pose** (12.3 -13.9 -10.4, 6.5 -3.8 -7.3, 8.2 2.7 -10.7,
+  2.1 -4.8 -6.5), the one of "fr_hands" above: his Natural Arms, his grip, his Rig Studio defaults. No code changed for it.
+## lampverdicts3: his third review of the lamp textures (branch agent/lampverdicts3, 2026-12-18)
+
+- **The marks:** 28 more textures in `quakevr/data/geomod_textures.txt` (`Misc/quakevr/lamp_verdicts_rest2_1218.txt`, his
+  export; none was in an earlier one): 10 lights, 18 not. Five of the lights he called right (lit_ly5, mg_cwall1_9,
+  platbut1, q2_baselt_a, slip2): the engine's lamps on them are the page's, texel for texel, nothing to fix. No texture
+  outside the 28 changed: each is the only picture of its name, and no other name has the pixels of one.
+- **platbut1 is a light by its mark and still never breaks**: it is only on rogue's r1m7, on the four lift buttons
+  (func_elvtr_button *56 to *59), and no button's lamps break (shootlights6). Shot, struck and blasted there: all four
+  whole. Its mark was 0 since shootlights6; his review's 1 changes nothing in play. Of the 28, light3_3 is on a button too
+  (hip3m2 *43) and light1_4 (r1m5 *44): whole there, broken on walls.
+- **light3_3's frames** (Arcane Dimensions' ad_ac) are names of their own, not an animation: light3_3 and light3_3e3
+  lights, light3_3e1 and e2 (unlit) not. The marks don't mix (checked on ad_ac).
+- **The five "light, green wrong"**: light1_4 he has painted himself since (lamp_paint.txt), so it is done. light3_3 breaks
+  as before, only the middle of three of its five tubes, until it is painted. dlight_1 (ad_e1m1), dlight_22 (ad_swampy) and
+  light3_3e3 (ad_ac) have no lamp found, so nothing breaks yet: their tubes are 187 to 191 bright, the cut is 200. Masks for
+  these four are proposed on agent/lampverdicts3-masks, waiting for his OK.
+- **lamp_verdicts_test.py**: a "repaint" row is held to lamps on it, not to the mask he refused; one the page showed no
+  lamp on, to none until lamp_paint.txt has it (listed at the top of its output).
+- **Tests:** lamp_verdicts_test 1911/0 (4 textures not checked, as lampverdicts2 lists); shootlights 28/0, shootlights2
+  31/0; shootlights5 15/0, 9/0, 21/0, 7/0, 5/0; shootlights6 all 0 failed; `s6_button` on hip3m2 10/0 and r1m5 7/0, on r1m7
+  5/1 (the one: "the same texture on a wall broken", and no wall has platbut1); geomodtex 5/0; texstudio 44/0.
+
 ## fr_rest: a dead armed grunt's leg takes its own hits; the broken door's test reaches with the fist (branch agent/fr_rest, 2026-12-18)
 
 - **A dead armed grunt's leg did not always take its own hits** (vr_agarmor_test 5, 23/1). The armed grunt's model

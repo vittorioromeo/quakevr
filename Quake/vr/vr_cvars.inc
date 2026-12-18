@@ -3881,7 +3881,7 @@ QVR_CVAR(vr_forcegrab_saturation, "0.7", CVAR_ARCHIVE | QVR_OWN) // and saturati
 QVR_CVAR(vr_grab_gibs, "1", CVAR_ARCHIVE | QVR_RULE)             // gibs and heads: 0 left alone, 1 picked up and thrown by hand, 2 also force-grabbed
 QVR_CVAR(vr_carry, "1", CVAR_ARCHIVE | QVR_RULE)                 // ammo and health boxes: grip to carry, trigger to take, nudge with hands and guns (0: touch takes them)
 QVR_CVAR(vr_armor_wear, "1", CVAR_ARCHIVE | QVR_RULE)            // armour: 1 a physics object you carry and put on by letting go of it over your torso, 0 touching takes it (the kind: next map)
-QVR_CVAR(vr_item_objects, "1", CVAR_ARCHIVE | QVR_RULE)          // the map's weapons, keys, runes, the biosuit, the wetsuit, the horn: 1 physics objects once a hand or a force grab takes them (a weapon gripped is your weapon; the rest taken at a holster), 0 touching takes them (the kind: next map)
+QVR_CVAR(vr_item_objects, "1", CVAR_ARCHIVE | QVR_RULE)          // the map's keys, runes, the biosuit, the wetsuit, the horn: 1 physics objects once a hand or a force grab takes them (taken at a holster), 0 touching takes them (the kind: next map). The map's weapons are objects in both: a hand or a force grab takes them, never walking into them
 QVR_CVAR(vr_carry_body_collision, "1", CVAR_ARCHIVE | QVR_RULE) // solid carried crates, barrels and explosive boxes stop at the carrier's torso (one or both hands)
 QVR_CVAR(vr_carry_move_mass, "100", CVAR_ARCHIVE | QVR_RULE) // kg of solid carried props which halve stick locomotion speed; 0 disables mass load
 QVR_CVAR(vr_carry_move_size, "1", CVAR_ARCHIVE | QVR_RULE) // metres of carried props' longest dimensions without bulk load; twice this halves speed; 0 disables bulk load

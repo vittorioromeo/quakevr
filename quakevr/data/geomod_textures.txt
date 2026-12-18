@@ -101,6 +101,8 @@ circuit2a lightshoot 0
 circuit2b lightshoot 0
 City1_4_B lightshoot 0
 city5_3lig lightshoot 1
+city5_6 lightshoot 0
+city5_8b lightshoot 0
 cix232 lightshoot 0
 cix238 lightshoot 0
 cix239 lightshoot 0
@@ -108,8 +110,10 @@ cix244 lightshoot 0
 cix246 lightshoot 0
 cix248 lightshoot 0
 cix251 lightshoot 0
+cliff4b2 lightshoot 0
 cliff5drg lightshoot 0
 cliff5drs lightshoot 0
+clock1 lightshoot 0
 comp1_4b lightshoot 1
 comp1_6 lightshoot 1
 comp1_6a lightshoot 1
@@ -137,6 +141,8 @@ d74hfdy6 lightshoot 1
 dem5 lightshoot 0
 dem5_2 lightshoot 0
 dem5_3 lightshoot 0
+dlight_1 lightshoot 1
+dlight_22 lightshoot 1
 door01_2 material wood
 door02_1 material wood
 door02_2 material wood
@@ -206,6 +212,7 @@ light01 lightshoot 0
 light1_1 lightshoot 1
 light1_2 lightshoot 1
 light1_3 lightshoot 1
+light1_4 lightshoot 1
 light1_5 lightshoot 1
 light1_6 lightshoot 1
 light1_7 lightshoot 1
@@ -216,11 +223,16 @@ light1_8bo lightshoot 0
 light1_8qtr lightshoot 1
 light1_8t lightshoot 1
 light1_y lightshoot 1
+light1off lightshoot 0
 light1qtr lightshoot 1
 light2 lightshoot 1
 light2_2 lightshoot 1
 light3_1 lightshoot 1
 light3_2 lightshoot 1
+light3_3 lightshoot 1
+light3_3e1 lightshoot 0
+light3_3e2 lightshoot 0
+light3_3e3 lightshoot 1
 light3_5 lightshoot 1
 light3_5b lightshoot 1
 light3_6 lightshoot 1
@@ -233,6 +245,7 @@ light_rail01 lightshoot 1
 light_sf24 lightshoot 1
 light_sf44 lightshoot 1
 lightxy lightshoot 1
+lit_ly5 lightshoot 1
 lite_fart3 lightshoot 1
 lunlt1 lightshoot 1
 lunlt2 lightshoot 1
@@ -255,6 +268,10 @@ mfxli2 lightshoot 1
 mfxli2x lightshoot 1
 mg_cwall1_1b lightshoot 1
 mg_cwall1_3b lightshoot 1
+mg_cwall1_9 lightshoot 1
+mg_cwall1_la lightshoot 0
+mg_cwall1_lb lightshoot 0
+mg_cwall1_lc lightshoot 0
 mg_light1 lightshoot 1
 mg_light2 lightshoot 1
 mg_light3 lightshoot 1
@@ -269,14 +286,19 @@ mghud3 lightshoot 1
 mghud4 lightshoot 1
 mmetal1_3_c lightshoot 0
 mmetal1_7b lightshoot 0
+movewall lightshoot 0
 newspd_but1 lightshoot 0
+ogro70_1 lightshoot 0
 orrerypict1 lightshoot 0
+orrerysun lightshoot 0
 pbtekb lightshoot 1
-platbut1 lightshoot 0
+platbut1 lightshoot 1
 platlaser1 lightshoot 0
 platup1a lightshoot 0
 power lightshoot 0
 prompt lightshoot 0
+q2_baselt_a lightshoot 1
+q_brick1_1 lightshoot 0
 qd_lightpanel material metal
 qd_lightstrip material metal
 qvr_button lightshoot 0
@@ -296,6 +318,7 @@ reflt1_1 lightshoot 1
 reflt3_1 lightshoot 1
 reflt3_2 lightshoot 1
 reflt3_5 lightshoot 1
+retro1 lightshoot 0
 rlight1_2 lightshoot 1
 rn_city6_7l lightshoot 0
 rn_light1 lightshoot 1
@@ -333,6 +356,7 @@ rune1_lig3b lightshoot 1
 rune1_lig3c lightshoot 1
 runered lightshoot 0
 runeyel lightshoot 0
+scampi1 lightshoot 0
 seeker lightshoot 0
 sfloor2lit_4 lightshoot 1
 sfloor4_2 material metal
@@ -340,6 +364,7 @@ sfloor4_4 lightshoot 1
 shelf_jar4 lightshoot 0
 shoot7 lightshoot 0
 slip lightshoot 0
+slip2 lightshoot 1
 Slip_TF lightshoot 0
 sliplite lightshoot 1
 Sliplite_TF lightshoot 1
@@ -433,6 +458,7 @@ tlight06 lightshoot 1
 tlight07 lightshoot 1
 tlight07fix lightshoot 1
 tlight07fix2 lightshoot 1
+tlight08 lightshoot 0
 tlight09 lightshoot 1
 tlight10 lightshoot 1
 tlight11 lightshoot 1
@@ -479,6 +505,7 @@ wmet4_12_JM lightshoot 0
 wmet4_13_JM lightshoot 0
 wmet4_14_JM lightshoot 0
 wmet4_21_JM lightshoot 1
+wood3_7 lightshoot 0
 wslt1_5 lightshoot 1
 wstlt1_1 lightshoot 1
 wstlt1_1b lightshoot 1

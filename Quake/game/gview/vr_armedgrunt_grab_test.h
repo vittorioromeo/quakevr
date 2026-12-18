@@ -19,7 +19,9 @@ struct qgv_vr_armedgrunt_grab_test
 	float trace_fraction; // 70
 	int _71[7];
 	game::Ent trace_ent; // 78
-	int _79[537];
+	int _79[15];
+	float vr_hand_time_scale; // 94
+	int _95[521];
 	float cVR_OffHand; // 616
 	float TRUE_; // 617
 	int _618[1];

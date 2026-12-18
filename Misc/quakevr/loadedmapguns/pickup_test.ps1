@@ -1,4 +1,4 @@
-param([string]$Name = 'loadedmapguns', [switch]$OnlyExisting, [int]$ItemObjects = 1) # ItemObjects: the headset game's vr_item_objects (1: a player's default)
+param([string]$Name = 'loadedmapguns', [switch]$OnlyExisting)
 # Focused mapper-pickup regression. Uses original e1m3 geometry; all replacement entities are synthetic.
 # Run from this worktree: powershell -File Misc/quakevr/loadedmapguns/pickup_test.ps1
 # One game plays every case (2026-11-22: was a game per case, 295 s; the fixture now holds one mapper weapon of each
@@ -42,8 +42,11 @@ if ($OnlyExisting) { $cases = @($cases | Where-Object { $_.Count -gt 6 }) }
 $ents = "{`n`"classname`" `"worldspawn`"`n`"message`" `"Synthetic mapper pickup test`"`n}`n{`n`"classname`" `"info_player_start`"`n`"origin`" `"-712 -1350 56`"`n`"angle`" `"0`"`n}`n"
 foreach ($k in $spots.Keys) { $ents += "{`n`"classname`" `"$k`"`n`"origin`" `"$($spots[$k])`"`n}`n" }
 # A floating weapon is taken by a hand or a force grab, never by walking into it (dc5f81255b, 2026-12-17): the headset game
-# stands 32 units from it and closes a hand on it, the flat-screen game looks at it from 72 units and presses E (impulse 46).
-$flatCases = @($cases[0..7] | ForEach-Object { ,$_ })
+# stands 32 units from it and closes a hand on it, the flat-screen game looks at it from 72 units and presses Force Grab
+# (mouse 4, impulse 46), or down at it from 12 units and presses Grab / Pull (H, impulse 96). The flat games play each of the 8 weapons
+# under both values of Weapons and Keys (vr_item_objects 1 Objects, 0 "Touch takes them": a weapon needs a grab there too,
+# his answer 2026-12-18), the near grab included; so does the headset's game.
+$flatCases = @(foreach ($far in $true, $false) { foreach ($c in $cases[0..7]) { ,@($c, $far) } })
 $passed = 0
 $failed = 0
 function Judge-Case([string]$mode, [string]$output, [int]$i, $case) {
@@ -74,7 +77,7 @@ function Judge-Case([string]$mode, [string]$output, [int]$i, $case) {
 }
 try {
     Set-Content -Encoding ascii -NoNewline -Value $ents $fixture
-    $script = "external_ents 1; vr_fixed_frames 1; vr_item_objects $ItemObjects; vr_body_interactions 1; vr_weapon_grip_mode 1"
+    $script = "external_ents 1; vr_fixed_frames 1; vr_item_objects ITEMOBJECTS; vr_body_interactions 1; vr_weapon_grip_mode 1"
     for ($i = 0; $i -lt $cases.Count; $i++) {
         $case = $cases[$i]
         $kind,$pool,$before = $case[0..2]
@@ -93,29 +96,44 @@ try {
         $script += "; echo PICKUP_BEGIN $i; reset vr_test_weaponinst_slot; reset vr_test_weaponinst; vr_reload_mode $reload; map e1m3; wait90; god; notarget; noclip; $setup give $($pool.Substring(0,1)) $before; wait5; setpos $x $y $([int]$z + 24); wait60; echo PICKUP_WALKED; setpos $([int]$x - 32) $y $([int]$z + 24) 0 0 0; wait20; $reach; +grab$hand; vr_mock_button $hand grip 1; wait20; vr_test_weaponinst 0; impulse 120; wait5; edict 1; wait3; echo PICKUP_END $i; vr_mock_button $hand grip 0; -grab$hand; wait5"
     }
     $script += "; toggleconsole; quit"
-    # (flat: a player's own settings. With vr_item_objects 0, "Touch takes them", E refuses a map's weapon: its handtouch is
-    # then itemTouch, which VR_Grab_CanTake does not know for a weapon's; a hand that meets it takes it. ROUND28 "oldtests".)
-    $flatScript = "external_ents 1; vr_fixed_frames 1"
+    # (flat: a player's own settings but Weapons and Keys)
+    $flatScript = "external_ents 1; vr_fixed_frames 1; vr_item_objects ITEMOBJECTS"
     for ($i = 0; $i -lt $flatCases.Count; $i++) {
-        $kind,$pool,$before = $flatCases[$i][0..2]
+        $case, $far = $flatCases[$i]
+        $kind,$pool,$before = $case[0..2]
+        $away, $pitch, $impulse = if ($far) { 72, 15, 46 } else { 12, 60, 96 }
         $x, $y, $z = $spots[$kind] -split ' '
-        $flatScript += "; echo PICKUP_BEGIN $i; vr_reload_mode 2; map e1m3; wait90; god; notarget; noclip; give $($pool.Substring(0,1)) $before; wait5; setpos $x $y $([int]$z + 24); wait60; echo PICKUP_WALKED; setpos $([int]$x - 72) $y $([int]$z + 24) 15 0 0; wait20; impulse 46; wait90; vr_test_weaponinst 0; impulse 120; wait5; edict 1; wait3; echo PICKUP_END $i"
+        $flatScript += "; echo PICKUP_BEGIN $i; vr_reload_mode 2; map e1m3; wait90; god; notarget; noclip; give $($pool.Substring(0,1)) $before; wait5; setpos $x $y $([int]$z + 24); wait60; echo PICKUP_WALKED; setpos $([int]$x - $away) $y $([int]$z + 24) $pitch 0 0; wait20; impulse $impulse; wait90; vr_test_weaponinst 0; impulse 120; wait5; edict 1; wait3; echo PICKUP_END $i"
     }
     $flatScript += "; toggleconsole; quit"
     $filter = 'weaponinst:|ammo_(shells|nails|rockets|cells)|You got|PICKUP_(BEGIN|WALKED|END)|ERROR|ENGINE|Unknown'
     $play = {
-        param($Name, $Script, $Extra, $Filter)
+        param($Name, $Script, $Extra, $Filter, $Lane)
+        $env:QVR_LANE = $Lane # (run.sh: one game at a time in a lane; '' the agent's own game folder)
         & 'C:/Program Files/Git/bin/bash.exe' C:/OHWorkspace/qvr-kit/run.sh $Name -Script $Script -ExtraArgs $Extra -Filter $Filter -Timeout 600 2>&1 | Out-String
     }
-    # (the two games together: they share only the fixture)
-    $flatJob = if ($OnlyExisting) { $null } else { Start-Job -ScriptBlock $play -ArgumentList $Name, $flatScript, '-nomapindex -noaddons -flatscreenmode', $filter }
-    $output = & $play $Name $script '-nomapindex -noaddons' $filter
-    $output | Set-Content -Encoding ascii (Join-Path $PSScriptRoot "pickups.log")
-    $flatOutput = if ($flatJob) { Receive-Job $flatJob -Wait -AutoRemoveJob | Out-String } else { '' }
-    $flatOutput | Set-Content -Encoding ascii (Join-Path $PSScriptRoot "pickups_flat.log")
-    foreach ($o in $output, $flatOutput) { if ($o -cmatch 'ENGINE|ERROR|Unknown|TIMEOUT|exit=[^0]') { throw $o } }
-    for ($i = 0; $i -lt $cases.Count; $i++) { Judge-Case 'VR' $output $i $cases[$i] }
-    if ($flatJob) { for ($i = 0; $i -lt $flatCases.Count; $i++) { Judge-Case 'flat' $flatOutput $i $flatCases[$i] } }
+    # (the four games together, each in a lane of its own: they share only the fixture)
+    $jobs = [ordered]@{}
+    foreach ($objects in 1, 0) {
+        $jobs["VR objects=$objects"] = Start-Job -ScriptBlock $play -ArgumentList $Name, ($script -replace 'ITEMOBJECTS', $objects), '-nomapindex -noaddons', $filter, "$(1 + $jobs.Count)"
+        if (-not $OnlyExisting) {
+            $jobs["flat objects=$objects"] = Start-Job -ScriptBlock $play -ArgumentList $Name, ($flatScript -replace 'ITEMOBJECTS', $objects), '-nomapindex -noaddons -flatscreenmode', $filter, "$(1 + $jobs.Count)"
+        }
+    }
+    $outputs = [ordered]@{}
+    foreach ($mode in $jobs.Keys) { $outputs[$mode] = Receive-Job $jobs[$mode] -Wait -AutoRemoveJob | Out-String }
+    ($outputs.Keys | ForEach-Object { "== $_`n$($outputs[$_])" }) -join "`n" | Set-Content -Encoding ascii (Join-Path $PSScriptRoot "pickups.log")
+    foreach ($o in $outputs.Values) { if ($o -cmatch 'ENGINE|ERROR|Unknown|TIMEOUT|exit=[^0]') { throw $o } }
+    foreach ($mode in $outputs.Keys) {
+        if ($mode -like 'VR*') {
+            for ($i = 0; $i -lt $cases.Count; $i++) { Judge-Case $mode $outputs[$mode] $i $cases[$i] }
+            continue
+        }
+        for ($i = 0; $i -lt $flatCases.Count; $i++) {
+            $case, $far = $flatCases[$i]
+            Judge-Case "$mode $(if ($far) { 'force grab' } else { 'grab' })" $outputs[$mode] $i $case
+        }
+    }
 } finally {
     if (Test-Path $fixture) { Move-Item -LiteralPath $fixture -Destination (Join-Path $PSScriptRoot 'e1m3.ent.from-tests') -Force }
 }
