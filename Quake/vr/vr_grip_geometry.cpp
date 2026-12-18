@@ -5,6 +5,7 @@
 #include "vr_attach.hpp"
 #include "vr_grasp.hpp"
 #include "vr_model_space.hpp"
+#include "vr_weapon_geometry.hpp"
 #include "vr_weapons.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include <glm/geometric.hpp>
@@ -66,10 +67,9 @@ bool qvr::attach::fromMuzzle(qmodel_t* model, int kind, int what, glm::vec3& out
     {
         return false;
     }
-    glm::mat4       mat;
+    // (onGun's point is in the model's own units: lyingModelPoint, not baseMatrix, which takes the file's raw vertices)
     const glm::vec3 zero{0.f};
-    modelspace::baseMatrix(model, zero, zero, false, nullptr, &mat[0][0]);
     const glm::vec3 pt = onGun(m, what == 2 ? k->tip : what == 3 ? k->base : glm::vec3{0.f});
-    out                = glm::vec3{mat * glm::vec4{pt, 1.f}} - muzzle;
+    out                = view::lyingModelPoint(model, zero, zero, pt) - muzzle;
     return true;
 }

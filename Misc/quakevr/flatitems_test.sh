@@ -5,8 +5,9 @@
 #   give    armour in the left hand, the shotgun from 2, `give n 40`, the shot: the ammo id stays an id, no assertion
 #   headset the same give and shot in a headset game (vr_reload_mode 0): no assertion; it showed none before the fix either
 #           (the magazine takes the shot), so it guards against a regression only
-#   walk    every kind walked over is taken (armour, keys, the suit, a rune, powerups, a weapon, ammo, health, megahealth,
-#           a monster's backpack), a box of what he is full of is left lying; armour puts the plates on
+#   walk    every kind walked over is taken (armour, keys, the suit, a rune, powerups, ammo, health, megahealth,
+#           a monster's backpack), a box of what he is full of is left lying, and so is a floating weapon (a hand or a force
+#           grab takes it, since dc5f81255b, 2026-12-17); armour puts the plates on
 #   better  E on armour better than his: on him at once, nothing left in a hand, the plates on
 #   vrwalk  headset: walking over armour still leaves it lying (his rule unchanged)
 #   palm    E's palm turns out before the grab; two quick presses never send two objects at one hand (test 6)

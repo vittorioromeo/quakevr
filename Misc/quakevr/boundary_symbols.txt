@@ -8,6 +8,7 @@ interactive server -> client ?batchCount@observation@climbrope@qvr@@YAHH@Z
 interactive server -> client ?bit@probe@drill@qvr@@YA_N_NAEAU?$vec@$02M$0A@@glm@@1@Z
 interactive server -> client ?bodyOrigin@observation@climbrope@qvr@@YA?AU?$vec@$02M$0A@@glm@@XZ
 interactive server -> client ?buildSceneNow@Simulation@audio@qvr@@QEAAX$$QEAUMesh@23@@Z
+interactive server -> client ?busy@lightfixtures@qvr@@YA_NXZ
 interactive server -> client ?carriedLine@climbrope@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@0AEAM@Z
 interactive server -> client ?carveCheck@grass@qvr@@YAXAEAH000@Z
 interactive server -> client ?carvedBackBlades@grass@qvr@@YA_KXZ
@@ -16,12 +17,15 @@ interactive server -> client ?carvedDroppedBlades@grass@qvr@@YA_KXZ
 interactive server -> client ?channel@observation@climbrope@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@0@Z
 interactive server -> client ?chunkLive@grass@qvr@@YA_NAEBU?$vec@$02M$0A@@glm@@@Z
 interactive server -> client ?clearedGrip@hitreact@qvr@@YA_NHHAEAU?$vec@$02M$0A@@glm@@@Z
+interactive server -> client ?clientBroken@shootlights@qvr@@YA_NH@Z
+interactive server -> client ?clientDarkArea@shootlights@qvr@@YANH@Z
 interactive server -> client ?clientRopeDistance@climbrope@qvr@@YAMAEBU?$vec@$02M$0A@@glm@@@Z
 interactive server -> client ?clientSites@geomodtrace@qvr@@YAXAEAUTally@testkit@2@AEBUWall@12@PEBD@Z
 interactive server -> client ?clientTool@geomodtrace@qvr@@YAXAEAUTally@testkit@2@AEBUWall@12@@Z
 interactive server -> client ?climbBits@observation@climbrope@qvr@@YAHXZ
 interactive server -> client ?coordinates@audio@qvr@@YA?AUIPLCoordinateSpace3@@AEBU?$vec@$02M$0A@@glm@@000M@Z
 interactive server -> client ?countFor@rubble@qvr@@YAHPEBDM@Z
+interactive server -> client ?counts@shootlights@qvr@@YAAEBUCounts@12@XZ
 interactive server -> client ?create@Simulation@audio@qvr@@QEAA_NHHW4IPLReflectionEffectType@@HMH@Z
 interactive server -> client ?crosshair@probe@drill@qvr@@YAXAEAU?$vec@$02M$0A@@glm@@0@Z
 interactive server -> client ?direct@Simulation@audio@qvr@@QEBA_NHIAEAUDirectResult@23@@Z
@@ -59,7 +63,12 @@ interactive server -> client ?hovering@cut@grass@qvr@@YAXAEBU?$vec@$02M$0A@@glm@
 interactive server -> client ?idle@worldrelight@qvr@@YA_NXZ
 interactive server -> client ?landSpot@grass@qvr@@YA_NAEAU?$vec@$02M$0A@@glm@@@Z
 interactive server -> client ?levelRoll@observation@climbrope@qvr@@YAXXZ
+interactive server -> client ?lightCount@brushlight@qvr@@YAHXZ
+interactive server -> client ?lightDim@shootlights@qvr@@YANH@Z
+interactive server -> client ?lightGain@shootlights@qvr@@YANH@Z
 interactive server -> client ?lightOutAt@carvesupport@qvr@@YA_NAEBU?$vec@$02M$0A@@glm@@@Z
+interactive server -> client ?lightView@brushlight@qvr@@YA_NHAEAULightView@12@@Z
+interactive server -> client ?lightsOfLamp@shootlights@qvr@@YAXHPEAHHAEAH@Z
 interactive server -> client ?liveCount@rubble@qvr@@YAHXZ
 interactive server -> client ?mantleTestRunning@flatmove@qvr@@YA_NXZ
 interactive server -> client ?measure@probe@drill@qvr@@YAXAEAUTally@testkit@3@PEBD_NAEBU?$vec@$02M$0A@@glm@@3@Z
@@ -71,6 +80,7 @@ interactive server -> client ?orbit@flatplay@qvr@@3UOrbit@12@A
 interactive server -> client ?palmGap@observation@climbrope@qvr@@YAMAEBU?$vec@$02M$0A@@glm@@@Z
 interactive server -> client ?partsNow@Simulation@audio@qvr@@QEAAXXZ
 interactive server -> client ?pit@probe@drill@qvr@@YA_NAEAM00@Z
+interactive server -> client ?playSpaceYaw@hands@qvr@@YAMXZ
 interactive server -> client ?poseStretch@hitreact@qvr@@YA_NHAEAM@Z
 interactive server -> client ?printReplicas@observation@climbrope@qvr@@YAXXZ
 interactive server -> client ?probe@worldrelight@qvr@@YA_NAEBU?$vec@$02M$0A@@glm@@0AEAU34@11PEAH@Z

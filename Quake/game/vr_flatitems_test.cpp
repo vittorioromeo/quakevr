@@ -1320,7 +1320,9 @@ void VR_FFX_Walk (Ent p)
 			// float got = VR_FFX_WalkGot(p, vr_ffx_case);
 			got = qc::VR_FFX_WalkGot (p, G->vr_ffx_case);
 			// if(vr_ffx_case == 16 || vr_ffx_case == 17)
-			if ((G->vr_ffx_case == 16.0f) || (G->vr_ffx_case == 17.0f))
+			// (12, the super shotgun: a floating weapon is left lying too, taken only by a hand or a force grab, since
+			// dc5f81255b, 2026-12-17: weapon_touch)
+			if ((G->vr_ffx_case == 12.0f) || (G->vr_ffx_case == 16.0f) || (G->vr_ffx_case == 17.0f))
 			{
 				// VR_Test_Check(!gone && !got, sprintf("walked over the %s: left lying (taken %g)", VR_FFX_KindName(vr_ffx_case), gone));
 				t0 = (!gone) && (!got);

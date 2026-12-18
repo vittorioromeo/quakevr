@@ -2,6 +2,10 @@
 #include "vr_serverrules.hpp"
 #include "vr_rule_catalogue.hpp"
 #include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "cvar.h"
+#include "host.h"
 #include "server.h"
 #include "vr_shared_world.hpp"
 #include "vr_protocol.hpp"
@@ -120,6 +124,53 @@ void serverReset()
     for (za::SizeT i = 0; i < state.list.size(); i++)
     {
         state.sent[i] = state.list[i]->value;
+    }
+}
+
+namespace
+{
+// vr_serverrules [cvar...] on a dedicated server: the client's report (vr_serverrules.cpp list_f) of a host whose own
+// rules govern. No "unset": the rule pages it checks are the menus', a client's.
+void serverList_f()
+{
+    za::Vector<cvar_t*> list;
+    gatherRules(list);
+    Con_Printf("mp_rules: count=%d remote=0 shadowed=0 (this server's govern)\n", static_cast<int>(list.size()));
+    for (int a = 1; a < Cmd_Argc(); a++)
+    {
+        const cvar_t* var = Cvar_FindVar(Cmd_Argv(a));
+        if (!var)
+        {
+            Con_Printf("mp_rule: name=%s none\n", Cmd_Argv(a));
+            continue;
+        }
+        const cvars::Kind kind = cvars::kindOf(var);
+        Con_Printf("mp_rule: name=%s rule=%d kind=%s value=%s own=%s locked=0\n",
+                   var->name,
+                   kind == cvars::Kind::Rule ? 1 : 0,
+                   cvars::kindName(kind),
+                   var->string,
+                   var->string);
+    }
+    if (Cmd_Argc() > 1)
+    {
+        return;
+    }
+    for (const cvar_t* var : list)
+    {
+        if (var->value != defaultOf(var))
+        {
+            Con_Printf("  %-32s %s\n", var->name, var->string);
+        }
+    }
+}
+} // namespace
+
+void registerServerCommands()
+{
+    if (isDedicated) // (a host with a client has the client's: registerCommands)
+    {
+        Cmd_AddCommand("vr_serverrules", serverList_f);
     }
 }
 

@@ -504,6 +504,7 @@
 ?registerCommands@propthink@qvr@@YAXXZ
 ?registerCommands@ragtest@qvr@@YAXXZ
 ?registerCommands@rules@qvr@@YAXXZ
+?registerCommands@shootlights@qvr@@YAXXZ
 ?registerCommands@srvrandom@qvr@@YAXXZ
 ?registerCommands@toolgun@qvr@@YAXXZ
 ?registerDiagCommands@hitmodel@qvr@@YAXXZ
@@ -521,6 +522,7 @@
 ?registerTestCommands@geomoddoors@qvr@@YAXXZ
 ?registerTestCommands@geomodwater@qvr@@YAXXZ
 ?registerTestCommands@lightfixtures@qvr@@YAXXZ
+?registerTestCommands@shootlights@qvr@@YAXXZ
 ?registerTestCommands@worldrelight@qvr@@YAXXZ
 ?removable@arenawaves@qvr@@YA_NPEBD@Z
 ?remove@brushes@qvr@@YA_NH@Z

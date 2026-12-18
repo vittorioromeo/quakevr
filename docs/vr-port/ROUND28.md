@@ -14252,6 +14252,60 @@ game plays differently.
   modladder 9/1 (AD's ladder), blend_autoexport 5/1 (the export's bytes), vr_fontstyle_live_test 0/1. tunables_test
   cannot run in a lane (it looks for the tree's tunables.cfg: 10 false failures there).
 
+## testfails: the tests failing on origin/next, sorted (branch agent/testfails, 2026-12-18)
+
+Each test of the list run once on 21cb3d2a80, its failing lines read, then the commit behind it looked for. Half the
+list is settled; what is left, with what is known, is in the kit's NEXT_FAILS.md.
+
+**The game was broken, fixed.**
+- **An armed enemy's sword or axe blow hit you three times at once** (VR and flat), when it had been held back because
+  your weapon was near its way: 33 damage for 11, and a parry of it counted three times. Since 1355a0093f (12-13) a
+  swing's way is chosen by two trial poses before the real one (`agSwingDryAt`); the grunt and its weapons are put back
+  after each, you are not, and the trial pose also ran the held blow (`VR_DRP_Frame`). A trial now counts the held blow
+  as done. vr_pd_test 2 (6/2, "ended (12 of 4)") is 8/0 on seeds 1 to 4; those blows hurt a third of what they did
+  since 12-13, as before it.
+- **A bayonet or a dagger on a gun did not stick in what it was thrust into** (VR and flat, every gun that takes one).
+  `attach::fromMuzzle`, the server's measure of where the blade is, moved to `vr_grip_geometry.cpp` in 834d78bf38
+  (12-16) and put a point in the model's own units through `modelspace::baseMatrix`, which takes the file's raw vertices:
+  its scale was applied twice and the blade shrank to 1.6 units, 22 units from the drawn one. The blow found the blade
+  "44 cm off its model" and did not stick. Now `view::lyingModelPoint`, which undoes the file's scale. attach_test
+  41/11 before; its VR, flat, dagger, every-gun, hand-trip and embedsettle parts all pass after.
+- **A tug at an enemy's weapon held its other arm** (or its gun). The tug takes the limb nearest the middle of the hand
+  that holds the weapon; `ragdollPartMiddle` gave the body's mass centre, and the hand's body carries its gun's box with
+  its weight (vr_box3d_gunbody.cpp), so the middle lay 11 units down the barrel, by the support hand. Now the limb's own
+  shapes' centre, without the gun's and the blade's; and the rig's loose weapon is never what a tug holds (as a body
+  grab, b528610a11). agrunt 21 7/0 (6/1 to 3/4), 31 and 32 6/0 (5/1), 39 5/0, 74 and 91 1/0.
+- **A dedicated server had no `vr_serverrules`**: the command was registered only where the client starts. It has its
+  own now (`registerServerCommands`; without the "unset" count: the rule pages it checks are the menus'). mp_rules 16/0.
+
+**The test was out of date, updated** (the change named beside each expectation).
+- menu_flat_panel: Quit asks in one confirmation (67a2f34bbd). Its config is now looked for in the lane's own folder.
+- flatitems: the super shotgun left lying is not taken by walking over it (dc5f81255b, floating weapons need a hand).
+- flatgrabthrow: Heavy Drag Slowdown 0.55 (188261adf0) pinned to 0 for the old distances, and a new run with it on;
+  the shoved grunt grabbed from 30 units nearer (435c0dc186: the shove lands 0.08 s sooner and 1.1 times harder; he was
+  62 units away, the reach 41). The dead ogre of "ragpush" dies without the dying stagger: its steps took him out of H's
+  reach at some seeds (0 of 3 alone, 3 of 3 with it off).
+- attachmenu_test: every gun's own dagger offset is 0 in his defaults of ddfec80d6e (the rocket launcher's x aside).
+- build_boundary: the 12 new dependencies are vr_shootlights_test.cpp's (a test that looks at both sides), listed.
+- vr_prop_impact_test 8 (no punch hurt the crate): the mock hand closed its fist within reach of the crate's top edge,
+  took hold of it (`vr_climb_props`), climbed the crate and came off with the hand open, and an open hand pushed out
+  strikes nothing. The fist now closes before the first case: 12 of 12 punches land, 3/0.
+- vr_pd_test 2's scene: the gun a blow knocks out of your hand flew into the grunt and took its axe, so no more blows
+  came to count (hidden while each counted three times). The test sets `vr_agrunt_disarm` 0 and puts it back.
+
+**Only the worker's base**: dwell_lance, flatthrust and flatlance need Dwell's data in `bases/<tree>/qbase`.
+**Passing on next now**: settings_page, vr_classic_roundtrip_test, vr_obsrec_test, vr_fontstyle_live_test, blend_texflow.
+
+**For him**: `v_shot.blend` still has the shotgun's support grip ("hs 1") from before his offsets of 226a273cc7 (11-10).
+Saving it in Blender with export on writes the old grip into weapons.txt; that is blend_autoexport's 5/1 (its six model
+files match the shipped ones). blend_autoexport and blend_texflow both put weapons.txt back as they found it, so run
+side by side in one tree they can leave the old numbers there.
+
+**Looked at, not it**: `vr_embed_keepblade` (meleedisarm) is not behind attach, spear or embed_blood: the same results
+with it 1 and 0. A flat player's bare fists do hurt an explosive box: 8 and 6 of its 20 health a jab with his body 2
+units from its face. From 10 units the jab is at the arm's end, 3.0 m/s and slower, and does nothing (a crate from 4
+units: 9 a jab). Its reach, and not vr_prop_impact_test 8's cause.
+
 ## seedfails: the seeded tests' failures at other seeds: one game bug, the rest the tests' own (branch agent/seedfails, 2026-12-18)
 
 - **Game bug, found, not fixed: props fall out of the world through a deep crater.** When blasts at one spot dig down to

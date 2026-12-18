@@ -21,8 +21,10 @@ run() {
 }
 
 # (vr_flat_grab_reach and vr_flat_grab_hold_down pinned at flathold2's 1.25 m and 0.18: his promoted 0.65 m reaches none of the
-# props placed 28 units ahead, and with Hold Down 0 a crate backed away from lags just past Let Go (38 > 37.8 units).)
-BASE="map vrtesthall; god; notarget; developer 1; vr_flat_grenade_debug 1; vr_debug_ragdoll 1; vr_flat_grab_reach 1.25; vr_flat_grab_hold_down 0.18; wait15"
+# props placed 28 units ahead, and with Hold Down 0 a crate backed away from lags just past Let Go (38 > 37.8 units).
+# vr_flat_drag_slowdown pinned at 0 (Heavy Drag Slowdown, 0.55 by default since 188261adf0, 2026-12-17: he walks slower with
+# a heavy prop or a body in the hands): the distances below are walked at full speed; the "slow" run has it at its default.)
+BASE="map vrtesthall; god; notarget; developer 1; vr_flat_grenade_debug 1; vr_debug_ragdoll 1; vr_flat_grab_reach 1.25; vr_flat_grab_hold_down 0.18; vr_flat_drag_slowdown 0; wait15"
 BD="vr_mock_key b down"; BU="vr_mock_key b up"
 HD="vr_mock_key h down"; HU="vr_mock_key h up"
 
@@ -64,10 +66,12 @@ check $(awk '/flatgrabthrow: holdmode/{a=1} a && /flatgrab: mode hold, held off 
 check $(awk '/flatgrabthrow: holdmode/{a=1} a && /flatgrab: mode hold, held off 0 main 0/{f=1} END{exit !f}' "$L" && echo 1 || echo 0) "crate Hold mode: releasing H drops crate cleanly"
 
 # 3. Shove a grunt -> active ragdoll -> H grabs with both hands -> walk/pull -> Hold B throws it!
+# (H pressed from y -145, not -175, here and in `frag`: since 435c0dc186, 2026-12-16, the shove lands 0.08 s sooner and
+# pushes 1.1 times harder, the grunt 62 units from -175 by then, the reach 41.)
 run ragdoll "$BASE; vr_flat_grab_hold 0; setpos 0 -200 25 0 90 0; wait5; vr_physics_spawn monster_army 48; wait20; \
     echo flatgrabthrow: shove; vr_mock_key mouse5 down; wait4; vr_mock_key mouse5 up; wait20; \
-    echo flatgrabthrow: rag_grab; setpos 0 -175 25 22 90 0; wait5; $HD; wait3; $HU; wait25; vr_flatkeys_test 4; vr_flatgrenade_report; wait5; \
-    echo flatgrabthrow: rag_throw; setpos 0 -175 25 -8 90 0; wait10; $BD; wait85; $BU; wait60; vr_flatkeys_test 4; wait5"
+    echo flatgrabthrow: rag_grab; setpos 0 -145 25 22 90 0; wait5; $HD; wait3; $HU; wait25; vr_flatkeys_test 4; vr_flatgrenade_report; wait5; \
+    echo flatgrabthrow: rag_throw; setpos 0 -145 25 -8 90 0; wait10; $BD; wait85; $BU; wait60; vr_flatkeys_test 4; wait5"
 L=$S/ragdoll.log
 check $(grep -aq 'flatgrabthrow: ragdoll done' "$L" && echo 1 || echo 0) "ragdoll: run completed"
 check $(grep -aq 'flat grab: took ragdoll monster_army (active) with both hands' "$L" && echo 1 || echo 0) "ragdoll: after shove, H grabs active ragdoll with both hands"
@@ -148,7 +152,7 @@ run far "$BASE; vr_flat_grab_hold 0; \
     echo flatgrabthrow: fcrate; setpos 0 -200 25 28 90 0; noclip 0; wait5; vr_physics_spawn vr_crate 28; wait25; $HD; wait3; $HU; wait30; \
     vr_hold_arm_probe 1; vr_flat_grab_drag_force 100; +back; wait90; -back; wait10; vr_hold_arm_probe report; vr_flat_grab_drag_force 4000; \
     echo flatgrabthrow: frag; setpos 200 -200 25 0 90 0; noclip 0; wait5; vr_physics_spawn monster_army 48; wait20; vr_mock_key mouse5 down; wait4; vr_mock_key mouse5 up; wait20; \
-    setpos 200 -175 25 22 90 0; noclip 0; wait5; $HD; wait3; $HU; wait25; vr_hold_arm_probe 1; +back; wait60; -back; wait5; setpos 200 -300 25 22 90 0; noclip 0; wait10; vr_hold_arm_probe report"
+    setpos 200 -145 25 22 90 0; noclip 0; wait5; $HD; wait3; $HU; wait25; vr_hold_arm_probe 1; +back; wait60; -back; wait5; setpos 200 -300 25 22 90 0; noclip 0; wait10; vr_hold_arm_probe report"
 L=$S/far.log
 check $(grep -aq 'flatgrabthrow: far done' "$L" && echo 1 || echo 0) "far: run completed"
 check $(seg fcrate frag | grep -aq 'flat grab: drags vr_crate (40 kg) by its surface with both hands' && echo 1 || echo 0) "far: H drags the crate with both hands"
@@ -168,12 +172,14 @@ check $(awk -v n="$1" -v g="$2" 'BEGIN{exit !(n != "" && n > 10 && g < 1.5)}' &&
 #    slowed to 120 u/s by Drag Slowdown, 60 kg a hand at a walk's pace, let go of ~19 frames in: run 40 frames). (The view pitched down to take hold, level to walk.
 #    Every walking run's setpos is followed by `noclip 0`: setpos turns noclip on, and a view walked in noclip flies along
 #    its pitch, down through the floor: flatsink, ROUND26.)
+#    The ogre dies with the dying stagger off (vr_ragdoll_active_proc_stagger 0): its steps took him 39 to 42 units away
+#    before he fell, at some seeds out of H's 1.25 m ("nothing grabbable in reach").
 run ragpush "$BASE; vr_flat_grab_hold 0; \
     echo flatgrabthrow: rgrab; setpos 0 -200 25 0 90 0; noclip 0; wait5; vr_physics_spawn monster_army 56; wait20; vr_test_kill 1; wait150; \
     setpos 0 -104 25 40 90 0; noclip 0; wait5; $HD; wait3; $HU; wait30; setpos 0 -104 25 0 90 0; noclip 0; wait10; $K; vr_hold_arm_probe 1; \
     echo flatgrabthrow: rfwd; +forward; wait28; $K; -forward; wait10; \
     echo flatgrabthrow: rback; +back; wait35; -back; wait10; $K; vr_hold_arm_probe report; $HD; wait3; $HU; wait5; \
-    echo flatgrabthrow: rogre; setpos -250 -200 25 0 90 0; noclip 0; wait5; vr_physics_spawn monster_ogre 64; wait20; vr_test_kill 1; wait150; \
+    echo flatgrabthrow: rogre; vr_ragdoll_active_proc_stagger 0; setpos -250 -200 25 0 90 0; noclip 0; wait5; vr_physics_spawn monster_ogre 64; wait20; vr_test_kill 1; wait150; \
     setpos -250 -143 25 40 90 0; noclip 0; wait5; $HD; wait3; $HU; wait30; setpos -250 -143 25 0 90 0; noclip 0; wait10; $K; \
     echo flatgrabthrow: rofast; +speed; +forward; wait40; -forward; -speed; wait5; $K"
 L=$S/ragpush.log
@@ -197,6 +203,20 @@ check $(awk -v n="$1" -v g="$2" 'BEGIN{exit !(n != "" && n > 60 && g < 2.5)}' &&
 check $(seg rogre rofast | grep -aq 'flat grab: took ragdoll monster_ogre (dead) with both hands' && echo 1 || echo 0) "ragpush: H takes the dead ogre with both hands"
 check $(seg rofast | grep -aq 'ragdoll: [0-9]* part [0-9]*: hand [01] lets go, too heavy for that pace' && echo 1 || echo 0) "ragpush: the ogre run into is too heavy for that pace and let go of"
 check $(seg rofast | awk '/flatkeys: held/{if(/grab 0/) f=1} END{exit !f}' && echo 1 || echo 0) "ragpush: no hand holds the ogre after"
+
+# 9. Heavy Drag Slowdown at its default 0.55 (188261adf0): the "push" run's walk again. He walks slower with the crate in his
+#    hands, so it goes ahead with him, less far than at full speed, both hands on it.
+run slow "$BASE; vr_flat_grab_hold 0; vr_flat_drag_slowdown 0.55; \
+    echo flatgrabthrow: sgrab; setpos 0 -200 25 28 90 0; noclip 0; wait5; vr_physics_spawn vr_crate 28; wait25; $HD; wait3; $HU; wait30; $K; \
+    echo flatgrabthrow: sfwd; +forward; wait28; $K; -forward; wait5"
+L=$S/slow.log
+check $(grep -aq 'flatgrabthrow: slow done' "$L" && echo 1 || echo 0) "slow: run completed"
+S0=$(seg sgrab sfwd | awk '/flatkeys: held main vr_crate/{print $20; exit}')
+set -- $(seg sfwd | awk '/flatkeys: held main vr_crate/{print $20, $14; exit}')
+M0=$(L=$S/push.log; seg pgrab pfwd | awk '/flatkeys: held main vr_crate/{print $20; exit}')
+M1=$(L=$S/push.log; seg pfwd pback | awk '/flatkeys: held main vr_crate/{n++; if(n == 2) {print $20; exit}}')
+check $(awk -v a="$S0" -v b="$1" -v c="$M0" -v d="$M1" 'BEGIN{exit !(a != "" && b != "" && c != "" && d != "" && (b - a) > 10 && (b - a) < 0.6 * (d - c))}' && echo 1 || echo 0) "slow: Heavy Drag Slowdown 0.55 walks him slower with the crate (y ${S0:-?} -> ${1:-?}; without it ${M0:-?} -> ${M1:-?})"
+check $([ "$2" = "3" ] && echo 1 || echo 0) "slow: both hands stay on the crate (grab ${2:-?})"
 
 verdict
 exit $fail

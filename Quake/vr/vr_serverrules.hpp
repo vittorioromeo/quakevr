@@ -54,4 +54,7 @@ void clientLeft();
 
 void registerCommands();
 
+// Server: a dedicated one's own vr_serverrules (no client registers it there).
+void registerServerCommands();
+
 } // namespace qvr::serverrules
