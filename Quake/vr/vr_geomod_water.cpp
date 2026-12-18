@@ -1644,7 +1644,6 @@ void solve(Job& j)
             int                    contents    = CONTENTS_WATER;
             int                    baseSrc     = 0;
             int                    volume      = 0;
-            int                    minBreachZ  = 1 << 20;
             int                    maxCapZ     = -(1 << 20);
             double                 origLevel   = 0.0;
             double                 eqLevel     = 0.0;
@@ -1685,9 +1684,8 @@ void solve(Job& j)
                 b.poolLoXY = glm::min(b.poolLoXY, glm::ivec2{c.x, c.y});
                 b.poolHiXY = glm::max(b.poolHiXY, glm::ivec2{c.x, c.y});
             }
-            b.minBreachZ = b.poolMinZ;
-            b.maxCapZ    = za::max(pi.maxCapZ, static_cast<int>(za::floor((base.level - 0.01) / cell)));
-            b.volume     = static_cast<int>(pi.cells.size());
+            b.maxCapZ = za::max(pi.maxCapZ, static_cast<int>(za::floor((base.level - 0.01) / cell)));
+            b.volume  = static_cast<int>(pi.cells.size());
             for (const glm::ivec3& c : pi.cells)
             {
                 if (c.z == b.poolMinZ)
@@ -1713,7 +1711,6 @@ void solve(Job& j)
             b.contents    = inj.contents;
             b.baseSrc     = srcIdx;
             b.volume      = inj.volume;
-            b.minBreachZ  = -(1 << 20);
             b.maxCapZ     = 4096;
             b.origLevel   = 1e9;
             b.isInjection = true;
@@ -1761,7 +1758,10 @@ void solve(Job& j)
                     {
                         return false;
                     }
-                    return c.z >= b.minBreachZ && !inPiece(j.pieces, middleOf(c));
+                    // (reviewrest) else as any open cell, a pool's under this one too: emptied, water from over
+                    // it falls through it; full, the two basins touch and merge below. Before, no basin went
+                    // under its own pool's floor there: the water hung at the emptied pool's old surface.
+                    return !inPiece(j.pieces, middleOf(c));
                 }
                 const auto cit = basePassCache.find(k);
                 if (cit != basePassCache.end())
@@ -2041,16 +2041,15 @@ void solve(Job& j)
                 char line[320];
                 q_snprintf(line,
                            sizeof(line),
-                           "geomodwater: basin kind %d inj %d vol %d minBreachZ %d maxCapZ %d orig %.1f eq %.1f trapped %d "
+                           "geomodwater: basin kind %d inj %d vol %d floor %d maxCapZ %d orig %.1f eq %.1f "
                            "filled %d seeds %d (%d %d %d)..(%d %d %d) carved %d drops %d\n",
                            b.contents,
                            b.isInjection ? 1 : 0,
                            b.volume,
-                           b.minBreachZ,
+                           b.isInjection ? 0 : b.poolMinZ,
                            b.maxCapZ,
                            b.origLevel,
                            b.eqLevel,
-                           0,
                            static_cast<int>(b.filledCells.size()),
                            static_cast<int>(b.seeds.size()),
                            slo.x,
@@ -2066,7 +2065,8 @@ void solve(Job& j)
         }
 
         // Resolve same-liquid merges and Water+Slime -> Slime reactions across touching basins.
-        for (int pass = 0; pass < 4; ++pass)
+        // (one merge a pass, until none touch: at most all the basins into one)
+        for (za::SizeT pass = 0; pass < basins.size(); ++pass)
         {
             ankerl::unordered_dense::map<za::U64, int> owner;
             for (int bi = 0; bi < static_cast<int>(basins.size()); ++bi)
@@ -2123,9 +2123,8 @@ void solve(Job& j)
                         Basin& bd = basins[static_cast<za::SizeT>(dst)];
                         Basin& bs = basins[static_cast<za::SizeT>(src)];
                         bd.volume += bs.volume;
-                        bd.minBreachZ = za::min(bd.minBreachZ, bs.minBreachZ);
-                        bd.maxCapZ    = za::max(bd.maxCapZ, bs.maxCapZ);
-                        bd.origLevel  = za::max(bd.origLevel, bs.origLevel);
+                        bd.maxCapZ   = za::max(bd.maxCapZ, bs.maxCapZ);
+                        bd.origLevel = za::max(bd.origLevel, bs.origLevel);
                         bd.isInjection &= bs.isInjection;
                         for (const glm::ivec3& cc : bs.carvedCells)
                         {
@@ -2149,7 +2148,7 @@ void solve(Job& j)
         }
 
         // (fluidreact) Where water or slime meets lava, obsidian seals them: neither flows into the other's basin. The
-        // touching cells (the reacting basins' filled and trapped cells, and the map's own unpromoted liquid beside
+        // touching cells (the reacting basins' filled cells, and the map's own unpromoted liquid beside
         // them) are each labelled by the liquid reaching it first from its own pool. Where the two met through a carved
         // opening (a blasted wall or floor between them: carved cells joining the lava's side to the cool one's, with
         // no air of the one meeting the other's), the opening's cells up to the liquids' surface become obsidian: a
@@ -2166,8 +2165,55 @@ void solve(Job& j)
         };
         const auto cutBetween = [&](const glm::ivec3& a, const glm::ivec3& b)
         { return inPiece(j.pieces, (middleOf(a) + middleOf(b)) * 0.5); };
-        for (int rpass = 0; rpass < 3; ++rpass)
+        // (reviewrest) Nothing reacts without both sides: the basins' liquids, then the map's own beside them.
+        za::U8 sides = 0;
+        for (const Basin& b : basins)
         {
+            sides |= b.merged || b.filledCells.empty() ? 0 : sideOf(b.contents);
+        }
+        for (int i = 1; i <= world->numleafs && (sides == 1 || sides == 2); ++i)
+        {
+            sides |= sideOf(worldtrace::liquidKind(world->leafs[i].contents));
+        }
+        const int rpasses = sides == 3 ? 3 : 0;
+        if (j.trace)
+        {
+            for (const Basin& b : basins)
+            {
+                j.react[0] += !b.merged && sideOf(b.contents) == 1 ? 1 : 0;
+                j.react[1] += !b.merged && sideOf(b.contents) == 2 ? 1 : 0;
+                if (b.merged || sideOf(b.contents) == 0 || b.filledCells.empty())
+                {
+                    continue;
+                }
+                glm::ivec3 lo{1 << 20}, hi{-(1 << 20)};
+                for (const glm::ivec3& c : b.filledCells)
+                {
+                    lo = glm::min(lo, c);
+                    hi = glm::max(hi, c);
+                }
+                char line[192];
+                q_snprintf(line,
+                           sizeof(line),
+                           "[%s%s vol %d filled %d (%d %d %d)-(%d %d %d) level %.0f->%.0f] ",
+                           b.contents == CONTENTS_LAVA ? "lava" : "cool",
+                           b.isInjection ? " poured" : "",
+                           b.volume,
+                           static_cast<int>(b.filledCells.size()),
+                           lo.x * 8,
+                           lo.y * 8,
+                           lo.z * 8,
+                           hi.x * 8 + 8,
+                           hi.y * 8 + 8,
+                           hi.z * 8 + 8,
+                           b.origLevel,
+                           b.eqLevel);
+                q_strlcat(j.reactWhy, line, sizeof(j.reactWhy));
+            }
+        }
+        for (int rpass = 0; rpass < rpasses; ++rpass)
+        {
+            const bool said = j.trace && rpass == 0;
             struct RCell
             {
                 za::U8 sides  = 0;     // the basins' sides filling it (1 lava, 2 cool)
@@ -2245,42 +2291,8 @@ void solve(Job& j)
                     }
                 }
             }
-            if (rpass == 0)
+            if (said)
             {
-                for (const Basin& b : basins)
-                {
-                    j.react[0] += !b.merged && sideOf(b.contents) == 1 ? 1 : 0;
-                    j.react[1] += !b.merged && sideOf(b.contents) == 2 ? 1 : 0;
-                    if (b.merged || sideOf(b.contents) == 0 || b.filledCells.empty())
-                    {
-                        continue;
-                    }
-                    glm::ivec3 lo{1 << 20}, hi{-(1 << 20)};
-                    for (const glm::ivec3& c : b.filledCells)
-                    {
-                        lo = glm::min(lo, c);
-                        hi = glm::max(hi, c);
-                    }
-                    char line[192];
-                    q_snprintf(line,
-                               sizeof(line),
-                               "[%s%s vol %d filled %d trapped %d (%d %d %d)-(%d %d %d) level %.0f->%.0f breach %d] ",
-                               b.contents == CONTENTS_LAVA ? "lava" : "cool",
-                               b.isInjection ? " poured" : "",
-                               b.volume,
-                               static_cast<int>(b.filledCells.size()),
-                               0,
-                               lo.x * 8,
-                               lo.y * 8,
-                               lo.z * 8,
-                               hi.x * 8 + 8,
-                               hi.y * 8 + 8,
-                               hi.z * 8 + 8,
-                               b.origLevel,
-                               b.eqLevel,
-                               b.minBreachZ * 8);
-                    q_strlcat(j.reactWhy, line, sizeof(j.reactWhy));
-                }
                 j.react[2] = static_cast<int>(rcells.size());
                 j.react[3] = static_cast<int>(srcs[0].size() * 100000 + srcs[1].size());
             }
@@ -2382,7 +2394,7 @@ void solve(Job& j)
                     open = open || ((ra.reach & 1) != 0 && (it->second.reach & 2) != 0);
                 }
             }
-            if (rpass == 0)
+            if (said)
             {
                 j.react[4] = static_cast<int>(contactA.size()) * (open ? -1 : 1);
                 for (const auto& [rk, r] : region)
@@ -2501,7 +2513,7 @@ void solve(Job& j)
                     }
                 }
             }
-            if (rpass == 0)
+            if (said)
             {
                 j.react[5] = static_cast<int>(made.size());
             }

@@ -50,7 +50,8 @@ struct FloodRender
 {
     za::Vector<za::UniquePtr<FloodModel>>   models;
     za::Vector<za::UniquePtr<CascadeModel>> cascades;
-    za::Vector<za::UniquePtr<CascadeModel>> flows; // (fluidflow) a flow's sheet each (`cascade`: its index)
+    za::Vector<za::UniquePtr<CascadeModel>> flows;         // (fluidflow) a flow's sheet each (`cascade`: its index)
+    bool                                    noRoom{false}; // (makeModels) a model left out: no slot was free
     za::Vector<unsigned>                    flatLight;
     texture_t                               fallbackTex[3]{};
 };
@@ -118,33 +119,52 @@ mem::Device<FloodRender> floodRender;
     }
     return &tx;
 }
+
+// A model's runtime brush slot given back, its geometry dropped.
+template <typename T>
+void freeSlot(T& m)
+{
+    if (m.slot >= 0 && m.epoch == brushes::slotEpoch())
+    {
+        R_RuntimeBrushUpload(m.slot, nullptr, 0, nullptr, 0, nullptr, 0);
+        brushes::freeRenderSlot(m.slot);
+    }
+    m.slot = -1;
+}
+
+// The models of `list` that `ended` says have ended dropped in place and their slots given back, the others as they are.
+template <typename T, typename F>
+void dropEnded(Scene& state, za::Vector<za::UniquePtr<T>>& list, const F& ended)
+{
+    for (za::SizeT i = 0; i < list.size();)
+    {
+        if (!ended(*list[i]))
+        {
+            ++i;
+            continue;
+        }
+        freeSlot(*list[i]);
+        list.erase(list.begin() + i);
+        --state.modelCount;
+        state.modelsStale |= floodRender.noRoom; // (a model was left out for want of a slot: made now)
+    }
+}
+
 void dropModels()
 {
     for (const za::UniquePtr<FloodModel>& m : floodRender.models)
     {
-        if (m->slot >= 0 && m->epoch == brushes::slotEpoch())
-        {
-            R_RuntimeBrushUpload(m->slot, nullptr, 0, nullptr, 0, nullptr, 0);
-            brushes::freeRenderSlot(m->slot);
-        }
+        freeSlot(*m);
     }
     floodRender.models.clear();
     for (const za::UniquePtr<CascadeModel>& cm : floodRender.cascades)
     {
-        if (cm->slot >= 0 && cm->epoch == brushes::slotEpoch())
-        {
-            R_RuntimeBrushUpload(cm->slot, nullptr, 0, nullptr, 0, nullptr, 0);
-            brushes::freeRenderSlot(cm->slot);
-        }
+        freeSlot(*cm);
     }
     floodRender.cascades.clear();
     for (const za::UniquePtr<CascadeModel>& cm : floodRender.flows)
     {
-        if (cm->slot >= 0 && cm->epoch == brushes::slotEpoch())
-        {
-            R_RuntimeBrushUpload(cm->slot, nullptr, 0, nullptr, 0, nullptr, 0);
-            brushes::freeRenderSlot(cm->slot);
-        }
+        freeSlot(*cm);
     }
     floodRender.flows.clear();
 }
@@ -732,6 +752,7 @@ void makeModels(Scene& state, bool hasWorld)
     state.releaseModels = dropModels;
     state.modelCount    = 0;
     state.modelsStale   = false;
+    floodRender.noRoom  = false;
     za::Vector<za::Vector<const Surface*>> groups;
     za::Vector<int>                        groupRise;
     za::Vector<int>                        verts, indexes;
@@ -766,6 +787,7 @@ void makeModels(Scene& state, bool hasWorld)
         const int     slot = brushes::takeRenderSlot();
         if (slot < 0)
         {
+            floodRender.noRoom = true;
             break; // (the map's runtime brush room taken: the rest not drawn)
         }
         za::UniquePtr<FloodModel> fm = za::makeUnique<FloodModel>();
@@ -789,6 +811,7 @@ void makeModels(Scene& state, bool hasWorld)
         const int slot = brushes::takeRenderSlot();
         if (slot < 0)
         {
+            floodRender.noRoom = true;
             break;
         }
         za::UniquePtr<FloodModel> fm = za::makeUnique<FloodModel>();
@@ -821,6 +844,7 @@ void makeModels(Scene& state, bool hasWorld)
         const int slot = brushes::takeRenderSlot();
         if (slot < 0)
         {
+            floodRender.noRoom = true;
             break;
         }
         za::UniquePtr<CascadeModel> cm = za::makeUnique<CascadeModel>();
@@ -842,6 +866,7 @@ void makeModels(Scene& state, bool hasWorld)
         const int slot = brushes::takeRenderSlot();
         if (slot < 0)
         {
+            floodRender.noRoom = true;
             break;
         }
         za::UniquePtr<CascadeModel> cm = za::makeUnique<CascadeModel>();
@@ -951,14 +976,35 @@ void addToScene(bool hasWorld, double clientTime)
     {
         return;
     }
-    bool stale = state.modelsStale;
-    // (fluidflow) once every flow has ended, their sheets' slots given back (nothing of them left)
-    bool flowsOn = false;
-    for (const Flow& f : state.flows)
+    if (!state.modelsStale)
     {
-        flowsOn |= now < f.until;
+        // (reviewrest) each flow, waterfall and drain sheet that has ended gives its slot back then, the others drawn on
+        // (before, the flows held theirs until all had ended, then every model was made again; the rest until the next blast)
+        dropEnded(state,
+                  floodRender.flows,
+                  [&](const CascadeModel& m)
+        {
+            const za::SizeT i = static_cast<za::SizeT>(m.cascade);
+            return i < state.flows.size() && now >= state.flows[i].until;
+        });
+        dropEnded(state,
+                  floodRender.cascades,
+                  [&](const CascadeModel& m)
+        {
+            const za::SizeT i = static_cast<za::SizeT>(m.cascade);
+            return i < state.cascades.size() && !state.cascades[i].persistent &&
+                   now >= state.cascades[i].t0 + state.cascades[i].duration;
+        });
+        dropEnded(state,
+                  floodRender.models,
+                  [&](const FloodModel& m)
+        {
+            const za::SizeT i = static_cast<za::SizeT>(m.drain);
+            return m.drain >= 0 && i < state.drainSheets.size() &&
+                   now >= state.drainSheets[i].t0 + state.drainSheets[i].duration;
+        });
     }
-    stale |= !floodRender.flows.empty() && !flowsOn;
+    bool stale = state.modelsStale;
     for (const za::UniquePtr<CascadeModel>& cm : floodRender.flows)
     {
         stale |= cm->epoch != brushes::slotEpoch();

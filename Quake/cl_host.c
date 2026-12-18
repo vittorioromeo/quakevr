@@ -43,6 +43,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "glquake.h"
 #include "vr/vr_api_client.h"
 #include "vr/vr_api_config.h"
+#include "vr/vr_map_authority.h" // QVR: VR_HostsWorld
 
 #include "vr/iw/host_clearseats.c"
 
@@ -120,6 +121,14 @@ static void EndGame (qboolean error)
 	}
 }
 
+// QVR: a save loaded (Host_Loadgame_f): as CL_Disconnect, the crouch toggle kept
+static void LoadDisconnect (void)
+{
+	VR_CrouchLoading (1);
+	CL_Disconnect ();
+	VR_CrouchLoading (0);
+}
+
 // Scoped by the command dispatcher, including server-sent reconnect on a secondary connection.
 static clientseat_t *CommandClient (void)
 {
@@ -142,6 +151,8 @@ static void Host_Reconnect_f (void)
 
 	if (!CL_SeatHeadless ()) // QVR: (the loading plaque is seat 0's screen)
 		SCR_BeginLoadingPlaque ();
+	if (demo->signon == SIGNONS && !VR_HostsWorld ()) // QVR: (in his game: not the first join, Host_Connect_f)
+		VR_OnRemoteLevelChange ();
 	CL_ClearSignons ();		// need new connection messages
 }
 
@@ -507,6 +518,7 @@ const host_local_t cl_host = {
 	.saveEquipment = VR_SaveFlashlightState,
 	.stopLoop = StopLoop,
 	.disconnect = CL_Disconnect,
+	.loadDisconnect = LoadDisconnect,
 	.activate = Activate,
 	.loadCount = VR_LoadCount,
 	.beginLoading = SCR_BeginLoadingPlaque,
