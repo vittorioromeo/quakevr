@@ -14086,18 +14086,21 @@ The lampverdicts worker met it: Arcane Dimensions maps loaded one after another 
 - **Now**: 37 steps (33 AD loads, a save loaded, a restart): no error, 1527 to 3324 slots after a map, 19764 reused; five
   big maps played twice round hold the very same slots and textures both times. `vr_model_slots` prints the counts
   (`keep <n>`: a test's).
-- **Map load time: worse where slots are emptied (OPEN)**. LTO, alone, interleaved, medians of 4 (c7f58f7b9c / this):
+- **Map load time: worse where slots are emptied (accepted 2026-12-18)**. LTO, alone, interleaved, medians of 4 (c7f58f7b9c / this):
   loads that empty nothing are the same (e1m1 1318/1324 ms, again 255/255, e1m2 515/486, ad_crucial 1297/1302,
   ad_grendel 1449/1440, ad_magna 2014/2025); those that do take 43 to 231 ms longer: ad_swampy 1996/2144, ad_azad
   1849/2006, ad_crucial again 1010/1053, ad_grendel again 1118/1349, ad_tfuma 1600/1711. The session's 11 loads: 14.4 /
   15.1 s, +4.7%. (The first version dropped the oldest maps' monsters along with the rubble: ad_swampy +18%.) By the
-  stages, what is left is the rigs, anchors and occlusion made again: `ModelSlots` empties those caches whole. Next
-  step: slots of brush models, sprites and rubble reused by their own kind only, so that emptying just those needs no
+  stages, what is left is the rigs, anchors and occlusion made again: `ModelSlots` empties those caches whole. If it
+  ever matters: slots of brush models, sprites and rubble reused by their own kind only, so that emptying just those needs no
   cache emptied; every holder of a brush model's or sprite's pointer has to be checked for it first.
 - **Other tables that grow** (reported, not changed). Textures (`MAX_GLTEXTURES` 16384, also a Sys_Error): grew with the
   same models' skins, 8271 after seven maps; now 7472 at most over 37. Sounds (`MAX_SFX` 4096): a slot is freed only at
   a game switch; 582 to 740 an AD map, mostly the same names; read from the code, as headless runs have no sound.
-- **Still a limit**: one map that brings over 2048 models of its own (ad_crucial, loaded first, has 1527).
+- **Still a limit**: one map that brings over 2048 models of its own (ad_crucial, loaded first, has 1527) can fill the
+  table. It now ends in the console (`Host_Error`: "This map needs more models than the game can hold: all 4096 slots
+  are in use, none is left for <model>...") instead of closing the game, in the server's part of a load or the
+  client's, and other maps still load. `vr_model_slots limit <n>` (a test's) makes the table smaller to reach it.
 - **Tests**: `modelslots_test.py` (new; `--quick`: id1 only, every change made to empty all it can) 12/0.
   vr_resets 12/0, saveload_test 30/0, changelevel_signon_test 10/0, campaign_supplies_test passed; run_baseline --targeted 138 cases, 135 passed. agrunt_1 fails on and off in that batch, on c7f58f7b9c too (2 of 3 batches), and passes alone on both.
   Failing the same on c7f58f7b9c: mapflameburn's detach and agrunt_86's "reaction, Hard" (the same line, 2 of 2 on
