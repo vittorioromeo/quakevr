@@ -30,6 +30,11 @@ namespace qvr::ladders
 
 constexpr const char* className = "vr_ladder";
 constexpr int         groupBase = 1 << 20; // a ladder's brushes' group: this + its entity's number
+// Whether a brush of this group is a ladder's (a rail, a rung, a bracket).
+[[nodiscard]] constexpr bool isLadderPiece(int group)
+{
+    return group > groupBase && group < 2 * groupBase;
+}
 
 struct Params
 {

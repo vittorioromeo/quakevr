@@ -11,11 +11,11 @@
 // promoted world brushes' sections at that height less the world pieces' (the crater's exact outline), both ways up,
 // as brush models in runtime brush slots (vr_brushes.cpp), drawn by the brush models' liquid pass. A new flood rises
 // from its lowest cell to the surface over riseSeconds (its contents with it), the server splashing at the breach with
-// the water's sloshing sounds while it rises; a saved game's comes back settled. A flood never drains: a later carve
-// only adds to it (the space it opens connected below the surface fills too). A flood whose carved space meets the
-// map's own air below the surface (a wall blasted through into a lower room) fills only to that lip, the lowest such
-// opening's bottom: the liquid spills over it (falling splashes and sloshes there for a few seconds) and nothing past
-// it fills. Worked out on the job pool from lists taken on the main thread when the carved world changed (the boxes,
+// the water's sloshing sounds while it rises; a saved game's comes back settled. A flood whose carved space meets the
+// map's own air below the surface (a wall blasted through into a lower room) runs out there: a finite pool's water goes
+// down to that lip, the lowest such opening's bottom, and the rest of it lies in the lower room; an endless one's (an
+// ocean) fills the room up to its own level. The liquid spills over the lip (splashes and sloshes for a few seconds).
+// Worked out on the job pool from lists taken on the main thread when the carved world changed (the boxes,
 // the promoted brushes' faces, the world pieces), applied a frame or more later (the rise hides it; a loaded game's at
 // once): the same lists, the same floods, on the server and every replica. Without a liquid in a promoted box nothing
 // is done (a box's liquid test, the map's BSP walked over it). (geomodwater3) A liquid roofed where it is met (a floor
@@ -118,7 +118,7 @@ struct Stats
     double  gatherMs = 0.0; // ... of it, its lists taken (the rest: applied)
     double  jobMs    = 0.0; // ... on the job pool (the cells, their lips, the surfaces)
     int     spills   = 0;   // floods held at a lip (their crater open to the map's own air below the surface)
-    double  lip      = 0.0; // the last of them's level (its lip's height)
+    double  lip      = 0.0; // the last of them's: where its pool stands now beside the breach (emptied there: its lip)
     za::U32 hash     = 0;   // the flooded cells, their liquid and height (the same on every machine)
     // (fluidreact) Where water or slime met lava: the obsidian boxes made (runtime brushes), the reactions (workings
     // out that made some), their steam bursts and particles (the most in one server frame), and the splashes sent.

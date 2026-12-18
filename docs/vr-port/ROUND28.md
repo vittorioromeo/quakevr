@@ -14860,3 +14860,46 @@ blow registers. Case 9's "pulled out: back in the hand" still fails now and then
 - **Left, each with its own cause, none looked into**: lightcheck (it finds no vertex to compare: "compared=0"), lipcheck
   (the finite pool settles at -296.0, the test wants a flood held at the lip), and mp_geomodflood's host with one cell fewer
   than its clients (22049 against 22050 at the first crater, the same both before and after the second fix).
+
+## floodsync: a client's floods are the host's again (branch agent/floodsync, 2026-12-18)
+
+"drypockets" left mp_geomodflood's host one flooded cell short of its clients. The carves, their order and the float
+compares are the same on both sides: three things only one side had were not.
+
+- **The one cell: a ladder.** (67 -15 -15), in vrtesthall's pool, 300 units from any crater, dry on the host alone. The
+  floods stop at every solid runtime brush, and a ladder's rails, rungs and brackets are such brushes, made by the server
+  only: a bracket 2 units thick lies over that 8 unit cell's middle. Ladder pieces stop no liquid now
+  (`ladders::isLadderPiece`, `stopsLiquid`): the host floods that cell too.
+- **A whole pool: obsidian.** Where water meets lava the server sets obsidian (world pieces), but outside a
+  `geomodnet::Recorder`: no remote client was told, and as world pieces they are not sent as entities to one that replays
+  the carves. On start's wall between the two rooms the client had no plug (not seen, not solid to his prediction) and his
+  water ran out through the hole: 25,612 flooded cells against the host's 11. Recorded now, sent as they are
+  (`Recorder::pieces`); a late joiner gets them with the history.
+- **A whole pool, by timing.** With the plug sent, the second blast still left the client's old flood. Floods are worked
+  out on the job pool; the check that skips a needless working out compares a hash of the brushes near the floods, taken
+  when a job is applied, not when it read the world. Brushes that came in between were in the hash and not in the flood,
+  and it was never worked out again. Now it is, once, if a brush changed during the job (`brushesMoved`). From the code a
+  host could meet it too (a brush placed during a job); seen on a client only.
+- **Order and late joiners**: a late joiner, who gets everything at once, has the host's floods in both tests. Craters in
+  another order cannot happen online (the records are replayed in the host's order).
+- **Not changed**: a Toolgun brush. Remote clients neither see nor collide with standalone runtime brushes (TOOLGUN.md, a
+  known limit), so a wall built in a flood's way holds the water on the host only. Not tested.
+
+**geomodwater_test's two failures:**
+
+- **lightcheck: the test, and a fault in the game behind it.** It looked for the map's pool at the flood's height; a finite
+  pool that filled a crater stands lower, so nothing was compared. It goes by the pool's height in the map now. That showed
+  a straight step of light along the old rim: a lowered pool's surface is a flood's, and it kept the shadow of the wall
+  that is gone (the compiled rims were worked out for undrained faces only). It is lit as the pool's own face now, its
+  shadow dropped where the wall went. The largest step between two faces in the hall: 31 of 255 before, 0.8 now.
+- **lipcheck: a wrong number from the game.** The pool does run down (e1m1: 26,553 cells, all but 3,390 of them into the
+  lower room), but a spill's level was the map's (-296). It is where the pool stands beside the breach now, or the lip's
+  height if it emptied there (-392 here). The check also samples down to 40 under that lip: nothing over it is wet,
+  but in this crater no open point lies under it either, so "almost all under the lip filled" proves nothing there.
+
+**Tests**: new `mp_geomodobsidian` (start's wall, then its plug, then a late joiner): 4 of its checks failed with no
+obsidian sent, 1 with the stale flood, 16/0 now. mp_geomodflood: every flood the host's (its 2 to 4 failures left are the
+0.5 ms main thread check, as geomodwater_test's). mp_geomodwater 10/0, mp_geomodjoin 21/0, mp_telecarve 14/0,
+fluidflow 2/0, fluidprop 8/0, telecarve 9/0, geomodsave 37/0, vrdestruct 54/0, geomodx 26/0. mp_geomod: once stopped at
+its own step "B never put at" (the carved worlds already checked equal), 40/0 the next run.
+`vr_geomod_water cells` lists the flooded cells; the online tests print the first cells that differ.
