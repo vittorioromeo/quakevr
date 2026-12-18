@@ -705,6 +705,8 @@ struct DrawnTurn
     double    time{0.0};
     glm::vec3 turn{0.f}, off{0.f};
     glm::vec3 at{0.f}, fw{1.f, 0.f, 0.f}, up{0.f, 0.f, 1.f}; // where it was drawn (world): hitreact::drawnWeapon
+    double    wasTime{-1.0}; // ... and the drawing before that (hitreact::drawnWeaponVel)
+    glm::vec3 wasAt{0.f}, wasFw{1.f, 0.f, 0.f}, wasUp{0.f, 0.f, 1.f};
 };
 za::Vector<DrawnTurn> drawnTurns;
 constexpr za::SizeT   maxDrawnTurns = 64;
@@ -737,7 +739,12 @@ void noteDrawnTurn(int num, const entity_t& p, const glm::vec3& at, const glm::v
     {
         if (o.num == num)
         {
-            o = d;
+            const bool again = d.time == o.time; // (placed twice for one drawing: the one before stays)
+            d.wasTime        = again ? o.wasTime : o.time;
+            d.wasAt          = again ? o.wasAt : o.at;
+            d.wasFw          = again ? o.wasFw : o.fw;
+            d.wasUp          = again ? o.wasUp : o.up;
+            o                = d;
             return;
         }
     }
@@ -1264,18 +1271,32 @@ bool ragdollWeaponStepImpl(int num, const qmodel_t* src, const qmodel_t* weapon,
     return true;
 }
 
-bool drawnWeaponTurnImpl(int prop, glm::vec3& turn, glm::vec3& off)
+namespace
 {
+// Weapon `prop`'s drawn place, placed within the last `fresh` seconds; null if not.
+[[nodiscard]] const DrawnTurn* drawnTurnOf(int prop, double fresh)
+{
+    const double now = cl.time;
     for (const DrawnTurn& d : drawnTurns)
     {
-        if (d.num == prop && cl.time - d.time <= 0.15 && cl.time >= d.time)
+        if (d.num == prop && now - d.time <= fresh && now >= d.time)
         {
-            turn = d.turn;
-            off  = d.off;
-            return true;
+            return &d;
         }
     }
-    return false;
+    return nullptr;
+}
+} // namespace
+
+bool drawnWeaponTurnImpl(int prop, glm::vec3& turn, glm::vec3& off)
+{
+    const DrawnTurn* const d = drawnTurnOf(prop, 0.15);
+    if (d)
+    {
+        turn = d->turn;
+        off  = d->off;
+    }
+    return d != nullptr;
 }
 
 bool drawnWeaponImpl(int prop, glm::vec3& at, glm::vec3& fw, glm::vec3& up)
@@ -1299,6 +1320,21 @@ bool drawnWeaponImpl(int prop, glm::vec3& at, glm::vec3& fw, glm::vec3& up)
         }
     }
     return false;
+}
+
+bool drawnWeaponVelImpl(int prop, const glm::vec3& point, glm::vec3& vel)
+{
+    const DrawnTurn* const d  = drawnTurnOf(prop, drawnFresh);
+    const double           dt = d && d->wasTime >= 0.0 ? d->time - d->wasTime : 0.0;
+    if (dt <= 0.0 || dt > drawnFresh)
+    {
+        return false;
+    }
+    const glm::vec3 off = point - d->at;
+    const glm::vec3 was = d->wasAt + d->wasFw * glm::dot(off, d->fw) + d->wasUp * glm::dot(off, d->up) +
+                          glm::cross(d->wasUp, d->wasFw) * glm::dot(off, glm::cross(d->up, d->fw));
+    vel                 = (point - was) / static_cast<float>(dt);
+    return true;
 }
 
 bool drawnArmImpl(int ent, int side, glm::vec3& shoulder, glm::vec3& elbow, glm::vec3& hand)

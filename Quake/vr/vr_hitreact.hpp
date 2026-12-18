@@ -71,6 +71,10 @@ void pauseCost(bool paused);
 // drawn hand: ragdollProps). The one "where is this monster's weapon now" (QC weapondrawnpose(p, 0, 30 / 31 / 32): the
 // disarm volumes, VR_AG_WeaponLine; a ragdoll's weapon placed there, VR_AG_RagProp). False: not drawn lately.
 bool drawnWeapon(int prop, glm::vec3& at, glm::vec3& fw, glm::vec3& up);
+// ... and how fast its point now at `point` (world) goes as drawn (units a second of the game's time: between its last
+// two drawn places). The server's own weapon goes another way while its holder gets up (its arms blend out of the
+// ragdoll), and stands still between its holder's steps, then goes the whole step in one frame.
+bool drawnWeaponVel(int prop, const glm::vec3& point, glm::vec3& vel);
 
 // Ragdoll `num` (its model `src`, the armed rig's; `scale` its size)'s weapon model `weapon` in its hand `side` (0 its main
 // weapon's) placed as ragdollProps draws it (the hand's vertices fitted, its grip offsets) on the latest physics step's

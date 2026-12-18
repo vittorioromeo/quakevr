@@ -219,6 +219,7 @@ void  embedArmPastFromOfImpl(int seatIndex, int hand, glm::vec3& seen, glm::vec3
 namespace hitreact
 {
 bool drawnWeaponImpl(int prop, glm::vec3& at, glm::vec3& fw, glm::vec3& up);
+bool drawnWeaponVelImpl(int prop, const glm::vec3& point, glm::vec3& vel);
 bool drawnWeaponTurnImpl(int prop, glm::vec3& turn, glm::vec3& off);
 bool drawnArmImpl(int ent, int side, glm::vec3& shoulder, glm::vec3& elbow, glm::vec3& hand);
 bool drawnHeadImpl(int ent, glm::vec3& head);
@@ -380,6 +381,7 @@ void attachAll()
     h.avatarEmbedArmPastCmOf     = avatar::embedArmPastCmOfImpl;
     h.avatarEmbedArmPastFromOf   = avatar::embedArmPastFromOfImpl;
     h.hitreactDrawnWeapon        = hitreact::drawnWeaponImpl;
+    h.hitreactDrawnWeaponVel     = hitreact::drawnWeaponVelImpl;
     h.hitreactDrawnWeaponTurn    = hitreact::drawnWeaponTurnImpl;
     h.hitreactDrawnArm           = hitreact::drawnArmImpl;
     h.hitreactDrawnHead          = hitreact::drawnHeadImpl;

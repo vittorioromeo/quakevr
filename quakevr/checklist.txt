@@ -124,6 +124,7 @@ Flat-screen: with Weapons and Keys on "Touch takes them", walk into a map's weap
 Flat-screen or VR: relighting a map (Graphics > Relighting > Relight This Map) is about twice as fast, with the same light; the bar moves evenly to its end. {tags:vr,flatscreen} {test:vrarena_calm}
 Flat-screen or VR: maps you relit before the update keep their light: Relight These Maps skips them instead of doing them again. {tags:vr,flatscreen,installer} {test:vrarena_calm}
 Flat-screen or VR: Kill a grunt that carried a gun, then keep shooting or cutting one leg of the body: that leg takes the damage and comes off. Before, hits on a leg could go to the whole body instead, when the gun he no longer held lay there unseen. {tags:enemies,weapons} {test:run_armoredfoes}
+VR: Knock an armed grunt down, wait until it gets up, and as its gun comes up go along with it with your empty hand and close your grip on it: you take hold of it and can pull it away; the grip no longer does nothing. {tags:vr,enemies,weapons} {test:agrunt_tug}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}

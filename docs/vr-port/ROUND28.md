@@ -15254,3 +15254,30 @@ only: nothing was pushed or uploaded. **The branch must not ship before the two 
 - **A player who has qvr1** keeps it: the game takes the `light.exe` it finds, the page offers the download only when there is
   none, and nothing speaks of a newer one. Same light, slower. The installer's update brings qvr2 with the package (its
   first-start relight then skips every map relit before); `vr_relight_get_tool force` replaces a downloaded one.
+
+## fr_getup: the grip on a weapon whose holder is getting up (branch agent/fr_getup, 2026-12-18)
+
+agrunt_74's "nothing after 0.31 s" on a foe just stood up. Every such press was refused by one rule, "too fast to take
+hold" (`vr_agrunt_grab_speed`, 1.25 m/s); there is no gap between the ragdoll and the armed state, both grab paths answer.
+
+**The game's fault.** The rule takes the lesser of the hand's speed against you and against the weapon, but the weapon
+was the server's, not the one you see. For the 0.2 s after a get-up (`vr_ragdoll_active_getup_blend`) the body drawn is
+blended out of the ragdoll and the weapon in its hand comes up at 3 to 5 m/s another way than the server's goes. The
+server's also goes a whole step of its holder's in one frame (18 m/s). So a hand going along with the gun it saw, within
+1 m/s of it, read 1.9 to 4.4 m/s.
+- `VR_AG_GrabSpeed` (vr_armedgrunt.cpp) now asks the drawn weapon's speed at the hand too (`hitreact::drawnWeaponVel`:
+  between its last two drawn places). The server's still counts, so no press that took hold before is refused now; it is
+  all there is where the weapon isn't drawn (a dedicated server).
+- A hand that stays still was never refused, and a punch still is.
+- Test 74 checks it: a hand a frame behind the drawn weapon, every frame it comes up steadily over 2 m/s, must be slow
+  enough to take hold. Without the fix 277 of 292 such frames were too fast (seeds 1 to 4), with it none (1 m/s at most).
+
+**The test's fault.** Its hand rode the rising gun a frame or two behind, 1.5 to 3.5 m/s off what it saw as well. As in
+fr_grab's grab table it now stays where it is while the weapon flies (over 2 m/s against its holder), goes to it after,
+and closes once it has arrived (2 frames at 1 m/s or less against you). The 80% wanted is unchanged.
+
+agrunt_74 now: 75/79 alone, 21/21 batched (before: 78/86; 14/19 and 16/22 batched). "took its body" (the fist
+took the foe, not its gun) still counts as a miss.
+
+**Seen, not fixed:** as that 0.2 s blend ends the drawn weapon jumps 20 to 45 cm in one frame, from the get-up frame's
+hands to its ready pose. A press in just that frame closes on air.
