@@ -1,0 +1,12 @@
+# oneuse_spent: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The one-use weapons' spent tell
+# (ROUND28 "oneusecues"): the burst rifle with one burst left in the main hand, a chainsaw nearly out of fuel in the off
+# hand (impulse 214 and 227: the test impulses), Misc/quakevr/oneusecues_test.sh's checks by hand.
+title One-use weapons: the same spark tell when each runs dry; a dry chainsaw's cord hangs out
+map vrfiringrange
+god
+notarget
+give "Burst Rifle" main
+give "Chainsaw" off
+cmd impulse 214
+cmd impulse 227
+hint Fire the burst rifle once: emptied, it crackles with arcs and smokes. Pull its trigger again: the same tell. Start the chainsaw (its cord) and run its chain till it stalls: the same tell, and its cord's handle drops out and hangs at the cord's full length. Grab it and pull: nothing starts, the tell plays again. Drop the rifle while it crackles: the arcs on the floor.

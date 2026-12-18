@@ -55,6 +55,7 @@ SUITE = [
     ("pickup_mag", "pickup_mag_test.sh", [], 1200, False),
     ("slider_step", "slider_step_test.sh", [], 1200, False),
     ("spentshake", "spentshake_test.sh", [], 1200, False),
+    ("oneusecues", "oneusecues_test.sh", [], 1200, False),
     ("stats_levelchange", "stats_levelchange_test.sh", [], 1200, False),
     ("swim_sound", "swim/swim_sound_test.sh", [], 1200, False),
     ("weapon_catch", "weapon_catch_test.sh", [], 1200, False),

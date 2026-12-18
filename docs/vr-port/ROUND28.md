@@ -13283,6 +13283,48 @@ the clipping's, not the stealth code's.
   menu's red text plainly in both side panels after the respawn (review/visorghost/before_after.png, top; after:
   bottom). His screenshot: review/visorghost/visor_console_ghost.webp.
 
+## oneusecues: one spent tell for every one-use weapon; a dry chainsaw's cord hangs out; the burst rifle without its magazine (branch agent/oneusecues, 2026-12-17)
+
+- **His words**: the burst rifle's sparks when it runs dry were meant as a tell but nothing else had one ("reuse the same
+  electrical effect consistently for each one-use gun that runs out of ammo/fuel, including the chainsaw and drill");
+  the chainsaw's and drill's ripcord should stay fully out, "grabbed but not pulled"; the burst rifle's magazine is
+  misleading on a gun that is never reloaded.
+- **The tell** (Quake/game/vr_enemyguns.cpp `VR_OneUse_Spent`, the one function; `VR_OneUse_SpentIn(self, hand, dry)` for
+  a weapon in a hand; `VR_EnemyGun_Spent` kept as its table entry): the burst rifle's cue, unchanged in look and sound
+  (misc/power.wav's crackle; lightning's lasting arcs over the gun, `watershock` QVR_SHOCK_GUN in a hand with its shake
+  and buzz, a struck corpse's `bodyshockdeath` lying; the battery smoke), run by `VR_EnemyGun_SpentThink` on the
+  weapon's instance so it follows the weapon from hand to floor. Played for every one-use weapon (VR_Weapon_Spent's
+  list): the burst rifle, the enforcer's rifle and AD's soldiers' guns the moment the last round goes (as before) and on
+  each dry trigger pull (`VR_EnemyGun_Attack`'s empty click); the flare gun when its second flare goes and on each dry
+  click; the chainsaw and the drill when they stall out of fuel in the hand, on each dry trigger click, on each dry cord
+  pull (the server's "cord pulled: no fuel"), and when a dropped running one burns its last fuel lying (`VR_Saw_PropSettle`,
+  the tell on the floor). A dry pull doesn't replay it while the last one still crackles (vr_enemygun_spent_crackle).
+  Its settings are still the Enemy Weapons' Spent ones (vr_enemygun_spent_smoke, _crackle, _volume, _shake, _haptics).
+- **The dry cord** (Quake/vr/vr_chainsaw.cpp `Hang`, `hangStep`): a chainsaw or drill drawn out of fuel and not running
+  has its handle out of its seat (the model drawn in its pulled frame, the handle on its own) hanging on the cord pulled
+  all the way out (the seat's distance from the cord's hole plus vr_chainsaw_pull_distance: about 33 cm on the chainsaw,
+  37 on the drill), a damped pendulum (gravity, `hangDamping`) the saw's motion swings, never farther than the cord's
+  length; it falls out of its seat when the saw runs dry. A fist takes it where it hangs (`grip`, within `reach`);
+  held, the fist past the cord's length by `dryTug` (5 cm) is a dry pull (the pull bit sent; the server plays the weak
+  pull's sound and the tell; nothing starts), again once back within `dryRearm`; past `dryLetGo` (20 cm) the handle
+  slips out at the cord's end and hangs from there; let go, it hangs from where it was. Fuelled again (an armed
+  humanoid's reserve tank) it flies back into its seat as a let-go cord does. `vr_chainsaw_cord_info` prints the dry
+  cord ("hangs on the main hand's chainsaw, 32.7 cm from the hole, its length 32.7 cm"); `vr_chainsaw_fit` gives the
+  off hand's way to where it hangs.
+- **The burst rifle** (Misc/quakevr/models_src/burstrifle/burstrifle_nomag.py, run on the source .blend, then
+  blend_export.py): the magazine (the box under the receiver ahead of the grip, 42 faces) taken out; a solid block of
+  the receiver in its place (x 5.0..10.4, z 0.70..3.44 under the receiver's bottom at 3.09, as wide as the receiver,
+  4.41; bottom edges bevelled 0.35), skinned with the receiver's plainest steel (its front face's texels). The trigger
+  guard's front post rises into it. Its left side (y +2.20) is flat over x 5.0..10.4, z 1.05..3.09: room for the one-use
+  ammo screen (worker oneusescreen). Anchors and hotspots unmoved (export: all ok); 794 triangles (20 new).
+- **Test** `Misc/quakevr/oneusecues_test.sh <agent> [burst|enforcer|ad|flare|saw|drill|lying]` (27 checks, in the
+  release suite): each weapon emptied and dry-pulled (the "spent gun:" lines of vr_debug_shots: emptied, dry pull, arcs
+  in the hand, lying, the arcs' count); the chainsaw's cord hanging at its length straight down, taken by the off hand
+  where vr_chainsaw_fit puts it, tugged (a dry pull: the server's no-fuel pull, the tell, not started), pulled away
+  (let go, hangs again); the drill's; a dropped running chainsaw burning out lying. Scene `oneuse_spent`. Review:
+  review/oneusecues/burstrifle.png (before/after renders, in the hand), drycord.png (fuelled against dry),
+  sparks.png (the tell over 0.65 s).
+
 ## deadmenu: the menu flickering out while dead in lava, verified fixed by visorghost (branch agent/deadmenu, 2026-12-17)
 - **His report:** load beforedeath, fall in the lava, open the menu: an orange flicker, the menu there and gone.
 - **Cause** (found here; fixed by visorghost, `vr_visor.cpp` draw): flat only. Dead, every visor panel is faded out; on a
