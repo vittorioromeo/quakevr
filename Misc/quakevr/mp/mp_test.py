@@ -929,7 +929,7 @@ def version(s):
 
 def campfollow(s):
     """(mpcampaign) A joining client plays the server's campaign (QVR_SVC_CAMPAIGN, before each svc_serverinfo), and its
-    own comes back once it left. A dedicated coop server, A a fresh game (Dissolution's campaign, rogue: the -game
+    own comes back once it left. A coop host (H), A a fresh game (Dissolution's campaign, rogue: the -game
     list's last, as a player who last chose it):
     1. the server on Quake's start: A joins it (in place: Quake's start.bsp, not rogue's "Model *43 not found"), his
        Load Autosave list this campaign's (the server's coop saves listed); after leaving, rogue again;
@@ -937,13 +937,15 @@ def campfollow(s):
     3. the server on Quoth's start (a campaign with folders of its own): A leaves, switches and joins again; after
        leaving, Quake's again (his own);
     4. C, whose game lacks Quoth (vr_mp_test_campaign_missing quoth), is refused, told what is missing; no Host_Error."""
-    srv = s.server(dedicated=True)
+    srv = s.server(dedicated=False, flat=True, name="server")  # (a dedicated server has no vr_campaign_select)
     srv.start()
 
     def serve(cmd, label):
         since = srv.mark()
-        srv.cmd("coop 1; deathmatch 0; skill 1; %s; vr_mp_status" % cmd)
-        srv.wait(r"mp_server: map=start", 180, since, label)
+        srv.cmd("disconnect; maxplayers 4; listen 1; coop 1; deathmatch 0; skill 1; %s; vr_mp_status" % cmd)
+        _, line = srv.wait(r'mp_server: map=start|Unknown command "vr_campaign|contain(?:ing)? .vr_campaign',180, since, label)
+        if "mp_server: map=start" not in line:
+            raise StepFailed("%s: the server has no %s (%s)" % (label, cmd.split()[0], line.strip()))
 
     def campaign_of(g):
         since = g.mark()

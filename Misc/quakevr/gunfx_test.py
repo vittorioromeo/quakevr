@@ -70,6 +70,8 @@ def check(ok, what):
 
 
 def run(kit, agent, script, quit_on, timeout, filt="^gunfx|^agtest: (every|test)", extra=()):
+    if "sv_random_seed" not in script:  # (the enemies' fights: the same every run)
+        script = "sv_random_seed 1;" + script
     cmd = [BASH, kit + "/run.sh", agent] + list(extra) + ["-Script", script + ";toggleconsole;quit", "-Filter", filt,
            "-QuitOn", quit_on, "-Timeout", str(timeout)]
     r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")

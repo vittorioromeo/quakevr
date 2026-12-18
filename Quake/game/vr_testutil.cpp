@@ -20,6 +20,8 @@
 #include "gview/vr_testutil.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "cvar.h"
+#include "host.h"
 
 #ifdef QVR_TESTS
 
@@ -188,6 +190,12 @@ void VR_Test_Verdict ()
 	{
 		bi::localcmd (bi::sprintf (qstr::echo_s_nl, line));
 		// };
+		return;
+	}
+	// (a quiet test's verdict shows without developer prints too: a run's end is always seen)
+	if (!((int)G->vr_test_flags & (int)G->TRUE_) && !developer.value)
+	{
+		bi::bprint (bi::strcat (Str (line), qstr::nl));
 		return;
 	}
 	// else VR_Test_Print(strcat(line, "\n"));
