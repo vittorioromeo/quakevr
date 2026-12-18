@@ -1249,6 +1249,7 @@ void solve(Job& j)
         za::U64    key = 0;
         glm::ivec3 c{0};
         int        source = 0;
+        za::U64    beside = 0; // (drypockets) a sliver's or a lid's: the liquid's cell it was met at
     };
     za::Vector<Seed> seeds, lids; // (lids: carved cells on a liquid's top, its surface their floor: geomodwater3)
     za::Vector<Seed> slivers; // (geoflood: cells along a liquid under its surface, carved in part, their middle rock)
@@ -1358,13 +1359,14 @@ void solve(Job& j)
                                 ++j.over;
                                 if (!sliver && n == 5 && z * cell <= level + below)
                                 {
-                                    lids.pushBack(Seed{key, glm::ivec3{x, y, z}, src}); // (the liquid under it, its top)
+                                    // (the liquid under it, its top)
+                                    lids.pushBack(Seed{key, glm::ivec3{x, y, z}, src, keyOf(d.x, d.y, d.z)});
                                 }
                                 continue;
                             }
                             if (sliver)
                             {
-                                slivers.pushBack(Seed{key, glm::ivec3{x, y, z}, src});
+                                slivers.pushBack(Seed{key, glm::ivec3{x, y, z}, src, keyOf(d.x, d.y, d.z)});
                                 break;
                             }
                             tested[key] = 4;
@@ -2862,10 +2864,27 @@ void solve(Job& j)
             }
         }
     }
+    // (drypockets) The source of the liquid a seed was met at as it stands now: a finite pool that poured some of its
+    // water out has a lower level, a source of its own (-1: the pool's cell there has drained).
+    const auto sourceNow = [&](const Seed& s) -> int
+    {
+        if (j.promotedPool.find(s.beside) == j.promotedPool.end())
+        {
+            return s.source;
+        }
+        const auto it = j.cells.find(s.beside);
+        return it != j.cells.end() ? static_cast<int>(it->second.source) : -1;
+    };
     // (geoflood) The slivers along a liquid: flooded as it, unless a carved cell beside one is not (dry, or held lower
     // at a lip: the liquid stops at the breach there, its slivers with it).
     for (const Seed& s : slivers)
     {
+        // (drypockets) Its level now, not the map's: a pool a crater's worth lower left every sliver along it dry.
+        const int src = sourceNow(s);
+        if (src < 0 || j.sources[static_cast<za::SizeT>(src)].level <= s.c.z * cell)
+        {
+            continue;
+        }
         bool held = false;
         for (int n = 0; n < 6 && !held; ++n)
         {
@@ -2873,19 +2892,20 @@ void solve(Job& j)
             d[n >> 1] += (n & 1) ? -1 : 1;
             const za::U64 key = keyOf(d.x, d.y, d.z);
             const auto    it  = tested.find(key);
-            if (it == tested.end() || (it->second != 2 && it->second != 4) || middleOf(d).z >= j.sources[s.source].level)
+            if (it == tested.end() || (it->second != 2 && it->second != 4) ||
+                middleOf(d).z >= j.sources[static_cast<za::SizeT>(src)].level)
             {
                 continue;
             }
             const auto fc = j.cells.find(key);
-            held          = fc == j.cells.end() || fc->second.source != s.source;
+            held          = fc == j.cells.end() || fc->second.source != src;
         }
         if (held)
         {
             continue;
         }
         Cell fc;
-        fc.source      = static_cast<za::U16>(s.source);
+        fc.source      = static_cast<za::U16>(src);
         j.cells[s.key] = fc;
         j.lo           = glm::min(j.lo, glm::dvec3{s.c} * cell);
         j.hi           = glm::max(j.hi, (glm::dvec3{s.c} + 1.0) * cell);
@@ -2893,7 +2913,8 @@ void solve(Job& j)
     // (geomodwater3) The lids no flood took: the liquid's surface drawn in them, at its top (makeSurfaces).
     for (const Seed& s : lids)
     {
-        if (j.cells.find(s.key) != j.cells.end())
+        // (drypockets) none over a pool that went down: its own cells draw its surface, lower (a second sheet otherwise)
+        if (j.cells.find(s.key) != j.cells.end() || sourceNow(s) != s.source)
         {
             continue;
         }
@@ -3789,9 +3810,11 @@ namespace
     {
         hit = &own->second;
     }
-    else if (c == CONTENTS_SOLID)
+    else
     {
         // A neighbour's (the part of a cell at the crater's wall whose middle is in the rock): solid as compiled.
+        // (drypockets) Asked of an empty point as well: a carved one comes here as empty from VR_GeomodPointContents.
+        // For solid ones only, every crater's wall had dry pockets, up to half a cell deep, under the water.
         for (int n = 0; n < 6 && !hit; ++n)
         {
             glm::ivec3 d = ci;
@@ -3820,10 +3843,10 @@ namespace
         {
             return c; // (solid as compiled and not carved open: the rock round the crater)
         }
-        if (fromNeighbour && state.world && compiledAt(state.world, q) != CONTENTS_SOLID)
-        {
-            return c;
-        }
+    }
+    if (fromNeighbour && state.world && compiledAt(state.world, q) != CONTENTS_SOLID)
+    {
+        return c; // (the map's own air beside a flood)
     }
     return state.sources[hit->source].contents;
 }
