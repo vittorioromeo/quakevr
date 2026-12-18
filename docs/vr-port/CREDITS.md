@@ -173,6 +173,25 @@ picks one of the variants at random (`vr_physics.cpp`, `variant`). Round 20's no
 | `stroke1..4.wav` | swimming strokes | [390006](https://freesound.org/people/morganveilleux/sounds/390006/): *moving around in water- woosh, splash*, morganveilleux | 1.15-2.05, 2.45-3.30, 3.55-4.50, 7.00-7.80 |
 | `swim_soft1..3.wav`, `swim_hard1..3.wav` | a hand's stroke under water (2026-10-10) | `slosh1..3.wav` above, slowed to 0.58-0.78 of their speed, low-passed, their loudness evened out and laid on a gentle swell, a few low bubbles added, by `make_sounds.py` (`swim_stroke`) | |
 
+### Glass sounds (`quakevr/sound/vr/glass_*.wav`)
+
+The shot-out lights' glass (2026-12-18; they replace round 28's synthesised ones). Recordings from
+[Freesound](https://freesound.org), all released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+(public domain: no attribution needed, credited here anyway), each page checked to say so. Taken from Freesound's
+high-quality MP3 preview (the originals need a login), cut by `Misc/quakevr/make_glass_sounds.py` (its header has the
+steps): high-passed, started 5 ms before the sound, faded, brought to the loudness the synthesised ones had (as loud as
+a crate's knock and smash) with a peak limiter taking at most 6 dB off the peaks, 44100 Hz mono 16-bit (glass is
+bright). The engine picks one of the three at random (`vr_shootlights_client.cpp`, `glassSound`).
+
+| Files | Used for | Source (Freesound id: title, author) | Cut (s) |
+|---|---|---|---|
+| `glass_hit1.wav` | a lamp's glass hit and holding | [418194](https://freesound.org/people/deleted_user_3656686/sounds/418194/): *Hard Glass Impact*, deleted_user_3656686 | 0.00-0.40 |
+| `glass_hit2.wav` | the same | [608677](https://freesound.org/people/eben-frostey/sounds/608677/): *Small Crack*, eben-frostey (high-passed at 1.5 kHz) | 0.20-0.45 |
+| `glass_hit3.wav` | the same | [778608](https://freesound.org/people/BlondPanda/sounds/778608/): *Glass_Shards_Impact_05*, BlondPanda | 0.00-0.32 |
+| `glass_break1.wav` | a lamp breaking | [154468](https://freesound.org/people/lucaslara/sounds/154468/): *Lightbulb Shattering_1-2.aif*, lucaslara | 0.08-1.25 |
+| `glass_break2.wav` | the same | [558969](https://freesound.org/people/sandb1ns/sounds/558969/): *Fluorescent Lightbulb Break.wav*, sandb1ns | 0.00-1.25 |
+| `glass_break3.wav` | the same | [438320](https://freesound.org/people/craigsmith/sounds/438320/): *G26-03-Bulbs Break.wav*, craigsmith | 8.63-9.75 |
+
 ### Chainsaw sounds (`quakevr/sound/vr/saw_*.wav`)
 
 Recordings by **Joseph Sardin**, [BigSoundBank](https://bigsoundbank.com), released under

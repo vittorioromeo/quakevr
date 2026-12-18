@@ -13841,3 +13841,31 @@ before carvedidx's trees; particlecost: a carved trace 1.3 -> 3.4 us).
 - **Open**: the tlight10/tlight11 close-ups in the composite are dark (correct: the room's light is out) and the glass
   burst's frames show the band's wall, not the band (the head's pitch); the review poses can be retaken with other
   `back` values. The near-miss reach is in texels of the texture, so a scaled-up face's reach grows with it.
+
+## glasssounds: the shot-out lights' glass sounds are recordings (branch agent/glasssounds, 2026-12-18)
+
+His ask: "replace the glass impact and fracture sounds used for the lights with free downloaded sounds, the generated
+ones don't sound good".
+
+- **Files**: `quakevr/sound/vr/glass_hit1..3.wav` (0.23-0.40 s) and `glass_break1..3.wav` (1.09-1.25 s), same names and
+  folder as before (so they ship as before, with the rest of sound/vr), now 44100 Hz mono 16-bit (glass is bright:
+  most of it over 5 kHz). `vr_shootlights_client.cpp` `glassSound` is unchanged (one of three at random, pitch
+  0.94-1.06, the hits' volume 0.85-1).
+- **Sources** (all CC0 1.0, each Freesound page checked; HQ MP3 previews, not in the repository; CREDITS.md "Glass
+  sounds" has the table): hits 418194 *Hard Glass Impact* (deleted_user_3656686), 608677 *Small Crack* (eben-frostey),
+  778608 *Glass_Shards_Impact_05* (BlondPanda); breaks 154468 *Lightbulb Shattering* (lucaslara), 558969 *Fluorescent
+  Lightbulb Break* (sandb1ns), 438320 *G26-03-Bulbs Break* (craigsmith). Runners-up on the review page: 203381 and
+  390730 (tinks), 126465 and 365097 (a bulb and a tube dropped).
+- **Script**: `Misc/quakevr/make_glass_sounds.py <folder of fs_<id>.wav> [--alts] [out]` now cuts the recordings (the
+  synthesiser is in git history): high-pass (hits 250 Hz, the crack 1.5 kHz for its room's rumble, breaks 90 Hz),
+  5 ms before the onset, 2 ms fade-in, a cosine fade-out, then to the old files' loudness (loudest 100 ms: hits -10,
+  breaks -8 dBFS) with the look-ahead limiter capped at 6 dB off the peaks (peaks -1 dBFS).
+- **Loudness** (loudest 100 ms, old -> new): hits -10.0..-10.2 -> -10.7..-11.2, breaks -9.4..-9.9 -> -8.0..-9.7;
+  crates' knock -8.6 and smash -8 (round 28). The tinks were left as runners-up: a tink is a few ms of energy, 7-9 dB
+  under the others at the same peak even with 12 dB of limiting, so a random pick among them would jump in level.
+- **Review**: review/glasssounds/index.html (before / after / alt for each take, levels, choices exported as text).
+  An in-game capture (`vr_snd_capture_game`) was tried; the test's lamp shots happen around its own reload, so the
+  capture holds mostly the room's hum: files only.
+- **Tests**: `map e1m1; wait15; god; vr_shootlights_test start` 28/0; `vr_geomod 1; ...; vr_shootlights_test extra`
+  29/0; `mp_test.py suite --only mp_shootlights` passed; `soundlist` with `-Sound` lists all six loaded;
+  sounds_ours_check 0 problems.

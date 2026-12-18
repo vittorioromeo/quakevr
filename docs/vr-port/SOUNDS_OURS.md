@@ -16,8 +16,8 @@ sound played by a constructed name may list only its table.
 
 | Files | Length | How made | For | Used (file:function) | Cvar |
 |---|---|---|---|---|---|
-| `vr/glass_hit1.wav` .. `glass_hit3.wav` | 0.32 s | synthesised by `Misc/quakevr/make_glass_sounds.py` | a shot lamp's glass hit (three takes) | vr_shootlights_client.cpp:glassSound | |
-| `vr/glass_break1.wav` .. `glass_break3.wav` | 1.10 s | same generator | a lamp breaking (three takes) | vr_shootlights_client.cpp:glassSound | |
+| `vr/glass_hit1.wav` .. `glass_hit3.wav` | 0.23-0.40 s, 44100 Hz | downloaded (CC0, Freesound: a hard glass impact, a small crack, glass shards on a floor; CREDITS.md "Glass sounds"), cut by `Misc/quakevr/make_glass_sounds.py` | a shot lamp's glass hit (three takes) | vr_shootlights_client.cpp:glassSound | `vr_shootlights_hit_volume` |
+| `vr/glass_break1.wav` .. `glass_break3.wav` | 1.09-1.25 s, 44100 Hz | downloaded (CC0, Freesound: a light bulb shattering, a fluorescent tube breaking, a bulb smashed), same script | a lamp breaking (three takes) | vr_shootlights_client.cpp:glassSound | `vr_shootlights_break_volume` |
 | `vr/dyn_blast.wav` | 1.10 s | synthesised by `Misc/quakevr/make_dynamite_sounds.py` | single stick blast | vr_debris.cpp | |
 | `vr/dyn_heavy.wav` | 1.75 s | same generator | bundle blast | vr_debris.cpp | |
 | `vr/widowmaker_shot.wav` | 0.62 s | hand-edited by the author (2026-10-19) from `make_adweapon_sounds.py`'s output: do not regenerate | Arcane Dimensions Widowmaker Gatling shot (auto shotgun punch, bolt clacks) | vr_ad_bridge.qc:AD_WorldSpawn; vr_ad_bridge.qc:AD_FireWidowmaker |  |
