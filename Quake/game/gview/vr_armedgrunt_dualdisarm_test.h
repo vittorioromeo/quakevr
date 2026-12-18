@@ -51,7 +51,7 @@ struct qgv_vr_armedgrunt_dualdisarm_test
 	float vr_agdd_case; // 40779
 	float vr_agdd_frames; // 40780
 	float vr_agdd_until; // 40781
-	float vr_agdd_knock_at; // 40782
+	int _40782[1];
 	float vr_agdd_gap; // 40783
 	float vr_agdd_undrawn; // 40784
 	float vr_agdd_bad; // 40785

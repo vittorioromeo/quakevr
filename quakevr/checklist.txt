@@ -118,6 +118,9 @@ Flat-screen or VR: Blast a crater at the pool's rim and look along where the edg
 VR: Swing an axe edge first into a dead grunt lying on the floor, from about a step away: when the blow lands, the axe now stays stuck in the body; before, the body often slid off and the axe came away. {tags:vr,weapons} {test:axe_corpse}
 Flat-screen or VR: Shove the armed grunt once (kick him in flat): as he gets his balance back, his free hand comes back onto his gun. Before, the gun slid off his body and the two hands stayed apart. {tags:flatscreen,vr,enemies} {test:stagger_grunt}
 Flat-screen or VR: Shove the armed enforcer once (kick him in flat): his free hand ends on his gun again, not a hand's width off it. {tags:flatscreen,vr,enemies} {test:stagger_enforcer}
+VR: Let go of the lighter near your belt and, as it flies home, grip the flashlight while it is lit up: the flashlight comes to your hand, never the lighter passing by. {tags:vr} {test:highlight_destruction}
+Flat-screen or VR: Walls you called "not a light" in your third lamp review no longer break like lamps: on e1m5 the bands of carved skulls (city5_6; not at the scene's start, walk on to find them), elsewhere a clock, brick, wood and painted panels {tags:mods,weapons} {test:ambshafts2_sky_e1m5}
+Flat-screen: with Weapons and Keys on "Touch takes them", walk into a map's weapons: they stay. Look at one from a few steps away and press Force Grab (mouse 4), or look down at it from right beside it and press Grab / Pull (H): it is in your hand, loaded. {tags:flatscreen,weapons} {test:flat_weapon_pickup}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}

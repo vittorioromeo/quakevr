@@ -1,0 +1,10 @@
+# flat_weapon_pickup: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". A map's weapon needs a grab under either "Weapons and Keys" setting (ROUND28 "pickkey"; Misc/quakevr/loadedmapguns/pickup_test.ps1).
+title Flat-screen: a map's weapons take a grab, with Weapons and Keys = Touch takes them
+map vrtesthall
+god
+notarget
+cvar vr_item_objects 0
+cmd vr_physics_spawn weapon_supershotgun 110
+cmd vr_physics_spawn weapon_nailgun 170
+cmd vr_physics_spawn weapon_rocketlauncher 230
+hint Walk into the weapons: they stay. Look at one and press Force Grab (mouse 4), or Grab / Pull (H) right beside it.
