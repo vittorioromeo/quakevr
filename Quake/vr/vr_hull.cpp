@@ -4599,6 +4599,10 @@ bool diskRead(Tree& t, const DiskJob& d, int& rebounded)
     {
         return true;
     }
+    if (own == 2)
+    {
+        diskcache::discard(d.path); // (a quick tree isn't written again: refused at every start otherwise)
+    }
     if (!d.shipped.empty() && diskReadAt(t, d, d.shipped, rebounded, t0) == 1)
     {
         diskcache::noteShippedHit(diskcache::Product::Hulls);
@@ -4887,10 +4891,14 @@ void brushesFromDiskOrBuild(Brushes& b, qmodel_t* world, za::U64 key, const Disk
 {
     if (d.mode != 0)
     {
-        const double t0      = Sys_DoubleTime();
-        za::SizeT    bytes   = 0;
-        const int    own     = brushesReadAt(b, d.path, world, key, bytes);
-        const bool   shipped = own != 1 && brushesReadAt(b, d.shipped, world, key, bytes) == 1;
+        const double t0    = Sys_DoubleTime();
+        za::SizeT    bytes = 0;
+        const int    own   = brushesReadAt(b, d.path, world, key, bytes);
+        if (own == 2)
+        {
+            diskcache::discard(d.path); // (refused at every start otherwise, when the brushes are quick to build)
+        }
+        const bool shipped = own != 1 && brushesReadAt(b, d.shipped, world, key, bytes) == 1;
         if (own != 1 && d.shipped.empty())
         {
             diskcache::noteShippedMiss(diskcache::Product::Hulls, diskBuild.cStr());

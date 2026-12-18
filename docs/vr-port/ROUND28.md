@@ -13926,3 +13926,49 @@ His five points after shootlights4. What changed:
 - Review images: review/shootlights5/detect_before_after.png (each named texture as it is, the old rules' lamps, the
   new), texstudio_paint.png and texstudio_paint_mg1.png (the Paint Lamps view on mg_cwall1_1b, mg_tech04_8e, ceil1_17,
   ceil1_4).
+
+## questcache: an interrupted first start on the Quest can never stop the next one (branch agent/questcache, 2026-12-18)
+
+Player report (Discord, standalone Quest): taking the headset off or going to passthrough while the game compiled its
+shaders left a cache that only deleting it let the game start again.
+
+- **Repro on the Quest 3 (his 1.2.0-beta9 APK, the cache moved aside):** a first start interrupted 12 s into its shader
+  compile (42 of 110 programs) by (a) the headset off (proximity released, sleep: `session STOPPING`, then `FOCUSED`
+  on waking and the start went on), (b) the Quest home (`session STOPPING`; the process was gone when the app was
+  opened again), (c) a force-stop: each next start read the pack's finished programs (48, 66, 41 from their binaries,
+  the rest compiled) and reached the hub. Not reproduced as such: beta9's program pack was already written by rename
+  and read with length checks. What could still poison a later start is fixed now:
+- **Every cache write durable:** `diskcache::writeAtomic` (every product, the program pack, the occlusion bakes, the
+  trees) syncs the temp file to disk (`files::syncFile`: fsync / _commit) before its rename: a power loss or a headset
+  shut down never leaves an empty or short file under the final name.
+- **Every read checked:** the framed files (normal and relief maps, gun pieces, rigs, light grids, navmeshes, loose
+  poses) are version 2, with a trailer hash of their two numbers and data (version 1, the shipped cache's, still read);
+  the program pack is version 3, each program's hash (key, format, length, binary) in its head: a damaged program is
+  dropped at the read, never handed to the driver (an Adreno given a damaged binary may take it and crash drawing);
+  versions 1-2 are read and written again as 3. A file amiss is removed (`diskcache::discard`: trees and brushes quick
+  to build were not written again and were refused at every start) and made again; the load's end says
+  `VR: N damaged <kind> cache file(s) made again`.
+- **A crash after binaries never repeats:** gl_startup.log names each "program X from its binary"; a start that crashed
+  (`== crashed`) after any has the next start set every program pack aside as `<name>.bin.bad` (its log step: "packs
+  of the program cache set aside") and compile from the sources. On the Quest the cache stays on in safe mode, so a
+  bad binary would otherwise crash every start.
+- **Stale temp files swept:** a killed write's `*.tmp` older than 10 minutes (another copy of the game may be writing
+  a younger one) is removed when its folder is first used (`diskcache::sweepTemps`; programs/ too: a pack temp is up
+  to 128 MB).
+- **The map library's lists** (`maps_installed.txt`, `maps_index.txt`) were written in place: a session killed
+  mid-write lost every installed package's entry for good. Now `writeAtomic`.
+- **Tests:** `vr_disk_cache_test` 19/0 (eight kinds of damage refused and written again, the older layout read, a
+  stale temp swept), `vr_program_cache_test` 21/0 (five kinds of damage, a stale temp, a set-aside), and
+  `Misc/quakevr/cache_recover_test.py` 11/0 (three starts of e1m1 on `scratch/cache_recover_test`: every cache file
+  cut, changed or emptied in turn, stale temps and a crash-after-binaries gl_startup.log; the second start reaches the
+  map, refuses ~420 files and sets the pack aside, the third reads ~1300 and refuses none of what every load reads).
+- **On the Quest 3 with the fix (release APK of this branch, the whole cache moved aside before each):** 10 first starts
+  interrupted (headset off, Quest home and force-stop 12 s into the shader compile, twice each where the trial ran
+  whole; force-stop, headset off and home 4 s into the hub's load): every next start ended in gl_startup.log with
+  "== ended: the first map drawn", no cache deleted. Normal second starts: "program cache: all 112 from their
+  binaries", the start-up 1.6-3.2 s to its first frame.
+- **The sync's cost on the PC** (run.sh --exclusive, ThinLTO exes of both, ABBA x3, e1m1 on a fresh `vr_cache_dir`
+  each run): the map load to its first frame, median origin/next 1744 ms, this branch 1763 ms (+19 ms, ~1%, inside the
+  runs' own spread of 1714-2040 ms); a cold e1m1 syncs 477-531 files, median 456 ms in all (371-591), on the writers'
+  pool threads (vr_cache_info's new "synced to disk" line), none on the main thread. So the per-file sync stays as it
+  is; no batching.

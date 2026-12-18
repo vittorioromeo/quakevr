@@ -165,6 +165,7 @@ struct LastStart
     bool   crashed   = false; // "== crashed" (the crash handler)
     bool   inShaders = false; // its last step inside a shader set (begun, not done; or a compile, link or binary step)
     bool   inSet     = false; // a set begun, not done
+    bool   binaries  = false; // a program given its binary from the program cache ("program X from its binary")
     double shaderMs  = 0.0;   // its shader sets' time (a running one's up to its last step)
     double shadersDoneMs = 0.0; // its last set's end
     double shaderBeganMs = 0.0; // the running set's start
@@ -229,6 +230,7 @@ void parseLastStartLine(LastStart& r, const char* line)
     const bool compileStep = strings::startsWith(text, "compile ") || strings::startsWith(text, "link ") ||
                              strings::startsWith(text, "program ");
     r.inShaders            = r.inSet || compileStep;
+    r.binaries = r.binaries || (strings::startsWith(text, "program ") && ZA_STRSTR(text, " from its binary"));
     q_strlcpy(r.lastStep, text, sizeof(r.lastStep));
 }
 
@@ -659,6 +661,15 @@ extern "C" void VR_GLStartupBegin(void)
                VR_BuildVersion());
     writeLog(head);
     VR_GLStep("safe mode: %s", glsafe.why);
+    if (last.exists && !last.ended && last.crashed && last.binaries)
+    {
+        // (questcache, 2026-12-18: a binary the driver took but crashed on would crash every later start too; on the
+        // Quest the cache is on even in safe mode. Its packs set aside: this start compiles, writing a pack anew.)
+        // (the step's words: not a "program ..." step, nor its binary's, which the next start's judgement reads)
+        const char* why = "the last start crashed after giving programs their binaries";
+        VR_GLStep("packs of the program cache set aside (%s)", why);
+        VR_ProgCacheSetAside(why);
+    }
     if (glsafe.safe)
     {
         Con_Printf(

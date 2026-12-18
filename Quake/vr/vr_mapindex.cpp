@@ -33,6 +33,7 @@
 #include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "vr_files.hpp"
+#include "vr_diskcache.hpp"
 #include "vr_mem.hpp"
 #include "vr_zancle.hpp"
 
@@ -473,8 +474,9 @@ bool writeCache(Index& idx)
 {
     const za::String path = cachePath();
     files::createDirectories(za::String{files::parentPath(path)}.cStr()); // (the parent of a path, "" without a '/')
-    const za::String text = cacheText(idx);
-    if (!files::writeText(path.cStr(), text))
+    const za::String      text = cacheText(idx);
+    const diskcache::Part part{text.data(), text.size()}; // (atomic: never a list cut short taken as fresh)
+    if (!diskcache::writeAtomic(path, &part, 1))
     {
         return false;
     }

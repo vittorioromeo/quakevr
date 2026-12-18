@@ -207,6 +207,11 @@ error naming a file it didn't find instead. Each such error is also written to
 `quakevr/crash/<date>_<time>.txt` in that folder. The files the game writes there can't be read over USB until the
 Debug menu's *Android: Open the Game's Files to adb* (`vr_android_share`) has run in the game.
 
+**The first start was interrupted** (the headset taken off, the Quest's home or passthrough, the app closed while it
+compiled its shaders or loaded): just start it again. It picks up what it had finished and makes the rest; a cache file
+cut short is found and made again on its own, so there is no need to delete the `cache` folder (from 1.2: older
+versions could need it).
+
 **Updating by hand:** install the new `QuakeVR.apk` over the old one (never uninstall: that deletes your saves), copy
 the new `quakevr` folder over the old one, replacing its files, and run step 3 again. Your saves (`*.sav`) and settings
 (`ironwail.cfg`) are the game's own files, not in the zip, and stay as they are. If an earlier installer copy left
