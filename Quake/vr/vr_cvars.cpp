@@ -1469,6 +1469,9 @@ const cvar_t* dedicatedClientCvar(const char* name)
 // "Unknown command" (cmd.c asks here); the line is dropped quietly and the next config write leaves it out. Names gone
 // before 1.0.1 (in its own list; no 1.0.1 config has them) went with the migration's cut at 1.0.1 (2026-11-08).
 constexpr const char* retiredCvars[] = {
+    // 2026-12-18 (crouchtut): the seated crouch button is vr_crouch_button now, seated or standing (its 1 left and 2
+    // right stick are 2 and 3 there: VR_RetiredCvar below; its 0 off was the default, never written)
+    "vr_seated_crouch_button",
     // 2026-12-11 (meleeonly): the readable swing is the armed humanoids' only one: its switch and its A/B gone
     "vr_agrunt_meleetell",
     "vr_agrunt_meleetell_ab",
@@ -1932,6 +1935,15 @@ extern "C" int VR_RetiredCvar(const char* name)
                 {
                     r.seen  = true;
                     r.value = static_cast<float>(Q_atof(Cmd_Argv(1)));
+                }
+            }
+            if (!q_strcasecmp(name, "vr_seated_crouch_button") && Cmd_Argc() > 1)
+            {
+                // (crouchtut: its stick presses kept, as vr_crouch_button's 2 and 3)
+                const int was = Q_atoi(Cmd_Argv(1));
+                if (was == 1 || was == 2)
+                {
+                    Cvar_SetValueQuick(&qvr::vr_crouch_button, static_cast<float>(was + 1));
                 }
             }
             if (!q_strcasecmp(name, "r_scale") && Cmd_Argc() > 1)

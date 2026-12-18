@@ -94,6 +94,7 @@ QVR_TUNABLE_SLIDER(vr_heavy_auto_full, "Heavy Auto Full", 0.0f, 40.0f, 2.0f, "%.
 QVR_TUNABLE_GROUP("Body > Other")
 QVR_TUNABLE_SLIDER(vr_ghost_hands_solid, "Ghost Hands Solid", 0.0f, 2.0f, 0.1f, "%.1f", 0.0f, 10.0f, "1 each ghost hand is one solid translucent object (its nearest surface only), 0 every face blended")
 QVR_TUNABLE_SLIDER(vr_seated_crouch_ease, "Seated Crouch Ease", 0.0f, 0.4f, 0.02f, "%.2f", 0.0f, 2.0f, "... seconds it eases over")
+QVR_TUNABLE_SLIDER(vr_crouch_toggle_cancel, "Crouch Toggle: Real Crouch Lets Go", 0.1f, 0.8f, 0.05f, "%.2f m", 0.0f, 1.5f, "Standing, how far your real eyes go under your standing height before the crouch toggle lets go: you crouched for real (vr_crouch_toggle_cancel).")
 
 QVR_TUNABLE_GROUP("World > Other")
 QVR_TUNABLE_SLIDER(vr_debris_area_size, "Debris Area Size", 0.0f, 768.0f, 50.0f, "%.0f", 0.0f, 3840.0f, "units: the side of an area")
@@ -4042,6 +4043,7 @@ QVR_TUNABLE_SLIDER(vr_body_gait_heel, "Legs: Heel Strike", 0.f, 30.f, 1.f, "%.0f
 QVR_TUNABLE_SLIDER(vr_body_gait_toe, "Legs: Toe-Off", 0.f, 45.f, 1.f, "%.0f deg", 0.f, 60.f, "Degrees the heel is up as the toes push off (vr_body_gait_toe).")
 QVR_TUNABLE_SLIDER(vr_flat_body_quake_bob, "Body Rides Walk Bob", 0.f, 1.f, 0.05f, "%.2f", 0.f, 1.f, "How much of Quake's walk bob of the view (and the forward walk bob) the drawn body rides: 0 keeps its feet planted and its hips with its own stride while the camera and the hands bob; 1 the old way, the whole body bobbing with the view, its feet leaving the floor at a run (vr_flat_body_quake_bob).")
 QVR_TUNABLE_GROUP("Weapons > Magnetic Holsters")
+QVR_TUNABLE_SLIDER(vr_magholster_kick_still, "Kick Stick: Bind Only Still", 0.1f, 2.f, 0.05f, "%.2f m/s", 0.f, 10.f, "The stick press bound to the kick (vr_kick) binds a weapon at a holster only from a hand holding one and moving slower than this; otherwise it kicks (vr_magholster_kick_still).")
 QVR_TUNABLE_SLIDER(vr_magholster_float_still, "Afloat: Still Within", 0.02f, 0.5f, 0.01f, "%.2f m", 0.f, 2.f, "A chained weapon in water, lava or slime counts as lying still (and may be called home) once it stays this close to where it last moved (its float's bob stays well within it) (vr_magholster_float_still).")
 QVR_TUNABLE_SLIDER(vr_magholster_float_still_time, "Afloat: Still For", 0.1f, 2.f, 0.05f, "%.2f s", 0.f, 10.f, "... for this long; then Landing Time more before a return (vr_magholster_float_still_time).")
 QVR_TUNABLE_GROUP("Graphics > HDR Output")

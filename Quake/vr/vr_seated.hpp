@@ -9,14 +9,17 @@
 // room doesn't jump (it can't be made sitting; the head rising as you sit up would), the holsters and pouches take
 // their seated layout (vr_*_seated_*: body.cpp, view.cpp), and a hand reaching low goes further down so that the floor
 // is in reach from the chair (vr_seated_reach). vr_crouch_toggle crouches (vr_seated_crouch_depth); ducking in the
-// chair still crouches as far as the head goes down.
+// chair still crouches as far as the head goes down. Standing, vr_crouch_toggle lowers the head and hands by the same
+// depth (lift() negative) until toggled back or you crouch for real (vr_crouch_toggle_cancel); vr_crouch_button gives
+// it a button (the turning stick pulled down by default, crouchtut).
 
 #pragma once
 
 namespace qvr
 {
 struct TrackingState;
-}
+class SeatCtx;
+} // namespace qvr
 
 namespace qvr::seated
 {
@@ -44,9 +47,21 @@ bool raise(const TrackingState& in, TrackingState& out);
 // vr_seated_reach_start, all of the lift at vr_seated_reach_floor and under).
 [[nodiscard]] float handDrop(float realY);
 
-// A stick press chosen for the crouch toggle (vr_seated_crouch_button): `now` is the press (true) or its release. True: the
+// The crouch toggle (vr_crouch_toggle) is on: the view and the body lowered by vr_seated_crouch_depth, seated or
+// standing (crouchtut; never in flat play). The wrist gadget's crouched mark.
+[[nodiscard]] bool toggled();
+
+// A stick press chosen for the crouch toggle (vr_crouch_button 2, 3): `now` is the press (true) or its release. True: the
 // press (and its release) is taken here, its bound key never sent (not when bullet time is on the same stick: it takes it).
 [[nodiscard]] bool stickPress(int hand, bool now);
+
+// The turning stick (vr_crouch_button 1, vr_input.cpp): pulled straight down (the slide's gesture, slide::stickDown) it
+// toggles the crouch, unless `slides` (running fast enough for vr_slide's slide: that wins). `allowed`: on foot, out of
+// the water, nothing aiming the stick. True while held: its down does nothing else (no +movedown).
+[[nodiscard]] bool stickDown(float x, float y, bool allowed, bool slides);
+
+// vr_crouch_toggle_test (Debug > Tests; a headset, the mock's): one frame of it (vr_input.cpp, after the sticks).
+void testFrame(const SeatCtx& ctx);
 
 // The chosen crouch stick is also the one that starts bullet time (vr_bullettime_trigger): both happen on a press.
 [[nodiscard]] bool crouchButtonConflict();

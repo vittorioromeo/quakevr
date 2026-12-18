@@ -220,8 +220,8 @@ const char* bodytrackAvailability(int)
         row(opt::vr_seated_reach_floor),
         row(opt::vr_seated_crouch_depth),
         command("Crouch Toggle", "vr_crouch_toggle")
-            .help("vr_crouch_toggle: crouch or stand up, seated (to try it here; bind it to a button to play)."),
-        row(opt::vr_seated_crouch_button),
+            .help("vr_crouch_toggle: crouch or stand up (to try it here; Crouch Button gives it a button)."),
+        row(opt::vr_crouch_button),
         info(
             []() -> const char*
     {

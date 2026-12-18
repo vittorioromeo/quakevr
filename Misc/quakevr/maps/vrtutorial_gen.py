@@ -570,10 +570,19 @@ FLAT_TIPS = {
     "t2_punch": "Press " + PUNCH + " (or " + FIRE + ") to punch;" + N + "break the crate.",
     "t2_key": "A keycard! Walk over it" + N + "to keep it.",
     "t2_key_held": "Don't carry it in your hand: " + DROP + N + "lets go; walk over it to keep it.",
-    "t2_parry": "PARRY: a melee weapon in one hand," + N + "hold " + AIMKEY + " to guard: a blocked" + N +
-                "blow staggers the enemy.",
-    "t2_rifle": "Take its rifle: walk over it or press" + N + GRAB + " at it; " + FIRE + " fires. Its magazine" + N +
-                "is all it has: it can't be reloaded.",
+    "t2_parry": "PARRY: hold " + AIMKEY + " to guard (a melee" + N + "weapon in hand): a blocked blow staggers" + N +
+                "it. Strike within 1 s: a counter, 1.75x.",
+    "t2_rifle": "Take its rifle: walk over it or press" + N + GRAB + " at it; " + FIRE + " fires. One use: its" + N +
+                "amber screen counts down; a red X: empty.",
+    "t2_limbs": "Up close, shove it (" + K("vr_flat_key_shove") + ") off" + N + "balance, then strike.",
+    "t2_oneuse": "Empty, a one-use gun sparks: drop it" + N + "(" + DROP + "). A chainsaw out of fuel sparks" + N +
+                 "too, its cord hanging out.",
+    "t2_magholster": "In a headset a gun can be chained to" + N + "its holster: let go, it comes back.",
+    "t1_crouch": "CROUCH: hold " + K("vr_flat_key_crouch") + "." + N + "Running, it slides.",
+    "t1_spectator": "Recording a video? The menu's" + N + "Recording settings tune the window.",
+    "t3_kick": "KICK: press " + K("vr_flat_key_kick") + ". Look down at a" + N + "fallen enemy and kick: a stomp.",
+    "t3_chainsaw": "CHAINSAW: " + FIRE + " runs it; its amber" + N + "screen is its fuel. Dry, it sparks" + N +
+                   "and its cord hangs out.",
     "t2_disarm": "Its rifle drops when it dies:" + N + "take it then.",
     "t2_shotgun": "Press " + GRAB + " at the shotgun" + N + "to take it.",
     "t2_shells": "Shells: walk over the box (or press" + N + GRAB + " at it): they go to your ammo.",
@@ -1633,10 +1642,12 @@ def build_room7():
     button("ANOTHER" + N + "ENEMY", None, 5408, r["y1"], LOW + 52, 90, target="r7_spawn", size=20)
     tip("t2_newenemy", "Out of bullets, or want practice?" + N + "Press for another enemy.", 5408, r["y1"] - 20,
         LOW + 76, 150)
-    tip("t2_parry", "PARRY: hold your fist or weapon across" + N + "an enemy's blow to block it: it staggers," + N +
-        "open to your strike.", 5216, 780, LOW + 70, 220)
-    tip("t2_rifle", "Take its rifle: {btn:grip}grip it by its handle," + N + "aim, pull the {btn:trigger}trigger. Its magazine is all" + N +
-        "it has: it can't be reloaded.", 5216, 640, LOW + 40, 500, delay=0, trig="r7_dead")
+    # (crouchtut: the counter after it, vr_counter_window 1 s and vr_counter_damage 1.75 as shipped)
+    tip("t2_parry", "PARRY: hold your fist or weapon across" + N + "an enemy's blow: it staggers. Strike" + N +
+        "within a second: a counter, 1.75x.", 5216, 780, LOW + 70, 220)
+    # (crouchtut: the one-use guns' amber screen and its red X, oneusescreen)
+    tip("t2_rifle", "Take its rifle: {btn:grip}grip it by its handle," + N + "aim, pull the {btn:trigger}trigger. One use: its amber" + N +
+        "screen counts down; a red X: empty.", 5216, 640, LOW + 40, 500, delay=0, trig="r7_dead")
     # three targets to shoot (shootable buttons) on the west wall
     for y in (544, 672, 800):
         button("", None, r["x0"], y, LOW + 120, 180, size=28, target="r7_count", tex=TX["shoot"], health=1,
@@ -2226,8 +2237,43 @@ def build_extras():
         tip("t1_menu", "The menu: the {btn:menu}menu button," + N + "or click both sticks ({btn:click_l}{btn:click_r}) together.", 520, 256, 60, 160)
 
 
+def build_crouchtut():
+    """crouchtut (2026-12-18, his words to a player: magnetic holsters "supposed to be explained in the tutorial", a
+    crouch button, "I'll try to improve the tutorial explanations"): steps where the map has their props. Point
+    entities only, written after every other (late(): a save's and the playthrough's edict numbers kept)."""
+    with late():
+        # lesson 1's room, by the menu's tip: the crouch (vr_crouch_button 1: the turning stick pulled down) and the
+        # Spectator Camera for recording (flashobs' tip says the same where OBS runs)
+        tip("t1_crouch", "CROUCH: pull the {btn:stick_r}right stick down;" + N + "again to stand. Running, it slides.",
+            560, 400, 60, 160)
+        tip("t1_spectator", "Recording a video? Switch on the" + N + "Spectator Camera (bottom left of the" + N +
+            "menu); Recording settings tune it.", 380, 120, 60, 140)
+        # lesson 7, the fist fight: holding enemies (vr_foegrab, the neck snap), after the disarm's tip
+        tip("t2_limbs", "Grab an arm or a leg and pull it off" + N + "balance. Both hands on its head, twist" + N +
+            "hard: a neck snap.", 5216, 830, LOW + 40, 300, delay=10, trig="r7_spawn")
+        # ... and the rifle's spent tell (oneusecues), once it is dead and the rifle's tip has been up a while
+        tip("t2_oneuse", "Empty, a one-use gun sparks: let it" + N + "go. A chainsaw out of fuel sparks too," + N +
+            "its cord hanging out.", 5216, 600, LOW + 40, 500, delay=12, trig="r7_dead")
+        # lesson 8, under the HOLSTERS board: the magnetic holsters (vr_magholster_button 0: either stick's click; the
+        # right one's kicks unless a gun is held still at the holster: crouchtut)
+        tip("t2_magholster", "Chain a gun to its holster: hold it" + N + "there, click the {btn:click_l}left stick. Let go" + N +
+            "anywhere: it comes back on its chain.", 4928, 300, LOW + 60, 180)
+        # lesson 9, the dark course: the beam alerts enemies (flashobs: off at each level change)
+        tip("t2_beam", "Careful: enemies see your beam and" + N + "come for it. It starts off on each" + N +
+            "new level: switch it on when you need it.", 4380, 120, LOW + 40, 200, trig="r9_in", delay=6)
+        # lesson 12, blades: a chainsaw on the floor by the blades' table (its amber fuel screen, the dry cord)
+        ent("weapon_chainsaw", R12B["x0"] + 40, -384, LOW + 8, angle=90, spawnflags=ITEM_RESTS,
+            targetname="r12_chainsaw")
+        tip("t3_chainsaw", "CHAINSAW: pull its cord to start it;" + N + "its amber screen is its fuel. Dry, it" + N +
+            "sparks and its cord hangs out.", R12B["x0"] + 40, -384, LOW + 40, 130, flags=4)   # (seen from any angle)
+        # lesson 13, the bridge: the kick (RTHUMB vr_kick) and the stomp (the kick looking down)
+        tip("t3_kick", "KICK: click the {btn:click_r}right stick. Look" + N + "down at a fallen enemy and kick:" + N +
+            "a stomp.", 2400, -540, LOW + 50, 220, delay=8, trig="r13_spawn")
+
+
 ROOMS = [build_room1, build_bend, build_room2, build_room3, build_room4, build_room5, build_room6, build_room7,
-         build_room8, build_room9, build_room10, build_room11, build_room12, build_extras, build_lessons_12_14]
+         build_room8, build_room9, build_room10, build_room11, build_room12, build_extras, build_lessons_12_14,
+         build_crouchtut]
 
 
 WORLD_KEYS = {

@@ -8,6 +8,7 @@
 #include "vr_bindsetup.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_menu.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
 #include <glm/vec2.hpp>
@@ -464,12 +465,16 @@ int headsetRows(gadget::BindPanelRow* out, int max)
     int n = controllerRows(headsetDevice(), out, max);
     // vrkick2: the turning stick flicked up (vr_stick_up 1), no key's: the kick. (Its 2, the main hand's reload, is
     // gone: noreloadbtn.)
-    const int up = static_cast<int>(vr_stick_up.value);
-    if (up == 1 && n < max && n < maxRows)
+    // crouchtut: the turning stick pulled down (vr_crouch_button 1, the default), no key's: the crouch toggle.
+    const auto stickRow = [&](const char* action, const char* key)
     {
+        if (n >= max || n >= maxRows)
+        {
+            return;
+        }
         Texts& texts = panelSeat().texts;
-        fitInto("Kick", texts.actions[n]);
-        q_strlcpy(texts.keys[n][0], "STICK UP", sizeof(texts.keys[n][0]));
+        fitInto(action, texts.actions[n]);
+        q_strlcpy(texts.keys[n][0], key, sizeof(texts.keys[n][0]));
         texts.keys[n][1][0]     = 0;
         texts.glyphNames[n]     = nullptr;
         gadget::BindPanelRow& r = out[n++];
@@ -481,6 +486,14 @@ int headsetRows(gadget::BindPanelRow* out, int max)
         r.icons[0] = r.icons[1] = nullptr;
         r.minor                 = false;
         r.header                = "";
+    };
+    if (static_cast<int>(vr_stick_up.value) == 1)
+    {
+        stickRow("Kick", "STICK UP");
+    }
+    if (static_cast<int>(vr_crouch_button.value) == 1)
+    {
+        stickRow("Crouch", "STICK DOWN");
     }
     return n;
 }

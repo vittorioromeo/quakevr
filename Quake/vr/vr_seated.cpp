@@ -12,9 +12,22 @@
 #include "vr_bodytrack.hpp"
 #include "cvars/vr_cvars_bullettime.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
+#include "tunables/vr_tunables_misc_c.hpp"
 #include "tunables/vr_tunables_misc_s.hpp"
+#include "vr_slide.hpp"
+#include "vr_seat_ctx.hpp"
+#include "vr_flatkick.hpp"
+#include "vr_magholster.hpp"
+#include "vr_protocol.hpp"
+#include "vr_svstatus.hpp"
+#include "vr_testkit.hpp"
+#include "tunables/vr_tunables_flat.hpp"
+#include "common.h"
+#include "client.h"
+#include "Zancle/Math/Abs.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include "cvar.h"
@@ -40,15 +53,55 @@ namespace qvr::seated
 namespace
 {
 
+// vr_crouch_toggle_test's state (the test below): a member of the toggle's, no state of its own.
+enum class TestMode
+{
+    Crouch,
+    Holster,
+    Swim
+};
+
+struct CrouchTest
+{
+    bool           on{false};
+    TestMode       mode{TestMode::Crouch};
+    int            step{0};
+    int            frames{0}; // in this step
+    int            was{0};    // toggles or bind presses at the step's start
+    float          h0{0.f};   // head height (or lift) at the step's start
+    float          z0{0.f}, minVz{0.f};
+    bool           seen{false};
+    float          buttonWas{1.f}, seatedWas{0.f};
+    char           rthumbWas[128]{};
+    testkit::Tally tally;
+};
+
 // The crouch toggle (vr_crouch_toggle): on or not, and how far it has eased in (0 .. 1).
 struct Crouch
 {
     bool   on{false};
     float  eased{0.f};
     double last{-1.0};
-    bool stickTaken[HAND_COUNT] = {}; // the stick press taken at its press (vr_seated_crouch_button): its release is too
+    bool   stickTaken[HAND_COUNT] = {}; // the stick press taken at its press (vr_crouch_button): its release is too
+    slide::StickGesture down;           // the turning stick pulled down (vr_crouch_button 1)
+    int                 toggles{0};     // vr_crouch_toggle's runs (the test)
+    CrouchTest          test;
 };
 Crouch crouch;
+
+// vr_crouch_button's choices.
+enum CrouchButton
+{
+    CrouchOff        = 0,
+    CrouchStickDown  = 1,
+    CrouchLeftClick  = 2,
+    CrouchRightClick = 3
+};
+
+[[nodiscard]] int crouchButton()
+{
+    return static_cast<int>(vr_crouch_button.value);
+}
 
 // The share of the seated eye height the standing one is taken for while it isn't measured (a seated adult's eyes are
 // about 0.74 of the standing height over the floor, on a chair at knee height).
@@ -59,7 +112,7 @@ void easeCrouch()
     const double now   = realtime;
     const float  dt    = crouch.last >= 0.0 ? static_cast<float>(za::clamp(now - crouch.last, 0.0, 0.1)) : 0.f;
     crouch.last        = now;
-    const float target = crouch.on && active() ? 1.f : 0.f;
+    const float target = crouch.on && !flatplay::active() ? 1.f : 0.f;
     const float tau    = za::max(0.f, vr_seated_crouch_ease.value);
     crouch.eased       = tau > 0.f ? crouch.eased + (target - crouch.eased) * (1.f - za::exp(-dt / tau)) : target;
 }
@@ -70,15 +123,33 @@ void easeCrouch()
     return bodycal::phase() == bodycal::Phase::Capturing || setup::running();
 }
 
+// Seated or standing (crouchtut: standing too, his 2026-12-17 words "I will make sure it also works for standing
+// mode"); flat play crouches with its own key.
 void crouchToggle_f()
 {
-    if (!active())
+    if (flatplay::active())
     {
-        Con_Printf("vr_crouch_toggle: seated play only (Position: Seated)\n");
+        Con_Printf("vr_crouch_toggle: headset play only (flat play: the crouch key)\n");
         return;
     }
     crouch.on = !crouch.on;
+    crouch.toggles++;
     Con_Printf("vr_crouch_toggle: %s\n", crouch.on ? "crouched" : "standing");
+}
+
+// Standing, the toggle lets go when you crouch for real (your eyes vr_crouch_toggle_cancel under your standing height):
+// a real crouch is never doubled.
+void cancelByRealCrouch(const TrackingState& in)
+{
+    if (!crouch.on || active() || !in.head.valid || measuring())
+    {
+        return;
+    }
+    if (in.head.position.y < units::eyeHeight() - za::max(0.05f, vr_crouch_toggle_cancel.value))
+    {
+        crouch.on = false;
+        Con_Printf("vr_crouch_toggle: standing (you crouched for real)\n");
+    }
 }
 
 void heightNow_f()
@@ -180,12 +251,19 @@ float eyeHeight()
 
 float lift()
 {
+    const float down = za::max(0.f, vr_seated_crouch_depth.value) * crouch.eased;
     if (!active())
     {
-        return 0.f;
+        // Standing: only the crouch toggle (never in flat play, nor while a calibration measures you).
+        return flatplay::active() || measuring() ? 0.f : -down;
     }
     const float stand = vr_seated_stand.value != 0.f ? za::max(0.f, units::eyeHeight() - eyeHeight()) : 0.f;
-    return stand - za::max(0.f, vr_seated_crouch_depth.value) * crouch.eased;
+    return stand - down;
+}
+
+bool toggled()
+{
+    return crouch.on && !flatplay::active();
 }
 
 float handDrop(float realY)
@@ -202,6 +280,7 @@ float handDrop(float realY)
 
 bool raise(const TrackingState& in, TrackingState& out)
 {
+    cancelByRealCrouch(in);
     easeCrouch();
     const float up = lift();
     if (up == 0.f)
@@ -219,8 +298,10 @@ bool raise(const TrackingState& in, TrackingState& out)
 
 bool crouchButtonConflict()
 {
-    const int b = static_cast<int>(vr_seated_crouch_button.value);
-    return (b == 1 || b == 2) && vr_bullettime_enabled.value != 0.f && static_cast<int>(vr_bullettime_trigger.value) == b;
+    // (vr_bullettime_trigger: 1 the left stick's press, 2 the right's.)
+    const int b = crouchButton();
+    return (b == CrouchLeftClick || b == CrouchRightClick) && vr_bullettime_enabled.value != 0.f &&
+           static_cast<int>(vr_bullettime_trigger.value) == b - 1;
 }
 
 bool stickPress(int hand, bool now)
@@ -231,8 +312,9 @@ bool stickPress(int hand, bool now)
         crouch.stickTaken[hand] = false;
         return taken;
     }
-    const int b = static_cast<int>(vr_seated_crouch_button.value);
-    if (!active() || key_dest != key_game || (b != 1 && b != 2) || hand != (b == 1 ? HAND_OFF : HAND_MAIN))
+    const int b = crouchButton();
+    if (flatplay::active() || key_dest != key_game || (b != CrouchLeftClick && b != CrouchRightClick) ||
+        hand != (b == CrouchLeftClick ? HAND_OFF : HAND_MAIN))
     {
         return false;
     }
@@ -245,8 +327,496 @@ bool stickPress(int hand, bool now)
     return true;
 }
 
+bool stickDown(float x, float y, bool allowed, bool slides)
+{
+    bool       started = false;
+    const bool held    = slide::stickDown(crouch.down,
+                                          {x, y},
+                                          allowed && crouchButton() == CrouchStickDown && key_dest == key_game,
+                                          started);
+    if (started && !slides)
+    {
+        crouchToggle_f();
+    }
+    return held;
+}
+
+// ---------------------------------------------------------------------------------------------------------------- test
+// vr_crouch_toggle_test <crouch|holster|swim> (Debug > Tests; the mock headset; Misc/quakevr/crouch_test.sh runs the
+// three): crouch (vrtesthall): vr_crouch_toggle standing lowers the head by the depth and back, a real crouch lets it
+// go, seated it lowers the lift by the depth; the turning stick pulled down toggles it (on, off), not with
+// vr_crouch_button 0, not while running fast (the slide wins); an old config's vr_seated_crouch_button 1 and 2 become 2
+// and 3. holster (vrfiringrange, the shotgun in the right hip holster): the right stick's click (vr_kick) with the
+// empty hand at that holster kicks, binds nothing; the left stick's binds there as before; the main hand holding the
+// gun still at an empty holster binds with the kick's click, no kick. swim (vrtutorial's lesson 4 pool): under water
+// the stick pulled down swims down (+movedown) and toggles nothing.
+namespace
+{
+
+
+constexpr const char* testName  = "vr_crouch_toggle_test";
+constexpr int         giveUp    = 240; // frames a step may wait for its condition
+constexpr float       heightTol = 0.04f;
+
+void ctCheck(bool ok, const char* what)
+{
+    crouch.test.tally.check(ok, testName, what);
+}
+
+void ctNext()
+{
+    crouch.test.step++;
+    crouch.test.frames = 0;
+}
+
+void ctEnd()
+{
+    Cbuf_AddText(
+        "vr_mock_stick main 0 0\nvr_mock_stick off 0 0\nvr_mock_button main stickclick 0\n"
+        "vr_mock_button off stickclick 0\nvr_mock_button main grip 0\n-grabright\nvr_mock_hand main\n"
+        "vr_mock_hand off\nvr_mock_hand head\n-speed\n");
+    Cvar_SetValueQuick(&vr_crouch_button, crouch.test.buttonWas);
+    Cvar_SetValueQuick(&vr_bodycal_seated, crouch.test.seatedWas);
+    if (crouch.test.mode == TestMode::Holster)
+    {
+        Key_SetBinding(K_RTHUMB, crouch.test.rthumbWas);
+    }
+    crouch.on      = false;
+    crouch.test.on = false;
+    crouch.test.tally.verdict(testName);
+}
+
+// Waits for `cond`; true once it holds. Past giveUp frames: a failure, the test ended.
+[[nodiscard]] bool ctWait(bool cond, const char* what)
+{
+    if (cond)
+    {
+        return true;
+    }
+    if (crouch.test.frames > giveUp)
+    {
+        ctCheck(false, va("timed out waiting: %s (step %d)", what, crouch.test.step));
+        ctEnd();
+    }
+    return false;
+}
+
+[[nodiscard]] float headHeightNow()
+{
+    return hands::current().headHeight;
+}
+
+[[nodiscard]] float depth()
+{
+    return za::max(0.f, vr_seated_crouch_depth.value);
+}
+
+[[nodiscard]] int stat(const SeatCtx& ctx, int i)
+{
+    return ctx.client().stats[i];
+}
+
+[[nodiscard]] bool onGround()
+{
+    const localmotion::Sample m = localmotion::hosted(CL_SeatIndex());
+    return m.valid && m.onGround;
+}
+
+void migrationChecks()
+{
+    const float was = vr_crouch_button.value;
+    for (int old = 1; old <= 2; old++)
+    {
+        Cvar_SetValueQuick(&vr_crouch_button, 1.f);
+        Cmd_ExecuteString(va("vr_seated_crouch_button %d", old), src_command);
+        ctCheck(vr_crouch_button.value == static_cast<float>(old + 1),
+                va("an old config's vr_seated_crouch_button %d is vr_crouch_button %d (now %g)",
+                   old,
+                   old + 1,
+                   vr_crouch_button.value));
+    }
+    ctCheck(vr_crouch_button.default_string && Q_atof(vr_crouch_button.default_string) == 1.f,
+            "vr_crouch_button ships as 1 (Stick Down)");
+    Cvar_SetValueQuick(&vr_crouch_button, was);
+}
+
+void crouchStep(const SeatCtx& ctx)
+{
+    CrouchTest& t = crouch.test;
+    switch (t.step)
+    {
+        case 0: // standing, the stick's crouch on
+            Cvar_SetValueQuick(&vr_bodycal_seated, 0.f);
+            Cvar_SetValueQuick(&vr_crouch_button, 1.f);
+            crouch.on = false;
+            Cbuf_AddText("setpos 0 -380 25 0 90 0\nnoclip 0\n"); // (setpos turns noclip on)
+            ctNext();
+            break;
+        case 1:
+            if (ctWait(onGround() && crouch.eased < 0.01f && t.frames > 10, "on the ground, standing"))
+            {
+                t.h0 = headHeightNow();
+                Cmd_ExecuteString("vr_crouch_toggle", src_command);
+                ctNext();
+            }
+            break;
+        case 2:
+            if (ctWait(crouch.eased > 0.99f && t.frames > 3, "the toggle eased in"))
+            {
+                const float h = headHeightNow();
+                ctCheck(toggled() && za::abs(lift() + depth()) < 0.01f,
+                        va("standing: the toggle lowers the lift by the depth (%.3f, depth %.2f)", lift(), depth()));
+                ctCheck(za::abs(t.h0 - depth() - h) < heightTol,
+                        va("standing: the head %.3f m over the floor, was %.3f (depth %.2f)", h, t.h0, depth()));
+                Con_Printf("%s: standing toggled: head %.3f -> %.3f m, lift %.3f\n", testName, t.h0, h, lift());
+                Cbuf_AddText("vr_gadget_screen_dump\n"); // (the wrist's CROUCH mark: review)
+                Cmd_ExecuteString("vr_crouch_toggle", src_command);
+                ctNext();
+            }
+            break;
+        case 3:
+            if (ctWait(crouch.eased < 0.01f && t.frames > 3, "the toggle eased out"))
+            {
+                ctCheck(!toggled() && za::abs(headHeightNow() - t.h0) < heightTol,
+                        va("standing: toggled back, the head at %.3f m again (%.3f)", t.h0, headHeightNow()));
+                Cmd_ExecuteString("vr_crouch_toggle", src_command);
+                ctNext();
+            }
+            break;
+        case 4: // a real crouch lets it go
+            if (ctWait(crouch.eased > 0.99f, "the toggle eased in again"))
+            {
+                const glm::vec3 p = tracking().head.position;
+                Cbuf_AddText(va("vr_mock_hand head %g %g %g\n", p.x, p.y - depth() - 0.1f, p.z));
+                ctNext();
+            }
+            break;
+        case 5:
+            if (ctWait(!crouch.on, "a real crouch lets the toggle go"))
+            {
+                ctCheck(true, "standing: crouching for real lets the toggle go");
+                Cbuf_AddText("vr_mock_hand head\n-speed\n");
+                ctNext();
+            }
+            break;
+        case 6: // seated
+            if (ctWait(crouch.eased < 0.01f && t.frames > 10, "standing again"))
+            {
+                Cvar_SetValueQuick(&vr_bodycal_seated, 1.f);
+                ctNext();
+            }
+            break;
+        case 7:
+            if (t.frames > 3)
+            {
+                t.h0 = lift();
+                Cmd_ExecuteString("vr_crouch_toggle", src_command);
+                ctNext();
+            }
+            break;
+        case 8:
+            if (ctWait(crouch.eased > 0.99f, "seated: the toggle eased in"))
+            {
+                ctCheck(za::abs(lift() - (t.h0 - depth())) < 0.01f,
+                        va("seated: the toggle lowers the lift by the depth (%.3f -> %.3f)", t.h0, lift()));
+                Cmd_ExecuteString("vr_crouch_toggle", src_command);
+                Cvar_SetValueQuick(&vr_bodycal_seated, 0.f);
+                ctNext();
+            }
+            break;
+        case 9: // the stick pulled down, standing still
+            if (ctWait(crouch.eased < 0.01f && t.frames > 10, "seated: eased out"))
+            {
+                t.was = crouch.toggles;
+                Cbuf_AddText("vr_mock_stick main 0 -1\n");
+                ctNext();
+            }
+            break;
+        case 10:
+            if (ctWait(crouch.toggles == t.was + 1, "the stick down toggles"))
+            {
+                ctCheck(crouch.on, "standing still: the turning stick pulled down crouches");
+                Cbuf_AddText("vr_mock_stick main 0 0\n");
+                ctNext();
+            }
+            break;
+        case 11:
+            if (t.frames == 6)
+            {
+                Cbuf_AddText("vr_mock_stick main 0 -1\n");
+            }
+            if (t.frames > 6 && ctWait(crouch.toggles == t.was + 2, "the stick down again"))
+            {
+                ctCheck(!crouch.on, "pulled down again: stands up");
+                Cbuf_AddText("vr_mock_stick main 0 0\n");
+                Cvar_SetValueQuick(&vr_crouch_button, 0.f);
+                ctNext();
+            }
+            break;
+        case 12: // Off: nothing
+            if (t.frames == 6)
+            {
+                Cbuf_AddText("vr_mock_stick main 0 -1\n");
+            }
+            if (t.frames == 42)
+            {
+                ctCheck(crouch.toggles == t.was + 2 && !crouch.on, "Crouch Button Off: the stick down toggles nothing");
+                Cbuf_AddText("vr_mock_stick main 0 0\n");
+                Cvar_SetValueQuick(&vr_crouch_button, 1.f);
+                Cbuf_AddText("setpos 0 -380 25 0 90 0\nnoclip 0\n"); // (setpos turns noclip on)
+                ctNext();
+            }
+            break;
+        case 13: // running fast: the slide wins
+            if (t.frames == 10)
+            {
+                Cbuf_AddText("+speed\nvr_mock_stick off 0 1\n"); // (sprinting: past the slide's speed)
+            }
+            if (t.frames > 10)
+            {
+                const localmotion::Sample m     = localmotion::hosted(CL_SeatIndex());
+                const float               speed = m.valid ? glm::length(glm::vec2{m.velocity.x, m.velocity.y}) : 0.f;
+                if (ctWait(speed >= vr_flat_slide_min.value + 10.f,
+                           va("a run's speed (%.0f, walking %d, ground %d)", speed, m.walking ? 1 : 0, m.onGround ? 1 : 0)))
+                {
+                    t.was = crouch.toggles;
+                    Cbuf_AddText("vr_mock_stick main 0 -1\n");
+                    ctNext();
+                }
+            }
+            break;
+        case 14:
+            if (t.frames == 30)
+            {
+                ctCheck(crouch.toggles == t.was && !crouch.on, "running fast: the stick down slides, no crouch toggle");
+                Cbuf_AddText("vr_mock_stick main 0 0\nvr_mock_stick off 0 0\n-speed\n");
+                migrationChecks();
+                ctEnd();
+            }
+            break;
+        default:
+            break;
+    }
+}
+
+void holsterStep(const SeatCtx& ctx)
+{
+    CrouchTest&         t = crouch.test;
+    const hands::State& s = hands::current();
+    switch (t.step)
+    {
+        case 0:
+            q_strlcpy(t.rthumbWas, Key_Seat()->bindings[K_RTHUMB] ? Key_Seat()->bindings[K_RTHUMB] : "", sizeof(t.rthumbWas));
+            Key_SetBinding(K_RTHUMB, "vr_kick");
+            Cbuf_AddText("vr_mock_hand_to main holster 3\n");
+            ctNext();
+            break;
+        case 1:
+            if (ctWait(onGround() && s.valid && s.hotspot[HAND_MAIN] == body::HS_RIGHT_HIP_HOLSTER && t.frames > 10,
+                       "the empty main hand at the right hip holster"))
+            {
+                ctCheck(stat(ctx, protocol::STAT_QVR_HOLSTERWEAPONUID0 + 3) != 0, "a weapon in the right hip holster");
+                t.was = magholster::bindPresses();
+                Cbuf_AddText("vr_mock_button main stickclick 1\n");
+                ctNext();
+            }
+            break;
+        case 2:
+            if (ctWait(flatkick::busy(), "the kick"))
+            {
+                ctCheck(magholster::bindPresses() == t.was,
+                        "the empty hand resting at a holster: the right stick's click kicks, binds nothing");
+                Cbuf_AddText("vr_mock_button main stickclick 0\nvr_mock_hand_to off holster 3\n");
+                ctNext();
+            }
+            break;
+        case 3:
+            if (ctWait(!flatkick::busy() && s.hotspot[HAND_OFF] == body::HS_RIGHT_HIP_HOLSTER && t.frames > 10,
+                       "the off hand at the right hip holster"))
+            {
+                t.was = magholster::bindPresses();
+                Cbuf_AddText("vr_mock_button off stickclick 1\n");
+                ctNext();
+            }
+            break;
+        case 4:
+            if (t.frames == 3)
+            {
+                Cbuf_AddText("vr_mock_button off stickclick 0\n");
+            }
+            if (t.frames > 3 && ctWait(stat(ctx, protocol::STAT_QVR_MAGBIND0 + 3) != 0, "bound by the left click"))
+            {
+                ctCheck(magholster::bindPresses() == t.was + 1, "the left stick's click binds at the holster as before");
+                ctNext();
+            }
+            break;
+        case 5: // (pressed again: unbound; past the click's debounce)
+            if (t.frames == 12)
+            {
+                Cbuf_AddText("vr_mock_button off stickclick 1\n");
+            }
+            if (t.frames == 16)
+            {
+                Cbuf_AddText("vr_mock_button off stickclick 0\n");
+            }
+            if (t.frames > 16 && ctWait(stat(ctx, protocol::STAT_QVR_MAGBIND0 + 3) == 0, "unbound"))
+            {
+                Cbuf_AddText("vr_mock_hand off\n+grabright\nvr_mock_button main grip 1\n");
+                ctNext();
+            }
+            break;
+        case 6:
+            if (ctWait(stat(ctx, protocol::STAT_QVR_WEAPONUID) != 0, "the gun drawn"))
+            {
+                Cbuf_AddText("vr_mock_hand_to main holster 1\n");
+                ctNext();
+            }
+            break;
+        case 7:
+            if (ctWait(s.hotspot[HAND_MAIN] == body::HS_RIGHT_SHOULDER_HOLSTER && t.frames > 15,
+                       "the gun held still at the right shoulder holster"))
+            {
+                t.was = magholster::bindPresses();
+                Cbuf_AddText("vr_mock_button main stickclick 1\n");
+                ctNext();
+            }
+            break;
+        case 8:
+            t.seen = t.seen || flatkick::busy();
+            if (t.frames == 3)
+            {
+                Cbuf_AddText("vr_mock_button main stickclick 0\n");
+            }
+            if (t.frames > 3 && ctWait(stat(ctx, protocol::STAT_QVR_MAGBIND0 + 1) != 0, "bound by the kick's click"))
+            {
+                ctCheck(magholster::bindPresses() == t.was + 1 && !t.seen,
+                        "holding a gun still at a holster: the right stick's click binds it, no kick");
+                ctNext();
+            }
+            break;
+        case 9:
+            if (t.frames == 12)
+            {
+                Cbuf_AddText("vr_mock_button main stickclick 1\n");
+            }
+            if (t.frames == 16)
+            {
+                Cbuf_AddText("vr_mock_button main stickclick 0\n");
+            }
+            if (t.frames > 16 && ctWait(stat(ctx, protocol::STAT_QVR_MAGBIND0 + 1) == 0, "unbound again"))
+            {
+                Cbuf_AddText("vr_mock_hand_to main holster 3\n");
+                ctNext();
+            }
+            break;
+        case 10:
+            if (t.frames == 15)
+            {
+                Cbuf_AddText("-grabright\nvr_mock_button main grip 0\n");
+            }
+            if (t.frames == 40)
+            {
+                ctEnd();
+            }
+            break;
+        default:
+            break;
+    }
+}
+
+void swimStep(const SeatCtx& ctx)
+{
+    // Twice from the same spot: Crouch Button Off (as before crouchtut), then Stick Down; each 36 frames of the stick
+    // pulled down. The same dive both times (+movedown under water), no toggle.
+    CrouchTest&               t   = crouch.test;
+    const localmotion::Sample m   = localmotion::hosted(CL_SeatIndex());
+    const int                 run = t.step / 3; // 0 Off, 1 Stick Down
+    switch (t.step % 3)
+    {
+        case 0:
+            if (run == 2)
+            {
+                ctCheck(crouch.toggles == t.was && !crouch.on, "swimming: the stick down toggles no crouch");
+                ctCheck(t.h0 > 8.f && za::abs(t.z0 - t.h0) <= 0.25f * za::abs(t.h0) + 4.f,
+                        va("swimming: the stick down dives as before (%.0f units down, Off %.0f)", t.z0, t.h0));
+                ctEnd();
+                return;
+            }
+            Cvar_SetValueQuick(&vr_crouch_button, run == 0 ? 0.f : 1.f);
+            Cbuf_AddText("vr_mock_stick main 0 0\nsetpos 3920 800 200 0 0 0\nnoclip 0\n");
+            ctNext();
+            break;
+        case 1:
+            if (ctWait(m.valid && m.waterLevel >= 3 && za::abs(m.velocity.z) < 80.f && t.frames > 30, "under water"))
+            {
+                t.was   = crouch.toggles;
+                t.seen  = false;
+                t.minVz = m.origin.z; // (where the dive starts)
+                Cbuf_AddText("vr_mock_stick main 0 -1\n");
+                ctNext();
+            }
+            break;
+        case 2:
+            if (t.frames == 36)
+            {
+                const float down         = t.minVz - m.origin.z;
+                (run == 0 ? t.h0 : t.z0) = down;
+                Con_Printf("%s: swimming, Crouch Button %s: %.0f units down in 36 frames\n",
+                           testName,
+                           run == 0 ? "Off" : "Stick Down",
+                           down);
+                ctNext();
+            }
+            break;
+        default:
+            break;
+    }
+}
+
+void crouchTest_f()
+{
+    const char* arg       = Cmd_Argc() > 1 ? Cmd_Argv(1) : "crouch";
+    crouch.test           = CrouchTest{};
+    crouch.test.mode      = !q_strcasecmp(arg, "holster") ? TestMode::Holster
+                            : !q_strcasecmp(arg, "swim")  ? TestMode::Swim
+                                                          : TestMode::Crouch;
+    crouch.test.buttonWas = vr_crouch_button.value;
+    crouch.test.seatedWas = vr_bodycal_seated.value;
+    crouch.test.on        = true;
+}
+
+} // namespace
+
+void testFrame(const SeatCtx& ctx)
+{
+    if (!crouch.test.on || !svstatus::local().active || !ctx.signedOn())
+    {
+        return;
+    }
+    if (!vrActive())
+    {
+        ctCheck(false, "a headset (the mock's) in a game you host");
+        ctEnd();
+        return;
+    }
+    crouch.test.frames++;
+    switch (crouch.test.mode)
+    {
+        case TestMode::Crouch:
+            crouchStep(ctx);
+            break;
+        case TestMode::Holster:
+            holsterStep(ctx);
+            break;
+        case TestMode::Swim:
+            swimStep(ctx);
+            break;
+    }
+}
+
 void registerCommands()
 {
+    Cmd_AddCommand("vr_crouch_toggle_test", crouchTest_f); // Debug > Tests
     Cmd_AddCommand("vr_seated_status", seatedStatus_f);
     Cmd_AddCommand("vr_crouch_toggle", crouchToggle_f);
     Cmd_AddCommand("vr_seated_height_now", heightNow_f);

@@ -1,0 +1,10 @@
+# crouch_toggle_standing: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". crouchtut
+# (ROUND28): vr_crouch_toggle standing as well as seated, on the turning stick pulled straight down by default
+# (vr_crouch_button 1), the wrist gadget's CROUCH mark. Test: Misc/quakevr/crouch_test.sh (vr_crouch_toggle_test).
+title Crouch toggle standing: the turning stick pulled down crouches you, real crouching stands it up
+map vrtesthall
+start 0 -380 25 90
+god
+notarget
+cvar vr_crouch_button 1
+hint Standing, pull the turning stick straight down and let go: your view drops about half a metre and your wrist gadget shows CROUCH lit in reverse. Pull it down again: you stand. Toggle it on and crouch for real: it lets go (you stand back up when you rise). Run fast and pull it down: you slide, no toggle. In water it still swims down.

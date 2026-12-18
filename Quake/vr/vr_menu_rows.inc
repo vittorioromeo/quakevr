@@ -495,20 +495,22 @@ QVR_SLIDER(vr_seated_crouch_depth,
            0.05f,
            "%.2f m",
            ext(0.f, 1.5f),
-           "Seated, how far vr_crouch_toggle (bind it to a button) crouches you. Ducking in the chair crouches "
+           "How far the crouch toggle (Crouch Button) lowers you, seated or standing. Ducking for real crouches "
            "too, as far as your head goes down.")
 QVR_CYCLE(vr_stick_up,
           "Turning Stick Up",
           "On foot, the turning stick pushed straight up from the middle (a turn never does it; swimming it still rises). Kick: a flick up kicks, as the right stick's click does.",
           {0.f, "Nothing"},
           {1.f, "Kick"})
-QVR_CYCLE(vr_seated_crouch_button,
+QVR_CYCLE(vr_crouch_button,
           "Crouch Button",
-          "Seated, a thumbstick press that crouches and stands you up (vr_crouch_toggle). It does only this in "
-          "the game, never its bound key.",
+          "What crouches you and stands you up again (vr_crouch_toggle), seated or standing. Stick Down: the turning "
+          "stick pulled straight down on foot (running fast it slides; swimming it still sinks). A thumbstick press "
+          "does only this in the game, never its bound key. Crouching for real stands the toggle up.",
           {0.f, "Off"},
-          {1.f, "Left Thumbstick Press"},
-          {2.f, "Right Thumbstick Press"})
+          {1.f, "Stick Down"},
+          {2.f, "Left Click"},
+          {3.f, "Right Click"})
 
 // vr_menu_body.inc: pageBodyArms
 QVR_SLIDER(vr_body_tweak_upper_arm,

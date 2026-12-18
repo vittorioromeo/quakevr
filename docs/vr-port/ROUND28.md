@@ -13753,6 +13753,35 @@ before carvedidx's trees; particlecost: a carved trace 1.3 -> 3.4 us).
   plain-build run of the reproduction (new code, beside eleven test runs in the same game folder) timed out with no
   output at all; run again alone it passed, and the verify run and eight timed runs passed: not reproduced.
 
+## crouchtut: a crouch button standing too, the kick wins at the holsters, the tutorial's new steps (branch agent/crouchtut, 2026-12-18)
+
+- **Crouch toggle, standing and seated** (`vr_seated.cpp`): `vr_crouch_toggle` now works standing as well: it lowers
+  the view and the body by `vr_seated_crouch_depth` (0.5 m), eased as seated (`lift()` returns `-depth*eased`
+  standing too; flat play and the height measuring never lift). Crouching for real while toggled lets it go
+  (`cancelByRealCrouch`: the head under standing eye height less `vr_crouch_toggle_cancel`, tunable 0.3 m). The wrist
+  gadget shows CROUCH lit in reverse on its health tile while toggled (`seated::toggled()`).
+- **Its button** `vr_crouch_button` (replaces `vr_seated_crouch_button`; rows: Seated page, Locomotion, Controls):
+  0 Off, 1 Stick Down (default: the turning stick pulled straight down, on foot out of deep water, not in flat play),
+  2 Left Click, 3 Right Click. Stick Down uses the slide's own stick rule (`slide::stickDown`, now shared): it toggles
+  when the pull starts, unless running at the slide's speed (`vr_flat_slide_min`), where the slide wins; swimming and
+  flying keep `+movedown`. An old config's `vr_seated_crouch_button` 1/2 becomes 2/3 (retired-cvar migration). The
+  default is the coordinator's pick; the stick-down slot showed no other action standing (the binds panel lists it).
+- **Magnetic holsters vs the kick** (`vr_magholster.cpp`): checked: an empty right hand at a holster ate the right
+  stick's click (RTHUMB `vr_kick`) as a bind press. Now a click bound to `vr_kick` binds only with a gun in the hand held
+  still (`vr_magholster_kick_still`, 0.6 m/s); otherwise the kick wins. The left stick's click binds as before.
+- **Tutorial** (`vrtutorial_gen.py` `build_crouchtut`, appended late so edict numbers stay): crouch and the spectator
+  camera (room 1), magnetic holsters (room 8), neck snap and limb grab after room 7's enemy shows, one-use guns (amber
+  screen, red X) after it dies, the beam drawing enemies and starting off each level (dark course), a chainsaw by the
+  blades' table with its fuel screen and dry cord (room 12), kick and stomp at room 13's enemy; parry text now names the
+  counter (1.75x within a second); the rifle text the amber screen. Bullet time's "double-tap" matches
+  `vr_bullettime_tap_gesture` 1. Each has a `{flat}` wording except the beam (VR only). Shootable lights left out.
+- **Tests**: `Misc/quakevr/crouch_test.sh` (`vr_crouch_toggle_test crouch|holster|swim`, Debug menu "Crouch Toggle
+  Test"): standing/seated toggle depths, real crouch lets go, stick down on/off, Off, the slide wins at speed,
+  migration, kick vs bind at the holsters, swimming dives as with Off. `Misc/quakevr/tutorial_steps_test.sh`: a walk
+  through every new step. Note: `vr_crouch_test` was already a game cvar; the test command is named apart.
+- **Open**: the crouch tip text says "right stick" (the default turning stick); left-handed players get the left one.
+  agrunt_71 (drops enforcer) and flash_grab (m3_534) fail the same on a 4cbf527df1 build: not from this branch.
+
 ## shootlights3: shootlights2 finished -- dimmed lights relit, carved lamps dark, louder glass, tests (branch agent/shootlights2, 2026-12-18)
 
 - **Shares in the room, not just a number** (his point 2): `lightDim` was right (25/50/75/100 %), but the world relight

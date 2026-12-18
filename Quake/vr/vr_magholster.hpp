@@ -55,8 +55,12 @@ void        gearChain(Gear gear, const hands::State& s, const glm::vec3& home, c
 void init(); // vr_magholster_info, vr_magholster_return
 
 // A button of `hand` pressed or let go, before the game gets its key: true when the magnetic holsters take it (the
-// press and its release).
-[[nodiscard]] bool button(int hand, bool HandInput::* which, bool now);
+// press and its release). `kicker`: a stick press whose key kicks (vr_kick): taken only from a hand holding a weapon,
+// still (vr_magholster_kick_still), else the kick wins (crouchtut).
+[[nodiscard]] bool button(int hand, bool HandInput::* which, bool now, bool kicker);
+
+// The bind presses taken so far (this seat's; vr_crouch_test's holster cases).
+[[nodiscard]] int bindPresses();
 
 // What the local player asked since the last call, taken: 1 the off hand's bind press, 2 the main hand's, 4 every
 // bound weapon home at once (vr_magholster_return).
