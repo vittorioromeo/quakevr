@@ -9,7 +9,6 @@
 #include "cmd.h"
 #include "console.h"
 #include "vr_api_host.h"
-#include "vr_main.hpp"
 #include "vr_process.hpp"
 
 #include "Zancle/Math/Clamp.hpp"
@@ -576,7 +575,7 @@ void debugProbe()
     watch.nextProbe = Sys_DoubleTime();
 }
 
-void debugSwapWait()
+void debugSwapWait(bool behind)
 {
     DebugCap& d = debugCap;
     if (d.hitches > 0)
@@ -585,7 +584,7 @@ void debugSwapWait()
         waitUntil(Sys_DoubleTime() + d.hitchMs * 0.001);
     }
     const double hz = vr_debug_mirror_bgcap.value;
-    if (hz == 0.0 || !headsetUp() || !windowUnfocused() || VR_Unpaced())
+    if (hz == 0.0 || !behind)
     {
         d.allowed = d.endUntil = 0.0;
         return;

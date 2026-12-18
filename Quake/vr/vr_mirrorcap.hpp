@@ -43,8 +43,8 @@ void frameEnded(double endMs, double now);
 [[nodiscard]] const char* debugLine();
 
 // Tests: vr_debug_mirror_bgcap's wait, acted out in the swap (a negative one: in the end call), and
-// vr_debug_swap_hitch's.
-void              debugSwapWait();
+// vr_debug_swap_hitch's. behind: VR up, the window unfocused.
+void              debugSwapWait(bool behind);
 void              debugEndWait();
 void              debugHitch(double ms, int swaps);
 void              forget(); // as if the game had just started

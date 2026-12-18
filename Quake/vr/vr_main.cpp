@@ -3497,7 +3497,8 @@ static void mirrorDebugVsync()
 extern "C" void VR_MirrorPresented(double swapStart)
 {
     mirrorDebugVsync();
-    mirrorcap::debugSwapWait(); // (vr_debug_mirror_bgcap, vr_debug_swap_hitch)
+    // (vr_debug_mirror_bgcap, vr_debug_swap_hitch)
+    mirrorcap::debugSwapWait(headsetUp() && !VR_Unpaced() && windowUnfocused());
     UnpacedSwap& s    = unpacedSwap;
     const double done = Sys_DoubleTime();
     const double ms   = (done - swapStart) * 1000.0;
