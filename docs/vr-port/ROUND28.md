@@ -14063,6 +14063,53 @@ vrdestruct_test was 45/9, all nine lines in the lights room: one rocket at the n
 - **Open:** one picture run (e1m1, flat, the old rule) timed out after 240 s with no output at all; the same script
   passed before it and three times after. Not reproduced, cause not known (carvedtrace's section saw one like it).
 
+## lampverdicts2: his second review of the lamp textures, a lamp's box (branch agent/lampverdicts2, 2026-12-18)
+
+- **The marks:** 203 more in `quakevr/data/geomod_textures.txt`: 60 lights (`lightshoot 1`), 143 not (`lightshoot 0`);
+  the file has 483 now. His second export is partial (`Misc/quakevr/lamp_verdicts_rest_1218.txt`, the shorter page's, "#
+  lamp verdicts 2"), applied with `apply_lamp_verdicts.py`: no rows disagree, no texture is in both exports. 131 of the
+  143 were shot out as lamps and no longer are: lit windows, painted rock, brick and crates with pale pixels,
+  bookshelves, key signs. No texture outside his exports changed what it is, and none of his earlier verdicts. No mask
+  had to be painted.
+- **A lamp's box was too big** (`vr_shootlights.cpp` span, since shootlights): the free run that wraps round the
+  texture's edge was cut in two, so most boxes reached from the lamp to the edge. A face cut close round its lamps then
+  held under the 30% of the box a lamp needs, and had none: Quoth's ceil_nu5 (kellbase1), found by the verdict test, and
+  tech06_2 (dm3, e2m1, e5start). And faces that show no glow of a lamp had an invisible one. The box is the lamp's own
+  now, and a face has the lamp if it shows 15% of the box or 32 texels of it (`onFace`, `onFaceTexels`; a band, 1%, and
+  a marked light's smaller faces as before).
+- **What that changes** (numpy, boxes for polygons, the 44181 faces of shootable textures on the eight games' maps):
+  about 1600 faces that show a light's glow and could not be broken can be now; 14 that show a little of it no longer
+  have the lamp (2 of them 16 texels or more); 4700 faces without any glow lose their invisible one. Lamps where the map
+  had none of that texture's: tech06_2 (dm3, e2m1, dopa's e5start and start), sfloor4_4 (mg3 map7), ceil_nu5, and the
+  unmarked light1_4 (test_obstacles), slip2 (hip1m3), slip1 (hip1m4), mg_comp1 (mg3 map6), door04_1g (ad_akalakha),
+  than_shootable1 (ad_necrokeep), light1 (ad_zendar). None left, the faces showing no glow: baselt_c (mg1 horde7),
+  bblight (ad_mountain), speedbz_mtrimly (ad_tfuma), and the unmarked city5_3wind2 (ad_necrokeep), plaster2 (ad_swampy).
+- **Takes back** lampverdicts' line that horde7's thin baselt_c strips break: they are four texels high and show only
+  the lamp's dark rim, so there is no light to break.
+- **Left for a later review:** 226 of the shorter page's 398 cards, 298 textures, keep the automatic result: 83 cards
+  found as lights, 143 not (120 of those on its "unlikely" list).
+- **Test:** `lamp_verdicts_test.py` reads both exports, with the masks each page showed
+  (`lamp_verdicts_rest_1218_masks.txt`), and holds every light to lamps on a map whose faces show them (the maps whose
+  faces show none are listed in it): 541 textures on 73 maps, 1847 passed, 0 failed. Not checked, their maps being only
+  in the newer id1 pak: light3_2 (dm8's), RARROW and tlight04 (one picture of it); window01_3 (one picture of it), only
+  on Arcane Dimensions' glass pieces, which are no maps.
+- **shootlights2's thrown crate** was aimed at two lamps it cannot touch (e1m1's, 27 and 35 units back in recesses a
+  32-unit crate stops at: the box change moved which lamps come first), six throws between the same two. It picks a lamp
+  whose wall the crate's whole face can reach now (crateReaches), each once. The strike itself is unchanged.
+- **Other tests:** shootlights 28/0, shootlights2 29/0, shootlights5 15/0, 9/0, 21/0, 7/0, 5/0, geomodtex 5/0,
+  lightfixtures 11/0, vrdestruct 54/0, worldrelight 21/0, texstudio 44/0, geomodx 26/0, cache_recover 11/0, agrunt_231
+  passed, mp_shootlights 10/0, mp_geomod 40/0, mp_geomodjoin 21/0, mp_geomodlights 12/0, mp_geomodskyhole 13/0,
+  mp_geomodents 7/0. Failing with the same counts on origin/next 748988a275 built and run in this tree: mp_geomodwater
+  9/1 (the host's settle), mp_geomodflood 7/12. mp_geomoddoors 17/1 once (a wait for A's take), then 27/0 on both.
+  **geomoddoors fails on and off on both:** 2.5 failed checks a run in 20 runs here, 1.7 in 18 on origin/next. In 12
+  runs each under the same load: the VR walk through the blown door 5 and 5, the flat walk 1 and 2, a piece by one
+  hand's touch 6 and 3, the heaviest and a light piece taken 4 and 2, holdlight 2 and 2, loaded 2 and 2. Its AD
+  ad_sepulcher block check (a piece resting where the player's box meets the world first) failed in 6 of the 20 whole
+  runs here and none of the 18 there; that scene alone 2 of 30 on both. Those doors have no lamps and no cause in this
+  change was found; the gap is not explained. **Seen once, not explained:** shootlights2 25/4 (the light's dimming after
+  2 and 3 of 4 lamps) beside other tests, then 29/0 in 13 runs; the test says now if the relight was still busy when it
+  read it. disk_cache_test 18/1 once (an hour-old unfinished write swept), 19/0 in the two runs before.
+
 ## unfocusedmirror: the desktop window stays smooth in VR when another window takes the focus (branch agent/unfocusedmirror, 2026-12-18)
 
 A recording of the game's window fell to 4 frames a second when a notification took the focus. That slow rate was there

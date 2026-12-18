@@ -547,6 +547,53 @@ Extra extra; // seat-shared: the self-test's
     return -1;
 }
 
+// The face of a crate (32 units, spawned up to 17 above the place asked for) thrown straight at the lamp from 64 away
+// gets to its wall: not a lamp set back in a recess the crate stops at (lampverdicts2: e1m1's, 27 and 35 units deep).
+[[nodiscard]] bool crateReaches(const LampView& v)
+{
+    const glm::dvec3 up{0.0, 0.0, 1.0};
+    if (za::abs(v.normal.z) > 0.1)
+    {
+        return false;
+    }
+    const glm::dvec3 side = glm::normalize(glm::cross(up, v.normal));
+    for (const double across : {-16.0, 0.0, 16.0})
+    {
+        for (const double above : {-16.0, 0.0, 16.0, 33.0})
+        {
+            const glm::dvec3 at = v.centre + side * across + up * above;
+            const trace_t tr = worldtrace::serverLine(glm::vec3{at + v.normal * 64.0}, glm::vec3{at + v.normal * 1.0});
+            if (tr.fraction < 1.f || tr.startsolid)
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+// The next whole tlight02 lamp for a crate, far (384) from the one broken by hand; -1 none left.
+[[nodiscard]] int findForCrate()
+{
+    LampView   hand;
+    const bool away = serverLamp(extra.melee, hand);
+    for (int i = 0; i < serverLamps(); i++)
+    {
+        LampView v;
+        if (!serverLamp(i, v) || v.sub != 0 || !q_strcasestr(v.texture, "tlight02") || serverBroken(i) ||
+            (away && glm::length(hand.centre - v.centre) < 384.0) ||
+            za::anyOf(extra.tried.begin(), extra.tried.end(), [&](int k) { return k == i; }))
+        {
+            continue;
+        }
+        if (crateReaches(v))
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
 // A blow of `damage` by the player's main hand on lamp `i`, through the game's melee (VR_Melee_WallMark: its trace
 // on the lamp, the hand's hit sound not yet played this swing).
 [[nodiscard]] bool meleeOn(int i, float damage)
@@ -613,6 +660,12 @@ void nextExtra(const char* phase, int waits = 2)
         nextExtra(phase, 1);
         return false;
     }
+    if (!worldrelight::idle())
+    {
+        Con_Printf("shootlights2: FAIL the relight still busy after %d frames (%s): the checks after it read old light\n",
+                   extra.tries,
+                   phase);
+    }
     extra.tries = 0;
     return true;
 }
@@ -634,7 +687,7 @@ void extraMelee()
         extra.t.check(serverBroken(extra.melee) && clientBroken(extra.melee), name2, "melee: the lamp broken");
     }
     // (a crate before another lamp, then thrown at it)
-    extra.prop = findLike("tlight02", 0, extra.melee, extra.prop);
+    extra.prop = findForCrate();
     extra.attempts++;
     extra.tried.pushBack(extra.prop);
     LampView v;
