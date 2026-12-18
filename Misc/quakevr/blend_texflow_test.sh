@@ -8,7 +8,7 @@
 #   2. the armour's third skin (skin index 2) the same way, without the game;
 #   3. vr_edit_skin finds the source and the skin (-n: what it would run).
 # The exports write the repository's quakevr/progs (the game's folder): the files they touch are copied first and put
-# back after (byte for byte). Before/after images of the fill and the bake: scratch/texflow/<model>/out/*_fill.png,
+# back after (byte for byte), one test at a time (shipped_lock). Before/after images of the fill and the bake: scratch/texflow/<model>/out/*_fill.png,
 # *_bake.png. Prints PASS/FAIL per check and "blend_texflow: N passed, M failed"; exits 1 on a failure.
 AGENT=$1
 source "$(dirname "$0")/qvrtest.sh"
@@ -19,6 +19,7 @@ T=$TREE/scratch/texflow
 PROGS=$TREE/quakevr/progs
 SAVED=$T/saved_progs
 mkdir -p "$SAVED"
+shipped_lock
 for f in "$PROGS"/*v_shot* "$PROGS"/soldier* "$PROGS"/vrgrunt* "$PROGS"/armor* "$TREE/quakevr/data/weapons.txt"; do
     cp -p "$f" "$SAVED/"
 done
@@ -30,7 +31,7 @@ put_back() {
         cmp -s "$f" "$d" || cp -p "$f" "$d"
     done
 }
-trap put_back EXIT # (however it ends)
+trap 'put_back; shipped_unlock' EXIT # (however it ends)
 trap 'exit 130' INT TERM HUP
 blender_half() { # <model> <skin>
     mkdir -p "$T/$1"

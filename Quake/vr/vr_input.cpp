@@ -2773,6 +2773,10 @@ void buttonChanged(const InputState& in, int h, const ButtonKeys& b, bool now)
         const auto fb = b.button == &HandInput::trigger ? flashlight::Button::Trigger
                         : b.button == &HandInput::grip  ? flashlight::Button::Grip
                                                         : flashlight::Button::Secondary;
+        if (now)
+        {
+            flashlight::notePress(h); // (before the lighter, which may take the press: the probe's presslit)
+        }
         if (fb != flashlight::Button::Secondary && lighter::button(h, fb == flashlight::Button::Grip, now))
         {
             return;

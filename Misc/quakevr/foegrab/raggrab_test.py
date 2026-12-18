@@ -77,7 +77,7 @@ gripped, then a vr_mock_play motion moves them (tracking space: x right, y up, -
   shovetopple a grunt pulled over (the knight case's pull) and held on past its time: no shove, no break-free, still
            held by the hand.
   shovesteep (these on an enforcer, its time at 1.5 s) held with its lean limit for a shove at a tenth
-           (vr_foegrab_shove_lean 0.1: any lean is too steep): "too steep ... its wind-up waits", no wind-up, still held.
+           (vr_foegrab_shove_lean 0.1): "too steep ... its wind-up waits"; none begun, or only as it stood that straight.
   shoveyank a real yank in its wind-up, at the default speed: the hand 0.6 m aside in 0.2 s (3 m/s): "called off ...
            yanked (the hand ...)", nothing lands within its time from the yank (or the enforcer is over).
   shoveletgo let go of during the wind-up: called off ("let go of"), no push.
@@ -844,9 +844,15 @@ def case_shovesteep():
     wind, land, push, slid = shove_lines(flat)
     again = re.search(r"shove-off: \S+ \(\d+\) too steep \(leaning ([\d.]+) of ([\d.]+) degrees, the hand [\d.]+ m/s\): its wind-up waits", flat)
     held = "holds monster_enforcer" in marks(flat).get("end", "")
-    verdict(cls == "monster_enforcer" and again and not wind and not land and held and not bad(flat),
-            f"too steep to push from (any lean, the limit at a tenth): its wind-up waits {bool(again)} (leaning "
-            f"{again.group(1) if again else '-'} of {again.group(2) if again else '-'}), a shove begun {bool(wind)}, still held {held}")
+    # (It sways: standing straighter than a tenth of its limit for a moment, its wind-up begins, as it should. Leaning
+    # more than that as it begins is the failure. The lines round to a degree.)
+    lean = re.search(r"winds up after [\d.]+ s held, leaning ([\d.]+) of ([\d.]+) degrees", flat)
+    straight = bool(lean) and float(lean.group(1)) <= 0.1 * float(lean.group(2)) + 0.5
+    waited = bool(again) and float(again.group(1)) > 0.1 * float(again.group(2))
+    verdict(cls == "monster_enforcer" and waited and (straight if wind else (not land and held)) and not bad(flat),
+            f"too steep to push from (the limit at a tenth): its wind-up waits {waited} (leaning "
+            f"{again.group(1) if again else '-'} of {again.group(2) if again else '-'}); "
+            + (f"begun once it stood straight {straight} (leaning {lean.group(1) if lean else '-'})" if wind else f"none begun, still held {held}"))
 
 
 def case_shoveyank():
@@ -930,7 +936,10 @@ def case_pull():
 
 
 def case_still():
+    only = os.environ.get("RAGGRAB_SHOVERS", "")
     for kind in ("grunt", "enforcer", "armedknight"):
+        if only and kind not in only.split(","):
+            continue
         spawn, want, belly, keyed = SHOVERS[kind]
         for how in ("still", "slightly moving"):
             for seed in (7, 8, 9):
