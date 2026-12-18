@@ -129,6 +129,7 @@ extern "C" void VR_ServerInit()
 #endif
     Cmd_AddCommand("vr_model_cache_clear", VR_ModelCacheClear_f);
     Cmd_AddCommand("vr_disk_pack_test", VR_DiskPackTest_f);
+    Cmd_AddCommand("vr_disk_cache_test", VR_DiskCacheTest_f);
     blowline::registerCommands();
     edictindex::registerCommands();
     findradius::registerCommands();

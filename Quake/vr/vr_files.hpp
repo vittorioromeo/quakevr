@@ -119,6 +119,14 @@ void forEachEntry(const char* dir, za::FunctionRef<void(const char* name, bool i
 // The last write time set to `stamp` (lastWriteTime's units): false when it is not there (vr_disk_pack_test's older
 // segments).
 bool setLastWriteTime(const char* path, za::I64 stamp);
+// Seconds since the file's last write by the wall clock (a stale temp file's age); a negative number when it is not
+// there. `ago`: lastWriteTime's stamp of that many seconds ago (a test's old file, setLastWriteTime).
+[[nodiscard]] double  secondsSinceWrite(const char* path);
+[[nodiscard]] za::I64 stampSecondsAgo(double ago);
+
+// A file being written made durable: its bytes flushed to the system and the system's to the disk (fsync), so that a
+// rename after it never leaves a short or empty file behind a power loss or a killed headset. False: not flushed.
+bool syncFile(FILE* f);
 
 // An open file's identity: the file on disk (Windows: its volume and file index; elsewhere its device and inode), its
 // last write time and size. The same file again (a pak opened twice) gives the same; a file changed or replaced, another.

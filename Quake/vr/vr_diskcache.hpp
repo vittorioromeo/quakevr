@@ -61,8 +61,17 @@ struct Part
     za::SizeT   size;
 };
 
-// `parts` (in order) written beside `path` and renamed into place; false: not written (nothing left behind).
+// `parts` (in order) written beside `path` (`<path>.<stamp>.<n>.tmp`), made durable (files::syncFile) and renamed into
+// place; false: not written (nothing left behind). A process killed meanwhile leaves its temp file: sweepTemps.
 bool writeAtomic(const za::String& path, const Part* parts, int count);
+
+// The temp files of writes that never finished (`*.tmp` in `dir`, older than 10 minutes: another copy of the game
+// may be writing a younger one) removed; how many. prepare sweeps its build's folder, the program cache its own.
+int sweepTemps(const za::String& dir);
+
+// A file of the player's cache found amiss (cut short, damaged, another layout) removed, so that the next start
+// doesn't refuse it again when its product writes no new one (a quick tree, below its bar): never the shipped cache's.
+void discard(const za::String& path);
 
 // The product's setting: 0 off, 1 read and write, 2 made anyway and compared.
 [[nodiscard]] int modeOf(Product p);
