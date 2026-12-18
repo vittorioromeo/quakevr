@@ -660,6 +660,12 @@ void nextExtra(const char* phase, int waits = 2)
         nextExtra(phase, 1);
         return false;
     }
+    if (!worldrelight::idle())
+    {
+        Con_Printf("shootlights2: FAIL the relight still busy after %d frames (%s): the checks after it read old light\n",
+                   extra.tries,
+                   phase);
+    }
     extra.tries = 0;
     return true;
 }
