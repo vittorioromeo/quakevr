@@ -88,6 +88,7 @@ VR: The headset stutters for under half a second, then is smooth again; the wind
 Flat-screen or VR: Stand beside the two explosive boxes and blow up the near one with the dagger, then again by shooting it. The blast now hurts you the same both ways, and kills you at 100 health that close. {tags:flatscreen,vr,physics,weapons} {test:vrragtriggers}
 Flat-screen or VR: Shoot crates with the shotguns, nailguns and lightning gun. Each shot slides the crate a little along the shot, less for a large one, and turns it when you hit it near a corner; none should fly off and a stack should not fall from one nail. {tags:flatscreen,vr,physics,weapons} {test:vrragtriggers}
 Flat-screen or VR: Start E1M1. There should be no dynamite on the first ramp. Then change Dynamite Amount (Advanced Settings, Carrying and Throwing, Crates) and restart the map: 0 gives none in or by the crates, 4x plenty. {tags:flatscreen,vr,physics} {test:e1m1}
+Flat-screen: Stand in front of the sword grunt with the sword just held, then after a few swings. Every blow lands; only holding the right mouse button parries. {tags:flatscreen,weapons,enemies} {test:flat_parry}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
