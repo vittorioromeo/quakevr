@@ -82,10 +82,10 @@ IN_FOLEY = ("reload_mag_in_recorded.wav",)
 ATTACH_TARGET = -21.5
 # reload_mag_in.wav: the recording with the old synthesised insert's catch and knock under it (its slide left out: the
 # hiss was the gamey part), low-passed to its body and lined up on the recording's click, BLEND_BODY of the recording's
-# peak (as loud as its click: its loudest 100 ms A-weighted -14.2 dB, midway between the recording's -18.6 and the old
+# peak (at 1.0, as loud as its click: its loudest 100 ms A-weighted -14.2 dB, midway between the recording's -18.6 and the old
 # one's -10.0); then at the synthesised one's level as far as the knee lets it (the recording's was 1.2 dB under it)
 BLEND_LOW = 1800.0
-BLEND_BODY = 1.0
+BLEND_BODY = 0.6  # his pick (2026-12-18), the review page's "lighter": -15.9 dB
 MAG_IN_TARGET = -12.1
 
 
