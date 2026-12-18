@@ -5,7 +5,7 @@
 #   at       the player walked at the gate is in the room it leads to (vr_portals_turned_test);
 #   trips    he went through a teleporter once: walked through and Quake's teleport counted together.
 #   1  e2m1 side 0 (set in a wall, one way): its floor, its whole frame, from behind its gone wall; a save of it loaded.
-#   2  dm5 side 3 (a free-standing sheet, paired): its floor, its plinth; e1m3's two gates, all blasted round each.
+#   2  dm5 side 3 (a free-standing sheet, paired): its floor, its plinth; e1m3's two gates, the floor of each.
 #   3  vrteleporters side 2 (flush in a wall, paired): its floor, one side, its whole frame; uncarved, as ever.
 #   4  a locked gate (a targetname: shut until fired), blasted round and not, player and grunt: shut, then fired, through.
 #   5  no second trip: the far end blasted (rubble in the exit), both ends; a destination standing in the blasted gate's surface; the VR teleport's arrival;
@@ -34,8 +34,9 @@ s1="${s1}map e2m1;wait15;god;notarget;$EA;$T teledry $EI;save telecarve_t;wait5;
 D="1050 -768 240 0 0 0"; DI="1122 -768 250"; DX="888 376"
 s2="$(gate dm5 dm5_floor "$(c 1100 -768 204 0 0 1)" "$DI" "$D" "$DX" 300)"
 s2="$s2$(gate dm5 dm5_plinth "$(c 1100 -768 204 0 0 1);$(c 1120 -768 200 0 0 1);$(c 1140 -768 204 0 0 1)" "$DI" "$D" "$DX" 300)"
-s2="$s2$(gate e1m3 e1m3_east "$(c 1752 128 -138 0 0 1);$(c 1776 92 -95 0 -1 0);$(c 1776 164 -95 0 -1 0);$(c 1792 128 -95 0 -1 0)" "1780 128 -95" "1704 128 -106 0 0 0" "1360 704" 250)"
-s2="$s2$(gate e1m3 e1m3_south "$(c 1608 -656 -138 0 0 1);$(c 1572 -680 -95 -1 0 0);$(c 1644 -680 -95 -1 0 0);$(c 1608 -696 -95 -1 0 0)" "1608 -684 -95" "1608 -608 -106 0 270 0" "1612 -372" 200)"
+# (e1m3's stand in niches behind secret doors, over a 20-unit sill: started inside, the door shut behind him)
+s2="$s2$(gate e1m3 e1m3_east "$(c 1764 128 -160 0 0 1)" "1778 128 -95" "1768 128 -134 0 0 0" "1360 900" 250)"
+s2="$s2$(gate e1m3 e1m3_south "$(c 1608 -660 -160 0 0 1)" "1608 -682 -95" "1608 -657 -134 0 270 0" "1612 -200" 200)"
 
 V="-256 560 28 0 90 0"; VI="-256 644 48"; VX="-256 1040"
 VF="$(c -256 616 0 0 0 1)"; VL="$(c -304 640 48 0 -1 0)"
