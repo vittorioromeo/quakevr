@@ -258,6 +258,9 @@ void lyingTest_f();
 void bloodEmitters_f(); // vr_blood_emitters [reset]: the blood particles made by emitter (vr_particles_blood.cpp)
 // vr_particle_waste_report: the shaded fragments that showed (next to) nothing since the last (vr_debug_particle_waste).
 void wasteReport_f();
+// vr_particle_census: the live particles by kind (their type, lying flat, on a liquid, still, lit, a bubble) and their
+// last frame's CPU passes (particlecost: what grows with a gore pile).
+void census_f();
 // vr_water_foam_info: the shore's foam particles (vr_water_foam_particles and lava's, slime's): the world's shore
 // segments, those near, the last frame's spawned, how many the rates ask to be alive (the cap: 600), the cost.
 void shoreFoamInfo_f();

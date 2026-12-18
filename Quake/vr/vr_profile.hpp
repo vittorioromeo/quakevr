@@ -89,6 +89,13 @@ enum Phase
     Spectator,  // the window's spectator camera (vr_window_view 2): its whole scene
     WindowView, // its image drawn to the window
     View3D,     // SCR_UpdateScreen's 3D refresh ("3D"): both eyes and the mirror in VR, the one view in flat mode
+    // The particles' and the gore's CPU work a frame (particlecost: vr_bench's per-frame series of each, its p99)
+    ParticleSim,   // "particle sim": the step, the drops' rises, the dead taken out
+    ParticleLight, // "particle light": the lightmap's and the dynamic lights' light
+    ParticleVerts, // "particle verts": the GPU's records
+    ParticleLying, // "particle lying": the rings and foam on the waves (each view's)
+    Drips,         // "drips": water off the wet, blood off the wounded (vr_drips.cpp)
+    Bloodstreams,  // "bloodstreams": blood pouring from wounds (vr_bloodstream.cpp)
     PhaseCount
 };
 

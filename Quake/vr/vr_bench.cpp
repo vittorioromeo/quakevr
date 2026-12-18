@@ -227,6 +227,7 @@ struct Capture
     za::I64                poseNs{0};
     za::U64                cyclesBefore{0};
     double                 cpuPhaseSum[PhaseCount]{};
+    za::Vector<float>      cpuPhase[PhaseCount]; // each frame's (ms): the JSON's percentiles of each phase
     double                 gpuPhaseSum[PhaseCount]{};
     int                    gpuFrames{0};
     double                 countSum[CountCount]{};
@@ -529,6 +530,24 @@ void finish()
     {
         fprintf(f, "%s\"%s\": %.4f", i ? ", " : "", profile::phaseName(static_cast<profile::Phase>(i)), c.cpuPhaseSum[i] / frames);
     }
+    // Each phase that ran: its frames' median, 99th percentile and worst (ms).
+    fprintf(f, "},\n  \"cpu_phase_pct_ms\": {");
+    first = true;
+    for (int i = 0; i < PhaseCount; i++)
+    {
+        if (c.cpuPhaseSum[i] > 0.0)
+        {
+            const Stats ps = stats(c.cpuPhase[i]);
+            fprintf(f,
+                    "%s\"%s\": [%.4f, %.4f, %.4f]",
+                    first ? "" : ", ",
+                    profile::phaseName(static_cast<profile::Phase>(i)),
+                    ps.p50,
+                    ps.p99,
+                    ps.max);
+            first = false;
+        }
+    }
     fprintf(f, "},\n  \"gpu_frames\": %d,\n  \"gpu_phase_ms\": {", c.gpuFrames);
     first = true;
     for (int i = 0; i < PhaseCount; i++)
@@ -655,6 +674,8 @@ void begin_f()
     {
         c.cpuPhaseSum[i] = 0.0;
         c.gpuPhaseSum[i] = 0.0;
+        c.cpuPhase[i].clear();
+        c.cpuPhase[i].reserve(reserve);
     }
     for (int k = 0; k < CountCount; k++)
     {
@@ -784,6 +805,7 @@ void frame(double periodMs, double hostMs, double busyMs, const za::I64 (&phaseN
     for (int i = 0; i < PhaseCount; i++)
     {
         c.cpuPhaseSum[i] += static_cast<double>(phaseNs[i]) / 1e6;
+        c.cpuPhase[i].pushBack(static_cast<float>(static_cast<double>(phaseNs[i]) / 1e6));
     }
     if (c.frames % countEvery == 0)
     {

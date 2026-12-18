@@ -1933,7 +1933,7 @@ Quake/vr/vr_drips.cpp|lastFrame 1
 Quake/vr/vr_drips.cpp|lastTime 1
 Quake/vr/vr_drips.cpp|lastWorld 1
 Quake/vr/vr_drips.cpp|lastWorldGen 1
-Quake/vr/vr_drips.cpp|nextScan 1
+Quake/vr/vr_drips.cpp|scan 1
 Quake/vr/vr_drips.cpp|probes 1
 Quake/vr/vr_drips.cpp|rng 1
 Quake/vr/vr_drips.cpp|saved 1

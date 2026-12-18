@@ -159,12 +159,12 @@ za::FastNonCryptoRng rng{static_cast<za::U64>(za::Clock::nowNanoseconds())};
 za::Vector<za::U32>  drawnStamp; // by cl_entities number: the frame it was last in cl_visedicts
 za::U32              frameStamp = 1;
 double               lastTime   = -1.0;
-double               nextScan   = 0.0;
-int                  lastFrame  = -1;
-const qmodel_t*      lastWorld  = nullptr;
-int       lastWorldGen = -1; // (worldGeneration: the same map loaded again keeps cl.worldmodel, not cl_entities)
-za::SizeT cursor       = 0;  // the round robin's start (wets, then bleeders)
-glm::vec3 eyes{0.f};
+
+int             lastFrame    = -1;
+const qmodel_t* lastWorld    = nullptr;
+int             lastWorldGen = -1; // (worldGeneration: the same map loaded again keeps cl.worldmodel, not cl_entities)
+za::SizeT       cursor       = 0;  // the round robin's start (wets, then bleeders)
+glm::vec3       eyes{0.f};
 
 // The test's overrides (vr_drips_test): the rates (0: the tunables'), its probes.
 float    testRate       = 0.f;
@@ -382,41 +382,18 @@ void look(Wet& w, const glm::vec3& lo, const glm::vec3& hi, float dt)
     }
 }
 
-// The client's models, ten times a second: the ones in a liquid soaked; the gone forgotten.
-void scan(float dt)
+// The client's models, each ten times a second, spread over the frames (scanSome): the ones in a liquid soaked; the
+// gone forgotten once a sweep. (particlecost: all of them in one frame every 0.1 s was the drips' worst frames, growing
+// with the gibs and corpses lying about: 2-13 ms in his profiler3 fight's trace.)
+struct ScanState
 {
-    for (int i = 1; i < cl.num_entities; i++)
-    {
-        entity_t& e = cl_entities[i];
-        if (i == cl.viewentity || !e.model || e.model->type != mod_alias || e.msgtime != cl.mtime[0])
-        {
-            continue;
-        }
-        glm::vec3 lo, hi;
-        if (!boxOf(e, lo, hi))
-        {
-            continue;
-        }
-        const int botLiq = groundBox(lo, hi);
-        Wet*      w      = find(&e);
-        if (!w)
-        {
-            w = addSaved(&e, i, What::Thing, -1);
-        }
-        if (!w)
-        {
-            if (botLiq <= 0)
-            {
-                continue; // dry and out of any liquid: nothing to look after
-            }
-            w = add(&e, i, What::Thing, -1);
-            if (!w)
-            {
-                continue;
-            }
-        }
-        look(*w, lo, hi, dt);
-    }
+    za::SizeT next{1};    // the next entity number to look at
+    double    carry{0.0}; // the entities owed a look (a part of one carried to the next frame)
+};
+ScanState scan;
+
+void forgetGone()
+{
     za::vectorEraseIf(wets,
                       [](const Wet& w)
     {
@@ -427,6 +404,64 @@ void scan(float dt)
         return w.num <= 0 || w.num >= cl.num_entities || !cl_entities[w.num].model ||
                cl_entities[w.num].msgtime != cl.mtime[0];
     });
+}
+
+void lookThing(int i, float dt)
+{
+    entity_t& e = cl_entities[i];
+    if (i == cl.viewentity || !e.model || e.model->type != mod_alias || e.msgtime != cl.mtime[0])
+    {
+        return;
+    }
+    glm::vec3 lo, hi;
+    if (!boxOf(e, lo, hi))
+    {
+        return;
+    }
+    const int botLiq = groundBox(lo, hi);
+    Wet*      w      = find(&e);
+    if (!w)
+    {
+        w = addSaved(&e, i, What::Thing, -1);
+    }
+    if (!w)
+    {
+        if (botLiq <= 0)
+        {
+            return; // dry and out of any liquid: nothing to look after
+        }
+        w = add(&e, i, What::Thing, -1);
+        if (!w)
+        {
+            return;
+        }
+    }
+    look(*w, lo, hi, dt);
+}
+
+// This frame's share of the sweep (`frameDt` s of it: every entity once in scanEvery s), from where the last left off;
+// the gone forgotten each time it starts over.
+void scanSome(float frameDt)
+{
+    const int entities = cl.num_entities;
+    const int count    = entities - 1;
+    if (count <= 0)
+    {
+        return;
+    }
+    scan.carry = za::min(scan.carry + static_cast<double>(count) * frameDt / scanEvery, static_cast<double>(count));
+    int todo   = static_cast<int>(scan.carry);
+    scan.carry -= todo;
+    while (todo-- > 0)
+    {
+        if (scan.next >= static_cast<za::SizeT>(entities))
+        {
+            scan.next = 1;
+            forgetGone();
+        }
+        lookThing(static_cast<int>(scan.next), static_cast<float>(scanEvery));
+        scan.next++;
+    }
 }
 
 // Your own (each frame): the body (the player's box from the feet to the eyes), the hands, the held and holstered weapons.
@@ -1516,11 +1551,7 @@ void frame(const glm::vec3& head)
     // Looking: the client's models ten times a second, your own and the probes each frame.
     if (water)
     {
-        if (cl.time >= nextScan || cl.time < nextScan - 1.0)
-        {
-            scan(static_cast<float>(scanEvery));
-            nextScan = cl.time + scanEvery;
-        }
+        scanSome(dt);
         lookOwn(dt);
     }
     for (Wet& w : wets)
@@ -1689,9 +1720,10 @@ void clear()
         wets.clear();
     }
     bleeders.clear();
-    lastTime = -1.0;
-    nextScan = 0.0;
-    cursor   = 0;
+    lastTime   = -1.0;
+    scan.next  = 1;
+    scan.carry = 0.0;
+    cursor     = 0;
 }
 
 const char* saveLines()
