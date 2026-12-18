@@ -102,6 +102,7 @@
 #include "vr_render.hpp"
 #include "vr_rope.hpp"
 #include "vr_screenstyle.hpp"
+#include "vr_oneusescreen.hpp"
 #include "vr_selfcollide.hpp"
 #include "vr_shells.hpp"
 #include "vr_shock.hpp"
@@ -2184,6 +2185,12 @@ void idleAttachments(
         {
             angles.y = -angles.y; // (mirrored as the gun's own angle offsets are: weaponAngleOffsets)
             angles.z = -angles.z;
+        }
+        if (oneusescreen::styled(slot))
+        {
+            // A one-use gun's (vr_oneusescreen.hpp): its clip, the rounds or fuel it has left (-1 not told).
+            oneusescreen::queue(slot, pos, idleAttachmentAngles(drawn, slot, mirrored, angles), mirrored, clip);
+            return;
         }
         glm::vec3 tint{};
         const bool warn = idleAmmoWarning(e.model, clip, clipSize, tint, seenCvar); // (low or empty: vr_ammo_color_warn)

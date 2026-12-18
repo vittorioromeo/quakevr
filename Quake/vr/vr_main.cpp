@@ -180,6 +180,7 @@
 #include "vr_msgtokens.hpp"
 #include "vr_ctrlicons.hpp"
 #include "vr_text3d.hpp"
+#include "vr_oneusescreen.hpp"
 #include "vr_tips.hpp"
 #include "vr_timescale.hpp"
 #include "vr_timescale_tracking.hpp"
@@ -2819,6 +2820,7 @@ extern "C" void VR_ClientInit()
     Cmd_AddCommand("vr_bigfont", bigfont::report_f);
     fontstyle::init(); // Menu > Fonts (vr_fontstyle.cpp): its cvars rebuild the font as they change; vr_fontstyle_test
     text3d::init();    // vr_fontstyle_live_test (vr_text3d.cpp)
+    oneusescreen::init(); // vr_oneuse_screen_test (vr_oneusescreen.cpp)
     Cmd_AddCommand("vr_checklist", checklist::command_f);
 #ifndef QVR_DEDICATED
     Cmd_AddCommand("vr_scenario", [] { scenario::command(scenario::validateView); });

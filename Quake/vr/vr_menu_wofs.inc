@@ -914,28 +914,56 @@ za::Vector<Item> pageWofsScreen()
         return weaponOffsetsNoWeapon(list, slot);
     }
     const auto s = weaponOffsetsSlider;
-    list.pushBackMultiple(header("Ammo Screen"),
-                          s("Screen X", Key::WpnTextX, -20.f, 20.f, 0.05f, "%.2f").extend(-100.f, 100.f),
-                          s("Screen Y", Key::WpnTextY, -20.f, 20.f, 0.05f, "%.2f").extend(-100.f, 100.f),
-                          s("Screen Z", Key::WpnTextZ, -20.f, 20.f, 0.05f, "%.2f").extend(-100.f, 100.f),
-                          s("Screen Pitch", Key::WpnTextPitch, -180.f, 180.f, 0.5f, "%.1f"),
-                          s("Screen Yaw", Key::WpnTextYaw, -180.f, 180.f, 0.5f, "%.1f"),
-                          s("Screen Roll", Key::WpnTextRoll, -180.f, 180.f, 0.5f, "%.1f"),
-                          s("Screen Scale", Key::WpnTextScale, 0.05f, 3.f, 0.05f, "%.2f").extend(0.01f, 10.f),
-                          s("Text Size", Key::WpnTextFont, 0.3f, 2.5f, 0.05f, "%.2fx")
-                              .extend(0.05f, 10.f)
-                              .help("The numbers' size on the screen, times the font's: the glass and its housing stay as they are. With "
-                                    "the CRT look, text larger than the glass is cut off at its edge."),
-                          s("Text Right", Key::WpnTextShiftX, -0.5f, 0.5f, 0.01f, "%.2f")
-                              .extend(-2.f, 2.f)
-                              .help("Moves the numbers right on the glass (left if negative), in shares of the glass's width: the glass "
-                                    "stays."),
-                          s("Text Up", Key::WpnTextShiftY, -0.5f, 0.5f, 0.01f, "%.2f")
-                              .extend(-2.f, 2.f)
-                              .help("Moves the numbers up on the glass (down if negative), in shares of the glass's height: the glass "
-                                    "stays."),
-                          cycle("Ammo Screen", weapons::editCvar(slot, Key::WpnTextMode), {{1.f, "Shown"}, {0.f, "Hidden"}})
-                              .help("Whether this weapon shows its ammunition screen (every weapon's: Screens, Weapon Ammo Screen)."));
+    list.pushBackMultiple(
+        header("Ammo Screen"),
+        cycle("Style", weapons::editCvar(slot, Key::WpnTextStyle), {{0.f, "Regular"}, {1.f, "One-Use"}})
+            .help("Regular: the CRT glass of the reloadable guns. One-Use: a gun that is never reloaded (an enemy's, "
+                  "the flare gun, the chainsaw's fuel): amber digits between tick bars in a riveted metal bezel of "
+                  "its own, red with a big X once spent (its own rows below)."),
+        s("Screen X", Key::WpnTextX, -20.f, 20.f, 0.05f, "%.2f").extend(-100.f, 100.f),
+        s("Screen Y", Key::WpnTextY, -20.f, 20.f, 0.05f, "%.2f").extend(-100.f, 100.f),
+        s("Screen Z", Key::WpnTextZ, -20.f, 20.f, 0.05f, "%.2f").extend(-100.f, 100.f),
+        s("Screen Pitch", Key::WpnTextPitch, -180.f, 180.f, 0.5f, "%.1f"),
+        s("Screen Yaw", Key::WpnTextYaw, -180.f, 180.f, 0.5f, "%.1f"),
+        s("Screen Roll", Key::WpnTextRoll, -180.f, 180.f, 0.5f, "%.1f"),
+        s("Screen Scale", Key::WpnTextScale, 0.05f, 3.f, 0.05f, "%.2f").extend(0.01f, 10.f),
+        s("Text Size", Key::WpnTextFont, 0.3f, 2.5f, 0.05f, "%.2fx")
+            .extend(0.05f, 10.f)
+            .help("The numbers' size on the screen, times the font's: the glass and its housing stay as they are. With "
+                  "the CRT look, text larger than the glass is cut off at its edge."),
+        s("Text Right", Key::WpnTextShiftX, -0.5f, 0.5f, 0.01f, "%.2f")
+            .extend(-2.f, 2.f)
+            .help("Moves the numbers right on the glass (left if negative), in shares of the glass's width: the glass "
+                  "stays."),
+        s("Text Up", Key::WpnTextShiftY, -0.5f, 0.5f, 0.01f, "%.2f")
+            .extend(-2.f, 2.f)
+            .help("Moves the numbers up on the glass (down if negative), in shares of the glass's height: the glass "
+                  "stays."),
+        cycle("Ammo Screen", weapons::editCvar(slot, Key::WpnTextMode), {{1.f, "Shown"}, {0.f, "Hidden"}})
+            .help("Whether this weapon shows its ammunition screen (every weapon's: Screens, Weapon Ammo Screen)."));
+    const char* bezelMoveHelp =
+        "Moves the One-Use screen's metal bezel off its glass (right, up, out of the glass), in the "
+        "screen's pixels: it grows with Screen Scale.";
+    const char* bezelTurnHelp =
+        "Turns the One-Use screen's metal bezel on its glass (degrees: about the glass's right, up "
+        "and out), as to sit it on a sloped part of the gun.";
+    list.pushBackMultiple(header("One-Use Screen"),
+                          s("Full Count", Key::WpnTextFull, 0.f, 200.f, 1.f, "%.0f")
+                              .extend(0.f, 1000.f)
+                              .help("The rounds (or fuel) it holds full: the tick bars either side of the digits empty from it. 0, or "
+                                    "less than it has: what it has."),
+                          cycle("Counts", weapons::editCvar(slot, Key::WpnTextFuel), {{0.f, "Rounds"}, {1.f, "Fuel %"}})
+                              .help("Rounds: the rounds left. Fuel %: the fuel left as a percentage of Full Count (the chainsaw, the "
+                                    "drill, the flamethrowers)."),
+                          s("Bezel X", Key::WpnBezelX, -10.f, 10.f, 0.1f, "%.1f").extend(-50.f, 50.f).help(bezelMoveHelp),
+                          s("Bezel Y", Key::WpnBezelY, -10.f, 10.f, 0.1f, "%.1f").extend(-50.f, 50.f).help(bezelMoveHelp),
+                          s("Bezel Z", Key::WpnBezelZ, -10.f, 10.f, 0.1f, "%.1f").extend(-50.f, 50.f).help(bezelMoveHelp),
+                          s("Bezel Pitch", Key::WpnBezelPitch, -180.f, 180.f, 0.5f, "%.1f").help(bezelTurnHelp),
+                          s("Bezel Yaw", Key::WpnBezelYaw, -180.f, 180.f, 0.5f, "%.1f").help(bezelTurnHelp),
+                          s("Bezel Roll", Key::WpnBezelRoll, -180.f, 180.f, 0.5f, "%.1f").help(bezelTurnHelp),
+                          s("Bezel Scale", Key::WpnBezelScale, 0.f, 3.f, 0.05f, "%.2f")
+                              .extend(0.f, 10.f)
+                              .help("The bezel's size, times the glass's (0: no bezel)."));
     return list;
 }
 

@@ -26,6 +26,7 @@
 #include "vr_testkit.hpp"
 #include "vr_units.hpp"
 #include "vr_api_fs.h"
+#include "vr_api_render.h"
 #include "q_gltypes.h"
 
 
