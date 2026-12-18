@@ -13616,3 +13616,67 @@ only after `vr_android_share`. Also fixed: the installer paragraph said WAV-only
 (QuestFiles.MusicFormats, android.cmake stb_vorbis).
 - **Open**: not tried on a headset: whether SideQuest's own folder uploads need the permissions line (said: run it
   after any copy), and Windows Explorer (MTP) copies into Android/data (not mentioned).
+
+## carvedtrace: a sweep through the carved world meets each carved brush's pieces once, those on its line (branch agent/carvedtrace, 2026-12-18)
+
+Found by stealthnoise and particlecost: line tests got dearer as craters piled up (stealthnoise: 2 -> 10-13 us a line,
+before carvedidx's trees; particlecost: a carved trace 1.3 -> 3.4 us).
+
+- **Measured first** (origin/next e8f2037ede, plain build; profiler3.sav carved in steps as box3dpre's reproduction:
+  a window as loaded, then every monster blasted, then three rounds of 20 blasts into the pool's floor; 360 frames a
+  window; `vr_hull_carved time 1` now also counts the carved brushes a sweep met and the pieces it clipped): a carved
+  sweep 1.05 -> 2.19 us while the pieces went 740 -> 4230 (1322 in the pool floor), and its pieces clipped 5.7 -> 13.0
+  a sweep; the carved brushes it met stayed 1.5-2.1. The carved sweeps are 1300-3200 a frame (0.5-1.2 M a window), the
+  server's SV_Move only 106-165 a tick of them: the rest are the client's lines (`worldtrace`: drips, particles,
+  decals, bodies, the flashlight) and the crater lighting's (`brushlight::worldFirst`, on the pool).
+- **Why it grew** (`vr_hull_query.cpp`, `clipCarved`): a carved brush stands in every solid leaf it filled as compiled,
+  and a sweep through its craters crosses many of those leaves. At each one the sweep gathered the brush's pieces in its
+  whole bounding box again (carvedidx's tree, by bounds) and clipped every one: a long or slanted line's box holds many
+  of the pool floor's long slabs, and the same ones were clipped again at each leaf. Not the cause: the per-trace setup
+  (`carvedReach`'s blocks, `publishedBrushes`), the clip brushes, the contents (carvedidx's trees already), the
+  edict-side hull swap (the world's narrower box only picks mins/maxs).
+- **Fixed**, same answers by construction:
+  - A sweep meets a carved brush's pieces once (`Sweep::met`, up to 16 brushes a sweep; more are met again as before).
+    A piece clipped again changes nothing: its entry is the same fraction, never nearer than the one it already set
+    (the strict `<`), and its solid flags are the same values again.
+  - Only the pieces whose reach the sweep's centre line meets (`lineMeets`, `lineMeetsPiece`, the tree's nodes in
+    `gatherPieces` too): a piece's reach is its bounds and `pieceReach` (the tree's own pad, now one helper), grown by
+    the box and a unit. Grown by the box (`grows` 1), a piece's planes hold no point outside that, and the sweep's
+    DIST_EPSILON (a 32nd) is far inside the unit, so a piece the line misses is one clipToBrush would leave alone. The
+    pieces met are still taken in their own order (a tie goes to the first). Only a world sweep's box (not a turned
+    or halved one's: those keep the bounds).
+  - The brush-test count is fewer (it is not an answer): `vr_hull_carved check`'s long sweeps 46.8 -> 17.0 a sweep.
+- **Same answers, proven**: `vr_hull_carved verify 1` (Debug > World and Physics > Carved World Sweeps Verify) asks
+  every carved sweep the game makes the old way too and compares fraction, end, plane, startsolid, allsolid, inopen
+  and inwater bit for bit (`sameTrace`, now the check's too); `vr_hull_carved verdict` ends on "carvedtrace_verify":
+  11 543 635 sweeps over the whole profiler3 run (4 windows, the blasts between), 0 differ. `vr_hull_carved check`
+  now compares the trees and the new sweep against every piece walked the old way: 80000/80000 the same on that pile.
+  `vr_hull_carved oldsweep 1` keeps the game sweeping the old way (the A/B's other side; no cvar, a test aid).
+- **Measured** (ThinLTO, `run.sh --exclusive`, holding pcprof.lock; old, new, new, old twice: 4 runs a side, medians;
+  `scratch/ct_ab.sh`, `ct_sum.py`):
+
+  | window (pieces) | carved sweep, us | pieces clipped a sweep | SV_Move own, us a call |
+  |---|---|---|---|
+  | as loaded (740) | 1.05 -> 0.85 | 5.7 -> 0.68 | 0.83 -> 0.87 |
+  | monsters blasted (2850) | 0.95 -> 0.90 | 2.0 -> 0.50 | 0.99 -> 0.89 |
+  | +20 pool blasts (3130) | 1.52 -> 0.93 | 7.7 -> 0.83 | 0.95 -> 0.80 |
+  | +40 (3770) | 2.07 -> 0.96 | 11.8 -> 1.02 | 0.96 -> 0.77 |
+  | +60 (4230) | 2.19 -> 0.96 | 13.0 -> 1.07 | 0.89 -> 0.77 |
+
+  e1m1 uncarved: SV_Move 0.273 -> 0.275 us a call (medians of 4; nothing carved, the code is not reached).
+- **The heavy callers' totals** are not comparable run to run: the fight's outcome depends on the frames' wall time
+  (the crater jobs land a different number of frames after a blast), and the new runs kept more monsters alive after
+  the monster blasts (15, 15, 15, 11 against 7, 11, 8, 13), so their server tick is dearer for that (Box3D's frame end
+  +0.34 ms, SV_Move 106 -> 159 calls a tick), not for the sweeps. On that: the noise bench (`vr_systems_test 34`)
+  0.058 -> 0.065 ms a noise at the end (no longer bound by its lines since stealthnoise), drips 0.036 -> 0.041 ms a
+  frame, the toss movers' total 0.14 -> 0.17 ms a tick with more of them.
+- Also: the tick profiler's "carved world clip" part (world_clipqvr.c, round VR_GeomodClipWorld) and a Tracy zone,
+  "carved world trace".
+- **Tests**: carvedidx 80000/0, geomodtrace 21/0, geomodsave 37/0, carve_liquid 5/0, selfchecks, hullhit hit and walk
+  pass; geomod 12/2, geomodwater 14/8, vrdestruct 46/8 (the lights room) and drill 38/23 fail the same on origin/next
+  built and run the same way in this tree (the same FAIL lines; geomodwater's main-thread budget line fails on both,
+  a timing check run beside other games).
+- **Open**: what is left of a carved sweep (~0.9 us) is mostly the compiled hull's walk and the leaves' brush tests;
+  the client's world lines (`geomodnet::worldTrace`) also walk the runtime world pieces by the cells index on top. One
+  plain-build run of the reproduction (new code, beside eleven test runs in the same game folder) timed out with no
+  output at all; run again alone it passed, and the verify run and eight timed runs passed: not reproduced.

@@ -6,8 +6,10 @@
 #include "vr_hull_query.hpp"
 #include "vr_geomod.hpp"
 #include "vr_api_phys.h"
+#include "vr_tracy.h"
 #include "Zancle/Algorithm/NthElement.hpp"
 #include "Zancle/Base/Ctzll.hpp"
+#include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -61,6 +63,13 @@ struct Sweep
     const BoxTurn* turn       = nullptr; // the box is turned (portal body portion only); ext: its bound's half size
     Plane          hitFace{};            // hitPlane when it is a turned box's own face (clipToTurnedFaces)
     const Carved*  over = nullptr;       // the world carved (carvedTrace): its carved brushes met as their pieces
+    // carvedtrace: a carved brush is in every solid leaf it filled as compiled, and a sweep through its craters reaches
+    // many of them; its pieces are met once a sweep (a piece met again changes nothing: the same fraction can't be
+    // nearer than itself), and only those whose reach the sweep's line meets. oldSweep: as before, for the check.
+    bool      oldSweep     = false;
+    int       carvedVisits = 0, pieceClips = 0;
+    int       numMet = 0;
+    za::SizeT met[16]; // the carved brushes whose pieces this sweep met (more: met again, as before)
 };
 
 // Minimum projection of the box portion on this side of a portal. Its vertices are retained box corners and
@@ -200,6 +209,51 @@ QVR_NOINLINE bool clipToTurnedFaces(Sweep& s, const Brush& br, double& enter, do
     const glm::vec3& hi = br.clip ? s.centreMaxs : s.sweepMaxs;
     return br.mins.x > hi.x || br.mins.y > hi.y || br.mins.z > hi.z || br.maxs.x < lo.x || br.maxs.y < lo.y ||
            br.maxs.z < lo.z;
+}
+
+// How far a piece's planes may hold a point past its bounds: where a face within emitBrush's hasNormal of an axis
+// stands in for an axial bevel, it leans up to 0.0015 a unit along the piece; half a unit over that for the build's own
+// epsilons (its tree's boxes: makePieceTrees).
+[[nodiscard]] inline float pieceReach(const Brush& br)
+{
+    return 0.5f + 0.0015f * ((br.maxs.x - br.mins.x) + (br.maxs.y - br.mins.y) + (br.maxs.z - br.mins.z));
+}
+
+// Whether the sweep's centre line meets lo..hi grown by the box's half size and a unit. A carved piece whose reach
+// (pieceReach) it misses is one clipToBrush leaves alone: grown by the box (grows 1), the piece's planes hold no point
+// outside that reach grown by the box, and the sweep's DIST_EPSILON (a 32nd) is well inside the unit.
+[[nodiscard]] bool lineMeets(const Sweep& s, const glm::vec3& lo, const glm::vec3& hi)
+{
+    double t0 = 0.0, t1 = 1.0;
+    for (int a = 0; a < 3; ++a)
+    {
+        const double l = static_cast<double>(lo[a]) - s.ext[a] - 1.0, h = static_cast<double>(hi[a]) + s.ext[a] + 1.0;
+        const double p = s.start[a], d = s.end[a] - s.start[a];
+        if (d == 0.0)
+        {
+            if (p < l || p > h)
+            {
+                return false;
+            }
+            continue;
+        }
+        const double inv = 1.0 / d;
+        const double ta = (l - p) * inv, tb = (h - p) * inv;
+        t0 = za::max(t0, za::min(ta, tb));
+        t1 = za::min(t1, za::max(ta, tb));
+        if (t0 > t1)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// ... for a piece: its reach.
+[[nodiscard]] inline bool lineMeetsPiece(const Sweep& s, const Brush& br)
+{
+    const float pad = pieceReach(br);
+    return lineMeets(s, br.mins - pad, br.maxs + pad);
 }
 
 void clipToBrush(Sweep& s, const Brush& br)
@@ -583,7 +637,8 @@ Result boxTrace(const Brushes&   b,
                 const float*     halfspace,
                 const BoxTurn*   turn,
                 const Carved*    over,
-                bool             clips)
+                bool             clips,
+                bool             oldSweep)
 {
     Result   r{};
     trace_t& tr = r.trace;
@@ -604,6 +659,7 @@ Result boxTrace(const Brushes&   b,
     s.halfspace = halfspace;
     s.turn      = turn;
     s.over      = over;
+    s.oldSweep  = oldSweep || (over && over->asks.oldSweep.loadRelaxed());
     if (head >= 0)
     {
         if (start == end && !halfspace)
@@ -621,12 +677,15 @@ Result boxTrace(const Brushes&   b,
             sweepNode(s, head, 0.0, 1.0, s.start, s.end);
         }
     }
-    r.brushTests = s.brushTests;
+    r.brushTests   = s.brushTests;
+    r.carvedVisits = s.carvedVisits;
+    r.pieceClips   = s.pieceClips;
     // Quake's allsolid: the whole move in solid; its trace then keeps fraction 1 and the end (SV_RecursiveHullCheck).
     const bool endsolid = s.startsolid && s.getout &&
-                          (halfspace ? boxTrace(b, hull0, head, end, mins, maxs, end, base, halfspace, turn, over, clips)
-                                           .trace.startsolid
-                                     : boxInSolid(b, hull0, head, s.end, s.ext, clips, base, over));
+                          (halfspace
+                               ? boxTrace(b, hull0, head, end, mins, maxs, end, base, halfspace, turn, over, clips, oldSweep)
+                                     .trace.startsolid
+                               : boxInSolid(b, hull0, head, s.end, s.ext, clips, base, over));
     const bool allsolid = s.startsolid && (!s.getout || endsolid);
     tr.startsolid       = s.startsolid;
     tr.allsolid         = allsolid;
@@ -651,6 +710,13 @@ Result boxTrace(const Brushes&   b,
                                      : support(*s.hitPlane, s.ext)));
     }
     return r;
+}
+bool sameTrace(const trace_t& s, const trace_t& t)
+{
+    return s.allsolid == t.allsolid && s.startsolid == t.startsolid && s.inopen == t.inopen && s.inwater == t.inwater &&
+           !ZA_MEMCMP(&s.fraction, &t.fraction, sizeof(s.fraction)) && !ZA_MEMCMP(s.endpos, t.endpos, sizeof(s.endpos)) &&
+           !ZA_MEMCMP(s.plane.normal, t.plane.normal, sizeof(s.plane.normal)) &&
+           !ZA_MEMCMP(&s.plane.dist, &t.plane.dist, sizeof(s.plane.dist));
 }
 // The world's leaf at p: its key in leafBrush (-1: none) and its contents.
 int leafAt(const Brushes& b, const glm::dvec3& p, int& contents)
@@ -699,20 +765,22 @@ namespace
 constexpr za::SizeT treeMostWords = 256; // a gathered walk's pieces, 64 each: a brush of more is walked whole
 constexpr int       treeMostDeep  = 64;  // a walk's nodes waiting (the tree halves: 2 a level)
 
-// Carved brush i's pieces in the leaves the box lo..hi meets, as bits in words (each once, in their order); false:
-// they are to be walked whole (the box holds the whole tree, or the brush has more pieces than bits).
+// Carved brush i's pieces in the leaves the box lo..hi meets (and, with a sweep, its line: lineMeets), as bits in words
+// (each once, in their order); false: they are to be walked whole (the box holds the whole tree and there is no line,
+// or the brush has more pieces than bits).
 [[nodiscard]] bool gatherPieces(
     const Carved&     c,
     const PieceNode&  root,
     za::SizeT         i,
     const glm::dvec3& lo,
     const glm::dvec3& hi,
+    const Sweep*      line,
     za::U64*          words,
     za::SizeT&        numWords)
 {
     numWords = (static_cast<za::SizeT>(c.pieceCount[i]) + 63) / 64;
-    if (numWords > treeMostWords || (lo.x <= root.lo.x && lo.y <= root.lo.y && lo.z <= root.lo.z && hi.x >= root.hi.x &&
-                                     hi.y >= root.hi.y && hi.z >= root.hi.z))
+    if (numWords > treeMostWords || (!line && lo.x <= root.lo.x && lo.y <= root.lo.y && lo.z <= root.lo.z &&
+                                     hi.x >= root.hi.x && hi.y >= root.hi.y && hi.z >= root.hi.z))
     {
         return false;
     }
@@ -728,7 +796,8 @@ constexpr int       treeMostDeep  = 64;  // a walk's nodes waiting (the tree hal
     while (top > 0)
     {
         const PieceNode& n = *wait[--top];
-        if (lo.x > n.hi.x || lo.y > n.hi.y || lo.z > n.hi.z || hi.x < n.lo.x || hi.y < n.lo.y || hi.z < n.lo.z)
+        if (lo.x > n.hi.x || lo.y > n.hi.y || lo.z > n.hi.z || hi.x < n.lo.x || hi.y < n.lo.y || hi.z < n.lo.z ||
+            (line && !lineMeets(*line, n.lo, n.hi)))
         {
             continue;
         }
@@ -757,25 +826,47 @@ bool clipCarved(Sweep& s, int brush)
     {
         return false;
     }
+    ++s.carvedVisits;
+    if (!s.oldSweep)
+    {
+        // Met already this sweep (another of its leaves): nothing to add (Sweep::met).
+        for (int k = 0; k < s.numMet; ++k)
+        {
+            if (s.met[k] == i)
+            {
+                return true;
+            }
+        }
+        if (s.numMet < static_cast<int>(sizeof(s.met) / sizeof(s.met[0])))
+        {
+            s.met[s.numMet++] = i;
+        }
+    }
     const Carved&  c     = *s.over;
     const Brushes* saved = s.b;
     s.b                  = &c.pieces; // (clipToBrush reads its planes from the sweep's brushes)
     const Brush* pieces  = c.pieces.brushes.data() + c.pieceFirst[i];
-    // The pieces of the leaves the sweep's bounds meet, in their own order (a tie between two pieces' faces goes to the first).
+    // Its pieces met by the line (lineMeets; a box sweep's own, not a turned or halved one's) or, oldSweep, by the bounds.
+    const Sweep* line = !s.oldSweep && !s.halfspace && !s.turn && !s.boxPlanes ? &s : nullptr;
+    const auto   clip = [&s, line](const Brush& piece)
+    {
+        if (!sweepMisses(s, piece) && (!line || lineMeetsPiece(s, piece)))
+        {
+            ++s.pieceClips;
+            clipToBrush(s, piece);
+        }
+    };
+    // The pieces of the leaves the sweep meets, in their own order (a tie between two pieces' faces goes to the first).
     za::U64   words[treeMostWords];
     za::SizeT numWords = 0;
     if (const PieceNode* root = treeOf(c, i);
-        root && gatherPieces(c, *root, i, glm::dvec3{s.sweepMins}, glm::dvec3{s.sweepMaxs}, words, numWords))
+        root && gatherPieces(c, *root, i, glm::dvec3{s.sweepMins}, glm::dvec3{s.sweepMaxs}, line, words, numWords))
     {
         for (za::SizeT w = 0; w < numWords; ++w)
         {
             for (za::U64 bits = words[w]; bits != 0; bits &= bits - 1)
             {
-                const Brush& piece = pieces[w * 64 + static_cast<za::SizeT>(ZA_CTZLL(bits))];
-                if (!sweepMisses(s, piece))
-                {
-                    clipToBrush(s, piece);
-                }
+                clip(pieces[w * 64 + static_cast<za::SizeT>(ZA_CTZLL(bits))]);
             }
         }
         s.b = saved;
@@ -784,11 +875,7 @@ bool clipCarved(Sweep& s, int brush)
     // (crouchfps: a line near a carve walks some 30 pieces and meets none's box: those left here, not a call each)
     for (int k = 0, e = c.pieceCount[i]; k < e; ++k)
     {
-        const Brush& piece = pieces[k];
-        if (!sweepMisses(s, piece))
-        {
-            clipToBrush(s, piece);
-        }
+        clip(pieces[k]);
     }
     s.b = saved;
     return true;
@@ -939,12 +1026,9 @@ void makePieceTrees(const Brushes&         pieces,
         for (za::SizeT k = 0; k < num; ++k)
         {
             // A piece's reach: its bounds and what its planes may hold past them. A box met by the planes' test
-            // (boxInBrush) is inside the piece's axial bevels, which are its bounds; where a face within emitBrush's
-            // hasNormal of an axis stands in for one, it leans up to 0.0015 a unit along the piece. Half a unit over
-            // that for the build's own epsilons.
+            // (boxInBrush) is inside the piece's axial bevels, which are its bounds, but for pieceReach.
             const Brush& br  = brushes[k];
-            const float  pad = 0.5f +
-                               0.0015f * ((br.maxs.x - br.mins.x) + (br.maxs.y - br.mins.y) + (br.maxs.z - br.mins.z));
+            const float  pad = pieceReach(br);
             items.pushBack(TreeItem{br.mins - pad, br.maxs + pad, static_cast<za::U32>(k)});
         }
         pieceTree[i] = static_cast<int>(treeNodes.size());
@@ -1037,9 +1121,27 @@ bool carvedTrace(const glm::vec3& start, const glm::vec3& mins, const glm::vec3&
     {
         return false;
     }
-    const AskTimer timer{carved.asks.traces, carved.asks.traceNs};
-    trace = boxTrace(*b, carvedWorldModel()->hulls[0], b->subs[0].head, start, mins, maxs, end, 0, nullptr, nullptr, &carved, clips)
-                .trace;
+    const hull_t& hull0 = carvedWorldModel()->hulls[0];
+    Result        r{};
+    {
+        const AskTimer timer{carved.asks.traces, carved.asks.traceNs};
+        r = boxTrace(*b, hull0, b->subs[0].head, start, mins, maxs, end, 0, nullptr, nullptr, &carved, clips);
+    }
+    if (carved.asks.on.loadRelaxed())
+    {
+        carved.asks.visits.fetchAddRelaxed(static_cast<za::U64>(r.carvedVisits));
+        carved.asks.pieceClips.fetchAddRelaxed(static_cast<za::U64>(r.pieceClips));
+    }
+    if (carved.asks.verify.loadRelaxed())
+    {
+        const Result old = boxTrace(*b, hull0, b->subs[0].head, start, mins, maxs, end, 0, nullptr, nullptr, &carved, clips, true);
+        carved.asks.verified.fetchAddRelaxed(1);
+        if (!sameTrace(r.trace, old.trace))
+        {
+            carved.asks.mismatches.fetchAddRelaxed(1);
+        }
+    }
+    trace = r.trace;
     return true;
 }
 
@@ -1082,6 +1184,7 @@ extern "C" int VR_GeomodClipWorld(const float* start, const float* mins, const f
     {
         return 0;
     }
+    QVR_TRACY_SCOPE(tracyZone, "carved world trace");
     const bool clips = !rocket && (mx.x > mn.x || mx.y > mn.y || mx.z > mn.z);
     return hull::carvedTrace(s, mn, mx, e, clips, *trace) ? 1 : 0;
 }
