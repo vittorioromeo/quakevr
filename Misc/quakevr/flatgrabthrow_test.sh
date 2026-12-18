@@ -21,8 +21,10 @@ run() {
 }
 
 # (vr_flat_grab_reach and vr_flat_grab_hold_down pinned at flathold2's 1.25 m and 0.18: his promoted 0.65 m reaches none of the
-# props placed 28 units ahead, and with Hold Down 0 a crate backed away from lags just past Let Go (38 > 37.8 units).)
-BASE="map vrtesthall; god; notarget; developer 1; vr_flat_grenade_debug 1; vr_debug_ragdoll 1; vr_flat_grab_reach 1.25; vr_flat_grab_hold_down 0.18; wait15"
+# props placed 28 units ahead, and with Hold Down 0 a crate backed away from lags just past Let Go (38 > 37.8 units).
+# vr_flat_drag_slowdown pinned at 0 (Heavy Drag Slowdown, 0.55 by default since 188261adf0, 2026-12-17: he walks slower with
+# a heavy prop or a body in the hands): the distances below are walked at full speed; the "slow" run has it at its default.)
+BASE="map vrtesthall; god; notarget; developer 1; vr_flat_grenade_debug 1; vr_debug_ragdoll 1; vr_flat_grab_reach 1.25; vr_flat_grab_hold_down 0.18; vr_flat_drag_slowdown 0; wait15"
 BD="vr_mock_key b down"; BU="vr_mock_key b up"
 HD="vr_mock_key h down"; HU="vr_mock_key h up"
 
@@ -197,6 +199,20 @@ check $(awk -v n="$1" -v g="$2" 'BEGIN{exit !(n != "" && n > 60 && g < 2.5)}' &&
 check $(seg rogre rofast | grep -aq 'flat grab: took ragdoll monster_ogre (dead) with both hands' && echo 1 || echo 0) "ragpush: H takes the dead ogre with both hands"
 check $(seg rofast | grep -aq 'ragdoll: [0-9]* part [0-9]*: hand [01] lets go, too heavy for that pace' && echo 1 || echo 0) "ragpush: the ogre run into is too heavy for that pace and let go of"
 check $(seg rofast | awk '/flatkeys: held/{if(/grab 0/) f=1} END{exit !f}' && echo 1 || echo 0) "ragpush: no hand holds the ogre after"
+
+# 9. Heavy Drag Slowdown at its default 0.55 (188261adf0): the "push" run's walk again. He walks slower with the crate in his
+#    hands, so it goes ahead with him, less far than at full speed, both hands on it.
+run slow "$BASE; vr_flat_grab_hold 0; vr_flat_drag_slowdown 0.55; \
+    echo flatgrabthrow: sgrab; setpos 0 -200 25 28 90 0; noclip 0; wait5; vr_physics_spawn vr_crate 28; wait25; $HD; wait3; $HU; wait30; $K; \
+    echo flatgrabthrow: sfwd; +forward; wait28; $K; -forward; wait5"
+L=$S/slow.log
+check $(grep -aq 'flatgrabthrow: slow done' "$L" && echo 1 || echo 0) "slow: run completed"
+S0=$(seg sgrab sfwd | awk '/flatkeys: held main vr_crate/{print $20; exit}')
+set -- $(seg sfwd | awk '/flatkeys: held main vr_crate/{print $20, $14; exit}')
+M0=$(L=$S/push.log; seg pgrab pfwd | awk '/flatkeys: held main vr_crate/{print $20; exit}')
+M1=$(L=$S/push.log; seg pfwd pback | awk '/flatkeys: held main vr_crate/{n++; if(n == 2) {print $20; exit}}')
+check $(awk -v a="$S0" -v b="$1" -v c="$M0" -v d="$M1" 'BEGIN{exit !(a != "" && b != "" && c != "" && d != "" && (b - a) > 10 && (b - a) < 0.6 * (d - c))}' && echo 1 || echo 0) "slow: Heavy Drag Slowdown 0.55 walks him slower with the crate (y ${S0:-?} -> ${1:-?}; without it ${M0:-?} -> ${M1:-?})"
+check $([ "$2" = "3" ] && echo 1 || echo 0) "slow: both hands stay on the crate (grab ${2:-?})"
 
 verdict
 exit $fail
