@@ -17,19 +17,16 @@
 # Then e1m2: a real key door stays (keyreal). Prints PASS/FAIL per phase; exits 1 on a failure.
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
-SEED=${GD_SEED:-1} # (sv_random_seed: how the pieces fall and which one the hand meets, the same every run; GD_SEED=n: another throw, its own saves: seeds run beside each other)
+SEED=${GD_SEED:-1} # (sv_random_seed: how the pieces fall and which one the hand meets, the same every run; GD_SEED=n: another throw)
 T=vr_geomoddoors_test
-# The grip pressed as the fist arrives, the mock hand staying on the thing (which slides a little as it is touched)
-# while it closes, six frames, as a player's does: on <main|off|both> <the grip's commands>.
-on() { local f="wait;$T reach $1 4 on"; printf '%s' "$T reach $1 4 on;$2;$f;$f;$f;$f;$f;wait"; }
 log=$(bash $KIT/run.sh $AGENT -Script "sv_random_seed $SEED;vr_geomod 1;map e1m1;wait15;god;notarget;tune vr_geomod_door_bits_light 48;$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T key;$T blast;\
 vr_waitprint 1200 geomoddoors: bodies at rest;$T rest;$T props 1;vr_geomod_door_weight 2;wait5;$T props 2;vr_geomod_door_weight 1;wait5;$T props 1;\
 $T bitsound metal;$T block;$T rocketbit;vr_waitprint 300 geomoddoors: blast at;$T rocketbitcheck;\
-vr_mock_hand_to_absolute 1;$T face heavy 4;wait10;$T reach main 4;$(on main "+grabright;vr_mock_button main grip 1");wait6;$T took 1 the-heaviest-by-touch;$T hold;wait20;$T holding;\
+vr_mock_hand_to_absolute 1;$T face heavy 4;wait10;$T reach main 4;wait2;+grabright;vr_mock_button main grip 1;wait12;$T took 1 the-heaviest-by-touch;$T hold;wait20;$T holding;\
 $T holdbreak;wait10;-grabright;vr_mock_button main grip 0;wait10;\
-$T rebreak;vr_waitprint 1200 geomoddoors: bodies at rest;$T face bit 4;wait10;$T reach main 4;$(on main "+grabright;vr_mock_button main grip 1");wait6;$T took 1 a-light-piece-by-touch;$T holdlight;wait20;$T holding;tune vr_geomod_door_bits_light 0;vr_waitprint 1200 geomoddoors: light pieces picked;vr_waitprint 1200 geomoddoors: debris gone;$T fade;\
+$T rebreak;vr_waitprint 1200 geomoddoors: bodies at rest;$T face bit 4;wait10;$T reach main 4;wait2;+grabright;vr_mock_button main grip 1;wait12;$T took 1 a-light-piece-by-touch;$T holdlight;wait20;$T holding;tune vr_geomod_door_bits_light 0;vr_waitprint 1200 geomoddoors: light pieces picked;vr_waitprint 1200 geomoddoors: debris gone;$T fade;\
 tune_reset vr_geomod_door_bits_light;$T props 1;$T sound;wait10;$T soundoff;wait10;\
-$T soundcheck;$T frame;$T holdlight;save geomoddoors_t$SEED;wait5;map e1m1;wait15;load geomoddoors_t$SEED;wait30;$T loaded;toggleconsole;quit" \
+$T soundcheck;$T frame;$T holdlight;save geomoddoors_t;wait5;map e1m1;wait15;load geomoddoors_t;wait30;$T loaded;toggleconsole;quit" \
 	-Filter "^geomoddoors|vr_waitprint" -QuitOn "geomoddoors_loaded: \d+ passed" -Timeout 400 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomoddoors\|timed out\|vr_waitprint"
 for p in before key blast rest bitsound block rocketbit rocketbitcheck hold holdbreak rebreak holdlight fade sound soundoff soundcheck frame loaded; do
@@ -61,8 +58,8 @@ GM="+grabright;vr_mock_button main grip 1"; GMU="-grabright;vr_mock_button main 
 GO="+graboff;vr_mock_button off grip 1"; GOU="-graboff;vr_mock_button off grip 0"
 PARK="vr_mock_hand main 0.25 1.1 -0.2 0 0 0;vr_mock_hand off -0.25 1.1 -0.2 0 0 0"
 touch() { # <what to face> <label>
-	printf '%s' "$T face $1 4;wait10;$T reach main 4;$(on main "$GM");wait6;$T took 1 $2-1h;wait20;$T took 1 $2-1h-kept;$GMU;wait40;$T took 0 $2-1h-letgo;$PARK;wait20;"
-	printf '%s' "$T face $1 4;wait10;$T reach both 4;$(on both "$GM");wait6;$T took 1 $2-2h-main;$(on off "$GO");wait9;$T took 2 $2-2h;$GMU;$GOU;wait40;$T took 0 $2-2h-letgo;$PARK;wait20;"
+	printf '%s' "$T face $1 4;wait10;$T reach main 4;wait2;$GM;wait12;$T took 1 $2-1h;wait20;$T took 1 $2-1h-kept;$GMU;wait40;$T took 0 $2-1h-letgo;$PARK;wait20;"
+	printf '%s' "$T face $1 4;wait10;$T reach both 4;wait2;$GM;wait12;$T took 1 $2-2h-main;$GO;wait15;$T took 2 $2-2h;$GMU;$GOU;wait40;$T took 0 $2-2h-letgo;$PARK;wait20;"
 }
 log=$(bash $KIT/run.sh $AGENT -Script "sv_random_seed $SEED;vr_geomod 1;map e1m1;wait15;god;notarget;vr_mock_hand_to_absolute 1;vr_test_spawn 107;vr_test_spawn_dist 80;impulse 241;wait60;\
 $(touch crate crate)$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T blast;vr_waitprint 1200 geomoddoors: bodies at rest;\
@@ -141,8 +138,8 @@ expect_verdict "$log" "geomoddoors_keyreal" "vr_geomoddoors_test keyreal (e1m2)"
 # Arcane Dimensions (geomoddoors3): ad_sepulcher's double door *4/*5 (AD's func_door, the native game) as e1m1's.
 log=$(bash $KIT/run.sh $AGENT -Games '-game ad -game quakevr' -ExtraArgs '-nomapindex -noaddons' \
 	-Script "sv_random_seed $SEED;vr_geomod 1;map ad_sepulcher;wait15;god;notarget;vr_geomoddoors warm *4;vr_waitprint 900 geomoddoors: pieces' models ready;$T adbreak *4;vr_waitprint 1200 geomoddoors: bodies at rest;\
-$T rest;$T props 1;$T block;$T rebreak;tune vr_geomod_door_bits_light 0;vr_waitprint 1200 geomoddoors: debris gone;$T fade;tune_reset vr_geomod_door_bits_light;$T count;save geomoddoors_ad$SEED;wait5;\
-map ad_sepulcher;wait15;load geomoddoors_ad$SEED;wait30;$T loaded;toggleconsole;quit" \
+$T rest;$T props 1;$T block;$T rebreak;tune vr_geomod_door_bits_light 0;vr_waitprint 1200 geomoddoors: debris gone;$T fade;tune_reset vr_geomod_door_bits_light;$T count;save geomoddoors_ad;wait5;\
+map ad_sepulcher;wait15;load geomoddoors_ad;wait30;$T loaded;toggleconsole;quit" \
 	-Filter "^geomoddoors|vr_waitprint" -QuitOn "geomoddoors_loaded: \d+ passed" -Timeout 400 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomoddoors\|timed out\|vr_waitprint"
 for p in adbreak rest props block rebreak fade count loaded; do
