@@ -14598,3 +14598,34 @@ Goes on from "testfails". Each test once on 81de61edac, then the failing line fo
   a darker e1m1 start (means 6.3 to 7.4); the fifth is 13 draw calls on the bound path (most 10), which costs draw calls,
   not looks. Which calls, and what darkened the start: not found.
 - flatladder 7/0 alone; in a batch of four its VR rope climb once timed out before it took the rope (6/1), not looked into.
+
+## telecarve: a teleporter blasted round stays dry and keeps teleporting (branch agent/telecarve, 2026-12-18)
+
+His report: destroying the geometry round a teleporter makes it leak water, and often stops it working.
+
+- **Why it leaked.** A teleporter's brush (`*teleport`) is CONTENTS_WATER in the BSP. The floods of the carved world
+  (vr_geomod_water.cpp) read it as a pool and drained it into the crater (72 cells on start, 60 on e2m1, 96 on
+  vrteleporters). And once a carve's box reached it, `VR_GeomodPointContents` called it water to the game.
+- **One test.** `VR_MarkTeleporterLeaves` (vr_liquid_contents.cpp) tells its leaves apart once, at the map's load
+  (`mleaf_t::tele_liquid`; a faceless liquid leaf joined only to a teleporter is one too). `VR_TeleporterInLeaf` is the one
+  test, read only and for any thread: the floods, the server's and client's contents, `worldtrace::compiledLiquid` (wading,
+  swimming pose, blood, haze, AD's tank, waves, visor, drips, burns, grass fire) all go by it.
+- **Real water beside a teleporter** does not run into it: to the floods its volume is closed, like a wall (read
+  from the code; no map with the two joined was looked for or tested).
+- **Why it stopped working.** `portal_handles` kept Quake's teleport from every player touching a see-through gate, as the
+  engine's crossing carries him. That crossing needs his box to fit the opening, or be clear of the world here and at the
+  exit. In a crater his feet hang under the opening; beside a gone frame he overlaps its edge; behind a gone wall there is
+  no face. So neither took him. `carvedOutOfReach` (vr_portals_gates.cpp): at a gate with a carve within 32 units, a player
+  in its surface who cannot cross as he stands is left to Quake's teleport: at once, or after 0.3 s if a step up would do
+  (he may be climbing in). Not while he still stands in the gate he came out of. A gate nothing was carved round, or that he
+  still fits, is crossed seamlessly as before. One waiting for its trigger stays shut (`VR_TeleportTakes` comes first).
+- **Monsters** keep their own rules; one that fits a blasted gate and faces it is watched by `giveUp` too, and given to
+  Quake's teleport after 0.3 s without headway (elsewhere `vr_portals_monster_giveup`).
+- **The view through it** never depended on the frame: the surface is not carved (DRAWTURB faces are left out), and stays
+  with straight edges in the air. From behind (e2m1, inside the crater) the pictures before and after the
+  fix are the same: the crater's rock, no teleporter surface, as the map draws none on that side.
+- **Saves**: one made before this fix on e2m1, its leaked flood in it, loads dry and working.
+- **Tests**: `bash Misc/quakevr/teleporters/telecarve_test.sh <agent>` (new; e2m1, dm5, vrteleporters: 10 cases, each
+  `vr_geomodwater_test teledry x y z` and a walk in; a save and load; from behind), `mp_telecarve` (new). On next's code the
+  same carves leaked, and e2m1's and dm5's floor and all, and vrteleporters' floor and all, did not take the player. The
+  chase of a spawned soldier (seeds 1-3) was only run with the fix: no "before" for monsters.
