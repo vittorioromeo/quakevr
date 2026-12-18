@@ -14807,7 +14807,7 @@ short still miss; of 175 sword slashes none lodges, before or after. The test's 
 11-26; no commit made it so.
 
 **embed_blood's axes (the test's fault, fixed).** `vr_embed_test 28`'s case 2 thrust ended in vrtesthall's POSITION button
-and pushed it with the sword: "Position: Seated" raised the player and his hands 43 cm, and every later axe went over its
+and pressed it (by the blade or the hand, not traced): "Position: Seated" raised the player and his hands 43 cm, and every later axe went over its
 body or struck with its handle's end. The tests' blows stand the player up first now. With the hand where it was sent, the
 axe stays in the dummy and the grunt. 64 axe swings from fuller arcs (hand 0.6 and 0.7 m from the shoulder) never read as
 the handle. Any test near that button can be left Seated by it, the batch's next ones too. The pull at the blade was half
@@ -14830,4 +14830,5 @@ blow registers. Case 9's "pulled out: back in the hand" still fails now and then
 - flatladder: 20 of 20 runs 7/0, 10 alone and 10 beside others. A flake of a busy batch.
 - vr_embed_test 71, flat: 16/0 in every run here; its 12/2 did not come back.
 - vr_embed_test 7 and 24 fail 9 or 10 and 1 lines run alone in VR, the same without these changes: not looked into.
+- vr_embed_test 34: 13/2 (the hand on the held gib), the same on origin/next 57f8ed575d: not looked into.
 - agrunt 78, flash_grab, gles_render_test: not started.
