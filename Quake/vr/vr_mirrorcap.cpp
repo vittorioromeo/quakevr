@@ -210,7 +210,7 @@ void judgeWatching(double now, double hold)
     // A cap lets a present through every so often, evenly, and none is slower than slowestCap.
     const double longer  = za::max(w.gaps[0], w.gaps[1]);
     const double shorter = za::min(w.gaps[0], w.gaps[1]);
-    const bool   even    = longer <= slowestCap && longer - shorter <= 0.05 * longer + 0.0015;
+    const bool   even    = shorter > 0.0 && longer <= slowestCap && longer - shorter <= 0.05 * longer + 0.0015;
     if ((w.held >= heldNeeded && even) || (w.held >= heldUneven && shorter > 0.0 && shorter <= slowestCap))
     {
         w.state = State::Trial;

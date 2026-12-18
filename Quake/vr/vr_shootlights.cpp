@@ -229,36 +229,43 @@ void ownRegions(const texture_t* t, TexLamps& out, bool usePaint)
     out.glow      = static_cast<float>(glowing) / static_cast<float>(n);
     const auto at = [&](const za::Vector<za::U8>& m, int x, int y)
     { return m[static_cast<za::SizeT>(wrapIndex(y, H) * W + wrapIndex(x, W))]; };
-    // (closed: a lamp's darker pixels inside it are the lamp's)
-    for (int y = 0; y < H; y++)
+    // (closed: a lamp's darker pixels inside it are the lamp's; painted masks are already exact)
+    if (paint)
     {
-        for (int x = 0; x < W; x++)
-        {
-            za::U8 any = 0;
-            for (int dy = -1; dy <= 1 && !any; dy++)
-            {
-                for (int dx = -1; dx <= 1 && !any; dx++)
-                {
-                    any = at(glow, x + dx, y + dy);
-                }
-            }
-            dil[static_cast<za::SizeT>(y * W + x)] = any;
-        }
+        mask = glow;
     }
-    for (int y = 0; y < H; y++)
+    else
     {
-        for (int x = 0; x < W; x++)
+        for (int y = 0; y < H; y++)
         {
-            za::U8 all = 1;
-            for (int dy = -1; dy <= 1 && all; dy++)
+            for (int x = 0; x < W; x++)
             {
-                for (int dx = -1; dx <= 1 && all; dx++)
+                za::U8 any = 0;
+                for (int dy = -1; dy <= 1 && !any; dy++)
                 {
-                    all = at(dil, x + dx, y + dy);
+                    for (int dx = -1; dx <= 1 && !any; dx++)
+                    {
+                        any = at(glow, x + dx, y + dy);
+                    }
                 }
+                dil[static_cast<za::SizeT>(y * W + x)] = any;
             }
-            const za::SizeT i = static_cast<za::SizeT>(y * W + x);
-            mask[i]           = glow[i] || (all && !paint) ? 1 : 0;
+        }
+        for (int y = 0; y < H; y++)
+        {
+            for (int x = 0; x < W; x++)
+            {
+                za::U8 all = 1;
+                for (int dy = -1; dy <= 1 && all; dy++)
+                {
+                    for (int dx = -1; dx <= 1 && all; dx++)
+                    {
+                        all = at(dil, x + dx, y + dy);
+                    }
+                }
+                const za::SizeT i = static_cast<za::SizeT>(y * W + x);
+                mask[i]           = glow[i] || all ? 1 : 0;
+            }
         }
     }
     // (joined 8-way, across the tile's edges; a region of enough texels a lamp)
@@ -602,12 +609,11 @@ void buildWorld(World& w, const qmodel_t* m)
     }
     // (shootlights2: the brush models' surfaces too -- doors, lifts, rising pillars -- after the world's)
     za::Vector<int> subOf(static_cast<za::SizeT>(za::max(m->numsurfaces, 0)), 0);
-    w.subFirst.assign(static_cast<za::SizeT>(za::max(m->numsubmodels, 1)) + 1, 0);
+    w.numSubmodels = za::max(m->numsubmodels, 1);
+    w.hasSubLamps  = false;
     for (int k = 0; k < m->numsubmodels; k++)
     {
-        const dmodel_t& d                         = m->submodels[k];
-        w.subFirst[static_cast<za::SizeT>(k)]     = d.firstface;
-        w.subFirst[static_cast<za::SizeT>(k) + 1] = d.firstface + d.numfaces;
+        const dmodel_t& d = m->submodels[k];
         for (int f = d.firstface; f < d.firstface + d.numfaces && f < m->numsurfaces; f++)
         {
             subOf[static_cast<za::SizeT>(f)] = k;
@@ -618,7 +624,12 @@ void buildWorld(World& w, const qmodel_t* m)
     for (int i = 0; i < m->numsurfaces; i++)
     {
         w.first[static_cast<za::SizeT>(i)] = static_cast<int>(w.lamps.size());
+        const za::SizeT before             = w.lamps.size();
         surfaceLamps(w, *m, i, subOf[static_cast<za::SizeT>(i)], poly, scratch);
+        if (subOf[static_cast<za::SizeT>(i)] > 0 && w.lamps.size() > before)
+        {
+            w.hasSubLamps = true;
+        }
     }
     w.first.back() = static_cast<int>(w.lamps.size());
     // (a band's lamps that touch: one light; on one model)
@@ -840,14 +851,16 @@ int surfaceOn(const World& w, const qmodel_t& m, int sub, const glm::dvec3& a, c
         const int item = m.nodes ? surfaceAlong(m, m.nodes, a, b, hit, 0) : -1;
         return item < 0 || item >= m.nummodelsurfaces ? -1 : m.firstmodelsurface + item;
     }
-    if (sub < 0 || sub + 1 >= static_cast<int>(w.subFirst.size()))
+    if (sub < 0 || sub >= m.numsubmodels)
     {
         return -1;
     }
     // (a brush model's few faces each asked: the nearest the line crosses on its face)
-    double best = 2.0;
-    int    item = -1;
-    for (int f = w.subFirst[static_cast<za::SizeT>(sub)]; f < w.subFirst[static_cast<za::SizeT>(sub) + 1]; f++)
+    const dmodel_t& d    = m.submodels[sub];
+    const int       end  = za::min(d.firstface + d.numfaces, m.numsurfaces);
+    double          best = 2.0;
+    int             item = -1;
+    for (int f = d.firstface; f < end; f++)
     {
         const msurface_t& s = m.surfaces[f];
         if (!s.plane || s.numedges < 3 || (s.flags & (SURF_DRAWSKY | SURF_DRAWTURB)) ||
@@ -896,7 +909,8 @@ bool autoShootable(const TexLamps& tl)
     {
         named = named || (tl.tex && q_strcasestr(tl.tex->name, w));
     }
-    return !tl.regions.empty() && tl.tex && (!animated || lightfixtures::lightTexture(tl.tex->name + 2)) &&
+    return !tl.regions.empty() && tl.tex &&
+           (!animated || (tl.tex->name[1] != '\0' && lightfixtures::lightTexture(tl.tex->name + 2))) &&
            tl.glow <= mostGlow && (tl.painted || !named || lightfixtures::lightTexture(tl.tex->name));
 }
 
@@ -917,26 +931,28 @@ int lampsOf(const texture_t* t)
     return static_cast<int>(tl.regions.size());
 }
 
-void lampMask(const texture_t* t, za::Vector<za::U8>& out)
+namespace
+{
+void regionMask(const texture_t* t, za::Vector<za::U8>& out, bool usePaint)
 {
     TexLamps tl;
-    findRegions(t, tl);
+    findRegions(t, tl, usePaint);
     out.assign(t ? static_cast<za::SizeT>(t->width) * static_cast<za::SizeT>(t->height) : 0, 0);
     for (za::SizeT i = 0; i < tl.label.size() && i < out.size(); i++)
     {
         out[i] = tl.label[i] != noRegion ? 1 : 0;
     }
 }
+} // namespace
+
+void lampMask(const texture_t* t, za::Vector<za::U8>& out)
+{
+    regionMask(t, out, true);
+}
 
 void foundMask(const texture_t* t, za::Vector<za::U8>& out)
 {
-    TexLamps tl;
-    findRegions(t, tl, false);
-    out.assign(t ? static_cast<za::SizeT>(t->width) * static_cast<za::SizeT>(t->height) : 0, 0);
-    for (za::SizeT i = 0; i < tl.label.size() && i < out.size(); i++)
-    {
-        out[i] = tl.label[i] != noRegion ? 1 : 0;
-    }
+    regionMask(t, out, false);
 }
 
 bool shootable(const texture_t* t)

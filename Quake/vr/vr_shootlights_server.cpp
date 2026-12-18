@@ -267,9 +267,10 @@ void splash(const glm::vec3& origin, float damage, float radius)
     const double     share = static_cast<double>(vr_shootlights_splash.value);
     // lightsroom: glass breaks near the blast only. Quake's falloff (damage - distance / 2) left 40 points and more at
     // the edge of a rocket's 160 units, twice a lamp's health: one rocket broke every lamp in sight in a room.
-    const double       reach = static_cast<double>(radius) * static_cast<double>(vr_shootlights_blast_reach.value);
-    za::Vector<Place>  places(srv().world.subFirst.size()); // (the brush models' places, asked once each)
-    za::Vector<za::U8> asked(srv().world.subFirst.size(), 0);
+    const double       reach    = static_cast<double>(radius) * static_cast<double>(vr_shootlights_blast_reach.value);
+    const za::SizeT    subCount = static_cast<za::SizeT>(za::max(srv().world.numSubmodels, 1));
+    za::Vector<Place>  places(subCount); // (the brush models' places, asked once each)
+    za::Vector<za::U8> asked(subCount, 0);
     for (za::SizeT i = 0; i < srv().world.lamps.size(); i++)
     {
         const Lamp& l  = srv().world.lamps[i];
@@ -324,11 +325,7 @@ void strike(const glm::vec3& at, const glm::vec3& dir, float damage, const edict
         return;
     }
     const glm::dvec3 d = glm::dot(dir, dir) > 1e-6f ? glm::normalize(glm::dvec3{dir}) : glm::dvec3{0.0, 0.0, -1.0};
-    const Place      p = sub > 0 ? subPlace(sub) : Place{};
-    if (sub > 0 && !p.found)
-    {
-        return;
-    }
+    const Place      p = sub > 0 ? placeOf(ent->v.origin, ent->v.angles) : Place{};
     // (in the model's own places: its lamps' boxes are)
     const glm::dmat3 back  = sub > 0 ? glm::transpose(p.turn) : glm::dmat3{1.0};
     const glm::dvec3 o     = sub > 0 ? back * (glm::dvec3{at} - p.origin) : glm::dvec3{at};
@@ -574,11 +571,32 @@ void aim()
         {
             continue;
         }
-        const glm::dvec3 lo{s.mins[0], s.mins[1], s.mins[2]}, hi{s.maxs[0], s.maxs[1], s.maxs[2]};
-        int              sub = 0;
-        for (za::SizeT k = 1; k + 1 < srv().world.subFirst.size(); k++)
+        glm::dvec3 lo{s.mins[0], s.mins[1], s.mins[2]}, hi{s.maxs[0], s.maxs[1], s.maxs[2]};
+        int        sub = 0;
+        for (int k = 1; k < w->numsubmodels; k++)
         {
-            sub = i >= srv().world.subFirst[k] && i < srv().world.subFirst[k + 1] ? static_cast<int>(k) : sub;
+            const dmodel_t& d = w->submodels[k];
+            if (i >= d.firstface && i < d.firstface + d.numfaces)
+            {
+                sub = k;
+                break;
+            }
+        }
+        if (sub > 0)
+        {
+            const Place p = subPlace(sub);
+            if (!p.found)
+            {
+                continue;
+            }
+            const glm::dvec3 mid = p.turn * ((lo + hi) * 0.5) + p.origin;
+            const glm::dvec3 ext = (hi - lo) * 0.5;
+            const glm::dvec3
+                wExt{za::abs(p.turn[0][0]) * ext.x + za::abs(p.turn[1][0]) * ext.y + za::abs(p.turn[2][0]) * ext.z,
+                     za::abs(p.turn[0][1]) * ext.x + za::abs(p.turn[1][1]) * ext.y + za::abs(p.turn[2][1]) * ext.z,
+                     za::abs(p.turn[0][2]) * ext.x + za::abs(p.turn[1][2]) * ext.y + za::abs(p.turn[2][2]) * ext.z};
+            lo = mid - wExt;
+            hi = mid + wExt;
         }
         if (glm::length(glm::clamp(me, lo, hi) - me) > 320.0)
         {

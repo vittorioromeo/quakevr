@@ -3054,7 +3054,7 @@ void routeSticksTo(const SeatCtx& ctx, TurnState& state, const InputState& in, c
         const glm::vec2 moving = aims ? glm::vec2{0.f} : stickTest.active ? stickTest.stick : off.stick;
         moveAxes               = moveHold(moveStick(moving), CLAMP(0.f, static_cast<float>(host_frametime), 0.1f));
         stickDebug(off.stick);
-        if (active && !aims && !slides)
+        if (active && !aims && !slides && !crouches)
         {
             // (vr_debug_stick_turn: a held push for an unworn headset's tests, spacewarp3)
             turn(za::clamp(turning.x + vr_debug_stick_turn.value, -1.f, 1.f), state.snapTurnArmed);
