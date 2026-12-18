@@ -309,8 +309,10 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   gun is back on aim, so it no longer goes off in the wrong direction.
 - Crouching and looking straight up no longer puts your own torso over the whole view; the body no longer sinks into
   the cracks between planks.
-- **Window Frame Rate When Not Focused** (Options > Display and Graphics; Reduced by default, or Same as When Focused):
-  for streaming or recording the game's window while another program has the focus, in VR too.
+- **The game's window stays smooth in VR when another program takes the focus** (a notification, OBS, the chat), so a
+  recording of it does too. If your graphics driver limits background windows, only the window slows down, never the
+  headset, and the Recording page says what to change. **Window Frame Rate When Not Focused** (Options > Display and
+  Graphics): Automatic by default, Same as When Focused (on a flat screen too), or Always Reduced.
 
 - **L** draws and opens the lighter in a free hand, preferring the left. Press it again to stow.
   **3** swaps hands. The holster menu and wheel recognise the lighter and return it to the belt when dropped

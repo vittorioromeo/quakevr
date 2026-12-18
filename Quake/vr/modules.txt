@@ -318,7 +318,7 @@ client local vr/vr_avatar_lieback vr/vr_avatar_roll vr/vr_avatar_situp
 server authoritative vr/vr_avatar_probe_server
 shared stateless vr/vr_magmount vr/vr_hotmodels
 shared process vr/vr_alloccount vr/vr_allocsites vr/vr_diagnostics vr/vr_netlookup
-shared process vr/vr_platform_win vr/vr_sleep vr/vr_tunables
+shared process vr/vr_mirrorcap vr/vr_mirrorcap_test vr/vr_platform_win vr/vr_sleep vr/vr_tunables
 shared process vr/vr_android
 shared process vr/vr_diskcache vr/vr_diskpack
 shared process vr/vr_jobs vr/vr_jobs_diag vr/vr_jobs_engine

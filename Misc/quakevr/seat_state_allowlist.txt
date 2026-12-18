@@ -223,6 +223,9 @@ Quake/vr/vr_alloccount.cpp|stacks Process One stack table for mutually exclusive
 Quake/vr/vr_alloccount.cpp|blocks Process Live allocations across all threads are indexed under the heap trace lock.
 Quake/vr/vr_allocsites.cpp|sampling Process One main-thread heap sampling session and its command output buffer span level changes.
 Quake/vr/vr_netlookup.cpp|lookups Process Main thread owns DNS entries across sessions and joins outstanding lookups at shutdown.
+Quake/vr/vr_mirrorcap.cpp|watch Process One desktop window's presents, whichever seats play.
+Quake/vr/vr_mirrorcap.cpp|debugCap Process The acted-out driver cap of the one desktop window (tests).
+Quake/vr/vr_mirrorcap.cpp|text Process Buffers of the one window's status lines, rewritten at each call.
 Quake/vr/vr_sleep.cpp|hr Process The main frame clock learns the host timer lateness across maps.
 Quake/vr/vr_diagnostics.cpp|diag Process Process debug log and graphics diagnostics share the session output directory and lock.
 Quake/vr/vr_platform_win.cpp|hiRes Process One Windows timer for the main frame cap.

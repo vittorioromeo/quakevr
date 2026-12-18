@@ -192,6 +192,8 @@
 #include "tunables/vr_tunables_misc_m.hpp"
 #include "tunables/vr_tunables_misc_x.hpp"
 #include "vr_main.hpp"
+#include "vr_mirrorcap.hpp"
+#include "vr_platform.h"
 #include "vr_doom.hpp"
 #include "vr_physics.hpp"
 #include "vr_mem.hpp"
@@ -377,6 +379,7 @@
 #endif
 
 #include "Zancle/Algorithm/Sort.hpp"
+#include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/Abort.hpp"
 #include "Zancle/Base/Assert.hpp"
 #include "Zancle/Base/Macros.hpp"
@@ -2494,7 +2497,7 @@ int framesToShoot = 0;
 
 // The desktop window's presents and swap interval (VR_SkipSwap, VR_MirrorPresented, applySwapInterval: the main thread).
 inline constexpr int swapIntervalFlat = -1000; // applySwapInterval: vid_vsync's (VID_ApplyVSync), not VR's
-inline constexpr double mirrorUnfocusedHz = 4.0; // in VR the unfocused mirror's presents a second (vr_window_unfocused_rate 0)
+inline constexpr double mirrorUnfocusedHz = 4.0; // in VR the unfocused mirror's presents a second (vr_window_unfocused_rate 2)
 struct UnpacedSwap
 {
     double         lastPresent = 0.0;              // the last frame presented (Sys_DoubleTime)
@@ -2520,6 +2523,27 @@ struct DebugClock
     double seconds   = 0.0;
     int    presented = 0; // the window's presents then (unpacedSwap's totals)
     int    skipped   = 0;
+    float  periods[512]{}; // the frames' since (ms; the first of them): their median
+    int    count = 0;
+    double last  = 0.0;
+
+    void frameAt(double now)
+    {
+        if (frame >= 0 && count < static_cast<int>(za::getArraySize(periods)))
+        {
+            periods[count++] = static_cast<float>((now - last) * 1000.0);
+        }
+        last = now;
+    }
+    [[nodiscard]] double median()
+    {
+        if (count == 0)
+        {
+            return 0.0;
+        }
+        za::quickSort(periods, periods + count);
+        return static_cast<double>(periods[count / 2]);
+    }
 };
 DebugClock debugClock;
 void       debugClock_f()
@@ -2531,19 +2555,21 @@ void       debugClock_f()
     if (c.frame >= 0 && frames > 0)
     {
         Con_Printf(
-            "vr_debug_clock: frame %d, %.1f ms; %d frames since, period %.2f ms (VR %s, window %s); %d presents "
-            "(swap max %.2f ms), %d skipped, cap %.0f Hz, swap interval %d\n",
+            "vr_debug_clock: frame %d, %.1f ms; %d frames since, period %.2f ms (median %.2f; VR %s, window %s); %d presents "
+            "(swap max %.2f ms), %d skipped, cap %.0f Hz, swap interval %d; %s\n",
             host_framecount,
             now * 1000.0,
             frames,
             (now - c.seconds) * 1000.0 / frames,
+            c.median(),
             headsetUp() ? "on" : "off",
             windowUnfocused() ? "unfocused" : "focused",
             s.presented - c.presented,
             s.clockSwapMax,
             s.skipped - c.skipped,
             s.capHz,
-            SDL_GL_GetSwapInterval());
+            SDL_GL_GetSwapInterval(),
+            mirrorcap::debugLine());
     }
     else
     {
@@ -2551,9 +2577,17 @@ void       debugClock_f()
     }
     c.frame        = host_framecount;
     c.seconds      = now;
+    c.count        = 0;
     c.presented    = s.presented;
     c.skipped      = s.skipped;
     s.clockSwapMax = 0.0;
+}
+
+// vr_debug_swap_hitch <ms> [swaps]: the window's next swaps (1) take this much longer (a load, a shader made: not the
+// driver's cap, vr_mirrorcap.cpp).
+void debugSwapHitch_f()
+{
+    mirrorcap::debugHitch(Cmd_Argc() > 1 ? Q_atof(Cmd_Argv(1)) : 100.0, Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 1);
 }
 
 void screenshotFrames_f()
@@ -2599,12 +2633,13 @@ void debugWindow_f()
         return;
     }
     const Uint32 flags = w ? SDL_GetWindowFlags(w) : 0;
-    Con_Printf("vr_debug_window: %s%s, not visible %d; VR %s, sound blocked %d\n",
+    Con_Printf("vr_debug_window: %s%s, not visible %d; VR %s, sound blocked %d, keyboard focus %d\n",
                (flags & SDL_WINDOW_SHOWN) ? "shown" : "hidden",
                (flags & SDL_WINDOW_MINIMIZED) ? ", minimized" : "",
                windowNotVisible() ? 1 : 0,
                headsetUp() ? "on" : "off",
-               S_SoundBlocked());
+               S_SoundBlocked(),
+               VID_HasInputFocus() ? 1 : 0);
 }
 
 void appendXRReport(za::String& summary, bool lastRun)
@@ -2740,6 +2775,9 @@ extern "C" void VR_ClientInit()
     Cmd_AddCommand("vr_restart", VR_Restart_f);
     Cmd_AddCommand("vr_screenshot_frames", screenshotFrames_f);
     Cmd_AddCommand("vr_debug_clock", debugClock_f);
+    Cmd_AddCommand("vr_debug_swap_hitch", debugSwapHitch_f);
+    Cmd_AddCommand("vr_debug_mirror_probe", mirrorcap::debugProbe);
+    Cmd_AddCommand("vr_mirrorcap_test", mirrorcap::test);
     Cmd_AddCommand("vr_debug_window", debugWindow_f);
     menu::init();
     Cmd_AddCommand("menu_vr", menu::command_f);
@@ -3442,20 +3480,12 @@ static void mirrorDebugVsync()
         return;
     }
     const double period = 1.0 / za::clamp(hz, 10.0, 1000.0);
-    double       now    = Sys_DoubleTime();
+    const double now    = Sys_DoubleTime();
     double&      flip   = unpacedSwap.debugFlip; // when the last present shows
     if (now < flip)
     {
-        const double until = flip;
-        if (!VR_HiResSleepUntil(until, &now))
-        {
-            now = Sys_DoubleTime();
-        }
-        while (now < until)
-        {
-            now = Sys_DoubleTime();
-        }
-        flip = until + period;
+        mirrorcap::waitUntil(flip);
+        flip += period;
     }
     else
     {
@@ -3467,8 +3497,12 @@ static void mirrorDebugVsync()
 extern "C" void VR_MirrorPresented(double swapStart)
 {
     mirrorDebugVsync();
-    UnpacedSwap& s  = unpacedSwap;
-    const double ms = (Sys_DoubleTime() - swapStart) * 1000.0;
+    // (vr_debug_mirror_bgcap, vr_debug_swap_hitch)
+    mirrorcap::debugSwapWait(headsetUp() && !VR_Unpaced() && windowUnfocused());
+    UnpacedSwap& s    = unpacedSwap;
+    const double done = Sys_DoubleTime();
+    const double ms   = (done - swapStart) * 1000.0;
+    mirrorcap::presented(swapStart, done);
     s.presented++;
     s.swapMs += ms;
     s.taken.swapMsMax = za::max(s.taken.swapMsMax, ms);
@@ -3503,7 +3537,7 @@ extern "C" int VR_DebugWindowUnfocused()
 
 extern "C" int VR_UnfocusedFullRate()
 {
-    return vr_window_unfocused_rate.value != 0.f ? 1 : 0;
+    return vr_window_unfocused_rate.value == 1.f ? 1 : 0;
 }
 
 // Android with VR running (the Quest's immersive app): the window is never shown, so no flat image is drawn into it
@@ -3526,22 +3560,38 @@ extern "C" int VR_SkipSwap()
     }
     // vr_mock_fast: a present waits for the display's refresh (vsync off or not: the compositor's pace in a window),
     // most of an unpaced frame. Present ten times a second: the window still shows the run.
-    // In VR with the window unfocused, the mirror's presents are thinned (mirrorUnfocusedHz): the driver's cap on a
-    // background window's frame rate must not hold the headset's frames. Not with vr_window_unfocused_rate 1 (for
-    // streaming it): then as focused.
+    // In VR with the window unfocused: as focused, unless the driver caps a background window's presents, which must
+    // not hold the headset's frames: then they are spaced wider than the cap (vr_mirrorcap.cpp).
+    // vr_window_unfocused_rate 2: always thinned (mirrorUnfocusedHz); 1: as focused whatever the driver does.
     // In VR with the window focused, at most once each refresh of its display (vr_mirror_hz): a present the display
     // paces (a driver's forced vsync, the focused window's flip) never waits, as presents never outrun the monitor.
     UnpacedSwap& s = unpacedSwap;
     s.framesSince++;
-    s.capHz               = 0.0;
-    const double now      = Sys_DoubleTime();
-    double       interval = 0.0;
-    int          frames   = 1; // the headset's frames each present takes at least (the focused mirror's cap)
+    s.capHz          = 0.0;
+    const double now = Sys_DoubleTime();
+    debugClock.frameAt(now);
+    double     interval = 0.0;
+    int        frames   = 1; // the headset's frames each present takes at least (the focused mirror's cap)
+    const bool behind   = headsetUp() && !VR_Unpaced() && windowUnfocused();
+    switch (mirrorcap::frame(now, behind && vr_window_unfocused_rate.value == 0.f))
+    {
+        case mirrorcap::Pace::Skip:
+            s.capHz = mirrorcap::presentHz();
+            s.skipped++;
+            return 1;
+        case mirrorcap::Pace::Present:
+            s.capHz       = mirrorcap::presentHz();
+            s.lastPresent = now;
+            s.framesSince = 0;
+            return 0;
+        case mirrorcap::Pace::Rule:
+            break;
+    }
     if (VR_Unpaced())
     {
         interval = 0.1;
     }
-    else if (headsetUp() && VR_UnfocusedFullRate() == 0 && windowUnfocused())
+    else if (behind && vr_window_unfocused_rate.value == 2.f)
     {
         interval = 1.0 / mirrorUnfocusedHz;
         s.capHz  = mirrorUnfocusedHz;
@@ -3766,6 +3816,7 @@ static void applySwapInterval()
     if (wanted != unpacedSwap.interval)
     {
         unpacedSwap.interval = wanted;
+        plat::fullSpeedInBackground(headsetUp()); // (a covered window must not slow the headset's game)
         const int set    = wanted != swapIntervalFlat ? wanted
                                                       : CLAMP(-4, static_cast<int>(Cvar_VariableValue("vid_vsync")), 4);
         const int result = SDL_GL_SetSwapInterval(set);

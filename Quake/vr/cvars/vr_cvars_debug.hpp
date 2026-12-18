@@ -34,6 +34,7 @@ extern cvar_t vr_debug_window_unfocused;
 extern cvar_t vr_debug_window_hidden;
 extern cvar_t vr_debug_frame_stall_ms;
 extern cvar_t vr_debug_mirror_vsync;
+extern cvar_t vr_debug_mirror_bgcap;
 extern cvar_t vr_debug_stick_turn;
 extern cvar_t vr_debug_head_pose;
 extern cvar_t vr_debug_head_pitch;

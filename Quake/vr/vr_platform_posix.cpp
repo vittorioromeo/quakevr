@@ -101,6 +101,10 @@ bool hiResSleep(double)
     return false;
 }
 
+void fullSpeedInBackground(bool)
+{
+}
+
 bool resolveIpv4(const char* name, za::U32& ipv4)
 {
     addrinfo hints{};

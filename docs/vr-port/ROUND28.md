@@ -14110,6 +14110,48 @@ vrdestruct_test was 45/9, all nine lines in the lights room: one rocket at the n
   2 and 3 of 4 lamps) beside other tests, then 29/0 in 13 runs; the test says now if the relight was still busy when it
   read it. disk_cache_test 18/1 once (an hour-old unfinished write swept), 19/0 in the two runs before.
 
+## unfocusedmirror: the desktop window stays smooth in VR when another window takes the focus (branch agent/unfocusedmirror, 2026-12-18)
+
+A recording of the game's window fell to 4 frames a second when a notification took the focus. That slow rate was there
+because NVIDIA's Background Application Max Frame Rate holds a background window's presents, and they held the headset
+with them (10 fps, then Virtual Desktop stopped the session: archive/ROUND22.md).
+
+- **`vr_window_unfocused_rate`** (Options > Display and Graphics, and the Recording page): 0 Automatic, the default; 1 Same
+  as When Focused; 2 Always Reduced (4 a second in VR: the old default). Old configs hold 0 and so get Automatic. The flat
+  screen's 16 ms sleep is as it was (0 and 2).
+- **Automatic** (`vr_mirrorcap.cpp`; states in its header): presents as when focused. Three held presents in a row, evenly
+  spaced, make a cap suspected; six frames without a present show whether the frames are faster without them. If so, the
+  presents are spaced 6% and 0.5 ms wider than the cap, and none waits. The wait is measured in the swap and in the next
+  frame's end call (the old log had it inside xrEndFrame).
+- **Looking again:** one probe a second after the cap is found, then one a minute, and one when the focus is lost again: a
+  present a few ms sooner than the cap allows. Not held: full rate again. A hitch in the probe: asked again a second later.
+- **What it costs the headset** (`vr_mirrorcap_test`, a simulated clock; the time includes the six frames' trial):
+
+| Headset | Cap | Found after | Refreshes missed | Window then shows |
+| --- | --- | --- | --- | --- |
+| 72 Hz | 10 / 30 / 60 fps | 407 / 213 / 157 ms | 18 / 4 / 0 | 9 / 24 / 36 fps |
+| 90 Hz | 10 / 30 / 60 fps | 393 / 193 / 138 ms | 24 / 6 / 1 | 9 / 22.5 / 45 fps |
+| 120 Hz | 10 / 30 / 60 fps | 371 / 171 / 121 ms | 33 / 9 / 3 | 9 / 24 / 40 fps |
+
+  With the wait in the end call: 129 to 393 ms, no more refreshes missed. In the 130 s after: 3 refreshes missed at most,
+  by the probes.
+- **Not a cap:** one slow swap (150 ms), three or twelve alike, a map load, a GPU too slow for the headset (20 and 45 ms a
+  frame), a cap above the headset's rate. Several even slow swaps cost the window six presents, nothing else.
+- **The player is told** once for each cap: a console line, and three lines under the setting on the Recording page, naming
+  NVIDIA Control Panel > Manage 3D settings > Background Application Max Frame Rate.
+- **Why no present thread:** it needs a second GL context sharing with the main one, the main one off the window, and other
+  ways for what reads the window's buffers (screenshots, loading frames, RenderDoc, Reflex). Whether the driver would then
+  spare the main thread can't be tested here. OpenGL can't be asked whether a present would wait.
+- **Other things without the focus:** the menus' "not focused" warning shows in VR only while the window is slowed (it was
+  in the recording); while VR runs Windows is asked not to throttle the process or its timer (`fullSpeedInBackground`).
+  Already right: sound, the idle sleep, the spectator camera (skipped only when the window is minimized or hidden).
+- **Not ours:** what the capture program gets from a fully covered window, and other drivers' limits that don't make
+  presents wait.
+- **Tests:** `Misc/quakevr/unfocused_rate_test.sh` (parts sim, rule, swap, end, hitch, flat). Acted-out caps:
+  `vr_debug_mirror_bgcap <Hz>` (negative: in the end call), `vr_debug_swap_hitch <ms> [swaps]`, `vr_debug_mirror_probe`;
+  `vr_debug_clock` prints what was found. `vr_mock_pace 1`: the mock headset paces frames as xrWaitFrame does.
+- **The real window** (mock headset, window shown, without the keyboard focus, no driver cap): 218 presents for 218 frames
+  at 72 Hz; Always Reduced 4 a second. NVIDIA's own limit was not turned on: it has only been acted out.
 ## modknown: many maps in one session no longer end in "mod_numknown == MAX_MOD_KNOWN" (branch agent/modknown, 2026-12-18)
 
 The lampverdicts worker met it: Arcane Dimensions maps loaded one after another ended the game.

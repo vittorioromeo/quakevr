@@ -38,6 +38,9 @@ void                      comInitThread(); // COM on this worker thread (multith
 // Sleeps about `seconds` on a high-resolution waitable timer (Windows 10 1803 and later; made on the first call):
 // false without one (and elsewhere). 0 seconds: whether there is one. (vr_sleep.cpp's frame cap)
 [[nodiscard]] bool hiResSleep(double seconds);
+// Windows 11 slows a process whose window is covered, minimized or in the background (its timers' resolution, its
+// threads on slower cores): on: never this one; off: as Windows decides. (VR's: the headset plays on)
+void fullSpeedInBackground(bool on);
 
 // ---- Child processes (CreateProcessW / posix_spawn): bs3headers, for vr_relight_process, vr_motion_child, vr_blender ----
 struct Spawn

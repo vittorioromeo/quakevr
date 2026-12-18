@@ -82,6 +82,8 @@ Flat-screen or VR: Dawn of the Machine's tech03_lght strips on map3 can be shot 
 Flat-screen or VR: One rocket or grenade breaks only the lamps close to its blast (about 53 units): the room's other lights stay lit until you hit them too {tags:flatscreen,vr,weapons} {test:vrdestruct}
 Flat-screen or VR: Lit windows, bookshelves, painted rock and crates you marked "not a light" in the second review (143 textures) no longer break like lamps; the 60 you marked as lights do {tags:mods,weapons} {test:lamp_verdicts_test.py}
 Flat-screen or VR: Lights on narrow or cut faces that could not be shot out now break: tech06_2 on e2m1 and dm3, the ceiling lights of Quoth's kellbase1 {tags:weapons} {test:lamp_verdicts_test.py}
+VR: The game's window stays as smooth as before when another program takes the focus (a notification, OBS, the chat), and the recording of it too {tags:vr,recording} {test:start,}
+VR: The headset stutters for under half a second, then is smooth again; the window slows down instead, and the console and the Recording page name the NVIDIA setting to change {tags:vr,recording} {test:start;}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}

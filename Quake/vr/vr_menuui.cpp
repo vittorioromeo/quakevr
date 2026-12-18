@@ -90,6 +90,8 @@
 #include "cvars/vr_cvars_gadget.hpp"
 #include "vr_view.hpp"
 #include "vr_main.hpp"
+#include "vr_mirrorcap.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_mem.hpp"
 #include "vr_menu.hpp"
 #include "vr_menuui.hpp"
@@ -5490,8 +5492,10 @@ void drawToolIcon(const Painter& p, int tool, float x, float yc, const glm::vec4
 // lines (qvr::statusLines) in small letters on a box like the corner's buttons.
 extern "C" void VR_MenuDrawStatus()
 {
-    // The desktop window without the focus: a warning first (white on red), with the box's lines or alone.
-    const bool unfocused = windowUnfocused();
+    // The desktop window without the focus: a warning first (white on red), with the box's lines or alone. In VR only
+    // when the window is slowed (the controllers need no focus, and a recording of the window shows this box).
+    const bool slowed    = headsetUp() && (mirrorcap::capHz() > 0.0 || vr_window_unfocused_rate.value == 2.f);
+    const bool unfocused = windowUnfocused() && (slowed || !headsetUp());
     // Quake VR's game data not found at start (a broken install: vr_gamedir.cpp), the same warning in every menu.
     const char* missingIn = VR_GameDataMissingFolder();
     if ((!vr_menu_status.value && !unfocused && !missingIn) || M_WaitingForKeyBinding())
@@ -5506,7 +5510,7 @@ extern "C" void VR_MenuDrawStatus()
     if (unfocused)
     {
         lines.pushBack(za::String{"! Game window not focused:"});
-        lines.pushBack(za::String{"! input/performance may suffer;"});
+        lines.pushBack(za::String{slowed ? "! its frame rate is reduced;" : "! input/performance may suffer;"});
         lines.pushBack(za::String{"! click the game's desktop window"});
     }
     if (missingIn)
