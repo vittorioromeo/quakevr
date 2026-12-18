@@ -40,7 +40,6 @@ struct Shown
     bool fuel{false};
     bool spent{false};
 };
-[[nodiscard]] const Shown& shown(int hand);
 
 // Each eye's opaque scene (VR_DrawSceneOpaque, not through a portal): this seat's queued screens.
 void drawOpaque(const glm::mat4& viewProjection);

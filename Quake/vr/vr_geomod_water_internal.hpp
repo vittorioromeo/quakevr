@@ -87,22 +87,21 @@ struct Cascade
 // (the client's, like a waterfall's ribbon, sideways) and a rush of particles in its colour.
 struct Flow
 {
-    glm::dvec3 mouth{0.0};       // the opening's far face, middle (z: its bottom)
-    glm::dvec2 dir{0.0};         // the way it pours (level, unit)
-    double     top    = 0.0;     // the opening's top
-    double     width  = 16.0;    // across it
-    double     floorZ = 0.0;     // the floor it falls to (no liquid there)
-    int        source = 0;       // its liquid's look
-    glm::ivec3 poolRef{0};       // (solve) the pool's cell beside the breach: its rise found from it
-    glm::ivec3 landRef{0};       // ... the floor's cell where it lands: the rise of the liquid there
-    int        fromRise   = -1;  // (apply) the pool's rise (its level as it drains), -1: none
-    int        fromDrain  = -1;  // ... else the pool's drain sheet
-    int        toRise     = -1;  // ... the rise of the liquid it pours into (-1: none: the floor)
-    double     srcLevel   = 0.0; // the pool's level without a rise (an endless one's)
-    double     t0         = 0.0; // when it began (its arc grows out of the opening)
-    double     until      = 0.0; // shown until then at most (both rises done)
-    double     splashNext = 0.0; // (client) the next splash where it lands
-    float      owed       = 0.f; // ... the rush's particles owed
+    glm::dvec3 mouth{0.0};      // the opening's far face, middle (z: its bottom)
+    glm::dvec2 dir{0.0};        // the way it pours (level, unit)
+    double     top    = 0.0;    // the opening's top
+    double     width  = 16.0;   // across it
+    double     floorZ = 0.0;    // the floor it falls to (no liquid there)
+    int        source = 0;      // its liquid's look
+    glm::ivec3 poolRef{0};      // (solve) the pool's cell beside the breach: its rise found from it
+    glm::ivec3 landRef{0};      // ... the floor's cell where it lands: the rise of the liquid there
+    int        fromRise  = -1;  // (apply) the pool's rise (its level as it drains), -1: none
+    int        fromDrain = -1;  // ... else the pool's drain sheet
+    int        toRise    = -1;  // ... the rise of the liquid it pours into (-1: none: the floor)
+    double     srcLevel  = 0.0; // the pool's level without a rise (an endless one's)
+    double     t0        = 0.0; // when it began (its arc grows out of the opening)
+    double     until     = 0.0; // shown until then at most (both rises done)
+    float      owed      = 0.f; // (client) the rush's particles owed
 };
 
 // (fluidflow) A flow as it is now: the pool's level (head), the level it pours into, its strength (0: none) and the

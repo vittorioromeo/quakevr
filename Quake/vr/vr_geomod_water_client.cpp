@@ -947,7 +947,7 @@ void addToScene(bool hasWorld, double clientTime)
     const double now   = realtime;
     flowEffects(state, now, clientTime);
     if (floodRender.models.empty() && floodRender.cascades.empty() && floodRender.flows.empty() &&
-        state.surfaces.empty() && state.cascades.empty() && state.drainSheets.empty())
+        state.surfaces.empty() && state.cascades.empty() && state.drainSheets.empty() && state.flows.empty())
     {
         return;
     }
