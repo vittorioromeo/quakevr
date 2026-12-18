@@ -2857,7 +2857,7 @@ static void Host_Loadgame_f (void)
 	if (!keepclients)
 	{
 	// Note: calling CL_Disconnect instead of CL_Disconnect_f to avoid stopping the music
-		if (local) local->disconnect (); // QVR: keep music
+		if (local) local->loadDisconnect (); // QVR: keep music
 		if (sv.active)
 			Host_ShutdownServer (false);
 		if (svs.maxclients != q_max (coopclients, 1))

@@ -14410,6 +14410,42 @@ of our 25.5 s).
   Vulkan 1.2 with acceleration structures, ray query and buffer device address: nothing in it is NVIDIA's own, but AMD, Intel
   and Linux (it has the code for it and a build.sh) are untested here.
 
+## reviewrest: the rest of the 2026-12-18 code review (branch agent/reviewrest, 2026-12-18)
+
+Points 2, 5 to 11 of the outside review's part 2, each its own commit (1, 3 and 4: agent/shootlights6).
+
+- **2**: `r_perf_off` bit 29 is gone; the bridges' look-ahead is always on.
+- **5, stacked pools (real)**: a flood kept liquid out of everything under the highest breach (`minBreachZ`), so an upper
+  pool let down into an emptied lower one stayed up in the hole. Proof, in vrgeomodwater's new sealed "stack" (two pools
+  over a dry basement): before, in both orders, (80 800 -40) was water and the basement held 3456 of 6912; now both pools
+  reach it. `minBreachZ` is removed; what stays out is only the pool's own piece; pools merge until nothing changes.
+- **6, the reaction scan**: which liquids can meet is asked first (the pools' and the world's leafs); with one kind the
+  three scans are skipped, and their texts are made only when tracing. LTO, 60 of each way in turn, medians: vrliquidtest's bay 1 (13963 cells)
+  9.54 -> 7.23 ms, vrtesthall's first crater (22045 cells) 12.92 -> 9.52 ms, the results' hash the same. On the solver's
+  thread: no frame time changes. With both kinds (start's water and lava) nothing is skipped: same counts as before.
+- **7, brush slots**: an ended flow, waterfall or drain sheet gives its slot back in place and the rest stay drawn
+  (`dropEnded`), instead of a whole rebuild when the flows ran out.
+- **8, the stick crouch** (`crouch.on`): death ends it, but the view stays where it was until he is alive again (respawn,
+  restart, a save loaded after dying); a disconnect (a server's drop too) and a new game or `map` start standing; a level
+  change keeps it, alone and online. Only the toggle and its easing are reset, per player, and a stick or button still
+  held does not toggle again by its release. Let go where a connected game is left, not at a
+  load's second disconnect. A save loaded while alive: as before, the toggle stays as it was at that
+  moment (it is not in the save). The test's own state (`crouch.test.on`) ends with the world too.
+- **9**: an online client's flashlight goes out at a level change, as alone and on the host; worn where it was.
+- **10**: the Recording page's three lines about the headset's window show in VR only.
+- **11**: `vr_climb_debug_drawn` 3 and 4 and `carved.asks.oldSweep` removed, with what only they used. The sweep's own
+  old way stays as a parameter: `carved.asks.verify` compares against it.
+- **324b24b46f read once**: fluid, model cache, visor, one-use screen, stick crouch: no mistake found. Left over from it:
+  a debug text that always said "trapped 0" (removed with point 5).
+- **Tests**: crouch_test 25/0 (a death, the next level, a load, a disconnect, a new map: 7), fluidprop_test 8/0, fluidflow
+  2/0, mantledrawn 96/0, flash_level 17/0, oneuse_screen 77/0, modelslots 9/0 (--quick), carvedidx 2/0,
+  the Recording page dumped flat and VR (they differ by the three lines only),the new mp_levelkeeps 14/0 (an
+  online client's torch and crouch over a level change and a death), menu paths 0 missing. Failing the same on next:
+  geomodwater_test 14/8 (8eb5354b6d's fluid code built here: the same checks, the same dry counts on every line, the same
+  hashes; its 0.5 ms main thread check sits at its limit on both), mp_geomodwater 9/1, mp_geomodflood 7/12.
+- fluidprop_test's emptied pool failed on next too: it looked for a waterfall once the floods had settled, when it has
+  ended. `pools` now keeps the most falls seen while settling, so "not replayed" is checked over that whole time.
+
 ## shootlights6: the lamps of his saves lightbug3 to 8, blades in lamps, no button breaks (branch agent/shootlights6, 2026-12-18)
 
 His words: "the pointed-at lamps don't seem to be shootable despite their textures in vr_texstudio being marked as such",

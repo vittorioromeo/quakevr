@@ -337,6 +337,7 @@ Quake/vr/vr_rope.cpp|ropeClientStateReset mem::Reset ClientWorld State registrat
 Quake/vr/vr_ropesim.cpp|serverWorldReset mem::Reset ServerWorld State registration for ropesim calls reset.
 Quake/vr/vr_savefx.cpp|clientStateReset mem::Reset ClientWorld Settings registration for savefx calls onClientClear.
 Quake/vr/vr_scenario.cpp|serverWorldReset mem::Reset ServerWorld Settings registration for scenario calls worldReset.
+Quake/vr/vr_seated.cpp|crouchWorldReset mem::Reset ClientWorld State registration for crouch calls worldLeft.
 Quake/vr/vr_selfcollide.cpp|selfcollideClientStateReset mem::Reset ClientState State registration for selfcollide calls reset.
 Quake/vr/vr_server.cpp|serverWorldReset mem::Reset ServerWorld State registration for server calls resetClients.
 Quake/vr/vr_shells.cpp|shellsClientStateReset mem::Reset ClientWorld State registration for shells calls clear.

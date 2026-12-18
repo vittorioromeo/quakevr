@@ -162,12 +162,11 @@ struct AskCell
     }
 };
 // Test aids (vr_hull_carved): every piece of a carved brush walked, as before the trees (the self-check's and the
-// timings' other side); the game's own asks of the carved world counted and timed while `on`. oldSweep: the game's
-// sweeps as before carvedtrace (each leaf of a carved brush met again: its pieces in the sweep's bounds, every one;
-// the timings' other side); verify: each of the game's carved sweeps asked both ways and the answers compared.
+// timings' other side); the game's own asks of the carved world counted and timed while `on`; verify: each of the
+// game's carved sweeps asked as before carvedtrace too (boxTrace's oldSweep) and the answers compared.
 struct CarvedAsks
 {
-    AskCell<bool>    walkAll, on, oldSweep, verify;
+    AskCell<bool>    walkAll, on, verify;
     AskCell<za::U64> contents, contentsNs, traces, traceNs;
     AskCell<za::U64> visits, pieceClips;   // (with on) the sweeps' meetings with a carved brush, its pieces clipped
     AskCell<za::U64> verified, mismatches; // (with verify) sweeps asked both ways, and those whose answers differ

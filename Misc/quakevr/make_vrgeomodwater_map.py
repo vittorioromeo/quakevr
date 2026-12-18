@@ -10,6 +10,9 @@
 #     underside, 8 under the pool's surface: no surface of the water exists under it in the BSP);
 #   - "flush" (y -128..-64, z -16..0): its underside is the water's top (the water's top face under it culled).
 # vr_geomodwater_test finds them by these coordinates (keep them in step): blast water sunk / blast water flush.
+# North of it, sealed off, the stack (reviewrest; fluidprop_test.sh's "stacked"; x -96..96, y 640..832): two pools one
+# over the other over a dry basement: the upper's water z 0..48 on a slab 16 thick, air 32 high, the lower's z -96..-48
+# on a slab 16 thick, the basement z -312..-112 (room for both).
 import argparse
 import os
 import shutil
@@ -79,6 +82,21 @@ for x in (-320, 0, 320):
     for y in (-224, 224):
         B.append(box(x - 48, y - 8, Z1 - 4, x + 48, y + 8, Z1, "qvr_light"))
         E.append(entity({"classname": "light", "origin": f"{x} {y} {Z1 - 40}", "light": "260", "wait": "0.6"}))
+
+# the stack: its shell (walls, roof, the basement's floor), then the two slabs and their water
+SX0, SX1, SY0, SY1, S_TOP, S_BOTTOM = -96, 96, 640, 832, 160, -312
+B.append(box(SX0 - 16, SY0 - 16, S_BOTTOM - 16, SX1 + 16, SY1 + 16, S_BOTTOM, WALL))
+B.append(box(SX0 - 16, SY0 - 16, S_TOP, SX1 + 16, SY1 + 16, S_TOP + 16, WALL))
+B.append(box(SX0 - 16, SY0 - 16, S_BOTTOM, SX0, SY1 + 16, S_TOP, WALL))
+B.append(box(SX1, SY0 - 16, S_BOTTOM, SX1 + 16, SY1 + 16, S_TOP, WALL))
+B.append(box(SX0, SY0 - 16, S_BOTTOM, SX1, SY0, S_TOP, WALL))
+B.append(box(SX0, SY1, S_BOTTOM, SX1, SY1 + 16, S_TOP, WALL))
+for s_floor in (0, -96):
+    B.append(box(SX0, SY0, s_floor - 16, SX1, SY1, s_floor, WALL, "qvr_panel"))
+    B.append(box(SX0, SY0, s_floor, SX1, SY1, s_floor + 48, "*qvr_water"))
+# (a light in each part: an entity in it also keeps qbsp from filling a sealed room in as outside)
+for s_light in (120, -32, -200):
+    E.append(entity({"classname": "light", "origin": f"0 736 {s_light}", "light": "200"}))
 
 
 def write(path):
