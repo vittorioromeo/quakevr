@@ -215,6 +215,9 @@ bool carvedSubTrace(int              sub,
                     const glm::vec3& maxs,
                     const glm::vec3& end,
                     trace_t&         trace);
+// craterfloor: ... its brushes as they are met now, each one's planes (xyz outward, w distance; its bevels too): the
+// carved ones as their pieces outside the boxes, the others whole. False without a server map or such a sub.
+bool carvedSubParts(int sub, za::FunctionRef<void(const za::Vector<glm::dvec4>& planes)> f);
 // ... its bounds alone (no faces made: a search over all of them, vr_geomod's region and sky tests); false: no such one.
 bool worldSolidBounds(int i, glm::dvec3& lo, glm::dvec3& hi);
 // ... its bounds and planes (outward normal, distance; its bevels too: the same solid), no windings made (cheap: the
@@ -229,6 +232,12 @@ bool worldSolidPlanes(int i, glm::dvec3& lo, glm::dvec3& hi, za::Vector<glm::dve
 void worldLeavesOn(const glm::dvec3*                                                                pts,
                    int                                                                              count,
                    za::FunctionRef<void(int contents, int brush, const glm::dvec3* pts, int count)> f);
+// craterfloor: ... a hull 0's tree alone (the world's: clipnodes, planes, firstclipnode), no brush asked: reads only
+// the map's model, so a job may ask while the main thread carves (the map must outlive it).
+void hullLeavesOn(const ::hull_t&                                                       hull,
+                  const glm::dvec3*                                                     pts,
+                  int                                                                   count,
+                  za::FunctionRef<void(int contents, const glm::dvec3* pts, int count)> f);
 // The box the brushes were cut to (the world's bounds and a 64-unit margin): a brush reaching it is the map's outside.
 void worldSolidBox(glm::dvec3& lo, glm::dvec3& hi);
 // The carve: `brushes` (world solid brushes) taken away inside `boxes` (lo, hi pairs) -- each met as its pieces outside

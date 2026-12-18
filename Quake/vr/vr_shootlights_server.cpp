@@ -282,7 +282,8 @@ void breakLamp(int i);
     }
     if (found >= 0)
     {
-        const trace_t tr = worldtrace::serverLine(glm::vec3{hit + normal * 0.5}, glm::vec3{b});
+        // (passing nothing: as the world it would go through the carved pieces and the shut doors, the world's own)
+        const trace_t tr = worldtrace::serverLine(glm::vec3{hit + normal * 0.5}, glm::vec3{b}, nullptr);
         if (tr.startsolid || tr.fraction < 0.99f)
         {
             return -1;
@@ -463,7 +464,7 @@ void splash(const glm::vec3& origin, float damage, float radius)
         {
             continue;
         }
-        const trace_t tr = worldtrace::serverLine(origin, glm::vec3{centre + normal * (front > 0.0 ? 1.0 : -1.0)});
+        const trace_t tr = worldtrace::serverLine(origin, glm::vec3{centre + normal * (front > 0.0 ? 1.0 : -1.0)}, nullptr);
         if (tr.fraction < 0.99f || tr.startsolid)
         {
             continue;

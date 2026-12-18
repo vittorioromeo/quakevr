@@ -14715,3 +14715,82 @@ light grid it asks for, so that step could go altogether.
 - **To ship it:** the two patches into the fork under a new version label (`-qvr2`), pushed and tagged; a new `light.exe`
   with its hash and the patches in Tools/ericw-tools; the Windows and source zips on the support release. The game needs no
   change. `-rtpackets` (experimental, unused) no longer batches the grid's rays.
+
+## craterfloor: crates and props no longer fall through a crater (branch agent/craterfloor, 2026-12-18)
+
+"seedfails" blamed vr_prop_impact_test 2's 12/3 (after test 1 in the same game) on a missing Box3D floor at the bottom of a
+carved box. That was not it, though holes of that kind exist too. Three faults, all fixed:
+
+- **A crate placed over a crater was put inside the rock** (the test's failure). `crates::putPlaced` (crateplace) looked for
+  the floor with `serverLine(a, b)`, which passes the world: SV_Move then skips whatever the world owns, the carved world's
+  pieces (func_qvr_brush) with it. The crate went down to the cut box's bottom, into solid rock, and fell out of the world,
+  Box3D's level being faces with nothing behind them. It passes nothing now. Only maps' and tests' own placed crates
+  (vr_crate) come this way. The other callers of the two-argument `serverLine` have the same blind spot (crates' and
+  debris' planners, at a map's start, before any carve; some of the portals' and shot lights' sight lines): left as they are.
+- **The carved box's sides.** Where the pieces up to a box's side were gone, Box3D had no face there. `sidesOf`
+  (vr_box3d_carve.cpp) makes each box's own sides, in the carve's job: where hull 0 is solid on both sides of it, less the
+  boxes it opens into, one mesh shape a box; a new box remakes its own and its neighbours', an unchanged one keeps its shape.
+- **Static brush models (func_wall) stayed whole in Box3D** when carved: an invisible wall in the hole. Their hulls are now
+  made of the pieces left (`hull::carvedSubParts`, `moverRevision`).
+
+**Compared** (vr_geomodphys_test stress, sample): blasts all over a map, then short lines round every box, the game's trace
+against Box3D's cast; "through" the game stops and Box3D goes on, "early" the other way. 15 stresses, 6,500 to 35,500 lines
+each. Before: early 654 to 2,535 a map where func_walls were carved (about 300 of ad_sepulcher's are ghost faces, below). After: 0 and 0 on e1m1, e1m2, e2m1, e3m1, start,
+vrdestruct, vrgeomodwater, ad_ac, ad_sepulcher. Left: 3 of about 33,600 on e1m6, at one thin sliver of a piece (cause not
+looked for). Not counted, the same before any carve: the sky and brushes without a drawn face (no Box3D face), drawn faces
+with no solid behind them (a Box3D wall), differences under 2 units.
+
+- **Tests.** geomodphys_test.sh has a second run: the sampling on four maps; things dropped in a 170 deep crater stay in,
+  also after a save and its load; a pickup slides over a box's side as on the uncarved map. vr_prop_impact_test 1 then 2:
+  23/0, 15/0. The impact tests also look for a spot that is not in the rock (`groundAhead`): the player stands in test 1's
+  crater by then.
+- **geomoddoors_test.sh at its seed 1 says 46/2 with this, 48/0 on next** (settled in the second round, below): a light door piece the mock hand reaches for and
+  misses, and keepmark after it (nothing was let go). The broken pieces come to rest elsewhere with the boxes' sides there
+  (without them: 48/0 at seed 1). One run a seed, next against this: 1 48/0, 46/2; 2 47/1, 47/1; 4 48/0, 48/0; 5 46/2, 46/2;
+  6 48/0, 47/1. At 5 (both) and 6 (this one only) the player is slowed by the pieces in the doorway: -30 and 50 units past
+  it on next, -18 and 0 here, 182 and 20 here without the sides. Too few runs to say whether the sides make that worse.
+- **Props that already fell**, in an old save: they stay. Box3D stops a prop 1024 under the map and puts it to sleep
+  (writeProp); nothing brings it back (read in the code, no such save tried).
+- **Out through a crater's side on other maps:** yes on vrdestruct before this (4 lines of 19,862, a wall at x -756); none
+  found on a box's side on ad_ac or ad_sepulcher.
+- **Loading** a saved crater waits for the carve's job once, as the world is made, so nothing falls before the sides are
+  there. A blast never waits.
+- **Cost:** medians of six interleaved runs a side, LTO, e1m1, PC (not measured on a Quest). One blast: 0.03 ms of the main
+  thread before and after, the worst carve frame 1.71 and 1.67 ms. Twenty at one spot: 0.63 and 0.82 ms in all (0.01 ms more a
+  carve), the worst carve frame 8.89 and 8.85 ms; on the pool 1.13 and 1.19 ms.
+
+### craterfloor, second round
+
+- **geomoddoors: a fault of the sides above, fixed, and one of the test's.** The sides went up to the rock's surface also where
+  rock was left in the box on the other side of them. At the floor that was an edge Box3D doesn't know to be joined to it,
+  and the door's pieces caught on it: each contact with a side asked of the game's trace, seeds 1 to 12, about 7,100
+  recorded with no surface there, most at the floor's height with a sideways push. The sides now end 1 unit under the
+  surface (`sidesOf`, `rim`). With that about 300, nearly all at one doorway where a blast pushes a piece hard into rock
+  that is there. The compare above (geomodphys "sample") asks 1.2 units beside a line that misses a side, no longer 0.3: the
+  gap is 1 unit, and no prop gets into it.
+- **The seeds**, 1 to 12, checks failed of 576: next 10, this branch before the rim 11; the doorway walk in VR 2 and 3 seeds
+  of 12 (with the rim 2), the flat walk 1 each. One seed's result changes from run to run on both sides. Most of the rest
+  was the light piece the hand misses (next 6 seeds of 12): the test took the heaviest, in the heap, and the hand met a
+  neighbour first. It now takes the heaviest with no other piece in the hand's way, if there is one; the checks are the same.
+  The final build, one run a seed: seed 1 48/0, 2 46/2, 5 47/1, 8 47/1 (2: the VR walk too).
+- **Still open in geomoddoors: the light piece is missed at some seeds.** `reach` sends the hand's point 4 units into the
+  drawn surface, but a grip is asked of the fist (`held::grabTouch`): with vr_debug_carry 3 it ended 3.9 to 5.3 cm short of a
+  2 kg piece at seed 1 and 7.2 cm at seed 2, nothing near it; at seed 5 the hand stayed 4 units above where it was sent,
+  and the next try took the same piece. Taking the piece with the most room instead was no better (45/3, 46/2, 46/2,
+  48/0), so it was left out. To do: aim `reach` by the fist's middle, not the hand's point.
+- **A remote player was thrown out of the game when a lamp was hit** without breaking ("Illegible server message 127"). This
+  is what mp_geomod's "client B gets no carve records" was: B had left. shootlights6 (1a3ec57563) made the lamp's surface
+  number a long in the message, and the server's filter (`knownMessage`, vr_server.cpp) still counted a short, so it sent B
+  a message cut in the wrong place. mp_geomod 12/5 before, 40/0 after.
+- **Lamps' lines of sight** (vr_shootlights_server.cpp, the loose shot and the blast) pass nothing now: `serverLine(a, b)`
+  passes the world, and SV_Move then skips all the world owns, so a lamp behind a carved wall's pieces or a shut door was
+  hit through them.
+- **The crates' and debris' planners keep the two-argument line:** they run at a map's start only, before any carve and not
+  on a saved game, the entities' boxes are obstacles of their own there, and `supplies`' line starts inside its crate.
+- **Still to change in the portals' code** (left to telecarve, who is editing it): vr_portals.cpp, the hand's line from its
+  root to the gate (`serverLine(root, on)`), and vr_portals_gates.cpp, the two lines of a force grab through a gate
+  (`serverLine(from, entry)`, `serverLine(exit, point)`), should pass `nullptr` as the third argument. As they are, carved
+  pieces and shut doors don't stop them: a hand or a grab goes through a gate behind rock.
+- **The crash at the quit with a crater under way:** the blasts waiting (`blastcarve`'s state, a file's static) were torn
+  down at exit, in no set order with the brushes' registry and the pool. `blastcarve::shutdown()` lets them go first in
+  VR_ServerShutdown. Twenty quits 1 to 20 frames after a blast: next 5 crashed (exits 0xC0000005 and 0xC0000374), this 0.

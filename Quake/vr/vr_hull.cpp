@@ -1406,6 +1406,41 @@ bool carvedSubTrace(int sub, const glm::vec3& start, const glm::vec3& mins, cons
     return true;
 }
 
+bool carvedSubParts(int sub, za::FunctionRef<void(const za::Vector<glm::dvec4>& planes)> f)
+{
+    int            first = 0, count = 0;
+    const Brushes* b = serverBrushes();
+    if (!b || !subSolids(sub, first, count))
+    {
+        return false;
+    }
+    za::Vector<glm::dvec4> planes;
+    const auto             part = [&](const Brushes& from, const Brush& br)
+    {
+        planes.clear();
+        for (za::U32 k = 0; k < br.count; ++k)
+        {
+            const Plane& q = from.planes[br.first + k];
+            planes.pushBack(glm::dvec4{glm::dvec3{q.normal}, static_cast<double>(q.dist)});
+        }
+        f(planes);
+    };
+    for (int i = first; i < first + count; ++i)
+    {
+        const za::SizeT si = static_cast<za::SizeT>(i);
+        if (carved.pieceFirst[si] < 0)
+        {
+            part(*b, b->brushes[carved.firstBrush + static_cast<za::U32>(i)]);
+            continue;
+        }
+        for (int k = 0; k < carved.pieceCount[si]; ++k)
+        {
+            part(carved.pieces, carved.pieces.brushes[static_cast<za::SizeT>(carved.pieceFirst[si] + k)]);
+        }
+    }
+    return true;
+}
+
 bool worldSolid(int                                                                                    i,
                 int&                                                                                   contents,
                 glm::dvec3&                                                                            lo,
@@ -1460,23 +1495,19 @@ int worldSolidAt(const glm::dvec3& p, int& contents)
     return br >= 0 && br < static_cast<int>(carved.numBrushes) ? br : -1;
 }
 
-void worldLeavesOn(const glm::dvec3*                                                                pts,
-                   int                                                                              count,
-                   za::FunctionRef<void(int contents, int brush, const glm::dvec3* pts, int count)> f)
+namespace
 {
-    const Brushes* b = serverBrushes();
-    if (!b || count < 3)
-    {
-        return;
-    }
-    const mplane_t* planes = carvedWorldModel()->hulls[0].planes;
+// A convex polygon split down a hull 0's tree: f(the leaf's contents, its key (node * 2 + side; -1: no node), the part).
+template <typename F>
+void leavesOn(const mclipnode_t* clipnodes, const mplane_t* planes, int head, const glm::dvec3* pts, int count, F&& f)
+{
     struct Part
     {
         int     num, key;
         Winding w;
     };
     za::Vector<Part> stack;
-    Part             first{b->subs[0].head, -1, {}};
+    Part             first{head, -1, {}};
     for (int k = 0; k < count; ++k)
     {
         first.w.pushBack(pts[k]);
@@ -1489,16 +1520,10 @@ void worldLeavesOn(const glm::dvec3*                                            
         stack.popBack();
         if (p.num < 0)
         {
-            int br = -1;
-            if (p.key >= 0)
-            {
-                br = b->leafBrush[static_cast<za::SizeT>(p.key)] - static_cast<int>(carved.firstBrush);
-                br = br >= 0 && br < static_cast<int>(carved.numBrushes) ? br : -1;
-            }
-            f(p.num, br, p.w.data(), static_cast<int>(p.w.size()));
+            f(p.num, p.key, p.w.data(), static_cast<int>(p.w.size()));
             continue;
         }
-        const mclipnode_t& node  = b->clipnodes[p.num];
+        const mclipnode_t& node  = clipnodes[p.num];
         const mplane_t&    plane = planes[node.planenum];
         const glm::dvec3   n{plane.normal[0], plane.normal[1], plane.normal[2]};
         dists.resize(p.w.size());
@@ -1523,6 +1548,49 @@ void worldLeavesOn(const glm::dvec3*                                            
         {
             stack.pushBack(Part{node.children[0], p.num * 2, ZA_MOVE(front)});
         }
+    }
+}
+} // namespace
+
+void worldLeavesOn(const glm::dvec3*                                                                pts,
+                   int                                                                              count,
+                   za::FunctionRef<void(int contents, int brush, const glm::dvec3* pts, int count)> f)
+{
+    const Brushes* b = serverBrushes();
+    if (!b || count < 3)
+    {
+        return;
+    }
+    leavesOn(b->clipnodes,
+             carvedWorldModel()->hulls[0].planes,
+             b->subs[0].head,
+             pts,
+             count,
+             [&](int contents, int key, const glm::dvec3* part, int n)
+    {
+        int br = -1;
+        if (key >= 0)
+        {
+            br = b->leafBrush[static_cast<za::SizeT>(key)] - static_cast<int>(carved.firstBrush);
+            br = br >= 0 && br < static_cast<int>(carved.numBrushes) ? br : -1;
+        }
+        f(contents, br, part, n);
+    });
+}
+
+void hullLeavesOn(const ::hull_t&                                                       hull,
+                  const glm::dvec3*                                                     pts,
+                  int                                                                   count,
+                  za::FunctionRef<void(int contents, const glm::dvec3* pts, int count)> f)
+{
+    if (hull.clipnodes && count >= 3)
+    {
+        leavesOn(hull.clipnodes,
+                 hull.planes,
+                 hull.firstclipnode,
+                 pts,
+                 count,
+                 [&](int contents, int, const glm::dvec3* part, int n) { f(contents, part, n); });
     }
 }
 

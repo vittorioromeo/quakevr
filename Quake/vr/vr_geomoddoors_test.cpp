@@ -65,6 +65,7 @@
 #include "vr_physsound.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
+#include "vr_trace_server.hpp"
 #include "vr_geomoddoors_test.hpp"
 
 namespace qvr::geomoddoors
@@ -794,6 +795,33 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
     return true;
 }
 
+// Whether the hand `reach` puts on piece `e` from where the player stands gets to it and to it alone: no other piece a
+// fist's size from its way there, nor a wall. In a heap the hand took the neighbour it met first, or none (craterfloor).
+bool handGetsTo(edict_t* e, edict_t* pl)
+{
+    constexpr float fist = 7.f, inset = 4.f; // (inset: the script's reach)
+    const glm::vec3 chest = geom::vec(pl->v.origin) + glm::vec3{0.f, 0.f, 8.f};
+    glm::vec3       to    = middleOf(e);
+    (void)held::surfaceDistance(e, chest, &to);
+    if (glm::distance(chest, to) < 0.01f || worldtrace::serverLine(chest, to, nullptr).fraction < 1.f)
+    {
+        return false;
+    }
+    const glm::vec3 at = to + glm::normalize(to - chest) * inset;
+    for (edict_t* b : bitsOf(0).all)
+    {
+        for (const float t : {0.4f, 0.6f, 0.8f, 1.f})
+        {
+            const float d = b == e ? fist : held::surfaceDistance(b, glm::mix(chest, at, t));
+            if (d < fist && (d >= 0.f || glm::distance(middleOf(b), at) < 24.f))
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 // through: the monsters standing in the player's way, from where he sets out to past the doorway, made passable. The
 // walk asks whether the door's pieces let him by; at seed 3 one of e1m1's grunts stood before the doorway and
 // stopped him (seedfails).
@@ -904,8 +932,9 @@ void clearMonsters(const glm::vec3& lo, const glm::vec3& hi, int thin)
     }
     else if (!strcmp(phase, "face"))
     {
-        // face <light|heavy|bit|crate|prop> [gap]: the lightest or heaviest solid piece at rest, a light piece (a board's
-        // kind: the heaviest), or the wooden crate nearest the player (the yardstick: the same steps on a crate)
+        // face <light|heavy|bit|crate|prop> [gap]: the lightest or heaviest solid piece at rest, a light piece (a
+        // board's kind: the heaviest the hand gets to with no other piece in its way, else the heaviest), or the wooden
+        // crate nearest the player (the yardstick: the same steps on a crate)
         const char* const    what  = Cmd_Argc() > 2 ? Cmd_Argv(2) : "light";
         const bool           heavy = !strcmp(what, "heavy") || !strcmp(what, "bit");
         const bool           bit   = !strcmp(what, "bit");
@@ -934,7 +963,8 @@ void clearMonsters(const glm::vec3& lo, const glm::vec3& hi, int thin)
             });
             e = e && faceBit(e, pl, gap) ? e : nullptr;
         }
-        for (int i = 0; i < 16 && !e && !other; i++)
+        bool clear = bit; // (a light piece: those the hand gets to first)
+        for (int i = 0; i < (bit ? 64 : 16) && !e && !other; i++)
         {
             edict_t* best = nullptr;
             float    mass = 0.f;
@@ -953,12 +983,18 @@ void clearMonsters(const glm::vec3& lo, const glm::vec3& hi, int thin)
                     mass = m;
                 }
             }
+            if (!best && clear)
+            {
+                clear = false;
+                tried.clear();
+                continue;
+            }
             if (!best)
             {
                 break;
             }
             tried.pushBack(best);
-            e = faceBit(best, pl, gap) ? best : nullptr;
+            e = faceBit(best, pl, gap) && (!clear || handGetsTo(best, pl)) ? best : nullptr;
         }
         t.check(e != nullptr, name, "a piece at rest with room beside it");
         if (e)

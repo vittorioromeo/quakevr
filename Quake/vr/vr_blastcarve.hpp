@@ -102,6 +102,9 @@ Outcome            bore(const glm::dvec3& centre, const glm::dvec3& normal, doub
 void serverFrame();
 // Every queued crater carved now (the self-test; a save, VR_GeomodBeforeSave: geomodsave).
 void flush();
+// The quit (VR_ServerShutdown): a crater under way let go while the brushes its staged pieces are in and the pool its
+// job runs on are still there (left to the statics' end, vr_brushes.cpp's could be gone first).
+void shutdown();
 // Craters queued, not done yet (the perf test waits on none).
 [[nodiscard]] int pending();
 // The first queued crater's step (0 Stage .. 5 Settle: vr_blastcarve.cpp's Step); -1: none queued (the save test's).

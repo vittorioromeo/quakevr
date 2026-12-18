@@ -513,7 +513,7 @@ void trimPropHulls()
             return false;
         }
         case Kind::Mover:
-            return s.model != modelOf(ent) || s.modelRev != brushes::revision(s.model);
+            return s.model != modelOf(ent) || s.modelRev != moverRevision(s.model);
         case Kind::Actor:
             return s.model != modelOf(ent) || s.mins != vec(ent->v.mins) || s.maxs != vec(ent->v.maxs);
         case Kind::Player:
@@ -734,7 +734,7 @@ void solidBox(edict_t* ent, const Slot& s);
     b3Body_ApplyMassFromShapes(s.body);
     old.shapes = ZA_MOVE(shapes);
     old.keys   = ZA_MOVE(keys);
-    s.modelRev = brushes::revision(model);
+    s.modelRev = moverRevision(model);
     world->moverUpdated++;
     world->moverKept += kept;
     world->moverMade += made;
@@ -766,7 +766,7 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
     s.flight      = false;
     s.flightAge   = 0.f;
     s.model       = model;
-    s.modelRev    = brushes::revision(model); // (a runtime brush's model is made again in place: vr_brushes.cpp)
+    s.modelRev    = moverRevision(model); // (a runtime brush's model is made again in place: vr_brushes.cpp)
     s.hull        = kind == Kind::Actor && model && model->type == mod_alias ? actorHull(ent, model) : nullptr;
     s.frame       = static_cast<int>(ent->v.frame);
     s.scale       = scaleFields(ent);
