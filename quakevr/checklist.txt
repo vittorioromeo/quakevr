@@ -84,6 +84,7 @@ Flat-screen or VR: Lit windows, bookshelves, painted rock and crates you marked 
 Flat-screen or VR: Lights on narrow or cut faces that could not be shot out now break: tech06_2 on e2m1 and dm3, the ceiling lights of Quoth's kellbase1 {tags:weapons} {test:lamp_verdicts_test.py}
 VR: The game's window stays as smooth as before when another program takes the focus (a notification, OBS, the chat), and the recording of it too {tags:vr,recording} {test:start,}
 VR: The headset stutters for under half a second, then is smooth again; the window slows down instead, and the console and the Recording page name the NVIDIA setting to change {tags:vr,recording} {test:start;}
+* Code review fixes across shootlights, fluid/water, one-use weapon screens, seated crouch, visor, mirror cap, model slot cache, and disk/program caches (fixes bugs, splitscreen/multiplayer parity, per-eye allocations, and dead code). {tags:vr}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}

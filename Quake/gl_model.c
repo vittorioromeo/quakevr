@@ -422,7 +422,6 @@ static qmodel_t *Mod_FindName (const char *name)
 		if (!strcmp (mod->name, name) )
 			break;
 	}
-	mod_namecache[h] = i + 1; // (a new one's slot below, as well) // QVR: Mod_FindName's name cache
 
 	if (i == mod_numknown)
 	{
@@ -442,6 +441,7 @@ static qmodel_t *Mod_FindName (const char *name)
 		mod->needload = true;
 		// QVR END
 	}
+	mod_namecache[h] = i + 1; // QVR: Mod_FindName's name cache (after empty-slot reuse)
 	mod->lastmap = mod_slots.mapnum; // QVR (modknown): asked for in this map
 
 	return mod;

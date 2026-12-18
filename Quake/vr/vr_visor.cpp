@@ -1622,6 +1622,10 @@ void checkAtlas(LayerPass& lp, const Layer& layer, int ss)
     za::Vector<unsigned char> kept, fresh;
     readSlots(lp, kept);
     const bool built = buildPanels(lp, layer, ss, -1);
+    if (!built)
+    {
+        lp.signature = 0u;
+    }
     readSlots(lp, fresh);
     const bool same = built && kept.size() == fresh.size();
     // Texels differing: in all but the contents, by slot (readSlots' order), and which panels (a bit each).
@@ -1690,7 +1694,7 @@ void draw(unsigned framebuffer, int x, int y, int w, int h)
         GL_EndGroup();
         return;
     }
-    if (za::exchange(lp.checkAsked, false) && signature == lp.signature)
+    if (signature == lp.signature && za::exchange(lp.checkAsked, false))
     {
         checkAtlas(lp, layerFor(w, h), ss);
     }
