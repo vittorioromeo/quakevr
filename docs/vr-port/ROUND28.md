@@ -14296,6 +14296,11 @@ list is settled; what is left, with what is known, is in the kit's NEXT_FAILS.md
 **Only the worker's base**: dwell_lance, flatthrust and flatlance need Dwell's data in `bases/<tree>/qbase`.
 **Passing on next now**: settings_page, vr_classic_roundtrip_test, vr_obsrec_test, vr_fontstyle_live_test, blend_texflow.
 
+**For him**: `v_shot.blend` still has the shotgun's support grip ("hs 1") from before his offsets of 226a273cc7 (11-10).
+Saving it in Blender with export on writes the old grip into weapons.txt; that is blend_autoexport's 5/1 (its six model
+files match the shipped ones). blend_autoexport and blend_texflow both put weapons.txt back as they found it, so run
+side by side in one tree they can leave the old numbers there.
+
 **Looked at, not it**: `vr_embed_keepblade` (meleedisarm) is not behind attach, spear or embed_blood: the same results
 with it 1 and 0. A flat player's bare fists do hurt an explosive box: 8 and 6 of its 20 health a jab with his body 2
 units from its face. From 10 units the jab is at the arm's end, 3.0 m/s and slower, and does nothing (a crate from 4
