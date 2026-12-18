@@ -6803,6 +6803,9 @@ def levelkeeps(s):
     B's lit torch is out on the next level, worn where it was; his crouch toggle stays. A's death leaves B crouched; B's
     own stands him up once he is alive again; crouched when he leaves, he stands in the game he joins next."""
     srv, a, b, ea, eb = join(s)
+    a.cmd("name A")
+    b.cmd("name B")
+    names_until(srv, ("A", "B"))
 
     def lamp_until(done, what, tries=60):
         """B's own torch by report until done(flags) -> its flags."""
@@ -6840,10 +6843,8 @@ def levelkeeps(s):
     s.check("the next level: B's torch out, still on him", after & 1 and not after & 4, "flags %d" % after)
     down = crouch("B on e1m2", lambda on, eased: True)
     s.check("the next level: B still crouched", down[0] and down[1] > 0.98, "%s" % (down,))
-    since_b = b.mark()
     b.cmd("vr_flashlight_toggle")
     again = lamp_until(lambda f: f & 4, "B's torch lit again")
-    b.cmd("vr_flashlight_probe")
     s.check("his switch lights it again", again & 4, "flags %d" % again)
 
     srv.cmd("vr_hurt 1000 %d" % (ea - 1))

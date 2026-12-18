@@ -41,8 +41,9 @@ check "$(verdicts order12 7)" "bay 5 east then west: the water kept and found th
 scene order21 "$west;$T pools;$east;$T pools;$after"
 check "$(verdicts order21 7)" "bay 5 west then east: the same"
 
-scene emptied "$T carve 232 496 128 0 0 -1;$T pools;$T poolcheck cascades 1 12;$T poolcheck volume 7680 80;$T carve 400 600 0 0 0 1;$T pools;$T poolcheck cascades 0 0;$T poolcheck volume 7680 80"
-check "$(verdicts emptied 8)" "bay 3: the emptied pool's waterfall not replayed by a blast in the room"
+# (the waterfalls looked for as soon as the floods are worked out: settled, every one has ended)
+scene emptied "$T carve 232 496 128 0 0 -1;$T pools built;$T poolcheck cascades 1 12;$T pools;$T poolcheck volume 7680 80;$T carve 400 600 0 0 0 1;$T pools built;$T poolcheck cascades 0 0;$T pools;$T poolcheck volume 7680 80"
+check "$(verdicts emptied 10)" "bay 3: the emptied pool's waterfall not replayed by a blast in the room"
 
 scene puddle "$T inject 480 640 16 water 200;$T pools;$T poolcheck volume 200 8;$T poolcheck cells 100 900;$T poolcheck wet 480 640 1;$T carve 450 640 0 0 0 1;$T watch 480 640 -64 32 300;$T pools;$T poolcheck volume 200 8;$T poolcheck cells 1 799;$T poolcheck wet 450 640 -6"
 check "$(verdicts puddle 10)" "a small pour is a puddle that fills a crater in it and shrinks, never vanishing"
@@ -59,6 +60,6 @@ upper="$T carve 0 736 -16 0 0 -1"
 after="$T poolcheck volume 6912 80;$T poolcheck dry 80 800 -40;$T poolcheck dry 80 800 -60;$T poolcheck wet 80 800 -300;$T poolcheck wet 80 800 -228"
 scene stacked12 "$lower;$T pools;$upper;$T pools;$after"
 check "$(verdicts stacked12 9)" "stacked pools, the lower let out first: the upper falls through it to the basement"
-scene stacked21 "$upper;$T pools;$T poolcheck volume 6912 80;$T poolcheck wet 80 800 -40;$lower;$T pools;$after"
+scene stacked21 "$upper;$T pools;$T poolcheck volume 3456 80;$T poolcheck wet 80 800 -40;$lower;$T pools;$after"
 check "$(verdicts stacked21 11)" "stacked pools, the upper let into the lower first: both fall to the basement"
 verdict

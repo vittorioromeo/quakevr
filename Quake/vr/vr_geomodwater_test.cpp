@@ -1029,13 +1029,15 @@ QVR_DEBUG_CMD void test_f()
     }
     else if (!strcmp(phase, "pools"))
     {
-        // (fluidprop) `pools [now]`: once the floods are worked out and settled (40 frames with nothing new; `now`: at
-        // once), the flooded cells by liquid and height (poolStats), the total kept for `poolcheck`.
-        const bool  at = Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "now");
-        const Stats s  = stats();
-        ts.quiet       = s.builds == ts.quietBuilds && s.rising == 0 && blastcarve::pending() == 0 ? ts.quiet + 1 : 0;
-        ts.quietBuilds = s.builds;
-        if (!at && waitFor(s.builds > ts.builds && ts.quiet >= 40, 900, phase))
+        // (fluidprop) `pools [now|built]`: once the floods are worked out and settled (40 frames with nothing new;
+        // `now`: at once; `built`: worked out, the waterfalls just begun: `poolcheck cascades`), the flooded cells by
+        // liquid and height (poolStats), the total kept for `poolcheck`.
+        const bool  at   = Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "now");
+        const Stats s    = stats();
+        ts.quiet         = s.builds == ts.quietBuilds && s.rising == 0 && blastcarve::pending() == 0 ? ts.quiet + 1 : 0;
+        ts.quietBuilds   = s.builds;
+        const bool built = Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "built");
+        if (!at && waitFor(s.builds > ts.builds && (built || ts.quiet >= 40), 900, phase))
         {
             return;
         }
@@ -1059,7 +1061,7 @@ QVR_DEBUG_CMD void test_f()
                        p.zHi);
         }
         t.check(at || s.builds > ts.builds, name, "worked out again");
-        ts.builds = s.builds;
+        ts.builds = built ? ts.builds : s.builds; // (built: `pools` may still wait for the same floods to settle)
     }
     else if (!strcmp(phase, "inject") && Cmd_Argc() > 6)
     {

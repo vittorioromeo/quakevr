@@ -161,13 +161,13 @@ void cancelByRealCrouch(const TrackingState& in)
 
 // Dying lets the toggle go, once you are alive again (a respawn, a restart, a save loaded): not in the death view,
 // which would rise. At once, not eased: the view is a new one there.
-void standAfterDeath()
+void standAfterDeath(const SeatCtx& ctx)
 {
-    if (cls.signon != SIGNONS)
+    if (!ctx.signedOn())
     {
         return;
     }
-    if (cl.stats[STAT_HEALTH] <= 0)
+    if (ctx.client().stats[STAT_HEALTH] <= 0)
     {
         crouch.died |= crouch.alive; // (before the new world's first health arrives it reads 0 too)
         return;
@@ -309,7 +309,7 @@ float handDrop(float realY)
 
 bool raise(const TrackingState& in, TrackingState& out)
 {
-    standAfterDeath();
+    seat::withLocalSeat(CL_SeatIndex(), [](const SeatCtx& ctx) { standAfterDeath(ctx); });
     cancelByRealCrouch(in);
     easeCrouch();
     const float up = lift();
@@ -406,7 +406,7 @@ void ctEnd()
     Cbuf_AddText(
         "vr_mock_stick main 0 0\nvr_mock_stick off 0 0\nvr_mock_button main stickclick 0\n"
         "vr_mock_button off stickclick 0\nvr_mock_button main grip 0\n-grabright\nvr_mock_hand main\n"
-        "vr_mock_hand off\nvr_mock_hand head\n-speed\n-jump\n");
+        "vr_mock_hand off\nvr_mock_hand head\n-speed\nvr_mock_button main trigger 0\n");
     Cvar_SetValueQuick(&vr_crouch_button, crouch.test.buttonWas);
     Cvar_SetValueQuick(&vr_bodycal_seated, crouch.test.seatedWas);
     if (crouch.test.mode == TestMode::Holster && crouch.test.rthumbSaved)
@@ -869,15 +869,18 @@ void lifeStep(const SeatCtx& ctx)
             if (t.frames == 72)
             {
                 ctCheck(!t.seen && stat(ctx, STAT_HEALTH) <= 0, "dead for a second: the view keeps its height");
-                Cbuf_AddText("+jump\n");
                 ctNext();
             }
             break;
-        case 5:
+        case 5: // (the trigger again and again: a press counts once the fall is over and it was let go since)
+            if (!alive && t.frames % 10 == 1)
+            {
+                Cbuf_AddText(va("vr_mock_button main trigger %d\n", t.frames % 20 == 1 ? 1 : 0));
+            }
             if (ctWait(alive && !crouch.died, "alive again"))
             {
                 ctCheck(!toggled() && crouch.eased == 0.f, va("alive again: standing at once (eased %.2f)", crouch.eased));
-                Cbuf_AddText("-jump\n");
+                Cbuf_AddText("vr_mock_button main trigger 0\n");
                 ctNext();
             }
             break;
