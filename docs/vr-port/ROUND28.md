@@ -15124,3 +15124,32 @@ Both failures come from changes that were meant. No game code changed.
   must come straight down and the angle's marks alone be under the parry's score, so a sideways overhead fails it again.
 - **For him to decide:** a sword held upright, however early, no longer stops an armed grunt's overhead; it did until
   12-11. If it should, the knob is Angle: Full Marks Within / No Marks At, which loosens every other parry too.
+
+## fr_grab: the grab table's hand is a player's; a lit flashlight is what the grip takes (branch agent/fr_grab, 2026-12-18)
+
+**flash_grab m3_534: the game's.** Before the press the belt lighter was loose, flying home (the spot before had taken it),
+and the flashlight was the one lit. In the frame between the view that lit it and the press the lighter came nearer, and
+the grip asks the lighter first (`vr_input.cpp`), so it went to the hand. Now a lit flashlight keeps the press
+(`flashlight::litFor`, asked by `lighter::button`). An earlier try refused the lighter on the belt only; it was in the air.
+With the lighter off the old build passed the same grid.
+
+**agrunt_67 (and 209): the test's hand, not the game and not the balance.** No grab rule or tunable was changed.
+- The misses were "too fast" (the grab's limit, `vr_agrunt_grab_speed` 1.25 m/s) and "knocked", with the fist on the
+  weapon. The hand measured 3 to 8 m/s on a gun at rest, 4 to 15 m/s on a swung blade and 22 m/s as it flew to one.
+- Why: the test moves you in by `setorigin` each frame and the mock hand jumped with it; it was glued to a swung blade a
+  frame behind it; and it closed on its way there. No player's hand does any of these.
+- Now (`vr_armedgrunt_grab_test.cpp`): after a step in the feet stand still for the last 4 frames; while the weapon goes
+  over 2 m/s against its holder the hand stays where it is and the blade comes to it; it closes after 2 frames at no more
+  than 2 m/s against you (its own speed, not the game's verdict).
+- The 90% wanted is unchanged, and no press is left out of the count. A foe the hand never meets is "state not reached", as
+  before, and there are more of those on running swords. So the table now also fails unless 20 presses were on running
+  blades, with none of the five kinds empty.
+- Long hafts and blades: the grip measures the whole drawn weapon, not its handle (every tenth of the length is tried).
+- Taken, idle, ready and running: 143/149 (seed 1), 143/147 (seed 2), 138/153 (seed 3); bullet time 147/147. Before: 138/164 to 145/168.
+  Mid-swing (no floor): 66/71, 70/75, 66/72, before 60/80.
+- `grabtry`'s `act` is now the foe's at the press. It was read after the outcome, and a tug ends the swing, so every grab
+  that held looked like one on a foe not swinging.
+- Gunners are never measured running or ready (0 of 10 reached, before and now): they don't come that near.
+
+**agrunt_74 (downtug) is something else**: its "nothing" misses are on a foe just stood up and not swinging, with the feet
+placed once and still. Not looked into.
