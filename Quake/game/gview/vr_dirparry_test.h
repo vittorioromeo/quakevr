@@ -60,7 +60,9 @@ struct qgv_vr_dirparry_test
 	float cvarh_vr_dirparry_late_grace; // 2229
 	float cvarh_vr_dirparry_offtime; // 2230
 	float cvarh_vr_dirparry_offtime_fade; // 2231
-	int _2232[6];
+	int _2232[3];
+	float cvarh_vr_dirparry_threshold; // 2235
+	int _2236[2];
 	float cvarh_vr_dirparry_timed_window; // 2238
 	int _2239[730];
 	float cvarh_vr_melee_bloodlust; // 2969
@@ -99,7 +101,9 @@ struct qgv_vr_dirparry_test
 	int _37768[2];
 	float vr_drp_fx_n; // 37770
 	glm::vec3 vr_drp_fx_at; // 37771
-	int _37774[33];
+	int _37774[9];
+	glm::vec3 vr_drp_lims; // 37783
+	int _37786[21];
 	float vr_drp_dbg_n; // 37807
 	float vr_drp_dbg_final; // 37808
 	int _37809[40];

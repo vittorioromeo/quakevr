@@ -15057,3 +15057,26 @@ tests' faults; no game code changed.
   map ("nothing to take where you look"). Its handtouch is then `itemTouch` (PlaceItem, items.cpp), while VR_Grab_CanTake and
   the flat grab look for `weapon_touch`; and walking over it no longer takes it. Only a hand that happens to meet it does.
   To decide: E takes it, or walking does again under that setting.
+
+## fr_shots: shot_shape and agrunt 78, both tests out of date (branch agent/fr_shots, 2026-12-18)
+
+Both failures come from changes that were meant. No game code changed.
+
+- **shot_shape, 142/2: a rocket at the foot of a box on the floor bursts on the floor just before it.** Since 6c2aa79a88
+  (12-13) a rocket meets the level 2 units round its middle (`VR_RocketMoveBox`), so that it doesn't slip through a
+  carved crack; props and monsters still meet its point. Aimed 1 unit over the floor at the upright box's corners, its
+  2 units touch the floor (z 19.11, the floor at 17.11) 1.5 units before the box. With the shipped damage the box is set
+  off all the same. Nails, grenades and pellets reach it as before.
+  The test now measures the floor with a pellet and expects such a rocket there, within 0.5 units, and no other shot.
+  144/0, and it ends on its own verdict line and exit code.
+- **agrunt 78, 47/1: "overhead vs your sword upright".** Not timing. The "early 1" in its line is the count of all
+  parries so far, case 2's here (the line says so now). The saved logs give the change: until 12-11 17:23 the armed
+  grunt's overhead came across you (its way 0.90 sideways, 0.01 down: your upright sword 36 degrees off square, parried).
+  From 12-11 18:11 on, with the readable swings (9d6a030534), it comes down, and today straight down (0.03 sideways,
+  0.81 down): an upright sword lies along the cut, 90 degrees off square. Full marks are within 40 degrees, none at 90,
+  and a parry needs 0.75 of them, so at most 52.5 degrees. Same result on seeds 1 to 3.
+  The same sword in the same place, turned level across (case 2), parries it: 9 degrees off.
+  Case 3 now expects the blow to land, as the first version of this test did (ROUND23), and for the angle only: the swing
+  must come straight down and the angle's marks alone be under the parry's score, so a sideways overhead fails it again.
+- **For him to decide:** a sword held upright, however early, no longer stops an armed grunt's overhead; it did until
+  12-11. If it should, the knob is Angle: Full Marks Within / No Marks At, which loosens every other parry too.
