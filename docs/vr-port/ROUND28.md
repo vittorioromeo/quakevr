@@ -15019,6 +15019,24 @@ Two failures of the 2026-12-18 full run (next e7201b0b43), and two that are olde
   misses are on running foes (axe 3 of 6, sword 4 of 10, crowbar 6 of 10, dual axe 3 of 9). 203: the same two lines
   ("dualdisarm 4", the gap 3.9) on 12-13. Neither looked into further.
 
+## fr_props: a held torch that shook, a nail through a lying backpack: both the tests' faults (branch agent/fr_props, 2026-12-18)
+
+Two failures of the 2026-12-18 full run. The game is unchanged; no check was loosened.
+
+- **held_over_props, a held torch over 3 or 5 boxes, 2.51 cm in the hand**: not the boxes. The torch's flame set its
+  holder's arm on fire ("your torch's flame on you (5, deepest 4) ... you catch fire", 32 times), and the pain knocks the
+  drawn hand (vr_painknock.cpp): with `vr_burn_self 0` or `vr_pain_knock 0` the torch doesn't move (150 frames, one place).
+  - Since 4ba8909975 (2026-12-14, "Fit VR direct and joining grips to local drawn surfaces") a direct grab holds a thing
+    where the hand closed along it (`surfacePlace`, vr_grip.cpp). Before, the torch went to its handle: 0.00 cm from the
+    fist's grip channel, now 31.17 cm: the test's hand, at 1.25 m, closed at its burning head. Bisected in 4 builds:
+    steady at 200f06b434 (12-14 19:41), shaking at 0b944a59b2 (12-14 22:53), which brings 4ba8909975 in.
+  - The test takes the torch with the hand low (0.5 m), by its handle, as agent/testfails2 did for mapflameburn (whose
+    torch hangs higher: 0.85 m there; here that is still 26 cm above the handle and burns).
+- **vr_nail_test 1, "a lying backpack: no nail flew on through it having pushed it (1 did)"**, at seed 1: no nail pushed
+  the bag. The armed grunt of an earlier step dropped its weapon between you and the bag; four nails pushed it
+  ("shot push ... thrown_weapon"), it slid 50 units at up to 130 u/s into the bag, stopped there and turned it 3.6 degrees,
+  and the nail then passing 14 units off the bag was counted. The same line had been seen and left open twice in
+  ROUND23. The bag's step now first removes the dropped weapons within 400 units of you.
 ## ragtwo: two ragdoll tests out of date, the game as it was (branch agent/ragtwo, 2026-12-18)
 
 `ragdoll_grab` 18/1 ("grab rag enforcer: no grab") and `ragdoll_ragtest` 42/1 ("stumble ... NOT begun"). Both were the
