@@ -14903,3 +14903,33 @@ obsidian sent, 1 with the stale flood, 16/0 now. mp_geomodflood: every flood the
 fluidflow 2/0, fluidprop 8/0, telecarve 9/0, geomodsave 37/0, vrdestruct 54/0, geomodx 26/0. mp_geomod: once stopped at
 its own step "B never put at" (the carved worlds already checked equal), 40/0 the next run.
 `vr_geomod_water cells` lists the flooded cells; the online tests print the first cells that differ.
+
+## gunfriction: a staggering enemy's gun comes back to its off hand (branch agent/gunfriction, 2026-12-18)
+
+Found by testfails3. Both causes are in vr_box3d_gunbody.cpp, both about a living ragdoll's gun off the level.
+
+- **Its friction on its own body** (the grunt, the held armed knight). b528610a11 took it away everywhere, so that a
+  shouldered gun slides out along the body while it aims. In a stagger the gun then slid off the body: the grunt's ended
+  9.5 units from its off hand, and a held knight's sword slid over its legs, so it fell before its shove. `gunFriction`
+  gives it back only while it staggers and does not aim; aiming, falling and lying keep none.
+  - testfails3's patch (friction except while aiming) was too wide: a falling grunt's rocket launcher went 3.29 units into
+    its own torso or legs (agrunt 258; 0.1 without friction in the fall).
+  - What b528610a11 fixed holds: in agrunt 248 (lying, aiming) the gun is over 1 unit into the body in 2122 of 3376
+    samples and over 3 in 549, the peak 4.11; next 2136, 543, 4.07.
+- **Its weight on its own body** (the enforcer, and the grunt at some seeds). vr_knockdown_gun_self_weight (2) doubles a
+  gun's weight while its body pushes on it, for a fall onto it. Carried in across the chest to the off hand the gun
+  touches the chest, so it got heavy and sagged short of that hand. On its feet, staggering and not in a player's hands, a
+  gun on the hand (the enforcer's, the crossbow knight's) now weighs nothing then, and one fixed on the forearm (the
+  grunt's) at most a quarter (`gunForearmCarry`). The off hand's distance from the grip, units, at seeds 7, 11, 13 and 17
+  with the friction back:
+
+  | | Grunt (most 6) | Enforcer (most 4) | Crossbow knight (most 6) |
+  |---|---|---|---|
+  | Twice its weight, as before | 8.0, 7.6, 1.7, 1.6 | 6.2, 5.0 (7 and 11 only) | not run |
+  | Now | 2.5, 1.6, 2.4, 7.1 | 2.4, 1.7, 2.3, 2.2 | 2.9, 3.3, 2.4, 2.5 |
+  | The test's own case now | 3.7 | 2.4 | 2.7 |
+
+- **Left:** the grunt's hand still ends over 6 units off now and then (1 of 11 staggers at a quarter, 1 of 7 at none), and
+  the same seed gives another result from run to run. Not looked into.
+- **Not this branch's:** vr_agrunt_test 248 gives 15 to 26 of 26 on next at seeds 1 to 4, another result at the same seed from
+  run to run; 259's "kept down 40 s" fails alone on next too (NEXT_FAILS).

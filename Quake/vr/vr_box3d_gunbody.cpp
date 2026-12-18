@@ -395,13 +395,10 @@ void unweldWrist(RagdollBodies& r, int side)
 // in and out, and held a little after its last touch (a gun bumping along the floor). Pressed in, its own body's
 // contacts on it yield (gunPressed, selfTouches): a grunt lying on its gun pinched the light gun between its heavy
 // torso and the floor and pushed it 7-9 units in, at full mass too; its body settles on the gun instead.
-constexpr float gunMassEase = 0.04f; // s: its mass eased in or out over this (3 steps at 72 Hz)
-constexpr float gunMassDeep = 0.5f;  // units: on once a contact point with the level is this deep (resting: ~0.2)
-constexpr float gunMassHold = 0.1f;  // s: kept this long after its shape last touched the level
-// A staggering one's gun weighs at most this many times its weight on its own body (easeSelfMass): brought in across
-// the chest to the off hand, the enforcer's rifle touches the chest, and at twice its weight it sagged 5-7 units
-// short of that hand (0.75: 4-5; 0 to 0.5: 2-4).
-constexpr float gunStaggerWeight = 0.25f;
+constexpr float gunMassEase = 0.04f;     // s: its mass eased in or out over this (3 steps at 72 Hz)
+constexpr float gunMassDeep = 0.5f;      // units: on once a contact point with the level is this deep (resting: ~0.2)
+constexpr float gunMassHold = 0.1f;      // s: kept this long after its shape last touched the level
+constexpr float gunForearmCarry = 0.25f; // a staggering one's forearm gun: its most weight on its own body (easeSelfMass)
 // s: and on as it comes at the level fast: where its fastest corner gets in this (a fall's impact: weightless as it
 // landed, a downed shotgun grunt's gun went 3 units into the floor at once, a rocket launcher 16)
 constexpr float gunMassAhead = 0.1f;
@@ -548,11 +545,14 @@ void easeGunMass(RagdollBodies& r, int side, bool dead, float dt)
 void easeSelfMass(RagdollBodies& r, int side, float dt)
 {
     const za::SizeT i = static_cast<za::SizeT>(side);
-    // (gunfriction: on its feet, staggering, at most gunStaggerWeight; a fall, a body lying on it and a player's hold
-    // keep the whole of it.)
-    const bool  stands = r.active.on && r.active.stagger.on && !r.manhandled;
-    const float set    = za::clamp(vr_knockdown_gun_self_weight.value, 0.f, 10.f);
-    const float weight = stands ? za::min(set, gunStaggerWeight) : set;
+    // (gunfriction: on its feet, staggering, it carries its gun in across the chest to the off hand, the gun touches
+    // the chest, and at twice its weight it sagged short of that hand: the enforcer's rifle 5-7 units, the grunt's gun
+    // 8 at 2 seeds of 4. So none for a gun on the hand, at most gunForearmCarry for one fixed on the forearm (the
+    // grunt's: over 6 once in 11 staggers). A fall and a player's hold keep the whole of it.)
+    const bool  onHand  = ZA_STRNCMP(r.rig->bones[r.gunPart[i]].name, "forearm", 7) != 0;
+    const bool  carries = r.active.on && r.active.stagger.on && !r.manhandled;
+    const float set     = za::clamp(vr_knockdown_gun_self_weight.value, 0.f, 10.f);
+    const float weight  = !carries ? set : onHand ? 0.f : za::min(set, gunForearmCarry);
     const bool  pushed = (r.manhandled || !(r.active.on && r.active.aim.on)) && r.gunDensity[i] > 0.f && weight > 0.f &&
                          gunSelfPushed(r, side);
     r.gunUntouched[i]  = pushed ? 0.f : r.gunUntouched[i] + za::max(dt, 0.f);
