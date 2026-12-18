@@ -13914,7 +13914,8 @@ shaders left a cache that only deleting it let the game start again.
   whole; force-stop, headset off and home 4 s into the hub's load): every next start ended in gl_startup.log with
   "== ended: the first map drawn", no cache deleted. Normal second starts: "program cache: all 112 from their
   binaries", the start-up 1.6-3.2 s to its first frame.
-- **The sync's cost on the PC** (RTX 4090 PC, NVMe; run.sh --exclusive, ABBA x3, e1m1 on a fresh `vr_cache_dir` each
-  run): the map load to its first frame, median origin/next 1804 ms, this branch 1786 ms (no difference within the
-  noise); a cold e1m1 syncs ~475 files, ~414 ms in all, on the writers' pool threads (vr_cache_info's new "synced to
-  disk" line), none on the main thread. So the per-file sync stays as it is; no batching.
+- **The sync's cost on the PC** (run.sh --exclusive, ThinLTO exes of both, ABBA x3, e1m1 on a fresh `vr_cache_dir`
+  each run): the map load to its first frame, median origin/next 1744 ms, this branch 1763 ms (+19 ms, ~1%, inside the
+  runs' own spread of 1714-2040 ms); a cold e1m1 syncs 477-531 files, median 456 ms in all (371-591), on the writers'
+  pool threads (vr_cache_info's new "synced to disk" line), none on the main thread. So the per-file sync stays as it
+  is; no batching.
