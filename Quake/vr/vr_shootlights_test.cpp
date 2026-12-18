@@ -6,7 +6,7 @@
 // - a tlight11 pillar: a shot on its frame next to the band is no hit, one on the band breaks it, the band's every
 //   touching lamp (the pillar's faces) with it;
 // - a blast by another tlight02 lamp breaks it;
-// - a save and its load: the same lamps broken (sent quietly), the light still out.
+// - a save and its load: the same lamps broken (sent quietly), the light still dimmed.
 // Ends on "shootlights: N passed, M failed".
 // vr_shootlights_test pose lamp|band|glass: a lamp broken (the band's, or one only hit) and the view on it (screenshots).
 
@@ -61,10 +61,11 @@ Test test; // seat-shared: the self-test's (kept across the save's load)
     return v.x + v.y + v.z;
 }
 
+// Light `light` out or dimmed (shootlights2: a broken lamp takes its share of the light's lamp area).
 [[nodiscard]] bool off(int light)
 {
     brushlight::LightView l;
-    return light >= 0 && brushlight::lightView(light, l) && l.off;
+    return light >= 0 && brushlight::lightView(light, l) && (l.off || l.dim > 0.0);
 }
 
 // A light of lamp `i` (or -1).
@@ -420,7 +421,7 @@ void relit()
                static_cast<double>(test.before),
                off(test.light) ? "out" : "on",
                off(test.siblingLight) ? "out" : "on");
-    test.t.check(off(test.light), name, "the broken lamp's light out");
+    test.t.check(off(test.light), name, "the broken lamp's light dimmed by its share");
     test.t.check(test.siblingLight >= 0 && !off(test.siblingLight), name, "another tlight02 lamp's light still on");
     test.t.check(sum(now) < test.before * 0.95f, name, "the floor under it darker (relit)");
     test.was = counts();
@@ -449,7 +450,7 @@ void loadedLit()
     {
         return;
     }
-    test.t.check(off(test.light), name, "loaded: its light still out");
+    test.t.check(off(test.light), name, "loaded: its light still dimmed");
     test.t.verdict(name);
 }
 

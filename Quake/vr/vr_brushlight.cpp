@@ -92,6 +92,9 @@ struct Light
     // surface item: the light's compiled share is in the lightmap, but the bake never adds it -- its fill has it).
     bool off{false}, generated{false};
     int  surface{-1};
+    // shootlights2: dimmed, not off -- this share of it taken off (its broken lamps' share of its lamps): its bake share
+    // the rest, that much of its compiled light taken off the world's surfaces as `off` does all of it. 0 when off.
+    double dim{0.0};
     // skylight: a hole's soft light (vr_skyholes.cpp): in no compiled light; off: its slot unused. Its value falls by
     // the square of the way, is never over `cap`, and fades to nothing at `reach`.
     bool   sky{false};
@@ -760,7 +763,7 @@ const MapLights& lights()
 // ... as it is now: 0 for a light switched off or one the bake never adds (geomodlights).
 [[nodiscard]] double share(const Light& l, const glm::dvec3& p, const glm::dvec3& n, glm::dvec3& way)
 {
-    return l.off || l.generated ? 0.0 : compiledShare(l, p, n, way);
+    return l.off || l.generated ? 0.0 : compiledShare(l, p, n, way) * (1.0 - l.dim);
 }
 
 // The lights that may reach a face (in front of its plane, in reach of its polygon's sphere): their indices; and its
@@ -2440,10 +2443,11 @@ bool carveDelta(const void*                   surf,
             slot++;
         }
         // (skylight: a hole's light is in no compiled light -- unused, nothing; lit, every luxel in its reach)
-        if (slot == nsty || (l.generated && !l.off) || (l.sky && (l.off || plo.z + 2.0 >= l.origin.z)) ||
+        const bool taken = l.off || l.dim > 0.0; // (shootlights2: a dimmed light's share taken off everywhere)
+        if (slot == nsty || (l.generated && !taken) || (l.sky && (l.off || plo.z + 2.0 >= l.origin.z)) ||
             glm::dot(f.normal, l.origin) - f.dist <= 0.0 ||
             lightValue(l, za::max(glm::length(l.origin - j.centre) - r, 1.0)) * rangeScale < 0.5 ||
-            (!l.off && !l.sky && !meets(glm::min(plo, l.origin), glm::max(phi, l.origin))))
+            (!taken && !l.sky && !meets(glm::min(plo, l.origin), glm::max(phi, l.origin))))
         {
             continue;
         }
@@ -2679,15 +2683,19 @@ bool carveDelta(const void*                   surf,
                     }
                     continue;
                 }
-                if (l.off)
+                if (l.off || l.dim > 0.0)
                 {
-                    // geomodlights: switched off -- its compiled light here taken off (every line: none is lit now)
+                    // geomodlights: switched off -- its compiled light here taken off (every line: none is lit now);
+                    // shootlights2: dimmed -- its share of it taken off, the rest as a lit light's below
                     traces++;
                     if (firstContents(h0, h0->firstclipnode, q, l.origin) == CONTENTS_EMPTY)
                     {
-                        add(slots[li], l.colour * -(v * rangeScale));
+                        add(slots[li], l.colour * -(v * rangeScale * (l.off ? 1.0 : l.dim)));
                     }
-                    continue;
+                    if (l.off || l.generated)
+                    {
+                        continue;
+                    }
                 }
                 if (!crossesBox(q, l.origin, crossed, 1.0, spans))
                 {
@@ -2703,7 +2711,7 @@ bool carveDelta(const void*                   surf,
                 const bool now = clearLine(q, l.origin, -1);
                 if (was != now)
                 {
-                    add(slots[li], l.colour * (v * rangeScale * (now ? 1.0 : -1.0)));
+                    add(slots[li], l.colour * (v * rangeScale * (1.0 - l.dim) * (now ? 1.0 : -1.0)));
                 }
             }
             if (sunSlot)
@@ -3089,6 +3097,7 @@ bool lightView(int i, LightView& out)
     out.style      = l.style;
     out.surface    = l.surface;
     out.off        = l.off;
+    out.dim        = l.dim;
     out.generated  = l.generated;
     out.sky        = l.sky;
     out.colour     = l.colour;
@@ -3195,6 +3204,15 @@ void setLightOff(int i, bool off)
     if (i >= 0 && i < static_cast<int>(mapLights.lights.size()))
     {
         mapLights.lights[static_cast<za::SizeT>(i)].off = off;
+    }
+}
+
+void setLightDim(int i, double dim)
+{
+    (void)lights();
+    if (i >= 0 && i < static_cast<int>(mapLights.lights.size()))
+    {
+        mapLights.lights[static_cast<za::SizeT>(i)].dim = za::clamp(dim, 0.0, 1.0);
     }
 }
 

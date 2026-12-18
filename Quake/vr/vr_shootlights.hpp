@@ -27,19 +27,23 @@
 #include <glm/vec3.hpp>
 
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 
 struct texture_s;
+struct edict_s;
 
 namespace qvr::shootlights
 {
 
 // ---- Server (main thread) --------------------------------------------------------------------------------------------
 
-// A hitscan pellet of `damage` that hit the static world at `at` (trace_endpos) going `dir`.
-void bullet(const glm::vec3& at, const glm::vec3& dir, float damage);
-// A projectile of `damage` that touched the static world at `at` (its origin) going `dir` (its velocity).
-void projectile(const glm::vec3& at, const glm::vec3& dir, float damage);
+// A hitscan pellet of `damage` that hit `ent` (trace_ent: the world, or a brush model's entity -- a door, a lift, a
+// rising pillar; anything else is no lamp) at `at` (trace_endpos) going `dir`. Also a melee blow (a fist, a blade, a
+// club, a gun's butt: VR_Melee_WallMark) and a thrown or knocked prop's hard hit (vr_box3d_step.cpp).
+void bullet(const glm::vec3& at, const glm::vec3& dir, float damage, const ::edict_s* ent = nullptr);
+// A projectile of `damage` that touched `ent` (as bullet's) at `at` (its origin) going `dir` (its velocity).
+void projectile(const glm::vec3& at, const glm::vec3& dir, float damage, const ::edict_s* ent = nullptr);
 // A blast of `damage` at `origin` reaching `radius` (T_RadiusDamage's).
 void splash(const glm::vec3& origin, float damage, float radius);
 // Once a server frame (VR_ServerFrameEnd): the frame's hits added up, lamps broken, the clients sent them.
@@ -54,9 +58,19 @@ void restoreAfterLoad();
 
 void parse(); // QVR_SVC_SHOOTLIGHT
 void draw();  // the broken and flickering lamps darkened (each eye, the opaque pass)
-// Light `light` (brushlight's number) out: all of its lamps broken. serial: bumped at each change (lightfixtures).
-[[nodiscard]] bool    lightOut(int light);
+// Light `light` (brushlight's number): the share of it its broken lamps take off (shootlights2: each lamp its glowing
+// area's share of all of the light's lamps; 1 all broken, 0 none). serial: bumped at each change (lightfixtures).
+[[nodiscard]] double  lightDim(int light);
 [[nodiscard]] za::U32 serial();
+// The client's broken lamps of the world (not a brush model's) as flat boxes on their planes: what is left of each in
+// a carve (a runtime piece's face there) drawn without its glow (lightfixtures' dark list; shootlights2).
+struct DarkRect
+{
+    glm::dvec3 normal{0.0, 0.0, 1.0};
+    double     dist{0.0};
+    glm::dvec3 lo{0.0}, hi{0.0};
+};
+void brokenRects(za::Vector<DarkRect>& out);
 
 // ---- Either --------------------------------------------------------------------------------------------------------
 
@@ -64,7 +78,8 @@ void draw();  // the broken and flickering lamps darkened (each eye, the opaque 
 [[nodiscard]] int  lampsOf(const ::texture_s* t);
 [[nodiscard]] bool shootable(const ::texture_s* t);
 
-// vr_shootlights [mend]: the map's lamps, those broken; mend: every one whole again (server). Debug > World.
+// vr_shootlights_lamps [mend|aim]: the map's lamps, those broken; mend: every one whole again (server); aim: what
+// the player points at (Debug > World).
 void registerCommands();
 // vr_shootlights_seen (the client's: its broken lamps and their sign, for the multiplayer test)
 void registerClientCommands();
@@ -75,8 +90,9 @@ void registerTestCommands();
 
 struct LampView
 {
-    int        surface{-1}, region{0}, ti{0}, tj{0}, cluster{0};
-    glm::dvec3 centre{0.0}, normal{0.0};
+    int        surface{-1}, region{0}, ti{0}, tj{0}, cluster{0}, sub{0};
+    double     weight{0.0};
+    glm::dvec3 centre{0.0}, normal{0.0}; // (now: a brush model's where its entity is)
     char       texture[16]{};
 };
 // The server's world's lamps (building them if not yet): their count, the i-th; whether one is broken there, its
@@ -90,7 +106,7 @@ void               lightsOfLamp(int i, int* out, int max, int& n);
 // Effects seen by the client since start-up: hits, breaks (live), sounds started.
 struct Counts
 {
-    int hits{0}, breaks{0}, quiet{0}, sounds{0}, drawn{0};
+    int hits{0}, breaks{0}, quiet{0}, sounds{0}, drawn{0}, breakSounds{0};
 };
 [[nodiscard]] const Counts& counts();
 

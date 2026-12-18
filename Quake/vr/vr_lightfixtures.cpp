@@ -30,6 +30,7 @@
 
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
+#include <glm/vector_relational.hpp>
 
 #include <stdlib.h>
 #include <string.h>
@@ -66,8 +67,10 @@ struct State
     bool                        forcedChanged{false};
     za::U32                     shotSerial{0}; // (shootlights::serial when last switched)
     za::Vector<Off>             off;
-    za::Vector<int>             near; // (present's scratch)
-    za::Vector<Dark>            dark; // skylight: the fixtures all of whose lights are out
+    za::Vector<int>             near;            // (present's scratch)
+    za::Vector<Dark>            dark;            // skylight: the fixtures all of whose lights are out
+    za::Vector<shootlights::DarkRect> shotDark;  // shootlights2: the broken lamps' places dark (update's last)
+    za::Vector<shootlights::DarkRect> shotRects; // ... (update's scratch)
 };
 State state; // seat-shared: the one world's (as the relight's)
 
@@ -400,25 +403,31 @@ bool update(za::Vector<int>& changed)
         }
         bool off = enabled && total > 0 && static_cast<double>(gone) >= broken * static_cast<double>(total) - 1e-9;
         off      = off || (enabled && carvesupport::gone(state.mount[j])); // (its torch fell, its flame went out)
-        off      = off || shootlights::lightOut(static_cast<int>(j));      // (its lamps shot out: vr_shootlights.cpp)
-        off      = state.forced[j] == 1 ? true : (state.forced[j] == 2 ? false : off);
+        // (its lamps shot out, vr_shootlights.cpp -- shootlights2: dimmed by their share, out when all are broken)
+        const double shot         = shootlights::lightDim(static_cast<int>(j));
+        off                       = off || shot >= 1.0;
+        off                       = state.forced[j] == 1 ? true : (state.forced[j] == 2 ? false : off);
+        const double          dim = off || state.forced[j] == 2 ? 0.0 : shot;
         brushlight::LightView l;
         if (!brushlight::lightView(static_cast<int>(j), l) || l.sky) // (skylight: a hole's slot: vr_skyholes.cpp's)
         {
             continue;
         }
-        if (fresh && l.off)
+        if (fresh && (l.off || l.dim > 0.0))
         {
             brushlight::setLightOff(static_cast<int>(j), false); // (a reset: as compiled first)
+            brushlight::setLightDim(static_cast<int>(j), 0.0);
             l.off = false;
+            l.dim = 0.0;
         }
         if (off)
         {
             state.off.pushBack(Off{l.origin, l.reach});
         }
-        if (off != l.off)
+        if (off != l.off || za::abs(dim - l.dim) > 1e-6)
         {
             brushlight::setLightOff(static_cast<int>(j), off);
+            brushlight::setLightDim(static_cast<int>(j), dim);
             changed.pushBack(static_cast<int>(j));
         }
         for (const int k : state.byLight[j])
@@ -450,6 +459,38 @@ bool update(za::Vector<int>& changed)
         const Fixture& f = state.fixtures[static_cast<za::SizeT>(k)];
         (void)brushes::retexture(glm::vec3{f.lo} - 1.f, glm::vec3{f.hi} + 1.f);
     }
+    // shootlights2: a broken lamp's place dark too -- what a carve leaves of it (a piece's face there) drawn without
+    // its glow; the pieces made again where a lamp broke or came back (mended)
+    za::Vector<shootlights::DarkRect>& shotRects = state.shotRects;
+    shootlights::brokenRects(shotRects);
+    for (const shootlights::DarkRect& r : shotRects)
+    {
+        state.dark.pushBack(Dark{r.normal, r.dist, r.lo, r.hi});
+    }
+    const auto has = [](const za::Vector<shootlights::DarkRect>& list, const shootlights::DarkRect& r)
+    {
+        for (const shootlights::DarkRect& q : list)
+        {
+            if (glm::all(glm::equal(q.lo, r.lo)) && glm::all(glm::equal(q.hi, r.hi)) && q.dist == r.dist)
+            {
+                return true;
+            }
+        }
+        return false;
+    };
+    for (int pass = 0; pass < 2 && !geomod::boxList().empty(); pass++)
+    {
+        const za::Vector<shootlights::DarkRect>& from = pass ? state.shotDark : shotRects;
+        const za::Vector<shootlights::DarkRect>& to   = pass ? shotRects : state.shotDark;
+        for (const shootlights::DarkRect& r : from)
+        {
+            if (!has(to, r))
+            {
+                (void)brushes::retexture(glm::vec3{r.lo} - 1.f, glm::vec3{r.hi} + 1.f);
+            }
+        }
+    }
+    state.shotDark = shotRects;
     return !changed.empty();
 }
 

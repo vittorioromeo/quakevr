@@ -2,6 +2,8 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "vr/vr_shared_world.hpp"
+#include "vr/vr_shootlights.hpp" // (shootlights2: a blow on a lamp)
+#include "../vr/tunables/vr_tunables_misc_s.hpp"
 #include "game_consts.h"
 #include "decls/vr_melee.h"
 #include "decls/vr_armedgrunt.h"
@@ -4589,6 +4591,12 @@ void VR_Melee_WallMark (Ent self, float xHand, float xDmg, float xBlunt)
 		// return;
 		return;
 	}
+	// QVR: shootlights2: the blow on a lamp of a light texture (a fist's, a blade's, a club's, a gun's butt: once a
+	// swing, as its sound; the world's or a brush model's), into the surface struck
+	qvr::shootlights::bullet (G->trace_endpos,
+	                          -G->trace_plane_normal,
+	                          xDmg * (float)qvr::vr_shootlights_melee.value,
+	                          G->trace_ent.ed ());
 	// float tracked = VRHandsTracked(self) && self.ishuman;
 	t7 = !(!(float)((int)self->vrbits0 & (int)G->QVR_VRBITS0_HANDSTRACKED_));
 	t8 = self->ishuman;

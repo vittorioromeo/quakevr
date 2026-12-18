@@ -232,7 +232,8 @@ void findTextures()
 [[nodiscard]] bool same(const geomodtex::Marks& a, const geomodtex::Marks& b)
 {
     return a.material == b.material && a.size == b.size && a.resist == b.resist && a.debris == b.debris &&
-           a.weight == b.weight && a.lightShoot == b.lightShoot && a.lightHealth == b.lightHealth;
+           a.weight == b.weight && a.lightShoot == b.lightShoot && a.lightHealth == b.lightHealth &&
+           a.lightCut == b.lightCut && a.lightGrow == b.lightGrow;
 }
 
 [[nodiscard]] bool same(const grass::TextureMark& a, const grass::TextureMark& b)
@@ -857,8 +858,8 @@ void drawDestruction()
     {
         editOnce(GroupDestruction, "Shootable Light", [&](Settings& s) { s.marks.lightShoot = shoot - 1; });
     }
-    tip("Whether a shot breaks its lamps (its glowing parts): glass, the lamp dark, its light out and the room relit. Auto: "
-        "yes for a glowing texture that is not animated.");
+    tip("Whether a shot or a blow breaks its lamps (its glowing parts): glass, the lamp dark, its light dimmed by its share "
+        "and the room relit. Auto: yes for a glowing texture (an animated one: a light's).");
     ImGui::SameLine();
     if (lamps < 0)
     {
@@ -883,6 +884,24 @@ void drawDestruction()
             8.f,
             "The damage its lamps take before they break, times (two shotgun blasts at 1).",
             [](Settings& s) -> float& { return s.marks.lightHealth; });
+    // shootlights2: what counts as lamp (its threshold) and its rim grown with it
+    int cut = m.lightCut;
+    ImGui::SetNextItemWidth(230.f);
+    if (ImGui::SliderInt("Light Threshold", &cut, -1, 255, cut < 0 ? "Auto" : (cut == 0 ? "Fullbright" : "%d")))
+    {
+        editOnce(GroupDestruction, "Light Threshold", [&](Settings& s) { s.marks.lightCut = cut; });
+    }
+    tip("What counts as lamp: Fullbright, its glowing (fullbright) texels; 1-255, also every texel at least this bright "
+        "(its brightest channel): lamps painted without fullbrights. Auto: fullbright, or 200 for a light texture without "
+        "any.");
+    constexpr const char* growLabels[] = {"Auto (2)", "0", "1", "2"};
+    int                   grow         = m.lightGrow + 1;
+    ImGui::SetNextItemWidth(230.f);
+    if (ImGui::Combo("Light Edge Grow", &grow, growLabels, IM_ARRAYSIZE(growLabels)))
+    {
+        editOnce(GroupDestruction, "Light Edge Grow", [&](Settings& s) { s.marks.lightGrow = grow - 1; });
+    }
+    tip("Each lamp grown by this many texels so its lit rim goes dark with it when broken (lamps never merge).");
     if (button("Reset Destruction", "reset_destruction", "Back to its material's (its line in geomod_textures.txt removed)."))
     {
         editOnce(GroupDestruction, "Reset Destruction", [](Settings& s) { s.marks = {}; });

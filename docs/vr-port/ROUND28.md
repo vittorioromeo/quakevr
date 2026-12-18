@@ -13599,3 +13599,40 @@ burst, a break sound, that region dark and its light(s) off through lightfixture
 - **Open**: only the lamp's glow flickers on a hit (not the room light); animated textures are not auto-shootable;
   a broken band pillar can show a one-pixel lit edge on its neighbouring face at a grazing angle; agrunt 21/31/32 fail
   the same on next 5e9619d4a9 (not this change), agrunt 276 only in the batch.
+
+## shootlights2: lamps' shares, melee and props break them, threshold per texture, brush-model lamps (branch agent/shootlights2, 2026-12-18)
+
+His twelve points after shootlights (above). What changed:
+
+- **Shares, not a threshold**: a light dims by the share of its lamp area broken (`shootlights::lightDim`: each lamp
+  weighs its region's texels on the face; a light fed by several faces or textures shares over all of them). 4 lamps of
+  tlight02: 25/50/75%, 100% (out) only when all are broken. `vr_shootlights_out` removed. brushlight: `setLightDim`
+  (the light's share scaled by 1 - dim; the relight subtracts dim of the compiled share), lightfixtures feeds it.
+- **What hits count**: bullets and lightning as before, plus melee (VR_Melee_WallMark, `vr_shootlights_melee`), thrown
+  props and weapons (box3d hit events against the world or a mover, `vr_shootlights_prop_speed` m/s at least,
+  `vr_shootlights_prop` damage per m/s), and shots at brush-model entities.
+- **Light Threshold (Texture Studio)**: per texture `lightcut` (-1 auto, 0 fullbright only, 1-255 brightness) and
+  `lightgrow` (0-2 texels, auto 2) in geomod_textures.txt. Each lamp grows by labels (a texel next to exactly one lamp
+  joins it; between two stays lit), so tlight02's orange rim, tlight07's tube ends and tlight11's band edges go dark.
+  A light texture with no fullbrights (tlight10, tlight08) auto-uses brightness 200 (tlight10: 4 lamps).
+  Animated light textures (`+0tlight…`) are shootable when their base is a light texture; the switch `+0basebtn` and
+  the slime `+Nslip` stay not.
+- **Brush-model lamps**: every brush model's faces have lamps (sub = its model number); a hit on its entity is moved to
+  model space (`placeOf`: R_RotateForEntity's turn); the client draws its dark quads where the entity is drawn
+  (VR_ShootlightsBrushEntities from gl_rmain.c's opaque brush pass), so E1M1's raised pillars break and stay broken
+  as they move. Sub lamps never own a point light.
+- **Carving**: a broken lamp's quad is cut by the carve boxes (polygon pieces outside each box), and its dark rects go
+  into lightfixtures' dark list so a carve's retexture keeps it dark (was: the lamp skipped once its centre was carved).
+- **Glass**: shards bigger (`vr_shootlights_glass_size`), more (`vr_shootlights_glass`), spinning, a third as glints;
+  hit bursts 6-24, break 45. Sounds: `vr_shootlights_hit_volume`, `_break_volume`, `_attenuation`; a break always
+  sounds (unless another break within 48u the same frame), hits have their own budget (2 a frame, 96u apart), so a
+  shotgun's pellets no longer take the break's sound.
+- **Toggle**: cvar `vr_shootlights` (Advanced > Destructible World, "Shootable Lights"; search: shootable, destroyable,
+  destructible, breakable lights). The debug command is now `vr_shootlights_lamps [mend|aim]`; `aim` prints what head
+  and hand point at, and the light-texture faces within 320u with their lamp counts (Debug > World).
+- **His saves** (quakevr/lightbug0-2.sav, e1m1): 0 = the raised pillar's tlight11 (model 34: 0 lamps before, now 2 a
+  face); 1 = tlight10 by the start (0 fullbright texels: no lamps before, now 4); 2 = the pillars (brush models).
+- **Open**: the saves' aim (headless mock) does not reproduce his head pose, so the exact face he aimed at is inferred
+  from `aim`'s near list; the test extensions the brief asked for (melee, prop, 25/50/75/100, carve, tlight10, moving
+  pillar), mp_shootlights' extension, louder wavs (make_glass_sounds.py) and the review/shootlights2 composite are not
+  done (budget); the volume tunables only scale the existing wavs.
