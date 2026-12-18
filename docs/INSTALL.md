@@ -6,6 +6,7 @@ optional extras, and what to do when something goes wrong. Quake VR: UNLEASHED i
 - [Requirements](#requirements)
 - [Your copy of Quake](#your-copy-of-quake)
 - [Installing with the installer](#installing-with-the-installer)
+  - [Installing to a Meta Quest](#installing-to-a-meta-quest), or [by hand](#installing-to-a-quest-by-hand)
 - [Starting the game](#starting-the-game)
 - [Updating and uninstalling](#updating-and-uninstalling)
 - [Installing from the zip instead](#installing-from-the-zip-instead)
@@ -143,11 +144,73 @@ The installer uses adb from the Android SDK or your PATH, or downloads Google's 
 (`QuakeVR.apk`, a release asset; a `QuakeVR.apk` beside `QuakeVR-Setup.exe` is used instead) and copies to the
 headset's `Android/data/com.vittorioromeo.quakevr/files`: QVR:U's game folder, your `id1` paks, the
 expansions you own, the HD textures, the mods and the maps the PC game relit (the headset cannot relight). Music is
-copied only in WAV for now: the Quest app does not play Ogg soundtracks yet. Files already there and unchanged are skipped, so running it again
-after an update copies only what changed; nothing on the headset is deleted and your saves and configs there are never
-touched. With the Quest alone, the PC steps fill a staging folder, `%LOCALAPPDATA%\QuakeVR-Installer\quest-files`
-(no shortcuts, no Apps & Features entry), that the headset is copied from; it is kept for the next update.
+copied in Ogg and WAV, the formats the Quest app plays (not MP3 or FLAC). Files already there and unchanged are
+skipped, so running it again after an update copies only what changed; nothing on the headset is deleted and your
+saves and configs there are never touched. With the Quest alone, the PC steps fill a staging folder,
+`%LOCALAPPDATA%\QuakeVR-Installer\quest-files` (no shortcuts, no Apps & Features entry), that the headset is copied
+from; it is kept for the next update.
 Start the game in the headset from **Library > Unknown Sources** (it is listed as "Quake VR: UNLEASHED").
+
+#### Installing to a Quest by hand
+
+If you can't run the installer, copy the files yourself with [SideQuest](https://sidequestvr.com) or adb (Google's
+[platform-tools](https://developer.android.com/tools/releases/platform-tools)), the headset in developer mode and
+allowed as in steps 1-3 above. You need `QuakeVR.apk` and `QuakeVR.zip` from the same release, and your Quake.
+
+1. **Install the app** (SideQuest's *Install APK* button, or `adb install -r QuakeVR.apk`), **but don't start it
+   yet**: started without its files it stops with an error, and it makes a `quakevr` folder that only the game can
+   write into, so your copy into it fails. If you already started it, uninstall it in the headset (that also clears its
+   folder) and install it again.
+2. **Copy the files** into `/sdcard/Android/data/com.vittorioromeo.quakevr/files/` (make the folders that are
+   missing). Names are case-sensitive on the Quest: rename Quake's `PAK0.PAK` to `pak0.pak`.
+
+   ```
+   files/
+       id1/pak0.pak, id1/pak1.pak   from your Quake's id1 (the 2021 re-release alone has only pak0.pak)
+       quakevr/                     the quakevr folder at the top of QuakeVR.zip, without its
+                                    tools/ and xr_layers/ (they are the PC's)
+   ```
+
+   Optional, all in lower case: the soundtrack in `id1/music/` (`track02.ogg` and so on, Ogg or WAV; see
+   [Music](#your-copy-of-quake)); the [mission packs](#mission-packs) you own (`hipnotic/pak0.pak`, `rogue/pak0.pak`;
+   the re-release's `dopa`, `mg1`, `mg3` also need its own `id1` paks in `files/rerelease/id1/`); a PC install's
+   [HD textures](#hd-textures-qrp) (its `id1`, `hipnotic`, `rogue` folders, into the same folders); its
+   [relit maps](#relit-maps-and-see-through-water) (`quakevr\relit_custom` into `quakevr/relit_custom`: the headset
+   can't relight); and mod folders such as `ad`, without their saves.
+
+   With adb, in Git Bash, from the folder you unzipped QuakeVR.zip into (one tar stream for `quakevr`: pushing the
+   folder can fail part-way):
+
+   ```
+   export MSYS_NO_PATHCONV=1      # (Git Bash: leaves /sdcard/... as it is)
+   D=/sdcard/Android/data/com.vittorioromeo.quakevr/files
+   adb shell mkdir -p $D/id1
+   adb push "<your Quake>/id1/PAK0.PAK" $D/id1/pak0.pak
+   adb push "<your Quake>/id1/PAK1.PAK" $D/id1/pak1.pak
+   tar -cf - --exclude=quakevr/tools --exclude=quakevr/xr_layers quakevr | adb exec-in "tar -xf - -C $D"
+   ```
+3. **Open the folders to the game.** What adb copies belongs to adb's shell: until opened, the game may not read
+   them, or write its settings, saves and crash reports into them. SideQuest copies through adb too, so after any
+   copy run this once (`D` as above; add any other folders you copied after `quakevr`):
+
+   ```
+   adb shell "cd $D && find id1 quakevr -type d -exec chgrp ext_data_rw {} + ; find id1 quakevr -type d -exec chmod 2777 {} + ; find id1 quakevr -type f -exec chmod 0666 {} +"
+   ```
+4. Start it from **Library > Unknown Sources**.
+
+A file manager on the headset itself usually can't write into another app's `Android/data` folder.
+
+**"…use the -basedir command-line option":** the game didn't find `id1/pak0.pak` in the folder the message names
+(`Basedir is: …/com.vittorioromeo.quakevr/files`): the paks are missing, elsewhere, named in upper case, or not
+readable yet (step 3). The Quest app never needs `-basedir`. A missing or half-copied `quakevr` folder stops it with an
+error naming a file it didn't find instead. Each such error is also written to
+`quakevr/crash/<date>_<time>.txt` in that folder. The files the game writes there can't be read over USB until the
+Debug menu's *Android: Open the Game's Files to adb* (`vr_android_share`) has run in the game.
+
+**Updating by hand:** install the new `QuakeVR.apk` over the old one (never uninstall: that deletes your saves), copy
+the new `quakevr` folder over the old one, replacing its files, and run step 3 again. Your saves (`*.sav`) and settings
+(`ironwail.cfg`) are the game's own files, not in the zip, and stay as they are. If an earlier installer copy left
+`quakevr/data_version.txt`, delete it: the game would otherwise say its data is from another version.
 
 ## Starting the game
 
