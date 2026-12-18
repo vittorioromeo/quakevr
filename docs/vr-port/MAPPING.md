@@ -160,7 +160,7 @@ engine finds them when the map loads, `vr_debug_ledges 1` shows them):
   armour when the fist touches it (`vr_carry_grab_bias` 0 cm). Put buttons and things to grab **16-48 units** above the
   floor (0.5-1.5 m: waist to chest), and within an arm's length of where the player's body can stand (the box's
   edge is 16 units from its centre).
-- **Force grab** pulls things from up to `vr_forcegrab_distance` (200 units, ~6 m) away.
+- **Force grab** pulls things from up to `vr_forcegrab_distance` (260 units, ~10 m) away.
 - **Pickups float** at `vr_item_float_height` (26 units) above the floor they drop to.
 - **Text**: letters are 8 units x `worldtext_scale`: 0.3 (2.4 units, ~7 cm) is readable at arm's length, 0.45 across a
   room. Place boards at eye height (about 50-60 units above the floor) or a little above.

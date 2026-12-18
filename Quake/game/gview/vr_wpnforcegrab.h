@@ -17,7 +17,8 @@ struct qgv_vr_wpnforcegrab
 	float coop; // 36
 	int _37[22];
 	glm::vec3 v_forward; // 59
-	int _62[6];
+	glm::vec3 v_up; // 62
+	glm::vec3 v_right; // 65
 	float trace_allsolid; // 68
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
