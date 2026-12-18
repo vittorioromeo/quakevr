@@ -2,8 +2,8 @@
 # Every map brings models of its own (its file, brush models, a rubble model a wall texture, limb and armour models), and
 # seven Arcane Dimensions maps in a row ended the game ("mod_numknown == MAX_MOD_KNOWN"). A map change past half the
 # table now lets go of those no recent map asked for (Quake/vr/iw/gl_model_slots.c).
-# - long: Arcane Dimensions' maps one after another, then the biggest again, with a save loaded and a restart on the way:
-#   no error, the slots in use after each map bounded, textures too.
+# - long: Arcane Dimensions' maps one after another, then five big ones twice round, with a save loaded and a restart on
+#   the way: no error, the slots and textures in use bounded, and no more in the second round than in the first.
 # - forced (the only one with --quick): id1 maps with "vr_model_slots keep 1", so that every change lets every model go it
 #   can (the players', hands', weapons' and gore's as well): revisits, a changelevel, save and load, a game switch
 #   (vr_model_slot_test: each drawn entity's model and its textures' chains).
@@ -16,8 +16,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import qvrtest
 
 AD = ("ad_crucial ad_grendel ad_magna ad_swampy ad_azad ad_tfuma ad_sepulcher ad_tears ad_e1m1 ad_dm1 ad_ac ad_mountain "
-      "ad_akalakha ad_s1m1 ad_necrokeep ad_lavatomb ad_e2m7 ad_e2m2 ad_zendar ad_scastle ad_obd ad_end ad_dm5 "
-      "ad_crucial ad_sepulcher ad_grendel ad_tears ad_magna").split()
+      "ad_akalakha ad_s1m1 ad_necrokeep ad_lavatomb ad_e2m7 ad_e2m2 ad_zendar ad_scastle ad_obd ad_end ad_dm5").split()
+ROUND = "ad_crucial ad_sepulcher ad_grendel ad_tears ad_magna".split()  # big ones, played again: twice round
 MAX_SLOTS, MAX_TEXTURES = 4096, 16384
 SLOTS = re.compile(r"^model slots: (\d+) in use, peak (\d+) of \d+; (\d+) emptied by (\d+) map changes", re.M)
 TEXTURES = re.compile(r"^textures\s+(\d+) /", re.M)
@@ -62,7 +62,7 @@ def main():
     t.check(re.search(r"vr_model_slot_test: \d+ passed, 0 failed", text), "forced: a game switch and back draws no emptied slot")
 
     if "--quick" not in sys.argv:
-        maps = [(m, "map " + m) for m in AD]
+        maps = [(m, "map " + m) for m in AD + ROUND] + [(m + "-again", "map " + m) for m in ROUND]
         maps[10:10] = [("saved", "save modelslots_ad"), ("ad_tears-2", "map ad_tears"), ("loaded", "load modelslots_ad"),
                        ("restart", "restart")]
         text = play(agent, ["vr_campaign_native ad", "wait30"] + steps(maps) + ["toggleconsole", "quit"], 1800)
@@ -74,8 +74,12 @@ def main():
             rows[-1][1] if rows else "none", MAX_SLOTS))
         t.check(rows and rows[-1][2] > 2 * MAX_SLOTS, "long: the maps really loaded, the table's worth of slots reused "
                 "more than twice (%s)" % (rows[-1][2] if rows else "none"))
-        half = len(used) // 2
-        t.check(used and max(used[half:]) <= max(used[:half]) * 1.1, "long: the second half's slots no more than the first's")
+        # (two rounds: the models later maps may ask for fill their half of the table over the first dozen maps)
+        n = len(ROUND)
+        for what, counts in (("slots", used), ("textures", textures)):
+            first, second = counts[-2 * n:-n], counts[-n:]
+            t.check(len(counts) == len(maps) and all(b <= a * 1.02 for a, b in zip(first, second)),
+                    "long: five big maps played again hold no more %s (%s, then %s)" % (what, first, second))
         t.check(textures and max(textures) < MAX_TEXTURES * 3 // 4, "long: textures at most %s of %d" % (
             max(textures) if textures else "none", MAX_TEXTURES))
     return t.verdict()

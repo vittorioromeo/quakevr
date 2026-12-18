@@ -4,8 +4,8 @@
 // Every map brings names of its own: its file, its brush models, a rubble model for each of its wall textures
 // (vr/vr_rubble.cpp), its monsters' limb and armour models. A name kept its slot for the whole session, so seven Arcane
 // Dimensions maps in a row filled the 4096 ("mod_numknown == MAX_MOD_KNOWN"). Now a map change that finds more than
-// MOD_SLOTS_KEEP of them in use empties those no recent map asked for. Below it nothing changes: a map played again
-// finds its models loaded.
+// MOD_SLOTS_KEEP of them in use empties those no later map asks for, and the least recently asked for if that isn't
+// enough. Below it nothing changes: a map played again finds its models loaded.
 
 #define MOD_SLOTS_KEEP (MAX_MOD_KNOWN / 2) // at most these survive a map change: the next map has as many for itself
 
@@ -37,6 +37,15 @@ static qboolean Mod_SlotDropped (const qmodel_t *mod)
 	return mod->dropped;
 }
 
+// A model only its own map asks for: a brush model or a sprite (its data goes with the map anyway, Mod_ClearAll; the item
+// boxes stay loaded: VR_MapModelKept), or the rubble of one of its wall textures (made again in under 0.3 ms).
+static qboolean Mod_OneMapsModel (const qmodel_t *mod)
+{
+	if (mod->type != mod_alias)
+		return !VR_MapModelKept (mod);
+	return !strncmp (mod->name, "progs/vr_rubble.mdl#", 20);
+}
+
 /*
 ===================
 Mod_DropOldModels -- the models to go marked (qmodel_t::dropped), until `keep` at most are left; how many are marked
@@ -54,18 +63,19 @@ static int Mod_DropOldModels (int keep)
 	if (used <= keep)
 		return 0;
 
-	// The brush models and sprites first: their data goes with the map anyway (Mod_ClearAll), so emptying them costs
-	// the next map nothing. (The item boxes stay loaded: VR_MapModelKept.)
+	// Those of one map first and all of them: they cost the next map nothing, and the more go now the longer until the
+	// next time (what keeps models' pointers is made again after each: VR_OnModelSlotsEmptied).
 	for (i = 0, mod = mod_known; i < mod_numknown; i++, mod++)
 	{
-		if (mod->name[0] && mod->type != mod_alias && !VR_MapModelKept (mod))
+		if (mod->name[0] && Mod_OneMapsModel (mod))
 		{
 			mod->dropped = true;
 			used--;
 		}
 	}
 
-	// Then the alias models, those asked for the longest ago first, all of one map's at once.
+	// Then the alias models (monsters, their limbs and armour, guns: later maps have them too), those asked for the
+	// longest ago first, all of one map's at once.
 	while (used > keep)
 	{
 		oldest = INT_MAX;
