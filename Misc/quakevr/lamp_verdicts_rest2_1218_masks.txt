@@ -1,0 +1,31 @@
+# lamp_verdicts_rest2_1218_masks.txt -- the textures of lamp_verdicts_rest2_1218.txt as the review page showed them to him,
+# as lamp_verdicts_1218_masks.txt: <texture> <its pixels' md5, 12 digits> <width> <height> <lamp texels> <the mask's
+# 64-bit FNV-1a>. The rows he called "repaint" have the masks he refused.
+city5_6 608bb2a3502d 64 64 198 3cea6d588e5fdea9
+city5_8b 127e2df90da6 128 128 7074 0b87e587bcf96741
+cliff4b2 8afe667b3e3c 128 128 3567 2b7eb7ecc2bfd092
+clock1 b3e751205cde 128 128 252 6fc8d27e581804dd
+dlight_1 e879de138c31 64 32 0 28c31cf8df2ec325
+dlight_22 8c43b6a5af39 32 32 0 51d88627df287325
+light1_4 7edc27a0b91b 64 64 367 a082c16b3684c0b6
+light1off b2940ada461f 64 64 0 b93a0c83ce3b6325
+light3_3 19c2b4361f83 64 64 367 a082c16b3684c0b6
+light3_3e1 b915411cfebb 64 64 0 b93a0c83ce3b6325
+light3_3e2 3ae39eaf0526 64 64 0 b93a0c83ce3b6325
+light3_3e3 f375e9ccaf24 64 64 0 b93a0c83ce3b6325
+lit_ly5 625b4eaef6a6 64 64 96 c29ddef1dd4a9d65
+mg_cwall1_9 b575483d2a81 256 256 409 745abb373c4f1bcc
+mg_cwall1_la 3f3d0d94c4bd 128 128 3641 09a98636707b2684
+mg_cwall1_lb 122ee45cc3e1 64 128 1974 f0e97ea731e071cd
+mg_cwall1_lc b7341a9489cd 128 128 3212 b62e303de255a541
+movewall db820a262a2f 32 32 736 9ffd75d35313b605
+ogro70_1 a01420b559b7 128 128 350 667a14cc595c2007
+orrerysun 1ef6fae962d6 64 64 4096 13411b19e5157325
+platbut1 129a056d4f6d 32 32 271 8f3c08dce44e0ac6
+q2_baselt_a 7d468ed749bb 16 16 72 80bce95de95a0e25
+q_brick1_1 06fe5ae2cec7 128 128 8986 0e5ae710c0992bbb
+retro1 01c436d5f586 128 256 5140 37458498061dd54b
+scampi1 a977e7ab471a 32 32 382 8b75e3fd902602b1
+slip2 edb4e693ec17 64 64 1370 23e5fdbea4355fb7
+tlight08 4f7fc4879088 32 128 0 b93a0c83ce3b6325
+wood3_7 1301307c9df6 128 128 112 3424127655af6e75

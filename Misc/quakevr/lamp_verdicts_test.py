@@ -1,7 +1,8 @@
 # lamp_verdicts_test.py <agent> [--dry] [--game <mg1,...>] -- his lamp review (lampverdicts, 2026-12-18) held to the
-# engine: every texture of his exports (lamp_verdicts_1218.txt; lamp_verdicts_rest_1218.txt, the shorter page's, partial)
-# he called a light has lamps a shot breaks, with the very mask the page showed him (..._masks.txt), every one he called
-# wrong has none; and the marks shipped are his verdicts.
+# engine: every texture of his exports (lamp_verdicts_1218.txt; lamp_verdicts_rest_1218.txt and _rest2_, the shorter
+# page's, partial) he called a light has lamps a shot breaks, with the very mask the page showed him (..._masks.txt),
+# every one he called wrong has none; and the marks shipped are his verdicts. One he called "repaint" (a light, the
+# page's mask wrong) has lamps, with any mask; if the page showed none on it, none until lamp_paint.txt has it.
 # - The maps: the fewest that hold every texture (each pixel variant of a name), and for every light's animation frame
 #   that a map's faces carry a map of it (an unlit frame: its lit frame's lamps, lamps on the faces).
 # - One engine run a game (vr_campaign_native; Arcane Dimensions: vr_campaign_native ad), vr_shootlights_test verdicts
@@ -24,8 +25,8 @@ UNLIT_FACES = {("ad_tfuma", "bz2_5g"), ("ad_mountain", "bblight"), ("hip1m4", "c
 NOT_MAPS = re.compile(r"glass\d+")  # (Arcane Dimensions' glass pieces: brush models, the game does not spawn them)
 LANES = 4  # runs at once, each in its lane's game folder
 # his verdicts, and the pictures he gave them on
-ROWS = ("lamp_verdicts_1218.txt", "lamp_verdicts_1218_same.txt", "lamp_verdicts_rest_1218.txt")
-MASKS = ("lamp_verdicts_1218_masks.txt", "lamp_verdicts_rest_1218_masks.txt")
+ROWS = ("lamp_verdicts_1218.txt", "lamp_verdicts_1218_same.txt", "lamp_verdicts_rest_1218.txt", "lamp_verdicts_rest2_1218.txt")
+MASKS = ("lamp_verdicts_1218_masks.txt", "lamp_verdicts_rest_1218_masks.txt", "lamp_verdicts_rest2_1218_masks.txt")
 TAKE = {"button_0": "wrong", "light_sf24": "light", "r_cruxluminis": "light"}  # (his words, the coordinator's brief)
 
 # his decision over his own rows (2026-12-18, after the review): "No button should break". Pictures of a button or a
@@ -99,10 +100,16 @@ def main(agent, dry, games):
     # not the page's mask; shootlights6: mg_tech04_8g, "Paint" 20dd3fc77e)
     painted = {x.split()[0].lower() for x in open(TREE + "/quakevr/data/lamp_paint.txt", encoding="utf-8")
                if x.strip() and not x.startswith("//")}
-    for k, (n, _, _) in list(masks.items()):
-        if k[0] in painted:
+    repaint = {n.lower() for n, v, _ in rows if v == "repaint"}
+    unpainted = set()  # (repaint, the page showed no lamp on it, and not painted yet)
+    for k, (n, texels, _) in list(masks.items()):
+        if k[0] in painted or k[0] in repaint:
             masks[k] = (n, "-", "-")
-    lit = lambda low: verdicts.base(low) in marks and marks[verdicts.base(low)][1] == "1"
+            if k[0] not in painted and texels == "0":
+                unpainted.add(k[0])
+    if unpainted:
+        print("lamp_verdicts_test: lights still to be painted, no lamps until then: %s" % " ".join(sorted(unpainted)))
+    lit = lambda low: low not in unpainted and verdicts.base(low) in marks and marks[verdicts.base(low)][1] == "1"
     maps = local_maps()
     lines = collections.defaultdict(list)  # (game, map) -> lines
     # the rows' textures: the fewest maps
