@@ -90,10 +90,15 @@ struct TestState
 TestState        ts;              // seat-shared: the self-test's (one server); kept across a save's load (loadcheck)
 za::Atomic<bool> busyStop{false}; // seat-shared: `busy`'s workers let go (settle, once the flood came)
 
+[[nodiscard]] qmodel_t* mapModel()
+{
+    return sv.worldmodel;
+}
+
 [[nodiscard]] int compiled(const glm::dvec3& p)
 {
     vec3_t    q{static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(p.z)};
-    const int c = Mod_PointInLeaf(q, sv.worldmodel)->contents;
+    const int c = Mod_PointInLeaf(q, mapModel())->contents;
     return worldtrace::liquidKind(c) ? worldtrace::liquidKind(c) : c;
 }
 
@@ -960,6 +965,29 @@ QVR_DEBUG_CMD void test_f()
                 va("at most %d steam bursts a reaction (%d in %d)", steamBurstsCap, s.steamBursts, s.reactions));
         ts.reactions = s.reactions;
         ts.obsidian  = s.obsidian;
+    }
+    else if (!strcmp(phase, "teledry") && Cmd_Argc() > 4)
+    {
+        // (telecarve) `teledry x y z [floods]`, a point in a teleporter's brush, its surroundings blasted: once nothing
+        // more is carved or worked out (40 frames), the point is no liquid to the game, the client and the floods, and
+        // no flood was made (`floods`: a real pool's may be).
+        const Stats s  = stats();
+        ts.quiet       = s.builds == ts.quietBuilds && s.rising == 0 && blastcarve::pending() == 0 ? ts.quiet + 1 : 0;
+        ts.quietBuilds = s.builds;
+        const bool floods = Cmd_Argc() > 5;
+        if (waitFor(ts.quiet >= 40,
+                    600,
+                    va("%s %s %s %s%s", phase, Cmd_Argv(2), Cmd_Argv(3), Cmd_Argv(4), floods ? " floods" : "")))
+        {
+            return;
+        }
+        const glm::dvec3 p{atof(Cmd_Argv(2)), atof(Cmd_Argv(3)), atof(Cmd_Argv(4))};
+        const char*      where = va("(%.0f %.0f %.0f)", p.x, p.y, p.z);
+        t.check(worldtrace::isLiquid(compiled(p)), name, va("%s is a teleporter's brush (water in the BSP)", where));
+        t.check(!worldtrace::isLiquid(now(p)), name, va("%s no liquid to the game (contents %d)", where, now(p)));
+        t.check(!worldtrace::compiledLiquid(mapModel(), glm::vec3{p}), name, va("%s none to the client's effects", where));
+        t.check(!suppressedPoint(glm::vec3{p}), name, va("%s no pool to the floods", where));
+        t.check(floods || s.cells == 0, name, va("no flood made (%d cells)", s.cells));
     }
     else if (!strcmp(phase, "kindat") && Cmd_Argc() > 5)
     {

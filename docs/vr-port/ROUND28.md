@@ -14598,3 +14598,199 @@ Goes on from "testfails". Each test once on 81de61edac, then the failing line fo
   a darker e1m1 start (means 6.3 to 7.4); the fifth is 13 draw calls on the bound path (most 10), which costs draw calls,
   not looks. Which calls, and what darkened the start: not found.
 - flatladder 7/0 alone; in a batch of four its VR rope climb once timed out before it took the rope (6/1), not looked into.
+
+## telecarve: a teleporter blasted round stays dry and keeps teleporting (branch agent/telecarve, 2026-12-18)
+
+His report: destroying the geometry round a teleporter makes it leak water, and often stops it working.
+
+- **Why it leaked.** A teleporter's brush (`*teleport`) is CONTENTS_WATER in the BSP. The floods of the carved world
+  (vr_geomod_water.cpp) read it as a pool and drained it into the crater (72 cells on start, 60 on e2m1, 96 on
+  vrteleporters). And once a carve's box reached it, `VR_GeomodPointContents` called it water to the game.
+- **One test.** `VR_MarkTeleporterLeaves` (vr_liquid_contents.cpp) tells its leaves apart once, at the map's load
+  (`mleaf_t::tele_liquid`; a faceless liquid leaf joined only to a teleporter is one too). `VR_TeleporterInLeaf` is the one
+  test, read only and for any thread: the floods, the server's and client's contents, `worldtrace::compiledLiquid` (wading,
+  swimming pose, blood, haze, AD's tank, waves, visor, drips, burns, grass fire) all go by it.
+- **Real water beside a teleporter** does not run into it: to the floods its volume is closed, like a wall (read
+  from the code; no map with the two joined was looked for or tested).
+- **Why it stopped working.** `portal_handles` kept Quake's teleport from every player touching a see-through gate, as the
+  engine's crossing carries him. That crossing needs his box to fit the opening, or be clear of the world here and at the
+  exit. In a crater his feet hang under the opening; beside a gone frame he overlaps its edge; behind a gone wall there is
+  no face. So neither took him. `carvedOutOfReach` (vr_portals_gates.cpp): at a gate with a carve within 32 units, a player
+  in its surface who cannot cross as he stands is left to Quake's teleport: at once, or after 0.3 s if a step up would do
+  (he may be climbing in). Not while he still stands in the gate he came out of. A gate nothing was carved round, or that he
+  still fits, is crossed seamlessly as before. One waiting for its trigger stays shut (`VR_TeleportTakes` comes first).
+- **Monsters** keep their own rules; one that fits a blasted gate and faces it is watched by `giveUp` too, and given to
+  Quake's teleport after 0.3 s without headway (elsewhere `vr_portals_monster_giveup`).
+- **The view through it** never depended on the frame: the surface is not carved (DRAWTURB faces are left out), and stays
+  with straight edges in the air. From behind (e2m1, inside the crater) the pictures before and after the
+  fix are the same: the crater's rock, no teleporter surface, as the map draws none on that side.
+- **Saves**: one made before this fix on e2m1, its leaked flood in it, loads dry and working.
+- **A locked gate** (a targetname: shut until fired) cannot be opened early by Quake's teleport. Fired, it is open for
+  0.2 s only (`teleport_use`), less than the 0.3 s tries above, and the engine's crossing only took who was just then going
+  through: whoever stood in front stayed there, blasted gate or not (also before telecarve). `portalHandles` now leaves
+  everyone touching a fired trigger to Quake's teleport (`opensWhenFired`). `unstick` no longer carries a player on
+  through a gate that is shut. No id map has a locked see-through gate: the test locks and fires one itself.
+- **One trip at a time.** Two ways to go through twice, both seen in the test before the fix. A destination standing in a
+  blasted gate sent the player straight back; and a grunt taken by Quake's teleport was carried through the gate again
+  the next tick, as its crossing check swept from where it had stood. Who has just come out (`ClientState::arrived`,
+  `settleArrival`) is now left alone by the trigger it stands in until it has left it, and the sweep starts afresh.
+- **The far side blasted.** Its rubble lies in the exit, and the half of a body already over there starts inside a piece:
+  every step in was refused. A grunt stood 14 units short of the trigger (so `giveUp` never saw it), shot, and went round
+  by another gate some 14 s later. `VR_PortalBodyMove` notes it (`noteBlocked`); held out 0.3 s, a player touching the
+  trigger or a monster is left to Quake's teleport, which lands at the marker. vrteleporters, both ends blasted, a grunt
+  after the player, seeds 1-12: 6 of 12 through within 7.5 s before, 12 of 12 after; nothing carved: 9 of 9 both times.
+- **Tests**: `bash Misc/quakevr/teleporters/telecarve_test.sh <agent> [lanes]` (new; six games: e2m1, dm5 and vrteleporters
+  blasted, with `vr_geomodwater_test teledry x y z`, a save and load, from behind; a locked gate, player and grunt; no
+  second trip; flat screen from the front, at an angle, from inside the crater), `mp_telecarve` (new). New steps of
+  `vr_portals_turned_test`: `lock`, `fire`, `dest`, `mark`, `trips`, `mat`, `mtrips`. On next's code the same carves leaked,
+  and e2m1's and dm5's floor and all, and vrteleporters' floor and all, did not take the player.
+- **Cost**: `geomod_e1m1_10` (ten rockets' carves, ThinLTO), next against this branch, 4 interleaved pairs, medians: frame
+  2.81 ms before, 2.80 after; CPU 2.30 and 2.26. Whole frames, not the contents check by itself.
+- **e1m3**: its two see-through gates stand in niches behind secret doors, over a 20-unit sill. The test starts in the
+  niche and blasts the floor only (no frame beside the openings to carve).
+- **Not covered**: dogs do not get through vrteleporters' flush gate in the chase even with nothing carved (0 of 3).
+
+## smallpicks: three of his answers (branch agent/smallpicks, 2026-12-18)
+
+From the questions page ("Yes, 1.25 seconds", "Yes, update it", "Fine as it is now").
+
+- **A stuck blade comes back for 1.25 s** (`vr_embed_followthrough_time`, was 1 s; Debug > Tunables, "Hold: Follow-Through
+  Gives Back"): pull or step away within that of the stab and the blade comes out into the hand, later it stays in the
+  body. Only the default changed: the config is sparse, so it reaches everyone who left the setting alone. meleedisarm_test.py
+  has two more cases, `edgein` and `edgeout`: the arm runs out about 1.15 s and 1.4 s after the stick, the blade comes back
+  and stays in; the run-out's own time is checked, so a drift of the mock's play can't pass for either.
+- **v_shot.blend's "hs 1"** (the support hand's grip) stood where it was before 226a273cc7 (9.66 -0.67 -2.8964), so a save in
+  Blender wrote that back over his grip in weapons.txt. It is at weapons.txt's 10.42792 -0.797272 -2.981335 now (the grip's
+  pitch, yaw and roll are weapons.txt's alone: the empty has none). Saved by Blender 5.2.2, the version that wrote the file.
+- **Other sources with an empty that isn't where weapons.txt says** (a save there writes the old value back; not edited).
+  Grips: v_multi.blend (slot 13), v_rock2.blend (slot 6), "hs 1" both. Anchors: `wpntxt_av` in v_chainsaw.blend, v_enfrifle.blend
+  and v_gruntgun.blend, `wpnbtn_av` in v_nailpistol.blend.
+- **spectator_third** expects the main menu as it is: the preview in the bindings reminder's place, the reminder not shown.
+
+## lightgrid: `light.exe` about twice as fast with the same bytes (a trial on this PC; nothing changed in the game) (branch agent/lightgrid, 2026-12-18)
+
+His answer to "speed up relighting on every PC?": "Try it on this PC first". Nothing is pushed, and Tools/ericw-tools is
+untouched. Everything is in `F:\QVR-Work\lightgrid`: `src\` (our fork, branch `qvr-grid`, two commits on `qvr-fast`),
+`patches\0004` and `0005`, `bin-new\light.exe`, `bench.py`, the logs.
+
+**Two findings.** The same relight can be 1.6 to 2.5 times faster with byte-identical files. And the game never reads the
+light grid it asks for, so that step could go altogether.
+
+- **Wall time**, medians, shipped and new interleaved, alone on the machine (5 runs each, ad_mountain 3), the game's own
+  inputs and options; 8 and 4 threads pinned to as many P-cores:
+
+  | Map | 31 threads | 8 threads | 4 threads |
+  |---|---|---|---|
+  | e1m1 | 2.33 -> 1.35 s (1.7x) | 4.45 -> 2.70 s (1.6x) | 8.51 -> 5.17 s (1.6x) |
+  | e3m5 | 6.75 -> 2.66 s (2.5x) | 11.08 -> 6.45 s (1.7x) | 19.52 -> 10.81 s (1.8x) |
+  | ad_mountain | 44.24 -> 18.09 s (2.4x) | 53.77 -> 25.39 s (2.1x) | 95.98 -> 42.46 s (2.3x) |
+
+  **The absolute times on ad_mountain moved, cause not found:** gpulight timed the same shipped exe on the same input at 24 to
+  26 s earlier that day. A second session here gave 40.68 -> 16.39 s (shipped 33.9 to 46.4, new 10.4 to 17.0), with under
+  20 s of CPU used by anything else in it. Both exes swing, the ratio between their medians was 2.4 and 2.5.
+- **Steps** (ad_mountain, 31 threads, s): bounce 22.87 -> 10.15, light grid 14.34 -> 2.85, direct 4.98 -> 3.31.
+- **Where the grid's time went** (timers, ad_mountain, thread time): tracing rays 16%. The rest was asking every lit face, for
+  each of 115,074 free points, whether it is in sight and bright enough; 35% of it looked for lights on surfaces, of which the map
+  has none. Point in solid tests 0.4%; octree and writing 0.08 s, on one core; the cores were evenly busy. The bounce step
+  is the larger one and lost its time the same way: 45% on scoring 7.6 billion samples, 82% of them too dim to count.
+- **What changed in `light`:**
+  - The lights are laid out in arrays once. A leaf's grid points share the list its PVS sees, and are lit leaf by leaf.
+  - Lights too far or facing away are dropped four at a time (SSE2, as the exe's baseline) by a test with a margin. What is
+    left goes through the old code in the old order, so the sums are the same to the last bit.
+  - The same for a face's samples in the bounce step.
+  - A ray that clearly crosses the inside of the solid or sky triangle that blocked an earlier one is not traced
+    (`-occludercache`, on; 0: off; 2: each such answer checked with a trace).
+  - The surfaces' memory is freed on every core.
+- **Same bytes:** .bsp, .lit and .lux hash the same as the shipped exe's in every run: three maps, 31, 9, 8 and 4 threads;
+  also without -bounceextra, and on e1m1 changed to have what those lack (a sun, lights from surfaces, negative lights,
+  spotlights, each falloff; no bounce; the LIGHTGRIDS format). The skipped rays rest on margins (0.1 unit from any edge),
+  not on a proof: 3.6 billion checked, 0 wrong. Quake 2 maps not tried. Our unchanged source, built here, also writes the
+  shipped exe's bytes.
+- **The game does not read the grid.** It builds its own from the lightmaps (`vr_ambient.cpp`); no code reads
+  `LIGHTGRID_OCTREE` (ROUND23 says so too), and the only BSPX lump asked for by name is `BRUSHLIST`. Without `-lightgrid`
+  the lightmaps, .lit and .lux are the same bytes. Dropping it from `lightOptions` (vr_relight_internal.hpp) and
+  `OUTPUT_ARGS` (relight_maps.py) would save the shipped exe the whole step (0.47, 2.78 and 14.34 s above), the new one
+  0.14, 0.40 and 2.85 s, and 1 MB of ad_mountain's .bsp. Those are the step's times, not a timed run. An input .bsp that
+  already has a grid keeps the old one. Only a map played in another engine would miss it.
+- **To ship it:** the two patches into the fork under a new version label (`-qvr2`), pushed and tagged; a new `light.exe`
+  with its hash and the patches in Tools/ericw-tools; the Windows and source zips on the support release. The game needs no
+  change. `-rtpackets` (experimental, unused) no longer batches the grid's rays.
+
+## craterfloor: crates and props no longer fall through a crater (branch agent/craterfloor, 2026-12-18)
+
+"seedfails" blamed vr_prop_impact_test 2's 12/3 (after test 1 in the same game) on a missing Box3D floor at the bottom of a
+carved box. That was not it, though holes of that kind exist too. Three faults, all fixed:
+
+- **A crate placed over a crater was put inside the rock** (the test's failure). `crates::putPlaced` (crateplace) looked for
+  the floor with `serverLine(a, b)`, which passes the world: SV_Move then skips whatever the world owns, the carved world's
+  pieces (func_qvr_brush) with it. The crate went down to the cut box's bottom, into solid rock, and fell out of the world,
+  Box3D's level being faces with nothing behind them. It passes nothing now. Only maps' and tests' own placed crates
+  (vr_crate) come this way. The other callers of the two-argument `serverLine` have the same blind spot (crates' and
+  debris' planners, at a map's start, before any carve; some of the portals' and shot lights' sight lines): left as they are.
+- **The carved box's sides.** Where the pieces up to a box's side were gone, Box3D had no face there. `sidesOf`
+  (vr_box3d_carve.cpp) makes each box's own sides, in the carve's job: where hull 0 is solid on both sides of it, less the
+  boxes it opens into, one mesh shape a box; a new box remakes its own and its neighbours', an unchanged one keeps its shape.
+- **Static brush models (func_wall) stayed whole in Box3D** when carved: an invisible wall in the hole. Their hulls are now
+  made of the pieces left (`hull::carvedSubParts`, `moverRevision`).
+
+**Compared** (vr_geomodphys_test stress, sample): blasts all over a map, then short lines round every box, the game's trace
+against Box3D's cast; "through" the game stops and Box3D goes on, "early" the other way. 15 stresses, 6,500 to 35,500 lines
+each. Before: early 654 to 2,535 a map where func_walls were carved (about 300 of ad_sepulcher's are ghost faces, below). After: 0 and 0 on e1m1, e1m2, e2m1, e3m1, start,
+vrdestruct, vrgeomodwater, ad_ac, ad_sepulcher. Left: 3 of about 33,600 on e1m6, at one thin sliver of a piece (cause not
+looked for). Not counted, the same before any carve: the sky and brushes without a drawn face (no Box3D face), drawn faces
+with no solid behind them (a Box3D wall), differences under 2 units.
+
+- **Tests.** geomodphys_test.sh has a second run: the sampling on four maps; things dropped in a 170 deep crater stay in,
+  also after a save and its load; a pickup slides over a box's side as on the uncarved map. vr_prop_impact_test 1 then 2:
+  23/0, 15/0. The impact tests also look for a spot that is not in the rock (`groundAhead`): the player stands in test 1's
+  crater by then.
+- **geomoddoors_test.sh at its seed 1 says 46/2 with this, 48/0 on next** (settled in the second round, below): a light door piece the mock hand reaches for and
+  misses, and keepmark after it (nothing was let go). The broken pieces come to rest elsewhere with the boxes' sides there
+  (without them: 48/0 at seed 1). One run a seed, next against this: 1 48/0, 46/2; 2 47/1, 47/1; 4 48/0, 48/0; 5 46/2, 46/2;
+  6 48/0, 47/1. At 5 (both) and 6 (this one only) the player is slowed by the pieces in the doorway: -30 and 50 units past
+  it on next, -18 and 0 here, 182 and 20 here without the sides. Too few runs to say whether the sides make that worse.
+- **Props that already fell**, in an old save: they stay. Box3D stops a prop 1024 under the map and puts it to sleep
+  (writeProp); nothing brings it back (read in the code, no such save tried).
+- **Out through a crater's side on other maps:** yes on vrdestruct before this (4 lines of 19,862, a wall at x -756); none
+  found on a box's side on ad_ac or ad_sepulcher.
+- **Loading** a saved crater waits for the carve's job once, as the world is made, so nothing falls before the sides are
+  there. A blast never waits.
+- **Cost:** medians of six interleaved runs a side, LTO, e1m1, PC (not measured on a Quest). One blast: 0.03 ms of the main
+  thread before and after, the worst carve frame 1.71 and 1.67 ms. Twenty at one spot: 0.63 and 0.82 ms in all (0.01 ms more a
+  carve), the worst carve frame 8.89 and 8.85 ms; on the pool 1.13 and 1.19 ms.
+
+### craterfloor, second round
+
+- **geomoddoors: a fault of the sides above, fixed, and one of the test's.** The sides went up to the rock's surface also where
+  rock was left in the box on the other side of them. At the floor that was an edge Box3D doesn't know to be joined to it,
+  and the door's pieces caught on it: each contact with a side asked of the game's trace, seeds 1 to 12, about 7,100
+  recorded with no surface there, most at the floor's height with a sideways push. The sides now end 1 unit under the
+  surface (`sidesOf`, `rim`). With that about 300, nearly all at one doorway where a blast pushes a piece hard into rock
+  that is there. The compare above (geomodphys "sample") asks 1.2 units beside a line that misses a side, no longer 0.3: the
+  gap is 1 unit, and no prop gets into it.
+- **The seeds**, 1 to 12, checks failed of 576: next 10, this branch before the rim 11; the doorway walk in VR 2 and 3 seeds
+  of 12 (with the rim 2), the flat walk 1 each. One seed's result changes from run to run on both sides. Most of the rest
+  was the light piece the hand misses (next 6 seeds of 12): the test took the heaviest, in the heap, and the hand met a
+  neighbour first. It now takes the heaviest with no other piece in the hand's way, if there is one; the checks are the same.
+  The final build, one run a seed: seed 1 48/0, 2 46/2, 5 47/1, 8 47/1 (2: the VR walk too).
+- **Still open in geomoddoors: the light piece is missed at some seeds.** `reach` sends the hand's point 4 units into the
+  drawn surface, but a grip is asked of the fist (`held::grabTouch`): with vr_debug_carry 3 it ended 3.9 to 5.3 cm short of a
+  2 kg piece at seed 1 and 7.2 cm at seed 2, nothing near it; at seed 5 the hand stayed 4 units above where it was sent,
+  and the next try took the same piece. Taking the piece with the most room instead was no better (45/3, 46/2, 46/2,
+  48/0), so it was left out. To do: aim `reach` by the fist's middle, not the hand's point.
+- **A remote player was thrown out of the game when a lamp was hit** without breaking ("Illegible server message 127"). This
+  is what mp_geomod's "client B gets no carve records" was: B had left. shootlights6 (1a3ec57563) made the lamp's surface
+  number a long in the message, and the server's filter (`knownMessage`, vr_server.cpp) still counted a short, so it sent B
+  a message cut in the wrong place. mp_geomod 12/5 before, 40/0 after.
+- **Lamps' lines of sight** (vr_shootlights_server.cpp, the loose shot and the blast) pass nothing now: `serverLine(a, b)`
+  passes the world, and SV_Move then skips all the world owns, so a lamp behind a carved wall's pieces or a shut door was
+  hit through them.
+- **The crates' and debris' planners keep the two-argument line:** they run at a map's start only, before any carve and not
+  on a saved game, the entities' boxes are obstacles of their own there, and `supplies`' line starts inside its crate.
+- **Still to change in the portals' code** (left to telecarve, who is editing it): vr_portals.cpp, the hand's line from its
+  root to the gate (`serverLine(root, on)`), and vr_portals_gates.cpp, the two lines of a force grab through a gate
+  (`serverLine(from, entry)`, `serverLine(exit, point)`), should pass `nullptr` as the third argument. As they are, carved
+  pieces and shut doors don't stop them: a hand or a grab goes through a gate behind rock.
+- **The crash at the quit with a crater under way:** the blasts waiting (`blastcarve`'s state, a file's static) were torn
+  down at exit, in no set order with the brushes' registry and the pool. `blastcarve::shutdown()` lets them go first in
+  VR_ServerShutdown. Twenty quits 1 to 20 frames after a blast: next 5 crashed (exits 0xC0000005 and 0xC0000374), this 0.

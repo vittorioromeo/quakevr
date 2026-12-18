@@ -3463,7 +3463,7 @@ QVR_TUNABLE(vr_embed_ragdoll_smooth_max_deg, "6") // degrees the smoothed blade 
 QVR_TUNABLE(vr_embed_arm_stretch, "1.3") // how far the arm may stretch to a hand held on a blade in a body (vr_body_arm_stretch elsewhere; eased back)
 QVR_TUNABLE(vr_embed_arm_stretch_ease, "0.2") // s it takes to come in and to go back to normal
 QVR_TUNABLE(vr_embed_arm_letgo, "1") // cm past that stretch the drawn hand may be off its arm before the hand lets go of the blade
-QVR_TUNABLE(vr_embed_followthrough_time, "1") // meleedisarm (vr_embed_keepblade 1): s after a blade sticks in which that let-go (the follow-through, the body staggering off) brings it out into the hand rather than leaving it in the body; 0 never
+QVR_TUNABLE(vr_embed_followthrough_time, "1.25") // meleedisarm (vr_embed_keepblade 1): s after a blade sticks in which that let-go (the follow-through, the body staggering off) brings it out into the hand rather than leaving it in the body; 0 never
 QVR_TUNABLE(vr_embed_handle_free, "1") // 1: a handle stuck in the body's model is turned out of it about the wound (checked 4 times a second), so a hand can take it
 QVR_TUNABLE(vr_embed_tether_far, "10") // cm further from a dead body's wound than the hand held it, for that body to count: dragging it
 QVR_TUNABLE(vr_drips_rate, "3") // water drops a second off a soaked thing out of its liquid (a monster's size; times the wetness on vr_drips_curve)

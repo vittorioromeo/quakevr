@@ -1,6 +1,7 @@
 // vr_visor.cpp -- see vr_visor.hpp.
 
 #include "vr_scene_fixture.hpp"
+#include "vr_api_core.h"
 #include "vr_visor.hpp"
 #include "vr_bullettime.hpp"
 #include "vr_hash.hpp"
@@ -203,7 +204,8 @@ using geom::smoothstep;
         return false;
     }
     const int c = r_viewleaf->contents;
-    return c == CONTENTS_WATER || c == CONTENTS_SLIME || c == CONTENTS_LAVA;
+    return (c == CONTENTS_WATER || c == CONTENTS_SLIME || c == CONTENTS_LAVA) &&
+           r_viewleaf->tele_liquid != QVR_LEAF_TELEPORTER; // (a teleporter's brush: water in the BSP)
 }
 
 // A hit's shake (vr_flat_visor_shake): its strength now, easing out over vr_flat_visor_shake_time seconds.

@@ -836,6 +836,13 @@ void updateSettings()
             b3Shape_SetFriction(p.shape, friction);
         }
     }
+    for (const World::BoxSides& b : world->sides)
+    {
+        if (B3_IS_NON_NULL(b.shape))
+        {
+            b3Shape_SetFriction(b.shape, friction);
+        }
+    }
     za::Array<b3ShapeId, 64> shapes{};
     for (Slot& s : world->slots)
     {

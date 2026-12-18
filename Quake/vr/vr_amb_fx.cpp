@@ -1,6 +1,7 @@
 // vr_amb_fx.cpp -- ambient embers, steam and drips (vr_amb_fx.hpp; docs/vr-port/archive/ROUND26.md, "ambfx").
 
 #include "vr_amb_fx.hpp"
+#include "vr_api_core.h"
 #include "vr_ambient.hpp"
 #include "vr_particles.hpp"
 #include "vr_particles_internal.hpp"
@@ -187,9 +188,10 @@ constexpr float LEVEL_DIST[4] = {0.f, 0.6f, 0.8f, 1.f};
 
 [[nodiscard]] int contentsAt(const glm::vec3& p)
 {
-    vec3_t         v{p.x, p.y, p.z};
-    const mleaf_t* leaf = Mod_PointInLeaf(v, cl.worldmodel);
-    return leaf ? leaf->contents : CONTENTS_SOLID;
+    qmodel_t* const world = cl.worldmodel;
+    vec3_t          v{p.x, p.y, p.z};
+    const mleaf_t*  leaf = Mod_PointInLeaf(v, world);
+    return leaf ? VR_LiquidContents(world, v, leaf->contents) : CONTENTS_SOLID; // (a teleporter: no liquid)
 }
 
 [[nodiscard]] bool insidePoly(const za::Vector<glm::vec3>& poly, const glm::vec3& n, const glm::vec3& p)

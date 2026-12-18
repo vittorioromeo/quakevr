@@ -158,8 +158,7 @@ constexpr float LEDGE_WATER_BELOW = 40.f; // units under the lip the water may s
     {
         return false;
     }
-    vec3_t v{p.x, p.y, p.z};
-    return worldtrace::isLiquid(Mod_PointInLeaf(v, cl.worldmodel)->contents);
+    return worldtrace::compiledLiquid(cl.worldmodel, p) != 0;
 }
 
 // The nearest ledge of the world's ledge map (units from `head`, within `range`) you can climb out of the water at: its

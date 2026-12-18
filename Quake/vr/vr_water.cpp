@@ -3646,8 +3646,7 @@ int                              bloodAdded = 0, bloodMerged = 0; // since the m
 
 [[nodiscard]] int liquidContents(const glm::vec3& p)
 {
-    vec3_t v{p.x, p.y, p.z};
-    return worldtrace::liquidKind(Mod_PointInLeaf(v, cl.worldmodel)->contents);
+    return worldtrace::compiledLiquid(cl.worldmodel, p);
 }
 
 // Halving between a wet `wet` and a dry `dry` point (one above the other): the surface.
