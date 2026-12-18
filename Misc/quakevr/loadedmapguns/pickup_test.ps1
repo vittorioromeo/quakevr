@@ -87,9 +87,9 @@ try {
         $x, $y, $z = $spots[$kind] -split ' '
         # (First he stands in it: walking into it leaves it. Then beside it, a hand on it.)
         $hand = if ($case.Count -gt 6 -and $case[6] -eq 'main') { 'off' } else { 'main' }
-        # (On the gun itself: as an object its box is the model's, 3.5 units to its top; a hand 4 over it misses. Closed at
-        # once: an open hand that stays there knocks it away.)
-        $reach = "vr_mock_hand_to $hand nearest $kind 0; wait1"
+        # (On the gun itself: as an object its box is the model's, 3.5 units to its top; a hand 4 over it misses. It
+        # waits over the gun and closes as it comes down: the mock's hand jumps, and an open one at 18 m/s knocks it away.)
+        $reach = "vr_mock_hand_to $hand nearest $kind 14; wait10; vr_mock_hand_to $hand nearest $kind 0"
         $script += "; echo PICKUP_BEGIN $i; reset vr_test_weaponinst_slot; reset vr_test_weaponinst; vr_reload_mode $reload; map e1m3; wait90; god; notarget; noclip; $setup give $($pool.Substring(0,1)) $before; wait5; setpos $x $y $([int]$z + 24); wait60; echo PICKUP_WALKED; setpos $([int]$x - 32) $y $([int]$z + 24) 0 0 0; wait20; $reach; +grab$hand; vr_mock_button $hand grip 1; wait20; vr_test_weaponinst 0; impulse 120; wait5; edict 1; wait3; echo PICKUP_END $i; vr_mock_button $hand grip 0; -grab$hand; wait5"
     }
     $script += "; toggleconsole; quit"
