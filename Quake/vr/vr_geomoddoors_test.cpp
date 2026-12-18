@@ -50,6 +50,7 @@
 #include "Zancle/Algorithm/StableSort.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "cvars/vr_cvars_mock.hpp"
 #include "tunables/vr_tunables_geomod.hpp"
 #include "vr_api_progs.h"
 #include "vr_blastcarve.hpp"
@@ -822,6 +823,77 @@ bool handGetsTo(edict_t* e, edict_t* pl)
     return true;
 }
 
+// reach: the mock hand's last way to the thing: so many frames for so many units, slowing down to nothing at its end.
+constexpr int   reachSteps = 24;
+constexpr float reachWay   = 8.f;
+
+// Where `player`'s hand (0 off, 1 main) goes for its fist to press on `e`, coming from `from` by way of `to` (the point
+// of the surface nearest `from`): the fist's middle goes along that line until a sphere of it is `press` units in, at
+// most `inset` units past the surface. The grip asks for the fist (held::grabTouch), and the hand's point is its front
+// top: the point sent to the surface left the fist short of it. Without a fist (not known) the hand's point, as the
+// grip does then. `back`: the way the fist came (a unit vector from the thing).
+[[nodiscard]] glm::vec3 handForFist(
+    edict_t*         e,
+    edict_t*         player,
+    int              hand,
+    const glm::vec3& from,
+    const glm::vec3& to,
+    float            inset,
+    glm::vec3&       back)
+{
+    constexpr float            press = 0.4f, step = 0.25f;
+    const float                away = glm::distance(from, to);
+    const glm::vec3            way  = away > 0.01f ? (to - from) / away : glm::vec3{0.f};
+    za::Vector<glm::vec4>      fist;
+    const progs::FieldOffsets& f = progs::fields();
+    held::fistInWorld(player, hand, glm::vec3{0.f}, progs::fieldVec(player, hand == 0 ? f.offhandrot : f.handrot), fist);
+    back = -way;
+    if (fist.empty() || away <= 0.01f)
+    {
+        return to + way * inset;
+    }
+    glm::vec3 middle{0.f};
+    for (const glm::vec4& s : fist)
+    {
+        middle += glm::vec3{s} / static_cast<float>(fist.size());
+    }
+    za::Vector<glm::vec4> at;
+    float                 past = -za::min(away, 12.f);
+    for (; past < inset; past += step)
+    {
+        at.clear();
+        for (const glm::vec4& s : fist)
+        {
+            at.pushBack(glm::vec4{to + way * past + glm::vec3{s} - middle, s.w});
+        }
+        held::FistContact c;
+        if (held::fistContact(e, at, 1.f, c) && c.gap <= -press)
+        {
+            break;
+        }
+    }
+    return to + way * past - middle;
+}
+
+// Where `player`'s hand (0 off, 1 main), already at `e`, goes to stay on it: a touched piece slides a little way off,
+// and a player's hand follows it as the grip closes. False: the fist is pressed into it as it is, or nowhere near.
+[[nodiscard]] bool handOnto(edict_t* e, edict_t* player, int hand, glm::vec3& at)
+{
+    constexpr float            press = 0.4f, near = 6.f;
+    const progs::FieldOffsets& f = progs::fields();
+    za::Vector<glm::vec4>      fist;
+    held::FistContact          c;
+    at = progs::fieldVec(player, hand == 0 ? f.offhandpos : f.handpos);
+    held::fistInWorld(player, hand, at, progs::fieldVec(player, hand == 0 ? f.offhandrot : f.handrot), fist);
+    if (fist.empty() || !held::fistContact(e, fist, near, c) || c.gap <= -press || c.gap > near ||
+        glm::distance(c.from, c.at) < 0.01f)
+    {
+        return false;
+    }
+    at += glm::normalize(c.at - c.from) * (c.gap + press);
+    return true;
+}
+
 // through: the monsters standing in the player's way, from where he sets out to past the doorway, made passable. The
 // walk asks whether the door's pieces let him by; at seed 3 one of e1m1's grunts stood before the doorway and
 // stopped him (seedfails).
@@ -1018,6 +1090,9 @@ void clearMonsters(const glm::vec3& lo, const glm::vec3& hi, int thin)
         // reach <main|off|both> [inset]: the mock hand(s) put on the faced thing as a player takes it, the right hand
         // on its right side and the left on its left (seen from the player), `inset` units inside its box. The script
         // then presses the grips: the hand's own touch takes it (VR_Carry_Handtouch), nothing handed over by the test.
+        // reach <main|off|both> <inset> on: the hand(s) there already stay on it (handOnto) as the grip closes; a hand
+        // that has it is left alone.
+        const bool        on    = Cmd_Argc() > 4 && !strcmp(Cmd_Argv(4), "on");
         const char* const which = Cmd_Argc() > 2 ? Cmd_Argv(2) : "main";
         const float       inset = Cmd_Argc() > 3 ? static_cast<float>(atof(Cmd_Argv(3))) : 2.f;
         const bool        there = held && !held->free;
@@ -1034,11 +1109,33 @@ void clearMonsters(const glm::vec3& lo, const glm::vec3& hi, int thin)
             const float apart = za::min(6.f,
                                         za::max(glm::abs(side.x) * (hi.x - lo.x) + glm::abs(side.y) * (hi.y - lo.y), 0.f) *
                                             0.25f);
+            struct Move
+            {
+                const char* hand;
+                glm::vec3   at, back;
+            };
+            za::Vector<Move> moves;
             // (commands inserted run in reverse order of insertion: each goes to the buffer's front)
             for (const char* hand : {"off", "main"})
             {
                 if (strcmp(which, "both") != 0 && strcmp(which, hand) != 0)
                 {
+                    continue;
+                }
+                if (on)
+                {
+                    const int  ofs2h = progs::fields().carry_2h;
+                    const bool has   = holderOf(held) == pl &&
+                                       (!strcmp(hand, "main") || (ofs2h >= 0 && progs::fieldFloat(held, ofs2h) != 0.f));
+                    glm::vec3  at{0.f};
+                    if (!has && handOnto(held, pl, !strcmp(hand, "main") ? 1 : 0, at))
+                    {
+                        Cbuf_InsertText(va("vr_mock_hand_to %s %f %f %f\n",
+                                           hand,
+                                           static_cast<double>(at.x),
+                                           static_cast<double>(at.y),
+                                           static_cast<double>(at.z)));
+                    }
                     continue;
                 }
                 // Each hand goes to the part of the thing nearest it as it is drawn (a hand's width to the right and
@@ -1051,8 +1148,8 @@ void clearMonsters(const glm::vec3& lo, const glm::vec3& hi, int thin)
                 glm::vec3       to   = mid;
                 (void)held::surfaceDistance(held, from, &to);
                 // (on along the way to that point: into a convex thing, as every crate and every piece of a door is)
-                const glm::vec3 at = to + (glm::distance(from, to) > 0.01f ? glm::normalize(to - from) : glm::vec3{0.f}) *
-                                              inset;
+                glm::vec3       back{0.f};
+                const glm::vec3 at = handForFist(held, pl, !strcmp(hand, "main") ? 1 : 0, from, to, inset, back);
                 // Capture the intended contact before the first physics step. The hand can
                 // legitimately touch two nearby fragments, or push one before gripping.
                 Con_Printf("geomoddoors: %s target %d at %.1f %.1f %.1f, reach %.1f %.1f %.1f, player z %.1f height %.1f speed %.1f\n",
@@ -1081,11 +1178,7 @@ void clearMonsters(const glm::vec3& lo, const glm::vec3& hi, int thin)
                            static_cast<double>(glm::distance(at, chest)));
                 if (pl == progs::placementPlayer(Cmd_LocalSeat()))
                 {
-                    Cbuf_InsertText(va("vr_mock_hand_to %s %f %f %f\n",
-                                       hand,
-                                       static_cast<double>(at.x),
-                                       static_cast<double>(at.y),
-                                       static_cast<double>(at.z)));
+                    moves.pushBack(Move{hand, at, back});
                 }
                 else
                 {
@@ -1096,6 +1189,28 @@ void clearMonsters(const glm::vec3& lo, const glm::vec3& hi, int thin)
                                static_cast<double>(at.x),
                                static_cast<double>(at.y),
                                static_cast<double>(at.z));
+                }
+            }
+            // (As a reaching hand arrives, at most 1.3 m/s and slowing down, both hands at once: put there in one frame
+            // it is a punch, and a 2 kg piece flew 41 units up before the grip closed -- seedfails; at one speed to the
+            // end it shoved the piece 3 to 11 units off. The last line is the first inserted. Only when the mock's hand
+            // goes by its place: from its last one a step a frame would overshoot.)
+            const int steps = vr_mock_hand_to_absolute.value != 0.f ? reachSteps : 0;
+            for (int k = 0; k <= steps && !moves.empty(); k++)
+            {
+                const float left = static_cast<float>(k) / static_cast<float>(reachSteps);
+                if (k > 0)
+                {
+                    Cbuf_InsertText("wait\n");
+                }
+                for (const Move& m : moves)
+                {
+                    const glm::vec3 p = m.at + m.back * (reachWay * left * left);
+                    Cbuf_InsertText(va("vr_mock_hand_to %s %f %f %f\n",
+                                       m.hand,
+                                       static_cast<double>(p.x),
+                                       static_cast<double>(p.y),
+                                       static_cast<double>(p.z)));
                 }
             }
         }
