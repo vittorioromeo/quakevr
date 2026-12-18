@@ -1,6 +1,7 @@
 // vr_text3d.cpp -- see vr_text3d.hpp. Layout from the old engine's R_DrawWorldText.
 
 #include "vr_text3d.hpp"
+#include "vr_shootlights.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "client_seat.h"
@@ -2477,6 +2478,7 @@ extern "C" void VR_DrawSceneOpaque()
     }
 
     decals::draw();
+    shootlights::draw(); // the shot-out lamps dark, the hit ones flickering (vr_shootlights_client.cpp)
     {
         QVR_TRACY_SCOPE(zoneShadows, "text3d shadows"); // (profiling builds, perf2)
         shadows::draw();

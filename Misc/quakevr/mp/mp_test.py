@@ -8172,6 +8172,46 @@ def geomodlights(s):
             "B before %.1f; host %.1f, B %.1f" % (model_before, ma, mb))
 
 
+def shootlights_seen(inst):
+    """`vr_shootlights_seen` on `inst` -> (its broken lamps, their sign)."""
+    since = inst.mark()
+    inst.cmd("vr_shootlights_seen")
+    _, line = inst.wait(r"shootlights_seen: \d+ broken, sign [0-9a-f]+", 20, since, "%s's broken lamps" % inst.name)
+    m = re.search(r"shootlights_seen: (\d+) broken, sign ([0-9a-f]+)", line or "")
+    return (int(m.group(1)), m.group(2)) if m else (-1, "")
+
+
+def shootlights(s):
+    """shootlights (2026-12-18, 'lamps of light textures shot out'): a listen host A on e1m1 breaks a tlight02 lamp
+    (vr_shootlights_test pose lamp: the server's damage); remote B sees the same lamp broken (the reliable break), and
+    a late joiner C, connecting after it, sees it broken too (the quiet list a joining client gets)."""
+    srv, a, b, ea, eb = join(s, listen=True)
+    a.cmd("god; notarget")
+    b.cmd("god; notarget")
+    before = shootlights_seen(b)
+    s.check("B sees no broken lamp before", before[0] == 0, "%s" % (before,))
+    a.cmd("vr_shootlights_test pose lamp")
+    sa = sb = (-1, "")
+    for _ in range(40):  # (a definite end: 40 reads)
+        sa, sb = shootlights_seen(a), shootlights_seen(b)
+        if sa[0] > 0 and sb == sa:
+            break
+        time.sleep(0.25)
+    s.note("broken lamps: host %s, B %s" % (sa, sb))
+    s.check("the host breaks a lamp", sa[0] > 0, "%s" % (sa,))
+    s.check("B sees the host's broken lamps (the same ones)", sa[0] > 0 and sb == sa, "host %s, B %s" % (sa, sb))
+    c = s.client("C").start()
+    c.cmd(s.connect_cmd(c))
+    c.wait(r"mp_event: .*joined map=e1m1", 120, what="C joined e1m1")
+    sc = (-1, "")
+    for _ in range(40):  # (a definite end: 40 reads)
+        sc = shootlights_seen(c)
+        if sc == sa:
+            break
+        time.sleep(0.25)
+    s.check("late joiner C sees the lamps broken before he came", sa[0] > 0 and sc == sa, "host %s, C %s" % (sa, sc))
+
+
 def sky_holes(inst):
     """`vr_light_fixtures` on `inst` -> (how many holes' lights, their sign: places, values and ends)."""
     since = inst.mark()
@@ -15035,6 +15075,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             drill(s)
         elif test == "mp_geomodlights":
             geomodlights(s)
+        elif test == "mp_shootlights":
+            shootlights(s)
         elif test == "mp_geomodskyhole":
             geomodskyhole(s)
         elif test == "mp_ropeanchor":
@@ -15186,6 +15228,7 @@ SUITE = [
     ("mp_geomodjoin", ()),
     ("mp_drill", ()),
     ("mp_geomodlights", ()),
+    ("mp_shootlights", ()),
     ("mp_geomodskyhole", ()),
     ("mp_ropeanchor", ()),
     ("mp_variantowned", ()),

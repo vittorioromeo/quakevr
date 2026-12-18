@@ -15,6 +15,7 @@
 #include "vr_mpdownload.hpp"
 #include "vr_mapcheck.hpp"
 #include "vr_geomod_net.hpp"
+#include "vr_shootlights.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_playercolour.hpp"
 #include "vr_playerscheme.hpp"
@@ -939,6 +940,9 @@ void parseParticle2()
             break; // (the greens)
         case Preset::WallDust:
             break; // (walljump::dustMessage's, above: its own fallback)
+        case Preset::GlassShards:
+            puff(15, count);
+            break; // (the whites)
         default:
             puff(73, count);
             break;
@@ -1801,6 +1805,9 @@ extern "C" int VR_ParseServerMessage(int cmd)
             (void)MSG_ReadShort();
             (void)MSG_ReadShort();
             break; // (mpjitter) a datagram read in order: all of it (VR_StaleEventSpan's)
+        case QVR_SVC_SHOOTLIGHT:
+            shootlights::parse();
+            break; // a lamp of a light texture hit or broken (vr_shootlights_client.cpp)
         default:
             Host_Error("svc_quakevr: unknown command %d", subcmd);
     }

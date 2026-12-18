@@ -66,9 +66,12 @@ constexpr const char* fileHead =
     "// Written by the Texture Tweaks window (vr_texstudio) and vr_geomod_tex; read at each map's load (and\n"
     "// vr_geomod_tex_reload). One line a texture (its animation's +0/-0 prefix left out), only what is set:\n"
     "//   <texture> [material <unknown|metal|stone|brick|rock|wood|dirt>] [size <x>] [resist <x>] [debris <x>] [weight <x>]\n"
+    "//             [lightshoot <0|1>] [lighthealth <x>]\n"
     "// material: what it breaks as instead of what its name reads as (its crater's size, its inside, a door's weight);\n"
     "// size: its craters' radius, times; resist: the damage a crater takes, times (a weak blast may carve nothing);\n"
-    "// debris: its craters' rubble, times; weight: a blown-off door of it, times. Each on top of its material's.\n";
+    "// debris: its craters' rubble, times; weight: a blown-off door of it, times. Each on top of its material's.\n"
+    "// lightshoot: whether its lamps (its glowing parts) are shot out (none: a glowing texture, not animated, is);\n"
+    "// lighthealth: their health, times (shootlights, vr_shootlights.hpp).\n";
 
 [[nodiscard]] const char* baseName(const char* texture)
 {
@@ -97,7 +100,8 @@ constexpr const char* fileHead =
 
 [[nodiscard]] bool isDefault(const Marks& m)
 {
-    return m.material < 0 && near1(m.size) && near1(m.resist) && near1(m.debris) && near1(m.weight);
+    return m.material < 0 && near1(m.size) && near1(m.resist) && near1(m.debris) && near1(m.weight) &&
+           m.lightShoot < 0 && near1(m.lightHealth);
 }
 
 // Two decimals, as written (the kept marks read back the same).
@@ -109,11 +113,13 @@ constexpr const char* fileHead =
 [[nodiscard]] Marks clamped(const Marks& m)
 {
     Marks o;
-    o.material = m.material >= 0 && m.material < static_cast<int>(blastcarve::Material::Count) ? m.material : -1;
-    o.size     = hundredths(m.size, 0.f, 4.f);
-    o.resist   = hundredths(m.resist, 0.05f, 20.f);
-    o.debris   = hundredths(m.debris, 0.f, 8.f);
-    o.weight   = hundredths(m.weight, 0.05f, 20.f);
+    o.material    = m.material >= 0 && m.material < static_cast<int>(blastcarve::Material::Count) ? m.material : -1;
+    o.size        = hundredths(m.size, 0.f, 4.f);
+    o.resist      = hundredths(m.resist, 0.05f, 20.f);
+    o.debris      = hundredths(m.debris, 0.f, 8.f);
+    o.weight      = hundredths(m.weight, 0.05f, 20.f);
+    o.lightShoot  = m.lightShoot < 0 ? -1 : (m.lightShoot ? 1 : 0);
+    o.lightHealth = hundredths(m.lightHealth, 0.05f, 20.f);
     return o;
 }
 
@@ -158,6 +164,14 @@ constexpr const char* fileHead =
     else if (!q_strcasecmp(key, "weight"))
     {
         m.weight = v;
+    }
+    else if (!q_strcasecmp(key, "lightshoot"))
+    {
+        m.lightShoot = q_strcasecmp(value, "auto") ? (v != 0.f ? 1 : 0) : -1;
+    }
+    else if (!q_strcasecmp(key, "lighthealth"))
+    {
+        m.lightHealth = v;
     }
     else
     {
@@ -209,6 +223,11 @@ bool save()
         add("resist", e.marks.resist);
         add("debris", e.marks.debris);
         add("weight", e.marks.weight);
+        if (e.marks.lightShoot >= 0)
+        {
+            k += q_snprintf(line + k, sizeof(line) - static_cast<za::SizeT>(k), " lightshoot %d", e.marks.lightShoot);
+        }
+        add("lighthealth", e.marks.lightHealth);
         out += line;
         out += "\n";
     }
