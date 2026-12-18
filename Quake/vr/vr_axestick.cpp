@@ -2432,9 +2432,11 @@ int stickHeld(edict_t* ent, edict_t* host, const glm::vec3& at, const glm::vec3&
     // lying body, which slid off before it (the tries after: 4.4, 6.2, 9.8 units). Its edge must still lead and not
     // come side on (below).
     constexpr float stabTouchMore = 6.f; // cm past vr_embed_touch
-    constexpr float edgeTouch     = 3.f; // units (QC VR_MELEE_RADIUS)
-    const bool      stab          = carried || blade->how == howPoint;
-    const float     stabTouch = (za::max(0.f, vr_embed_touch.value) + stabTouchMore) * 0.01f * units::metresToUnits();
+    // A ragdoll from further: the held weapon's own body pushes it ahead, at the hand's speed, for a frame or two before
+    // the blow lands (measured: the edge 3.3 to 4.0 units short at the first try, where the others were 2.4 or in it).
+    const float edgeTouch = box3d::isRagdoll(hostNum) ? 4.5f : 3.f; // units (3: QC VR_MELEE_RADIUS)
+    const bool  stab      = carried || blade->how == howPoint;
+    const float stabTouch = (za::max(0.f, vr_embed_touch.value) + stabTouchMore) * 0.01f * units::metresToUnits();
     if (!met && (carried || hand >= 0) && !prop && hit.tri >= 0 && away <= (stab ? stabTouch : edgeTouch))
     {
         met = true;
