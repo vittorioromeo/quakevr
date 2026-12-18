@@ -28,6 +28,11 @@ ROWS = ("lamp_verdicts_1218.txt", "lamp_verdicts_1218_same.txt", "lamp_verdicts_
 MASKS = ("lamp_verdicts_1218_masks.txt", "lamp_verdicts_rest_1218_masks.txt")
 TAKE = {"button_0": "wrong", "light_sf24": "light", "r_cruxluminis": "light"}  # (his words, the coordinator's brief)
 
+# his decision over his own rows (2026-12-18, after the review): "No button should break". Pictures of a button or a
+# switch you press: no lamps on any brush. (A light's own texture that a map also puts on a func_button keeps its
+# verdict: the engine never breaks a button's faces, vr_shootlights_server.cpp's isButton, shootlights6_test.sh.)
+NO_BUTTON_BREAKS = {"_switch_1": "wrong", "newspd_but1": "wrong", "speedbz_but1": "wrong"}
+
 
 def bsp_faces(b):
     """The names (lower) of the textures the map's faces carry."""
@@ -74,7 +79,7 @@ def local_maps():
 def main(agent, dry, games):
     t = qvrtest.Tally("lamp_verdicts_test")
     rows = [r for name in ROWS for r in verdicts.read_rows(HERE + "/" + name)]
-    marks, liquids, noted, refused = verdicts.decide(rows, TAKE)
+    marks, liquids, noted, refused = verdicts.decide(rows, {**TAKE, **NO_BUTTON_BREAKS})
     t.check(not refused and not noted, "every row decided %s" % (refused + noted))
     shipped = {}
     for line in open(verdicts.MARKS, encoding="utf-8"):

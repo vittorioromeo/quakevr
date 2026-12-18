@@ -18,6 +18,7 @@
 #include "console.h"
 #include "progs.h"
 #include "server.h"
+#include "host.h"
 #include "gl_model.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Algorithm/AnyOf.hpp"
@@ -68,8 +69,29 @@ struct Server
     za::Vector<Pending> pending;
     za::Vector<Slot>    slots;
     za::U32             epoch{0}; // (mended: each client told to forget them)
+    // shootlights6: the brush models no shot meets (vr_shootlights_internal.hpp, "Loose lamps"), found once a host frame
+    struct Loose
+    {
+        int   sub{0};
+        Place place;
+    };
+    za::Vector<Loose> loose;
+    int               looseFrame{-1};
 };
 seat::SharedWorld<Server, seat::Replication::Authoritative> serverState{"shootlights"};
+
+// shootlights6: the brush models this server's map made static (PF_makestatic: their edicts are freed, the clients draw
+// them), where each is. Kept through a saved game's load (its map is spawned first), as vr_geomod.cpp's.
+struct Statics
+{
+    za::Vector<Server::Loose> models;
+};
+seat::SharedWorld<Statics, seat::Replication::Authoritative> staticsState{"shootlights statics"};
+
+[[nodiscard]] za::Vector<Server::Loose>& statics()
+{
+    return staticsState.get().models;
+}
 
 // A saved game's broken lamps, read before its load, made after it.
 struct Loaded
@@ -138,8 +160,16 @@ void breakLamp(int i);
     return vr_shootlights.value != 0.f;
 }
 
-// Brush model `sub`'s entity's place now (not found: none of the map's entities holds it).
-[[nodiscard]] Place subPlace(int sub)
+// "No button should break" (shootlights6): a button's or a switch's own faces are never lamps, whatever their texture's
+// mark (the same texture on a wall keeps its mark). func_button, func_axe_button, func_elvtr_button, ...
+[[nodiscard]] bool isButton(const edict_t* ent)
+{
+    return ent && !ent->free && strstr(PR_GetString(ent->v.classname), "button") != nullptr;
+}
+
+// Brush model `sub`'s entity's place now (not found: none of the map's entities holds it, nor was it made static) and
+// its entity (`owner`; null: static).
+[[nodiscard]] Place subPlace(int sub, const edict_t** owner = nullptr)
 {
     Place found;
     progs::forEachEdict(1,
@@ -149,8 +179,19 @@ void breakLamp(int i);
         if (!found.found && m && m->name[0] == '*' && atoi(m->name + 1) == sub)
         {
             found = placeOf(ed->v.origin, ed->v.angles);
+            if (owner)
+            {
+                *owner = ed;
+            }
         }
     });
+    for (za::SizeT i = 0; i < statics().size() && !found.found; i++)
+    {
+        if (statics()[i].sub == sub)
+        {
+            found = statics()[i].place;
+        }
+    }
     return found;
 }
 
@@ -186,10 +227,91 @@ void breakLamp(int i);
     return true;
 }
 
+// Whether a hit on lamp `i` counts: whole, its texture's lamps breakable.
+[[nodiscard]] bool takesHits(int i)
+{
+    const Lamp& l = srv().world.lamps[static_cast<za::SizeT>(i)];
+    return !srv().broken[static_cast<za::SizeT>(i)] &&
+           markedShootable(srv().world.textures[static_cast<za::SizeT>(l.texture)]);
+}
+
+// The brush models no shot meets, now: the map's static ones and the entities of no substance (SOLID_NOT).
+[[nodiscard]] const za::Vector<Server::Loose>& looseSubs()
+{
+    Server& s = srv();
+    if (s.looseFrame == host_framecount || !s.world.hasSubLamps)
+    {
+        return s.loose;
+    }
+    s.looseFrame = host_framecount;
+    s.loose      = statics();
+    progs::forEachEdict(1,
+                        [&](edict_t* ed)
+    {
+        if (static_cast<int>(ed->v.solid) == SOLID_NOT && ed->alpha != ENTALPHA_ZERO && subOf(ed) > 0 && !isButton(ed))
+        {
+            s.loose.pushBack(Server::Loose{subOf(ed), placeOf(ed->v.origin, ed->v.angles)});
+        }
+    });
+    return s.loose;
+}
+
+// The first whole loose lamp the line a -> b goes through, with nothing between it and b; -1 none.
+[[nodiscard]] int looseHit(const glm::dvec3& a, const glm::dvec3& b, glm::dvec3& hit, glm::dvec3& normal)
+{
+    int        found = -1;
+    double     best  = 2.0;
+    const auto look  = [&](int sub, const Place& p)
+    {
+        const glm::dmat3 back = glm::transpose(p.turn);
+        glm::dvec3       h{0.0};
+        double           t = 2.0;
+        const int i = looseAlong(srv().world, *svWorld(), sub, back * (a - p.origin), back * (b - p.origin), &takesHits, t, h);
+        if (i >= 0 && t < best && (sub > 0 || uncarved(h)))
+        {
+            best   = t;
+            found  = i;
+            hit    = p.turn * h + p.origin;
+            normal = p.turn * srv().world.lamps[static_cast<za::SizeT>(i)].normal;
+        }
+    };
+    look(0, Place{});
+    for (const Server::Loose& l : looseSubs())
+    {
+        look(l.sub, l.place);
+    }
+    if (found >= 0)
+    {
+        const trace_t tr = worldtrace::serverLine(glm::vec3{hit + normal * 0.5}, glm::vec3{b});
+        if (tr.startsolid || tr.fraction < 0.99f)
+        {
+            return -1;
+        }
+    }
+    return found;
+}
+
+// How far back from `at` (the hit) against `d` the shot came, as far as its line is looked through for loose lamps: from
+// a player's or a monster's own shot, all the way to them; else (a nail, a thrown thing) vr_shootlights_loose units.
+[[nodiscard]] double cameFrom(const glm::vec3& at, const glm::vec3& d)
+{
+    const double   near = za::max(static_cast<double>(vr_shootlights_loose.value), 0.0);
+    const edict_t* self = PROG_TO_EDICT(pr_global_struct->self);
+    if (near <= 0.0 || NUM_FOR_EDICT(const_cast<edict_t*>(self)) == 0 || self->free ||
+        !(static_cast<int>(self->v.flags) & (FL_CLIENT | FL_MONSTER)))
+    {
+        return near;
+    }
+    const glm::vec3 to    = at - glm::vec3{self->v.origin[0], self->v.origin[1], self->v.origin[2]};
+    const float     along = glm::dot(to, d);
+    // (a hand's or a gun's line passes beside their middle: by an arm's length and the eyes' height at most)
+    return along > 0.f && glm::length(to - d * along) < 96.f ? static_cast<double>(along) : near;
+}
+
 void hitAlong(const glm::dvec3& a, const glm::dvec3& b, float damage, const edict_t* ent)
 {
     const int sub = subOf(ent);
-    if (!enabled() || damage <= 0.f || sub < 0 || !ensureServer())
+    if (!enabled() || damage <= 0.f || sub < 0 || isButton(ent) || !ensureServer())
     {
         return;
     }
@@ -225,9 +347,33 @@ void hitAlong(const glm::dvec3& a, const glm::dvec3& b, float damage, const edic
     srv().pending.pushBack(Pending{i, damage, glm::vec3{hit}, glm::vec3{turn * l.normal}});
 }
 
+// A hit at `at` along `d` (unit): the loose lamps it came through from `back` units before it, the nearest to where it
+// came from; else the lamp at its end (`ahead`: how far on it is looked for).
+void hitAt(const glm::vec3& at, const glm::vec3& d, double back, float ahead, float damage, const edict_t* ent)
+{
+    if (!enabled() || damage <= 0.f || !ensureServer())
+    {
+        return;
+    }
+    glm::dvec3       hit{0.0}, normal{0.0};
+    const glm::dvec3 end{at - d * 0.25f}; // (short of the wall it met)
+    const int        i = back > 0.0 ? looseHit(glm::dvec3{at} - glm::dvec3{d} * back, end, hit, normal) : -1;
+    if (i >= 0)
+    {
+        srv().pending.pushBack(Pending{i, damage, glm::vec3{hit}, glm::vec3{normal}});
+        return;
+    }
+    hitAlong(glm::dvec3{at - d * 4.f}, glm::dvec3{at + d * ahead}, damage, ent);
+}
+
+[[nodiscard]] glm::vec3 unit(const glm::vec3& dir)
+{
+    return glm::dot(dir, dir) > 1e-6f ? glm::normalize(dir) : glm::vec3{0.f, 0.f, -1.f};
+}
+
 void writeKey(sizebuf_t* sb, const Lamp& l)
 {
-    MSG_WriteShort(sb, l.surface);
+    MSG_WriteLong(sb, l.surface); // (shootlights6: the rerelease's maps have more than 65535 surfaces)
     MSG_WriteByte(sb, l.region);
     MSG_WriteShort(sb, l.ti);
     MSG_WriteShort(sb, l.tj);
@@ -247,14 +393,14 @@ void breakLamp(int i)
 
 void bullet(const glm::vec3& at, const glm::vec3& dir, float damage, const edict_s* ent)
 {
-    const glm::vec3 d = glm::dot(dir, dir) > 1e-6f ? glm::normalize(dir) : glm::vec3{0.f, 0.f, -1.f};
-    hitAlong(glm::dvec3{at - d * 4.f}, glm::dvec3{at + d * 4.f}, damage, ent);
+    const glm::vec3 d = unit(dir);
+    hitAt(at, d, cameFrom(at, d), 4.f, damage, ent);
 }
 
 void projectile(const glm::vec3& at, const glm::vec3& dir, float damage, const edict_s* ent)
 {
-    const glm::vec3 d = glm::dot(dir, dir) > 1e-6f ? glm::normalize(dir) : glm::vec3{0.f, 0.f, -1.f};
-    hitAlong(glm::dvec3{at - d * 4.f}, glm::dvec3{at + d * 16.f}, damage, ent);
+    const glm::vec3 d = unit(dir);
+    hitAt(at, d, cameFrom(at, d), 16.f, damage, ent);
 }
 
 void splash(const glm::vec3& origin, float damage, float radius)
@@ -269,8 +415,8 @@ void splash(const glm::vec3& origin, float damage, float radius)
     // the edge of a rocket's 160 units, twice a lamp's health: one rocket broke every lamp in sight in a room.
     const double       reach    = static_cast<double>(radius) * static_cast<double>(vr_shootlights_blast_reach.value);
     const za::SizeT    subCount = static_cast<za::SizeT>(za::max(srv().world.numSubmodels, 1));
-    za::Vector<Place>  places(subCount); // (the brush models' places, asked once each)
-    za::Vector<za::U8> asked(subCount, 0);
+    za::Vector<Place>  places(subCount);                        // (the brush models' places, asked once each)
+    za::Vector<za::U8> asked(subCount, 0), passes(subCount, 0); // (passes: no shot meets it)
     for (za::SizeT i = 0; i < srv().world.lamps.size(); i++)
     {
         const Lamp& l  = srv().world.lamps[i];
@@ -280,7 +426,13 @@ void splash(const glm::vec3& origin, float damage, float radius)
             if (!asked[static_cast<za::SizeT>(l.sub)])
             {
                 asked[static_cast<za::SizeT>(l.sub)]  = 1;
-                places[static_cast<za::SizeT>(l.sub)] = subPlace(l.sub);
+                const edict_t* owner                  = nullptr;
+                places[static_cast<za::SizeT>(l.sub)] = subPlace(l.sub, &owner);
+                passes[static_cast<za::SizeT>(l.sub)] = !owner || static_cast<int>(owner->v.solid) == SOLID_NOT;
+                if (isButton(owner))
+                {
+                    places[static_cast<za::SizeT>(l.sub)].found = false;
+                }
             }
             const Place& p = places[static_cast<za::SizeT>(l.sub)];
             if (!p.found)
@@ -301,12 +453,17 @@ void splash(const glm::vec3& origin, float damage, float radius)
         // (all of it at the lamp, none at `reach`, from the lamp's nearest point: a long band by its end too; the blast
         // on its lit side, its line there clear)
         const double points = static_cast<double>(damage) * (1.0 - away / reach) * share;
-        if (points <= 0.0 || glm::dot(o - centre, normal) <= 0.0 ||
+        // (shootlights6: a loose lamp from behind too: the blast went off on the beam it hangs under)
+        const bool   loose = l.sub > 0 && static_cast<za::SizeT>(l.sub) < passes.size()
+                                 ? passes[static_cast<za::SizeT>(l.sub)] != 0
+                                 : l.loose;
+        const double front = glm::dot(o - centre, normal);
+        if (points <= 0.0 || (front <= 0.0 && !loose) ||
             !markedShootable(srv().world.textures[static_cast<za::SizeT>(l.texture)]) || (l.sub == 0 && !uncarved(centre)))
         {
             continue;
         }
-        const trace_t tr = worldtrace::serverLine(origin, glm::vec3{centre + normal * 1.0});
+        const trace_t tr = worldtrace::serverLine(origin, glm::vec3{centre + normal * (front > 0.0 ? 1.0 : -1.0)});
         if (tr.fraction < 0.99f || tr.startsolid)
         {
             continue;
@@ -318,9 +475,11 @@ void splash(const glm::vec3& origin, float damage, float radius)
 
 void strike(const glm::vec3& at, const glm::vec3& dir, float damage, const edict_s* ent, float radius)
 {
-    bullet(at, dir, damage, ent);
+    const double near = za::max(static_cast<double>(vr_shootlights_loose.value), 0.0);
+    hitAt(at, unit(dir), near, 4.f, damage, ent);
     const int sub = subOf(ent);
-    if (!enabled() || damage <= 0.f || sub < 0 || radius <= 0.f || !ensureServer() || srv().world.lamps.empty())
+    if (!enabled() || damage <= 0.f || sub < 0 || radius <= 0.f || isButton(ent) || !ensureServer() ||
+        srv().world.lamps.empty())
     {
         return;
     }
@@ -334,9 +493,16 @@ void strike(const glm::vec3& at, const glm::vec3& dir, float damage, const edict
     for (za::SizeT i = 0; i < srv().world.lamps.size(); i++)
     {
         const Lamp& l = srv().world.lamps[i];
-        if (l.sub != sub || srv().broken[i] || glm::dot(l.normal, dd) > -0.5 ||
-            za::abs(glm::dot(o - l.centre, l.normal)) > 4.0 || glm::length(glm::clamp(o, l.lo, l.hi) - o) > reach ||
-            !markedShootable(srv().world.textures[static_cast<za::SizeT>(l.texture)]) || (sub == 0 && !uncarved(l.centre)))
+        if (l.sub != sub || glm::dot(l.normal, dd) > -0.5)
+        {
+            continue;
+        }
+        // (shootlights6: a loose lamp, where the blow went through its face on the way to what it met)
+        const double     off  = glm::dot(o - l.centre, l.normal);
+        const double     gone = l.loose && off < -4.0 ? off / glm::dot(l.normal, dd) : 0.0;
+        const glm::dvec3 on   = o - dd * gone;
+        if ((gone > 0.0 ? gone > near : za::abs(off) > 4.0) || glm::length(glm::clamp(on, l.lo, l.hi) - on) > reach ||
+            !takesHits(static_cast<int>(i)) || (sub == 0 && !uncarved(l.centre)))
         {
             continue;
         }
@@ -444,7 +610,7 @@ void serverFrame()
             MSG_WriteByte(&c->message, protocol::QVR_SVC_SHOOTLIGHT);
             MSG_WriteByte(&c->message, msgClear);
         }
-        while (s.sent < static_cast<int>(srv().order.size()) && c->message.cursize + 16 < c->message.maxsize - 64)
+        while (s.sent < static_cast<int>(srv().order.size()) && c->message.cursize + 18 < c->message.maxsize - 64)
         {
             const Lamp& l = srv().world.lamps[static_cast<za::SizeT>(srv().order[static_cast<za::SizeT>(s.sent)])];
             MSG_WriteByte(&c->message, protocol::svc_quakevr);
@@ -492,7 +658,17 @@ void restoreAfterLoad()
     for (const Loaded& k : loaded)
     {
         const int i = srv().world.find(k.surface, k.region, k.ti, k.tj);
-        if (i >= 0)
+        if (i < 0)
+        {
+            continue;
+        }
+        const edict_t* owner = nullptr;
+        const int      sub   = srv().world.lamps[static_cast<za::SizeT>(i)].sub;
+        if (sub > 0)
+        {
+            (void)subPlace(sub, &owner);
+        }
+        if (!isButton(owner)) // (a button broken in an older save: whole again)
         {
             breakLamp(i);
         }
@@ -546,7 +722,8 @@ bool serverBroken(int i)
 namespace
 {
 
-// vr_shootlights_lamps aim: what the player's head and main hand point at (2048 units): the entity, the surface's texture,
+// vr_shootlights_lamps aim [x y z pitch yaw]: what the player's head and main hand point at, or that view (2048 units;
+// shootlights6: a save's own view): the entity, the surface's texture,
 // its lamps, the lamp there and whether a shot breaks it (shootlights2: his saves' lamps that would not break).
 void aim()
 {
@@ -612,10 +789,19 @@ void aim()
                    (lo.z + hi.z) * 0.5,
                    lamps);
     }
-    for (int k = 0; k < 2; k++)
+    const bool given = Cmd_Argc() >= 7;
+    for (int k = 0; k < (given ? 1 : 2); k++)
     {
         glm::vec3 from{player->v.origin[0], player->v.origin[1], player->v.origin[2] + player->v.view_ofs[2]};
         vec3_t    ang{player->v.v_angle[0], player->v.v_angle[1], player->v.v_angle[2]};
+        if (given)
+        {
+            const auto arg = [](int i) { return static_cast<float>(atof(Cmd_Argv(i))); };
+            from           = glm::vec3{arg(2), arg(3), arg(4)};
+            ang[0]         = arg(5);
+            ang[1]         = arg(6);
+            ang[2]         = 0.f;
+        }
         if (k == 1)
         {
             if (f.handpos < 0 || f.handrot < 0)
@@ -635,7 +821,27 @@ void aim()
         const glm::vec3 end{tr.endpos[0], tr.endpos[1], tr.endpos[2]};
         const edict_t*  hitEnt = tr.ent ? tr.ent : EDICT_NUM(0);
         const int       sub    = subOf(hitEnt);
-        const glm::vec3 d      = glm::normalize(to - from);
+        glm::dvec3      through{0.0}, facing{0.0};
+        const int loose = looseHit(glm::dvec3{from}, glm::dvec3{end - glm::normalize(to - from) * 0.25f}, through, facing);
+        if (loose >= 0)
+        {
+            const Lamp&     l  = srv().world.lamps[static_cast<za::SizeT>(loose)];
+            const TexLamps& tl = srv().world.textures[static_cast<za::SizeT>(l.texture)];
+            Con_Printf("vr_shootlights_lamps aim %s: through loose lamp %d (surface %d \"%s\", model %d) at %.0f %.0f %.0f\n",
+                       k ? "hand" : "head",
+                       loose,
+                       l.surface,
+                       tl.tex ? tl.tex->name : "-",
+                       l.sub,
+                       through.x,
+                       through.y,
+                       through.z);
+        }
+        if (isButton(hitEnt))
+        {
+            Con_Printf("vr_shootlights_lamps aim %s: a button: never broken\n", k ? "hand" : "head");
+        }
+        const glm::vec3 d = glm::normalize(to - from);
         glm::dvec3      a{end - d * 4.f}, b{end + d * 4.f}, hit{0.0};
         if (sub > 0)
         {
@@ -671,6 +877,32 @@ void aim()
             lamp,
             tl && markedShootable(*tl) ? "" : " (not shootable)",
             lamp >= 0 && srv().broken[static_cast<za::SizeT>(lamp)] ? " broken" : "");
+        // (what else the line passes: an entity no shot meets -- a light's model, a wall of no substance)
+        progs::forEachEdict(1,
+                            [&](edict_t* ed)
+        {
+            const qmodel_t* m = modelAt(static_cast<int>(ed->v.modelindex));
+            if (!m || ed == player)
+            {
+                return;
+            }
+            const glm::vec3 lo{ed->v.absmin[0], ed->v.absmin[1], ed->v.absmin[2]};
+            const glm::vec3 hi{ed->v.absmax[0], ed->v.absmax[1], ed->v.absmax[2]};
+            for (float at = 0.f; at < glm::length(end - from) + 8.f; at += 1.f)
+            {
+                const glm::vec3 p = from + d * at;
+                if (glm::all(glm::greaterThan(p, lo)) && glm::all(glm::lessThan(p, hi)))
+                {
+                    Con_Printf("vr_shootlights_lamps aim: passes entity %d (%s, %s, solid %d) at %.0f\n",
+                               NUM_FOR_EDICT(ed),
+                               PR_GetString(ed->v.classname),
+                               m->name,
+                               static_cast<int>(ed->v.solid),
+                               static_cast<double>(at));
+                    break;
+                }
+            }
+        });
     }
 }
 
@@ -752,8 +984,22 @@ extern "C" void VR_ShootlightsImpact(edict_t* e1, edict_t* e2)
     {
         return;
     }
-    qvr::shootlights::projectile(glm::vec3{e1->v.origin[0], e1->v.origin[1], e1->v.origin[2]},
-                                 v,
-                                 static_cast<float>(qvr::vr_shootlights_missile.value),
-                                 e2);
+    using namespace qvr::shootlights;
+    hitAt(glm::vec3{e1->v.origin[0], e1->v.origin[1], e1->v.origin[2]}, // (no one's shot: `self` is not the missile's)
+          unit(v),
+          static_cast<double>(qvr::vr_shootlights_loose.value),
+          16.f,
+          static_cast<float>(qvr::vr_shootlights_missile.value),
+          e2);
+}
+
+// PF_makestatic, before the edict is freed (vr_api_progs.h): a brush model the clients draw and no shot meets.
+extern "C" void VR_ShootlightsNoteStatic(const edict_t* ent)
+{
+    using namespace qvr::shootlights;
+    const int sub = subOf(ent);
+    if (sub > 0 && !isButton(ent))
+    {
+        statics().pushBack(Server::Loose{sub, placeOf(ent->v.origin, ent->v.angles)});
+    }
 }

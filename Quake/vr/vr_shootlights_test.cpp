@@ -53,8 +53,10 @@
 #include "vr_lightfixtures.hpp"
 #include "vr_diskcache.hpp"
 #include "vr_files.hpp"
+#include "vr_geom.hpp"
 #include "vr_hands.hpp"
 #include "vr_progs.hpp"
+#include "vr_shared_world.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace_server.hpp"
 #include "vr_worldrelight.hpp"
@@ -1066,7 +1068,7 @@ void extraPillar2()
                       counts().drawn > extra.was.drawn,
                   name2,
                   "the pillar's lamp still broken, drawn dark as it moved");
-    nextExtra("x_shotgun0");
+    nextExtra("x_gone", 1);
 }
 
 void extraShotgun0()
@@ -1172,7 +1174,16 @@ void aimAt(const glm::vec3& from, float pitch, float yaw)
                NUM_FOR_EDICT(hit),
                PR_GetString(hit->v.classname));
     t.check(tr.fraction < 1.f, "shootlights_aim", "the aim meets something");
-    bullet(end, d, 100.f, hit);
+    if (player) // (shootlights6: his own shot, from there: the loose lamps on its way)
+    {
+        const int       self = pr_global_struct->self;
+        const glm::vec3 was{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
+        geom::store(from, player->v.origin);
+        pr_global_struct->self = EDICT_TO_PROG(player);
+        bullet(end, d, 100.f, hit);
+        geom::store(was, player->v.origin);
+        pr_global_struct->self = self;
+    }
     Cbuf_InsertText("wait\nwait\nvr_shootlights_test aimed\n");
 }
 
@@ -1893,6 +1904,324 @@ void blastDone()
     t.verdict("shootlights_blast");
 }
 
+// ---- shootlights6 --------------------------------------------------------------------------------------------------
+// vr_shootlights_test s6_loose: lamps with nothing solid behind them (a fixture's shell, a static brush model's), one by a
+// player's shot from afar, one by nails, one by a blow, one by a blast on the wall behind it. "shootlights6_loose: ...".
+// vr_shootlights_test s6_button: every lamp on a button shot, struck and blasted: all whole. "shootlights6_button: ...".
+// vr_shootlights_test s6_many: a lamp of a surface past 65535 broken on the client too. "shootlights6_many: ...".
+// vr_shootlights_test s6_blade: an axe thrown blade first into a lamp: stuck, the lamp broken. "shootlights6_blade: ...".
+
+struct Six
+{
+    testkit::Tally  t;
+    za::Vector<int> lamps;
+    int             tries{0}, throws{0}, stuck{0};
+};
+seat::SharedWorld<Six, seat::Replication::Authoritative> sixState{"shootlights6 test"};
+[[nodiscard]] Six&                                       six()
+{
+    return sixState.get();
+}
+
+constexpr const char* ways[] = {"a shot from afar", "nails", "a blow", "a blast behind it"};
+
+[[nodiscard]] bool marked(int i)
+{
+    const World* w = serverWorld();
+    return w && markedShootable(w->textures[static_cast<za::SizeT>(w->lamps[static_cast<za::SizeT>(i)].texture)]);
+}
+
+void sixLoose()
+{
+    six()                  = Six{};
+    edict_t*        player = progs::placementPlayer(Cmd_LocalSeat());
+    const World*    w      = serverWorld();
+    za::Vector<int> used; // (their clusters: a way each its own light)
+    int             count = 0;
+    for (int i = 0; w && player && i < serverLamps(); i++)
+    {
+        LampView v;
+        if (!serverLamp(i, v) || !(v.sub > 0 ? entityOfSub(v.sub) == 0 : w->lamps[static_cast<za::SizeT>(i)].loose) ||
+            !marked(i))
+        {
+            continue;
+        }
+        count++;
+        const za::SizeT way = six().lamps.size();
+        if (way >= 4 || serverBroken(i) || za::anyOf(used.begin(), used.end(), [&](int c) { return c == v.cluster; }))
+        {
+            continue;
+        }
+        const glm::vec3 c{v.centre}, n{v.normal};
+        const trace_t   front = worldtrace::serverLine(c + n * 1.f, c + n * 400.f);
+        const trace_t   back  = worldtrace::serverLine(c + n * 1.f, c - n * (way == 0 ? 1000.f : 24.f));
+        if (front.startsolid || front.fraction * 400.f < 48.f || back.startsolid || back.fraction >= 1.f)
+        {
+            continue;
+        }
+        const glm::vec3 at{back.endpos[0], back.endpos[1], back.endpos[2]};
+        edict_t*        hit  = back.ent ? back.ent : EDICT_NUM(0);
+        const int       self = pr_global_struct->self;
+        if (way == 0)
+        {
+            const glm::vec3 was{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
+            geom::store(c + n * (front.fraction * 360.f), player->v.origin);
+            pr_global_struct->self = EDICT_TO_PROG(player);
+            bullet(at, -n, 100.f, hit);
+            geom::store(was, player->v.origin);
+        }
+        else if (way == 1)
+        {
+            edict_t* nail    = ED_Alloc();
+            nail->v.movetype = MOVETYPE_FLYMISSILE;
+            geom::store(at, nail->v.origin);
+            geom::store(n * -1000.f, nail->v.velocity);
+            for (int k = 0; k < 4; k++)
+            {
+                VR_ShootlightsImpact(nail, hit);
+            }
+            ED_Free(nail);
+        }
+        else if (way == 2)
+        {
+            strike(at, -n, 100.f, hit, 2.f);
+        }
+        else
+        {
+            splash(at + n * 1.f, 120.f, 160.f);
+        }
+        pr_global_struct->self = self;
+        Con_Printf("shootlights6_loose: lamp %d \"%s\" (model %d) at %.0f %.0f %.0f, the wall %.1f units behind it: %s\n",
+                   i,
+                   v.texture,
+                   v.sub,
+                   v.centre.x,
+                   v.centre.y,
+                   v.centre.z,
+                   static_cast<double>(glm::length(c - at)),
+                   ways[way]);
+        six().lamps.pushBack(i);
+        used.pushBack(v.cluster);
+    }
+    Con_Printf("shootlights6_loose: %d breakable lamps with nothing solid behind them\n", count);
+    fiveNext("s6_loose1", 3);
+}
+
+void sixLoose1()
+{
+    six().t.check(six().lamps.size() == 4,
+                  "shootlights6_loose",
+                  va("a lamp for each of the 4 ways (%d)", static_cast<int>(six().lamps.size())));
+    for (za::SizeT k = 0; k < six().lamps.size(); k++)
+    {
+        six().t.check(serverBroken(six().lamps[k]) && clientBroken(six().lamps[k]),
+                      "shootlights6_loose",
+                      va("broken by %s", ways[k]));
+    }
+    six().t.verdict("shootlights6_loose");
+}
+
+void sixButton()
+{
+    six() = Six{};
+    for (int i = 0; i < serverLamps(); i++)
+    {
+        LampView v;
+        if (!serverLamp(i, v) || v.sub <= 0 || !marked(i))
+        {
+            continue;
+        }
+        edict_t* ent = EDICT_NUM(entityOfSub(v.sub));
+        if (!strstr(PR_GetString(ent->v.classname), "button"))
+        {
+            continue;
+        }
+        const glm::vec3 c{v.centre}, n{v.normal};
+        bullet(c, -n, 100.f, ent);
+        projectile(c, -n, 100.f, ent);
+        strike(c, -n, 100.f, ent, 8.f);
+        splash(c + n * 16.f, 120.f, 160.f);
+        Con_Printf("shootlights6_button: lamp %d \"%s\" on %s (*%d) shot, struck, blasted\n",
+                   i,
+                   v.texture,
+                   PR_GetString(ent->v.classname),
+                   v.sub);
+        six().lamps.pushBack(i);
+    }
+    // (a lamp of the same texture elsewhere: still broken by a shot)
+    six().tries = -1;
+    for (int i = 0; i < serverLamps() && !six().lamps.empty() && six().tries < 0; i++)
+    {
+        LampView v, b;
+        if (serverLamp(i, v) && serverLamp(six().lamps[0], b) && v.sub == 0 && !serverBroken(i) &&
+            !q_strcasecmp(v.texture, b.texture))
+        {
+            six().tries = i;
+            shoot(i, 100.f);
+        }
+    }
+    fiveNext("s6_button1", 3);
+}
+
+void sixButton1()
+{
+    six().t.check(!six().lamps.empty(), "shootlights6_button", "the map has lamps on buttons");
+    for (const int i : six().lamps)
+    {
+        six().t.check(!serverBroken(i) && !clientBroken(i), "shootlights6_button", va("lamp %d on a button whole", i));
+    }
+    six().t.check(six().tries >= 0 && serverBroken(six().tries) && clientBroken(six().tries),
+                  "shootlights6_button",
+                  "the same texture on a wall broken");
+    six().t.verdict("shootlights6_button");
+}
+
+void sixMany()
+{
+    six() = Six{};
+    for (int i = serverLamps() - 1; i >= 0 && six().lamps.empty(); i--)
+    {
+        LampView v;
+        if (serverLamp(i, v) && v.surface > 65535 && v.sub == 0 && marked(i) && !serverBroken(i))
+        {
+            Con_Printf("shootlights6_many: lamp %d \"%s\" of surface %d shot\n", i, v.texture, v.surface);
+            shoot(i, 100.f);
+            six().lamps.pushBack(i);
+        }
+    }
+    fiveNext("s6_many1", 3);
+}
+
+void sixMany1()
+{
+    six().t.check(!six().lamps.empty(), "shootlights6_many", "a lamp of a surface past 65535");
+    six().t.check(!six().lamps.empty() && serverBroken(six().lamps[0]) && clientBroken(six().lamps[0]) &&
+                      clientDarkArea(six().lamps[0]) > 1.0,
+                  "shootlights6_many",
+                  "broken, and dark on the client");
+    six().t.verdict("shootlights6_many");
+}
+
+void sixBlade1();
+
+// The next lamp on an upright wall with room before it, the axe thrown at it.
+void sixBlade()
+{
+    if (Cmd_Argc() < 3) // (the first: "s6_blade"; the next ones "s6_blade again")
+    {
+        six() = Six{};
+    }
+    edict_t*     player = progs::placementPlayer(Cmd_LocalSeat());
+    const func_t fn     = progs::findFunction("VR_AxeStick_TestThrow");
+    double       best   = 0.0;
+    int          lamp   = -1;
+    for (int i = 0; i < serverLamps(); i++)
+    {
+        LampView v;
+        if (!serverLamp(i, v) || v.sub != 0 || za::abs(v.normal.z) > 0.01 || !marked(i) || serverBroken(i) ||
+            v.weight <= best || za::anyOf(six().lamps.begin(), six().lamps.end(), [&](int k) { return k == i; }))
+        {
+            continue;
+        }
+        const glm::vec3 c{v.centre}, n{v.normal};
+        const trace_t   room = worldtrace::serverLine(c + n * 1.f, c + n * 140.f);
+        if (!room.startsolid && room.fraction >= 1.f)
+        {
+            best = v.weight;
+            lamp = i;
+        }
+    }
+    LampView v;
+    if (!player || !fn || !serverLamp(lamp, v))
+    {
+        six().t.check(false, "shootlights6_blade", "a lamp to throw an axe at");
+        six().t.verdict("shootlights6_blade");
+        return;
+    }
+    six().lamps.pushBack(lamp);
+    for (const char* name0 :
+         {"vr_test_axe", "vr_test_axe_at", "vr_test_axe_dist", "vr_test_axe_side", "vr_test_axe_weapon", "vr_test_axe_what"})
+    {
+        Cvar_Set(name0, "0"); // (an axe, its blade ahead, from where he stands)
+    }
+    Cvar_Set("vr_test_axe_speed", "15");
+    const glm::vec3 was{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
+    const int       ofs   = progs::fields().v_viewangle;
+    const glm::vec3 turn  = progs::fieldVec(player, ofs);
+    const glm::vec3 stand = glm::vec3{v.centre + v.normal * 120.0} + glm::vec3{0.f, 0.f, 4.f - 22.f};
+    geom::store(stand, player->v.origin);
+    const float yaw = glm::degrees(glm::atan(static_cast<float>(-v.normal.y), static_cast<float>(-v.normal.x)));
+    progs::setFieldVec(player, ofs, glm::vec3{0.f, yaw, 0.f});
+    pr_global_struct->self = EDICT_TO_PROG(player);
+    PR_ExecuteProgram(fn);
+    progs::setFieldVec(player, ofs, turn);
+    geom::store(was, player->v.origin);
+    six().throws++;
+    six().tries = 0;
+    Con_Printf("shootlights6_blade: an axe thrown at lamp %d \"%s\" at %.0f %.0f %.0f\n",
+               lamp,
+               v.texture,
+               v.centre.x,
+               v.centre.y,
+               v.centre.z);
+    fiveNext("s6_blade1", 1);
+}
+
+void sixBlade1()
+{
+    LampView v;
+    (void)serverLamp(six().lamps.back(), v);
+    bool      in  = false;
+    const int ofs = progs::fields().vr_stick_kind;
+    progs::forEachEdict(1,
+                        [&](edict_t* ed)
+    {
+        const glm::dvec3 o{ed->v.origin[0], ed->v.origin[1], ed->v.origin[2]};
+        in = in || (ofs >= 0 && progs::fieldFloat(ed, ofs) == 1.f && glm::length(o - v.centre) < 64.0);
+    });
+    if (!in && ++six().tries < 90)
+    {
+        fiveNext("s6_blade1", 1);
+        return;
+    }
+    six().stuck += in ? 1 : 0;
+    if (!in && six().throws < 6)
+    {
+        Con_Printf("shootlights6_blade: it did not stick there: another lamp\n");
+        Cbuf_InsertText("vr_shootlights_test s6_blade again\n");
+        return;
+    }
+    fiveNext("s6_blade2", 3);
+}
+
+void sixBlade2()
+{
+    const int lamp = six().lamps.back();
+    six().t.check(six().stuck > 0, "shootlights6_blade", "the axe stuck in the wall at the lamp, blade first");
+    six().t.check(serverBroken(lamp) && clientBroken(lamp), "shootlights6_blade", "the lamp it went into broken");
+    six().t.verdict("shootlights6_blade");
+}
+
+// (extra's pillar, its lamp dark: its entity gone, the dark quad with it)
+void sixGone()
+{
+    if (extra.tries == 0)
+    {
+        extra.t.check(clientDarkArea(extra.pillar) > 1.0, name2, "the pillar's dark lamp drawn");
+        edict_t* ed      = EDICT_NUM(extra.pillarEnt);
+        ed->v.modelindex = 0.f;
+        ed->v.model      = 0;
+    }
+    if (++extra.tries < 6)
+    {
+        nextExtra("x_gone", 1);
+        return;
+    }
+    extra.tries = 0;
+    extra.t.check(clientDarkArea(extra.pillar) <= 0.0, name2, "the pillar gone: its dark lamp with it (none left in the air)");
+    nextExtra("x_shotgun0");
+}
+
 void test_f()
 {
     const char* phase = Cmd_Argc() >= 2 ? Cmd_Argv(1) : "start";
@@ -1993,13 +2322,36 @@ void test_f()
             void (*run)();
         };
         static constexpr Phase phases[] = {
-            {"extra", extraStart},           {"x_melee", extraMelee},         {"x_prop0", extraProp0},
-            {"x_prop1", extraProp1},         {"x_share", extraShare},         {"x_t10", extraT10},
-            {"x_carve", extraCarve},         {"x_pillar", extraPillar},       {"x_pillar1", extraPillar1},
-            {"x_pillar2", extraPillar2},     {"x_shotgun0", extraShotgun0},   {"x_shotgun1", extraShotgun1},
-            {"x_shotgun2", extraShotgun2},   {"blast", blastStart},           {"blast1", blastDone},
-            {"s5_detect", fiveDetect},       {"verdicts", verdictsStep},      {"s5_strength", fiveStrength},
-            {"s5_strength1", fiveStrength1}, {"s5_strength2", fiveStrength2},
+            {"extra", extraStart},
+            {"x_melee", extraMelee},
+            {"x_prop0", extraProp0},
+            {"x_prop1", extraProp1},
+            {"x_share", extraShare},
+            {"x_t10", extraT10},
+            {"x_carve", extraCarve},
+            {"x_pillar", extraPillar},
+            {"x_pillar1", extraPillar1},
+            {"x_pillar2", extraPillar2},
+            {"x_shotgun0", extraShotgun0},
+            {"x_shotgun1", extraShotgun1},
+            {"x_shotgun2", extraShotgun2},
+            {"blast", blastStart},
+            {"blast1", blastDone},
+            {"s5_detect", fiveDetect},
+            {"verdicts", verdictsStep},
+            {"s5_strength", fiveStrength},
+            {"s5_strength1", fiveStrength1},
+            {"s5_strength2", fiveStrength2},
+            {"s6_loose", sixLoose},
+            {"s6_loose1", sixLoose1},
+            {"s6_button", sixButton},
+            {"s6_button1", sixButton1},
+            {"s6_many", sixMany},
+            {"s6_many1", sixMany1},
+            {"s6_blade", sixBlade},
+            {"s6_blade1", sixBlade1},
+            {"s6_blade2", sixBlade2},
+            {"x_gone", sixGone},
         };
         for (const Phase& p : phases)
         {

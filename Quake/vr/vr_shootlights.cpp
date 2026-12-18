@@ -632,6 +632,22 @@ void buildWorld(World& w, const qmodel_t* m)
         }
     }
     w.first.back() = static_cast<int>(w.lamps.size());
+    // (shootlights6: the world's lamps with nothing solid a unit behind them)
+    for (Lamp& l : w.lamps)
+    {
+        if (l.sub != 0 || !m->nodes)
+        {
+            continue;
+        }
+        const glm::vec3 back{l.centre - l.normal};
+        vec3_t          p{back.x, back.y, back.z};
+        const int       contents = Mod_PointInLeaf(p, const_cast<qmodel_t*>(m))->contents;
+        l.loose                  = contents != CONTENTS_SOLID && contents != CONTENTS_SKY;
+        if (l.loose && (w.looseFaces.empty() || w.looseFaces.back() != l.surface))
+        {
+            w.looseFaces.pushBack(l.surface);
+        }
+    }
     // (a band's lamps that touch: one light; on one model)
     za::Vector<int> parent(w.lamps.size());
     for (za::SizeT i = 0; i < w.lamps.size(); i++)
@@ -896,6 +912,64 @@ int lampOnSub(const World& w, const qmodel_t& m, int sub, const glm::dvec3& a, c
 {
     const int item = w.lamps.empty() || sub <= 0 ? -1 : surfaceOn(w, m, sub, a, b, hit, true);
     return item < 0 ? -1 : lampAt(w, m, item, hit);
+}
+
+int looseAlong(const World&               w,
+               const qmodel_t&            m,
+               int                        sub,
+               const glm::dvec3&          a,
+               const glm::dvec3&          b,
+               za::FunctionRef<bool(int)> takes,
+               double&                    t,
+               glm::dvec3&                hit)
+{
+    if (w.lamps.empty() || sub < 0 || sub >= m.numsubmodels)
+    {
+        return -1;
+    }
+    int        found = -1;
+    const auto face  = [&](int f)
+    {
+        const msurface_t& s = m.surfaces[f];
+        if (w.first[static_cast<za::SizeT>(f)] == w.first[static_cast<za::SizeT>(f) + 1])
+        {
+            return;
+        }
+        const double     side = (s.flags & SURF_PLANEBACK) ? -1.0 : 1.0;
+        const glm::dvec3 n{s.plane->normal[0], s.plane->normal[1], s.plane->normal[2]};
+        const double     fa = (glm::dot(n, a) - s.plane->dist) * side, fb = (glm::dot(n, b) - s.plane->dist) * side;
+        if (fa <= 0.0 || fb > 0.0) // (through its front only)
+        {
+            return;
+        }
+        const double     at  = fa / (fa - fb);
+        const glm::dvec3 mid = a + (b - a) * at;
+        if ((found >= 0 && at >= t) || !onSurface(m, s, mid))
+        {
+            return;
+        }
+        const int l = lampAt(w, m, f, mid);
+        if (l >= 0 && (sub > 0 || w.lamps[static_cast<za::SizeT>(l)].loose) && takes(l))
+        {
+            found = l;
+            t     = at;
+            hit   = mid;
+        }
+    };
+    if (sub == 0)
+    {
+        for (const int f : w.looseFaces)
+        {
+            face(f);
+        }
+        return found;
+    }
+    const dmodel_t& d = m.submodels[sub];
+    for (int f = d.firstface; f < za::min(d.firstface + d.numfaces, m.numsurfaces); f++)
+    {
+        face(f);
+    }
+    return found;
 }
 
 // ---- Texture marks ------------------------------------------------------------------------------------------------

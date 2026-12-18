@@ -15,12 +15,14 @@
 #include "console.h"
 #include "q_sound.h"
 #include "client.h"
+#include "host.h"
 #include "gl_model.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "vr_brushes.hpp"
 #include "vr_brushlight.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomodtex.hpp"
@@ -78,7 +80,8 @@ struct Client
     za::Vector<za::Vector<glm::vec2>> pieceUv, pieceUvNext;
     za::Vector<Place>                 subPlaces;
     // shootlights3: a broken lamp's pieces where a carve's box covers it (its face still there: a piece's), kept until
-    // the carves change (geomod::version) or a second passes
+    // the carves change (geomod::version) or their pieces do (brushes::worldPieceSerial: a line meets a piece only once
+    // its model is made, a frame or more after its box; shootlights6: asked again each second until then)
     struct Carved
     {
         int                               lamp{-1};
@@ -87,7 +90,10 @@ struct Client
     };
     za::Vector<Carved> carved;
     unsigned           carvedVersion{0};
-    double             carvedTime{-1.0};
+    za::U32            carvedPieces{0};
+    // shootlights6: the map's static brush models' places, by their number (cl_static_entities)
+    za::Vector<Place> statics;
+    int               staticCount{-1};
 };
 Client client;  // seat-shared: the one map's
 Counts counted; // seat-shared: since start-up (tests)
@@ -147,25 +153,60 @@ void placeSubsImpl(entity_t** ents, int count)
         const int sub = atoi(ent->model->name + 1);
         if (sub > 0 && static_cast<za::SizeT>(sub) < client.subPlaces.size())
         {
-            client.subPlaces[static_cast<za::SizeT>(sub)] = placeOf(ent->origin, ent->angles);
+            Place& p = client.subPlaces[static_cast<za::SizeT>(sub)];
+            p        = placeOf(ent->origin, ent->angles);
+            p.frame  = host_framecount;
+            p.carves = VR_GeomodCarvedBModel(ent) != 0;
         }
     }
 }
 
-// Lamp `l`'s place now: the world's own, or its brush model's (false: its entity is gone).
-[[nodiscard]] bool placeOfLamp(const Lamp& l, Place& out)
+// The static brush models' places found again when the map has more of them (its signon's messages).
+void findStatics()
+{
+    if (client.staticCount == cl.num_statics)
+    {
+        return;
+    }
+    client.staticCount = cl.num_statics;
+    client.lightsMade  = false; // (their lamps have lights too)
+    client.statics.assign(static_cast<za::SizeT>(za::max(client.world.numSubmodels, 1)), Place{});
+    for (int i = 0; i < cl.num_statics; i++)
+    {
+        const entity_t& e = cl_static_entities[i];
+        if (!e.model || e.model->type != mod_brush || e.model->name[0] != '*')
+        {
+            continue;
+        }
+        const int sub = atoi(e.model->name + 1);
+        if (sub > 0 && static_cast<za::SizeT>(sub) < client.statics.size())
+        {
+            client.statics[static_cast<za::SizeT>(sub)] = placeOf(e.origin, e.angles);
+        }
+    }
+}
+
+// Lamp `l`'s place now: the world's own, or its brush model's as last drawn, a static one's (false: none). `drawn`:
+// only one drawn this frame or the last (shootlights6: a removed entity's dark lamp stayed in the air; another eye,
+// seat or view of the same frame draws it again).
+[[nodiscard]] bool placeOfLamp(const Lamp& l, Place& out, bool drawn)
 {
     if (l.sub == 0)
     {
         out = Place{};
         return true;
     }
-    if (static_cast<za::SizeT>(l.sub) >= client.subPlaces.size() || !client.subPlaces[static_cast<za::SizeT>(l.sub)].found)
+    const za::SizeT sub = static_cast<za::SizeT>(l.sub);
+    out                 = sub < client.subPlaces.size() ? client.subPlaces[sub] : Place{};
+    if (drawn)
     {
-        return false;
+        return out.found && host_framecount - out.frame <= 1;
     }
-    out = client.subPlaces[static_cast<za::SizeT>(l.sub)];
-    return true;
+    if (!out.found && sub < client.statics.size())
+    {
+        out = client.statics[sub];
+    }
+    return out.found;
 }
 
 // A glass sound at `at`. A break's always (but one by another this frame: a band's lamps breaking together); a hit's
@@ -241,15 +282,18 @@ void glassBurst(const glm::vec3& at, const glm::vec3& n, int count, bool broke)
 }
 
 // The lights each lamp belongs to (brushlight's lights read: lightfixtures' frame prepared them). A brush model's
-// lamps (a door's, a rising pillar's) move: no light of the map's is theirs.
+// lamps (a door's, a rising pillar's) move: no light of the map's is theirs; but a static one's (shootlights6) stay.
 void makeLights()
 {
     const int lights = brushlight::lightCount();
+    findStatics();
     if (client.lightsMade || lights <= 0)
     {
         return;
     }
     client.lightsMade = true;
+    client.dimSerial  = client.serial - 1; // (what hangs on them made again)
+    client.gainMarks  = geomodtex::generation() - 1;
     const World& w    = client.world;
     client.lampsOfLight.assign(static_cast<za::SizeT>(lights), za::Vector<int>{});
     client.lightsOfLamp.assign(w.lamps.size(), za::Vector<int>{});
@@ -283,12 +327,14 @@ void makeLights()
             for (za::SizeT i = 0; i < w.lamps.size(); i++)
             {
                 const Lamp& m = w.lamps[i];
-                if (m.sub != 0 || !markedShootable(w.textures[static_cast<za::SizeT>(m.texture)]))
+                const Place p = m.sub > 0 ? client.statics[static_cast<za::SizeT>(m.sub)] : Place{};
+                if ((m.sub != 0 && !p.found) || !markedShootable(w.textures[static_cast<za::SizeT>(m.texture)]))
                 {
                     continue;
                 }
-                const double d = glm::length(l.origin - m.centre);
-                if (d <= reach && glm::dot(l.origin - m.centre, m.normal) > 0.0)
+                const glm::dvec3 from = l.origin - (p.turn * m.centre + p.origin);
+                const double     d    = glm::length(from);
+                if (d <= reach && glm::dot(from, p.turn * m.normal) > 0.0)
                 {
                     near.pushBack(static_cast<int>(i));
                     nearest = za::min(nearest, d);
@@ -296,7 +342,9 @@ void makeLights()
             }
             for (const int i : near)
             {
-                if (glm::length(l.origin - w.lamps[static_cast<za::SizeT>(i)].centre) <= nearest * own + 8.0)
+                const Lamp& m = w.lamps[static_cast<za::SizeT>(i)];
+                const Place p = m.sub > 0 ? client.statics[static_cast<za::SizeT>(m.sub)] : Place{};
+                if (glm::length(l.origin - (p.turn * m.centre + p.origin)) <= nearest * own + 8.0)
                 {
                     mine.pushBack(i);
                 }
@@ -477,11 +525,11 @@ void presentCells(const za::Vector<glm::vec3>&       poly,
 {
     outPos = nullptr;
     outUv  = nullptr;
-    if (client.carvedVersion != geomod::version() || cl.time - client.carvedTime > 1.0 || cl.time < client.carvedTime)
+    if (client.carvedVersion != geomod::version() || client.carvedPieces != brushes::worldPieceSerial())
     {
         client.carved.clear();
         client.carvedVersion = geomod::version();
-        client.carvedTime    = cl.time;
+        client.carvedPieces  = brushes::worldPieceSerial();
     }
     for (const Client::Carved& c : client.carved)
     {
@@ -605,7 +653,7 @@ void parse()
         }
         return;
     }
-    const int surface = MSG_ReadShort() & 0xffff; // (shootlights2: a bsp's surfaces up to 65535)
+    const int surface = MSG_ReadLong(); // (shootlights6: the rerelease's maps have more than 65535 surfaces)
     const int region  = MSG_ReadByte();
     const int ti      = MSG_ReadShort();
     const int tj      = MSG_ReadShort();
@@ -672,8 +720,9 @@ void parse()
         return;
     }
     counted.breaks++;
+    findStatics();
     Place p;
-    if (!placeOfLamp(l, p))
+    if (!placeOfLamp(l, p, false))
     {
         return;
     }
@@ -704,14 +753,14 @@ void draw()
     {
         const Lamp& l = client.world.lamps[static_cast<za::SizeT>(i)];
         Place       p;
-        if (l.poly.size() < 3 || !placeOfLamp(l, p))
+        if (l.poly.size() < 3 || !placeOfLamp(l, p, true))
         {
             return;
         }
         // (carved there: only what is left of it outside the boxes -- a piece is drawn in the carve itself)
         const za::Vector<za::Vector<glm::vec3>>* piecePos = nullptr;
         const za::Vector<za::Vector<glm::vec2>>* pieceUv  = nullptr;
-        if (l.sub == 0 && !uncarvedPieces(i, l, boxes, piecePos, pieceUv))
+        if ((l.sub == 0 || p.carves) && !uncarvedPieces(i, l, boxes, piecePos, pieceUv))
         {
             return;
         }
@@ -884,7 +933,9 @@ double clientDarkArea(int i)
     const Lamp&                              l        = client.world.lamps[static_cast<za::SizeT>(i)];
     const za::Vector<za::Vector<glm::vec3>>* piecePos = nullptr;
     const za::Vector<za::Vector<glm::vec2>>* pieceUv  = nullptr;
-    if (l.poly.size() < 3 || (l.sub == 0 && !uncarvedPieces(i, l, geomod::boxList(), piecePos, pieceUv)))
+    Place                                    p;
+    if (l.poly.size() < 3 || !placeOfLamp(l, p, true) ||
+        ((l.sub == 0 || p.carves) && !uncarvedPieces(i, l, geomod::boxList(), piecePos, pieceUv)))
     {
         return 0.0;
     }
