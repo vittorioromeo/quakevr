@@ -2,9 +2,13 @@
 // Written by the Texture Tweaks window (vr_texstudio) and vr_geomod_tex; read at each map's load (and
 // vr_geomod_tex_reload). One line a texture (its animation's +0/-0 prefix left out), only what is set:
 //   <texture> [material <unknown|metal|stone|brick|rock|wood|dirt>] [size <x>] [resist <x>] [debris <x>] [weight <x>]
+//             [lightshoot <0|1>] [lighthealth <x>] [lightcut <0-255>] [lightgrow <0-2>]
 // material: what it breaks as instead of what its name reads as (its crater's size, its inside, a door's weight);
 // size: its craters' radius, times; resist: the damage a crater takes, times (a weak blast may carve nothing);
 // debris: its craters' rubble, times; weight: a blown-off door of it, times. Each on top of its material's.
+// lightshoot: whether its lamps (its glowing parts) are shot out (none: a glowing texture, not animated, is);
+// lighthealth: their health, times (shootlights, vr_shootlights.hpp); lightcut: what counts as lamp (0: its
+// fullbright texels; 1-255: also those at least this bright); lightgrow: each lamp grown by 0-2 texels (its rim).
 adoor01_2 material wood
 adoor02_2 material wood
 adoor03_2 material wood
@@ -29,8 +33,8 @@ door05_2 material wood
 ecop1_1 material metal
 ecop1_6 material metal
 edoor01_1 material metal
+qd_lightpanel material metal
+qd_lightstrip material metal
 sfloor4_2 material metal
 uwall1_2 material stone
 wiz1_4 material stone
-qd_lightpanel material metal
-qd_lightstrip material metal

@@ -64,3 +64,5 @@ Windows/**/*.pdb
 
 # Local menu profile
 /quakevr/menu_shortcuts.txt
+cache/
+*.stackdump
