@@ -20,6 +20,7 @@
         row(opt::vr_window_unfocused_rate).bothModes(),
         header("OBS"),
         row(opt::vr_obs),
+        row(opt::vr_obs_spectator_tip),
         info(qvr::obs::statusLine),
         command("Start or Stop Recording", "vr_obs_toggle")
             .help("vr_obs_toggle (bindable): OBS's recording started or stopped, as a press on the menus' OBS row."),

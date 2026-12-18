@@ -3627,17 +3627,39 @@ void reset()
     killLights();
 }
 
-void saveState()
+void saveState(bool levelChange)
 {
-    const auto  ctx  = seat::currentCtx({});
-    const auto& lamp = seatLamp(ctx.mutableSeat()).st;
+    const auto ctx  = seat::currentCtx({});
+    auto&      lamp = seatLamp(ctx.mutableSeat()).st;
+    if (levelChange)
+    {
+        // Off in the client too: splitscreen and coop save no parm (saveLamp: one player only), so the seat's own
+        // state is what the next level starts from; and a frame run before the new world is seen saves this.
+        lamp.on = false;
+        if (headMode())
+        {
+            lamp.mode = Mode::OnHead; // worn but off: restoreState lights a head lamp only when restored off the head
+        }
+    }
+    unsigned packed{};
     if (lamp.restorePending || ctx.client().intermission)
-        return;
-    const Mode     mode   = lamp.mode == Mode::Returning ? Mode::Mounted : lamp.mode;
-    const unsigned packed = unsigned(lamp.on) | (unsigned(mode) << 1) | (unsigned(lamp.holder + 1) << 4) |
-                            (unsigned(lamp.gunHand + 1) << 6) | (unsigned(lamp.headSide > 0.f) << 8) |
-                            (unsigned(lamp.overhead[0]) << 9) | (unsigned(lamp.overhead[1]) << 10) |
-                            (unsigned(za::clamp(lamp.gunSlot + 1, 0, 255)) << 11);
+    {
+        // Waited out (the state saved as the intermission began stays); an intermission's exit: that state, put out.
+        if (!levelChange || !loadLamp(ctx.index(), packed))
+            return;
+        packed &= ~1u;
+        if (headMode())
+            packed = (packed & ~(7u << 1)) | (unsigned(Mode::OnHead) << 1);
+        Con_DPrintf("flashlight: put out for the level change (%s)\n", lamp.restorePending ? "restoring" : "intermission");
+    }
+    else
+    {
+        const Mode mode = lamp.mode == Mode::Returning ? Mode::Mounted : lamp.mode;
+        packed          = unsigned(lamp.on) | (unsigned(mode) << 1) | (unsigned(lamp.holder + 1) << 4) |
+                          (unsigned(lamp.gunHand + 1) << 6) | (unsigned(lamp.headSide > 0.f) << 8) |
+                          (unsigned(lamp.overhead[0]) << 9) | (unsigned(lamp.overhead[1]) << 10) |
+                          (unsigned(za::clamp(lamp.gunSlot + 1, 0, 255)) << 11);
+    }
     saveLamp(ctx.index(), packed);
 }
 
@@ -3658,8 +3680,8 @@ void restoreState()
     lamp.overhead[1]    = (packed & 1024) != 0;
     lamp.gunSlot        = int((packed >> 11) & 255) - 1;
     // Flatscreen play (-flatscreenmode) excepted: F switches the torch there (vr_flatplay.cpp reads the key and sends
-    // the engine's own vr_flashlight_toggle), and the state saved each frame carries his choice over a level change: a
-    // torch put out with F stays out. A new game has nothing saved yet: out, and F lights it (2026-11-13; lit before).
+    // the engine's own vr_flashlight_toggle), and a save keeps his choice. A level change puts it out in every mode
+    // (switchOffForLevelChange, 2026-12-17). A new game has nothing saved yet: out, and F lights it (2026-11-13).
     if (headMode() && lamp.mode != Mode::OnHead && !flatplay::active())
     {
         lamp.on = true; // Always on Head, a save made in another mode (or a new game's empty state): worn at once, on
@@ -3852,23 +3874,39 @@ bool ownsLight(int key)
 
 } // namespace qvr::flashlight
 
-extern "C" void VR_SaveFlashlightState(void)
+namespace
 {
-    qvr::flashlight::saveState();
-}
-
-// A new game, a map started afresh or a save loaded (host_cmd.c), not a changelevel: the
-// flashlight off, on the belt (in the game, it stays as it was from level to level).
-extern "C" void VR_OnFreshStart()
+// split18: every seat's torch (each seat wears its own); one seat: seat 0's alone, as before.
+void forEachTorchSeat(void (*fn)())
 {
-    // split18: every seat's torch (each seat wears its own); one seat: seat 0's alone, as before.
     for (int i = 0; i < CL_SeatCount(); i++)
     {
         if (i == 0 || qvr::seat::netIfMade(i))
         {
             const qvr::seat::Scope scope{qvr::seat::at(i)};
-            qvr::flashlight::reset();
-            qvr::lighter::reset();
+            fn();
         }
     }
+}
+} // namespace
+
+extern "C" void VR_SaveFlashlightState(int levelChange)
+{
+    if (!levelChange)
+    {
+        qvr::flashlight::saveState();
+        return;
+    }
+    forEachTorchSeat([] { qvr::flashlight::saveState(true); });
+}
+
+// A new game, a map started afresh or a save loaded (host_cmd.c), not a changelevel: the
+// flashlight off, on the belt (a changelevel leaves it where it is, put out: VR_SaveFlashlightState).
+extern "C" void VR_OnFreshStart()
+{
+    forEachTorchSeat([]
+    {
+        qvr::flashlight::reset();
+        qvr::lighter::reset();
+    });
 }

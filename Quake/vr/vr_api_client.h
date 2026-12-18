@@ -275,10 +275,11 @@ extern "C"
     void VR_MenuBounds(int* left, int* top, int* width, int* height); // M_UpdateBounds: the menus laid out from the
                                                                       // canvas's bounds beside the corner's buttons
     void VR_MenuSavePositions(void); // Host_WriteConfigurationToFile: each VR page's selection and scroll into vr_menu_positions
-    int VR_MenuReopen(void);           // M_ToggleMenu_f, opening: nonzero if it reopened the page left
-    int VR_MenuToggleCloses(void);     // M_ToggleMenu_f, in a menu: nonzero if it closes from this page at once (VR
-                                       // Calibration waiting on Body Calibration's page), not to the main menu first
-    void VR_SaveFlashlightState(void); // before a save snapshot or changelevel parms are captured
+    int VR_MenuReopen(void);       // M_ToggleMenu_f, opening: nonzero if it reopened the page left
+    int VR_MenuToggleCloses(void); // M_ToggleMenu_f, in a menu: nonzero if it closes from this page at once (VR
+                                   // Calibration waiting on Body Calibration's page), not to the main menu first
+    void VR_SaveFlashlightState(
+        int levelChange); // before a save snapshot or changelevel parms are captured (a changelevel: put out)
     void VR_OnFreshStart(void); // Host_Map_f, Host_Loadgame_f: a game started afresh or loaded, not a changelevel (the flashlight off)
     int VR_MenuRunsGame(void); // Host_ServerFrame: nonzero if a single player game runs on under the menu (live preview)
     int VR_RuntimeMenuPause(
