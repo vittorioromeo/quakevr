@@ -1161,8 +1161,8 @@ def pitched(samples, factor, taps=16):
 SEMITONE_DOWN = 2.0 ** (-1.0 / 12.0)  # "a tiny bit" lower (his ear, 2026-12-06): about 6% lower and 6% longer
 GRENADE_TICK_DOWN = 2.0 ** (-2.5 / 12.0)  # "lower pitched" (his ask, 2026-12-06): two and a half semitones
 # The small gibs (squish_s*), the knights' and the bare steps (make_footstep_sounds.py): a semitone down, then ("1-2 more
-# semitones down, still too high-pitched", his ear 2026-12-07) one and a half more
-DEEPER_SEMITONES = 2.5
+# semitones down, still too high-pitched", his ear 2026-12-07) two more (his pick, 2026-12-18)
+DEEPER_SEMITONES = 3.0
 
 
 def deeper():
