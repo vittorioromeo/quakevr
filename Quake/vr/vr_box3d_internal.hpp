@@ -910,6 +910,7 @@ struct World
         double    seen{0.0}, bumpedAt{-1.0};
         glm::vec3 at{0.f};
         bool      bumped{false};
+        bool      heldIn{false}; // a move of his that starts in one was stopped (VR_PropLetsOut): no bump tells of it
     };
     za::Vector<HeldUp> heldUp;
     ankerl::unordered_dense::map<PropHullKey, b3HullData*, PropHullKeyHash> propHulls; // nullptr: no hull (a box instead)

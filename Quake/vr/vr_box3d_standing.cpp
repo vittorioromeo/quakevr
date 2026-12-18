@@ -303,7 +303,10 @@ namespace
 // gets on slower than vr_box3d_giveway_speed is held up; after vr_box3d_giveway_after seconds of it his body passes
 // them for vr_box3d_giveway_pass seconds (VR_DragPasses) and they are pushed out of him (unstickProps, as a prop
 // toppled onto him is), so a pile of a door's pieces in its doorway never keeps him out. A piece he shoves along at a
-// walk is not one he is held by: it stays a prop he pushes, as a crate. (Measured 2026-12-13, e1m1's first door blown
+// walk is not one he is held by: it stays a prop he pushes, as a crate. So is one that rocked or was shoved into his
+// body and can't be pushed out of it (jammed against the doorway's frame): each step deeper into it is stopped
+// (VR_PropLetsOut) with no bump, as the whole move is in it (SV_FlyMove: allsolid); uncounted, he stood there for good
+// (doorway: e1m1, sv_random_seed 7). (Measured 2026-12-13, e1m1's first door blown
 // and a remote player walking into its doorway: on origin/next he stood there for good, 3 runs of 3; with the pieces
 // at a panel's weight he got through in 1.2 s, in 5.2 s, and not in 6 s.)
 void noteHeldUp(float dt)
@@ -317,7 +320,8 @@ void noteHeldUp(float dt)
     world->heldUp.resize(static_cast<za::SizeT>(svs.maxclients) + 1);
     for (World::HeldUp& h : world->heldUp)
     {
-        h.bumped = false;
+        h.bumped = h.heldIn;
+        h.heldIn = false;
     }
     for (const World::Bump& b : world->bumps)
     {
@@ -349,6 +353,16 @@ void noteHeldUp(float dt)
         h.at               = at;
         h.seen             = now;
         const double since = now - h.bumpedAt;
+        if (vr_debug_box3d.value >= 2.f && since >= 0.0 && since <= bumpGap)
+        {
+            Con_Printf("box3d: player %d at a door's pieces, %.1f %.1f %.1f, %.2f m/s, held up %.2f s\n",
+                       i,
+                       static_cast<double>(at.x),
+                       static_cast<double>(at.y),
+                       static_cast<double>(at.z),
+                       static_cast<double>(pace),
+                       static_cast<double>(h.held));
+        }
         if (span <= 0.0 || span > lookMost || h.bumpedAt < 0.0 || since < 0.0 || since > bumpGap ||
             pace >= vr_box3d_giveway_speed.value)
         {
@@ -1235,7 +1249,13 @@ extern "C" int VR_PropLetsOut(edict_t*     mover,
         const double depth = depthIn(touch, start, m, M, shaped != 0, out);
         if (depthIn(touch, end, m, M, shaped != 0, to) > depth + 0.01 && !wedgedInLevel(g))
         {
-            return 0; // (deeper: held, the move is stopped)
+            // (deeper: held, the move is stopped. A body's step to the side: noteHeldUp's to count)
+            if (shaped && glm::length(glm::vec2{end[0] - start[0], end[1] - start[1]}) > 0.01f &&
+                num < static_cast<int>(world->heldUp.size()) && givesWay(g))
+            {
+                world->heldUp[static_cast<za::SizeT>(num)].heldIn = true;
+            }
+            return 0;
         }
         if (out.z > 0.7 && depth <= VR_StepSize(18.f)) // (feetInTop)
         {
