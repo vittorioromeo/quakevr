@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "167ca695b6b61b78")
+#pragma detect_mismatch("qvr_tunables_table", "3a9ae49799f31b63")
 #endif
 
 namespace qvr
@@ -47,7 +47,7 @@ inline constexpr Tunable vr_rope_braid_colour{"vr_rope_braid_colour", "0.5", tun
 inline constexpr Tunable vr_rope_top_band{"vr_rope_top_band", "25", tunableValue("25")};
 inline constexpr Tunable vr_rope_top_soft{"vr_rope_top_soft", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3816]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3817]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_rope_thumb_wrap = tunables[3192];
 inline constexpr Tunable& vr_rope_hand_yaw = tunables[3193];
 inline constexpr Tunable& vr_rope_hand_pitch = tunables[3194];

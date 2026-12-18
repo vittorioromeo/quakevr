@@ -14030,3 +14030,35 @@ rows are lights with the mask the page showed, `wrong` is no light, and the rest
   51 maps of the eight games: 1244 checks, 0 failed. Not checked: light3_2 of the newer release's dm8 and RARROW of its
   test_obstacles (the test base has the older id1 paks). Eight maps a run: a run keeps every map's models, and the 14th
   Arcane Dimensions map ran out of them (`mod_numknown == MAX_MOD_KNOWN`, as before this branch).
+
+## lightsroom: a blast breaks the lamps by it, not every lamp in the room (branch agent/lightsroom, 2026-12-18)
+
+vrdestruct_test was 45/9, all nine lines in the lights room: one rocket at the north strip put all four lights out.
+
+- **When** (each merge built and run in one tree): before shootlights (e9e8795865) 54/0; shootlights (e84d76bf68) 46/8;
+  shootlights2 (a59633a0f5) 45/9, and the same nine on next c7f58f7b9c. With `vr_shootlights 0` the room's numbers are
+  the old 54/0 run's: neither the carve nor the relight had changed.
+- **Eight lines: the game was wrong.** `shootlights::splash` took Quake's falloff (damage - distance / 2) to the blast's
+  whole radius: a rocket (120, 160 units) still did 40 at its edge, twice a lamp's health (20), so every lamp in its
+  sight within 160 units broke at once, its light with it. Now a blast's damage on a lamp fades to none at
+  `vr_shootlights_blast_reach` (0.4) of its radius, measured from the lamp's nearest point (a long band by its end too;
+  was: its middle): a rocket or a grenade breaks lamps to 53 units and makes them flicker to 64; a bigger blast reaches
+  further as its radius grows (four times the damage: 200). Bullets, missiles, melee and props are as before, and so is
+  the carve: a fixture blasted away still goes out by its own rule.
+- **The ninth line (and the count in the eighth): the report was wrong.** `vr_light_fixtures` printed "N fixtures dark"
+  from the dark list, which holds the broken lamps' places too since shootlights2 (7 for 4). It counts the fixtures
+  alone now and prints the broken lamps beside them.
+- vrdestruct_test.sh is unchanged: none of the nine held an expectation an approved change had replaced.
+- **What a player sees change:** one rocket no longer darkens a whole room; its other lamps take a rocket each.
+  review/lightsroom/before_after.png: the lights room and e1m1's tlight01 room, lit, after one rocket as it was, and now.
+  More or less reach: Debug > Tunables > Blast Reach on Lamps (1: to the whole radius, still fading).
+- **Test on any map:** `map e1m1;wait15;god;notarget;vr_shootlights_test blast` ("shootlights_blast: ..."): a rocket's
+  blast by the lamp with the most other lights' lamps in its sight and radius; the lamps by it broken, its light dimmed,
+  every lamp 64 units off and more whole and their lights as they were. e1m1, e1m2, e2m1 5/0 each; on e1m1 with the old
+  rule (`vr_shootlights_blast_reach 1000`) 3/2: 2 lamps further off broken, 2 of their lights dimmed.
+- `menu_paths.txt` regenerated (it still had shootlights' first rows).
+- **Tests:** vrdestruct 54/0; shootlights 28/0, shootlights2 29/0, shootlights5 15/0, 9/0, 21/0, 7/0, 5/0;
+  lamp_verdicts_test 1244/0; lightfixtures 11/0; worldrelight 21/0; mp_shootlights 10/0, mp_geomodlights 12/0; tunables
+  39/0, 20/0, 3/0, 15/0; geomodtex 5/0.
+- **Open:** one picture run (e1m1, flat, the old rule) timed out after 240 s with no output at all; the same script
+  passed before it and three times after. Not reproduced, cause not known (carvedtrace's section saw one like it).
