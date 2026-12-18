@@ -1,0 +1,1109 @@
+From eea934bfc7bcaf18d6878bf0b308a59feada6800 Mon Sep 17 00:00:00 2001
+From: vittorioromeo <mail@vittorioromeo.com>
+Date: Fri, 18 Dec 2026 18:07:29 +0100
+Subject: [PATCH 4/6] qvr fork: the light grid culls its lights in arrays, leaf
+ by leaf; rays certainly blocked aren't traced
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ include/light/light.hh        |   1 +
+ include/light/ltface.hh       |   2 +
+ include/light/trace_embree.hh |  79 +++++-
+ light/light.cc                |  14 +-
+ light/lightgrid.cc            |  69 +++--
+ light/ltface.cc               | 481 ++++++++++++++++++++++++++--------
+ light/trace_embree.cc         |  97 +++++++
+ 7 files changed, 618 insertions(+), 125 deletions(-)
+
+diff --git a/include/light/light.hh b/include/light/light.hh
+index f09baec0..f5c0d091 100644
+--- a/include/light/light.hh
++++ b/include/light/light.hh
+@@ -422,6 +422,7 @@ public:
+     setting_int32 facestyles;
+     setting_int32 bounceextra; // qvr fork
+     setting_int32 rtpackets; // qvr fork
++    setting_int32 occludercache; // qvr fork
+     setting_scalar bouncegate; // qvr fork
+     setting_bool exportobj;
+     setting_int32 lmshift;
+diff --git a/include/light/ltface.hh b/include/light/ltface.hh
+index 45d32543..70c1c577 100644
+--- a/include/light/ltface.hh
++++ b/include/light/ltface.hh
+@@ -91,5 +91,7 @@ struct lightgrid_samples_t
+     lightgrids_sampleset_t to_lightgrids_sampleset_t() const;
+ };
+ 
++// qvr fork: lays out the lights and EmissiveLightSurfaces() for CalcLightgridAtPoint; needed whenever they change
++void PrepareLightPoints(const mbsp_t *bsp);
+ lightgrid_samples_t CalcLightgridAtPoint(const mbsp_t *bsp, const qvec3f &world_point);
+ void ResetLtFace();
+diff --git a/include/light/trace_embree.hh b/include/light/trace_embree.hh
+index e7534eb7..8fd0ce24 100644
+--- a/include/light/trace_embree.hh
++++ b/include/light/trace_embree.hh
+@@ -22,6 +22,7 @@
+ #include <common/aligned_allocator.hh>
+ #include <common/qvec.hh>
+ #include <common/log.hh> // for FError
++#include <light/light.hh> // for CHANNEL_MASK_DEFAULT
+ 
+ #include <vector>
+ #include <set>
+@@ -29,9 +30,53 @@
+ #include <embree4/rtcore.h>
+ #include <embree4/rtcore_ray.h>
+ 
++#include <cmath>
++#include <limits>
++#include <xmmintrin.h>
++
+ // qvr fork: -rtpackets (0: one ray at a time as stock; 2: occlusion rays in packets of 8; 3: also flagged coherent)
+ extern int qvr_ray_packets;
+ 
++// qvr fork: -occludercache (1: on; 0: off; 2: on, and every answer it gives is checked with a real trace).
++// Most rays are blocked, and mostly by the triangle that blocked the ray before them (the next sample of the face, the
++// next point of the light grid). A ray that clearly goes through the inside of a triangle that always blocks (solid or
++// sky: no filter) needs no trace: its answer can only be "blocked". Anything near an edge, an end of the ray or at a
++// grazing angle is traced as always, so the results are those of the traces.
++extern int qvr_occluder_cache;
++constexpr uint32_t NO_OCCLUDER = UINT32_MAX;
++
++// a triangle's plane and the three planes through its edges, facing inwards (all unit length), by component
++struct alignas(64) occluder_tri_t
++{
++    float nx[4], ny[4], nz[4], d[4];
++};
++extern std::vector<occluder_tri_t> occluder_tris; // solidgeom's triangles, then skygeom's
++
++// true: the ray hits the triangle's inside, at least OCCLUDER_MARGIN units from its edges and from the ray's ends
++inline bool Occluder_CertainHit(const occluder_tri_t &tri, const RTCRay &ray)
++{
++    constexpr float OCCLUDER_MARGIN = 0.1f;
++    const __m128 nx = _mm_load_ps(tri.nx), ny = _mm_load_ps(tri.ny), nz = _mm_load_ps(tri.nz);
++    const __m128 from = _mm_sub_ps(
++        _mm_add_ps(_mm_add_ps(_mm_mul_ps(nx, _mm_set1_ps(ray.org_x)), _mm_mul_ps(ny, _mm_set1_ps(ray.org_y))),
++            _mm_mul_ps(nz, _mm_set1_ps(ray.org_z))),
++        _mm_load_ps(tri.d));
++    const __m128 along =
++        _mm_add_ps(_mm_add_ps(_mm_mul_ps(nx, _mm_set1_ps(ray.dir_x)), _mm_mul_ps(ny, _mm_set1_ps(ray.dir_y))),
++            _mm_mul_ps(nz, _mm_set1_ps(ray.dir_z)));
++    const float den = _mm_cvtss_f32(along);
++    if (!(std::fabs(den) > 0.05f)) // grazing (or a triangle too small to use: all zeros)
++        return false;
++    const float t = -_mm_cvtss_f32(from) / den;
++    if (!(t > OCCLUDER_MARGIN && t < ray.tfar - OCCLUDER_MARGIN))
++        return false;
++    const __m128 at = _mm_add_ps(from, _mm_mul_ps(_mm_set1_ps(t), along));
++    return (_mm_movemask_ps(_mm_cmpgt_ps(at, _mm_set1_ps(OCCLUDER_MARGIN))) & 0xe) == 0xe;
++}
++
++void Occluder_CheckHit(const RTCRay &ray); // -occludercache 2
++void Occluder_PrintCheck();
++
+ struct mbsp_t;
+ class modelinfo_t;
+ struct mface_t;
+@@ -144,10 +189,12 @@ struct ray_source_info : public RTCRayQueryContext
+     raystream_embree_common_t *raystream; // may be null if this ray is not from a ray stream
+     const modelinfo_t *self;
+     int shadowmask;
++    uint32_t occluder = NO_OCCLUDER; // qvr fork: what blocked the last ray
+ 
+     ray_source_info(raystream_embree_common_t *raystream_, const modelinfo_t *self_, int shadowmask_);
+     RTCIntersectArguments setup_intersection_arguments();
+     RTCOccludedArguments setup_occluded_arguments();
++    void record_occluder(RTCOccludedArguments &args); // qvr fork: fills in occluder
+ };
+ 
+ struct triinfo
+@@ -278,7 +325,8 @@ public:
+             .normalcontrib = normalcontrib ? *normalcontrib : qvec3f{}});
+     }
+ 
+-    inline void tracePushedRaysOcclusion(const modelinfo_t *self, int shadowmask)
++    // qvr fork: hint (optional): the triangle that blocked an earlier stream like this one, updated
++    inline void tracePushedRaysOcclusion(const modelinfo_t *self, int shadowmask, uint32_t *hint = nullptr)
+     {
+         if (!_rays.size())
+             return;
+@@ -286,6 +334,35 @@ public:
+         ray_source_info ctx2(this, self, shadowmask);
+         RTCOccludedArguments embree4_args = ctx2.setup_occluded_arguments();
+         const size_t n = _rays.size();
++        if (qvr_occluder_cache && qvr_ray_packets < 2 && shadowmask == CHANNEL_MASK_DEFAULT && (hint || n > 1)) {
++            ctx2.record_occluder(embree4_args);
++            uint32_t last[2] = {hint ? *hint : NO_OCCLUDER, NO_OCCLUDER}; // the last two, the latest first
++            for (auto &io : _rays) {
++                RTCRay &ray = io.ray.ray;
++                if (last[0] != NO_OCCLUDER && Occluder_CertainHit(occluder_tris[last[0]], ray)) {
++                    if (qvr_occluder_cache == 2)
++                        Occluder_CheckHit(ray);
++                    ray.tfar = -std::numeric_limits<float>::infinity();
++                    continue;
++                }
++                if (last[1] != NO_OCCLUDER && Occluder_CertainHit(occluder_tris[last[1]], ray)) {
++                    if (qvr_occluder_cache == 2)
++                        Occluder_CheckHit(ray);
++                    ray.tfar = -std::numeric_limits<float>::infinity();
++                    std::swap(last[0], last[1]);
++                    continue;
++                }
++                ctx2.occluder = NO_OCCLUDER;
++                rtcOccluded1(scene, &ray, &embree4_args);
++                if (ctx2.occluder != NO_OCCLUDER && ctx2.occluder != last[0]) {
++                    last[1] = last[0];
++                    last[0] = ctx2.occluder;
++                }
++            }
++            if (hint)
++                *hint = last[0];
++            return;
++        }
+         if (qvr_ray_packets < 2 || n < 4) {
+             for (auto &ray : _rays)
+                 rtcOccluded1(scene, &ray.ray.ray, &embree4_args);
+diff --git a/light/light.cc b/light/light.cc
+index 51fec8e6..748e8b18 100644
+--- a/light/light.cc
++++ b/light/light.cc
+@@ -75,7 +75,7 @@ std::vector<lightsurf_t *> &EmissiveLightSurfaces()
+     return emissive_light_surfaces;
+ }
+ 
+-static void UpdateEmissiveLightSurfacesList()
++static void UpdateEmissiveLightSurfacesList(const mbsp_t &bsp)
+ {
+     emissive_light_surfaces.clear();
+ 
+@@ -84,6 +84,8 @@ static void UpdateEmissiveLightSurfacesList()
+             emissive_light_surfaces.push_back(&surf_ptr);
+         }
+     }
++
++    PrepareLightPoints(&bsp); // qvr fork
+ }
+ 
+ std::vector<facesup_t> faces_sup; // lit2/bspx stuff
+@@ -382,6 +384,8 @@ light_settings::light_settings()
+           "qvr fork: bounced light traced from N x N samples per luxel (0: as -extra); must divide -extra"},
+       rtpackets{this, "rtpackets", 0, 0, 3, &performance_group,
+           "qvr fork: occlusion rays in packets of 8 (2), also flagged coherent (3); 0: one at a time"},
++      occludercache{this, "occludercache", 1, 0, 2, &performance_group,
++          "skip the rays that the last blocking triangle certainly blocks: the same light, faster (0: trace them all; 2: check each with a trace)"},
+       bouncegate{this, "bouncegate", 0.0, 0.0, 255.0, &performance_group,
+           "qvr fork: bounced light weaker than this is skipped (0: as stock, 0.01)"},
+       exportobj{this, "exportobj", false, &output_group, "export an .OBJ for inspection"},
+@@ -493,6 +497,7 @@ void light_settings::initialize(int argc, const char **argv)
+ void light_settings::light_postinitialize(int argc, const char **argv)
+ {
+     qvr_ray_packets = rtpackets.value();
++    qvr_occluder_cache = occludercache.value();
+ 
+     if (gate.value() > 1) {
+         logging::print("WARNING: -gate value greater than 1 may cause artifacts\n");
+@@ -697,6 +702,8 @@ static void CreateLightmapSurfaces(mbsp_t *bsp)
+ static void ClearLightmapSurfaces()
+ {
+     logging::funcheader();
++    // qvr fork: their memory freed on every core (most of a second on a big map)
++    tbb::parallel_for(static_cast<size_t>(0), light_surfaces_span.size(), [](size_t i) { light_surfaces[i] = {}; });
+     light_surfaces.reset();
+     light_surfaces_span = {};
+ }
+@@ -847,7 +854,7 @@ static void LightWorld(bspdata_t *bspdata, const fs::path &source, bool forcedsc
+             light_options.debugmode == debugmodes::bouncelights); // mxd
+ 
+     MakeRadiositySurfaceLights(light_options, &bsp);
+-    UpdateEmissiveLightSurfacesList();
++    UpdateEmissiveLightSurfacesList(bsp);
+ 
+     logging::header("Direct Lighting"); // mxd
+     logging::parallel_for(static_cast<size_t>(0), bsp.dfaces.size(), [&bsp](size_t i) {
+@@ -867,7 +874,7 @@ static void LightWorld(bspdata_t *bspdata, const fs::path &source, bool forcedsc
+                 logging::header("No bounces; indirect lighting halted");
+                 break;
+             }
+-            UpdateEmissiveLightSurfacesList();
++            UpdateEmissiveLightSurfacesList(bsp);
+ 
+             logging::header(fmt::format("Indirect Lighting (pass {0})", i).c_str()); // mxd
+ 
+@@ -1414,6 +1421,7 @@ int light_main(int argc, const char **argv)
+         static_cast<float>(total_bounce_rays) / static_cast<float>(total_samplepoints),
+         static_cast<float>(total_bounce_ray_hits) / static_cast<float>(total_samplepoints));
+ #endif
++    Occluder_PrintCheck();
+     logging::print("{} empty lightmaps\n", static_cast<int>(fully_transparent_lightmaps));
+     logging::close();
+ 
+diff --git a/light/lightgrid.cc b/light/lightgrid.cc
+index 83c1cd2d..b4680a74 100644
+--- a/light/lightgrid.cc
++++ b/light/lightgrid.cc
+@@ -34,6 +34,7 @@
+ #include <common/lightgrid.hh>
+ #include <common/prtfile.hh>
+ #include <common/parallel.hh>
++#include <tbb/parallel_sort.h>
+ #include <common/qvec.hh>
+ #include <common/cmdlib.hh>
+ 
+@@ -66,9 +67,19 @@ struct lightgrid_raw_data
+     qvec3f grid_dist;
+     qvec3f grid_mins;
+     qvec3i grid_size;
+-    std::vector<lightgrid_samples_t> grid_result;
++    // qvr fork: only the points with light are stored (most are in walls or outside the map)
++    std::vector<int32_t> sample_of_point; // -1: occluded
++    std::vector<lightgrid_samples_t> samples;
+     uint8_t num_styles;
+ 
++    bool is_occluded(int grid_index) const { return sample_of_point[grid_index] < 0; }
++    const lightgrid_samples_t &sample_at(int grid_index) const
++    {
++        static const lightgrid_samples_t occluded_sample = {.occluded = true};
++        const int32_t i = sample_of_point[grid_index];
++        return i < 0 ? occluded_sample : samples[i];
++    }
++
+     int get_grid_index(int x, int y, int z) const { return (grid_size[0] * grid_size[1] * z) + (grid_size[0] * y) + x; }
+ 
+     qvec3f grid_index_to_world(const qvec3i &index) const { return grid_mins + (index * grid_dist); }
+@@ -102,7 +113,7 @@ static std::vector<uint8_t> MakeOctreeLump(const mbsp_t &bsp, const lightgrid_ra
+             for (int y = mins[1]; y < (mins[1] + size[1]); ++y) {
+                 for (int x = mins[0]; x < (mins[0] + size[0]); ++x) {
+                     int sample_index = data.get_grid_index(x, y, z);
+-                    if (data.grid_result[sample_index].occluded) {
++                    if (data.is_occluded(sample_index)) {
+                         std::get<0>(occluded_unoccluded)++;
+                     } else {
+                         std::get<1>(occluded_unoccluded)++;
+@@ -218,8 +229,8 @@ static std::vector<uint8_t> MakeOctreeLump(const mbsp_t &bsp, const lightgrid_ra
+         stored_cells += leaf.size[0] * leaf.size[1] * leaf.size[2];
+     }
+     logging::print("octree stored {} grid nodes + {} occluded = {} total, full stored {} (octree is {} percent)\n",
+-        stored_cells, occluded_cells, stored_cells + occluded_cells, data.grid_result.size(),
+-        100.0f * stored_cells / (float)data.grid_result.size());
++        stored_cells, occluded_cells, stored_cells + occluded_cells, data.sample_of_point.size(),
++        100.0f * stored_cells / (float)data.sample_of_point.size());
+ 
+     logging::print("octree nodes size: {} bytes ({} * {})\n", octree_nodes.size() * sizeof(octree_node),
+         octree_nodes.size(), sizeof(octree_node));
+@@ -236,7 +247,7 @@ static std::vector<uint8_t> MakeOctreeLump(const mbsp_t &bsp, const lightgrid_ra
+         if (node_index & lightgrid::FLAG_LEAF) {
+             // in actuality, we'd pull the data from a 3D grid stored in the leaf.
+             int i = data.get_grid_index(test_point[0], test_point[1], test_point[2]);
+-            return {data.grid_result[i], data.grid_result[i].occluded};
++            return {data.sample_at(i), data.is_occluded(i)};
+         }
+         auto &node = octree_nodes[node_index];
+         int i = child_index(node.division_point, test_point); // [0..7]
+@@ -302,7 +313,7 @@ static std::vector<uint8_t> MakeOctreeLump(const mbsp_t &bsp, const lightgrid_ra
+                     for (int x = cm[0]; x < (cm[0] + cs[0]); ++x) {
+                         int sample_index = data.get_grid_index(x, y, z);
+ 
+-                        leaf_out.samples.push_back(data.grid_result[sample_index].to_bspx_lightgrid_samples());
++                        leaf_out.samples.push_back(data.sample_at(sample_index).to_bspx_lightgrid_samples());
+                     }
+                 }
+             }
+@@ -335,7 +346,7 @@ static std::vector<uint8_t> MakeOctreeLump(const mbsp_t &bsp, const lightgrid_ra
+                     for (int x = cm[0]; x < (cm[0] + cs[0]); ++x) {
+                         int sample_index = data.get_grid_index(x, y, z);
+ 
+-                        leaf_out.samples.push_back(data.grid_result[sample_index].to_lightgrids_sampleset_t());
++                        leaf_out.samples.push_back(data.sample_at(sample_index).to_lightgrids_sampleset_t());
+                     }
+                 }
+             }
+@@ -353,7 +364,8 @@ static std::vector<uint8_t> MakeOctreeLump(const mbsp_t &bsp, const lightgrid_ra
+     Error("unreachable");
+ }
+ 
+-lightgrid_samples_t FixPointAndCalcLightgrid(const mbsp_t *bsp, qvec3f world_point)
++// qvr fork: split from FixPointAndCalcLightgrid. False: the point is in a wall and no free point is near
++static bool FixPoint(const mbsp_t *bsp, qvec3f &world_point)
+ {
+     bool occluded = Light_PointInWorld(bsp, extended_content_flags, world_point);
+     if (occluded) {
+@@ -365,9 +377,14 @@ lightgrid_samples_t FixPointAndCalcLightgrid(const mbsp_t *bsp, qvec3f world_poi
+         }
+     }
+ 
++    return !occluded;
++}
++
++lightgrid_samples_t FixPointAndCalcLightgrid(const mbsp_t *bsp, qvec3f world_point)
++{
+     lightgrid_samples_t samples;
+ 
+-    if (!occluded)
++    if (FixPoint(bsp, world_point))
+         samples = CalcLightgridAtPoint(bsp, world_point);
+     else
+         samples.occluded = true;
+@@ -397,26 +414,48 @@ void LightGrid(bspdata_t *bspdata)
+     data.grid_size = {ceil(world_size[0] / data.grid_dist[0]), ceil(world_size[1] / data.grid_dist[1]),
+         ceil(world_size[2] / data.grid_dist[2])};
+ 
+-    data.grid_result.resize(data.grid_size[0] * data.grid_size[1] * data.grid_size[2]);
++    // qvr fork: first every point's place (free or not, its leaf), then the light of the free ones, leaf by leaf: a
++    // leaf's points see the same lights, and the same walls block them. Each point's light depends on nothing else, so
++    // neither the order nor the threads change it.
++    struct open_point_t
++    {
++        qvec3f pos;
++        int leafnum;
++        int grid_index;
++    };
++    const int num_points = data.grid_size[0] * data.grid_size[1] * data.grid_size[2];
++    std::vector<open_point_t> open_points(num_points);
+ 
+-    logging::parallel_for(0, data.grid_size[0] * data.grid_size[1] * data.grid_size[2], [&](int sample_index) {
++    tbb::parallel_for(0, num_points, [&](int sample_index) {
+         const int z = (sample_index / (data.grid_size[0] * data.grid_size[1]));
+         const int y = (sample_index / data.grid_size[0]) % data.grid_size[1];
+         const int x = sample_index % data.grid_size[0];
+ 
+         qvec3f world_point = data.grid_mins + (qvec3f{x, y, z} * data.grid_dist);
+ 
+-        lightgrid_samples_t samples;
++        const bool free = FixPoint(&bsp, world_point);
++        const int leafnum =
++            free ? static_cast<int>(BSP_FindLeafAtPoint(&bsp, &bsp.dmodels[0], world_point) - bsp.dleafs.data()) : -1;
++        open_points[sample_index] = {.pos = world_point, .leafnum = leafnum, .grid_index = free ? sample_index : -1};
++    });
++
++    std::erase_if(open_points, [](const open_point_t &p) { return p.grid_index < 0; });
++    tbb::parallel_sort(open_points.begin(), open_points.end(), [](const open_point_t &a, const open_point_t &b) {
++        return std::tie(a.leafnum, a.grid_index) < std::tie(b.leafnum, b.grid_index);
++    });
+ 
+-        samples = FixPointAndCalcLightgrid(&bsp, world_point);
++    data.sample_of_point.assign(num_points, -1);
++    data.samples.resize(open_points.size());
+ 
+-        data.grid_result[sample_index] = samples;
++    logging::parallel_for(0, static_cast<int>(open_points.size()), [&](int i) {
++        data.sample_of_point[open_points[i].grid_index] = i;
++        data.samples[i] = CalcLightgridAtPoint(&bsp, open_points[i].pos);
+     });
+ 
+     // the maximum used styles across the map.
+     data.num_styles = [&]() {
+         int result = 0;
+-        for (auto &samples : data.grid_result) {
++        for (auto &samples : data.samples) {
+             result = std::max(result, samples.used_styles());
+         }
+         return result;
+diff --git a/light/ltface.cc b/light/ltface.cc
+index 54aea3c9..215c6778 100644
+--- a/light/ltface.cc
++++ b/light/ltface.cc
+@@ -36,7 +36,10 @@
+ #include <common/bspxfile.hh>
+ 
+ #include <atomic>
++#include <bit>
+ #include <cassert>
++#include <limits>
++#include <xmmintrin.h>
+ #include <cmath>
+ #include <algorithm>
+ #include <fstream>
+@@ -1330,7 +1333,7 @@ static void LightFace_Entity(
+  * Calculates light at a given point from an entity
+  */
+ static void LightPoint_Entity(const mbsp_t *bsp, raystream_occlusion_t &rs, const light_t *entity,
+-    const qvec3f &surfpoint, lightgrid_samples_t &result)
++    const qvec3f &surfpoint, lightgrid_samples_t &result, uint32_t *occluder)
+ {
+     // check lighting channels
+     if (entity->light_channel_mask.value() != CHANNEL_MASK_DEFAULT) {
+@@ -1357,7 +1360,7 @@ static void LightPoint_Entity(const mbsp_t *bsp, raystream_occlusion_t &rs, cons
+ 
+     rs.pushRay(0, surfpoint, surfpointToLightDir, surfpointToLightDist, &color);
+ 
+-    rs.tracePushedRaysOcclusion(nullptr, CHANNEL_MASK_DEFAULT);
++    rs.tracePushedRaysOcclusion(nullptr, CHANNEL_MASK_DEFAULT, occluder);
+ 
+     // add result
+     const int N = rs.numPushedRays();
+@@ -2185,106 +2188,370 @@ LightFace_SurfaceLight(const mbsp_t *bsp, lightsurf_t *lightsurf, lightmapdict_t
+     }
+ }
+ 
+-static void // mxd
+-LightPoint_SurfaceLight(const mbsp_t *bsp, const std::vector<uint8_t> *pvs, raystream_occlusion_t &rs, bool bounce,
+-    float standard_scale, float sky_scale, float hotspot_clamp, const qvec3f &surfpoint, lightgrid_samples_t &result)
++// ---------------------------------------------------------------------------------------------------------------------
++// qvr fork: the light at one point of the light grid.
++//
++// A point gets light from every lit face it might see (tens of thousands on a big map) and from every light entity.
++// Asking each of them in turn took most of the grid's time, so they are laid out once in arrays
++// (PrepareLightPoints), a leaf's points share the list of those its PVS sees, and each point throws out four at a time
++// those too far or facing away. That test only throws out what the real one certainly would: what is left goes through
++// the same code as before, in the same order, so the light is the same to the last bit.
++
++// the lit faces' points, one entry per point and style, in EmissiveLightSurfaces() order
++struct pointlights_t
++{
++    std::vector<float> px, py, pz; // where
++    std::vector<float> nx, ny, nz; // the face's normal (zero: shines all around)
++    std::vector<float> amp; // light at one unit, the brightest component
++    std::vector<float> hotspot; // no brighter than at this distance
++    std::vector<float> add; // added to the distance (sky)
++    std::vector<float> dot_bias, dot_scale; // angle factor: dot_bias + dot_scale * cosine
++    std::vector<uint32_t> origin; // the face point's index (its styles share it)
++    std::vector<const surfacelight_t *> vpl;
++    std::vector<const surfacelight_t::per_style_t *> style;
++
++    template<typename F>
++    void each(F &&f)
++    {
++        f(px), f(py), f(pz), f(nx), f(ny), f(nz), f(amp), f(hotspot), f(add), f(dot_bias), f(dot_scale);
++        f(origin), f(vpl), f(style);
++    }
++    size_t size() const { return px.size(); }
++    void clear()
++    {
++        each([](auto &v) { v.clear(); });
++    }
++    void append(pointlights_t &from, size_t first, size_t last)
++    {
++        const size_t at = size();
++        const size_t n = last - first;
++        auto copy = [&](auto &to, const auto &src) {
++            to.resize(at + n);
++            std::copy_n(src.begin() + first, n, to.begin() + at);
++        };
++        copy(px, from.px), copy(py, from.py), copy(pz, from.pz);
++        copy(nx, from.nx), copy(ny, from.ny), copy(nz, from.nz);
++        copy(amp, from.amp), copy(hotspot, from.hotspot), copy(add, from.add);
++        copy(dot_bias, from.dot_bias), copy(dot_scale, from.dot_scale);
++        copy(origin, from.origin), copy(vpl, from.vpl), copy(style, from.style);
++    }
++};
++
++// what LightPoint_SurfaceLight is given for direct (0) and bounced (1) light
++struct surflight_pass_t
++{
++    float standard_scale, sky_scale, hotspot_clamp, gate;
++};
++
++struct lightpoint_scene_t
++{
++    uint64_t generation = 0;
++
++    // light entities that can light a point, GetLights() order, those that add light first
++    struct entity_t
++    {
++        const light_t *light;
++        uint32_t origin;
++    };
++    std::vector<entity_t> entities;
++    size_t num_positive = 0;
++    std::vector<float> ex, ey, ez, reach2; // and the (squared) distance beyond which each is under the gate
++
++    surflight_pass_t passes[2];
++    pointlights_t lights[2];
++
++    // a face: its entries in lights[], and the leaves whose bits must all be in a PVS for the face to count
++    struct surf_t
++    {
++        uint32_t first[2], last[2];
++        uint32_t first_bit, last_bit;
++        bool never_in_pvs;
++    };
++    std::vector<surf_t> surfs;
++    std::vector<uint32_t> bits;
++    uint32_t num_origins = 0;
++};
++static lightpoint_scene_t lightpoint_scene;
++
++// The distance from which the entity brings no more than the gate (with a margin; its light only falls with distance)
++static float LightEntity_Reach(const light_t *entity)
+ {
++    constexpr float FAR_AWAY = 1048576.f;
+     const settings::worldspawn_keys &cfg = light_options;
+-    float surflight_gate = light_options.emissivequality.value() == emissivequality_t::HIGH ? 0 : 0.01f;
+-    if (bounce && light_options.bouncegate.value() > 0) // qvr fork: -bouncegate
+-        surflight_gate = light_options.bouncegate.value();
++    const qvec3f &color = entity->color.value();
++    const float brightest = std::max({std::fabs(color[0]), std::fabs(color[1]), std::fabs(color[2])});
+ 
+-    if (qvr_ray_packets >= 2) {
+-        // qvr fork: every surface light point's ray to this grid point in one stream (traced in packets), added in
+-        // the same order as below: the same result.
+-        rs.clearPushedRays();
+-        for (const auto &surf : EmissiveLightSurfaces()) {
+-            const surfacelight_t &vpl = *surf->vpl;
+-            if (SurfaceLight_VisCull(bsp, pvs, surf)) {
++    if (entity->projectedmip || !(cfg.scaledist.value() * entity->atten.value() > 0))
++        return std::numeric_limits<float>::infinity();
++
++    const float anglescale = entity->anglescale.value();
++    const float angle = std::fabs(1.0f - anglescale) + std::fabs(anglescale);
++    auto under_gate = [&](float dist) {
++        return std::fabs(GetLightValue(cfg, entity, dist)) * angle * brightest * (1.0f / 255.0f) * 1.001f <=
++               light_options.gate.value() * 0.999f;
++    };
++    if (!under_gate(FAR_AWAY))
++        return std::numeric_limits<float>::infinity();
++
++    float below = 0, above = FAR_AWAY;
++    for (int i = 0; i < 40; i++) {
++        const float middle = (below + above) * 0.5f;
++        (under_gate(middle) ? above : below) = middle;
++    }
++    return above * 1.001f + 1.0f;
++}
++
++void PrepareLightPoints(const mbsp_t *bsp)
++{
++    const settings::worldspawn_keys &cfg = light_options;
++    lightpoint_scene_t &scene = lightpoint_scene;
++
++    const uint64_t generation = scene.generation + 1;
++    scene = {};
++    scene.generation = generation;
++
++    for (const bool positive : {true, false}) {
++        for (const auto &entity : GetLights()) {
++            if (entity->getFormula() == LF_LOCALMIN || entity->nostaticlight.value())
+                 continue;
+-            }
+-            for (int c = 0; c < vpl.points.size(); c++) {
+-                for (auto &vpl_settings : vpl.styles) {
+-                    if (vpl_settings.bounce_level.has_value() != bounce)
+-                        continue;
+-                    const qvec3f pos = vpl.points[c];
+-                    qvec3f dir = surfpoint - pos;
+-                    const float dist = qv::length(dir);
+-                    if (dist == 0.0f)
+-                        dir = {0, 0, 1};
+-                    else
+-                        dir /= dist;
+-                    const qvec3f indirect = GetSurfaceLighting(
+-                        cfg, vpl, vpl_settings, dir, dist, qvec3f(), false, standard_scale, sky_scale, hotspot_clamp);
+-                    if (!qv::gate(indirect, surflight_gate)) {
+-                        const qvec3f back = -dir;
+-                        rs.pushRay(vpl_settings.style, pos, dir, dist, &indirect, &back);
+-                    }
+-                }
+-            }
+-        }
+-        rs.tracePushedRaysOcclusion(nullptr, CHANNEL_MASK_DEFAULT);
+-        const int numrays = rs.numPushedRays();
+-        for (int j = 0; j < numrays; j++) {
+-            if (rs.getPushedRayOccluded(j))
++            if (positive ? !(entity->light.value() > 0) : !(entity->light.value() < 0))
+                 continue;
+-            const ray_io &ray = rs.getRay(j);
+-            result.add(rs.getPushedRayColor(j), ray.index, ray.normalcontrib, 1.0f);
++            if (entity->light_channel_mask.value() != CHANNEL_MASK_DEFAULT)
++                continue;
++            const float reach = LightEntity_Reach(entity.get());
++            const qvec3f origin = entity->origin.value();
++            scene.entities.push_back({entity.get(), scene.num_origins++});
++            scene.ex.push_back(origin[0]);
++            scene.ey.push_back(origin[1]);
++            scene.ez.push_back(origin[2]);
++            scene.reach2.push_back(reach * reach);
+         }
+-        return;
++        if (positive)
++            scene.num_positive = scene.entities.size();
+     }
+ 
+-    for (const auto &surf : EmissiveLightSurfaces()) {
++    const float gate = light_options.emissivequality.value() == emissivequality_t::HIGH ? 0 : 0.01f;
++    scene.passes[0] = {cfg.surflightscale.value(), cfg.surflightskyscale.value(), 16.0f, gate};
++    // note: scale here is just to keep it close-ish to the old code
++    scene.passes[1] = {static_cast<float>(cfg.bouncescale.value() * 0.5), cfg.bouncescale.value(), 128.0f,
++        light_options.bouncegate.value() > 0 ? light_options.bouncegate.value() : gate};
++
++    for (const lightsurf_t *surf : EmissiveLightSurfaces()) {
+         const surfacelight_t &vpl = *surf->vpl;
++        lightpoint_scene_t::surf_t &out = scene.surfs.emplace_back();
+ 
+-        if (SurfaceLight_VisCull(bsp, pvs, surf)) {
+-            continue;
++        // as SurfaceLight_VisCull and VisCullEntity
++        out.first_bit = scene.bits.size();
++        out.never_in_pvs = false;
++        for (const mleaf_t *leaf : surf->leaves) {
++            if (!leaf)
++                continue;
++            const auto contents = bsp->loadversion->game->create_contents_from_native(leaf->contents);
++            if (contents.is_solid() || contents.is_sky() || contents.is_liquid())
++                continue;
++            int bit;
++            if (bsp->loadversion->game->has_cluster_support) {
++                bit = leaf->cluster;
++                if (bit < 0 || bit >= bsp->dvis.bit_offsets.size() ||
++                    bsp->dvis.get_bit_offset(VIS_PVS, bit) >= bsp->dvis.bits.size())
++                    out.never_in_pvs = true;
++            } else {
++                bit = static_cast<int>(leaf - bsp->dleafs.data()) - 1;
++                if (bit < 0 || bit >= bsp->dmodels[0].visleafs)
++                    out.never_in_pvs = true;
++            }
++            if (!out.never_in_pvs)
++                scene.bits.push_back(bit);
++        }
++        out.last_bit = scene.bits.size();
++
++        for (int pass = 0; pass < 2; pass++)
++            out.first[pass] = scene.lights[pass].size();
++
++        for (const qvec3f &point : vpl.points) {
++            const uint32_t origin = scene.num_origins++;
++            for (const auto &style : vpl.styles) {
++                const int pass = style.bounce_level.has_value();
++                const surflight_pass_t &p = scene.passes[pass];
++                pointlights_t &to = scene.lights[pass];
++                const bool omni = style.omnidirectional;
++                const float fall = cfg.scaledist.value() * style.atten;
++                const float scale = omni ? p.sky_scale : p.standard_scale;
++                const float darkest = std::min({style.color[0], style.color[1], style.color[2]});
++                const float brightest = std::max({style.color[0], style.color[1], style.color[2]});
++                // anything out of the ordinary is never thrown out early
++                const bool plain = fall > 0 && scale >= 0 && style.intensity >= 0 && darkest >= 0;
++                const qvec3f normal = omni ? qvec3f{} : vpl.surfnormal;
++
++                to.px.push_back(point[0]);
++                to.py.push_back(point[1]);
++                to.pz.push_back(point[2]);
++                to.nx.push_back(normal[0]);
++                to.ny.push_back(normal[1]);
++                to.nz.push_back(normal[2]);
++                to.amp.push_back(plain ? scale * style.intensity * brightest / (fall * fall)
++                                       : std::numeric_limits<float>::infinity());
++                to.hotspot.push_back(plain ? p.hotspot_clamp / fall : 1.0f);
++                to.add.push_back(omni ? cfg.surflightskydist.value() : 0.0f);
++                to.dot_bias.push_back(omni || style.rescale ? 0.5f : 0.0f);
++                to.dot_scale.push_back(omni ? 0.0f : (style.rescale ? 0.5f : 1.0f));
++                to.origin.push_back(origin);
++                to.vpl.push_back(&vpl);
++                to.style.push_back(&style);
++            }
+         }
+ 
+-        for (int c = 0; c < vpl.points.size(); c++) {
+-            // 1 ray
+-            for (auto &vpl_settings : vpl.styles) {
+-                if (vpl_settings.bounce_level.has_value() != bounce)
+-                    continue;
++        for (int pass = 0; pass < 2; pass++)
++            out.last[pass] = scene.lights[pass].size();
++    }
+ 
+-                qvec3f pos = vpl.points[c];
+-                qvec3f dir = surfpoint - pos;
+-                float dist = qv::length(dir);
++    // whole groups of four for CalcLightgridAtPoint
++    while (scene.ex.size() % 4) {
++        scene.ex.push_back(0);
++        scene.ey.push_back(0);
++        scene.ez.push_back(0);
++        scene.reach2.push_back(-1);
++    }
++}
+ 
+-                if (dist == 0.0f)
+-                    dir = {0, 0, 1};
+-                else
+-                    dir /= dist;
++// What each thread keeps from one point to the next
++struct lightpoint_cache_t
++{
++    uint64_t generation = 0;
++    const std::vector<uint8_t> *pvs = nullptr;
++    pointlights_t seen[2]; // the scene's lights[] in pvs
++    std::vector<uint32_t> occluders; // by origin: what blocked it last
++    std::vector<uint32_t> kept;
++    raystream_occlusion_t stream{1};
++    raystream_intersection_t sun_stream{1};
++};
++static thread_local lightpoint_cache_t lightpoint_cache;
+ 
+-                qvec3f indirect{};
++// The scene's lights that a point with this PVS (null: anywhere) may see
++static pointlights_t *LightPoint_Seen(lightpoint_cache_t &cache, const std::vector<uint8_t> *pvs)
++{
++    lightpoint_scene_t &scene = lightpoint_scene;
+ 
+-                rs.clearPushedRays();
++    if (cache.generation != scene.generation) {
++        cache.generation = scene.generation;
++        cache.pvs = nullptr;
++        cache.occluders.assign(scene.num_origins, NO_OCCLUDER);
++    }
+ 
+-                indirect = GetSurfaceLighting(
+-                    cfg, vpl, vpl_settings, dir, dist, qvec3f(), false, standard_scale, sky_scale, hotspot_clamp);
++    if (!pvs || pvs->empty() || light_options.visapprox.value() != visapprox_t::VIS)
++        return scene.lights;
++    if (pvs == cache.pvs)
++        return cache.seen;
+ 
+-                if (!qv::gate(indirect, surflight_gate)) { // Each point contributes very little to the final result
+-                    rs.pushRay(0, pos, dir, dist, &indirect);
+-                }
++    cache.pvs = pvs;
++    for (pointlights_t &seen : cache.seen)
++        seen.clear();
+ 
+-                if (!rs.numPushedRays())
+-                    continue;
++    // neighbouring faces' entries are copied together
++    uint32_t first[2] = {}, last[2] = {};
++    auto flush = [&](int pass) {
++        if (last[pass] > first[pass])
++            cache.seen[pass].append(scene.lights[pass], first[pass], last[pass]);
++    };
++    const uint8_t *vis = pvs->data();
++    for (const auto &surf : scene.surfs) {
++        bool in_pvs = !surf.never_in_pvs;
++        for (uint32_t b = surf.first_bit; in_pvs && b < surf.last_bit; b++) {
++            const uint32_t bit = scene.bits[b];
++            in_pvs = vis[bit >> 3] & (1 << (bit & 7));
++        }
++        if (!in_pvs)
++            continue;
++        for (int pass = 0; pass < 2; pass++) {
++            if (surf.first[pass] != last[pass]) {
++                flush(pass);
++                first[pass] = surf.first[pass];
++            }
++            last[pass] = surf.last[pass];
++        }
++    }
++    for (int pass = 0; pass < 2; pass++)
++        flush(pass);
++    return cache.seen;
++}
++
++// The entries (four at a time) that may bring the point more than the gate; the others certainly don't
++static void SurfaceLight_MightMatter(
++    const pointlights_t &lights, const qvec3f &point, float gate, std::vector<uint32_t> &kept)
++{
++    const size_t n = lights.size();
++    kept.resize(n + 4);
++    uint32_t *out = kept.data();
++
++    const __m128 x = _mm_set1_ps(point[0]), y = _mm_set1_ps(point[1]), z = _mm_set1_ps(point[2]);
++    const __m128 behind = _mm_set1_ps(-LIGHT_ANGLE_EPSILON - 0.001f);
++    const __m128 slack = _mm_set1_ps(1.001f), tiny = _mm_set1_ps(0.0001f), vgate = _mm_set1_ps(gate);
++
++    size_t i = 0;
++    for (; i + 4 <= n; i += 4) {
++        const __m128 dx = _mm_sub_ps(x, _mm_loadu_ps(&lights.px[i]));
++        const __m128 dy = _mm_sub_ps(y, _mm_loadu_ps(&lights.py[i]));
++        const __m128 dz = _mm_sub_ps(z, _mm_loadu_ps(&lights.pz[i]));
++        const __m128 dist =
++            _mm_sqrt_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(dx, dx), _mm_mul_ps(dy, dy)), _mm_mul_ps(dz, dz)));
++        const __m128 facing =
++            _mm_div_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(dx, _mm_loadu_ps(&lights.nx[i])),
++                                      _mm_mul_ps(dy, _mm_loadu_ps(&lights.ny[i]))),
++                           _mm_mul_ps(dz, _mm_loadu_ps(&lights.nz[i]))),
++                dist);
++        const __m128 angle = _mm_add_ps(
++            _mm_add_ps(_mm_loadu_ps(&lights.dot_bias[i]), _mm_mul_ps(_mm_loadu_ps(&lights.dot_scale[i]), facing)), tiny);
++        const __m128 d = _mm_max_ps(_mm_add_ps(dist, _mm_loadu_ps(&lights.add[i])), _mm_loadu_ps(&lights.hotspot[i]));
++        const __m128 light = _mm_mul_ps(_mm_mul_ps(_mm_loadu_ps(&lights.amp[i]), angle), slack);
++        // written so that a NaN (the point is on the light) keeps the entry
++        const __m128 drop =
++            _mm_or_ps(_mm_cmplt_ps(facing, behind), _mm_cmple_ps(light, _mm_mul_ps(vgate, _mm_mul_ps(d, d))));
++        int keep = ~_mm_movemask_ps(drop) & 0xf;
++        while (keep) {
++            *out++ = static_cast<uint32_t>(i + std::countr_zero(static_cast<unsigned>(keep)));
++            keep &= keep - 1;
++        }
++    }
++    for (; i < n; i++)
++        *out++ = static_cast<uint32_t>(i);
++    kept.resize(out - kept.data());
++}
+ 
+-                rs.tracePushedRaysOcclusion(nullptr, CHANNEL_MASK_DEFAULT);
++static void // mxd
++LightPoint_SurfaceLight(lightpoint_cache_t &cache, const pointlights_t &lights, const surflight_pass_t &pass,
++    const qvec3f &surfpoint, lightgrid_samples_t &result)
++{
++    if (!lights.size())
++        return;
+ 
+-                const int numrays = rs.numPushedRays();
+-                for (int j = 0; j < numrays; j++) {
+-                    if (rs.getPushedRayOccluded(j))
+-                        continue;
++    const settings::worldspawn_keys &cfg = light_options;
++    raystream_occlusion_t &rs = cache.stream;
+ 
+-                    qvec3f indirect = rs.getPushedRayColor(j);
++    SurfaceLight_MightMatter(lights, surfpoint, pass.gate, cache.kept);
+ 
+-                    // Q_assert(!std::isnan(indirect[0]));
++    for (const uint32_t i : cache.kept) {
++        const surfacelight_t::per_style_t &vpl_settings = *lights.style[i];
++        const qvec3f pos{lights.px[i], lights.py[i], lights.pz[i]};
++        qvec3f dir = surfpoint - pos;
++        const float dist = qv::length(dir);
+ 
+-                    result.add(indirect, vpl_settings.style, -dir, 1.0f);
+-                }
+-            }
+-        }
++        if (dist == 0.0f)
++            dir = {0, 0, 1};
++        else
++            dir /= dist;
++
++        const qvec3f indirect = GetSurfaceLighting(cfg, *lights.vpl[i], vpl_settings, dir, dist, qvec3f(), false,
++            pass.standard_scale, pass.sky_scale, pass.hotspot_clamp);
++
++        if (qv::gate(indirect, pass.gate)) // Each point contributes very little to the final result
++            continue;
++
++        rs.clearPushedRays();
++        rs.pushRay(0, pos, dir, dist, &indirect);
++        rs.tracePushedRaysOcclusion(nullptr, CHANNEL_MASK_DEFAULT, &cache.occluders[lights.origin[i]]);
++
++        if (!rs.getPushedRayOccluded(0))
++            result.add(rs.getPushedRayColor(0), vpl_settings.style, -dir, 1.0f);
+     }
+ }
+ 
+@@ -2996,13 +3263,11 @@ lightgrids_sampleset_t lightgrid_samples_t::to_lightgrids_sampleset_t() const
+ 
+ lightgrid_samples_t CalcLightgridAtPoint(const mbsp_t *bsp, const qvec3f &world_point)
+ {
+-    // TODO: use more than 1 ray for better performance
+-    raystream_occlusion_t rs(1);
+-    raystream_intersection_t rsi(1);
+-
+     const auto *pvs = Mod_LeafPvs(bsp, BSP_FindLeafAtPoint(bsp, &bsp->dmodels[0], world_point));
+ 
+-    auto &cfg = light_options;
++    lightpoint_scene_t &scene = lightpoint_scene;
++    lightpoint_cache_t &cache = lightpoint_cache;
++    const pointlights_t *seen = LightPoint_Seen(cache, pvs);
+ 
+     lightgrid_samples_t result;
+ 
+@@ -3014,24 +3279,36 @@ lightgrid_samples_t CalcLightgridAtPoint(const mbsp_t *bsp, const qvec3f &world_
+      * clamp any values that may have gone negative.
+      */
+ 
++    // qvr fork: entities[first..last) within reach, tested four at a time, in their order
++    const size_t num_entities = scene.entities.size();
++    auto cast_entities = [&](size_t first, size_t last) {
++        const __m128 x = _mm_set1_ps(world_point[0]), y = _mm_set1_ps(world_point[1]), z = _mm_set1_ps(world_point[2]);
++        for (size_t i = first & ~size_t(3); i < last; i += 4) {
++            const __m128 dx = _mm_sub_ps(x, _mm_loadu_ps(&scene.ex[i]));
++            const __m128 dy = _mm_sub_ps(y, _mm_loadu_ps(&scene.ey[i]));
++            const __m128 dz = _mm_sub_ps(z, _mm_loadu_ps(&scene.ez[i]));
++            const __m128 d2 = _mm_add_ps(_mm_add_ps(_mm_mul_ps(dx, dx), _mm_mul_ps(dy, dy)), _mm_mul_ps(dz, dz));
++            const int near = _mm_movemask_ps(_mm_cmple_ps(d2, _mm_loadu_ps(&scene.reach2[i])));
++            for (size_t k = 0; k < 4; k++) {
++                if ((near & (1 << k)) && i + k >= first && i + k < last) {
++                    const auto &entity = scene.entities[i + k];
++                    LightPoint_Entity(
++                        bsp, cache.stream, entity.light, world_point, result, &cache.occluders[entity.origin]);
++                }
++            }
++        }
++    };
++
+     /* positive lights */
+-    for (const auto &entity : GetLights()) {
+-        if (entity->getFormula() == LF_LOCALMIN)
+-            continue;
+-        if (entity->nostaticlight.value())
+-            continue;
+-        if (entity->light.value() > 0)
+-            LightPoint_Entity(bsp, rs, entity.get(), world_point, result);
+-    }
++    cast_entities(0, scene.num_positive);
+ 
+     for (const sun_t &sun : GetSuns())
+         if (sun.sunlight > 0)
+-            LightPoint_Sky(bsp, rsi, &sun, world_point, result);
++            LightPoint_Sky(bsp, cache.sun_stream, &sun, world_point, result);
+ 
+     // mxd. Add surface lights...
+     // FIXME: negative surface lights
+-    LightPoint_SurfaceLight(
+-        bsp, pvs, rs, false, cfg.surflightscale.value(), cfg.surflightskyscale.value(), 16.0f, world_point, result);
++    LightPoint_SurfaceLight(cache, seen[0], scene.passes[0], world_point, result);
+ 
+ #if 0
+     // FIXME: port to lightgrid
+@@ -3046,24 +3323,16 @@ lightgrid_samples_t CalcLightgridAtPoint(const mbsp_t *bsp, const qvec3f &world_
+ #endif
+ 
+     /* negative lights */
+-    for (const auto &entity : GetLights()) {
+-        if (entity->getFormula() == LF_LOCALMIN)
+-            continue;
+-        if (entity->nostaticlight.value())
+-            continue;
+-        if (entity->light.value() < 0)
+-            LightPoint_Entity(bsp, rs, entity.get(), world_point, result);
+-    }
++    cast_entities(scene.num_positive, num_entities);
++
+     for (const sun_t &sun : GetSuns())
+         if (sun.sunlight < 0)
+-            LightPoint_Sky(bsp, rsi, &sun, world_point, result);
++            LightPoint_Sky(bsp, cache.sun_stream, &sun, world_point, result);
+ 
+     // from IndirectLightFace
+ 
+     /* add bounce lighting */
+-    // note: scale here is just to keep it close-ish to the old code
+-    LightPoint_SurfaceLight(
+-        bsp, pvs, rs, true, cfg.bouncescale.value() * 0.5, cfg.bouncescale.value(), 128.0f, world_point, result);
++    LightPoint_SurfaceLight(cache, seen[1], scene.passes[1], world_point, result);
+ 
+     LightPoint_ScaleAndClamp(result);
+ 
+diff --git a/light/trace_embree.cc b/light/trace_embree.cc
+index 78dc008d..ed4d5f5d 100644
+--- a/light/trace_embree.cc
++++ b/light/trace_embree.cc
+@@ -19,6 +19,8 @@
+ 
+ #include <light/trace_embree.hh>
+ 
++#include <atomic>
++
+ #include <light/light.hh>
+ #include <light/trace.hh> // for SampleTexture
+ 
+@@ -29,6 +31,7 @@
+ #include <set>
+ 
+ int qvr_ray_packets = 0;
++int qvr_occluder_cache = 1;
+ sceneinfo skygeom; // sky. always occludes.
+ sceneinfo solidgeom; // solids. always occludes.
+ sceneinfo filtergeom; // conditional occluders.. needs to run ray intersection filter
+@@ -41,8 +44,96 @@ RTCScene scene;
+ 
+ static const mbsp_t *bsp_static;
+ 
++std::vector<occluder_tri_t> occluder_tris;
++static size_t occluder_sky_start;
++static std::atomic<uint64_t> occluder_checked, occluder_wrong;
++
++// for solidgeom and skygeom, in this order: see occluder_tris
++static void AddOccluders(const sceneinfo &info)
++{
++    RTCGeometry geom = rtcGetGeometry(scene, info.geomID);
++    const float *verts = static_cast<const float *>(rtcGetGeometryBufferData(geom, RTC_BUFFER_TYPE_VERTEX, 0));
++    const int *indices = static_cast<const int *>(rtcGetGeometryBufferData(geom, RTC_BUFFER_TYPE_INDEX, 0));
++
++    for (size_t i = 0; i < info.triInfo.size(); i++) {
++        qvec3d v[3];
++        for (int k = 0; k < 3; k++) {
++            const float *p = verts + 4 * static_cast<size_t>(indices[i * 3 + k]);
++            v[k] = {p[0], p[1], p[2]};
++        }
++
++        occluder_tri_t &out = occluder_tris.emplace_back();
++        memset(&out, 0, sizeof(out));
++
++        const qvec3d cross = qv::cross(v[1] - v[0], v[2] - v[0]);
++        const double twice_area = qv::length(cross);
++        const double longest =
++            std::max({qv::length(v[1] - v[0]), qv::length(v[2] - v[1]), qv::length(v[0] - v[2])});
++        if (!(twice_area > 2.0 * longest)) // under 2 units high: never used (the zeros never hit)
++            continue;
++
++        const qvec3d normal = cross / twice_area;
++        qvec3d planes[4] = {normal};
++        double dists[4] = {qv::dot(normal, v[0])};
++        for (int k = 0; k < 3; k++) {
++            planes[k + 1] = qv::normalize(qv::cross(normal, v[(k + 1) % 3] - v[k]));
++            dists[k + 1] = qv::dot(planes[k + 1], v[k]);
++        }
++        for (int k = 0; k < 4; k++) {
++            out.nx[k] = planes[k][0];
++            out.ny[k] = planes[k][1];
++            out.nz[k] = planes[k][2];
++            out.d[k] = dists[k];
++        }
++    }
++}
++
++// the ray's argument filter: called for the hit that blocks it
++static void RecordOccluder_FilterFuncN(const struct RTCFilterFunctionNArguments *args)
++{
++    auto *rsi = static_cast<ray_source_info *>(args->context);
++
++    for (unsigned int i = 0; i < args->N; i++) {
++        if (args->valid[i] != -1)
++            continue;
++        const unsigned geomID = RTCHitN_geomID(args->hit, args->N, i);
++        const unsigned primID = RTCHitN_primID(args->hit, args->N, i);
++        if (geomID == solidgeom.geomID)
++            rsi->occluder = primID;
++        else if (geomID == skygeom.geomID)
++            rsi->occluder = static_cast<uint32_t>(occluder_sky_start + primID);
++        else
++            rsi->occluder = NO_OCCLUDER;
++    }
++}
++
++void ray_source_info::record_occluder(RTCOccludedArguments &args)
++{
++    args.filter = RecordOccluder_FilterFuncN;
++    args.flags = static_cast<RTCRayQueryFlags>(args.flags | RTC_RAY_QUERY_FLAG_INVOKE_ARGUMENT_FILTER);
++}
++
++void Occluder_CheckHit(const RTCRay &ray)
++{
++    ray_source_info ctx(nullptr, nullptr, CHANNEL_MASK_DEFAULT);
++    RTCOccludedArguments args = ctx.setup_occluded_arguments();
++    RTCRay copy = ray;
++    rtcOccluded1(scene, &copy, &args);
++    occluder_checked++;
++    if (!(copy.tfar < 0.0f))
++        occluder_wrong++;
++}
++
++void Occluder_PrintCheck()
++{
++    if (qvr_occluder_cache == 2)
++        logging::print("occluder cache: {} rays answered without a trace, {} of them wrong\n", occluder_checked.load(),
++            occluder_wrong.load());
++}
++
+ void ResetEmbree()
+ {
++    occluder_tris.clear();
+     skygeom = {};
+     solidgeom = {};
+     filtergeom = {};
+@@ -685,6 +776,12 @@ void Embree_TraceInit(const mbsp_t *bsp)
+ 
+     rtcCommitScene(scene);
+ 
++    occluder_tris.clear();
++    occluder_tris.reserve(solidgeom.triInfo.size() + skygeom.triInfo.size());
++    AddOccluders(solidgeom);
++    occluder_sky_start = occluder_tris.size();
++    AddOccluders(skygeom);
++
+     // keep a backup of solidfaces
+     for (const mface_t *face : solidfaces) {
+         shadow_casting_solid_faces.insert(face);
+-- 
+2.42.0.windows.2
+

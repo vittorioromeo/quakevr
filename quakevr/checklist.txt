@@ -121,6 +121,9 @@ Flat-screen or VR: Shove the armed enforcer once (kick him in flat): his free ha
 VR: Let go of the lighter near your belt and, as it flies home, grip the flashlight while it is lit up: the flashlight comes to your hand, never the lighter passing by. {tags:vr} {test:highlight_destruction}
 Flat-screen or VR: Walls you called "not a light" in your third lamp review no longer break like lamps: on e1m5 the bands of carved skulls (city5_6; not at the scene's start, walk on to find them), elsewhere a clock, brick, wood and painted panels {tags:mods,weapons} {test:ambshafts2_sky_e1m5}
 Flat-screen: with Weapons and Keys on "Touch takes them", walk into a map's weapons: they stay. Look at one from a few steps away and press Force Grab (mouse 4), or look down at it from right beside it and press Grab / Pull (H): it is in your hand, loaded. {tags:flatscreen,weapons} {test:flat_weapon_pickup}
+Flat-screen or VR: relighting a map (Graphics > Relighting > Relight This Map) is about twice as fast, with the same light; the bar moves evenly to its end. {tags:vr,flatscreen} {test:vrarena_calm}
+Flat-screen or VR: maps you relit before the update keep their light: Relight These Maps skips them instead of doing them again. {tags:vr,flatscreen,installer} {test:vrarena_calm}
+Flat-screen or VR: Kill a grunt that carried a gun, then keep shooting or cutting one leg of the body: that leg takes the damage and comes off. Before, hits on a leg could go to the whole body instead, when the gun he no longer held lay there unseen. {tags:enemies,weapons} {test:run_armoredfoes}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
