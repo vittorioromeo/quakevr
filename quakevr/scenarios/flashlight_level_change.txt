@@ -1,0 +1,8 @@
+# flashlight_level_change: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". flashobs: the
+# flashlight switched off at every level change, left where it is (ROUND28 "flashobs").
+title e1m1 with the flashlight lit: a level change puts it out
+map e1m1
+god
+notarget
+cmd vr_flashlight_toggle
+hint Your flashlight is lit. Take it in a hand, clip it on a gun or wear it (Always on Head), then type changelevel e1m2 in the console or walk into e1m1's exit: e1m2 starts with it switched off, still where you left it. A save made lit and loaded stays lit.

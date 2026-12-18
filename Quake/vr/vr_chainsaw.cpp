@@ -143,7 +143,10 @@ struct ChainsawState
     float     smokeDue[2]{0.f, 0.f};      // each hand's chainsaw's puffs due (a share of one carried on)
     double    shakePrinted{-1.0};         // vr_debug_chainsaw's last shake line (vr_gametime)
     double pullKickAt[2]{-1.0, -1.0}; // each hand's chainsaw's last pull's kick (vr_gametime; -1 none): it shakes after it
-    float pullKick[2]{0.f, 0.f};      // how hard (1 a good pull, weakPullShare a weak one)
+    float     pullKick[2]{0.f, 0.f}; // how hard (1 a good pull, weakPullShare a weak one)
+    glm::vec3 takenAt{0.f};          // the handle as a fist took it (world): a dry cord's where it hung
+    glm::mat3 takenTurn{1.f};        // and its turn then
+    bool      takenDry{false};       // taken off a dry chainsaw (where it hung, not from its seat)
 };
 
 // The cord's hint (vr_chainsaw_cord_hint; Vittorio, 2026-10-19: a player never found that the chainsaw starts by its
@@ -167,6 +170,25 @@ struct Dangle
     float     now{0.f};   // cm off its seat this frame (the swing and the sway)
     float     peak{0.f};  // cm, the most since vr_chainsaw_cord_info
 };
+// A dry chainsaw's cord (oneusecues, ROUND28; his words 2026-12-17: "make the ripcord stay in a fully extended position
+// so that it can be grabbed but not pulled, as a further suggestion that there's nothing the player can do"): out of
+// fuel and not running, its handle hangs on the cord pulled all the way out (as far as a pull draws it: the seat's
+// distance from the hole and vr_chainsaw_pull_distance), a pendulum the saw's motion swings. A fist takes it where it
+// hangs; held, a tug past the cord's length is a dry pull (no start: the server plays the one-use weapons' spent tell,
+// the game's VR_OneUse_Spent); further, the hand lets go and it hangs again. Fuelled again, it flies back to its seat.
+constexpr float dryTug      = 0.05f; // metres past the cord's length the fist goes: a dry pull
+constexpr float dryRearm    = 0.02f; // back within this of it: the next dry pull may come
+constexpr float dryLetGo    = 0.2f;  // metres past it: the hand lets go
+constexpr float hangDamping = 1.2f;  // 1/s, the swing's damping
+struct Hang
+{
+    int       hand{-1}; // the dry chainsaw's hand its handle hangs from (-1 none)
+    glm::vec3 pos{0.f}, vel{0.f};
+    glm::vec3 lastHole{0.f};
+    double    time{-1.0};    // vr_gametime of the last step (-1: start afresh)
+    bool      placed{false}; // pos is where a hand let it go (start from there, not from its seat)
+    float     length{0.f};   // world units: the cord's length out this frame
+};
 struct CordDraw
 {
     gfx::TubeBatch cord, handle;
@@ -178,6 +200,7 @@ struct Saw
     Handle        handle;
     ChainsawState st;
     Dangle        dangle;
+    Hang          hang;
     coil::Cord    cord;
     CordDraw      cordDraw;
     bool          pulledHere{};
@@ -293,6 +316,12 @@ const Handle& handleOf(const qmodel_t* model)
 {
     const int stat = hand == HAND_MAIN ? protocol::STAT_QVR_WEAPONCLIP : protocol::STAT_QVR_WEAPONCLIP2;
     return za::max(cl.statsf[stat], static_cast<float>(cl.stats[stat]));
+}
+
+// `hand`'s chainsaw out of fuel and not running: its cord hangs out, nothing to pull (Hang).
+[[nodiscard]] bool dry(int hand)
+{
+    return !(flagsOf(hand) & wpnFlagSawRunning) && fuelOf(hand) <= 0.f;
 }
 
 // The exhaust of the chainsaw drawn as `ve` (world) and the way its smoke leaves it (a unit vector).
@@ -453,13 +482,25 @@ void fistOf(const hands::State& s, int hand, glm::vec3& point, glm::vec3& dir)
 
 void letGo(int sawHand, const glm::vec3& from)
 {
-    auto& st        = currentSaw().st;
+    auto& ownerSaw = currentSaw();
+    auto& st       = ownerSaw.st;
+    st.holder      = -1;
+    st.armed       = true;
+    st.peakSpeed   = 0.f;
+    if (st.sawDrawn[sawHand] && dry(sawHand))
+    {
+        // A dry cord: it hangs on from where the hand let it go (Hang).
+        auto& hang  = ownerSaw.hang;
+        hang.hand   = sawHand;
+        hang.pos    = from;
+        hang.vel    = glm::vec3{0.f};
+        hang.time   = -1.0;
+        hang.placed = true;
+        return;
+    }
     st.retractFrom  = vr_gametime;
     st.retractHand  = sawHand;
     st.retractStart = from;
-    st.holder       = -1;
-    st.armed        = true;
-    st.peakSpeed    = 0.f;
 }
 
 void debugLog(const char* what, int hand, float ext, float speed)
@@ -485,6 +526,116 @@ void setPulled(bool pulled)
     const auto ctx           = seat::currentCtx({});
     saws.get(ctx).pulledHere = pulled;
     savePull(ctx.index(), pulled);
+}
+
+// A dry cord's length out (world units): the handle's seat from the hole and a whole pull's distance.
+[[nodiscard]] float dryLength(int sawHand, const glm::vec3& hole)
+{
+    const auto& st = currentSaw().st;
+    return glm::distance(st.seatWorld[sawHand], hole) + metres(za::fmax(1.f, vr_chainsaw_pull_distance.value) * 0.01f);
+}
+
+// The handle's turn from seated to drawn with its underside to the hole (its top away along `up`), its x as near its
+// seated x as that allows.
+[[nodiscard]] glm::mat3 hangTurn(const view::ViewEntity& ve, const Handle& handle, const glm::vec3& seat, const glm::vec3& up)
+{
+    const glm::vec3 xs = glm::normalize(view::modelPoint(ve, handle.seat + glm::vec3{1.f, 0.f, 0.f}) - seat);
+    const glm::vec3 zs = view::modelPoint(ve, handle.seat + glm::vec3{0.f, 0.f, 1.f}) - seat;
+    glm::vec3       x  = xs - up * glm::dot(xs, up);
+    x = glm::length(x) > 1e-4f ? glm::normalize(x) : glm::normalize(glm::cross(up, glm::vec3{0.f, 1.f, 0.f}));
+    return frameOf(x, up) * glm::transpose(frameOf(xs, zs));
+}
+
+// The dry cord this frame (Hang): no cord held nor flying back, a chainsaw drawn dry: the hand whose chainsaw's handle
+// hangs (-1 none), its handle placed (st.handlePos, st.handleTurn, st.drawHandle). Fuelled again, the handle starts
+// flying back to its seat from where it hung.
+int hangStep()
+{
+    auto& ownerSaw = currentSaw();
+    auto& st       = ownerSaw.st;
+    auto& hang     = ownerSaw.hang;
+    auto& handle   = ownerSaw.handle;
+    if (st.holder >= 0 || st.retractHand >= 0)
+    {
+        return -1;
+    }
+    int hand = -1;
+    if (hang.hand >= 0 && st.sawDrawn[hang.hand] && dry(hang.hand))
+    {
+        hand = hang.hand;
+    }
+    else if (st.sawDrawn[HAND_MAIN] && dry(HAND_MAIN))
+    {
+        hand = HAND_MAIN;
+    }
+    else if (st.sawDrawn[HAND_OFF] && dry(HAND_OFF))
+    {
+        hand = HAND_OFF;
+    }
+    if (hand < 0)
+    {
+        if (hang.hand >= 0 && st.sawDrawn[hang.hand] && hang.time >= 0.0)
+        {
+            st.retractFrom  = vr_gametime; // (fuelled again)
+            st.retractHand  = hang.hand;
+            st.retractStart = hang.pos;
+        }
+        hang.hand   = -1;
+        hang.time   = -1.0;
+        hang.placed = false;
+        return st.retractHand;
+    }
+    const view::ViewEntity* ve   = sawIn(hand);
+    const glm::vec3         hole = view::modelPoint(*ve, handle.hole);
+    const float             len  = dryLength(hand, hole);
+    const double            now  = vr_gametime;
+    const glm::vec3         down{0.f, 0.f, -1.f};
+    const bool jumped = hang.hand == hand && hang.time >= 0.0 && glm::distance(hole, hang.lastHole) > metres(dangleJump);
+    if (hang.hand != hand || hang.time < 0.0 || now < hang.time || jumped)
+    {
+        if (jumped || (!hang.placed && hang.hand == hand))
+        {
+            hang.pos = hole + down * len;
+        }
+        else if (!hang.placed)
+        {
+            hang.pos = st.seatWorld[hand]; // (it falls out of its seat to the cord's length)
+        }
+        hang.vel    = glm::vec3{0.f};
+        hang.placed = false;
+    }
+    else if (const float dt = static_cast<float>(za::min(now - hang.time, 0.05)); dt > 0.f)
+    {
+        const glm::vec3 gravity = down * metres(9.81f);
+        const int       n       = za::clamp(static_cast<int>(za::ceil(dt * 240.f)), 1, 12);
+        const float     h       = dt / static_cast<float>(n);
+        for (int i = 0; i < n; i++)
+        {
+            hang.vel += gravity * h;
+            hang.vel *= za::max(0.f, 1.f - hangDamping * h);
+            hang.pos += hang.vel * h;
+            // The cord: no farther from the hole than its length (the hole moving through the frame).
+            const glm::vec3 at  = glm::mix(hang.lastHole, hole, static_cast<float>(i + 1) / static_cast<float>(n));
+            const glm::vec3 off = hang.pos - at;
+            if (const float l = glm::length(off); l > len)
+            {
+                const glm::vec3 out = off / l;
+                hang.pos            = at + out * len;
+                hang.vel -= out * za::max(0.f, glm::dot(hang.vel, out));
+            }
+        }
+    }
+    hang.hand           = hand;
+    hang.time           = now;
+    hang.lastHole       = hole;
+    hang.length         = len;
+    const glm::vec3 off = hang.pos - hole;
+    const glm::vec3 up  = glm::length(off) > 1e-3f ? off / glm::length(off) : down;
+    st.handlePos        = hang.pos;
+    st.handleAxis = glm::normalize(view::modelPoint(*ve, handle.seat + glm::vec3{1.f, 0.f, 0.f}) - st.seatWorld[hand]);
+    st.handleTurn = st.heldTurn = hangTurn(*ve, handle, st.seatWorld[hand], up);
+    st.drawHandle               = true;
+    return hand;
 }
 
 // The cord's hint this frame (no cord held nor flying back): the hand whose chainsaw's handle dangles (-1 none), its
@@ -591,6 +742,27 @@ void cordInfo_f()
         dangle.now,
         dangle.peak);
     dangle.peak = 0.f;
+    // The dry cord (Hang): its handle's distance from the cord's hole against the cord's length (the test reads it).
+    const auto& ownerSaw = currentSaw();
+    const auto& hang     = ownerSaw.hang;
+    const auto& st       = ownerSaw.st;
+    if (hang.hand >= 0 && hang.time >= 0.0 && st.sawDrawn[hang.hand])
+    {
+        const glm::vec3 hole = view::modelPoint(*sawIn(hang.hand), ownerSaw.handle.hole);
+        const glm::vec3 at   = st.holder >= 0 ? st.handlePos : hang.pos; // (held: in the fist)
+        Con_Printf(
+            "chainsaw dry cord: hangs on the %s hand's chainsaw, %.1f cm from the hole, its length %.1f cm, %.1f cm "
+            "under it%s\n",
+            hang.hand == HAND_MAIN ? "main" : "off",
+            glm::distance(at, hole) / units::metresToUnits() * 100.f,
+            hang.length / units::metresToUnits() * 100.f,
+            (hole.z - at.z) / units::metresToUnits() * 100.f,
+            st.holder >= 0 ? " (held)" : "");
+    }
+    else
+    {
+        Con_Printf("chainsaw dry cord: none hanging%s\n", st.holder >= 0 ? " (a cord held)" : "");
+    }
 }
 
 // vr_chainsaw_cord_pulled 0|1: as if a cord had been pulled (1) or never (0).
@@ -646,7 +818,9 @@ void fit_f()
         glm::vec3 op, od;
         fistOf(s, HAND_OFF, op, od);
         hands::angleVectors(glm::vec3{0.f, cl.viewangles[YAW], 0.f}, fwd, right, up);
-        const glm::vec3 d = (st.seatWorld[HAND_MAIN] - op) / units::metresToUnits();
+        const auto&     hang = currentSaw().hang; // (a dry cord: where it hangs)
+        const glm::vec3 at   = hang.hand == HAND_MAIN && hang.time >= 0.0 ? hang.pos : st.seatWorld[HAND_MAIN];
+        const glm::vec3 d    = (at - op) / units::metresToUnits();
         Con_Printf("vr_chainsaw_fit: the cord's handle from the off hand's fist: right %.3f up %.3f back %.3f m\n",
                    glm::dot(d, right),
                    glm::dot(d, up),
@@ -690,6 +864,7 @@ void reset()
     auto& cordDraw = ownerSaw.cordDraw;
     st             = ChainsawState{};
     dangle         = Dangle{};
+    ownerSaw.hang  = Hang{};
     handle         = Handle{}; // (keyed by a model: a new map may load it elsewhere)
     cord.hide();
     cordDraw = {};
@@ -771,7 +946,10 @@ bool grip(int hand, bool pressed)
     }
     glm::vec3 p, d;
     fistOf(s, hand, p, d);
-    const float dist = glm::distance(p, st.seatWorld[sawHand]);
+    const auto&     hang    = currentSaw().hang;
+    const bool      hanging = hang.hand == sawHand && hang.time >= 0.0 && st.drawHandle; // (a dry cord: where it hangs)
+    const glm::vec3 at      = hanging ? hang.pos : st.seatWorld[sawHand];
+    const float     dist    = glm::distance(p, at);
     if (vr_debug_chainsaw.value)
     {
         Con_Printf("chainsaw cord (%s hand): grip %.1f cm from the handle (reach %.0f)\n",
@@ -790,7 +968,10 @@ bool grip(int hand, bool pressed)
     st.heldFrom        = vr_gametime;
     st.handleSign      = 0.f;
     st.gripTaken[hand] = true;
-    debugLog("taken", hand, 0.f, 0.f);
+    st.takenDry        = hanging;
+    st.takenAt         = at;
+    st.takenTurn       = hanging ? st.handleTurn : glm::mat3{1.f};
+    debugLog(hanging ? "taken where it hangs (dry)" : "taken", hand, 0.f, 0.f);
     return true;
 }
 
@@ -887,8 +1068,12 @@ void setupView(const hands::State& s)
         st.retractHand = -1;
     }
 
-    const int sawHand = st.holder >= 0 ? 1 - st.holder : st.retractHand >= 0 ? st.retractHand : dangleStep();
-    if (st.holder >= 0 || st.retractHand >= 0)
+    const int hangHand = hangStep(); // (a dry chainsaw's cord hanging out, or flying back as it is fuelled)
+    const int sawHand  = st.holder >= 0        ? 1 - st.holder
+                         : st.retractHand >= 0 ? st.retractHand
+                         : hangHand >= 0       ? hangHand
+                                               : dangleStep();
+    if (st.holder >= 0 || st.retractHand >= 0 || hangHand >= 0)
     {
         dangle.hand = -1;
         dangle.time = -1.0;
@@ -914,7 +1099,27 @@ void setupView(const hands::State& s)
                                                         : 0.f; // m/s away from the hole (vr_handsource.hpp)
         st.peakSpeed          = za::max(st.peakSpeed * 0.5f, speed);
         const float need      = metres(za::fmax(1.f, vr_chainsaw_pull_distance.value) * 0.01f);
-        if (st.armed && ext >= need)
+        bool        gone      = false;
+        if (dry(sawHand))
+        {
+            // A dry cord (Hang): out all the way already. A tug past its length tells the server (a pull with no
+            // fuel: the one-use weapons' spent tell); further, the hand lets go.
+            const float len = dryLength(sawHand, hole);
+            const float far = glm::length(out);
+            if (st.armed && far >= len + metres(dryTug))
+            {
+                st.armed       = false;
+                st.pulledUntil = vr_gametime + pullLatch;
+                st.pulledBy    = h;
+                debugLog("tugged dry: no fuel, nothing to pull", h, ext, st.peakSpeed);
+            }
+            else if (!st.armed && far < len + metres(dryRearm))
+            {
+                st.armed = true;
+            }
+            gone = far > len + metres(dryLetGo);
+        }
+        else if (st.armed && ext >= need)
         {
             st.armed = false;
             if (st.peakSpeed >= vr_chainsaw_pull_speed.value)
@@ -939,11 +1144,12 @@ void setupView(const hands::State& s)
             st.armed = true;
             debugLog("back: ready for the next pull", h, ext, speed);
         }
-        if (ext > need + metres(cordLength))
+        if (gone || ext > need + metres(cordLength))
         {
             debugLog("out past its length: let go", h, ext, speed);
-            st.handlePos = p;
-            letGo(sawHand, p);
+            // (a dry cord's handle slips out of the fist at the cord's end, and hangs from there)
+            st.handlePos = gone ? hole + dir * dryLength(sawHand, hole) : p;
+            letGo(sawHand, st.handlePos);
         }
         else
         {
@@ -961,9 +1167,9 @@ void setupView(const hands::State& s)
             const glm::mat3 turn  = frameOf(axis * st.handleSign, up) * glm::transpose(frameOf(xs, zs));
             const float     b     = static_cast<float>(za::clamp((vr_gametime - st.heldFrom) / grabBlend, 0.0, 1.0));
             const float     eased = b * b * (3.f - 2.f * b);
-            st.handlePos          = glm::mix(seatW, p, eased);
+            st.handlePos          = glm::mix(st.takenDry ? st.takenAt : seatW, p, eased);
             st.handleAxis         = axis;
-            st.handleTurn = st.heldTurn = slerpTurn(glm::mat3{1.f}, turn, eased);
+            st.handleTurn = st.heldTurn = slerpTurn(st.takenDry ? st.takenTurn : glm::mat3{1.f}, turn, eased);
             st.drawHandle               = true;
         }
     }
@@ -998,7 +1204,7 @@ bool handleOff(int hand, int& frame)
     auto& ownerSaw = currentSaw();
     auto& st       = ownerSaw.st;
     auto& dangle   = ownerSaw.dangle;
-    if (dangle.hand != hand || !st.drawHandle || st.holder >= 0 || st.retractHand >= 0)
+    if ((dangle.hand != hand && ownerSaw.hang.hand != hand) || !st.drawHandle || st.holder >= 0 || st.retractHand >= 0)
     {
         return false;
     }
@@ -1011,7 +1217,10 @@ bool handleEntity(const view::ViewEntity*& saw, glm::vec3& origin, glm::vec3& an
     auto&     ownerSaw = currentSaw();
     auto&     st       = ownerSaw.st;
     auto&     dangle   = ownerSaw.dangle;
-    const int sawHand  = st.holder >= 0 ? 1 - st.holder : st.retractHand >= 0 ? st.retractHand : dangle.hand;
+    const int sawHand  = st.holder >= 0            ? 1 - st.holder
+                         : st.retractHand >= 0     ? st.retractHand
+                         : ownerSaw.hang.hand >= 0 ? ownerSaw.hang.hand
+                                                   : dangle.hand;
     if (!st.drawHandle || sawHand < 0 || !st.sawDrawn[sawHand] || !vr_chainsaw_model_handle.value)
     {
         return false;

@@ -126,6 +126,7 @@
 #include "vr_gameplaypresets.hpp"
 #include "vr_bloodstream.hpp"
 #include "vr_goresound.hpp"
+#include "vr_shootlights.hpp"
 #include "vr_grasssound.hpp"
 #include "vr_grasshands.hpp"
 #include "vr_bloodprints.hpp"
@@ -180,6 +181,7 @@
 #include "vr_msgtokens.hpp"
 #include "vr_ctrlicons.hpp"
 #include "vr_text3d.hpp"
+#include "vr_oneusescreen.hpp"
 #include "vr_tips.hpp"
 #include "vr_timescale.hpp"
 #include "vr_timescale_tracking.hpp"
@@ -2749,6 +2751,8 @@ extern "C" void VR_ClientInit()
     worldui::registerCommands();      // (the maps' menu panels: vr_worldui_*)
     weaponwheel::registerCommands();  // (the weapon wheel: vr_wheel_pick, vr_weaponwheel_dump, vr_weaponwheel_test)
     worldrelight::registerCommands(); // (the world's light round the craters: vr_brush_bake_world_info, its test)
+    shootlights::registerCommands();
+    shootlights::registerClientCommands(); // (vr_shootlights: the lamps of light textures shot out)
     lightfixtures::registerCommands(); // (geomodlights: a light fixture blasted away puts its lights out: vr_light_fixtures, its test)
     geomodnet::registerCommands(); // (the carved world in multiplayer: vr_geomod_net, vr_geomod_replica)
     textweaks::registerCommands(); // (vr_textweak, vr_textweaks_reload, vr_textweaks_test)
@@ -2771,6 +2775,7 @@ extern "C" void VR_ClientInit()
     geomoddoors::registerTestCommands();
     worldrelight::registerTestCommands();
     lightfixtures::registerTestCommands();
+    shootlights::registerTestCommands();
     carvesupport::registerTestCommands();
     Cmd_AddCommand("vr_geomodaudio_test", audio::carveTest_f);
     drill::initTest();
@@ -2819,6 +2824,7 @@ extern "C" void VR_ClientInit()
     Cmd_AddCommand("vr_bigfont", bigfont::report_f);
     fontstyle::init(); // Menu > Fonts (vr_fontstyle.cpp): its cvars rebuild the font as they change; vr_fontstyle_test
     text3d::init();    // vr_fontstyle_live_test (vr_text3d.cpp)
+    oneusescreen::init(); // vr_oneuse_screen_test (vr_oneusescreen.cpp)
     Cmd_AddCommand("vr_checklist", checklist::command_f);
 #ifndef QVR_DEDICATED
     Cmd_AddCommand("vr_scenario", [] { scenario::command(scenario::validateView); });
@@ -2916,6 +2922,7 @@ extern "C" void VR_ClientInit()
     Cmd_AddCommand("vr_water_blood_spray", particles::bloodSprayTest_f);
     Cmd_AddCommand("vr_particle_light_report", particles::lightReport_f);
     Cmd_AddCommand("vr_particle_waste_report", particles::wasteReport_f);
+    Cmd_AddCommand("vr_particle_census", particles::census_f);
     Cmd_AddCommand("vr_blood_emitters", particles::bloodEmitters_f);
     Cmd_AddCommand("vr_particle_jobs_test", particles::jobsTest_f);
     Cmd_AddCommand("vr_particle_lying_test", particles::lyingTest_f);

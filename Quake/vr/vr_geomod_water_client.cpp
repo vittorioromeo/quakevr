@@ -14,6 +14,10 @@
 #include "Zancle/Base/Memset.hpp"
 #include <math.h>
 #include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include "vr_particles.hpp"
+#include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 namespace qvr::geomodwater
 {
 namespace
@@ -46,6 +50,7 @@ struct FloodRender
 {
     za::Vector<za::UniquePtr<FloodModel>>   models;
     za::Vector<za::UniquePtr<CascadeModel>> cascades;
+    za::Vector<za::UniquePtr<CascadeModel>> flows; // (fluidflow) a flow's sheet each (`cascade`: its index)
     za::Vector<unsigned>                    flatLight;
     texture_t                               fallbackTex[3]{};
 };
@@ -133,6 +138,15 @@ void dropModels()
         }
     }
     floodRender.cascades.clear();
+    for (const za::UniquePtr<CascadeModel>& cm : floodRender.flows)
+    {
+        if (cm->slot >= 0 && cm->epoch == brushes::slotEpoch())
+        {
+            R_RuntimeBrushUpload(cm->slot, nullptr, 0, nullptr, 0, nullptr, 0);
+            brushes::freeRenderSlot(cm->slot);
+        }
+    }
+    floodRender.flows.clear();
 }
 
 // The surfaces' models.
@@ -346,22 +360,24 @@ void upload(FloodModel& fm, bool hasWorld)
     fm.uploaded = true;
 }
 
-void fillCascadeModel(CascadeModel& cm, const Cascade& c, const Source& src, int index)
+// A liquid sheet's model (a waterfall's crossed ribbons, a flow's arc): `quads` quads of 4 corners each (moved every
+// frame: uploadSheet), the first half on plane 0, the rest on plane 1, inside lo..hi; the liquid's look.
+void fillSheetModel(CascadeModel&    cm,
+                    const Source&    src,
+                    int              index,
+                    int              quads,
+                    const mplane_t&  p0,
+                    const mplane_t&  p1,
+                    const glm::vec3& lo,
+                    const glm::vec3& hi,
+                    const char*      name,
+                    int              id)
 {
     using brushes::detail::Built;
     Built& b            = cm.built;
     b                   = Built{};
     b.leafs[0].contents = CONTENTS_EMPTY;
     b.leafs[1].contents = CONTENTS_EMPTY;
-    mplane_t p0{}, p1{};
-    p0.normal[0] = 0.70710678f;
-    p0.normal[1] = 0.70710678f;
-    p0.dist      = static_cast<float>(c.top.x * 0.70710678 + c.top.y * 0.70710678);
-    p0.type      = PLANE_ANYZ;
-    p1.normal[0] = -0.70710678f;
-    p1.normal[1] = 0.70710678f;
-    p1.dist      = static_cast<float>(-c.top.x * 0.70710678 + c.top.y * 0.70710678);
-    p1.type      = PLANE_ANYZ;
     b.planes.pushBack(p0);
     b.planes.pushBack(p1);
     mtexinfo_t ti{};
@@ -378,30 +394,22 @@ void fillCascadeModel(CascadeModel& cm, const Cascade& c, const Source& src, int
     {
         b.texofs[i] = i > type ? 1 : 0;
     }
-    const int       liquidFlag = src.contents == CONTENTS_SLIME  ? SURF_DRAWSLIME
-                                 : src.contents == CONTENTS_LAVA ? SURF_DRAWLAVA
-                                                                 : SURF_DRAWWATER;
-    const float     hw         = static_cast<float>(c.width * 0.5);
-    const glm::vec3 lo{static_cast<float>(c.top.x) - hw - 12.f,
-                       static_cast<float>(c.top.y) - hw - 12.f,
-                       static_cast<float>(c.zBot) - 4.f};
-    const glm::vec3 hi{static_cast<float>(c.top.x) + hw + 12.f,
-                       static_cast<float>(c.top.y) + hw + 12.f,
-                       static_cast<float>(c.top.z) + 4.f};
+    const int liquidFlag = src.contents == CONTENTS_SLIME  ? SURF_DRAWSLIME
+                           : src.contents == CONTENTS_LAVA ? SURF_DRAWLAVA
+                                                           : SURF_DRAWWATER;
     b.edges.pushBack(medge_t{});
-    // 2 crossed vertical sheets, each 2-sided = 4 surfaces (16 verts, 24 indices).
-    for (int sheet = 0; sheet < 2; ++sheet)
+    for (int k = 0; k < quads; ++k)
     {
-        for (int side = 0; side < 2; ++side)
+        const int side = k & 1;
         {
             const int first = static_cast<int>(b.surfedges.size());
             const int vbase = static_cast<int>(b.vertexes.size());
             for (int i = 0; i < 4; ++i)
             {
                 mvertex_t v{};
-                v.position[0] = static_cast<float>(c.top.x);
-                v.position[1] = static_cast<float>(c.top.y);
-                v.position[2] = static_cast<float>(i < 2 ? c.top.z : c.zBot);
+                v.position[0] = i == 1 || i == 2 ? hi.x : lo.x;
+                v.position[1] = lo.y;
+                v.position[2] = i < 2 ? hi.z : lo.z;
                 b.vertexes.pushBack(v);
             }
             for (int i = 0; i < 4; ++i)
@@ -430,7 +438,7 @@ void fillCascadeModel(CascadeModel& cm, const Cascade& c, const Source& src, int
     for (za::SizeT k = 0; k < b.surfaces.size(); ++k)
     {
         msurface_t& sf = b.surfaces[k];
-        sf.plane       = &b.planes[k / 2];
+        sf.plane       = &b.planes[k * 2 / b.surfaces.size()];
         sf.texinfo     = &b.texinfo[0];
         for (int i = 0; i < 3; ++i)
         {
@@ -439,7 +447,7 @@ void fillCascadeModel(CascadeModel& cm, const Cascade& c, const Source& src, int
         }
         mnode_t& nd     = b.nodes[k];
         nd              = mnode_t{};
-        nd.plane        = &b.planes[k / 2];
+        nd.plane        = &b.planes[k * 2 / b.surfaces.size()];
         nd.firstsurface = static_cast<unsigned>(k);
         nd.numsurfaces  = 1;
         for (int i = 0; i < 3; ++i)
@@ -468,84 +476,59 @@ void fillCascadeModel(CascadeModel& cm, const Cascade& c, const Source& src, int
     }
     b.mins = lo - 1.f;
     b.maxs = hi + 1.f;
-    q_snprintf(cm.mod.name, sizeof(cm.mod.name), "*qvrfall/%d", index);
-    brushes::detail::apply(&cm.mod, &b, 0x4800 + index, MOD_BRUSH_RUNTIME_WATER, index);
+    q_snprintf(cm.mod.name, sizeof(cm.mod.name), "%s/%d", name, index);
+    brushes::detail::apply(&cm.mod, &b, id + index, MOD_BRUSH_RUNTIME_WATER, index);
     for (int i = 0; i <= TEXTYPE_COUNT; ++i)
     {
         cm.mod.texofs[i] = 0;
     }
 }
 
-bool uploadCascade(CascadeModel& cm, const Cascade& c, double now, bool hasWorld)
+// One side of a sheet's quad: its corners (in order round it) and their texture coordinates.
+struct SheetQuad
 {
-    const qvr_brush_reserve_t* r = R_RuntimeBrushReserve();
-    if (cm.slot < 0 || cm.slot >= r->slots || !r->lmxy)
-    {
-        return false;
-    }
-    const double age = now - c.t0;
-    if (!c.persistent && (age < 0.0 || age >= c.duration))
-    {
-        return false;
-    }
-    const double fallT  = za::clamp(age / 0.28, 0.0, 1.0);
-    const double curBot = c.top.z + (c.zBot - c.top.z) * (fallT * fallT);
-    double       curTop = c.top.z;
-    if (!c.persistent && age > c.duration - 0.65)
-    {
-        const double u = za::clamp((age - (c.duration - 0.65)) / 0.65, 0.0, 1.0);
-        curTop         = c.top.z + (c.zBot - c.top.z) * (u * u);
-    }
-    if (curTop - curBot < 2.0)
-    {
-        return false;
-    }
-    brushes::detail::Built&                      b          = cm.built;
-    const int                                    firstVert  = r->firstvert + cm.slot * QVR_BRUSH_SLOT_VERTS;
-    const int                                    firstIndex = r->firstindex + cm.slot * QVR_BRUSH_SLOT_INDEXES;
-    za::InPlaceVector<glvert_t, 32>              verts;
-    za::InPlaceVector<unsigned, 48>              indexes;
-    za::InPlaceVector<bmodel_draw_indirect_t, 2> cmds;
-    const float lu = (static_cast<float>(r->lmxy[cm.slot * 2]) + 0.5f * QVR_BRUSH_SLOT_LMW) / static_cast<float>(r->lmwidth);
-    const float     lv          = (static_cast<float>(r->lmxy[cm.slot * 2 + 1]) + 0.5f * QVR_BRUSH_SLOT_LMH) /
-                                  static_cast<float>(r->lmheight);
-    const float     hw          = static_cast<float>(c.width * 0.5);
-    const float     cx          = static_cast<float>(c.top.x);
-    const float     cy          = static_cast<float>(c.top.y);
-    const float     leanX       = static_cast<float>(c.dir.x * 8.0);
-    const float     leanY       = static_cast<float>(c.dir.y * 8.0);
-    const float     zHi         = static_cast<float>(curTop);
-    const float     zLo         = static_cast<float>(curBot);
-    const float     vScroll     = static_cast<float>(now) * 1.5f;
-    const glm::vec2 tangents[2] = {glm::vec2{0.70710678f, -0.70710678f}, glm::vec2{0.70710678f, 0.70710678f}};
+    glm::vec3 p[4]{};
+    glm::vec2 st[4]{};
+};
 
+// A sheet's quads uploaded to its slot, each both ways round (the model's surfaces: 2 a quad, fillSheetModel); its
+// flat light taken once, at `lightAt`.
+void uploadSheet(CascadeModel&    cm,
+                 const SheetQuad* quads,
+                 int              count,
+                 const glm::vec3& lightAt,
+                 bool             hasWorld,
+                 float            gain  = 0.5f,
+                 float            least = 28.f)
+{
+    const qvr_brush_reserve_t*                          r          = R_RuntimeBrushReserve();
+    brushes::detail::Built&                             b          = cm.built;
+    const int                                           firstVert  = r->firstvert + cm.slot * QVR_BRUSH_SLOT_VERTS;
+    const int                                           firstIndex = r->firstindex + cm.slot * QVR_BRUSH_SLOT_INDEXES;
+    za::InPlaceVector<glvert_t, QVR_BRUSH_SLOT_VERTS>   verts;
+    za::InPlaceVector<unsigned, QVR_BRUSH_SLOT_INDEXES> indexes;
+    za::InPlaceVector<bmodel_draw_indirect_t, 2>        cmds;
+    const float lu = (static_cast<float>(r->lmxy[cm.slot * 2]) + 0.5f * QVR_BRUSH_SLOT_LMW) / static_cast<float>(r->lmwidth);
+    const float            lv = (static_cast<float>(r->lmxy[cm.slot * 2 + 1]) + 0.5f * QVR_BRUSH_SLOT_LMH) /
+                                static_cast<float>(r->lmheight);
     bmodel_draw_indirect_t cmd{};
     cmd.firstIndex    = static_cast<GLuint>(firstIndex);
     cmd.instanceCount = 1;
-    for (int k = 0; k < 4; ++k)
+    for (int k = 0; k < count * 2 && static_cast<za::SizeT>(k) < b.surfaces.size(); ++k)
     {
-        const int        sheet   = k / 2;
-        const int        side    = k & 1;
-        const glm::vec2& t       = tangents[sheet];
-        const glm::vec3  quad[4] = {
-            {cx - t.x * hw, cy - t.y * hw, zHi},
-            {cx + t.x * hw, cy + t.y * hw, zHi},
-            {cx + leanX + t.x * hw, cy + leanY + t.y * hw, zLo},
-            {cx + leanX - t.x * hw, cy + leanY - t.y * hw, zLo},
-        };
-        const float uVals[4] = {-hw / 128.f, hw / 128.f, hw / 128.f, -hw / 128.f};
-        const float vVals[4] = {zHi / 128.f + vScroll, zHi / 128.f + vScroll, zLo / 128.f + vScroll, zLo / 128.f + vScroll};
-        const int vbase                                     = firstVert + static_cast<int>(verts.size());
+        const SheetQuad& q                                  = quads[k / 2];
+        const int        side                               = k & 1;
+        const int        vbase                              = firstVert + static_cast<int>(verts.size());
         b.surfaces[static_cast<za::SizeT>(k)].vbo_firstvert = vbase;
         for (int i = 0; i < 4; ++i)
         {
             const int qi = side == 0 ? i : 3 - i;
             glvert_t  gv{};
-            gv.pos[0] = quad[qi].x;
-            gv.pos[1] = quad[qi].y;
-            gv.pos[2] = quad[qi].z;
-            gv.st[0]  = uVals[qi];
-            gv.st[1]  = vVals[qi];
+            gv.pos[0] = q.p[qi].x;
+            gv.pos[1] = q.p[qi].y;
+            gv.pos[2] = q.p[qi].z;
+            gv.st[0]  = q.st[qi].x;
+            gv.st[1]  = q.st[qi].y;
             gv.st[2]  = lu;
             gv.st[3]  = lv;
             gv.lmofs  = 0.f;
@@ -574,17 +557,17 @@ bool uploadCascade(CascadeModel& cm, const Cascade& c, double now, bool hasWorld
         unsigned lightTexel = 0xff585858u;
         if (hasWorld)
         {
-            vec3_t       mid = {cx, cy, (zHi + zLo) * 0.5f};
+            vec3_t       mid = {lightAt.x, lightAt.y, lightAt.z};
             vec3_t       rgb = {128.f, 128.f, 128.f};
             lightcache_t lc{};
             if (R_LightPointColor(mid, 0.f, &lc, rgb) <= 0)
             {
-                mid[2] = zHi + 8.f;
+                mid[2] += 16.f;
                 R_LightPointColor(mid, 0.f, &lc, rgb);
             }
-            const unsigned r8 = static_cast<unsigned>(za::clamp(rgb[0] * 0.5f, 28.f, 255.f));
-            const unsigned g8 = static_cast<unsigned>(za::clamp(rgb[1] * 0.5f, 28.f, 255.f));
-            const unsigned b8 = static_cast<unsigned>(za::clamp(rgb[2] * 0.5f, 28.f, 255.f));
+            const unsigned r8 = static_cast<unsigned>(za::clamp(rgb[0] * gain, least, 255.f));
+            const unsigned g8 = static_cast<unsigned>(za::clamp(rgb[1] * gain, least, 255.f));
+            const unsigned b8 = static_cast<unsigned>(za::clamp(rgb[2] * gain, least, 255.f));
             lightTexel        = 0xff000000u | (b8 << 16) | (g8 << 8) | r8;
         }
         floodRender.flatLight.assign(static_cast<za::SizeT>(QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH), lightTexel);
@@ -596,6 +579,149 @@ bool uploadCascade(CascadeModel& cm, const Cascade& c, double now, bool hasWorld
         }
         cm.lightUploaded = true;
     }
+}
+
+[[nodiscard]] bool slotOk(const CascadeModel& cm)
+{
+    const qvr_brush_reserve_t* r = R_RuntimeBrushReserve();
+    return cm.slot >= 0 && cm.slot < r->slots && r->lmxy;
+}
+
+void fillCascadeModel(CascadeModel& cm, const Cascade& c, const Source& src, int index)
+{
+    mplane_t p0{}, p1{};
+    p0.normal[0]       = 0.70710678f;
+    p0.normal[1]       = 0.70710678f;
+    p0.dist            = static_cast<float>(c.top.x * 0.70710678 + c.top.y * 0.70710678);
+    p0.type            = PLANE_ANYZ;
+    p1.normal[0]       = -0.70710678f;
+    p1.normal[1]       = 0.70710678f;
+    p1.dist            = static_cast<float>(-c.top.x * 0.70710678 + c.top.y * 0.70710678);
+    p1.type            = PLANE_ANYZ;
+    const float     hw = static_cast<float>(c.width * 0.5);
+    const glm::vec3 lo{static_cast<float>(c.top.x) - hw - 12.f,
+                       static_cast<float>(c.top.y) - hw - 12.f,
+                       static_cast<float>(c.zBot) - 4.f};
+    const glm::vec3 hi{static_cast<float>(c.top.x) + hw + 12.f,
+                       static_cast<float>(c.top.y) + hw + 12.f,
+                       static_cast<float>(c.top.z) + 4.f};
+    // 2 crossed vertical sheets, each 2-sided = 4 surfaces (16 verts, 24 indices).
+    fillSheetModel(cm, src, index, 4, p0, p1, lo, hi, "*qvrfall", 0x4800);
+}
+
+bool uploadCascade(CascadeModel& cm, const Cascade& c, double now, bool hasWorld)
+{
+    if (!slotOk(cm))
+    {
+        return false;
+    }
+    const double age = now - c.t0;
+    if (!c.persistent && (age < 0.0 || age >= c.duration))
+    {
+        return false;
+    }
+    const double fallT  = za::clamp(age / 0.28, 0.0, 1.0);
+    const double curBot = c.top.z + (c.zBot - c.top.z) * (fallT * fallT);
+    double       curTop = c.top.z;
+    if (!c.persistent && age > c.duration - 0.65)
+    {
+        const double u = za::clamp((age - (c.duration - 0.65)) / 0.65, 0.0, 1.0);
+        curTop         = c.top.z + (c.zBot - c.top.z) * (u * u);
+    }
+    if (curTop - curBot < 2.0)
+    {
+        return false;
+    }
+    const float     hw          = static_cast<float>(c.width * 0.5);
+    const float     cx          = static_cast<float>(c.top.x);
+    const float     cy          = static_cast<float>(c.top.y);
+    const float     leanX       = static_cast<float>(c.dir.x * 8.0);
+    const float     leanY       = static_cast<float>(c.dir.y * 8.0);
+    const float     zHi         = static_cast<float>(curTop);
+    const float     zLo         = static_cast<float>(curBot);
+    const float     vScroll     = static_cast<float>(now) * 1.5f;
+    const glm::vec2 tangents[2] = {glm::vec2{0.70710678f, -0.70710678f}, glm::vec2{0.70710678f, 0.70710678f}};
+    SheetQuad       quads[2];
+    for (int sheet = 0; sheet < 2; ++sheet)
+    {
+        const glm::vec2& t = tangents[sheet];
+        SheetQuad&       q = quads[sheet];
+        q.p[0]             = {cx - t.x * hw, cy - t.y * hw, zHi};
+        q.p[1]             = {cx + t.x * hw, cy + t.y * hw, zHi};
+        q.p[2]             = {cx + leanX + t.x * hw, cy + leanY + t.y * hw, zLo};
+        q.p[3]             = {cx + leanX - t.x * hw, cy + leanY - t.y * hw, zLo};
+        q.st[0]            = {-hw / 128.f, zHi / 128.f + vScroll};
+        q.st[1]            = {hw / 128.f, zHi / 128.f + vScroll};
+        q.st[2]            = {hw / 128.f, zLo / 128.f + vScroll};
+        q.st[3]            = {-hw / 128.f, zLo / 128.f + vScroll};
+    }
+    uploadSheet(cm, quads, 2, glm::vec3{cx, cy, (zHi + zLo) * 0.5f}, hasWorld);
+    return true;
+}
+
+// (fluidflow) A flow's sheet: the stream's top and bottom faces (each flowSegments quads along its arc, both ways
+// round), the opening's width across.
+constexpr int flowSegments = 6;
+
+void fillFlowModel(CascadeModel& cm, const Flow& f, const Source& src, int index)
+{
+    mplane_t p0{};
+    p0.normal[0] = static_cast<float>(f.dir.x);
+    p0.normal[1] = static_cast<float>(f.dir.y);
+    p0.dist      = static_cast<float>(f.mouth.x * f.dir.x + f.mouth.y * f.dir.y);
+    p0.type      = PLANE_ANYZ;
+    // The farthest it can reach: its fastest out (300) for the time to fall from the opening's top to its floor.
+    const double    reach = 300.0 * za::sqrt(2.0 * za::max(0.0, f.top - f.floorZ) / flowGravity) + 8.0;
+    const float     half  = static_cast<float>(f.width * 0.5 + 8.0);
+    const glm::vec3 m{f.mouth};
+    const glm::vec3 far{static_cast<float>(f.mouth.x + f.dir.x * reach), static_cast<float>(f.mouth.y + f.dir.y * reach), 0.f};
+    const glm::vec3 lo{za::min(m.x, far.x) - half, za::min(m.y, far.y) - half, static_cast<float>(f.floorZ) - 4.f};
+    const glm::vec3 hi{za::max(m.x, far.x) + half, za::max(m.y, far.y) + half, static_cast<float>(f.top) + 4.f};
+    fillSheetModel(cm, src, index, flowSegments * 2 * 2, p0, p0, lo, hi, "*qvrflow", 0x4900);
+}
+
+bool uploadFlow(CascadeModel& cm, const Flow& f, const FlowNow& fn, double now, bool hasWorld)
+{
+    if (!slotOk(cm) || fn.strength <= 0.0)
+    {
+        return false;
+    }
+    // Each face falls from its height at the opening as a thing thrown out at the stream's speed would, to the height
+    // it lands at; out of the opening at first (its front reaching that far over a quarter second).
+    const glm::dvec3 across{-f.dir.y * f.width * 0.5, f.dir.x * f.width * 0.5, 0.0};
+    const double     grow   = za::clamp((now - f.t0) / 0.25, 0.05, 1.0);
+    const float      scroll = static_cast<float>(now) * 1.5f;
+    SheetQuad        quads[flowSegments * 2];
+    for (int face = 0; face < 2; ++face)
+    {
+        const double z0   = face == 0 ? fn.zHi : fn.zLo;
+        const double fall = za::max(0.0, z0 - fn.land);
+        const double xEnd = fn.speed * za::sqrt(2.0 * fall / flowGravity) * grow;
+        double       arc  = 0.0;
+        glm::dvec3   prev{f.mouth.x, f.mouth.y, z0};
+        for (int i = 0; i < flowSegments; ++i)
+        {
+            const double     x1 = xEnd * (i + 1) / flowSegments;
+            const double     t1 = x1 / fn.speed;
+            const glm::dvec3 next{f.mouth.x + f.dir.x * x1, f.mouth.y + f.dir.y * x1, z0 - 0.5 * flowGravity * t1 * t1};
+            const double     arc1 = arc + glm::length(next - prev);
+            SheetQuad&       q    = quads[face * flowSegments + i];
+            q.p[0]                = glm::vec3{prev - across};
+            q.p[1]                = glm::vec3{prev + across};
+            q.p[2]                = glm::vec3{next + across};
+            q.p[3]                = glm::vec3{next - across};
+            const float hw        = static_cast<float>(f.width * 0.5 / 128.0);
+            const float v0        = static_cast<float>(-arc / 128.0) + scroll;
+            const float v1        = static_cast<float>(-arc1 / 128.0) + scroll;
+            q.st[0]               = {-hw, v0};
+            q.st[1]               = {hw, v0};
+            q.st[2]               = {hw, v1};
+            q.st[3]               = {-hw, v1};
+            prev                  = next;
+            arc                   = arc1;
+        }
+    }
+    uploadSheet(cm, quads, flowSegments * 2, glm::vec3{f.mouth.x, f.mouth.y, (fn.zLo + fn.zHi) * 0.5}, hasWorld, 0.8f, 96.f); // (churned, full of air: paler, never dark)
     return true;
 }
 
@@ -705,23 +831,138 @@ void makeModels(Scene& state, bool hasWorld)
         floodRender.cascades.pushBack(ZA_MOVE(cm));
         ++state.modelCount;
     }
+    // (fluidflow) the flows still to show, flowsDrawn at most
+    for (za::SizeT fi = 0; fi < state.flows.size() && floodRender.flows.size() < static_cast<za::SizeT>(flowsDrawn); ++fi)
+    {
+        const Flow& f = state.flows[fi];
+        if (now >= f.until || f.source < 0 || static_cast<za::SizeT>(f.source) >= state.sources.size())
+        {
+            continue;
+        }
+        const int slot = brushes::takeRenderSlot();
+        if (slot < 0)
+        {
+            break;
+        }
+        za::UniquePtr<CascadeModel> cm = za::makeUnique<CascadeModel>();
+        cm->slot                       = slot;
+        cm->epoch                      = brushes::slotEpoch();
+        cm->cascade                    = static_cast<int>(fi);
+        fillFlowModel(*cm, f, state.sources[static_cast<za::SizeT>(f.source)], static_cast<int>(fi));
+        floodRender.flows.pushBack(ZA_MOVE(cm));
+        ++state.modelCount;
+    }
+}
+
+// (fluidflow) The flows' and waterfalls' rush of particles (made here, on every client, from the floods each works
+// out: a remote client sees the same): flowRate a second a stream at its strongest (a flow's strength, a waterfall's
+// while it shows), flowRateTotal a second in all (a few at most held over), none once they end.
+void flowEffects(Scene& state, double now, double clientTime)
+{
+    const double dt = za::clamp(now - state.fxLast, 0.0, 0.1);
+    state.fxLast    = now;
+    if (dt <= 0.0)
+    {
+        return; // (a second view this frame: made once)
+    }
+    if (now - state.fxSecond >= 1.0)
+    {
+        state.fxSecond     = now;
+        state.fxThisSecond = 0;
+    }
+    state.fxAllowed = za::min(state.fxAllowed + flowRateTotal * static_cast<float>(dt), 8.f);
+    const auto emit = [&](float& owed, float strength, particles::Rush& r)
+    {
+        owed           = za::min(owed + flowRate * strength * static_cast<float>(dt), 4.f);
+        const int want = za::min(static_cast<int>(owed), static_cast<int>(state.fxAllowed));
+        if (want <= 0)
+        {
+            return;
+        }
+        owed -= static_cast<float>(want);
+        state.fxAllowed -= static_cast<float>(want);
+        r.count        = want;
+        r.time         = clientTime;
+        const int made = particles::rush(r);
+        state.fxMade += made;
+        state.fxThisSecond += made;
+        state.fxMostSecond = za::max(state.fxMostSecond, state.fxThisSecond);
+    };
+    for (Flow& f : state.flows)
+    {
+        const FlowNow fn = flowNow(state, f, now);
+        if (fn.strength <= 0.0)
+        {
+            continue;
+        }
+        const double    fall = za::max(0.0, (fn.zLo + fn.zHi) * 0.5 - fn.land);
+        const double    x = fn.speed * za::sqrt(2.0 * fall / flowGravity) * za::clamp((now - f.t0) / 0.25, 0.05, 1.0);
+        particles::Rush r;
+        r.org = glm::vec3{f.mouth};
+        r.across = glm::vec3{static_cast<float>(-f.dir.y * f.width * 0.5), static_cast<float>(f.dir.x * f.width * 0.5), 0.f};
+        r.vel      = glm::vec3{static_cast<float>(f.dir.x * fn.speed), static_cast<float>(f.dir.y * fn.speed), 0.f};
+        r.landAt   = glm::vec3{static_cast<float>(f.mouth.x + f.dir.x * x),
+                               static_cast<float>(f.mouth.y + f.dir.y * x),
+                               static_cast<float>(fn.land)};
+        r.zLo      = static_cast<float>(fn.zLo);
+        r.zHi      = static_cast<float>(fn.zHi);
+        r.liquid   = state.sources[static_cast<za::SizeT>(f.source)].contents;
+        r.onLiquid = fn.land > f.floorZ + 0.5;
+        emit(f.owed, static_cast<float>(fn.strength), r);
+    }
+    for (Cascade& c : state.cascades)
+    {
+        const double age = now - c.t0;
+        if (c.source < 0 || static_cast<za::SizeT>(c.source) >= state.sources.size() || age < 0.18 ||
+            (!c.persistent && age >= c.duration - 0.35))
+        {
+            continue;
+        }
+        const glm::dvec2 d = glm::length(c.dir) > 1e-6 ? glm::normalize(c.dir) : glm::dvec2{1.0, 0.0};
+        const float fade = c.persistent ? 1.f : static_cast<float>(za::clamp((c.duration - 0.35 - age) / 0.5, 0.0, 1.0));
+        particles::Rush r;
+        r.org      = glm::vec3{c.top};
+        r.across   = glm::vec3{static_cast<float>(-d.y * c.width * 0.5), static_cast<float>(d.x * c.width * 0.5), 0.f};
+        r.vel      = glm::vec3{static_cast<float>(c.dir.x * 20.0), static_cast<float>(c.dir.y * 20.0), -60.f};
+        r.landAt   = glm::vec3{static_cast<float>(c.top.x + c.dir.x * 8.0),
+                               static_cast<float>(c.top.y + c.dir.y * 8.0),
+                               static_cast<float>(c.zBot)};
+        r.zLo      = static_cast<float>(c.zBot + (c.top.z - c.zBot) * 0.5);
+        r.zHi      = static_cast<float>(c.top.z);
+        r.liquid   = state.sources[static_cast<za::SizeT>(c.source)].contents;
+        r.onLiquid = true;
+        emit(c.owed, za::min(1.f, static_cast<float>(c.width / 28.0)) * fade, r);
+    }
 }
 
 } // namespace
-void addToScene(bool hasWorld)
+void addToScene(bool hasWorld, double clientTime)
 {
     if (!svstatus::local().active)
     {
         updateFloods(false);
     }
     water::syncFloods(); // (geomodwater2) the settled surfaces to the wave mesh
-    Scene& state = scene();
-    if (floodRender.models.empty() && floodRender.cascades.empty() && state.surfaces.empty() &&
-        state.cascades.empty() && state.drainSheets.empty())
+    Scene&       state = scene();
+    const double now   = realtime;
+    flowEffects(state, now, clientTime);
+    if (floodRender.models.empty() && floodRender.cascades.empty() && floodRender.flows.empty() &&
+        state.surfaces.empty() && state.cascades.empty() && state.drainSheets.empty())
     {
         return;
     }
     bool stale = state.modelsStale;
+    // (fluidflow) once every flow has ended, their sheets' slots given back (nothing of them left)
+    bool flowsOn = false;
+    for (const Flow& f : state.flows)
+    {
+        flowsOn |= now < f.until;
+    }
+    stale |= !floodRender.flows.empty() && !flowsOn;
+    for (const za::UniquePtr<CascadeModel>& cm : floodRender.flows)
+    {
+        stale |= cm->epoch != brushes::slotEpoch();
+    }
     for (const za::UniquePtr<FloodModel>& m : floodRender.models)
     {
         stale |= m->epoch != brushes::slotEpoch();
@@ -743,7 +984,6 @@ void addToScene(bool hasWorld)
             cl_visedicts[cl_numvisedicts++] = &e;
         }
     };
-    const double now = realtime;
     for (const za::UniquePtr<FloodModel>& m : floodRender.models)
     {
         if (!m->uploaded)
@@ -815,6 +1055,31 @@ void addToScene(bool hasWorld)
         }
         pushVisEdict(e);
     }
+    state.flowsShown = 0;
+    for (const za::UniquePtr<CascadeModel>& cm : floodRender.flows)
+    {
+        if (cm->cascade < 0 || static_cast<za::SizeT>(cm->cascade) >= state.flows.size())
+        {
+            continue;
+        }
+        const Flow& f = state.flows[static_cast<za::SizeT>(cm->cascade)];
+        if (!uploadFlow(*cm, f, flowNow(state, f, now), now, hasWorld))
+        {
+            continue;
+        }
+        entity_t& e = cm->ent;
+        e.model     = &cm->mod;
+        e.colormap  = vid.colormap;
+        e.alpha     = ENTALPHA_DEFAULT;
+        e.scale     = ENTSCALE_DEFAULT;
+        for (int i = 0; i < 3; ++i)
+        {
+            e.origin[i] = 0.f;
+            e.angles[i] = 0.f;
+        }
+        pushVisEdict(e);
+        ++state.flowsShown;
+    }
 }
 
 void reupload()
@@ -827,12 +1092,15 @@ void reupload()
             m->mod.texofs[i] = 0;
         }
     }
-    for (const za::UniquePtr<CascadeModel>& cm : floodRender.cascades)
+    for (za::Vector<za::UniquePtr<CascadeModel>>* list : {&floodRender.cascades, &floodRender.flows})
     {
-        cm->lightUploaded = false;
-        for (int i = 0; i <= TEXTYPE_COUNT; ++i)
+        for (const za::UniquePtr<CascadeModel>& cm : *list)
         {
-            cm->mod.texofs[i] = 0;
+            cm->lightUploaded = false;
+            for (int i = 0; i <= TEXTYPE_COUNT; ++i)
+            {
+                cm->mod.texofs[i] = 0;
+            }
         }
     }
 }
@@ -847,6 +1115,13 @@ bool isFloodModel(const qmodel_t* m)
         }
     }
     for (const za::UniquePtr<CascadeModel>& cm : floodRender.cascades)
+    {
+        if (&cm->mod == m)
+        {
+            return true;
+        }
+    }
+    for (const za::UniquePtr<CascadeModel>& cm : floodRender.flows)
     {
         if (&cm->mod == m)
         {

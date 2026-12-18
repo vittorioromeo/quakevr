@@ -1,0 +1,97 @@
+// vr_shootlights.hpp -- shootlights: the lamps of the world's light-emitting textures shot out (his words, 2026-12-17:
+// "bullets, projectiles, and splash damage [should] damage and eventually destroy these lights in a convincing fashion,
+// reusing the real-time relighting technology to affect the level's lighting").
+//
+// - Lamps: a texture's glowing regions, found from its texels, not its name (any expansion's glow texture: Dawn of the
+//   Machine's mg_tech04_8g as id's tlight02): its fullbright texels (palette 224-255), small gaps closed (a 3x3
+//   closing), joined 8-way across the tile's edges; a region of 8 texels or more is a lamp (tlight02: 4, tlight11: its
+//   band). Each tile of a region on a world surface is one lamp (most of it on the face): tlight02's four lamps a
+//   tile, each shot out on its own. A region across the whole tile (a band: tlight11's pillar) is one light: its lamps
+//   that touch (the pillar's faces, the next tile along the band) break together.
+// - Damage (server): a hitscan pellet (TraceAttack), a nail (spike_touch, superspike_touch) on a lamp's texels
+//   exactly (the texture-space point of the surface it struck: its frame or the wall beside it is no hit), and a
+//   blast (T_RadiusDamage: Quake's falloff, damage - distance / 2, with the line from the blast clear to the lamp).
+//   A lamp's health: vr_shootlights_health x its texture's Light Health (Texture Tweaks > Destruction). A hit: glass
+//   chips and a glass tink, the lamp flickering; broken: a bigger shower of glass, a glass break, the lamp drawn dark
+//   (its glowing texels darkened, not the face), and its lights out (lightfixtures: the relight darkens the room).
+// - A light's lamps (client): the lamps on the surfaces it faces within vr_shootlights_reach, the nearest and those
+//   about as near (a light between four lamps has the four); an ericw "_surface" light: every lamp of its surface. It
+//   goes out once all of its lamps are broken. A lamp of no light still goes dark.
+// - Server-authoritative: the broken lamps in order, each client sent them reliably (QVR_SVC_SHOOTLIGHT; a joining or
+//   loading one all of them first, quietly); the hits unreliable to all. Saved games keep them (`// qvrlamp` lines).
+//   A carved fixture still goes out as before (lightfixtures; a lamp in a carved box is no longer drawn dark here).
+// - Texture Tweaks (vr_texstudio): per texture "Shootable Light" (auto: a glowing texture not animated, its glow under
+//   three quarters of it; on; off) and "Light Health" (x), kept in geomod_textures.txt (vr_geomodtex.hpp).
+#pragma once
+
+#include <glm/vec3.hpp>
+
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/String/String.hpp"
+
+struct texture_s;
+
+namespace qvr::shootlights
+{
+
+// ---- Server (main thread) --------------------------------------------------------------------------------------------
+
+// A hitscan pellet of `damage` that hit the static world at `at` (trace_endpos) going `dir`.
+void bullet(const glm::vec3& at, const glm::vec3& dir, float damage);
+// A projectile of `damage` that touched the static world at `at` (its origin) going `dir` (its velocity).
+void projectile(const glm::vec3& at, const glm::vec3& dir, float damage);
+// A blast of `damage` at `origin` reaching `radius` (T_RadiusDamage's).
+void splash(const glm::vec3& origin, float damage, float radius);
+// Once a server frame (VR_ServerFrameEnd): the frame's hits added up, lamps broken, the clients sent them.
+void serverFrame();
+// Saved games: the broken lamps as `// qvrlamp <surface> <region> <tile s> <tile t>` lines; read before the load,
+// restored after it.
+void appendSaveLines(za::String& out);
+void readSaveLines(const char* text);
+void restoreAfterLoad();
+
+// ---- Client (main thread) --------------------------------------------------------------------------------------------
+
+void parse(); // QVR_SVC_SHOOTLIGHT
+void draw();  // the broken and flickering lamps darkened (each eye, the opaque pass)
+// Light `light` (brushlight's number) out: all of its lamps broken. serial: bumped at each change (lightfixtures).
+[[nodiscard]] bool    lightOut(int light);
+[[nodiscard]] za::U32 serial();
+
+// ---- Either --------------------------------------------------------------------------------------------------------
+
+// The lamps a tile of texture `t` has (0: none), and whether a shot breaks them (its mark, or auto).
+[[nodiscard]] int  lampsOf(const ::texture_s* t);
+[[nodiscard]] bool shootable(const ::texture_s* t);
+
+// vr_shootlights [mend]: the map's lamps, those broken; mend: every one whole again (server). Debug > World.
+void registerCommands();
+// vr_shootlights_seen (the client's: its broken lamps and their sign, for the multiplayer test)
+void registerClientCommands();
+// vr_shootlights_test (vr_shootlights_test.cpp).
+void registerTestCommands();
+
+// ---- The tests' (vr_shootlights_test.cpp) ---------------------------------------------------------------------------
+
+struct LampView
+{
+    int        surface{-1}, region{0}, ti{0}, tj{0}, cluster{0};
+    glm::dvec3 centre{0.0}, normal{0.0};
+    char       texture[16]{};
+};
+// The server's world's lamps (building them if not yet): their count, the i-th; whether one is broken there, its
+// damage taken.
+[[nodiscard]] int  serverLamps();
+bool               serverLamp(int i, LampView& out);
+[[nodiscard]] bool serverBroken(int i);
+// The client's: broken there; the lights (brushlight's numbers) whose lamps include it.
+[[nodiscard]] bool clientBroken(int i);
+void               lightsOfLamp(int i, int* out, int max, int& n);
+// Effects seen by the client since start-up: hits, breaks (live), sounds started.
+struct Counts
+{
+    int hits{0}, breaks{0}, quiet{0}, sounds{0}, drawn{0};
+};
+[[nodiscard]] const Counts& counts();
+
+} // namespace qvr::shootlights

@@ -38,6 +38,7 @@
 #include "vr_carvesupport.hpp"
 #include "vr_drill.hpp"
 #include "vr_geomod_net.hpp"
+#include "vr_shootlights.hpp"
 #include "vr_geomoddoors.hpp"
 #include "vr_geomod_water.hpp"
 #include "vr_ledges.hpp"
@@ -1729,6 +1730,12 @@ constexpr float soundMargin     = 64.f; // units more
                     }
                     return true;
                 }
+                case QVR_SVC_SHOOTLIGHT: // [byte kind 1][short][byte][short][short][coord3 at][char3][byte]: a lamp hit
+                    len = 2 + 1 + 2 + 1 + 2 + 2 + 3 * c + 3 + 1;
+                    if (at + len > end || d[at + 2] != 1)
+                        return false;
+                    seen = soundHeard(coordsAt(d + at + 10), 1.f);
+                    return true;
                 case QVR_SVC_GORESOUND: // [byte kind][short entity][coord3 at][byte strength]: a sound at ATTN_NORM
                     len = 2 + 1 + 2 + 3 * c + 1;
                     if (at + len > end)
@@ -3663,6 +3670,8 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
                    qvr::geomodwater::serverFrame()); // a crater that broke into a liquid flooded, rising, splashing
     QVR_TRACY_CALL("sv end: carve records",
                    qvr::geomodnet::serverFrame()); // the carved world's edits to the remote clients that replay them
+    QVR_TRACY_CALL("sv end: shot-out lights",
+                   qvr::shootlights::serverFrame()); // the lamps hit this frame: flickers, breaks (vr_shootlights.cpp)
     QVR_TRACY_CALL("sv end: limb models",
                    qvr::limbmodel::spawnFrame()); // a kind of monster first spawned now: its limbs made ahead of its first cut
     QVR_TRACY_CALL("sv end: rig sequences",

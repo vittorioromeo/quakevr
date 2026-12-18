@@ -544,6 +544,7 @@ QVR_CVAR(vr_obs, "1", CVAR_ARCHIVE)                    // 1: while a menu is ope
 QVR_CVAR(vr_obs_port, "4455", CVAR_ARCHIVE)            // obs-websocket's port (OBS's default 4455)
 QVR_CVAR(vr_obs_password, "", CVAR_ARCHIVE)            // obs-websocket's password (OBS: Show Connect Info), if its authentication is on. Kept in the config in plain text; never printed
 QVR_CVAR(vr_obs_process_check, "1", CVAR_NONE)         // 1: on this PC, connect only while OBS's process runs (obs64.exe), and say when its WebSocket server is off; 0: always try; 2 (test aid): act as if OBS were running
+QVR_CVAR(vr_obs_spectator_tip, "1", CVAR_ARCHIVE)      // 1: once a session, entering a level in the headset with OBS running on this PC and the window not the Spectator Camera, a wrist tip suggests it (flashobs); 0: never
 QVR_CVAR(vr_obs_mock, "0", CVAR_NONE)                  // 1 (tests): no OBS; requests answered by a mock that prints each and makes dummy recording files in vr_obs_mock_dir
 QVR_CVAR(vr_obs_mock_dir, "", CVAR_NONE)               // the mock's recording folder ("": <game dir>/obsmock)
 // Clean recording (Graphics > Recording, his note 2026-11-16): while OBS records (obs::recording(); the mock's too), what
@@ -3766,7 +3767,7 @@ QVR_CVAR(vr_agpose_rigbase_clear, "1", CVAR_NONE)     // ... the forward clearan
 QVR_CVAR(vr_posestudio_live_warm,"0.4", CVAR_NONE)   // ... seconds of the tape solved again before a paused frame with an edit laid on (the eases see it as play would)
 QVR_CVAR(vr_agrunt_armpose_slots, "0", CVAR_NONE)    // debug/test: the armed humanoids' arm pose slots used (0 all 128; vr_agrunt_armpose_check's test caps them: a drawn one takes an undrawn one's slot)
 QVR_CVAR(vr_agrunt_freeze, "0", CVAR_NONE)           // 1: armed monsters hold still in their idle pose, their weapons ready (the Grip Editor; QC vr_armedgrunt.qc), AI held; 0 off
-QVR_CVAR(vr_enemygun_spent_smoke, "5", CVAR_ARCHIVE | QVR_RULE)     // seconds a grunt's burst rifle or an enforcer's laser rifle smokes once its last round is fired (held or dropped; 0: never; QC vr_enemyguns.qc)
+QVR_CVAR(vr_enemygun_spent_smoke, "5", CVAR_ARCHIVE | QVR_RULE)     // seconds a one-use weapon smokes once emptied and at each dry pull (burst rifle, laser rifle, AD soldiers' guns, chainsaw, drill, flare gun; held or dropped; 0: never; VR_OneUse_Spent)
 QVR_CVAR(vr_enemygun_spent_crackle, "1", CVAR_ARCHIVE | QVR_RULE) // seconds it crackles all over with lightning's lasting arcs then, as a struck corpse (0: never)
 QVR_CVAR(vr_enemygun_spent_shake, "0.3", CVAR_ARCHIVE | QVR_RULE)   // model units the spent gun shakes in the hand while it crackles (and 4 degrees a unit; fading with its arcs; 0: still; vr_shock.cpp gunShake)
 QVR_CVAR(vr_enemygun_spent_haptics, "0.35", CVAR_ARCHIVE | QVR_OWN) // and how hard it buzzes in the hand then (0: not at all)

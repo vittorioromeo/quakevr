@@ -1874,11 +1874,14 @@ void walkTestFrame(edict_t* ent)
 
 namespace
 {
-// vr_hull_carved [check [n] | walkall <0|1> | time <0|1>]: the carved world's pieces by place (carvedidx). Alone: the
-// pieces, their trees, and the game's own asks of them since it last printed (counted after `time 1`). check: n random
+// vr_hull_carved [check [n] | walkall <0|1> | time <0|1> | oldsweep <0|1> | verify <0|1> | verdict]: the carved world's
+// pieces by place (carvedidx). Alone: the pieces, their trees, and the game's own asks of them since it last printed
+// (counted after `time 1`: their time, the carved brushes a sweep met and the pieces it clipped). check: n random
 // points, boxes and sweeps round the carved boxes and at the pieces' edges, each asked through the trees and by walking
-// every piece (as before the trees; `walkall 1` keeps the game doing so, for timings): the answers compared bit for
-// bit, the two ways timed in turn. Ends on "carvedidx_test: N passed, M failed".
+// every piece as before the trees and carvedtrace (`walkall 1`, `oldsweep 1` keep the game doing so, for timings): the
+// answers compared bit for bit, the two ways timed in turn. Ends on "carvedidx_test: N passed, M failed". verify 1:
+// every carved sweep the game asks is asked the old way too (carvedtrace) and the two compared; `vr_hull_carved
+// verdict` prints the count and ends on "carvedtrace_verify: N passed, M failed".
 void carved_f()
 {
     const char* sub = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
@@ -1889,12 +1892,28 @@ void carved_f()
                    carved.asks.walkAll.loadRelaxed() ? "every piece walked" : "the trees' pieces walked");
         return;
     }
+    if (Cmd_Argc() > 2 && !ZA_STRCMP(sub, "oldsweep"))
+    {
+        carved.asks.oldSweep.storeRelaxed(Q_atoi(Cmd_Argv(2)) != 0);
+        Con_Printf("vr_hull_carved: %s\n",
+                   carved.asks.oldSweep.loadRelaxed() ? "sweeps as before carvedtrace" : "sweeps meet pieces once, by line");
+        return;
+    }
+    if (Cmd_Argc() > 2 && !ZA_STRCMP(sub, "verify"))
+    {
+        carved.asks.verify.storeRelaxed(Q_atoi(Cmd_Argv(2)) != 0);
+        carved.asks.verified.storeRelaxed(0);
+        carved.asks.mismatches.storeRelaxed(0);
+        return;
+    }
     const auto resetAsks = []
     {
         carved.asks.contents.storeRelaxed(0);
         carved.asks.contentsNs.storeRelaxed(0);
         carved.asks.traces.storeRelaxed(0);
         carved.asks.traceNs.storeRelaxed(0);
+        carved.asks.visits.storeRelaxed(0);
+        carved.asks.pieceClips.storeRelaxed(0);
     };
     if (Cmd_Argc() > 2 && !ZA_STRCMP(sub, "time"))
     {
@@ -1947,7 +1966,22 @@ void carved_f()
                    nt,
                    tn * 1e-3 / za::max(nt, 1.0),
                    tn * 1e-6);
+        Con_Printf("vr_hull_carved sweeps: %.2f carved brushes met, %.2f pieces clipped a trace%s\n",
+                   static_cast<double>(carved.asks.visits.loadRelaxed()) / za::max(nt, 1.0),
+                   static_cast<double>(carved.asks.pieceClips.loadRelaxed()) / za::max(nt, 1.0),
+                   carved.asks.oldSweep.loadRelaxed() ? " (oldsweep 1)" : "");
         resetAsks();
+    }
+    if (carved.asks.verify.loadRelaxed())
+    {
+        const auto v = carved.asks.verified.loadRelaxed(), m = carved.asks.mismatches.loadRelaxed();
+        Con_Printf("vr_hull_carved verify: %llu sweeps asked both ways, %llu differ\n",
+                   static_cast<unsigned long long>(v),
+                   static_cast<unsigned long long>(m));
+        if (!ZA_STRCMP(sub, "verdict"))
+        {
+            testkit::verdict("carvedtrace_verify", static_cast<int>(v - m), static_cast<int>(m));
+        }
     }
     if (ZA_STRCMP(sub, "check"))
     {
@@ -2006,7 +2040,9 @@ void carved_f()
                                      {glm::vec3{-32.f, -32.f, -24.f}, glm::vec3{32.f, 32.f, 64.f}}};
     const char* const names[4]    = {"points' contents", "boxes at rest", "short sweeps", "long sweeps"};
     const bool        walked      = carved.asks.walkAll.loadRelaxed();
-    const bool        timed       = carved.asks.on.loadRelaxed();
+    const bool        oldSweep    = carved.asks.oldSweep.loadRelaxed();
+    carved.asks.oldSweep.storeRelaxed(false); // (the check asks both ways itself)
+    const bool timed = carved.asks.on.loadRelaxed();
     carved.asks.on.storeRelaxed(false); // (the check's own asks are not the game's)
     za::Vector<Ask>    asks(static_cast<za::SizeT>(n));
     za::Vector<Answer> answers[2];
@@ -2055,25 +2091,25 @@ void carved_f()
                                           nullptr,
                                           nullptr,
                                           &carved,
-                                          ask.clips);
+                                          ask.clips,
+                                          walk != 0);
                 a.trace        = r.trace;
                 a.brushTests   = r.brushTests;
             }
             ns[walk] += static_cast<double>(za::Clock::nowNanoseconds() - t0);
         }
-        int differ = 0;
+        // (Not the brush-test count: a sweep now meets a carved brush's pieces once, those on its line: carvedtrace.)
+        int    differ = 0;
+        double tests[2]{};
         for (za::SizeT i = 0; i < asks.size(); ++i)
         {
             const Answer&  x = answers[0][i];
             const Answer&  y = answers[1][i];
             const trace_t& s = x.trace;
             const trace_t& t = y.trace;
-            const bool same = x.known == y.known && (!x.known || x.contents == y.contents) && x.brushTests == y.brushTests &&
-                              s.allsolid == t.allsolid && s.startsolid == t.startsolid && s.inopen == t.inopen &&
-                              s.inwater == t.inwater && !ZA_MEMCMP(&s.fraction, &t.fraction, sizeof(s.fraction)) &&
-                              !ZA_MEMCMP(s.endpos, t.endpos, sizeof(s.endpos)) &&
-                              !ZA_MEMCMP(s.plane.normal, t.plane.normal, sizeof(s.plane.normal)) &&
-                              !ZA_MEMCMP(&s.plane.dist, &t.plane.dist, sizeof(s.plane.dist));
+            tests[0] += x.brushTests;
+            tests[1] += y.brushTests;
+            const bool same = x.known == y.known && (!x.known || x.contents == y.contents) && sameTrace(s, t);
             if (!same && differ++ < 3)
             {
                 Con_Printf("vr_hull_carved check FAIL %s: from %.3f %.3f %.3f to %.3f %.3f %.3f box %.0f: tree %d/%d/%.6f, walked %d/%d/%.6f\n",
@@ -2095,14 +2131,19 @@ void carved_f()
         }
         passed += n - differ;
         failed += differ;
-        Con_Printf("vr_hull_carved check %s: %d asked, %d differ; %.3f us each by the trees, %.3f us walking every piece\n",
-                   names[kind],
-                   n,
-                   differ,
-                   ns[0] * 1e-3 / (2.0 * n),
-                   ns[1] * 1e-3 / (2.0 * n));
+        Con_Printf(
+            "vr_hull_carved check %s: %d asked, %d differ; %.3f us each by the trees, %.3f us walking every piece "
+            "as before; brush tests %.2f / %.2f\n",
+            names[kind],
+            n,
+            differ,
+            ns[0] * 1e-3 / (2.0 * n),
+            ns[1] * 1e-3 / (2.0 * n),
+            tests[0] / n,
+            tests[1] / n);
     }
     carved.asks.walkAll.storeRelaxed(walked);
+    carved.asks.oldSweep.storeRelaxed(oldSweep);
     carved.asks.on.storeRelaxed(timed);
     testkit::verdict("carvedidx_test", passed, failed);
 }

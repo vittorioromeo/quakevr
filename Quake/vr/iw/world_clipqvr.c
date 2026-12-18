@@ -21,8 +21,15 @@ static trace_t SV_ClipMoveToEntityQVR (edict_t *ent, vec3_t start, vec3_t mins, 
 	// promoted ones (with the move's narrower box, if it has one)
 	if (ent == qcvm->edicts && !clip->portalplane)
 	{
+		int carvedhit; // (carvedtrace: its own part in the tick profiler, "carved world clip")
+		const int carvedprof = vr_svprof_on;
 		memset (&trace, 0, sizeof(trace_t));
-		if (VR_GeomodClipWorld (start, clip->bspbox ? clip->bspmins : mins, clip->bspbox ? clip->bspmaxs : maxs, end, &trace, clip->rocket))
+		if (carvedprof)
+			VR_SvProfPush (VR_SvProfNamed ("carved world clip"));
+		carvedhit = VR_GeomodClipWorld (start, clip->bspbox ? clip->bspmins : mins, clip->bspbox ? clip->bspmaxs : maxs, end, &trace, clip->rocket);
+		if (carvedprof)
+			VR_SvProfPop ();
+		if (carvedhit)
 		{
 			if (trace.fraction < 1 || trace.startsolid)
 				trace.ent = ent;

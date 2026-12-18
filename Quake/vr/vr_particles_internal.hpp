@@ -258,6 +258,7 @@ void flames(const glm::vec3& from, const glm::vec3& to, float spacing, float sca
 void embers(const glm::vec3& from, const glm::vec3& to, float spacing, const glm::vec3& color, float speed, float grav);
 void smokeTrail(const glm::vec3& from, const glm::vec3& to, float spacing, float grey, float alpha, float scale);
 void woodDust(const glm::vec3& org, const glm::vec3& dir, int count);
+void glassShards(const glm::vec3& org, const glm::vec3& dir, int count);
 void wallDust(const glm::vec3& org, const glm::vec3& n, int count); // (walljumpdust) Preset::WallDust
 void sparkleTrail(const glm::vec3& from, const glm::vec3& to, const glm::vec3& color, float glowScale);
 void rocketTrail(const glm::vec3& from, const glm::vec3& to, int type, float size);
@@ -333,5 +334,6 @@ void bloodSprayTest_f();
 void shoreFoamInfo_f();
 void lightReport_f();
 void wasteReport_f();
+void census_f();
 
 } // namespace qvr::particles

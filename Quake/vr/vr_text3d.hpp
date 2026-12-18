@@ -18,6 +18,7 @@
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
+#include <glm/mat4x4.hpp>
 
 
 namespace qvr::screenstyle
@@ -120,8 +121,13 @@ void queueImageBoard(unsigned          image,
                      const glm::vec2&  halfSize,
                      float             frame);
 
-// Once per frame, after the eyes (and the flat view) are drawn.
+// Once per frame, after the eyes (and the flat view) are drawn (the One-Use screens' queue too: vr_oneusescreen.hpp).
 void clear();
+
+// A screen drawn outside text3d (the One-Use ammo screens, vr_oneusescreen.cpp: their `index`-th this frame, 0..15)
+// with the ammo screens' own motion (SpaceWarp's and temporal AA's vectors, gfx::State::prevFromNow): world from it
+// `now` (its axes, unit scale); `key` tells another screen at that index (no motion taken from it). Null: none.
+[[nodiscard]] const glm::mat4* otherScreenMotion(int index, const glm::mat4& now, const void* key);
 
 // At the end of the 2D pass (from gadget::renderScreen), after the eyes: the queued screens' faces
 // and texts into their images, shown through the CRT shader in the next frame's eyes

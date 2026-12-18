@@ -49,12 +49,13 @@ tests not built in; check_apk.sh checks it). The game's data is the PC's (build 
     adb push <your Quake>/id1/PAK0.PAK $D/id1/pak0.pak   # lower case: Android's file names are case-sensitive
     adb push <your Quake>/id1/PAK1.PAK $D/id1/pak1.pak
     tar -cf - quakevr | adb exec-in "tar -xf - -C $D"    # one stream (adb push of the folder fails part-way)
-    adb shell "find $D/id1 $D/quakevr -type d -exec chmod 0777 {} + ; find $D/id1 $D/quakevr -type f -exec chmod 0666 {} +"
+    adb shell "find $D/id1 $D/quakevr -type d -exec chgrp ext_data_rw {} + ; find $D/id1 $D/quakevr -type d -exec chmod 2777 {} + ; find $D/id1 $D/quakevr -type f -exec chmod 0666 {} +"
     adb shell am start -n com.vittorioromeo.quakevr/.QuakeVRActivity --es args "'+map e1m1'"
     adb logcat -s QuakeVR SDL VrApi             # the console, qvr_openxr.txt's lines, a crash's report; VrApi: FPS
 
 What adb's shell pushes is the shell's: the folders need the chmod above, or the game can't write its crash reports,
-configs and saves there. What the game makes there is 0660 (the system's FUSE layer, whatever the umask), unreadable
+configs and saves there (group ext_data_rw and mode 2777, as Setup's QuestInstaller.cs: a plain 0777 clears the
+set-group-ID bit, and a later push into the folder fails "remote fchown failed"). What the game makes there is 0660 (the system's FUSE layer, whatever the umask), unreadable
 to adb: the console and the OpenXR log go to logcat for that. The quakevr folder: git's files without `xr_layers`
 (the PC's API layers), `doom`, `sound_tests`, the `.map` sources (C4b: 4054 files, 382 MB).
 The activity adds `-game quakevr` unless the arguments have a `-game`. The flat and the VR APK share one debug key

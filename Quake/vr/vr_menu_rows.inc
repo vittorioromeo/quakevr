@@ -3412,8 +3412,9 @@ QVR_SLIDER(vr_enemygun_spent_smoke,
            0.5f,
            "%.1f s",
            ext(0.f, 60.f),
-           "A burst rifle or a laser rifle whose last round you fire smokes this long, in the hand or dropped: it "
-           "is done, drop it (0: never).")
+           "A one-use weapon you empty (a burst rifle, a laser rifle, an AD soldier's gun, a chainsaw or drill out "
+           "of fuel, a flare gun) smokes this long, in the hand or dropped, and again at each dry pull: it is done, "
+           "drop it (0: never).")
 QVR_SLIDER(vr_enemygun_spent_crackle,
            "Spent Crackle",
            0.f,
@@ -17291,6 +17292,11 @@ QVR_TOGGLE_BYNAME(vr_obs,
                   "Settings > Enable WebSocket server (port 4455). With Enable Authentication on, its password (Show "
                   "Connect Info) goes in the console: vr_obs_password \"...\" (kept in the config in plain text); or "
                   "turn authentication off. OBS on another PC: vr_obs_host and vr_obs_port. Off: never looks.")
+QVR_TOGGLE_BYNAME(vr_obs_spectator_tip,
+                  "Spectator Camera Tip",
+                  "With OBS Studio running on this PC and the window not showing the Spectator Camera, a tip on the "
+                  "wrist gadget suggests the Spectator Camera (its switch is bottom left of the menus), once a session, "
+                  "as you enter a level. On by default; off: never shown (vr_obs_spectator_tip).")
 QVR_TOGGLE_BYNAME(vr_obsrec_ghost_hands,
                   "No Ghost Hands While Recording",
                   "While OBS records (OBS Recording Control), Ghost Hands are not drawn, in the headset too: clean takes. "

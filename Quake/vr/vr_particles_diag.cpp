@@ -226,4 +226,42 @@ void wasteReport_f()
     for (za::U64& c : wasteTotals)
         c = 0;
 }
+
+// vr_particle_census: the live particles by atlas cell and by state (lying flat, on a liquid, still: no speed and no
+// pull, emissive, a bubble, living 10 s more), the last frame's lit and traced ones.
+void census_f()
+{
+    int cells[CellCount]{};
+    int flat = 0, liquid = 0, still = 0, emissive = 0, bubbles = 0, longLived = 0;
+    for (const Particle& p : pool)
+    {
+        cells[p.cell]++;
+        flat += p.flat ? 1 : 0;
+        liquid += p.liquid != 0 ? 1 : 0;
+        still += p.vel == glm::vec3{0.f} && p.acc == glm::vec3{0.f} ? 1 : 0;
+        emissive += p.lighting == Lighting::Emissive ? 1 : 0;
+        bubbles += p.waterOnly ? 1 : 0;
+        longLived += p.die > lastRun + 10.0 ? 1 : 0; // (lastRun: the client's time at the last step)
+    }
+    Con_Printf(
+        "vr_particle_census: %d live (%d flat, %d on a liquid, %d still, %d emissive, %d bubbles, %d living 10 s "
+        "more); last frame %d lit, %d traces\n  cells:",
+        static_cast<int>(pool.size()),
+        flat,
+        liquid,
+        still,
+        emissive,
+        bubbles,
+        longLived,
+        lightStats.lit,
+        lightStats.traces);
+    for (int cell = 0; cell < CellCount; cell++)
+    {
+        if (cells[cell] > 0)
+        {
+            Con_Printf(" %s %d", cellNames[cell], cells[cell]);
+        }
+    }
+    Con_Printf("\n");
+}
 } // namespace qvr::particles

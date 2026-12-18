@@ -380,7 +380,14 @@ void VR_Saw_PropSettle (Ent xProp, float xStop)
 	t1 = t1 * qbi::cvar_hget (G->cvarh_vr_chainsaw_idle_fuel_use);
 	qc::WeaponInst_SetClip (E (xProp)->weaponinst, qbi::max_ (0.0f, QF (t0) - t1));
 	// xProp.vr_depleted = VR_Weapon_Spent(xProp.weapon, xProp.weaponinst); // (its last fuel burnt lying: spent)
+	const bool wasSpent = xProp->vr_depleted != 0.0f;
 	xProp.set (&qfields::vr_depleted, qc::VR_Weapon_Spent (E (xProp)->weapon, E (xProp)->weaponinst));
+	if (!wasSpent && xProp->vr_depleted != 0.0f && !xProp->weaponinst.isWorld ())
+	{
+		// Its last fuel burnt lying: the one-use weapons' spent tell, where it lies (oneusecues).
+		const bool drill = ((int)xProp->weaponflags & drillFlag) != 0;
+		qc::VR_OneUse_Spent (xProp, G->world, xProp->weaponinst, game::Str::engine (drill ? "drill" : "chainsaw"), 0.0f, false);
+	}
 	// if(xStop)
 	if (xStop != 0.0f)
 	{
@@ -1198,6 +1205,7 @@ void VR_Chainsaw_Frame (float xHand)
 			// VR_Saw_Debug(sprintf("chainsaw: %s hand's cord pulled: no fuel\n", VR_Saw_HandName(xHand)));
 			I (OFS_RETURN) = qc::VR_Saw_HandName (xHand).id ();
 			qc::VR_Saw_Debug (Str (QI (bi::sprintf (qstr::chainsaw_s_hand_s_cord_pulled_2, F (OFS_RETURN)).bits ())));
+			qc::VR_OneUse_SpentIn (game::self (), xHand, true); // the one-use weapons' spent tell (oneusecues)
 		}
 		else
 		{
@@ -1332,6 +1340,7 @@ void VR_Chainsaw_Frame (float xHand)
 			}
 			I (OFS_RETURN) = qc::VR_Saw_HandName (xHand).id ();
 			qc::VR_Saw_Debug (Str (QI (bi::sprintf (qstr::chainsaw_s_hand_s_stalled_out, F (OFS_RETURN)).bits ())));
+			qc::VR_OneUse_SpentIn (game::self (), xHand, false); // the one-use weapons' spent tell (oneusecues)
 		}
 		// if(running)
 	}
@@ -1599,6 +1608,7 @@ void VR_Chainsaw_Frame (float xHand)
 			I (OFS_RETURN) = qc::VR_Saw_HandName (xHand).id ();
 			qc::VR_Saw_Debug (
 			    Str (QI (bi::sprintf (qstr::chainsaw_s_hand_s_trigger_empty, F (OFS_RETURN), G->time).bits ())));
+			qc::VR_OneUse_SpentIn (game::self (), xHand, true); // the one-use weapons' spent tell (oneusecues)
 		}
 		// flags = flags - (flags & QVR_WPNFLAG_SAW_STATE);
 	}

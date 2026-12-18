@@ -292,7 +292,9 @@ constexpr PhaseInfo phaseInfo[PhaseCount] =
     {"alias", true}, {"particles", true}, {"vr particles", true}, {"vr scene effects", true}, {"decals", true},
     {"sky", true}, {"water", true}, {"translucent", true}, {"lights", true}, {"view model", true}, {"heat haze", true}, {"blob shadows", true},
     {"env cube", true}, {"bloom", true}, {"postprocess", true}, {"upscale", true}, {"ui", true}, {"hidden area", true},
-    {"mirror", true}, {"spectator", true}, {"window view", true}, {"3D", true}};
+    {"mirror", true}, {"spectator", true}, {"window view", true}, {"3D", true},
+    {"particle sim", false}, {"particle light", false}, {"particle verts", false}, {"particle lying", false},
+    {"drips", false}, {"bloodstreams", false}};
 // clang-format on
 
 // A scope name's phase (-1: none) and its perf recorder event kind (vr_perfrec.hpp's tagOf; -1: none).

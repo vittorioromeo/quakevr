@@ -2075,6 +2075,11 @@ za::Vector<Item> pageDebugReports()
                   "20000 random points, boxes and sweeps round the craters asked through the trees and by walking "
                   "every piece: the answers must be the same, and each way is timed. vr_hull_carved time 1 counts the "
                   "game's own asks (printed by vr_hull_carved); vr_hull_carved walkall 1 walks every piece, as before."),
+        command("Carved World Sweeps Verify", "vr_hull_carved verify 1")
+            .help("vr_hull_carved verify 1: every sweep the game asks of the carved world is asked again as before "
+                  "carvedtrace (each leaf of a carved brush meeting its pieces again, every piece in the sweep's "
+                  "bounds) and the answers compared bit for bit; vr_hull_carved prints the count, vr_hull_carved verdict "
+                  "ends on a verdict, verify 0 stops. vr_hull_carved oldsweep 1 keeps the game sweeping the old way."),
         command("Carved World: Cost a Frame", "vr_geomod_perf 24")
             .help("vr_geomod_perf [frames]: the recent frames that did carved-world work (an explosion's crater: promote, "
                   "merge, cut; the brushes made, their slots uploaded, their light baked, the rubble), each step's "
@@ -2234,6 +2239,8 @@ za::Vector<Item> pageDebugReports()
             .help("vr_permdecal_info: the marks baked for good: faces laid out, pages and atlas slots used, the atlas's layers and memory, marks baked, pages given up when it was full at its most, the flushes' cost."),
         command("Particle Lighting", "vr_particle_light_report")
             .help("vr_particle_light_report: the last frame's lit particles (Lit Particles), their mean light and colour against unlit, and the lightmap traces it took."),
+        command("Particle Census", "vr_particle_census")
+            .help("vr_particle_census: the live particles by kind (lying flat, on a liquid, still, emissive, bubbles, long-lived) and by atlas cell, and the last frame's lit ones and light traces."),
         command("Model Lighting", "vr_model_ambient_show").help("vr_model_ambient_show: the six nearest entities' ambient light."),
         command("Ambient Occlusion", "vr_ao_show").help("vr_ao_show: the ambient occlusion's occluders and bake."),
         command("AO Bakes on Disk", "vr_ao_cache_info")
@@ -3508,6 +3515,12 @@ za::Vector<Item> pageDebugTools()
             .help("vr_light_fixtures [off|on|auto all|<light>|near x y z r]: the light fixtures the map has, the lights each "
                   "holds and which are out (a fixture blasted away puts its lights out); or lights forced off or on, the "
                   "room relit (console)."),
+        command("Shot-Out Lights", "vr_shootlights")
+            .help("vr_shootlights: the lamps of the map's light textures (their glowing parts, each shot out on its own: "
+                  "glass, the lamp dark, its lights out and the room relit), the textures that have them and the broken "
+                  "ones (console)."),
+        command("Mend Shot-Out Lights", "vr_shootlights mend")
+            .help("vr_shootlights mend: every lamp shot out whole again, its lights back on."),
         command("Carved Supports", "vr_carve_support")
             .help("vr_carve_support: the map's wall torches and standing flames, what each is mounted on and which lost it "
                   "to a carve (a torch whose wall is carved away falls, a flame whose pedestal is goes out; console)."),

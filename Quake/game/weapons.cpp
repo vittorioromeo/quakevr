@@ -1,6 +1,7 @@
 // weapons.cpp -- the game code of QuakeC's weapons.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_shootlights.hpp" // (shootlights: a lamp of a light texture hit)
 #include "decls/weapons.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -4418,6 +4419,9 @@ void TraceAttack (float damage, glm::vec3 dir)
 	{
 		// BroadcastGunshotEffect(org);
 		qc::BroadcastGunshotEffect (org);
+		// QVR: a lamp of a light texture struck: its glass, its light (shootlights, vr_shootlights.cpp)
+		if (G->trace_ent == G->world)
+			qvr::shootlights::bullet (G->trace_endpos, dir, damage);
 	}
 	// };
 }
@@ -5278,6 +5282,9 @@ void LightningDamage (glm::vec3 p1, glm::vec3 p2, Ent from, float damage)
 	lc = bi::lagcompbegin (G->self);
 	// traceline(p1, p2, MOVE_HITGIBS | MOVE_HITMODEL | vr_lightning_hitpass, self); // VR: gibs and heads too (vr_gib_destroy), monsters' models (precise hits),
 	bi::traceline (p1, p2, (float)((int)768.0f | (int)G->vr_lightning_hitpass), G->self);
+	// QVR: the beam's end on a lamp of a light texture (shootlights, vr_shootlights.cpp)
+	if (G->trace_ent == G->world && G->trace_fraction < 1.0f)
+		qvr::shootlights::projectile (G->trace_endpos, p2 - p1, damage);
 	// VR_ShotPush(trace_ent, p1, trace_endpos, p2 - p1, QVR_SHOTPUSH_LIGHTNING, damage / 30);
 	qc::VR_ShotPush (G->trace_ent, p1, G->trace_endpos, p2 - p1, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, damage / 30.0f);
 	// VR_Gib_TraceHeld(p1, p2);              // and one held in the other hand

@@ -1095,6 +1095,7 @@ void VR_FlareGun_Attack (Ent self, float xHand, float, int xOutAttackFinished)
 		QCPP_STOREP (xOutAttackFinished, QI (G->time + cool));
 		// vr_fg_dry++;
 		G->vr_fg_dry = G->vr_fg_dry + 1.0f;
+		qc::VR_OneUse_SpentIn (self, xHand, true); // the one-use weapons' spent tell again (oneusecues)
 		// if(cvar_hget(cvarh_vr_debug_shots) || cvar_hget(cvarh_developer))
 		t3 = qbi::cvar_hget (G->cvarh_vr_debug_shots);
 		if (!(t3 != 0.0f))
@@ -1122,6 +1123,10 @@ void VR_FlareGun_Attack (Ent self, float xHand, float, int xOutAttackFinished)
 	// *xOutAttackFinished = time + RuneApplyHell(cool, self);
 	F (OFS_RETURN) = qc::RuneApplyHell (cool, self);
 	QCPP_STOREP (xOutAttackFinished, QI (G->time + F (OFS_RETURN)));
+	if (qc::VRGetWeaponClip (self, xHand) < 1.0f)
+	{
+		qc::VR_OneUse_SpentIn (self, xHand, false); // both flares out: the one-use weapons' spent tell (oneusecues)
+	}
 	// };
 }
 
