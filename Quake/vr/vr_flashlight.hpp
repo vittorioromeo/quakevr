@@ -89,8 +89,6 @@ enum class Button
 
 // A press of `hand`'s, before the lighter or the lamp takes it: whether the lamp was lit for it (vr_flashlight_probe).
 void notePress(int hand);
-// Whether the lamp is lit for `hand`, as the last view showed it.
-[[nodiscard]] bool lampLit(int hand);
 
 // A controller's trigger, grip or upper face button pressed or released (vr_input.cpp). True when
 // the flashlight takes it (switching it, holding it, turning it round in the fist, clipping it to a
