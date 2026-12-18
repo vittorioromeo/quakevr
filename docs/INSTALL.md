@@ -68,7 +68,7 @@ original data. What changes:
 - **Maps:** the re-release has its own versions of Quake's and Scourge of Armagon's maps. They're relit with
   coloured light, bounced light and ambient occlusion, and their water is already see-through.
 - **Relit maps:** relighting in the game uses the maps the game plays, so the re-release's here. The relit maps get
-  QVR:U's look, its bump shading and the light grid, as the original maps do: the re-release's own light settings
+  QVR:U's look, its bump shading, as the original maps do: the re-release's own light settings
   (its bounced light) are left out. `relight_maps.py` with `--quake "<re-release folder>"` relights the original
   maps instead, when they are there (see [RELIGHTING.md](RELIGHTING.md#what-you-need)). `--vis-dir` still gives
   Dissolution of Eternity's maps see-through water. For the other maps the script reports that the patch "is for

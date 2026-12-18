@@ -189,6 +189,7 @@ struct Hooks
     float (*avatarEmbedArmPastCmOf)(int seatIndex, int hand)                                                 = nullptr;
     void (*avatarEmbedArmPastFromOf)(int seatIndex, int hand, glm::vec3& seen, glm::vec3& eye)               = nullptr;
     bool (*hitreactDrawnWeapon)(int prop, glm::vec3& at, glm::vec3& fw, glm::vec3& up)                       = nullptr;
+    bool (*hitreactDrawnWeaponVel)(int prop, const glm::vec3& point, glm::vec3& vel)                         = nullptr;
     bool (*hitreactDrawnWeaponTurn)(int prop, glm::vec3& turn, glm::vec3& off)                               = nullptr;
     bool (*hitreactDrawnArm)(int ent, int side, glm::vec3& shoulder, glm::vec3& elbow, glm::vec3& hand)      = nullptr;
     bool (*hitreactDrawnHead)(int ent, glm::vec3& head)                                                      = nullptr;

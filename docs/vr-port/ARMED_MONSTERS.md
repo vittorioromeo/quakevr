@@ -124,7 +124,7 @@ fall. Test: `vr_agrunt_test 40`; eyeshots `vr_agrunt_test 14` with `scratch4 1` 
 - Parries: `T_Damage_VRMelee` runs `VR_Parry` for an armed monster's blow (combat.qc).
 - A deliberate tug (archive/ROUND22.md, "Armed monsters: a deliberate tug-of-war"): the weapon is grabbed only by the fist on
   its drawn shape (vr_physics.cpp `handOn`, `armedWeapon`; `vr_agrunt_grab_slack`), not by a hand moving faster than
-  `vr_agrunt_grab_speed` (`VR_AG_PropHandTouch`); holding enemies (vr_foegrab.cpp `tryTake`) leaves a fist on such a
+  `vr_agrunt_grab_speed` (`VR_AG_GrabSpeed`: against you or the weapon, the drawn one too); holding enemies (vr_foegrab.cpp `tryTake`) leaves a fist on such a
   weapon to it (`physics::fistOnArmedWeapon`). The break (`VR_AG_TugBreak`): only a pull above
   `vr_agrunt_tug_pull_force` counts, kept up `vr_agrunt_tug_pull_time` s; a yank `vr_agrunt_tug_snap` x the break
   force at once; wounds weaken the grip by `vr_agrunt_tug_hurt_ease` (no pain halving). Won: it stumbles

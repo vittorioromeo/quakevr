@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "vr/vr_shared_world.hpp"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
+#include "vr/vr_hitreact.hpp" // (drawnWeaponVel: the grab)
 #include "vr/vr_agshotmeasure.hpp" // (agshotmeasure: a measurement of the shots, VR_AG_SetHand)
 #include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
@@ -3482,15 +3483,32 @@ static glm::vec3 VR_AG_PointVel (Ent p, glm::vec3 pos)
 	return (pos - wasPoint) * (1.0f / G->frametime);
 }
 
+// How fast (m/s, the player's time) a hand of pl's at `at`, moving at hv against him (units a second), goes for a grab
+// of the held weapon p: against him, or against the weapon there, whichever is less. The weapon is the one he sees, as
+// drawn: as its holder gets up its arms come out of the ragdoll's on another way than the server's weapon goes, and the
+// server's goes a whole step of its holder's in one frame (a fist riding the weapon it saw was 2 to 4 m/s "too fast",
+// and the press did nothing: fr_getup). The server's too: all there is where it isn't drawn.
+float VR_AG_GrabSpeed (Ent p, Ent pl, glm::vec3 at, glm::vec3 hv)
+{
+	QCPP_VM ();
+	const glm::vec3 world = hv + E (pl)->velocity;
+	float best = qbi::min_ (qbi::vlen (hv), qbi::vlen (world - VR_AG_PointVel (p, at)));
+	if (glm::vec3 drawn (0.0f); qvr::hitreact::drawnWeaponVel (NUM_FOR_EDICT (p.ed ()), at, drawn))
+	{
+		best = qbi::min_ (best, qbi::vlen (world - drawn));
+	}
+	return best * (G->vr_hand_time_scale > 0.0f ? G->vr_hand_time_scale : 1.0f) / qc::VRMetersToUnits ();
+}
+
 // vr_armedgrunt.qc:1400
 void VR_AG_HandGrab (Ent p, Ent pl, float h)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_HandGrab);
 	float t1 = F (86994); // (read before written on a path: the VM's slot)
-	float most, sp, ternary, t0;
+	float most, sp, t0;
 	int self0, g_;
-	glm::vec3 hv, wv, v4;
+	glm::vec3 hv, v4;
 	// if(!cvar_hget(cvarh_vr_agrunt_disarm_yank) || !(pl.flags & FL_CLIENT) || pl.health <= 0)
 	t0 = !qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_yank);
 	if (!QI (t0))
@@ -3528,29 +3546,14 @@ void VR_AG_HandGrab (Ent p, Ent pl, float h)
 	most = qbi::cvar_hget (G->cvarh_vr_agrunt_grab_speed);
 	// vector hv = VRGetEntHandVelU(pl, h); // (against you; + your velocity: in the world)
 	hv = qc::VRGetEntHandVelU (pl, h);
-	// The weapon's speed at the point the hand takes (not its origin's: a swinging barrel's end outruns it).
-	wv = VR_AG_PointVel (G->self,
-	                     (E (pl)->handpos * float (h != G->cVR_OffHand)) +
-	                         (E (pl)->offhandpos * float (h == G->cVR_OffHand)));
-	// float sp = min(vlen(hv), vlen(hv + pl.velocity - wv)) * (vr_hand_time_scale > 0 ? vr_hand_time_scale : 1) / VRMetersToUnits();
-	t0 = qbi::vlen (hv);
-	t1 = qbi::min_ (t0, qbi::vlen ((hv + E (pl)->velocity) - wv));
-	if (G->vr_hand_time_scale > 0.0f)
-	{
-		ternary = G->vr_hand_time_scale;
-	}
-	else
-	{
-		ternary = 1.0f;
-	}
-	t0 = t1 * ternary;
-	sp = t0 / qc::VRMetersToUnits ();
+	// (The weapon's at the point the hand takes, not its origin's: a swinging barrel's end outruns it.)
+	v4 = (E (pl)->handpos * float (h != G->cVR_OffHand)) + (E (pl)->offhandpos * float (h == G->cVR_OffHand));
+	sp = qc::VR_AG_GrabSpeed (G->self, pl, v4, hv);
 	// if(cvar_hget(cvarh_vr_agrunt_debug) >= 2)
 	t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_debug) >= 2.0f;
 	if (QI (t0))
 	{
 		// vlen(VRGetEntHandPos(pl, h) - self.origin)));
-		v4 = (E (pl)->handpos * float (h != G->cVR_OffHand)) + (E (pl)->offhandpos * float (h == G->cVR_OffHand));
 		F (OFS_RETURN) = qbi::vlen (v4 - E (G->self)->origin);
 		qc::VR_AG_Log (Str (QI (bi::sprintf (qstr::a_hand_g_takes_hold_of, h, sp, F (OFS_RETURN)).bits ())));
 	}

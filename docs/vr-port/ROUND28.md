@@ -15229,7 +15229,7 @@ His two answers of 2026-12-18 on the questions page.
     check on the active ragdoll pass at hit 1; now the limb comes off at hit 8, as on the dead one.
   - The test: the empty place of a plate must read a limb, never the body (his own hand may lie on his thigh), and the
     wear is asked of a hit on the leg's own surface. 24/0.
-- **geomoddoors: the mock hand reaches with its fist.** The grip asks that the fist touches the drawn surface; the test
+- **geomoddoors: the mock hand reaches with its fist** (taken out again: "doorway", below). The grip asks that the fist touches the drawn surface; the test
   aimed the hand's point and jumped there. Now `reach` (vr_geomoddoors_test.cpp) presses the fist 0.4 units into the
   surface after a slowing approach of 24 frames, both hands together, and `reach <hand> <inset> on` keeps it on the piece
   while the grip closes (geomoddoors_test.sh `on`): a light piece slides a little as it is touched. No check was loosened.
@@ -15245,3 +15245,100 @@ His two answers of 2026-12-18 on the questions page.
     separate cause, not looked into. The VR walk stopped there too in some earlier runs (seeds 2, 5 and 7).
   - mp_geomoddoors: the host keeps his fist on the piece as he grips (27/0). mp_geomoddoors_ad 5/1: "B never put at
     (-2150, 2208, -40)", in its set-up, before any door; not compared with next.
+
+## corpseleg: a dead armed grunt's leg takes its own hits (branch agent/corpseleg, 2026-12-18)
+
+agarmor_5 (23/1, "corpse's right thigh and shin worn as their own pieces 0 of 2") was a game fault. The gun cut out of an armed
+grunt's model (its vertices kept for the numbering, make_vrgrunt.py) still lay beside his corpse as an unseen loose piece with a
+physics body, and took the hits meant for the leg next to it: they went to the whole body, so the leg didn't come off.
+`Rig::undrawn` marks loose pieces no triangle draws: hits (`limbAt`, `boneAt`) pass them over, and a corpse has no body for them (a
+knocked-down one keeps it, its arms are set with it). The test hits the leg's own surface, since his hand can lie over the plate's
+spot; that spot must still read as a limb. The same task's change to the geomoddoors test's reach is not in: agent/fr_rest.
+## relight2: the faster `light.exe` shipped, and no light grid (branch agent/relight2, 2026-12-18)
+
+His answer to "Ship the faster relighting?": "Both: the new light.exe and no grid". The trial: "lightgrid", above. Prepared
+only: nothing was pushed or uploaded. **The branch must not ship before the two zips are up** (the game pins their hashes).
+
+- **No light grid.** `lightOptions` (vr_relight_internal.hpp) and `OUTPUT_ARGS` (relight_maps.py; relight_quakevr_maps.py uses
+  it too) no longer have `-lightgrid`. Lightmaps, `.lit` and `.lux` are the same bytes; only the `LIGHTGRID_OCTREE` lump goes
+  (0.3 MB of e1m1's .bsp, 0.7 of e3m5's, 1 of ad_mountain's). Our own maps' scripts (make_*_map.py, the generators,
+  TrenchBroom's profile) still ask for it, with their own options: not touched.
+- **A grid the map already has** is left out of what `light` is given (`withEntities(.., lightGrid false)`,
+  `with_entities(.., light_grid=False)`): `light` keeps the one it is given, so relighting a copy relight_maps.py had made
+  left a grid of the old light in the result, for engines that read one.
+- **Maps relit before stay valid.** Not by itself: a batch's hash and the script's stamp hold `light`'s options, the stamp its
+  version too, so every map would have been relit once for the same bytes. The hash keeps the text ` -lightgrid`
+  (`hashedOptions`), the stamp too (`stamp_options`), and qvr2 counts as qvr1 there (`SAME_LIGHT`). Whether a relit map is
+  *played* never depended on the options, only on its `source` line. Checked: e1m1 relit by the game as it was, then skipped
+  by the new one; relight_stamp_test.py (new, no game needed).
+- **The bar** (`stageFraction`): one table, the stages' shares from the trial's runs less the grid, without and with bounced
+  light. It ended with the grid from 86% to 99%, and with bounced light it stood at 16% through the direct light.
+- **The new `light.exe`**, 2.0.0-alpha11-qvr2: patches 0004 and 0005 of the trial and a version label (0006, `28256cc7`, the
+  local tag). Built from the source zip's own tree. The shipped exe against it, three maps (e1m1, e3m5, ad_mountain), the
+  game's options: the same .bsp, .lit and .lux. No new times: the trial's are in Tools/ericw-tools/README.md.
+- **Its compiler is newer.** VS 2022 is no longer on this PC; it is built by VS 2026 (MSVC 14.52). Its C++ runtime imports are
+  qvr1's, and with the 14.44 runtime's DLLs beside it (the oldest the installer accepts) it made the same three maps.
+  The game itself is built with 14.52 too, and that has not been tried with a 14.44 runtime.
+- **The zips**, in `F:\QVR-Work\lightgrid\publish` with `FILES.txt` and `PUBLISH.txt`: qvr1's are not on this PC any more, so
+  they were compared with what is known of them (the hosted sizes and digests, our committed qvr1 files, the stock source zip).
+  The source zip's commits are the tag's own, to the hash. qvr1's zips stay hosted: older releases link them.
+- **A player who has qvr1** keeps it: the game takes the `light.exe` it finds, the page offers the download only when there is
+  none, and nothing speaks of a newer one. Same light, slower. The installer's update brings qvr2 with the package (its
+  first-start relight then skips every map relit before); `vr_relight_get_tool force` replaces a downloaded one.
+
+## fr_getup: the grip on a weapon whose holder is getting up (branch agent/fr_getup, 2026-12-18)
+
+agrunt_74's "nothing after 0.31 s" on a foe just stood up. Every such press was refused by one rule, "too fast to take
+hold" (`vr_agrunt_grab_speed`, 1.25 m/s); there is no gap between the ragdoll and the armed state, both grab paths answer.
+
+**The game's fault.** The rule takes the lesser of the hand's speed against you and against the weapon, but the weapon
+was the server's, not the one you see. For the 0.2 s after a get-up (`vr_ragdoll_active_getup_blend`) the body drawn is
+blended out of the ragdoll and the weapon in its hand comes up at 3 to 5 m/s another way than the server's goes. The
+server's also goes a whole step of its holder's in one frame (18 m/s). So a hand going along with the gun it saw, within
+1 m/s of it, read 1.9 to 4.4 m/s.
+- `VR_AG_GrabSpeed` (vr_armedgrunt.cpp) now asks the drawn weapon's speed at the hand too (`hitreact::drawnWeaponVel`:
+  between its last two drawn places). The server's still counts, so no press that took hold before is refused now; it is
+  all there is where the weapon isn't drawn (a dedicated server).
+- A hand that stays still was never refused, and a punch still is.
+- Test 74 checks it: a hand a frame behind the drawn weapon, every frame it comes up steadily over 2 m/s, must be slow
+  enough to take hold. Without the fix 277 of 292 such frames were too fast (seeds 1 to 4), with it none (1 m/s at most).
+
+**The test's fault.** Its hand rode the rising gun a frame or two behind, 1.5 to 3.5 m/s off what it saw as well. As in
+fr_grab's grab table it now stays where it is while the weapon flies (over 2 m/s against its holder), goes to it after,
+and closes once it has arrived (2 frames at 1 m/s or less against you). The 80% wanted is unchanged.
+
+agrunt_74 now: 75/79 alone, 21/21 batched (before: 78/86; 14/19 and 16/22 batched). "took its body" (the fist
+took the foe, not its gun) still counts as a miss.
+
+**Seen, not fixed:** as that 0.2 s blend ends the drawn weapon jumps 20 to 45 cm in one frame, from the get-up frame's
+hands to its ready pose. A press in just that frame closes on air.
+
+## doorway: a broken door's pieces no longer hold a player in its doorway (branch agent/doorway, 2026-12-18)
+
+**The game's fault, twice.** A broken door's solid pieces give way to a player they hold up (`noteHeldUp`,
+vr_box3d_standing.cpp: let by for 0.75 s after 0.35 s slower than 0.6 m/s). Two ways of being held were not counted:
+- **A piece in his body.** e1m1, `sv_random_seed 7`, flat and VR: a 29 kg panel jammed between him and the doorway's frame
+  got into his box. It can't be pushed out (the frame is behind it), and every step that goes deeper into it is stopped
+  (`VR_PropLetsOut`). The whole move starts in it, so `SV_FlyMove` ends at `allsolid`, before it tells of a bump: the rule
+  never heard of it, and he stood there for good. He saw the panels across the opening; pushing on never helped. Such a
+  stopped step counts now (`HeldUp::heldIn`).
+- **Creeping.** Seed 12, VR, after the touch steps: he crept up a leaning panel at 0.4 m/s for 4 s. One frame over 0.6 m/s
+  started the count again. His way over the whole 0.35 s counts too now (`window`, `from`).
+- Both only while his stick or keys move him: without that, a piece leaning on a player who stood still was soon passed by
+  him (the test's `letby`, 5 seeds of 12).
+- `vr_debug_box3d 2` prints his place, pace and count at each frame he is at such pieces.
+
+**The test:** geomoddoors_test.sh walks seed 7's doorway in every run (one check more: 49; at GD_SEED 7 its own walks).
+
+**The reach: not solved, and fr_rest's is out again** (135bce0b40 and 92d8d0ee0b reverted). Seed 1, the default, is 48/0 with
+the old aim and 47/1 with the fist. Over seeds 1 to 12, seeds without a failure: fr_rest's reach 7 (3, 5, 7, 8, 9, 11, 12).
+Tried since, the hand going up, over the pieces and down on the thing's side with the most room, at 3 m/s and slowing to
+its end (the patch: agcost, scratch/dw_reach_over_the_heap.patch):
+- aimed once: 1 of 12. The way takes about 100 frames and the piece has slid or settled 9 to 19 units by then;
+- aimed anew from 24 units off, once the piece lies still: 4 of 12. A light piece rolls 4 to 5 units under the fist;
+- and following the piece until the fist touches it, the straight way wherever it is clear: 3 of 12.
+
+**Tests.** @TESTS@
+
+mp_geomoddoors_ad (5/1, "B never put at") is next's: it passes on 5e9619d4a9 (15/0) and fails the same way on 278745e131
+and ca12a48c8b. NEXT_FAILS has the row; the cause was not looked for.

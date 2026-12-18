@@ -26,8 +26,7 @@
 # ericw-tools 2.0.0-alpha11 is used (https://github.com/ericwa/ericw-tools/releases/tag/2.0.0-alpha11; v0.18.1
 # before round 17, which gives the same light); `light` may also be given by the ERICW_LIGHT environment
 # variable or found on PATH, else relight_maps.DEFAULT_LIGHT. Besides the .lit, `light` writes each map's
-# light directions (<map>.lux, deluxemaps: vr_deluxemap) and a grid of the light in the air (the
-# LIGHTGRID_OCTREE BSPX lump in the .bsp): relight_maps.OUTPUT_ARGS.
+# light directions (<map>.lux, deluxemaps: vr_deluxemap): relight_maps.OUTPUT_ARGS.
 
 import argparse
 import os
@@ -41,8 +40,6 @@ import entfile
 import vis_maps
 from relight_maps import (OUTPUT_ARGS, entities_text, find_light, glow_lights, id_light_values, light_command, pak_file,
                           remapped_lux, with_entities)
-
-LIGHTGRID_ARGS = ["-lightgrid_dist", "64", "64", "64"]
 
 
 MAPS = {
@@ -146,12 +143,12 @@ def relight(name, settings, light, maps, out_dir, palette, legacy=None):
             sys.exit("%s: the glowing textures need id1's palette: pass --quake or set QUAKE_DIR" % name)
         extra = glow_lights(data, palette, 1.0, 300.0, where=("quakevr", name))
 
-    source_bsp = with_entities(data, id_light_values(ents) + extra)
+    source_bsp = with_entities(data, id_light_values(ents) + extra, light_grid=False)
     with tempfile.TemporaryDirectory() as tmp:
         # (light: `light` and the outputs' options, relight_maps.light_command)
         lit_bsp, lit_data, lux_data = run_light(light[:1] + settings["args"] + light[1:], source_bsp, name, tmp)
     if settings.get("legacy") and legacy:
-        # The light and lightmap of the legacy `light`; 2.0's light grid (BSPX) and directions, moved to its layout.
+        # The light and lightmap of the legacy `light`; 2.0's directions, moved to its layout.
         with tempfile.TemporaryDirectory() as tmp:
             old_bsp, old_lit, _ = run_light([legacy] + settings["args"], source_bsp, name, tmp)
         if lux_data is not None:
@@ -196,9 +193,7 @@ def main():
     parser.add_argument("--legacy-light", default=os.environ.get("ERICW_LIGHT_LEGACY", LEGACY_LIGHT),
                         help="ericw-tools v0.18.1's light, for the maps whose light it makes (\"legacy\" in MAPS; '' none)")
     args = parser.parse_args()
-    # The light grid every 64 units, not 32: these maps are in the repository, and the firing range's open
-    # air made a 1.6 MB grid at 32 (0.2 MB at 64; models' ambient light changes slowly in the open).
-    light, version = light_command(find_light(args.light), OUTPUT_ARGS.split() + LIGHTGRID_ARGS)
+    light, version = light_command(find_light(args.light), OUTPUT_ARGS.split())
     print("relighting with %s" % version)
     palette = pak_file(os.path.join(args.quake, "id1"), "gfx/palette.lmp") if args.quake else None
     legacy = args.legacy_light if args.legacy_light and os.path.isfile(args.legacy_light) else None
