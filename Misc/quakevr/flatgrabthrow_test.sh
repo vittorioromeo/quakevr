@@ -66,10 +66,12 @@ check $(awk '/flatgrabthrow: holdmode/{a=1} a && /flatgrab: mode hold, held off 
 check $(awk '/flatgrabthrow: holdmode/{a=1} a && /flatgrab: mode hold, held off 0 main 0/{f=1} END{exit !f}' "$L" && echo 1 || echo 0) "crate Hold mode: releasing H drops crate cleanly"
 
 # 3. Shove a grunt -> active ragdoll -> H grabs with both hands -> walk/pull -> Hold B throws it!
+# (H pressed from y -145, not -175, here and in `frag`: since 435c0dc186, 2026-12-16, the shove lands 0.08 s sooner and
+# pushes 1.1 times harder, the grunt 62 units from -175 by then, the reach 41.)
 run ragdoll "$BASE; vr_flat_grab_hold 0; setpos 0 -200 25 0 90 0; wait5; vr_physics_spawn monster_army 48; wait20; \
     echo flatgrabthrow: shove; vr_mock_key mouse5 down; wait4; vr_mock_key mouse5 up; wait20; \
-    echo flatgrabthrow: rag_grab; setpos 0 -175 25 22 90 0; wait5; $HD; wait3; $HU; wait25; vr_flatkeys_test 4; vr_flatgrenade_report; wait5; \
-    echo flatgrabthrow: rag_throw; setpos 0 -175 25 -8 90 0; wait10; $BD; wait85; $BU; wait60; vr_flatkeys_test 4; wait5"
+    echo flatgrabthrow: rag_grab; setpos 0 -145 25 22 90 0; wait5; $HD; wait3; $HU; wait25; vr_flatkeys_test 4; vr_flatgrenade_report; wait5; \
+    echo flatgrabthrow: rag_throw; setpos 0 -145 25 -8 90 0; wait10; $BD; wait85; $BU; wait60; vr_flatkeys_test 4; wait5"
 L=$S/ragdoll.log
 check $(grep -aq 'flatgrabthrow: ragdoll done' "$L" && echo 1 || echo 0) "ragdoll: run completed"
 check $(grep -aq 'flat grab: took ragdoll monster_army (active) with both hands' "$L" && echo 1 || echo 0) "ragdoll: after shove, H grabs active ragdoll with both hands"
@@ -150,7 +152,7 @@ run far "$BASE; vr_flat_grab_hold 0; \
     echo flatgrabthrow: fcrate; setpos 0 -200 25 28 90 0; noclip 0; wait5; vr_physics_spawn vr_crate 28; wait25; $HD; wait3; $HU; wait30; \
     vr_hold_arm_probe 1; vr_flat_grab_drag_force 100; +back; wait90; -back; wait10; vr_hold_arm_probe report; vr_flat_grab_drag_force 4000; \
     echo flatgrabthrow: frag; setpos 200 -200 25 0 90 0; noclip 0; wait5; vr_physics_spawn monster_army 48; wait20; vr_mock_key mouse5 down; wait4; vr_mock_key mouse5 up; wait20; \
-    setpos 200 -175 25 22 90 0; noclip 0; wait5; $HD; wait3; $HU; wait25; vr_hold_arm_probe 1; +back; wait60; -back; wait5; setpos 200 -300 25 22 90 0; noclip 0; wait10; vr_hold_arm_probe report"
+    setpos 200 -145 25 22 90 0; noclip 0; wait5; $HD; wait3; $HU; wait25; vr_hold_arm_probe 1; +back; wait60; -back; wait5; setpos 200 -300 25 22 90 0; noclip 0; wait10; vr_hold_arm_probe report"
 L=$S/far.log
 check $(grep -aq 'flatgrabthrow: far done' "$L" && echo 1 || echo 0) "far: run completed"
 check $(seg fcrate frag | grep -aq 'flat grab: drags vr_crate (40 kg) by its surface with both hands' && echo 1 || echo 0) "far: H drags the crate with both hands"
