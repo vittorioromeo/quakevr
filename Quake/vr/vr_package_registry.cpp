@@ -5,6 +5,7 @@
 #include "vr_package_registry.hpp"
 #include "vr_process.hpp"
 #include "vr_files.hpp"
+#include "vr_diskcache.hpp"
 #include "vr_api_runtime.h"
 #include "vr_api_fs.h"
 #include "vr_local_events.hpp"
@@ -372,7 +373,9 @@ bool writeRegistry()
             out += "\n";
         }
     }
-    return files::writeText(packages.registryPath.cStr(), out);
+    // (atomic: a session killed mid-write left it empty, and the next read lost every installed package for good)
+    const diskcache::Part part{out.data(), out.size()};
+    return diskcache::writeAtomic(packages.registryPath, &part, 1);
 }
 
 } // namespace

@@ -302,6 +302,49 @@ bool setLastWriteTime(const char* path, za::I64 stamp)
 #endif
 }
 
+za::I64 stampSecondsAgo(double ago)
+{
+#ifdef _WIN32
+    FILETIME now; // (100 ns since 1601: lastWriteTime's units here)
+    GetSystemTimeAsFileTime(&now);
+    const za::I64 stamp = static_cast<za::I64>((static_cast<za::U64>(now.dwHighDateTime) << 32) | now.dwLowDateTime);
+    return stamp - static_cast<za::I64>(ago * 1e7);
+#else
+    struct timespec now; // (ns since 1970)
+    clock_gettime(CLOCK_REALTIME, &now);
+    const za::I64 stamp = static_cast<za::I64>(now.tv_sec) * 1000000000 + now.tv_nsec;
+    return stamp - static_cast<za::I64>(ago * 1e9);
+#endif
+}
+
+double secondsSinceWrite(const char* path)
+{
+    const za::I64 stamp = lastWriteTime(path);
+    if (stamp == 0)
+    {
+        return -1.0;
+    }
+#ifdef _WIN32
+    constexpr double perSecond = 1e7;
+#else
+    constexpr double perSecond = 1e9;
+#endif
+    return static_cast<double>(stampSecondsAgo(0.0) - stamp) / perSecond;
+}
+
+bool syncFile(FILE* f)
+{
+    if (!f || fflush(f) != 0)
+    {
+        return false;
+    }
+#ifdef _WIN32
+    return _commit(_fileno(f)) == 0;
+#else
+    return fsync(fileno(f)) == 0;
+#endif
+}
+
 bool identity(FILE* f, Identity& out)
 {
     out = Identity{};

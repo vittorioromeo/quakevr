@@ -1286,8 +1286,13 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_program_cache_clear: removes the kept GL program binaries (cache/programs): the next start compiles "
                   "every shader again, as a first start does. vr_program_cache 0 turns the cache off."),
         command("Program Cache Test", "vr_program_cache_test")
-            .help("vr_program_cache_test: makes the shaders again from a pack damaged four ways (cut short, garbled, "
-                  "another file, empty): each is rebuilt; the verdict in the console (a few seconds)."),
+            .help("vr_program_cache_test: makes the shaders again from a pack damaged five ways (cut short, garbled, "
+                  "garbled with matching hashes, another file, empty) and set aside as after a crash: each is rebuilt; "
+                  "an unfinished write's temp file swept; the verdict in the console (a few seconds)."),
+        command("Disk Cache Test", "vr_disk_cache_test")
+            .help("vr_disk_cache_test: the cache files on a test folder: read back the same, an older layout read, "
+                  "eight kinds of damage an interrupted start leaves refused and written again, an unfinished write's "
+                  "temp file swept; the verdict in the console (under a second)."),
         command("Clear Model Cache", "vr_model_cache_clear")
             .help("vr_model_cache_clear: removes the models' packed load products (cache/dequant, cache/skinedges): the "
                   "next loads make them again, as a first start does. vr_model_cache 0 / vr_mdl_dequant_cache 0 turn "

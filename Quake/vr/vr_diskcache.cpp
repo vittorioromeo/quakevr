@@ -29,6 +29,7 @@
 #include "vr_files.hpp"
 #include "vr_jobs.hpp"
 #include "vr_tracy.h"
+#include "vr_testkit.hpp"
 
 #include "Zancle/Algorithm/Find.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
@@ -52,7 +53,12 @@ namespace
 
 using qvr::diskcache::Product;
 
-constexpr unsigned version = 1; // the framed files' layout (read / write)
+// The framed files' layout: 2 writes a trailer after the data, its hash (8 bytes: wideHash of the data), checked at
+// every read (questcache, 2026-12-18: a file cut short or damaged is made again, never handed to its parser); 1, the
+// shipped cache's and older files, is read as before (its length the file's).
+constexpr unsigned version          = 2;
+constexpr unsigned versionPlain     = 1;
+constexpr double   staleTempSeconds = 10.0 * 60.0; // a temp file older than this is a write that never finished (swept)
 
 struct ProductInfo
 {
@@ -84,7 +90,8 @@ const ProductInfo& infoOf(Product p)
 struct Counts
 {
     za::Atomic<long long> hits{0}, misses{0}, written{0}, rejected{0}, same{0}, differed{0}, missesInPlay{0};
-    za::Atomic<long long> shippedHits{0}; // (of hits: read from the shipped cache)
+    za::Atomic<long long> rejectedTold{0}; // rejected files said at a load's end (rejectedTell)
+    za::Atomic<long long> shippedHits{0};  // (of hits: read from the shipped cache)
     za::Atomic<long long> shippedMissed{0},
         shippedTold{0}; // misses the shipped cache had no file for; said at a load's end
     za::Atomic<long long> bytesRead{0}, bytesWritten{0}, readUs{0};
@@ -197,6 +204,13 @@ za::String fileFor(Product p, const char* build, unsigned long long key, const c
     return qvr::diskcache::folderOf(p, build) + nameOf(key, ext);
 }
 
+// The hash of a framed file's caller's numbers and data (version 2's trailer).
+unsigned long long framedHash(unsigned a, unsigned b, const void* data, za::SizeT length)
+{
+    const unsigned ab[2] = {a, b};
+    return qvr::diskcache::wideHash(qvr::diskcache::fnv(qvr::diskcache::fnvStart, ab, sizeof(ab)), data, length);
+}
+
 // A framed file: 4 bytes of magic, the version, two numbers of the caller's, then the data.
 bool readFile(const za::String& path, const char (&magic)[5], unsigned& a, unsigned& b, za::Vector<char>& data, bool& there)
 {
@@ -211,19 +225,50 @@ bool readFile(const za::String& path, const char (&magic)[5], unsigned& a, unsig
     const qfileofs_t size = Sys_ftell(in);
     Sys_fseek(in, 0, SEEK_SET);
     constexpr qfileofs_t headerSize = 4 + 3 * sizeof(unsigned);
+    constexpr qfileofs_t hashSize   = sizeof(unsigned long long);
     char                 m[4];
     unsigned             header[3];
-    bool ok = size >= headerSize && fread(m, 1, sizeof(m), in) == sizeof(m) &&
-              fread(header, 1, sizeof(header), in) == sizeof(header) && ZA_MEMCMP(m, magic, 4) == 0 && header[0] == version;
+    bool                 ok = size >= headerSize && fread(m, 1, sizeof(m), in) == sizeof(m) &&
+                              fread(header, 1, sizeof(header), in) == sizeof(header) && ZA_MEMCMP(m, magic, 4) == 0 &&
+                              (header[0] == versionPlain || (header[0] == version && size >= headerSize + hashSize));
     if (ok)
     {
-        a = header[1];
-        b = header[2];
-        data.resize(static_cast<za::SizeT>(size - headerSize));
-        ok = fread(data.data(), 1, data.size(), in) == data.size();
+        const bool hashed = header[0] == version;
+        a                 = header[1];
+        b                 = header[2];
+        data.resize(static_cast<za::SizeT>(size - headerSize - (hashed ? hashSize : 0)));
+        ok                        = fread(data.data(), 1, data.size(), in) == data.size();
+        unsigned long long stored = 0;
+        if (ok && hashed)
+        {
+            ok = fread(&stored, 1, sizeof(stored), in) == sizeof(stored) &&
+                 stored == framedHash(a, b, data.data(), data.size());
+        }
     }
     fclose(in);
+    if (!ok)
+    {
+        data.clear();
+        Con_DPrintf("disk cache: %s cut short or damaged: made again\n", path.cStr());
+    }
     return ok;
+}
+
+// A framed file's bytes (write; vr_disk_cache_test): magic, the version, a, b, the data, its hash (framedHash).
+za::Vector<unsigned char> framedBytes(const char (&magic)[5], unsigned a, unsigned b, const void* data, za::SizeT length)
+{
+    za::Vector<unsigned char> bytes;
+    const unsigned            header[3] = {version, a, b};
+    const unsigned long long  hash      = framedHash(a, b, data, length); // (readFile checks it)
+    bytes.resize(4 + sizeof(header) + length + sizeof(hash));
+    ZA_MEMCPY(bytes.data(), magic, 4);
+    ZA_MEMCPY(bytes.data() + 4, header, sizeof(header));
+    if (length)
+    {
+        ZA_MEMCPY(bytes.data() + 4 + sizeof(header), data, length);
+    }
+    ZA_MEMCPY(bytes.data() + 4 + sizeof(header) + length, &hash, sizeof(hash));
+    return bytes;
 }
 
 // The files being written on the game's pool (write; main thread and parallel model preparation): finished at the
@@ -487,6 +532,7 @@ za::String prepare(Product p, const char* build)
         QVR_TRACY_SCOPE(tracyScope, "disk cache directories");
         files::createDirectories(dir.cStr());
     }
+    (void)sweepTemps(dir); // (a write a killed session never finished)
     prepared.pushBack(dir);
     return dir;
 }
@@ -510,6 +556,7 @@ bool writeAtomic(const za::String& path, const Part* parts, int count)
     {
         ok = !parts[i].size || fwrite(parts[i].data, 1, parts[i].size, out) == parts[i].size;
     }
+    ok = ok && files::syncFile(out); // (on the disk before the rename: never a short file by the final name)
     ok = fclose(out) == 0 && ok;
     if (!ok || !files::rename(tmp.cStr(), path.cStr()))
     {
@@ -517,6 +564,43 @@ bool writeAtomic(const za::String& path, const Part* parts, int count)
         return false;
     }
     return true;
+}
+
+void discard(const za::String& path)
+{
+    if (files::remove(path.cStr()))
+    {
+        Con_DPrintf("disk cache: %s amiss: removed (made again)\n", path.cStr());
+    }
+}
+
+int sweepTemps(const za::String& dir)
+{
+    za::Vector<za::String> stale;
+    files::forEachEntry(dir.cStr(),
+                        [&](const char* name, bool isDirectory)
+    {
+        const za::SizeT n = ZA_STRLEN(name);
+        if (isDirectory || n <= 4 || ZA_STRCMP(name + n - 4, ".tmp") != 0)
+        {
+            return;
+        }
+        za::String path = dir + "/" + name;
+        if (files::secondsSinceWrite(path.cStr()) > staleTempSeconds)
+        {
+            stale.pushBack(ZA_MOVE(path));
+        }
+    });
+    int removed = 0;
+    for (const za::String& path : stale)
+    {
+        removed += files::remove(path.cStr()) ? 1 : 0;
+    }
+    if (removed)
+    {
+        Con_DPrintf("disk cache: %d unfinished write(s) swept from %s\n", removed, dir.cStr());
+    }
+    return removed;
 }
 
 int modeOf(Product p)
@@ -589,6 +673,17 @@ void setInPlay(bool inPlay, const char* map)
     {
         flushPacks(false); // (a load's new packed records written on the pool)
         shippedTell(map);  // (the shipped cache's misses of the load, and why)
+        for (int i = 0; i < static_cast<int>(Product::Count); i++)
+        {
+            // (files cut short or damaged, e.g. by a session killed in an older build's write: made again, said once)
+            Counts&         c   = disk.counts[i];
+            const long long now = c.rejected.loadSeqCst() - c.rejectedTold.loadSeqCst();
+            if (now > 0)
+            {
+                c.rejectedTold.fetchAddSeqCst(now);
+                Con_SafePrintf("VR: %lld damaged %s cache file(s) made again\n", now, products[i].kind);
+            }
+        }
     }
 }
 
@@ -614,6 +709,7 @@ bool read(Product            p,
         if (there)
         {
             noteRejected(p);
+            discard(fileFor(p, build, key, ext));
         }
         // (the player's cache has none, or one amiss: the shipped cache's, when it has this very name)
         const za::String ship      = shippedFile(p, build, nameOf(key, ext));
@@ -672,6 +768,10 @@ int readRgbaAt(const za::String& folder, unsigned long long key, unsigned char* 
     za::Vector<char> data;
     if (!readFile(folder + nameOf(key, "nrm"), normalMagic, w, h, data, there))
     {
+        if (there)
+        {
+            discard(folder + nameOf(key, "nrm"));
+        }
         return there ? 3 : 2;
     }
     if (w != static_cast<unsigned>(width) || h != static_cast<unsigned>(height) ||
@@ -715,16 +815,8 @@ void write(Product            p,
 {
     QVR_TRACY_SCOPE(tracyScope, "disk cache write prepare");
     // (The folder made ready, its first time a session pruned too, in the job: off the main thread.)
-    const za::String          path = fileFor(p, build, key, ext);
-    za::Vector<unsigned char> bytes;
-    const unsigned            header[3] = {version, a, b};
-    bytes.resize(4 + sizeof(header) + length);
-    ZA_MEMCPY(bytes.data(), magic, 4);
-    ZA_MEMCPY(bytes.data() + 4, header, sizeof(header));
-    if (length)
-    {
-        ZA_MEMCPY(bytes.data() + 4 + sizeof(header), data, length);
-    }
+    const za::String          path  = fileFor(p, build, key, ext);
+    za::Vector<unsigned char> bytes = framedBytes(magic, a, b, data, length);
     writes.submit([p, path, buildName = za::String{build}, bytes = ZA_MOVE(bytes)]
     {
         QVR_TRACY_SCOPE(tracyScope, "disk cache write async");
@@ -911,6 +1003,108 @@ extern "C" void VR_TexCacheFinishWrites(void)
 {
     writes.finish();
     qvr::diskcache::closePacks(); // (the packed products' new records)
+}
+
+// vr_disk_cache_test (questcache, 2026-12-18): the framed files on a test folder (`<root>/cachetest`): a file read back
+// the same, an older layout's (no hash) still read, each kind of damage a killed or interrupted write leaves (cut in
+// its data, cut to its header, empty, its data or hash changed, another file) refused, never handed on, and written
+// again read back; an hour-old unfinished write swept, a young one kept. Ends on "disk_cache_test: N passed, M failed".
+extern "C" void VR_DiskCacheTest_f(void)
+{
+    constexpr const char* testName = "disk_cache_test";
+    constexpr char        magic[5] = "QVRT";
+    qvr::testkit::Tally   tally;
+    auto                  check = [&](bool ok, const char* what)
+    {
+        Con_Printf("%s: %s: %s\n", testName, ok ? "PASS" : "FAIL", what);
+        tally.check(ok);
+    };
+    const za::String dir = qvr::diskcache::root() + "/cachetest";
+    qvr::files::createDirectories(dir.cStr());
+    const za::String path = dir + "/0000000000000001.tst";
+    za::Vector<char> want;
+    want.resize(5000);
+    for (za::SizeT i = 0; i < want.size(); i++)
+    {
+        want[i] = static_cast<char>((i * 31u + 7u) & 0xffu);
+    }
+    const za::Vector<unsigned char> good = framedBytes(magic, 3u, 4u, want.data(), want.size());
+    auto                            put  = [&](const void* bytes, za::SizeT n)
+    {
+        const qvr::diskcache::Part part{bytes, n};
+        return qvr::diskcache::writeAtomic(path, &part, 1);
+    };
+    auto readBack = [&](bool& there)
+    {
+        unsigned         a = 0, b = 0;
+        za::Vector<char> data;
+        const bool       ok = readFile(path, magic, a, b, data, there);
+        return ok && a == 3u && b == 4u && data.size() == want.size() &&
+               ZA_MEMCMP(data.data(), want.data(), want.size()) == 0;
+    };
+    bool there = false;
+    check(put(good.data(), good.size()) && readBack(there), "a file read back the same");
+
+    // the older layout (version 1, no hash: the shipped cache's, a file from before): read as before
+    za::Vector<unsigned char> plain = good;
+    plain.resize(good.size() - 8);
+    const unsigned v1 = versionPlain;
+    ZA_MEMCPY(plain.data() + 4, &v1, sizeof(v1));
+    check(put(plain.data(), plain.size()) && readBack(there), "the older layout (no hash) read");
+
+    struct Damage
+    {
+        const char* name;
+        za::SizeT   keep;  // bytes kept (the rest cut)
+        za::SizeT   flip;  // a byte changed at this offset (past the end: none)
+        bool        other; // another file's bytes
+    };
+    const za::SizeT head    = 16;
+    const Damage    cases[] = {
+        {"cut in its data", head + 2000, ~za::SizeT{0}, false},
+        {"cut to its header", head, ~za::SizeT{0}, false},
+        {"cut in its header", 7, ~za::SizeT{0}, false},
+        {"empty", 0, ~za::SizeT{0}, false},
+        {"a byte of its data changed", good.size(), head + 1234, false},
+        {"its hash changed", good.size(), good.size() - 3, false},
+        {"its caller's number changed", good.size(), 9, false},
+        {"another file in its place", good.size(), ~za::SizeT{0}, true},
+    };
+    for (const Damage& d : cases)
+    {
+        za::Vector<unsigned char> bad = good;
+        if (d.other)
+        {
+            for (za::SizeT i = 0; i < bad.size(); i++)
+            {
+                bad[i] = static_cast<unsigned char>(i * 13u);
+            }
+        }
+        bad.resize(d.keep);
+        if (d.flip < bad.size())
+        {
+            bad[d.flip] = static_cast<unsigned char>(bad[d.flip] ^ 0x41);
+        }
+        const bool       written = put(bad.data(), bad.size());
+        unsigned         a = 0, b = 0;
+        za::Vector<char> data;
+        const bool       read = readFile(path, magic, a, b, data, there);
+        check(written && there && !read && data.empty(), va("%s: refused", d.name));
+        bool again = false;
+        check(put(good.data(), good.size()) && readBack(again), va("%s: written again, read back", d.name));
+    }
+
+    // a killed write's temp file: swept when an hour old; a young one (another copy's write under way) kept
+    const za::String oldTemp   = path + ".1.test.tmp";
+    const za::String youngTemp = path + ".2.test.tmp";
+    const bool made = put(good.data(), 10) && qvr::files::rename(path.cStr(), oldTemp.cStr()) && put(good.data(), 10) &&
+                      qvr::files::rename(path.cStr(), youngTemp.cStr()) &&
+                      qvr::files::setLastWriteTime(oldTemp.cStr(), qvr::files::stampSecondsAgo(3600.0));
+    const int  swept = qvr::diskcache::sweepTemps(dir);
+    check(made && swept == 1 && !qvr::files::exists(oldTemp.cStr()) && qvr::files::exists(youngTemp.cStr()),
+          "an hour-old unfinished write swept, a young one kept");
+    qvr::files::removeAll(dir.cStr());
+    tally.verdict(testName);
 }
 
 extern "C" void VR_NormalCacheChecked(int same, const char* name)
