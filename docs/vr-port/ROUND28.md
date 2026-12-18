@@ -14940,6 +14940,39 @@ Two causes, not one. A player's close swing on the flat screen lands: 200 of 200
   ogre 33 units off. Not looked into.
 - vr_embed_test 13: 68/4, the four lines of archive/ROUND25.md.
 
+## gunfriction: a staggering enemy's gun comes back to its off hand (branch agent/gunfriction, 2026-12-18)
+
+Found by testfails3. Both causes are in vr_box3d_gunbody.cpp, both about a living ragdoll's gun off the level.
+
+- **Its friction on its own body** (the grunt, the held armed knight). b528610a11 took it away everywhere, so that a
+  shouldered gun slides out along the body while it aims. In a stagger the gun then slid off the body: the grunt's ended
+  9.5 units from its off hand, and a held knight's sword slid over its legs, so it fell before its shove. `gunFriction`
+  gives it back only while it staggers and does not aim; aiming, falling and lying keep none.
+  - testfails3's patch (friction except while aiming) was too wide: a falling grunt's rocket launcher went 3.29 units into
+    its own torso or legs (agrunt 258; 0.1 without friction in the fall).
+  - What b528610a11 fixed holds: in agrunt 248 (lying, aiming) the gun is over 1 unit into the body in 2122 of 3376
+    samples and over 3 in 549, the peak 4.11; next 2136, 543, 4.07.
+- **Its weight on its own body** (the enforcer, and the grunt at some seeds). vr_knockdown_gun_self_weight (2) doubles a
+  gun's weight while its body pushes on it, for a fall onto it. Carried in across the chest to the off hand the gun
+  touches the chest, so it got heavy and sagged short of that hand. On its feet, staggering and not in a player's hands, a
+  gun on the hand (the enforcer's, the crossbow knight's) now weighs nothing then, and one fixed on the forearm (the
+  grunt's) at most a quarter (`gunForearmCarry`). The off hand's distance from the grip, units, at seeds 7, 11, 13 and 17
+  with the friction back:
+
+  | | Grunt (most 6) | Enforcer (most 4) | Crossbow knight (most 6) |
+  |---|---|---|---|
+  | Twice its weight, as before | 8.0, 7.6, 1.7, 1.6 | 6.2, 5.0 (7 and 11 only) | not run |
+  | Now | 2.5, 1.6, 2.4, 7.1 | 2.4, 1.7, 2.3, 2.2 | 2.9, 3.3, 2.4, 2.5 |
+  | The test's own case now | 3.7 | 2.4 | 2.7 |
+
+- **Left:** the grunt's hand still ends over 6 units off now and then: 2 of 12 staggers at a quarter (7.1, 6.9). Over every
+  weight tried: 3 of 29 at 0 to 0.75 of its weight, 6 of 14 at once to twice it. The same seed gives another result from
+  run to run. Not looked into.
+- Final build: ragdoll_stagger 80/0 (78/2 on next), raggrab 106/0 (its 3 armed knight lines failed on next), judo 16/0,
+  agrunt 258 7/0. Before and after: qvr-kit/scratch/gunfriction_grip.jpg (not committed).
+- **Not this branch's:** vr_agrunt_test 248 gives 15 to 26 of 26 on next at seeds 1 to 4, another result at the same seed from
+  run to run; 259's "kept down 40 s" fails alone on next too (NEXT_FAILS).
+
 ## fr_foes: explosive grunts' red clothes after a settings reset; the exposed-player aim test (branch agent/fr_foes, 2026-12-18)
 
 Two failures of the 2026-12-18 full run (next e7201b0b43), and two that are older.
