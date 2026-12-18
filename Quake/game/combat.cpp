@@ -5516,7 +5516,7 @@ void VR_Parry_Probe (Ent self)
 			F (OFS_RETURN) = qbi::fabs (qdot (flat, to));
 			off = bi::atan2 (t0, F (OFS_RETURN)) * 57.2957802f;
 			// float blocks = VR_Parry_Blocks(self, hand, to);
-			blocks = qc::VR_Parry_Blocks (self, hand, to);
+			blocks = qc::VR_PoseParries (self) ? qc::VR_Parry_Blocks (self, hand, to) : 0.0f;
 			// dprint("parry probe: hand "); dprint(ftos(hand)); dprint(" weapon "); dprint(ftos(VRGetEntWeapon(self, hand)));
 			bi::dprint (qstr::parry_probe_hand);
 			bi::dprint (bi::ftos (hand));
@@ -5895,8 +5895,9 @@ void VR_Parry_GuardFrame ()
 	oldRight = G->v_right;
 	// vector oldUp = v_up;
 	oldUp = G->v_up;
+	const bool poseParries = qc::VR_PoseParries (self); // (flatparry: a flat guard is up from its key, not its pose)
 	// float up = VR_Parry_Guard(self, cVR_MainHand, fwd);
-	up = qc::VR_Parry_Guard (G->self, G->TRUE_, fwd);
+	up = poseParries ? qc::VR_Parry_Guard (G->self, G->TRUE_, fwd) : 0.0f;
 	// self.vr_guard_up_m = !up ? 0 : self.vr_guard_up_m ? self.vr_guard_up_m : time;
 	if (!QI (up))
 	{
@@ -5916,7 +5917,7 @@ void VR_Parry_GuardFrame ()
 	}
 	self.set (&qfields::vr_guard_up_m, ternary);
 	// up = VR_Parry_Guard(self, cVR_OffHand, fwd);
-	up = qc::VR_Parry_Guard (G->self, G->cVR_OffHand, fwd);
+	up = poseParries ? qc::VR_Parry_Guard (G->self, G->cVR_OffHand, fwd) : 0.0f;
 	// self.vr_guard_up_o = !up ? 0 : self.vr_guard_up_o ? self.vr_guard_up_o : time;
 	if (!QI (up))
 	{
@@ -5936,7 +5937,7 @@ void VR_Parry_GuardFrame ()
 	}
 	self.set (&qfields::vr_guard_up_o, ternary_77515);
 	// up = VR_Parry_ArmsCrossed(self, fwd);
-	up = qc::VR_Parry_ArmsCrossed (G->self, fwd);
+	up = poseParries ? qc::VR_Parry_ArmsCrossed (G->self, fwd) : 0.0f;
 	// self.vr_guard_up_x = !up ? 0 : self.vr_guard_up_x ? self.vr_guard_up_x : time;
 	if (!QI (up))
 	{
@@ -6460,6 +6461,10 @@ float VR_Parry_HandFor (Ent targ, glm::vec3 to)
 	const FnFrame frame (fnum::VR_Parry_HandFor);
 	float h;
 	bool t0;
+	if (!qc::VR_PoseParries (targ))
+	{
+		return -1.0f;
+	}
 	// entity was = self;
 	// self = targ;
 	const SelfScope selfScope (targ);
@@ -6839,7 +6844,7 @@ s93663:
 		// armsCrossed = (flatFists || VR_Parry_ArmsCrossed(targ, to));
 		if (!(flatFists != 0.0f))
 		{
-			F (OFS_RETURN) = qc::VR_Parry_ArmsCrossed (targ, to);
+			F (OFS_RETURN) = qc::VR_PoseParries (targ) ? qc::VR_Parry_ArmsCrossed (targ, to) : 0.0f;
 		}
 		armsCrossed = flatFists || F (OFS_RETURN);
 	}
