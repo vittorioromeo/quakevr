@@ -136,12 +136,21 @@ void weaponBox(const qmodel_t* m, glm::vec3& mid, glm::vec3& half)
            region == VR_REGION_LEG || (region == VR_REGION_ARM && !ZA_STRNCMP(b.name, "upperarm", 8));
 }
 
+// Ragdoll `r`'s weapon's friction: its corpse's; none while it aims with the weapon off the level, so that a shouldered
+// gun slides out along its body. (testfails3: only then. Without it in every stagger, a held knight's sword slid over
+// its legs and it lost its stance, and a grunt's gun arm stayed a hand's width short of its aim.)
+[[nodiscard]] float gunFriction(const RagdollBodies& r, bool level)
+{
+    return !level && r.active.on && r.active.aim.on ? 0.f : world->slots[r.num].corpseFriction;
+}
+
 // A gun shape: the box (half sizes `h`, metres) at `xf` in hand part body `body` of ragdoll `num`, `density` (kg/m^3).
 // corpsegun: it weighs (vr_knockdown_gun_weight). Weightless (before), its contacts with the level held only the hand's
 // own tiny mass and turn at the end of a 24-unit lever: Box3D's soft contacts scale with the mass they move, so the
 // arm's drive and the body's weight pressed its far end into the floor (12-17 units deep with all four contact points
 // alive) while the hand stayed out. Its weight and turn on the hand stiffen those contacts in proportion.
 // `level`: it meets the level too (RagdollBodies::gunLevel), else only its own body (next's).
+// `friction`: gunFriction's.
 [[nodiscard]] b3ShapeId makeGunShape(
     b3BodyId           body,
     int                num,
@@ -155,8 +164,7 @@ void weaponBox(const qmodel_t* m, glm::vec3& mid, glm::vec3& half)
     b3ShapeDef      sd       = shapeDef(num, catGun, catCorpse | (level ? gunLevelMask : 0));
     sd.enableCustomFiltering = true; // (shouldCollide: gunMeets)
     sd.enablePreSolveEvents  = true; // (selfTouches: a stagger's, a get-up's, a reach's, a deep overlap's)
-    // Let a shouldered gun slide out along the body. Restore friction when levelOn adds the floor.
-    sd.baseMaterial.friction = level ? friction : 0.f;
+    sd.baseMaterial.friction = friction;
     sd.density               = density;
     return b3CreateHullShape(body, &sd, &box.base);
 }
@@ -992,7 +1000,7 @@ void createRagdollGuns(RagdollBodies& r, edict_t* ent, int num, const Slot& s)
         const float selfWeight = za::clamp(vr_knockdown_gun_self_weight.value, 0.f, 10.f);
         r.gunShare[i] = r.gunLevel[i] ? (ent->v.health <= 0.f || vr_knockdown_gun_heavy.value == 0.f ? 1.f : 0.f) : selfWeight;
         r.gunUntouched[i] = r.gunLevel[i] ? gunMassHold + 1.f : 0.f;
-        r.gun[i]     = makeGunShape(body, num, s.corpseFriction, xf, h, r.gunDensity[i] * r.gunShare[i], r.gunLevel[i]);
+        r.gun[i] = makeGunShape(body, num, gunFriction(r, r.gunLevel[i]), xf, h, r.gunDensity[i] * r.gunShare[i], r.gunLevel[i]);
         r.gunProp[i] = NUM_FOR_EDICT(p);
         // (gunbody258: a living one's off the level welded and swept too, its weight while its body pushes on it:
         // easeSelfMass)
@@ -1059,6 +1067,7 @@ void updateRagdollGuns(RagdollBodies& r, edict_t* ent)
             {
                 easeSelfMass(r, side, static_cast<float>(host_frametime));
             }
+            b3Shape_SetFriction(r.gun[i], gunFriction(r, r.gunLevel[i]));
             continue;
         }
         if (valid)
@@ -1142,7 +1151,7 @@ void refitGun(RagdollBodies& r, int side, b3Transform xf, const Slot& s)
     if (!r.gunLevel[i])
     {
         b3DestroyShape(r.gun[i], false);
-        r.gun[i] = makeGunShape(body, r.num, s.corpseFriction, xf, r.gunHalf[i], r.gunDensity[i] * r.gunShare[i], false);
+        r.gun[i] = makeGunShape(body, r.num, gunFriction(r, false), xf, r.gunHalf[i], r.gunDensity[i] * r.gunShare[i], false);
         r.gunLocal[i] = xf;
         if (vr_knockdown_debug.value >= 2.f)
         {
@@ -1188,7 +1197,13 @@ void refitGun(RagdollBodies& r, int side, b3Transform xf, const Slot& s)
         return;
     }
     b3DestroyShape(r.gun[i], false);
-    r.gun[i] = makeGunShape(body, r.num, s.corpseFriction, xf, r.gunHalf[i], r.gunDensity[i] * r.gunShare[i], r.gunLevel[i]);
+    r.gun[i]      = makeGunShape(body,
+                                 r.num,
+                                 gunFriction(r, r.gunLevel[i]),
+                                 xf,
+                                 r.gunHalf[i],
+                                 r.gunDensity[i] * r.gunShare[i],
+                                 r.gunLevel[i]);
     r.gunLocal[i] = xf;
     if (vr_knockdown_debug.value >= 2.f)
     {
