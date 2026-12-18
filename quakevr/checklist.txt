@@ -104,6 +104,7 @@ Flat-screen or VR: No wall button or switch breaks or goes dark when you shoot, 
 Flat-screen: Texture Tweaks shows the texture of a lamp with no solid body under the crosshair, and says so when a model (a torch, an item) is in front of the wall {tags:flatscreen,mods} {test:lightbug6,}
 Flat-screen: in Arcane Dimensions (map ad_e1m1), step off the top of a wall ladder and climb down: you keep hold of it all the way instead of falling off near the top {tags:flatscreen,mods}
 VR: grab an armed enemy by the body, save while you hold it, then load: it stands again instead of falling over {tags:vr,enemies} {test:raggrab_limbs}
+VR: Stab a grunt with the sword, wait about a second, then step back with the grip still held. The sword comes back with your hand up to 1.25 seconds after the stab (it was 1 second); wait longer and it stays in him. {tags:vr,weapons,enemies} {test:meleedisarm_thrust_grunt}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
