@@ -14101,9 +14101,19 @@ The lampverdicts worker met it: Arcane Dimensions maps loaded one after another 
   table. It now ends in the console (`Host_Error`: "This map needs more models than the game can hold: all 4096 slots
   are in use, none is left for <model>...") instead of closing the game, in the server's part of a load or the
   client's, and other maps still load. `vr_model_slots limit <n>` (a test's) makes the table smaller to reach it.
-- **Tests**: `modelslots_test.py` (new; `--quick`: id1 only, every change made to empty all it can) 12/0.
-  vr_resets 12/0, saveload_test 30/0, changelevel_signon_test 10/0, campaign_supplies_test passed; run_baseline --targeted 138 cases, 135 passed. agrunt_1 fails on and off in that batch, on c7f58f7b9c too (2 of 3 batches), and passes alone on both.
-  Failing the same on c7f58f7b9c: mapflameburn's detach and agrunt_86's "reaction, Hard" (the same line, 2 of 2 on
-  both); mp_dedicated ("world geometry before sign-on") and mp_campfollow (a dedicated server has no
-  `vr_campaign_select`), the same timeouts on both. mp_netsafe 14/0, mp_avatarcal 14/0, mp_body 13/0.
-  build_boundary_test.py not run: it needs a compile_commands.json at the tree's root.
+- **Tests** (the final build): `modelslots_test.py` (new; `--quick`: id1 only, every change made to empty all it can)
+  16/0. vr_resets 12/0, saveload_test 30/0, changelevel_signon_test 10/0, campaign_supplies_test passed, dedicated_smoke.py
+  passed. With `--server-exe qvr-dedicated.exe`: mp_netsafe 14/0, mp_avatarcal 14/0, mp_body 13/0, mp_dedicated 25/0,
+  mp_overflow 14/0, mp_armed 20/0, mp_toolsync 25/0, mp_pickup 10/0, mp_deathbody 42/0, mp_lagcomp 17/0.
+  run_baseline --targeted: 135 of 138 cases; mapflameburn's detach, agrunt_86's "reaction, Hard" and agrunt_1 (on and
+  off) fail on c7f58f7b9c too.
+- **Failing the same on origin/next 748988a275** (one run there): mp_campfollow (a dedicated server has no
+  `vr_campaign_select`), mp_rules 14/2, embed_blood, dwell_lance, attach, flatthrust, flatlance, flatgrabthrow, quothpose,
+  spear, bodytrack_solve, spectator_third, modladder (AD's ladder), blend_autoexport, blend_texflow,
+  vr_classic_roundtrip_test, vr_fontstyle_live_test, vr_obsrec_test, vr_prop_impact_test 8. build_boundary_test.py (after
+  compile_db.py): the compile probes pass, the symbol inventory names 12 unlisted symbols (shootlights, brushlight,
+  lightfixtures, hands), the same 12 there.
+- **Two tests with no seed, so another scene every run**: geomoddoors_test (the light piece the hand reaches for) and
+  meleedisarm_test. They failed on this branch and passed on origin/next; with `sv_random_seed` 1 to 6 both builds gave
+  the same result seed by seed (geomoddoors' first part fails at 2 and 6, meleedisarm at 2, 5 and 6). Seen once, not
+  compared by seed: gunfx's "enemy wid 16" (1 of 3 runs; next 0 of 1), modladder's Quoth ladder (1 of 2; next 0 of 1).
