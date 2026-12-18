@@ -67,11 +67,15 @@ using qvr::polyclip::touch;
 // Box `k`'s own sides where the world is solid on both of them (the brushes inside promoted, those beyond as compiled)
 // and beyond is in no other box (one crater opens into the next: no wall), facing into the box, into `out.corners` and
 // `out.mesh`. A side two boxes share (their planes the same): the first one's. Where the side lies on a face of the
-// world the mesh has it already (open on one side). Pure: the map's hull 0 and the boxes (the pool's).
+// world the mesh has it already (open on one side). Not within `rim` of the rock's surface: the rock left in a box goes
+// on over its side, and a side up to the floor was a lip there (door pieces sliding over it caught on its edge, which
+// Box3D doesn't know to be joined to the floor). Pure: the map's hull 0 and the boxes (the pool's).
 void sidesOf(const hull_t& hull, const za::Vector<glm::dvec3>& boxes, za::SizeT k, float m2u, World::BoxSides& out)
 {
-    constexpr double  off = 0.05; // (units) how far off the side the leaves are asked
-    const double      u   = m2u;
+    constexpr double off = 0.05; // (units) how far off the side the leaves are asked
+    constexpr double rim = 1.0; // (units) ... how far under the surface a side ends: more than a resting body sinks in,
+                                // and than Box3D looks ahead for a contact (4 slops, 2 cm); less than any prop's size
+    const double      u  = m2u;
     const glm::dvec3 &lo = boxes[2 * k], &hi = boxes[2 * k + 1];
     out.lo = lo;
     out.hi = hi;
@@ -109,6 +113,8 @@ void sidesOf(const hull_t& hull, const za::Vector<glm::dvec3>& boxes, za::SizeT 
     za::Vector<glm::dvec3> pieces; // (the solid parts beyond the side, one after the other)
     za::Vector<int>        ends;
     za::Vector<glm::dvec3> moved;
+    za::Vector<glm::dvec3> kept, keptNext; // (what is left of a part as its four directions are asked)
+    za::Vector<int>        keptEnds, keptEndsNext;
     for (int side = 0; side < 6; side++)
     {
         const int    axis = side / 2, o1 = (axis + 1) % 3, o2 = (axis + 2) % 3;
@@ -180,6 +186,80 @@ void sidesOf(const hull_t& hull, const za::Vector<glm::dvec3>& boxes, za::SizeT 
                 }
                 qvr::hull::hullLeavesOn(hull, moved.data(), n, f);
             };
+            // (a solid part, but where `rim` beside it along the side it is open on both sides of it)
+            const auto emitClear = [&](const glm::dvec3* p, int n)
+            {
+                kept.clear();
+                keptEnds.clear();
+                for (int i = 0; i < n; i++)
+                {
+                    kept.pushBack(p[i]);
+                }
+                keptEnds.pushBack(n);
+                for (int d = 0; d < 4; d++)
+                {
+                    glm::dvec3 beside{0.0};
+                    beside[d < 2 ? o1 : o2] = d & 1 ? rim : -rim;
+                    keptNext.clear();
+                    keptEndsNext.clear();
+                    const auto ask = [&](const glm::dvec3* q, int count, const glm::dvec3& by, double level, auto&& f)
+                    {
+                        za::Vector<glm::dvec3> there;
+                        there.reserve(static_cast<za::SizeT>(count));
+                        for (int i = 0; i < count; i++)
+                        {
+                            glm::dvec3 w = q[i] + by;
+                            w[axis]      = level;
+                            there.pushBack(w);
+                        }
+                        qvr::hull::hullLeavesOn(hull, there.data(), count, f);
+                    };
+                    const auto keep = [&](const glm::dvec3* q, int count)
+                    {
+                        for (int i = 0; i < count; i++)
+                        {
+                            keptNext.pushBack(q[i] - beside);
+                        }
+                        keptEndsNext.pushBack(static_cast<int>(keptNext.size()));
+                    };
+                    int from = 0;
+                    for (const int to : keptEnds)
+                    {
+                        ask(kept.data() + from,
+                            to - from,
+                            beside,
+                            at - outward * off,
+                            [&](int contents, const glm::dvec3* q, int count)
+                        {
+                            if (contents == CONTENTS_SOLID)
+                            {
+                                keep(q, count);
+                                return;
+                            }
+                            ask(q,
+                                count,
+                                glm::dvec3{0.0},
+                                at + outward * off,
+                                [&](int beyond, const glm::dvec3* r, int left)
+                            {
+                                if (beyond == CONTENTS_SOLID || beyond == CONTENTS_SKY)
+                                {
+                                    keep(r, left);
+                                }
+                            });
+                        });
+                        from = to;
+                    }
+                    kept.swap(keptNext);
+                    keptEnds.swap(keptEndsNext);
+                }
+                int from = 0;
+                for (const int to : keptEnds)
+                {
+                    emit(kept.data() + from, to - from, axis, at);
+                    from = to;
+                }
+            };
             if (whole)
             {
                 inside(part.p.data(), part.n, [&](int contents, const glm::dvec3*, int) {
@@ -187,7 +267,7 @@ void sidesOf(const hull_t& hull, const za::Vector<glm::dvec3>& boxes, za::SizeT 
                 });
                 if (whole)
                 {
-                    emit(part.p.data(), part.n, axis, at);
+                    emitClear(part.p.data(), part.n);
                     continue;
                 }
             }
@@ -200,7 +280,7 @@ void sidesOf(const hull_t& hull, const za::Vector<glm::dvec3>& boxes, za::SizeT 
                 {
                     if (contents == CONTENTS_SOLID)
                     {
-                        emit(p, n, axis, at);
+                        emitClear(p, n);
                     }
                 });
                 begin = end;

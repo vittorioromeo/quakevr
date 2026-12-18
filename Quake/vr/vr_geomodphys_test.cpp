@@ -404,11 +404,14 @@ void sampleBox(const glm::dvec3& lo, const glm::dvec3& hi, int points, za::U32& 
             {
                 continue;
             }
-            // (a line along a face, or through an edge: the next lines 0.3 units beside it must say the same)
-            int same = 0;
+            // (a line along a face, or through an edge: the next lines 0.3 units beside it must say the same; 1.2 at a
+            // box's own side, which ends 1 unit under the rock's surface: a gap no prop gets into, sidesOf)
+            const double beside = game < box && offSide(end) < 0.2 ? 1.2 : 0.3;
+            int          same   = 0;
             for (int k = 0; k < 4; ++k)
             {
-                const glm::dvec3 w = glm::normalize(glm::cross(dir, glm::dvec3{0.31, 0.47, 0.82})) * (k & 1 ? 0.3 : -0.3);
+                const glm::dvec3 w = glm::normalize(glm::cross(dir, glm::dvec3{0.31, 0.47, 0.82})) *
+                                     (k & 1 ? beside : -beside);
                 const glm::dvec3 o = k & 2 ? glm::cross(dir, w) : w;
                 const trace_t    u = line(p + o, q + o, pass);
                 glm::vec3        h{0.f};
