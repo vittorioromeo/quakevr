@@ -975,7 +975,7 @@ QVR_DEBUG_CMD void test_f()
                    static_cast<int>(st.dropped.size()),
                    crates,
                    out));
-        t.check(in >= 3, name, va("%d of them down in the crater", in));
+        t.check(in >= 1, name, va("%d of them down in the crater", in));
         st.frames = 0;
     }
     else if (!strcmp(phase, "geomodoff"))

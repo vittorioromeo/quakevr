@@ -39,7 +39,8 @@ for p in geomodoff seam seamgo seamcheck seamwhole seamgo_whole seamcheck_whole 
 	expect_verdict "$log" "geomodphys_$p" "vr_geomodphys_test $p"
 done
 F="god;notarget;vr_geomod 1;vr_geomod_protect 0"
-log=$(bash $KIT/run.sh $AGENT -Script "map e1m3;wait15;$F;$T edge;map e1m3;wait15;$F;$T edgeplain;\
+# (sv_random_seed: which crates break each other in the shaft)
+log=$(bash $KIT/run.sh $AGENT -Script "sv_random_seed 1;map e1m3;wait15;$F;$T edge;map e1m3;wait15;$F;$T edgeplain;\
 map e1m1;wait60;$F;$T deep;$T sample 400 deep;$T deepdrop;$T deepcheck;save qvr_craterfloor;load qvr_craterfloor;wait15;$T deepsaved;\
 map vrdestruct;wait15;$F;$T stress 30 1;$T sample 100 destruct;map e2m1;wait15;$F;$T stress 30 1;$T sample 100 models;\
 map vrgeomodwater;wait15;$F;$T stress 20 1;$T sample 100 water;toggleconsole;quit" \
