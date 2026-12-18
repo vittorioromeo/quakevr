@@ -15346,3 +15346,29 @@ before). mp_geomoddoors 27/0, telecarve 9/0, vrdestruct 54/0.
 
 mp_geomoddoors_ad (5/1, "B never put at") is next's: it passes on 5e9619d4a9 (15/0) and fails the same way on 278745e131
 and ca12a48c8b. NEXT_FAILS has the row; the cause was not looked for.
+
+## mpdoorsad: a big map froze the game for up to 4 s once its lights were matched to their lamps (branch agent/mpdoorsad, 2026-12-18)
+
+mp_geomoddoors_ad's "B never put at" was a game fault, no refusal. B's own game stood still for 3.4 s just after he joined
+ad_sepulcher (`vr_profile 1; vr_profile_hitch 3` on B: "carve relight" 3442 ms), so his `setpos` left late: the test's 60
+reads of the host were over in 1.4 s, B was there 4 s later. On 5e9619d4a9 he was there after about 1.2 s.
+
+- **Why.** Which lamps belong to which light (`makeLights`, vr_shootlights_client.cpp) was found by every light against every
+  lamp, the texture's marks looked up by name for each pair. It ran in the first frames of a map (single player too) and when
+  the server sent its broken lamps at a join.
+- **Now** each texture's marks are asked once, a light looks only at the lamps within `vr_shootlights_reach` along x, and a
+  band's lamps are listed once by cluster. Both ways run in one build gave the same lists in the same order on all six maps:
+
+| Map | lights | lamps | before | now |
+|---|---|---|---|---|
+| ad_sepulcher | 2777 | 2614 | 4096 ms | 0.42 ms |
+| ad_swampy | 1428 | 1373 | 957 ms | 0.15 ms |
+| ad_crucial | 864 | 1689 | 291 ms | 0.23 ms |
+| e2m1 | 222 | 641 | 67 ms | 0.09 ms |
+| e1m1 | 204 | 480 | 44 ms | 0.07 ms |
+| e1m3 | 233 | 9 | 0.6 ms | 0.02 ms |
+
+  (Single runs on a busy machine. None of the six has a lit lamp on a static brush model; shootlights6_test has those.)
+- The test is unchanged; B is at his spot after 0.6 s.
+- **Left:** one frame of about 0.6 s on ad_sepulcher just after the join, in "client read/relink" (`CL_RelinkEntities`); it
+  was there before this fix too. Not looked into.
