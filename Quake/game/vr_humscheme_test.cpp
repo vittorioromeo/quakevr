@@ -146,6 +146,11 @@ void VR_HUMS_Frame ()
 			hs.keepElite = qbi::cvar_hget (G->cvarh_vr_elite_spawn_chance);
 			hs.keepFlags = E (p)->flags;
 			SetCvar ("vr_elite_spawn_chance", 0.0f);
+			// (fr_foes: the settings reset, as resetall and a batch's next case do: the Texture Studio's sliders at their
+			// defaults must not be laid into the row they show, the grunt's explosive clothes, whose dye then was none)
+			Localcmd (
+			    "reset vr_humstudio_r;reset vr_humstudio_g;reset vr_humstudio_b;reset vr_humstudio_strength;"
+			    "reset vr_humstudio_light;reset vr_humstudio_tint\n");
 		}
 		if (hs.phase >= kPhases)
 		{

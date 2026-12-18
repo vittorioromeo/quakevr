@@ -438,6 +438,7 @@ Quake/game/vr_crates.cpp|impactSounds SharedWorld Shared per-entity sound suppre
 Quake/game/vr_stealth.cpp|corners_ SharedWorld All listeners share ray results keyed by source position, ignored entity and server time on this map.
 Quake/game/vr_armedgrunt_test.cpp|deathgunKeptForTests TestFixture The test harness restores the previous cvar at the end of each run, including across maps.
 Quake/game/vr_armedgrunt_test.cpp|chanceKeptForTests TestFixture The test harness restores the previous cvar at the end of each run, including across maps.
+Quake/game/vr_armedgrunt_expose_test.cpp|geomodKeptForTest TestFixture The test puts the previous cvar back at its end (VR_AGX_End).
 Quake/game/combat.cpp|teethBluntHits ServerCounter Face contact test counter across maps.
 Quake/game/vr_copper_bridge.cpp|cuPostHits ServerCounter Copper hit hook test counter across maps.
 Quake/game/vr_weaponinst.cpp|identChanges ServerCounter Inventory guard violations must remain observable across a save and reload.
