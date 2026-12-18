@@ -26,6 +26,9 @@
 //   texture's see-through index 255 is never lamp; lava and fire by name are no lamps unmarked; a small texture's lamps
 //   may be smaller (minTexelsOf). Paint Lamps (Texture Tweaks): a texture's lamp texels by hand (lamp_paint.txt),
 //   exactly those. Light Strength: its lamps' lights relit that strong (lightGain; lightfixtures).
+// - lampverdicts: his review of every map's lamp textures is in geomod_textures.txt (lightshoot 1 a light, 0 none). A
+//   light so marked with this frame unlit has its animation's first lit frame's lamps. Liquids, the sky and the map
+//   editors' textures (skip, clip, hint, trigger) are never lamps.
 #pragma once
 
 #include <glm/vec3.hpp>

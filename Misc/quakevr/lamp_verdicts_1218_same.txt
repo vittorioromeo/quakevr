@@ -1,0 +1,9 @@
+# lamp verdicts 2: textures he did not mark with the very pixels of ones he did (lamp_verdicts_1218.txt): the same verdict
+bal_bbeam2 wrong
+basebutn1 wrong
+console_butnall wrong
+dem5_2 wrong
+dem5_3 wrong
+keys_mtl wrong
+tlight01spot correct
+tlight07fix correct
