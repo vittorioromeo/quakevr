@@ -13653,3 +13653,95 @@ His twelve points after shootlights (above). What changed:
   from `aim`'s near list; the test extensions the brief asked for (melee, prop, 25/50/75/100, carve, tlight10, moving
   pillar), mp_shootlights' extension, louder wavs (make_glass_sounds.py) and the review/shootlights2 composite are not
   done (budget); the volume tunables only scale the existing wavs.
+## carvedtrace: a sweep through the carved world meets each carved brush's pieces once, those on its line (branch agent/carvedtrace, 2026-12-18)
+
+Found by stealthnoise and particlecost: line tests got dearer as craters piled up (stealthnoise: 2 -> 10-13 us a line,
+before carvedidx's trees; particlecost: a carved trace 1.3 -> 3.4 us).
+
+- **Measured first** (origin/next e8f2037ede, plain build; profiler3.sav carved in steps as box3dpre's reproduction:
+  a window as loaded, then every monster blasted, then three rounds of 20 blasts into the pool's floor; 360 frames a
+  window; `vr_hull_carved time 1` now also counts the carved brushes a sweep met and the pieces it clipped): a carved
+  sweep 1.05 -> 2.19 us while the pieces went 740 -> 4230 (1322 in the pool floor), and its pieces clipped 5.7 -> 13.0
+  a sweep; the carved brushes it met stayed 1.5-2.1. The carved sweeps are 1300-3200 a frame (0.5-1.2 M a window), the
+  server's SV_Move only 106-165 a tick of them: the rest are the client's lines (`worldtrace`: drips, particles,
+  decals, bodies, the flashlight) and the crater lighting's (`brushlight::worldFirst`, on the pool).
+- **Why it grew** (`vr_hull_query.cpp`, `clipCarved`): a carved brush stands in every solid leaf it filled as compiled,
+  and a sweep through its craters crosses many of those leaves. At each one the sweep gathered the brush's pieces in its
+  whole bounding box again (carvedidx's tree, by bounds) and clipped every one: a long or slanted line's box holds many
+  of the pool floor's long slabs, and the same ones were clipped again at each leaf. Not the cause: the per-trace setup
+  (`carvedReach`'s blocks, `publishedBrushes`), the clip brushes, the contents (carvedidx's trees already), the
+  edict-side hull swap (the world's narrower box only picks mins/maxs).
+- **Fixed**, same answers by construction:
+  - A sweep meets a carved brush's pieces once (`Sweep::met`, up to 16 brushes a sweep; more are met again as before).
+    A piece clipped again changes nothing: its entry is the same fraction, never nearer than the one it already set
+    (the strict `<`), and its solid flags are the same values again.
+  - Only the pieces whose reach the sweep's centre line meets (`lineMeets`, `lineMeetsPiece`, the tree's nodes in
+    `gatherPieces` too): a piece's reach is its bounds and `pieceReach` (the tree's own pad, now one helper), grown by
+    the box and a unit. Grown by the box (`grows` 1), a piece's planes hold no point outside that, and the sweep's
+    DIST_EPSILON (a 32nd) is far inside the unit, so a piece the line misses is one clipToBrush would leave alone. The
+    pieces met are still taken in their own order (a tie goes to the first). Only a world sweep's box (not a turned
+    or halved one's: those keep the bounds).
+  - The brush-test count is fewer (it is not an answer): `vr_hull_carved check`'s long sweeps 46.8 -> 17.0 a sweep.
+- **Same answers, proven**: `vr_hull_carved verify 1` (Debug > World and Physics > Carved World Sweeps Verify) asks
+  every carved sweep the game makes the old way too and compares fraction, end, plane, startsolid, allsolid, inopen
+  and inwater bit for bit (`sameTrace`, now the check's too); `vr_hull_carved verdict` ends on "carvedtrace_verify":
+  11 543 635 sweeps over the whole profiler3 run (4 windows, the blasts between), 0 differ. `vr_hull_carved check`
+  now compares the trees and the new sweep against every piece walked the old way: 80000/80000 the same on that pile.
+  `vr_hull_carved oldsweep 1` keeps the game sweeping the old way (the A/B's other side; no cvar, a test aid).
+- **Measured** (ThinLTO, `run.sh --exclusive`, holding pcprof.lock; old, new, new, old twice: 4 runs a side, medians;
+  `scratch/ct_ab.sh`, `ct_sum.py`):
+
+  | window (pieces) | carved sweep, us | pieces clipped a sweep | SV_Move own, us a call |
+  |---|---|---|---|
+  | as loaded (740) | 1.05 -> 0.85 | 5.7 -> 0.68 | 0.83 -> 0.87 |
+  | monsters blasted (2850) | 0.95 -> 0.90 | 2.0 -> 0.50 | 0.99 -> 0.89 |
+  | +20 pool blasts (3130) | 1.52 -> 0.93 | 7.7 -> 0.83 | 0.95 -> 0.80 |
+  | +40 (3770) | 2.07 -> 0.96 | 11.8 -> 1.02 | 0.96 -> 0.77 |
+  | +60 (4230) | 2.19 -> 0.96 | 13.0 -> 1.07 | 0.89 -> 0.77 |
+
+  e1m1 uncarved: SV_Move 0.273 -> 0.275 us a call (medians of 4; nothing carved, the code is not reached).
+- **The heavy callers' totals** are not comparable run to run: the fight's outcome depends on the frames' wall time
+  (the crater jobs land a different number of frames after a blast), and the new runs kept more monsters alive after
+  the monster blasts (15, 15, 15, 11 against 7, 11, 8, 13), so their server tick is dearer for that (Box3D's frame end
+  +0.34 ms, SV_Move 106 -> 159 calls a tick), not for the sweeps. On that: the noise bench (`vr_systems_test 34`)
+  0.058 -> 0.065 ms a noise at the end (no longer bound by its lines since stealthnoise), drips 0.036 -> 0.041 ms a
+  frame, the toss movers' total 0.14 -> 0.17 ms a tick with more of them.
+- Also: the tick profiler's "carved world clip" part (world_clipqvr.c, round VR_GeomodClipWorld) and a Tracy zone,
+  "carved world trace".
+- **Tests**: carvedidx 80000/0, geomodtrace 21/0, geomodsave 37/0, carve_liquid 5/0, selfchecks, hullhit hit and walk
+  pass; geomod 12/2, geomodwater 14/8, vrdestruct 46/8 (the lights room) and drill 38/23 fail the same on origin/next
+  built and run the same way in this tree (the same FAIL lines; geomodwater's main-thread budget line fails on both,
+  a timing check run beside other games).
+- **Open**: what is left of a carved sweep (~0.9 us) is mostly the compiled hull's walk and the leaves' brush tests;
+  the client's world lines (`geomodnet::worldTrace`) also walk the runtime world pieces by the cells index on top. One
+  plain-build run of the reproduction (new code, beside eleven test runs in the same game folder) timed out with no
+  output at all; run again alone it passed, and the verify run and eight timed runs passed: not reproduced.
+
+## shootlights3: shootlights2 finished -- dimmed lights relit, carved lamps dark, louder glass, tests (branch agent/shootlights2, 2026-12-18)
+
+- **Shares in the room, not just a number** (his point 2): `lightDim` was right (25/50/75/100 %), but the world relight
+  only gathered surfaces near an *out* light (`lightfixtures::offLights`), so a dimmed light changed nothing in the room
+  until its last lamp broke. offLights now holds dimmed lights too. The wall nearest e1m1's light 61: 348, 270, 192,
+  114, 36 as its four tlight02 lamps break.
+- **Carving** (point 8): a broken lamp inside a carve's box was not drawn at all (the box's pieces were left to the
+  unlit-twin rule, which goes by a piece face's middle only: a face holding 4 lamps, 1 broken, came back lit). Now the
+  in-box part is kept in 2-unit cells wherever a line through the cell meets the lamp's face in the client's carved
+  world (`presentCells`, worldtrace::worldOnly), cached per lamp until geomod::version changes or a second passes.
+- **Louder glass** (point 7): make_glass_sounds.py drives each sound into a look-ahead limiter (1.5 ms, 10 ms
+  release) to a target loudness, peaks <= -1 dBFS. Loudest 100 ms: hits -16..-19 -> -10 dBFS, breaks -13..-15 -> -9.5;
+  the game's impacts: crate hit -8.6, crate break -8, brick -9.4, crowbar -5.5, fisthit -3.1 (scratch/sl3_loud.py).
+- **Tests**: `vr_geomod 1; map e1m1; wait15; god; notarget; vr_shootlights_test extra` (28 checks, "shootlights2:"):
+  a melee blow through the game's VR_Melee_WallMark breaks a tlight02 lamp; light 61's shares 25/50/75/100 % and the
+  relit wall darker at each; tlight10 breaks; a promoted box over a broken lamp keeps all 384 su of it dark; the rising
+  pillar (*34, func_door 71) shot while rising, stays broken and drawn as it rises on; a super shotgun's pellets (3 on
+  a lamp, 9 on its tile's others) break it with one break sound. His saves: `load lightbugN; vr_shootlights_test aimat
+  <his hand's handpos> <handrot pitch yaw>` (the aim read from the save, scratch/sl3_saveaim.py): lightbug0 3/0,
+  lightbug2 3/0 (the pillar's tlight11 on door 71), **lightbug1 1/2**.
+- **Open**: lightbug1: his hand's line meets tlight10 at 9 2364 208, between its four lamps (auto cut 200 for a light
+  texture without fullbrights: the lamps are the bulbs' hottest texels); cut 150 joins the four into one (no shares).
+  A per-texture Light Threshold (Texture Studio) or a bigger grow for these is the next step. The thrown prop: a test
+  crate thrown at a lamp (QC VR_Carry_Throw, box3d::damp, .velocity) loses its speed within a few frames and never
+  reaches the wall, cause not found: the prop hook (vr_box3d_step.cpp noteLampHits) is unproven (a note line, not a
+  check). Lamp 43 (840 2376 124) takes no hit at its centre (its region's box cut: centre off its texels?). A
+  brush-model lamp on a pillar's bottom face (442) is not met by a line through its centre (unseen, left).
+  The review composite (review/shootlights2/composite.png) was not made (budget).

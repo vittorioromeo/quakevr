@@ -2075,6 +2075,11 @@ za::Vector<Item> pageDebugReports()
                   "20000 random points, boxes and sweeps round the craters asked through the trees and by walking "
                   "every piece: the answers must be the same, and each way is timed. vr_hull_carved time 1 counts the "
                   "game's own asks (printed by vr_hull_carved); vr_hull_carved walkall 1 walks every piece, as before."),
+        command("Carved World Sweeps Verify", "vr_hull_carved verify 1")
+            .help("vr_hull_carved verify 1: every sweep the game asks of the carved world is asked again as before "
+                  "carvedtrace (each leaf of a carved brush meeting its pieces again, every piece in the sweep's "
+                  "bounds) and the answers compared bit for bit; vr_hull_carved prints the count, vr_hull_carved verdict "
+                  "ends on a verdict, verify 0 stops. vr_hull_carved oldsweep 1 keeps the game sweeping the old way."),
         command("Carved World: Cost a Frame", "vr_geomod_perf 24")
             .help("vr_geomod_perf [frames]: the recent frames that did carved-world work (an explosion's crater: promote, "
                   "merge, cut; the brushes made, their slots uploaded, their light baked, the rubble), each step's "

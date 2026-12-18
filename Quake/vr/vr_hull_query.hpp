@@ -112,6 +112,8 @@ struct Result
 {
     trace_t trace;
     int     brushTests;
+    int     carvedVisits = 0; // the world carved: its carved brushes met (a leaf each), and their pieces clipped
+    int     pieceClips   = 0;
 };
 
 inline za::SizeT heldBytes(const Brushes& b)
@@ -160,11 +162,15 @@ struct AskCell
     }
 };
 // Test aids (vr_hull_carved): every piece of a carved brush walked, as before the trees (the self-check's and the
-// timings' other side); the game's own asks of the carved world counted and timed while `on`.
+// timings' other side); the game's own asks of the carved world counted and timed while `on`. oldSweep: the game's
+// sweeps as before carvedtrace (each leaf of a carved brush met again: its pieces in the sweep's bounds, every one;
+// the timings' other side); verify: each of the game's carved sweeps asked both ways and the answers compared.
 struct CarvedAsks
 {
-    AskCell<bool>    walkAll, on;
+    AskCell<bool>    walkAll, on, oldSweep, verify;
     AskCell<za::U64> contents, contentsNs, traces, traceNs;
+    AskCell<za::U64> visits, pieceClips;   // (with on) the sweeps' meetings with a carved brush, its pieces clipped
+    AskCell<za::U64> verified, mismatches; // (with verify) sweeps asked both ways, and those whose answers differ
 };
 struct Carved
 {
@@ -250,16 +256,19 @@ Result boxTrace(const Brushes&   b,
                 const float*     halfspace = nullptr,
                 const BoxTurn*   turn      = nullptr,
                 const Carved*    over      = nullptr, // the world carved: its carved brushes met as their pieces
-                bool             clips     = true);   // false: the recovered clip brushes left out (a point's trace)
-bool   boxInBrush(const Brushes& b, const Brush& br, const glm::dvec3& p, const glm::dvec3& ext);
-void   clipEntityBox(const Brush&     br,
-                     const Plane*     box,
-                     const glm::vec3& from,
-                     const glm::vec3& to,
-                     const glm::vec3& lo,
-                     const glm::vec3& hi,
-                     const float*     plane,
-                     const BoxTurn*   turn,
-                     trace_t&         tr);
-int    leafAt(const Brushes& b, const glm::dvec3& p, int& contents);
+                bool             clips     = true,    // false: the recovered clip brushes left out (a point's trace)
+                bool             oldSweep  = false); // over's pieces met as before carvedtrace (its check's other side)
+// Two traces' answers the same bit for bit: fraction, end, plane, the solid and open flags (vr_hull_carved's checks).
+bool sameTrace(const trace_t& a, const trace_t& b);
+bool boxInBrush(const Brushes& b, const Brush& br, const glm::dvec3& p, const glm::dvec3& ext);
+void clipEntityBox(const Brush&     br,
+                   const Plane*     box,
+                   const glm::vec3& from,
+                   const glm::vec3& to,
+                   const glm::vec3& lo,
+                   const glm::vec3& hi,
+                   const float*     plane,
+                   const BoxTurn*   turn,
+                   trace_t&         tr);
+int  leafAt(const Brushes& b, const glm::dvec3& p, int& contents);
 } // namespace qvr::hull::detail
