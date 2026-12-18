@@ -172,12 +172,14 @@ check $(awk -v n="$1" -v g="$2" 'BEGIN{exit !(n != "" && n > 10 && g < 1.5)}' &&
 #    slowed to 120 u/s by Drag Slowdown, 60 kg a hand at a walk's pace, let go of ~19 frames in: run 40 frames). (The view pitched down to take hold, level to walk.
 #    Every walking run's setpos is followed by `noclip 0`: setpos turns noclip on, and a view walked in noclip flies along
 #    its pitch, down through the floor: flatsink, ROUND26.)
+#    The ogre dies with the dying stagger off (vr_ragdoll_active_proc_stagger 0): its steps took him 39 to 42 units away
+#    before he fell, at some seeds out of H's 1.25 m ("nothing grabbable in reach").
 run ragpush "$BASE; vr_flat_grab_hold 0; \
     echo flatgrabthrow: rgrab; setpos 0 -200 25 0 90 0; noclip 0; wait5; vr_physics_spawn monster_army 56; wait20; vr_test_kill 1; wait150; \
     setpos 0 -104 25 40 90 0; noclip 0; wait5; $HD; wait3; $HU; wait30; setpos 0 -104 25 0 90 0; noclip 0; wait10; $K; vr_hold_arm_probe 1; \
     echo flatgrabthrow: rfwd; +forward; wait28; $K; -forward; wait10; \
     echo flatgrabthrow: rback; +back; wait35; -back; wait10; $K; vr_hold_arm_probe report; $HD; wait3; $HU; wait5; \
-    echo flatgrabthrow: rogre; setpos -250 -200 25 0 90 0; noclip 0; wait5; vr_physics_spawn monster_ogre 64; wait20; vr_test_kill 1; wait150; \
+    echo flatgrabthrow: rogre; vr_ragdoll_active_proc_stagger 0; setpos -250 -200 25 0 90 0; noclip 0; wait5; vr_physics_spawn monster_ogre 64; wait20; vr_test_kill 1; wait150; \
     setpos -250 -143 25 40 90 0; noclip 0; wait5; $HD; wait3; $HU; wait30; setpos -250 -143 25 0 90 0; noclip 0; wait10; $K; \
     echo flatgrabthrow: rofast; +speed; +forward; wait40; -forward; -speed; wait5; $K"
 L=$S/ragpush.log

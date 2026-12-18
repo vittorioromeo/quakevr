@@ -14283,7 +14283,8 @@ list is settled; what is left, with what is known, is in the kit's NEXT_FAILS.md
 - flatitems: the super shotgun left lying is not taken by walking over it (dc5f81255b, floating weapons need a hand).
 - flatgrabthrow: Heavy Drag Slowdown 0.55 (188261adf0) pinned to 0 for the old distances, and a new run with it on;
   the shoved grunt grabbed from 30 units nearer (435c0dc186: the shove lands 0.08 s sooner and 1.1 times harder; he was
-  62 units away, the reach 41).
+  62 units away, the reach 41). The dead ogre of "ragpush" dies without the dying stagger: its steps took him out of H's
+  reach at some seeds (0 of 3 alone, 3 of 3 with it off).
 - attachmenu_test: every gun's own dagger offset is 0 in his defaults of ddfec80d6e (the rocket launcher's x aside).
 - build_boundary: the 12 new dependencies are vr_shootlights_test.cpp's (a test that looks at both sides), listed.
 - vr_prop_impact_test 8 (no punch hurt the crate): the mock hand closed its fist within reach of the crate's top edge,
