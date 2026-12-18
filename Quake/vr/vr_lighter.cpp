@@ -377,6 +377,10 @@ bool button(int h, bool grip, bool pressed)
     }
     else if (!empty(h))
         return false;
+    else if (grip && t.hand < 0 && flashlight::litFor(h))
+        // The lamp is the one lit: a lighter flying home past the hand came nearer since the view that lit it, and took
+        // the press (flash_grab_test.py m3_534).
+        return false;
     else if (t.hand >= 0 || t.loose)
     {
         // Gripping the case transfers it. Trigger at the hinged lid operates it.
