@@ -420,8 +420,8 @@ bool update(za::Vector<int>& changed)
             l.off = false;
             l.dim = 0.0;
         }
-        if (off)
-        {
+        if (off || dim > 0.0) // (shootlights3: a dimmed light's reach relit too -- was: only an out one's, so a lamp's
+        {                     // 25 % share changed nothing in the room until the last lamp broke)
             state.off.pushBack(Off{l.origin, l.reach});
         }
         if (off != l.off || za::abs(dim - l.dim) > 1e-6)

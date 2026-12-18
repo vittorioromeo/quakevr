@@ -39,7 +39,8 @@ void prepare();
 bool update(za::Vector<int>& changed);
 // A light out, or one forced off or on not yet switched (the relight's frame goes on with no carve).
 [[nodiscard]] bool busy();
-// The lights switched off now (their origin and reach: the relight keeps the surfaces in it relit).
+// The lights switched off or dimmed now (shootlights: lamps shot out; their origin and reach: the relight keeps the
+// surfaces in it relit).
 struct Off
 {
     glm::dvec3 origin{0.0};

@@ -26,6 +26,7 @@
 #include "vr_mem.hpp"
 #include "vr_particles.hpp"
 #include "vr_random.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_api_render.h"
 #include "tunables/vr_tunables_misc_s.hpp"
 
@@ -72,6 +73,17 @@ struct Client
     za::Vector<za::Vector<glm::vec3>> piecePos, pieceNext;
     za::Vector<za::Vector<glm::vec2>> pieceUv, pieceUvNext;
     za::Vector<Place>                 subPlaces;
+    // shootlights3: a broken lamp's pieces where a carve's box covers it (its face still there: a piece's), kept until
+    // the carves change (geomod::version) or a second passes
+    struct Carved
+    {
+        int                               lamp{-1};
+        za::Vector<za::Vector<glm::vec3>> pos;
+        za::Vector<za::Vector<glm::vec2>> uv;
+    };
+    za::Vector<Carved> carved;
+    unsigned           carvedVersion{0};
+    double             carvedTime{-1.0};
 };
 Client client;  // seat-shared: the one map's
 Counts counted; // seat-shared: since start-up (tests)
@@ -354,10 +366,115 @@ void makeLights()
     return ((step >> 7) & 1u ? 0.9f : 0.3f) * fade;
 }
 
-// The pieces of a lamp's polygon outside the carved boxes (shootlights2: what is left of a broken lamp in a carve
-// stays dark): each box's six sides cut what is in it away. client.piecePos/client.pieceUv hold them; false: none (all carved).
-[[nodiscard]] bool uncarvedPieces(const Lamp& l, const za::Vector<glm::dvec3>& boxes)
+// `poly` (its places `uv` alongside) cut to the side of the plane dot(p, axis) = c where dot(p, axis) >= c.
+void clipHalf(const za::Vector<glm::vec3>& poly,
+              const za::Vector<glm::vec2>& uv,
+              const glm::vec3&             axis,
+              float                        c,
+              za::Vector<glm::vec3>&       outPos,
+              za::Vector<glm::vec2>&       outUv)
 {
+    outPos.clear();
+    outUv.clear();
+    const za::SizeT n = poly.size();
+    for (za::SizeT v = 0; v < n; v++)
+    {
+        const glm::vec3& p  = poly[v];
+        const glm::vec3& q  = poly[(v + 1) % n];
+        const float      dp = glm::dot(p, axis) - c, dq = glm::dot(q, axis) - c;
+        if (dp >= 0.f)
+        {
+            outPos.pushBack(p);
+            outUv.pushBack(uv[v]);
+        }
+        if ((dp >= 0.f) != (dq >= 0.f))
+        {
+            const float t = dp / (dp - dq);
+            outPos.pushBack(p + (q - p) * t);
+            outUv.pushBack(uv[v] + (uv[(v + 1) % n] - uv[v]) * t);
+        }
+    }
+}
+
+// The parts of `poly` (in a carve's box) where the lamp's face is still there (a piece's: the promoted wall, not the
+// crater): cells of 2 units on its plane, each kept when a line through its middle meets a face facing as the lamp
+// within a unit of its plane (the client's carved world). Into `pos`/`uv`.
+void presentCells(const za::Vector<glm::vec3>&       poly,
+                  const za::Vector<glm::vec2>&       uv,
+                  const glm::vec3&                   n,
+                  za::Vector<za::Vector<glm::vec3>>& pos,
+                  za::Vector<za::Vector<glm::vec2>>& uvs)
+{
+    constexpr float cell = 2.f;
+    if (poly.size() < 3)
+    {
+        return;
+    }
+    const glm::vec3 e   = poly[1] - poly[0];
+    const glm::vec3 t1  = glm::length(e) > 1e-4f ? glm::normalize(e) : glm::vec3{1.f, 0.f, 0.f};
+    const glm::vec3 t2  = glm::normalize(glm::cross(n, t1));
+    float           lo1 = 1e30f, hi1 = -1e30f, lo2 = 1e30f, hi2 = -1e30f;
+    for (const glm::vec3& p : poly)
+    {
+        lo1 = za::min(lo1, glm::dot(p, t1));
+        hi1 = za::max(hi1, glm::dot(p, t1));
+        lo2 = za::min(lo2, glm::dot(p, t2));
+        hi2 = za::max(hi2, glm::dot(p, t2));
+    }
+    za::Vector<glm::vec3> a, b, c, d;
+    za::Vector<glm::vec2> au, bu, cu, du;
+    for (float s = lo1; s < hi1; s += cell)
+    {
+        clipHalf(poly, uv, t1, s, a, au);
+        clipHalf(a, au, -t1, -(s + cell), b, bu);
+        for (float r = lo2; r < hi2 && b.size() >= 3; r += cell)
+        {
+            clipHalf(b, bu, t2, r, c, cu);
+            clipHalf(c, cu, -t2, -(r + cell), d, du);
+            if (d.size() < 3)
+            {
+                continue;
+            }
+            glm::vec3 mid{0.f};
+            for (const glm::vec3& p : d)
+            {
+                mid += p / static_cast<float>(d.size());
+            }
+            const trace_t tr = worldtrace::worldOnly(mid + n * 2.f, mid - n * 2.f);
+            if (!tr.startsolid && tr.fraction > 0.25f && tr.fraction < 0.75f &&
+                glm::dot(glm::vec3{tr.plane.normal[0], tr.plane.normal[1], tr.plane.normal[2]}, n) > 0.95f)
+            {
+                pos.pushBack(d);
+                uvs.pushBack(du);
+            }
+        }
+    }
+}
+
+// The pieces of a lamp's polygon outside the carved boxes, and those in a box where its face is still there
+// (shootlights2/3: what is left of a broken lamp in a carve stays dark, the promoted wall around a crater too): each
+// box's six sides cut what is in it away, what was in it kept by presentCells. client.piecePos/client.pieceUv hold
+// them; false: none (all carved).
+[[nodiscard]] bool uncarvedPieces(int lampIndex, const Lamp& l, const za::Vector<glm::dvec3>& boxes)
+{
+    if (client.carvedVersion != geomod::version() || cl.time - client.carvedTime > 1.0 || cl.time < client.carvedTime)
+    {
+        client.carved.clear();
+        client.carvedVersion = geomod::version();
+        client.carvedTime    = cl.time;
+    }
+    for (const Client::Carved& c : client.carved)
+    {
+        if (c.lamp == lampIndex)
+        {
+            client.piecePos = c.pos;
+            client.pieceUv  = c.uv;
+            return !client.piecePos.empty();
+        }
+    }
+    za::Vector<za::Vector<glm::vec3>> keptPos;
+    za::Vector<za::Vector<glm::vec2>> keptUv;
+    bool                              touched = false;
     client.piecePos.clear();
     client.pieceUv.clear();
     client.piecePos.pushBack(l.poly);
@@ -369,6 +486,7 @@ void makeLights()
         {
             continue;
         }
+        touched = true;
         client.pieceNext.clear();
         client.pieceUvNext.clear();
         for (za::SizeT k = 0; k < client.piecePos.size(); k++)
@@ -418,9 +536,20 @@ void makeLights()
                 inside.swap(in);
                 insideUv.swap(inUv);
             }
+            // (what is in the box: the cells of it whose face is still there)
+            presentCells(inside, insideUv, glm::vec3{l.normal}, keptPos, keptUv);
         }
         client.piecePos.swap(client.pieceNext);
         client.pieceUv.swap(client.pieceUvNext);
+    }
+    for (za::SizeT k = 0; k < keptPos.size(); k++)
+    {
+        client.piecePos.pushBack(keptPos[k]);
+        client.pieceUv.pushBack(keptUv[k]);
+    }
+    if (touched)
+    {
+        client.carved.pushBack(Client::Carved{lampIndex, client.piecePos, client.pieceUv});
     }
     return !client.piecePos.empty();
 }
@@ -542,7 +671,7 @@ void draw()
             return;
         }
         // (carved there: only what is left of it outside the boxes -- a piece is drawn in the carve itself)
-        if (l.sub == 0 ? !uncarvedPieces(l, boxes) : false)
+        if (l.sub == 0 ? !uncarvedPieces(i, l, boxes) : false)
         {
             return;
         }
@@ -661,6 +790,33 @@ void brokenRects(za::Vector<DarkRect>& out)
             out.pushBack(DarkRect{l.normal, glm::dot(l.normal, l.centre), l.lo, l.hi});
         }
     }
+}
+
+double clientDarkArea(int i)
+{
+    if (!clientBroken(i))
+    {
+        return 0.0;
+    }
+    const Lamp& l = client.world.lamps[static_cast<za::SizeT>(i)];
+    if (l.poly.size() < 3 || (l.sub == 0 && !uncarvedPieces(i, l, geomod::boxList())))
+    {
+        return 0.0;
+    }
+    if (l.sub != 0)
+    {
+        client.piecePos.clear();
+        client.piecePos.pushBack(l.poly);
+    }
+    double area = 0.0;
+    for (const za::Vector<glm::vec3>& poly : client.piecePos)
+    {
+        for (za::SizeT v = 1; v + 1 < poly.size(); v++)
+        {
+            area += 0.5 * static_cast<double>(glm::length(glm::cross(poly[v] - poly[0], poly[v + 1] - poly[0])));
+        }
+    }
+    return area;
 }
 
 bool clientBroken(int i)

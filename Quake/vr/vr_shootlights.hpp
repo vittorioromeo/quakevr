@@ -102,7 +102,9 @@ bool               serverLamp(int i, LampView& out);
 [[nodiscard]] bool serverBroken(int i);
 // The client's: broken there; the lights (brushlight's numbers) whose lamps include it.
 [[nodiscard]] bool clientBroken(int i);
-void               lightsOfLamp(int i, int* out, int max, int& n);
+// ... the area (square units) of it drawn dark now (a carve's box over it: what is left of its face; 0 not broken).
+[[nodiscard]] double clientDarkArea(int i);
+void                 lightsOfLamp(int i, int* out, int max, int& n);
 // Effects seen by the client since start-up: hits, breaks (live), sounds started.
 struct Counts
 {
