@@ -1115,12 +1115,15 @@ void createRagdollPose(CreateWork& w, edict_t* ent, int num, bool now)
     glm::vec3& entVel = w.entVel;
     entVel = own ? walk + vec(ent->v.velocity) - world->motion[static_cast<za::SizeT>(num)].vel : vec(ent->v.velocity);
     // A loose piece the frame hides (all its vertices at one point: the grunt's shotgun in his death frames, dropped as
-    // a weapon of its own, vr_monstermods.cpp) gets no body and stays hidden (published collapsed): the last ones.
+    // a weapon of its own, vr_monstermods.cpp) gets no body and stays hidden (published collapsed): the last ones. Nor
+    // does one nothing ever draws (Rig::undrawn: the armed grunt's, who dropped the gun he held), but in a knocked-down
+    // one, whose arms were set with it.
     r.count        = rig->numBones;
     bool& headless = w.headless;
     headless = fieldFloatOr(ent, fields().vr_headless, 0.f) != 0.f || fieldFloatOr(ent, fields().vr_limbcut, 0.f) != 0.f;
     while (r.count > 1 && rig->bones[r.count - 1].joint == ragdoll::Joint::Loose &&
-           (now || headless || rig->hideLoose || ragdoll::collapsed(*rig, pose, r.count - 1)))
+           (now || headless || rig->hideLoose || ragdoll::collapsed(*rig, pose, r.count - 1) ||
+            (!knockedDown(ent) && (rig->undrawn & (1u << (r.count - 1))))))
     {
         r.count--;
     }
