@@ -20,9 +20,9 @@
 //     file): map after map, every light a lamp with the mask he saw, every "wrong" none. "lamp_verdicts: ...".
 //   vr_shootlights_test s5_strength: a tlight02 lamp's light (e1m1) at Light Strength 2 relights the floor under it
 //     brighter, back at 1 as before. "shootlights5_strength: ...".
-//   vr_shootlights_test blast: lightsroom -- a rocket's blast by one lamp of the map (the one with the most other lamps
-//     in its sight and radius): the lamps by it broken, its light dimmed; every lamp further off whole, their lights
-//     as they were. "shootlights_blast: ...".
+//   vr_shootlights_test blast: lightsroom -- a rocket's blast by one lamp of the map (the one with the most other
+//     lights' lamps in its sight and radius): the lamps by it broken, its light dimmed; every lamp further off whole,
+//     their lights as they were. "shootlights_blast: ...".
 
 #include "vr_shootlights.hpp"
 #include "vr_shootlights_internal.hpp"
@@ -42,6 +42,7 @@
 #include "server.h"
 #include "gl_model.h"
 #include "Zancle/Algorithm/AnyOf.hpp"
+#include "Zancle/Base/Macros.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_api_progs.h"
@@ -1661,36 +1662,36 @@ Blast blastTest; // seat-shared: the self-test's
 
 constexpr double blastNear = 32.0, blastFar = 64.0; // broken this near a rocket's blast; whole from here on
 
-// The lamps by a blast at `o` and those from blastFar on (no band reaching nearer), and how many of those a blast of
-// radius 160 has in its sight.
-[[nodiscard]] int blastSplit(const World& w, const glm::dvec3& o, za::Vector<int>& near, za::Vector<int>& far)
+// The lamps by a blast, those from blastFar on (no band reaching nearer), and of those the ones a blast of radius 160
+// has in its sight.
+struct BlastSplit
 {
-    near.clear();
-    far.clear();
+    za::Vector<int> near, far, seen;
+};
+
+[[nodiscard]] BlastSplit blastSplit(const World& w, const glm::dvec3& o)
+{
+    BlastSplit      out;
     za::Vector<int> close; // (the clusters with a lamp nearer than blastFar)
     const auto      away = [&](const Lamp& l) { return glm::length(glm::clamp(o, l.lo, l.hi) - o); };
     const auto      sees = [&](const Lamp& l)
     {
         const trace_t tr = worldtrace::serverLine(glm::vec3{o}, glm::vec3{l.centre + l.normal});
-        return glm::dot(o - l.centre, l.normal) > 0.0 && tr.fraction >= 0.99f && !tr.startsolid;
+        return glm::dot(o - l.centre, l.normal) > 0.0 && tr.fraction >= 0.99f && !tr.startsolid &&
+               markedShootable(w.textures[static_cast<za::SizeT>(l.texture)]);
     };
     for (za::SizeT i = 0; i < w.lamps.size(); i++)
     {
         const Lamp& l = w.lamps[i];
-        if (l.sub != 0)
-        {
-            continue;
-        }
-        if (away(l) < blastFar)
+        if (l.sub == 0 && away(l) < blastFar)
         {
             close.pushBack(l.cluster);
         }
-        if (away(l) <= blastNear && sees(l) && markedShootable(w.textures[static_cast<za::SizeT>(l.texture)]))
+        if (l.sub == 0 && away(l) <= blastNear && sees(l))
         {
-            near.pushBack(static_cast<int>(i));
+            out.near.pushBack(static_cast<int>(i));
         }
     }
-    int inSight = 0;
     for (za::SizeT i = 0; i < w.lamps.size(); i++)
     {
         const Lamp& l = w.lamps[i];
@@ -1699,80 +1700,107 @@ constexpr double blastNear = 32.0, blastFar = 64.0; // broken this near a rocket
         {
             continue;
         }
-        far.pushBack(static_cast<int>(i));
-        inSight += away(l) < 160.0 && sees(l) && markedShootable(w.textures[static_cast<za::SizeT>(l.texture)]) ? 1 : 0;
+        out.far.pushBack(static_cast<int>(i));
+        if (away(l) < 160.0 && sees(l))
+        {
+            out.seen.pushBack(static_cast<int>(i));
+        }
     }
-    return inSight;
+    return out;
+}
+
+// The lights of `lamps` all of whose lamps are in `far` (lightsOf: each lamp's lights).
+[[nodiscard]] za::Vector<int> blastLights(const za::Vector<za::Vector<int>>& lightsOf,
+                                          const za::Vector<int>&             lamps,
+                                          const za::Vector<int>&             far)
+{
+    za::Vector<za::U8> isFar(lightsOf.size(), 0), mark(static_cast<za::SizeT>(brushlight::lightCount()), 0);
+    for (const int i : far)
+    {
+        isFar[static_cast<za::SizeT>(i)] = 1;
+    }
+    for (za::SizeT i = 0; i < lightsOf.size(); i++)
+    {
+        for (const int j : lightsOf[i])
+        {
+            mark[static_cast<za::SizeT>(j)] |= isFar[i] ? 0 : 1; // (1: a nearer lamp's too)
+        }
+    }
+    za::Vector<int> out;
+    for (const int i : lamps)
+    {
+        for (const int j : lightsOf[static_cast<za::SizeT>(i)])
+        {
+            if (!mark[static_cast<za::SizeT>(j)])
+            {
+                mark[static_cast<za::SizeT>(j)] = 2; // (taken)
+                out.pushBack(j);
+            }
+        }
+    }
+    return out;
 }
 
 void blastStart()
 {
-    blastTest          = Blast{};
-    const int    count = serverLamps();
-    const World* w     = serverWorld();
-    int          most  = 0;
-    glm::dvec3   at{0.0};
+    blastTest                         = Blast{};
+    const int                   count = serverLamps();
+    const World*                w     = serverWorld();
+    za::Vector<za::Vector<int>> lightsOf(static_cast<za::SizeT>(count), za::Vector<int>{});
+    for (int i = 0; i < count; i++)
+    {
+        int lights[16], n = 0;
+        lightsOfLamp(i, lights, 16, n);
+        for (int k = 0; k < n; k++)
+        {
+            lightsOf[static_cast<za::SizeT>(i)].pushBack(lights[k]);
+        }
+    }
+    za::SizeT  most = 0, seen = 0;
+    glm::dvec3 at{0.0};
     for (int i = 0; w && i < count; i++)
     {
         const Lamp& l = w->lamps[static_cast<za::SizeT>(i)];
-        if (l.sub != 0 || ownLight(i) < 0)
+        if (l.sub != 0 || lightsOf[static_cast<za::SizeT>(i)].empty())
         {
             continue;
         }
         const glm::dvec3 o = l.centre + l.normal * 16.0;
-        za::Vector<int>  near, far;
-        const int        n = blastSplit(*w, o, near, far);
-        if (n > most && za::anyOf(near.begin(), near.end(), [&](int k) { return k == i; }))
+        BlastSplit       b = blastSplit(*w, o);
+        const za::SizeT  n = blastLights(lightsOf, b.seen, b.far).size();
+        if (n > most && za::anyOf(b.near.begin(), b.near.end(), [&](int k) { return k == i; }))
         {
-            most           = n;
-            at             = o;
-            blastTest.lamp = i;
+            most                = n;
+            seen                = b.seen.size();
+            at                  = o;
+            blastTest.lamp      = i;
+            blastTest.farLights = blastLights(lightsOf, b.far, b.far);
+            blastTest.near      = ZA_MOVE(b.near);
+            blastTest.far       = ZA_MOVE(b.far);
         }
     }
-    if (!blastTest.t.check(blastTest.lamp >= 0, "shootlights_blast", "a lamp with other lamps in its blast's sight and radius"))
+    if (!blastTest.t.check(blastTest.lamp >= 0, "shootlights_blast", "a lamp with other lights' lamps in its blast's sight"))
     {
         blastTest.t.verdict("shootlights_blast");
         return;
     }
-    (void)blastSplit(*w, at, blastTest.near, blastTest.far);
-    blastTest.light = ownLight(blastTest.lamp);
-    // (the lights of the far lamps that no nearer lamp feeds)
-    const auto farLamp = [&](int i)
-    { return za::anyOf(blastTest.far.begin(), blastTest.far.end(), [&](int k) { return k == i; }); };
-    for (int j = 0; j < brushlight::lightCount(); j++)
-    {
-        int  mine = 0;
-        bool all  = true;
-        for (int i = 0; i < count && all; i++)
-        {
-            int lights[16], n = 0;
-            lightsOfLamp(i, lights, 16, n);
-            for (int k = 0; k < n; k++)
-            {
-                if (lights[k] == j)
-                {
-                    mine++;
-                    all = all && farLamp(i);
-                }
-            }
-        }
-        if (mine > 0 && all)
-        {
-            blastTest.farLights.pushBack(j);
-        }
-    }
+    blastTest.light = lightsOf[static_cast<za::SizeT>(blastTest.lamp)][0];
     LampView v;
     (void)serverLamp(blastTest.lamp, v);
     Con_Printf(
-        "shootlights_blast: lamp %d (%s) at %.0f %.0f %.0f: %d lamps by the blast, %d others in its sight and "
-        "radius\n",
+        "shootlights_blast: lamp %d (%s) at %.0f %.0f %.0f, the blast at %.0f %.0f %.0f: %d lamps by it, %d others "
+        "in its sight and radius, of %d other lights\n",
         blastTest.lamp,
         v.texture,
         v.centre.x,
         v.centre.y,
         v.centre.z,
+        at.x,
+        at.y,
+        at.z,
         static_cast<int>(blastTest.near.size()),
-        most);
+        static_cast<int>(seen),
+        static_cast<int>(most));
     splash(glm::vec3{at}, 120.f, 160.f); // (a rocket's)
     next("blast1", 4);
 }
