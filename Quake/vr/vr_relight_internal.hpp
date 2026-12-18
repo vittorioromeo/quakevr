@@ -74,7 +74,11 @@ inline constexpr int contentsEmpty = -1;
 
 inline constexpr int contentsSolid = -2;
 
-inline constexpr const char* lightOptions = "-lit -lux -lightgrid"; // relight_maps.py's -lit and OUTPUT_ARGS
+inline constexpr const char* lightOptions = "-lit -lux"; // relight_maps.py's -lit and OUTPUT_ARGS
+
+// In a relit map's hash beside lightOptions, and nowhere else: light was given it until 2026-12-18 (nothing in the game
+// reads the grid; the light is the same without). Kept so that the maps relit before count as relit.
+inline constexpr const char* hashedOptions = " -lightgrid";
 
 // The author's ericw-tools (relight_maps.py's DEFAULT_LIGHT), the last place looked in, and only at Menu Detail:
 // Developer (vr_menu_level 2): a player never relies on a path that exists on one machine.
@@ -314,8 +318,11 @@ namespace qvr::relight::detail
 [[nodiscard]] Measured cachedGlowImage(const char* map, const char* name);
 
 // vr_relight_bsp.cpp
-[[nodiscard]] za::String entitiesText(const Bsp& b);
-[[nodiscard]] za::Vector<unsigned char> withEntities(const Bsp& b, za::StringView entities, const vis::Patch* patch = nullptr);
+[[nodiscard]] za::String                 entitiesText(const Bsp& b);
+[[nodiscard]] za::Vector<unsigned char>  withEntities(const Bsp&        b,
+                                                      za::StringView    entities,
+                                                      const vis::Patch* patch     = nullptr,
+                                                      bool              lightGrid = true);
 [[nodiscard]] za::Vector<Key>            keysOf(za::StringView text);
 [[nodiscard]] const za::String*          keyValue(const za::Vector<Key>& keys, const char* name);
 [[nodiscard]] za::Vector<Span>           blocksOf(za::StringView text);

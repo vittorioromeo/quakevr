@@ -3,7 +3,7 @@
 // vr_relight_tool.hpp -- ericw-tools' light got from its GitHub release when the game finds none (Graphics >
 // Relighting's "Download ericw-tools"; vr_relight_get_tool). Windows only (the release's light.exe).
 //
-// One file, pinned: ericw-tools 2.0.0-alpha11's Windows zip (version, URL, size and sha256 below; the release package
+// One file, pinned: Quake VR's ericw-tools' Windows zip (version, URL, size and sha256 below; the release package
 // ships the same files, Windows/package-quakevr.ps1). Downloaded into memory with the engine's Download (libcurl), on a
 // thread of its own; checked against the pinned sha256 (a corrupted or changed file is never unpacked); then the files
 // light needs and their licence texts (only those, by name, from the zip's root) unpacked with miniz into

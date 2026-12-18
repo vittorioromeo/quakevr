@@ -170,8 +170,8 @@ foreach ($f in $toolFiles) {
 
 # ericw-tools' light, for the in-game relighting (vr_relight.cpp, which looks in quakevr\tools\ericw-tools first):
 # GPL-3, run as a separate program, never linked (docs/RELIGHTING.md, "ericw-tools' licence"). Quake VR's fork
-# (2.0.0-alpha11-qvr1: -bounceextra, about twice as fast with bounced light), shipped unchanged from Tools\ericw-tools
-# with its licence texts, its README and a notice saying where its source is; the release notes link ericw-tools-2.0.0-alpha11-qvr1-src.zip
+# (2.0.0-alpha11-qvr2: -bounceextra, several times faster with bounced light), shipped unchanged from Tools\ericw-tools
+# with its licence texts, its README and a notice saying where its source is; the release notes link ericw-tools-2.0.0-alpha11-qvr2-src.zip
 # (the support release's: support_assets.json's ericw_source). QVR_ERICW_TOOLS: the extracted zip's folder.
 if ($haveEricw) {
     # (the fork's light has its option's name in it; stock ericw-tools' still works, at the full cost of the bounce)

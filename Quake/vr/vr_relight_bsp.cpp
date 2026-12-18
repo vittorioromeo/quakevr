@@ -18,6 +18,7 @@
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
@@ -43,8 +44,9 @@ namespace detail
 
 // The .bsp with its entity lump `entities` (and a NUL), its lumps one after another and then its BSPX lumps
 // (vis_maps.packed): where engines look for them. With `patch`: its visibility and leaves in place of the map's
-// (vis_maps.vispatch; the caller checked it fits).
-[[nodiscard]] za::Vector<unsigned char> withEntities(const Bsp& b, za::StringView entities, const vis::Patch* patch)
+// (vis_maps.vispatch; the caller checked it fits). `lightGrid` false: without light's grid (LIGHTGRID_OCTREE,
+// LIGHTGRIDS), for a map about to be relit: light keeps the one it is given, which would then be of the old light.
+[[nodiscard]] za::Vector<unsigned char> withEntities(const Bsp& b, za::StringView entities, const vis::Patch* patch, bool lightGrid)
 {
     za::Vector<unsigned char> out;
     const auto                pad = [&]
@@ -92,7 +94,14 @@ namespace detail
         put32(8 + static_cast<za::SizeT>(i) * 8, static_cast<int>(out.size() - at));
     }
     pad();
-    const za::Vector<BspxLump> bspx = bspxLumps(b);
+    za::Vector<BspxLump> bspx;
+    for (const BspxLump& l : bspxLumps(b))
+    {
+        if (lightGrid || ZA_STRNCMP(l.name, "LIGHTGRID", 9) != 0)
+        {
+            bspx.pushBack(l);
+        }
+    }
     if (!bspx.empty())
     {
         const za::SizeT table = out.size() + 8;

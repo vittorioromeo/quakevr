@@ -1,0 +1,663 @@
+From 1f738b986a84b53f6aa3cfe59b898669a608ff9e Mon Sep 17 00:00:00 2001
+From: vittorioromeo <mail@vittorioromeo.com>
+Date: Fri, 18 Dec 2026 18:22:27 +0100
+Subject: [PATCH 5/6] qvr fork: the bounced light culls faces and samples in
+ arrays; dirt worked out once a face
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ light/ltface.cc | 556 ++++++++++++++++++++++++++++--------------------
+ 1 file changed, 330 insertions(+), 226 deletions(-)
+
+diff --git a/light/ltface.cc b/light/ltface.cc
+index 215c6778..ab1bcf3f 100644
+--- a/light/ltface.cc
++++ b/light/ltface.cc
+@@ -1983,211 +1983,6 @@ SurfaceLight_SphereCull(const surfacelight_t *vpl, const lightsurf_t *lightsurf,
+     return qv::gate(color, (float)bouncelight_gate);
+ }
+ 
+-static bool SurfaceLight_VisCull(const mbsp_t *bsp, const std::vector<uint8_t> *pvs, const lightsurf_t *lightsurf_b)
+-{
+-    if (pvs && light_options.visapprox.value() == visapprox_t::VIS) {
+-        for (auto &leaf : lightsurf_b->leaves) {
+-            if (VisCullEntity(bsp, *pvs, leaf)) {
+-                return true;
+-            }
+-        }
+-    }
+-
+-    return false;
+-}
+-
+-static void // mxd
+-LightFace_SurfaceLight(const mbsp_t *bsp, lightsurf_t *lightsurf, lightmapdict_t *lightmaps,
+-    std::optional<size_t> bounce_depth, float standard_scale, float sky_scale, float hotspot_clamp)
+-{
+-    const settings::worldspawn_keys &cfg = *lightsurf->cfg;
+-    const float cull_gate = light_options.emissivequality.value() == emissivequality_t::HIGH ? 0.0f : 0.01f;
+-    // qvr fork: -bouncegate G: a bounced light's ray to a sample is skipped when it would bring less than G (the
+-    // whole-face sphere cull keeps the stock gate: it estimates at the face's far side, so a big gate there drops light)
+-    const float surflight_gate =
+-        (bounce_depth.has_value() && light_options.bouncegate.value() > 0) ? light_options.bouncegate.value() : cull_gate;
+-
+-    // check lighting channels (currently surface lights are always on CHANNEL_MASK_DEFAULT)
+-    if (!(lightsurf->object_channel_mask & CHANNEL_MASK_DEFAULT)) {
+-        return;
+-    }
+-
+-    // qvr fork: -bounceextra K traces the bounced light from K x K samples per luxel instead of -extra's E x E: one
+-    // sample of each (E/K) x (E/K) block (the unoccluded one nearest its centre) stands for the block, and its light is
+-    // given to the block's other unoccluded samples (with their own dirt). Bounced light is smooth, so this is
+-    // (E/K)^2 times fewer rays for a change well under a luxel. A sample that isn't where the grid puts it (moved off
+-    // the face, another face, another normal: corners and edges) is traced on its own.
+-    const int extra = light_options.extra.value();
+-    const int bounceextra = light_options.bounceextra.value();
+-    const int stride = (bounce_depth.has_value() && bounceextra > 0 && bounceextra < extra && extra % bounceextra == 0)
+-                           ? extra / bounceextra
+-                           : 1;
+-    const int lsw = lightsurf->width, lsh = lightsurf->height;
+-    thread_local std::vector<int> reps; // each group's traced sample
+-    thread_local std::vector<int> grp_off; // group g's members: grp_mem[grp_off[g] .. grp_off[g + 1])
+-    thread_local std::vector<int> grp_mem;
+-    reps.clear();
+-    grp_off.clear();
+-    grp_mem.clear();
+-    if (stride > 1) {
+-        const float spacing = (lightsurf->lightmapscale > 0 ? lightsurf->lightmapscale : 16.f) / extra;
+-        const float maxd2 = (1.5f * stride * spacing) * (1.5f * stride * spacing);
+-        const float c = (stride - 1) * 0.5f;
+-        for (int bt = 0; bt < lsh; bt += stride) {
+-            for (int bs = 0; bs < lsw; bs += stride) {
+-                int best = -1;
+-                float bestd = 1e30f;
+-                for (int t = bt; t < std::min(bt + stride, lsh); t++) {
+-                    for (int s = bs; s < std::min(bs + stride, lsw); s++) {
+-                        const int i = t * lsw + s;
+-                        if (lightsurf->samples[i].occluded)
+-                            continue;
+-                        const float d = (s - bs - c) * (s - bs - c) + (t - bt - c) * (t - bt - c);
+-                        if (d < bestd) {
+-                            bestd = d;
+-                            best = i;
+-                        }
+-                    }
+-                }
+-                if (best < 0)
+-                    continue;
+-                const auto &rep = lightsurf->samples[best];
+-                reps.push_back(best);
+-                grp_off.push_back(static_cast<int>(grp_mem.size()));
+-                thread_local std::vector<int> own;
+-                own.clear();
+-                for (int t = bt; t < std::min(bt + stride, lsh); t++) {
+-                    for (int s = bs; s < std::min(bs + stride, lsw); s++) {
+-                        const int i = t * lsw + s;
+-                        const auto &m = lightsurf->samples[i];
+-                        if (m.occluded)
+-                            continue;
+-                        if (i == best || (m.realfacenum == rep.realfacenum && qv::dot(m.normal, rep.normal) > 0.95f &&
+-                                             qv::length2(m.point - rep.point) <= maxd2))
+-                            grp_mem.push_back(i);
+-                        else
+-                            own.push_back(i);
+-                    }
+-                }
+-                for (int i : own) {
+-                    reps.push_back(i);
+-                    grp_off.push_back(static_cast<int>(grp_mem.size()));
+-                    grp_mem.push_back(i);
+-                }
+-            }
+-        }
+-        grp_off.push_back(static_cast<int>(grp_mem.size()));
+-    }
+-    const int numcandidates = stride > 1 ? static_cast<int>(reps.size()) : static_cast<int>(lightsurf->samples.size());
+-
+-    for (const auto &surf_ptr : EmissiveLightSurfaces()) {
+-        auto &vpl = *surf_ptr->vpl.get();
+-
+-        for (const auto &vpl_setting : surf_ptr->vpl->styles) {
+-
+-            if (vpl_setting.bounce_level != bounce_depth)
+-                continue;
+-            else if (SurfaceLight_SphereCull(&vpl, lightsurf, vpl_setting, cull_gate, hotspot_clamp))
+-                continue;
+-            else if (SurfaceLight_VisCull(bsp, &lightsurf->pvs, surf_ptr))
+-                continue;
+-
+-            raystream_occlusion_t &rs = occlusion_stream;
+-
+-            for (int c = 0; c < vpl.points.size(); c++) {
+-                rs.clearPushedRays();
+-
+-                for (int ci = 0; ci < numcandidates; ci++) {
+-                    const int i = stride > 1 ? reps[ci] : ci;
+-                    const auto &sample = lightsurf->samples[i];
+-
+-                    if (sample.occluded)
+-                        continue;
+-
+-                    const qvec3f &lightsurf_pos = sample.point;
+-                    const qvec3f &lightsurf_normal = sample.normal;
+-
+-                    const qvec3f &pos = vpl.points[c];
+-                    qvec3f dir = lightsurf_pos - pos;
+-                    float dist = std::max(0.01f, qv::length(dir));
+-                    bool use_normal = true;
+-
+-                    if (lightsurf->twosided) {
+-                        use_normal = false;
+-                        dir /= dist;
+-                    } else if (dist == 0.0f) {
+-                        dir = lightsurf_normal;
+-                        use_normal = false;
+-                    } else {
+-                        dir /= dist;
+-                    }
+-
+-                    const qvec3f indirect = GetSurfaceLighting(cfg, vpl, vpl_setting, dir, dist, lightsurf_normal,
+-                        use_normal, standard_scale, sky_scale, hotspot_clamp);
+-                    if (!qv::gate(indirect, surflight_gate)) { // Each point contributes very little to the final result
+-                        rs.pushRay(stride > 1 ? ci : i, pos, dir, dist, &indirect); // (qvr fork: the group)
+-                    }
+-                }
+-
+-                if (!rs.numPushedRays())
+-                    continue;
+-
+-#if 0
+-                total_surflight_rays += rs.numPushedRays();
+-#endif
+-                rs.tracePushedRaysOcclusion(lightsurf->modelinfo, CHANNEL_MASK_DEFAULT);
+-
+-                const int lightmapstyle = vpl_setting.style;
+-                lightmap_t *lightmap = Lightmap_ForStyle(lightmaps, lightmapstyle, lightsurf);
+-
+-                bool hit = false;
+-                const int numrays = rs.numPushedRays();
+-                for (int j = 0; j < numrays; j++) {
+-                    if (rs.getPushedRayOccluded(j))
+-                        continue;
+-
+-                    const ray_io &ray = rs.getRay(j);
+-                    const int i = ray.index;
+-                    const qvec3f raycolor = rs.getPushedRayColor(j);
+-
+-                    // Q_assert(!std::isnan(indirect[0]));
+-
+-                    if (stride > 1) {
+-                        // qvr fork: the samples this group's ray stands for (i: the group)
+-                        for (int k = grp_off[i]; k < grp_off[i + 1]; k++) {
+-                            const int m = grp_mem[k];
+-                            const qvec3f indirect = raycolor * Dirt_GetScaleFactor(
+-                                                                   cfg, lightsurf->samples[m].occlusion, nullptr, 0.0, lightsurf);
+-                            lightmap->samples[m].color += indirect;
+-                            lightmap->bounce_color += indirect;
+-                        }
+-                        hit = true;
+-                        continue;
+-                    }
+-
+-                    // Use dirt scaling on the surface lighting.
+-                    const float dirtscale =
+-                        Dirt_GetScaleFactor(cfg, lightsurf->samples[i].occlusion, nullptr, 0.0, lightsurf);
+-                    qvec3f indirect = raycolor * dirtscale;
+-
+-                    lightsample_t &sample = lightmap->samples[i];
+-                    sample.color += indirect;
+-                    lightmap->bounce_color += indirect;
+-
+-                    hit = true;
+-#if 0
+-                    ++total_surflight_ray_hits;
+-#endif
+-                }
+-
+-                // If surface light contributed anything, save.
+-                if (hit)
+-                    Lightmap_Save(bsp, lightmaps, lightsurf, lightmap, lightmapstyle);
+-            }
+-        }
+-    }
+-}
+-
+ // ---------------------------------------------------------------------------------------------------------------------
+ // qvr fork: the light at one point of the light grid.
+ //
+@@ -2264,12 +2059,23 @@ struct lightpoint_scene_t
+     struct surf_t
+     {
+         uint32_t first[2], last[2];
++        uint32_t origin; // its first point's
+         uint32_t first_bit, last_bit;
+         bool never_in_pvs;
+     };
+-    std::vector<surf_t> surfs;
++    std::vector<surf_t> surfs; // as EmissiveLightSurfaces()
+     std::vector<uint32_t> bits;
+     uint32_t num_origins = 0;
++
++    // false: one of the surf's leaves is out of sight (VisCullEntity's rules, worked out in PrepareLightPoints)
++    bool in_pvs(const surf_t &surf, const uint8_t *vis) const
++    {
++        for (uint32_t b = surf.first_bit; b < surf.last_bit; b++) {
++            if (!(vis[bits[b] >> 3] & (1 << (bits[b] & 7))))
++                return false;
++        }
++        return !surf.never_in_pvs;
++    }
+ };
+ static lightpoint_scene_t lightpoint_scene;
+ 
+@@ -2340,7 +2146,7 @@ void PrepareLightPoints(const mbsp_t *bsp)
+         const surfacelight_t &vpl = *surf->vpl;
+         lightpoint_scene_t::surf_t &out = scene.surfs.emplace_back();
+ 
+-        // as SurfaceLight_VisCull and VisCullEntity
++        // as VisCullEntity
+         out.first_bit = scene.bits.size();
+         out.never_in_pvs = false;
+         for (const mleaf_t *leaf : surf->leaves) {
+@@ -2368,6 +2174,7 @@ void PrepareLightPoints(const mbsp_t *bsp)
+         for (int pass = 0; pass < 2; pass++)
+             out.first[pass] = scene.lights[pass].size();
+ 
++        out.origin = scene.num_origins;
+         for (const qvec3f &point : vpl.points) {
+             const uint32_t origin = scene.num_origins++;
+             for (const auto &style : vpl.styles) {
+@@ -2421,23 +2228,28 @@ struct lightpoint_cache_t
+     const std::vector<uint8_t> *pvs = nullptr;
+     pointlights_t seen[2]; // the scene's lights[] in pvs
+     std::vector<uint32_t> occluders; // by origin: what blocked it last
+-    std::vector<uint32_t> kept;
++    std::vector<uint32_t> kept; // room for a list of entries (its length: what the test that fills it returns)
+     raystream_occlusion_t stream{1};
+     raystream_intersection_t sun_stream{1};
+ };
+ static thread_local lightpoint_cache_t lightpoint_cache;
+ 
++static lightpoint_cache_t &LightPoint_Cache()
++{
++    lightpoint_cache_t &cache = lightpoint_cache;
++    if (cache.generation != lightpoint_scene.generation) {
++        cache.generation = lightpoint_scene.generation;
++        cache.pvs = nullptr;
++        cache.occluders.assign(lightpoint_scene.num_origins, NO_OCCLUDER);
++    }
++    return cache;
++}
++
+ // The scene's lights that a point with this PVS (null: anywhere) may see
+ static pointlights_t *LightPoint_Seen(lightpoint_cache_t &cache, const std::vector<uint8_t> *pvs)
+ {
+     lightpoint_scene_t &scene = lightpoint_scene;
+ 
+-    if (cache.generation != scene.generation) {
+-        cache.generation = scene.generation;
+-        cache.pvs = nullptr;
+-        cache.occluders.assign(scene.num_origins, NO_OCCLUDER);
+-    }
+-
+     if (!pvs || pvs->empty() || light_options.visapprox.value() != visapprox_t::VIS)
+         return scene.lights;
+     if (pvs == cache.pvs)
+@@ -2455,12 +2267,7 @@ static pointlights_t *LightPoint_Seen(lightpoint_cache_t &cache, const std::vect
+     };
+     const uint8_t *vis = pvs->data();
+     for (const auto &surf : scene.surfs) {
+-        bool in_pvs = !surf.never_in_pvs;
+-        for (uint32_t b = surf.first_bit; in_pvs && b < surf.last_bit; b++) {
+-            const uint32_t bit = scene.bits[b];
+-            in_pvs = vis[bit >> 3] & (1 << (bit & 7));
+-        }
+-        if (!in_pvs)
++        if (!scene.in_pvs(surf, vis))
+             continue;
+         for (int pass = 0; pass < 2; pass++) {
+             if (surf.first[pass] != last[pass]) {
+@@ -2476,11 +2283,12 @@ static pointlights_t *LightPoint_Seen(lightpoint_cache_t &cache, const std::vect
+ }
+ 
+ // The entries (four at a time) that may bring the point more than the gate; the others certainly don't
+-static void SurfaceLight_MightMatter(
++static size_t SurfaceLight_MightMatter(
+     const pointlights_t &lights, const qvec3f &point, float gate, std::vector<uint32_t> &kept)
+ {
+     const size_t n = lights.size();
+-    kept.resize(n + 4);
++    if (kept.size() < n + 4)
++        kept.resize(n + 4);
+     uint32_t *out = kept.data();
+ 
+     const __m128 x = _mm_set1_ps(point[0]), y = _mm_set1_ps(point[1]), z = _mm_set1_ps(point[2]);
+@@ -2514,7 +2322,302 @@ static void SurfaceLight_MightMatter(
+     }
+     for (; i < n; i++)
+         *out++ = static_cast<uint32_t>(i);
+-    kept.resize(out - kept.data());
++    return out - kept.data();
++}
++
++// A face's samples for LightFace_SurfaceLight, to throw out four at a time those a light point certainly brings no more
++// than the gate (as SurfaceLight_MightMatter, here with the samples' normals)
++struct facesamples_t
++{
++    std::vector<float> px, py, pz, nx, ny, nz;
++    std::vector<int> index; // LightFace_SurfaceLight's candidate
++    std::vector<float> dirt; // by sample: its Dirt_GetScaleFactor
++
++    void clear()
++    {
++        px.clear(), py.clear(), pz.clear(), nx.clear(), ny.clear(), nz.clear(), index.clear();
++    }
++    void add(const qvec3f &point, const qvec3f &normal, int i)
++    {
++        px.push_back(point[0]), py.push_back(point[1]), pz.push_back(point[2]);
++        nx.push_back(normal[0]), ny.push_back(normal[1]), nz.push_back(normal[2]);
++        index.push_back(i);
++    }
++
++    // the places in index[] to light, in order; returns how many
++    size_t might_matter(const surfacelight_t &vpl, const surfacelight_t::per_style_t &style, const qvec3f &pos,
++        bool use_normal, float standard_scale, float sky_scale, float hotspot_clamp, float gate,
++        std::vector<uint32_t> &kept) const
++    {
++        const settings::worldspawn_keys &cfg = light_options;
++        const size_t n = index.size();
++        if (kept.size() < n + 4)
++            kept.resize(n + 4);
++        uint32_t *out = kept.data();
++        size_t i = 0;
++
++        const bool omni = style.omnidirectional;
++        const float fall = cfg.scaledist.value() * style.atten;
++        const float scale = omni ? sky_scale : standard_scale;
++        const float brightest = std::max({style.color[0], style.color[1], style.color[2]});
++        // (anything out of the ordinary is never thrown out early)
++        const bool plain = fall > 0 && scale >= 0 && style.intensity >= 0 &&
++                           std::min({style.color[0], style.color[1], style.color[2]}) >= 0;
++        if (plain) {
++            const float behind_angle = omni ? -std::numeric_limits<float>::infinity() : -LIGHT_ANGLE_EPSILON - 0.001f;
++            const float bias = !omni && style.rescale ? 0.5f : 0.0f;
++            const float slope = omni || style.rescale ? 0.5f : 1.0f;
++            const __m128 x = _mm_set1_ps(pos[0]), y = _mm_set1_ps(pos[1]), z = _mm_set1_ps(pos[2]);
++            const __m128 lx = _mm_set1_ps(vpl.surfnormal[0]), ly = _mm_set1_ps(vpl.surfnormal[1]),
++                         lz = _mm_set1_ps(vpl.surfnormal[2]);
++            const __m128 amp = _mm_set1_ps(scale * style.intensity * brightest / (fall * fall) * 1.001f);
++            const __m128 hotspot = _mm_set1_ps(hotspot_clamp / fall);
++            const __m128 add = _mm_set1_ps(omni ? cfg.surflightskydist.value() : 0.0f);
++            const __m128 behind = _mm_set1_ps(behind_angle), vbias = _mm_set1_ps(bias), vslope = _mm_set1_ps(slope);
++            const __m128 tiny = _mm_set1_ps(0.0001f), vgate = _mm_set1_ps(gate), one = _mm_set1_ps(1.0f);
++            const __m128 positive = _mm_castsi128_ps(_mm_set1_epi32(0x7fffffff));
++            auto factor = [&](__m128 cosine) {
++                return _mm_add_ps(_mm_and_ps(_mm_add_ps(vbias, _mm_mul_ps(vslope, cosine)), positive), tiny);
++            };
++
++            for (; i + 4 <= n; i += 4) {
++                const __m128 dx = _mm_sub_ps(_mm_loadu_ps(&px[i]), x);
++                const __m128 dy = _mm_sub_ps(_mm_loadu_ps(&py[i]), y);
++                const __m128 dz = _mm_sub_ps(_mm_loadu_ps(&pz[i]), z);
++                const __m128 dist = _mm_max_ps(_mm_set1_ps(0.01f),
++                    _mm_sqrt_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(dx, dx), _mm_mul_ps(dy, dy)), _mm_mul_ps(dz, dz))));
++                const __m128 inv = _mm_div_ps(one, dist);
++                __m128 drop = _mm_setzero_ps();
++                __m128 light = amp;
++                if (!omni) {
++                    const __m128 from = _mm_mul_ps(
++                        _mm_add_ps(_mm_add_ps(_mm_mul_ps(dx, lx), _mm_mul_ps(dy, ly)), _mm_mul_ps(dz, lz)), inv);
++                    drop = _mm_cmplt_ps(from, behind);
++                    light = _mm_mul_ps(light, factor(from));
++                }
++                if (use_normal) {
++                    const __m128 to = _mm_mul_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(dx, _mm_loadu_ps(&nx[i])),
++                                                                _mm_mul_ps(dy, _mm_loadu_ps(&ny[i]))),
++                                                     _mm_mul_ps(dz, _mm_loadu_ps(&nz[i]))),
++                        _mm_sub_ps(_mm_setzero_ps(), inv));
++                    drop = _mm_or_ps(drop, _mm_cmplt_ps(to, behind));
++                    light = _mm_mul_ps(light, factor(to));
++                }
++                const __m128 d = _mm_max_ps(_mm_add_ps(dist, add), hotspot);
++                drop = _mm_or_ps(drop, _mm_cmple_ps(light, _mm_mul_ps(vgate, _mm_mul_ps(d, d))));
++                int keep = ~_mm_movemask_ps(drop) & 0xf;
++                while (keep) {
++                    *out++ = static_cast<uint32_t>(i + std::countr_zero(static_cast<unsigned>(keep)));
++                    keep &= keep - 1;
++                }
++            }
++        }
++        for (; i < n; i++)
++            *out++ = static_cast<uint32_t>(i);
++        return out - kept.data();
++    }
++};
++static thread_local facesamples_t facesamples;
++
++static void // mxd
++LightFace_SurfaceLight(const mbsp_t *bsp, lightsurf_t *lightsurf, lightmapdict_t *lightmaps,
++    std::optional<size_t> bounce_depth, float standard_scale, float sky_scale, float hotspot_clamp)
++{
++    const settings::worldspawn_keys &cfg = *lightsurf->cfg;
++    const float cull_gate = light_options.emissivequality.value() == emissivequality_t::HIGH ? 0.0f : 0.01f;
++    // qvr fork: -bouncegate G: a bounced light's ray to a sample is skipped when it would bring less than G (the
++    // whole-face sphere cull keeps the stock gate: it estimates at the face's far side, so a big gate there drops light)
++    const float surflight_gate =
++        (bounce_depth.has_value() && light_options.bouncegate.value() > 0) ? light_options.bouncegate.value() : cull_gate;
++
++    // check lighting channels (currently surface lights are always on CHANNEL_MASK_DEFAULT)
++    if (!(lightsurf->object_channel_mask & CHANNEL_MASK_DEFAULT)) {
++        return;
++    }
++
++    // qvr fork: -bounceextra K traces the bounced light from K x K samples per luxel instead of -extra's E x E: one
++    // sample of each (E/K) x (E/K) block (the unoccluded one nearest its centre) stands for the block, and its light is
++    // given to the block's other unoccluded samples (with their own dirt). Bounced light is smooth, so this is
++    // (E/K)^2 times fewer rays for a change well under a luxel. A sample that isn't where the grid puts it (moved off
++    // the face, another face, another normal: corners and edges) is traced on its own.
++    const int extra = light_options.extra.value();
++    const int bounceextra = light_options.bounceextra.value();
++    const int stride = (bounce_depth.has_value() && bounceextra > 0 && bounceextra < extra && extra % bounceextra == 0)
++                           ? extra / bounceextra
++                           : 1;
++    const int lsw = lightsurf->width, lsh = lightsurf->height;
++    thread_local std::vector<int> reps; // each group's traced sample
++    thread_local std::vector<int> grp_off; // group g's members: grp_mem[grp_off[g] .. grp_off[g + 1])
++    thread_local std::vector<int> grp_mem;
++    reps.clear();
++    grp_off.clear();
++    grp_mem.clear();
++    if (stride > 1) {
++        const float spacing = (lightsurf->lightmapscale > 0 ? lightsurf->lightmapscale : 16.f) / extra;
++        const float maxd2 = (1.5f * stride * spacing) * (1.5f * stride * spacing);
++        const float c = (stride - 1) * 0.5f;
++        for (int bt = 0; bt < lsh; bt += stride) {
++            for (int bs = 0; bs < lsw; bs += stride) {
++                int best = -1;
++                float bestd = 1e30f;
++                for (int t = bt; t < std::min(bt + stride, lsh); t++) {
++                    for (int s = bs; s < std::min(bs + stride, lsw); s++) {
++                        const int i = t * lsw + s;
++                        if (lightsurf->samples[i].occluded)
++                            continue;
++                        const float d = (s - bs - c) * (s - bs - c) + (t - bt - c) * (t - bt - c);
++                        if (d < bestd) {
++                            bestd = d;
++                            best = i;
++                        }
++                    }
++                }
++                if (best < 0)
++                    continue;
++                const auto &rep = lightsurf->samples[best];
++                reps.push_back(best);
++                grp_off.push_back(static_cast<int>(grp_mem.size()));
++                thread_local std::vector<int> own;
++                own.clear();
++                for (int t = bt; t < std::min(bt + stride, lsh); t++) {
++                    for (int s = bs; s < std::min(bs + stride, lsw); s++) {
++                        const int i = t * lsw + s;
++                        const auto &m = lightsurf->samples[i];
++                        if (m.occluded)
++                            continue;
++                        if (i == best || (m.realfacenum == rep.realfacenum && qv::dot(m.normal, rep.normal) > 0.95f &&
++                                             qv::length2(m.point - rep.point) <= maxd2))
++                            grp_mem.push_back(i);
++                        else
++                            own.push_back(i);
++                    }
++                }
++                for (int i : own) {
++                    reps.push_back(i);
++                    grp_off.push_back(static_cast<int>(grp_mem.size()));
++                    grp_mem.push_back(i);
++                }
++            }
++        }
++        grp_off.push_back(static_cast<int>(grp_mem.size()));
++    }
++    const int numcandidates = stride > 1 ? static_cast<int>(reps.size()) : static_cast<int>(lightsurf->samples.size());
++
++    // qvr fork: the faces out of sight, then the samples too far from a light point or facing away, are thrown out by
++    // tests made for that; what is left is lit by the same code as before, in the same order
++    const lightpoint_scene_t &scene = lightpoint_scene;
++    lightpoint_cache_t &cache = LightPoint_Cache();
++    const std::vector<lightsurf_t *> &emissive = EmissiveLightSurfaces();
++    const bool use_vis = light_options.visapprox.value() == visapprox_t::VIS && !lightsurf->pvs.empty();
++
++    facesamples_t &face = facesamples;
++    face.clear();
++    for (int ci = 0; ci < numcandidates; ci++) {
++        const int i = stride > 1 ? reps[ci] : ci;
++        const auto &sample = lightsurf->samples[i];
++        if (!sample.occluded)
++            face.add(sample.point, sample.normal, ci);
++    }
++    face.dirt.resize(lightsurf->samples.size());
++    for (size_t i = 0; i < lightsurf->samples.size(); i++)
++        face.dirt[i] = Dirt_GetScaleFactor(cfg, lightsurf->samples[i].occlusion, nullptr, 0.0, lightsurf);
++
++    for (size_t s = 0; s < emissive.size(); s++) {
++        if (use_vis && !scene.in_pvs(scene.surfs[s], lightsurf->pvs.data()))
++            continue;
++
++        const surfacelight_t &vpl = *emissive[s]->vpl;
++
++        for (const auto &vpl_setting : vpl.styles) {
++
++            if (vpl_setting.bounce_level != bounce_depth)
++                continue;
++            else if (SurfaceLight_SphereCull(&vpl, lightsurf, vpl_setting, cull_gate, hotspot_clamp))
++                continue;
++
++            raystream_occlusion_t &rs = occlusion_stream;
++
++            for (int c = 0; c < vpl.points.size(); c++) {
++                rs.clearPushedRays();
++
++                const qvec3f &pos = vpl.points[c];
++                const size_t num_kept = face.might_matter(vpl, vpl_setting, pos, !lightsurf->twosided, standard_scale,
++                    sky_scale, hotspot_clamp, surflight_gate, cache.kept);
++
++                for (size_t n = 0; n < num_kept; n++) {
++                    const uint32_t k = cache.kept[n];
++                    const int ci = face.index[k];
++                    const qvec3f lightsurf_pos{face.px[k], face.py[k], face.pz[k]};
++                    const qvec3f lightsurf_normal{face.nx[k], face.ny[k], face.nz[k]};
++
++                    qvec3f dir = lightsurf_pos - pos;
++                    float dist = std::max(0.01f, qv::length(dir));
++                    const bool use_normal = !lightsurf->twosided;
++
++                    dir /= dist;
++
++                    const qvec3f indirect = GetSurfaceLighting(cfg, vpl, vpl_setting, dir, dist, lightsurf_normal,
++                        use_normal, standard_scale, sky_scale, hotspot_clamp);
++                    if (!qv::gate(indirect, surflight_gate)) { // Each point contributes very little to the final result
++                        rs.pushRay(ci, pos, dir, dist, &indirect); // (the sample, or with -bounceextra its group)
++                    }
++                }
++
++                if (!rs.numPushedRays())
++                    continue;
++
++#if 0
++                total_surflight_rays += rs.numPushedRays();
++#endif
++                rs.tracePushedRaysOcclusion(
++                    lightsurf->modelinfo, CHANNEL_MASK_DEFAULT, &cache.occluders[scene.surfs[s].origin + c]);
++
++                const int lightmapstyle = vpl_setting.style;
++                lightmap_t *lightmap = Lightmap_ForStyle(lightmaps, lightmapstyle, lightsurf);
++
++                bool hit = false;
++                const int numrays = rs.numPushedRays();
++                for (int j = 0; j < numrays; j++) {
++                    if (rs.getPushedRayOccluded(j))
++                        continue;
++
++                    const ray_io &ray = rs.getRay(j);
++                    const int i = ray.index;
++                    const qvec3f raycolor = rs.getPushedRayColor(j);
++
++                    // Q_assert(!std::isnan(indirect[0]));
++
++                    if (stride > 1) {
++                        // qvr fork: the samples this group's ray stands for (i: the group)
++                        for (int k = grp_off[i]; k < grp_off[i + 1]; k++) {
++                            const int m = grp_mem[k];
++                            const qvec3f indirect = raycolor * face.dirt[m];
++                            lightmap->samples[m].color += indirect;
++                            lightmap->bounce_color += indirect;
++                        }
++                        hit = true;
++                        continue;
++                    }
++
++                    // Use dirt scaling on the surface lighting.
++                    qvec3f indirect = raycolor * face.dirt[i];
++
++                    lightsample_t &sample = lightmap->samples[i];
++                    sample.color += indirect;
++                    lightmap->bounce_color += indirect;
++
++                    hit = true;
++#if 0
++                    ++total_surflight_ray_hits;
++#endif
++                }
++
++                // If surface light contributed anything, save.
++                if (hit)
++                    Lightmap_Save(bsp, lightmaps, lightsurf, lightmap, lightmapstyle);
++            }
++        }
++    }
+ }
+ 
+ static void // mxd
+@@ -2527,9 +2630,10 @@ LightPoint_SurfaceLight(lightpoint_cache_t &cache, const pointlights_t &lights,
+     const settings::worldspawn_keys &cfg = light_options;
+     raystream_occlusion_t &rs = cache.stream;
+ 
+-    SurfaceLight_MightMatter(lights, surfpoint, pass.gate, cache.kept);
++    const size_t num_kept = SurfaceLight_MightMatter(lights, surfpoint, pass.gate, cache.kept);
+ 
+-    for (const uint32_t i : cache.kept) {
++    for (size_t n = 0; n < num_kept; n++) {
++        const uint32_t i = cache.kept[n];
+         const surfacelight_t::per_style_t &vpl_settings = *lights.style[i];
+         const qvec3f pos{lights.px[i], lights.py[i], lights.pz[i]};
+         qvec3f dir = surfpoint - pos;
+@@ -3266,7 +3370,7 @@ lightgrid_samples_t CalcLightgridAtPoint(const mbsp_t *bsp, const qvec3f &world_
+     const auto *pvs = Mod_LeafPvs(bsp, BSP_FindLeafAtPoint(bsp, &bsp->dmodels[0], world_point));
+ 
+     lightpoint_scene_t &scene = lightpoint_scene;
+-    lightpoint_cache_t &cache = lightpoint_cache;
++    lightpoint_cache_t &cache = LightPoint_Cache();
+     const pointlights_t *seen = LightPoint_Seen(cache, pvs);
+ 
+     lightgrid_samples_t result;
+-- 
+2.42.0.windows.2
+

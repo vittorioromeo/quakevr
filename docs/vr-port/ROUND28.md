@@ -15214,3 +15214,35 @@ His two answers of 2026-12-18 on the questions page.
 - **Tests:** lamp_verdicts_test 1911/0 (4 textures not checked, as lampverdicts2 lists); shootlights 28/0, shootlights2
   31/0; shootlights5 15/0, 9/0, 21/0, 7/0, 5/0; shootlights6 all 0 failed; `s6_button` on hip3m2 10/0 and r1m5 7/0, on r1m7
   5/1 (the one: "the same texture on a wall broken", and no wall has platbut1); geomodtex 5/0; texstudio 44/0.
+
+## relight2: the faster `light.exe` shipped, and no light grid (branch agent/relight2, 2026-12-18)
+
+His answer to "Ship the faster relighting?": "Both: the new light.exe and no grid". The trial: "lightgrid", above. Prepared
+only: nothing was pushed or uploaded. **The branch must not ship before the two zips are up** (the game pins their hashes).
+
+- **No light grid.** `lightOptions` (vr_relight_internal.hpp) and `OUTPUT_ARGS` (relight_maps.py; relight_quakevr_maps.py uses
+  it too) no longer have `-lightgrid`. Lightmaps, `.lit` and `.lux` are the same bytes; only the `LIGHTGRID_OCTREE` lump goes
+  (0.3 MB of e1m1's .bsp, 0.7 of e3m5's, 1 of ad_mountain's). Our own maps' scripts (make_*_map.py, the generators,
+  TrenchBroom's profile) still ask for it, with their own options: not touched.
+- **A grid the map already has** is left out of what `light` is given (`withEntities(.., lightGrid false)`,
+  `with_entities(.., light_grid=False)`): `light` keeps the one it is given, so relighting a copy relight_maps.py had made
+  left a grid of the old light in the result, for engines that read one.
+- **Maps relit before stay valid.** Not by itself: a batch's hash and the script's stamp hold `light`'s options, the stamp its
+  version too, so every map would have been relit once for the same bytes. The hash keeps the text ` -lightgrid`
+  (`hashedOptions`), the stamp too (`stamp_options`), and qvr2 counts as qvr1 there (`SAME_LIGHT`). Whether a relit map is
+  *played* never depended on the options, only on its `source` line. Checked: e1m1 relit by the game as it was, then skipped
+  by the new one; relight_stamp_test.py (new, no game needed).
+- **The bar** (`stageFraction`): one table, the stages' shares from the trial's runs less the grid, without and with bounced
+  light. It ended with the grid from 86% to 99%, and with bounced light it stood at 16% through the direct light.
+- **The new `light.exe`**, 2.0.0-alpha11-qvr2: patches 0004 and 0005 of the trial and a version label (0006, `28256cc7`, the
+  local tag). Built from the source zip's own tree. The shipped exe against it, three maps (e1m1, e3m5, ad_mountain), the
+  game's options: the same .bsp, .lit and .lux. No new times: the trial's are in Tools/ericw-tools/README.md.
+- **Its compiler is newer.** VS 2022 is no longer on this PC; it is built by VS 2026 (MSVC 14.52). Its C++ runtime imports are
+  qvr1's, and with the 14.44 runtime's DLLs beside it (the oldest the installer accepts) it made the same three maps.
+  The game itself is built with 14.52 too, and that has not been tried with a 14.44 runtime.
+- **The zips**, in `F:\QVR-Work\lightgrid\publish` with `FILES.txt` and `PUBLISH.txt`: qvr1's are not on this PC any more, so
+  they were compared with what is known of them (the hosted sizes and digests, our committed qvr1 files, the stock source zip).
+  The source zip's commits are the tag's own, to the hash. qvr1's zips stay hosted: older releases link them.
+- **A player who has qvr1** keeps it: the game takes the `light.exe` it finds, the page offers the download only when there is
+  none, and nothing speaks of a newer one. Same light, slower. The installer's update brings qvr2 with the package (its
+  first-start relight then skips every map relit before); `vr_relight_get_tool force` replaces a downloaded one.
