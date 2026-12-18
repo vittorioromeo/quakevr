@@ -43,7 +43,9 @@ enum Event : unsigned
     MapChange     = 1u << 0, // VR_OnClearMemory: a map, a changelevel, a loaded game, a disconnect (the hunk freed)
     GameDirChange = 1u << 1, // VR_OnGameDirChanged: the models' slots reused for other models, other games' files
     ModelReload   = 1u << 2, // vr_model_reload, vr_hand_reload: the VR models' data made again
-    Never         = 0,       // a cache only counted: released by its owner alone (its data pointed into, say)
+    ModelSlots = 1u << 3, // VR_OnModelSlotsEmptied: some models' slots emptied for other models (a map change that let
+                          // old maps' models go, a game switch): whatever is kept by a model's pointer
+    Never = 0,            // a cache only counted: released by its owner alone (its data pointed into, say)
 };
 
 enum class Kind
@@ -267,7 +269,8 @@ public:
     }
 };
 
-// The registered sets that name the event released (VR_OnClearMemory, VR_OnGameDirChanged, the model reloads).
+// The registered sets that name the event released (VR_OnClearMemory, VR_OnModelSlotsEmptied,
+// VR_OnGameDirChanged, the model reloads).
 void on(Event event);
 
 // Their bytes: the total of each kind, and the sets that hold the most (vr_memstats, vr_limits).

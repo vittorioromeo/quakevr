@@ -35,6 +35,7 @@
 #include "vr_adguns.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_walltorch.hpp"
+#include "vr_mem_reset.hpp"
 
 #include "cvars/vr_cvars_burn.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
@@ -900,3 +901,11 @@ void walltorch::onGameDirChanged()
 {
     forget();
 }
+
+namespace
+{
+qvr::mem::Reset walltorchModelSlotsReset{"walltorch",
+                                         qvr::mem::ResetEvent::ModelSlots,
+                                         qvr::mem::ResetPhase::State,
+                                         &qvr::walltorch::onGameDirChanged};
+} // namespace

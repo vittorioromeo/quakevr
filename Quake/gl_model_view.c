@@ -366,13 +366,21 @@ static void UploadSkin (qmodel_t *model, aliashdr_t *hdr, const aliashdr_t *shar
 
 #include "vr/iw/gl_model_skins.c"
 
-static qboolean UsesSkin (const aliashdr_t *hdr, const qmodel_t *owner)
+static qmodel_t *SkinOwner (const aliashdr_t *hdr)
 {
-	return hdr->gltextures[0][0] && hdr->gltextures[0][0]->owner == owner;
+	return hdr->gltextures[0][0] ? hdr->gltextures[0][0]->owner : NULL;
+}
+
+// QVR (modknown): the players' coloured skins first: the player's model owns them and playertextures points at them
+// (made again with the next map's colours)
+static void ReleaseOwnersTextures (qboolean (*match) (const qmodel_t *owner))
+{
+	R_FreePlayerTextures ();
+	TexMgr_FreeTexturesForOwners (match);
 }
 
 const model_view_t gl_model_view = {
-	.usesSkin = UsesSkin,
+	.skinOwner = SkinOwner,
 	.md5Skins = Mod_LoadMD5Skins,
 	.md3Skins = Mod_LoadMD3Skins,
 	.skin = UploadSkin,
@@ -391,6 +399,7 @@ const model_view_t gl_model_view = {
 	.releaseBuffers = GLMesh_DeleteVertexBuffers,
 	.releaseBuffer = GLMesh_DeleteVertexBuffer,
 	.releaseTextures = TexMgr_FreeTexturesForOwner,
+	.releaseOwnersTextures = ReleaseOwnersTextures,
 	.translateSkins = TranslateSkins,
 	.prefetch = PrefetchTextures,
 	.upload = UploadTexture,

@@ -158,7 +158,8 @@ struct Joins
         return mem::list(infos, made);
     }
 };
-mem::Cache<Joins> joins{"shoulder joins", mem::GameDirChange | mem::ModelReload}; // seat-shared: the models are every seat's
+mem::Cache<Joins> joins{"shoulder joins",
+                        mem::GameDirChange | mem::ModelSlots | mem::ModelReload}; // seat-shared: the models are every seat's
 
 [[nodiscard]] glm::vec3 xyz(const iqmvert_t& v)
 {

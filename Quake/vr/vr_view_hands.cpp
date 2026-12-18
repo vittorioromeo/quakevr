@@ -1724,7 +1724,7 @@ struct PosedSpheresCache
     }
 };
 // seat-shared: a cache of the shared models
-mem::Cache<PosedSpheresCache> posedSpheresMemo{"view posed spheres", mem::GameDirChange | mem::ModelReload};
+mem::Cache<PosedSpheresCache> posedSpheresMemo{"view posed spheres", mem::GameDirChange | mem::ModelSlots | mem::ModelReload};
 
 // drawHands' pose (another player's hand: no state kept between hands, only the scratch).
 struct RemoteRig

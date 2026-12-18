@@ -4667,6 +4667,7 @@ reviewed:Quake/vr/iw/gl_mesh_pools.c|meshpools 1
 reviewed:Quake/vr/iw/gl_mesh_pools.c|meshresting 1
 reviewed:Quake/vr/iw/gl_mesh_pools.c|nummeshpools 1
 reviewed:Quake/vr/iw/gl_mesh_pools.c|nummeshresting 1
+reviewed:Quake/vr/iw/gl_model_slots.c|mod_slots 1
 reviewed:Quake/vr/iw/gl_screen_drawsbar.c|scr_gaptiles 1
 reviewed:Quake/vr/iw/gl_screen_seattiles.c|scr_menuin 1
 reviewed:Quake/vr/iw/gl_screen_seattiles.c|scr_menusaved 1

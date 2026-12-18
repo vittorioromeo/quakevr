@@ -516,9 +516,17 @@ extern "C" int VR_MapModelsLoad()
     ++retention.boxLoads;
     return retention.models.boxes.empty() ? 0 : 1;
 }
-extern "C" void VR_ResetGameCaches()
+
+extern "C" void VR_OnModelSlotsEmptied()
 {
     qvr::weapons::resetCaches();
+    qvr::mem::resetAll(qvr::mem::ResetEvent::ModelSlots);
+    qvr::mem::on(qvr::mem::ModelSlots);
+}
+
+extern "C" void VR_ResetGameCaches()
+{
+    VR_OnModelSlotsEmptied();
     qvr::mem::on(qvr::mem::GameDirChange);
     Con_DPrintf("VR: game directory changed: model and game file caches emptied\n");
 }

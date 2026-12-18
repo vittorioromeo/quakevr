@@ -152,10 +152,13 @@ state instead:
      too ("readouts"): valid until the same function's next call, which is how the menu uses it (drawn at once). Text a
      cached structure points into lives as long as that structure, in the same owner (`vr_menu.cpp`'s `PageTexts`).
 2. **Cache** (results kept for a key): `mem::Cache` with the events that make it stale: `mem::MapChange` (anything
-   keyed by a pointer into the hunk: textures, edicts, the world), `mem::GameDirChange` (models' slots, game files),
+   keyed by a pointer into the hunk: textures, edicts, the world), `mem::ModelSlots` (anything that keeps a
+   `qmodel_t*` across maps: a map change or a game switch may give its slot to another model;
+   `Quake/vr/iw/gl_model_slots.c`; an `AssetCache` always has it), `mem::GameDirChange` (game files),
    `mem::ModelReload` (`vr_model_reload`, `vr_hand_reload`), or `mem::Never` (only counted; its owner empties it). A key
    that can change otherwise (a setting) is part of the key and checked on use. `VR_OnGameDirChanged`'s explicit list
-   stays; `mem::on(event)` is called from `VR_OnClearMemory`, `VR_OnGameDirChanged` and the two reload commands.
+   stays; `mem::on(event)` is called from `VR_OnClearMemory`, `VR_OnModelSlotsEmptied`, `VR_OnGameDirChanged`
+   and the two reload commands.
 3. **Reset** (what a system keeps about the world it was made in, forgotten by its own function: a map keyed by entity
    number, by model, a hold, a time on the client's clock): `mem::Reset` next to the state, for its event and in its
    phase (archive/REVIEW_NEXT_2026-11-18.md, finding 20). `mem::ResetEvent::ServerWorld` runs at the server's world reset

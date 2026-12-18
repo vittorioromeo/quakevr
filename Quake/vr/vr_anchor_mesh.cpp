@@ -304,7 +304,7 @@ struct AnchorCache
         return mem::list(meshes);
     }
 };
-mem::Cache<AnchorCache> anchorCache{"anchors", mem::GameDirChange | mem::ModelReload};
+mem::Cache<AnchorCache> anchorCache{"anchors", mem::GameDirChange | mem::ModelSlots | mem::ModelReload};
 
 // The model's mesh (read the first time; nullptr: no Quake model file, or not this model's vertices).
 [[nodiscard]] Mesh* meshFor(const qmodel_t* model, const aliashdr_t* hdr)

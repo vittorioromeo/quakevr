@@ -839,6 +839,20 @@ void TexMgr_FreeTexturesForOwner (qmodel_t *owner)
 	}
 }
 
+// QVR BEGIN (modknown): those of every owner `match` accepts, in one walk (a map change letting hundreds of models go)
+void TexMgr_FreeTexturesForOwners (qboolean (*match) (const qmodel_t *owner))
+{
+	gltexture_t *glt, *next;
+
+	for (glt = active_gltextures; glt; glt = next)
+	{
+		next = glt->next;
+		if (glt->owner && match (glt->owner))
+			TexMgr_FreeTexture (glt);
+	}
+}
+// QVR END
+
 /*
 ================
 TexMgr_DeleteTextureObjects

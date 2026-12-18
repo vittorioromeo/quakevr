@@ -46,7 +46,7 @@
 using namespace qvr;
 namespace qvr::animsmooth::detail
 {
-mem::Cache<SmoothCache> smoothCache{"anim smooth", mem::GameDirChange | mem::ModelReload};
+mem::Cache<SmoothCache> smoothCache{"anim smooth", mem::GameDirChange | mem::ModelSlots | mem::ModelReload};
 }
 namespace
 {

@@ -27,7 +27,8 @@ typedef struct model_view_s
     void (*skin) (qmodel_t *, aliashdr_t *, const aliashdr_t *, int, int, byte *, size_t);
     int (*md3Skins) (qmodel_t *, aliashdr_t *, size_t, md3Header_t *, const texture_t *);
     void (*md5Skins) (qmodel_t *, aliashdr_t *, const char *);
-    qboolean (*usesSkin) (const aliashdr_t *, const qmodel_t *);
+    qmodel_t *(*skinOwner) (const aliashdr_t *); // QVR: the model whose textures its skins are (its own, or Mod_SharedSkins'), or NULL
+    void (*releaseOwnersTextures) (qboolean (*match) (const qmodel_t *owner)); // QVR (modknown)
 } model_view_t;
 
 extern const model_view_t gl_model_view;

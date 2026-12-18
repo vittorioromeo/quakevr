@@ -393,22 +393,17 @@ extern "C" void VR_RegisterPackStatus()
 
 // COM_SwitchGame, after Mod_ResetAll and the renderer's reload: the caches that hold models' pointers (their slots are
 // reused for other models), other games' models by name, or files read from the game folders, emptied. (The ones
-// kept per map are emptied at the next map anyway: VR_NewMap's generation, VR_OnClientClearState.)
+// kept per map are emptied at the next map anyway: VR_NewMap's generation, VR_OnClientClearState. Those that hold
+// models' pointers across maps are registered for mem::ModelSlots: VR_ResetGameCaches, next.)
 extern "C" void VR_OnGameDirChanged()
 {
-    qvr::ao::onGameDirChanged();
-    qvr::anchor::onGameDirChanged();
     qvr::detail::onGameDirChanged();
     qvr::emissive::onGameDirChanged();
-    qvr::walltorch::onGameDirChanged();
     qvr::ambient::onGameDirChanged();
     qvr::modellight::onGameDirChanged();
     qvr::gfx::onGameDirChanged();
     qvr::bodyblood::clear();
     qvr::wounds::clear();
-    qvr::view::resetCaches(); // the view models (the missing ones too), clip sizes, the jointed hand's check, grasp shapes
-    qvr::sightalign::resetCaches(); // the sight lines (a mod's own guns)
-    qvr::avatar::reset();
     qvr::flashlight::onGameDirChanged();
     qvr::bigfont::onGameDirChanged();
     qvr::gadget::onGameDirChanged();

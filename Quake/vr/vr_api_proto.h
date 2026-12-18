@@ -276,6 +276,8 @@ extern "C"
         void); // SV_SpawnServer, after Host_ClearMemory: none kept, they are loaded now; nonzero if any (the hunk's floor goes over them)
     int VR_MapModelsCheck(void); // Host_ClearMemory, before Mod_ClearAll: nonzero if the kept ones stay (the game's
                                  // search paths and their files the same); 0: forgotten
+    void VR_OnModelSlotsEmptied(void); // Mod_EmptyOldSlots, and a game switch (VR_ResetGameCaches): some models' slots
+                                       // are other models' next: whatever is kept by a model's pointer forgotten
     int VR_MapModelKept(const struct qmodel_s* mod); // Mod_ClearAll: nonzero for a kept one (left loaded, its textures too)
     int VR_SyntheticModel(struct qmodel_s* mod); // Mod_LoadModel: a model made in memory from another ("<model>#rag": a
                                                  // ragdoll's skinned body, vr_ragdoll.cpp); nonzero if made

@@ -59,7 +59,7 @@
 namespace box3d::detail
 {
 mem::Scratch<Box3dScratch> scratch{"box3d"};
-mem::Cache<GunShapeCache>  gunShapes{"box3d gun shapes", mem::GameDirChange | mem::ModelReload};
+mem::Cache<GunShapeCache>  gunShapes{"box3d gun shapes", mem::GameDirChange | mem::ModelSlots | mem::ModelReload};
 } // namespace box3d::detail
 
 namespace qvr::box3d

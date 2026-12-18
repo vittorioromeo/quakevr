@@ -32,6 +32,7 @@
 #include "vr_geomodtex.hpp"
 #include "vr_hands.hpp"
 #include "vr_mdlbuild.hpp"
+#include "vr_mem_reset.hpp"
 #include "vr_particles.hpp"
 #include "vr_physsound_client.hpp"
 #include "vr_profile.hpp"
@@ -674,12 +675,23 @@ void frame()
     }
 }
 
+namespace
+{
+// The models' slots may be another's now: the chunks name theirs by its place in the list, so they go too.
+void forgetModels()
+{
+    clear();
+    state.models.clear();
+    state.modelKeys.clear();
+}
+mem::Reset rubbleModelSlotsReset{"rubble", mem::ResetEvent::ModelSlots, mem::ResetPhase::State, &forgetModels};
+} // namespace
+
 void prepare()
 {
     clear();
     physsound::localPrecache(); // (yardmaps: the landings' recordings)
-    state.models.clear();       // (Mod_ForName finds them again: a new map's textures)
-    state.modelKeys.clear();
+    forgetModels();             // (Mod_ForName finds them again: a new map's textures)
     forgetColours();
     // geomodperf4: each world texture's model made now, behind the loading screen, with carving on: a texture's first
     // crater made it on the frame its rubble flew (0.3-1 ms each, but 50-620 ms frames seen on vrstart in the soak).

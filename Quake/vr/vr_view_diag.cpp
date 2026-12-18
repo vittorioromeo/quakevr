@@ -187,6 +187,11 @@ void resetCaches()
 
 namespace
 {
+qvr::mem::Reset viewModelSlotsReset{"view", qvr::mem::ResetEvent::ModelSlots, qvr::mem::ResetPhase::State, &resetCaches};
+} // namespace
+
+namespace
+{
 // A model name as the engine knows it: progs/<name>.mdl (a body's .md5mesh is its .mdl's enhanced replacement).
 [[nodiscard]] za::String modelPath(const char* arg)
 {
@@ -1427,7 +1432,7 @@ struct HandPartsCache
         return mem::list(made, generation, parts);
     }
 };
-mem::Cache<HandPartsCache> handPartsCache{"view hand parts", mem::GameDirChange | mem::ModelReload};
+mem::Cache<HandPartsCache> handPartsCache{"view hand parts", mem::GameDirChange | mem::ModelSlots | mem::ModelReload};
 
 } // namespace
 

@@ -1,0 +1,166 @@
+// QVR (modknown): the known models' slots given back at a map change, so that a long session never fills them.
+// Included by gl_model.c (one translation unit: the same statics). Not compiled on its own (Quake/vr/iw/README.md).
+//
+// Every map brings names of its own: its file, its brush models, a rubble model for each of its wall textures
+// (vr/vr_rubble.cpp), its monsters' limb and armour models. A name kept its slot for the whole session, so seven Arcane
+// Dimensions maps in a row filled the 4096 ("mod_numknown == MAX_MOD_KNOWN"). Now a map change that finds more than
+// MOD_SLOTS_KEEP of them in use empties those no recent map asked for. Below it nothing changes: a map played again
+// finds its models loaded.
+
+#define MOD_SLOTS_KEEP (MAX_MOD_KNOWN / 2) // at most these survive a map change: the next map has as many for itself
+
+static struct
+{
+	int		keep;				// vr_model_slots keep <n>: a test's (0: MOD_SLOTS_KEEP)
+	int		mapnum;				// the map changes so far (qmodel_t::lastmap)
+	int		peak;				// the most slots ever in use
+	int		changes, emptied;	// the map changes that emptied some, and how many in all
+	double	lastms;				// the last one's time
+} mod_slots; // seat-shared: the models are every seat's
+
+static int Mod_SlotsKeep (void)
+{
+	return mod_slots.keep > 0 ? mod_slots.keep : MOD_SLOTS_KEEP;
+}
+
+int Mod_KnownUsed (void)
+{
+	int i, used = 0;
+
+	for (i = 0; i < mod_numknown; i++)
+		used += mod_known[i].name[0] != 0;
+	return used;
+}
+
+static qboolean Mod_SlotDropped (const qmodel_t *mod)
+{
+	return mod->dropped;
+}
+
+/*
+===================
+Mod_DropOldModels -- the models to go marked (qmodel_t::dropped), until `keep` at most are left; how many are marked
+===================
+*/
+static int Mod_DropOldModels (int keep)
+{
+	const model_view_t	*view = Mod_View ();
+	int					i, oldest, used = Mod_KnownUsed (), before = used;
+	qmodel_t			*mod, *owner;
+	const aliashdr_t	*hdr;
+
+	for (i = 0, mod = mod_known; i < mod_numknown; i++, mod++)
+		mod->dropped = false;
+	if (used <= keep)
+		return 0;
+
+	// The brush models and sprites first: their data goes with the map anyway (Mod_ClearAll), so emptying them costs
+	// the next map nothing. (The item boxes stay loaded: VR_MapModelKept.)
+	for (i = 0, mod = mod_known; i < mod_numknown; i++, mod++)
+	{
+		if (mod->name[0] && mod->type != mod_alias && !VR_MapModelKept (mod))
+		{
+			mod->dropped = true;
+			used--;
+		}
+	}
+
+	// Then the alias models, those asked for the longest ago first, all of one map's at once.
+	while (used > keep)
+	{
+		oldest = INT_MAX;
+		for (i = 0, mod = mod_known; i < mod_numknown; i++, mod++)
+			if (mod->name[0] && mod->type == mod_alias && !mod->dropped)
+				oldest = q_min (oldest, mod->lastmap);
+		if (oldest == INT_MAX)
+			break;
+		for (i = 0, mod = mod_known; i < mod_numknown; i++, mod++)
+		{
+			if (mod->name[0] && mod->type == mod_alias && !mod->dropped && mod->lastmap == oldest)
+			{
+				mod->dropped = true;
+				used--;
+			}
+		}
+	}
+
+	// A model whose skins a kept one draws with stays (Mod_SharedSkins: the textures are freed with their owner).
+	for (i = 0, mod = mod_known; view && i < mod_numknown; i++, mod++)
+	{
+		if (!mod->name[0] || mod->dropped || mod->type != mod_alias || mod->needload)
+			continue;
+		hdr = (const aliashdr_t *) Cache_Check (&mod->cache);
+		owner = hdr ? view->skinOwner (hdr) : NULL;
+		if (owner && owner->dropped)
+		{
+			owner->dropped = false;
+			used++;
+		}
+	}
+	return before - used;
+}
+
+/*
+===================
+Mod_EmptyOldSlots -- Mod_ClearAll's end: the old maps' models let go, their slots for the next new names
+
+VR_OnClearMemory has run: the server's and the clients' worlds are forgotten and the pool's jobs that read models
+joined. What still holds a model by its pointer across maps forgets it in VR_OnModelSlotsEmptied, as at a game switch.
+===================
+*/
+static void Mod_EmptyOldSlots (void)
+{
+	const model_view_t	*view = Mod_View ();
+	const double		t0 = Sys_DoubleTime ();
+	int					i, dropped, last = 0;
+	qmodel_t			*mod;
+
+	mod_slots.peak = q_max (mod_slots.peak, Mod_KnownUsed ());
+	mod_slots.mapnum++;
+	dropped = Mod_DropOldModels (Mod_SlotsKeep ());
+	if (!dropped)
+		return;
+
+	if (view)
+		view->releaseOwnersTextures (Mod_SlotDropped);
+	for (i = 0, mod = mod_known; i < mod_numknown; i++, mod++)
+	{
+		if (mod->dropped)
+		{
+			if (mod->type == mod_alias)
+			{
+				if (view)
+					view->releaseBuffer (mod);
+				if (Cache_Check (&mod->cache))
+					Cache_Free (&mod->cache, false); // (its textures: above)
+			}
+			VR_ModelSourcesForget (mod);
+			memset (mod, 0, sizeof (*mod));
+			mod->needload = true; // (an empty slot, as Mod_ResetAll's)
+		}
+		else if (mod->name[0])
+			last = i + 1;
+	}
+	mod_numknown = last;
+	VR_OnModelSlotsEmptied ();
+
+	mod_slots.changes++;
+	mod_slots.emptied += dropped;
+	mod_slots.lastms = (Sys_DoubleTime () - t0) * 1000.0;
+	Con_DPrintf ("model slots: %i emptied (%.1f ms), %i left\n", dropped, mod_slots.lastms, Mod_KnownUsed ());
+}
+
+/*
+===================
+Mod_Slots_f -- vr_model_slots: the slots in use; "keep <n>": at most n survive a map change (a test's; 0: the default)
+===================
+*/
+static void Mod_Slots_f (void)
+{
+	if (Cmd_Argc () > 2 && !strcmp (Cmd_Argv (1), "keep"))
+		mod_slots.keep = Q_atoi (Cmd_Argv (2));
+	mod_slots.peak = q_max (mod_slots.peak, Mod_KnownUsed ());
+	Con_Printf ("model slots: %i in use, peak %i of %i; %i emptied by %i map changes (the last %.1f ms; over %i)\n",
+		Mod_KnownUsed (), mod_slots.peak, MAX_MOD_KNOWN, mod_slots.emptied, mod_slots.changes,
+		mod_slots.lastms, Mod_SlotsKeep ());
+}
