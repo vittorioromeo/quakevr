@@ -207,6 +207,7 @@
         header("Where They Lie"),
         row(opt::vr_crates),
         row(opt::vr_dynamite_world),
+        row(opt::vr_dynamite_chance),
         header("Breaking"),
         row(opt::vr_crate_health),
         row(opt::vr_prop_break_speed),

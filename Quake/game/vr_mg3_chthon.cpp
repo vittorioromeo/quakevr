@@ -13,6 +13,7 @@
 #include "gview/vr_mg3_chthon.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -1701,7 +1702,8 @@ void MG3_Chthon_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ign
 	int head;
 	glm::vec3 org;
 	// entity head = findradius(inflictor.origin, damage + 40);
-	head = bi::findradius (E (inflictor)->origin, damage + 40.0f).ofs ();
+	RadiusList victims (E (inflictor)->origin, damage + 40.0f); // (listed first: a victim's own blast links .chain anew)
+	head = victims.next ();
 	// while(head)
 	for (;;)
 	{
@@ -1741,7 +1743,7 @@ void MG3_Chthon_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ign
 			}
 			// head = head.chain;
 		}
-		head = E (head)->chain.ofs ();
+		head = victims.next ();
 	}
 	// }
 	// };
