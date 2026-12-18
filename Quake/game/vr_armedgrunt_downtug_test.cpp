@@ -12,6 +12,8 @@
 #include "game_fields.h"
 #include "game_ent.h"
 
+#include <stdio.h>
+
 #ifdef QVR_TESTS
 
 namespace
@@ -25,6 +27,30 @@ namespace fld
 namespace qb
 {
 } // namespace qb
+// The press's hand is a player's, as the grab table's (vr_armedgrunt_grab_test.cpp, fr_grab): it doesn't ride a weapon
+// that flies up with its holder (3 to 5 m/s, the test's hand a frame or two behind: "too fast" by what it saw too) but
+// stays where it is until it slows, goes to it, and closes once it has arrived.
+constexpr float kHandMost = 2.0f; // m/s: what a careful hand goes along with
+constexpr float kArrived = 1.0f; // m/s: a hand no faster than that against you has arrived
+constexpr int kRest = 2; // frames it has, at the press
+constexpr float kSettle = 4.0f; // frames it has on the weapon again after it stayed
+constexpr float kMostFollow = 2.5f; // s following one weapon
+constexpr float kSteady = 1.0f; // m/s: its speed's change in a frame, at most, for a hand to go along with it
+constexpr int kLeastRode = 15; // frames of weapons gone along with (over kHandMost) as their holders got up, in a whole test
+struct Hand
+{
+	glm::vec3 at; // the weapon's point from its holder, the frame before
+	glm::vec3 seen; // ... in the world, as drawn
+	glm::vec3 goes; // how it went then (units a second)
+	glm::vec3 hand; // your hand from you, the frame before
+	int rest; // frames it has been slow
+	bool stayed; // it stayed where it was, the frame before
+	float since; // when it went after this weapon
+	int rode, fast; // as their holders got up: frames of a hand going with the weapon as drawn, those too fast to grab
+	float worst; // ... the fastest (m/s)
+	char msg[200];
+};
+Hand hd;
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -494,6 +520,20 @@ void VR_AGDT_Down ()
 		G->vr_agdt_lost = 0.0f;
 		// vr_agdt_wonsum = 0;
 		G->vr_agdt_wonsum = 0.0f;
+		if (qbi::cvar_hget (G->cvarh_scratch1) <= 0.0f && qbi::cvar_hget (G->cvarh_scratch2) <= 0.0f)
+		{
+			snprintf (hd.msg,
+			          sizeof hd.msg,
+			          "downtug: a hand going with the weapon it sees as its holder gets up: %d frames (%d or more), %d too "
+			          "fast to take hold (none), the fastest %.2f m/s against it:",
+			          hd.rode,
+			          kLeastRode,
+			          hd.fast,
+			          hd.worst);
+			qc::VR_AGT_Check (Str (PR_SetEngineString (hd.msg)), float (hd.rode >= kLeastRode && hd.fast == 0));
+		}
+		hd.rode = hd.fast = 0;
+		hd.worst = 0.0f;
 		// cvar_set("vr_agrunt_tug_downed_scale", ftos(vr_agdt_keep_scale));
 		bi::cvar_set (qstr::vr_agrunt_tug_downed_scale, Str (QI (bi::ftos (G->vr_agdt_keep_scale).bits ())));
 		// cvar_set("vr_agrunt_test", "0");
@@ -745,19 +785,54 @@ void VR_AGDT_Down ()
 			// return;
 			return;
 		}
-		// localcmd(sprintf("vr_mock_hand_to main agweaponpalm %g 0 either\n", VR_AGDT_Point(vr_agdt_try)));
-		bi::localcmd (bi::sprintf (qstr::vr_mock_hand_to_main_agweaponpalm, qc::VR_AGDT_Point (G->vr_agdt_try)));
-		// vr_agdt_track = vr_agdt_track + 1;
-		G->vr_agdt_track = G->vr_agdt_track + 1.0f;
 		// VR_AG_WeaponLine(g.vr_ag_prop);
 		qc::VR_AG_WeaponLine (E (g_)->vr_ag_prop);
+		const glm::vec3 world = G->vr_ag_wa + (G->vr_ag_wb - G->vr_ag_wa) * qc::VR_AGDT_Point (G->vr_agdt_try);
+		const glm::vec3 held = world - E (g_)->origin, hand = E (p)->handpos - E (p)->origin;
+		const float most = kHandMost * qc::VRMetersToUnits () * G->frametime;
+		const bool followed = G->vr_agdt_track > 0.0f; // (the frame before is this try's)
+		const bool flies = followed && qbi::vlen (held - hd.at) > most;
+		hd.rest = followed && qbi::vlen (hand - hd.hand) <= most * (kArrived / kHandMost) ? hd.rest + 1 : 0;
+		hd.since = followed ? hd.since : G->time;
+		if (followed && G->vr_agdt_ph == 1.0f)
+		{
+			// (A hand a frame behind it, and only while it goes on as it went: no hand follows one frame's jump.)
+			// (Where it is drawn now, a hand's width along it: VR_AG_WeaponLine's is still the frame before's here.)
+			const bool drawn = qc::VR_AG_DrawnFrame (E (g_)->vr_ag_prop) != 0.0f;
+			const glm::vec3 seen = G->vr_ag_df_o + G->vr_ag_df_fw * 4.0f;
+			const glm::vec3 goes = (seen - hd.seen) * (1.0f / G->frametime);
+			if (drawn && G->vr_agdt_track > 2.0f && qbi::vlen (goes - hd.goes) < kSteady * qc::VRMetersToUnits () &&
+			    qbi::vlen (goes) > kHandMost * qc::VRMetersToUnits ())
+			{
+				const float speed = qc::VR_AG_GrabSpeed (E (g_)->vr_ag_prop, Ent (p), seen, hd.goes - E (p)->velocity);
+				hd.rode++;
+				hd.fast += speed > qbi::cvar_hget (G->cvarh_vr_agrunt_grab_speed) ? 1 : 0;
+				hd.worst = qbi::max_ (hd.worst, speed);
+			}
+			hd.goes = goes;
+			hd.seen = seen;
+		}
+		if (followed && hd.stayed && !flies)
+		{
+			G->vr_agdt_track = qbi::min_ (G->vr_agdt_track, 12.0f - kSettle); // (it goes to the weapon again)
+		}
+		hd.at = held;
+		hd.hand = hand;
+		hd.stayed = flies;
+		if (!flies)
+		{
+			// localcmd(sprintf("vr_mock_hand_to main agweaponpalm %g 0 either\n", VR_AGDT_Point(vr_agdt_try)));
+			bi::localcmd (bi::sprintf (qstr::vr_mock_hand_to_main_agweaponpalm, qc::VR_AGDT_Point (G->vr_agdt_try)));
+		}
+		// vr_agdt_track = vr_agdt_track + 1;
+		G->vr_agdt_track = G->vr_agdt_track + 1.0f;
 		// float near = VR_AG_SegDist(p.handpos, p.handpos, vr_ag_wa, vr_ag_wb) <= 5;
-		near_ = qc::VR_AG_SegDist (E (p)->handpos, E (p)->handpos, G->vr_ag_wa, G->vr_ag_wb) <= 5.0f;
+		near_ = qc::VR_AG_SegDist (E (p)->handpos, E (p)->handpos, G->vr_ag_wa, G->vr_ag_wb) <= 5.0f && hd.rest >= kRest;
 		// if(vr_agdt_track < 12 || (!near && vr_agdt_track < 90))
 		t0 = G->vr_agdt_track < 12.0f;
 		if (!QI (t0))
 		{
-			t1 = (!near_) && (G->vr_agdt_track < 90.0f);
+			t1 = (!near_) && (G->time - hd.since < kMostFollow);
 		}
 		if (t0 || t1)
 		{

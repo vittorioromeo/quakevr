@@ -688,6 +688,13 @@ bool drawnWeapon(int prop, glm::vec3& at, glm::vec3& fw, glm::vec3& up)
     return false;
 }
 
+bool drawnWeaponVel(int prop, const glm::vec3& point, glm::vec3& vel)
+{
+    if (const auto* h = clientview::viewSink.get(); h && h->hitreactDrawnWeaponVel)
+        return h->hitreactDrawnWeaponVel(prop, point, vel);
+    return false;
+}
+
 bool drawnWeaponTurn(int prop, glm::vec3& turn, glm::vec3& off)
 {
     if (const auto* h = clientview::viewSink.get(); h && h->hitreactDrawnWeaponTurn)

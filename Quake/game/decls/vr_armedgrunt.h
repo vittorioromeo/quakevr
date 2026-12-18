@@ -85,6 +85,7 @@ void VR_AG_Disarm (game::Ent, glm::vec3, float, game::Str);
 void VR_AG_Yank (game::Ent, game::Ent, float);
 float VR_AG_GripNow (game::Ent, game::Ent, float);
 void VR_AG_HandGrab (game::Ent, game::Ent, float);
+float VR_AG_GrabSpeed (game::Ent p, game::Ent pl, glm::vec3 at, glm::vec3 hv); // (native: no QuakeC name)
 void VR_AG_PropHandTouch ();
 void VR_AG_RagWeaponGrab (game::Ent, game::Ent, float);
 float VR_AG_DualPenalty (game::Ent);

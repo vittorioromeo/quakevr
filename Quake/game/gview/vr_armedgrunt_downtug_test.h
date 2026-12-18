@@ -43,7 +43,9 @@ struct qgv_vr_armedgrunt_downtug_test
 	float cvarh_vr_agrunt_debug; // 1598
 	int _1599[18];
 	float cvarh_vr_agrunt_fall_keep_impact; // 1617
-	int _1618[122];
+	int _1618[7];
+	float cvarh_vr_agrunt_grab_speed; // 1625
+	int _1626[114];
 	float cvarh_vr_agrunt_shotdisarm_block; // 1740
 	float cvarh_vr_agrunt_shotdisarm_chance; // 1741
 	float cvarh_vr_agrunt_shotdisarm_chance_scale; // 1742
@@ -57,12 +59,16 @@ struct qgv_vr_armedgrunt_downtug_test
 	float cvarh_vr_foegrab_lift_up; // 2625
 	int _2626[234];
 	float cvarh_vr_kdtrig_tackle_weight; // 2860
-	int _2861[34543];
+	int _2861[1752];
+	glm::vec3 vr_ag_df_o; // 4613
+	int _4616[32788];
 	game::Str vr_ag_tug_why; // 37404
 	int _37405[5];
 	glm::vec3 vr_ag_wa; // 37410
 	glm::vec3 vr_ag_wb; // 37413
-	int _37416[156];
+	int _37416[84];
+	glm::vec3 vr_ag_df_fw; // 37500
+	int _37503[69];
 	float vr_ags_absorbed; // 37572
 	int _37573[1820];
 	float vr_agt_step; // 39393
