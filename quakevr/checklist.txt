@@ -89,6 +89,10 @@ Flat-screen or VR: Stand beside the two explosive boxes and blow up the near one
 Flat-screen or VR: Shoot crates with the shotguns, nailguns and lightning gun. Each shot slides the crate a little along the shot, less for a large one, and turns it when you hit it near a corner; none should fly off and a stack should not fall from one nail. {tags:flatscreen,vr,physics,weapons} {test:vrragtriggers}
 Flat-screen or VR: Start E1M1. There should be no dynamite on the first ramp. Then change Dynamite Amount (Advanced Settings, Carrying and Throwing, Crates) and restart the map: 0 gives none in or by the crates, 4x plenty. {tags:flatscreen,vr,physics} {test:e1m1}
 Flat-screen: Stand in front of the sword grunt with the sword just held, then after a few swings. Every blow lands; only holding the right mouse button parries. {tags:flatscreen,weapons,enemies} {test:flat_parry}
+VR: the stick crouch ends when you die: you respawn (or load after dying) standing, a level change keeps it, and a new game starts standing {tags:vr,multiplayer} {test:crouch_toggle_standing}
+Flat-screen or VR: online, your flashlight goes out at a level change as in single player, and stays where you wear it {tags:multiplayer,vr,flatscreen} {test:mp_levelkeeps}
+Flat-screen or VR: blast the floors between two pools one over the other: both fall to the lowest room, whichever floor goes first {tags:weapons,flatscreen,vr} {test:map}
+Flat-screen: the Recording page no longer lists the headset's window lines {tags:flatscreen,recording} {test:VR}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
