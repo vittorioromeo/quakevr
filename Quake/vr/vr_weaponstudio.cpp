@@ -192,13 +192,15 @@ const char* const onOffNames[]       = {"off", "on", nullptr};
         return Kind::Angle;
     if (hasWord(name, "mode") || hasWord(name, "owncol") || endsWith(name, "_type") || endsWith(name, "_style") ||
         endsWith(name, "_manual") || hasWord(name, "hide") || hasWord(name, "aim2h") || endsWith(name, "_still") ||
-        !ZA_STRCMP(name, "embed") || !ZA_STRCMP(name, "fx_flash") || !ZA_STRCMP(name, "fx_tracers"))
+        !ZA_STRCMP(name, "embed") || !ZA_STRCMP(name, "fx_flash") || !ZA_STRCMP(name, "fx_tracers") ||
+        !ZA_STRCMP(name, "wpntxt_fuel"))
         return Kind::Choice;
     if (hasWord(name, "curl") || endsWith(name, "_open") || endsWith(name, "_across") || endsWith(name, "overlap") ||
         endsWith(name, "_sticky") || endsWith(name, "_chance") || !ZA_STRCMP(name, "w_com") ||
         !ZA_STRCMP(name, "w_spinalign") || !ZA_STRCMP(name, "wpntxt_tx") || !ZA_STRCMP(name, "wpntxt_ty"))
         return Kind::Share;
-    if (!ZA_STRCMP(name, "scale") || endsWith(name, "_size") || !ZA_STRCMP(name, "wpntxt_font"))
+    if (!ZA_STRCMP(name, "scale") || endsWith(name, "_size") || !ZA_STRCMP(name, "wpntxt_font") ||
+        !ZA_STRCMP(name, "wpnbez_scale"))
         return Kind::Scale;
     if (endsWith(name, "_time"))
         return Kind::Seconds;
