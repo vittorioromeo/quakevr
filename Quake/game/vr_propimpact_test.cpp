@@ -801,6 +801,39 @@ float VR_PropImp_ThrowMult (float r)
 	return ternary;
 }
 
+namespace
+{
+// The spot `dist` ahead of the player at his feet, or over it where the ground is higher (craterfloor: test 1's boxes blow a
+// crater under him; 24 under his middle was then inside the floor round it, and a thing put in the rock falls out of the
+// world: Box3D's level is its faces, hollow behind them). `back`: that far towards him is clear too, a crate's height (what
+// is thrown at it starts there). v_forward made by the caller.
+[[nodiscard]] glm::vec3 groundAhead (Ent player, float dist, float back)
+{
+	QCPP_VM ();
+	const glm::vec3 at = (E (player)->origin + (G->v_forward * dist)) + glm::vec3 (0.0f, 0.0f, -24.0f);
+	for (float lift = 0.0f; lift <= 192.0f; lift += 1.0f)
+	{
+		const glm::vec3 p = at + glm::vec3 (0.0f, 0.0f, lift);
+		bool clear = true;
+		for (float up = 1.0f; up <= 33.0f && clear; up += 16.0f)
+		{
+			const glm::vec3 a = p + glm::vec3 (0.0f, 0.0f, up);
+			clear = bi::pointcontents (a) != G->CONTENT_SOLID_;
+			if (clear && back > 0.0f)
+			{
+				bi::traceline (a, a - (G->v_forward * back), G->TRUE_, player);
+				clear = G->trace_fraction == 1.0f;
+			}
+		}
+		if (clear)
+		{
+			return p;
+		}
+	}
+	return at;
+}
+} // namespace
+
 // vr_propimpact_test.qc:234
 void VR_PropImp_Run ()
 {
@@ -817,7 +850,7 @@ void VR_PropImp_Run ()
 	// makevectors('0 1 0' * self.v_viewangle_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (G->self)->v_viewangle.y);
 	// vector at = self.origin + v_forward * 96 + '0 0 -24';
-	at = (E (G->self)->origin + (G->v_forward * 96.0f)) + glm::vec3 (0.0f, 0.0f, -24.0f);
+	at = groundAhead (G->self, 96.0f, 0.0f);
 	// for(float k = 0; k < 4; k++)
 	k = 0.0f;
 	for (;;)
@@ -1171,7 +1204,7 @@ void VR_PropImp_LightStep (Ent self)
 	// makevectors('0 1 0' * self.v_viewangle_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * self->v_viewangle.y);
 	// vector at = self.origin + v_forward * 112 + '0 0 -24';
-	at = (self->origin + (G->v_forward * 112.0f)) + glm::vec3 (0.0f, 0.0f, -24.0f);
+	at = groundAhead (self, 112.0f, 80.0f);
 	// if(vr_propimp_lt_thing != world)
 	if (G->vr_propimp_lt_thing != G->world)
 	{
@@ -1302,7 +1335,7 @@ void VR_PropImp_BlastStep ()
 	// makevectors('0 1 0' * self.v_viewangle_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (G->self)->v_viewangle.y);
 	// vector at = self.origin + v_forward * 128 + '0 0 -24';
-	at = (E (G->self)->origin + (G->v_forward * 128.0f)) + glm::vec3 (0.0f, 0.0f, -24.0f);
+	at = groundAhead (G->self, 128.0f, 0.0f);
 	// if(vr_propimp_bl_crate != world)
 	if (G->vr_propimp_bl_crate != G->world)
 	{

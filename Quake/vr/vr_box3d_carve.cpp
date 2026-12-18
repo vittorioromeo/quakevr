@@ -14,16 +14,23 @@
 // shape destroyed and made again (which wakes the bodies touching it). A big map's carve no longer remakes the whole
 // level's mesh (vrstart: ~300k triangles).
 //
+// craterfloor (ROUND28): and the boxes' own sides (sidesOf), one mesh shape a box on the level's body, where the world goes
+// on solid past them: the game's traces stop there (the world's brushes less the boxes), the level's mesh has no face.
+//
 // Debug: vr_debug_box3d prints each carve's chunks made again, their triangles and time.
 #include "vr_box3d_internal.hpp"
+#include "vr_brushes.hpp"
 #include "vr_carveperf.hpp"
 #include "vr_geomod.hpp"
+#include "vr_hull.hpp"
 #include "vr_polyclip.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "Zancle/Base/BitCast.hpp"
+#include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
 namespace box3d::detail
@@ -36,6 +43,182 @@ using qvr::polyclip::meets;
 using qvr::polyclip::Poly;
 using qvr::polyclip::subtractBox;
 using qvr::polyclip::touch;
+
+// A level mesh of these corners (metres; the clipped parts' corners joined with each other's: their edges shared), the
+// last `contextCount` triangles context only.
+[[nodiscard]] b3MeshData* levelMeshOf(za::Vector<b3Vec3>& vertices, za::Vector<za::I32>& indices, int contextCount, double u)
+{
+    b3MeshDef def{};
+    def.vertices             = vertices.data();
+    def.stride               = 0;
+    def.indices              = indices.data();
+    def.materialIndices      = nullptr;
+    def.vertexCount          = static_cast<int>(vertices.size());
+    def.triangleCount        = static_cast<int>(indices.size() / 3);
+    def.weldVertices         = true;
+    def.weldTolerance        = static_cast<float>(0.01 / u);
+    def.useMedianSplit       = false;
+    def.identifyEdges        = true;
+    def.clockWiseWinding     = false;
+    def.contextTriangleCount = contextCount;
+    return b3CreateMesh(&def, nullptr, 0);
+}
+
+// Box `k`'s own sides where the world is solid on both of them (the brushes inside promoted, those beyond as compiled)
+// and beyond is in no other box (one crater opens into the next: no wall), facing into the box, into `out.corners` and
+// `out.mesh`. A side two boxes share (their planes the same): the first one's. Where the side lies on a face of the
+// world the mesh has it already (open on one side). Pure: the map's hull 0 and the boxes (the pool's).
+void sidesOf(const hull_t& hull, const za::Vector<glm::dvec3>& boxes, za::SizeT k, float m2u, World::BoxSides& out)
+{
+    constexpr double  off = 0.05; // (units) how far off the side the leaves are asked
+    const double      u   = m2u;
+    const glm::dvec3 &lo = boxes[2 * k], &hi = boxes[2 * k + 1];
+    out.lo = lo;
+    out.hi = hi;
+    za::Vector<za::SizeT> near;
+    for (za::SizeT j = 0; j < boxes.size() / 2; j++)
+    {
+        const glm::dvec3 &a = boxes[2 * j], &b = boxes[2 * j + 1];
+        if (j != k && a.x < hi.x + 1.0 && b.x > lo.x - 1.0 && a.y < hi.y + 1.0 && b.y > lo.y - 1.0 &&
+            a.z < hi.z + 1.0 && b.z > lo.z - 1.0)
+        {
+            near.pushBack(j);
+        }
+    }
+    const auto emit = [&](const glm::dvec3* p, int n, int axis, double at)
+    {
+        const auto corner = [&](int i)
+        {
+            glm::dvec3 q = p[i];
+            q[axis]      = at;
+            q /= u;
+            return b3Vec3{static_cast<float>(q.x), static_cast<float>(q.y), static_cast<float>(q.z)};
+        };
+        for (int i = 2; i < n; i++)
+        {
+            if (glm::length(glm::cross(p[i - 1] - p[0], p[i] - p[0])) < touch)
+            {
+                continue; // (a sliver)
+            }
+            out.corners.pushBack(corner(0));
+            out.corners.pushBack(corner(i - 1));
+            out.corners.pushBack(corner(i));
+        }
+    };
+    za::Vector<Poly>       parts, next;
+    za::Vector<glm::dvec3> pieces; // (the solid parts beyond the side, one after the other)
+    za::Vector<int>        ends;
+    za::Vector<glm::dvec3> moved;
+    for (int side = 0; side < 6; side++)
+    {
+        const int    axis = side / 2, o1 = (axis + 1) % 3, o2 = (axis + 2) % 3;
+        const bool   high = side & 1;
+        const double at = high ? hi[axis] : lo[axis], outward = high ? 1.0 : -1.0;
+        Poly         rect;
+        rect.n = 4;
+        for (int i = 0; i < 4; i++)
+        {
+            const int   c = high ? 3 - i : i; // (seen from inside the box: counter-clockwise)
+            glm::dvec3& p = rect.p[static_cast<za::SizeT>(i)];
+            p[axis]       = at + outward * off;
+            p[o1]         = c == 1 || c == 2 ? hi[o1] : lo[o1];
+            p[o2]         = c >= 2 ? hi[o2] : lo[o2];
+        }
+        parts.clear();
+        parts.pushBack(rect);
+        for (const za::SizeT j : near)
+        {
+            glm::dvec3 a = boxes[2 * j], b = boxes[2 * j + 1];
+            if (j < k && za::abs((high ? b[axis] : a[axis]) - at) < touch)
+            {
+                (high ? b : a)[axis] += outward; // (the same plane: that box has this part of the side)
+            }
+            next.clear();
+            for (const Poly& part : parts)
+            {
+                if (meets(part, a, b))
+                {
+                    subtractBox(part, a, b, next);
+                }
+                else
+                {
+                    next.pushBack(part);
+                }
+            }
+            parts.swap(next);
+        }
+        for (const Poly& part : parts)
+        {
+            // (a part solid on both sides all over: whole, not in the tree's pieces)
+            bool whole = true;
+            pieces.clear();
+            ends.clear();
+            qvr::hull::hullLeavesOn(hull,
+                                    part.p.data(),
+                                    part.n,
+                                    [&](int contents, const glm::dvec3* p, int n)
+            {
+                if (contents != CONTENTS_SOLID && contents != CONTENTS_SKY)
+                {
+                    whole = false;
+                    return;
+                }
+                for (int i = 0; i < n; i++)
+                {
+                    pieces.pushBack(p[i]);
+                }
+                ends.pushBack(static_cast<int>(pieces.size()));
+            });
+            const auto inside = [&](const glm::dvec3* p, int n, auto&& f)
+            {
+                moved.clear();
+                for (int i = 0; i < n; i++)
+                {
+                    glm::dvec3 q = p[i];
+                    q[axis]      = at - outward * off;
+                    moved.pushBack(q);
+                }
+                qvr::hull::hullLeavesOn(hull, moved.data(), n, f);
+            };
+            if (whole)
+            {
+                inside(part.p.data(), part.n, [&](int contents, const glm::dvec3*, int) {
+                    whole = whole && contents == CONTENTS_SOLID;
+                });
+                if (whole)
+                {
+                    emit(part.p.data(), part.n, axis, at);
+                    continue;
+                }
+            }
+            int begin = 0;
+            for (const int end : ends)
+            {
+                inside(pieces.data() + begin,
+                       end - begin,
+                       [&](int contents, const glm::dvec3* p, int n)
+                {
+                    if (contents == CONTENTS_SOLID)
+                    {
+                        emit(p, n, axis, at);
+                    }
+                });
+                begin = end;
+            }
+        }
+    }
+    if (out.corners.empty())
+    {
+        return;
+    }
+    za::Vector<za::I32> indices;
+    indices.reserve(out.corners.size());
+    for (za::SizeT i = 0; i < out.corners.size(); i++)
+    {
+        indices.pushBack(static_cast<za::I32>(i));
+    }
+    out.mesh = levelMeshOf(out.corners, indices, 0, u);
+}
 } // namespace
 
 // The parts of `base` outside every box (each triangle meeting one clipped to its parts outside all of them), its
@@ -128,20 +311,7 @@ b3MeshData* carvedMeshOf(const b3MeshData* base, const za::Vector<glm::dvec3>& b
     }
     const auto contextCount = static_cast<int>(context.size() / 3);
     own.insert(own.end(), context.begin(), context.end());
-    b3MeshDef def{};
-    def.vertices        = vertices.data();
-    def.stride          = 0;
-    def.indices         = own.data();
-    def.materialIndices = nullptr;
-    def.vertexCount     = static_cast<int>(vertices.size());
-    def.triangleCount   = static_cast<int>(own.size() / 3);
-    def.weldVertices = true; // (the clipped parts' corners joined with each other's and the mesh's: their edges shared)
-    def.weldTolerance        = static_cast<float>(0.01 / u);
-    def.useMedianSplit       = false;
-    def.identifyEdges        = true;
-    def.clockWiseWinding     = false;
-    def.contextTriangleCount = contextCount;
-    return b3CreateMesh(&def, nullptr, 0);
+    return levelMeshOf(vertices, own, contextCount, u);
 }
 
 namespace
@@ -451,7 +621,8 @@ bool isLevelShape(b3ShapeId shape)
     {
         return false;
     }
-    if (world->level.size() == 1) // (whole: the pre-solve's compare, per contact point, as before chunks)
+    if (world->level.size() == 1 &&
+        world->sides.empty()) // (whole: the pre-solve's compare, per contact point, as before chunks)
     {
         return B3_ID_EQUALS(shape, world->level[0].shape);
     }
@@ -610,39 +781,93 @@ void asleepBodies(za::Vector<b3BodyId>& out)
 // quietly (b3DestroyStaticShapeQuiet, a local Box3D change), the new ones pair with every body on them at once, and
 // only the bodies asleep near a new box are woken (their ground may have gone); the rest sleep on, their ground as it
 // was. Otherwise (a box gone: a load, a rollback) every body touching an old shape is woken, as Box3D does.
-void take(za::Vector<World::Remake>&& made)
+void take(World::Carving&& carving)
 {
-    const double           t0        = Sys_DoubleTime();
-    int                    triangles = 0;
-    double                 jobMs = 0.0, longest = 0.0; // (the pool's: all the parts', the slowest part's)
-    za::Vector<b3BodyId>   asleep;
-    za::Vector<glm::dvec3> added;
-    bool                   onlyAdded = !made.empty();
+    za::Vector<World::Remake>& made      = carving.parts;
+    const double               t0        = Sys_DoubleTime();
+    int                        triangles = 0;
+    double                     jobMs = 0.0, longest = 0.0; // (the pool's: all the parts', the slowest part's)
+    za::Vector<b3BodyId>       asleep;
+    za::Vector<glm::dvec3>     added;
+    bool                       onlyAdded = !carving.again && (!made.empty() || !carving.sides.empty());
     for (const World::Remake& r : made)
     {
         onlyAdded = onlyAdded && addedBoxes(world->level[r.part].boxes, r.boxes, added);
     }
+    int        sidesMade = 0;
+    const auto drop      = [&](b3ShapeId& shape)
+    {
+        if (B3_IS_NON_NULL(shape))
+        {
+            if (onlyAdded)
+            {
+                b3DestroyStaticShapeQuiet(shape);
+            }
+            else
+            {
+                b3DestroyShape(shape, false);
+            }
+            shape = b3_nullShapeId;
+        }
+    };
+    const auto dropSides = [&](World::BoxSides& b)
+    {
+        drop(b.shape);
+        if (b.mesh)
+        {
+            b3DestroyMesh(b.mesh); // (after its shape went)
+            b.mesh = nullptr;
+        }
+    };
+    for (const auto& [k, sides] : carving.sides)
+    {
+        if (k >= world->sides.size() && onlyAdded)
+        {
+            added.pushBack(sides.lo);
+            added.pushBack(sides.hi);
+        }
+    }
     if (onlyAdded)
     {
         asleepBodies(asleep);
+    }
+    if (carving.again)
+    {
+        for (World::BoxSides& b : world->sides)
+        {
+            dropSides(b);
+        }
+        world->sides.clear();
+    }
+    for (auto& [k, sides] : carving.sides)
+    {
+        if (k >= world->sides.size())
+        {
+            world->sides.resize(k + 1);
+        }
+        World::BoxSides& b = world->sides[k];
+        // (a box a new one only came near: the same faces, its shape and what rests on it left alone)
+        const bool same = b.mesh && sides.corners.size() == b.corners.size() &&
+                          ZA_MEMCMP(sides.corners.data(), b.corners.data(), b.corners.size() * sizeof(b3Vec3)) == 0;
+        if (same)
+        {
+            b3DestroyMesh(sides.mesh);
+            continue;
+        }
+        dropSides(b);
+        b = ZA_MOVE(sides);
+        if (b.mesh)
+        {
+            b.shape = makeLevelShape(b.mesh, onlyAdded);
+            ++sidesMade;
+        }
     }
     for (World::Remake& r : made)
     {
         jobMs += r.ms;
         longest             = za::max(longest, r.ms);
         World::LevelPart& p = world->level[r.part];
-        if (B3_IS_NON_NULL(p.shape))
-        {
-            if (onlyAdded)
-            {
-                b3DestroyStaticShapeQuiet(p.shape);
-            }
-            else
-            {
-                b3DestroyShape(p.shape, false);
-            }
-            p.shape = b3_nullShapeId;
-        }
+        drop(p.shape);
         const b3MeshData* m = r.boxes.empty() ? p.base : r.mesh; // (null with boxes: all of it carved away)
         if (m)
         {
@@ -677,12 +902,13 @@ void take(za::Vector<World::Remake>&& made)
     {
         Con_Printf(
             "box3d: the carved world: %d boxes, %d of the level's %d parts made again (%d triangles, context "
-            "too): %.2f ms on the pool (the slowest part %.2f), taken %.1f ms after the carve (%d frames)"
+            "too), %d boxes' sides: %.2f ms on the pool (the slowest part %.2f), taken %.1f ms after the carve (%d frames)"
             ", put in their shapes in %.2f ms\n",
             qvr::geomod::boxCount(),
             static_cast<int>(made.size()),
             static_cast<int>(world->level.size()),
             triangles,
+            sidesMade,
             jobMs,
             longest,
             (t0 - world->carveStart) * 1000.0,
@@ -691,6 +917,45 @@ void take(za::Vector<World::Remake>&& made)
     }
 }
 } // namespace
+
+za::U32 moverRevision(const qmodel_t* model)
+{
+    const za::U32 rev = brushes::revision(model);
+    if (rev != 0 || !model || model->name[0] != '*' || qvr::geomod::boxCount() == 0)
+    {
+        return rev;
+    }
+    if (world->carvedMoversVersion != qvr::geomod::version())
+    {
+        world->carvedMoversVersion = qvr::geomod::version();
+        world->carvedMovers.clear();
+    }
+    const auto [it, made] = world->carvedMovers.try_emplace(model, 0u);
+    if (made)
+    {
+        constexpr float still[3] = {0.f, 0.f, 0.f};
+        if (qvr::geomod::carvedModelDrawn(model, still, still, 0, ENTALPHA_DEFAULT))
+        {
+            const za::Vector<glm::dvec3>& boxes = qvr::geomod::boxList();
+            for (za::SizeT b = 0; b + 1 < boxes.size(); b += 2)
+            {
+                const glm::dvec3 &lo = boxes[b], &hi = boxes[b + 1];
+                if (lo.x < model->maxs[0] && hi.x > model->mins[0] && lo.y < model->maxs[1] && hi.y > model->mins[1] &&
+                    lo.z < model->maxs[2] && hi.z > model->mins[2])
+                {
+                    ++it->second;
+                }
+            }
+        }
+    }
+    return it->second;
+}
+
+bool carvedMover(const qmodel_t* model)
+{
+    const auto it = world->carvedMovers.find(model);
+    return it != world->carvedMovers.end() && it->second > 0 && qvr::geomod::boxCount() > 0;
+}
 
 void carveFrame()
 {
@@ -738,12 +1003,36 @@ void carveFrame()
             clip             = clip || !meeting.empty();
         }
     }
+    // The boxes' sides: the new boxes', and those of the boxes near one (it may open into them).
+    za::Vector<za::SizeT> sidesTodo;
+    const za::SizeT       boxCount = boxes.size() / 2, had = world->sides.size();
+    bool                  again = had > boxCount;
+    for (za::SizeT k = 0; k < had && !again; k++)
+    {
+        again = world->sides[k].lo != boxes[2 * k] || world->sides[k].hi != boxes[2 * k + 1];
+    }
+    const za::SizeT firstNew = again ? 0 : had;
+    for (za::SizeT k = 0; k < boxCount; k++)
+    {
+        bool near = k >= firstNew;
+        for (za::SizeT j = firstNew; j < boxCount && !near; j++)
+        {
+            const glm::dvec3 &a = boxes[2 * j], &b = boxes[2 * j + 1];
+            const glm::dvec3 &lo = boxes[2 * k], &hi = boxes[2 * k + 1];
+            near = a.x < hi.x + 1.0 && b.x > lo.x - 1.0 && a.y < hi.y + 1.0 && b.y > lo.y - 1.0 && a.z < hi.z + 1.0 &&
+                   b.z > lo.z - 1.0;
+        }
+        if (near)
+        {
+            sidesTodo.pushBack(k);
+        }
+    }
     world->carveJobVersion = version;
     world->carveStart      = Sys_DoubleTime();
     world->carveFrames     = 0;
-    if (!clip)
+    if (!clip && sidesTodo.empty())
     {
-        take(ZA_MOVE(todo)); // (none to clip: the parts' own meshes again, or nothing changed)
+        take(World::Carving{ZA_MOVE(todo), {}, again}); // (none to clip: the parts' own meshes again, or nothing changed)
         return;
     }
     // Incremental clipping: when a chunk already has a carved mesh and boxes were only added, clip the existing carved
@@ -768,7 +1057,14 @@ void carveFrame()
         }
     }
     world->carveJob = jobs::async(
-        [todo = ZA_MOVE(todo), srcs = ZA_MOVE(srcs), clipBoxes = ZA_MOVE(clipBoxes), m2u = world->m2u]() mutable
+        [todo      = ZA_MOVE(todo),
+         srcs      = ZA_MOVE(srcs),
+         clipBoxes = ZA_MOVE(clipBoxes),
+         sidesTodo = ZA_MOVE(sidesTodo),
+         boxes,
+         again,
+         hull = &world->map->hulls[0], // (the map's: carveSettle before it goes)
+         m2u  = world->m2u]() mutable
     {
         const carveperf::PoolScope poolTime{carveperf::Pool::Box3d};
         jobs::parallelFor(carveSite,
@@ -786,8 +1082,34 @@ void carveFrame()
                 }
             }
         });
-        return ZA_MOVE(todo);
+        World::Carving out{ZA_MOVE(todo), {}, again};
+        out.sides.resize(sidesTodo.size());
+        jobs::parallelFor(carveSite,
+                          sidesTodo.size(),
+                          1,
+                          [&](za::SizeT begin, za::SizeT end)
+        {
+            for (za::SizeT k = begin; k < end; k++)
+            {
+                out.sides[k].first = sidesTodo[k];
+                sidesOf(*hull, boxes, sidesTodo[k], m2u, out.sides[k].second);
+            }
+        });
+        return out;
     });
+    if (world->carveVersion == 0)
+    {
+        world->carveJob.wait(); // (a saved game's craters, as the map starts: their floors there before anything falls)
+        take(world->carveJob.get());
+    }
+}
+
+void carveSettle()
+{
+    if (world && world->carveJob.valid())
+    {
+        world->carveJob.wait();
+    }
 }
 
 void carveRelease()
@@ -798,12 +1120,28 @@ void carveRelease()
     }
     if (world->carveJob.valid())
     {
-        for (World::Remake& r : world->carveJob.get())
+        World::Carving left = world->carveJob.get();
+        for (World::Remake& r : left.parts)
         {
             if (r.mesh)
             {
                 b3DestroyMesh(r.mesh);
             }
+        }
+        for (auto& [k, sides] : left.sides)
+        {
+            if (sides.mesh)
+            {
+                b3DestroyMesh(sides.mesh);
+            }
+        }
+    }
+    for (World::BoxSides& b : world->sides)
+    {
+        if (b.mesh)
+        {
+            b3DestroyMesh(b.mesh);
+            b.mesh = nullptr;
         }
     }
     for (World::LevelPart& p : world->level)
@@ -858,6 +1196,46 @@ namespace
 bool levelLine(const glm::vec3& a, const glm::vec3& b, glm::vec3& hit)
 {
     return lineHit(a, b, hit) >= 0;
+}
+
+bool solidLine(const glm::vec3& a, const glm::vec3& b, glm::vec3& hit, int* num)
+{
+    const glm::vec3 delta = b - a;
+    if (!world || glm::dot(delta, delta) < 1e-6f)
+    {
+        return false;
+    }
+    struct Nearest
+    {
+        float fraction{2.f};
+        int   num{0};
+    } best;
+    b3QueryFilter filter = b3DefaultQueryFilter();
+    filter.maskBits      = gunLevelMask;
+    b3World_CastRay(world->id,
+                    world->toM(a),
+                    world->toM(delta),
+                    filter,
+                    [](b3ShapeId shape, b3Pos, b3Vec3, float fraction, za::U64, int, int, void* context) -> float
+    {
+        Nearest& n = *static_cast<Nearest*>(context);
+        if (fraction < n.fraction)
+        {
+            n = Nearest{fraction, numOf(shape)};
+        }
+        return fraction; // (the closest)
+    },
+                    &best);
+    if (best.fraction > 1.f)
+    {
+        return false;
+    }
+    hit = a + delta * best.fraction;
+    if (num)
+    {
+        *num = best.num;
+    }
+    return true;
 }
 
 int levelPartAt(const glm::vec3& a, const glm::vec3& b)

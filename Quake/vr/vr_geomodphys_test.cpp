@@ -29,10 +29,19 @@
 //                 seamcheck (once it rests): it went from one chunk's floor to the next's, and (the second time) it
 //                 rests where it did with the level whole (the seams collide as the whole mesh does).
 // floorwait and wallwait also check that the carve made again only the level's chunks it met.
+//   deep       -- (e1m1, craterfloor) blasts at one spot of a clear floor, each where the last one's hole ended: deep <n:6>
+//                 <frames apart:1>; deepdrop: the map's crates and pickups dropped in, one after
+//                 the other; deepcheck (once they rest): every one lies in the crater, none under it.
+//   edge       -- (e1m1) a pickup slid along where a crater's box will have its side, then the crater;
+//                 edgecarved: the same slide again beside it.
+//   stress     -- (any map) blasts all over it, up to four at one spot, its static brush models too: stress <n> <seed>
+//   sample     -- (any map, any carve) points in and round the carved boxes, short lines from each along the axes and
+//                 aslant: the game's trace and Box3D's cast end at the same place. sample <points a box> [<a name>]
 
 #include "vr_carve_observations.hpp"
 #include "glm/vec2.hpp"
 #include "q_types.h"
+#include <stdlib.h>
 #include <string.h>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
@@ -45,6 +54,7 @@
 #include "server.h"
 #include "console.h"
 #include "world.h"
+#include "gl_model.h"
 #include "vr_blastcarve.hpp"
 #include "vr_box3d.hpp"
 #include "vr_brushes.hpp"
@@ -52,6 +62,7 @@
 #include "vr_geomod.hpp"
 #include "vr_grass.hpp"
 #include "vr_grasscut.hpp"
+#include "vr_hull.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace_server.hpp"
@@ -65,26 +76,33 @@ namespace
 // The test's own (one local server).
 struct State
 {
-    glm::dvec3 floorAt{0.0};                          // the floor crater's blast point
-    glm::dvec3 wallFace{0.0}, wallDir{1.0, 0.0, 0.0}; // the hole's middle on the near face, into the wall
-    double     wallThick = 0.0;
-    glm::dvec3 grassAt{0.0};                     // the grass crater's blast point
-    int        grassBlasts = 0;                  // grassblast2's craters so far
-    int        grassGone   = 0;                  // grassundo: the blades left out before it
-    int        grassBack   = 0;                  // ... and those shown again so far
-    glm::dvec3 webAt{0.0};                       // the web whose surface went
-    int        webFarAll = 0, webFarShown = 0;   // the webs 200..400 away before
-    glm::dvec3 mossRoot{0.0};                    // the strand whose ceiling went
-    int        mossFarAll = 0, mossFarShown = 0; // the strands 200..400 away before
-    int        prop         = 0;                 // the dropped or thrown pickup's edict
-    int        frames       = 0;                 // a waiting phase's frames so far
-    int        still        = 0;                 // ... the frames the prop has been still
-    int        lightsBefore = 0;
-    glm::dvec3 seamAt{0.0};         // the seam's floor (seam)
-    glm::dvec3 slid[2]{};           // where the slid pickup rested: chunked, whole
-    int        slides  = 0;         // the slides done
-    bool       chunked = false;     // this slide's level in chunks
-    double     lift[2]{}, tip[2]{}; // each slide's most height over the floor, most pitch or roll (degrees)
+    glm::dvec3      floorAt{0.0};                          // the floor crater's blast point
+    glm::dvec3      wallFace{0.0}, wallDir{1.0, 0.0, 0.0}; // the hole's middle on the near face, into the wall
+    double          wallThick = 0.0;
+    glm::dvec3      grassAt{0.0};                     // the grass crater's blast point
+    int             grassBlasts = 0;                  // grassblast2's craters so far
+    int             grassGone   = 0;                  // grassundo: the blades left out before it
+    int             grassBack   = 0;                  // ... and those shown again so far
+    glm::dvec3      webAt{0.0};                       // the web whose surface went
+    int             webFarAll = 0, webFarShown = 0;   // the webs 200..400 away before
+    glm::dvec3      mossRoot{0.0};                    // the strand whose ceiling went
+    int             mossFarAll = 0, mossFarShown = 0; // the strands 200..400 away before
+    int             prop         = 0;                 // the dropped or thrown pickup's edict
+    int             frames       = 0;                 // a waiting phase's frames so far
+    int             still        = 0;                 // ... the frames the prop has been still
+    int             lightsBefore = 0;
+    glm::dvec3      seamAt{0.0};         // the seam's floor (seam)
+    glm::dvec3      slid[2]{};           // where the slid pickup rested: chunked, whole
+    int             slides  = 0;         // the slides done
+    bool            chunked = false;     // this slide's level in chunks
+    double          lift[2]{}, tip[2]{}; // each slide's most height over the floor, most pitch or roll (degrees)
+    glm::dvec3      deepAt{0.0};         // the deep crater's spot on the old floor, and its bottom's height
+    double          deepZ     = 0.0;
+    bool            deepFound = false;
+    glm::dvec3      edgeRest[2]{}; // where the pickup slid along the box's edge rests: before the carve, after
+    double          edgeLift[2]{}; // ... its most height over the floor
+    za::Vector<int> dropped;       // the crates and pickups dropped in it
+    za::SizeT       dropNext = 0;  // ... the next to drop
 };
 State st; // seat-shared: the self-test's (one server)
 
@@ -119,18 +137,25 @@ blastcarve::Outcome blastAt(const glm::dvec3& at, const glm::dvec3& normal, floa
     return o;
 }
 
-// A pickup lying in the map (not the player's), made a loose physics object (vr_physics_loose) next frame: its number.
-[[nodiscard]] int pickup(int skip)
+// The next entity after `after` with a model whose class begins with `kind`: its number (0: none).
+[[nodiscard]] int nextOf(const char* kind, int after)
 {
-    for (int i = svs.maxclients + 1; i < qcvm->num_edicts; ++i)
+    for (int i = glm::max(svs.maxclients, after) + 1; i < qcvm->num_edicts; ++i)
     {
-        edict_t* e = EDICT_NUM(i);
-        if (!e->free && i != skip && e->v.modelindex != 0.f && !strncmp(PR_GetString(e->v.classname), "item_", 5))
+        const edict_t* e = EDICT_NUM(i);
+        if (!e->free && e->v.modelindex != 0.f && !strncmp(PR_GetString(e->v.classname), kind, strlen(kind)))
         {
             return i;
         }
     }
     return 0;
+}
+
+// A pickup lying in the map (not the player's), made a loose physics object (vr_physics_loose) next frame: its number.
+[[nodiscard]] int pickup(int skip)
+{
+    const int first = nextOf("item_", 0);
+    return first > 0 && first == skip ? nextOf("item_", first) : first;
 }
 
 void put(edict_t* e, const glm::dvec3& at, const glm::dvec3& vel)
@@ -241,6 +266,196 @@ bool findWall(edict_t* player)
         }
     }
     return found;
+}
+
+// The boxes' sides against the game's traces (sample): from points in and round the carved boxes, 14 short lines each.
+// `through`: the game stops, Box3D goes on (a prop falls out of the world); `early`: Box3D stops, the game goes on (a
+// wall nobody sees).
+struct Sampled
+{
+    int lines = 0, through = 0, early = 0;
+    int bare = 0, ghost = 0;  // ... the map's own, carved or not: a solid without a drawn face (the sky, a bare brush),
+                              // a face without a solid
+    int side = 0, models = 0; // of `through`: on a carved box's own side, on a brush model
+    int shownThrough = 0, shownEarly = 0;
+};
+
+// How far p is from the nearest carved box's side it lies on (within the side's rectangle); 1e9: from all.
+[[nodiscard]] double offSide(const glm::dvec3& p)
+{
+    double best = 1e9;
+    for (int b = 0; b < geomod::boxCount(); ++b)
+    {
+        glm::vec3 lo{0.f}, hi{0.f};
+        geomod::box(b, lo, hi);
+        bool within = true;
+        for (int k = 0; k < 3; ++k)
+        {
+            within = within && p[k] > lo[k] - 0.1 && p[k] < hi[k] + 0.1;
+        }
+        for (int k = 0; k < 3 && within; ++k)
+        {
+            best = glm::min(best, glm::min(glm::abs(p[k] - lo[k]), glm::abs(p[k] - hi[k])));
+        }
+    }
+    return best;
+}
+
+// Whether the world has no drawn face at p, but the sky's or none: Box3D's level (made of the faces) never had one there.
+[[nodiscard]] bool bareAt(const glm::dvec3& p)
+{
+    const qmodel_t* w = hull::carvedWorldModel();
+    for (int i = 0; w && i < w->nummodelsurfaces; ++i)
+    {
+        const msurface_t& f = w->surfaces[w->firstmodelsurface + i];
+        const glm::dvec3  n{f.plane->normal[0], f.plane->normal[1], f.plane->normal[2]};
+        if ((f.flags & SURF_DRAWSKY) || glm::abs(glm::dot(n, p) - f.plane->dist) > 0.5)
+        {
+            continue;
+        }
+        const auto corner = [&](int k)
+        {
+            const int    e = w->surfedges[f.firstedge + k % f.numedges];
+            const float* v = e > 0 ? w->vertexes[w->edges[e].v[0]].position : w->vertexes[w->edges[-e].v[1]].position;
+            return glm::dvec3{v[0], v[1], v[2]};
+        };
+        bool left = true, right = true; // (of each edge, within half a unit)
+        for (int k = 0; k < f.numedges; ++k)
+        {
+            const glm::dvec3 c = corner(k), along = corner(k + 1) - c;
+            const double     d = glm::dot(glm::cross(n, along), p - c) / glm::max(glm::length(along), 1e-6);
+            left               = left && d > -0.5;
+            right              = right && d < 0.5;
+        }
+        if (left || right)
+        {
+            return false;
+        }
+    }
+    return w != nullptr;
+}
+
+// Whether the map as compiled is open on both sides of p along dir: a drawn face with nothing solid behind it (the map
+// maker's illusionary brushes), which Box3D's level has had as a wall all along.
+[[nodiscard]] bool ghostAt(const glm::dvec3& p, const glm::dvec3& dir)
+{
+    int before = 0, behind = 0;
+    (void)hull::worldSolidAt(p - dir * 0.5, before);
+    (void)hull::worldSolidAt(p + dir * 0.5, behind);
+    return before != CONTENTS_SOLID && behind != CONTENTS_SOLID;
+}
+
+void sampleBox(const glm::dvec3& lo, const glm::dvec3& hi, int points, za::U32& seed, edict_t* pass, Sampled& s)
+{
+    constexpr double reach = 48.0, apart = 2.0; // (a Box3D hull's faces, its corners joined, lie up to 2 off)
+    const auto       next = [&seed]
+    {
+        seed = seed * 1664525u + 1013904223u;
+        return static_cast<double>(seed >> 8) / 16777216.0;
+    };
+    for (int i = 0; i < points; ++i)
+    {
+        glm::dvec3 p{};
+        for (int k = 0; k < 3; ++k)
+        {
+            p[k] = lo[k] - 6.0 + (hi[k] - lo[k] + 12.0) * next();
+        }
+        if (worldtrace::contents(glm::vec3{p}) == CONTENTS_SOLID || worldtrace::contents(glm::vec3{p}) == CONTENTS_SKY)
+        {
+            continue;
+        }
+        for (int d = 0; d < 14; ++d)
+        {
+            glm::dvec3 dir{0.0};
+            if (d < 6)
+            {
+                dir[d / 2] = d & 1 ? 1.0 : -1.0;
+            }
+            else
+            {
+                const int c = d - 6;
+                dir         = glm::dvec3{c & 1 ? 0.61 : -0.57, c & 2 ? 0.53 : -0.59, c & 4 ? 0.58 : -0.56};
+            }
+            const glm::dvec3 q = p + dir * reach;
+            const trace_t    t = line(p, q, pass);
+            if (t.startsolid || t.allsolid)
+            {
+                continue;
+            }
+            const glm::dvec3 end{t.endpos[0], t.endpos[1], t.endpos[2]};
+            if (t.fraction < 1.f && worldtrace::contents(glm::vec3{end + dir * 0.5}) == CONTENTS_SKY)
+            {
+                continue; // (the sky's walls: no faces in Box3D's level)
+            }
+            glm::vec3    hit{0.f};
+            int          who  = 0;
+            const bool   met  = box3d::solidLine(glm::vec3{p}, glm::vec3{q}, hit, &who);
+            const double game = t.fraction < 1.f ? glm::length(end - p) : reach * 2.0;
+            const double box  = met ? glm::length(glm::dvec3{hit} - p) : reach * 2.0;
+            // (the line's end near a surface: one finds it, the other just not)
+            if ((t.fraction >= 1.f && box > reach - 2.0) || (!met && game > reach - 2.0))
+            {
+                continue;
+            }
+            ++s.lines;
+            if (glm::abs(game - box) <= apart)
+            {
+                continue;
+            }
+            // (a line along a face, or through an edge: the next lines 0.3 units beside it must say the same)
+            int same = 0;
+            for (int k = 0; k < 4; ++k)
+            {
+                const glm::dvec3 w = glm::normalize(glm::cross(dir, glm::dvec3{0.31, 0.47, 0.82})) * (k & 1 ? 0.3 : -0.3);
+                const glm::dvec3 o = k & 2 ? glm::cross(dir, w) : w;
+                const trace_t    u = line(p + o, q + o, pass);
+                glm::vec3        h{0.f};
+                const bool       m = box3d::solidLine(glm::vec3{p + o}, glm::vec3{q + o}, h);
+                const double     a = u.fraction < 1.f ? u.fraction * glm::length(q - p) : reach * 2.0;
+                const double     b = m ? glm::length(glm::dvec3{h} - p - o) : reach * 2.0;
+                same += !u.startsolid && glm::abs(a - b) > apart && (a < b) == (game < box) ? 1 : 0;
+            }
+            if (same < 4)
+            {
+                continue;
+            }
+            const bool   through = game < box;
+            const int    num     = through && t.ent ? NUM_FOR_EDICT(t.ent) : 0;
+            const double off     = through ? offSide(end) : 0.0;
+            if (through ? num == 0 && off >= 0.2 && bareAt(end) : who == 0 && ghostAt(glm::dvec3{hit}, glm::normalize(dir)))
+            {
+                ++(through ? s.bare : s.ghost); // (the same before any carve)
+                continue;
+            }
+            ++(through ? s.through : s.early);
+            s.side += through && off < 0.2 ? 1 : 0;
+            s.models += num > 0 ? 1 : 0;
+            int& shown = through ? s.shownThrough : s.shownEarly;
+            if (++shown <= 8)
+            {
+                Con_Printf(
+                    "geomodphys: sample -- %s from (%.1f %.1f %.1f) to (%.1f %.1f %.1f): the game %.1f, box3d %.1f (%s %d %s); "
+                    "the game stops on %s, %.2f from a box's side, normal (%.2f %.2f %.2f)\n",
+                    through ? "THROUGH" : "EARLY",
+                    p.x,
+                    p.y,
+                    p.z,
+                    q.x,
+                    q.y,
+                    q.z,
+                    game,
+                    box,
+                    met ? PR_GetString(EDICT_NUM(who)->v.classname) : "nothing",
+                    who,
+                    met ? PR_GetString(EDICT_NUM(who)->v.model) : "",
+                    t.fraction < 1.f && t.ent ? PR_GetString(t.ent->v.classname) : "nothing",
+                    off,
+                    t.plane.normal[0],
+                    t.plane.normal[1],
+                    t.plane.normal[2]);
+            }
+        }
+    }
 }
 
 // A waiting phase: again next frame (its own verdict then), until `done` or `most` frames.
@@ -432,6 +647,280 @@ QVR_DEBUG_CMD void test_f()
                         "dropped over the crater, it lies in it, under the old floor");
             }
         }
+    }
+    else if (!strcmp(phase, "sample"))
+    {
+        const int points = Cmd_Argc() > 2 ? atoi(Cmd_Argv(2)) : 200;
+        if (Cmd_Argc() > 3)
+        {
+            q_snprintf(name, sizeof(name), "geomodphys_sample_%s", Cmd_Argv(3));
+        }
+        char again[96];
+        q_snprintf(again, sizeof(again), "sample %d %s", points, Cmd_Argc() > 3 ? Cmd_Argv(3) : "");
+        if (waitFor(box3d::levelCarveVersion() == geomod::version(), 200, again))
+        {
+            return;
+        }
+        t.check(geomod::boxCount() > 0 && box3d::levelCarveVersion() == geomod::version(), name, "carved, and Box3D has it");
+        Sampled s;
+        za::U32 seed = 20261218u;
+        for (int b = 0; b < geomod::boxCount(); ++b)
+        {
+            glm::vec3 lo{0.f}, hi{0.f};
+            geomod::box(b, lo, hi);
+            sampleBox(glm::dvec3{lo}, glm::dvec3{hi}, points, seed, player, s);
+        }
+        Con_Printf("geomodphys: sample -- %d boxes, %d lines, %d go through in box3d (%d on a box's side, %d on a brush model), %d stop early in box3d; %d on a bare solid, %d on a ghost face\n",
+                   geomod::boxCount(),
+                   s.lines,
+                   s.through,
+                   s.side,
+                   s.models,
+                   s.early,
+                   s.bare,
+                   s.ghost);
+        t.check(s.lines > 100, name, va("lines that meet something (%d)", s.lines));
+        t.check(s.through == 0, name, va("nothing goes through what stops the game's traces (%d of %d)", s.through, s.lines));
+        t.check(s.early == 0, name, va("nothing stops where the game's traces go on (%d of %d)", s.early, s.lines));
+        st.frames = 0;
+    }
+    else if (!strcmp(phase, "stress"))
+    {
+        const int                    blasts = Cmd_Argc() > 2 ? atoi(Cmd_Argv(2)) : 40;
+        za::U32                      seed   = Cmd_Argc() > 3 ? static_cast<za::U32>(atoi(Cmd_Argv(3))) : 1u;
+        const za::Vector<glm::dvec3> from   = startsOf(player, 0.0);
+        const auto                   next   = [&seed]
+        {
+            seed = seed * 1664525u + 1013904223u;
+            return static_cast<double>(seed >> 8) / 16777216.0;
+        };
+        const auto anyWay = [&next]
+        {
+            const glm::dvec3 d{next() * 2.0 - 1.0, next() * 2.0 - 1.0, next() * 2.0 - 1.0};
+            return glm::length(d) > 0.05 ? glm::normalize(d) : glm::dvec3{0.0, 0.0, -1.0};
+        };
+        int        carved = 0, models = 0;
+        const auto shoot = [&](const glm::dvec3& a, const glm::dvec3& dir, int times)
+        {
+            // (more than once: each where the last one's hole ends, so the crater goes deep)
+            for (int i = 0; i < times; ++i)
+            {
+                const trace_t t = line(a, a + dir * 1024.0, player);
+                if (t.startsolid || t.fraction >= 1.f)
+                {
+                    return;
+                }
+                const glm::dvec3 n{t.plane.normal[0], t.plane.normal[1], t.plane.normal[2]};
+                const glm::dvec3 at{t.endpos[0], t.endpos[1], t.endpos[2]};
+                const int        num = t.ent ? NUM_FOR_EDICT(t.ent) : 0;
+                if (blastAt(at, n, static_cast<float>(100.0 + 140.0 * next())) == blastcarve::Outcome::Queued)
+                {
+                    ++carved;
+                    models += num > 0 && geomod::carvableEntity(num) ? 1 : 0;
+                }
+            }
+        };
+        // (the static brush models first: a func_wall carves as the world does)
+        for (int i = nextOf("func_", 0); i > 0; i = nextOf("func_", i))
+        {
+            const edict_t* e = EDICT_NUM(i);
+            if (geomod::carvableEntity(i) && static_cast<int>(e->v.solid) == SOLID_BSP && models < 12)
+            {
+                const glm::dvec3 lo{e->v.absmin[0], e->v.absmin[1], e->v.absmin[2]};
+                const glm::dvec3 hi{e->v.absmax[0], e->v.absmax[1], e->v.absmax[2]};
+                for (int k = 0; k < 6; ++k)
+                {
+                    const glm::dvec3 dir = anyWay();
+                    const glm::dvec3 mid = lo + (hi - lo) * glm::dvec3{next(), next(), next()};
+                    shoot(mid - dir * (glm::length(hi - lo) * 0.5 + 32.0), dir, 1 + static_cast<int>(next() * 2.0));
+                }
+            }
+        }
+        for (int i = 0; i < blasts && !from.empty(); ++i)
+        {
+            const za::SizeT k = static_cast<za::SizeT>(next() * static_cast<double>(from.size()));
+            shoot(from[k], anyWay(), 1 + static_cast<int>(next() * 4.0));
+        }
+        Con_Printf("geomodphys: stress -- %d blasts carved (%d on brush models), %d boxes\n",
+                   carved,
+                   models,
+                   geomod::boxCount());
+        t.check(carved > 0, name, va("blasts all over the map (%d carved)", carved));
+        st.frames = 0;
+    }
+    else if (!strcmp(phase, "deep"))
+    {
+        // (a blast each `apart` frames, each where the last one's hole ended)
+        const int blasts = Cmd_Argc() > 2 ? atoi(Cmd_Argv(2)) : 6,
+                  apart  = Cmd_Argc() > 3 ? glm::max(atoi(Cmd_Argv(3)), 1) : 1;
+        if (st.frames == 0)
+        {
+            st.deepFound = clearFloor(player, false, st.deepAt);
+            st.deepZ     = st.deepAt.z;
+        }
+        if (st.deepFound && st.frames % apart == 0)
+        {
+            (void)blastAt(glm::dvec3{st.deepAt.x, st.deepAt.y, st.deepZ}, up, 240.f);
+            st.deepZ = line(st.deepAt + up * 8.0, st.deepAt - up * 512.0, player).endpos[2];
+        }
+        char again[64];
+        q_snprintf(again, sizeof(again), "deep %d %d", blasts, apart);
+        if (waitFor(!st.deepFound, (blasts - 1) * apart + 1, again))
+        {
+            return;
+        }
+        Con_Printf("geomodphys: deep crater at (%.0f %.0f %.0f), its bottom %.1f under the floor, %d boxes\n",
+                   st.deepAt.x,
+                   st.deepAt.y,
+                   st.deepAt.z,
+                   st.deepAt.z - st.deepZ,
+                   geomod::boxCount());
+        t.check(st.deepFound && st.deepAt.z - st.deepZ > 24.0, name, va("a deep crater (%.1f)", st.deepAt.z - st.deepZ));
+        st.frames = 0;
+    }
+    else if (!strcmp(phase, "edge") || !strcmp(phase, "edgecarved"))
+    {
+        // (a pickup slid along the line the crater's box has its side on: before the blast, then after it)
+        const int k = !strcmp(phase, "edge") ? 0 : 1;
+        if (k == 1 && st.frames == 0 && box3d::levelCarveVersion() != geomod::version())
+        {
+            Cbuf_InsertText("wait\nvr_geomodphys_test edgecarved\n"); // (Box3D's level not made again yet)
+            return;
+        }
+        if (st.frames == 0)
+        {
+            st.still        = 0;
+            st.edgeLift[k]  = 0.0;
+            st.prop         = pickup(0);
+            const bool flat = k == 1 || clearFloor(player, true, st.floorAt);
+            if (!t.check(flat && st.prop > 0, name, "a flat floor and a pickup to slide"))
+            {
+                t.verdict(name);
+                return;
+            }
+            edict_t* e = EDICT_NUM(st.prop);
+            for (int i = 0; i < 3; ++i)
+            {
+                e->v.angles[i] = e->v.avelocity[i] = 0.f;
+            }
+            Cbuf_InsertText(va("vr_physics_loose %d\n", st.prop));
+            put(e, st.floorAt + glm::dvec3{-92.0, -68.0, 2.0}, glm::dvec3{220.0, 0.0, 0.0});
+        }
+        const edict_t* e = EDICT_NUM(st.prop);
+        st.still = glm::length(glm::vec3{e->v.velocity[0], e->v.velocity[1], e->v.velocity[2]}) > 1.f ? 0 : st.still + 1;
+        if (st.frames > 2)
+        {
+            st.edgeLift[k] = glm::max(st.edgeLift[k], double{e->v.origin[2]} - st.floorAt.z);
+        }
+        if (waitFor(st.still > 20 && st.frames > 30, 600, phase))
+        {
+            return;
+        }
+        st.edgeRest[k] = originOf(e);
+        Con_Printf("geomodphys: %s -- slid to (%.1f %.1f %.1f), at most %.2f over the floor\n",
+                   phase,
+                   st.edgeRest[k].x,
+                   st.edgeRest[k].y,
+                   st.edgeRest[k].z,
+                   st.edgeLift[k]);
+        if (k == 1)
+        {
+            t.check(glm::length(st.edgeRest[1] - st.edgeRest[0]) < 6.0 && glm::abs(st.edgeLift[1] - st.edgeLift[0]) < 0.5,
+                    name,
+                    "no bump where the crater's box ends: it slides as over the whole floor");
+        }
+        else
+        {
+            (void)blastAt(st.floorAt, up, 240.f);
+            glm::vec3 lo{0.f}, hi{0.f};
+            if (t.check(geomod::boxCount() > 0, name, "the crater between the two slides"))
+            {
+                geomod::box(geomod::boxCount() - 1, lo, hi);
+                Con_Printf("geomodphys: edge -- the slide's start (%.0f %.0f), the box (%.0f %.0f) to (%.0f %.0f)\n",
+                           st.floorAt.x - 92.0,
+                           st.floorAt.y - 68.0,
+                           lo.x,
+                           lo.y,
+                           hi.x,
+                           hi.y);
+            }
+        }
+        st.frames = 0;
+    }
+    else if (!strcmp(phase, "deepdrop"))
+    {
+        if (st.frames == 0)
+        {
+            st.dropped.clear();
+            st.dropNext = 0;
+            for (const char* kind : {"vr_crate", "item_"})
+            {
+                for (int i = nextOf(kind, 0); i > 0 && st.dropped.size() < 16; i = nextOf(kind, i))
+                {
+                    if (glm::length(originOf(EDICT_NUM(i)) - st.deepAt) > 160.0)
+                    {
+                        st.dropped.pushBack(i);
+                    }
+                }
+            }
+        }
+        if (st.frames % 12 == 0 && st.dropNext < st.dropped.size()) // (one after the other: room for each)
+        {
+            const int num = st.dropped[st.dropNext++];
+            Cbuf_InsertText(va("vr_physics_loose %d\n", num));
+            put(EDICT_NUM(num), st.deepAt + up * 24.0, glm::dvec3{0.0});
+        }
+        if (waitFor(st.dropNext >= st.dropped.size(), 400, phase))
+        {
+            return;
+        }
+        t.check(st.dropped.size() >= 6, name, va("%d crates and pickups dropped in", static_cast<int>(st.dropped.size())));
+        st.frames = 0;
+        st.still  = 0;
+    }
+    else if (!strcmp(phase, "deepcheck"))
+    {
+        int moving = 0, out = 0, crates = 0;
+        for (const int i : st.dropped)
+        {
+            const edict_t* e = EDICT_NUM(i);
+            if (!e->free)
+            {
+                moving += glm::length(glm::vec3{e->v.velocity[0], e->v.velocity[1], e->v.velocity[2]}) > 4.f ? 1 : 0;
+            }
+        }
+        st.still = moving ? 0 : st.still + 1;
+        if (waitFor(st.still > 30, 900, phase))
+        {
+            return;
+        }
+        for (const int i : st.dropped)
+        {
+            const edict_t* e = EDICT_NUM(i);
+            if (e->free)
+            {
+                continue; // (a pickup touched, a crate broken by the next: not out of the world)
+            }
+            crates += !strncmp(PR_GetString(e->v.classname), "vr_crate", 8) ? 1 : 0;
+            const glm::dvec3 p = originOf(e);
+            if (p.z < st.deepZ - 24.0)
+            {
+                ++out;
+                Con_Printf("geomodphys: deepcheck -- %s %d under the world at (%.1f %.1f %.1f)\n",
+                           PR_GetString(e->v.classname),
+                           i,
+                           p.x,
+                           p.y,
+                           p.z);
+            }
+        }
+        t.check(out == 0,
+                name,
+                va("all %d (%d crates) lie in the crater or on it (%d fell out of the world)",
+                   static_cast<int>(st.dropped.size()),
+                   crates,
+                   out));
+        st.frames = 0;
     }
     else if (!strcmp(phase, "geomodoff"))
     {

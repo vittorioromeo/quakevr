@@ -99,6 +99,9 @@ int hullPlanes(int num, glm::vec4* planes, int maxPlanes, int* hullEnds, int max
 // version (geomod::version) the shape was last made for.
 [[nodiscard]] bool     levelLine(const glm::vec3& a, const glm::vec3& b, glm::vec3& hit);
 [[nodiscard]] unsigned levelCarveVersion();
+// craterfloor: the same against all that stands for the map's solids: the level and the brush bodies (the carved
+// world's pieces, doors, lifts, walls). The first met, its edict in `num` (0: the level); false: none on the way.
+[[nodiscard]] bool solidLine(const glm::vec3& a, const glm::vec3& b, glm::vec3& hit, int* num = nullptr);
 // geomodbox3d: the level's shapes (its chunks, vr_box3d_level_chunk) and how many the last carve made again.
 void levelParts(int& parts, int& remade);
 // The level's part (chunk) a line from `a` to `b` first meets; -1: none.
