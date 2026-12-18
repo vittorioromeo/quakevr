@@ -20,7 +20,9 @@
 #include "server.h"
 #include "gl_model.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
@@ -305,6 +307,46 @@ void splash(const glm::vec3& origin, float damage, float radius)
         }
         srv().pending.pushBack(
             Pending{static_cast<int>(i), static_cast<float>(points), glm::vec3{centre}, glm::vec3{normal}});
+    }
+}
+
+void strike(const glm::vec3& at, const glm::vec3& dir, float damage, const edict_s* ent, float radius)
+{
+    bullet(at, dir, damage, ent);
+    const int sub = subOf(ent);
+    if (!enabled() || damage <= 0.f || sub < 0 || radius <= 0.f || !ensureServer() || srv().world.lamps.empty())
+    {
+        return;
+    }
+    const glm::dvec3 d = glm::dot(dir, dir) > 1e-6f ? glm::normalize(glm::dvec3{dir}) : glm::dvec3{0.0, 0.0, -1.0};
+    const Place      p = sub > 0 ? subPlace(sub) : Place{};
+    if (sub > 0 && !p.found)
+    {
+        return;
+    }
+    // (in the model's own places: its lamps' boxes are)
+    const glm::dmat3 back  = sub > 0 ? glm::transpose(p.turn) : glm::dmat3{1.0};
+    const glm::dvec3 o     = sub > 0 ? back * (glm::dvec3{at} - p.origin) : glm::dvec3{at};
+    const glm::dvec3 dd    = back * d;
+    const double     reach = static_cast<double>(radius);
+    for (za::SizeT i = 0; i < srv().world.lamps.size(); i++)
+    {
+        const Lamp& l = srv().world.lamps[i];
+        if (l.sub != sub || srv().broken[i] || glm::dot(l.normal, dd) > -0.5 ||
+            za::abs(glm::dot(o - l.centre, l.normal)) > 4.0 || glm::length(glm::clamp(o, l.lo, l.hi) - o) > reach ||
+            !markedShootable(srv().world.textures[static_cast<za::SizeT>(l.texture)]) || (sub == 0 && !uncarved(l.centre)))
+        {
+            continue;
+        }
+        const bool queued = za::anyOf(srv().pending.begin(), srv().pending.end(), [&](const Pending& q) {
+            return q.lamp == static_cast<int>(i);
+        });
+        if (!queued) // (the bullet's own lamp: hit once)
+        {
+            const glm::dvec3 c = sub > 0 ? p.turn * l.centre + p.origin : l.centre;
+            const glm::dvec3 n = sub > 0 ? p.turn * l.normal : l.normal;
+            srv().pending.pushBack(Pending{static_cast<int>(i), damage, glm::vec3{c}, glm::vec3{n}});
+        }
     }
 }
 

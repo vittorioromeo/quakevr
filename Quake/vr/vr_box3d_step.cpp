@@ -1458,10 +1458,15 @@ void noteLampHits(const b3ContactEvents& events)
             const glm::vec3 n{static_cast<float>(e.normal.x),
                               static_cast<float>(e.normal.y),
                               static_cast<float>(e.normal.z)};
-            qvr::shootlights::bullet(world->toU(e.point),
+            // (the lamps under the prop's face: half its middle size, the struck face's; shootlights4)
+            const edict_t* prop = EDICT_NUM(a);
+            const float    sx = prop->v.size[0], sy = prop->v.size[1], sz = prop->v.size[2];
+            const float    middle = sx + sy + sz - za::max(sx, za::max(sy, sz)) - za::min(sx, za::min(sy, sz));
+            qvr::shootlights::strike(world->toU(e.point),
                                      side ? -n : n,
                                      e.approachSpeed * static_cast<float>(vr_shootlights_prop.value),
-                                     EDICT_NUM(b));
+                                     EDICT_NUM(b),
+                                     za::clamp(middle * 0.5f, 2.f, 32.f));
         }
     }
 }

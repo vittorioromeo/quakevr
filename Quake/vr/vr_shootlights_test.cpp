@@ -620,8 +620,10 @@ void extraMelee()
     const glm::vec3 at{v.centre + v.normal * 64.0};
     edict_t*        e = qvr::box3d::spawnClass("vr_crate", at, glm::vec3{0.f});
     extra.crate       = e ? NUM_FOR_EDICT(e) : 0;
-
-    extraProp0(); // (thrown the frame it is made, as vr_box3d_watertest.cpp does)
+    extra.tries       = 0;
+    // (shootlights4: thrown once its Box3D body is made -- a frame or two after its spawn. Thrown the frame it was
+    // made, the throw's velocity went to an edict with no body yet; the body made after it took none and fell.)
+    extraProp0();
 }
 
 void extraProp0()
@@ -630,6 +632,11 @@ void extraProp0()
     const func_t fn     = progs::findFunction("VR_Carry_Throw");
     edict_t*     player = progs::placementPlayer(Cmd_LocalSeat());
     edict_t*     box    = extra.crate > 0 ? progs::edictAt(extra.crate) : nullptr;
+    if (box && qvr::box3d::propBodyMass(extra.crate) <= 0.f && ++extra.tries < 30)
+    {
+        nextExtra("x_prop0", 1);
+        return;
+    }
     if (fn && player && box && serverLamp(extra.prop, v))
     {
         pr_global_struct->self = EDICT_TO_PROG(player);
@@ -705,10 +712,8 @@ void extraProp1()
         extraMelee();
         return;
     }
-    // (not a check yet: a test crate thrown so never reaches the wall -- its speed gone in a few frames, cause not
-    // found; the hook, vr_box3d_step.cpp noteLampHits, is not proven by a test: ROUND28 "shootlights3")
-    Con_Printf("shootlights2: note: a thrown crate %s a lamp of the tile it was thrown at\n",
-               brokenNear(extra.prop) >= 0 ? "broke" : "did not break");
+    // (Box3D's hit event on the world: vr_box3d_step.cpp noteLampHits)
+    extra.t.check(brokenNear(extra.prop) >= 0, name2, "a thrown crate broke a lamp of the tile it was thrown at");
     // (a light of four whole tlight02 lamps)
     for (int i = 0; i < serverLamps() && extra.light < 0; i++)
     {

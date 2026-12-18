@@ -46,6 +46,10 @@ void bullet(const glm::vec3& at, const glm::vec3& dir, float damage, const ::edi
 void projectile(const glm::vec3& at, const glm::vec3& dir, float damage, const ::edict_s* ent = nullptr);
 // A blast of `damage` at `origin` reaching `radius` (T_RadiusDamage's).
 void splash(const glm::vec3& origin, float damage, float radius);
+// A prop's strike of `damage` on `ent` (the world or a brush model) at `at` going `dir` (shootlights4): as a bullet's,
+// and every lamp of that entity facing the strike whose box is within `radius` of `at` on its face (a crate's face
+// flat on the wall covers the lamps under it; Box3D's hit point is one corner of it).
+void strike(const glm::vec3& at, const glm::vec3& dir, float damage, const ::edict_s* ent, float radius);
 // Once a server frame (VR_ServerFrameEnd): the frame's hits added up, lamps broken, the clients sent them.
 void serverFrame();
 // Saved games: the broken lamps as `// qvrlamp <surface> <region> <tile s> <tile t>` lines; read before the load,
