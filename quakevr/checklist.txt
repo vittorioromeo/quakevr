@@ -93,6 +93,9 @@ VR: the stick crouch ends when you die: you respawn (or load after dying) standi
 Flat-screen or VR: online, your flashlight goes out at a level change as in single player, and stays where you wear it {tags:multiplayer,vr,flatscreen} {test:mp_levelkeeps}
 Flat-screen or VR: blast the floors between two pools one over the other: both fall to the lowest room, whichever floor goes first {tags:weapons,flatscreen,vr} {test:map}
 Flat-screen: the Recording page no longer lists the headset's window lines {tags:flatscreen,recording} {test:VR}
+Flat-screen or VR: Let a grunt with a sword hit you while you hold your own sword close to his swing. One blow should cost you health once, not three times at the same moment as it did since December 13 (the scene starts in god mode: type god in the console to turn it off). {tags:vr,flatscreen,enemies} {test:dirparry}
+Flat-screen or VR: Put a bayonet or a dagger on the shotgun and the super shotgun and thrust each into a grunt. The blade should stay in him with your hand still on the gun, as it did before mid December. {tags:vr,flatscreen,weapons} {test:agrunt_bayonet}
+VR: Grab an armed grunt's shotgun while he holds it and pull. The arm that holds the gun should stretch toward you, not his other arm. {tags:vr,enemies,weapons} {test:agrunt_tug}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
