@@ -2600,6 +2600,10 @@ QVR_CVAR(vr_debug_group_draw, "0", CVAR_NONE)
 // crater there, its radius from the blast's damage; never in a wall with sky in it, nor on doors, lifts or other brush
 // models. 0: none.
 QVR_CVAR(vr_geomod_explosions, "1", CVAR_ARCHIVE | QVR_RULE)
+// shootlights (vr_shootlights.cpp): the lamps of light-emitting textures (their glowing parts) shot out by bullets,
+// nails, blasts, melee blows and thrown props: glass, the lamp dark, its light dimmed by its share and the room
+// relit. Advanced Settings > World ("Shootable Lights"). 0: never.
+QVR_CVAR(vr_shootlights, "1", CVAR_ARCHIVE | QVR_RULE)
 // The craters' size: their radius (a rocket's 120 damage: 40 units) times this.
 QVR_CVAR(vr_geomod_explosion_scale, "1", CVAR_ARCHIVE | QVR_RULE)
 // How broken a crater's edge is: 0 a smooth faceted bowl, 1 rough rock (its facets pushed in and out, a few cut deeper).

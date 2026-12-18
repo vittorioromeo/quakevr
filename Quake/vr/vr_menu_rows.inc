@@ -882,6 +882,12 @@ QVR_CYCLE_BYNAME(vr_geomod,
                  {0.f, "Off"},
                  {1.f, "Normal"},
                  {2.f, "Extreme"})
+// shootlights (vr_shootlights.cpp): his search words "shootable lights" and "destroyable lights" (vr_menu_search.inc)
+QVR_TOGGLE_BYNAME(vr_shootlights,
+                  "Shootable Lights",
+                  "Destroyable lights: the lamps of the map's light fixtures break when shot, punched, struck or hit by "
+                  "a thrown thing: glass flies, the lamp goes dark and the room dims by its share of the light. Not tied "
+                  "to the Destructible World switch.")
 QVR_TOGGLE_BYNAME(vr_geomod_explosions,
                   "Explosions Carve Walls",
                   "Rockets, grenades and every other explosion next to a wall, floor or ceiling blow a crater in it: real "

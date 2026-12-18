@@ -4,6 +4,7 @@
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -33,21 +34,25 @@ struct Region
     za::Vector<za::U8> mask;
 };
 
-// A texture's regions: each texel's (label: noRegion none), its share of glowing texels.
+// A texture's regions: each texel's (label: noRegion none), its share of glowing texels; what counted as lamp (cut:
+// 0 fullbright only, else that brightness too) and how far each lamp grew (shootlights2).
 struct TexLamps
 {
     const ::texture_s* tex{nullptr};
-    int                W{0}, H{0};
+    int                W{0}, H{0}, cut{0}, grow{0};
     float              glow{0.f};
     za::Vector<za::U8> label;
     za::Vector<Region> regions;
 };
 
-// A lamp: region `region` of texture `texture` (the world's number) at tile ti, tj of world surface `surface`.
+// A lamp: region `region` of texture `texture` (the world's number) at tile ti, tj of surface `surface` (the bsp's
+// number: the world's first, then its brush models'), on brush model `sub` (0 the world; else "*sub": a door, a lift,
+// a rising pillar -- its places then the model's own, moved with its entity).
 struct Lamp
 {
-    int                   surface{-1}, region{0}, ti{0}, tj{0}, texture{0};
-    int                   cluster{0}; // (a band's touching lamps share one: its first's)
+    int                   surface{-1}, region{0}, ti{0}, tj{0}, texture{0}, sub{0};
+    int                   cluster{0};  // (a band's touching lamps share one: its first's)
+    double                weight{1.0}; // its glowing texels on the face (a light's share: shootlights2)
     glm::dvec3            centre{0.0}, normal{0.0, 0.0, 1.0}, lo{0.0}, hi{0.0};
     za::Vector<glm::vec3> poly; // the region's box on the face, cut to it (world)
     za::Vector<glm::vec2> uv;   // ... its places in the region's box (0..1)
@@ -58,20 +63,42 @@ struct World
     const ::qmodel_s*    model{nullptr};
     char                 name[64]{};
     int                  surfaces{0};
+    unsigned             marks{0}; // (geomodtex::generation when found)
     za::Vector<TexLamps> textures; // by the world's texture number
     za::Vector<Lamp>     lamps;    // by surface
     za::Vector<int>      first;    // a surface's first lamp (surfaces + 1)
+    za::Vector<int>      subFirst; // brush model k's first surface (numsubmodels + 1)
 
     [[nodiscard]] const Region& region(const Lamp& l) const;
     [[nodiscard]] bool          current(const ::qmodel_s* m) const;
     [[nodiscard]] int           find(int surface, int region, int ti, int tj) const;
 };
 
+// A brush model's place: world = turn * model + origin (its entity's angles and origin, as the renderer turns it).
+struct Place
+{
+    glm::dmat3 turn{1.0};
+    glm::dvec3 origin{0.0};
+    bool       found{false};
+};
+[[nodiscard]] Place placeOf(const float* origin, const float* angles);
+
 void buildWorld(World& w, const ::qmodel_s* m);
 void findRegions(const ::texture_s* t, TexLamps& out);
 // The lamp the line a -> b meets first on world `m` (its glowing texels; -1 none) and where.
 [[nodiscard]] int lampAlong(const World& w, const ::qmodel_s& m, const glm::dvec3& a, const glm::dvec3& b, glm::dvec3& hit);
-// Shootable unmarked: glowing, not animated, the glow under three quarters of it.
+// The surface (the bsp's number) of model `sub` (0 the world) the line meets first (with lamps only: lampsOnly, on a
+// brush model) and where; -1 none.
+[[nodiscard]] int surfaceOn(const World&      w,
+                            const ::qmodel_s& m,
+                            int               sub,
+                            const glm::dvec3& a,
+                            const glm::dvec3& b,
+                            glm::dvec3&       hit,
+                            bool              lampsOnly);
+// ... on brush model `sub` (a and b in its own places).
+[[nodiscard]] int lampOnSub(const World& w, const ::qmodel_s& m, int sub, const glm::dvec3& a, const glm::dvec3& b, glm::dvec3& hit);
+// Shootable unmarked: glowing, the glow under three quarters of it; animated: a light texture's (lightfixtures).
 [[nodiscard]] bool autoShootable(const TexLamps& tl);
 // Whether a shot breaks its lamps: its mark (Texture Tweaks), or auto.
 [[nodiscard]] bool markedShootable(const TexLamps& tl);

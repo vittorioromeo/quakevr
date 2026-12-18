@@ -85,6 +85,7 @@ extern cvar_t vr_shoulder_holster_seated_yaw;
 extern cvar_t vr_shoulder_holster_seated_roll;
 extern cvar_t vr_setup_test_take;
 extern cvar_t vr_setup_debug;
+extern cvar_t vr_shootlights;
 extern cvar_t vr_soft_particles;
 extern cvar_t vr_soft_particles_scale;
 extern cvar_t vr_shadow_dlights;

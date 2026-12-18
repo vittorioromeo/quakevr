@@ -65,6 +65,7 @@
         open("Materials", pageIndex(pageGeomodMaterials))
             .help("How much each material gives, read off the wall's texture: metal less, dirt more.")
             .unavailableBecause(geomodOffWhy()),
+        row(opt::vr_shootlights), // (shootlights: not under the destructible world's switch)
     };
 }
 

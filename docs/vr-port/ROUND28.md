@@ -13653,6 +13653,42 @@ only after `vr_android_share`. Also fixed: the installer paragraph said WAV-only
 - **Open**: not tried on a headset: whether SideQuest's own folder uploads need the permissions line (said: run it
   after any copy), and Windows Explorer (MTP) copies into Android/data (not mentioned).
 
+## shootlights2: lamps' shares, melee and props break them, threshold per texture, brush-model lamps (branch agent/shootlights2, 2026-12-18)
+
+His twelve points after shootlights (above). What changed:
+
+- **Shares, not a threshold**: a light dims by the share of its lamp area broken (`shootlights::lightDim`: each lamp
+  weighs its region's texels on the face; a light fed by several faces or textures shares over all of them). 4 lamps of
+  tlight02: 25/50/75%, 100% (out) only when all are broken. `vr_shootlights_out` removed. brushlight: `setLightDim`
+  (the light's share scaled by 1 - dim; the relight subtracts dim of the compiled share), lightfixtures feeds it.
+- **What hits count**: bullets and lightning as before, plus melee (VR_Melee_WallMark, `vr_shootlights_melee`), thrown
+  props and weapons (box3d hit events against the world or a mover, `vr_shootlights_prop_speed` m/s at least,
+  `vr_shootlights_prop` damage per m/s), and shots at brush-model entities.
+- **Light Threshold (Texture Studio)**: per texture `lightcut` (-1 auto, 0 fullbright only, 1-255 brightness) and
+  `lightgrow` (0-2 texels, auto 2) in geomod_textures.txt. Each lamp grows by labels (a texel next to exactly one lamp
+  joins it; between two stays lit), so tlight02's orange rim, tlight07's tube ends and tlight11's band edges go dark.
+  A light texture with no fullbrights (tlight10, tlight08) auto-uses brightness 200 (tlight10: 4 lamps).
+  Animated light textures (`+0tlight…`) are shootable when their base is a light texture; the switch `+0basebtn` and
+  the slime `+Nslip` stay not.
+- **Brush-model lamps**: every brush model's faces have lamps (sub = its model number); a hit on its entity is moved to
+  model space (`placeOf`: R_RotateForEntity's turn); the client draws its dark quads where the entity is drawn
+  (VR_ShootlightsBrushEntities from gl_rmain.c's opaque brush pass), so E1M1's raised pillars break and stay broken
+  as they move. Sub lamps never own a point light.
+- **Carving**: a broken lamp's quad is cut by the carve boxes (polygon pieces outside each box), and its dark rects go
+  into lightfixtures' dark list so a carve's retexture keeps it dark (was: the lamp skipped once its centre was carved).
+- **Glass**: shards bigger (`vr_shootlights_glass_size`), more (`vr_shootlights_glass`), spinning, a third as glints;
+  hit bursts 6-24, break 45. Sounds: `vr_shootlights_hit_volume`, `_break_volume`, `_attenuation`; a break always
+  sounds (unless another break within 48u the same frame), hits have their own budget (2 a frame, 96u apart), so a
+  shotgun's pellets no longer take the break's sound.
+- **Toggle**: cvar `vr_shootlights` (Advanced > Destructible World, "Shootable Lights"; search: shootable, destroyable,
+  destructible, breakable lights). The debug command is now `vr_shootlights_lamps [mend|aim]`; `aim` prints what head
+  and hand point at, and the light-texture faces within 320u with their lamp counts (Debug > World).
+- **His saves** (quakevr/lightbug0-2.sav, e1m1): 0 = the raised pillar's tlight11 (model 34: 0 lamps before, now 2 a
+  face); 1 = tlight10 by the start (0 fullbright texels: no lamps before, now 4); 2 = the pillars (brush models).
+- **Open**: the saves' aim (headless mock) does not reproduce his head pose, so the exact face he aimed at is inferred
+  from `aim`'s near list; the test extensions the brief asked for (melee, prop, 25/50/75/100, carve, tlight10, moving
+  pillar), mp_shootlights' extension, louder wavs (make_glass_sounds.py) and the review/shootlights2 composite are not
+  done (budget); the volume tunables only scale the existing wavs.
 ## carvedtrace: a sweep through the carved world meets each carved brush's pieces once, those on its line (branch agent/carvedtrace, 2026-12-18)
 
 Found by stealthnoise and particlecost: line tests got dearer as craters piled up (stealthnoise: 2 -> 10-13 us a line,
@@ -13745,3 +13781,63 @@ before carvedidx's trees; particlecost: a carved trace 1.3 -> 3.4 us).
   through every new step. Note: `vr_crouch_test` was already a game cvar; the test command is named apart.
 - **Open**: the crouch tip text says "right stick" (the default turning stick); left-handed players get the left one.
   agrunt_71 (drops enforcer) and flash_grab (m3_534) fail the same on a 4cbf527df1 build: not from this branch.
+
+## shootlights3: shootlights2 finished -- dimmed lights relit, carved lamps dark, louder glass, tests (branch agent/shootlights2, 2026-12-18)
+
+- **Shares in the room, not just a number** (his point 2): `lightDim` was right (25/50/75/100 %), but the world relight
+  only gathered surfaces near an *out* light (`lightfixtures::offLights`), so a dimmed light changed nothing in the room
+  until its last lamp broke. offLights now holds dimmed lights too. The wall nearest e1m1's light 61: 348, 270, 192,
+  114, 36 as its four tlight02 lamps break.
+- **Carving** (point 8): a broken lamp inside a carve's box was not drawn at all (the box's pieces were left to the
+  unlit-twin rule, which goes by a piece face's middle only: a face holding 4 lamps, 1 broken, came back lit). Now the
+  in-box part is kept in 2-unit cells wherever a line through the cell meets the lamp's face in the client's carved
+  world (`presentCells`, worldtrace::worldOnly), cached per lamp until geomod::version changes or a second passes.
+- **Louder glass** (point 7): make_glass_sounds.py drives each sound into a look-ahead limiter (1.5 ms, 10 ms
+  release) to a target loudness, peaks <= -1 dBFS. Loudest 100 ms: hits -16..-19 -> -10 dBFS, breaks -13..-15 -> -9.5;
+  the game's impacts: crate hit -8.6, crate break -8, brick -9.4, crowbar -5.5, fisthit -3.1 (scratch/sl3_loud.py).
+- **Tests**: `vr_geomod 1; map e1m1; wait15; god; notarget; vr_shootlights_test extra` (28 checks, "shootlights2:"):
+  a melee blow through the game's VR_Melee_WallMark breaks a tlight02 lamp; light 61's shares 25/50/75/100 % and the
+  relit wall darker at each; tlight10 breaks; a promoted box over a broken lamp keeps all 384 su of it dark; the rising
+  pillar (*34, func_door 71) shot while rising, stays broken and drawn as it rises on; a super shotgun's pellets (3 on
+  a lamp, 9 on its tile's others) break it with one break sound. His saves: `load lightbugN; vr_shootlights_test aimat
+  <his hand's handpos> <handrot pitch yaw>` (the aim read from the save, scratch/sl3_saveaim.py): lightbug0 3/0,
+  lightbug2 3/0 (the pillar's tlight11 on door 71), **lightbug1 1/2**.
+- **Open**: lightbug1: his hand's line meets tlight10 at 9 2364 208, between its four lamps (auto cut 200 for a light
+  texture without fullbrights: the lamps are the bulbs' hottest texels); cut 150 joins the four into one (no shares).
+  A per-texture Light Threshold (Texture Studio) or a bigger grow for these is the next step. The thrown prop: a test
+  crate thrown at a lamp (QC VR_Carry_Throw, box3d::damp, .velocity) loses its speed within a few frames and never
+  reaches the wall, cause not found: the prop hook (vr_box3d_step.cpp noteLampHits) is unproven (a note line, not a
+  check). Lamp 43 (840 2376 124) takes no hit at its centre (its region's box cut: centre off its texels?). A
+  brush-model lamp on a pillar's bottom face (442) is not met by a line through its centre (unseen, left).
+  The review composite (review/shootlights2/composite.png) was not made (budget).
+
+## shootlights4: near misses on bulb textures, a thrown prop's face, the review pictures (branch agent/shootlights2, 2026-12-18)
+
+- **lightbug1** (his save: tlight10 by the start, shot between its four bulbs): a hit on a light texture's face that lands
+  on no lamp texel now hits the nearest lamp on that face within `vr_shootlights_near` texels (tunable, 8; 0: only a
+  hit on a lamp). `lampAt` (vr_shootlights.cpp) looks ring by ring outwards from the hit texel; the lamp must be on
+  the face (`World::find`). tlight10 keeps its 4 lamps (25 % steps). `load lightbug1; vr_shootlights_test aimat ...`
+  3/0 (was 1/2); lightbug0 3/0, lightbug2 3/0.
+- **The thrown prop** (shootlights3's "crate loses its speed"): it did not. The crate reached the wall at 8.4 m/s
+  (Box3D's hit event at 855 2376 137); the test read its place after the bounce. The miss was the hit point: Box3D
+  gives one point of the contact, a corner of the crate's face, 20 units off the lamp under the face's middle.
+  New `shootlights::strike(at, dir, damage, ent, radius)` (vr_shootlights_server.cpp): the bullet's lamp plus every lamp
+  of that entity (the world or a brush model, in its own places) facing the strike whose box is within `radius` of the
+  point and on its plane (4 units); noteLampHits (vr_box3d_step.cpp) passes half the prop's middle size (2-32). The
+  test crate is also thrown only once its Box3D body exists (it was thrown the frame it was spawned). The prop step is
+  now a check: "a thrown crate broke a lamp of the tile it was thrown at" (shootlights2: 29/0).
+- **Review** (review/shootlights2/composite.png): `vr_shootlights_test review strip|faces|glass`: poses taken in turn,
+  each `settle` waiting for the relight to be idle and the mock head's turn to arrive, then a screenshot (scratch
+  sl4_review.sh, sl4_comp.py). Light 61's tlight02 strip at 0-4 broken (the room darker each), tlight02 close (no lit
+  rim; glass flying), tlight07's twin tube, tlight11's band and tlight10 broken (their light out: the room goes dark),
+  lightbug1 (the nearest bulb broken, the others lit) and lightbug2 (the raised pillar), the band's glass burst.
+- **Tests**: shootlights 28/0, shootlights2 29/0, shootlights_aim (lightbug0-2) 3/0 each. Targeted (run_baseline
+  --targeted): all pass but settings_page 0/2 (a stale manifest: vr_snap_turn's "Turning" -> "Snap Angle", not this
+  branch's), agrunt_21/31/32/39/53/57/71 (tugsway, ragtug, humlook scheme), agrunt_276 53/1, ragdoll_stagger 78/2,
+  raggrab 101/5. On origin/next caaf23d870 built and run the same way in this tree (--only, unbatched): settings_page
+  0/2, agrunt_21 3/4, 31 5/1, 32 5/1, 71 9/1 and ragdoll_stagger 78/2 fail the same (the same two FAIL lines:
+  stagger_enforcer/grunt steady, the off hand 7.0/9.5 units off the grip); agrunt_39/53/57 pass there and pass here too
+  run alone (batched here: 1 s cases, the batch's). raggrab and agrunt_276 were verified on next before.
+- **Open**: the tlight10/tlight11 close-ups in the composite are dark (correct: the room's light is out) and the glass
+  burst's frames show the band's wall, not the band (the head's pitch); the review poses can be retaken with other
+  `back` values. The near-miss reach is in texels of the texture, so a scaled-up face's reach grows with it.

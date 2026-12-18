@@ -1,10 +1,11 @@
 // vr_shootlights_client.cpp -- shootlights on a client (vr_shootlights.hpp): the server's hits and broken lamps read,
-// the glass and the sounds, the lamps drawn dark or flickering, and which lights are out (lightfixtures' question).
+// the glass and the sounds, the lamps drawn dark or flickering, and how much each light dims (lightfixtures' question).
 
 #include "vr_shootlights.hpp"
 #include "vr_shootlights_internal.hpp"
 
 #include "q_types.h"
+#include <stdlib.h>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/common.hpp>
@@ -17,7 +18,6 @@
 #include "gl_model.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"
-#include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_brushlight.hpp"
@@ -26,6 +26,8 @@
 #include "vr_mem.hpp"
 #include "vr_particles.hpp"
 #include "vr_random.hpp"
+#include "vr_trace_client.hpp"
+#include "vr_api_render.h"
 #include "tunables/vr_tunables_misc_s.hpp"
 
 namespace qvr::shootlights
@@ -45,6 +47,13 @@ struct Mask
     gfx::Texture tex{0};
 };
 
+// A glass sound or burst started this frame (shootlights2: a break's never cut by a hit's).
+struct Heard
+{
+    glm::vec3 at{0.f};
+    bool      broke{false};
+};
+
 struct Client
 {
     World                       world;
@@ -54,18 +63,38 @@ struct Client
     za::U32                     serial{0};
     bool                        lightsMade{false};
     za::Vector<za::Vector<int>> lampsOfLight, lightsOfLamp;
-    za::Vector<za::U8>          out;
-    za::U32                     outSerial{0xffffffffu};
+    za::Vector<double>          dim;
+    za::U32                     dimSerial{0xffffffffu};
     za::Vector<Mask>            masks;
     double                      soundTime{-1.0};
-    int                         soundsNow{0};
-    glm::vec3                   soundAt[4]{};
+    za::Vector<Heard>           heard, burst; // (this frame's sounds, bursts)
     za::U32                     rng{0x2545f491u};
+    // draw's scratch: a carved lamp's pieces, the brush models' places this frame
+    za::Vector<za::Vector<glm::vec3>> piecePos, pieceNext;
+    za::Vector<za::Vector<glm::vec2>> pieceUv, pieceUvNext;
+    za::Vector<Place>                 subPlaces;
+    // shootlights3: a broken lamp's pieces where a carve's box covers it (its face still there: a piece's), kept until
+    // the carves change (geomod::version) or a second passes
+    struct Carved
+    {
+        int                               lamp{-1};
+        za::Vector<za::Vector<glm::vec3>> pos;
+        za::Vector<za::Vector<glm::vec2>> uv;
+    };
+    za::Vector<Carved> carved;
+    unsigned           carvedVersion{0};
+    double             carvedTime{-1.0};
 };
 Client client;  // seat-shared: the one map's
 Counts counted; // seat-shared: since start-up (tests)
 
 za::Vector<gfx::Vertex> vertices; // seat-shared: draw's scratch
+
+// The client's world (one read).
+[[nodiscard]] const qmodel_t* worldNow()
+{
+    return cl.worldmodel;
+}
 
 void clientWorldReset()
 {
@@ -82,56 +111,132 @@ mem::Reset clientReset{"shootlights", mem::ResetEvent::ClientWorld, mem::ResetPh
 
 [[nodiscard]] bool ensureClient()
 {
-    if (!cl.worldmodel)
+    if (!worldNow())
     {
         return false;
     }
-    if (!client.world.current(cl.worldmodel))
+    if (!client.world.current(worldNow()))
     {
+        // (a texture's marks changed: its lamps found again; the server sends the broken ones again -- its epoch)
         clientWorldReset();
-        buildWorld(client.world, cl.worldmodel);
+        buildWorld(client.world, worldNow());
         client.broken.assign(client.world.lamps.size(), 0);
     }
     return true;
 }
 
-// A glass sound at `at` (at most 2 a frame, none within 96 units of one this frame).
-void glassSound(const char* kind, const glm::vec3& at, float vol)
+// The brush models' places as last drawn (VR_ShootlightsBrushEntities, each frame's opaque pass).
+void placeSubsImpl(entity_t** ents, int count)
 {
-    if (client.soundTime != cl.time)
+    if (client.subPlaces.size() != client.world.subFirst.size())
     {
-        client.soundTime = cl.time;
-        client.soundsNow = 0;
+        client.subPlaces.assign(client.world.subFirst.size(), Place{});
     }
-    for (int i = 0; i < client.soundsNow; i++)
+    for (int e = 0; e < count; e++)
     {
-        if (glm::length(client.soundAt[i] - at) < 96.f)
+        const entity_t* ent = ents[e];
+        if (!ent || !ent->model || ent->model->type != mod_brush || ent->model->name[0] != '*')
+        {
+            continue;
+        }
+        const int sub = atoi(ent->model->name + 1);
+        if (sub > 0 && static_cast<za::SizeT>(sub) < client.subPlaces.size())
+        {
+            client.subPlaces[static_cast<za::SizeT>(sub)] = placeOf(ent->origin, ent->angles);
+        }
+    }
+}
+
+// Lamp `l`'s place now: the world's own, or its brush model's (false: its entity is gone).
+[[nodiscard]] bool placeOfLamp(const Lamp& l, Place& out)
+{
+    if (l.sub == 0)
+    {
+        out = Place{};
+        return true;
+    }
+    if (static_cast<za::SizeT>(l.sub) >= client.subPlaces.size() || !client.subPlaces[static_cast<za::SizeT>(l.sub)].found)
+    {
+        return false;
+    }
+    out = client.subPlaces[static_cast<za::SizeT>(l.sub)];
+    return true;
+}
+
+// A glass sound at `at`. A break's always (but one by another this frame: a band's lamps breaking together); a hit's
+// at most 2 a frame, none by another sound this frame (shootlights2: a blast's pellets on the lamps beside a breaking
+// one never take its smash's place).
+void newFrame()
+{
+    const double now = cl.time;
+    if (client.soundTime != now)
+    {
+        client.soundTime = now;
+        client.heard.clear();
+        client.burst.clear();
+    }
+}
+
+void glassSound(bool broke, const glm::vec3& at)
+{
+    newFrame();
+    int hits = 0;
+    for (const Heard& h : client.heard)
+    {
+        if ((broke ? h.broke : true) && glm::length(h.at - at) < (broke ? 48.f : 96.f))
         {
             return;
         }
+        hits += h.broke ? 0 : 1;
     }
-    if (client.soundsNow >= 2)
+    if (!broke && hits >= 2)
     {
         return;
     }
-    client.soundAt[client.soundsNow++] = at;
+    client.heard.pushBack(Heard{at, broke});
     counted.sounds++;
+    counted.breakSounds += broke ? 1 : 0;
     sfx_t* sfx = S_PrecacheSound(
-        va("vr/glass_%s%d.wav", kind, 1 + static_cast<int>(vrand::xorshift01(client.rng) * 2.999f)));
+        va("vr/glass_%s%d.wav", broke ? "break" : "hit", 1 + static_cast<int>(vrand::xorshift01(client.rng) * 2.999f)));
     if (sfx)
     {
-        vec3_t o{at.x, at.y, at.z};
+        vec3_t      o{at.x, at.y, at.z};
+        const float vol = za::clamp(static_cast<float>(
+                                        broke ? vr_shootlights_break_volume.value : vr_shootlights_hit_volume.value),
+                                    0.f,
+                                    1.f);
         S_StartSoundPitch(-1,
                           0,
                           sfx,
                           o,
-                          vol * (0.85f + 0.15f * vrand::xorshift01(client.rng)),
-                          1.f,
+                          vol * (broke ? 1.f : 0.85f + 0.15f * vrand::xorshift01(client.rng)),
+                          za::clamp(static_cast<float>(vr_shootlights_attenuation.value), 0.05f, 4.f),
                           0.94f + 0.12f * vrand::xorshift01(client.rng));
     }
 }
 
-// The lights each lamp belongs to (brushlight's lights read: lightfixtures' frame prepared them).
+// The glass a hit or a break throws (a break's burst smaller by another one this frame: a band's lamps).
+void glassBurst(const glm::vec3& at, const glm::vec3& n, int count, bool broke)
+{
+    newFrame();
+    for (const Heard& b : client.burst)
+    {
+        if (broke && b.broke && glm::length(b.at - at) < 48.f)
+        {
+            count /= 3;
+        }
+    }
+    client.burst.pushBack(Heard{at, broke});
+    count = static_cast<int>(
+        static_cast<float>(count) * za::clamp(static_cast<float>(vr_shootlights_glass.value), 0.f, 10.f));
+    if (count > 0)
+    {
+        (void)particles::spawn(at + n * 1.f, n, particles::Preset::GlassShards, count);
+    }
+}
+
+// The lights each lamp belongs to (brushlight's lights read: lightfixtures' frame prepared them). A brush model's
+// lamps (a door's, a rising pillar's) move: no light of the map's is theirs.
 void makeLights()
 {
     const int lights = brushlight::lightCount();
@@ -171,7 +276,7 @@ void makeLights()
             {
                 const Lamp&  m = w.lamps[i];
                 const double d = glm::length(l.origin - m.centre);
-                if (d <= reach && glm::dot(l.origin - m.centre, m.normal) > 0.0)
+                if (m.sub == 0 && d <= reach && glm::dot(l.origin - m.centre, m.normal) > 0.0)
                 {
                     near.pushBack(static_cast<int>(i));
                     nearest = za::min(nearest, d);
@@ -261,7 +366,205 @@ void makeLights()
     return ((step >> 7) & 1u ? 0.9f : 0.3f) * fade;
 }
 
+// `poly` (its places `uv` alongside) cut to the side of the plane dot(p, axis) = c where dot(p, axis) >= c.
+void clipHalf(const za::Vector<glm::vec3>& poly,
+              const za::Vector<glm::vec2>& uv,
+              const glm::vec3&             axis,
+              float                        c,
+              za::Vector<glm::vec3>&       outPos,
+              za::Vector<glm::vec2>&       outUv)
+{
+    outPos.clear();
+    outUv.clear();
+    const za::SizeT n = poly.size();
+    for (za::SizeT v = 0; v < n; v++)
+    {
+        const glm::vec3& p  = poly[v];
+        const glm::vec3& q  = poly[(v + 1) % n];
+        const float      dp = glm::dot(p, axis) - c, dq = glm::dot(q, axis) - c;
+        if (dp >= 0.f)
+        {
+            outPos.pushBack(p);
+            outUv.pushBack(uv[v]);
+        }
+        if ((dp >= 0.f) != (dq >= 0.f))
+        {
+            const float t = dp / (dp - dq);
+            outPos.pushBack(p + (q - p) * t);
+            outUv.pushBack(uv[v] + (uv[(v + 1) % n] - uv[v]) * t);
+        }
+    }
+}
+
+// The parts of `poly` (in a carve's box) where the lamp's face is still there (a piece's: the promoted wall, not the
+// crater): cells of 2 units on its plane, each kept when a line through its middle meets a face facing as the lamp
+// within a unit of its plane (the client's carved world). Into `pos`/`uv`.
+void presentCells(const za::Vector<glm::vec3>&       poly,
+                  const za::Vector<glm::vec2>&       uv,
+                  const glm::vec3&                   n,
+                  za::Vector<za::Vector<glm::vec3>>& pos,
+                  za::Vector<za::Vector<glm::vec2>>& uvs)
+{
+    constexpr float cell = 2.f;
+    if (poly.size() < 3)
+    {
+        return;
+    }
+    const glm::vec3 e   = poly[1] - poly[0];
+    const glm::vec3 t1  = glm::length(e) > 1e-4f ? glm::normalize(e) : glm::vec3{1.f, 0.f, 0.f};
+    const glm::vec3 t2  = glm::normalize(glm::cross(n, t1));
+    float           lo1 = 1e30f, hi1 = -1e30f, lo2 = 1e30f, hi2 = -1e30f;
+    for (const glm::vec3& p : poly)
+    {
+        lo1 = za::min(lo1, glm::dot(p, t1));
+        hi1 = za::max(hi1, glm::dot(p, t1));
+        lo2 = za::min(lo2, glm::dot(p, t2));
+        hi2 = za::max(hi2, glm::dot(p, t2));
+    }
+    za::Vector<glm::vec3> a, b, c, d;
+    za::Vector<glm::vec2> au, bu, cu, du;
+    for (float s = lo1; s < hi1; s += cell)
+    {
+        clipHalf(poly, uv, t1, s, a, au);
+        clipHalf(a, au, -t1, -(s + cell), b, bu);
+        for (float r = lo2; r < hi2 && b.size() >= 3; r += cell)
+        {
+            clipHalf(b, bu, t2, r, c, cu);
+            clipHalf(c, cu, -t2, -(r + cell), d, du);
+            if (d.size() < 3)
+            {
+                continue;
+            }
+            glm::vec3 mid{0.f};
+            for (const glm::vec3& p : d)
+            {
+                mid += p / static_cast<float>(d.size());
+            }
+            const trace_t tr = worldtrace::worldOnly(mid + n * 2.f, mid - n * 2.f);
+            if (!tr.startsolid && tr.fraction > 0.25f && tr.fraction < 0.75f &&
+                glm::dot(glm::vec3{tr.plane.normal[0], tr.plane.normal[1], tr.plane.normal[2]}, n) > 0.95f)
+            {
+                pos.pushBack(d);
+                uvs.pushBack(du);
+            }
+        }
+    }
+}
+
+// The pieces of a lamp's polygon outside the carved boxes, and those in a box where its face is still there
+// (shootlights2/3: what is left of a broken lamp in a carve stays dark, the promoted wall around a crater too): each
+// box's six sides cut what is in it away, what was in it kept by presentCells. client.piecePos/client.pieceUv hold
+// them; false: none (all carved).
+[[nodiscard]] bool uncarvedPieces(int lampIndex, const Lamp& l, const za::Vector<glm::dvec3>& boxes)
+{
+    if (client.carvedVersion != geomod::version() || cl.time - client.carvedTime > 1.0 || cl.time < client.carvedTime)
+    {
+        client.carved.clear();
+        client.carvedVersion = geomod::version();
+        client.carvedTime    = cl.time;
+    }
+    for (const Client::Carved& c : client.carved)
+    {
+        if (c.lamp == lampIndex)
+        {
+            client.piecePos = c.pos;
+            client.pieceUv  = c.uv;
+            return !client.piecePos.empty();
+        }
+    }
+    za::Vector<za::Vector<glm::vec3>> keptPos;
+    za::Vector<za::Vector<glm::vec2>> keptUv;
+    bool                              touched = false;
+    client.piecePos.clear();
+    client.pieceUv.clear();
+    client.piecePos.pushBack(l.poly);
+    client.pieceUv.pushBack(l.uv);
+    for (za::SizeT b = 0; b + 1 < boxes.size(); b += 2)
+    {
+        const glm::dvec3 lo = boxes[b] - 0.5, hi = boxes[b + 1] + 0.5;
+        if (glm::any(glm::greaterThan(lo, l.hi)) || glm::any(glm::lessThan(hi, l.lo)))
+        {
+            continue;
+        }
+        touched = true;
+        client.pieceNext.clear();
+        client.pieceUvNext.clear();
+        for (za::SizeT k = 0; k < client.piecePos.size(); k++)
+        {
+            za::Vector<glm::vec3> inside   = client.piecePos[k];
+            za::Vector<glm::vec2> insideUv = client.pieceUv[k];
+            // (each side: the part beyond it kept, the part within it cut on by the next side)
+            for (int side = 0; side < 6 && inside.size() >= 3; side++)
+            {
+                const int             axis  = side / 2;
+                const double          plane = side % 2 ? hi[axis] : lo[axis];
+                const double          sign  = side % 2 ? 1.0 : -1.0; // (outside: beyond the plane)
+                za::Vector<glm::vec3> out, in;
+                za::Vector<glm::vec2> outUv, inUv;
+                const za::SizeT       n = inside.size();
+                for (za::SizeT v = 0; v < n; v++)
+                {
+                    const glm::vec3& p  = inside[v];
+                    const glm::vec3& q  = inside[(v + 1) % n];
+                    const double     dp = (p[axis] - plane) * sign, dq = (q[axis] - plane) * sign;
+                    if (dp > 0.0)
+                    {
+                        out.pushBack(p);
+                        outUv.pushBack(insideUv[v]);
+                    }
+                    else
+                    {
+                        in.pushBack(p);
+                        inUv.pushBack(insideUv[v]);
+                    }
+                    if ((dp > 0.0) != (dq > 0.0))
+                    {
+                        const float     t  = static_cast<float>(dp / (dp - dq));
+                        const glm::vec3 x  = p + (q - p) * t;
+                        const glm::vec2 xu = insideUv[v] + (insideUv[(v + 1) % n] - insideUv[v]) * t;
+                        out.pushBack(x);
+                        outUv.pushBack(xu);
+                        in.pushBack(x);
+                        inUv.pushBack(xu);
+                    }
+                }
+                if (out.size() >= 3)
+                {
+                    client.pieceNext.pushBack(out);
+                    client.pieceUvNext.pushBack(outUv);
+                }
+                inside.swap(in);
+                insideUv.swap(inUv);
+            }
+            // (what is in the box: the cells of it whose face is still there)
+            presentCells(inside, insideUv, glm::vec3{l.normal}, keptPos, keptUv);
+        }
+        client.piecePos.swap(client.pieceNext);
+        client.pieceUv.swap(client.pieceUvNext);
+    }
+    for (za::SizeT k = 0; k < keptPos.size(); k++)
+    {
+        client.piecePos.pushBack(keptPos[k]);
+        client.pieceUv.pushBack(keptUv[k]);
+    }
+    if (touched)
+    {
+        client.carved.pushBack(Client::Carved{lampIndex, client.piecePos, client.pieceUv});
+    }
+    return !client.piecePos.empty();
+}
+
 } // namespace
+
+void placeSubs(entity_t** ents, int count)
+{
+    placeSubsImpl(ents, count);
+}
+
+bool clientWorldNow()
+{
+    return client.world.current(worldNow()) && client.brokenCount > 0;
+}
 
 void parse()
 {
@@ -277,7 +580,7 @@ void parse()
         }
         return;
     }
-    const int surface = MSG_ReadShort();
+    const int surface = MSG_ReadShort() & 0xffff; // (shootlights2: a bsp's surfaces up to 65535)
     const int region  = MSG_ReadByte();
     const int ti      = MSG_ReadShort();
     const int tj      = MSG_ReadShort();
@@ -305,8 +608,7 @@ void parse()
     {
         return;
     }
-    const Lamp&     l = client.world.lamps[static_cast<za::SizeT>(i)];
-    const glm::vec3 c{l.centre}, ln{l.normal};
+    const Lamp& l = client.world.lamps[static_cast<za::SizeT>(i)];
     if (kind == msgHit)
     {
         if (repeat || client.broken[static_cast<za::SizeT>(i)])
@@ -315,11 +617,8 @@ void parse()
         }
         counted.hits++;
         client.flickers.pushBack(Flicker{i, cl.time});
-        (void)particles::spawn(at + n * 1.f,
-                               n,
-                               particles::Preset::GlassShards,
-                               za::clamp(static_cast<int>(6.f + damage), 6, 24));
-        glassSound("hit", at, 0.75f);
+        glassBurst(at, n, za::clamp(static_cast<int>(6.f + damage), 6, 24), false);
+        glassSound(false, at);
         return;
     }
     if (client.broken[static_cast<za::SizeT>(i)])
@@ -335,13 +634,19 @@ void parse()
         return;
     }
     counted.breaks++;
-    (void)particles::spawn(c + ln * 1.f, ln, particles::Preset::GlassShards, 40);
-    glassSound("break", c, 1.f);
+    Place p;
+    if (!placeOfLamp(l, p))
+    {
+        return;
+    }
+    const glm::vec3 c{p.turn * l.centre + p.origin}, ln{p.turn * l.normal};
+    glassBurst(c, ln, 45, true);
+    glassSound(true, c);
 }
 
 void draw()
 {
-    if (!cl.worldmodel || (client.brokenCount == 0 && client.flickers.empty()) || !client.world.current(cl.worldmodel))
+    if (!worldNow() || (client.brokenCount == 0 && client.flickers.empty()) || !client.world.current(worldNow()))
     {
         return;
     }
@@ -356,22 +661,26 @@ void draw()
         k++;
     }
     const gfx::State state{.shade = gfx::Shade::Texture, .blend = gfx::Blend::Modulate, .depthTest = true, .depthWrite = false};
-    const auto drawLamp = [&](int i, float k)
+    const za::Vector<glm::dvec3>& boxes    = geomod::boxList();
+    const auto                    drawLamp = [&](int i, float k)
     {
         const Lamp& l = client.world.lamps[static_cast<za::SizeT>(i)];
-        if (l.poly.size() < 3)
+        Place       p;
+        if (l.poly.size() < 3 || !placeOfLamp(l, p))
         {
             return;
         }
-        // (carved there: a piece is drawn in its place)
-        const za::Vector<glm::dvec3>& boxes = geomod::boxList();
-        for (za::SizeT b = 0; b + 1 < boxes.size(); b += 2)
+        // (carved there: only what is left of it outside the boxes -- a piece is drawn in the carve itself)
+        if (l.sub == 0 ? !uncarvedPieces(i, l, boxes) : false)
         {
-            if (glm::all(glm::greaterThan(l.centre, boxes[b] - 1.0)) &&
-                glm::all(glm::lessThan(l.centre, boxes[b + 1] + 1.0)))
-            {
-                return;
-            }
+            return;
+        }
+        if (l.sub != 0)
+        {
+            client.piecePos.clear();
+            client.pieceUv.clear();
+            client.piecePos.pushBack(l.poly);
+            client.pieceUv.pushBack(l.uv);
         }
         const gfx::Texture tex = maskOf(l);
         if (!tex)
@@ -379,21 +688,31 @@ void draw()
             return;
         }
         vertices.clear();
-        const glm::vec3 lift = glm::vec3{l.normal} * 0.08f;
-        const glm::vec4 colour{dark * k, dark * k, dark * k, k};
-        const auto      corner = [&](za::SizeT q)
+        const glm::dvec3 normal = p.turn * l.normal;
+        const glm::vec3  lift   = glm::vec3{normal} * 0.08f;
+        const glm::vec4  colour{dark * k, dark * k, dark * k, k};
+        for (za::SizeT q = 0; q < client.piecePos.size(); q++)
         {
-            gfx::Vertex x;
-            x.pos   = l.poly[q] + lift;
-            x.uv    = l.uv[q];
-            x.color = colour;
-            vertices.pushBack(x);
-        };
-        for (za::SizeT v = 1; v + 1 < l.poly.size(); v++)
+            const za::Vector<glm::vec3>& poly   = client.piecePos[q];
+            const za::Vector<glm::vec2>& uv     = client.pieceUv[q];
+            const auto                   corner = [&](za::SizeT v)
+            {
+                gfx::Vertex x;
+                x.pos   = glm::vec3{p.turn * glm::dvec3{poly[v]} + p.origin} + lift;
+                x.uv    = uv[v];
+                x.color = colour;
+                vertices.pushBack(x);
+            };
+            for (za::SizeT v = 1; v + 1 < poly.size(); v++)
+            {
+                corner(0);
+                corner(v);
+                corner(v + 1);
+            }
+        }
+        if (vertices.empty())
         {
-            corner(0);
-            corner(v);
-            corner(v + 1);
+            return;
         }
         gfx::draw(vertices, gfx::sceneViewProjection(), state, tex);
         counted.drawn++;
@@ -414,36 +733,41 @@ void draw()
     }
 }
 
-bool lightOut(int light)
+double lightDim(int light)
 {
-    if (client.brokenCount == 0 || !client.world.current(cl.worldmodel))
+    if (client.brokenCount == 0 || !client.world.current(worldNow()))
     {
-        return false;
+        return 0.0;
     }
     makeLights();
     if (light < 0 || static_cast<za::SizeT>(light) >= client.lampsOfLight.size())
     {
-        return false;
+        return 0.0;
     }
-    if (client.outSerial != client.serial)
+    if (client.dimSerial != client.serial)
     {
-        client.outSerial   = client.serial;
-        const double share = za::clamp(static_cast<double>(vr_shootlights_out.value), 0.0, 1.0);
-        client.out.assign(client.lampsOfLight.size(), 0);
+        client.dimSerial = client.serial;
+        client.dim.assign(client.lampsOfLight.size(), 0.0);
         for (za::SizeT j = 0; j < client.lampsOfLight.size(); j++)
         {
-            // (out once this share of its lamps is broken, one at least)
-            const int n      = static_cast<int>(client.lampsOfLight[j].size());
-            const int needed = za::max(1, static_cast<int>(za::ceil(share * n - 1e-6)));
-            int       broken = 0;
+            // (shootlights2: each broken lamp takes its glowing area's share of the light; all broken: out)
+            double all = 0.0, gone = 0.0;
+            int    n = 0, out = 0;
             for (const int i : client.lampsOfLight[j])
             {
-                broken += client.broken[static_cast<za::SizeT>(i)] ? 1 : 0;
+                const double w = za::max(client.world.lamps[static_cast<za::SizeT>(i)].weight, 1e-6);
+                all += w;
+                n++;
+                if (client.broken[static_cast<za::SizeT>(i)])
+                {
+                    gone += w;
+                    out++;
+                }
             }
-            client.out[j] = n > 0 && broken >= needed ? 1 : 0;
+            client.dim[j] = n == 0 ? 0.0 : (out == n ? 1.0 : za::clamp(gone / all, 0.0, 0.999));
         }
     }
-    return client.out[static_cast<za::SizeT>(light)] != 0;
+    return client.dim[static_cast<za::SizeT>(light)];
 }
 
 za::U32 serial()
@@ -451,9 +775,53 @@ za::U32 serial()
     return client.serial;
 }
 
+void brokenRects(za::Vector<DarkRect>& out)
+{
+    out.clear();
+    if (client.brokenCount == 0 || !client.world.current(worldNow()))
+    {
+        return;
+    }
+    for (za::SizeT i = 0; i < client.broken.size(); i++)
+    {
+        const Lamp& l = client.world.lamps[i];
+        if (client.broken[i] && l.sub == 0)
+        {
+            out.pushBack(DarkRect{l.normal, glm::dot(l.normal, l.centre), l.lo, l.hi});
+        }
+    }
+}
+
+double clientDarkArea(int i)
+{
+    if (!clientBroken(i))
+    {
+        return 0.0;
+    }
+    const Lamp& l = client.world.lamps[static_cast<za::SizeT>(i)];
+    if (l.poly.size() < 3 || (l.sub == 0 && !uncarvedPieces(i, l, geomod::boxList())))
+    {
+        return 0.0;
+    }
+    if (l.sub != 0)
+    {
+        client.piecePos.clear();
+        client.piecePos.pushBack(l.poly);
+    }
+    double area = 0.0;
+    for (const za::Vector<glm::vec3>& poly : client.piecePos)
+    {
+        for (za::SizeT v = 1; v + 1 < poly.size(); v++)
+        {
+            area += 0.5 * static_cast<double>(glm::length(glm::cross(poly[v] - poly[0], poly[v + 1] - poly[0])));
+        }
+    }
+    return area;
+}
+
 bool clientBroken(int i)
 {
-    return client.world.current(cl.worldmodel) && i >= 0 && static_cast<za::SizeT>(i) < client.broken.size() &&
+    return client.world.current(worldNow()) && i >= 0 && static_cast<za::SizeT>(i) < client.broken.size() &&
            client.broken[static_cast<za::SizeT>(i)];
 }
 
@@ -509,3 +877,12 @@ void registerClientCommands()
 }
 
 } // namespace qvr::shootlights
+
+// shootlights2: the brush models drawn this frame (gl_rmain.c): where each is.
+extern "C" void VR_ShootlightsBrushEntities(entity_t** ents, int count)
+{
+    if (qvr::shootlights::clientWorldNow())
+    {
+        qvr::shootlights::placeSubs(ents, count);
+    }
+}

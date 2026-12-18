@@ -450,8 +450,8 @@ void ad_TraceAttack (float ad_damage, glm::vec3 ad_dir)
 	// ad_org = trace_endpos - ad_dir*4;
 	ad_org = G->trace_endpos - (ad_dir * 4.0f);
 	// AD support: a lamp of a light texture struck (shootlights, vr_shootlights.cpp)
-	if (G->trace_ent == G->world && G->trace_fraction < 1.0f)
-		qvr::shootlights::bullet (G->trace_endpos, qbi::normalize (ad_vel), ad_damage);
+	if (G->trace_fraction < 1.0f)
+		qvr::shootlights::bullet (G->trace_endpos, qbi::normalize (ad_vel), ad_damage, G->trace_ent.ed ());
 	// if (!ad_check_skycontent(ad_org)) {
 	t3 = qc::ad_check_skycontent (game::self (), ad_org);
 	if (!QI (t3))
@@ -1055,8 +1055,8 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, Ent ad_lsour
 	// traceline (ad_lstart, ad_lfinish, ad_FALSE, ad_lsource);
 	bi::traceline (ad_lstart, ad_lfinish, G->cVR_OffHand, ad_lsource);
 	// AD support: the beam's end on a lamp of a light texture (shootlights, vr_shootlights.cpp)
-	if (G->trace_ent == G->world && G->trace_fraction < 1.0f)
-		qvr::shootlights::projectile (G->trace_endpos, ad_lfinish - ad_lstart, ad_ldamage);
+	if (G->trace_fraction < 1.0f)
+		qvr::shootlights::projectile (G->trace_endpos, ad_lfinish - ad_lstart, ad_ldamage, G->trace_ent.ed ());
 	// if (trace_ent.takedamage > ad_DAMAGE_NO) ad_lighthit = ad_TRUE;
 	if (E (G->trace_ent)->takedamage > G->cVR_OffHand)
 	{

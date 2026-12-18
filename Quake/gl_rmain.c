@@ -1325,6 +1325,8 @@ void R_DrawEntitiesOnList (qboolean alphapass) //johnfitz -- added parameter
 	{
 		if (modelfragments.left > 0 && !alphapass) // QVR: (vr_model_fragments)
 			R_ModelFragmentsBegin ();
+		if (!alphapass) // QVR: shootlights2: where the brush models are (their broken lamps moved with them)
+			VR_ShootlightsBrushEntities (entlist + ofs[2*mod_brush ], ofs[2*mod_brush +1] - ofs[2*mod_brush ]);
 		R_DrawBrushModelsZoned (entlist + ofs[2*mod_brush ], ofs[2*mod_brush +1] - ofs[2*mod_brush ]);
 		if (modelfragments.left > 0 && !alphapass)
 			R_ModelFragmentsEnd (MF_BRUSH, 1);
