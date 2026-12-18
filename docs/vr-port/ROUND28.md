@@ -13462,6 +13462,41 @@ off after every level transition", and "perhaps detect if OBS is open and prompt
   Camera on, not with the tip off, shown once, not again; the eye image of the tip on the gadget).
   Scenes: `flashlight_level_change`, `obs_spectator_tip`.
 
+## particlecost: what grows with the gore pile, and the drips' scan spread over the frames (branch agent/particlecost, 2026-12-18)
+
+- **His trace** (F:\qvr_trace9_profiler3.tracy, 66 s, per 10 s: scratch/pc_trace.py, pc_grow.py, pc_inside.py): edicts
+  stay ~1060 and particles 5-7k the whole run; what grows is the carved, flooded world (the "hull carved" cache 0.29 ->
+  0.92 MB, "live brushes" 0.43 -> 1.74 MB) and everything asking it about liquids: "box3d water and hits" 19 -> 220 ms a
+  second, "box3d ragdolls in liquids" 4.5 -> 75, "drips" 3.5 -> 25 (p99 0.5 -> 4.3 ms, 12.9 ms worst when the window was
+  unfocused at ~4 fps), "bloodstreams" 0.02 -> 0.29 ms/frame, "particle sim" 0.12 -> 0.33, the lightmap pass 0.10 -> 0.21.
+  The drips' frames over 1 ms come 110 ms apart: its look at every alias entity (each gib, each corpse: a liquid lookup,
+  over a liquid a trace down through the carved world, the waterline's halving) all in one frame every 0.1 s. There
+  are no zones inside drips: the rest of its time is not instrumented.
+- **Reproduction** (scratch/pc_make_cfg.py: profiler3.sav, every monster blasted at 45 (wounds and corpses) and again
+  before each window, 20 blasts into the pool's floor between windows; a 432-frame vr_bench window each): it carves
+  (46 -> 135 boxes, 3650 pieces, a carved trace 1.3 -> 3.4 us) and the drops' traces grow with it, but the drips stay at
+  ~0.02-0.04 ms a frame: his session's 10x was not reproduced (his longer fight, a different flood).
+- **The fix** (vr_drips.cpp): `scanSome`: each frame looks at its share of the entities (every one still every 0.1 s:
+  `scan.carry` counts the entities owed, `scan.next` where it left off; the gone wets forgotten once a sweep), not all
+  of them in one frame. The same work, never in one frame. One state struct `scan` (seat_state_legacy: was `nextScan`).
+- **A/B** (ThinLTO, --exclusive with pcprof.lock, ABBA: old1 new1 new2 old2, the reproduction's 7 windows, the old way
+  behind a temporary command; scratch/pc_ab.sh, pc_abmed.py): drips p99 per window 0.15/0.13/0.31/0.19/0.15/0.19/0.18 ->
+  0.09/0.10/0.11/0.10/0.05/0.17/0.09 ms; its mean 0.022 -> 0.029 (each entity now looked at exactly 10 times a second;
+  every 8th frame at 1/72 s before: 9). The other phases even (noise: particle lying 0.36 -> 0.34, light 0.11 -> 0.11).
+  Drips are not deterministic (their random numbers are seeded by the clock): no hash; the particle passes are
+  untouched (vr_particle_jobs_test, lying test below).
+- **Measuring** (vr_profile.hpp phases, vr_bench.cpp): "particle sim", "particle light", "particle verts", "particle
+  lying", "drips", "bloodstreams" are always-on phases now; vr_bench keeps each phase's per-frame times and writes
+  `cpu_phase_pct_ms` (p50, p99, max of each phase that ran). `vr_particle_census` (Debug > Reports: "Particle Census"):
+  the live particles by cell and state (flat, on a liquid, still, emissive, bubbles, 10 s more), the last frame's lit.
+- A first try memoizing the armed humanoids' meshes per bloodstream was dropped: drawnpose::armedMesh memoizes them
+  already. His trace predates carvedidx (box trees over carved pieces) and box3dpre, both shipped since: likely why its
+  growth did not reproduce on next.
+- **Open**: (1) the particle sim's growth (0.12 -> 0.33 ms in his trace; here no per-kind growth: 2.5-4.7k particles,
+  2.9k of them sparks, nothing lying still; the serial pass after the step is half the sim); (2) the lightmap pass's
+  (0.10 -> 0.21); (3) the carved, flooded world's liquid and trace asks (geomodwater::contents, carved traces 1.3 -> 3.4
+  us each over this reproduction's carving), the common cause in his trace: to measure again with a new trace on next.
+
 ## fluidflow: a flood's flow shows -- a sheet out of the breach, a rush of spray (branch agent/fluidflow, 2026-12-18)
 
 His ask: a vertical drop had a waterfall ribbon but no rush; a breach between two rooms (level or lower) showed nothing

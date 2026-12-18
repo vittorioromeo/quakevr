@@ -334,5 +334,6 @@ void bloodSprayTest_f();
 void shoreFoamInfo_f();
 void lightReport_f();
 void wasteReport_f();
+void census_f();
 
 } // namespace qvr::particles
