@@ -15,6 +15,7 @@ qvr_checks [--tree DIR] <check> [arguments]      (--tree: the repository, defaul
   statics [files or folders]     no function-local static/thread_local in Quake/vr that is not constexpr
   seat_state [--tighten] no new mutable file-scope state in client-side code (splitscreen: docs/vr-port/SPLITSCREEN.md)
   test_numbers [--list]          the numbered tests' dispatchers (Quake/game's C++) against Quake/game/test_numbers.txt
+  test_verdicts [--list]         every *_test console command ends on a verdict line (or Misc/quakevr/test_verdicts_allowlist.txt says why not)
   canonical [--list FAM | --tighten]   no new copies of the canonical helpers (Misc/quakevr/canonical_allowlist.txt)
   client_prefs                   every QVR_PREF setting (vr_cvars.inc) is sent (vr_prefs_wire.hpp prefNames), and back
   setpos_walk                    no test script walks (+forward ...) after a setpos with its noclip still on

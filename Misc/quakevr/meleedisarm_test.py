@@ -35,6 +35,7 @@ import slash_sweep  # noqa: E402
 T = qvrtest.Tally("meleedisarm_test")
 check = T.check
 
+SEED = os.environ.get("MD_SEED", "1")  # sv_random_seed: the knight's and the grunt's idle turns the same every run
 SHOULDER = slash_sweep.SHOULDER
 SLASHES = [(s, l) for s in (3.0, 5.0, 8.0) for l in (20, 35, 50)]
 THRUSTS = [3.0, 5.0]
@@ -89,7 +90,7 @@ def cases(out):
 
 
 def script(mode, cs):
-    cmds = ["developer 1", "vr_debug_axestick 1", "vr_debug_embed 1", "vr_embed_keepblade %d" % (1 if mode == "on" else 0)]
+    cmds = ["sv_random_seed " + SEED, "developer 1", "vr_debug_axestick 1", "vr_debug_embed 1", "vr_embed_keepblade %d" % (1 if mode == "on" else 0)]
     for cid, sc, path, frames in cs:
         # (each case on its scene loaded afresh: after `vr_scenario reset` the lean of thrustback never stretched the arm)
         cmds += ["vr_scenario " + sc, "wait90", "echo MACASE " + cid, "vr_mock_play " + path, "wait%d" % frames]

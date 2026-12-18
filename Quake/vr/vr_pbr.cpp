@@ -27,6 +27,7 @@
 #include "vr_files.hpp"
 #include "vr_sha256.hpp"
 #include "vr_mem.hpp"
+#include "vr_testkit.hpp"
 #include "vr_modelmetadata.h"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
@@ -564,11 +565,10 @@ void audit_f()
 
 void pbrTest_f()
 {
-    int  passed{}, total{};
-    auto check = [&](bool ok, const char* label)
+    testkit::Tally tally;
+    auto           check = [&](bool ok, const char* label)
     {
-        ++total;
-        passed += ok;
+        tally.check(ok);
         Con_Printf("pbr test: %s %s\n", label, ok ? "PASS" : "FAIL");
     };
     float normal{}, height{};
@@ -736,7 +736,7 @@ void pbrTest_f()
         }
         check(checked == 6, "both stock box models inspected");
     }
-    Con_Printf("pbr test: %d/%d PASS\n", passed, total);
+    tally.verdict("pbr test");
 }
 } // namespace
 

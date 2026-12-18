@@ -22,6 +22,7 @@
 #include "vr_crtheap.h"
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "vr_jobs.hpp"
+#include "vr_testkit.hpp"
 
 #include "Zancle/Base/FwdStdNew.hpp" // za::AlignValT (std::align_val_t; not <new>)
 
@@ -153,6 +154,7 @@ void allocsitesTest_f()
     ok = ok && after.requestedBytes - before.requestedBytes == 140;
     Con_Printf("vr_alloc_test: %s (CRT semantics, zeroing, realloc contents, alignment, counters, no double count)\n",
                ok ? "PASS" : "FAIL");
+    testkit::verdict("vr_alloc_test", ok ? 1 : 0, ok ? 0 : 1);
 }
 
 // ---- vr_heap ------------------------------------------------------------------------------------------------------

@@ -686,6 +686,7 @@ void reset_f()
     localEvents::testReset();
     srand(1); // Match a fresh process in both interactive and dedicated tests.
     quitOnDisarm();
+    VR_TestCommandsReset(true);
 }
 
 // The wait in progress (one at a time: the commands after it wait with it).
