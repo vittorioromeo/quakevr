@@ -15234,10 +15234,14 @@ His two answers of 2026-12-18 on the questions page.
   surface after a slowing approach of 24 frames, both hands together, and `reach <hand> <inset> on` keeps it on the piece
   while the grip closes (geomoddoors_test.sh `on`): a light piece slides a little as it is touched. No check was loosened.
   The saves are named by seed, so seeds run beside each other.
-  - Before (the old aim): 41/7 to 48/0 by seed. Now: seeds 5 and 9 48/0, 7 47/1, 2 45/3.
-  - Seed 2: one 2.0 kg piece of eight grabs, knocked 10 units away as both hands came in, and the two checks on "the one
-    just let go of" that follow from it. The same seed run with `vr_debug_carry 2` took every piece. No touching fist was
-    seen to be refused.
+  - Now, by seed: 3, 5, 8 and 9 48/0; 1 and 7 47/1; 2 45/3. **Seed 1, the default, was 48/0 with the old aim**: NOT solved.
+  - What is still missed (seed 1, the same in two runs: the 67.5 kg piece and a 2.6 kg one, by one hand; seed 2: a 2.0 kg one,
+    by both) was pushed 7 to 11 units off before the grip. A trace of seed 1 shows the hand's first step, from its parked
+    place to 8 units before the piece in one frame, sweeping through the pieces beside it. Traced (`vr_debug_carry 2`), both
+    seeds took every piece: no touching fist was seen to be refused, so no game fault was found in the grab.
+  - Tried and worse (seeds 1, 2, 5, 9: 43/5 to 47/1): the hand coming slowly from the chest, aimed anew each step, with or
+    without stopping at the first touch. It pushes the light pieces 10 to 19 units off.
   - Seed 7, flat: the player stops in the blown doorway (257 569 24, piece 319 ahead), at the same place in every run. A
-    separate cause, not looked into. The VR walk stopped there too in some runs (seeds 2, 5 and 7), and passed at all four
-    seeds in the last round; how the pieces lie differs from run to run.
+    separate cause, not looked into. The VR walk stopped there too in some earlier runs (seeds 2, 5 and 7).
+  - mp_geomoddoors: the host keeps his fist on the piece as he grips (27/0). mp_geomoddoors_ad 5/1: "B never put at
+    (-2150, 2208, -40)", in its set-up, before any door; not compared with next.
