@@ -356,6 +356,8 @@ vr_pickup_test   22       vr_itemrules_test.cpp             each player's readin
 vr_pickup_test   23       vr_itemrules_test.cpp             a player holding Mjolnir is player.mdl (model index not 0), at rest and in pain, with or without Hipnotic (VR_MjolnirModelTest_Run)
 vr_pickup_test   24       vr_itemrules_test.cpp             ad_crucial's lift1 waits raised (the map's design) and comes down to its bottom once its super shotgun is taken (VR_CrucialLiftTest_Run)
 vr_pickup_test   25       vr_pickup_test.cpp                vrtutorial's lesson 13 after a multiplayer scene: a single-player game, the SPIKE shooter's spike battable (VR_Deflect_IsProjectile), the GRENADE's a VR grenade, the pit deadly within 1 s (VR_TutPitTest_Start; Misc/quakevr/tutorial_start_test.sh)
+vr_pickup_test   26       vr_fgaim_test.cpp                 forcegrab3 (map vrtutorial): the force grab's aim from scripted hand poses at the shelf kit: pointing (taken), an open palm facing it (taken), facing away or gripped (not), 19 degrees off (taken; not at the old cone of 15), the shelf between (not); room 5's floor in reach at 200 and 260 (VR_FgAimTest_Run)
+vr_pickup_test   27       vr_fgaim_test.cpp                 forcegrab3 (map vrtutorial): live, the mock's main hand held up open, palm to the shelf kit, fingers up: the trigger and a flick pull the kit to the hand, a screenshot halfway (VR_FgAimTest_Start; Misc/quakevr/forcegrab_aim_test.sh)
 
 vr_reload_test   1        vr_reload_test.cpp                (VRIsHandEmpty)
 vr_reload_test   2        vr_reload_test.cpp                (VR_Reload_IsRound)
