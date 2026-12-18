@@ -18,10 +18,12 @@
 #include "gl_model.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_brushlight.hpp"
 #include "vr_geomod.hpp"
+#include "vr_geomodtex.hpp"
 #include "vr_gfx.hpp"
 #include "vr_mem.hpp"
 #include "vr_particles.hpp"
@@ -65,6 +67,8 @@ struct Client
     za::Vector<za::Vector<int>> lampsOfLight, lightsOfLamp;
     za::Vector<double>          dim;
     za::U32                     dimSerial{0xffffffffu};
+    za::Vector<double>          gain;                   // (shootlights5: each light's Light Strength)
+    unsigned                    gainMarks{0xffffffffu}; // (geomodtex::generation when found)
     za::Vector<Mask>            masks;
     double                      soundTime{-1.0};
     za::Vector<Heard>           heard, burst; // (this frame's sounds, bursts)
@@ -768,6 +772,47 @@ double lightDim(int light)
         }
     }
     return client.dim[static_cast<za::SizeT>(light)];
+}
+
+double lightGain(int light)
+{
+    if (!ensureClient())
+    {
+        return 1.0;
+    }
+    makeLights();
+    if (light < 0 || static_cast<za::SizeT>(light) >= client.lampsOfLight.size())
+    {
+        return 1.0;
+    }
+    if (client.gainMarks != geomodtex::generation())
+    {
+        client.gainMarks     = geomodtex::generation();
+        const World&       w = client.world;
+        za::Vector<double> strength(w.textures.size(), 1.0);
+        bool               any = false;
+        for (za::SizeT k = 0; k < w.textures.size(); k++)
+        {
+            const ::texture_s* t = w.textures[k].tex;
+            strength[k]          = t ? static_cast<double>(geomodtex::marksOf(t->name).lightStrength) : 1.0;
+            any                  = any || za::abs(strength[k] - 1.0) > 1e-4;
+        }
+        client.gain.assign(client.lampsOfLight.size(), 1.0);
+        for (za::SizeT j = 0; any && j < client.lampsOfLight.size(); j++)
+        {
+            // (its lamps' area's mean: a light between a strong lamp and a plain one, half way)
+            double all = 0.0, sum = 0.0;
+            for (const int i : client.lampsOfLight[j])
+            {
+                const Lamp&  l  = w.lamps[static_cast<za::SizeT>(i)];
+                const double wt = za::max(l.weight, 1e-6);
+                all += wt;
+                sum += wt * strength[static_cast<za::SizeT>(l.texture)];
+            }
+            client.gain[j] = all > 0.0 ? sum / all : 1.0;
+        }
+    }
+    return client.gain[static_cast<za::SizeT>(light)];
 }
 
 za::U32 serial()

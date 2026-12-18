@@ -36,7 +36,7 @@ namespace qvr::shootlights
 namespace
 {
 
-constexpr int    minTexels    = 8;     // a region this big or more is a lamp
+constexpr int    minTexels    = 8;     // a region this big or more is a lamp (on a small texture: minTexelsOf)
 constexpr int    mostTiles    = 4096;  // a surface's tiles looked at, at most (a region's)
 constexpr double onFace       = 0.3;   // a lamp: this share of its region's box on the face, at least
 constexpr double onBandFace   = 0.01;  // ... a band's: any sliver (its cluster breaks as one; none left lit)
@@ -47,6 +47,22 @@ constexpr int    labelTexMost = 1024;  // a texture's side, at most
 // brightest channel) are its lamps; every lamp grown this many texels (tlight02's lit yellow rim, tlight11's edges)
 constexpr int autoCut  = 200;
 constexpr int autoGrow = 2;
+// shootlights5: a light panel painted without fullbrights whose name says nothing (Dawn of the Machine's mg_tech04_8g,
+// mg_cwall1_1b; Dimension of the Machine's ceil1_17, ceil1_7): its texels at autoCut or brighter are its lamps when
+// they are that bright over the texture's median this many times and no more than panelMost of it (a pale stone, a
+// white tile, a sign: no lamp)
+constexpr double panelLift = 2.2;
+constexpr double panelMost = 0.30;
+// ... and a glowing texture of these names is no lamp unmarked (Dimension of the Machine's TF_Lava: a blast by it
+// broke hundreds of "lamps")
+constexpr const char* notLamps[] = {"lava", "magma", "fire", "flame"};
+
+// A lamp's least texels: 8, on a small texture (Dimension of the Machine's 16x16 ceil1_4: lamps of 4-6) a 64th of it,
+// 4 at least.
+[[nodiscard]] int minTexelsOf(za::SizeT n)
+{
+    return za::max(4, za::min(minTexels, static_cast<int>(n / 64)));
+}
 
 [[nodiscard]] int wrapIndex(int v, int n)
 {
@@ -98,9 +114,41 @@ void span(const za::Vector<za::U8>& occupied, int n, int& start, int& len)
     return static_cast<int>(za::max(c & 0xffu, za::max((c >> 8) & 0xffu, (c >> 16) & 0xffu)));
 }
 
+// The brightness cut of a texture without (enough) fullbrights (0: none): autoCut for a light texture by name, or
+// for a light panel (panelLift, panelMost).
+[[nodiscard]] int panelCut(const char* name, const za::U8* px, za::SizeT n, int least)
+{
+    if (lightfixtures::lightTexture(name))
+    {
+        return autoCut;
+    }
+    int counts[256]{};
+    for (za::SizeT i = 0; i < n; i++)
+    {
+        counts[brightness(px[i])]++;
+    }
+    za::SizeT seen   = 0;
+    int       median = 0;
+    while (median < 255 && (seen += static_cast<za::SizeT>(counts[median])) * 2 < n)
+    {
+        median++;
+    }
+    za::SizeT hot = 0;
+    double    sum = 0.0;
+    for (int b = autoCut; b < 256; b++)
+    {
+        hot += static_cast<za::SizeT>(counts[b]);
+        sum += static_cast<double>(b) * counts[b];
+    }
+    const bool panel = hot >= static_cast<za::SizeT>(least) &&
+                       static_cast<double>(hot) <= panelMost * static_cast<double>(n) &&
+                       sum / static_cast<double>(za::max<za::SizeT>(hot, 1)) >= panelLift * za::max(median, 1);
+    return panel ? autoCut : 0;
+}
+
 } // namespace
 
-void findRegions(const texture_t* t, TexLamps& out)
+void findRegions(const texture_t* t, TexLamps& out, bool usePaint)
 {
     out     = TexLamps{};
     out.tex = t;
@@ -114,22 +162,34 @@ void findRegions(const texture_t* t, TexLamps& out)
     const za::U8*          px    = reinterpret_cast<const za::U8*>(t + 1);
     const geomodtex::Marks marks = geomodtex::marksOf(t->name);
     za::Vector<za::U8>     glow(n), dil(n), mask(n);
-    int                    fullbright = 0;
+    // shootlights5: a see-through texture's index 255 (a grate's holes: {mgrate2) is no lamp
+    const bool seeThrough = t->name[0] == '{';
+    const auto lit        = [&](za::SizeT i) { return px[i] >= 224 && !(seeThrough && px[i] == 255); };
+    const int  least      = minTexelsOf(n);
+    int        fullbright = 0;
     for (za::SizeT i = 0; i < n; i++)
     {
-        fullbright += px[i] >= 224 ? 1 : 0;
+        fullbright += lit(i) ? 1 : 0;
     }
-    // (what counts as lamp: its fullbrights; a light texture without them, its brightest texels; or as marked)
+    // shootlights5: painted by hand (Texture Tweaks > Paint Lamps): its texels exactly, nothing closed or grown
+    int                paintW = 0, paintH = 0;
+    za::Vector<za::U8> painted;
+    const bool paint = usePaint && geomodtex::paintOf(t->name, paintW, paintH, painted) && paintW == W && paintH == H &&
+                       painted.size() == n;
+    // (what counts as lamp: its fullbrights; a light texture or a light panel without them, its brightest texels; or
+    // as marked)
     out.cut     = marks.lightCut >= 0 ? za::min(marks.lightCut, 255)
-                                      : (fullbright < minTexels && lightfixtures::lightTexture(t->name) ? autoCut : 0);
-    out.grow    = marks.lightGrow >= 0 ? za::min(marks.lightGrow, 2) : autoGrow;
+                                      : (fullbright < least ? panelCut(t->name, px, n, least) : 0);
+    out.grow    = paint ? 0 : (marks.lightGrow >= 0 ? za::min(marks.lightGrow, 2) : autoGrow);
+    out.painted = paint;
     int glowing = 0;
     for (za::SizeT i = 0; i < n; i++)
     {
-        glow[i] = px[i] >= 224 || (out.cut > 0 && brightness(px[i]) >= out.cut) ? 1 : 0;
+        glow[i] = paint ? (painted[i] ? 1 : 0)
+                        : (lit(i) || (out.cut > 0 && brightness(px[i]) >= out.cut && !(seeThrough && px[i] == 255)) ? 1 : 0);
         glowing += glow[i];
     }
-    if (glowing < minTexels)
+    if (glowing < (paint ? 1 : least))
     {
         return;
     }
@@ -167,7 +227,7 @@ void findRegions(const texture_t* t, TexLamps& out)
                 }
             }
             const za::SizeT i = static_cast<za::SizeT>(y * W + x);
-            mask[i]           = glow[i] || all ? 1 : 0;
+            mask[i]           = glow[i] || (all && !paint) ? 1 : 0;
         }
     }
     // (joined 8-way, across the tile's edges; a region of enough texels a lamp)
@@ -204,7 +264,7 @@ void findRegions(const texture_t* t, TexLamps& out)
             }
         }
         comps++;
-        if (static_cast<int>(cells.size()) < minTexels || regions >= static_cast<int>(noRegion))
+        if (static_cast<int>(cells.size()) < (paint ? 1 : least) || regions >= static_cast<int>(noRegion))
         {
             continue;
         }
@@ -761,8 +821,13 @@ bool autoShootable(const TexLamps& tl)
 {
     // (shootlights2: an animated light texture too -- its lamps the first frame's, dark in every frame)
     const bool animated = tl.tex && (tl.tex->name[0] == '+' || tl.tex->name[0] == '-');
+    bool       named    = false; // (shootlights5: lava, fire: no lamps unmarked)
+    for (const char* w : notLamps)
+    {
+        named = named || (tl.tex && q_strcasestr(tl.tex->name, w));
+    }
     return !tl.regions.empty() && tl.tex && (!animated || lightfixtures::lightTexture(tl.tex->name + 2)) &&
-           tl.glow <= mostGlow;
+           tl.glow <= mostGlow && (tl.painted || !named || lightfixtures::lightTexture(tl.tex->name));
 }
 
 bool markedShootable(const TexLamps& tl)
@@ -780,6 +845,28 @@ int lampsOf(const texture_t* t)
     TexLamps tl;
     findRegions(t, tl);
     return static_cast<int>(tl.regions.size());
+}
+
+void lampMask(const texture_t* t, za::Vector<za::U8>& out)
+{
+    TexLamps tl;
+    findRegions(t, tl);
+    out.assign(t ? static_cast<za::SizeT>(t->width) * static_cast<za::SizeT>(t->height) : 0, 0);
+    for (za::SizeT i = 0; i < tl.label.size() && i < out.size(); i++)
+    {
+        out[i] = tl.label[i] != noRegion ? 1 : 0;
+    }
+}
+
+void foundMask(const texture_t* t, za::Vector<za::U8>& out)
+{
+    TexLamps tl;
+    findRegions(t, tl, false);
+    out.assign(t ? static_cast<za::SizeT>(t->width) * static_cast<za::SizeT>(t->height) : 0, 0);
+    for (za::SizeT i = 0; i < tl.label.size() && i < out.size(); i++)
+    {
+        out[i] = tl.label[i] != noRegion ? 1 : 0;
+    }
 }
 
 bool shootable(const texture_t* t)

@@ -64,7 +64,10 @@ void parse(); // QVR_SVC_SHOOTLIGHT
 void draw();  // the broken and flickering lamps darkened (each eye, the opaque pass)
 // Light `light` (brushlight's number): the share of it its broken lamps take off (shootlights2: each lamp its glowing
 // area's share of all of the light's lamps; 1 all broken, 0 none). serial: bumped at each change (lightfixtures).
-[[nodiscard]] double  lightDim(int light);
+[[nodiscard]] double lightDim(int light);
+// shootlights5: light `light`'s Light Strength (Texture Tweaks, per texture): its lamps' textures', by their area (1:
+// none set, or no lamps). lightfixtures relights it at that strength (a dimmed light's share of what is left).
+[[nodiscard]] double  lightGain(int light);
 [[nodiscard]] za::U32 serial();
 // The client's broken lamps of the world (not a brush model's) as flat boxes on their planes: what is left of each in
 // a carve (a runtime piece's face there) drawn without its glow (lightfixtures' dark list; shootlights2).
@@ -81,6 +84,10 @@ void brokenRects(za::Vector<DarkRect>& out);
 // The lamps a tile of texture `t` has (0: none), and whether a shot breaks them (its mark, or auto).
 [[nodiscard]] int  lampsOf(const ::texture_s* t);
 [[nodiscard]] bool shootable(const ::texture_s* t);
+// shootlights5 (Texture Tweaks > Paint Lamps): texture `t`'s lamp texels now (width x height, 1 a lamp's; painted or
+// found), and those found from its texels alone (its painted lamps left out).
+void lampMask(const ::texture_s* t, za::Vector<za::U8>& out);
+void foundMask(const ::texture_s* t, za::Vector<za::U8>& out);
 
 // vr_shootlights_lamps [mend|aim]: the map's lamps, those broken; mend: every one whole again (server); aim: what
 // the player points at (Debug > World).
