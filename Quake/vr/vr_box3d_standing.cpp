@@ -306,7 +306,10 @@ namespace
 // walk is not one he is held by: it stays a prop he pushes, as a crate. So is one that rocked or was shoved into his
 // body and can't be pushed out of it (jammed against the doorway's frame): each step deeper into it is stopped
 // (VR_PropLetsOut) with no bump, as the whole move is in it (SV_FlyMove: allsolid); uncounted, he stood there for good
-// (doorway: e1m1, sv_random_seed 7). (Measured 2026-12-13, e1m1's first door blown
+// (doorway: e1m1, sv_random_seed 7). And one he creeps up or along by fits: no frame's pace alone tells (a jerk at
+// 0.9 m/s started the count again, 4 s long, at 0.4 m/s in all: seed 12), so his way over the whole time counts too.
+// Both only while he walks (his stick or keys): a piece leaning on him as he stands there is no walk held up.
+// (Measured 2026-12-13, e1m1's first door blown
 // and a remote player walking into its doorway: on origin/next he stood there for good, 3 runs of 3; with the pieces
 // at a panel's weight he got through in 1.2 s, in 5.2 s, and not in 6 s.)
 void noteHeldUp(float dt)
@@ -320,8 +323,11 @@ void noteHeldUp(float dt)
     world->heldUp.resize(static_cast<za::SizeT>(svs.maxclients) + 1);
     for (World::HeldUp& h : world->heldUp)
     {
-        h.bumped = h.heldIn;
-        h.heldIn = false;
+        const auto  i   = static_cast<int>(&h - world->heldUp.data());
+        const auto* cmd = i >= 1 && i <= svs.maxclients ? &svs.clients[i - 1].cmd : nullptr;
+        h.walks         = cmd && (cmd->forwardmove != 0.f || cmd->sidemove != 0.f);
+        h.bumped        = h.heldIn && h.walks;
+        h.heldIn        = false;
     }
     for (const World::Bump& b : world->bumps)
     {
@@ -363,14 +369,25 @@ void noteHeldUp(float dt)
                        static_cast<double>(pace),
                        static_cast<double>(h.held));
         }
-        if (span <= 0.0 || span > lookMost || h.bumpedAt < 0.0 || since < 0.0 || since > bumpGap ||
-            pace >= vr_box3d_giveway_speed.value)
+        if (span <= 0.0 || span > lookMost || h.bumpedAt < 0.0 || since < 0.0 || since > bumpGap)
         {
-            h.held = 0.f;
+            h.held   = 0.f;
+            h.window = 0.f;
+            h.from   = at;
             continue;
         }
-        h.held += static_cast<float>(span);
-        if (h.held >= after)
+        h.held    = pace >= vr_box3d_giveway_speed.value ? 0.f : h.held + static_cast<float>(span);
+        h.window  = h.walks ? h.window + static_cast<float>(span) : 0.f;
+        h.from    = h.walks ? h.from : at;
+        bool slow = h.held >= after;
+        if (h.window >= after)
+        {
+            const float way = glm::length(glm::vec2{at.x - h.from.x, at.y - h.from.y}) / world->m2u; // m
+            slow            = slow || way < vr_box3d_giveway_speed.value * h.window;
+            h.window        = 0.f;
+            h.from          = at;
+        }
+        if (slow)
         {
             h.held      = 0.f;
             h.passUntil = qcvm->time + static_cast<double>(vr_box3d_giveway_pass.value);
