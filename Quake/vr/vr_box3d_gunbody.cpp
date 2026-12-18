@@ -136,12 +136,14 @@ void weaponBox(const qmodel_t* m, glm::vec3& mid, glm::vec3& half)
            region == VR_REGION_LEG || (region == VR_REGION_ARM && !ZA_STRNCMP(b.name, "upperarm", 8));
 }
 
-// Ragdoll `r`'s weapon's friction: its corpse's; none while it aims with the weapon off the level, so that a shouldered
-// gun slides out along its body. (testfails3: only then. Without it in every stagger, a held knight's sword slid over
-// its legs and it lost its stance, and a grunt's gun arm stayed a hand's width short of its aim.)
+// Ragdoll `r`'s weapon's friction: its corpse's on the level (`level`) and on its own body while it staggers; none on
+// its own body while it aims, falls or lies, so that a shouldered gun slides out along it. (gunfriction: without it in
+// a stagger too, a held knight's sword slid over its legs and it lost its stance, and a grunt's gun arm stayed a hand's
+// width short of its off hand.)
 [[nodiscard]] float gunFriction(const RagdollBodies& r, bool level)
 {
-    return !level && r.active.on && r.active.aim.on ? 0.f : world->slots[r.num].corpseFriction;
+    const bool staggers = r.active.on && r.active.stagger.on && !r.active.aim.on;
+    return level || staggers ? world->slots[r.num].corpseFriction : 0.f;
 }
 
 // A gun shape: the box (half sizes `h`, metres) at `xf` in hand part body `body` of ragdoll `num`, `density` (kg/m^3).
