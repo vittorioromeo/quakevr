@@ -54,6 +54,10 @@ void setupView(const hands::State& s, view::ViewEntity& ve);
 // state"): where it is, its model shown, lit, its reach.
 void netLamp(VrDrawnLamp& out);
 
+// An online client's level change (VR_OnRemoteLevelChange), the current seat's: out, left where it is worn, as
+// saveState does on the host.
+void remoteLevelChange();
+
 // Another player's torch (vr_mpavatar.cpp; `lamp` from his entity's origin `origin`): its model placed in `ve` (hidden
 // when his is not shown) and, lit, its beam's spot, spill and glow lights as yours are lit (unshadowed; keys of
 // `player`). And its beam's visible cone in the air (flashbeam, vr_flashlight_beams 2: so that you see whose torch is

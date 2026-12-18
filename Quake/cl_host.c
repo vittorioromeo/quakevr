@@ -150,6 +150,8 @@ static void Host_Reconnect_f (void)
 
 	if (!CL_SeatHeadless ()) // QVR: (the loading plaque is seat 0's screen)
 		SCR_BeginLoadingPlaque ();
+	if (demo->signon == SIGNONS && !VR_HostsWorld ()) // QVR: (in his game: not the first join, Host_Connect_f)
+		VR_OnRemoteLevelChange ();
 	CL_ClearSignons ();		// need new connection messages
 }
 

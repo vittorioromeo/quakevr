@@ -282,6 +282,8 @@ extern "C"
         int levelChange); // before a save snapshot or changelevel parms are captured (a changelevel: put out)
     void VR_CrouchDisconnected(void); // CL_Disconnect, seat 0: the crouch toggle let go (vr_seated.cpp)
     void VR_CrouchLoading(int on);    // around the disconnect of a save's load: the toggle kept
+    void VR_OnRemoteLevelChange(
+        void); // Host_Reconnect_f, a client in another's game: its next level (the seat's flashlight put out)
     void VR_OnFreshStart(void); // Host_Map_f, Host_Loadgame_f: a game started afresh or loaded, not a changelevel (the flashlight off)
     int VR_MenuRunsGame(void); // Host_ServerFrame: nonzero if a single player game runs on under the menu (live preview)
     int VR_RuntimeMenuPause(
