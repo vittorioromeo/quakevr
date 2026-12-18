@@ -13744,3 +13744,4 @@ before carvedidx's trees; particlecost: a carved trace 1.3 -> 3.4 us).
   migration, kick vs bind at the holsters, swimming dives as with Off. `Misc/quakevr/tutorial_steps_test.sh`: a walk
   through every new step. Note: `vr_crouch_test` was already a game cvar; the test command is named apart.
 - **Open**: the crouch tip text says "right stick" (the default turning stick); left-handed players get the left one.
+  agrunt_71 (drops enforcer) and flash_grab (m3_534) fail the same on a 4cbf527df1 build: not from this branch.
