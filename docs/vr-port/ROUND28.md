@@ -14499,3 +14499,53 @@ Points 2, 5 to 11 of the outside review's part 2, each its own commit (1, 3 and 
   hashes; its 0.5 ms main thread check sits at its limit on both), mp_geomodwater 9/1, mp_geomodflood 7/12.
 - fluidprop_test's emptied pool failed on next too: it looked for a waterfall once the floods had settled, when it has
   ended. `pools` now keeps the most falls seen while settling, so "not replayed" is checked over that whole time.
+
+## shootlights6: the lamps of his saves lightbug3 to 8, blades in lamps, no button breaks (branch agent/shootlights6, 2026-12-18)
+
+His words: "the pointed-at lamps don't seem to be shootable despite their textures in vr_texstudio being marked as such",
+"Throwing a bladed weapon that can embed into wall point-first into a light doesn't seem to damage/break it", "the
+pointed-at lamps still don't seem to be shootable, but they do not appear as textures in vr_texstudio", and after the
+lamp review "No button should break".
+
+- **lightbug3, 4, 5 (mg3 start): the fixture is drawn but not solid.** mg_tech04_8g/8f are world faces with nothing solid
+  behind them, 4 to 8 units in front of a solid beam. The shot went through and the lookup, from 4 units before the end,
+  found the beam. 1745 world lamp faces are so, on 28 maps of the local games (most: mg1 horde3, horde4, horde7, mg3 start,
+  mg1 mge2m2, mge3m1, mg3 map3).
+- **lightbug6, 7 (mg1 start): the lamp is a brush model made static** (wmet4_21_JM on `*33` and `*4`, a func_illusionary:
+  the server keeps no entity, the client draws it). Shots go through. lightbug8's is the same texture on solid world
+  geometry, so that one broke. About 1500 lamp faces are so (most: ad_azad, mg1 hub, ad_tfuma, mg1 start).
+- **Loose lamps** (vr_shootlights_internal.hpp, `looseAlong`): `Lamp::loose` (the point a unit behind is open), and the
+  models in `VR_ShootlightsNoteStatic` (PF_makestatic) or on a SOLID_NOT entity. `hitAt` looks back along the shot for the
+  first whole one it went through, before the lamp at its end: a player's or a monster's own shot from where they stand;
+  a nail, a thrown thing or a blow within `vr_shootlights_loose` (32) units of where it stopped. A blast reaches them
+  from behind too. A nail that flies through a lamp hanging further than that from a wall does not break it.
+- **A lamp's surface number was sent as 16 bits.** 19 maps have more than 65535 surfaces (mg1 hub, start, mge1m1, mge2m1,
+  mge2m2, mge4m1, mge5m2; mg3 map2b, map5, map6, map7, secret2; ad_azad, lavatomb, magna, sepulcher, swampy, tears,
+  tfuma): a lamp past that broke on the server and stayed lit on screen. 32 bits now, network version 75.
+- **Blades**: a blade that sticks never gets to Box3D's hard hit, which is what breaks a lamp for the blunt side.
+  `callStuck` (vr_axestick.cpp, every way a blade sticks) strikes the lamp at the same damage for its speed.
+- **Buttons**: an entity whose classname has "button" in it (func_button, func_axe_button, func_elvtr_button,
+  mge2m2_electrode_button) has no breakable lamps, whatever its texture's mark; one broken in an older save is whole
+  after the load. `_switch_1`, `newspd_but1`, `speedbz_but1` (marked lamps in his review) and `platbut1` are marked 0 for
+  any other brush that shows them; lamp_verdicts_test.py has them in `NO_BUTTON_BREAKS`, his export files unchanged.
+  Kept as he marked them: `switch_1` (an arrow sign on plain walls in 16 maps, on a button in 2), `bmk_pnl07a`.
+- **A removed brush entity's dark lamp stayed in the air**: places are stamped with the host frame and drawn only when
+  this frame or the last drew the entity (so the other eye, seat or view of a frame still counts).
+- **uncarvedPieces' one-second timer**: a line meets a carved wall's piece only once its model is made, a frame or more
+  after its box moved `geomod::version()`; the timer was there to ask again. The cache is keyed on
+  `brushes::worldPieceSerial()` as well now, which changes with each such model. A carved func_wall's or func_illusionary's
+  broken lamp loses its carved part too.
+- **A static brush model's lamps dim their room light** (makeLights skipped every brush model).
+- **vr_texstudio** did not see static brush models (they are in cl_visedicts only while a view is drawn); it does now. A
+  model before the wall under the crosshair is named: "a model with its own skin. Only the map's textures can be edited
+  here."
+- The boundary check's 12 rows for the shootlights test module are the same as agent/testfails' (e15a3af466).
+- `vr_shootlights_lamps aim [x y z pitch yaw]` also names the loose lamp a line goes through, the entities it passes, and
+  a button.
+- **His paint over the review**: he painted `mg_tech04_8g`'s lamps in vr_texstudio after the review ("Paint", 20dd3fc77e).
+  lamp_verdicts_test.py asks of a painted texture only that its lamps are lamps, not the review page's mask.
+- **Tests**: `bash Misc/quakevr/shootlights6_test.sh <agent>` (new): each of the six saves' aims (3/0 each; lightbug6 by
+  the gun's line, since the eyes' line passes 3 units under the lamp), `s6_loose` on mg1's and mg3's start, `s6_many`,
+  `s6_button`, `s6_blade`. shootlights2 (`extra`) has a new phase: a removed pillar leaves no dark lamp in the air. His
+  saves were also played flat with real shots, 4 per save: the lamp he aimed at goes dark in 3 to 7 (8's was broken
+  already). One pistol bullet only makes a lamp flicker.
