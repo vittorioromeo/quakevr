@@ -1,0 +1,8 @@
+# lamps_buttons: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". oldtests (ROUND28): e4m1, the map shootlights6_test.sh's s6_button checks: no button's lamps break.
+title e4m1: wall buttons and switches to shoot
+map e4m1
+god
+notarget
+give "Shotgun" main
+give "Axe" off
+cmd give s 100

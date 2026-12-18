@@ -1,0 +1,6 @@
+# mp_flashlight: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". oldtests (ROUND28): flashlight_level_change in coop (mp_levelkeeps, the mp test, has a real second client).
+title Coop on e1m1 with the flashlight lit: a level change puts it out
+mp coop
+map e1m1
+god
+cmd vr_flashlight_toggle

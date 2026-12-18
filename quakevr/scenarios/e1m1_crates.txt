@@ -1,0 +1,5 @@
+# e1m1_crates: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". oldtests (ROUND28): e1m1 as it starts, its crates and their dynamite.
+title e1m1 from its start: its crates and their dynamite
+map e1m1
+god
+notarget

@@ -1,0 +1,8 @@
+# lamps_mg3_map1: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". oldtests (ROUND28): Dawn of the Machine's map1: its light panels without glowing pixels (shootlights5_test.sh's textures). Needs MG3.
+title Dawn of the Machine map1: its light panels to shoot out
+campaign mg3
+map map1
+god
+notarget
+give "Shotgun" main
+cmd give s 100

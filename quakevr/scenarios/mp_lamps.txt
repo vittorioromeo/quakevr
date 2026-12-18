@@ -1,0 +1,9 @@
+# mp_lamps: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". oldtests (ROUND28): lamps_start in coop: a lamp hit without breaking it, the others stay in the game.
+title Coop on the start map: a lamp to hit, a bot beside you
+mp coop
+map start
+start 80 1648 104 180
+god
+give "Shotgun" main
+cmd give s 100
+bot passive 64 48 "Shotgun"
