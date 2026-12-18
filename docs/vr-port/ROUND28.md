@@ -13600,6 +13600,22 @@ burst, a break sound, that region dark and its light(s) off through lightfixture
   a broken band pillar can show a one-pixel lit edge on its neighbouring face at a grazing angle; agrunt 21/31/32 fail
   the same on next 5e9619d4a9 (not this change), agrunt 276 only in the batch.
 
+## questmanual: installing to a Quest by hand, without the setup exe (branch agent/questmanual, 2026-12-18)
+
+docs/INSTALL.md "Installing to a Quest by hand" (under "Installing to a Meta Quest"; linked from the contents) is for
+players who can't run QuakeVR-Setup.exe (Discord, 2026-12-14: "-basedir" crash, "what path do I create"). Facts from the
+code: the folder is `/sdcard/Android/data/com.vittorioromeo.quakevr/files` (QuestFiles.DeviceRoot; the base dir,
+vr_android.cpp VR_AndroidStart); what goes there is QuestFiles.Plan's list (id1 paks lower case, the zip's top-level
+`quakevr` less `tools/` and `xr_layers/`, optional music in Ogg/WAV, packs, `rerelease/id1` for dopa/mg1/mg3, HD
+textures, `quakevr/relit_custom`, mods without saves). The app must not be started before the copy: VR_AndroidStart
+makes `quakevr/crash` (so `quakevr/`) as the app's, which adb can't write (QuestInstaller.NotWritableText: uninstall
+clears it). The permissions line is the installer's (chgrp ext_data_rw, folders 2777, files 0666); Android/README.md's
+dev line moved from 0777 to the same (0777 clears set-group-ID; later pushes then fail "remote fchown failed"). The
+"-basedir" message is W_LoadWadFile's (no readable id1/pak0.pak); crash reports in `quakevr/crash/`, readable over USB
+only after `vr_android_share`. Also fixed: the installer paragraph said WAV-only music; the Quest plays Ogg too
+(QuestFiles.MusicFormats, android.cmake stb_vorbis).
+- **Open**: not tried on a headset: whether SideQuest's own folder uploads need the permissions line (said: run it
+  after any copy), and Windows Explorer (MTP) copies into Android/data (not mentioned).
 ## carvedtrace: a sweep through the carved world meets each carved brush's pieces once, those on its line (branch agent/carvedtrace, 2026-12-18)
 
 Found by stealthnoise and particlecost: line tests got dearer as craters piled up (stealthnoise: 2 -> 10-13 us a line,
