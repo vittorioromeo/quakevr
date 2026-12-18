@@ -25,6 +25,7 @@
 #include "vr_mgroups.hpp"
 #include "vr_fatigue.hpp"
 #include "vr_toolgun.hpp"
+#include "vr_blastcarve.hpp"
 #include "vr_brushes.hpp"
 #include "vr_deform.hpp"
 #include "vr_worldcells.hpp"
@@ -214,6 +215,7 @@ extern "C" void VR_ServerStopDownloads()
 
 extern "C" void VR_ServerShutdown()
 {
+    qvr::blastcarve::shutdown(); // (before the pool and the brushes go)
     qvr::hull::finishLoads();
     qvr::box3d::finishLoads();
     VR_TexCacheFinishWrites();
