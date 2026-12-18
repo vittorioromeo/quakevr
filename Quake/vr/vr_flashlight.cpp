@@ -3324,6 +3324,11 @@ void drawTranslucent()
     gfx::draw(triangles, gfx::sceneViewProjection(), state);
 }
 
+bool lampLit(int hand)
+{
+    return hand >= 0 && hand < 2 && st().hovered[hand];
+}
+
 void notePress(int hand)
 {
     if (hand < 0 || hand > 1)

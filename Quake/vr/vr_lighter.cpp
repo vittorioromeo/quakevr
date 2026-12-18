@@ -398,6 +398,10 @@ bool button(int h, bool grip, bool pressed)
             return false;
         if (!reachesBelt(s, slot, h))
             return false;
+        // What was lit as you pressed is what you take: where the two reaches meet, the hand a hair on from the last
+        // view got the lighter with the lamp lit (testfails2, flash_grab's m3_534).
+        if (flashlight::lampLit(h))
+            return false;
         take(h);
     }
     took = true;
