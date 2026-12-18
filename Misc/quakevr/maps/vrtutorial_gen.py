@@ -2244,8 +2244,8 @@ def build_crouchtut():
     with late():
         # lesson 1's room, by the menu's tip: the crouch (vr_crouch_button 1: the turning stick pulled down) and the
         # Spectator Camera for recording (flashobs' tip says the same where OBS runs)
-        tip("t1_crouch", "CROUCH: pull the {btn:stick_r}right stick down" + N + "(again to stand up), or crouch for real." +
-            N + "Running, pulling it down slides.", 560, 400, 60, 160)
+        tip("t1_crouch", "CROUCH: pull the {btn:stick_r}right stick down;" + N + "again to stand. Running, it slides.",
+            560, 400, 60, 160)
         tip("t1_spectator", "Recording a video? Switch on the" + N + "Spectator Camera (bottom left of the" + N +
             "menu); Recording settings tune it.", 380, 120, 60, 140)
         # lesson 7, the fist fight: holding enemies (vr_foegrab, the neck snap), after the disarm's tip

@@ -32336,7 +32336,7 @@
 "classname" "func_vr_tip"
 "origin" "560 400 60"
 "tipname" "t1_crouch"
-"message" "CROUCH: pull the {btn:stick_r}right stick down\n(again to stand up), or crouch for real.\nRunning, pulling it down slides.{flat}CROUCH: hold {key:vr_flat_key_crouch}.\nRunning, it slides."
+"message" "CROUCH: pull the {btn:stick_r}right stick down;\nagain to stand. Running, it slides.{flat}CROUCH: hold {key:vr_flat_key_crouch}.\nRunning, it slides."
 "distance" "184"
 }
 // entity 468
