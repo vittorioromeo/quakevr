@@ -4252,4 +4252,5 @@ QVR_TUNABLE(vr_shootlights_glass, "2") // ... the glass thrown off a hit or a br
 QVR_TUNABLE(vr_shootlights_glass_size, "1.7") // ... the shards this many times as big
 QVR_TUNABLE(vr_shootlights_hit_volume, "1") // ... a hit's glass clink: its volume (0-1)
 QVR_TUNABLE(vr_shootlights_break_volume, "1") // ... a break's smash: its volume (0-1)
+QVR_TUNABLE(vr_shootlights_near, "8") // ... a hit on a light texture between its lamps (no lamp texel there) breaks the nearest lamp on that face within this many texels (0: only a hit on a lamp)
 QVR_TUNABLE(vr_shootlights_attenuation, "0.6") // ... the glass sounds' attenuation (Quake's: 1 normal, 0.5 heard twice as far)

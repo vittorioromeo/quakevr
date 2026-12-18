@@ -26,6 +26,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_geomodtex.hpp"
 #include "vr_lightfixtures.hpp"
+#include "tunables/vr_tunables_misc_s.hpp"
 
 namespace qvr::shootlights
 {
@@ -653,13 +654,51 @@ int surfaceAlong(const qmodel_t& m, const mnode_t* node, const glm::dvec3& a, co
     const double st = hit.x * vs[0] + hit.y * vs[1] + hit.z * vs[2] + vs[3];
     const double tt = hit.x * vt[0] + hit.y * vt[1] + hit.z * vt[2] + vt[3];
     const int    x = static_cast<int>(za::floor(st)), y = static_cast<int>(za::floor(tt));
-    const za::U8 r = tl.label[static_cast<za::SizeT>(wrapIndex(y, tl.H) * tl.W + wrapIndex(x, tl.W))];
-    if (r == noRegion)
+    // (the lamp of texel x, y on this face; -1 none: the lamp's frame, the wall round it, or its tile not on the face)
+    const auto lampOf = [&](int tx, int ty, double ps, double pt)
     {
-        return -1; // (the lamp's frame, the wall round it)
+        const za::U8 r = tl.label[static_cast<za::SizeT>(wrapIndex(ty, tl.H) * tl.W + wrapIndex(tx, tl.W))];
+        if (r == noRegion)
+        {
+            return -1;
+        }
+        const Region& g = tl.regions[r];
+        return w.find(item,
+                      r,
+                      static_cast<int>(za::floor((ps - g.x0) / tl.W)),
+                      static_cast<int>(za::floor((pt - g.y0) / tl.H)));
+    };
+    const int on = lampOf(x, y, st, tt);
+    // shootlights4: a near miss (between tlight10's bulbs, by a strip's lamp) hits the nearest lamp on the face within
+    // vr_shootlights_near texels (ring by ring outwards; the nearest texel's centre in a ring wins)
+    const int reach = za::clamp(static_cast<int>(vr_shootlights_near.value), 0, 64);
+    for (int ring = 1; on < 0 && ring <= reach; ring++)
+    {
+        int    best  = -1;
+        double bestD = static_cast<double>(reach) * reach + 1.0;
+        for (int dy = -ring; dy <= ring; dy++)
+        {
+            for (int dx = -ring; dx <= ring; dx += (dy == -ring || dy == ring) ? 1 : 2 * ring)
+            {
+                const double ps = x + dx + 0.5, pt = y + dy + 0.5;
+                const double d = (ps - st) * (ps - st) + (pt - tt) * (pt - tt);
+                if (d < bestD)
+                {
+                    const int l = lampOf(x + dx, y + dy, ps, pt);
+                    if (l >= 0)
+                    {
+                        best  = l;
+                        bestD = d;
+                    }
+                }
+            }
+        }
+        if (best >= 0 && bestD <= static_cast<double>(reach) * reach)
+        {
+            return best;
+        }
     }
-    const Region& g = tl.regions[r];
-    return w.find(item, r, static_cast<int>(za::floor((st - g.x0) / tl.W)), static_cast<int>(za::floor((tt - g.y0) / tl.H)));
+    return on;
 }
 
 } // namespace

@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "4e5b20062b8546ed")
+#pragma detect_mismatch("qvr_tunables_table", "800813e70b14d3c1")
 #endif
 
 namespace qvr
@@ -143,9 +143,10 @@ inline constexpr Tunable vr_shootlights_glass{"vr_shootlights_glass", "2", tunab
 inline constexpr Tunable vr_shootlights_glass_size{"vr_shootlights_glass_size", "1.7", tunableValue("1.7")};
 inline constexpr Tunable vr_shootlights_hit_volume{"vr_shootlights_hit_volume", "1", tunableValue("1")};
 inline constexpr Tunable vr_shootlights_break_volume{"vr_shootlights_break_volume", "1", tunableValue("1")};
+inline constexpr Tunable vr_shootlights_near{"vr_shootlights_near", "8", tunableValue("8")};
 inline constexpr Tunable vr_shootlights_attenuation{"vr_shootlights_attenuation", "0.6", tunableValue("0.6")};
 #else
-extern Tunable tunables[3810]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3811]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_snd_hrtf_sofa = tunables[36];
 inline constexpr Tunable& vr_snd_limiter_release = tunables[37];
 inline constexpr Tunable& vr_shadow_precision = tunables[46];
@@ -275,7 +276,8 @@ inline constexpr Tunable& vr_shootlights_glass = tunables[3805];
 inline constexpr Tunable& vr_shootlights_glass_size = tunables[3806];
 inline constexpr Tunable& vr_shootlights_hit_volume = tunables[3807];
 inline constexpr Tunable& vr_shootlights_break_volume = tunables[3808];
-inline constexpr Tunable& vr_shootlights_attenuation = tunables[3809];
+inline constexpr Tunable& vr_shootlights_near = tunables[3809];
+inline constexpr Tunable& vr_shootlights_attenuation = tunables[3810];
 #endif
 
 } // namespace qvr
