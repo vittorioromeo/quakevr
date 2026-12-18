@@ -8125,6 +8125,13 @@ void attachFrameChecks(const Check& check, int shot, int ssg)
     };
     const Old olds[2] = {{shot, {26.56f, 0.f, -2.5f}, {-70.f, 0.f, 180.f}},
                          {ssg, {20.19f, 0.f, 0.95f}, {-68.5f, 0.f, 180.f}}};
+    // (The super shotgun's own dagger offset as it was then: 0 since his defaults of 2026-12-14, ddfec80d6e. Put back after.)
+    const weapons::Key ssgKeys[3] = {weapons::Key::Att2X, weapons::Key::Att2Z, weapons::Key::Att2Pitch};
+    const float        ssgThen[3] = {0.0055f, 0.533f, 0.76f};
+    for (int i = 0; i < 3; i++)
+    {
+        Cvar_SetValueQuick(weapons::cvar(ssg, ssgKeys[i]), ssgThen[i]);
+    }
     for (const Old& o : olds)
     {
         attach::Mount m = attach::mount(o.slot, attach::Dagger);
@@ -8148,6 +8155,11 @@ void attachFrameChecks(const Check& check, int shot, int ssg)
                    bladeOff);
         check(posOff < 0.01f && angOff < 0.05f && tipOff < 0.01f && bladeOff < 0.05f, line);
     }
+    for (const weapons::Key key : ssgKeys)
+    {
+        cvar_t* const c = weapons::cvar(ssg, key);
+        Cvar_SetQuick(c, c->default_string);
+    }
 }
 
 // mountoffs: every attachment hangs from its gun's mount (gun -> mnt_* -> vr_attach_<kind>_* -> attN_*). At the
@@ -8166,18 +8178,20 @@ void attachHierarchyChecks(const Check& check)
         float       scale{};
         glm::vec3   dagger{};
         float       daggerPitch{};
-        glm::vec2   own{0.f}; // (bayofix: the gun's own dagger offset since, att2_x / att2_z in its mount's units)
+        // (The gun's own dagger offset today less the one `dagger` was measured with, att2_x / att2_z in its mount's
+        // units: bayofix's, all but the rocket launcher's x 0 again since his defaults of 2026-12-14, ddfec80d6e.)
+        glm::vec2 own{0.f};
     };
     const Old olds[] =
         {{"progs/v_shot.mdl", {32.9f, 0.f, 2.84f}, 2.2727f, {26.55f, 0.77f, -1.717f}, -0.74f},
-         {"progs/v_shot2.mdl", {26.f, 0.f, 3.62f}, 2.0833f, {20.199f, 0.706f, 1.668f}, 0.76f},
+         {"progs/v_shot2.mdl", {26.f, 0.f, 3.62f}, 2.0833f, {20.199f, 0.706f, 1.668f}, 0.f, {-0.0055f, -0.533f}},
          // (bugsweep2: his nailgun mount promoted 11-28, 273a7e151: mnt_y -1.48 -> -0.0636, 0.68 of its 2.083 left; its
          // bayonet and dagger with it)
-         {"progs/v_nail.mdl", {20.f, -0.0636f, 2.14f}, 2.083f, {14.188f, 0.6424f, -0.922f}, 0.f, {0.f, -1.13f}},
-         {"progs/v_rock2.mdl", {50.6f, 0.f, -1.95f}, 2.941f, {42.394f, 0.997f, -6.274f}, 0.f, {1.f, 1.11f}},
-         {"progs/v_light.mdl", {33.4f, 0.f, 7.55f}, 2.857f, {25.429f, 0.969f, 3.35f}, 0.f, {0.65f, -0.99f}},
-         {"progs/v_enfrifle.mdl", {40.6f, 0.f, 4.28f}, 2.5f, {33.625f, 0.848f, 0.605f}, 0.f, {0.f, -1.07f}},
-         {"progs/v_revolver.mdl", {20.26f, 0.f, 5.56f}, 2.222f, {14.06f, 0.753f, 2.293f}, 0.f, {0.f, -0.54f}}};
+         {"progs/v_nail.mdl", {20.f, -0.0636f, 2.14f}, 2.083f, {14.188f, 0.6424f, -0.922f}, 0.f},
+         {"progs/v_rock2.mdl", {50.6f, 0.f, -1.95f}, 2.941f, {42.394f, 0.997f, -6.274f}, 0.f, {1.f, 0.f}},
+         {"progs/v_light.mdl", {33.4f, 0.f, 7.55f}, 2.857f, {25.429f, 0.969f, 3.35f}, 0.f},
+         {"progs/v_enfrifle.mdl", {40.6f, 0.f, 4.28f}, 2.5f, {33.625f, 0.848f, 0.605f}, 0.f},
+         {"progs/v_revolver.mdl", {20.26f, 0.f, 5.56f}, 2.222f, {14.06f, 0.753f, 2.293f}, 0.f}};
     // (Where the dagger is today: before bayofix's own offsets, moved by them, the mount level: in the gun's axes.)
     const auto daggerNow = [](const Old& o) { return o.dagger + glm::vec3{o.own.x, 0.f, o.own.y} * o.scale; };
     // (These positions were measured at the global dagger offset before his mount was promoted, cleanup1: checked
