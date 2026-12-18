@@ -8,6 +8,10 @@ The box must stay put through all the shots (sv_gravity 0): no damage from any (
 grenade missiles (vr_grenade_catch 0: the shipped 2 makes yours Box3D bodies, which meet the box by their own shapes,
 bounce off it and print no missile hit), no explosion chunks (floating at zero gravity, they nudged the box off the
 corners the later shots aimed at). 2026-10-09.
+A rocket meets the level (not the box) 2 units round its middle (VR_RocketMoveBox, 2026-12-13: it doesn't slip through a
+carved crack): aimed at the foot of a box on the floor it may reach the floor first. The floor's height is measured by a
+pellet beside the box; a rocket whose 2 units meet the floor before the box must burst on the floor, there, and no
+other shot may (fr_shots, 2026-12-18).
 """
 import math, re, subprocess, sys
 
@@ -16,6 +20,7 @@ BASH = "C:/Program Files/Git/usr/bin/bash.exe"
 NUM = r"(-?[\d.]+(?:e[-+]?\d+)?)"
 V3 = NUM + r" " + NUM + r" " + NUM
 KINDS = {0: "rocket", 1: "nail", 2: "grenade", 10: "pellet"}
+ROCKET_HALF = 2.0  # a rocket's half size against the level (vr_hull.cpp VR_RocketMoveBox)
 
 
 def sub(a, b): return tuple(x - y for x, y in zip(a, b))
@@ -136,13 +141,22 @@ def main():
                 p[1 - side] += su * (ext[1 - side] - 1)
                 p[2] += sz * (ext[2] - 1)
                 targets.append(("empty corner", tuple(p)))
-        body = spawn
+        # The floor's height: a pellet at it, 24 units before the box.
+        p = list(centre)
+        p[side] += sgn * (ext[side] + 24)
+        p[2] -= ext[2] + 8
+        body = spawn + f"vr_physics_fire 10 {p[0]:.3f} {p[1]:.3f} {p[2]:.3f};wait5;"
         for k, wait in kinds:
             for _, t in targets:
                 body += f"vr_physics_fire {k} {t[0]:.3f} {t[1]:.3f} {t[2]:.3f};wait{wait};"
         res = parse(run(name, body, shape))
+        if not res or res[0]["kind"] != "pellet" or res[0]["what"] != "the world":
+            print(f"yaw {yaw} tilt {tilt}: the pellet for the floor's height didn't hit the floor: {res[:1]}")
+            bad += 1
+            continue
+        floor = res.pop(0)["at"][2]
         print(f"yaw {yaw} tilt {tilt}: box middle {tuple(round(c, 2) for c in centre)}, round-box half "
-              f"{tuple(round(e, 1) for e in ext)}; {len(res)} shots (shape {shape})")
+              f"{tuple(round(e, 1) for e in ext)}; floor {floor:.2f}; {len(res)} shots (shape {shape})")
         if len(res) != len(kinds) * len(targets):
             print(f"  expected {len(kinds) * len(targets)} shots")
             bad += 1
@@ -153,7 +167,16 @@ def main():
             tb = slab(s["from"], s["dir"], c, [(1, 0, 0), (0, 1, 0), (0, 0, 1)],
                       [sum(abs(a[k]) * hh for a, hh in zip(ax, h)) for k in range(3)])
             hitbox = s["what"] in ("misc_explobox", "")
-            if t is not None:
+            # Where a rocket's 2 units meet the floor, when that is before the box.
+            tf = ((floor + ROCKET_HALF - s["from"][2]) / s["dir"][2]
+                  if s["kind"] == "missile" and s["dir"][2] < 0 else None)
+            onfloor = t is not None and tf is not None and tf < t
+            if onfloor:
+                err = norm(sub(s["at"], add(s["from"], mul(s["dir"], tf)))) if s["what"] == "the world" else None
+                ok = err is not None and err < 0.5
+                verdict = (f"burst on the floor {err:.2f} from where its 2 units meet it, {norm(mul(s['dir'], t - tf)):.1f} "
+                           "before the box" if err is not None else f"not on the floor ({s['what']})")
+            elif t is not None:
                 exp = add(s["from"], mul(s["dir"], t))
                 err = norm(sub(s["at"], exp)) if hitbox else None
                 ok = hitbox and err < 0.5
@@ -166,11 +189,13 @@ def main():
                            f"went by ({s['what']})")
             old = ("the round box: " + (f"{norm(sub(add(s['from'], mul(s['dir'], tb)), add(s['from'], mul(s['dir'], t)))):.1f} off"
                    if t is not None and tb is not None else ("hit" if tb is not None else "missed too")))
-            print(f"  {s['kind']:14s} {label:12s} {'ok ' if ok else 'BAD'} expected {'hit' if t is not None else 'miss'}: "
+            print(f"  {s['kind']:14s} {label:12s} {'ok ' if ok else 'BAD'} expected {'floor' if onfloor else 'hit' if t is not None else 'miss'}: "
                   f"{verdict}; {old}")
             bad += 0 if ok else 1
             total += 1
     print(f"SHOTS {total} FAILURES {bad} worst {worst:.2f}")
+    print(f"shot_shape_test: {total - bad} passed, {bad} failed")
+    return 1 if bad else 0
 
 
-main()
+sys.exit(main())

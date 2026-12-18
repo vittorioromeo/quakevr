@@ -92,14 +92,14 @@ constexpr game::StrImm horizontal_vs_your_fists_reference {73241}; // "horizonta
 constexpr game::StrImm horizontal_vs_your_sword_level_across {73245}; // "horizontal vs your sword level across"
 constexpr game::StrImm horizontal_vs_your_sword_upright {73244}; // "horizontal vs your sword upright"
 constexpr game::StrImm hurt_g_at_2f_s_directional {73304}; // "hurt %g at %.2f s, directional parries %g, sparks %g, rea..."
-constexpr game::StrImm hurt_g_directional_parries_g_early {73261}; // "hurt %g, directional parries %g (early %g), sparks %g, re..."
+constexpr game::StrImm hurt_g_directional_parries_g_early {73261}; // "hurt %g, directional parries %g (early, all cases so far:..."
 constexpr game::StrImm monster_knight {53524}; // "monster_knight"
 constexpr game::StrImm n0 {53525}; // "0"
 constexpr game::StrImm n0_5 {58905}; // "0.5"
 constexpr game::StrImm n1 {54853}; // "1"
 constexpr game::StrImm n2 {54925}; // "2"
 constexpr game::StrImm n3 {54890}; // "3"
-constexpr game::StrImm overhead_a_diagonal_cut_vs_your {73243}; // "overhead (a diagonal cut) vs your sword upright"
+constexpr game::StrImm overhead_straight_down_vs_your {73243}; // "overhead (straight down) vs your sword upright"
 constexpr game::StrImm overhead_vs_a_shotgun_s_barrel {73246}; // "overhead vs a shotgun's barrel level across"
 constexpr game::StrImm overhead_vs_your_fists_reference {73240}; // "overhead vs your fists (reference)"
 constexpr game::StrImm overhead_vs_your_sword_level_across {73242}; // "overhead vs your sword level across"
@@ -188,10 +188,10 @@ Str VR_DRPT_Name (float c)
 	{
 		return qstr::overhead_vs_your_sword_level_across;
 	}
-	// if(c == 3) { return "overhead (a diagonal cut) vs your sword upright"; }
+	// if(c == 3) { return "overhead (straight down) vs your sword upright"; }
 	if (c == 3.0f)
 	{
-		return qstr::overhead_a_diagonal_cut_vs_your;
+		return qstr::overhead_straight_down_vs_your;
 	}
 	// if(c == 4) { return "horizontal vs your sword upright"; }
 	if (c == 4.0f)
@@ -431,9 +431,10 @@ float VR_DRPT_Wants (float c)
 {
 	const FnFrame frame (fnum::VR_DRPT_Wants);
 	float t0;
-	// float(float c) VR_DRPT_Wants = { return (c == 2) || (c == 3) || (c == 4) || (c == 6) || (c == 9) || (c == 10) || (c == 12); };
-	t0 = (c == 2.0f) || (c == 3.0f);
-	t0 = t0 || (c == 4.0f);
+	// (fr_shots: not case 3, an upright sword against the overhead. Until the readable swings (9d6a030534) that overhead
+	// came across you, 0.9 of its way sideways, and upright was square enough; it comes straight down now, along an
+	// upright sword, and a cut like that is for a sword held across it: case 2, the same place. See VR_DRPT_Judge.)
+	t0 = (c == 2.0f) || (c == 4.0f);
 	t0 = t0 || (c == 6.0f);
 	t0 = t0 || (c == 9.0f);
 	t0 = t0 || (c == 10.0f);
@@ -885,6 +886,15 @@ void VR_DRPT_Judge (Ent g_, float c)
 	}
 	// float extra = TRUE;
 	extra = G->TRUE_;
+	if (c == 3.0f)
+	{
+		// (It lands for the angle, not for a miss or a late hand: the swing comes straight down, and your sword is so far
+		// off square that the angle's marks alone are under the parry's score. A sideways overhead fails here.)
+		const float lenient = G->vr_drp_lims.x, zero = G->vr_drp_lims.y;
+		const float marks = (zero - G->vr_drp_off) / qbi::max_ (1.0f, zero - lenient);
+		extra = G->vr_drp_hand >= 0.0f && G->vr_drp_sweep.z < -0.7f && qbi::fabs (qdot (G->vr_drp_sweep, tl)) < 0.3f &&
+		        marks < qbi::cvar_hget (G->cvarh_vr_dirparry_threshold);
+	}
 	// if(c == 9)
 	if (c == 9.0f)
 	{
