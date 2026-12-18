@@ -15124,3 +15124,30 @@ Both failures come from changes that were meant. No game code changed.
   must come straight down and the angle's marks alone be under the parry's score, so a sideways overhead fails it again.
 - **For him to decide:** a sword held upright, however early, no longer stops an armed grunt's overhead; it did until
   12-11. If it should, the knob is Angle: Full Marks Within / No Marks At, which loosens every other parry too.
+
+## fr_rest: a dead armed grunt's leg takes its own hits; the broken door's test reaches with the fist (branch agent/fr_rest, 2026-12-18)
+
+- **A dead armed grunt's leg did not always take its own hits** (vr_agarmor_test 5, 23/1). The armed grunt's model
+  (make_vrgrunt.py) has its gun's triangles cut out and its vertices kept, so his rig still had a loose "weapon" piece
+  nothing draws. It got a body beside his corpse; a hit nearer to it than to the leg went to the whole body, so the leg
+  wore nothing and did not come off as a limb. The plates were never missing or out of place (pictures of a corpse in
+  the full set: thigh and shin plates on both legs).
+  - `Rig::undrawn` (vr_ragdoll.hpp; `noteUndrawn`, vr_ragdoll_rigs.cpp): the loose pieces no triangle draws. `limbAt`
+    and `boneAt` skip them, and a dead one's ragdoll gives them no body. A knocked-down living one keeps it: his arms
+    were set with it.
+  - `ragdolllimbs(e, 2)`, the bones cut off, no longer counts a loose piece without a body. It made the test's "limb off"
+    check on the active ragdoll pass at hit 1; now the limb comes off at hit 8, as on the dead one.
+  - The test: the empty place of a plate must read a limb, never the body (his own hand may lie on his thigh), and the
+    wear is asked of a hit on the leg's own surface. 24/0.
+- **geomoddoors: the mock hand reaches with its fist.** The grip asks that the fist touches the drawn surface; the test
+  aimed the hand's point and jumped there. Now `reach` (vr_geomoddoors_test.cpp) presses the fist 0.4 units into the
+  surface after a slowing approach of 24 frames, both hands together, and `reach <hand> <inset> on` keeps it on the piece
+  while the grip closes (geomoddoors_test.sh `on`): a light piece slides a little as it is touched. No check was loosened.
+  The saves are named by seed, so seeds run beside each other.
+  - Before (the old aim): 41/7 to 48/0 by seed. Now: seeds 5 and 9 48/0, 7 47/1, 2 45/3.
+  - Seed 2: one 2.0 kg piece of eight grabs, knocked 10 units away as both hands came in, and the two checks on "the one
+    just let go of" that follow from it. The same seed run with `vr_debug_carry 2` took every piece. No touching fist was
+    seen to be refused.
+  - Seed 7, flat: the player stops in the blown doorway (257 569 24, piece 319 ahead), at the same place in every run. A
+    separate cause, not looked into. The VR walk stopped there too in some runs (seeds 2, 5 and 7), and passed at all four
+    seeds in the last round; how the pieces lie differs from run to run.
