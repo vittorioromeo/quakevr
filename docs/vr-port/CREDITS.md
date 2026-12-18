@@ -180,7 +180,7 @@ The shot-out lights' glass (2026-12-18; they replace round 28's synthesised ones
 (public domain: no attribution needed, credited here anyway), each page checked to say so. Taken from Freesound's
 high-quality MP3 preview (the originals need a login), cut by `Misc/quakevr/make_glass_sounds.py` (its header has the
 steps): high-passed, started 5 ms before the sound, faded, brought to the loudness the synthesised ones had (as loud as
-a crate's knock and smash) with a peak limiter taking at most 6 dB off the peaks, 44100 Hz mono 16-bit (glass is
+a crate's knock and smash) with a peak limiter taking at most 6 dB off the peaks (10 dB off the dropped tube's crash), 44100 Hz mono 16-bit (glass is
 bright). The engine picks one of the three at random (`vr_shootlights_client.cpp`, `glassSound`).
 
 | Files | Used for | Source (Freesound id: title, author) | Cut (s) |
@@ -188,9 +188,9 @@ bright). The engine picks one of the three at random (`vr_shootlights_client.cpp
 | `glass_hit1.wav` | a lamp's glass hit and holding | [418194](https://freesound.org/people/deleted_user_3656686/sounds/418194/): *Hard Glass Impact*, deleted_user_3656686 | 0.00-0.40 |
 | `glass_hit2.wav` | the same | [608677](https://freesound.org/people/eben-frostey/sounds/608677/): *Small Crack*, eben-frostey (high-passed at 1.5 kHz) | 0.20-0.45 |
 | `glass_hit3.wav` | the same | [778608](https://freesound.org/people/BlondPanda/sounds/778608/): *Glass_Shards_Impact_05*, BlondPanda | 0.00-0.32 |
-| `glass_break1.wav` | a lamp breaking | [154468](https://freesound.org/people/lucaslara/sounds/154468/): *Lightbulb Shattering_1-2.aif*, lucaslara | 0.08-1.25 |
+| `glass_break1.wav` | a lamp breaking | [126465](https://freesound.org/people/pillonoise/sounds/126465/): *lightbulb_smash.wav*, pillonoise | 0.97-2.20 |
 | `glass_break2.wav` | the same | [558969](https://freesound.org/people/sandb1ns/sounds/558969/): *Fluorescent Lightbulb Break.wav*, sandb1ns | 0.00-1.25 |
-| `glass_break3.wav` | the same | [438320](https://freesound.org/people/craigsmith/sounds/438320/): *G26-03-Bulbs Break.wav*, craigsmith | 8.63-9.75 |
+| `glass_break3.wav` | the same | [365097](https://freesound.org/people/filmsndfx/sounds/365097/): *Fluorescent Bulb Drop_Empty Room.wav*, filmsndfx | 0.40-1.75 |
 
 ### Chainsaw sounds (`quakevr/sound/vr/saw_*.wav`)
 
