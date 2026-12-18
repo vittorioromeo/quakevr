@@ -42,7 +42,7 @@ scene order21 "$west;$T pools;$east;$T pools;$after"
 check "$(verdicts order21 7)" "bay 5 west then east: the same"
 
 # (the waterfalls looked for as soon as the floods are worked out: settled, every one has ended)
-scene emptied "$T carve 232 496 128 0 0 -1;$T pools built;$T poolcheck cascades 1 12;$T pools;$T poolcheck volume 7680 80;$T carve 400 600 0 0 0 1;$T pools built;$T poolcheck cascades 0 0;$T pools;$T poolcheck volume 7680 80"
+scene emptied "$T carve 232 496 128 0 0 -1;$T pools built;$T poolcheck cascades 1 12;$T pools settled;$T poolcheck volume 7680 80;$T carve 400 600 0 0 0 1;$T pools built;$T poolcheck cascades 0 0;$T pools settled;$T poolcheck volume 7680 80"
 check "$(verdicts emptied 10)" "bay 3: the emptied pool's waterfall not replayed by a blast in the room"
 
 scene puddle "$T inject 480 640 16 water 200;$T pools;$T poolcheck volume 200 8;$T poolcheck cells 100 900;$T poolcheck wet 480 640 1;$T carve 450 640 0 0 0 1;$T watch 480 640 -64 32 300;$T pools;$T poolcheck volume 200 8;$T poolcheck cells 1 799;$T poolcheck wet 450 640 -6"

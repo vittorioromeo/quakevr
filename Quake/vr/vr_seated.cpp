@@ -13,6 +13,7 @@
 #include "cvars/vr_cvars_bullettime.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "tunables/vr_tunables_misc_c.hpp"
@@ -73,7 +74,7 @@ struct CrouchTest
     float          h0{0.f};   // head height (or lift) at the step's start
     float          z0{0.f}, minVz{0.f};
     bool           seen{false};
-    float          buttonWas{1.f}, seatedWas{0.f};
+    float          buttonWas{1.f}, seatedWas{0.f}, deathMenuWas{2.f};
     char           rthumbWas[128]{};
     bool           rthumbSaved{false};
     testkit::Tally tally;
@@ -409,6 +410,7 @@ void ctEnd()
         "vr_mock_hand off\nvr_mock_hand head\n-speed\nvr_mock_button main trigger 0\n");
     Cvar_SetValueQuick(&vr_crouch_button, crouch.test.buttonWas);
     Cvar_SetValueQuick(&vr_bodycal_seated, crouch.test.seatedWas);
+    Cvar_SetValueQuick(&vr_death_menu, crouch.test.deathMenuWas);
     if (crouch.test.mode == TestMode::Holster && crouch.test.rthumbSaved)
     {
         Key_SetBinding(K_RTHUMB, crouch.test.rthumbWas);
@@ -839,6 +841,7 @@ void lifeStep(const SeatCtx& ctx)
         case 0:
             Cvar_SetValueQuick(&vr_bodycal_seated, 0.f);
             Cvar_SetValueQuick(&vr_crouch_button, 1.f);
+            Cvar_SetValueQuick(&vr_death_menu, 0.f); // (a press respawns, no menu first)
             crouch.on = false;
             ctNext();
             break;
@@ -958,14 +961,15 @@ void crouchTest_f()
 {
     const char* arg = Cmd_Argc() > 1 ? Cmd_Argv(1) : "crouch";
     ctCut("another test started");
-    crouch.test           = CrouchTest{};
-    crouch.test.mode      = !q_strcasecmp(arg, "holster") ? TestMode::Holster
-                            : !q_strcasecmp(arg, "swim")  ? TestMode::Swim
-                            : !q_strcasecmp(arg, "life")  ? TestMode::Life
-                                                          : TestMode::Crouch;
-    crouch.test.buttonWas = vr_crouch_button.value;
-    crouch.test.seatedWas = vr_bodycal_seated.value;
-    crouch.test.on        = true;
+    crouch.test              = CrouchTest{};
+    crouch.test.mode         = !q_strcasecmp(arg, "holster") ? TestMode::Holster
+                               : !q_strcasecmp(arg, "swim")  ? TestMode::Swim
+                               : !q_strcasecmp(arg, "life")  ? TestMode::Life
+                                                             : TestMode::Crouch;
+    crouch.test.buttonWas    = vr_crouch_button.value;
+    crouch.test.seatedWas    = vr_bodycal_seated.value;
+    crouch.test.deathMenuWas = vr_death_menu.value;
+    crouch.test.on           = true;
 }
 
 } // namespace

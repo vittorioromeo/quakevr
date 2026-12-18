@@ -1037,7 +1037,8 @@ QVR_DEBUG_CMD void test_f()
         ts.quiet         = s.builds == ts.quietBuilds && s.rising == 0 && blastcarve::pending() == 0 ? ts.quiet + 1 : 0;
         ts.quietBuilds   = s.builds;
         const bool built = Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "built");
-        if (!at && waitFor(s.builds > ts.builds && (built || ts.quiet >= 40), 900, phase))
+        const bool settled = Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "settled"); // (no new working out waited for)
+        if (!at && waitFor((settled || s.builds > ts.builds) && (built || ts.quiet >= 40), 900, phase))
         {
             return;
         }
@@ -1060,8 +1061,8 @@ QVR_DEBUG_CMD void test_f()
                        p.zLo,
                        p.zHi);
         }
-        t.check(at || s.builds > ts.builds, name, "worked out again");
-        ts.builds = built ? ts.builds : s.builds; // (built: `pools` may still wait for the same floods to settle)
+        t.check(at || settled || s.builds > ts.builds, name, "worked out again");
+        ts.builds = s.builds;
     }
     else if (!strcmp(phase, "inject") && Cmd_Argc() > 6)
     {
@@ -1099,9 +1100,11 @@ QVR_DEBUG_CMD void test_f()
         }
         else if (!strcmp(what, "cascades") && Cmd_Argc() > 4)
         {
-            t.check(ps.cascades >= atoi(Cmd_Argv(3)) && ps.cascades <= atoi(Cmd_Argv(4)),
+            // (a pool's fall through its opening is drawn as a flow, its cascade ended then: either counts)
+            const int falls = ps.cascades + flowReport().flows;
+            t.check(falls >= atoi(Cmd_Argv(3)) && falls <= atoi(Cmd_Argv(4)),
                     name,
-                    va("%d waterfalls showing, %s..%s wanted", ps.cascades, Cmd_Argv(3), Cmd_Argv(4)));
+                    va("%d waterfalls showing, %s..%s wanted", falls, Cmd_Argv(3), Cmd_Argv(4)));
         }
         else if (!strcmp(what, "cells") && Cmd_Argc() > 4)
         {
