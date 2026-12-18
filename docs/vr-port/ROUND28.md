@@ -14794,3 +14794,41 @@ with no solid behind them (a Box3D wall), differences under 2 units.
 - **The crash at the quit with a crater under way:** the blasts waiting (`blastcarve`'s state, a file's static) were torn
   down at exit, in no set order with the brushes' registry and the pool. `blastcarve::shutdown()` lets them go first in
   VR_ServerShutdown. Twenty quits 1 to 20 frames after a blast: next 5 crashed (exits 0xC0000005 and 0xC0000374), this 0.
+
+### testfails3 (2026-12-18): stabs that stay in; what embed_blood's axes were
+
+**A sword thrust that lands stays in (a game fault, fixed).** Straight sword thrusts at a standing grunt (36: 4.5, 6 and
+8 m/s, from the front and 25 degrees to either side, ending 2 to 25 cm past his front; mock headset) landed 27 blows and
+3 stayed in. A blow lands with the tip up to 3 units off the body, and he is pushed back at about the hand's own speed,
+so the blade never came within vr_embed_touch (1.8 cm) of him. A loose bayonet had 6 cm more for that (vrblade); a hand
+weapon's point has it now too (vr_axestick.cpp stickHeld): 19 and 20 of the 36 stay in (two builds), the same 27 land. It only decides whether
+the blade stays in: hit, damage and parry are settled before it is asked. 21 thrusts beside him or stopping 10 to 25 cm
+short still miss; of 175 sword slashes none lodges, before or after. The test's case 10 went on and off since at least
+11-26; no commit made it so.
+
+**embed_blood's axes (the test's fault, fixed).** `vr_embed_test 28`'s case 2 thrust ended in vrtesthall's POSITION button
+and pressed it (by the blade or the hand, not traced): "Position: Seated" raised the player and his hands 43 cm, and every later axe went over its
+body or struck with its handle's end. The tests' blows stand the player up first now. With the hand where it was sent, the
+axe stays in the dummy and the grunt. 64 axe swings from fuller arcs (hand 0.6 and 0.7 m from the shoulder) never read as
+the handle. Any test near that button can be left Seated by it, the batch's next ones too. The pull at the blade was half
+as fast as a living body's tug asks (0.40 of 0.80 m/s); it takes 0.8 s now, not 1.6. embed_blood
+16/0 (7/9 before).
+
+**Left in it**: case 6, an axe swung down on a lying corpse: the head passes 1.4 to 2.8 units off it at about 7 m/s and no
+blow registers. Case 9's "pulled out: back in the hand" still fails now and then (2 of 3 runs on the merged build).
+
+**Followed, not finished**
+- ragdoll_stagger's grunt and raggrab's armed knight (a regression, b528610a11, 12-13): that commit took the friction off
+  every living ragdoll's held weapon against its own body, meant for a shouldered gun being aimed. With it off only while
+  aiming, the knight keeps his stance to his shove (3 of 3, 22 of 25 degrees) and the grunt's off hand lands 2.4 units
+  from its grip, not 9.5. Not in: ragfire's tests (agrunt 258 and the aims) were not run on it.
+- ragdoll_stagger's enforcer (7 units): passes with vr_knockdown_gun_self_weight 0 (1.9). It passed on 776fc42e74 (12-04)
+  and failed on 47a6e48564 (12-13); the setting came with 0d35a681d6 (12-07), not built.
+- quothpose: the left hand moved after 7e621f9cf7 (12-14 03:11; ddfec80d6e likely), the right one 3 units between
+  8d1631a2fd (11-29) and 776fc42e74 (12-04). In between his promoted keys (985374ebe6, 5d700748ec) and the rig base
+  (0ee0168e4d). Which of them: not built.
+- flatladder: 20 of 20 runs 7/0, 10 alone and 10 beside others. A flake of a busy batch.
+- vr_embed_test 71, flat: 16/0 in every run here; its 12/2 did not come back.
+- vr_embed_test 7 and 24 fail 9 or 10 and 1 lines run alone in VR, the same without these changes: not looked into.
+- vr_embed_test 34: 13/2 (the hand on the held gib), the same on origin/next 57f8ed575d: not looked into.
+- agrunt 78, flash_grab, gles_render_test: not started.
