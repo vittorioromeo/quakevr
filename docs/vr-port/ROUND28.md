@@ -14251,3 +14251,30 @@ game plays differently.
   vr_snd_test 41/0, vr_model_light_grid_test 13/0, vr_prop_impact_test 23/0, 12/3, 4/0. Failing as NEXT_FAILS says:
   modladder 9/1 (AD's ladder), blend_autoexport 5/1 (the export's bytes), vr_fontstyle_live_test 0/1. tunables_test
   cannot run in a lane (it looks for the tree's tunables.cfg: 10 false failures there).
+
+## seedfails: the seeded tests' failures at other seeds: one game bug, the rest the tests' own (branch agent/seedfails, 2026-12-18)
+
+- **Game bug, found, not fixed: props fall out of the world through a deep crater.** When blasts at one spot dig down to
+  the bottom of the carved box, the game's traces find a floor there (the player stands, a crate is set down on it) but
+  Box3D has none: crates, magazines and broken pieces drop to z -1650. Cause: `carvedMeshOf` (vr_box3d_carve.cpp) cuts the
+  level's triangles out of the boxes and adds nothing on a box's own sides, where the world beyond is solid and the
+  promoted pieces are cut away. Suggested: faces there, from the pieces `hull::makeCarved` leaves outside the boxes (their
+  faces on a box's side, less the other boxes), and a case in vr_geomodphys_test (three blasts at one spot, a pickup
+  dropped in). To see it: e1m1, vr_prop_impact_test 1, then 2.
+- **That is vr_prop_impact_test 2's 12/3 or 13/2**: test 1's explosive boxes dig the crater the crates then fall in. Alone, or
+  with `vr_geomod 0` after test 1, it is 15/0. The help (14 m/s breaks a crate) and the damage rule are right.
+- **geomoddoors, the walk (seed 3)**: no piece and nothing unseen, one of e1m1's grunts stood before the doorway. `through`
+  makes the monsters on the way passable, says which, and on a failure prints what is ahead of the player.
+- **geomoddoors, the touch**: `face` stood the player in the air beside a piece lying on a heap, and the hand was aimed
+  while he fell. He stands on what is under him now. Left: 47/1 at seeds 2 and 4 (6 in one run of two), a light piece. At 2
+  the mock's hand jumps there in one frame, which is a punch: the 2 kg piece flew 41 units up before the grip closed. At 4
+  nothing takes it; not looked into. Gliding the hand (`vr_mock_hand_glide` 0.5 s, wait40) made most grabs miss: that
+  clock is real time, and these games run faster than it. `took` names what the hands have instead.
+- **ad_sepulcher "block"**: a missile's thin trace reaches the piece past a wall that stops a player's box (seeds 7 and 19 of
+  1-24). The box is walked from the piece's other sides too when the level stops it. Seed 7 passes; 19 still fails (23 of 24): the piece lies in the door's frame, where the level stops the box on every side it starts clear from, so the test should pick another piece.
+- **meleedisarm**: 15/0 at seeds 1, 2, 5, 6, 7. The player leaned back 0.6 s after the thrust, so the arm ran out 1.02 s
+  after the blade went in, just past `vr_embed_followthrough_time` (1 s): 0.4 s now. Whether a slash lodges by the old rule
+  is asked of a grunt without armour too (three slashes, played last): the knight's plates turned all nine at some seeds.
+  `vr_debug_axestick 1` says how long after the stick the arm ran out.
+- **His to decide**: `vr_embed_followthrough_time` 1 s is short for a player who stabs, waits and then steps back; 1.25 s would
+  have covered these. Not changed.
