@@ -1,4 +1,4 @@
-param([string]$Name = 'loadedmapguns', [switch]$OnlyExisting)
+param([string]$Name = 'loadedmapguns', [switch]$OnlyExisting, [int]$ItemObjects = 1) # ItemObjects: the headset game's vr_item_objects (1: a player's default)
 # Focused mapper-pickup regression. Uses original e1m3 geometry; all replacement entities are synthetic.
 # Run from this worktree: powershell -File Misc/quakevr/loadedmapguns/pickup_test.ps1
 # One game plays every case (2026-11-22: was a game per case, 295 s; the fixture now holds one mapper weapon of each
@@ -9,9 +9,10 @@ $ErrorActionPreference = 'Stop'
 $tree = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
 $fixture = Join-Path $tree 'quakevr/maps/e1m3.ent'
 if (Test-Path $fixture) { throw "Refusing to overwrite existing $fixture" }
-# Each kind's spot: e1m3's own item origins (the nailgun's first, as before), 150+ units apart.
+# Each kind's spot: e1m3's own item origins, 150+ units apart, on the floor (the nailgun's own 60 is on a lift, which the
+# fixture has not: -32, the floor under it). The weapon hangs 26 over its spot; a player stands with his origin 24 over it.
 $spots = [ordered]@{
-    'weapon_nailgun'         = '-712 -1240 60'
+    'weapon_nailgun'         = '-712 -1240 -32'
     'weapon_shotgun'         = '184 -1432 -56'
     'weapon_supershotgun'    = '-408 -1800 88'
     'weapon_supernailgun'    = '-352 -1128 48'
@@ -40,11 +41,40 @@ $cases = @(
 if ($OnlyExisting) { $cases = @($cases | Where-Object { $_.Count -gt 6 }) }
 $ents = "{`n`"classname`" `"worldspawn`"`n`"message`" `"Synthetic mapper pickup test`"`n}`n{`n`"classname`" `"info_player_start`"`n`"origin`" `"-712 -1350 56`"`n`"angle`" `"0`"`n}`n"
 foreach ($k in $spots.Keys) { $ents += "{`n`"classname`" `"$k`"`n`"origin`" `"$($spots[$k])`"`n}`n" }
+# A floating weapon is taken by a hand or a force grab, never by walking into it (dc5f81255b, 2026-12-17): the headset game
+# stands 32 units from it and closes a hand on it, the flat-screen game looks at it from 72 units and presses E (impulse 46).
+$flatCases = @($cases[0..7] | ForEach-Object { ,$_ })
 $passed = 0
 $failed = 0
+function Judge-Case([string]$mode, [string]$output, [int]$i, $case) {
+    $kind,$pool,$before,$expectedClip,$expectedReserve = $case[0..4]
+    $reload = if ($case.Count -gt 5) { $case[5] } else { 2 }
+    $expectedHand = if ($case.Count -gt 6 -and $case[6] -ne 'holster') { 'off' } else { 'main' }
+    $what = "$mode $kind reload=$reload before=$before"
+    $m = [regex]::Match($output, "(?s)PICKUP_BEGIN $i\b(.*?)PICKUP_END $i\b")
+    $seg = $m.Groups[1].Value
+    $why = ''
+    $walk, $taken = $seg -split 'PICKUP_WALKED', 2
+    if (-not $m.Success) { $why = 'its run never ended' }
+    elseif (-not $taken) { $why = "no walk-over report: $seg" }
+    elseif ($walk -match 'You got') { $why = "walking into it took it: $walk" }
+    elseif ($taken -notmatch "$expectedHand weapon \d+ #\d+ clip\s+(\d+)") { $why = "no pickup: $seg" }
+    else {
+        $clip = [int]$Matches[1]
+        $reserve = 0 # edict omits zero-valued fields
+        if ($taken -match "ammo_$pool\s+(\d+)") { $reserve = [int]$Matches[1] }
+        if ($clip -ne $expectedClip -or $reserve -ne $expectedReserve) { $why = "clip $clip/$expectedClip reserve $reserve/$expectedReserve" }
+        elseif ($case.Count -gt 6) {
+            $location = if ($case[6] -eq 'holster') { 'holster 4' } else { 'main' }
+            if ($taken -notmatch "$location weapon 6 #\d+ clip\s+22\b") { $why = "existing used magazine changed: $seg" }
+        }
+    }
+    if ($why) { $script:failed++; Write-Output "mapgun_pickup: FAIL $what : $why" }
+    else { $script:passed++; Write-Output "mapgun_pickup: PASS $what : clip=$clip reserve=$reserve total=$($clip+$reserve)" }
+}
 try {
     Set-Content -Encoding ascii -NoNewline -Value $ents $fixture
-    $script = "external_ents 1; vr_fixed_frames 1; vr_item_objects 0; vr_body_interactions 1; vr_weapon_grip_mode 1"
+    $script = "external_ents 1; vr_fixed_frames 1; vr_item_objects $ItemObjects; vr_body_interactions 1; vr_weapon_grip_mode 1"
     for ($i = 0; $i -lt $cases.Count; $i++) {
         $case = $cases[$i]
         $kind,$pool,$before = $case[0..2]
@@ -55,37 +85,37 @@ try {
             if ($case[6] -eq 'holster') { $setup += 'vr_test_weaponinst_slot 4; vr_test_weaponinst 1; impulse 120; wait5;' }
         }
         $x, $y, $z = $spots[$kind] -split ' '
-        # (The player 24 units below the spot: as before at the nailgun's, 60 below its origin, his box in the weapon's.)
-        $script += "; echo PICKUP_BEGIN $i; reset vr_test_weaponinst_slot; reset vr_test_weaponinst; vr_reload_mode $reload; map e1m3; wait90; god; notarget; noclip; $setup give $($pool.Substring(0,1)) $before; wait5; setpos $x $y $([int]$z - 24); wait60; vr_test_weaponinst 0; impulse 120; wait5; edict 1; wait3; echo PICKUP_END $i"
+        # (First he stands in it: walking into it leaves it. Then beside it, a hand on it.)
+        $hand = if ($case.Count -gt 6 -and $case[6] -eq 'main') { 'off' } else { 'main' }
+        # (On the gun itself: as an object its box is the model's, 3.5 units to its top; a hand 4 over it misses. Closed at
+        # once: an open hand that stays there knocks it away.)
+        $reach = "vr_mock_hand_to $hand nearest $kind 0; wait1"
+        $script += "; echo PICKUP_BEGIN $i; reset vr_test_weaponinst_slot; reset vr_test_weaponinst; vr_reload_mode $reload; map e1m3; wait90; god; notarget; noclip; $setup give $($pool.Substring(0,1)) $before; wait5; setpos $x $y $([int]$z + 24); wait60; echo PICKUP_WALKED; setpos $([int]$x - 32) $y $([int]$z + 24) 0 0 0; wait20; $reach; +grab$hand; vr_mock_button $hand grip 1; wait20; vr_test_weaponinst 0; impulse 120; wait5; edict 1; wait3; echo PICKUP_END $i; vr_mock_button $hand grip 0; -grab$hand; wait5"
     }
     $script += "; toggleconsole; quit"
-    $output = (& 'C:/Program Files/Git/bin/bash.exe' C:/OHWorkspace/qvr-kit/run.sh $Name -Script $script -ExtraArgs '-nomapindex -noaddons' -Filter 'weaponinst:|ammo_(shells|nails|rockets|cells)|You got|PICKUP_(BEGIN|END)|ERROR|ENGINE|Unknown' -Timeout 600 2>&1 | Out-String)
-    $output | Set-Content -Encoding ascii (Join-Path $PSScriptRoot "pickups.log")
-    if ($output -cmatch 'ENGINE|ERROR|Unknown|TIMEOUT|exit=[^0]') { throw $output }
-    for ($i = 0; $i -lt $cases.Count; $i++) {
-        $case = $cases[$i]
-        $kind,$pool,$before,$expectedClip,$expectedReserve = $case[0..4]
-        $reload = if ($case.Count -gt 5) { $case[5] } else { 2 }
-        $expectedHand = if ($case.Count -gt 6 -and $case[6] -ne 'holster') { 'off' } else { 'main' }
-        $what = "$kind reload=$reload before=$before"
-        $m = [regex]::Match($output, "(?s)PICKUP_BEGIN $i\b(.*?)PICKUP_END $i\b")
-        $seg = $m.Groups[1].Value
-        $why = ''
-        if (-not $m.Success) { $why = 'its run never ended' }
-        elseif ($seg -notmatch "$expectedHand weapon \d+ #\d+ clip\s+(\d+)") { $why = "no pickup: $seg" }
-        else {
-            $clip = [int]$Matches[1]
-            $reserve = 0 # edict omits zero-valued fields
-            if ($seg -match "ammo_$pool\s+(\d+)") { $reserve = [int]$Matches[1] }
-            if ($clip -ne $expectedClip -or $reserve -ne $expectedReserve) { $why = "clip $clip/$expectedClip reserve $reserve/$expectedReserve" }
-            elseif ($case.Count -gt 6) {
-                $location = if ($case[6] -eq 'holster') { 'holster 4' } else { 'main' }
-                if ($seg -notmatch "$location weapon 6 #\d+ clip\s+22\b") { $why = "existing used magazine changed: $seg" }
-            }
-        }
-        if ($why) { $failed++; Write-Output "mapgun_pickup: FAIL $what : $why" }
-        else { $passed++; Write-Output "mapgun_pickup: PASS $what : clip=$clip reserve=$reserve total=$($clip+$reserve)" }
+    # (flat: a player's own settings. With vr_item_objects 0, "Touch takes them", E refuses a map's weapon: its handtouch is
+    # then itemTouch, which VR_Grab_CanTake does not know for a weapon's; a hand that meets it takes it. ROUND28 "oldtests".)
+    $flatScript = "external_ents 1; vr_fixed_frames 1"
+    for ($i = 0; $i -lt $flatCases.Count; $i++) {
+        $kind,$pool,$before = $flatCases[$i][0..2]
+        $x, $y, $z = $spots[$kind] -split ' '
+        $flatScript += "; echo PICKUP_BEGIN $i; vr_reload_mode 2; map e1m3; wait90; god; notarget; noclip; give $($pool.Substring(0,1)) $before; wait5; setpos $x $y $([int]$z + 24); wait60; echo PICKUP_WALKED; setpos $([int]$x - 72) $y $([int]$z + 24) 15 0 0; wait20; impulse 46; wait90; vr_test_weaponinst 0; impulse 120; wait5; edict 1; wait3; echo PICKUP_END $i"
     }
+    $flatScript += "; toggleconsole; quit"
+    $filter = 'weaponinst:|ammo_(shells|nails|rockets|cells)|You got|PICKUP_(BEGIN|WALKED|END)|ERROR|ENGINE|Unknown'
+    $play = {
+        param($Name, $Script, $Extra, $Filter)
+        & 'C:/Program Files/Git/bin/bash.exe' C:/OHWorkspace/qvr-kit/run.sh $Name -Script $Script -ExtraArgs $Extra -Filter $Filter -Timeout 600 2>&1 | Out-String
+    }
+    # (the two games together: they share only the fixture)
+    $flatJob = if ($OnlyExisting) { $null } else { Start-Job -ScriptBlock $play -ArgumentList $Name, $flatScript, '-nomapindex -noaddons -flatscreenmode', $filter }
+    $output = & $play $Name $script '-nomapindex -noaddons' $filter
+    $output | Set-Content -Encoding ascii (Join-Path $PSScriptRoot "pickups.log")
+    $flatOutput = if ($flatJob) { Receive-Job $flatJob -Wait -AutoRemoveJob | Out-String } else { '' }
+    $flatOutput | Set-Content -Encoding ascii (Join-Path $PSScriptRoot "pickups_flat.log")
+    foreach ($o in $output, $flatOutput) { if ($o -cmatch 'ENGINE|ERROR|Unknown|TIMEOUT|exit=[^0]') { throw $o } }
+    for ($i = 0; $i -lt $cases.Count; $i++) { Judge-Case 'VR' $output $i $cases[$i] }
+    if ($flatJob) { for ($i = 0; $i -lt $flatCases.Count; $i++) { Judge-Case 'flat' $flatOutput $i $flatCases[$i] } }
 } finally {
     if (Test-Path $fixture) { Move-Item -LiteralPath $fixture -Destination (Join-Path $PSScriptRoot 'e1m3.ent.from-tests') -Force }
 }

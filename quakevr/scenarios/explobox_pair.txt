@@ -1,0 +1,10 @@
+# explobox_pair: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". oldtests (ROUND28): vrragtriggers' open floor (make_vrragtriggers_map.py): two explosive boxes side by side.
+title Two explosive boxes side by side: a dagger and a shotgun
+map vrragtriggers
+start 0 -300 25 -90
+health 100
+give "Dagger" main
+give "Shotgun" off
+cmd give s 100
+spawn "Explosive Box" 70 0
+spawn "Explosive Box" 70 45

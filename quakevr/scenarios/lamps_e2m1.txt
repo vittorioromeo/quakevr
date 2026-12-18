@@ -1,0 +1,7 @@
+# lamps_e2m1: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". oldtests (ROUND28): e2m1's tech06_2 lights on narrow or cut faces (lampverdicts).
+title e2m1: its lights on narrow and cut faces
+map e2m1
+god
+notarget
+give "Shotgun" main
+cmd give s 100

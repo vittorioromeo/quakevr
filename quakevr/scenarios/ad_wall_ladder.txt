@@ -1,0 +1,6 @@
+# ad_wall_ladder: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". oldtests (ROUND28): Arcane Dimensions' ad_e1m1 and its wall ladder (modladder_test.sh). Needs AD.
+title Arcane Dimensions ad_e1m1: its wall ladder
+campaign ad
+map ad_e1m1
+god
+notarget

@@ -1,0 +1,9 @@
+# pools_stacked: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". oldtests (ROUND28): vrgeomodwater's sealed stack (make_vrgeomodwater_map.py): a pool, under it another, under that a dry basement.
+title Two pools one over the other, over a dry basement
+map vrgeomodwater
+start 0 736 24 90
+god
+notarget
+cvar vr_geomod 1
+give "Rocket Launcher" main
+cmd give r 100
