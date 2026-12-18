@@ -1,0 +1,323 @@
+# shootlights5 lamp verdicts: <texture> <correct|wrong|missed> [# note]
+# python Misc/quakevr/apply_lamp_verdicts.py <this file> (wrong: lightshoot 0; missed: lightshoot 1)
+*bmk_water02a wrong # liquid texture
+*firecoal wrong # liquid texture
+*hotslag wrong # liquid texture
+*hotslag wrong # liquid texture
+*lava01 wrong # liquid texture
+*lava1 wrong # liquid texture
+*lava1_JM wrong # liquid texture
+*lava1b wrong # liquid texture
+*lava1cave wrong # liquid texture
+*lava2 wrong # liquid texture
+*lava3_1 wrong # liquid texture
+*lava_TF1 wrong # liquid texture
+*lava_TF2 wrong # liquid texture
+*lavafirecoal wrong # liquid texture
+*lavakell wrong # liquid texture
+*lavakell5 wrong # liquid texture
+*lavaskip wrong # dev texture
+*orrerysun wrong # liquid texture
+*slimeskip wrong # dev texture
+*slimeskip wrong # dev texture
+*sword1 wrong # liquid texture
+*telegrid1 wrong
+*telegrid2 wrong
+*telegrid3 wrong
+*waterskip wrong # dev texture
++0_box_side wrong # these are the glowing bits on explosive boxes, let's keep them as is for readability
++0_box_top wrong # these are the glowing bits on explosive boxes, let's keep them as is for readability
++0_rlight1_2 correct
++0_switch_1 correct
++0ac_console1 wrong # computer screen texture (might want to revisit)
++0ac_console1s wrong # computer screen texture (might want to revisit)
++0ac_console2 wrong # computer screen texture (might want to revisit)
++0ac_console4 wrong # computer screen texture (might want to revisit)
++0ac_console4s wrong # computer screen texture (might want to revisit)
++0ac_console5 wrong # computer screen texture (might want to revisit)
++0bal_bbeam1 wrong
++0bal_bbeam1 wrong
++0basebtn wrong # button, want to keep indestructible for readability
++0basebtn wrong # button, want to keep indestructible for readability
++0basebutn3 wrong # button, want to keep indestructible for readability
++0big_displ wrong # computer screen texture (might want to revisit)
++0bmk_fgopen02 wrong
++0bmk_wfall01a wrong
++0bmk_wfall01b wrong
++0bpower wrong
++0butn01 wrong # button, want to keep indestructible for readability
++0button_0 wrong # button, want to keep indestructible for readability
++0cgrate1_1 correct # computer screen part, this can be breakable
++0circuit2a wrong # computer screen texture (might want to revisit)
++0circuit2b wrong # computer screen texture (might want to revisit)
++0congold2a wrong # computer screen texture (might want to revisit)
++0congold2b wrong # computer screen texture (might want to revisit)
++0consec2a wrong # computer screen texture (might want to revisit)
++0consec2b wrong # computer screen texture (might want to revisit)
++0consilver2a wrong # computer screen texture (might want to revisit)
++0consilver2b wrong # computer screen texture (might want to revisit)
++0console2_stat wrong # computer screen texture (might want to revisit)
++0console3b wrong # computer screen texture (might want to revisit)
++0console4a wrong # computer screen texture (might want to revisit)
++0console4b wrong # computer screen texture (might want to revisit)
++0console_butn wrong # computer screen texture (might want to revisit)
++0console_stat wrong # computer screen texture (might want to revisit)
++0conwhite2b wrong # computer screen texture (might want to revisit)
++0face1 wrong # fire-based light, not electric
++0face2 wrong
++0ffield_b missed # these are lamps, correctly marked
++0ffield_g missed # these are lamps, correctly marked
++0ffield_r missed # these are lamps, correctly marked
++0fieldmod missed # these are lamps, correctly marked
++0flashb wrong
++0globe_displ wrong # computer screen texture (might want to revisit)
++0HO_GoldKeySig wrong # text, lets keep readable
++0HO_LightPanel missed # these are lamps, correctly marked
++0HO_SilverKeyS wrong # text, lets keep readable
++0indic missed # seems like a lamp
++0key04_1_JM wrong # key indicator, keep indestructible for readability
++0key04_2_JM wrong # key indicator, keep indestructible for readability
++0keys wrong # key indicator, keep indestructible for readability
++0kn_skey wrong # key indicator, keep indestructible for readability
++0laser4a wrong # computer screen texture (might want to revisit)
++0laser4b wrong # computer screen texture (might want to revisit)
++0laser5a wrong # computer screen texture (might want to revisit)
++0laser5b wrong # computer screen texture (might want to revisit)
++0lavapour wrong # liquids
++0light01 wrong # flame-based light
++0light01 wrong # flame-based light
++0light8b missed # this is a light
++0lvfall wrong
++0mghud1 correct # computer screen that can be breakable
++0mghud2 correct # computer screen that can be breakable
++0mghud4 correct # computer screen that can be breakable
++0pbtekb missed # these are lights
++0platlaser1 wrong # computer screen texture (might want to revisit)
++0platup1a wrong # computer screen texture (might want to revisit)
++0power wrong
++0prompt wrong # computer screen texture (might want to revisit)
++0reactor1a wrong # computer screen texture (might want to revisit)
++0reactor1b wrong # computer screen texture (might want to revisit)
++0reactor2a wrong # computer screen texture (might want to revisit)
++0reactor2b wrong # computer screen texture (might want to revisit)
++0reactor3a wrong # computer screen texture (might want to revisit)
++0reactor3b wrong # computer screen texture (might want to revisit)
++0reactor4a wrong # computer screen texture (might want to revisit)
++0reactor4b wrong # computer screen texture (might want to revisit)
++0runered wrong # seems like a button, but not sure
++0runeyel wrong # seems like a button, but not sure
++0seeker wrong
++0shoot7 wrong
++0slip wrong
++0slip wrong
++0Slip_TF wrong
++0Sliplite_TF missed # seems like a light
++0Slipside_TF missed # seems like a light
++0soctlight02 missed # seems like a light
++0spdheal wrong
++0speedbz_con wrong # computer screen texture (might want to revisit)
++0static wrong # computer screen texture (might want to revisit)
++0tc_64screen_a wrong # computer screen texture (might want to revisit)
++0tc_64screen_b wrong # computer screen texture (might want to revisit)
++0techs_1puter2 wrong # computer screen texture (might want to revisit)
++0TF_LavaFlow1 wrong # liquid
++0thancomp1 wrong # computer screen texture (might want to revisit)
++1_box_side wrong # these are the glowing bits on explosive boxes, let's keep them as is for readability
++1_box_top wrong # these are the glowing bits on explosive boxes, let's keep them as is for readability
++1big_displ wrong # computer screen texture (might want to revisit)
++1bmk_wfall01a wrong
++1bmk_wfall01b wrong
++1button7 wrong
++1circuit2a wrong # computer screen texture (might want to revisit)
++1circuit2b wrong # computer screen texture (might want to revisit)
++1congold2a wrong # computer screen texture (might want to revisit)
++1congold2b wrong # computer screen texture (might want to revisit)
++1consec2a wrong # computer screen texture (might want to revisit)
++1consec2b wrong # computer screen texture (might want to revisit)
++1consilver2a wrong # computer screen texture (might want to revisit)
++1consilver2b wrong # computer screen texture (might want to revisit)
++1console2_stat wrong # computer screen texture (might want to revisit)
++1console3b wrong # computer screen texture (might want to revisit)
++1console4a wrong # computer screen texture (might want to revisit)
++1console4b wrong # computer screen texture (might want to revisit)
++1console_stat wrong # computer screen texture (might want to revisit)
++1conwhite2b wrong # computer screen texture (might want to revisit)
++1dem5 wrong # flame-based light
++1face1 wrong # flame-based light
++1floorsw wrong
++1HO_LightPanel missed # these are lighhs
++1lavapour wrong # liquid
++1light01 wrong # flame-based light
++1light01 wrong # flame-based light
++1lvfall wrong
++1mghud1 correct # computer screen that can be breakable
++1mghud2 correct # computer screen that can be breakable
++1mghud4 correct # computer screen that can be breakable
++1newspd_but1 missed # these are lights
++1TF_LavaFlow1 wrong # liquid
++2floorsw wrong
++2HO_LightPanel correct # these are lights
++2mghud1 correct # computer screen that can be breakable
++4lavapour wrong
++abal_bbeam1 wrong
++abmk_pnl06a missed # these are lights
++abmk_pnl07a missed # these are lights
++abutton_0 missed # these are lights
++adem5 wrong
++aHO_GoldKeySig wrong # text
++aHO_SilverKeyS wrong # text
++aindic missed # these are lights
++aspeedbz_but1 missed # these are lights
++atech03_lght missed # these are lights
++bbmk_pnl07a missed # these are lights
++cbmk_pnl07a missed # these are lights
++dbmk_pnl07a missed # these are lights
+baselt_c correct # these are lights
+baselt_whte correct # these are lights
+bblight correct # these are lights
+bblight2 correct # these are lights
+bmk_fgclosed02 wrong
+bmk_fgrage01 wrong
+bmk_hieric wrong # painting
+bmk_hifw wrong # painting
+bmk_himakkon wrong # painting
+bmk_himarkie wrong # painting
+bmk_hisleep wrong # painting
+bmk_hisock wrong # painting
+bmk_hisol wrong # painting
+bmk_pnl06b correct # these are lights
+bmk_pnl06c correct # these are lights
+bw_techpanel4 correct # these are lights
+bw_techstep4 correct # these are lights
+bz2_19 wrong # sticker
+bz2_5 correct # these are lights
+bz2_5g correct # these are lights
+ceil1_1 correct # these are lights
+ceil1_1 correct # these are lights
+ceil1_11 correct # these are lights
+ceil1_12 correct # these are lights
+ceil1_13 correct # these are lights
+ceil1_17 correct # these are lights
+ceil1_2 correct # these are lights
+ceil1_22 correct # these are lights
+ceil1_23 correct # these are lights
+ceil1_28 correct # these are lights
+ceil1_30 correct # these are lights
+ceil1_4 correct # these are lights
+ceil1_7 correct # these are lights
+comp1_4b correct # these are lights
+ConcLight1 correct # these are lights
+cr8_lamp5 correct # these are lights
+kn_dem5_3 wrong
+kn_light_sm1 correct # these are lights
+kn_light_sm2 correct # these are lights
+light1_1 correct # these are lights
+light1_2 correct # these are lights
+light1_3 correct # these are lights
+light1_5 correct # these are lights
+light1_6 correct # these are lights
+light1_7 correct # these are lights
+light1_8 correct # these are lights
+light1_8 correct # these are lights
+light1_8b correct # these are lights
+light1_8b2 correct # these are lights
+light1_8bo wrong
+light1_8qtr correct # these are lights
+light1_8t correct # these are lights
+light1_y correct # these are lights
+light1qtr correct # these are lights
+light2 correct # these are lights
+light2_2 correct # these are lights
+light3_1 correct # these are lights
+light3_2 correct # these are lights
+light3_5 correct # these are lights
+light3_5b correct # these are lights
+light3_6 correct # these are lights
+light3_7 correct # these are lights
+light3_7a correct # these are lights
+light3_8 correct # these are lights
+light3_8b correct # these are lights
+light_rail01 correct # these are lights
+light_sf24 note # these are lights
+light_sf44 correct # these are lights
+lightxy correct # these are lights
+lite_fart3 correct # these are lights
+lunlt1 correct # these are lights
+lunlt2 correct # these are lights
+metal8_3 correct # these are lights
+metal9_2 correct # these are lights
+metrgw correct # these are lights
+metrgy correct # these are lights
+metwlcy1 correct # these are lights
+mfxli1 correct # these are lights
+mfxli2 correct # these are lights
+mfxli2x correct # these are lights
+mg_light1 correct # these are lights
+mg_tech04_8e correct # these are lights
+mg_tech04_8f correct # these are lights
+mg_tech04_8g correct # these are lights
+mg_tech04_8n correct # these are lights
+mg_tech04_8o correct # these are lights
+mghud3 correct # computer screen that can be breakable
+r_cruxluminis note # these are lights
+r_microluminis correct # these are lights
+RARROW correct # these are lights
+reflt1_1 correct # these are lights
+reflt3_1 correct # these are lights
+reflt3_2 correct # these are lights
+reflt3_5 correct # these are lights
+rlight1_2 correct # these are lights
+rn_light1 correct # these are lights
+rn_light2 correct # these are lights
+rn_light3_6 correct # these are lights
+rn_light3_7 correct # these are lights
+rn_light3_8 correct # these are lights
+rub_la13 correct # these are lights
+rub_la14 correct # these are lights
+rub_la19 correct # these are lights
+rub_la5 correct # these are lights
+sfloor2lit_4 correct # these are lights
+sliplite correct # these are lights
+sliplite correct # these are lights
+slipside correct # these are lights
+slipside correct # these are lights
+soctlight02 correct # these are lights
+soctlight07 correct # these are lights
+soctlight07h correct # these are lights
+soctlight11 correct # these are lights
+soctwall1exit correct # these are lights
+speed_m7 correct # these are lights
+speedbz2_6b correct # these are lights
+speedbz2_6b correct # these are lights
+speedbz_17 correct # these are lights
+speedbz_fl1pla3 correct # these are lights
+speedbz_fl1x3 correct # these are lights
+speedbz_fl2x1 correct # these are lights
+speedbz_l16b correct # these are lights
+speedbz_l16cel correct # these are lights
+speedbz_l32b correct # these are lights
+speedbz_l32yel correct # these are lights
+speedbz_mtriml6 correct # these are lights
+speedbz_mtrimly correct # these are lights
+speedbz_rlamp10 correct # these are lights
+speedbz_w2lampy correct # these are lights
+speedbz_wplt1 correct # these are lights
+speedbz_wplt3 correct # these are lights
+switch_1 correct # these are lights
+switch_1 correct # these are lights
+sym07_2 correct # these are lights
+tc_32light_a correct # these are lights
+tc_32light_b correct # these are lights
+tech03_2 correct # these are lights
+tech06_2 correct # these are lights
+tech08_1b correct # these are lights
+tech09_5 correct # these are lights
+tech10_12 correct # these are lights
+tech10_12b correct # these are lights
+tech10_12x correct # these are lights
+tech10_13 correct # these are lights
+tech10_13x correct # these are lights
+tech10_1c correct # these are lights
+tech10_than2 correct # these are lights
+tech13_6b correct # these are lights
+tek_la16 correct # these are lights

@@ -28,6 +28,7 @@
 // vr_sightalign.cpp -- see vr_sightalign.hpp.
 
 #include "vr_sightalign.hpp"
+#include "vr_mem_reset.hpp"
 #include "vr_sights.hpp"
 #include "vr_still.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
@@ -1324,6 +1325,11 @@ void resetCaches()
     lines.clear();
     learnTried.clear();
 }
+
+namespace
+{
+qvr::mem::Reset sightalignModelSlotsReset{"sightalign", qvr::mem::ResetEvent::ModelSlots, qvr::mem::ResetPhase::State, &resetCaches};
+} // namespace
 
 void init()
 {

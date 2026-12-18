@@ -464,6 +464,7 @@ vr_geomod_door_weight|1|World|Door Debris Weight|Advanced Settings > World > Doo
 vr_geomod_protect|1|World|Protect Progression|Advanced Settings > World > Protect Progression
 vr_geomod_protect_radius|1|World|Protection Radius|Advanced Settings > World > Protection Radius
 vr_geomod_protect_depth|1|World|Surface Layer Depth|Advanced Settings > World > Surface Layer Depth
+vr_shootlights|1|World|Shootable Lights|Advanced Settings > World > Shootable Lights
 |1|World|Reset This Page|Advanced Settings > World > Reset This Page
 @page|1|Gore||Advanced Settings > Gore
 vr_gore_preset|1|Gore|Gore Preset|Advanced Settings > Gore > Gore Preset
@@ -6775,15 +6776,23 @@ vr_flat_chest_holster_z|2|Tunables|Flat Chest Holsters: Up|Advanced Settings > D
 vr_flat_chest_holster_pitch|2|Tunables|Flat Chest Holsters: Pitch|Advanced Settings > Debug > Tunables > Flat Chest Holsters: Pitch
 vr_flat_chest_holster_yaw|2|Tunables|Flat Chest Holsters: Yaw|Advanced Settings > Debug > Tunables > Flat Chest Holsters: Yaw
 vr_flat_chest_holster_roll|2|Tunables|Flat Chest Holsters: Roll|Advanced Settings > Debug > Tunables > Flat Chest Holsters: Roll
-vr_shootlights|2|Tunables|Lamps Can Be Shot Out|Advanced Settings > Debug > Tunables > Lamps Can Be Shot Out
 vr_shootlights_health|2|Tunables|Lamp Health|Advanced Settings > Debug > Tunables > Lamp Health
 vr_shootlights_splash|2|Tunables|Blast Damage on Lamps|Advanced Settings > Debug > Tunables > Blast Damage on Lamps
+vr_shootlights_blast_reach|2|Tunables|Blast Reach on Lamps|Advanced Settings > Debug > Tunables > Blast Reach on Lamps
 vr_shootlights_reach|2|Tunables|A Light's Lamps: Reach|Advanced Settings > Debug > Tunables > A Light's Lamps: Reach
 vr_shootlights_own|2|Tunables|A Light's Lamps: Spread|Advanced Settings > Debug > Tunables > A Light's Lamps: Spread
 vr_shootlights_dark|2|Tunables|Broken Lamp Brightness|Advanced Settings > Debug > Tunables > Broken Lamp Brightness
 vr_shootlights_missile|2|Tunables|Missile Damage on Lamps|Advanced Settings > Debug > Tunables > Missile Damage on Lamps
 vr_shootlights_flicker|2|Tunables|Hit Lamp Flicker|Advanced Settings > Debug > Tunables > Hit Lamp Flicker
-vr_shootlights_out|2|Tunables|A Light Out at Lamps Broken|Advanced Settings > Debug > Tunables > A Light Out at Lamps Broken
+vr_shootlights_melee|2|Tunables|Melee Damage on Lamps|Advanced Settings > Debug > Tunables > Melee Damage on Lamps
+vr_shootlights_prop_speed|2|Tunables|Thrown Prop on Lamps: Speed|Advanced Settings > Debug > Tunables > Thrown Prop on Lamps: Speed
+vr_shootlights_prop|2|Tunables|Thrown Prop on Lamps: Damage|Advanced Settings > Debug > Tunables > Thrown Prop on Lamps: Damage
+vr_shootlights_glass|2|Tunables|Lamp Glass Amount|Advanced Settings > Debug > Tunables > Lamp Glass Amount
+vr_shootlights_glass_size|2|Tunables|Lamp Glass Size|Advanced Settings > Debug > Tunables > Lamp Glass Size
+vr_shootlights_hit_volume|2|Tunables|Lamp Hit Volume|Advanced Settings > Debug > Tunables > Lamp Hit Volume
+vr_shootlights_break_volume|2|Tunables|Lamp Break Volume|Advanced Settings > Debug > Tunables > Lamp Break Volume
+vr_shootlights_near|2|Tunables|Lamp Near-Miss Reach|Advanced Settings > Debug > Tunables > Lamp Near-Miss Reach
+vr_shootlights_attenuation|2|Tunables|Lamp Glass Sound Falloff|Advanced Settings > Debug > Tunables > Lamp Glass Sound Falloff
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -7118,6 +7127,7 @@ vr_xr_log_timing|2|Debug - Profiling and Memory|OpenXR Timing Log|Advanced Setti
 vr_debug_runtime_menu|2|Debug - Profiling and Memory|Act as if the Runtime's Menu Were Open|Advanced Settings > Debug > Profiling and Memory > Act as if the Runtime's Menu Were Open
 vr_debug_window_unfocused|2|Debug - Profiling and Memory|Act as if the Window Lost Focus|Advanced Settings > Debug > Profiling and Memory > Act as if the Window Lost Focus
 vr_debug_mirror_vsync|2|Debug - Profiling and Memory|Act as if the Driver Forced V-Sync|Advanced Settings > Debug > Profiling and Memory > Act as if the Driver Forced V-Sync
+vr_debug_mirror_bgcap|2|Debug - Profiling and Memory|Act as if the Driver Limits Background Windows|Advanced Settings > Debug > Profiling and Memory > Act as if the Driver Limits Background Windows
 vr_debug_window_hidden|2|Debug - Profiling and Memory|Act as if the Window Were Minimized|Advanced Settings > Debug > Profiling and Memory > Act as if the Window Were Minimized
 |2|Debug - Profiling and Memory|Minimize the Window|Advanced Settings > Debug > Profiling and Memory > Minimize the Window
 vr_debug_frame_stall_ms|2|Debug - Profiling and Memory|Simulate Held Frames|Advanced Settings > Debug > Profiling and Memory > Simulate Held Frames
@@ -7202,6 +7212,7 @@ vr_cache_warmup|2|Debug - Profiling and Memory|Cache Warm-up|Advanced Settings >
 vr_cache_shipped|2|Debug - Profiling and Memory|Read the Shipped Cache|Advanced Settings > Debug > Profiling and Memory > Read the Shipped Cache
 |2|Debug - Profiling and Memory|Clear Program Cache|Advanced Settings > Debug > Profiling and Memory > Clear Program Cache
 |2|Debug - Profiling and Memory|Program Cache Test|Advanced Settings > Debug > Profiling and Memory > Program Cache Test
+|2|Debug - Profiling and Memory|Disk Cache Test|Advanced Settings > Debug > Profiling and Memory > Disk Cache Test
 |2|Debug - Profiling and Memory|Clear Model Cache|Advanced Settings > Debug > Profiling and Memory > Clear Model Cache
 |2|Debug - Profiling and Memory|Disk Pack Test|Advanced Settings > Debug > Profiling and Memory > Disk Pack Test
 |2|Debug - Profiling and Memory|Cache Info|Advanced Settings > Debug > Profiling and Memory > Cache Info
@@ -7900,6 +7911,7 @@ vr_brush_bake_world|2|Debug - Tools|Relight the World Round Craters|Advanced Set
 |2|Debug - Tools|Light Fixtures|Advanced Settings > Debug > Tools > Light Fixtures
 |2|Debug - Tools|Shot-Out Lights|Advanced Settings > Debug > Tools > Shot-Out Lights
 |2|Debug - Tools|Mend Shot-Out Lights|Advanced Settings > Debug > Tools > Mend Shot-Out Lights
+|2|Debug - Tools|Shot-Out Lights: What You Aim At|Advanced Settings > Debug > Tools > Shot-Out Lights: What You Aim At
 |2|Debug - Tools|Carved Supports|Advanced Settings > Debug > Tools > Carved Supports
 |2|Debug - Tools|Bake Every Brush Again|Advanced Settings > Debug > Tools > Bake Every Brush Again
 |2|Debug - Tools|Bake a Map Copy with Its Brushes|Advanced Settings > Debug > Tools > Bake a Map Copy with Its Brushes

@@ -5,15 +5,16 @@
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include "vr_menu_internal.hpp"
 #include "vr_poselineup.hpp"
-#include "cmd.h"               // (its .inc files)
-#include "common.h"            // (its .inc files)
-#include "console.h"           // (its .inc files)
-#include "cvar.h"              // (its .inc files)
-#include "vr_animrec.hpp"      // (its .inc files)
-#include "vr_cheats.hpp"       // (its .inc files)
-#include "vr_reflex.hpp"       // (the Profiling page's Reflex readout)
-#include "vr_dlssfg.hpp"       // (... and Frame Generation's)
-#include "vr_fatigue.hpp"      // (its .inc files)
+#include "cmd.h"          // (its .inc files)
+#include "common.h"       // (its .inc files)
+#include "console.h"      // (its .inc files)
+#include "cvar.h"         // (its .inc files)
+#include "vr_animrec.hpp" // (its .inc files)
+#include "vr_cheats.hpp"  // (its .inc files)
+#include "vr_reflex.hpp"  // (the Profiling page's Reflex readout)
+#include "vr_dlssfg.hpp"  // (... and Frame Generation's)
+#include "vr_fatigue.hpp" // (its .inc files)
+#include "vr_mirrorcap.hpp"
 #include "vr_obs.hpp"          // (its .inc files)
 #include "vr_ragtest.hpp"      // (its .inc files)
 #include "vr_recbutton.hpp"    // (its .inc files)

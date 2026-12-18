@@ -1,0 +1,3 @@
+// quakevr/data/lamp_paint.txt -- the lamps painted by hand in the Texture Tweaks window (vr_texstudio:
+// Destruction > Paint Lamps; shootlights5, Quake/vr/vr_geomodtex.hpp). A line a texture:
+//   <texture> <width> <height> <runs: the texels row by row as counts, unlit first>

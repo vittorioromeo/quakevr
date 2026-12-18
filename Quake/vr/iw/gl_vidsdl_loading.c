@@ -16,8 +16,14 @@ void VID_LoadingSize (int *w, int *h)
 
 void VID_LoadingSwap (void)
 {
-	if (!VR_NoWindow () && !VR_SkipSwap () && !VR_ReflexPresent (VID_PresentInterval ()))
+	double swapstart;
+
+	if (VR_NoWindow () || VR_SkipSwap ())
+		return;
+	swapstart = Sys_DoubleTime ();
+	if (!VR_ReflexPresent (VID_PresentInterval ()))
 		SDL_GL_SwapWindow (draw_context);
+	VR_MirrorPresented (swapstart);
 }
 
 /*

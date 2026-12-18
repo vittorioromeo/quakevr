@@ -8,6 +8,9 @@
 #include "cvar.h"
 #include "strl_fn.h"
 #include "Zancle/Algorithm/Sort.hpp"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/PtrDiffT.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Concurrency/Atomic.hpp"
 #include "Zancle/Container/Array.hpp"
@@ -34,7 +37,7 @@ namespace qvr::geomodtex
 namespace
 {
 
-constexpr int maxEntries = 512;
+constexpr int maxEntries = 1024; // (lampverdicts: his lamp review's marks are some 270)
 
 struct Entry
 {
@@ -51,6 +54,15 @@ struct Table
     bool                         saved{true};
     char                         pathText[MAX_OSPATH]{};
     unsigned                     generation{0}; // (bumped at each change: generation())
+    // shootlights5: the painted lamps (main thread; lamp_paint.txt)
+    struct Paint
+    {
+        char               name[16]{};
+        int                w{0}, h{0};
+        za::Vector<za::U8> mask;
+    };
+    za::Vector<Paint> paints;
+    char              paintPath[MAX_OSPATH]{};
 };
 // Allocated once on the main thread at load. Worker lookups never trigger file access.
 struct MarksFile
@@ -68,13 +80,14 @@ constexpr const char* fileHead =
     "// Written by the Texture Tweaks window (vr_texstudio) and vr_geomod_tex; read at each map's load (and\n"
     "// vr_geomod_tex_reload). One line a texture (its animation's +0/-0 prefix left out), only what is set:\n"
     "//   <texture> [material <unknown|metal|stone|brick|rock|wood|dirt>] [size <x>] [resist <x>] [debris <x>] [weight <x>]\n"
-    "//             [lightshoot <0|1>] [lighthealth <x>] [lightcut <0-255>] [lightgrow <0-2>]\n"
+    "//             [lightshoot <0|1>] [lighthealth <x>] [lightcut <0-255>] [lightgrow <0-2>] [lightstrength <x>]\n"
     "// material: what it breaks as instead of what its name reads as (its crater's size, its inside, a door's weight);\n"
     "// size: its craters' radius, times; resist: the damage a crater takes, times (a weak blast may carve nothing);\n"
     "// debris: its craters' rubble, times; weight: a blown-off door of it, times. Each on top of its material's.\n"
     "// lightshoot: whether its lamps (its glowing parts) are shot out (none: a glowing texture, not animated, is);\n"
     "// lighthealth: their health, times (shootlights, vr_shootlights.hpp); lightcut: what counts as lamp (0: its\n"
-    "// fullbright texels; 1-255: also those at least this bright); lightgrow: each lamp grown by 0-2 texels (its rim).\n";
+    "// fullbright texels; 1-255: also those at least this bright); lightgrow: each lamp grown by 0-2 texels (its rim);\n"
+    "// lightstrength: the light its lamps give, times (their lights relit). Painted lamps: lamp_paint.txt.\n";
 
 [[nodiscard]] const char* baseName(const char* texture)
 {
@@ -104,7 +117,7 @@ constexpr const char* fileHead =
 [[nodiscard]] bool isDefault(const Marks& m)
 {
     return m.material < 0 && near1(m.size) && near1(m.resist) && near1(m.debris) && near1(m.weight) &&
-           m.lightShoot < 0 && near1(m.lightHealth) && m.lightCut < 0 && m.lightGrow < 0;
+           m.lightShoot < 0 && near1(m.lightHealth) && m.lightCut < 0 && m.lightGrow < 0 && near1(m.lightStrength);
 }
 
 // Two decimals, as written (the kept marks read back the same).
@@ -116,15 +129,16 @@ constexpr const char* fileHead =
 [[nodiscard]] Marks clamped(const Marks& m)
 {
     Marks o;
-    o.material    = m.material >= 0 && m.material < static_cast<int>(blastcarve::Material::Count) ? m.material : -1;
-    o.size        = hundredths(m.size, 0.f, 4.f);
-    o.resist      = hundredths(m.resist, 0.05f, 20.f);
-    o.debris      = hundredths(m.debris, 0.f, 8.f);
-    o.weight      = hundredths(m.weight, 0.05f, 20.f);
-    o.lightShoot  = m.lightShoot < 0 ? -1 : (m.lightShoot ? 1 : 0);
-    o.lightHealth = hundredths(m.lightHealth, 0.05f, 20.f);
-    o.lightCut    = m.lightCut < 0 ? -1 : za::min(m.lightCut, 255);
-    o.lightGrow   = m.lightGrow < 0 ? -1 : za::min(m.lightGrow, 2);
+    o.material      = m.material >= 0 && m.material < static_cast<int>(blastcarve::Material::Count) ? m.material : -1;
+    o.size          = hundredths(m.size, 0.f, 4.f);
+    o.resist        = hundredths(m.resist, 0.05f, 20.f);
+    o.debris        = hundredths(m.debris, 0.f, 8.f);
+    o.weight        = hundredths(m.weight, 0.05f, 20.f);
+    o.lightShoot    = m.lightShoot < 0 ? -1 : (m.lightShoot ? 1 : 0);
+    o.lightHealth   = hundredths(m.lightHealth, 0.05f, 20.f);
+    o.lightCut      = m.lightCut < 0 ? -1 : za::min(m.lightCut, 255);
+    o.lightGrow     = m.lightGrow < 0 ? -1 : za::min(m.lightGrow, 2);
+    o.lightStrength = hundredths(m.lightStrength, 0.f, 4.f);
     return o;
 }
 
@@ -185,6 +199,10 @@ constexpr const char* fileHead =
     else if (!q_strcasecmp(key, "lightgrow"))
     {
         m.lightGrow = q_strcasecmp(value, "auto") ? static_cast<int>(v) : -1;
+    }
+    else if (!q_strcasecmp(key, "lightstrength"))
+    {
+        m.lightStrength = v;
     }
     else
     {
@@ -249,11 +267,100 @@ bool save()
         {
             k += q_snprintf(line + k, sizeof(line) - static_cast<za::SizeT>(k), " lightgrow %d", e.marks.lightGrow);
         }
+        add("lightstrength", e.marks.lightStrength);
         out += line;
         out += "\n";
     }
     // (LF only, as committed: his edits from play diff line by line against the shipped file)
     return files::writeBytes(files::quakevrWritePath(fileName(), table.pathText, sizeof(table.pathText)),
+                             out.cStr(),
+                             out.size());
+}
+
+// shootlights5: the painted lamps' file read (load's)
+void loadPaint(Table& table)
+{
+    table.paints.clear();
+    char* data = reinterpret_cast<char*>(COM_LoadMallocFile(paintFileName(), nullptr));
+    if (!data)
+    {
+        return;
+    }
+    int lineNo = 0;
+    files::forLines(za::StringView{data},
+                    [&](const za::StringView line)
+    {
+        ++lineNo;
+        files::Words words{line};
+        za::String   name, w, h, runs;
+        if (!words.next(name) || name.cStr()[0] == '#' || (name.cStr()[0] == '/' && name.cStr()[1] == '/'))
+        {
+            return;
+        }
+        Table::Paint p;
+        q_strlcpy(p.name, baseName(name.cStr()), sizeof(p.name));
+        p.w = words.next(w) ? atoi(w.cStr()) : 0;
+        p.h = words.next(h) ? atoi(h.cStr()) : 0;
+        if (p.w <= 0 || p.h <= 0 || p.w > 1024 || p.h > 1024 || !words.next(runs))
+        {
+            Con_Printf("\x02%s:%d: %s: not a painted texture\n", paintFileName(), lineNo, name.cStr());
+            return;
+        }
+        const za::SizeT n = static_cast<za::SizeT>(p.w) * static_cast<za::SizeT>(p.h);
+        p.mask.assign(n, 0);
+        za::SizeT   at = 0;
+        za::U8      on = 0;
+        const char* c  = runs.cStr();
+        while (*c && at <= n)
+        {
+            const za::SizeT len = static_cast<za::SizeT>(za::max(atoi(c), 0));
+            for (za::SizeT k = 0; k < len && at < n; ++k)
+            {
+                p.mask[at++] = on;
+            }
+            on ^= 1;
+            while (*c && *c != ',')
+            {
+                ++c;
+            }
+            c += *c == ',' ? 1 : 0;
+        }
+        table.paints.pushBack(ZA_MOVE(p));
+    });
+    free(data);
+}
+
+[[nodiscard]] bool savePaint(Table& table)
+{
+    za::String out{
+        "// quakevr/data/lamp_paint.txt -- the lamps painted by hand in the Texture Tweaks window (vr_texstudio:\n"
+        "// Destruction > Paint Lamps; shootlights5, Quake/vr/vr_geomodtex.hpp). A line a texture:\n"
+        "//   <texture> <width> <height> <runs: the texels row by row as counts, unlit first>\n"};
+    char num[16];
+    for (const Table::Paint& p : table.paints)
+    {
+        q_snprintf(num, sizeof(num), " %d %d ", p.w, p.h);
+        out += p.name;
+        out += num;
+        za::U8    on    = 0;
+        za::SizeT run   = 0;
+        bool      first = true;
+        for (za::SizeT i = 0; i <= p.mask.size(); ++i)
+        {
+            if (i < p.mask.size() && (p.mask[i] ? 1 : 0) == on)
+            {
+                ++run;
+                continue;
+            }
+            q_snprintf(num, sizeof(num), "%s%d", first ? "" : ",", static_cast<int>(run));
+            out += num;
+            first = false;
+            on ^= 1;
+            run = 1;
+        }
+        out += "\n";
+    }
+    return files::writeBytes(files::quakevrWritePath(paintFileName(), table.paintPath, sizeof(table.paintPath)),
                              out.cStr(),
                              out.size());
 }
@@ -396,6 +503,7 @@ void load()
     if (!data)
     {
         Con_DPrintf("geomodtex: no %s (no texture's destruction marks)\n", fileName());
+        loadPaint(table);
         return;
     }
     int n = 0, lineNo = 0;
@@ -430,6 +538,7 @@ void load()
     });
     free(data);
     Con_DPrintf("geomodtex: %d textures' destruction marks from %s\n", n, fileName());
+    loadPaint(table);
 }
 
 int count()
@@ -443,6 +552,78 @@ int count()
         n += isDefault(table.entries[static_cast<za::SizeT>(i)].marks) ? 0 : 1;
     }
     return n;
+}
+
+bool paintOf(const char* texture, int& w, int& h, za::Vector<za::U8>& out)
+{
+    ensureLoaded();
+    if (!texture || !texture[0])
+    {
+        return false;
+    }
+    for (const Table::Paint& p : marksTable.data->paints)
+    {
+        if (!q_strcasecmp(p.name, baseName(texture)))
+        {
+            w   = p.w;
+            h   = p.h;
+            out = p.mask;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool setPaint(const char* texture, const int w, const int h, const za::Vector<za::U8>& mask)
+{
+    ensureLoaded();
+    auto&       table = *marksTable.data;
+    const char* name  = baseName(texture);
+    bool        any   = false;
+    for (const za::U8 m : mask)
+    {
+        any = any || m;
+    }
+    const bool fits = w > 0 && h > 0 && mask.size() == static_cast<za::SizeT>(w) * static_cast<za::SizeT>(h);
+    za::SizeT  i    = 0;
+    while (i < table.paints.size() && q_strcasecmp(table.paints[i].name, name))
+    {
+        ++i;
+    }
+    if (!any || !fits)
+    {
+        if (i == table.paints.size())
+        {
+            return true;
+        }
+        table.paints.erase(table.paints.begin() + static_cast<za::PtrDiffT>(i));
+    }
+    else
+    {
+        if (i == table.paints.size())
+        {
+            table.paints.pushBack(Table::Paint{});
+            q_strlcpy(table.paints.back().name, name, sizeof(table.paints.back().name));
+            // (sorted by name, as the marks: a hand edit diffs line by line)
+            while (i > 0 && q_strcasecmp(table.paints[i - 1].name, name) > 0)
+            {
+                Table::Paint t      = ZA_MOVE(table.paints[i - 1]);
+                table.paints[i - 1] = ZA_MOVE(table.paints[i]);
+                table.paints[i]     = ZA_MOVE(t);
+                --i;
+            }
+        }
+        table.paints[i].w    = w;
+        table.paints[i].h    = h;
+        table.paints[i].mask = mask;
+    }
+    table.generation++;
+    return savePaint(table);
+}
+
+const char* paintFileName()
+{
+    return "data/lamp_paint.txt";
 }
 
 const char* fileName()

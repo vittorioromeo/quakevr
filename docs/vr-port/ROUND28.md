@@ -13874,6 +13874,59 @@ ones don't sound good".
   29/0; `mp_test.py suite --only mp_shootlights` passed; `soundlist` with `-Sound` lists all six loaded;
   sounds_ours_check 0 problems.
 
+## shootlights5: light panels without fullbrights, see-through and lava texels no lamps, Paint Lamps, Light Strength (branch agent/shootlights5, 2026-12-18)
+
+His five points after shootlights4. What changed:
+
+- **Missed lamps (1, 3)**: mg_cwall1_1b, mg_cwall1_3b, mg_tech04_8g/8f/8e (Dawn of the Machine, mg3) and ceil1_17,
+  ceil1_7 (Dimension of the Machine, mg1) have no fullbright texel and no "light" in their names: the old brightness
+  cut (200) was for light names only. Now a texture with fewer fullbrights than a lamp needs also gets the cut when it
+  is a light panel: at least a lamp's worth of texels at brightness 200 or more, those no more than 30 % of it, and
+  their mean at least 2.2 times the texture's median brightness (`panelCut`, vr_shootlights.cpp; a pale stone, a white
+  tile or a sign stays no lamp). A small texture's lamp may be smaller: `minTexelsOf` = a 64th of it, 4 to 8 (16x16:
+  4). ceil1_4 and ceil1_22 (fullbright dots) were found by the earlier rules too; they are now tested on mge1m2's faces.
+- **Grates (4)**: in a `{` texture index 255 is the see-through colour, inside the fullbright range 224-255: {mgrate2's
+  holes were 7 "lamps". Index 255 of a `{` texture is never a lamp texel now (fullbright count, glow, brightness cut).
+- **Lava**: his lightcandidate0.sav had 498 broken lamps, most of them TF_Lava (a lava wall, not a liquid: its glow under
+  three quarters of it, so auto-shootable; blasts by it broke them). A texture named lava, magma, fire or flame (not
+  also light/lite) is no lamp unmarked (`notLamps`); painted or Shootable Light On still makes it one.
+- **lightcandidate0 (2)**: what he points at (eye 260 229 46, view -31.9 58.6 on mg1's start) is world geometry: a
+  26 x 8 unit face turned 45 degrees under the grate, texture wmet4_21_JM (128x32, its strip 113 fullbright texels), the
+  orange light 150 at 296 296 92 just in front of it. It is a lamp (1 a tile, 104 on start) and a bullet along his
+  view breaks it (`vr_shootlights_test aimat 260.36 228.89 46.02 -31.9 58.6` on his save: lamp 469; another one of it,
+  at 321 -321 120, was already broken in the save). Not an entity, a model or a sprite.
+- **Paint Lamps (Texture Tweaks > Destruction)**: the texture at 256 px with its lamp texels in green; Paint, Erase
+  (the left button held, brush 1-4) and Fill Bright Region (a click: the texels joined to it within 40 of its
+  brightness); From Found (the detector's mask kept as painted), Clear. Kept in quakevr/data/lamp_paint.txt (a line a
+  texture: name, width, height, run lengths), read with geomod_textures.txt (vr_geomodtex.cpp: `paintOf`, `setPaint`;
+  each change bumps its generation, so the lamps are found again at once). Painted, the lamps are those texels exactly
+  (no closing, no growing, a lamp of 1 texel or more): a manual Shootable Light On on a texture with no glowing parts
+  now works. Undo/Redo and Copy/Paste carry the paint (Settings.paint). `vr_texstudio paint <texture>` opens the window
+  on it scrolled to Paint Lamps.
+- **Light Strength (5)**: per texture `lightstrength <x>` (0-4) in geomod_textures.txt, a slider under Light Edge Grow.
+  It scales the map's lights whose lamps are of that texture (`shootlights::lightGain`: the lamps' area-weighted mean
+  of their textures' strength) through the live relight: lightfixtures sets brushlight's dim to 1 - (1 - shot) x gain,
+  which may now go below 0 (to -3: brighter; brushlight adds -dim of the compiled light where it took dim off before).
+  A change relights the rooms round those lights at once (lightfixtures watches geomodtex::generation); no reload. It
+  also scales the glow lights vr_relight makes of the texture (vr_relight_glow.cpp), at the map's next relight. It does
+  not change the texture's own glowing texels or the bloom: that is Look > Brightness. A light with no lamps (a light
+  entity far from any lamp texture) is not affected.
+- **Review page**: `python Misc/quakevr/make_lamp_review.py` writes review/shootlights5/index.html (24 MB, one file,
+  images inlined; git-ignored: it holds the games' textures): 1054 textures of id1, hipnotic, rogue, dopa, mg1, mg3 (the
+  rerelease's paks) and AD and Quoth (the kit's), deduplicated by pixels: 497 lamps and 557 near misses (292 animated
+  non-light textures, small or dark glows), each with its lamp mask, buttons correct / wrong / missed lamp, a note,
+  filters, and Export (lamp_verdicts.txt). `python Misc/quakevr/apply_lamp_verdicts.py lamp_verdicts.txt` writes wrong
+  as `lightshoot 0` and missed as `lightshoot 1` into quakevr/data/geomod_textures.txt (a missed one with nothing found
+  then wants its lamps painted). The detector there is a numpy port of findRegions with these rules: keep them in step.
+- **Tests**: `bash Misc/quakevr/shootlights5_test.sh <agent>`: s5_detect on mg1 mge1m2 (ceil1_17/7/4/22 lamps on the
+  map's faces, {mgrate2 none) 15/0, mg1 start (wmet4_21_JM; {mgrate2, TF_Lava none) 9/0, mg3 map1 (the five mg_
+  textures, ceil1_17; {mgrate2 none) 21/0; s5_paint (a 4x4 block painted on the first plain texture, read back from
+  lamp_paint.txt, one lamp a tile, shot out, the server's lamps of it, cleared: as found) 7/0; s5_strength (e1m1: a
+  tlight02 lamp's light at strength 2: the floor under it 147 -> 207; back at 1: 147) 5/0.
+- Review images: review/shootlights5/detect_before_after.png (each named texture as it is, the old rules' lamps, the
+  new), texstudio_paint.png and texstudio_paint_mg1.png (the Paint Lamps view on mg_cwall1_1b, mg_tech04_8e, ceil1_17,
+  ceil1_4).
+
 ## questcache: an interrupted first start on the Quest can never stop the next one (branch agent/questcache, 2026-12-18)
 
 Player report (Discord, standalone Quest): taking the headset off or going to passthrough while the game compiled its
@@ -13919,3 +13972,237 @@ shaders left a cache that only deleting it let the game start again.
   runs' own spread of 1714-2040 ms); a cold e1m1 syncs 477-531 files, median 456 ms in all (371-591), on the writers'
   pool threads (vr_cache_info's new "synced to disk" line), none on the main thread. So the per-file sync stays as it
   is; no batching.
+
+## lampverdicts: his review of the lamp textures applied (branch agent/lampverdicts, 2026-12-18)
+
+He went through the lamp review page (`Misc/quakevr/lamp_verdicts_1218.txt`, his export, kept beside the test). "Missed
+light" on a near miss meant "this is a light, the painted lamps are right": so `correct`, `missed` and the two `note`
+rows are lights with the mask the page showed, `wrong` is no light, and the rest keep the automatic result.
+
+- **The marks:** 251 in `quakevr/data/geomod_textures.txt`, 154 lights (`lightshoot 1`), 97 not (`lightshoot 0`): 243
+  from his 321 rows (25 wrong rows are liquids, `*`: never lamps anyway, no mark) and 8 for textures he did not mark
+  that have the very pixels of ones he did (`lamp_verdicts_1218_same.txt`: bal_bbeam2, basebutn1, console_butnall,
+  dem5_2, dem5_3, keys_mtl not; tlight01spot, tlight07fix lights). One mark covers a whole animation. One chain had rows
+  that disagreed: `+0button_0` wrong ("button, want to keep indestructible for readability"), `+abutton_0` missed.
+  Buttons stay whole: `button_0` is wrong.
+- **apply_lamp_verdicts.py** reads both export formats ("# lamp verdicts 2": correct, wrong, repaint, note; and the
+  first page's with `missed`). Rows of one mark that disagree are refused, nothing written, until `--take
+  <texture>=<light|wrong>` says which (before, the last row won silently); a note alone changes nothing and is listed; a
+  mark an earlier review gave the other way is changed and listed; `repaint` is `lightshoot 1` and listed at the end as
+  to be painted. This export: `--take button_0=wrong --take light_sf24=light --take r_cruxluminis=light`.
+- **No mask had to be painted** (`lamp_paint.txt` stays empty): for every light the detector's own mask is, texel for
+  texel, the page's. So a name that is another picture in another game (`tech08_1b`, `tech10_12`, `ceil1_1`...) gets its
+  own pixels' lamps, never another game's mask; the two pictures without bright texels (Arcane Dimensions' and Quoth's
+  `tech08_1b` and `tech10_12`, neither on the page) have none.
+- **Lights the mark alone did not light up**, found by holding the engine to his list (`vr_shootlights.cpp`, for
+  `lightshoot 1` only): (a) the maps' faces carry an animation's frame before it is switched on, without a bright texel
+  (+0bmk_pnl06a, +0bmk_pnl07a, +0newspd_but1, +0tech03_lght, +aSlipside_TF): it takes the lamps of the animation's first
+  lit frame of its size; (b) faces cut to a part of a lamp, under the 30% of it a lamp needs (Dimension of the Machine's
+  baselt_c strips, Arcane Dimensions' +0fieldmod generators and bblight rims, hipdm1's light1_3): a part that is 40% of
+  the face, 16 texels at least, is a lamp.
+- **A dedicated server found no lamps without fullbrights** and its exe did not link: `brightness()` read the renderer's
+  `d_8to24table` (since shootlights2). It reads the base palette now (`VR_BasePalette`), the same colours.
+- **Never lamps, by name:** the map editors' textures (skip, clip, hint, trigger, notexture, a "...skip"), as liquids
+  and the sky. He gave no other rule that holds by name or pixels: computer screens, buttons, key signs, texts and
+  paintings glow as lamps do and share their names' words (`comp3_4`, `key03_1`, `console_sign1` are unmarked lamps), so
+  they are marks, texture by texture.
+- **Unmarked textures whose result changed** (41 names): no longer lamps, by a mark's other frames, plain name or same
+  pixels: ac_console2, ac_console4, ac_console5, basebutn1, basebutn3 (on 13 maps), console_butnall, dem5_2, dem5_3,
+  key04_1_JM, key04_2_JM, keys_mtl, +2light01; editors' textures: clip, hint, hintskip, skip, trigger, triggerdel. Now
+  lamps, other frames of his lights: +1speedbz_but1, +anewspd_but1, +2mghud2, +2mghud4, +3mghud1, +3mghud2, +3mghud4,
+  and the unlit ones +0bmk_pnl06a, +0bmk_pnl07a, +0newspd_but1, +0speedbz_but1, +0tech03_lght, +1indic, +a_switch_1,
+  +affield_b, +affield_g, +affield_r, +afieldmod, +alight8b, +apbtekb, +aSliplite_TF, +aSlipside_TF, +asoctlight02 (of
+  those, +0speedbz_but1, +1indic and most +a frames are on no map's faces). (+0button_0's chain: his own rows.)
+- **The computer screens he may revisit** (wrong, "might want to revisit"; to flip them together, set these names'
+  `lightshoot` to 1 in geomod_textures.txt): ac_console1, ac_console1s, ac_console2, ac_console4, ac_console4s,
+  ac_console5, big_displ, circuit2a, circuit2b, congold2a, congold2b, consec2a, consec2b, consilver2a, consilver2b,
+  console2_stat, console3b, console4a, console4b, console_butn, console_stat, conwhite2b, globe_displ, laser4a, laser4b,
+  laser5a, laser5b, platlaser1, platup1a, prompt, reactor1a, reactor1b, reactor2a, reactor2b, reactor3a, reactor3b,
+  reactor4a, reactor4b, speedbz_con, static, tc_64screen_a, tc_64screen_b, techs_1puter2, thancomp1; and console_butnall
+  (console_butn's pixels). The screens he does want broken are lights: cgrate1_1, mghud1 to mghud4.
+- **The review page** (make_lamp_review.py) asks what each texture is, whatever the game does with it now: "light, green
+  right", "not a light", "light, green wrong" (`repaint`). A near miss is headed "not found as a light", not "near
+  miss". Verdicts kept in the browser from the first page are read, its "missed lamp" as "light, green right".
+- `geomodtex::maxEntries` 512 -> 1024 (the file has 280 lines of marks now).
+- **Test:** `python Misc/quakevr/lamp_verdicts_test.py <agent>` (new; `vr_shootlights_test verdicts <file>` in the
+  engine): every light a lamp with the page's very mask (`lamp_verdicts_1218_masks.txt`: texel counts and hashes, no
+  pixels), every wrong texture none, every light's animation frame on a map's faces with lamps on them. 328 textures on
+  51 maps of the eight games: 1244 checks, 0 failed. Not checked: light3_2 of the newer release's dm8 and RARROW of its
+  test_obstacles (the test base has the older id1 paks). Eight maps a run: a run keeps every map's models, and the 14th
+  Arcane Dimensions map ran out of them (`mod_numknown == MAX_MOD_KNOWN`, as before this branch).
+
+## lightsroom: a blast breaks the lamps by it, not every lamp in the room (branch agent/lightsroom, 2026-12-18)
+
+vrdestruct_test was 45/9, all nine lines in the lights room: one rocket at the north strip put all four lights out.
+
+- **When** (each merge built and run in one tree): before shootlights (e9e8795865) 54/0; shootlights (e84d76bf68) 46/8;
+  shootlights2 (a59633a0f5) 45/9, and the same nine on next c7f58f7b9c. With `vr_shootlights 0` the room's numbers are
+  the old 54/0 run's: neither the carve nor the relight had changed.
+- **Eight lines: the game was wrong.** `shootlights::splash` took Quake's falloff (damage - distance / 2) to the blast's
+  whole radius: a rocket (120, 160 units) still did 40 at its edge, twice a lamp's health (20), so every lamp in its
+  sight within 160 units broke at once, its light with it. Now a blast's damage on a lamp fades to none at
+  `vr_shootlights_blast_reach` (0.4) of its radius, measured from the lamp's nearest point (a long band by its end too;
+  was: its middle): a rocket or a grenade breaks lamps to 53 units and makes them flicker to 64; a bigger blast reaches
+  further as its radius grows (four times the damage: 200). Bullets, missiles, melee and props are as before, and so is
+  the carve: a fixture blasted away still goes out by its own rule.
+- **The ninth line (and the count in the eighth): the report was wrong.** `vr_light_fixtures` printed "N fixtures dark"
+  from the dark list, which holds the broken lamps' places too since shootlights2 (7 for 4). It counts the fixtures
+  alone now and prints the broken lamps beside them.
+- vrdestruct_test.sh is unchanged: none of the nine held an expectation an approved change had replaced.
+- **What a player sees change:** one rocket no longer darkens a whole room; its other lamps take a rocket each.
+  review/lightsroom/before_after.png: the lights room and e1m1's tlight01 room, lit, after one rocket as it was, and now.
+  More or less reach: Debug > Tunables > Blast Reach on Lamps (1: to the whole radius, still fading).
+- **Test on any map:** `map e1m1;wait15;god;notarget;vr_shootlights_test blast` ("shootlights_blast: ..."): a rocket's
+  blast by the lamp with the most other lights' lamps in its sight and radius; the lamps by it broken, its light dimmed,
+  every lamp 64 units off and more whole and their lights as they were. e1m1, e1m2, e2m1 5/0 each; on e1m1 with the old
+  rule (`vr_shootlights_blast_reach 1000`) 3/2: 2 lamps further off broken, 2 of their lights dimmed.
+- `menu_paths.txt` regenerated (it still had shootlights' first rows).
+- **Tests:** vrdestruct 54/0; shootlights 28/0, shootlights2 29/0, shootlights5 15/0, 9/0, 21/0, 7/0, 5/0;
+  lamp_verdicts_test 1244/0; lightfixtures 11/0; worldrelight 21/0; mp_shootlights 10/0, mp_geomodlights 12/0; tunables
+  39/0, 20/0, 3/0, 15/0; geomodtex 5/0.
+- **Open:** one picture run (e1m1, flat, the old rule) timed out after 240 s with no output at all; the same script
+  passed before it and three times after. Not reproduced, cause not known (carvedtrace's section saw one like it).
+
+## lampverdicts2: his second review of the lamp textures, a lamp's box (branch agent/lampverdicts2, 2026-12-18)
+
+- **The marks:** 203 more in `quakevr/data/geomod_textures.txt`: 60 lights (`lightshoot 1`), 143 not (`lightshoot 0`);
+  the file has 483 now. His second export is partial (`Misc/quakevr/lamp_verdicts_rest_1218.txt`, the shorter page's, "#
+  lamp verdicts 2"), applied with `apply_lamp_verdicts.py`: no rows disagree, no texture is in both exports. 131 of the
+  143 were shot out as lamps and no longer are: lit windows, painted rock, brick and crates with pale pixels,
+  bookshelves, key signs. No texture outside his exports changed what it is, and none of his earlier verdicts. No mask
+  had to be painted.
+- **A lamp's box was too big** (`vr_shootlights.cpp` span, since shootlights): the free run that wraps round the
+  texture's edge was cut in two, so most boxes reached from the lamp to the edge. A face cut close round its lamps then
+  held under the 30% of the box a lamp needs, and had none: Quoth's ceil_nu5 (kellbase1), found by the verdict test, and
+  tech06_2 (dm3, e2m1, e5start). And faces that show no glow of a lamp had an invisible one. The box is the lamp's own
+  now, and a face has the lamp if it shows 15% of the box or 32 texels of it (`onFace`, `onFaceTexels`; a band, 1%, and
+  a marked light's smaller faces as before).
+- **What that changes** (numpy, boxes for polygons, the 44181 faces of shootable textures on the eight games' maps):
+  about 1600 faces that show a light's glow and could not be broken can be now; 14 that show a little of it no longer
+  have the lamp (2 of them 16 texels or more); 4700 faces without any glow lose their invisible one. Lamps where the map
+  had none of that texture's: tech06_2 (dm3, e2m1, dopa's e5start and start), sfloor4_4 (mg3 map7), ceil_nu5, and the
+  unmarked light1_4 (test_obstacles), slip2 (hip1m3), slip1 (hip1m4), mg_comp1 (mg3 map6), door04_1g (ad_akalakha),
+  than_shootable1 (ad_necrokeep), light1 (ad_zendar). None left, the faces showing no glow: baselt_c (mg1 horde7),
+  bblight (ad_mountain), speedbz_mtrimly (ad_tfuma), and the unmarked city5_3wind2 (ad_necrokeep), plaster2 (ad_swampy).
+- **Takes back** lampverdicts' line that horde7's thin baselt_c strips break: they are four texels high and show only
+  the lamp's dark rim, so there is no light to break.
+- **Left for a later review:** 226 of the shorter page's 398 cards, 298 textures, keep the automatic result: 83 cards
+  found as lights, 143 not (120 of those on its "unlikely" list).
+- **Test:** `lamp_verdicts_test.py` reads both exports, with the masks each page showed
+  (`lamp_verdicts_rest_1218_masks.txt`), and holds every light to lamps on a map whose faces show them (the maps whose
+  faces show none are listed in it): 541 textures on 73 maps, 1847 passed, 0 failed. Not checked, their maps being only
+  in the newer id1 pak: light3_2 (dm8's), RARROW and tlight04 (one picture of it); window01_3 (one picture of it), only
+  on Arcane Dimensions' glass pieces, which are no maps.
+- **shootlights2's thrown crate** was aimed at two lamps it cannot touch (e1m1's, 27 and 35 units back in recesses a
+  32-unit crate stops at: the box change moved which lamps come first), six throws between the same two. It picks a lamp
+  whose wall the crate's whole face can reach now (crateReaches), each once. The strike itself is unchanged.
+- **Other tests:** shootlights 28/0, shootlights2 29/0, shootlights5 15/0, 9/0, 21/0, 7/0, 5/0, geomodtex 5/0,
+  lightfixtures 11/0, vrdestruct 54/0, worldrelight 21/0, texstudio 44/0, geomodx 26/0, cache_recover 11/0, agrunt_231
+  passed, mp_shootlights 10/0, mp_geomod 40/0, mp_geomodjoin 21/0, mp_geomodlights 12/0, mp_geomodskyhole 13/0,
+  mp_geomodents 7/0. Failing with the same counts on origin/next 748988a275 built and run in this tree: mp_geomodwater
+  9/1 (the host's settle), mp_geomodflood 7/12. mp_geomoddoors 17/1 once (a wait for A's take), then 27/0 on both.
+  **geomoddoors fails on and off on both:** 2.5 failed checks a run in 20 runs here, 1.7 in 18 on origin/next. In 12
+  runs each under the same load: the VR walk through the blown door 5 and 5, the flat walk 1 and 2, a piece by one
+  hand's touch 6 and 3, the heaviest and a light piece taken 4 and 2, holdlight 2 and 2, loaded 2 and 2. Its AD
+  ad_sepulcher block check (a piece resting where the player's box meets the world first) failed in 6 of the 20 whole
+  runs here and none of the 18 there; that scene alone 2 of 30 on both. Those doors have no lamps and no cause in this
+  change was found; the gap is not explained. **Seen once, not explained:** shootlights2 25/4 (the light's dimming after
+  2 and 3 of 4 lamps) beside other tests, then 29/0 in 13 runs; the test says now if the relight was still busy when it
+  read it. disk_cache_test 18/1 once (an hour-old unfinished write swept), 19/0 in the two runs before.
+
+## unfocusedmirror: the desktop window stays smooth in VR when another window takes the focus (branch agent/unfocusedmirror, 2026-12-18)
+
+A recording of the game's window fell to 4 frames a second when a notification took the focus. That slow rate was there
+because NVIDIA's Background Application Max Frame Rate holds a background window's presents, and they held the headset
+with them (10 fps, then Virtual Desktop stopped the session: archive/ROUND22.md).
+
+- **`vr_window_unfocused_rate`** (Options > Display and Graphics, and the Recording page): 0 Automatic, the default; 1 Same
+  as When Focused; 2 Always Reduced (4 a second in VR: the old default). Old configs hold 0 and so get Automatic. The flat
+  screen's 16 ms sleep is as it was (0 and 2).
+- **Automatic** (`vr_mirrorcap.cpp`; states in its header): presents as when focused. Three held presents in a row, evenly
+  spaced, make a cap suspected; six frames without a present show whether the frames are faster without them. If so, the
+  presents are spaced 6% and 0.5 ms wider than the cap, and none waits. The wait is measured in the swap and in the next
+  frame's end call (the old log had it inside xrEndFrame).
+- **Looking again:** one probe a second after the cap is found, then one a minute, and one when the focus is lost again: a
+  present a few ms sooner than the cap allows. Not held: full rate again. A hitch in the probe: asked again a second later.
+- **What it costs the headset** (`vr_mirrorcap_test`, a simulated clock; the time includes the six frames' trial):
+
+| Headset | Cap | Found after | Refreshes missed | Window then shows |
+| --- | --- | --- | --- | --- |
+| 72 Hz | 10 / 30 / 60 fps | 407 / 213 / 157 ms | 18 / 4 / 0 | 9 / 24 / 36 fps |
+| 90 Hz | 10 / 30 / 60 fps | 393 / 193 / 138 ms | 24 / 6 / 1 | 9 / 22.5 / 45 fps |
+| 120 Hz | 10 / 30 / 60 fps | 371 / 171 / 121 ms | 33 / 9 / 3 | 9 / 24 / 40 fps |
+
+  With the wait in the end call: 129 to 393 ms, no more refreshes missed. In the 130 s after: 3 refreshes missed at most,
+  by the probes.
+- **Not a cap:** one slow swap (150 ms), three or twelve alike, a map load, a GPU too slow for the headset (20 and 45 ms a
+  frame), a cap above the headset's rate. Several even slow swaps cost the window six presents, nothing else.
+- **The player is told** once for each cap: a console line, and three lines under the setting on the Recording page, naming
+  NVIDIA Control Panel > Manage 3D settings > Background Application Max Frame Rate.
+- **Why no present thread:** it needs a second GL context sharing with the main one, the main one off the window, and other
+  ways for what reads the window's buffers (screenshots, loading frames, RenderDoc, Reflex). Whether the driver would then
+  spare the main thread can't be tested here. OpenGL can't be asked whether a present would wait.
+- **Other things without the focus:** the menus' "not focused" warning shows in VR only while the window is slowed (it was
+  in the recording); while VR runs Windows is asked not to throttle the process or its timer (`fullSpeedInBackground`).
+  Already right: sound, the idle sleep, the spectator camera (skipped only when the window is minimized or hidden).
+- **Not ours:** what the capture program gets from a fully covered window, and other drivers' limits that don't make
+  presents wait.
+- **Tests:** `Misc/quakevr/unfocused_rate_test.sh` (parts sim, rule, swap, end, hitch, flat). Acted-out caps:
+  `vr_debug_mirror_bgcap <Hz>` (negative: in the end call), `vr_debug_swap_hitch <ms> [swaps]`, `vr_debug_mirror_probe`;
+  `vr_debug_clock` prints what was found. `vr_mock_pace 1`: the mock headset paces frames as xrWaitFrame does.
+- **The real window** (mock headset, window shown, without the keyboard focus, no driver cap): 218 presents for 218 frames
+  at 72 Hz; Always Reduced 4 a second. NVIDIA's own limit was not turned on: it has only been acted out.
+## modknown: many maps in one session no longer end in "mod_numknown == MAX_MOD_KNOWN" (branch agent/modknown, 2026-12-18)
+
+The lampverdicts worker met it: Arcane Dimensions maps loaded one after another ended the game.
+
+- **What filled the 4096 slots** (headless, AD maps in a row): the eighth map crashed. Slots after each: crucial 1527,
+  grendel 1903, magna 2603, swampy 2878, azad 3009, tfuma 3342, sepulcher 4080, then ad_tears ended it. Of the 4080:
+  rubble models, one a wall texture (`vr_rubble.mdl#<texture>`) 1413; brush models `*N` 1095 (names the maps share: as
+  many as the biggest map's); files (.mdl) 511; limb models 364; derived models 210; armour plates 196; the maps' files
+  and external brush models 163; the rest under 50 each. A name kept its slot for the session.
+- **The fix** (`Quake/vr/iw/gl_model_slots.c`, at `Mod_ClearAll`'s end): a map change that finds more than half the table
+  in use (2048) empties the slots of what only its own map asks for (brush models, sprites, rubble), all at once; if over
+  2048 are left, the other models asked for the longest ago too, a whole map's at a time, with their textures, vertex
+  buffers and cache data. Below 2048 nothing changes. A model whose skins a kept one draws with stays (armour plates).
+- **Who kept a model's pointer across maps**: a new event, `mem::ModelSlots` (caches) and `ResetEvent::ModelSlots`
+  (resets), run after the slots are emptied and at a game switch. Every `AssetCache` has it; so do the anchors, blow
+  lines, axe sticks, ropes, gun shapes, shoulder joins and hand parts, ambient occlusion, the avatar, the sight lines,
+  the wall torches and the rubble. Three kept them past a game switch too, before this: the barrel masks, the pose
+  check's ranges and the model watch (by slot number). The players' coloured skins are freed before the models that own
+  them. Safe as they were: the kick cancel (checks name and poses), collision data (keyed by content), the pool's jobs
+  (joined before `Mod_ClearAll`). A new cache keyed by a `qmodel_t*` needs the event (CODE_STYLE.md).
+- **Now**: 37 steps (33 AD loads, a save loaded, a restart): no error, 1527 to 3324 slots after a map, 19764 reused; five
+  big maps played twice round hold the very same slots and textures both times. `vr_model_slots` prints the counts
+  (`keep <n>`: a test's).
+- **Map load time: worse where slots are emptied (accepted 2026-12-18)**. LTO, alone, interleaved, medians of 4 (c7f58f7b9c / this):
+  loads that empty nothing are the same (e1m1 1318/1324 ms, again 255/255, e1m2 515/486, ad_crucial 1297/1302,
+  ad_grendel 1449/1440, ad_magna 2014/2025); those that do take 43 to 231 ms longer: ad_swampy 1996/2144, ad_azad
+  1849/2006, ad_crucial again 1010/1053, ad_grendel again 1118/1349, ad_tfuma 1600/1711. The session's 11 loads: 14.4 /
+  15.1 s, +4.7%. (The first version dropped the oldest maps' monsters along with the rubble: ad_swampy +18%.) By the
+  stages, what is left is the rigs, anchors and occlusion made again: `ModelSlots` empties those caches whole. If it
+  ever matters: slots of brush models, sprites and rubble reused by their own kind only, so that emptying just those needs no
+  cache emptied; every holder of a brush model's or sprite's pointer has to be checked for it first.
+- **Other tables that grow** (reported, not changed). Textures (`MAX_GLTEXTURES` 16384, also a Sys_Error): grew with the
+  same models' skins, 8271 after seven maps; now 7472 at most over 37. Sounds (`MAX_SFX` 4096): a slot is freed only at
+  a game switch; 582 to 740 an AD map, mostly the same names; read from the code, as headless runs have no sound.
+- **Still a limit**: one map that brings over 2048 models of its own (ad_crucial, loaded first, has 1527) can fill the
+  table. It now ends in the console (`Host_Error`: "This map needs more models than the game can hold: all 4096 slots
+  are in use, none is left for <model>...") instead of closing the game, in the server's part of a load or the
+  client's, and other maps still load. `vr_model_slots limit <n>` (a test's) makes the table smaller to reach it.
+- **Tests** (the final build): `modelslots_test.py` (new; `--quick`: id1 only, every change made to empty all it can)
+  16/0. vr_resets 12/0, saveload_test 30/0, changelevel_signon_test 10/0, campaign_supplies_test passed, dedicated_smoke.py
+  passed. With `--server-exe qvr-dedicated.exe`: mp_netsafe 14/0, mp_avatarcal 14/0, mp_body 13/0, mp_dedicated 25/0,
+  mp_overflow 14/0, mp_armed 20/0, mp_toolsync 25/0, mp_pickup 10/0, mp_deathbody 42/0, mp_lagcomp 17/0.
+  run_baseline --targeted: 135 of 138 cases; mapflameburn's detach, agrunt_86's "reaction, Hard" and agrunt_1 (on and
+  off) fail on c7f58f7b9c too.
+- **Failing the same on origin/next 748988a275** (one run there): mp_campfollow (a dedicated server has no
+  `vr_campaign_select`), mp_rules 14/2, embed_blood, dwell_lance, attach, flatthrust, flatlance, flatgrabthrow, quothpose,
+  spear, bodytrack_solve, spectator_third, modladder (AD's ladder), blend_autoexport, blend_texflow,
+  vr_classic_roundtrip_test, vr_fontstyle_live_test, vr_obsrec_test, vr_prop_impact_test 8. build_boundary_test.py (after
+  compile_db.py): the compile probes pass, the symbol inventory names 12 unlisted symbols (shootlights, brushlight,
+  lightfixtures, hands), the same 12 there.
+- **Two tests with no seed, so another scene every run**: geomoddoors_test (the light piece the hand reaches for) and
+  meleedisarm_test. They failed on this branch and passed on origin/next; with `sv_random_seed` 1 to 6 both builds gave
+  the same result seed by seed (geomoddoors' first part fails at 2 and 6, meleedisarm at 2, 5 and 6). Seen once, not
+  compared by seed: gunfx's "enemy wid 16" (1 of 3 runs; next 0 of 1), modladder's Quoth ladder (1 of 2; next 0 of 1).

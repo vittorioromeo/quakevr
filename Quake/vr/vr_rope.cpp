@@ -160,7 +160,7 @@ struct RopeMeshes
         return qvr::mem::list(meshes);
     }
 };
-mem::Cache<RopeMeshes> cache{"rope meshes", mem::GameDirChange | mem::ModelReload};
+mem::Cache<RopeMeshes> cache{"rope meshes", mem::GameDirChange | mem::ModelSlots | mem::ModelReload};
 
 // The rope's curve worked out, and the frame's upload (the main thread).
 struct RopeScratch

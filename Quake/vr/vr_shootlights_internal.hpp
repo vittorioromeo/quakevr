@@ -41,6 +41,7 @@ struct TexLamps
     const ::texture_s* tex{nullptr};
     int                W{0}, H{0}, cut{0}, grow{0};
     float              glow{0.f};
+    bool               painted{false}; // (shootlights5: its lamps painted by hand)
     za::Vector<za::U8> label;
     za::Vector<Region> regions;
 };
@@ -84,7 +85,7 @@ struct Place
 [[nodiscard]] Place placeOf(const float* origin, const float* angles);
 
 void buildWorld(World& w, const ::qmodel_s* m);
-void findRegions(const ::texture_s* t, TexLamps& out);
+void findRegions(const ::texture_s* t, TexLamps& out, bool usePaint = true); // (false: its painted lamps left out)
 // The lamp the line a -> b meets first on world `m` (its glowing texels; -1 none) and where.
 [[nodiscard]] int lampAlong(const World& w, const ::qmodel_s& m, const glm::dvec3& a, const glm::dvec3& b, glm::dvec3& hit);
 // The surface (the bsp's number) of model `sub` (0 the world) the line meets first (with lamps only: lampsOnly, on a

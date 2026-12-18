@@ -283,7 +283,7 @@ struct StickCache
         return qvr::mem::list(samples, shapes);
     }
 };
-mem::Cache<StickCache> cache{"axe stick", mem::GameDirChange | mem::ModelReload};
+mem::Cache<StickCache> cache{"axe stick", mem::GameDirChange | mem::ModelSlots | mem::ModelReload};
 
 // The test's buffers (Box3D's step: the main thread).
 struct StickScratch

@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "167ca695b6b61b78")
+#pragma detect_mismatch("qvr_tunables_table", "3a9ae49799f31b63")
 #endif
 
 namespace qvr
@@ -131,6 +131,7 @@ inline constexpr Tunable vr_spectator_preview_y{"vr_spectator_preview_y", "0", t
 inline constexpr Tunable vr_spectator_preview_buttons{"vr_spectator_preview_buttons", "1", tunableValue("1")};
 inline constexpr Tunable vr_shootlights_health{"vr_shootlights_health", "20", tunableValue("20")};
 inline constexpr Tunable vr_shootlights_splash{"vr_shootlights_splash", "1", tunableValue("1")};
+inline constexpr Tunable vr_shootlights_blast_reach{"vr_shootlights_blast_reach", "0.4", tunableValue("0.4")};
 inline constexpr Tunable vr_shootlights_reach{"vr_shootlights_reach", "96", tunableValue("96")};
 inline constexpr Tunable vr_shootlights_own{"vr_shootlights_own", "1.3", tunableValue("1.3")};
 inline constexpr Tunable vr_shootlights_dark{"vr_shootlights_dark", "0.04", tunableValue("0.04")};
@@ -146,7 +147,7 @@ inline constexpr Tunable vr_shootlights_break_volume{"vr_shootlights_break_volum
 inline constexpr Tunable vr_shootlights_near{"vr_shootlights_near", "8", tunableValue("8")};
 inline constexpr Tunable vr_shootlights_attenuation{"vr_shootlights_attenuation", "0.6", tunableValue("0.6")};
 #else
-extern Tunable tunables[3816]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3817]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_snd_hrtf_sofa = tunables[36];
 inline constexpr Tunable& vr_snd_limiter_release = tunables[37];
 inline constexpr Tunable& vr_shadow_precision = tunables[46];
@@ -264,20 +265,21 @@ inline constexpr Tunable& vr_spectator_preview_y = tunables[3640];
 inline constexpr Tunable& vr_spectator_preview_buttons = tunables[3641];
 inline constexpr Tunable& vr_shootlights_health = tunables[3800];
 inline constexpr Tunable& vr_shootlights_splash = tunables[3801];
-inline constexpr Tunable& vr_shootlights_reach = tunables[3802];
-inline constexpr Tunable& vr_shootlights_own = tunables[3803];
-inline constexpr Tunable& vr_shootlights_dark = tunables[3804];
-inline constexpr Tunable& vr_shootlights_missile = tunables[3805];
-inline constexpr Tunable& vr_shootlights_flicker = tunables[3806];
-inline constexpr Tunable& vr_shootlights_melee = tunables[3807];
-inline constexpr Tunable& vr_shootlights_prop_speed = tunables[3808];
-inline constexpr Tunable& vr_shootlights_prop = tunables[3809];
-inline constexpr Tunable& vr_shootlights_glass = tunables[3810];
-inline constexpr Tunable& vr_shootlights_glass_size = tunables[3811];
-inline constexpr Tunable& vr_shootlights_hit_volume = tunables[3812];
-inline constexpr Tunable& vr_shootlights_break_volume = tunables[3813];
-inline constexpr Tunable& vr_shootlights_near = tunables[3814];
-inline constexpr Tunable& vr_shootlights_attenuation = tunables[3815];
+inline constexpr Tunable& vr_shootlights_blast_reach = tunables[3802];
+inline constexpr Tunable& vr_shootlights_reach = tunables[3803];
+inline constexpr Tunable& vr_shootlights_own = tunables[3804];
+inline constexpr Tunable& vr_shootlights_dark = tunables[3805];
+inline constexpr Tunable& vr_shootlights_missile = tunables[3806];
+inline constexpr Tunable& vr_shootlights_flicker = tunables[3807];
+inline constexpr Tunable& vr_shootlights_melee = tunables[3808];
+inline constexpr Tunable& vr_shootlights_prop_speed = tunables[3809];
+inline constexpr Tunable& vr_shootlights_prop = tunables[3810];
+inline constexpr Tunable& vr_shootlights_glass = tunables[3811];
+inline constexpr Tunable& vr_shootlights_glass_size = tunables[3812];
+inline constexpr Tunable& vr_shootlights_hit_volume = tunables[3813];
+inline constexpr Tunable& vr_shootlights_break_volume = tunables[3814];
+inline constexpr Tunable& vr_shootlights_near = tunables[3815];
+inline constexpr Tunable& vr_shootlights_attenuation = tunables[3816];
 #endif
 
 } // namespace qvr

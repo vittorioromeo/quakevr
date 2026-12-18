@@ -10,7 +10,8 @@
 //   that touch (the pillar's faces, the next tile along the band) break together.
 // - Damage (server): a hitscan pellet (TraceAttack), a nail (spike_touch, superspike_touch) on a lamp's texels
 //   exactly (the texture-space point of the surface it struck: its frame or the wall beside it is no hit), and a
-//   blast (T_RadiusDamage: Quake's falloff, damage - distance / 2, with the line from the blast clear to the lamp).
+//   blast (T_RadiusDamage: its damage fading to none at vr_shootlights_blast_reach of its radius -- lightsroom: the
+//   lamps by it, not every one in the room -- with the line from the blast clear to the lamp).
 //   A lamp's health: vr_shootlights_health x its texture's Light Health (Texture Tweaks > Destruction). A hit: glass
 //   chips and a glass tink, the lamp flickering; broken: a bigger shower of glass, a glass break, the lamp drawn dark
 //   (its glowing texels darkened, not the face), and its lights out (lightfixtures: the relight darkens the room).
@@ -22,6 +23,13 @@
 //   A carved fixture still goes out as before (lightfixtures; a lamp in a carved box is no longer drawn dark here).
 // - Texture Tweaks (vr_texstudio): per texture "Shootable Light" (auto: a glowing texture not animated, its glow under
 //   three quarters of it; on; off) and "Light Health" (x), kept in geomod_textures.txt (vr_geomodtex.hpp).
+// - shootlights5: a light panel without fullbrights (any name) is lit by its brightest texels (panelCut); a `{`
+//   texture's see-through index 255 is never lamp; lava and fire by name are no lamps unmarked; a small texture's lamps
+//   may be smaller (minTexelsOf). Paint Lamps (Texture Tweaks): a texture's lamp texels by hand (lamp_paint.txt),
+//   exactly those. Light Strength: its lamps' lights relit that strong (lightGain; lightfixtures).
+// - lampverdicts: his review of every map's lamp textures is in geomod_textures.txt (lightshoot 1 a light, 0 none). A
+//   light so marked with this frame unlit has its animation's first lit frame's lamps. Liquids, the sky and the map
+//   editors' textures (skip, clip, hint, trigger) are never lamps.
 #pragma once
 
 #include <glm/vec3.hpp>
@@ -64,7 +72,10 @@ void parse(); // QVR_SVC_SHOOTLIGHT
 void draw();  // the broken and flickering lamps darkened (each eye, the opaque pass)
 // Light `light` (brushlight's number): the share of it its broken lamps take off (shootlights2: each lamp its glowing
 // area's share of all of the light's lamps; 1 all broken, 0 none). serial: bumped at each change (lightfixtures).
-[[nodiscard]] double  lightDim(int light);
+[[nodiscard]] double lightDim(int light);
+// shootlights5: light `light`'s Light Strength (Texture Tweaks, per texture): its lamps' textures', by their area (1:
+// none set, or no lamps). lightfixtures relights it at that strength (a dimmed light's share of what is left).
+[[nodiscard]] double  lightGain(int light);
 [[nodiscard]] za::U32 serial();
 // The client's broken lamps of the world (not a brush model's) as flat boxes on their planes: what is left of each in
 // a carve (a runtime piece's face there) drawn without its glow (lightfixtures' dark list; shootlights2).
@@ -81,6 +92,10 @@ void brokenRects(za::Vector<DarkRect>& out);
 // The lamps a tile of texture `t` has (0: none), and whether a shot breaks them (its mark, or auto).
 [[nodiscard]] int  lampsOf(const ::texture_s* t);
 [[nodiscard]] bool shootable(const ::texture_s* t);
+// shootlights5 (Texture Tweaks > Paint Lamps): texture `t`'s lamp texels now (width x height, 1 a lamp's; painted or
+// found), and those found from its texels alone (its painted lamps left out).
+void lampMask(const ::texture_s* t, za::Vector<za::U8>& out);
+void foundMask(const ::texture_s* t, za::Vector<za::U8>& out);
 
 // vr_shootlights_lamps [mend|aim]: the map's lamps, those broken; mend: every one whole again (server); aim: what
 // the player points at (Debug > World).

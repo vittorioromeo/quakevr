@@ -16,6 +16,7 @@
 #include "vr_brushlight.hpp"
 #include "vr_carvesupport.hpp"
 #include "vr_geomod.hpp"
+#include "vr_geomodtex.hpp"
 #include "vr_shootlights.hpp"
 #include "vr_skyholes.hpp"
 #include "vr_worldcells.hpp"
@@ -66,6 +67,7 @@ struct State
     za::U32                     serial{0};
     bool                        forcedChanged{false};
     za::U32                     shotSerial{0}; // (shootlights::serial when last switched)
+    unsigned                    marks{0};      // (geomodtex::generation then: a Light Strength changed)
     za::Vector<Off>             off;
     za::Vector<int>             near;            // (present's scratch)
     za::Vector<Dark>            dark;            // skylight: the fixtures all of whose lights are out
@@ -347,7 +349,8 @@ void prepare()
 
 bool busy()
 {
-    return !state.off.empty() || state.forcedChanged || shootlights::serial() != state.shotSerial;
+    return !state.off.empty() || state.forcedChanged || shootlights::serial() != state.shotSerial ||
+           geomodtex::generation() != state.marks;
 }
 
 bool update(za::Vector<int>& changed)
@@ -361,7 +364,7 @@ bool update(za::Vector<int>& changed)
     const za::U32  serial  = brushes::editSerial();
     const za::U32  shot    = shootlights::serial();
     if (!state.fresh && !state.forcedChanged && version == state.version && serial == state.serial &&
-        shot == state.shotSerial)
+        shot == state.shotSerial && geomodtex::generation() == state.marks)
     {
         return false;
     }
@@ -373,6 +376,7 @@ bool update(za::Vector<int>& changed)
     state.serial        = serial;
     state.forcedChanged = false;
     state.shotSerial    = shot;
+    state.marks         = geomodtex::generation();
     const bool fresh    = state.fresh;
     state.fresh         = false;
     (void)carvesupport::refresh(); // (the torches' and flames' mounts as the carved world is now)
@@ -404,24 +408,26 @@ bool update(za::Vector<int>& changed)
         bool off = enabled && total > 0 && static_cast<double>(gone) >= broken * static_cast<double>(total) - 1e-9;
         off      = off || (enabled && carvesupport::gone(state.mount[j])); // (its torch fell, its flame went out)
         // (its lamps shot out, vr_shootlights.cpp -- shootlights2: dimmed by their share, out when all are broken)
-        const double shot         = shootlights::lightDim(static_cast<int>(j));
-        off                       = off || shot >= 1.0;
-        off                       = state.forced[j] == 1 ? true : (state.forced[j] == 2 ? false : off);
-        const double          dim = off || state.forced[j] == 2 ? 0.0 : shot;
+        const double shot = shootlights::lightDim(static_cast<int>(j));
+        off               = off || shot >= 1.0;
+        off               = state.forced[j] == 1 ? true : (state.forced[j] == 2 ? false : off);
+        // (shootlights5: its lamps' Light Strength -- what is left of it lit that strong: dim below 0 brightens it)
+        const double dim = off || state.forced[j] == 2 ? 0.0
+                                                       : 1.0 - (1.0 - shot) * shootlights::lightGain(static_cast<int>(j));
         brushlight::LightView l;
         if (!brushlight::lightView(static_cast<int>(j), l) || l.sky) // (skylight: a hole's slot: vr_skyholes.cpp's)
         {
             continue;
         }
-        if (fresh && (l.off || l.dim > 0.0))
+        if (fresh && (l.off || l.dim != 0.0))
         {
             brushlight::setLightOff(static_cast<int>(j), false); // (a reset: as compiled first)
             brushlight::setLightDim(static_cast<int>(j), 0.0);
             l.off = false;
             l.dim = 0.0;
         }
-        if (off || dim > 0.0) // (shootlights3: a dimmed light's reach relit too -- was: only an out one's, so a lamp's
-        {                     // 25 % share changed nothing in the room until the last lamp broke)
+        if (off || dim != 0.0) // (shootlights3: a dimmed light's reach relit too -- was: only an out one's, so a lamp's
+        {                      // 25 % share changed nothing in the room until the last lamp broke)
             state.off.pushBack(Off{l.origin, l.reach});
         }
         if (off != l.off || za::abs(dim - l.dim) > 1e-6)
@@ -578,9 +584,16 @@ void fixtures_f()
                generated,
                out);
     // skylight: the dark ones, and what is left of them drawn without glow (the pieces' faces with an unlit twin)
-    Con_Printf("vr_light_fixtures: %d fixtures dark, %d faces of the pieces left drawn without glow\n",
-               static_cast<int>(state.dark.size()),
-               brushes::facesWith(&isTwin));
+    // (lightsroom: the fixtures alone -- state.dark holds the broken lamps' places too, since shootlights2)
+    int darkFixtures = 0;
+    for (const Fixture& f : state.fixtures)
+    {
+        darkFixtures += f.dark ? 1 : 0;
+    }
+    Con_Printf("vr_light_fixtures: %d fixtures dark, %d faces of the pieces left drawn without glow, %d broken lamps\n",
+               darkFixtures,
+               brushes::facesWith(&isTwin),
+               static_cast<int>(state.shotDark.size()));
     skyholes::print();
     for (za::SizeT j = 0; j < state.byLight.size(); j++)
     {

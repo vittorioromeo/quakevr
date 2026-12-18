@@ -3,7 +3,7 @@
 // on top of its material's: crater size, resistance (the damage a crater of a size takes), rubble, a blown-off door's
 // weight. Kept in quakevr/data/geomod_textures.txt (vr_geomod_tex_file), one line a texture, sorted, only what is set:
 //   <texture> [material <unknown|metal|stone|brick|rock|wood|dirt>] [size <x>] [resist <x>] [debris <x>] [weight <x>]
-//             [lightshoot <0|1>] [lighthealth <x>] [lightcut <0-255>] [lightgrow <0-2>]
+//             [lightshoot <0|1>] [lighthealth <x>] [lightcut <0-255>] [lightgrow <0-2>] [lightstrength <x>]
 // shootlights (vr_shootlights.hpp): whether its lamps are shot out (unmarked: a glowing texture, not animated, is)
 // and their health, times.
 // Read at each map's load (geomod::loadMaterials) and by vr_geomod_tex_reload; written by the Texture Tweaks window
@@ -14,6 +14,9 @@
 // its next map (or vr_geomod_tex_reload), meanwhile a carve whose insides differ is taken as the host made it
 // (geomodnet's checksum fallback).
 #pragma once
+
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Container/Vector.hpp"
 
 namespace qvr::geomodtex
 {
@@ -33,7 +36,18 @@ struct Marks
     // lightGrow: each lamp grown this many texels (0-2; -1 auto: 2), so its rim goes dark with it.
     int lightCut{-1};
     int lightGrow{-1};
+    // shootlights5: the light its lamps give, times (0-4): the map's lights whose lamps are its, as the relight
+    // brightens or dims them (lightfixtures; their share by its lamps' area), and vr_relight's glow lights of it.
+    float lightStrength{1.f};
 };
+
+// shootlights5: a texture's lamps painted by hand (Texture Tweaks > Destruction > Paint Lamps), over what is found
+// from its texels: w x h texels (1: a lamp's). Kept in quakevr/data/lamp_paint.txt, a line a texture:
+//   <texture> <w> <h> <runs>   (runs: the texels row by row as counts, unlit first: "200,6,58,6,...")
+// Main thread. paintOf: false none. setPaint: an empty mask removes it; the file written, generation bumped.
+[[nodiscard]] bool        paintOf(const char* texture, int& w, int& h, za::Vector<za::U8>& out);
+bool                      setPaint(const char* texture, int w, int h, const za::Vector<za::U8>& mask);
+[[nodiscard]] const char* paintFileName(); // relative to quakevr/
 
 // `texture`'s marks (an animation's "+0"/"-0" prefix skipped; any case). Any thread: the table is fixed-size, a mark
 // changed in place.

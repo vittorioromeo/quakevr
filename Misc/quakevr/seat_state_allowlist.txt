@@ -223,6 +223,9 @@ Quake/vr/vr_alloccount.cpp|stacks Process One stack table for mutually exclusive
 Quake/vr/vr_alloccount.cpp|blocks Process Live allocations across all threads are indexed under the heap trace lock.
 Quake/vr/vr_allocsites.cpp|sampling Process One main-thread heap sampling session and its command output buffer span level changes.
 Quake/vr/vr_netlookup.cpp|lookups Process Main thread owns DNS entries across sessions and joins outstanding lookups at shutdown.
+Quake/vr/vr_mirrorcap.cpp|watch Process One desktop window's presents, whichever seats play.
+Quake/vr/vr_mirrorcap.cpp|debugCap Process The acted-out driver cap of the one desktop window (tests).
+Quake/vr/vr_mirrorcap.cpp|text Process Buffers of the one window's status lines, rewritten at each call.
 Quake/vr/vr_sleep.cpp|hr Process The main frame clock learns the host timer lateness across maps.
 Quake/vr/vr_diagnostics.cpp|diag Process Process debug log and graphics diagnostics share the session output directory and lock.
 Quake/vr/vr_platform_win.cpp|hiRes Process One Windows timer for the main frame cap.
@@ -358,6 +361,15 @@ Quake/vr/vr_hitreact_arms.cpp|armPosesClientStateReset mem::Reset ClientWorld re
 Quake/vr/vr_shells.cpp|shellsViewReset mem::Reset ClientState clears the signing-on seat casing tracks.
 Quake/vr/vr_weaponfx.cpp|weaponfxViewReset mem::Reset ClientState clears the signing-on seat weapon effects.
 Quake/vr/vr_wounds.cpp|woundsViewReset mem::Reset ClientState drops wound references for the signing-on seat.
+Quake/vr/vr_ao.cpp|aoModelSlotsReset mem::Reset ModelSlots State registration for ao calls ao::onGameDirChanged.
+Quake/vr/vr_avatar.cpp|avatarModelSlotsReset mem::Reset ModelSlots State registration for avatar calls reset.
+Quake/vr/vr_barrelmask.cpp|barrelmaskModelSlotsReset mem::Reset ModelSlots State registration for barrelmask calls forgetModels.
+Quake/vr/vr_modelwatch.cpp|modelwatchModelSlotsReset mem::Reset ModelSlots State registration for modelwatch calls forget.
+Quake/vr/vr_posecheck.cpp|posecheckModelSlotsReset mem::Reset ModelSlots State registration for posecheck calls forgetRanges.
+Quake/vr/vr_rubble.cpp|rubbleModelSlotsReset mem::Reset ModelSlots State registration for rubble calls forgetModels.
+Quake/vr/vr_sightalign.cpp|sightalignModelSlotsReset mem::Reset ModelSlots State registration for sightalign calls resetCaches.
+Quake/vr/vr_view_diag.cpp|viewModelSlotsReset mem::Reset ModelSlots State registration for view calls resetCaches.
+Quake/vr/vr_walltorch.cpp|walltorchModelSlotsReset mem::Reset ModelSlots State registration for walltorch calls walltorch::onGameDirChanged.
 Quake/game/vr_agdrop_test.cpp|ad TestFixture Only the server agdrop test.cpp|ad test owns this fixture during its run.
 Quake/game/vr_agposecache_test.cpp|pc TestFixture Only the server agposecache test.cpp|pc test owns this fixture during its run.
 Quake/game/vr_aihear_test.cpp|sv_ TestFixture Only the server aihear test.cpp|sv  test owns this fixture during its run.

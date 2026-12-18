@@ -107,6 +107,18 @@ constinit mem::Process<HiResTimer> hiRes;
 
 } // namespace
 
+void fullSpeedInBackground(bool on)
+{
+    PROCESS_POWER_THROTTLING_STATE state{};
+    state.Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION;
+    state.ControlMask = on ? PROCESS_POWER_THROTTLING_EXECUTION_SPEED | PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION : 0;
+    if (!SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &state, sizeof(state)) && on)
+    {
+        state.ControlMask = PROCESS_POWER_THROTTLING_EXECUTION_SPEED; // (Windows 10: no timer flag)
+        (void)SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &state, sizeof(state));
+    }
+}
+
 void* libOpen(const char* path)
 {
     return LoadLibraryA(path);

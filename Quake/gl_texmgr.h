@@ -152,6 +152,7 @@ gltexture_t *TexMgr_NewTexture (void);
 void TexMgr_FreeTexture (gltexture_t *kill);
 void TexMgr_FreeTextures (unsigned int flags, unsigned int mask);
 void TexMgr_FreeTexturesForOwner (qmodel_t *owner);
+void TexMgr_FreeTexturesForOwners (qboolean (*match) (const qmodel_t *owner)); // QVR (modknown)
 void TexMgr_NewGame (void);
 int TexMgr_SetTweakScope (int id); // QVR (textweaks; vr/iw/gl_texmgr_tweaks.c): the textures made from now on are map texture `id`'s (0: none's); the last
 int TexMgr_TweakOf (const gltexture_t *glt); // QVR (textweaks): ... whose one is

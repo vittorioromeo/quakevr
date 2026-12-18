@@ -25,6 +25,7 @@
 #include "vr_backend.hpp"
 #include "vr_hands.hpp"
 #include "vr_lines.hpp"
+#include "vr_mem_reset.hpp"
 #include "vr_main.hpp"
 #include "vr_menu.hpp"
 #include "vr_menuui.hpp"
@@ -107,6 +108,14 @@ struct Uploaded
     int         first{-1}; // -1: no mask
 };
 ankerl::unordered_dense::map<PairKey, Uploaded, PairHash> uploaded;
+
+void forgetModels()
+{
+    geometries.clear();
+    partMaps.clear();
+    uploaded.clear();
+}
+mem::Reset barrelmaskModelSlotsReset{"barrelmask", mem::ResetEvent::ModelSlots, mem::ResetPhase::State, &forgetModels};
 
 constexpr int bufferWords = 1 << 15; // (128 KB; written from the start again when full)
 GLuint        buffer      = 0;

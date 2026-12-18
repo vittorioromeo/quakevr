@@ -2443,7 +2443,7 @@ bool carveDelta(const void*                   surf,
             slot++;
         }
         // (skylight: a hole's light is in no compiled light -- unused, nothing; lit, every luxel in its reach)
-        const bool taken = l.off || l.dim > 0.0; // (shootlights2: a dimmed light's share taken off everywhere)
+        const bool taken = l.off || l.dim != 0.0; // (shootlights2: a dimmed light's share taken off everywhere)
         if (slot == nsty || (l.generated && !taken) || (l.sky && (l.off || plo.z + 2.0 >= l.origin.z)) ||
             glm::dot(f.normal, l.origin) - f.dist <= 0.0 ||
             lightValue(l, za::max(glm::length(l.origin - j.centre) - r, 1.0)) * rangeScale < 0.5 ||
@@ -2683,7 +2683,7 @@ bool carveDelta(const void*                   surf,
                     }
                     continue;
                 }
-                if (l.off || l.dim > 0.0)
+                if (l.off || l.dim != 0.0)
                 {
                     // geomodlights: switched off -- its compiled light here taken off (every line: none is lit now);
                     // shootlights2: dimmed -- its share of it taken off, the rest as a lit light's below
@@ -3212,7 +3212,7 @@ void setLightDim(int i, double dim)
     (void)lights();
     if (i >= 0 && i < static_cast<int>(mapLights.lights.size()))
     {
-        mapLights.lights[static_cast<za::SizeT>(i)].dim = za::clamp(dim, 0.0, 1.0);
+        mapLights.lights[static_cast<za::SizeT>(i)].dim = za::clamp(dim, -3.0, 1.0); // (below 0: brighter, shootlights5)
     }
 }
 
