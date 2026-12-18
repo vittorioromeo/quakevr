@@ -13,9 +13,9 @@ AGENT=${1:-dagger}
 QT_NAME=modladder
 source "$(dirname "$0")/qvrtest.sh"
 F=(-ExtraArgs "-flatscreenmode")
-Q="vr_campaign_native quoth;wait30;map kellbase1;wait60;god;notarget"
+Q="sv_random_seed 1;vr_campaign_native quoth;wait30;map kellbase1;wait60;god;notarget"
 AD=(-Games "-game ad -game quakevr" -ExtraArgs "-flatscreenmode -nomapindex -noaddons")
-A="map ad_e1m1;wait60;god;notarget"
+A="sv_random_seed 1;map ad_e1m1;wait60;god;notarget"
 
 out=$(bash $KIT/run.sh $AGENT "${F[@]}" -QuitOn "^flatladder: [0-9]+ passed" -Timeout 360 -Filter "^flatladder" \
     -Script "$Q;vr_flatladder_test;wait40000;toggleconsole;quit" 2>&1)

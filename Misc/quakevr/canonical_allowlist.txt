@@ -102,9 +102,8 @@ field-by-name Quake/vr/vr_edictindex.cpp 1  # nextthink2: its watch is set up be
 # --- qc-test-verdict: use VR_Test_Verdict (QC/vr_testutil.qc)
 
 # --- cpp-test-verdict: use testkit::Tally / testkit::verdict (vr_testkit.hpp)
-cpp-test-verdict Quake/vr/vr_audiotest.cpp 1  # not migrated yet (design review 7: one test harness)
-cpp-test-verdict Quake/vr/vr_jobs_diag.cpp 1  # not migrated yet (design review 7: one test harness)
 cpp-test-verdict Quake/vr/vr_testkit.hpp 1  # canonical
+cpp-test-verdict Quake/vr/vr_testverdict.cpp 1  # reads the line (sscanf), prints it by testkit::verdict
 
 # --- py-test-copy: use qvrtest.Tally / qvrtest.KIT (Misc/quakevr/qvrtest.py)
 py-test-copy Misc/quakevr/carry/grip_gap_test.py 2  # not migrated yet (design review 7: one test harness)

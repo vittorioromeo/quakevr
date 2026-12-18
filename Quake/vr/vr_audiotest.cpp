@@ -41,6 +41,7 @@
 #include "vr_audio.hpp"
 #include "vr_jobs.hpp"
 #include "vr_steamaudio.hpp"
+#include "vr_testkit.hpp"
 #include "vr_units.hpp"
 #include "vr_audiotest_internal.hpp"
 #include "cvars/vr_cvars_snd.hpp"
@@ -432,7 +433,11 @@ void test_f()
     {
         bench(res);
     }
-    Con_Printf("snd_test: %d passed, %d failed (%.1f s)\n", res.passed, res.failed, Sys_DoubleTime() - start);
+    Con_Printf("snd_test: took %.1f s\n", Sys_DoubleTime() - start);
+    ::qvr::testkit::verdict( // (audio has a testkit of its own)
+        "snd_test",
+        res.passed,
+        res.failed);
 }
 
 } // namespace qvr::audio

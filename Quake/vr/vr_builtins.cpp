@@ -154,6 +154,7 @@
 #include "vr_weight.hpp"
 #include "vr_walltorch.hpp"
 #include "vr_geom_closest.hpp" // (the .inc files use the closest-point helpers)
+#include "vr_testkit.hpp"
 
 #include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/IntTypes.hpp"
@@ -1330,12 +1331,14 @@ void propQueriesTest_f()
     if (!sv.active)
     {
         Con_Printf("vr_prop_query_test: enter a map first\n");
+        testkit::verdict("vr_prop_query_test", 0, 1);
         return;
     }
     const auto* subject = progs::placementPlayer(Cmd_LocalSeat());
     if (!subject)
     {
         Con_Printf("vr_prop_query_test: no active player\n");
+        testkit::verdict("vr_prop_query_test", 0, 1);
         return;
     }
     const progs::ServerVm vm;
@@ -1358,6 +1361,7 @@ void propQueriesTest_f()
     ZA_MEMCPY(qcvm->globals + OFS_PARM0, saved, sizeof(saved));
     vr_prop_query_verify.value = verify;
     Con_Printf("prop force-grab queries: PASS 96 exact ordered-chain comparisons\n");
+    testkit::verdict("vr_prop_query_test", 97, 0); // (a difference stops the game, with its numbers: Sys_Error)
 }
 
 void bindBuiltins()

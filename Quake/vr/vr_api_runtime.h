@@ -57,6 +57,12 @@ extern "C"
     void VR_BenchStateTraceTick(void); // Host_Frame, after a server tick: vr_bench_statetrace's record (vr_bench.cpp)
     void VR_TestCommands(void);        // Shared host command harness, including dedicated runs
     void VR_TestTick(void); // Host_Frame, after a server tick ("wait"'s): vr_waitquiton's held commands back when done (vr_testbatch.cpp)
+    void VR_TestCommandBegin(const char* name); // Cmd_Dispatch, around a local command: a *_test command's verdict also
+                                                // under its own name (vr_testverdict.cpp)
+    void VR_TestCommandEnd(void);
+    void VR_TestCvarSet(const char* name); // ... and a *_test cvar set to a value
+    void VR_TestCommandsReset(qboolean forget); // Host_Frame's abort (a command left by longjmp); vr_test_reset (forget the test)
+    void VR_TestVerdictPrint(const char* text); // Con_Emit, after the line went out
     void VR_TestConsolePrint(const char* text); // Con_Printf (main thread): vr_waitprint's wait for a line (vr_testbatch.cpp)
     void VR_NoteConsolePrint(const char* text); // Con_Printf (main thread): the voice notes' console ring (vr_notectx.cpp)
     struct cvar_s;
