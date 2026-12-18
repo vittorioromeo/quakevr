@@ -33,6 +33,7 @@
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Round.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_brushes.hpp"
@@ -145,6 +146,7 @@ struct Job
     glm::dvec3                                  promoLo{1e30}, promoHi{-1e30};
     za::Vector<ObsidianBox>                     obsidianBoxes;
     za::Vector<Cascade>                         cascades;
+    za::Vector<Flow>                            flows; // (fluidflow) the openings' flows (their rises: applied)
     za::Vector<DrainSheet>                      drainSheets;
     za::Vector<int>                             consumedInject; // cells solidified into obsidian per j.injections index
     za::Vector<za::U64>                         breach;
@@ -217,6 +219,8 @@ void reset()
     state.injections.clear();
     state.pendingObsidian.clear();
     state.cascades.clear();
+    state.flows.clear();
+    state.fxMade = state.fxThisSecond = state.fxMostSecond = state.flowsShown = 0;
     state.drainSheets.clear();
     state.injectSerial       = 0;
     state.solvedInjectSerial = 0;
@@ -1134,6 +1138,86 @@ void makeSurfaces(Job& j)
     return static_cast<za::U32>(x);
 }
 
+// (fluidflow) An opening's ways out on one side: carved cells (in the opening) beside the map's own air.
+struct FlowExit
+{
+    int        count = 0;
+    glm::dvec3 sum{0.0}; // the faces' middles between the cell and the air
+    glm::ivec3 lo{1 << 20}, hi{-(1 << 20)};
+    glm::ivec3 air{0}; // the lowest air cell beside it
+    void       add(const glm::ivec3& c, const glm::ivec3& d)
+    {
+        sum += (middleOf(c) + middleOf(d)) * 0.5;
+        if (count == 0 || d.z < air.z)
+        {
+            air = d;
+        }
+        lo = glm::min(lo, c);
+        hi = glm::max(hi, c);
+        ++count;
+    }
+};
+
+// (fluidflow) A flood's flow out of its pool through an opening on one side (its ways out on the side most of them
+// face): where it leaves the wall, the way it goes, its height, how wide, the floor it falls to; the cells its two
+// ends' rises are found from when applied. At most maxFlows a working out.
+constexpr int maxFlows = 8;
+void          addFlow(Job& j, const qmodel_t* world, const FlowExit (&exits)[4], const glm::ivec3& breach, int src)
+{
+    int best = -1;
+    for (int n = 0; n < 4; ++n)
+    {
+        best = exits[n].count > 0 && (best < 0 || exits[n].count > exits[best].count) ? n : best;
+    }
+    if (best < 0 || static_cast<int>(j.flows.size()) >= maxFlows)
+    {
+        return;
+    }
+    const FlowExit& e = exits[best];
+    Flow            f;
+    f.dir[best >> 1]   = (best & 1) ? -1.0 : 1.0;
+    f.mouth            = e.sum / static_cast<double>(e.count);
+    f.mouth.z          = e.lo.z * cell;
+    f.top              = (e.hi.z + 1) * cell;
+    const int across   = best < 2 ? 1 : 0; // (the axis across the way out)
+    f.width            = (e.hi[across] - e.lo[across] + 1) * cell;
+    f.source           = src;
+    const int contents = j.sources[static_cast<za::SizeT>(src)].contents;
+    // The pool's own cell beside the breach (its rise: the pool's level as it drains).
+    f.poolRef = breach;
+    for (int n = 0; n < 6; ++n)
+    {
+        glm::ivec3 d = breach;
+        d[n >> 1] += (n & 1) ? -1 : 1;
+        if (compiledAt(world, middleOf(d)) == contents)
+        {
+            f.poolRef = d;
+            break;
+        }
+    }
+    // The floor it falls to: down from the air beside its lowest way out, a cell further on if open there.
+    glm::ivec3 land = e.air;
+    glm::ivec3 on   = land;
+    on[best >> 1] += (best & 1) ? -1 : 1;
+    const auto open = [&](const glm::ivec3& c)
+    {
+        const glm::dvec3 m  = middleOf(c);
+        const int        cc = compiledAt(world, m);
+        return (cc == CONTENTS_EMPTY && !inPiece(j.pieces, m)) || openIn(j, m, cc);
+    };
+    if (open(on))
+    {
+        land = on;
+    }
+    for (int steps = 0; steps < 64 && open(glm::ivec3{land.x, land.y, land.z - 1}); ++steps)
+    {
+        --land.z;
+    }
+    f.landRef = land;
+    f.floorZ  = land.z * cell;
+    j.flows.pushBack(f);
+}
+
 // The floods from the job's lists alone (on the pool). A breach: a carved cell next to a liquid below its surface;
 // its flood: the carved cells joined to it below that surface -- unless they meet the map's own air (not liquid)
 // below it, a lip: then the flood's surface is the lowest lip's height (the liquid spills there and stops), the cells
@@ -1323,6 +1407,8 @@ void solve(Job& j)
         double     lip = level;
         glm::dvec3 lipAt{0.0}, lipDir{0.0};
         const int  levelCell = static_cast<int>(za::floor((level - 0.01) / cell));
+        // (fluidflow) the opening's level ways out into the map's air (a carved cell and the air beside it), by side
+        FlowExit exits[4]{};
         for (za::SizeT qi = 0; qi < comp.size() && j.cells.size() + comp.size() < static_cast<za::SizeT>(maxCells); ++qi)
         {
             const glm::ivec3 c = comp[qi];
@@ -1363,6 +1449,10 @@ void solve(Job& j)
                 // The map's own air: record spill entry and track lip for spill FX.
                 const int cap = za::min(levelCell, n == 5 ? d.z : c.z);
                 allAirSeeds.pushBack(AirSeed{d, cap, s.source, s.c});
+                if (n < 4)
+                {
+                    exits[n].add(c, d);
+                }
                 const double z = (n == 4 ? c.z + 1 : c.z) * cell;
                 if (z < lip - 0.01)
                 {
@@ -1378,6 +1468,7 @@ void solve(Job& j)
         {
             j.spills.pushBack(Spill{static_cast<za::U16>(src), lipAt, lipDir});
         }
+        addFlow(j, world, exits, s.c, src);
         CarvedGroup cg;
         cg.src    = src;
         cg.breach = s.c;
@@ -2994,6 +3085,196 @@ void dumpPools(); // (`vr_geomod_water pools`; each working out's under `trace`)
 
 // The job's floods made the world's (main thread): its new cells rise (their rise: their source's lowest cell to its
 // surface), the old keep theirs.
+// (fluidflow) The top liquid cell of kind `kind` in the column over `c` from `up` cells above it to `down` below: its
+// rise (-1: none).
+[[nodiscard]] int riseInColumn(const glm::ivec3& c, int up, int down, int kind)
+{
+    for (int dz = up; dz >= -down; --dz)
+    {
+        const auto it = state.cells.find(keyOf(c.x, c.y, c.z + dz));
+        if (it != state.cells.end() && !it->second.lid && it->second.source < state.sources.size() &&
+            state.sources[it->second.source].contents == kind && it->second.rise < state.rises.size())
+        {
+            return it->second.rise;
+        }
+    }
+    return -1;
+}
+
+[[nodiscard]] double drainHeight(const DrainSheet& ds, double now)
+{
+    const double f = za::clamp((now - ds.t0) / za::max(ds.duration, 0.1), 0.0, 1.0);
+    return ds.zStart + (ds.zEnd - ds.zStart) * f * f * (3.0 - 2.0 * f);
+}
+
+// (fluidflow) The openings' flows made the world's (after the cells' rises and the drain sheets): each one's pool rise
+// (its level going down; else its drain sheet; else the pool's own level: an endless one), the rise of the liquid it
+// pours into, and how long it shows (while either moves; none from a loaded game's, nor from a pool emptied before).
+// A pool's waterfall where a flow leaves its opening is the flow's (its arc), not shown as well.
+void applyFlows(Job& j, const za::Vector<Source>& oldSources, double now, bool settle)
+{
+    const za::Vector<Flow> old = ZA_MOVE(state.flows);
+    state.flows                = ZA_MOVE(j.flows);
+    for (Flow& f : state.flows)
+    {
+        const int kind = state.sources[static_cast<za::SizeT>(f.source)].contents;
+        f.srcLevel     = state.sources[static_cast<za::SizeT>(f.source)].level;
+        f.fromRise     = riseInColumn(f.poolRef, 0, 64, kind);
+        f.fromDrain    = -1;
+        for (za::SizeT di = 0; f.fromRise < 0 && di < state.drainSheets.size(); ++di)
+        {
+            const DrainSheet& ds = state.drainSheets[di];
+            glm::dvec2        lo{1e30}, hi{-1e30};
+            for (const glm::dvec3& q : ds.w)
+            {
+                lo = glm::min(lo, glm::dvec2{q});
+                hi = glm::max(hi, glm::dvec2{q});
+            }
+            const glm::dvec3 m = middleOf(f.poolRef);
+            if (ds.source >= 0 && static_cast<za::SizeT>(ds.source) < state.sources.size() &&
+                state.sources[static_cast<za::SizeT>(ds.source)].contents == kind && m.x >= lo.x - cell &&
+                m.x <= hi.x + cell && m.y >= lo.y - cell && m.y <= hi.y + cell)
+            {
+                f.fromDrain = static_cast<int>(di);
+            }
+        }
+        const int topCell = static_cast<int>(za::floor(f.top / cell));
+        f.toRise          = riseInColumn(f.landRef, za::max(0, topCell - f.landRef.z), 0, kind);
+        double until      = now;
+        bool   moving     = false;
+        if (f.fromRise >= 0)
+        {
+            const Rise& r = state.rises[static_cast<za::SizeT>(f.fromRise)];
+            if (!r.settled && r.zStart > r.level + 0.5)
+            {
+                moving = true;
+                until  = za::max(until, r.t0 + r.duration);
+            }
+        }
+        else if (f.fromDrain >= 0)
+        {
+            const DrainSheet& ds = state.drainSheets[static_cast<za::SizeT>(f.fromDrain)];
+            moving               = true;
+            until                = za::max(until, ds.t0 + ds.duration);
+        }
+        if (f.toRise >= 0)
+        {
+            const Rise& r = state.rises[static_cast<za::SizeT>(f.toRise)];
+            if (!r.settled && r.level > r.zStart + 0.5)
+            {
+                moving = true;
+                until  = za::max(until, r.t0 + r.duration);
+            }
+        }
+        const bool pooled = state.promotedPool.find(keyOf(f.poolRef.x, f.poolRef.y, f.poolRef.z)) !=
+                            state.promotedPool.end();
+        if (pooled && f.fromRise < 0 && f.fromDrain < 0)
+        {
+            moving = false; // (its pool emptied before: nothing left to pour)
+        }
+        f.until = settle || !moving ? 0.0 : until;
+        f.t0    = now;
+        for (const Flow& o : old)
+        {
+            if (glm::length(o.mouth - f.mouth) < 8.0 && o.source < static_cast<int>(oldSources.size()) &&
+                oldSources[static_cast<za::SizeT>(o.source)].contents == kind && o.until > now)
+            {
+                f.t0         = o.t0; // (the same flow: its arc kept, not grown anew)
+                f.owed       = o.owed;
+                f.splashNext = o.splashNext;
+            }
+        }
+        if (f.until <= now)
+        {
+            continue;
+        }
+        for (Cascade& c : state.cascades)
+        {
+            const glm::dvec2 off{c.top.x - f.mouth.x, c.top.y - f.mouth.y};
+            if (!c.injection && glm::length(off) <= f.width * 0.5 + 2.0 * cell && c.top.z >= f.mouth.z - cell &&
+                c.top.z <= f.top + cell)
+            {
+                c.persistent = false;
+                c.t0         = now - c.duration - 1.0;
+            }
+        }
+    }
+}
+
+} // namespace
+
+FlowNow flowNow(const Scene& s, const Flow& f, double now)
+{
+    FlowNow o;
+    if (now >= f.until)
+    {
+        return o;
+    }
+    o.head  = f.fromRise >= 0 && static_cast<za::SizeT>(f.fromRise) < s.rises.size()
+                  ? riseHeight(s.rises[static_cast<za::SizeT>(f.fromRise)], now)
+              : f.fromDrain >= 0 && static_cast<za::SizeT>(f.fromDrain) < s.drainSheets.size()
+                  ? drainHeight(s.drainSheets[static_cast<za::SizeT>(f.fromDrain)], now)
+                  : f.srcLevel;
+    o.below = f.toRise >= 0 && static_cast<za::SizeT>(f.toRise) < s.rises.size()
+                  ? za::max(riseHeight(s.rises[static_cast<za::SizeT>(f.toRise)], now), f.floorZ)
+                  : f.floorZ;
+    o.zLo   = za::max(f.mouth.z, o.below); // (under the liquid it pours into: no stream seen)
+    o.zHi   = za::min(o.head, f.top);
+    if (o.zHi - o.zLo < 1.0)
+    {
+        return o;
+    }
+    // Strongest while the pool stands high over the opening's open part, easing as the levels meet; its speed out the
+    // head's over the stream's middle (a fall's speed from that height, damped).
+    o.strength     = za::clamp((o.head - o.zLo) / 32.0, 0.0, 1.0) * za::clamp((f.until - now) / 0.5, 0.0, 1.0);
+    const double h = za::max(1.0, o.head - (o.zLo + o.zHi) * 0.5);
+    o.speed        = za::clamp(za::sqrt(2.0 * flowGravity * h) * 0.7, 30.0, 300.0);
+    o.land         = o.below;
+    return o;
+}
+
+FlowReport flowReport()
+{
+    FlowReport   r;
+    const double now = realtime;
+    for (const Flow& f : state.flows)
+    {
+        const FlowNow fn = flowNow(state, f, now);
+        if (fn.strength <= 0.0)
+        {
+            continue;
+        }
+        if (r.flows++ == 0)
+        {
+            const double fall = (fn.zLo + fn.zHi) * 0.5 - fn.land;
+            const double x    = fn.speed * za::sqrt(2.0 * za::max(0.0, fall) / flowGravity);
+            r.mouth           = f.mouth;
+            r.dir             = f.dir;
+            r.landing         = glm::dvec3{f.mouth.x + f.dir.x * x, f.mouth.y + f.dir.y * x, fn.land};
+            r.strength        = fn.strength;
+            r.kind            = state.sources[static_cast<za::SizeT>(f.source)].contents;
+        }
+    }
+    for (const Cascade& c : state.cascades)
+    {
+        if (c.persistent || now - c.t0 < c.duration)
+        {
+            if (r.falls++ == 0)
+            {
+                r.fallTop = c.top;
+                r.fallBot = c.zBot;
+            }
+        }
+    }
+    r.made        = state.fxMade;
+    r.mostASecond = state.fxMostSecond;
+    r.sheetsDrawn = state.flowsShown;
+    return r;
+}
+
+namespace
+{
+
 void apply(Job& j)
 {
     const double                                t0     = Sys_DoubleTime();
@@ -3295,6 +3576,7 @@ void apply(Job& j)
             ds.t0 = settle ? now - ds.duration - 1.0 : now;
         }
     }
+    applyFlows(j, oldSources, now, settle);
     state.surfaces = ZA_MOVE(j.surfaces);
     for (Surface& s : state.surfaces)
     {

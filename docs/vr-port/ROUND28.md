@@ -13419,3 +13419,58 @@ off after every level transition", and "perhaps detect if OBS is open and prompt
   exit's intermission; save/load kept lit); `Misc/quakevr/obs_spectator_tip_test.sh` 4/0 (not with the Spectator
   Camera on, not with the tip off, shown once, not again; the eye image of the tip on the gadget).
   Scenes: `flashlight_level_change`, `obs_spectator_tip`.
+
+## fluidflow: a flood's flow shows -- a sheet out of the breach, a rush of spray (branch agent/fluidflow, 2026-12-18)
+
+His ask: a vertical drop had a waterfall ribbon but no rush; a breach between two rooms (level or lower) showed nothing
+moving at all.
+
+- **What he sees**: a wall blasted between a pool and a room: a sheet of the pool's own liquid arcs out of the hole's
+  far face (its top and bottom faces falling as a thing thrown out at the stream's speed would) onto the room's floor or
+  the liquid rising there, with drops thrown along the arc, spray torn off it and thrown up where it lands, foam on the
+  liquid it lands in (a dry floor: drops off it). Strongest while the pool stands high over the hole, its speed the
+  head's (sqrt(2 g h), damped), shrinking as the levels meet, gone when the two rises end (or the pool falls under the
+  hole's bottom, or the room's liquid covers it). A waterfall (floor drain, a pour from high up) gets the same rush down
+  its column. Water: white spray and foam; slime: green; lava: glowing blobs (CellGlow, additive), a glow for its spray,
+  sparks and embers. A pool's waterfall where a flow leaves its opening is the flow's (not drawn twice).
+- **How**: the solve's carved-group pass (vr_geomod_water.cpp) already met each opening's ways out into the map's air
+  (a carved cell beside air under the pool's level); `addFlow` keeps the side most face as a `Flow` (mouth, way, height,
+  width, the floor below its landing, the pool's cell beside the breach), at most 8 a working out. `applyFlows` finds
+  the pool's rise (else its drain sheet, else its own level: an endless one) and the rise of the liquid it lands in
+  from those cells, and shows it while either moves (none from a loaded game's, none from a pool emptied before).
+  `flowNow` gives its state at any time from those rises (no liquid looked up). The client (`flowEffects`, `uploadFlow`,
+  vr_geomod_water_client.cpp) draws the sheet in a runtime brush slot (2 faces x 6 segments, both ways: 96 vertices,
+  `flowsDrawn` 4 at once; the waterfall's model code shared: `fillSheetModel`, `uploadSheet`) and makes the rush
+  (`particles::rush`, vr_particles_trails.cpp). Every client works the floods out itself, so a remote one sees the same
+  with nothing sent. Slots given back once every flow ended.
+- **Budget**: `flowRate` 120 particles a second a stream at full strength, `flowRateTotal` 240 a second in all (a few
+  held over at most); lives 0.6-2.5 s, so a few hundred alive at most. No per-particle liquid lookup: drops end at the
+  landing's height (`floor`), not at a looked-up surface; one light lookup a burst (shadeAt). Nothing left after: no
+  sheet drawn, no particle made once the streams end (tested).
+- **Also**: a splash's liquid (`liquidUnder`) is looked for 0.5 under its point first: a thin film's flood (a lava pour
+  over a floor) was missed and its splash came out as grey water drops on the lava.
+- **Debug/test**: `vr_geomodwater_test flowwatch x y z frames flow|fall [radius]` (each frame: starts within radius of
+  the breach, lands lower and on along its way, eases, ends, nothing left, under the cap); `geomodwater::flowReport()`.
+  `Misc/quakevr/fluidflow_test.sh` (vrliquidtest): bay 1's wall breach (flow), bay 3's floor drain (fall).
+- **fluidprop's open points**: geomodwater's wet oracle now measures against the liquid's level now (a drained pool's
+  cell joins nothing; `levelNow`), not the map's; its "many craters" scenes still find 24-34 dry 4-unit samples at a
+  crater's bottom under the pool (z -18..-26 under -8 on vrtesthall: the solver's 8-unit cells at a rounded floor, not
+  the oracle's level). lipcheck on e1m1 still fails as on next (the pool is endless there: its spill lip -296 is the
+  surface, not under it). SV_PointContents before a first carve: checked, already right (a pour on an uncarved
+  vrliquidtest is water to `kindat`: VR_LiquidContents routes floods). Not done: merged pools pouring from both floors,
+  a shrinking puddle's removed cells vanishing, a crater filling only once its solve lands (solver work, not the flow's
+  look); a Toolgun pour breaching out of a closed room has no flow (an injection's openings are not carved groups); no
+  lava pool in vrliquidtest, so lava's flow was seen only as a pour's fall.
+- **Tests**: fluidflow_test 2/0, fluidprop_test 6/0. Against origin/next 5e9619d4a9 built in a second tree, run the
+  same way: vrdestruct 54/0, geomodsave 37/0, carve_liquid 5/0 on both; mp_geomodwater 9/1 on both ("the host's
+  settle"); geomodwater the same FAIL lines on both (lipcheck's lip and fill, wet's dry samples -- the same 588 of 12399
+  -- the four many-craters scenes, settle/meshcheck "dry under the surface", floorcheck, lightcheck, swimcheck), the
+  main-thread cost checks (0.5 ms) failing on both. lipcheck's cost interleaved A,B x3: this branch 0.61 0.53 0.57
+  (median 0.57), next 0.55 0.63 0.47 (0.55): noise on a busy machine, not the flows (applyFlows: up to 8 flows, a
+  column of cell lookups each). The wet check against the level now changed no verdict in these scenes (their pools
+  endless or unchanged): none newly passes or fails.
+- **Look**: the flow's sheet takes its place's light but never under 96 of 255 (churned water, full of air: it read
+  black in the lab's dark rooms). `review/fluidflow/composite.png` (flat, 40 frames in, two `vr_test_dlights` lights
+  ahead for the breach and the drain): bay 1's breach, bay 3's drain, a lava pour; `breach_water.png` the first alone.
+- **Left for a later task** (solver): merging pools pouring from both floors, a shrinking puddle's cells vanishing
+  instead of draining, a crater filling only once its solve lands, vrtesthall's dry crater-bottom samples.
