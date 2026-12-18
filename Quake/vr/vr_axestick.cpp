@@ -2428,10 +2428,14 @@ int stickHeld(edict_t* ent, edict_t* host, const glm::vec3& at, const glm::vec3&
     // testfails3: a hand weapon's stab too (a blow with the point leading: QC VR_Embed_StabWhy let it by). Straight
     // sword thrusts at a standing grunt, 4.5 to 8 m/s, landed 1.3 to 3 units short, and he was pushed back at about the
     // hand's own speed: 3 of 36 stayed in, however deep the hand went on.
+    // closeswing: and an edge's, from the melee blow's whole radius: an axe's blow landed 2.4 to 2.5 units short of a
+    // lying body, which slid off before it (the tries after: 4.4, 6.2, 9.8 units). Its edge must still lead and not
+    // come side on (below).
     constexpr float stabTouchMore = 6.f; // cm past vr_embed_touch
-    const bool      stab          = carried || (hand >= 0 && blade->how == howPoint);
-    if (!met && stab && !prop && hit.tri >= 0 &&
-        away <= (za::max(0.f, vr_embed_touch.value) + stabTouchMore) * 0.01f * units::metresToUnits())
+    constexpr float edgeTouch     = 3.f; // units (QC VR_MELEE_RADIUS)
+    const bool      stab          = carried || blade->how == howPoint;
+    const float     stabTouch = (za::max(0.f, vr_embed_touch.value) + stabTouchMore) * 0.01f * units::metresToUnits();
+    if (!met && (carried || hand >= 0) && !prop && hit.tri >= 0 && away <= (stab ? stabTouch : edgeTouch))
     {
         met = true;
     }

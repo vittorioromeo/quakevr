@@ -791,6 +791,10 @@ void VR_FM5_Frame ()
 	// if(vr_et_s == 0)
 	if (G->vr_et_s == 0.0f)
 	{
+		// closeswing: not while the last case's blow still runs (case 12's thrust ends the case as it sticks): the sword
+		// given then finished that thrust in case 13's grunt, stuck in him, and the swing's press pulled it out instead.
+		if (qc::VR_HandMotionAction (Ent (p), h) != 0.0f)
+			return;
 		// VR_FM5_Case();
 		qc::VR_FM5_Case ();
 		// setorigin(p, vr_eh_home - '0 40 0');
