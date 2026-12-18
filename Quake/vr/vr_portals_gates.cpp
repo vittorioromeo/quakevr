@@ -67,6 +67,8 @@ seat::PerConnection<ClientState, seat::Replication::Authoritative> clients{"port
 
 int unstuckCount  = 0; // times a player was got out of the wall behind a gate (vr_portals_stuck prints it)
 int playerCarries = 0; // players carried through a gate (vr_portals_walktest counts its trials' crossings)
+// seat-shared: the server's count, one for the whole game (vr_portals_turned_test's trips)
+int playerTeleports = 0;                      // players a teleporter's trigger left to Quake's teleport
 int monsterCarries = 0, monsterTeleports = 0; // monsters walked through a gate / left to Quake's teleport (vr_nav_teletest)
 // seat-shared: the server's count, one for the whole game (unstickMonster; vr_monster_check prints it)
 int monsterUnstuck = 0; // monsters got out of a gate they stood in uncarried
@@ -104,17 +106,20 @@ ClientState& crossingState(edict_t* ent)
            static_cast<int>(ent->v.solid) == SOLID_SLIDEBOX && static_cast<int>(ent->v.movetype) == MOVETYPE_STEP;
 }
 
-// As teleport_touch: a trigger waiting to be fired (a targetname, not IGNORE_TARGETNAME) is shut until then.
-[[nodiscard]] bool triggerActive(const edict_t* trig)
+// A trigger that takes only who touches it in the moment it is fired (a targetname, not IGNORE_TARGETNAME;
+// teleport_use: 0.2 seconds).
+[[nodiscard]] bool opensWhenFired(const edict_t* trig)
 {
-    if (trig->free || static_cast<int>(trig->v.solid) != SOLID_TRIGGER)
-    {
-        return false;
-    }
     const bool official             = vr_campaign.value >= 3.f && vr_campaign.value <= 5.f;
     const int  ignoreTargetnameFlag = official ? 4 : 8;
-    return !PR_GetString(trig->v.targetname)[0] || (static_cast<int>(trig->v.spawnflags) & ignoreTargetnameFlag) ||
-           trig->v.nextthink >= qcvm->time;
+    return PR_GetString(trig->v.targetname)[0] && !(static_cast<int>(trig->v.spawnflags) & ignoreTargetnameFlag);
+}
+
+// As teleport_touch: a trigger waiting to be fired is shut until then.
+[[nodiscard]] bool triggerActive(const edict_t* trig)
+{
+    return !trig->free && static_cast<int>(trig->v.solid) == SOLID_TRIGGER &&
+           (!opensWhenFired(trig) || trig->v.nextthink >= qcvm->time);
 }
 
 [[nodiscard]] bool overlaps(const edict_t* a, const edict_t* b)
@@ -140,6 +145,51 @@ ClientState& crossingState(edict_t* ent)
         }
     }
     return true;
+}
+
+// (telecarve) The far side of a gate blasted: pieces of it lie in the exit, and the half of the body already over there
+// would start inside one, so every step in is refused (a grunt stood 14 units short of the trigger). Noted by
+// VR_PortalBodyMove; kept out this long, it is left to Quake's teleport, which lands at the marker, out in the room.
+void noteBlocked(ClientState& cs, int trigger, double now)
+{
+    constexpr double apart = 0.25; // seconds without a refused step for a new try (a walker thinks each 0.1)
+    if (cs.blockedTrigger != trigger || now - cs.blockedSeen > apart)
+    {
+        cs.blockedSince = now;
+    }
+    cs.blockedTrigger = trigger;
+    cs.blockedSeen    = now;
+}
+
+[[nodiscard]] bool exitBlocked(const ClientState& cs, double now)
+{
+    constexpr double tries = 0.3, apart = 0.25;
+    return cs.blockedTrigger >= 0 && now - cs.blockedSeen <= apart && now - cs.blockedSince >= tries;
+}
+
+// (telecarve) Each tick, before what can send `ent` through a gate: where a teleporter has just put it, the gate's
+// trigger it stands in (the exit's, or a destination marker in one); let go once it has left that.
+void settleArrival(const edict_t* ent, ClientState& cs, double now)
+{
+    if (cs.arrived)
+    {
+        cs.arrived        = false;
+        cs.blockedTrigger = -1;
+        cs.heldTrigger    = -1;
+        cs.heldSince      = now;
+        for (const Side& sd : sides)
+        {
+            if (overlaps(ent, EDICT_NUM(sd.trigger)))
+            {
+                cs.heldTrigger = sd.trigger;
+                return;
+            }
+        }
+    }
+    else if (cs.heldTrigger >= 0 && !overlaps(ent, EDICT_NUM(cs.heldTrigger)))
+    {
+        cs.heldTrigger = -1;
+    }
 }
 
 [[nodiscard]] glm::vec3 carried(const Side& sd, const glm::vec3& p)
@@ -386,6 +436,7 @@ void crossPlayer(edict_t* ent, const Side& sd, edict_t* trig, ClientState& cs, i
     ent->v.flags        = static_cast<float>(static_cast<int>(ent->v.flags) & ~FL_ONGROUND);
     SV_LinkEdict(ent, true);
     cs.crossed     = qcvm->time;
+    cs.arrived     = true;
     cs.leavingSide = returnSide >= 0 ? -1 : static_cast<int>(&sd - sides.data());
     ++playerCarries;
     Con_DPrintf("VR portal: carried edict %d through side %d: %.0f %.0f %.0f -> %.0f %.0f %.0f\n",
@@ -485,7 +536,8 @@ bool unstick(edict_t* ent, ClientState& cs)
         }
         return false;
     };
-    const bool done = bestD < 0.f ? (complete() || revert()) : (revert() || complete());
+    const bool open = triggerActive(EDICT_NUM(sd.trigger)); // (one not fired yet takes nobody)
+    const bool done = bestD < 0.f ? ((open && complete()) || revert()) : (revert() || (open && complete()));
     if (done)
     {
         unstuckCount++;
@@ -511,6 +563,7 @@ void crossMonster(edict_t* ent, const Side& sd, edict_t* trig, ClientState& cs, 
     ent->v.ideal_yaw   = anglemod(ent->v.ideal_yaw + sd.yaw);
     SV_LinkEdict(ent, true);
     cs.crossed     = qcvm->time;
+    cs.arrived     = true;
     cs.leavingSide = returnSide >= 0 ? -1 : static_cast<int>(&sd - sides.data());
     cs.lastTorso   = torsoOf(ent);
     ++monsterCarries;
@@ -772,6 +825,11 @@ extern "C" int VR_PortalBodyMove(
     }
     trace->startsolid = source.startsolid || dest.startsolid;
     trace->allsolid   = source.allsolid || dest.allsolid;
+    if (gate != &exitGate && dest.ent && !ZA_STRCMP(PR_GetString(dest.ent->v.classname), "func_qvr_brush") &&
+        (dest.startsolid || (destHit && dest.fraction < 0.05f && glm::dot(b - a, sd.normal) < 0.f)))
+    {
+        noteBlocked(state, sd.trigger, pr_global_struct->time);
+    }
     trace->fraction *= limit;
     if (limit < 1.f && trace->fraction >= limit && !trace->startsolid)
     {
@@ -833,16 +891,76 @@ trace_t destHalf(const detail::Side& sd,
 
 namespace
 {
-testkit::Tally turnedTally; // vr_portals_turned_test's
+struct TurnedTally : testkit::Tally
+{
+    int tripsAt = 0, mtripsAt = 0; // its "mark"
+};
+TurnedTally turnedTally; // vr_portals_turned_test's
+} // namespace
+
+namespace detail
+{
+[[nodiscard]] edict_t* gateWalker(const char* classname); // (below)
 }
 
 // vr_portals_turned_test start | at <label> <x> <y> <most> | past <label> <x> <y> <yaw> <least> | end
 // (Misc/quakevr/teleporters/turned_exit_test.sh): "at": the player is within <most> units of x y; "past": at least
-// <least> units along yaw beyond x y. "end" prints "vr_portals_turned_test: N passed, M failed".
+// <least> units along yaw beyond x y. "end" prints "vr_portals_turned_test: N passed, M failed". And (telecarve):
+//   lock <side> | fire <side>          the side's trigger given a targetname (shut until fired), and fired (teleport_use)
+//   dest <side> <x> <y>                its destination marker moved there
+//   mark | trips <label> <n>           the player went through teleporters n times since the mark (walked or Quake's)
+//   mat <label> <x> <y> <most> | mtrips <label> <n>    "at" and "trips" of the map's first live grunt
+// What "lock", "fire" and "dest" do to the side's entities; false: no such step, or side.
+[[nodiscard]] bool gateStep(const char* step)
+{
+    if (!current())
+    {
+        build();
+    }
+    const int side = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : -1;
+    if (side < 0 || side >= static_cast<int>(sides.size()))
+    {
+        return false;
+    }
+    edict_t* const trig = EDICT_NUM(sides[static_cast<za::SizeT>(side)].trigger);
+    if (!ZA_STRCMP(step, "lock"))
+    {
+        trig->v.targetname = PR_SetEngineString("qvr_locked");
+        trig->v.nextthink  = 0.f;
+        return true;
+    }
+    if (!ZA_STRCMP(step, "fire"))
+    {
+        const func_t use = progs::findFunction("teleport_use");
+        if (use)
+        {
+            const int oldSelf      = pr_global_struct->self;
+            pr_global_struct->self = EDICT_TO_PROG(trig);
+            PR_ExecuteProgram(use);
+            pr_global_struct->self = oldSelf;
+        }
+        return use != 0;
+    }
+    for (int i = 1; !ZA_STRCMP(step, "dest") && Cmd_Argc() > 4 && i < qcvm->num_edicts; i++)
+    {
+        edict_t* const e = EDICT_NUM(i);
+        if (!e->free && PR_GetString(trig->v.target)[0] &&
+            !ZA_STRCMP(PR_GetString(e->v.targetname), PR_GetString(trig->v.target)))
+        {
+            e->v.origin[0] = Q_atof(Cmd_Argv(3));
+            e->v.origin[1] = Q_atof(Cmd_Argv(4));
+            SV_LinkEdict(e, false);
+            return true;
+        }
+    }
+    return false;
+}
+
 void turnedTest_f()
 {
-    constexpr const char* name = "vr_portals_turned_test";
-    const char*           step = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
+    const bool            running = sv.active;
+    constexpr const char* name    = "vr_portals_turned_test";
+    const char*           step    = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
     if (!ZA_STRCMP(step, "start"))
     {
         turnedTally.reset();
@@ -853,7 +971,31 @@ void turnedTest_f()
         turnedTally.verdict(name);
         return;
     }
-    edict_t* const player = sv.active ? progs::placementPlayer(Cmd_LocalSeat()) : nullptr;
+    if (running && (!ZA_STRCMP(step, "lock") || !ZA_STRCMP(step, "fire") || !ZA_STRCMP(step, "dest")))
+    {
+        const progs::ServerVm serverVm;
+        turnedTally.check(gateStep(step), name, va("%s: no such side, or nothing to change", step));
+        return;
+    }
+    if (!ZA_STRCMP(step, "mark"))
+    {
+        turnedTally.tripsAt  = playerCarries + playerTeleports;
+        turnedTally.mtripsAt = monsterCarries + monsterTeleports;
+        return;
+    }
+    const bool walker = step[0] == 'm';
+    if ((!ZA_STRCMP(step, "trips") || !ZA_STRCMP(step, "mtrips")) && Cmd_Argc() > 3)
+    {
+        const int walked = walker ? monsterCarries : playerCarries, quake = walker ? monsterTeleports : playerTeleports;
+        const int trips = walked + quake - (walker ? turnedTally.mtripsAt : turnedTally.tripsAt);
+        Con_Printf("%s: %s: %d trips (since the map: %d walked, %d Quake's)\n", name, Cmd_Argv(2), trips, walked, quake);
+        turnedTally.check(trips == Q_atoi(Cmd_Argv(3)), name, va("%s: %d trips, not %s", Cmd_Argv(2), trips, Cmd_Argv(3)));
+        return;
+    }
+    const progs::ServerVm serverVm;
+    edict_t* const        player = !running ? nullptr
+                                   : walker ? gateWalker("monster_army")
+                                            : progs::placementPlayer(Cmd_LocalSeat());
     if (!player || Cmd_Argc() < 6)
     {
         turnedTally.check(false, name, "no player, or too few arguments");
@@ -861,7 +1003,7 @@ void turnedTest_f()
     }
     const glm::vec2 at{player->v.origin[0], player->v.origin[1]};
     const glm::vec2 point{Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4))};
-    if (!ZA_STRCMP(step, "at"))
+    if (!ZA_STRCMP(step, "at") || !ZA_STRCMP(step, "mat"))
     {
         const float off = glm::distance(at, point);
         Con_Printf("%s: %s: the player at %.1f %.1f, %.1f units from %.1f %.1f\n",
@@ -954,7 +1096,9 @@ extern "C" void VR_PortalClientCross(edict_t* ent)
     {
         return;
     }
-    ClientState& cs = crossingState(ent);
+    ClientState& cs  = crossingState(ent);
+    const double now = qcvm->time;
+    settleArrival(ent, cs, now);
     if (cs.leavingSide >= 0 && cs.leavingSide < static_cast<int>(sides.size()))
     {
         const int  index    = cs.leavingSide;
@@ -965,7 +1109,7 @@ extern "C" void VR_PortalClientCross(edict_t* ent)
             return;
         }
     }
-    if (cs.crossed == qcvm->time || unstick(ent, cs)) // (one crossing a tick; out of a gate's wall)
+    if (cs.crossed == now || unstick(ent, cs)) // (one crossing a tick; out of a gate's wall)
     {
         return;
     }
@@ -2211,6 +2355,15 @@ extern "C" float VR_PortalHandles(edict_t* trig, edict_t* who)
     {
         ++monsterTeleports; // (QuakeC teleports it now: alive and solid, its own checks before this)
     }
+    // (The trigger's own touch, not QuakeC only asking: mgtriggertest.)
+    if (handled == 0.f && num >= 0 && PROG_TO_EDICT(pr_global_struct->self) == trig &&
+        PROG_TO_EDICT(pr_global_struct->other) == who)
+    {
+        playerTeleports += num < svs.maxclients ? 1 : 0;
+        ClientState& cs = crossingState(who);
+        cs.arrived      = true;  // (wherever Quake's teleport puts it: settleArrival)
+        cs.torsoKnown   = false; // (a monster did not walk there: no gate between was crossed)
+    }
     return handled;
 }
 
@@ -2234,7 +2387,7 @@ namespace qvr::portals::detail
 {
     constexpr float  deep  = 16.f; // how far behind its face a gate is still met (its sheet's depth, from behind)
     constexpr double tries = 0.3;  // seconds it may try to step up into the opening
-    constexpr double apart = 0.2;  // seconds without touching it for a new meeting
+    constexpr double apart = 0.2;  // seconds without touching it for a new try
     ClientState&     cs    = crossingState(ent);
     const glm::vec3  o = vec(ent->v.origin), lo = o + vec(ent->v.mins), hi = o + vec(ent->v.maxs), torso = torsoOf(ent);
     bool             met = false, step = false;
@@ -2274,13 +2427,7 @@ namespace qvr::portals::detail
         cs.carvedSince = now;
     }
     cs.carvedSeen = now;
-    // Just come out of this gate (a pair's) and still in its surface: not sent back before it has left it.
-    if (cs.leavingSide >= 0 || now - za::max(cs.crossed, cs.carvedHeld) < apart)
-    {
-        cs.carvedHeld = now;
-        return false;
-    }
-    return !step || now - cs.carvedSince >= tries;
+    return cs.leavingSide < 0 && (!step || now - cs.carvedSince >= tries); // (its trailing half out of a gate first)
 }
 
 float portalHandles(edict_t* trig, edict_t* who, int num)
@@ -2302,7 +2449,33 @@ float portalHandles(edict_t* trig, edict_t* who, int num)
         {
             return 0.f; // (a teleport landed him in the trigger below the opening: Quake's teleport)
         }
-        return engineCarries(t) && !carvedOutOfReach(who, t, now) ? 1.f : 0.f;
+        if (!engineCarries(t))
+        {
+            return 0.f;
+        }
+    }
+    // (telecarve) Just through a teleporter, its exit or marker in this trigger: not sent on (back, at a pair) before
+    // it has left it, unless this one is fired while it stands here. Fired, a trigger takes who touches it now, in
+    // front of the opening or in it: there is no later.
+    ClientState& cs = crossingState(who);
+    if (cs.arrived)
+    {
+        return 1.f;
+    }
+    constexpr double firedFor = 0.2; // (teleport_use)
+    const bool       fired    = opensWhenFired(trig);
+    if (cs.heldTrigger == t && !(fired && cs.heldSince < static_cast<double>(trig->v.nextthink) - firedFor))
+    {
+        cs.touchTrigger = -1;
+        return 1.f;
+    }
+    if (fired || (cs.blockedTrigger == t && exitBlocked(cs, now)))
+    {
+        return 0.f;
+    }
+    if (num < svs.maxclients)
+    {
+        return carvedOutOfReach(who, t, now) ? 0.f : 1.f;
     }
     // A monster (vr_portals_monsters): the engine carries it as its torso goes through the opening
     // (VR_PortalMonsterCross), as a player is, at every gate (paired, or out at a destination marker). Its box goes
@@ -2315,7 +2488,6 @@ float portalHandles(edict_t* trig, edict_t* who, int num)
     // not fitting the opening yet as it touched a trigger reaching out in front of the gate, or a dog wider than dm5's
     // 48-unit opening.) At a gate blasted round (telecarve) one that fits is watched as well while it faces into it: a
     // crater's edge can hold it there, straddling or in front.
-    ClientState&    cs  = crossingState(who);
     const glm::vec3 o   = vec(who->v.origin);
     const float     yaw = glm::radians(who->v.angles[YAW]);
     const glm::vec3 facing{za::cos(yaw), za::sin(yaw), 0.f};
@@ -2375,6 +2547,22 @@ float portalHandles(edict_t* trig, edict_t* who, int num)
     return 1.f;
 }
 
+// A monster given to Quake's teleport: the trigger's own touch, run now.
+void leaveToQuake(edict_t* ent, edict_t* trig, ClientState& cs, double now)
+{
+    cs.touchTrigger         = -1;
+    cs.givingUp             = true;
+    const int oldSelf       = pr_global_struct->self;
+    const int oldOther      = pr_global_struct->other;
+    pr_global_struct->self  = EDICT_TO_PROG(trig);
+    pr_global_struct->other = EDICT_TO_PROG(ent);
+    pr_global_struct->time  = static_cast<float>(now);
+    PR_ExecuteProgram(trig->v.touch);
+    pr_global_struct->self  = oldSelf;
+    pr_global_struct->other = oldOther;
+    cs.givingUp             = false;
+}
+
 // VR_PortalMonsterCross, each frame: a monster touching a trigger whose opening its box doesn't fit (portalHandles)
 // that made no headway into the gate for vr_portals_monster_giveup seconds is given to Quake's teleport after all (the
 // trigger's own touch, QuakeC's teleport_touch, run now: standing still, the monster touches nothing by itself).
@@ -2390,6 +2578,7 @@ void giveUp(edict_t* ent, ClientState& cs)
         cs.touchTrigger = -1; // (it left the trigger, or the trigger shut)
         return;
     }
+    const double    now     = qcvm->time;
     const glm::vec3 torso   = torsoOf(ent);
     float           nearest = 1e9f;
     bool            carved  = false;
@@ -2404,26 +2593,16 @@ void giveUp(edict_t* ent, ClientState& cs)
     if (nearest < cs.touchBest - 1.f)
     {
         cs.touchBest  = nearest;
-        cs.touchSince = qcvm->time;
+        cs.touchSince = now;
     }
     // (telecarve) At a gate blasted round, a crater's edge holds it: no long push against it.
     constexpr float carvedLimit = 0.3f;
     const float limit = carved ? za::min(vr_portals_monster_giveup.value, carvedLimit) : vr_portals_monster_giveup.value;
-    if (limit <= 0.f || qcvm->time - cs.touchSince < static_cast<double>(limit))
+    if (limit <= 0.f || now - cs.touchSince < static_cast<double>(limit))
     {
         return;
     }
-    cs.touchTrigger         = -1;
-    cs.givingUp             = true;
-    const int oldSelf       = pr_global_struct->self;
-    const int oldOther      = pr_global_struct->other;
-    pr_global_struct->self  = EDICT_TO_PROG(trig);
-    pr_global_struct->other = EDICT_TO_PROG(ent);
-    pr_global_struct->time  = qcvm->time;
-    PR_ExecuteProgram(trig->v.touch);
-    pr_global_struct->self  = oldSelf;
-    pr_global_struct->other = oldOther;
-    cs.givingUp             = false;
+    leaveToQuake(ent, trig, cs, now);
 }
 } // namespace qvr::portals::detail
 
@@ -2446,7 +2625,9 @@ extern "C" void VR_PortalMonsterCross(edict_t* ent)
     {
         return;
     }
-    ClientState&    cs    = crossingState(ent);
+    ClientState& cs  = crossingState(ent);
+    const double now = qcvm->time;
+    settleArrival(ent, cs, now);
     const glm::vec3 torso = torsoOf(ent);
     const glm::vec3 was   = cs.torsoKnown ? cs.lastTorso : torso;
     cs.lastTorso          = torso;
@@ -2463,7 +2644,7 @@ extern "C" void VR_PortalMonsterCross(edict_t* ent)
             return;
         }
     }
-    if (cs.crossed == qcvm->time) // (one crossing a tick)
+    if (cs.crossed == now) // (one crossing a tick)
     {
         return;
     }
@@ -2508,6 +2689,15 @@ extern "C" void VR_PortalMonsterCross(edict_t* ent)
     {
         cs.touchTrigger = -1;
         return;
+    }
+    if (exitBlocked(cs, now))
+    {
+        edict_t* const trig = EDICT_NUM(cs.blockedTrigger);
+        if (triggerActive(trig) && trig->v.touch)
+        {
+            leaveToQuake(ent, trig, cs, now);
+            return;
+        }
     }
     giveUp(ent, cs);
 }

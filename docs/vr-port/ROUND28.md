@@ -14625,7 +14625,23 @@ His report: destroying the geometry round a teleporter makes it leak water, and 
   with straight edges in the air. From behind (e2m1, inside the crater) the pictures before and after the
   fix are the same: the crater's rock, no teleporter surface, as the map draws none on that side.
 - **Saves**: one made before this fix on e2m1, its leaked flood in it, loads dry and working.
-- **Tests**: `bash Misc/quakevr/teleporters/telecarve_test.sh <agent>` (new; e2m1, dm5, vrteleporters: 10 cases, each
-  `vr_geomodwater_test teledry x y z` and a walk in; a save and load; from behind), `mp_telecarve` (new). On next's code the
-  same carves leaked, and e2m1's and dm5's floor and all, and vrteleporters' floor and all, did not take the player. The
-  chase of a spawned soldier (seeds 1-3) was only run with the fix: no "before" for monsters.
+- **A locked gate** (a targetname: shut until fired) cannot be opened early by Quake's teleport. Fired, it is open for
+  0.2 s only (`teleport_use`), less than the 0.3 s tries above, and the engine's crossing only took who was just then going
+  through: whoever stood in front stayed there, blasted gate or not (also before telecarve). `portalHandles` now leaves
+  everyone touching a fired trigger to Quake's teleport (`opensWhenFired`). `unstick` no longer carries a player on
+  through a gate that is shut. No id map has a locked see-through gate: the test locks and fires one itself.
+- **One trip at a time.** Two ways to go through twice, both seen in the test before the fix. A destination standing in a
+  blasted gate sent the player straight back; and a grunt taken by Quake's teleport was carried through the gate again
+  the next tick, as its crossing check swept from where it had stood. Who has just come out (`ClientState::arrived`,
+  `settleArrival`) is now left alone by the trigger it stands in until it has left it, and the sweep starts afresh.
+- **The far side blasted.** Its rubble lies in the exit, and the half of a body already over there starts inside a piece:
+  every step in was refused. A grunt stood 14 units short of the trigger (so `giveUp` never saw it), shot, and went round
+  by another gate some 14 s later. `VR_PortalBodyMove` notes it (`noteBlocked`); held out 0.3 s, a player touching the
+  trigger or a monster is left to Quake's teleport, which lands at the marker. vrteleporters, both ends blasted, a grunt
+  after the player, seeds 1-12: 6 of 12 through within 7.5 s before, 12 of 12 after; nothing carved: 9 of 9 both times.
+- **Tests**: `bash Misc/quakevr/teleporters/telecarve_test.sh <agent> [lanes]` (new; six games: e2m1, dm5 and vrteleporters
+  blasted, with `vr_geomodwater_test teledry x y z`, a save and load, from behind; a locked gate, player and grunt; no
+  second trip; flat screen from the front, at an angle, from inside the crater), `mp_telecarve` (new). New steps of
+  `vr_portals_turned_test`: `lock`, `fire`, `dest`, `mark`, `trips`, `mat`, `mtrips`. On next's code the same carves leaked,
+  and e2m1's and dm5's floor and all, and vrteleporters' floor and all, did not take the player.
+- **Not covered**: dogs do not get through vrteleporters' flush gate in the chase even with nothing carved (0 of 3).
