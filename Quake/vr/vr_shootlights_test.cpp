@@ -1059,11 +1059,20 @@ void extraPillar1()
     extra.was   = counts();
     extra.tries = 0;
     nextExtra("x_pillar2", 1);
+    // (turning to it: the turning stick, some frames; extraPillar2 waits for it. After nextExtra: the text inserted
+    // last runs first)
+    LampView v;
+    if (serverLamp(extra.pillar, v))
+    {
+        Cbuf_InsertText(va("vr_mock_turn_to %.0f\n",
+                           static_cast<double>(glm::degrees(
+                               glm::atan(static_cast<float>(-v.normal.y), static_cast<float>(-v.normal.x))))));
+    }
 }
 
 void extraPillar2()
 {
-    // (until it stops: the same place 10 frames)
+    // (until it stops, the same place 10 frames, and the player has turned to it: a model out of his view is not drawn)
     standByPillar(false);
     LampView v;
     (void)serverLamp(extra.pillar, v);
@@ -1073,7 +1082,7 @@ void extraPillar2()
         extra.area = v.centre.z;
         extra.step = extra.tries;
     }
-    if (extra.tries - extra.step < 10 && extra.tries < 600)
+    if ((extra.tries - extra.step < 10 || clientDarkArea(extra.pillar) <= 0.0) && extra.tries < 600)
     {
         nextExtra("x_pillar2", 1);
         return;
@@ -2234,6 +2243,8 @@ void sixGone()
         edict_t* ed      = EDICT_NUM(extra.pillarEnt);
         ed->v.modelindex = 0.f;
         ed->v.model      = 0;
+        ed->v.solid      = SOLID_NOT; // (a solid one with no model is a Host_Error)
+        SV_LinkEdict(ed, false);
     }
     if (++extra.tries < 6)
     {

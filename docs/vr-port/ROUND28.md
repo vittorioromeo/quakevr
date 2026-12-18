@@ -14452,3 +14452,10 @@ lamp review "No button should break".
 - The boundary check's 12 rows for the shootlights test module are the same as agent/testfails' (e15a3af466).
 - `vr_shootlights_lamps aim [x y z pitch yaw]` also names the loose lamp a line goes through, the entities it passes, and
   a button.
+- **His paint over the review**: he painted `mg_tech04_8g`'s lamps in vr_texstudio after the review ("Paint", 20dd3fc77e).
+  lamp_verdicts_test.py asks of a painted texture only that its lamps are lamps, not the review page's mask.
+- **Tests**: `bash Misc/quakevr/shootlights6_test.sh <agent>` (new): each of the six saves' aims (3/0 each; lightbug6 by
+  the gun's line, since the eyes' line passes 3 units under the lamp), `s6_loose` on mg1's and mg3's start, `s6_many`,
+  `s6_button`, `s6_blade`. shootlights2 (`extra`) has a new phase: a removed pillar leaves no dark lamp in the air. His
+  saves were also played flat with real shots, 4 per save: the lamp he aimed at goes dark in 3 to 7 (8's was broken
+  already). One pistol bullet only makes a lamp flicker.

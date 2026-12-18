@@ -6794,6 +6794,7 @@ vr_shootlights_glass|2|Tunables|Lamp Glass Amount|Advanced Settings > Debug > Tu
 vr_shootlights_glass_size|2|Tunables|Lamp Glass Size|Advanced Settings > Debug > Tunables > Lamp Glass Size
 vr_shootlights_hit_volume|2|Tunables|Lamp Hit Volume|Advanced Settings > Debug > Tunables > Lamp Hit Volume
 vr_shootlights_break_volume|2|Tunables|Lamp Break Volume|Advanced Settings > Debug > Tunables > Lamp Break Volume
+vr_shootlights_loose|2|Tunables|Hollow Lamp Depth|Advanced Settings > Debug > Tunables > Hollow Lamp Depth
 vr_shootlights_near|2|Tunables|Lamp Near-Miss Reach|Advanced Settings > Debug > Tunables > Lamp Near-Miss Reach
 vr_shootlights_attenuation|2|Tunables|Lamp Glass Sound Falloff|Advanced Settings > Debug > Tunables > Lamp Glass Sound Falloff
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
