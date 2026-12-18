@@ -133,7 +133,7 @@ inline constexpr Tunable vr_embed_ragdoll_smooth_max_deg{"vr_embed_ragdoll_smoot
 inline constexpr Tunable vr_embed_arm_stretch{"vr_embed_arm_stretch", "1.3", tunableValue("1.3")};
 inline constexpr Tunable vr_embed_arm_stretch_ease{"vr_embed_arm_stretch_ease", "0.2", tunableValue("0.2")};
 inline constexpr Tunable vr_embed_arm_letgo{"vr_embed_arm_letgo", "1", tunableValue("1")};
-inline constexpr Tunable vr_embed_followthrough_time{"vr_embed_followthrough_time", "1", tunableValue("1")};
+inline constexpr Tunable vr_embed_followthrough_time{"vr_embed_followthrough_time", "1.25", tunableValue("1.25")};
 inline constexpr Tunable vr_embed_handle_free{"vr_embed_handle_free", "1", tunableValue("1")};
 inline constexpr Tunable vr_embed_tether_far{"vr_embed_tether_far", "10", tunableValue("10")};
 #else
