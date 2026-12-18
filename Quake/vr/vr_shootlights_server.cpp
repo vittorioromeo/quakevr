@@ -263,8 +263,11 @@ void splash(const glm::vec3& origin, float damage, float radius)
     {
         return;
     }
-    const glm::dvec3   o{origin};
-    const double       share = static_cast<double>(vr_shootlights_splash.value);
+    const glm::dvec3 o{origin};
+    const double     share = static_cast<double>(vr_shootlights_splash.value);
+    // lightsroom: glass breaks near the blast only. Quake's falloff (damage - distance / 2) left 40 points and more at
+    // the edge of a rocket's 160 units, twice a lamp's health: one rocket broke every lamp in sight in a room.
+    const double       reach = static_cast<double>(radius) * static_cast<double>(vr_shootlights_blast_reach.value);
     za::Vector<Place>  places(srv().world.subFirst.size()); // (the brush models' places, asked once each)
     za::Vector<za::U8> asked(srv().world.subFirst.size(), 0);
     for (za::SizeT i = 0; i < srv().world.lamps.size(); i++)
@@ -289,12 +292,14 @@ void splash(const glm::vec3& origin, float damage, float radius)
             lo                    = centre - glm::dvec3{glm::length(half)};
             hi                    = centre + glm::dvec3{glm::length(half)};
         }
-        if (srv().broken[i] || glm::length(glm::clamp(o, lo, hi) - o) > radius)
+        const double away = glm::length(glm::clamp(o, lo, hi) - o);
+        if (srv().broken[i] || away > static_cast<double>(radius) || away >= reach)
         {
             continue;
         }
-        // (Quake's falloff, from the lamp's middle; the blast on its lit side, its line there clear)
-        const double points = (static_cast<double>(damage) - 0.5 * glm::length(centre - o)) * share;
+        // (all of it at the lamp, none at `reach`, from the lamp's nearest point: a long band by its end too; the blast
+        // on its lit side, its line there clear)
+        const double points = static_cast<double>(damage) * (1.0 - away / reach) * share;
         if (points <= 0.0 || glm::dot(o - centre, normal) <= 0.0 ||
             !markedShootable(srv().world.textures[static_cast<za::SizeT>(l.texture)]) || (l.sub == 0 && !uncarved(centre)))
         {

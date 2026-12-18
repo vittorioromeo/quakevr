@@ -584,9 +584,16 @@ void fixtures_f()
                generated,
                out);
     // skylight: the dark ones, and what is left of them drawn without glow (the pieces' faces with an unlit twin)
-    Con_Printf("vr_light_fixtures: %d fixtures dark, %d faces of the pieces left drawn without glow\n",
-               static_cast<int>(state.dark.size()),
-               brushes::facesWith(&isTwin));
+    // (lightsroom: the fixtures alone -- state.dark holds the broken lamps' places too, since shootlights2)
+    int darkFixtures = 0;
+    for (const Fixture& f : state.fixtures)
+    {
+        darkFixtures += f.dark ? 1 : 0;
+    }
+    Con_Printf("vr_light_fixtures: %d fixtures dark, %d faces of the pieces left drawn without glow, %d broken lamps\n",
+               darkFixtures,
+               brushes::facesWith(&isTwin),
+               static_cast<int>(state.shotDark.size()));
     skyholes::print();
     for (za::SizeT j = 0; j < state.byLight.size(); j++)
     {

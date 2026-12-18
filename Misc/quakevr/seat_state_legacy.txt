@@ -5627,6 +5627,7 @@ reviewed:Quake/vr/vr_shootlights_client.cpp|client 1
 reviewed:Quake/vr/vr_shootlights_client.cpp|counted 1
 reviewed:Quake/vr/vr_shootlights_client.cpp|vertices 1
 reviewed:Quake/vr/vr_shootlights_server.cpp|loaded 1
+reviewed:Quake/vr/vr_shootlights_test.cpp|blastTest 1
 reviewed:Quake/vr/vr_shootlights_test.cpp|extra 1
 reviewed:Quake/vr/vr_shootlights_test.cpp|five 1
 reviewed:Quake/vr/vr_shootlights_test.cpp|test 1

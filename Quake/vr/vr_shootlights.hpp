@@ -10,7 +10,8 @@
 //   that touch (the pillar's faces, the next tile along the band) break together.
 // - Damage (server): a hitscan pellet (TraceAttack), a nail (spike_touch, superspike_touch) on a lamp's texels
 //   exactly (the texture-space point of the surface it struck: its frame or the wall beside it is no hit), and a
-//   blast (T_RadiusDamage: Quake's falloff, damage - distance / 2, with the line from the blast clear to the lamp).
+//   blast (T_RadiusDamage: its damage fading to none at vr_shootlights_blast_reach of its radius -- lightsroom: the
+//   lamps by it, not every one in the room -- with the line from the blast clear to the lamp).
 //   A lamp's health: vr_shootlights_health x its texture's Light Health (Texture Tweaks > Destruction). A hit: glass
 //   chips and a glass tink, the lamp flickering; broken: a bigger shower of glass, a glass break, the lamp drawn dark
 //   (its glowing texels darkened, not the face), and its lights out (lightfixtures: the relight darkens the room).
