@@ -155,12 +155,13 @@ namespace
     const glm::vec3& p       = b.bones[Pelvis].pos;
     float            surface = 0.f;
     bool             wet     = false;
+    qmodel_t* const  world   = cl.worldmodel;
     // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
     for (float h = 0.05f; h < top + 0.3f; h += STEP)
     {
         vec3_t    v{p.x, p.y, b.floorZ + h * b.m2w};
-        const int c = Mod_PointInLeaf(v, cl.worldmodel)->contents;
-        if (worldtrace::isLiquid(c))
+        const int c = Mod_PointInLeaf(v, world)->contents;
+        if (worldtrace::compiledLiquid(world, glm::vec3{v[0], v[1], v[2]}))
         {
             wet     = true;
             surface = h + STEP * 0.5f;

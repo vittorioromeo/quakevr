@@ -75,6 +75,19 @@ struct ClientState
     double touchSince   = -1e9;
     float  touchBest    = 1e9f;
     bool   givingUp     = false;
+
+    // (telecarve) In the surface of a gate with its surroundings carved (carvedOutOfReach): since when, last seen so.
+    double carvedSince = -1e9, carvedSeen = -1e9;
+
+    // (telecarve) Just through a teleporter (crossed, or left to Quake's teleport), and the trigger it then stood in
+    // (settleArrival), -1 none: not sent on by that one before it has left it. Since when.
+    bool   arrived     = false;
+    int    heldTrigger = -1;
+    double heldSince   = -1e9;
+
+    // (telecarve) Kept out of a gate (its trigger, -1 none) by rubble in its exit (exitBlocked): since when, last seen so.
+    int    blockedTrigger = -1;
+    double blockedSince = -1e9, blockedSeen = -1e9;
 };
 
 

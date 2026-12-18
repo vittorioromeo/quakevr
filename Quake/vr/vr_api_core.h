@@ -25,6 +25,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "vr_api_types.h"
 
+struct mleaf_s; // gl_model.h
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -33,6 +35,10 @@ extern "C"
     // Teleporter brushes use water contents in BSP, but their interactions have no liquid effects.
     int VR_LiquidContents(struct qmodel_s* model, const float* point, int contents);
     int VR_NoLiquidEffects(struct qmodel_s* model, const float* point);
+    // The same for a point whose leaf is known (any thread), and the leaves told apart at the map's load.
+    int  VR_TeleporterInLeaf(const struct qmodel_s* model, const struct mleaf_s* leaf, const float* point);
+    void VR_MarkTeleporterLeaves(struct qmodel_s* model);
+#define QVR_LEAF_TELEPORTER 2 // mleaf_t::tele_liquid: a teleporter's inside, all of the leaf
 
 // PROTOCOL_RMQ flags (see vr/vr_protocol.hpp): the VR protocol (a server for VR clients, whatever
 // its progs), and progs implementing Quake VR's gameplay (without it, VR in compatibility mode).

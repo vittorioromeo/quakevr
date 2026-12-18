@@ -59,6 +59,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_modelmetadata.h"
 #include "vr/vr_palette.h"
 #include "vr/vr_tracy.h"
+#include "vr/vr_api_core.h"
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_fs.h"
 #include "vr/vr_model_file.h"
@@ -2614,6 +2615,7 @@ static void Mod_LoadBrushModel (qmodel_t *mod, void *buffer, const char *modelFi
 
 	MOD_STEP ("visibility, leafs", Mod_LoadVisibility (&header->lumps[LUMP_VISIBILITY]); Mod_LoadLeafs (&header->lumps[LUMP_LEAFS], bsp2)); // QVR: a Tracy zone per step (MOD_STEP)
 visdone:
+	VR_MarkTeleporterLeaves (loadmodel); // QVR: which water leaves are teleporters (vr/vr_liquid_contents.cpp)
 	// QVR BEGIN: Tracy zones (MOD_STEP); Mod_LoadEntities gets the models lump
 	MOD_STEP ("nodes, clipnodes", Mod_LoadNodes (&header->lumps[LUMP_NODES], bsp2); Mod_LoadClipnodes (&header->lumps[LUMP_CLIPNODES], bsp2));
 	MOD_STEP ("entities", Mod_LoadEntities (&header->lumps[LUMP_ENTITIES], &header->lumps[LUMP_MODELS]));

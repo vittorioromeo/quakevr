@@ -5498,6 +5498,7 @@ reviewed:Quake/vr/vr_physics.cpp|physicsState 1
 reviewed:Quake/vr/vr_playergore.cpp|copyPose 1
 reviewed:Quake/vr/vr_playergore.cpp|others 1
 reviewed:Quake/vr/vr_portals_gates.cpp|monsterUnstuck 1
+reviewed:Quake/vr/vr_portals_gates.cpp|playerTeleports 1
 reviewed:Quake/vr/vr_portals_gates.cpp|teleportArrival 1
 reviewed:Quake/vr/vr_posebones.cpp|bs 1
 reviewed:Quake/vr/vr_posebones.cpp|restEdit 1

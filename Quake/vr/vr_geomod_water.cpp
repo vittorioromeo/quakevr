@@ -244,11 +244,16 @@ void reset()
 // ---------------------------------------------------------------------------------------------------------------------
 // The world as compiled and as carved.
 
+// (telecarve) A teleporter's volume to the floods: closed, as the sky is. Its brush is water in the BSP: a crater
+// beside one drained it as a pool. Neither liquid nor air, so nothing flows out of it, into it or through it.
+constexpr int teleporterClosed = CONTENTS_SKY;
+
 [[nodiscard]] int compiledAt(const qmodel_t* world, const glm::dvec3& p)
 {
-    vec3_t    q{static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(p.z)};
-    const int c = Mod_PointInLeaf(q, const_cast<qmodel_t*>(world))->contents;
-    return worldtrace::liquidKind(c) ? worldtrace::liquidKind(c) : c;
+    vec3_t         q{static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(p.z)};
+    const mleaf_t* leaf = Mod_PointInLeaf(q, const_cast<qmodel_t*>(world));
+    const int      kind = worldtrace::liquidKind(leaf->contents);
+    return !kind ? leaf->contents : VR_TeleporterInLeaf(world, leaf, q) ? teleporterClosed : kind;
 }
 
 // (fluidreact) Whether two liquids react (water or slime with lava: obsidian sets where they meet).
@@ -288,7 +293,8 @@ void reset()
             node = node->children[1];
         }
     }
-    return worldtrace::isLiquid(node->contents);
+    return worldtrace::isLiquid(node->contents) &&
+           reinterpret_cast<const mleaf_t*>(node)->tele_liquid != QVR_LEAF_TELEPORTER;
 }
 
 [[nodiscard]] za::U64 keyOf(int x, int y, int z)

@@ -107,6 +107,10 @@ VR: grab an armed enemy by the body, save while you hold it, then load: it stand
 VR: Stab a grunt with the sword, wait about a second, then step back with the grip still held. The sword comes back with your hand up to 1.25 seconds after the stab (it was 1 second); wait longer and it stays in him. {tags:vr,weapons,enemies} {test:meleedisarm_thrust_grunt}
 Flat-screen or VR: blast one spot of a floor again and again, then drop or throw crates, magazines and gibs in: they stay in the crater; in a blasted func_wall (e1m6, e2m1) they go through the hole instead of hitting an invisible wall {tags:vr,flatscreen,weapons} {test:highlight_destruction}
 Flat-screen or VR: in a multiplayer game, hit or shoot a lamp without breaking it: the other players stay in the game (they were thrown out with "Illegible server message") {tags:vr,flatscreen,multiplayer} {test:shootlights6_test}
+Flat-screen or VR: Blast the frame, wall and floor around a teleporter with rockets. No water should leak from it, and the view through it should stay. {tags:flatscreen,vr} {test:telecarve}
+Flat-screen or VR: Walk into a teleporter you have blasted all round, from its crater and from the side. It should still take you through, once. {tags:flatscreen,vr} {test:telecarve}
+VR: Aim the teleport arc into a teleporter whose frame is blasted away and let go. You should come out where it leads. {tags:vr} {test:telecarve}
+Flat-screen or VR: Blast the room a teleporter leads to, then let a grunt chase you through. The rubble in the exit should not stop him. {tags:flatscreen,vr,enemies} {test:telecarve}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}

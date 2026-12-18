@@ -1950,8 +1950,9 @@ int           burnNext = 0;
 
 [[nodiscard]] int worldContents(const glm::vec3& p)
 {
-    vec3_t q{p.x, p.y, p.z};
-    return Mod_PointInLeaf(q, cl.worldmodel)->contents;
+    vec3_t          q{p.x, p.y, p.z};
+    qmodel_t* const world = cl.worldmodel;
+    return VR_LiquidContents(world, q, Mod_PointInLeaf(q, world)->contents); // (a teleporter: no liquid)
 }
 
 void lightningBurn(const glm::vec3& org, const glm::vec3& along)

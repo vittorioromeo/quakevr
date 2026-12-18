@@ -222,7 +222,7 @@ typedef struct mleaf_s
 	int			nummarksurfaces;
 	int			key;			// BSP sequence number for leaf's contents
 	byte		ambient_sound_level[NUM_AMBIENTS];
-	byte		tele_liquid;	// QVR: lazy VR_NoLiquidEffects cache (0 unchecked, 1 no tele, 2 mixed, 3 pure tele)
+	byte		tele_liquid;	// QVR: set at the load by VR_MarkTeleporterLeaves (0 no teleporter, 1 near its faces, 2 all of the leaf)
 } mleaf_t;
 
 //johnfitz -- for clipnodes>32k

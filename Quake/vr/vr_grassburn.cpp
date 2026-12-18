@@ -1,6 +1,7 @@
 // vr_grassburn.cpp -- the grass's burn map (grassv2 phase C; vr_grassburn.hpp).
 
 #include "vr_grassburn.hpp"
+#include "vr_api_core.h"
 #include "vr_grass.hpp"
 #include "vr_seat_dispatch.hpp"
 
@@ -304,10 +305,12 @@ void refreshSlot(BurnWindow& window, const int sx, const int sy, const bool forc
 
 [[nodiscard]] bool underLiquid(const glm::vec3& p)
 {
-    vec3_t         v{p.x, p.y, p.z};
-    const mleaf_t* leaf = Mod_PointInLeaf(v, cl.worldmodel);
-    return leaf && (leaf->contents == CONTENTS_WATER || leaf->contents == CONTENTS_SLIME ||
-                    leaf->contents == CONTENTS_LAVA || leaf->contents == CONTENTS_SOLID); // (solid: no trace from it)
+    qmodel_t* const world = cl.worldmodel;
+    vec3_t          v{p.x, p.y, p.z};
+    const mleaf_t*  leaf = Mod_PointInLeaf(v, world);
+    const int       c    = leaf ? VR_LiquidContents(world, v, leaf->contents) : CONTENTS_EMPTY;
+    return c == CONTENTS_WATER || c == CONTENTS_SLIME || c == CONTENTS_LAVA ||
+           c == CONTENTS_SOLID; // (solid: no trace from it)
 }
 
 // The floor under p within `reach` (the world's): its height, or false.

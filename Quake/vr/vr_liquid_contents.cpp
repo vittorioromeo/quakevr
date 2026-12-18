@@ -1,27 +1,119 @@
 // Shared queries for the active world. The compiled BSP can mark a flooded crater as solid.
 #include "vr_trace_common.hpp"
 #include "vr_geomod_water.hpp"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Fabs.hpp"
 
-// Quake BSP has no separate teleport medium: the *teleport brush is stored as water.
-// Recognise its own leaves/faces, retaining actual pools (including mixed liquid/teleport leaves).
-extern "C" int VR_NoLiquidEffects(qmodel_t* model, const float* point)
+// Quake BSP has no separate teleport medium: the *teleport brush is stored as water (telecarve: so every user of a
+// leaf's contents took a teleporter for a pool unless it asked here). What a leaf is, told once at the map's load
+// (VR_MarkTeleporterLeaves), read from any thread after: mleaf_t::tele_liquid.
+namespace
 {
-    if (!model)
+constexpr byte teleNone   = 0; // no teleporter face on it
+constexpr byte teleFaces  = 1; // some (the air in front of one, or a leaf of water and teleporter both): near them only
+constexpr byte teleVolume = QVR_LEAF_TELEPORTER;
+
+constexpr int liquidFaces = SURF_DRAWWATER | SURF_DRAWSLIME | SURF_DRAWLAVA;
+
+[[nodiscard]] int faceFlagsOf(const qmodel_t& model, const mleaf_t& leaf)
+{
+    int flags = 0;
+    for (int i = 0; i < leaf.nummarksurfaces; i++)
     {
-        return 0;
+        const int index = leaf.firstmarksurface[i];
+        if (index >= 0 && index < model.numsurfaces)
+        {
+            flags |= model.surfaces[index].flags;
+        }
     }
-    mleaf_t* leaf = Mod_PointInLeaf(const_cast<float*>(point), model);
-    if (leaf->tele_liquid == 1)
+    return flags;
+}
+
+// (a leaf's bounds are whole units: one of slack)
+[[nodiscard]] bool touching(const mleaf_t& a, const mleaf_t& b)
+{
+    for (int i = 0; i < 3; i++)
     {
-        return 0;
+        if (a.minmaxs[i] > b.minmaxs[i + 3] + 1.f || a.minmaxs[i + 3] < b.minmaxs[i] - 1.f)
+        {
+            return false;
+        }
     }
-    if (leaf->tele_liquid == 3)
+    return true;
+}
+} // namespace
+
+// Mod_LoadBrushModel, its surfaces and leaves loaded. A deep teleporter cut by the BSP can have liquid leaves no face
+// touches: the teleporter's too when joined to it and to no liquid's own leaf.
+extern "C" void VR_MarkTeleporterLeaves(qmodel_t* model)
+{
+    za::Vector<mleaf_t*> teleporters, bare, pools;
+    for (int i = 1; i < model->numleafs; i++)
     {
-        return 1;
+        mleaf_t&   leaf   = model->leafs[i];
+        const int  flags  = faceFlagsOf(*model, leaf);
+        const bool tele   = (flags & SURF_DRAWTELE) != 0;
+        const bool wet    = (flags & liquidFaces) != 0;
+        const bool liquid = qvr::worldtrace::isLiquid(leaf.contents);
+        leaf.tele_liquid  = !tele ? teleNone : liquid && !wet ? teleVolume : teleFaces;
+        if (leaf.tele_liquid == teleVolume)
+        {
+            teleporters.pushBack(&leaf);
+        }
+        else if (liquid)
+        {
+            (tele || wet ? pools : bare).pushBack(&leaf);
+        }
     }
-    bool tele = false, liquid = false;
-    bool hitTele = false;
+    int                  adopted = 0;
+    za::Vector<mleaf_t*> joined;
+    for (za::SizeT t = 0; t < teleporters.size() && !bare.empty(); t++)
+    {
+        // The bare leaves joined to this one, through each other: all the teleporter's, or (a pool's met) none.
+        joined.clear();
+        joined.pushBack(teleporters[t]);
+        bool pool = false;
+        for (za::SizeT j = 0; j < joined.size() && !pool; j++)
+        {
+            for (za::SizeT k = 0; k < bare.size();)
+            {
+                if (bare[k]->contents == joined[j]->contents && touching(*bare[k], *joined[j]))
+                {
+                    joined.pushBack(bare[k]);
+                    bare[k] = bare.back();
+                    bare.popBack();
+                    continue;
+                }
+                k++;
+            }
+            for (za::SizeT k = 0; j > 0 && k < pools.size() && !pool; k++)
+            {
+                pool = touching(*pools[k], *joined[j]);
+            }
+        }
+        for (za::SizeT j = 1; j < joined.size() && !pool; j++)
+        {
+            joined[j]->tele_liquid = teleVolume;
+            adopted++;
+        }
+    }
+    if (!teleporters.empty())
+    {
+        Con_DPrintf("%s: %d teleporter leaves (%d without a face)\n",
+                    model->name,
+                    static_cast<int>(teleporters.size()) + adopted,
+                    adopted);
+    }
+}
+
+// Whether `point`, in `leaf`, is a teleporter's: in its volume, or at one of its faces.
+extern "C" int VR_TeleporterInLeaf(const qmodel_t* model, const mleaf_t* leaf, const float* point)
+{
+    if (leaf->tele_liquid != teleFaces)
+    {
+        return leaf->tele_liquid == teleVolume;
+    }
     for (int i = 0; i < leaf->nummarksurfaces; i++)
     {
         const int index = leaf->firstmarksurface[i];
@@ -30,13 +122,8 @@ extern "C" int VR_NoLiquidEffects(qmodel_t* model, const float* point)
             continue;
         }
         const msurface_t& surface = model->surfaces[index];
-        liquid |= (surface.flags & (SURF_DRAWWATER | SURF_DRAWSLIME | SURF_DRAWLAVA)) != 0;
-        if (!(surface.flags & SURF_DRAWTELE))
-        {
-            continue;
-        }
-        tele = true;
-        if (hitTele || za::fabs(DotProduct(point, surface.plane->normal) - surface.plane->dist) > 2.f)
+        if (!(surface.flags & SURF_DRAWTELE) ||
+            za::fabs(DotProduct(point, surface.plane->normal) - surface.plane->dist) > 2.f)
         {
             continue;
         }
@@ -47,25 +134,15 @@ extern "C" int VR_NoLiquidEffects(qmodel_t* model, const float* point)
         }
         if (within)
         {
-            hitTele = true;
+            return 1;
         }
     }
-    if (leaf->tele_liquid == 0)
-    {
-        if (!tele)
-        {
-            leaf->tele_liquid = 1;
-        }
-        else if (!liquid && qvr::worldtrace::isLiquid(leaf->contents))
-        {
-            leaf->tele_liquid = 3;
-        }
-        else
-        {
-            leaf->tele_liquid = 2;
-        }
-    }
-    return hitTele || (tele && !liquid && qvr::worldtrace::isLiquid(leaf->contents));
+    return 0;
+}
+
+extern "C" int VR_NoLiquidEffects(qmodel_t* model, const float* point)
+{
+    return model && VR_TeleporterInLeaf(model, Mod_PointInLeaf(const_cast<float*>(point), model), point);
 }
 
 extern "C" int VR_LiquidContents(qmodel_t* model, const float* point, int contents)

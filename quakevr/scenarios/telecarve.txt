@@ -1,0 +1,8 @@
+# telecarve: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The teleporter test map with the
+# destructible world on and a rocket launcher in hand: blast a gate's frame and floor, then walk in.
+title Teleporters survive having everything round them blasted away
+map vrteleporters
+cvar vr_geomod 1
+god
+give "Rocket Launcher" main
+hint Fire rockets at a teleporter's frame, its wall and the floor in front of it. No water should come out, the view through it should stay, and it should still take you (and any monster) when you walk in, also from inside the crater.

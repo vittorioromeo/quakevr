@@ -260,7 +260,7 @@ void pilotFlames(int i, const view::ViewEntity* ve)
     const glm::vec3 tip   = view::modelPoint(*ve, tipModel);
     const glm::vec3 ahead = view::modelPoint(*ve, tipModel + glm::vec3{1.f, 0.f, 0.f}) - tip;
     glm::vec3       probe = tip;
-    if (glm::length(ahead) < 1e-6f || worldtrace::isLiquid(Mod_PointInLeaf(&probe.x, cl.worldmodel)->contents))
+    if (glm::length(ahead) < 1e-6f || worldtrace::compiledLiquid(cl.worldmodel, probe))
     {
         return;
     }
