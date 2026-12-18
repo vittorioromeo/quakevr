@@ -80,6 +80,8 @@ Flat-screen or VR: Texture Tweaks > Destruction > Light Strength makes a lamp te
 Flat-screen or VR: The textures you marked as lights in the review page break when shot (154, in the original game, the expansions, Arcane Dimensions and Quoth); screens, buttons, key signs, paintings and explosive boxes' glowing bits no longer do {tags:mods,weapons} {test:lamp_verdicts_test.py}
 Flat-screen or VR: Dawn of the Machine's tech03_lght strips on map3 can be shot out even while switched off {tags:mods,weapons} {test:lamp_verdicts_test.py}
 Flat-screen or VR: One rocket or grenade breaks only the lamps close to its blast (about 53 units): the room's other lights stay lit until you hit them too {tags:flatscreen,vr,weapons} {test:vrdestruct}
+Flat-screen or VR: Lit windows, bookshelves, painted rock and crates you marked "not a light" in the second review (143 textures) no longer break like lamps; the 60 you marked as lights do {tags:mods,weapons} {test:lamp_verdicts_test.py}
+Flat-screen or VR: Lights on narrow or cut faces that could not be shot out now break: tech06_2 on e2m1 and dm3, the ceiling lights of Quoth's kellbase1 {tags:weapons} {test:lamp_verdicts_test.py}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
