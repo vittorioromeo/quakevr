@@ -13616,6 +13616,7 @@ only after `vr_android_share`. Also fixed: the installer paragraph said WAV-only
 (QuestFiles.MusicFormats, android.cmake stb_vorbis).
 - **Open**: not tried on a headset: whether SideQuest's own folder uploads need the permissions line (said: run it
   after any copy), and Windows Explorer (MTP) copies into Android/data (not mentioned).
+
 ## carvedtrace: a sweep through the carved world meets each carved brush's pieces once, those on its line (branch agent/carvedtrace, 2026-12-18)
 
 Found by stealthnoise and particlecost: line tests got dearer as craters piled up (stealthnoise: 2 -> 10-13 us a line,
