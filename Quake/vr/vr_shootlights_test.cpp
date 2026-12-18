@@ -33,6 +33,7 @@
 #include "vr_box3d.hpp"
 #include "vr_brushlight.hpp"
 #include "vr_geomod.hpp"
+#include "vr_hands.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace_server.hpp"
@@ -48,15 +49,18 @@ constexpr const char* save = "shootlights_test";
 
 struct Test
 {
-    testkit::Tally t;
-    int            lamp{-1}, sibling{-1}, band{-1}, blasted{-1}, missile{-1};
-    double         posePitch{0.0}; // (pose: the head's pitch to the lamp, for pose lookat)
-    int            light{-1};      // a light of `lamp`'s alone
-    int            siblingLight{-1};
-    glm::vec3      probeAt{0.f}, probeNormal{0.f, 0.f, 1.f};
-    float          before{0.f};
-    Counts         was;
-    int            tries{0};
+    testkit::Tally         t;
+    int                    lamp{-1}, sibling{-1}, band{-1}, blasted{-1}, missile{-1};
+    double                 posePitch{0.0}; // (pose: the head's pitch to the lamp, for pose lookat)
+    double                 poseYaw{0.0};   // ... the turn it asked for (settle waits for it)
+    bool                   turned{true};   // ... reached (or none asked)
+    int                    light{-1};      // a light of `lamp`'s alone
+    int                    siblingLight{-1};
+    glm::vec3              probeAt{0.f}, probeNormal{0.f, 0.f, 1.f};
+    float                  before{0.f};
+    Counts                 was;
+    int                    tries{0};
+    za::Vector<za::String> reviewSteps; // (review: its poses still to take; shootlights4)
 };
 Test test; // seat-shared: the self-test's (kept across the save's load)
 
@@ -161,6 +165,8 @@ void view(int i, double back)
     const double     pitch = -glm::degrees(glm::atan(to.z, glm::length(glm::dvec2{to.x, to.y})));
     const double     yaw   = glm::degrees(glm::atan(to.y, to.x));
     test.posePitch         = pitch;
+    test.poseYaw           = yaw;
+    test.turned            = false;
     Con_Printf(
         "shootlights: pose: lamp %d at %.0f %.0f %.0f (normal %.1f %.1f %.1f), the player at %.0f %.0f %.0f, "
         "pitch %.0f yaw %.0f\n",
@@ -688,6 +694,41 @@ void extraProp0()
     return -1;
 }
 
+// A light of four whole tlight02 lamps (brushlight's number; -1 none), its lamps in `four` (`whole` false: broken
+// ones too -- the review's strip, broken a lamp at a time).
+[[nodiscard]] int fourLampLight(za::Vector<int>& four, bool whole = true)
+{
+    for (int i = 0; i < serverLamps(); i++)
+    {
+        LampView v;
+        int      lights[16], n = 0;
+        if (!serverLamp(i, v) || q_strcasecmp(v.texture, "tlight02") || (whole && serverBroken(i)))
+        {
+            continue;
+        }
+        lightsOfLamp(i, lights, 16, n);
+        for (int k = 0; k < n; k++)
+        {
+            za::Vector<int> of;
+            bool            intact = true;
+            for (int j = 0; j < serverLamps(); j++)
+            {
+                if (lightHas(j, lights[k]))
+                {
+                    of.pushBack(j);
+                    intact = intact && !serverBroken(j);
+                }
+            }
+            if (of.size() == 4 && (intact || !whole))
+            {
+                four = of;
+                return lights[k];
+            }
+        }
+    }
+    return -1;
+}
+
 void extraProp1()
 {
     if (brokenNear(extra.prop) < 0 && ++extra.tries < 60)
@@ -714,35 +755,7 @@ void extraProp1()
     }
     // (Box3D's hit event on the world: vr_box3d_step.cpp noteLampHits)
     extra.t.check(brokenNear(extra.prop) >= 0, name2, "a thrown crate broke a lamp of the tile it was thrown at");
-    // (a light of four whole tlight02 lamps)
-    for (int i = 0; i < serverLamps() && extra.light < 0; i++)
-    {
-        LampView v;
-        int      lights[16], n = 0;
-        if (!serverLamp(i, v) || q_strcasecmp(v.texture, "tlight02") || serverBroken(i))
-        {
-            continue;
-        }
-        lightsOfLamp(i, lights, 16, n);
-        for (int k = 0; k < n && extra.light < 0; k++)
-        {
-            za::Vector<int> of;
-            bool            whole = true;
-            for (int j = 0; j < serverLamps(); j++)
-            {
-                if (lightHas(j, lights[k]))
-                {
-                    of.pushBack(j);
-                    whole = whole && !serverBroken(j);
-                }
-            }
-            if (of.size() == 4 && whole)
-            {
-                extra.light = lights[k];
-                extra.four  = of;
-            }
-        }
-    }
+    extra.light = fourLampLight(extra.four);
     if (!extra.t.check(extra.light >= 0, name2, "a light of four tlight02 lamps"))
     {
         nextExtra("x_t10");
@@ -1118,9 +1131,124 @@ void aimed()
     t.verdict("shootlights_aim");
 }
 
-// vr_shootlights_test pose lamp|band|glass
+// The lamps of lamp `i`'s face (its surface and texture), `i` first.
+[[nodiscard]] za::Vector<int> faceLamps(int i)
+{
+    za::Vector<int> out;
+    LampView        v;
+    if (!serverLamp(i, v))
+    {
+        return out;
+    }
+    out.pushBack(i);
+    for (int j = 0; j < serverLamps(); j++)
+    {
+        LampView o;
+        if (j != i && serverLamp(j, o) && o.surface == v.surface && o.sub == v.sub && !q_strcasecmp(o.texture, v.texture))
+        {
+            out.pushBack(j);
+        }
+    }
+    return out;
+}
+
+
+// vr_shootlights_test review strip|faces|glass (shootlights4: review/shootlights2's pictures): each pose, its head
+// turned to the lamp, the relight idle (settle), a screenshot; "shootlights_review: done" after the last.
+void review(const char* what)
+{
+    test.reviewSteps.clear();
+    const auto posed = [](const char* args)
+    {
+        test.reviewSteps.pushBack(za::String{
+            va("vr_shootlights_test pose %s\nwait\nwait\nvr_shootlights_test pose lookat\n"
+               "vr_shootlights_test settle\n",
+               args)});
+    };
+    if (!q_strcasecmp(what, "strip"))
+    {
+        for (int n = 0; n <= 4; n++)
+        {
+            posed(va("strip %d", n));
+        }
+    }
+    else if (!q_strcasecmp(what, "faces"))
+    {
+        posed("face tlight02 56");
+        posed("face tlight07 56");
+        posed("face tlight11 56");
+        posed("face tlight10 72");
+    }
+    else // (glass: the band broken close by, two frames' bursts)
+    {
+        posed("bandnear"); // (the before, turned to it)
+        test.reviewSteps.pushBack(za::String{
+            "vr_shootlights_test pose bandbreak\nwait\nwait\nwait\nscreenshot\n"
+            "wait\nwait\nwait\nwait\nwait\nwait\nscreenshot\nwait\n"
+            "vr_shootlights_test settle\n"});
+    }
+    test.reviewSteps.pushBack(za::String{"echo shootlights_review: done\n"});
+    Cbuf_InsertText(test.reviewSteps[0].cStr());
+    test.reviewSteps.erase(test.reviewSteps.begin());
+}
+
+// vr_shootlights_test settle: once the relight is idle, a screenshot, then the review's next step.
+void settle()
+{
+    if (Cmd_Argc() >= 3) // (settle <yaw>: a turn the script asked for, vr_mock_turn_to's)
+    {
+        test.poseYaw = atof(Cmd_Argv(2));
+        test.turned  = false;
+    }
+    double off = test.poseYaw - static_cast<double>(hands::playSpaceYaw());
+    off -= 360.0 * glm::floor((off + 180.0) / 360.0);
+    test.turned = test.turned || glm::abs(off) < 3.0;
+    if ((!worldrelight::idle() || !test.turned) && ++test.tries < 2000)
+    {
+        Cbuf_InsertText("wait\nvr_shootlights_test settle\n");
+        return;
+    }
+    test.tries = 0;
+    za::String s{"wait\nwait\nscreenshot\nwait\n"};
+    if (!test.reviewSteps.empty())
+    {
+        s += test.reviewSteps[0];
+        test.reviewSteps.erase(test.reviewSteps.begin());
+    }
+    Cbuf_InsertText(s.cStr());
+}
+
+// vr_shootlights_test pose lamp|band|glass|...; the review's (shootlights4): pose strip <0-4> (light 61's four
+// tlight02 lamps, that many broken, the room seen), pose face <texture part> <back> (every lamp of that texture's
+// first face broken, seen from `back` units: the leftover rims).
 void pose(const char* what)
 {
+    if (!q_strcasecmp(what, "strip"))
+    {
+        const int       n = Cmd_Argc() >= 4 ? atoi(Cmd_Argv(3)) : 0;
+        za::Vector<int> four;
+        (void)fourLampLight(four, false);
+        for (int k = 0; k < static_cast<int>(four.size()) && k < n; k++)
+        {
+            shoot(four[static_cast<za::SizeT>(k)], 100.f);
+        }
+        if (four.size() >= 2)
+        {
+            view(four[1], 200.0);
+        }
+        return;
+    }
+    if (!q_strcasecmp(what, "face"))
+    {
+        const int  i   = findLike(Cmd_Argc() >= 4 ? Cmd_Argv(3) : "tlight02", 0);
+        const auto all = faceLamps(i);
+        for (const int j : all)
+        {
+            shoot(j, 100.f);
+        }
+        view(i, Cmd_Argc() >= 5 ? atof(Cmd_Argv(4)) : 64.0);
+        return;
+    }
     if (!q_strcasecmp(what, "band"))
     {
         const int b = findLamp("tlight11", false, nullptr);
@@ -1183,7 +1311,15 @@ void test_f()
         return;
     }
     const progs::ServerVm vm; // (the server's traces and damage)
-    if (!strcmp(phase, "pose"))
+    if (!strcmp(phase, "settle"))
+    {
+        settle();
+    }
+    else if (!strcmp(phase, "review"))
+    {
+        review(Cmd_Argc() >= 3 ? Cmd_Argv(2) : "strip");
+    }
+    else if (!strcmp(phase, "pose"))
     {
         pose(Cmd_Argc() >= 3 ? Cmd_Argv(2) : "lamp");
     }
