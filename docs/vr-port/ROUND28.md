@@ -14644,6 +14644,10 @@ His report: destroying the geometry round a teleporter makes it leak water, and 
   second trip; flat screen from the front, at an angle, from inside the crater), `mp_telecarve` (new). New steps of
   `vr_portals_turned_test`: `lock`, `fire`, `dest`, `mark`, `trips`, `mat`, `mtrips`. On next's code the same carves leaked,
   and e2m1's and dm5's floor and all, and vrteleporters' floor and all, did not take the player.
+- **Cost**: `geomod_e1m1_10` (ten rockets' carves, ThinLTO), next against this branch, 4 interleaved pairs, medians: frame
+  2.81 ms before, 2.80 after; CPU 2.30 and 2.26. Whole frames, not the contents check by itself.
+- **e1m3**: its two see-through gates stand in niches behind secret doors, over a 20-unit sill. The test starts in the
+  niche and blasts the floor only (no frame beside the openings to carve).
 - **Not covered**: dogs do not get through vrteleporters' flush gate in the chase even with nothing carved (0 of 3).
 
 ## smallpicks: three of his answers (branch agent/smallpicks, 2026-12-18)
