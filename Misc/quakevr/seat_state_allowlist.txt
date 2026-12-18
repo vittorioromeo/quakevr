@@ -661,5 +661,7 @@ Quake/vr/vr_tracy.cpp|vr_tracy_gpu_zones CLinkage Frame-latched Tracy profiling 
 Quake/vr/vr_box3d_watertest.cpp|waterTestState SharedWorld One self-test's crates and grunts are entities of the server map's shared physics world.
 Quake/vr/vr_oneusescreen.cpp|scratch Scratch Reusable One-Use ammo screen queue and vertices, emptied each frame, released at map change.
 Quake/vr/vr_oneusescreen.cpp|shownBy ClientScene The hands' last One-Use screen readout for vr_oneuse_screen_test, common to all local views.
+Quake/vr/vr_shootlights_test.cpp|sixState SharedWorld The shootlights6 self-test's lamps on the server's one map.
+Quake/vr/vr_shootlights_server.cpp|staticsState SharedWorld The brush models the server's map made static, each where it is.
 Quake/vr/vr_shootlights_server.cpp|serverState SharedWorld The lamps' damage, the broken ones and each slot's sent count belong to the server's map.
 Quake/vr/vr_shootlights_client.cpp|clientReset mem::Reset ClientWorld State registration for shootlights calls clientWorldReset (its lamp masks' textures freed).

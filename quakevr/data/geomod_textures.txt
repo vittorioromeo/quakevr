@@ -15,7 +15,7 @@
 _box_side lightshoot 0
 _box_top lightshoot 0
 _rlight1_2 lightshoot 1
-_switch_1 lightshoot 1
+_switch_1 lightshoot 0
 ac_console1 lightshoot 0
 ac_console1s lightshoot 0
 ac_console2 lightshoot 0
@@ -269,9 +269,10 @@ mghud3 lightshoot 1
 mghud4 lightshoot 1
 mmetal1_3_c lightshoot 0
 mmetal1_7b lightshoot 0
-newspd_but1 lightshoot 1
+newspd_but1 lightshoot 0
 orrerypict1 lightshoot 0
 pbtekb lightshoot 1
+platbut1 lightshoot 0
 platlaser1 lightshoot 0
 platup1a lightshoot 0
 power lightshoot 0
@@ -353,7 +354,7 @@ spdheal lightshoot 0
 speed_m7 lightshoot 1
 speedbz2_6b lightshoot 1
 speedbz_17 lightshoot 1
-speedbz_but1 lightshoot 1
+speedbz_but1 lightshoot 0
 speedbz_con lightshoot 0
 speedbz_fl1pla3 lightshoot 1
 speedbz_fl1x3 lightshoot 1

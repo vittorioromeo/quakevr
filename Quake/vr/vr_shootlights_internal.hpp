@@ -8,6 +8,7 @@
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Vocabulary/FunctionRef.hpp"
 
 struct qmodel_s;
 struct texture_s;
@@ -17,7 +18,7 @@ namespace qvr::shootlights
 
 inline constexpr za::U8 noRegion = 255;
 
-// QVR_SVC_SHOOTLIGHT's kinds: [byte kind] then, but for msgClear, [short surface][byte region][short tile s][short
+// QVR_SVC_SHOOTLIGHT's kinds: [byte kind] then, but for msgClear, [long surface][byte region][short tile s][short
 // tile t]; a hit then [coord3 where][char3 the surface's normal * 127][byte damage].
 inline constexpr int msgHit         = 1; // unreliable, to all: glass chips, a tink, the lamp flickering
 inline constexpr int msgBroken      = 2; // reliable: broken now (a burst of glass, its break)
@@ -52,8 +53,9 @@ struct TexLamps
 struct Lamp
 {
     int                   surface{-1}, region{0}, ti{0}, tj{0}, texture{0}, sub{0};
-    int                   cluster{0};  // (a band's touching lamps share one: its first's)
-    double                weight{1.0}; // its glowing texels on the face (a light's share: shootlights2)
+    int                   cluster{0};   // (a band's touching lamps share one: its first's)
+    double                weight{1.0};  // its glowing texels on the face (a light's share: shootlights2)
+    bool                  loose{false}; // (shootlights6: the world's, nothing solid behind its face: "Loose lamps")
     glm::dvec3            centre{0.0}, normal{0.0, 0.0, 1.0}, lo{0.0}, hi{0.0};
     za::Vector<glm::vec3> poly; // the region's box on the face, cut to it (world)
     za::Vector<glm::vec2> uv;   // ... its places in the region's box (0..1)
@@ -68,6 +70,7 @@ struct World
     za::Vector<TexLamps> textures;           // by the world's texture number
     za::Vector<Lamp>     lamps;              // by surface
     za::Vector<int>      first;              // a surface's first lamp (surfaces + 1)
+    za::Vector<int>      looseFaces;         // the world's surfaces with a loose lamp
     int                  numSubmodels{0};    // world's submodel count (for sub-place indexing)
     bool                 hasSubLamps{false}; // true if any lamp lies on a brush submodel (sub > 0)
 
@@ -82,6 +85,8 @@ struct Place
     glm::dmat3 turn{1.0};
     glm::dvec3 origin{0.0};
     bool       found{false};
+    bool       carves{false}; // (the client's: its faces give way in the carves' boxes as the world's)
+    int        frame{-1000};  // (the client's: the host frame it was drawn in)
 };
 [[nodiscard]] Place placeOf(const float* origin, const float* angles);
 
@@ -100,6 +105,20 @@ void findRegions(const ::texture_s* t, TexLamps& out, bool usePaint = true); // 
                             bool              lampsOnly);
 // ... on brush model `sub` (a and b in its own places).
 [[nodiscard]] int lampOnSub(const World& w, const ::qmodel_s& m, int sub, const glm::dvec3& a, const glm::dvec3& b, glm::dvec3& hit);
+// Loose lamps (shootlights6, his saves lightbug3 to 7): a light's face a shot goes through, to stop on the wall or the
+// beam behind it. A fixture drawn with nothing solid in it (its world faces' backs are open: Lamp::loose), or a brush
+// model no shot meets (func_illusionary, made static at the map's start). The first front face of model `sub` (0: the
+// world's loose faces) with a lamp `takes` accepts that the line a -> b goes through (a and b in its own places), `t`
+// along it (0..1) and where; -1 none.
+[[nodiscard]] int looseAlong(
+    const World&               w,
+    const ::qmodel_s&          m,
+    int                        sub,
+    const glm::dvec3&          a,
+    const glm::dvec3&          b,
+    za::FunctionRef<bool(int)> takes,
+    double&                    t,
+    glm::dvec3&                hit);
 // Shootable unmarked: glowing, the glow under three quarters of it; animated: a light texture's (lightfixtures).
 [[nodiscard]] bool autoShootable(const TexLamps& tl);
 // Whether a shot breaks its lamps: its mark (Texture Tweaks), or auto.
