@@ -14,8 +14,8 @@
 // - the look's options: ambient occlusion (vr_relight_ao: -dirt -dirtscale), bounced light (vr_relight_bounce; with
 //   -bounceextra, vr_relight_bounceextra: Quake VR's fork of light, about twice as fast: bounceExtraFor),
 //   an ambient light level (vr_relight_minlight: added to the worldspawn's minlight, undarkened), smooth or fast
-//   shadows (vr_relight_quality: -extra4 or -extra), the light grid and the light directions (-lightgrid -lux) and
-//   coloured light (-lit), as relight_maps.py gives them.
+//   shadows (vr_relight_quality: -extra4 or -extra), the light directions (-lux) and coloured light (-lit), as
+//   relight_maps.py gives them. (Not light's light grid: the game makes its own from the lightmaps, vr_ambient.cpp.)
 //
 // light runs as a process of its own (vr_relight_process.cpp), below normal priority, on the copy in the work folder
 // (<game folder>/relit_custom/_work/<game>/); its output is read for the progress the page shows. When it ends, the map
@@ -358,7 +358,7 @@ struct Fnv
 };
 
 // light's -bounceextra N for a batch (vr_relight_bounceextra; 0: not given). Quake VR's fork of ericw-tools
-// (2.0.0-alpha11-qvr1, docs/RELIGHTING.md) traces the bounced light from N x N of -extra4's 4 x 4 samples per luxel and
+// (2.0.0-alpha11-qvr1 and later, docs/RELIGHTING.md) traces the bounced light from N x N of -extra4's 4 x 4 samples per luxel and
 // shares it with their neighbours: about twice as fast, the look nearly the same (a mean change under one step of 255).
 // Given only with bounced light, and only to a light that knows the option (its name is in the program's bytes: stock
 // ericw-tools stops at an unknown option). Not in the batch's lookKey: maps relit before still count as done.
@@ -384,7 +384,7 @@ struct Fnv
         }
     }
     Con_Printf(
-        "Relight: %s has no -bounceextra (not Quake VR's ericw-tools 2.0.0-alpha11-qvr1): bounced light at its "
+        "Relight: %s has no -bounceextra (not Quake VR's ericw-tools, 2.0.0-alpha11-qvr2): bounced light at its "
         "full cost\n",
         tool.cStr());
     return 0;
@@ -740,12 +740,12 @@ enum class Started
             const Bsp  ab{augmented.data(), augmented.size()};
             za::String all = entities;
             all += brushEntities;
-            input = withEntities(ab, all);
+            input = withEntities(ab, all, nullptr, false);
         }
     }
     else
     {
-        input = withEntities(b, entities);
+        input = withEntities(b, entities, nullptr, false);
     }
     if (!files::writeBytes(bsp.cStr(), input.data(), input.size()))
     {
@@ -794,41 +794,40 @@ enum class Started
     return Started::Running;
 }
 
-// How far a light run is (0..1) by its stage and the stage's percentage (light's stages, in their order, each given
-// its usual share of the run's time: the direct light is most of it, the bounces next, the light grid last).
+// How far a light run is (0..1) by its stage and the stage's percentage: light's stages, in their order, each with its
+// usual share of the run's time, without and with bounced light (the bounces then take over half of it). Measured with
+// 2.0.0-alpha11-qvr2 on e1m1, e3m5 and ad_mountain (ROUND28.md, "relight2").
 [[nodiscard]] float stageFraction(const char* stage, int percent, bool bounce)
 {
     struct StageSpan
     {
         const char* stage;
-        float       from, to;
+        float       from, to;               // without bounced light
+        float       bouncedFrom, bouncedTo; // with it
     };
-    static constexpr StageSpan plain[] =
-        {{"LoadEntities", 0.f, .02f},
-         {"MakeSurfaceLights", .02f, .03f},
-         // clang-format off
-        {"SetupDirt", .03f, .04f}, {"LightWorld", .04f, .04f}, {"CalculateVertexNormals", .04f, .06f},
-        {"MakeFaceCache", .06f, .08f}, {"CreateLightmapSurfaces", .08f, .14f}, {"MakeRadiositySurfaceLights", .14f, .16f},
-        {"Direct Lighting", .16f, .78f}, {"Post-Processing", .78f, .82f}, {"SaveLightmapSurfaces", .82f, .86f},
-        {"LightGrid", .86f, .99f}};
+    // clang-format off
+    static constexpr StageSpan stages[] = {
+        {"LoadEntities",               .10f, .11f, .05f, .06f},
+        {"MakeSurfaceLights",          .11f, .12f, .06f, .06f},
+        {"SetupDirt",                  .12f, .12f, .06f, .06f},
+        {"LightWorld",                 .12f, .12f, .06f, .06f},
+        {"CalculateVertexNormals",     .12f, .14f, .06f, .07f},
+        {"MakeFaceCache",              .14f, .15f, .07f, .08f},
+        {"CreateLightmapSurfaces",     .15f, .23f, .08f, .12f},
+        {"MakeRadiositySurfaceLights", .23f, .24f, .12f, .12f},
+        {"Direct Lighting",            .24f, .97f, .12f, .43f},
+        {"MakeBounceLights",           .97f, .97f, .43f, .43f},
+        {"Indirect Lighting",          .97f, .97f, .43f, .97f},
+        {"Post-Processing",            .97f, .98f, .97f, .98f},
+        {"SaveLightmapSurfaces",       .98f, .99f, .98f, .99f},
+    };
     // clang-format on
-    static constexpr StageSpan bounced[] = {{"Direct Lighting", .05f, .15f}, {"Indirect Lighting", .15f, .86f}};
-    const float                p         = percent >= 0 ? za::min(percent, 100) / 100.f : 0.f;
-    if (bounce)
-    {
-        for (const StageSpan& s : bounced)
-        {
-            if (!ZA_STRNCMP(stage, s.stage, ZA_STRLEN(s.stage)))
-            {
-                return s.from + (s.to - s.from) * p;
-            }
-        }
-    }
-    for (const StageSpan& s : plain)
+    const float p = percent >= 0 ? za::min(percent, 100) / 100.f : 0.f;
+    for (const StageSpan& s : stages)
     {
         if (!ZA_STRNCMP(stage, s.stage, ZA_STRLEN(s.stage)))
         {
-            return s.from + (s.to - s.from) * p;
+            return bounce ? s.bouncedFrom + (s.bouncedTo - s.bouncedFrom) * p : s.from + (s.to - s.from) * p;
         }
     }
     return -1.f; // (a stage not listed: where it was)
@@ -1302,6 +1301,7 @@ void startBatch(za::Vector<maps::Source> sources,
         batch.lookKey += " ";
         batch.lookKey += a;
     }
+    batch.lookKey += hashedOptions;
     batch.lookKey += "\n";
     batch.lookKey += rulesText();
     batch.bounceExtra = bounceExtraFor(tool, batch.look);

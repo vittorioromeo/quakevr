@@ -40,8 +40,7 @@
 # <game>'s own maps (vr_relit_maps 1, the default; 0 plays the original lighting). The maps are
 # id Software's: the relit copies are made on your machine from the ones you own and are not
 # distributed. The .lux holds where the light comes from at each luxel (deluxemaps: Quake VR shades the
-# bumps of the baked light with it, vr_deluxemap), and the .bsp a grid of the light in the air (the
-# LIGHTGRID_OCTREE BSPX lump, every 32 units): both from ericw-tools 2 (OUTPUT_ARGS).
+# bumps of the baked light with it, vr_deluxemap): from ericw-tools 2 (OUTPUT_ARGS).
 #
 # Usage:
 #   python Misc/quakevr/relight_maps.py --quake "C:/Program Files (x86)/Steam/steamapps/common/Quake"
@@ -52,7 +51,7 @@
 #       [--list-glows [--list-textures]] [--bright] [--vis-dir <folder with id1.vis hipnotic.vis rogue.vis>]
 #
 # ericw-tools 2.0.0-alpha11 (GPL): https://github.com/ericwa/ericw-tools/releases/tag/2.0.0-alpha11 (v0.18.1
-# before round 17; it still works, without the light grid). `light` may also be given by the ERICW_LIGHT
+# before round 17; it still works). `light` may also be given by the ERICW_LIGHT
 # environment variable or found on PATH; else DEFAULT_LIGHT.
 #
 # Already relit maps are skipped unless their source, the options or `light`'s version changed (--force
@@ -92,14 +91,17 @@ DEFAULT_LIGHT_ARGS = "-extra4 -dirt -dirtscale 1.5 -dirtdepth 96 -lit"
 # The look before round 10 (--bright): weaker ambient occlusion and a little bounced light.
 BRIGHT_LIGHT_ARGS = "-extra4 -dirt -dirtscale 1.0 -dirtdepth 96 -bounce -bouncescale 0.5 -lit"
 # What else `light` writes (round 17; ericw-tools 2): the light's direction at each luxel (.lux beside the
-# .lit: deluxemaps, the bumps' real light direction in Quake VR, vr_deluxemap) and a grid of the light in
-# the air every 32 units (the LIGHTGRID_OCTREE BSPX lump inside the .bsp, about 0.3 MB a map: models' light).
-OUTPUT_ARGS = "-lux -lightgrid"
+# .lit: deluxemaps, the bumps' real light direction in Quake VR, vr_deluxemap). Not its light grid
+# (-lightgrid, until 2026-12-18): nothing in Quake VR reads it, the game makes its own from the lightmaps.
+OUTPUT_ARGS = "-lux"
 # The ericw-tools the relit maps are made with (--light, ERICW_LIGHT or PATH win over it): 2.0.0-alpha11,
 # https://github.com/ericwa/ericw-tools/releases/tag/2.0.0-alpha11 (GPL).
 DEFAULT_LIGHT = "C:/OHWorkspace/ericw-tools-2.0.0-alpha11-win64/light.exe"
 # In each map's stamp: a change to what this script gives `light` (beyond the lights and options) relights.
 REVISION = "round 17: id's light 0"
+# Versions of `light` that write the same bytes as an earlier one, which the stamps name instead: maps that one
+# relit stay up to date.
+SAME_LIGHT = {"ericw-tools 2.0.0-alpha11-qvr2": "ericw-tools 2.0.0-alpha11-qvr1"}
 DEFAULT_GLOW_BUDGET = 300.0
 BRIGHT_GLOW_BUDGET = 600.0
 
@@ -135,10 +137,12 @@ def lump(data, index):
     return struct.unpack_from("<ii", data, 4 + index * 8)
 
 
-def with_entities(data, text):
-    """The .bsp with its entity lump replaced by `text` (repacked: its BSPX lumps, such as light's
-    LIGHTGRID_OCTREE, stay where engines look for them)."""
-    return vis_maps.packed(data, {0: text.encode("latin-1") + b"\0"})
+def with_entities(data, text, light_grid=True):
+    """The .bsp with its entity lump replaced by `text` (repacked: its BSPX lumps stay where engines look for them).
+    `light_grid` False: without light's grid (LIGHTGRID_OCTREE, LIGHTGRIDS), for a map about to be relit: `light` keeps
+    the one it is given, which would then be of the old light."""
+    bspx = [l for l in vis_maps.bspx_lumps(data) if light_grid or not l[0].startswith(b"LIGHTGRID")]
+    return vis_maps.packed(data, {0: text.encode("latin-1") + b"\0"}, bspx)
 
 
 def entities_text(data):
@@ -1009,7 +1013,7 @@ def light_version(light):
 
 def knows_option(light, name):
     """Whether `light` has the option `name` (its name is in the executable: Quake VR's fork of ericw-tools,
-    2.0.0-alpha11-qvr1, has -bounceextra; stock ericw-tools stops at an option it does not know)."""
+    2.0.0-alpha11-qvr1 and later, has -bounceextra; stock ericw-tools stops at an option it does not know)."""
     try:
         with open(light, "rb") as f:
             return name.encode("ascii") in f.read()
@@ -1025,7 +1029,7 @@ def light_command(light, args, bounceextra=0):
         if knows_option(light, "bounceextra"):
             args = args + ["-bounceextra", str(bounceextra)]
         else:
-            print("%s has no -bounceextra (not Quake VR's ericw-tools 2.0.0-alpha11-qvr1): bounced light at its full "
+            print("%s has no -bounceextra (not Quake VR's ericw-tools, 2.0.0-alpha11-qvr2): bounced light at its full "
                   "cost" % light)
     version = light_version(light)
     if not version.startswith("ericw-tools 2") and "-lightgrid" in args:
@@ -1035,6 +1039,15 @@ def light_command(light, args, bounceextra=0):
             args = args[:i] + args[i + 4 :]
         args = [a for a in args if a != "-lightgrid"]
     return [light] + args, version
+
+
+def stamp_options(options, version):
+    """`light`'s options and version as a map's stamp has them: as they were while -lightgrid was one of them (until
+    2026-12-18; last but for -bounceextra N), so that maps relit before stay up to date (the light is the same)."""
+    if version.startswith("ericw-tools 2") and "-lightgrid" not in options:
+        at = len(options) - 2 if options[-2:-1] == ["-bounceextra"] else len(options)
+        options = options[:at] + ["-lightgrid"] + options[at:]
+    return " ".join(options) + SAME_LIGHT.get(version, version)
 
 
 def main():
@@ -1145,9 +1158,9 @@ def main():
                 for line in report or ["  (nothing glows)"]:
                     print(line)
                 continue
-            # So are `light`'s version and options: a new `light` relights every map once.
+            # So are `light`'s version and options: a `light` that lights differently relights every map once.
             ambient = (" ambient %g" % args.ambient) if args.ambient > 0 else "" # (none: the stamps as before)
-            stamp_value = hashlib.sha1(data + (" ".join(command[1:]) + version + lights + REVISION + ambient).encode("latin-1")).hexdigest()
+            stamp_value = hashlib.sha1(data + (stamp_options(command[1:], version) + lights + REVISION + ambient).encode("latin-1")).hexdigest()
             out_bsp = os.path.join(out_dir, base + ".bsp")
             out_lit = os.path.join(out_dir, base + ".lit")
             out_lux = os.path.join(out_dir, base + ".lux")
@@ -1162,7 +1175,7 @@ def main():
                 work = os.path.join(tmp, base + ".bsp")
                 with open(work, "wb") as f:
                     f.write(with_entities(data, with_ambient(id_light_values(without_map_light_settings(entities_text(data))),
-                                                             args.ambient) + lights))
+                                                             args.ambient) + lights, light_grid=False))
                 print("%s/%s ..." % (game, base), end=" ", flush=True)
                 result = subprocess.run(command + [work], cwd=tmp, stdout=subprocess.PIPE,
                     stderr=subprocess.STDOUT, text=True, errors="replace")
@@ -1176,7 +1189,7 @@ def main():
                 with open(work, "rb") as f:
                     relit = f.read()
                 # The map keeps its own entities (the surface lights were for `light` only); repacked either
-                # way, with its BSPX lumps (the light grid) where engines look for them.
+                # way, with its BSPX lumps, if it has any, where engines look for them.
                 with open(work, "wb") as f:
                     f.write(with_entities(relit, entities_text(data)))
                 shutil.copyfile(work, out_bsp)
