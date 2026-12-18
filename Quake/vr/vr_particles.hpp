@@ -217,6 +217,21 @@ int projectileBubbleTrail(const glm::vec3& from, const glm::vec3& to, float spac
 // A running chainsaw's exhaust smoke (Preset::ChainsawSmoke): `count` puffs at `org` going out along `dir` (a unit
 // vector, or zero), each vr_chainsaw_smoke_alpha opaque. Nothing with vr_particles 0.
 void chainsawSmoke(const glm::vec3& org, const glm::vec3& dir, int count);
+// (fluidflow) A flood pouring out of an opening or down a drop (vr_geomod_water_client.cpp flowEffects): `count`
+// particles in the liquid's colour -- drops thrown out at `vel` from a spot in the opening (its middle `org`,
+// `across` half its width, from zLo to zHi up) falling to `landAt`'s height, spray torn off the stream and thrown up
+// where it lands, foam on the liquid it lands in (`onLiquid`, else drops off the floor); lava glows and throws
+// embers. No liquid looked up for any of them (the stream's floor is landAt's height). Returns how many were made.
+struct Rush
+{
+    glm::vec3 org{0.f}, across{0.f}, vel{0.f}, landAt{0.f};
+    float     zLo = 0.f, zHi = 0.f;
+    int       liquid   = 0; // CONTENTS_WATER, _SLIME or _LAVA (0: water)
+    bool      onLiquid = false;
+    int       count    = 0;
+    double    time     = 0.0; // the client's time now (the particles' clock)
+};
+int rush(const Rush& r);
 
 // A thunderbolt cell's contact sparks (Preset::ContactSparks) and a spent one's smoke (Preset::BatterySmoke): `count`
 // of them at `org`. Nothing with vr_particles 0.

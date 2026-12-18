@@ -13330,6 +13330,50 @@ the clipping's, not the stealth code's.
   2), dlssfg_test 8/0 (a first run's "real frames well under the FPS limit" on a busy machine passed again),
   split_upscale 152/0, split_hotplug 53/0, d3dfail 10/0, reflex 3/0, flathdr 5/0.
 
+## oneusescreen: the one-use guns' amber ammo screens, in a bezel of their own (branch agent/oneusescreen, 2026-12-18)
+
+His words (2026-12-17, after a player missed that enemy guns are one-use): "add an ammo/fuel screen with a different
+look (to distinguish it from reloadable weapons) on all one use guns", amber and a different font as his mockup
+(`qvr-kit/scratch/notes_oneuse/oneuse_screen_mockup.webp`), red with a big X when spent, a small metal enclosure that
+comes with the screen (not baked into the gun's model), the style picked per weapon in Weapon Offsets.
+
+- **The look** (`Quake/vr/vr_oneusescreen.cpp`): drawn as geometry, not through the CRT image: amber seven-segment
+  digits (slanted, the unlit segments a faint ghost "8" as a real LED display) right-aligned in 2 places (3 for fuel or
+  a full count of 100+), five tick bars either side lit from the bottom as full as the gun is (`ceil(5 * count /
+  full)`, at least one while any is left), on dark amber glass a little lighter at its top. Spent (count 0): the glass
+  turns dark red, the digits' ghosts red, no tick lit, a big red X corner to corner. "--" when the count is not known
+  (a lying gun the server tells no clip for). Fuel guns (`wpntxt_fuel 1`) show the percentage of `wpntxt_full`, never 0
+  while any is left.
+- **The bezel**: a chamfered frame made with it (an inner lip, a flat front, a chamfered outer edge, sides 6 font
+  pixels deep so a glass tilted on a flat top stays boxed in down to the gun) and a domed rivet in each corner, lit per
+  face by the world's light at the screen as the alias models are (`coil::lightAt`: the view model's minimum light
+  included) and a fixed key light. Its own offset (font pixels), turn and size (times the glass; 0 none) per weapon.
+- **Where it is drawn**: every place the CRT screens are queued branches on the weapon's style
+  (`oneusescreen::styled`): a held gun (`vr_view_weapon.cpp` queueWeaponText: its count the hand's ammo counter), and
+  `vr_view.cpp` idleAttachments (holstered, lying about: the networked clip, another player's held gun: his gun look's
+  clip), so flat play and other players see the same state. Drawn in `VR_DrawSceneOpaque` after the screens' panels
+  (not through a portal), the seat's own entries only, `flatModelFov`, with the ammo screens' own motion for SpaceWarp
+  (`text3d::otherScreenMotion`: indices 32..47 of text3d's motion table). No CRT glow light for it.
+- **Keys** (`vr_weapons.inc`, weapons.txt `defaults`): `wpntxt_style` (0 Regular, 1 One-Use), `wpntxt_full`,
+  `wpntxt_fuel`, `wpnbez_x/_y/_z`, `wpnbez_pitch/_yaw/_roll`, `wpnbez_scale` (1). Weapon Offsets > Ammo Screen: a
+  Style row under its header, and a "One-Use Screen" section (Full Count, Counts: Rounds / Fuel %, Bezel X/Y/Z,
+  Pitch/Yaw/Roll, Scale). Weapon Studio classes them (`wpntxt_fuel` a choice, `wpnbez_scale` a scale).
+- **Defaults**: One-Use, shown, on every one-use gun (QC `VR_Weapon_Spent`'s: the enemy guns, the chainsaw's id with
+  the drill, the flare gun): slot 21 burst rifle (full 30, `vr_gruntgun_ammo`), 22 laser rifle (20,
+  `vr_enfrifle_ammo`), 37 flare gun (2), 20 chainsaw and 60 drill (fuel, 100: the tank), AD's 58 rocket (4), 59
+  grenade (6), 27 plasma (20), 28 defender (8), 29 centurion (30), 30 flamethrower and 31 poison sprayer (fuel, 100), 32
+  crossbow (10). Placed on the top of the receiver (the chainsaw's and drill's engine), tilted back to the eye (pitch
+  60), raised off the top by `wpntxt_z`; anchors snap to the model's vertices (`wpntxt_av`), so the lift is the
+  extra offset (about 0.86 / Scale model units per unit). The AD guns keep their earlier screen places (their models
+  need AD's art: not drawn in the test base, not re-placed here).
+- **Test**: `vr_oneuse_screen_test <name> full|low|empty [slot]` (the main hand's last queued One-Use screen: drawn,
+  its style, its slot, full: every tick and the count at its full; low: fewer ticks; empty: spent, the X, no ticks,
+  count 0). `Misc/quakevr/oneuse_screen_test.sh <agent> [shots] [guns]`: flat play, e1m1, each of grunt, enf, flare,
+  saw, drill, ad20, ad26 given (`vr_test_give_wid`, impulse 149), checked full, made low (impulse 214 / one flare /
+  impulse 227) and checked, emptied (fired / run dry) and checked; `shots` composes the close-ups
+  (`vr_debug_screen_cam`). Scenario `oneuse_screens` (a burst rifle and a flare gun in vrtesthall).
+- Review: `review/oneusescreen/guns.png` (every one-use gun's screen full, low, empty), `menu.png` (the page).
+
 ## wavecache2: wavecache's tests against next and its timing A/B (branch agent/wavecache, 2026-12-18)
 
 No code change; wavecache ("wavecache" above) as it was, merged with origin/next 39347d422b.
@@ -13375,6 +13419,61 @@ off after every level transition", and "perhaps detect if OBS is open and prompt
   exit's intermission; save/load kept lit); `Misc/quakevr/obs_spectator_tip_test.sh` 4/0 (not with the Spectator
   Camera on, not with the tip off, shown once, not again; the eye image of the tip on the gadget).
   Scenes: `flashlight_level_change`, `obs_spectator_tip`.
+
+## fluidflow: a flood's flow shows -- a sheet out of the breach, a rush of spray (branch agent/fluidflow, 2026-12-18)
+
+His ask: a vertical drop had a waterfall ribbon but no rush; a breach between two rooms (level or lower) showed nothing
+moving at all.
+
+- **What he sees**: a wall blasted between a pool and a room: a sheet of the pool's own liquid arcs out of the hole's
+  far face (its top and bottom faces falling as a thing thrown out at the stream's speed would) onto the room's floor or
+  the liquid rising there, with drops thrown along the arc, spray torn off it and thrown up where it lands, foam on the
+  liquid it lands in (a dry floor: drops off it). Strongest while the pool stands high over the hole, its speed the
+  head's (sqrt(2 g h), damped), shrinking as the levels meet, gone when the two rises end (or the pool falls under the
+  hole's bottom, or the room's liquid covers it). A waterfall (floor drain, a pour from high up) gets the same rush down
+  its column. Water: white spray and foam; slime: green; lava: glowing blobs (CellGlow, additive), a glow for its spray,
+  sparks and embers. A pool's waterfall where a flow leaves its opening is the flow's (not drawn twice).
+- **How**: the solve's carved-group pass (vr_geomod_water.cpp) already met each opening's ways out into the map's air
+  (a carved cell beside air under the pool's level); `addFlow` keeps the side most face as a `Flow` (mouth, way, height,
+  width, the floor below its landing, the pool's cell beside the breach), at most 8 a working out. `applyFlows` finds
+  the pool's rise (else its drain sheet, else its own level: an endless one) and the rise of the liquid it lands in
+  from those cells, and shows it while either moves (none from a loaded game's, none from a pool emptied before).
+  `flowNow` gives its state at any time from those rises (no liquid looked up). The client (`flowEffects`, `uploadFlow`,
+  vr_geomod_water_client.cpp) draws the sheet in a runtime brush slot (2 faces x 6 segments, both ways: 96 vertices,
+  `flowsDrawn` 4 at once; the waterfall's model code shared: `fillSheetModel`, `uploadSheet`) and makes the rush
+  (`particles::rush`, vr_particles_trails.cpp). Every client works the floods out itself, so a remote one sees the same
+  with nothing sent. Slots given back once every flow ended.
+- **Budget**: `flowRate` 120 particles a second a stream at full strength, `flowRateTotal` 240 a second in all (a few
+  held over at most); lives 0.6-2.5 s, so a few hundred alive at most. No per-particle liquid lookup: drops end at the
+  landing's height (`floor`), not at a looked-up surface; one light lookup a burst (shadeAt). Nothing left after: no
+  sheet drawn, no particle made once the streams end (tested).
+- **Also**: a splash's liquid (`liquidUnder`) is looked for 0.5 under its point first: a thin film's flood (a lava pour
+  over a floor) was missed and its splash came out as grey water drops on the lava.
+- **Debug/test**: `vr_geomodwater_test flowwatch x y z frames flow|fall [radius]` (each frame: starts within radius of
+  the breach, lands lower and on along its way, eases, ends, nothing left, under the cap); `geomodwater::flowReport()`.
+  `Misc/quakevr/fluidflow_test.sh` (vrliquidtest): bay 1's wall breach (flow), bay 3's floor drain (fall).
+- **fluidprop's open points**: geomodwater's wet oracle now measures against the liquid's level now (a drained pool's
+  cell joins nothing; `levelNow`), not the map's; its "many craters" scenes still find 24-34 dry 4-unit samples at a
+  crater's bottom under the pool (z -18..-26 under -8 on vrtesthall: the solver's 8-unit cells at a rounded floor, not
+  the oracle's level). lipcheck on e1m1 still fails as on next (the pool is endless there: its spill lip -296 is the
+  surface, not under it). SV_PointContents before a first carve: checked, already right (a pour on an uncarved
+  vrliquidtest is water to `kindat`: VR_LiquidContents routes floods). Not done: merged pools pouring from both floors,
+  a shrinking puddle's removed cells vanishing, a crater filling only once its solve lands (solver work, not the flow's
+  look); a Toolgun pour breaching out of a closed room has no flow (an injection's openings are not carved groups); no
+  lava pool in vrliquidtest, so lava's flow was seen only as a pour's fall.
+- **Tests**: fluidflow_test 2/0, fluidprop_test 6/0. Against origin/next 5e9619d4a9 built in a second tree, run the
+  same way: vrdestruct 54/0, geomodsave 37/0, carve_liquid 5/0 on both; mp_geomodwater 9/1 on both ("the host's
+  settle"); geomodwater the same FAIL lines on both (lipcheck's lip and fill, wet's dry samples -- the same 588 of 12399
+  -- the four many-craters scenes, settle/meshcheck "dry under the surface", floorcheck, lightcheck, swimcheck), the
+  main-thread cost checks (0.5 ms) failing on both. lipcheck's cost interleaved A,B x3: this branch 0.61 0.53 0.57
+  (median 0.57), next 0.55 0.63 0.47 (0.55): noise on a busy machine, not the flows (applyFlows: up to 8 flows, a
+  column of cell lookups each). The wet check against the level now changed no verdict in these scenes (their pools
+  endless or unchanged): none newly passes or fails.
+- **Look**: the flow's sheet takes its place's light but never under 96 of 255 (churned water, full of air: it read
+  black in the lab's dark rooms). `review/fluidflow/composite.png` (flat, 40 frames in, two `vr_test_dlights` lights
+  ahead for the breach and the drain): bay 1's breach, bay 3's drain, a lava pour; `breach_water.png` the first alone.
+- **Left for a later task** (solver): merging pools pouring from both floors, a shrinking puddle's cells vanishing
+  instead of draining, a crater filling only once its solve lands, vrtesthall's dry crater-bottom samples.
 
 ## shootlights: the lamps of light textures shot out (branch agent/shootlights, 2026-12-18)
 

@@ -573,6 +573,23 @@ QVR_WEAPON_KEY(EmbedButtZ, "em_butt_z")
 QVR_WEAPON_KEY(WpnTextFont, "wpntxt_font")
 QVR_WEAPON_KEY(WpnTextShiftX, "wpntxt_tx")
 QVR_WEAPON_KEY(WpnTextShiftY, "wpntxt_ty")
+// The ammo screen's style (ROUND28 "oneusescreen"; vr_oneusescreen.hpp): 0 Regular (the CRT glass above), 1 One-Use
+// (a one-use gun's: amber seven-segment digits between tick bars on dark glass, red with a big X once spent, in a
+// riveted metal bezel drawn with it, not baked into the gun's model). wpntxt_full: the One-Use screen's full count
+// (its tick bars' scale; 0 or below the count: the count itself); wpntxt_fuel 1: it counts fuel, shown as a percentage
+// of the full tank. The bezel's own offset from the glass (right, up, out; the screen's font pixels, wpntxt_scale's
+// tenths), turn (degrees, as the screen's) and size (times the glass's; 0: no bezel). Weapon Offsets > Ammo Screen.
+// New keys: no migration (0, the bezel's scale 1: weapons.txt's defaults).
+QVR_WEAPON_KEY(WpnTextStyle, "wpntxt_style")
+QVR_WEAPON_KEY(WpnTextFull, "wpntxt_full")
+QVR_WEAPON_KEY(WpnTextFuel, "wpntxt_fuel")
+QVR_WEAPON_KEY(WpnBezelX, "wpnbez_x")
+QVR_WEAPON_KEY(WpnBezelY, "wpnbez_y")
+QVR_WEAPON_KEY(WpnBezelZ, "wpnbez_z")
+QVR_WEAPON_KEY(WpnBezelPitch, "wpnbez_pitch")
+QVR_WEAPON_KEY(WpnBezelYaw, "wpnbez_yaw")
+QVR_WEAPON_KEY(WpnBezelRoll, "wpnbez_roll")
+QVR_WEAPON_KEY(WpnBezelScale, "wpnbez_scale")
 // The reverse ("blade down") grip (archive/ROUND25.md, "revgrip"; vr_view_weapon.cpp reverseTurn): whether the weapon
 // may be held so (1: the swords and the dagger in weapons.txt; the QC asks by weapondrawnpose 43 as a hand takes it),
 // and, held so, the weapon moved (units: x forward, y left, z up in the hand's frame, the off hand mirrored) and turned

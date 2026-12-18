@@ -266,7 +266,7 @@ shared stateless vr/vr_mdl_vertices vr/vr_rigpose vr/vr_rig2_pose vr/vr_rigpaths
 shared process vr/vr_rig2_files vr/vr_agrigbase
 client local vr/vr_rigstudio_animtest vr/vr_rigstudio_copy vr/vr_rigstudio_rom
 client local vr/vr_rigstudio_typetest vr/vr_rigstudio_ui vr/vr_rigstudio_view vr/vr_ropeshadow
-client local vr/vr_screenstyle vr/vr_seatlook vr/vr_serverbrowser vr/vr_sights vr/vr_skinrelief vr/vr_skyholes
+client local vr/vr_oneusescreen vr/vr_screenstyle vr/vr_seatlook vr/vr_serverbrowser vr/vr_sights vr/vr_skinrelief vr/vr_skyholes
 client local vr/vr_slidesound vr/vr_smoulder vr/vr_sndlayer vr/vr_spacewarp vr/vr_steamaudio
 client local vr/vr_stereo vr/vr_stereo_single vr/vr_temporal vr/vr_texstudio_window
 client local vr/vr_text3d vr/vr_textedit vr/vr_textedit_test vr/vr_throw vr/vr_tonemap vr/vr_toolgun_icons
