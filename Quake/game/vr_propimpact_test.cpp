@@ -19,6 +19,7 @@
 #include "gview/vr_propimpact_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include <glm/common.hpp>
 
 #ifdef QVR_TESTS
 
