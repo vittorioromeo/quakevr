@@ -3324,6 +3324,18 @@ void drawTranslucent()
     gfx::draw(triangles, gfx::sceneViewProjection(), state);
 }
 
+void notePress(int hand)
+{
+    if (hand < 0 || hand > 1)
+    {
+        return;
+    }
+    st().pressLit[hand]  = st().hovered[hand];
+    st().pressGame[hand] = st().placed && (st().mode == Mode::Mounted || st().mode == Mode::Returning) &&
+                           gameGripWins(hands::current(), hand);
+    st().presses[hand]++;
+}
+
 bool button(int hand, Button b, bool pressed)
 {
     if (hand < 0 || hand > 1)
@@ -3336,13 +3348,6 @@ bool button(int hand, Button b, bool pressed)
         st().gripDown[hand] = pressed;
     }
     bool& swallowed = st().swallowed[hand][static_cast<int>(b)];
-    if (pressed)
-    {
-        st().pressLit[hand]  = st().hovered[hand];
-        st().pressGame[hand] = st().placed && (st().mode == Mode::Mounted || st().mode == Mode::Returning) &&
-                               gameGripWins(hands::current(), hand);
-        st().presses[hand]++;
-    }
 
     if (!pressed)
     {

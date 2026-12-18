@@ -105,7 +105,14 @@ check $(awk '/flatgrabthrow: explo$|flatgrabthrow: explo /{a=1} /flatgrabthrow: 
 check $(awk '/flatgrabthrow: explo$|flatgrabthrow: explo /{a=1} /flatgrabthrow: explo_back/{exit} a && /ragdoll hand .* rest: the palm .* cm from the limb.s mesh as held, -?[0-4]\.[0-9] cm rested on it/{n++} END{exit !(n >= 2)}' "$L" && echo 1 || echo 0) "explosive box: both hands drawn on its surface (palms within 5 cm of its mesh)"
 E0=$(awk '/flatgrabthrow: explo$|flatgrabthrow: explo /{a=1} /flatgrabthrow: explo_back/{exit} a && /flatkeys: held main misc_explobox/{print $6; exit}' "$L")
 E1=$(awk '/flatgrabthrow: explo_back/{a=1} /flatgrabthrow: health/{exit} a && /flatkeys: held main misc_explobox/{print $6; exit}' "$L")
-check $(awk -v a="$E0" -v b="$E1" 'BEGIN{exit !(a != "" && b != "" && (a - b) > 30)}' && echo 1 || echo 0) "explosive box: dragged along backing away (y: ${E0:-?} -> ${E1:-?})"
+# (Its origin is its bottom corner and it tips up as it is pulled by its upper half, so that corner goes less far than the
+# box: what is held went along, the held points' way = yours less the most they trail the hands, before and after.)
+M0=$(awk '/flatgrabthrow: explo$|flatgrabthrow: explo /{a=1} /flatgrabthrow: explo_back/{exit} a && /flatkeys: held main misc_explobox/{print $20; exit}' "$L")
+M1=$(awk '/flatgrabthrow: explo_back/{a=1} /flatgrabthrow: health/{exit} a && /flatkeys: held main misc_explobox/{print $20; exit}' "$L")
+# (the most a held point is off its hand, of both hands: "flatgrab: drags off 67 (1.5 u off the hand) main 67 (1.2 u ...")
+gap() { awk -v from="$1" -v to="$2" 'index($0, "flatgrabthrow: " to){exit} index($0, "flatgrabthrow: " from){a=1} a && /flatgrab: drags off [0-9]+ \(.* main [0-9]+ \(/{gsub(/\(/, ""); g=$5 > $12 ? $5 : $12; print g; exit}' "$L"; }
+G0=$(gap explo explo_back); G1=$(gap explo_back health)
+check $(awk -v a="$M0" -v b="$M1" -v g="$G0" -v h="$G1" 'BEGIN{exit !(a != "" && b != "" && g != "" && h != "" && (a - b) - g - h > 30)}' && echo 1 || echo 0) "explosive box: dragged along backing away (you ${M0:-?} -> ${M1:-?}, the held points off the hands by ${G0:-?}, then ${G1:-?}; its corner ${E0:-?} -> ${E1:-?})"
 check $(awk '/flatgrabthrow: explo_back/{a=1} /flatgrabthrow: health/{exit} a && /flat grab: let go of dragged misc_explobox/{f=1} END{exit !f}' "$L" && echo 1 || echo 0) "explosive box: H again lets go of it"
 check $(awk '/flatgrabthrow: health/{a=1} /flatgrabthrow: rock/{exit} a && /flat grab: took item_health with main hand/{f=1} END{exit !f}' "$L" && echo 1 || echo 0) "health box: in the hand as a force grab's catch"
 check $(awk '/flatgrabthrow: health/{a=1} /flatgrabthrow: rock/{exit} a && /flatgrab: mode toggle, held off 0 main 1 \(holdPose 0\)/{f=1} END{exit !f}' "$L" && echo 1 || echo 0) "health box: no hold-out pose (held in the hand)"

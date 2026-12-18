@@ -1484,7 +1484,10 @@ int ragdollStaggered(edict_t* ent, const glm::vec3& mins, const glm::vec3& maxs)
     ragactive::State& a = r.active;
     // A loaded game's: its ragdoll made again, its stagger never begun on it (the QC begins it again).
     // (A grab-only kind's was a limb grab's: the QC asks this only of one that staggers, and nothing else begins its.)
-    if (!a.on && !a.stagger.on && a.stagger.outcome == ragactive::Outcome::Going && a.stagger.decided < 0.0)
+    // Its drive may be on already, limp, for another reason than a stagger (an armed one's aim, begun in its first
+    // frame, before the QC's think): an enforcer saved as it was held fell over as the game was loaded (testfails2).
+    if ((!a.on || a.mode == ragactive::Mode::Limp) && !a.stagger.on && a.stagger.outcome == ragactive::Outcome::Going &&
+        a.stagger.decided < 0.0)
     {
         const ActiveClass* ac = limbClassOf(ent);
         r.limbAlive           = r.limbAlive || (ac && ac->grabOnly);

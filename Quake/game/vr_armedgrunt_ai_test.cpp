@@ -504,6 +504,9 @@ void VR_AGAIT_Setup (float c)
 		}
 		// skill = sk;
 	}
+	// No elites (vr_elite_spawn, on since 2026-12-05): at Hard and Nightmare one spawned in seven is one, its reaction a
+	// quarter: the skill's own times are what is measured.
+	bi::cvar_set (game::Str::engine ("vr_elite_spawn"), qstr::n0);
 	G->skill = sk;
 	// cvar_set("skill", ftos(sk)); // (StartFrame takes it each frame)
 	bi::cvar_set (qstr::skill, Str (QI (bi::ftos (sk).bits ())));
@@ -541,6 +544,7 @@ void VR_AGAIT_Defaults ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAIT_Defaults);
+	bi::cvar_set (game::Str::engine ("vr_elite_spawn"), qstr::n1);
 	// cvar_set("vr_agrunt_ai_aggression", "1");
 	bi::cvar_set (qstr::vr_agrunt_ai_aggression, qstr::n1);
 	// cvar_set("vr_agrunt_ai_accuracy", "1");
