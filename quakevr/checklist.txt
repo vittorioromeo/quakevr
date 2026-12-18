@@ -96,6 +96,12 @@ Flat-screen: the Recording page no longer lists the headset's window lines {tags
 Flat-screen or VR: Let a grunt with a sword hit you while you hold your own sword close to his swing. One blow should cost you health once, not three times at the same moment as it did since December 13 (the scene starts in god mode: type god in the console to turn it off). {tags:vr,flatscreen,enemies} {test:dirparry}
 Flat-screen or VR: Put a bayonet or a dagger on the shotgun and the super shotgun and thrust each into a grunt. The blade should stay in him with your hand still on the gun, as it did before mid December. {tags:vr,flatscreen,weapons} {test:agrunt_bayonet}
 VR: Grab an armed grunt's shotgun while he holds it and pull. The arm that holds the gun should stretch toward you, not his other arm. {tags:vr,enemies,weapons} {test:agrunt_tug}
+Flat-screen or VR: Dawn of the Machine's hanging light fixtures (mg_tech04_8g, mg_tech04_8f) break when shot: shots used to fly through them and hit the beam behind {tags:mods,weapons} {test:lightbug3,}
+Flat-screen or VR: Dimension of the Machine's lamps that have no solid body (wmet4_21_JM) break when shot, like the same lamp set in a wall {tags:mods,weapons} {test:lightbug6,}
+Flat-screen or VR: On the biggest maps a broken lamp now also goes dark on your screen {tags:mods,weapons} {test:lightbug6}
+VR: An axe, knife or sword thrown point first into a light breaks it, as its blunt side does {tags:vr,weapons} {test:shootlights6_test}
+Flat-screen or VR: No wall button or switch breaks or goes dark when you shoot, hit or blast it {tags:weapons} {test:shootlights6_test}
+Flat-screen: Texture Tweaks shows the texture of a lamp with no solid body under the crosshair, and says so when a model (a torch, an item) is in front of the wall {tags:flatscreen,mods} {test:lightbug6,}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
