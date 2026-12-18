@@ -31,6 +31,8 @@ enum class ResetEvent
                  // dedicated server: there once for each seat, in its scope): cl_entities and cl.time start over
     // (VR_OnClearMemory runs both before Host_ClearMemory frees the old world, so a reset may read its models and
     // edicts; at VR_OnSpawnServerBeforeLoad there is no world, sv and the current cl zeroed. Never run one in between.)
+    ModelSlots, // some models' slots emptied for other models (VR_OnModelSlotsEmptied: after VR_OnClearMemory, or a
+                // game switch): what a system keeps by a model's pointer across maps
     ServerConnection, // just the affected slot at SV_ConnectClient and SV_DropClient
     Test,             // vr_resets test's own registrations alone (made and gone inside the test)
     Count,
