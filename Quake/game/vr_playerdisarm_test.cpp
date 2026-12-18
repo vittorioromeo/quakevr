@@ -12,8 +12,14 @@
 #include "gview/vr_playerdisarm_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/cvars/vr_cvars_agrunt.hpp"
 
 #ifdef QVR_TESTS
+
+namespace
+{
+float keptGruntDisarm = -1.0f; // vr_agrunt_disarm before the melee test (-1: not set by it)
+}
 
 namespace
 {
@@ -138,6 +144,11 @@ void VR_PDT_End ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDT_End);
+	if (keptGruntDisarm >= 0.0f)
+	{
+		bi::cvar_set (Str::engine ("vr_agrunt_disarm"), Str (QI (bi::ftos (keptGruntDisarm).bits ())));
+		keptGruntDisarm = -1.0f;
+	}
 	// cvar_set("vr_player_disarm", ftos(vr_pdt_pve)); // (PvE as it was: off by default)
 	bi::cvar_set (qstr::vr_player_disarm, Str (QI (bi::ftos (G->vr_pdt_pve).bits ())));
 	// cvar_set("vr_player_disarm_chance", ftos(vr_pdt_chance));
@@ -1195,6 +1206,9 @@ void VR_PlayerDisarmTest_Frame ()
 		{
 			// cvar_set("vr_agrunt_vol_blow", "40");
 			bi::cvar_set (qstr::vr_agrunt_vol_blow, qstr::n40);
+			// The gun a blow knocks out of your hand can fly into the grunt and take its axe: no blows left to count.
+			keptGruntDisarm = qvr::vr_agrunt_disarm.value;
+			bi::cvar_set (Str::engine ("vr_agrunt_disarm"), Str::engine ("0"));
 		}
 		// if(vr_pdt_wait > 0)
 	}

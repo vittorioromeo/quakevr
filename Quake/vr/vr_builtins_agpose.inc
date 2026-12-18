@@ -146,7 +146,7 @@ constexpr int   agc_VR_ATTR_ELITE               = 2; // (QC vr_attrs.qc's VR_ATT
 // clang-format off
 #define AGP_FIELDS(X) \
     X(vr_ag_kind) X(vr_ag_act) X(vr_ag_act_tick) X(vr_ag_act_hit) X(vr_ag_act_at) X(vr_ag_act_cast) X(vr_ag_act_kind) \
-    X(vr_ag_act_speed) X(vr_ag_act_hand) X(vr_ag_act_var) X(vr_ag_act_hitl) X(vr_ag_prop) X(vr_ag_prop2) \
+    X(vr_ag_act_speed) X(vr_ag_act_hand) X(vr_ag_act_var) X(vr_ag_act_hitl) X(vr_ag_prop) X(vr_ag_prop2) X(vr_drp_t0) \
     X(vr_ag_took_at) X(vr_ag_took_grab) X(vr_ag_took_org) X(vr_ag_took_fw) X(vr_ag_took_up) X(vr_agk_held) \
     X(vr_agk_live) X(vr_ag_aimw) X(vr_ag_aimdir) X(vr_ag_aim) X(vr_agp_twist) X(vr_ag_kick_at) X(vr_agp_rl_at) \
     X(vr_ag_readyw) X(vr_agp_rdy) X(vr_agp_runw) X(vr_agk_tugt) X(vr_agk_tugw) X(vr_ag_tug_pl) X(vr_ag_strikes_l) \
@@ -2791,10 +2791,19 @@ constexpr float agSwingReach    = 30.f; // a point this far along the weapon: it
     // between ticks even when the interval does not.
     const auto evaluate = [&](float at, agpose::SwingPose& result)
     {
-        AF(g, vr_ag_act_at)         = agTime() - at;
-        AF(g, vr_ag_act_hit)        = 2.f; // (no blow, no cut)
-        AF(g, vr_ag_act_hitl)       = 1.f;
-        AF(g, vr_agk_live)          = 0.f; // (the Rig Studio's live report: the real pose's alone)
+        AF(g, vr_ag_act_at)   = agTime() - at;
+        AF(g, vr_ag_act_hit)  = 2.f; // (no blow, no cut)
+        AF(g, vr_ag_act_hitl) = 1.f;
+        AF(g, vr_agk_live)    = 0.f; // (the Rig Studio's live report: the real pose's alone)
+        // A held blow (VR_DRP_Frame) is the real pose's alone too, as if this frame's were done: you are not put back
+        // after, so it landed, or was parried, in each trial and then once more.
+        for (int i = 1; i < 3; i++)
+        {
+            if (ents[i])
+            {
+                AF(ents[i], vr_drp_t0) = agTime();
+            }
+        }
         const AgGripFrame savedGrip = agGripFrame;
         r.dry                       = true;
         r.dryAt                     = at;

@@ -159,7 +159,7 @@ zo = flatzoom(after(fl, "zoomout"))
 zi = flatzoom(after(fl, "zoomin"))
 check(bool(zo) and abs(zo[-1][0] - 0.857) < 0.002, f"flat: - steps 0.9 to {zo[-1][0] if zo else None}")
 check(bool(zi) and abs(zi[-1][0] - 0.945) < 0.002, f"flat: + + steps on to {zi[-1][0] if zi else None}")
-cfg = os.path.join(ROOT, "quakevr", "flatzoom_test.cfg")
+cfg = os.path.join(qvrtest.game_dir(agent), "quakevr", "flatzoom_test.cfg")  # (this run's lane's own folder)
 saved = ""
 if os.path.exists(cfg):
     saved = next((l.strip() for l in open(cfg, encoding="latin-1") if l.startswith("vr_menu_flat_scale")), "")
@@ -219,9 +219,10 @@ for i, what in enumerate(("Quit's message", "a confirmation (M_Confirm)")):
               f"flat: {what} centred on the panel at its scale: box {bx} {by} ({bu} px/unit), panel {ax} {ay} ({au})")
     else:
         check(False, f"flat: {what}: dialog box printed")
-# (Quake/menu.h's m_state_e: m_quit 18, m_confirm 25 since the IPX / TCP/IP page went, 2026-11, and Mods, optfix)
-M_QUIT, M_CONFIRM = 18, 25
-check(len(menus) >= 2 and menus[0].startswith(f"menu_vr pos: menu {M_QUIT} ") and menus[1].startswith("menu_vr pos: menu 1 "),
+# (Quake/menu.h's m_state_e: m_confirm 25 since the IPX / TCP/IP page went, 2026-11, and Mods, optfix. Flat Quit asks
+# through M_Confirm too, no longer m_quit (18), since 67a2f34bbd, 2026-12-15: one confirmation for desktop and headset)
+M_CONFIRM = 25
+check(len(menus) >= 2 and menus[0].startswith(f"menu_vr pos: menu {M_CONFIRM} ") and menus[1].startswith("menu_vr pos: menu 1 "),
       f"flat: Escape on Quit's message back to the main menu: {[m[13:30] for m in menus[:2]]}")
 vd = after(vl, "vrdialogs")
 check(any(l.startswith(f"menu_vr pos: menu {M_CONFIRM} ") for l in vd) and any("dialog area: the headset's canvas" in l for l in vd),

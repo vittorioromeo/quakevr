@@ -1129,7 +1129,7 @@ float tugRagdoll(edict_t* ent, edict_t* player, int hand, int what, const glm::v
             return 0.f;
         }
         float     dd    = 0.f;
-        const int dpart = nearestPart(*r, grip, dd);
+        const int dpart = nearestPart(*r, grip, dd, true); // (not the rig's own loose weapon)
         if (dpart < 0)
         {
             return 0.f;
@@ -1319,7 +1319,7 @@ float tugRagdoll(edict_t* ent, edict_t* player, int hand, int what, const glm::v
         return 0.f;
     }
     float     distance = 0.f;
-    const int part     = nearestPart(*r, grip, distance);
+    const int part     = nearestPart(*r, grip, distance, true); // (not the rig's own loose weapon)
     if (part < 0)
     {
         return 0.f;
@@ -3133,8 +3133,25 @@ glm::vec3 ragdollPartMiddle(int num, int bone)
     {
         return glm::vec3{0.f};
     }
-    const b3BodyId body = r->body[static_cast<za::SizeT>(bone)];
-    return world->toU(b3Body_GetWorldPoint(body, b3Body_GetLocalCenter(body)));
+    // Its own shapes' mass centre: the body's is its gun's and blade's too (vr_box3d_gunbody.cpp: a hand's, down the
+    // barrel by the other hand, which a tug at the weapon then took).
+    const b3BodyId                      body = r->body[static_cast<za::SizeT>(bone)];
+    za::Array<b3ShapeId, maxBodyShapes> shapes{};
+    const int                           n    = b3Body_GetShapes(body, shapes.data(), static_cast<int>(shapes.size()));
+    float                               mass = 0.f;
+    glm::vec3                           sum{0.f};
+    for (int k = 0; k < n; k++)
+    {
+        const b3ShapeId shape = shapes[static_cast<za::SizeT>(k)];
+        if (isRagdollBlade(*r, shape) || (b3Shape_GetFilter(shape).categoryBits & catGun) != 0)
+        {
+            continue;
+        }
+        const b3MassData m = b3Shape_ComputeMassData(shape);
+        mass += m.mass;
+        sum += glmv(m.center) * m.mass;
+    }
+    return world->toU(b3Body_GetWorldPoint(body, mass > 0.f ? b3v(sum / mass) : b3Body_GetLocalCenter(body)));
 }
 
 // ---- Limb gore (archive/ROUND21.md, "Limb gore"; QC vr_limbs.qc) ----
