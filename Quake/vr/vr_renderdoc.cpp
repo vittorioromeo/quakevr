@@ -6,8 +6,9 @@
 //
 // The frame RenderDoc captures ends at the present of the window it hooked: the desktop window's, which the mirror
 // presents once a frame (GL_EndRendering), after both eyes were rendered (VR_RenderView): one capture holds both eyes.
-// Presents the mirror skips (the unfocused window's, vr_window_unfocused_rate 0, the unpaced test frames) end no frame:
-// the capture waits for the next one. vr_renderdoc_status counts the presents against the game's frames.
+// Presents the mirror skips (the unfocused window's, vr_window_unfocused_rate 2 or a driver's cap, the unpaced test
+// frames) end no frame: the capture waits for the next one. vr_renderdoc_status counts the presents against the game's
+// frames.
 
 #include "vr_renderdoc.hpp"
 #include "keys_seat.h"

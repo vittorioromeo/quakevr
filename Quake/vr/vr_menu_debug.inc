@@ -1066,6 +1066,7 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_debug_runtime_menu),
         row(opt::vr_debug_window_unfocused),
         row(opt::vr_debug_mirror_vsync),
+        row(opt::vr_debug_mirror_bgcap),
         row(opt::vr_debug_window_hidden),
         command("Minimize the Window", "vr_debug_window minimize")
             .help("vr_debug_window minimize: the desktop window really minimized (the taskbar brings it back; "

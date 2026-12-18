@@ -25,6 +25,7 @@
 #include "vr_tracy.h"
 #include "vr_xr_runtime.hpp"
 #include "vr_xr_stall.hpp"
+#include "vr_mirrorcap.hpp"
 #include "vr_backend_openxr_internal.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
@@ -542,6 +543,7 @@ void OpenXrBackend::endFrame(bool rendered)
     }
     const double t0 = Sys_DoubleTime();
     xrstall::debugStall(); // (vr_debug_frame_stall_ms: as if the runtime held the frame)
+    mirrorcap::debugEndWait();
     XrResult ended = XR_SUCCESS;
     QVR_TRACY_CALL("xrEndFrame", ended = xrEndFrame(session, &endInfo));
     if (!checkFrameCall(ended, "xrEndFrame"))
@@ -562,6 +564,7 @@ void OpenXrBackend::endFrame(bool rendered)
         tracedFrame++;
     }
     const double endMs = timeCall(CallEnd, t0);
+    mirrorcap::frameEnded(endMs, Sys_DoubleTime()); // (the driver's cap on a background window's presents can wait in here)
     timing.frames++;
     // Held frames (the runtime holding them, as at the 2026-10-17 drop): said once as they start and end.
     xrstall::frame(frameWaitMs, endMs, static_cast<double>(frameState.predictedDisplayPeriod) * 1e-6, stateName(sessionState));

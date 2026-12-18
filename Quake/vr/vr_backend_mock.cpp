@@ -14,6 +14,9 @@
 #include "vr_backend_place.hpp"
 #include "vr_tracy.h"
 #include "vr_xr_stall.hpp"
+#include "vr_mirrorcap.hpp"
+#include "vr_api_host.h"
+#include "Zancle/Math/Ceil.hpp"
 #include "vr_touch.hpp"
 #include "vr_body.hpp"
 #include "vr_bodytrack.hpp"
@@ -1996,7 +1999,15 @@ public:
         if (vr_mock_refresh.value > 0.f)
         {
             // vr_mock_refresh: a runtime's predicted display period (dynres's budget: the GPU benchmark at 120 Hz)
-            profile::noteDisplayPeriod(1000.0 / za::clamp(static_cast<double>(vr_mock_refresh.value), 30.0, 240.0));
+            const double period = 1.0 / za::clamp(static_cast<double>(vr_mock_refresh.value), 30.0, 240.0);
+            profile::noteDisplayPeriod(1000.0 * period);
+            if (vr_mock_pace.value != 0.f && !VR_Unpaced())
+            {
+                // As xrWaitFrame: the next of the display's refreshes; a frame late for it waits for the one after.
+                const double late = Sys_DoubleTime() - displayAt;
+                displayAt += late > 100.0 * period ? late : za::max(1.0, za::ceil(late / period)) * period;
+                mirrorcap::waitUntil(displayAt);
+            }
         }
         if (seenResets != mockResetCount)
         {
@@ -2277,7 +2288,10 @@ public:
         // vr_debug_frame_stall_ms: the held frames' test (vr_xr_stall.cpp), the end timed as OpenXR's xrEndFrame
         const double t0 = Sys_DoubleTime();
         xrstall::debugStall();
-        xrstall::frame(0.0, (Sys_DoubleTime() - t0) * 1000.0, 0.0, "MOCK");
+        mirrorcap::debugEndWait();
+        const double endMs = (Sys_DoubleTime() - t0) * 1000.0;
+        mirrorcap::frameEnded(endMs, Sys_DoubleTime());
+        xrstall::frame(0.0, endMs, 0.0, "MOCK");
         if (!rendered && lastHead.valid)
         {
             if (!panelShown && realtime - panelLastShown > 1.0)
@@ -2303,6 +2317,7 @@ public:
 
 private:
     bool   frameBegun{false};
+    double displayAt{0.0}; // vr_mock_pace: the refresh the last frame began at
     Pose   lastHead;
     Pose   panelPlaced;
     bool   panelShown{false};

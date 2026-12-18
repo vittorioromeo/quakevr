@@ -749,11 +749,13 @@ QVR_CVAR(vr_debug_window_hidden, "0", CVAR_NONE)
 // Debug: each VR frame's end waits this many ms inside the timed end call (OpenXR's xrEndFrame, the mock's), as a runtime
 // holding the frames would (vr_xr_stall.cpp's held-frames lines: the test of them); 0 never.
 QVR_CVAR(vr_debug_frame_stall_ms, "0", CVAR_NONE)
-// The desktop window's frame rate while another program's window has the focus: 0 reduced (in VR 4 presents a second,
-// vr_main.cpp mirrorUnfocusedHz; on a flat screen 16 ms of sleep a frame, main_sdl.c), 1 as when focused (vr_mirror_hz;
-// host_maxfps), for streaming or recording it. Reduced, as the GPU driver may cap an unfocused window's presents
-// (NVIDIA's Background Application Max Frame Rate), and the wait for it held the headset's frames to that rate (10 fps,
-// then Virtual Desktop stopped the session).
+// The desktop window's frame rate while another program's window has the focus. 0 automatic: in VR as when focused
+// (vr_mirror_hz), unless the GPU driver caps a background window's presents (NVIDIA's Background Application Max Frame
+// Rate), whose wait held the headset's frames to that rate (10 fps, then Virtual Desktop stopped the session): found in
+// a few frames, the presents then a little rarer than the cap (vr_mirrorcap.cpp); on a flat screen 16 ms of sleep a
+// frame (CL_IdleWindow). 1 as when focused, whatever the driver does (vr_mirror_hz; host_maxfps). 2 always reduced: in
+// VR 4 presents a second (vr_main.cpp mirrorUnfocusedHz), on a flat screen as 0. (0 was always reduced until 2026-12-18:
+// the value kept for the new default, so a config that has it gets the automatic rule.)
 QVR_CVAR(vr_window_unfocused_rate, "0", CVAR_ARCHIVE)
 // While VR runs and the desktop window has the focus: -1 the mirror presented at most once each refresh of the window's
 // display (a monitor slower than the headset: every 2nd headset frame or so), 0 every frame, more than 0 at most this
@@ -766,6 +768,10 @@ QVR_CVAR(vr_mirror_hz, "-1", CVAR_ARCHIVE)
 // counts that monitor's refresh; 0 off. For testing vr_mirror_hz on any monitor (a real-time test run).
 // (The interval itself can't act it out: a driver forcing vsync keeps 1 whatever the game sets, 0 to 4.)
 QVR_CVAR(vr_debug_mirror_vsync, "0", CVAR_NONE)
+// Debug: N (Hz) while VR runs and the desktop window is unfocused its presents wait as under a GPU driver's cap on
+// background windows (the next one let through 1/N s after the last), the test of vr_mirrorcap.cpp; -N the wait in the
+// next frame's end call instead (the driver working on its own thread); 0 off.
+QVR_CVAR(vr_debug_mirror_bgcap, "0", CVAR_NONE)
 // The eye images' size, times the runtime's recommended (each side; SteamVR's includes its own resolution setting, 150%
 // of the panel's area on Auto), at the next VR start: smaller images cost less to render, copy (SteamVR's OpenGL path
 // copies each into its own textures) and keep in video memory. 0.5 .. 1.
@@ -978,6 +984,9 @@ QVR_CVAR(vr_mock_eye_height, "0", CVAR_NONE)
 // Mock backend: the display's refresh it reports, Hz (a runtime's predicted display period: dynamic resolution's budget,
 // the FPS gadget's; 0: none, as before: dynres then assumes 90 Hz).
 QVR_CVAR(vr_mock_refresh, "0", CVAR_NONE)
+// Mock backend: 1 its frames come at vr_mock_refresh, as xrWaitFrame paces a headset's (a late frame waits for the next
+// refresh); 0 as fast as they can. For real-time tests of the pacing (run.sh -RealTime).
+QVR_CVAR(vr_mock_pace, "0", CVAR_NONE)
 // Mock backend: a shaky head (recording tests): small quick turns of this many degrees (pitch, yaw and roll, sums of
 // sines at 5 to 13 Hz) over a slow turn of vr_mock_shake_turn degrees a second (from when it starts), both from the head's vr_mock_look.
 QVR_CVAR(vr_mock_shake, "0", CVAR_NONE)

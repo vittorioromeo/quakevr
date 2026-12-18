@@ -37,7 +37,7 @@ class Backend;
 [[nodiscard]] bool windowUnfocused();
 
 // The desktop window's presents since the last take (VR_SkipSwap, VR_MirrorPresented): those made and how long the
-// swap took, those left out (vr_mock_fast's, the unfocused mirror's, vr_window_unfocused_rate 0, the focused one's
+// swap took, those left out (vr_mock_fast's, the unfocused mirror's, vr_window_unfocused_rate, the focused one's
 // vr_mirror_hz), and the present rate's cap the last frame had (0: none). For the OpenXR timing line.
 struct MirrorPresents
 {

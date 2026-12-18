@@ -84,7 +84,7 @@
 - Adjust sideways movement, roll and forward weapon bob in first and third person. The third-person camera handles walls and ladders more smoothly. The visor loses its glare streaks and sliding no longer plays footsteps.
 - **Reload interruption.** A shot that cancels a procedural reload waits for the weapon to come back on target. Fixed a crash when changing maps during a reload. An idle drill backs away from the wall.
 - Moving objects cast map-light shadows onto models. The flamethrower and poison sprayer tanks use the same models when worn, picked up or lying on the ground.
-- **Window Frame Rate When Not Focused** lets you keep the full rate for streaming and recording. Reduced remains the default. This also applies to the desktop window during VR play.
+- In VR, the desktop window now keeps its full frame rate when another program takes the focus, so recordings and streams stay smooth. If the graphics driver limits background windows, only the window slows down, never the headset. **Window Frame Rate When Not Focused** also offers Same as When Focused and Always Reduced.
 
 ## Multiplayer, bots and splitscreen
 

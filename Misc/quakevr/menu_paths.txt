@@ -7127,6 +7127,7 @@ vr_xr_log_timing|2|Debug - Profiling and Memory|OpenXR Timing Log|Advanced Setti
 vr_debug_runtime_menu|2|Debug - Profiling and Memory|Act as if the Runtime's Menu Were Open|Advanced Settings > Debug > Profiling and Memory > Act as if the Runtime's Menu Were Open
 vr_debug_window_unfocused|2|Debug - Profiling and Memory|Act as if the Window Lost Focus|Advanced Settings > Debug > Profiling and Memory > Act as if the Window Lost Focus
 vr_debug_mirror_vsync|2|Debug - Profiling and Memory|Act as if the Driver Forced V-Sync|Advanced Settings > Debug > Profiling and Memory > Act as if the Driver Forced V-Sync
+vr_debug_mirror_bgcap|2|Debug - Profiling and Memory|Act as if the Driver Limits Background Windows|Advanced Settings > Debug > Profiling and Memory > Act as if the Driver Limits Background Windows
 vr_debug_window_hidden|2|Debug - Profiling and Memory|Act as if the Window Were Minimized|Advanced Settings > Debug > Profiling and Memory > Act as if the Window Were Minimized
 |2|Debug - Profiling and Memory|Minimize the Window|Advanced Settings > Debug > Profiling and Memory > Minimize the Window
 vr_debug_frame_stall_ms|2|Debug - Profiling and Memory|Simulate Held Frames|Advanced Settings > Debug > Profiling and Memory > Simulate Held Frames

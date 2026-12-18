@@ -18,6 +18,8 @@
         row(opt::vr_recording_clean),
         row(opt::vr_mirror_hz),
         row(opt::vr_window_unfocused_rate).bothModes(),
+        info(qvr::mirrorcap::statusLine),
+        info(qvr::mirrorcap::adviceLine),
         header("OBS"),
         row(opt::vr_obs),
         row(opt::vr_obs_spectator_tip),

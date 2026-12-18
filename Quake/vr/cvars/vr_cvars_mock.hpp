@@ -28,6 +28,7 @@ extern cvar_t vr_mock_hidden_area;
 extern cvar_t vr_mock_eye_size;
 extern cvar_t vr_mock_eye_height;
 extern cvar_t vr_mock_refresh;
+extern cvar_t vr_mock_pace;
 extern cvar_t vr_mock_shake;
 extern cvar_t vr_mock_shake_turn;
 extern cvar_t vr_mock_gaze;
