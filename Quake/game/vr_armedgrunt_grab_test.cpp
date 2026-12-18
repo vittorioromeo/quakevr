@@ -30,6 +30,26 @@ constexpr int classname = 28;
 namespace qb
 {
 } // namespace qb
+// The grab table's try (VR_AGGT_Run). A press is a player's when the feet stood still while the hand followed the weapon
+// (the step in is a setorigin: the hand jumped with it, read 3 to 8 m/s on a gun at rest, and its jolts were blows that
+// knocked the weapon loose) and the foe is still in the state asked for (a runner begins a swing as you meet it: that is
+// the striking rows' case; the point is tried again on a new foe, kMostAgain times).
+constexpr int kMostAgain = 5;
+constexpr int kMostFrames = 180; // following one foe, the steps in and the waits after them
+constexpr float kSettled = 8.0f; // of the follow's 12 frames: a step in leaves the last 4 to go with the feet still
+constexpr int kLeastRan = 20; // presses on running blades in a whole table, none of their rows empty
+constexpr int kBlades[] = {0, 1, 2, 3, 7}; // the cases that run at you (VR_AGGT_Wid; a gunner stands and shoots)
+struct GrabTry
+{
+	int point; // which try `again` counts for
+	int again; // how often the foe swung first at this one
+	int swung; // ... and in the whole table
+	int frames; // followed so far
+	int ran[8]; // the presses on a running foe, a case
+	char msg[160];
+	char ranMsg[200];
+};
+GrabTry tr;
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -975,6 +995,39 @@ void VR_AGGT_Run ()
 	{
 		// cvar_set("vr_timescale", ftos(vr_aggt_keepscale));
 		bi::cvar_set (qstr::vr_timescale, Str (QI (bi::ftos (G->vr_aggt_keepscale).bits ())));
+		snprintf (tr.msg,
+		          sizeof tr.msg,
+		          "grabtable: %d presses held back, the foe had begun a swing (tried again, not counted)",
+		          tr.swung);
+		qc::VR_AGT_Print (Str (PR_SetEngineString (tr.msg)));
+		if (qbi::cvar_hget (G->cvarh_scratch1) <= 0.0f && qbi::cvar_hget (G->cvarh_scratch2) <= 0.0f)
+		{
+			int ran = 0;
+			bool every = true;
+			for (const int c : kBlades)
+			{
+				ran += tr.ran[c];
+				every = every && tr.ran[c] > 0;
+			}
+			snprintf (tr.ranMsg,
+			          sizeof tr.ranMsg,
+			          "grabtable: %d presses on running blades (%d or more, no kind without: axe %d, sword %d, crowbar %d, "
+			          "chainsaw %d, dual axe %d):",
+			          ran,
+			          kLeastRan,
+			          tr.ran[0],
+			          tr.ran[1],
+			          tr.ran[2],
+			          tr.ran[3],
+			          tr.ran[7]);
+			qc::VR_AGT_Check (Str (PR_SetEngineString (tr.ranMsg)), float (every && ran >= kLeastRan));
+		}
+		for (int& n : tr.ran)
+		{
+			n = 0;
+		}
+		tr.swung = tr.again = 0;
+		tr.point = -1;
 		// cvar_set("vr_mock_hand_to_absolute", "0");
 		bi::cvar_set (qstr::vr_mock_hand_to_absolute, qstr::n0);
 		// for(i = 0; i < 2; i++)
@@ -1142,6 +1195,7 @@ void VR_AGGT_Run ()
 		qc::VR_AGGT_StepIn (Ent (p), Ent (g_), Ent (w));
 		// vr_aggt_track = 0;
 		G->vr_aggt_track = 0.0f;
+		tr.frames = 0;
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 		// else if(vr_agt_step == 2)
@@ -1185,7 +1239,13 @@ void VR_AGGT_Run ()
 			return;
 		}
 		// VR_AGGT_StepIn(p, g, w); // (it moved off: you follow)
+		const glm::vec3 stood = E (p)->origin;
 		qc::VR_AGGT_StepIn (Ent (p), Ent (g_), Ent (w));
+		tr.frames++;
+		if (E (p)->origin != stood && G->vr_aggt_track > kSettled && tr.frames < kMostFrames)
+		{
+			G->vr_aggt_track = kSettled; // (the hand settles on it from where you stand now)
+		}
 	}
 	// float f = 0.05 + vr_aggt_pt * 0.1;
 	f = 0.0500000007f + (G->vr_aggt_pt * 0.100000001f);
@@ -1267,6 +1327,23 @@ void VR_AGGT_Run ()
 			}
 			G->vr_agt_step = ternary_77521;
 			// return;
+			return;
+		}
+		if (G->vr_aggt_state < 3.0f && qc::VR_AG_Striking (Ent (g_)) != 0.0f)
+		{
+			const int point = int (
+			    ((G->vr_aggt_bt * 100.0f + G->vr_aggt_case) * 10.0f + G->vr_aggt_state) * 100.0f + G->vr_aggt_pt);
+			tr.again = point == tr.point ? tr.again + 1 : 1;
+			tr.point = point;
+			tr.swung++;
+			bi::localcmd (qstr::grabmain_nl);
+			if (tr.again <= kMostAgain)
+			{
+				G->vr_agt_step = 0.0f; // (the same point, a new foe)
+				return;
+			}
+			G->vr_aggt_nost = G->vr_aggt_nost + 1.0f;
+			G->vr_agt_step = qc::VR_AGGT_Next () != 0.0f ? 0.0f : 9.0f;
 			return;
 		}
 		// vr_aggt_gap = cvar_hget(cvarh_vr_agrunt_grab_gap);
@@ -1358,6 +1435,10 @@ void VR_AGGT_Run ()
 	{
 		// return;
 		return;
+	}
+	if (G->vr_aggt_state == 1.0f)
+	{
+		tr.ran[int (G->vr_aggt_case) & 7]++;
 	}
 	// if(tug) { vr_aggt_tug = vr_aggt_tug + 1; }
 	if (tug != 0.0f)
