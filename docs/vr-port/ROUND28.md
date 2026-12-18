@@ -14251,3 +14251,38 @@ game plays differently.
   vr_snd_test 41/0, vr_model_light_grid_test 13/0, vr_prop_impact_test 23/0, 12/3, 4/0. Failing as NEXT_FAILS says:
   modladder 9/1 (AD's ladder), blend_autoexport 5/1 (the export's bytes), vr_fontstyle_live_test 0/1. tunables_test
   cannot run in a lane (it looks for the tree's tunables.cfg: 10 false failures there).
+
+## testfails: the tests failing on origin/next, sorted (branch agent/testfails, 2026-12-18)
+
+Each test of the list run once on 21cb3d2a80, its failing lines read, then the commit behind it looked for. Half the
+list is settled; what is left, with what is known, is in the kit's NEXT_FAILS.md.
+
+**The game was broken, fixed.**
+- **A bayonet or a dagger on a gun did not stick in what it was thrust into** (VR and flat, every gun that takes one).
+  `attach::fromMuzzle`, the server's measure of where the blade is, moved to `vr_grip_geometry.cpp` in 834d78bf38
+  (12-16) and put a point in the model's own units through `modelspace::baseMatrix`, which takes the file's raw vertices:
+  its scale was applied twice and the blade shrank to 1.6 units, 22 units from the drawn one. The blow found the blade
+  "44 cm off its model" and did not stick. Now `view::lyingModelPoint`, which undoes the file's scale. attach_test
+  41/11 before; its VR, flat, dagger, every-gun, hand-trip and embedsettle parts all pass after.
+- **A tug at an enemy's weapon held its other arm** (or its gun). The tug takes the limb nearest the middle of the hand
+  that holds the weapon; `ragdollPartMiddle` gave the body's mass centre, and the hand's body carries its gun's box with
+  its weight (vr_box3d_gunbody.cpp), so the middle lay 11 units down the barrel, by the support hand. Now the limb's own
+  shapes' centre, without the gun's and the blade's; and the rig's loose weapon is never what a tug holds (as a body
+  grab, b528610a11). agrunt 21 7/0 (6/1 to 3/4), 31 and 32 6/0 (5/1), 39 5/0, 74 and 91 1/0.
+- **A dedicated server had no `vr_serverrules`**: the command was registered only where the client starts. It has its
+  own now (`registerServerCommands`; without the "unset" count: the rule pages it checks are the menus'). mp_rules 16/0.
+
+**The test was out of date, updated** (the change named beside each expectation).
+- menu_flat_panel: Quit asks in one confirmation (67a2f34bbd). Its config is now looked for in the lane's own folder.
+- flatitems: the super shotgun left lying is not taken by walking over it (dc5f81255b, floating weapons need a hand).
+- flatgrabthrow: Heavy Drag Slowdown 0.55 (188261adf0) pinned to 0 for the old distances, and a new run with it on;
+  the shoved grunt grabbed from 30 units nearer (435c0dc186: the shove lands 0.08 s sooner and 1.1 times harder; he was
+  62 units away, the reach 41).
+- attachmenu_test: every gun's own dagger offset is 0 in his defaults of ddfec80d6e (the rocket launcher's x aside).
+- build_boundary: the 12 new dependencies are vr_shootlights_test.cpp's (a test that looks at both sides), listed.
+
+**Only the worker's base**: dwell_lance, flatthrust and flatlance need Dwell's data in `bases/<tree>/qbase`.
+**Passing on next now**: settings_page, vr_classic_roundtrip_test, vr_obsrec_test, vr_fontstyle_live_test, blend_texflow.
+
+**Looked at, not it**: `vr_embed_keepblade` (meleedisarm) is not behind attach, spear or embed_blood: the same results
+with it 1 and 0.
