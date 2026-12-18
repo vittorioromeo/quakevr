@@ -11,6 +11,8 @@
 #include "game_fields.h"
 #include "game_ent.h"
 
+#include <stdio.h>
+
 #ifdef QVR_TESTS
 
 namespace
@@ -30,6 +32,30 @@ constexpr int classname = 28;
 namespace qb
 {
 } // namespace qb
+// The grab table's try (VR_AGGT_Run). A press is a player's when the feet stood still while the hand settled on the
+// weapon: the step in is a setorigin, the mock hand jumped with it (3 to 8 m/s read on a gun at rest, "too fast"), and
+// its jolts were blows that knocked the weapon loose. And the hand doesn't ride a swung blade (glued to it a frame behind
+// it went 4 to 15 m/s, over the grab's limit): while the weapon goes faster than kHandMost against its holder the hand
+// stays where it is, and closes when the blade comes into it. It closes once it has arrived, never on its way there (a
+// metre in a frame: 22 m/s).
+constexpr float kHandMost = 2.0f; // m/s, in real time: what a careful hand goes along with
+constexpr int kRest = 2; // frames the hand has gone no faster than that against you, at the press
+constexpr int kMostFrames = 180; // following one foe, the steps in and the waits after them
+constexpr float kSettled = 8.0f; // of the follow's 12 frames: a step in leaves the last 4 to go with the feet still
+constexpr int kLeastRan = 20; // presses on running blades in a whole table, none of their rows empty
+constexpr int kBlades[] = {0, 1, 2, 3, 7}; // the cases that run at you (VR_AGGT_Wid; a gunner stands and shoots)
+struct GrabTry
+{
+	int frames; // followed so far
+	glm::vec3 off; // the weapon's point from its holder, the frame before
+	bool held; // the hand stayed where it was, the frame before
+	glm::vec3 hand; // your hand from you, the frame before
+	int rest; // frames it has been slow
+	float act; // the foe's vr_ag_act at the press (a tug ends it: read after one it is always 0)
+	int ran[8]; // the presses on a running foe, a case
+	char ranMsg[200];
+};
+GrabTry tr;
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -975,6 +1001,32 @@ void VR_AGGT_Run ()
 	{
 		// cvar_set("vr_timescale", ftos(vr_aggt_keepscale));
 		bi::cvar_set (qstr::vr_timescale, Str (QI (bi::ftos (G->vr_aggt_keepscale).bits ())));
+		if (qbi::cvar_hget (G->cvarh_scratch1) <= 0.0f && qbi::cvar_hget (G->cvarh_scratch2) <= 0.0f)
+		{
+			int ran = 0;
+			bool every = true;
+			for (const int c : kBlades)
+			{
+				ran += tr.ran[c];
+				every = every && tr.ran[c] > 0;
+			}
+			snprintf (tr.ranMsg,
+			          sizeof tr.ranMsg,
+			          "grabtable: %d presses on running blades (%d or more, no kind without: axe %d, sword %d, crowbar %d, "
+			          "chainsaw %d, dual axe %d):",
+			          ran,
+			          kLeastRan,
+			          tr.ran[0],
+			          tr.ran[1],
+			          tr.ran[2],
+			          tr.ran[3],
+			          tr.ran[7]);
+			qc::VR_AGT_Check (Str (PR_SetEngineString (tr.ranMsg)), float (every && ran >= kLeastRan));
+		}
+		for (int& n : tr.ran)
+		{
+			n = 0;
+		}
 		// cvar_set("vr_mock_hand_to_absolute", "0");
 		bi::cvar_set (qstr::vr_mock_hand_to_absolute, qstr::n0);
 		// for(i = 0; i < 2; i++)
@@ -1142,6 +1194,7 @@ void VR_AGGT_Run ()
 		qc::VR_AGGT_StepIn (Ent (p), Ent (g_), Ent (w));
 		// vr_aggt_track = 0;
 		G->vr_aggt_track = 0.0f;
+		tr.frames = 0;
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 		// else if(vr_agt_step == 2)
@@ -1185,7 +1238,13 @@ void VR_AGGT_Run ()
 			return;
 		}
 		// VR_AGGT_StepIn(p, g, w); // (it moved off: you follow)
+		const glm::vec3 stood = E (p)->origin;
 		qc::VR_AGGT_StepIn (Ent (p), Ent (g_), Ent (w));
+		tr.frames++;
+		if (E (p)->origin != stood && G->vr_aggt_track > kSettled && tr.frames < kMostFrames)
+		{
+			G->vr_aggt_track = kSettled; // (the hand settles on it from where you stand now)
+		}
 	}
 	// float f = 0.05 + vr_aggt_pt * 0.1;
 	f = 0.0500000007f + (G->vr_aggt_pt * 0.100000001f);
@@ -1196,8 +1255,26 @@ void VR_AGGT_Run ()
 		// vr_aggt_lt = time;
 		G->vr_aggt_lt = G->time;
 	}
+	bool swung = false;
+	const glm::vec3 hand = E (p)->handpos - E (p)->origin;
+	const float handScale = G->vr_hand_time_scale > 0.0f ? G->vr_hand_time_scale : 1.0f;
+	const bool flew = qbi::vlen (hand - tr.hand) * handScale > kHandMost * qc::VRMetersToUnits () * G->frametime;
+	tr.rest = flew ? 0 : tr.rest + 1;
+	tr.hand = hand;
+	if (w)
+	{
+		qc::VR_AG_WeaponLine (Ent (w));
+		const glm::vec3 off = G->vr_ag_wa + (G->vr_ag_wb - G->vr_ag_wa) * f - E (g_)->origin;
+		swung = tr.frames > 0 && qbi::vlen (off - tr.off) * handScale > kHandMost * qc::VRMetersToUnits () * G->frametime;
+		tr.off = off;
+	}
+	if (tr.held && !swung && G->vr_agt_step == 2.0f && G->vr_aggt_track > kSettled && tr.frames < kMostFrames)
+	{
+		G->vr_aggt_track = kSettled; // (it goes to the weapon again: settles there)
+	}
+	tr.held = swung;
 	// if(vr_aggt_track >= 3)
-	if (G->vr_aggt_track >= 3.0f)
+	if (G->vr_aggt_track >= 3.0f && !swung)
 	{
 		// localcmd(sprintf("vr_mock_hand_to main agweaponpalm %g 0 %s\n", f, VR_AGGT_Dual(vr_aggt_case) ? "left" : "either"));
 		t0 = qc::VR_AGGT_Dual (G->vr_aggt_case) != 0.0f;
@@ -1238,7 +1315,7 @@ void VR_AGGT_Run ()
 		// VR_AG_WeaponLine(w);
 		qc::VR_AG_WeaponLine (Ent (w));
 		// float near = VR_AG_SegDist(p.handpos, p.handpos, vr_ag_wa, vr_ag_wb) <= 5;
-		near_ = qc::VR_AG_SegDist (E (p)->handpos, E (p)->handpos, G->vr_ag_wa, G->vr_ag_wb) <= 5.0f;
+		near_ = qc::VR_AG_SegDist (E (p)->handpos, E (p)->handpos, G->vr_ag_wa, G->vr_ag_wb) <= 5.0f && tr.rest >= kRest;
 		// if(vr_aggt_track < VR_AGGT_TRACK || (!near && vr_aggt_track < VR_AGGT_TRACK_MOST))
 		t0 = G->vr_aggt_track < G->IID_EMPATHY_SHIELDS_;
 		if (!QI (t0))
@@ -1269,6 +1346,7 @@ void VR_AGGT_Run ()
 			// return;
 			return;
 		}
+		tr.act = E (g_)->vr_ag_act;
 		// vr_aggt_gap = cvar_hget(cvarh_vr_agrunt_grab_gap);
 		G->vr_aggt_gap = qbi::cvar_hget (G->cvarh_vr_agrunt_grab_gap);
 		// VR_AG_WeaponLine(w);
@@ -1358,6 +1436,10 @@ void VR_AGGT_Run ()
 	{
 		// return;
 		return;
+	}
+	if (G->vr_aggt_state == 1.0f)
+	{
+		tr.ran[int (G->vr_aggt_case) & 7]++;
 	}
 	// if(tug) { vr_aggt_tug = vr_aggt_tug + 1; }
 	if (tug != 0.0f)
@@ -1460,7 +1542,7 @@ void VR_AGGT_Run ()
 		                 G->vr_aggt_line,
 		                 G->vr_aggt_line1,
 		                 G->vr_aggt_reach,
-		                 E (g_)->vr_ag_act,
+		                 tr.act,
 		                 G->vr_aggt_dt,
 		                 F (OFS_RETURN))
 		        .id ();

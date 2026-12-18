@@ -386,6 +386,7 @@ Quake/game/vr_armedgrunt_altammo_test.cpp|aa TestFixture Only the server armedgr
 Quake/game/vr_armedgrunt_dazzle_test.cpp|dzUp TestFixture Only the server armedgrunt dazzle test.cpp|dzUp test owns this fixture during its run.
 Quake/game/vr_armedgrunt_deathgun_test.cpp|dg TestFixture Only the server armedgrunt deathgun test.cpp|dg test owns this fixture during its run.
 Quake/game/vr_armedgrunt_ghostgun_test.cpp|gg TestFixture Only the server armedgrunt ghostgun test.cpp|gg test owns this fixture during its run.
+Quake/game/vr_armedgrunt_grab_test.cpp|tr TestFixture Only the server armedgrunt grab test.cpp|tr test owns this fixture during its run.
 Quake/game/vr_armedgrunt_gunbody_test.cpp|gb TestFixture Only the server armedgrunt gunbody test.cpp|gb test owns this fixture during its run.
 Quake/game/vr_armedgrunt_ragaim_test.cpp|ra TestFixture Only the server armedgrunt ragaim test.cpp|ra test owns this fixture during its run.
 Quake/game/vr_armedgrunt_ragfire_test.cpp|gunPeak TestFixture Only the server armedgrunt ragfire test.cpp|gunPeak test owns this fixture during its run.

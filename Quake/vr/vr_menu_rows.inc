@@ -10615,9 +10615,10 @@ QVR_CYCLE(vr_armor_wear,
           {1.f, "Wear by hand"})
 QVR_CYCLE(vr_item_objects,
           "Weapons and Keys",
-          "Objects: the map's weapons, keys, runes and suits hang spinning until you grab, knock or force-grab them, "
-          "then they are physics objects. A weapon you grip is yours at once; keys, runes and suits you carry to a "
-          "holster and let go of there. Powerups are as before. Next map.",
+          "Objects: the map's keys, runes and suits hang spinning until you grab, knock or force-grab them, then they "
+          "are physics objects: carry them to a holster and let go of them there. Touch takes them: walking into them "
+          "or touching them is enough. The map's weapons always need a grab or a force grab, and are yours at once. "
+          "Powerups are as before. Next map.",
           {0.f, "Touch takes them"},
           {1.f, "Objects"})
 QVR_CYCLE(vr_pickup_prop_models,
