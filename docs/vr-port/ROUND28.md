@@ -15124,3 +15124,25 @@ Both failures come from changes that were meant. No game code changed.
   must come straight down and the angle's marks alone be under the parry's score, so a sideways overhead fails it again.
 - **For him to decide:** a sword held upright, however early, no longer stops an armed grunt's overhead; it did until
   12-11. If it should, the knob is Angle: Full Marks Within / No Marks At, which loosens every other parry too.
+
+## pickkey: a map's weapon takes a grab under "Touch takes them" too; the enforcer's hold pinned anew (branch agent/pickkey, 2026-12-18)
+
+His two answers of 2026-12-18 on the questions page.
+
+- **"I would like the player to have to force-grab weapons even in flatscreen."** A map's weapon is now a pickup object
+  whatever Weapons and Keys (`vr_item_objects`) says: `VR_PickupObj_Mark` and `VR_PickupObj_Enabled` (items.cpp) ask the
+  setting only for the rest. So with 0, "Touch takes them", one path serves both settings: Force Grab and Grab / Pull take
+  it on the flat screen, the grip and the force grab in VR, with the same clip and reserve; walking into it leaves it.
+  Before, its handtouch under 0 was `itemTouch`, which `VR_Grab_CanTake` does not know for a weapon's. Teaching the grab
+  rules that touch instead was left out: a weapon left for the others (coop) or respawning (deathmatch) would then also
+  have needed its way back from the hand, which the pickup object has.
+  What else follows under 0: the weapon's box is its model's, and an open hand knocks it, as under Objects.
+- **Keys, runes, the suits and the horn under 0 are as they were**: touched or walked into, they are taken.
+- **The keys, by default:** Force Grab is mouse 4 (D-pad right on a gamepad), from a distance; Grab / Pull is H, within
+  0.70 m. E leans right: "E" in "oldtests" above and in some comments is the force grab's key of long ago.
+- The setting's help text and the cvar's comment say so. A saved game from before under 0 has it from the next map on.
+- **mapgun_pickup** plays four games at once, each in a lane: the headset's 15 cases and the flat screen's 8 weapons, by
+  Force Grab from 72 units and by Grab / Pull from 12, each under both settings (`-ItemObjects` is gone). First he stands
+  in the weapon in every case: it must stay. Scene `flat_weapon_pickup`.
+- **"Yes, keep this hold": quothpose's pin is today's pose** (12.3 -13.9 -10.4, 6.5 -3.8 -7.3, 8.2 2.7 -10.7,
+  2.1 -4.8 -6.5), the one of "fr_hands" above: his Natural Arms, his grip, his Rig Studio defaults. No code changed for it.
