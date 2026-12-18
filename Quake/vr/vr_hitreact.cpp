@@ -59,6 +59,7 @@
 #include "vr_posestudio.hpp"
 #include "vr_rig2.hpp"
 #include "vr_rigstudio.hpp"
+#include "vr_grasp.hpp"
 #include "vr_view.hpp"
 #include "vr_render.hpp"
 #include "vr_weapons.hpp"
@@ -2632,14 +2633,16 @@ void adRigsTest_f()
     adRigs = AdRigsTest{};
 }
 
-constexpr float poleHandOff = 3.5f; // units a hand's grip may be off a pole weapon's shaft (agpole: on it)
+constexpr float poleHandOff  = 3.5f; // units a hand's grip may be off a pole weapon's shaft (agpole: on it)
+constexpr float holdGapReach = 12.f; // units: how far from its weapon's surface the report measures a hand
 
 // vr_agholds_report (Debug > Armed Humanoids: Weapon Holds Report; archive/ROUND22.md, "Armed humanoids' weapon
 // holds"): each armed humanoid whose arms were solved in the last half second: `aghold <ent> <gru|enf> <weapon model>
 // s<slot>: <hands: 1, 2; 0 dual> off <grip (held) | grip-unreached | cup | point | weapon | free> [ask1 | ask2: the
 // Weapon Holds asked] at <its second grip's point, the weapon's frame>`, then `agholds: <n> armed humanoids, <one>
 // one-handed, <two> two-handed, <dual> dual`. A pole weapon's holder also `agpole <ent>: right hand <units> off its
-// shaft (<share> along), left ...: both on the shaft | off the shaft` (spearfix).
+// shaft (<share> along), left ...: both on the shaft | off the shaft` (spearfix). vr_agrunt_ik_debug 1: each arm as
+// solved too, and how far each hand's grip point is from the weapon's surface.
 void holdsReport_f()
 {
     int n = 0, counts[3] = {0, 0, 0};
@@ -2750,6 +2753,26 @@ void holdsReport_f()
                        two.x,
                        two.y,
                        two.z);
+            // How far each hand's grip point is from the weapon's own surface (the weapon's frame; 0: on or in it).
+            const ArmSeen&      as     = armSeen[&s - armPoses.slots];
+            const glm::quat     back   = glm::inverse(as.weapon.rot);
+            const grasp::Shape* shape  = grasp::shapeOf(at, -1);
+            float               gap[2] = {holdGapReach, holdGapReach};
+            for (int h = 0; h < 2 && shape; h++)
+            {
+                const glm::vec3 p = back * (as.hand[h] - as.weapon.pos);
+                float           d = 0.f;
+                glm::vec3       on, normal;
+                if (grasp::signedDistance(*shape, grasp::shapeToWorld(at, false), p, holdGapReach, d, on, normal))
+                {
+                    gap[h] = za::max(d, 0.f);
+                }
+            }
+            Con_Printf("aghold %d: off its surface: right hand %.2f units, left %.2f (%.0f: that or more)\n",
+                       s.ent,
+                       gap[0],
+                       gap[1],
+                       holdGapReach);
         }
     }
     Con_Printf("agholds: %d armed humanoids, %d one-handed, %d two-handed, %d dual\n", n, counts[0], counts[1], counts[2]);
