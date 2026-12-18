@@ -14251,3 +14251,32 @@ game plays differently.
   vr_snd_test 41/0, vr_model_light_grid_test 13/0, vr_prop_impact_test 23/0, 12/3, 4/0. Failing as NEXT_FAILS says:
   modladder 9/1 (AD's ladder), blend_autoexport 5/1 (the export's bytes), vr_fontstyle_live_test 0/1. tunables_test
   cannot run in a lane (it looks for the tree's tunables.cfg: 10 false failures there).
+
+## flatparry: on the flat screen only the parry key parries (branch agent/flatparry, 2026-12-18)
+
+His words: "In flatscreen, only an intentional parry (default: right-click) should count as a parry. Nowadays even holding
+the weapon might sometimes count as a parry because of its direction. Leave VR behavior unchanged."
+
+- **The cause**: the key's guard (`VR_Parry_FlatGuard`, `VR_Parry_FlatFists`) was tried first, and a blow it did not take
+  went on to the headset's rules, which read where the weapon is: a sword, axe or gun the game poses in a flat player's
+  hands lay across some blows.
+- **The rule**: QC `VR_PoseParries(p)` (vr_util.cpp): a headset's player and a bot always, as before; a flat player only
+  while his own move's guard bits are up (`.handsynth` 64 / 128: the key held and the guard half way in). It is asked per
+  player (`.vr_flatscreen`, his client's), so a headset and a flat screen on one server each keep their rule. No setting.
+- **Where it is asked**: a blow with no line of its own (`VR_Parry_HandFor`), the crossed arms, an armed humanoid's swing
+  each frame and a held back blow (`VR_DRP_Frame`, `VR_DRP_HeldThink`), the directional reading of a blow and its partial
+  cut (`VR_DRP_Blow`: monsters, bots and players), the guard's time for a well-timed parry (`VR_Parry_GuardFrame`: a flat
+  guard is up from its key) and QC's probe (impulse 249). Sounds, sparks, stamina and the stagger follow from the parry.
+- **Unchanged with the key held**: any blow from the front cone; from the sides and behind, the guard's pose as before.
+- **Still reading a flat player's pose, left alone**: a landed blow on the held weapon loosens the grip (`VR_PD_Blow`: a
+  blow the pose used to parry now counts there too); a blow near the weapon is still held back a moment
+  (`vr_dirparry_window`, `_stroke`), in which the key may still go down; bashes, batting a projectile back with a swing
+  (`VR_Deflect`: it never went through the parry) and the motion log.
+- **Tests**: `flatnoparry_test.sh` (new; eleven holds against a knight, an ogre, a sword grunt and a hell knight, just held
+  and after swings): 24/0, 652 blows with the key up and none parried, the key held 15 of 15 parried, let go 46 of 46
+  landed; next's code 20/4 (13 parried with the key up, 6 more after letting go). `mp_flatparry` (new; a headset and a flat
+  player on one server): 15/0. flatparry 43/0, flatparry2 64/0, flatfists 21/0, mp_melee 37/0 (its first run, on a loaded
+  machine, missed the 30 ms jitter check, 37/1). The headset's, the same counts on next's code built in the same tree:
+  vr_agrunt_test 35, 60, 96, 98, 212, 213 and 216 pass, 78 33/15 with every line the same, 238 7/1, vr_pd_test 1 13/0,
+  2 6/2, 3 10/0 (78, 238 and vr_pd_test 2 fail on next: NEXT_FAILS); parryinterrupt 9/0 and parry_pose pass (not run on
+  next's code).
