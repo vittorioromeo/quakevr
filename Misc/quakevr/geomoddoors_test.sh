@@ -17,8 +17,9 @@
 # Then e1m2: a real key door stays (keyreal). Prints PASS/FAIL per phase; exits 1 on a failure.
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
+SEED=${GD_SEED:-1} # (sv_random_seed: how the pieces fall and which one the hand meets, the same every run; GD_SEED=n: another throw)
 T=vr_geomoddoors_test
-log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;tune vr_geomod_door_bits_light 48;$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T key;$T blast;\
+log=$(bash $KIT/run.sh $AGENT -Script "sv_random_seed $SEED;vr_geomod 1;map e1m1;wait15;god;notarget;tune vr_geomod_door_bits_light 48;$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T key;$T blast;\
 vr_waitprint 1200 geomoddoors: bodies at rest;$T rest;$T props 1;vr_geomod_door_weight 2;wait5;$T props 2;vr_geomod_door_weight 1;wait5;$T props 1;\
 $T bitsound metal;$T block;$T rocketbit;vr_waitprint 300 geomoddoors: blast at;$T rocketbitcheck;\
 vr_mock_hand_to_absolute 1;$T face heavy 4;wait10;$T reach main 4;wait2;+grabright;vr_mock_button main grip 1;wait12;$T took 1 the-heaviest-by-touch;$T hold;wait20;$T holding;\
@@ -60,7 +61,7 @@ touch() { # <what to face> <label>
 	printf '%s' "$T face $1 4;wait10;$T reach main 4;wait2;$GM;wait12;$T took 1 $2-1h;wait20;$T took 1 $2-1h-kept;$GMU;wait40;$T took 0 $2-1h-letgo;$PARK;wait20;"
 	printf '%s' "$T face $1 4;wait10;$T reach both 4;wait2;$GM;wait12;$T took 1 $2-2h-main;$GO;wait15;$T took 2 $2-2h;$GMU;$GOU;wait40;$T took 0 $2-2h-letgo;$PARK;wait20;"
 }
-log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;vr_mock_hand_to_absolute 1;vr_test_spawn 107;vr_test_spawn_dist 80;impulse 241;wait60;\
+log=$(bash $KIT/run.sh $AGENT -Script "sv_random_seed $SEED;vr_geomod 1;map e1m1;wait15;god;notarget;vr_mock_hand_to_absolute 1;vr_test_spawn 107;vr_test_spawn_dist 80;impulse 241;wait60;\
 $(touch crate crate)$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T blast;vr_waitprint 1200 geomoddoors: bodies at rest;\
 $(touch light middle)$(touch heavy biggest)$T rebreak;vr_waitprint 1200 geomoddoors: bodies at rest;$(touch bit small)\
 tune vr_geomod_door_bits_light 2;$T keepmark;vr_waitprint 1200 geomoddoors: light pieces picked;vr_waitprint 1200 geomoddoors: debris gone;$T kept;tune_reset vr_geomod_door_bits_light;\
@@ -91,7 +92,7 @@ expect_all "$log" geomoddoors_through 2 "VR: the player walks through the blown 
 # be the faced piece's neighbour), a held B throws it. Not checked: how far a drag pulls it (the dragged piece is not
 # the one the phase tracks).
 HD="vr_mock_key h down;wait3;vr_mock_key h up"
-log=$(bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -loopbackonly" -Script "vr_geomod 1;map e1m1;wait15;god;notarget;developer 1;\
+log=$(bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -loopbackonly" -Script "sv_random_seed $SEED;vr_geomod 1;map e1m1;wait15;god;notarget;developer 1;\
 vr_flat_grab_reach 1.25;vr_flat_grab_hold_down 0.18;vr_flat_grab_hold 0;$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T blast;\
 vr_waitprint 1200 geomoddoors: bodies at rest;$T through;wait5;+forward;wait300;-forward;wait5;$T through check;wait20;\
 $T face light 6;wait10;+forward;wait60;-forward;wait20;$T moved 4 0;\
@@ -116,7 +117,7 @@ one=$(sed -n '/^geomoddoors: flat one hand/,$p' <<<"$log")
 echo "geomoddoors: flat: the wound-up piece met the body in $(grep -ac "^carry: stopped at the body, kept" <<<"$one") frames (kept each time)"
 check $(grep -aq "^flat throw: vr_door_bit thrown by the main hand" <<<"$one" && ! grep -aq "^carry: stopped at the body, let go" <<<"$one" && echo 1 || echo 0) "flat: B throws a piece held in one hand"
 expect_all "$one" geomoddoors_took 2 "flat: in one hand before the throw, in none after"
-log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m2;wait15;god;notarget;$T keyreal;wait5;map e1m1;wait15;god;notarget;$T before;$T rocket;vr_waitprint 300 geomoddoors: blast at;wait10;\
+log=$(bash $KIT/run.sh $AGENT -Script "sv_random_seed $SEED;vr_geomod 1;map e1m2;wait15;god;notarget;$T keyreal;wait5;map e1m1;wait15;god;notarget;$T before;$T rocket;vr_waitprint 300 geomoddoors: blast at;wait10;\
 $T rocket;vr_waitprint 300 geomoddoors: blast at;wait10;$T rocketcheck;toggleconsole;quit" \
 	-Filter "geomoddoors|vr_waitprint" -QuitOn "geomoddoors_rocketcheck: \d+ passed" -Timeout 120 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomoddoors\|timed out"
@@ -126,7 +127,7 @@ expect_verdict "$log" geomoddoors_rocketcheck "the second direct rocket breaks b
 expect_verdict "$log" "geomoddoors_keyreal" "vr_geomoddoors_test keyreal (e1m2)"
 # Arcane Dimensions (geomoddoors3): ad_sepulcher's double door *4/*5 (AD's func_door, the native game) as e1m1's.
 log=$(bash $KIT/run.sh $AGENT -Games '-game ad -game quakevr' -ExtraArgs '-nomapindex -noaddons' \
-	-Script "vr_geomod 1;map ad_sepulcher;wait15;god;notarget;vr_geomoddoors warm *4;vr_waitprint 900 geomoddoors: pieces' models ready;$T adbreak *4;vr_waitprint 1200 geomoddoors: bodies at rest;\
+	-Script "sv_random_seed $SEED;vr_geomod 1;map ad_sepulcher;wait15;god;notarget;vr_geomoddoors warm *4;vr_waitprint 900 geomoddoors: pieces' models ready;$T adbreak *4;vr_waitprint 1200 geomoddoors: bodies at rest;\
 $T rest;$T props 1;$T block;$T rebreak;tune vr_geomod_door_bits_light 0;vr_waitprint 1200 geomoddoors: debris gone;$T fade;tune_reset vr_geomod_door_bits_light;$T count;save geomoddoors_ad;wait5;\
 map ad_sepulcher;wait15;load geomoddoors_ad;wait30;$T loaded;toggleconsole;quit" \
 	-Filter "^geomoddoors|vr_waitprint" -QuitOn "geomoddoors_loaded: \d+ passed" -Timeout 400 2>&1 | tr -d '\r')

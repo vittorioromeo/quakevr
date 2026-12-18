@@ -30,6 +30,8 @@ put_back() {
         cmp -s "$f" "$d" || cp -p "$f" "$d"
     done
 }
+trap put_back EXIT # (however it ends)
+trap 'exit 130' INT TERM HUP
 blender_half() { # <model> <skin>
     mkdir -p "$T/$1"
     cp "$TREE/Misc/quakevr/src_models/blend/$1"/* "$T/$1/"

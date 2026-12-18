@@ -479,6 +479,7 @@ void VR_PropImp_Blow (Ent e, Str xName, float xMult, float xHeft)
 		ternary = ternary_77515;
 	}
 	bi::bprint (bi::sprintf (qstr::propimpact_s_a_blow_at_2fx, xName, xMult, t0, xHeft, h0, E (e)->health, ternary));
+	qc::VR_Test_Check (float ((t1 != 0) == (xMult * xHeft >= 1.0f)), xName); // (broken at its break speed, a heavier blow's counted)
 	// };
 }
 
@@ -523,6 +524,7 @@ void VR_PropImp_Touch (Ent e, float xMult)
 		ternary = ternary_77507;
 	}
 	bi::bprint (bi::sprintf (qstr::propimpact_crate_piece_the_hand_s, xMult, t0, h0, E (e)->health, ternary));
+	qc::VR_Test_Check (float ((t1 != 0.0f) == (xMult >= 1.0f)), Str::engine ("the hand's touch"));
 	// };
 }
 
@@ -636,6 +638,8 @@ void VR_PropImp_Smash (Ent e, Str xName, float xMult)
 		ternary_77522 = ternary_77523;
 	}
 	bi::bprint (bi::sprintf (qstr::propimpact_s_held_d_smashed_into, xName, held, xMult, spd, h0, ternary, ternary_77522));
+	qc::VR_Test_Check (float (held != 0.0f && (broken != 0.0f) == (xMult >= 1.0f)),
+	                   Str::engine ("held and smashed into the wall"));
 	// if(!broken && e.carry_player == self)
 	t3 = QI (!broken);
 	if (t3)
@@ -808,6 +812,8 @@ void VR_PropImp_Run ()
 	    ternary_77528, t0;
 	int name, e, p, h, q;
 	glm::vec3 at;
+	qc::VR_Test_BeginFlags (Str::engine ("propimpact"),
+	                        (float)((int)G->TRUE_ | (int)G->VR_ATT_DAGGER_)); // (loud; a pass prints nothing)
 	// makevectors('0 1 0' * self.v_viewangle_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (G->self)->v_viewangle.y);
 	// vector at = self.origin + v_forward * 96 + '0 0 -24';
@@ -1034,6 +1040,7 @@ void VR_PropImp_Run ()
 	qc::VR_PropImp_ADStandIn (at, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 200.0f, qstr::metal);
 	// bprint("propimpact: done\n");
 	bi::bprint (qstr::propimpact_done_nl);
+	qc::VR_Test_Verdict ();
 	// };
 }
 
@@ -1198,6 +1205,12 @@ void VR_PropImp_LightStep (Ent self)
 		}
 		bi::sprintf (qstr::its_throw_damage_1f_crate_health, G->vr_propimp_lt_dmg, G->vr_propimp_lt_h0, h, ternary_77506);
 		bi::bprint (bi::strcat (Str (QI (t1)), Str (QI (F (OFS_RETURN)))));
+		// (ammo hardly scratches the crate, a crate as heavy breaks it)
+		if (G->vr_propimp_lt_step > 12.0f)
+			qc::VR_Test_Check (gone, Str::engine ("a thrown crate breaks the crate"));
+		else
+			qc::VR_Test_Check (float (!gone && G->vr_propimp_lt_h0 - h < 5.0f),
+			                   Str::engine ("thrown ammo hardly scratches the crate"));
 		// if(vr_propimp_lt_step > 12)
 		if (G->vr_propimp_lt_step > 12.0f)
 		{
@@ -1220,6 +1233,7 @@ void VR_PropImp_LightStep (Ent self)
 	{
 		// bprint("lightthrow: done\n");
 		bi::bprint (qstr::lightthrow_done_nl);
+		qc::VR_Test_Verdict ();
 		// vr_propimp_lt_next = 0;
 		G->vr_propimp_lt_next = 0.0f;
 		// return;
@@ -1346,6 +1360,9 @@ void VR_PropImp_BlastStep ()
 			ternary_77508 = qbi::vlen (E (G->vr_propimp_bl_crate)->origin - G->vr_propimp_bl_org);
 		}
 		bi::bprint (bi::sprintf (qstr::blastpush_s_blast_the_crate_s, ternary, ternary_77506, ternary_77507, ternary_77508));
+		// (pushed by each; the last, the plasma's push as it was, is there to compare)
+		qc::VR_Test_Check (float (!gone && (G->vr_propimp_bl_step >= 4.0f || ternary_77508 > 1.0f)),
+		                   Str::engine ("the blast pushes the crate, whole"));
 		// VR_PropImp_Done(vr_propimp_bl_crate);
 		qc::VR_PropImp_Done (G->vr_propimp_bl_crate);
 		// vr_propimp_bl_crate = world;
@@ -1356,6 +1373,7 @@ void VR_PropImp_BlastStep ()
 	{
 		// bprint("blastpush: done\n");
 		bi::bprint (qstr::blastpush_done_nl);
+		qc::VR_Test_Verdict ();
 		// vr_propimp_bl_next = 0;
 		G->vr_propimp_bl_next = 0.0f;
 		// return;
@@ -4009,6 +4027,8 @@ void VR_PropImp_TestFrame ()
 	switch (qcpp_case (ask))
 	{
 		case 2:
+			qc::VR_Test_BeginFlags (Str::engine ("lightthrow"),
+			                        (float)((int)G->TRUE_ | (int)G->VR_ATT_DAGGER_)); // (loud; a pass prints nothing)
 			// vr_propimp_lt_step = 0;
 			G->vr_propimp_lt_step = 0.0f;
 			// vr_propimp_lt_thing = world;
@@ -4163,6 +4183,8 @@ void VR_PropImp_TestFrame ()
 			// else if(ask == 3)
 			break;
 		case 3:
+			qc::VR_Test_BeginFlags (Str::engine ("blastpush"),
+			                        (float)((int)G->TRUE_ | (int)G->VR_ATT_DAGGER_)); // (loud; a pass prints nothing)
 			// vr_propimp_bl_step = 0;
 			G->vr_propimp_bl_step = 0.0f;
 			// vr_propimp_bl_crate = world;

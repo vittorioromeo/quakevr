@@ -19,6 +19,7 @@
 #include "vr_brushes_internal.hpp"
 #include "vr_geom.hpp"
 #include "vr_progs.hpp"
+#include "vr_testkit.hpp"
 
 
 #include "Zancle/Base/SizeT.hpp"
@@ -121,17 +122,9 @@ void trace_f()
 
 void selftest_f()
 {
-    int        failed = 0, checked = 0;
-    const auto check = [&](bool ok, const char* what)
-    {
-        checked++;
-        if (!ok)
-        {
-            failed++;
-            Con_Printf("brush selftest: FAIL %s\n", what);
-        }
-    };
-    const char*       tex = textureCount() > 0 ? textureAt(0)->name : "base";
+    testkit::Tally    tally;
+    const auto        check = [&](bool ok, const char* what) { tally.check(ok, "brush selftest", what); };
+    const char*       tex   = textureCount() > 0 ? textureAt(0)->name : "base";
     za::Vector<Brush> samples;
     samples.pushBack(box(glm::dvec3{-32.0, 16.0, 0.0}, glm::dvec3{48.0, 80.0, 72.0}, tex));
     {
@@ -288,11 +281,8 @@ void selftest_f()
             Con_Printf("%s", text.cStr());
         }
     }
-    Con_Printf("brush selftest: %s (%d checks, %d failed, %d brushes)\n",
-               failed ? "FAIL" : "PASS",
-               checked,
-               failed,
-               static_cast<int>(samples.size()));
+    Con_Printf("brush selftest: %d brushes\n", static_cast<int>(samples.size()));
+    tally.verdict("brush selftest");
 }
 
 } // namespace

@@ -9,6 +9,7 @@
 #include "Zancle/Trait/Decay.hpp"
 #include "vr_jobs.hpp"
 #include "vr_process.hpp"
+#include "vr_testkit.hpp"
 
 #include "Zancle/Algorithm/Count.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
@@ -846,10 +847,8 @@ void test_f()
         Con_Printf("vr_jobs_test: fitCpus's checks left out (the pool is sized by name: vr_jobs_threads)\n");
     }
 
-    Con_Printf("vr_jobs_test: %d passed, %d failed (%.0f ms)\n",
-               passed,
-               failed,
-               static_cast<double>(clock.getElapsedTime().asMicroseconds()) / 1e3);
+    Con_Printf("vr_jobs_test: took %.0f ms\n", static_cast<double>(clock.getElapsedTime().asMicroseconds()) / 1e3);
+    testkit::verdict("vr_jobs_test", passed, failed);
 }
 
 // vr_jobs_bench [reps]: what a small parallelFor costs against the caller alone. For n items of w microseconds each

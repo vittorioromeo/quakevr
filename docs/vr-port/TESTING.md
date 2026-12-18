@@ -63,7 +63,12 @@ your body; the hands stay with the head), `vr_mock_camera` alone puts them back.
 ## Writing a test: one verdict grammar, one library
 
 Every test, in any language, prints one line per check, `<name>: PASS <what>` or `<name>: FAIL <what>`, and ends on
-its verdict line `<name>: N passed, M failed` (the run ends there: `-QuitOn "<name>: [0-9]+ passed"`). The writers:
+its verdict line `<name>: N passed, M failed` (the run ends there: `-QuitOn "<name>: [0-9]+ passed"`). A console
+command `*_test` or `*_selftest` (and a `vr_*_test` cvar that starts a game test) also ends on that line under its own
+name, whatever its tag (`light grid test: 12 passed, 0 failed`, then `vr_model_light_grid_test: 12 passed, 0 failed`;
+Quake/vr/vr_testverdict.cpp), so `-QuitOn "<command>: [0-9]+ passed"` ends any of them. Start one at a time: the line
+is the last command's. qvr_checks `test_verdicts` fails the build on a test command with no verdict in its module; one
+that only shows something has a row with why in Misc/quakevr/test_verdicts_allowlist.txt. The writers:
 game code `VR_Test_Begin/BeginFlags/Check/Verdict` (Quake/game/vr_testutil.cpp), C++ `testkit::Tally` (vr_testkit.hpp), Python
 `qvrtest.Tally` (Misc/quakevr/qvrtest.py), shell `check` / `verdict` (`source Misc/quakevr/qvrtest.sh`).
 `qvrtest.py` is the scripts' one library: `KIT`, `tree(agent)`, `run`, `run_sh`, `lane()` / `lane_env` / `game_dir`,
@@ -367,8 +372,10 @@ harness's games start with `-nostartmap` (no vrstart hub before their `connect` 
 ### Which tests to run (2026-11-22)
 
 `python Misc/quakevr/tests_for.py [files...]` (no files: what the branch changed against origin/next, uncommitted
-included) prints, for each file, a fixed rule (tables, headers, generated files) or its best few tests with the command
-that runs each: test scripts, `mp_test.py suite --only` scenarios, engine test commands, and the numbered in-engine
+included) prints a fixed rule for tables, headers and generated files, then the tests closest to the other changed
+files, at most 15 (`--max N`), each file's best first, with the command that runs each, the file it is for and its last
+run's time when the kit knows it. `--all` prints every file's own list (a core file's change: half the suite; the
+nightly baseline covers those). What it maps: test scripts, `mp_test.py suite --only` scenarios, engine test commands, and the numbered in-engine
 tests (`test_numbers.txt`) by the scripts that run their numbers. It ranks by the commands, cvars and (QC) functions a
 file shares with each test, the rarest counting most (`--why` shows them). It's where to start, not proof of coverage:
 add what you know it misses, and a smoke run.

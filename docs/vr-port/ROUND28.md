@@ -14206,3 +14206,48 @@ The lampverdicts worker met it: Arcane Dimensions maps loaded one after another 
   meleedisarm_test. They failed on this branch and passed on origin/next; with `sv_random_seed` 1 to 6 both builds gave
   the same result seed by seed (geomoddoors' first part fails at 2 and 6, meleedisarm at 2, 5 and 6). Seen once, not
   compared by seed: gunfx's "enemy wid 16" (1 of 3 runs; next 0 of 1), modladder's Quoth ladder (1 of 2; next 0 of 1).
+
+## testspeed2: tests that end at once and say the same thing every run (branch agent/testspeed2, 2026-12-18)
+
+His words: "The agents are taking a very long time to make progress ... Iteration speed is quite low." Nothing in the
+game plays differently.
+
+- **One verdict form.** Every `*_test` / `*_selftest` console command, and every `vr_*_test` cvar that starts a game
+  test, ends on `<its own name>: N passed, M failed`, so `-QuitOn "<command>: [0-9]+ passed"` ends any run. The old
+  lines stay (scripts and docs match them): `light grid test: 13 passed, 0 failed`, then
+  `vr_model_light_grid_test: 13 passed, 0 failed`. `Quake/vr/vr_testverdict.cpp` watches the console's lines from a test
+  command on (hooks in `Cmd_Dispatch` and `Con_Emit`). A command that prints several verdicts before it returns gets one
+  line, their sum; one that goes on over frames gets its line after each of its verdicts. Limits: the line is the last
+  started command's, so start one test at a time; a test that refuses to start with only a message (vr_flat_tp_test in
+  VR) still ends on no verdict.
+- **Commands that had no verdict got one**: vr_pbr_test, vr_sha256_test, vr_brush_selftest, vr_alloc_test,
+  vr_prop_query_test (also 0/1 without a map or player), vr_prop_impact_test 1, 2 and 3 (their "done" lines stay; their
+  printed outcomes are now checked: broken at the break speed and not under it, thrown ammo hardly scratches a crate, a
+  blast pushes it whole). vr_snd_test's and vr_jobs_test's times moved to a line of their own. A game test that prints
+  only with `developer 1` shows its verdict without it too.
+- **The build checks it**: qvr_checks `test_verdicts` fails on a test command with no verdict in its module (it found
+  vr_flat_hit_test, a script's helper, on its first run). The 39 commands that only show or measure something are rows
+  with why in `Misc/quakevr/test_verdicts_allowlist.txt`. It reads the source: a verdict missed on one path is not seen.
+- **Found by it, not fixed**: vr_prop_impact_test 2 says 12/3. A small crate thrown at another at 14 m/s leaves it at
+  health 75 of 75, all three throws, with a throw damage of 280.9; the Debug page's help says it breaks it.
+- **Tests that decided by chance** have a fixed `sv_random_seed` now: geomoddoors_test.sh (`GD_SEED`, default 1) and
+  meleedisarm_test.py (`MD_SEED`, default 1); also gunfx_test.py's fights and modladder_test.sh (each seen failing once).
+  Seed 1 passes every check for real. The other seeds show weaknesses that are still there:
+  - geomoddoors 43/5 at 2, 46/2 at 3, 47/1 at 4, 46/2 at 5, 41/7 at 6: the hand's touch does not take a light piece, or
+    takes it with one hand of two (what follows it fails too: holdlight, holding, loaded); the piece just let go of is
+    picked to fade (5, 6); VR's walk through the blown doorway is stopped by its pieces (3, 6);
+  - meleedisarm 14/1 at 2 and 6 (a thrust walked back from stays lodged, the hand does not get the weapon back) and at 5
+    and 7 (with the setting off, no slash lodges).
+- **mp_campfollow** hosts with a listen server, which has `vr_campaign_select` (a dedicated one does not), so the whole
+  scenario runs again: 15/0 in 10 s, against 2/1 after a 180 s wait. A server without the command fails it at once.
+- **The Blender tests** (blend_autoexport, blend_texflow) put `quakevr/progs` and `quakevr/data/weapons.txt` back
+  however they end (a trap), so no changed weapons.txt is left in the tree. What they check is unchanged.
+- **tests_for.py** prints at most 15 tests (`--max`): every changed file's best first, with the file each is for and its
+  last time from the kit's case_times.tsv; `--all` prints each file's whole list. This branch's own change: 15 instead of
+  66. Commands that only show something are no longer named. `run_baseline.py --targeted` reads the same short list.
+- **Tests** (one run each): geomoddoors 48/0, meleedisarm 15/0, gunfx 73/0, mp_campfollow 15/0 and mp_netsafe 14/0,
+  blend_texflow passed, tunables 39/0 20/0 3/0 15/0, testbatch selftest 5/0. In one game: vr_pbr_test 17/0,
+  vr_sha256_test 13/0, vr_brush_selftest 80/0, vr_alloc_test 1/0, vr_prop_query_test 97/0, vr_jobs_test 21/0,
+  vr_snd_test 41/0, vr_model_light_grid_test 13/0, vr_prop_impact_test 23/0, 12/3, 4/0. Failing as NEXT_FAILS says:
+  modladder 9/1 (AD's ladder), blend_autoexport 5/1 (the export's bytes), vr_fontstyle_live_test 0/1. tunables_test
+  cannot run in a lane (it looks for the tree's tunables.cfg: 10 false failures there).

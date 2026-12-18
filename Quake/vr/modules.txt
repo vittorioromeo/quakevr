@@ -326,7 +326,7 @@ shared stateless vr/vr_files vr/vr_pch vr/vr_platform_posix
 shared process vr/vr_runlogs vr/vr_brush_materials vr/vr_ladder_material
 shared stateless vr/vr_save_context vr/vr_bspx
 shared process vr/vr_ad_files vr/vr_campaign_files vr/vr_campaign_registry vr/vr_mapcatalog vr/vr_package_registry
-shared process vr/vr_relight_source vr/vr_fscache
+shared process vr/vr_relight_source vr/vr_fscache vr/vr_testverdict
 shared process vr/vr_modelcache vr/vr_fixedclock vr/vr_startup vr/vr_startlog
 shared stateless vr/vr_wav vr/vr_zancle
 client local vr/vr_armourstudio_gizmo vr/vr_armourstudio_window vr/vr_doom vr/vr_flail vr/vr_flatgrenade
