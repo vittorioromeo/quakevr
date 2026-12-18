@@ -87,6 +87,9 @@ enum class Button
     Secondary // the upper face button: B on the right controller, Y on the left
 };
 
+// A press of `hand`'s, before the lighter or the lamp takes it: whether the lamp was lit for it (vr_flashlight_probe).
+void notePress(int hand);
+
 // A controller's trigger, grip or upper face button pressed or released (vr_input.cpp). True when
 // the flashlight takes it (switching it, holding it, turning it round in the fist, clipping it to a
 // gun or taking it off): the game does not see it. A press it takes, it also takes the release of.

@@ -9,7 +9,8 @@
 #   3. the game on e1m1 watching its models, and a small edit saved in a copy of each .blend (scratch/bmd5, inside the
 #      repository: its export writes the game's quakevr/progs): a fingertip (the feminine hand made again), the top of
 #      the body's head on the basis (every build moved by as much); the game reads hand_rig and vrbody again by itself
-#      (vr_model_watch). The game's files and generated.json are put back afterwards.
+#      (vr_model_watch). The game's files and generated.json are put back however the
+#      test ends; one test at a time (shipped_lock).
 # Prints PASS/FAIL per check and "blend_md5: N passed, M failed"; exits 1 on a failure.
 AGENT=$1
 source "$(dirname "$0")/qvrtest.sh"
@@ -18,6 +19,14 @@ BLENDER=${BLENDER:-"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe"
 T=$TREE/scratch/bmd5
 PROGS=$TREE/quakevr/progs
 mkdir -p "$T/backup"
+shipped_lock
+cp "$PROGS"/hand_rig* "$PROGS"/vrbody* "$TREE/Misc/quakevr/generated.json" "$T/backup/"
+put_back() {
+    cp "$T/backup/"hand_rig* "$T/backup/"vrbody* "$PROGS/"
+    cp "$T/backup/generated.json" "$TREE/Misc/quakevr/generated.json"
+}
+trap 'put_back; shipped_unlock' EXIT
+trap 'exit 130' INT TERM HUP
 has() { tr -d '\r\n' < "$2" | grep -qE "$1" && echo 1 || echo 0; } # (run.sh's -Filter wraps long lines)
 
 # 1. Unedited: byte for byte.
@@ -38,7 +47,6 @@ grep "blend_md5_feminine: \(FAIL\|[0-9]\)" "$T/feminine.txt"
 expect_verdict "$(cat "$T/feminine.txt")" blend_md5_feminine "the feminine hand derived as shipped"
 
 # 3. Edits saved while the game watches.
-cp "$PROGS"/hand_rig* "$PROGS"/vrbody* "$TREE/Misc/quakevr/generated.json" "$T/backup/"
 cp "$TREE/Misc/quakevr/src_models/blend/hand_rig/hand_rig.blend" "$TREE/Misc/quakevr/src_models/blend/vrbody/vrbody.blend" "$T/"
 TOKEN=bmd5_ready_$$
 LOG=${QVR_LOG:-$KIT/bases/$AGENT/qbase/qconsole.log}
@@ -63,8 +71,7 @@ wait $GAME
 grep "read again" "$T/game.out"
 check $(has "vr_model_watch: changed on disk, read again:.*hand_rig" "$T/game.out") "the game read the edited hand again by itself"
 check $(has "vr_model_watch: changed on disk, read again:.*vrbody" "$T/game.out") "the game read the edited body again by itself"
-cp "$T/backup/"hand_rig* "$T/backup/"vrbody* "$PROGS/"
-cp "$T/backup/generated.json" "$TREE/Misc/quakevr/generated.json"
+put_back
 check $(git -C "$TREE" diff --quiet -- quakevr/progs && echo 1 || echo 0) "the game's files put back"
 verdict
 exit $fail

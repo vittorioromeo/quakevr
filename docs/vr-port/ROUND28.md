@@ -14549,3 +14549,52 @@ lamp review "No button should break".
   `s6_button`, `s6_blade`. shootlights2 (`extra`) has a new phase: a removed pillar leaves no dark lamp in the air. His
   saves were also played flat with real shots, 4 per save: the lamp he aimed at goes dark in 3 to 7 (8's was broken
   already). One pistol bullet only makes a lamp flicker.
+
+## testfails2: what the failing tests meant, the rest (branch agent/testfails2, 2026-12-18)
+
+Goes on from "testfails". Each test once on 81de61edac, then the failing line followed into the code.
+
+**Game bugs, fixed**
+- **AD's wall ladder, flat play (modladder)**: lowered onto ad_e1m1's ladder from its top he held two rungs, then fell 80
+  units. An undrawn ladder volume's hold has no depth of its own (it is where the hand was in the volume: the near side),
+  yet flatLadderFrame took it for the ladder's face, so the real rungs 10 units behind it were dropped (the depth filter
+  of 455b24c121, 12-04). Only a ledge's hold or a drawn rung's says where the face is now. modladder 10/0.
+- **A game saved while you hold an armed enemy (raggrab)**: loaded, it fell over instead of standing: its aim had switched
+  the ragdoll's drive on, limp, before the game code asked whether its stagger is to begin again (ragdollStaggered wanted
+  the drive off). raggrab shovesave, save and kindsave 7/0.
+
+**Tests corrected**
+- flash_grab: the probe did not record a press the belt lighter takes, so the test used a state a view old. It records it
+  now (notePress): m7_462 was dark as it was pressed.
+- vr_agrunt_test 86: elites (on since 12-05) have a quarter of the reaction time, and one of its Hard grunts was one. It
+  runs without elites: 27/0.
+- mapflameburn detach: since 12-14 (769cf7f58c, 4ba8909975) a hand holds a torch where it closed, and the test's closed at
+  its head, in the flame. It takes the handle: 16/0.
+- flatgrabthrow's explosive box: the check read the box's origin, its bottom corner, and the box tips up as it is pulled.
+  It measures the held points' way now (53 of 62 walked): 67/0.
+- raggrab "too steep": the enforcer sways to 2 of 22 degrees and then shoves, as the rule says. The case fails if a shove
+  begins leaning more than the limit set.
+- blend_autoexport, blend_texflow and blend_md5 take turns on the shipped files (qvrtest.sh shipped_lock).
+
+**Passing, with nothing changed for them here**: vr_agrunt_test 203 (81/0), dwell_lance with Dwell's data (52/0).
+
+**Followed, cause not found**
+- flash_grab's m3_534 (1 of 1638 spots): the lamp is lit for the off hand as it is pressed, is not taken, and the hand is not
+  empty after. Letting a lit lamp refuse the belt lighter did not change it, so that was taken out again.
+- raggrab, the armed knight in a slightly moving hand (3): nothing pulls it (the hand at 0.14 m/s); its lean grows over
+  nine steps to 32 of 25 degrees at 2.35 s and it goes over, 0.8 s before its shove. Its balance, so a matter of feel.
+- ragdoll_stagger (2): steady again, the gun's grip is 1.10 (grunt) and 1.01 (enforcer) arm lengths from the off hand's
+  shoulder: out of reach. The enforcer's failed before 32e6f8ae60 too.
+- embed_blood (9): case 6's axe blow does not register; cases 7 and 9 read as a strike with the handle's end, so nothing
+  stays in; case 10's stab stops 0.9 to 3.5 units short of the body.
+- vr_agrunt_test 78's last line: the same single early parry.
+- quothpose: the reference itself moved 3.66 units (left hand 2.8, right 3) since it was pinned on 11-26. Quoth's enforcers
+  hold the rifle exactly as it does (0.00 apart), which is what the test is for. Not pinned anew: no commit found.
+- Floods (geomodwater_test 14/8, mp_geomodwater 9/1, mp_geomodflood 7/12): small pockets stay dry well under the surface,
+  the same cells carve after carve ((-422..-418, -10..-2, -26) under -18); on vrtesthall the host has one cell fewer than
+  a client. None of the three suspect commits built. The main thread's 0.5 ms: 0.81 to 1.56 ms with the 37,000 cell
+  floods and under 0.2 ms with small ones, so it goes with the flood's size; his game was running, so no timing was made.
+- gles_render_test (5): ES and desktop pictures agree and the shaders compile. Four lines are its "drew" floor (8) against
+  a darker e1m1 start (means 6.3 to 7.4); the fifth is 13 draw calls on the bound path (most 10), which costs draw calls,
+  not looks. Which calls, and what darkened the start: not found.
+- flatladder 7/0 alone; in a batch of four its VR rope climb once timed out before it took the rope (6/1), not looked into.

@@ -5357,11 +5357,13 @@ int flatLadderFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
     const int       hi = 1 - lo;
     bool            atTop = false;
     // (lookout) The ladder's face: the nearest of its hands' holds (findRungs: holds off it are another thing's, the
-    // wood behind it; lowered onto it off its top, the top hand is on the top's lip, behind the rungs).
+    // wood behind it; lowered onto it off its top, the top hand is on the top's lip, behind the rungs). Not a ladder
+    // volume's hold with no drawn rung: where the hand was in the volume, no face (AD's ad_e1m1, testfails2: lowered
+    // onto its near side, 10 in front of the wall's real rungs, those were dropped and he fell off it 80 up).
     float face = 1e30f;
     for (const Grip& g : c.grips)
     {
-        face = g.active ? za::min(face, rungDepth(holdNow(g), -out)) : face;
+        face = g.active && (!g.ledge.volume || g.ledge.drawn) ? za::min(face, rungDepth(holdNow(g), -out)) : face;
     }
     if (dir > 0 && topNow(c.grips[lo]) < shoulder.z)
     {
