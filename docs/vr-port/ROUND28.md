@@ -14832,3 +14832,31 @@ blow registers. Case 9's "pulled out: back in the hand" still fails now and then
 - vr_embed_test 7 and 24 fail 9 or 10 and 1 lines run alone in VR, the same without these changes: not looked into.
 - vr_embed_test 34: 13/2 (the hand on the held gib), the same on origin/next 57f8ed575d: not looked into.
 - agrunt 78, flash_grab, gles_render_test: not started.
+
+## drypockets: no dry pockets beside a flood (branch agent/drypockets, 2026-12-18)
+
+"testfails2" found small pockets dry well under a flood's surface. Two causes, one of them among the three suspects:
+
+- **A carved point no longer took the water of the cell beside it** (8af474a79a, 12-17, a speed-up; not a suspect). Where a
+  crater's wall cuts an 8 unit cell whose middle is rock, the cell itself is not flooded: `geomodwater::contents` asks its
+  six neighbours. That commit asked them for solid points only, but `VR_GeomodPointContents` (the server's and the client's
+  contents in a carve) hands a carved point over as empty. So every crater wall had dry pockets, up to about half a cell
+  deep. Empty points ask again; the map's own air beside a flood stays air (its compiled contents are looked at last).
+- **The part-carved cells along a pool ("slivers") stayed dry once the pool went down** (d8511bd96c, fluidprop). They flood
+  only while the carved cells beside them have the pool's source, and that was still the map's level. A finite pool that
+  fills a crater ends lower (the hall's -8.0 -> -8.3, vrgeomodwater's trough -16 -> -17), a source of its own, so all of them
+  counted as held back. A sliver goes by its pool's cell as it is now (`sourceNow`); a drained one floods nothing. The same
+  for the lids: none is made over a pool that went down (its own cells draw its surface; from the code, no picture of it).
+- The other two suspects (61b05fecda, d9872f40c1) have no part in it. No wall, cap or stale index either.
+- **What a player gets**: real contents, not only the test's count: what asks for a point's liquid there (the wade and swim
+  checks, floating things, splashes, blood) was told air. Not seen in the picture: the surface is cut from the crater itself,
+  and the hall's first crater looks the same before and after, from over it and from the rim.
+- **Dry points**, hall's eight craters in a row: 24 34 73 93 127 139 141 151 before, 0 at each after.
+- **Cost** (ThinLTO, alone on the machine, old new new old): 1500 frames in the hall's flooded craters 1.059 and 1.030 ms old,
+  1.044 and 1.027 new; the main thread's steps a carve and the solve (14 to 15 ms the hall's slowest) the same.
+- **The 0.5 ms check, alone on the machine**: 0.25 to 0.48 ms a carve with the hall's 22,000 cells (under it), 0.55 to 0.86
+  with e1m1's 37,000 (over it). Four fifths of it is `apply` (the new cells taken over, 0.41 to 0.68 ms), the rest the
+  models (0.08) and the mesh's swap (0.05). One hall carve of the old build took 3.0 ms in `gather`, once. Not changed here.
+- **Left, each with its own cause, none looked into**: lightcheck (it finds no vertex to compare: "compared=0"), lipcheck
+  (the finite pool settles at -296.0, the test wants a flood held at the lip), and mp_geomodflood's host with one cell fewer
+  than its clients (22049 against 22050 at the first crater, the same both before and after the second fix).
