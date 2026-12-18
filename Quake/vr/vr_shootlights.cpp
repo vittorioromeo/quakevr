@@ -13,8 +13,10 @@
 #include <glm/geometric.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/matrix.hpp>
+#include <glm/trigonometric.hpp>
 #include "common.h"
 #include "gl_model.h"
+#include "gl_texmgr.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -23,6 +25,8 @@
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_geomodtex.hpp"
+#include "vr_lightfixtures.hpp"
+#include "tunables/vr_tunables_misc_s.hpp"
 
 namespace qvr::shootlights
 {
@@ -39,6 +43,10 @@ constexpr double onBandFace   = 0.01;  // ... a band's: any sliver (its cluster 
 constexpr double bandTouch    = 2.0;   // a band's lamps this near each other are one light
 constexpr float  mostGlow     = 0.75f; // auto: a texture glowing over more of it is no lamp (a lava rock, a sign)
 constexpr int    labelTexMost = 1024;  // a texture's side, at most
+// shootlights2: a light texture painted without fullbrights (id's tlight10, tlight08): its texels this bright (the
+// brightest channel) are its lamps; every lamp grown this many texels (tlight02's lit yellow rim, tlight11's edges)
+constexpr int autoCut  = 200;
+constexpr int autoGrow = 2;
 
 [[nodiscard]] int wrapIndex(int v, int n)
 {
@@ -83,6 +91,13 @@ void span(const za::Vector<za::U8>& occupied, int n, int& start, int& len)
     len   = n - bestLen;
 }
 
+// A palette entry's brightest channel (0-255).
+[[nodiscard]] int brightness(za::U8 index)
+{
+    const unsigned c = d_8to24table[index];
+    return static_cast<int>(za::max(c & 0xffu, za::max((c >> 8) & 0xffu, (c >> 16) & 0xffu)));
+}
+
 } // namespace
 
 void findRegions(const texture_t* t, TexLamps& out)
@@ -94,14 +109,24 @@ void findRegions(const texture_t* t, TexLamps& out)
     {
         return;
     }
-    const int          W = static_cast<int>(t->width), H = static_cast<int>(t->height);
-    const za::SizeT    n  = static_cast<za::SizeT>(W) * static_cast<za::SizeT>(H);
-    const za::U8*      px = reinterpret_cast<const za::U8*>(t + 1);
-    za::Vector<za::U8> glow(n), dil(n), mask(n);
-    int                glowing = 0;
+    const int              W = static_cast<int>(t->width), H = static_cast<int>(t->height);
+    const za::SizeT        n     = static_cast<za::SizeT>(W) * static_cast<za::SizeT>(H);
+    const za::U8*          px    = reinterpret_cast<const za::U8*>(t + 1);
+    const geomodtex::Marks marks = geomodtex::marksOf(t->name);
+    za::Vector<za::U8>     glow(n), dil(n), mask(n);
+    int                    fullbright = 0;
     for (za::SizeT i = 0; i < n; i++)
     {
-        glow[i] = px[i] >= 224 ? 1 : 0;
+        fullbright += px[i] >= 224 ? 1 : 0;
+    }
+    // (what counts as lamp: its fullbrights; a light texture without them, its brightest texels; or as marked)
+    out.cut     = marks.lightCut >= 0 ? za::min(marks.lightCut, 255)
+                                      : (fullbright < minTexels && lightfixtures::lightTexture(t->name) ? autoCut : 0);
+    out.grow    = marks.lightGrow >= 0 ? za::min(marks.lightGrow, 2) : autoGrow;
+    int glowing = 0;
+    for (za::SizeT i = 0; i < n; i++)
+    {
+        glow[i] = px[i] >= 224 || (out.cut > 0 && brightness(px[i]) >= out.cut) ? 1 : 0;
         glowing += glow[i];
     }
     if (glowing < minTexels)
@@ -145,10 +170,10 @@ void findRegions(const texture_t* t, TexLamps& out)
             mask[i]           = glow[i] || all ? 1 : 0;
         }
     }
-    // (joined 8-way, across the tile's edges)
+    // (joined 8-way, across the tile's edges; a region of enough texels a lamp)
     out.label.assign(n, noRegion);
     za::Vector<int> comp(n, -1), stack, cells;
-    int             comps = 0;
+    int             comps = 0, regions = 0;
     for (za::SizeT seed = 0; seed < n; seed++)
     {
         if (!mask[seed] || comp[seed] >= 0)
@@ -179,40 +204,81 @@ void findRegions(const texture_t* t, TexLamps& out)
             }
         }
         comps++;
-        if (static_cast<int>(cells.size()) < minTexels || out.regions.size() >= static_cast<za::SizeT>(noRegion))
+        if (static_cast<int>(cells.size()) < minTexels || regions >= static_cast<int>(noRegion))
         {
             continue;
         }
-        const za::U8       r = static_cast<za::U8>(out.regions.size());
-        za::Vector<za::U8> cols(static_cast<za::SizeT>(W), 0), rows(static_cast<za::SizeT>(H), 0);
         for (const int j : cells)
         {
-            out.label[static_cast<za::SizeT>(j)] = r;
-            cols[static_cast<za::SizeT>(j % W)]  = 1;
-            rows[static_cast<za::SizeT>(j / W)]  = 1;
+            out.label[static_cast<za::SizeT>(j)] = static_cast<za::U8>(regions);
+        }
+        regions++;
+    }
+    // shootlights2: each lamp grown by its rim (a texel next to one lamp only joins it: lamps never merge)
+    for (int pass = 0; pass < out.grow; pass++)
+    {
+        za::Vector<za::U8> was = out.label;
+        for (int y = 0; y < H; y++)
+        {
+            for (int x = 0; x < W; x++)
+            {
+                const za::SizeT i = static_cast<za::SizeT>(y * W + x);
+                if (was[i] != noRegion)
+                {
+                    continue;
+                }
+                za::U8 joined = noRegion;
+                bool   two    = false;
+                for (int dy = -1; dy <= 1; dy++)
+                {
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        const za::U8 r = at(was, x + dx, y + dy);
+                        two            = two || (r != noRegion && joined != noRegion && r != joined);
+                        joined         = r != noRegion ? r : joined;
+                    }
+                }
+                out.label[i] = two ? noRegion : joined;
+            }
+        }
+    }
+    za::Vector<za::Vector<int>> each(static_cast<za::SizeT>(regions));
+    for (za::SizeT j = 0; j < n; j++)
+    {
+        if (out.label[j] != noRegion)
+        {
+            each[out.label[j]].pushBack(static_cast<int>(j));
+        }
+    }
+    for (int r = 0; r < regions; r++)
+    {
+        const za::Vector<int>& own = each[static_cast<za::SizeT>(r)];
+        za::Vector<za::U8>     cols(static_cast<za::SizeT>(W), 0), rows(static_cast<za::SizeT>(H), 0);
+        for (const int j : own)
+        {
+            cols[static_cast<za::SizeT>(j % W)] = 1;
+            rows[static_cast<za::SizeT>(j / W)] = 1;
         }
         Region g;
         span(cols, W, g.x0, g.w);
         span(rows, H, g.y0, g.h);
-        g.texels  = static_cast<int>(cells.size());
+        g.texels  = static_cast<int>(own.size());
         g.band    = g.w == W || g.h == H;
         double cs = 0.0, ct = 0.0;
-        for (const int j : cells)
+        for (const int j : own)
         {
             cs += wrapIndex(j % W - g.x0, W) + 0.5;
             ct += wrapIndex(j / W - g.y0, H) + 0.5;
         }
-        g.cs = cs / static_cast<double>(cells.size());
-        g.ct = ct / static_cast<double>(cells.size());
+        g.cs = cs / static_cast<double>(own.size());
+        g.ct = ct / static_cast<double>(own.size());
         g.mask.assign(static_cast<za::SizeT>(g.w) * static_cast<za::SizeT>(g.h), 0);
         for (int v = 0; v < g.h; v++)
         {
             for (int u = 0; u < g.w; u++)
             {
-                g.mask[static_cast<za::SizeT>(
-                    v * g.w + u)] = out.label[static_cast<za::SizeT>(wrapIndex(g.y0 + v, H) * W + wrapIndex(g.x0 + u, W))] == r
-                                        ? 1
-                                        : 0;
+                const za::U8 l = out.label[static_cast<za::SizeT>(wrapIndex(g.y0 + v, H) * W + wrapIndex(g.x0 + u, W))];
+                g.mask[static_cast<za::SizeT>(v * g.w + u)] = l == static_cast<za::U8>(r) ? 1 : 0;
             }
         }
         out.regions.pushBack(ZA_MOVE(g));
@@ -284,10 +350,10 @@ int findRoot(za::Vector<int>& parent, int i)
     return i;
 }
 
-// The lamps of world surface `item`.
-void surfaceLamps(World& w, const qmodel_t& m, int item, za::Vector<glm::dvec2>& poly, za::Vector<glm::dvec2>& scratch)
+// The lamps of surface `item` (the bsp's) on brush model `sub`.
+void surfaceLamps(World& w, const qmodel_t& m, int item, int sub, za::Vector<glm::dvec2>& poly, za::Vector<glm::dvec2>& scratch)
 {
-    const msurface_t& s = m.surfaces[m.firstmodelsurface + item];
+    const msurface_t& s = m.surfaces[item];
     if (!s.texinfo || !s.plane || s.numedges < 3 || (s.flags & (SURF_DRAWSKY | SURF_DRAWTURB)) ||
         s.texinfo->texnum < 0 || s.texinfo->texnum >= static_cast<int>(w.textures.size()))
     {
@@ -346,17 +412,20 @@ void surfaceLamps(World& w, const qmodel_t& m, int item, za::Vector<glm::dvec2>&
                 clipAxis(poly, 0, a + g.w, -1.0, scratch);
                 clipAxis(poly, 1, b, 1.0, scratch);
                 clipAxis(poly, 1, b + g.h, -1.0, scratch);
-                if (poly.size() < 3 || area(poly) < (g.band ? onBandFace : onFace) * g.w * g.h)
+                const double on = poly.size() < 3 ? 0.0 : area(poly);
+                if (poly.size() < 3 || on < (g.band ? onBandFace : onFace) * g.w * g.h)
                 {
                     continue;
                 }
                 Lamp l;
                 l.surface         = item;
+                l.sub             = sub;
                 l.region          = static_cast<int>(r);
                 l.ti              = i;
                 l.tj              = j;
                 l.texture         = s.texinfo->texnum;
                 l.normal          = N * side;
+                l.weight          = g.texels * za::min(on / (g.w * g.h), 1.0); // (its texels on the face)
                 glm::dvec2 middle = glm::dvec2{a + g.cs, b + g.ct};
                 if (!insidePoly(poly, middle))
                 {
@@ -389,26 +458,40 @@ void buildWorld(World& w, const qmodel_t* m)
 {
     w       = World{};
     w.model = m;
+    w.marks = geomodtex::generation();
     if (!m)
     {
         return;
     }
     q_strlcpy(w.name, m->name, sizeof(w.name));
-    w.surfaces = m->nummodelsurfaces;
+    w.surfaces = m->numsurfaces;
     w.textures.resize(static_cast<za::SizeT>(za::max(m->numtextures, 0)));
     for (int k = 0; k < m->numtextures; k++)
     {
         findRegions(m->textures[k], w.textures[static_cast<za::SizeT>(k)]);
     }
+    // (shootlights2: the brush models' surfaces too -- doors, lifts, rising pillars -- after the world's)
+    za::Vector<int> subOf(static_cast<za::SizeT>(za::max(m->numsurfaces, 0)), 0);
+    w.subFirst.assign(static_cast<za::SizeT>(za::max(m->numsubmodels, 1)) + 1, 0);
+    for (int k = 0; k < m->numsubmodels; k++)
+    {
+        const dmodel_t& d                         = m->submodels[k];
+        w.subFirst[static_cast<za::SizeT>(k)]     = d.firstface;
+        w.subFirst[static_cast<za::SizeT>(k) + 1] = d.firstface + d.numfaces;
+        for (int f = d.firstface; f < d.firstface + d.numfaces && f < m->numsurfaces; f++)
+        {
+            subOf[static_cast<za::SizeT>(f)] = k;
+        }
+    }
     za::Vector<glm::dvec2> poly, scratch;
-    w.first.resize(static_cast<za::SizeT>(m->nummodelsurfaces) + 1);
-    for (int i = 0; i < m->nummodelsurfaces; i++)
+    w.first.resize(static_cast<za::SizeT>(m->numsurfaces) + 1);
+    for (int i = 0; i < m->numsurfaces; i++)
     {
         w.first[static_cast<za::SizeT>(i)] = static_cast<int>(w.lamps.size());
-        surfaceLamps(w, *m, i, poly, scratch);
+        surfaceLamps(w, *m, i, subOf[static_cast<za::SizeT>(i)], poly, scratch);
     }
     w.first.back() = static_cast<int>(w.lamps.size());
-    // (a band's lamps that touch: one light)
+    // (a band's lamps that touch: one light; on one model)
     za::Vector<int> parent(w.lamps.size());
     for (za::SizeT i = 0; i < w.lamps.size(); i++)
     {
@@ -424,8 +507,8 @@ void buildWorld(World& w, const qmodel_t* m)
         for (za::SizeT j = i + 1; j < w.lamps.size(); j++)
         {
             const Lamp& b = w.lamps[j];
-            if (b.texture != a.texture || b.region != a.region || glm::any(glm::greaterThan(a.lo - bandTouch, b.hi)) ||
-                glm::any(glm::greaterThan(b.lo - bandTouch, a.hi)))
+            if (b.texture != a.texture || b.region != a.region || b.sub != a.sub ||
+                glm::any(glm::greaterThan(a.lo - bandTouch, b.hi)) || glm::any(glm::greaterThan(b.lo - bandTouch, a.hi)))
             {
                 continue;
             }
@@ -445,7 +528,7 @@ const Region& World::region(const Lamp& l) const
 
 bool World::current(const qmodel_t* m) const
 {
-    return m && model == m && surfaces == m->nummodelsurfaces && !strcmp(name, m->name);
+    return m && model == m && surfaces == m->numsurfaces && !strcmp(name, m->name) && marks == geomodtex::generation();
 }
 
 int World::find(int surface, int region, int ti, int tj) const
@@ -463,6 +546,22 @@ int World::find(int surface, int region, int ti, int tj) const
         }
     }
     return -1;
+}
+
+Place placeOf(const float* origin, const float* angles)
+{
+    // (as R_RotateForEntity turns a brush model: yaw about z, -pitch about y, roll about x)
+    Place            p;
+    const double     y = glm::radians(static_cast<double>(angles[1]));
+    const double     x = glm::radians(-static_cast<double>(angles[0]));
+    const double     r = glm::radians(static_cast<double>(angles[2]));
+    const glm::dmat3 yaw{glm::cos(y), glm::sin(y), 0.0, -glm::sin(y), glm::cos(y), 0.0, 0.0, 0.0, 1.0};
+    const glm::dmat3 pitch{glm::cos(x), 0.0, -glm::sin(x), 0.0, 1.0, 0.0, glm::sin(x), 0.0, glm::cos(x)};
+    const glm::dmat3 roll{1.0, 0.0, 0.0, 0.0, glm::cos(r), glm::sin(r), 0.0, -glm::sin(r), glm::cos(r)};
+    p.turn   = yaw * pitch * roll;
+    p.origin = glm::dvec3{origin[0], origin[1], origin[2]};
+    p.found  = true;
+    return p;
 }
 
 namespace
@@ -537,20 +636,10 @@ int surfaceAlong(const qmodel_t& m, const mnode_t* node, const glm::dvec3& a, co
     return surfaceAlong(m, node->children[side ^ 1], mid, b, hit, depth + 1);
 }
 
-} // namespace
-
-int lampAlong(const World& w, const qmodel_t& m, const glm::dvec3& a, const glm::dvec3& b, glm::dvec3& hit)
+// The lamp of surface `item` (the bsp's) at `hit` (on its plane): its glowing texels there; -1 none.
+[[nodiscard]] int lampAt(const World& w, const qmodel_t& m, int item, const glm::dvec3& hit)
 {
-    if (w.lamps.empty() || !m.nodes)
-    {
-        return -1;
-    }
-    const int item = surfaceAlong(m, m.nodes, a, b, hit, 0);
-    if (item < 0 || item >= m.nummodelsurfaces)
-    {
-        return -1;
-    }
-    const msurface_t& s = m.surfaces[m.firstmodelsurface + item];
+    const msurface_t& s = m.surfaces[item];
     if (!s.texinfo || s.texinfo->texnum < 0 || s.texinfo->texnum >= static_cast<int>(w.textures.size()))
     {
         return -1;
@@ -565,20 +654,115 @@ int lampAlong(const World& w, const qmodel_t& m, const glm::dvec3& a, const glm:
     const double st = hit.x * vs[0] + hit.y * vs[1] + hit.z * vs[2] + vs[3];
     const double tt = hit.x * vt[0] + hit.y * vt[1] + hit.z * vt[2] + vt[3];
     const int    x = static_cast<int>(za::floor(st)), y = static_cast<int>(za::floor(tt));
-    const za::U8 r = tl.label[static_cast<za::SizeT>(wrapIndex(y, tl.H) * tl.W + wrapIndex(x, tl.W))];
-    if (r == noRegion)
+    // (the lamp of texel x, y on this face; -1 none: the lamp's frame, the wall round it, or its tile not on the face)
+    const auto lampOf = [&](int tx, int ty, double ps, double pt)
     {
-        return -1; // (the lamp's frame, the wall round it)
+        const za::U8 r = tl.label[static_cast<za::SizeT>(wrapIndex(ty, tl.H) * tl.W + wrapIndex(tx, tl.W))];
+        if (r == noRegion)
+        {
+            return -1;
+        }
+        const Region& g = tl.regions[r];
+        return w.find(item,
+                      r,
+                      static_cast<int>(za::floor((ps - g.x0) / tl.W)),
+                      static_cast<int>(za::floor((pt - g.y0) / tl.H)));
+    };
+    const int on = lampOf(x, y, st, tt);
+    // shootlights4: a near miss (between tlight10's bulbs, by a strip's lamp) hits the nearest lamp on the face within
+    // vr_shootlights_near texels (ring by ring outwards; the nearest texel's centre in a ring wins)
+    const int reach = za::clamp(static_cast<int>(vr_shootlights_near.value), 0, 64);
+    for (int ring = 1; on < 0 && ring <= reach; ring++)
+    {
+        int    best  = -1;
+        double bestD = static_cast<double>(reach) * reach + 1.0;
+        for (int dy = -ring; dy <= ring; dy++)
+        {
+            for (int dx = -ring; dx <= ring; dx += (dy == -ring || dy == ring) ? 1 : 2 * ring)
+            {
+                const double ps = x + dx + 0.5, pt = y + dy + 0.5;
+                const double d = (ps - st) * (ps - st) + (pt - tt) * (pt - tt);
+                if (d < bestD)
+                {
+                    const int l = lampOf(x + dx, y + dy, ps, pt);
+                    if (l >= 0)
+                    {
+                        best  = l;
+                        bestD = d;
+                    }
+                }
+            }
+        }
+        if (best >= 0 && bestD <= static_cast<double>(reach) * reach)
+        {
+            return best;
+        }
     }
-    const Region& g = tl.regions[r];
-    return w.find(item, r, static_cast<int>(za::floor((st - g.x0) / tl.W)), static_cast<int>(za::floor((tt - g.y0) / tl.H)));
+    return on;
+}
+
+} // namespace
+
+int surfaceOn(const World& w, const qmodel_t& m, int sub, const glm::dvec3& a, const glm::dvec3& b, glm::dvec3& hit, bool lampsOnly)
+{
+    if (sub == 0)
+    {
+        const int item = m.nodes ? surfaceAlong(m, m.nodes, a, b, hit, 0) : -1;
+        return item < 0 || item >= m.nummodelsurfaces ? -1 : m.firstmodelsurface + item;
+    }
+    if (sub < 0 || sub + 1 >= static_cast<int>(w.subFirst.size()))
+    {
+        return -1;
+    }
+    // (a brush model's few faces each asked: the nearest the line crosses on its face)
+    double best = 2.0;
+    int    item = -1;
+    for (int f = w.subFirst[static_cast<za::SizeT>(sub)]; f < w.subFirst[static_cast<za::SizeT>(sub) + 1]; f++)
+    {
+        const msurface_t& s = m.surfaces[f];
+        if (!s.plane || s.numedges < 3 || (s.flags & (SURF_DRAWSKY | SURF_DRAWTURB)) ||
+            (lampsOnly && w.first[static_cast<za::SizeT>(f)] == w.first[static_cast<za::SizeT>(f) + 1]))
+        {
+            continue;
+        }
+        const glm::dvec3 n{s.plane->normal[0], s.plane->normal[1], s.plane->normal[2]};
+        const double     fa = glm::dot(n, a) - s.plane->dist, fb = glm::dot(n, b) - s.plane->dist;
+        if ((fa < 0.0) == (fb < 0.0) || za::abs(fa - fb) < 1e-9)
+        {
+            continue;
+        }
+        const double     t   = fa / (fa - fb);
+        const glm::dvec3 mid = a + (b - a) * t;
+        if (t < best && onSurface(m, s, mid))
+        {
+            best = t;
+            item = f;
+            hit  = mid;
+        }
+    }
+    return item;
+}
+
+int lampAlong(const World& w, const qmodel_t& m, const glm::dvec3& a, const glm::dvec3& b, glm::dvec3& hit)
+{
+    const int item = w.lamps.empty() ? -1 : surfaceOn(w, m, 0, a, b, hit, true);
+    return item < 0 ? -1 : lampAt(w, m, item, hit);
+}
+
+int lampOnSub(const World& w, const qmodel_t& m, int sub, const glm::dvec3& a, const glm::dvec3& b, glm::dvec3& hit)
+{
+    const int item = w.lamps.empty() || sub <= 0 ? -1 : surfaceOn(w, m, sub, a, b, hit, true);
+    return item < 0 ? -1 : lampAt(w, m, item, hit);
 }
 
 // ---- Texture marks ------------------------------------------------------------------------------------------------
 
 bool autoShootable(const TexLamps& tl)
 {
-    return !tl.regions.empty() && tl.tex && tl.tex->name[0] != '+' && tl.tex->name[0] != '-' && tl.glow <= mostGlow;
+    // (shootlights2: an animated light texture too -- its lamps the first frame's, dark in every frame)
+    const bool animated = tl.tex && (tl.tex->name[0] == '+' || tl.tex->name[0] == '-');
+    return !tl.regions.empty() && tl.tex && (!animated || lightfixtures::lightTexture(tl.tex->name + 2)) &&
+           tl.glow <= mostGlow;
 }
 
 bool markedShootable(const TexLamps& tl)

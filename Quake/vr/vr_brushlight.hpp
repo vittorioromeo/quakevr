@@ -225,6 +225,7 @@ struct LightView
     int        style{0}, surface{-1};
     bool       off{false}, generated{false};
     bool       sky{false}; // skylight: a hole's soft light's slot (below): no fixture's, no map entity's
+    double     dim{0.0};   // shootlights2: the share of it taken off (lit, its lamps partly shot out)
 };
 [[nodiscard]] int lightCount();
 bool              lightView(int i, LightView& out);
@@ -233,6 +234,8 @@ bool              lightView(int i, LightView& out);
 // Light `i` switched off or on: its share 0 in the bakes from now, its compiled light taken off the world surfaces
 // carveDelta relights. Main thread, the bake and the relight stopped (sync), the map's lights read (prepare).
 void setLightOff(int i, bool off);
+// shootlights2: light `i` dimmed: `dim` (0-1) of it taken off as setLightOff takes all of it (0: lit as compiled).
+void setLightDim(int i, double dim);
 // skylight: the soft light a roof holed to the sky throws into the room (vr_skyholes.hpp finds the holes): a few
 // lights after the map's own, in no compiled light, added by the bakes and by carveDelta where their line is clear.
 // skyLightFirst: the first one's index (-1: no world). setSkyLight: slot `k` lit (at `origin`: `value` light units at

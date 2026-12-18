@@ -76,6 +76,8 @@
 #include "tunables/vr_tunables_misc_l.hpp"
 #include "tunables/vr_tunables_misc_p.hpp"
 #include "tunables/vr_tunables_misc_r.hpp"
+#include "tunables/vr_tunables_misc_s.hpp"
+#include "vr_shootlights.hpp"
 #include "tunables/vr_tunables_ragdoll.hpp"
 #include "tunables/vr_tunables_ragimpact.hpp"
 #include "tunables/vr_tunables_throw.hpp"
@@ -1432,6 +1434,43 @@ void noteRagImpacts(const b3ContactEvents& events)
     }
 }
 
+// shootlights2: a thrown or knocked prop (a crate, a gun, a barrel) striking the level (the world, a door, a lift)
+// at vr_shootlights_prop_speed or faster: a hit on the lamp there (vr_shootlights.cpp), vr_shootlights_prop a m/s.
+void noteLampHits(const b3ContactEvents& events)
+{
+    const float least  = za::max(static_cast<float>(vr_shootlights_prop_speed.value), 0.5f);
+    const auto  kindAt = [](int n)
+    { return n > 0 && n < static_cast<int>(world->slots.size()) ? world->slots[n].kind : Kind::None; };
+    for (int i = 0; i < events.hitCount; i++)
+    {
+        const b3ContactHitEvent& e = events.hitEvents[i];
+        if (e.approachSpeed < least || !b3Shape_IsValid(e.shapeIdA) || !b3Shape_IsValid(e.shapeIdB))
+        {
+            continue;
+        }
+        for (int side = 0; side < 2; side++)
+        {
+            const int a = numOf(side ? e.shapeIdB : e.shapeIdA), b = numOf(side ? e.shapeIdA : e.shapeIdB);
+            if (kindAt(a) != Kind::Prop || b < 0 || (b != 0 && kindAt(b) != Kind::Mover))
+            {
+                continue;
+            }
+            const glm::vec3 n{static_cast<float>(e.normal.x),
+                              static_cast<float>(e.normal.y),
+                              static_cast<float>(e.normal.z)};
+            // (the lamps under the prop's face: half its middle size, the struck face's; shootlights4)
+            const edict_t* prop = EDICT_NUM(a);
+            const float    sx = prop->v.size[0], sy = prop->v.size[1], sz = prop->v.size[2];
+            const float    middle = sx + sy + sz - za::max(sx, za::max(sy, sz)) - za::min(sx, za::min(sy, sz));
+            qvr::shootlights::strike(world->toU(e.point),
+                                     side ? -n : n,
+                                     e.approachSpeed * static_cast<float>(vr_shootlights_prop.value),
+                                     EDICT_NUM(b),
+                                     za::clamp(middle * 0.5f, 2.f, 32.f));
+        }
+    }
+}
+
 // The step's touches, as the old solver's: a prop meeting another entity's body (a monster, a door) touches it
 // (QC's damage, sounds); props hitting each other hard touch each other (a thrown box into a pile: its knock, the
 // throw over). Landing on the world touches nothing (as before).
@@ -1440,6 +1479,7 @@ void touches(za::Vector<za::Pair<int, int>>& out)
     const b3ContactEvents events = b3World_GetContactEvents(world->id);
     const auto            kindAt = [](int n)
     { return n > 0 && n < static_cast<int>(world->slots.size()) ? world->slots[n].kind : Kind::None; };
+    noteLampHits(events);
     for (int i = 0; i < events.beginCount; i++)
     {
         const b3ContactBeginTouchEvent& e = events.beginEvents[i];

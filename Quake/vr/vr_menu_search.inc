@@ -486,26 +486,31 @@ void searchNoteRecent(int entry)
             const char* alias;
             const char* setting;
             float       score{1.42f};
-        } aliases[] = {{"brightness", "gamma"},
-                       {"brightness", "vr_gamma"},
-                       {"smooth turning", "vr_menu_turning"},
-                       {"continuous turning", "vr_menu_turning"},
-                       {"continuous turning", "vr_snap_turn"},
-                       {"turn speed", "vr_turn_speed"},
-                       {"resolution", "vr_render_scale"},
-                       {"resolution", "vr_flat_render_scale"},
-                       {"resolution", "vr_flat_upscale", 1.36f},
-                       {"grass", "vr_menu_grass"},
-                       {"vegetation", "vr_menu_grass"},
-                       {"vegetation", "vr_grass_quality"},
-                       {"destruction", "vr_geomod"},
-                       {"destructible walls", "vr_geomod"},
-                       {"geomodding", "vr_geomod"},
-                       {"sound", "volume"},
-                       {"music", "bgmvolume"},
-                       {"turning speed", "vr_turn_speed"},
-                       {"field of view", "fov"},
-                       {"snap turning", "vr_menu_turning"}};
+        } aliases[] =
+            {{"brightness", "gamma"},
+             {"brightness", "vr_gamma"},
+             {"smooth turning", "vr_menu_turning"},
+             {"continuous turning", "vr_menu_turning"},
+             {"continuous turning", "vr_snap_turn"},
+             {"turn speed", "vr_turn_speed"},
+             {"resolution", "vr_render_scale"},
+             {"resolution", "vr_flat_render_scale"},
+             {"resolution", "vr_flat_upscale", 1.36f},
+             {"grass", "vr_menu_grass"},
+             {"vegetation", "vr_menu_grass"},
+             {"vegetation", "vr_grass_quality"},
+             {"destruction", "vr_geomod"},
+             {"destructible walls", "vr_geomod"},
+             {"geomodding", "vr_geomod"},
+             {"shootable lights", "vr_shootlights"},
+             {"destroyable lights", "vr_shootlights"},
+             {"destructible lights", "vr_shootlights"},
+             {"breakable lights", "vr_shootlights"},
+             {"sound", "volume"},
+             {"music", "bgmvolume"},
+             {"turning speed", "vr_turn_speed"},
+             {"field of view", "fov"},
+             {"snap turning", "vr_menu_turning"}};
         for (const auto& a : aliases)
             if (phrase == a.alias && e.lowCvar == a.setting)
                 total = za::fmax(total, a.score);

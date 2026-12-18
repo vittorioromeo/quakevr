@@ -34,6 +34,7 @@
 #include "cvars/vr_cvars_water.hpp"
 #include "tunables/vr_tunables_adgun.hpp"
 #include "tunables/vr_tunables_misc_f.hpp"
+#include "tunables/vr_tunables_misc_s.hpp"
 #include "tunables/vr_tunables_walljump.hpp"
 #include "vr_api_core.h"
 #include "Zancle/Base/Strcmp.hpp"
@@ -188,21 +189,27 @@ void woodDust(const glm::vec3& org, const glm::vec3& dir, int count)
 // out along `dir` (the surface's facing) and falling; a quick warm flash where it was struck.
 void glassShards(const glm::vec3& org, const glm::vec3& dir, int count)
 {
-    const double    now = cl.time; // (one read: the frame's time)
-    const glm::vec3 out = glm::length(dir) > 0.01f ? glm::normalize(dir) : glm::vec3{0.f, 0.f, -1.f};
+    const double    now  = cl.time; // (one read: the frame's time)
+    const glm::vec3 out  = glm::length(dir) > 0.01f ? glm::normalize(dir) : glm::vec3{0.f, 0.f, -1.f};
+    const float     size = za::clamp(static_cast<float>(vr_shootlights_glass_size.value), 0.1f, 10.f);
+    // (shootlights2: more of them, bigger, flying further and tumbling; a third glinting -- catching the light as they
+    // turn -- so they read in a dark room)
     make(count,
          [&](Particle& p, int)
     {
         p.cell        = CellSpark;
         const float w = vrand::range(rng, 0.75f, 1.f);
-        p.color       = glm::vec4{w * 0.82f, w * 0.93f, w, vrand::range(rng, 0.7f, 1.f)};
-        p.die         = now + vrand::range(rng, 0.7f, 1.5f);
-        p.scale       = vrand::range(rng, 0.35f, 0.9f);
+        p.color       = glm::vec4{w * 0.82f, w * 0.93f, w, vrand::range(rng, 0.75f, 1.f)};
+        p.die         = now + vrand::range(rng, 0.9f, 1.8f);
+        p.scale       = vrand::range(rng, 0.4f, 1.1f) * size;
         p.type        = Rock;
         p.spinBack    = rndi(0, 2);
+        p.spin        = vrand::range(rng, -14.f, 14.f);
         p.acc         = gravity(1.f);
-        p.org         = org + inBox(1.5f);
-        p.vel         = out * vrand::range(rng, 30.f, 120.f) + inBox(70.f);
+        p.org         = org + inBox(2.f);
+        p.vel         = out * vrand::range(rng, 50.f, 190.f) + inBox(95.f);
+        p.additive    = vrand::range(rng, 0.f, 1.f) < 0.33f;
+        p.color       = p.additive ? glm::vec4{0.55f * w, 0.6f * w, 0.66f * w, 1.f} : p.color;
     });
     make(static_cast<float>(count) * 0.25f,
          [&](Particle& p, int)

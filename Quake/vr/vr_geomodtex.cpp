@@ -14,6 +14,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
@@ -49,6 +50,7 @@ struct Table
     za::Atomic<int>              count{0};
     bool                         saved{true};
     char                         pathText[MAX_OSPATH]{};
+    unsigned                     generation{0}; // (bumped at each change: generation())
 };
 // Allocated once on the main thread at load. Worker lookups never trigger file access.
 struct MarksFile
@@ -66,12 +68,13 @@ constexpr const char* fileHead =
     "// Written by the Texture Tweaks window (vr_texstudio) and vr_geomod_tex; read at each map's load (and\n"
     "// vr_geomod_tex_reload). One line a texture (its animation's +0/-0 prefix left out), only what is set:\n"
     "//   <texture> [material <unknown|metal|stone|brick|rock|wood|dirt>] [size <x>] [resist <x>] [debris <x>] [weight <x>]\n"
-    "//             [lightshoot <0|1>] [lighthealth <x>]\n"
+    "//             [lightshoot <0|1>] [lighthealth <x>] [lightcut <0-255>] [lightgrow <0-2>]\n"
     "// material: what it breaks as instead of what its name reads as (its crater's size, its inside, a door's weight);\n"
     "// size: its craters' radius, times; resist: the damage a crater takes, times (a weak blast may carve nothing);\n"
     "// debris: its craters' rubble, times; weight: a blown-off door of it, times. Each on top of its material's.\n"
     "// lightshoot: whether its lamps (its glowing parts) are shot out (none: a glowing texture, not animated, is);\n"
-    "// lighthealth: their health, times (shootlights, vr_shootlights.hpp).\n";
+    "// lighthealth: their health, times (shootlights, vr_shootlights.hpp); lightcut: what counts as lamp (0: its\n"
+    "// fullbright texels; 1-255: also those at least this bright); lightgrow: each lamp grown by 0-2 texels (its rim).\n";
 
 [[nodiscard]] const char* baseName(const char* texture)
 {
@@ -101,7 +104,7 @@ constexpr const char* fileHead =
 [[nodiscard]] bool isDefault(const Marks& m)
 {
     return m.material < 0 && near1(m.size) && near1(m.resist) && near1(m.debris) && near1(m.weight) &&
-           m.lightShoot < 0 && near1(m.lightHealth);
+           m.lightShoot < 0 && near1(m.lightHealth) && m.lightCut < 0 && m.lightGrow < 0;
 }
 
 // Two decimals, as written (the kept marks read back the same).
@@ -120,6 +123,8 @@ constexpr const char* fileHead =
     o.weight      = hundredths(m.weight, 0.05f, 20.f);
     o.lightShoot  = m.lightShoot < 0 ? -1 : (m.lightShoot ? 1 : 0);
     o.lightHealth = hundredths(m.lightHealth, 0.05f, 20.f);
+    o.lightCut    = m.lightCut < 0 ? -1 : za::min(m.lightCut, 255);
+    o.lightGrow   = m.lightGrow < 0 ? -1 : za::min(m.lightGrow, 2);
     return o;
 }
 
@@ -172,6 +177,14 @@ constexpr const char* fileHead =
     else if (!q_strcasecmp(key, "lighthealth"))
     {
         m.lightHealth = v;
+    }
+    else if (!q_strcasecmp(key, "lightcut"))
+    {
+        m.lightCut = q_strcasecmp(value, "auto") ? static_cast<int>(v) : -1;
+    }
+    else if (!q_strcasecmp(key, "lightgrow"))
+    {
+        m.lightGrow = q_strcasecmp(value, "auto") ? static_cast<int>(v) : -1;
     }
     else
     {
@@ -228,6 +241,14 @@ bool save()
             k += q_snprintf(line + k, sizeof(line) - static_cast<za::SizeT>(k), " lightshoot %d", e.marks.lightShoot);
         }
         add("lighthealth", e.marks.lightHealth);
+        if (e.marks.lightCut >= 0)
+        {
+            k += q_snprintf(line + k, sizeof(line) - static_cast<za::SizeT>(k), " lightcut %d", e.marks.lightCut);
+        }
+        if (e.marks.lightGrow >= 0)
+        {
+            k += q_snprintf(line + k, sizeof(line) - static_cast<za::SizeT>(k), " lightgrow %d", e.marks.lightGrow);
+        }
         out += line;
         out += "\n";
     }
@@ -323,6 +344,11 @@ Marks marksOf(const char* texture)
     return i >= 0 ? marksTable.data->entries[static_cast<za::SizeT>(i)].marks : Marks{};
 }
 
+unsigned generation()
+{
+    return marksTable.data ? marksTable.data->generation : 0u;
+}
+
 bool set(const char* texture, const Marks& m)
 {
     ensureLoaded();
@@ -333,6 +359,7 @@ bool set(const char* texture, const Marks& m)
     }
     const Marks c = clamped(m);
     const int   i = findEntry(texture);
+    table.generation++;
     if (i >= 0)
     {
         table.entries[static_cast<za::SizeT>(i)].marks = c; // (a default one kept, not written: never moved)
@@ -364,6 +391,7 @@ void load()
     auto& table = *marksTable.data;
     table.saved = true;
     table.count.storeRelease(0);
+    table.generation++;
     char* data = reinterpret_cast<char*>(COM_LoadMallocFile(fileName(), nullptr));
     if (!data)
     {

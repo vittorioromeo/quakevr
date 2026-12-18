@@ -3,7 +3,7 @@
 // on top of its material's: crater size, resistance (the damage a crater of a size takes), rubble, a blown-off door's
 // weight. Kept in quakevr/data/geomod_textures.txt (vr_geomod_tex_file), one line a texture, sorted, only what is set:
 //   <texture> [material <unknown|metal|stone|brick|rock|wood|dirt>] [size <x>] [resist <x>] [debris <x>] [weight <x>]
-//             [lightshoot <0|1>] [lighthealth <x>]
+//             [lightshoot <0|1>] [lighthealth <x>] [lightcut <0-255>] [lightgrow <0-2>]
 // shootlights (vr_shootlights.hpp): whether its lamps are shot out (unmarked: a glowing texture, not animated, is)
 // and their health, times.
 // Read at each map's load (geomod::loadMaterials) and by vr_geomod_tex_reload; written by the Texture Tweaks window
@@ -24,10 +24,15 @@ struct Marks
     int   material{-1}; // a blastcarve::Material, -1 none (its name's)
     float size{1.f};    // its craters' radius, times (Materials Matter on)
     float resist{1.f}; // the damage its craters take, times: a blast carves as one of damage / resist (Materials Matter on)
-    float debris{1.f};      // its craters' rubble, times
-    float weight{1.f};      // a blown-off door of it: its density, times
-    int   lightShoot{-1};   // shootlights: its lamps shot out: -1 auto (a glowing texture not animated), 0 no, 1 yes
+    float debris{1.f};  // its craters' rubble, times
+    float weight{1.f};  // a blown-off door of it: its density, times
+    int lightShoot{-1}; // shootlights: its lamps shot out: -1 auto (a glowing texture; animated: a light's), 0 no, 1 yes
     float lightHealth{1.f}; // ... their health, times
+    // shootlights2: what counts as lamp: -1 auto (its fullbright texels; a light texture without them, its texels at
+    // least 200 bright), 0 fullbright only, 1-255 also every texel at least this bright (its brightest channel);
+    // lightGrow: each lamp grown this many texels (0-2; -1 auto: 2), so its rim goes dark with it.
+    int lightCut{-1};
+    int lightGrow{-1};
 };
 
 // `texture`'s marks (an animation's "+0"/"-0" prefix skipped; any case). Any thread: the table is fixed-size, a mark
@@ -38,6 +43,9 @@ struct Marks
 bool set(const char* texture, const Marks& m);
 
 void load(); // the file read again (each map's load)
+
+// Bumped at each change of any mark (set, load): shootlights' lamps found again (main thread).
+[[nodiscard]] unsigned generation();
 
 [[nodiscard]] int         count();    // textures with marks
 [[nodiscard]] const char* fileName(); // relative to quakevr/

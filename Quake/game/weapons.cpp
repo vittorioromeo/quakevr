@@ -4419,9 +4419,9 @@ void TraceAttack (float damage, glm::vec3 dir)
 	{
 		// BroadcastGunshotEffect(org);
 		qc::BroadcastGunshotEffect (org);
-		// QVR: a lamp of a light texture struck: its glass, its light (shootlights, vr_shootlights.cpp)
-		if (G->trace_ent == G->world)
-			qvr::shootlights::bullet (G->trace_endpos, dir, damage);
+		// QVR: a lamp of a light texture struck: its glass, its light (shootlights, vr_shootlights.cpp; the world's or
+		// a brush model's -- a door, a lift, a rising pillar)
+		qvr::shootlights::bullet (G->trace_endpos, dir, damage, G->trace_ent.ed ());
 	}
 	// };
 }
@@ -5283,8 +5283,8 @@ void LightningDamage (glm::vec3 p1, glm::vec3 p2, Ent from, float damage)
 	// traceline(p1, p2, MOVE_HITGIBS | MOVE_HITMODEL | vr_lightning_hitpass, self); // VR: gibs and heads too (vr_gib_destroy), monsters' models (precise hits),
 	bi::traceline (p1, p2, (float)((int)768.0f | (int)G->vr_lightning_hitpass), G->self);
 	// QVR: the beam's end on a lamp of a light texture (shootlights, vr_shootlights.cpp)
-	if (G->trace_ent == G->world && G->trace_fraction < 1.0f)
-		qvr::shootlights::projectile (G->trace_endpos, p2 - p1, damage);
+	if (G->trace_fraction < 1.0f)
+		qvr::shootlights::projectile (G->trace_endpos, p2 - p1, damage, G->trace_ent.ed ());
 	// VR_ShotPush(trace_ent, p1, trace_endpos, p2 - p1, QVR_SHOTPUSH_LIGHTNING, damage / 30);
 	qc::VR_ShotPush (G->trace_ent, p1, G->trace_endpos, p2 - p1, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, damage / 30.0f);
 	// VR_Gib_TraceHeld(p1, p2);              // and one held in the other hand
