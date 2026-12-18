@@ -14641,3 +14641,34 @@ with no solid behind them (a Box3D wall), differences under 2 units.
 - **Cost:** medians of six interleaved runs a side, LTO, e1m1, PC (not measured on a Quest). One blast: 0.03 ms of the main
   thread before and after, the worst carve frame 1.71 and 1.67 ms. Twenty at one spot: 0.63 and 0.82 ms in all (0.01 ms more a
   carve), the worst carve frame 8.89 and 8.85 ms; on the pool 1.13 and 1.19 ms.
+
+### craterfloor, second round
+
+- **geomoddoors: a fault of the sides above, fixed, and one of the test's.** The sides went up to the rock's surface also where
+  rock was left in the box on the other side of them. At the floor that was an edge Box3D doesn't know to be joined to it,
+  and the door's pieces caught on it: each contact with a side asked of the game's trace, seeds 1 to 12, about 7,100
+  recorded with no surface there, most at the floor's height with a sideways push. The sides now end 1 unit under the
+  surface (`sidesOf`, `rim`). With that about 300, nearly all at one doorway where a blast pushes a piece hard into rock
+  that is there. The compare above (geomodphys "sample") asks 1.2 units beside a line that misses a side, no longer 0.3: the
+  gap is 1 unit, and no prop gets into it.
+- **The seeds**, 1 to 12, checks failed of 576: next 10, this branch before the rim 11; the doorway walk in VR 2 and 3 seeds
+  of 12 (with the rim 2), the flat walk 1 each. One seed's result changes from run to run on both sides. Most of the rest
+  was the light piece the hand misses (next 6 seeds of 12): the test took the heaviest, in the heap, and the hand met a
+  neighbour first. It now takes the heaviest with no other piece in the hand's way, if there is one; the checks are the same.
+- **A remote player was thrown out of the game when a lamp was hit** without breaking ("Illegible server message 127"). This
+  is what mp_geomod's "client B gets no carve records" was: B had left. shootlights6 (1a3ec57563) made the lamp's surface
+  number a long in the message, and the server's filter (`knownMessage`, vr_server.cpp) still counted a short, so it sent B
+  a message cut in the wrong place. mp_geomod 12/5 before, 40/0 after.
+- **Lamps' lines of sight** (vr_shootlights_server.cpp, the loose shot and the blast) pass nothing now: `serverLine(a, b)`
+  passes the world, and SV_Move then skips all the world owns, so a lamp behind a carved wall's pieces or a shut door was
+  hit through them.
+- **The crates' and debris' planners keep the two-argument line:** they run at a map's start only, before any carve and not
+  on a saved game, the entities' boxes are obstacles of their own there, and `supplies`' line starts inside its crate.
+- **Still to change in the portals' code** (left to telecarve, who is editing it): vr_portals.cpp, the hand's line from its
+  root to the gate (`serverLine(root, on)`), and vr_portals_gates.cpp, the two lines of a force grab through a gate
+  (`serverLine(from, entry)`, `serverLine(exit, point)`), should pass `nullptr` as the third argument. As they are, carved
+  pieces and shut doors don't stop them: a hand or a grab goes through a gate behind rock.
+- **The crash at the quit with a crater under way:** the blasts waiting (`blastcarve`'s state, a file's static) were torn
+  down at exit, in no set order with the brushes' registry and the pool. `blastcarve::shutdown()` lets them go first in
+  VR_ServerShutdown. Twenty quits 1 to 20 frames after a blast: next 5 crashed (exits 0xC0000005 and 0xC0000374), this 0.
+
