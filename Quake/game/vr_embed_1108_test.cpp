@@ -557,7 +557,8 @@ void VR_E8_Step ()
 			{
 				// VR_EH_HandTo(VRGetHandPos(cVR_MainHand) - w.vr_stick_dir * 50, 1.6);
 				v4 = (E (G->self)->handpos * 1.0f) + (E (G->self)->offhandpos * 0.0f);
-				qc::VR_EH_HandTo (v4 - (E (w)->vr_stick_dir * 50.0f), 1.60000002f);
+				// testfails3: in 0.8 s, not 1.6: eased in, that tug read 0.40 of the 0.80 m/s an axe in a living body needs.
+				qc::VR_EH_HandTo (v4 - (E (w)->vr_stick_dir * 50.0f), 0.800000012f);
 			}
 			// VR_ET_To(11);
 			qc::VR_ET_To (11.0f);
