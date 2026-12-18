@@ -20,6 +20,9 @@
 //     file): map after map, every light a lamp with the mask he saw, every "wrong" none. "lamp_verdicts: ...".
 //   vr_shootlights_test s5_strength: a tlight02 lamp's light (e1m1) at Light Strength 2 relights the floor under it
 //     brighter, back at 1 as before. "shootlights5_strength: ...".
+//   vr_shootlights_test blast: lightsroom -- a rocket's blast by one lamp of the map (the one with the most other lamps
+//     in its sight and radius): the lamps by it broken, its light dimmed; every lamp further off whole, their lights
+//     as they were. "shootlights_blast: ...".
 
 #include "vr_shootlights.hpp"
 #include "vr_shootlights_internal.hpp"
@@ -38,6 +41,7 @@
 #include "progs.h"
 #include "server.h"
 #include "gl_model.h"
+#include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_api_progs.h"
@@ -1645,6 +1649,169 @@ void fiveStrength2()
     five.t.verdict("shootlights5_strength");
 }
 
+// lightsroom: one blast among several lights.
+struct Blast
+{
+    testkit::Tally  t;
+    int             lamp{-1}, light{-1};
+    za::Vector<int> near, far, farLights;
+    int             tries{0};
+};
+Blast blastTest; // seat-shared: the self-test's
+
+constexpr double blastNear = 32.0, blastFar = 64.0; // broken this near a rocket's blast; whole from here on
+
+// The lamps by a blast at `o` and those from blastFar on (no band reaching nearer), and how many of those a blast of
+// radius 160 has in its sight.
+[[nodiscard]] int blastSplit(const World& w, const glm::dvec3& o, za::Vector<int>& near, za::Vector<int>& far)
+{
+    near.clear();
+    far.clear();
+    za::Vector<int> close; // (the clusters with a lamp nearer than blastFar)
+    const auto      away = [&](const Lamp& l) { return glm::length(glm::clamp(o, l.lo, l.hi) - o); };
+    const auto      sees = [&](const Lamp& l)
+    {
+        const trace_t tr = worldtrace::serverLine(glm::vec3{o}, glm::vec3{l.centre + l.normal});
+        return glm::dot(o - l.centre, l.normal) > 0.0 && tr.fraction >= 0.99f && !tr.startsolid;
+    };
+    for (za::SizeT i = 0; i < w.lamps.size(); i++)
+    {
+        const Lamp& l = w.lamps[i];
+        if (l.sub != 0)
+        {
+            continue;
+        }
+        if (away(l) < blastFar)
+        {
+            close.pushBack(l.cluster);
+        }
+        if (away(l) <= blastNear && sees(l) && markedShootable(w.textures[static_cast<za::SizeT>(l.texture)]))
+        {
+            near.pushBack(static_cast<int>(i));
+        }
+    }
+    int inSight = 0;
+    for (za::SizeT i = 0; i < w.lamps.size(); i++)
+    {
+        const Lamp& l = w.lamps[i];
+        if (l.sub != 0 || away(l) < blastFar ||
+            za::anyOf(close.begin(), close.end(), [&](int c) { return c == l.cluster; }))
+        {
+            continue;
+        }
+        far.pushBack(static_cast<int>(i));
+        inSight += away(l) < 160.0 && sees(l) && markedShootable(w.textures[static_cast<za::SizeT>(l.texture)]) ? 1 : 0;
+    }
+    return inSight;
+}
+
+void blastStart()
+{
+    blastTest          = Blast{};
+    const int    count = serverLamps();
+    const World* w     = serverWorld();
+    int          most  = 0;
+    glm::dvec3   at{0.0};
+    for (int i = 0; w && i < count; i++)
+    {
+        const Lamp& l = w->lamps[static_cast<za::SizeT>(i)];
+        if (l.sub != 0 || ownLight(i) < 0)
+        {
+            continue;
+        }
+        const glm::dvec3 o = l.centre + l.normal * 16.0;
+        za::Vector<int>  near, far;
+        const int        n = blastSplit(*w, o, near, far);
+        if (n > most && za::anyOf(near.begin(), near.end(), [&](int k) { return k == i; }))
+        {
+            most           = n;
+            at             = o;
+            blastTest.lamp = i;
+        }
+    }
+    if (!blastTest.t.check(blastTest.lamp >= 0, "shootlights_blast", "a lamp with other lamps in its blast's sight and radius"))
+    {
+        blastTest.t.verdict("shootlights_blast");
+        return;
+    }
+    (void)blastSplit(*w, at, blastTest.near, blastTest.far);
+    blastTest.light = ownLight(blastTest.lamp);
+    // (the lights of the far lamps that no nearer lamp feeds)
+    const auto farLamp = [&](int i)
+    { return za::anyOf(blastTest.far.begin(), blastTest.far.end(), [&](int k) { return k == i; }); };
+    for (int j = 0; j < brushlight::lightCount(); j++)
+    {
+        int  mine = 0;
+        bool all  = true;
+        for (int i = 0; i < count && all; i++)
+        {
+            int lights[16], n = 0;
+            lightsOfLamp(i, lights, 16, n);
+            for (int k = 0; k < n; k++)
+            {
+                if (lights[k] == j)
+                {
+                    mine++;
+                    all = all && farLamp(i);
+                }
+            }
+        }
+        if (mine > 0 && all)
+        {
+            blastTest.farLights.pushBack(j);
+        }
+    }
+    LampView v;
+    (void)serverLamp(blastTest.lamp, v);
+    Con_Printf(
+        "shootlights_blast: lamp %d (%s) at %.0f %.0f %.0f: %d lamps by the blast, %d others in its sight and "
+        "radius\n",
+        blastTest.lamp,
+        v.texture,
+        v.centre.x,
+        v.centre.y,
+        v.centre.z,
+        static_cast<int>(blastTest.near.size()),
+        most);
+    splash(glm::vec3{at}, 120.f, 160.f); // (a rocket's)
+    next("blast1", 4);
+}
+
+void blastDone()
+{
+    if ((lightfixtures::busy() || !worldrelight::idle()) && ++blastTest.tries < 2000)
+    {
+        next("blast1", 1);
+        return;
+    }
+    int nearBroken = 0, farBroken = 0, farOff = 0;
+    for (const int i : blastTest.near)
+    {
+        nearBroken += serverBroken(i) && clientBroken(i) ? 1 : 0;
+    }
+    for (const int i : blastTest.far)
+    {
+        farBroken += serverBroken(i) || clientBroken(i) ? 1 : 0;
+    }
+    for (const int j : blastTest.farLights)
+    {
+        farOff += off(j) ? 1 : 0;
+    }
+    Con_Printf("shootlights_blast: %d of %d lamps by it broken, %d of %d further off broken, %d of their %d lights dimmed\n",
+               nearBroken,
+               static_cast<int>(blastTest.near.size()),
+               farBroken,
+               static_cast<int>(blastTest.far.size()),
+               farOff,
+               static_cast<int>(blastTest.farLights.size()));
+    testkit::Tally& t = blastTest.t;
+    t.check(nearBroken == static_cast<int>(blastTest.near.size()), "shootlights_blast", "the lamps by the blast broken");
+    t.check(off(blastTest.light), "shootlights_blast", "its lamp's light dimmed or out");
+    t.check(!blastTest.far.empty() && farBroken == 0, "shootlights_blast", "every lamp further off whole");
+    t.check(!blastTest.farLights.empty() && farOff == 0, "shootlights_blast", "the other lamps' lights as they were");
+    t.verdict("shootlights_blast");
+}
+
 void test_f()
 {
     const char* phase = Cmd_Argc() >= 2 ? Cmd_Argv(1) : "start";
@@ -1745,24 +1912,13 @@ void test_f()
             void (*run)();
         };
         static constexpr Phase phases[] = {
-            {"extra", extraStart},
-            {"x_melee", extraMelee},
-            {"x_prop0", extraProp0},
-            {"x_prop1", extraProp1},
-            {"x_share", extraShare},
-            {"x_t10", extraT10},
-            {"x_carve", extraCarve},
-            {"x_pillar", extraPillar},
-            {"x_pillar1", extraPillar1},
-            {"x_pillar2", extraPillar2},
-            {"x_shotgun0", extraShotgun0},
-            {"x_shotgun1", extraShotgun1},
-            {"x_shotgun2", extraShotgun2},
-            {"s5_detect", fiveDetect},
-            {"verdicts", verdictsStep},
-            {"s5_strength", fiveStrength},
-            {"s5_strength1", fiveStrength1},
-            {"s5_strength2", fiveStrength2},
+            {"extra", extraStart},           {"x_melee", extraMelee},         {"x_prop0", extraProp0},
+            {"x_prop1", extraProp1},         {"x_share", extraShare},         {"x_t10", extraT10},
+            {"x_carve", extraCarve},         {"x_pillar", extraPillar},       {"x_pillar1", extraPillar1},
+            {"x_pillar2", extraPillar2},     {"x_shotgun0", extraShotgun0},   {"x_shotgun1", extraShotgun1},
+            {"x_shotgun2", extraShotgun2},   {"blast", blastStart},           {"blast1", blastDone},
+            {"s5_detect", fiveDetect},       {"verdicts", verdictsStep},      {"s5_strength", fiveStrength},
+            {"s5_strength1", fiveStrength1}, {"s5_strength2", fiveStrength2},
         };
         for (const Phase& p : phases)
         {
