@@ -33,6 +33,7 @@
 #include "console.h"
 #include "../vr/vr_flatlegsweep.hpp"
 #include "../vr/vr_axestick.hpp"
+#include "../vr/vr_box3d.hpp"
 
 namespace
 {
@@ -3940,9 +3941,9 @@ Ent VR_ShotPush (Ent xHit, glm::vec3 xFrom, glm::vec3 xAt, glm::vec3 xDir, float
 	t0 = xHit != G->world;
 	if (QI (t0))
 	{
-		bi::physicspush (xHit, xAt, vel, mass);
+		t0 = qvr::box3d::shotPush (xHit.ed (), xAt, vel, mass);
 	}
-	if (t0 && F (OFS_RETURN))
+	if (t0 != 0.0f)
 	{
 		// pushed = xHit;
 		pushed = xHit.ofs ();

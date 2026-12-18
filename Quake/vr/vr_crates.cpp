@@ -1267,10 +1267,20 @@ void rest(edict_t* e, const glm::mat3& axes, const glm::vec3& centre, const glm:
 
 } // namespace
 
+Supply Supplies::inCrate(int i) const
+{
+    const auto it = za::findIf(crates.begin(), crates.end(), [i](const SupplyCrate& c) { return c.crate == i; });
+    return it == crates.end() ? Supply::None : it->kind;
+}
+
 Supplies supplies(const ServerCtx& ctx)
 {
     Supplies result;
-    if (!vr_dynamite_world.value || !ctx.world || !q_strncasecmp(ctx.mapName, "vr", 2) ||
+    // How much there is against the usual: every chance below times this; over 1 its limits a map too.
+    const float amount = za::clamp(vr_dynamite_chance.value, 0.f, 10.f);
+    const float more   = za::max(amount, 1.f);
+    const int   most   = static_cast<int>(za::lround(more)); // crates with a stick, with a bundle; loose bundles
+    if (!vr_dynamite_world.value || amount <= 0.f || !ctx.world || !q_strncasecmp(ctx.mapName, "vr", 2) ||
         debris::inList("start end dm1 dm2 dm3 dm4 dm5 dm6 hub", ctx.mapName) ||
         debris::worldspawnValue("_vr_dynamite") <= 0.f)
         return result;
@@ -1278,15 +1288,22 @@ Supplies supplies(const ServerCtx& ctx)
     // A separate stream never changes crate placement, the ammo table or game randomness.
     Rng rng{hashString(ctx.mapName) ^ (static_cast<za::U64>(VR_ActiveCampaign() + 1) * 0x94D049BB133111EBull) ^
             static_cast<za::U64>(srvrandom::mapSeed())};
+    int stickCrates = 0, bundleCrates = 0;
     for (za::SizeT i = 0; i < placements.size(); ++i)
     {
         if (placements[i].model == barrelModel || hasCrowbar(static_cast<int>(i)) || hasFlareGun(static_cast<int>(i)))
             continue;
         const float roll = rng.uniform();
-        if (roll < .005f && result.bundleCrate < 0)
-            result.bundleCrate = static_cast<int>(i);
-        else if (roll < .09f && result.stickCrate < 0)
-            result.stickCrate = static_cast<int>(i);
+        if (roll < .005f * amount && bundleCrates < most)
+        {
+            result.crates.pushBack({static_cast<int>(i), Supply::Bundle});
+            ++bundleCrates;
+        }
+        else if (roll < .09f * amount && stickCrates < most)
+        {
+            result.crates.pushBack({static_cast<int>(i), Supply::Stick});
+            ++stickCrates;
+        }
     }
 
     za::Vector<debris::Obstacle> avoid;
@@ -1306,8 +1323,8 @@ Supplies supplies(const ServerCtx& ctx)
         const auto p = geom::vec(floor.endpos) + glm::vec3{0, 0, 6};
         if (worldtrace::contents(p) != CONTENTS_EMPTY || worldtrace::serverLine(start, p).fraction < 1.f)
             return false;
-        for (int i = 0; i < result.count; ++i)
-            if (glm::distance(p, result.loose[i].at) < 320.f)
+        for (const SupplySpot& spot : result.loose)
+            if (glm::distance(p, spot.at) < 320.f)
                 return false;
         for (const auto& block : avoid)
             if (glm::all(glm::greaterThanEqual(p, block.lo)) && glm::all(glm::lessThanEqual(p, block.hi)))
@@ -1324,38 +1341,17 @@ Supplies supplies(const ServerCtx& ctx)
                 Con_Printf("supplies: no box clearance\n");
             return false;
         }
-        result.loose[result.count++] = {p, kind};
+        result.loose.pushBack({p, kind});
         return true;
     };
-    const bool intro = VR_ActiveCampaign() == 0 && !q_strcasecmp(ctx.mapName, "e1m1");
-    // Reserve the first slot for an early find. Later finds are spread across the map,
-    // preferring ammo, machinery and caches by secret entrances over arbitrary floors.
-    bool bundled = result.bundleCrate >= 0;
-    if (intro)
-    {
-        if (vr_debug_crates.value >= 3.f)
-            Con_Printf("supplies: introductory search\n");
-        for (const auto& anchor : avoid)
-        {
-            if (ZA_STRCMP(anchor.why, "info_player_start"))
-                continue;
-            const auto eye = (anchor.lo + anchor.hi) * .5f + glm::vec3{0, 0, 10};
-            // E1M1 opens north. Probe alternatives for replacement BSPs and different crate seeds.
-            for (float forward : {208.f, 240.f, 320.f, 416.f, 464.f})
-            {
-                for (float side : {32.f, -32.f, 0.f, 56.f, -56.f})
-                    if (place(eye, eye + glm::vec3{side, forward, 0}, Supply::Stick))
-                        break;
-                if (result.count)
-                    break;
-            }
-            break;
-        }
-    }
+    // Spread across the map, preferring ammo, machinery and caches by secret entrances over arbitrary floors.
+    int bundles  = static_cast<int>(za::anyOf(result.crates.begin(), result.crates.end(), [](const SupplyCrate& c) {
+        return c.kind == Supply::Bundle;
+    }));
     int attempts = 0;
     for (const auto& anchor : avoid)
     {
-        if (result.count >= 4 || attempts >= 96)
+        if (static_cast<float>(result.loose.size()) >= 4.f * more || static_cast<float>(attempts) >= 96.f * more)
             break;
         const char* name   = anchor.why;
         const bool  secret = !ZA_STRCMP(name, "trigger_secret");
@@ -1363,10 +1359,10 @@ Supplies supplies(const ServerCtx& ctx)
             ZA_STRCMP(name, "item_rockets") && ZA_STRCMP(name, "item_cells") && ZA_STRCMP(name, "misc_explobox") &&
             ZA_STRCMP(name, "misc_explobox2") && ZA_STRCMP(name, "vr_crate"))
             continue;
-        if (rng.uniform() > (secret ? .55f : .12f))
+        if (rng.uniform() > (secret ? .55f : .12f) * amount)
             continue;
         const auto from  = (anchor.lo + anchor.hi) * .5f + glm::vec3{0, 0, 8};
-        const bool many  = !bundled && rng.uniform() < (secret ? .35f : .025f);
+        const bool many  = bundles < most && rng.uniform() < (secret ? .35f : .025f);
         const int  first = static_cast<int>(rng.next() % 8);
         for (int j = 0; j < 8; ++j)
         {
@@ -1374,18 +1370,18 @@ Supplies supplies(const ServerCtx& ctx)
             ++attempts;
             if (place(from, from + glm::vec3{za::cos(a), za::sin(a), 0} * 72.f, many ? Supply::Bundle : Supply::Stick))
             {
-                bundled |= many;
+                bundles += many ? 1 : 0;
                 break;
             }
         }
     }
     if (vr_debug_crates.value)
-        for (int i = 0; i < result.count; ++i)
+        for (const SupplySpot& spot : result.loose)
             Con_Printf("supplies: %s at %.1f %.1f %.1f\n",
-                       result.loose[i].kind == Supply::Bundle ? "bundle" : "stick",
-                       result.loose[i].at.x,
-                       result.loose[i].at.y,
-                       result.loose[i].at.z);
+                       spot.kind == Supply::Bundle ? "bundle" : "stick",
+                       spot.at.x,
+                       spot.at.y,
+                       spot.at.z);
     return result;
 }
 

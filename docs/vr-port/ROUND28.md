@@ -14251,3 +14251,42 @@ game plays differently.
   vr_snd_test 41/0, vr_model_light_grid_test 13/0, vr_prop_impact_test 23/0, 12/3, 4/0. Failing as NEXT_FAILS says:
   modladder 9/1 (AD's ladder), blend_autoexport 5/1 (the export's bytes), vr_fontstyle_live_test 0/1. tunables_test
   cannot run in a lane (it looks for the tree's tunables.cfg: 10 false failures there).
+
+## cratefeel: the campaign's dynamite, shot crates and a box's blast (branch agent/cratefeel, 2026-12-18)
+
+His flat-screen feedback, points 4 to 6. All three are in game code both ways of playing share.
+
+- **A blast hurts everyone in its reach, also when it sets off another box.** Beside two explosive boxes (his save,
+  vrragtriggers) the first one's blast never hurt him, whether a dagger, an axe or nails set it off. `findradius` links
+  what it finds through the one `.chain` field, and the blast hurt its victims while walking it: when the second box blew
+  up, its own blast linked the chain anew, and whoever was still to come in the first one's was skipped, the player
+  with them. A blast now lists its victims first (`RadiusList`, `game/vr_radiuslist.h`, in findradius's order; one
+  removed meanwhile is passed over): T_RadiusDamage, AD's, Copper's, Dwell's and Chthon's blasts and the eel's shock. A new
+  loop that hurts what findradius found uses it too. His save: 100 health before, -39 now, with the dagger.
+- **Shots move crates.** The push was there (`VR_ShotPush`) but went into the floor's friction: a nail moved a small
+  crate 0.1 units. `box3d::shotPush` (shared by every shot) gives a solid prop (crates, barrels, explosive boxes)
+  `vr_shot_push_solid` 3.5 times the momentum, up to `vr_shot_push_solid_speed` 4 m/s instead of 10, so a blast's pellets
+  add up and none launches it. Push Strength (`vr_shot_push`) scales it as before; the server does it, clients see it.
+  Units moved along the shot, small crate (40 kg) / large (65 kg), before and now:
+
+  | shot | before | now |
+  |---|---|---|
+  | one pellet | 0 / 0 | 0.2 / 0.1 |
+  | shotgun | 0.8 / 0.3 | 5.0 / 2.6 |
+  | super shotgun | 4.1 / 1.7 | 12.1 / 8.3 |
+  | one nail | 0.1 / 0 | 0.8 / 0.3 |
+  | nailgun, 10 nails | 0.8 / 0.3 | 7.7 / 3.4 |
+  | one super nail | 0.3 / 0.1 | 2.1 / 1.1 |
+  | super nailgun, 10 | 3.5 / 1.3 | 25.5 / 11.0 |
+  | lightning gun, 1 s | not measured | 19.8 / 7.4 |
+
+  Ten nails 13 units off its middle turn a small crate 11 degrees (2 before). A nail into a stack of three leaves it
+  standing and asleep.
+- **Dynamite.** The stick on E1M1's first ramp is gone (it was placed there by name). **Dynamite Amount**
+  (`vr_dynamite_chance`, Crates page under Dynamite in Campaigns, 0 to 4 times, default 1 = as before; from the next map)
+  scales the chance and the number of sticks in the crates and of those lying by them and in corners and secrets. On
+  E1M1 to E1M3 together: none at 0, 7 at 1, 26 at 4.
+- **Not fixed, not this task's**: a flat player's bare fists do nothing to the explosive box (12 punches); the same as
+  vr_prop_impact_test 8 in the kit's NEXT_FAILS.
+- **Tests**: crateshot_test.py is new (the table above, `--measure` for it alone); explobox_test.py has `hurt` (axe, dagger
+  and nails take the same health); campaign_supplies_test.sh checks the amount and E1M1's start.

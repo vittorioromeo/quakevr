@@ -2050,6 +2050,7 @@ vr_debris_mp_max|1|Rocks and Bricks|Most in Multiplayer|Advanced Settings > Carr
 @page|1|Crates||Advanced Settings > Carrying and Throwing > Crates
 vr_crates|1|Crates|Crates|Advanced Settings > Carrying and Throwing > Crates > Crates
 vr_dynamite_world|1|Crates|Dynamite in Campaigns|Advanced Settings > Carrying and Throwing > Crates > Dynamite in Campaigns
+vr_dynamite_chance|1|Crates|Dynamite Amount|Advanced Settings > Carrying and Throwing > Crates > Dynamite Amount
 vr_crate_health|1|Crates|Health|Advanced Settings > Carrying and Throwing > Crates > Health
 vr_prop_break_speed|1|Crates|Break Speed|Advanced Settings > Carrying and Throwing > Crates > Break Speed
 vr_prop_blow_wear|1|Crates|Blows Wear From|Advanced Settings > Carrying and Throwing > Crates > Blows Wear From
@@ -3607,6 +3608,8 @@ vr_shot_push_pellet|2|Tunables|Pellet Push|Advanced Settings > Debug > Tunables 
 vr_shot_push_nail|2|Tunables|Nail Push|Advanced Settings > Debug > Tunables > Nail Push
 vr_shot_push_supernail|2|Tunables|Super Nail Push|Advanced Settings > Debug > Tunables > Super Nail Push
 vr_shot_push_lightning|2|Tunables|Lightning Push|Advanced Settings > Debug > Tunables > Lightning Push
+vr_shot_push_solid|2|Tunables|Shot Push on Crates|Advanced Settings > Debug > Tunables > Shot Push on Crates
+vr_shot_push_solid_speed|2|Tunables|Shot Push on Crates: Top Speed|Advanced Settings > Debug > Tunables > Shot Push on Crates: Top Speed
 vr_shot_push_speed|2|Tunables|Shot Push Top Speed|Advanced Settings > Debug > Tunables > Shot Push Top Speed
 vr_throw_self_grace|2|Tunables|Your Throws Spare You For|Advanced Settings > Debug > Tunables > Your Throws Spare You For
 vr_throw_grab_press|2|Tunables|Throw Grab Press|Advanced Settings > Debug > Tunables > Throw Grab Press
