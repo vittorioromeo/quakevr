@@ -11,8 +11,12 @@
 #                      run across the floor into the crater (fluidbug2: his puddle vanished into a hole)
 #   level           -- bay 1's pool let into the next room, then that room's floor blasted: the level goes down, the
 #                      water's volume kept, its surface easing down (never sinking and rising back: fluidbug3)
+#   stacked12/21    -- vrgeomodwater's two pools one over the other and a dry basement: the lower let out, then the
+#                      upper, and the other way round: both in the basement, none hung at the lower one's old
+#                      surface (reviewrest)
 set -u
 agent=$1
+MAP=vrliquidtest
 QT_NAME=fluidprop
 source "$(dirname "$0")/qvrtest.sh"
 log="$TREE/scratch/fluidprop"
@@ -20,7 +24,7 @@ mkdir -p "$log"
 T=vr_geomodwater_test
 scene() {
     local file=$1 script=$2
-    bash "$KIT/run.sh" "$agent" -Script "vr_geomod 1;map vrliquidtest;wait15;god;notarget;$script;wait3;toggleconsole;quit" \
+    bash "$KIT/run.sh" "$agent" -Script "vr_geomod 1;map $MAP;wait15;god;notarget;$script;wait3;toggleconsole;quit" \
         -Filter "geomodwater|exit=|TIMEOUT|ERROR" -Timeout 300 > "$log/$file.log" 2>&1
 }
 verdicts() { # every phase's verdict line in the scene's log passed, and there are at least $2
@@ -48,4 +52,13 @@ check "$(verdicts farhole 6)" "a small pour away from a crater stays a puddle wh
 
 scene level "$T carve -952 512 48 1 0 0;$T pools;$T poolcheck level -1100 512 -64 128 keep;$T carve -840 512 0 0 0 1;$T watch -1100 512 -64 128 300;$T pools;$T poolcheck level -1100 512 -64 128 below;$T poolcheck volume 13920 140"
 check "$(verdicts level 7)" "bay 1: the level goes down as a crater is blasted in the flooded room, easing"
+
+MAP=vrgeomodwater
+lower="$T carve 0 736 -112 0 0 -1"
+upper="$T carve 0 736 -16 0 0 -1"
+after="$T poolcheck volume 6912 80;$T poolcheck dry 80 800 -40;$T poolcheck dry 80 800 -60;$T poolcheck wet 80 800 -300;$T poolcheck wet 80 800 -228"
+scene stacked12 "$lower;$T pools;$upper;$T pools;$after"
+check "$(verdicts stacked12 9)" "stacked pools, the lower let out first: the upper falls through it to the basement"
+scene stacked21 "$upper;$T pools;$T poolcheck volume 6912 80;$T poolcheck wet 80 800 -40;$lower;$T pools;$after"
+check "$(verdicts stacked21 11)" "stacked pools, the upper let into the lower first: both fall to the basement"
 verdict
