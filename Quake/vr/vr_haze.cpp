@@ -921,8 +921,7 @@ extern "C" void VR_HazeExplosion(const float* pos, float size)
     {
         return;
     }
-    vec3_t    p        = {pos[0], pos[1], pos[2]};
-    const int contents = qvr::worldtrace::liquidKind(Mod_PointInLeaf(p, cl.worldmodel)->contents); // (a current: water)
+    const int contents = qvr::worldtrace::compiledLiquid(cl.worldmodel, glm::vec3{pos[0], pos[1], pos[2]}); // (a current: water)
     if (contents == CONTENTS_WATER || contents == CONTENTS_SLIME)
     {
         return;

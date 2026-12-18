@@ -75,6 +75,10 @@ struct ClientState
     double touchSince   = -1e9;
     float  touchBest    = 1e9f;
     bool   givingUp     = false;
+
+    // (telecarve) In the surface of a gate with its surroundings carved (carvedOutOfReach): since when, last seen so,
+    // and last held there as just come out of it.
+    double carvedSince = -1e9, carvedSeen = -1e9, carvedHeld = -1e9;
 };
 
 

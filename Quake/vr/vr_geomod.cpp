@@ -43,6 +43,7 @@
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_geomod.hpp"
+#include "vr_api_core.h"
 #include "vr_geomod_index.hpp"
 #include "vr_worldcells.hpp"
 #include "vr_geomod_net.hpp"
@@ -2521,7 +2522,7 @@ extern "C" int VR_GeomodPointContents(const float* p, int* contents)
     }
     if (c == CONTENTS_EMPTY || c == CONTENTS_WATER || c == CONTENTS_SLIME || c == CONTENTS_LAVA)
     {
-        c = geomodwater::contents(p, c); // (flooded crater/room, or drained promoted pool)
+        c = VR_LiquidContents(sv.worldmodel, p, c); // (flooded crater/room, drained promoted pool; a teleporter: no liquid)
     }
     *contents = c;
     return 1;

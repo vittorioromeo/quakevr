@@ -8001,6 +8001,38 @@ def geomodwater(s):
     s.check("B draws its surface (his own models)", int(got.get("models", 0)) > 0, "%s" % got)
 
 
+TELECARVE_BLASTS = ("728 1856 -40 0 0 1", "752 1820 0 -1 0 0", "752 1892 0 -1 0 0", "768 1856 0 -1 0 0",
+                    "790 1856 0 -1 0 0")  # telecarve_test.sh's: e2m1's gate's floor, both sides, the wall behind
+
+
+def telecarve(s):
+    """telecarve (2026-12-18, 'destroying the geometry around a teleporter causes the teleporter to leak water ... to
+    often become non-functional'): a listen host A blasts everything round e2m1's teleporter (vr_geomodwater_test carve;
+    teledry: its brush no liquid, no flood). Remote B, who replays the carves, has the host's carved world and no flood
+    of his own either, and walks into the gate: the server has him in the room it leads to."""
+    srv, a, b, ea, eb = join(s, listen=True, level="e2m1")
+    a.cmd("god; notarget; vr_geomod 1")
+    for at in TELECARVE_BLASTS:
+        ok, line = geomod_verdict(s, a, "vr_geomodwater_test carve %s 120" % at, "geomodwater_carve")
+        s.check("blasted at (%s)" % at, ok, line)
+    ok, line = geomod_verdict(s, a, "vr_geomodwater_test teledry 756 1856 0", "geomodwater_teledry")
+    s.check("the host's teleporter is dry: no liquid, no flood", ok, line)
+    want, got = geomod_synced(s, a, [b])
+    s.check("B's carved world is the host's", got[0].get("hash") == want.get("hash") and int(want.get("boxes", 0)) > 0,
+            "host %s, B %s" % (want, got[0]))
+    flood = geomodwater_stats(b)
+    s.check("B has no flood from it", flood.get("side") == "replica" and flood.get("cells") == "0", "%s" % flood)
+    put_at(srv, b, eb, (680.0, 1856.0, -10.0), 0)
+    b.cmd("+forward")
+    at = None
+    for _ in range(60):  # (a definite end: 60 reports)
+        at = org_of(status(srv), "mp_client", "slot", eb - 1)
+        if at and math.hypot(at[0] - 576, at[1] + 200) <= 200:
+            break
+    b.cmd("-forward")
+    s.check("B walks into the gate and comes out where it leads", math.hypot(at[0] - 576, at[1] + 200) <= 200, "%s" % (at,))
+
+
 GEOMODFLOOD_CRATERS = ("212 -256 0", "180 -256 0", "150 -256 0", "212 -216 0", "212 -176 0", "196 -256 -30",
                        "120 -256 0", "160 -216 0")  # geomodwater_test.sh's many craters (the hall pool's west rim)
 
@@ -15194,6 +15226,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             geomoddoors(s)
         elif test == "mp_geomoddoors_ad":
             geomoddoors_ad(s)
+        elif test == "mp_telecarve":
+            telecarve(s)
         elif test == "mp_geomodwater":
             geomodwater(s)
         elif test == "mp_geomodflood":
@@ -15356,6 +15390,7 @@ SUITE = [
     ("mp_geomoddoors", ()),
     ("mp_geomoddoors_ad", ()),
     ("mp_geomodwater", ()),
+    ("mp_telecarve", ()),
     ("mp_geomodflood", ()),
     ("mp_geomodents", ()),
     ("mp_geomodjoin", ()),
@@ -15405,7 +15440,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["flatparry", "seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "hoses", "hoses_poison", "retransmit", "version", "portal_turn", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "cutmode", "cutmode_vr", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodskyhole", "grassfire", "mossfire", "slide_grass"])
+    ap.add_argument("test", choices=["flatparry", "seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "hoses", "hoses_poison", "retransmit", "version", "portal_turn", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "cutmode", "cutmode_vr", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "telecarve", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodskyhole", "grassfire", "mossfire", "slide_grass"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")

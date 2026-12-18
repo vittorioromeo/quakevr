@@ -2176,8 +2176,7 @@ namespace
     {
         return false;
     }
-    vec3_t v{p.x, p.y, p.z};
-    return worldtrace::liquidKind(Mod_PointInLeaf(v, cl.worldmodel)->contents) == CONTENTS_WATER; // (a current too)
+    return worldtrace::compiledLiquid(cl.worldmodel, p) == CONTENTS_WATER; // (a current too)
 }
 
 // The water's surface over `p`, looked for `reach` units under and over it: false if none of that is under water. Under

@@ -41,6 +41,16 @@ namespace qvr::worldtrace
     return liquidKind(c) != 0;
 }
 
+// The liquid the map was compiled with at `p` (liquidKind's; 0: none), its floods left out; a teleporter's brush, water
+// in the BSP, is none. Any thread.
+[[nodiscard]] inline int compiledLiquid(const qmodel_t* world, const glm::vec3& p)
+{
+    vec3_t         v{p.x, p.y, p.z};
+    const mleaf_t* leaf = Mod_PointInLeaf(v, const_cast<qmodel_t*>(world));
+    const int      kind = liquidKind(leaf->contents);
+    return kind && !VR_TeleporterInLeaf(world, leaf, v) ? kind : 0;
+}
+
 [[nodiscard]] inline glm::vec3 endPos(const trace_t& tr)
 {
     return {tr.endpos[0], tr.endpos[1], tr.endpos[2]};

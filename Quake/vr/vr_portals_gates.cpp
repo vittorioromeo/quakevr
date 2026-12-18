@@ -29,6 +29,7 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_geom.hpp"
+#include "vr_hull.hpp"
 #include "vr_connection.hpp"
 #include "vr_api_proto.h"
 #include "vr_protocol.hpp"
@@ -2215,6 +2216,67 @@ extern "C" float VR_PortalHandles(edict_t* trig, edict_t* who)
 
 namespace qvr::portals::detail
 {
+// (telecarve) A gate whose frame, floor or wall was blasted away: `ent` (a player, a monster) touching trigger `t` with
+// its box in the gate's surface, but not able to go through it as it stands. Its opening is the map's, the ground is
+// not any more: from a crater its box hangs under the opening, beside a gone frame it overlaps the edge, behind a gone
+// wall it comes in where the map drew no face. The engine's crossing took it through none of those and kept Quake's
+// teleport from it as well (engineCarries): the gate did nothing. Quake's teleport then. A gate nothing was carved
+// round keeps its own rules (a sill is jumped into, its frame stops you).
+[[nodiscard]] bool carvedOutOfReach(edict_t* ent, int t, double now)
+{
+    constexpr float round = 32.f; // units round the opening a carve counts in (a box's width: the ground it comes from)
+    constexpr float deep  = 16.f; // how far behind its face a gate is still met (its sheet's depth, from behind)
+    constexpr double tries = 0.3; // seconds it may try to step up into the opening
+    constexpr double apart = 0.2; // seconds without touching it for a new meeting
+    ClientState&     cs    = crossingState(ent);
+    const glm::vec3  o = vec(ent->v.origin), lo = o + vec(ent->v.mins), hi = o + vec(ent->v.maxs), torso = torsoOf(ent);
+    bool             met = false, step = false;
+    for (const Side& sd : sides)
+    {
+        const glm::vec3 back = -sd.normal * deep;
+        if (sd.trigger != t || glm::any(glm::greaterThan(lo, glm::max(sd.maxs, sd.maxs + back))) ||
+            glm::any(glm::lessThan(hi, glm::min(sd.mins, sd.mins + back))) ||
+            !hull::carvedReach(sd.mins - round, sd.maxs + round))
+        {
+            continue;
+        }
+        const float d = glm::dot(sd.normal, torso) - sd.dist;
+        if (d <= 0.f && inFrontOfOpposite(sd, torso))
+        {
+            continue; // (a sheet's other face is the one it is at)
+        }
+        // (as enteredSide has it: its torso over the opening, its box through it, moving in)
+        const auto goes = [&](const glm::vec3& up)
+        {
+            return onGate(sd, torso + up - sd.normal * d, kAperture) &&
+                   (d > 0.f ? crossFits(ent, sd, o + up - sd.normal * d) && reachOf(ent, sd, o + up, d) <= 0.f
+                            : glm::dot(sd.normal, vec(ent->v.velocity)) <= 0.f && crossFits(ent, sd, o + up));
+        };
+        if (goes(glm::vec3{0.f}))
+        {
+            return false;
+        }
+        met = true;
+        step |= d > 0.f && goes(glm::vec3{0.f, 0.f, 18.f}); // (sv_move.c's STEPSIZE)
+    }
+    if (!met)
+    {
+        return false;
+    }
+    if (now - cs.carvedSeen > apart)
+    {
+        cs.carvedSince = now;
+    }
+    cs.carvedSeen = now;
+    // Just come out of this gate (a pair's) and still in its surface: not sent back before it has left it.
+    if (cs.leavingSide >= 0 || now - za::max(cs.crossed, cs.carvedHeld) < apart)
+    {
+        cs.carvedHeld = now;
+        return false;
+    }
+    return !step || now - cs.carvedSince >= tries;
+}
+
 float portalHandles(edict_t* trig, edict_t* who, int num)
 {
     if (!walkOn() || num < 0 || (num >= svs.maxclients && !monsterWalks(who)) ||
@@ -2226,13 +2288,19 @@ float portalHandles(edict_t* trig, edict_t* who, int num)
     {
         build();
     }
+    const double now = qcvm->time;
+    const int    t   = NUM_FOR_EDICT(trig);
     if (num < svs.maxclients)
     {
-        if (who == teleportArrival.who && qcvm->time == teleportArrival.time)
+        if (who == teleportArrival.who && now == teleportArrival.time)
         {
             return 0.f; // (a teleport landed him in the trigger below the opening: Quake's teleport)
         }
-        return engineCarries(NUM_FOR_EDICT(trig)) ? 1.f : 0.f;
+        return engineCarries(t) && !carvedOutOfReach(who, t, now) ? 1.f : 0.f;
+    }
+    if (carvedOutOfReach(who, t, now))
+    {
+        return 0.f;
     }
     // A monster (vr_portals_monsters): the engine carries it as its torso goes through the opening
     // (VR_PortalMonsterCross), as a player is, at every gate (paired, or out at a destination marker). Its box goes
@@ -2244,7 +2312,6 @@ float portalHandles(edict_t* trig, edict_t* who, int num)
     // teleport, so none is stuck there. (Deciding at the first touch, as this did, sent most to Quake's teleport: a box
     // not fitting the opening yet as it touched a trigger reaching out in front of the gate, or a dog wider than dm5's
     // 48-unit opening.)
-    const int       t       = NUM_FOR_EDICT(trig);
     const glm::vec3 o       = vec(who->v.origin);
     float           nearest = 1e9f;
     for (const Side& sd : sides)
@@ -2293,7 +2360,7 @@ float portalHandles(edict_t* trig, edict_t* who, int num)
     {
         cs.touchTrigger = t;
         cs.touchBest    = nearest;
-        cs.touchSince   = qcvm->time;
+        cs.touchSince   = now;
     }
     return 1.f;
 }
