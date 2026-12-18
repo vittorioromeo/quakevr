@@ -1,14 +1,39 @@
 #!/usr/bin/env python3
-# make_glass_sounds.py -- the shot-out lights' glass sounds (Quake/vr/vr_shootlights.hpp; docs/vr-port/ROUND28.md,
-# "shootlights"), synthesised (no recording):
-#   quakevr/sound/vr/glass_hit1..3.wav    a lamp's glass struck and holding: a bright inharmonic ring (a few thin
-#                                         partials, 2.4-7 kHz, gone in a tenth of a second) on a sharp click, a short
-#                                         crackle of the glass starring
-#   quakevr/sound/vr/glass_break1..3.wav  a lamp breaking: a hard crack and a burst of hiss, a pop of the bulb, then a
-#                                         shower of small tinkles thinning out over half a second (the shards falling)
-# 22050 Hz, mono, 16 bit, as the other effect sounds. Deterministic (fixed seeds). Levels: HIT_LOUDNESS, BREAK_LOUDNESS.
+# make_glass_sounds.py -- the shot-out lights' glass sounds (Quake/vr/vr_shootlights_client.cpp glassSound;
+# docs/vr-port/ROUND28.md, "shootlights", "glasssounds"), cut from recordings (2026-12-18; until then synthesised,
+# the old generator is in git history):
+#   quakevr/sound/vr/glass_hit1..3.wav    a lamp's glass struck and holding: a tink or a knock with a crack
+#   quakevr/sound/vr/glass_break1..3.wav  a lamp breaking: the bulb or tube going, then the shards falling
+# 44100 Hz (glass is bright: most of it is over 5 kHz, which 22050 Hz would cut at 11 kHz), mono, 16 bit.
 #
-# Usage: python Misc/quakevr/make_glass_sounds.py [output game folder]
+# Sources, all CC0 1.0 (each page checked to say so, 2026-12-18). Freesound's HQ MP3 previews: the originals need a
+# login. Not in the repository:
+#   hits
+#       418194  "Hard Glass Impact", deleted_user_3656686           https://freesound.org/people/deleted_user_3656686/sounds/418194/
+#       608677  "Small Crack", eben-frostey                         https://freesound.org/people/eben-frostey/sounds/608677/
+#       778608  "Glass_Shards_Impact_05", BlondPanda               https://freesound.org/people/BlondPanda/sounds/778608/
+#   breaks (his picks from review/glasssounds, 2026-12-18: break1 and break3 were the runners-up)
+#       126465  "lightbulb_smash.wav", pillonoise                  https://freesound.org/people/pillonoise/sounds/126465/
+#       558969  "Fluorescent Lightbulb Break.wav", sandb1ns         https://freesound.org/people/sandb1ns/sounds/558969/
+#       365097  "Fluorescent Bulb Drop_Empty Room.wav", filmsndfx   https://freesound.org/people/filmsndfx/sounds/365097/
+#   runners-up, cut only with --alts (the review page's "alt" column)
+#       203381  "glass_shard_bounce_4.ogg", C_Rogers                https://freesound.org/people/C_Rogers/sounds/203381/
+#       390730  "Glass Tinkle 2.mp3", FunWithSound                  https://freesound.org/people/FunWithSound/sounds/390730/
+#       154468  "Lightbulb Shattering_1-2.aif", lucaslara           https://freesound.org/people/lucaslara/sounds/154468/
+#       438320  "G26-03-Bulbs Break.wav", craigsmith               https://freesound.org/people/craigsmith/sounds/438320/
+# Decode each into one folder first (the preview link is on each page: cdn.freesound.org/previews/<id/1000>/<id>_<user>-hq.mp3):
+#       ffmpeg -i preview_hq.mp3 -ac 1 -ar 44100 -c:a pcm_s16le fs_<id>.wav
+#
+# Each take: cut at the times in TAKES, high-passed (the hits at 250 Hz, the crack at 1.5 kHz: no handling thump or
+# room rumble under the glass; the breaks at 90 Hz: the bulb's pop kept), started 5 ms before the onset, faded in
+# over 2 ms and out over its last FADE, then brought to the old synthesised files' loudness (the loudest 100 ms: hits
+# -10, breaks -8 dBFS, round 28's "a bit louder", as loud as a crate's knock and smash) through a look-ahead limiter
+# that takes at most MAX_LIMIT_DB off the peaks (peaks <= -1 dBFS; a take may allow more: the dropped tube's crash
+# is a sharp spike over its shards, 10 dB brings it to -9.4 with the other breaks, 6 dB left it at -12.5). A take
+# whose transient is too sharp to reach its target that way stays under it (printed).
+#
+# Usage: python Misc/quakevr/make_glass_sounds.py <folder of fs_<id>.wav> [--alts] [out_dir]   (default: quakevr/sound/vr;
+#        --alts writes alt_glass_*.wav instead, for the review page)
 
 import os
 import sys
@@ -16,73 +41,59 @@ import wave
 
 import numpy as np
 
-RATE = 22050
-# shootlights3 (his "a bit louder"): the loudest 100 ms of each, in dBFS. Were -16..-19 (hits) and -13..-15 (breaks),
-# the game's other impacts -9..-5 (crate hits -8.6, crate breaks -8, a brick -9.4, a crowbar -5.5): now as loud as a
-# crate's knock and smash, through a limiter (peaks <= -1 dBFS; a break reaches about -9.5, the limiter's most).
+RATE = 44100
 HIT_LOUDNESS = -10.0
 BREAK_LOUDNESS = -8.0
+MAX_LIMIT_DB = 6.0
+CEILING = 10 ** (-1.0 / 20)  # -1 dBFS: no sample louder
+LEAD = 0.005  # s before the onset
+FADE_IN = 0.002
+
+# name: (source id, cut start s, cut end s, high-pass Hz, fade-out s, loudness dBFS[, limiter's most dB])
+TAKES = {
+    "glass_hit1": (418194, 0.00, 0.40, 250.0, 0.12, HIT_LOUDNESS),  # a hard knock, then the glass starring (cracks at 0.25-0.4)
+    "glass_hit2": (608677, 0.20, 0.45, 1500.0, 0.10, HIT_LOUDNESS),  # a crisp crack (its room's 1 kHz rumble cut away)
+    "glass_hit3": (778608, 0.00, 0.32, 250.0, 0.10, HIT_LOUDNESS),  # glass on a hard floor: a crunchy knock
+    "glass_break1": (126465, 0.97, 2.20, 90.0, 0.40, BREAK_LOUDNESS),  # a bulb dropped on concrete
+    "glass_break2": (558969, 0.00, 1.25, 90.0, 0.35, BREAK_LOUDNESS),  # a fluorescent tube bursting, a long tinkle
+    "glass_break3": (365097, 0.40, 1.75, 90.0, 0.35, BREAK_LOUDNESS, 10.0),  # a fluorescent tube dropped: crash, shards falling
+}
+ALTS = {
+    # the tinks: lighter and brighter, but short, so 7-9 dB under the target (a tink has no body to bring up)
+    "glass_hit2": (203381, 0.00, 0.32, 250.0, 0.08, HIT_LOUDNESS),  # a bright tink and its bounce
+    "glass_hit3": (390730, 0.02, 0.36, 250.0, 0.10, HIT_LOUDNESS),  # a sharp high tink
+    "glass_break1": (154468, 0.08, 1.25, 90.0, 0.30, BREAK_LOUDNESS),  # a bulb struck and shattering, shards after
+    "glass_break3": (438320, 8.63, 9.75, 90.0, 0.30, BREAK_LOUDNESS),  # a bulb smashed (one of a series)
+}
 
 
-def write(path, x):
-    x = np.clip(x, -1, 1)
+def read_wav(path):
+    with wave.open(path, "rb") as w:
+        if w.getnchannels() != 1 or w.getsampwidth() != 2 or w.getframerate() != RATE:
+            sys.exit("%s: decode to %d Hz mono 16-bit first (see the header)" % (path, RATE))
+        return np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64) / 32768
+
+
+def write_wav(path, x):
     with wave.open(path, "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
         w.setframerate(RATE)
-        w.writeframes((x * 32767).astype(np.int16).tobytes())
+        w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())
 
 
-def place(out, x, at):
-    i = int(at * RATE)
-    n = min(len(x), len(out) - i)
-    if n > 0:
-        out[i:i + n] += x[:n]
-
-
-def highpass(x, cutoff):
+def high_passed(x, cutoff, passes=2):
+    # one-pole high-pass, run `passes` times (12 dB/octave)
     a = np.exp(-2 * np.pi * cutoff / RATE)
-    y = np.zeros_like(x)
-    prev_x = prev_y = 0.0
-    for i, v in enumerate(x):
-        prev_y = a * (prev_y + v - prev_x)
-        prev_x = v
-        y[i] = prev_y
-    return y
-
-
-def ring(rng, length, low, high, partials, decay):
-    # a struck sliver of glass: inharmonic partials, each dying away on its own
-    t = np.arange(int(length * RATE)) / RATE
-    out = np.zeros_like(t)
-    for _ in range(partials):
-        f = rng.uniform(low, high)
-        d = decay * rng.uniform(0.5, 1.3)
-        out += rng.uniform(0.4, 1.0) * np.sin(2 * np.pi * f * t + rng.uniform(0, 6.28)) * np.exp(-t / d)
-    attack = np.minimum(t / 0.0008, 1.0)
-    return out * attack / partials
-
-
-def click(rng, length, cutoff):
-    n = int(length * RATE)
-    x = rng.uniform(-1, 1, n) * np.exp(-np.arange(n) / (n * 0.25))
-    return highpass(x, cutoff)
-
-
-def crackle(rng, dur, count, loud):
-    out = np.zeros(int(dur * RATE))
-    for _ in range(count):
-        c = click(rng, rng.uniform(0.001, 0.004), 3000) * loud * rng.uniform(0.3, 1.0)
-        place(out, c, rng.uniform(0, dur * 0.9))
-    return out
-
-
-def normalise(x, peak):
-    m = np.max(np.abs(x))
-    return x * (peak / m) if m > 0 else x
-
-
-CEILING = 10 ** (-1.0 / 20)  # -1 dBFS: no sample louder (shootlights3)
+    for _ in range(passes):
+        y = np.zeros_like(x)
+        prev_x = prev_y = 0.0
+        for i, v in enumerate(x):
+            prev_y = a * (prev_y + v - prev_x)
+            prev_x = v
+            y[i] = prev_y
+        x = y
+    return x
 
 
 def loudness(x):
@@ -93,8 +104,7 @@ def loudness(x):
 
 
 def limit(x, ceiling=CEILING, release=0.01):
-    # a look-ahead peak limiter: the gain falls ahead of each peak (1.5 ms) and comes back over `release` seconds, so
-    # the crack's transient is held under the ceiling and the ring and the shards after it come up (no clipping)
+    # a look-ahead peak limiter: the gain falls ahead of each peak (1.5 ms) and comes back over `release` seconds
     a = np.abs(x)
     ahead = int(0.0015 * RATE)
     held = np.array([np.max(a[i:i + ahead + 1]) for i in range(len(a))])
@@ -108,11 +118,13 @@ def limit(x, ceiling=CEILING, release=0.01):
     return np.clip(x * gain, -ceiling, ceiling)
 
 
-def louder(x, target):
-    # the drive into the limiter that brings the loudest 100 ms to `target` dBFS (a bisection; peak <= -1 dBFS)
-    x = normalise(x, CEILING)
-    lo, hi = 1.0, 64.0
-    for _ in range(18):
+def louder(x, target, most_db=MAX_LIMIT_DB):
+    # the drive into the limiter that brings the loudest 100 ms to `target` dBFS, at most `most_db` over the peak
+    x = x * (CEILING / max(np.max(np.abs(x)), 1e-9))
+    lo, hi = 1.0, 10 ** (most_db / 20)
+    if loudness(limit(x * hi)) < target:
+        return limit(x * hi)
+    for _ in range(16):
         mid = (lo + hi) * 0.5
         if loudness(limit(x * mid)) < target:
             lo = mid
@@ -121,40 +133,31 @@ def louder(x, target):
     return limit(x * lo)
 
 
+def take(src, spec):
+    _, a, b, hp, fade, target = spec[:6]
+    x = src[int(a * RATE):int(b * RATE)]
+    x = high_passed(x - np.mean(x), hp)
+    onset = int(np.argmax(np.abs(x) > 0.1 * np.max(np.abs(x))))
+    x = x[max(0, onset - int(LEAD * RATE)):].copy()
+    n_in, n_out = int(FADE_IN * RATE), min(int(fade * RATE), len(x))
+    x[:n_in] *= np.linspace(0, 1, n_in)
+    x[len(x) - n_out:] *= 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, n_out))
+    return louder(x, target, spec[6] if len(spec) > 6 else MAX_LIMIT_DB)
+
+
 def main():
-    out_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "..", "..", "quakevr")
-    out_dir = os.path.join(out_dir, "sound", "vr")
-    os.makedirs(out_dir, exist_ok=True)
-    for k in range(3):
-        rng = np.random.default_rng(1100 + k)
-        out = np.zeros(int(0.32 * RATE))
-        place(out, click(rng, 0.006, 2500) * 0.9, 0.0)
-        place(out, ring(rng, 0.3, 2400 + 300 * k, 7000, 6, 0.045), 0.001)
-        place(out, crackle(rng, 0.06, 6, 0.35), 0.004)
-        write(os.path.join(out_dir, "glass_hit%d.wav" % (k + 1)), louder(out, HIT_LOUDNESS))
-    for k in range(3):
-        rng = np.random.default_rng(2200 + k)
-        dur = 1.1
-        out = np.zeros(int(dur * RATE))
-        place(out, click(rng, 0.012, 1500) * 1.0, 0.0)  # the crack
-        n = int(0.09 * RATE)
-        hiss = highpass(rng.uniform(-1, 1, n), 2500) * np.exp(-np.arange(n) / (n * 0.3))
-        place(out, hiss * 0.8, 0.002)
-        t = np.arange(int(0.05 * RATE)) / RATE  # the bulb's pop: a low thud
-        place(out, np.sin(2 * np.pi * 140 * t) * np.exp(-t / 0.012) * 0.5, 0.0)
-        place(out, ring(rng, 0.25, 1800, 6500, 8, 0.05) * 1.2, 0.003)
-        for i in range(70):  # the shards: tinkles thinning out
-            at = 0.02 + (rng.uniform(0, 1) ** 2.2) * 0.75
-            loud = rng.uniform(0.15, 0.6) * (1.0 - 0.7 * at / 0.8)
-            place(out, ring(rng, 0.12, 3000, 9000, 3, rng.uniform(0.01, 0.03)) * loud, at)
-        place(out, crackle(rng, 0.3, 30, 0.4), 0.005)
-        fade = np.ones(len(out))
-        tail = int(0.15 * RATE)
-        fade[-tail:] = np.linspace(1, 0, tail)
-        write(os.path.join(out_dir, "glass_break%d.wav" % (k + 1)), louder(out * fade, BREAK_LOUDNESS))
-    print("glass_hit1..3.wav, glass_break1..3.wav -> " + out_dir)
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    alts = "--alts" in sys.argv
+    if not args:
+        sys.exit(__doc__ or "usage: make_glass_sounds.py <folder of fs_<id>.wav> [--alts] [out_dir]")
+    src_dir = args[0]
+    out_dir = args[1] if len(args) > 1 else os.path.join(os.path.dirname(__file__), "..", "..", "quakevr", "sound", "vr")
+    for name, spec in (ALTS if alts else TAKES).items():
+        y = take(read_wav(os.path.join(src_dir, "fs_%d.wav" % spec[0])), spec)
+        out = os.path.join(out_dir, ("alt_" if alts else "") + name + ".wav")
+        write_wav(out, y)
+        print("%s: %.2f s, loudest 100 ms %.1f dBFS (target %.0f), peak %.1f dBFS" % (
+            os.path.basename(out), len(y) / RATE, loudness(y), spec[5], 20 * np.log10(np.max(np.abs(y)))))
 
 
-if __name__ == "__main__":
-    main()
+main()
