@@ -1325,22 +1325,22 @@ weapon's own line (its hand to its tip, as the view placed it: `flatsight::muzzl
 towards the other side, its tip `_yaw` (10) degrees forward of straight across and `_pitch` (5) up, the weapon rolled
 `_roll` (0) about that line: whatever way the weapon stands in the hand (a sword's blade and an axe's haft stand up it, the
 super axe's leans forward), the hand is first rolled a quarter turn inwards and then turned the least way that lays the
-line there. Nothing parries for it: the game's parry reads the pose, as a headset's guard held there (QC
-`VR_Parry_Blocks`, the directional parry of `vr_dirparry.qc`), so the blows it meets are parried with the stamina, the
-counter's window and the stagger as in VR, and the hold's upright weapon parries no more than it did (a knight's chop
-lands). Not while dual wielding (the button fires the off hand there). Since his notes of 2026-11-10 (item 5: "In flat screen only, parrying should always parry any melee
+line there. Only the key parries (flatparry, his words 2026-12-18: "only an intentional parry (default: right-click) should
+count as a parry"): with it up no weapon held, swung or resting parries a blow or cuts it, whatever its pose (QC
+`VR_PoseParries`: each player's own rule, a headset's and a bot's pose parries as ever; ROUND28.md "flatparry"). Not while dual wielding (the button fires the off hand there). Since his notes of 2026-11-10 (item 5: "In flat screen only, parrying should always parry any melee
 attack coming from the front of the player (not sides or back), regardless of the direction"), the guard held up (half way
 in and still asked for: the move's `.handsynth` 64 / 128, `handsource::guarding`) parries every melee blow whose attacker
 stands within `vr_flat_parry_cone` (120: the whole cone, centred on the view's yaw) of where he looks, whatever its way
 (QC `VR_Parry_FlatGuard`, before the directional parry in `VR_Parry`): no directional parry, no meeting of the weapons;
 a blow with a line stops as a directional parry would stop it (its damage through, the armed one's swing stopped), with
-the guard's sparks; stamina, the counter's window and the stagger as ever. From the sides and behind, the headset's rules
-(`not in front` in the developer log). The counter's glow and embers on the weapon after a parry (`vr_counter_glow`,
+the guard's sparks; stamina, the counter's window and the stagger as ever. From the sides and behind, the guard held up
+parries by the headset's rules, its pose read (`not in front` in the developer log). The counter's glow and embers on the weapon after a parry (`vr_counter_glow`,
 vr_meleehud.cpp) now show on the flat screen too: they were queued only by the headset's frame; a headset shows none while
 guarding, so neither does the flat screen. Debug > Tunables > Flatscreen > Parry Guard;
 `vr_flatplay_status` prints a "parry guard:" line per hand holding a melee weapon, `vr_flatplay_debug 1` the time the
 guard was reached. Test: `Misc/quakevr/flatparry_test.sh <agent>` (the guard per weapon by QC's probe, `impulse 249`; a
-sword grunt's and a knight's first blow); scene `flat_parry`.
+sword grunt's and a knight's first blow); `flatnoparry_test.sh <agent>` (the key up: no weapon, carry or swing parries;
+the key held, then let go); `mp_flatparry` (a flat player and a headset's on one server); scene `flat_parry`.
 
 The two-handed grip (the same notes: "The two-handed melee holding spot seems to default to the 'sword' hotspot, not the
 'grip' one"): with `vr_flat_melee_grip 1` the free hand on a melee weapon swung by a handle always takes its grip, the

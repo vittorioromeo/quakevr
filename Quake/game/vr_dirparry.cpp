@@ -1267,7 +1267,7 @@ void VR_DRP_Frame (Ent g_, Ent w)
 			// (vr_drp_score >= cvar_hget(cvarh_vr_dirparry_threshold)));
 			t4 = G->vr_drp_score >= qbi::cvar_hget (G->cvarh_vr_dirparry_threshold);
 		}
-		parried = t0 && t4;
+		parried = (t0 && t4) && qc::VR_PoseParries (Ent (pl));
 		// VR_DRP_Show(g, w, parried);
 		qc::VR_DRP_Show (g_, w, parried);
 		// if(!parried)
@@ -1636,7 +1636,7 @@ void VR_DRP_HeldThink ()
 			t4 = G->vr_drp_gap <= qbi::max_ (0.5f, qbi::cvar_hget (G->cvarh_vr_dirparry_contact));
 		}
 		t0 = t0 && t4;
-		parried = t0 && (G->vr_drp_score >= thr);
+		parried = (t0 && (G->vr_drp_score >= thr)) && qc::VR_PoseParries (Ent (pl));
 		// VR_DRP_Show(g, g, parried);
 		qc::VR_DRP_Show (Ent (g_), Ent (g_), parried);
 		// float hurt = g.vr_drp_pend;
@@ -1766,6 +1766,9 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 	G->vr_drp_deferred = G->cVR_OffHand;
 	// vr_drp_cut = 0;
 	G->vr_drp_cut = 0.0f;
+	// (flatparry: a flat player's blow is read as ever -- the weapon it met is jolted, and one near it held back, the key
+	// still in time -- but only a pose that may parry stops it or cuts it)
+	const bool poseParries = qc::VR_PoseParries (pl);
 	// if(!vr_drp_forced)
 	if (!QI (G->vr_drp_forced))
 	{
@@ -1815,10 +1818,10 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 		}
 		qc::VR_DRP_Eval (g_, Ent (w), pl, ternary_77512);
 		// VR_DRP_Show(g, w, vr_drp_score >= threshold);
-		qc::VR_DRP_Show (g_, Ent (w), float (G->vr_drp_score >= threshold));
+		qc::VR_DRP_Show (g_, Ent (w), float (poseParries && G->vr_drp_score >= threshold));
 		// float met = ((vr_drp_gap <= max(0.5, cvar_hget(cvarh_vr_dirparry_contact))) && (vr_drp_score >= threshold));
 		met = (G->vr_drp_gap <= qbi::max_ (0.5f, qbi::cvar_hget (G->cvarh_vr_dirparry_contact))) &&
-		      (G->vr_drp_score >= threshold);
+		      (G->vr_drp_score >= threshold) && poseParries;
 		// if(!vr_drp_release && window > 0 && vr_drp_hand >= 0 && vr_drp_gap < VR_DRP_NEAR &&
 		t0 = (!G->vr_drp_release) && (window > 0.0f);
 		t0 = t0 && (G->vr_drp_hand >= 0.0f);
@@ -1878,10 +1881,10 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 		// if(vr_drp_hand < 0 || vr_drp_score < threshold || vr_drp_score <= 0)
 	}
 	t0 = (G->vr_drp_hand < 0.0f) || (G->vr_drp_score < threshold);
-	if (t0 || (G->vr_drp_score <= 0.0f))
+	if ((t0 || (G->vr_drp_score <= 0.0f)) || !poseParries)
 	{
 		// if(vr_drp_score > 0 && threshold > 0)
-		if ((G->vr_drp_score > 0.0f) && (threshold > 0.0f))
+		if ((G->vr_drp_score > 0.0f) && (threshold > 0.0f) && poseParries)
 		{
 			// vr_drp_cut = max(0, cvar_hget(cvarh_vr_dirparry_partial)) * min(1, vr_drp_score / threshold);
 			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_dirparry_partial);
