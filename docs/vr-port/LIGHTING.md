@@ -681,13 +681,14 @@ about 0.01 ms over no bumps at the mock's size, about 0.1 ms at the headset's (1
 cost about twice that. Memory: a second atlas as large as the lightmap's (4 bytes a texel; a few MB), and the `.lux` files
 on disk (as large as the `.lit`s).
 
-**Light grid.** `light -lightgrid` also writes the `LIGHTGRID_OCTREE` BSPX lump into each relit `.bsp` (after its 15
-lumps, at a multiple of 4: `BSPX`, a count, then 24-byte names with offsets and lengths): the light at points every 32
+**Light grid.** The relights don't ask `light` for its grid any more (`-lightgrid`, dropped 2026-12-18: the game never
+read it and makes its own from the lightmaps, `vr_ambient.cpp`; without it the lightmaps, `.lit` and `.lux` are the same
+bytes, the relight a step shorter; a grid the map had is left out, being of the old light). Maps relit before and some of ours still carry one: the `LIGHTGRID_OCTREE` BSPX
+lump in the `.bsp` (after its 15 lumps, at a multiple of 4: `BSPX`, a count, then 24-byte names with offsets and lengths): the light at points every 32
 units (64 in the committed `quakevr/maps`), with no direction: a header (`vec3 grid_dist`, `ivec3 grid_size`, `vec3
 grid_mins`, `uint8 num_styles`, `uint32 root_node`), nodes (`ivec3 division_point`, 8 `uint32` children: bit 31 a
 leaf's index, bit 30 all occluded), leaves (`ivec3 mins, size`, then per point, z-major: `0xff` occluded, else a count
 and per style `uint8 style, uint8 r g b`); ericw-tools' `common/bspxfile.cc`, read by QuakeSpasm-Spiked's
-`BSPX_LightGridLoad` and FTE. Quake VR doesn't read it yet (the models' directional ambient traces the lightmaps
-instead, ROUND17.md, removed 2026-10-06; git history); `vis_maps.packed` keeps the BSPX lumps where engines look for them when the relight scripts
+`BSPX_LightGridLoad` and FTE. `vis_maps.packed` keeps the BSPX lumps where engines look for them when the relight scripts
 replace the entities or the visibility. alpha11 can also write `-lightgrid_format lightgrids` (the `LIGHTGRIDS` lump:
 six directional colours per point, an ambient cube; "wip, non-final" in its source), not used.

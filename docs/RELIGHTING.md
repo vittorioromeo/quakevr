@@ -35,13 +35,13 @@ game or every map, in the background (see [Relighting in the game](#relighting-i
    `pip`.
 3. **ericw-tools 2.0.0-alpha11**, the tools that compute the light. The package has its `light.exe` in
    `quakevr\tools\ericw-tools\` (and the game can download it: see [Relighting in the game](#relighting-in-the-game)):
-   pass that to `--light`. It is Quake VR's fork, 2.0.0-alpha11-qvr1 ([below](#quake-vrs-fork-of-light)): the same
-   light, and with bounced light (`--bright`) about twice as fast. Otherwise download
-   `ericw-tools-2.0.0-alpha11-qvr1-win64.zip` (13.3 MB) from Quake VR's
+   pass that to `--light`. It is Quake VR's fork, 2.0.0-alpha11-qvr2 ([below](#quake-vrs-fork-of-light)): the same
+   light, and with bounced light (`--bright`) several times faster. Otherwise download
+   `ericw-tools-2.0.0-alpha11-qvr2-win64.zip` (13.3 MB) from Quake VR's
    [support-files release](https://github.com/vittorioromeo/quakevr/releases/tag/assets-2026-11-17), or ericw-tools'
    own `ericw-tools-2.0.0-alpha11-win64.zip` from
    [its release page](https://github.com/ericwa/ericw-tools/releases/tag/2.0.0-alpha11), and extract it to a folder of
-   its own, for example `C:\tools\ericw-tools-2.0.0-alpha11-qvr1-win64`. `light.exe` should be directly in that folder.
+   its own, for example `C:\tools\ericw-tools-2.0.0-alpha11-qvr2-win64`. `light.exe` should be directly in that folder.
    Use 2.0.0-alpha11 (either) to get the same light as the author. Other versions can light the maps differently.
 4. **The VisPatch data files**, for see-through water. Download these three files from the VisPatch project on
    SourceForge, in [vispatch data/1.0](https://sourceforge.net/projects/vispatch/files/vispatch%20data/1.0/):
@@ -121,13 +121,14 @@ with.
 
 3. That's it. The relit maps are in **`quakevr\relit\`**, in a folder per game: `quakevr\relit\id1\maps\`,
    `quakevr\relit\hipnotic\maps\` and `quakevr\relit\rogue\maps\`. Each map has a `.bsp` (the map, with the
-   water visibility and a grid of the light for models), a `.lit` (the coloured light), a `.lux` (the light's
+   water visibility), a `.lit` (the coloured light), a `.lux` (the light's
    direction, for bump maps) and a `.relit` file, which records how the map was made. The whole set is about
    210 MB.
 
 Running the command again is quick: maps that are already relit are skipped (`up to date`). A map is relit again
 by itself when something that changes its light has changed: another version of ericw-tools, different options,
-HD textures installed or removed since, or an update of the scripts that changes the light. `--force` relights
+HD textures installed or removed since, or an update of the scripts that changes the light. An update that only makes
+the relight faster (Quake VR's ericw-tools 2.0.0-alpha11-qvr2 after qvr1) relights nothing again. `--force` relights
 everything anyway.
 
 If you write the paths as `--quake .` from inside the Quake folder, that works too. The output goes to the
@@ -242,9 +243,9 @@ uses `vr_relight_tool` (the full path of a `light.exe`), the `ERICW_LIGHT` envir
 `PATH`. The page's Tool line says which one it found.
 
 When it finds none, the page offers **Download ericw-tools (13.3 MB)** (the console: `vr_relight_get_tool`). The game
-downloads Quake VR's fork of ericw-tools, 2.0.0-alpha11-qvr1 ([below](#quake-vrs-fork-of-light)), as its Windows zip
+downloads Quake VR's fork of ericw-tools, 2.0.0-alpha11-qvr2 ([below](#quake-vrs-fork-of-light)), as its Windows zip
 from Quake VR's [support-files release](https://github.com/vittorioromeo/quakevr/releases/tag/assets-2026-11-17);
-always that exact file: it checks its size and SHA-256 (`afbd29bf...39d8e7`) and unpacks nothing from a file that does
+always that exact file: it checks its size and SHA-256 (`ee297722...0862f5`) and unpacks nothing from a file that does
 not match. It keeps
 only what `light` needs and the licence texts (`light.exe`, `embree4.dll`, `tbb12.dll`, `tbbmalloc.dll`,
 `gpl_v3.txt`, `LICENSE-embree.txt`, `README.md`) plus a `NOTICE.txt`, in `quakevr\tools\ericw-tools\` of the folder
@@ -253,6 +254,10 @@ the game saves to (normally the Quake VR folder: where the package puts them). T
 and moved into place with `light.exe` last, so a half-finished download is never used. Windows only (on Linux and macOS,
 build ericw-tools and set `vr_relight_tool`). `vr_relight_get_tool status` prints what was found, where the download
 goes and the pinned file; `vr_relight_get_tool force` downloads it again even when a `light.exe` is found.
+
+A copy already there is kept, whatever its version: the page offers the download only when there is no `light.exe`, and
+says nothing about a newer one. An older fork (2.0.0-alpha11-qvr1) gives the same light, only slower. Updating Quake VR
+with the installer replaces the packaged copy with the new one; `vr_relight_get_tool force` does it for a downloaded one.
 
 For testing, `vr_relight_tool_dir <folder>` makes that folder the only place looked in (after `vr_relight_tool`) and
 the place the download goes, and `vr_relight_tool_url "<url> [<url>...]"` downloads from elsewhere, the mirrors in order (the file must still match
@@ -369,7 +374,7 @@ What shipping it takes (GPL-3 section 6, for the binaries; Apache-2.0 for the li
   (`Misc/quakevr/ericw-tools-NOTICE.txt`). `Windows/package-quakevr.ps1` copies them with the program; the in-game
   download (Relighting in the game, above) unpacks the same texts and writes its own `NOTICE.txt`.
 - **Its source, offered the same way as the download:** Quake VR ships its fork (below), so what must be offered is
-  the fork's source: `ericw-tools-2.0.0-alpha11-qvr1-src.zip` (the
+  the fork's source: `ericw-tools-2.0.0-alpha11-qvr2-src.zip` (the
   [2.0.0-alpha11 tag](https://github.com/ericwa/ericw-tools/tree/2.0.0-alpha11) with its submodules and git history,
   the fork's patches applied and committed, the patches themselves in `patches\` and `README-qvr.md` saying what
   changed and how to build it), hosted on the support-files release `assets-2026-11-17` beside the binary zip and
@@ -377,7 +382,7 @@ What shipping it takes (GPL-3 section 6, for the binaries; Apache-2.0 for the li
 
 ### Quake VR's fork of light
 
-`ericw-tools 2.0.0-alpha11-qvr1` is ericw-tools 2.0.0-alpha11 with three small patches to `light` (the source zip's
+`ericw-tools 2.0.0-alpha11-qvr2` is ericw-tools 2.0.0-alpha11 with six patches to `light` (the source zip's
 `patches\`, also in the repo's `Tools/ericw-tools/` with the binaries the package ships and a README: hashes, how it
 was built; source branch `qvr-fast` of https://github.com/vittorioromeo/ericw-tools):
 
@@ -391,7 +396,13 @@ was built; source branch `qvr-fast` of https://github.com/vittorioromeo/ericw-to
   that knows the option (stock ericw-tools would stop at it: the game then relights at the full cost and says so in
   the console). `relight_maps.py --bounceextra` does the same. The option is not in a map's settings hash: maps relit
   before keep counting as done.
-- **The version label** (`2.0.0-alpha11-qvr1`, which `light` prints at its start).
+- **The bounced light and the light grid faster, the same bytes** (new in qvr2): lights and samples too far away or
+  facing away are dropped four at a time before the exact test, and rays that surely hit what blocked an earlier one
+  are not traced.
+- **The version label** (`2.0.0-alpha11-qvr2`, which `light` prints at its start).
 
-Relight times with the defaults (bounced light 1.2), stock -> fork, through the game's own relight, 31 threads:
-e1m1 8.0 -> 4.0 s, e3m5 20.6 -> 8.5 s, ad_mountain 95-113 -> 50 s (ROUND25.md, "ericw-tools fork").
+Relight times with the defaults (bounced light 1.2), 31 threads. Stock -> qvr1, through the game's own relight:
+e1m1 8.0 -> 4.0 s, e3m5 20.6 -> 8.5 s, ad_mountain 95-113 -> 50 s (ROUND25.md, "ericw-tools fork"). qvr1 -> qvr2, `light`
+alone on an idle PC, another day: e1m1 2.3 -> 1.4 s, e3m5 6.8 -> 2.7 s, ad_mountain 44 -> 18 s; with 4 threads 8.5 -> 5.2,
+19.5 -> 10.8 and 96 -> 42 s (ROUND28.md, "lightgrid"). The relight no longer asks for the light grid, which the game
+never read: that step (up to 3 s on ad_mountain) is saved too.

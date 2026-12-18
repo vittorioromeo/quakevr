@@ -1,0 +1,27 @@
+From 28256cc7abf00b0508fc23a41a77a2ae2dec427b Mon Sep 17 00:00:00 2001
+From: vittorioromeo <mail@vittorioromeo.com>
+Date: Fri, 18 Dec 2026 22:23:17 +0100
+Subject: [PATCH 6/6] qvr fork: version label 2.0.0-alpha11-qvr2 (set in
+ CMakeLists.txt: the source zip has no git history)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ CMakeLists.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 49ed0d5c..dbf5d732 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -27,7 +27,7 @@ if(NOT GIT_DESCRIBE)
+ endif()
+ 
+ # qvr fork: the fork's version label, wherever it is built (its source zip has no git history to describe)
+-set(GIT_DESCRIBE "2.0.0-alpha11-qvr1")
++set(GIT_DESCRIBE "2.0.0-alpha11-qvr2")
+ message(STATUS "qvr fork: version label \"${GIT_DESCRIBE}\"")
+ 
+ if (CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
+-- 
+2.42.0.windows.2
+
