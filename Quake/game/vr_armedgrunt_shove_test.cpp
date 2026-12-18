@@ -56,7 +56,6 @@ constexpr game::StrImm n1 {54853}; // "1"
 constexpr game::StrImm n2 {54925}; // "2"
 constexpr game::StrImm shove_debug_act_g_frame_g {75214}; // "shove debug: act %g frame %g near %g next %g enemy %s tim..."
 constexpr game::StrImm shove_s_it_starts_its_shove {75213}; // "shove %s: it starts its shove %.2f s after you stopped (%..."
-constexpr game::StrImm shove_s_its_length_3f_s {75222}; // "shove %s: its length %.3f s (0.4 .. 0.65):"
 constexpr game::StrImm shove_s_its_monster_gone {75211}; // "shove %s: its monster gone:"
 constexpr game::StrImm shove_s_over_at_3f_s {75219}; // "shove %s: over at %.3f s (its %.2f s; its frames' think e..."
 constexpr game::StrImm shove_s_push_keys_as_specified {75210}; // "shove %s: push keys as specified:"
@@ -650,10 +649,14 @@ void VR_AGSH_Frame ()
 		I (OFS_RETURN) = qc::VR_AGSH_Name (c).id ();
 		bi::sprintf (qstr::shove_s_the_push_moved_you, F (OFS_RETURN), G->vr_agsh_speed);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->vr_agsh_speed > 100.0f));
-		// VR_AGT_Check(sprintf("shove %s: its length %.3f s (0.4 .. 0.65):", VR_AGSH_Name(c), s), (s >= 0.4) && (s <= 0.68));
-		I (OFS_RETURN) = qc::VR_AGSH_Name (c).id ();
-		bi::sprintf (qstr::shove_s_its_length_3f_s, F (OFS_RETURN), s);
-		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float ((s >= 0.400000006f) && (s <= 0.680000007f)));
+		// (as long as its phases by their multipliers and the difficulty, VR_AGP_Times, and at most the think it ends in;
+		// 0.4 .. 0.68 s before the multipliers' defaults, 8360548338, made the shove 0.84 s)
+		const bool asPlanned = s >= G->vr_agsh_len - 0.002f && s <= G->vr_agsh_len + 0.1f + 1.0f / 72.0f;
+		qc::VR_AGT_Check (bi::sprintf (Str::engine ("shove %s: its length %.3f s (its phases' %.3f s, over at its next think):"),
+		                               qc::VR_AGSH_Name (c),
+		                               s,
+		                               G->vr_agsh_len),
+		                  float (asPlanned));
 		// setorigin(pl, vr_agsh_home);
 		bi::setorigin (Ent (pl), G->vr_agsh_home);
 		// pl.velocity = '0 0 0';
