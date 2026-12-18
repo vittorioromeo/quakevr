@@ -308,7 +308,11 @@ void VR_AFT_RightLegWear (Ent e)
 		{
 			ternary = 14.0f;
 		}
+		// (The plate's place, he wears none: whatever is nearest there is a limb, his own hand if it lies on his thigh, never
+		// the body: the gun cut out of his model, undrawn, lay along that leg and took its hits. Then a hit on the leg.)
 		at = bi::limbpiece (e, i, ternary);
+		const bool limbThere = qc::VR_Limb_At (e, at) > 0.0f;
+		at = bi::limbplace (e, bi::ragdolllimbs (e, 6.0f, i == 7.0f ? 3.0f : 7.0f), 3.0f);
 		// float j = VR_Limb_WearPiece(e, at);
 		j = qc::VR_Limb_WearPiece (e, at);
 		// float d0 = (j >= 0) ? e.vr_limb_corpse_dmg[j] : 0;
@@ -345,7 +349,7 @@ void VR_AFT_RightLegWear (Ent e)
 		{
 			t1 = E (e)->vr_corpse_hp == hp0;
 		}
-		ok = ok + (t0 && t1);
+		ok = ok + (t0 && t1 && limbThere);
 		// got = sprintf("%s plate %g: joint %g worn %g, body %g -> %g;", got, i, j, worn, hp0, e.vr_corpse_hp);
 		got = bi::sprintf (qstr::s_plate_g_joint_g_worn, got, i, j, worn, hp0, E (e)->vr_corpse_hp).id ();
 		// }

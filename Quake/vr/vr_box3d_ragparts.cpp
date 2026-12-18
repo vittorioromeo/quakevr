@@ -3379,7 +3379,7 @@ int limbAt(edict_t* ent, const glm::vec3& at)
     float best = 1e30f;
     for (int b = 0; b < rig->numBones; b++)
     {
-        if (cut & (1u << b))
+        if ((cut | rig->undrawn) & (1u << b)) // (an undrawn gun in his hands or by his leg took the limb's hits)
         {
             continue;
         }
@@ -3438,7 +3438,7 @@ int boneAt(edict_t* ent, const glm::vec3& at, const char** name, glm::vec3* end)
     float best = 1e30f;
     for (int b = 0; b < rig->numBones; b++)
     {
-        if (cut & (1u << b))
+        if ((cut | rig->undrawn) & (1u << b))
         {
             continue;
         }
@@ -3511,8 +3511,15 @@ za::U32 limbInfo(edict_t* ent, int what, int bone)
         }
         case 1:
             return head;
-        case 2:
-            return cut;
+        case 2: // (a loose piece without a body, his gun hidden or dropped, is not cut off)
+        {
+            za::U32 m = cut;
+            for (int b = 0; b < rig->numBones; b++)
+            {
+                m &= rig->bones[b].joint == ragdoll::Joint::Loose ? ~(1u << b) : ~0u;
+            }
+            return m;
+        }
         case 3:
             return static_cast<za::U32>(rig->head);
         case 4:

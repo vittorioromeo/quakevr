@@ -2315,6 +2315,31 @@ struct AuthoredRigs
 };
 mem::AssetCache<AuthoredRigs> authoredRigs{"ragdoll rigs (authored)"};
 
+// Rig::undrawn of a rig just made (or read from the disk) for the model with `hdr`.
+void noteUndrawn(Rig& rig, const aliashdr_t* hdr)
+{
+    za::U32 drawn = 0u;
+    if (!hdr || hdr->poseverttype != aliashdr_t::PV_QUAKE1)
+    {
+        return;
+    }
+    const auto* desc = reinterpret_cast<const aliasmesh_t*>(reinterpret_cast<const byte*>(hdr) + hdr->meshdesc);
+    const auto* idx  = reinterpret_cast<const unsigned short*>(reinterpret_cast<const byte*>(hdr) + hdr->indexes);
+    for (int i = 0; i < hdr->numindexes; i++)
+    {
+        const int v = idx[i] < hdr->numverts_vbo ? desc[idx[i]].vertindex : -1;
+        if (v >= 0 && v < static_cast<int>(rig.vertBone.size()) && rig.vertBone[static_cast<za::SizeT>(v)] < maxBones)
+        {
+            drawn |= 1u << rig.vertBone[static_cast<za::SizeT>(v)];
+        }
+    }
+    rig.undrawn = 0u;
+    for (int b = 0; b < rig.numBones; b++)
+    {
+        rig.undrawn |= rig.bones[b].joint == Joint::Loose && !(drawn & (1u << b)) ? 1u << b : 0u;
+    }
+}
+
 [[nodiscard]] Rig* findAuthored(const qmodel_t* model)
 {
     for (za::UniquePtr<Rig>& r : authoredRigs.rigs)
@@ -2390,6 +2415,7 @@ const Rig* rigFor(qmodel_t* model)
         if (fromAuthored(model, static_cast<const aliashdr_t*>(Mod_Extradata(model)), *table, *a, *r, log))
         {
             sayLog(log);
+            noteUndrawn(*r, static_cast<const aliashdr_t*>(Mod_Extradata(model)));
             Rig* made = r.get();
             authoredRigs.rigs.pushBack(static_cast<za::UniquePtr<Rig>&&>(r));
             return made;
@@ -2431,6 +2457,7 @@ const Rig* derivedRigFor(qmodel_t* model)
     }
     // (the Rig Studio's overrides, quakevr/rigs/<model>.rig.txt, laid on it: nothing without the file)
     (void)rigdata::applyToRig(model, static_cast<const aliashdr_t*>(Mod_Extradata(model)), *r);
+    noteUndrawn(*r, static_cast<const aliashdr_t*>(Mod_Extradata(model)));
     Rig* made = r.get();
     rigCache.rigs.pushBack(static_cast<za::UniquePtr<Rig>&&>(r));
     return made;
@@ -2506,6 +2533,7 @@ void warmRigs(qmodel_t* const* models, int count)
         if (j.ok)
         {
             (void)rigdata::applyToRig(j.model, j.hdr, *j.rig); // (the Rig Studio's overrides: rigFor's)
+            noteUndrawn(*j.rig, j.hdr);
             rigCache.rigs.pushBack(static_cast<za::UniquePtr<Rig>&&>(j.rig));
         }
         else

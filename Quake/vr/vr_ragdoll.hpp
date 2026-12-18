@@ -98,6 +98,9 @@ struct Rig
     // Its loose pieces held in its hands: each welded to the forearm nearest it, knocked down (not the part nearest
     // in the rest pose: the death fury's left sword and the zombie knight's blade hang by its hip there).
     bool looseInHands{false};
+    // Its loose pieces no triangle draws (bits): the gun of an armed monster's own model, cut out of it with its
+    // vertices kept for the numbering (make_vrgrunt.py). Nothing there to hit, and no body beside its corpse.
+    za::U32 undrawn{0u};
     // How the derivation went (vr_ragdoll_info).
     float  clusterRms{0.f}, boneRms{0.f};
     double deriveMs{0.0};
