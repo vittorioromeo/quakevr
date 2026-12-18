@@ -204,7 +204,7 @@ def main(out):
                       "w": why, "m": t["maps"][:6], "mc": len(t["maps"]), "s": [int(px.shape[1]), int(px.shape[0])],
                       "t": png(rgb), "o": png(Image.fromarray(mask, "RGBA"))})
     lamps = sum(c["k"] == "lamp" for c in cards)
-    html = PAGE.replace("__DATA__", json.dumps(cards, separators=(",", ":"))).replace("__COUNTS__", "%d shot out now, %d not shot out now" % (lamps, len(cards) - lamps))
+    html = PAGE.replace("__DATA__", json.dumps(cards, separators=(",", ":"))).replace("__COUNTS__", "%d found as lights, %d not" % (lamps, len(cards) - lamps))
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write(html)
@@ -223,7 +223,7 @@ header button,header select,header input{margin-right:6px}
 .pics{display:flex;gap:6px}.pic{position:relative;width:136px;height:136px;background:#000}
 .pic img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 .name{font-weight:600;margin:4px 0 2px}.meta{color:#999;font-size:12px}
-.near .name:after{content:" (not shot out now)";color:#d93;font-weight:400}
+.near .name:after{content:" (not found as a light)";color:#d93;font-weight:400}
 .btns button{margin:4px 4px 0 0}.btns button.on{outline:2px solid #fff}
 textarea{width:100%;box-sizing:border-box;margin-top:4px;background:#111;color:#ddd;border:1px solid #444}
 </style></head><body>
@@ -232,7 +232,7 @@ textarea{width:100%;box-sizing:border-box;margin-top:4px;background:#111;color:#
 Say what each texture <i>is</i>, whatever the game does with it now: <b>light, green right</b> (the green is what breaks),
 <b>not a light</b> (never shot out), <b>light, green wrong</b> (the green is wrong or missing: paint it in Texture
 Tweaks). Not marked: it stays as it is now. Verdicts are kept in this browser.
-<br>Show <select id="show"><option value="all">all</option><option value="lamp">shot out now</option><option value="near">not shot out now</option><option value="todo">not marked</option></select>
+<br>Show <select id="show"><option value="all">all</option><option value="lamp">found as lights</option><option value="near">not found as lights</option><option value="todo">not marked</option></select>
 <input id="find" placeholder="search name or map">
 <button id="export">Export</button> <span id="tally"></span>
 </header>
