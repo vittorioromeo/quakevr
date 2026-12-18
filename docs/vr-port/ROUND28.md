@@ -14137,7 +14137,7 @@ with them (10 fps, then Virtual Desktop stopped the session: archive/ROUND22.md)
   by the probes.
 - **Not a cap:** one slow swap (150 ms), three or twelve alike, a map load, a GPU too slow for the headset (20 and 45 ms a
   frame), a cap above the headset's rate. Several even slow swaps cost the window six presents, nothing else.
-- **The player is told** once for each cap: a console line, and two lines under the setting on the Recording page, naming
+- **The player is told** once for each cap: a console line, and three lines under the setting on the Recording page, naming
   NVIDIA Control Panel > Manage 3D settings > Background Application Max Frame Rate.
 - **Why no present thread:** it needs a second GL context sharing with the main one, the main one off the window, and other
   ways for what reads the window's buffers (screenshots, loading frames, RenderDoc, Reflex). Whether the driver would then

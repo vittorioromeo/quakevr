@@ -115,7 +115,6 @@ constinit mem::Process<DebugCap> debugCap;
 struct Lines
 {
     char status[96]{};
-    char advice[96]{};
     char debug[256]{};
 };
 constinit mem::Process<Lines> text;
@@ -503,21 +502,20 @@ const char* statusLine()
     }
     else if (w.cap > 0.0 && w.state != State::Trial)
     {
-        q_snprintf(text.status, sizeof(text.status), "Not focused: the GPU driver allows about %.0f fps", 1.0 / w.cap);
+        q_snprintf(text.status, sizeof(text.status), "Not focused: driver allows about %.0f fps", 1.0 / w.cap);
     }
     else
     {
-        q_strlcpy(text.status, "Not focused: no limit by the GPU driver seen", sizeof(text.status));
+        q_strlcpy(text.status, "Not focused: no driver limit seen", sizeof(text.status));
     }
     return text.status;
 }
 
-const char* adviceLine()
+const char* adviceLine(int line)
 {
     const Watch& w    = watch;
     const bool   held = vr_window_unfocused_rate.value == 0.f && w.cap > 0.0 && w.state != State::Trial;
-    q_strlcpy(text.advice, held ? "NVIDIA: Background Application Max Frame Rate: Off" : "", sizeof(text.advice));
-    return text.advice;
+    return !held ? "" : line == 0 ? "NVIDIA Control Panel, to be turned off:" : "Background Application Max Frame Rate";
 }
 
 const char* debugLine()

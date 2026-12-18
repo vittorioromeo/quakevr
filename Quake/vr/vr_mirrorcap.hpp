@@ -34,9 +34,10 @@ void frameEnded(double endMs, double now);
 [[nodiscard]] double capHz();
 [[nodiscard]] double presentHz();
 
-// The Recording page's two lines: what the window does without the focus, and what to do about a cap.
+// The Recording page's lines (40 characters at most): what the window does without the focus, and, for a cap, what to
+// do about it (line 0 and 1).
 [[nodiscard]] const char* statusLine();
-[[nodiscard]] const char* adviceLine();
+[[nodiscard]] const char* adviceLine(int line);
 
 // vr_debug_clock's part: the state, the held presents since the focus was lost and how long the cap took to find.
 [[nodiscard]] const char* debugLine();
