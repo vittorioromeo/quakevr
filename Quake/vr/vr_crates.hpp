@@ -22,6 +22,7 @@
 #include <glm/vec3.hpp>
 #include "q_defs.h"
 #include "progs.h"
+#include "Zancle/Container/Vector.hpp"
 
 namespace qvr
 {
@@ -48,12 +49,19 @@ struct SupplySpot
     glm::vec3 at{};
     Supply    kind{};
 };
+struct SupplyCrate
+{
+    int    crate{};
+    Supply kind{};
+};
 struct Supplies
 {
-    SupplySpot loose[4]{};
-    int        count{};
-    int        stickCrate{-1}, bundleCrate{-1};
+    za::Vector<SupplySpot>  loose;  // on the floors, by crates, pickups and secrets
+    za::Vector<SupplyCrate> crates; // inside the generated crates (the plan's numbers)
+
+    [[nodiscard]] Supply inCrate(int i) const;
 };
+// This map's, by vr_dynamite_world (on at all) and vr_dynamite_chance (how much, against the usual).
 [[nodiscard]] Supplies supplies(const ServerCtx& ctx);
 
 // Whether the last plan puts a crowbar on crate `i` (vr_crate_crowbar, vr_crate_crowbar_max: tops only, the top one of

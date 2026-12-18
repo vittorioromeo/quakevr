@@ -9755,6 +9755,58 @@ def melee(s, only_blade=False):
     srv.cmd("developer 0; vr_debug_shots 0")
 
 
+def flatparry(s):
+    """(flatparry, his words 2026-12-18) A plays in a headset, B flatscreen, on one server: each keeps his own rule. A
+    punches B, who holds a crowbar, then a sword: with B's parry key up the blow lands, however his game poses the
+    weapon; held, it is parried; up again, it lands. Then B jabs A, whose crowbar is held across in front: A's pose
+    parries it, as a headset's does."""
+    srv, a, b, ea, eb = join(s, flat="B")
+    a.cmd("name A")
+    b.cmd("name B")
+    srv.cmd("developer 1; vr_debug_shots 1; vr_melee_dmg_multiplier 0.25; vr_parry_stamina 0")
+    for give, wid, what in ((167, 17, "crowbar"), (SWORD_GIVE, WID_SWORD, "sword")):
+        b.cmd("impulse %d" % give)
+        has = weapon_until(s, srv, eb, wid)[-1]
+        s.check("flat B holds the %s (the server's report)" % what, has == wid, "weapon %s" % has)
+        for held, when in ((False, "before the key"), (True, "the key held"), (False, "the key let go")):
+            b.cmd("+offhandattack" if held else "-offhandattack")
+            a.cmd("vr_mock_hand main 0.00 1.15 -0.20 0 0 0; vr_mock_button main grip 1")
+            weapon_until(s, srv, ea, 0)
+            face_off(s, srv, a, b, ea, eb)
+            server_time_past(srv, server_time(srv) + 0.5)  # (the guard up or down, 0.05 and 0.1 s)
+            since = srv.mark()
+            play(s, a, "punch", PUNCH_PLAY)
+            if held:
+                got = wait_quietly(srv, r"parry: player with hand", 15, since, "flat B's parry")
+                s.check("%s, %s: flat B parries A's punch" % (what, when), got is not None,
+                        got[1].strip() if got else "no 'parry: player' on the server")
+            else:
+                dmg = damage_line(srv, eb, since, 15, "A's punch landing on flat B")
+                lines = [l.strip() for l in srv.lines[since:] if re.search(r"parry: player (with|again)", l)]
+                s.check("%s, %s: A's punch lands on flat B, not parried by the weapon he holds" % (what, when),
+                        dmg is not None and dmg > 0 and not lines, "damage %s; parries: %s" % (dmg, lines))
+            a.cmd("vr_mock_play")
+    a.cmd("vr_mock_button main grip 0")
+    b.cmd("impulse 170")  # (his off hand, then the main: two impulses in one server frame, only the last one counts)
+    server_time_past(srv, server_time(srv) + 0.25)
+    b.cmd("impulse 150")
+    has = weapon_until(s, srv, eb, 0)[-1]
+    s.check("flat B's hands are empty for the jab (the server's report)", has == 0, "weapon %s" % has)
+    face_off(s, srv, b, a, eb, ea)
+    guard_up(s, srv, a, ea)
+    got = None
+    for _ in range(3):  # (the jab's reach is the flat client's own: three, then it is a failure)
+        since = srv.mark()
+        b.cmd("vr_flat_punch main")
+        got = wait_quietly(srv, r"parry: player with hand", 4, since, "A's parry of flat B's jab")
+        if got:
+            break
+    s.check("A's crowbar held across in front parries flat B's jab: the headset's pose still parries", got is not None,
+            got[1].strip() if got else "no 'parry: player' on the server")
+    a.cmd("vr_mock_button main grip 0")
+    srv.cmd("developer 0; vr_debug_shots 0")
+
+
 # vr_mpavatar.hpp: the avatar's first byte (mpavatar::movesByte; the server's vr_mp_status `moves=`)
 MV_CROUCHED, MV_LYING, MV_GROUND = 2, 4, 8
 CROUCH_HEAD = 0.9  # m: the mock's head this high crouches (under the crouched box's top)
@@ -14944,6 +14996,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             flatswim(s)
         elif test == "mp_melee":
             melee(s)
+        elif test == "mp_flatparry":
+            flatparry(s)
         elif test == "mp_blade":
             melee(s, only_blade=True)
         elif test == "mp_climb":
@@ -15184,6 +15238,7 @@ SUITE = [
     ("mp_forcegrab", ()),
     ("mp_weaponwheel", ()),
     ("mp_melee", ()),
+    ("mp_flatparry", ()),
     ("mp_moves", ()),
     ("mp_flatswim", ()),
     ("mp_climb", ()),
@@ -15275,7 +15330,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "hoses", "hoses_poison", "retransmit", "version", "portal_turn", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "cutmode", "cutmode_vr", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodskyhole", "grassfire", "mossfire", "slide_grass"])
+    ap.add_argument("test", choices=["flatparry", "seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "hoses", "hoses_poison", "retransmit", "version", "portal_turn", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "cutmode", "cutmode_vr", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodskyhole", "grassfire", "mossfire", "slide_grass"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
