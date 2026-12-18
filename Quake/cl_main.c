@@ -253,8 +253,13 @@ void CL_Disconnect (void)
 	cl.sendprespawn = false;
 	CL_ClearSignons ();
 	VR_ReplicaMap (CL_SeatIndex (), NULL, 0, 0); // QVR: the old map is no longer connected
+	// QVR BEGIN
 	if (CL_SeatIndex () == 0)
-		VR_ServerRulesLeft (); // QVR: a remote server's rules no longer govern: the player's own back
+	{
+		VR_ServerRulesLeft (); // a remote server's rules no longer govern: the player's own back
+		VR_CrouchDisconnected ();
+	}
+	// QVR END
 
 	V_ResetEffects ();
 }

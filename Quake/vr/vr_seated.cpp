@@ -20,7 +20,9 @@
 #include "vr_slide.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_flatkick.hpp"
+#include "vr_api_client.h"
 #include "vr_magholster.hpp"
+#include "vr_mem.hpp"
 #include "vr_protocol.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_testkit.hpp"
@@ -385,6 +387,23 @@ void ctEnd()
     crouch.test.on = false;
     crouch.test.tally.verdict(testName);
 }
+
+// The test cut short (the game left, the map changed, another started): ended there, its settings and binding put back.
+void ctCut(const char* why)
+{
+    if (crouch.test.on && (crouch.test.step > 0 || crouch.test.frames > 0))
+    {
+        ctCheck(false, va("cut short at step %d: %s", crouch.test.step, why));
+        ctEnd();
+    }
+}
+
+void worldLeft()
+{
+    ctCut("the map changed");
+}
+
+mem::Reset crouchWorldReset{"crouch", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &worldLeft}; // seat-shared: a registration
 
 // Waits for `cond`; true once it holds. Past giveUp frames: a failure, the test ended.
 [[nodiscard]] bool ctWait(bool cond, const char* what)
@@ -776,7 +795,8 @@ void swimStep(const SeatCtx& ctx)
 
 void crouchTest_f()
 {
-    const char* arg       = Cmd_Argc() > 1 ? Cmd_Argv(1) : "crouch";
+    const char* arg = Cmd_Argc() > 1 ? Cmd_Argv(1) : "crouch";
+    ctCut("another test started");
     crouch.test           = CrouchTest{};
     crouch.test.mode      = !q_strcasecmp(arg, "holster") ? TestMode::Holster
                             : !q_strcasecmp(arg, "swim")  ? TestMode::Swim
@@ -787,6 +807,11 @@ void crouchTest_f()
 }
 
 } // namespace
+
+void disconnected()
+{
+    ctCut("disconnected");
+}
 
 void testFrame(const SeatCtx& ctx)
 {
@@ -824,3 +849,8 @@ void registerCommands()
 }
 
 } // namespace qvr::seated
+
+extern "C" void VR_CrouchDisconnected(void)
+{
+    qvr::seated::disconnected();
+}

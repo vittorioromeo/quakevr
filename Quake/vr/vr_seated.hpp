@@ -63,6 +63,9 @@ bool raise(const TrackingState& in, TrackingState& out);
 // vr_crouch_toggle_test (Debug > Tests; a headset, the mock's): one frame of it (vr_input.cpp, after the sticks).
 void testFrame(const SeatCtx& ctx);
 
+// CL_Disconnect (seat 0, the headset's): a running vr_crouch_toggle_test ended.
+void disconnected();
+
 // The chosen crouch stick is also the one that starts bullet time (vr_bullettime_trigger): both happen on a press.
 [[nodiscard]] bool crouchButtonConflict();
 
