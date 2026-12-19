@@ -86,6 +86,7 @@
 #include "vr_avatar.hpp"
 #include "vr_axestick.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_flatpress.hpp"
 #include "vr_flatprocreload.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_testkit.hpp"
@@ -2829,15 +2830,22 @@ void setupRigHand(int hand, const glm::vec3& pos, const glm::vec3& handRot, bool
     const float w = CLAMP(0.f, fingerFrames()[hand][FingerThumb] / 3.f, 1.f);
     // Set by hand: across the palm by its share of 45 degrees (the solver's widest opposition), about the same axis.
     const glm::quat manualThumb = glm::angleAxis(glm::radians(45.f * held.manualThumbAcross), glm::vec3{-1.f, 0.f, 0.f});
-    const bool      brushThumb  = brushing && rh.brushValid && !rh.brush.finger[handrig::Thumb].startsInside &&
-                                  (rh.brush.finger[handrig::Thumb].met || rh.brush.finger[handrig::Thumb].fromClosed);
-    const glm::quat thumbTarget = held.manual ? glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, manualThumb, w)
-                                  : rh.grasp.valid
-                                      ? glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, rh.grasp.solution.thumbTurn, w)
-                                  : brushThumb ? rh.brush.thumbTurn
-                                               : glm::quat{1.f, 0.f, 0.f, 0.f};
-    rh.thumb                    = glm::normalize(glm::slerp(rh.thumb, thumbTarget, follow));
-    rh.pose.metacarpal          = rh.thumb;
+    const bool brushThumb = brushing && rh.brushValid && !rh.brush.finger[handrig::Thumb].startsInside &&
+                            (rh.brush.finger[handrig::Thumb].met || rh.brush.finger[handrig::Thumb].fromClosed);
+    glm::quat thumbTarget = held.manual      ? glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, manualThumb, w)
+                            : rh.grasp.valid ? glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, rh.grasp.solution.thumbTurn, w)
+                            : brushThumb     ? rh.brush.thumbTurn
+                                             : glm::quat{1.f, 0.f, 0.f, 0.f};
+    // (pressthumb: flat play's open palm at a wall button, its thumb spread from the index finger: vr_flatpress.cpp.)
+    if (const float spread = !otherSubject && !held.manual && !rh.grasp.valid && flatplay::active()
+                                 ? flatpress::thumbShare(hand)
+                                 : 0.f;
+        spread > 0.f)
+    {
+        thumbTarget = glm::slerp(thumbTarget, flatpress::thumbSpread(), spread);
+    }
+    rh.thumb           = glm::normalize(glm::slerp(rh.thumb, thumbTarget, follow));
+    rh.pose.metacarpal = rh.thumb;
     if (ropeThumb > 0.f)
     {
         // (ropes14) A rope's thumb: its base turned by the tweaks, in the palm's frame (the grasp's turns' axes).
