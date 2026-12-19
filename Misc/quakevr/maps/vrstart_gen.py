@@ -1108,6 +1108,91 @@ def build_pavilion(mw):
     RND.setstate(state)
 
 
+# The machines behind the hut's menu panels (hubhut, his words 2026-12-19: "tech panels behind them in such a way that fits
+# the aesthetic and sort of combines the gothic and the tech somewhat convincingly"): one in each bay between the posts,
+# under the braces, before the railing (his pick of three: "I prefer C, engine: copper with bright blue glass tubes").
+# Drawn in the viewer's axes: u to his right of the panel's middle, d back from its face, h up from the deck. Their
+# wood's grain offsets come from a stream of their own, so the rest of the island stays as it was.
+TEXN.update({"hutdark": "metal1_2", "hutcopper": "cop1_4", "hutvent": "cop1_7", "hutskulls": "metal4_2", "hutglass": "tlight03"})
+
+
+class HutFrame:
+    """A bay's machine: brushes placed in the viewer's axes (side 1: the north panels, seen looking north; -1: the south)."""
+
+    def __init__(self, out, cx, y, z, side, seed):
+        self.out, self.cx, self.y, self.z, self.s, self.rnd = out, cx, y, z, side, random.Random(seed)
+
+    def at(self, u, d, h):
+        return (self.cx + self.s * u, self.y + self.s * d, self.z + h)
+
+    def wood(self, axis, key="beam"):
+        return wood(key, axis, self.rnd)
+
+    def box(self, u0, d0, h0, u1, d1, h1, tex, tex_for=None):
+        a, b = self.at(u0, d0, h0), self.at(u1, d1, h1)
+        self.out.append(box(a[0], a[1], a[2], b[0], b[1], b[2], tex, tex_for))
+
+    def block(self, u0, d0, h0, u1, d1, h1, c, tex):
+        a, b = self.at(u0, d0, h0), self.at(u1, d1, h1)
+        self.out.append(chamfer_box(min(a[0], b[0]), min(a[1], b[1]), a[2], max(a[0], b[0]), max(a[1], b[1]), b[2], c, tex))
+
+    def pipe(self, p, q, r, tex, sides=8):
+        self.out.append(cylinder(self.at(*p), self.at(*q), r, sides, tex))
+
+    def picture(self, key, size, u0, h0, u1, h1, d0, d1, rim):
+        """A box whose front shows copies of the texture `key` (its side in texels: `size`) fitted to it, upright for the
+        viewer: as many across as keep it square."""
+        w, hh = u1 - u0, h1 - h0
+        tw, th = size
+        n = max(1, round(w * th / (hh * tw)))
+        su, sv = w / (n * tw), hh / th
+        o, right = self.at(u0, d0, h1), (float(self.s), 0.0, 0.0)
+        spec = (TEXN[key], right, (0.0, 0.0, -1.0), (-o[0] * self.s / su) % tw, (o[2] / sv) % th, su, sv)
+        front = lambda n_, c: spec
+        self.box(u0, d0, h0, u1, d1, h1, T(rim), lambda n_, c: front if n_[1] * self.s < -0.9 else None)
+
+
+def hut_back(f, top):
+    """The machine's back, seen from outside: planks under two braces."""
+    f.box(-60, 18, 8, 60, 20, top, f.wood((0, 0, 1), "plank"))
+    for h in (22, top - 16):
+        f.box(-60, 20, h, 60, 21.5, h + 6, f.wood((1, 0, 0)))
+
+
+def hut_engine(f):
+    """Engine: green copper under an iron brow of skulls, glass tubes of blue light on its sides, pipes between them."""
+    h0, h1 = SETTINGS_PANEL_Z - SETTINGS_PANEL_HEIGHT / 2, SETTINGS_PANEL_Z + SETTINGS_PANEL_HEIGHT / 2
+    copper, dark = T("hutcopper", scale=0.5), T("hutdark", scale=0.5)
+    f.block(-73, -6, 0, 73, 20, 6, 1.5, f.wood((1, 0, 0)))
+    f.box(-58, 3, 6, 58, 18, h1 + 3, copper)
+    for s_ in (-1, 1):
+        u = s_ * 66
+        f.box(u - 8, 4, 6, u + 8, 18, h1 + 3, f.wood((0, 0, 1)))
+        for h in (6, 52, h1 - 5):                                           # the tubes' iron collars
+            f.block(u - 7, -5, h, u + 7, 8, h + 8, 1.5, dark)
+        f.picture("hutglass", (32, 64), u - 5, 14, u + 5, 52, -3, 4, "hutdark")
+        f.picture("hutglass", (32, 64), u - 5, 60, u + 5, h1 - 5, -3, 4, "hutdark")
+    f.picture("hutskulls", (64, 64), -66, h1 + 1, 66, h1 + 12, -3, 18, "hutdark")  # the brow
+    f.box(-57, 0, h0 - 4, 57, 3, h0 - 1, dark)
+    f.picture("hutvent", (64, 64), -24, 8, 24, h0 - 5, 1, 3, "hutdark")     # the vent, the pipes either side of it
+    for s_ in (-1, 1):
+        for h in (11, 18):
+            f.pipe((s_ * 26, 0.5, h), (s_ * 60, 0.5, h), 2.5, copper)
+    hut_back(f, h1 + 1)
+
+
+def build_hut_machines(mw):
+    pv = PAVILION
+    out = part(mw, "settings pavilion's machines")
+    for i, (_, cx, side) in enumerate(SETTINGS_PANELS):
+        sgn = 1 if side == "north" else -1
+        y = pv["y1"] - SETTINGS_PANEL_IN if side == "north" else pv["y0"] + SETTINGS_PANEL_IN
+        f = HutFrame(out, cx, y, pv["z"], sgn, 100 + i)
+        hut_engine(f)
+        x, yy, zz = f.at(0, -14, 16)  # (its glow on the deck before it)
+        ent(mw, "light", x, yy, zz, light=70, _color="0.4 0.65 1", wait=1.5)
+
+
 TARGET_BOARDS = [(800, -160), (1150, 80), (1380, -160), (1020, -40)]
 
 
@@ -1705,10 +1790,16 @@ CHOICE_MARK = "ray"
 # Quality (the presets) and Advanced Graphics; each shows the active mode's rows alone (a flat screen: no body type,
 # tips, forward speed or swimming). Pages: Quake/vr/vr_menu_settings.inc (pageStartMoving, pageStartGraphics,
 # pageStartImmersion, pageStartGraphicsAdvanced).
-SETTINGS_PANELS = [("Moving and Turning", -168, "north"), ("Graphics Quality", -48, "north"),
-                   ("Body and Immersion", -168, "south"), ("Advanced Graphics", -48, "south")]
+# hubhut (his words 2026-12-19: "all the interactive panels had the same width/height as the biggest one of them"): one
+# height for all (the engine's `height`: the most rows fit, a short page leaves room below its rows; letters of one
+# size), each in the middle of its bay between the roof's posts, a machine behind it (build_hut_machines).
+SETTINGS_PANELS = [("Moving and Turning", -198, "north"), ("Graphics Quality", -18, "north"),
+                   ("Body and Immersion", -198, "south"), ("Advanced Graphics", -18, "south")]
 SETTINGS_PANEL_WIDTH = 104   # (vrtutorial's pair's: vrtutorial_gen.py WORLDUI_PAIR_WIDTH)
-SETTINGS_PANEL_Z = 64        # their middles over the deck
+SETTINGS_PANEL_HEIGHT = 81   # (the tallest of them before: Body and Immersion's rows in a headset, 80.9)
+SETTINGS_PANEL_Z = 65        # their middles over the deck
+SETTINGS_PANEL_IN = 26       # their faces in from the deck's north and south edges
+SETTINGS_PANEL_REACH = 200   # used from the hut's middle too (142 away; vr_worldui_reach is 128)
 
 
 def build_entities(mw):
@@ -1751,13 +1842,14 @@ def build_entities(mw):
     # ---- the pavilion's settings
     x0, x1, y0, y1, z = pv["x0"], pv["x1"], pv["y0"], pv["y1"], pv["z"]
     for (page, cx, side) in SETTINGS_PANELS:
-        yy, angle = (y1 - 22, 270) if side == "north" else (y0 + 22, 90)
+        yy, angle = (y1 - SETTINGS_PANEL_IN, 270) if side == "north" else (y0 + SETTINGS_PANEL_IN, 90)
         mw.add({"classname": "func_vr_worldui", "origin": "%d %d %d" % (cx, yy, z + SETTINGS_PANEL_Z), "angle": str(angle),
-                "page": page, "clip": "fit", "width": str(SETTINGS_PANEL_WIDTH)})
+                "page": page, "clip": "fit", "width": str(SETTINGS_PANEL_WIDTH), "height": str(SETTINGS_PANEL_HEIGHT),
+                "reach": str(SETTINGS_PANEL_REACH)})
     # (no Game Style panel on the east side: his words 2026-12-01, words_1201t 16, "those options are handled by the run
     # setup menu anyway")
-    banner(mw, N.join(["MOVING AND GRAPHICS", "More: {menu:Locomotion}"]), -108, y1 - 23, z + 116, 270, "0.3")
-    banner(mw, N.join(["IMMERSION AND GRAPHICS", "More: {menu:Body and Display}"]), -108, y0 + 23, z + 116, 90, "0.3")
+    # (no boards over the panels, nor at the firing range and the lookout: hubhut, his words 2026-12-19, "it is
+    # self-explanatory and they reduce immersion")
     # (over the way in, between the torches on either side of it: it stood in front of one of them)
     hy, hz = 0.5 * (y0 + y1), z + 92
     out = part(mw, "pavilion: sign")
@@ -1782,10 +1874,6 @@ def build_entities(mw):
     for (cls, y) in (("item_shells", -145), ("item_shells", -80), ("item_spikes", 40), ("item_spikes", 70)):
         mw.add({"classname": cls, "origin": "%d %d %d" % (lx, y, top)})
     mw.add({"classname": "item_health", "origin": "%d %d %d" % (rg["line"] - 60, 140, rg["z"] + 8)})
-    banner(mw, N.join(["FIRING RANGE", "Grip a gun from the bench; put", "ammunition in at a holster."]),
-           rg["line"] - 70, -40, rg["z"] + 104, 180, "0.3")
-    banner(mw, N.join(["Shoot the targets, the crates, the rocks", "on the shelf. Stronger weapons wait", "in the campaigns."]),
-           rg["line"] - 70, -40, rg["z"] + 78, 180, "0.25")
     tip(mw, "vs2_range", "Grip a gun from the bench with either hand." + N + "Hold a box of ammunition to a holster to load.",
         lx, -40, top + 10, 200)
     zf = rg["z"]
@@ -1809,11 +1897,6 @@ def build_entities(mw):
         mw.add({"classname": "vr_crate", "origin": "%d %d %d" % (x, y, zz + 2), "angle": str(RND.randrange(0, 30)),
                 "skin": str(RND.randrange(3))})
     # ---- the lookout tower
-    banner(mw, N.join(["THE LOOKOUT", "Climb the ladder: grip a rung with", "an empty hand, pull yourself up."]),
-           tw["x"] - 70, tw["y"] + tw["half"] + 60, tw["z"] + 80, 90, "0.28")
-    banner(mw, N.join(["From the top: dive into deep water.", "Toolgun: rope 352+ from the door beam.",
-                       "Climbing: {menu:Climbing}"]),
-           tw["x"] - 70, tw["y"] + tw["half"] + 60, tw["z"] + 56, 90, "0.25")
     tip(mw, "vs2_ladder", "Grip a rung with an empty hand and pull" + N + "down to climb. Let go to drop.",
         tw["x"], tw["y"] + tw["half"] + 8, tw["z"] + 60, 160)
     # ---- props: crates by the pier and the pavilion, night sounds
@@ -1870,6 +1953,7 @@ def write_map():
     build_terrace(mw)
     build_bridge(mw)
     build_pavilion(mw)
+    build_hut_machines(mw)
     build_range(mw)
     build_tower(mw)
     build_lights(mw)
