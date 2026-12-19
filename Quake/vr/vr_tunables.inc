@@ -2410,7 +2410,7 @@ QVR_TUNABLE(vr_flat_press_switch_margin, "6") // degrees nearer the view's middl
 QVR_TUNABLE(vr_flat_press_switch_time, "0.15") // seconds the hand takes from one button to the next
 QVR_TUNABLE(vr_flat_press_switch_wide, "1") // 1: while the hand is out, another button within the keep cone (cone + keep cone) takes it over; 0: only within the cone
 QVR_TUNABLE(vr_flat_press_grace, "0.25") // seconds a reached-for button keeps the hand out after it stops being looked at (the crosshair between two buttons); 0: none
-QVR_TUNABLE(vr_flat_press_depth, "0.35") // share of the arm's reach the hand keeps into the button's face when out of reach and off to the side; below it the arm turns towards the button (0: the old way, the hand can fold back to the chest)
+QVR_TUNABLE(vr_flat_press_depth, "0.6") // share of the arm's reach the hand keeps into the button's face when out of reach and off to the side; below it the arm turns towards the button (0: the old way, the hand can fold back to the chest)
 QVR_TUNABLE(vr_flat_press_glide, "0.08") // seconds the hand's place takes to follow its target (critically damped); 0: no smoothing
 QVR_TUNABLE(vr_flat_regrip_wait, "0.1") // seconds at most a hand's pose (button, panel, force grab, throw guide, swim) waits on its way out while a two-handed grip takes the hand back under it (it then goes straight to the grip); 0: no wait; below 0: the old way (out to the side first, then the grip)
 // Flatscreen > Front Kick (vr_flatkick.cpp, the game's VR_FlatKick in vr_melee_bash.cpp; flatkick, his words 2026-12-01:

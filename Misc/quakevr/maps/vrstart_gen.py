@@ -1728,7 +1728,7 @@ def build_decor(mw):
 # ---------------------------------------------------------------------------------------------------------------------
 # Entities
 BUTTON_SIZE = 18     # a button's face, square (e1m1's are 32: in VR a hand-sized 18 is plenty); its label shows above it
-BUTTON_TEX = 64      # +0hubstone's (+ahubstone's, pressed; hubstoneoff's: Misc/trenchbroom/hub_buttons.py) size in texels
+BUTTON_TEX = 32      # +0hubstone's (+ahubstone's, pressed; hubstoneoff's: Misc/trenchbroom/hub_buttons.py) size in texels
 BUTTON_BAND = 3      # the texels of the texture's outer frame the button's sides, top and bottom show
 
 
@@ -1789,6 +1789,9 @@ STAND_PLATE = (34, 9.6, 14.6)
 PLATE_OUT = 1.5  # how far a name plate stands out of its panel
 
 
+BUTTON_LIP = 1.5     # what is left standing out of the panel pressed in: the hub's chosen campaign's button stays so, to be seen
+
+
 def button(mw, label, command, x, y, z, angle, depth=6, size=BUTTON_SIZE, scale="0.2", key="button", plate=None,
            board="sign"):
     """A func_button running `command` (buttonEffect 3), `label` above it (QC's buttons.qc: 12 over its centre, 6 in
@@ -1811,7 +1814,7 @@ def button(mw, label, command, x, y, z, angle, depth=6, size=BUTTON_SIZE, scale=
         scale = "0.5"
     mw.add({"classname": "func_button", "buttonEffect": "3", "targetname": command + "\\n", "worldtext": label,
             "worldtext_halign": "1", "worldtext_scale": scale, "angle": str(angle), "wait": "1", "speed": "50",
-            "lip": "4", "sounds": "1", **cut}, [box(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], button_tex(lo, hi, d, key))])
+            "lip": "%g" % BUTTON_LIP, "sounds": "1", **cut}, [box(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], button_tex(lo, hi, d, key))])
 
 
 def banner(mw, text, x, y, z, angle, scale="0.3", speed=None):

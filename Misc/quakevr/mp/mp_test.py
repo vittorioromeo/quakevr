@@ -1042,6 +1042,8 @@ def hubmode(s):
     b = s.client("B").start()
     b.cmd("vr_activestartpaknameidx 3")
 
+    held = {}  # what each sees of the buttons: the places of those pressed in
+
     def look(g, what, choice):
         """g's lit pillars {choice: (place, level)} and panel rows, once the one of `choice` is fully lit."""
         lit, rows = {}, ""
@@ -1050,9 +1052,10 @@ def hubmode(s):
             g.cmd("vr_hub_mark; vr_runsetup rows")
             _, line = g.wait(r"Next Run panel: ", 20, since, what)
             rows = line.split("Next Run panel: ", 1)[1].strip()
+            held[g] = [m.group(1) for m in (re.search(r"hub mark: button in at ([-\d. ]+)", l) for l in g.lines[since:]) if m]
             lit = {int(m.group(1)): (m.group(2), float(m.group(3))) for m in
                    (re.search(r"hub mark: ray on pillar (\d+) at ([-\d ]+), level ([\d.]+)", l) for l in g.lines[since:]) if m}
-            if list(lit) == [choice] and lit[choice][1] == 1.0:
+            if list(lit) == [choice] and lit[choice][1] == 1.0 and len(held[g]) == 1:
                 break
         return lit, rows
 
@@ -1060,6 +1063,9 @@ def hubmode(s):
         la, ra = look(a, "A's pillars %s" % when, choice)
         lb, rb = look(b, "B's pillars %s" % when, choice)
         s.check("%s: B's ray is on the host's pillar, alone" % when, list(lb) == [choice] and la == lb, "A %s, B %s" % (la, lb))
+        s.check("%s: B sees the same one button in, under that pillar" % when,
+                len(held[b]) == 1 and held[a] == held[b] and held[b][0].split()[0] == lb.get(choice, ("?",))[0].split()[0],
+                "A %s, B %s" % (held[a], held[b]))
         arena = choice == 100
         s.check("%s: B's panel has %s rows, as the host's" % (when, "the arena's" if arena else "a campaign's"),
                 rb == ra and rb.startswith("Arena Mode") == arena and ("Ironman" in rb) == (not arena), rb)

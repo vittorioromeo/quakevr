@@ -122,6 +122,18 @@ def embers_out(text, place):
                for a, b, c in re.findall(r"embers out at (-?\d+) (-?\d+) (-?\d+)", text))
 
 
+def held_in(text, places):
+    """The buttons drawn pressed in, by vr_hub_mark's report in `text`: their commands' campaigns (or the commands)."""
+    out = []
+    for a, b, c in re.findall(r"button in at (-?\d+) (-?[\d.]+) (-?\d+)", text):
+        for command, place in places.items():
+            x, y, z = stand(place, 0)
+            if abs(int(a) - x) < 8 and -2 < float(b) - y < 14 and abs(int(c) - z) < 8:
+                m = re.match(r"vr_activestartpaknameidx (\d+);", command)
+                out.append(int(m.group(1)) if m else command)
+    return out
+
+
 def as_labelled(text):
     """As many buttons with their embers out as labels greyed (vr_flatpress_report and vr_hub_mark in `text`)."""
     return len(re.findall("embers out at", text)) == len(re.findall("greyed label:", text))
@@ -143,6 +155,10 @@ def play_vr(agent, tree, places, check):
     quake = next(t for t in places if t.startswith("vr_activestartpaknameidx 0;"))
     seen = lit(g.do("god;notarget;vr_activestartpaknameidx 0;wait60;vr_hub_mark"))
     check(seen == {0: 1.0}, "VR: the chosen campaign's pillar is lit, alone (%s)" % seen)
+    text = g.do("vr_hub_mark")
+    check(held_in(text, places) == [0], "VR: ... its button is in, alone (%s)" % held_in(text, places))
+    text = press(quake) + g.do("wait60;vr_hub_mark")
+    check("Quake selected" not in text and held_in(text, places) == [0], "VR: a hand on it there: nothing, it stays in")
     text = g.do("vr_runsetup rows")
     campaign = rows(text)
     check("Ironman" in text and "Arena Mode" not in campaign, "VR: the panel has a campaign's rows (%d)" % len(campaign))
@@ -151,6 +167,9 @@ def play_vr(agent, tree, places, check):
     check("Arena Mode selected" in text, "VR: a hand on ARENA MODE selects it")
     text = g.do("wait40;vr_hub_mark;vr_runsetup rows;status")
     check(lit(text) == {100: 1.0}, "VR: its pillar is lit, alone (%s)" % lit(text))
+    text = g.do("wait100;vr_hub_mark")  # (past the second after which a button comes out again)
+    check(held_in(text, places) == [100], "VR: its button stays in, Quake's is out (%s)" % held_in(text, places))
+    text = g.do("vr_hub_mark;vr_runsetup rows;status")
     check(re.search(r"map:\s+vrstart", text) is not None, "VR: still in the hub, no menu's arena")
     got = rows(text)
     check(got[:1] == ["Arena Mode"] and any("Glass Cannon" in r for r in got) and not any("Ironman" in r for r in got),
@@ -159,10 +178,18 @@ def play_vr(agent, tree, places, check):
     text = press(quake)
     text += g.do("wait40;vr_hub_mark;vr_runsetup rows")
     check(lit(text) == {0: 1.0} and rows(text) == campaign, "VR: a campaign's button: its pillar and rows again (%s)" % lit(text))
+    text = g.do("vr_activestartpaknameidx 1;wait60;vr_hub_mark")
+    check(held_in(text, places) == [1], "VR: chosen without a button (the menu): Armagon's goes in, Quake's comes out")
+    text = g.do("save hubmode_test;wait10;vr_activestartpaknameidx 0;wait60;load hubmode_test", r"Using protocol")
+    text = g.do("wait90;vr_hub_mark;vr_activestartpaknameidx")
+    now = re.search(r'"vr_activestartpaknameidx" is "(\d+)"', text)
+    check(now is not None and held_in(text, places) == [int(now.group(1))] and list(lit(text)) == [int(now.group(1))],
+          "VR: a saved game loaded: the button and the ray are the choice's as it is then (%s)" % held_in(text, places))
 
     # A map loaded with the choice made: lit at once, nothing to grow.
     text = g.do("vr_activestartpaknameidx 100;vr_runpick_glasscannon 1;map vrstart;wait10;vr_hub_mark")
     check(lit(text) == {100: 1.0}, "VR: the map loaded anew: Arena Mode's pillar is lit from the start (%s)" % lit(text))
+    check(held_in(text, places) == [100], "VR: ... and its button in (%s)" % held_in(text, places))
 
     text = g.do("setpos -1150 46 154 0 90 0;noclip", r"(?s)Run Setup: the portal starts Arena Mode.*Using protocol")
     check(bool(text), "VR: into the teleporter: Arena Mode starts, no screen in between")
@@ -227,12 +254,21 @@ def play_flat(agent, tree, places, check):
     text += g.do("wait30;status")
     check(re.findall(r"map:\s+(\w+)", text) == ["vrstart", "vrstart"] and "Using protocol" not in text,
           "flat: walking up to it and against it: still the hub")
+    quake = next(t for t in places if t.startswith("vr_activestartpaknameidx 0;"))
+    text = g.do("vr_activestartpaknameidx 100;wait60;" + aim(quake))
+    there = reached(text)
+    text = g.do("vr_activestartpaknameidx 0;wait60;vr_flatpress_report;vr_hub_mark")
+    check(there > 0 and reached(text) != there and held_in(text, places) == [0],
+          "flat: the hand reaches for QUAKE, and no more once it is chosen and in (%d, %d)" % (there, reached(text)))
+    text = g.do(walk + ";wait60;vr_hub_mark")
+    check("Quake selected" not in text and held_in(text, places) == [0], "flat: walking against it there: nothing, it stays in")
     text = g.do(aim(arena))
     check(reached(text) > 0, "flat: the hand reaches for ARENA MODE (%d)" % reached(text))
     # (its command runs once the console holds nothing else: waited for on its own)
     text = g.do(walk, r"Arena Mode selected")
     text += g.do("wait60;vr_hub_mark")
     check("Arena Mode selected" in text and lit(text) == {100: 1.0}, "flat: the same walk there selects it, its pillar is lit (%s)" % lit(text))
+    check(held_in(text, places) == [100], "flat: ... its button is in, alone (%s)" % held_in(text, places))
     tutorial = next(t for t in places if "map vrtutorial" in t)
     g.do(aim(tutorial))
     text = g.do(walk, r"Using protocol")

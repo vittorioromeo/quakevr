@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
+#include "vr/vr_hubmark.hpp" // (hubselect: hubmark::chosen, VR_Buttons_ChoiceFrame)
 #include "vr/vr_flatpress.hpp" // (flathandpress2: flatpress::claims, VR_Button_PressBy)
 #include "decls/base.h"
 #include "decls/dwell.h"
@@ -1699,6 +1700,66 @@ void VR_Button_LabelGrey (Ent self, bool grey)
 	if (self->vr_label != 0.0f && self->worldtext_look != 0.0f)
 	{
 		bi::worldtext_hsetlook (self->vr_label - 1.0f, self->worldtext_look, grey ? 1.0f : 0.0f, self->worldtext_box);
+	}
+}
+
+// hubselect: the campaign hub button `b` chooses for the teleporter (its command starts "vr_activestartpaknameidx N";
+// 100 Arena Mode), -1 for any other button.
+static int buttonChoice (Ent b)
+{
+	constexpr const char* command = "vr_activestartpaknameidx ";
+	const char* does = b->targetname.c_str ();
+	const int length = Q_strlen (command);
+	return b->buttonEffect == 3.0f && !Q_strncmp (does, command, length) ? Q_atoi (does + length) : -1;
+}
+
+// hubselect: the hub's chosen campaign's button stays in, glowing yellow, until another is chosen (by its button, the
+// menu, a game played): then it comes out and the new one goes in. Held in its pressed state it is no button to press:
+// no hand reaches for it, nothing sounds. Every server frame (StartFrame); nothing on other maps.
+void VR_Buttons_ChoiceFrame ()
+{
+	constexpr float stateTop = 0.0f, stateBottom = 1.0f, stateUp = 2.0f;
+	const int chosen = qvr::hubmark::chosenHere ();
+	if (chosen < 0)
+	{
+		return;
+	}
+	QCPP_VM ();
+	if (!QI (G->vr_buttons_listed))
+	{
+		qc::VR_Buttons_List ();
+	}
+	for (int n = G->vr_buttons.ofs (); n != G->world.ofs (); n = E (n)->vr_button_next.ofs ())
+	{
+		const Ent b = Ent (n);
+		const int choice = buttonChoice (b);
+		if (choice < 0)
+		{
+			continue;
+		}
+		if (choice == chosen && !QI (qc::button_campaign_unavailable (b)))
+		{
+			if (b->state == stateBottom && G->time < 1.5f) // the map's start, nobody in yet: in from the first look
+			{
+				bi::setorigin (b, b->pos2);
+				b.set (&qfields::state, stateTop);
+				b.set (&qfields::frame, 1.0f);
+				b.set (&qfields::nextthink, 0.0f);
+			}
+			else if (b->state == stateBottom)
+			{
+				b.set (&qfields::state, stateUp);
+				qc::SUB_CalcMove (b, b->pos2, b->speed, G->button_wait);
+			}
+			else if (b->state == stateTop && b->nextthink != 0.0f) // (pressed: button_wait would send it out again)
+			{
+				b.set (&qfields::nextthink, 0.0f);
+			}
+		}
+		else if (b->state == stateTop && b->nextthink == 0.0f)
+		{
+			qc::button_return (b);
+		}
 	}
 }
 

@@ -913,6 +913,7 @@ void StartFrame ()
 	qc::VR_Tutorial_Frame ();
 	// VR_Trailer_Frame(); // QVR: the trailer scene's reset and log (vrtrailer only: vr_trailer.qc)
 	qc::VR_Trailer_Frame ();
+	qc::VR_Buttons_ChoiceFrame (); // the hub's chosen campaign's button held in (buttons.cpp)
 	// MG_WorldFrame();
 	qc::MG_WorldFrame ();
 	// VR_AGR_Frame(); // QVR: armed humanoid replacements' loadouts, once a player is in (vr_armedrepl.qc)
