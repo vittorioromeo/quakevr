@@ -183,6 +183,9 @@ HO_LightPanel lightshoot 1
 HO_SilverKeyS lightshoot 0
 htek04_2 lightshoot 1
 htek04_2b lightshoot 1
+hubglass lightshoot 0
+hubiron lightshoot 0
+hubstone lightshoot 0
 ice02 lightshoot 0
 ik_goldkey lightshoot 0
 indic lightshoot 1

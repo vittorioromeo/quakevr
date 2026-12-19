@@ -55,7 +55,7 @@ TEXN = {
     "cliff": "rock5_2", "cliff2": "rock3_8", "cliffwet": "rock5_1", "moss": "rock4_2", "plank": "woodflr1_2",
     "beam": "wood1_3", "log": "cliff2_1", "logend": "wood1_7", "board": "wood1_1", "rope": "rock3_8",
     "iron": "metal1_1", "flag": "azfloor1_1", "block": "wswamp2_1", "trim": "wall14_5", "water": "*04awater1",
-    "portal": "*teleport", "sky": "sky1", "crystal": "tlight03", "button": "+0basebtn", "target": "qvr_target",
+    "portal": "*teleport", "sky": "sky1", "crystal": "tlight03", "button": "+0hubiron", "target": "qvr_target",
     "bark": "cliff2_1", "needles": "wgrass1_1", "lamp": "qvr_lantern", "roof": "wizwood1_2", "rune": "sliplite",
     "clip": "clip", "trigger": "trigger", "skip": "skip",
 }
@@ -1530,8 +1530,8 @@ def build_decor(mw):
 # ---------------------------------------------------------------------------------------------------------------------
 # Entities
 BUTTON_SIZE = 18     # a button's face, square (e1m1's are 32: in VR a hand-sized 18 is plenty); its label shows above it
-BUTTON_TEX = 32      # +0basebtn's (and +abasebtn's, its pressed frame) size in texels
-BUTTON_BAND = 4      # the texels of the texture's outer frame the button's sides, top and bottom show
+BUTTON_TEX = 64      # +0hubiron's (and +ahubiron's, its pressed frame: Misc/trenchbroom/hub_buttons.py) size in texels
+BUTTON_BAND = 3      # the texels of the texture's outer frame the button's sides, top and bottom show
 
 
 def button_tex(lo, hi, d, key="button"):

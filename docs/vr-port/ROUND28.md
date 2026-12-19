@@ -15477,3 +15477,27 @@ His words: "a real 3d portal-like "preview" of the target location instead of a 
   end, after the relight, loading each installed campaign's first map once (3 to 4 s each). A copy of the game started
   by the game itself (as the motion review's) would also serve those who never run Setup, but loads a second game beside
   the one in play: not worth it, the shimmer shows until their first visit.
+
+## hubbutton: the hub's buttons as forged iron round a ruby (branch agent/hubbutton, 2026-12-19)
+
+His words: "Replace the button textures with something that fits the aesthetic more, but still has the recognizable red
+glowing center with well-made bump/parallax reliefs". **The look needs his OK: not final.** Three styles were drawn;
+"iron" is in, the other two one option away.
+
+- **The art** is ours, drawn by `Misc/trenchbroom/hub_buttons.py` (numpy, PIL) from one height field a style: `iron` (a
+  riveted plate, a cut ruby in a round socket held by four claws), `stone` (a star and a ring carved into a slab, embers
+  in the cuts), `glass` (a quatrefoil window of bronze over red stained glass). Idle glows red; pressed, the centre is
+  white hot and lights its frame.
+- **Files:** `quakevr_dev.wad` has the pair (`+0hubiron`, `+ahubiron`, 64 x 64, the centre in Quake's fullbright colours:
+  what the map embeds); `quakevr/textures/` has what is drawn instead, 256 x 256: the picture and its `_glow` a frame,
+  and `+0hubiron_norm` (normals; the height in alpha, 2.5 units deep). The pressed frame takes the idle one's relief
+  (`VR_AnimSurfaces`, their match 0.66); `stone`'s are too unlike (under 0.5), so it has a `_norm` of its own.
+- **Another style:** `python Misc/trenchbroom/make_assets.py --hub-buttons stone` (and its `HUB_BUTTONS`), and
+  vrstart_gen.py's `TEXN["button"]` = `+0hubstone` (or `+0hubglass`); then the map compiled.
+- **The sides** show the frame's flat outer 3 texels of 64 (`BUTTON_BAND`): wider, the parallax reached the frame's inner
+  bevel there and the sides looked torn. The frame is drawn smooth and with little grain for the same reason.
+- **No lamps:** `hubiron`, `hubstone` and `hubglass` are `lightshoot 0` (geomod_textures.txt), as `basebtn` is.
+- **Other maps** keep id's button. No engine or game code changed.
+- **Cost:** no light and no face more (68,586 world faces); five 256 x 256 textures, under 2 MB of video memory, in the hub alone.
+- **Tests**, on the hub compiled with them (the fast preset): flatpress_strafe_test 11/0, hub_start_test 7/0,
+  hub_picture_test 17/0, `vr_shootlights_test s5_detect +0hubiron=0 +ahubiron=0` 6/0; bsp_holes: none.
