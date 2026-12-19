@@ -48,7 +48,8 @@ struct State
 {
     Gust       gusts[2];
     glm::dvec2 carried{0.0}; // by the gusts gone by
-    glm::vec2  middle{0.f};  // the map's
+    Air        air;
+    glm::vec2  middle{0.f}; // the map's
     double     time{0.0};
     float      step{0.f}; // the last frame's
     Asked      asked;
@@ -197,7 +198,12 @@ void reset()
     state().turn       = turn; // (other gusts at each load)
 }
 
-void frame()
+const Air& air()
+{
+    return state().air;
+}
+
+void frame(const glm::vec2& head)
 {
     const weather::Weather& w    = weather::now();
     const bool              want = w.gust > 0.f;
@@ -205,8 +211,9 @@ void frame()
     state().time                 = cl.time;
     if (!want)
     {
-        state().on   = false;
-        state().step = 0.f;
+        state().on       = false;
+        state().step     = 0.f;
+        state().air.gust = glm::vec2{0.f};
         return;
     }
     const bool jumped = state().time < was - 0.5 || state().time > was + 60.0; // (another game's clock: a load, a demo)
@@ -239,6 +246,9 @@ void frame()
         state().gusts[0] = state().gusts[1];
         state().gusts[1] = drawn(endOf(state().gusts[0]), w);
     }
+    const glm::vec2 now = at(head);
+    state().air.carried += glm::dvec2{(state().air.gust + now) * 0.5f} * static_cast<double>(state().step);
+    state().air.gust = now;
 }
 
 glm::vec2 at(const glm::vec2& p)

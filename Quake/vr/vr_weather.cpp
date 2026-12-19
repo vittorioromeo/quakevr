@@ -555,14 +555,15 @@ void frame()
     {
         return;
     }
-    gusts::frame();
+    const glm::vec3 head = geom::vec(r_refdef.vieworg);
+    gusts::frame(glm::vec2{head});
     keepMap(false);
     if (mapWanted())
     {
         rainmap::frame();
     }
     rainsound::frame();
-    windsound::frame();
+    windsound::frame(head);
 }
 
 float wetGate()

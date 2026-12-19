@@ -9,7 +9,6 @@
 #include "common.h"
 #include "host.h"
 #include "q_sound.h"
-#include "glquake.h"
 
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -20,7 +19,6 @@
 
 #include "tunables/vr_tunables_misc_w.hpp"
 #include "vr_client_scene.hpp"
-#include "vr_geom.hpp"
 #include "vr_weather.hpp"
 #include "vr_weathersound.hpp"
 #include "vr_wind.hpp"
@@ -94,7 +92,7 @@ void prepare()
     }
 }
 
-void frame()
+void frame(const glm::vec3& head)
 {
     if (!weather::windHeard() || cls.signon != SIGNONS)
     {
@@ -112,7 +110,6 @@ void frame()
     const float dt = state().lastLook < 0.0 ? 0.f : za::clamp(static_cast<float>(realtime - state().lastLook), 0.f, 0.25f);
     state().lastLook = realtime;
 
-    const glm::vec3           head = geom::vec(r_refdef.vieworg);
     const weathersound::Open& open = weathersound::look(head);
     const weather::Weather&   w    = weather::now();
     const float               blow = za::min(1.f, glm::length(gusts::at(glm::vec2{head})));

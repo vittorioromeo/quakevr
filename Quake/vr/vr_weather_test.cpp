@@ -99,7 +99,7 @@ void data()
     float     strength = 0.f;
     check(wetDark() == vr_rain_wet_dark.value && wetLights() == vr_rain_wet_lights.value, "no line: everyone's wet look");
     check(!wind(dir, strength) && windCode() == 0.f && windStrength(0.7f) == 0.7f, "no line: everyone's own wind");
-    gusts::frame();
+    gusts::frame(glm::vec2{0.f});
     float d[6][4];
     VR_WindFrame(d);
     check(!gusts::gusty() && gusts::at(glm::vec2{0.f}) == glm::vec2{0.f} && d[0][2] == 0.f && d[4][2] == 0.f && !windHeard(),

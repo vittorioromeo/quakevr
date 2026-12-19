@@ -108,14 +108,14 @@ struct Phase
     return dir * (s * w.gust * za::clamp(vr_rain_gust.value, 0.f, 200.f));
 }
 
-// The gust on the drops at `eye` (vr_wind.hpp): how much further across they go for each unit down, and how far the
-// gusts so far have carried them (within a box as wide as `box`). They really go that way: a drop leaves the rain map's
-// column for the next, and is asked for where it is each frame, so the map stays the one it is.
+// The gust on the drops, one for every eye (gusts::air): how much further across they go for each unit down, and how
+// far the gusts so far have carried them (within a box as wide as `box`). They really go that way: a drop leaves the
+// rain map's column for the next, and is asked for where it is each frame, so the map stays the one it is.
 struct Blown
 {
     glm::vec2 slant{0.f}, carried{0.f};
 };
-[[nodiscard]] Blown blownAt(const glm::vec3& eye, const weather::Weather& w, const float box)
+[[nodiscard]] Blown blownNow(const weather::Weather& w, const float box)
 {
     Blown b;
     if (!gusts::gusty())
@@ -123,9 +123,9 @@ struct Blown
         return b;
     }
     const float slant = za::clamp(vr_wind_rain.value, 0.f, 3.f);
-    b.slant           = gusts::at(glm::vec2{eye}) * slant;
+    b.slant           = gusts::air().gust * slant;
     // (a drop falls at about FALL: the middle of the speeds)
-    const glm::dvec2 far = gusts::carried(glm::vec2{eye}) * static_cast<double>(slant * FALL * w.speed);
+    const glm::dvec2 far = gusts::air().carried * static_cast<double>(slant * FALL * w.speed);
     b.carried            = glm::vec2{far - glm::floor(far / static_cast<double>(box)) * static_cast<double>(box)};
     return b;
 }
@@ -346,7 +346,7 @@ void draw(const weather::Weather& w)
         GL_Uniform4fFunc(1, l.radius, l.height, nearAt, static_cast<float>(l.seed));
         GL_Uniform4fvFunc(2, 1, &p.part.x);
         GL_Uniform4fvFunc(3, 1, &p.whole.x);
-        const Blown blown = blownAt(eye, w, 2.f * l.radius);
+        const Blown blown = blownNow(w, 2.f * l.radius);
         GL_Uniform4fFunc(8, sway.x + blown.carried.x, sway.y + blown.carried.y, 0.f, plainer);
         GL_Uniform4fFunc(10, blown.slant.x, blown.slant.y, 0.f, 0.f);
         GL_DrawArraysInstancedFunc(GL_TRIANGLES, 0, 6, n);
@@ -396,7 +396,7 @@ Count count(const glm::vec3& eye)
     for (const Layer& l : LAYERS)
     {
         const Phase p     = phaseOf(l, w.speed);
-        const Blown blown = blownAt(eye, w, 2.f * l.radius);
+        const Blown blown = blownNow(w, 2.f * l.radius);
         for (int i = 0; i < dropsOf(l, w); ++i)
         {
             const za::U32   id      = static_cast<za::U32>(i) * 2654435761u + l.seed;

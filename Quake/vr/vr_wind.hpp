@@ -29,8 +29,8 @@ constexpr float LENGTH_LEAST = 0.6f; // a gust's length, times the map's: from t
 constexpr float LENGTH_MOST  = 1.4f; // ... to this
 constexpr float LATE_MOST    = 1.2f;
 
-void reset(); // a map's load
-void frame(); // once a host frame, before the views
+void reset();                      // a map's load
+void frame(const glm::vec2& head); // once a host frame, before the views; `head`: the first seat's
 
 // Whether this map has gusts.
 [[nodiscard]] bool gusty();
@@ -39,6 +39,16 @@ void frame(); // once a host frame, before the views
 // How far the gusts have carried the air past `p` since the map's load, at 1 unit a second for a strength of 1 (what is
 // carried along: the rain, the dust; taken into its box by whoever reads it).
 [[nodiscard]] glm::dvec2 carried(const glm::vec2& p);
+
+// The gust at the head this host frame, and what the gusts there have carried since the load: for what is drawn round
+// each eye (the rain), so that both eyes, every seat and every portal put it in one place though each stands elsewhere
+// in the front.
+struct Air
+{
+    glm::vec2  gust{0.f};
+    glm::dvec2 carried{0.0};
+};
+[[nodiscard]] const Air& air();
 
 // The gust at work or the last (0) and the next (1).
 [[nodiscard]] const Gust& gust(int i);

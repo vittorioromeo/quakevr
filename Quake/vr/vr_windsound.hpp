@@ -7,11 +7,13 @@
 // - quakevr/sound/vr/weather/<name>.wav; a file that isn't there is not heard. The player's sound volume rules all.
 #pragma once
 
+#include <glm/vec3.hpp>
+
 namespace qvr::windsound
 {
 
-void prepare(); // a map's load: the files
-void frame();   // once a host frame
+void prepare();                    // a map's load: the files
+void frame(const glm::vec3& head); // once a host frame
 
 // For the test and the studio: the files there are, the voices playing, how loud each is wanted now (0..1, before the
 // volume) and how open it is round your head.
