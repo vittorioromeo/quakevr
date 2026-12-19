@@ -2,6 +2,7 @@
 
 #include "vr_weather.hpp"
 
+#include "tunables/vr_tunables_misc_r.hpp"
 #include "q_stdinc.h"
 #include "q_types.h"
 #include "client.h"
