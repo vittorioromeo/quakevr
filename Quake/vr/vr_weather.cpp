@@ -549,7 +549,7 @@ void readLamps()
     {
         brushlight::skyKeys(sky, skyColour, sun, colour);
         mirrored.lamps.pushBack(
-            {glm::vec3{way}, deeper(glm::vec3{colour}) * za::min(static_cast<float>(sun) / 200.f, 1.5f), 0.f, -1});
+            {glm::vec3{way}, deeper(glm::vec3{colour}) * za::min(static_cast<float>(sun) / 320.f, 1.5f), 0.f, -1});
     }
     for (int i = 0, n = brushlight::lightCount(); i < n; ++i)
     {

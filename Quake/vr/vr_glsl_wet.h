@@ -117,7 +117,7 @@
 
 // Once every light's sheen is in specular_light: water's grows the flatter one looks over it, so the lights far over the
 // ground lie on it in long streaks and what is at one's feet stays dark; it has the light's colour, whatever the
-// texture's own shine map says, and levels off under 0.9 in that colour, so that no light on it goes white.
+// texture's own shine map says, and levels off at about 0.6 in that colour, so that no light on it goes white.
 #define QVR_WORLD_FS_WET_SHEEN                                                                                                  \
     "#ifdef QVR_WET\n"                                                                                                          \
     "	if (wet_film > 0.0)\n"                                                                                                    \
@@ -126,6 +126,6 @@
     "		wet_flat *= wet_flat;\n"                                                                                                 \
     "		specular_map = mix(specular_map, max(specular_map, vec3(0.35)), wet_film);\n"                                            \
     "		specular_light = specular_light * specular_map * mix(1.0, 0.1 + WetLook.x * wet_flat * wet_flat, wet_film) + wet_sky;\n" \
-    "		specular_map = vec3(1.0 / (1.0 + 1.15 * wet_film * max(specular_light.r, max(specular_light.g, specular_light.b))));\n"  \
+    "		specular_map = vec3(1.0 / (1.0 + 1.6 * wet_film * max(specular_light.r, max(specular_light.g, specular_light.b))));\n"   \
     "	}\n"                                                                                                                      \
     "#endif\n"
