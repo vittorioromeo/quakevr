@@ -1153,7 +1153,7 @@ static void R_DrawBrushModels_Real (entity_t **ents, int count, brushpass_t pass
 	if (pass <= BP_ALPHATEST || pass == BP_SHOWTRIS)
 		glEnable (GL_CLIP_DISTANCE1);
 	// setup state
-	state = GLS_CULL_BACK | GLS_ATTRIBS(pass == BP_SOLID && VR_PermDecalsOn () ? 7 : 4); // QVR: 7: the permanent decals' layer (attribute 6; vr/vr_permdecals.cpp)
+	state = GLS_CULL_BACK | GLS_ATTRIBS(pass == BP_SOLID && VR_PermDecalsOn () ? 7 : pass == BP_ALPHATEST && VR_TreeSwayOn () ? 6 : 4); // QVR: 7: the permanent decals' layer (attribute 6; vr/vr_permdecals.cpp); 6: the boughs' roots (attributes 4, 5; vr/vr_treesway.cpp)
 	if (!translucent)
 		state |= GLS_BLEND_OPAQUE;
 	else

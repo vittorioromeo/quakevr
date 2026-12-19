@@ -4437,6 +4437,10 @@ Quake/vr/vr_weather_test.cpp|@sv 1
 Quake/vr/vr_weatherstudio.cpp|@cl 3
 Quake/vr/vr_weatherstudio.cpp|@cls 2
 Quake/vr/vr_weatherstudio.cpp|@r_refdef 1
+Quake/vr/vr_treesway.cpp|@cl 1
+Quake/vr/vr_wind.cpp|@cl 2
+Quake/vr/vr_windsound.cpp|@cls 1
+Quake/vr/vr_windsound.cpp|@r_refdef 1
 Quake/vr/vr_weight.cpp|@cl 2
 Quake/vr/vr_weight.cpp|@cl_entities 1
 Quake/vr/vr_weight.cpp|@seat::current 2

@@ -718,13 +718,22 @@ extern "C"
 #define QVR_GEOMOD_LOOKS 8 // CarveLook's rows: one a built-in (vr_geomod.hpp builtinTextureMax)
     unsigned VR_GeomodCallLook(const struct texture_s* t, float extmat[4]);
     void     VR_GeomodLooksFrame(float out[QVR_GEOMOD_LOOKS][4]);
-    int      VR_PBRNormal(struct gltexture_s*  base,
-                          const char*          image,
-                          const char*          shared,
-                          const unsigned char* data,
-                          enum srcformat       fmt,
-                          int                  worldwidth,
-                          int                  flags); // content-addressed world companions; authored components first
+
+    // The map's gusts of wind for the shaders (vr_wind.cpp; the frame data's Wind), each view.
+    void VR_WindFrame(float out[6][4]);
+    // The boughs of its trees (vr_treesway.cpp): found before the brush models' vertices are made; a vertex's pin and
+    // centre (glvert_t), changed on a bough's; whether the map has any (the cut-outs' draws read the two then).
+    struct qmodel_s;
+    void VR_TreeSwayPrepare(void);
+    void VR_TreeSwayVertex(const struct qmodel_s* m, int face, float* pin, float centre[3]);
+    int  VR_TreeSwayOn(void);
+    int  VR_PBRNormal(struct gltexture_s*  base,
+                      const char*          image,
+                      const char*          shared,
+                      const unsigned char* data,
+                      enum srcformat       fmt,
+                      int                  worldwidth,
+                      int                  flags); // content-addressed world companions; authored components first
     unsigned char* VR_PBRImage(const char* name, int* width, int* height, enum srcformat* fmt); // reloadable component composition
     void VR_PBRForget(struct gltexture_s* base);
     int  VR_PBRGeneratedFlags(

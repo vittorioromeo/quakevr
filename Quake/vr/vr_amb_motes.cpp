@@ -102,6 +102,7 @@ MotesState motesState; // seat-shared: the last view's counts
 struct Consts
 {
     glm::vec3 drift{0.f};
+    glm::vec3 blown{0.f}; // by the map's gusts so far (the frame data's Wind[5])
     float     wander{0.f};
     float     ashShare{0.f};
 };
@@ -145,7 +146,7 @@ void basis(const Volume& v, glm::vec3& side, glm::vec3& up2)
 
 [[nodiscard]] glm::vec3 offsetAt(const glm::vec4& r, const glm::vec4& r2, const bool ash, const Volume& v, const Consts& k, const float t)
 {
-    glm::vec3 off = k.drift * t * (ash ? 0.6f : 1.f);
+    glm::vec3 off = (k.drift * t + k.blown) * (ash ? 0.6f : 1.f);
     off += k.wander * glm::vec3{za::sin(t * 0.31f + r2.y * 6.283f),
                                 za::sin(t * 0.27f + r2.z * 6.283f),
                                 0.6f * za::sin(t * 0.23f + r2.w * 6.283f)};
@@ -239,6 +240,7 @@ void tilesOf(const Volume& v, glm::ivec3& first, glm::ivec3& dims)
     }
     k.drift  = way * (wind * speed) + glm::vec3{0.f, 0.f, -0.35f * speed};
     k.wander = 3.f * za::min(1.f, speed);
+    k.blown  = glm::vec3{r_framedata.wind[5][0], r_framedata.wind[5][1], 0.f};
     return k;
 }
 

@@ -40,6 +40,9 @@
 #include "vr_rainsound.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_weather_test.hpp"
+#include "vr_weathersound.hpp"
+#include "vr_wind.hpp"
+#include "vr_windsound.hpp"
 
 #include <stdlib.h>
 
@@ -67,6 +70,11 @@ constexpr Key keyTable[] = {
     {"puddles", &Weather::puddles, 0.f,  1.f},
     {"wetdark", &Weather::wetDark, -1.f, 0.95f},
     {"wetlights", &Weather::wetLights, -1.f, 4.f},
+    {"gustmin", &Weather::gustMin, 1.f, 120.f},
+    {"gustmax", &Weather::gustMax, 1.f, 120.f},
+    {"gustlength", &Weather::gustLength, 2.f, 20.f},
+    {"gustturn", &Weather::gustTurn, 0.f, 90.f},
+    {"windsound", &Weather::windSound, 0.f, 3.f},
 };
 // clang-format on
 constexpr int keyCount = static_cast<int>(sizeof(keyTable) / sizeof(keyTable[0]));
@@ -191,9 +199,11 @@ void load()
         "// The campaign is its game folder (id1, hipnotic, ad...; quakevr: Quake VR's own maps); * is every map of it (a\n"
         "// map's own line wins). rain 1 is a light rain, 3 a downpour; length, speed, size, splash, sound and drops (single\n"
         "// drops heard) are times the usual; angle: degrees off straight down; winddir: degrees, the way it blows to;\n"
-        "// wind: the grass's wind, times the player's; gust 0 to 1. wet and puddles, 0 to 1: how wet what the rain\n"
-        "// can reach looks, rain or not (under a roof it stays dry); wetdark, 0 to 0.95: how much darker it gets;\n"
-        "// wetlights, 0 to 4: how strongly lights lie on it. A key left out is as usual.\n"};
+        "// wind: the grass's wind, times the player's; gust 0 to 1: how strong its gusts are (0: none). wet and puddles,\n"
+        "// 0 to 1: how wet what the rain can reach looks, rain or not (under a roof it stays dry); wetdark, 0 to 0.95: how\n"
+        "// much darker it gets; wetlights, 0 to 4: how strongly lights lie on it. gustmin and gustmax: seconds between two\n"
+        "// gusts; gustlength: seconds one lasts, about; gustturn: degrees it may blow off winddir; windsound: how loud the\n"
+        "// wind is heard, times the usual. A key left out is as usual.\n"};
     za::insertionSort(state.entries.begin(), state.entries.end(), before);
     const Weather usual;
     char          text[48];
@@ -411,6 +421,11 @@ bool raining()
     return vr_rain.value != 0.f && state.now.rain > 0.f && cl.worldmodel != nullptr;
 }
 
+bool windHeard()
+{
+    return (state.now.wind > 0.f || state.now.gust > 0.f) && state.now.windSound > 0.f;
+}
+
 bool mapWanted()
 {
     return raining() ||
@@ -522,7 +537,10 @@ void prepare()
     state.baked = false;
     reload();
     keepMap(true);
+    gusts::reset();
+    weathersound::forget();
     rainsound::prepare();
+    windsound::prepare();
 }
 
 void prepareLight()
@@ -537,12 +555,14 @@ void frame()
     {
         return;
     }
+    gusts::frame();
     keepMap(false);
     if (mapWanted())
     {
         rainmap::frame();
     }
     rainsound::frame();
+    windsound::frame();
 }
 
 float wetGate()
@@ -738,6 +758,7 @@ void registerCommands()
     weathertest::registerCommands();
     Cmd_AddCommand("vr_weather", weather_f);
     rain::registerCommands();
+    gusts::registerCommands();
 }
 
 } // namespace qvr::weather
