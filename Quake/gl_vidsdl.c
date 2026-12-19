@@ -1764,6 +1764,7 @@ void GL_EndRendering (void)
 		// QVR BEGIN: the flat-screen tools' windows (the Rig Studio), last (vr/vr_imgui.cpp)
 		VR_ImGuiRender (); // QVR: the flat-screen tools' windows (the Rig Studio), last (vr/vr_imgui.cpp)
 	VR_FlatHdrResolve (); // QVR: flat-screen HDR output: the float target's SDR picture into the back buffer (vr/vr_flathdr.cpp)
+	vid_lastpresented = false; // QVR: in the back buffer, until swapped (scr_skipupdate's frame too: VID_ReadLastFrame)
 	if (!scr_skipupdate)
 		VR_FrameDrawn (); // QVR: vr_screenshot_frames
 
@@ -1773,7 +1774,6 @@ void GL_EndRendering (void)
 	{
 		// QVR BEGIN: unpaced test frames present only now and then
 		vid_framesdrawn++;
-		vid_lastpresented = false;
 	}
 	if (!scr_skipupdate && !VR_SkipSwap ()) // QVR: unpaced test frames present only now and then
 	{
