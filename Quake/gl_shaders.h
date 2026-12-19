@@ -3806,7 +3806,7 @@ FRAMEDATA_BUFFER
 "layout(location = 8) uniform vec4 Mode;   // xy the gusts' sway (units), z 1: splashes\n"
 "layout(location = 9) uniform vec4 Tint;   // rgb, w dynamic lights\n"
 "layout(location = 16) uniform vec4 Dl[18]; // each: xyz radius, rgb, the spot's cone\n"
-"layout(binding = 9) uniform isampler2D RainMap;\n"
+"layout(binding = 19) uniform isampler2D RainMap;\n" // (QVR_WET_UNIT)
 "layout(binding = 6) uniform sampler2D RainLight;\n"
 "layout(location = 0) flat out vec4 vColor; // premultiplied\n"
 "layout(location = 1) out vec3 vRing;       // xy over a ring's square (-1..1), z its radius (0: a solid streak)\n"

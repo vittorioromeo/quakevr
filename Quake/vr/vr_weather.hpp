@@ -31,8 +31,10 @@ struct Weather
     float gust{0.f};   // 0..1: how much the rain sways in gusts
     float splash{1.f}; // splashes and rings, times
     float sound{1.f};  // how loud, times
-    float drops{1.f};  // how often single drops are heard, times (0 never)
-    za::String other;  // keys this version doesn't know, as written (" snow 1")
+    float wet{0.f};    // 0..1: how wet what rain can reach looks (rain or not: a night after it); vr_glsl_wet.h
+    float puddles{0.f}; // 0..1: how much water stands in the low parts of it
+    float drops{1.f};   // how often single drops are heard, times (0 never)
+    za::String other;   // keys this version doesn't know, as written (" snow 1")
 };
 
 [[nodiscard]] bool same(const Weather& a, const Weather& b);
@@ -60,6 +62,8 @@ void                         set(const Weather& w); // live, not written
 [[nodiscard]] bool ownEntry();
 // Whether it rains here: the toggle on, a map with rain.
 [[nodiscard]] bool raining();
+// Whether the rain map is wanted: rain, or a wet look (the toggle on).
+[[nodiscard]] bool mapWanted();
 
 // The wind the map sets: false when it sets none. `dir` a unit vector, `strength` times the player's own.
 [[nodiscard]] bool wind(glm::vec2& dir, float& strength);
@@ -83,6 +87,10 @@ void                      useFile(const char* file); // a test's own file (null:
 void prepare();
 // Once a host frame: the rain map's changes, the sounds.
 void frame();
+// Each view, before its world is drawn: the wet look's numbers bound (uniform block 6, the rain map's unit); the gate
+// the shader reads (the frame data's ambient light's w): 0 without it.
+[[nodiscard]] float wetGate();
+void                bindWet();
 // The translucent pass, each view.
 void drawTranslucent();
 void shutdown();

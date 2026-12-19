@@ -97,11 +97,13 @@ void data()
     Weather b;
     b.rain = 1.25f;
     b.wind = 0.5f;
+    b.wet  = 0.75f;
     set(b);
     check(save(false) && ownEntry(), "saved for the map");
     set(Weather{});
     reload();
-    check(now().rain == 1.25f && now().wind == 0.5f && ownEntry(), "read again: the map's line over the campaign's");
+    check(now().rain == 1.25f && now().wind == 0.5f && now().wet == 0.75f && ownEntry(),
+          "read again: the map's line over the campaign's");
     check(wind(dir, strength) && windCode() != 0.f && za::fabs(windStrength(1.f) - 0.5f) < 1e-4f, "the map's wind");
     const Entry* all = find(campaign(), "*");
     check(all && all->weather.rain == 2.f && all->weather.angle == 10.f && strstr(all->weather.other.cStr(), "snow 1"),
@@ -114,6 +116,21 @@ void data()
     w.wind  = 1.f;
     w.gust  = 0.3f;
     set(w);
+}
+
+void sayWrong(const rain::Count& c)
+{
+    if (c.wrong > 0)
+    {
+        Con_Printf("weather_test: wrong: %d, the first at %.1f %.1f %.1f, clear for %.1f up; the map: %.1f down to %.1f\n",
+                   c.wrong,
+                   static_cast<double>(c.wrongAt.x),
+                   static_cast<double>(c.wrongAt.y),
+                   static_cast<double>(c.wrongAt.z),
+                   static_cast<double>(c.wrongClear),
+                   static_cast<double>(c.wrongTop),
+                   static_cast<double>(c.wrongBottom));
+    }
 }
 
 // The drops counted over places in the open and under roofs.
@@ -139,6 +156,7 @@ void shelter()
             {
                 ++open;
                 const rain::Count c = rain::count(eye);
+                sayWrong(c);
                 shown += c.shown;
                 wrong += c.wrong;
                 edge += c.edge;
@@ -169,6 +187,7 @@ void shelter()
         {
             ++dryEyes;
             const rain::Count c = rain::count(r.under);
+            sayWrong(c);
             shown += c.shown;
             wrong += c.wrong;
             edge += c.edge;
@@ -300,21 +319,29 @@ void frame()
                 test.frames = 0; // (that roof had more under it: another)
                 break;
             }
-            Con_Printf("weather_test: the hole at %.0f %.0f %.0f: rain through it, %d cells traced again, the worst frame %.2f ms\n",
-                       static_cast<double>(test.blown.top.x),
-                       static_cast<double>(test.blown.top.y),
-                       static_cast<double>(test.blown.top.z),
-                       rainmap::stats().retraced,
-                       rainmap::stats().worstMs);
+            Con_Printf(
+                "weather_test: the hole at %.0f %.0f %.0f: rain through it, %d cells traced again, the worst frame %.2f ms (carves %.2f, "
+                "brushes %.2f, traces %.2f)\n",
+                static_cast<double>(test.blown.top.x),
+                static_cast<double>(test.blown.top.y),
+                static_cast<double>(test.blown.top.z),
+                rainmap::stats().retraced,
+                rainmap::stats().worstMs,
+                rainmap::stats().worstPart[0],
+                rainmap::stats().worstPart[1],
+                rainmap::stats().worstPart[2]);
             check(rainmap::rainsAt(test.blown.under), "rain through the hole");
-            check(rainmap::stats().worstMs < 2.0, "no frame held up by it");
+            // (wall time: one may be another program's; 45 ms once on a loaded machine, 0.9 alone)
+            check(rainmap::stats().slowFrames <= 3, "its work spread over the frames");
             Cvar_SetValueQuick(&vr_rain, 0.f);
             next();
             break;
         case 5:
             if (f >= 30)
             {
-                check(!weather::raining() && rain::lastDrops() == 0 && rain::lastSplashes() == 0, "off: nothing drawn");
+                check(!weather::raining() && !weather::mapWanted() && weather::wetGate() == 0.f &&
+                          rain::lastDrops() == 0 && rain::lastSplashes() == 0,
+                      "off: nothing drawn");
                 check(rainsound::now().voices == 0, "off: nothing heard");
                 Cvar_SetValueQuick(&vr_rain, 1.f);
                 next();

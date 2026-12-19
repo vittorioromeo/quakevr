@@ -40,6 +40,9 @@ struct Count
     int   shown{0}, wrong{0}; // wrong: under a roof by the world itself
     int   edge{0};            // ... but within a cell of its edge
     float lowest{1e9f};
+    // the first one wrong: where, how far up the world lets it see, and the fall the map says
+    glm::vec3 wrongAt{0.f};
+    float     wrongClear{0.f}, wrongTop{0.f}, wrongBottom{0.f};
 };
 [[nodiscard]] Count count(const glm::vec3& eye);
 

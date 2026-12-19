@@ -371,19 +371,29 @@ Count count(const glm::vec3& eye)
             }
             ++out.shown;
             out.lowest = za::min(out.lowest, bottom - f.bottom);
-            // The world itself asked: the sky straight up along the fall, nothing in between. Blocked there, but not a
-            // cell's width to one side: by a roof's edge (a cell is all rained on or all dry).
-            const glm::vec3 at{xy, bottom + 0.3f};
-            const float     up   = f.top - 2.f - at.z;
-            const float     cell = rainmap::stats().cell;
-            const auto      dry  = [&](const float dx, const float dy)
+            // The world itself asked: the sky straight up along the fall, nothing in between. Blocked there, but open
+            // in the middle of its cell: by a roof's edge or in a gap (a cell is all rained on or all dry).
+            const glm::vec3 at{xy - slope * (bottom + 0.3f - z), bottom + 0.3f}; // (along its fall, as the shader's)
+            const float     up  = f.top - 2.f - at.z;
+            const auto      dry = [&](const float dx, const float dy)
             {
                 const glm::vec3 from = at + glm::vec3{dx, dy, 0.f};
                 return worldtrace::line(from, from + glm::vec3{-slope * up, up}) < 1.f;
             };
             if (up > 0.f && dry(0.f, 0.f))
             {
-                const bool deep = dry(cell, 0.f) && dry(-cell, 0.f) && dry(0.f, cell) && dry(0.f, -cell);
+                const glm::vec3 to = rainmap::cellMiddle(at) - at; // (where the map asked)
+                // (half a unit round it too: a column that grazes a wall's plane)
+                const bool deep = dry(to.x, to.y) && dry(to.x + 0.5f, to.y) && dry(to.x - 0.5f, to.y) &&
+                                  dry(to.x, to.y + 0.5f) && dry(to.x, to.y - 0.5f);
+                if (deep && out.wrong == 0)
+                {
+                    const glm::vec3 from = at + glm::vec3{to.x, to.y, 0.f};
+                    out.wrongAt          = from;
+                    out.wrongClear       = up * worldtrace::line(from, from + glm::vec3{-slope * up, up});
+                    out.wrongTop         = f.top;
+                    out.wrongBottom      = f.bottom;
+                }
                 ++(deep ? out.wrong : out.edge);
             }
         }

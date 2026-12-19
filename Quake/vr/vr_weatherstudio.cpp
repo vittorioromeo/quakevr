@@ -81,6 +81,13 @@ constexpr Row rainRows[] = {
     {"splash", "Splashes", "%.2fx", "The splashes on the ground and the rings on water, times the usual."},
     {"angle", "Slant", "%.0f deg", "How far off straight down it falls, the way the wind blows. The shelter follows it."},
 };
+constexpr Row wetRows[] = {
+    {"wet",
+     "Wetness",
+     "%.2f",
+     "How wet what the rain can reach looks, whatever its texture: darker and glossier; dry under a roof. Works without rain too."},
+    {"puddles", "Puddles", "%.2f", "How much water stands in the low parts of the ground, between its stones and in its seams."},
+};
 constexpr Row windRows[] = {
     {"winddir",
      "Direction",
@@ -431,6 +438,11 @@ void drawWindow()
         {
             slider(r);
         }
+        ImGui::SeparatorText("Wet Ground and Walls");
+        for (const Row& r : wetRows)
+        {
+            slider(r);
+        }
         ImGui::SeparatorText("Wind");
         bool own = weather::now().wind >= 0.f;
         if (ImGui::Checkbox("This map's own wind", &own))
@@ -467,7 +479,7 @@ void drawWindow()
         }
         else
         {
-            ImGui::TextDisabled(weather::raining() ? "No sky on this map: no rain falls" : "No rain here");
+            ImGui::TextDisabled(weather::mapWanted() ? "No sky on this map: no rain falls" : "No rain here");
         }
         const rainmap::Stats& m = rainmap::stats();
         ImGui::TextDisabled("%d drops, %d splashes drawn; GPU %.3f ms a view",
@@ -643,6 +655,7 @@ bool click(const char* name, bool& found)
     }
     if (++win.clickPhase > 6)
     {
+        found          = true; // (it was there to press: above)
         win.clickPhase = 0;
         return true;
     }

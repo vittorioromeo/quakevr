@@ -23,6 +23,7 @@
 #include "vr_ambient.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_geom.hpp"
+#include "vr_glsl_wet.h"
 #include "vr_jobs.hpp"
 #include "vr_profile.hpp"
 #include "vr_trace_client.hpp"
@@ -185,8 +186,9 @@ void walk(za::Vector<Leaf>& out,
 // (the lowest bit: a liquid)
 [[nodiscard]] za::I16 bottomOf(const float z, const bool liquid)
 {
-    const int q = za::clamp(static_cast<int>(za::ceil(z / state.step)), -32766, 32764);
-    return static_cast<za::I16>((q & ~1) | (liquid ? 1 : 0));
+    // (up to an even step: never below what the rain lands on)
+    const int q = za::clamp(static_cast<int>(za::ceil(z / (2.f * state.step))) * 2, -32766, 32764);
+    return static_cast<za::I16>(q | (liquid ? 1 : 0));
 }
 
 [[nodiscard]] float heightOf(const za::I16 q)
@@ -439,7 +441,6 @@ void watchCarves()
 void retrace(const double seconds)
 {
     const double from = Sys_DoubleTime();
-    int          n    = 0;
     while (!state.waiting.empty())
     {
         const za::U32 i = state.waiting.back();
@@ -458,7 +459,7 @@ void retrace(const double seconds)
             state.dirtyX1   = none ? x : za::max(state.dirtyX1, x);
             state.dirtyY1   = none ? y : za::max(state.dirtyY1, y);
         }
-        if (seconds >= 0.0 && (++n & 7) == 0 && Sys_DoubleTime() - from > seconds)
+        if (seconds >= 0.0 && Sys_DoubleTime() - from > seconds) // (a cell: up to 0.1 ms)
         {
             break;
         }
@@ -679,12 +680,15 @@ void frame()
     QVR_PROFILE("rain map");
     const double t0 = Sys_DoubleTime();
     watchCarves();
+    const double t1 = Sys_DoubleTime();
     watchBrushes(false);
+    const double t2 = Sys_DoubleTime();
     if (!state.waiting.empty())
     {
         retrace(static_cast<double>(za::clamp(vr_rain_budget.value, 0.02f, 10.f)) * 0.001);
     }
-    const int n = state.lx * state.ly * 2;
+    const double t3 = Sys_DoubleTime();
+    const int    n  = state.lx * state.ly * 2;
     for (int k = 0; k < LIGHT_AGAIN && n > 0; ++k)
     {
         state.lightAt = (state.lightAt + 1) % n;
@@ -695,7 +699,14 @@ void frame()
         state.lightUploaded = false; // (once round the grid: sent again, a few KB)
     }
     state.stats.frameMs = (Sys_DoubleTime() - t0) * 1000.0;
-    state.stats.worstMs = za::max(state.stats.worstMs, state.stats.frameMs);
+    state.stats.slowFrames += state.stats.frameMs > 1.0 ? 1 : 0;
+    if (state.stats.frameMs > state.stats.worstMs)
+    {
+        state.stats.worstMs      = state.stats.frameMs;
+        state.stats.worstPart[0] = (t1 - t0) * 1000.0;
+        state.stats.worstPart[1] = (t2 - t1) * 1000.0;
+        state.stats.worstPart[2] = (t3 - t2) * 1000.0;
+    }
 }
 
 void finish()
@@ -741,6 +752,30 @@ bool roofAbove(const glm::vec3& p, const float reach, glm::vec3& at)
     return true;
 }
 
+glm::vec3 skyLight()
+{
+    glm::vec3   sum{0.f};
+    const int   n     = state.lx * state.ly;
+    const auto* light = reinterpret_cast<const za::U8*>(state.light.data());
+    if (n <= 0 || state.light.size() == 0)
+    {
+        return sum;
+    }
+    for (int i = n; i < n * 2; ++i) // (the high points: the second half)
+    {
+        sum += glm::vec3{light[i * 4], light[i * 4 + 1], light[i * 4 + 2]};
+    }
+    return sum * (2.f / 255.f / static_cast<float>(n));
+}
+
+glm::vec3 cellMiddle(const glm::vec3& p)
+{
+    const float     cell = state.stats.cell;
+    const glm::vec2 c    = glm::vec2{p} + state.slope * p.z - state.origin;
+    const glm::vec2 m    = (glm::floor(c / cell) + 0.5f) * cell + state.origin - state.slope * p.z;
+    return glm::vec3{m, p.z};
+}
+
 bool bind(Binding& out)
 {
     if (!ready())
@@ -752,7 +787,7 @@ bool bind(Binding& out)
     {
         glGenTextures(1, &state.tex);
     }
-    GL_BindNative(GL_TEXTURE9, GL_TEXTURE_2D, state.tex);
+    GL_BindNative(GL_TEXTURE0 + QVR_WET_UNIT, GL_TEXTURE_2D, state.tex);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
     if (!state.uploaded)
     {

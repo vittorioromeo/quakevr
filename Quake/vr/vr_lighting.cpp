@@ -99,6 +99,7 @@
 #include "vr_api_fs.h"
 #include "q_gltypes.h"
 #include "vr_api_render.h"
+#include "vr_weather.hpp"
 
 
 using namespace qvr;
@@ -3401,7 +3402,7 @@ extern "C" void VR_PushMapLights(void)
     r_framedata.ambient[0] = lighting::ambientFloor();
     r_framedata.ambient[1] = lighting::lightCap(); // the ceiling of the baked light (vr_light_cap; 0 off) and how softly it is reached
     r_framedata.ambient[2] = lighting::lightCapSoft();
-    r_framedata.ambient[3] = 0.f;
+    r_framedata.ambient[3] = weather::wetGate(); // the wet look where rain reaches (vr_glsl_wet.h; 0: none)
     // Parallax occlusion mapping on the world (the heights are in the normal maps' alpha): how deep, how far it
     // reaches, and the most steps along a ray.
     const bool parallax     = vr_parallax.value != 0.f && vr_normalmaps.value != 0.f;
@@ -3443,7 +3444,8 @@ extern "C" void VR_PushMapLights(void)
     }
     GL_BindNative(GL_TEXTURE4, GL_TEXTURE_2D, atlas.tex ? atlas.tex : noAtlas.tex);
     GL_BindNative(GL_TEXTURE5, GL_TEXTURE_2D, staticAtlas.tex ? staticAtlas.tex : noAtlas.tex);
-    ao::upload(); // dynamic ambient occlusion's occluders for this eye (vr_ao.cpp; uniform block 2)
+    ao::upload();       // dynamic ambient occlusion's occluders for this eye (vr_ao.cpp; uniform block 2)
+    weather::bindWet(); // ... and the wet look's (uniform block 6)
 
     if (!frameEnabled)
     {

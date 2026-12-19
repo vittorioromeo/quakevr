@@ -26,11 +26,13 @@ struct Stats
     int    nx{0}, ny{0};
     float  cell{0.f};
     double bakeMs{0.0}, lightMs{0.0};
-    int    open{0};      // cells it rains in
-    int    waiting{0};   // cells to trace again
-    int    retraced{0};  // ... so far this map
-    double frameMs{0.0}; // the last frame's work on them
-    double worstMs{0.0}; // ... the worst since the load
+    int    open{0};        // cells it rains in
+    int    waiting{0};     // cells to trace again
+    int    retraced{0};    // ... so far this map
+    double frameMs{0.0};   // the last frame's work on them
+    double worstMs{0.0};   // ... the worst since the load
+    int    slowFrames{0};  // ... the frames it took over a ms
+    double worstPart[3]{}; // ... its parts: the carves' cells, the brush entities, the traces
 };
 
 // Made for this map with the rain falling at `slope`; nothing without a sky.
@@ -39,6 +41,9 @@ void                       release();
 [[nodiscard]] bool         ready();
 [[nodiscard]] const Stats& stats();
 [[nodiscard]] glm::vec2    slope();
+[[nodiscard]] glm::vec3    skyLight(); // the light over the open ground, on the whole (1: Quake's full light)
+// p moved across to the middle of the fall of its cell: where the map asked (the test's).
+[[nodiscard]] glm::vec3 cellMiddle(const glm::vec3& p);
 // Once a host frame: what changed, traced again.
 void frame();
 // Everything waiting done now (the test's).
@@ -56,7 +61,7 @@ struct Fall
 // The first rained-on place straight above p within `reach` (a roof over your head): false: none.
 [[nodiscard]] bool roofAbove(const glm::vec3& p, float reach, glm::vec3& at);
 
-// Binds the map to unit 9 and the light to unit 6 and gives the shader's numbers (vr_rain.cpp); false: none.
+// Binds the map to unit 19 and the light to unit 6 and gives the shader's numbers (vr_rain.cpp); false: none.
 struct Binding
 {
     glm::vec4 map{0.f};  // xy its corner, z one over a cell, w units a height step

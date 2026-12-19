@@ -8,6 +8,7 @@
 #include "cmd.h"
 #include "common.h"
 #include "console.h"
+#include "glquake.h"
 #include "host.h"
 #include "strl_fn.h"
 
@@ -24,6 +25,7 @@
 #include "cvars/vr_cvars_misc_r.hpp"
 #include "vr_api_content.h"
 #include "vr_files.hpp"
+#include "vr_glsl_wet.h"
 #include "vr_rain.hpp"
 #include "vr_rainmap.hpp"
 #include "vr_rainsound.hpp"
@@ -51,6 +53,8 @@ constexpr Key keyTable[] = {
     {"splash",  &Weather::splash,  0.f,  4.f},
     {"sound",   &Weather::sound,   0.f,  3.f},
     {"drops",   &Weather::drops,   0.f,  5.f},
+    {"wet",     &Weather::wet,     0.f,  1.f},
+    {"puddles", &Weather::puddles, 0.f,  1.f},
 };
 // clang-format on
 constexpr int keyCount = static_cast<int>(sizeof(keyTable) / sizeof(keyTable[0]));
@@ -205,7 +209,7 @@ void apply()
 // another way (once the slider rests: 0.15 s); let go when it doesn't rain.
 void keepMap(const bool loading)
 {
-    if (!raining())
+    if (!mapWanted())
     {
         if (state.baked)
         {
@@ -345,6 +349,12 @@ bool raining()
     return vr_rain.value != 0.f && state.now.rain > 0.f && cl.worldmodel != nullptr;
 }
 
+bool mapWanted()
+{
+    return raining() ||
+           (vr_rain.value != 0.f && (state.now.wet > 0.f || state.now.puddles > 0.f) && cl.worldmodel != nullptr);
+}
+
 bool wind(glm::vec2& dir, float& strength)
 {
     if (state.now.wind < 0.f)
@@ -460,11 +470,46 @@ void frame()
         return;
     }
     keepMap(false);
-    if (raining())
+    if (mapWanted())
     {
         rainmap::frame();
     }
     rainsound::frame();
+}
+
+float wetGate()
+{
+#ifdef __ANDROID__
+    return 0.f; // (the ES shaders have no wet look: vr_glsl_wet.h)
+#else
+    return mapWanted() && (state.now.wet > 0.f || state.now.puddles > 0.f) && rainmap::ready() ? 1.f : 0.f;
+#endif
+}
+
+void bindWet()
+{
+    rainmap::Binding map;
+    if (wetGate() == 0.f || !rainmap::bind(map))
+    {
+        return;
+    }
+    const float way = state.now.windDir * 0.0174532925f;
+    struct Block
+    {
+        glm::vec4 map, dims, fall, sky;
+    };
+    const Block b{map.map,
+                  glm::vec4{map.dims.x, map.dims.y, state.now.wet, state.now.puddles},
+                  glm::vec4{rainmap::slope(), za::cos(way), za::sin(way)},
+                  glm::vec4{rainmap::skyLight() * glm::vec3{0.85f, 0.95f, 1.1f}, 0.f}};
+    GLuint      buf;
+    GLbyte*     ofs;
+    GL_Upload(GL_UNIFORM_BUFFER, &b, sizeof(b), &buf, &ofs);
+    GL_BindBufferRange(GL_UNIFORM_BUFFER,
+                       QVR_WET_BLOCK,
+                       buf,
+                       reinterpret_cast<GLintptr>(ofs),
+                       static_cast<GLsizeiptr>(sizeof(b)));
 }
 
 void drawTranslucent()
