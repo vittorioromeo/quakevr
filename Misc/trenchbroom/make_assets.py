@@ -7,7 +7,7 @@
 - quakevr/wads/quakevr_dev.wad: the example map's textures, drawn here (grids at Quake VR's scale, trims, panels, a
   glowing strip, and the compiler's special textures), and the calibration room's spot (qvrc_pad). Neither id's textures nor any other game's data: a map made
   of them can be committed and shipped, and so can its .bsp (which embeds its textures).
-- quakevr/textures/+0hub*.png, +ahub*.png: the hub's buttons as the game draws them (hub_buttons.py; numpy and PIL).
+- quakevr/textures/+0hub*.png, +ahub*.png, hub*off.png: the hub's buttons as the game draws them (hub_buttons.py; numpy and PIL).
 
 The WAD's pixels are indices into Quake's palette, which is id's data: it is read from the player's own
 id1/pak0.pak (the colours are matched to it), never copied into the repository.
@@ -25,7 +25,7 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 ICON = os.path.join(HERE, "QuakeVR", "Icon.png")
 WAD = os.path.join(ROOT, "quakevr", "wads", "quakevr_dev.wad")
 PICTURES = os.path.join(ROOT, "quakevr", "textures")
-HUB_BUTTONS = "iron"  # the hub's buttons' styles made (hub_buttons.py STYLES); the map's: vrstart_gen.py TEXN "button"
+HUB_BUTTONS = "stone"  # the hub's buttons' styles made (hub_buttons.py STYLES); the map's: vrstart_gen.py TEXN "button"
 DEFAULT_QUAKE = r"C:\Program Files (x86)\Steam\steamapps\common\Quake"
 
 
@@ -438,9 +438,8 @@ def main():
     import hub_buttons
     textures = list(TEXTURES)
     for style in args.hub_buttons.split(","):
-        for prefix, pressed in (("+0", False), ("+a", True)):
-            textures.append((prefix + hub_buttons.STYLES[style][0],
-                             lambda s=style, p=pressed: hub_buttons.wad_rows(s, p)))
+        for name, state in hub_buttons.frames(style):
+            textures.append((name, lambda s=style, f=state: hub_buttons.wad_rows(s, f)))
         print("wrote quakevr/textures: %s" % ", ".join(hub_buttons.write_pictures(style, PICTURES)))
     os.makedirs(os.path.dirname(WAD), exist_ok=True)
     with open(WAD, "wb") as f:

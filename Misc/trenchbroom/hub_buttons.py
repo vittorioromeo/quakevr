@@ -1,12 +1,14 @@
 """The hub's buttons (vrstart: Misc/quakevr/maps/vrstart_gen.py), drawn here for make_assets.py: ours, not traced from id's.
 
-Each style is one relief (a height field) with its colours and what glows in it, in two frames: idle (+0<name>: a red
-glowing centre) and pressed (+a<name>: the centre white hot, its light on the frame). Made from it:
-- quakevr_dev.wad's pair, 64 x 64 in Quake's palette, the centre in its fullbright colours (a map embeds these);
-- quakevr/textures/+0<name>.png, +a<name>.png and their _glow.png, 256 x 256: what the game draws instead;
-- quakevr/textures/+0<name>_norm.png: the normals, the height in alpha (255 the surface, 0 RELIEF units under it). The
-  pressed frame is drawn with it too where the two pictures are alike enough (VR_AnimSurfaces); else (OWN_RELIEF) it
-  has the same one under its own name.
+Each style is one relief (a height field) with its colours and what glows in it: idle (+0<name>: a red glowing centre),
+pressed (+a<name>: the centre white hot, its light on the frame) and, for "stone" (the hub's), off (<name>off: a button
+that can't be used, its embers out; no animation's frame, so it never shows by itself). Made from it:
+- quakevr_dev.wad's textures, 64 x 64 in Quake's palette, the centre in its fullbright colours (a map embeds these);
+- quakevr/textures/<texture>.png and <texture>_glow.png (none for off), 256 x 256: what the game draws instead. No light
+  is painted in, only the hollows' darkness: the game's own lights shade the relief, from wherever they are;
+- quakevr/textures/<texture>_norm.png: the normals, the height in alpha (255 the surface, 0 RELIEF units under it). The
+  pressed frame is drawn with the idle one's where the two pictures are alike enough (VR_AnimSurfaces); else
+  (OWN_RELIEF) it has the same one under its own name.
 
     python Misc/trenchbroom/hub_buttons.py <folder>     only the pictures, every style, into <folder> (to look at)
 """
@@ -182,8 +184,9 @@ def spill(h, r, radius, pressed):
     return k[..., None] * np.asarray((104, 38, 6) if pressed else (40, 2, 1), float)
 
 
-def stone(n, pressed):
-    """A carved stone: a sigil cut deep into it (a four-pointed star in a ring), embers glowing in the cuts."""
+def stone(n, pressed, off=False):
+    """A carved stone: a sigil cut deep into it (a four-pointed star in a ring), embers glowing in the cuts (`off`: burnt
+    out, ash in them)."""
     u, v = grid(n)
     r = np.hypot(u, v)
     rough = fbm(n, 7, 4, 201)
@@ -191,11 +194,11 @@ def stone(n, pressed):
     chips = np.clip(noise(n, 13, 211) - 0.45, 0, 1) * step(0.10, 0.0, np.abs(e - 0.20))
     h = 0.66 + 0.08 * rough + 0.34 * rim - 0.5 * chips
     # the cuts: V-shaped, deepest along their middles
-    ring = 1 - np.abs(r - 0.60) / 0.055
+    ring = 1 - np.abs(r - 0.60) / 0.072
     ang = np.arctan2(v, u)
     fold = np.abs((ang + math.pi / 4) % (math.pi / 2) - math.pi / 4)     # from the nearest axis
     x, y = r * np.cos(fold), r * np.sin(fold)
-    star = (0.155 * (1 - x / 0.50) - y) / 0.075                          # long points along the axes
+    star = (0.200 * (1 - x / 0.50) - y) / 0.080                          # long points along the axes
     fold8 = np.abs(ang % (math.pi / 2) - math.pi / 4)                    # from the nearest diagonal
     x8, y8 = r * np.cos(fold8), r * np.sin(fold8)
     ray = np.minimum((0.042 - y8) / 0.042, np.minimum((x8 - 0.23) / 0.04, (0.48 - x8) / 0.04))
@@ -204,19 +207,26 @@ def stone(n, pressed):
     ember = np.sqrt(np.clip(1 - (r / 0.175) ** 2, 0, 1))
     h = h * (1 - cut) + 0.04 * cut
     h = np.where(ember > 0, np.maximum(h, 0.42 * ember), h)
-    # colours: warm grey stone, soot by the cuts
-    c = flat(n, (126, 104, 84)) * (1 + 0.20 * rough + 0.14 * grain(n, 128, 221))[..., None]
-    c = mix(c, (74, 78, 62), np.clip(noise(n, 5, 231) * 1.2 - 0.35, 0, 1) * 0.6)
-    c = mix(c, (30, 18, 14), np.clip(cut * 1.4 + step(0.06, 0, np.abs(r - 0.6) - 0.055) * 0.35, 0, 1))
-    lit = np.clip((cut - 0.12) / 0.5, 0, 1)
+    # colours: dark grey stone, its sunk field blackened by the fire, the cuts burnt black
+    c = flat(n, (60, 54, 50)) * (1 + 0.22 * rough + 0.14 * grain(n, 128, 221))[..., None]
+    c = mix(c, (38, 41, 34), np.clip(noise(n, 5, 231) * 1.2 - 0.35, 0, 1) * 0.6)
+    soot = (1 - step(0.15, 0.6, rim)) * step(1.0, 0.45, r) * (0.72 + 0.28 * fbm(n, 6, 3, 251))
+    c = mix(c, (20, 16, 15), np.clip(soot, 0, 0.85))
+    c = mix(c, (9, 7, 7), step(0.66, 0.50, r) * 0.8)                    # (blackest round the star: it stands out from afar)
+    c = mix(c, (5, 2, 2), np.clip(cut * 1.6, 0, 1))
+    lit = np.clip((cut - 0.10) / 0.4, 0, 1)
+    if off:
+        ash = np.clip(0.6 + 0.6 * fbm(n, 14, 3, 261), 0, 1)
+        c = mix(c, (58, 55, 53), np.clip(cut * 1.3 - 0.25, 0, 1) * ash * 0.75)
+        return h, c, flat(n, (0, 0, 0)) * 1.0, np.ones((n, n), bool)
     flick = 0.92 + 0.2 * fbm(n, 12, 3, 241)
     heart = np.clip(1 - r / 0.42, 0, 1)
     if pressed:
         g = mix(flat(n, (255, 112, 18)), (255, 240, 170), np.clip(heart * 1.5 + lit * 0.35, 0, 1))
     else:
-        g = mix(flat(n, (214, 14, 6)), (255, 104, 34), np.clip(heart * 1.15, 0, 1))
+        g = mix(flat(n, (216, 5, 2)), (250, 16, 4), np.clip(heart * 1.3, 0, 1))
     glow = g * (lit * flick)[..., None]
-    k = blur(lit, n // (14 if pressed else 30)) * (1 - lit) * (1.0 if pressed else 0.55)
+    k = blur(lit, n // (14 if pressed else 24)) * (1 - lit) * (1.0 if pressed else 0.6)
     return h, c, glow + k[..., None] * np.asarray((130, 46, 8) if pressed else (84, 4, 2), float), cut < 0.2
 
 
@@ -270,6 +280,13 @@ STYLES = {"iron": ("hubiron", iron), "stone": ("hubstone", stone), "glass": ("hu
 
 
 OWN_RELIEF = {"stone"}
+HAS_OFF = {"stone"}
+
+
+def frames(style):
+    """The style's textures: (name, state)."""
+    name = STYLES[style][0]
+    return [("+0" + name, "idle"), ("+a" + name, "pressed")] + ([(name + "off", "off")] if style in HAS_OFF else [])
 
 
 # ---- the pictures
@@ -282,16 +299,16 @@ def shrink(a, k):
 _drawn = {}
 
 
-def draw(style, pressed):
-    """A style's frame at SIZE: its colours with the light Quake's textures have painted in (from above, darker in the
-    hollows), its glow, its height."""
-    key = (style, pressed)
+def draw(style, state, painted=False):
+    """A style's frame at SIZE: its colours, darker in the hollows (`painted`: lit from above too, as Quake's own textures
+    are, for the wad's), its glow, its height."""
+    key = (style, state, painted)
     if key not in _drawn:
         n = SIZE * SS
-        h, c, glow, lit = STYLES[style][1](n, pressed)
+        h, c, glow, lit = STYLES[style][1](n, state == "pressed", **({"off": True} if state == "off" else {}))
         h = np.clip(h, 0, 1)
         dx, dy = slopes(h, n)
-        light = (0.80 + 0.34 * (0.35 * dx + 0.8 * dy)) / np.sqrt(1 + 0.5 * (dx * dx + dy * dy))
+        light = (0.80 + 0.34 * (0.35 * dx + 0.8 * dy)) / np.sqrt(1 + 0.5 * (dx * dx + dy * dy)) if painted else 0.9
         hollow = np.clip(1 - 1.5 * np.clip(blur(h, n // 24) - h, 0, 1), 0.3, 1)
         c = c * np.where(lit, np.clip(light, 0.25, 1.5) * hollow, 0.8)[..., None]
         _drawn[key] = tuple(shrink(np.clip(a, 0, top), SS) for a, top in ((c, 255), (glow, 255), (h, 1)))
@@ -310,21 +327,23 @@ def normals(h):
 
 
 def write_pictures(style, folder):
-    """The style's five PNGs in `folder`; their names."""
-    name, out = STYLES[style][0], []
-    for prefix, pressed in (("+0", False), ("+a", True)):
-        c, glow, h = draw(style, pressed)
-        out += [(prefix + name, picture(c)), (prefix + name + "_glow", picture(glow))]
-        if not pressed or style in OWN_RELIEF:
-            out.append((prefix + name + "_norm", normals(h)))
+    """The style's PNGs in `folder`; their names."""
+    out = []
+    for name, state in frames(style):
+        c, glow, h = draw(style, state)
+        out.append((name, picture(c)))
+        if state != "off":
+            out.append((name + "_glow", picture(glow)))
+        if state != "pressed" or style in OWN_RELIEF:
+            out.append((name + "_norm", normals(h)))
     for file, im in out:
         im.save(os.path.join(folder, file + ".png"), optimize=True)
     return [file for file, _ in out]
 
 
-def wad_rows(style, pressed):
+def wad_rows(style, state):
     """The frame for make_assets.py's wad: rows of ((r, g, b), fullbright)."""
-    c, glow, _ = (shrink(a, SIZE // WAD_SIZE) for a in draw(style, pressed))
+    c, glow, _ = (shrink(a, SIZE // WAD_SIZE) for a in draw(style, state, True))
     own = glow.max(-1) > 110
     rgb = np.where(own[..., None], glow, np.clip(c + glow, 0, 255))
     return [[(tuple(int(x + 0.5) for x in rgb[y, x_]), bool(own[y, x_])) for x_ in range(WAD_SIZE)]

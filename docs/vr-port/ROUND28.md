@@ -15478,26 +15478,32 @@ His words: "a real 3d portal-like "preview" of the target location instead of a 
   by the game itself (as the motion review's) would also serve those who never run Setup, but loads a second game beside
   the one in play: not worth it, the shimmer shows until their first visit.
 
-## hubbutton: the hub's buttons as forged iron round a ruby (branch agent/hubbutton, 2026-12-19)
+## hubbutton: the hub's buttons as carved stone with embers (branch agent/hubbutton, 2026-12-19)
 
 His words: "Replace the button textures with something that fits the aesthetic more, but still has the recognizable red
-glowing center with well-made bump/parallax reliefs". **The look needs his OK: not final.** Three styles were drawn;
-"iron" is in, the other two one option away.
+glowing center with well-made bump/parallax reliefs". Of three styles drawn he picked B, the carved stone.
 
-- **The art** is ours, drawn by `Misc/trenchbroom/hub_buttons.py` (numpy, PIL) from one height field a style: `iron` (a
-  riveted plate, a cut ruby in a round socket held by four claws), `stone` (a star and a ring carved into a slab, embers
-  in the cuts), `glass` (a quatrefoil window of bronze over red stained glass). Idle glows red; pressed, the centre is
-  white hot and lights its frame.
-- **Files:** `quakevr_dev.wad` has the pair (`+0hubiron`, `+ahubiron`, 64 x 64, the centre in Quake's fullbright colours:
-  what the map embeds); `quakevr/textures/` has what is drawn instead, 256 x 256: the picture and its `_glow` a frame,
-  and `+0hubiron_norm` (normals; the height in alpha, 2.5 units deep). The pressed frame takes the idle one's relief
-  (`VR_AnimSurfaces`, their match 0.66); `stone`'s are too unlike (under 0.5), so it has a `_norm` of its own.
-- **Another style:** `python Misc/trenchbroom/make_assets.py --hub-buttons stone` (and its `HUB_BUTTONS`), and
-  vrstart_gen.py's `TEXN["button"]` = `+0hubstone` (or `+0hubglass`); then the map compiled.
+- **The art** is ours, drawn by `Misc/trenchbroom/hub_buttons.py` (numpy, PIL) from one height field: a star in a ring cut
+  deep into a dark slab. Idle, the embers in the cuts glow red; pressed, they are pale gold and light the stone; off (a
+  button that can't be used), they are out, ash in the cuts. The other two styles (`iron`, `glass`) are in the script
+  only: no file of theirs ships.
+- **Files:** `quakevr_dev.wad` has `+0hubstone`, `+ahubstone` (pressed) and `hubstoneoff`, 64 x 64, the embers in Quake's
+  fullbright colours: what the map embeds. `quakevr/textures/` has what is drawn instead, 256 x 256: the picture, its
+  `_glow` (none for off) and its `_norm` (normals; the height in alpha, 2.5 units deep). The pressed frame has a `_norm`
+  of its own: its picture is too unlike the idle one's to share it (`VR_AnimSurfaces`).
+- **The off look** is no frame of the button's animation, so nothing shows it yet. Each button's back, never seen, has the
+  texture: so the map holds it, and its relief is loaded. To draw a button with it: `R_AddBModelPassCalls` (r_world.c),
+  where a brush entity's texture is `R_TextureAnimation (t, frame)`: for that entity, the texture named `hubstoneoff` of
+  `model->textures` instead. That is on each client, as the greyed label is (a headset's player still sees it lit).
+- **The shading and the lamps.** The first pictures' frames hardly changed as the lamp moved. Measured with a point light 16
+  units before the button: the normal map is right both ways (a light on the left brightens the right wall, one above the
+  bottom wall), and so are the parallax and the shadows. The left wall's darkness is the renderer's: the map's baked light
+  has a direction, and the bumps are shaded from it (`vr_normalmap_baked`): that wall reads 19 of 255 with it, 78 without.
+  Two other causes: the head lamp of those pictures shone past the button, and the picture had some light from above
+  painted in. The painted light is gone from the PNGs (the wad's small pictures keep it, as Quake's own textures have it).
 - **The sides** show the frame's flat outer 3 texels of 64 (`BUTTON_BAND`): wider, the parallax reached the frame's inner
-  bevel there and the sides looked torn. The frame is drawn smooth and with little grain for the same reason.
-- **No lamps:** `hubiron`, `hubstone` and `hubglass` are `lightshoot 0` (geomod_textures.txt), as `basebtn` is.
+  bevel there and the sides looked torn.
+- **No lamps:** `hubstone` and `hubstoneoff` are `lightshoot 0` (geomod_textures.txt), as `basebtn` is.
 - **Other maps** keep id's button. No engine or game code changed.
-- **Cost:** no light and no face more (68,586 world faces); five 256 x 256 textures, under 2 MB of video memory, in the hub alone.
-- **Tests**, on the hub compiled with them (the fast preset): flatpress_strafe_test 11/0, hub_start_test 7/0,
-  hub_picture_test 17/0, `vr_shootlights_test s5_detect +0hubiron=0 +ahubiron=0` 6/0; bsp_holes: none.
+- **Cost:** no light and no face more; eight 256 x 256 textures, in the hub alone.
+- **Tests**, on the hub compiled with them (the fast preset): @TESTS@

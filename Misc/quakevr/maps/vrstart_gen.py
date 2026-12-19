@@ -55,7 +55,8 @@ TEXN = {
     "cliff": "rock5_2", "cliff2": "rock3_8", "cliffwet": "rock5_1", "moss": "rock4_2", "plank": "woodflr1_2",
     "beam": "wood1_3", "log": "cliff2_1", "logend": "wood1_7", "board": "wood1_1", "rope": "rock3_8",
     "iron": "metal1_1", "flag": "azfloor1_1", "block": "wswamp2_1", "trim": "wall14_5", "water": "*04awater1",
-    "portal": "*teleport", "sky": "sky1", "crystal": "tlight03", "button": "+0hubiron", "target": "qvr_target",
+    "portal": "*teleport", "sky": "sky1", "crystal": "tlight03", "button": "+0hubstone", "target": "qvr_target",
+    "button_off": "hubstoneoff",
     "bark": "cliff2_1", "needles": "wgrass1_1", "lamp": "qvr_lantern", "roof": "wizwood1_2", "rune": "sliplite",
     "clip": "clip", "trigger": "trigger", "skip": "skip",
 }
@@ -1530,7 +1531,7 @@ def build_decor(mw):
 # ---------------------------------------------------------------------------------------------------------------------
 # Entities
 BUTTON_SIZE = 18     # a button's face, square (e1m1's are 32: in VR a hand-sized 18 is plenty); its label shows above it
-BUTTON_TEX = 64      # +0hubiron's (and +ahubiron's, its pressed frame: Misc/trenchbroom/hub_buttons.py) size in texels
+BUTTON_TEX = 64      # +0hubstone's (+ahubstone's, pressed; hubstoneoff's: Misc/trenchbroom/hub_buttons.py) size in texels
 BUTTON_BAND = 3      # the texels of the texture's outer frame the button's sides, top and bottom show
 
 
@@ -1538,7 +1539,9 @@ def button_tex(lo, hi, d, key="button"):
     """A TexFn laying one copy of the button texture on a button's box (`lo`, `hi`) pushed along `d` (horizontal,
     axis-aligned): fitted to the front face (its frame on the face's edges, never tiled), and on the sides, top and
     bottom the texture's outer frame band (BUTTON_BAND texels across the depth from the front edge, the face's own
-    fit along the other way), as if the front were folded round them."""
+    fit along the other way), as if the front were folded round them. The back, never seen (flat on the panel), has the
+    look of a button that can't be used (TEXN "button_off"): so the map has that texture, loaded for a button to be
+    drawn with it."""
     right = (d[1], -d[0], 0.0)                   # seen from the front (looking along d)
     corners = [(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
     r0, r1 = min(dot(c, right) for c in corners), max(dot(c, right) for c in corners)
@@ -1553,8 +1556,8 @@ def button_tex(lo, hi, d, key="button"):
         return (-o / sc) % BUTTON_TEX
 
     def spec(n, c):
-        if abs(dot(n, d)) > 0.9:   # the front (and the back, in the panel)
-            return (name, right, down, off(r0, su), off(-z1, sv), su, sv)
+        if abs(dot(n, d)) > 0.9:   # the front, and the back
+            return (TEXN["button_off"] if key == "button" and dot(n, d) > 0 else name, right, down, off(r0, su), off(-z1, sv), su, sv)
         if abs(n[2]) > 0.9:        # the top and the bottom: across, the face's fit; back from the front edge, the band
             return (name, right, d, off(r0, su), off(d0, sd), su, sd)
         return (name, d, down, off(d0, sd), off(-z1, sv), sd, sv)  # the sides
