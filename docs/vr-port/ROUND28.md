@@ -15776,5 +15776,7 @@ His notes of the joined hub (15-55-05, 15-56-19): "Maybe if it could be a little
   VR CALIBRATION button (greyed out on a flat screen).
 - **Tests** (this map compiled fast, not committed): hub_start_test 7/0, hub_mode_test 37/0, hub_picture_test 25/0 (once "the game quit"
   failed, its 60 s over beside seven games and a Quest build; alone it passed), vr_fontstyle_test 98/0, its live test 24/0,
-  vr_multiview_check 112/0, gles_render_test 16/5 as on next. The Quest build compiles. GPU time not measured: the ray takes
-  up to 12 steps (8 before) and the edges two more reads, on the letters' own pixels only.
+  vr_multiview_check 112/0, gles_render_test 16/5 as on next. The Quest build compiles.
+- **GPU time** (RTX 4090, both eyes at 2048 x 2048, ThinLTO, alone on the machine, 3 runs each in turn against adf2f732bb on the
+  same map, medians): the letters 0.018 -> 0.022 ms close before the arrival's board, 0.004 -> 0.005 ms on the terrace with every
+  plate in view; the eyes whole 1.899 -> 1.902 and 2.050 -> 2.060 ms. Not measured on the Quest.
