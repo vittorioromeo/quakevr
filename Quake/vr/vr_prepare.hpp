@@ -40,6 +40,7 @@
 //   done                           then it quits
 // -preparepictures only[,all|,missing][,<folder>]: the pictures alone (Setup, after a mod it added once the preparation
 // was done; vr_gate_pictures, vr_gatepictures.hpp): all, taken again also where they are; that campaign's alone.
+// Arena Mode, the hub's choice that is no campaign, is <folder> "arena" in both (the last of them all).
 // The installer kills it (and its light processes) to cancel.
 
 namespace qvr::prepare

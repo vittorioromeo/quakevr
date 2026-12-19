@@ -2611,7 +2611,7 @@ int relightToolState = -1;
         header("The Hub's Pictures"),
         info(gatepictures::statusLine),
         command("Make Every Campaign's Picture", "vr_gate_pictures")
-            .help("The hub's arch shows a picture of the place it leads to. Makes the picture of every installed campaign anew, as the maps look now (after a relight, or a campaign just added). A second, hidden copy of the game loads their first maps: you keep playing, though it may stutter for a few seconds at a time. The arch shows each as soon as it is made. Setup does this too."),
+            .help("The hub's arch shows a picture of the place it leads to. Makes the picture of every installed campaign and of Arena Mode anew, as the maps look now (after a relight, or a campaign just added). A second, hidden copy of the game loads their first maps: you keep playing, though it may stutter for a few seconds at a time. The arch shows each as soon as it is made. Setup does this too."),
         command("Cancel The Pictures", "vr_gate_pictures cancel").help("Stops making the hub's pictures: those made so far stay."),
         header("Lamps and Glowing Textures"),
         row(opt::vr_relight_strength),
