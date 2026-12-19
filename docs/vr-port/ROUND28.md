@@ -15703,7 +15703,7 @@ D: "I think D looks the best, especially when the wood texture underneath is a l
   old frame. In scripted runs (`vr_mock_fast`) the window is presented ten times a second of real time (`VR_SkipSwap`), and
   `screenshot` reads the back buffer: on the frame after a present that is the buffer of the present before. Measured: 5 of
   144 pictures here, 7 of 144 on next (2e379f6aaf); with a picture every frame, one in about 11 showed a frame 10 to 17
-  earlier. Not fixed here: `SCR_ScreenShot_f` could read the buffer `VID_LoadingLastFrame` names, as the loading panel does.
+  earlier. Fixed by shotframe (below).
 - **A map asks for it** with `worldtext_look` and `worldtext_box` ("across down 0": the letters shrink until they fit; the
   largest capital is 8 units times `worldtext_scale`) on a func_worldtext_banner (its origin on the surface) or a
   func_button (`worldtext_at`: the label's middle on its plate). In vrstart_gen.py: `sign()`, `button(plate=...)`.
@@ -15731,3 +15731,68 @@ D: "I think D looks the best, especially when the wood texture underneath is a l
 - **Tests** (the joined map, fast preset): hub_start_test 7/0, hub_picture_test 25/0, hub_mode_test 37/0, mp_hubmode 13/0,
   vr_worldui_map_test nobuttons on vrstart VR 38/0, flat 44/0, flatpress_test 34/0, flatpress_range_test 21/0,
   flatpress_strafe_test 11/0, vr_multiview_check on e1m1 112/0.
+
+## shotframe: a test's screenshot is the frame just drawn (branch agent/shotframe, 2026-12-19)
+
+A hub picture showed a fire that lit nothing: the frame was an old one, from before the light.
+
+- **Why.** A scripted run draws as fast as it can and presents ten times a second (`VR_SkipSwap`). `screenshot` runs
+  between two frames and read the window's back buffer. After a frame left unpresented that is the frame just drawn;
+  after a present it is the buffer of the present before, 10 to 23 frames old in the hub.
+- **Now** `screenshot` asks for the last frame drawn (`VID_ReadLastFrame`, gl_vidsdl_loading.c): the front buffer if that
+  frame was presented, else the back one (Reflex's bridge and `viewsize 130`'s own redraw leave it in the back). One
+  flag says it (`vid_lastpresented`, there already for the loading panel). Frames without a screenshot do nothing more.
+- **Who had it.** The `screenshot` command, so also what is made from its files: the kit's `-Out` sheets, the tests that
+  compare screenshots, the voice notes' pictures. Not: `vr_screenshot_frames` (taken inside the frame, before the present),
+  `vr_eyeshot` (the eyes' own images), the tests' own window reads (seat tiles, the menu under water, HDR: inside the
+  frame), the loading panel's backdrop (it asked for the right buffer already).
+- **Normal play**: each frame is presented, so a screenshot was one frame late; it is the frame on the screen now.
+- **Quest**: OpenGL ES can't read its front buffer, so there `screenshot` reads the back one as before.
+- **Checked**: a picture every game frame of the hub's lake, 90 a run, four headset runs each: 18 of 360
+  were old on next (13 to 23 frames), 0 of 360 now; 0 of 90 on a flat screen and with `viewsize 130`, before and now.
+- **Test**: `Misc/quakevr/shotframe_test.sh` (`vr_shotframe_test`, Debug menu): each frame gets a square of its own
+  colour, read back inside the frame and after it, in the headset and on a flat screen. With the old read it
+  fails in both: every picture after a present is another frame's.
+
+## setuppics: the hub's pictures made in advance, by Setup and by vr_gate_pictures (branch agent/setuppics, 2026-12-19)
+
+His words: no preview in the arch before a first visit; and "an in-game console command that recomputes all the pictures
+for each campaign with results equivalent to the setup's". This closes hubportal's "gap" above.
+
+- **One walk** (`Quake/vr/vr_prepare_pictures.cpp`): each installed campaign the hub offers made the active one, its first
+  map loaded, its picture taken by `vr_gatepicture.cpp` and kept. A map that doesn't load (no server for 2 s, or 120 s in
+  all) is passed over, and one whose file is cut short or no map by its header isn't tried: the engine ends the process
+  over it. (Damage further in still ends the run there: the pictures made stay, Setup goes on.) It only runs in a hidden, muted process of its own that writes no config.
+- **Setup**: the last step of its preparation run (`-preparepictures`), after the relight, since a relit map has a picture
+  of its own: only those missing or outdated. A mod Setup adds afterwards (Arcane Dimensions, Dwell, Quoth) gets a second,
+  short run (`-preparepictures only`; `qvr-setup prepare --pictures-only`). Its own words: "Preparing the hub's picture of
+  Quake (1 of 8)". A failure never fails Setup. Setup's
+  run grows by about 15 s for eight campaigns (1 to 3 s each; 24 s with no cache yet), and by one short start of
+  the game for each mod added.
+- **`vr_gate_pictures`**: all of them again; `missing`: Setup's way; `<campaign>` (id1, hipnotic, rogue, dopa, mg1, mg3,
+  ad, dwell, quoth): one; `cancel`. From any map, the hub or the main menu; Graphics > Relighting > Make Every Campaign's
+  Picture, and Debug > Teleporters for the missing ones. It starts a second copy of the game (as the motion review does)
+  with Setup's switches: the game in play is never left, so its map, place, campaign, difficulty, mutators, saves and
+  records are untouched by construction. "Hub pictures: 3 of 8: Dissolution of Eternity"; the hub's gate shows each at
+  once. Refused in multiplayer; under OpenGL ES it says that the arch keeps its shimmer. Stopped with the game.
+  All eight in 16.6 s beside a game in play. The copy runs below normal priority, so as not to take from the game:
+  with every core busy (a full test machine) the same took 334 s.
+- **The same files, byte for byte**, whatever his settings (field of view, graphics preset, third person, mutators,
+  difficulty, flat or VR): the walk puts every saved setting at its default but the two that choose the relit maps
+  (`vr_relit_maps`, `vr_relight_use`: other maps, in the picture's key). Also pinned, each found by comparing runs: fixed
+  frames, the random seeds, the particles' seed, `realtime` at each campaign's start (`Host_ClockTo`: it counted the
+  frames before), the models' occlusion bakes waited for (`ao::finish`: a cold cache drew the first frame without), and
+  `developer 0` (with it on, Arcane Dimensions starts you at its makers' own place, where no picture is taken).
+- **A visit's picture differs**: it shows his own settings and moment. The file says which made it (the top bit of its
+  second number): the preparation takes a visit's again, a visit keeps either.
+- **Fixed on the way**: a picture held the player's wrist gadget's screen, its light on the floor and his body's shading
+  (seen in Quoth's): nothing of his is drawn in a still now (`stereo::isStill` in text3d, the lights of his rig,
+  the occluders chosen again). `pictureVersion` 2: those kept are taken again.
+- **A second copy's start-up logs are its own** (`-evalcopy`: `startup_copy.log`, `crash/gl_startup_copy.log`): stopped
+  half way, it wrote what looks like a failed start, and the next start could have been in graphics safe mode. The
+  motion review's copies too.
+- **A start from a checkout** makes none by itself. Proposed: the menu's button, or the command once; nothing that loads
+  maps unasked.
+- **Tests**: `gate_pictures_test.py` (Setup's run against the command's, byte for byte, with other settings in play; the
+  player's state and the game folder unchanged; missing, cancel, one campaign, multiplayer, ES, a map that fails),
+  `hub_picture_test.py` (25: one made in advance is shown at once, and kept by a visit), the installer's self-test.

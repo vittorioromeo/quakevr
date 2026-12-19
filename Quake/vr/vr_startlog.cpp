@@ -141,7 +141,7 @@ void openFile()
         return;
     }
     trace.fileTried = true;
-    trace.path      = za::String{com_gamedir} + "/startup.log";
+    trace.path      = za::String{com_gamedir} + (COM_CheckParm("-evalcopy") ? "/startup_copy.log" : "/startup.log");
     trace.file      = fopen(trace.path.cStr(), "wb");
     if (trace.file)
     {

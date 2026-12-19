@@ -318,6 +318,7 @@ client local vr/vr_avatar_lieback vr/vr_avatar_roll vr/vr_avatar_situp
 server authoritative vr/vr_avatar_probe_server
 shared stateless vr/vr_magmount vr/vr_hotmodels
 shared process vr/vr_alloccount vr/vr_allocsites vr/vr_diagnostics vr/vr_netlookup
+client local vr/vr_shotframe_test
 shared process vr/vr_mirrorcap vr/vr_mirrorcap_test vr/vr_platform_win vr/vr_sleep vr/vr_tunables
 shared process vr/vr_android
 shared process vr/vr_diskcache vr/vr_diskpack
@@ -413,6 +414,7 @@ client local vr/vr_seatsync
 server authoritative vr/vr_seatsync_server
 server authoritative vr/vr_continue vr/vr_campaign_load
 client local vr/vr_gamedir vr/vr_gameplaypresets vr/vr_limits vr/vr_prepare
+client local vr/vr_prepare_pictures vr/vr_gatepictures
 server authoritative vr/vr_campaign_server vr/vr_gameplaypresets_server vr/vr_prepare_server vr/vr_limits_server
 client replicated vr/vr_mapcheck
 server authoritative vr/vr_mapcheck_server

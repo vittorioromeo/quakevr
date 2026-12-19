@@ -138,6 +138,8 @@ extern "C"
     int VR_ReflexPresent(int interval); // GL_EndRendering, VID_LoadingSwap: presented through the bridge (0: present through GL)
     void VR_RenderDocPresented(
         void); // GL_EndRendering, after the desktop window's present (RenderDoc's frame boundary; vr_renderdoc_status counts them)
+    void VR_ShotFrameTest_f(void);    // vr_shotframe_test (vr_shotframe_test.cpp)
+    void VR_ShotFrameTestDrawn(void); // VR_FrameDrawn: vr_shotframe_test's stamp
     void VR_FrameDrawn(void);         // GL_EndRendering, before the present: vr_screenshot_frames's screenshot of it
     int  VR_ModalMessageFrame(void);  // SCR_ModalMessage's loop: with a headset, a frame showing the
                                       // dialog (the runtime paces it); zero without one (the loop sleeps)
@@ -154,6 +156,7 @@ extern "C"
     void   VR_AdvanceTime(double dt); // Host_AdvanceTime, after realtime: the time scale's ease, vr_gametime
     double VR_TimeScale(void); // the game's time per real second: 1 unless slow motion (vr_timescale, single player)
     float  VR_SndRate(void);   // the sounds' playback rate: VR_TimeScale with vr_timescale_sound, else 1
+    void   Host_ClockTo(double t); // realtime forward to t, between two frames (vr/iw/host_fixedclock.c)
     extern double vr_gametime; // realtime slowed by the time scale, standing while the local game is paused (menupause):
                                // what VR's own client simulations step and time on (the player's body: real in Sandevistan)
     double VR_PlayerMoveSpeedup(void);    // how many times faster than the world the player moves (1; Sandevistan,

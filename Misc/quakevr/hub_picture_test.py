@@ -12,6 +12,8 @@ runs; the pictures there are cut in half first, so a run starts with none, or wi
   5. Scourge of Armagon's start entered: its own picture, another one than Quake's;
   6. Quake's start entered again: kept already, not taken anew;
   7. Arena Mode chosen (hubmode): never Quake's or Armagon's picture, the shimmer; the arena entered: its own picture.
+  8. Quake's made in advance (vr_gate_pictures id1, as Setup does: gate_pictures_test.py): another file, the same place,
+     shown by the gate as soon as it is made; a visit then keeps it.
 Ends "hub_picture_test: N passed, M failed". Needs Scourge of Armagon's data (the kit's qbase finds the rerelease).
 """
 import os
@@ -61,7 +63,7 @@ def main():
     run = subprocess.Popen([qvrtest.BASH, qvrtest.KIT + "/run.sh", agent, "-Script",
                             "vr_log_flush_frames 1;developer 1;vr_cache_dir %s;vr_activestartpaknameidx 0;map vrstart;"
                             "wait10;echo HP_READY" % cache.as_posix(),
-                            "-ExtraArgs", "-cmdinbox " + inbox, "-Timeout", "420", "-Filter", "."],
+                            "-ExtraArgs", "-cmdinbox " + inbox, "-Timeout", "600", "-Filter", "."],
                            stdout=open(out, "w"), stderr=subprocess.STDOUT)
     started = time.time()
     state = {"at": 0, "n": 0, "maps": 0}
@@ -186,6 +188,22 @@ def main():
             check(min(q, a, d) > 6.0, "its own picture: %.1f from Quake's, %.1f from Armagon's, %.1f from the shimmer" % (q, a, d))
             send("vr_activestartpaknameidx 0")
             check(wait_for(r"gate picture: id1/start.* shown") is not None, "Quake chosen again: its picture back")
+
+            # (two of his clocks: the visit's picture has his settings and moment, the one in advance the defaults')
+            check(go("vrstart"), "the hub once more")
+            check(wait_for(r"gate picture: id1/start.* shown") is not None, "Quake's picture, from the visit")
+            visit, files = shot(), {f: f.read_bytes() for f in cache.glob("gatepictures/*/*.gpc")}
+            send("vr_gate_pictures id1")
+            check(wait_for(r"Hub pictures: 1 of 1: Quake", 240) is not None, "made in advance")
+            check(wait_for(r"gate picture: id1/start.* shown", 240) is not None, "the gate shows it, the hub not left")
+            changed = [f.name for f in cache.glob("gatepictures/*/*.gpc") if files.get(f) != f.read_bytes()]
+            check(len(changed) == 1, "one file made anew: %s" % changed)
+            d = apart(shot(), visit)
+            check(d < 6.0, "the place as the visit showed it: %.1f apart" % d)
+            wait_for(r"Hub pictures: 1 made", 60)
+            check(go("start"), "Quake's start entered")
+            m = wait_for(r"gate picture: id1/start.* (is kept already|taken)")
+            check(m is not None and m.group(1) == "is kept already", "the one made in advance kept")
     finally:
         send("disconnect;quit")
     try:

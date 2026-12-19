@@ -11,6 +11,7 @@
 #include "vr_brushes.hpp"
 #include "vr_geomod.hpp"
 #include "vr_portals.hpp"
+#include "vr_stereo.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_seat.hpp"
 #include "vr_render.hpp"
@@ -198,6 +199,7 @@ struct AoSeat
     int                             groupCount = 0;
     GpuBlock                        block{};
     int                             builtFrame     = -1;
+    int                             stillFrame     = -1;    // (a still's, stereo::isStill)
     int                             candidateCount = 0;     // vr_ao_show
     glm::vec3                       eye{0.f};               // the view the choice was made round (vr_ao_seat_test)
     int                             gatherSerialUntil = -1; // host_framecount: the gather all on the main thread to
@@ -2211,11 +2213,7 @@ void finish_f()
         za::LockGuard lock(q.mutex);
         queued = static_cast<int>(q.queued.size());
     }
-    if (q.runner.valid())
-    {
-        q.runner.wait(); // (only this thread queues bakes: none is added meanwhile)
-    }
-    integrateBakes();
+    ao::finish();
     Con_Printf("vr_ao_finish: %d models' bakes waited for, %.1f ms\n", queued, (Sys_DoubleTime() - t0) * 1000.0);
 }
 } // namespace
@@ -2375,6 +2373,16 @@ void ao::init()
     Cmd_AddCommand("vr_ao_finish", finish_f);
 }
 
+void ao::finish()
+{
+    BakeQueue& q = bakeQueue();
+    if (q.runner.valid())
+    {
+        q.runner.wait(); // (only this thread queues bakes: none is added meanwhile)
+    }
+    integrateBakes();
+}
+
 void ao::integrateFinished()
 {
     integrateBakes();
@@ -2407,9 +2415,12 @@ void ao::upload()
     // (through a teleporter, vr_portals.cpp: the last frame's occluders, chosen round the eyes, not there)
     // aoseat: the seat's own, chosen round its view (each seat's first eye drawn this frame)
     AoSeat& as = aoSeat();
-    if (as.builtFrame != host_framecount && !portals::viewing())
+    // (a place's picture, vr_gatepicture.cpp: chosen again, among its entities: without the player's body)
+    const bool still = stereo::isStill();
+    int&       built = still ? as.stillFrame : as.builtFrame;
+    if (built != host_framecount && (still || !portals::viewing()))
     {
-        as.builtFrame = host_framecount;
+        built = host_framecount;
         integrateBakes();
         QVR_PROFILE("ao occluders");
         build(as);

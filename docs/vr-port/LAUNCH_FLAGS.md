@@ -21,10 +21,10 @@ commands apply, the engine reads the `+cvar` from the command line early (`+vr_b
 | `-glsafe` | Graphics safe mode for this run (`vr_glsafe 1` is the saved setting) | players after a start-up crash (INSTALL.md troubleshooting) |
 | `-noglsafe` | No automatic safe mode | Quest APK READMEs |
 | `-ragtool` | The ragdoll tool (vr_ragtool.cpp, RAGTOOL.md) | the author |
-| `-prepare <file>`, `-preparerelight` | The installer's preparation run (vr_prepare.cpp) | the installer |
+| `-prepare <file>`, `-preparerelight`, `-preparepictures [only[,all\|,missing][,<campaign>]]` | The installer's preparation run (vr_prepare.cpp); the last: the hub gate's pictures, at its end or alone | the installer, `vr_gate_pictures` |
 | `-noconfigwrite`, `-noautoexec` | No config written at quit; autoexec.cfg skipped | the installer, the kit, tests |
 | `-foreignconfigs` | Other engines' start-up configs allowed (they run before the `+` commands: no cvar can say it) | kit run.ps1, qvrprof.sh, mp_harness |
-| `-evalcopy` | The motion review's background copy (never starts copies of its own) | the engine itself |
+| `-evalcopy` | A background copy of the game the game itself starts (the motion review's, `vr_gate_pictures`'s): never starts copies of its own, and its start-up logs are `startup_copy.log` and `crash/gl_startup_copy.log` | the engine itself |
 | `-nomapindex` | No map index or Slipseer fetch | the installer, ~50 tests |
 | `-nostartmap` | No tutorial or hub map at start | mp_harness, mp_test |
 | `-loopbackonly` | Networking on 127/8 only (before the drivers start) | the MP tests, scenario_check |

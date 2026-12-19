@@ -13,6 +13,7 @@
 #include "vr_gfxpresets.hpp"   // (its .inc files)
 #include "vr_hands.hpp"        // (its .inc files)
 #include "vr_main.hpp"         // (its .inc files)
+#include "vr_gatepictures.hpp" // (its .inc files)
 #include "vr_relight.hpp"      // (its .inc files)
 #include "vr_relight_tool.hpp" // (its .inc files)
 #include "vr_retro.hpp"        // (its .inc files)
