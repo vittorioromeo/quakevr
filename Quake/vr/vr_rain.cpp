@@ -25,6 +25,7 @@
 #include "vr_glutil.hpp"
 #include "vr_profile.hpp"
 #include "vr_rainmap.hpp"
+#include "vr_rainsound.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_weather.hpp"
 
@@ -186,7 +187,14 @@ void info_f()
                    f.liquid ? ", a liquid" : "",
                    static_cast<double>(eye.z));
     }
-    Con_Printf("\n");
+    const rainsound::Now& heard = rainsound::now();
+    Con_Printf("\nvr_rain_info: heard: %d files loaded, %d voices; open %.2f, a %s roof %.2f, near %.2f\n",
+               heard.files,
+               heard.voices,
+               static_cast<double>(heard.open),
+               heard.woodRoof ? "wooden" : "stone",
+               static_cast<double>(heard.roof),
+               static_cast<double>(heard.nearby));
 }
 
 } // namespace
