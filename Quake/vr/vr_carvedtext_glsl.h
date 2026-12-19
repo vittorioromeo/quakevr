@@ -19,6 +19,7 @@
     "	vec4	Cut; // x the walls' slope, y the floor's depth, z the brink's rounding (texels), w the lights\n" \
     "	vec4	Paint; // rgb what the cut's inside is multiplied by, w the light from all round\n"               \
     "	vec4	Rim; // rgb what the wood beside a letter is multiplied by, w how far that reaches (texels)\n"  \
+    "	vec4	Edge; // rgb what its lower right edge is multiplied by, w how wide the edges are (texels; 0 none)\n" \
     "	vec4	CutLights[8]; // xyz where, w how strong it is there on a face turned to it\n"                    \
     "};\n"
 
@@ -80,11 +81,11 @@
     "	{\n"                                                                                                              \
     "		vec3 view = normalize(in_pos - EyePos);\n"                                                                       \
     "		vec2 run = vec2(dot(view, Right.xyz), -dot(view, Up.xyz)) / max(-dot(view, Facing.xyz), 0.2);\n"                 \
-    "		float reach = Cut.y * Up.w, stride = reach / 8.0, z0 = 0.0, g0 = -CarveDepth(t, lod);\n"                           \
+    "		float reach = Cut.y * Up.w, stride = reach / 12.0, z0 = 0.0, g0 = -CarveDepth(t, lod);\n"                           \
     "		if (g0 < 0.0)\n"                                                                                                 \
     "		{\n"                                                                                                             \
     "			float z1 = 0.0, g1 = g0;\n"                                                                                     \
-    "			for (int i = 1; i <= 8; i++)\n"                                                                                 \
+    "			for (int i = 1; i <= 12; i++)\n"                                                                                 \
     "			{\n"                                                                                                            \
     "				z1 = stride * float(i);\n"                                                                                       \
     "				g1 = z1 - CarveDepth(in_line + run * z1, lod);\n"                                                             \
@@ -117,7 +118,18 @@
     "		float near = max(CarveField(t, in_own, lod), max(CarveField(t, in_before, lod), CarveField(t, in_next, lod)));\n" \
     "		wood = mix(wood, Rim.rgb, clamp((near + Rim.w) / max(texel, 0.5) + 0.5, 0.0, 1.0));\n" \
     "	}\n" \
-    "	vec3 f = mix(wood, Paint.rgb * (1.0 - 0.25 * deepness * relief), inside) * light;\n"                         \
+    "	vec3 f = mix(wood, Paint.rgb * mix(0.65, 1.0 - 0.25 * deepness, relief), inside) * light;\n"                         \
+    "	// The edges, in steps of whole texels: the upper left one in the letter's own shadow, the lower right one lit\n" \
+    "	// (gone once they would be a pixel wide: small letters stay whole and black).\n" \
+    "	if (texel < 2.0 && Edge.w > 0.0)\n" \
+    "	{\n" \
+    "		vec2 at = (floor(in_line / Edge.w) + 0.5) * Edge.w; // (at the brink: they stay put as the head moves)\n" \
+    "		float soft = max(texel, 0.5), share = clamp(CarveField(in_line, in_own, lod) / soft + 0.5, 0.0, 1.0) * (1.0 - smoothstep(0.9, 2.0, texel)) * Up.w;\n" \
+    "		float upper = clamp(0.5 - CarveField(at - vec2(Edge.w), in_own, lod) / soft, 0.0, 1.0);\n" \
+    "		float lower = clamp(0.5 - CarveField(at + vec2(Edge.w), in_own, lod) / soft, 0.0, 1.0) * (1.0 - upper);\n" \
+    "		f = mix(f, Edge.rgb * clamp(light, 0.8, 1.5), lower * share);\n" \
+    "		f *= 1.0 - 0.7 * upper * share;\n" \
+    "	}\n" \
     "	float dark = clamp(1.0 - min(f.r, min(f.g, f.b)), 0.0, 1.0);\n"                                                   \
     "	out_fragcolor = vec4(max(f - 1.0 + dark, vec3(0.0)), dark);\n"                                                    \
     "}\n"

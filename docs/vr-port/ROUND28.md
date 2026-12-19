@@ -15731,3 +15731,28 @@ D: "I think D looks the best, especially when the wood texture underneath is a l
 - **Tests** (the joined map, fast preset): hub_start_test 7/0, hub_picture_test 25/0, hub_mode_test 37/0, mp_hubmode 13/0,
   vr_worldui_map_test nobuttons on vrstart VR 38/0, flat 44/0, flatpress_test 34/0, flatpress_range_test 21/0,
   flatpress_strafe_test 11/0, vr_multiview_check on e1m1 112/0.
+
+## hubsigns: the hub's letters cut deeper, simpler words, two more dark plates (branch agent/hubsigns, 2026-12-19)
+
+His notes of the joined hub (15-55-05, 15-56-19): "Maybe if it could be a little bit carved in deeper, that would be cool";
+"remove any sort of reference which is specific to either VR or flat screen"; the "new to VR" title "only applies in VR".
+
+- **Deeper.** The floor is 8 texels down (3.6 before; a capital is 36 tall), the walls steeper. At the brink the upper left
+  edge is in shadow and the lower right one lit, where the char is worn to the wood, 2 texels wide: a third of one of the
+  font's pixels, in whole steps. The edges stay put as the head moves and the floor slides behind them. The floor is a
+  little less black (0.15 of the wood, 0.1 before), or the shadow on it wouldn't show. Small on the screen the edges go
+  first (a texel a pixel and up), then the relief: far letters are whole and black as before. Code: `Edge` in vr_carvedtext_glsl.h; `floorDepth`, `edgeWidth`, `edgeWood`.
+- **The second depth shown to him** (not in the code): 14 texels, slope 5, edges 3 texels wide.
+- **Words.** The arrival board: WELCOME TO QUAKE VR / Up the steps: the campaigns. / To the right: the settings and the
+  firing range. Each direction has a plank of its own, so no joint runs through a line. From the board the hut is
+  in sight on the right. Nothing on the controls. The stand's title is NEW HERE?.
+- **QUOTH and ARENA MODE** have the darker plate too (`FIRE_PLATES`): the east brazier lights them as the west one does QUAKE.
+- **Left for him to decide** (found, not changed): the tips "Welcome! Walk with the stick and follow the torches up to the
+  campaigns.", "Press a campaign's stone with your hand, then walk into the teleporter.", "Grip a gun from the bench with
+  either hand. Hold a box of ammunition to a holster to load." and "Grip a rung with an empty hand and pull down to climb. Let
+  go to drop."; the hut's board ("Point at a panel, then pull the trigger or attack.", which names both); the stand's
+  VR CALIBRATION button (greyed out on a flat screen).
+- **Tests** (this map compiled fast, not committed): hub_start_test 7/0, hub_mode_test 37/0, hub_picture_test 25/0 (once "the game quit"
+  failed, its 60 s over beside seven games and a Quest build; alone it passed), vr_fontstyle_test 98/0, its live test 24/0,
+  vr_multiview_check 112/0, gles_render_test 16/5 as on next. The Quest build compiles. GPU time not measured: the ray takes
+  up to 12 steps (8 before) and the edges two more reads, on the letters' own pixels only.
