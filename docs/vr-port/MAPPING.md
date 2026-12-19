@@ -246,6 +246,8 @@ has a slider for each key, shows what is sheltered, and writes the line with Sav
 - `angle`: degrees off straight down. `winddir`: degrees, the way it blows to. `wind`: the grass's, the moss's and the
   motes' wind, times the player's own. `gust`: 0 to 1.
 - `wet`, `puddles`, 0 to 1: how wet what the rain can reach looks, with rain or without.
+- `wetdark`, 0 to 0.95: how much darker stone and wood get where they are wet. `wetlights`, 0 to 4: how strongly
+  lights lie on wet ground. Left out: the tunables `vr_rain_wet_dark` and `vr_rain_wet_lights`.
 - A key left out is as usual. A map without a line (and without its campaign's) is exactly as before.
 
 **What stops the rain.** A map of what is open to the sky is made at load, along the rain's slant, in cells of 8 units;

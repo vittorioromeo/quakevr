@@ -87,6 +87,8 @@ constexpr Row wetRows[] = {
      "%.2f",
      "How wet what the rain can reach looks, whatever its texture: darker and glossier; dry under a roof. Works without rain too."},
     {"puddles", "Puddles", "%.2f", "How much water stands in the low parts of the ground, between its stones and in its seams."},
+    {"wetdark", "Darkness", "%.2f", "How much darker stone and wood get where they are wet, on this map."},
+    {"wetlights", "Reflections", "%.2fx", "How strongly the fires, the lanterns and the moon lie on wet ground, on this map."},
 };
 constexpr Row windRows[] = {
     {"winddir",
@@ -216,6 +218,10 @@ void slider(const Row& row)
         return;
     }
     Weather w = weather::now();
+    if (w.*(k->value) < 0.f && (k->value == &Weather::wetDark || k->value == &Weather::wetLights))
+    {
+        w.*(k->value) = k->value == &Weather::wetDark ? weather::wetDark() : weather::wetLights(); // (not set: everyone's)
+    }
     ImGui::SetNextItemWidth(230.f);
     const bool moved = ImGui::SliderFloat(row.label, &(w.*(k->value)), za::max(k->lo, 0.f), k->hi, row.format, ImGuiSliderFlags_AlwaysClamp);
     if (ImGui::IsItemActivated())
