@@ -863,6 +863,7 @@ public sealed partial class MainViewModel : ObservableObject
             await AddQuothAsync(http, ct);
             await AddDlssAsync(http, ct);
             await MakeReliefsAsync(ct);
+            await PrepareModPicturesAsync();
             LoadExisting();
             BuildDoneNotes();
             _questPending = TargetQuest; // the Quest after this run (QuestRunAsync), else on as before
@@ -1745,6 +1746,7 @@ public sealed partial class MainViewModel : ObservableObject
             await AddQuothAsync(http, ct);
             await AddDlssAsync(http, ct);
             await MakeReliefsAsync(ct);
+            await PrepareModPicturesAsync();
             LoadExisting();
             BuildDoneNotes();
             _questPending = TargetQuest; // the Quest after this run (QuestRunAsync), else on as before
@@ -1831,23 +1833,8 @@ public sealed partial class MainViewModel : ObservableObject
         {
             Progress = 0;
             StatusText = "Preparing the game";
-            var progress = new Progress<PreparationProgress>(p =>
-            {
-                if (p.Fraction is { } f)
-                {
-                    Progress = 100 * f;
-                }
-                if (p.Status is { Length: > 0 } st)
-                {
-                    StatusText = st;
-                }
-                if (p.Log is not null)
-                {
-                    AddLog(p.Level, p.Log);
-                }
-            });
             var relight = record.RelightPending;
-            var result = await GamePreparation.RunAsync(InstallDir, record.QuakeDir, relight, PrepareHulls, progress, ct);
+            var result = await GamePreparation.RunAsync(InstallDir, record.QuakeDir, relight, PrepareHulls, ShowPreparation(), ct);
             PrepareResult = result;
             var later = relight ? "the game does it at its first start instead, and relights the maps then." : "the game does it at its first start instead.";
             if (result.Cancelled)
@@ -1869,6 +1856,50 @@ public sealed partial class MainViewModel : ObservableObject
             Preparing = false;
         }
     }
+
+    /// <summary>The hub's portal pictures of the mods this run added (they come after the preparation, which makes the
+    /// others): the game hidden once more, for the missing pictures alone. Skip or a failure leaves them to the first
+    /// visits.</summary>
+    async Task PrepareModPicturesAsync()
+    {
+        var added = _adOutcome is { Installed: true } || _dwellOutcome is { Installed: true } || _quothOutcome is { Installed: true };
+        if (!added || PrepareResult is not { Finished: true } || InstallRecord.Load(InstallDir) is not { } record)
+        {
+            return; // (no preparation, or skipped: not this either)
+        }
+        Preparing = true;
+        try
+        {
+            Progress = 0;
+            // (the token as it is now: a mod's Cancel skipped that mod only)
+            var result = await GamePreparation.RunAsync(InstallDir, record.QuakeDir, false, false, ShowPreparation(), (_cts ??= new CancellationTokenSource()).Token, picturesOnly: true);
+            if (!result.Finished)
+            {
+                AddLog(LogLevel.Warning, $"The hub's pictures {(result.Cancelled ? "skipped" : $"stopped ({result.Error})")}: the game makes each at your first visit.");
+            }
+        }
+        finally
+        {
+            Preparing = false;
+        }
+    }
+
+    /// <summary>The preparation's progress on the Install page: the bar, the status line, the log.</summary>
+    Progress<PreparationProgress> ShowPreparation() => new(p =>
+    {
+        if (p.Fraction is { } f)
+        {
+            Progress = 100 * f;
+        }
+        if (p.Status is { Length: > 0 } st)
+        {
+            StatusText = st;
+        }
+        if (p.Log is not null)
+        {
+            AddLog(p.Level, p.Log);
+        }
+    });
 
     /// <summary>What the last preparation run did (null: none ran).</summary>
     public PreparationResult? PrepareResult { get; private set; }

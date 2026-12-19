@@ -598,7 +598,12 @@ extern "C" void VR_GLStartupBegin(void)
     q_snprintf(dir, sizeof(dir), "%s/crash/", com_gamedir);
     COM_CreatePath(dir);
     dir[ZA_STRLEN(dir) - 1] = '\0';
-    q_snprintf(glsafe.logPath, sizeof(glsafe.logPath), "%s/gl_startup.log", dir);
+    // (a second copy of the game, -evalcopy, has its own: stopped half way, it must not look like a failed start of his)
+    q_snprintf(glsafe.logPath,
+               sizeof(glsafe.logPath),
+               "%s/%s",
+               dir,
+               COM_CheckParm("-evalcopy") ? "gl_startup_copy.log" : "gl_startup.log");
     const LastStart last = readLastStart(glsafe.logPath);
 
     const bool autoAllowed = !COM_CheckParm("-noglsafe") && !testRun();

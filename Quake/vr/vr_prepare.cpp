@@ -3,6 +3,8 @@
 #include "vr_prepare_hosted.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_prepare.hpp"
+#include "vr_prepare_pictures.hpp"
+#include "vr_gatepicture.hpp"
 
 #include "vr_ambient.hpp"
 #include "vr_box3d.hpp"
@@ -67,6 +69,8 @@ enum class Step
     RelightWait,  // the batch running
     Hulls,        // the next common map's command given (-preparehulls)
     HullsWait,    // its load, then every tree it asked for (the deferred ones too) made or read
+    Pictures,     // the hub gate's pictures begun (-preparepictures: vr_prepare_pictures.hpp)
+    PicturesWait, // each installed campaign's first map in turn
     Done,
 };
 
@@ -123,6 +127,10 @@ struct Run
     za::SizeT           hullMap{0};
     int                 hullCampaign{0}; // the campaign active for the hulls' step (0: Quake's)
     HullCounts          hullCounts;
+    // -preparepictures: last, once the maps are relit (of every campaign, those missing, unless it says otherwise)
+    bool                pictures{false};
+    gatepicture::Taking picturesTaking{gatepicture::Taking::Missing};
+    int                 picturesCampaign{-1};
 };
 Run run;
 
@@ -298,6 +306,19 @@ void finish()
     Cbuf_AddText("quit\n");
 }
 
+// After the relight and the hulls: the pictures, or the end.
+void afterHulls()
+{
+    if (run.pictures)
+    {
+        run.step = Step::Pictures;
+    }
+    else
+    {
+        finish();
+    }
+}
+
 void afterRelight();
 
 // After the maps (and the guns): the relight, or the end.
@@ -465,7 +486,7 @@ void startHulls()
     run.step = Step::Hulls;
 }
 
-// After the relight (or the maps when there is none): the hulls, or the end.
+// After the relight (or the maps when there is none): the hulls, or what follows them.
 void afterRelight()
 {
     if (run.hulls)
@@ -474,7 +495,7 @@ void afterRelight()
     }
     else
     {
-        finish();
+        afterHulls();
     }
 }
 
@@ -545,12 +566,24 @@ void start()
             list += end ? n + 1 : n;
         }
     }
+    const int pictures = COM_CheckParm("-preparepictures");
+    run.pictures       = pictures != 0 && run.onlyMaps.empty();
+    // (not on the way: the campaigns' step loads first maps the relight then changes, the hulls' on another skill)
+    gatepicture::setTaking(gatepicture::Taking::Held);
     // No tips: one shown to the mock headset would be marked seen in tips_seen.txt and never shown to the player (the
     // config, where this would stay, is not written: -noconfigwrite).
     Cvar_Set("vr_tips", "0");
     run.map  = 0;
     run.step = Step::Map;
     line(va("start %s", VR_BuildVersion()));
+    if (run.pictures && pictures + 1 < com_argc && !q_strncasecmp(com_argv[pictures + 1], "only", 4))
+    {
+        char mode[16] = "", folder[32] = "";
+        (void)sscanf(com_argv[pictures + 1] + 4, ",%15[^,],%31s", mode, folder);
+        run.picturesTaking   = !q_strcasecmp(mode, "all") ? gatepicture::Taking::All : gatepicture::Taking::Missing;
+        run.picturesCampaign = folder[0] ? VR_CampaignIndexOf(folder) : -1;
+        run.step             = Step::Pictures;
+    }
 }
 
 void frame()
@@ -560,6 +593,16 @@ void frame()
     {
         case Step::Off:
         case Step::Done:
+            return;
+        case Step::Pictures:
+            pictures::begin(run.picturesTaking, run.picturesCampaign, line);
+            run.step = Step::PicturesWait;
+            return;
+        case Step::PicturesWait:
+            if (!pictures::frame())
+            {
+                finish();
+            }
             return;
         case Step::Map:
         {
@@ -795,7 +838,7 @@ void frame()
                         h.fresh,
                         static_cast<double>(h.bytes) / (1024.0 * 1024.0),
                         now - h.since));
-                finish();
+                afterHulls();
                 return;
             }
             const HullMap& m = run.hullMaps[run.hullMap];
