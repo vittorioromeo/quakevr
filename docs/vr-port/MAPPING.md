@@ -231,6 +231,30 @@ To rebuild the example from the checkout (what was committed):
 `cd quakevr\maps`, copy `vrexample.map` to `vrexample-compile.map`, run the three commands with
 `-wadpath <checkout>` (the WAD path is relative to a folder that has `quakevr\`), delete the temporary files.
 
+## Weather
+
+Rain, wind and wet ground are not entities: each map's line in `quakevr/data/weather.txt` says them, so any map can have
+them without being compiled again. Easiest in the game: `vr_weatherstudio` (flat screen; Debug menu > Weather Studio)
+has a slider for each key, shows what is sheltered, and writes the line with Save for This Map or Save for the Campaign.
+
+    <campaign> <map or *> <key> <value> ...
+
+- **campaign**: its game folder (`id1`, `hipnotic`, `ad`...; `quakevr` for Quake VR's own maps). **map**: without
+  `.bsp`; `*` is every map of the campaign, and a map's own line wins over it.
+- `rain` 1 is a light rain, 3 a downpour, 0 none. `length`, `speed`, `size`, `splash`, `sound`, `drops` (single drops
+  heard): times the usual.
+- `angle`: degrees off straight down. `winddir`: degrees, the way it blows to. `wind`: the grass's, the moss's and the
+  motes' wind, times the player's own. `gust`: 0 to 1.
+- `wet`, `puddles`, 0 to 1: how wet what the rain can reach looks, with rain or without.
+- A key left out is as usual. A map without a line (and without its campaign's) is exactly as before.
+
+**What stops the rain.** A map of what is open to the sky is made at load, along the rain's slant, in cells of 8 units;
+only sky brushes let rain in. So a room needs a real ceiling, and a hole under 8 units wide may be missed. Brush
+entities count where they rest (a moving door lets rain in once it has stopped), and a carved or broken roof is worked
+out again within a few frames. Monsters, players and crates don't stop it.
+
+**Not in it:** grass, moss and models don't get the wet look; the Quest has the rain at half the drops, and no wet look.
+
 ## Adding an entity
 
 1. Write its spawn function in the QuakeC. Give it a `/*QUAKED name (r g b) (mins) (maxs) FLAG1 FLAG2 ... help */`

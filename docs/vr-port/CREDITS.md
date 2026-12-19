@@ -192,6 +192,28 @@ bright). The engine picks one of the three at random (`vr_shootlights_client.cpp
 | `glass_break2.wav` | the same | [558969](https://freesound.org/people/sandb1ns/sounds/558969/): *Fluorescent Lightbulb Break.wav*, sandb1ns | 0.00-1.25 |
 | `glass_break3.wav` | the same | [365097](https://freesound.org/people/filmsndfx/sounds/365097/): *Fluorescent Bulb Drop_Empty Room.wav*, filmsndfx | 0.40-1.75 |
 
+### Rain sounds (`quakevr/sound/vr/weather/*.wav`)
+
+The rain (2026-12-19; he picked them by ear). Recordings from [Freesound](https://freesound.org), all released under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (public domain: no attribution needed, credited here
+anyway), each page checked to say so. Taken from Freesound's high-quality MP3 preview (the originals need a login), cut
+by `Misc/quakevr/make_rain_sounds.py` (its header has the steps): one channel, rumble cut, the steadiest stretch, its
+end laid over its start so that it loops, every loop to the same loudness. Mono 16-bit, 44100 Hz; the two roofs 22050 Hz
+(they have next to nothing above that rate's reach). The untouched downloads are not in the repository.
+
+| Files | Used for | Source (Freesound id: title, author) | Cut (s) |
+|---|---|---|---|
+| `rain_light_bed.wav` | the rain all round, under an open sky | [200273](https://freesound.org/people/jmbphilmes/sounds/200273/): *Rain light 2 (rural)*, jmbphilmes | 32.1-52.1 |
+| `rain_roof_wood.wav` | overhead, under a wooden roof | [414148](https://freesound.org/people/felix.blume/sounds/414148/): *Rain inside a small hut in the forest*, felix.blume | 52.3-70.3 |
+| `rain_roof_stone.wav` | overhead, under any other roof | [466241](https://freesound.org/people/richwise/sounds/466241/): *Soft rain on a tile roof*, richwise | 289.0-307.0 |
+| `rain_on_water.wav` | near, on a liquid | [827833](https://freesound.org/people/Sassaby/sounds/827833/): *Rain at Lake at Night - Easing Off*, Sassaby | 75.0-93.0 |
+| `rain_on_foliage.wav` | near, on grass and leaves | [667775](https://freesound.org/people/yaya-dc/sounds/667775/): *Pluie calme sur feuilles, Nuit, Foret.wav*, yaya-dc | 4.9-22.9 |
+| `rain_on_stone.wav` | near, on stone and the rest | [81731](https://freesound.org/people/silencyo/sounds/81731/): *Silencyo_RAIN_NIGHT_Village_Drips_Courtyard.aif*, silencyo | 7.9-27.9 |
+| `drop1.wav` | a single drop, on stone | [81731](https://freesound.org/people/silencyo/sounds/81731/): *Silencyo_RAIN_NIGHT_Village_Drips_Courtyard.aif*, silencyo | 90.05-90.35 |
+| `drop2.wav` | the same, on wood | [683783](https://freesound.org/people/Elements-Library/sounds/683783/): *Water Dripping on Wood (off mic)*, Elements-Library | 7.35-7.57 |
+| `drop3.wav` | the same, into water | [609772](https://freesound.org/people/xkeril/sounds/609772/): *Water dripping mono clean*, xkeril | 8.20-8.42 |
+| `drop4.wav` | the same, into deeper water | [442480](https://freesound.org/people/BonnyOrbit/sounds/442480/): *Water dripping under bridge in small town.wav*, BonnyOrbit | 10.38-10.83 |
+
 ### Chainsaw sounds (`quakevr/sound/vr/saw_*.wav`)
 
 Recordings by **Joseph Sardin**, [BigSoundBank](https://bigsoundbank.com), released under

@@ -47,6 +47,7 @@ Quake/vr/vr_aliasprep.cpp|prepSite jobs::Site Process-wide worker statistics for
 Quake/vr/vr_agarmor.cpp|bridgeAheadSite jobs::Site Process-wide worker statistics for the armour leather made ahead.
 Quake/vr/vr_amb_moss.cpp|partsSite jobs::Site Process-wide worker statistics for moss chunk parts.
 Quake/vr/vr_amb_sunvol.cpp|columnsSite jobs::Site Process-wide worker statistics for sun volume columns.
+Quake/vr/vr_rainmap.cpp|columnsSite jobs::Site Process-wide worker statistics for rain map columns.
 Quake/vr/vr_ambient.cpp|gridProbesSite jobs::Site Process-wide worker statistics for model light grid probes.
 Quake/vr/vr_ambient.cpp|gridClearSite jobs::Site Process-wide worker statistics for model light grid cells.
 Quake/vr/vr_anim_geometry.cpp|placesSite jobs::Site Process-wide worker statistics for anim smooth rebuild places.
@@ -263,6 +264,7 @@ Quake/vr/vr_adweapons.cpp|adweaponsClientStateReset mem::Reset ClientState State
 Quake/vr/vr_agbody.cpp|agbodyClientStateReset mem::Reset ClientWorld State registration for agbody calls clearUppers.
 Quake/vr/vr_amb_flies.cpp|clientStateReset mem::Reset ClientWorld State registration for ambflies calls clientReset.
 Quake/vr/vr_amb_webs.cpp|clientStateReset mem::Reset ClientWorld State registration for ambwebs calls clientReset.
+Quake/vr/vr_rainmap.cpp|worldReset mem::Reset ClientWorld State registration for the rain map calls forgetWorld.
 Quake/vr/vr_autopump.cpp|autopumpClientStateReset mem::Reset ClientWorld State registration for autopump calls clear.
 Quake/vr/vr_blastcarve.cpp|serverWorldReset mem::Reset ServerWorld State registration for blastcarve calls reset.
 Quake/vr/vr_blood.cpp|bloodClientStateReset mem::Reset ClientState State registration for blood calls clear.

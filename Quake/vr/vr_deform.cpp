@@ -868,20 +868,24 @@ void carveWorld_f()
         Con_Printf("deform: no player\n");
         return;
     }
-    const char*      name   = Cmd_Argc() > 1 ? Cmd_Argv(1) : "cylinder";
-    const ShapeKind  kind   = q_strcasecmp(name, "sphere") == 0    ? ShapeKind::Sphere
-                              : q_strcasecmp(name, "capsule") == 0 ? ShapeKind::Capsule
-                                                                   : ShapeKind::Cylinder;
-    const double     radius = za::max(Cmd_Argc() > 2 ? Q_atof(Cmd_Argv(2)) : 44.0, 4.0);
-    const double     length = za::max(Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 64.0, 8.0);
-    const int        detail = za::clamp(Cmd_Argc() > 4 ? Q_atoi(Cmd_Argv(4)) : 2, 1, 4);
-    Carve            s      = carveFromView(player, kind, radius, length);
-    const glm::dvec3 centre = (s.a + s.b) * 0.5;
+    const char*     name   = Cmd_Argc() > 1 ? Cmd_Argv(1) : "cylinder";
+    const ShapeKind kind   = q_strcasecmp(name, "sphere") == 0    ? ShapeKind::Sphere
+                             : q_strcasecmp(name, "capsule") == 0 ? ShapeKind::Capsule
+                                                                  : ShapeKind::Cylinder;
+    const double    radius = za::max(Cmd_Argc() > 2 ? Q_atof(Cmd_Argv(2)) : 44.0, 4.0);
+    const double    length = za::max(Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 64.0, 8.0);
+    const int       detail = za::clamp(Cmd_Argc() > 4 ? Q_atoi(Cmd_Argv(4)) : 2, 1, 4);
+    Carve           s      = carveFromView(player, kind, radius, length);
+    glm::dvec3      centre = (s.a + s.b) * 0.5;
     if (kind != ShapeKind::Sphere)
     {
         const glm::dvec3 into = glm::normalize(s.b - s.a) * (length * 0.5 - 8.0);
         s.a += into;
         s.b += into;
+    }
+    if (Cmd_Argc() > 7) // (at a point instead of where you look: vr_weather_test's roofs)
+    {
+        s.a = s.b = centre = glm::dvec3{Q_atof(Cmd_Argv(5)), Q_atof(Cmd_Argv(6)), Q_atof(Cmd_Argv(7))};
     }
     lastCarve = LastCarve{true, s, centre};
     WorldCarveStats st;

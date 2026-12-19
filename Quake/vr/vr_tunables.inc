@@ -4040,6 +4040,28 @@ QVR_TUNABLE(vr_amb_motes_ash, "1") // 1: grey ash flakes near torches, flames, l
 QVR_TUNABLE(vr_amb_motes_ash_share, "0.45") // 0..1: of the motes near fire, this share is ash
 QVR_TUNABLE(vr_amb_motes_ash_life, "14") // seconds: ash hangs this long where an explosion was
 QVR_TUNABLE(vr_amb_motes_distance, "700") // units: no motes farther than this from you
+QVR_TUNABLE(vr_rain_density, "1") // rain (vr_rain.cpp): how many drops, times this (a map's own amount: data/weather.txt; the Quest draws half)
+QVR_TUNABLE(vr_rain_length, "11") // units: a drop's streak at a map's length 1
+QVR_TUNABLE(vr_rain_size, "0.12") // units: a drop's half width at a map's size 1; on screen whole pixels
+QVR_TUNABLE(vr_rain_pixels, "3") // pixels: the most a drop is across on screen
+QVR_TUNABLE(vr_rain_bright, "0.9") // how brightly a drop catches the light where it is
+QVR_TUNABLE(vr_rain_dark, "0.015") // the light a drop keeps in the dark (0: none)
+QVR_TUNABLE(vr_rain_alpha, "0.55") // 0..1: how solid a drop is
+QVR_TUNABLE(vr_rain_wet_sheen, "10") // how much wet ground's sheen grows at flat angles
+QVR_TUNABLE(vr_rain_wet_lobe, "0.5") // the breadth of its highlights: their lobe, times the dry one's
+QVR_TUNABLE(vr_rain_wet_dark, "0.8") // 0..1: how much darker stone and wood get wet
+QVR_TUNABLE(vr_rain_wet_lights, "1.5") // how strongly the map's lights (fires, lanterns, the moon) lie on wet ground
+QVR_TUNABLE(vr_rain_wet_streak, "0.45") // how long their streaks are, towards the eye (a slope)
+QVR_TUNABLE(vr_rain_wet_breadth, "0.1") // ... and how broad
+QVR_TUNABLE(vr_rain_boughs, "0.3") // of the rain, what comes through one cut-out bough of a tree (1: the boughs shelter nothing)
+QVR_TUNABLE(vr_rain_inside, "5") // seen from under a roof: the rain outside, this many times as plain
+QVR_TUNABLE(vr_rain_near, "18") // units: no drops nearer the eye than this (fading in over 2.5 times it)
+QVR_TUNABLE(vr_rain_gust, "14") // units: how far a map's gusts (gust 1) push the drops aside
+QVR_TUNABLE(vr_rain_splash, "1") // how many splashes and rings, times this
+QVR_TUNABLE(vr_rain_cell, "8") // units: a cell of the rain's height map, where it is sheltered (larger on big maps); from the next map
+QVR_TUNABLE(vr_rain_budget, "0.25") // ms a frame: the height map's cells worked out again after a carve or a door
+QVR_TUNABLE(vr_rain_volume, "0.5") // how loud the rain is at a map's sound 1
+QVR_TUNABLE(vr_rain_open_radius, "420") // units: how far round you the sky's openings are heard through
 QVR_TUNABLE(vr_moss_density, "1") // hanging moss (vr_amb_moss.cpp): strands, times the level's (Low 0.5, Medium 1, High 1.6)
 QVR_TUNABLE(vr_moss_length, "1") // its strands' length, times the level's (Low 0.75, Medium 1, High 1.25)
 QVR_TUNABLE(vr_moss_distance, "1") // its draw distance, times the level's (Low 500, Medium 800, High 1200 units)

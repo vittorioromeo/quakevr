@@ -30,6 +30,7 @@ extern cvar_t vr_rig_plain;
 extern cvar_t vr_relit_maps;
 extern cvar_t vr_rig_lights_world;
 extern cvar_t vr_retro;
+extern cvar_t vr_rain;
 extern cvar_t vr_raggoals;
 extern cvar_t vr_ragimpact;
 extern cvar_t vr_ragsmash;

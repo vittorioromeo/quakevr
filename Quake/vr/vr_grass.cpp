@@ -9,6 +9,7 @@
 #include "vr_grasshands.hpp"
 #include "vr_grassviews.hpp"
 #include "vr_grasssound.hpp"
+#include "vr_weather.hpp"
 #include "vr_players_iter.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_grassburn.hpp"
@@ -2869,7 +2870,7 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
     const int       quality  = za::clamp(static_cast<int>(vr_grass_quality.value), 0, 2);
     const int       segments = quality + MIN_SEGMENTS; // 2 (Low), 3 (Medium), 4 (High)
     const bool      interact = (vr_grass_interact.value != 0.f);
-    const float     windStr  = za::clamp(vr_grass_wind.value, 0.f, 2.5f);
+    const float     windStr  = weather::windStrength(za::clamp(vr_grass_wind.value, 0.f, 2.5f)); // (a map's own)
     const float     hScale   = za::clamp(vr_grass_height.value, 0.4f, 2.0f);
     const float     spring   = za::clamp(vr_grass_spring.value, 0.f, 1.f);
 
@@ -2883,7 +2884,7 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
     ubo.params3   = glm::vec4{za::clamp(vr_grass_gust.value, 0.f, 10.f),
                               za::clamp(vr_grass_texel.value, 0.f, 8.f),
                               za::clamp(vr_grass_bend_max.value, 0.f, 180.f) * (3.14159265f / 180.f),
-                              0.f};
+                              weather::windCode()};
     ubo.look0     = glm::vec4{za::clamp(vr_grass_desat.value, 0.f, 1.f),
                               za::clamp(vr_grass_bright.value, 0.f, 5.f),
                               za::clamp(vr_grass_tip.value, 0.f, 4.f),

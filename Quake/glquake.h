@@ -683,6 +683,7 @@ typedef struct glprogs_s {
 	// QVR BEGIN: ambshafts
 	GLuint		amb_shafts; // QVR: the ambient light shafts (vr/vr_amb_shafts.cpp)
 	GLuint		amb_motes; // QVR: the ambient dust motes (vr/vr_amb_motes.cpp)
+	GLuint		rain; // QVR: the rain's drops and splashes (vr/vr_rain.cpp)
 	GLuint		amb_sunvol; // QVR: the sky's shafts as a baked sun volume (vr/vr_amb_sunvol.cpp, shafts3)
 	GLuint		amb_sunvol_cached; // QVR: filtered dust lattice for the sun volume
 	GLuint		amb_sunvol_fetch; // QVR: its variant reading the scene's depth in the tile (the Quest's eyes: no distances; questcrash)

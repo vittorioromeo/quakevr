@@ -108,6 +108,8 @@
 #include "vr_imgprefetch.hpp"
 #include "vr_textweaks.hpp"
 #include "vr_texstudio.hpp"
+#include "vr_weather.hpp"
+#include "vr_weatherstudio.hpp"
 #include "vr_anchor.hpp"
 #include "vr_kickcancel.hpp"
 #include "vr_adtank.hpp"
@@ -2398,6 +2400,7 @@ struct PrewarmStep
     void (*prepare)();
 };
 constexpr PrewarmStep prewarmSteps[] = {
+    {"weather", weather::prepare}, // the map's rain: its shelter's height map begun on the pool (vr_weather.cpp)
     {"decal atlas", decals::prepare},
     {"particle atlas", particles::prepare},
     {"detail textures", detail::prepare},
@@ -2423,6 +2426,7 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"swim sounds", flatswim::prepare},    // flat-screen swimming's stroke sounds (vr_flatswim.cpp)
     {"Crystal Lance hum", lancecharge::prepare}, // Dwell support: its charge's hum (vr_lancecharge.cpp)
     {"model light grid", ambient::prepareGrid},
+    {"rain's light", weather::prepareLight}, // (after the light grid)
     {"explosion debris", explosiondebris::prepare},
     {"crater rubble", rubble::prepare},   // (the last map's rubble gone)
     {"carved rock", geomod::prepareRock}, // (the bedrock and core textures: 8-15 ms of a promote's frame, geomodcutpool)
@@ -2736,6 +2740,8 @@ extern "C" void VR_ClientInit()
     shoulderjoin::init(); // the player body's shoulder joins (vr_shoulderjoin.cpp): vr_body_shoulders_info
     agarmor::init();   // the armed humanoids' armour shells (vr_agarmor.cpp): vr_agarmor_info, _check, _rebuild, _set
     texstudio::init(); // vr_texstudio: the Texture Tweaks window (vr_texstudio_window.cpp)
+    weatherstudio::init();       // vr_weatherstudio: the Weather Studio (vr_weatherstudio.cpp)
+    weather::registerCommands(); // vr_weather, vr_rain_info: the map's rain (vr_weather.cpp)
     armourstudio::init(); // the Armour Studio (vr_armourstudio.cpp): vr_armourstudio, _close, _save, _undo, _reset_*; vr_armour_test
     menupause::init(); // vr_menupause_test: the menu holds the player's animations (vr_menupause.cpp)
     VR_RegisterPackStatus();
@@ -3096,7 +3102,8 @@ extern "C" void VR_ClientStopDownloads()
 extern "C" void VR_ClientShutdown()
 {
     waveeditor::shutdown();
-    texstudio::shutdown();          // (the Texture Tweaks window: likewise)
+    texstudio::shutdown(); // (the Texture Tweaks window: likewise)
+    weatherstudio::shutdown();
     armourstudio::windowShutdown(); // (its ImGui window closed, the input grab given back)
     reloadstudio::shutdown();       // (likewise)
     deathstudio::shutdown();        // (likewise)
@@ -3119,6 +3126,7 @@ extern "C" void VR_ClientShutdown()
     grass::shutdown();
     ambwebs::shutdown();
     ambshafts::shutdown();
+    weather::shutdown();
     ambmoss::shutdown();
     gpustats::stop();
     finishMemLog();         // (the last row written, the VRAM reads finished)
@@ -3318,6 +3326,7 @@ extern "C" void VR_BeginFrame()
         }
         ragtool::clientFrame(); // -ragtool: the ragdoll tool started once the game is up (vr_ragtool.cpp)
         texstudio::frame();     // vr_texstudio: the Texture Tweaks window (before the others: it closes when one opens)
+        weatherstudio::frame(); // vr_weatherstudio: the Weather Studio (likewise)
         armourstudio::windowFrame(); // vr_armourstudio_window: its ImGui window (first: it closes when another tool opens)
         reloadstudio::frame(); // vr_reloadstudio: the procedural reloads' keyframes (vr_reloadstudio.cpp; closes when another tool opens)
         deathstudio::frame(); // vr_deathstudio: the humanoids' deaths (vr_deathstudio.cpp; closes when another tool opens)

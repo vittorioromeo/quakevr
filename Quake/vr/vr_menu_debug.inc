@@ -56,6 +56,10 @@
                   "any picked from its list, made brighter, duller or bumpier (baked into it: no cost), how it breaks, the "
                   "grass and moss on it; copy and paste, a whole family of textures at once, Undo. Bind a key to "
                   "vr_texstudio to toggle it; Escape or its X closes it."),
+        command("Weather Studio (Flat Screen)", "vr_weatherstudio")
+            .help("vr_weatherstudio: a window over play (flat screen) that sets this map's rain, wind and their sounds live, "
+                  "shows from above where it is sheltered, and saves it for the map or its whole campaign. Nothing is "
+                  "written without Save. Escape or its X closes it."),
         open("Grass", pageIndex(pageDebugGrass))
             .help("The grass's tools: its mask, info, go to it, traces and tests. What grows on a texture: Texture Tweaks."),
         open("Ambient", pageIndex(pageDebugAmbient))
@@ -1773,6 +1777,11 @@ za::Vector<Item> pageDebugReports()
             .help("vr_texstudio test: the window opened and its list, a slider, Undo, Redo, Copy, Paste, the family edit and "
                   "Hanging Moss clicked with a mock mouse, in marks files of its own; a wall clicked in the view, the view "
                   "turned and W, A, S and D walked. Ends on \"texstudio: N passed, M failed\"."),
+        command("Weather Test", "vr_weather_test")
+            .help("vr_weather_test: on a map with sky and a roof (vrstart): the weather file saved and read again, no drop "
+                  "under a roof, a roof blown open rained through, Rain off, the Weather Studio's buttons; in a file of its "
+                  "own. Ends on \"weather_test: N passed, M failed\"."),
+        command("Rain: Info", "vr_rain_info").help("vr_rain_info: the drops in this view, and whether it rains where you stand."),
         command("Texture Tweaks: Bake Test", "vr_textweaks_test")
             .help("vr_textweaks_test: the looks' maths, file and families, and a texture of this map baked and put back, its "
                   "texels read from the GPU; every texture's place in its file checked. Ends on \"textweaks: N passed, M failed\"."),

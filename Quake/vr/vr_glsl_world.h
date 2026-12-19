@@ -6,6 +6,8 @@
 // The bound path's array twins (QVR_WORLD_ARRAYS, vr/vr_worldarrays.cpp): a draw of many calls (the uniform DrawID
 // -1) finds each vertex's call from its command (VertCmd: a brush model's texture, static) through the draw's table
 // (CmdCall: the call that command is in); DrawID >= 0: a draw of that call alone, as the bound path's.
+#include "vr_glsl_wet.h"
+
 #define QVR_WORLD_ARRAYS_VS                                                                    \
     "#ifdef QVR_WORLD_ARRAYS\n"                                                                \
     "layout(std430, binding=5) restrict readonly buffer VertCmdBuffer { uint vert_cmd[]; };\n" \
@@ -634,6 +636,7 @@
 
 // detail, parallax, specular anti-aliasing, the baked light's bumps, the decals
 #define QVR_WORLD_FS_FUNCTIONS                                                                                                              \
+    QVR_WORLD_FS_WET_FUNCTIONS                                                                                                              \
     DETAIL_FUNCTIONS                                                                                                                        \
     PARALLAX_FUNCTIONS                                                                                                                      \
     SPECULAR_AA_FUNCTIONS                                                                                                                   \
@@ -850,6 +853,7 @@
 "		SpecLobe = vec2(hard, SpecLobe.y * (hard + 1.0) / (SpecLobe.x + 1.0));\n" \
 "	}\n" \
 "#endif\n" \
+QVR_WORLD_FS_WET /* the wet look where rain reaches (vr_glsl_wet.h) */ \
 "	// QVR: the baked light's sheen, from its real direction (deluxemaps), as the dynamic lights' (vr_specular, the lobe\n" \
 "	// SpecularAA sets) at a quarter of their strength: a lamp's glint on the bumps near it (at half, rough walls by\n" \
 "	// a lamp looked hazy, 7 to 12% brighter)\n" \

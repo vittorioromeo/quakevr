@@ -151,6 +151,7 @@
 #include "vr_hotblade.hpp"
 #include "vr_goresound.hpp"
 #include "vr_grasssound.hpp"
+#include "vr_weather.hpp"
 #include "vr_grasshands.hpp"
 #include "vr_grasscut.hpp"
 #include "vr_amb_webs.hpp"
@@ -7727,6 +7728,7 @@ extern "C" void VR_SetupViewEntities()
         bloodstream::frame(); // blood pouring from bullet holes (vr_bloodstream.cpp), the monsters and ragdolls posed
         goresound::frame();   // the streams' splatter, wet steps, gibs taken (vr_goresound.cpp)
         grasssound::frame();  // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
+        weather::frame();     // the rain's shelter after a carve, its sounds (vr_weather.cpp)
         ambfx::frame(s.head); // embers, steam and drips round you (vr_amb_fx.cpp)
     }
 

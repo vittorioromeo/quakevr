@@ -16023,3 +16023,53 @@ simplistic and fake in terms of geometry". **First version: the look needs his O
 - **Tests:** hub_start_test 7/0, hub_mode_test 46/0, hub_picture_test 33/0, flatpress_strafe_test 11/0, mp_hubmode 17/0,
   water_ui_test.sh 16/0, selfview_test.sh 11/0, vr_multiview_check on the hub 112/0; walking at four pines, through the
   boughs and stopped by the trunk 5/0. The Quest build compiles. Not measured on the Quest.
+
+## rain: rain, wet ground and the Weather Studio, a map at a time (branch agent/rain, 2026-12-19)
+
+The VR hub has a light rain. Any map can have one: a line in `quakevr/data/weather.txt` (MAPPING.md "Weather"), or
+`vr_weatherstudio` on the flat screen. Options > Display and Graphics > Rain (`vr_rain`) turns it all off.
+
+- **Drops** (vr_rain.cpp): placed by a hash on the GPU round each view's eye, fixed in the world, one instanced draw;
+  hard streaks whole pixels wide, lit where they are, slanted by the wind, faded at the eye, none under water. Each
+  seat's and each portal's view has its own. Pixel splashes where they land, ripples on liquids. The Quest draws half.
+- **Shelter** (vr_rainmap.cpp): a map of what is open to the sky, traced at load along the rain's slant in cells of 8
+  units. Two open layers a cell, so a roof's top and the ground beside it both get rain. Made by a job begun early in
+  the load, which nobody waits for: the hub's 1.1 million columns take about 37 ms there, the main thread 2 ms and 30 to
+  50 for the rain's light. With the new pines it was 447 ms with the main thread in it. A tile of 64 cells first takes
+  the part of the BSP it can meet, then its tiles of 16 and 4 theirs, and the columns walk what is left; a tile with
+  nothing but level planes is one walk. The cells are the same as column by column from the whole tree
+  (`vr_weather_test` compares all of them). Done later than the load, its light is read 1 ms a frame and the rain starts
+  then: Rain turned on in the menu takes about half a second, without a hitch.
+- **Under the pines:** their boughs are func_illusionary, no solid, so the rain used to fall through them and only the
+  trunk and the crown's dark heart kept it off. Now each bough's cut-out faces stop 70 % of what falls on them
+  (`vr_rain_boughs` 0.3 comes through, by the cell), so it drips here and there under a tree and more at its edge; they
+  are no roof to the sounds or to the plainer rain of "From inside". Any map's func_illusionary with a cut-out texture
+  does so. A bough blown off goes on keeping its rain away.
+- **Shelter, changes:** Carves, broken roofs and doors at rest are traced
+  again over the next frames, 0.4 ms a frame at most when alone. Not covered: monsters, players, crates, a door while it
+  moves, gaps under 8 units.
+- **Wet look** (vr_glsl_wet.h, `wet` and `puddles`, with rain or without): what rain can reach gets much darker in
+  whole texels (`vr_rain_wet_dark`), tops most, walls facing the wind more, undersides not; water stands in the joints
+  and the texture's low parts; dry under a roof with a soft edge (the hut's east steps show it). The map's own lights lie
+  on it in long soft streaks towards the eye: up to ten a frame, the strongest ahead of you within about 1500 units that
+  your eye sees (a line each, 24 at most, easing in and out over a third of a second), and the moon where it is seen; a
+  lamp shot out takes its streak with it. Each is a highlight stretched along the way you look, broken up by the stones'
+  bumps (`vr_rain_wet_lights`, `_streak`, `_breadth`); not a mirror, so nothing but lights shows in it, and a light hidden
+  from your eye but not from the ground has none. Everything added levels off in its own colour, so it never goes white.
+  `vr_weather` lists the lights mirrored. A uniform branch in the world's shader (a permutation would double the world's
+  variants). Left out: grass, moss, models, and the Quest (compiled out under ES).
+- **Sounds** (vr_rainsound.cpp, sound/vr/weather/): the open sky's bed from four sides, the roof's patter overhead
+  (wood or stone), three near surfaces, single drops: 8 voices and the drops. It looks round ten times a second. WAV
+  only (the mixer's loops read nothing smaller), so the two dull roofs are at 22050 Hz: 7.2 MB in all, from 8.9. Loaded
+  only on a map with rain. `vr_rain_info` says what is shown and heard.
+- **Cost** (the hub on the trial paving, both eyes at 2048x2048, ThinLTO, alone on the machine, the first wet look's
+  game and this one in turn, medians of four; against the same game with the toggle off): GPU, the rain itself 0.01 ms
+  or less; the wet ground +0.132 ms at the terrace, +0.141 over its floor, +0.120 by the left fire, +0.161 on the pier
+  (the first wet look, found too weak: +0.076, +0.078, +0.070, +0.086). CPU, rain and wet ground together: 0.06 to 0.10 ms
+  on the new hub, from 0.12 to 0.15 (each lamp's line of sight asked every fourth frame, the sky's light summed only
+  when it changes). With the new hub's pines, paving and haze the wet ground's GPU time is +0.13 to +0.19 ms. A map without weather costs the same: e1m1 +0.001 and -0.008 ms at two spots, within the runs' spread.
+  The Quest: not measured.
+- **From inside:** with a roof over your eye the rain outside is drawn plainer (`vr_rain_inside`, 5 times the light, no
+  drop fainter than its pixel), so it shows against the dark from the hut's middle.
+- **Tests:** `vr_weather_test` on vrstart (headset 25 checks, flat 33 with the studio). Run it with run.sh `-Sound`:
+  with the runner's usual `-nosound` no file loads and its sound check passes without saying anything.
