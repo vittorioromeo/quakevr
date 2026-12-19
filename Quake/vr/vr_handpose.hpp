@@ -19,7 +19,9 @@ void weightDirections(hands::State& s, float turnYaw);
 [[nodiscard]] bool gunColliding(int hand);
 
 // How far this frame's resolvePositions moved `hand` (out of the walls, with what it holds; vr_debug_hand_offset).
+#if !defined(QVR_SERVER_TU) && !defined(QVR_SHARED_TU)
 [[nodiscard]] glm::vec3 wallPush(int hand);
+#endif
 
 // crouchfps: while one lives, the lines gunBack, gunDepth, gunFloorDepth and the point depths below trace are kept,
 // and the same line (both ends bit for bit) asked again is what it met the first time, not traced again. A wall
