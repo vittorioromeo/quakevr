@@ -3,6 +3,8 @@
 #include "vr_weather.hpp"
 
 #include "tunables/vr_tunables_rain.hpp"
+#include <glm/common.hpp>
+#include <glm/exponential.hpp>
 #include <glm/geometric.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -531,6 +533,12 @@ float wetGate()
 namespace
 {
 
+// A light's colour deeper in its hue: as it is, over dark stone its reflection looks washed out.
+[[nodiscard]] glm::vec3 deeper(const glm::vec3& c)
+{
+    return c * glm::sqrt(glm::max(c, glm::vec3{0.f}));
+}
+
 void readLamps()
 {
     mirrored       = Mirrored{};
@@ -541,7 +549,7 @@ void readLamps()
     {
         brushlight::skyKeys(sky, skyColour, sun, colour);
         mirrored.lamps.pushBack(
-            {glm::vec3{way}, glm::vec3{colour} * za::min(static_cast<float>(sun) / 200.f, 1.5f), 0.f, -1});
+            {glm::vec3{way}, deeper(glm::vec3{colour}) * za::min(static_cast<float>(sun) / 200.f, 1.5f), 0.f, -1});
     }
     for (int i = 0, n = brushlight::lightCount(); i < n; ++i)
     {
@@ -549,7 +557,7 @@ void readLamps()
         if (brushlight::lightView(i, l) && !l.generated && !l.sky && l.value >= 100.0)
         {
             mirrored.lamps.pushBack(
-                {glm::vec3{l.origin}, glm::vec3{l.colour} * za::min(static_cast<float>(l.value) / 200.f, 1.5f), 0.f, i});
+                {glm::vec3{l.origin}, deeper(glm::vec3{l.colour}) * za::min(static_cast<float>(l.value) / 200.f, 1.5f), 0.f, i});
         }
     }
 }
@@ -564,21 +572,24 @@ void mirrorLights()
     {
         return;
     }
-    mirrored.frame      = host_framecount;
-    const glm::vec3 eye = geom::vec(r_refdef.vieworg);
+    mirrored.frame        = host_framecount;
+    const glm::vec3 eye   = geom::vec(r_refdef.vieworg);
+    const glm::vec3 ahead = geom::vec(vpn); // (one behind you can't lie on the ground you see)
     struct Near
     {
-        float worth;
+        float worth, front;
         int   lamp;
     };
     Near near[MIRROR_ASKED];
     int  n = 0;
     for (int i = 0; i < static_cast<int>(mirrored.lamps.size()); ++i)
     {
-        Mirrored::Lamp& l     = mirrored.lamps[static_cast<za::SizeT>(i)];
-        const float     away  = l.light < 0 ? 0.f : glm::length(l.at - eye);
-        const float     worth = za::max(l.colour.r, za::max(l.colour.g, l.colour.b)) *
-                                za::max(1.f - away / (MIRROR_REACH * 1.4f), 0.f);
+        Mirrored::Lamp& l    = mirrored.lamps[static_cast<za::SizeT>(i)];
+        const float     away = l.light < 0 ? 0.f : glm::length(l.at - eye);
+        const float front = l.light < 0 || away < 1.f ? 1.f
+                                                      : glm::smoothstep(-0.35f, 0.1f, glm::dot(l.at - eye, ahead) / away);
+        const float worth = za::max(l.colour.r, za::max(l.colour.g, l.colour.b)) *
+                            za::max(1.f - away / (MIRROR_REACH * 1.4f), 0.f) * front;
         if (worth <= 0.f)
         {
             l.seen = 0.f;
@@ -594,7 +605,7 @@ void mirrorLights()
         }
         if (at < MIRROR_ASKED)
         {
-            near[at] = {worth, i};
+            near[at] = {worth, front, i};
         }
     }
     const float step = za::clamp(static_cast<float>(host_frametime) / MIRROR_SECONDS, 0.f, 1.f);
@@ -612,19 +623,16 @@ void mirrorLights()
                         : 0.f;
         }
         // (a flame stands in its bowl, a lantern in its frame: the last units not asked)
-        const glm::vec3 to     = l.light < 0 ? l.at * 4096.f : l.at - eye;
-        const float     length = glm::length(to);
-        const float     share  = worldtrace::line(eye, eye + to);
-        const bool seen = l.light < 0
-                              ? share >= 1.f || worldtrace::clientContents(eye + to * (share + 2.f / length)) == CONTENTS_SKY
-                              : share * length >= length - 40.f;
-        l.seen = za::clamp(l.seen + (seen ? step : -step), 0.f, 1.f);
-        if (l.seen * lit <= 0.004f || mirrored.count >= QVR_WET_LIGHTS)
+        const float length = l.light < 0 ? 1.f : glm::length(l.at - eye);
+        const bool  seen   = l.light < 0 ? brushlight::sunSeen(glm::dvec3{eye})
+                                         : worldtrace::line(eye, l.at) * length >= length - 40.f;
+        l.seen             = za::clamp(l.seen + (seen ? step : -step), 0.f, 1.f);
+        if (l.seen * lit * near[k].front <= 0.004f || mirrored.count >= QVR_WET_LIGHTS)
         {
             continue;
         }
         mirrored.lights[mirrored.count * 2]     = glm::vec4{l.at, l.light < 0 ? 0.f : 1.f};
-        mirrored.lights[mirrored.count * 2 + 1] = glm::vec4{l.colour * (l.seen * lit), 0.f};
+        mirrored.lights[mirrored.count * 2 + 1] = glm::vec4{l.colour * (l.seen * lit * near[k].front), 0.f};
         ++mirrored.count;
     }
 }

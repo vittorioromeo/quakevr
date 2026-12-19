@@ -3163,6 +3163,13 @@ bool sunWay(glm::dvec3& toSun)
     return m.sun;
 }
 
+bool sunSeen(const glm::dvec3& p)
+{
+    const MapLights& m = lights();
+    glm::dvec3       light{0.0};
+    return sunAt(m, p, -m.sunDir, -1, light);
+}
+
 bool skyOpened(const glm::dvec3& p)
 {
     const qmodel_t* w = currentWorld();

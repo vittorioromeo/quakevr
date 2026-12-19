@@ -93,9 +93,9 @@
     "			vec3 wet_along = wet_eye - facing * dot(wet_eye, facing);\n"                                                                                          \
     "			wet_along /= max(length(wet_along), 0.001);\n"                                                                                                        \
     "			vec3 wet_across = cross(facing, wet_along);\n"                                                                                                        \
-    "			vec3 wet_lean = (bumped - facing) * 0.45; // (the stones' own bumps break the streak up)\n"                                                           \
+    "			vec3 wet_lean = (bumped - facing) * 0.28; // (the stones' own bumps break the streak up)\n"                                                           \
     "			vec2 wet_tight = vec2(0.5) / (WetStreak.xy * WetStreak.xy) * (1.0 + 1.5 * wet_pool);\n"                                                               \
-    "			float wet_mirror = WetStreak.z * (0.45 * wet_film + 0.75 * wet_pool) * (0.35 + 0.65 * wet_g2);\n"                                                     \
+    "			float wet_mirror = WetStreak.z * (0.45 * wet_film + 0.75 * wet_pool) * (0.35 + 0.65 * wet_g2) * mix(0.3, 1.0, smoothstep(0.2, 0.8, facing.z));\n"     \
     "			vec3 wet_lit = vec3(0.0);\n"                                                                                                                          \
     "			int wet_n = int(WetLook.z);\n"                                                                                                                        \
     "			for (int i = 0; i < wet_n; i++)\n"                                                                                                                    \
