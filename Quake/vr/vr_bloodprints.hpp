@@ -17,7 +17,7 @@
 // vr_handprint_count), at most one every 0.3 s a hand; over an edge (a ledge's top, a wall's foot) a second print on
 // the face beyond, the first unfolded onto it. On a prop lying about (vr_handprint_props) its own blood mask takes the
 // print (wounds::palmTouch, handprintOn); what the hand holds takes its blood where it grips, every 0.75 s
-// (vr_handprint_gear; wounds::gripPrint). Water washes hands and feet.
+// (vr_handprint_gear; wounds::gripPrint). Water washes hands and feet, the rain hands.
 //
 // The prints are the decals' (decals::Mark::Footprint, Handprint: the blood's colours, its bucket and permanent layer).
 
@@ -32,6 +32,9 @@ namespace qvr::bloodprints
 // The gore's blood smeared over `hand` (0 the off hand, 1 the main hand): `amount` its blots times their size (a gib
 // taken: 4).
 void bloodyHand(int hand, float amount);
+
+// `amount` (of all of it) of `hand`'s blood washed off by the rain (wounds' wash): it has less to print with.
+void rainOnHand(int hand, float amount);
 
 // Once a frame, after the body is posed (vr_view.cpp's dripBlood): the drawn hands (null where not drawn).
 void frame(const hands::State& s, const avatar::HandPose* const drawnHands[2]);

@@ -3403,6 +3403,7 @@ QVR_TUNABLE_SLIDER(vr_drips_sound_gap, "Water Drips: Sound Gap", 0.0f, 1.0f, 0.0
 QVR_TUNABLE_SLIDER(vr_drips_rain, "Rain: Wetness", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "How wet a light rain gets you, your weapons, monsters and things it falls on. 1: as a swim does. 0: not at all.")
 QVR_TUNABLE_SLIDER(vr_drips_rain_time, "Rain: Time to Get Wet", 1.0f, 30.0f, 1.0f, "%.0f s", 0.1f, 120.0f, "Seconds in the rain until that wet.")
 QVR_TUNABLE_SLIDER(vr_drips_rain_dry, "Rain: Time to Dry", 1.0f, 30.0f, 1.0f, "%.0f s", 0.1f, 120.0f, "Seconds under a roof until dry again.")
+QVR_TUNABLE_SLIDER(vr_gore_wash_rain, "Rain: Time to Wash Blood", 1.0f, 20.0f, 0.5f, "%.1fx", 1.0f, 100.0f, "How long a light rain takes to wash the blood off you and your weapons, times what water takes (Wash Time). More rain is faster.")
 QVR_TUNABLE_SLIDER(vr_drips_max, "Water Drips: Most a Frame", 1.0f, 32.0f, 1.0f, "%.0f", 0.0f, 128.0f, "Drops a frame at most from everything wet and wounded.")
 QVR_TUNABLE_SLIDER(vr_drips_view, "Water Drips: Your Own", 0.0f, 1.0f, 0.05f, "%.2fx", 0.0f, 2.0f, "Your body, hands and weapons drip this share of the rate.")
 QVR_TUNABLE_SLIDER(vr_drips_fling, "Water Drips: Swing Throws", 0.0f, 3.0f, 0.25f, "%.2fx", 0.0f, 10.0f, "A wet weapon or hand swung fast throws drops off it.")

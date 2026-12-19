@@ -143,19 +143,54 @@ void sayWrong(const rain::Count& c)
     }
 }
 
+// The place (x, y) of the grid (from 0) at the map's top.
+[[nodiscard]] glm::vec3 gridHigh(const float x, const float y)
+{
+    const qmodel_t& m = *cl.worldmodel;
+    return glm::vec3{m.mins[0] + (m.maxs[0] - m.mins[0]) * x / static_cast<float>(GRID),
+                     m.mins[1] + (m.maxs[1] - m.mins[1]) * y / static_cast<float>(GRID),
+                     m.maxs[2]};
+}
+
+// Up to `most` roofs with a room under them.
+void findRoofs(za::Vector<Roof>& roofs, const za::SizeT most)
+{
+    for (int i = 0; i < GRID * GRID && roofs.size() < most; ++i)
+    {
+        const glm::vec3 high = gridHigh(static_cast<float>(i % GRID), static_cast<float>(i / GRID));
+        rainmap::Fall   f;
+        if (i % GRID == 0 || i < GRID || !rainmap::fallAt(high, f) || f.liquid)
+        {
+            continue;
+        }
+        for (float down = 8.f; down <= 40.f; down += 8.f)
+        {
+            const glm::vec3 ceiling = onFall(high, f.bottom - down);
+            if (worldtrace::clientSolid(ceiling))
+            {
+                continue;
+            }
+            const glm::vec3 under = onFall(high, f.bottom - down - 24.f);
+            if (worldtrace::line(ceiling, onFall(high, f.bottom - down - 90.f)) >= 1.f)
+            {
+                roofs.pushBack(Roof{onFall(high, f.bottom), under, down});
+            }
+            break;
+        }
+    }
+}
+
 // The drops counted over places in the open and under roofs.
 void shelter()
 {
-    const qmodel_t& m    = *cl.worldmodel;
-    int             open = 0, shown = 0, wrong = 0, edge = 0, dryEyes = 0;
-    float           lowest = 1e9f;
+    int   open = 0, shown = 0, wrong = 0, edge = 0, dryEyes = 0;
+    float lowest = 1e9f;
+    findRoofs(test.roofs, 40);
     for (int y = 1; y < GRID; ++y)
     {
         for (int x = 1; x < GRID; ++x)
         {
-            const glm::vec3 high{m.mins[0] + (m.maxs[0] - m.mins[0]) * static_cast<float>(x) / static_cast<float>(GRID),
-                                 m.mins[1] + (m.maxs[1] - m.mins[1]) * static_cast<float>(y) / static_cast<float>(GRID),
-                                 m.maxs[2]};
+            const glm::vec3 high = gridHigh(static_cast<float>(x), static_cast<float>(y));
             rainmap::Fall   f;
             if (!rainmap::fallAt(high, f) || f.liquid)
             {
@@ -171,20 +206,6 @@ void shelter()
                 wrong += c.wrong;
                 edge += c.edge;
                 lowest = za::min(lowest, c.lowest);
-            }
-            for (float down = 8.f; down <= 40.f && test.roofs.size() < 40; down += 8.f)
-            {
-                const glm::vec3 ceiling = onFall(high, f.bottom - down);
-                if (worldtrace::clientSolid(ceiling))
-                {
-                    continue;
-                }
-                const glm::vec3 under = onFall(high, f.bottom - down - 24.f);
-                if (worldtrace::line(ceiling, onFall(high, f.bottom - down - 90.f)) >= 1.f)
-                {
-                    test.roofs.pushBack(Roof{onFall(high, f.bottom), under, down});
-                }
-                break;
             }
         }
     }
@@ -397,24 +418,21 @@ void stand(const glm::vec3& at)
     test.wetAt   = 0.0;
 }
 
-// In the open, well away from anything: the first such place of the grid.
-void standOut()
+} // namespace
+
+// The first such place of the grid.
+bool openPlace(glm::vec3& at)
 {
-    const qmodel_t& m = *cl.worldmodel;
     for (int i = 0; i < GRID * GRID; ++i)
     {
-        const glm::vec3 high{m.mins[0] + (m.maxs[0] - m.mins[0]) * (static_cast<float>(i % GRID) + 0.5f) /
-                                             static_cast<float>(GRID),
-                             m.mins[1] + (m.maxs[1] - m.mins[1]) * (static_cast<float>(i / GRID) + 0.5f) /
-                                             static_cast<float>(GRID),
-                             m.maxs[2]};
+        const glm::vec3 high = gridHigh(static_cast<float>(i % GRID) + 0.5f, static_cast<float>(i / GRID) + 0.5f);
         rainmap::Fall   f;
         if (!rainmap::fallAt(high, f) || f.liquid || f.top - f.bottom < 200.f)
         {
             continue;
         }
-        const glm::vec3 at    = onFall(high, f.bottom + 40.f);
-        bool            clear = true;
+        at         = onFall(high, f.bottom + 40.f);
+        bool clear = true;
         for (int k = 0; k < 8; ++k)
         {
             const float     a  = static_cast<float>(k) * 0.78539816f;
@@ -423,17 +441,17 @@ void standOut()
         }
         if (clear)
         {
-            stand(at);
-            return;
+            return true;
         }
     }
-    check(false, "a place in the open");
+    return false;
 }
 
-// Under a roof with no rain for a good way round.
-void standUnder()
+bool dryPlace(glm::vec3& at)
 {
-    for (const Roof& r : test.roofs)
+    za::Vector<Roof> roofs;
+    findRoofs(roofs, GRID * GRID); // (a slanting rain comes in under the small ones)
+    for (const Roof& r : roofs)
     {
         bool dry = true;
         for (int k = 0; k < 8; ++k)
@@ -444,11 +462,36 @@ void standUnder()
         if (dry && !rainmap::rainsAt(r.under + glm::vec3{0.f, 0.f, 20.f}) &&
             !worldtrace::isLiquid(worldtrace::clientLiquidContents(r.under - glm::vec3{0.f, 0.f, 40.f})))
         {
-            stand(r.under - glm::vec3{0.f, 0.f, 50.f}); // (the hands below the ceiling too)
-            return;
+            at = r.under - glm::vec3{0.f, 0.f, 50.f}; // (the hands below the ceiling too)
+            return true;
         }
     }
-    check(false, "a dry room");
+    return false;
+}
+
+namespace
+{
+
+void standOut()
+{
+    glm::vec3  at;
+    const bool found = openPlace(at);
+    check(found, "a place in the open");
+    if (found)
+    {
+        stand(at);
+    }
+}
+
+void standUnder()
+{
+    glm::vec3  at;
+    const bool found = dryPlace(at);
+    check(found, "a dry room");
+    if (found)
+    {
+        stand(at);
+    }
 }
 
 // Whether a taken torch's light is among the mirrored ones' lamps, at the torch.

@@ -3481,6 +3481,7 @@ QVR_TUNABLE(vr_drips_sound_gap, "0.2") // real seconds at least between two wate
 QVR_TUNABLE(vr_drips_rain, "0.6") // how wet a light rain (rain 1) gets what it falls on (1: as a swim does; 0: not at all)
 QVR_TUNABLE(vr_drips_rain_time, "8") // ... seconds until it is
 QVR_TUNABLE(vr_drips_rain_dry, "8") // ... seconds to dry from there under a roof
+QVR_TUNABLE(vr_gore_wash_rain, "4") // a light rain (rain 1) takes this many times as long as water (vr_gore_wash_time) to wash the blood off you and your gear; a thin rain longer, a downpour less
 QVR_TUNABLE(vr_drips_max, "8") // drops a frame at most from everything wet and wounded (round robin: many wet monsters share)
 QVR_TUNABLE(vr_drips_view, "0.4") // your own body, hands and weapons drip this share of the rate (none close under the eyes)
 QVR_TUNABLE(vr_drips_fling, "1") // a wet weapon or hand swung fast throws drops off: how many (0 none)

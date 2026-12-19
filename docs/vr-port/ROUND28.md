@@ -16104,3 +16104,30 @@ scratch/hub/wetlook_*.png.
   The coat (vr_wounds) and the drips follow it. A swim's wetness dries down to the rain's. At most 64 things, within 1000
   units; drops share vr_drips_max. Other players' copies are as wet as their entity, on each client by itself.
 - weather_test: the four checks above, wet in the open, dry under a roof, nothing with Rain off.
+
+## rainwash: the rain washes the blood off you (2026-12-20, branch agent/rainwash)
+
+His words: "Being under the rain should also actively clean the player's body from blood marks just like being underwater
+does, albeit at a slower rate. If the blood marks come from open wounds, they should show up again once the player is
+dry". Kit scratch/hub/brief_rainwash.md, pictures scratch/hub/rainwash_sheet.png.
+
+- **What is washed:** your body, your hands and your gear (held, holstered or lying about) wherever the rain falls on them
+  (rainmap::rainsAt: nothing under a roof), all over each, not below a line. vr_wounds.cpp wash, washGear, washRain.
+- **How fast:** vr_gore_wash_rain (4) times vr_gore_wash_time at rain 1, divided by the root of the rain (counted up to 3).
+  Hub (0.65): the last of it after 8.2 s, half after 1.8 s; water 1.5 s. The masks hold 255 steps, so the rain's share is
+  saved up and taken off at least 4 at a time (rainStep): a thin rain washes too.
+- **How it looks:** the paint shader's shape 5 (PaintRain): streaks long down the thing, up to three times as fast as the
+  rest. They keep their place from the thing's middle as it moves.
+- **Your wounds:** kept as after water. While it rains on you they stay washed; the Re-open Delay counts from when your body
+  and hands are dry (vr_drips: about 6.5 s under the hut's roof), not from when the rain stopped hitting you. Healed ones
+  don't come back. After a swim the delay counts from leaving the water, as before. With Water Drips off nothing keeps a
+  wetness, so it counts from the rain's end. The blood back on each hand is patches at random, as after water: in four
+  runs the off hand got 1951 to 20260 texels.
+- **Grip prints:** a bloody hand prints blood on what it holds (vr_handprint_gear), so a held weapon stayed bloody long after
+  the hand was clean. The rain takes that blood off the hand too (bloodprints::rainOnHand). Feet keep theirs.
+- **Switch:** Water Washes Blood (vr_gore_wash), as for water. **Cost:** each mask knows when the rain has left nothing on it
+  (Mask::rainLeft) and is not drawn again until blood is painted on it; without rain only one test a tick. Not timed.
+- **Not covered:** other players' drawn copies, monsters and corpses.
+- **Test:** `vr_gore_rain_test` (on vrstart, ends `rain_wash_test: N passed, M failed`; VR and flat): a roof stops it, streaks
+  first, slower than water, clean while it rains, back once dry plus the delay, healed ones not, the switch. `open`, `dry`
+  and `bloody` do one step of it. It finds its places with weathertest::openPlace and dryPlace, out of vr_weather_test.

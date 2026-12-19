@@ -88,10 +88,11 @@ struct Mask
     double bloodCloud{-1e9};   // cl.time of its last cloud of it there
     float  sides[2]{0.f, 0.f}; // your body's: the bones of its right side (bits 0..23, 24..47), painted into the twin
                                // layer (its arms and legs share their skin's texels, mirrored): 0 none
-    bool gear{false};          // a weapon's or a prop's you held: washed, kept dropped and held again (vr_gore_gear)
-    int  weapon{0};            // a weapon's: its id (QC vr_weaponinst.qc), whatever shows it (0: an entity's own mask)
-    int  otherSlot{-1}; // chunky (your body's or hand's in the pool): its layer of bloodArray, the blood on it not
-                        // yours (-1 none; a fine mask's is its own layer there)
+    float rainLeft{1.f}; // the most blood the rain has left on it since it was last painted on (washRain): 0 clean
+    bool  gear{false};   // a weapon's or a prop's you held: washed, kept dropped and held again (vr_gore_gear)
+    int   weapon{0};     // a weapon's: its id (QC vr_weaponinst.qc), whatever shows it (0: an entity's own mask)
+    int   otherSlot{-1}; // chunky (your body's or hand's in the pool): its layer of bloodArray, the blood on it not
+                         // yours (-1 none; a fine mask's is its own layer there)
 };
 
 inline GLuint array = 0;
@@ -171,6 +172,7 @@ int                 acquire(const entity_t* e, bool view, bool create, bool box 
 int                 layersOf(int layer, int out[2], int side[2]);
 bool                ensureTexture();
 void                washUnder(int layer, entity_t* e, float surface, float amount);
+void                rainTestFrame(); // once a frame: vr_gore_rain_test (vr_wounds_diag.cpp)
 void                smearHand(int hand, int blots, float amount, bool theirs = true);
 void                paint(int layer, entity_t* e, const za::Vector<Splat>& splats);
 void                clearMask(int layer); // all of it, both sides, its blood not its own too (the tests)

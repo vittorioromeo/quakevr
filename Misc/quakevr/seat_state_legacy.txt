@@ -4516,8 +4516,9 @@ Quake/vr/vr_wounds.cpp|reopened 1
 Quake/vr/vr_wounds.cpp|rng 1
 Quake/vr/vr_wounds.cpp|washStencil 1
 Quake/vr/vr_wounds.cpp|washStencilSize 1
-Quake/vr/vr_wounds_diag.cpp|@cl 16
+Quake/vr/vr_wounds_diag.cpp|@cl 29
 Quake/vr/vr_wounds_diag.cpp|@cl_entities 7
+Quake/vr/vr_wounds_diag.cpp|@cls 3
 Quake/vr/vr_wounds_diag.cpp|@currentCtx 1
 Quake/vr/vr_wounds_diag.cpp|@loop:for(inti=1;i<cl.num_entities;i++) 3
 Quake/vr/vr_wounds_diag.cpp|@r_refdef 15
@@ -5855,6 +5856,7 @@ reviewed:Quake/vr/vr_weaponfx.cpp|lastPelletBurst 1
 reviewed:Quake/vr/vr_weaponwheel.cpp|test 1
 reviewed:Quake/vr/vr_weather.cpp|state 1
 reviewed:Quake/vr/vr_weather_test.cpp|test 1
+reviewed:Quake/vr/vr_wounds_diag.cpp|rainTest 1
 reviewed:Quake/vr/vr_weatherstudio.cpp|win 1
 reviewed:Quake/vr/vr_wetlights.cpp|state 1
 reviewed:Quake/vr/vr_window.cpp|third 1

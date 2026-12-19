@@ -687,6 +687,14 @@
     "	return val;\n"                                                                                                                          \
     "}\n"                                                                                                                                     \
     "\n"                                                                                                                                      \
+    "// Rain running down (shape 5; s0.xyz the thing's origin): how fast it takes the blood off here, 1 where it goes last,\n"                \
+    "// 3 in the streaks it runs in, long down the thing.\n"                                                                                  \
+    "float PaintRain(vec3 v, float seed)\n"                                                                                                   \
+    "{\n"                                                                                                                                     \
+    "	float n = PaintNoise(vec3(v.xy * 1.1, v.z * 0.16) + seed) * 0.6 + PaintNoise(vec3(v.xy * 2.7, v.z * 0.35) + seed + 7.3) * 0.4;\n"       \
+    "	return 1.0 + 2.0 * smoothstep(0.42, 0.62, n);\n"                                                                                        \
+    "}\n"                                                                                                                                     \
+    "\n"                                                                                                                                      \
     "// A spatter's drops in the cells of x (a lattice of unit cells): one in a cell by chance `chance`, round, a little\n"                   \
     "// drawn out along `dir` (thrown that way), its middle darker (a thick drop's). 0 where none.\n"                                         \
     "float SpatterDrops(vec3 x, vec3 dir, float chance)\n"                                                                                    \
@@ -744,6 +752,8 @@
     "			val = PaintWound(v, nrm, s0, s1, s3, s4);\n"                                                                                          \
     "		else if (shape == 3)\n"                                                                                                                \
     "			val = PaintLiquid(p, s0, s3, s4);\n"                                                                                                  \
+    "		else if (shape == 5)\n"                                                                                                                \
+    "			val = PaintRain(v, s3.w);\n"                                                                                                          \
     "		else if (shape == 4)\n"                                                                                                                \
     "			val = PaintSpatter(v, p, nrm, s0, s3, s4);\n"                                                                                         \
     "		else\n"                                                                                                                                \
