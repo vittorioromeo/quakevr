@@ -12,7 +12,8 @@ HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 local n
 n=$(find "$DIR" -maxdepth 1 -name 'case_*.args' -size +0 | wc -l)
 [ "$n" -gt 0 ] || return 0
-AL="$KIT/agentlocks/$AGENT${QVR_LANE:+.lane$QVR_LANE}" # (a lane: its own lock, its copies qbase.lane<k>.<n>)
+AL="$KIT/agentlocks/${AGENT//\//_}${QVR_LANE:+.lane$QVR_LANE}" # (a lane: its own lock, its copies qbase.lane<k>.<n>; a nested
+# tree, x/scratch/y: one flat name, run.sh's; with its slashes the mkdir below failed for ever)
 mkdir -p "$KIT/agentlocks"
 source "$KIT/slots.sh" "$AGENT" "testbatch $(basename "$DIR") ($n cases)"
 # The lock with an owner record, as run.sh's (hangfix, 2026-12-07): a batch whose runner was killed (its job ends this

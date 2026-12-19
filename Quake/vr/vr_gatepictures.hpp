@@ -8,8 +8,8 @@
 //
 //   vr_gate_pictures               every installed campaign's, also those already there
 //   vr_gate_pictures missing       only those not there, or of a map that looks different now (Setup's way)
-//   vr_gate_pictures <campaign>    one (its folder: id1, hipnotic, rogue, dopa, mg1, mg3, ad, dwell, quoth)
-//   vr_gate_pictures cancel        stopped: the pictures made so far stay
+//   vr_gate_pictures <campaign>    one (its folder: id1, hipnotic, rogue, dopa, mg1, mg3, ad, dwell, quoth; arena:
+//   Arena Mode) vr_gate_pictures cancel        stopped: the pictures made so far stay
 //
 // Each picture made is shown by the gate at once. Refused in multiplayer; none under OpenGL ES (the shimmer stays).
 

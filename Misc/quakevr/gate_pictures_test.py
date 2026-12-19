@@ -6,6 +6,7 @@ console command vr_gate_pictures give the same files, byte for byte, whatever th
   2. flat-screen play on e1m2 with another field of view, graphics preset, third person, difficulty and mutators, saved
      in the config: vr_gate_pictures into another cache. The same files; the map, the place, the settings, the chosen
      campaign and every file of the game folder as they were;
+     (Arena Mode's, the hub's choice that is no campaign, is one of them: the last);
   3. missing (nothing to make), cancel, one campaign, a name that isn't one, and in the hub the gate shows it anew;
   4. refused in multiplayer, and under OpenGL ES (the shimmer);
   5. a campaign whose first map doesn't load: passed over, the others made.
@@ -23,6 +24,7 @@ import qvrtest
 
 SETTINGS = ("fov 130;vr_graphics_preset 0;wait5;chase_active 1;vr_spectator_third 1;skill 3;vr_runpick_enemyrandom 2;"
             "vr_run_enemyrandom 2;vr_run_pickups 2;vr_run_glasscannon 1;gamma 0.6;r_wateralpha 0.2;vr_activestartpaknameidx 1")
+ARENA = 100  # vr_activestartpaknameidx: Arena Mode (VR_HUB_ARENA)
 STATE = "fov;vr_shadow_dlights;chase_active;skill;vr_run_enemyrandom;vr_run_pickups;vr_run_glasscannon;vr_activestartpaknameidx;vr_campaign;vr_tips;getpos"
 
 
@@ -126,6 +128,7 @@ def main():
     n = len(re.findall(r"^picture \S+ made", lines, re.M))
     print(lines)
     check(n >= 2 and "failed=0" in lines and lines.rstrip().endswith("done"), "Setup's run: %d pictures made, none failed" % n)
+    check(re.search(r"^step pictures %d %d arena\r?\npicture arena made" % (n, n), lines, re.M) is not None, "Arena Mode's among them, the last")
     wanted = pictures(setup)
     check(len(wanted) >= n, "%d files" % len(wanted))
 
@@ -164,8 +167,26 @@ def main():
             g.send("vr_gate_pictures id1")
             m = g.wait_for(r"Hub pictures: (\d+) made, (\d+) kept, (\d+) not made, in ([\d.]+) s")
             check(m is not None and m.group(1) == "1", "one campaign: %s" % (m.group(0) if m else "no result"))
-            g.at = asked  # (its line comes before the summary's or after it)
+            done, g.at = g.at, asked  # (its line comes before the summary's or after it)
             check(g.wait_for(r"gate picture: id1/start.* shown", 20) is not None, "made anew from the hub: the gate shows it at once")
+            g.at = max(g.at, done)
+            check(pictures(command) == wanted, "still Setup's files")
+
+            # Arena Mode chosen in the hub: its picture by name, then all, the choice and the campaign left as they are.
+            g.send("vr_activestartpaknameidx %d" % ARENA)
+            check(g.wait_for(r"gate picture: id1/vrarena.* shown") is not None, "Arena Mode chosen: the hub shows the arena's, never entered")
+            chosen, asked = g.said("vr_activestartpaknameidx;vr_campaign"), g.at
+            g.send("vr_gate_pictures arena")
+            m = g.wait_for(r"Hub pictures: (\d+) made, (\d+) kept, (\d+) not made, in ([\d.]+) s")
+            check(m is not None and m.groups()[:3] == ("1", "0", "0") and "1 of 1: Arena Mode" in g.between,
+                  "Arena Mode alone: %s" % (m.group(0) if m else "no result"))
+            done, g.at = g.at, asked
+            check(g.wait_for(r"gate picture: id1/vrarena.* shown", 20) is not None, "the gate shows it at once")
+            g.at = max(g.at, done)
+            g.send("vr_gate_pictures missing")
+            m = g.wait_for(r"Hub pictures: (\d+) made, (\d+) kept, (\d+) not made")
+            check(m is not None and m.groups() == ("0", str(n), "0"), "missing, Arena Mode chosen: %s" % (m.group(0) if m else "no result"))
+            check(str(ARENA) in chosen and g.said("vr_activestartpaknameidx;vr_campaign") == chosen, "Arena Mode still the hub's choice")
             check(pictures(command) == wanted, "still Setup's files")
 
             g.send("disconnect;wait5;maxplayers 4;map e1m1;wait30;echo GP_MP")

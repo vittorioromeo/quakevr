@@ -806,6 +806,7 @@ var tests = new List<(string Name, Action Body)>
         True(gp[1] is null && gp[3] is null && gp[5]?.Level == LogLevel.Warning && gp[5]!.Log!.Contains("first visit"), "one failed: a warning, the others go on");
         True(gp[8]?.Fraction == 1 && gp[8]!.Log!.Contains("2 made, 1 made before and kept, 1 not made (5.5 s)"), "the pictures' result");
         True(GamePreparation.Apply(g, hulls[^1])?.Fraction is > 0.9 and < 0.95, "with the pictures the hulls end before the bar's end");
+        True(GamePreparation.Apply(g, "step pictures 4 4 arena")?.Status == "Preparing the hub's picture of Arena Mode (4 of 4)", "Arena Mode's picture: its title");
         var only = new PreparationResult { PicturesAsked = true, PicturesOnly = true };
         True(GamePreparation.Apply(only, "start x")?.Log?.Contains("just added") == true && GamePreparation.Apply(only, "step pictures 3 4 ad")?.Fraction == 0.5, "pictures alone: the whole bar");
         True(!Read(true, "result relight ended=1 maps=12 relit=9 skipped=2 failed=1 cancelled=0 own=11 | x", "done").RelightDone, "a map failed: not done");

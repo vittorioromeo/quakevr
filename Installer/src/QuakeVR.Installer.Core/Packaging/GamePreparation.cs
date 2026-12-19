@@ -136,6 +136,7 @@ public static class GamePreparation
         static string Campaign(string folder) => folder.ToLowerInvariant() switch
         {
             "id1" => "Quake",
+            "arena" => "Arena Mode", // (the hub's choice that is no campaign: its picture)
             Dwell.Folder => Dwell.Spec.Title,
             Quoth.Folder => Quoth.Spec.Title,
             var f => ExpansionDetector.Campaigns.FirstOrDefault(c => c.Folder == f)?.Title ?? folder,

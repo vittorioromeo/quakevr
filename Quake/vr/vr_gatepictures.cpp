@@ -62,15 +62,15 @@ void take(const char* line)
     int  i = 0, n = 0;
     if (sscanf(line, "step pictures %d %d %31s", &i, &n, folder) == 3)
     {
-        say(va("%d of %d: %s", i, n, VR_CampaignTitle(VR_CampaignIndexOf(folder))));
+        say(va("%d of %d: %s", i, n, gatepicture::choiceTitle(gatepicture::choiceNamed(folder))));
     }
     else if (sscanf(line, "picture %31s %31s", folder, how) == 2)
     {
-        const int campaign = VR_CampaignIndexOf(folder);
+        const int choice = gatepicture::choiceNamed(folder);
         if (!ZA_STRCMP(how, "made"))
         {
             job.made++;
-            gatepicture::refresh(campaign);
+            gatepicture::refresh(choice);
         }
         else if (!ZA_STRCMP(how, "kept"))
         {
@@ -80,7 +80,7 @@ void take(const char* line)
         {
             job.failed++;
             Con_Printf("Hub pictures: %s's could not be made (its first map didn't load, or has no start to take it from)\n",
-                       VR_CampaignTitle(campaign));
+                       gatepicture::choiceTitle(choice));
         }
     }
     else if (!ZA_STRCMP(line, "done"))
@@ -222,21 +222,18 @@ void command_f()
         return;
     }
     const bool missing = !q_strcasecmp(arg, "missing");
-    const int  one     = arg[0] && !missing ? VR_CampaignIndexOf(arg) : -1;
-    if (arg[0] && !missing && !VR_CampaignInstalled(one))
+    const int  one     = arg[0] && !missing ? gatepicture::choiceNamed(arg) : -1;
+    if (arg[0] && !missing && !gatepicture::choiceOffered(one))
     {
         Con_Printf("vr_gate_pictures [missing | cancel | <campaign>]: no campaign \"%s\" installed. Installed:", arg);
-        for (int c = 0; c < VR_CampaignCount(); c++)
+        for (int c = gatepicture::choiceAfter(-1); c >= 0; c = gatepicture::choiceAfter(c))
         {
-            if (VR_CampaignInstalled(c))
-            {
-                Con_Printf(" %s", VR_CampaignFolder(c));
-            }
+            Con_Printf(" %s", gatepicture::choiceName(c));
         }
         Con_Printf("\n");
         return;
     }
-    start(missing ? "missing" : "all", one >= 0 ? VR_CampaignFolder(one) : "");
+    start(missing ? "missing" : "all", one >= 0 ? gatepicture::choiceName(one) : "");
 }
 
 } // namespace
