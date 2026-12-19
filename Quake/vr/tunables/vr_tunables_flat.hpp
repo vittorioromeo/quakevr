@@ -176,7 +176,7 @@ inline constexpr Tunable vr_flat_press_yaw{"vr_flat_press_yaw", "10", tunableVal
 inline constexpr Tunable vr_flat_press_roll{"vr_flat_press_roll", "15", tunableValue("15")};
 inline constexpr Tunable vr_flat_press_open{"vr_flat_press_open", "1", tunableValue("1")};
 inline constexpr Tunable vr_flat_press_thumb{"vr_flat_press_thumb", "1", tunableValue("1")};
-inline constexpr Tunable vr_flat_press_thumb_out{"vr_flat_press_thumb_out", "15", tunableValue("15")};
+inline constexpr Tunable vr_flat_press_thumb_out{"vr_flat_press_thumb_out", "0", tunableValue("0")};
 inline constexpr Tunable vr_flat_press_off{"vr_flat_press_off", "1", tunableValue("1")};
 inline constexpr Tunable vr_flat_press_2h{"vr_flat_press_2h", "1", tunableValue("1")};
 inline constexpr Tunable vr_flat_press_hand_only{"vr_flat_press_hand_only", "1", tunableValue("1")};

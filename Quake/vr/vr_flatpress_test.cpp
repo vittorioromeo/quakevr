@@ -653,7 +653,7 @@ void pressFrame(const TestView& v)
                                   pt.sinkFrames));
                 pt.sinkMost   = -99.f;
                 pt.sinkFrames = 0;
-                // pressthumb (his flat note 2026-12-19: "the thumb seems to be curled in instead of being spread out").
+                // pressthumb (his flat note 2026-12-19: "the thumb seems to be curled in"; his pick: straight beside the palm).
                 pt.tally.check(pt.thumbOut >= 0.f && pt.thumbOut <= 0.5f && pt.thumbStep <= 1.5f,
                                testName,
                                va("case %d: the thumb open with the palm (curled %.2f of 5 as it presses), no "

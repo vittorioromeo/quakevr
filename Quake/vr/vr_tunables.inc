@@ -2399,7 +2399,7 @@ QVR_TUNABLE(vr_flat_press_yaw, "10") // degrees the palm turns out off facing th
 QVR_TUNABLE(vr_flat_press_roll, "15") // degrees the fingers lean out about the palm's normal (mirrored for the left hand)
 QVR_TUNABLE(vr_flat_press_open, "1") // how open the hand is, 0..1 (1: the fingers straight)
 QVR_TUNABLE(vr_flat_press_thumb, "1") // pressthumb: how open its thumb is with it, 0..1 (0: curled in, flat play's closed thumb)
-QVR_TUNABLE(vr_flat_press_thumb_out, "15") // ... degrees the thumb is spread out from the index finger, at its base, in the palm's plane
+QVR_TUNABLE(vr_flat_press_thumb_out, "0") // ... degrees more the thumb is spread out from the index finger, at its base, in the palm's plane (0: straight, his pick)
 QVR_TUNABLE(vr_flat_press_off, "1") // 1: the main hand busy, the off hand presses; 0: the main hand only
 QVR_TUNABLE(vr_flat_press_2h, "1") // 1: a weapon held in both hands, its grip's hand lets go of it and presses; 0 not
 QVR_TUNABLE(vr_flat_press_hand_only, "1") // 1: a button a hand reaches for is pressed by the hand alone (the body's touch waits); 0: the body's touch too
