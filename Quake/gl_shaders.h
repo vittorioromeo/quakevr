@@ -1385,6 +1385,7 @@ QVR_WORLD_FS_LIGHT_SHADOW // QVR: a light's shadow and spot cone
 "#else\n"
 "	result.rgb *= total_light;\n"
 "#endif\n"
+QVR_WORLD_FS_WET_SHEEN // QVR: wet ground's sheen (vr/vr_glsl_wet.h)
 "	result.rgb += specular_light * specular_map * decal_mod; // QVR: (under the decals)\n"
 "	result.rgb += fullbright;\n"
 QVR_WORLD_FS_GLOW_LIQUID // QVR: force grab's glow; the liquid's look
