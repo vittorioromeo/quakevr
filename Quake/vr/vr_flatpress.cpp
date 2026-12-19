@@ -732,7 +732,8 @@ float thumbShare(int h)
 
 glm::quat thumbSpread()
 {
-    return grasp::thumbTurn(0.f, za::clamp(vr_flat_press_thumb_out.value, -60.f, 60.f), 0.f);
+    // (The solver's swing is positive towards the little finger: out is the other way.)
+    return grasp::thumbTurn(0.f, -za::clamp(vr_flat_press_thumb_out.value, -60.f, 60.f), 0.f);
 }
 
 

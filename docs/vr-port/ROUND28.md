@@ -15477,3 +15477,20 @@ His words: "a real 3d portal-like "preview" of the target location instead of a 
   end, after the relight, loading each installed campaign's first map once (3 to 4 s each). A copy of the game started
   by the game itself (as the motion review's) would also serve those who never run Setup, but loads a second game beside
   the one in play: not worth it, the shimmer shows until their first visit.
+
+## pressthumb: the thumb spread at a wall button (branch agent/pressthumb, 2026-12-19)
+
+His words, flat-screen play: "the thumb seems to be curled in instead of being spread out, which would make more sense
+for an open palm pose that is about to press a big button". **The angle needs his OK: not final.**
+
+- **Why.** Flat play's thumb is always closed (`targetCurl`, vr_view.cpp: 1 outside a headset, whatever its touch). The
+  reach (`flatpress::openShare`) let go of the grip, the trigger and the thumb's touch: the four fingers opened, the
+  thumb didn't.
+- **Now** the reach opens the thumb by the same share (`flatpress::thumbShare`; tunable `vr_flat_press_thumb`, 1) and
+  turns its base away from the index finger in the palm's plane (`thumbSpread`; `vr_flat_press_thumb_out`, 15 degrees),
+  through the grasp's easing: no jump on the way out, at the press or back. Both hands, both hand shapes (the skins and
+  gloves are on the same joints); the other players see it (the drawn hand is sent). Other flat poses and VR: unchanged.
+- **Pictures:** kit `scratch/hub/pressthumb_right.png`, `_left.png` (before, 0, 15 and 30 degrees; the reach and the
+  press, from the eye and from beside the hand), `_feminine.png`.
+- **Test:** `vr_flatpress_test`: the drawn thumb as each of the three cases' hands presses (curled 0.5 of 5 at most) and
+  its largest change in a frame, from the reach to the way back.
