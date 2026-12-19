@@ -283,14 +283,14 @@ void draw(const weather::Weather& w)
     {
         return;
     }
-    QVR_GPU_PROFILE("rain");
-    [[maybe_unused]] const bool timed = markBegin();
-    GL_UseProgram(glprogs.rain);
     rainmap::Binding map;
     if (!rainmap::bind(map))
     {
         return;
     }
+    QVR_GPU_PROFILE("rain");
+    [[maybe_unused]] const bool timed = markBegin();
+    GL_UseProgram(glprogs.rain);
     const glm::vec2 slope = rainmap::slope();
     const glm::vec2 sway  = swayOf(w);
     const float     most  = za::clamp(za::floor(vr_rain_pixels.value * za::max(1.f, w.size) + 0.5f), 1.f, 16.f);
