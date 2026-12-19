@@ -10869,7 +10869,7 @@ QVR_TOGGLE(vr_debris_bricks, "Bricks", "Bricks at the foot of brick walls. Next 
 QVR_TOGGLE_BYNAME(
     vr_dynamite_world,
     "Dynamite in Campaigns",
-    "Adds occasional sticks and rare bundles near supplies and inside generated crates. Applies on the next map in solo and cooperative play.")
+    "Adds occasional sticks and rare bundles near supplies, and inside about one in eight crates and barrels. Applies on the next map in solo and cooperative play.")
 QVR_SLIDER(vr_dynamite_chance,
            "Dynamite Amount",
            0.f,
@@ -10877,7 +10877,7 @@ QVR_SLIDER(vr_dynamite_chance,
            0.25f,
            "%.2fx",
            ext(0.f, 10.f),
-           "How often there is dynamite inside the crates, and lying by crates, pickups and secrets, times the usual. 0: "
+           "How often there is dynamite inside the crates and barrels, and lying by crates, pickups and secrets, times the usual. 0: "
            "none. Over 1 a map can hold more of it too. With Dynamite in Campaigns on. Next map.")
 QVR_TOGGLE(vr_crates,
            "Crates",
