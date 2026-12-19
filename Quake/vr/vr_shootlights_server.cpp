@@ -248,9 +248,13 @@ void breakLamp(int i);
     progs::forEachEdict(1,
                         [&](edict_t* ed)
     {
-        if (static_cast<int>(ed->v.solid) == SOLID_NOT && ed->alpha != ENTALPHA_ZERO && subOf(ed) > 0 && !isButton(ed))
+        if (static_cast<int>(ed->v.solid) == SOLID_NOT && ed->alpha != ENTALPHA_ZERO && !isButton(ed))
         {
-            s.loose.pushBack(Server::Loose{subOf(ed), placeOf(ed->v.origin, ed->v.angles)});
+            const int sub = subOf(ed);
+            if (sub > 0)
+            {
+                s.loose.pushBack(Server::Loose{sub, placeOf(ed->v.origin, ed->v.angles)});
+            }
         }
     });
     return s.loose;

@@ -186,7 +186,8 @@ void settleArrival(const edict_t* ent, ClientState& cs, double now)
             }
         }
     }
-    else if (cs.heldTrigger >= 0 && !overlaps(ent, EDICT_NUM(cs.heldTrigger)))
+    else if (cs.heldTrigger >= 0 && (cs.heldTrigger >= qcvm->num_edicts || EDICT_NUM(cs.heldTrigger)->free ||
+                                     !overlaps(ent, EDICT_NUM(cs.heldTrigger))))
     {
         cs.heldTrigger = -1;
     }
