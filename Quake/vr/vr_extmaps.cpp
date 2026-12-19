@@ -66,7 +66,6 @@ struct Material
     char  specularmap[MAX_QPATH]{};
     float specularity{1.f};
     float hardness{1.f};
-    float wet{0.f}; // ours, not Quetoo's: 1 a floor under a film of water (QVR_WORLD_FS_WET)
 };
 
 // The texture Mod_LoadTextures prepared last (VR_ExtMapsPrepare), for VR_ExtMapsAttach after its upload.
@@ -270,10 +269,6 @@ void readMat(const char* base, Material& mat)
             else if (!ZA_STRCMP(key, "hardness"))
             {
                 mat.hardness = Q_atof(value);
-            }
-            else if (!ZA_STRCMP(key, "wet"))
-            {
-                mat.wet = Q_atof(value);
             }
         }
         line = next;
@@ -1172,10 +1167,6 @@ extern "C" void VR_ExtMapsAttach(texture_t* tx, qmodel_t* mod, int glows)
     tx->extmat[0] = 1.f;
     tx->extmat[1] = za::clamp(p.mat.specularity, 0.f, 4.f);
     tx->extmat[2] = p.mat.hardness > 0.f ? za::clamp(p.mat.hardness, 0.25f, 8.f) : 1.f;
-    if (p.mat.wet > 0.f)
-    {
-        tx->extmat[2] = -tx->extmat[2]; // (the shader's sign for a wet floor)
-    }
     tx->extmat[3] = 0.f;
 
     if (!glows && !tx->fullbright)
@@ -1290,9 +1281,10 @@ extern "C" void VR_AnimSurfaces(qmodel_t* mod)
 }
 
 // R_AddBModelCall: a texture's maps as drawn: the pack's normal map instead of the made one (vr_extmaps_normals), its
-// specular map (vr_extmaps_spec: `spec`, `extmat` y its brightness, z its hardness (negative: wet), CF_SPECMAP
-// returned), its glow hidden if off (vr_extmaps_luma). An animation's frame takes its lead frame's normal map (made or
-// the pack's), specular map and numbers (surface, vr_anim_surface); its glow stays its own.
+// specular map (vr_extmaps_spec: `spec`, `extmat` y its brightness, z its hardness, CF_SPECMAP returned), its glow
+// hidden if off (vr_extmaps_luma). An animation's frame
+// takes its lead frame's normal map (made or the pack's), specular map and numbers (surface, vr_anim_surface); its
+// glow stays its own.
 extern "C" unsigned VR_ExtMapsCall(const texture_t* t,
                                    gltexture_t**    normalmap,
                                    gltexture_t**    spec,
