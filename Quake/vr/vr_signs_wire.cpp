@@ -48,6 +48,14 @@ void writeScale(sizebuf_t* msg, int handle, const WorldText& wt)
     MSG_WriteFloat(msg, wt.scale);
 }
 
+void writeLook(sizebuf_t* msg, int handle, const WorldText& wt)
+{
+    beginMessage(msg, QVR_SVC_WORLDTEXT_LOOK, handle);
+    MSG_WriteByte(msg, static_cast<int>(wt.look) | (wt.dim ? 128 : 0));
+    MSG_WriteFloat(msg, wt.box.x);
+    MSG_WriteFloat(msg, wt.box.y);
+}
+
 void writeAll(sizebuf_t* msg, const za::Vector<WorldText>& texts, unsigned int protocolflags)
 {
     for (int handle = 0; handle < static_cast<int>(texts.size()); handle++)
@@ -59,6 +67,10 @@ void writeAll(sizebuf_t* msg, const za::Vector<WorldText>& texts, unsigned int p
         writeAngles(msg, handle, wt);
         writeHAlign(msg, handle, wt);
         writeScale(msg, handle, wt);
+        if (wt.look != worldtext::Look::Screen)
+        {
+            writeLook(msg, handle, wt);
+        }
     }
 }
 

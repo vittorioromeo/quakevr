@@ -84,6 +84,7 @@
 #include "vr_handrig.hpp"
 #include "vr_hands.hpp"
 #include "vr_held.hpp"
+#include "vr_hubmark.hpp"
 #include "vr_hitmodel.hpp"
 #include "vr_ledges.hpp"
 #include "vr_lines.hpp"
@@ -7702,6 +7703,7 @@ extern "C" void VR_SetupViewEntities()
     ambwebs::requestBlades();
     grass::grasshands::frame(ctx, s, entities().weapon);
     grass::cut::frame(ctx, sharedOnce);
+    hubmark::frame(ctx); // the ray of light on the hub's chosen pillar (vr_hubmark.cpp)
     if (!sharedOnce)
     {
         return;

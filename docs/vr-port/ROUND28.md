@@ -119,7 +119,6 @@ lifts and ladders he could see. Details: DEFORMATION.md, "geomodC".
   all. Cost: the openings made in 0.015 ms after a carve; ~0.1 us added per SV_FatPVS / R_ChooseVis.
 - Tests: geomod_test.sh 14 verdicts (new: vis 13 checks, placecrater, visclient; outside +2 bedrock texture checks).
 
-
 ## geomodX: explosions carve rough craters with rubble (2026-12-10, branch agent/geomodX)
 
 - Rockets, grenades and every other T_RadiusDamage blast carve a rough, seeded, convex crater in the map's walls,
@@ -133,6 +132,7 @@ lifts and ladders he could see. Details: DEFORMATION.md, "geomodC".
   `carveSphereAt(…, carveChunks)`), `vr_geomod` (`skyIn`, `NearScope`) and `vr_hull` (`worldSolidBounds`).
   Details: DEFORMATION.md "Path 3 stage C".
 - Test: `bash Misc/quakevr/geomodx_test.sh <tree>` (11/0).
+
 ## mpunreach: hosting on a PC with virtual adapters -- no room code, "Network is unreachable" (branch agent/mpunreach, 2026-12-10)
 
 His report: hosting printed `WINS_Write, sendto: Network is unreachable` (x3) and "the room service does not answer".
@@ -368,6 +368,7 @@ pose) ran for each of the frame's three poses.
   frames, medians):** standing 3.67 -> 3.00 ms, crouched 3.81 -> 2.99 ms.
 - **Test:** crouchfps_test.py also crouches at the wall with `vr_flat_wall_memo 2`, still then turning: 0 differ, and
   more searches taken than made.
+
 ## geomodvoid: digging never reaches the void: bedrock all around the map (branch agent/geomodvoid, 2026-12-10)
 
 His words: "If I dig in the same direction deep enough, at some point I will be able to get out of the map and into the
@@ -412,6 +413,7 @@ void. I would like bedrock to be there, if it's possible to do it reliably."
   chance a shotgun, nailgun...), so the tip "Take its rifle" could lie. The spawner now has `vr_spawn_arm 15` (the grunt's
   own rifle, as room 13's axe is 2): a fixed weapon, never rolled. `vr_spawn_arm` documented on `func_vr_spawner` in
   MAPPING.md; a placed `monster_vr_grunt` takes `weapon` as before. vrtutorial.bsp rebuilt (final preset).
+
 ## geomodcltrace: a client's own aiming traces go through the carved holes (branch agent/geomodcltrace, 2026-12-10)
 
 His words on "A remote client's own aiming traces (teleport, crosshair) still hit the uncarved map": "Why? Would it be
@@ -498,6 +500,7 @@ its texture (metal 0.5x, wood 1x, dirt 1.5x), all in a dedicated menu. All under
   (geomodx's first part and `big`, geomodsave_test): their craters were sized for 1x walls.
 - **Open:** the pattern table is code (easy to extend, no data file); e1m1's `uwall*` and `ecop*` read unknown (1x).
   With metal 0.5x an ogre grenade or vore ball on a metal wall carves nothing (10 units): raise its kind or metal.
+
 ## geomodquest: a crater's uploads off the Quest's frame; the cut and merges swapped in at once (branch agent/geomodquest, 2026-12-10)
 
 His go: "Yes, queue the Quest upload fix." Details: DEFORMATION.md, "Perf notes, pass 4".
@@ -745,6 +748,7 @@ was re-checked (the room-over-hold check passes in empty air).
   its new lip at 48 taken and mantled onto (pmove::findMantle); a ladder volume on block 5 -> no hold at the hole, held
   below; and hanging from the lip when it is carved -> the hands let go. Scene `geomodledge` (vrmantle, a rocket
   launcher, vr_geomod 1).
+
 ## mpjitter: a late datagram's sounds and effects still play (branch agent/mpjitter, 2026-12-10)
 
 Found by mpfast: on a jittery link a client dropped an unreliable datagram that came after a newer one (net_dgrm.c's
@@ -986,6 +990,7 @@ outwards, "smoothly but quickly transitioned onto the old one".
 
 Left: a rim's darkening is not shown by a test (e1m1's case found is a light through a hole). The `.lux` directions
 and the minimum light (`_minlight`) are not adjusted by the delta. On Quest it is to be timed.
+
 ## geomoddoors: unlocked doors blown off their hinges, or falling out once their frame is carved (branch agent/geomoddoors, 2026-12-10)
 
 His words: blow doors off their hinges for unlocked doors, and detect the frame round a door destroyed up to a point to
@@ -1088,6 +1093,7 @@ logcat now with `VrApi`, `FenceChecker`, `CompositorVR`, `VrPowerManagerService`
   over every frame since the blasts, not only those with carve work.
 - **Tests (PC):** geomodperf_test 24/0 (e1m1 triple median worst 0.60-0.88 ms), geomodx_test 26/0, geomodsave_test
   37/0, geomodphys_test 21/0.
+
 ## geomodprotect: walls round key doors, secret doors, lifts and trains strip but never open (branch agent/geomodprotect, 2026-12-10)
 
 His words: a destructible surface layer over "an indestructible unique-looking reinforced concrete or steel texture
@@ -1350,7 +1356,6 @@ His words: "all math to be consistent across platforms, within reason". Details 
   units over 4: the flaky walk noted under geomodphys above; 30/0 before the merge); xplat_hash_check PC vs PC, fixed
   vs real time, equal; the PC's world hash unchanged by the wall finder's new start.
 
-
 ## reloadcancel: a shot that cancels a flat procedural reload waits for the gun to come back (branch agent/reloadcancel, 2026-12-10)
 
 His flat-screen test: "Canceling a reload animation by firing can sometimes shoot in the wrong direction, because the
@@ -1388,6 +1393,7 @@ weapon doesn't actually fire until it's in the right position/orientation."
   2.0 (no shot is held in that run, so this code does nothing there; same before and after the merge).
 - **Open:** a new reload started (R) within the few frames after a forced shot plays its first key from the tilted pose
   (the keys' start is replayed from the key before); rare, not handled.
+
 ## geomodwater2: a flood is the pool's own liquid -- same look, no gaps, no foam at the blasted wall (branch agent/geomodwater2, 2026-12-10)
 
 His flat-screen test (scratch/his_water_1210.webp, a slime pool's edge blasted on a tiled floor): parts of the crater
@@ -1649,6 +1655,7 @@ Test health, no game change.
   unset in that game. Left in BACKLOG section 1 with the next step.
 - Tests: mp_geomod 10/10 in a row under `--load 6` (walk corrections 0-0.18 units, B's health unchanged in every
   walk), then after the merge 30/0 with mp_predict 31/0; geomodperf 24/0 (and 23/1, timing only).
+
 ## mpquestjoin: a Quest joins a PC host again (no reverse DNS lookup after the accept) (branch agent/mpquestjoin, 2026-12-10)
 
 - **Bug** (xplatmath's headset runs): `connect <pc ip>` from a Quest stalled 30 s, then "Server not responding"; a
@@ -1671,6 +1678,7 @@ Test health, no game change.
   the Quest's replica hash equals the host's (00fb56f5, 121 pieces), 10/10 records replayed, 0 mismatches (no
   fallback), 18 rubble. Script: `scratch/mpqj_quest.sh` (fs6base). Headset restored (APK md5-equal, data and cache
   back, saves md5-equal).
+
 ## geomoddoors2 (agent/geomoddoors2): doors break into pieces
 
 His flat test of geomoddoors: pieces too big, too light, passing through each other and through him and shots; a door
@@ -2020,6 +2028,7 @@ Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (marke
   the intact wall 104 aside stops at it: svmove, toolgun, teleport (a 32-unit box), cllines (world, worldOnly, line),
   clcarved (VR_ClientCarvedLine), chase (TraceLine), contents. It checks the old case is met too (an entity's box holds
   the hole's inside). 21/0 on both maps.
+
 ## teleportrender: own models near back-to-back teleporters (branch agent/teleportrender, 2026-12-11)
 
 - **Seen (his notes, start, flat):** 7 units from a skill gate facing it, or 16 from the hub's gate facing it, both guns
@@ -2044,6 +2053,7 @@ Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (marke
   gates (after ~6%, before 1-2%), nothing of them in the view's middle in the hub (before 1%). Before the fix 7 of 13
   checks fail.
 - **Not a bug:** the patterned patch on the hub's floor under the guns is the map's (there with the gates off).
+
 ## geomoddraw: a destroyed map's craters cost a frame and a hitch no more (branch agent/geomoddraw, 2026-12-11)
 
 - **What he sees**: his destroyed e1m1 quicksave (4106 pieces, 4079 of them in groups), flat, at his view, on
@@ -2120,7 +2130,6 @@ Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (marke
   bake step reaches ~11 ms in a few frames. Both need the cut on the pool, not done. One full soak run hung once on a
   busy machine (no verdict in 1200 s), which I could not reproduce in two runs after it.
 
-
 ## vrarms: measured shoulders past 0.25 m ignored (agent/vrarms, 2026-12-11)
 
 - **His report (PCVR, Full Body):** "I can only see my hands in VR, I cannot see my arms nor the wrist gadget."
@@ -2183,6 +2192,7 @@ Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (marke
   (`cells::listIn`, registry order, so the same results), and every brush only when the index is not this world's.
   - His save, flat, profile on single runs: hand walls 1.22 to 0.02 ms, frame CPU 7.3 to 4.5 ms (clean e1m1 1.7).
   - Left: avatar IK 0.57 ms (0.03 on the clean map's start).
+
 ## vrarms2: Body > Placement's shoulders row is the tweak; round 21's shoulder settings move once (agent/vrarms2, 2026-12-11)
 
 - **The row:** Body > Placement's "Shoulders Offset" used round 21's legacy `vr_body_shoulders_back`, an absolute
@@ -2273,6 +2283,7 @@ committed at frame start; the cost per carve measured.
   before and after `vr_message_test print` with the wrist in view, and before and after `vr_message_test center`
   looking ahead (hologram_only 0), with vr_window_view 0 and 2. It then turns Recording Mode on and checks for no
   hologram and for the reminder. Pixels are counted in each message's own region. 6/0.
+
 ## geomodcutpool: a carve's frame in a destroyed map (branch agent/geomodcutpool, 2026-12-11)
 
 | (fixed frames; his save: flat, 60 rockets; maps: 100) | before (0421c34e96) | after |
@@ -2332,6 +2343,7 @@ reproduced at 14a5063c6c or at its own tree (56399a3497, the same tree as its ti
   player put at 1012 880 -303 as before geomodsquares), geomodx 26/0, geomodsave 37/0, geomodprotect 4/0, mp_geomod
   30/0, geomodrender 26/0 (a first run 25/1: e2m1 floor's `r_lightmap 1` dark-square check x0.85, nothing near this
   change; passed on the rerun).
+
 ## questnight: the carved world on the Quest 3 -- the pieces' draw calls make it GPU-bound (branch agent/questnight, 2026-12-11)
 
 Release APK of origin/next 14a5063c6c (+ test aids), vr_geomod 1, headset worn-equivalent (prox_close), e1m1.
@@ -2575,6 +2587,7 @@ frames, GPU scopes on (`scratch/md_bench.sh`, `md_ab1.sh`; results `scratch/md_r
 - **Seen, not mine:** combat_48's biggest GPU item is `vr particles` 1.9 ms a frame (more than the world, 1.55, or the
   models, 1.47); gore_blast_crowd_32 the same (1.93).
 - The ES/Quest path: untouched (the opaque form there unchanged).
+
 ## carryspike: ad_sepulcher's 40 ms "carry" hitch was a crash: an AD box's touch looped until the server dropped (branch agent/carryspike, 2026-12-11)
 
 perfnight_pc2's repeatable 38.7 ms frame in the flat ad_sepulcher fly-through (`VR_Carry_Handtouch`, 40 ms in one call)
@@ -2768,6 +2781,7 @@ save GPU-bound at 31 fps; blob shadows 2.2 ms there. Release APKs, Quest 3 prox_
 - **Headset**: his APK back (md5 4c7d22cd), data and cache back (1186 files as before, cache 7b5c28b1), his three e1m1
   autosaves rewritten by the launches put back, two new ad_tears autosaves parked; md5s equal but the app's log
   rotation. Parked: `/data/local/tmp/questbugs_parked`. Lock released; automation_disable sent.
+
 ## geomodinsides: a crater shows the wall's inside by its material -- steel plates, timber, stone, brick, concrete (branch agent/geomodinsides, 2026-12-11)
 
 His request: the hole in a metal wall "looks weird because we're applying the same texture as the wall ... Could we do
@@ -2810,6 +2824,7 @@ something like that [a dedicated texture for the wall's insides], on a per-mater
   origin/next (world fa8b7bf3, b9fd3573); with 1 (0bcb0649, 7d1588fe) every brush's planes and alignment are the same
   (scratch/gmi_dumpcmp.py), only textures and the face order of 4 brushes (faces[0] the main texture's) differ;
   worldrelight_check 5/2 as on origin/next. Not run: the Quest half of xplat (no headset in this task), mp_geomod.
+
 ## notesilence (voice notes that were pure silence)
 
 - His 16 flat-screen notes of 2026-12-11 were all-zero WAVs (the default capture device, likely Virtual Desktop Audio, not
@@ -2821,6 +2836,7 @@ something like that [a dedicated texture for the wall's insides], on a per-mater
   (SDL_GetDefaultAudioInfo names the default).
 - Test hook: `vr_test_note_silent 1` (with the tone source), `vr_note_test silent`. vr_note_test 14/0 and silent 14/0 (flat;
   the script must end on the test call: a trailing `wait` holds the +voicenote behind it), vr_menu_note_test 19/0.
+
 ## drill: a huge two-handed step drill (branch agent/drillgun, 2026-12-11; NOT DONE: first playable pass)
 
 - **Model** (`Misc/quakevr/models_src/drill`: build_drill.py makes the .blend from nothing with a painted skin, then
@@ -2875,6 +2891,7 @@ something like that [a dedicated texture for the wall's insides], on a per-mater
   start leaves out a few more (308 of 315; the check allows down to 90%). marks 15/0, stream 7/0, style 4/0.
 - Before/after (flat, `-flatscreenmode`, same view, cover 0 then 1): `scratch/grassunder_shots.png` (left before, right
   after: hut floor twice, bridge end), `scratch/grassunder_bridge.png` (the bridge's planks, close).
+
 ## geomodlights: a blasted light fixture puts its lights out, the room relit darker in-process (branch agent/geomodlights, 2026-12-11)
 
 His question: can a destroyed light fixture make the room go dark without hurting performance; does relighting run in
@@ -2978,7 +2995,6 @@ Part 2 of geomodlights (above): before it ships.
   xplat PC vs PC equal.
 - **Left:** a light's lamp texture still glows (fullbright); torches (models) stay lit.
 
-
 ## cobwebres: cobwebs drawn at one pixel size whatever their size, none stretched (branch agent/cobwebres, 2026-12-11)
 
 His words (flat session 2026-12-11): "some cobwebs are a bit too stretched and they look ... pixelated ... slightly more
@@ -3018,6 +3034,7 @@ high res, like less pixelated... especially the stretched ones, like the horizon
   through a web: its ends 34..40 units off the web's plane, so the swing misses), vr_amb_flies_test 14/0,
   vr_savefx_test 11/0 before the merge; after merging origin/next 74d601f 10/1 ("a save without the lines (an older
   build's) loads fresh"), the same on origin/next 74d601f itself; tunables_test 15/0, menu path check 0 missing.
+
 ## hutpanels: vrstart's hut panels per mode; Moving and Turning, Body and Immersion, two graphics panels; Weapon Mode retired (branch agent/hutpanels, 2026-12-11)
 
 His words 2026-12-11 (vrstart notes 13:43-14:14): flat-only/VR-only rows, Moving folded into Turning, the south pair as
@@ -3053,6 +3070,7 @@ one "immersion" panel, the freed space for graphics, the weapon mode gone.
   maps/vrcalibration.map 0 missing, menu_paths.txt regenerated (current); the targeted batch 37/38 (agrunt 71: the known
   flaky one); mp_body, mp_avatarcal passed. Before/after of every panel, flat and VR: the kit's scratch
   hutpanels_contact_sheet.png.
+
 ## geomodprotect2: protection hugs its door (e1m1's green armour wall breaks); Destructible World Extreme (branch agent/geomodprotect2, 2026-12-11)
 
 His flat session: "why there is a reinforced concrete wall where the green armor is ... I think there is a secret door on
@@ -3636,6 +3654,7 @@ material and multipliers related to destruction."
   bend map's still-rubble refresh (0.04 ms); the opened PVS costs what the rooms behind it cost.
 - **Kit bug (not fixed here):** run.ps1's `AuthorGame` matches `quakevr-iw\Windows`, but his game now runs from
   `quakevr-iw\build\win-release`: timing runs no longer wait for his game and other runs are not low-impact beside it.
+
 ## insidesgrunge: the craters' wall insides darker, grungier, with deep relief of their own (branch agent/insidesgrunge, 2026-12-11)
 
 His words: the insides "are all too bright and clean, I would like them to be darker, grungier, with stronger reliefs
@@ -4051,6 +4070,7 @@ a sphere", and big; the tip should go into solid geometry while the drill runs.
   sphere hole).
 - **Merge fix:** origin/next's vr_body.cpp (swimpouch's test) used snprintf without <stdio.h>. In this tree's unity
   groups it did not build, so it now includes it.
+
 ## modellight: models follow the relit world (a lamp blasted out, a crater's light), faded with the walls (branch agent/modellight, 2026-12-11)
 
 His report: the relighting after a light fixture is destroyed works for the level geometry, but models still look lit
@@ -4095,7 +4115,6 @@ by the pre-destruction lightmap.
   faded. Probes are gathered through the compiled world: a crater opening a line of sight doesn't change which surfaces
   a probe sees (only their light). A whole-map relight (every lamp out) waits for the relight to finish before its
   probes are gathered.
-
 
 ## swingstudio: the readable swing's keys posed in the Rig Studio (branch agent/swingstudio, 2026-12-11)
 
@@ -4165,7 +4184,6 @@ goal (the test raises it 6 units and it rises 6), but the hand cannot follow pas
 - Sheets: `scratch/swingstudio_sheet.png` (flat).
 - POSE_PARITY.md: the section's widgets are listed as n/a (flat only). A VR Pose Studio page for them is open work.
 
-
 ## drillsound: the drill's sounds recorded, layered and following the bit (branch agent/drillsound, 2026-12-11)
 
 His words (2026-12-11): "Complete sound rework. The sounds are weak and do not convey the power of the drill. Find good
@@ -4215,6 +4233,7 @@ candidates online and download them."
   round the hole") and mp_drill's remote debris fail, the sound checks still pass: origin/next's e64833fd66 ("promote
   his values") set vr_drill_bore_radius 18, vr_drill_bore_move 2 and vr_drill_bore_interval "n" (not a number: 0, a
   carve every frame). Left for main: not this task's.
+
 ## drillfx: the drill grinds: sparks, dust, chips, smoke, shake, buzz and a hot bit (branch agent/drillfx, 2026-12-11)
 
 His words: the drill "needs a lot more oomph": sparks, particles, debris, smoke; no friction seen, the holes appear
@@ -4263,8 +4282,6 @@ out of nowhere; it should shake much more when cutting, a little camera shake fl
   `vr_drill_test fxcam [units]` puts the mock eyes off to the side of the bite (the contact sheet).
 - **Sheet:** `scratch/drillfx_sheet.sh vr|flat` + `drillfx_compose.py` (frames every 100 ms; rows fx off, metal,
   stone, wood; each row on e1m1 loaded afresh).
-
-
 
 ## carvefast: the carve pipeline reviewed stage by stage; a sphere's main-thread work halved (branch agent/carvefast, 2026-12-11)
 
@@ -4704,6 +4721,7 @@ and needs stronger reliefs".
   bright", not looked into here. His checkout's uncommitted geomod_textures.txt marks uwall1_2 as stone (and ecop1_1,
   ecop1_6 as metal): with that, e1m1's cave walls show the stone inside, not the concrete. The bedrock's rock is as
   it was (its rows are there to darken it). The mock's first-person arms are in the flat shots.
+
 ## meleeunarmed: a length multiplier per phase for unarmed enemy melee (branch agent/meleeunarmed, 2026-12-12)
 
 His words (flatscreen feedback, item 12): "Can you also add a speed multiplier for unarmed enemy melee attack phases?"
@@ -4780,6 +4798,7 @@ The chainsaw and the bayonet thrust keep their own times (`vr_agrunt_thrust_*_t`
 
 **Left.** The gun's butt and the id monsters' melee have no phases to multiply (they are 10 Hz model frames). Giving
 them phases would mean new animations.
+
 ## attachfall: a torch falls with its wall, a flame goes out with its pedestal (branch agent/attachfall, 2026-12-12)
 
 His flat-screen feedback of 2026-12-12, items 1 and 9: "drilling (or blasting) the wall behind a wall torch doesn't
@@ -4889,6 +4908,7 @@ ground makes the FPS drop massively ... from over 250 to below 100. Only seems t
   crosshair's point), flatads 12/1 (fov: his look kept), flatplay 29/2 (hands locked to the view; presses while a
   punch runs), flatslide's flatslidelean 30/3 (flatmantle's gear on the hips and elbows on the ledge), flatreload
   52/2 (the sums before and after a switch).
+
 ## drillflat: flat play's drill on the crosshair; its bit heats as it bores (branch agent/drillflat, 2026-12-12)
 
 His flat notes of 2026-12-12, items 4 and 5.
@@ -4999,6 +5019,7 @@ ground; `review/carvelight/his_report_1212.webp`). Also: crater insides whitish,
   minimum light): by design; a floor for it would be a look to choose. `craterBounce` (0.5) and the reach (256) are
   constants. The seed (the light shown until the bake lands) still weighs the six axes' surfaces a luxel; its test
   (within 50% a face, 25% in all) passes.
+
 ## crouchview: flat play, crouched and looking up, the torso over the whole view (branch agent/crouchview, 2026-12-12)
 
 His note (flatscreen feedback 2026-12-12, item 2): "Crouching and looking straight up sometimes results in the player's
@@ -5120,6 +5141,7 @@ detected and destroyed or turned into physical debris, within reason -- it needs
 - **Tests on the last commit**: carveislands 4/0 (unit, left, taken, sweep), geomodsmall 18/0, geomodrender 31/0,
   geomodsave 37/0, geomodbatch 5/0, geomodx 26/0, worldrelight 19/0, drill vr flat save 35/0, mp_geomod 30/0,
   mp_drill 12/0, relcheck passed.
+
 ## crouchfps s2: the wall search asks a line once, a crater's clip stops at a miss (branch agent/crouchfps, 2026-12-12)
 
 Stage 1 (above) cut the search's steps. This stage takes the two exact leads it left (2 and 3); lead 1 (three searches
@@ -5938,6 +5960,7 @@ circles", he wants it to look "like it's spinning and drilling like an actual sp
   10489 now. Timing is outstanding: his game was running.
 - Tests: geomodrender_test's "thin wall" (the container: every piece as the wall was, and the place of the rectangle as light
   as before the carve under r_lightmap 1; it was x0.66). Pictures: `review/darksquare/` (before the carve, the old build after it, now).
+
 ## carvebits: no crumb of a carve hangs in the air, and cut grass falls into the holes (branch agent/carvebits, 2026-12-12)
 
 His notes of 2026-12-12 (vrstart_15-51-26: "small floating bits of geometry ... still floating"; vrstart_16-17-01: the
@@ -6114,6 +6137,7 @@ weapon chop took no hold there only because armed hands never pushed. His compla
 mantles out. An empty hand whose grip is pressed 13 units over the bank and pulled down 4 units short of its lip takes
 no hold there in single player; mp_test's `predict --part waterclimb` (the same play, a remote client's moves) pulls
 him out 6/0. Not explained: open.
+
 ## vrbody: a headset's body stays on its head over a stair step's edge (branch agent/vrbody, 2026-12-12)
 
 His VR note start_2026-12-12_17-11-15: standing between two stair steps "my IK body will go down a lot and my head will
@@ -6421,6 +6445,7 @@ His note start_2026-12-12_17-07-34: posing the drill's grip hotspot and moving i
 - Removed the obsolete one-mesh audio experiment and multiplayer test startup comparison switches. Kept the clock-sensitive startup paths. Cross-platform comparison rejects mismatched IDs, missing hash fields, broken face records and duplicate brushes. The sweep waits for the last queued cut.
 - Navigation compares the common leading pairs once before checking the tails against both complete sets. The isolated clang-cl /O2 append benchmark used the extracted loops, GLM and vector storage, nine interleaved pairs per size. Median microseconds at 64 / 512 / 2048 / 4096 boxes went from 1.74 / 81.92 / 1244.9 / 4939.74 to 0.15 / 1.11 / 4.40 / 8.78. 10,000 randomized comparisons agreed. These are CPU loop times only.
 - Targeted checks include geomodnav 6/6, geomodbatch 6/6, geomodaudio 16/16, multiplayer geomod 30/30, mixed VR/flat co-op 12/12 on repeat, multiplayer drill 12/12, voice notes with tone and silence, and all four dump pairs matching the unmodified PC build. Water and cross-platform fixture failures reproduced on the pinned base. See [the review](REVIEW_NEXT_1212.md) for all remaining findings.
+
 ## grassvr, second round: other players' feet, the bodies test, the teleporter run, the wake's limit (branch agent/grassvr, 2026-12-12)
 
 - **Only the client's made-up parts are left out** (`vr_grass_bodies_test [map]`, Debug > Grass: Bodies Test; vrstart by
@@ -6469,6 +6494,7 @@ His note start_2026-12-12_17-07-34: posing the drill's grip hotspot and moving i
   rustle, the press's texels 1.12 s old) on three builds that differ only in the sweep's pacing. It is not the gate:
   the same spot without the gate mode and with `vr_portals 0` failed the same way in real time. Stepped (the suite's
   mode) it is 14/0 every run. Left open: what moves the mock's hand off its places in real time on that map.
+
 ## burnfx: burning grass, moss and cobwebs seen and heard (2026-12-12)
 
 Note vrstart_2026-12-12_17-02-43: no sound or smoke when a held torch burns grass; moss "doesn't seem to react" to one.
@@ -6633,6 +6659,7 @@ see (late or missing bends, the map recentring, time going back)?
   `vr_grass_bodies_test` 9/0, `vr_grass_burn_test` 20/0, tunables_test 15/0 stages, relcheck passed.
   `vr_grass_cut_test` 19/3, the three it failed on origin/next in grassvr's second round (not run again on the newest
   origin/next).
+
 ## vrbody s3: the holstered gear is drawn on the body, steady where a hand reaches (branch agent/vrbody, 2026-12-12)
 
 The coordinator's review of s2 (2227accb0e), from `review/vrbody/ramp30_next_s1_after.png`: the holstered shotgun hung
@@ -6734,7 +6761,6 @@ The claims of REVIEW_NEXT_1212.md checked on the code as it was (340a0acba4); ea
   - *The shutdown over 20 s:* not seen in 12 runs of co-op and the carved entities (6 free, 6 with 20 busy workers): every
     quit under 0.15 s. Each stage of a quit is now printed as it ends, not all at the end, and the harness names the last
     one when it has to kill a game. The timeout stays.
-
 
 ## revseat: two players' teleports, drills and a waiting shot kept apart (branch agent/revseat, 2026-12-12)
 
@@ -6895,6 +6921,7 @@ differs between the machines, as before (reported only). In `review/questr29/res
 checks of a picture's mean under their limit of 8 (6.1-7.4), and a count of draws on the arrays' path.
 
 Scripts and tables: `review/revquest/` (`rq_instr.patch` is the measuring code, never committed as code).
+
 ## vrmantle, second pass: out of a pool by the hands (single player and multiplayer), strokes at a wall, the fence across the way, review point 7 (branch agent/vrmantle, 2026-12-12)
 
 After the coordinator's list on 053c2d8d52. The first pass is the section "vrmantle" above.
@@ -7256,6 +7283,7 @@ vrarena.bsp: 2 textures of ours kept, 17 of id's
   map has: said once, a check drawn, it runs), vrdestruct_test.sh 29/0 (one new check: 17 filled, 0 missing), the
   compile's hole test 0 of a million rays.
 - **Pictures** (8 places each, one sheet): `review/yardmaps/s3_yard_before.png`, `s3_yard_after.png`.
+
 ## rigposes, part s0: Scan This Humanoid, the scan's humanoids gone, the scan and Go judging alike (branch agent/rigposes, 2026-12-12)
 
 His words: 'a "scan this humanoid" button which scans one humanoid type with all poses'; 'the extra spawned humanoids for
@@ -7595,6 +7623,7 @@ Follows "drillburn" (above); his words there: "it should make the same amount of
     "queued" there once that cuts nothing (as before the hold). The test's walls are ones with room behind them.
 - **Tests after the two fixes:** drill_test 55/0 (vr, flat, save, aim, arms, pvp, hold, through), mp_drill 12/0,
   geomod_test 12/2, seat_gesture 24/0 and 10/0, vrdestruct 28/0, relcheck passed.
+
 ## rigsplit: Sword, Axe and Hammer apart; the guard in the Ready key (branch agent/rigsplit, 2026-12-13)
 
 Part s1 of brief_rigposes.md (his words: "what you place is what you get"). Reference: RIGSTUDIO.md, "Sword, Axe,
@@ -7663,6 +7692,7 @@ Hammer".
   source check (the build); `vr_menu_path_check`: 0 missing; run_baseline --targeted: 161 pass; failing before the
   split too, on the saved old exe or in other trees' runs: agrunt 78 (dirparry), 84 (shove's length), 276
   (humscheme), agarmor 5.
+
 ## vrfeel s1: "baby steps" in VR were the legs fitted to a look down, not the sway's share (branch agent/vrfeel, 2026-12-13)
 
 His VR note start_2026-12-12_23-24-21: "the player barely raises their feet and their knees ... It looks like baby
@@ -8066,6 +8096,7 @@ Follows "drilldecal s1" (its OPEN point: `drill_test.sh through` not steady, e1m
   geomoddoors 23/0, geomodprotect 6/0, geomodledge 5/0, geomodvoid 9/0, geomodwater 14/0, geomodents 7/0, geomodtrace
   2/0, vrdestruct 29/0, carveislands 7/0; relcheck passed. Not run: the tunables and settings-page tests after the
   default's change (the slider's help text in vr_tunables_rows.inc still says the pit "fits inside the hole").
+
 ## doorloop: a door broken while it moves never leaves its motor sound playing (branch agent/doorloop, 2026-12-13)
 His note: "destroying the wooden door in the destruction showcase map while it is opening makes the whirring motor
 noise keep playing indefinitely". The door's movement sound (doors/hydro1.wav, CHAN_VOICE) is a looping sample; the
@@ -8118,6 +8149,7 @@ door coming off already sent svc_stopsound for it, reliably, and it still played
   player: 340 B/s, 170 of them new. A message that would not fit is refused whole by SV_WriteSound (as before).
 - **sawloops (vr_v1116_test 1), this branch against origin/next's engine files, run the same ways:** saw base_plain: 303 s, 5 PASS: TIMEOUT after 300 s| saw base_log: 25 s, 9 PASS: exit=quit-on (the log matched 'sawloops: \d+ passed')|sndloops shoved_then_killed_after: FAIL: 1 loops playing (0 .. 0) 108:thrown_weapon/1|sawloops: 9 passed, 1 failed| saw mine_log2: 27 s, 9 PASS: exit=quit-on (the log matched 'sawloops: \d+ passed')|sndloops shoved_then_killed_after: FAIL: 1 loops playing (0 .. 0) 120:thrown_weapon/1|sawloops: 9 passed, 1 failed|
   Neither is this change's: plain it stalls after gibbed_running on both; with vr_debug_sound_log 1 it ends 9 passed, 1 failed on both (shoved_then_killed_after: the thrown chainsaw still idling when the check comes). Left for the chainsaw's owner; sndloops_test.sh runs it only when asked (saw).
+
 ## vrfeel2 s2: a mantling hand and its weapon rest on the ledge's top, outside it (branch agent/vrfeel2, 2026-12-13)
 
 His notes vrmantle_2026-12-12_23-27-49 and _23-28-26 (and the screenshot): automatic mantling with guns in the hands
@@ -8254,6 +8286,7 @@ game or campaign switch frees the models without `Host_ClearMemory`).
   job), the skins' normal maps (texels copied), the limb models, the sound scene's builds (the mesh moved in), the
   disk cache's writes, the config save, motion takes, warm-up.
 The water's flood build was the only one with a pointer into the map and no join.
+
 ## torchrope t1: the lying torch's "dripping" was the burning grass's loop, its cracks rang like drops (branch agent/torchrope, 2026-12-13)
 
 His note vrstart_2026-12-12_23-05-26 (flat screen): a torch dropped on the ground "sounds more like water dripping",
@@ -8702,6 +8735,7 @@ with a banner outside encouraging people to destroy the lights".
   relcheck, and anything on the Quest.
 - **Pictures:** `review/skylight/lightsroom.png` (outside; lit; the strips out; all out). The roof holes' pictures
   were not made: the dome's change is under what a picture shows.
+
 ## seatfails: ao_seat_test 41/2 and seat_mixed_test 109/1 were both the tests' (branch agent/seatfails, 2026-12-13)
 
 Two splitscreen suites failed on origin/next 3eafa38ba7. Neither is a fault of the game; both tests are fixed.
@@ -8743,6 +8777,7 @@ Two splitscreen suites failed on origin/next 3eafa38ba7. Neither is a fault of t
 - **`vr_v1116_test 1`** (watercrash's chainsaw test) set god mode on the player and left it on. It now remembers the
   flag at its first case and puts it back at its end and at its time-out. Checked both ways (`god` after the verdict:
   "godmode ON" when it began off, "godmode OFF" when it began on); `sndloops_test.sh <tree> saw` 10/0.
+
 ## ropeanchor: the blasted rope anchors' test follows vrmantle's new walls (branch agent/ropeanchor, 2026-12-13)
 
 - **r1, the test was stale, the game is fine.** `geomodropes_test.sh`'s vr_rope_anchor_test gave 21/13 on next since
@@ -9019,6 +9054,7 @@ off-hand offsets had very weird values, now it works" (119020: Left Grip Place 2
   5. No pictures were made (nothing in review/rigposes/ from this branch).
   6. Suggested next: the Death Knight Diagonal row (compare the scan humanoid's and the subject's swing hand), and a
      hold verdict without the slack for the scan, so that far-off and let-go rows are the same on Go.
+
 ## doorgrab: a broken door's pieces are props -- taken, dragged, pushed, thrown; weight by size, material and a setting (branch agent/doorgrab, 2026-12-13)
 
 His words: "The player should be able to grab/push/pull destroyed door debris like any other physics prop (e.g.
@@ -9226,6 +9262,7 @@ lava once; the picture of a joined flood dropping to a lip opened later; relchec
     rebake would give (a few units, as the dome measured above).
   - Tunables (Debug, dev builds; release builds freeze them at these): `vr_skyhole_gain` 3 (0: off), `_cap` 0.5,
     `_reach` 384, `_bounce` 0.25, `_merge` 128, `_max` 4, `_default` 0. `vr_light_fixtures` lists the holes.
+
 ## meleesmooth s1: running enemies' hands and blades no longer shake (branch agent/meleesmooth, 2026-12-13)
 
 His note of 2026-12-13: "enemies wielding melee weapons running at the player had their hands/arms jitter quite a bit,
@@ -9519,6 +9556,7 @@ first-frame fix:
 - `agrunt   agrunt_231                   PASS       247    0    108 s  (lane 0)`
 Not run: melee_phase and melee_arc (no verdict from this task's runner), the parry suites on their own, the mp tests
 (mp_meleearcs, mp_held), relcheck, a real headset, the full agrunt suite (the targeted set only).
+
 ## rigsolve2: a Problems row stays when Go opens it; the rows grouped by cause (branch agent/rigsolve, 2026-12-13)
 
 brief_rigsolve2.md. Step 1 (clear s1 for shipping) and step 2 (rows that vanish or change on Go) done but for the rows
@@ -9693,6 +9731,7 @@ scratch/ (burncost_q_*.sh, .py; after questfinal's).
 - **Tests** (after the merge of origin/next 5950b077b0): vr_burnfx_test 23/0 (VR), 23/0 (flat; -glescompat 23/0 before
   the merge), vr_moss_test 40/0, vr_amb_webs_test 38/0, vr_grass_burn_test 25/0, vr_burnfx_seats_test 6/0,
   mp_mossfire 11/0, mp_grassfire 10/0. Not run: the full suites, relcheck, settings_page_test (one Debug row added).
+
 ## geoflood m2: a flooded crater and its pool lit as one surface, no dark line at the old rim (branch agent/geoflood, 2026-12-13)
 
 Second pass of "geoflood m2 (partly done)" above (brief_geoflood2.md). Measured first with a new check,
@@ -9853,7 +9892,6 @@ steps 4 and 5 not done except the scene.
   the cost ABBA; a metal and a stone door in the scene (e1m1's first door is metal: scenario geomoddoors); pictures
   (the VR mock's screenshot shows no hands; the flat run's rocket did not fire).
 
-
 ## skylight3: the hole's soft light made cheap; the same on a remote and after a load (branch agent/skylight, 2026-12-13)
 
 The light a roof holed to the sky throws into the room (skylight2 above: `vr_skyholes.cpp`) cost +28..33% of the
@@ -9982,6 +10020,7 @@ Tunables (Debug, dev builds): `vr_skyhole_step` 1.5, `vr_skyhole_least` 2, `vr_b
   person's 1.4 to 1.9 gear lag while the lean changes fastest is drawn or only read so by the test (it samples before
   the frame's pose; he looks up 30 degrees or more to mantle, his hips out of view); body_stairs, body_plank,
   flat_bodyview and the other seat suites not run.
+
 ## floodtime: what a crater's flood costs a blast, measured on the PC and the Quest 3; the wave mesh's swap made cheap (branch agent/floodtime, 2026-12-13)
 
 The brief: numbers for the floods' cost a carve (geoflood m1 and m2 claimed none), code changed only where a number
@@ -10235,6 +10274,7 @@ and those whose Box3D body is awake (up to 8 named: weight, speed, place, distan
     under a closing door or lift, the second seat, force grab and grapple, the sounds by material beyond `bitsound`,
     the second hand's miss, the natural reach's miss rate, the picture. A draft of the test for them
     (scratch/dg5_doorgrab_edges_test.sh) names phases that do not exist yet (letby, inmap, under, seat2).
+
 ## rigsolve3: the Problems list's own wrong causes fixed, biggest first; a row says its cause and its button (branch agent/rigsolve3, 2026-12-13)
 
 brief_rigsolve3.md. His goal: a Problems list of things he can solve. All counts on a copy of his keys
@@ -10408,7 +10448,6 @@ worker's). The checklist line for item 5 is taken out of `cl_lines_swings.txt`.
   of this branch.
 - Not run: parryinterrupt, mp_meleearcs, mp_held, mp_armed, mp melee/blade, relcheck, the full agrunt suite, the
   grunt's and knight's axe, a real headset, any timing.
-
 
 ## swings3: the straight swings' cost measured; a new swing starts from where the weapon was; his in-between keys; where the blade is drawn (branch agent/swings, 2026-12-13)
 
@@ -10679,7 +10718,6 @@ into), a remote client's swingdrawn, a real headset, the Quest.
   `nomonsters`, origin/next, or the run-to-run difference doorgrab4 describes was NOT found (one run, the budget
   spent): `nomonsters 1` is taken out of the script again, and the suite was NOT rerun without it on the merged
   build. doorloop, mp geomoddoors, crate_grip and relcheck were not run either.
-
 
 ## foeshove2: a held enemy that still stands shoves you off (branch agent/foeshove2, 2026-12-13)
 
@@ -11076,6 +11114,7 @@ tunables_test: 3 passed, 0 failed
 tunables_test: 15 passed, 0 failed (stages)
 relcheck: passed (55s: release-check 30s/712 compiles; release-check-tests 25s/712 compiles; QVR_RELEASE, one game file a compile)
 ```
+
 ## swings5: the wrist in a blow looked at; when a blow hurts against where the blade is drawn (branch agent/swings, 2026-12-13)
 
 Follows "swings4" (brief `brief_swings5.md`).
@@ -11307,6 +11346,7 @@ mesh) NOT begun: where it would go is at the end.
     is lit now was not read), so "the same look" has to be shown by pixels; the remake's cost when a piece leaves;
     a remote client (it sees only that a piece stopped moving). No test needed the 48: the suites' breaks leave 12
     light pieces at most; doorgrab5's measuring scripts (scratch/dg5_*.sh, not committed) must set it.
+
 ## foeshove6: a held enemy's shove shows; an armed grunt's elbow was pulled apart by its own gun (branch agent/foeshove2, 2026-12-13)
 
 brief_foeshove6.md: what foeshove3-5 left: a held grunt's wind-up and push "barely show", and its held elbow reads
@@ -11547,6 +11587,7 @@ an active class: the hand had the old standing hold.
   show less than the side ones; the first 0.2 s show little, as the grunt's tell (foeshove6); the pull barely moves
   it (the "pulled" picture is nearly the "held" one: that is its weight). Not seen in a headset.
 - **vr_ragdoll_list** prints a ragdoll's `drive:` (none, or the active mode): what the test reads.
+
 ## small1213c: the knight that walked off under notarget, and the blows "lost" between two players (branch agent/small1213c, 2026-12-13)
 
 Follows "small1213b" above. One commit each.
@@ -12283,7 +12324,6 @@ CMake now requires client, server or shared compilation for every registered uni
 
 Windows dev, both release-check builds, Android native, module policy, seat-state regressions, movement-field tests and all 107 boundary checks passed. The beta suite passed all 20 groups with 4 content-dependent scenario skips. See BACKLOG.md for the separate known failures and timing-sensitive tests. Physical headset validation remains outstanding.
 
-
 ## 15 December 2026 — architecture review and protocol 71
 
 - [Verified AR-01 through AR-20](ARCHITECTURE_REVIEW.md). Synchronized map readers, fixed seat join and reset ownership, separated view histories and blood effects, reduced reset stack use and strengthened header, storage and object dependency checks.
@@ -13015,6 +13055,7 @@ those pools be kept infinite); merged pools re-pour from both floors at once (a 
 can leave it); removed puddle cells vanish rather than drain (and a crater's filling shows only once the solve lands:
 dry 60 frames after the blast in the fluidbug2 pair); SV_PointContents ignores floods until a first carve
 (vr_geomod.cpp:2481: a Toolgun puddle on an uncarved map is not swimmable).
+
 ## aliascpu: the armour's joint leather made at once on the job pool (branch agent/aliascpu, 2026-12-17)
 
 His ask: cut the CPU cost of drawing alias models with no look change. Where the time goes (his profiler3 trace, flat
@@ -13296,6 +13337,7 @@ the index finger; the open palm should work too, and range and angle be a bit mo
 **Left**: the shelf kit is still hidden from most of the room's floor (the lip): raising it on the shelf, or the shelf
 lower, would make lesson 5 easier (vrtutorial_gen.py; not done here). A thin thing on a thin slab is still taken from
 under the slab by the 8-unit rule (old behaviour; the slab bottom is within 8 of a flat kit's middle).
+
 ## visorghost: the console and menus never drawn into the visor's panels (branch agent/visorghost, 2026-12-17)
 
 - **What he saw**: part of the console stuck inside a flat-screen visor panel's back plate for the rest of the game,
@@ -13689,6 +13731,7 @@ His twelve points after shootlights (above). What changed:
   from `aim`'s near list; the test extensions the brief asked for (melee, prop, 25/50/75/100, carve, tlight10, moving
   pillar), mp_shootlights' extension, louder wavs (make_glass_sounds.py) and the review/shootlights2 composite are not
   done (budget); the volume tunables only scale the existing wavs.
+
 ## carvedtrace: a sweep through the carved world meets each carved brush's pieces once, those on its line (branch agent/carvedtrace, 2026-12-18)
 
 Found by stealthnoise and particlecost: line tests got dearer as craters piled up (stealthnoise: 2 -> 10-13 us a line,
@@ -14152,6 +14195,7 @@ with them (10 fps, then Virtual Desktop stopped the session: archive/ROUND22.md)
   `vr_debug_clock` prints what was found. `vr_mock_pace 1`: the mock headset paces frames as xrWaitFrame does.
 - **The real window** (mock headset, window shown, without the keyboard focus, no driver cap): 218 presents for 218 frames
   at 72 Hz; Always Reduced 4 a second. NVIDIA's own limit was not turned on: it has only been acted out.
+
 ## modknown: many maps in one session no longer end in "mod_numknown == MAX_MOD_KNOWN" (branch agent/modknown, 2026-12-18)
 
 The lampverdicts worker met it: Arcane Dimensions maps loaded one after another ended the game.
@@ -14332,6 +14376,7 @@ units: 9 a jab). Its reach, and not vr_prop_impact_test 8's cause.
   `vr_debug_axestick 1` says how long after the stick the arm ran out.
 - **His to decide**: `vr_embed_followthrough_time` 1 s is short for a player who stabs, waits and then steps back; 1.25 s would
   have covered these. Not changed.
+
 ## flatparry: on the flat screen only the parry key parries (branch agent/flatparry, 2026-12-18)
 
 His words: "In flatscreen, only an intentional parry (default: right-click) should count as a parry. Nowadays even holding
@@ -14361,6 +14406,7 @@ the weapon might sometimes count as a parry because of its direction. Leave VR b
   vr_agrunt_test 35, 60, 96, 98, 212, 213 and 216 pass, 78 33/15 with every line the same, 238 7/1, vr_pd_test 1 13/0,
   2 6/2, 3 10/0 (78, 238 and vr_pd_test 2 fail on next: NEXT_FAILS); parryinterrupt 9/0 and parry_pose pass (not run on
   next's code).
+
 ## cratefeel: the campaign's dynamite, shot crates and a box's blast (branch agent/cratefeel, 2026-12-18)
 
 His flat-screen feedback, points 4 to 6. All three are in game code both ways of playing share.
@@ -15037,6 +15083,7 @@ Two failures of the 2026-12-18 full run. The game is unchanged; no check was loo
   ("shot push ... thrown_weapon"), it slid 50 units at up to 130 u/s into the bag, stopped there and turned it 3.6 degrees,
   and the nail then passing 14 units off the bag was counted. The same line had been seen and left open twice in
   ROUND23. The bag's step now first removes the dropped weapons within 400 units of you.
+
 ## ragtwo: two ragdoll tests out of date, the game as it was (branch agent/ragtwo, 2026-12-18)
 
 `ragdoll_grab` 18/1 ("grab rag enforcer: no grab") and `ragdoll_ragtest` 42/1 ("stumble ... NOT begun"). Both were the
@@ -15055,6 +15102,7 @@ tests' faults; no game code changed.
   takes the old stumble, or a dying stagger with a step or more taken the way he ran (within 45 degrees) and given way.
 - **Seen, not changed:** in 1 of those 3 stumbles both feet were off the floor for 0.44 s of 1.17 (the nail and shotgun
   deaths' tests allow 0.3 s; 0.10 and 0.04 s in the other two). The stumble's test doesn't check it.
+
 ## oldtests: the mapper-weapon tests take the gun as a player does; every checklist scene exists (branch agent/oldtests, 2026-12-18)
 
 - **mapgun_pickup and mapgun_transfer were out of date**, not the game: since dc5f81255b a floating weapon is never taken by
@@ -15102,6 +15150,7 @@ tests' faults; no game code changed.
     left grips of before 12-14 on today's gun the left would be 2.35 off. The pin is left as it was: his decision, from
     the pictures (kit `scratch/quothpose_now.png`).
 - `vr_agholds_report` with `vr_agrunt_ik_debug 1` also tells how far each hand's grip point is from its weapon's surface.
+
 ## fr_shots: shot_shape and agrunt 78, both tests out of date (branch agent/fr_shots, 2026-12-18)
 
 Both failures come from changes that were meant. No game code changed.
@@ -15193,6 +15242,7 @@ His two answers of 2026-12-18 on the questions page.
   in the weapon in every case: it must stay. Scene `flat_weapon_pickup`.
 - **"Yes, keep this hold": quothpose's pin is today's pose** (12.3 -13.9 -10.4, 6.5 -3.8 -7.3, 8.2 2.7 -10.7,
   2.1 -4.8 -6.5), the one of "fr_hands" above: his Natural Arms, his grip, his Rig Studio defaults. No code changed for it.
+
 ## lampverdicts3: his third review of the lamp textures (branch agent/lampverdicts3, 2026-12-18)
 
 - **The marks:** 28 more textures in `quakevr/data/geomod_textures.txt` (`Misc/quakevr/lamp_verdicts_rest2_1218.txt`, his
@@ -15254,6 +15304,7 @@ physics body, and took the hits meant for the leg next to it: they went to the w
 `Rig::undrawn` marks loose pieces no triangle draws: hits (`limbAt`, `boneAt`) pass them over, and a corpse has no body for them (a
 knocked-down one keeps it, its arms are set with it). The test hits the leg's own surface, since his hand can lie over the plate's
 spot; that spot must still read as a limb. The same task's change to the geomoddoors test's reach is not in: agent/fr_rest.
+
 ## relight2: the faster `light.exe` shipped, and no light grid (branch agent/relight2, 2026-12-18)
 
 His answer to "Ship the faster relighting?": "Both: the new light.exe and no grid". The trial: "lightgrid", above. Prepared
@@ -15496,6 +15547,105 @@ spread.
 - **Test:** `vr_flatpress_test`: the drawn thumb as each of the three cases' hands presses (curled 0.5 of 5 at most) and
   its largest change in a frame, from the reach to the way back.
 
+## hubhut: the hub's settings hut: four screens of one size in copper engines; three places lose their boards (branch agent/hubhut, 2026-12-19)
+
+His words: "it would be nice if there were tech panels behind them in such a way that fits the aesthetic and sort of
+combines the gothic and the tech somewhat convincingly. The floating labels on top of the interactive panels on both
+sides can be removed. It would also be nice all the interactive panels had the same width/height as the biggest one of
+them". And: "Let's remove the floating labels from the firing range, it is self-explanatory and they reduce immersion.
+Same for the lookout tower." Of three machines shown he picked: "I prefer C, engine: copper with bright blue glass
+tubes". The compiled map is not in the branch: the hub's map is compiled once for every worker's part of it.
+
+- **One size** (`height`, a new key of func_vr_worldui, entities.fgd; vr_worldui.cpp `viewOf`): a fit panel's face is
+  that tall whatever rows its page has in this mode. The part of the page shown grows to the face's shape, the rows in its
+  middle across and from its top; panels of one width and height in a map all show as much as the one that needs the most,
+  so their letters are one size too. Without the key (every other map, the Run Setup slab) nothing changes. The hut's are
+  104 x 81: the biggest before was Body and Immersion in a headset (104 x 80.9); the others were 47 to 74 tall.
+- **Placing** (vrstart_gen.py SETTINGS_PANELS): each in the middle of its bay between the roof's posts. From the hut's
+  middle that is 142 units, past vr_worldui_reach (128), so they have the map's `reach` 200, as the Run Setup slab.
+- **Machines** (`build_hut_machines`, `hut_engine`), func_detail behind each panel and before the railing, of id's
+  textures: a copper body between oak posts, two glass tubes of blue light up each side in iron collars, an iron brow of
+  skulls, a vent and pipes under the screen; planks and braces on their backs, seen from outside.
+- **The tubes shot out** (shootlights): they are tlight03, a lamp already, so a shot breaks one: dark, its quarter of the
+  machine's light gone; all four: that light out (a faint one: the deck before it 3% darker in the headset's picture).
+  The machine stays whole and its screen goes on working. By the rule of
+  which light owns which lamps the hut's four wall torches owned the two tubes nearest each, so a torch would have burned
+  on with its light gone: a torch's or a flame's own light (carvesupport's items) now belongs to no lamp, in every map.
+- **Boards gone:** the hut's two, the firing range's two, the lookout's two. The hut's SETTINGS board at its door stays.
+- **Cost** (the map's text, against the shipped one): 96 brushes more of 8623, 4 small static
+  lights (43 -> 47), 4 more of id's textures (64 x 64 or less), 6 text boards fewer. GPU time not measured.
+- **Test:** vr_worldui_map_test on vrstart (hutChecks) also checks that the four panels are one size, their letters too,
+  and that every page's rows are inside its face, in each mode.
+  `map vrstart;wait15;god;vr_shootlights_test s7_torch tlight03`: a tube shot (its light dimmed by its share), the light's
+  others (out), then the lamps by a torch: no torch's light touched (needs the hub's map compiled with the machines).
+  Not beside `s5_strength` (shootlights5_test.sh): it sets tlight02's Light Strength in the shared texture marks, and
+  `vr_shootlights_test start` reads them at its load ("loaded: its light still dimmed" failed both times beside it,
+  passed all four without).
+
+## hubbutton: the hub's buttons as carved stone with embers (branch agent/hubbutton, 2026-12-19)
+
+His words: "Replace the button textures with something that fits the aesthetic more, but still has the recognizable red
+glowing center with well-made bump/parallax reliefs". Of three styles drawn he picked B, the carved stone.
+
+- **The art** is ours, drawn by `Misc/trenchbroom/hub_buttons.py` (numpy, PIL) from one height field: a star in a ring cut
+  deep into a dark slab. Idle, the embers in the cuts glow red; pressed, they are pale gold and light the stone; off (a
+  button that can't be used), they are out, ash in the cuts. The other two styles (`iron`, `glass`) are in the script
+  only: no file of theirs ships.
+- **Files:** `quakevr_dev.wad` has `+0hubstone`, `+ahubstone` (pressed) and `hubstoneoff`, 64 x 64, the embers in Quake's
+  fullbright colours: what the map embeds. `quakevr/textures/` has what is drawn instead, 256 x 256: the picture, its
+  `_glow` (none for off) and its `_norm` (normals; the height in alpha, 2.5 units deep). The pressed frame has a `_norm`
+  of its own: its picture is too unlike the idle one's to share it (`VR_AnimSurfaces`).
+- **The off look** is no frame of the button's animation, so nothing shows it yet. Each button's back, never seen, has the
+  texture: so the map holds it, and its relief is loaded. To draw a button with it: `R_AddBModelPassCalls` (r_world.c),
+  where a brush entity's texture is `R_TextureAnimation (t, frame)`: for that entity, the texture named `hubstoneoff` of
+  `model->textures` instead. That is on each client, as the greyed label is (a headset's player still sees it lit).
+- **The shading and the lamps.** The first pictures' frames hardly changed as the lamp moved. Measured with a point light 16
+  units before the button: the normal map is right both ways (a light on the left brightens the right wall, one above the
+  bottom wall), and so are the parallax and the shadows. The left wall's darkness is the renderer's: the map's baked light
+  has a direction, and the bumps are shaded from it (`vr_normalmap_baked`): that wall reads 19 of 255 with it, 78 without.
+  Two other causes: the head lamp of those pictures shone past the button, and the picture had some light from above
+  painted in. The painted light is gone from the PNGs (the wad's small pictures keep it, as Quake's own textures have it).
+- **The sides** show the frame's flat outer 3 texels of 64 (`BUTTON_BAND`): wider, the parallax reached the frame's inner
+  bevel there and the sides looked torn.
+- **No lamps:** `hubstone` and `hubstoneoff` are `lightshoot 0` (geomod_textures.txt), as `basebtn` is.
+- **Other maps** keep id's button. No engine or game code changed.
+- **Cost:** no light and no face more; eight 256 x 256 textures, in the hub alone.
+- **Tests**, on the hub compiled with them (the fast preset): flatpress_strafe_test 11/0,
+  hub_start_test 7/0, hub_picture_test 17/0, `vr_shootlights_test s5_detect +0hubstone=0 +ahubstone=0 hubstoneoff=0` 9/0;
+  bsp_holes: none. Not tried: a headset, the Quest, GPU time, the final light preset.
+
+## hubmode: the hub's Arena Mode is a choice, a ray of light on the chosen pillar, VR Calibration off without a headset (branch agent/hubmode, 2026-12-19)
+
+He picked the ray of light over a flame (2026-12-19). The map is not in this branch: `vrstart_gen.py` changed, `vrstart` must be
+compiled (with the round's other hub work) for any of it to show.
+
+- **Arena Mode** is chosen like a campaign: its button sets `vr_activestartpaknameidx` to 100 (`VR_HUB_ARENA`,
+  vr_api_content.h) and opens no menu. The teleporter then starts the arena (`VR_CanChangeCampaignMap` for a co-op game
+  or `vr_runsetup_ask 0`, else `runSetupHubStart`). The arena, entered any way but a deathmatch, sets the choice too
+  (`VR_CheckSpawnCampaignMap`), so the hub shows it next time.
+- **The Next Run panel** has the arena's rows while it is chosen (`runSetupArenaRows`, the same as Arena Mode's Run Setup
+  screen) and a campaign's again after that; `vr_runsetup rows` prints them.
+- **The teleporter's picture**: the arena's own once you have been there, the shimmer before, never another map's.
+- **A co-op guest** has the host's choice for the pillar and the panel, as he joins and as the host changes it:
+  `STAT_QVR_HUBCHOICE` (`hubmark::chosen`).
+- **The chosen pillar** (vr_hubmark.cpp): a ray of light (a loot beam's pillar, warm, 230 units tall, and its light), no
+  SELECTED label any more. The map marks each lectern's top with an `info_null`: `_vr_choice`, and `_vr_mark` `ray`. 0.4 s
+  to grow, 0.25 s to die down; a map just loaded has it lit. `vr_hub_mark` prints which are lit.
+- **VR CALIBRATION**: a button's label that starts `{vronly}` is a headset's button. Without a headset (flat-screen play,
+  or the session over with the game "playing flat") it is greyed, a flat-screen hand does not reach for it, and the server
+  refuses the player's press (`flatpress::refuses`: his last move's hands not tracked, or flat play). It follows at once as
+  the session ends or comes back, no map loaded. `-flatscreenmode` itself is for a whole run. The label is asked for as
+  `worldtext::WorldText::greyed` (the text came with `{off}` first): the engraved labels should read that.
+- **A button that can't be used has its embers out** (hubbutton's `hubstoneoff`): the buttons under a greyed label, by
+  place (`VR_OffButtonTexture`, vr_hubmark.cpp; asked once per brush model in r_world.c's `R_AddBModelPassCalls`, and
+  only while some label is greyed). So it is each client's own for VR CALIBRATION, at once as the mode changes. A
+  campaign not installed ("(unavailable)") now has its label greyed by the server, so its button is dark for all.
+  `vr_hub_mark` lists them.
+- The tutorial's button reads PLAY TUTORIAL.
+- **Tests:** `python Misc/quakevr/hub_mode_test.py <agent>` (a headset game and a flat one at once), `mp_test.py hubmode`
+  (the guest), both needing the new map; `hub_picture_test.py` has Arena Mode's picture.
+- **Cost:** 84 vertices at most and one light; no faces, baked lights or textures. GPU time not measured.
+
 ## masktool: Paint Lamps zoomed, previewed, undone; the window stays put (branch agent/masktool, 2026-12-19)
 
 His words: "zoom in/out when editing the destroyable light mask", "a preview of where the mouse is going to paint/erase",
@@ -15525,6 +15675,129 @@ Lamps"; `vr_texstudio paint <texture>` opens it.
   previewed), each held and pulled away, the file back byte for byte after each undo, the wheel, the middle button,
   another change on top, the title bar.
 - **Pictures**: `vr_texstudio over <x> <y> [pixels a texel] [paint|erase|fill] [brush]` keeps the mouse on a texel.
+
+## hubmood: the hub's light, ground and lake (branch agent/hubmood, 2026-12-19)
+
+His aim: the same Quake look, more mood and coherence. He chose "moon" of the first version's two moods
+(the other, "ember", is gone), with the changes under "Second pass". Code: `vrstart_gen.py` (`MOON_LIGHT`, `build_paving`,
+`build_lights`, `WORLD_KEYS`), `make_hubground_textures.py` (new), `make_vs2_sky.py --hub`, `readMoon` (vr_water.cpp).
+
+- **Light.** The braziers flooded the terrace orange for two reasons: they reached 330 units (it is 560 wide), and the
+  game raises the baked light to the power 2.5, each colour by itself, so their orange came out red. Now: shorter
+  reach, paler colours in the map (`FIRE`), the moon doing half the work.
+- **The moon** stands over the lake, left of the arch as the terrace sees it: `MOON_LIGHT` in the generator and
+  `HUB_MOON_MANGLE` in the sky's script must agree. The hub has its own sky box, `vs2hub`; `vs2night` is still the
+  trailer maps'.
+- **The pedestals** now have the moon behind them and no flood of orange: four small lanterns on the ground before them
+  keep their fronts readable. A low violet light before the arch's steps.
+- **Ground.** Three pavings drawn as one stone: worn flags, a border of setts round the rim, and a way of dressed slabs
+  from the stairs to the arch with a branch to the bridge. Darker earth with sunk stones on the paths.
+- **Wet** (gone: see "The user's notes"). The world's shader already had a sheen of the baked light from its real direction (the
+  .lux), scaled by a shine map a texture can bring (`vr_extmaps`). The ground's maps say where water stands, so the
+  joints and hollows glint towards the fire or the moon that lights them. What it can't do: mirror the flames or the
+  arch; a glint is a highlight, not a reflection. `vr_specular 0` or `vr_extmaps 0` leave plain dark stone.
+- **The lake.** A dark texture of ours. Its glints came from a fixed light nearly overhead; the worldspawn's `_qvr_moon`
+  `"<yaw> <height>"` turns them to the moon (the direction goes in the foam colours' three spare numbers). Maps
+  without the key are as before. How high and fast the waves are is the player's setting, for every map: unchanged.
+- **Cost:** 12 more lights (84 to 96, baked: nothing in play), 125 more world faces of 68,689, 110 k more texels in the
+  map, and the ground's normal and shine maps (under 1.5 MB of video memory with mipmaps). In the shaders: one more
+  texture read on the terrace's and paths' pixels, none elsewhere. Both eyes' GPU time
+  on the terrace (PC, mock headset's eyes at 2048 x 2048, ThinLTO, old hub and new in turn three times, medians; the new
+  map had hubtext's boards too): 2.09 to 2.39 ms from his spot (new runs 2.13 to 2.47, so noisy), 2.01 to 2.04 from
+  across, 1.90 to 1.96 looking at the ground. Not measured on the Quest.
+- **Second pass** (his notes on the first version's pictures).
+  - *The floor* was pale because of its sheen, not its stone: every texel had some, and near a fire it added up to
+    white. Now only texels where water stands have any, the stone is about half as bright, and the flags are 14 units
+    across instead of 21 (the way three slabs wide instead of one and a half).
+  - *The cliffs* across the lake were black because the moon stands behind them, and the fog took what was left. A
+    second, fainter moonlight comes low from the opposite side (`_sun2`), and the fog's density went from 0.038 to 0.015.
+  - *The names* (agent/hubtext: dark letters cut into wood) need light from in front: a lamp beside a board only grazes
+    it, and its relief then hides the letters. Faint lights stand before the pedestals, the arrival's board, the
+    Continue lectern and the stand. The four ground lanterns stay: they are where that light seems to come from.
+  - *The violet* is stronger and bluer; *the moon's path*: the glints' broad lobe up, the tight one (the specks) down,
+    with a moon only.
+- **The user's notes** on the joined hub (2026-12-19; flat screen).
+  - *The paving* clashed with the stone beside it: low contrast, little detail. Measured against the pillars' wswamp2_1,
+    its relief had a quarter of the slope (0.21 to 0.88 on average), on a map four times coarser, and half the grain.
+    Now: near-black joints, pits and cracks, the cut face's knobs, broken edges, and relief at twice the picture's size
+    with slopes of 0.6 to 0.7. Shapes, stone size and layout are the same. The relief has no grain of a texel's size:
+    parallax turned that into fur; the grain is in the colour.
+  - *It is dry.* The shine of wet joints is out of the texture (its gloss map is as dull as the neighbours'): wetness
+    becomes an effect of the game on any texture (the rain's work). A wetter floor was tried first and dropped.
+  - *The far cliffs* looked flat and fullbright: the haze is thicker (`fog` 0.015 to 0.022) and the second moonlight on
+    them half as strong (`_sun2` 120 to 60). The fog goes by the square of the distance, so the island hardly changes
+    and the cliffs fade one behind the other. No low mist over the lake: the fog knows only distance, and a
+    height in it would touch every shader that draws fog, for every map.
+  - *Cost and checks*: both eyes' GPU time (as under "Cost", the joined hub and this one in turn three times, medians):
+    2.14 to 2.17 ms from the user's spot, 2.07 to 2.09 from across, 1.93 and 1.93 looking at the ground. In a slow head
+    turn (mock headset, 12 frames 0.3 degrees apart, each laid over the next) the deeper relief shimmers about as much
+    as the old floor: the mean difference 2.84 to 2.56 of 255 from his spot, 2.55 to 2.93 from across.
+- The terrace's lanterns and paving are the generator's; the compiled map is **not** committed (the coordinator builds
+  it from every hub worker's parts). Before that build: `python Misc/quakevr/make_hubground_textures.py`.
+
+## hubtext: the hub's words carved into its boards and plates (branch agent/hubtext, 2026-12-19)
+
+His words: "a "carved wood" style for the letters without background/borders that could be applied directly on top of the
+wood geometry, even better if we had a generated matching relief/bump map". Then, of the first version: "I like the burnt
+wood, but in both the pillars and billboards I'd prefer a different font, this one looks too high-poly/detailed. Can you
+try with the original quake text font [...] a few variants with a subtle dark-wood colored stroke/outline". Of four he picked
+D: "I think D looks the best, especially when the wood texture underneath is a lighter color." Code:
+`Quake/vr/vr_carvedtext.cpp`, `vr_carvedtext_glsl.h`; the map: vrstart_gen.py; the boards: make_assets.py.
+
+- **How.** A world text with a look (`worldtext::Look::Wood`) is no screen: each letter is a square on the surface, and the shader multiplies
+  what is drawn there. The wood's own texture, light, shadows and fog show through. A groove's depth
+  comes from the letters' distance field, the eye's ray is walked down it (8 steps), and its walls are lit from where the
+  map's 5 strongest lights in sight are, and the moving ones (shots, explosions, the flashlight in its cone). Nothing
+  is drawn ahead: a changed text is carved the same frame. Small on the screen, the relief fades to its colour alone.
+- **The letters** are Quake's console font as the player's own game has it (conchars, `char_texture_data`; a mod's when it
+  brings one; the engine doesn't start without it). `makeFont` makes a 1152 x 432 distance picture from it when first drawn
+  (2 MB and its mipmaps in video memory, nothing on disk, nothing of id's in the repo), again when the font is loaded
+  again. Distances go along the nearer axis, so the pixels' steps keep their square corners. The font's own drop shadow is
+  left out. Letters are set by their own widths, a pixel and a half apart (the font's 8-pixel cells leave holes beside an
+  I and would make every line a fifth smaller).
+- **The look:** the letters charred nearly black, a thin dark-wood band round them. The band is a stain (the wood times a
+  colour), not ink. Two letters' bands meet without doubling: each letter's square looks at its neighbours' distances too.
+- **The boards** under the words are a texture of ours, `wood_sign` (make_assets.py `tex_board`, 64 x 64 in quakevr_dev.wad):
+  weathered boards, paler and greyer than id's wood1_1 and with a calmer grain, on every sign and name plate
+  (`sign_wood()`: planks 24 units wide, no joint through a plate's words). Frames and posts stay id's dark wood. A first,
+  lighter one went nearly white beside the fire.
+- **Darker beside the fire** (his words: "Darken those two"): QUAKE's and SCOURGE OF ARMAGON's plates are `wood_signdark`
+  (0.41 of wood_sign's colour; `FIRE_PLATES` in vrstart_gen.py, `button(board=)`). The letters are the wood times a colour, so
+  a brightly lit board turns them brown. Judged in hubmood's moonlight (1760711442): letters' brightness of 255, near: QUAKE
+  47 -> 14, SCOURGE 31 -> 9, ARCANE DIMENSIONS (away from the fire) 10. From the row: ARENA MODE 68 and QUOTH 30, beside the
+  other brazier, not changed. Without the live firelight (`vr_torch_lights 0`) QUAKE's dark plate is hard to read.
+- **Not a bug of the hub: a picture without the firelight** (one VR picture in this work, QUAKE's fire as if out). It was an
+  old frame. In scripted runs (`vr_mock_fast`) the window is presented ten times a second of real time (`VR_SkipSwap`), and
+  `screenshot` reads the back buffer: on the frame after a present that is the buffer of the present before. Measured: 5 of
+  144 pictures here, 7 of 144 on next (2e379f6aaf); with a picture every frame, one in about 11 showed a frame 10 to 17
+  earlier. Fixed by shotframe (below).
+- **A map asks for it** with `worldtext_look` and `worldtext_box` ("across down 0": the letters shrink until they fit; the
+  largest capital is 8 units times `worldtext_scale`) on a func_worldtext_banner (its origin on the surface) or a
+  func_button (`worldtext_at`: the label's middle on its plate). In vrstart_gen.py: `sign()`, `button(plate=...)`.
+- **Greyed out:** game code calls `VR_Button_LabelGrey (button, true)` (or `worldtext_hsetlook`'s third argument) at any time:
+  worn shallow, near the surface's own colour. So is one whose text starts `{off}` or, on a flat screen, `{vronly}`
+  (hubmode's `WorldText::greyed`): a campaign that isn't installed, VR CALIBRATION without a headset. Their buttons' embers
+  are out too.
+- **The hub:** the arrival's board, the stand (its board made taller for words that floated over it), a new board over the
+  gate on iron bars with two lanterns, a hung board in the hut's way in, burnt wood plates over the campaigns' buttons, the
+  stand's and Continue's, and a board on Continue's lectern: the text `{continue}` is the save Continue would load, as it is now
+  (map, campaign, age), in place of the green screen. Gold letters in the wood and iron plates were tried and went.
+- **Network version 76** (QVR_SVC_WORLDTEXT_LOOK).
+- **Read from:** the board's capitals are 5 to 8 units tall (they were 2 to 3), so it reads from about twice as far. The
+  pillars' names are larger than before too, but have no lit screen: they are lost first in the dark.
+- **Fit:** the console font is wide, so the long lines were broken anew (the board: seven lines of about 25 letters, its
+  "In the water: stroke with your arms." left out; DIMENSION / OF THE / MACHINE on three). The pillars' letters are 2.1 to 4
+  units tall, DISSOLUTION OF ETERNITY 2.1.
+- **Cost:** a quad a letter, drawn per eye as the decals; no render target (a screen had one each). Not timed yet (his game was
+  running). The map has one new light and two lanterns, at the gate's sign.
+- **build_boundary_test's "Missing compilation units"** comes from an old compile_commands.json: `compile_db.py` writes it
+  again (the message says so now).
+- **Continue's board follows the save:** a newer save put into the folder while standing there is carved as soon as the game
+  looks for saves again (the main menu opening, `vr_continue_info`, the hub's load); its age goes on by itself.
+- **Joined here** (2026-12-19): agent/hubbutton, hubmode and hubhut, so that one branch builds the round's map. hubmood is not in.
+- **Tests** (the joined map, fast preset): hub_start_test 7/0, hub_picture_test 25/0, hub_mode_test 37/0, mp_hubmode 13/0,
+  vr_worldui_map_test nobuttons on vrstart VR 38/0, flat 44/0, flatpress_test 34/0, flatpress_range_test 21/0,
+  flatpress_strafe_test 11/0, vr_multiview_check on e1m1 112/0.
 
 ## shotframe: a test's screenshot is the frame just drawn (branch agent/shotframe, 2026-12-19)
 
@@ -15590,6 +15863,166 @@ for each campaign with results equivalent to the setup's". This closes hubportal
 - **Tests**: `gate_pictures_test.py` (Setup's run against the command's, byte for byte, with other settings in play; the
   player's state and the game folder unchanged; missing, cancel, one campaign, multiplayer, ES, a map that fails),
   `hub_picture_test.py` (25: one made in advance is shown at once, and kept by a visit), the installer's self-test.
+
+## hubselect: the hub's buttons as coarse as their pillars, the chosen one stays pressed in, its beam up to the sky (branch agent/hubselect, 2026-12-19)
+
+His notes 15-56-49, 15-57-23 and 15-59-34 after playing the joined hub ("too high poly, high detail", "a little bit too
+perfect", "like it goes up to the sky", "two tells, the big glowing beam, and the pressed button").
+
+- **The art** (`Misc/trenchbroom/hub_buttons.py`, remade): 32 x 32 texels on the 18 units' face, 1.8 a unit where the
+  pillar's stone has 2 (it was 14); seven flat stone tones as dark, brown and far apart as that stone's (numbers alone,
+  measured on id's stone and on the QRP pack's, which he plays with; no pixel of either); a four-pointed star cut by hand,
+  of whole texels, about 19 of the 32 across (he chose it over a smaller star in a ring, 2026-12-19). The same star in all
+  states: red, yellow (pressed, chosen), its embers out (`hubstoneoff`: black, the stone round it worn light).
+- **As sharp as the pillar**: the game draws a picture from a file smooth (`TexMgr_FilterMode`, `vr_texture_smooth` 1) and
+  Quake's own textures not, so at a pixel a texel the button's texels blurred into one another beside the pillar's, and the
+  retro look's half-texel blocks showed the blur. The PNGs have 4 x 4 pixels a texel now (128 x 128; the art, the wad and the
+  map's texture stay 32 x 32). The relief has 7 texels a unit (it had 1.8; the pillar's map has 8), with chips finer than a
+  texel, about as steep.
+- **The chosen button** (`buttons.cpp` `VR_Buttons_ChoiceFrame`, each server frame, the hub alone): a button whose command
+  starts `vr_activestartpaknameidx N` is held in its pressed state while N is the choice: already in at the map's start,
+  moved in and out without its press sound when the choice changes some other way (the menu, a loaded game). In that state
+  it is no button to press (`VR_Button_Pressable`): no hand reaches for it, no haptic, no prompt, no command. It is the
+  server's entity, so every player sees the same; the choice is the host's. 1.5 units of it stay out of the panel
+  (`BUTTON_LIP`). A campaign whose data is missing is never held in.
+- **The beam** (`vr_hubmark.cpp` `appendRay`, no longer a loot beam's pillar): one strip facing the eye from the pillar's
+  top to the world's top (the sky's brushes), faded out just under it; soft by its vertices' colours alone, a bell across
+  with no edge, so each pixel is drawn once; never narrower than 1.1 % of its distance (the tower is 2500 units away). The
+  glow at its foot: a disc, a bell from its middle, nothing under the pillar's top. Half as bright beside it as 700 units off.
+  GPU time an eye (1024 x 1024, the mock headset, alone on the machine, one run): 0.001 ms from his spot, 0.010 beside the pillar, 0.002 to 0.003
+  standing in it.
+- **The flat hand past a row's end** (`vr_flat_press_depth` 0.35 -> 0.6): with one button fewer in the row
+  flatpress_strafe_test started half a unit further along and met an old weak spot: a button just lost past the row's end
+  had the hand aimed 10.7 units ahead of the eye, and the grace kept it there (12.5 at least, 14 wanted). The hand turns
+  towards the button sooner: 16.4.
+- **Look**: `vr_hub_mark` prints each `button in at x y z` too, on any player's machine.
+- **Tests**: hub_mode_test 46/0 (the buttons: in at the start, by hand, by the cvar, after a load, nothing pressed again, VR and flat;
+  its first wait no longer counts the time in line for the machine), mp_hubmode 17/0 (a guest sees the same button in),
+  hub_start_test 7/0, hub_picture_test 33/0, flatpress_strafe_test 11/0, flatpress_test 34/0, flatpress_range_test 21/0,
+  flathand_test 33/0, flathands 85/0, MG3's 32 buttons pressed, the Quest build compiles. The map (fast preset): 0 holes.
+- **The map must be compiled anew** (`vrstart_gen.py --compile`): the committed one still has the 64-texel buttons and
+  their old lip.
+
+## hubsigns: the hub's letters cut deeper, simpler words, two more dark plates (branch agent/hubsigns, 2026-12-19)
+
+His notes of the joined hub (15-55-05, 15-56-19): "Maybe if it could be a little bit carved in deeper, that would be cool";
+"remove any sort of reference which is specific to either VR or flat screen"; the "new to VR" title "only applies in VR".
+
+- **Deeper.** The floor is 8 texels down (3.6 before; a capital is 36 tall), the walls steeper. At the brink the upper left
+  edge is in shadow and the lower right one lit, where the char is worn to the wood, 2 texels wide: a third of one of the
+  font's pixels, in whole steps. The edges stay put as the head moves and the floor slides behind them. The floor is a
+  little less black (0.15 of the wood, 0.1 before), or the shadow on it wouldn't show. Small on the screen the edges go
+  first (a texel a pixel and up), then the relief: far letters are whole and black as before. Code: `Edge` in vr_carvedtext_glsl.h; `floorDepth`, `edgeWidth`, `edgeWood`.
+- **The depth is his pick** of two shown (2026-12-19).
+- **Words.** The arrival board: WELCOME TO QUAKE VR / Up the steps: the campaigns. / To the right: the settings and the
+  firing range. Each direction has a plank of its own, so no joint runs through a line. From the board the hut is
+  in sight on the right. Nothing on the controls. The stand's title is NEW HERE?.
+- **QUOTH and ARENA MODE** have the darker plate too (`FIRE_PLATES`): the east brazier lights them as the west one does QUAKE.
+- **Left for him to decide** (found, not changed): the tips "Welcome! Walk with the stick and follow the torches up to the
+  campaigns.", "Press a campaign's stone with your hand, then walk into the teleporter.", "Grip a gun from the bench with
+  either hand. Hold a box of ammunition to a holster to load." and "Grip a rung with an empty hand and pull down to climb. Let
+  go to drop."; the hut's board ("Point at a panel, then pull the trigger or attack.", which names both); the stand's
+  VR CALIBRATION button (greyed out on a flat screen).
+- **Tests** (this map compiled fast, not committed): hub_start_test 7/0, hub_mode_test 37/0, hub_picture_test 25/0 (once "the game quit"
+  failed, its 60 s over beside seven games and a Quest build; alone it passed), vr_fontstyle_test 98/0, its live test 24/0,
+  vr_multiview_check 112/0, gles_render_test 16/5 as on next. The Quest build compiles.
+- **GPU time** (RTX 4090, both eyes at 2048 x 2048, ThinLTO, alone on the machine, 3 runs each in turn against adf2f732bb on the
+  same map, medians): the letters 0.018 -> 0.022 ms close before the arrival's board, 0.004 -> 0.005 ms on the terrace with every
+  plate in view; the eyes whole 1.899 -> 1.902 and 2.050 -> 2.060 ms. Not measured on the Quest.
+
+## hubparts: the hub's approved parts joined (branch agent/hubparts, 2026-12-19)
+
+- **What is in it:** hubselect (the star buttons, the ray), hubsigns (deeper letters, plainer words) and hubmood (the dry paving,
+  the haze at 0.022) on the shipped hub (hubship). The pines (hubtrees) and the rain (rain) are not: they come after it.
+- **The map** is compiled from all three with the fast preset, 1,000,000 rays, 0 holes, and is committed. The slow final preset
+  waits for the round's last hub map.
+- **Seen, not new:** beside the Continue lectern's foot the grass ends in a straight edge against the dirt, as before the join.
+- **Tests** (this map, side by side): hub_start_test 7/0, hub_mode_test 46/0, hub_picture_test 33/0, gate_pictures_test 22/0,
+  shotframe_test.sh 10/0, vr_fontstyle_test 98/0, vr_worldui_map_test VR 38/0 and flat 44/0, flatpress_test 34/0,
+  flatpress_strafe_test 11/0, mp_hubmode 17/0, vr_multiview_check 112/0, water_ui_test.sh 16/0, menu paths 0 missing,
+  build_boundary_test, checklist_tests_check 1155/0. The Quest build compiles. `build_boundary_test.py` needs
+  `python Misc/quakevr/compile_db.py` first after a merge that adds files (it says which are missing).
+
+## arenapic: Arena Mode's picture made in advance too (branch agent/arenapic, 2026-12-19)
+
+The hub offers Arena Mode beside the campaigns, and its arch showed the shimmer until the arena had been entered.
+
+- **The walk** (`vr_prepare_pictures.cpp`) goes through what the hub's teleporter can start, not the campaigns alone:
+  the installed campaigns, then Arena Mode (`VR_HUB_ARENA`; its map `vrarena`, in Quake's campaign). So Setup makes its
+  picture, and `vr_gate_pictures`, also with `missing`; by name it is `vr_gate_pictures arena`.
+- **One place** says what a choice is (`vr_gatepicture.hpp`: `choiceOffered`, `choiceAfter`, `choiceNamed`,
+  `choiceName`, `choiceTitle`, `firstMap`): the gate, the walk and the command read it. Setup calls it "Arena Mode".
+- **Nothing of the game in play changes**: the hidden copy makes it, so the chosen campaign, or Arena Mode being chosen,
+  stays.
+- **Test**: `gate_pictures_test.py`: Arena Mode's is the last of Setup's, the same bytes from the command; chosen in the
+  hub, its picture shows without the arena ever entered, made anew by name and by `missing`, the choice unchanged.
+- **testbatch** (`run_batch.sh`): under a nested tree's name (`x/scratch/y`) the lock's folder could never be made and
+  the batch waited for ever; the name is flattened now, as run.sh's.
+
+## hubtrees: the hub's pines (branch agent/hubtrees, 2026-12-19)
+
+His words: "The trees could be a little bit more detailed without going overboard, at the moment they look a bit too
+simplistic and fake in terms of geometry". **First version: the look needs his OK.** Code: `vrstart_gen.py` (`old_pine`,
+`bough`, `taper`, `PINES`), `make_hubpine_textures.py` (new: bark, needles, two cut-out boughs; `qvr_hubpine.wad`).
+
+- **Three styles** (`--pines`), the same 46 trees in the same places: `tiers` (A, modest: crossed lopsided pyramids),
+  `boughs` (B: a drooping bough at a time, solid needles), `cards` (C, the default: B's boughs with their needles cut
+  out, so the outline is ragged). `now` is the old `pine()`, which the trailer maps keep (their .map is identical).
+- **Every tree:** a slightly crooked, tapering trunk with roots, bare stubs under the crown, uneven tiers with boughs
+  missing here and there. Two are dead (`DEAD_PINES`); one stands before the moon, behind the arch.
+- **Solid** are the trunk and the crown's dark heart only. Boughs, stubs and roots are `func_illusionary`, one per 768-unit
+  tile: a player walks through the boughs and is stopped by the trunk, a shot marks the bark. The boughs aim to
+  end 66 units over the ground (`BOUGH_CLEAR`: uphill one droops less, or is left out): the median is 65, a few come down
+  to 29-54 on steep ground, none is under 72 over a path.
+- **Why not func_detail_illusionary:** thousands of slanted planes in the world's BSP made a bough phantom solid (16 holes
+  in `bsp_holes.py`, 1 with style B) and took vis from 270 s to 490. As brush entities: 0 holes, vis 84 s (other
+  compiles ran beside both, so the times are rough).
+- **A needle's colour** must have little blue: the light is raised to a power, each colour by itself, and under the hub's
+  bluish moon a blue-green texel turns cyan. Hence id's olive.
+- **As coarse as what stands beside them** (his words of other new art: it "clashes with the resolution of the other
+  textures"): `PINE_SCALE` 0.75 units a texel, the hub's planks' and logs'; the cut-out boughs 48 x 96 and 16 x 32 texels,
+  about as large; the colours id's olive, the bark as dark as the logs.
+- **The cut-out boughs** aren't flat cards: each is a tent (two sides over an underside), never seen edge on, and the
+  needles end inside the brush's outline, so its straight edge doesn't show.
+- **Cost** against the old trees (fast preset, the joined hub; holes: now 0, A 0, B 0, C 0):
+
+  | | now | A | B | C |
+  |---|---|---|---|---|
+  | brushes | 8826 | +714 | +1600 | +1600 |
+  | faces | 70631 | +28476 | +52522 | +40842 |
+  | .bsp, MB | 15.3 | +5.3 | +10.1 | +7.8 |
+  | GPU ms, terrace to the hills | 1.33 | +0.12 | +0.20 | +0.20 |
+  | GPU ms, the range | 1.13 | +0.07 | +0.12 | +0.09 |
+  | GPU ms, in the grove | 0.87 | +0.06 | +0.16 | +0.25 |
+
+  GPU: the whole 3D frame on the PC in the mock headset, medians of 3 interleaved runs alone on the machine. Much of
+  the .bsp's growth is the collision hulls qbsp writes for the boughs' brush entities, which nothing uses.
+- **Not checked:** shimmer in a real headset, and the Quest's frame time (cut-out faces cost a tiled GPU more than solid
+  ones). The test maps were built with the fast preset. The compiled map is **not** committed. Before the coordinator's
+  build: `python Misc/quakevr/make_hubpine_textures.py` (its WAD is committed), and `--check 1000000` on the result.
+
+## hubpines: the pines on the hub (branch agent/hubpines, 2026-12-19)
+
+- **What is in it:** hubtrees' pines, style C (he approved them), on the shipped hub. The map is compiled with the fast preset,
+  1,000,000 rays, 0 holes, and is committed. The rain changes nothing the map is made of, so its trial uses this map.
+- **The Continue lectern's foot:** two ground textures met in a straight line under its front. The ground within 90 units of it is
+  now one texture (`terrain_texture`), and the line lies to its left, in the tall grass.
+- **Size:** the .bsp 15.3 -> 23.1 MB, the .lit and .lux 4.9 -> 5.4 MB each, the .map 6.6 -> 7.9 MB. **Load** (the first map after a
+  start, PC, ThinLTO, medians of 3): 2231 -> 2511 ms.
+- **GPU time** (PC, the mock headset's 3D frame, both eyes, one exe and the two maps in turn, 3 runs each, alone on the machine,
+  medians, ms):
+
+  | from | before | with the pines | |
+  |---|---|---|---|
+  | the pier | 1.196 | 1.350 | +0.154 |
+  | the terrace to the hills | 1.302 | 1.502 | +0.201 |
+  | the terrace to the gate | 1.046 | 1.186 | +0.140 |
+  | the range | 1.140 | 1.211 | +0.072 |
+  | among the trees | 0.856 | 1.117 | +0.261 |
+
+- **Tests:** hub_start_test 7/0, hub_mode_test 46/0, hub_picture_test 33/0, flatpress_strafe_test 11/0, mp_hubmode 17/0,
+  water_ui_test.sh 16/0, selfview_test.sh 11/0, vr_multiview_check on the hub 112/0; walking at four pines, through the
+  boughs and stopped by the trunk 5/0. The Quest build compiles. Not measured on the Quest.
 
 ## rain: rain, wet ground and the Weather Studio, a map at a time (branch agent/rain, 2026-12-19)
 

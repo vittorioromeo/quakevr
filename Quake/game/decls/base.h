@@ -136,6 +136,8 @@ void func_worldtext_banner_think (game::Ent);
 float VR_WorldTextUtil_GetPageStringCharStartIdx (game::Ent, float);
 void VR_WorldTextUtil_SetPageStringCharStartIdx (game::Ent, float, float);
 float VR_WorldTextUtil_InitializePages (game::Ent);
+void VR_Button_LabelGrey (game::Ent, bool);
+void VR_Buttons_ChoiceFrame ();
 void func_worldtext_banner (game::Ent);
 void func_weapon_dispenser_use ();
 void func_weapon_dispenser (game::Ent);

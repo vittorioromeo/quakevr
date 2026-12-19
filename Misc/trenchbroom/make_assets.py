@@ -7,6 +7,7 @@
 - quakevr/wads/quakevr_dev.wad: the example map's textures, drawn here (grids at Quake VR's scale, trims, panels, a
   glowing strip, and the compiler's special textures), and the calibration room's spot (qvrc_pad). Neither id's textures nor any other game's data: a map made
   of them can be committed and shipped, and so can its .bsp (which embeds its textures).
+- quakevr/textures/+0hub*.png, +ahub*.png, hub*off.png: the hub's buttons as the game draws them (hub_buttons.py; numpy and PIL).
 
 The WAD's pixels are indices into Quake's palette, which is id's data: it is read from the player's own
 id1/pak0.pak (the colours are matched to it), never copied into the repository.
@@ -23,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 ICON = os.path.join(HERE, "QuakeVR", "Icon.png")
 WAD = os.path.join(ROOT, "quakevr", "wads", "quakevr_dev.wad")
+PICTURES = os.path.join(ROOT, "quakevr", "textures")
 DEFAULT_QUAKE = r"C:\Program Files (x86)\Steam\steamapps\common\Quake"
 
 
@@ -108,6 +110,30 @@ def tex_trim(w, h, base, stripe, seed=2):
                 c = stripe if ((x + y) // 8) % 2 == 0 else base
                 c = shade(c, n[y][x])
             row.append((c, False))
+        img.append(row)
+    return img
+
+
+def tex_board(w, h, base, seed, plank=32):
+    """Dressed boards with their grain up the picture (as id's wood), tiling: long faint streaks and few dark ones, so
+    that words cut into them stay clear."""
+    rnd = random.Random(seed)
+    streak = [1.0 + (rnd.random() - 0.5) * 0.16 for _ in range(w)]
+    tone = [1.0 + (rnd.random() - 0.5) * 0.10 for _ in range(w // plank)]
+    marks = {}  # short darker or paler runs along the grain
+    for _ in range(w * h // 90):
+        x, y, k = rnd.randrange(w), rnd.randrange(h), rnd.choice((0.80, 0.86, 1.08))
+        for i in range(rnd.randrange(5, 22)):
+            marks[x, (y + i) % h] = k
+    img = []
+    for y in range(h):
+        row = []
+        for x in range(w):
+            wander = int(1.5 + 1.5 * math.sin(2 * math.pi * (y / h + x // plank * 0.37)))  # the grain's slow bend
+            k = streak[(x + wander) % w] * tone[x // plank] * marks.get((x, y), 1.0)
+            at = x % plank
+            k *= 0.50 if at == 0 else 1.10 if at == 1 else 0.86 if at == plank - 1 else 1.0  # the joint, its lit edge
+            row.append((shade(base, k), False))
         img.append(row)
     return img
 
@@ -327,6 +353,9 @@ TEXTURES = [
     ("qvr_target", lambda: tex_target(64, 64)),
     # vrstart's lanterns (Misc/quakevr/maps/vrstart_gen.py)
     ("qvr_lantern", lambda: tex_lantern(32, 32)),
+    # ... and the boards its words are cut into, paler and calmer than id's wood
+    ("wood_sign", lambda: tex_board(64, 64, (82, 70, 53), 21)),
+    ("wood_signdark", lambda: tex_board(64, 64, (34, 29, 22), 21)),  # (beside a fire, where wood_sign goes cream)
     # vrtutorial's painted arrows and hazard stripes (Misc/quakevr/maps/vrtutorial_gen.py)
     ("{qvr_arrow", lambda: tex_arrow(64, 64)),
     ("qvr_hazard", lambda: tex_hazard(64, 64)),
@@ -366,7 +395,7 @@ def mips(indices, w, h, pal):
     return levels
 
 
-def build_wad(pal):
+def build_wad(pal, textures):
     painter = Painter(pal)
     cache = {}
 
@@ -379,7 +408,7 @@ def build_wad(pal):
         return cache[key]
 
     lumps = []
-    for name, make in TEXTURES:
+    for name, make in textures:
         img = make()
         h, w = len(img), len(img[0])
         base = [idx(c, full) for row in img for (c, full) in row]
@@ -431,10 +460,15 @@ def main():
     ap.add_argument("--quake", default=DEFAULT_QUAKE, help="the Quake folder (for id1/pak0.pak's palette)")
     args = ap.parse_args()
     pal = read_palette(args.quake)
+    import hub_buttons
+    textures = list(TEXTURES)
+    for name, state in hub_buttons.FRAMES:
+        textures.append((name, lambda f=state: hub_buttons.wad_rows(f)))
+    print("wrote quakevr/textures: %s" % ", ".join(hub_buttons.write_pictures(PICTURES)))
     os.makedirs(os.path.dirname(WAD), exist_ok=True)
     with open(WAD, "wb") as f:
-        f.write(build_wad(pal))
-    print("wrote %s (%d textures)" % (os.path.relpath(WAD, ROOT), len(TEXTURES)))
+        f.write(build_wad(pal, textures))
+    print("wrote %s (%d textures)" % (os.path.relpath(WAD, ROOT), len(textures)))
     try:
         build_icon()
         print("wrote %s" % os.path.relpath(ICON, ROOT))

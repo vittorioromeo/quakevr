@@ -595,6 +595,7 @@ static void GL_CreateShadersAll (void)
 	glprogs.amb_sunvol_composite = GL_CreateProgram (amb_sunvol_composite_vertex_shader, amb_sunvol_composite_fragment_shader, "ambient sun volume composite"); // QVR: half-res sun volume composite (vr_amb_sunvol.cpp)
 	glprogs.amb_motes = GL_CreateProgram (amb_motes_vertex_shader, amb_motes_fragment_shader, "ambient dust motes"); // QVR: vr/vr_amb_motes.cpp
 	glprogs.rain = GL_CreateProgram (rain_vertex_shader, rain_fragment_shader, "rain"); // QVR: vr/vr_rain.cpp
+	glprogs.carvedtext = GL_CreateProgram (carvedtext_vertex_shader, carvedtext_fragment_shader, "carved text"); // vr/vr_carvedtext.cpp (hubtext)
 	glprogs.moss = GL_CreateProgram (moss_vertex_shader, moss_fragment_shader, "moss"); // vr/vr_amb_moss.cpp (ambmoss)
 	glprogs.ambwebs = GL_CreateProgram (ambwebs_vertex_shader, ambwebs_fragment_shader, "ambwebs"); // vr/vr_amb_webs.cpp, vr/vr_amb_flies.cpp
 	// QVR END

@@ -33,6 +33,8 @@ Tests:
     campfollow (mpcampaign) a joining client plays the server's campaign (QVR_SVC_CAMPAIGN): rogue's client on a Quake
              start, Quake's on a Scourge of Armagon start (in place), Quoth's (left, switched, joined again), its own
              campaign back after each leave; a client lacking the campaign's data refused with what is missing.
+    hubmode (hubmode) in the hub a coop guest sees the host's choice: the ray on its pillar, the Next Run panel's rows;
+             joining, as the host changes it, joining again.
     mapcheck (mapcheck) a joining client compares the server's map files (QVR_SVC_MAPCHECK): a CRLF companion file the
              same hash, joined; another companion file warned, joined; a modified .bsp refused (vr_mp_mapcheck 0: joined).
     avatar  B has A's avatar (QVR_SVC_AVATAR): head and drawn hands within 2 units of the server's, the main hand's
@@ -1024,6 +1026,69 @@ def campfollow(s):
     s.check("4. C, lacking Quoth, is refused with what is missing", True, why.strip())
     s.check("4. C never joined the map and hit no Host_Error",
             c.find(r"mp_event: .*joined map=", since) is None and c.find(r"Host_Error", since) is None, "")
+
+
+def hubmode(s):
+    """(hubmode) The hub's choice on a coop guest: the listen host (A) in vrstart with Scourge of Armagon chosen, B joins:
+    the ray on the same pillar as the host's, alone, and the Next Run panel a campaign's; the host chooses Arena Mode:
+    B's ray goes over and his panel has the arena's rows; B leaves and joins again: the same from his first look; the host
+    chooses Quake: both back. B's own vr_activestartpaknameidx (another one) is never what he sees."""
+    a = s.server(dedicated=False, flat=True, name="A").start()
+    a.cmd("disconnect; maxplayers 4; listen 1; coop 1; deathmatch 0; skill 1; map vrstart; vr_mp_status")
+    a.wait(r"mp_server: map=vrstart", 120, what="the server on vrstart")
+    _, ja = a.wait(r"mp_event: .*joined map=vrstart", 120, what="A in the hub")
+    # (off the one start: B's spawn would telefrag him)
+    a.cmd("god; notarget; setpos -1150 -330 176 0 90 0; vr_activestartpaknameidx 1")
+    b = s.client("B").start()
+    b.cmd("vr_activestartpaknameidx 3")
+
+    held = {}  # what each sees of the buttons: the places of those pressed in
+
+    def look(g, what, choice):
+        """g's lit pillars {choice: (place, level)} and panel rows, once the one of `choice` is fully lit."""
+        lit, rows = {}, ""
+        for _ in range(60):  # (a safety net: each look waits for its own answer)
+            since = g.mark()
+            g.cmd("vr_hub_mark; vr_runsetup rows")
+            _, line = g.wait(r"Next Run panel: ", 20, since, what)
+            rows = line.split("Next Run panel: ", 1)[1].strip()
+            held[g] = [m.group(1) for m in (re.search(r"hub mark: button in at ([-\d. ]+)", l) for l in g.lines[since:]) if m]
+            lit = {int(m.group(1)): (m.group(2), float(m.group(3))) for m in
+                   (re.search(r"hub mark: ray on pillar (\d+) at ([-\d ]+), level ([\d.]+)", l) for l in g.lines[since:]) if m}
+            if list(lit) == [choice] and lit[choice][1] == 1.0 and len(held[g]) == 1:
+                break
+        return lit, rows
+
+    def both(when, choice):
+        la, ra = look(a, "A's pillars %s" % when, choice)
+        lb, rb = look(b, "B's pillars %s" % when, choice)
+        s.check("%s: B's ray is on the host's pillar, alone" % when, list(lb) == [choice] and la == lb, "A %s, B %s" % (la, lb))
+        s.check("%s: B sees the same one button in, under that pillar" % when,
+                len(held[b]) == 1 and held[a] == held[b] and held[b][0].split()[0] == lb.get(choice, ("?",))[0].split()[0],
+                "A %s, B %s" % (held[a], held[b]))
+        arena = choice == 100
+        s.check("%s: B's panel has %s rows, as the host's" % (when, "the arena's" if arena else "a campaign's"),
+                rb == ra and rb.startswith("Arena Mode") == arena and ("Ironman" in rb) == (not arena), rb)
+
+    def join_hub():
+        since = b.mark()
+        b.cmd(s.connect_cmd(b))
+        b.wait(r"mp_event: .*joined map=vrstart", 120, since, "B in the hub")
+
+    join_hub()
+    both("B joined, Armagon chosen", 1)
+    a.cmd("vr_activestartpaknameidx 100")
+    both("the host chooses Arena Mode", 100)
+    b.cmd("disconnect")
+    join_hub()
+    both("B joined again", 100)
+    a.cmd("vr_activestartpaknameidx 0")
+    both("the host chooses Quake", 0)
+    since = b.mark()
+    b.cmd("vr_activestartpaknameidx")
+    _, own = b.wait(r'"vr_activestartpaknameidx" is "', 20, since, "B's own choice")
+    s.check("B's own choice was another one all along", '"3"' in own, own.strip())
+    s.check("no Host_Error on either", a.find(r"Host_Error", 0) is None and b.find(r"Host_Error", 0) is None, "")
 
 
 def mapcheck(s):
@@ -15111,6 +15176,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             propgrip(s)
         elif test == "mp_grab":
             grab(s)
+        elif test == "mp_hubmode":
+            hubmode(s)
         elif test == "mp_campfollow":
             campfollow(s)
         elif test == "mp_mapcheck":
@@ -15396,6 +15463,7 @@ SUITE = [
     ("mp_campaign", ()),
     ("mp_campaign_listen", ()),
     ("mp_campfollow", ()),
+    ("mp_hubmode", ()),
     ("mp_mapcheck", ()),
     ("mp_flow", ()),
     ("mp_rejoin", ()),
@@ -15500,7 +15568,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["flatparry", "seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "hoses", "hoses_poison", "retransmit", "version", "portal_turn", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "cutmode", "cutmode_vr", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "telecarve", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodobsidian", "geomodskyhole", "grassfire", "mossfire", "slide_grass"])
+    ap.add_argument("test", choices=["flatparry", "seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "hoses", "hoses_poison", "retransmit", "version", "portal_turn", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "hubmode", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "cutmode", "cutmode_vr", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "telecarve", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodobsidian", "geomodskyhole", "grassfire", "mossfire", "slide_grass"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")

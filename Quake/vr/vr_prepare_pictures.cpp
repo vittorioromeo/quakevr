@@ -27,7 +27,7 @@ namespace
 
 constexpr double pictureTimeout = 120.0; // the map's load, then its picture taken, packed and written: passed over then
 constexpr double downSeconds    = 2.0;   // no server for this long: the map failed to load
-constexpr double campaignClock  = 1000.0; // realtime at each campaign's start: this, times its number from 1
+constexpr double campaignClock = 1000.0; // realtime at each campaign's start: this, times its number from 1 (Arena Mode: 101)
 
 enum class Step
 {
@@ -40,7 +40,7 @@ struct Walk
 {
     Step step                = Step::Off;
     void (*say)(const char*) = nullptr;
-    za::Vector<int> campaigns;
+    za::Vector<int> choices; // campaigns, and Arena Mode (VR_HUB_ARENA)
     za::SizeT       at         = 0;
     int             generation = 0;    // the world before this campaign's
     double          began      = 0.0;  // the whole run's
@@ -98,7 +98,7 @@ bool mapIsWhole(const char* map)
 
 void concluded(const char* how, int& count)
 {
-    walk.say(va("picture %s %s %.1f", VR_CampaignFolder(walk.campaigns[walk.at]), how, Sys_DoubleTime() - walk.since));
+    walk.say(va("picture %s %s %.1f", gatepicture::choiceName(walk.choices[walk.at]), how, Sys_DoubleTime() - walk.since));
     count++;
     walk.at++;
     walk.step = Step::Next;
@@ -106,38 +106,39 @@ void concluded(const char* how, int& count)
 
 void next()
 {
-    const int campaign = walk.campaigns[walk.at];
+    const int choice   = walk.choices[walk.at];
+    const int campaign = gatepicture::choiceCampaign(choice);
     walk.since         = Sys_DoubleTime();
     walk.downSince     = -1.0;
     walk.say(va("step pictures %d %d %s",
                 static_cast<int>(walk.at) + 1,
-                static_cast<int>(walk.campaigns.size()),
-                VR_CampaignFolder(campaign)));
+                static_cast<int>(walk.choices.size()),
+                gatepicture::choiceName(choice)));
     if (VR_ActiveCampaign() != campaign && !VR_SelectCampaignNoMapNative(campaign)) // (AD, Dwell, Quoth: experimental)
     {
         concluded("failed", walk.failed);
         return;
     }
-    if (!mapIsWhole(VR_CampaignStartMap(campaign)))
+    if (!mapIsWhole(gatepicture::firstMap(choice)))
     {
         concluded("failed", walk.failed);
         return;
     }
     // ("start" is the hub's choice's among the campaigns that share their folders: VR_CanLoadCampaignMap)
-    Cvar_SetValueQuick(&vr_activestartpaknameidx, static_cast<float>(campaign));
-    Host_ClockTo(campaignClock * (campaign + 1)); // (the same picture alone, or after others)
+    Cvar_SetValueQuick(&vr_activestartpaknameidx, static_cast<float>(choice));
+    Host_ClockTo(campaignClock * (choice + 1)); // (the same picture alone, or after others)
     walk.generation = worldGeneration();
     Cbuf_AddText(
-        va("vr_bench_seed 1; maxplayers 1; deathmatch 0; coop 0; skill 1; map %s\n", VR_CampaignStartMap(campaign)));
+        va("vr_bench_seed 1; maxplayers 1; deathmatch 0; coop 0; skill 1; map %s\n", gatepicture::firstMap(choice)));
     walk.step = Step::Wait;
 }
 
 void wait()
 {
-    const double now      = Sys_DoubleTime();
-    const int    campaign = walk.campaigns[walk.at];
-    if (worldGeneration() != walk.generation && svstatus::local().onMap(VR_CampaignStartMap(campaign)) &&
-        VR_ActiveCampaign() == campaign)
+    const double now    = Sys_DoubleTime();
+    const int    choice = walk.choices[walk.at];
+    if (worldGeneration() != walk.generation && svstatus::local().onMap(gatepicture::firstMap(choice)) &&
+        VR_ActiveCampaign() == gatepicture::choiceCampaign(choice))
     {
         switch (gatepicture::looked())
         {
@@ -180,11 +181,11 @@ void begin(gatepicture::Taking taking, int only, void (*say)(const char*))
     pinSettings();
     if (gatepicture::possible())
     {
-        for (int c = 0; c < VR_CampaignCount(); c++)
+        for (int c = gatepicture::choiceAfter(-1); c >= 0; c = gatepicture::choiceAfter(c))
         {
-            if (VR_CampaignInstalled(c) && (only < 0 || only == c))
+            if (only < 0 || only == c)
             {
-                walk.campaigns.pushBack(c);
+                walk.choices.pushBack(c);
             }
         }
     }
@@ -196,7 +197,7 @@ bool frame()
     {
         wait();
     }
-    else if (walk.step == Step::Next && walk.at < walk.campaigns.size())
+    else if (walk.step == Step::Next && walk.at < walk.choices.size())
     {
         next();
     }

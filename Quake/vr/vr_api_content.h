@@ -197,9 +197,13 @@ extern "C"
     void VR_TutorialSinglePlayer(const char* map); // Host_Map_f, no server running: vrtutorial always a single-player game
     int VR_IsVrMap(const char* map); // vrstart, vrtutorial, vrfiringrange: Quake VR's own maps, run in Quake's campaign
     const char* VR_HubMap(void);     // the hub the game starts in and returns to: vrstart
-    int         VR_CanChangeCampaignMap(const char* map);
-    int         VR_CanLoadCampaignSave(const char* text);
-    int         VR_CanLoadSaveMap(
+    enum
+    {
+        VR_HUB_ARENA = 100 // vr_activestartpaknameidx: Arena Mode, the hub's choice that is no campaign (hubmode)
+    };
+    int VR_CanChangeCampaignMap(const char* map);
+    int VR_CanLoadCampaignSave(const char* text);
+    int VR_CanLoadSaveMap(
         const char* map,
         const char* text,
         int* spawnCampaign); // Host_Loadgame_f: the save's map in its campaign (vr_save_campaign), not its name's

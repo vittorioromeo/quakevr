@@ -4706,7 +4706,7 @@ QVR_CVAR(vr_grenade_shoot_melee, "1", CVAR_ARCHIVE | QVR_RULE)   // melee blows 
 QVR_CVAR(vr_handgrenade, "1", CVAR_ARCHIVE | QVR_RULE)             // hand grenades: an empty hand gripping at the grenade pouch (the small of the back) takes one while you have rockets
 QVR_CVAR(vr_handgrenade_arm, "0", CVAR_ARCHIVE | QVR_PREF)         // 0: the trigger pulls the pin (let go of unarmed, it is a dud); 1: letting go arms it (the lever flies off)
 QVR_CVAR(vr_ogre_aim_height, "1", CVAR_ARCHIVE | QVR_RULE)          // ogres (and zombies) lob at your height: a ballistic arc at their throw's speed (0: Quake's flat lob)
-QVR_CVAR(vr_activestartpaknameidx, "0", CVAR_ARCHIVE)  // the hub's campaign lecterns: what its teleporter starts (0 Quake, 1 Scourge of Armagon, 2 Dissolution of Eternity: "start"; 3 Dimension of the Past, 4 Dimension of the Machine, 5 Dawn of the Machine: the selector, VR_CanChangeCampaignMap)
+QVR_CVAR(vr_activestartpaknameidx, "0", CVAR_ARCHIVE)  // the hub's campaign lecterns: what its teleporter starts (0 Quake, 1 Scourge of Armagon, 2 Dissolution of Eternity: "start"; 3 Dimension of the Past, 4 Dimension of the Machine, 5 Dawn of the Machine: the selector, VR_CanChangeCampaignMap; 100 Arena Mode: VR_HUB_ARENA)
 QVR_CVAR(vr_verbosebots, "0", CVAR_NONE)
 QVR_CVAR(vr_bot_freeze, "0", CVAR_NONE)  // Debug: the bots stand still (FrikBot's BotAI: no keys, buttons or turning)
 QVR_CVAR(vr_finger_grip_bias, "0.0", CVAR_ARCHIVE)

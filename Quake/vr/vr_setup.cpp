@@ -221,45 +221,7 @@ void drawOptionScreens()
     {
         auto& state                                  = *static_cast<Draw*>(context);
         const auto& [target, lo, hi, dir, clearance] = button;
-        // A hub's campaign buttons ("vr_activestartpaknameidx <n>; ..."): "SELECTED" over the one chosen (the portal
-        // takes you to its start)
-        constexpr const char* campaignPrefix = "vr_activestartpaknameidx ";
-        const za::SizeT       campaignLength = ZA_STRLEN(campaignPrefix);
-        if (!q_strncasecmp(target, campaignPrefix, campaignLength))
-        {
-            if (Q_atoi(target + campaignLength) == static_cast<int>(qvr::vr_activestartpaknameidx.value))
-            {
-
-                // (in front of the button: a lectern's cap may overhang it)
-                const glm::vec3 at3 = 0.5f * (lo + hi) +
-                                      glm::vec3{0.f, 0.f, 0.5f * (hi.z - lo.z) + za::max(clearance, 14.f)} - dir * 8.f;
-                text3d::queue("SELECTED",
-                              at3,
-                              glm::vec3{0.f, glm::degrees(za::atan2(dir.y, dir.x)), 0.f},
-                              text3d::Align::Centre,
-                              0.3f,
-                              true);
-            }
-            return;
-        }
-        // The hub's Continue button ("vr_continue"; QC keeps it only when there is a save to continue): its save, the
-        // map, the campaign and when, on a screen above its label (vr_continue.cpp).
-        if (!q_strncasecmp(target, "vr_continue", 11) && VR_ContinueAvailable())
-        {
-            char title[96], detail[96];
-            VR_ContinueDescribe(title, sizeof(title), detail, sizeof(detail));
-
-            // (above the lectern's cap: the button is 18 below its top)
-            const glm::vec3 at3 = 0.5f * (lo + hi) +
-                                  glm::vec3{0.f, 0.f, 0.5f * (hi.z - lo.z) + za::max(clearance, 24.f)} + dir * 2.f;
-            text3d::queue(va("%s\n%s", title, detail),
-                          at3,
-                          glm::vec3{0.f, glm::degrees(za::atan2(dir.y, dir.x)), 0.f},
-                          text3d::Align::Centre,
-                          0.3f,
-                          true);
-            return;
-        }
+        // (The hub's chosen campaign: a ray of light on its pillar, vr_hubmark.cpp.)
         if (q_strncasecmp(target, prefix, prefixLength))
         {
             return;

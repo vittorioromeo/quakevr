@@ -187,7 +187,7 @@ inline constexpr Tunable vr_flat_press_switch_margin{"vr_flat_press_switch_margi
 inline constexpr Tunable vr_flat_press_switch_time{"vr_flat_press_switch_time", "0.15", tunableValue("0.15")};
 inline constexpr Tunable vr_flat_press_switch_wide{"vr_flat_press_switch_wide", "1", tunableValue("1")};
 inline constexpr Tunable vr_flat_press_grace{"vr_flat_press_grace", "0.25", tunableValue("0.25")};
-inline constexpr Tunable vr_flat_press_depth{"vr_flat_press_depth", "0.35", tunableValue("0.35")};
+inline constexpr Tunable vr_flat_press_depth{"vr_flat_press_depth", "0.6", tunableValue("0.6")};
 inline constexpr Tunable vr_flat_press_glide{"vr_flat_press_glide", "0.08", tunableValue("0.08")};
 inline constexpr Tunable vr_flat_regrip_wait{"vr_flat_regrip_wait", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_flat_kick_chamber_time{"vr_flat_kick_chamber_time", "0.2", tunableValue("0.2")};

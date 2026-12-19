@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
+#include "vr/vr_hubmark.hpp" // (hubselect: hubmark::chosen, VR_Buttons_ChoiceFrame)
 #include "vr/vr_flatpress.hpp" // (flathandpress2: flatpress::claims, VR_Button_PressBy)
 #include "decls/base.h"
 #include "decls/dwell.h"
@@ -477,6 +478,13 @@ Str button_campaign_unavailable_text (Ent self)
 	return qstr::campaign_unavailable_restore_its_owned;
 }
 
+// A headset's button ("{vronly}" first in its label: the hub's VR Calibration) never answers a player on a flat screen.
+static bool buttonRefuses (Ent self, Ent player)
+{
+	return qvr::flatpress::refuses (NUM_FOR_EDICT (PROG_TO_EDICT (player.ofs ())),
+	                                NUM_FOR_EDICT (PROG_TO_EDICT (self.ofs ())));
+}
+
 // buttons.qc:112
 void button_fire (Ent self)
 {
@@ -495,6 +503,10 @@ void button_fire (Ent self)
 	if (t0 && QF (t1))
 	{
 		// return;
+		return;
+	}
+	if (buttonRefuses (self, self->enemy))
+	{
 		return;
 	}
 	// if(VR_AD_ButtonFire()) return; // AD support: preserve AD targets and states
@@ -700,7 +712,7 @@ void button_touch ()
 	}
 	// if(!MG_ButtonCanTouch(other)) return;
 	t0 = qc::MG_ButtonCanTouch (self, G->other);
-	if (!QI (t0))
+	if (!QI (t0) || buttonRefuses (self, G->other))
 	{
 		return;
 	}
@@ -918,7 +930,8 @@ void VR_Button_PressBy (Ent xPlayer, float xHand, Ent xButton)
 	int oself, t0;
 	// (flathandpress2: a weapon or a prop never presses a wall button a flat hand reaches for: the hand's touch does.)
 	if (qvr::flatpress::claims (NUM_FOR_EDICT (PROG_TO_EDICT (xPlayer.ofs ())),
-	                            NUM_FOR_EDICT (PROG_TO_EDICT (xButton.ofs ()))))
+	                            NUM_FOR_EDICT (PROG_TO_EDICT (xButton.ofs ()))) ||
+	    buttonRefuses (xButton, xPlayer))
 	{
 		return;
 	}
@@ -1466,11 +1479,16 @@ void func_button (Ent self)
 		return;
 	}
 	// if(button_campaign_unavailable())
-	t0 = qc::button_campaign_unavailable (self) != 0.0f;
-	if (QI (t0))
+	const bool unavailable = qc::button_campaign_unavailable (self) != 0.0f;
+	if (unavailable)
 	{
 		// self.worldtext = strcat(self.worldtext, "\n(unavailable)");
-		self.set (&qfields::worldtext, bi::strcat (self->worldtext, qstr::nl_unavailable));
+		// ("{off}" first: the label greyed, the hub's button its embers out: vr_msgtokens.hpp, vr_hubmark.hpp; a cut
+		// label is greyed alone: hubtext)
+		self.set (&qfields::worldtext,
+		          self->worldtext_look != 0.0f
+		              ? bi::strcat (game::Str::engine ("{off}"), self->worldtext)
+		              : bi::strcat (game::Str::engine ("{off}"), self->worldtext, qstr::nl_unavailable));
 	}
 	// if(self.sounds == 0)
 	switch (qcpp_case (self->sounds))
@@ -1659,7 +1677,89 @@ void func_button (Ent self)
 			// worldtext_hsetscale(wth, self.worldtext_scale);
 			bi::worldtext_hsetscale (wth, self->worldtext_scale);
 		}
+		self.set (&qfields::vr_label, wth + 1.0f);
+		if (self->worldtext_look != 0.0f) // hubtext: cut into the plate the map has for it
+		{
+			if (self->worldtext_at != glm::vec3 (0.0f, 0.0f, 0.0f))
+			{
+				bi::worldtext_hsetpos (wth, self->worldtext_at);
+				self.set (&qfields::vr_button_label_top,
+				          (self->worldtext_at.z + (self->worldtext_box.y * 0.5f)) - qc::realorigin (self).z -
+				              (self->size.z * 0.5f));
+			}
+			qc::VR_Button_LabelGrey (self, unavailable);
+		}
 		// };
+	}
+}
+
+// hubtext: button `self`'s cut label (worldtext_look) greyed out, as one that can't be used, or as it was. (A screen's: nothing.)
+void VR_Button_LabelGrey (Ent self, bool grey)
+{
+	QCPP_VM ();
+	if (self->vr_label != 0.0f && self->worldtext_look != 0.0f)
+	{
+		bi::worldtext_hsetlook (self->vr_label - 1.0f, self->worldtext_look, grey ? 1.0f : 0.0f, self->worldtext_box);
+	}
+}
+
+// hubselect: the campaign hub button `b` chooses for the teleporter (its command starts "vr_activestartpaknameidx N";
+// 100 Arena Mode), -1 for any other button.
+static int buttonChoice (Ent b)
+{
+	constexpr const char* command = "vr_activestartpaknameidx ";
+	const char* does = b->targetname.c_str ();
+	const int length = Q_strlen (command);
+	return b->buttonEffect == 3.0f && !Q_strncmp (does, command, length) ? Q_atoi (does + length) : -1;
+}
+
+// hubselect: the hub's chosen campaign's button stays in, glowing yellow, until another is chosen (by its button, the
+// menu, a game played): then it comes out and the new one goes in. Held in its pressed state it is no button to press:
+// no hand reaches for it, nothing sounds. Every server frame (StartFrame); nothing on other maps.
+void VR_Buttons_ChoiceFrame ()
+{
+	constexpr float stateTop = 0.0f, stateBottom = 1.0f, stateUp = 2.0f;
+	const int chosen = qvr::hubmark::chosenHere ();
+	if (chosen < 0)
+	{
+		return;
+	}
+	QCPP_VM ();
+	if (!QI (G->vr_buttons_listed))
+	{
+		qc::VR_Buttons_List ();
+	}
+	for (int n = G->vr_buttons.ofs (); n != G->world.ofs (); n = E (n)->vr_button_next.ofs ())
+	{
+		const Ent b = Ent (n);
+		const int choice = buttonChoice (b);
+		if (choice < 0)
+		{
+			continue;
+		}
+		if (choice == chosen && !QI (qc::button_campaign_unavailable (b)))
+		{
+			if (b->state == stateBottom && G->time < 1.5f) // the map's start, nobody in yet: in from the first look
+			{
+				bi::setorigin (b, b->pos2);
+				b.set (&qfields::state, stateTop);
+				b.set (&qfields::frame, 1.0f);
+				b.set (&qfields::nextthink, 0.0f);
+			}
+			else if (b->state == stateBottom)
+			{
+				b.set (&qfields::state, stateUp);
+				qc::SUB_CalcMove (b, b->pos2, b->speed, G->button_wait);
+			}
+			else if (b->state == stateTop && b->nextthink != 0.0f) // (pressed: button_wait would send it out again)
+			{
+				b.set (&qfields::nextthink, 0.0f);
+			}
+		}
+		else if (b->state == stateTop && b->nextthink == 0.0f)
+		{
+			qc::button_return (b);
+		}
 	}
 }
 
@@ -1894,6 +1994,10 @@ void func_worldtext_banner (Ent self)
 	{
 		// worldtext_hsetscale(wth, self.worldtext_scale);
 		bi::worldtext_hsetscale (wth, self->worldtext_scale);
+	}
+	if (self->worldtext_look != 0.0f) // hubtext: cut into what is behind it
+	{
+		bi::worldtext_hsetlook (wth, self->worldtext_look, 0.0f, self->worldtext_box);
 	}
 	// if(self.lip > 1)
 	if (self->lip > 1.0f)

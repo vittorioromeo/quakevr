@@ -297,7 +297,7 @@ map entity's prefix (`info_`, `item_`, `weapon_`, `monster_`, `func_`, `trigger_
 `quakevr/maps/vrstart.map` is written by `Misc/quakevr/maps/vrstart_gen.py`: **edit the script, not the .map** (it
 rewrites it). The .map opens in TrenchBroom (Valve format; each part a group: the terrain's three func_detail groups,
 each structure a func_detail, and the things spread over the map, pines, boulders, torch posts, crystals,
-func_details by 768-unit tile; ropes and brackets func_detail_illusionary, not solid; the barrels `vr_barrel` physics
+func_details by 768-unit tile; ropes and brackets func_detail_illusionary, the pines' boughs func_illusionary, not solid; the barrels `vr_barrel` physics
 props; the structural world is only the sealing box and the water)
 for looking, measuring and trying things; carry what you keep back into the script.
 
@@ -309,7 +309,9 @@ python Misc/quakevr/maps/vrstart_gen.py --compile     # the shipped build (prese
                                                        #   -dirt -bounce, the light grid): ~8 min
 python Misc/quakevr/maps/vrstart_gen.py --compile --check 1000000  # and the hole test over the result
 python Misc/quakevr/maps/bsp_holes.py quakevr/maps/vrstart.bsp --rays 300000   # the hole test alone, any BSP
-python Misc/quakevr/maps/make_vs2_sky.py               # the sky box (quakevr/gfx/env/vs2night*.png, committed)
+python Misc/quakevr/maps/make_vs2_sky.py --hub         # the sky box (quakevr/gfx/env/vs2hub*.png, committed)
+python Misc/quakevr/make_hubground_textures.py         # the ground and the lake (qvr_hubground.wad and materials)
+python Misc/quakevr/make_hubpine_textures.py           # the pines' bark, needles and boughs (qvr_hubpine.wad)
 ```
 
 **Compiling**: qbsp is **ericw-tools 0.18.1's** (`-bsp2 -splitturb`; `--qbsp`), vis and light 2.0's (the author's
@@ -342,7 +344,8 @@ is one whose face no leaf the ray's start can see (by vis) lists; and every worl
 
 - **Layout** (x east, y north, the water's surface at z 0): a lake 8000 units across ringed by cliffs and mountains,
   the island in its middle (about 3100 x 2200), and the path from the south-west: the pier (the player's start) ->
-  the arrival beach (welcome board, VR TUTORIAL and VR CALIBRATION buttons, a campfire) -> a staircase up the bank ->
+  the arrival beach (welcome board, PLAY TUTORIAL and VR CALIBRATION buttons, a campfire; VR CALIBRATION's label starts `{vronly}`: greyed
+  and not pressable on a flat screen, vr_msgtokens.hpp) -> a staircase up the bank ->
   the campaign terrace (six lecterns, the teleporter) -> a bridge over the ravine -> the settings pavilion (20
   `vr_setup_option` buttons, each with its value screen) -> a staircase down -> the firing range (guns and
   ammunition on the benches; boards, crates, a dummy, an explosive box, rocks on a shelf) -> the shore path -> the
@@ -355,11 +358,20 @@ is one whose face no leaf the ray's start can see (by vis) lists; and every worl
   (Delaunay, exact integer arithmetic), cleaned for qbsp (above) and built as convex prisms down to z -1024 (the tops
   written as exact reals, 6 decimals). Textures by slope and height: rock5_2/rock3_8 on
   slopes over 44 degrees, grass1_1/ground1_2 on the island,
-  ground1_8 on the paths, rock3_2 on the beach, ground1_5 under water.
+  qvr_hubdirt on the paths, rock3_2 on the beach, ground1_5 under water.
+- **Light and ground** (hubmood): the moon stands over the lake, left of the arch as the terrace sees it (`MOON_LIGHT`,
+  the sky box's `HUB_MOON_MANGLE` the same), a fainter light from the other side (`_sun2`) keeping the cliffs behind it
+  readable; fires in tight pools (`BRAZIER`, `TORCH`); faint lights before every carved name; the terrace paved in three
+  textures of one stone: worn flags, a border of setts, a way of dressed slabs to the arch and the bridge. They are dry
+  stone, drawn to stand beside wswamp2_1 (its relief's slopes, near-black joints: `textures_quetoo/qvr_hub*`).
+  Worldspawn `_qvr_moon` `"<yaw> <height>"`: the water's glints run towards a moon standing there (any map).
 - **Campaigns**: the lecterns (two rows of three either side of the way to the gate: id's Quake, Scourge of
   Armagon and Dissolution of Eternity on the left, the rerelease's Dimension of the Past, Dimension of the Machine and
   Dawn of the Machine on the right; `LECTERNS_X`) run `vr_activestartpaknameidx 0` to `5` (the teleporter, a
-  `trigger_changelevel` to `start` without intermission, starts that one; SELECTED shows over the chosen lectern;
+  `trigger_changelevel` to `start` without intermission, starts that one; ARENA MODE's runs `vr_activestartpaknameidx 100`, `VR_HUB_ARENA`: the teleporter starts the arena and
+  the Next Run panel shows its choices). A ray of light stands on the chosen lectern, up to the sky: an `info_null` on each one's top,
+  `_vr_choice` its number and `_vr_mark` `ray` (vr_hubmark.hpp). Its button stays in, glowing yellow, until another is chosen
+  (a `func_button` whose command starts `vr_activestartpaknameidx `: buttons.cpp `VR_Buttons_ChoiceFrame`) (the labels:
   QC buttons.qc `button_campaign_unavailable` adds "(unavailable)" without the campaign's data). 3, 4 and 5 have game
   folders of their own: at a hub the teleporter's changelevel runs `vr_campaign_select dopa`, `mg1` or `mg3` instead
   (`VR_CanChangeCampaignMap`), which starts e5start or the campaign's start; one left over anywhere else is ignored.

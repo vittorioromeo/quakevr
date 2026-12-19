@@ -581,7 +581,7 @@ void start()
         char mode[16] = "", folder[32] = "";
         (void)sscanf(com_argv[pictures + 1] + 4, ",%15[^,],%31s", mode, folder);
         run.picturesTaking   = !q_strcasecmp(mode, "all") ? gatepicture::Taking::All : gatepicture::Taking::Missing;
-        run.picturesCampaign = folder[0] ? VR_CampaignIndexOf(folder) : -1;
+        run.picturesCampaign = folder[0] ? gatepicture::choiceNamed(folder) : -1;
         run.step             = Step::Pictures;
     }
 }
