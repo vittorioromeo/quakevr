@@ -11,72 +11,71 @@
 #define QVR_WET_BLOCK  6
 #define QVR_WET_LIGHTS 16 // the most lights mirrored on it (vr_wetlights.hpp)
 
-#define QVR_WORLD_FS_WET_FUNCTIONS                                                                                                                                \
-    "#if !defined(GL_ES) && MODE != 2\n"                                                                                                                          \
-    "#define QVR_WET\n"                                                                                                                                           \
-    "layout(std140, binding=6) uniform WetBlock\n"                                                                                                                \
-    "{\n"                                                                                                                                                         \
-    "	vec4	WetMap; // xy the rain map's corner, z one over a cell, w units a height step\n"                                                                       \
-    "	vec4	WetDims; // xy its cells, z wetness, w puddles\n"                                                                                                      \
-    "	vec4	WetFall; // xy units across for each unit down, zw the way the wind blows\n"                                                                           \
-    "	vec4	WetSky; // rgb the sky's light, for its reflection\n"                                                                                                  \
-    "	vec4	WetLook; // x how much the sheen grows at flat angles, y its lobe times the dry one's (under 1: broader), z the lights mirrored, w how dark it gets\n" \
-    "	vec4	WetStreak; // x a streak's length, y its breadth (slopes), z its strength, w the light mirrored fades out over this way\n"                             \
-    "	vec4	WetLights[32]; // each: xyz (w 1: where it is, 0: the way to it), then rgb\n"                                                                          \
-    "};\n"                                                                                                                                                        \
-    "layout(binding=19) uniform isampler2D WetRain;\n"                                                                                                            \
-    "float WetCell(ivec2 g, float z) // whether rain reaches height z in cell g\n"                                                                                \
-    "{\n"                                                                                                                                                         \
-    "	if (any(lessThan(g, ivec2(0))) || any(greaterThanEqual(g, ivec2(WetDims.xy))))\n"                                                                           \
-    "		return 0.0;\n"                                                                                                                                             \
-    "	ivec4 q = texelFetch(WetRain, g, 0);\n"                                                                                                                     \
-    "	if (q.x == -32768)\n"                                                                                                                                       \
-    "		return 0.0;\n"                                                                                                                                             \
-    "	z += 14.0; // (a step's foot, a slope in the cell)\n"                                                                                                       \
-    "	bool second = q.z != -32768 && z < float(q.y) * WetMap.w && z < float(q.z) * WetMap.w;\n"                                                                   \
-    "	return z >= float((second ? q.w : q.y) & ~1) * WetMap.w ? 1.0 : 0.0;\n"                                                                                     \
-    "}\n"                                                                                                                                                         \
-    "float WetHash(vec2 p)\n"                                                                                                                                     \
-    "{\n"                                                                                                                                                         \
-    "	vec3 p3 = fract(vec3(p.xyx) * 0.1031);\n"                                                                                                                   \
-    "	p3 += dot(p3, p3.yzx + 33.33);\n"                                                                                                                           \
-    "	return fract((p3.x + p3.y) * p3.z);\n"                                                                                                                      \
-    "}\n"                                                                                                                                                         \
-    "float WetNoise(vec2 p) // 0..1, smooth: where the ground lies low\n"                                                                                         \
-    "{\n"                                                                                                                                                         \
-    "	vec2 i = floor(p), f = p - i;\n"                                                                                                                            \
-    "	f = f * f * (3.0 - 2.0 * f);\n"                                                                                                                             \
-    "	return mix(mix(WetHash(i), WetHash(i + vec2(1.0, 0.0)), f.x), mix(WetHash(i + vec2(0.0, 1.0)), WetHash(i + vec2(1.0)), f.x), f.y);\n"                       \
-    "}\n"                                                                                                                                                         \
-    "float WetReach(vec3 p, vec3 n) // 0 dry .. 1 rained on: four cells blended, their edge a few units out and ragged\n"                                         \
-    "{\n"                                                                                                                                                         \
-    "	vec2 q = p.xy + p.z * vec2(0.61, 0.47); // (down a wall too)\n"                                                                                             \
-    "	vec2 off = (vec2(WetNoise(q / 26.0), WetNoise(q.yx / 26.0 + 37.0)) - 0.5) * 34.0 + (vec2(WetNoise(q / 8.0), WetNoise(q.yx / 8.0 + 71.0)) - 0.5) * 9.0;\n"   \
-    "	off -= n.xy * dot(off, n.xy); // (along a wall, not through it)\n"                                                                                          \
-    "	vec2 c = (p.xy + off + WetFall.xy * p.z - WetMap.xy) * WetMap.z - 0.5;\n"                                                                                   \
-    "	ivec2 g = ivec2(floor(c));\n"                                                                                                                               \
-    "	vec2 t = c - floor(c);\n"                                                                                                                                   \
-    "	float r = mix(mix(WetCell(g, p.z), WetCell(g + ivec2(1, 0), p.z), t.x),\n"                                                                                  \
-    "	              mix(WetCell(g + ivec2(0, 1), p.z), WetCell(g + ivec2(1, 1), p.z), t.x), t.y);\n"                                                              \
-    "	return smoothstep(0.1, 0.8, r);\n"                                                                                                                          \
-    "}\n"                                                                                                                                                         \
-    "float WetStep(int k) // the height under which k 15ths of the texture's texels lie\n"                                                                        \
-    "{\n"                                                                                                                                                         \
-    "	return float(bitfieldExtract(in_spread[k >> 2], (k & 3) * 8, 8)) / 255.0;\n"                                                                                \
-    "}\n"                                                                                                                                                         \
-    "float WetPool(vec2 at, float h, float lod, float low) // 0 dry .. 1 under water, with WetDims.w of each texture's own heights flooded\n"                     \
-    "{\n"                                                                                                                                                         \
-    "	float share = clamp(WetDims.w + (low - 0.5) * 3.2 * WetDims.w * (1.0 - WetDims.w), 0.0, 1.0);\n"                                                            \
-    "	float lowest = WetStep(0), range = WetStep(15) - lowest;\n"                                                                                                 \
-    "	float relief = LightTweak.w > 0.0 ? smoothstep(0.03, 0.12, range) : 0.0;\n"                                                                                 \
-    "	float k = share * 15.0;\n"                                                                                                                                  \
-    "	float level = mix(WetStep(int(k)), WetStep(min(int(k) + 1, 15)), fract(k));\n"                                                                              \
-    "	float soft = mix(0.09, 0.45, smoothstep(1.0, 5.0, lod)); // (far off a texel is many heights' middle: partly wet)\n"                                        \
-    "	float depth = (level - h) / max(range, 0.01);\n"                                                                                                            \
-    "	if (relief < 1.0) // (no heights to speak of: the water lies in patches of its own)\n"                                                                      \
-    "		depth = mix((share - 0.2 - 0.6 * (0.5 * WetNoise(at / 19.0) + 0.5 * WetNoise(at / 7.0))) * 1.3, depth, relief);\n"                                         \
-    "	return smoothstep(-soft, soft, depth + soft * (2.0 * share - 1.0));\n"                                                                                      \
-    "}\n"                                                                                                                                                         \
+#define QVR_WORLD_FS_WET_FUNCTIONS                                                                                                                                                              \
+    "#if !defined(GL_ES) && MODE != 2\n"                                                                                                                                                        \
+    "#define QVR_WET\n"                                                                                                                                                                         \
+    "layout(std140, binding=6) uniform WetBlock\n"                                                                                                                                              \
+    "{\n"                                                                                                                                                                                       \
+    "	vec4	WetMap; // xy the rain map's corner, z one over a cell, w units a height step\n"                                                                                                     \
+    "	vec4	WetDims; // xy its cells, z wetness, w puddles\n"                                                                                                                                    \
+    "	vec4	WetFall; // xy units across for each unit down, zw the way the wind blows\n"                                                                                                         \
+    "	vec4	WetSky; // rgb the sky's light, for its reflection\n"                                                                                                                                \
+    "	vec4	WetLook; // x how much the sheen grows at flat angles, y its lobe times the dry one's (under 1: broader), z the lights mirrored, w how dark it gets\n"                               \
+    "	vec4	WetStreak; // x a streak's length, y its breadth (slopes), z its strength, w the light mirrored fades out over this way\n"                                                           \
+    "	vec4	WetLights[32]; // each: xyz (w 1: where it is, 0: the way to it), then rgb\n"                                                                                                        \
+    "};\n"                                                                                                                                                                                      \
+    "layout(binding=19) uniform isampler2D WetRain;\n"                                                                                                                                          \
+    "float WetCell(ivec2 g, float z) // whether rain reaches height z in cell g\n"                                                                                                              \
+    "{\n"                                                                                                                                                                                       \
+    "	if (any(lessThan(g, ivec2(0))) || any(greaterThanEqual(g, ivec2(WetDims.xy))))\n"                                                                                                         \
+    "		return 0.0;\n"                                                                                                                                                                           \
+    "	ivec4 q = texelFetch(WetRain, g, 0);\n"                                                                                                                                                   \
+    "	if (q.x == -32768)\n"                                                                                                                                                                     \
+    "		return 0.0;\n"                                                                                                                                                                           \
+    "	z += 14.0; // (a step's foot, a slope in the cell)\n"                                                                                                                                     \
+    "	bool second = q.z != -32768 && z < float(q.y) * WetMap.w && z < float(q.z) * WetMap.w;\n"                                                                                                 \
+    "	return z >= float((second ? q.w : q.y) & ~1) * WetMap.w ? 1.0 : 0.0;\n"                                                                                                                   \
+    "}\n"                                                                                                                                                                                       \
+    "float WetHash(vec2 p)\n"                                                                                                                                                                   \
+    "{\n"                                                                                                                                                                                       \
+    "	vec3 p3 = fract(vec3(p.xyx) * 0.1031);\n"                                                                                                                                                 \
+    "	p3 += dot(p3, p3.yzx + 33.33);\n"                                                                                                                                                         \
+    "	return fract((p3.x + p3.y) * p3.z);\n"                                                                                                                                                    \
+    "}\n"                                                                                                                                                                                       \
+    "float WetNoise(vec2 p) // 0..1, smooth: where the ground lies low\n"                                                                                                                       \
+    "{\n"                                                                                                                                                                                       \
+    "	vec2 i = floor(p), f = p - i;\n"                                                                                                                                                          \
+    "	f = f * f * (3.0 - 2.0 * f);\n"                                                                                                                                                           \
+    "	return mix(mix(WetHash(i), WetHash(i + vec2(1.0, 0.0)), f.x), mix(WetHash(i + vec2(0.0, 1.0)), WetHash(i + vec2(1.0)), f.x), f.y);\n"                                                     \
+    "}\n"                                                                                                                                                                                       \
+    "float WetReach(vec3 p, vec3 n) // 0 dry .. 1 rained on: four cells blended, their edge a few units out and ragged\n"                                                                       \
+    "{\n"                                                                                                                                                                                       \
+    "	vec2 q = p.xy + p.z * vec2(0.61, 0.47); // (down a wall too)\n"                                                                                                                           \
+    "	vec2 off = (vec2(WetNoise(q / 26.0), WetNoise(q.yx / 26.0 + 37.0)) - 0.5) * 34.0 + (vec2(WetNoise(q / 8.0), WetNoise(q.yx / 8.0 + 71.0)) - 0.5) * 9.0;\n"                                 \
+    "	off -= n.xy * dot(off, n.xy); // (along a wall, not through it)\n"                                                                                                                        \
+    "	vec2 c = (p.xy + off + WetFall.xy * p.z - WetMap.xy) * WetMap.z - 0.5;\n"                                                                                                                 \
+    "	ivec2 g = ivec2(floor(c));\n"                                                                                                                                                             \
+    "	vec2 t = c - floor(c);\n"                                                                                                                                                                 \
+    "	float r = mix(mix(WetCell(g, p.z), WetCell(g + ivec2(1, 0), p.z), t.x),\n"                                                                                                                \
+    "	              mix(WetCell(g + ivec2(0, 1), p.z), WetCell(g + ivec2(1, 1), p.z), t.x), t.y);\n"                                                                                            \
+    "	return smoothstep(0.1, 0.8, r);\n"                                                                                                                                                        \
+    "}\n"                                                                                                                                                                                       \
+    "vec4 WetOver(float h, vec4 lo, vec4 hi) // how far h is from each step of the texture's heights to the next\n"                                                                             \
+    "{\n"                                                                                                                                                                                       \
+    "	return clamp((h - lo + 0.001) / max(hi - lo, 0.002), 0.0, 1.0);\n"                                                                                                                        \
+    "}\n"                                                                                                                                                                                       \
+    "float WetPool(vec2 at, float h, float lod, float low) // 0 dry .. 1 under water, with WetDims.w of each texture's own texels flooded\n"                                                    \
+    "{\n"                                                                                                                                                                                       \
+    "	float share = clamp(WetDims.w + (low - 0.5) * 3.2 * WetDims.w * (1.0 - WetDims.w), 0.0, 1.0);\n"                                                                                          \
+    "	// The share of the texture's texels that lie lower than this one (in_spread: the height under which each 15th of them do).\n"                                                            \
+    "	vec4 a = unpackUnorm4x8(in_spread.x), b = unpackUnorm4x8(in_spread.y), c = unpackUnorm4x8(in_spread.z), d = unpackUnorm4x8(in_spread.w);\n"                                               \
+    "	float rank = (dot(WetOver(h, a, vec4(a.yzw, b.x)) + WetOver(h, b, vec4(b.yzw, c.x)) + WetOver(h, c, vec4(c.yzw, d.x)), vec4(1.0)) + dot(WetOver(h, d, d.yzww).xyz, vec3(1.0))) / 15.0;\n" \
+    "	float relief = LightTweak.w > 0.0 ? smoothstep(0.03, 0.12, d.w - a.x) : 0.0;\n"                                                                                                           \
+    "	if (relief < 1.0) // (no heights to speak of: the water lies in patches of its own)\n"                                                                                                    \
+    "		rank = mix(0.15 + 0.7 * smoothstep(0.2, 0.8, 0.5 * WetNoise(at / 19.0) + 0.5 * WetNoise(at / 7.0)), rank, relief);\n"                                                                    \
+    "	float soft = mix(0.07, 0.4, smoothstep(1.0, 5.0, lod)); // (far off a texel is many heights' middle: partly wet)\n"                                                                       \
+    "	return smoothstep(-soft, soft, share - rank + soft * (2.0 * share - 1.0));\n"                                                                                                             \
+    "}\n"                                                                                                                                                                                       \
     "#endif\n"
 
 // After the normal map and the specular map, before the baked light's sheen (QVR_WORLD_FS_LIGHT): the texture darker,

@@ -4433,6 +4433,7 @@ Quake/vr/vr_weather.cpp|@cl 8
 Quake/vr/vr_weather.cpp|@cls 1
 Quake/vr/vr_weather.cpp|@r_refdef 1
 Quake/vr/vr_weather_test.cpp|@cl 11
+Quake/vr/vr_weather_test.cpp|@cl_entities 1
 Quake/vr/vr_weather_test.cpp|@cls 3
 Quake/vr/vr_weather_test.cpp|@r_refdef 1
 Quake/vr/vr_weather_test.cpp|@sv 1

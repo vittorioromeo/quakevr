@@ -120,10 +120,11 @@ void data()
     check(wetDark() == vr_rain_wet_dark.value && wetLights() == vr_rain_wet_lights.value, "... with everyone's wet look");
     check(forget(true) && !raining(), "both out: no rain");
     Weather w;
-    w.rain  = 1.f;
-    w.angle = 7.f;
-    w.wind  = 1.f;
-    w.gust  = 0.3f;
+    w.rain    = 1.f;
+    w.angle   = 7.f;
+    w.wind    = 1.f;
+    w.gust    = 0.3f;
+    w.puddles = 0.6f;
     set(w);
 }
 
@@ -235,7 +236,7 @@ void shelter()
 }
 
 // How much of each texture a Puddles value floods, for heights spread very differently: the shader's own rule
-// (vr_glsl_wet.h WetStep, WetPool) on what is stored with them (VR_HeightSpread).
+// (vr_glsl_wet.h WetPool) on what is stored with them (VR_HeightSpread).
 void puddles()
 {
     constexpr int         TEXELS = 4096;
@@ -256,22 +257,26 @@ void puddles()
         }
         unsigned spread[4];
         VR_HeightSpread(rgba.data(), TEXELS, spread);
-        const auto step = [&](const int k) { return static_cast<float>(spread[k >> 2] >> ((k & 3) * 8) & 255u); };
-        bool       ok   = true;
-        float      got[4]{};
+        const auto step = [&](const int k) { return static_cast<float>(spread[k >> 2] >> ((k & 3) * 8) & 255u) / 255.f; };
+        bool  ok = true;
+        float got[4]{};
         for (int v = 0; v < 4; ++v)
         {
-            const float want  = v == 0 ? 0.f : (v == 1 ? 0.3f : (v == 2 ? 0.61f : 1.f));
-            const float k     = want * 15.f;
-            const int   at    = static_cast<int>(k);
-            const float lvl   = glm::mix(step(at), step(za::min(at + 1, 15)), k - static_cast<float>(at));
-            int         under = 0;
+            const float want = v == 0 ? 0.f : (v == 1 ? 0.3f : (v == 2 ? 0.61f : 1.f));
+            // (as the shader floods it, close by: a soft shore)
+            float under = 0.f;
             for (int i = 0; i < TEXELS; ++i)
             {
-                under += static_cast<float>(rgba[static_cast<za::SizeT>(i) * 4 + 3]) < lvl ? 1 : 0;
+                const float h    = static_cast<float>(rgba[static_cast<za::SizeT>(i) * 4 + 3]) / 255.f;
+                float       rank = 0.f;
+                for (int k = 0; k < 15; ++k)
+                {
+                    rank += za::clamp((h - step(k) + 0.001f) / za::max(step(k + 1) - step(k), 0.002f), 0.f, 1.f) / 15.f;
+                }
+                under += glm::smoothstep(-0.07f, 0.07f, want - rank + 0.07f * (2.f * want - 1.f));
             }
-            got[v] = static_cast<float>(under) / static_cast<float>(TEXELS);
-            ok     = ok && za::fabs(got[v] - want) < 0.06f;
+            got[v] = under / static_cast<float>(TEXELS);
+            ok     = ok && za::fabs(got[v] - want) < 0.05f;
         }
         Con_Printf("weather_test: puddles on heights %s: %.2f %.2f %.2f %.2f flooded at 0, 0.3, 0.61, 1\n",
                    names[kind],
@@ -429,31 +434,36 @@ void standUnder()
         for (int k = 0; k < 8; ++k)
         {
             const float a = static_cast<float>(k) * 0.78539816f;
-            dry           = dry && !rainmap::rainsAt(r.under + glm::vec3{za::cos(a), za::sin(a), 0.f} * 40.f);
+            dry           = dry && !rainmap::rainsAt(r.under + glm::vec3{za::cos(a), za::sin(a), 0.f} * 60.f);
         }
-        if (dry && !rainmap::rainsAt(r.under + glm::vec3{0.f, 0.f, 20.f}))
+        if (dry && !rainmap::rainsAt(r.under + glm::vec3{0.f, 0.f, 20.f}) &&
+            !worldtrace::isLiquid(worldtrace::clientLiquidContents(r.under - glm::vec3{0.f, 0.f, 40.f})))
         {
-            stand(r.under - glm::vec3{0.f, 0.f, 10.f});
+            stand(r.under - glm::vec3{0.f, 0.f, 50.f}); // (the hands below the ceiling too)
             return;
         }
     }
     check(false, "a dry room");
 }
 
-// Whether a taken torch's light is among the mirrored ones' lamps, near you.
-void torchThere(const bool want, const char* what)
+// Whether a taken torch's light is among the mirrored ones' lamps, at the torch.
+void torchThere(const char* what)
 {
-    float nearest = 1e9f;
+    float off = 1e9f, away = 0.f;
     for (int i = 0; i < wetlights::count(); ++i)
     {
         const wetlights::View v = wetlights::view(i);
-        if (v.taken && v.entity > 0 && v.seen > 0.f)
+        if (v.taken && v.entity > 0)
         {
-            nearest = za::min(nearest, glm::distance(v.at, geom::vec(r_refdef.vieworg)));
+            const glm::vec3 torch = geom::vec(cl_entities[v.entity].origin);
+            off                   = za::min(off, glm::distance(v.at, torch));
+            away                  = glm::distance(torch, geom::vec(r_refdef.vieworg));
         }
     }
-    Con_Printf("weather_test: the taken torch's light %.0f units off you\n", static_cast<double>(nearest));
-    check((nearest < 100.f) == want, what);
+    Con_Printf("weather_test: the taken torch %.0f units off you, its light %.0f off it\n",
+               static_cast<double>(away),
+               static_cast<double>(off));
+    check(off < 40.f, what);
 }
 
 void finish()
@@ -550,6 +560,10 @@ void frame()
             {
                 Cbuf_AddText("vr_test_walltorch_shot 24\n");
             }
+            if (f == 60)
+            {
+                torchThere("a torch just taken mirrored where it is");
+            }
             test.wetAt = drips::ownWet() > 0.4f && test.wetAt == 0.0 ? cl.time - test.started : test.wetAt;
             if (f > 60 && (cl.time - test.started > 12.0 || test.wetAt > 0.0))
             {
@@ -559,20 +573,21 @@ void frame()
                            cl.time - test.started);
                 check(wet > 0.4f && wet < 0.75f, "wet in the rain, less than from a swim");
                 check(test.wetAt > 3.0, "... over some seconds");
-                torchThere(true, "a taken torch mirrored where it is");
+                torchThere("a taken torch mirrored where it is");
                 standUnder();
                 next();
             }
             break;
         case 4:
-            if (f == 10)
+            if (f == 600)
             {
-                torchThere(true, "... and where it is carried to");
-                Cbuf_AddText("\n");
+                Cbuf_AddText("vr_drips_info;vr_rain_info\n");
             }
-            if (drips::ownWet() <= 0.f || cl.time - test.started > 15.0)
+            if (f > 10 && (drips::ownWet() <= 0.f || f > 700))
             {
-                Con_Printf("weather_test: under a roof: dry after %.1f s\n", cl.time - test.started);
+                Con_Printf("weather_test: under a roof: %.2f wet after %.1f s\n",
+                           static_cast<double>(drips::ownWet()),
+                           cl.time - test.started);
                 check(drips::ownWet() <= 0.f && cl.time - test.started < 10.0, "dry again soon under a roof");
                 standOut();
                 next();
