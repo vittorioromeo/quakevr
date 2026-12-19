@@ -2,7 +2,7 @@
 
 #include "vr_hubmark.hpp"
 
-#include "vr_api_content.h"
+#include "vr_hubchoice.hpp"
 #include "vr_api_render.h"
 #include "vr_emissive.hpp"
 #include "vr_gfx.hpp"
@@ -14,7 +14,6 @@
 #include "vr_seat_dispatch.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_worldtext.hpp"
-#include "cvars/vr_cvars_misc_a.hpp"
 
 #include "q_defs.h"
 #include "client.h"
@@ -292,13 +291,6 @@ void command_f()
 }
 
 } // namespace
-
-int chosenHere()
-{
-    return svstatus::local().active && svstatus::local().onMap(VR_HubMap())
-               ? static_cast<int>(vr_activestartpaknameidx.value)
-               : -1;
-}
 
 int chosen()
 {

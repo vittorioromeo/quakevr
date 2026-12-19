@@ -15,7 +15,9 @@ def main(executable):
         # A valid minimal pack with a synthetic palette. No map or game assets.
         palette = bytes(range(256)) * 3
         directory = struct.pack("<56sii", b"gfx/palette.lmp", 12, len(palette))
-        commands = b"wait\necho dedicated_smoke_ok\nquit\n"
+        required = (b"vr_cache_info", b"vr_geomod_dump", b"vr_geomodx_dump", b"vr_scenario")
+        commands = b"wait\n" + b"".join(b"cmdlist " + name + b"\n" for name in required)
+        commands += b"echo dedicated_smoke_ok\nquit\n"
         directory += struct.pack("<56sii", b"server.cfg", 12 + len(palette), len(commands))
         header = struct.pack("<4sii", b"PACK", 12 + len(palette) + len(commands), len(directory))
         (assets / "pak0.pak").write_bytes(header + palette + commands + directory)
@@ -28,7 +30,11 @@ def main(executable):
             log += trace.read_bytes()
         if result.returncode or b'dedicated_smoke_ok' not in log:
             raise SystemExit(f"Dedicated smoke failed ({result.returncode}):\n{log[-1800:]!r}")
-        print("PASS dedicated server reached the command loop and exited cleanly")
+        listed = {line.strip() for line in log.splitlines()}
+        missing = [name.decode() for name in required if name not in listed]
+        if missing:
+            raise SystemExit(f"Missing dedicated commands: {missing}\n{log[-900:]!r}")
+        print("PASS dedicated server registered commands and exited cleanly")
 
 
 if __name__ == "__main__":
