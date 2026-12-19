@@ -337,8 +337,8 @@ is one whose face no leaf the ray's start can see (by vis) lists; and every worl
 - **Light and ground** (hubmood): the moon stands over the lake, left of the arch as the terrace sees it (`MOON_LIGHT`,
   the sky box's `HUB_MOON_MANGLE` the same), a fainter light from the other side (`_sun2`) keeping the cliffs behind it
   readable; fires in tight pools (`BRAZIER`, `TORCH`); faint lights before every carved name; the terrace paved in three
-  textures of one stone: worn flags, a border of setts, a way of dressed slabs to the arch and the bridge. Each has a
-  map of how wet it is (`textures_quetoo/qvr_hub*_spec.png`, `.mat`): the baked light's own sheen glints there.
+  textures of one stone: worn flags, a border of setts, a way of dressed slabs to the arch and the bridge. They are dry
+  stone, drawn to stand beside wswamp2_1 (its relief's slopes, near-black joints: `textures_quetoo/qvr_hub*`).
   Worldspawn `_qvr_moon` `"<yaw> <height>"`: the water's glints run towards a moon standing there (any map).
 - **Campaigns**: the lecterns (two rows of three either side of the way to the gate: id's Quake, Scourge of
   Armagon and Dissolution of Eternity on the left, the rerelease's Dimension of the Past, Dimension of the Machine and
