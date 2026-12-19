@@ -15698,7 +15698,12 @@ D: "I think D looks the best, especially when the wood texture underneath is a l
   (0.41 of wood_sign's colour; `FIRE_PLATES` in vrstart_gen.py, `button(board=)`). The letters are the wood times a colour, so
   a brightly lit board turns them brown. Judged in hubmood's moonlight (1760711442): letters' brightness of 255, near: QUAKE
   47 -> 14, SCOURGE 31 -> 9, ARCANE DIMENSIONS (away from the fire) 10. From the row: ARENA MODE 68 and QUOTH 30, beside the
-  other brazier, not changed. With its brazier out, QUAKE's dark plate is hard to read.
+  other brazier, not changed. Without the live firelight (`vr_torch_lights 0`) QUAKE's dark plate is hard to read.
+- **Not a bug of the hub: a picture without the firelight** (one VR picture in this work, QUAKE's fire as if out). It was an
+  old frame. In scripted runs (`vr_mock_fast`) the window is presented ten times a second of real time (`VR_SkipSwap`), and
+  `screenshot` reads the back buffer: on the frame after a present that is the buffer of the present before. Measured: 5 of
+  144 pictures here, 7 of 144 on next (2e379f6aaf); with a picture every frame, one in about 11 showed a frame 10 to 17
+  earlier. Not fixed here: `SCR_ScreenShot_f` could read the buffer `VID_LoadingLastFrame` names, as the loading panel does.
 - **A map asks for it** with `worldtext_look` and `worldtext_box` ("across down 0": the letters shrink until they fit; the
   largest capital is 8 units times `worldtext_scale`) on a func_worldtext_banner (its origin on the surface) or a
   func_button (`worldtext_at`: the label's middle on its plate). In vrstart_gen.py: `sign()`, `button(plate=...)`.
