@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "fe5c785d1dcb358c")
+#pragma detect_mismatch("qvr_tunables_table", "902205204186c985")
 #endif
 
 namespace qvr
@@ -111,9 +111,8 @@ inline constexpr Tunable vr_climb_water_leniency{"vr_climb_water_leniency", "8",
 inline constexpr Tunable vr_climb_water_min_height{"vr_climb_water_min_height", "18", tunableValue("18")};
 inline constexpr Tunable vr_climb_water_grab_time{"vr_climb_water_grab_time", "1.5", tunableValue("1.5")};
 inline constexpr Tunable vr_climbpush_water_high{"vr_climbpush_water_high", "20", tunableValue("20")};
-inline constexpr Tunable vr_carvedtext_outline{"vr_carvedtext_outline", "0", tunableValue("0")};
 #else
-extern Tunable tunables[3824]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3823]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_compat_muzzle = tunables[0];
 inline constexpr Tunable& vr_crouch_toggle_cancel = tunables[62];
 inline constexpr Tunable& vr_crates_exclude = tunables[66];
@@ -211,7 +210,6 @@ inline constexpr Tunable& vr_climb_water_leniency = tunables[3795];
 inline constexpr Tunable& vr_climb_water_min_height = tunables[3796];
 inline constexpr Tunable& vr_climb_water_grab_time = tunables[3797];
 inline constexpr Tunable& vr_climbpush_water_high = tunables[3798];
-inline constexpr Tunable& vr_carvedtext_outline = tunables[3823];
 #endif
 
 } // namespace qvr

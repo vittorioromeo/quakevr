@@ -53,7 +53,7 @@ OUT = os.path.join(ROOT, "quakevr", "maps", MAPNAME + ".map")
 TEXN = {
     "grass": "grass1_1", "grass2": "ground1_2", "path": "ground1_8", "sand": "rock3_2", "seabed": "ground1_5",
     "cliff": "rock5_2", "cliff2": "rock3_8", "cliffwet": "rock5_1", "moss": "rock4_2", "plank": "woodflr1_2",
-    "beam": "wood1_3", "log": "cliff2_1", "logend": "wood1_7", "board": "wood1_1", "rope": "rock3_8",
+    "beam": "wood1_3", "log": "cliff2_1", "logend": "wood1_7", "board": "wood1_1", "sign": "wood_sign", "rope": "rock3_8",
     "iron": "metal1_1", "flag": "azfloor1_1", "block": "wswamp2_1", "trim": "wall14_5", "water": "*04awater1",
     "portal": "*teleport", "sky": "sky1", "crystal": "tlight03", "button": "+0hubstone", "target": "qvr_target",
     "button_off": "hubstoneoff",
@@ -691,6 +691,15 @@ def wood(key, axis, rnd=RND):
              end=T("logend", scale=0.75))
 
 
+def sign_wood(axis, z):
+    """A pale board for cut words on an upright face (the dark frames and posts stay id's), its grain along `axis`, the
+    middle of a plank at the height `z` (a plank is 24 units: no joint runs through a name plate's words)."""
+    t = wood("sign", axis)  # (its random place along the grain)
+    _, u, _, _, _, su, _ = t.spec((-axis[1], axis[0], 0.0), (0.0, 0.0, z))
+    t.uoff = (16 - u[2] * z / su) % 64
+    return t
+
+
 def chamfer_box(x0, y0, z0, x1, y1, z1, c, tex):
     pts = []
     for x, sx in ((x0, 1), (x1, -1)):
@@ -863,11 +872,11 @@ def build_arrival(mw):
     bx, by = WELCOME
     for sx in (-70, 70):
         post(out, bx + sx, by, g - 10, g + 118, 5, square=False)
-    out.append(box(bx - 76, by - 3, g + 50, bx + 76, by + 3, g + 112, wood("board", (1, 0, 0))))
+    out.append(box(bx - 76, by - 3, g + 50, bx + 76, by + 3, g + 112, sign_wood((1, 0, 0), g + 81)))
     out.append(box(bx - 80, by - 5, g + 112, bx + 80, by + 5, g + 118, wood("beam", (1, 0, 0))))
     # the quick-start stand: a panel on two posts, facing south
     qx, qy = QUICK
-    out.append(box(qx - 40, qy - 4, g + 6, qx + 40, qy + 4, g + 104, wood("board", (1, 0, 0))))
+    out.append(box(qx - 40, qy - 4, g + 6, qx + 40, qy + 4, g + 104, sign_wood((1, 0, 0), g + 55)))
     out.append(box(qx - 50, qy - 6, g + 104, qx + 50, qy + 6, g + 110, wood("beam", (1, 0, 0))))  # (its words: hubtext)
     for sx in (-44, 44):
         post(out, qx + sx, qy, g - 10, g + 104, 4)
@@ -878,7 +887,7 @@ def build_arrival(mw):
     out.append(chamfer_box(cx - hw - 3, cy - 3, g + 62, cx + hw + 3, cy + 25, g + 68, 2, T("trim", scale=0.5)))
     # a board on it, on two iron straps: the save's map, campaign and age are cut into it (build_entities)
     bw, z0, z1 = SAVE_BOARD["half"], g + 68 + SAVE_BOARD["foot"], g + 68 + SAVE_BOARD["foot"] + SAVE_BOARD["tall"]
-    out.append(box(cx - bw, cy + 6, z0, cx + bw, cy + 10, z1, wood("board", (1, 0, 0))))
+    out.append(box(cx - bw, cy + 6, z0, cx + bw, cy + 10, z1, sign_wood((1, 0, 0), (z0 + z1) / 2)))
     out.append(box(cx - bw - 2, cy + 4, z1, cx + bw + 2, cy + 12, z1 + 3, wood("beam", (1, 0, 0))))
     for k in (-1, 1):
         out.append(box(cx + k * 13 - 1.5, cy + 10, g + 68, cx + k * 13 + 1.5, cy + 12, z1, T("iron", scale=0.5)))
@@ -972,7 +981,7 @@ def build_terrace(mw):
         out.append(hull(q, T("block", mode="face", scale=0.5)))
     # its sign (hubtext): a board hung before the arch's crown on two iron straps; its words are cut into it
     sx0, sx1, sy, sz = gx - GATE_SIGN["half"], gx + GATE_SIGN["half"], GATE_SIGN["y"], GATE_SIGN["z"]
-    out.append(box(sx0, sy, sz, sx1, sy + 4, sz + GATE_SIGN["tall"], wood("board", (1, 0, 0))))
+    out.append(box(sx0, sy, sz, sx1, sy + 4, sz + GATE_SIGN["tall"], sign_wood((1, 0, 0), sz + GATE_SIGN["tall"] / 2)))
     for k in (-1, 1):
         kx = gx + k * 62
         out.append(box(kx - 3, sy - 1, sz - 2, kx + 3, sy + 5, sz + GATE_SIGN["tall"] + 2, T("iron", scale=0.5)))
@@ -1689,7 +1698,7 @@ def name_plate(mw, x, y, z, angle, width, tall):
         out.append(box(min(xs), min(ys), z + v0, max(xs), max(ys), z + v1, tex))
 
     w, h = width / 2, tall / 2
-    piece(-w, w, -h, h, 0, PLATE_OUT, wood("board", (abs(dy), abs(dx), 0)))
+    piece(-w, w, -h, h, 0, PLATE_OUT, sign_wood((abs(dy), abs(dx), 0), z))
     for s in (-1, 1):
         piece(min(s * w, s * (w + 1)), max(s * w, s * (w + 1)), -h - 0.5, h + 0.5, 0, PLATE_OUT + 0.75, T("iron", scale=0.5))
     return (x - dx * PLATE_OUT, y - dy * PLATE_OUT, z)
@@ -1853,7 +1862,7 @@ def build_entities(mw):
     # (over the way in, between the torches on either side of it: it stood in front of one of them)
     hy, hz = 0.5 * (y0 + y1), z + 92
     out = part(mw, "pavilion: sign")
-    out.append(box(x0 - 30, hy - 46, hz - 15, x0 - 26, hy + 46, hz + 15, wood("board", (0, 1, 0))))
+    out.append(box(x0 - 30, hy - 46, hz - 15, x0 - 26, hy + 46, hz + 15, sign_wood((0, 1, 0), hz)))
     out.append(box(x0 - 31, hy - 49, hz + 15, x0 - 25, hy + 49, hz + 19, wood("beam", (0, 1, 0))))
     for k in (-38, 38):  # (hung from the roof)
         out.append(box(x0 - 29, hy + k - 1, hz + 19, x0 - 27, hy + k + 1, z + 184, T("iron", scale=0.5)))

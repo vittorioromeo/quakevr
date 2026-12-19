@@ -21,7 +21,6 @@
 #include "vr_protocol.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_worldtext.hpp"
-#include "tunables/vr_tunables_misc_c.hpp"
 
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -30,12 +29,10 @@
 #include <glm/vec4.hpp>
 
 #include "Zancle/Base/IntTypes.hpp"
-#include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 
 #include <stddef.h>
@@ -66,28 +63,15 @@ constexpr int   maxLights = 8; // CutLights
 constexpr int   mapLights = 5; // of them the map's at most, the rest for the moving ones
 
 // How wood is cut (vr_carvedtext_glsl.h's Cut and Paint).
-constexpr float     wallSlope  = 2.f;  // the groove's walls: down so many times as far as across
-constexpr float     floorDepth = 3.6f; // texels (a capital is capTall * grain of them)
-constexpr float     brink      = 0.5f; // its rounding, texels
-constexpr float     around     = 45.f; // the light from all round, beside what a map light at 100 gives
-constexpr glm::vec3 burnt{0.22f, 0.17f, 0.15f};
-constexpr glm::vec3 charred{0.1f, 0.08f, 0.07f};
+constexpr float     wallSlope  = 2.f;            // the groove's walls: down so many times as far as across
+constexpr float     floorDepth = 3.6f;           // texels (a capital is capTall * grain of them)
+constexpr float     brink      = 0.5f;           // its rounding, texels
+constexpr float     around     = 45.f;           // the light from all round, beside what a map light at 100 gives
+constexpr glm::vec3 charred{0.1f, 0.08f, 0.07f}; // what the cut's inside is multiplied by
 
-// The wood round the letters (Rim, RimShape): a stain in it, so the wood's own colour and light show through.
-struct Outline
-{
-    glm::vec3 letter; // what the cut's inside is multiplied by
-    glm::vec3 wood;   // ... and the wood beside it
-    float     width;  // texels (0: no outline)
-    float     soft;   // 0 an even band, 1 fading out
-    float     uneven; // how much its width varies along it
-};
-constexpr Outline outlines[]{
-    {burnt, {1.f, 1.f, 1.f}, 0.f, 0.f, 0.f},
-    {burnt, {0.45f, 0.36f, 0.3f}, 4.f, 0.f, 0.f},
-    {burnt, {0.36f, 0.28f, 0.23f}, 11.f, 1.f, 0.4f},
-    {charred, {0.5f, 0.41f, 0.34f}, 3.5f, 0.f, 0.f},
-};
+// The thin dark-wood band round the letters: a stain in the wood, so its own colour and light show through.
+constexpr glm::vec3 bandWood{0.5f, 0.41f, 0.34f};
+constexpr float     bandWidth = 3.5f; // texels
 
 struct Corner
 {
@@ -99,7 +83,7 @@ struct Corner
 
 struct Ubo
 {
-    glm::vec4 right, up, facing, cut, paint, rim, rimShape;
+    glm::vec4 right, up, facing, cut, paint, rim;
     glm::vec4 lights[maxLights];
 };
 
@@ -155,9 +139,9 @@ mem::AssetCache<Font> font{"carved letters"};
     return za::max(rgb[0], za::max(rgb[1], rgb[2]));
 }
 
-// The picture from it: red how far inside (over 128) or outside its letter a place is, along the nearer axis (an even
-// border round square steps has square corners); green how far outside, straight. The letters' own drop shadow, far
-// darker than they, is left out: the groove has a real one.
+// The picture from it: how far inside (over 128) or outside its letter a place is, along the nearer axis (an even
+// border round square steps has square corners). The letters' own drop shadow, far darker than they, is left out: the
+// groove has a real one.
 void makeFont()
 {
     int brightest = 0;
@@ -209,7 +193,7 @@ void makeFont()
                 const float px = (static_cast<float>(tx) + 0.5f) / grain, py = (static_cast<float>(ty) + 0.5f) / grain;
                 const int   cx = tx / grain, cy = ty / grain;
                 const bool  in   = solid[cy][cx];
-                float       edge = spread, away = in ? 0.f : spread;
+                float       edge = spread;
                 for (int y = cy - spread; y <= cy + spread; y++)
                 {
                     for (int x = cx - spread; x <= cx + spread; x++)
@@ -223,13 +207,10 @@ void makeFont()
                         const float dx = za::max(0.f, za::max(fx - px, px - fx - 1.f));
                         const float dy = za::max(0.f, za::max(fy - py, py - fy - 1.f));
                         edge           = za::min(edge, za::max(dx, dy));
-                        away           = in ? 0.f : za::min(away, za::sqrt(dx * dx + dy * dy));
                     }
                 }
-                const float   r     = 128.f + (in ? edge : -edge) * (127.f / spread);
-                const za::U32 red   = static_cast<za::U32>(r + 0.5f);
-                const za::U32 green = static_cast<za::U32>(away * (255.f / spread) + 0.5f);
-                font.texels[static_cast<za::SizeT>(cellY + ty) * pictureWidth + cellX + tx] = red | green << 8 | 0xff000000u;
+                const za::U32 r = static_cast<za::U32>(128.5f + (in ? edge : -edge) * (127.f / spread));
+                font.texels[static_cast<za::SizeT>(cellY + ty) * pictureWidth + cellX + tx] = r * 0x010101u | 0xff000000u;
             }
         }
     }
@@ -466,19 +447,14 @@ void drawText(za::SizeT index, const worldtext::WorldText& wt, const glm::vec3& 
         findLights(lit);
     }
 
-    const int      chosen = za::clamp(static_cast<int>(vr_carvedtext_outline.value),
-                                      0,
-                                      static_cast<int>(za::getArraySize(outlines)) - 1);
-    const Outline& o      = outlines[chosen];
-    Ubo            ubo{};
-    const bool     dim = wt.dim || wt.greyed;
-    ubo.right  = {right, texels};
-    ubo.up     = {up, dim ? 0.55f : 1.f};
-    ubo.facing = {facing, 0.f};
+    Ubo        ubo{};
+    const bool dim = wt.dim || wt.greyed;
+    ubo.right      = {right, texels};
+    ubo.up         = {up, dim ? 0.55f : 1.f};
+    ubo.facing     = {facing, 0.f};
     // A greyed one (a button that can't be used): worn shallow, nearly the surface's own colour.
-    ubo.paint    = {dim ? glm::mix(glm::vec3{0.8f}, glm::min(o.letter, glm::vec3{1.2f}), 0.25f) : o.letter, around};
-    ubo.rim      = {dim ? glm::mix(glm::vec3{1.f}, o.wood, 0.3f) : o.wood, 0.f};
-    ubo.rimShape = {o.width, o.soft, o.uneven, 0.f};
+    ubo.paint = {dim ? glm::mix(glm::vec3{0.8f}, charred, 0.25f) : charred, around};
+    ubo.rim   = {dim ? glm::mix(glm::vec3{1.f}, bandWood, 0.3f) : bandWood, bandWidth};
     for (int i = 0; i < lit.count; i++)
     {
         ubo.lights[i] = lit.lights[i];

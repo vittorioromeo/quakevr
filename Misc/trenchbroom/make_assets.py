@@ -115,6 +115,30 @@ def tex_trim(w, h, base, stripe, seed=2):
     return img
 
 
+def tex_board(w, h, base, seed, plank=32):
+    """Dressed boards with their grain up the picture (as id's wood), tiling: long faint streaks and few dark ones, so
+    that words cut into them stay clear."""
+    rnd = random.Random(seed)
+    streak = [1.0 + (rnd.random() - 0.5) * 0.16 for _ in range(w)]
+    tone = [1.0 + (rnd.random() - 0.5) * 0.10 for _ in range(w // plank)]
+    marks = {}  # short darker or paler runs along the grain
+    for _ in range(w * h // 90):
+        x, y, k = rnd.randrange(w), rnd.randrange(h), rnd.choice((0.80, 0.86, 1.08))
+        for i in range(rnd.randrange(5, 22)):
+            marks[x, (y + i) % h] = k
+    img = []
+    for y in range(h):
+        row = []
+        for x in range(w):
+            wander = int(1.5 + 1.5 * math.sin(2 * math.pi * (y / h + x // plank * 0.37)))  # the grain's slow bend
+            k = streak[(x + wander) % w] * tone[x // plank] * marks.get((x, y), 1.0)
+            at = x % plank
+            k *= 0.50 if at == 0 else 1.10 if at == 1 else 0.86 if at == plank - 1 else 1.0  # the joint, its lit edge
+            row.append((shade(base, k), False))
+        img.append(row)
+    return img
+
+
 def tex_panel(w, h, face, frame, seed=3):
     n = noise_field(w, h, seed, 0.08)
     img = []
@@ -330,6 +354,8 @@ TEXTURES = [
     ("qvr_target", lambda: tex_target(64, 64)),
     # vrstart's lanterns (Misc/quakevr/maps/vrstart_gen.py)
     ("qvr_lantern", lambda: tex_lantern(32, 32)),
+    # ... and the boards its words are cut into, paler and calmer than id's wood
+    ("wood_sign", lambda: tex_board(64, 64, (82, 70, 53), 21)),
     # vrtutorial's painted arrows and hazard stripes (Misc/quakevr/maps/vrtutorial_gen.py)
     ("{qvr_arrow", lambda: tex_arrow(64, 64)),
     ("qvr_hazard", lambda: tex_hazard(64, 64)),

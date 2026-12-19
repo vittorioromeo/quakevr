@@ -18,8 +18,7 @@
     "	vec4	Facing; // xyz out of the surface\n"                                                              \
     "	vec4	Cut; // x the walls' slope, y the floor's depth, z the brink's rounding (texels), w the lights\n" \
     "	vec4	Paint; // rgb what the cut's inside is multiplied by, w the light from all round\n"               \
-    "	vec4	Rim; // rgb what the wood beside a letter is multiplied by\n"                                          \
-    "	vec4	RimShape; // x how far it reaches (texels, 0 none), y 0 an even band 1 fading out, z how uneven\n"      \
+    "	vec4	Rim; // rgb what the wood beside a letter is multiplied by, w how far that reaches (texels)\n"  \
     "	vec4	CutLights[8]; // xyz where, w how strong it is there on a face turned to it\n"                    \
     "};\n"
 
@@ -58,19 +57,14 @@
     "\n"                                                                                                               \
     "layout(location=0) out vec4 out_fragcolor;\n"                                                                     \
     "\n"                                                                                                               \
-    "vec2 CarveFields(vec2 t, vec3 cell, float lod) // y how far outside the letter, straight\n" \
-    "{\n"                                                                                         \
-    "	vec2 uv = cell.xy + clamp(t - vec2(cell.z, 0.0), vec2(CARVE_LOW), vec2(CARVE_HIGH));\n"   \
-    "	vec2 f = textureLod(CarvedLetters, uv / vec2(textureSize(CarvedLetters, 0)), lod).rg;\n" \
-    "	return vec2((f.r * 255.0 - 128.0) / 127.0, f.g) * CARVE_SPREAD;\n"                        \
-    "}\n"                                                                                         \
-    "float CarveField(vec2 t, float lod)\n"                                                       \
-    "{\n"                                                                                         \
-    "	return CarveFields(t, in_own, lod).x;\n"                                                  \
-    "}\n"                                                                                         \
+    "float CarveField(vec2 t, vec3 cell, float lod)\n" \
+    "{\n" \
+    "	vec2 uv = cell.xy + clamp(t - vec2(cell.z, 0.0), vec2(CARVE_LOW), vec2(CARVE_HIGH));\n" \
+    "	return (textureLod(CarvedLetters, uv / vec2(textureSize(CarvedLetters, 0)), lod).r * 255.0 - 128.0) * (CARVE_SPREAD / 127.0);\n" \
+    "}\n" \
     "float CarveDepth(vec2 t, float lod)\n"                                                                            \
     "{\n"                                                                                                              \
-    "	float d = CarveField(t, lod), a = d + Cut.z;\n"                                                                   \
+    "	float d = CarveField(t, in_own, lod), a = d + Cut.z;\n"                                                                   \
     "	float deep = Cut.x * (d >= Cut.z ? d : a <= 0.0 ? 0.0 : a * a / (4.0 * Cut.z));\n"                                \
     "	return min(deep, Cut.y) * Up.w;\n"                                                                                \
     "}\n"                                                                                                              \
@@ -116,17 +110,13 @@
     "		light = mix(1.0, clamp(cut_light / max(flat_light, 1e-3), 0.12, 2.2), relief);\n"                                \
     "	}\n"                                                                                                              \
     "	// (a little wider than cut once a stroke is a pixel or two: it stays legible)\n"                                 \
-    "	float inside = clamp(CarveField(t, lod) / max(texel, 0.5) + 0.5 + 0.45 * smoothstep(1.0, 4.0, texel), 0.0, 1.0);\n" \
+    "	float inside = clamp(CarveField(t, in_own, lod) / max(texel, 0.5) + 0.5 + 0.45 * smoothstep(1.0, 4.0, texel), 0.0, 1.0);\n" \
     "	vec3 wood = vec3(1.0);\n"                                                                              \
-    "	if (RimShape.x > 0.0 && inside < 1.0)\n"                                                               \
-    "	{\n"                                                                                                   \
-    "		vec2 a = CarveFields(t, in_own, lod), b = CarveFields(t, in_before, lod), c = CarveFields(t, in_next, lod);\n" \
-    "		float ragged = sin(t.x * 0.31 + 2.0 * sin(t.y * 0.23)) * sin(t.y * 0.37 + 1.7 * sin(t.x * 0.19));\n" \
-    "		float reach = RimShape.x * (1.0 + RimShape.z * ragged);\n"                                         \
-    "		float band = clamp((max(a.x, max(b.x, c.x)) + reach) / max(texel, 0.5) + 0.5, 0.0, 1.0);\n"        \
-    "		float fading = smoothstep(0.0, 1.0, 1.0 - min(a.y, min(b.y, c.y)) / reach);\n"                     \
-    "		wood = mix(wood, Rim.rgb, mix(band, fading, RimShape.y));\n"                                       \
-    "	}\n"                                                                                                   \
+    "	if (inside < 1.0)\n" \
+    "	{\n" \
+    "		float near = max(CarveField(t, in_own, lod), max(CarveField(t, in_before, lod), CarveField(t, in_next, lod)));\n" \
+    "		wood = mix(wood, Rim.rgb, clamp((near + Rim.w) / max(texel, 0.5) + 0.5, 0.0, 1.0));\n" \
+    "	}\n" \
     "	vec3 f = mix(wood, Paint.rgb * (1.0 - 0.25 * deepness * relief), inside) * light;\n"                         \
     "	float dark = clamp(1.0 - min(f.r, min(f.g, f.b)), 0.0, 1.0);\n"                                                   \
     "	out_fragcolor = vec4(max(f - 1.0 + dark, vec3(0.0)), dark);\n"                                                    \

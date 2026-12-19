@@ -15630,8 +15630,9 @@ Lamps"; `vr_texstudio paint <texture>` opens it.
 His words: "a "carved wood" style for the letters without background/borders that could be applied directly on top of the
 wood geometry, even better if we had a generated matching relief/bump map". Then, of the first version: "I like the burnt
 wood, but in both the pillars and billboards I'd prefer a different font, this one looks too high-poly/detailed. Can you
-try with the original quake text font [...] a few variants with a subtle dark-wood colored stroke/outline". **The outline
-is his to pick: not final.** Code: `Quake/vr/vr_carvedtext.cpp`, `vr_carvedtext_glsl.h`; the map: vrstart_gen.py.
+try with the original quake text font [...] a few variants with a subtle dark-wood colored stroke/outline". Of four he picked
+D: "I think D looks the best, especially when the wood texture underneath is a lighter color." Code:
+`Quake/vr/vr_carvedtext.cpp`, `vr_carvedtext_glsl.h`; the map: vrstart_gen.py; the boards: make_assets.py.
 
 - **How.** A world text with a look (`worldtext::Look::Wood`) is no screen: each letter is a square on the surface, and the shader multiplies
   what is drawn there. The wood's own texture, light, shadows and fog show through. A groove's depth
@@ -15644,15 +15645,19 @@ is his to pick: not final.** Code: `Quake/vr/vr_carvedtext.cpp`, `vr_carvedtext_
   again. Distances go along the nearer axis, so the pixels' steps keep their square corners. The font's own drop shadow is
   left out. Letters are set by their own widths, a pixel and a half apart (the font's 8-pixel cells leave holes beside an
   I and would make every line a fifth smaller).
-- **Outlines** (`vr_carvedtext_outline`, a tunable while he picks; then a constant): 0 none; 1 a thin dark-wood band; 2 a
-  wider, fading burn; 3 the letters charred darker, with a thin band. A stain (the wood times a colour), not ink. Two
-  letters' outlines meet without doubling: each letter's square looks at its neighbours' distances too.
+- **The look:** the letters charred nearly black, a thin dark-wood band round them. The band is a stain (the wood times a
+  colour), not ink. Two letters' bands meet without doubling: each letter's square looks at its neighbours' distances too.
+- **The boards** under the words are a texture of ours, `wood_sign` (make_assets.py `tex_board`, 64 x 64 in quakevr_dev.wad):
+  weathered boards, paler and greyer than id's wood1_1 and with a calmer grain, on every sign and name plate
+  (`sign_wood()`: planks 24 units wide, no joint through a plate's words). Frames and posts stay id's dark wood. A first,
+  lighter one went nearly white beside the fire.
 - **A map asks for it** with `worldtext_look` and `worldtext_box` ("across down 0": the letters shrink until they fit; the
   largest capital is 8 units times `worldtext_scale`) on a func_worldtext_banner (its origin on the surface) or a
   func_button (`worldtext_at`: the label's middle on its plate). In vrstart_gen.py: `sign()`, `button(plate=...)`.
 - **Greyed out:** game code calls `VR_Button_LabelGrey (button, true)` (or `worldtext_hsetlook`'s third argument) at any time:
-  worn shallow, near the surface's own colour. A campaign that isn't installed does it by itself; a screen's label still
-  says "(unavailable)".
+  worn shallow, near the surface's own colour. So is one whose text starts `{off}` or, on a flat screen, `{vronly}`
+  (hubmode's `WorldText::greyed`): a campaign that isn't installed, VR CALIBRATION without a headset. Their buttons' embers
+  are out too.
 - **The hub:** the arrival's board, the stand (its board made taller for words that floated over it), a new board over the
   gate on iron bars with two lanterns, a hung board in the hut's way in, burnt wood plates over the campaigns' buttons, the
   stand's and Continue's, and a board on Continue's lectern: the text `{continue}` is the save Continue would load, as it is now
@@ -15665,9 +15670,11 @@ is his to pick: not final.** Code: `Quake/vr/vr_carvedtext.cpp`, `vr_carvedtext_
   units tall, DISSOLUTION OF ETERNITY 2.1.
 - **Cost:** a quad a letter, drawn per eye as the decals; no render target (a screen had one each). Not timed yet (his game was
   running). The map has one new light and two lanterns, at the gate's sign.
-- **Left as it was:** "SELECTED" (agent/hubmode takes it away). Once hubmode's `WorldText::greyed` is in, `drawText` should treat
-  it as `dim`.
 - **build_boundary_test's "Missing compilation units"** comes from an old compile_commands.json: `compile_db.py` writes it
   again (the message says so now).
-- **Tests:** hub_start_test 7/0 and hub_picture_test 17/0, vr_multiview_check 112/0, mp_version and mp_coop 12/0 each,
-  mp_bandwidth 10/0, mp_fuzz 17/0; every program compiles under the Quest's ES profile (gles_render_test).
+- **Continue's board follows the save:** a newer save put into the folder while standing there is carved as soon as the game
+  looks for saves again (the main menu opening, `vr_continue_info`, the hub's load); its age goes on by itself.
+- **Joined here** (2026-12-19): agent/hubbutton, hubmode and hubhut, so that one branch builds the round's map. hubmood is not in.
+- **Tests** (the joined map, fast preset): hub_start_test 7/0, hub_picture_test 25/0, hub_mode_test 37/0, mp_hubmode 13/0,
+  vr_worldui_map_test nobuttons on vrstart VR 38/0, flat 44/0, flatpress_test 34/0, flatpress_range_test 21/0,
+  flatpress_strafe_test 11/0, vr_multiview_check on e1m1 112/0.

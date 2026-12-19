@@ -4266,4 +4266,3 @@ QVR_TUNABLE(vr_shootlights_break_volume, "1") // ... a break's smash: its volume
 QVR_TUNABLE(vr_shootlights_loose, "32") // ... a lamp with nothing solid behind it (a fixture's drawn shell): broken by what goes through it and stops within this many units behind it -- a nail, a thrown thing, a blow (a bullet: anywhere on its way)
 QVR_TUNABLE(vr_shootlights_near, "8") // ... a hit on a light texture between its lamps (no lamp texel there) breaks the nearest lamp on that face within this many texels (0: only a hit on a lamp)
 QVR_TUNABLE(vr_shootlights_attenuation, "0.6") // ... the glass sounds' attenuation (Quake's: 1 normal, 0.5 heard twice as far)
-QVR_TUNABLE(vr_carvedtext_outline, "0") // the hub's cut letters (vr_carvedtext.cpp): 0 burnt, no outline; 1 a thin dark-wood band round them; 2 a wider, fading burn; 3 charred letters in a thin band

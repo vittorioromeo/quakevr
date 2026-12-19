@@ -43,8 +43,8 @@ struct WorldText
     HAlign     hAlign{HAlign::Left};
     float      scale{1.f};
     Look       look{Look::Screen};
-    bool       dim{false}; // a cut one greyed out (what it names can't be used)
-    glm::vec2  box{0.f};   // a cut one's room in units, across and down (0: as large as `scale` says)
+    bool       dim{false};    // a cut one greyed out (what it names can't be used)
+    glm::vec2  box{0.f};      // a cut one's room in units, across and down (0: as large as `scale` says)
     bool       greyed{false}; // the client's: what it names can't be used (its text came with "{off}" first, or with
                               // "{vronly}" in flat-screen play: vr_msgtokens.hpp): drawn dim
 };
