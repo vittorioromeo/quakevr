@@ -11,12 +11,12 @@ trodden earth path and a dark lake, all drawn here (nobody else's picture).
     qvr_hubdirt     the paths: dark trodden earth, flat stones sunk in it (128 x 128)
     *qvr_hubwater   the lake: nearly black blue-green, little contrast (64 x 64)
 - quakevr/textures_quetoo/qvr_hub*: each ground texture's material, read by the game's external maps (vr_extmaps.cpp;
-  Quetoo's own files there are not touched): _norm.png (the bumps, the height in its alpha), _spec.png (how wet each
-  texel is: the joints and the hollows shine, the dry crowns barely), .mat (how bright and how tight the shine), and
-  the picture itself, which the game compares with the texture drawn.
+  Quetoo's own files there are not touched): _norm.png (the bumps, the height in its alpha; RELIEF times the
+  picture's size), _spec.png (the little gloss dry stone has, none in joints and pits), .mat (how bright and how tight
+  it is), and the picture itself, which the game compares with the texture drawn.
 
-The renderer's own sheen does the rest: a map compiled with -lux knows where its light comes from, so a wet hollow
-glints towards the fire or the moon that lights it. Deterministic.
+The stone is meant to stand beside Quake's own (wswamp2_1, the pillars' and the rim's): its texel size, near-black joints
+and pits, its relief's slopes. It is dry: wetness is the game's to add, not the texture's. Deterministic.
 """
 import argparse
 import os
@@ -35,8 +35,9 @@ from make_vrdestruct_textures import fbm, grey, lit, mix, noise  # noqa: E402
 WAD = os.path.join(ROOT, "quakevr", "wads", "qvr_hubground.wad")
 MATS = os.path.join(ROOT, "quakevr", "textures_quetoo")
 
-STONE = (29, 26, 23)     # one quarry: every stone texture's colour
-JOINT = (9, 9, 9)
+STONE = (25, 18, 12)     # one quarry: every stone texture's colour
+JOINT = (3, 3, 3)
+RELIEF = 2               # the normal maps' texels to one of the texture's (its neighbours' have 4)
 
 
 def flags(w, h, nx, ny, seed, jitter=0.36, power=3.5):
@@ -78,38 +79,49 @@ def slab_rows(w, spec):
     return dist, ident, n
 
 
-def stone(dist, ident, n, seed, joint=1.8, edge=4.5, tint=0.13, wear=0.0, wet=0.35):
-    """Colour, height (0..1) and wetness (0..1) of a paving from its joints' distances."""
+def stone(dist, ident, n, seed, joint=1.8, edge=4.5, tint=0.13, wear=0.0):
+    """Colour and height (0..1) of a paving from its joints' distances: dry stone beside the pillars' (wswamp2_1), so
+    with its grain, its pits and cracks near black, its broken edges; `wear`: the hollows walked smooth."""
     h, w = dist.shape
     rnd = np.random.default_rng(seed)
-    dist = dist + noise(w, h, seed + 1, 2.0) * 0.5
+    dist = dist + noise(w, h, seed + 1, 2.0) * 0.7 + noise(w, h, seed + 5, 0.8) * 0.15      # edges broken, not drawn
     crown = np.clip((dist - joint) / edge, 0, 1)
     crown = crown * crown * (3 - 2 * crown)
     level = rnd.uniform(-1, 1, n)[ident]                       # each stone a little higher or lower
     hollow = fbm(w, h, seed + 2, 22, 3)                        # worn hollows across a stone
-    grain = fbm(w, h, seed + 3, 2.4, 3)
-    pits = np.clip(noise(w, h, seed + 4, 1.6) - 2.1, 0, 1)
-    height = crown * (0.80 + 0.07 * level + 0.05 * hollow * (1 - wear) + 0.018 * grain - 0.14 * pits)
+    lumps = fbm(w, h, seed + 6, 7, 2)                          # the cut face's knobs, as on the pillars' blocks
+    grain = fbm(w, h, seed + 3, 1.6, 2)
+    pits = np.clip(fbm(w, h, seed + 4, 2.4, 2) - 1.9, 0, 1)
+    crack = np.clip(1 - np.abs(noise(w, h, seed + 7, 9)) * 9, 0, 1) * (rnd.random(n) < 0.45)[ident]
+    cut = np.clip(pits + 0.8 * crack, 0, 1.4)
+    height = crown * (0.74 + 0.06 * level + 0.05 * hollow * (1 - wear) + (0.09 - 0.03 * wear) * lumps + 0.012 * grain
+                      - 0.30 * cut)
     height = np.clip(height, 0, 1)
     hue = rnd.normal(0, 1, n)[ident]
-    tone = (1 + tint * rnd.uniform(-1, 1, n)[ident]) * (1 + 0.09 * grain + 0.05 * hollow + 0.10 * wear)
-    tone = tone * mdt.bumps(height, 1.1) * (1 - 0.35 * pits)
-    col = lit(grey(w, h, STONE) + hue[..., None] * np.array((0.7, 0.0, -0.7)), tone)
-    col = mix(col, JOINT, (1 - crown) * 0.92)
-    # water stands where it is low: the joints, the stones that sank, the hollows
-    pool = np.clip(0.5 + 0.9 * (-hollow * 0.45 - level * 0.5 + fbm(w, h, seed + 8, 40, 2) * 0.45) + (wet - 0.5), 0, 1)
-    damp = np.clip(pool + (1 - crown) * 0.55, 0, 1)
-    col = lit(col, 1 - 0.28 * damp)                            # wet stone is darker
-    return col, height, damp
+    tone = (1 + tint * rnd.uniform(-1, 1, n)[ident]) * (1 + 0.15 * grain + 0.17 * lumps + 0.06 * hollow + 0.06 * wear)
+    tone = np.clip(tone * mdt.bumps(height, 2.2), 0.12, 2.2) * (1 - 0.75 * np.clip(cut, 0, 1))
+    col = lit(grey(w, h, STONE) + hue[..., None] * np.array((1.2, 0.0, -1.2)), tone)
+    return mix(col, JOINT, np.clip((1 - crown) * 1.05, 0, 1)), height
 
 
-def normals(height, depth, wet):
-    """RGBA: the bumps of a height field `depth` texels deep, calmed where water stands; the height in the alpha."""
-    z = height * depth
+def finer(a, seed, rough):
+    """A tiling field at RELIEF times its size (smooth between the texels), with `rough` of grain finer than a texel."""
+    h, w = a.shape
+    f = np.fft.fft2(a)
+    big = np.zeros((h * RELIEF, w * RELIEF), complex)
+    for ys in (slice(0, h // 2), slice(-(h // 2), None)):
+        for xs in (slice(0, w // 2), slice(-(w // 2), None)):
+            big[ys, xs] = f[ys, xs]
+    b = np.real(np.fft.ifft2(big)) * RELIEF * RELIEF
+    return np.clip(b + rough * fbm(w * RELIEF, h * RELIEF, seed, 2.2, 2) * np.clip(b * 2.5, 0, 1), 0, 1)
+
+
+def normals(height, depth):
+    """RGBA: the bumps of a height field (RELIEF times the texture's size) `depth` texels deep; the height in the alpha."""
+    z = height * depth * RELIEF
     dx = (np.roll(z, -1, 1) - np.roll(z, 1, 1)) / 2
     dy = (np.roll(z, -1, 0) - np.roll(z, 1, 0)) / 2
-    calm = 1 - 0.75 * np.clip(wet * 1.4 - 0.4, 0, 1)
-    n = np.dstack((-dx * calm, dy * calm, np.ones_like(z)))
+    n = np.dstack((-dx, dy, np.ones_like(z)))
     n /= np.sqrt((n * n).sum(-1, keepdims=True))
     a = 0.5 + 0.5 * height                                     # (the surface 255; as deep as pbr_generate.py's bound)
     return np.dstack((np.round((n * 0.5 + 0.5) * 255), np.round(a * 255))).clip(0, 255).astype(np.uint8)
@@ -117,20 +129,19 @@ def normals(height, depth, wet):
 
 def hubstone1():
     d, i, n = flags(256, 256, 9, 9, 4101, jitter=0.28)
-    return stone(d, i, n, 4110, joint=0.7, edge=2.4, tint=0.13)
+    return stone(d, i, n, 4110, joint=0.2, edge=2.0, tint=0.13)
 
 
 def hubstone2():
     # three slabs wide, seven courses: 64 units across at scale 0.5, the way's width
     d, i, n = slab_rows(128, [(36, [46, 40, 42], 0), (37, [38, 48, 42], 22), (36, [44, 36, 48], 6), (37, [50, 40, 38], 28),
                               (36, [40, 46, 42], 12), (37, [44, 44, 40], 34), (37, [36, 48, 44], 18)])
-    col, height, damp = stone(d, i, n, 4210, joint=1.1, edge=2.8, tint=0.12, wear=0.6, wet=0.36)
-    return lit(col, 1.04), height, damp
+    return stone(d, i, n, 4210, joint=0.5, edge=2.2, tint=0.12, wear=0.6)
 
 
 def hubstone3():
     d, i, n = slab_rows(128, [(32, [26, 25, 27, 24, 26], 0)])
-    return stone(d, i, n, 4310, joint=1.5, edge=4.0, tint=0.14, wet=0.40)
+    return stone(d, i, n, 4310, joint=0.5, edge=2.2, tint=0.14)
 
 
 def hubdirt():
@@ -141,12 +152,11 @@ def hubdirt():
     grain, lumps = fbm(w, h, 4403, 2.2, 3), fbm(w, h, 4404, 12, 3)
     height = np.clip(0.42 + 0.06 * grain + 0.09 * lumps, 0, 1)
     col = lit(grey(w, h, (36, 29, 23)), 1 + 0.14 * grain + 0.10 * lumps)
-    col2, height2, _ = stone(np.where(there, d - 2.0, 0), i, n, 4410)
+    col2, height2 = stone(np.where(there, d - 2.0, 0), i, n, 4410)
     k = np.clip((d - 2.5) / 2.0, 0, 1) * there
     height = height * (1 - k) + np.maximum(height2, height) * k
     col = col * (1 - k[..., None]) + col2 * k[..., None]
-    damp = np.clip(0.28 - 0.30 * lumps, 0, 0.8)
-    return lit(col, 1 - 0.2 * damp), height, damp
+    return lit(col, 1 - 0.2 * np.clip(0.28 - 0.30 * lumps, 0, 0.8)), height
 
 
 def hubwater():
@@ -156,9 +166,9 @@ def hubwater():
     return mix(grey(w, h, (7, 13, 18)), (16, 27, 35), v * 0.20 + 0.45)
 
 
-# name, builder, the bumps' depth in texels, .mat's specularity (times the wet map) and hardness (times Blinn's 32)
-GROUND = [("qvr_hubstone1", hubstone1, 2.0, 0.85, 1.5), ("qvr_hubstone2", hubstone2, 1.8, 0.85, 1.5),
-          ("qvr_hubstone3", hubstone3, 2.2, 0.8, 1.5), ("qvr_hubdirt", hubdirt, 2.6, 0.4, 1.0)]
+# name, builder, the bumps' depth in texels, .mat's specularity (times the gloss map) and hardness (times Blinn's 32)
+GROUND = [("qvr_hubstone1", hubstone1, 5.0, 0.5, 0.6), ("qvr_hubstone2", hubstone2, 5.0, 0.5, 0.6),
+          ("qvr_hubstone3", hubstone3, 5.0, 0.5, 0.6), ("qvr_hubdirt", hubdirt, 4.0, 0.3, 0.6)]
 
 
 def main():
@@ -170,17 +180,18 @@ def main():
     quant, pal = mdt.Quantizer(palette), np.array(palette, np.uint8)
     lumps, tiles = [], []
     for name, draw, depth, specularity, hardness in GROUND:
-        col, height, damp = draw()
+        col, height = draw()
         none = np.zeros(height.shape, bool)
         lumps.append((name, mdt.miptex(name, col, none, quant)))
         picture = pal[quant(col, none).reshape(height.shape)]
         tiles.append((name, picture))
         base = os.path.join(MATS, name)
         Image.fromarray(picture).save(base + ".png", optimize=True)
-        Image.fromarray(normals(height, depth, damp), "RGBA").save(base + "_norm.png", optimize=True)
-        k = np.clip((damp - 0.45) / 0.5, 0, 1)                     # (dry stone has next to none: it would go pale)
-        shine = 0.03 + 0.97 * k * k * (3 - 2 * k)
-        spec = np.dstack([np.round(shine * 255 * k) for k in (0.94, 0.97, 1.0)]).clip(0, 255).astype(np.uint8)
+        fine = finer(height, 4600 + len(lumps), 0.012)
+        Image.fromarray(normals(fine, depth), "RGBA").save(base + "_norm.png", optimize=True)
+        # dry: a little gloss on the knobs, none in joints and pits, as the pillars' stone (wet is the game's to add)
+        gloss = np.clip(8 + 70 * np.clip(fine - 0.5, 0, 1), 0, 60)
+        spec = np.dstack([np.round(gloss)] * 3).astype(np.uint8)
         Image.fromarray(spec).save(base + "_spec.png", optimize=True)
         with open(base + ".mat", "w", newline="\n") as f:
             f.write("{\n\tdiffusemap %s\n\thardness %.2f\n\tspecularity %.2f\n}\n" % (name, hardness, specularity))

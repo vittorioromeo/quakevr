@@ -15692,7 +15692,7 @@ His aim: the same Quake look, more mood and coherence. He chose "moon" of the fi
   keep their fronts readable. A low violet light before the arch's steps.
 - **Ground.** Three pavings drawn as one stone: worn flags, a border of setts round the rim, and a way of dressed slabs
   from the stairs to the arch with a branch to the bridge. Darker earth with sunk stones on the paths.
-- **Wet.** No new rendering: the world's shader already had a sheen of the baked light from its real direction (the
+- **Wet** (gone: see "The user's notes"). The world's shader already had a sheen of the baked light from its real direction (the
   .lux), scaled by a shine map a texture can bring (`vr_extmaps`). The ground's maps say where water stands, so the
   joints and hollows glint towards the fire or the moon that lights them. What it can't do: mirror the flames or the
   arch; a glint is a highlight, not a reflection. `vr_specular 0` or `vr_extmaps 0` leave plain dark stone.
@@ -15716,6 +15716,22 @@ His aim: the same Quake look, more mood and coherence. He chose "moon" of the fi
     Continue lectern and the stand. The four ground lanterns stay: they are where that light seems to come from.
   - *The violet* is stronger and bluer; *the moon's path*: the glints' broad lobe up, the tight one (the specks) down,
     with a moon only.
+- **The user's notes** on the joined hub (2026-12-19; flat screen).
+  - *The paving* clashed with the stone beside it: low contrast, little detail. Measured against the pillars' wswamp2_1,
+    its relief had a quarter of the slope (0.21 to 0.88 on average), on a map four times coarser, and half the grain.
+    Now: near-black joints, pits and cracks, the cut face's knobs, broken edges, and relief at twice the picture's size
+    with slopes of 0.6 to 0.7. Shapes, stone size and layout are the same. The relief has no grain of a texel's size:
+    parallax turned that into fur; the grain is in the colour.
+  - *It is dry.* The shine of wet joints is out of the texture (its gloss map is as dull as the neighbours'): wetness
+    becomes an effect of the game on any texture (the rain's work). A wetter floor was tried first and dropped.
+  - *The far cliffs* looked flat and fullbright: the haze is thicker (`fog` 0.015 to 0.022) and the second moonlight on
+    them half as strong (`_sun2` 120 to 60). The fog goes by the square of the distance, so the island hardly changes
+    and the cliffs fade one behind the other. No low mist over the lake: the fog knows only distance, and a
+    height in it would touch every shader that draws fog, for every map.
+  - *Cost and checks*: both eyes' GPU time (as under "Cost", the joined hub and this one in turn three times, medians):
+    2.14 to 2.17 ms from the user's spot, 2.07 to 2.09 from across, 1.93 and 1.93 looking at the ground. In a slow head
+    turn (mock headset, 12 frames 0.3 degrees apart, each laid over the next) the deeper relief shimmers about as much
+    as the old floor: the mean difference 2.84 to 2.56 of 255 from his spot, 2.55 to 2.93 from across.
 - The terrace's lanterns and paving are the generator's; the compiled map is **not** committed (the coordinator builds
   it from every hub worker's parts). Before that build: `python Misc/quakevr/make_hubground_textures.py`.
 

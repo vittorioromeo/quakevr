@@ -2022,11 +2022,11 @@ WORLD_KEYS = {
     "_sunlight_color": "0.72 0.83 1.0", "_sunlight2": "72", "_sunlight2_color": "0.42 0.50 0.72",
     # a faint second moonlight from across the lake to the east, low: what the moon stands behind (the cliffs across the
     # lake, the pedestals' fronts) keeps its shape, the ground hardly gets any
-    "_sun2": "120", "_sun2_mangle": "150 -20 0", "_sun2_color": "0.60 0.72 1.0",
+    "_sun2": "60", "_sun2_mangle": "150 -20 0", "_sun2_color": "0.60 0.72 1.0",
     # the lake's glints run towards the moon (vr_water.cpp, moonGlint): its yaw and its height over the horizon
     "_qvr_moon": "%d %d" % ((MOON_LIGHT[0] + 180) % 360, -MOON_LIGHT[1]),
     "_bounce": "1", "_vr_debris": "0", "_vr_crates": "0",
-    "sky": "vs2hub", "fog": "0.015 0.046 0.064 0.103", "skyfog": "0.25",
+    "sky": "vs2hub", "fog": "0.022 0.046 0.064 0.103", "skyfog": "0.25",
     # Lit here as it is meant to be: the game's relight batches pass it over (vr_relight_maps.cpp, ownMap).
     "_qvr_prelit": "1",
 }
