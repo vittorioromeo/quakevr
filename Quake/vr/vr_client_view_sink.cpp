@@ -1,7 +1,6 @@
 #include "vr_client_view_sink.hpp"
 #include "vr_local_sink.hpp"
 #include "q_limits.h"
-#include "sys.h"
 
 namespace qvr::clientview
 {
@@ -676,6 +675,8 @@ void embedArmPastFromOf(int seatIndex, int hand, glm::vec3& seen, glm::vec3& eye
 {
     if (const auto* h = clientview::viewSink.get(); h && h->avatarEmbedArmPastFromOf)
         h->avatarEmbedArmPastFromOf(seatIndex, hand, seen, eye);
+    else
+        seen = eye = glm::vec3{0.f};
 }
 } // namespace avatar
 
@@ -765,28 +766,18 @@ bool drawnHandFromHead(int num, int side, glm::vec3& out, int& frame)
 }
 } // namespace agarms
 
-namespace hands
-{
-State& current()
-{
-    if (const auto* h = clientview::viewSink.get(); h && h->handsCurrent)
-        return h->handsCurrent();
-    Sys_Error("hands::current() requires an interactive client view");
-}
-} // namespace hands
-
-namespace handpose
-{
-glm::vec3 wallPush(int hand)
-{
-    if (const auto* h = clientview::viewSink.get(); h && h->handposeWallPush)
-        return h->handposeWallPush(hand);
-    return glm::vec3{0.f};
-}
-} // namespace handpose
-
 namespace physicsview
 {
+bool strikeHand(StrikeHand& out)
+{
+    if (const auto* h = clientview::viewSink.get(); h && h->strikeHand)
+    {
+        h->strikeHand(out);
+        return true;
+    }
+    return false;
+}
+
 float scale(int num)
 {
     if (const auto* h = clientview::viewSink.get(); h && h->physicsviewScale)

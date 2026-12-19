@@ -43,7 +43,6 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "vr_engine_server.hpp"
-#include "vr_hands.hpp"
 
 #include "vr_body.hpp"
 #include "vr_box3d.hpp"
@@ -3688,10 +3687,10 @@ void climbCheck_f()
                        m->hands[1].pos.z,
                        o.z + player->v.mins[2],
                        observation::yaw(),
-                       hands::current().headAngles[YAW],
-                       hands::current().head.x,
-                       hands::current().head.y,
-                       hands::current().head.z);
+                       m->headAngles[YAW],
+                       m->headPos.x,
+                       m->headPos.y,
+                       m->headPos.z);
             if (climbrope::Grab g; climbrope::findGrab(m->hands[0].pos, 64.f, g))
             {
                 Con_Printf("%s: where: the rope nearest the off hand at %.1f %.1f %.1f\n",

@@ -26,8 +26,6 @@ namespace qvr::hubmark
 // What the hub's teleporter starts now (vr_activestartpaknameidx; VR_HUB_ARENA: Arena Mode), as the server has it; -1:
 // not in the hub (a joined game's server said nothing yet).
 [[nodiscard]] int chosen();
-// The same for this machine's own server alone, as its game code asks: -1 off the hub.
-[[nodiscard]] int chosenHere();
 
 void init(); // vr_hub_mark
 
