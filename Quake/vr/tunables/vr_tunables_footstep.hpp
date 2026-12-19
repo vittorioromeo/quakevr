@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "fa0e16c694a85ef4")
+#pragma detect_mismatch("qvr_tunables_table", "8cebac21fa3c886d")
 #endif
 
 namespace qvr
@@ -41,7 +41,7 @@ inline constexpr Tunable vr_footstep_range{"vr_footstep_range", "1000", tunableV
 inline constexpr Tunable vr_footstep_rate{"vr_footstep_rate", "14", tunableValue("14")};
 inline constexpr Tunable vr_footstep_log{"vr_footstep_log", "0", tunableValue("0")};
 #else
-extern Tunable tunables[3820]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3821]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_footstep_player_volume = tunables[1267];
 inline constexpr Tunable& vr_footstep_player_walk_vol = tunables[1268];
 inline constexpr Tunable& vr_footstep_player_run_vol = tunables[1269];
