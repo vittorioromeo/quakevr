@@ -212,13 +212,13 @@ static void UploadTexture (qmodel_t *loadmodel, texture_t *tx, int pixels, const
 			}
 			// QVR BEGIN: a made map's heights only if drawn smooth (the shifts would bend its texels), but for the
 			// ammo and health boxes (the expansions' have no replacement textures), whose depth is a texel or
-			// two; authored and companion maps keep theirs. Authored _norm/_bump files beside the texture's
+			// two (else marked flat: only the wet ground's water reads them, VR_PuddleHeights); authored and companion maps keep theirs. Authored _norm/_bump files beside the texture's
 			// name only with content companions on (vr_pbr; off: the made map alone, no lookups, as before)
 			q_snprintf (filename, sizeof(filename), "textures/%s/%s", mapname, tx->name); // QVR
 			q_snprintf (texturename, sizeof(texturename), "textures/%s", tx->name); // QVR
 			MOD_STEP ("texture: normal map (companion, authored or made)", VR_LoadNormalMap (tx->gltexture, VR_PBREnabled () ? filename : NULL, VR_PBREnabled () ? texturename : NULL,
 				(byte *)(tx+1), SRC_INDEXED, tx->width,
-				TexMgr_IndexedSmooth () || VR_ModelHasTrait (loadmodel, VR_MODEL_TRAIT_AmmoBoxInsensitive) ? NORMALMAP_HEIGHTS : 0));
+				TexMgr_IndexedSmooth () || VR_ModelHasTrait (loadmodel, VR_MODEL_TRAIT_AmmoBoxInsensitive) ? NORMALMAP_HEIGHTS : VR_PuddleHeights ()));
 			if (extmaps) // QVR: an external pack's maps (vr/vr_extmaps.cpp)
 				MOD_STEP ("texture: external pack's maps attached", VR_ExtMapsAttach (tx, loadmodel, fullbrights));
 			// QVR END

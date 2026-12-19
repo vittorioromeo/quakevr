@@ -22,6 +22,7 @@ typedef struct
 	unsigned short	width, height;
 	textureflags_t	flags;
 	byte			normalmap_kind;
+	float			puddles[4]; // (normalmap_puddles)
 } texvariant_t;
 
 // (all seat-shared: the one texture manager's, every seat's images in it)
@@ -117,6 +118,7 @@ static void TexMgr_VariantStash (gltexture_t *glt)
 	slot->height = glt->height;
 	slot->flags = glt->flags;
 	slot->normalmap_kind = normalmap_kind[glt - gltextures_base];
+	memcpy (slot->puddles, normalmap_puddles[glt - gltextures_base], sizeof (slot->puddles));
 	texmgr_variantcount++;
 	glt->texnum = 0;
 	glt->bindless_handle = 0;
@@ -150,6 +152,7 @@ static void TexMgr_VariantApply (gltexture_t *glt, const texvariant_t *v)
 	glt->height = v->height;
 	glt->flags = v->flags;
 	normalmap_kind[glt - gltextures_base] = v->normalmap_kind;
+	memcpy (normalmap_puddles[glt - gltextures_base], v->puddles, sizeof (v->puddles));
 	texmgr_variantkey[glt - gltextures_base] = v->key;
 }
 

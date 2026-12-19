@@ -256,7 +256,7 @@ Quake/gl_texmgr.c|lodbias 1
 Quake/gl_texmgr.c|normalmap_generated 1
 Quake/gl_texmgr.c|normalmap_kind 1
 Quake/gl_texmgr.c|normalmap_of 1
-Quake/gl_texmgr.c|normalmap_spread 1
+Quake/gl_texmgr.c|normalmap_puddles 1
 Quake/gl_texmgr.c|normalmap_worldwidth 1
 Quake/gl_texmgr.c|numgltextures 1
 Quake/gl_texmgr.c|softemu 1

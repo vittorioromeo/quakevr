@@ -72,7 +72,7 @@ static void TexMgr_TweakOwnNormalMap (gltexture_t *base, int id)
 	normalmap_kind[own - gltextures_base] = normalmap_kind[nm - gltextures_base];
 	normalmap_worldwidth[own - gltextures_base] = normalmap_worldwidth[nm - gltextures_base];
 	normalmap_generated[own - gltextures_base] = normalmap_generated[nm - gltextures_base];
-	memcpy (normalmap_spread[own - gltextures_base], normalmap_spread[nm - gltextures_base], sizeof (normalmap_spread[0])); // (until its own upload)
+	memcpy (normalmap_puddles[own - gltextures_base], normalmap_puddles[nm - gltextures_base], sizeof (normalmap_puddles[0])); // (until its own upload)
 	texmgr_tweak[own - gltextures_base] = (unsigned short) id;
 	normalmap_of[base - gltextures_base] = own;
 }

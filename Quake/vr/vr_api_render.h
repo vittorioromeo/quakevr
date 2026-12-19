@@ -605,7 +605,8 @@ extern "C"
     // NORMALMAP_FILE: from an authored file (*_norm, or a *_bump's heights): a real shape, drawn at its own strength on
     // models (vr_normalmap_authored). NORMALMAP_SKIN: made from a model skin's colours (TexMgr_SkinToNormals: edges,
     // materials and larger forms, not brightness as height). NORMALMAP_TYPE: the first three. NORMALMAP_FLAT (set on
-    // loading): an authored map with NORMALMAP_HEIGHTS whose alpha is all 255, no heights (no parallax on it).
+    // loading): an authored map with NORMALMAP_HEIGHTS whose alpha is all 255, no heights (no parallax on it); or
+    // a made one whose heights are only the wet ground's (VR_PuddleHeights).
     // NORMALMAP_EXT: an external pack's (vr/vr_extmaps.cpp), its green turned to ours where its heights say it runs the
     // other way (vr_extmaps_green). NORMALMAP_RELIEF: a weapon made from another model's file (vr_skinrelief.cpp): its map
     // made from its skin as it uploads, in our baked maps' style and at their scale, drawn as an authored one (with FILE).
@@ -710,7 +711,8 @@ extern "C"
                             unsigned       flags,
                             const char*    name); // TexMgr_LoadImage32: its brightness, contrast, saturation
     void VR_TexTweakReliefBake(int id, unsigned char* rgba, int texels, qboolean heights); // TexMgr_Upload32: a normal map's
-    float          VR_TexTweakRelief(int id); // its relief's strength (1: as made)
+    float          VR_TexTweakRelief(int id);  // its relief's strength (1: as made)
+    float          VR_TexTweakPuddles(int id); // its puddles, times the map's (1: automatic)
     unsigned char* VR_TexTweakImage(const char*     file,
                                     int*            width,
                                     int*            height,
@@ -727,10 +729,13 @@ extern "C"
                           int                  flags); // content-addressed world companions; authored components first
     unsigned char* VR_PBRImage(const char* name, int* width, int* height, enum srcformat* fmt); // reloadable component composition
     void VR_PBRForget(struct gltexture_s* base);
-    // How a height map's heights (data's alpha, n texels) are spread: the height under which k 15ths of the texels lie,
-    // a byte each from the lowest of out[0]. The wet ground floods a share of each texture by it (vr_glsl_wet.h).
-    void VR_HeightSpread(const byte* data, int n, unsigned out[4]);
-    int  VR_PBRGeneratedFlags(
+    // The water's levels on a height map (data's alpha, n texels): just dry, at its best, flooded, and how much the
+    // place noise shifts them; all 0: no heights (vr/vr_puddles.hpp). VR_PuddleCall: a draw call's numbers from them,
+    // for this map's Puddles and the texture's own (its tweak's number).
+    void VR_PuddleLevels(const byte* data, int n, float out[4]);
+    void VR_PuddleCall(const float levels[4], int tweak, float out[4]);
+    int VR_PuddleHeights(void); // the NORMALMAP_ flags of a made map whose heights only the water reads (no parallax); 0 on the Quest
+    int VR_PBRGeneratedFlags(
         const char* source); // TexMgr_LoadNormalMap: a new normal map's verified generated components (1 normal, 2 height)
     int  VR_PBREnabled(void); // vr_pbr: content companions, and an embedded world texture's authored _norm/_bump lookup
     void VR_PBRExternal(struct gltexture_s* base, const char* normal, char* path, size_t size);
