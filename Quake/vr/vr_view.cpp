@@ -433,6 +433,11 @@ namespace
             {
                 shaped += (za::fmin(shaped, guideCurl) - shaped) * guide; // (opened, never closed further)
             }
+            if (finger == FingerThumb && pressOpen > 0.f)
+            {
+                // (pressthumb: flat play's thumb is always closed, targetCurl: no touch let go opens it.)
+                shaped *= 1.f - flatpress::thumbShare(hand);
+            }
             approach(fingerFrames()[hand][finger], shaped * 5.f);
             approach(fingerBias()[hand][finger], biasFor(hand, finger));
         }

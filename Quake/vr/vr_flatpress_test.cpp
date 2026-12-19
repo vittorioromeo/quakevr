@@ -294,8 +294,11 @@ struct PressTest
     glm::vec3 out{1.f, 0.f, 0.f}; // the button's open side (standBefore)
     // btnhand5: the reaching palm past the button's face as it is each frame (it moves in when pressed), while walking
     // in and on the way back (units; above 0: in the button); the frames it was measured on the face.
-    float          sinkMost{-99.f};
-    int            sinkFrames{0};
+    float sinkMost{-99.f};
+    int   sinkFrames{0};
+    // pressthumb: the reaching hand's thumb as drawn, from the reach to the hand's way back: its joints' mean curl last
+    // frame (-1: none yet), the most it changed in a frame, how curled it was as the hand pressed.
+    float          thumbLast{-1.f}, thumbStep{0.f}, thumbOut{-1.f};
     Way            way; // case 2's way back onto the shotgun's grip
     testkit::Tally tally;
 };
@@ -415,6 +418,25 @@ void notePalmSink(const TestView& v)
     }
 }
 
+// pressthumb: the reaching hand's thumb as drawn this frame (steps 3 to 5).
+void noteThumb(const TestView& v)
+{
+    const float curl = pt.wantHand < 0 ? -1.f : v.thumb[pt.wantHand];
+    if (curl < 0.f)
+    {
+        return;
+    }
+    if (pt.thumbLast >= 0.f)
+    {
+        pt.thumbStep = za::max(pt.thumbStep, za::fabs(curl - pt.thumbLast));
+    }
+    pt.thumbLast = curl;
+    if (pt.step == 4 && v.reach.hand == pt.wantHand && v.reach.share >= 1.f)
+    {
+        pt.thumbOut = curl; // (the last of them: as it presses)
+    }
+}
+
 void pressFrame(const TestView& v)
 {
     const auto& rs = v.reach;
@@ -445,6 +467,10 @@ void pressFrame(const TestView& v)
     };
     // (A headset: nothing of this runs; one button looked at from near, the hands left as they are.)
     const bool flat = v.flat;
+    if (flat && pt.step >= 3 && pt.step <= 5)
+    {
+        noteThumb(v);
+    }
     switch (pt.step)
     {
         case 0:
@@ -627,6 +653,16 @@ void pressFrame(const TestView& v)
                                   pt.sinkFrames));
                 pt.sinkMost   = -99.f;
                 pt.sinkFrames = 0;
+                // pressthumb (his flat note 2026-12-19: "the thumb seems to be curled in"; his pick: straight beside the palm).
+                pt.tally.check(pt.thumbOut >= 0.f && pt.thumbOut <= 0.5f && pt.thumbStep <= 1.5f,
+                               testName,
+                               va("case %d: the thumb open with the palm (curled %.2f of 5 as it presses), no "
+                                  "jump (%.2f in a frame at most)",
+                                  pt.phase,
+                                  pt.thumbOut,
+                                  pt.thumbStep));
+                pt.thumbLast = pt.thumbOut = -1.f;
+                pt.thumbStep               = 0.f;
                 if (pt.phase == 2)
                 {
                     const WayNumbers n = pt.way.measure(testName);
