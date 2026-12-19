@@ -148,6 +148,7 @@ struct TestView
     bool                freeMain, freeOff, gripOff, busyMain, busyOff, helpingOff, ads, coming;
     float               adsShare, palm;
     flathand::Why       why;
+    float               thumb[2]; // pressthumb: each hand's thumb as drawn, its joints' mean curl (-1: not drawn)
 };
 bool               testing(int seat);
 void               testFrame(const TestView&);
