@@ -4011,6 +4011,7 @@ Quake/vr/vr_stereo.cpp|targetsTest 1
 Quake/vr/vr_stereo_single.cpp|@cl 1
 Quake/vr/vr_stereo_single.cpp|@r_refdef 12
 Quake/vr/vr_stereo_single.cpp|stereoSingleState 1
+Quake/vr/vr_studiowalk.cpp|@cl 4
 Quake/vr/vr_svstatus.cpp|@qcvm 1
 Quake/vr/vr_svstatus.cpp|@sv 8
 Quake/vr/vr_svstatus.cpp|state 1
@@ -4427,6 +4428,12 @@ Quake/vr/vr_weaponwheel_server.cpp|@qcvm 1
 Quake/vr/vr_weaponwheel_server.cpp|@sv 3
 Quake/vr/vr_weather.cpp|@cl 5
 Quake/vr/vr_weather.cpp|@cls 1
+Quake/vr/vr_weather_test.cpp|@cl 3
+Quake/vr/vr_weather_test.cpp|@cls 3
+Quake/vr/vr_weather_test.cpp|@sv 1
+Quake/vr/vr_weatherstudio.cpp|@cl 3
+Quake/vr/vr_weatherstudio.cpp|@cls 2
+Quake/vr/vr_weatherstudio.cpp|@r_refdef 1
 Quake/vr/vr_weight.cpp|@cl 2
 Quake/vr/vr_weight.cpp|@cl_entities 1
 Quake/vr/vr_weight.cpp|@seat::current 2
@@ -5835,6 +5842,8 @@ reviewed:Quake/vr/vr_water.cpp|viewTest 1
 reviewed:Quake/vr/vr_weaponfx.cpp|lastPelletBurst 1
 reviewed:Quake/vr/vr_weaponwheel.cpp|test 1
 reviewed:Quake/vr/vr_weather.cpp|state 1
+reviewed:Quake/vr/vr_weather_test.cpp|test 1
+reviewed:Quake/vr/vr_weatherstudio.cpp|win 1
 reviewed:Quake/vr/vr_window.cpp|third 1
 reviewed:Quake/vr/vr_worldrelight.cpp|carveCells 1
 reviewed:Quake/vr/vr_worldrelight.cpp|state 1

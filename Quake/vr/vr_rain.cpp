@@ -14,6 +14,7 @@
 #include <glm/vec4.hpp>
 
 #include "client.h"
+#include "host.h"
 #include "cmd.h"
 #include "console.h"
 #include "glquake.h"
@@ -59,6 +60,11 @@ constexpr float PLATFORM_SHARE = 1.f;
 struct RainState
 {
     int drops{0}, splashes{0};
+    // the GPU timed: two marks round a view's rain
+    GLuint marks[2]{};
+    bool   marked{false};
+    double askedAt{-10.0};
+    double gpuMs{0.0};
 };
 RainState rainState; // seat-shared: the last view's counts
 
@@ -165,7 +171,7 @@ void info_f()
     const Count     c   = count(eye);
     rainmap::Fall   f;
     const bool      fall = rainmap::fallAt(eye, f);
-    Con_Printf("vr_rain_info: %d drops shown, %d where no rain falls; %d splashes; here: %s",
+    Con_Printf("vr_rain_info: %d drops shown, %d under a roof; %d splashes; here: %s",
                c.shown,
                c.wrong,
                rainState.splashes,
@@ -200,9 +206,48 @@ void idle()
     rainState = RainState{};
 }
 
+// The marks' answer taken when it is there, and the next pair begun: true when this view is timed.
+[[nodiscard]] bool markBegin()
+{
+#ifdef __ANDROID__
+    return false;
+#else
+    if (realtime < rainState.askedAt || realtime - rainState.askedAt > 1.0)
+    {
+        return false;
+    }
+    if (!rainState.marks[0])
+    {
+        GL_GenQueriesFunc(2, rainState.marks);
+    }
+    if (rainState.marked)
+    {
+        GLuint done = 0;
+        GL_GetQueryObjectuivFunc(rainState.marks[1], GL_QUERY_RESULT_AVAILABLE, &done);
+        if (!done)
+        {
+            return false;
+        }
+        GLuint64 t[2]{};
+        GL_GetQueryObjectui64vFunc(rainState.marks[0], GL_QUERY_RESULT, &t[0]);
+        GL_GetQueryObjectui64vFunc(rainState.marks[1], GL_QUERY_RESULT, &t[1]);
+        const double ms  = static_cast<double>(t[1] - t[0]) * 1e-6;
+        rainState.gpuMs  = rainState.gpuMs == 0.0 ? ms : rainState.gpuMs + (ms - rainState.gpuMs) * 0.1;
+        rainState.marked = false;
+    }
+    GL_QueryCounterFunc(rainState.marks[0], GL_TIMESTAMP);
+    return true;
+#endif
+}
+
 void release()
 {
     idle();
+    if (rainState.marks[0])
+    {
+        GL_DeleteQueriesFunc(2, rainState.marks);
+    }
+    rainState = RainState{};
 }
 
 void draw(const weather::Weather& w)
@@ -214,6 +259,7 @@ void draw(const weather::Weather& w)
         return;
     }
     QVR_GPU_PROFILE("rain");
+    [[maybe_unused]] const bool timed = markBegin();
     GL_UseProgram(glprogs.rain);
     rainmap::Binding map;
     if (!rainmap::bind(map))
@@ -270,6 +316,19 @@ void draw(const weather::Weather& w)
         rainState.splashes = splashes;
     }
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // (what GLS_BLEND_ALPHA expects)
+#ifndef __ANDROID__
+    if (timed)
+    {
+        GL_QueryCounterFunc(rainState.marks[1], GL_TIMESTAMP);
+        rainState.marked = true;
+    }
+#endif
+}
+
+double gpuMs()
+{
+    rainState.askedAt = realtime;
+    return rainState.gpuMs;
 }
 
 Count count(const glm::vec3& eye)
@@ -312,10 +371,21 @@ Count count(const glm::vec3& eye)
             }
             ++out.shown;
             out.lowest = za::min(out.lowest, bottom - f.bottom);
-            // The world itself asked: the sky straight up along the fall, nothing in between.
+            // The world itself asked: the sky straight up along the fall, nothing in between. Blocked there, but not a
+            // cell's width to one side: by a roof's edge (a cell is all rained on or all dry).
             const glm::vec3 at{xy, bottom + 0.3f};
-            const float     up = f.top - 2.f - at.z;
-            out.wrong += up > 0.f && worldtrace::line(at, at + glm::vec3{-slope * up, up}) < 1.f ? 1 : 0;
+            const float     up   = f.top - 2.f - at.z;
+            const float     cell = rainmap::stats().cell;
+            const auto      dry  = [&](const float dx, const float dy)
+            {
+                const glm::vec3 from = at + glm::vec3{dx, dy, 0.f};
+                return worldtrace::line(from, from + glm::vec3{-slope * up, up}) < 1.f;
+            };
+            if (up > 0.f && dry(0.f, 0.f))
+            {
+                const bool deep = dry(cell, 0.f) && dry(-cell, 0.f) && dry(0.f, cell) && dry(0.f, -cell);
+                ++(deep ? out.wrong : out.edge);
+            }
         }
     }
     return out;

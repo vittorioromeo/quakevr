@@ -27,6 +27,7 @@
 #include "vr_rain.hpp"
 #include "vr_rainmap.hpp"
 #include "vr_rainsound.hpp"
+#include "vr_weather_test.hpp"
 
 #include <stdlib.h>
 
@@ -453,6 +454,7 @@ void prepare()
 
 void frame()
 {
+    weathertest::frame();
     if (!cl.worldmodel || cls.state != ca_connected)
     {
         return;
@@ -486,6 +488,7 @@ void shutdown()
 
 void registerCommands()
 {
+    weathertest::registerCommands();
     Cmd_AddCommand("vr_weather", weather_f);
     rain::registerCommands();
 }

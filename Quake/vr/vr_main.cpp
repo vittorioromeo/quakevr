@@ -109,6 +109,7 @@
 #include "vr_textweaks.hpp"
 #include "vr_texstudio.hpp"
 #include "vr_weather.hpp"
+#include "vr_weatherstudio.hpp"
 #include "vr_anchor.hpp"
 #include "vr_kickcancel.hpp"
 #include "vr_adtank.hpp"
@@ -2737,6 +2738,7 @@ extern "C" void VR_ClientInit()
     shoulderjoin::init(); // the player body's shoulder joins (vr_shoulderjoin.cpp): vr_body_shoulders_info
     agarmor::init();   // the armed humanoids' armour shells (vr_agarmor.cpp): vr_agarmor_info, _check, _rebuild, _set
     texstudio::init(); // vr_texstudio: the Texture Tweaks window (vr_texstudio_window.cpp)
+    weatherstudio::init();       // vr_weatherstudio: the Weather Studio (vr_weatherstudio.cpp)
     weather::registerCommands(); // vr_weather, vr_rain_info: the map's rain (vr_weather.cpp)
     armourstudio::init(); // the Armour Studio (vr_armourstudio.cpp): vr_armourstudio, _close, _save, _undo, _reset_*; vr_armour_test
     menupause::init(); // vr_menupause_test: the menu holds the player's animations (vr_menupause.cpp)
@@ -3095,7 +3097,8 @@ extern "C" void VR_ClientStopDownloads()
 extern "C" void VR_ClientShutdown()
 {
     waveeditor::shutdown();
-    texstudio::shutdown();          // (the Texture Tweaks window: likewise)
+    texstudio::shutdown(); // (the Texture Tweaks window: likewise)
+    weatherstudio::shutdown();
     armourstudio::windowShutdown(); // (its ImGui window closed, the input grab given back)
     reloadstudio::shutdown();       // (likewise)
     deathstudio::shutdown();        // (likewise)
@@ -3317,6 +3320,7 @@ extern "C" void VR_BeginFrame()
         }
         ragtool::clientFrame(); // -ragtool: the ragdoll tool started once the game is up (vr_ragtool.cpp)
         texstudio::frame();     // vr_texstudio: the Texture Tweaks window (before the others: it closes when one opens)
+        weatherstudio::frame(); // vr_weatherstudio: the Weather Studio (likewise)
         armourstudio::windowFrame(); // vr_armourstudio_window: its ImGui window (first: it closes when another tool opens)
         reloadstudio::frame(); // vr_reloadstudio: the procedural reloads' keyframes (vr_reloadstudio.cpp; closes when another tool opens)
         deathstudio::frame(); // vr_deathstudio: the humanoids' deaths (vr_deathstudio.cpp; closes when another tool opens)

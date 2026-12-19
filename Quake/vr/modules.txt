@@ -281,7 +281,7 @@ client replicated vr/vr_bodyaction
 shared stateless vr/vr_ad_monsters vr/vr_cmdtoken vr/vr_convex vr/vr_hullleaves vr/vr_ragdoll_settings
 shared process vr/vr_monsterdata
 shared stateless vr/vr_sha256 vr/vr_simd_test
-client local vr/vr_weather vr/vr_rain vr/vr_rainmap vr/vr_rainsound
+client local vr/vr_weather vr/vr_weather_test vr/vr_weatherstudio vr/vr_studiowalk vr/vr_rain vr/vr_rainmap vr/vr_rainsound
 client local vr/vr_amb_motes vr/vr_amb_shafts vr/vr_ambient vr/vr_avatar_planktest vr/vr_avatar_stairstest
 client local vr/vr_bloodprints vr/vr_bodyblood vr/vr_climbdrawn vr/vr_crosshair vr/vr_drillfx vr/vr_drillsound
 client local vr/vr_dynamite_fx vr/vr_grasssound vr/vr_gunsfx vr/vr_haze vr/vr_modellight vr/vr_rope

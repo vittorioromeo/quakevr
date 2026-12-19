@@ -33,7 +33,11 @@ namespace qvr::rainmap
 namespace
 {
 
-constexpr int   CELLS_MOST  = 640 * 1024; // 5 MB of the GPU's
+#ifdef __ANDROID__
+constexpr int CELLS_MOST = 640 * 1024; // 5 MB of the GPU's
+#else
+constexpr int CELLS_MOST = 1200 * 1024; // 10 MB
+#endif
 constexpr int   SIDE_MOST   = 2048;
 constexpr float LIGHT_CELL  = 48.f; // units between the light's points
 constexpr int   LIGHT_MOST  = 80;   // ... at most this many a side

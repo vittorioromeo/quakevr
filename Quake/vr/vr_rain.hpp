@@ -31,11 +31,14 @@ void release();
 // The last view's drops and splashes asked for (those in a dry column are dropped by the shader).
 [[nodiscard]] int lastDrops();
 [[nodiscard]] int lastSplashes();
+// The GPU's ms for a view's rain, a frame or two ago (timed only while asked for: the Weather Studio's line).
+[[nodiscard]] double gpuMs();
 // The shader's placement on the CPU, for the test: of the view at `eye`, how many drops show, and how many of those
 // shown are where no rain falls (must be 0). `lowest`: the least height of a drop's end over its column's floor.
 struct Count
 {
-    int   shown{0}, wrong{0};
+    int   shown{0}, wrong{0}; // wrong: under a roof by the world itself
+    int   edge{0};            // ... but within a cell of its edge
     float lowest{1e9f};
 };
 [[nodiscard]] Count count(const glm::vec3& eye);

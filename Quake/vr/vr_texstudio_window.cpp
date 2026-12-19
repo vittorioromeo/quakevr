@@ -50,8 +50,10 @@
 #include "vr_textweaks.hpp"
 #include "vr_texstudio.hpp"
 #include "vr_shootlights.hpp"
+#include "vr_studiowalk.hpp"
 #include "vr_waveeditor.hpp"
 #include "vr_weaponstudio.hpp"
+#include "vr_weatherstudio.hpp"
 
 #include "thirdparty/imgui/imgui.h"
 #include "thirdparty/imgui/imgui_internal.h" // (ScrollbarEx, the wheeling window)
@@ -212,7 +214,7 @@ struct Window
     bool posed{false}; // (vr_texstudio over: the mouse kept on a texel of the picture, for pictures)
     int  poseX{0}, poseY{0};
 
-    bool walking[4]{}; // W A S D held
+    studiowalk::Keys walk; // W A S D: walking now
 
     Spot       spots[maxSpots]{};
     int        spotCount{0};
@@ -650,19 +652,6 @@ void show(const char* name, const bool lock)
     return found;
 }
 
-void stopWalking()
-{
-    constexpr const char* moves[4] = {"forward", "moveleft", "back", "moveright"};
-    for (int i = 0; i < 4; ++i)
-    {
-        if (win.walking[i])
-        {
-            Cbuf_AddText(va("-%s %d\n", moves[i], 901 + i));
-            win.walking[i] = false;
-        }
-    }
-}
-
 // The view under the window: a click picks, the right button turns, W A S D walk.
 void viewInput()
 {
@@ -674,23 +663,7 @@ void viewInput()
             show(textweaks::keyOf(tx->name), true);
         }
     }
-    if (!io.WantCaptureMouse && ImGui::IsMouseDown(ImGuiMouseButton_Right))
-    {
-        const float turn     = 0.022f * za::max(sensitivity.value, 1.f);
-        cl.viewangles[YAW]   = anglemod(cl.viewangles[YAW] - io.MouseDelta.x * turn);
-        cl.viewangles[PITCH] = za::clamp(cl.viewangles[PITCH] + io.MouseDelta.y * turn, -89.f, 89.f);
-    }
-    constexpr const char* moves[4] = {"forward", "moveleft", "back", "moveright"};
-    constexpr ImGuiKey    keys[4]  = {ImGuiKey_W, ImGuiKey_A, ImGuiKey_S, ImGuiKey_D};
-    for (int i = 0; i < 4; ++i)
-    {
-        const bool down = ImGui::IsKeyDown(keys[i]) && !io.WantTextInput && !io.KeyCtrl;
-        if (down != win.walking[i])
-        {
-            Cbuf_AddText(va("%c%s %d\n", down ? '+' : '-', moves[i], 901 + i));
-            win.walking[i] = down;
-        }
-    }
+    studiowalk::frame(win.walk);
 }
 
 // ---- The widgets ------------------------------------------------------------------------------------------------------
@@ -2084,7 +2057,7 @@ void drawWindow()
 [[nodiscard]] bool otherTool()
 {
     return rigstudio::active() || waveeditor::shown() || waveeditor::holds() || weaponstudio::active() ||
-           armourstudio::windowOpen() || reloadstudio::open() || deathstudio::open();
+           armourstudio::windowOpen() || reloadstudio::open() || deathstudio::open() || weatherstudio::open();
 }
 
 void openWindow()
@@ -2125,7 +2098,7 @@ void closeWindow()
     endStroke();
     win.panning = win.overPaint = win.posed = false;
     end("Changed"); // (a slider still held)
-    stopWalking();
+    studiowalk::stop(win.walk);
     win.open = win.askClose = false;
     if (win.keyPhase > 0)
     {
@@ -2879,7 +2852,7 @@ void testFrame()
         case 19:
         case 21:
         case 23:
-            if (after(!win.walking[win.walkKey - 1] && za::fabs(cl.velocity[0]) + za::fabs(cl.velocity[1]) < 1.f,
+            if (after(!win.walk.down[win.walkKey - 1] && za::fabs(cl.velocity[0]) + za::fabs(cl.velocity[1]) < 1.f,
                       va("key %d let go stops", win.walkKey)))
             {
                 constexpr int next[4] = {3, 4, 2, 0}; // (W S A D: back where it began)
