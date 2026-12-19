@@ -127,7 +127,6 @@ Flat-screen or VR: Kill a grunt that carried a gun, then keep shooting or cuttin
 VR: Knock an armed grunt down, wait until it gets up, and as its gun comes up go along with it with your empty hand and close your grip on it: you take hold of it and can pull it away; the grip no longer does nothing. {tags:vr,enemies,weapons} {test:agrunt_tug}
 Flat-screen or VR: Blow an unlocked door to pieces and walk on through its doorway: a big panel jammed between you and the door's frame no longer holds you there for good. Keep walking into it, and after about a third of a second you pass it. {tags:vr,flatscreen} {test:geomoddoors}
 Flat-screen or VR: Start a big Arcane Dimensions map (ad_sepulcher, ad_swampy), alone or joining a friend's game. The game no longer stands still for 1 to 4 seconds just after the level appears. Lamps you shoot out still darken their own lights. {tags:vr,flatscreen,mods,multiplayer} {test:ad_sepulcher}
-* Round 2 code review fixes: avoid redundant `subOf()` in `shootlights::looseSubs()`, guard freed/out-of-range `heldTrigger` in `portals::settleArrival()`, and guard `sides.mesh` in `box3d_carve::take()`. {tags:vr}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
