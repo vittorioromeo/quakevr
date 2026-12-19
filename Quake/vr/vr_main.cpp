@@ -2775,6 +2775,7 @@ extern "C" void VR_ClientInit()
     Cmd_AddCommand("vr_status", VR_Status_f);
     Cmd_AddCommand("vr_restart", VR_Restart_f);
     Cmd_AddCommand("vr_screenshot_frames", screenshotFrames_f);
+    Cmd_AddCommand("vr_shotframe_test", VR_ShotFrameTest_f); // screenshot shows the frame just drawn (shotframe)
     Cmd_AddCommand("vr_debug_clock", debugClock_f);
     Cmd_AddCommand("vr_debug_swap_hitch", debugSwapHitch_f);
     Cmd_AddCommand("vr_debug_mirror_probe", mirrorcap::debugProbe);
@@ -3412,6 +3413,7 @@ extern "C" int VR_Unattended()
 extern "C" void VR_FrameDrawn()
 {
     VR_WaterUiTestFrame(); // (vr_water_ui_test: the window as presented)
+    VR_ShotFrameTestDrawn();
     if (framesToShoot > 0)
     {
         framesToShoot--;

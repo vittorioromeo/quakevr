@@ -674,3 +674,4 @@ Quake/vr/vr_shootlights_server.cpp|staticsState SharedWorld The brush models the
 Quake/vr/vr_shootlights_server.cpp|serverState SharedWorld The lamps' damage, the broken ones and each slot's sent count belong to the server's map.
 Quake/vr/vr_shootlights_client.cpp|clientReset mem::Reset ClientWorld State registration for shootlights calls clientWorldReset (its lamp masks' textures freed).
 Quake/game/vr_armedgrunt_downtug_test.cpp|hd TestFixture The downed weapon test's hand, one test at a time.
+Quake/vr/vr_shotframe_test.cpp|test Device The one window's stamped frames, read back from its buffers: no seat's and no map's.
