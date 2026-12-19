@@ -88,10 +88,10 @@ def button(with_ring, state):
     wobble = (noise(9, 21) > 0.42).astype(int) - (noise(9, 22) > 0.5).astype(int)
     rim = e < EDGE + wobble                       # the frame, its inner edge chipped
     joint = touching(rim) & ~rim                  # the groove it stands in
-    pits = (noise(11, 31) + 0.5 * speckle(32) > 0.62) & ~cut
+    pits = (noise(11, 31) + 0.5 * speckle(32) > 0.5) & ~cut
     rough = 0.55 * noise(6, 41) + 0.45 * noise(13, 42) + 0.5 * speckle(43)
 
-    h = 0.62 + 0.10 * rough + 0.26 * rim
+    h = 0.60 + 0.20 * rough + 0.26 * rim
     h = np.where(joint, 0.34, h)
     h = np.where(pits, h - 0.22, h)
     h = np.where(cut, 0.06, h)
@@ -101,7 +101,7 @@ def button(with_ring, state):
     # The stone's tone: rougher spots lighter, the edges that face up and left worn, those under them dark, as Quake's
     # own stones are painted; blackened round the cuts by the fire.
     lit = (h - np.roll(np.roll(h, 1, 0), 1, 1)) - (np.roll(np.roll(h, -1, 0), -1, 1) - h)
-    tone = 3.1 + 1.5 * rough + 2.6 * np.clip(lit, -1, 1) + 0.4 * rim - 0.7 * (~rim)
+    tone = 2.9 + 2.3 * rough + 3.2 * np.clip(lit, -1, 1) + 0.4 * rim - 0.7 * (~rim)
     far = np.arange(N) == N - 1
     tone = np.where(e == 0, 4.6 + 0.9 * rough, tone)               # (the block's own edge: worn above and on the left,
     tone = np.where(far[None, :] | far[:, None], 1.2, tone)         # its underside's dark below and on the right)
