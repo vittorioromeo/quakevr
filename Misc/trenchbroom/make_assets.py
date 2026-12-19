@@ -356,6 +356,7 @@ TEXTURES = [
     ("qvr_lantern", lambda: tex_lantern(32, 32)),
     # ... and the boards its words are cut into, paler and calmer than id's wood
     ("wood_sign", lambda: tex_board(64, 64, (82, 70, 53), 21)),
+    ("wood_signdark", lambda: tex_board(64, 64, (34, 29, 22), 21)),  # (beside a fire, where wood_sign goes cream)
     # vrtutorial's painted arrows and hazard stripes (Misc/quakevr/maps/vrtutorial_gen.py)
     ("{qvr_arrow", lambda: tex_arrow(64, 64)),
     ("qvr_hazard", lambda: tex_hazard(64, 64)),

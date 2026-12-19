@@ -15651,6 +15651,11 @@ D: "I think D looks the best, especially when the wood texture underneath is a l
   weathered boards, paler and greyer than id's wood1_1 and with a calmer grain, on every sign and name plate
   (`sign_wood()`: planks 24 units wide, no joint through a plate's words). Frames and posts stay id's dark wood. A first,
   lighter one went nearly white beside the fire.
+- **Darker beside the fire** (his words: "Darken those two"): QUAKE's and SCOURGE OF ARMAGON's plates are `wood_signdark`
+  (0.41 of wood_sign's colour; `FIRE_PLATES` in vrstart_gen.py, `button(board=)`). The letters are the wood times a colour, so
+  a brightly lit board turns them brown. Judged in hubmood's moonlight (1760711442): letters' brightness of 255, near: QUAKE
+  47 -> 14, SCOURGE 31 -> 9, ARCANE DIMENSIONS (away from the fire) 10. From the row: ARENA MODE 68 and QUOTH 30, beside the
+  other brazier, not changed. With its brazier out, QUAKE's dark plate is hard to read.
 - **A map asks for it** with `worldtext_look` and `worldtext_box` ("across down 0": the letters shrink until they fit; the
   largest capital is 8 units times `worldtext_scale`) on a func_worldtext_banner (its origin on the surface) or a
   func_button (`worldtext_at`: the label's middle on its plate). In vrstart_gen.py: `sign()`, `button(plate=...)`.

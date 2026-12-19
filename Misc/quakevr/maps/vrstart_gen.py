@@ -59,6 +59,7 @@ TEXN = {
     "button_off": "hubstoneoff",
     "bark": "cliff2_1", "needles": "wgrass1_1", "lamp": "qvr_lantern", "roof": "wizwood1_2", "rune": "sliplite",
     "clip": "clip", "trigger": "trigger", "skip": "skip",
+    "signdark": "wood_signdark",
 }
 WADS = "quakevr/wads/id_textures.wad;quakevr/wads/quakevr_dev.wad"
 
@@ -691,10 +692,10 @@ def wood(key, axis, rnd=RND):
              end=T("logend", scale=0.75))
 
 
-def sign_wood(axis, z):
+def sign_wood(axis, z, key="sign"):
     """A pale board for cut words on an upright face (the dark frames and posts stay id's), its grain along `axis`, the
     middle of a plank at the height `z` (a plank is 24 units: no joint runs through a name plate's words)."""
-    t = wood("sign", axis)  # (its random place along the grain)
+    t = wood(key, axis)  # (its random place along the grain)
     _, u, _, _, _, su, _ = t.spec((-axis[1], axis[0], 0.0), (0.0, 0.0, z))
     t.uoff = (16 - u[2] * z / su) % 64
     return t
@@ -931,6 +932,7 @@ def build_stairs(mw):
 # Arcane Dimensions, Dwell, Quoth, Arena Mode: CAMPAIGNS; flatpolish 2026-11-23). The terrace is an ellipse (TERRACE rx) so the
 # row ends within its curb; no lectern stands in front of another, and every button faces the stairs' way up.
 LECTERNS_X = (-220, -176, -132, -88, -44, 44, 88, 132, 176, 220)
+FIRE_PLATES = (-220, -176)               # QUAKE's and SCOURGE OF ARMAGON's, beside a brazier: a darker name plate
 LECTERN_HALF = 15                        # the lectern's half width (its cap's: 3 more)
 LECTERN_Y = -100                         # their south faces (the buttons on them)
 
@@ -1685,7 +1687,7 @@ def button_tex(lo, hi, d, key="button"):
 LOOK_WOOD = 1  # worldtext::Look (vr_worldtext.hpp): letters cut into wood, burnt dark
 
 
-def name_plate(mw, x, y, z, angle, width, tall):
+def name_plate(mw, x, y, z, angle, width, tall, board="sign"):
     """A plate on the panel at (x, y, z: its middle on the panel), facing away from `angle` (a button's way in): wood
     between an iron frame's two bands. Returns its front's middle, where its words are cut."""
     a = math.radians(angle)
@@ -1698,7 +1700,7 @@ def name_plate(mw, x, y, z, angle, width, tall):
         out.append(box(min(xs), min(ys), z + v0, max(xs), max(ys), z + v1, tex))
 
     w, h = width / 2, tall / 2
-    piece(-w, w, -h, h, 0, PLATE_OUT, sign_wood((abs(dy), abs(dx), 0), z))
+    piece(-w, w, -h, h, 0, PLATE_OUT, sign_wood((abs(dy), abs(dx), 0), z, board))
     for s in (-1, 1):
         piece(min(s * w, s * (w + 1)), max(s * w, s * (w + 1)), -h - 0.5, h + 0.5, 0, PLATE_OUT + 0.75, T("iron", scale=0.5))
     return (x - dx * PLATE_OUT, y - dy * PLATE_OUT, z)
@@ -1709,11 +1711,12 @@ STAND_PLATE = (34, 9.6, 14.6)
 PLATE_OUT = 1.5  # how far a name plate stands out of its panel
 
 
-def button(mw, label, command, x, y, z, angle, depth=6, size=BUTTON_SIZE, scale="0.2", key="button", plate=None):
+def button(mw, label, command, x, y, z, angle, depth=6, size=BUTTON_SIZE, scale="0.2", key="button", plate=None,
+           board="sign"):
     """A func_button running `command` (buttonEffect 3), `label` above it (QC's buttons.qc: 12 over its centre, 6 in
     front); pushed towards `angle` (90 or 270 here). (x, y): the middle of its back, on the panel it is set in; z: its
     centre's height; it stands `depth` out of the panel, `size` square. `plate` (across, up and down, its middle's height
-    over the button's): the label is cut into a plate there instead (name_plate; the game greys it out itself where the
+    over the button's): the label is cut into a plate of `board` there instead (name_plate; the game greys it out itself where the
     button can't be used: buttons.cpp VR_Button_LabelGrey)."""
     a = math.radians(angle)
     d = (round(math.cos(a)), round(math.sin(a)), 0.0)
@@ -1724,7 +1727,7 @@ def button(mw, label, command, x, y, z, angle, depth=6, size=BUTTON_SIZE, scale=
     hi = (max(x, fx) + rx, max(y, fy) + ry, z + h)
     cut = {}
     if plate:
-        at = name_plate(mw, x, y, z + plate[2], angle, plate[0], plate[1])
+        at = name_plate(mw, x, y, z + plate[2], angle, plate[0], plate[1], board)
         cut = {"worldtext_look": str(LOOK_WOOD), "worldtext_box": "%g %g 0" % (plate[0] - 1.6, plate[1] - 1.2),
                "worldtext_at": "%g %g %g" % at}
         scale = "0.5"
@@ -1835,7 +1838,8 @@ def build_entities(mw):
     zb = t["z"]
     for (label, cmd), lx in zip(CAMPAIGNS, LECTERNS_X):
         cx = gx + lx
-        button(mw, label, cmd, cx, LECTERN_Y, zb + 42, 90, plate=LECTERN_PLATE)
+        # (the west brazier's light turns the pale board cream and its charred letters brown: those two's is darker)
+        button(mw, label, cmd, cx, LECTERN_Y, zb + 42, 90, plate=LECTERN_PLATE, board="signdark" if lx in FIRE_PLATES else "sign")
     # (no boards over the row: the mods' "MODS" / "MOD AND ARENA" and the campaign data board went, his note 2026-11-23)
     gs = GATE_SIGN
     sign(mw, "CHOOSE A CAMPAIGN", gx, gs["y"], gs["z"] + 26, 270, 112, 10, "1.5")
