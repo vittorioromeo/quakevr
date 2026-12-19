@@ -15496,6 +15496,38 @@ spread.
 - **Test:** `vr_flatpress_test`: the drawn thumb as each of the three cases' hands presses (curled 0.5 of 5 at most) and
   its largest change in a frame, from the reach to the way back.
 
+## hubbutton: the hub's buttons as carved stone with embers (branch agent/hubbutton, 2026-12-19)
+
+His words: "Replace the button textures with something that fits the aesthetic more, but still has the recognizable red
+glowing center with well-made bump/parallax reliefs". Of three styles drawn he picked B, the carved stone.
+
+- **The art** is ours, drawn by `Misc/trenchbroom/hub_buttons.py` (numpy, PIL) from one height field: a star in a ring cut
+  deep into a dark slab. Idle, the embers in the cuts glow red; pressed, they are pale gold and light the stone; off (a
+  button that can't be used), they are out, ash in the cuts. The other two styles (`iron`, `glass`) are in the script
+  only: no file of theirs ships.
+- **Files:** `quakevr_dev.wad` has `+0hubstone`, `+ahubstone` (pressed) and `hubstoneoff`, 64 x 64, the embers in Quake's
+  fullbright colours: what the map embeds. `quakevr/textures/` has what is drawn instead, 256 x 256: the picture, its
+  `_glow` (none for off) and its `_norm` (normals; the height in alpha, 2.5 units deep). The pressed frame has a `_norm`
+  of its own: its picture is too unlike the idle one's to share it (`VR_AnimSurfaces`).
+- **The off look** is no frame of the button's animation, so nothing shows it yet. Each button's back, never seen, has the
+  texture: so the map holds it, and its relief is loaded. To draw a button with it: `R_AddBModelPassCalls` (r_world.c),
+  where a brush entity's texture is `R_TextureAnimation (t, frame)`: for that entity, the texture named `hubstoneoff` of
+  `model->textures` instead. That is on each client, as the greyed label is (a headset's player still sees it lit).
+- **The shading and the lamps.** The first pictures' frames hardly changed as the lamp moved. Measured with a point light 16
+  units before the button: the normal map is right both ways (a light on the left brightens the right wall, one above the
+  bottom wall), and so are the parallax and the shadows. The left wall's darkness is the renderer's: the map's baked light
+  has a direction, and the bumps are shaded from it (`vr_normalmap_baked`): that wall reads 19 of 255 with it, 78 without.
+  Two other causes: the head lamp of those pictures shone past the button, and the picture had some light from above
+  painted in. The painted light is gone from the PNGs (the wad's small pictures keep it, as Quake's own textures have it).
+- **The sides** show the frame's flat outer 3 texels of 64 (`BUTTON_BAND`): wider, the parallax reached the frame's inner
+  bevel there and the sides looked torn.
+- **No lamps:** `hubstone` and `hubstoneoff` are `lightshoot 0` (geomod_textures.txt), as `basebtn` is.
+- **Other maps** keep id's button. No engine or game code changed.
+- **Cost:** no light and no face more; eight 256 x 256 textures, in the hub alone.
+- **Tests**, on the hub compiled with them (the fast preset): flatpress_strafe_test 11/0,
+  hub_start_test 7/0, hub_picture_test 17/0, `vr_shootlights_test s5_detect +0hubstone=0 +ahubstone=0 hubstoneoff=0` 9/0;
+  bsp_holes: none. Not tried: a headset, the Quest, GPU time, the final light preset.
+
 ## hubmode: the hub's Arena Mode is a choice, a ray of light on the chosen pillar, VR Calibration off without a headset (branch agent/hubmode, 2026-12-19)
 
 He picked the ray of light over a flame (2026-12-19). The map is not in this branch: `vrstart_gen.py` changed, `vrstart` must be
