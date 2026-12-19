@@ -44,7 +44,8 @@ with vsync off, most of such a frame (e1m1: 2.8 -> 1.4 ms). `vr_mock_fast 2` doe
 each sets up only what the game reads from the drawing (`VR_HeadlessView`: each eye's refdef and the view entities,
 the weapons' and hands' poses the melee samples), with no GL, so parallel runs don't wait on the shared GPU; the models'
 occlusion isn't baked either (seconds of 5 threads at each start). The kit's `eval.sh` uses it (the melee verdicts and
-every column of its table are the same as drawn replays'); `screenshot` in such frames shows an old image. Hidden test
+every column of its table are the same as drawn replays'); `screenshot` in such frames shows an old image. In drawn runs it is the frame
+just drawn, presented or not (shotframe: before 2026-12-19 one picture in twenty was 10 to 23 frames old). Hidden test
 runs: with `QVR_TEST_HIDDEN` set the game's window is never shown (the kit sets it unless `-Visible`); screenshots are
 the same as a shown window's.
 

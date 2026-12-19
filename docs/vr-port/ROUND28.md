@@ -15747,3 +15747,25 @@ D: "I think D looks the best, especially when the wood texture underneath is a l
 - **Tests** (the joined map, fast preset): hub_start_test 7/0, hub_picture_test 25/0, hub_mode_test 37/0, mp_hubmode 13/0,
   vr_worldui_map_test nobuttons on vrstart VR 38/0, flat 44/0, flatpress_test 34/0, flatpress_range_test 21/0,
   flatpress_strafe_test 11/0, vr_multiview_check on e1m1 112/0.
+
+## shotframe: a test's screenshot is the frame just drawn (branch agent/shotframe, 2026-12-19)
+
+A hub picture showed a fire that lit nothing: the frame was an old one, from before the light.
+
+- **Why.** A scripted run draws as fast as it can and presents ten times a second (`VR_SkipSwap`). `screenshot` runs
+  between two frames and read the window's back buffer. After a frame left unpresented that is the frame just drawn;
+  after a present it is the buffer of the present before, 10 to 23 frames old in the hub.
+- **Now** `screenshot` asks for the last frame drawn (`VID_ReadLastFrame`, gl_vidsdl_loading.c): the front buffer if that
+  frame was presented, else the back one (Reflex's bridge and `viewsize 130`'s own redraw leave it in the back). One
+  flag says it (`vid_lastpresented`, there already for the loading panel). Frames without a screenshot do nothing more.
+- **Who had it.** The `screenshot` command, so also what is made from its files: the kit's `-Out` sheets, the tests that
+  compare screenshots, the voice notes' pictures. Not: `vr_screenshot_frames` (taken inside the frame, before the present),
+  `vr_eyeshot` (the eyes' own images), the tests' own window reads (seat tiles, the menu under water, HDR: inside the
+  frame), the loading panel's backdrop (it asked for the right buffer already).
+- **Normal play**: each frame is presented, so a screenshot was one frame late; it is the frame on the screen now.
+- **Quest**: OpenGL ES can't read its front buffer, so there `screenshot` reads the back one as before.
+- **Checked**: a picture every game frame of the hub's lake, 90 a run, four headset runs each: 18 of 360
+  were old on next (13 to 23 frames), 0 of 360 now; 0 of 90 on a flat screen and with `viewsize 130`, before and now.
+- **Test**: `Misc/quakevr/shotframe_test.sh` (`vr_shotframe_test`, Debug menu): each frame gets a square of its own
+  colour, read back inside the frame and after it, in the headset and on a flat screen. With the old read it
+  fails in both: every picture after a present is another frame's.
