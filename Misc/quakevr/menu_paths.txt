@@ -7706,6 +7706,7 @@ vr_worldui_cull|2|Debug - Reports|World Panels Culled Out of View|Advanced Setti
 |2|Debug - Reports|Test This Map's Supplies|Advanced Settings > Debug > Reports > Test This Map's Supplies
 |2|Debug - Reports|Test the Underwater View|Advanced Settings > Debug > Reports > Test the Underwater View
 |2|Debug - Reports|Test the Menu Under Water|Advanced Settings > Debug > Reports > Test the Menu Under Water
+|2|Debug - Reports|Test Screenshots' Frames|Advanced Settings > Debug > Reports > Test Screenshots' Frames
 |2|Debug - Reports|Open Another Menu Panel|Advanced Settings > Debug > Reports > Open Another Menu Panel
 |2|Debug - Reports|Menu Rows by Mode|Advanced Settings > Debug > Reports > Menu Rows by Mode
 |2|Debug - Reports|Menu Rows|Advanced Settings > Debug > Reports > Menu Rows
