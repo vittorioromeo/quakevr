@@ -15753,3 +15753,37 @@ D: "I think D looks the best, especially when the wood texture underneath is a l
 - **Tests** (the joined map, fast preset): hub_start_test 7/0, hub_picture_test 25/0, hub_mode_test 37/0, mp_hubmode 13/0,
   vr_worldui_map_test nobuttons on vrstart VR 38/0, flat 44/0, flatpress_test 34/0, flatpress_range_test 21/0,
   flatpress_strafe_test 11/0, vr_multiview_check on e1m1 112/0.
+
+## hubselect: the hub's buttons as coarse as their pillars, the chosen one stays pressed in, its beam up to the sky (branch agent/hubselect, 2026-12-19)
+
+His notes 15-56-49, 15-57-23 and 15-59-34 after playing the joined hub ("too high poly, high detail", "a little bit too
+perfect", "like it goes up to the sky", "two tells, the big glowing beam, and the pressed button").
+
+- **The art** (`Misc/trenchbroom/hub_buttons.py`, remade): 32 x 32 texels on the 18 units' face, 1.8 a unit where the
+  pillar's stone has 2 (it was 14); seven flat stone tones as dark, brown and far apart as that stone's (numbers alone,
+  measured on id's stone and on the QRP pack's, which he plays with; no pixel of either); a ring and a four-pointed star cut by hand, all of whole texels. The pictures are the wad's
+  texels in true colours, the relief one normal a texel. Styles: `stone` (the star in a ring, the map's) and `star` (the
+  star alone, larger): `make_assets.py --hub-buttons star`, then the map compiled.
+- **The chosen button** (`buttons.cpp` `VR_Buttons_ChoiceFrame`, each server frame, the hub alone): a button whose command
+  starts `vr_activestartpaknameidx N` is held in its pressed state while N is the choice: already in at the map's start,
+  moved in and out without its press sound when the choice changes some other way (the menu, a loaded game). In that state
+  it is no button to press (`VR_Button_Pressable`): no hand reaches for it, no haptic, no prompt, no command. It is the
+  server's entity, so every player sees the same; the choice is the host's. 1.5 units of it stay out of the panel
+  (`BUTTON_LIP`). A campaign whose data is missing is never held in.
+- **The beam** (`vr_hubmark.cpp` `appendRay`, no longer a loot beam's pillar): one strip facing the eye from the pillar's
+  top to the world's top (the sky's brushes), faded out just under it; soft by its vertices' colours alone, a bell across
+  with no edge, so each pixel is drawn once; never narrower than 1.1 % of its distance (the tower is 2500 units away). The
+  glow at its foot: a disc, a bell from its middle, nothing under the pillar's top. Half as bright beside it as 700 units off.
+  GPU time an eye (1024 x 1024, the mock headset, alone on the machine, one run): 0.001 ms from his spot, 0.010 beside the pillar, 0.002 to 0.003
+  standing in it.
+- **The flat hand past a row's end** (`vr_flat_press_depth` 0.35 -> 0.6): with one button fewer in the row
+  flatpress_strafe_test started half a unit further along and met an old weak spot: a button just lost past the row's end
+  had the hand aimed 10.7 units ahead of the eye, and the grace kept it there (12.5 at least, 14 wanted). The hand turns
+  towards the button sooner: 16.4.
+- **Look**: `vr_hub_mark` prints each `button in at x y z` too, on any player's machine.
+- **Tests**: hub_mode_test 46/0 (the buttons: in at the start, by hand, by the cvar, after a load, nothing pressed again, VR and flat;
+  its first wait no longer counts the time in line for the machine), mp_hubmode 17/0 (a guest sees the same button in),
+  hub_start_test 7/0, hub_picture_test 25/0, flatpress_strafe_test 11/0, flatpress_test 34/0, flatpress_range_test 21/0,
+  flathand_test 33/0, flathands 85/0, MG3's 32 buttons pressed, the Quest build compiles. The map (fast preset): 0 holes.
+- **The map must be compiled anew** (`vrstart_gen.py --compile`): the committed one still has the 64-texel buttons and
+  their old lip.

@@ -344,8 +344,9 @@ is one whose face no leaf the ray's start can see (by vis) lists; and every worl
   Armagon and Dissolution of Eternity on the left, the rerelease's Dimension of the Past, Dimension of the Machine and
   Dawn of the Machine on the right; `LECTERNS_X`) run `vr_activestartpaknameidx 0` to `5` (the teleporter, a
   `trigger_changelevel` to `start` without intermission, starts that one; ARENA MODE's runs `vr_activestartpaknameidx 100`, `VR_HUB_ARENA`: the teleporter starts the arena and
-  the Next Run panel shows its choices). A ray of light stands on the chosen lectern: an `info_null` on each one's top, `_vr_choice` its
-  number and `_vr_mark` `ray` (vr_hubmark.hpp) (the labels:
+  the Next Run panel shows its choices). A ray of light stands on the chosen lectern, up to the sky: an `info_null` on each one's top,
+  `_vr_choice` its number and `_vr_mark` `ray` (vr_hubmark.hpp). Its button stays in, glowing yellow, until another is chosen
+  (a `func_button` whose command starts `vr_activestartpaknameidx `: buttons.cpp `VR_Buttons_ChoiceFrame`) (the labels:
   QC buttons.qc `button_campaign_unavailable` adds "(unavailable)" without the campaign's data). 3, 4 and 5 have game
   folders of their own: at a hub the teleporter's changelevel runs `vr_campaign_select dopa`, `mg1` or `mg3` instead
   (`VR_CanChangeCampaignMap`), which starts e5start or the campaign's start; one left over anywhere else is ignored.
