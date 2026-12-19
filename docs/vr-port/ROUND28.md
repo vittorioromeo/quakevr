@@ -15804,9 +15804,14 @@ perfect", "like it goes up to the sky", "two tells, the big glowing beam, and th
 
 - **The art** (`Misc/trenchbroom/hub_buttons.py`, remade): 32 x 32 texels on the 18 units' face, 1.8 a unit where the
   pillar's stone has 2 (it was 14); seven flat stone tones as dark, brown and far apart as that stone's (numbers alone,
-  measured on id's stone and on the QRP pack's, which he plays with; no pixel of either); a ring and a four-pointed star cut by hand, all of whole texels. The pictures are the wad's
-  texels in true colours, the relief one normal a texel. Styles: `stone` (the star in a ring, the map's) and `star` (the
-  star alone, larger): `make_assets.py --hub-buttons star`, then the map compiled.
+  measured on id's stone and on the QRP pack's, which he plays with; no pixel of either); a four-pointed star cut by hand,
+  of whole texels, about 19 of the 32 across (he chose it over a smaller star in a ring, 2026-12-19). The same star in all
+  states: red, yellow (pressed, chosen), its embers out (`hubstoneoff`: black, the stone round it worn light).
+- **As sharp as the pillar**: the game draws a picture from a file smooth (`TexMgr_FilterMode`, `vr_texture_smooth` 1) and
+  Quake's own textures not, so at a pixel a texel the button's texels blurred into one another beside the pillar's, and the
+  retro look's half-texel blocks showed the blur. The PNGs have 4 x 4 pixels a texel now (128 x 128; the art, the wad and the
+  map's texture stay 32 x 32). The relief has 7 texels a unit (it had 1.8; the pillar's map has 8), with chips finer than a
+  texel, about as steep.
 - **The chosen button** (`buttons.cpp` `VR_Buttons_ChoiceFrame`, each server frame, the hub alone): a button whose command
   starts `vr_activestartpaknameidx N` is held in its pressed state while N is the choice: already in at the map's start,
   moved in and out without its press sound when the choice changes some other way (the menu, a loaded game). In that state
@@ -15826,7 +15831,7 @@ perfect", "like it goes up to the sky", "two tells, the big glowing beam, and th
 - **Look**: `vr_hub_mark` prints each `button in at x y z` too, on any player's machine.
 - **Tests**: hub_mode_test 46/0 (the buttons: in at the start, by hand, by the cvar, after a load, nothing pressed again, VR and flat;
   its first wait no longer counts the time in line for the machine), mp_hubmode 17/0 (a guest sees the same button in),
-  hub_start_test 7/0, hub_picture_test 25/0, flatpress_strafe_test 11/0, flatpress_test 34/0, flatpress_range_test 21/0,
+  hub_start_test 7/0, hub_picture_test 33/0, flatpress_strafe_test 11/0, flatpress_test 34/0, flatpress_range_test 21/0,
   flathand_test 33/0, flathands 85/0, MG3's 32 buttons pressed, the Quest build compiles. The map (fast preset): 0 holes.
 - **The map must be compiled anew** (`vrstart_gen.py --compile`): the committed one still has the 64-texel buttons and
   their old lip.
