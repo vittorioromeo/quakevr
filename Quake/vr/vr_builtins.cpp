@@ -822,6 +822,18 @@ void PF_worldtext_hsetscale()
     worldtext::serverSetScale(worldTextHandle(), G_FLOAT(OFS_PARM1));
 }
 
+// worldtext_hsetlook(handle, look, greyed, box): letters cut into the surface the text stands on (worldtext::Look),
+// `box` the room they have there (x across, y down, in units); `greyed`: what it names can't be used.
+void PF_worldtext_hsetlook()
+{
+    const int    look = static_cast<int>(G_FLOAT(OFS_PARM1));
+    const float* box  = G_VECTOR(OFS_PARM3);
+    worldtext::serverSetLook(worldTextHandle(),
+                             static_cast<worldtext::Look>(CLAMP(0, look, static_cast<int>(worldtext::Look::Count) - 1)),
+                             G_FLOAT(OFS_PARM2) != 0.f,
+                             {box[0], box[1]});
+}
+
 // floattext(origin, text, colour, scale): a text that rises from `origin` and fades, facing
 // whoever looks (a damage number), shown to every client.
 void PF_floattext()
@@ -1168,6 +1180,7 @@ constexpr VrBuiltin vrBuiltins[] = {
     {"portal_from_image", PF_portal_from_image},
     {"worldtext_hsethalign", PF_worldtext_hsethalign},
     {"worldtext_hsetscale", PF_worldtext_hsetscale},
+    {"worldtext_hsetlook", PF_worldtext_hsetlook},
     {"WriteVec3", PF_WriteVec3},
     {"particle2", PF_particle2},
     {"woundevent", PF_woundevent},

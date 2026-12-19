@@ -1922,6 +1922,10 @@ inline void worldtext_hsethalign (float a0, float a1)
 {
 	qcpp_builtin (qcvm, 259, a0, a1);
 }
+inline void worldtext_hsetlook (float a0, float a1, float a2, const glm::vec3 &a3)
+{
+	qcpp_builtin (qcvm, 25226, a0, a1, a2, a3);
+}
 inline void worldtext_hsetpos (float a0, const glm::vec3 &a1)
 {
 	qcpp_builtin (qcvm, 248, a0, a1);

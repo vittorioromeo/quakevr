@@ -16,10 +16,31 @@
 
 #pragma once
 
+#include "vr_gfx.hpp"
+
+#include <glm/vec3.hpp>
+
+#include "Zancle/Container/Vector.hpp"
+
 namespace qvr::lootbeams
 {
 
 void init(); // vr_lootbeams_report, vr_lootbeam_test
+
+// A pillar of light's vertices (42, gfx::Shade::SoftEdge, added to the scene), for the view at `eye` (camera `right`,
+// `up`): two shells turned towards the eye about the vertical (a core `half` wide each side and a glow three times as
+// wide and dimmer), each fading in from just under `base`, brightest a little above it, then fading out up its
+// `length`; and a flare round `flare`. `light`: its brightness (0..1). A loot beam's; the hub's ray (vr_hubmark.cpp).
+struct Pillar
+{
+    glm::vec3 base{0.f};
+    glm::vec3 flare{0.f};
+    glm::vec3 color{1.f};
+    float     light{1.f};
+    float     length{0.f};
+    float     half{0.f};
+};
+void appendPillar(za::Vector<gfx::Vertex>& out, const Pillar& p, const glm::vec3& eye, const glm::vec3& right, const glm::vec3& up);
 
 // The scene's translucent pass (VR_DrawSceneTranslucent), each view: the beams. The first view of a frame finds them.
 void drawTranslucent();

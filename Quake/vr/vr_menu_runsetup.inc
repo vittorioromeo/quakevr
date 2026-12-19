@@ -9,7 +9,8 @@
 // Difficulty, the Starting gun and melee weapon and Enemy Count are icon pickers (vr_menu_icons.inc).
 // vrstart's Next Run panel (a world panel on the dais left of the hub's teleporter: pageRunSetupHub; a headset's and a
 // flat screen's, runpanel2) shows the same rows, and the teleporter then starts the run as it says instead of opening
-// this screen (runSetupHubStart; vr_worldui 0: this screen as before).
+// this screen (runSetupHubStart; vr_worldui 0: this screen as before). With Arena Mode chosen at the hub's pillars the
+// panel has the arena's rows and the teleporter starts the arena (hubmode: hubArena).
 
 // What opened it, and what the page was built for (rebuilt when that or a held row changes: runSetupStale).
 struct RunSetupState
@@ -24,6 +25,7 @@ struct RunSetupState
     int              builtHalls{-1};
     int              builtArena{-1};
     int              hubBuiltKey{-1}; // (vrstart's Next Run panel's page: pageRunSetupHub)
+    int              hubBuiltArena{-1};
 };
 RunSetupState runSetup;
 
@@ -235,6 +237,27 @@ void runSetupRegistryRows(za::Vector<Item>& items, bool skillHalls, bool keepHei
             "whole), Extreme (pretty much anything breaks, locked doors too). The World > Destructible World setting.");
 }
 
+// Arena Mode's rows (archive/ROUND25.md, "arenacamp"): Difficulty, Gore, Glass Cannon, Melee Only, All Elites (no
+// Ironman: the arena never saves), nothing else (his call 2026-11-15: the rest would disrupt the arena's balance;
+// runsetup::arenaValue fixes them). Its Run Setup screen's and, with it chosen, vrstart's Next Run panel's.
+void runSetupArenaRows(za::Vector<Item>& items, bool keepHeight = false)
+{
+    constexpr const char* order[]  = {"skill", "gore", "glasscannon", "meleeonly", "allelites"};
+    constexpr const char* before[] = {nullptr, "Presets", "Rules", nullptr, nullptr};
+    for (int o = 0; o < 5; o++)
+    {
+        const int i = runsetup::find(order[o]);
+        if (before[o])
+        {
+            items.pushBack(header(before[o]));
+        }
+        if (i >= 0 && runsetup::arenaShows(i))
+        {
+            runSetupRow(items, i, keepHeight);
+        }
+    }
+}
+
 za::Vector<Item> pageRunSetup()
 {
     runSetup.builtKey   = runsetup::pageKey();
@@ -245,29 +268,13 @@ za::Vector<Item> pageRunSetup()
     // with skill halls) right after it, the sections below after their own gap.
     if (runSetup.arena)
     {
-        // Arena Mode (archive/ROUND25.md, "arenacamp"): Start, Difficulty, Gore, Glass Cannon, Melee Only (no Ironman:
-        // the arena never saves), nothing else (his call 2026-11-15: the rest would disrupt the arena's balance;
-        // runsetup::arenaValue fixes them).
         items.pushBack(
             action("Start", runSetupStart)
                 .help("Starts Arena Mode with these choices: Unleashed, armed humanoids and the smarter AI "
                       "always, the other mutators off (All Elites as picked); your Run Setup for other runs is left as it is. Back: "
                       "not started.")
                 .button());
-        constexpr const char* order[]  = {"skill", "gore", "glasscannon", "meleeonly", "allelites"};
-        constexpr const char* before[] = {nullptr, "Presets", "Rules", nullptr, nullptr};
-        for (int o = 0; o < 5; o++)
-        {
-            const int i = runsetup::find(order[o]);
-            if (before[o])
-            {
-                items.pushBack(header(before[o]));
-            }
-            if (i >= 0 && runsetup::arenaShows(i))
-            {
-                runSetupRow(items, i);
-            }
-        }
+        runSetupArenaRows(items);
         return items;
     }
     items.pushBack(action("Start", runSetupStart)
@@ -285,17 +292,31 @@ za::Vector<Item> pageRunSetup()
 // runpanel3: "get rid of the recap label under "Next Run", I feel it's redundant"): the rows say it. A headset's and a
 // flat screen's alike (his words 2026-12-03, runpanel2: "enable the new panel in flatscreen mode (not just VR)"): flat
 // play points at it with the view's middle and clicks with attack, as on every world panel.
+// hubmode (his words 2026-12-19: "dynamically adapted its contents to the selected mode, using the arena mode subset of
+// options if arena mode is selected"): the arena's rows while its pillar is the chosen one.
+[[nodiscard]] bool hubArena()
+{
+    return hubmark::chosen() == VR_HUB_ARENA;
+}
+
 za::Vector<Item> pageRunSetupHub()
 {
-    runSetup.hubBuiltKey = runsetup::pageKey();
+    runSetup.hubBuiltKey   = runsetup::pageKey();
+    runSetup.hubBuiltArena = hubArena() ? 1 : 0;
     za::Vector<Item> items;
+    if (hubArena())
+    {
+        items.pushBack(header("Arena Mode"));
+        runSetupArenaRows(items, true);
+        return items;
+    }
     runSetupRegistryRows(items, true, true); // (a held row as high as its own: the size kept)
     return items;
 }
 
 bool runSetupHubStale()
 {
-    return runSetup.hubBuiltKey != runsetup::pageKey();
+    return runSetup.hubBuiltKey != runsetup::pageKey() || runSetup.hubBuiltArena != (hubArena() ? 1 : 0);
 }
 
 // The hub's teleporter (`vr_runsetup hub`) with the Next Run panel in the map (a headset or a flat screen): the run
@@ -307,12 +328,20 @@ bool runSetupHubStart()
     {
         return false;
     }
+    runSetup.sha      = za::String{};
+    runSetup.map      = za::String{};
+    runSetup.campaign = -1;
+    runSetup.arena    = false;
+    if (hubArena())
+    {
+        runSetup.launch     = runsetup::Launch::Arena;
+        runSetup.skillHalls = false;
+        Con_Printf("Run Setup: the portal starts Arena Mode as the Next Run panel says\n");
+        runSetupStart();
+        return true;
+    }
     runSetup.launch     = runsetup::Launch::Hub;
-    runSetup.sha        = za::String{};
-    runSetup.map        = za::String{};
-    runSetup.campaign   = -1;
     runSetup.skillHalls = true;
-    runSetup.arena      = false;
     const char* chosen  = runsetup::summary(true, false);
     Con_Printf("Run Setup: the portal starts the run as the Next Run panel says (%s)\n",
                chosen[0] ? chosen : "the standard run");

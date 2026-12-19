@@ -47,7 +47,8 @@ def main():
             raise SystemExit(f"{path}: expected {declared[path]}, found {flags}")
         seen.add(path)
     if not seen or seen != declared.keys():
-        raise SystemExit(f"Missing compilation units: {sorted(declared.keys() - seen)}")
+        raise SystemExit(f"Missing compilation units: {sorted(declared.keys() - seen)}\n"
+                         "(files newer than compile_commands.json? python Misc/quakevr/compile_db.py writes it again)")
     print(f"PASS {len(seen)} modules have the declared side")
 
     def check(unit, text, expect=""):

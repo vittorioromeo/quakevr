@@ -220,7 +220,8 @@ void keyText(za::String& out, int key)
 
 bool has(const char* text)
 {
-    return text && (ZA_STRSTR(text, flatToken) || ZA_STRSTR(text, keyToken));
+    return text && (ZA_STRSTR(text, flatToken) || ZA_STRSTR(text, keyToken) ||
+                    !ZA_STRNCMP(text, vrOnlyToken, ZA_STRLEN(vrOnlyToken)));
 }
 
 za::String expand(const char* text)
@@ -228,6 +229,15 @@ za::String expand(const char* text)
     if (!has(text))
     {
         return za::String{text ? text : ""};
+    }
+    za::String out;
+    if (!ZA_STRNCMP(text, vrOnlyToken, ZA_STRLEN(vrOnlyToken)))
+    {
+        text += ZA_STRLEN(vrOnlyToken);
+        if (!vrActive())
+        {
+            out += offToken;
+        }
     }
     const char* from = text;
     const char* to   = text + ZA_STRLEN(text);
@@ -242,7 +252,6 @@ za::String expand(const char* text)
             from = split + ZA_STRLEN(flatToken);
         }
     }
-    za::String      out;
     const za::SizeT keyLen = ZA_STRLEN(keyToken);
     while (from < to)
     {

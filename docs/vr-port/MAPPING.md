@@ -319,7 +319,8 @@ is one whose face no leaf the ray's start can see (by vis) lists; and every worl
 
 - **Layout** (x east, y north, the water's surface at z 0): a lake 8000 units across ringed by cliffs and mountains,
   the island in its middle (about 3100 x 2200), and the path from the south-west: the pier (the player's start) ->
-  the arrival beach (welcome board, VR TUTORIAL and VR CALIBRATION buttons, a campfire) -> a staircase up the bank ->
+  the arrival beach (welcome board, PLAY TUTORIAL and VR CALIBRATION buttons, a campfire; VR CALIBRATION's label starts `{vronly}`: greyed
+  and not pressable on a flat screen, vr_msgtokens.hpp) -> a staircase up the bank ->
   the campaign terrace (six lecterns, the teleporter) -> a bridge over the ravine -> the settings pavilion (20
   `vr_setup_option` buttons, each with its value screen) -> a staircase down -> the firing range (guns and
   ammunition on the benches; boards, crates, a dummy, an explosive box, rocks on a shelf) -> the shore path -> the
@@ -342,7 +343,9 @@ is one whose face no leaf the ray's start can see (by vis) lists; and every worl
 - **Campaigns**: the lecterns (two rows of three either side of the way to the gate: id's Quake, Scourge of
   Armagon and Dissolution of Eternity on the left, the rerelease's Dimension of the Past, Dimension of the Machine and
   Dawn of the Machine on the right; `LECTERNS_X`) run `vr_activestartpaknameidx 0` to `5` (the teleporter, a
-  `trigger_changelevel` to `start` without intermission, starts that one; SELECTED shows over the chosen lectern;
+  `trigger_changelevel` to `start` without intermission, starts that one; ARENA MODE's runs `vr_activestartpaknameidx 100`, `VR_HUB_ARENA`: the teleporter starts the arena and
+  the Next Run panel shows its choices). A ray of light stands on the chosen lectern: an `info_null` on each one's top, `_vr_choice` its
+  number and `_vr_mark` `ray` (vr_hubmark.hpp) (the labels:
   QC buttons.qc `button_campaign_unavailable` adds "(unavailable)" without the campaign's data). 3, 4 and 5 have game
   folders of their own: at a hub the teleporter's changelevel runs `vr_campaign_select dopa`, `mg1` or `mg3` instead
   (`VR_CanChangeCampaignMap`), which starts e5start or the campaign's start; one left over anywhere else is ignored.
