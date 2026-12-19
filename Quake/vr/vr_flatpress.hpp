@@ -29,6 +29,7 @@
 #pragma once
 
 #include "vr_hands.hpp"
+#include <glm/gtc/quaternion.hpp>
 #include <glm/vec3.hpp>
 
 namespace qvr::flatpress
@@ -50,6 +51,11 @@ void apply(hands::State& s, const glm::vec3& aim);
 
 // How open hand `h` is held by the reach, 0..1 (vr_view.cpp's finger curls; flatplay::fistShare opens the guard's fist).
 [[nodiscard]] float openShare(int h);
+
+// pressthumb: how open its thumb is held with it, 0..1 (flat play's thumb is closed otherwise: vr_view.cpp targetCurl),
+// and the turn of the thumb's base that spreads it from the index finger (handrig::Pose::metacarpal) at the full reach.
+[[nodiscard]] float     thumbShare(int h);
+[[nodiscard]] glm::quat thumbSpread();
 
 // Whether the body of player edict `playerNum` touching button edict `buttonNum` must not press it: a hand reaches for
 // it (vr_flat_press_hand_only). The server's touch (vr_physics.cpp).

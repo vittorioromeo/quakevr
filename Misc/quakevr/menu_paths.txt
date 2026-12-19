@@ -5064,6 +5064,8 @@ vr_flat_press_pitch|2|Tunables|Button Press: Fingers Forward|Advanced Settings >
 vr_flat_press_yaw|2|Tunables|Button Press: Palm Out|Advanced Settings > Debug > Tunables > Button Press: Palm Out
 vr_flat_press_roll|2|Tunables|Button Press: Fingers Out|Advanced Settings > Debug > Tunables > Button Press: Fingers Out
 vr_flat_press_open|2|Tunables|Button Press: Open Hand|Advanced Settings > Debug > Tunables > Button Press: Open Hand
+vr_flat_press_thumb|2|Tunables|Button Press: Open Thumb|Advanced Settings > Debug > Tunables > Button Press: Open Thumb
+vr_flat_press_thumb_out|2|Tunables|Button Press: Thumb Spread|Advanced Settings > Debug > Tunables > Button Press: Thumb Spread
 vr_flat_press_off|2|Tunables|Button Press: Off Hand Too|Advanced Settings > Debug > Tunables > Button Press: Off Hand Too
 vr_flat_press_2h|2|Tunables|Button Press: Two-Handed Grip's Hand|Advanced Settings > Debug > Tunables > Button Press: Two-Handed Grip's Hand
 vr_flat_press_hand_only|2|Tunables|Button Press: Hand Only|Advanced Settings > Debug > Tunables > Button Press: Hand Only
@@ -6137,6 +6139,7 @@ vr_nav_job_frames_carve|2|Tunables|Navmesh: Carve Rebuild Extra Frames|Advanced 
 vr_nav_job_frames_carve_tile|2|Tunables|Navmesh: Carve Rebuild Frames per Tile|Advanced Settings > Debug > Tunables > Navmesh: Carve Rebuild Frames per Tile
 vr_nav_build_frames|2|Tunables|Navmesh: New Size Landing Frame|Advanced Settings > Debug > Tunables > Navmesh: New Size Landing Frame
 vr_nav_build_frames_tris|2|Tunables|Navmesh: Landing Frame per Triangles|Advanced Settings > Debug > Tunables > Navmesh: Landing Frame per Triangles
+vr_nav_build_share|2|Tunables|Navmesh: New Size Build Share|Advanced Settings > Debug > Tunables > Navmesh: New Size Build Share
 vr_revgrip|2|Tunables|Reverse Grip|Advanced Settings > Debug > Tunables > Reverse Grip
 vr_revgrip_flip_time|2|Tunables|Flip Time|Advanced Settings > Debug > Tunables > Flip Time
 vr_revgrip_forcegrab|2|Tunables|Force Grab Catch|Advanced Settings > Debug > Tunables > Force Grab Catch
@@ -7985,6 +7988,8 @@ vr_test_pile_crates|2|Debug - Tests|Crates in the Wall|Advanced Settings > Debug
 |2|Debug - Tests|Wall of Crates|Advanced Settings > Debug > Tests > Wall of Crates
 |2|Debug - Tests|Mixed Pile|Advanced Settings > Debug > Tests > Mixed Pile
 |2|Debug - Tests|Water: Floaters and Thrown Hits Test|Advanced Settings > Debug > Tests > Water: Floaters and Thrown Hits Test
+|2|Debug - Tests|Props Asleep in the Air|Advanced Settings > Debug > Tests > Props Asleep in the Air
+|2|Debug - Tests|Props Asleep in the Air Test|Advanced Settings > Debug > Tests > Props Asleep in the Air Test
 |2|Debug - Tests|Clear the Piles|Advanced Settings > Debug > Tests > Clear the Piles
 |2|Debug - Tests|Physics Step Time|Advanced Settings > Debug > Tests > Physics Step Time
 |2|Debug - Tests|Explosion Debris Ahead|Advanced Settings > Debug > Tests > Explosion Debris Ahead
@@ -8787,6 +8792,8 @@ vr_grapple_test_stuck|2|Debug - Automation & Self-Tests|Load Stuck|Advanced Sett
 |2|Debug - Automation & Self-Tests|Looking Through A Gate, Or Why Not|Advanced Settings > Debug > Automation & Self-Tests > Looking Through A Gate, Or Why Not
 |2|Debug - Automation & Self-Tests|Torch Light Views|Advanced Settings > Debug > Automation & Self-Tests > Torch Light Views
 |2|Debug - Automation & Self-Tests|The View Through A Gate, Read Back|Advanced Settings > Debug > Automation & Self-Tests > The View Through A Gate, Read Back
+|2|Debug - Automation & Self-Tests|The Hub Gate's Picture|Advanced Settings > Debug > Automation & Self-Tests > The Hub Gate's Picture
+|2|Debug - Automation & Self-Tests|Take The Hub Gate's Picture Again|Advanced Settings > Debug > Automation & Self-Tests > Take The Hub Gate's Picture Again
 |2|Debug - Automation & Self-Tests|Against A Gate's Frame|Advanced Settings > Debug > Automation & Self-Tests > Against A Gate's Frame
 |2|Debug - Automation & Self-Tests|In The Opening, Short Of The Plane|Advanced Settings > Debug > Automation & Self-Tests > In The Opening, Short Of The Plane
 |2|Debug - Automation & Self-Tests|Lean Into A Gate|Advanced Settings > Debug > Automation & Self-Tests > Lean Into A Gate
