@@ -48,6 +48,8 @@ struct Marks
 [[nodiscard]] bool        paintOf(const char* texture, int& w, int& h, za::Vector<za::U8>& out);
 bool                      setPaint(const char* texture, int w, int h, const za::Vector<za::U8>& mask);
 [[nodiscard]] const char* paintFileName(); // relative to quakevr/
+// A test's own file read (at the next load) and written from now on (a literal: kept by its pointer); null: the game's.
+void usePaintFile(const char* file);
 
 // `texture`'s marks (an animation's "+0"/"-0" prefix skipped; any case). Any thread: the table is fixed-size, a mark
 // changed in place.
