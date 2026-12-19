@@ -6597,6 +6597,8 @@ vr_rain_pixels|2|Tunables|Most Pixels|Advanced Settings > Debug > Tunables > Mos
 vr_rain_bright|2|Tunables|Brightness|Advanced Settings > Debug > Tunables > Brightness
 vr_rain_dark|2|Tunables|In the Dark|Advanced Settings > Debug > Tunables > In the Dark
 vr_rain_alpha|2|Tunables|Opacity|Advanced Settings > Debug > Tunables > Opacity
+vr_rain_wet_sheen|2|Tunables|Wet: Shine|Advanced Settings > Debug > Tunables > Wet: Shine
+vr_rain_wet_lobe|2|Tunables|Wet: Streak Tightness|Advanced Settings > Debug > Tunables > Wet: Streak Tightness
 vr_rain_near|2|Tunables|Nearest|Advanced Settings > Debug > Tunables > Nearest
 vr_rain_gust|2|Tunables|Gust Sway|Advanced Settings > Debug > Tunables > Gust Sway
 vr_rain_splash|2|Tunables|Splashes|Advanced Settings > Debug > Tunables > Splashes

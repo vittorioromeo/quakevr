@@ -15563,7 +15563,10 @@ The VR hub has a light rain. Any map can have one: a line in `quakevr/data/weath
   moves, gaps under 8 units.
 - **Wet look** (vr_glsl_wet.h, `wet` and `puddles`, with rain or without): what rain can reach is darker and glossier in
   whole texels, tops most, walls facing the wind more, undersides not; water gathers in the texture's low parts; dry
-  under a roof with a soft edge. A uniform branch in the world's shader (a permutation would double the world's
+  under a roof with a soft edge. The lights' sheen on it grows at flat viewing angles and levels off in its own colour,
+  so it lies in long streaks far over the ground, is dark at your feet and never goes white (`vr_rain_wet_sheen`,
+  `vr_rain_wet_lobe`; the idea is the hub floor's dropped `wet` key's). It doesn't need the texture to shine by itself:
+  tuned on the hub's dry paving. A uniform branch in the world's shader (a permutation would double the world's
   variants). Left out: grass, moss, models, and the Quest (compiled out under ES).
 - **Sounds** (vr_rainsound.cpp, sound/vr/weather/): the open sky's bed from four sides, the roof's patter overhead
   (wood or stone), three near surfaces, single drops: 8 voices and the drops. It looks round ten times a second. WAV

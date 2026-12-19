@@ -74,7 +74,7 @@ inline constexpr Tunable vr_rain_pixels{"vr_rain_pixels", "3", tunableValue("3")
 inline constexpr Tunable vr_rain_bright{"vr_rain_bright", "0.9", tunableValue("0.9")};
 inline constexpr Tunable vr_rain_dark{"vr_rain_dark", "0.015", tunableValue("0.015")};
 inline constexpr Tunable vr_rain_alpha{"vr_rain_alpha", "0.55", tunableValue("0.55")};
-inline constexpr Tunable vr_rain_wet_sheen{"vr_rain_wet_sheen", "12", tunableValue("12")};
+inline constexpr Tunable vr_rain_wet_sheen{"vr_rain_wet_sheen", "30", tunableValue("30")};
 inline constexpr Tunable vr_rain_wet_lobe{"vr_rain_wet_lobe", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_rain_near{"vr_rain_near", "18", tunableValue("18")};
 inline constexpr Tunable vr_rain_gust{"vr_rain_gust", "14", tunableValue("14")};
