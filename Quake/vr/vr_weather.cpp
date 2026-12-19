@@ -82,8 +82,8 @@ struct State
 };
 State state; // seat-shared: the map's weather
 
-// The map's lights mirrored on wet ground, chosen once a frame: the strongest near the eye with nothing between it and
-// them (what one can't see, its reflection doesn't show either), each coming and going softly.
+// The map's lights mirrored on wet ground, chosen once a frame: the moon or sun, then the strongest near the eye, with
+// nothing between it and them (what one can't see, its reflection doesn't show either), each coming and going softly.
 constexpr float MIRROR_REACH   = 1100.f; // units: none from further than this off the place it lies on
 constexpr int   MIRROR_ASKED   = 24;     // lines of sight a frame
 constexpr float MIRROR_SECONDS = 0.35f;  // one coming or going
@@ -588,8 +588,9 @@ void mirrorLights()
         const float     away = l.light < 0 ? 0.f : glm::length(l.at - eye);
         const float front = l.light < 0 || away < 1.f ? 1.f
                                                       : glm::smoothstep(-0.35f, 0.1f, glm::dot(l.at - eye, ahead) / away);
-        const float worth = za::max(l.colour.r, za::max(l.colour.g, l.colour.b)) *
-                            za::max(1.f - away / (MIRROR_REACH * 1.4f), 0.f) * front;
+        const float worth = l.light < 0 ? 10.f
+                                        : za::max(l.colour.r, za::max(l.colour.g, l.colour.b)) *
+                                              za::max(1.f - away / (MIRROR_REACH * 1.4f), 0.f) * front;
         if (worth <= 0.f)
         {
             l.seen = 0.f;
