@@ -15625,6 +15625,49 @@ Lamps"; `vr_texstudio paint <texture>` opens it.
   another change on top, the title bar.
 - **Pictures**: `vr_texstudio over <x> <y> [pixels a texel] [paint|erase|fill] [brush]` keeps the mouse on a texel.
 
+## hubmood: the hub's light, ground and lake (branch agent/hubmood, 2026-12-19)
+
+His aim: the same Quake look, more mood and coherence. He chose "moon" of the first version's two moods
+(the other, "ember", is gone), with the changes under "Second pass". Code: `vrstart_gen.py` (`MOON_LIGHT`, `build_paving`,
+`build_lights`, `WORLD_KEYS`), `make_hubground_textures.py` (new), `make_vs2_sky.py --hub`, `readMoon` (vr_water.cpp).
+
+- **Light.** The braziers flooded the terrace orange for two reasons: they reached 330 units (it is 560 wide), and the
+  game raises the baked light to the power 2.5, each colour by itself, so their orange came out red. Now: shorter
+  reach, paler colours in the map (`FIRE`), the moon doing half the work.
+- **The moon** stands over the lake, left of the arch as the terrace sees it: `MOON_LIGHT` in the generator and
+  `HUB_MOON_MANGLE` in the sky's script must agree. The hub has its own sky box, `vs2hub`; `vs2night` is still the
+  trailer maps'.
+- **The pedestals** now have the moon behind them and no flood of orange: four small lanterns on the ground before them
+  keep their fronts readable. A low violet light before the arch's steps.
+- **Ground.** Three pavings drawn as one stone: worn flags, a border of setts round the rim, and a way of dressed slabs
+  from the stairs to the arch with a branch to the bridge. Darker earth with sunk stones on the paths.
+- **Wet.** No new rendering: the world's shader already had a sheen of the baked light from its real direction (the
+  .lux), scaled by a shine map a texture can bring (`vr_extmaps`). The ground's maps say where water stands, so the
+  joints and hollows glint towards the fire or the moon that lights them. What it can't do: mirror the flames or the
+  arch; a glint is a highlight, not a reflection. `vr_specular 0` or `vr_extmaps 0` leave plain dark stone.
+- **The lake.** A dark texture of ours. Its glints came from a fixed light nearly overhead; the worldspawn's `_qvr_moon`
+  `"<yaw> <height>"` turns them to the moon (the direction goes in the foam colours' three spare numbers). Maps
+  without the key are as before. How high and fast the waves are is the player's setting, for every map: unchanged.
+- **Cost:** 12 more lights (84 to 96, baked: nothing in play), 125 more world faces of 68,689, 110 k more texels in the
+  map, and the ground's normal and shine maps (under 1.5 MB of video memory with mipmaps). In the shaders: one more
+  texture read on the terrace's and paths' pixels, none elsewhere. Both eyes' GPU time
+  on the terrace (PC, mock headset's eyes at 2048 x 2048, ThinLTO, old hub and new in turn three times, medians; the new
+  map had hubtext's boards too): 2.09 to 2.39 ms from his spot (new runs 2.13 to 2.47, so noisy), 2.01 to 2.04 from
+  across, 1.90 to 1.96 looking at the ground. Not measured on the Quest.
+- **Second pass** (his notes on the first version's pictures).
+  - *The floor* was pale because of its sheen, not its stone: every texel had some, and near a fire it added up to
+    white. Now only texels where water stands have any, the stone is about half as bright, and the flags are 14 units
+    across instead of 21 (the way three slabs wide instead of one and a half).
+  - *The cliffs* across the lake were black because the moon stands behind them, and the fog took what was left. A
+    second, fainter moonlight comes low from the opposite side (`_sun2`), and the fog's density went from 0.038 to 0.015.
+  - *The names* (agent/hubtext: dark letters cut into wood) need light from in front: a lamp beside a board only grazes
+    it, and its relief then hides the letters. Faint lights stand before the pedestals, the arrival's board, the
+    Continue lectern and the stand. The four ground lanterns stay: they are where that light seems to come from.
+  - *The violet* is stronger and bluer; *the moon's path*: the glints' broad lobe up, the tight one (the specks) down,
+    with a moon only.
+- The terrace's lanterns and paving are the generator's; the compiled map is **not** committed (the coordinator builds
+  it from every hub worker's parts). Before that build: `python Misc/quakevr/make_hubground_textures.py`.
+
 ## hubtext: the hub's words carved into its boards and plates (branch agent/hubtext, 2026-12-19)
 
 His words: "a "carved wood" style for the letters without background/borders that could be applied directly on top of the

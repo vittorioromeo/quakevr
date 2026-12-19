@@ -49,19 +49,21 @@ OUT = os.path.join(ROOT, "quakevr", "maps", MAPNAME + ".map")
 # ---------------------------------------------------------------------------------------------------------------------
 # Textures: id's own (quakevr/wads/id_textures.wad, extracted from the player's paks by
 # Misc/trenchbroom/make_id_wad.py, never committed: the author's decision is that the compiled hub may embed them),
-# and Quake VR's (quakevr_dev.wad, Misc/trenchbroom/make_assets.py) for what id has none of.
+# and Quake VR's (quakevr_dev.wad, Misc/trenchbroom/make_assets.py) for what id has none of. The ground and the lake
+# (hubmood): ours, qvr_hubground.wad, Misc/quakevr/make_hubground_textures.py (three pavings of one stone, with maps
+# of how wet each texel is).
 TEXN = {
-    "grass": "grass1_1", "grass2": "ground1_2", "path": "ground1_8", "sand": "rock3_2", "seabed": "ground1_5",
+    "grass": "grass1_1", "grass2": "ground1_2", "path": "qvr_hubdirt", "sand": "rock3_2", "seabed": "ground1_5",
     "cliff": "rock5_2", "cliff2": "rock3_8", "cliffwet": "rock5_1", "moss": "rock4_2", "plank": "woodflr1_2",
     "beam": "wood1_3", "log": "cliff2_1", "logend": "wood1_7", "board": "wood1_1", "sign": "wood_sign", "rope": "rock3_8",
-    "iron": "metal1_1", "flag": "azfloor1_1", "block": "wswamp2_1", "trim": "wall14_5", "water": "*04awater1",
+    "iron": "metal1_1", "flag": "qvr_hubstone1", "way": "qvr_hubstone2", "border": "qvr_hubstone3", "block": "wswamp2_1", "trim": "wall14_5", "water": "*qvr_hubwater",
     "portal": "*teleport", "sky": "sky1", "crystal": "tlight03", "button": "+0hubstone", "target": "qvr_target",
     "button_off": "hubstoneoff",
     "bark": "cliff2_1", "needles": "wgrass1_1", "lamp": "qvr_lantern", "roof": "wizwood1_2", "rune": "sliplite",
     "clip": "clip", "trigger": "trigger", "skip": "skip",
     "signdark": "wood_signdark",
 }
-WADS = "quakevr/wads/id_textures.wad;quakevr/wads/quakevr_dev.wad"
+WADS = "quakevr/wads/id_textures.wad;quakevr/wads/quakevr_dev.wad;quakevr/wads/qvr_hubground.wad"
 
 
 def T(key, **kw):
@@ -937,16 +939,70 @@ LECTERN_HALF = 15                        # the lectern's half width (its cap's: 
 LECTERN_Y = -100                         # their south faces (the buttons on them)
 
 
+PAVING_SCALE = 0.5                       # (two texels a unit)
+BORDER = 32                              # the border's width north-south: two courses of setts, half under the curb
+WAY_HALF = 32                            # half the dressed way's width: qvr_hubstone2 is one way wide
+
+
+def laid(key, along, origin):
+    """A paving laid by a mason: the texture's V along the unit vector `along` (its rows across it), its corner at
+    `origin`."""
+    u, v = (-along[1], along[0], 0.0), (along[0], along[1], 0.0)
+    sc = PAVING_SCALE
+
+    def spec(n, centre):
+        return (TEXN[key], u, v, -(origin[0] * u[0] + origin[1] * u[1]) / sc, -(origin[0] * v[0] + origin[1] * v[1]) / sc,
+                sc, sc)
+    return spec
+
+
+def cut(poly, axis, at, above):
+    """The convex polygon `poly` ((x, y), ...) cut at x or y (axis 0 or 1) = `at`: the part above or below it."""
+    out = []
+    for i, p in enumerate(poly):
+        q = poly[(i + 1) % len(poly)]
+        a, b = (p[axis] - at, q[axis] - at) if above else (at - p[axis], at - q[axis])
+        if a >= 0:
+            out.append(p)
+        if (a > 0 > b) or (a < 0 < b):
+            k = a / (a - b)
+            out.append((p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k))
+    return out
+
+
+def build_paving(out, cx, cy, r, z, sx):
+    """The terrace's floor (hubmood): worn flags, a border of setts round the rim, and a way of dressed slabs from the
+    stairs to the arch, with a branch to the bridge: where to go, read off the ground."""
+    def ring(rr):
+        return [(cx + (x - cx) * sx, y) for (x, y) in ngon(cx, cy, rr, 24, math.pi / 24)]
+
+    def slab(poly, top):
+        out.append(hull([(x, y, zz) for (x, y) in poly for zz in (z, z - 14)], T("block", mode="face", scale=0.5),
+                        lambda n, c: top if n[2] > 0.5 else None))
+
+    rim, inner = ring(r), ring(r - BORDER)
+    for i in range(24):
+        a, b, c, d = inner[i], inner[(i + 1) % 24], rim[(i + 1) % 24], rim[i]
+        t = norm((b[0] - a[0], b[1] - a[1], 0.0))
+        slab([a, b, c, d], laid("border", (t[1], -t[0]), a))
+    flag = T("flag", scale=PAVING_SCALE)
+    west, rest = cut(inner, 0, cx - WAY_HALF, False), cut(inner, 0, cx - WAY_HALF, True)
+    way, east = cut(rest, 0, cx + WAY_HALF, False), cut(rest, 0, cx + WAY_HALF, True)
+    by = BRIDGE["y"]
+    north, south = cut(east, 1, by + WAY_HALF, True), cut(east, 1, by + WAY_HALF, False)
+    branch, south = cut(south, 1, by - WAY_HALF, True), cut(south, 1, by - WAY_HALF, False)
+    for poly in (west, north, south):
+        slab(poly, flag.spec)
+    slab(way, laid("way", (0.0, 1.0), (cx + WAY_HALF, cy - r)))
+    slab(branch, laid("way", (1.0, 0.0), (cx + WAY_HALF, by - WAY_HALF)))
+
+
 def build_terrace(mw):
     out = part(mw, "campaign terrace")
     t = TERRACE
     cx, cy, r, z = t["x"], t["y"], t["r"], t["z"]
     sx = t["rx"] / r                     # (east-west stretch: the terrace is an ellipse)
-    pts = []
-    for (x, y) in ngon(cx, cy, r, 24, math.pi / 24):
-        x = cx + (x - cx) * sx
-        pts += [(x, y, z), (x, y, z - 14)]
-    out.append(hull(pts, T("flag", scale=0.5), lambda n, c: None if n[2] > 0.5 else T("block", mode="face", scale=0.5)))
+    build_paving(out, cx, cy, r, z, sx)
     # the curb round the rim, open to the south (the stairs), east (the bridge) and north (the gate)
     gaps = [(270, 22), (0, 18), (90, 30)]
     for i in range(24):
@@ -1329,7 +1385,17 @@ def build_world(mw):
 # ---------------------------------------------------------------------------------------------------------------------
 # Lights: torches along the path (Quake VR's wall torches: the player can take one off its post), braziers, lanterns,
 # the campfire, the teleporter's glow, and crystals glowing on the lake's floor.
-TORCH = {"light": "230", "_color": "1 0.6 0.28", "wait": "1.1"}
+#
+# hubmood: tight warm pools, the moon's cool light and the dark between them. The game raises the baked light to the
+# power of 2.5 about Quake's full light (vr_light_contrast), each colour by itself, so colours are paler here than they
+# look there (0.55 becomes 0.22) and a fire's pool ends well inside light / wait units.
+FIRE = "1 0.60 0.32"
+TORCH = {"light": 190, "_color": FIRE, "wait": 1.3}
+BRAZIER = {"light": 200, "_color": FIRE, "wait": 1.2}
+LAMP = "1 0.80 0.55"                     # (the lanterns': paler, behind glass)
+VIOLET = "0.58 0.44 1"                   # the arch's
+MOON_LIGHT = (328, -27)                  # the way the moonlight goes (yaw, pitch): the moon over the lake, left of the
+#                                          arch as the terrace sees it (make_vs2_sky.py --hub draws it there)
 
 
 def ent(mw, cls, x, y, z, **keys):
@@ -1366,11 +1432,11 @@ def brazier(mw, out, x, y, g, h=40, base="block", sink=8):
     for (px, py) in ngon(x, y, 9, 8, math.pi / 8):
         q.append((px, py, g + h))
     out.append(hull(q, T("iron", scale=0.5)))
-    ent(mw, "light_flame_large_yellow", x, y, g + h + 18, light=300, _color="1 0.55 0.25", wait=0.9)
+    ent(mw, "light_flame_large_yellow", x, y, g + h + 18, **BRAZIER)
     split(out)
 
 
-def lantern(mw, out, x, y, z, light=200, hang=0, side=None):
+def lantern(mw, out, x, y, z, light=200, hang=0, side=None, wait=0.8):
     """A hanging lantern: an iron frame round a glowing glass (qvr_lantern: fullbright, it shines at night), and its
     light under it, or beside it towards `side` ((dx, dy): one standing on a post; over it, the lantern's own shadow hid
     the floor round the post). (Not in the glass: light counts every face as a shadow caster, func_detail_illusionary's
@@ -1381,7 +1447,7 @@ def lantern(mw, out, x, y, z, light=200, hang=0, side=None):
     if hang:
         NONSOLID.append(box(x - 0.75, y - 0.75, z + 10, x + 0.75, y + 0.75, z + 10 + hang, T("iron", scale=0.5)))
     lx, ly, lz = (x + side[0] * 10, y + side[1] * 10, z) if side else (x, y, z - 16)
-    ent(mw, "light", lx, ly, lz, light=light, _color="1 0.75 0.45", wait=0.8)
+    ent(mw, "light", lx, ly, lz, light=light, _color=LAMP, wait=wait)
     split(out)
 
 
@@ -1417,13 +1483,17 @@ def build_lights(mw):
     lantern(mw, out, p["x"] + 42, -1120, p["z"] + 44, 240, hang=4)
     # the arrival: the campfire, torches by the boards
     fx, fy = CAMPFIRE
-    ent(mw, "light_flame_large_yellow", fx, fy, 14 + 14, light=320, _color="1 0.5 0.2", wait=0.8)
+    ent(mw, "light_flame_large_yellow", fx, fy, 14 + 14, light=330, _color=FIRE, wait=1.5)
     wx, wy = WELCOME
     torch_post(mw, out, wx - 96, wy - 10, height(wx - 96, wy - 10), 300)
     torch_post(mw, out, -1270, -880, height(-1270, -880), 30)
     torch_post(mw, out, -1130, -880, height(-1130, -880), 150)
     qx, qy = QUICK
     torch_post(mw, out, qx + 64, qy - 8, height(qx + 64, qy - 8), 225)
+    # (the torches' light on the words, from before them: the torches beside the boards graze them)
+    ent(mw, "light", wx, wy - 84, 14 + 80, light=125, _color=LAMP, wait=1.2)
+    for lx in (CONTINUE_STAND[0], qx):
+        ent(mw, "light", lx, qy - 76, 14 + 76, light=190, _color=LAMP, wait=1.1)
     # the staircase: torches on the newel posts at its foot and at its top
     n1, bot1, _ = stair_info(s1)
     for sx in (-1, 1):
@@ -1437,8 +1507,16 @@ def build_lights(mw):
     gx, gy = GATE["x"], GATE["y"]
     # (the right pillar's only: the left one's went for the Next Run panel's slab, runpanel2, his words 2026-12-03)
     wall_torch(mw, out, gx + 58, gy - 15, t["z"] + 16 + 70, 270)
-    ent(mw, "light", gx, gy - 40, t["z"] + 70, light=260, _color="0.55 0.45 1", wait=1.4)
-    ent(mw, "light", gx, gy + 30, t["z"] + 70, light=200, _color="0.55 0.45 1", wait=1.4)
+    # (the arch's glow: in its mouth, and low before its steps, a faint pool on the way between the inner lecterns)
+    ent(mw, "light", gx, gy - 30, t["z"] + 64, light=230, _color=VIOLET, wait=1.4)
+    ent(mw, "light", gx, gy - 104, t["z"] + 34, light=200, _color=VIOLET, wait=1.0)
+    ent(mw, "light", gx, gy + 30, t["z"] + 70, light=200, _color=VIOLET, wait=1.4)
+    # small lanterns on the ground before the lecterns, in the gaps between them: their fronts stay readable with the
+    # moon behind them and the braziers' pools no longer reaching the middle of the row
+    for lx in (-154, -66, 66, 154):
+        lantern(mw, out, gx + lx, LECTERN_Y - 12, t["z"] + 10, 175, side=(0, -2.4), wait=0.95)
+        # (and their light on the names: from further out, theirs grazes the plates)
+        ent(mw, "light", gx + lx, LECTERN_Y - 44, t["z"] + 50, light=80, _color=LAMP, wait=1.2)
     # the bridge's ends: torches on the tall posts
     for xe, yaw in ((b["x0"], 0), (b["x1"], 180)):
         for sy in (-1, 1):
@@ -1485,7 +1563,7 @@ def build_lights(mw):
             continue
         spots.append((x, y))
         crystal(out, x, y, g, rnd)
-        ent(mw, "light", x, y, g + 72, light=380, _color="0.3 0.85 1", wait=0.8)
+        ent(mw, "light", x, y, g + 72, light=300, _color="0.35 0.8 1", wait=0.9)
     out.split()
     print("lights: %d crystals" % len(spots))
 
@@ -1937,9 +2015,15 @@ def build_entities(mw):
 WORLD_KEYS = {
     "classname": "worldspawn", "mapversion": "220", "wad": WADS,
     "_tb_mod": "hipnotic;rogue;quakevr", "message": "Quake VR", "worldtype": "0", "sounds": "0",
-    "light": "14", "_minlight_color": "0.55 0.62 1", "_sunlight": "230", "_sunlight_mangle": "240 -30 0", "_sunlight_color": "0.62 0.72 1.0",
-    "_sunlight2": "75", "_sunlight2_color": "0.3 0.38 0.62", "_bounce": "1", "_vr_debris": "0", "_vr_crates": "0",
-    "sky": "vs2night", "fog": "0.035 0.045 0.055 0.08",
+    "light": "14", "_minlight_color": "0.55 0.62 1", "_sunlight": "200", "_sunlight_mangle": "%d %d 0" % MOON_LIGHT,
+    "_sunlight_color": "0.72 0.83 1.0", "_sunlight2": "72", "_sunlight2_color": "0.42 0.50 0.72",
+    # a faint second moonlight from across the lake to the east, low: what the moon stands behind (the cliffs across the
+    # lake, the pedestals' fronts) keeps its shape, the ground hardly gets any
+    "_sun2": "120", "_sun2_mangle": "150 -20 0", "_sun2_color": "0.60 0.72 1.0",
+    # the lake's glints run towards the moon (vr_water.cpp, moonGlint): its yaw and its height over the horizon
+    "_qvr_moon": "%d %d" % ((MOON_LIGHT[0] + 180) % 360, -MOON_LIGHT[1]),
+    "_bounce": "1", "_vr_debris": "0", "_vr_crates": "0",
+    "sky": "vs2hub", "fog": "0.015 0.046 0.064 0.103", "skyfog": "0.25",
     # Lit here as it is meant to be: the game's relight batches pass it over (vr_relight_maps.cpp, ownMap).
     "_qvr_prelit": "1",
 }

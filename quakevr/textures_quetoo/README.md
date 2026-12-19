@@ -32,6 +32,8 @@ uses a texture's maps only where the picture here matches the texture drawn (`vr
 
 ## What Quake VR changed
 
+- **`qvr_hub*` are not Quetoo's**: Quake VR's own ground for its hub, drawn by
+  `Misc/quakevr/make_hubground_textures.py` (they are here because this is the folder the game reads materials from).
 - **The files are unchanged**: byte-for-byte copies of quetoo-data's. Only a subset is here (1076 of the folder's 1880
   files, 46.4 MB): the files of the 327 texture names of Quake, Scourge of Armagon and Dissolution of Eternity whose
   picture here matches the texture drawn with id's textures or with the QRP pack (`vr_extmaps_match` 0.5; picked by
