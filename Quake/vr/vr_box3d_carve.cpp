@@ -927,7 +927,7 @@ void take(World::Carving&& carving)
         }
         World::BoxSides& b = world->sides[k];
         // (a box a new one only came near: the same faces, its shape and what rests on it left alone)
-        const bool same = b.mesh && sides.corners.size() == b.corners.size() &&
+        const bool same = b.mesh && sides.mesh && sides.corners.size() == b.corners.size() &&
                           ZA_MEMCMP(sides.corners.data(), b.corners.data(), b.corners.size() * sizeof(b3Vec3)) == 0;
         if (same)
         {
