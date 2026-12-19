@@ -15542,7 +15542,7 @@ His aim: the same Quake look, more mood and coherence. He chose "moon" of the fi
   keep their fronts readable. A low violet light before the arch's steps.
 - **Ground.** Three pavings drawn as one stone: worn flags, a border of setts round the rim, and a way of dressed slabs
   from the stairs to the arch with a branch to the bridge. Darker earth with sunk stones on the paths.
-- **Wet.** No new rendering: the world's shader already had a sheen of the baked light from its real direction (the
+- **Wet** (the floor's look is now the third pass's, below). The world's shader already had a sheen of the baked light from its real direction (the
   .lux), scaled by a shine map a texture can bring (`vr_extmaps`). The ground's maps say where water stands, so the
   joints and hollows glint towards the fire or the moon that lights them. What it can't do: mirror the flames or the
   arch; a glint is a highlight, not a reflection. `vr_specular 0` or `vr_extmaps 0` leave plain dark stone.
@@ -15566,5 +15566,17 @@ His aim: the same Quake look, more mood and coherence. He chose "moon" of the fi
     Continue lectern and the stand. The four ground lanterns stay: they are where that light seems to come from.
   - *The violet* is stronger and bluer; *the moon's path*: the glints' broad lobe up, the tight one (the specks) down,
     with a moon only.
+- **Third pass: the terrace's floor darker and wetter** (his words on the second version's pictures).
+  - *The stone* is nearly black-brown (`STONE` 13, 9, 6, from 29, 26, 23). Before, only joints and hollows were wet, so
+    the shine lay in thin bright lines round mid-brown stones. Now each stone has a film of water, in broad soft
+    patches, and the joints are dry: the shine is broken by the joints, as in the goal picture. Under the film the
+    stone's fine bumps are gone, and each stone leans a little its own way (`TILT`).
+  - *A small engine part*, since the texture alone could not do both: strong enough to shine from across the terrace,
+    the sheen went pale beside a fire. A material can now say `wet 1` (its .mat; `QVR_WORLD_FS_WET`): its sheen grows
+    the flatter one looks over it, as water's does, and levels off in its own colour, so it can't go white. Only
+    textures with the key are touched, and only the three pavings have it.
+  - It is still a highlight, not a mirror: a long patch of a fire's colour, no flame in it.
+  - *Head turns* (`scratch`, mock headset, 12 frames 0.3 degrees apart at two spots, each laid over the next): what
+    differs between two frames is as before or less (mean 2.75 to 2.54 of 255 from his spot, 2.36 to 2.14 from across).
 - The terrace's lanterns and paving are the generator's; the compiled map is **not** committed (the coordinator builds
   it from every hub worker's parts). Before that build: `python Misc/quakevr/make_hubground_textures.py`.

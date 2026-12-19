@@ -41,7 +41,7 @@ uses a texture's maps only where the picture here matches the texture drawn (`vr
 - At load (`Quake/vr/vr_extmaps.cpp`, nothing written back): a normal map's green channel is turned where it runs
   against its own heights (Quetoo's run down the rows; `vr_extmaps_green`); the specular maps' brightness is scaled
   (`vr_extmaps_spec_scale`), times the .mat's `specularity`, and its `hardness` narrows the highlight; the pictures are
-  only compared with the textures, never drawn.
+  only compared with the textures, never drawn. (`wet`, in qvr_hub*.mat, is Quake VR's own key: a wet floor.)
 
 ## Licence obligations
 

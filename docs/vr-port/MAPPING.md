@@ -337,7 +337,8 @@ is one whose face no leaf the ray's start can see (by vis) lists; and every worl
   the sky box's `HUB_MOON_MANGLE` the same), a fainter light from the other side (`_sun2`) keeping the cliffs behind it
   readable; fires in tight pools (`BRAZIER`, `TORCH`); faint lights before every carved name; the terrace paved in three
   textures of one stone: worn flags, a border of setts, a way of dressed slabs to the arch and the bridge. Each has a
-  map of how wet it is (`textures_quetoo/qvr_hub*_spec.png`, `.mat`): the baked light's own sheen glints there.
+  map of how wet it is (`textures_quetoo/qvr_hub*_spec.png`, `.mat`), which the baked light's own sheen follows.
+  A .mat's `wet 1` (any texture with a _spec map) makes a wet floor: the sheen grows at flat angles and never goes white.
   Worldspawn `_qvr_moon` `"<yaw> <height>"`: the water's glints run towards a moon standing there (any map).
 - **Campaigns**: the lecterns (two rows of three either side of the way to the gate: id's Quake, Scourge of
   Armagon and Dissolution of Eternity on the left, the rerelease's Dimension of the Past, Dimension of the Machine and

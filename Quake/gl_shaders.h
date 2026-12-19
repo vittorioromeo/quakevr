@@ -1385,6 +1385,7 @@ QVR_WORLD_FS_LIGHT_SHADOW // QVR: a light's shadow and spot cone
 "#else\n"
 "	result.rgb *= total_light;\n"
 "#endif\n"
+QVR_WORLD_FS_WET // QVR: a wet floor's sheen (a .mat's `wet`)
 "	result.rgb += specular_light * specular_map * decal_mod; // QVR: (under the decals)\n"
 "	result.rgb += fullbright;\n"
 QVR_WORLD_FS_GLOW_LIQUID // QVR: force grab's glow; the liquid's look

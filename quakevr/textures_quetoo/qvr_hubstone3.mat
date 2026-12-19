@@ -1,5 +1,6 @@
 {
 	diffusemap qvr_hubstone3
-	hardness 1.50
-	specularity 0.80
+	hardness 1.10
+	specularity 2.21
+	wet 1
 }

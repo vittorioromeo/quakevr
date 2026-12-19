@@ -846,7 +846,7 @@
 "	if ((in_flags & CF_SPECMAP) != 0u) // QVR: an external pack's specular map (vr/vr_extmaps.cpp): the sheen's colour and\n" \
 "	{ // brightness per texel, its lobe narrowed by the .mat's hardness (as bright on the whole)\n" \
 "		specular_map = RetroAux(SpecTex, puv, duvdx, duvdy).rgb * in_extmat.y; // (the retro textures' blocks: vr_retro.h)\n" \
-"		float hard = SpecLobe.x * in_extmat.z;\n" \
+"		float hard = SpecLobe.x * abs(in_extmat.z); // (below 0: wet, QVR_WORLD_FS_WET)\n" \
 "		SpecLobe = vec2(hard, SpecLobe.y * (hard + 1.0) / (SpecLobe.x + 1.0));\n" \
 "	}\n" \
 "#endif\n" \
@@ -885,6 +885,20 @@
     "						specular_light += lit * LightSpecular(bumped, ndl, dir, to_eye) * l_color;\n"                                                                                                             \
     "						continue;\n"                                                                                                                                                                              \
     "					}\n"
+
+// a wet floor (a .mat's `wet 1`: its hardness comes negative): its sheen grows towards grazing, as water's does, so
+// that the lights far over it lie in long streaks towards the eye and the stone at one's feet stays dark; its strength
+// levels off under 0.9 in its own colour, so that no light on it goes white
+#define QVR_WORLD_FS_WET \
+    "#if MODE != " QS_STRINGIFY (WORLDSHADER_WATER) "\n"                                         \
+    "	if (in_extmat.z < 0.)\n"                                                                  \
+    "	{\n"                                                                                      \
+    "		float graze = 1.0 - min(abs(dot(facing, normalize(EyePos - in_pos))), 1.0);\n"           \
+    "		graze *= graze;\n"                                                                       \
+    "		specular_light *= specular_map * (0.15 + 4.0 * graze * graze);\n"                        \
+    "		specular_map = vec3(1.0 / (1.0 + 1.15 * max(specular_light.r, max(specular_light.g, specular_light.b))));\n" \
+    "	}\n"                                                                                      \
+    "#endif\n"
 
 // force grab's glow; the liquid's look
 #define QVR_WORLD_FS_GLOW_LIQUID \
