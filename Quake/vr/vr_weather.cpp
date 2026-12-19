@@ -65,6 +65,8 @@ constexpr Key keyTable[] = {
     {"drops",   &Weather::drops,   0.f,  5.f},
     {"wet",     &Weather::wet,     0.f,  1.f},
     {"puddles", &Weather::puddles, 0.f,  1.f},
+    {"wetdark", &Weather::wetDark, -1.f, 0.95f},
+    {"wetlights", &Weather::wetLights, -1.f, 4.f},
 };
 // clang-format on
 constexpr int keyCount = static_cast<int>(sizeof(keyTable) / sizeof(keyTable[0]));
@@ -189,7 +191,9 @@ void load()
         "// The campaign is its game folder (id1, hipnotic, ad...; quakevr: Quake VR's own maps); * is every map of it (a\n"
         "// map's own line wins). rain 1 is a light rain, 3 a downpour; length, speed, size, splash, sound and drops (single\n"
         "// drops heard) are times the usual; angle: degrees off straight down; winddir: degrees, the way it blows to;\n"
-        "// wind: the grass's wind, times the player's; gust 0 to 1. A key left out is as usual.\n"};
+        "// wind: the grass's wind, times the player's; gust 0 to 1. wet and puddles, 0 to 1: how wet what the rain\n"
+        "// can reach looks, rain or not (under a roof it stays dry); wetdark, 0 to 0.95: how much darker it gets;\n"
+        "// wetlights, 0 to 4: how strongly lights lie on it. A key left out is as usual.\n"};
     za::insertionSort(state.entries.begin(), state.entries.end(), before);
     const Weather usual;
     char          text[48];
@@ -353,6 +357,16 @@ void weather_f()
 }
 
 } // namespace
+
+float wetDark()
+{
+    return za::clamp(state.now.wetDark >= 0.f ? state.now.wetDark : vr_rain_wet_dark.value, 0.f, 0.95f);
+}
+
+float wetLights()
+{
+    return za::clamp(state.now.wetLights >= 0.f ? state.now.wetLights : vr_rain_wet_lights.value, 0.f, 8.f);
+}
 
 bool same(const Weather& a, const Weather& b)
 {
@@ -672,7 +686,7 @@ void bindWet()
         glm::vec4 lights[QVR_WET_LIGHTS * 2];
     };
     mirrorLights();
-    const float strength = za::clamp(vr_rain_wet_lights.value, 0.f, 8.f);
+    const float strength = wetLights();
     Block       b{map.map,
                   glm::vec4{map.dims.x, map.dims.y, state.now.wet, state.now.puddles},
                   glm::vec4{rainmap::slope(), za::cos(way), za::sin(way)},
@@ -680,7 +694,7 @@ void bindWet()
                   glm::vec4{za::clamp(vr_rain_wet_sheen.value, 0.f, 100.f),
                             za::clamp(vr_rain_wet_lobe.value, 0.05f, 8.f),
                             strength > 0.f ? static_cast<float>(mirrored.count) : 0.f,
-                            za::clamp(vr_rain_wet_dark.value, 0.f, 0.95f)},
+                            wetDark()},
                   glm::vec4{za::clamp(vr_rain_wet_streak.value, 0.02f, 2.f),
                             za::clamp(vr_rain_wet_breadth.value, 0.01f, 1.f),
                             strength,

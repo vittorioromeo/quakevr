@@ -162,6 +162,7 @@ Flat-screen or VR: Listen to the hub's rain: soft all round in the open, a patte
 Flat-screen or VR: Options > Display and Graphics > Rain off: no rain, no rain sound, dry ground; on again brings it all back. {tags:vr,flatscreen} {test:hub_torch}
 Flat-screen: Type vr_weatherstudio: every slider works at once (rain, wet ground, wind, sound); Save for This Map keeps it for the next load, As Saved throws your changes away. {tags:flatscreen} {test:hub_torch}
 Flat-screen or VR: Stand under one of the hub's pines in the rain: most of it is kept off you, a few drops still come through the boughs, more towards the tree's edge. {tags:vr,flatscreen} {test:hub_torch}
+Flat-screen: In vr_weatherstudio, Darkness and Reflections change how the wet ground looks; after Save for This Map they are the same at the next load, and other maps keep the usual look. {tags:flatscreen} {test:hub_torch}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}

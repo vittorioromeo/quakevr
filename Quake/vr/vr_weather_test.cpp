@@ -87,6 +87,7 @@ void data()
     check(!hasEntry() && now().rain == 0.f && !raining(), "no line: no rain");
     glm::vec2 dir;
     float     strength = 0.f;
+    check(wetDark() == vr_rain_wet_dark.value && wetLights() == vr_rain_wet_lights.value, "no line: everyone's wet look");
     check(!wind(dir, strength) && windCode() == 0.f && windStrength(0.7f) == 0.7f, "no line: everyone's own wind");
     Weather a;
     a.rain  = 2.f;
@@ -95,20 +96,24 @@ void data()
     set(a);
     check(save(true) && hasEntry() && !ownEntry(), "saved for the campaign");
     Weather b;
-    b.rain = 1.25f;
-    b.wind = 0.5f;
-    b.wet  = 0.75f;
+    b.rain      = 1.25f;
+    b.wind      = 0.5f;
+    b.wet       = 0.75f;
+    b.wetDark   = 0.25f;
+    b.wetLights = 0.f;
     set(b);
     check(save(false) && ownEntry(), "saved for the map");
     set(Weather{});
     reload();
     check(now().rain == 1.25f && now().wind == 0.5f && now().wet == 0.75f && ownEntry(),
           "read again: the map's line over the campaign's");
+    check(wetDark() == 0.25f && wetLights() == 0.f, "the map's own wet look, none of the reflections too");
     check(wind(dir, strength) && windCode() != 0.f && za::fabs(windStrength(1.f) - 0.5f) < 1e-4f, "the map's wind");
     const Entry* all = find(campaign(), "*");
     check(all && all->weather.rain == 2.f && all->weather.angle == 10.f && strstr(all->weather.other.cStr(), "snow 1"),
           "the campaign's line as saved, with a key not known yet");
     check(forget(false) && now().rain == 2.f && !ownEntry(), "the map's line out: the campaign's");
+    check(wetDark() == vr_rain_wet_dark.value && wetLights() == vr_rain_wet_lights.value, "... with everyone's wet look");
     check(forget(true) && !raining(), "both out: no rain");
     Weather w;
     w.rain  = 1.f;

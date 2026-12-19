@@ -32,9 +32,11 @@ struct Weather
     float splash{1.f}; // splashes and rings, times
     float sound{1.f};  // how loud, times
     float wet{0.f};    // 0..1: how wet what rain can reach looks (rain or not: a night after it); vr_glsl_wet.h
-    float puddles{0.f}; // 0..1: how much water stands in the low parts of it
-    float drops{1.f};   // how often single drops are heard, times (0 never)
-    za::String other;   // keys this version doesn't know, as written (" snow 1")
+    float puddles{0.f};    // 0..1: how much water stands in the low parts of it
+    float wetDark{-1.f};   // 0..0.95: how much darker stone and wood get wet (below 0: not set, vr_rain_wet_dark)
+    float wetLights{-1.f}; // how strongly lights lie on wet ground, times (below 0: not set, vr_rain_wet_lights)
+    float drops{1.f};      // how often single drops are heard, times (0 never)
+    za::String other;      // keys this version doesn't know, as written (" snow 1")
 };
 
 [[nodiscard]] bool same(const Weather& a, const Weather& b);
@@ -64,6 +66,10 @@ void                         set(const Weather& w); // live, not written
 [[nodiscard]] bool raining();
 // Whether the rain map is wanted: rain, or a wet look (the toggle on).
 [[nodiscard]] bool mapWanted();
+
+// The wet look's darkness and reflections here: the map's, else everyone's (the tunables).
+[[nodiscard]] float wetDark();
+[[nodiscard]] float wetLights();
 
 // The wind the map sets: false when it sets none. `dir` a unit vector, `strength` times the player's own.
 [[nodiscard]] bool wind(glm::vec2& dir, float& strength);
