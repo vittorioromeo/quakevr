@@ -15,12 +15,10 @@
 #include "server.h"
 #include "console.h"
 #include "host.h"
-#include "vr_backend.hpp"
 #include "vr_box3d.hpp"
 #include "vr_box3d_internal.hpp"
 #include "vr_progs.hpp"
-#include "vr_handpose.hpp"
-#include "vr_hands.hpp"
+#include "vr_box3d_diag_view.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "cvars/vr_cvars_mock.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -72,11 +70,6 @@ void strikeFinish(const char* why)
     strike.on = false;
 }
 
-// The point that strikes: the far end of what the hand holds (an axe's head, a sword's tip), else the hand.
-[[nodiscard]] glm::vec3 strikePoint(const hands::State& st)
-{
-    return st.muzzleValid[HAND_MAIN] ? st.muzzle[HAND_MAIN] : st.pos[HAND_MAIN];
-}
 } // namespace
 
 // vr_prop_strike_test [down|ahead [<m/s> [<strikes>]]]: the main hand struck into the solid prop nearest the first player
@@ -162,9 +155,14 @@ void strikeTestFrame()
         strikeFinish("timed out");
         return;
     }
-    const float         dt = static_cast<float>(host_frametime);
-    const hands::State& st = hands::current();
-    const auto          by = [](const glm::vec3& d)
+    const float                  dt = static_cast<float>(host_frametime);
+    qvr::physicsview::StrikeHand st;
+    if (!qvr::physicsview::strikeHand(st))
+    {
+        strikeFinish("no mock client view");
+        return;
+    }
+    const auto by = [](const glm::vec3& d)
     { Cmd_ExecuteString(va("vr_mock_hand_to main by %.3f %.3f %.3f", d.x, d.y, d.z), src_command); };
     if (strike.phase == 0)
     {
@@ -179,16 +177,16 @@ void strikeTestFrame()
         glm::vec3       toward = mid0 - vec(primary->v.origin);
         toward.z               = 0.f;
         toward                 = glm::length(toward) > 1.f ? glm::normalize(toward) : glm::vec3{1.f, 0.f, 0.f};
-        strike.glideTo    = st.pos[HAND_MAIN] - toward * strikeDrawBack + glm::vec3{0.f, 0.f, strike.down ? 8.f : 0.f};
-        strike.glideUntil = qcvm->time + 4.0;
-        strike.after      = 7;
-        strike.phase      = 6;
+        strike.glideTo         = st.pos - toward * strikeDrawBack + glm::vec3{0.f, 0.f, strike.down ? 8.f : 0.f};
+        strike.glideUntil      = qcvm->time + 4.0;
+        strike.after           = 7;
+        strike.phase           = 6;
         return;
     }
     if (strike.phase == 6)
     {
         // A slow glide of the hand to glideTo (no blow: under any strike's speed).
-        const glm::vec3 d = strike.glideTo - st.pos[HAND_MAIN];
+        const glm::vec3 d = strike.glideTo - st.pos;
         if (glm::length(d) < 0.3f || qcvm->time >= strike.glideUntil)
         {
             strike.phase = strike.after;
@@ -239,7 +237,7 @@ void strikeTestFrame()
             from             = mid - strike.dir * (half + strikeRise);
             strike.travel    = strikeRise + strikeDepth;
         }
-        strike.glideTo    = from - (strikePoint(st) - st.pos[HAND_MAIN]);
+        strike.glideTo    = from - (st.point - st.pos);
         strike.glideUntil = qcvm->time + 6.0;
         strike.after      = 8;
         strike.phase      = 6;
@@ -261,7 +259,7 @@ void strikeTestFrame()
             strike.health       = e->v.health;
             const b3AABB    box = b3Body_ComputeAABB(s->body);
             const glm::vec3 lo = world->toU(box.lowerBound), hi = world->toU(box.upperBound);
-            const glm::vec3 p = strikePoint(st), press = qvr::box3d::pressOffset(1, HAND_MAIN);
+            const glm::vec3 p = st.point, press = qvr::box3d::pressOffset(1, HAND_MAIN);
             Con_Printf(
                 "striketest: strike %d begins: the point %.1f %.1f %.1f, the prop %.1f %.1f %.1f .. %.1f %.1f %.1f, "
                 "held back %.1f\n",
@@ -298,13 +296,13 @@ void strikeTestFrame()
         const b3AABB        box  = b3Body_ComputeAABB(s->body);
         const glm::vec3     mid  = (world->toU(box.lowerBound) + world->toU(box.upperBound)) * 0.5f;
         const auto          at   = [&](const glm::vec3& p) { return glm::dot(p - mid, strike.dir); };
-        const glm::vec3     wall = qvr::handpose::wallPush(HAND_MAIN);
+        const glm::vec3     wall = st.wall;
         Con_Printf("striketest: t %.4f tracked %.1f (up %.1f) hand %.1f (up %.1f) game %.1f; held off the level %.1f %.1f %.1f\n",
                    qcvm->time,
-                   at(st.unresolvedPos[HAND_MAIN]),
-                   st.unresolvedPos[HAND_MAIN].z,
-                   at(st.pos[HAND_MAIN]),
-                   st.pos[HAND_MAIN].z,
+                   at(st.tracked),
+                   st.tracked.z,
+                   at(st.pos),
+                   st.pos.z,
                    at(g),
                    wall.x,
                    wall.y,

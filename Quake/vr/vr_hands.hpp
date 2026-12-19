@@ -235,7 +235,9 @@ void relatch();
 void relatchForView();
 
 // Updated at most once per host frame; valid only while connected to a VR-protocol server (or demoViewOnly()).
+#if !defined(QVR_SERVER_TU) && !defined(QVR_SHARED_TU)
 [[nodiscard]] State& current();
+#endif
 
 // A demo of another protocol (id's demo1-3) played on the Quest (or under -glescompat): the head placed for the eyes,
 // the player's own models (hands, body, guns, holsters, the wrist gadget) and their lights not drawn: they are not the

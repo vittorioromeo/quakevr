@@ -16074,17 +16074,28 @@ The VR hub has a light rain. Any map can have one: a line in `quakevr/data/weath
 - **Tests:** `vr_weather_test` on vrstart (headset 25 checks, flat 33 with the studio). Run it with run.sh `-Sound`:
   with the runner's usual `-nosound` no file loads and its sound check passes without saying anything.
 
+## 2026-12-20 - Dedicated server review
+
+[Architecture review 3](ARCHITECTURE_REVIEW_3.md) covers the 14-commit dedicated migration and subsequent integration. Shared the hub selection query to restore standalone linking, registered four commands in both dedicated modes, and restricted hand sampling to the client with an optional strike diagnostic. Hardened dependency checks and removed duplicate cleanup. Windows and Android native builds passed, along with 292 multiplayer checks and seven rope checks. See BACKLOG.md for the remaining host parity work.
+
 ## wetlook: the wet ground after his play test (2026-12-19, branch agent/wetlook)
 
 His notes vrstart_2026-12-19_22-31 to 22-45 and vrtutorial_2026-12-19_22-44-16; kit scratch/hub/brief_wetlook.md, pictures
 scratch/hub/wetlook_*.png.
 
-- **Puddles by each texture's own relief.** As a world normal map with heights is uploaded, the heights under which each
-  15th of its texels lie are kept with it (VR_HeightSpread, 16 bytes; TexMgr_HeightSpread), sent with each draw call
-  (Call.spread) and turned in the shader into a texel's rank: the share of the texture that lies lower (vr_glsl_wet.h
-  WetPool). Puddles floods that share, whatever the heights: 0 none, 0.3 about 0.27, 0.61 about 0.61, 1 all (weather_test,
-  four spreads). WetNoise still moves the share from place to place. A texture whose heights span under 3 % of the range,
-  or Normal Maps off: no rank, the water lies in soft patches covering about the same share.
+- **Puddles by each texture's own relief.** He measured four textures on the shipped formula: they look best at 0.28 to
+  0.34 (rock3_2), 0.40 to 0.45 (woodflr1_2), 0.60 to 0.70 (qvr_hubstone2), 0.26 to 0.38 (wswamp2_1). A fixed share wet
+  doesn't tell them (0.68, 0.36, 0.27 and 0.18 at the middles); the level at which the wetness of a texture's texels is
+  spread widest does, nearly: 0.254, 0.415, 0.661, 0.379. So as a world normal map is uploaded, that level, the one at which
+  it is just dry and the one at which it is flooded are found from its heights (vr_puddles.cpp VR_PuddleLevels, 32 heights by
+  45 levels), and Puddles runs through the three: dry at 0, best at 0.61 (puddles::BEST), flooded at 1. A draw call
+  carries the finished level (VR_PuddleCall); the shader's sum is the shipped one. The place noise is scaled by 4 times the
+  heights' standard deviation (0.28 for the wood): before, it alone decided where a shallow texture was wet.
+- **By hand:** Puddles in the Texture Tweaks window (vr_texstudio; `puddles` in data/texture_tweaks.txt, times the map's,
+  1 automatic). Shipped: rock3_2 1.14 and wswamp2_1 0.72, to the middles of his ranges.
+- **Quake's own sharp textures** had no heights (alpha 255, so no parallax) and stayed dry. They keep them now, marked
+  NORMALMAP_FLAT: only the water reads them (VR_PuddleHeights, TexMgr_NormalMapWaterOnly; the dry picture is the same).
+  Not on the Quest. Test pictures with his replacement images in id1/textures, or the hub's wood and rock are these.
 - **Reflections popping: it was the cap.** At his place (-1207 -707 39) 12 lights were in sight and 10 fitted; the far
   torches at -1239 and -1161 -1362 score 0.546 and 0.545, so one of the pair had none, though nothing stood in its way.
   Now (vr_wetlights.cpp, out of vr_weather.cpp): 14 at once (vr_rain_wet_count, to 16), one that should go fades out
@@ -16093,8 +16104,9 @@ scratch/hub/wetlook_*.png.
 - **Torches.** A wall torch's light is tied to its entity: its reflection is at the flame wherever it is carried, as bright
   as its fire, and gone with it. The flashlight, flashes, explosions and rockets get no streak of their own; their
   light's sheen was on wet ground already.
-- **Edges.** The rain map is looked up moved by two noises (to 17 and 4 units), along a wall and not through it.
-  weather_test walks the floors under the hub's roofs: of 20494 places 1855 wet at the rain's edge, 4 of them through a wall.
+- **Edges.** The rain map is looked up moved by two noises (to 13 and 4 units), along a wall and not through it, and 12 units
+  to each side: the water's level falls towards the edge, so only the hollows are wet, then the ground is damp (a little
+  darker, no shine), then dry. weather_test walks the floors under the hub's roofs for wetness through a wall.
 - **Seams.** Water lies level: the wet shine's normal turns to straight up on gentle ground (facing.z 0.55 to 0.85), so
   two triangles at a slight angle agree; steps and walls keep theirs. No cost. Steeper slopes still show an edge.
 - **Rings.** vr_rain_ripples (8) real ripples a second round you at rain 1 (water::addRipple, dying down in 0.6 s instead of
@@ -16103,4 +16115,4 @@ scratch/hub/wetlook_*.png.
   vr_drips_rain (0.6) times the root of the rain in vr_drips_rain_time (8 s), dry under a roof in vr_drips_rain_dry (8 s).
   The coat (vr_wounds) and the drips follow it. A swim's wetness dries down to the rain's. At most 64 things, within 1000
   units; drops share vr_drips_max. Other players' copies are as wet as their entity, on each client by itself.
-- weather_test: the four checks above, wet in the open, dry under a roof, nothing with Rain off.
+- weather_test: his four textures' levels and the slider's run, the edges, a taken torch's reflection, wet in the open, dry under a roof, nothing with Rain off.

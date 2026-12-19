@@ -1992,8 +1992,7 @@ void Host_Shutdown(void)
 
 // stop downloads before shutting down networking
 	Modlist_ShutDown ();
-	// QVR BEGIN: stop server and optional client downloads before libcurl goes
-	VR_ServerStopDownloads ();
+	// QVR BEGIN: stop client downloads before libcurl goes
 #ifndef QVR_DEDICATED
 	if (Host_HasClient ())
 		VR_ClientStopDownloads ();
