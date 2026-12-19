@@ -15477,3 +15477,28 @@ His words: "a real 3d portal-like "preview" of the target location instead of a 
   end, after the relight, loading each installed campaign's first map once (3 to 4 s each). A copy of the game started
   by the game itself (as the motion review's) would also serve those who never run Setup, but loads a second game beside
   the one in play: not worth it, the shimmer shows until their first visit.
+
+## hubhut: the hub's settings hut: four screens of one size in old iron machines; three places lose their boards (branch agent/hubhut, 2026-12-19)
+
+His words: "it would be nice if there were tech panels behind them in such a way that fits the aesthetic and sort of
+combines the gothic and the tech somewhat convincingly. The floating labels on top of the interactive panels on both
+sides can be removed. It would also be nice all the interactive panels had the same width/height as the biggest one of
+them". And: "Let's remove the floating labels from the firing range, it is self-explanatory and they reduce immersion.
+Same for the lookout tower." A first version for him to steer: nothing final; the compiled map is not in the branch.
+
+- **One size** (`height`, a new key of func_vr_worldui, entities.fgd; vr_worldui.cpp `viewOf`): a fit panel's face is
+  that tall whatever rows its page has in this mode. The part of the page shown grows to the face's shape, the rows in its
+  middle across and from its top; panels of one width and height in a map all show as much as the one that needs the most,
+  so their letters are one size too. Without the key (every other map, the Run Setup slab) nothing changes. The hut's are
+  104 x 81: the biggest before was Body and Immersion in a headset (104 x 80.9); the others were 47 to 74 tall.
+- **Placing** (vrstart_gen.py SETTINGS_PANELS): each in the middle of its bay between the roof's posts. From the hut's
+  middle that is 142 units, past vr_worldui_reach (128), so they have the map's `reach` 200, as the Run Setup slab.
+- **Machines** (`build_hut_machines`; HUT_MACHINE, "forge" by default, or one a panel separated by commas), func_detail
+  behind each panel and before the railing, of id's textures; planks and braces on their backs, seen from outside:
+  **altar** (a stone niche with a gable, burning runes), **forge** (oak and iron, pipes, amber lamps, red-hot tubes behind
+  a grate), **engine** (copper, blue glass tubes, an iron brow).
+- **Boards gone:** the hut's two, the firing range's two, the lookout's two. The hut's SETTINGS board at its door stays.
+- **Cost** (the map's text, against the shipped one): 120 brushes more of 8623 (forge; altar 88, engine 96), 4 small static
+  lights (43 -> 47), 4 to 8 more of id's textures (64 x 64 or less), 6 text boards fewer. GPU time not measured.
+- **Test:** vr_worldui_map_test on vrstart (hutChecks) also checks that the four panels are one size, their letters too,
+  and that every page's rows are inside its face, in each mode.

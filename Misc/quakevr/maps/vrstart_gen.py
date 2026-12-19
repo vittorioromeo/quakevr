@@ -1787,6 +1787,7 @@ SETTINGS_PANEL_WIDTH = 104   # (vrtutorial's pair's: vrtutorial_gen.py WORLDUI_P
 SETTINGS_PANEL_HEIGHT = 81   # (the tallest of them before: Body and Immersion's rows in a headset, 80.9)
 SETTINGS_PANEL_Z = 65        # their middles over the deck
 SETTINGS_PANEL_IN = 26       # their faces in from the deck's north and south edges
+SETTINGS_PANEL_REACH = 200   # used from the hut's middle too (142 away; vr_worldui_reach is 128)
 
 
 def build_entities(mw):
@@ -1827,7 +1828,8 @@ def build_entities(mw):
     for (page, cx, side) in SETTINGS_PANELS:
         yy, angle = (y1 - SETTINGS_PANEL_IN, 270) if side == "north" else (y0 + SETTINGS_PANEL_IN, 90)
         mw.add({"classname": "func_vr_worldui", "origin": "%d %d %d" % (cx, yy, z + SETTINGS_PANEL_Z), "angle": str(angle),
-                "page": page, "clip": "fit", "width": str(SETTINGS_PANEL_WIDTH), "height": str(SETTINGS_PANEL_HEIGHT)})
+                "page": page, "clip": "fit", "width": str(SETTINGS_PANEL_WIDTH), "height": str(SETTINGS_PANEL_HEIGHT),
+                "reach": str(SETTINGS_PANEL_REACH)})
     # (no Game Style panel on the east side: his words 2026-12-01, words_1201t 16, "those options are handled by the run
     # setup menu anyway")
     # (no boards over the panels, nor at the firing range and the lookout: hubhut, his words 2026-12-19, "it is
