@@ -138,6 +138,8 @@ extern "C"
     int VR_ReflexPresent(int interval); // GL_EndRendering, VID_LoadingSwap: presented through the bridge (0: present through GL)
     void VR_RenderDocPresented(
         void); // GL_EndRendering, after the desktop window's present (RenderDoc's frame boundary; vr_renderdoc_status counts them)
+    void VR_ShotFrameTest_f(void);    // vr_shotframe_test (vr_shotframe_test.cpp)
+    void VR_ShotFrameTestDrawn(void); // VR_FrameDrawn: vr_shotframe_test's stamp
     void VR_FrameDrawn(void);         // GL_EndRendering, before the present: vr_screenshot_frames's screenshot of it
     int  VR_ModalMessageFrame(void);  // SCR_ModalMessage's loop: with a headset, a frame showing the
                                       // dialog (the runtime paces it); zero without one (the loop sleeps)

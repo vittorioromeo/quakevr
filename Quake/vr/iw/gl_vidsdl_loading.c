@@ -45,3 +45,38 @@ unsigned VID_LoadingLastFrame (int *buffer)
 	return vid_framesdrawn;
 }
 
+/*
+=================
+VID_ReadLastFrame -- QVR
+
+Pixels of the last frame drawn (shotframe): `screenshot` runs between two frames, when that frame is in the front buffer
+if it was presented, else still in the back one (VR_SkipSwap). After a swap the back buffer holds the frame of the
+present before: one frame old when every frame is presented, dozens in a test's unpaced run (ten presents a second). Inside
+a frame, before its present (VR_FrameDrawn): the back buffer. ES can't read its front buffer: the back, as it is.
+RGB, the bottom row first, rows packed.
+=================
+*/
+void VID_ReadLastFrame (int x, int y, int w, int h, void *rgb)
+{
+	GLint was = 0;
+
+	glGetIntegerv (GL_READ_FRAMEBUFFER_BINDING, &was);
+	GL_BindFramebufferFunc (GL_READ_FRAMEBUFFER, 0);
+	glPixelStorei (GL_PACK_ALIGNMENT, 1);/* for widths that aren't a multiple of 4 */
+#ifndef __ANDROID__
+	if (vid_lastpresented)
+		glReadBuffer (GL_FRONT);
+#endif
+	glReadPixels (x, y, w, h, GL_RGB, GL_UNSIGNED_BYTE, rgb);
+#ifndef __ANDROID__
+	if (vid_lastpresented)
+		glReadBuffer (GL_BACK);
+#endif
+	GL_BindFramebufferFunc (GL_READ_FRAMEBUFFER, (GLuint) was);
+}
+
+int VID_LastFrameInFront (void) // (vr_shotframe_test)
+{
+	return vid_lastpresented;
+}
+

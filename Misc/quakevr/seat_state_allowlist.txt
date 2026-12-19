@@ -676,3 +676,4 @@ Quake/vr/vr_shootlights_client.cpp|clientReset mem::Reset ClientWorld State regi
 Quake/game/vr_armedgrunt_downtug_test.cpp|hd TestFixture The downed weapon test's hand, one test at a time.
 Quake/vr/vr_prepare_pictures.cpp|walk Device The hidden preparation run's progress through the campaigns: a process of its own, with no player.
 Quake/vr/vr_gatepictures.cpp|job Device The one background copy of the game that vr_gate_pictures starts, whoever asked.
+Quake/vr/vr_shotframe_test.cpp|test Device The one window's stamped frames, read back from its buffers: no seat's and no map's.
