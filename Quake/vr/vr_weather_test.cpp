@@ -311,7 +311,7 @@ void puddles()
     const glm::vec2 q = glm::vec2{at} + at.z * glm::vec2{0.61f, 0.47f};
     const glm::vec2 y{q.y, q.x};
     glm::vec3       p = at;
-    p += glm::vec3{(glm::vec2{noise(q / 26.f), noise(y / 26.f + 37.f)} - 0.5f) * 34.f +
+    p += glm::vec3{(glm::vec2{noise(q / 26.f), noise(y / 26.f + 37.f)} - 0.5f) * 26.f +
                        (glm::vec2{noise(q / 8.f), noise(y / 8.f + 71.f)} - 0.5f) * 9.f,
                    0.f};
     const float     cell = rainmap::stats().cell;
@@ -325,11 +325,16 @@ void puddles()
         const glm::vec3 c = onFall(glm::vec3{m.x + dx, m.y + dy, at.z}, at.z + 14.f);
         return rainmap::fallAt(c, f) && c.z >= f.bottom ? 1.f : 0.f;
     };
-    return glm::smoothstep(0.1f,
-                           0.8f,
-                           glm::mix(glm::mix(wet(0.f, 0.f), wet(to.x, 0.f), k.x),
-                                    glm::mix(wet(0.f, to.y), wet(to.x, to.y), k.x),
-                                    k.y));
+    const float r   = glm::mix(glm::mix(wet(0.f, 0.f), wet(to.x, 0.f), k.x),
+                               glm::mix(wet(0.f, to.y), wet(to.x, to.y), k.x),
+                               k.y);
+    const auto  tap = [&](const float dx, const float dy)
+    {
+        rainmap::Fall   f;
+        const glm::vec3 c = onFall(glm::vec3{p.x + dx, p.y + dy, at.z}, at.z + 14.f);
+        return rainmap::fallAt(c, f) && c.z >= f.bottom ? 1.f : 0.f;
+    };
+    return (2.f * r + tap(12.f, 0.f) + tap(-12.f, 0.f) + tap(0.f, 12.f) + tap(0.f, -12.f)) / 6.f;
 }
 
 // The floors under the roofs: wet only near where the rain falls, and not through a wall.
@@ -354,7 +359,7 @@ void edges()
                 continue;
             }
             ++looked;
-            if (reachAt(floor) < 0.3f)
+            if (reachAt(floor) < 0.4f) // (below it: at most damp)
             {
                 continue;
             }

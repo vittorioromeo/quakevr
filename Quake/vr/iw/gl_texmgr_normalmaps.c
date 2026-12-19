@@ -182,6 +182,27 @@ const unsigned *TexMgr_HeightSpread (const gltexture_t *nm)
 
 /*
 ================
+TexMgr_HeightSpreads_f -- QVR: vr_weather_grounds: the textures' height spreads (0 to 255: each 15th's height)
+================
+*/
+void TexMgr_HeightSpreads_f (void)
+{
+	gltexture_t *glt;
+	for (glt = active_gltextures; glt; glt = glt->next)
+	{
+		const unsigned *s = TexMgr_HeightSpread (glt);
+		int             k;
+		if (!s[3])
+			continue;
+		Con_Printf ("heights");
+		for (k = 0; k < 16; k++)
+			Con_Printf (" %u", (s[k >> 2] >> ((k & 3) * 8)) & 255u);
+		Con_Printf (": %s\n", glt->name);
+	}
+}
+
+/*
+================
 TexMgr_NormalMapGenerated -- QVR: a normal map's verified generated components (1 normal, 2 height: vr/vr_pbr.cpp),
 resolved from its source when it was made; 0 for any other texture
 ================
