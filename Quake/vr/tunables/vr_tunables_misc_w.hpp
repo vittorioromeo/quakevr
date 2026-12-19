@@ -56,11 +56,11 @@ inline constexpr Tunable vr_worn_backpack_lift_hold{"vr_worn_backpack_lift_hold"
 inline constexpr Tunable vr_worn_backpack_lift_stiffness{"vr_worn_backpack_lift_stiffness", "150", tunableValue("150")};
 inline constexpr Tunable vr_world_texarrays{"vr_world_texarrays", "1", tunableValue("1")};
 inline constexpr Tunable vr_wind_front{"vr_wind_front", "900", tunableValue("900")};
-inline constexpr Tunable vr_wind_grass{"vr_wind_grass", "1.1", tunableValue("1.1")};
-inline constexpr Tunable vr_wind_moss{"vr_wind_moss", "0.9", tunableValue("0.9")};
-inline constexpr Tunable vr_wind_trees{"vr_wind_trees", "0.55", tunableValue("0.55")};
+inline constexpr Tunable vr_wind_grass{"vr_wind_grass", "2.4", tunableValue("2.4")};
+inline constexpr Tunable vr_wind_moss{"vr_wind_moss", "1.6", tunableValue("1.6")};
+inline constexpr Tunable vr_wind_trees{"vr_wind_trees", "1.1", tunableValue("1.1")};
 inline constexpr Tunable vr_wind_trees_calm{"vr_wind_trees_calm", "0.02", tunableValue("0.02")};
-inline constexpr Tunable vr_wind_rain{"vr_wind_rain", "0.8", tunableValue("0.8")};
+inline constexpr Tunable vr_wind_rain{"vr_wind_rain", "1.5", tunableValue("1.5")};
 inline constexpr Tunable vr_wind_dust{"vr_wind_dust", "45", tunableValue("45")};
 inline constexpr Tunable vr_wind_volume{"vr_wind_volume", "0.5", tunableValue("0.5")};
 #else

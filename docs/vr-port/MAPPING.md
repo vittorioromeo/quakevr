@@ -243,17 +243,26 @@ has a slider for each key, shows what is sheltered, and writes the line with Sav
   `.bsp`; `*` is every map of the campaign, and a map's own line wins over it.
 - `rain` 1 is a light rain, 3 a downpour, 0 none. `length`, `speed`, `size`, `splash`, `sound`, `drops` (single drops
   heard): times the usual.
-- `angle`: degrees off straight down. `winddir`: degrees, the way it blows to. `wind`: the grass's, the moss's and the
-  motes' wind, times the player's own. `gust`: 0 to 1.
+- `angle`: degrees off straight down. `winddir`: degrees, the way it blows to. `wind`: the steady wind in the grass, the
+  moss, the trees and the motes, times the player's own.
+- `gust`, 0 to 1: how strong its gusts of wind are (0, or left out: none). Each bends the grass, the moss, the trees, the
+  dust and the rain the same way as it passes over the field, and is heard. `gustmin`, `gustmax`: the fewest and the most
+  seconds between two (6 and 16). `gustlength`: how many seconds one lasts, about (5). `gustturn`: how many degrees off
+  `winddir` one may blow (25). `windsound`: how loud the wind is heard, times the usual (0: silent), with rain or without.
 - `wet`, `puddles`, 0 to 1: how wet what the rain can reach looks, with rain or without.
 - `wetdark`, 0 to 0.95: how much darker stone and wood get where they are wet. `wetlights`, 0 to 4: how strongly
   lights lie on wet ground. Left out: the tunables `vr_rain_wet_dark` and `vr_rain_wet_lights`.
 - A key left out is as usual. A map without a line (and without its campaign's) is exactly as before.
 
+**Trees that sway.** The cut-out (`{`) faces of a brush entity (func_illusionary, func_wall...) whose texture has bough,
+twig, branch, leaf, leaves, fern or foliage in its name sway in the map's wind. Give each bough a texture placement of its own:
+the faces that share one swing as one, about the vertex nearest the bottom edge of the picture (its foot, at the trunk).
+Trunks, and any face of the world itself, stand still. The baked shadows stay where they are. Not on the Quest.
+
 **What stops the rain.** A map of what is open to the sky is made at load, along the rain's slant, in cells of 8 units;
 only sky brushes let rain in. So a room needs a real ceiling, and a hole under 8 units wide may be missed. Brush
 entities count where they rest (a moving door lets rain in once it has stopped), and a carved or broken roof is worked
-out again within a few frames. Monsters, players and crates don't stop it.
+out again within a few frames. A gust slants the rain further, but it still falls only where this map says it can. Monsters, players and crates don't stop it.
 
 **Not in it:** grass, moss and models don't get the wet look; the Quest has the rain at half the drops, and no wet look.
 

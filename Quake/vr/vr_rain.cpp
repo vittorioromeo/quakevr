@@ -435,9 +435,11 @@ Count count(const glm::vec3& eye)
             out.lowest = za::min(out.lowest, bottom - f.bottom);
             // The world itself asked: the sky straight up along the fall, nothing in between. Blocked there, but open
             // in the middle of its cell: by a roof's edge or in a gap (a cell is all rained on or all dry).
-            const glm::vec3 at{xy - slant * (bottom + 0.3f - z), bottom + 0.3f}; // (along its fall, as the shader's)
-            const float     up  = f.top - 2.f - at.z;
-            const auto      dry = [&](const float dx, const float dy)
+            // (its lower end, up along the map's slant: one column; a blown one's may be up to 1 in that cell's rising ground)
+            const float     lift = 0.3f + (blown.slant != glm::vec2{0.f} ? za::max(0.f, end.bottom - bottom) : 0.f);
+            const glm::vec3 at   = low + glm::vec3{-slope * lift, lift};
+            const float     up   = f.top - 2.f - at.z;
+            const auto      dry  = [&](const float dx, const float dy)
             {
                 const glm::vec3 from = at + glm::vec3{dx, dy, 0.f};
                 return worldtrace::line(from, from + glm::vec3{-slope * up, up}) < 1.f;
