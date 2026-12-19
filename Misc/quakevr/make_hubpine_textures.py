@@ -6,8 +6,8 @@
 Writes quakevr/wads/qvr_hubpine.wad (for vrstart_gen.py's compile; its .bsp embeds them), in Quake's palette:
     qvr_pinebark    old bark: long cracked plates (64 x 64, tiles)
     qvr_pineneedle  hanging clumps of needles, for solid faces (64 x 64, tiles)
-    {qvr_pinebough  a bough from above, its tip at the top, its outline ragged (48 x 96, cut out)
-    {qvr_pinetwig   the same for the small boughs near a pine's top (16 x 32, cut out)
+    {qvr_pinebough  a bough from above, its tip at the top, its outline ragged (80 x 96, cut out)
+    {qvr_pinetwig   the same for the small boughs near a pine's top (32 x 32, cut out)
 Deterministic.
 """
 import argparse
@@ -157,8 +157,8 @@ def main():
     quant, pal = mdt.Quantizer(palette), np.array(palette, np.uint8)
     lumps, tiles = [], []
     for name, got in (("qvr_pinebark", bark()), ("qvr_pineneedle", needles()),
-                      ("{qvr_pinebough", bough(48, 96, 6301, 1100, 9)),
-                      ("{qvr_pinetwig", bough(16, 32, 6401, 420, 5))):
+                      ("{qvr_pinebough", bough(80, 96, 6301, 1850, 9)),
+                      ("{qvr_pinetwig", bough(32, 32, 6401, 840, 5))):
         col, clear = got if isinstance(got, tuple) else (got, np.zeros(got.shape[:2], bool))
         blob = (cutout_miptex if name[0] == "{" else mdt.miptex)(name, col, clear, quant)
         lumps.append((name, blob))
