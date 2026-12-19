@@ -16074,6 +16074,10 @@ The VR hub has a light rain. Any map can have one: a line in `quakevr/data/weath
 - **Tests:** `vr_weather_test` on vrstart (headset 25 checks, flat 33 with the studio). Run it with run.sh `-Sound`:
   with the runner's usual `-nosound` no file loads and its sound check passes without saying anything.
 
+## 2026-12-20 - Dedicated server review
+
+[Architecture review 3](ARCHITECTURE_REVIEW_3.md) covers the 14-commit dedicated migration and subsequent integration. Shared the hub selection query to restore standalone linking, registered four commands in both dedicated modes, and restricted hand sampling to the client with an optional strike diagnostic. Hardened dependency checks and removed duplicate cleanup. Windows and Android native builds passed, along with 292 multiplayer checks and seven rope checks. See BACKLOG.md for the remaining host parity work.
+
 ## hubgate: a transition into the hub's portal, burnt letters, the arch alone (branch agent/hubgate, 2026-12-19)
 
 - **The portal** (vr_gatetransition.cpp): stepping into the hub's arch puts its level change off for half a second

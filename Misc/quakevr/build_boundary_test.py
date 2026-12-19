@@ -231,6 +231,8 @@ def main():
         for name in ("vr_seated.hpp", "vr_menu.hpp", "vr_input.hpp"):
             check(unit, '#include "' + name + '"', "Client-only header")
         check(unit, '#include "vr_api_client.h"', "Wrong side")
+        check(unit, '#include "vr_hands.hpp"\nauto sample = &qvr::hands::current;', "no member named 'current'")
+        check(unit, '#include "vr_handpose.hpp"\nauto push = &qvr::handpose::wallPush;', "no member named 'wallPush'")
     for name in ("keys.h", "keys_seat.h", "screen.h"):
         for unit in ("vr/vr_server.cpp", "vr/vr_handfit.cpp"):
             check(unit, '#include "' + name + '"', "Unavailable in this module")

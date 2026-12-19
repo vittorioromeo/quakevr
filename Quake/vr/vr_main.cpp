@@ -3115,12 +3115,7 @@ extern "C" void VR_ClientShutdown()
     weaponstudio::shutdown(); // (its window closed, its preview humanoid let go)
     rigstudio::shutdown();    // (the studio closed: its settings put back; ImGui let go, the GL context still there)
     doom::shutdown();         // Doom's settings saved, qvr_doom.dll unloaded
-    mapindex::finish();       // the map index fetch, cancelled and joined (vr_mapindex.cpp)
-    slipseer::finish();       // Slipseer's listing or page fetch, the same (vr_slipseer.cpp)
-    update::finish();         // the update check, the same (vr_update.cpp)
-    obs::finish();            // OBS's connection, the same (vr_obs.cpp)
     discord::finish();        // Discord's activity cleared, its thread joined (vr_discord.cpp)
-    mapinstall::finish();     // a map download or unpacking, cancelled and joined (vr_mapinstall.cpp)
     relight::shutdown();      // a light process still running stopped (vr_relight.cpp)
     gatepictures::shutdown(); // the copy of the game taking the hub's pictures, the same (vr_gatepictures.cpp)
     imgprefetch::shutdown();  // (the decoding tasks finished)
@@ -3139,7 +3134,6 @@ extern "C" void VR_ClientShutdown()
         voicenotes::shutdown();
         motion::shutdown();
         animrec::shutdown();
-        gpustats::stop();
         stopBackend();
         delete state;
         state = nullptr;
