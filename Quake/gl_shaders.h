@@ -2554,7 +2554,9 @@ CARVEDTEXT_VERTEX_MAIN;
 static const char carvedtext_fragment_shader[] =
 FRAMEDATA_BUFFER
 "\n"
-"#define CARVE_SPREAD 12.0 // make_carved_letters.py's SPREAD\n"
+"#define CARVE_SPREAD 12.0 // vr_carvedtext.cpp's spread * grain\n"
+"#define CARVE_LOW -11.5 // ... its margin * grain, half a texel in\n"
+"#define CARVE_HIGH 59.5\n"
 CARVEDTEXT_UBO
 "\n"
 CARVEDTEXT_FRAGMENT_MAIN;

@@ -15499,18 +15499,25 @@ spread.
 ## hubtext: the hub's words carved into its boards and plates (branch agent/hubtext, 2026-12-19)
 
 His words: "a "carved wood" style for the letters without background/borders that could be applied directly on top of the
-wood geometry, even better if we had a generated matching relief/bump map". **The look needs his OK: not final.** Code:
-`Quake/vr/vr_carvedtext.cpp`, `vr_carvedtext_glsl.h`, `Misc/quakevr/make_carved_letters.py`; the map: vrstart_gen.py.
+wood geometry, even better if we had a generated matching relief/bump map". Then, of the first version: "I like the burnt
+wood, but in both the pillars and billboards I'd prefer a different font, this one looks too high-poly/detailed. Can you
+try with the original quake text font [...] a few variants with a subtle dark-wood colored stroke/outline". **The outline
+is his to pick: not final.** Code: `Quake/vr/vr_carvedtext.cpp`, `vr_carvedtext_glsl.h`; the map: vrstart_gen.py.
 
-- **How.** A world text with a look (`worldtext::Look`: 1 wood burnt dark, 2 iron with bright letters, 3 iron with
-  blackened ones) is no screen: each letter is a square on the surface, and the shader multiplies
-  what is drawn there. The wood's or iron's own texture, light, shadows and fog show through. A V-shaped groove's depth
+- **How.** A world text with a look (`worldtext::Look::Wood`) is no screen: each letter is a square on the surface, and the shader multiplies
+  what is drawn there. The wood's own texture, light, shadows and fog show through. A groove's depth
   comes from the letters' distance field, the eye's ray is walked down it (8 steps), and its walls are lit from where the
   map's 5 strongest lights in sight are, and the moving ones (shots, explosions, the flashlight in its cone). Nothing
   is drawn ahead: a changed text is carved the same frame. Small on the screen, the relief fades to its colour alone.
-- **The letters** are ours: a script draws chisel strokes (flared capitals, digits, punctuation) into a 1024 x 388 distance
-  field (75 KB on disk, about 2 MB in video memory with its mipmaps; the repo's licence). Small letters are small
-  capitals. Other characters are left out.
+- **The letters** are Quake's console font as the player's own game has it (conchars, `char_texture_data`; a mod's when it
+  brings one; the engine doesn't start without it). `makeFont` makes a 1152 x 432 distance picture from it when first drawn
+  (2 MB and its mipmaps in video memory, nothing on disk, nothing of id's in the repo), again when the font is loaded
+  again. Distances go along the nearer axis, so the pixels' steps keep their square corners. The font's own drop shadow is
+  left out. Letters are set by their own widths, a pixel and a half apart (the font's 8-pixel cells leave holes beside an
+  I and would make every line a fifth smaller).
+- **Outlines** (`vr_carvedtext_outline`, a tunable while he picks; then a constant): 0 none; 1 a thin dark-wood band; 2 a
+  wider, fading burn; 3 the letters charred darker, with a thin band. A stain (the wood times a colour), not ink. Two
+  letters' outlines meet without doubling: each letter's square looks at its neighbours' distances too.
 - **A map asks for it** with `worldtext_look` and `worldtext_box` ("across down 0": the letters shrink until they fit; the
   largest capital is 8 units times `worldtext_scale`) on a func_worldtext_banner (its origin on the surface) or a
   func_button (`worldtext_at`: the label's middle on its plate). In vrstart_gen.py: `sign()`, `button(plate=...)`.
@@ -15518,14 +15525,20 @@ wood geometry, even better if we had a generated matching relief/bump map". **Th
   worn shallow, near the surface's own colour. A campaign that isn't installed does it by itself; a screen's label still
   says "(unavailable)".
 - **The hub:** the arrival's board, the stand (its board made taller for words that floated over it), a new board over the
-  gate on iron bars with two lanterns, a hung board in the hut's way in, plates over the campaigns' buttons, the stand's
-  and Continue's. The plates are blackened iron; `VRSTART_PLATES` (environment: a look's number, or
-  several, "2,3,1", one after another) compiles another kind. Gold letters in the wood were tried: they wash out by the fires.
+  gate on iron bars with two lanterns, a hung board in the hut's way in, burnt wood plates over the campaigns' buttons, the
+  stand's and Continue's, and a board on Continue's lectern: the text `{continue}` is the save Continue would load, as it is now
+  (map, campaign, age), in place of the green screen. Gold letters in the wood and iron plates were tried and went.
 - **Network version 76** (QVR_SVC_WORLDTEXT_LOOK).
 - **Read from:** the board's capitals are 5 to 8 units tall (they were 2 to 3), so it reads from about twice as far. The
-  pillars' names are larger than before too, but have no lit screen: black ones are lost first in the dark.
+  pillars' names are larger than before too, but have no lit screen: they are lost first in the dark.
+- **Fit:** the console font is wide, so the long lines were broken anew (the board: seven lines of about 25 letters, its
+  "In the water: stroke with your arms." left out; DIMENSION / OF THE / MACHINE on three). The pillars' letters are 2.1 to 4
+  units tall, DISSOLUTION OF ETERNITY 2.1.
 - **Cost:** a quad a letter, drawn per eye as the decals; no render target (a screen had one each). Not timed yet (his game was
   running). The map has one new light and two lanterns, at the gate's sign.
-- **Left as they were:** Continue's screen with the save's name and "SELECTED" (the engine's own screens).
+- **Left as it was:** "SELECTED" (agent/hubmode takes it away). Once hubmode's `WorldText::greyed` is in, `drawText` should treat
+  it as `dim`.
+- **build_boundary_test's "Missing compilation units"** comes from an old compile_commands.json: `compile_db.py` writes it
+  again (the message says so now).
 - **Tests:** hub_start_test 7/0 and hub_picture_test 17/0, vr_multiview_check 112/0, mp_version and mp_coop 12/0 each,
   mp_bandwidth 10/0, mp_fuzz 17/0; every program compiles under the Quest's ES profile (gles_render_test).

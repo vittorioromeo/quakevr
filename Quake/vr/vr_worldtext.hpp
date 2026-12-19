@@ -29,10 +29,8 @@ enum class HAlign : int
 // are a map's (worldtext_look) and travel (QVR_SVC_WORLDTEXT_LOOK).
 enum class Look : int
 {
-    Screen   = 0, // a small CRT (vr_worldtext_crt), or plain text
-    Wood     = 1, // cut into wood, burnt dark
-    Iron     = 2, // engraved in iron, bright
-    IronDark = 3, // ... blackened
+    Screen = 0, // a small CRT (vr_worldtext_crt), or plain text
+    Wood   = 1, // cut into wood, burnt dark
     Count
 };
 

@@ -8,9 +8,9 @@
 #include "console.h"
 #include "gl_texmgr.h"
 #include "glquake.h"
-#include "image.h"
 #include "render.h"
 
+#include "vr_api_content.h"
 #include "vr_api_render.h"
 #include "vr_asset_cache.hpp"
 #include "vr_ctrlicons.hpp"
@@ -21,6 +21,7 @@
 #include "vr_protocol.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_worldtext.hpp"
+#include "tunables/vr_tunables_misc_c.hpp"
 
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -28,6 +29,8 @@
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -36,68 +39,67 @@
 #include "Zancle/String/String.hpp"
 
 #include <stddef.h>
+#include <string.h>
+
+extern "C" byte char_texture_data[256 * 10 * 10]; // gl_draw.c: conchars, 16 x 16 cells of 10 x 10 (8 x 8 and a border)
 
 namespace qvr::carvedtext
 {
 namespace
 {
 
-// One letter of the picture (vr_carvedtext_glyphs.inc).
-struct Glyph
+// The letters' picture (makeFont): characters 32 to 127 of the console font, each font pixel `grain` texels square,
+// with `margin` clear pixels round its 8 x 8. Distances in it reach `spread` pixels.
+constexpr int pixels = 8, grain = 6, margin = 2, spread = 2;
+constexpr int cellSize  = (pixels + 2 * margin) * grain;
+constexpr int firstChar = 32, charCount = 96, columns = 16;
+constexpr int pictureWidth = columns * cellSize, pictureHeight = charCount / columns * cellSize;
+
+constexpr const char* continueToken = "{continue}"; // a text that is the newest save's description (describeSave)
+
+// The line. A capital fills rows 1 to 6 of a font pixel's 8; a row is 9 of them down. Across, in texels: between two
+// letters a pixel and a half (their own widths: the font's cells would leave holes beside an I), and what a space adds.
+constexpr int   capTall = 6, capTop = 1, lineStep = 9;
+constexpr int   letterGap = grain * 3 / 2, wordGap = grain * 7 / 2;
+constexpr float drawReach = 1800.f;
+constexpr int   maxLights = 8; // CutLights
+constexpr int   mapLights = 5; // of them the map's at most, the rest for the moving ones
+
+// How wood is cut (vr_carvedtext_glsl.h's Cut and Paint).
+constexpr float     wallSlope  = 2.f;  // the groove's walls: down so many times as far as across
+constexpr float     floorDepth = 3.6f; // texels (a capital is capTall * grain of them)
+constexpr float     brink      = 0.5f; // its rounding, texels
+constexpr float     around     = 45.f; // the light from all round, beside what a map light at 100 gives
+constexpr glm::vec3 burnt{0.22f, 0.17f, 0.15f};
+constexpr glm::vec3 charred{0.1f, 0.08f, 0.07f};
+
+// The wood round the letters (Rim, RimShape): a stain in it, so the wood's own colour and light show through.
+struct Outline
 {
-    char  c;
-    int   x, y, width;
-    float origin;  // its cell's left edge from the pen (texels)
-    float advance; // the pen's move on
+    glm::vec3 letter; // what the cut's inside is multiplied by
+    glm::vec3 wood;   // ... and the wood beside it
+    float     width;  // texels (0: no outline)
+    float     soft;   // 0 an even band, 1 fading out
+    float     uneven; // how much its width varies along it
 };
-#include "vr_carvedtext_glyphs.inc"
-
-constexpr float smallCaps  = 0.8f;  // a small letter's size: a small capital
-constexpr float digitSize  = 0.94f; // (a capital's would stand out among small ones)
-constexpr float spaceWidth = 0.36f; // of a capital's height
-constexpr float lineStep   = 1.42f; // likewise
-constexpr float drawReach  = 1800.f;
-constexpr int   maxLights  = 8; // CutLights
-constexpr int   mapLights  = 5; // of them the map's at most, the rest for the moving ones
-
-// How a look is cut (vr_carvedtext_glsl.h's Cut and Paint).
-struct Material
-{
-    float     slope;  // the groove's walls: units down a unit across
-    float     floor;  // its floor's depth at most, in texels (a capital is capHeight of them)
-    float     round;  // the brink's rounding, in texels
-    float     around; // the light from all round, beside what a map light at 100 gives
-    glm::vec3 paint;  // what the inside is multiplied by
+constexpr Outline outlines[]{
+    {burnt, {1.f, 1.f, 1.f}, 0.f, 0.f, 0.f},
+    {burnt, {0.45f, 0.36f, 0.3f}, 4.f, 0.f, 0.f},
+    {burnt, {0.36f, 0.28f, 0.23f}, 11.f, 1.f, 0.4f},
+    {charred, {0.5f, 0.41f, 0.34f}, 3.5f, 0.f, 0.f},
 };
-
-[[nodiscard]] const Material& material(worldtext::Look look)
-{
-    // clang-format off
-    static constexpr Material wood{1.15f, 7.f, 1.2f, 45.f, {0.22f, 0.17f, 0.15f}};       // cut deep, burnt dark
-    static constexpr Material iron{0.9f, 3.2f, 0.8f, 45.f, {2.5f, 2.45f, 2.3f}};         // a burin's shallow line, bright steel
-    static constexpr Material ironDark{0.9f, 3.2f, 0.8f, 45.f, {0.25f, 0.24f, 0.24f}};   // ... blackened
-    // clang-format on
-    switch (look)
-    {
-        case worldtext::Look::Iron:
-            return iron;
-        case worldtext::Look::IronDark:
-            return ironDark;
-        default:
-            return wood;
-    }
-}
 
 struct Corner
 {
     glm::vec3 pos;
-    glm::vec2 texel;
-    glm::vec4 cell;
+    glm::vec2 line;              // texels, from the row's left end and the top of its letters' cells
+    glm::vec3 own, before, next; // a letter's and its neighbours' places: where its cell's pixels begin in the picture,
+                                 // and along the row
 };
 
 struct Ubo
 {
-    glm::vec4 right, up, facing, cut, paint;
+    glm::vec4 right, up, facing, cut, paint, rim, rimShape;
     glm::vec4 lights[maxLights];
 };
 
@@ -122,75 +124,222 @@ struct CarvedScratch
 };
 mem::Scratch<CarvedScratch> scratch{"carved text"}; // seat-shared: the map's texts, the same for every seat
 
-struct Letters
+// A character's columns in use (none: a space).
+struct Ink
 {
-    gltexture_t* texture{nullptr};
-    bool         tried{false};
-    auto         members()
+    int left{0}, width{0}; // font pixels
+};
+
+struct Font
+{
+    gltexture_t*        texture{nullptr};
+    za::Vector<za::U32> texels; // (a reload of the texture reads them)
+    za::Vector<Ink>     ink;
+    auto                members()
     {
-        return qvr::mem::list(texture, tried);
+        return qvr::mem::list(texture, texels, ink);
     }
 };
-mem::AssetCache<Letters> letters{"carved letters"};
+mem::AssetCache<Font> font{"carved letters"};
 
-[[nodiscard]] gltexture_t* lettersTexture()
+// The console font as the player's game has it (gl_draw.c's copy of gfx.wad's conchars), a character's pixel: how
+// bright it is, -1 a clear one.
+[[nodiscard]] int brightness(int c, int x, int y)
 {
-    if (!letters.tried)
+    const byte v = char_texture_data[((c >> 4) * 10 + 1 + y) * 160 + (c & 15) * 10 + 1 + x];
+    if (v == 0)
     {
-        letters.tried       = true;
-        const int      mark = Hunk_LowMark();
-        int            w = 0, h = 0;
-        enum srcformat fmt;
-        byte*          data = Image_LoadImage("gfx/vr/carved_letters", &w, &h, &fmt);
-        if (data && w == atlasWidth && h == atlasHeight)
-        {
-            letters.texture = TexMgr_LoadImage(nullptr,
-                                               "vr_carved_letters",
-                                               w,
-                                               h,
-                                               fmt,
-                                               data,
-                                               "",
-                                               reinterpret_cast<src_offset_t>(data),
-                                               TEXPREF_MIPMAP | TEXPREF_LINEAR | TEXPREF_CLAMP | TEXPREF_PERSIST |
-                                                   TEXPREF_NOPICMIP | TEXPREF_UNCOMPRESSED);
-        }
-        else
-        {
-            Con_Warning("VR: gfx/vr/carved_letters.png %s: the carved signs stay blank\n",
-                        data ? "has another size" : "is missing");
-        }
-        Hunk_FreeToLowMark(mark);
+        return -1;
     }
-    return letters.texture;
+    const byte* const rgb = reinterpret_cast<const byte*>(&d_8to24table_conchars[v]);
+    return za::max(rgb[0], za::max(rgb[1], rgb[2]));
 }
 
-[[nodiscard]] const Glyph* glyphOf(char c)
+// The picture from it: red how far inside (over 128) or outside its letter a place is, along the nearer axis (an even
+// border round square steps has square corners); green how far outside, straight. The letters' own drop shadow, far
+// darker than they, is left out: the groove has a real one.
+void makeFont()
 {
-    for (const Glyph& g : glyphs)
+    int brightest = 0;
+    for (int c = firstChar + 1; c < firstChar + charCount - 1; c++)
     {
-        if (g.c == c)
+        for (int i = 0; i < pixels * pixels; i++)
         {
-            return &g;
+            brightest = za::max(brightest, brightness(c, i % pixels, i / pixels));
         }
     }
-    return nullptr;
+
+    font.ink.clear();
+    font.ink.resize(charCount);
+    font.texels.clear();
+    font.texels.resize(static_cast<za::SizeT>(pictureWidth) * pictureHeight, 0u);
+    constexpr int side = pixels + 2 * margin;
+    for (int n = 0; n < charCount; n++)
+    {
+        bool       solid[side][side]{};
+        int        left = pixels, right = -1;
+        const auto take = [&](int darkest)
+        {
+            for (int i = 0; i < pixels * pixels; i++)
+            {
+                const int x = i % pixels, y = i / pixels;
+                if (brightness(firstChar + n, x, y) > darkest)
+                {
+                    solid[margin + y][margin + x] = true;
+                    left                          = za::min(left, x);
+                    right                         = za::max(right, x);
+                }
+            }
+        };
+        take(brightest * 9 / 20);
+        if (right < 0)
+        {
+            take(-1); // (a font of another kind, this one all dark: as it is)
+        }
+        if (right >= 0)
+        {
+            font.ink[static_cast<za::SizeT>(n)] = {left, right - left + 1};
+        }
+
+        const int cellX = n % columns * cellSize, cellY = n / columns * cellSize;
+        for (int ty = 0; ty < cellSize; ty++)
+        {
+            for (int tx = 0; tx < cellSize; tx++)
+            {
+                const float px = (static_cast<float>(tx) + 0.5f) / grain, py = (static_cast<float>(ty) + 0.5f) / grain;
+                const int   cx = tx / grain, cy = ty / grain;
+                const bool  in   = solid[cy][cx];
+                float       edge = spread, away = in ? 0.f : spread;
+                for (int y = cy - spread; y <= cy + spread; y++)
+                {
+                    for (int x = cx - spread; x <= cx + spread; x++)
+                    {
+                        const bool there = x >= 0 && y >= 0 && x < side && y < side && solid[y][x];
+                        if (there == in)
+                        {
+                            continue;
+                        }
+                        const float fx = static_cast<float>(x), fy = static_cast<float>(y);
+                        const float dx = za::max(0.f, za::max(fx - px, px - fx - 1.f));
+                        const float dy = za::max(0.f, za::max(fy - py, py - fy - 1.f));
+                        edge           = za::min(edge, za::max(dx, dy));
+                        away           = in ? 0.f : za::min(away, za::sqrt(dx * dx + dy * dy));
+                    }
+                }
+                const float   r     = 128.f + (in ? edge : -edge) * (127.f / spread);
+                const za::U32 red   = static_cast<za::U32>(r + 0.5f);
+                const za::U32 green = static_cast<za::U32>(away * (255.f / spread) + 0.5f);
+                font.texels[static_cast<za::SizeT>(cellY + ty) * pictureWidth + cellX + tx] = red | green << 8 | 0xff000000u;
+            }
+        }
+    }
+    font.texture = TexMgr_LoadImage(nullptr,
+                                    "vr_carved_letters",
+                                    pictureWidth,
+                                    pictureHeight,
+                                    SRC_RGBA,
+                                    reinterpret_cast<byte*>(font.texels.data()),
+                                    "",
+                                    reinterpret_cast<src_offset_t>(font.texels.data()),
+                                    TEXPREF_MIPMAP | TEXPREF_LINEAR | TEXPREF_CLAMP | TEXPREF_PERSIST |
+                                        TEXPREF_NOPICMIP | TEXPREF_UNCOMPRESSED);
 }
 
-// `raw` as it is cut: its capital and its size beside one.
-[[nodiscard]] char cutAs(char raw, float& size)
+[[nodiscard]] int indexOf(char raw)
 {
-    const char c = static_cast<char>(raw & 0x7f);
-    size         = c >= 'a' && c <= 'z' ? smallCaps : c >= '0' && c <= '9' ? digitSize : 1.f;
-    return c >= 'a' && c <= 'z' ? static_cast<char>(c - 'a' + 'A') : c;
+    const int n = (raw & 0x7f) - firstChar; // (a bronze letter: the same)
+    return n < 0 ? 0 : n;
 }
 
-// How far a character moves the pen, in capitals' heights.
-[[nodiscard]] float advanceOf(char raw)
+// How far a character moves the pen, in texels.
+[[nodiscard]] int advanceOf(char raw)
 {
-    float        size;
-    const Glyph* g = glyphOf(cutAs(raw, size));
-    return g ? g->advance / capHeight * size : spaceWidth;
+    const int width = font.ink[static_cast<za::SizeT>(indexOf(raw))].width;
+    return width > 0 ? width * grain + letterGap : wordGap;
+}
+
+// The text's letters as squares on its surface, side by side (a space too: its neighbours' outlines reach into it).
+// Returns texels a unit (0: nothing to cut).
+[[nodiscard]] float layout(const char*                 text,
+                           const worldtext::WorldText& wt,
+                           const glm::vec3&            right,
+                           const glm::vec3&            up,
+                           za::Vector<Corner>&         corners)
+{
+    corners.clear();
+    int widest = 0, width = 0, lines = 1;
+    for (const char* c = text; *c; c++)
+    {
+        if (*c == '\n')
+        {
+            lines++;
+            width = 0;
+            continue;
+        }
+        width += advanceOf(*c);
+        widest = za::max(widest, width);
+    }
+    widest -= letterGap;
+    if (widest <= 0)
+    {
+        return 0.f;
+    }
+    const float tall = static_cast<float>((lines * lineStep - (lineStep - capTall)) * grain);
+    float       unit = 8.f * wt.scale / static_cast<float>(capTall * grain); // units a texel
+    if (wt.box.x > 0.f && wt.box.y > 0.f)
+    {
+        unit = za::min(unit, za::min(wt.box.x / static_cast<float>(widest), wt.box.y / tall));
+    }
+    const float half = (wt.box.x > 0.f ? wt.box.x : static_cast<float>(widest) * unit) * 0.5f;
+    float       top  = (tall * 0.5f + static_cast<float>(capTop * grain)) * unit; // of the row's cells
+
+    constexpr float reach = margin * grain, halfGap = letterGap * 0.5f, rowHalfGap = (lineStep - pixels) * grain * 0.5f;
+    const auto      place = [](char raw, int pen)
+    {
+        const int n = indexOf(raw);
+        return glm::vec3{static_cast<float>(n % columns * cellSize + margin * grain),
+                         static_cast<float>(n / columns * cellSize + margin * grain),
+                         static_cast<float>(pen - font.ink[static_cast<za::SizeT>(n)].left * grain)};
+    };
+    bool first = true;
+    for (const char* row = text; row; top -= static_cast<float>(lineStep * grain) * unit)
+    {
+        const char* end = row;
+        width           = -letterGap;
+        for (; *end && *end != '\n'; end++)
+        {
+            width += advanceOf(*end);
+        }
+        const bool  last = !*end;
+        const float wide = static_cast<float>(width) * unit;
+        const float x0   = wt.hAlign == worldtext::HAlign::Left    ? -half
+                           : wt.hAlign == worldtext::HAlign::Right ? half - wide
+                                                                   : -wide * 0.5f;
+        // (half the gap beside a letter is its own, all the outline's reach at the text's ends)
+        const float y0  = first ? -reach : -rowHalfGap;
+        const float y1  = static_cast<float>(pixels * grain) + (last ? reach : rowHalfGap);
+        int         pen = 0;
+        for (const char* c = row; c < end; c++)
+        {
+            const int       step   = advanceOf(*c);
+            const float     a      = static_cast<float>(pen) - (c == row ? reach : halfGap);
+            const float     b      = static_cast<float>(pen + step) - (c + 1 == end ? letterGap - reach : halfGap);
+            const glm::vec3 own    = place(*c, pen);
+            const glm::vec3 before = c == row ? place(' ', pen) : place(c[-1], pen - advanceOf(c[-1]));
+            const glm::vec3 next   = c + 1 == end ? place(' ', pen) : place(c[1], pen + step);
+            const auto      corner = [&](float x, float y) -> Corner
+            { return {wt.pos + right * (x0 + x * unit) + up * (top - y * unit), {x, y}, own, before, next}; };
+            const Corner q[4] = {corner(a, y1), corner(b, y1), corner(b, y0), corner(a, y0)};
+            for (const int i : {0, 1, 2, 0, 2, 3})
+            {
+                corners.pushBack(q[i]);
+            }
+            pen += step;
+        }
+        first = false;
+        row   = last ? nullptr : end + 1;
+    }
+    return 1.f / unit;
 }
 
 // The map's strongest lights that see the middle of the text at `pos`, and how strong each is there (Quake's linear
@@ -251,77 +400,23 @@ void findLights(Lit& lit)
     return count;
 }
 
-// The text's letters as squares on its surface. Returns texels a unit (0: nothing to cut).
-[[nodiscard]] float layout(const char*                 text,
-                           const worldtext::WorldText& wt,
-                           const glm::vec3&            right,
-                           const glm::vec3&            up,
-                           za::Vector<Corner>&         corners)
+// The save Continue loads (this client's: the hub's lectern), its map and campaign and how long ago, as it is now.
+void describeSave(za::String& out)
 {
-    corners.clear();
-    float widest = 0.f, width = 0.f;
-    int   lines = 1;
-    for (const char* c = text; *c; c++)
+    if (!VR_ContinueAvailable())
     {
-        if (*c == '\n')
-        {
-            lines++;
-            width = 0.f;
-            continue;
-        }
-        width += advanceOf(*c);
-        widest = za::max(widest, width);
+        out = "No saved game yet";
+        return;
     }
-    if (widest <= 0.f)
+    char title[96], detail[96];
+    VR_ContinueDescribe(title, sizeof(title), detail, sizeof(detail));
+    if (char* const map = strrchr(title, '('); map && map > title)
     {
-        return 0.f;
+        map[-1] = '\n'; // ("The Slipgate Complex (e1m1)": the map's name on a line of its own)
     }
-    const float tall = static_cast<float>(lines) * lineStep - (lineStep - 1.f);
-    float       cap  = 8.f * wt.scale;
-    if (wt.box.x > 0.f && wt.box.y > 0.f)
-    {
-        cap = za::min(cap, za::min(wt.box.x / widest, wt.box.y / tall));
-    }
-    const float unit = cap / capHeight; // units a texel of a capital's
-    float       line = tall * cap * 0.5f - cap;
-    for (const char* row = text; row; line -= cap * lineStep)
-    {
-        const char* end = row;
-        width           = 0.f;
-        for (; *end && *end != '\n'; end++)
-        {
-            width += advanceOf(*end);
-        }
-        const float half = wt.box.x > 0.f ? wt.box.x * 0.5f : widest * cap * 0.5f;
-        float       pen  = wt.hAlign == worldtext::HAlign::Left    ? -half
-                           : wt.hAlign == worldtext::HAlign::Right ? half - width * cap
-                                                                   : -width * cap * 0.5f;
-        for (const char* c = row; c < end; c++)
-        {
-            float        size;
-            const Glyph* g = glyphOf(cutAs(*c, size));
-            if (g)
-            {
-                const float     u  = unit * size;
-                const float     x0 = pen + g->origin * u, x1 = x0 + static_cast<float>(g->width) * u;
-                const float     y1 = line + lineAt * u, y0 = y1 - static_cast<float>(cellHeight) * u;
-                const float     tx = static_cast<float>(g->x), ty = static_cast<float>(g->y);
-                const float     tw = static_cast<float>(g->width), th = static_cast<float>(cellHeight);
-                const glm::vec4 cell{tx + 0.5f, ty + 0.5f, tx + tw - 0.5f, ty + th - 0.5f};
-                const Corner    q[4] = {{wt.pos + right * x0 + up * y0, {tx, ty + th}, cell},
-                                        {wt.pos + right * x1 + up * y0, {tx + tw, ty + th}, cell},
-                                        {wt.pos + right * x1 + up * y1, {tx + tw, ty}, cell},
-                                        {wt.pos + right * x0 + up * y1, {tx, ty}, cell}};
-                for (const int i : {0, 1, 2, 0, 2, 3})
-                {
-                    corners.pushBack(q[i]);
-                }
-            }
-            pen += advanceOf(*c) * cap;
-        }
-        row = *end ? end + 1 : nullptr;
-    }
-    return 1.f / unit;
+    out = title;
+    out += '\n';
+    out += detail;
 }
 
 void drawText(za::SizeT index, const worldtext::WorldText& wt, const glm::vec3& eye)
@@ -344,7 +439,14 @@ void drawText(za::SizeT index, const worldtext::WorldText& wt, const glm::vec3& 
         return;
     }
 
-    ctrlicons::plain(wt.text, scratch.plain); // (no icons are cut: a control's name)
+    if (wt.text == continueToken)
+    {
+        describeSave(scratch.plain);
+    }
+    else
+    {
+        ctrlicons::plain(wt.text, scratch.plain); // (no icons are cut: a control's name)
+    }
     const float texels = layout(scratch.plain.cStr(), wt, right, up, scratch.corners);
     if (scratch.corners.empty())
     {
@@ -364,18 +466,23 @@ void drawText(za::SizeT index, const worldtext::WorldText& wt, const glm::vec3& 
         findLights(lit);
     }
 
-    const Material& m = material(wt.look);
-    Ubo             ubo{};
+    const int      chosen = za::clamp(static_cast<int>(vr_carvedtext_outline.value),
+                                      0,
+                                      static_cast<int>(za::getArraySize(outlines)) - 1);
+    const Outline& o      = outlines[chosen];
+    Ubo            ubo{};
     ubo.right  = {right, texels};
     ubo.up     = {up, wt.dim ? 0.55f : 1.f};
     ubo.facing = {facing, 0.f};
     // A greyed one (a button that can't be used): worn shallow, nearly the surface's own colour.
-    ubo.paint = {wt.dim ? glm::mix(glm::vec3{0.8f}, glm::min(m.paint, glm::vec3{1.2f}), 0.25f) : m.paint, m.around};
+    ubo.paint    = {wt.dim ? glm::mix(glm::vec3{0.8f}, glm::min(o.letter, glm::vec3{1.2f}), 0.25f) : o.letter, around};
+    ubo.rim      = {wt.dim ? glm::mix(glm::vec3{1.f}, o.wood, 0.3f) : o.wood, 0.f};
+    ubo.rimShape = {o.width, o.soft, o.uneven, 0.f};
     for (int i = 0; i < lit.count; i++)
     {
         ubo.lights[i] = lit.lights[i];
     }
-    ubo.cut = {m.slope, m.floor, m.round, static_cast<float>(addDlights(ubo, lit.count, wt.pos, facing))};
+    ubo.cut = {wallSlope, floorDepth, brink, static_cast<float>(addDlights(ubo, lit.count, wt.pos, facing))};
 
     GLuint  uboBuf = 0, buf = 0;
     GLbyte *uboOfs = nullptr, *ofs = nullptr;
@@ -384,12 +491,23 @@ void drawText(za::SizeT index, const worldtext::WorldText& wt, const glm::vec3& 
     GL_Upload(GL_ARRAY_BUFFER, scratch.corners.data(), scratch.corners.size() * sizeof(Corner), &buf, &ofs);
     GL_BindBuffer(GL_ARRAY_BUFFER, buf);
     GL_VertexAttribPointerFunc(0, 3, GL_FLOAT, GL_FALSE, sizeof(Corner), ofs + offsetof(Corner, pos));
-    GL_VertexAttribPointerFunc(1, 2, GL_FLOAT, GL_FALSE, sizeof(Corner), ofs + offsetof(Corner, texel));
-    GL_VertexAttribPointerFunc(2, 4, GL_FLOAT, GL_FALSE, sizeof(Corner), ofs + offsetof(Corner, cell));
+    GL_VertexAttribPointerFunc(1, 2, GL_FLOAT, GL_FALSE, sizeof(Corner), ofs + offsetof(Corner, line));
+    GL_VertexAttribPointerFunc(2, 3, GL_FLOAT, GL_FALSE, sizeof(Corner), ofs + offsetof(Corner, own));
+    GL_VertexAttribPointerFunc(3, 3, GL_FLOAT, GL_FALSE, sizeof(Corner), ofs + offsetof(Corner, before));
+    GL_VertexAttribPointerFunc(4, 3, GL_FLOAT, GL_FALSE, sizeof(Corner), ofs + offsetof(Corner, next));
     glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(scratch.corners.size()));
 }
 
 } // namespace
+
+void fontChanged()
+{
+    if (font.texture)
+    {
+        TexMgr_FreeTexture(font.texture);
+        font.texture = nullptr;
+    }
+}
 
 void draw()
 {
@@ -399,16 +517,20 @@ void draw()
     {
         any = any || (wt.look != worldtext::Look::Screen && !wt.text.empty());
     }
-    if (!any || !glprogs.carvedtext || !lettersTexture())
+    if (!any || !glprogs.carvedtext)
     {
         return;
+    }
+    if (!font.texture)
+    {
+        makeFont();
     }
     QVR_GPU_PROFILE("carved text");
     const glm::vec3 eye = portals::cameraOrigin();
     GL_UseProgram(glprogs.carvedtext);
-    GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(3));
+    GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(5));
     glBlendFunc(GL_DST_COLOR, GL_ONE_MINUS_SRC_ALPHA); // (gfx::Blend::Modulate's)
-    GL_Bind(GL_TEXTURE0, letters.texture);
+    GL_Bind(GL_TEXTURE0, font.texture);
     for (za::SizeT i = 0; i < texts.size(); i++)
     {
         if (texts[i].look != worldtext::Look::Screen && !texts[i].text.empty())

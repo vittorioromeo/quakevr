@@ -21,6 +21,7 @@
 // and 157-159, the text box), so they join without a notch. The textured cells of conchars' rows 0 and 8 stay nearest.
 
 #include "vr_fontstyle.hpp"
+#include "vr_carvedtext.hpp"
 #include "vr_tracy.h"
 #include "cvars/vr_cvars_font.hpp" // the vr_font_* cvars (by token pasting)
 #include <glm/vec2.hpp>
@@ -1451,6 +1452,7 @@ extern "C" void VR_FontStyle_Rebuild(void)
     }
     fontstyleState.source = char_texture;
     fontstyleState.ready  = true;
+    qvr::carvedtext::fontChanged(); // (the hub's signs are cut in it)
     loadBoxSources();
     for (int i = 0; i < surfaceCount; i++)
     {
