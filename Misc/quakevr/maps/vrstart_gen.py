@@ -1503,6 +1503,7 @@ def pine(out, x, y, g, h, rnd):
 
 # The hub's pines (old_pine), from modest to rich: "now" is pine(), which vrtrailer_gen.py's maps keep.
 PINES = "cards"
+PINE_SCALE = 0.75     # units a texel: the hub's planks' and logs' (wood()); the cut-out boughs' are about as large
 PINE_STYLES = ("now", "tiers", "boughs", "cards")
 BOUGH_CLEAR = 66      # the lowest a bough's tip hangs over the ground
 DEAD_PINES = (9, 31)  # (which of them have died, counted from 1)
@@ -1541,9 +1542,9 @@ def bough(root, d, ln, half, droop, cards):
     pts = [at(0, 0, half * 0.30), at(0.48, 0, mid + half * 0.22), at(1, 0, -droop), at(0.45, half, mid - half * 0.50),
            at(0.45, -half, mid - half * 0.50)]
     if not cards:
-        return hull(pts + [at(0.05, 0, -half * 0.45)], T("oldneedles", mode="grain", axis=d, scale=0.5,
+        return hull(pts + [at(0.05, 0, -half * 0.45)], T("oldneedles", mode="grain", axis=d, scale=PINE_SCALE,
                                                          uoff=round(root[0]) % 64, voff=round(root[1]) % 64))
-    key, w, h = ("bough", 64, 128) if ln > 52 else ("twig", 32, 64)
+    key, w, h = ("bough", 48, 96) if ln > 45 else ("twig", 16, 32)
     su, sv = 2.0 * half / w, ln / h
     # the picture laid from above: its foot at the root, its head at the tip, the stem under the ridge
     u, v = s, mul(d, -1)
@@ -1556,7 +1557,7 @@ def old_pine(wood_out, leaf_out, x, y, g, h, rnd, style, dead=False):
     of drooping boughs leave gaps against the sky. Only the trunk (and the crown's dark heart) is solid: what is thin
     goes to `leaf_out`, func_illusionary (nothing snags on it). The crown by `style`: "tiers" crossed lopsided
     pyramids, "boughs" a bough at a time of solid needles, "cards" the same boughs with their needles cut out."""
-    bark = T("oldbark", mode="face", scale=0.5, uoff=rnd.randrange(64), voff=rnd.randrange(64))
+    bark = T("oldbark", mode="face", scale=PINE_SCALE, uoff=rnd.randrange(64), voff=rnd.randrange(64))
     rt = h * rnd.uniform(0.030, 0.038) + 1
     lean = rnd.uniform(0, 2 * math.pi)
     bend = [(0, 0)]
@@ -1619,7 +1620,7 @@ def old_pine(wood_out, leaf_out, x, y, g, h, rnd, style, dead=False):
         f = (z - low) / (h - low)
         tiers.append((g + z, wide * (1 - f) ** 0.72 * rnd.uniform(0.82, 1.15) + 7))
         z += h * (0.122 - 0.05 * f) * rnd.uniform(0.8, 1.25) * (1.25 if style == "tiers" else 1)
-    needles_tex = T("oldneedles", mode="face", scale=0.5, uoff=rnd.randrange(64), voff=rnd.randrange(64))
+    needles_tex = T("oldneedles", mode="face", scale=PINE_SCALE, uoff=rnd.randrange(64), voff=rnd.randrange(64))
     top = (axis[3][0], axis[3][1], g + h)
     if style == "tiers":
         for i, (tz, r) in enumerate(tiers):

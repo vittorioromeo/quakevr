@@ -6,8 +6,8 @@
 Writes quakevr/wads/qvr_hubpine.wad (for vrstart_gen.py's compile; its .bsp embeds them), in Quake's palette:
     qvr_pinebark    old bark: long cracked plates (64 x 64, tiles)
     qvr_pineneedle  hanging clumps of needles, for solid faces (64 x 64, tiles)
-    {qvr_pinebough  a bough from above, its tip at the top, its outline ragged (64 x 128, cut out)
-    {qvr_pinetwig   the same for the small boughs near a pine's top (32 x 64, cut out)
+    {qvr_pinebough  a bough from above, its tip at the top, its outline ragged (48 x 96, cut out)
+    {qvr_pinetwig   the same for the small boughs near a pine's top (16 x 32, cut out)
 Deterministic.
 """
 import argparse
@@ -27,8 +27,8 @@ from make_vrdestruct_textures import fbm, grey, lit, mix, noise  # noqa: E402
 
 WAD = os.path.join(ROOT, "quakevr", "wads", "qvr_hubpine.wad")
 
-BARK = (74, 58, 44)
-CRACK = (16, 12, 9)
+BARK = (60, 45, 32)      # (as dark, and cracked no deeper, than the hub's logs: id's cliff2_1)
+CRACK = (24, 17, 10)
 # id's olive, darker than its grass, with a dry needle here and there. (Not a blue-green: the game raises the light to
 # a power, each colour by itself, and under the hub's bluish moon it would turn cyan.)
 DEEP = (15, 15, 2)       # between the needles
@@ -95,11 +95,12 @@ def needles():
 
 def bough(w, h, seed, count, long):
     """A bough seen from above, the stem up the middle (its root at the picture's foot, the tip at its head): side twigs
-    sweeping to the tip, each a clump of needles. The outline fits a kite: widest at 0.55 of its length from the tip."""
+    sweeping to the tip, each a clump of needles. The outline stays inside the brush's (vrstart_gen.py's bough(): a kite,
+    widest at 0.55 of its length from the tip), so that needles end it and not the brush's straight edge."""
     wide = 0.55 * h
 
     def half(y):  # the kite's half-width at a row
-        return (w / 2) * (y / wide if y < wide else max(0.0, 1 - (y - wide) / (h * 1.02 - wide)) ** 0.8)
+        return (w / 2) * max(0.0, y / wide if y < wide else 1 - (y - wide) / (h - wide))
 
     twigs = max(7, h // 11)
 
@@ -108,12 +109,16 @@ def bough(w, h, seed, count, long):
         t = round(y0 / h * twigs) / twigs * h                  # the twig it belongs to
         side = 1 if rnd.random() < 0.5 else -1
         u = rnd.random() ** 0.8
-        reach = half(t) * (0.62 if int(t / h * twigs + 0.5) % 3 == (side > 0) else 0.95)
+        reach = half(t) * (0.58 if int(t / h * twigs + 0.5) % 3 == (side > 0) else 0.90)
         x = w / 2 + side * u * max(reach - long * 0.35, 0.5)
         y = t - u * reach * 0.55 + rnd.uniform(-1.5, 1.5)
         return x, y, -math.pi / 2 + side * (0.95 + rnd.uniform(-0.75, 0.6))
 
     tone = strokes(w, h, seed, count, long, False, where)
+    # the needles past the kite go, each texel row a little further in or out; the root stays whole (the trunk hides it)
+    ys, xs = np.mgrid[0:h, 0:w]
+    edge = np.array([half(y) for y in range(h)])[:, None] - 1.0 - np.abs(noise(w, h, seed + 3, 1.3)) * w * 0.035
+    tone[(np.abs(xs + 0.5 - w / 2) > np.maximum(edge, 1.5)) & (ys < h * 0.93)] = -1
     col = colour(tone, seed + 1)
     stem = np.zeros((h, w), bool)
     stem[int(h * 0.30):, w // 2 - (1 if w < 48 else 2):w // 2 + 1] = True
@@ -152,8 +157,8 @@ def main():
     quant, pal = mdt.Quantizer(palette), np.array(palette, np.uint8)
     lumps, tiles = [], []
     for name, got in (("qvr_pinebark", bark()), ("qvr_pineneedle", needles()),
-                      ("{qvr_pinebough", bough(64, 128, 6301, 1500, 11)),
-                      ("{qvr_pinetwig", bough(32, 64, 6401, 420, 8))):
+                      ("{qvr_pinebough", bough(48, 96, 6301, 850, 9)),
+                      ("{qvr_pinetwig", bough(16, 32, 6401, 130, 5))):
         col, clear = got if isinstance(got, tuple) else (got, np.zeros(got.shape[:2], bool))
         blob = (cutout_miptex if name[0] == "{" else mdt.miptex)(name, col, clear, quant)
         lumps.append((name, blob))
