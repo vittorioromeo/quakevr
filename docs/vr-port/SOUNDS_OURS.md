@@ -117,9 +117,9 @@ sound played by a constructed name may list only its table.
 | Files | Length | How made | For | Used (file:function) | Cvar |
 |---|---|---|---|---|---|
 | `vr/weather/rain_light_bed.wav` | 18 s loop, 44100 Hz | downloaded (CC0, Freesound; CREDITS.md "Rain sounds"), cut by `Misc/quakevr/make_rain_sounds.py` | the rain all round under an open sky | vr_rainsound.cpp | `vr_rain_volume`, the map's `sound` |
-| `vr/weather/rain_roof_wood.wav`, `rain_roof_stone.wav` | 16 s loops | same | the patter overhead under a roof | vr_rainsound.cpp | the same |
-| `vr/weather/rain_on_stone.wav`, `rain_on_foliage.wav`, `rain_on_water.wav` | 16-18 s loops, 44100 Hz | same | the rain on what is near | vr_rainsound.cpp | the same |
-| `vr/weather/drop1.wav` .. `drop4.wav` | 0.22-0.45 s, 44100 Hz | same | single drops: stone, wood, water, deeper water | vr_rainsound.cpp | the same, and the map's `drops` |
+| `vr/weather/rain_roof_wood.wav`, `vr/weather/rain_roof_stone.wav` | 16 s loops | same | the patter overhead under a roof | vr_rainsound.cpp | the same |
+| `vr/weather/rain_on_stone.wav`, `vr/weather/rain_on_foliage.wav`, `vr/weather/rain_on_water.wav` | 16-18 s loops, 44100 Hz | same | the rain on what is near | vr_rainsound.cpp | the same |
+| `vr/weather/drop1.wav`, `vr/weather/drop2.wav`, `vr/weather/drop3.wav`, `vr/weather/drop4.wav` | 0.22-0.45 s, 44100 Hz | same | single drops: stone, wood, water, deeper water | vr_rainsound.cpp | the same, and the map's `drops` |
 
 Loaded only on a map whose weather has rain.
 
