@@ -2016,8 +2016,7 @@ static void SCR_ScreenShot_f (void)
 		scr_skipupdate = oldskip;
 	}
 
-	glPixelStorei (GL_PACK_ALIGNMENT, 1);/* for widths that aren't a multiple of 4 */
-	glReadPixels (glx, gly, glwidth, glheight, GL_RGB, GL_UNSIGNED_BYTE, buffer);
+	VID_ReadLastFrame (glx, gly, glwidth, glheight, buffer); // QVR: from the buffer that holds the frame just drawn (gl_vidsdl_loading.c)
 
 // now write the file
 	if (!Steam_SaveScreenshot (buffer, glwidth, glheight))
