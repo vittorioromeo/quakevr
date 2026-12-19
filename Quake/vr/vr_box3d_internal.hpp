@@ -104,6 +104,7 @@ struct Box3dScratch
     za::Vector<glm::vec3>     propVerts;    // a prop's drawn vertices, its hull made (propHull)
     za::Vector<glm::vec3>     actorVerts;   // an actor's (actorHull)
     za::Vector<glm::vec3>     corners;      // a body's shapes' corners (floorDepth)
+    za::Vector<int>           untried;      // the props to wake (wakeUntried)
     za::Vector<za::U8>        carried;      // by edict: carried by a player (syncEntities)
     za::Vector<b3ContactData> pushContacts; // a pushed prop's touching contacts, all of them (limitPushes)
     za::Vector<glm::vec4> palmPatch; // a hand's palm, points on its skin (handFit: a limb taken; in the world, w: -radius)
@@ -115,7 +116,17 @@ struct Box3dScratch
     za::Vector<PropHullKey>   propHullsGone; // the prop hulls' keys let go (trimPropHulls)
     auto                      members()
     {
-        return qvr::mem::list(propVerts, actorVerts, corners, carried, pushContacts, palmPatch, fistPatch, magVerts, braceContacts, propHullsGone);
+        return qvr::mem::list(propVerts,
+                              actorVerts,
+                              corners,
+                              untried,
+                              carried,
+                              pushContacts,
+                              palmPatch,
+                              fistPatch,
+                              magVerts,
+                              braceContacts,
+                              propHullsGone);
     }
 };
 extern mem::Scratch<Box3dScratch> scratch;
@@ -244,9 +255,11 @@ struct Slot // what one edict is in the world (by its number)
     float massScale{1.f};   // props: its estimate's Mass x when it was made (props::massScale)
     float size{1.f};        // props: its model's Size when it was made (Held Object Offsets: props::drawnSize)
     bool  asleep{false};
-    bool  wet{false};       // in water (its lift and drag: beforeStep)
-    bool  sleepless{false}; // Box3D's sleep off: floating (it bobs), or sinking through the water (beforeStep)
-    float lift{0.f};        // N up: its lift in water this frame (beforeStep), given again in each piece of the step
+    bool untried{false}; // props: made asleep and not awake since: Box3D has not met it with what it rests on (wakeUntried)
+    int         lifts{0};   // props: times lifted out of a floor as it came to rest and let fall again (writeProp)
+    bool        wet{false}; // in water (its lift and drag: beforeStep)
+    bool        sleepless{false}; // Box3D's sleep off: floating (it bobs), or sinking through the water (beforeStep)
+    float       lift{0.f};  // N up: its lift in water this frame (beforeStep), given again in each piece of the step
     WaterColumn water{};    // (box3dpre) its column of water kept (submergedKept)
     float       calm{0.f};  // (box3dpre) s it has floated calm far from every player (vr_box3d_float_rest)
     bool    resting{false}; // ... over 3 s: no bob, Box3D's sleep on (beforeStep wakes it: a player near, the water)
@@ -832,7 +845,8 @@ struct World
         } skipped;
     };
     za::Vector<Grace> graces;
-    za::Vector<int>   made; // the props whose bodies were made this frame (createBody): what may have been thrown
+    za::Vector<int>   made;       // the props whose bodies were made this frame (createBody): what may have been thrown
+    za::Vector<int>   madeAsleep; // the props made asleep, not yet looked at (wakeUnsupported)
     // The things lying about held to a weapon lying about by a rope (syncPropRopes): the fuelled guns' tanks (QC
     // vr_ad_enemyguns.qc "Fuel tanks"), the flails' heads (QC vr_ad_melee.qc "The flail lying about"): found again each
     // frame from their .vr_fuellink, the joint made again whenever either body is. `tank` the loose end (the tank, the
@@ -1759,24 +1773,40 @@ void                   settleCorpses();
 void                   keepPendingHulls();
 void                   syncEntities(float dt);
 [[nodiscard]] edict_t* supportOf(const Slot& s);
-void                   writeProp(edict_t* ent, Slot& s);
-[[nodiscard]] bool     reachMeets(b3ShapeId reach, b3ShapeId other);
-[[nodiscard]] bool     passesGun(int round, int gun);
-[[nodiscard]] int      partsOverlapping(const RagdollBodies& r, int& pairs, int& deep);
-[[nodiscard]] int      armsInsideChest(const RagdollBodies& r, int& samples);
-bool                   shouldCollide(b3ShapeId a, b3ShapeId b, void*);
-bool                   preSolve(b3ShapeId a, b3ShapeId b, b3Pos point, b3Vec3 normal, float separation, void*);
-void                   syncPortalCopies(float dt);
-void                   carryRagdolls();
-void                   carryCorpses();
-void                   feedPortalCopies();
-void                   finishPortalCopies();
-[[nodiscard]] float    pusherMass(b3ShapeId shape);
-void                   notePushed(float dt);
-void                   limitPushes(float dt);
-void                   updateSettings();
-void                   destroyWorld();
-void                   buildWorld();
+// How far under prop `num`'s body the first thing it would land on is (the level, a door, a fixture, another prop), in
+// units, up to `reach`; -1: nothing. supportedBelow: something is just under it.
+[[nodiscard]] float gapBelow(int num, b3BodyId body, float reach);
+[[nodiscard]] bool  supportedBelow(int num, b3BodyId body);
+// Whether prop `num`, asleep, hangs in the air (`gap`: units to what it would land on; -1: nothing), and whether it is to
+// fall. One is left there: over no floor of the level's mesh (a health box in e4m2 fell out of the world), and a map's
+// item over a long drop (e4m5's cells, held at a beam's edge by Quake's wide item box: 157 units up, the way to them).
+enum class Hang
+{
+    No,
+    Falls,
+    Left
+};
+[[nodiscard]] Hang hangs(int num, const Slot& s, float& gap);
+// Wakes the props resting on `body`, about to go or be moved, that have not been awake since they were made.
+void                wakeUntried(b3BodyId body);
+void                writeProp(edict_t* ent, Slot& s);
+[[nodiscard]] bool  reachMeets(b3ShapeId reach, b3ShapeId other);
+[[nodiscard]] bool  passesGun(int round, int gun);
+[[nodiscard]] int   partsOverlapping(const RagdollBodies& r, int& pairs, int& deep);
+[[nodiscard]] int   armsInsideChest(const RagdollBodies& r, int& samples);
+bool                shouldCollide(b3ShapeId a, b3ShapeId b, void*);
+bool                preSolve(b3ShapeId a, b3ShapeId b, b3Pos point, b3Vec3 normal, float separation, void*);
+void                syncPortalCopies(float dt);
+void                carryRagdolls();
+void                carryCorpses();
+void                feedPortalCopies();
+void                finishPortalCopies();
+[[nodiscard]] float pusherMass(b3ShapeId shape);
+void                notePushed(float dt);
+void                limitPushes(float dt);
+void                updateSettings();
+void                destroyWorld();
+void                buildWorld();
 
 void addProfile(b3Profile& a, const b3Profile& b);
 
@@ -1804,6 +1834,9 @@ void                    gunShapesTest_f();      // vr_physics_gun_shapes_test (v
 void                    gunShapesTestFrame();   // (its next phase, each server frame)
 void                    waterTest_f();          // vr_box3d_water_test (vr_box3d_watertest.cpp)
 void                    waterTestFrame();       // (its next phase, each server frame)
+void                    floatTest_f();          // vr_box3d_float_test (vr_box3d_floattest.cpp)
+void                    floatTestFrame();       // (its next phase, each server frame)
+void                    unsupported_f();        // vr_physics_unsupported (vr_box3d_floattest.cpp)
 void                    ledgeStompFrame();      // players' feet on hands holding a ledge (vr_box3d_ledgebreak.cpp)
 void                    ledgeBreakTest_f();     // vr_ledgebreak_test (vr_box3d_ledgebreak.cpp)
 void                    ledgeBreakTestFrame();  // (its next step, each server frame)

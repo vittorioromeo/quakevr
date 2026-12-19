@@ -890,6 +890,8 @@ void startup()
     Cmd_AddCommand("vr_physics_portal_sleep_test", portalSleepTest_f);
     Cmd_AddCommand("vr_physics_gun_shapes_test", gunShapesTest_f);
     Cmd_AddCommand("vr_box3d_water_test", waterTest_f);
+    Cmd_AddCommand("vr_box3d_float_test", floatTest_f);
+    Cmd_AddCommand("vr_physics_unsupported", unsupported_f);
     Cmd_AddCommand("vr_corpse_list", corpseList_f);
     Cmd_AddCommand("vr_corpse_drop", corpseDrop_f);
     Cmd_AddCommand("vr_corpse_poses", corpsePoses_f);
