@@ -3980,6 +3980,8 @@ QVR_TUNABLE_SLIDER(vr_rain_pixels, "Most Pixels", 1.0f, 8.0f, 1.0f, "%.0f px", 1
 QVR_TUNABLE_SLIDER(vr_rain_bright, "Brightness", 0.0f, 3.0f, 0.05f, "%.2fx", 0.0f, 8.0f, "How brightly the drops catch the light where they are.")
 QVR_TUNABLE_SLIDER(vr_rain_dark, "In the Dark", 0.0f, 0.2f, 0.005f, "%.3f", 0.0f, 1.0f, "The light a drop keeps where there is none.")
 QVR_TUNABLE_SLIDER(vr_rain_alpha, "Opacity", 0.05f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "How solid a drop is.")
+QVR_TUNABLE_SLIDER(vr_rain_wet_sheen, "Wet: Shine", 0.0f, 40.0f, 1.0f, "%.0f", 0.0f, 100.0f, "How strongly wet ground shines where you look along it: the fires' and the moon's streaks.")
+QVR_TUNABLE_SLIDER(vr_rain_wet_lobe, "Wet: Streak Tightness", 0.1f, 4.0f, 0.1f, "x%.1f", 0.05f, 8.0f, "How narrow the streaks on wet ground are: under 1 they are broad and soft.")
 QVR_TUNABLE_SLIDER(vr_rain_near, "Nearest", 4.0f, 96.0f, 2.0f, "%.0f u", 4.0f, 256.0f, "No drops nearer your eyes than this.")
 QVR_TUNABLE_SLIDER(vr_rain_gust, "Gust Sway", 0.0f, 64.0f, 1.0f, "%.0f u", 0.0f, 200.0f, "How far a map's gusts (at 1) push the drops aside.")
 QVR_TUNABLE_SLIDER(vr_rain_splash, "Splashes", 0.0f, 3.0f, 0.05f, "%.2fx", 0.0f, 8.0f, "How many splashes and rings on liquids, times this.")

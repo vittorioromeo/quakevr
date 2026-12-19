@@ -496,12 +496,16 @@ void bindWet()
     const float way = state.now.windDir * 0.0174532925f;
     struct Block
     {
-        glm::vec4 map, dims, fall, sky;
+        glm::vec4 map, dims, fall, sky, look;
     };
     const Block b{map.map,
                   glm::vec4{map.dims.x, map.dims.y, state.now.wet, state.now.puddles},
                   glm::vec4{rainmap::slope(), za::cos(way), za::sin(way)},
-                  glm::vec4{rainmap::skyLight() * glm::vec3{0.85f, 0.95f, 1.1f}, 0.f}};
+                  glm::vec4{rainmap::skyLight() * glm::vec3{0.85f, 0.95f, 1.1f}, 0.f},
+                  glm::vec4{za::clamp(vr_rain_wet_sheen.value, 0.f, 100.f),
+                            za::clamp(vr_rain_wet_lobe.value, 0.05f, 8.f),
+                            0.f,
+                            0.f}};
     GLuint      buf;
     GLbyte*     ofs;
     GL_Upload(GL_UNIFORM_BUFFER, &b, sizeof(b), &buf, &ofs);

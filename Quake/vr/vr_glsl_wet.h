@@ -18,6 +18,7 @@
     "	vec4	WetDims; // xy its cells, z wetness, w puddles\n"                                                                                \
     "	vec4	WetFall; // xy units across for each unit down, zw the way the wind blows\n"                                                     \
     "	vec4	WetSky; // rgb the sky's light, for its reflection\n"                                                                            \
+    "	vec4	WetLook; // x how much the sheen grows at flat angles, y its lobe times the dry one's (under 1: broader)\n"                      \
     "};\n"                                                                                                                                  \
     "layout(binding=19) uniform isampler2D WetRain;\n"                                                                                      \
     "float WetCell(ivec2 g, float z) // whether rain reaches height z in cell g\n"                                                          \
@@ -75,7 +76,7 @@
     "			float wet_lum = dot(result.rgb, vec3(0.299, 0.587, 0.114));\n"                                                                                        \
     "			result.rgb = max(mix(vec3(wet_lum), result.rgb, 1.0 + 0.25 * wet_all), 0.0) * (1.0 - 0.45 * max(wet_all, wet_pool)) * (1.0 - 0.15 * wet_pool);\n"     \
     "			bumped = normalize(mix(bumped, facing, max(0.85 * wet_pool, 0.2 * wet_all)));\n"                                                                      \
-    "			float wet_lobe = SpecLobe.x * (1.0 + 1.5 * wet_all + 3.0 * wet_pool);\n"                                                                              \
+    "			float wet_lobe = SpecLobe.x * mix(1.0, WetLook.y * (1.0 + wet_pool), min(max(wet_all, wet_pool), 1.0));\n"                                            \
     "			SpecLobe = vec2(wet_lobe, SpecLobe.y * (wet_lobe + 1.0) / (SpecLobe.x + 1.0) * (1.0 + 0.6 * wet_all + 0.4 * wet_pool));\n"                            \
     "			vec3 wet_eye = normalize(EyePos - in_pos);\n"                                                                                                         \
     "			float wet_graze = 1.0 - max(dot(bumped, wet_eye), 0.0);\n"                                                                                            \
@@ -89,14 +90,14 @@
 // Once every light's sheen is in specular_light: water's grows the flatter one looks over it, so the lights far over the
 // ground lie on it in long streaks and what is at one's feet stays dark; it has the light's colour, whatever the
 // texture's own shine map says, and levels off under 0.9 in that colour, so that no light on it goes white.
-#define QVR_WORLD_FS_WET_SHEEN                                                                                                 \
-    "#ifdef QVR_WET\n"                                                                                                         \
-    "	if (wet_film > 0.0)\n"                                                                                                   \
-    "	{\n"                                                                                                                     \
-    "		float wet_flat = 1.0 - min(abs(dot(facing, normalize(EyePos - in_pos))), 1.0);\n"                                       \
-    "		wet_flat *= wet_flat;\n"                                                                                                \
-    "		specular_map = mix(specular_map, max(specular_map, vec3(0.5)), wet_film);\n"                                            \
-    "		specular_light = specular_light * specular_map * mix(1.0, 0.15 + 4.0 * wet_flat * wet_flat, wet_film) + wet_sky;\n"     \
-    "		specular_map = vec3(1.0 / (1.0 + 1.15 * wet_film * max(specular_light.r, max(specular_light.g, specular_light.b))));\n" \
-    "	}\n"                                                                                                                     \
+#define QVR_WORLD_FS_WET_SHEEN                                                                                                   \
+    "#ifdef QVR_WET\n"                                                                                                           \
+    "	if (wet_film > 0.0)\n"                                                                                                     \
+    "	{\n"                                                                                                                       \
+    "		float wet_flat = 1.0 - min(abs(dot(facing, normalize(EyePos - in_pos))), 1.0);\n"                                         \
+    "		wet_flat *= wet_flat;\n"                                                                                                  \
+    "		specular_map = mix(specular_map, max(specular_map, vec3(0.5)), wet_film);\n"                                              \
+    "		specular_light = specular_light * specular_map * mix(1.0, 0.15 + WetLook.x * wet_flat * wet_flat, wet_film) + wet_sky;\n" \
+    "		specular_map = vec3(1.0 / (1.0 + 1.15 * wet_film * max(specular_light.r, max(specular_light.g, specular_light.b))));\n"   \
+    "	}\n"                                                                                                                       \
     "#endif\n"

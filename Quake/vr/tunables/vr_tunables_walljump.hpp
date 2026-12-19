@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "6eaede61bea93028")
+#pragma detect_mismatch("qvr_tunables_table", "d1500b7acca5ca8f")
 #endif
 
 namespace qvr
@@ -52,7 +52,7 @@ inline constexpr Tunable vr_walljump_dust_size{"vr_walljump_dust_size", "1", tun
 inline constexpr Tunable vr_walljump_dust_speed{"vr_walljump_dust_speed", "28", tunableValue("28")};
 inline constexpr Tunable vr_walljump_dust_life{"vr_walljump_dust_life", "0.7", tunableValue("0.7")};
 #else
-extern Tunable tunables[3837]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3839]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_walljump_window = tunables[3361];
 inline constexpr Tunable& vr_walljump_reach = tunables[3362];
 inline constexpr Tunable& vr_walljump_cooldown = tunables[3363];
