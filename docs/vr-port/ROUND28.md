@@ -15929,3 +15929,16 @@ His notes of the joined hub (15-55-05, 15-56-19): "Maybe if it could be a little
 - **GPU time** (RTX 4090, both eyes at 2048 x 2048, ThinLTO, alone on the machine, 3 runs each in turn against adf2f732bb on the
   same map, medians): the letters 0.018 -> 0.022 ms close before the arrival's board, 0.004 -> 0.005 ms on the terrace with every
   plate in view; the eyes whole 1.899 -> 1.902 and 2.050 -> 2.060 ms. Not measured on the Quest.
+
+## hubparts: the hub's approved parts joined (branch agent/hubparts, 2026-12-19)
+
+- **What is in it:** hubselect (the star buttons, the ray), hubsigns (deeper letters, plainer words) and hubmood (the dry paving,
+  the haze at 0.022) on the shipped hub (hubship). The pines (hubtrees) and the rain (rain) are not: they come after it.
+- **The map** is compiled from all three with the fast preset, 1,000,000 rays, 0 holes, and is committed. The slow final preset
+  waits for the round's last hub map.
+- **Seen, not new:** beside the Continue lectern's foot the grass ends in a straight edge against the dirt, as before the join.
+- **Tests** (this map, side by side): hub_start_test 7/0, hub_mode_test 46/0, hub_picture_test 33/0, gate_pictures_test 22/0,
+  shotframe_test.sh 10/0, vr_fontstyle_test 98/0, vr_worldui_map_test VR 38/0 and flat 44/0, flatpress_test 34/0,
+  flatpress_strafe_test 11/0, mp_hubmode 17/0, vr_multiview_check 112/0, water_ui_test.sh 16/0, menu paths 0 missing,
+  build_boundary_test, checklist_tests_check 1155/0. The Quest build compiles. `build_boundary_test.py` needs
+  `python Misc/quakevr/compile_db.py` first after a merge that adds files (it says which are missing).
