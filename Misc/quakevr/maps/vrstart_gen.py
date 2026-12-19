@@ -1273,7 +1273,7 @@ FIRE = "1 0.60 0.32"
 TORCH = {"light": 190, "_color": FIRE, "wait": 1.3}
 BRAZIER = {"light": 200, "_color": FIRE, "wait": 1.2}
 LAMP = "1 0.80 0.55"                     # (the lanterns': paler, behind glass)
-VIOLET = "0.68 0.42 1"                   # the arch's
+VIOLET = "0.58 0.44 1"                   # the arch's
 MOON_LIGHT = (328, -27)                  # the way the moonlight goes (yaw, pitch): the moon over the lake, left of the
 #                                          arch as the terrace sees it (make_vs2_sky.py --hub draws it there)
 
@@ -1370,6 +1370,10 @@ def build_lights(mw):
     torch_post(mw, out, -1130, -880, height(-1130, -880), 150)
     qx, qy = QUICK
     torch_post(mw, out, qx + 64, qy - 8, height(qx + 64, qy - 8), 225)
+    # (the torches' light on the words, from before them: the torches beside the boards graze them)
+    ent(mw, "light", wx, wy - 84, 14 + 80, light=125, _color=LAMP, wait=1.2)
+    for lx in (CONTINUE_STAND[0], qx):
+        ent(mw, "light", lx, qy - 76, 14 + 76, light=190, _color=LAMP, wait=1.1)
     # the staircase: torches on the newel posts at its foot and at its top
     n1, bot1, _ = stair_info(s1)
     for sx in (-1, 1):
@@ -1392,7 +1396,7 @@ def build_lights(mw):
     for lx in (-154, -66, 66, 154):
         lantern(mw, out, gx + lx, LECTERN_Y - 12, t["z"] + 10, 175, side=(0, -2.4), wait=0.95)
         # (and their light on the names: from further out, theirs grazes the plates)
-        ent(mw, "light", gx + lx, LECTERN_Y - 44, t["z"] + 50, light=120, _color=LAMP, wait=1.3)
+        ent(mw, "light", gx + lx, LECTERN_Y - 44, t["z"] + 50, light=80, _color=LAMP, wait=1.2)
     # the bridge's ends: torches on the tall posts
     for xe, yaw in ((b["x0"], 0), (b["x1"], 180)):
         for sy in (-1, 1):
@@ -1825,15 +1829,15 @@ def build_entities(mw):
 WORLD_KEYS = {
     "classname": "worldspawn", "mapversion": "220", "wad": WADS,
     "_tb_mod": "hipnotic;rogue;quakevr", "message": "Quake VR", "worldtype": "0", "sounds": "0",
-    "light": "14", "_minlight_color": "0.55 0.62 1", "_sunlight": "215", "_sunlight_mangle": "%d %d 0" % MOON_LIGHT,
+    "light": "14", "_minlight_color": "0.55 0.62 1", "_sunlight": "200", "_sunlight_mangle": "%d %d 0" % MOON_LIGHT,
     "_sunlight_color": "0.72 0.83 1.0", "_sunlight2": "72", "_sunlight2_color": "0.42 0.50 0.72",
-    # a faint second moonlight from over the lake to the south, low: what the moon stands behind (the cliffs across the
+    # a faint second moonlight from across the lake to the east, low: what the moon stands behind (the cliffs across the
     # lake, the pedestals' fronts) keeps its shape, the ground hardly gets any
-    "_sun2": "60", "_sun2_mangle": "125 -18 0", "_sun2_color": "0.60 0.72 1.0",
+    "_sun2": "120", "_sun2_mangle": "150 -20 0", "_sun2_color": "0.60 0.72 1.0",
     # the lake's glints run towards the moon (vr_water.cpp, moonGlint): its yaw and its height over the horizon
     "_qvr_moon": "%d %d" % ((MOON_LIGHT[0] + 180) % 360, -MOON_LIGHT[1]),
     "_bounce": "1", "_vr_debris": "0", "_vr_crates": "0",
-    "sky": "vs2hub", "fog": "0.022 0.046 0.064 0.103", "skyfog": "0.25",
+    "sky": "vs2hub", "fog": "0.015 0.046 0.064 0.103", "skyfog": "0.25",
     # Lit here as it is meant to be: the game's relight batches pass it over (vr_relight_maps.cpp, ownMap).
     "_qvr_prelit": "1",
 }

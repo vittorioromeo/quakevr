@@ -35,8 +35,8 @@ from make_vrdestruct_textures import fbm, grey, lit, mix, noise  # noqa: E402
 WAD = os.path.join(ROOT, "quakevr", "wads", "qvr_hubground.wad")
 MATS = os.path.join(ROOT, "quakevr", "textures_quetoo")
 
-STONE = (34, 30, 27)     # one quarry: every stone texture's colour
-JOINT = (11, 10, 10)
+STONE = (29, 26, 23)     # one quarry: every stone texture's colour
+JOINT = (9, 9, 9)
 
 
 def flags(w, h, nx, ny, seed, jitter=0.36, power=3.5):
@@ -153,12 +153,12 @@ def hubwater():
     w = h = 64
     xs, ys = np.meshgrid(np.arange(w) / w * 2 * np.pi, np.arange(h) / h * 2 * np.pi)
     v = np.sin(xs + np.sin(ys) * 1.3) + np.sin(ys * 2 + np.sin(xs) * 1.2) + 0.6 * fbm(w, h, 4501, 7)
-    return mix(grey(w, h, (12, 24, 38)), (26, 46, 64), v * 0.20 + 0.45)
+    return mix(grey(w, h, (7, 13, 18)), (16, 27, 35), v * 0.20 + 0.45)
 
 
 # name, builder, the bumps' depth in texels, .mat's specularity (times the wet map) and hardness (times Blinn's 32)
-GROUND = [("qvr_hubstone1", hubstone1, 2.0, 3.5, 0.8), ("qvr_hubstone2", hubstone2, 1.8, 3.5, 0.9),
-          ("qvr_hubstone3", hubstone3, 2.2, 3.0, 0.8), ("qvr_hubdirt", hubdirt, 2.6, 0.8, 1.0)]
+GROUND = [("qvr_hubstone1", hubstone1, 2.0, 0.85, 1.5), ("qvr_hubstone2", hubstone2, 1.8, 0.85, 1.5),
+          ("qvr_hubstone3", hubstone3, 2.2, 0.8, 1.5), ("qvr_hubdirt", hubdirt, 2.6, 0.4, 1.0)]
 
 
 def main():
@@ -178,7 +178,8 @@ def main():
         base = os.path.join(MATS, name)
         Image.fromarray(picture).save(base + ".png", optimize=True)
         Image.fromarray(normals(height, depth, damp), "RGBA").save(base + "_norm.png", optimize=True)
-        shine = 0.05 + 0.95 * np.clip(damp, 0, 1) ** 1.5
+        k = np.clip((damp - 0.45) / 0.5, 0, 1)                     # (dry stone has next to none: it would go pale)
+        shine = 0.03 + 0.97 * k * k * (3 - 2 * k)
         spec = np.dstack([np.round(shine * 255 * k) for k in (0.94, 0.97, 1.0)]).clip(0, 255).astype(np.uint8)
         Image.fromarray(spec).save(base + "_spec.png", optimize=True)
         with open(base + ".mat", "w", newline="\n") as f:

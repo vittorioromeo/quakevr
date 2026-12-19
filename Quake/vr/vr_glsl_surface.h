@@ -668,7 +668,7 @@
     "	vec3 hv = normalize((moon.z > 0. && facing.z > 0.9 ? moon : normalize(facing + vec3(0.25, 0.15, 0.0))) + v);\n"                                                                                        \
     "	float nh = max(dot(n, hv), 0.0);\n"                                                                                                                                                                    \
     "	vec2 p = 1.0 / (vec2(1.0 / 200.0, 1.0 / 24.0) + spread); // QVR: Blinn's exponents widened, their energy kept (SpecularAA)\n"                                                                          \
-    "	float glint = (pow(nh, p.x) * 2.0 * (p.x + 1.0) / 201.0 + pow(nh, p.y) * (moon.z > 0. ? 0.35 : 0.08) * (p.y + 1.0) / 25.0) * (0.15 + 0.85 * f) * (1.0 - Water2.z);\n"                                  \
+    "	float glint = dot(pow(vec2(nh), p) * (p + 1.0) / vec2(201.0, 25.0), moon.z > 0. ? vec2(0.9, 0.28) : vec2(2.0, 0.08)) * (0.15 + 0.85 * f) * (1.0 - Water2.z);\n"                                        \
     "	c += glint * Water.w * (moon.z > 0. ? max(l, 0.5) : l) * (kind == 2u ? vec3(0.7, 1.0, 0.5) : vec3(1.0)); // (the moon's path crosses the hills' shadow too)\n"                                         \
     "	alpha = mix(alpha * (1.0 - 0.3 * Water.y), 1.0, fresnel);\n"                                                                                                                                           \
     "	if (kind == 2u)\n"                                                                                                                                                                                     \
