@@ -19,7 +19,7 @@
 #include "render.h"
 #include "sys.h"
 
-#include "tunables/vr_tunables_misc_r.hpp"
+#include "tunables/vr_tunables_rain.hpp"
 #include "vr_ambient.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_geom.hpp"

@@ -285,6 +285,7 @@ struct SkySight
 [[nodiscard]] int skyLightFirst();
 void setSkyLight(int k, bool on, const glm::dvec3& origin, double value, const glm::dvec3& colour, double cap, double reach, double least);
 void               skyKeys(double& sky, glm::dvec3& skyColour, double& sun, glm::dvec3& sunColour);
+bool               sunWay(glm::dvec3& toSun); // the way to the map's sun (or moon: "_sunlight"); false: it has none
 [[nodiscard]] bool skyOpened(const glm::dvec3& p);
 // skylight3: the luxels' lines to the holes' lights asked about since the world began (vr_light_fixtures): for the
 // first time; again because a box took the witness, because a box crossed a line without one, because the brushes

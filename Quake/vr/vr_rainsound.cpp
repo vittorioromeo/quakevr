@@ -20,7 +20,7 @@
 #include <glm/geometric.hpp>
 #include <glm/vec3.hpp>
 
-#include "tunables/vr_tunables_misc_r.hpp"
+#include "tunables/vr_tunables_rain.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_geom.hpp"
 #include "vr_rainmap.hpp"

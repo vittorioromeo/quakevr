@@ -4426,8 +4426,9 @@ Quake/vr/vr_weaponwheel.cpp|@cls 8
 Quake/vr/vr_weaponwheel.cpp|@seat::current 1
 Quake/vr/vr_weaponwheel_server.cpp|@qcvm 1
 Quake/vr/vr_weaponwheel_server.cpp|@sv 3
-Quake/vr/vr_weather.cpp|@cl 6
+Quake/vr/vr_weather.cpp|@cl 8
 Quake/vr/vr_weather.cpp|@cls 1
+Quake/vr/vr_weather.cpp|@r_refdef 1
 Quake/vr/vr_weather_test.cpp|@cl 3
 Quake/vr/vr_weather_test.cpp|@cls 3
 Quake/vr/vr_weather_test.cpp|@sv 1
@@ -5841,6 +5842,7 @@ reviewed:Quake/vr/vr_water.cpp|uiTestWet 1
 reviewed:Quake/vr/vr_water.cpp|viewTest 1
 reviewed:Quake/vr/vr_weaponfx.cpp|lastPelletBurst 1
 reviewed:Quake/vr/vr_weaponwheel.cpp|test 1
+reviewed:Quake/vr/vr_weather.cpp|mirrored 1
 reviewed:Quake/vr/vr_weather.cpp|state 1
 reviewed:Quake/vr/vr_weather_test.cpp|test 1
 reviewed:Quake/vr/vr_weatherstudio.cpp|win 1

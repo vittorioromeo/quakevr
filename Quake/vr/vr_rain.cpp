@@ -19,7 +19,7 @@
 #include "console.h"
 #include "glquake.h"
 
-#include "tunables/vr_tunables_misc_r.hpp"
+#include "tunables/vr_tunables_rain.hpp"
 #include "vr_api_render.h"
 #include "vr_geom.hpp"
 #include "vr_glutil.hpp"
@@ -65,6 +65,8 @@ struct RainState
     GLuint marks[2]{};
     bool   marked{false};
     double askedAt{-10.0};
+    float  inside{0.f}; // 0 in the open .. 1 under a roof (softly)
+    int    insideFrame{-1};
     double gpuMs{0.0};
 };
 RainState rainState; // seat-shared: the last view's counts
@@ -133,6 +135,18 @@ struct Phase
 [[nodiscard]] float gmod(const float x, const float y)
 {
     return x - y * za::floor(x / y);
+}
+
+// Whether a roof is over the eye, coming and going over a third of a second.
+[[nodiscard]] float insideNow(const glm::vec3& eye)
+{
+    if (rainState.insideFrame != host_framecount)
+    {
+        const float step      = za::clamp(static_cast<float>(host_frametime) * 3.f, 0.f, 1.f);
+        rainState.insideFrame = host_framecount;
+        rainState.inside      = za::clamp(rainState.inside + (rainmap::rainsAt(eye) ? -step : step), 0.f, 1.f);
+    }
+    return rainState.inside;
 }
 
 int setLights(const glm::vec3& eye)
@@ -211,7 +225,7 @@ int lastSplashes()
 
 void idle()
 {
-    rainState = RainState{};
+    rainState.drops = rainState.splashes = 0;
 }
 
 // The marks' answer taken when it is there, and the next pair begun: true when this view is timed.
@@ -290,6 +304,7 @@ void draw(const weather::Weather& w)
                      za::clamp(vr_rain_alpha.value, 0.f, 1.f),
                      most);
     GL_Uniform4fFunc(9, 0.78f, 0.88f, 1.f, static_cast<float>(setLights(eye)));
+    const float plainer = 1.f + insideNow(eye) * (za::clamp(vr_rain_inside.value, 1.f, 16.f) - 1.f);
     GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     const float nearAt = za::clamp(vr_rain_near.value, 4.f, 256.f);
@@ -304,7 +319,7 @@ void draw(const weather::Weather& w)
         GL_Uniform4fFunc(1, l.radius, l.height, nearAt, static_cast<float>(l.seed));
         GL_Uniform4fvFunc(2, 1, &p.part.x);
         GL_Uniform4fvFunc(3, 1, &p.whole.x);
-        GL_Uniform4fFunc(8, sway.x, sway.y, 0.f, 0.f);
+        GL_Uniform4fFunc(8, sway.x, sway.y, 0.f, plainer);
         GL_DrawArraysInstancedFunc(GL_TRIANGLES, 0, 6, n);
         rainState.drops += n;
     }
@@ -319,7 +334,7 @@ void draw(const weather::Weather& w)
         GL_Uniform4fFunc(1, SPLASH_RADIUS, LAYERS[0].height, nearAt, 4242.f);
         GL_Uniform4fFunc(2, static_cast<float>(turns - whole), 0.f, 0.f, 0.f);
         GL_Uniform4fFunc(3, static_cast<float>(static_cast<za::I64>(whole) & 0xffff), 0.f, 0.f, 0.f);
-        GL_Uniform4fFunc(8, 0.f, 0.f, 1.f, 0.f);
+        GL_Uniform4fFunc(8, 0.f, 0.f, 1.f, plainer);
         GL_DrawArraysInstancedFunc(GL_TRIANGLES, 0, 6 * SPECKS, splashes);
         rainState.splashes = splashes;
     }

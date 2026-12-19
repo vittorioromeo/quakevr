@@ -2,7 +2,10 @@
 
 #include "vr_weather.hpp"
 
-#include "tunables/vr_tunables_misc_r.hpp"
+#include "tunables/vr_tunables_rain.hpp"
+#include <glm/geometric.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 #include "q_stdinc.h"
 #include "q_types.h"
 #include "client.h"
@@ -25,11 +28,14 @@
 
 #include "cvars/vr_cvars_misc_r.hpp"
 #include "vr_api_content.h"
+#include "vr_brushlight.hpp"
 #include "vr_files.hpp"
+#include "vr_geom.hpp"
 #include "vr_glsl_wet.h"
 #include "vr_rain.hpp"
 #include "vr_rainmap.hpp"
 #include "vr_rainsound.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_weather_test.hpp"
 
 #include <stdlib.h>
@@ -73,6 +79,26 @@ struct State
     glm::vec2         slopeWanted{0.f};
 };
 State state; // seat-shared: the map's weather
+
+// The map's lights mirrored on wet ground, chosen once a frame: the strongest near the eye with nothing between it and
+// them (what one can't see, its reflection doesn't show either), each coming and going softly.
+constexpr float MIRROR_REACH   = 1100.f; // units: none from further than this off the place it lies on
+constexpr int   MIRROR_ASKED   = 24;     // lines of sight a frame
+constexpr float MIRROR_SECONDS = 0.35f;  // one coming or going
+struct Mirrored
+{
+    struct Lamp
+    {
+        glm::vec3 at{0.f}, colour{0.f};
+        float     seen{0.f}; // 0 hidden .. 1
+        int       light{-1}; // brushlight's (-1: the sun or moon, `at` the way to it)
+    };
+    za::Vector<Lamp> lamps;
+    const qmodel_t*  world{nullptr};
+    int              frame{-1}, count{0};
+    glm::vec4        lights[QVR_WET_LIGHTS * 2]{};
+};
+Mirrored mirrored; // seat-shared: for the frame's first eye
 
 [[nodiscard]] glm::vec2 slopeOf(const Weather& w)
 {
@@ -456,6 +482,7 @@ void useFile(const char* file)
 
 void prepare()
 {
+    mirrored = Mirrored{};
     rainmap::release();
     state.baked = false;
     reload();
@@ -487,6 +514,109 @@ float wetGate()
 #endif
 }
 
+namespace
+{
+
+void readLamps()
+{
+    mirrored       = Mirrored{};
+    mirrored.world = cl.worldmodel;
+    glm::dvec3 way{0.0}, skyColour{1.0}, colour{1.0};
+    double     sky = 0.0, sun = 0.0;
+    if (brushlight::sunWay(way))
+    {
+        brushlight::skyKeys(sky, skyColour, sun, colour);
+        mirrored.lamps.pushBack(
+            {glm::vec3{way}, glm::vec3{colour} * za::min(static_cast<float>(sun) / 200.f, 1.5f), 0.f, -1});
+    }
+    for (int i = 0, n = brushlight::lightCount(); i < n; ++i)
+    {
+        brushlight::LightView l;
+        if (brushlight::lightView(i, l) && !l.generated && !l.sky && l.value >= 100.0)
+        {
+            mirrored.lamps.pushBack(
+                {glm::vec3{l.origin}, glm::vec3{l.colour} * za::min(static_cast<float>(l.value) / 200.f, 1.5f), 0.f, i});
+        }
+    }
+}
+
+void mirrorLights()
+{
+    if (mirrored.world != cl.worldmodel)
+    {
+        readLamps();
+    }
+    if (mirrored.frame == host_framecount)
+    {
+        return;
+    }
+    mirrored.frame      = host_framecount;
+    const glm::vec3 eye = geom::vec(r_refdef.vieworg);
+    struct Near
+    {
+        float worth;
+        int   lamp;
+    };
+    Near near[MIRROR_ASKED];
+    int  n = 0;
+    for (int i = 0; i < static_cast<int>(mirrored.lamps.size()); ++i)
+    {
+        Mirrored::Lamp& l     = mirrored.lamps[static_cast<za::SizeT>(i)];
+        const float     away  = l.light < 0 ? 0.f : glm::length(l.at - eye);
+        const float     worth = za::max(l.colour.r, za::max(l.colour.g, l.colour.b)) *
+                                za::max(1.f - away / (MIRROR_REACH * 1.4f), 0.f);
+        if (worth <= 0.f)
+        {
+            l.seen = 0.f;
+            continue;
+        }
+        int at = n < MIRROR_ASKED ? n++ : MIRROR_ASKED;
+        for (; at > 0 && near[at - 1].worth < worth; --at)
+        {
+            if (at < MIRROR_ASKED)
+            {
+                near[at] = near[at - 1];
+            }
+        }
+        if (at < MIRROR_ASKED)
+        {
+            near[at] = {worth, i};
+        }
+    }
+    const float step = za::clamp(static_cast<float>(host_frametime) / MIRROR_SECONDS, 0.f, 1.f);
+    mirrored.count   = 0;
+    for (int k = 0; k < n; ++k)
+    {
+        Mirrored::Lamp&       l = mirrored.lamps[static_cast<za::SizeT>(near[k].lamp)];
+        brushlight::LightView v;
+        float                 lit = 1.f;
+        if (l.light >= 0)
+        {
+            const bool there = brushlight::lightView(l.light, v) && !v.off;
+            lit = there ? za::clamp(1.f - static_cast<float>(v.dim), 0.f, 4.f) *
+                              static_cast<float>(d_lightstylevalue[v.style & (MAX_LIGHTSTYLES - 1)]) / 264.f
+                        : 0.f;
+        }
+        // (a lamp may stand in its own holder's brush: the last units not asked)
+        const glm::vec3 to     = l.light < 0 ? l.at * 4096.f : l.at - eye;
+        const float     length = glm::length(to);
+        const float     share  = worldtrace::line(eye, eye + to);
+        const bool seen = l.light < 0
+                              ? share >= 1.f || worldtrace::clientContents(eye + to * (share + 2.f / length)) == CONTENTS_SKY
+                              : share * length >= length - 12.f;
+        l.seen = za::clamp(l.seen + (seen ? step : -step), 0.f, 1.f);
+        if (l.seen * lit <= 0.004f || mirrored.count >= QVR_WET_LIGHTS)
+        {
+            continue;
+        }
+        mirrored.lights[mirrored.count * 2]     = glm::vec4{l.at, l.light < 0 ? 0.f : 1.f};
+        mirrored.lights[mirrored.count * 2 + 1] = glm::vec4{l.colour * (l.seen * lit), 0.f};
+        ++mirrored.count;
+    }
+}
+
+} // namespace
+
 void bindWet()
 {
     rainmap::Binding map;
@@ -497,18 +627,30 @@ void bindWet()
     const float way = state.now.windDir * 0.0174532925f;
     struct Block
     {
-        glm::vec4 map, dims, fall, sky, look;
+        glm::vec4 map, dims, fall, sky, look, streak;
+        glm::vec4 lights[QVR_WET_LIGHTS * 2];
     };
-    const Block b{map.map,
+    mirrorLights();
+    const float strength = za::clamp(vr_rain_wet_lights.value, 0.f, 8.f);
+    Block       b{map.map,
                   glm::vec4{map.dims.x, map.dims.y, state.now.wet, state.now.puddles},
                   glm::vec4{rainmap::slope(), za::cos(way), za::sin(way)},
                   glm::vec4{rainmap::skyLight() * glm::vec3{0.85f, 0.95f, 1.1f}, 0.f},
                   glm::vec4{za::clamp(vr_rain_wet_sheen.value, 0.f, 100.f),
                             za::clamp(vr_rain_wet_lobe.value, 0.05f, 8.f),
-                            0.f,
-                            0.f}};
-    GLuint      buf;
-    GLbyte*     ofs;
+                            strength > 0.f ? static_cast<float>(mirrored.count) : 0.f,
+                            za::clamp(vr_rain_wet_dark.value, 0.f, 0.95f)},
+                  glm::vec4{za::clamp(vr_rain_wet_streak.value, 0.02f, 2.f),
+                            za::clamp(vr_rain_wet_breadth.value, 0.01f, 1.f),
+                            strength,
+                            MIRROR_REACH},
+                  {}};
+    for (int i = 0; i < mirrored.count * 2; ++i)
+    {
+        b.lights[i] = mirrored.lights[i];
+    }
+    GLuint  buf;
+    GLbyte* ofs;
     GL_Upload(GL_UNIFORM_BUFFER, &b, sizeof(b), &buf, &ofs);
     GL_BindBufferRange(GL_UNIFORM_BUFFER,
                        QVR_WET_BLOCK,

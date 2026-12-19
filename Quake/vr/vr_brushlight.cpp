@@ -3156,6 +3156,13 @@ void skyKeys(double& sky, glm::dvec3& skyColour, double& sun, glm::dvec3& sunCol
     sunColour          = m.sunColour;
 }
 
+bool sunWay(glm::dvec3& toSun)
+{
+    const MapLights& m = lights();
+    toSun              = -m.sunDir;
+    return m.sun;
+}
+
 bool skyOpened(const glm::dvec3& p)
 {
     const qmodel_t* w = currentWorld();
