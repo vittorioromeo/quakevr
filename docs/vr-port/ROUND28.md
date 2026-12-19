@@ -15677,6 +15677,10 @@ His aim: the same Quake look, more mood and coherence. He chose "moon" of the fi
     them half as strong (`_sun2` 120 to 60). The fog goes by the square of the distance, so the island hardly changes
     and the cliffs fade one behind the other. No low mist over the lake: the fog knows only distance, and a
     height in it would touch every shader that draws fog, for every map.
+  - *Cost and checks*: both eyes' GPU time (as under "Cost", the joined hub and this one in turn three times, medians):
+    2.14 to 2.17 ms from the user's spot, 2.07 to 2.09 from across, 1.93 and 1.93 looking at the ground. In a slow head
+    turn (mock headset, 12 frames 0.3 degrees apart, each laid over the next) the deeper relief shimmers about as much
+    as the old floor: the mean difference 2.84 to 2.56 of 255 from his spot, 2.55 to 2.93 from across.
 - The terrace's lanterns and paving are the generator's; the compiled map is **not** committed (the coordinator builds
   it from every hub worker's parts). Before that build: `python Misc/quakevr/make_hubground_textures.py`.
 
