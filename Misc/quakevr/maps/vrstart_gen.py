@@ -60,10 +60,12 @@ TEXN = {
     "portal": "*teleport", "sky": "sky1", "crystal": "tlight03", "button": "+0hubstone", "target": "qvr_target",
     "button_off": "hubstoneoff",
     "bark": "cliff2_1", "needles": "wgrass1_1", "lamp": "qvr_lantern", "roof": "wizwood1_2", "rune": "sliplite",
+    "oldbark": "qvr_pinebark", "oldneedles": "qvr_pineneedle", "bough": "{qvr_pinebough", "twig": "{qvr_pinetwig",
     "clip": "clip", "trigger": "trigger", "skip": "skip",
     "signdark": "wood_signdark",
 }
-WADS = "quakevr/wads/id_textures.wad;quakevr/wads/quakevr_dev.wad;quakevr/wads/qvr_hubground.wad"
+WADS = "quakevr/wads/id_textures.wad;quakevr/wads/quakevr_dev.wad;quakevr/wads/qvr_hubground.wad;" \
+       "quakevr/wads/qvr_hubpine.wad"  # (the pines: ours, make_hubpine_textures.py)
 
 
 def T(key, **kw):
@@ -659,9 +661,10 @@ class Pieces:
 
     TILE = 768
 
-    def __init__(self, mw, name):
+    def __init__(self, mw, name, cls=None):
         mw.groups.append((name, []))
         self.mw, self.gid, self.cur, self.tiles = mw, len(mw.groups), [], {}
+        self.cls = cls or PIECE_CLASS
 
     def split(self):
         bs = [b for b in self.cur if b is not None]
@@ -672,7 +675,7 @@ class Pieces:
         key = (int(p0[0] // self.TILE), int(p0[1] // self.TILE))
         if key not in self.tiles:
             self.tiles[key] = []
-            self.mw.add({"classname": PIECE_CLASS, "_tb_group": str(self.gid), "_shadow": "1"}, self.tiles[key])
+            self.mw.add({"classname": self.cls, "_tb_group": str(self.gid), "_shadow": "1"}, self.tiles[key])
         self.tiles[key].extend(bs)
 
     def append(self, b):
@@ -1619,6 +1622,172 @@ def pine(out, x, y, g, h, rnd):
     split(out)
 
 
+# The hub's pines (old_pine), from modest to rich: "now" is pine(), which vrtrailer_gen.py's maps keep.
+PINES = "cards"
+PINE_SCALE = 0.75     # units a texel: the hub's planks' and logs' (wood()); the cut-out boughs' are about as large
+PINE_STYLES = ("now", "tiers", "boughs", "cards")
+BOUGH_CLEAR = 66      # the lowest a bough's tip hangs over the ground
+DEAD_PINES = (9, 31)  # (which of them have died, counted from 1)
+
+
+def between(p, q, t):
+    return add(p, mul(sub(q, p), t))
+
+
+def taper(p, q, rp, rq, sides, tex, phase=0.0):
+    """A piece of a trunk or a branch from p to q, thinner at q: its ends level if it stands, upright if it lies (two
+    pieces that share an end's ring meet exactly)."""
+    d = norm(sub(q, p))
+    if abs(d[2]) > 0.75:
+        e1, e2 = (1.0, 0.0, 0.0), (0.0, 1.0, 0.0)
+    else:
+        e1 = norm((-d[1], d[0], 0.0))
+        e2 = (0.0, 0.0, 1.0)
+    pts = []
+    for i in range(sides):
+        a = phase + 2 * math.pi * i / sides
+        for c, r in ((p, rp), (q, rq)):
+            pts.append(add(c, add(mul(e1, r * math.cos(a)), mul(e2, r * math.sin(a)))))
+    return hull(pts, tex)
+
+
+def bough(root, d, ln, half, droop, cards):
+    """A bough: a drooping kite, its ridge up the middle and its sides hanging. `d`: which way it points (level, unit),
+    `ln` its length, `half` its half-width, `droop` how far its tip hangs under its root. `cards`: needles cut out of its
+    faces (a ragged outline), else solid needles."""
+    s = (-d[1], d[0], 0.0)
+
+    def at(k, side, z):
+        return (root[0] + d[0] * ln * k + s[0] * side, root[1] + d[1] * ln * k + s[1] * side, root[2] + z)
+    mid = -droop * 0.30                                        # (the branch arches: it falls faster towards its tip)
+    pts = [at(0, 0, half * 0.30), at(0.48, 0, mid + half * 0.22), at(1, 0, -droop), at(0.45, half, mid - half * 0.50),
+           at(0.45, -half, mid - half * 0.50)]
+    if not cards:
+        return hull(pts + [at(0.05, 0, -half * 0.45)], T("oldneedles", mode="grain", axis=d, scale=PINE_SCALE,
+                                                         uoff=round(root[0]) % 64, voff=round(root[1]) % 64))
+    key, w, h = ("bough", 48, 96) if ln > 45 else ("twig", 16, 32)
+    su, sv = 2.0 * half / w, ln / h
+    # the picture laid from above: its foot at the root, its head at the tip, the stem under the ridge
+    u, v = s, mul(d, -1)
+    spec = (TEXN[key], u, v, w / 2 - dot(root, u) / su, h - dot(root, v) / sv, su, sv)
+    return hull(pts, lambda n, centre: spec)
+
+
+def old_pine(wood_out, leaf_out, x, y, g, h, rnd, style, dead=False):
+    """An old pine: a slightly crooked, tapering trunk with roots, a few bare branches under an uneven crown, whose tiers
+    of drooping boughs leave gaps against the sky. Only the trunk (and the crown's dark heart) is solid: what is thin
+    goes to `leaf_out`, func_illusionary (nothing snags on it). The crown by `style`: "tiers" crossed lopsided
+    pyramids, "boughs" a bough at a time of solid needles, "cards" the same boughs with their needles cut out."""
+    bark = T("oldbark", mode="face", scale=PINE_SCALE, uoff=rnd.randrange(64), voff=rnd.randrange(64))
+    rt = h * rnd.uniform(0.030, 0.038) + 1
+    lean = rnd.uniform(0, 2 * math.pi)
+    bend = [(0, 0)]
+    for k in (0.016, 0.030, 0.022):
+        a = lean + rnd.uniform(-1.3, 1.3)
+        bend.append((bend[-1][0] + h * k * math.cos(a), bend[-1][1] + h * k * math.sin(a)))
+    zs = (-16, h * 0.30, h * 0.62, h * (0.90 if dead else 0.95))
+    rs = (rt * 1.25, rt, rt * 0.66, rt * 0.30)
+    axis = [(x + bx, y + by, g + z) for (bx, by), z in zip(bend, zs)]
+    phase = rnd.uniform(0, 1)
+    for i in range(3):
+        wood_out.append(taper(axis[i], axis[i + 1], rs[i], rs[i + 1], 6, bark, phase))
+
+    def trunk_at(z):
+        for i in range(3):
+            if z <= axis[i + 1][2] or i == 2:
+                return between(axis[i], axis[i + 1], min(1.0, (z - axis[i][2]) / (axis[i + 1][2] - axis[i][2])))
+
+    # roots: low wedges running into the ground
+    n = rnd.randint(3, 4)
+    for i in range(n):
+        a = lean + 2 * math.pi * (i + rnd.uniform(-0.25, 0.25)) / n
+        c, s, ln, w = math.cos(a), math.sin(a), rt * rnd.uniform(2.3, 3.3), rt * 0.5
+        tx, ty = x + c * ln, y + s * ln
+        leaf_out.append(hull([(x + c * rt * 0.5, y + s * rt * 0.5, g + rt * rnd.uniform(1.1, 1.7)),
+                              (x + c * rt * 0.6 - s * w, y + s * rt * 0.6 + c * w, g - 10),
+                              (x + c * rt * 0.6 + s * w, y + s * rt * 0.6 - c * w, g - 10),
+                              (tx, ty, min(height(tx, ty), g + 8) - 4)], bark))
+
+    def bare(z, a, ln, r, rise):
+        p = trunk_at(z)
+        q = (p[0] + ln * math.cos(a), p[1] + ln * math.sin(a), z + rise)
+        leaf_out.append(taper(p, q, r, r * 0.35, 4, bark, 0.4))
+        return p, q
+
+    crown = h * rnd.uniform(0.28, 0.36)
+    low = max(76, crown)                                       # the lowest boughs' roots over the ground
+    if dead:
+        a = lean
+        for k in range(rnd.randint(9, 11)):
+            f = k / 10
+            a += 2.4 + rnd.uniform(-0.5, 0.5)
+            ln = h * (0.30 - 0.17 * f) * rnd.uniform(0.6, 1.15)
+            p, q = bare(g + h * (0.30 + 0.58 * f), a, ln, rt * (0.42 - 0.2 * f), ln * rnd.uniform(-0.25, 0.30))
+            if ln > 34:                                        # a twig forking off
+                m, b = between(p, q, 0.55), a + rnd.choice((-1, 1)) * rnd.uniform(0.6, 0.9)
+                leaf_out.append(taper(m, (m[0] + ln * 0.4 * math.cos(b), m[1] + ln * 0.4 * math.sin(b), m[2] + ln * 0.16),
+                                      rt * 0.16, rt * 0.08, 3, bark, 0.4))
+        split(wood_out)
+        split(leaf_out)
+        return
+    for k in range(rnd.randint(2, 4)):
+        bare(g + low * rnd.uniform(0.62, 0.95), rnd.uniform(0, 2 * math.pi), h * rnd.uniform(0.07, 0.15), rt * 0.25,
+             rnd.uniform(-8, 3))
+
+    # the crown: tiers, closer and shorter going up
+    wide = h * rnd.uniform(0.27, 0.32)
+    z, tiers = low, []
+    while z < h * 0.90:
+        f = (z - low) / (h - low)
+        tiers.append((g + z, wide * (1 - f) ** 0.72 * rnd.uniform(0.82, 1.15) + 7))
+        z += h * (0.122 - 0.05 * f) * rnd.uniform(0.8, 1.25) * (1.25 if style == "tiers" else 1)
+    needles_tex = T("oldneedles", mode="face", scale=PINE_SCALE, uoff=rnd.randrange(64), voff=rnd.randrange(64))
+    top = (axis[3][0], axis[3][1], g + h)
+    if style == "tiers":
+        for i, (tz, r) in enumerate(tiers):
+            c = trunk_at(tz)
+            tip = trunk_at(min(tz + r * 1.25, g + h * 0.97))
+            turn = rnd.uniform(0, math.pi)
+            for k in range(2):                                 # two crossed four-sided ones: an eight-pointed, ragged skirt
+                pts = [(tip[0] + rnd.uniform(-2, 2), tip[1] + rnd.uniform(-2, 2), min(tip[2] + 7 * k, g + h))]
+                for j in range(4):
+                    a = turn + (k * 0.5 + j) * math.pi / 2 + rnd.uniform(-0.2, 0.2)
+                    rr = r * rnd.uniform(0.78, 1.22)
+                    pts.append((c[0] + rr * math.cos(a), c[1] + rr * math.sin(a), tz - rr * rnd.uniform(0.12, 0.34)))
+                pts.append((c[0], c[1], tz + 3 * k))
+                leaf_out.append(hull(pts, needles_tex))
+    else:
+        # the dark heart: what shows between the boughs is needles, not sky all the way through
+        m = trunk_at(g + low + (h - low) * 0.5)
+        b = trunk_at(g + low)
+        rings = [((b[0], b[1], b[2] - 4), rt * 0.8), ((b[0], b[1], b[2] + wide * 0.22), wide * 0.34), (m, wide * 0.17),
+                 (trunk_at(g + h * 0.93), 2.0)]
+        for (p, rp), (q, rq) in zip(rings, rings[1:]):
+            wood_out.append(taper(p, q, rp, rq, 6, needles_tex, phase + 0.5))
+        a = lean
+        for i, (tz, r) in enumerate(tiers):
+            n = 6 if i < 2 else 5 if r > h * 0.12 else 4
+            a += math.pi / n + rnd.uniform(-0.2, 0.2)
+            for j in range(n):
+                if i and rnd.random() < 0.10:
+                    continue                                   # a bough lost to a storm
+                b = a + 2 * math.pi * (j + rnd.uniform(-0.18, 0.18)) / n
+                ln = r * rnd.uniform(0.78, 1.18)
+                p = trunk_at(tz + rnd.uniform(-0.1, 0.1) * r)
+                half = ln * rnd.uniform(0.30, 0.38) * (1.15 if style == "cards" else 0.85)
+                droop = ln * rnd.uniform(0.42, 0.68)
+                d, root = (math.cos(b), math.sin(b), 0.0), (p[0], p[1], p[2] + ln * 0.25)
+                # over the heads of those who walk under it: uphill it hangs less, or it isn't there
+                droop = min(droop, root[2] - BOUGH_CLEAR - height(p[0] + d[0] * ln, p[1] + d[1] * ln))
+                if droop > ln * 0.1:
+                    leaf_out.append(bough(root, d, ln, half, droop, style == "cards"))
+    # the leader: a thin spike on top
+    p = trunk_at(g + h * 0.89)
+    wood_out.append(taper(p, top, h * 0.020 + 1, 0.7, 4, needles_tex, phase))
+    split(wood_out)
+    split(leaf_out)
+
+
 BARRELS = [(-1270, -900, 0), (-1255, -925, 0), (-1290, -915, 1), (-1120, -905, 0), (130, 60, 0), (150, 40, 0),
            (360, 150, 0), (380, 165, 1), (-280, -270, 0)]  # (x, y, lying)
 
@@ -1652,6 +1821,9 @@ def rowboat(out, x, y, z):
 def build_decor(mw):
     rnd = random.Random(808)
     trees = Pieces(mw, "decor: pines")
+    # (brush entities, a tile's each, not func_detail_illusionary: their thousands of slanted planes in the world's BSP
+    # made phantom solids (bsp_holes.py), 20,000 more leaves and twice the vis time)
+    boughs = Pieces(mw, "decor: the pines' boughs", "func_illusionary")
     rocks = Pieces(mw, "decor: boulders")
     props = Pieces(mw, "decor: barrels, boat, islets")
     # pines: groves on the hills and along the island's edge
@@ -1670,7 +1842,12 @@ def build_decor(mw):
         if rnd.random() > 0.25 + 0.75 * near:
             continue
         placed.append((x, y))
-        pine(trees, x, y, height(x, y), rnd.uniform(150, 280), rnd)
+        h = rnd.uniform(150, 280)
+        # (pine()'s draws either way: the next trees and the boulders stay where they were)
+        pine(trees if PINES == "now" else [], x, y, height(x, y), h, rnd)
+        if PINES != "now":
+            old_pine(trees, boughs, x, y, height(x, y), h, random.Random(len(placed) * 7919 + 5), PINES,
+                     dead=len(placed) in DEAD_PINES)
     # boulders along the beach and at the cliffs' feet
     stones = []
     tries = 0
@@ -1720,7 +1897,7 @@ def build_decor(mw):
             s = rnd.uniform(18, 40)
             rock(rocks, ix + dd * math.cos(a), iy + dd * math.sin(a), height(ix + dd * math.cos(a), iy + dd * math.sin(a)) + s * 0.2,
                  s * 1.3, s, s * 0.8, rnd.randrange(1 << 20))
-    for pc in (trees, rocks, props):
+    for pc in (trees, boughs, rocks, props):
         pc.split()
     print("decor: %d pines, %d boulders" % (len(placed), len(stones)))
 
@@ -2120,6 +2297,7 @@ def compile_map(tools, work, preset, check=0, qbsp=DEFAULT_QBSP):
 
 
 def main():
+    global PINES
     ap = argparse.ArgumentParser(
         description="Writes quakevr/maps/vrstart.map; with --compile also its .bsp, .lit and .lux (qbsp 0.18.1, 2.0's vis and light).",
         epilog="qbsp: ericw-tools 0.18.1's (%s; --qbsp), vis and light 2.0's (--tools). Presets (--preset): "
@@ -2132,9 +2310,11 @@ def main():
     ap.add_argument("--check", type=int, default=0, metavar="RAYS", help="after compiling, the hole test with RAYS rays")
     ap.add_argument("--tools", default=DEFAULT_TOOLS, help="ericw-tools 2.0's folder (vis, light)")
     ap.add_argument("--qbsp", default=DEFAULT_QBSP, help="the qbsp.exe (0.18.1's: see DEFAULT_QBSP)")
+    ap.add_argument("--pines", choices=PINE_STYLES, default=PINES, help="the pines' look (old_pine)")
     ap.add_argument("--only-terrain", action="store_true", help="debugging: write <map>_terrain.map, the terrain alone")
     ap.add_argument("--work", default=os.path.join(tempfile.gettempdir(), MAPNAME + "_build"))
     args = ap.parse_args()
+    PINES = args.pines
     write_map()
     if args.compile:
         compile_map(args.tools, args.work, "fast" if args.fast else args.preset, args.check, args.qbsp)

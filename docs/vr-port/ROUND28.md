@@ -15942,6 +15942,7 @@ His notes of the joined hub (15-55-05, 15-56-19): "Maybe if it could be a little
   flatpress_strafe_test 11/0, mp_hubmode 17/0, vr_multiview_check 112/0, water_ui_test.sh 16/0, menu paths 0 missing,
   build_boundary_test, checklist_tests_check 1155/0. The Quest build compiles. `build_boundary_test.py` needs
   `python Misc/quakevr/compile_db.py` first after a merge that adds files (it says which are missing).
+
 ## arenapic: Arena Mode's picture made in advance too (branch agent/arenapic, 2026-12-19)
 
 The hub offers Arena Mode beside the campaigns, and its arch showed the shimmer until the arena had been entered.
@@ -15957,3 +15958,45 @@ The hub offers Arena Mode beside the campaigns, and its arch showed the shimmer 
   hub, its picture shows without the arena ever entered, made anew by name and by `missing`, the choice unchanged.
 - **testbatch** (`run_batch.sh`): under a nested tree's name (`x/scratch/y`) the lock's folder could never be made and
   the batch waited for ever; the name is flattened now, as run.sh's.
+
+## hubtrees: the hub's pines (branch agent/hubtrees, 2026-12-19)
+
+His words: "The trees could be a little bit more detailed without going overboard, at the moment they look a bit too
+simplistic and fake in terms of geometry". **First version: the look needs his OK.** Code: `vrstart_gen.py` (`old_pine`,
+`bough`, `taper`, `PINES`), `make_hubpine_textures.py` (new: bark, needles, two cut-out boughs; `qvr_hubpine.wad`).
+
+- **Three styles** (`--pines`), the same 46 trees in the same places: `tiers` (A, modest: crossed lopsided pyramids),
+  `boughs` (B: a drooping bough at a time, solid needles), `cards` (C, the default: B's boughs with their needles cut
+  out, so the outline is ragged). `now` is the old `pine()`, which the trailer maps keep (their .map is identical).
+- **Every tree:** a slightly crooked, tapering trunk with roots, bare stubs under the crown, uneven tiers with boughs
+  missing here and there. Two are dead (`DEAD_PINES`); one stands before the moon, behind the arch.
+- **Solid** are the trunk and the crown's dark heart only. Boughs, stubs and roots are `func_illusionary`, one per 768-unit
+  tile: a player walks through the boughs and is stopped by the trunk, a shot marks the bark. The boughs aim to
+  end 66 units over the ground (`BOUGH_CLEAR`: uphill one droops less, or is left out): the median is 65, a few come down
+  to 29-54 on steep ground, none is under 72 over a path.
+- **Why not func_detail_illusionary:** thousands of slanted planes in the world's BSP made a bough phantom solid (16 holes
+  in `bsp_holes.py`, 1 with style B) and took vis from 270 s to 490. As brush entities: 0 holes, vis 84 s (other
+  compiles ran beside both, so the times are rough).
+- **A needle's colour** must have little blue: the light is raised to a power, each colour by itself, and under the hub's
+  bluish moon a blue-green texel turns cyan. Hence id's olive.
+- **As coarse as what stands beside them** (his words of other new art: it "clashes with the resolution of the other
+  textures"): `PINE_SCALE` 0.75 units a texel, the hub's planks' and logs'; the cut-out boughs 48 x 96 and 16 x 32 texels,
+  about as large; the colours id's olive, the bark as dark as the logs.
+- **The cut-out boughs** aren't flat cards: each is a tent (two sides over an underside), never seen edge on, and the
+  needles end inside the brush's outline, so its straight edge doesn't show.
+- **Cost** against the old trees (fast preset, the joined hub; holes: now 0, A 0, B 0, C 0):
+
+  | | now | A | B | C |
+  |---|---|---|---|---|
+  | brushes | 8826 | +714 | +1600 | +1600 |
+  | faces | 70631 | +28476 | +52522 | +40842 |
+  | .bsp, MB | 15.3 | +5.3 | +10.1 | +7.8 |
+  | GPU ms, terrace to the hills | 1.33 | +0.12 | +0.20 | +0.20 |
+  | GPU ms, the range | 1.13 | +0.07 | +0.12 | +0.09 |
+  | GPU ms, in the grove | 0.87 | +0.06 | +0.16 | +0.25 |
+
+  GPU: the whole 3D frame on the PC in the mock headset, medians of 3 interleaved runs alone on the machine. Much of
+  the .bsp's growth is the collision hulls qbsp writes for the boughs' brush entities, which nothing uses.
+- **Not checked:** shimmer in a real headset, and the Quest's frame time (cut-out faces cost a tiled GPU more than solid
+  ones). The test maps were built with the fast preset. The compiled map is **not** committed. Before the coordinator's
+  build: `python Misc/quakevr/make_hubpine_textures.py` (its WAD is committed), and `--check 1000000` on the result.

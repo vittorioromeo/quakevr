@@ -6,7 +6,7 @@ player's own Quake maps, by name (Quake/vr/vr_maptex.cpp; MAPPING.md "id's textu
     python Misc/quakevr/maps/bsp_strip_textures.py <map.bsp> [--keep <wad> ...] [--quake <folder>] [--dry]
 
 --keep: the WADs whose textures stay in the file (default: quakevr/wads/quakevr_dev.wad, qvr_destruct.wad and
-qvr_hubground.wad, the ones we draw and may ship). Nothing else of the file changes: its size, its other lumps and their offsets are the same, so
+qvr_hubground.wad and qvr_hubpine.wad, the ones we draw and may ship). Nothing else of the file changes: its size, its other lumps and their offsets are the same, so
 it needs no new .lit or .lux and no new vis; the zeroes pack to nothing in the installer. Run it again on a stripped
 file: nothing to do. --dry: only the report.
 
@@ -24,7 +24,8 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "Misc", "trenchbroom"))
 from make_id_wad import DEFAULT_QUAKE, pak_files  # noqa: E402
 
-OWN = ["quakevr/wads/quakevr_dev.wad", "quakevr/wads/qvr_destruct.wad", "quakevr/wads/qvr_hubground.wad"]
+OWN = ["quakevr/wads/quakevr_dev.wad", "quakevr/wads/qvr_destruct.wad", "quakevr/wads/qvr_hubground.wad",
+       "quakevr/wads/qvr_hubpine.wad"]
 
 
 def wad_names(path):
