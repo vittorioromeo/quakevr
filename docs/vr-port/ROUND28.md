@@ -16051,9 +16051,11 @@ The VR hub has a light rain. Any map can have one: a line in `quakevr/data/weath
   (wood or stone), three near surfaces, single drops: 8 voices and the drops. It looks round ten times a second. WAV
   only (the mixer's loops read nothing smaller), so the two dull roofs are at 22050 Hz: 7.2 MB in all, from 8.9. Loaded
   only on a map with rain. `vr_rain_info` says what is shown and heard.
-- **Cost** (the hub, both eyes at 2048x2048, ThinLTO, alone on the machine, off, rain, wet in turn, medians of four;
-  the same game with the toggle off, not the game from before): GPU at the terrace 2.092 ms off, +0.003 with rain,
-  +0.078 with rain and wet ground; over its floor 2.202, -0.034, +0.076. CPU work within 0.1 ms. The Quest: not measured.
+- **Cost** (the hub on the trial paving, both eyes at 2048x2048, ThinLTO, alone on the machine, the first wet look's
+  game and this one in turn, medians of four; against the same game with the toggle off): GPU, the rain itself 0.01 ms
+  or less; the wet ground +0.132 ms at the terrace, +0.141 over its floor, +0.120 by the left fire, +0.161 on the pier
+  (the first wet look, found too weak: +0.076, +0.078, +0.070, +0.086). CPU about 0.1 ms with both. A map without weather costs the same: e1m1 +0.001 and -0.008 ms at two spots, within the runs' spread.
+  The Quest: not measured.
 - **From inside:** with a roof over your eye the rain outside is drawn plainer (`vr_rain_inside`, 5 times the light, no
   drop fainter than its pixel), so it shows against the dark from the hut's middle.
 - **Tests:** `vr_weather_test` on vrstart (headset 23 checks, flat 31 with the studio). Run it with run.sh `-Sound`:
