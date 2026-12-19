@@ -333,9 +333,13 @@ namespace qvr::flatpress
 bool refuses(int playerNum, int buttonNum)
 {
     // (both from QC's own entities: the world for none)
-    return playerNum > 0 && buttonNum > 0 &&
-           progs::fieldFloatOr(EDICT_NUM(playerNum), progs::fields().vr_flatscreen, 0.f) != 0.f &&
-           vrOnly(EDICT_NUM(buttonNum));
+    if (playerNum <= 0 || buttonNum <= 0 || !vrOnly(EDICT_NUM(buttonNum)))
+    {
+        return false;
+    }
+    // (hands tracked and no flat play: a headset's session, vr_client.cpp)
+    const VrMove* const m = server::clientMove(EDICT_NUM(playerNum));
+    return !m || (m->buttons & protocol::QVR_BUTTON_HANDSTRACKED) == 0 || (m->vrBits0 & protocol::moveFlatplayBit) != 0;
 }
 
 bool claims(int playerNum, int buttonNum)

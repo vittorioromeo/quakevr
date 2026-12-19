@@ -56,8 +56,8 @@ void apply(hands::State& s, const glm::vec3& aim);
 [[nodiscard]] bool claims(int playerNum, int buttonNum);
 
 // Whether button edict `buttonNum` is a headset's (its label starts "{vronly}": the hub's VR Calibration) and player edict
-// `playerNum` plays on a flat screen: never pressed by him, however he does it (QC button_touch, VR_Button_PressBy,
-// button_fire), nor reached for. Read each time: right at once when his mode changes. On the server's VM.
+// `playerNum` has no headset (his last move: flat-screen play, or his session over): never pressed by him, however he
+// does it (QC button_touch, VR_Button_PressBy, button_fire), nor reached for. Read each time: right at once when his mode changes. On the server's VM.
 [[nodiscard]] bool refuses(int playerNum, int buttonNum);
 
 // (flatpressmp) The server's tick (VR_ServerFrameEnd, vr_server.cpp): every flatscreen player's button reach found on

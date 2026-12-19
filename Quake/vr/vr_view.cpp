@@ -7697,7 +7697,7 @@ extern "C" void VR_SetupViewEntities()
     ambwebs::requestBlades();
     grass::grasshands::frame(ctx, s, entities().weapon);
     grass::cut::frame(ctx, sharedOnce);
-    hubmark::frame(ctx, sharedOnce); // the flame or the ray on the hub's chosen pillar (vr_hubmark.cpp)
+    hubmark::frame(ctx); // the ray of light on the hub's chosen pillar (vr_hubmark.cpp)
     if (!sharedOnce)
     {
         return;

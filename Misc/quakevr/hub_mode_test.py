@@ -4,10 +4,11 @@
 Driven through -cmdinbox (as hub_start_test.py), both runs at once, in two of the kit's lanes. The buttons' places are
 read from the map in the tree (quakevr/maps/vrstart.bsp).
 
-  vr: the chosen campaign's pillar burns as the map starts; a hand on ARENA MODE only selects it (the map stays, no
-      menu), the flame goes over to its pillar and burns on one alone, the Next Run panel has the arena's rows; a
+  vr: the chosen campaign's pillar is lit as the map starts; a hand on ARENA MODE only selects it (the map stays, no
+      menu), the ray goes over to its pillar, on one alone, the Next Run panel has the arena's rows; a
       campaign's button brings the campaign's rows back; Arena Mode again, then into the teleporter: the arena, with the
-      panel's Glass Cannon; the hub again: Arena Mode still the choice; a hand on VR CALIBRATION: its map.
+      panel's Glass Cannon; the hub again: Arena Mode still the choice; the headset's session over while in the hub (vr_enabled 0): VR CALIBRATION
+      greyed and dead, then VR again: as ever, and a hand on it: its map.
   flat (a button is pressed by walking up to it, the hand reaching): VR CALIBRATION is not reached for, and walking
       against it does nothing; the same walk at ARENA MODE selects it, at PLAY TUTORIAL starts its map.
 Ends "hub_mode_test: N passed, M failed".
@@ -104,7 +105,7 @@ def stand(box, back):
     return (lo[0] + hi[0]) / 2, lo[1] - back, (lo[2] + hi[2]) / 2
 
 
-def burning(text):
+def lit(text):
     """The pillars with a mark on them: {choice: level}."""
     return {int(c): float(v) for c, v in re.findall(r"hub mark: \w+ on pillar (\d+) at [-\d ]+, level ([\d.]+)", text)}
 
@@ -128,8 +129,8 @@ def play_vr(agent, tree, places, check):
 
     arena = next(t for t in places if t.startswith("vr_activestartpaknameidx 100;"))
     quake = next(t for t in places if t.startswith("vr_activestartpaknameidx 0;"))
-    seen = burning(g.do("god;notarget;vr_activestartpaknameidx 0;wait60;vr_hub_mark"))
-    check(seen == {0: 1.0}, "VR: the chosen campaign's pillar burns, alone (%s)" % seen)
+    seen = lit(g.do("god;notarget;vr_activestartpaknameidx 0;wait60;vr_hub_mark"))
+    check(seen == {0: 1.0}, "VR: the chosen campaign's pillar is lit, alone (%s)" % seen)
     text = g.do("vr_runsetup rows")
     campaign = rows(text)
     check("Ironman" in text and "Arena Mode" not in campaign, "VR: the panel has a campaign's rows (%d)" % len(campaign))
@@ -137,7 +138,7 @@ def play_vr(agent, tree, places, check):
     text = press(arena)
     check("Arena Mode selected" in text, "VR: a hand on ARENA MODE selects it")
     text = g.do("wait40;vr_hub_mark;vr_runsetup rows;status")
-    check(burning(text) == {100: 1.0}, "VR: its pillar burns, alone (%s)" % burning(text))
+    check(lit(text) == {100: 1.0}, "VR: its pillar is lit, alone (%s)" % lit(text))
     check(re.search(r"map:\s+vrstart", text) is not None, "VR: still in the hub, no menu's arena")
     got = rows(text)
     check(got[:1] == ["Arena Mode"] and any("Glass Cannon" in r for r in got) and not any("Ironman" in r for r in got),
@@ -145,11 +146,11 @@ def play_vr(agent, tree, places, check):
 
     text = press(quake)
     text += g.do("wait40;vr_hub_mark;vr_runsetup rows")
-    check(burning(text) == {0: 1.0} and rows(text) == campaign, "VR: a campaign's button: its pillar and rows again (%s)" % burning(text))
+    check(lit(text) == {0: 1.0} and rows(text) == campaign, "VR: a campaign's button: its pillar and rows again (%s)" % lit(text))
 
-    # A map loaded with the choice made: burning at once, nothing to grow.
+    # A map loaded with the choice made: lit at once, nothing to grow.
     text = g.do("vr_activestartpaknameidx 100;vr_runpick_glasscannon 1;map vrstart;wait10;vr_hub_mark")
-    check(burning(text) == {100: 1.0}, "VR: the map loaded anew: Arena Mode's pillar burns from the start (%s)" % burning(text))
+    check(lit(text) == {100: 1.0}, "VR: the map loaded anew: Arena Mode's pillar is lit from the start (%s)" % lit(text))
 
     text = g.do("setpos -1150 46 154 0 90 0;noclip", r"(?s)Run Setup: the portal starts Arena Mode.*Using protocol")
     check(bool(text), "VR: into the teleporter: Arena Mode starts, no screen in between")
@@ -158,8 +159,23 @@ def play_vr(agent, tree, places, check):
     check(re.search(r'"vr_run_glasscannon" is "1"', text) is not None, "VR: ... with the panel's Glass Cannon")
     check(re.search(r'"vr_activestartpaknameidx" is "100"', text) is not None, "VR: ... the hub's choice kept")
     text = g.do("vr_runpick_glasscannon 0;map vrstart;wait10;vr_hub_mark;vr_activestartpaknameidx 0")
-    check(burning(text) == {100: 1.0}, "VR: back in the hub: Arena Mode still chosen")
+    check(lit(text) == {100: 1.0}, "VR: back in the hub: Arena Mode still chosen")
 
+    # The headset's session over with the player standing there ("playing flat"), then back: no map loaded between.
+    x, y, z = stand(places["map vrcalibration"], 40)
+    against = "setpos %g %g %g 0 90 0;noclip;wait20;+forward;wait60;-forward" % (x, y, z - 12)
+    text = g.do("map vrstart;wait10;god;notarget;vr_flatpress_report")
+    check("greyed label" not in text, "VR: no label is greyed")
+    start = len(g.log())
+    text = g.do("vr_enabled 0;wait20;vr_flatpress_report;" + against + ";wait30;viewpos")
+    at = re.search(r"Player pos: \((-?\d+) (-?\d+)", text)
+    check("greyed label: VR CALIBRATION" in text, "the headset gone: its label greyed")
+    check(at is not None and 4 < y + 40 - int(at.group(2)) < 24, "... he walked against it (%s)" % (at.group(0) if at else "no position"))
+    text = g.do("wait30;status")
+    check(re.search(r"map:\s+vrstart", text) is not None, "... it does nothing")
+    text = g.do("setpos -1200 -1310 50 0 90 0;noclip;wait20;vr_enabled 1;wait60;vr_flatpress_report;viewpos")
+    check("greyed label" not in text, "the headset back: its label as ever")
+    check("Using protocol" not in g.log()[start:], "... all in the one hub, no map loaded between")
     text = press("map vrcalibration", r"Using protocol")
     text = g.do("wait10;status") if text else ""
     check(re.search(r"map:\s+vrcalibration", text) is not None, "VR: a hand on VR CALIBRATION: its room")
@@ -181,6 +197,7 @@ def play_flat(agent, tree, places, check):
 
     arena = next(t for t in places if t.startswith("vr_activestartpaknameidx 100;"))
     text = g.do("god;notarget;vr_activestartpaknameidx 0;" + aim("map vrcalibration"))
+    check("greyed label: VR CALIBRATION" in text, "flat: VR CALIBRATION's label is greyed")
     check(reached(text) == 0, "flat: the hand has nothing to reach for at VR CALIBRATION (%d)" % reached(text))
     walk = "+forward;wait60;-forward"
     text = g.do(walk + ";wait60;viewpos;status")
@@ -196,7 +213,7 @@ def play_flat(agent, tree, places, check):
     # (its command runs once the console holds nothing else: waited for on its own)
     text = g.do(walk, r"Arena Mode selected")
     text += g.do("wait60;vr_hub_mark")
-    check("Arena Mode selected" in text and burning(text) == {100: 1.0}, "flat: the same walk there selects it, its pillar burns (%s)" % burning(text))
+    check("Arena Mode selected" in text and lit(text) == {100: 1.0}, "flat: the same walk there selects it, its pillar is lit (%s)" % lit(text))
     tutorial = next(t for t in places if "map vrtutorial" in t)
     g.do(aim(tutorial))
     text = g.do(walk, r"Using protocol")

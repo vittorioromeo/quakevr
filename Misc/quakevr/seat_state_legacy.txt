@@ -2617,7 +2617,7 @@ Quake/vr/vr_hotsources.cpp|@cl_entities 3
 Quake/vr/vr_hotsources.cpp|@cl_numvisedicts 1
 Quake/vr/vr_hotsources.cpp|@cl_visedicts 1
 Quake/vr/vr_hotsources.cpp|@loop:for(inti=0;i<cl_numvisedicts;++i) 1
-Quake/vr/vr_hubmark.cpp|@currentCtx 4
+Quake/vr/vr_hubmark.cpp|@currentCtx 3
 Quake/vr/vr_hull.cpp|@SV_Move 5
 Quake/vr/vr_hull.cpp|@qcvm 6
 Quake/vr/vr_hull.cpp|@sv 105

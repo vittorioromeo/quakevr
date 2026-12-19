@@ -221,7 +221,7 @@ void drawOptionScreens()
     {
         auto& state                                  = *static_cast<Draw*>(context);
         const auto& [target, lo, hi, dir, clearance] = button;
-        // (The hub's chosen campaign: a flame or a ray of light on its pillar, vr_hubmark.cpp.)
+        // (The hub's chosen campaign: a ray of light on its pillar, vr_hubmark.cpp.)
         // The hub's Continue button ("vr_continue"; QC keeps it only when there is a save to continue): its save, the
         // map, the campaign and when, on a screen above its label (vr_continue.cpp).
         if (!q_strncasecmp(target, "vr_continue", 11) && VR_ContinueAvailable())

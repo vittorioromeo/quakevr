@@ -234,7 +234,7 @@ za::String expand(const char* text)
     if (!ZA_STRNCMP(text, vrOnlyToken, ZA_STRLEN(vrOnlyToken)))
     {
         text += ZA_STRLEN(vrOnlyToken);
-        if (flatplay::active())
+        if (!vrActive())
         {
             out += offToken;
         }

@@ -1588,13 +1588,6 @@ za::Vector<Item> pageDebugTests()
             .help("vr_pickup_test 25 (in the tutorial): a single-player game; lesson 13's SPIKE and GRENADE buttons' "
                   "shots fired at you (the spike batted back by a swing, the grenade caught), then you are dropped into "
                   "its pit: dead within 1 s. Misc/quakevr/tutorial_start_test.sh runs it after a multiplayer test scene."),
-        header("The Hub's Chosen Pillar (vrstart)"),
-        command("As the Map Says", "vr_hub_mark map")
-            .help("vr_hub_mark map: the chosen campaign's pillar shows what the map asks for (vrstart_gen.py, CHOICE_MARK)."),
-        command("A Flame", "vr_hub_mark flame")
-            .help("vr_hub_mark flame: a fire of the hub's own on the chosen pillar, until a map is loaded or As the Map Says."),
-        command("A Ray of Light", "vr_hub_mark ray")
-            .help("vr_hub_mark ray: a ray of light on the chosen pillar, until a map is loaded or As the Map Says."),
         header("Trailer Scene (vrtrailer)"),
         command("The Trailer Scene", "map vrtrailer")
             .help("map vrtrailer: a bridge across a lake at night, the Super Axe on a pedestal half way (Dawn of the "

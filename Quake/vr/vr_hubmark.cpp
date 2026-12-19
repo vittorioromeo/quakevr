@@ -4,9 +4,6 @@
 
 #include "vr_api_content.h"
 #include "vr_emissive.hpp"
-#include "vr_engine_render.hpp"
-#include "vr_fireparticles.hpp"
-#include "vr_geom.hpp"
 #include "vr_gfx.hpp"
 #include "vr_lootbeams.hpp"
 #include "vr_mem.hpp"
@@ -32,31 +29,15 @@
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
-#include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
-#include "Zancle/Math/Sin.hpp"
 
 namespace qvr::hubmark
 {
 namespace
 {
 
-enum class Look : int
-{
-    Flame,
-    Ray,
-};
-
 constexpr float riseSeconds = 0.4f;  // the chosen pillar's, to its full size
 constexpr float fallSeconds = 0.25f; // the last one's, dying down (gone before the new one is full: one at a time)
-
-constexpr const char* flameModel = "progs/flame2.mdl"; // (the braziers': the server has it loaded for them)
-constexpr int         flameFrame = 1;                  // its large flame
-constexpr float       flameScale = 0.8f;
-constexpr float       flameFoot  = -8.f;             // the large flame's foot under its origin (model units)
-constexpr float       flameTop   = 20.f;             // where its tongues leave it, over its foot
-constexpr glm::vec3   flameColor{1.f, 0.55f, 0.25f}; // the braziers' light's
-constexpr float       flameReach = 150.f;
 
 constexpr glm::vec3 rayColor{1.f, 0.8f, 0.45f};
 constexpr float     rayLength = 230.f;
@@ -64,15 +45,13 @@ constexpr float     rayHalf   = 5.f;
 constexpr float     rayLight  = 0.75f;
 constexpr float     rayReach  = 130.f;
 
-constexpr int lightKey = -0x5E00;  // - the mark's index
-constexpr int torchClock = 0x8000; // + the mark's index: its tongues' clock (fireparticles::emitTorch), past every edict
+constexpr int lightKey = -0x5E00; // - the mark's index
 
 struct Mark
 {
     glm::vec3 foot{0.f}; // the pillar's top
     int       choice{-1};
-    Look      look{Look::Flame};
-    float     level{0.f}; // 0 out .. 1 burning, as time passes (grown: eased)
+    float     level{0.f}; // 0 out .. 1 lit, as time passes (grown: eased)
 };
 
 // Cleared as the client is (a map or a saved game loaded).
@@ -82,10 +61,6 @@ struct State
     bool             settled{false}; // its first choice seen: shown at once, no growing in
     double           time{0.0};      // the client's time at the last frame
     za::Vector<Mark> marks;
-    const entity_t*  flames[2]{}; // this frame's flame models (the chosen one's, the last one's) and their own scales
-    float            scales[2]{};
-    int              flameCount{0};
-    int              forced{-1}; // vr_hub_mark flame | ray: every mark that Look (-1: the map's)
 };
 seat::PerSeat<State, seat::Lifetime::Client, seat::Replication::Local> perView{"hub marks"};
 
@@ -98,11 +73,6 @@ struct Scratch
     }
 };
 mem::Scratch<Scratch> hubmarkScratch{"hub marks"};
-
-[[nodiscard]] Look lookOf(const State& st, const Mark& m)
-{
-    return st.forced >= 0 ? static_cast<Look>(st.forced) : m.look;
-}
 
 // A mark's size at its level: quick at first, then easing into its full size.
 [[nodiscard]] float grown(const Mark& m)
@@ -143,8 +113,7 @@ void readMarks(State& st, const qmodel_t* world)
             }
             if (!ZA_STRCMP(key, "_vr_mark"))
             {
-                ours   = true;
-                m.look = !ZA_STRCMP(com_token, "ray") ? Look::Ray : Look::Flame;
+                ours = !ZA_STRCMP(com_token, "ray");
             }
             else if (!ZA_STRCMP(key, "_vr_choice"))
             {
@@ -166,61 +135,16 @@ void readMarks(State& st, const qmodel_t* world)
     }
 }
 
-// A fire's flicker, about 1 (the braziers' lights are baked: theirs is the model's own).
-[[nodiscard]] float flicker(double time, int index)
-{
-    const float t = static_cast<float>(time) + static_cast<float>(index) * 1.7f;
-    return 1.f + 0.07f * za::sin(t * 11.3f) + 0.05f * za::sin(t * 17.9f + 1.3f);
-}
-
-void burn(State& st, int index, const Mark& m, bool shared)
-{
-    const float size = flameScale * grown(m);
-    if (size < 0.03f || st.flameCount >= 2)
-    {
-        return;
-    }
-    qmodel_t* const model = Mod_ForName(flameModel, false);
-    entity_t* const ent   = model ? CL_NewTempEntity() : nullptr;
-    if (ent)
-    {
-        geom::store(m.foot - glm::vec3{0.f, 0.f, flameFoot * size}, ent->origin);
-        ent->model = model;
-        ent->frame = flameFrame;
-        // (Ironwail's scale, sixteenths, covers it for the culling box; its own in stretch: it grows smoothly)
-        const int code             = za::clamp(static_cast<int>(za::ceil(size * ENTSCALE_DEFAULT)), 1, 255);
-        ent->scale                 = static_cast<byte>(code);
-        st.flames[st.flameCount]   = ent;
-        st.scales[st.flameCount++] = size * ENTSCALE_DEFAULT / static_cast<float>(code);
-    }
-    const glm::vec3 top = m.foot + glm::vec3{0.f, 0.f, flameTop * size};
-    if (shared && m.level > 0.3f)
-    {
-        fireparticles::emitTorch(torchClock + index, top, size);
-    }
-    emissive::powerupGlowLight(lightKey - index, top, grown(m) * flicker(st.time, index), flameReach, flameColor);
-}
-
-// vr_hub_mark [flame | ray | map]
+// vr_hub_mark: which pillars are lit, and how far (hub_mode_test.py, mp_hubmode).
 void command_f()
 {
-    State&      st  = perView.get(seat::currentCtx({}));
-    const char* arg = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
-    if (!ZA_STRCMP(arg, "flame") || !ZA_STRCMP(arg, "ray"))
-    {
-        st.forced = static_cast<int>(!ZA_STRCMP(arg, "ray") ? Look::Ray : Look::Flame);
-    }
-    else if (!ZA_STRCMP(arg, "map"))
-    {
-        st.forced = -1;
-    }
+    const State& st = perView.get(seat::currentCtx({}));
     Con_Printf("hub mark: %d pillars, chosen %d\n", static_cast<int>(st.marks.size()), chosen());
     for (const Mark& m : st.marks)
     {
         if (m.level > 0.f)
         {
-            Con_Printf("hub mark: %s on pillar %d at %.0f %.0f %.0f, level %.2f\n",
-                       lookOf(st, m) == Look::Ray ? "ray" : "flame",
+            Con_Printf("hub mark: ray on pillar %d at %.0f %.0f %.0f, level %.2f\n",
                        m.choice,
                        m.foot.x,
                        m.foot.y,
@@ -246,10 +170,9 @@ void init()
     Cmd_AddCommand("vr_hub_mark", command_f);
 }
 
-void frame(const SeatCtx& ctx, bool shared)
+void frame(const SeatCtx& ctx)
 {
-    State& st     = perView.get(ctx);
-    st.flameCount = 0;
+    State& st = perView.get(ctx);
     if (!ctx.signedOn())
     {
         return;
@@ -284,14 +207,7 @@ void frame(const SeatCtx& ctx, bool shared)
         {
             continue;
         }
-        if (lookOf(st, m) == Look::Flame)
-        {
-            burn(st, i, m, shared);
-        }
-        else
-        {
-            emissive::powerupGlowLight(lightKey - i, m.foot + glm::vec3{0.f, 0.f, 12.f}, grown(m), rayReach, rayColor);
-        }
+        emissive::powerupGlowLight(lightKey - i, m.foot + glm::vec3{0.f, 0.f, 12.f}, grown(m), rayReach, rayColor);
     }
     st.settled = true;
 }
@@ -309,7 +225,7 @@ void drawTranslucent()
     gfx::sceneCamera(eye, right, up);
     for (const Mark& m : st.marks)
     {
-        if (m.level > 0.f && lookOf(st, m) == Look::Ray)
+        if (m.level > 0.f)
         {
             lootbeams::appendPillar(out,
                                     {.base   = m.foot,
@@ -330,20 +246,6 @@ void drawTranslucent()
                   gfx::sceneViewProjection(),
                   gfx::State{.shade = gfx::Shade::SoftEdge, .blend = gfx::Blend::Additive, .depthTest = true, .depthWrite = false});
     }
-}
-
-bool stretch(const entity_s* e, glm::vec3& k)
-{
-    const State& st = perView.get(seat::currentCtx({}));
-    for (int i = 0; i < st.flameCount; i++)
-    {
-        if (st.flames[i] == e)
-        {
-            k = glm::vec3{st.scales[i]};
-            return true;
-        }
-    }
-    return false;
 }
 
 } // namespace qvr::hubmark

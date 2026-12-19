@@ -49,6 +49,7 @@
 #include "vr_testkit.hpp"
 #include "vr_twohand.hpp"
 #include "vr_weapon_ids.h"
+#include "vr_worldtext.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -424,6 +425,18 @@ void pose(Reach& rs, hands::State& s, const glm::vec3& aim, float k)
 void report_f()
 {
     auto& rs = reach();
+    for (const worldtext::WorldText& wt : worldtext::clientTexts())
+    {
+        if (wt.greyed)
+        {
+            za::String line = wt.text;
+            for (char& c : line)
+            {
+                c = c == '\n' ? ' ' : c;
+            }
+            Con_Printf("flatpress: greyed label: %s\n", line.cStr());
+        }
+    }
     Con_Printf("flatpress: %s, hand %d (%s), share %.2f, button %d, %.0f units, %.0f deg off, the hand %.1f off its face\n",
                vr_flat_press.value != 0.f ? "on" : "off",
                rs.hand,

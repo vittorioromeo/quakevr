@@ -1619,10 +1619,9 @@ CAMPAIGNS = [("QUAKE","vr_activestartpaknameidx 0; echo Quake selected: step int
 # one is not installed), and so is Arena Mode (hubmode: 100, vr_api_content.h VR_HUB_ARENA): the Next Run panel then
 # shows the arena's choices and the teleporter starts it.
 
-# What burns on the chosen campaign's lectern (hubmode, his words 2026-12-19: "either a ray of light or flame smoothly but
-# quickly appearing on top of it, instead of a boring "selected" label"): "flame" or "ray" (Quake/vr/vr_hubmark.cpp, which
-# reads the marks below from the map: `_vr_mark` the look, `_vr_choice` the campaign, `origin` the lectern's top).
-CHOICE_MARK = "flame"
+# The chosen campaign's lectern (hubmode, his pick 2026-12-19): a ray of light on its top, drawn by Quake/vr/vr_hubmark.cpp,
+# which reads the marks below from the map (`_vr_mark`, `_vr_choice` the campaign, `origin` the lectern's top).
+CHOICE_MARK = "ray"
 
 # the pavilion's settings: menu panels (func_vr_worldui: the engine's vr_worldui.cpp draws a VR Settings page on each,
 # pointed at with a hand's laser or, on a desktop screen, the view's middle; the trigger or attack clicks), in place of
