@@ -539,6 +539,9 @@ def terrain_texture(c, n, x, y):
     if d >= 0:
         if d < 170 and cz < 30:
             return T("sand")
+        # (one ground under the whole Continue lectern: the two met in a straight line at its foot, in plain view)
+        if math.hypot(x - CONTINUE_STAND[0], y - CONTINUE_STAND[1]) < 90:
+            return T("grass2", scale=1.5)
         return T("grass", scale=1.5) if PN3.fbm(x / 420, y / 420, 2) > -0.1 else T("grass2", scale=1.5)
     # not the island: the cliffs' gentle parts, islets' tops, ledges
     if cz < 30:

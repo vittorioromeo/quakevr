@@ -16000,3 +16000,26 @@ simplistic and fake in terms of geometry". **First version: the look needs his O
 - **Not checked:** shimmer in a real headset, and the Quest's frame time (cut-out faces cost a tiled GPU more than solid
   ones). The test maps were built with the fast preset. The compiled map is **not** committed. Before the coordinator's
   build: `python Misc/quakevr/make_hubpine_textures.py` (its WAD is committed), and `--check 1000000` on the result.
+
+## hubpines: the pines on the hub (branch agent/hubpines, 2026-12-19)
+
+- **What is in it:** hubtrees' pines, style C (he approved them), on the shipped hub. The map is compiled with the fast preset,
+  1,000,000 rays, 0 holes, and is committed. The rain changes nothing the map is made of, so its trial uses this map.
+- **The Continue lectern's foot:** two ground textures met in a straight line under its front. The ground within 90 units of it is
+  now one texture (`terrain_texture`), and the line lies to its left, in the tall grass.
+- **Size:** the .bsp 15.3 -> 23.1 MB, the .lit and .lux 4.9 -> 5.4 MB each, the .map 6.6 -> 7.9 MB. **Load** (the first map after a
+  start, PC, ThinLTO, medians of 3): 2231 -> 2511 ms.
+- **GPU time** (PC, the mock headset's 3D frame, both eyes, one exe and the two maps in turn, 3 runs each, alone on the machine,
+  medians, ms):
+
+  | from | before | with the pines | |
+  |---|---|---|---|
+  | the pier | 1.196 | 1.350 | +0.154 |
+  | the terrace to the hills | 1.302 | 1.502 | +0.201 |
+  | the terrace to the gate | 1.046 | 1.186 | +0.140 |
+  | the range | 1.140 | 1.211 | +0.072 |
+  | among the trees | 0.856 | 1.117 | +0.261 |
+
+- **Tests:** hub_start_test 7/0, hub_mode_test 46/0, hub_picture_test 33/0, flatpress_strafe_test 11/0, mp_hubmode 17/0,
+  water_ui_test.sh 16/0, selfview_test.sh 11/0, vr_multiview_check on the hub 112/0; walking at four pines, through the
+  boughs and stopped by the trunk 5/0. The Quest build compiles. Not measured on the Quest.
