@@ -15523,5 +15523,8 @@ moods are in the generator to choose from.** Code: `vrstart_gen.py` (`MOODS`, `M
 - **Cost:** 5 more lights (84 to 89, baked: nothing in play), 125 more world faces of 68,689, 110 k more texels in the
   map, and the ground's normal and shine maps (under 1.5 MB of video memory with mipmaps). In the shaders: one more
   texture read on the terrace's and paths' pixels, none elsewhere. GPU time not measured.
+- **Not there yet** (seen in the final-preset pictures): the stone itself is darker, but within a few steps of a brazier
+  the floor is still bright, brighter than in the picture he likes; the violet before the arch is faint from across the
+  terrace; on the lake the moon's path is broken specks near the shore more than a path.
 - The terrace's lanterns and paving are the generator's; the compiled map is **not** committed (the coordinator builds
   it from every hub worker's parts). Before that build: `python Misc/quakevr/make_hubground_textures.py`.
