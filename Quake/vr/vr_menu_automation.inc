@@ -588,6 +588,13 @@ za::Vector<Item> pageDebugAutomation()
                   "eye and the camera it was drawn from, its brightness over the whole view and over the gate's box - "
                   "to portalshots/<map>_<n>.png and its float scene to .pfm, to compare with the eye's own float scene "
                   "(vr_eyeshot 2: eyeshots/<map>_<n>_L.pfm) - in the same frame, the gate's face over the same pixels."),
+        command("The Hub Gate's Picture", "vr_gate_picture")
+            .help("vr_gate_picture: the hub teleporter's picture of the place it leads to - the gate found, the campaign "
+                  "chosen, whether its picture is shown (none: that map not entered yet since it was installed or "
+                  "relit, the shimmer shows) - and what taking the last one cost. \"off\" and \"on\" hide and show it."),
+        command("Take The Hub Gate's Picture Again", "vr_gate_picture take")
+            .help("On a campaign's first map, standing where you arrive: its picture for the hub's teleporter taken "
+                  "anew (it is taken by itself the first time you enter the map)."),
         command("Against A Gate's Frame", "map start; wait120; setpos 200 1372 24 0 90 0; wait30; vr_portals_info")
             .help("You against the wall beside the first gate's opening (12 units short of its plane): nothing "
                   "teleports you and there is no jump - vr_portals_info says his box reaches 12, that is, stopped."),

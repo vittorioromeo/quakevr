@@ -31,6 +31,8 @@ void onGameDirChanged();
 // model reads the eight round it instead of its own rays, and takes its brightness from them too, not from the floor
 // under it). vr_ambient.cpp, "The light grid".
 void prepareGrid();
+// A hash of `world`'s light styles and lightmaps (the grid's key starts with it; vr_gatepicture.cpp).
+[[nodiscard]] unsigned long long lightKey(const qmodel_s* world);
 // The map's lit liquids (lava 0, slime 1, teleporters 2) light the models as they look (vr_textweaks.hpp, after a look
 // is baked): a tint on the grid's readings, exactly 1 without a look. For the tests: the kinds that light a probe (a
 // bit each) and the key the grid is kept on disk under.

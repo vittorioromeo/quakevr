@@ -62,6 +62,7 @@
 #include "vr_portals.hpp"
 #include "vr_profile.hpp"
 #include "vr_stereo.hpp"
+#include "vr_device.hpp"
 #include "vr_spacewarp.hpp"
 #include "vr_stereo_single.hpp"
 #include "vr_text3d.hpp"
@@ -133,9 +134,20 @@ struct PortalTargets
     za::Array<int, 4>    layers{};
 };
 PortalTargets eyePortals, spectatorPortals; // separate sizes avoid reallocating every camera each frame
-bool          creatingSceneTargets = false; // VR_SceneColorFormat, VR_SceneSamples
-unsigned      creatingFormat       = 0;
-unsigned      creatingDepth        = 0;
+// Stills (beginStills): their targets, and the frame's own state put back by endStills.
+constexpr float stillNear = 4.f;
+struct Stills
+{
+    SceneTargets  targets;
+    glframebufs_t framebufs{};
+    refdef_t      view{};
+    int           width = 0, height = 0, glx = 0, gly = 0, glwidth = 0, glheight = 0, directForm = 0;
+    bool          drawing = false;
+};
+mem::Device<Stills> stills;
+bool                creatingSceneTargets = false; // VR_SceneColorFormat, VR_SceneSamples
+unsigned            creatingFormat       = 0;
+unsigned            creatingDepth        = 0;
 bool flatFloatDepth = false; // the window's targets were made with the eyes' float depth for flatscreen play (VR_SceneDepthFormat)
 float  creatingFsaa          = 0.f;
 bool   creatingFoveated      = false; // VR_SceneAttachmentFoveation: the eyes' scene colour foveated
@@ -1618,6 +1630,55 @@ void renderSpectator(GLuint windowTarget, int windowWidth, int windowHeight)
 
 } // namespace
 
+void beginStills(refdef_t& view, int size)
+{
+    stills.framebufs  = framebufs;
+    stills.view       = view;
+    stills.width      = vid.width;
+    stills.height     = vid.height;
+    stills.glx        = glx;
+    stills.gly        = gly;
+    stills.glwidth    = glwidth;
+    stills.glheight   = glheight;
+    stills.directForm = directForm;
+    ensureSceneTargets(stills.targets, size, size, 0.f);
+    stills.drawing = renderingEye = spectatorView = true; // (as the spectator camera: no lenses, no foveation)
+    currentEye                                    = 0;
+    firstEye                                      = false;
+    directForm                                    = 0;
+    useView(stills.targets, size, size);
+}
+
+StillView renderStill(refdef_t& view, const glm::vec3& origin, const glm::vec3& angles)
+{
+    geom::store(origin, view.vieworg);
+    geom::store(angles, view.viewangles);
+    view.fov_x = view.fov_y = 90.f;
+    view.scale              = 1;
+    R_RenderView();
+    return {framebufs.composite.color_tex, framebufs.composite.depth_stencil_tex, stillNear, gl_farclip.value};
+}
+
+void endStills(refdef_t& view)
+{
+    stills.drawing = renderingEye = spectatorView = false;
+    directForm                                    = stills.directForm;
+    framebufs                                     = stills.framebufs;
+    view                                          = stills.view;
+    vid.width                                     = stills.width;
+    vid.height                                    = stills.height;
+    glx                                           = stills.glx;
+    gly                                           = stills.gly;
+    glwidth                                       = stills.glwidth;
+    glheight                                      = stills.glheight;
+    deleteSceneTargets(stills.targets);
+}
+
+bool isStill()
+{
+    return stills.drawing;
+}
+
 bool isSpectator()
 {
     return spectatorView;
@@ -2724,7 +2785,12 @@ extern "C" void VR_OverrideProjection(float matrix[16])
     }
 
     float l, r, u, d;
-    if (stereo::spectatorView)
+    if (stereo::stills.drawing)
+    {
+        l = d = -1.f;
+        r = u = 1.f;
+    }
+    else if (stereo::spectatorView)
     {
         const window::Camera& c = window::spectatorCamera();
         l                       = -c.tanX;
@@ -2750,6 +2816,11 @@ extern "C" void VR_OverrideProjection(float matrix[16])
     // desktop's near plane (up to 4 units, 12 cm) cut them open, and 1 unit (3 cm) still cut a shouldered gun's
     // stock and receiver. Reversed Z in a float depth buffer keeps the precision far away at any near plane; a
     // 24-bit one loses it below 1 unit (held items are never cut anyway: vr_nearclip_held).
+    if (stereo::stills.drawing)
+    {
+        setProjectionNear(matrix, stereo::stillNear);
+        return;
+    }
     const unsigned depth = (stereo::spectatorView ? stereo::spectatorTargets : stereo::eyeTargets).depth;
     setProjectionNear(matrix, CLAMP(depth == GL_DEPTH32F_STENCIL8 ? 0.02f : 1.f, vr_nearclip.value, 4.f));
 }

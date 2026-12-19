@@ -481,8 +481,11 @@ extern "C"
     void VR_PortalClip(float proj[16], const float view[16]); // ... its oblique near plane (R_SetFrustum)
     void VR_DrawPortalMask(void); // ... its depth outside the gate on screen (R_RenderScene)
     void VR_PortalFrameData(float plane[8][4], float mins[8][4], float maxs[8][4]); // ... the side shown in this view (VR_WaterView)
-    float    VR_TeleportOpacity(void); // starry surface opacity in the current view
-    unsigned VR_PortalTexture(void);   // ... the view through it for this eye's teleport faces (0: none)
+    float    VR_TeleportOpacity(void);    // starry surface opacity in the current view
+    unsigned VR_PortalTexture(void);      // ... the view through it for this eye's teleport faces (0: none)
+    unsigned VR_GatePictureTexture(void); // the hub gate's picture of where it leads (0: none; vr_gatepicture.cpp)
+    void     VR_GatePictureBefore(void);  // SCR_UpdateScreen: before the frame's views (the entities without the hands)
+    void     VR_GatePictureAfter(void);   // ... and after them: the picture taken, read, shown
     void VR_PortalAddPVS(byte* pvs,
                          const float org[3]); // ... what is round the gates' destinations, sent (SV_WriteEntitiesToClient)
     float VR_EntityGlow(

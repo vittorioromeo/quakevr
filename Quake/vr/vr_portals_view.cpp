@@ -543,9 +543,10 @@ void endView(unsigned tex, int depth)
     }
 }
 
+// (a still's view too, vr_gatepicture.cpp: not the player's own, drawn without his HUD, hands and screens)
 bool viewing()
 {
-    return drawDepth > 0;
+    return drawDepth > 0 || stereo::isStill();
 }
 
 int viewDepth()
@@ -915,7 +916,7 @@ extern "C" void VR_PortalClip(float proj[16], const float view[16])
 // gate's box on the eye's screen set to the near plane, so nothing there is shaded (only the gate's pixels are read).
 extern "C" void VR_DrawPortalMask(void)
 {
-    if (!portals::enabled() || !portals::viewing() || portals::rectAll[portals::drawDepth] || !gl_clipcontrol_able)
+    if (!portals::enabled() || portals::drawDepth <= 0 || portals::rectAll[portals::drawDepth] || !gl_clipcontrol_able)
     {
         return;
     }
@@ -962,7 +963,7 @@ extern "C" void VR_PortalFrameData(float plane[8][4], float mins[8][4], float ma
     ZA_MEMSET(mins, 0, 8 * 4 * sizeof(float));
     ZA_MEMSET(maxs, 0, 8 * 4 * sizeof(float));
     const portals::Level& level = portals::levels[portals::drawDepth];
-    if (!portals::enabled() || !level.texture)
+    if (!portals::enabled() || !level.texture || stereo::isStill())
     {
         return;
     }
@@ -984,7 +985,7 @@ extern "C" void VR_PortalFrameData(float plane[8][4], float mins[8][4], float ma
 extern "C" unsigned VR_PortalTexture(void)
 {
     const portals::Level& level = portals::levels[portals::drawDepth];
-    return portals::enabled() && level.renderedViews > 0 ? level.texture : 0u;
+    return portals::enabled() && level.renderedViews > 0 && !stereo::isStill() ? level.texture : 0u;
 }
 
 extern "C" int VR_PortalDrawing(void)
@@ -997,7 +998,7 @@ extern "C" int VR_PortalDrawing(void)
 // their shimmer.
 extern "C" int VR_PortalHideTeleport(void)
 {
-    return portals::viewing() && portals::maxDepth() <= 1 ? 1 : 0;
+    return portals::drawDepth > 0 && portals::maxDepth() <= 1 ? 1 : 0;
 }
 
 extern "C" float VR_TeleportOpacity(void)

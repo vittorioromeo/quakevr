@@ -652,6 +652,8 @@ Quake/vr/vr_perfrec.cpp|rec Process One capture owns its output, pending events 
 Quake/vr/vr_perfrec.cpp|segment Process Capture segments track the same host frames as the recording.
 Quake/vr/vr_relight_source.cpp|customChecks AssetCache Relit BSP source identity is keyed by mounted file path and timestamps for all hosts and seats.
 Quake/vr/vr_netragdoll_server.cpp|serverLogs PerMapConnection Server physics diagnostics follow the requested player and stop on map change or disconnect.
+Quake/vr/vr_gatepicture.cpp|st Device The one GL context's picture for the hub's one gate, from the single player's map. Split screen never takes one.
+Quake/vr/vr_stereo.cpp|stills Device Render targets and the frame's saved GL sizes while a still picture is drawn, within one call.
 Quake/vr/vr_keyfilter.cpp|keyboardFilter Device Single Windows keyboard hook, pending releases and pump timings shared by the desktop views.
 Quake/vr/vr_limit_hits.cpp|totals Process Engine overflow counters and once-only warnings accumulate on the main thread across all maps.
 Quake/vr/vr_limits.cpp|reportTime ClientMetrics Elapsed time between explicit local diagnostic commands across map changes.

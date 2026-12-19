@@ -79,6 +79,7 @@ constexpr ProductInfo products[] = {
     {"lightgrid", "big maps' model light grids", 256ull << 20, nullptr},
     {"navmesh", "monsters' navmeshes", 256ull << 20, &qvr::vr_nav_cache},
     {"skinedges", "skins' edge texels (packed)", 64ull << 20, &qvr::vr_model_cache},
+    {"gatepictures", "pictures of the places the hub's gate leads to", 192ull << 20, nullptr},
 };
 static_assert(sizeof(products) / sizeof(products[0]) == static_cast<za::SizeT>(Product::Count));
 
@@ -790,6 +791,47 @@ int readRgbaAt(const za::String& folder, unsigned long long key, unsigned char* 
     ZA_MEMCPY(rgba, data.data(), data.size());
     seconds = Sys_DoubleTime() - t0;
     return 1;
+}
+
+bool peekAt(const za::String& folder, unsigned long long key, const char* ext, const char (&magic)[5], unsigned& a, unsigned& b)
+{
+    FILE* in = Sys_fopen((folder + nameOf(key, ext)).cStr(), "rb");
+    if (!in)
+    {
+        return false;
+    }
+    char       m[4];
+    unsigned   header[3];
+    const bool ok = fread(m, 1, sizeof(m), in) == sizeof(m) && fread(header, 1, sizeof(header), in) == sizeof(header) &&
+                    ZA_MEMCMP(m, magic, 4) == 0 && header[0] == version;
+    fclose(in);
+    if (ok)
+    {
+        a = header[1];
+        b = header[2];
+    }
+    return ok;
+}
+
+bool readAt(const za::String&  folder,
+            unsigned long long key,
+            const char*        ext,
+            const char (&magic)[5],
+            unsigned&         a,
+            unsigned&         b,
+            za::Vector<char>& data)
+{
+    const za::String path  = folder + nameOf(key, ext);
+    bool             there = false;
+    if (readFile(path, magic, a, b, data, there))
+    {
+        return true;
+    }
+    if (there)
+    {
+        discard(path);
+    }
+    return false;
 }
 
 void noteRgbaRead(Product p, int status, za::SizeT bytes, double seconds, const char* what)

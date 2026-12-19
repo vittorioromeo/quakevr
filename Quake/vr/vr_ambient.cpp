@@ -987,9 +987,8 @@ void gridProbe(const glm::vec3& p, int x, int y, int z, za::Vector<GridEntry>& o
 
 // The file's key: all that gridProbe reads that can change without the planes changing (the lightmaps, their styles),
 // and the planes for the rest. (The lightmaps' length is the furthest a surface's samples go.)
-[[nodiscard]] unsigned long long gridCacheKey()
+[[nodiscard]] unsigned long long lightKeyOf(const qmodel_t* world)
 {
-    const qmodel_t*    world      = cl.worldmodel;
     za::SizeT          lightBytes = 0;
     unsigned long long h          = diskcache::fnvStart;
     for (int i = 0; i < world->numsurfaces; i++)
@@ -1008,7 +1007,13 @@ void gridProbe(const glm::vec3& p, int x, int y, int z, za::Vector<GridEntry>& o
             lightBytes           = za::max(lightBytes, static_cast<za::SizeT>(surf.samples - world->lightdata) + size);
         }
     }
-    h = diskcache::wideHash(h, world->lightdata, lightBytes);
+    return diskcache::wideHash(h, world->lightdata, lightBytes);
+}
+
+[[nodiscard]] unsigned long long gridCacheKey()
+{
+    const qmodel_t*    world = cl.worldmodel;
+    unsigned long long h     = lightKeyOf(world);
     h = diskcache::wideHash(h, world->planes, static_cast<za::SizeT>(world->numplanes) * sizeof(mplane_t));
     h = diskcache::fnv(h, &grid.nearWeight, sizeof(grid.nearWeight));
     h = diskcache::fnv(h, &grid.cell, sizeof(grid.cell));
@@ -2553,6 +2558,11 @@ void gridWalk_f()
 }
 
 } // namespace
+
+unsigned long long ambient::lightKey(const qmodel_t* world)
+{
+    return lightKeyOf(world);
+}
 
 bool ambient::gridPrepBegin(za::SizeT count)
 {

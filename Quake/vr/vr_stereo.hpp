@@ -2,7 +2,9 @@
 
 #pragma once
 
+#include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
+#include "refdef.h"
 
 struct glframebufs_s; // (the engine's: glquake.h; at global scope, also where this header is included before it)
 
@@ -53,6 +55,18 @@ struct ViewSize
 // desk seat's after the eyes). Caches sized to the view keep the window's apart from the eyes' by it (vr_bloom,
 // vr_haze, vr_water, the portals' targets): sharing the eyes' slot, the desk seat's view remade them every view.
 [[nodiscard]] bool isWindowView();
+// Stills (vr_gatepicture.cpp): square views 90 degrees wide of the world and cl_visedicts as they are, after the
+// frame's views, into targets of their own (made by beginStills, freed by endStills): no HUD, hands, weapon, player or
+// view through a teleporter. Each one's textures last until the next.
+struct StillView
+{
+    unsigned colour = 0, depth = 0; // (reversed Z)
+    float    nearPlane = 0.f, farPlane = 0.f;
+};
+void                    beginStills(refdef_t& view, int size);
+[[nodiscard]] StillView renderStill(refdef_t& view, const glm::vec3& origin, const glm::vec3& angles);
+void                    endStills(refdef_t& view);
+[[nodiscard]] bool      isStill(); // one is being drawn
 // The menus' small copy of the spectator camera's image as the window shows it (vr_spectator_preview: made while
 // menuui::spectatorPreviewWanted), 0 when there is none current; `aspect` its height over its width.
 [[nodiscard]] unsigned spectatorPreview(float& aspect);
