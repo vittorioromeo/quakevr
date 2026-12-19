@@ -531,10 +531,11 @@ za::SizeT tipDrawCount    = 0;
     return glm::min(hsv(vr_worldtext_hue.value, 0.6f, bright), glm::vec3{1.f});
 }
 
-// A greyed board's (what it names can't be used): the same phosphor, most of it gone.
+// A greyed board's (what it names can't be used): nearly no colour, dimmer, still to be read.
 [[nodiscard]] glm::vec3 boardText(bool greyed)
 {
-    return boardText() * (greyed ? 0.3f : 1.f);
+    const glm::vec3 text = boardText();
+    return greyed ? glm::mix(text, glm::vec3{glm::dot(text, glm::vec3{0.3f, 0.6f, 0.1f})}, 0.85f) * 0.6f : text;
 }
 
 [[nodiscard]] glm::vec3 boardFace()
@@ -1822,7 +1823,7 @@ void renderBoards()
         }
         const int       width  = b.columns * 8 + boardPad * 2;
         const int       height = b.rows * 8 + boardPad * 2;
-        const glm::vec3 text   = boardText(b.greyed);
+        const glm::vec3 text   = boardText(); // (a greyed one's image as any: its colour is the face's, layoutBoard)
         const glm::vec4 palette{vr_worldtext_hue.value, text.g, face.g, text.r};
         if (b.target.tex && b.drawn == b.text && b.drawnPalette == palette && b.drawnFont == style &&
             b.width == width && b.height == height)

@@ -8,8 +8,8 @@ read from the map in the tree (quakevr/maps/vrstart.bsp).
       menu), the flame goes over to its pillar and burns on one alone, the Next Run panel has the arena's rows; a
       campaign's button brings the campaign's rows back; Arena Mode again, then into the teleporter: the arena, with the
       panel's Glass Cannon; the hub again: Arena Mode still the choice; a hand on VR CALIBRATION: its map.
-  flat: attack before VR CALIBRATION does nothing (the hand has no button to reach for), walking into it neither; attack
-      before ARENA MODE selects it; attack before PLAY TUTORIAL: its map.
+  flat (a button is pressed by walking up to it, the hand reaching): VR CALIBRATION is not reached for, and walking
+      against it does nothing; the same walk at ARENA MODE selects it, at PLAY TUTORIAL starts its map.
 Ends "hub_mode_test: N passed, M failed".
 """
 import os
@@ -35,7 +35,7 @@ def buttons(tree):
         if keys.get("classname") == "func_button" and "model" in keys and "targetname" in keys:
             at = lumps[14][0] + 64 * int(keys["model"][1:])
             box = struct.unpack_from("<6f", data, at)
-            found[keys["targetname"]] = (box[:3], box[3:])
+            found[keys["targetname"].replace("\\n", "")] = (box[:3], box[3:])
     return found
 
 
@@ -173,7 +173,7 @@ def play_flat(agent, tree, places, check):
 
     def aim(target, back=40):
         x, y, z = stand(places[target], back)
-        return "setpos %g %g %g 0 90 0;wait40;vr_flatpress_report" % (x, y, z - 22)
+        return "setpos %g %g %g 0 90 0;noclip;wait40;vr_flatpress_report" % (x, y, z - 12)  # (his feet just over the floor)
 
     def reached(text):
         m = re.search(r"flatpress: .* button (\d+),", text)
@@ -182,18 +182,26 @@ def play_flat(agent, tree, places, check):
     arena = next(t for t in places if t.startswith("vr_activestartpaknameidx 100;"))
     text = g.do("god;notarget;vr_activestartpaknameidx 0;" + aim("map vrcalibration"))
     check(reached(text) == 0, "flat: the hand has nothing to reach for at VR CALIBRATION (%d)" % reached(text))
-    text = g.do("+attack;wait5;-attack;wait60;+forward;wait60;-forward;wait30;status")
-    check(re.search(r"map:\s+vrstart", text) is not None and "Using protocol" not in text,
-          "flat: attack there, then walking into it: still the hub")
+    walk = "+forward;wait60;-forward"
+    text = g.do(walk + ";wait60;viewpos;status")
+    x, y, _ = stand(places["map vrcalibration"], 0)
+    at = re.search(r"Player pos: \((-?\d+) (-?\d+)", text)
+    check(at is not None and abs(int(at.group(1)) - x) < 12 and 4 < y - int(at.group(2)) < 24,
+          "flat: ... he walked against it (%s)" % (at.group(0) if at else "no position"))
+    text += g.do("wait30;status")
+    check(re.findall(r"map:\s+(\w+)", text) == ["vrstart", "vrstart"] and "Using protocol" not in text,
+          "flat: walking up to it and against it: still the hub")
     text = g.do(aim(arena))
     check(reached(text) > 0, "flat: the hand reaches for ARENA MODE (%d)" % reached(text))
-    text = g.do("+attack;wait5;-attack;wait60;vr_hub_mark")
-    check("Arena Mode selected" in text and burning(text) == {100: 1.0}, "flat: attack selects it, its pillar burns (%s)" % burning(text))
+    # (its command runs once the console holds nothing else: waited for on its own)
+    text = g.do(walk, r"Arena Mode selected")
+    text += g.do("wait60;vr_hub_mark")
+    check("Arena Mode selected" in text and burning(text) == {100: 1.0}, "flat: the same walk there selects it, its pillar burns (%s)" % burning(text))
     tutorial = next(t for t in places if "map vrtutorial" in t)
     g.do(aim(tutorial))
-    text = g.do("+attack;wait5;-attack", r"Using protocol")
+    text = g.do(walk, r"Using protocol")
     text = g.do("wait10;status") if text else ""
-    check(re.search(r"map:\s+vrtutorial", text) is not None, "flat: attack at PLAY TUTORIAL: its map")
+    check(re.search(r"map:\s+vrtutorial", text) is not None, "flat: ... and at PLAY TUTORIAL: its map")
     return g.end()
 
 
@@ -211,6 +219,9 @@ def main():
         return ok
 
     places = buttons(tree)
+    if not check(any(t.startswith("vr_activestartpaknameidx 100;") for t in places),
+                 "the tree's vrstart.bsp has ARENA MODE as a choice (compile it: maps/vrstart_gen.py --compile)"):
+        return tally.verdict()
     plays = [p for name, p in (("vr", play_vr), ("flat", play_flat)) if only in ("", name)]
     threads = [threading.Thread(target=lambda p=p: check(p(agent, tree, places, check), "the game quit")) for p in plays]
     for t in threads:

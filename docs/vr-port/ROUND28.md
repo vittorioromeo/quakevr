@@ -15477,3 +15477,29 @@ His words: "a real 3d portal-like "preview" of the target location instead of a 
   end, after the relight, loading each installed campaign's first map once (3 to 4 s each). A copy of the game started
   by the game itself (as the motion review's) would also serve those who never run Setup, but loads a second game beside
   the one in play: not worth it, the shimmer shows until their first visit.
+
+## hubmode: the hub's Arena Mode is a choice, the chosen pillar burns, VR Calibration off on a flat screen (branch agent/hubmode, 2026-12-19)
+
+A first version for his yes or no on the look. The map is not in this branch: `vrstart_gen.py` changed, `vrstart` must be
+compiled (with the round's other hub work) for any of it to show.
+
+- **Arena Mode** is chosen like a campaign: its button sets `vr_activestartpaknameidx` to 100 (`VR_HUB_ARENA`,
+  vr_api_content.h) and opens no menu. The teleporter then starts the arena (`VR_CanChangeCampaignMap` for a co-op game
+  or `vr_runsetup_ask 0`, else `runSetupHubStart`). The arena, entered any way but a deathmatch, sets the choice too
+  (`VR_CheckSpawnCampaignMap`), so the hub shows it next time.
+- **The Next Run panel** has the arena's rows while it is chosen (`runSetupArenaRows`, the same as Arena Mode's Run Setup
+  screen) and a campaign's again after that; `vr_runsetup rows` prints them.
+- **The teleporter's picture**: the arena's own once you have been there, the shimmer before.
+- **A co-op guest** has the host's choice for the pillar and the panel: `STAT_QVR_HUBCHOICE` (`hubmark::chosen`). Not
+  tried with two games.
+- **The chosen pillar** (vr_hubmark.cpp), no SELECTED label any more. The map marks each lectern's top with an
+  `info_null`: `_vr_choice`, and `_vr_mark` `flame` (the braziers' flame, its tongues and a light) or `ray` (a loot beam's
+  pillar of light, warm, 230 units tall, and a light). `CHOICE_MARK` in the generator picks one for all. 0.4 s to grow,
+  0.25 s to die down; a map just loaded has it burning. Debug > Tests has both looks (`vr_hub_mark flame`, `ray`, `map`).
+- **VR CALIBRATION**: a button's label that starts `{vronly}` is a headset's button. On a flat screen it is greyed, the
+  hand does not reach for it, and the server refuses a flat-screen player's press (`flatpress::refuses`). The label is
+  asked for as `worldtext::WorldText::greyed` (the text came with `{off}` first): the engraved labels should read that.
+- The tutorial's button reads PLAY TUTORIAL.
+- **Test:** `python Misc/quakevr/hub_mode_test.py <agent>` (a headset game and a flat one at once). Needs the new map.
+- **Cost:** one model, one moving light and a torch's particles, or 84 vertices at most for the ray and one light; no
+  faces, baked lights or textures. GPU time not measured.
