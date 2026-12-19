@@ -27,6 +27,7 @@
 #include "vr_gfx.hpp"
 #include "vr_glutil.hpp"
 #include "vr_profile.hpp"
+#include "vr_weather.hpp"
 
 namespace qvr::ambshafts::motes
 {
@@ -229,7 +230,14 @@ void tilesOf(const Volume& v, glm::ivec3& first, glm::ivec3& dims)
     const float speed = za::max(0.f, vr_amb_motes_speed.value);
     const float wind  = za::clamp(vr_grass_wind.value, 0.f, 2.5f);
     Consts      k;
-    k.drift  = glm::vec3{2.2f, 0.9f, 0.f} * (wind * speed) + glm::vec3{0.f, 0.f, -0.35f * speed};
+    glm::vec3   way{2.2f, 0.9f, 0.f};
+    glm::vec2   dir;
+    float       strength = 1.f;
+    if (weather::wind(dir, strength)) // (a map's own: vr_weather.hpp)
+    {
+        way = glm::vec3{dir * (2.38f * strength), 0.f};
+    }
+    k.drift  = way * (wind * speed) + glm::vec3{0.f, 0.f, -0.35f * speed};
     k.wander = 3.f * za::min(1.f, speed);
     return k;
 }

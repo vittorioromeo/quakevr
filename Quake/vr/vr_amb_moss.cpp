@@ -65,6 +65,7 @@
 #include "vr_savefx.hpp"
 #include "vr_testkit.hpp"
 #include "vr_weapons.hpp"
+#include "vr_weather.hpp"
 #include "vr_hash.hpp"
 #include "vr_hotsources.hpp"
 #include "vr_burnfx.hpp"
@@ -1409,7 +1410,10 @@ void update(const SeatCtx& ctx, const bool first)
     }
 
     Ubo& u = state.views.get(ctx).ubo;
-    u.p0   = glm::vec4{static_cast<float>(now), za::clamp(vr_grass_wind.value, 0.f, 2.5f), maxDist, maxDist * 0.8f};
+    u.p0   = glm::vec4{static_cast<float>(now),
+                       weather::windStrength(za::clamp(vr_grass_wind.value, 0.f, 2.5f)), // (a map's own)
+                       maxDist,
+                       maxDist * 0.8f};
     u.p1   = glm::vec4{za::clamp(vr_grass_gust.value, 0.f, 10.f),
                        static_cast<float>(LEVEL_SEGMENTS[levelIndex()]),
                        za::clamp(vr_moss_push.value, 0.f, 6.f),
@@ -1423,7 +1427,7 @@ void update(const SeatCtx& ctx, const bool first)
     u.p4                 = glm::vec4{farStart,
                                      za::max(farStart + 1.f, vr_moss_fire_far_full.value),
                                      za::clamp(vr_moss_fire_far.value, 0.f, 4.f),
-                                     0.f};
+                                     weather::windCode()};
     int nd               = 0;
     for (int i = 0; i < MAX_DLIGHTS && nd < MOSS_DLIGHTS; ++i)
     {

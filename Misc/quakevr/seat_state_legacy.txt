@@ -3513,6 +3513,16 @@ Quake/vr/vr_ragtool.cpp|@sv 12
 Quake/vr/vr_ragtool.cpp|tool 1
 Quake/vr/vr_ragtool_client.cpp|@cl 3
 Quake/vr/vr_ragtool_client.cpp|@r_refdef 1
+Quake/vr/vr_rain.cpp|@cl 4
+Quake/vr/vr_rain.cpp|@cls 3
+Quake/vr/vr_rain.cpp|@r_refdef 1
+Quake/vr/vr_rainmap.cpp|@cl 6
+Quake/vr/vr_rainmap.cpp|@cl_entities 2
+Quake/vr/vr_rainmap.cpp|@cls 1
+Quake/vr/vr_rainmap.cpp|@r_refdef 1
+Quake/vr/vr_rainsound.cpp|@cl 7
+Quake/vr/vr_rainsound.cpp|@cls 1
+Quake/vr/vr_rainsound.cpp|@r_refdef 1
 Quake/vr/vr_relight.cpp|@cl 5
 Quake/vr/vr_relight.cpp|batch 1
 Quake/vr/vr_relight.cpp|detailText 1
@@ -4415,6 +4425,8 @@ Quake/vr/vr_weaponwheel.cpp|@cls 8
 Quake/vr/vr_weaponwheel.cpp|@seat::current 1
 Quake/vr/vr_weaponwheel_server.cpp|@qcvm 1
 Quake/vr/vr_weaponwheel_server.cpp|@sv 3
+Quake/vr/vr_weather.cpp|@cl 5
+Quake/vr/vr_weather.cpp|@cls 1
 Quake/vr/vr_weight.cpp|@cl 2
 Quake/vr/vr_weight.cpp|@cl_entities 1
 Quake/vr/vr_weight.cpp|@seat::current 2
@@ -5539,6 +5551,11 @@ reviewed:Quake/vr/vr_qccpp.cpp|qccpp 1
 reviewed:Quake/vr/vr_qccpp.cpp|qcpp_builtins 1
 reviewed:Quake/vr/vr_raggoals.cpp|aimStats 1
 reviewed:Quake/vr/vr_ragtool_client.cpp|flatLines 1
+reviewed:Quake/vr/vr_rain.cpp|rainState 1
+reviewed:Quake/vr/vr_rainmap.cpp|carveCells 1
+reviewed:Quake/vr/vr_rainmap.cpp|carveTaken 1
+reviewed:Quake/vr/vr_rainmap.cpp|state 1
+reviewed:Quake/vr/vr_rainsound.cpp|state 1
 reviewed:Quake/vr/vr_reflex.cpp|rx 1
 reviewed:Quake/vr/vr_reloadstudio.cpp|mt 1
 reviewed:Quake/vr/vr_reloadstudio.cpp|pt 1
@@ -5817,6 +5834,7 @@ reviewed:Quake/vr/vr_water.cpp|uiTestWet 1
 reviewed:Quake/vr/vr_water.cpp|viewTest 1
 reviewed:Quake/vr/vr_weaponfx.cpp|lastPelletBurst 1
 reviewed:Quake/vr/vr_weaponwheel.cpp|test 1
+reviewed:Quake/vr/vr_weather.cpp|state 1
 reviewed:Quake/vr/vr_window.cpp|third 1
 reviewed:Quake/vr/vr_worldrelight.cpp|carveCells 1
 reviewed:Quake/vr/vr_worldrelight.cpp|state 1

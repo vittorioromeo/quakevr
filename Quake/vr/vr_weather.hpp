@@ -1,0 +1,91 @@
+// vr_weather.hpp -- a map's weather (rain; his request 2026-12-19): how much it rains, how the rain falls, the wind and
+// how loud it is heard, kept by hand for each map or campaign in quakevr/data/weather.txt and read at every map load.
+//
+// - The file: a line an entry, `<campaign> <map> <key> <value> ...`: the campaign's game folder (id1, hipnotic, ad...;
+//   "quakevr" for Quake VR's own maps: vrstart), the map's name or * for the whole campaign (a map's own line wins).
+//   MAPPING.md "Weather" lists the keys. A key this version doesn't know is kept as it is when the file is written.
+// - now(): this map's weather, live: the Weather Studio (vr_weatherstudio) changes it as a slider moves; only Save
+//   writes the file. Without an entry: no rain, and the wind is everyone's own (Grass Wind) as before.
+// - The rain: vr_rain.cpp (drops and splashes), vr_rainmap.cpp (where it falls: shelter), vr_rainsound.cpp.
+// - Options > Display and Graphics > Rain (vr_rain): off draws and plays nothing, and keeps nothing.
+// - Cosmetic and each client's own: nothing on the network.
+#pragma once
+
+#include <glm/vec2.hpp>
+
+#include "Zancle/Container/Vector.hpp"
+#include "Zancle/String/String.hpp"
+
+namespace qvr::weather
+{
+
+struct Weather
+{
+    float rain{0.f};     // how much: 0 none, 1 a light rain, 3 a downpour
+    float length{1.f};   // a drop's streak, times
+    float speed{1.f};    // how fast it falls, times
+    float size{1.f};     // a drop's width, times
+    float angle{0.f};    // degrees off straight down, the way the wind blows
+    float windDir{35.f}; // degrees: the way the wind blows to (0 +X, 90 +Y); 35: as the grass always swayed
+    float wind{-1.f};  // the grass's, moss's and dust's wind, times the player's Grass Wind (below 0: not set, as ever)
+    float gust{0.f};   // 0..1: how much the rain sways in gusts
+    float splash{1.f}; // splashes and rings, times
+    float sound{1.f};  // how loud, times
+    float drops{1.f};  // how often single drops are heard, times (0 never)
+    za::String other;  // keys this version doesn't know, as written (" snow 1")
+};
+
+[[nodiscard]] bool same(const Weather& a, const Weather& b);
+
+struct Entry
+{
+    za::String campaign, map; // map "*": the whole campaign
+    Weather    weather;
+};
+
+// The keys, in the file's order, with the range each is kept in.
+struct Key
+{
+    const char* name;
+    float Weather::* value;
+    float            lo, hi;
+};
+[[nodiscard]] const Key* keys(int& count);
+
+// This map's weather now (no entry, or no map: none of it).
+[[nodiscard]] const Weather& now();
+void                         set(const Weather& w); // live, not written
+// Whether a line of the file applies to this map, and whether that is the map's own.
+[[nodiscard]] bool hasEntry();
+[[nodiscard]] bool ownEntry();
+// Whether it rains here: the toggle on, a map with rain.
+[[nodiscard]] bool raining();
+
+// The wind the map sets: false when it sets none. `dir` a unit vector, `strength` times the player's own.
+[[nodiscard]] bool wind(glm::vec2& dir, float& strength);
+// ... for the grass's and the moss's shaders: the player's strength with the map's; its way in radians + 10 (0: theirs).
+[[nodiscard]] float windStrength(float players);
+[[nodiscard]] float windCode();
+
+[[nodiscard]] const char*              campaign(); // this map's, as the file names it
+[[nodiscard]] const char*              map();
+[[nodiscard]] const za::Vector<Entry>& entries();
+[[nodiscard]] const Entry*             find(const char* campaign, const char* map);
+// Written: this map's line, or the campaign's (`wholeCampaign`); false: the file could not be written.
+bool save(bool wholeCampaign);
+// This map's line (or the campaign's) taken out, and what is left applied.
+bool                      forget(bool wholeCampaign);
+void                      reload(); // the file read again, this map's weather from it
+[[nodiscard]] const char* fileName();
+void                      useFile(const char* file); // a test's own file (null: the shipped one)
+
+// The map's load (VR_NewMap's prewarm, after the light grid): the file, the rain map.
+void prepare();
+// Once a host frame: the rain map's changes, the sounds.
+void frame();
+// The translucent pass, each view.
+void drawTranslucent();
+void shutdown();
+void registerCommands();
+
+} // namespace qvr::weather

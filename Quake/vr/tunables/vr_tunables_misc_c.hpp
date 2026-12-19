@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "902205204186c985")
+#pragma detect_mismatch("qvr_tunables_table", "6eaede61bea93028")
 #endif
 
 namespace qvr
@@ -112,7 +112,7 @@ inline constexpr Tunable vr_climb_water_min_height{"vr_climb_water_min_height", 
 inline constexpr Tunable vr_climb_water_grab_time{"vr_climb_water_grab_time", "1.5", tunableValue("1.5")};
 inline constexpr Tunable vr_climbpush_water_high{"vr_climbpush_water_high", "20", tunableValue("20")};
 #else
-extern Tunable tunables[3823]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3837]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_compat_muzzle = tunables[0];
 inline constexpr Tunable& vr_crouch_toggle_cancel = tunables[62];
 inline constexpr Tunable& vr_crates_exclude = tunables[66];
@@ -184,32 +184,32 @@ inline constexpr Tunable& vr_coop_markers_size = tunables[3328];
 inline constexpr Tunable& vr_coop_markers_vr_cone = tunables[3329];
 inline constexpr Tunable& vr_coop_markers_vr_dist = tunables[3330];
 inline constexpr Tunable& vr_coop_markers_sendhz = tunables[3331];
-inline constexpr Tunable& vr_clothes_saturation = tunables[3647];
-inline constexpr Tunable& vr_clothes_lightness = tunables[3648];
-inline constexpr Tunable& vr_clothes_sat_floor = tunables[3649];
-inline constexpr Tunable& vr_climbfling_window = tunables[3776];
-inline constexpr Tunable& vr_climbfling_scale = tunables[3777];
-inline constexpr Tunable& vr_climbfling_up = tunables[3778];
-inline constexpr Tunable& vr_climbfling_max_up = tunables[3779];
-inline constexpr Tunable& vr_climbfling_max = tunables[3780];
-inline constexpr Tunable& vr_climbpush_speed = tunables[3781];
-inline constexpr Tunable& vr_climbpush_speed_max = tunables[3782];
-inline constexpr Tunable& vr_climbpush_down = tunables[3783];
-inline constexpr Tunable& vr_climbpush_palm = tunables[3784];
-inline constexpr Tunable& vr_climbpush_weapon = tunables[3785];
-inline constexpr Tunable& vr_climbpush_over = tunables[3786];
-inline constexpr Tunable& vr_climbpush_depth = tunables[3787];
-inline constexpr Tunable& vr_climbpush_low = tunables[3788];
-inline constexpr Tunable& vr_climbpush_high = tunables[3789];
-inline constexpr Tunable& vr_climbpush_reach = tunables[3790];
-inline constexpr Tunable& vr_climbpush_lift = tunables[3791];
-inline constexpr Tunable& vr_climbrest_in = tunables[3792];
-inline constexpr Tunable& vr_climbrest_lift = tunables[3793];
-inline constexpr Tunable& vr_climbpush_items = tunables[3794];
-inline constexpr Tunable& vr_climb_water_leniency = tunables[3795];
-inline constexpr Tunable& vr_climb_water_min_height = tunables[3796];
-inline constexpr Tunable& vr_climb_water_grab_time = tunables[3797];
-inline constexpr Tunable& vr_climbpush_water_high = tunables[3798];
+inline constexpr Tunable& vr_clothes_saturation = tunables[3661];
+inline constexpr Tunable& vr_clothes_lightness = tunables[3662];
+inline constexpr Tunable& vr_clothes_sat_floor = tunables[3663];
+inline constexpr Tunable& vr_climbfling_window = tunables[3790];
+inline constexpr Tunable& vr_climbfling_scale = tunables[3791];
+inline constexpr Tunable& vr_climbfling_up = tunables[3792];
+inline constexpr Tunable& vr_climbfling_max_up = tunables[3793];
+inline constexpr Tunable& vr_climbfling_max = tunables[3794];
+inline constexpr Tunable& vr_climbpush_speed = tunables[3795];
+inline constexpr Tunable& vr_climbpush_speed_max = tunables[3796];
+inline constexpr Tunable& vr_climbpush_down = tunables[3797];
+inline constexpr Tunable& vr_climbpush_palm = tunables[3798];
+inline constexpr Tunable& vr_climbpush_weapon = tunables[3799];
+inline constexpr Tunable& vr_climbpush_over = tunables[3800];
+inline constexpr Tunable& vr_climbpush_depth = tunables[3801];
+inline constexpr Tunable& vr_climbpush_low = tunables[3802];
+inline constexpr Tunable& vr_climbpush_high = tunables[3803];
+inline constexpr Tunable& vr_climbpush_reach = tunables[3804];
+inline constexpr Tunable& vr_climbpush_lift = tunables[3805];
+inline constexpr Tunable& vr_climbrest_in = tunables[3806];
+inline constexpr Tunable& vr_climbrest_lift = tunables[3807];
+inline constexpr Tunable& vr_climbpush_items = tunables[3808];
+inline constexpr Tunable& vr_climb_water_leniency = tunables[3809];
+inline constexpr Tunable& vr_climb_water_min_height = tunables[3810];
+inline constexpr Tunable& vr_climb_water_grab_time = tunables[3811];
+inline constexpr Tunable& vr_climbpush_water_high = tunables[3812];
 #endif
 
 } // namespace qvr

@@ -1076,6 +1076,8 @@ int aaRowsState()
         cycle("Dust Motes", vr_amb_motes, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
             .help("Tiny specks of dust drifting in the light (the shafts, your torch's beam, round lamps), grey ash near "
                   "fire and lava and after explosions. Low, Medium, High: more of them. Off on the Quest as shipped."),
+        toggle("Rain", "vr_rain")
+            .help("Rain on the maps that have it, seen and heard: it stops at roofs, so you can take shelter. Off: none."),
         // (ambwebs: their details in Debug > Tunables > Graphics > Ambient)
         cycle("Cobwebs", vr_amb_webs, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
             .help("Faint cobwebs in dark corners, door frames and between close beams on old stone and wood; they "

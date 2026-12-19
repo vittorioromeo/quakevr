@@ -1,0 +1,8 @@
+// quakevr/data/weather.txt -- each map's weather (the Weather Studio, vr_weatherstudio; Quake/vr/vr_weather.hpp;
+// docs/vr-port/MAPPING.md "Weather"), read at each map's load. A line:
+//   <campaign> <map or *> <key> <value> ...
+// The campaign is its game folder (id1, hipnotic, ad...; quakevr: Quake VR's own maps); * is every map of it (a
+// map's own line wins). rain 1 is a light rain, 3 a downpour; length, speed, size, splash, sound and drops (single
+// drops heard) are times the usual; angle: degrees off straight down; winddir: degrees, the way it blows to;
+// wind: the grass's wind, times the player's; gust 0 to 1. A key left out is as usual.
+quakevr vrstart rain 1 angle 7 wind 1.1 gust 0.35

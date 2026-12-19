@@ -3199,6 +3199,7 @@ QVR_CVAR(vr_grass_sound_debug, "0", CVAR_NONE)               // 1: each grass so
 QVR_CVAR(vr_amb_shafts, QVR_AMB_SHAFTS_DEFAULT, CVAR_ARCHIVE) // light shafts: beams under sky openings, spot lights' cones, glows round torches and over lava (Low: the sky's only; High: also the dynamic lights')
 QVR_CVAR(vr_amb_motes, QVR_AMB_SHAFTS_DEFAULT, CVAR_ARCHIVE)  // dust motes drifting in the light (shafts, your torch's beam, round lamps), ash near fire, lava and after explosions
 #undef QVR_AMB_SHAFTS_DEFAULT
+QVR_CVAR(vr_rain, "1", CVAR_ARCHIVE) // rain on the maps that have it (quakevr/data/weather.txt, vr_weather.hpp), seen and heard: 0 off, 1 on
 // cltidy7 (his ask 2026-12-05): Off on Quest standalone (mobile GPU headroom), All Lights elsewhere.
 #ifdef __ANDROID__
 #define QVR_GRASS_SHADOWS_DEFAULT "0"

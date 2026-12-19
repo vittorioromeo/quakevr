@@ -66,6 +66,7 @@
 #include "vr_stereo.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_water.hpp"
+#include "vr_weather.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Limits.hpp"
@@ -2861,6 +2862,7 @@ extern "C" void VR_DrawSceneTranslucent()
         QVR_GPU_PROFILE("vr scene effects");
         text3d::drawTranslucent();      // the floating texts, the wrist log (vr_text3d.cpp)
         flashlight::drawTranslucent();  // the flashlight's visible beam (vr_flashlight.cpp)
+        weather::drawTranslucent();     // the rain's drops and splashes (vr_rain.cpp)
         ambshafts::drawTranslucent();   // light shafts, glows, dust motes and the sun volume (vr_amb_shafts.cpp)
         weaponfx::drawTranslucent();    // the bullet tracers (vr_weaponfx.cpp)
         lootbeams::drawTranslucent();   // the pillars of light over loot lying about (vr_lootbeams.cpp)
