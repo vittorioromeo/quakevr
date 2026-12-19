@@ -2169,6 +2169,7 @@ extern "C" void VR_PhysicsFrameEnd(void)
         portalSleepTestFrame(); // (vr_physics_portal_sleep_test under way: the last step's copies, the next phase)
         gunShapesTestFrame();   // (vr_physics_gun_shapes_test under way: the gun's copy)
         waterTestFrame();       // (vr_box3d_water_test under way: its floaters, its throws)
+        floatTestFrame();       // (vr_box3d_float_test under way: its stacks, its crate in the air)
         const SvProfNamedScope prof("nav serverFrame");
         nav::serverFrame(); // (the props' marks on the navmesh: their rests looked at, their tiles' rebuilds joined)
     }

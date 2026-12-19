@@ -1,5 +1,6 @@
 #include "vr_map_resources.hpp"
 #include "q_types.h"
+#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/common.hpp>
@@ -41,6 +42,7 @@
 #include "vr_box3d_internal.hpp"
 #include "vr_monsterdata.hpp"
 #include "vr_shared_world.hpp"
+#include "vr_trace_server.hpp"
 #include "cvars/vr_cvars_misc_l.hpp"
 #include "vr_climbrope.hpp"
 #include "cvars/vr_cvars_box3d.hpp"
@@ -574,9 +576,12 @@ unsigned shapeGeneration()
 
 namespace
 {
+constexpr float sidePokeMost = 2.f; // units: a corner this far into something's side at most is eased out by Box3D
+
 // How far the prop's shapes (their corners, where its body is) are sunk into a floor: the deepest of its lower half's
 // corners inside a solid, measured to the upward-facing surface above it, if that surface is below the prop's middle
-// (not a table top it lies under). 0 if none is.
+// (not a table top it lies under). 0 if none is. A corner that pokes a little into the side of something (a ledge, a
+// step) is not sunk in a floor: lifted onto it, a stack's crate beside a ledge hung 15 units over the barrel under it.
 [[nodiscard]] float floorDepth(edict_t* ent, b3BodyId body)
 {
     const b3WorldTransform xf = b3Body_GetTransform(body);
@@ -597,8 +602,9 @@ namespace
             hi = za::max(hi, p.z);
         }
     }
-    const float middle = (lo + hi) * 0.5f;
-    float       depth  = 0.f;
+    const float     middle = (lo + hi) * 0.5f;
+    const glm::vec3 centre = world->toU(b3Body_GetWorldCenter(body));
+    float           depth  = 0.f;
     for (const glm::vec3& c : corners)
     {
         if (c.z > middle)
@@ -614,7 +620,16 @@ namespace
         const trace_t tr = SV_Move(from, vec3_origin, vec3_origin, at, MOVE_NOMONSTERS, ent);
         if (!tr.startsolid && tr.fraction < 1.f && tr.plane.normal[2] > 0.7f)
         {
-            depth = za::max(depth, tr.endpos[2] - c.z);
+            const float up = tr.endpos[2] - c.z;
+            // (from under its middle out to the corner: in the open till a steep side, nearer than the floor above)
+            const trace_t side = worldtrace::serverLine({centre.x, centre.y, c.z}, c, ent);
+            const float   poke = (1.f - side.fraction) * glm::distance(glm::vec2{centre}, glm::vec2{c});
+            if (!side.startsolid && side.fraction < 1.f && za::abs(side.plane.normal[2]) < 0.7f &&
+                poke < za::min(up, sidePokeMost))
+            {
+                continue;
+            }
+            depth = za::max(depth, up);
         }
     }
     return depth;
@@ -647,6 +662,192 @@ float liftOutOfFloor(edict_t* ent, Slot& s, const char* when)
 }
 
 void solidBox(edict_t* ent, const Slot& s);
+} // namespace
+
+// Its shapes, drawn in a little all round (a corner touching a wall or a ledge beside it holds nothing up), cast from
+// a little up to `reach` under it: how far down the first thing they land on is.
+float gapBelow(int num, b3BodyId body, float reach)
+{
+    constexpr float supportUp    = 1.f;  // units up the cast starts (clear of what it touches)
+    constexpr float supportInset = 1.5f; // units in from its sides
+
+    const b3WorldTransform xf     = b3Body_GetTransform(body);
+    const glm::vec3        centre = world->toU(b3Body_GetWorldCenter(body));
+    b3ShapeId              shapes[maxBodyShapes];
+    const int              n      = b3Body_GetShapes(body, shapes, maxBodyShapes);
+    b3QueryFilter          filter = b3DefaultQueryFilter();
+    filter.categoryBits           = catProp;
+    filter.maskBits               = catWorld | catMover | catProp | catFixture | catCorpse;
+    struct Query
+    {
+        int   num;
+        float fraction;
+        bool  found;
+    } q{num, 1.f, false};
+    const auto nearest = [](b3ShapeId shape, b3Pos, b3Vec3 normal, float fraction, za::U64, int, int, void* context) -> float
+    {
+        Query& query = *static_cast<Query*>(context);
+        if (numOf(shape) == query.num || fraction <= 0.f || normal.z < 0.3f)
+        {
+            return -1.f; // (itself, what it starts in, a wall)
+        }
+        query.found    = true;
+        query.fraction = za::min(query.fraction, fraction);
+        return fraction;
+    };
+    for (int i = 0; i < n; i++)
+    {
+        za::Array<b3Vec3, B3_MAX_SHAPE_CAST_POINTS> points;
+        int                                         count = 0;
+        const auto                                  add   = [&](const glm::vec3& p)
+        {
+            const glm::vec2 out{p.x - centre.x, p.y - centre.y};
+            const float     len                     = glm::length(out);
+            const float     keep                    = len > 0.f ? za::max(len - supportInset, len * 0.5f) / len : 0.f;
+            points[static_cast<za::SizeT>(count++)] = world->toM(glm::vec3{out * keep, p.z - centre.z});
+        };
+        if (b3Shape_GetType(shapes[i]) == b3_hullShape)
+        {
+            const b3HullData* hull = b3Shape_GetHull(shapes[i]);
+            const b3Vec3*     from = b3GetHullPoints(hull);
+            for (int k = 0; k < hull->vertexCount && count < B3_MAX_SHAPE_CAST_POINTS; k++)
+            {
+                add(world->toU(b3Add(b3RotateVector(xf.q, from[k]), xf.p)));
+            }
+        }
+        else // (a ball, a capsule: its box)
+        {
+            const b3AABB    box = b3Shape_GetAABB(shapes[i]);
+            const glm::vec3 lo = world->toU(box.lowerBound), hi = world->toU(box.upperBound);
+            for (int k = 0; k < 8; k++)
+            {
+                add({(k & 1) ? hi.x : lo.x, (k & 2) ? hi.y : lo.y, (k & 4) ? hi.z : lo.z});
+            }
+        }
+        if (count == 0)
+        {
+            continue;
+        }
+        const b3ShapeProxy proxy{points.data(), count, 0.f};
+        b3World_CastShape(world->id,
+                          world->toM(centre + glm::vec3{0.f, 0.f, supportUp}),
+                          &proxy,
+                          world->toM(glm::vec3{0.f, 0.f, -(supportUp + reach)}),
+                          filter,
+                          nearest,
+                          &q);
+    }
+    if (q.found)
+    {
+        return za::max(q.fraction * (supportUp + reach) - supportUp, 0.f);
+    }
+    // A piece of the level it touches as the cast starts (an edge poking into it) is passed over whole, its floor too:
+    // a ray down from its middle finds that one.
+    const float        low  = b3Body_ComputeAABB(body).lowerBound.z * world->m2u;
+    const float        down = centre.z - low + reach;
+    const b3Vec3       zero = b3Vec3_zero;
+    const b3ShapeProxy point{&zero, 1, 0.f};
+    b3World_CastShape(world->id, world->toM(centre), &point, world->toM(glm::vec3{0.f, 0.f, -down}), filter, nearest, &q);
+    return q.found ? za::max(q.fraction * down - (centre.z - low), 0.f) : -1.f;
+}
+
+bool supportedBelow(int num, b3BodyId body)
+{
+    return gapBelow(num, body, 2.f) >= 0.f;
+}
+
+Hang hangs(int num, const Slot& s, float& gap)
+{
+    constexpr float fallMost     = 4096.f; // units
+    constexpr float itemFallMost = 32.f;   // units: an item's drop at most
+    gap                          = 0.f;
+    if (s.gravityScale <= 0.f || supportedBelow(num, s.body))
+    {
+        return Hang::No;
+    }
+    gap = gapBelow(num, s.body, fallMost);
+    if (gap >= 0.f && gap <= 2.f)
+    {
+        return Hang::No;
+    }
+    return gap < 0.f || (gap > itemFallMost && hasFlag(EDICT_NUM(num), FL_ITEM)) ? Hang::Left : Hang::Falls;
+}
+
+// Two bodies made asleep have a contact Box3D never worked out (it leaves the ones between sleepers alone), so the
+// lower one going or moved did not wake the upper one: a stack's crate hung in the air over the one just broken. Once
+// awake a prop's contacts are known and Box3D wakes it itself.
+void wakeUntried(b3BodyId body)
+{
+    if (B3_IS_NULL(body) || !b3Body_IsValid(body))
+    {
+        return;
+    }
+    constexpr float margin = 2.f; // units round its box
+    b3AABB          box    = b3Body_ComputeAABB(body);
+    box.lowerBound         = world->toM(world->toU(box.lowerBound) - glm::vec3{margin});
+    box.upperBound         = world->toM(world->toU(box.upperBound) + glm::vec3{margin});
+    b3QueryFilter filter   = b3DefaultQueryFilter();
+    filter.maskBits        = catProp;
+    za::Vector<int>& near  = scratch.untried; // (woken after the query)
+    near.clear();
+    b3World_OverlapAABB(world->id,
+                        box,
+                        filter,
+                        [](b3ShapeId shape, void* context)
+    {
+        const int num = numOf(shape);
+        if (num > 0 && num < static_cast<int>(world->slots.size()) && world->slots[static_cast<za::SizeT>(num)].untried)
+        {
+            static_cast<za::Vector<int>*>(context)->pushBack(num);
+        }
+        return true;
+    },
+                        &near);
+    for (const int num : near)
+    {
+        Slot& s = world->slots[static_cast<za::SizeT>(num)];
+        if (s.untried && b3Body_IsValid(s.body) && !B3_ID_EQUALS(s.body, body))
+        {
+            s.untried = false;
+            s.asleep  = false;
+            b3Body_SetAwake(s.body, true);
+        }
+    }
+}
+
+namespace
+{
+// The props made asleep (a map's, a saved game's, one put at rest) that hang in the air (hangs): woken, they fall and
+// settle. Once each, when every body waiting to be made is (what they rest on may be one of them).
+void wakeUnsupported()
+{
+    for (const int num : world->madeAsleep)
+    {
+        Slot& s = world->slots[static_cast<za::SizeT>(num)];
+        if (s.kind != Kind::Prop || !s.untried || !b3Body_IsValid(s.body) || b3Body_IsAwake(s.body) ||
+            sv_gravity.value <= 0.f)
+        {
+            continue;
+        }
+        float      gap  = 0.f;
+        const Hang hang = hangs(num, s, gap);
+        if (hang == Hang::No)
+        {
+            continue;
+        }
+        if (hang == Hang::Falls)
+        {
+            b3Body_SetAwake(s.body, true);
+            s.asleep = false;
+        }
+        Con_DPrintf("box3d: %d %s at rest with nothing under it (%.1f units): %s\n",
+                    num,
+                    PR_GetString(EDICT_NUM(num)->v.classname),
+                    gap,
+                    hang == Hang::Falls ? "woken" : "left there");
+    }
+    world->madeAsleep.clear();
+}
 
 // carvefast5 (4b): a group mover whose model was made again (a carve changed the group: its revision) -- its body
 // kept: the shapes of the pieces the model still has (the same planes: moverPartKeys; a chunk the cut does not touch
@@ -978,7 +1179,12 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
                 b3Body_SetAwake(s.body, true);
             }
         }
-        s.asleep   = !b3Body_IsAwake(s.body);
+        s.asleep  = !b3Body_IsAwake(s.body);
+        s.untried = s.asleep;
+        if (s.asleep)
+        {
+            world->madeAsleep.pushBack(num);
+        }
         s.velocity = vec(ent->v.velocity);
         s.spin     = fieldVec(ent, fields().vr_spin);
         if (!s.asleep)
@@ -1051,6 +1257,8 @@ void feedProp(edict_t* ent, Slot& s)
     bool            wake = false;
     if (origin != s.origin || angles != s.angles)
     {
+        wakeUntried(s.body);
+        s.lifts = 0;
         b3Body_SetTransform(s.body, world->toM(origin), toB3(turnOf(ent->v.angles, s.brush)));
         wake = true;
         if (vr_debug_box3d.value)
@@ -1425,6 +1633,7 @@ void syncEntities(float dt)
     const double newPropsMs = qvr::motion::gameClockFixed() ? 0.0 : za::max(vr_box3d_new_props_ms.value, 0.f);
     double       newSpentMs = 0.0;
     int          newProps   = 0;
+    bool         propsWait  = false; // (some left for the next frame)
     world->syncingEntities  = true;
     // questopt5-19: the next edict's fields this visit reads asked for ahead (the edicts are pages apart: each visit's
     // reads missed the caches one after another; a hint only, the order and the results as before). sv_perf_off 32768: none.
@@ -1459,6 +1668,7 @@ void syncEntities(float dt)
             if (newProp && newPropsMs > 0.0 && newProps > 0 && newSpentMs >= newPropsMs)
             {
                 world->newPropsHeld++;
+                propsWait = true;
                 continue; // (vr_box3d_new_props_ms: its body made a later frame; Quake moves it meanwhile)
             }
             newProps += newProp ? 1 : 0;
@@ -1557,6 +1767,10 @@ void syncEntities(float dt)
         }
     }
     world->syncingEntities = false;
+    if (!propsWait)
+    {
+        wakeUnsupported();
+    }
     growSlotsTo(qcvm->num_edicts - 1); // (the slots of the edicts it passed over, as the walk)
     syncPoles(dt);
     {
@@ -1629,8 +1843,16 @@ void writeProp(edict_t* ent, Slot& s)
     // Just come to rest: not in a floor (a safety net; Box3D's contacts keep a landing body out of it).
     if (asleep && !s.asleep && liftOutOfFloor(ent, s, "come to rest") > 0.f)
     {
+        // (lifted off what held it up: it falls again, a few times at most -- not for ever where it sinks back in)
+        constexpr int liftsMost = 3;
+        if (s.lifts < liftsMost && !supportedBelow(NUM_FOR_EDICT(ent), s.body))
+        {
+            s.lifts++;
+            b3Body_SetAwake(s.body, true);
+        }
         asleep = !b3Body_IsAwake(s.body);
     }
+    s.untried                     = s.untried && asleep;
     const b3WorldTransform xf     = b3Body_GetTransform(s.body);
     const glm::vec3        origin = world->toU(xf.p);
     glm::vec3              velocity{0.f}, spin{0.f};

@@ -797,6 +797,7 @@ void destroyBody(Slot& s)
     }
     if (B3_IS_NON_NULL(s.body) && b3Body_IsValid(s.body))
     {
+        wakeUntried(s.body);
         b3DestroyBody(s.body);
     }
     s = Slot{};

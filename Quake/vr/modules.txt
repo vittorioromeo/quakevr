@@ -218,7 +218,7 @@ server authoritative game/waypoints/map_dm3 game/waypoints/map_dm4 game/waypoint
 server authoritative game/weaponident_test game/weapons game/weapons_test game/world
 server authoritative vr/vr_blowline vr/vr_bodycontact vr/vr_box3d_api vr/vr_box3d_corpses
 server authoritative vr/vr_box3d_crush vr/vr_box3d_diag_piles vr/vr_box3d_diag_player vr/vr_box3d_flail
-server authoritative vr/vr_box3d_ledgebreak vr/vr_box3d_portaltest vr/vr_box3d_watertest vr/vr_box3d_presstest vr/vr_box3d_ragparts
+server authoritative vr/vr_box3d_ledgebreak vr/vr_box3d_floattest vr/vr_box3d_portaltest vr/vr_box3d_watertest vr/vr_box3d_presstest vr/vr_box3d_ragparts
 server authoritative vr/vr_box3d_standing vr/vr_box3d_struggle vr/vr_box3d_wornpack vr/vr_brushes_diag
 server authoritative vr/vr_burn_server vr/vr_closequarters vr/vr_edictindex vr/vr_foegrab_diag
 server authoritative vr/vr_geomodledge_test vr/vr_geomodprotect_test vr/vr_hull_diag

@@ -549,6 +549,13 @@ za::Vector<Item> pageDebugTests()
             .help("vr_box3d_water_test (map vrliquidtest, vr_geomod 1): crates dropped and thrown into a pool float and "
                   "bob near you, rest asleep far from you, wake when you come near, when touched and when the floods "
                   "change; a thrown axe and crate hurt a grunt on land and one standing in water. Console verdict."),
+        command("Props Asleep in the Air", "vr_physics_unsupported")
+            .help("vr_physics_unsupported: lists the props asleep with nothing under them (none should be), and how many "
+                  "are awake."),
+        command("Props Asleep in the Air Test", "vr_box3d_float_test")
+            .help("vr_box3d_float_test (map vrteleporters): a crate made asleep in the air falls; a stack's upper crate "
+                  "falls when the lower one goes or is moved; a stack left alone stays asleep. On any other map: no prop "
+                  "is asleep with nothing under it. Console verdict."),
         command("Clear the Piles", "vr_physics_clearpiles")
             .help("vr_physics_clearpiles: every prop these put there taken away, and every broken crate's pieces."),
         command("Physics Step Time", "vr_physics_steptime")
