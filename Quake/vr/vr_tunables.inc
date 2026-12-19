@@ -4049,8 +4049,8 @@ QVR_TUNABLE(vr_rain_dark, "0.015") // the light a drop keeps in the dark (0: non
 QVR_TUNABLE(vr_rain_alpha, "0.55") // 0..1: how solid a drop is
 QVR_TUNABLE(vr_rain_wet_sheen, "10") // how much wet ground's sheen grows at flat angles
 QVR_TUNABLE(vr_rain_wet_lobe, "0.5") // the breadth of its highlights: their lobe, times the dry one's
-QVR_TUNABLE(vr_rain_wet_dark, "0.72") // 0..1: how much darker stone and wood get wet
-QVR_TUNABLE(vr_rain_wet_lights, "1.8") // how strongly the map's lights (fires, lanterns, the moon) lie on wet ground
+QVR_TUNABLE(vr_rain_wet_dark, "0.8") // 0..1: how much darker stone and wood get wet
+QVR_TUNABLE(vr_rain_wet_lights, "1.5") // how strongly the map's lights (fires, lanterns, the moon) lie on wet ground
 QVR_TUNABLE(vr_rain_wet_streak, "0.45") // how long their streaks are, towards the eye (a slope)
 QVR_TUNABLE(vr_rain_wet_breadth, "0.1") // ... and how broad
 QVR_TUNABLE(vr_rain_boughs, "0.3") // of the rain, what comes through one cut-out bough of a tree (1: the boughs shelter nothing)
