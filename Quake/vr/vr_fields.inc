@@ -89,6 +89,7 @@ QVR_FIELD(offhand_lastreleasetime)
 QVR_FIELD(offhand_hotspot)
 QVR_FIELD(sawcord)
 QVR_FIELD(vr_flatscreen) // this player plays flatscreen (-flatscreenmode: his client's move; vr_server.cpp): QC VR_FlatPlay
+QVR_FIELD(worldtext) // a button's label: "{vronly}" first, a headset's button (flatpress::refuses)
 QVR_FIELD(handdrop)
 QVR_FIELD(handsynth)
 QVR_FIELD(vr_prone) // the player lies down (vr_prone: vr_hull.cpp isProne; vr_server.cpp): QC PlayerJump does nothing

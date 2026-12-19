@@ -458,6 +458,7 @@ struct Board
     bool              panel{false};    // a panel board (worldtext::isPanel): the gadget's image, none of its own
     gfx::RenderTarget target;
     int               width{0}, height{0}; // its image's virtual screen (font pixels), 0 before it is drawn
+    bool              greyed{false};       // its text dim (worldtext::WorldText::greyed)
     za::String        drawn;               // the text in its image
     glm::vec4         drawnPalette{-1.f};  // and the palette it was drawn in
     int               drawnFont{-1};       // and the font's style (fontstyle::generation(World))
@@ -528,6 +529,12 @@ za::SizeT tipDrawCount    = 0;
 {
     const float bright = CLAMP(0.f, vr_gadget_screen_brightness.value, 2.f);
     return glm::min(hsv(vr_worldtext_hue.value, 0.6f, bright), glm::vec3{1.f});
+}
+
+// A greyed board's (what it names can't be used): the same phosphor, most of it gone.
+[[nodiscard]] glm::vec3 boardText(bool greyed)
+{
+    return boardText() * (greyed ? 0.3f : 1.f);
 }
 
 [[nodiscard]] glm::vec3 boardFace()
@@ -1355,7 +1362,8 @@ void layoutBoard(za::SizeT index, const worldtext::WorldText& wt)
         b.text    = wt.text;
         b.changed = realtime;
     }
-    b.align = static_cast<Align>(wt.hAlign);
+    b.align  = static_cast<Align>(wt.hAlign);
+    b.greyed = wt.greyed;
     if (longest == 0)
     {
         return;
@@ -1400,7 +1408,7 @@ void layoutBoard(za::SizeT index, const worldtext::WorldText& wt)
          .halfH     = halfH,
          .pad       = pad,
          .charSize  = charSize,
-         .textColor = b.panel ? gadget::panelBoardPhosphor() : boardText(),
+         .textColor = b.panel ? gadget::panelBoardPhosphor() : boardText(b.greyed),
          .image     = b.panel       ? gadget::panelBoardTexture()
                       : b.width > 0 ? b.target.tex
                                     : 0,
@@ -1802,8 +1810,7 @@ void renderBoards()
     {
         return;
     }
-    const glm::vec3 text = boardText(), face = boardFace();
-    const glm::vec4 palette{vr_worldtext_hue.value, text.g, face.g, text.r};
+    const glm::vec3 face = boardFace();
     // (the font's style, and the control icons' controller: ctrlicons)
     const int style = fontstyle::generation(fontstyle::Surface::World) * 977 + static_cast<int>(ctrlicons::signature());
     int       images = 0;
@@ -1813,8 +1820,10 @@ void renderBoards()
         {
             continue;
         }
-        const int width  = b.columns * 8 + boardPad * 2;
-        const int height = b.rows * 8 + boardPad * 2;
+        const int       width  = b.columns * 8 + boardPad * 2;
+        const int       height = b.rows * 8 + boardPad * 2;
+        const glm::vec3 text   = boardText(b.greyed);
+        const glm::vec4 palette{vr_worldtext_hue.value, text.g, face.g, text.r};
         if (b.target.tex && b.drawn == b.text && b.drawnPalette == palette && b.drawnFont == style &&
             b.width == width && b.height == height)
         {
@@ -2525,7 +2534,8 @@ extern "C" void VR_DrawSceneOpaque()
             else
             {
                 ctrlicons::plain(wt.text, plainText); // (ctrlicons: the plain text has no icons)
-                layout(plainText, wt.pos, wt.angles, static_cast<Align>(wt.hAlign), wt.scale);
+                const glm::vec3 grey{0.35f};
+                layout(plainText, wt.pos, wt.angles, static_cast<Align>(wt.hAlign), wt.scale, false, wt.greyed ? &grey : nullptr);
             }
         }
         for (za::SizeT i = 0; i < imageBoardCount; i++) // (the menu panels in the world: queueImageBoard)

@@ -477,6 +477,13 @@ Str button_campaign_unavailable_text (Ent self)
 	return qstr::campaign_unavailable_restore_its_owned;
 }
 
+// A headset's button ("{vronly}" first in its label: the hub's VR Calibration) never answers a player on a flat screen.
+static bool buttonRefuses (Ent self, Ent player)
+{
+	return qvr::flatpress::refuses (NUM_FOR_EDICT (PROG_TO_EDICT (player.ofs ())),
+	                                NUM_FOR_EDICT (PROG_TO_EDICT (self.ofs ())));
+}
+
 // buttons.qc:112
 void button_fire (Ent self)
 {
@@ -495,6 +502,10 @@ void button_fire (Ent self)
 	if (t0 && QF (t1))
 	{
 		// return;
+		return;
+	}
+	if (buttonRefuses (self, self->enemy))
+	{
 		return;
 	}
 	// if(VR_AD_ButtonFire()) return; // AD support: preserve AD targets and states
@@ -700,7 +711,7 @@ void button_touch ()
 	}
 	// if(!MG_ButtonCanTouch(other)) return;
 	t0 = qc::MG_ButtonCanTouch (self, G->other);
-	if (!QI (t0))
+	if (!QI (t0) || buttonRefuses (self, G->other))
 	{
 		return;
 	}
@@ -918,7 +929,8 @@ void VR_Button_PressBy (Ent xPlayer, float xHand, Ent xButton)
 	int oself, t0;
 	// (flathandpress2: a weapon or a prop never presses a wall button a flat hand reaches for: the hand's touch does.)
 	if (qvr::flatpress::claims (NUM_FOR_EDICT (PROG_TO_EDICT (xPlayer.ofs ())),
-	                            NUM_FOR_EDICT (PROG_TO_EDICT (xButton.ofs ()))))
+	                            NUM_FOR_EDICT (PROG_TO_EDICT (xButton.ofs ()))) ||
+	    buttonRefuses (xButton, xPlayer))
 	{
 		return;
 	}

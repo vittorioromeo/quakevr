@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""hub_mode_test.py <agent> [vr | flat]: the hub's choice of a mode (hubmode, ROUND28), pressed as a player would.
+
+Driven through -cmdinbox (as hub_start_test.py), both runs at once, in two of the kit's lanes. The buttons' places are
+read from the map in the tree (quakevr/maps/vrstart.bsp).
+
+  vr: the chosen campaign's pillar burns as the map starts; a hand on ARENA MODE only selects it (the map stays, no
+      menu), the flame goes over to its pillar and burns on one alone, the Next Run panel has the arena's rows; a
+      campaign's button brings the campaign's rows back; Arena Mode again, then into the teleporter: the arena, with the
+      panel's Glass Cannon; the hub again: Arena Mode still the choice; a hand on VR CALIBRATION: its map.
+  flat: attack before VR CALIBRATION does nothing (the hand has no button to reach for), walking into it neither; attack
+      before ARENA MODE selects it; attack before PLAY TUTORIAL: its map.
+Ends "hub_mode_test: N passed, M failed".
+"""
+import os
+import re
+import struct
+import subprocess
+import sys
+import threading
+import time
+
+import qvrtest
+
+
+def buttons(tree):
+    """(target -> (lowest corner, highest corner)) of vrstart's buttons."""
+    with open(tree + "/quakevr/maps/vrstart.bsp", "rb") as f:
+        data = f.read()
+    lumps = [struct.unpack_from("<ii", data, 4 + 8 * i) for i in range(15)]
+    text = data[lumps[0][0]:lumps[0][0] + lumps[0][1]].decode("latin1")
+    found = {}
+    for block in re.findall(r"\{([^{}]*)\}", re.sub(r'"[^"]*"', lambda m: m.group(0).replace("{", "<").replace("}", ">"), text)):
+        keys = dict(re.findall(r'"([^"]*)" "([^"]*)"', block))
+        if keys.get("classname") == "func_button" and "model" in keys and "targetname" in keys:
+            at = lumps[14][0] + 64 * int(keys["model"][1:])
+            box = struct.unpack_from("<6f", data, at)
+            found[keys["targetname"]] = (box[:3], box[3:])
+    return found
+
+
+class Game:
+    """One game driven through its -cmdinbox."""
+
+    def __init__(self, agent, tree, name, lane, args):
+        self.inbox = tree + "/scratch/hub_mode_%s_inbox.txt" % name
+        self.log_path = qvrtest.game_dir(agent, lane) + "/qconsole.log"
+        self.marks = 0
+        open(self.inbox, "w").close()
+        self.run = subprocess.Popen(
+            [qvrtest.BASH, qvrtest.KIT + "/run.sh", agent, "-Script", "vr_log_flush_frames 1;map vrstart;wait10;echo HM_READY",
+             "-ExtraArgs", (args + " -cmdinbox " + self.inbox).strip(), "-Timeout", "300", "-Filter", "."],
+            stdout=open(tree + "/scratch/hub_mode_%s_run.txt" % name, "w"), stderr=subprocess.STDOUT,
+            env=qvrtest.lane_env(lane))
+        self.started = time.time()
+
+    def log(self):
+        try:
+            if os.path.getmtime(self.log_path) < self.started:
+                return ""
+            return open(self.log_path, encoding="latin1").read()
+        except OSError:
+            return ""
+
+    def wait_for(self, pattern, start=0, limit=120.0):
+        """The log from `start` on once `pattern` shows in it (None: it never did)."""
+        end = time.time() + limit
+        while time.time() < end:
+            text = self.log()[start:]
+            if re.search(pattern, text):
+                return text
+            if self.run.poll() is not None:
+                break
+            time.sleep(0.1)
+        return None
+
+    def send(self, line):
+        parts = []
+        for c in line.split(";"):
+            m = re.fullmatch(r"wait(\d+)", c.strip())
+            parts += qvrtest.waits(int(m.group(1))) if m else [c]
+        with open(self.inbox, "a") as f:
+            f.write(";".join(parts) + "\n")
+
+    def do(self, line, until=None):
+        """Sends it, then the log from there to its end's mark, or to `until`."""
+        start = len(self.log())
+        self.marks += 1
+        self.send(line + ("" if until else ";echo HM_MARK%d" % self.marks))
+        return self.wait_for(until or r"HM_MARK%d" % self.marks, start) or ""
+
+    def end(self):
+        self.send("disconnect;quit")
+        try:
+            self.run.wait(timeout=60)
+            return True
+        except subprocess.TimeoutExpired:
+            return False
+
+
+def stand(box, back):
+    """In front (south) of a button, facing it, its middle straight ahead."""
+    lo, hi = box
+    return (lo[0] + hi[0]) / 2, lo[1] - back, (lo[2] + hi[2]) / 2
+
+
+def burning(text):
+    """The pillars with a mark on them: {choice: level}."""
+    return {int(c): float(v) for c, v in re.findall(r"hub mark: \w+ on pillar (\d+) at [-\d ]+, level ([\d.]+)", text)}
+
+
+def rows(text):
+    m = re.search(r"Next Run panel: (.*)", text)
+    return [r.strip() for r in m.group(1).split("|")] if m else []
+
+
+def play_vr(agent, tree, places, check):
+    g = Game(agent, tree, "vr", 1, "")
+    if not check(g.wait_for("HM_READY") is not None, "VR: the hub loaded"):
+        return g.end()
+
+    def press(target, until=None):
+        # (the hand beside the button's face, then through it, then away)
+        x, y, z = stand(places[target], 0)
+        return g.do("setpos %g %g %g 0 90 0;noclip;wait5;vr_mock_hand_to main %g %g %g;wait20;vr_mock_hand_to main %g %g %g;"
+                    "wait20;vr_mock_hand_to main %g %g %g;wait10;noclip" %
+                    (x, y - 30, z + 4, x, y - 14, z, x, y + 3, z, x, y - 14, z), until)
+
+    arena = next(t for t in places if t.startswith("vr_activestartpaknameidx 100;"))
+    quake = next(t for t in places if t.startswith("vr_activestartpaknameidx 0;"))
+    seen = burning(g.do("god;notarget;vr_activestartpaknameidx 0;wait60;vr_hub_mark"))
+    check(seen == {0: 1.0}, "VR: the chosen campaign's pillar burns, alone (%s)" % seen)
+    text = g.do("vr_runsetup rows")
+    campaign = rows(text)
+    check("Ironman" in text and "Arena Mode" not in campaign, "VR: the panel has a campaign's rows (%d)" % len(campaign))
+
+    text = press(arena)
+    check("Arena Mode selected" in text, "VR: a hand on ARENA MODE selects it")
+    text = g.do("wait40;vr_hub_mark;vr_runsetup rows;status")
+    check(burning(text) == {100: 1.0}, "VR: its pillar burns, alone (%s)" % burning(text))
+    check(re.search(r"map:\s+vrstart", text) is not None, "VR: still in the hub, no menu's arena")
+    got = rows(text)
+    check(got[:1] == ["Arena Mode"] and any("Glass Cannon" in r for r in got) and not any("Ironman" in r for r in got),
+          "VR: the panel has the arena's rows (%s)" % " | ".join(got))
+
+    text = press(quake)
+    text += g.do("wait40;vr_hub_mark;vr_runsetup rows")
+    check(burning(text) == {0: 1.0} and rows(text) == campaign, "VR: a campaign's button: its pillar and rows again (%s)" % burning(text))
+
+    # A map loaded with the choice made: burning at once, nothing to grow.
+    text = g.do("vr_activestartpaknameidx 100;vr_runpick_glasscannon 1;map vrstart;wait10;vr_hub_mark")
+    check(burning(text) == {100: 1.0}, "VR: the map loaded anew: Arena Mode's pillar burns from the start (%s)" % burning(text))
+
+    text = g.do("setpos -1150 46 154 0 90 0;noclip", r"(?s)Run Setup: the portal starts Arena Mode.*Using protocol")
+    check(bool(text), "VR: into the teleporter: Arena Mode starts, no screen in between")
+    text = g.do("wait30;status;vr_run_glasscannon;vr_activestartpaknameidx")
+    check(re.search(r"map:\s+vrarena", text) is not None, "VR: the arena's map")
+    check(re.search(r'"vr_run_glasscannon" is "1"', text) is not None, "VR: ... with the panel's Glass Cannon")
+    check(re.search(r'"vr_activestartpaknameidx" is "100"', text) is not None, "VR: ... the hub's choice kept")
+    text = g.do("vr_runpick_glasscannon 0;map vrstart;wait10;vr_hub_mark;vr_activestartpaknameidx 0")
+    check(burning(text) == {100: 1.0}, "VR: back in the hub: Arena Mode still chosen")
+
+    text = press("map vrcalibration", r"Using protocol")
+    text = g.do("wait10;status") if text else ""
+    check(re.search(r"map:\s+vrcalibration", text) is not None, "VR: a hand on VR CALIBRATION: its room")
+    return g.end()
+
+
+def play_flat(agent, tree, places, check):
+    g = Game(agent, tree, "flat", 2, "-flatscreenmode")
+    if not check(g.wait_for("HM_READY") is not None, "flat: the hub loaded"):
+        return g.end()
+
+    def aim(target, back=40):
+        x, y, z = stand(places[target], back)
+        return "setpos %g %g %g 0 90 0;wait40;vr_flatpress_report" % (x, y, z - 22)
+
+    def reached(text):
+        m = re.search(r"flatpress: .* button (\d+),", text)
+        return int(m.group(1)) if m else -1
+
+    arena = next(t for t in places if t.startswith("vr_activestartpaknameidx 100;"))
+    text = g.do("god;notarget;vr_activestartpaknameidx 0;" + aim("map vrcalibration"))
+    check(reached(text) == 0, "flat: the hand has nothing to reach for at VR CALIBRATION (%d)" % reached(text))
+    text = g.do("+attack;wait5;-attack;wait60;+forward;wait60;-forward;wait30;status")
+    check(re.search(r"map:\s+vrstart", text) is not None and "Using protocol" not in text,
+          "flat: attack there, then walking into it: still the hub")
+    text = g.do(aim(arena))
+    check(reached(text) > 0, "flat: the hand reaches for ARENA MODE (%d)" % reached(text))
+    text = g.do("+attack;wait5;-attack;wait60;vr_hub_mark")
+    check("Arena Mode selected" in text and burning(text) == {100: 1.0}, "flat: attack selects it, its pillar burns (%s)" % burning(text))
+    tutorial = next(t for t in places if "map vrtutorial" in t)
+    g.do(aim(tutorial))
+    text = g.do("+attack;wait5;-attack", r"Using protocol")
+    text = g.do("wait10;status") if text else ""
+    check(re.search(r"map:\s+vrtutorial", text) is not None, "flat: attack at PLAY TUTORIAL: its map")
+    return g.end()
+
+
+def main():
+    agent = sys.argv[1] if len(sys.argv) > 1 else "round25"
+    only = sys.argv[2] if len(sys.argv) > 2 else ""
+    tree = qvrtest.tree(agent)
+    os.makedirs(tree + "/scratch", exist_ok=True)
+    tally = qvrtest.Tally("hub_mode_test")
+    lock = threading.Lock()
+
+    def check(ok, what):
+        with lock:
+            tally.check(ok, what)
+        return ok
+
+    places = buttons(tree)
+    plays = [p for name, p in (("vr", play_vr), ("flat", play_flat)) if only in ("", name)]
+    threads = [threading.Thread(target=lambda p=p: check(p(agent, tree, places, check), "the game quit")) for p in plays]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    return tally.verdict()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

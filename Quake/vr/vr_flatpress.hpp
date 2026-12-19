@@ -55,6 +55,11 @@ void apply(hands::State& s, const glm::vec3& aim);
 // it (vr_flat_press_hand_only). The server's touch (vr_physics.cpp).
 [[nodiscard]] bool claims(int playerNum, int buttonNum);
 
+// Whether button edict `buttonNum` is a headset's (its label starts "{vronly}": the hub's VR Calibration) and player edict
+// `playerNum` plays on a flat screen: never pressed by him, however he does it (QC button_touch, VR_Button_PressBy,
+// button_fire), nor reached for. Read each time: right at once when his mode changes. On the server's VM.
+[[nodiscard]] bool refuses(int playerNum, int buttonNum);
+
 // (flatpressmp) The server's tick (VR_ServerFrameEnd, vr_server.cpp): every flatscreen player's button reach found on
 // the server's VM -- a joining client's, the host's own found in apply below -- sent to that player alone
 // (QVR_SVC_FLATPRESS). His client poses its hand towards it; the posed hand's own touch presses the button as any

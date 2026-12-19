@@ -60,6 +60,7 @@
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_held.hpp"
+#include "vr_hubmark.hpp"
 #include "vr_shells.hpp"
 #include "vr_handrig.hpp"
 #include "vr_props.hpp"
@@ -133,7 +134,8 @@ void applyPre(const entity_t* e, bool mirrored, const glm::vec3* extra, const cl
     }
 
     // A swung torch's flame, flattened and stretched back (vr_walltorch.cpp), about its origin.
-    if (glm::vec3 k; walltorch::stretch(e, k))
+    // So is the flame on the hub's chosen pillar as it grows (vr_hubmark.cpp).
+    if (glm::vec3 k; walltorch::stretch(e, k) || hubmark::stretch(e, k))
     {
         ApplyScale(m, k.x, k.y, k.z);
     }

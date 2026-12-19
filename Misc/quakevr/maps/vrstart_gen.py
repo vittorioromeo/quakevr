@@ -1612,11 +1612,17 @@ CAMPAIGNS = [("QUAKE","vr_activestartpaknameidx 0; echo Quake selected: step int
              ("ARCANE" + N + "DIMENSIONS", "vr_activestartpaknameidx 6; echo Arcane Dimensions selected: step into the teleporter"),
              ("DWELL", "vr_activestartpaknameidx 7; echo Dwell selected: step into the teleporter"),
              ("QUOTH", "vr_activestartpaknameidx 8; echo Quoth selected: step into the teleporter"),
-             ("ARENA" + N + "MODE", "vr_runsetup arena")]
+             ("ARENA" + N + "MODE", "vr_activestartpaknameidx 100; echo Arena Mode selected: step into the teleporter")]
 # (LECTERNS_X's order, west to east: Select Campaign's order, Quake first: vr_menu.cpp pageCampaigns lists
 # vr_gamedir.cpp's campaigns[] by index, then Arena Mode; flatpolish, his note 2026-11-23.) The mods, Arcane Dimensions (6), Quoth (8) and Dwell (7), are chosen as the
 # campaigns are (the teleporter runs their launch: vr_gamedir.cpp, VR_CanChangeCampaignMap; QC's buttons.qc says when
-# one is not installed), Arena Mode's Run Setup at once (its Start: the arena, vr_menu_runsetup.inc).
+# one is not installed), and so is Arena Mode (hubmode: 100, vr_api_content.h VR_HUB_ARENA): the Next Run panel then
+# shows the arena's choices and the teleporter starts it.
+
+# What burns on the chosen campaign's lectern (hubmode, his words 2026-12-19: "either a ray of light or flame smoothly but
+# quickly appearing on top of it, instead of a boring "selected" label"): "flame" or "ray" (Quake/vr/vr_hubmark.cpp, which
+# reads the marks below from the map: `_vr_mark` the look, `_vr_choice` the campaign, `origin` the lectern's top).
+CHOICE_MARK = "flame"
 
 # the pavilion's settings: menu panels (func_vr_worldui: the engine's vr_worldui.cpp draws a VR Settings page on each,
 # pointed at with a hand's laser or, on a desktop screen, the view's middle; the trigger or attack clicks), in place of
@@ -1649,8 +1655,9 @@ def build_entities(mw):
     qx, qy = QUICK
     banner(mw, N.join(["NEW TO VR?", "The tutorial teaches the basics;", "calibration fits the game to your body."]),
            qx, qy - 6, 14 + 96, 270, "0.3")
-    button(mw, "VR" + N + "TUTORIAL", "skill 0; map vrtutorial", qx - 19, qy - 4, 14 + 40, 90)  # (on Easy: the start flow's)
-    button(mw, "VR" + N + "CALIBRATION", "map vrcalibration", qx + 19, qy - 4, 14 + 40, 90)
+    button(mw, "PLAY" + N + "TUTORIAL", "skill 0; map vrtutorial", qx - 19, qy - 4, 14 + 40, 90)  # (on Easy: the start flow's)
+    # ({vronly}: a headset's button: on a flat screen its label is greyed and it can't be pressed, vr_msgtokens.hpp)
+    button(mw, "{vronly}VR" + N + "CALIBRATION", "map vrcalibration", qx + 19, qy - 4, 14 + 40, 90)
     tip(mw, "vs2_welcome", "Welcome! Walk with the stick and follow" + N + "the torches up to the campaigns.",
         p["x"], p["y1"] + 160, p["z"] + 40, 260)
     # ---- the campaign terrace
@@ -1746,6 +1753,10 @@ def build_entities(mw):
     # Quake/vr/vr_continue.cpp). QC's func_button removes it when there is none (vr_continue_available); the engine
     # shows the save's map, campaign and time on a screen above it (vr_setup.cpp's drawOptionScreens).
     button(mw, "CONTINUE", "vr_continue", CONTINUE_STAND[0], CONTINUE_STAND[1], 14 + 42, 90)
+    # (after it: the choice's marks, an info_null each, gone as the map starts: the client reads them from the map)
+    for (label, cmd), lx in zip(CAMPAIGNS, LECTERNS_X):
+        mw.add({"classname": "info_null", "origin": "%g %g %g" % (gx + lx, LECTERN_Y + 11, zb + 68),
+                "_vr_mark": CHOICE_MARK, "_vr_choice": cmd.split(";")[0].split()[1]})
 
 
 WORLD_KEYS = {

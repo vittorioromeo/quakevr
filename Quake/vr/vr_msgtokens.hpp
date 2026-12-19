@@ -7,6 +7,9 @@
 //     and words, "{btn:mouse4}Mouse 4": vr_ctrlicons.hpp); "{key:<command>}": the first key bound to a
 //     command (+jump: SPACE; in flat play not one of the keys flat play reads itself, VR_FlatKeyOwned); none bound:
 //     "[<what>: not bound]" (a flat key's Controls label, else the command).
+//   - "{vronly}" first (a button's label, func_button's worldtext): a headset's thing. With a headset nothing; in
+//     flat-screen play the label is greyed ("{off}" put first: worldtext::WorldText::greyed) and the server lets no
+//     flat-screen player press the button (flatpress::refuses), nor does his hand reach for it. The hub's VR Calibration.
 // Resolved on the client from its own binds (a client in a multiplayer game sees his), again whenever they change
 // (signature()), so a rebind shows at once on what is up.
 #pragma once
@@ -15,6 +18,9 @@
 
 namespace qvr::msgtokens
 {
+
+inline constexpr const char* vrOnlyToken = "{vronly}";
+inline constexpr const char* offToken    = "{off}"; // a label greyed out: what it names can't be used now
 
 // Whether `text` holds a token (nothing to resolve otherwise).
 [[nodiscard]] bool has(const char* text);

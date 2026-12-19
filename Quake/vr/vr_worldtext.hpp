@@ -33,6 +33,8 @@ struct WorldText
     glm::vec3  angles{0.f};
     HAlign     hAlign{HAlign::Left};
     float      scale{1.f};
+    bool       greyed{false}; // the client's: what it names can't be used (its text came with "{off}" first, or with
+                              // "{vronly}" in flat-screen play: vr_msgtokens.hpp): drawn dim
 };
 
 // A panel board: a text that is not shown as text but says what a panel drawn by the wrist gadget's screen code holds
