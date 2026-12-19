@@ -15942,3 +15942,18 @@ His notes of the joined hub (15-55-05, 15-56-19): "Maybe if it could be a little
   flatpress_strafe_test 11/0, mp_hubmode 17/0, vr_multiview_check 112/0, water_ui_test.sh 16/0, menu paths 0 missing,
   build_boundary_test, checklist_tests_check 1155/0. The Quest build compiles. `build_boundary_test.py` needs
   `python Misc/quakevr/compile_db.py` first after a merge that adds files (it says which are missing).
+## arenapic: Arena Mode's picture made in advance too (branch agent/arenapic, 2026-12-19)
+
+The hub offers Arena Mode beside the campaigns, and its arch showed the shimmer until the arena had been entered.
+
+- **The walk** (`vr_prepare_pictures.cpp`) goes through what the hub's teleporter can start, not the campaigns alone:
+  the installed campaigns, then Arena Mode (`VR_HUB_ARENA`; its map `vrarena`, in Quake's campaign). So Setup makes its
+  picture, and `vr_gate_pictures`, also with `missing`; by name it is `vr_gate_pictures arena`.
+- **One place** says what a choice is (`vr_gatepicture.hpp`: `choiceOffered`, `choiceAfter`, `choiceNamed`,
+  `choiceName`, `choiceTitle`, `firstMap`): the gate, the walk and the command read it. Setup calls it "Arena Mode".
+- **Nothing of the game in play changes**: the hidden copy makes it, so the chosen campaign, or Arena Mode being chosen,
+  stays.
+- **Test**: `gate_pictures_test.py`: Arena Mode's is the last of Setup's, the same bytes from the command; chosen in the
+  hub, its picture shows without the arena ever entered, made anew by name and by `missing`, the choice unchanged.
+- **testbatch** (`run_batch.sh`): under a nested tree's name (`x/scratch/y`) the lock's folder could never be made and
+  the batch waited for ever; the name is flattened now, as run.sh's.

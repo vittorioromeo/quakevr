@@ -282,12 +282,6 @@ void forEachMapEntity(const qmodel_t* world, F&& f)
     return COM_FileExists(va("relit/%s/maps/%s.bsp", folder, map), nullptr) ? 1 : 0;
 }
 
-// The map a hub's choice begins in (Arena Mode: the arena, in Quake's campaign).
-[[nodiscard]] const char* firstMap(int choice)
-{
-    return choice == VR_HUB_ARENA ? "vrarena" : VR_CampaignStartMap(choice);
-}
-
 // The hub's choice the map in play belongs to.
 [[nodiscard]] int choiceHere(const char* map)
 {
@@ -296,7 +290,7 @@ void forEachMapEntity(const qmodel_t* world, F&& f)
 
 [[nodiscard]] Place placeOf(int campaign)
 {
-    const char* folder = VR_CampaignFolder(campaign == VR_HUB_ARENA ? 0 : campaign);
+    const char* folder = VR_CampaignFolder(choiceCampaign(campaign));
     const char* map    = firstMap(campaign);
     Place       p;
     p.campaign = campaign;
@@ -745,11 +739,7 @@ void pollPacking()
 [[nodiscard]] int chosenCampaign()
 {
     const int chosen = static_cast<int>(vr_activestartpaknameidx.value);
-    if (chosen == VR_HUB_ARENA)
-    {
-        return VR_CampaignInstalled(0) ? chosen : -1;
-    }
-    return chosen >= 0 && chosen < VR_CampaignCount() && VR_CampaignInstalled(chosen) ? chosen : -1;
+    return choiceOffered(chosen) ? chosen : -1;
 }
 
 void dropTexture()
@@ -917,6 +907,54 @@ bool possible()
 void setTaking(Taking taking)
 {
     st.taking = taking;
+}
+
+int choiceCampaign(int choice)
+{
+    return choice == VR_HUB_ARENA ? 0 : choice;
+}
+
+bool choiceOffered(int choice)
+{
+    const int campaign = choiceCampaign(choice);
+    return campaign >= 0 && campaign < VR_CampaignCount() && VR_CampaignInstalled(campaign);
+}
+
+int choiceAfter(int choice)
+{
+    if (choice == VR_HUB_ARENA)
+    {
+        return -1;
+    }
+    for (int c = choice + 1; c < VR_CampaignCount(); c++)
+    {
+        if (choiceOffered(c))
+        {
+            return c;
+        }
+    }
+    return choiceOffered(VR_HUB_ARENA) ? static_cast<int>(VR_HUB_ARENA) : -1;
+}
+
+int choiceNamed(const char* name)
+{
+    return !q_strcasecmp(name, "arena") ? static_cast<int>(VR_HUB_ARENA) : VR_CampaignIndexOf(name);
+}
+
+const char* choiceName(int choice)
+{
+    return choice == VR_HUB_ARENA ? "arena" : VR_CampaignFolder(choice);
+}
+
+const char* choiceTitle(int choice)
+{
+    return choice == VR_HUB_ARENA ? "Arena Mode" : VR_CampaignTitle(choice);
+}
+
+// The map a hub's choice begins in (Arena Mode: the arena, in Quake's campaign).
+const char* firstMap(int choice)
+{
+    return choice == VR_HUB_ARENA ? "vrarena" : VR_CampaignStartMap(choice);
 }
 
 void refresh(int campaign)

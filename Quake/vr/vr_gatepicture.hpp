@@ -53,8 +53,17 @@ enum class Taking
 };
 void setTaking(Taking taking);
 
-// `campaign`'s picture was made anew (by another copy of the game): the hub's gate reads it again if it shows it.
-void refresh(int campaign);
+// What the hub's teleporter can start (vr_activestartpaknameidx): a campaign's index, or VR_HUB_ARENA (Arena Mode).
+[[nodiscard]] bool        choiceOffered(int choice); // installed (Arena Mode: with Quake)
+[[nodiscard]] int         choiceAfter(int choice); // the next one offered (-1: the first), -1: no more; Arena Mode last
+[[nodiscard]] int         choiceNamed(const char* name); // its folder's (id1, hipnotic, ...), or "arena"; -1: none
+[[nodiscard]] const char* choiceName(int choice);
+[[nodiscard]] const char* choiceTitle(int choice);
+[[nodiscard]] int         choiceCampaign(int choice); // the campaign it is played in
+[[nodiscard]] const char* firstMap(int choice);
+
+// `choice`'s picture was made anew (by another copy of the game): the hub's gate reads it again if it shows it.
+void refresh(int choice);
 
 // VR_Shutdown, before the GL context and the pool go: what the pool still reads or writes finished.
 void shutdown();
