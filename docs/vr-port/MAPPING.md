@@ -273,7 +273,7 @@ map entity's prefix (`info_`, `item_`, `weapon_`, `monster_`, `func_`, `trigger_
 `quakevr/maps/vrstart.map` is written by `Misc/quakevr/maps/vrstart_gen.py`: **edit the script, not the .map** (it
 rewrites it). The .map opens in TrenchBroom (Valve format; each part a group: the terrain's three func_detail groups,
 each structure a func_detail, and the things spread over the map, pines, boulders, torch posts, crystals,
-func_details by 768-unit tile; ropes and brackets func_detail_illusionary, not solid; the barrels `vr_barrel` physics
+func_details by 768-unit tile; ropes and brackets func_detail_illusionary, the pines' boughs func_illusionary, not solid; the barrels `vr_barrel` physics
 props; the structural world is only the sealing box and the water)
 for looking, measuring and trying things; carry what you keep back into the script.
 
@@ -287,6 +287,7 @@ python Misc/quakevr/maps/vrstart_gen.py --compile --check 1000000  # and the hol
 python Misc/quakevr/maps/bsp_holes.py quakevr/maps/vrstart.bsp --rays 300000   # the hole test alone, any BSP
 python Misc/quakevr/maps/make_vs2_sky.py --hub         # the sky box (quakevr/gfx/env/vs2hub*.png, committed)
 python Misc/quakevr/make_hubground_textures.py         # the ground and the lake (qvr_hubground.wad and materials)
+python Misc/quakevr/make_hubpine_textures.py           # the pines' bark, needles and boughs (qvr_hubpine.wad)
 ```
 
 **Compiling**: qbsp is **ericw-tools 0.18.1's** (`-bsp2 -splitturb`; `--qbsp`), vis and light 2.0's (the author's

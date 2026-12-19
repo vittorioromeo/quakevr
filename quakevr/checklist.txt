@@ -155,6 +155,7 @@ Flat-screen or VR: The arrival's board says only where things are (up the steps:
 Flat-screen or VR: QUOTH and ARENA MODE, beside the right brazier, have the darker name plate QUAKE and SCOURGE OF ARMAGON have: their names read in the fire's light. {tags:vr,flatscreen} {test:hub_start}
 Flat-screen or VR: The hub's ground: dark dry cobbles with black joints and deep relief, like the pillars' stone beside them, and a paved way to the arch and the bridge; nothing pale or glinting beside the fires. {tags:vr,flatscreen} {test:hub_start_test}
 Flat-screen or VR: The hub's lake: dark, the moon glinting on it, and the cliffs across it fading into the night haze one behind the other, while the island and its signs stay clear. {tags:vr,flatscreen} {test:hub_start_test}
+Flat-screen or VR: The hub's pines: ragged old trees with drooping boughs and crooked trunks, no two alike, and a dead one before the moon behind the arch; walk under one (the boughs don't stop you, the trunk does) and look up. {tags:vr,flatscreen} {test:hub_start_test}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
