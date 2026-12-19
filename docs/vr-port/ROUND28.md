@@ -16106,9 +16106,13 @@ The VR hub has a light rain. Any map can have one: a line in `quakevr/data/weath
   fixture keeps its front lit (two lanterns' light less, one more). The welcome sign says: "Up the steps: press a campaign's stone, then step into
   the portal." **The compiled map is not committed**: the round's hub build needs a new compile of vrstart_gen.py.
 - **How well it lines up** (the map's first covered frame against the map uncovered, `scratch` phase correlation): Quake's
-  start within 2 pixels at 960x540 and 1 to 3 at 1680x720 (21:9), the floor at one's feet 7 to 9 (the picture is one
+  start within 3 pixels at 1280x720 and at 1680x720 (21:9), the floor at one's feet 9 or 10 (the picture is one
   point's, seen in full only straight ahead). The map's torches and lava are brighter than the picture's.
 - **Cost:** one shader over the view, only in the second it runs; the picture's texture (2048 square) is kept over the load
   instead of freed with the hub. Nothing otherwise. **The Quest** compiles; the violet runs there (a blend the view
   has already), the picture never (a headset has none). Not measured on the headset: what the compositor shows while
   the load blocks, and the longest gap between two frames there.
+- **Tests** (the hub compiled from this generator): hub_transition_test.py flat 35/0, headset 36/0 (it starts, ends, and ends after a campaign
+  refused and a map that isn't there); hub_start_test 7/0, hub_picture_test 33/0, hub_mode_test 46/0,
+  gate_pictures_test 29/0, vr_worldui_map_test headset 38/0, flat 44/0, vr_weather_test 28/0 and 36/0, mp hubmode 17/0, menu paths 0
+  missing, build_boundary_test. A step taken before the arch has read its picture from the disk gets the violet.

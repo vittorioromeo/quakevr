@@ -88,6 +88,7 @@ def main():
               "%s: nothing over the view (%s, blend %s)" % (what, m and m.group(1), b and b.group(1)))
 
     def hub(choice):
+        state["hub"] = state["at"]
         send("-forward;map vrstart;vr_activestartpaknameidx %d;wait30" % choice)
         mark()
 
@@ -103,6 +104,11 @@ def main():
         check(wait_for(r"gate transition: over") is not None, "%s: the map uncovered" % what)
         send("-forward")
         idle(what)
+
+    def shown():
+        """The arch has its picture (read on the pool: a step before that rightly takes the violet)."""
+        state["at"] = state["hub"]
+        check(wait_for(r"gate picture: id1/start.* shown") is not None, "the arch shows its picture")
 
     picture = "the picture" if flat else "violet"
     try:
@@ -120,9 +126,9 @@ def main():
             check(wait_for(r"gate picture: id1/start.* packed, [1-9]") is not None, "its picture taken on the way out")
 
             hub(0)
+            shown()
             send("wait60")
             mark()
-            check("id1/start" in log()[-200000:], "the hub again")
             through(WALK, "with its picture", picture, "start")
 
             send("changelevel e1m1")
@@ -144,6 +150,7 @@ def main():
             check("cannot find map" in text, "a map that isn't there: the error as before")
             idle("a map that isn't there")
             hub(0)
+            shown()
             send("wait60")
             through("vr_gate_step go changelevel start", "after the failures", picture, "start")
     finally:
