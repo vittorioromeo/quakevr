@@ -63,15 +63,20 @@ constexpr int   maxLights = 8; // CutLights
 constexpr int   mapLights = 5; // of them the map's at most, the rest for the moving ones
 
 // How wood is cut (vr_carvedtext_glsl.h's Cut and Paint).
-constexpr float     wallSlope  = 2.f;            // the groove's walls: down so many times as far as across
-constexpr float     floorDepth = 3.6f;           // texels (a capital is capTall * grain of them)
-constexpr float     brink      = 0.5f;           // its rounding, texels
-constexpr float     around     = 45.f;           // the light from all round, beside what a map light at 100 gives
-constexpr glm::vec3 charred{0.1f, 0.08f, 0.07f}; // what the cut's inside is multiplied by
+constexpr float     wallSlope  = 3.f;              // the groove's walls: down so many times as far as across
+constexpr float     floorDepth = 8.f;              // texels (a capital is capTall * grain of them)
+constexpr float     brink      = 0.5f;             // its rounding, texels
+constexpr float     around     = 45.f;             // the light from all round, beside what a map light at 100 gives
+constexpr glm::vec3 charred{0.15f, 0.12f, 0.105f}; // what the cut's inside is multiplied by
 
 // The thin dark-wood band round the letters: a stain in the wood, so its own colour and light show through.
 constexpr glm::vec3 bandWood{0.5f, 0.41f, 0.34f};
 constexpr float     bandWidth = 3.5f; // texels
+
+// The cut's edges at its brink, so that it reads as deep from any side: the upper left one in shadow, the lower right
+// one lit, where the char is worn to the wood.
+constexpr glm::vec3 edgeWood{0.64f, 0.525f, 0.42f};
+constexpr float     edgeWidth = 2.f; // texels: a third of a font pixel
 
 struct Corner
 {
@@ -83,7 +88,7 @@ struct Corner
 
 struct Ubo
 {
-    glm::vec4 right, up, facing, cut, paint, rim;
+    glm::vec4 right, up, facing, cut, paint, rim, edge;
     glm::vec4 lights[maxLights];
 };
 
@@ -459,7 +464,8 @@ void drawText(za::SizeT index, const worldtext::WorldText& wt, const glm::vec3& 
     {
         ubo.lights[i] = lit.lights[i];
     }
-    ubo.cut = {wallSlope, floorDepth, brink, static_cast<float>(addDlights(ubo, lit.count, wt.pos, facing))};
+    ubo.edge = {edgeWood, edgeWidth};
+    ubo.cut  = {wallSlope, floorDepth, brink, static_cast<float>(addDlights(ubo, lit.count, wt.pos, facing))};
 
     GLuint  uboBuf = 0, buf = 0;
     GLbyte *uboOfs = nullptr, *ofs = nullptr;
