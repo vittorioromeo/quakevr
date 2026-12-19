@@ -119,6 +119,8 @@ void write(Product            p,
            unsigned    b,
            const void* data,
            za::SizeT   length);
+// Any thread: the player's file of `key` removed, if there (one about to be written anew).
+void forget(Product p, const char* build, unsigned long long key, const char* ext);
 // Any thread (a skin's normal map job, vr_normalmaps.cpp VR_SkinNormalsPost): the RGBA file of `key` in `folder`
 // (folderOf's, taken on the main thread) read into `rgba` (width x height x 4): 1 read, 2 none, 3 there but amiss.
 // Counts nothing and reads no cvar: the main thread notes what it found (noteRgbaRead) at the job's join.

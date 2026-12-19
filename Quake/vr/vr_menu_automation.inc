@@ -592,6 +592,10 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_gate_picture: the hub teleporter's picture of the place it leads to - the gate found, the campaign "
                   "chosen, whether its picture is shown (none: that map not entered yet since it was installed or "
                   "relit, the shimmer shows) - and what taking the last one cost. \"off\" and \"on\" hide and show it."),
+        command("Make The Missing Campaigns' Pictures", "vr_gate_pictures missing")
+            .help("vr_gate_pictures missing: as Graphics > Relighting's Make Every Campaign's Picture, but only those not "
+                  "there yet, or of a map that looks different now (what Setup does). vr_gate_pictures <campaign>: one "
+                  "(id1, hipnotic, rogue, dopa, mg1, mg3, ad, dwell, quoth)."),
         command("Take The Hub Gate's Picture Again", "vr_gate_picture take")
             .help("On a campaign's first map, standing where you arrive: its picture for the hub's teleporter taken "
                   "anew (it is taken by itself the first time you enter the map)."),

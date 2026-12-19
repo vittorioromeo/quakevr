@@ -59,6 +59,9 @@ void              seatTestFrame();    // its step, once a host frame (the seats'
 // vertex buffers built again now, not in the first frame drawn (upload's: 17-35 ms after a cold load).
 void integrateFinished();
 
+// The bakes under way waited for, then taken in (vr_ao_finish; a place's picture made in advance).
+void finish();
+
 // The background warm-up's (vr_warmup.cpp, a pool thread): a .mdl's bake made and written to the disk cache unless its
 // file is there, exactly as a load's would be: its poses in order (`verts`: numposes x numverts trivertx_t, 4 bytes
 // each), its triangles' vertices (`tris`: 3 a triangle, in the file's order), its scale and origin.

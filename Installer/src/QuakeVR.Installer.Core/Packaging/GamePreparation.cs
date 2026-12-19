@@ -41,6 +41,14 @@ public sealed class PreparationResult
     public int HullMapsFailed { get; set; }
     public int HullFiles { get; set; }
     public double HullMegabytes { get; set; }
+    /// <summary>The hub's portal pictures asked for (<c>-preparepictures</c>): each installed campaign's first map
+    /// loaded once, its picture made unless one of what the map shows now is there.</summary>
+    public bool PicturesAsked { get; set; }
+    /// <summary>Nothing but those (after a mod added once the preparation was done).</summary>
+    public bool PicturesOnly { get; set; }
+    public int PicturesMade { get; set; }
+    public int PicturesKept { get; set; }
+    public int PicturesFailed { get; set; }
     /// <summary>Why it stopped early (null: it did not).</summary>
     public string? Error { get; set; }
     public TimeSpan Elapsed { get; set; }
@@ -55,7 +63,8 @@ public sealed class PreparationResult
 /// Machine; the engine passes over the others), then, when the relight is pending, Quake's and the official packs' maps
 /// relit with the bundled ericw-tools, exactly as the game's first start would (the same command,
 /// <c>vr_relight_batch official</c>, so the game finds them current and relights nothing; not the Map Library's nor Arcane
-/// Dimensions' maps, 1-2 minutes each: the author's decision, 2026-11-17, the game's Graphics > Relighting does those). A relight that
+/// Dimensions' maps, 1-2 minutes each: the author's decision, 2026-11-17, the game's Graphics > Relighting does those), and last
+/// the pictures the hub's portal shows of each installed campaign's first map, as it is relit. A relight that
 /// finished removes the first-start marker (<see cref="FirstStartRelight"/>); one that did not (skipped, failed, no
 /// light.exe) leaves it, and the game relights at its first start as before. Never fatal: the install is done already.
 /// </summary>
@@ -80,6 +89,9 @@ public static class GamePreparation
     /// the author's PC, ~0.9 s each).</summary>
     const double HullsPart = 0.25;
 
+    /// <summary>The share of the bar the hub's portal pictures take, at its very end (1-3 s a campaign).</summary>
+    const double PicturesPart = 0.08;
+
     /// <summary>Within the maps' share: Quake VR's first maps up to this, then the hub's guns and models, then the
     /// installed campaigns from <see cref="CampaignsFrom"/> to the end.</summary>
     const double FirstMapsTo = 0.6;
@@ -88,9 +100,10 @@ public static class GamePreparation
 
     /// <summary>The game's command line: the shortcut's, then the preparation run's switches (as the motion review starts
     /// its copies: the mock headset, so no VR runtime is opened; no config written; no player's autoexec; no sound).</summary>
-    public static ProcessStartInfo StartInfo(string installDir, string quakeDir, bool relight, bool hulls = true)
+    /// <param name="picturesOnly">The hub's portal pictures alone: nothing else of the run.</param>
+    public static ProcessStartInfo StartInfo(string installDir, string quakeDir, bool relight, bool hulls = true, bool picturesOnly = false)
     {
-        var extra = $"-prepare {LaunchCommand.Quote(ProgressPath(installDir))}{(relight ? " -preparerelight" : "")}{(hulls ? " -preparehulls" : "")} " +
+        var extra = $"-prepare {LaunchCommand.Quote(ProgressPath(installDir))}{(relight ? " -preparerelight" : "")}{(hulls ? " -preparehulls" : "")} -preparepictures {(picturesOnly ? "only " : "")}" +
                     "-noconfigwrite -noautoexec -nosound -nomapindex -noaddons -window -width 640 -height 360 +vr_backend mock";
         var info = new ProcessStartInfo(Path.Combine(installDir, LaunchCommand.Exe), LaunchCommand.Arguments(quakeDir, installDir, LaunchVariant.Vr, extra))
         {
@@ -120,12 +133,21 @@ public static class GamePreparation
             "vrstart" => "the hub",
             _ => m,
         };
-        static string Campaign(string folder) =>
-            ExpansionDetector.Campaigns.FirstOrDefault(c => string.Equals(c.Folder, folder, StringComparison.OrdinalIgnoreCase))?.Title ?? folder;
+        static string Campaign(string folder) => folder.ToLowerInvariant() switch
+        {
+            "id1" => "Quake",
+            Dwell.Folder => Dwell.Spec.Title,
+            Quoth.Folder => Quoth.Spec.Title,
+            var f => ExpansionDetector.Campaigns.FirstOrDefault(c => c.Folder == f)?.Title ?? folder,
+        };
         switch (words[0])
         {
             case "start":
                 r.Started = true;
+                if (r.PicturesOnly)
+                {
+                    return new PreparationProgress(0, "Preparing the hub's pictures", "Making the pictures the hub's portal shows of the campaigns just added.");
+                }
                 return new PreparationProgress(0, "Preparing the game", $"Preparing the game ({string.Join(' ', words.Skip(1))}): its first maps and every model loaded once" +
                                                                    (r.RelightAsked ? ", then Quake's and the official mission packs' maps relit" : "") +
                                                                    (r.HullsAsked ? ", then their collision made" : "") + ", so the first start doesn't wait for them.");
@@ -233,10 +255,33 @@ public static class GamePreparation
                 r.HullFiles = F("files");
                 r.HullMegabytes = fields.TryGetValue("mb", out var mb) && double.TryParse(mb, NumberStyles.Float, CultureInfo.InvariantCulture, out var m) ? m : 0;
                 var seconds = words[^1].Contains('=') ? "?" : words[^1];
-                return new PreparationProgress(1, null, $"Prepared the collision of {F("ok")} of Quake's and the mission packs' maps ({r.HullFiles} files, " +
+                return new PreparationProgress(HullsEnd(r), null, $"Prepared the collision of {F("ok")} of Quake's and the mission packs' maps ({r.HullFiles} files, " +
                                                         $"{r.HullMegabytes.ToString("0", CultureInfo.InvariantCulture)} MB; {seconds} s): their first visits load faster" +
                                                         (F("failed") > 0 ? $"; {F("failed")} not prepared (made at their first visit)." : "."));
             }
+            case "step" when words.Length >= 5 && words[1] == "pictures":
+            {
+                var i = Int(words[2]);
+                var n = Math.Max(1, Int(words[3]));
+                return new PreparationProgress(HullsEnd(r) + PicturesShare(r) * (i - 1) / n, $"Preparing the hub's picture of {Campaign(words[4])} ({i} of {n})");
+            }
+            case "picture" when words.Length >= 4:
+                switch (words[2])
+                {
+                    case "made":
+                        ++r.PicturesMade;
+                        return null; // (the status line says it; the result counts them)
+                    case "kept":
+                        ++r.PicturesKept;
+                        return null;
+                    default:
+                        ++r.PicturesFailed;
+                        return new PreparationProgress(null, null, $"The hub's picture of {Campaign(words[1])} could not be made: the game makes it at your first visit.", LogLevel.Warning);
+                }
+            case "result" when words.Length >= 6 && words[1] == "pictures":
+                return new PreparationProgress(1, null, $"The pictures the hub's portal shows of the campaigns: {r.PicturesMade} made" +
+                                                        (r.PicturesKept > 0 ? $", {r.PicturesKept} made before and kept" : "") +
+                                                        (r.PicturesFailed > 0 ? $", {r.PicturesFailed} not made" : "") + $" ({words[^1]} s).");
             case "done":
                 r.Finished = true;
                 return new PreparationProgress(1, null);
@@ -244,22 +289,29 @@ public static class GamePreparation
                 return null;
         }
 
-        // The bar: the maps, then the relight (when asked), then the hulls (when asked) at the end.
+        // The bar: the maps, then the relight (when asked), the hulls (when asked), the hub's pictures at the end.
+        static double PicturesShare(PreparationResult r) => r.PicturesOnly ? 1.0 : r.PicturesAsked ? PicturesPart : 0.0;
         static double HullsShare(PreparationResult r) => r.HullsAsked ? HullsPart : 0.0;
-        static double RelightEnd(PreparationResult r) => 1.0 - HullsShare(r);
+        static double HullsEnd(PreparationResult r) => 1.0 - PicturesShare(r);
+        static double RelightEnd(PreparationResult r) => HullsEnd(r) - HullsShare(r);
         static double MapsShare(PreparationResult r) => r.RelightAsked ? MapsPart : RelightEnd(r);
     }
 
     /// <summary>Runs the game's preparation and waits for it (<paramref name="ct"/>: stops it, with its light
     /// processes). Then, with the relight finished, the first-start marker removed and install.json says so.</summary>
     public static Task<PreparationResult> RunAsync(string installDir, string quakeDir, bool relight, bool hulls, IProgress<PreparationProgress>? progress,
-        CancellationToken ct) => Task.Run(() => Run(installDir, quakeDir, relight, hulls, progress, ct), CancellationToken.None);
+        CancellationToken ct, bool picturesOnly = false) =>
+        Task.Run(() => Run(installDir, quakeDir, relight, hulls, progress, ct, picturesOnly), CancellationToken.None);
 
     /// <param name="hulls">The common maps' collision too (Options: "Prepare collision for Quake's maps", ticked by
     /// default): Quake's and the mission packs' single-player maps loaded once after the relight.</param>
-    public static PreparationResult Run(string installDir, string quakeDir, bool relight, bool hulls, IProgress<PreparationProgress>? progress, CancellationToken ct)
+    /// <param name="picturesOnly">Nothing but the hub's portal pictures (they are part of every run): for the mods,
+    /// which are added after the preparation.</param>
+    public static PreparationResult Run(string installDir, string quakeDir, bool relight, bool hulls, IProgress<PreparationProgress>? progress, CancellationToken ct,
+        bool picturesOnly = false)
     {
-        var result = new PreparationResult { RelightAsked = relight, HullsAsked = hulls };
+        (relight, hulls) = (relight && !picturesOnly, hulls && !picturesOnly);
+        var result = new PreparationResult { RelightAsked = relight, HullsAsked = hulls, PicturesAsked = true, PicturesOnly = picturesOnly };
         var watch = Stopwatch.StartNew();
         var path = ProgressPath(installDir);
         var exe = Path.Combine(installDir, LaunchCommand.Exe);
@@ -276,7 +328,7 @@ public static class GamePreparation
         Process process;
         try
         {
-            process = Process.Start(StartInfo(installDir, quakeDir, relight, hulls)) ?? throw new InvalidOperationException("no process");
+            process = Process.Start(StartInfo(installDir, quakeDir, relight, hulls, picturesOnly)) ?? throw new InvalidOperationException("no process");
         }
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException)
         {

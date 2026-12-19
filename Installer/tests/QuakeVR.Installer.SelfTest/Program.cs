@@ -795,6 +795,19 @@ var tests = new List<(string Name, Action Body)>
         p = GamePreparation.Apply(new PreparationResult { RelightAsked = true, HullsAsked = true }, "relight 100 x");
         True(p?.Fraction is > 0.74 and < 0.76, "with the hulls the relight ends at their part's start");
         True(GamePreparation.Apply(new PreparationResult { HullsAsked = true }, "step hulls 1 2 e1m1")?.Fraction is > 0.74 and < 0.76, "no relight: the hulls after the maps' part");
+        // The hub's portal pictures (-preparepictures), last: each campaign's title and place, one failed a warning.
+        string[] pictures = ["step pictures 1 4 id1", "picture id1 made 1.2", "step pictures 2 4 hipnotic", "picture hipnotic kept 0.8",
+            "step pictures 3 4 dwell", "picture dwell failed 2.1", "step pictures 4 4 quoth", "picture quoth made 1.4", "result pictures made=2 kept=1 failed=1 5.5"];
+        var g = new PreparationResult { RelightAsked = true, HullsAsked = true, PicturesAsked = true };
+        var gp = pictures.Select(l => GamePreparation.Apply(g, l)).ToList();
+        True(g is { PicturesMade: 2, PicturesKept: 1, PicturesFailed: 1 }, "pictures: made, kept and failed counted");
+        True(gp[0]?.Status == "Preparing the hub's picture of Quake (1 of 4)" && gp[0]!.Fraction is > 0.9 and < 0.95, "pictures' first step: its status, after the rest");
+        True(gp[2]?.Status?.Contains("Scourge of Armagon (2 of 4)") == true && gp[4]?.Status?.Contains("Dwell") == true && gp[6]?.Status?.Contains("Quoth") == true, "the campaigns' titles, the mods' too");
+        True(gp[1] is null && gp[3] is null && gp[5]?.Level == LogLevel.Warning && gp[5]!.Log!.Contains("first visit"), "one failed: a warning, the others go on");
+        True(gp[8]?.Fraction == 1 && gp[8]!.Log!.Contains("2 made, 1 made before and kept, 1 not made (5.5 s)"), "the pictures' result");
+        True(GamePreparation.Apply(g, hulls[^1])?.Fraction is > 0.9 and < 0.95, "with the pictures the hulls end before the bar's end");
+        var only = new PreparationResult { PicturesAsked = true, PicturesOnly = true };
+        True(GamePreparation.Apply(only, "start x")?.Log?.Contains("just added") == true && GamePreparation.Apply(only, "step pictures 3 4 ad")?.Fraction == 0.5, "pictures alone: the whole bar");
         True(!Read(true, "result relight ended=1 maps=12 relit=9 skipped=2 failed=1 cancelled=0 own=11 | x", "done").RelightDone, "a map failed: not done");
         True(!Read(true, "result relight ended=1 maps=12 relit=9 skipped=0 failed=0 cancelled=3 own=11 | x", "done").RelightDone, "cancelled: not done");
         True(!Read(true, "result relight ended=0 maps=0 relit=0 skipped=0 failed=0 cancelled=0 own=0 | ericw-tools' light not found", "done").RelightDone, "no light.exe: not done");
@@ -810,12 +823,13 @@ var tests = new List<(string Name, Action Body)>
         }, null, CancellationToken.None);
         var info = GamePreparation.StartInfo(target, quake, relight: true);
         True(info.Arguments.StartsWith(LaunchCommand.Arguments(quake, target, LaunchVariant.Vr), StringComparison.Ordinal), "the shortcut's arguments first");
-        foreach (var a in new[] { "-prepare \"", "-preparerelight", "-preparehulls", "+vr_backend mock", "-noconfigwrite", "-noautoexec", "-nosound" })
+        foreach (var a in new[] { "-prepare \"", "-preparerelight", "-preparehulls", "-preparepictures -noconfigwrite", "+vr_backend mock", "-noconfigwrite", "-noautoexec", "-nosound" })
         {
             True(info.Arguments.Contains(a, StringComparison.Ordinal), $"argument {a}");
         }
         True(!GamePreparation.StartInfo(target, quake, relight: false).Arguments.Contains("-preparerelight"), "no relight: no -preparerelight");
         True(!GamePreparation.StartInfo(target, quake, relight: true, hulls: false).Arguments.Contains("-preparehulls"), "no hulls: no -preparehulls");
+        True(GamePreparation.StartInfo(target, quake, false, false, picturesOnly: true).Arguments.Contains(" -preparepictures only -noconfigwrite"), "the pictures alone");
         Eq("1", info.Environment["QVR_TEST_HIDDEN"], "hidden");
         Eq("1", info.Environment["QVR_NO_ERROR_DIALOG"], "no error dialog");
         Eq(target, info.WorkingDirectory, "started in the install");
@@ -836,6 +850,9 @@ var tests = new List<(string Name, Action Body)>
                 True(src.Contains("\"-preparehulls\"") && src.Contains("\"step hulls %d %d %s\"") && src.Contains("\"hulls %s ok %.1f files=%d\"") &&
                      src.Contains("\"hulls %s failed %.1f\"") && src.Contains("\"result hulls ok=%d failed=%d files=%d written=%d mb=%.1f %.1f\"") &&
                      src.Contains("\"setup_hulls.txt\""), "the engine's hulls lines and list");
+                var pics = File.ReadAllText(Path.Combine(d.FullName, "Quake", "vr", "vr_prepare_pictures.cpp"));
+                True(src.Contains("\"-preparepictures\"") && src.Contains("\"only\"") && pics.Contains("\"step pictures %d %d %s\"") &&
+                     pics.Contains("\"picture %s %s %.1f\"") && pics.Contains("\"result pictures made=%d kept=%d failed=%d %.1f\""), "the engine's pictures lines");
                 // The installer's relight (this run's and the first-start marker's) is the stock game's and the official
                 // packs' maps only: not the Map Library's nor AD's (the author's decision, 2026-11-17).
                 var relightCpp = File.ReadAllText(Path.Combine(d.FullName, "Quake", "vr", "vr_relight.cpp"));
