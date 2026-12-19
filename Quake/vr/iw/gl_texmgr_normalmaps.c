@@ -172,6 +172,16 @@ qboolean TexMgr_NormalMapAuthored (gltexture_t *glt)
 
 /*
 ================
+TexMgr_HeightSpread -- QVR: how a world normal map's heights are spread (VR_HeightSpread); all 0 for any other texture
+================
+*/
+const unsigned *TexMgr_HeightSpread (const gltexture_t *nm)
+{
+	return nm && gltextures_base ? normalmap_spread[nm - gltextures_base] : normalmap_nospread;
+}
+
+/*
+================
 TexMgr_NormalMapGenerated -- QVR: a normal map's verified generated components (1 normal, 2 height: vr/vr_pbr.cpp),
 resolved from its source when it was made; 0 for any other texture
 ================

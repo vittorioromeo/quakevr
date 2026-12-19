@@ -531,6 +531,7 @@ DRAW_ELEMENTS_INDIRECT_COMMAND \
 "	vec4	detail; // QVR: the texture's detail (vr/vr_detail.cpp): s and t scales (s < 0: axes swapped), strength (0 none), layer\n"\
 "	vec4	extmat; // QVR: x/w generated normal/height multipliers; y/z external sheen/hardness\n"\
 "	vec4	retro; // QVR: retro textures (vr_retro.h): xy the texture's Quake size, z its set (0: the instance's)\n"\
+"	uvec4	spread; // QVR: the height under which each 15th of its texels lie, a byte each (VR_HeightSpread; 0: no heights)\n"\
 /* QVR END */ \
 "};\n"\
 "const uint\n"\
@@ -790,6 +791,9 @@ QVR_WORLD_VS_OUTPUTS // QVR: the world vertex shader's Quake VR outputs
 "	out_glow = instance.glow; // QVR\n"
 "	out_pdepth = instance.parallax * call.extmat.w; // QVR\n"
 "	out_uvclamp = call.uvclamp; // QVR\n"
+"#if !defined(GL_ES) && MODE != 2\n" // QVR: the wet ground's puddles (vr/vr_glsl_wet.h)
+"	out_spread = call.spread;\n"
+"#endif\n"
 "	out_detail = call.detail; // QVR\n"
 "	out_extmat = call.extmat; // QVR\n"
 "	out_aoself = instance.aoself; // QVR\n"

@@ -1301,6 +1301,23 @@ extern "C" void VR_LoadJobsJoinFrame(void)
     VR_SkinNormalsCommitDone();
 }
 
+extern "C" void VR_HeightSpread(const byte* data, const int n, unsigned out[4])
+{
+    unsigned counts[256]{};
+    for (int i = 0; i < n; i++)
+        counts[data[i * 4 + 3]]++;
+    out[0] = out[1] = out[2] = out[3] = 0;
+    int      h                        = 0;
+    unsigned sum                      = counts[0];
+    for (int k = 0; k < 16; k++)
+    {
+        const unsigned want = static_cast<unsigned>(static_cast<unsigned long long>(n - 1) * k / 15);
+        while (sum <= want && h < 255)
+            sum += counts[++h];
+        out[k >> 2] |= static_cast<unsigned>(h) << ((k & 3) * 8);
+    }
+}
+
 /*
 ================
 VR_MakeNormalMap -- a normal map's texels (`data`, RGBA, glt's size once mipmapped down) made: the world's normal maps

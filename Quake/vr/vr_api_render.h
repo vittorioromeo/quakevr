@@ -727,6 +727,9 @@ extern "C"
                           int                  flags); // content-addressed world companions; authored components first
     unsigned char* VR_PBRImage(const char* name, int* width, int* height, enum srcformat* fmt); // reloadable component composition
     void VR_PBRForget(struct gltexture_s* base);
+    // How a height map's heights (data's alpha, n texels) are spread: the height under which k 15ths of the texels lie,
+    // a byte each from the lowest of out[0]. The wet ground floods a share of each texture by it (vr_glsl_wet.h).
+    void VR_HeightSpread(const byte* data, int n, unsigned out[4]);
     int  VR_PBRGeneratedFlags(
         const char* source); // TexMgr_LoadNormalMap: a new normal map's verified generated components (1 normal, 2 height)
     int  VR_PBREnabled(void); // vr_pbr: content companions, and an embedded world texture's authored _norm/_bump lookup

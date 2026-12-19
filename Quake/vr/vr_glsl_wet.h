@@ -56,6 +56,23 @@
     "	f = f * f * (3.0 - 2.0 * f);\n"                                                                                                                             \
     "	return mix(mix(WetHash(i), WetHash(i + vec2(1.0, 0.0)), f.x), mix(WetHash(i + vec2(0.0, 1.0)), WetHash(i + vec2(1.0)), f.x), f.y);\n"                       \
     "}\n"                                                                                                                                                         \
+    "float WetStep(int k) // the height under which k 15ths of the texture's texels lie\n"                                                                        \
+    "{\n"                                                                                                                                                         \
+    "	return float(bitfieldExtract(in_spread[k >> 2], (k & 3) * 8, 8)) / 255.0;\n"                                                                                \
+    "}\n"                                                                                                                                                         \
+    "float WetPool(vec2 at, float h, float lod, float low) // 0 dry .. 1 under water, with WetDims.w of each texture's own heights flooded\n"                     \
+    "{\n"                                                                                                                                                         \
+    "	float share = clamp(WetDims.w + (low - 0.5) * 3.2 * WetDims.w * (1.0 - WetDims.w), 0.0, 1.0);\n"                                                            \
+    "	float lowest = WetStep(0), range = WetStep(15) - lowest;\n"                                                                                                 \
+    "	float relief = LightTweak.w > 0.0 ? smoothstep(0.03, 0.12, range) : 0.0;\n"                                                                                 \
+    "	float k = share * 15.0;\n"                                                                                                                                  \
+    "	float level = mix(WetStep(int(k)), WetStep(min(int(k) + 1, 15)), fract(k));\n"                                                                              \
+    "	float soft = mix(0.09, 0.45, smoothstep(1.0, 5.0, lod)); // (far off a texel is many heights' middle: partly wet)\n"                                        \
+    "	float depth = (level - h) / max(range, 0.01);\n"                                                                                                            \
+    "	if (relief < 1.0) // (no heights to speak of: the water lies in patches of its own)\n"                                                                      \
+    "		depth = mix((share - 0.2 - 0.6 * (0.5 * WetNoise(at / 19.0) + 0.5 * WetNoise(at / 7.0))) * 1.3, depth, relief);\n"                                         \
+    "	return smoothstep(-soft, soft, depth + soft * (2.0 * share - 1.0));\n"                                                                                      \
+    "}\n"                                                                                                                                                         \
     "#endif\n"
 
 // After the normal map and the specular map, before the baked light's sheen (QVR_WORLD_FS_LIGHT): the texture darker,
@@ -75,9 +92,8 @@
     "		{\n"                                                                                                                                                                                                                                                     \
     "			float wet_h = LightTweak.w > 0.0 ? textureGrad(NormalTex, QVR_WUV(puv), duvdx, duvdy).a : 1.0; // the texel's height\n"                                                                                                                                 \
     "			float wet_low = WetNoise(wet_at.xy / 72.0) * 0.65 + WetNoise(wet_at.xy / 23.0) * 0.35;\n"                                                                                                                                                               \
-    "			float wet_level = WetDims.w * (wet_low * 1.9 - 0.25);\n"                                                                                                                                                                                                \
-    "			float wet_joint = 0.8 * smoothstep(0.0, 0.1, WetDims.w * (1.1 + 0.4 * wet_low) - wet_h); // (the joints' own water, everywhere)\n"                                                                                                                      \
-    "			wet_pool = wet_reach * smoothstep(0.6, 0.9, facing.z) * max(smoothstep(0.0, 0.12, wet_level - wet_h + 0.06), wet_joint);\n"                                                                                                                             \
+    "			vec2 wet_texel = max(abs(duvdx), abs(duvdy)) * vec2(textureSize(NormalTex, 0).xy);\n"                                                                                                                                                                   \
+    "			wet_pool = wet_reach * smoothstep(0.6, 0.9, facing.z) * WetPool(wet_at.xy, wet_h, log2(max(max(wet_texel.x, wet_texel.y), 0.001)), wet_low);\n"                                                                                                         \
     "			float wet_all = wet_reach * WetDims.z * (0.8 + 0.2 * (1.0 - wet_h));\n"                                                                                                                                                                                 \
     "			wet_film = min(max(wet_all, wet_pool), 1.0);\n"                                                                                                                                                                                                         \
     "			float wet_lum = dot(result.rgb, vec3(0.299, 0.587, 0.114));\n"                                                                                                                                                                                          \
