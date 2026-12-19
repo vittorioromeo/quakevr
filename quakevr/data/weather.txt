@@ -6,4 +6,4 @@
 // drops heard) are times the usual; angle: degrees off straight down; winddir: degrees, the way it blows to;
 // wind: the grass's wind, times the player's; gust 0 to 1. wet and
 // puddles, 0 to 1: how wet what the rain can reach looks, rain or not (under a roof it stays dry). A key left out is as usual.
-quakevr vrstart rain 1 angle 7 wind 1.1 gust 0.35 wet 0.7 puddles 0.5
+quakevr vrstart rain 1 angle 7 wind 1.1 gust 0.35 wet 0.95 puddles 0.6

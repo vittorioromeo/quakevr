@@ -4047,13 +4047,13 @@ QVR_TUNABLE(vr_rain_pixels, "3") // pixels: the most a drop is across on screen
 QVR_TUNABLE(vr_rain_bright, "0.9") // how brightly a drop catches the light where it is
 QVR_TUNABLE(vr_rain_dark, "0.015") // the light a drop keeps in the dark (0: none)
 QVR_TUNABLE(vr_rain_alpha, "0.55") // 0..1: how solid a drop is
-QVR_TUNABLE(vr_rain_wet_sheen, "30") // how much wet ground's sheen grows at flat angles
+QVR_TUNABLE(vr_rain_wet_sheen, "10") // how much wet ground's sheen grows at flat angles
 QVR_TUNABLE(vr_rain_wet_lobe, "0.5") // the breadth of its highlights: their lobe, times the dry one's
 QVR_TUNABLE(vr_rain_wet_dark, "0.72") // 0..1: how much darker stone and wood get wet
-QVR_TUNABLE(vr_rain_wet_lights, "1") // how strongly the map's lights (fires, lanterns, the moon) lie on wet ground
-QVR_TUNABLE(vr_rain_wet_streak, "0.3") // how long their streaks are, towards the eye (a slope)
-QVR_TUNABLE(vr_rain_wet_breadth, "0.07") // ... and how broad
-QVR_TUNABLE(vr_rain_inside, "3") // seen from under a roof: the rain outside, this many times as plain
+QVR_TUNABLE(vr_rain_wet_lights, "1.8") // how strongly the map's lights (fires, lanterns, the moon) lie on wet ground
+QVR_TUNABLE(vr_rain_wet_streak, "0.45") // how long their streaks are, towards the eye (a slope)
+QVR_TUNABLE(vr_rain_wet_breadth, "0.1") // ... and how broad
+QVR_TUNABLE(vr_rain_inside, "5") // seen from under a roof: the rain outside, this many times as plain
 QVR_TUNABLE(vr_rain_near, "18") // units: no drops nearer the eye than this (fading in over 2.5 times it)
 QVR_TUNABLE(vr_rain_gust, "14") // units: how far a map's gusts (gust 1) push the drops aside
 QVR_TUNABLE(vr_rain_splash, "1") // how many splashes and rings, times this

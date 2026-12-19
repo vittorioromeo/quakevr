@@ -288,6 +288,20 @@ void print()
             s.retraced,
             s.worstMs);
     }
+    if (mirrored.count > 0)
+    {
+        Con_Printf("  mirrored on wet ground: %d of %d lights", mirrored.count, static_cast<int>(mirrored.lamps.size()));
+        for (int i = 0; i < mirrored.count; ++i)
+        {
+            const glm::vec4 &at = mirrored.lights[i * 2], &c = mirrored.lights[i * 2 + 1];
+            Con_Printf(at.w == 0.f ? "; the moon or sun (%.2f %.2f %.2f, %.2f)" : "; %.0f %.0f %.0f (%.2f)",
+                       static_cast<double>(at.x),
+                       static_cast<double>(at.y),
+                       static_cast<double>(at.z),
+                       static_cast<double>(za::max(c.r, za::max(c.g, c.b))));
+        }
+        Con_Printf("\n");
+    }
     Con_Printf("  drawn: %d drops, %d splashes in the last view\n", rain::lastDrops(), rain::lastSplashes());
 }
 
@@ -597,13 +611,13 @@ void mirrorLights()
                               static_cast<float>(d_lightstylevalue[v.style & (MAX_LIGHTSTYLES - 1)]) / 264.f
                         : 0.f;
         }
-        // (a lamp may stand in its own holder's brush: the last units not asked)
+        // (a flame stands in its bowl, a lantern in its frame: the last units not asked)
         const glm::vec3 to     = l.light < 0 ? l.at * 4096.f : l.at - eye;
         const float     length = glm::length(to);
         const float     share  = worldtrace::line(eye, eye + to);
         const bool seen = l.light < 0
                               ? share >= 1.f || worldtrace::clientContents(eye + to * (share + 2.f / length)) == CONTENTS_SKY
-                              : share * length >= length - 12.f;
+                              : share * length >= length - 40.f;
         l.seen = za::clamp(l.seen + (seen ? step : -step), 0.f, 1.f);
         if (l.seen * lit <= 0.004f || mirrored.count >= QVR_WET_LIGHTS)
         {
