@@ -15604,12 +15604,15 @@ The VR hub has a light rain. Any map can have one: a line in `quakevr/data/weath
   cell, so a roof's top and the ground beside it both get rain. Carves, broken roofs and doors at rest are traced
   again over the next frames, 0.4 ms a frame at most when alone. Not covered: monsters, players, crates, a door while it
   moves, gaps under 8 units.
-- **Wet look** (vr_glsl_wet.h, `wet` and `puddles`, with rain or without): what rain can reach is darker and glossier in
-  whole texels, tops most, walls facing the wind more, undersides not; water gathers in the texture's low parts; dry
-  under a roof with a soft edge. The lights' sheen on it grows at flat viewing angles and levels off in its own colour,
-  so it lies in long streaks far over the ground, is dark at your feet and never goes white (`vr_rain_wet_sheen`,
-  `vr_rain_wet_lobe`; the idea is the hub floor's dropped `wet` key's). It doesn't need the texture to shine by itself:
-  tuned on the hub's dry paving. A uniform branch in the world's shader (a permutation would double the world's
+- **Wet look** (vr_glsl_wet.h, `wet` and `puddles`, with rain or without): what rain can reach gets much darker in
+  whole texels (`vr_rain_wet_dark`), tops most, walls facing the wind more, undersides not; water stands in the joints
+  and the texture's low parts; dry under a roof with a soft edge (the hut's east steps show it). The map's own lights lie
+  on it in long soft streaks towards the eye: up to ten a frame, the strongest ahead of you within about 1500 units that
+  your eye sees (a line each, 24 at most, easing in and out over a third of a second), and the moon where it is seen; a
+  lamp shot out takes its streak with it. Each is a highlight stretched along the way you look, broken up by the stones'
+  bumps (`vr_rain_wet_lights`, `_streak`, `_breadth`); not a mirror, so nothing but lights shows in it, and a light hidden
+  from your eye but not from the ground has none. Everything added levels off in its own colour, so it never goes white.
+  `vr_weather` lists the lights mirrored. A uniform branch in the world's shader (a permutation would double the world's
   variants). Left out: grass, moss, models, and the Quest (compiled out under ES).
 - **Sounds** (vr_rainsound.cpp, sound/vr/weather/): the open sky's bed from four sides, the roof's patter overhead
   (wood or stone), three near surfaces, single drops: 8 voices and the drops. It looks round ten times a second. WAV
@@ -15618,6 +15621,7 @@ The VR hub has a light rain. Any map can have one: a line in `quakevr/data/weath
 - **Cost** (the hub, both eyes at 2048x2048, ThinLTO, alone on the machine, off, rain, wet in turn, medians of four;
   the same game with the toggle off, not the game from before): GPU at the terrace 2.092 ms off, +0.003 with rain,
   +0.078 with rain and wet ground; over its floor 2.202, -0.034, +0.076. CPU work within 0.1 ms. The Quest: not measured.
-- **Faint from inside:** from the middle of the hut the rain outside hardly shows; from the roof's edge it does.
+- **From inside:** with a roof over your eye the rain outside is drawn plainer (`vr_rain_inside`, 5 times the light, no
+  drop fainter than its pixel), so it shows against the dark from the hut's middle.
 - **Tests:** `vr_weather_test` on vrstart (headset 23 checks, flat 31 with the studio). Run it with run.sh `-Sound`:
   with the runner's usual `-nosound` no file loads and its sound check passes without saying anything.
