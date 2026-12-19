@@ -15496,13 +15496,14 @@ spread.
 - **Test:** `vr_flatpress_test`: the drawn thumb as each of the three cases' hands presses (curled 0.5 of 5 at most) and
   its largest change in a frame, from the reach to the way back.
 
-## hubhut: the hub's settings hut: four screens of one size in old iron machines; three places lose their boards (branch agent/hubhut, 2026-12-19)
+## hubhut: the hub's settings hut: four screens of one size in copper engines; three places lose their boards (branch agent/hubhut, 2026-12-19)
 
 His words: "it would be nice if there were tech panels behind them in such a way that fits the aesthetic and sort of
 combines the gothic and the tech somewhat convincingly. The floating labels on top of the interactive panels on both
 sides can be removed. It would also be nice all the interactive panels had the same width/height as the biggest one of
 them". And: "Let's remove the floating labels from the firing range, it is self-explanatory and they reduce immersion.
-Same for the lookout tower." A first version for him to steer: nothing final; the compiled map is not in the branch.
+Same for the lookout tower." Of three machines shown he picked: "I prefer C, engine: copper with bright blue glass
+tubes". The compiled map is not in the branch: the hub's map is compiled once for every worker's part of it.
 
 - **One size** (`height`, a new key of func_vr_worldui, entities.fgd; vr_worldui.cpp `viewOf`): a fit panel's face is
   that tall whatever rows its page has in this mode. The part of the page shown grows to the face's shape, the rows in its
@@ -15511,12 +15512,21 @@ Same for the lookout tower." A first version for him to steer: nothing final; th
   104 x 81: the biggest before was Body and Immersion in a headset (104 x 80.9); the others were 47 to 74 tall.
 - **Placing** (vrstart_gen.py SETTINGS_PANELS): each in the middle of its bay between the roof's posts. From the hut's
   middle that is 142 units, past vr_worldui_reach (128), so they have the map's `reach` 200, as the Run Setup slab.
-- **Machines** (`build_hut_machines`; HUT_MACHINE, "forge" by default, or one a panel separated by commas), func_detail
-  behind each panel and before the railing, of id's textures; planks and braces on their backs, seen from outside:
-  **altar** (a stone niche with a gable, burning runes), **forge** (oak and iron, pipes, amber lamps, red-hot tubes behind
-  a grate), **engine** (copper, blue glass tubes, an iron brow).
+- **Machines** (`build_hut_machines`, `hut_engine`), func_detail behind each panel and before the railing, of id's
+  textures: a copper body between oak posts, two glass tubes of blue light up each side in iron collars, an iron brow of
+  skulls, a vent and pipes under the screen; planks and braces on their backs, seen from outside.
+- **The tubes shot out** (shootlights): they are tlight03, a lamp already, so a shot breaks one: dark, its quarter of the
+  machine's light gone; all four: that light out (a faint one: the deck before it 3% darker in the headset's picture).
+  The machine stays whole and its screen goes on working. By the rule of
+  which light owns which lamps the hut's four wall torches owned the two tubes nearest each, so a torch would have burned
+  on with its light gone: a torch's or a flame's own light (carvesupport's items) now belongs to no lamp, in every map.
 - **Boards gone:** the hut's two, the firing range's two, the lookout's two. The hut's SETTINGS board at its door stays.
-- **Cost** (the map's text, against the shipped one): 120 brushes more of 8623 (forge; altar 88, engine 96), 4 small static
-  lights (43 -> 47), 4 to 8 more of id's textures (64 x 64 or less), 6 text boards fewer. GPU time not measured.
+- **Cost** (the map's text, against the shipped one): 96 brushes more of 8623, 4 small static
+  lights (43 -> 47), 4 more of id's textures (64 x 64 or less), 6 text boards fewer. GPU time not measured.
 - **Test:** vr_worldui_map_test on vrstart (hutChecks) also checks that the four panels are one size, their letters too,
   and that every page's rows are inside its face, in each mode.
+  `map vrstart;wait15;god;vr_shootlights_test s7_torch tlight03`: a tube shot (its light dimmed by its share), the light's
+  others (out), then the lamps by a torch: no torch's light touched (needs the hub's map compiled with the machines).
+  Not beside `s5_strength` (shootlights5_test.sh): it sets tlight02's Light Strength in the shared texture marks, and
+  `vr_shootlights_test start` reads them at its load ("loaded: its light still dimmed" failed both times beside it,
+  passed all four without).

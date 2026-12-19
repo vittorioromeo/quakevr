@@ -1086,13 +1086,10 @@ def build_pavilion(mw):
 
 # The machines behind the hut's menu panels (hubhut, his words 2026-12-19: "tech panels behind them in such a way that fits
 # the aesthetic and sort of combines the gothic and the tech somewhat convincingly"): one in each bay between the posts,
-# under the braces, before the railing. HUT_MACHINE: the kind ("forge", "altar", "engine"), or one a panel in
-# SETTINGS_PANELS' order. Drawn in the viewer's axes: u to his right of the panel's middle, d back from its face, h up
-# from the deck. Their wood's grain offsets come from a stream of their own, so the rest of the island stays as it was.
-HUT_MACHINE = "forge"
-TEXN.update({"hutiron": "metal2_7", "hutplate": "metal1_7", "hutstud": "met5_1", "hutdark": "metal1_2", "hutstone": "wswamp2_1",
-             "hutcopper": "cop1_4", "hutvent": "cop1_7", "hutskulls": "metal4_2", "huttubes": "slip2", "hutrune": "rune2_1",
-             "hutglass": "tlight03", "hutlamp": "light1_5"})
+# under the braces, before the railing (his pick of three: "I prefer C, engine: copper with bright blue glass tubes").
+# Drawn in the viewer's axes: u to his right of the panel's middle, d back from its face, h up from the deck. Their
+# wood's grain offsets come from a stream of their own, so the rest of the island stays as it was.
+TEXN.update({"hutdark": "metal1_2", "hutcopper": "cop1_4", "hutvent": "cop1_7", "hutskulls": "metal4_2", "hutglass": "tlight03"})
 
 
 class HutFrame:
@@ -1114,9 +1111,6 @@ class HutFrame:
     def block(self, u0, d0, h0, u1, d1, h1, c, tex):
         a, b = self.at(u0, d0, h0), self.at(u1, d1, h1)
         self.out.append(chamfer_box(min(a[0], b[0]), min(a[1], b[1]), a[2], max(a[0], b[0]), max(a[1], b[1]), b[2], c, tex))
-
-    def hull(self, pts, tex):
-        self.out.append(hull([self.at(*p) for p in pts], tex))
 
     def pipe(self, p, q, r, tex, sides=8):
         self.out.append(cylinder(self.at(*p), self.at(*q), r, sides, tex))
@@ -1141,57 +1135,6 @@ def hut_back(f, top):
         f.box(-60, 20, h, 60, 21.5, h + 6, f.wood((1, 0, 0)))
 
 
-def hut_forge(f):
-    """Forge: riveted black iron between banded oak posts, red-hot tubes behind a grate under the screen, pipes up its sides."""
-    h0, h1 = SETTINGS_PANEL_Z - SETTINGS_PANEL_HEIGHT / 2, SETTINGS_PANEL_Z + SETTINGS_PANEL_HEIGHT / 2
-    iron, dark, plate = T("hutiron", scale=0.5), T("hutdark", scale=0.5), T("hutplate", scale=0.5)
-    down = T("hutiron", mode="grain", axis=(0, 0, 1), scale=0.5)
-    f.block(-73, -6, 0, 73, 20, 6, 1.5, T("hutstone", scale=0.5))
-    f.box(-60, 3, 6, 60, 18, h1 + 4, iron)
-    for s_ in (-1, 1):
-        u = s_ * 64
-        f.block(u - 7, 0, 6, u + 7, 18, h1 + 4, 1, f.wood((0, 0, 1)))
-        f.pipe((u + s_ * 2.5, -3, 4), (u + s_ * 2.5, -3, h1 + 2), 3.5, down)  # a fat pipe up each post, a thin one beside it
-        f.pipe((u - s_ * 4, -1.5, 4), (u - s_ * 4, -1.5, h1 + 2), 1.75, dark)
-        for h in (8, 36, h1 - 8):                                           # their iron bands
-            f.block(u - 8, -7.5, h, u + 8, 18, h + 6, 1, plate)
-        f.block(u - 7, -7, 54, u + 7, 2, 72, 1.5, dark)                     # a lamp in an iron box across them
-        f.picture("hutlamp", (64, 64), u - 6, 57, u + 6, 69, -8, -7, "hutdark")
-    f.block(-74, -6, h1 + 4, 74, 19, h1 + 10, 1.5, f.wood((1, 0, 0)))       # the lintel
-    f.box(-57, 0, h1 + 1, 57, 3, h1 + 4, plate)                             # the screen's iron lips
-    f.box(-57, 0, h0 - 4, 57, 3, h0 - 1, plate)
-    f.picture("huttubes", (64, 64), -40, 7, 40, h0 - 4, 1.5, 3, "hutdark")  # the grate and its bars
-    for k in range(-2, 3):
-        f.box(k * 19 - 1.5, -1, 6, k * 19 + 1.5, 1.5, h0 - 4, dark)
-    hut_back(f, h1 + 4)
-
-
-def hut_altar(f):
-    """Altar: a stone niche with a pointed gable, black iron set in it, a row of burning runes on its step."""
-    h0, h1 = SETTINGS_PANEL_Z - SETTINGS_PANEL_HEIGHT / 2, SETTINGS_PANEL_Z + SETTINGS_PANEL_HEIGHT / 2
-    stone, iron = T("hutstone", scale=0.5), T("hutiron", scale=0.5)
-    f.block(-76, -7, 0, 76, 20, 6, 1.5, stone)
-    f.box(-58, 3, 6, 58, 18, h1 + 3, iron)
-    for s_ in (-1, 1):
-        u = s_ * 65
-        f.block(u - 7, -4, 6, u + 7, 20, h1 + 3, 1.5, stone)
-        f.block(u - 9, -6, 6, u + 9, 20, 18, 1.5, stone)                    # the piers' feet and caps
-        f.block(u - 9, -6, h1 - 4, u + 9, 20, h1 + 3, 1.5, stone)
-        f.picture("hutrune", (32, 32), u - 5, 50, u + 5, 60, -5, -3.5, "hutdark")
-    g0 = h1 + 3
-    f.hull([(u, d, h) for d in (-5, 20) for u, h in ((-74, g0), (74, g0), (-74, g0 + 4), (74, g0 + 4), (-52, g0 + 8),
-                                                     (52, g0 + 8))], stone)
-    f.hull([(u, d, h) for d in (-3, 18) for u, h in ((-44, g0 + 8), (44, g0 + 8), (0, g0 + 18.5))], stone)  # the gable
-    f.picture("hutrune", (32, 32), -5, g0 + 3.5, 5, g0 + 13.5, -6.5, -3, "hutdark")
-    f.box(-57, 0, h0 - 4, 57, 3, h0 - 1, T("hutplate", scale=0.5))
-    for k in range(5):                                                      # the runes under the screen
-        u = (k - 2) * 22
-        size = h0 - 5 - 7
-        TEXN["hutrune%d" % k] = "rune2_%d" % (k + 1)
-        f.picture("hutrune%d" % k, (32, 32), u - size / 2, 7, u + size / 2, 7 + size, 0, 3, "hutdark")
-    hut_back(f, h1 + 3)
-
-
 def hut_engine(f):
     """Engine: green copper under an iron brow of skulls, glass tubes of blue light on its sides, pipes between them."""
     h0, h1 = SETTINGS_PANEL_Z - SETTINGS_PANEL_HEIGHT / 2, SETTINGS_PANEL_Z + SETTINGS_PANEL_HEIGHT / 2
@@ -1214,21 +1157,16 @@ def hut_engine(f):
     hut_back(f, h1 + 1)
 
 
-HUT_MACHINES = {"forge": (hut_forge, "1 0.25 0.1"), "altar": (hut_altar, "1 0.2 0.1"), "engine": (hut_engine, "0.4 0.65 1")}
-
-
 def build_hut_machines(mw):
     pv = PAVILION
     out = part(mw, "settings pavilion's machines")
-    kinds = HUT_MACHINE.split(",")
     for i, (_, cx, side) in enumerate(SETTINGS_PANELS):
         sgn = 1 if side == "north" else -1
         y = pv["y1"] - SETTINGS_PANEL_IN if side == "north" else pv["y0"] + SETTINGS_PANEL_IN
-        build, colour = HUT_MACHINES[kinds[i % len(kinds)]]
         f = HutFrame(out, cx, y, pv["z"], sgn, 100 + i)
-        build(f)
+        hut_engine(f)
         x, yy, zz = f.at(0, -14, 16)  # (its glow on the deck before it)
-        ent(mw, "light", x, yy, zz, light=70, _color=colour, wait=1.5)
+        ent(mw, "light", x, yy, zz, light=70, _color="0.4 0.65 1", wait=1.5)
 
 
 TARGET_BOARDS = [(800, -160), (1150, 80), (1380, -160), (1020, -40)]

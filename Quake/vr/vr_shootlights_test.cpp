@@ -24,6 +24,10 @@
 //     lights' lamps in its sight and radius): the lamps by it broken, its light dimmed; every lamp further off whole,
 //     their lights as they were. "shootlights_blast: ...".
 
+//   vr_shootlights_test s7_torch <texture>: one of that texture's lamps shot: its light dimmed by its share; the
+//     light's other lamps shot: it is out; every lamp of the texture near a torch or a flame shot: its own light as it
+//     was (vrstart: the hut's tubes). "shootlights7_torch: ...".
+
 #include "vr_shootlights.hpp"
 #include "vr_shootlights_internal.hpp"
 
@@ -48,6 +52,7 @@
 #include "vr_api_progs.h"
 #include "vr_box3d.hpp"
 #include "vr_brushlight.hpp"
+#include "vr_carvesupport.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomodtex.hpp"
 #include "vr_lightfixtures.hpp"
@@ -58,6 +63,7 @@
 #include "vr_progs.hpp"
 #include "vr_shared_world.hpp"
 #include "vr_testkit.hpp"
+#include "tunables/vr_tunables_misc_s.hpp"
 #include "vr_trace_server.hpp"
 #include "vr_worldrelight.hpp"
 
@@ -2235,6 +2241,164 @@ void sixBlade2()
 }
 
 // (extra's pillar, its lamp dark: its entity gone, the dark quad with it)
+// vr_shootlights_test s7_torch <texture>: the lamps by a torch shot out, its own light burning on.
+constexpr const char* torchName = "shootlights7_torch";
+
+// The torches' and the flames' own lights: how many, and how many of them out or dimmed.
+void torchLights(int& all, int& touched)
+{
+    all = touched = 0;
+    for (int j = 0; j < brushlight::lightCount(); j++)
+    {
+        brushlight::LightView l;
+        if (brushlight::lightView(j, l) && !l.generated && !l.sky && carvesupport::itemAt(l.origin) >= 0)
+        {
+            all++;
+            touched += l.off || l.dim != 0.0 ? 1 : 0;
+        }
+    }
+}
+
+// The lamps of light `light` of the test's texture shot out.
+int shootLampsOf(int light)
+{
+    int shot = 0;
+    for (const int i : six().lamps)
+    {
+        int lights[16]{}, n = 0;
+        lightsOfLamp(i, lights, 16, n);
+        for (int k = 0; k < n; k++)
+        {
+            if (lights[k] == light)
+            {
+                shoot(i, 100.f);
+                shot++;
+                break;
+            }
+        }
+    }
+    return shot;
+}
+
+// Whether lamp `i` is near enough to a torch's or a flame's own light to have been its (vr_shootlights_reach).
+[[nodiscard]] bool byTorch(int i)
+{
+    LampView v;
+    if (!serverLamp(i, v))
+    {
+        return false;
+    }
+    for (int j = 0; j < brushlight::lightCount(); j++)
+    {
+        brushlight::LightView l;
+        if (brushlight::lightView(j, l) && !l.generated && !l.sky && carvesupport::itemAt(l.origin) >= 0 &&
+            glm::distance(l.origin, v.centre) <= static_cast<double>(vr_shootlights_reach.value) &&
+            glm::dot(l.origin - v.centre, v.normal) > 0.0)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void torchStart()
+{
+    five        = Five{};
+    six().lamps = {};
+    for (int i = 0; i < serverLamps(); i++)
+    {
+        LampView v;
+        if (serverLamp(i, v) && Cmd_Argc() >= 3 && !q_strcasecmp(v.texture, Cmd_Argv(2)))
+        {
+            six().lamps.pushBack(i);
+            int lights[16]{}, n = 0;
+            lightsOfLamp(i, lights, 16, n);
+            if (five.light < 0 && n > 0)
+            {
+                five.lamp  = i;
+                five.light = lights[0];
+            }
+        }
+    }
+    int torches = 0, touched = 0;
+    torchLights(torches, touched);
+    Con_Printf("%s: %d lamps, %d torches' and flames' lights\n", torchName, static_cast<int>(six().lamps.size()), torches);
+    five.t.check(torches > 0 && touched == 0, torchName, "the map has torches or flames with a light of their own, all lit");
+    if (!five.t.check(five.light >= 0, torchName, "a lamp of that texture with a light"))
+    {
+        five.t.verdict(torchName);
+        return;
+    }
+    shoot(five.lamp, 100.f);
+    fiveNext("s7_torch1", 4);
+}
+
+void torchOne()
+{
+    if (!fiveSettled("s7_torch1"))
+    {
+        return;
+    }
+    brushlight::LightView l;
+    (void)brushlight::lightView(five.light, l);
+    Con_Printf("%s: one lamp out: its light (%d, at %.0f %.0f %.0f) dimmed by %.2f\n",
+               torchName,
+               five.light,
+               l.origin.x,
+               l.origin.y,
+               l.origin.z,
+               l.dim);
+    five.t.check(clientBroken(five.lamp), torchName, "the lamp shot is out");
+    five.t.check(!l.off && l.dim > 0.0 && l.dim < 1.0, torchName, "its light dimmed, not out");
+    Con_Printf("%s: the %d lamps of that light shot\n", torchName, shootLampsOf(five.light));
+    fiveNext("s7_torch2", 4);
+}
+
+void torchAll()
+{
+    if (!fiveSettled("s7_torch2"))
+    {
+        return;
+    }
+    brushlight::LightView l;
+    (void)brushlight::lightView(five.light, l);
+    five.t.check(l.off, torchName, "all its lamps shot: the light out");
+    za::Vector<int> near;
+    for (const int i : six().lamps)
+    {
+        if (byTorch(i))
+        {
+            shoot(i, 100.f);
+            near.pushBack(i);
+        }
+    }
+    six().lamps = near;
+    fiveNext("s7_torch3", 4);
+}
+
+void torchDone()
+{
+    if (!fiveSettled("s7_torch3"))
+    {
+        return;
+    }
+    int out = 0;
+    for (const int i : six().lamps)
+    {
+        out += clientBroken(i) ? 1 : 0;
+    }
+    five.t.check(out > 0 && out == static_cast<int>(six().lamps.size()),
+                 torchName,
+                 va("every lamp by a torch or a flame out (%d of %d)", out, static_cast<int>(six().lamps.size())));
+    Con_Printf("%s: %d lamps by a torch or a flame shot out\n", torchName, out);
+    int torches = 0, touched = 0;
+    torchLights(torches, touched);
+    five.t.check(touched == 0,
+                 torchName,
+                 va("every torch's and flame's own light as it was (%d of %d touched)", touched, torches));
+    five.t.verdict(torchName);
+}
+
 void sixGone()
 {
     if (extra.tries == 0)
@@ -2388,6 +2552,10 @@ void test_f()
             {"s6_blade1", sixBlade1},
             {"s6_blade2", sixBlade2},
             {"x_gone", sixGone},
+            {"s7_torch", torchStart},
+            {"s7_torch1", torchOne},
+            {"s7_torch2", torchAll},
+            {"s7_torch3", torchDone},
         };
         for (const Phase& p : phases)
         {
