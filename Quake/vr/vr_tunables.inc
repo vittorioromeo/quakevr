@@ -4058,7 +4058,7 @@ QVR_TUNABLE(vr_rain_wet_streak, "0.45") // how long their streaks are, towards t
 QVR_TUNABLE(vr_rain_wet_breadth, "0.1") // ... and how broad
 QVR_TUNABLE(vr_rain_wet_count, "14") // the most lights mirrored at once (to 16: QVR_WET_LIGHTS)
 QVR_TUNABLE(vr_rain_ripples, "8") // real ripples a second on a liquid round you at rain 1 (0: only the drawn rings)
-QVR_TUNABLE(vr_rain_ripple_strength, "0.3") // ... how hard (a shot is 4)
+QVR_TUNABLE(vr_rain_ripple_strength, "0.8") // ... how hard (a shot is 4)
 QVR_TUNABLE(vr_rain_boughs, "0.3") // of the rain, what comes through one cut-out bough of a tree (1: the boughs shelter nothing)
 QVR_TUNABLE(vr_rain_inside, "5") // seen from under a roof: the rain outside, this many times as plain
 QVR_TUNABLE(vr_rain_near, "18") // units: no drops nearer the eye than this (fading in over 2.5 times it)

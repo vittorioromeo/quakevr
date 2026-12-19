@@ -29,7 +29,7 @@ inline constexpr Tunable vr_rain_wet_streak{"vr_rain_wet_streak", "0.45", tunabl
 inline constexpr Tunable vr_rain_wet_breadth{"vr_rain_wet_breadth", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_rain_wet_count{"vr_rain_wet_count", "14", tunableValue("14")};
 inline constexpr Tunable vr_rain_ripples{"vr_rain_ripples", "8", tunableValue("8")};
-inline constexpr Tunable vr_rain_ripple_strength{"vr_rain_ripple_strength", "0.3", tunableValue("0.3")};
+inline constexpr Tunable vr_rain_ripple_strength{"vr_rain_ripple_strength", "0.8", tunableValue("0.8")};
 inline constexpr Tunable vr_rain_boughs{"vr_rain_boughs", "0.3", tunableValue("0.3")};
 inline constexpr Tunable vr_rain_inside{"vr_rain_inside", "5", tunableValue("5")};
 inline constexpr Tunable vr_rain_near{"vr_rain_near", "18", tunableValue("18")};
