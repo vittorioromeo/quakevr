@@ -1578,10 +1578,9 @@ def button_tex(lo, hi, d, key="button"):
     return spec
 
 
-LOOK_WOOD, LOOK_GILT, LOOK_IRON, LOOK_IRON_DARK = 1, 2, 3, 4  # worldtext::Look (vr_worldtext.hpp): letters cut into ...
-SIGN_LOOK = int(os.environ.get("VRSTART_SIGNS", LOOK_WOOD))      # the boards'
-# the buttons' plates': iron, or a wooden one (several, "3,1,2": one after another, to compare them)
-PLATE_LOOKS = [int(v) for v in os.environ.get("VRSTART_PLATES", str(LOOK_IRON)).split(",")]
+LOOK_WOOD, LOOK_IRON, LOOK_IRON_DARK = 1, 2, 3  # worldtext::Look (vr_worldtext.hpp): letters cut into ...
+# the buttons' plates': iron, or a wooden one (several, "2,3,1": one after another, to compare them)
+PLATE_LOOKS = [int(v) for v in os.environ.get("VRSTART_PLATES", str(LOOK_IRON_DARK)).split(",")]
 
 
 def name_plate(mw, x, y, z, angle, width, tall, look):
@@ -1597,7 +1596,7 @@ def name_plate(mw, x, y, z, angle, width, tall, look):
         out.append(box(min(xs), min(ys), z + v0, max(xs), max(ys), z + v1, tex))
 
     w, h = width / 2, tall / 2
-    if look in (LOOK_WOOD, LOOK_GILT):
+    if look == LOOK_WOOD:
         piece(-w, w, -h, h, 0, PLATE_OUT, wood("board", (abs(dy), abs(dx), 0)))
         for s in (-1, 1):
             piece(min(s * w, s * (w + 1.5)), max(s * w, s * (w + 1.5)), -h - 0.5, h + 0.5, 0, PLATE_OUT + 0.75, T("iron", scale=0.5))
@@ -1650,11 +1649,11 @@ def banner(mw, text, x, y, z, angle, scale="0.3", speed=None):
     mw.add(k)
 
 
-def sign(mw, text, x, y, z, angle, width, tall, scale="1", look=None):
+def sign(mw, text, x, y, z, angle, width, tall, scale="1"):
     """Words cut into the surface at (x, y, z), which faces `angle`: capitals 8 * scale units tall, less if the words would
     leave `width` x `tall` (vr_carvedtext.cpp)."""
     mw.add({"classname": "func_worldtext_banner", "worldtext": text, "worldtext_halign": "1", "worldtext_scale": scale,
-            "worldtext_look": str(look or SIGN_LOOK), "worldtext_box": "%g %g 0" % (width, tall), "angle": str(angle),
+            "worldtext_look": str(LOOK_WOOD), "worldtext_box": "%g %g 0" % (width, tall), "angle": str(angle),
             "origin": "%g %g %g" % (x, y, z)})
 
 
@@ -1733,8 +1732,8 @@ def build_entities(mw):
         button(mw, label, cmd, cx, LECTERN_Y, zb + 42, 90, plate=LECTERN_PLATE)
     # (no boards over the row: the mods' "MODS" / "MOD AND ARENA" and the campaign data board went, his note 2026-11-23)
     gs = GATE_SIGN
-    sign(mw, "CHOOSE A CAMPAIGN", gx, gs["y"], gs["z"] + 22, 270, 112, 14, "1.5")
-    sign(mw, "Press its stone, then step into the teleporter.", gx, gs["y"], gs["z"] + 7.5, 270, 112, 8)
+    sign(mw, "CHOOSE A CAMPAIGN", gx, gs["y"], gs["z"] + 26, 270, 112, 10, "1.5")
+    sign(mw, "Press its stone, then step" + N + "into the teleporter.", gx, gs["y"], gs["z"] + 10.5, 270, 112, 13)
     tip(mw, "vs2_campaign", "Press a campaign's stone with your hand," + N + "then walk into the teleporter.",
         gx - 110, LECTERN_Y - 10, zb + 50, 220, target=CAMPAIGNS[0][1] + "\\n")
     # the Next Run panel (the engine's "Next Run" page: Run Setup's rows; a headset's and a flat screen's, the teleporter

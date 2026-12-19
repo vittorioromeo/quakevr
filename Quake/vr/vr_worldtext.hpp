@@ -31,9 +31,8 @@ enum class Look : int
 {
     Screen   = 0, // a small CRT (vr_worldtext_crt), or plain text
     Wood     = 1, // cut into wood, burnt dark
-    WoodGilt = 2, // ... with worn gold leaf
-    Iron     = 3, // engraved in iron, bright
-    IronDark = 4, // ... blackened
+    Iron     = 2, // engraved in iron, bright
+    IronDark = 3, // ... blackened
     Count
 };
 

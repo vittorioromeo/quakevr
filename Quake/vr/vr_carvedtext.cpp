@@ -74,14 +74,11 @@ struct Material
 {
     // clang-format off
     static constexpr Material wood{1.15f, 7.f, 1.2f, 45.f, {0.22f, 0.17f, 0.15f}};       // cut deep, burnt dark
-    static constexpr Material woodGilt{1.15f, 7.f, 1.2f, 45.f, {2.6f, 2.05f, 1.2f}};     // ... worn gold leaf in it
     static constexpr Material iron{0.9f, 3.2f, 0.8f, 45.f, {2.5f, 2.45f, 2.3f}};         // a burin's shallow line, bright steel
     static constexpr Material ironDark{0.9f, 3.2f, 0.8f, 45.f, {0.25f, 0.24f, 0.24f}};   // ... blackened
     // clang-format on
     switch (look)
     {
-        case worldtext::Look::WoodGilt:
-            return woodGilt;
         case worldtext::Look::Iron:
             return iron;
         case worldtext::Look::IronDark:
