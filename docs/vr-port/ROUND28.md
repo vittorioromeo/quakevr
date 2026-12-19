@@ -16073,3 +16073,34 @@ The VR hub has a light rain. Any map can have one: a line in `quakevr/data/weath
   drop fainter than its pixel), so it shows against the dark from the hut's middle.
 - **Tests:** `vr_weather_test` on vrstart (headset 25 checks, flat 33 with the studio). Run it with run.sh `-Sound`:
   with the runner's usual `-nosound` no file loads and its sound check passes without saying anything.
+
+## wetlook: the wet ground after his play test (2026-12-19, branch agent/wetlook)
+
+His notes vrstart_2026-12-19_22-31 to 22-45 and vrtutorial_2026-12-19_22-44-16; kit scratch/hub/brief_wetlook.md, pictures
+scratch/hub/wetlook_*.png.
+
+- **Puddles by each texture's own relief.** As a world normal map with heights is uploaded, the heights under which each
+  15th of its texels lie are kept with it (VR_HeightSpread, 16 bytes; TexMgr_HeightSpread), sent with each draw call
+  (Call.spread) and turned in the shader into a texel's rank: the share of the texture that lies lower (vr_glsl_wet.h
+  WetPool). Puddles floods that share, whatever the heights: 0 none, 0.3 about 0.27, 0.61 about 0.61, 1 all (weather_test,
+  four spreads). WetNoise still moves the share from place to place. A texture whose heights span under 3 % of the range,
+  or Normal Maps off: no rank, the water lies in soft patches covering about the same share.
+- **Reflections popping: it was the cap.** At his place (-1207 -707 39) 12 lights were in sight and 10 fitted; the far
+  torches at -1239 and -1161 -1362 score 0.546 and 0.545, so one of the pair had none, though nothing stood in its way.
+  Now (vr_wetlights.cpp, out of vr_weather.cpp): 14 at once (vr_rain_wet_count, to 16), one that should go fades out
+  before its place is given away, one that shows gives way only to one 1.3 times as strong, and behind your back they
+  change unseen. In sight is asked along five lines (the eye and 28 units to each side): three clear are enough for all of it.
+- **Torches.** A wall torch's light is tied to its entity: its reflection is at the flame wherever it is carried, as bright
+  as its fire, and gone with it. The flashlight, flashes, explosions and rockets get no streak of their own; their
+  light's sheen was on wet ground already.
+- **Edges.** The rain map is looked up moved by two noises (to 17 and 4 units), along a wall and not through it.
+  weather_test walks the floors under the hub's roofs: of 20494 places 1855 wet at the rain's edge, 4 of them through a wall.
+- **Seams.** Water lies level: the wet shine's normal turns to straight up on gentle ground (facing.z 0.55 to 0.85), so
+  two triangles at a slight angle agree; steps and walls keep theirs. No cost. Steeper slopes still show an edge.
+- **Rings.** vr_rain_ripples (8) real ripples a second round you at rain 1 (water::addRipple, dying down in 0.6 s instead of
+  2), the rest drawn as two soft crests, three times as long as before.
+- **Wet in the rain.** vr_drips keeps one wetness for each thing; rain feeds it where rainsAt says so at its top: to
+  vr_drips_rain (0.6) times the root of the rain in vr_drips_rain_time (8 s), dry under a roof in vr_drips_rain_dry (8 s).
+  The coat (vr_wounds) and the drips follow it. A swim's wetness dries down to the rain's. At most 64 things, within 1000
+  units; drops share vr_drips_max. Other players' copies are as wet as their entity, on each client by itself.
+- weather_test: the four checks above, wet in the open, dry under a roof, nothing with Rain off.

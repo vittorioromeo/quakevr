@@ -245,7 +245,9 @@ has a slider for each key, shows what is sheltered, and writes the line with Sav
   heard): times the usual.
 - `angle`: degrees off straight down. `winddir`: degrees, the way it blows to. `wind`: the grass's, the moss's and the
   motes' wind, times the player's own. `gust`: 0 to 1.
-- `wet`, `puddles`, 0 to 1: how wet what the rain can reach looks, with rain or without.
+- `wet`, `puddles`, 0 to 1: how wet what the rain can reach looks, with rain or without. `wet` is an even film;
+  `puddles` is the share of the ground under water, about the same for every texture: its lowest parts first, by the
+  heights in its normal map (one without any gets soft patches).
 - `wetdark`, 0 to 0.95: how much darker stone and wood get where they are wet. `wetlights`, 0 to 4: how strongly
   lights lie on wet ground. Left out: the tunables `vr_rain_wet_dark` and `vr_rain_wet_lights`.
 - A key left out is as usual. A map without a line (and without its campaign's) is exactly as before.
@@ -255,7 +257,10 @@ only sky brushes let rain in. So a room needs a real ceiling, and a hole under 8
 entities count where they rest (a moving door lets rain in once it has stopped), and a carved or broken roof is worked
 out again within a few frames. Monsters, players and crates don't stop it.
 
-**Not in it:** grass, moss and models don't get the wet look; the Quest has the rain at half the drops, and no wet look.
+**Things in the rain.** Players, weapons, monsters and props the rain falls on get wet and drip after some seconds, and
+dry soon under a roof. No key: the tunables `vr_drips_rain`, `vr_drips_rain_time`, `vr_drips_rain_dry`.
+
+**Not in it:** grass and moss don't get the wet look; the Quest has the rain at half the drops, and no wet ground.
 
 ## Adding an entity
 
