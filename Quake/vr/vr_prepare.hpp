@@ -33,7 +33,13 @@
 //   step relight                   the relight started (with -preparerelight)
 //   relight <percent> <status>     every half second while it runs
 //   result relight ended=<0|1> maps=<n> relit=<n> skipped=<n> failed=<n> cancelled=<n> own=<n> | <status>
+//   step pictures <i> <n> <folder> a campaign's first map loaded for the hub gate's picture of it (with
+//   picture <folder> made <seconds>   -preparepictures, after the relight; vr_prepare_pictures.hpp), or "kept"
+//                                  (there already, as the map looks now), or "failed" (not loaded, or not taken)
+//   result pictures made=<n> kept=<n> failed=<n> <seconds>
 //   done                           then it quits
+// -preparepictures only[,all|,missing][,<folder>]: the pictures alone (Setup, after a mod it added once the preparation
+// was done; vr_gate_pictures, vr_gatepictures.hpp): all, taken again also where they are; that campaign's alone.
 // The installer kills it (and its light processes) to cancel.
 
 namespace qvr::prepare

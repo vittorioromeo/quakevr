@@ -10,6 +10,8 @@
 // - Shown (frameData, texture) on the hub gate's teleport faces while the campaign chosen on the lecterns has one:
 //   LiquidGatePicture (vr_glsl_surface.h) follows each eye's ray into the picture's distances, so it shifts as the head
 //   moves and is right in each eye. None: the teleporter's own shimmer.
+// - Made in advance too (vr_prepare_pictures.hpp: by Setup, or by vr_gate_pictures), all settings at their defaults.
+//   One taken on a visit shows the player's own settings: the preparation takes it again, a visit keeps either.
 // - Not under OpenGL ES (the Quest): the shimmer stays.
 #pragma once
 
@@ -30,6 +32,29 @@ void afterViews(clientseat_t& net, refdef_t& view);
 // VR_WaterView: the gate in the frame data (GatePicture): the picture's eye in the hub (xyz) and how much of it shows
 // (w, 0 none); the gate's box.
 void frameData(float picture[3][4]);
+
+// The picture of the map in play, for the run that enters the campaigns' first maps in turn.
+enum class Looked
+{
+    Pending, // the map's first frame not drawn yet, or its picture being packed and written
+    Made,    // taken, and on the disk
+    Kept,    // on the disk already, of what the map shows now
+    None,    // not taken: not a campaign's first map, or the player not at its start point
+};
+[[nodiscard]] Looked looked();
+[[nodiscard]] bool   possible(); // pictures can be taken here (not under OpenGL ES)
+enum class Taking
+{
+    Visit,   // play: a first map's when none is kept of what it shows
+    Held,    // none: Setup's preparation loads the first maps before the relight too, and a shipped cache's run must
+             // never hold one
+    Missing, // the preparation: when it has made none yet of what the map shows
+    All,     // the preparation: always
+};
+void setTaking(Taking taking);
+
+// `campaign`'s picture was made anew (by another copy of the game): the hub's gate reads it again if it shows it.
+void refresh(int campaign);
 
 // VR_Shutdown, before the GL context and the pool go: what the pool still reads or writes finished.
 void shutdown();

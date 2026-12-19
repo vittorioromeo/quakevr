@@ -33,7 +33,8 @@ void dlightNoShadow(const dlight_t* dl);
 
 // One of the rig's small lights (the guns' screen lights, the wrist gadget's: C4v): with vr_rig_lights_world 0 under
 // the ES profile's plain loop it lights the player's models only, not the world. Set after its key and death time.
-void dlightRig(const dlight_t* dl);
+void               dlightRig(const dlight_t* dl);
+[[nodiscard]] bool isRig(const dlight_t* dl);
 
 // A spot light (the flashlight): its light only within a cone along `dir`, full inside
 // `innerDegrees` of it and smoothly down to none at `outerDegrees` (half angles). Shadowed, it takes

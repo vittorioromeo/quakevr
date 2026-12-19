@@ -225,12 +225,12 @@ string ModPlanText(ModKind m, ModCopy? found, ResolvedComponent? c) =>
     c is null ? $"{m.Name}: no {m.Name} component, in the feed or built in" :
     $"{m.Name}: {(found is null ? "" : m.Describe(found) + " ")}{c.File.File} {c.SourceText} ({PathUtil.FormatSize(c.File.Size)} download, " +
     $"about {PathUtil.FormatSize(m.InstalledSize)} on disk, sha256 {c.File.Sha256}) from {string.Join(" then ", c.File.Urls)}";
-async Task<int> ModStep(ModKind m, HttpClient http, ReleaseFeed? feed, string target, string quake, string downloads)
+async Task<bool> ModStep(ModKind m, HttpClient http, ReleaseFeed? feed, string target, string quake, string downloads)
 {
     if (m.NeedsAd && !AdThere(target, quake))
     {
         Console.WriteLine($"{m.Spec.Title}: not installed: {Quoth.NeedsAdText}");
-        return 0;
+        return false;
     }
     var found = FoundMod(m, quake);
     var c = new InstallerSettings().Component(feed, m.Spec.Component);
@@ -240,18 +240,18 @@ async Task<int> ModStep(ModKind m, HttpClient http, ReleaseFeed? feed, string ta
     }
     if (found is { Usable: true } && Opt(m.Name + "-zip") is null)
     {
-        return 0;
+        return false;
     }
     if (c is null)
     {
         Console.WriteLine($"warning: {m.Spec.Title}: no {m.Name} component, in the feed or built in: not installed");
-        return 1;
+        return false;
     }
     var outcome = await ModComponent.AddAsync(m.Spec, http, target, c.File, downloads, Opt(m.Name + "-zip"), log,
         new SyncProgress<DownloadProgress>(p => Console.Write($"\r  {p.Source}: {PathUtil.FormatSize(p.Received)} / {PathUtil.FormatSize(p.Total ?? c.File.Size)}   ")),
         CancellationToken.None, Opt(m.Name + "-attempts") is { } n ? int.Parse(n) : 2);
     Console.WriteLine(outcome.Installed ? outcome.Message : $"warning: {outcome.Message}");
-    return outcome.Installed ? 0 : 1;
+    return outcome.Installed;
 }
 
 ShortcutOptions ShortcutsFor(string? shortcutsDir, InstallChoices? choices) => shortcutsDir is null
@@ -264,9 +264,10 @@ ShortcutOptions ShortcutsFor(string? shortcutsDir, InstallChoices? choices) => s
     };
 
 // The game's preparation run (GamePreparation): its progress on the console; 0 when it got to its end.
-int Prepare(string target, string quake, bool relight, bool hulls)
+int Prepare(string target, string quake, bool relight, bool hulls, bool picturesOnly = false)
 {
-    Console.WriteLine($"preparing the game{(relight ? " and relighting Quake's and the official mission packs' maps" : "")} (the game hidden; Ctrl+C stops it)");
+    (relight, hulls) = (relight && !picturesOnly, hulls && !picturesOnly);
+    Console.WriteLine($"preparing {(picturesOnly ? "the hub's pictures" : "the game")}{(relight ? " and relighting Quake's and the official mission packs' maps" : "")} (the game hidden; Ctrl+C stops it)");
     using var stop = new CancellationTokenSource();
     Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };
     var lastStatus = "";
@@ -281,10 +282,11 @@ int Prepare(string target, string quake, bool relight, bool hulls)
             lastStatus = st;
             Console.WriteLine($"  {(p.Fraction is { } f ? $"{100 * f,3:0}% " : "")}{st}");
         }
-    }), stop.Token);
+    }), stop.Token, picturesOnly);
     Console.WriteLine($"prepare: {(result.Finished ? "done" : $"stopped: {result.Error}")} in {result.Elapsed.TotalSeconds:0.0} s; maps {result.MapsOk} ok, {result.MapsFailed} failed" +
                       (relight ? $"; relight {(result.RelightDone ? "done" : "not finished")} ({result.Relit} relit, {result.RelightSkipped} skipped, {result.RelightFailed} failed)" : "") +
                       (hulls ? $"; collision of {result.HullMapsOk} maps ({result.HullMapsFailed} failed, {result.HullFiles} files, {result.HullMegabytes:0.0} MB)" : "") +
+                      $"; hub pictures {result.PicturesMade} made, {result.PicturesKept} kept, {result.PicturesFailed} failed" +
                       $"; first-start relight {(FirstStartRelight.Pending(target) ? "still pending" : "not pending")}");
     return result.Finished ? 0 : 1;
 }
@@ -395,9 +397,14 @@ async Task<int> InstallCommand(FoundInstall? reinstallOf, ReinstallOptions? rein
     Console.WriteLine($"installed {record.Files.Count} files, {record.Shortcuts.Count} shortcuts{(engine.LastBackup is { } b ? $"; backup: {b.Dir} ({b.Files.Count} files)" : "")}");
     var prepared = Flag("prepare") ? Prepare(target, quake, record.RelightPending, !Flag("no-hulls")) : 0;
     // The mod components last: a download failing or stopped never undoes the install (the exit code stays 0).
+    var added = false;
     foreach (var m in Mods.Where(WantMod))
     {
-        await ModStep(m, http, feed, target, quake, downloads);
+        added |= await ModStep(m, http, feed, target, quake, downloads);
+    }
+    if (added && Flag("prepare") && prepared == 0)
+    {
+        Prepare(target, quake, false, false, picturesOnly: true); // (the hub's pictures of the mods just added)
     }
     return prepared;
 }
@@ -546,9 +553,14 @@ async Task<int> UpdateCommand()
     Console.WriteLine($"{mode.ToString().ToLowerInvariant()}: {record.Version}, {engine.LastPlan?.ToCopy.Count() ?? 0} files copied, {record.Files.Count} recorded" +
                       $"{(engine.LastBackup is { } b ? $"; backup: {b.Dir} ({b.Files.Count} files)" : "")}");
     var prepared = Flag("prepare") ? Prepare(install.Dir, quake, record.RelightPending, !Flag("no-hulls")) : 0;
+    var added = false;
     foreach (var m in modsToGet)
     {
-        await ModStep(m, http, feed, install.Dir, quake, downloads);
+        added |= await ModStep(m, http, feed, install.Dir, quake, downloads);
+    }
+    if (added && Flag("prepare") && prepared == 0)
+    {
+        Prepare(install.Dir, quake, false, false, picturesOnly: true); // (the hub's pictures of the mods just added)
     }
     return prepared;
 }
@@ -566,7 +578,7 @@ int PrepareCommand()
     }
     var quake = Opt("quake") ?? install.Record.QuakeDir;
     var relight = !Flag("no-relight") && (Flag("relight") || FirstStartRelight.Pending(install.Dir) || install.Record.RelightPending);
-    return Prepare(install.Dir, quake, relight, !Flag("no-hulls"));
+    return Prepare(install.Dir, quake, relight, !Flag("no-hulls"), Flag("pictures-only"));
 }
 
 try

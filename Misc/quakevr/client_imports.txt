@@ -763,6 +763,7 @@ ExtraMaps_GetMessage
 ExtraMaps_GetType
 ExtraMaps_IsStart
 Host_ClearMemory
+Host_ClockTo
 Host_EndGame
 Host_GetFrameInterval
 Host_IsSaving
@@ -858,6 +859,7 @@ VR_SaveMenuLabel
 VR_ScenarioConfigWrite
 VR_SelectCampaign
 VR_SelectCampaignNoMap
+VR_SelectCampaignNoMapNative
 VR_SvProfRegister
 __imp_calloc
 __imp_free

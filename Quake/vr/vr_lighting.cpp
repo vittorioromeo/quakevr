@@ -3251,6 +3251,12 @@ void lighting::dlightRig(const dlight_t* dl)
     }
 }
 
+bool lighting::isRig(const dlight_t* dl)
+{
+    const za::PtrDiffT index = dl - cl_dlights;
+    return index >= 0 && index < MAX_DLIGHTS && rigLights[index].key == dl->key && rigLights[index].die == dl->die;
+}
+
 unsigned int lighting::shadowAtlasTexture()
 {
     return atlas.tex ? atlas.tex : noAtlas.tex;

@@ -879,6 +879,11 @@ void write(Product            p,
     });
 }
 
+void forget(Product p, const char* build, unsigned long long key, const char* ext)
+{
+    (void)files::remove(fileFor(p, build, key, ext).cStr());
+}
+
 za::String buildOf(const unsigned* parts, za::SizeT count)
 {
     char text[24];

@@ -59,6 +59,7 @@
 #include "vr_ladders.hpp"
 #include "vr_permanent.hpp"
 #include "vr_portals.hpp"
+#include "vr_stereo.hpp"
 #include "vr_screenstyle.hpp"
 #include "vr_oneusescreen.hpp"
 
@@ -2462,19 +2463,22 @@ extern "C" void VR_DrawSceneOpaque()
     using namespace qvr;
     using namespace qvr::text3d;
 
-    gadget::drawScreen(); // the wrist gadget's screen (vr_gadget.cpp)
-    lighterpose::drawOpaque();
-    flashlight::drawOpaque(); // the flashlight's cord (vr_flashlight.cpp)
-    chainsaw::drawOpaque();   // the chainsaw's starter cord and its handle in the hand (vr_chainsaw.cpp)
-    cellcord::drawOpaque();   // the cell cords (vr_cellcord.cpp)
-    adtank::drawOpaque();     // AD support: the flamethrowers' fuel tank and hose (vr_adtank.cpp)
-    magholster::drawOpaque(); // the magnetic holsters' chains (vr_magholster.cpp)
-    flail::drawOpaque();      // AD support: the death sergeant's flail's chain (vr_flail.cpp)
-    dynamite::drawOpaque();   // braided cords on carried and thrown props
-    rope::drawOpaque();       // the grappling hook's ropes (vr_rope.cpp)
-    climbrope::drawOpaque();  // the climbable ropes and chains (vr_climbrope.cpp)
-    ladders::drawOpaque();    // the toolgun's ladders (vr_ladders.cpp)
-    grass::draw();            // procedural 3D grass & underwater kelp (vr_grass.cpp)
+    if (!stereo::isStill()) // (a place's picture, vr_gatepicture.cpp: nothing of the player's)
+    {
+        gadget::drawScreen(); // the wrist gadget's screen (vr_gadget.cpp)
+        lighterpose::drawOpaque();
+        flashlight::drawOpaque(); // the flashlight's cord (vr_flashlight.cpp)
+        chainsaw::drawOpaque();   // the chainsaw's starter cord and its handle in the hand (vr_chainsaw.cpp)
+        cellcord::drawOpaque();   // the cell cords (vr_cellcord.cpp)
+        adtank::drawOpaque();     // AD support: the flamethrowers' fuel tank and hose (vr_adtank.cpp)
+        magholster::drawOpaque(); // the magnetic holsters' chains (vr_magholster.cpp)
+    }
+    flail::drawOpaque();     // AD support: the death sergeant's flail's chain (vr_flail.cpp)
+    dynamite::drawOpaque();  // braided cords on carried and thrown props
+    rope::drawOpaque();      // the grappling hook's ropes (vr_rope.cpp)
+    climbrope::drawOpaque(); // the climbable ropes and chains (vr_climbrope.cpp)
+    ladders::drawOpaque();   // the toolgun's ladders (vr_ladders.cpp)
+    grass::draw();           // procedural 3D grass & underwater kelp (vr_grass.cpp)
     {
         QVR_TRACY_SCOPE(zoneMoss, "vr moss frame"); // (profiling builds, perf2: its stream and update too)
         QVR_PROFILE("moss frame");                  // (burncost: the profile's "moss" row: its stream, burns and draws)
@@ -2518,7 +2522,7 @@ extern "C" void VR_DrawSceneOpaque()
         screenQuads.clear();
         screenParts.clear();
         screenCount = 0;
-        if (gadget::screenGlow(gadgetGlow))
+        if (!stereo::isStill() && gadget::screenGlow(gadgetGlow))
         {
             glow(gadgetGlow, screenGlows);
         }

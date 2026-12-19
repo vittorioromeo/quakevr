@@ -4,6 +4,7 @@
 
 #include "vr_alloccount.h"
 #include "vr_ambient.hpp"
+#include "vr_ao.hpp"
 #include "vr_api_content.h"
 #include "vr_api_fs.h"
 #include "vr_api_render.h"
@@ -13,6 +14,7 @@
 #include "vr_gfx.hpp" // (gfx::glProgram)
 #include "vr_glutil.hpp"
 #include "vr_jobs.hpp"
+#include "vr_lighting.hpp"
 #include "vr_main.hpp"
 #include "vr_profile.hpp"
 #include "vr_stereo.hpp"
@@ -45,6 +47,7 @@
 #include <stdlib.h>
 
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Container/Array.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -64,7 +67,7 @@ namespace qvr::gatepicture
 namespace
 {
 
-constexpr unsigned pictureVersion = 1;  // (bumped when the picture is made another way: taken again)
+constexpr unsigned pictureVersion = 2;  // (bumped when the picture is made another way: taken again)
 constexpr int      pictureSize  = 2048; // the picture's side: the half sphere in front, equal areas (LiquidGatePicture)
 constexpr int      faceSize     = 1536; // each of its five views' side
 constexpr float    standingEye  = 46.f; // a standing player's eye over the floor: the picture's, over both floors
@@ -72,6 +75,7 @@ constexpr float    arrivalReach = 64.f; // the player this near the start point:
 constexpr float    colourTop    = 4.f;  // the brightest colour a file holds (its square root in 8 bits)
 constexpr double   fadeSeconds  = 0.5;  // the picture coming up over the shimmer
 constexpr char     pictureMagic[5] = "QGPC";
+constexpr unsigned preparedBit     = 1u << 31; // a file's second number: its size, and this: the preparation's
 constexpr const char* pictureExt   = "gpc";
 
 constexpr za::SizeT texels   = static_cast<za::SizeT>(pictureSize) * pictureSize;
@@ -153,6 +157,8 @@ struct State
     int                   takeGeneration = -1; // the map looked at (once, its first frame)
     bool                  take           = false;
     bool                  forceTake      = false; // (vr_gate_picture take)
+    Taking                taking         = Taking::Visit;
+    Looked                looked         = Looked::None; // of takeGeneration's map
     Place                 takePlace;
     unsigned              takeLook = 0;
     Spot                  takeSpot;
@@ -187,11 +193,6 @@ mem::Device<State> st;
 {
     constexpr unsigned parts[] = {pictureVersion, static_cast<unsigned>(pictureSize)};
     return diskcache::buildOf(parts, 2);
-}
-
-[[nodiscard]] bool possible()
-{
-    return !VR_GLESCompat() && !VR_Android() && gl_clipcontrol_able && !st.failed;
 }
 
 // ---- The map's entities --------------------------------------------------------------------------------------------
@@ -464,12 +465,31 @@ void forEachMapEntity(const qmodel_t* world, F&& f)
     return found;
 }
 
+// In the preparation: every setting at its default (vr_prepare_pictures.cpp).
+[[nodiscard]] bool preparing()
+{
+    return st.taking == Taking::Missing || st.taking == Taking::All;
+}
+
+// Whether the file of `place` is there and shows `look` (in the preparation: and it made it).
+[[nodiscard]] bool isKept(const Place& place, unsigned look)
+{
+    unsigned a = 0, b = 0;
+    return diskcache::peekAt(diskcache::folderOf(diskcache::Product::GatePictures, buildName().cStr()),
+                             place.key,
+                             pictureExt,
+                             pictureMagic,
+                             a,
+                             b) &&
+           a == look && (!preparing() || (b & preparedBit));
+}
+
 // Whether this frame, a map's first, is to be taken: a campaign's first map just begun, its picture not kept yet, or
 // kept of another look.
 [[nodiscard]] bool wantTake(const clientseat_t& net)
 {
-    if (VR_IsVrMap(net.cstate.mapname) || !svstatus::local().singlePlayer() || net.cstatic.demoplayback ||
-        net.cstate.time > 4.0 || st.packing.valid() || st.packBuffer)
+    if (st.taking == Taking::Held || VR_IsVrMap(net.cstate.mapname) || !svstatus::local().singlePlayer() ||
+        net.cstatic.demoplayback || net.cstate.time > 4.0 || st.packing.valid() || st.packBuffer)
     {
         return false;
     }
@@ -480,15 +500,9 @@ void forEachMapEntity(const qmodel_t* world, F&& f)
     }
     st.takePlace = placeOf(campaign);
     st.takeLook  = lookHash(net.cstate.worldmodel);
-    unsigned a = 0, b = 0;
-    if (diskcache::peekAt(diskcache::folderOf(diskcache::Product::GatePictures, buildName().cStr()),
-                          st.takePlace.key,
-                          pictureExt,
-                          pictureMagic,
-                          a,
-                          b) &&
-        a == st.takeLook)
+    if (st.taking != Taking::All && isKept(st.takePlace, st.takeLook))
     {
+        st.looked = Looked::Kept;
         Con_DPrintf("gate picture: %s is kept already\n", st.takePlace.name);
         return false;
     }
@@ -531,7 +545,7 @@ void takePicture(clientseat_t& net, refdef_t& view)
     QVR_GPU_PROFILE("gate picture");
     const double start = Sys_DoubleTime();
     precompilePrograms(); // (made at start-up already)
-    if (st.failed)
+    if (st.failed)        // (looked(): not possible)
     {
         return;
     }
@@ -551,6 +565,7 @@ void takePicture(clientseat_t& net, refdef_t& view)
         target.destroy();
         GL_BindFramebufferFunc(GL_FRAMEBUFFER, bound);
         Con_DPrintf("gate picture: %s not taken\n", st.takePlace.name);
+        st.looked = Looked::None;
         return;
     }
     // The frame's entities as they were before the hands and the body.
@@ -560,9 +575,24 @@ void takePicture(clientseat_t& net, refdef_t& view)
     ZA_MEMCPY(net.visedicts, st.entities.data(), st.entities.size() * sizeof(entity_t*));
     net.numvisedicts = static_cast<int>(st.entities.size());
 
+    // Nor the light of what he carries (the guns' screens, the wrist gadget's).
+    za::Array<float, MAX_DLIGHTS> radii;
+    for (int i = 0; i < MAX_DLIGHTS; i++)
+    {
+        radii[i] = net.dlights[i].radius;
+        if (lighting::isRig(&net.dlights[i]))
+        {
+            net.dlights[i].radius = 0.f;
+        }
+    }
+
     stereo::beginStills(view, faceSize);
     drawPicture(target, view, eye, st.takeSpot.yaw);
     stereo::endStills(view);
+    for (int i = 0; i < MAX_DLIGHTS; i++)
+    {
+        net.dlights[i].radius = radii[i];
+    }
 
     ZA_MEMCPY(net.visedicts, drawn.data(), drawn.size() * sizeof(entity_t*));
     net.numvisedicts = static_cast<int>(drawn.size());
@@ -579,12 +609,13 @@ void takePicture(clientseat_t& net, refdef_t& view)
     st.packLook  = st.takeLook;
     st.takenAt   = Sys_DoubleTime();
     st.takeMs    = static_cast<float>((st.takenAt - start) * 1000.0);
-    Con_DPrintf("gate picture: %s taken from (%.0f %.0f %.0f) yaw %.0f, %.1f ms\n",
+    Con_DPrintf("gate picture: %s taken from (%.0f %.0f %.0f) yaw %.0f at %.4f, %.1f ms\n",
                 st.packPlace.name,
                 eye.x,
                 eye.y,
                 eye.z,
                 st.takeSpot.yaw,
+                net.cstate.time,
                 st.takeMs);
 }
 
@@ -606,18 +637,21 @@ void pollPacking()
         GL_BindBuffer(GL_PIXEL_PACK_BUFFER, 0);
         if (half)
         {
-            st.packing = jobs::async([half, key = st.packPlace.key, look = st.packLook, build = buildName()]
+            st.packing = jobs::async(
+                [half, key = st.packPlace.key, look = st.packLook, build = buildName(), prepared = preparing()]
             {
                 const za::Vector<char> file = packPicture(half);
                 if (!file.empty())
                 {
+                    // (the one before gone first: looked() waits for this one)
+                    diskcache::forget(diskcache::Product::GatePictures, build.cStr(), key, pictureExt);
                     diskcache::write(diskcache::Product::GatePictures,
                                      build.cStr(),
                                      key,
                                      pictureExt,
                                      pictureMagic,
                                      look,
-                                     static_cast<unsigned>(pictureSize),
+                                     static_cast<unsigned>(pictureSize) | (prepared ? preparedBit : 0u),
                                      file.data(),
                                      file.size());
                 }
@@ -631,6 +665,10 @@ void pollPacking()
         return;
     }
     const int bytes = st.packing.valid() ? st.packing.get() : 0;
+    if (bytes <= 0)
+    {
+        st.looked = Looked::None;
+    }
     GL_BindBuffer(GL_PIXEL_PACK_BUFFER, st.packBuffer);
     if (bytes > 0)
     {
@@ -749,7 +787,7 @@ void startLoading()
         unsigned         look = 0, size = 0;
         za::Vector<char> file;
         return diskcache::readAt(folder, key, pictureExt, pictureMagic, look, size, file) &&
-               size == static_cast<unsigned>(pictureSize) && unpackPicture(file, half);
+               (size & ~preparedBit) == static_cast<unsigned>(pictureSize) && unpackPicture(file, half);
     });
 }
 
@@ -871,6 +909,44 @@ void init()
     Cmd_AddCommand("vr_gate_picture", command_f);
 }
 
+bool possible()
+{
+    return !VR_GLESCompat() && !VR_Android() && gl_clipcontrol_able && !st.failed;
+}
+
+void setTaking(Taking taking)
+{
+    st.taking = taking;
+}
+
+void refresh(int campaign)
+{
+    if (st.gate.found && st.wanted.campaign == campaign)
+    {
+        st.wanted   = placeOf(campaign);
+        st.nextLook = 0.0;
+        dropTexture(); // (one on its way from the disk: let go when it comes, then read again)
+    }
+}
+
+Looked looked()
+{
+    if (!possible())
+    {
+        return Looked::None;
+    }
+    if (worldGeneration() != st.takeGeneration)
+    {
+        return Looked::Pending;
+    }
+    // (packed: then the disk cache's own job writes it)
+    if (st.looked == Looked::Pending && !st.take && !st.packBuffer && isKept(st.packPlace, st.packLook))
+    {
+        st.looked = Looked::Made;
+    }
+    return st.looked;
+}
+
 void precompilePrograms()
 {
     if (!st.program && possible())
@@ -895,11 +971,17 @@ void beforeViews(const clientseat_t& net)
         st.takePlace = placeOf(choiceHere(net.cstate.mapname));
         st.takeLook  = lookHash(net.cstate.worldmodel);
     }
+    st.looked         = Looked::None; // (wantTake: Kept)
     st.take           = forced || (worldGeneration() != st.takeGeneration && wantTake(net));
     st.forceTake      = false;
     st.takeGeneration = worldGeneration();
     if (st.take)
     {
+        st.looked = Looked::Pending;
+        if (preparing())
+        {
+            ao::finish(); // (a first load's models too with their shading, as at every later one)
+        }
         st.entities.resize(net.numvisedicts);
         ZA_MEMCPY(st.entities.data(), net.visedicts, st.entities.size() * sizeof(entity_t*));
     }
