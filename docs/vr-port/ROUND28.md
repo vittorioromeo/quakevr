@@ -15477,3 +15477,33 @@ His words: "a real 3d portal-like "preview" of the target location instead of a 
   end, after the relight, loading each installed campaign's first map once (3 to 4 s each). A copy of the game started
   by the game itself (as the motion review's) would also serve those who never run Setup, but loads a second game beside
   the one in play: not worth it, the shimmer shows until their first visit.
+
+## hubmood: the hub's light, ground and lake (branch agent/hubmood, 2026-12-19)
+
+His aim: the same Quake look, more mood and coherence. **First version: the look needs his OK, nothing is final; two
+moods are in the generator to choose from.** Code: `vrstart_gen.py` (`MOODS`, `MOON_LIGHT`, `build_paving`,
+`build_lights`, `WORLD_KEYS`), `make_hubground_textures.py` (new), `make_vs2_sky.py --hub`, `readMoon` (vr_water.cpp).
+
+- **Light.** The braziers flooded the terrace orange for two reasons: they reached 330 units (it is 560 wide), and the
+  game raises the baked light to the power 2.5, each colour by itself, so their orange came out red. Now: shorter
+  reach, paler colours in the map (`FIRE`). `--mood moon` (default): the moon does half the work, small fires in it;
+  `--mood ember`: a fainter moon, the fires reaching further.
+- **The moon** stands over the lake, left of the arch as the terrace sees it: `MOON_LIGHT` in the generator and
+  `HUB_MOON_MANGLE` in the sky's script must agree. The hub has its own sky box, `vs2hub`; `vs2night` is still the
+  trailer maps'.
+- **The pedestals** now have the moon behind them and no flood of orange: four small lanterns on the ground before them
+  keep their fronts readable. A low violet light before the arch's steps.
+- **Ground.** Three pavings drawn as one stone: worn flags, a border of setts round the rim, and a way of dressed slabs
+  from the stairs to the arch with a branch to the bridge. Darker earth with sunk stones on the paths.
+- **Wet.** No new rendering: the world's shader already had a sheen of the baked light from its real direction (the
+  .lux), scaled by a shine map a texture can bring (`vr_extmaps`). The ground's maps say where water stands, so the
+  joints and hollows glint towards the fire or the moon that lights them. What it can't do: mirror the flames or the
+  arch; a glint is a highlight, not a reflection. `vr_specular 0` or `vr_extmaps 0` leave plain dark stone.
+- **The lake.** A dark texture of ours. Its glints came from a fixed light nearly overhead; the worldspawn's `_qvr_moon`
+  `"<yaw> <height>"` turns them to the moon (the direction goes in the foam colours' three spare numbers). Maps
+  without the key are as before. How high and fast the waves are is the player's setting, for every map: unchanged.
+- **Cost:** 5 more lights (84 to 89, baked: nothing in play), 125 more world faces of 68,689, 110 k more texels in the
+  map, and the ground's normal and shine maps (under 1.5 MB of video memory with mipmaps). In the shaders: one more
+  texture read on the terrace's and paths' pixels, none elsewhere. GPU time not measured.
+- The terrace's lanterns and paving are the generator's; the compiled map is **not** committed (the coordinator builds
+  it from every hub worker's parts). Before that build: `python Misc/quakevr/make_hubground_textures.py`.

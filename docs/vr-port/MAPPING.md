@@ -285,7 +285,8 @@ python Misc/quakevr/maps/vrstart_gen.py --compile     # the shipped build (prese
                                                        #   -dirt -bounce, the light grid): ~8 min
 python Misc/quakevr/maps/vrstart_gen.py --compile --check 1000000  # and the hole test over the result
 python Misc/quakevr/maps/bsp_holes.py quakevr/maps/vrstart.bsp --rays 300000   # the hole test alone, any BSP
-python Misc/quakevr/maps/make_vs2_sky.py               # the sky box (quakevr/gfx/env/vs2night*.png, committed)
+python Misc/quakevr/maps/make_vs2_sky.py --hub         # the sky box (quakevr/gfx/env/vs2hub*.png, committed)
+python Misc/quakevr/make_hubground_textures.py         # the ground and the lake (qvr_hubground.wad and materials)
 ```
 
 **Compiling**: qbsp is **ericw-tools 0.18.1's** (`-bsp2 -splitturb`; `--qbsp`), vis and light 2.0's (the author's
@@ -331,7 +332,12 @@ is one whose face no leaf the ray's start can see (by vis) lists; and every worl
   (Delaunay, exact integer arithmetic), cleaned for qbsp (above) and built as convex prisms down to z -1024 (the tops
   written as exact reals, 6 decimals). Textures by slope and height: rock5_2/rock3_8 on
   slopes over 44 degrees, grass1_1/ground1_2 on the island,
-  ground1_8 on the paths, rock3_2 on the beach, ground1_5 under water.
+  qvr_hubdirt on the paths, rock3_2 on the beach, ground1_5 under water.
+- **Light and ground** (hubmood): the moon stands over the lake, left of the arch as the terrace sees it (`MOON_LIGHT`,
+  the sky box's `HUB_MOON_MANGLE` the same); fires in tight pools (`MOODS`, `--mood`); the terrace paved in three
+  textures of one stone: worn flags, a border of setts, a way of dressed slabs to the arch and the bridge. Each has a
+  map of how wet it is (`textures_quetoo/qvr_hub*_spec.png`, `.mat`): the baked light's own sheen glints there.
+  Worldspawn `_qvr_moon` `"<yaw> <height>"`: the water's glints run towards a moon standing there (any map).
 - **Campaigns**: the lecterns (two rows of three either side of the way to the gate: id's Quake, Scourge of
   Armagon and Dissolution of Eternity on the left, the rerelease's Dimension of the Past, Dimension of the Machine and
   Dawn of the Machine on the right; `LECTERNS_X`) run `vr_activestartpaknameidx 0` to `5` (the teleporter, a

@@ -2,7 +2,9 @@
 # own pictures (no game's data): a deep blue gradient to a faint glow at the horizon, thousands of stars, the Milky
 # Way's band, a few thin clouds and the moon where vrstart's moonlight comes from (its worldspawn _sunlight_mangle).
 #
-#   python Misc/quakevr/maps/make_vs2_sky.py [--size 1024]
+#   python Misc/quakevr/maps/make_vs2_sky.py [--size 1024]          (vs2night: vrtrailer's, and vrstart's before 1.2)
+#   python Misc/quakevr/maps/make_vs2_sky.py --hub                  (vs2hub: vrstart's: the moon over the lake, in the
+#       terrace's view of the arch; broken clouds it lights; a pale mist along the horizon, behind the mountains)
 #
 # Deterministic (fixed seeds). The faces follow Ironwail's sky box layout (gl_sky.c: st_to_vec, skytexorder).
 import argparse
@@ -21,6 +23,7 @@ SKYTEXORDER = [0, 2, 1, 3, 4, 5]
 ST_TO_VEC = [(3, -1, 2), (-3, 1, 2), (1, 3, 2), (-1, -3, 2), (-2, -1, 3), (2, -1, -3)]
 # the moonlight's direction (vrstart_gen.py's _sunlight_mangle, yaw and pitch): the moon is opposite it
 MOON_MANGLE = (240, -30)
+HUB_MOON_MANGLE = (328, -27)  # (--hub: vrstart_gen.py's MOON_LIGHT)
 
 
 def face_dir(axis, s, t):
@@ -93,10 +96,12 @@ def png(path, w, h, rows):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--size", type=int, default=1024)
+    ap.add_argument("--hub", action="store_true", help="vrstart's sky, vs2hub, instead")
     args = ap.parse_args()
-    N = args.size
+    N, hub = args.size, args.hub
+    name = "vs2hub" if hub else NAME
     L = 128  # the smooth layers (gradient, clouds, Milky Way) are drawn at this size and enlarged
-    yaw, pitch = map(math.radians, MOON_MANGLE)
+    yaw, pitch = map(math.radians, HUB_MOON_MANGLE if hub else MOON_MANGLE)
     moon = (-math.cos(pitch) * math.cos(yaw), -math.cos(pitch) * math.sin(yaw), -math.sin(pitch))
     # the Milky Way's plane: its normal, tilted
     mw_n = (0.35, -0.55, 0.76)
@@ -121,6 +126,13 @@ def main():
         cl = max(0.0, c - 0.52) * 2.6 * max(0.0, min(1.0, (el + 0.05) / 0.3))
         md = x * moon[0] + y * moon[1] + z * moon[2]
         lit = 0.35 + 0.65 * max(0.0, md) ** 4
+        if hub:
+            # heavier, broken clouds, bright only near the moon; the mist behind the mountains, paler below the moon
+            c = clouds.fbm(x * 2.6 + 4, y * 2.6, z * 5.0 + 1, 5)
+            cl = min(0.92, max(0.0, c - 0.45) * 4.2 * max(0.0, min(1.0, (el + 0.05) / 0.25)))
+            lit = 0.16 + 1.15 * max(0.0, md) ** 10
+            mist = math.exp(-max(0.0, el) / 0.10) * (0.35 + 0.65 * max(0.0, md) ** 3)
+            col = [col[0] + 20 * mist, col[1] + 27 * mist, col[2] + 40 * mist]
         col = [col[0] * (1 - cl) + 60 * lit * cl, col[1] * (1 - cl) + 66 * lit * cl, col[2] * (1 - cl) + 82 * lit * cl]
         # the moon's halo
         halo = math.exp(-max(0.0, 1 - md) * 60) * 70 + math.exp(-max(0.0, 1 - md) * 600) * 120
@@ -206,7 +218,7 @@ def main():
         for y in range(N):
             # a little dither so the gradient has no bands
             rows.append([max(0, min(255, int(v + rd.random()))) for v in img[y]])
-        path = os.path.join(OUTDIR, NAME + SUFFIX[f] + ".png")
+        path = os.path.join(OUTDIR, name + SUFFIX[f] + ".png")
         png(path, N, N, rows)
         print("wrote %s (%d bytes)" % (os.path.relpath(path, ROOT), os.path.getsize(path)))
 

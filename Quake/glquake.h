@@ -493,7 +493,7 @@ typedef struct gpuframedata_s {
 	float	parallax3[4];	// QVR: parallax mapping, more: where the surface's polygon sits in the relief (0 its top, 1 its bottom: the world's); [1] the depth write's split, unused
 	float	decalcarve[4];	// QVR: the carved decals (vr/vr_decals.cpp: VR_DecalCarveFrame): the depth's multiplier (0 off), the rim's, the most steps, flat past this far
 	float	foam[3][4];		// QVR: the shoreline foam's look, each liquid's (vr/vr_water.cpp foamLook: 0 water, 1 lava, 2 slime): opacity (0 off), frequency, strength, unused
-	float	foamcolor[3][4];	// QVR: ... its colour (rgb), unused
+	float	foamcolor[3][4];	// QVR: ... its colour (rgb); the w's: the moon's direction (vr_water.cpp moonGlint)
 	float	foambreath[3][4];	// QVR: ... its breathing: how much, how fast, how unevenly, unused
 	float	bloodinfo[4];	// QVR: blood in the liquids (vr/vr_water.cpp: vr_water_blood): how many clouds, unused
 	float	bloodat[16][4];	// QVR: ... each's centre (xy), surface height (z), radius now (w)
