@@ -68,9 +68,10 @@ struct Table
 struct MarksFile
 {
     za::UniquePtr<Table> data;
+    const char*          testPaint{nullptr}; // a test's lamp_paint.txt (usePaintFile)
     auto                 members()
     {
-        return mem::list(data);
+        return mem::list(data, testPaint);
     }
 };
 mem::AssetCache<MarksFile> marksTable{"texture destruction marks", mem::MapChange};
@@ -623,7 +624,12 @@ bool setPaint(const char* texture, const int w, const int h, const za::Vector<za
 
 const char* paintFileName()
 {
-    return "data/lamp_paint.txt";
+    return marksTable.testPaint ? marksTable.testPaint : "data/lamp_paint.txt";
+}
+
+void usePaintFile(const char* file)
+{
+    marksTable.testPaint = file;
 }
 
 const char* fileName()

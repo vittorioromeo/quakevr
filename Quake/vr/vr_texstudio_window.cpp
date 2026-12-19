@@ -54,6 +54,7 @@
 #include "vr_weaponstudio.hpp"
 
 #include "thirdparty/imgui/imgui.h"
+#include "thirdparty/imgui/imgui_internal.h" // (ScrollbarEx, the wheeling window)
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -83,10 +84,12 @@ using textweaks::nameSize;
 
 constexpr const char* testName = "texstudio";
 constexpr float       winMinW = 640.f, winMinH = 420.f;
-constexpr int         maxSpots       = 96;
+constexpr int         maxSpots       = 128;
 constexpr int         testStepFrames = 400;
 constexpr float       reach          = 8192.f;
 constexpr za::SizeT   undoKept       = 100;
+constexpr float       maxTexelSide   = 48.f; // Paint Lamps zoomed in: pixels a texel at most
+constexpr float       gridTexelSide  = 8.f;  // ... its grid drawn from here
 
 // What a texture keeps, by the groups Copy and Paste choose from.
 enum Group : unsigned
@@ -96,6 +99,13 @@ enum Group : unsigned
     GroupGrass       = 4,
     GroupMoss        = 8,
     GroupAll         = 15,
+};
+
+enum PaintTool : int
+{
+    ToolPaint = 0,
+    ToolErase = 1,
+    ToolFill  = 2, // a bright region
 };
 
 struct Settings
@@ -118,6 +128,8 @@ struct Change
 struct Edit
 {
     unsigned           groups{0};
+    bool               mask{false}; // of the painted lamps alone (Paint Lamps' own Undo may take it)
+    char               what[32]{};
     za::Vector<Change> changes;
 };
 
@@ -125,6 +137,34 @@ struct Spot // a widget's middle, by name (the test's mouse clicks there)
 {
     char  name[32];
     float x, y;
+};
+
+// Paint Lamps' picture: what of the texture it shows, and where on the screen.
+struct PaintView
+{
+    float scale{0.f};          // pixels a texel as zoomed (0: the whole texture)
+    float x{0.f}, y{0.f};      // the texel at its corner (below 0: a margin)
+    float px{1.f};             // pixels a texel as drawn
+    float left{0.f}, top{0.f}; // its corner on the screen
+    float side{256.f};
+};
+
+// What a click would do to the mask: the texels the tool covers there, and how many of them it would change.
+struct Preview
+{
+    const texture_t*   tx{nullptr};
+    int                x{0}, y{0}, tool{0}, brush{0};
+    unsigned           serial{0}; // (the mask's: win.paintSerial)
+    za::Vector<za::U8> shape;
+    int                covered{0}, changed{0};
+    int                fills{0}; // bright regions worked out so far (the test's)
+};
+
+struct Feed // a frame of the test's mouse
+{
+    float    x, y, wheel;
+    bool     left, middle;
+    ImGuiKey key; // pressed with Ctrl (0: none)
 };
 
 struct Window
@@ -157,27 +197,45 @@ struct Window
     char               paintFor[nameSize]{};
     unsigned           paintGen{0xffffffffu};
     za::Vector<za::U8> paintMask;
-    bool               stroking{false};
+    unsigned           paintSerial{1}; // (bumped at each change of paintMask)
+    PaintView          view;
+    Preview            preview;
+    bool               stroking{false}, strokeChanged{false}, panning{false};
+    int                strokeX{0}, strokeY{0}, strokeW{0}, strokeH{0}; // its last texel, its texture's size
+    int                texelX{0}, texelY{0};                           // under the mouse (may be past the picture)
+    bool               overPaint{false}, previewed{false};             // the mouse is over the picture; a preview shown
     bool               toPaint{false};   // (vr_texstudio paint <texture>: scrolled to Paint Lamps once)
     const char*        inFront{nullptr}; // (shootlights6: the model before the texture under the crosshair; null: none)
-    int                paintTool{0};     // 0 paint, 1 erase, 2 fill a bright region
-    int                brush{1};         // the brush's radius in texels (1: one texel)
+    int                paintTool{ToolPaint};
+    int                brush{1}; // the brush's radius in texels (1: one texel)
+
+    bool posed{false}; // (vr_texstudio over: the mouse kept on a texel of the picture, for pictures)
+    int  poseX{0}, poseY{0};
 
     bool walking[4]{}; // W A S D held
 
-    Spot           spots[maxSpots]{};
-    int            spotCount{0};
-    int            step{0}, stepFrames{0}, clickPhase{0}, clickWait{0}, keyPhase{0};
-    char           clickName[32]{};
-    float          clickX{0.f}, clickY{0.f};
-    char           testTex[nameSize]{}, testOther[nameSize]{};
-    float          testBright{0.f};
-    char           testWall[nameSize]{};      // the wall clicked in the view
-    int            dragFrames{0}, walkKey{0}; // (the mock's: the right button held, a key held: 1 W, 2 A, 3 S, 4 D)
-    vec3_t         testAngles{}, testFrom{};
-    za::String     mossWas; // his ambient_moss.txt, never touched
-    za::String     lookFile, geoFile, grassFile;
-    testkit::Tally tally;
+    Spot       spots[maxSpots]{};
+    int        spotCount{0};
+    int        step{0}, stepFrames{0}, clickPhase{0}, clickWait{0}, keyPhase{0};
+    char       clickName[32]{};
+    float      clickX{0.f}, clickY{0.f};
+    char       testTex[nameSize]{}, testOther[nameSize]{};
+    float      testBright{0.f};
+    char       testWall[nameSize]{};      // the wall clicked in the view
+    int        dragFrames{0}, walkKey{0}; // (the mock's: the right button held, a key held: 1 W, 2 A, 3 S, 4 D)
+    vec3_t     testAngles{}, testFrom{};
+    za::String mossWas; // his ambient_moss.txt, never touched
+    za::String lookFile, geoFile, grassFile;
+    // (Paint Lamps' part: paintTest)
+    za::Vector<Feed>   feeds;
+    za::SizeT          fed{0};
+    bool               keyFed{false};
+    int                paintStep{0}, paintCase{0}, aimX{0}, aimY{0}, fillsBegan{0};
+    za::SizeT          undoBegan{0};
+    float              wasX{0.f}, wasY{0.f}, wasTop{0.f}, wasScale{0.f}, wasViewX{0.f}, wasViewY{0.f};
+    za::Vector<za::U8> maskFirst, maskBegan, maskStroke, foreseen;
+    za::String         paintWas, fileBegan, fileStroke; // paintWas: his lamp_paint.txt, never touched
+    testkit::Tally     tally;
 };
 Window win; // seat-shared: a developer's window over the local game
 
@@ -389,6 +447,7 @@ void end(const char* what)
     if (changed)
     {
         q_snprintf(win.said, sizeof(win.said), "%s: %s%s", what, win.name, win.edit.changes.size() > 1 ? " and its family" : "");
+        q_strlcpy(win.edit.what, what, sizeof(win.edit.what));
         saveLook(win.edit.groups);
         if (win.undo.size() >= undoKept)
         {
@@ -448,11 +507,14 @@ void copy()
     q_snprintf(win.said, sizeof(win.said), "Copied: %s", win.name);
 }
 
+void endStroke();
+
 // The texture shown changed: an edit under way ends on the one it was for.
 void show(const char* name, const bool lock)
 {
     if (q_strcasecmp(name, win.name))
     {
+        endStroke();
         end("Changed");
         win.heldId = 0;
         q_strlcpy(win.name, name, sizeof(win.name));
@@ -669,7 +731,30 @@ void tip(const char* text)
     return pressed;
 }
 
-// A texture's image, its alpha (a fullbright's mark, a relief's height) not taken as see-through but a cutout's.
+// A texture's image from a to b, its alpha (a fullbright's mark, a relief's height) not taken as see-through but a
+// cutout's. Sharp: its texels not smoothed.
+void drawImage(ImDrawList* list, const gltexture_t* glt, const ImVec2 a, const ImVec2 b, const bool cutout, const bool sharp)
+{
+    if (!cutout)
+    {
+        list->AddCallback([](const ImDrawList*, const ImDrawCmd*) { glDisable(GL_BLEND); }, nullptr);
+    }
+    if (sharp)
+    {
+        list->AddCallback(ImGui::GetPlatformIO().DrawCallback_SetSamplerNearest, nullptr);
+    }
+    list->AddImage(static_cast<ImTextureID>(glt->texnum), a, b);
+    if (sharp)
+    {
+        list->AddCallback(ImGui::GetPlatformIO().DrawCallback_SetSamplerLinear, nullptr);
+    }
+    if (!cutout)
+    {
+        list->AddCallback([](const ImDrawList*, const ImDrawCmd*) { glEnable(GL_BLEND); }, nullptr);
+    }
+}
+
+// ... in a square of `side`.
 void image(gltexture_t* glt, const float side, const bool cutout)
 {
     if (!glt || !glt->texnum)
@@ -681,21 +766,12 @@ void image(gltexture_t* glt, const float side, const bool cutout)
     const ImVec2 size{side * static_cast<float>(glt->width) / most, side * static_cast<float>(glt->height) / most};
     const ImVec2 at = ImGui::GetCursorScreenPos();
     ImGui::Dummy(ImVec2{side, side});
-    ImDrawList* list = ImGui::GetWindowDrawList();
     if (!ImGui::IsItemVisible())
     {
         return;
     }
     const ImVec2 a{at.x + (side - size.x) * 0.5f, at.y + (side - size.y) * 0.5f};
-    if (!cutout)
-    {
-        list->AddCallback([](const ImDrawList*, const ImDrawCmd*) { glDisable(GL_BLEND); }, nullptr);
-    }
-    list->AddImage(static_cast<ImTextureID>(glt->texnum), a, ImVec2{a.x + size.x, a.y + size.y});
-    if (!cutout)
-    {
-        list->AddCallback([](const ImDrawList*, const ImDrawCmd*) { glEnable(GL_BLEND); }, nullptr);
-    }
+    drawImage(ImGui::GetWindowDrawList(), glt, a, ImVec2{a.x + size.x, a.y + size.y}, cutout, false);
 }
 
 [[nodiscard]] bool isCutout(const texture_t* tx)
@@ -948,9 +1024,480 @@ void fillRegion(const texture_t* tx, const int x0, const int y0, za::Vector<za::
     }
 }
 
-// shootlights5: its lamps painted by hand on a big picture of it (the left button: paint, erase or fill a bright
-// region), kept in lamp_paint.txt as a stroke ends (Undo takes it back). Painted, its lamps are those texels exactly.
-void drawPaint(const texture_t* tx)
+// ---- Paint Lamps ------------------------------------------------------------------------------------------------------
+
+// The texels of a W x H texture the round brush covers about x0, y0 (none past its edges).
+template <typename F>
+void brushTexels(const int x0, const int y0, const int W, const int H, const F& texel)
+{
+    const int r = win.brush - 1;
+    for (int y = za::max(y0 - r, 0); y <= za::min(y0 + r, H - 1); ++y)
+    {
+        for (int x = za::max(x0 - r, 0); x <= za::min(x0 + r, W - 1); ++x)
+        {
+            if ((x - x0) * (x - x0) + (y - y0) * (y - y0) <= r * r)
+            {
+                texel(static_cast<za::SizeT>(y * W + x));
+            }
+        }
+    }
+}
+
+[[nodiscard]] za::U8 toolMark() // what the tool makes of a texel: a lamp's (1) or not (0)
+{
+    return win.paintTool == ToolErase ? 0 : 1;
+}
+
+// The mask changed: the preview is worked out again.
+void maskTouched()
+{
+    ++win.paintSerial;
+}
+
+// What a click on texel x, y would cover with the tool in hand, kept until the texel, the tool or the mask is another.
+void preview(const texture_t* tx, const int x, const int y)
+{
+    Preview& p = win.preview;
+    if (p.tx == tx && p.x == x && p.y == y && p.tool == win.paintTool && p.brush == win.brush && p.serial == win.paintSerial)
+    {
+        return;
+    }
+    const int W = static_cast<int>(tx->width), H = static_cast<int>(tx->height);
+    p.tx     = tx;
+    p.x      = x;
+    p.y      = y;
+    p.tool   = win.paintTool;
+    p.brush  = win.brush;
+    p.serial = win.paintSerial;
+    p.shape.assign(win.paintMask.size(), 0);
+    if (win.paintTool != ToolFill)
+    {
+        brushTexels(x, y, W, H, [&](const za::SizeT i) { p.shape[i] = 1; });
+    }
+    else if (x >= 0 && y >= 0 && x < W && y < H)
+    {
+        fillRegion(tx, x, y, p.shape);
+        ++p.fills;
+    }
+    p.covered = p.changed = 0;
+    for (za::SizeT i = 0; i < p.shape.size(); ++i)
+    {
+        p.covered += p.shape[i];
+        p.changed += p.shape[i] && win.paintMask[i] != toolMark() ? 1 : 0;
+    }
+}
+
+// The mask `mask` kept for the texture shown (and its family): one step of the window's Undo.
+void keepMask(const char* what, const za::Vector<za::U8>& mask, const int W, const int H)
+{
+    begin(GroupDestruction);
+    win.edit.mask = true;
+    apply([&](Settings& s)
+    {
+        s.paint  = mask;
+        s.paintW = W;
+        s.paintH = H;
+    });
+    end(what);
+}
+
+// The stroke under way ends: kept, if it changed a texel.
+void endStroke()
+{
+    if (!win.stroking)
+    {
+        return;
+    }
+    constexpr const char* did[] = {"Paint Lamps", "Erase Lamps", "Fill Lamps"};
+    win.stroking                = false;
+    if (win.strokeChanged)
+    {
+        const za::Vector<za::U8> mask = win.paintMask;
+        keepMask(did[za::clamp(win.paintTool, 0, 2)], mask, win.strokeW, win.strokeH);
+        win.paintGen = 0xffffffffu; // (shown again as kept)
+    }
+}
+
+// `from`'s latest step is one of the shown texture's mask: the mask's own Undo (or Redo) may take it. Any other step
+// it leaves to the window's: never one taken back unseen.
+[[nodiscard]] bool maskStep(const za::Vector<Edit>& from)
+{
+    if (from.empty() || !from.back().mask)
+    {
+        return false;
+    }
+    for (const Change& c : from.back().changes)
+    {
+        if (!q_strcasecmp(c.name, win.name))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// The mask's Undo or Redo, by its button or its key with the mouse over the picture.
+void maskTakeBack(const bool undo)
+{
+    za::Vector<Edit>& from = undo ? win.undo : win.redo;
+    if (win.stroking)
+    {
+        return;
+    }
+    if (maskStep(from))
+    {
+        takeBack(from, undo ? win.redo : win.undo, undo);
+        return;
+    }
+    if (!from.empty())
+    {
+        q_snprintf(win.said,
+                   sizeof(win.said),
+                   "Not the mask's: %s of %s (%s up here)",
+                   from.back().what,
+                   from.back().changes[0].name,
+                   undo ? "Undo" : "Redo");
+    }
+}
+
+void maskButton(const bool undo)
+{
+    const za::Vector<Edit>& from = undo ? win.undo : win.redo;
+    ImGui::BeginDisabled(!maskStep(from));
+    if (ImGui::Button(undo ? "Undo##mask" : "Redo##mask"))
+    {
+        maskTakeBack(undo);
+    }
+    ImGui::EndDisabled();
+    noteSpot(undo ? "mask_undo" : "mask_redo");
+    if (!ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort | ImGuiHoveredFlags_AllowWhenDisabled))
+    {
+        return;
+    }
+    const char* key = undo ? "Ctrl+Z" : "Ctrl+Y";
+    if (from.empty() || maskStep(from))
+    {
+        ImGui::SetTooltip(undo ? "The last change of this mask taken back: a stroke, a fill, From Found or Clear\n"
+                                 "(%s with the mouse over the picture)."
+                               : "... and made again (%s with the mouse over the picture).",
+                          key);
+    }
+    else
+    {
+        ImGui::SetTooltip("The latest change is not of this mask: %s of %s.\nThe %s at the top of the window takes it.",
+                          from.back().what,
+                          from.back().changes[0].name,
+                          undo ? "Undo" : "Redo");
+    }
+}
+
+// The picture's view: at its ends it stays on the picture; an axis that fits is centred.
+void placeView(const int W, const int H)
+{
+    PaintView&  v     = win.view;
+    const float fit   = v.side / static_cast<float>(za::max(W, H));
+    const float big   = za::max(maxTexelSide, fit * 2.f);
+    v.px              = v.scale > fit * 1.001f ? za::min(v.scale, big) : fit;
+    v.scale           = v.scale > fit * 1.001f ? v.px : 0.f; // (0: fitted, also when the window's size changes)
+    const float span  = v.side / v.px;
+    const auto  place = [&](const float at, const float size)
+    { return size <= span ? (size - span) * 0.5f : za::clamp(at, 0.f, size - span); };
+    v.x = place(v.x, static_cast<float>(W));
+    v.y = place(v.y, static_cast<float>(H));
+}
+
+// ... zoomed `times`, what is at sx, sy (pixels from the picture's corner) staying there.
+void zoomView(const int W, const int H, const float times, const float sx, const float sy)
+{
+    PaintView&  v = win.view;
+    const float x = v.x + sx / v.px, y = v.y + sy / v.px;
+    v.scale = v.px * times;
+    placeView(W, H);
+    v.x = x - sx / v.px;
+    v.y = y - sy / v.px;
+    placeView(W, H);
+}
+
+// The texels x0..x1-1, y0..y1-1 of a texture (those in the view), drawn in runs.
+struct Texels
+{
+    int x0, y0, x1, y1;
+};
+
+[[nodiscard]] ImVec2 onScreen(const float x, const float y)
+{
+    const PaintView& v = win.view;
+    return ImVec2{v.left + (x - v.x) * v.px, v.top + (y - v.y) * v.px};
+}
+
+// ... a texel's middle.
+[[nodiscard]] ImVec2 texelSpot(const int x, const int y)
+{
+    return onScreen(static_cast<float>(x) + 0.5f, static_cast<float>(y) + 0.5f);
+}
+
+template <typename F>
+void fillTexels(ImDrawList* list, const Texels& t, const F& in, const ImU32 colour)
+{
+    for (int y = t.y0; y < t.y1; ++y)
+    {
+        for (int x = t.x0; x < t.x1; ++x)
+        {
+            const int from = x;
+            while (x < t.x1 && in(x, y))
+            {
+                ++x;
+            }
+            if (x > from)
+            {
+                list->AddRectFilled(onScreen(static_cast<float>(from), static_cast<float>(y)),
+                                    onScreen(static_cast<float>(x), static_cast<float>(y + 1)),
+                                    colour);
+            }
+        }
+    }
+}
+
+// The edges between texels that are in and texels that are not, `thick` pixels wide.
+template <typename F>
+void outlineTexels(ImDrawList* list, const Texels& t, const F& in, const ImU32 colour, const float thick)
+{
+    const float half = thick * 0.5f;
+    const auto  line = [&](const float x0, const float y0, const float x1, const float y1)
+    {
+        const ImVec2 a = onScreen(x0, y0), b = onScreen(x1, y1);
+        list->AddRectFilled(ImVec2{a.x - half, a.y - half}, ImVec2{b.x + half, b.y + half}, colour);
+    };
+    for (int y = t.y0; y <= t.y1; ++y)
+    {
+        for (int x = t.x0; x < t.x1; ++x)
+        {
+            const int from = x;
+            while (x < t.x1 && in(x, y - 1) != in(x, y))
+            {
+                ++x;
+            }
+            if (x > from)
+            {
+                line(static_cast<float>(from), static_cast<float>(y), static_cast<float>(x), static_cast<float>(y));
+            }
+        }
+    }
+    for (int x = t.x0; x <= t.x1; ++x)
+    {
+        for (int y = t.y0; y < t.y1; ++y)
+        {
+            const int from = y;
+            while (y < t.y1 && in(x - 1, y) != in(x, y))
+            {
+                ++y;
+            }
+            if (y > from)
+            {
+                line(static_cast<float>(x), static_cast<float>(from), static_cast<float>(x), static_cast<float>(y));
+            }
+        }
+    }
+}
+
+// The picture in its view: its texels, its lamps in green, a grid when they are large, and what a click would change.
+void drawMaskPicture(const texture_t* tx, const bool previewed)
+{
+    const PaintView& v = win.view;
+    const int        W = static_cast<int>(tx->width), H = static_cast<int>(tx->height);
+    ImDrawList*      list = ImGui::GetWindowDrawList();
+    const ImVec2     a{v.left, v.top}, b{v.left + v.side, v.top + v.side};
+    const ImVec2     p0 = onScreen(0.f, 0.f), p1 = onScreen(static_cast<float>(W), static_cast<float>(H));
+    const Texels     shown{za::max(static_cast<int>(floorf(v.x)), 0),
+                           za::max(static_cast<int>(floorf(v.y)), 0),
+                           za::min(static_cast<int>(ceilf(v.x + v.side / v.px)), W),
+                           za::min(static_cast<int>(ceilf(v.y + v.side / v.px)), H)};
+    list->PushClipRect(a, b, true);
+    list->AddRectFilled(a, b, IM_COL32(24, 24, 28, 255));
+    if (tx->gltexture && tx->gltexture->texnum)
+    {
+        // (sharp texels; a replacement image with more pixels than the screen has here stays smoothed)
+        const bool sharp = v.px * static_cast<float>(W) >= static_cast<float>(tx->gltexture->width);
+        drawImage(list, tx->gltexture, p0, p1, isCutout(tx), sharp);
+    }
+    const auto at     = [&](const int x, const int y) { return static_cast<za::SizeT>(y * W + x); };
+    const auto within = [&](const int x, const int y) { return x >= 0 && y >= 0 && x < W && y < H; };
+    fillTexels(list, shown, [&](const int x, const int y) {
+        return win.paintMask[at(x, y)] != 0;
+    }, IM_COL32(40, 255, 90, 120));
+    if (v.px >= gridTexelSide)
+    {
+        for (int x = shown.x0; x <= shown.x1; ++x)
+        {
+            const ImVec2 top = onScreen(static_cast<float>(x), static_cast<float>(shown.y0));
+            list->AddRectFilled(top, ImVec2{top.x + 1.f, za::min(p1.y, b.y)}, IM_COL32(128, 128, 128, 90));
+        }
+        for (int y = shown.y0; y <= shown.y1; ++y)
+        {
+            const ImVec2 left = onScreen(static_cast<float>(shown.x0), static_cast<float>(y));
+            list->AddRectFilled(left, ImVec2{za::min(p1.x, b.x), left.y + 1.f}, IM_COL32(128, 128, 128, 90));
+        }
+    }
+    list->PopClipRect();
+    if (!previewed || win.preview.covered == 0)
+    {
+        return;
+    }
+    // (cyan: marked; magenta, crossed out: erased. The outline is the brush or the region whole, on black so that it
+    // reads on any texture; only the texels that would change are filled)
+    const Preview& p      = win.preview;
+    const bool     erase  = p.tool == ToolErase;
+    const ImU32    line   = erase ? IM_COL32(255, 60, 235, 255) : IM_COL32(60, 245, 255, 255);
+    const ImU32    fill   = erase ? IM_COL32(255, 40, 220, 120) : IM_COL32(40, 225, 255, 150);
+    const auto     covers = [&](const int x, const int y) { return within(x, y) && p.shape[at(x, y)] != 0; };
+    const auto changes = [&](const int x, const int y) { return covers(x, y) && win.paintMask[at(x, y)] != toolMark(); };
+    list->PushClipRect(ImVec2{a.x - 2.f, a.y - 2.f}, ImVec2{b.x + 2.f, b.y + 2.f}, true);
+    fillTexels(list, shown, changes, fill);
+    if (erase && v.px >= 6.f)
+    {
+        for (int y = shown.y0; y < shown.y1; ++y)
+        {
+            for (int x = shown.x0; x < shown.x1; ++x)
+            {
+                if (changes(x, y))
+                {
+                    const ImVec2 c0 = onScreen(static_cast<float>(x) + 0.2f, static_cast<float>(y) + 0.2f);
+                    const ImVec2 c1 = onScreen(static_cast<float>(x) + 0.8f, static_cast<float>(y) + 0.8f);
+                    list->AddLine(c0, c1, line, 1.5f);
+                    list->AddLine(ImVec2{c0.x, c1.y}, ImVec2{c1.x, c0.y}, line, 1.5f);
+                }
+            }
+        }
+    }
+    const float thick = v.px >= gridTexelSide ? 2.f : 1.f;
+    outlineTexels(list, shown, covers, IM_COL32(0, 0, 0, 255), thick + 2.f);
+    outlineTexels(list, shown, covers, line, thick);
+    list->PopClipRect();
+}
+
+// The scroll bars under and beside the picture, while it is larger than its view.
+void viewBars(const int W, const int H, const float bar)
+{
+    PaintView& v = win.view;
+    for (const bool across : {true, false})
+    {
+        const float  size  = static_cast<float>(across ? W : H) * v.px;
+        float&       at    = across ? v.x : v.y;
+        const ImRect place = across ? ImRect{v.left, v.top + v.side + 2.f, v.left + v.side, v.top + v.side + 2.f + bar}
+                                    : ImRect{v.left + v.side + 2.f, v.top, v.left + v.side + 2.f + bar, v.top + v.side};
+        ImS64        pos   = static_cast<ImS64>(at * v.px);
+        if (size > v.side + 1.f &&
+            ImGui::ScrollbarEx(place,
+                               ImGui::GetID(across ? "##paint_across" : "##paint_down"),
+                               across ? ImGuiAxis_X : ImGuiAxis_Y,
+                               &pos,
+                               static_cast<ImS64>(v.side),
+                               static_cast<ImS64>(size)))
+        {
+            at = static_cast<float>(pos) / v.px; // (held: the next frame's view)
+        }
+    }
+}
+
+// The mouse over the picture: the wheel zooms to the texel under it, the middle button drags the picture, the left one
+// paints, erases or fills. The picture is an item of its own that takes the press, so the window never moves with it.
+void paintMouse(const texture_t* tx, const bool over)
+{
+    PaintView&     v  = win.view;
+    const ImGuiIO& io = ImGui::GetIO();
+    const int      W = static_cast<int>(tx->width), H = static_cast<int>(tx->height);
+    // (a page scrolled past the picture keeps the wheel until the mouse moves: ImGui's wheeling window)
+    if (over && !ImGui::GetCurrentContext()->WheelingWindow)
+    {
+        (void)ImGui::SetItemKeyOwner(ImGuiKey_MouseWheelX);
+        (void)ImGui::SetItemKeyOwner(ImGuiKey_MouseWheelY);
+        if (io.MouseWheel != 0.f)
+        {
+            zoomView(W, H, powf(1.25f, io.MouseWheel), io.MousePos.x - v.left, io.MousePos.y - v.top);
+        }
+    }
+    if (win.panning)
+    {
+        win.panning = ImGui::IsMouseDown(ImGuiMouseButton_Middle);
+        v.x -= io.MouseDelta.x / v.px;
+        v.y -= io.MouseDelta.y / v.px;
+        placeView(W, H);
+    }
+    else if (over && !win.stroking && ImGui::IsMouseClicked(ImGuiMouseButton_Middle))
+    {
+        win.panning = true;
+    }
+    if (!ImGui::IsMousePosValid())
+    {
+        endStroke(); // (the game's window left for another)
+        return;
+    }
+    const int mx     = static_cast<int>(floorf(v.x + (io.MousePos.x - v.left) / v.px));
+    const int my     = static_cast<int>(floorf(v.y + (io.MousePos.y - v.top) / v.px));
+    win.texelX       = mx;
+    win.texelY       = my;
+    const auto stamp = [&](const int x, const int y)
+    {
+        brushTexels(x,
+                    y,
+                    W,
+                    H,
+                    [&](const za::SizeT i)
+        {
+            if (win.paintMask[i] != toolMark())
+            {
+                win.paintMask[i]  = toolMark();
+                win.strokeChanged = true;
+                maskTouched();
+            }
+        });
+    };
+    if (over && !win.panning && !win.stroking && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+    {
+        win.stroking      = true;
+        win.strokeChanged = false;
+        win.strokeW       = W;
+        win.strokeH       = H;
+        win.strokeX       = mx;
+        win.strokeY       = my;
+        if (win.paintTool != ToolFill)
+        {
+            stamp(mx, my);
+        }
+        else
+        {
+            preview(tx, mx, my); // (what was shown is what is marked)
+            for (za::SizeT i = 0; i < win.paintMask.size(); ++i)
+            {
+                win.paintMask[i] = win.paintMask[i] || win.preview.shape[i] ? 1 : 0;
+            }
+            win.strokeChanged = win.preview.changed > 0;
+            maskTouched();
+        }
+    }
+    else if (win.stroking && win.paintTool != ToolFill)
+    {
+        // (every texel on the way from where it was the frame before: a fast stroke has no gaps)
+        const int dx = mx - win.strokeX, dy = my - win.strokeY, steps = za::max(za::abs(dx), za::abs(dy));
+        for (int i = 1; i <= steps; ++i)
+        {
+            const float f = static_cast<float>(i) / static_cast<float>(steps);
+            stamp(win.strokeX + static_cast<int>(roundf(static_cast<float>(dx) * f)),
+                  win.strokeY + static_cast<int>(roundf(static_cast<float>(dy) * f)));
+        }
+        win.strokeX = mx;
+        win.strokeY = my;
+    }
+    if (win.stroking && !ImGui::IsMouseDown(ImGuiMouseButton_Left))
+    {
+        endStroke();
+    }
+}
+
+// shootlights5, masktool: its lamps painted by hand on a big picture of it (the left button: paint, erase or fill a
+// bright region), kept in lamp_paint.txt as a stroke ends. Painted, its lamps are those texels exactly. `keys`: Ctrl+Z
+// and Ctrl+Y are the mask's (the mouse was over the picture).
+void drawPaint(const texture_t* tx, const bool keys)
 {
     ImGui::SeparatorText("Paint Lamps");
     if (win.toPaint)
@@ -963,121 +1510,106 @@ void drawPaint(const texture_t* tx)
         ImGui::TextDisabled("(not on this map: nothing to paint on)");
         return;
     }
+    if (keys && ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Z))
+    {
+        maskTakeBack(true);
+    }
+    if (keys && ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Y))
+    {
+        maskTakeBack(false);
+    }
     const int       W = static_cast<int>(tx->width), H = static_cast<int>(tx->height);
-    const za::SizeT n       = static_cast<za::SizeT>(W) * static_cast<za::SizeT>(H);
-    const Settings  now     = read(win.name);
-    const bool      painted = !now.paint.empty() && now.paintW == W && now.paintH == H;
+    const za::SizeT n = static_cast<za::SizeT>(W) * static_cast<za::SizeT>(H);
+    PaintView&      v = win.view;
     if (!win.stroking && (q_strcasecmp(win.paintFor, win.name) || win.paintGen != geomodtex::generation()))
     {
+        if (q_strcasecmp(win.paintFor, win.name))
+        {
+            v.scale = 0.f; // (another texture: whole)
+        }
         q_strlcpy(win.paintFor, win.name, sizeof(win.paintFor));
         win.paintGen = geomodtex::generation();
         shootlights::lampMask(tx, win.paintMask);
+        maskTouched();
     }
     if (win.paintMask.size() != n)
     {
         win.paintMask.assign(n, 0);
+        maskTouched();
     }
-    (void)ImGui::RadioButton("Paint", &win.paintTool, 0);
+    (void)ImGui::RadioButton("Paint", &win.paintTool, ToolPaint);
     noteSpot("paint_tool");
     ImGui::SameLine();
-    (void)ImGui::RadioButton("Erase", &win.paintTool, 1);
+    (void)ImGui::RadioButton("Erase", &win.paintTool, ToolErase);
     noteSpot("erase_tool");
     ImGui::SameLine();
-    (void)ImGui::RadioButton("Fill Bright Region", &win.paintTool, 2);
+    (void)ImGui::RadioButton("Fill Bright Region", &win.paintTool, ToolFill);
     noteSpot("fill_tool");
     tip("Paint and Erase: the left button held over the picture. Fill: a click marks the texels joined to it of about "
-        "its brightness (a lamp's lit panel).");
+        "its brightness (a lamp's lit panel).\n\nUnder the mouse: what a click would mark (cyan) or erase (magenta). The "
+        "wheel zooms to the mouse, the middle button held drags the picture.");
+
+    const float bar = ImGui::GetStyle().ScrollbarSize;
+    v.side          = za::clamp(floorf(ImGui::GetContentRegionAvail().x - bar - 140.f), 256.f, 512.f);
+    placeView(W, H);
     ImGui::SetNextItemWidth(120.f);
     (void)ImGui::SliderInt("Brush", &win.brush, 1, 4);
-    // (the picture: as image() lays it out, the lamps over it in green)
-    const float  side = 256.f;
-    const float  most = static_cast<float>(za::max(W, H));
-    const ImVec2 size{side * static_cast<float>(W) / most, side * static_cast<float>(H) / most};
+    win.brush = za::clamp(win.brush, 1, 4);
+    ImGui::SameLine(0.f, 18.f);
+    maskButton(true);
+    ImGui::SameLine();
+    maskButton(false);
+
     const ImVec2 at = ImGui::GetCursorScreenPos();
-    const ImVec2 a{at.x + (side - size.x) * 0.5f, at.y + (side - size.y) * 0.5f};
-    image(tx->gltexture, side, isCutout(tx));
+    v.left          = at.x;
+    v.top           = at.y;
+    (void)ImGui::InvisibleButton("##paint_picture",
+                                 ImVec2{v.side, v.side},
+                                 ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonMiddle);
     noteSpot("paint_image");
-    const bool  over = ImGui::IsItemHovered();
-    const float tw = size.x / static_cast<float>(W), th = size.y / static_cast<float>(H);
+    const bool over = ImGui::IsItemHovered();
+    paintMouse(tx, over);
+    const bool near = (over || win.stroking) && !win.panning && ImGui::IsMousePosValid();
+    if (near)
+    {
+        preview(tx, win.texelX, win.texelY);
+    }
+    win.overPaint = over;
+    win.previewed = near;
     if (ImGui::IsItemVisible())
     {
-        ImDrawList* list = ImGui::GetWindowDrawList();
-        for (int y = 0; y < H; ++y)
-        {
-            for (int x = 0; x < W;)
-            {
-                if (!win.paintMask[static_cast<za::SizeT>(y * W + x)])
-                {
-                    ++x;
-                    continue;
-                }
-                const int x1 = x;
-                while (x < W && win.paintMask[static_cast<za::SizeT>(y * W + x)])
-                {
-                    ++x;
-                }
-                list->AddRectFilled(ImVec2{a.x + tw * static_cast<float>(x1), a.y + th * static_cast<float>(y)},
-                                    ImVec2{a.x + tw * static_cast<float>(x), a.y + th * static_cast<float>(y + 1)},
-                                    IM_COL32(40, 255, 90, 120));
-            }
-        }
+        drawMaskPicture(tx, near);
     }
-    const ImVec2 mouse = ImGui::GetIO().MousePos;
-    const int    mx = static_cast<int>((mouse.x - a.x) / tw), my = static_cast<int>((mouse.y - a.y) / th);
-    const bool   in = over && mouse.x >= a.x && mouse.y >= a.y && mx >= 0 && my >= 0 && mx < W && my < H;
-    if (in && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
-    {
-        if (win.paintTool == 2)
-        {
-            fillRegion(tx, mx, my, win.paintMask);
-            win.stroking = true;
-        }
-        else
-        {
-            win.stroking = true;
-        }
-    }
-    if (win.stroking && win.paintTool != 2 && in && ImGui::IsMouseDown(ImGuiMouseButton_Left))
-    {
-        const int r = win.brush - 1;
-        for (int dy = -r; dy <= r; ++dy)
-        {
-            for (int dx = -r; dx <= r; ++dx)
-            {
-                if (dx * dx + dy * dy <= r * r)
-                {
-                    const int x = (mx + dx + W) % W, y = (my + dy + H) % H;
-                    win.paintMask[static_cast<za::SizeT>(y * W + x)] = win.paintTool == 0 ? 1 : 0;
-                }
-            }
-        }
-    }
-    if (win.stroking && !ImGui::IsMouseDown(ImGuiMouseButton_Left))
-    {
-        win.stroking                 = false;
-        const za::Vector<za::U8> was = win.paintMask;
-        editOnce(GroupDestruction,
-                 "Paint Lamps",
-                 [&](Settings& s)
-        {
-            s.paint  = was;
-            s.paintW = W;
-            s.paintH = H;
-        });
-        win.paintGen = 0xffffffffu; // (shown again as kept)
-    }
+    viewBars(W, H, bar);
+    ImGui::SetCursorScreenPos(at);
+    ImGui::Dummy(ImVec2{v.side + 2.f + bar, v.side + 2.f + bar});
+
     ImGui::SameLine();
     ImGui::BeginGroup();
     int texels = 0;
-    for (const za::U8 v : win.paintMask)
+    for (const za::U8 m : win.paintMask)
     {
-        texels += v ? 1 : 0;
+        texels += m ? 1 : 0;
     }
+    const Settings now     = read(win.name);
+    const bool     painted = !now.paint.empty() && now.paintW == W && now.paintH == H;
     ImGui::TextDisabled("%s", painted ? "Painted" : "Found");
     ImGui::TextDisabled("%d texels", texels);
-    if (in)
+    ImGui::TextDisabled("zoom x%.1f", v.px * static_cast<float>(za::max(W, H)) / v.side);
+    if (button("-", "zoom_out", "Zoom out (the wheel over the picture)."))
     {
-        ImGui::TextDisabled("texel %d %d", mx, my);
+        zoomView(W, H, 1.f / 1.5f, v.side * 0.5f, v.side * 0.5f);
+    }
+    ImGui::SameLine();
+    if (button("+", "zoom_in", "Zoom in (the wheel over the picture)."))
+    {
+        zoomView(W, H, 1.5f, v.side * 0.5f, v.side * 0.5f);
+    }
+    ImGui::SameLine();
+    if (button("Fit", "zoom_fit", "The whole texture."))
+    {
+        v.scale = 0.f;
+        placeView(W, H);
     }
     if (button("From Found",
                "paint_found",
@@ -1086,31 +1618,23 @@ void drawPaint(const texture_t* tx)
     {
         za::Vector<za::U8> found;
         shootlights::foundMask(tx, found);
-        editOnce(GroupDestruction,
-                 "Paint Lamps",
-                 [&](Settings& s)
-        {
-            s.paint  = found;
-            s.paintW = W;
-            s.paintH = H;
-        });
+        keepMask("From Found", found, W, H);
     }
     ImGui::BeginDisabled(!painted);
     if (button("Clear", "paint_clear", "Its painted lamps forgotten: found from its texels again."))
     {
-        editOnce(GroupDestruction,
-                 "Clear Paint",
-                 [](Settings& s)
-        {
-            s.paint.clear();
-            s.paintW = s.paintH = 0;
-        });
+        keepMask("Clear Paint", za::Vector<za::U8>{}, 0, 0);
     }
     ImGui::EndDisabled();
+    if (over && win.texelX >= 0 && win.texelY >= 0 && win.texelX < W && win.texelY < H)
+    {
+        ImGui::TextDisabled("texel %d %d", win.texelX, win.texelY);
+        ImGui::TextDisabled("%s %d", win.paintTool == ToolErase ? "erases" : "marks", win.preview.changed);
+    }
     ImGui::EndGroup();
 }
 
-void drawDestruction()
+void drawDestruction(const bool maskKeys)
 {
     using blastcarve::Material;
     ImGui::SeparatorText("Destruction");
@@ -1226,7 +1750,7 @@ void drawDestruction()
             "on). Also the glow lights vr_relight makes of it, at the map's next relight. Its own look (its glowing "
             "texels' brightness): Look > Brightness.",
             [](Settings& s) -> float& { return s.marks.lightStrength; });
-    drawPaint(shown);
+    drawPaint(shown, maskKeys);
     if (button("Reset Destruction",
                "reset_destruction",
                "Back to its material's (its line in geomod_textures.txt removed, its painted lamps too)."))
@@ -1437,14 +1961,19 @@ void drawFamily()
 
 void drawTexture()
 {
+    // (with the mouse over Paint Lamps' picture Ctrl+Z and Ctrl+Y are the mask's; during a stroke nobody's)
+    const bool typing    = ImGui::GetIO().WantTextInput;
+    const bool overPaint = win.overPaint;
+    const bool keys      = !typing && !overPaint && !win.stroking;
+    win.overPaint        = false;
     if (button("Undo", "undo", "The last change taken back (Ctrl+Z).") ||
-        (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Z) && !ImGui::GetIO().WantTextInput))
+        (keys && ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Z)))
     {
         takeBack(win.undo, win.redo, true);
     }
     ImGui::SameLine();
     if (button("Redo", "redo", "... and made again (Ctrl+Y).") ||
-        (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Y) && !ImGui::GetIO().WantTextInput))
+        (keys && ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Y)))
     {
         takeBack(win.redo, win.undo, false);
     }
@@ -1491,12 +2020,13 @@ void drawTexture()
             win.relatives.pushBack(i);
         }
     }
-    ImGui::BeginChild("texture");
+    // (NoMove: a press that misses the picture or a slider does not drag the window; its title bar moves it)
+    ImGui::BeginChild("texture", ImVec2{0.f, 0.f}, ImGuiChildFlags_None, ImGuiWindowFlags_NoMove);
     drawPreview(textureAt(numberOf(win.name)));
     drawFamily();
     drawLook();
     drawCopy();
-    drawDestruction();
+    drawDestruction(typing ? false : overPaint);
     drawGrowth();
     ImGui::Separator();
     if (button("Reset Everything of This Texture", "reset_all", "Its look, destruction, grass and moss, all as made."))
@@ -1592,6 +2122,8 @@ void closeWindow()
     {
         return;
     }
+    endStroke();
+    win.panning = win.overPaint = win.posed = false;
     end("Changed"); // (a slider still held)
     stopWalking();
     win.open = win.askClose = false;
@@ -1614,10 +2146,13 @@ void testVerdict()
     Cvar_Set("vr_textweaks_file", win.lookFile.cStr());
     Cvar_Set("vr_geomod_tex_file", win.geoFile.cStr());
     Cvar_Set("vr_grass_marks_file", win.grassFile.cStr());
+    geomodtex::usePaintFile(nullptr);
     textweaks::load();
     geomodtex::load();
     grass::reloadMarks();
     ambmoss::useMarksFile(nullptr);
+    win.feeds.clear();
+    win.fed = 0;
     win.undo.clear();
     win.redo.clear();
     win.walkKey = win.dragFrames = 0;
@@ -1626,8 +2161,9 @@ void testVerdict()
     win.tally.verdict(testName);
 }
 
-constexpr const char* mossTestFile = "ambient_moss_test.txt";
-constexpr ImGuiKey    walkKeys[4]  = {ImGuiKey_W, ImGuiKey_A, ImGuiKey_S, ImGuiKey_D};
+constexpr const char* mossTestFile  = "ambient_moss_test.txt";
+constexpr const char* paintTestFile = "data/lamp_paint_test.txt";
+constexpr ImGuiKey    walkKeys[4]   = {ImGuiKey_W, ImGuiKey_A, ImGuiKey_S, ImGuiKey_D};
 
 [[nodiscard]] za::String hisMoss()
 {
@@ -1690,6 +2226,39 @@ void click(const char* name)
 // The mock mouse and key, before the frame begins: a click moves there, presses, lets go.
 void feedMock()
 {
+    if (!win.feeds.empty()) // (Paint Lamps' part: a frame each)
+    {
+        ImGuiIO& io = ImGui::GetIO();
+        if (win.keyFed)
+        {
+            io.AddKeyEvent(ImGuiKey_Z, false);
+            io.AddKeyEvent(ImGuiKey_Y, false);
+            io.AddKeyEvent(ImGuiMod_Ctrl, false);
+            win.keyFed = false;
+        }
+        const Feed f = win.feeds[win.fed++];
+        if (f.key != ImGuiKey_None)
+        {
+            io.AddKeyEvent(ImGuiMod_Ctrl, true);
+            io.AddKeyEvent(f.key, true);
+            win.keyFed = true;
+        }
+        win.clickX = f.x;
+        win.clickY = f.y;
+        imgui::feedMouse(f.x, f.y, f.left, f.wheel, false, f.middle);
+        if (win.fed >= win.feeds.size())
+        {
+            win.feeds.clear();
+            win.fed = 0;
+        }
+        return;
+    }
+    if (win.posed && win.step == 0)
+    {
+        const ImVec2 at = texelSpot(win.poseX, win.poseY);
+        imgui::feedMouse(at.x, at.y, false, 0.f);
+        return;
+    }
     if (win.keyPhase > 0)
     {
         ImGui::GetIO().AddKeyEvent(ImGuiKey_Escape, win.keyPhase == 1);
@@ -1734,10 +2303,378 @@ void feedMock()
     return files::readText(files::quakevrWritePath(file, path, sizeof(path)), all) && strstr(all.cStr(), text) != nullptr;
 }
 
+// ---- The test's Paint Lamps part (masktool) -----------------------------------------------------------------------------
+
+[[nodiscard]] za::String dataFile(const char* name)
+{
+    char       path[MAX_OSPATH];
+    za::String all;
+    (void)files::readText(files::quakevrWritePath(name, path, sizeof(path)), all);
+    return all;
+}
+
+// The mouse's next frames: `frames` of them at x, y, its buttons held or not.
+void feed(const ImVec2 at, const int frames, const bool left = false, const bool middle = false, const float wheel = 0.f)
+{
+    for (int i = 0; i < frames; ++i)
+    {
+        win.feeds.pushBack(Feed{at.x, at.y, wheel, left, middle, ImGuiKey_None});
+    }
+}
+
+void feedKey(const ImVec2 at, const ImGuiKey key) // Ctrl and `key`, the mouse at `at`
+{
+    win.feeds.pushBack(Feed{at.x, at.y, 0.f, false, false, key});
+    feed(at, 3);
+}
+
+// The texture painted on: lamps found in it, 32 texels a side or more, and a size that shows its texels well.
+[[nodiscard]] const texture_t* paintable()
+{
+    for (const texture_t* tx : win.textures)
+    {
+        if (!tx || tx->width < 32 || tx->height < 32 || tx->width > 128 || tx->height > 128)
+        {
+            continue;
+        }
+        za::Vector<za::U8> found;
+        shootlights::lampMask(tx, found);
+        int lamps = 0;
+        for (const za::U8 f : found)
+        {
+            lamps += f;
+        }
+        if (lamps > 16 && lamps < static_cast<int>(found.size()) / 2)
+        {
+            return tx;
+        }
+    }
+    return nullptr;
+}
+
+// The window, its page and the picture's place as they were when the last strokes began.
+void notePlace()
+{
+    win.wasX      = win.x;
+    win.wasY      = win.y;
+    win.wasTop    = win.view.top;
+    win.wasScale  = win.view.px;
+    win.wasViewX  = win.view.x;
+    win.wasViewY  = win.view.y;
+    win.maskBegan = win.paintMask;
+}
+
+void checkPlace(const char* when, const bool view = true)
+{
+    win.tally.check(win.x == win.wasX && win.y == win.wasY,
+                    testName,
+                    va("%s: the window moved by %.0f %.0f", when, win.x - win.wasX, win.y - win.wasY));
+    win.tally.check(win.view.top == win.wasTop, testName, va("%s: the page scrolled", when));
+    if (view)
+    {
+        win.tally.check(win.view.px == win.wasScale && win.view.x == win.wasViewX && win.view.y == win.wasViewY,
+                        testName,
+                        va("%s: the zoom or the place changed (%.2f px, was %.2f)", when, win.view.px, win.wasScale));
+    }
+}
+
+// The kept mask, the game's lamps and the window's picture are all `mask`.
+void checkMask(const za::Vector<za::U8>& mask, const char* when)
+{
+    const texture_t*   tx = textureAt(numberOf(win.name));
+    za::Vector<za::U8> lamps;
+    shootlights::lampMask(tx, lamps);
+    int shown = 0, game = 0;
+    for (za::SizeT i = 0; i < mask.size(); ++i)
+    {
+        shown += win.paintMask[i] != mask[i];
+        game += lamps[i] != mask[i];
+    }
+    win.tally.check(shown == 0 && game == 0,
+                    testName,
+                    va("%s: %d texels of the picture and %d of the game's lamps are not as they should be", when, shown, game));
+}
+
+// One step a call, the mouse's fed frames done: what the last ones did looked at, the next fed. True: all done.
+[[nodiscard]] bool paintTest()
+{
+    auto&            t  = win.tally;
+    const texture_t* tx = textureAt(numberOf(win.name));
+    const int        W = tx ? static_cast<int>(tx->width) : 0, H = tx ? static_cast<int>(tx->height) : 0;
+    const PaintView& v    = win.view;
+    const int        step = win.paintStep++;
+    const int        row  = H / 2;
+    if (step == 0)
+    {
+        const texture_t* pick = paintable();
+        if (!t.check(pick != nullptr, testName, "no texture with lamps on this map to paint on"))
+        {
+            return true;
+        }
+        show(textweaks::keyOf(pick->name), true);
+        win.toPaint   = true;
+        win.paintTool = ToolPaint;
+        win.brush     = 1;
+        feed(ImVec2{4.f, 4.f}, 6);
+        return false;
+    }
+    if (step == 1) // a fast stroke along a row, out of the picture, across the window and back over it
+    {
+        Con_Printf("%s: painting on %s, %d x %d, %.2f px a texel fitted\n", testName, win.name, W, H, v.px);
+        t.check(v.scale == 0.f && v.px * static_cast<float>(za::max(W, H)) <= v.side + 0.5f, testName, "not fitted at first");
+        win.fileBegan  = dataFile(geomodtex::paintFileName());
+        win.maskFirst  = win.paintMask;
+        win.undoBegan  = win.undo.size();
+        const ImVec2 a = texelSpot(3, row), b = texelSpot(W - 6, row);
+        notePlace();
+        feed(a, 3);
+        feed(a, 1, true);
+        feed(b, 1, true);
+        feed(ImVec2{v.left + v.side + 60.f, b.y}, 1, true);
+        feed(ImVec2{win.x - 80.f, b.y}, 1, true);
+        feed(ImVec2{win.x - 80.f, b.y}, 3);
+        return false;
+    }
+    if (step == 2)
+    {
+        za::Vector<za::U8> wanted = win.maskFirst;
+        for (int x = 0; x < W; ++x)
+        {
+            wanted[static_cast<za::SizeT>(row * W + x)] = 1;
+        }
+        checkMask(wanted, "a fast stroke");
+        checkPlace("a stroke that left the picture");
+        t.check(win.undo.size() == win.undoBegan + 1 && maskStep(win.undo), testName, "a stroke is not one step of Undo");
+        win.fileStroke = dataFile(geomodtex::paintFileName());
+        t.check(win.fileStroke != win.fileBegan, testName, "the stroke was not written");
+        win.maskStroke = win.paintMask;
+        click("mask_undo");
+        return false;
+    }
+    if (step == 3) // Undo by its button, then by Ctrl+Z: the mask, the lamps and the file back
+    {
+        checkMask(win.maskFirst, "Undo");
+        t.check(dataFile(geomodtex::paintFileName()) == win.fileBegan, testName, "Undo: the file is not back byte for byte");
+        checkPlace("Undo");
+        click("mask_redo");
+        return false;
+    }
+    if (step == 4)
+    {
+        checkMask(win.maskStroke, "Redo");
+        t.check(dataFile(geomodtex::paintFileName()) == win.fileStroke, testName, "Redo: the file is not the stroke's");
+        feedKey(texelSpot(W / 2, row), ImGuiKey_Z);
+        return false;
+    }
+    if (step == 5)
+    {
+        checkMask(win.maskFirst, "Ctrl+Z over the picture");
+        t.check(dataFile(geomodtex::paintFileName()) == win.fileBegan, testName, "Ctrl+Z: the file is not back byte for byte");
+        checkPlace("Ctrl+Z");
+        feedKey(texelSpot(W / 2, row), ImGuiKey_Y);
+        return false;
+    }
+    if (step == 6)
+    {
+        checkMask(win.maskStroke, "Ctrl+Y over the picture");
+        feedKey(texelSpot(W / 2, row), ImGuiKey_Z);
+        win.paintCase = 0;
+        win.paintStep = 10;
+        return false;
+    }
+    // Each tool, the whole texture and then zoomed in, with a small brush and a large one in the corner.
+    constexpr int cases = 9;
+    const int     tool  = win.paintCase % 3;
+    const auto    what  = [&](const char* text)
+    {
+        constexpr const char* names[] = {"paint", "erase", "fill"};
+        constexpr const char* where[] = {"whole", "in the corner", "zoomed in"};
+        return va("%s, %s: %s", names[tool], where[win.paintCase / 3], text);
+    };
+    switch (step)
+    {
+        case 10:
+        {
+            constexpr const char* spots[] = {"paint_tool", "erase_tool", "fill_tool"};
+            if (win.paintCase == 0)
+            {
+                checkMask(win.maskFirst, "before the tools");
+            }
+            win.brush = win.paintCase < 3 ? 2 : 4;
+            if (win.paintCase / 3 == 2)
+            {
+                win.view.scale = 0.f; // (its texel found on the whole picture, then zoomed to)
+            }
+            click(spots[tool]);
+            return false;
+        }
+        case 11: // the texel the tool changes most plainly: a lamp's to erase, none's to mark
+        {
+            int best = 1 << 30;
+            for (int i = 0; i < W * H; ++i)
+            {
+                const int far = win.paintCase / 3 == 1 ? i % W + i / W : za::abs(i % W - W / 2) + za::abs(i / W - H / 2);
+                if ((win.paintMask[static_cast<za::SizeT>(i)] != 0) == (tool == ToolErase) && far < best)
+                {
+                    best     = far;
+                    win.aimX = i % W;
+                    win.aimY = i / W;
+                }
+            }
+            t.check(win.paintTool == tool, testName, what("not the tool in hand"));
+            if (win.paintCase / 3 == 2)
+            {
+                feed(texelSpot(win.aimX, win.aimY), 3);
+                feed(texelSpot(win.aimX, win.aimY), 1, false, false, 6.f);
+            }
+            feed(texelSpot(win.aimX, win.aimY), 3);
+            return false;
+        }
+        case 12:
+            notePlace();
+            win.fillsBegan = win.preview.fills;
+            win.fileBegan  = dataFile(geomodtex::paintFileName());
+            t.check(win.texelX == win.aimX && win.texelY == win.aimY && win.previewed,
+                    testName,
+                    what(va("the mouse is over texel %d %d, not %d %d", win.texelX, win.texelY, win.aimX, win.aimY)));
+            t.check(win.paintCase / 3 < 2 || v.px > 1.5f * v.side / static_cast<float>(za::max(W, H)),
+                    testName,
+                    what("not zoomed in"));
+            feed(ImVec2{win.clickX, win.clickY}, 4); // (held still: nothing worked out again)
+            return false;
+        case 13:
+        {
+            t.check(win.preview.fills == win.fillsBegan, testName, what("the region worked out again with nothing changed"));
+            t.check(win.preview.changed > 0, testName, what("the preview shows nothing"));
+            win.foreseen.assign(win.paintMask.size(), 0);
+            for (za::SizeT i = 0; i < win.foreseen.size(); ++i)
+            {
+                win.foreseen[i] = win.preview.shape[i] && win.paintMask[i] != toolMark() ? 1 : 0;
+            }
+            const ImVec2 at{win.clickX, win.clickY};
+            feed(at, 2, true);
+            feed(at, 3);
+            return false;
+        }
+        case 14:
+        {
+            int off = 0, changed = 0;
+            for (za::SizeT i = 0; i < win.foreseen.size(); ++i)
+            {
+                const bool is = win.paintMask[i] != win.maskBegan[i];
+                off += is != (win.foreseen[i] != 0);
+                changed += is;
+            }
+            t.check(off == 0 && changed > 0, testName, what(va("%d texels changed, %d not as previewed", changed, off)));
+            Con_Printf("%s: %s\n", testName, what(va("%d texels changed as previewed, %.1f px a texel", changed, v.px)));
+            checkMask(za::Vector<za::U8>{win.paintMask}, what("the click"));
+            checkPlace("a click");
+            // (held and pulled out of the picture and the window: nothing but the picture may follow)
+            feed(ImVec2{win.clickX + 40.f, win.clickY + 25.f}, 1);
+            feed(ImVec2{win.clickX + 40.f, win.clickY + 25.f}, 2, true);
+            feed(ImVec2{win.x - 60.f, win.clickY + 90.f}, 3, true);
+            feed(ImVec2{win.x - 60.f, win.clickY + 90.f}, 3);
+            return false;
+        }
+        case 15: // all of it taken back, over the picture
+            checkPlace(what("held and pulled away"));
+            for (za::SizeT i = win.undoBegan; i < win.undo.size(); ++i)
+            {
+                feedKey(texelSpot(win.aimX, win.aimY), ImGuiKey_Z);
+            }
+            return false;
+        case 16:
+            checkMask(win.maskFirst, what("taken back"));
+            t.check(dataFile(geomodtex::paintFileName()) == win.fileBegan,
+                    testName,
+                    what("the file is not back byte for byte"));
+            checkPlace(what("taken back"));
+            win.paintStep = ++win.paintCase < cases ? 10 : 17;
+            return false;
+        case 17: // the wheel again: the texel under the mouse stays, the page does not scroll
+            notePlace();
+            feed(texelSpot(win.aimX, win.aimY), 3);
+            feed(texelSpot(win.aimX, win.aimY), 1, false, false, 2.f);
+            feed(texelSpot(win.aimX, win.aimY), 3);
+            return false;
+        case 18:
+            t.check(v.px > win.wasScale * 1.5f && win.texelX == win.aimX && win.texelY == win.aimY,
+                    testName,
+                    va("the wheel: %.1f px a texel, was %.1f; texel %d %d, was %d %d",
+                       v.px,
+                       win.wasScale,
+                       win.texelX,
+                       win.texelY,
+                       win.aimX,
+                       win.aimY));
+            checkPlace("the wheel", false);
+            notePlace(); // (the middle button drags the picture)
+            feed(ImVec2{v.left + 90.f, v.top + 90.f}, 2);
+            feed(ImVec2{v.left + 90.f, v.top + 90.f}, 2, false, true);
+            feed(ImVec2{v.left + 60.f, v.top + 70.f}, 2, false, true);
+            feed(ImVec2{v.left + 60.f, v.top + 70.f}, 3);
+            return false;
+        case 19:
+            t.check(za::fabs(v.x - win.wasViewX) + za::fabs(v.y - win.wasViewY) > 0.5f && v.px == win.wasScale,
+                    testName,
+                    "the middle button does not drag the picture");
+            checkPlace("the middle button", false);
+            checkMask(win.maskFirst, "the middle button");
+            click("zoom_fit");
+            return false;
+        case 20: // Fit; then a change that is not the mask's on top of one that is
+        {
+            t.check(v.scale == 0.f, testName, "Fit");
+            za::Vector<za::U8> one = win.maskFirst;
+            one[0]                 = one[0] ? 0 : 1;
+            keepMask("Paint Lamps", one, W, H);
+            editOnce(GroupLook, "Test", [](Settings& s) { s.look.bright = 1.5f; });
+            win.undoBegan = win.undo.size();
+            feed(texelSpot(W / 2, row), 2);
+            feedKey(texelSpot(W / 2, row), ImGuiKey_Z);
+            return false;
+        }
+        case 21:
+            t.check(win.undo.size() == win.undoBegan && textweaks::lookOf(win.name).bright == 1.5f && !maskStep(win.undo),
+                    testName,
+                    "Ctrl+Z over the picture took back another change");
+            click("undo"); // (the window's: the brightness)
+            return false;
+        case 22:
+            t.check(textweaks::lookOf(win.name).bright == 1.f && maskStep(win.undo),
+                    testName,
+                    "the window's Undo: the look first");
+            click("mask_undo");
+            return false;
+        case 23: // the title bar still moves the window; another texture starts whole
+            checkMask(win.maskFirst, "the mask's Undo after the window's");
+            t.check(dataFile(geomodtex::paintFileName()) == win.fileBegan,
+                    testName,
+                    "at the end: the file is not back byte for byte");
+            notePlace();
+            win.view.scale = 30.f;
+            show(win.testOther, true);
+            feed(ImVec2{win.x + 200.f, win.y + 8.f}, 2);
+            feed(ImVec2{win.x + 200.f, win.y + 8.f}, 2, true);
+            feed(ImVec2{win.x + 170.f, win.y + 20.f}, 2, true);
+            feed(ImVec2{win.x + 170.f, win.y + 20.f}, 3);
+            return false;
+        case 24:
+            t.check(win.x < win.wasX && win.y > win.wasY,
+                    testName,
+                    va("the title bar moved the window by %.0f %.0f", win.x - win.wasX, win.y - win.wasY));
+            t.check(win.view.scale == 0.f, testName, "another texture does not start whole");
+            return true;
+        default:
+            t.check(false, testName, va("no step %d", step));
+            return true;
+    }
+}
+
 // One step a frame, each on its own condition; a step that waits too long fails as timed out.
 void testFrame()
 {
-    if (win.step == 0 || win.clickPhase != 0 || win.keyPhase != 0 || win.dragFrames != 0)
+    if (win.step == 0 || win.clickPhase != 0 || win.keyPhase != 0 || win.dragFrames != 0 || !win.feeds.empty())
     {
         return;
     }
@@ -1954,8 +2891,20 @@ void testFrame()
                 else
                 {
                     t.check(hisMoss() == win.mossWas, testName, "ambient_moss.txt was written");
-                    win.keyPhase = 1;
                 }
+            }
+            return;
+        case 24: // (each of its steps once the mouse has been still for some frames)
+            if (++win.stepFrames < 4)
+            {
+                return;
+            }
+            win.stepFrames = 0;
+            if (paintTest())
+            {
+                ++win.step;
+                t.check(dataFile("data/lamp_paint.txt") == win.paintWas, testName, "lamp_paint.txt was written");
+                win.keyPhase = 1;
             }
             return;
         default: // Escape: closed, the mouse given back
@@ -1997,6 +2946,12 @@ void startTest()
     (void)files::writeBytes(files::quakevrWritePath(mossTestFile, path, sizeof(path)), "", 0);
     win.mossWas = hisMoss();
     ambmoss::useMarksFile(mossTestFile);
+    win.paintWas = dataFile("data/lamp_paint.txt"); // (a copy of his: what is undone must give it back)
+    (void)files::writeBytes(files::quakevrWritePath(paintTestFile, path, sizeof(path)),
+                            win.paintWas.cStr(),
+                            win.paintWas.size());
+    geomodtex::usePaintFile(paintTestFile);
+    win.paintStep = win.paintCase = 0;
     textweaks::load();
     geomodtex::load();
     grass::reloadMarks();
@@ -2012,7 +2967,24 @@ void startTest()
     }
 }
 
-// vr_texstudio [open|close|toggle|test|<texture>|paint <texture>]
+// vr_texstudio over <texel x> <texel y> [pixels a texel, 0 fitted] [paint|erase|fill] [brush]: Paint Lamps as with the
+// mouse on that texel, until the window closes (pictures of the previews, headless).
+void pose()
+{
+    win.posed        = Cmd_Argc() > 3;
+    win.poseX        = atoi(Cmd_Argv(2));
+    win.poseY        = atoi(Cmd_Argv(3));
+    const char* tool = Cmd_Argv(5);
+    win.paintTool    = !strcmp(tool, "erase") ? ToolErase : (!strcmp(tool, "fill") ? ToolFill : ToolPaint);
+    win.brush        = za::clamp(atoi(Cmd_Argv(6)), 1, 4);
+    PaintView& v     = win.view;
+    v.scale          = static_cast<float>(atof(Cmd_Argv(4)));
+    const float px   = za::max(v.scale, 0.01f);
+    v.x              = static_cast<float>(win.poseX) + 0.5f - v.side * 0.5f / px;
+    v.y              = static_cast<float>(win.poseY) + 0.5f - v.side * 0.5f / px;
+}
+
+// vr_texstudio [open|close|toggle|test|<texture>|paint <texture>|over ...]
 void texstudio_f()
 {
     const char* sub = Cmd_Argc() > 1 ? Cmd_Argv(1) : "toggle";
@@ -2028,6 +3000,10 @@ void texstudio_f()
             show(textweaks::keyOf(Cmd_Argv(2)), true);
             win.toPaint = true;
         }
+    }
+    else if (!strcmp(sub, "over"))
+    {
+        pose();
     }
     else if (!strcmp(sub, "close") || (!strcmp(sub, "toggle") && win.open))
     {
@@ -2081,7 +3057,7 @@ void frame()
         SDL_ShowCursor(SDL_ENABLE);
     }
     findTextures();
-    if (!win.lock && win.edit.changes.empty() && win.heldId == 0)
+    if (!win.lock && win.edit.changes.empty() && win.heldId == 0 && !win.stroking)
     {
         win.inFront = nullptr;
         if (const texture_t* tx = textureOnScreen(0.5f, 0.5f, &win.inFront))

@@ -15495,3 +15495,33 @@ spread.
   press, from the eye and from beside the hand), `_feminine.png`.
 - **Test:** `vr_flatpress_test`: the drawn thumb as each of the three cases' hands presses (curled 0.5 of 5 at most) and
   its largest change in a frame, from the reach to the way back.
+
+## masktool: Paint Lamps zoomed, previewed, undone; the window stays put (branch agent/masktool, 2026-12-19)
+
+His words: "zoom in/out when editing the destroyable light mask", "a preview of where the mouse is going to paint/erase",
+"an undo button for the mask changes", and a held button must not drag the whole window. Code: vr_texstudio_window.cpp, "Paint
+Lamps"; `vr_texstudio paint <texture>` opens it.
+
+- **The drag.** The picture was drawn on an empty spot of the window, so ImGui took a held button as a drag of the
+  window. It is an item of its own now and keeps the press, also when the stroke leaves the picture. The texture's
+  whole page no longer drags the window (NoMove), so a press just beside the picture doesn't either: the title bar,
+  the list's side and the top row still do. A stroke joins the texels between two frames, also past the edges.
+- **Zoom**: the wheel over the picture, to the texel under the mouse (1.25 times a notch); -, + and Fit beside it; up
+  to 48 pixels a texel. The middle button held drags the picture; scroll bars while it is larger than its view. The
+  wheel over the picture never scrolls the page; a page being scrolled by the wheel keeps it until the mouse moves.
+  Sharp texels, a grid from 8 pixels a texel. Another texture starts whole; strokes and undo leave the view alone. The
+  picture grows with the window (256 to 512 pixels).
+- **Preview**: cyan is what a click would mark, magenta and crossed out what it would erase. The outline is the brush
+  or the fill's region whole; only the texels that would change are filled. The click uses the preview's own texels
+  (`preview`), so the two can't differ. A fill's region is worked out again only when the texel or the mask changes.
+- **The brush stops at the texture's edges** (it went on at the other side before). A fill still goes round them.
+- **Undo, Redo** beside the brush: one stroke, fill, From Found or Clear a step; Ctrl+Z and Ctrl+Y with the mouse over
+  the picture. It is the window's own history (`Edit::mask` marks a step of the mask alone). When the latest step is
+  something else, or another texture's mask, the mask's button is greyed and its tip names that step; Ctrl+Z over the
+  picture then does nothing but say so. The Undo at the top takes any step, as before. A click that changes no texel
+  keeps nothing (it made a found mask a painted one before).
+- **Test**: `vr_texstudio test` (flat) paints by the mock mouse on a copy of lamp_paint.txt (`geomodtex::usePaintFile`):
+  a fast stroke out of the window and back, each tool whole, in a corner and zoomed (the texels changed are those
+  previewed), each held and pulled away, the file back byte for byte after each undo, the wheel, the middle button,
+  another change on top, the title bar.
+- **Pictures**: `vr_texstudio over <x> <y> [pixels a texel] [paint|erase|fill] [brush]` keeps the mouse on a texel.
