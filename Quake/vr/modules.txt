@@ -413,6 +413,7 @@ client local vr/vr_seatsync
 server authoritative vr/vr_seatsync_server
 server authoritative vr/vr_continue vr/vr_campaign_load
 client local vr/vr_gamedir vr/vr_gameplaypresets vr/vr_limits vr/vr_prepare
+client local vr/vr_prepare_pictures vr/vr_gatepictures
 server authoritative vr/vr_campaign_server vr/vr_gameplaypresets_server vr/vr_prepare_server vr/vr_limits_server
 client replicated vr/vr_mapcheck
 server authoritative vr/vr_mapcheck_server

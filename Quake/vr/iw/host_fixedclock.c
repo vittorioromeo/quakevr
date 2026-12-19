@@ -24,3 +24,15 @@ static void Host_FixedClockStart (double *accum, double framedt)
 	}
 	vr_gametime = realtime; // (its slow motion's lag none yet: VR_AdvanceTime)
 }
+
+/*
+==================
+Host_ClockTo -- QVR (setuppics, ROUND28): the clock at `t`, between two frames: what is told from realtime (the mock
+poses, lights that pulse) is then the same from there on, however many frames went before. Forward only.
+==================
+*/
+void Host_ClockTo (double t)
+{
+	if (t > realtime)
+		realtime = oldrealtime = vr_gametime = t;
+}

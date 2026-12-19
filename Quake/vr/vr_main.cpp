@@ -218,6 +218,7 @@
 #include "vr_poselineup.hpp"
 #include "vr_posing.hpp"
 #include "vr_prepare.hpp"
+#include "vr_gatepictures.hpp"
 #include "vr_sightalign.hpp"
 #include "vr_bigfont.hpp"
 #include "vr_bindsetup.hpp"
@@ -3038,7 +3039,8 @@ extern "C" void VR_ClientInit()
     profile::initView();
     physsound::registerPreviews();
     portals::registerViewCommands();
-    gatepicture::init(); // vr_gate_picture
+    gatepicture::init();  // vr_gate_picture
+    gatepictures::init(); // vr_gate_pictures
     ragtool::registerOverlay();
     navfollow::initClient();
     geomoddoors::registerClientCommands();
@@ -3108,6 +3110,7 @@ extern "C" void VR_ClientShutdown()
     discord::finish();        // Discord's activity cleared, its thread joined (vr_discord.cpp)
     mapinstall::finish();     // a map download or unpacking, cancelled and joined (vr_mapinstall.cpp)
     relight::shutdown();      // a light process still running stopped (vr_relight.cpp)
+    gatepictures::shutdown(); // the copy of the game taking the hub's pictures, the same (vr_gatepictures.cpp)
     imgprefetch::shutdown();  // (the decoding tasks finished)
     ao::shutdown();           // (the models' occlusion bakes, VR or not)
     grass::shutdown();
@@ -3969,7 +3972,8 @@ extern "C" void VR_HostFrameEnd()
 #ifndef QVR_DEDICATED
     qvr::climbrope::clientFrame(); // the climbable ropes' client-side tests, once the frame is drawn (vr_climbrope.cpp)
 #endif
-    qvr::prepare::frame(); // the installer's preparation run's steps (-prepare: vr_prepare.cpp)
+    qvr::prepare::frame();      // the installer's preparation run's steps (-prepare: vr_prepare.cpp)
+    qvr::gatepictures::frame(); // vr_gate_pictures: its copy of the game's progress (vr_gatepictures.cpp)
     // The derived-data cache: a miss from now on is "in play" (vr_diskcache.cpp); the warm-up started, paused, resumed.
     qvr::diskcache::setInPlay(cls.state == ca_connected && cls.signon == SIGNONS && !scr_disabled_for_loading,
                               svstatus::local().mapOr(cl.mapname));
