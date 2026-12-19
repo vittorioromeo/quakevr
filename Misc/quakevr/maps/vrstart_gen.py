@@ -1270,15 +1270,10 @@ def build_world(mw):
 # power of 2.5 about Quake's full light (vr_light_contrast), each colour by itself, so colours are paler here than they
 # look there (0.55 becomes 0.22) and a fire's pool ends well inside light / wait units.
 FIRE = "1 0.60 0.32"
-# Two moods to choose from (--mood): "moon", the moon over the lake does half the work, the fires small in it; "ember",
-# a fainter moon, the fires reaching further over a darker floor.
-MOODS = {"moon": dict(sun=215, sky=72, brazier=(200, 1.2), torch=(190, 1.3), foot=(175, 0.95)),
-         "ember": dict(sun=150, sky=62, brazier=(235, 1.0), torch=(205, 1.2), foot=(185, 0.85))}
-MOOD = MOODS[sys.argv[sys.argv.index("--mood") + 1] if "--mood" in sys.argv else "moon"]
-TORCH = {"light": MOOD["torch"][0], "_color": FIRE, "wait": MOOD["torch"][1]}
-BRAZIER = {"light": MOOD["brazier"][0], "_color": FIRE, "wait": MOOD["brazier"][1]}
+TORCH = {"light": 190, "_color": FIRE, "wait": 1.3}
+BRAZIER = {"light": 200, "_color": FIRE, "wait": 1.2}
 LAMP = "1 0.80 0.55"                     # (the lanterns': paler, behind glass)
-VIOLET = "0.72 0.50 1"                   # the arch's
+VIOLET = "0.68 0.42 1"                   # the arch's
 MOON_LIGHT = (328, -27)                  # the way the moonlight goes (yaw, pitch): the moon over the lake, left of the
 #                                          arch as the terrace sees it (make_vs2_sky.py --hub draws it there)
 
@@ -1389,13 +1384,15 @@ def build_lights(mw):
     # (the right pillar's only: the left one's went for the Next Run panel's slab, runpanel2, his words 2026-12-03)
     wall_torch(mw, out, gx + 58, gy - 15, t["z"] + 16 + 70, 270)
     # (the arch's glow: in its mouth, and low before its steps, a faint pool on the way between the inner lecterns)
-    ent(mw, "light", gx, gy - 30, t["z"] + 64, light=190, _color=VIOLET, wait=1.5)
-    ent(mw, "light", gx, gy - 104, t["z"] + 34, light=125, _color=VIOLET, wait=1.15)
+    ent(mw, "light", gx, gy - 30, t["z"] + 64, light=230, _color=VIOLET, wait=1.4)
+    ent(mw, "light", gx, gy - 104, t["z"] + 34, light=200, _color=VIOLET, wait=1.0)
     ent(mw, "light", gx, gy + 30, t["z"] + 70, light=200, _color=VIOLET, wait=1.4)
     # small lanterns on the ground before the lecterns, in the gaps between them: their fronts stay readable with the
     # moon behind them and the braziers' pools no longer reaching the middle of the row
     for lx in (-154, -66, 66, 154):
-        lantern(mw, out, gx + lx, LECTERN_Y - 12, t["z"] + 10, MOOD["foot"][0], side=(0, -2.4), wait=MOOD["foot"][1])
+        lantern(mw, out, gx + lx, LECTERN_Y - 12, t["z"] + 10, 175, side=(0, -2.4), wait=0.95)
+        # (and their light on the names: from further out, theirs grazes the plates)
+        ent(mw, "light", gx + lx, LECTERN_Y - 44, t["z"] + 50, light=120, _color=LAMP, wait=1.3)
     # the bridge's ends: torches on the tall posts
     for xe, yaw in ((b["x0"], 0), (b["x1"], 180)):
         for sy in (-1, 1):
@@ -1828,12 +1825,15 @@ def build_entities(mw):
 WORLD_KEYS = {
     "classname": "worldspawn", "mapversion": "220", "wad": WADS,
     "_tb_mod": "hipnotic;rogue;quakevr", "message": "Quake VR", "worldtype": "0", "sounds": "0",
-    "light": "14", "_minlight_color": "0.55 0.62 1", "_sunlight": str(MOOD["sun"]), "_sunlight_mangle": "%d %d 0" % MOON_LIGHT,
-    "_sunlight_color": "0.72 0.83 1.0", "_sunlight2": str(MOOD["sky"]), "_sunlight2_color": "0.42 0.50 0.72",
+    "light": "14", "_minlight_color": "0.55 0.62 1", "_sunlight": "215", "_sunlight_mangle": "%d %d 0" % MOON_LIGHT,
+    "_sunlight_color": "0.72 0.83 1.0", "_sunlight2": "72", "_sunlight2_color": "0.42 0.50 0.72",
+    # a faint second moonlight from over the lake to the south, low: what the moon stands behind (the cliffs across the
+    # lake, the pedestals' fronts) keeps its shape, the ground hardly gets any
+    "_sun2": "60", "_sun2_mangle": "125 -18 0", "_sun2_color": "0.60 0.72 1.0",
     # the lake's glints run towards the moon (vr_water.cpp, moonGlint): its yaw and its height over the horizon
     "_qvr_moon": "%d %d" % ((MOON_LIGHT[0] + 180) % 360, -MOON_LIGHT[1]),
     "_bounce": "1", "_vr_debris": "0", "_vr_crates": "0",
-    "sky": "vs2hub", "fog": "0.038 0.046 0.064 0.103", "skyfog": "0.25",
+    "sky": "vs2hub", "fog": "0.022 0.046 0.064 0.103", "skyfog": "0.25",
     # Lit here as it is meant to be: the game's relight batches pass it over (vr_relight_maps.cpp, ownMap).
     "_qvr_prelit": "1",
 }
@@ -1938,7 +1938,6 @@ def main():
     ap.add_argument("--check", type=int, default=0, metavar="RAYS", help="after compiling, the hole test with RAYS rays")
     ap.add_argument("--tools", default=DEFAULT_TOOLS, help="ericw-tools 2.0's folder (vis, light)")
     ap.add_argument("--qbsp", default=DEFAULT_QBSP, help="the qbsp.exe (0.18.1's: see DEFAULT_QBSP)")
-    ap.add_argument("--mood", choices=sorted(MOODS), default="moon", help="the hub's light (MOODS)")
     ap.add_argument("--only-terrain", action="store_true", help="debugging: write <map>_terrain.map, the terrain alone")
     ap.add_argument("--work", default=os.path.join(tempfile.gettempdir(), MAPNAME + "_build"))
     args = ap.parse_args()
