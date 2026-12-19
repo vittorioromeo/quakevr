@@ -15434,3 +15434,9 @@ save (`vr_map_content_seed`), gives the same 12 crates on a fresh map.
   the old behaviour, 7/0 now; `start` with his seed 1/1 before, 2/0 now. `vr_physics_unsupported` lists the props asleep
   in the air. Both are in the Debug menu.
 - **Awake at rest, 15 s into the map, old / new:** e2m2 0/0, e4m2 0/0, e4m5 4/4, vrstart 0/0, vrfiringrange 9/9.
+
+## lampareas: four lights' lamp areas (branch agent/lampareas, 2026-12-19)
+
+His answer "Yes, use these areas" (question lamp-areas). lamp_paint.txt lines for light3_3 (998 texels, 5 lamps), dlight_1 (869,
+3), dlight_22 (306, 3) and light3_3e3 (373, 5; the lit lower half). The rule is taken from his own paint of light1_4: the texels 64
+bright or more that join a lit core (170 or more) share 93% with it, so each tube with its glowing rim. light1_4 keeps his paint.
