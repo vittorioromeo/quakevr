@@ -15372,3 +15372,33 @@ reads of the host were over in 1.4 s, B was there 4 s later. On 5e9619d4a9 he wa
 - The test is unchanged; B is at his spot after 0.6 s.
 - **Left:** one frame of about 0.6 s on ad_sepulcher just after the join, in "client read/relink" (`CL_RelinkEntities`); it
   was there before this fix too. Not looked into.
+
+## fightstutter: a monster of a new size no longer stutters the game as it comes (branch agent/fightstutter, 2026-12-19)
+
+combat_48 (48 monsters fighting) had one slow frame a run that v1.2.0-beta11 didn't have.
+
+- **Why.** In the fight a monster of a size the map has no navmesh for comes (a scourge, r32 h88). Its navmesh is built on
+  the thread pool (`startClass`, vr_nav.cpp), its tiles on every worker, so the main thread and the GL driver's lost their
+  cores. The time shows wherever one of them was then: mostly "screen" (`glWaitSync` in `GL_AcquireFrameResources`), also
+  the swap, QuakeC or the armed arms. It can come in any game when a monster of a new size comes after the load.
+- **Since** merge 39347d422b (agent/fluidprop, 2026-12-18), by bisection on that build's time in play (the median of 5 runs
+  a commit): 40-52 ms at the 6 merges tried before it, 24-27 ms there and at the 2 tried after it. beta11 does the same
+  build, spread over more time. **How that merge does it is not known:** it changes only the craters' water code, its test
+  and a Debug menu page. At a map's load the builds take the same time on both (16-17 ms).
+- **Now** a build in play takes a quarter of the workers (`vr_nav_build_share` 0.25; 1: the old way), and all of them once
+  it falls behind the frame it lands on (`buildBehind`). Loads and the Quest are unchanged. The mesh and its landing frame
+  are the same. Tried and not enough: a lower thread priority, alone or with three quarters of the workers.
+
+The slowest frame, ms (ThinLTO, exclusive, real time, alternating; before: the same exe with `vr_nav_build_share` 1):
+
+| | before | after | beta11 |
+|---|---|---|---|
+| combat_48, the final code | 19.2 23.5 16.6 28.4 | 15.5 8.8 14.5 14.3 | 24.1 10.8 9.5 9.6 9.8 10.5 9.5 (the brief's) |
+| combat_48, the build before it | 18.9 21.3 21.3 20.6 18.1 28.1 | 9.6 10.3 12.1 15.4 9.3 9.3 | |
+| a shambler spawned mid-fight, no disk cache (the build before it) | 22.3 19.4 19.1 14.8 | 8.8 9.1 9.4 14.0 | 11.2 12.6 10.8 11.2 |
+
+- **ad_tears** (an ogre spawned, 4 runs each): the build takes 1.28-1.35 s instead of 1.15-1.16 s, and no landing frame was
+  waited for. The build before the final one also widened when the main thread waited for a props' batch; one of its 3 runs
+  waited 796 ms for that batch (the old way: 81 ms in one of 3), so that was taken out.
+- **Left:** a stall of 25-45 ms in the swap near the bench's start, in some runs of the old way and of the lower priority
+  alone; not traced, and not seen in the runs with a quarter of the workers.

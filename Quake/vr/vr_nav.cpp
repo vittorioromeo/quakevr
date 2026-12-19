@@ -69,6 +69,7 @@
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Chrono/Clock.hpp"
+#include "Zancle/Concurrency/Atomic.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Ceil.hpp"
@@ -497,6 +498,10 @@ struct JobClock
     za::U64 frame  = 0;
     int     waits  = 0;
     double  waitMs = 0.0, worstWaitMs = 0.0;
+    // For the jobs (any thread): `frame`, and whether the main thread waits for a class's build to drop it (the map's
+    // end). Not for a props' batch's wait: the batch needs the workers then, not the build.
+    za::Atomic<za::U64> jobFrame{0};
+    za::Atomic<bool>    waiting{false};
 };
 JobClock jobClock;
 
@@ -1824,8 +1829,28 @@ void binTiles(const Geometry&                  g,
     }
 }
 
-// The class's tiles built (any thread: the pool's job), into c.built.
-void buildClass(const Geometry& g, const Settings& s, NavClass& c)
+// Whether a class's build in play is behind (any thread): `done` of its `tiles` claimed, its tiles started on frame
+// `from`, taken on frame `due` (0: when done). Its tiles are to end by three quarters of those frames (its links are
+// made after them); the first two frames are too few to tell. Behind at once when it is waited for.
+bool buildBehind(za::SizeT done, za::SizeT tiles, za::U64 from, za::U64 due)
+{
+    if (jobClock.waiting.loadRelaxed())
+    {
+        return true;
+    }
+    const za::U64 now = jobClock.jobFrame.loadRelaxed();
+    if (due == 0 || now < from + 3)
+    {
+        return false;
+    }
+    return now >= due || done * 3 * (due - from) < tiles * 4 * (now - from);
+}
+
+// The class's tiles built (any thread: the pool's job), into c.built. `share`: the part of the pool's workers its
+// tiles take (1: all). A monster of a new size in play (fightstutter): its tiles on every worker took the cores of the
+// main thread and the GL driver's, a frame of 17 to 48 ms; a part of them leaves both theirs. The tiles don't depend
+// on who builds them; a build that falls behind its frame (a big map) gets the whole pool (buildBehind).
+void buildClass(const Geometry& g, const Settings& s, NavClass& c, float share)
 {
     const auto t0                            = za::Clock::nowNanoseconds();
     const Grid grid                          = gridFor(g, s);
@@ -1840,15 +1865,50 @@ void buildClass(const Geometry& g, const Settings& s, NavClass& c)
     za::Vector<unsigned char> has;
     srcs.resize(bins.size(), TileSrc{0, 0, nullptr, nullptr});
     has.resize(bins.size(), 0);
+    za::Vector<za::SizeT> todo; // the tiles with anything in them
+    for (za::SizeT i = 0; i < bins.size(); ++i)
+    {
+        if (!bins[i].empty())
+        {
+            todo.pushBack(i);
+        }
+    }
+    const auto build = [&](za::SizeT i)
+    {
+        const int x = static_cast<int>(i) % tilesX, y = static_cast<int>(i) / tilesX;
+        has[i] = buildTile(g, bins[i], brushBins[i], cfg, narrowRadius, x, y, srcs[i]) ? 1 : 0;
+    };
+    za::SizeT built = 0;
+    if (share < 1.f)
+    {
+        const auto            lanes = static_cast<za::SizeT>(static_cast<float>(jobs::workers()) * share);
+        const za::U64         from  = jobClock.jobFrame.loadRelaxed();
+        za::Atomic<za::SizeT> next{0}; // (each claimed is built: those before it are too once the lanes end)
+        jobs::parallelFor(tileSite,
+                          za::max<za::SizeT>(lanes, 1),
+                          1,
+                          [&](za::SizeT, za::SizeT)
+        {
+            while (!buildBehind(next.loadRelaxed(), todo.size(), from, c.due))
+            {
+                const za::SizeT i = next.fetchAddRelaxed(1);
+                if (i >= todo.size())
+                {
+                    return;
+                }
+                build(todo[i]);
+            }
+        });
+        built = za::min(next.loadRelaxed(), todo.size());
+    }
     jobs::parallelFor(tileSite,
-                      bins.size(),
+                      todo.size() - built,
                       1,
                       [&](za::SizeT begin, za::SizeT end)
     {
         for (za::SizeT i = begin; i < end; ++i)
         {
-            const int x = static_cast<int>(i) % tilesX, y = static_cast<int>(i) / tilesX;
-            has[i] = !bins[i].empty() && buildTile(g, bins[i], brushBins[i], cfg, narrowRadius, x, y, srcs[i]) ? 1 : 0;
+            build(todo[built + i]);
         }
     });
     // The mesh without links, then the links found on it, then each tile with links made again with them.
@@ -2124,7 +2184,9 @@ void releaseClass(NavClass& c)
 {
     if (c.pending)
     {
+        jobClock.waiting.storeRelaxed(true);
         c.job.wait();
+        jobClock.waiting.storeRelaxed(false);
         c.pending = false;
     }
     if (c.obsPending)
@@ -2249,11 +2311,17 @@ void startClass(za::SizeT index, bool async)
             diskcache::noteRejected(diskcache::Product::NavMesh);
         }
     }
+    // (At a load all the workers: no frame to keep. The Quest's workers run below the main thread: jobs::workerNice.)
+#ifdef __ANDROID__
+    const float share = 1.f;
+#else
+    const float share = async && diskcache::inPlay() ? vr_nav_build_share.value : 1.f;
+#endif
     const za::SizeT i   = index;
-    const auto      run = [i, s]()
+    const auto      run = [i, s, share]()
     {
         NavClass& k = navState.classes[i];
-        buildClass(navState.geo, s, k);
+        buildClass(navState.geo, s, k, share);
     };
     c.fromDisk = false;
     c.pending  = true;
@@ -6777,6 +6845,7 @@ void teleTestTick()
 void countFrame()
 {
     ++jobClock.frame;
+    jobClock.jobFrame.storeRelaxed(jobClock.frame);
 }
 
 void serverFrame()

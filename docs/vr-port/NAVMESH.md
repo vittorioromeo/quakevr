@@ -617,6 +617,10 @@ build / its props' batch not done by its frame: waited N ms`).
   ad_tears' 1.15 M -> 133, E1M1's -> 19). Both are fixed by the map's data and the game's own events, never by the
   CPU: the same frames on every machine (multiplayer included), the main thread still waiting for a job late on its
   frame. `vr_nav_info` prints the frames in force and the map's triangle count.
+- **A build in play leaves cores free** (2026-12-19, ROUND28 "fightstutter"): its tiles take `vr_nav_build_share` (0.25)
+  of the pool's workers, because on all of them the main thread and the GL driver's lose their cores for a frame. If
+  its tiles won't be done by three quarters of the way to its landing frame, it gets all the workers (`buildBehind`). A load's builds
+  take them all from the start, and so do the Quest's (its workers run below the main thread). The mesh is the same.
 - **Read or built alike:** a class read from the disk cache (no job: made at once) is taken on its frame too (the load's
   classes as well), so whether the file was there doesn't change the game (it did: `vr_arena_test 43`'s first run in a
   fresh game folder ended its knight 0.007 units away). `vr_nav_async` 0 (built at once) keeps no deadline.
