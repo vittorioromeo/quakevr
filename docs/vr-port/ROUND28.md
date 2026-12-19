@@ -15495,3 +15495,37 @@ spread.
   press, from the eye and from beside the hand), `_feminine.png`.
 - **Test:** `vr_flatpress_test`: the drawn thumb as each of the three cases' hands presses (curled 0.5 of 5 at most) and
   its largest change in a frame, from the reach to the way back.
+
+## hubtext: the hub's words carved into its boards and plates (branch agent/hubtext, 2026-12-19)
+
+His words: "a "carved wood" style for the letters without background/borders that could be applied directly on top of the
+wood geometry, even better if we had a generated matching relief/bump map". **The look needs his OK: not final.** Code:
+`Quake/vr/vr_carvedtext.cpp`, `vr_carvedtext_glsl.h`, `Misc/quakevr/make_carved_letters.py`; the map: vrstart_gen.py.
+
+- **How.** A world text with a look (`worldtext::Look`: 1 wood burnt dark, 2 iron with bright letters, 3 iron with
+  blackened ones) is no screen: each letter is a square on the surface, and the shader multiplies
+  what is drawn there. The wood's or iron's own texture, light, shadows and fog show through. A V-shaped groove's depth
+  comes from the letters' distance field, the eye's ray is walked down it (8 steps), and its walls are lit from where the
+  map's 5 strongest lights in sight are, and the moving ones (shots, explosions, the flashlight in its cone). Nothing
+  is drawn ahead: a changed text is carved the same frame. Small on the screen, the relief fades to its colour alone.
+- **The letters** are ours: a script draws chisel strokes (flared capitals, digits, punctuation) into a 1024 x 388 distance
+  field (75 KB on disk, about 2 MB in video memory with its mipmaps; the repo's licence). Small letters are small
+  capitals. Other characters are left out.
+- **A map asks for it** with `worldtext_look` and `worldtext_box` ("across down 0": the letters shrink until they fit; the
+  largest capital is 8 units times `worldtext_scale`) on a func_worldtext_banner (its origin on the surface) or a
+  func_button (`worldtext_at`: the label's middle on its plate). In vrstart_gen.py: `sign()`, `button(plate=...)`.
+- **Greyed out:** game code calls `VR_Button_LabelGrey (button, true)` (or `worldtext_hsetlook`'s third argument) at any time:
+  worn shallow, near the surface's own colour. A campaign that isn't installed does it by itself; a screen's label still
+  says "(unavailable)".
+- **The hub:** the arrival's board, the stand (its board made taller for words that floated over it), a new board over the
+  gate on iron bars with two lanterns, a hung board in the hut's way in, plates over the campaigns' buttons, the stand's
+  and Continue's. The plates are blackened iron; `VRSTART_PLATES` (environment: a look's number, or
+  several, "2,3,1", one after another) compiles another kind. Gold letters in the wood were tried: they wash out by the fires.
+- **Network version 76** (QVR_SVC_WORLDTEXT_LOOK).
+- **Read from:** the board's capitals are 5 to 8 units tall (they were 2 to 3), so it reads from about twice as far. The
+  pillars' names are larger than before too, but have no lit screen: black ones are lost first in the dark.
+- **Cost:** a quad a letter, drawn per eye as the decals; no render target (a screen had one each). Not timed yet (his game was
+  running). The map has one new light and two lanterns, at the gate's sign.
+- **Left as they were:** Continue's screen with the save's name and "SELECTED" (the engine's own screens).
+- **Tests:** hub_start_test 7/0 and hub_picture_test 17/0, vr_multiview_check 112/0, mp_version and mp_coop 12/0 each,
+  mp_bandwidth 10/0, mp_fuzz 17/0; every program compiles under the Quest's ES profile (gles_render_test).
