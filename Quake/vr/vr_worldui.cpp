@@ -116,7 +116,11 @@ struct Panel
     float      width{64.f};
     float      frame{2.f}; // its bezel's measure (a board's character size)
     float reach{0.f}; // the map's `reach` (units): a big panel used from further (the larger of it and vr_worldui_reach)
-    int menuHeight{0}; // the map's `menuheight` (menu pixels): its page laid out taller, more rows (0: the menu's)
+    // hubhut: the map's `height` (units; fit panels): the face this tall whatever rows its page has in this mode (0: as
+    // tall as its rows). fitAcross: how much of its page (menu units) its own rows need across for that shape.
+    float height{0.f};
+    float fitAcross{0.f};
+    int   menuHeight{0}; // the map's `menuheight` (menu pixels): its page laid out taller, more rows (0: the menu's)
     // tutbinds: page "Controller Bindings" is that screen (bindsetup::worldDraw), not a menu page; `session` the map's
     // (keyboard, controller; none: either): shown only in that kind of session (sessionOk).
     bool bindScreen{false};
@@ -256,7 +260,7 @@ void size(Panel& p)
     const float aspect = p.facePixels.x > 0 ? static_cast<float>(p.facePixels.y) / static_cast<float>(p.facePixels.x)
                                             : ch / cw;
     p.halfW            = p.width * 0.5f;
-    p.halfH            = p.width * aspect * 0.5f;
+    p.halfH            = p.fit && p.height > 0.f ? p.height * 0.5f : p.width * aspect * 0.5f;
 }
 
 constexpr const char* bindScreenPage = "Controller Bindings"; // (tutbinds: the binding screen's panel's `page`)
@@ -312,7 +316,10 @@ int sessionForced{0}; // seat-shared: seat 1's
 // The part of its page panel `p` shows, from what the page drew (menu::worldContent; his words 2026-12-01: "ensure the
 // contents of the menus are properly centered in the world-space panels"): a fit panel's every row and a margin round
 // them; a clipped one's clip moved across so the rows in it sit in its middle (its size and rows as the map has them).
-void viewOf(Panel& p)
+// A fit panel with the map's `height`: the part shown grown to the face's shape, its rows in its middle across and from
+// its top; panels of one size (the hub's hut) all show as much as the one that needs the most, so their letters are one
+// size too. `tall`: a menu unit's height over its width, as drawn.
+void viewOf(Panel& p, float tall)
 {
     constexpr float margin = 8.f;
     float           box[4]{};
@@ -321,6 +328,31 @@ void viewOf(Panel& p)
         if (menu::worldContent(0.f, 0.f, box))
         {
             p.view = {box[0] - margin, box[1] - margin, box[2] + margin, box[3] + margin};
+            if (p.height > 0.f && tall > 0.f)
+            {
+                const float shape = p.height / (p.width * tall); // (the part's height over its width)
+                const float need  = za::max(p.view.z - p.view.x, (p.view.w - p.view.y) / shape);
+                const bool  moved = za::fabs(need - p.fitAcross) > 0.5f;
+                p.fitAcross       = need;
+                float across      = need;
+                for (Panel& o : st.panels)
+                {
+                    if (&o == &p || !o.fit || o.height != p.height || o.width != p.width || !shown(o))
+                    {
+                        continue;
+                    }
+                    across = za::max(across, o.fitAcross);
+                    if (moved)
+                    {
+                        o.drawnAt = -1e9; // (drawn again, to this one's letters)
+                        o.look    = 0;
+                    }
+                }
+                const float middle = (box[0] + box[2]) * 0.5f;
+                p.view.x           = middle - across * 0.5f;
+                p.view.z           = middle + across * 0.5f;
+                p.view.w           = p.view.y + across * shape;
+            }
         }
         return;
     }
@@ -424,6 +456,10 @@ void readMap()
             else if (!q_strcasecmp(key, "width"))
             {
                 p.width = za::clamp(static_cast<float>(atof(com_token)), 4.f, 1024.f);
+            }
+            else if (!q_strcasecmp(key, "height"))
+            {
+                p.height = za::clamp(static_cast<float>(atof(com_token)), 0.f, 1024.f);
             }
             else if (!q_strcasecmp(key, "frame"))
             {
@@ -1120,7 +1156,7 @@ void render()
         }
         if (!p.bindScreen)
         {
-            viewOf(p);
+            viewOf(p, za::fabs(t[1]) * static_cast<float>(canvasHeight) / (za::fabs(t[0]) * static_cast<float>(canvasWide)));
         }
         {
             const float box[4]{p.view.x, p.view.y, p.view.z, p.view.w};
@@ -3438,6 +3474,27 @@ void hutChecks()
         }
         return false;
     };
+    // hubhut (his words 2026-12-19: "all the interactive panels had the same width/height as the biggest one of them"):
+    // one size, letters of one size, every page's rows inside its face, in this mode.
+    const Panel* first = nullptr;
+    int          sized = 0;
+    bool         same = true, fits = true;
+    for (const Panel& p : st.panels)
+    {
+        if (!p.fit || p.height <= 0.f || !shown(p))
+        {
+            continue;
+        }
+        sized++;
+        first = first ? first : &p;
+        same  = same && za::fabs(p.halfW - first->halfW) < 0.01f && za::fabs(p.halfH - first->halfH) < 0.01f &&
+                za::fabs((p.view.z - p.view.x) - (first->view.z - first->view.x)) < 1.f;
+        fits  = fits && p.fitAcross > 0.f && p.fitAcross <= p.view.z - p.view.x + 1.f;
+    }
+    mt.tally.check(sized == 4 && same,
+                   "worldui_map_test",
+                   va("vrstart's pavilion: its %d panels one size, their letters too", sized));
+    mt.tally.check(sized == 4 && fits, "worldui_map_test", "vrstart's pavilion: every panel's rows inside its face");
     constexpr const char* vrRows[]{"vr_body_mode",
                                    "vr_tips",
                                    "cl_forwardspeed",

@@ -115,6 +115,8 @@
 #include "vr_permanent.hpp"
 #include "vr_api_phys.h"
 #include "vr_api_content.h"
+#include "vr_svstatus.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
 #include "vr_netmove_server.hpp"
 #include "vr_predict_server.hpp"
 #include "vr_netsnap_server.hpp"
@@ -3069,6 +3071,9 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
                                      ? 0
                                      : moveStateSliding |
                                            (slideNum >= 0 && slide::state(slideNum).airborne ? moveStateAirborne : 0);
+    statsi[STAT_QVR_HUBCHOICE] = svstatus::local().onMap(VR_HubMap())
+                                     ? static_cast<int>(vr_activestartpaknameidx.value) + 1
+                                     : 0;
 }
 
 // QC's QVR_WPNFLAG_NOMAG (vr_defs.qc): a magazine gun with no magazine in (vr_reload.qc).

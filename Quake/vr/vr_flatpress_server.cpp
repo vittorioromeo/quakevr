@@ -26,10 +26,13 @@
 #include "vr_geom.hpp"
 #include "vr_mem.hpp"
 #include "vr_move.hpp"
+#include "vr_msgtokens.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_server.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Atan2.hpp"
@@ -55,6 +58,14 @@ namespace
     return tr.fraction >= 0.999f || tr.ent == e;
 }
 
+// A headset's button (qvr::flatpress::refuses).
+[[nodiscard]] bool vrOnly(edict_t* e)
+{
+    const int ofs = progs::fields().worldtext;
+    return ofs >= 0 &&
+           !ZA_STRNCMP(PR_GetString(progs::fieldInt(e, ofs)), msgtokens::vrOnlyToken, ZA_STRLEN(msgtokens::vrOnlyToken));
+}
+
 // The button looked at (0: none), on the server's VM. `keep`: the one reached for now (looser limits, and another must
 // be vr_flat_press_switch_margin nearer the view's middle to take its place).
 [[nodiscard]] int lookedAt(const glm::vec3& eye, const glm::vec3& dir, int keep, edict_t* player, Seen& seenOut)
@@ -69,7 +80,7 @@ namespace
     for (int i = 1; i < qcvm->num_edicts; i++)
     {
         edict_t* e = EDICT_NUM(i);
-        if (e->free || !progs::handButton(e))
+        if (e->free || !progs::handButton(e) || vrOnly(e))
         {
             continue;
         }
@@ -318,6 +329,18 @@ extern "C" int VR_FlatPressClaims(edict_t* player, edict_t* button)
 
 namespace qvr::flatpress
 {
+
+bool refuses(int playerNum, int buttonNum)
+{
+    // (both from QC's own entities: the world for none)
+    if (playerNum <= 0 || buttonNum <= 0 || !vrOnly(EDICT_NUM(buttonNum)))
+    {
+        return false;
+    }
+    // (hands tracked and no flat play: a headset's session, vr_client.cpp)
+    const VrMove* const m = server::clientMove(EDICT_NUM(playerNum));
+    return !m || (m->buttons & protocol::QVR_BUTTON_HANDSTRACKED) == 0 || (m->vrBits0 & protocol::moveFlatplayBit) != 0;
+}
 
 bool claims(int playerNum, int buttonNum)
 {

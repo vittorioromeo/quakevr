@@ -4,6 +4,7 @@
 #include "vr_campaign_registry.hpp"
 #include "vr_clientworld.hpp"
 #include "vr_gamepaths.hpp"
+#include "vr_runsetup.hpp"
 #include "vr_shared_world.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_ad.hpp"
@@ -12,6 +13,7 @@
 #include "console.h"
 #include "cvar.h"
 #include "host.h"
+#include "server.h"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "vr_api_fs.h"
 #include "vr_api_content.h"
@@ -165,7 +167,7 @@ extern "C" int VR_CanLoadCampaignMap(const char* map)
     if (!ZA_STRCMP(map, "start") && VR_ActiveCampaign() <= 2)
     {
         const int legacy = static_cast<int>(qvr::vr_activestartpaknameidx.value);
-        if (legacy < 0 || legacy >= qvr::catalog::count)
+        if ((legacy < 0 || legacy >= qvr::catalog::count) && legacy != VR_HUB_ARENA)
         {
             Con_Printf("VR: invalid campaign index %d; choose a campaign first.\n", legacy);
             return 0;
@@ -269,10 +271,13 @@ extern "C" void VR_CheckSpawnCampaignMap(const char* map, int savedCampaign)
                    campaignAt(VR_ActiveCampaign()).title);
     }
     // A campaign's map running (a save loaded in the campaign already active too): the hub's choice is the campaign
-    // last played (publishCampaign).
-    if (!VR_IsVrMap(map) && static_cast<int>(qvr::vr_activestartpaknameidx.value) != VR_ActiveCampaign())
+    // last played (publishCampaign), Arena Mode as well (hubmode: its arena, not a deathmatch there).
+    const int played = !ZA_STRCMP(map, "vrarena") && deathmatch.value == 0.f
+                           ? static_cast<int>(VR_HUB_ARENA)
+                           : VR_ActiveCampaign();
+    if (!VR_IsVrMap(map) && static_cast<int>(qvr::vr_activestartpaknameidx.value) != played)
     {
-        Cvar_SetValueQuick(&qvr::vr_activestartpaknameidx, VR_ActiveCampaign());
+        Cvar_SetValueQuick(&qvr::vr_activestartpaknameidx, static_cast<float>(played));
     }
     // The hub's Continue button (QC buttons.qc: shown only when there is a save to continue) reads it as it spawns.
     if (VR_IsVrMap(map))
@@ -391,6 +396,23 @@ extern "C" int VR_CanChangeCampaignMap(const char* map)
     if (!ZA_STRCMP(map, "start") && VR_ActiveCampaign() <= 2)
     {
         requested = static_cast<int>(qvr::vr_activestartpaknameidx.value);
+        // Arena Mode (hubmode), the teleporter touched with no Run Setup in between (vr_runsetup_ask 0, a co-op game:
+        // QC VR_Run_HubAsks): the arena with its choices as they are. Its guests come along (a changelevel); alone, as
+        // Select Campaign starts it.
+        if (requested == VR_HUB_ARENA)
+        {
+            if (VR_IsVrMap(qvr::svstatus::local().mapName))
+            {
+                if (realtime - hubSelection.get().lastAttempt > 2.0)
+                {
+                    hubSelection.get().lastAttempt = realtime;
+                    qvr::runsetup::startArena();
+                    Cbuf_InsertText(svs.maxclients > 1 ? "changelevel vrarena\n" : "vr_campaign_hub vrarena\n");
+                }
+                return 0;
+            }
+            requested = VR_ActiveCampaign();
+        }
         // The hub's choice of a campaign with a game folder of its own (vrstart's lecterns 3-8: Dimension of
         // the Past, of the Machine, Dawn of the Machine, AD, Dwell, Quoth): its teleporter runs the selector, which
         // rebuilds the folders and starts the campaign's first map (a changelevel can't). From any other map such a

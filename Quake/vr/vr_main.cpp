@@ -155,6 +155,7 @@
 #include "vr_carry2h.hpp"
 #include "vr_highlights.hpp"
 #include "vr_lootbeams.hpp"
+#include "vr_hubmark.hpp"
 #include "vr_propose_defaults.hpp"
 #include "vr_configsave.hpp"
 #include "vr_input.hpp"
@@ -2883,6 +2884,7 @@ extern "C" void VR_ClientInit()
     muzzlewisps::init();
     highlights::init();
     lootbeams::init();
+    hubmark::init(); // vr_hub_mark
     proposedefaults::init();
     cleanskins::init();
     skinedge::init();

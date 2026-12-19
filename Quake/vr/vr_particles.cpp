@@ -59,6 +59,7 @@
 #include "vr_flashlight.hpp"
 #include "vr_weaponfx.hpp"
 #include "vr_lootbeams.hpp"
+#include "vr_hubmark.hpp"
 #include "vr_muzzlewisps.hpp"
 #include "vr_profile.hpp"
 #include "vr_profile_systems.hpp"
@@ -2867,6 +2868,7 @@ extern "C" void VR_DrawSceneTranslucent()
         ambshafts::drawTranslucent();   // light shafts, glows, dust motes and the sun volume (vr_amb_shafts.cpp)
         weaponfx::drawTranslucent();    // the bullet tracers (vr_weaponfx.cpp)
         lootbeams::drawTranslucent();   // the pillars of light over loot lying about (vr_lootbeams.cpp)
+        hubmark::drawTranslucent();     // the ray of light on the hub's chosen pillar (vr_hubmark.cpp)
         muzzlewisps::drawTranslucent(); // the smoke wisps off your guns' barrels after firing (vr_muzzlewisps.cpp)
         lines::drawInScene();           // the lightning's arcs (vr_shock.cpp), depth-tested
     }

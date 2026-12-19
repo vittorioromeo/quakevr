@@ -13,7 +13,7 @@ namespace qvr::setup
 {
 namespace
 {
-// The edicts whose targetname starts "vr_" (the setting, campaign and Continue buttons drawOptionScreens labels),
+// The edicts whose targetname starts "vr_" (the setting and campaign buttons drawOptionScreens labels),
 // listed again every half second or when the map or the edict count changes: every frame's walk of every edict's
 // targetname cost 0.1-0.2 ms a frame in Arcane Dimensions' big maps (4000 edicts, thousands of targetnames). A button
 // given such a name later shows its screen within half a second.

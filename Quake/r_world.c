@@ -1252,6 +1252,7 @@ The draw calls of a pass over the entities (instances filled in bmodel_instances
 static void R_AddBModelPassCalls (entity_t **ents, int count, textype_t texbegin, textype_t texend, brushpass_t pass)
 {
 	int i, j, baseinst;
+	const int offbuttons = pass != BP_SHOWTRIS && VR_OffButtons (); // (hubmode: a button that can't be used, its embers out: vr/vr_hubmark.cpp)
 	// QVR END
 
 	// generate drawcalls
@@ -1277,6 +1278,7 @@ static void R_AddBModelPassCalls (entity_t **ents, int count, textype_t texbegin
 			baseinst += numinst;
 			continue;
 		}
+		texture_t *off = offbuttons && !isworld ? VR_OffButtonTexture (e) : NULL; // (hubmode)
 		// QVR END
 
 		for (j = model->texofs[texbegin]; j < model->texofs[texend]; j++)
@@ -1293,7 +1295,7 @@ static void R_AddBModelPassCalls (entity_t **ents, int count, textype_t texbegin
 			}
 			if (bmodel_lit_mode && (isworld ? bmodel_lit_mode == 2 : (bmodel_lit_mode == 2) != r_world_litbmodels)) // QVR: not in this part
 				continue;
-			R_AddBModelCall (model->firstcmd + j, baseinst, numinst, pass != BP_SHOWTRIS ? R_TextureAnimation (t, frame) : 0, zfix, e);
+			R_AddBModelCall (model->firstcmd + j, baseinst, numinst, pass != BP_SHOWTRIS ? (off && t->anim_total ? off : R_TextureAnimation (t, frame)) : 0, zfix, e);
 			// QVR END
 		}
 

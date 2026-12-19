@@ -15496,6 +15496,105 @@ spread.
 - **Test:** `vr_flatpress_test`: the drawn thumb as each of the three cases' hands presses (curled 0.5 of 5 at most) and
   its largest change in a frame, from the reach to the way back.
 
+## hubhut: the hub's settings hut: four screens of one size in copper engines; three places lose their boards (branch agent/hubhut, 2026-12-19)
+
+His words: "it would be nice if there were tech panels behind them in such a way that fits the aesthetic and sort of
+combines the gothic and the tech somewhat convincingly. The floating labels on top of the interactive panels on both
+sides can be removed. It would also be nice all the interactive panels had the same width/height as the biggest one of
+them". And: "Let's remove the floating labels from the firing range, it is self-explanatory and they reduce immersion.
+Same for the lookout tower." Of three machines shown he picked: "I prefer C, engine: copper with bright blue glass
+tubes". The compiled map is not in the branch: the hub's map is compiled once for every worker's part of it.
+
+- **One size** (`height`, a new key of func_vr_worldui, entities.fgd; vr_worldui.cpp `viewOf`): a fit panel's face is
+  that tall whatever rows its page has in this mode. The part of the page shown grows to the face's shape, the rows in its
+  middle across and from its top; panels of one width and height in a map all show as much as the one that needs the most,
+  so their letters are one size too. Without the key (every other map, the Run Setup slab) nothing changes. The hut's are
+  104 x 81: the biggest before was Body and Immersion in a headset (104 x 80.9); the others were 47 to 74 tall.
+- **Placing** (vrstart_gen.py SETTINGS_PANELS): each in the middle of its bay between the roof's posts. From the hut's
+  middle that is 142 units, past vr_worldui_reach (128), so they have the map's `reach` 200, as the Run Setup slab.
+- **Machines** (`build_hut_machines`, `hut_engine`), func_detail behind each panel and before the railing, of id's
+  textures: a copper body between oak posts, two glass tubes of blue light up each side in iron collars, an iron brow of
+  skulls, a vent and pipes under the screen; planks and braces on their backs, seen from outside.
+- **The tubes shot out** (shootlights): they are tlight03, a lamp already, so a shot breaks one: dark, its quarter of the
+  machine's light gone; all four: that light out (a faint one: the deck before it 3% darker in the headset's picture).
+  The machine stays whole and its screen goes on working. By the rule of
+  which light owns which lamps the hut's four wall torches owned the two tubes nearest each, so a torch would have burned
+  on with its light gone: a torch's or a flame's own light (carvesupport's items) now belongs to no lamp, in every map.
+- **Boards gone:** the hut's two, the firing range's two, the lookout's two. The hut's SETTINGS board at its door stays.
+- **Cost** (the map's text, against the shipped one): 96 brushes more of 8623, 4 small static
+  lights (43 -> 47), 4 more of id's textures (64 x 64 or less), 6 text boards fewer. GPU time not measured.
+- **Test:** vr_worldui_map_test on vrstart (hutChecks) also checks that the four panels are one size, their letters too,
+  and that every page's rows are inside its face, in each mode.
+  `map vrstart;wait15;god;vr_shootlights_test s7_torch tlight03`: a tube shot (its light dimmed by its share), the light's
+  others (out), then the lamps by a torch: no torch's light touched (needs the hub's map compiled with the machines).
+  Not beside `s5_strength` (shootlights5_test.sh): it sets tlight02's Light Strength in the shared texture marks, and
+  `vr_shootlights_test start` reads them at its load ("loaded: its light still dimmed" failed both times beside it,
+  passed all four without).
+
+## hubbutton: the hub's buttons as carved stone with embers (branch agent/hubbutton, 2026-12-19)
+
+His words: "Replace the button textures with something that fits the aesthetic more, but still has the recognizable red
+glowing center with well-made bump/parallax reliefs". Of three styles drawn he picked B, the carved stone.
+
+- **The art** is ours, drawn by `Misc/trenchbroom/hub_buttons.py` (numpy, PIL) from one height field: a star in a ring cut
+  deep into a dark slab. Idle, the embers in the cuts glow red; pressed, they are pale gold and light the stone; off (a
+  button that can't be used), they are out, ash in the cuts. The other two styles (`iron`, `glass`) are in the script
+  only: no file of theirs ships.
+- **Files:** `quakevr_dev.wad` has `+0hubstone`, `+ahubstone` (pressed) and `hubstoneoff`, 64 x 64, the embers in Quake's
+  fullbright colours: what the map embeds. `quakevr/textures/` has what is drawn instead, 256 x 256: the picture, its
+  `_glow` (none for off) and its `_norm` (normals; the height in alpha, 2.5 units deep). The pressed frame has a `_norm`
+  of its own: its picture is too unlike the idle one's to share it (`VR_AnimSurfaces`).
+- **The off look** is no frame of the button's animation, so nothing shows it yet. Each button's back, never seen, has the
+  texture: so the map holds it, and its relief is loaded. To draw a button with it: `R_AddBModelPassCalls` (r_world.c),
+  where a brush entity's texture is `R_TextureAnimation (t, frame)`: for that entity, the texture named `hubstoneoff` of
+  `model->textures` instead. That is on each client, as the greyed label is (a headset's player still sees it lit).
+- **The shading and the lamps.** The first pictures' frames hardly changed as the lamp moved. Measured with a point light 16
+  units before the button: the normal map is right both ways (a light on the left brightens the right wall, one above the
+  bottom wall), and so are the parallax and the shadows. The left wall's darkness is the renderer's: the map's baked light
+  has a direction, and the bumps are shaded from it (`vr_normalmap_baked`): that wall reads 19 of 255 with it, 78 without.
+  Two other causes: the head lamp of those pictures shone past the button, and the picture had some light from above
+  painted in. The painted light is gone from the PNGs (the wad's small pictures keep it, as Quake's own textures have it).
+- **The sides** show the frame's flat outer 3 texels of 64 (`BUTTON_BAND`): wider, the parallax reached the frame's inner
+  bevel there and the sides looked torn.
+- **No lamps:** `hubstone` and `hubstoneoff` are `lightshoot 0` (geomod_textures.txt), as `basebtn` is.
+- **Other maps** keep id's button. No engine or game code changed.
+- **Cost:** no light and no face more; eight 256 x 256 textures, in the hub alone.
+- **Tests**, on the hub compiled with them (the fast preset): flatpress_strafe_test 11/0,
+  hub_start_test 7/0, hub_picture_test 17/0, `vr_shootlights_test s5_detect +0hubstone=0 +ahubstone=0 hubstoneoff=0` 9/0;
+  bsp_holes: none. Not tried: a headset, the Quest, GPU time, the final light preset.
+
+## hubmode: the hub's Arena Mode is a choice, a ray of light on the chosen pillar, VR Calibration off without a headset (branch agent/hubmode, 2026-12-19)
+
+He picked the ray of light over a flame (2026-12-19). The map is not in this branch: `vrstart_gen.py` changed, `vrstart` must be
+compiled (with the round's other hub work) for any of it to show.
+
+- **Arena Mode** is chosen like a campaign: its button sets `vr_activestartpaknameidx` to 100 (`VR_HUB_ARENA`,
+  vr_api_content.h) and opens no menu. The teleporter then starts the arena (`VR_CanChangeCampaignMap` for a co-op game
+  or `vr_runsetup_ask 0`, else `runSetupHubStart`). The arena, entered any way but a deathmatch, sets the choice too
+  (`VR_CheckSpawnCampaignMap`), so the hub shows it next time.
+- **The Next Run panel** has the arena's rows while it is chosen (`runSetupArenaRows`, the same as Arena Mode's Run Setup
+  screen) and a campaign's again after that; `vr_runsetup rows` prints them.
+- **The teleporter's picture**: the arena's own once you have been there, the shimmer before, never another map's.
+- **A co-op guest** has the host's choice for the pillar and the panel, as he joins and as the host changes it:
+  `STAT_QVR_HUBCHOICE` (`hubmark::chosen`).
+- **The chosen pillar** (vr_hubmark.cpp): a ray of light (a loot beam's pillar, warm, 230 units tall, and its light), no
+  SELECTED label any more. The map marks each lectern's top with an `info_null`: `_vr_choice`, and `_vr_mark` `ray`. 0.4 s
+  to grow, 0.25 s to die down; a map just loaded has it lit. `vr_hub_mark` prints which are lit.
+- **VR CALIBRATION**: a button's label that starts `{vronly}` is a headset's button. Without a headset (flat-screen play,
+  or the session over with the game "playing flat") it is greyed, a flat-screen hand does not reach for it, and the server
+  refuses the player's press (`flatpress::refuses`: his last move's hands not tracked, or flat play). It follows at once as
+  the session ends or comes back, no map loaded. `-flatscreenmode` itself is for a whole run. The label is asked for as
+  `worldtext::WorldText::greyed` (the text came with `{off}` first): the engraved labels should read that.
+- **A button that can't be used has its embers out** (hubbutton's `hubstoneoff`): the buttons under a greyed label, by
+  place (`VR_OffButtonTexture`, vr_hubmark.cpp; asked once per brush model in r_world.c's `R_AddBModelPassCalls`, and
+  only while some label is greyed). So it is each client's own for VR CALIBRATION, at once as the mode changes. A
+  campaign not installed ("(unavailable)") now has its label greyed by the server, so its button is dark for all.
+  `vr_hub_mark` lists them.
+- The tutorial's button reads PLAY TUTORIAL.
+- **Tests:** `python Misc/quakevr/hub_mode_test.py <agent>` (a headset game and a flat one at once), `mp_test.py hubmode`
+  (the guest), both needing the new map; `hub_picture_test.py` has Arena Mode's picture.
+- **Cost:** 84 vertices at most and one light; no faces, baked lights or textures. GPU time not measured.
+
 ## masktool: Paint Lamps zoomed, previewed, undone; the window stays put (branch agent/masktool, 2026-12-19)
 
 His words: "zoom in/out when editing the destroyable light mask", "a preview of where the mouse is going to paint/erase",
@@ -15525,6 +15624,113 @@ Lamps"; `vr_texstudio paint <texture>` opens it.
   previewed), each held and pulled away, the file back byte for byte after each undo, the wheel, the middle button,
   another change on top, the title bar.
 - **Pictures**: `vr_texstudio over <x> <y> [pixels a texel] [paint|erase|fill] [brush]` keeps the mouse on a texel.
+
+## hubmood: the hub's light, ground and lake (branch agent/hubmood, 2026-12-19)
+
+His aim: the same Quake look, more mood and coherence. He chose "moon" of the first version's two moods
+(the other, "ember", is gone), with the changes under "Second pass". Code: `vrstart_gen.py` (`MOON_LIGHT`, `build_paving`,
+`build_lights`, `WORLD_KEYS`), `make_hubground_textures.py` (new), `make_vs2_sky.py --hub`, `readMoon` (vr_water.cpp).
+
+- **Light.** The braziers flooded the terrace orange for two reasons: they reached 330 units (it is 560 wide), and the
+  game raises the baked light to the power 2.5, each colour by itself, so their orange came out red. Now: shorter
+  reach, paler colours in the map (`FIRE`), the moon doing half the work.
+- **The moon** stands over the lake, left of the arch as the terrace sees it: `MOON_LIGHT` in the generator and
+  `HUB_MOON_MANGLE` in the sky's script must agree. The hub has its own sky box, `vs2hub`; `vs2night` is still the
+  trailer maps'.
+- **The pedestals** now have the moon behind them and no flood of orange: four small lanterns on the ground before them
+  keep their fronts readable. A low violet light before the arch's steps.
+- **Ground.** Three pavings drawn as one stone: worn flags, a border of setts round the rim, and a way of dressed slabs
+  from the stairs to the arch with a branch to the bridge. Darker earth with sunk stones on the paths.
+- **Wet.** No new rendering: the world's shader already had a sheen of the baked light from its real direction (the
+  .lux), scaled by a shine map a texture can bring (`vr_extmaps`). The ground's maps say where water stands, so the
+  joints and hollows glint towards the fire or the moon that lights them. What it can't do: mirror the flames or the
+  arch; a glint is a highlight, not a reflection. `vr_specular 0` or `vr_extmaps 0` leave plain dark stone.
+- **The lake.** A dark texture of ours. Its glints came from a fixed light nearly overhead; the worldspawn's `_qvr_moon`
+  `"<yaw> <height>"` turns them to the moon (the direction goes in the foam colours' three spare numbers). Maps
+  without the key are as before. How high and fast the waves are is the player's setting, for every map: unchanged.
+- **Cost:** 12 more lights (84 to 96, baked: nothing in play), 125 more world faces of 68,689, 110 k more texels in the
+  map, and the ground's normal and shine maps (under 1.5 MB of video memory with mipmaps). In the shaders: one more
+  texture read on the terrace's and paths' pixels, none elsewhere. Both eyes' GPU time
+  on the terrace (PC, mock headset's eyes at 2048 x 2048, ThinLTO, old hub and new in turn three times, medians; the new
+  map had hubtext's boards too): 2.09 to 2.39 ms from his spot (new runs 2.13 to 2.47, so noisy), 2.01 to 2.04 from
+  across, 1.90 to 1.96 looking at the ground. Not measured on the Quest.
+- **Second pass** (his notes on the first version's pictures).
+  - *The floor* was pale because of its sheen, not its stone: every texel had some, and near a fire it added up to
+    white. Now only texels where water stands have any, the stone is about half as bright, and the flags are 14 units
+    across instead of 21 (the way three slabs wide instead of one and a half).
+  - *The cliffs* across the lake were black because the moon stands behind them, and the fog took what was left. A
+    second, fainter moonlight comes low from the opposite side (`_sun2`), and the fog's density went from 0.038 to 0.015.
+  - *The names* (agent/hubtext: dark letters cut into wood) need light from in front: a lamp beside a board only grazes
+    it, and its relief then hides the letters. Faint lights stand before the pedestals, the arrival's board, the
+    Continue lectern and the stand. The four ground lanterns stay: they are where that light seems to come from.
+  - *The violet* is stronger and bluer; *the moon's path*: the glints' broad lobe up, the tight one (the specks) down,
+    with a moon only.
+- The terrace's lanterns and paving are the generator's; the compiled map is **not** committed (the coordinator builds
+  it from every hub worker's parts). Before that build: `python Misc/quakevr/make_hubground_textures.py`.
+
+## hubtext: the hub's words carved into its boards and plates (branch agent/hubtext, 2026-12-19)
+
+His words: "a "carved wood" style for the letters without background/borders that could be applied directly on top of the
+wood geometry, even better if we had a generated matching relief/bump map". Then, of the first version: "I like the burnt
+wood, but in both the pillars and billboards I'd prefer a different font, this one looks too high-poly/detailed. Can you
+try with the original quake text font [...] a few variants with a subtle dark-wood colored stroke/outline". Of four he picked
+D: "I think D looks the best, especially when the wood texture underneath is a lighter color." Code:
+`Quake/vr/vr_carvedtext.cpp`, `vr_carvedtext_glsl.h`; the map: vrstart_gen.py; the boards: make_assets.py.
+
+- **How.** A world text with a look (`worldtext::Look::Wood`) is no screen: each letter is a square on the surface, and the shader multiplies
+  what is drawn there. The wood's own texture, light, shadows and fog show through. A groove's depth
+  comes from the letters' distance field, the eye's ray is walked down it (8 steps), and its walls are lit from where the
+  map's 5 strongest lights in sight are, and the moving ones (shots, explosions, the flashlight in its cone). Nothing
+  is drawn ahead: a changed text is carved the same frame. Small on the screen, the relief fades to its colour alone.
+- **The letters** are Quake's console font as the player's own game has it (conchars, `char_texture_data`; a mod's when it
+  brings one; the engine doesn't start without it). `makeFont` makes a 1152 x 432 distance picture from it when first drawn
+  (2 MB and its mipmaps in video memory, nothing on disk, nothing of id's in the repo), again when the font is loaded
+  again. Distances go along the nearer axis, so the pixels' steps keep their square corners. The font's own drop shadow is
+  left out. Letters are set by their own widths, a pixel and a half apart (the font's 8-pixel cells leave holes beside an
+  I and would make every line a fifth smaller).
+- **The look:** the letters charred nearly black, a thin dark-wood band round them. The band is a stain (the wood times a
+  colour), not ink. Two letters' bands meet without doubling: each letter's square looks at its neighbours' distances too.
+- **The boards** under the words are a texture of ours, `wood_sign` (make_assets.py `tex_board`, 64 x 64 in quakevr_dev.wad):
+  weathered boards, paler and greyer than id's wood1_1 and with a calmer grain, on every sign and name plate
+  (`sign_wood()`: planks 24 units wide, no joint through a plate's words). Frames and posts stay id's dark wood. A first,
+  lighter one went nearly white beside the fire.
+- **Darker beside the fire** (his words: "Darken those two"): QUAKE's and SCOURGE OF ARMAGON's plates are `wood_signdark`
+  (0.41 of wood_sign's colour; `FIRE_PLATES` in vrstart_gen.py, `button(board=)`). The letters are the wood times a colour, so
+  a brightly lit board turns them brown. Judged in hubmood's moonlight (1760711442): letters' brightness of 255, near: QUAKE
+  47 -> 14, SCOURGE 31 -> 9, ARCANE DIMENSIONS (away from the fire) 10. From the row: ARENA MODE 68 and QUOTH 30, beside the
+  other brazier, not changed. Without the live firelight (`vr_torch_lights 0`) QUAKE's dark plate is hard to read.
+- **Not a bug of the hub: a picture without the firelight** (one VR picture in this work, QUAKE's fire as if out). It was an
+  old frame. In scripted runs (`vr_mock_fast`) the window is presented ten times a second of real time (`VR_SkipSwap`), and
+  `screenshot` reads the back buffer: on the frame after a present that is the buffer of the present before. Measured: 5 of
+  144 pictures here, 7 of 144 on next (2e379f6aaf); with a picture every frame, one in about 11 showed a frame 10 to 17
+  earlier. Fixed by shotframe (below).
+- **A map asks for it** with `worldtext_look` and `worldtext_box` ("across down 0": the letters shrink until they fit; the
+  largest capital is 8 units times `worldtext_scale`) on a func_worldtext_banner (its origin on the surface) or a
+  func_button (`worldtext_at`: the label's middle on its plate). In vrstart_gen.py: `sign()`, `button(plate=...)`.
+- **Greyed out:** game code calls `VR_Button_LabelGrey (button, true)` (or `worldtext_hsetlook`'s third argument) at any time:
+  worn shallow, near the surface's own colour. So is one whose text starts `{off}` or, on a flat screen, `{vronly}`
+  (hubmode's `WorldText::greyed`): a campaign that isn't installed, VR CALIBRATION without a headset. Their buttons' embers
+  are out too.
+- **The hub:** the arrival's board, the stand (its board made taller for words that floated over it), a new board over the
+  gate on iron bars with two lanterns, a hung board in the hut's way in, burnt wood plates over the campaigns' buttons, the
+  stand's and Continue's, and a board on Continue's lectern: the text `{continue}` is the save Continue would load, as it is now
+  (map, campaign, age), in place of the green screen. Gold letters in the wood and iron plates were tried and went.
+- **Network version 76** (QVR_SVC_WORLDTEXT_LOOK).
+- **Read from:** the board's capitals are 5 to 8 units tall (they were 2 to 3), so it reads from about twice as far. The
+  pillars' names are larger than before too, but have no lit screen: they are lost first in the dark.
+- **Fit:** the console font is wide, so the long lines were broken anew (the board: seven lines of about 25 letters, its
+  "In the water: stroke with your arms." left out; DIMENSION / OF THE / MACHINE on three). The pillars' letters are 2.1 to 4
+  units tall, DISSOLUTION OF ETERNITY 2.1.
+- **Cost:** a quad a letter, drawn per eye as the decals; no render target (a screen had one each). Not timed yet (his game was
+  running). The map has one new light and two lanterns, at the gate's sign.
+- **build_boundary_test's "Missing compilation units"** comes from an old compile_commands.json: `compile_db.py` writes it
+  again (the message says so now).
+- **Continue's board follows the save:** a newer save put into the folder while standing there is carved as soon as the game
+  looks for saves again (the main menu opening, `vr_continue_info`, the hub's load); its age goes on by itself.
+- **Joined here** (2026-12-19): agent/hubbutton, hubmode and hubhut, so that one branch builds the round's map. hubmood is not in.
+- **Tests** (the joined map, fast preset): hub_start_test 7/0, hub_picture_test 25/0, hub_mode_test 37/0, mp_hubmode 13/0,
+  vr_worldui_map_test nobuttons on vrstart VR 38/0, flat 44/0, flatpress_test 34/0, flatpress_range_test 21/0,
+  flatpress_strafe_test 11/0, vr_multiview_check on e1m1 112/0.
 
 ## shotframe: a test's screenshot is the frame just drawn (branch agent/shotframe, 2026-12-19)
 

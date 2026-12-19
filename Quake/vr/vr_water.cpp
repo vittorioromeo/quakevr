@@ -25,16 +25,19 @@
 #include "vr_lowceil.hpp"
 #include "vr_geomod_water.hpp"
 #include "vr_testkit.hpp"
+#include <stdio.h>
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "q_limits.h"
 #include "sys.h"
 #include "strl_fn.h"
 #include "bspfile.h"
 #include "mathlib.h"
 #include "cmd.h"
+#include "common.h"
 #include "console.h"
 #include "vid.h"
 #include "render.h"
@@ -279,6 +282,7 @@ struct VolumeGeneration
     int       dims[3]{0, 0, 0};
     bool      hasFloods{false};
     glm::vec3 floodLo{0.f}, floodHi{0.f};
+    glm::vec3 moon{0.f}; // the way to the map's moon (readMoon; z 0: none)
 };
 VolumeGeneration volumeGeneration{};
 
@@ -496,6 +500,25 @@ void buildVolume(qmodel_t* m)
     return true;
 }
 
+// Where the map's moon is (the worldspawn's "_qvr_moon" "<yaw> <height>", degrees; the hub's): the water's glints run
+// towards it (LiquidShade) instead of from straight above. z 0: none.
+void readMoon(const qmodel_t* m)
+{
+    volumeGeneration.moon = glm::vec3{0.f};
+    const char* data      = m->entities ? COM_Parse(m->entities) : nullptr; // (the worldspawn's opening brace)
+    while (data && (data = COM_Parse(data)) && com_token[0] != '}')
+    {
+        const bool wanted = !ZA_STRCMP(com_token, "_qvr_moon");
+        float      yaw = 0.f, height = 0.f;
+        data = COM_Parse(data);
+        if (data && wanted && sscanf(com_token, "%f %f", &yaw, &height) == 2 && height > 0.f)
+        {
+            const float h = glm::radians(za::min(height, 90.f)), y = glm::radians(yaw);
+            volumeGeneration.moon = {za::cos(h) * za::cos(y), za::cos(h) * za::sin(y), za::sin(h)};
+        }
+    }
+}
+
 void ensureVolume()
 {
     qmodel_t* m = cl.worldmodel;
@@ -508,6 +531,7 @@ void ensureVolume()
     const bool    sameMap   = m == volumeModel && ZA_STRCMP(m->name, volumeName) == 0 && volumeGeneration.map == curMap;
     if (!sameMap)
     {
+        readMoon(m);
         buildVolume(m);
         volumeGeneration.map            = curMap;
         volumeGeneration.floods         = curFloods;
@@ -4210,6 +4234,10 @@ extern "C" void VR_WaterView(int contents, int* waterwarp)
             r_framedata.foamcolor[i][a]  = look[1][a];
             r_framedata.foambreath[i][a] = look[2][a];
         }
+    }
+    for (int i = 0; i < 3; i++) // the glints' light (LiquidShade), in the foam colours' spare numbers
+    {
+        r_framedata.foamcolor[i][3] = water::volumeGeneration.moon[i];
     }
     envmap::waterFrameData(r_framedata.watercube, r_framedata.watercube2, liquid); // the room reflected (vr_envmap.cpp)
     VR_PortalFrameData(r_framedata.portalplane, r_framedata.portalmin, r_framedata.portalmax); // teleporters (vr_portals.cpp)

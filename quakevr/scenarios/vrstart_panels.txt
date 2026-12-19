@@ -8,4 +8,4 @@ map vrstart
 start -108 -96 152 90
 god
 notarget
-hint Point at a panel (the laser in a headset, the view's middle on a flat screen) and pull the trigger (or attack) on a row: the setting changes and is kept. North: Moving and Turning, Graphics Quality (the presets). Behind you (south): Body and Immersion, Advanced Graphics. Each panel shows only this mode's rows (a flat screen: mouse, field of view, visor HUD and crosshair, a Reloading checkbox, DLSS and HDR; no body type, tips, movement speed or swimming). No Weapon Mode row anywhere.
+hint Point at a panel (the laser in a headset, the view's middle on a flat screen) and pull the trigger (or attack) on a row: the setting changes and is kept. North: Moving and Turning, Graphics Quality (the presets). Behind you (south): Body and Immersion, Advanced Graphics. Each panel shows only this mode's rows (a flat screen: mouse, field of view, visor HUD and crosshair, a Reloading checkbox, DLSS and HDR; no body type, tips, movement speed or swimming). No Weapon Mode row anywhere. The four panels are one size with letters of one size, each set in a machine between the posts; no boards over them.

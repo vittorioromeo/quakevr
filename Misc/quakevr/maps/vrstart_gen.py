@@ -49,17 +49,21 @@ OUT = os.path.join(ROOT, "quakevr", "maps", MAPNAME + ".map")
 # ---------------------------------------------------------------------------------------------------------------------
 # Textures: id's own (quakevr/wads/id_textures.wad, extracted from the player's paks by
 # Misc/trenchbroom/make_id_wad.py, never committed: the author's decision is that the compiled hub may embed them),
-# and Quake VR's (quakevr_dev.wad, Misc/trenchbroom/make_assets.py) for what id has none of.
+# and Quake VR's (quakevr_dev.wad, Misc/trenchbroom/make_assets.py) for what id has none of. The ground and the lake
+# (hubmood): ours, qvr_hubground.wad, Misc/quakevr/make_hubground_textures.py (three pavings of one stone, with maps
+# of how wet each texel is).
 TEXN = {
-    "grass": "grass1_1", "grass2": "ground1_2", "path": "ground1_8", "sand": "rock3_2", "seabed": "ground1_5",
+    "grass": "grass1_1", "grass2": "ground1_2", "path": "qvr_hubdirt", "sand": "rock3_2", "seabed": "ground1_5",
     "cliff": "rock5_2", "cliff2": "rock3_8", "cliffwet": "rock5_1", "moss": "rock4_2", "plank": "woodflr1_2",
-    "beam": "wood1_3", "log": "cliff2_1", "logend": "wood1_7", "board": "wood1_1", "rope": "rock3_8",
-    "iron": "metal1_1", "flag": "azfloor1_1", "block": "wswamp2_1", "trim": "wall14_5", "water": "*04awater1",
-    "portal": "*teleport", "sky": "sky1", "crystal": "tlight03", "button": "+0basebtn", "target": "qvr_target",
+    "beam": "wood1_3", "log": "cliff2_1", "logend": "wood1_7", "board": "wood1_1", "sign": "wood_sign", "rope": "rock3_8",
+    "iron": "metal1_1", "flag": "qvr_hubstone1", "way": "qvr_hubstone2", "border": "qvr_hubstone3", "block": "wswamp2_1", "trim": "wall14_5", "water": "*qvr_hubwater",
+    "portal": "*teleport", "sky": "sky1", "crystal": "tlight03", "button": "+0hubstone", "target": "qvr_target",
+    "button_off": "hubstoneoff",
     "bark": "cliff2_1", "needles": "wgrass1_1", "lamp": "qvr_lantern", "roof": "wizwood1_2", "rune": "sliplite",
     "clip": "clip", "trigger": "trigger", "skip": "skip",
+    "signdark": "wood_signdark",
 }
-WADS = "quakevr/wads/id_textures.wad;quakevr/wads/quakevr_dev.wad"
+WADS = "quakevr/wads/id_textures.wad;quakevr/wads/quakevr_dev.wad;quakevr/wads/qvr_hubground.wad"
 
 
 def T(key, **kw):
@@ -109,6 +113,7 @@ DEEP = [(1160, -1110, 260)]
 PIER = dict(x=-1200, y0=-850, y1=-1370, z=24, w=104)
 ARRIVAL = (-1170, -760)
 STAIR1 = dict(cx=-1200, cy=-500, dx=0, dy=-1, zb=16, zt=112, run=12, w=96)   # (its top edge, the way down)
+GATE_SIGN = dict(y=46 - 24, z=112 + 16 + 182, half=84, tall=34)             # the board over the gate (its front's y, foot)
 TERRACE = dict(x=-1150, y=-150, r=232, rx=280, z=112)  # (an ellipse: r north-south, rx east-west; hubladder)
 GATE = dict(x=-1150, y=46)                                                  # the teleporter (faces south)
 # the Next Run panel (runpanel, his words 2026-12-03: the run setup immersive in VR): a tall menu panel on a stone slab
@@ -689,6 +694,15 @@ def wood(key, axis, rnd=RND):
              end=T("logend", scale=0.75))
 
 
+def sign_wood(axis, z, key="sign"):
+    """A pale board for cut words on an upright face (the dark frames and posts stay id's), its grain along `axis`, the
+    middle of a plank at the height `z` (a plank is 24 units: no joint runs through a name plate's words)."""
+    t = wood(key, axis)  # (its random place along the grain)
+    _, u, _, _, _, su, _ = t.spec((-axis[1], axis[0], 0.0), (0.0, 0.0, z))
+    t.uoff = (16 - u[2] * z / su) % 64
+    return t
+
+
 def chamfer_box(x0, y0, z0, x1, y1, z1, c, tex):
     pts = []
     for x, sx in ((x0, 1), (x1, -1)):
@@ -861,18 +875,25 @@ def build_arrival(mw):
     bx, by = WELCOME
     for sx in (-70, 70):
         post(out, bx + sx, by, g - 10, g + 118, 5, square=False)
-    out.append(box(bx - 76, by - 3, g + 54, bx + 76, by + 3, g + 112, wood("board", (1, 0, 0))))
+    out.append(box(bx - 76, by - 3, g + 50, bx + 76, by + 3, g + 112, sign_wood((1, 0, 0), g + 81)))
     out.append(box(bx - 80, by - 5, g + 112, bx + 80, by + 5, g + 118, wood("beam", (1, 0, 0))))
     # the quick-start stand: a panel on two posts, facing south
     qx, qy = QUICK
-    out.append(box(qx - 40, qy - 4, g + 6, qx + 40, qy + 4, g + 70, wood("board", (1, 0, 0))))
+    out.append(box(qx - 40, qy - 4, g + 6, qx + 40, qy + 4, g + 104, sign_wood((1, 0, 0), g + 55)))
+    out.append(box(qx - 50, qy - 6, g + 104, qx + 50, qy + 6, g + 110, wood("beam", (1, 0, 0))))  # (its words: hubtext)
     for sx in (-44, 44):
-        post(out, qx + sx, qy, g - 10, g + 76, 4)
+        post(out, qx + sx, qy, g - 10, g + 104, 4)
     # the Continue lectern, left of the stand (its button: build_entities' last entity), as the campaigns' lecterns
     cx, cy = CONTINUE_STAND
     hw = LECTERN_HALF
     out.append(chamfer_box(cx - hw, cy, g - 6, cx + hw, cy + 22, g + 62, 2, T("block", scale=0.5)))
     out.append(chamfer_box(cx - hw - 3, cy - 3, g + 62, cx + hw + 3, cy + 25, g + 68, 2, T("trim", scale=0.5)))
+    # a board on it, on two iron straps: the save's map, campaign and age are cut into it (build_entities)
+    bw, z0, z1 = SAVE_BOARD["half"], g + 68 + SAVE_BOARD["foot"], g + 68 + SAVE_BOARD["foot"] + SAVE_BOARD["tall"]
+    out.append(box(cx - bw, cy + 6, z0, cx + bw, cy + 10, z1, sign_wood((1, 0, 0), (z0 + z1) / 2)))
+    out.append(box(cx - bw - 2, cy + 4, z1, cx + bw + 2, cy + 12, z1 + 3, wood("beam", (1, 0, 0))))
+    for k in (-1, 1):
+        out.append(box(cx + k * 13 - 1.5, cy + 10, g + 68, cx + k * 13 + 1.5, cy + 12, z1, T("iron", scale=0.5)))
     # a campfire's ring of stones
     fx, fy = CAMPFIRE
     for i in range(9):
@@ -892,6 +913,7 @@ def build_arrival(mw):
 WELCOME = (-1350, -690)                  # the welcome board (faces south, left of the way up)
 QUICK = (-1040, -730)                    # the quick-start stand (tutorial, calibration)
 CONTINUE_STAND = (-1125, -734)           # the Continue lectern (its south face, in line with the stand's front)
+SAVE_BOARD = dict(half=29, tall=22, foot=3)  # the board on it, with the save it continues
 CAMPFIRE = (-1400, -830)
 
 
@@ -912,8 +934,67 @@ def build_stairs(mw):
 # Arcane Dimensions, Dwell, Quoth, Arena Mode: CAMPAIGNS; flatpolish 2026-11-23). The terrace is an ellipse (TERRACE rx) so the
 # row ends within its curb; no lectern stands in front of another, and every button faces the stairs' way up.
 LECTERNS_X = (-220, -176, -132, -88, -44, 44, 88, 132, 176, 220)
+FIRE_PLATES = (-220, -176)               # QUAKE's and SCOURGE OF ARMAGON's, beside a brazier: a darker name plate
 LECTERN_HALF = 15                        # the lectern's half width (its cap's: 3 more)
 LECTERN_Y = -100                         # their south faces (the buttons on them)
+
+
+PAVING_SCALE = 0.5                       # (two texels a unit)
+BORDER = 32                              # the border's width north-south: two courses of setts, half under the curb
+WAY_HALF = 32                            # half the dressed way's width: qvr_hubstone2 is one way wide
+
+
+def laid(key, along, origin):
+    """A paving laid by a mason: the texture's V along the unit vector `along` (its rows across it), its corner at
+    `origin`."""
+    u, v = (-along[1], along[0], 0.0), (along[0], along[1], 0.0)
+    sc = PAVING_SCALE
+
+    def spec(n, centre):
+        return (TEXN[key], u, v, -(origin[0] * u[0] + origin[1] * u[1]) / sc, -(origin[0] * v[0] + origin[1] * v[1]) / sc,
+                sc, sc)
+    return spec
+
+
+def cut(poly, axis, at, above):
+    """The convex polygon `poly` ((x, y), ...) cut at x or y (axis 0 or 1) = `at`: the part above or below it."""
+    out = []
+    for i, p in enumerate(poly):
+        q = poly[(i + 1) % len(poly)]
+        a, b = (p[axis] - at, q[axis] - at) if above else (at - p[axis], at - q[axis])
+        if a >= 0:
+            out.append(p)
+        if (a > 0 > b) or (a < 0 < b):
+            k = a / (a - b)
+            out.append((p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k))
+    return out
+
+
+def build_paving(out, cx, cy, r, z, sx):
+    """The terrace's floor (hubmood): worn flags, a border of setts round the rim, and a way of dressed slabs from the
+    stairs to the arch, with a branch to the bridge: where to go, read off the ground."""
+    def ring(rr):
+        return [(cx + (x - cx) * sx, y) for (x, y) in ngon(cx, cy, rr, 24, math.pi / 24)]
+
+    def slab(poly, top):
+        out.append(hull([(x, y, zz) for (x, y) in poly for zz in (z, z - 14)], T("block", mode="face", scale=0.5),
+                        lambda n, c: top if n[2] > 0.5 else None))
+
+    rim, inner = ring(r), ring(r - BORDER)
+    for i in range(24):
+        a, b, c, d = inner[i], inner[(i + 1) % 24], rim[(i + 1) % 24], rim[i]
+        t = norm((b[0] - a[0], b[1] - a[1], 0.0))
+        slab([a, b, c, d], laid("border", (t[1], -t[0]), a))
+    flag = T("flag", scale=PAVING_SCALE)
+    west, rest = cut(inner, 0, cx - WAY_HALF, False), cut(inner, 0, cx - WAY_HALF, True)
+    way, east = cut(rest, 0, cx + WAY_HALF, False), cut(rest, 0, cx + WAY_HALF, True)
+    by = BRIDGE["y"]
+    north, south = cut(east, 1, by + WAY_HALF, True), cut(east, 1, by + WAY_HALF, False)
+    branch, south = cut(south, 1, by - WAY_HALF, True), cut(south, 1, by - WAY_HALF, False)
+    for poly in (west, north, south):
+        slab(poly, flag.spec)
+    slab(way, laid("way", (0.0, 1.0), (cx + WAY_HALF, cy - r)))
+    slab(branch, laid("way", (1.0, 0.0), (cx + WAY_HALF, by - WAY_HALF)))
 
 
 def build_terrace(mw):
@@ -921,11 +1002,7 @@ def build_terrace(mw):
     t = TERRACE
     cx, cy, r, z = t["x"], t["y"], t["r"], t["z"]
     sx = t["rx"] / r                     # (east-west stretch: the terrace is an ellipse)
-    pts = []
-    for (x, y) in ngon(cx, cy, r, 24, math.pi / 24):
-        x = cx + (x - cx) * sx
-        pts += [(x, y, z), (x, y, z - 14)]
-    out.append(hull(pts, T("flag", scale=0.5), lambda n, c: None if n[2] > 0.5 else T("block", mode="face", scale=0.5)))
+    build_paving(out, cx, cy, r, z, sx)
     # the curb round the rim, open to the south (the stairs), east (the bridge) and north (the gate)
     gaps = [(270, 22), (0, 18), (90, 30)]
     for i in range(24):
@@ -960,6 +1037,20 @@ def build_terrace(mw):
                 for yy in (gy - 15, gy + 15):
                     q.append((gx + rr * math.cos(a), yy, spring + rr * math.sin(a)))
         out.append(hull(q, T("block", mode="face", scale=0.5)))
+    # its sign (hubtext): a board hung before the arch's crown on two iron straps; its words are cut into it
+    sx0, sx1, sy, sz = gx - GATE_SIGN["half"], gx + GATE_SIGN["half"], GATE_SIGN["y"], GATE_SIGN["z"]
+    out.append(box(sx0, sy, sz, sx1, sy + 4, sz + GATE_SIGN["tall"], sign_wood((1, 0, 0), sz + GATE_SIGN["tall"] / 2)))
+    for k in (-1, 1):
+        kx = gx + k * 62
+        out.append(box(kx - 3, sy - 1, sz - 2, kx + 3, sy + 5, sz + GATE_SIGN["tall"] + 2, T("iron", scale=0.5)))
+        out.append(box(kx - 2, gy - 12, spring + 28, kx + 2, gy - 8, sz + GATE_SIGN["tall"] - 4, T("iron", scale=0.5)))
+        for az in (sz + 5, sz + GATE_SIGN["tall"] - 9):  # (its bars stand on the arch's shoulders)
+            out.append(box(kx - 2, sy + 5, az, kx + 2, gy - 12, az + 4, T("iron", scale=0.5)))
+        # ... and a lantern hung before each end, that lights the words from below
+        out.append(box(gx + k * 76 - 1, sy - 24, sz + 14, gx + k * 76 + 1, sy, sz + 16, T("iron", scale=0.5)))
+        lantern(mw, out, gx + k * 76, sy - 22, sz - 4, 90, hang=8, side=(-k, 0))
+    # (the lanterns' light on the words: from between them, theirs grazes the board)
+    ent(mw, "light", gx, sy - 56, sz - 12, light=230, _color="1 0.75 0.45", wait=0.9)
     # the portal's surface: the opening (a rectangle with a half circle on top), not solid
     q = []
     for yy in (gy - 1, gy + 1):
@@ -1082,6 +1173,91 @@ def build_pavilion(mw):
     for yy in (y0 + 2, y1 - 2):
         railing(out, [(x0 + 12, yy, z), (x1 - 12, yy, z)], top=36, mid=18, every=48)
     RND.setstate(state)
+
+
+# The machines behind the hut's menu panels (hubhut, his words 2026-12-19: "tech panels behind them in such a way that fits
+# the aesthetic and sort of combines the gothic and the tech somewhat convincingly"): one in each bay between the posts,
+# under the braces, before the railing (his pick of three: "I prefer C, engine: copper with bright blue glass tubes").
+# Drawn in the viewer's axes: u to his right of the panel's middle, d back from its face, h up from the deck. Their
+# wood's grain offsets come from a stream of their own, so the rest of the island stays as it was.
+TEXN.update({"hutdark": "metal1_2", "hutcopper": "cop1_4", "hutvent": "cop1_7", "hutskulls": "metal4_2", "hutglass": "tlight03"})
+
+
+class HutFrame:
+    """A bay's machine: brushes placed in the viewer's axes (side 1: the north panels, seen looking north; -1: the south)."""
+
+    def __init__(self, out, cx, y, z, side, seed):
+        self.out, self.cx, self.y, self.z, self.s, self.rnd = out, cx, y, z, side, random.Random(seed)
+
+    def at(self, u, d, h):
+        return (self.cx + self.s * u, self.y + self.s * d, self.z + h)
+
+    def wood(self, axis, key="beam"):
+        return wood(key, axis, self.rnd)
+
+    def box(self, u0, d0, h0, u1, d1, h1, tex, tex_for=None):
+        a, b = self.at(u0, d0, h0), self.at(u1, d1, h1)
+        self.out.append(box(a[0], a[1], a[2], b[0], b[1], b[2], tex, tex_for))
+
+    def block(self, u0, d0, h0, u1, d1, h1, c, tex):
+        a, b = self.at(u0, d0, h0), self.at(u1, d1, h1)
+        self.out.append(chamfer_box(min(a[0], b[0]), min(a[1], b[1]), a[2], max(a[0], b[0]), max(a[1], b[1]), b[2], c, tex))
+
+    def pipe(self, p, q, r, tex, sides=8):
+        self.out.append(cylinder(self.at(*p), self.at(*q), r, sides, tex))
+
+    def picture(self, key, size, u0, h0, u1, h1, d0, d1, rim):
+        """A box whose front shows copies of the texture `key` (its side in texels: `size`) fitted to it, upright for the
+        viewer: as many across as keep it square."""
+        w, hh = u1 - u0, h1 - h0
+        tw, th = size
+        n = max(1, round(w * th / (hh * tw)))
+        su, sv = w / (n * tw), hh / th
+        o, right = self.at(u0, d0, h1), (float(self.s), 0.0, 0.0)
+        spec = (TEXN[key], right, (0.0, 0.0, -1.0), (-o[0] * self.s / su) % tw, (o[2] / sv) % th, su, sv)
+        front = lambda n_, c: spec
+        self.box(u0, d0, h0, u1, d1, h1, T(rim), lambda n_, c: front if n_[1] * self.s < -0.9 else None)
+
+
+def hut_back(f, top):
+    """The machine's back, seen from outside: planks under two braces."""
+    f.box(-60, 18, 8, 60, 20, top, f.wood((0, 0, 1), "plank"))
+    for h in (22, top - 16):
+        f.box(-60, 20, h, 60, 21.5, h + 6, f.wood((1, 0, 0)))
+
+
+def hut_engine(f):
+    """Engine: green copper under an iron brow of skulls, glass tubes of blue light on its sides, pipes between them."""
+    h0, h1 = SETTINGS_PANEL_Z - SETTINGS_PANEL_HEIGHT / 2, SETTINGS_PANEL_Z + SETTINGS_PANEL_HEIGHT / 2
+    copper, dark = T("hutcopper", scale=0.5), T("hutdark", scale=0.5)
+    f.block(-73, -6, 0, 73, 20, 6, 1.5, f.wood((1, 0, 0)))
+    f.box(-58, 3, 6, 58, 18, h1 + 3, copper)
+    for s_ in (-1, 1):
+        u = s_ * 66
+        f.box(u - 8, 4, 6, u + 8, 18, h1 + 3, f.wood((0, 0, 1)))
+        for h in (6, 52, h1 - 5):                                           # the tubes' iron collars
+            f.block(u - 7, -5, h, u + 7, 8, h + 8, 1.5, dark)
+        f.picture("hutglass", (32, 64), u - 5, 14, u + 5, 52, -3, 4, "hutdark")
+        f.picture("hutglass", (32, 64), u - 5, 60, u + 5, h1 - 5, -3, 4, "hutdark")
+    f.picture("hutskulls", (64, 64), -66, h1 + 1, 66, h1 + 12, -3, 18, "hutdark")  # the brow
+    f.box(-57, 0, h0 - 4, 57, 3, h0 - 1, dark)
+    f.picture("hutvent", (64, 64), -24, 8, 24, h0 - 5, 1, 3, "hutdark")     # the vent, the pipes either side of it
+    for s_ in (-1, 1):
+        for h in (11, 18):
+            f.pipe((s_ * 26, 0.5, h), (s_ * 60, 0.5, h), 2.5, copper)
+    hut_back(f, h1 + 1)
+
+
+def build_hut_machines(mw):
+    pv = PAVILION
+    out = part(mw, "settings pavilion's machines")
+    for i, (_, cx, side) in enumerate(SETTINGS_PANELS):
+        sgn = 1 if side == "north" else -1
+        y = pv["y1"] - SETTINGS_PANEL_IN if side == "north" else pv["y0"] + SETTINGS_PANEL_IN
+        f = HutFrame(out, cx, y, pv["z"], sgn, 100 + i)
+        hut_engine(f)
+        x, yy, zz = f.at(0, -14, 16)  # (its glow on the deck before it)
+        ent(mw, "light", x, yy, zz, light=70, _color="0.4 0.65 1", wait=1.5)
 
 
 TARGET_BOARDS = [(800, -160), (1150, 80), (1380, -160), (1020, -40)]
@@ -1209,7 +1385,17 @@ def build_world(mw):
 # ---------------------------------------------------------------------------------------------------------------------
 # Lights: torches along the path (Quake VR's wall torches: the player can take one off its post), braziers, lanterns,
 # the campfire, the teleporter's glow, and crystals glowing on the lake's floor.
-TORCH = {"light": "230", "_color": "1 0.6 0.28", "wait": "1.1"}
+#
+# hubmood: tight warm pools, the moon's cool light and the dark between them. The game raises the baked light to the
+# power of 2.5 about Quake's full light (vr_light_contrast), each colour by itself, so colours are paler here than they
+# look there (0.55 becomes 0.22) and a fire's pool ends well inside light / wait units.
+FIRE = "1 0.60 0.32"
+TORCH = {"light": 190, "_color": FIRE, "wait": 1.3}
+BRAZIER = {"light": 200, "_color": FIRE, "wait": 1.2}
+LAMP = "1 0.80 0.55"                     # (the lanterns': paler, behind glass)
+VIOLET = "0.58 0.44 1"                   # the arch's
+MOON_LIGHT = (328, -27)                  # the way the moonlight goes (yaw, pitch): the moon over the lake, left of the
+#                                          arch as the terrace sees it (make_vs2_sky.py --hub draws it there)
 
 
 def ent(mw, cls, x, y, z, **keys):
@@ -1246,11 +1432,11 @@ def brazier(mw, out, x, y, g, h=40, base="block", sink=8):
     for (px, py) in ngon(x, y, 9, 8, math.pi / 8):
         q.append((px, py, g + h))
     out.append(hull(q, T("iron", scale=0.5)))
-    ent(mw, "light_flame_large_yellow", x, y, g + h + 18, light=300, _color="1 0.55 0.25", wait=0.9)
+    ent(mw, "light_flame_large_yellow", x, y, g + h + 18, **BRAZIER)
     split(out)
 
 
-def lantern(mw, out, x, y, z, light=200, hang=0, side=None):
+def lantern(mw, out, x, y, z, light=200, hang=0, side=None, wait=0.8):
     """A hanging lantern: an iron frame round a glowing glass (qvr_lantern: fullbright, it shines at night), and its
     light under it, or beside it towards `side` ((dx, dy): one standing on a post; over it, the lantern's own shadow hid
     the floor round the post). (Not in the glass: light counts every face as a shadow caster, func_detail_illusionary's
@@ -1261,7 +1447,7 @@ def lantern(mw, out, x, y, z, light=200, hang=0, side=None):
     if hang:
         NONSOLID.append(box(x - 0.75, y - 0.75, z + 10, x + 0.75, y + 0.75, z + 10 + hang, T("iron", scale=0.5)))
     lx, ly, lz = (x + side[0] * 10, y + side[1] * 10, z) if side else (x, y, z - 16)
-    ent(mw, "light", lx, ly, lz, light=light, _color="1 0.75 0.45", wait=0.8)
+    ent(mw, "light", lx, ly, lz, light=light, _color=LAMP, wait=wait)
     split(out)
 
 
@@ -1297,13 +1483,17 @@ def build_lights(mw):
     lantern(mw, out, p["x"] + 42, -1120, p["z"] + 44, 240, hang=4)
     # the arrival: the campfire, torches by the boards
     fx, fy = CAMPFIRE
-    ent(mw, "light_flame_large_yellow", fx, fy, 14 + 14, light=320, _color="1 0.5 0.2", wait=0.8)
+    ent(mw, "light_flame_large_yellow", fx, fy, 14 + 14, light=330, _color=FIRE, wait=1.5)
     wx, wy = WELCOME
     torch_post(mw, out, wx - 96, wy - 10, height(wx - 96, wy - 10), 300)
     torch_post(mw, out, -1270, -880, height(-1270, -880), 30)
     torch_post(mw, out, -1130, -880, height(-1130, -880), 150)
     qx, qy = QUICK
     torch_post(mw, out, qx + 64, qy - 8, height(qx + 64, qy - 8), 225)
+    # (the torches' light on the words, from before them: the torches beside the boards graze them)
+    ent(mw, "light", wx, wy - 84, 14 + 80, light=125, _color=LAMP, wait=1.2)
+    for lx in (CONTINUE_STAND[0], qx):
+        ent(mw, "light", lx, qy - 76, 14 + 76, light=190, _color=LAMP, wait=1.1)
     # the staircase: torches on the newel posts at its foot and at its top
     n1, bot1, _ = stair_info(s1)
     for sx in (-1, 1):
@@ -1317,8 +1507,16 @@ def build_lights(mw):
     gx, gy = GATE["x"], GATE["y"]
     # (the right pillar's only: the left one's went for the Next Run panel's slab, runpanel2, his words 2026-12-03)
     wall_torch(mw, out, gx + 58, gy - 15, t["z"] + 16 + 70, 270)
-    ent(mw, "light", gx, gy - 40, t["z"] + 70, light=260, _color="0.55 0.45 1", wait=1.4)
-    ent(mw, "light", gx, gy + 30, t["z"] + 70, light=200, _color="0.55 0.45 1", wait=1.4)
+    # (the arch's glow: in its mouth, and low before its steps, a faint pool on the way between the inner lecterns)
+    ent(mw, "light", gx, gy - 30, t["z"] + 64, light=230, _color=VIOLET, wait=1.4)
+    ent(mw, "light", gx, gy - 104, t["z"] + 34, light=200, _color=VIOLET, wait=1.0)
+    ent(mw, "light", gx, gy + 30, t["z"] + 70, light=200, _color=VIOLET, wait=1.4)
+    # small lanterns on the ground before the lecterns, in the gaps between them: their fronts stay readable with the
+    # moon behind them and the braziers' pools no longer reaching the middle of the row
+    for lx in (-154, -66, 66, 154):
+        lantern(mw, out, gx + lx, LECTERN_Y - 12, t["z"] + 10, 175, side=(0, -2.4), wait=0.95)
+        # (and their light on the names: from further out, theirs grazes the plates)
+        ent(mw, "light", gx + lx, LECTERN_Y - 44, t["z"] + 50, light=80, _color=LAMP, wait=1.2)
     # the bridge's ends: torches on the tall posts
     for xe, yaw in ((b["x0"], 0), (b["x1"], 180)):
         for sy in (-1, 1):
@@ -1365,7 +1563,7 @@ def build_lights(mw):
             continue
         spots.append((x, y))
         crystal(out, x, y, g, rnd)
-        ent(mw, "light", x, y, g + 72, light=380, _color="0.3 0.85 1", wait=0.8)
+        ent(mw, "light", x, y, g + 72, light=300, _color="0.35 0.8 1", wait=0.9)
     out.split()
     print("lights: %d crystals" % len(spots))
 
@@ -1530,15 +1728,17 @@ def build_decor(mw):
 # ---------------------------------------------------------------------------------------------------------------------
 # Entities
 BUTTON_SIZE = 18     # a button's face, square (e1m1's are 32: in VR a hand-sized 18 is plenty); its label shows above it
-BUTTON_TEX = 32      # +0basebtn's (and +abasebtn's, its pressed frame) size in texels
-BUTTON_BAND = 4      # the texels of the texture's outer frame the button's sides, top and bottom show
+BUTTON_TEX = 64      # +0hubstone's (+ahubstone's, pressed; hubstoneoff's: Misc/trenchbroom/hub_buttons.py) size in texels
+BUTTON_BAND = 3      # the texels of the texture's outer frame the button's sides, top and bottom show
 
 
 def button_tex(lo, hi, d, key="button"):
     """A TexFn laying one copy of the button texture on a button's box (`lo`, `hi`) pushed along `d` (horizontal,
     axis-aligned): fitted to the front face (its frame on the face's edges, never tiled), and on the sides, top and
     bottom the texture's outer frame band (BUTTON_BAND texels across the depth from the front edge, the face's own
-    fit along the other way), as if the front were folded round them."""
+    fit along the other way), as if the front were folded round them. The back, never seen (flat on the panel), has the
+    look of a button that can't be used (TEXN "button_off"): so the map has that texture, loaded for a button to be
+    drawn with it."""
     right = (d[1], -d[0], 0.0)                   # seen from the front (looking along d)
     corners = [(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
     r0, r1 = min(dot(c, right) for c in corners), max(dot(c, right) for c in corners)
@@ -1553,8 +1753,8 @@ def button_tex(lo, hi, d, key="button"):
         return (-o / sc) % BUTTON_TEX
 
     def spec(n, c):
-        if abs(dot(n, d)) > 0.9:   # the front (and the back, in the panel)
-            return (name, right, down, off(r0, su), off(-z1, sv), su, sv)
+        if abs(dot(n, d)) > 0.9:   # the front, and the back
+            return (TEXN["button_off"] if key == "button" and dot(n, d) > 0 else name, right, down, off(r0, su), off(-z1, sv), su, sv)
         if abs(n[2]) > 0.9:        # the top and the bottom: across, the face's fit; back from the front edge, the band
             return (name, right, d, off(r0, su), off(d0, sd), su, sd)
         return (name, d, down, off(d0, sd), off(-z1, sv), sd, sv)  # the sides
@@ -1562,10 +1762,40 @@ def button_tex(lo, hi, d, key="button"):
     return spec
 
 
-def button(mw, label, command, x, y, z, angle, depth=6, size=BUTTON_SIZE, scale="0.2", key="button"):
+LOOK_WOOD = 1  # worldtext::Look (vr_worldtext.hpp): letters cut into wood, burnt dark
+
+
+def name_plate(mw, x, y, z, angle, width, tall, board="sign"):
+    """A plate on the panel at (x, y, z: its middle on the panel), facing away from `angle` (a button's way in): wood
+    between an iron frame's two bands. Returns its front's middle, where its words are cut."""
+    a = math.radians(angle)
+    dx, dy = round(math.cos(a)), round(math.sin(a))
+    out = part(mw, "name plates")
+
+    def piece(u0, u1, v0, v1, o0, o1, tex):  # along the panel, up, out of it
+        xs = (x - dx * o0 + dy * u0, x - dx * o1 + dy * u1)
+        ys = (y - dy * o0 + dx * u0, y - dy * o1 + dx * u1)
+        out.append(box(min(xs), min(ys), z + v0, max(xs), max(ys), z + v1, tex))
+
+    w, h = width / 2, tall / 2
+    piece(-w, w, -h, h, 0, PLATE_OUT, sign_wood((abs(dy), abs(dx), 0), z, board))
+    for s in (-1, 1):
+        piece(min(s * w, s * (w + 1)), max(s * w, s * (w + 1)), -h - 0.5, h + 0.5, 0, PLATE_OUT + 0.75, T("iron", scale=0.5))
+    return (x - dx * PLATE_OUT, y - dy * PLATE_OUT, z)
+
+
+LECTERN_PLATE = (28, 9.6, 14.6)  # on the campaigns' stones, over the button, under the cap
+STAND_PLATE = (34, 9.6, 14.6)
+PLATE_OUT = 1.5  # how far a name plate stands out of its panel
+
+
+def button(mw, label, command, x, y, z, angle, depth=6, size=BUTTON_SIZE, scale="0.2", key="button", plate=None,
+           board="sign"):
     """A func_button running `command` (buttonEffect 3), `label` above it (QC's buttons.qc: 12 over its centre, 6 in
     front); pushed towards `angle` (90 or 270 here). (x, y): the middle of its back, on the panel it is set in; z: its
-    centre's height; it stands `depth` out of the panel, `size` square."""
+    centre's height; it stands `depth` out of the panel, `size` square. `plate` (across, up and down, its middle's height
+    over the button's): the label is cut into a plate of `board` there instead (name_plate; the game greys it out itself where the
+    button can't be used: buttons.cpp VR_Button_LabelGrey)."""
     a = math.radians(angle)
     d = (round(math.cos(a)), round(math.sin(a)), 0.0)
     h = size / 2
@@ -1573,9 +1803,15 @@ def button(mw, label, command, x, y, z, angle, depth=6, size=BUTTON_SIZE, scale=
     fx, fy = x - d[0] * depth, y - d[1] * depth
     lo = (min(x, fx) - rx, min(y, fy) - ry, z - h)
     hi = (max(x, fx) + rx, max(y, fy) + ry, z + h)
+    cut = {}
+    if plate:
+        at = name_plate(mw, x, y, z + plate[2], angle, plate[0], plate[1], board)
+        cut = {"worldtext_look": str(LOOK_WOOD), "worldtext_box": "%g %g 0" % (plate[0] - 1.6, plate[1] - 1.2),
+               "worldtext_at": "%g %g %g" % at}
+        scale = "0.5"
     mw.add({"classname": "func_button", "buttonEffect": "3", "targetname": command + "\\n", "worldtext": label,
             "worldtext_halign": "1", "worldtext_scale": scale, "angle": str(angle), "wait": "1", "speed": "50",
-            "lip": "4", "sounds": "1"}, [box(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], button_tex(lo, hi, d, key))])
+            "lip": "4", "sounds": "1", **cut}, [box(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], button_tex(lo, hi, d, key))])
 
 
 def banner(mw, text, x, y, z, angle, scale="0.3", speed=None):
@@ -1585,6 +1821,14 @@ def banner(mw, text, x, y, z, angle, scale="0.3", speed=None):
     if speed:
         k["speed"] = str(speed)
     mw.add(k)
+
+
+def sign(mw, text, x, y, z, angle, width, tall, scale="1"):
+    """Words cut into the surface at (x, y, z), which faces `angle`: capitals 8 * scale units tall, less if the words would
+    leave `width` x `tall` (vr_carvedtext.cpp)."""
+    mw.add({"classname": "func_worldtext_banner", "worldtext": text, "worldtext_halign": "1", "worldtext_scale": scale,
+            "worldtext_look": str(LOOK_WOOD), "worldtext_box": "%g %g 0" % (width, tall), "angle": str(angle),
+            "origin": "%g %g %g" % (x, y, z)})
 
 
 def tip(mw, name, message, x, y, z, distance=200, target=None, size=None):
@@ -1607,16 +1851,21 @@ CAMPAIGNS = [("QUAKE","vr_activestartpaknameidx 0; echo Quake selected: step int
              ("SCOURGE OF" + N + "ARMAGON", "vr_activestartpaknameidx 1; echo Scourge of Armagon selected: step into the teleporter"),
              ("DISSOLUTION" + N + "OF ETERNITY", "vr_activestartpaknameidx 2; echo Dissolution of Eternity selected: step into the teleporter"),
              ("DIMENSION" + N + "OF THE PAST", "vr_activestartpaknameidx 3; echo Dimension of the Past selected: step into the teleporter"),
-             ("DIMENSION" + N + "OF THE MACHINE", "vr_activestartpaknameidx 4; echo Dimension of the Machine selected: step into the teleporter"),
+             ("DIMENSION" + N + "OF THE" + N + "MACHINE", "vr_activestartpaknameidx 4; echo Dimension of the Machine selected: step into the teleporter"),
              ("DAWN OF" + N + "THE MACHINE", "vr_activestartpaknameidx 5; echo Dawn of the Machine selected: step into the teleporter"),
              ("ARCANE" + N + "DIMENSIONS", "vr_activestartpaknameidx 6; echo Arcane Dimensions selected: step into the teleporter"),
              ("DWELL", "vr_activestartpaknameidx 7; echo Dwell selected: step into the teleporter"),
              ("QUOTH", "vr_activestartpaknameidx 8; echo Quoth selected: step into the teleporter"),
-             ("ARENA" + N + "MODE", "vr_runsetup arena")]
+             ("ARENA" + N + "MODE", "vr_activestartpaknameidx 100; echo Arena Mode selected: step into the teleporter")]
 # (LECTERNS_X's order, west to east: Select Campaign's order, Quake first: vr_menu.cpp pageCampaigns lists
 # vr_gamedir.cpp's campaigns[] by index, then Arena Mode; flatpolish, his note 2026-11-23.) The mods, Arcane Dimensions (6), Quoth (8) and Dwell (7), are chosen as the
 # campaigns are (the teleporter runs their launch: vr_gamedir.cpp, VR_CanChangeCampaignMap; QC's buttons.qc says when
-# one is not installed), Arena Mode's Run Setup at once (its Start: the arena, vr_menu_runsetup.inc).
+# one is not installed), and so is Arena Mode (hubmode: 100, vr_api_content.h VR_HUB_ARENA): the Next Run panel then
+# shows the arena's choices and the teleporter starts it.
+
+# The chosen campaign's lectern (hubmode, his pick 2026-12-19): a ray of light on its top, drawn by Quake/vr/vr_hubmark.cpp,
+# which reads the marks below from the map (`_vr_mark`, `_vr_choice` the campaign, `origin` the lectern's top).
+CHOICE_MARK = "ray"
 
 # the pavilion's settings: menu panels (func_vr_worldui: the engine's vr_worldui.cpp draws a VR Settings page on each,
 # pointed at with a hand's laser or, on a desktop screen, the view's middle; the trigger or attack clicks), in place of
@@ -1631,10 +1880,16 @@ CAMPAIGNS = [("QUAKE","vr_activestartpaknameidx 0; echo Quake selected: step int
 # Quality (the presets) and Advanced Graphics; each shows the active mode's rows alone (a flat screen: no body type,
 # tips, forward speed or swimming). Pages: Quake/vr/vr_menu_settings.inc (pageStartMoving, pageStartGraphics,
 # pageStartImmersion, pageStartGraphicsAdvanced).
-SETTINGS_PANELS = [("Moving and Turning", -168, "north"), ("Graphics Quality", -48, "north"),
-                   ("Body and Immersion", -168, "south"), ("Advanced Graphics", -48, "south")]
+# hubhut (his words 2026-12-19: "all the interactive panels had the same width/height as the biggest one of them"): one
+# height for all (the engine's `height`: the most rows fit, a short page leaves room below its rows; letters of one
+# size), each in the middle of its bay between the roof's posts, a machine behind it (build_hut_machines).
+SETTINGS_PANELS = [("Moving and Turning", -198, "north"), ("Graphics Quality", -18, "north"),
+                   ("Body and Immersion", -198, "south"), ("Advanced Graphics", -18, "south")]
 SETTINGS_PANEL_WIDTH = 104   # (vrtutorial's pair's: vrtutorial_gen.py WORLDUI_PAIR_WIDTH)
-SETTINGS_PANEL_Z = 64        # their middles over the deck
+SETTINGS_PANEL_HEIGHT = 81   # (the tallest of them before: Body and Immersion's rows in a headset, 80.9)
+SETTINGS_PANEL_Z = 65        # their middles over the deck
+SETTINGS_PANEL_IN = 26       # their faces in from the deck's north and south edges
+SETTINGS_PANEL_REACH = 200   # used from the hut's middle too (142 away; vr_worldui_reach is 128)
 
 
 def build_entities(mw):
@@ -1642,15 +1897,18 @@ def build_entities(mw):
     mw.add({"classname": "info_player_start", "origin": "%d %d %d" % (p["x"], p["y1"] + 60, p["z"] + 24), "angle": "90"})
     # ---- the arrival
     wx, wy = WELCOME
-    banner(mw, N.join(["WELCOME TO QUAKE VR", "", "Follow the torches up the steps:", "the campaigns, then the settings,",
-                       "the firing range and the lookout."]), wx, wy - 5, 14 + 92, 270, "0.4")
-    banner(mw, N.join(["Walk with the stick; turn with the other.", "In the water: stroke with your arms."]),
-           wx, wy - 5, 14 + 64, 270, "0.3")
+    # (lines of about 25 letters: Quake's letters are wide, a longer one would make its sign's all small)
+    sign(mw, "WELCOME TO QUAKE VR", wx, wy - 3, 14 + 105, 270, 122, 9)
+    sign(mw, N.join(["Follow the torches up", "the steps: the campaigns,", "then the settings, the", "firing range, the lookout."]),
+         wx, wy - 3, 14 + 82.5, 270, 122, 27)
+    sign(mw, N.join(["Walk with the stick,", "turn with the other."]),
+         wx, wy - 3, 14 + 59.5, 270, 122, 12)
     qx, qy = QUICK
-    banner(mw, N.join(["NEW TO VR?", "The tutorial teaches the basics;", "calibration fits the game to your body."]),
-           qx, qy - 6, 14 + 96, 270, "0.3")
-    button(mw, "VR" + N + "TUTORIAL", "skill 0; map vrtutorial", qx - 19, qy - 4, 14 + 40, 90)  # (on Easy: the start flow's)
-    button(mw, "VR" + N + "CALIBRATION", "map vrcalibration", qx + 19, qy - 4, 14 + 40, 90)
+    sign(mw, "NEW TO VR?", qx, qy - 4, 14 + 98, 270, 74, 8)
+    sign(mw, N.join(["The tutorial", "teaches the basics;", "calibration fits", "the game to you."]), qx, qy - 4, 14 + 77.5, 270, 75, 26)
+    button(mw, "PLAY" + N + "TUTORIAL", "skill 0; map vrtutorial", qx - 19, qy - 4, 14 + 40, 90, plate=STAND_PLATE)  # (on Easy: the start flow's)
+    # ({vronly}: a headset's button: on a flat screen its label is greyed and it can't be pressed, vr_msgtokens.hpp)
+    button(mw, "{vronly}VR" + N + "CALIBRATION", "map vrcalibration", qx + 19, qy - 4, 14 + 40, 90, plate=STAND_PLATE)
     tip(mw, "vs2_welcome", "Welcome! Walk with the stick and follow" + N + "the torches up to the campaigns.",
         p["x"], p["y1"] + 160, p["z"] + 40, 260)
     # ---- the campaign terrace
@@ -1658,10 +1916,12 @@ def build_entities(mw):
     zb = t["z"]
     for (label, cmd), lx in zip(CAMPAIGNS, LECTERNS_X):
         cx = gx + lx
-        button(mw, label, cmd, cx, LECTERN_Y, zb + 42, 90)
+        # (the west brazier's light turns the pale board cream and its charred letters brown: those two's is darker)
+        button(mw, label, cmd, cx, LECTERN_Y, zb + 42, 90, plate=LECTERN_PLATE, board="signdark" if lx in FIRE_PLATES else "sign")
     # (no boards over the row: the mods' "MODS" / "MOD AND ARENA" and the campaign data board went, his note 2026-11-23)
-    banner(mw, N.join(["CHOOSE A CAMPAIGN", "Press its stone, then step into the teleporter."]),
-           gx, gy - 24, zb + 16 + 205, 270, "0.45")
+    gs = GATE_SIGN
+    sign(mw, "CHOOSE A CAMPAIGN", gx, gs["y"], gs["z"] + 26, 270, 112, 10, "1.5")
+    sign(mw, "Press its stone, then step" + N + "into the teleporter.", gx, gs["y"], gs["z"] + 10.5, 270, 112, 13)
     tip(mw, "vs2_campaign", "Press a campaign's stone with your hand," + N + "then walk into the teleporter.",
         gx - 110, LECTERN_Y - 10, zb + 50, 220, target=CAMPAIGNS[0][1] + "\\n")
     # the Next Run panel (the engine's "Next Run" page: Run Setup's rows; a headset's and a flat screen's, the teleporter
@@ -1673,16 +1933,23 @@ def build_entities(mw):
     # ---- the pavilion's settings
     x0, x1, y0, y1, z = pv["x0"], pv["x1"], pv["y0"], pv["y1"], pv["z"]
     for (page, cx, side) in SETTINGS_PANELS:
-        yy, angle = (y1 - 22, 270) if side == "north" else (y0 + 22, 90)
+        yy, angle = (y1 - SETTINGS_PANEL_IN, 270) if side == "north" else (y0 + SETTINGS_PANEL_IN, 90)
         mw.add({"classname": "func_vr_worldui", "origin": "%d %d %d" % (cx, yy, z + SETTINGS_PANEL_Z), "angle": str(angle),
-                "page": page, "clip": "fit", "width": str(SETTINGS_PANEL_WIDTH)})
+                "page": page, "clip": "fit", "width": str(SETTINGS_PANEL_WIDTH), "height": str(SETTINGS_PANEL_HEIGHT),
+                "reach": str(SETTINGS_PANEL_REACH)})
     # (no Game Style panel on the east side: his words 2026-12-01, words_1201t 16, "those options are handled by the run
     # setup menu anyway")
-    banner(mw, N.join(["MOVING AND GRAPHICS", "More: {menu:Locomotion}"]), -108, y1 - 23, z + 116, 270, "0.3")
-    banner(mw, N.join(["IMMERSION AND GRAPHICS", "More: {menu:Body and Display}"]), -108, y0 + 23, z + 116, 90, "0.3")
+    # (no boards over the panels, nor at the firing range and the lookout: hubhut, his words 2026-12-19, "it is
+    # self-explanatory and they reduce immersion")
     # (over the way in, between the torches on either side of it: it stood in front of one of them)
-    banner(mw, N.join(["SETTINGS", "Point at a panel and pull the trigger;", "on a desktop screen: aim, then attack."]),
-           x0 - 30, 0.5 * (y0 + y1), z + 92, 180, "0.3")
+    hy, hz = 0.5 * (y0 + y1), z + 92
+    out = part(mw, "pavilion: sign")
+    out.append(box(x0 - 30, hy - 46, hz - 15, x0 - 26, hy + 46, hz + 15, sign_wood((0, 1, 0), hz)))
+    out.append(box(x0 - 31, hy - 49, hz + 15, x0 - 25, hy + 49, hz + 19, wood("beam", (0, 1, 0))))
+    for k in (-38, 38):  # (hung from the roof)
+        out.append(box(x0 - 29, hy + k - 1, hz + 19, x0 - 27, hy + k + 1, z + 184, T("iron", scale=0.5)))
+    sign(mw, "SETTINGS", x0 - 30, hy, hz + 8, 180, 84, 10)
+    sign(mw, N.join(["Point at a panel, then", "pull the trigger or attack."]), x0 - 30, hy, hz - 6, 180, 88, 13)
     # ---- the firing range: guns and ammunition on the benches, targets down the lanes
     lx = rg["line"] - 17
     top = rg["z"] + 44
@@ -1698,10 +1965,6 @@ def build_entities(mw):
     for (cls, y) in (("item_shells", -145), ("item_shells", -80), ("item_spikes", 40), ("item_spikes", 70)):
         mw.add({"classname": cls, "origin": "%d %d %d" % (lx, y, top)})
     mw.add({"classname": "item_health", "origin": "%d %d %d" % (rg["line"] - 60, 140, rg["z"] + 8)})
-    banner(mw, N.join(["FIRING RANGE", "Grip a gun from the bench; put", "ammunition in at a holster."]),
-           rg["line"] - 70, -40, rg["z"] + 104, 180, "0.3")
-    banner(mw, N.join(["Shoot the targets, the crates, the rocks", "on the shelf. Stronger weapons wait", "in the campaigns."]),
-           rg["line"] - 70, -40, rg["z"] + 78, 180, "0.25")
     tip(mw, "vs2_range", "Grip a gun from the bench with either hand." + N + "Hold a box of ammunition to a holster to load.",
         lx, -40, top + 10, 200)
     zf = rg["z"]
@@ -1725,11 +1988,6 @@ def build_entities(mw):
         mw.add({"classname": "vr_crate", "origin": "%d %d %d" % (x, y, zz + 2), "angle": str(RND.randrange(0, 30)),
                 "skin": str(RND.randrange(3))})
     # ---- the lookout tower
-    banner(mw, N.join(["THE LOOKOUT", "Climb the ladder: grip a rung with", "an empty hand, pull yourself up."]),
-           tw["x"] - 70, tw["y"] + tw["half"] + 60, tw["z"] + 80, 90, "0.28")
-    banner(mw, N.join(["From the top: dive into deep water.", "Toolgun: rope 352+ from the door beam.",
-                       "Climbing: {menu:Climbing}"]),
-           tw["x"] - 70, tw["y"] + tw["half"] + 60, tw["z"] + 56, 90, "0.25")
     tip(mw, "vs2_ladder", "Grip a rung with an empty hand and pull" + N + "down to climb. Let go to drop.",
         tw["x"], tw["y"] + tw["half"] + 8, tw["z"] + 60, 160)
     # ---- props: crates by the pier and the pavilion, night sounds
@@ -1743,17 +2001,29 @@ def build_entities(mw):
         mw.add({"classname": "ambient_swamp1", "origin": "%d %d %d" % (x, y, height(x, y) + 40)})
     # ---- last of all (so that a 1.0.0 save's edicts and brush models keep their numbers): the Continue button (1.0.1,
     # a player's "after a restart there is no 'continue'"): the newest save of a campaign's map loaded (vr_continue,
-    # Quake/vr/vr_continue.cpp). QC's func_button removes it when there is none (vr_continue_available); the engine
-    # shows the save's map, campaign and time on a screen above it (vr_setup.cpp's drawOptionScreens).
-    button(mw, "CONTINUE", "vr_continue", CONTINUE_STAND[0], CONTINUE_STAND[1], 14 + 42, 90)
+    # Quake/vr/vr_continue.cpp). QC's func_button removes it when there is none (vr_continue_available); the board
+    # on its lectern says the save's map, campaign and age, as they are now ({continue}: vr_carvedtext.cpp).
+    button(mw, "CONTINUE", "vr_continue", CONTINUE_STAND[0], CONTINUE_STAND[1], 14 + 42, 90, plate=LECTERN_PLATE)
+    sign(mw, "{continue}", CONTINUE_STAND[0], CONTINUE_STAND[1] + 6, 14 + 68 + SAVE_BOARD["foot"] + SAVE_BOARD["tall"] / 2, 270,
+         2 * SAVE_BOARD["half"] - 3, SAVE_BOARD["tall"] - 4)
+    # (after it: the choice's marks, an info_null each, gone as the map starts: the client reads them from the map)
+    for (label, cmd), lx in zip(CAMPAIGNS, LECTERNS_X):
+        mw.add({"classname": "info_null", "origin": "%g %g %g" % (gx + lx, LECTERN_Y + 11, zb + 68),
+                "_vr_mark": CHOICE_MARK, "_vr_choice": cmd.split(";")[0].split()[1]})
 
 
 WORLD_KEYS = {
     "classname": "worldspawn", "mapversion": "220", "wad": WADS,
     "_tb_mod": "hipnotic;rogue;quakevr", "message": "Quake VR", "worldtype": "0", "sounds": "0",
-    "light": "14", "_minlight_color": "0.55 0.62 1", "_sunlight": "230", "_sunlight_mangle": "240 -30 0", "_sunlight_color": "0.62 0.72 1.0",
-    "_sunlight2": "75", "_sunlight2_color": "0.3 0.38 0.62", "_bounce": "1", "_vr_debris": "0", "_vr_crates": "0",
-    "sky": "vs2night", "fog": "0.035 0.045 0.055 0.08",
+    "light": "14", "_minlight_color": "0.55 0.62 1", "_sunlight": "200", "_sunlight_mangle": "%d %d 0" % MOON_LIGHT,
+    "_sunlight_color": "0.72 0.83 1.0", "_sunlight2": "72", "_sunlight2_color": "0.42 0.50 0.72",
+    # a faint second moonlight from across the lake to the east, low: what the moon stands behind (the cliffs across the
+    # lake, the pedestals' fronts) keeps its shape, the ground hardly gets any
+    "_sun2": "120", "_sun2_mangle": "150 -20 0", "_sun2_color": "0.60 0.72 1.0",
+    # the lake's glints run towards the moon (vr_water.cpp, moonGlint): its yaw and its height over the horizon
+    "_qvr_moon": "%d %d" % ((MOON_LIGHT[0] + 180) % 360, -MOON_LIGHT[1]),
+    "_bounce": "1", "_vr_debris": "0", "_vr_crates": "0",
+    "sky": "vs2hub", "fog": "0.015 0.046 0.064 0.103", "skyfog": "0.25",
     # Lit here as it is meant to be: the game's relight batches pass it over (vr_relight_maps.cpp, ownMap).
     "_qvr_prelit": "1",
 }
@@ -1780,6 +2050,7 @@ def write_map():
     build_terrace(mw)
     build_bridge(mw)
     build_pavilion(mw)
+    build_hut_machines(mw)
     build_range(mw)
     build_tower(mw)
     build_lights(mw)

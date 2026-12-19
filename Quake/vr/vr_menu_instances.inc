@@ -1000,7 +1000,15 @@ void qvr::menu::runSetup_f()
     const char* what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
     if (!q_strcasecmp(what, "hub"))
     {
-        if (!runSetupHubStart()) // (vrstart: its Next Run panel's choices, the run started at once)
+        if (runSetupHubStart()) // (vrstart: its Next Run panel's choices, the run started at once)
+        {
+            return;
+        }
+        if (hubArena()) // (no panel, Arena Mode chosen: the arena's own screen)
+        {
+            openRunSetupArena();
+        }
+        else
         {
             openRunSetup(runsetup::Launch::Hub, za::String{}, nullptr, -1, true);
         }
@@ -1008,6 +1016,19 @@ void qvr::menu::runSetup_f()
     else if (!q_strcasecmp(what, "arena"))
     {
         openRunSetupArena();
+    }
+    else if (!q_strcasecmp(what, "rows")) // (what vrstart's Next Run panel shows now: hub_mode_test.py)
+    {
+        za::String rows;
+        for (const Item& item : items(pageByTitle("Next Run")))
+        {
+            if (rows.size())
+            {
+                rows += " | ";
+            }
+            rows += item.label;
+        }
+        Con_Printf("Next Run panel: %s\n", rows.cStr());
     }
     else if (!q_strcasecmp(what, "newgame"))
     {
