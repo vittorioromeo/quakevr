@@ -19,7 +19,8 @@ typedef struct clientseat_s clientseat_t; // client_seat.h
 namespace qvr::gatepicture
 {
 
-void init(); // vr_gate_picture
+void init();               // vr_gate_picture
+void precompilePrograms(); // gfx::precompilePrograms, at start-up: no compile in the frame that takes a picture
 
 // SCR_UpdateScreen, round the frame's views: the world's entities before the hands and the body are added to them; then
 // the picture taken (the map's first frame), and the hub's gate looked after.

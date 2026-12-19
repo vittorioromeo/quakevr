@@ -518,14 +518,10 @@ void takePicture(clientseat_t& net, refdef_t& view)
 {
     QVR_GPU_PROFILE("gate picture");
     const double start = Sys_DoubleTime();
-    if (!st.program)
+    precompilePrograms(); // (made at start-up already)
+    if (st.failed)
     {
-        st.program = gfx::glProgram(gfx::fullscreenTriangleVs, gatherFs, "vr gate picture");
-        st.failed  = !st.program;
-        if (st.failed)
-        {
-            return;
-        }
+        return;
     }
     const glm::vec3 spot  = st.takeSpot.origin;
     const glm::vec3 below = spot - glm::vec3{0.f, 0.f, 128.f};
@@ -857,6 +853,16 @@ void command_f()
 void init()
 {
     Cmd_AddCommand("vr_gate_picture", command_f);
+}
+
+void precompilePrograms()
+{
+    if (!st.program && possible())
+    {
+        st.program = gfx::glProgram(gfx::fullscreenTriangleVs, gatherFs, "vr gate picture");
+        st.failed  = !st.program;
+        gfx::ownDeferred(st.program, &st.failed);
+    }
 }
 
 void beforeViews(const clientseat_t& net)

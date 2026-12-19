@@ -32,6 +32,7 @@
 #include "vr_retro.h"
 #include "vr_retro.hpp"
 #include "vr_foveated.hpp"
+#include "vr_gatepicture.hpp"
 #include "vr_stereo.hpp"
 #include "vr_temporal.hpp"
 #include "vr_flatlook.hpp"
@@ -3303,6 +3304,7 @@ static void submitPrograms() // (precompilePrograms; VR_PrecompileProgramsBegin)
     bttrails::precompilePrograms();
     dynres::precompilePrograms();
     foveated::precompilePrograms();
+    gatepicture::precompilePrograms();
     haze::precompilePrograms();
     lighting::precompilePrograms();
     stereo::precompilePrograms();
