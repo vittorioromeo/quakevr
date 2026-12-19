@@ -134,16 +134,17 @@ void stopAll()
     geom::store(p + glm::vec3{0.f, 0.f, 4.f}, at);
     lightcache_t cache{};
     (void)R_LightPoint(at, 0.f, &cache);
-    if (cache.surfidx <= 0 || cache.surfidx > cl.worldmodel->numsurfaces)
+    const qmodel_t* const world = cl.worldmodel;
+    if (!world || cache.surfidx <= 0 || cache.surfidx > world->numsurfaces)
     {
         return debris::Material::Other;
     }
-    const msurface_t& f = cl.worldmodel->surfaces[cache.surfidx - 1];
-    if (!f.texinfo || f.texinfo->texnum < 0 || f.texinfo->texnum >= cl.worldmodel->numtextures)
+    const msurface_t& f = world->surfaces[cache.surfidx - 1];
+    if (!f.texinfo || f.texinfo->texnum < 0 || f.texinfo->texnum >= world->numtextures)
     {
         return debris::Material::Other;
     }
-    const texture_t* tx = cl.worldmodel->textures[f.texinfo->texnum];
+    const texture_t* tx = world->textures[f.texinfo->texnum];
     return tx ? debris::materialOf(tx->name) : debris::Material::Other;
 }
 
