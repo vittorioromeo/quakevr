@@ -300,6 +300,8 @@ void frame()
                            s.lightMs);
                 check(rainmap::ready(), "the rain map made");
                 check(s.bakeMs + s.lightMs < 500.0, "made in under half a second");
+                check(s.mainMs + s.lightMs < 100.0, "... under a tenth of one on the main thread");
+                check(rainmap::bakeDiffers() == 0, "the tiles' cells the same as column by column");
                 check(rain::lastDrops() > 0, "drops drawn");
                 shelter();
                 next();
@@ -347,8 +349,9 @@ void frame()
                 next();
             }
             break;
-        case 6:
-            if (f >= 60)
+        case 6: // (the map is made again by the job, its light over some frames)
+            if ((f >= 60 && rain::lastDrops() > 0 && (rainsound::now().files == 0 || rainsound::now().voices > 0)) ||
+                f > LONGEST)
             {
                 check(rain::lastDrops() > 0, "on again: drops drawn");
                 const rainsound::Now& s = rainsound::now();

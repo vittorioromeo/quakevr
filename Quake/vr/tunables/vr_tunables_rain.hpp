@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "0c3a800aff0ca78d")
+#pragma detect_mismatch("qvr_tunables_table", "5970b1feba64f038")
 #endif
 
 namespace qvr
@@ -27,6 +27,7 @@ inline constexpr Tunable vr_rain_wet_dark{"vr_rain_wet_dark", "0.72", tunableVal
 inline constexpr Tunable vr_rain_wet_lights{"vr_rain_wet_lights", "1.8", tunableValue("1.8")};
 inline constexpr Tunable vr_rain_wet_streak{"vr_rain_wet_streak", "0.45", tunableValue("0.45")};
 inline constexpr Tunable vr_rain_wet_breadth{"vr_rain_wet_breadth", "0.1", tunableValue("0.1")};
+inline constexpr Tunable vr_rain_boughs{"vr_rain_boughs", "0.3", tunableValue("0.3")};
 inline constexpr Tunable vr_rain_inside{"vr_rain_inside", "5", tunableValue("5")};
 inline constexpr Tunable vr_rain_near{"vr_rain_near", "18", tunableValue("18")};
 inline constexpr Tunable vr_rain_gust{"vr_rain_gust", "14", tunableValue("14")};
@@ -36,7 +37,7 @@ inline constexpr Tunable vr_rain_budget{"vr_rain_budget", "0.25", tunableValue("
 inline constexpr Tunable vr_rain_volume{"vr_rain_volume", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_rain_open_radius{"vr_rain_open_radius", "420", tunableValue("420")};
 #else
-extern Tunable tunables[3844]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3845]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_rain_density = tunables[3611];
 inline constexpr Tunable& vr_rain_length = tunables[3612];
 inline constexpr Tunable& vr_rain_size = tunables[3613];
@@ -50,14 +51,15 @@ inline constexpr Tunable& vr_rain_wet_dark = tunables[3620];
 inline constexpr Tunable& vr_rain_wet_lights = tunables[3621];
 inline constexpr Tunable& vr_rain_wet_streak = tunables[3622];
 inline constexpr Tunable& vr_rain_wet_breadth = tunables[3623];
-inline constexpr Tunable& vr_rain_inside = tunables[3624];
-inline constexpr Tunable& vr_rain_near = tunables[3625];
-inline constexpr Tunable& vr_rain_gust = tunables[3626];
-inline constexpr Tunable& vr_rain_splash = tunables[3627];
-inline constexpr Tunable& vr_rain_cell = tunables[3628];
-inline constexpr Tunable& vr_rain_budget = tunables[3629];
-inline constexpr Tunable& vr_rain_volume = tunables[3630];
-inline constexpr Tunable& vr_rain_open_radius = tunables[3631];
+inline constexpr Tunable& vr_rain_boughs = tunables[3624];
+inline constexpr Tunable& vr_rain_inside = tunables[3625];
+inline constexpr Tunable& vr_rain_near = tunables[3626];
+inline constexpr Tunable& vr_rain_gust = tunables[3627];
+inline constexpr Tunable& vr_rain_splash = tunables[3628];
+inline constexpr Tunable& vr_rain_cell = tunables[3629];
+inline constexpr Tunable& vr_rain_budget = tunables[3630];
+inline constexpr Tunable& vr_rain_volume = tunables[3631];
+inline constexpr Tunable& vr_rain_open_radius = tunables[3632];
 #endif
 
 } // namespace qvr

@@ -5,7 +5,13 @@
 //   a roof's edge by just what it would. Another slope (the studio's slider) is another map, made again.
 // - A cell: up to two stretches of rain, each from the sky's face down to the first solid or liquid (two: a lower yard
 //   under a higher one). Four 16-bit numbers; the lowest bit of a stretch's end says liquid. Cells of vr_rain_cell units
-//   (8), larger on a map too wide for CELLS_MOST. The BSP is walked on the job pool by rows, as the sun volume's.
+//   (8), larger on a map too wide for CELLS_MOST. The BSP is walked on the job pool, by tiles.
+//   A tile of columns first takes the part of the BSP it can meet, then a smaller tile in it its part of that, and the
+//   columns walk what is left: the same cells as from the whole tree (bakeDiffers), several times sooner.
+//   The job starts early in the load and nobody waits for it; done late, its light is read over the next frames and the
+//   rain starts then.
+// - The boughs: a func_illusionary's cut-out faces (the hub's pines) stop most of the rain, some comes through
+//   (vr_rain_boughs); they are no roof to the sounds. A bough blown off still keeps its rain off.
 // - What moves: the brush entities (doors, lifts, func_walls, breakables) are put in once they are known, and again
 //   where one came to rest elsewhere or went; a carve (vr_geomod.hpp) marks the cells under its boxes and pieces. Those
 //   cells are traced again a few a frame (vr_rain_budget). Not covered: a thing while it moves (a door lets the rain in
@@ -25,8 +31,11 @@ struct Stats
 {
     int    nx{0}, ny{0};
     float  cell{0.f};
-    double bakeMs{0.0}, lightMs{0.0};
+    double bakeMs{0.0};    // the job's time, from its start to its end
+    double lightMs{0.0};   // the light's, on the main thread
+    double mainMs{0.0};    // ... what else the main thread did for it
     int    open{0};        // cells it rains in
+    int    boughs{0};      // ... whose rain a bough stops
     int    waiting{0};     // cells to trace again
     int    retraced{0};    // ... so far this map
     double frameMs{0.0};   // the last frame's work on them
@@ -35,8 +44,11 @@ struct Stats
     double worstPart[3]{}; // ... its parts: the carves' cells, the brush entities, the traces
 };
 
-// Made for this map with the rain falling at `slope`; nothing without a sky.
-void                       bake(const glm::vec2& slope);
+// Made for this map with the rain falling at `slope`; nothing without a sky. `now`: here and at once; else by a job,
+// and ready() once frame() has taken it in.
+void bake(const glm::vec2& slope, bool now);
+// (at a load, once the light can be asked for: a job done by then taken in with all its light)
+void                       lightIfMade();
 void                       release();
 [[nodiscard]] bool         ready();
 [[nodiscard]] const Stats& stats();
@@ -58,7 +70,11 @@ struct Fall
 [[nodiscard]] bool fallAt(const glm::vec3& p, Fall& out);
 // Whether rain falls through p.
 [[nodiscard]] bool rainsAt(const glm::vec3& p);
-// The first rained-on place straight above p within `reach` (a roof over your head): false: none.
+// Whether a tree's bough is what keeps the rain off p.
+[[nodiscard]] bool underBoughs(const glm::vec3& p);
+// The cells that come out otherwise from the tiles than column by column from the whole BSP (the test's: 0).
+[[nodiscard]] int bakeDiffers();
+// The first rained-on place straight above p within `reach` (a roof over your head, no bough): false: none.
 [[nodiscard]] bool roofAbove(const glm::vec3& p, float reach, glm::vec3& at);
 
 // Binds the map to unit 19 and the light to unit 6 and gives the shader's numbers (vr_rain.cpp); false: none.

@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "0c3a800aff0ca78d")
+#pragma detect_mismatch("qvr_tunables_table", "5970b1feba64f038")
 #endif
 
 namespace qvr
@@ -75,7 +75,7 @@ inline constexpr Tunable vr_revolver_heavy_health{"vr_revolver_heavy_health", "1
 inline constexpr Tunable vr_revolver_cock_time{"vr_revolver_cock_time", "0.10", tunableValue("0.10")};
 inline constexpr Tunable vr_revolver_spread{"vr_revolver_spread", "0.15", tunableValue("0.15")};
 #else
-extern Tunable tunables[3844]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3845]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_revolver_volume = tunables[86];
 inline constexpr Tunable& vr_revolver_smoke = tunables[87];
 inline constexpr Tunable& vr_revolver_close_flick_time = tunables[751];

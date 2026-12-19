@@ -144,7 +144,9 @@ struct Phase
     {
         const float step      = za::clamp(static_cast<float>(host_frametime) * 3.f, 0.f, 1.f);
         rainState.insideFrame = host_framecount;
-        rainState.inside      = za::clamp(rainState.inside + (rainmap::rainsAt(eye) ? -step : step), 0.f, 1.f);
+        rainState.inside = za::clamp(rainState.inside + (rainmap::rainsAt(eye) || rainmap::underBoughs(eye) ? -step : step),
+                                     0.f,
+                                     1.f);
     }
     return rainState.inside;
 }
@@ -190,9 +192,10 @@ void info_f()
                c.shown,
                c.wrong,
                rainState.splashes,
-               !fall                   ? "no rain in this column"
-               : rainmap::rainsAt(eye) ? "in the rain"
-                                       : "sheltered");
+               !fall                       ? "no rain in this column"
+               : rainmap::rainsAt(eye)     ? "in the rain"
+               : rainmap::underBoughs(eye) ? "under a bough"
+                                           : "sheltered");
     if (fall)
     {
         Con_Printf(" (it falls from %.0f to %.0f%s; you %.0f)",

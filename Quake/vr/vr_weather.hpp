@@ -83,8 +83,9 @@ void                      reload(); // the file read again, this map's weather f
 [[nodiscard]] const char* fileName();
 void                      useFile(const char* file); // a test's own file (null: the shipped one)
 
-// The map's load (VR_NewMap's prewarm, after the light grid): the file, the rain map.
+// The map's load (VR_NewMap's prewarm): the file, the rain map begun; after the light grid, its light.
 void prepare();
+void prepareLight();
 // Once a host frame: the rain map's changes, the sounds.
 void frame();
 // Each view, before its world is drawn: the wet look's numbers bound (uniform block 6, the rain map's unit); the gate

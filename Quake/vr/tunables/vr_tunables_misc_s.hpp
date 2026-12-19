@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "0c3a800aff0ca78d")
+#pragma detect_mismatch("qvr_tunables_table", "5970b1feba64f038")
 #endif
 
 namespace qvr
@@ -150,7 +150,7 @@ inline constexpr Tunable vr_shootlights_loose{"vr_shootlights_loose", "32", tuna
 inline constexpr Tunable vr_shootlights_near{"vr_shootlights_near", "8", tunableValue("8")};
 inline constexpr Tunable vr_shootlights_attenuation{"vr_shootlights_attenuation", "0.6", tunableValue("0.6")};
 #else
-extern Tunable tunables[3844]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3845]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_snd_hrtf_sofa = tunables[36];
 inline constexpr Tunable& vr_snd_limiter_release = tunables[37];
 inline constexpr Tunable& vr_shadow_precision = tunables[46];
@@ -260,32 +260,32 @@ inline constexpr Tunable& vr_shaft = tunables[3121];
 inline constexpr Tunable& vr_shaft_margin = tunables[3122];
 inline constexpr Tunable& vr_shaft_lift_wait = tunables[3123];
 inline constexpr Tunable& vr_shaft_cost = tunables[3124];
-inline constexpr Tunable& vr_spectator_third_probe = tunables[3660];
-inline constexpr Tunable& vr_spectator_third_ease_out = tunables[3661];
-inline constexpr Tunable& vr_spectator_third_pitch_follow = tunables[3662];
-inline constexpr Tunable& vr_spectator_third_tilt = tunables[3663];
-inline constexpr Tunable& vr_spectator_preview_width = tunables[3664];
-inline constexpr Tunable& vr_spectator_preview_x = tunables[3665];
-inline constexpr Tunable& vr_spectator_preview_y = tunables[3666];
-inline constexpr Tunable& vr_spectator_preview_buttons = tunables[3667];
-inline constexpr Tunable& vr_shootlights_health = tunables[3826];
-inline constexpr Tunable& vr_shootlights_splash = tunables[3827];
-inline constexpr Tunable& vr_shootlights_blast_reach = tunables[3828];
-inline constexpr Tunable& vr_shootlights_reach = tunables[3829];
-inline constexpr Tunable& vr_shootlights_own = tunables[3830];
-inline constexpr Tunable& vr_shootlights_dark = tunables[3831];
-inline constexpr Tunable& vr_shootlights_missile = tunables[3832];
-inline constexpr Tunable& vr_shootlights_flicker = tunables[3833];
-inline constexpr Tunable& vr_shootlights_melee = tunables[3834];
-inline constexpr Tunable& vr_shootlights_prop_speed = tunables[3835];
-inline constexpr Tunable& vr_shootlights_prop = tunables[3836];
-inline constexpr Tunable& vr_shootlights_glass = tunables[3837];
-inline constexpr Tunable& vr_shootlights_glass_size = tunables[3838];
-inline constexpr Tunable& vr_shootlights_hit_volume = tunables[3839];
-inline constexpr Tunable& vr_shootlights_break_volume = tunables[3840];
-inline constexpr Tunable& vr_shootlights_loose = tunables[3841];
-inline constexpr Tunable& vr_shootlights_near = tunables[3842];
-inline constexpr Tunable& vr_shootlights_attenuation = tunables[3843];
+inline constexpr Tunable& vr_spectator_third_probe = tunables[3661];
+inline constexpr Tunable& vr_spectator_third_ease_out = tunables[3662];
+inline constexpr Tunable& vr_spectator_third_pitch_follow = tunables[3663];
+inline constexpr Tunable& vr_spectator_third_tilt = tunables[3664];
+inline constexpr Tunable& vr_spectator_preview_width = tunables[3665];
+inline constexpr Tunable& vr_spectator_preview_x = tunables[3666];
+inline constexpr Tunable& vr_spectator_preview_y = tunables[3667];
+inline constexpr Tunable& vr_spectator_preview_buttons = tunables[3668];
+inline constexpr Tunable& vr_shootlights_health = tunables[3827];
+inline constexpr Tunable& vr_shootlights_splash = tunables[3828];
+inline constexpr Tunable& vr_shootlights_blast_reach = tunables[3829];
+inline constexpr Tunable& vr_shootlights_reach = tunables[3830];
+inline constexpr Tunable& vr_shootlights_own = tunables[3831];
+inline constexpr Tunable& vr_shootlights_dark = tunables[3832];
+inline constexpr Tunable& vr_shootlights_missile = tunables[3833];
+inline constexpr Tunable& vr_shootlights_flicker = tunables[3834];
+inline constexpr Tunable& vr_shootlights_melee = tunables[3835];
+inline constexpr Tunable& vr_shootlights_prop_speed = tunables[3836];
+inline constexpr Tunable& vr_shootlights_prop = tunables[3837];
+inline constexpr Tunable& vr_shootlights_glass = tunables[3838];
+inline constexpr Tunable& vr_shootlights_glass_size = tunables[3839];
+inline constexpr Tunable& vr_shootlights_hit_volume = tunables[3840];
+inline constexpr Tunable& vr_shootlights_break_volume = tunables[3841];
+inline constexpr Tunable& vr_shootlights_loose = tunables[3842];
+inline constexpr Tunable& vr_shootlights_near = tunables[3843];
+inline constexpr Tunable& vr_shootlights_attenuation = tunables[3844];
 #endif
 
 } // namespace qvr

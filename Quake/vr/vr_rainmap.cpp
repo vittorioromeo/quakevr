@@ -4,14 +4,19 @@
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
+
+#include <stdio.h>
+#include <stdlib.h>
 
 #include "client.h"
 #include "gl_model.h"
@@ -25,6 +30,7 @@
 #include "vr_geom.hpp"
 #include "vr_glsl_wet.h"
 #include "vr_jobs.hpp"
+#include "vr_mem.hpp"
 #include "vr_profile.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_worldcells.hpp"
@@ -39,16 +45,19 @@ constexpr int CELLS_MOST = 640 * 1024; // 5 MB of the GPU's
 #else
 constexpr int CELLS_MOST = 1200 * 1024; // 10 MB
 #endif
-constexpr int   SIDE_MOST   = 2048;
-constexpr float LIGHT_CELL  = 48.f; // units between the light's points
-constexpr int   LIGHT_MOST  = 80;   // ... at most this many a side
-constexpr float LIGHT_LOW   = 24.f; // above the ground
-constexpr float LIGHT_HIGH  = 160.f;
-constexpr int   LIGHT_AGAIN = 6;   // points read again a frame
-constexpr float GAP         = 1.f; // units: a stretch of rain shorter than this is none
-constexpr int   BRUSH_SHARE = 8;   // the brush entities looked at in this many frames
-constexpr int   NONE_TOP    = -32768;
-constexpr int   NONE_BOTTOM = 32766;
+constexpr int    SIDE_MOST   = 2048;
+constexpr float  LIGHT_CELL  = 48.f; // units between the light's points
+constexpr int    LIGHT_MOST  = 80;   // ... at most this many a side
+constexpr float  LIGHT_LOW   = 24.f; // above the ground
+constexpr float  LIGHT_HIGH  = 160.f;
+constexpr int    LIGHT_AGAIN = 6;           // points read again a frame
+constexpr double LIGHT_FRAME = 0.001;       // seconds a frame for the light's points, when the job was late
+constexpr float  GAP         = 1.f;         // units: a stretch of rain shorter than this is none
+constexpr int    TILES[]     = {64, 16, 4}; // the bake's tiles, cells a side, each cut from the one before
+constexpr float  TILE_SPARE  = 0.1f; // units a tile's box is looked at larger: no column's rounding falls outside it
+constexpr int    BRUSH_SHARE = 8;    // the brush entities looked at in this many frames
+constexpr int    NONE_TOP    = -32768;
+constexpr int    NONE_BOTTOM = 32766;
 
 struct Cell
 {
@@ -72,13 +81,14 @@ struct Brush
 
 struct State
 {
-    const qmodel_t*     model{nullptr};
-    glm::vec2           slope{0.f};
-    glm::vec2           origin{0.f}; // the map's corner (p.xy + slope * p.z)
-    float               step{0.25f}; // units a height step
-    float               zTop{0.f}, zBottom{0.f};
-    Stats               stats;
-    za::Vector<Cell>    cells;
+    const qmodel_t*  model{nullptr};
+    glm::vec2        slope{0.f};
+    glm::vec2        origin{0.f}; // the map's corner (p.xy + slope * p.z)
+    float            step{0.25f}; // units a height step
+    float            zTop{0.f}, zBottom{0.f};
+    Stats            stats;
+    za::Vector<Cell> cells;
+    za::Vector<za::I16> boughTops; // per cell: the height of the bough that stops its rain (NONE_TOP: none); empty: no boughs
     za::Vector<za::U32> waiting;
     za::Vector<za::U8>  marked; // per cell: in `waiting`
     za::Vector<Brush>   brushes;
@@ -86,9 +96,13 @@ struct State
     // The light's points: lx x ly, low then high.
     int                lx{0}, ly{0};
     za::Vector<za::U8> light; // rgba
+    glm::vec3          skyLight{0.f};
     int                lightAt{0};
     GLuint             tex{0}, lightTex{0};
     bool               uploaded{false}, lightUploaded{false};
+    int                lit{0};      // the light's points read so far
+    bool               made{false}; // the cells and their light are there
+    jobs::Future<void> job;         // making the cells: until it is taken in, all of the above is the job's
     int                dirtyX0{0}, dirtyY0{0}, dirtyX1{-1}, dirtyY1{-1}; // cells to send to the GPU
     za::Vector<Cell>   rows;                                             // (the sent box's)
     za::Vector<Leaf>   leaves;                                           // (one column's, on the main thread)
@@ -133,44 +147,186 @@ cells::Taken      carveTaken;                                                 //
     return false;
 }
 
-// The leaves along a + d t, t0..t1, in order (as the sun volume's walk: each column its own).
-void walk(za::Vector<Leaf>& out,
-          const qmodel_t*   m,
-          const mnode_t*    node,
-          const glm::vec3&  a,
-          const glm::vec3&  d,
-          const float       t0,
-          const float       t1,
-          const mnode_t*    enter)
+[[nodiscard]] bool anySkyFace(const qmodel_t* m, const mnode_t* node)
 {
-    if (node->contents < 0)
+    for (unsigned s = 0; s < node->numsurfaces; ++s)
+    {
+        if (m->surfaces[node->firstsurface + s].flags & SURF_DRAWSKY)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// The world's tree as the walks read it: the model's own nodes...
+struct WorldTree
+{
+    using Ref = const mnode_t*;
+    [[nodiscard]] static int contents(const Ref r)
+    {
+        return r->contents;
+    } // (below 0: a leaf)
+    [[nodiscard]] static glm::vec3 normal(const Ref r)
+    {
+        return geom::vec(r->plane->normal);
+    }
+    [[nodiscard]] static float dist(const Ref r)
+    {
+        return r->plane->dist;
+    }
+    [[nodiscard]] static Ref child(const Ref r, const int side)
+    {
+        return r->children[side];
+    }
+    [[nodiscard]] static const mnode_t* node(const Ref r)
+    {
+        return r;
+    }
+};
+
+// ... or a tile's: only the nodes that part its columns.
+struct Split
+{
+    glm::vec3      normal{0.f};
+    float          dist{0.f};
+    int            child[2]{CONTENTS_SOLID, CONTENTS_SOLID}; // a split, or (below 0) a leaf's contents
+    const mnode_t* node{nullptr};
+};
+
+struct TileTree
+{
+    using Ref = int;
+    za::Vector<Split>    splits;
+    bool                 level{false}; // every split level and without sky: all columns fall the same
+    Ref                  root{CONTENTS_SOLID};
+    [[nodiscard]] Split& at(const Ref r)
+    {
+        return splits[static_cast<za::SizeT>(r)];
+    }
+    const Split& at(const Ref r) const
+    {
+        return splits[static_cast<za::SizeT>(r)];
+    }
+    [[nodiscard]] static int contents(const Ref r)
+    {
+        return r < 0 ? r : 0;
+    }
+    [[nodiscard]] glm::vec3 normal(const Ref r) const
+    {
+        return at(r).normal;
+    }
+    [[nodiscard]] float dist(const Ref r) const
+    {
+        return at(r).dist;
+    }
+    [[nodiscard]] Ref child(const Ref r, const int side) const
+    {
+        return at(r).child[side];
+    }
+    [[nodiscard]] const mnode_t* node(const Ref r) const
+    {
+        return at(r).node;
+    }
+};
+
+// The leaves along a + d t, t0..t1, in order (as the sun volume's walk: each column its own).
+template <class Tree>
+void walk(za::Vector<Leaf>&        out,
+          const qmodel_t*          m,
+          const Tree&              tree,
+          const typename Tree::Ref at,
+          const glm::vec3&         a,
+          const glm::vec3&         d,
+          const float              t0,
+          const float              t1,
+          const mnode_t*           enter)
+{
+    const int contents = tree.contents(at);
+    if (contents < 0)
     {
         if (t1 > t0)
         {
             const bool fromSolid = !out.empty() && out.back().contents == CONTENTS_SOLID;
-            const bool sky = node->contents != CONTENTS_SOLID && fromSolid && enter && skyFaceAt(m, enter, a + d * t0);
-            out.pushBack(Leaf{t0, t1, node->contents, sky});
+            const bool sky       = contents != CONTENTS_SOLID && fromSolid && enter && skyFaceAt(m, enter, a + d * t0);
+            out.pushBack(Leaf{t0, t1, contents, sky});
         }
         return;
     }
-    const mplane_t* p  = node->plane;
-    const glm::vec3 n  = geom::vec(p->normal);
-    const float     d0 = glm::dot(n, a + d * t0) - p->dist;
-    const float     d1 = glm::dot(n, a + d * t1) - p->dist;
+    const glm::vec3 n  = tree.normal(at);
+    const float     d0 = glm::dot(n, a + d * t0) - tree.dist(at);
+    const float     d1 = glm::dot(n, a + d * t1) - tree.dist(at);
     if (d0 >= 0.f && d1 >= 0.f)
     {
-        walk(out, m, node->children[0], a, d, t0, t1, enter);
+        walk(out, m, tree, tree.child(at, 0), a, d, t0, t1, enter);
         return;
     }
     if (d0 < 0.f && d1 < 0.f)
     {
-        walk(out, m, node->children[1], a, d, t0, t1, enter);
+        walk(out, m, tree, tree.child(at, 1), a, d, t0, t1, enter);
         return;
     }
     const float tm   = t0 + (t1 - t0) * (d0 / (d0 - d1));
     const int   side = d0 < 0.f ? 1 : 0;
-    walk(out, m, node->children[side], a, d, t0, tm, enter);
-    walk(out, m, node->children[side ^ 1], a, d, tm, t1, node);
+    walk(out, m, tree, tree.child(at, side), a, d, t0, tm, enter);
+    walk(out, m, tree, tree.child(at, side ^ 1), a, d, tm, t1, tree.node(at));
+}
+
+// A tile of columns: `a` its middle's start, `half` how far its outermost columns are from it.
+struct Tile
+{
+    glm::vec3 a, d;
+    glm::vec2 half;
+};
+
+// What of `tree` the tile's columns can meet between t0 and t1, into `out`: a plane with all of them on one side is
+// left out, as each column's walk would pass it by. The columns come out of it just as of the whole tree.
+template <class Tree>
+[[nodiscard]] int prune(TileTree& out, const Tree& tree, typename Tree::Ref at, const Tile& tile, const float t0, const float t1)
+{
+    while (tree.contents(at) >= 0)
+    {
+        const glm::vec3 n     = tree.normal(at);
+        const float     from  = glm::dot(n, tile.a) - tree.dist(at);
+        const float     slope = glm::dot(n, tile.d);
+        const float     half  = za::fabs(n.x) * tile.half.x + za::fabs(n.y) * tile.half.y + TILE_SPARE;
+        const float     e0 = from + slope * t0, e1 = from + slope * t1;
+        if (za::min(e0, e1) - half >= 0.f)
+        {
+            at = tree.child(at, 0);
+            continue;
+        }
+        if (za::max(e0, e1) + half < 0.f)
+        {
+            at = tree.child(at, 1);
+            continue;
+        }
+        // (the stretch on each side: in front from + slope t > -half, behind < half)
+        float f0 = t0, f1 = t1, b0 = t0, b1 = t1;
+        if (slope > 0.f)
+        {
+            f0 = za::max(t0, (-half - from) / slope);
+            b1 = za::min(t1, (half - from) / slope);
+        }
+        else if (slope < 0.f)
+        {
+            f1 = za::min(t1, (-half - from) / slope);
+            b0 = za::max(t0, (half - from) / slope);
+        }
+        const int s = static_cast<int>(out.splits.size());
+        out.splits.pushBack(Split{n, tree.dist(at), {CONTENTS_SOLID, CONTENTS_SOLID}, tree.node(at)});
+        const int front = prune(out, tree, tree.child(at, 0), tile, f0, f1);
+        const int back  = prune(out, tree, tree.child(at, 1), tile, b0, b1);
+        if (front < 0 && front == back) // (the same on both sides: no split)
+        {
+            out.splits.resize(static_cast<za::SizeT>(s));
+            return front;
+        }
+        out.at(s).child[0] = front;
+        out.at(s).child[1] = back;
+        return s;
+    }
+    return tree.contents(at);
 }
 
 [[nodiscard]] bool isLiquidLeaf(const int c)
@@ -241,12 +397,14 @@ void walk(za::Vector<Leaf>& out,
     return c;
 }
 
-void walkColumn(za::Vector<Leaf>& leaves, const int x, const int y)
+template <class Tree>
+void walkColumn(za::Vector<Leaf>& leaves, const Tree& tree, const typename Tree::Ref root, const int x, const int y)
 {
     leaves.clear();
     walk(leaves,
          state.model,
-         state.model->nodes,
+         tree,
+         root,
          columnAt(x, y, state.zTop),
          glm::vec3{state.slope, -1.f},
          0.f,
@@ -254,10 +412,227 @@ void walkColumn(za::Vector<Leaf>& leaves, const int x, const int y)
          nullptr);
 }
 
+[[nodiscard]] za::SizeT indexOf(const int x, const int y)
+{
+    return static_cast<za::SizeT>(y) * static_cast<za::SizeT>(state.stats.nx) + static_cast<za::SizeT>(x);
+}
+
+// One worker's trees, a size of tile each, and its column.
+struct Trees
+{
+    TileTree         of[sizeof(TILES) / sizeof(TILES[0])];
+    za::Vector<Leaf> leaves;
+};
+
+// The cells of the tile at (x0, y0), of TILES[level]: its part of `tree`, then its smaller tiles or its columns.
+template <class Tree>
+void bakeTile(za::Vector<Cell>&        out,
+              Trees&                   trees,
+              const int                level,
+              const Tree&              tree,
+              const typename Tree::Ref root,
+              const int                x0,
+              const int                y0)
+{
+    const int   x1 = za::min(x0 + TILES[level], state.stats.nx), y1 = za::min(y0 + TILES[level], state.stats.ny);
+    const float cell = state.stats.cell;
+    Tile        tile;
+    const glm::vec2 c = state.origin + glm::vec2{static_cast<float>(x0 + x1), static_cast<float>(y0 + y1)} * 0.5f * cell;
+    tile.a         = glm::vec3{c - state.slope * state.zTop, state.zTop};
+    tile.d         = glm::vec3{state.slope, -1.f};
+    tile.half      = glm::vec2{static_cast<float>(x1 - x0 - 1), static_cast<float>(y1 - y0 - 1)} * 0.5f * cell;
+    TileTree& mine = trees.of[level];
+    mine.splits.clear();
+    mine.root  = prune(mine, tree, root, tile, 0.f, state.zTop - state.zBottom);
+    mine.level = true;
+    for (const Split& s : mine.splits)
+    {
+        mine.level = mine.level && s.normal.x == 0.f && s.normal.y == 0.f && !anySkyFace(state.model, s.node);
+    }
+    if (mine.level)
+    {
+        walkColumn(trees.leaves, mine, mine.root, x0, y0);
+        const Cell all = cellFrom(trees.leaves);
+        for (int y = y0; y < y1; ++y)
+        {
+            for (int x = x0; x < x1; ++x)
+            {
+                out[indexOf(x, y)] = all;
+            }
+        }
+        return;
+    }
+    if (level + 1 < static_cast<int>(sizeof(TILES) / sizeof(TILES[0])))
+    {
+        const int step = TILES[level + 1];
+        for (int y = y0; y < y1; y += step)
+        {
+            for (int x = x0; x < x1; x += step)
+            {
+                bakeTile(out, trees, level + 1, mine, mine.root, x, y);
+            }
+        }
+        return;
+    }
+    for (int y = y0; y < y1; ++y)
+    {
+        for (int x = x0; x < x1; ++x)
+        {
+            walkColumn(trees.leaves, mine, mine.root, x, y);
+            out[indexOf(x, y)] = cellFrom(trees.leaves);
+        }
+    }
+}
+
+void bakeColumns(za::Vector<Cell>& out)
+{
+    const int tx = (state.stats.nx + TILES[0] - 1) / TILES[0], ty = (state.stats.ny + TILES[0] - 1) / TILES[0];
+    jobs::parallelFor(columnsSite,
+                      static_cast<za::SizeT>(tx) * static_cast<za::SizeT>(ty),
+                      2,
+                      [&](const za::SizeT from, const za::SizeT to)
+    {
+        Trees trees;
+        for (int i = static_cast<int>(from); i < static_cast<int>(to); ++i)
+        {
+            bakeTile(out, trees, 0, WorldTree{}, state.model->nodes, i % tx * TILES[0], i / tx * TILES[0]);
+        }
+    });
+}
+
+// ---- The boughs: a cut-out face of a func_illusionary (a pine's needles) is no solid, so no trace stops at it. Its
+// cells' rain stops there but for a share of them (vr_rain_boughs), other ones at each bough: the deeper under a tree,
+// the fewer drops come through.
+[[nodiscard]] bool passes(const int x, const int y, const int face, const float share)
+{
+    za::U32 h = static_cast<za::U32>(x) * 0x8da6b343u ^ static_cast<za::U32>(y) * 0xd8163841u ^
+                static_cast<za::U32>(face) * 0xcb1ab31fu;
+    h         = (h ^ (h >> 15)) * 0x2c1b3c6du;
+    h         = (h ^ (h >> 12)) * 0x297a2d39u;
+    h ^= h >> 15;
+    return static_cast<float>(h >> 8) * (1.f / 16777216.f) < share;
+}
+
+void boughFace(const msurface_t& f, const int face, const glm::vec3& origin, const float share)
+{
+    const glm::vec3 n    = geom::vec(f.plane->normal) * ((f.flags & SURF_PLANEBACK) ? -1.f : 1.f);
+    const float     down = n.z - glm::dot(glm::vec2{n}, state.slope);
+    if (down <= 0.05f || f.numedges < 3 || f.numedges > 32) // (an underside, or along the rain)
+    {
+        return;
+    }
+    const float cell = state.stats.cell;
+    glm::vec2   c[32], lo{1e30f}, hi{-1e30f};
+    for (int k = 0; k < f.numedges; ++k)
+    {
+        const glm::vec3 p = edgeStart(state.model, f.firstedge + k) + origin;
+        c[k]              = (glm::vec2{p} + state.slope * p.z - state.origin) / cell - 0.5f; // (a cell's middle: whole)
+        lo                = glm::min(lo, c[k]);
+        hi                = glm::max(hi, c[k]);
+    }
+    const float dist = glm::dot(n, edgeStart(state.model, f.firstedge) + origin);
+    const int   x0 = za::max(0, static_cast<int>(za::ceil(lo.x))), y0 = za::max(0, static_cast<int>(za::ceil(lo.y)));
+    const int   x1 = za::min(state.stats.nx - 1, static_cast<int>(za::floor(hi.x)));
+    const int   y1 = za::min(state.stats.ny - 1, static_cast<int>(za::floor(hi.y)));
+    for (int y = y0; y <= y1; ++y)
+    {
+        for (int x = x0; x <= x1; ++x)
+        {
+            const glm::vec2 p{static_cast<float>(x), static_cast<float>(y)};
+            bool            left = false, right = false;
+            for (int k = 0; k < f.numedges; ++k)
+            {
+                const glm::vec2 e = c[(k + 1) % f.numedges] - c[k], q = p - c[k];
+                const float     side = e.x * q.y - e.y * q.x;
+                left                 = left || side > 0.f;
+                right                = right || side < 0.f;
+            }
+            if ((left && right) || passes(x, y, face, share))
+            {
+                continue;
+            }
+            // (the column's place on the face: n . (c - slope z, z) = dist)
+            const glm::vec2 at = state.origin + (p + 0.5f) * cell;
+            const za::I16   z  = bottomOf((dist - glm::dot(glm::vec2{n}, at)) / down, false);
+            za::I16&        is = state.boughTops[indexOf(x, y)];
+            is                 = za::max(is, z);
+        }
+    }
+}
+
+void findBoughs()
+{
+    const float share = za::clamp(vr_rain_boughs.value, 0.f, 1.f);
+    const char* data  = state.model->entities;
+    if (share >= 1.f || !data)
+    {
+        return;
+    }
+    while ((data = COM_Parse(data)) && com_token[0] == '{')
+    {
+        bool      is  = false;
+        int       sub = 0;
+        glm::vec3 origin{0.f};
+        while ((data = COM_Parse(data)) && com_token[0] != '}')
+        {
+            char key[64];
+            q_strlcpy(key, com_token, sizeof(key));
+            if (!(data = COM_Parse(data)))
+            {
+                return;
+            }
+            if (!ZA_STRCMP(key, "classname"))
+            {
+                is = !ZA_STRCMP(com_token, "func_illusionary");
+            }
+            else if (!ZA_STRCMP(key, "model") && com_token[0] == '*')
+            {
+                sub = atoi(com_token + 1);
+            }
+            else if (!ZA_STRCMP(key, "origin"))
+            {
+                sscanf(com_token, "%f %f %f", &origin.x, &origin.y, &origin.z);
+            }
+        }
+        if (!data)
+        {
+            return;
+        }
+        if (!is || sub <= 0 || sub >= state.model->numsubmodels)
+        {
+            continue;
+        }
+        const dmodel_t& m = state.model->submodels[sub];
+        for (int i = m.firstface; i < m.firstface + m.numfaces; ++i)
+        {
+            const msurface_t& f = state.model->surfaces[i];
+            if (!(f.flags & SURF_DRAWFENCE))
+            {
+                continue;
+            }
+            if (state.boughTops.empty())
+            {
+                state.boughTops.assign(state.cells.size(), static_cast<za::I16>(NONE_TOP));
+            }
+            boughFace(f, i, origin, share);
+        }
+    }
+}
+
+// The cell's rain stopped at its bough, when that is in its first stretch.
+[[nodiscard]] Cell underBough(Cell c, const za::SizeT i)
+{
+    if (!state.boughTops.empty() && c.top0 != NONE_TOP && state.boughTops[i] > c.bottom0 && state.boughTops[i] < c.top0)
+    {
+        c.bottom0 = state.boughTops[i];
+    }
+    return c;
+}
+
 // A cell's stretches again, from their tops: the world as it is now (the carve, the brush entities).
 [[nodiscard]] Cell retraced(const int x, const int y, Cell c)
 {
-    walkColumn(state.leaves, x, y);
+    walkColumn(state.leaves, WorldTree{}, state.model->nodes, x, y);
     for (int k = 0; k < 2; ++k)
     {
         const za::I16 top = k == 0 ? c.top0 : c.top1;
@@ -287,7 +662,7 @@ void walkColumn(za::Vector<Leaf>& leaves, const int x, const int y)
         }
         (k == 0 ? c.bottom0 : c.bottom1) = bottomOf(stop, wet);
     }
-    return c;
+    return underBough(c, indexOf(x, y));
 }
 
 void mark(const za::U32 i)
@@ -507,27 +882,94 @@ void lightPointAt(const int i)
     }
 }
 
-void bakeLight()
+// The high points' light on the whole.
+void sumSkyLight()
+{
+    glm::vec3 sum{0.f};
+    const int n = state.lx * state.ly;
+    for (int i = n; i < n * 2; ++i)
+    {
+        const za::U8* l = state.light.data() + static_cast<za::SizeT>(i) * 4;
+        sum += glm::vec3{l[0], l[1], l[2]};
+    }
+    state.skyLight = n > 0 ? sum * (2.f / 255.f / static_cast<float>(n)) : sum;
+}
+
+// The light's points, as many as fit in `seconds` (below 0: all of them); with the last one the map is made.
+void lightSome(const double seconds)
+{
+    const double from = Sys_DoubleTime();
+    const int    n    = state.lx * state.ly * 2;
+    for (int k = 1; state.lit < n; ++k)
+    {
+        lightPointAt(state.lit++);
+        if (seconds >= 0.0 && k % 16 == 0 && Sys_DoubleTime() - from > seconds)
+        {
+            break;
+        }
+    }
+    state.stats.lightMs += (Sys_DoubleTime() - from) * 1000.0;
+    if (state.lit >= n)
+    {
+        state.lightAt       = 0;
+        state.lightUploaded = false;
+        state.made          = true;
+        sumSkyLight();
+    }
+}
+
+// The job's part: the columns, their boughs.
+void makeCells()
 {
     const double t0 = Sys_DoubleTime();
-    const float  w  = static_cast<float>(state.stats.nx) * state.stats.cell,
-                 h  = static_cast<float>(state.stats.ny) * state.stats.cell;
-    state.lx        = za::clamp(static_cast<int>(za::ceil(w / LIGHT_CELL)), 1, LIGHT_MOST);
-    state.ly        = za::clamp(static_cast<int>(za::ceil(h / LIGHT_CELL)), 1, LIGHT_MOST);
-    const int n     = state.lx * state.ly * 2;
-    state.light.assign(static_cast<za::SizeT>(n) * 4, 0);
-    for (int i = 0; i < n; ++i)
+    bakeColumns(state.cells);
+    for (za::SizeT i = 0; i < state.cells.size(); ++i)
     {
-        lightPointAt(i);
+        const Cell c = underBough(state.cells[i], i);
+        state.stats.open += c.top0 != NONE_TOP ? 1 : 0;
+        state.stats.boughs += c.bottom0 != state.cells[i].bottom0 ? 1 : 0;
+        state.cells[i] = c;
     }
-    state.lightAt       = 0;
-    state.lightUploaded = false;
-    state.stats.lightMs = (Sys_DoubleTime() - t0) * 1000.0;
+    state.stats.bakeMs = (Sys_DoubleTime() - t0) * 1000.0;
 }
+
+// The job's cells are there: what is carved by now traced again, the light's grid laid out.
+void takeIn()
+{
+    const double t0 = Sys_DoubleTime();
+    state.job       = jobs::Future<void>{};
+    // (its boxes' cells; what else changed before now is in the walk or the list)
+    (void)cells::take(carveCells, carveTaken);
+    const cells::DynIndex& boxes = cells::boxIndex();
+    for (za::SizeT i = 0; i < boxes.lo.size(); ++i)
+    {
+        if (boxes.lo[i].x <= boxes.hi[i].x)
+        {
+            markBox(boxes.lo[i], boxes.hi[i]);
+        }
+    }
+    const float w = static_cast<float>(state.stats.nx) * state.stats.cell,
+                h = static_cast<float>(state.stats.ny) * state.stats.cell;
+    state.lx      = za::clamp(static_cast<int>(za::ceil(w / LIGHT_CELL)), 1, LIGHT_MOST);
+    state.ly      = za::clamp(static_cast<int>(za::ceil(h / LIGHT_CELL)), 1, LIGHT_MOST);
+    state.light.assign(static_cast<za::SizeT>(state.lx * state.ly * 2) * 4, 0);
+    state.lit = 0;
+    state.stats.mainMs += (Sys_DoubleTime() - t0) * 1000.0;
+}
+
+// The old map's model is about to go: the job done with it, nothing of it left.
+void forgetWorld()
+{
+    state.job = jobs::Future<void>{}; // (waits)
+    state.cells.clear();
+    state.model = nullptr;
+    state.made  = false;
+}
+mem::Reset worldReset{"rain map", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &forgetWorld}; // seat-shared: a registration
 
 [[nodiscard]] const Cell* cellAt(const glm::vec3& p)
 {
-    if (state.cells.empty())
+    if (!state.made)
     {
         return nullptr;
     }
@@ -557,7 +999,7 @@ const Stats& stats()
 
 bool ready()
 {
-    return !state.cells.empty() && state.model == cl.worldmodel;
+    return state.made && state.model == cl.worldmodel;
 }
 
 glm::vec2 slope()
@@ -567,6 +1009,7 @@ glm::vec2 slope()
 
 void release()
 {
+    state.job.wait();
     if (state.tex)
     {
         GL_DeleteNativeTexture(state.tex);
@@ -578,7 +1021,7 @@ void release()
     state = State{};
 }
 
-void bake(const glm::vec2& slope)
+void bake(const glm::vec2& slope, const bool now)
 {
     release();
     const qmodel_t* m = cl.worldmodel;
@@ -637,47 +1080,45 @@ void bake(const glm::vec2& slope)
     const za::SizeT n = static_cast<za::SizeT>(nx) * static_cast<za::SizeT>(ny);
     state.cells.assign(n, Cell{});
     state.marked.assign(n, 0);
-    jobs::parallelFor(columnsSite,
-                      static_cast<za::SizeT>(ny),
-                      4,
-                      [&](const za::SizeT j0, const za::SizeT j1)
+    findBoughs();
+    state.stats.mainMs = (Sys_DoubleTime() - t0) * 1000.0;
+    state.job          = jobs::async([] { makeCells(); });
+    if (now)
     {
-        za::Vector<Leaf> leaves;
-        for (int y = static_cast<int>(j0); y < static_cast<int>(j1); ++y)
-        {
-            for (int x = 0; x < nx; ++x)
-            {
-                walkColumn(leaves, x, y);
-                state.cells[static_cast<za::SizeT>(y) * static_cast<za::SizeT>(nx) + static_cast<za::SizeT>(x)] = cellFrom(
-                    leaves);
-            }
-        }
-    });
-    for (const Cell& c : state.cells)
-    {
-        state.stats.open += c.top0 != NONE_TOP ? 1 : 0;
+        finish();
     }
-    // (what is carved already: its boxes' cells traced again; what else changed before now is in the walk or the list)
-    (void)cells::take(carveCells, carveTaken);
-    const cells::DynIndex& boxes = cells::boxIndex();
-    for (za::SizeT i = 0; i < boxes.lo.size(); ++i)
+}
+
+void lightIfMade()
+{
+    if (state.job.ready())
     {
-        if (boxes.lo[i].x <= boxes.hi[i].x)
-        {
-            markBox(boxes.lo[i], boxes.hi[i]);
-        }
+        takeIn();
+        lightSome(-1.0);
     }
-    state.stats.bakeMs = (Sys_DoubleTime() - t0) * 1000.0;
-    bakeLight();
 }
 
 void frame()
 {
+    QVR_PROFILE("rain map");
+    if (!state.made && !state.cells.empty())
+    {
+        // (the job wasn't done by the load's end: taken in now, its light over the next frames)
+        if (state.job.valid())
+        {
+            if (!state.job.ready())
+            {
+                return;
+            }
+            takeIn();
+        }
+        lightSome(LIGHT_FRAME);
+        return;
+    }
     if (!ready())
     {
         return;
     }
-    QVR_PROFILE("rain map");
     const double t0 = Sys_DoubleTime();
     watchCarves();
     const double t1 = Sys_DoubleTime();
@@ -697,6 +1138,7 @@ void frame()
     if (n > 0 && state.lightAt < LIGHT_AGAIN)
     {
         state.lightUploaded = false; // (once round the grid: sent again, a few KB)
+        sumSkyLight();
     }
     state.stats.frameMs = (Sys_DoubleTime() - t0) * 1000.0;
     state.stats.slowFrames += state.stats.frameMs > 1.0 ? 1 : 0;
@@ -711,6 +1153,15 @@ void frame()
 
 void finish()
 {
+    if (!state.made && !state.cells.empty())
+    {
+        if (state.job.valid())
+        {
+            state.job.wait();
+            takeIn();
+        }
+        lightSome(-1.0);
+    }
     if (!ready())
     {
         return;
@@ -741,10 +1192,60 @@ bool rainsAt(const glm::vec3& p)
     return fallAt(p, f) && p.z >= f.bottom && p.z <= f.top;
 }
 
+bool underBoughs(const glm::vec3& p)
+{
+    const Cell* c = cellAt(p);
+    if (!c || state.boughTops.empty() || c->top0 == NONE_TOP)
+    {
+        return false;
+    }
+    const za::I16 b = state.boughTops[static_cast<za::SizeT>(c - state.cells.data())];
+    return b == c->bottom0 && p.z < heightOf(b);
+}
+
+int bakeDiffers()
+{
+    if (!ready())
+    {
+        return -1;
+    }
+    za::Vector<Cell> tiled, plain;
+    tiled.assign(state.cells.size(), Cell{});
+    plain.assign(state.cells.size(), Cell{});
+    const double t0 = Sys_DoubleTime();
+    bakeColumns(tiled);
+    const double t1 = Sys_DoubleTime();
+    jobs::parallelFor(columnsSite,
+                      static_cast<za::SizeT>(state.stats.ny),
+                      4,
+                      [&](const za::SizeT from, const za::SizeT to)
+    {
+        za::Vector<Leaf> leaves;
+        for (int y = static_cast<int>(from); y < static_cast<int>(to); ++y)
+        {
+            for (int x = 0; x < state.stats.nx; ++x)
+            {
+                walkColumn(leaves, WorldTree{}, state.model->nodes, x, y);
+                plain[indexOf(x, y)] = cellFrom(leaves);
+            }
+        }
+    });
+    Con_Printf("rain map: the columns again: by tiles %.1f ms, one by one %.1f ms\n",
+               (t1 - t0) * 1000.0,
+               (Sys_DoubleTime() - t1) * 1000.0);
+    int differ = 0;
+    for (za::SizeT i = 0; i < plain.size(); ++i)
+    {
+        const Cell &a = tiled[i], &b = plain[i];
+        differ += a.top0 != b.top0 || a.bottom0 != b.bottom0 || a.top1 != b.top1 || a.bottom1 != b.bottom1 ? 1 : 0;
+    }
+    return differ;
+}
+
 bool roofAbove(const glm::vec3& p, const float reach, glm::vec3& at)
 {
     Fall f;
-    if (!fallAt(p, f) || p.z >= f.bottom || f.bottom - p.z > reach)
+    if (!fallAt(p, f) || p.z >= f.bottom || f.bottom - p.z > reach || underBoughs(p))
     {
         return false;
     }
@@ -754,18 +1255,7 @@ bool roofAbove(const glm::vec3& p, const float reach, glm::vec3& at)
 
 glm::vec3 skyLight()
 {
-    glm::vec3   sum{0.f};
-    const int   n     = state.lx * state.ly;
-    const auto* light = reinterpret_cast<const za::U8*>(state.light.data());
-    if (n <= 0 || state.light.size() == 0)
-    {
-        return sum;
-    }
-    for (int i = n; i < n * 2; ++i) // (the high points: the second half)
-    {
-        sum += glm::vec3{light[i * 4], light[i * 4 + 1], light[i * 4 + 2]};
-    }
-    return sum * (2.f / 255.f / static_cast<float>(n));
+    return state.skyLight;
 }
 
 glm::vec3 cellMiddle(const glm::vec3& p)

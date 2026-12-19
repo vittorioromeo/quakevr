@@ -34,6 +34,7 @@
 #include "vr_files.hpp"
 #include "vr_geom.hpp"
 #include "vr_glsl_wet.h"
+#include "vr_profile.hpp"
 #include "vr_rain.hpp"
 #include "vr_rainmap.hpp"
 #include "vr_rainsound.hpp"
@@ -85,15 +86,17 @@ State state; // seat-shared: the map's weather
 // The map's lights mirrored on wet ground, chosen once a frame: the moon or sun, then the strongest near the eye, with
 // nothing between it and them (what one can't see, its reflection doesn't show either), each coming and going softly.
 constexpr float MIRROR_REACH   = 1100.f; // units: none from further than this off the place it lies on
-constexpr int   MIRROR_ASKED   = 24;     // lines of sight a frame
+constexpr int   MIRROR_ASKED   = 24;     // the lamps looked for
+constexpr int   MIRROR_TURNS   = 4;      // ... each lamp's in one of this many frames
 constexpr float MIRROR_SECONDS = 0.35f;  // one coming or going
 struct Mirrored
 {
     struct Lamp
     {
         glm::vec3 at{0.f}, colour{0.f};
-        float     seen{0.f}; // 0 hidden .. 1
-        int       light{-1}; // brushlight's (-1: the sun or moon, `at` the way to it)
+        float     seen{0.f};    // 0 hidden .. 1
+        bool      clear{false}; // ... at the last look along its line
+        int       light{-1};    // brushlight's (-1: the sun or moon, `at` the way to it)
     };
     za::Vector<Lamp> lamps;
     const qmodel_t*  world{nullptr};
@@ -257,7 +260,7 @@ void keepMap(const bool loading)
     if (!state.baked ||
         (want != state.bakedSlope && (loading || realtime - state.slopeAt > 0.15 || realtime < state.slopeAt)))
     {
-        rainmap::bake(want);
+        rainmap::bake(want, state.baked); // (the studio's slider: at once, or the rain would stop meanwhile)
         state.bakedSlope = want;
         state.baked      = true;
     }
@@ -279,13 +282,15 @@ void print()
     if (rainmap::ready())
     {
         Con_Printf(
-            "  rain map: %d x %d cells of %.1f units, %d rained on; made in %.1f ms, its light in %.1f ms; %d cells "
+            "  rain map: %d x %d cells of %.1f units, %d rained on, %d stopped by boughs; made in %.1f ms by the job and %.1f on the main thread, its light in %.1f ms; %d cells "
             "traced again since (the worst frame %.2f ms)\n",
             s.nx,
             s.ny,
             static_cast<double>(s.cell),
             s.open,
+            s.boughs,
             s.bakeMs,
+            s.mainMs,
             s.lightMs,
             s.retraced,
             s.worstMs);
@@ -506,6 +511,11 @@ void prepare()
     rainsound::prepare();
 }
 
+void prepareLight()
+{
+    rainmap::lightIfMade();
+}
+
 void frame()
 {
     weathertest::frame();
@@ -549,7 +559,7 @@ void readLamps()
     {
         brushlight::skyKeys(sky, skyColour, sun, colour);
         mirrored.lamps.pushBack(
-            {glm::vec3{way}, deeper(glm::vec3{colour}) * za::min(static_cast<float>(sun) / 320.f, 1.5f), 0.f, -1});
+            {glm::vec3{way}, deeper(glm::vec3{colour}) * za::min(static_cast<float>(sun) / 320.f, 1.5f), 0.f, false, -1});
     }
     for (int i = 0, n = brushlight::lightCount(); i < n; ++i)
     {
@@ -557,7 +567,11 @@ void readLamps()
         if (brushlight::lightView(i, l) && !l.generated && !l.sky && l.value >= 100.0)
         {
             mirrored.lamps.pushBack(
-                {glm::vec3{l.origin}, deeper(glm::vec3{l.colour}) * za::min(static_cast<float>(l.value) / 200.f, 1.5f), 0.f, i});
+                {glm::vec3{l.origin},
+                 deeper(glm::vec3{l.colour}) * za::min(static_cast<float>(l.value) / 200.f, 1.5f),
+                 0.f,
+                 false,
+                 i});
         }
     }
 }
@@ -624,10 +638,13 @@ void mirrorLights()
                         : 0.f;
         }
         // (a flame stands in its bowl, a lantern in its frame: the last units not asked)
-        const float length = l.light < 0 ? 1.f : glm::length(l.at - eye);
-        const bool  seen   = l.light < 0 ? brushlight::sunSeen(glm::dvec3{eye})
-                                         : worldtrace::line(eye, l.at) * length >= length - 40.f;
-        l.seen             = za::clamp(l.seen + (seen ? step : -step), 0.f, 1.f);
+        if ((host_framecount + near[k].lamp) % MIRROR_TURNS == 0)
+        {
+            const float length = l.light < 0 ? 1.f : glm::length(l.at - eye);
+            l.clear            = l.light < 0 ? brushlight::sunSeen(glm::dvec3{eye})
+                                             : worldtrace::line(eye, l.at) * length >= length - 40.f;
+        }
+        l.seen = za::clamp(l.seen + (l.clear ? step : -step), 0.f, 1.f);
         if (l.seen * lit * near[k].front <= 0.004f || mirrored.count >= QVR_WET_LIGHTS)
         {
             continue;
@@ -647,6 +664,7 @@ void bindWet()
     {
         return;
     }
+    QVR_PROFILE("wet ground");
     const float way = state.now.windDir * 0.0174532925f;
     struct Block
     {

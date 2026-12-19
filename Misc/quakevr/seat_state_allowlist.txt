@@ -264,6 +264,7 @@ Quake/vr/vr_adweapons.cpp|adweaponsClientStateReset mem::Reset ClientState State
 Quake/vr/vr_agbody.cpp|agbodyClientStateReset mem::Reset ClientWorld State registration for agbody calls clearUppers.
 Quake/vr/vr_amb_flies.cpp|clientStateReset mem::Reset ClientWorld State registration for ambflies calls clientReset.
 Quake/vr/vr_amb_webs.cpp|clientStateReset mem::Reset ClientWorld State registration for ambwebs calls clientReset.
+Quake/vr/vr_rainmap.cpp|worldReset mem::Reset ClientWorld State registration for the rain map calls forgetWorld.
 Quake/vr/vr_autopump.cpp|autopumpClientStateReset mem::Reset ClientWorld State registration for autopump calls clear.
 Quake/vr/vr_blastcarve.cpp|serverWorldReset mem::Reset ServerWorld State registration for blastcarve calls reset.
 Quake/vr/vr_blood.cpp|bloodClientStateReset mem::Reset ClientState State registration for blood calls clear.

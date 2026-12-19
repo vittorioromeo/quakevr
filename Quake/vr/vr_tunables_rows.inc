@@ -3986,6 +3986,7 @@ QVR_TUNABLE_SLIDER(vr_rain_wet_dark, "Wet: Darkness", 0.0f, 0.95f, 0.05f, "%.2f"
 QVR_TUNABLE_SLIDER(vr_rain_wet_lights, "Wet: Reflections", 0.0f, 4.0f, 0.1f, "%.1fx", 0.0f, 8.0f, "How strongly the fires, the lanterns and the moon lie on wet ground.")
 QVR_TUNABLE_SLIDER(vr_rain_wet_streak, "Wet: Reflection Length", 0.05f, 1.0f, 0.05f, "%.2f", 0.02f, 2.0f, "How far a reflection is drawn out towards you.")
 QVR_TUNABLE_SLIDER(vr_rain_wet_breadth, "Wet: Reflection Breadth", 0.02f, 0.3f, 0.01f, "%.2f", 0.01f, 1.0f, "How broad a reflection is.")
+QVR_TUNABLE_SLIDER(vr_rain_boughs, "Through a Tree's Boughs", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "How much of the rain comes through each bough of a tree (read at the map's load). 1: trees shelter nothing.")
 QVR_TUNABLE_SLIDER(vr_rain_inside, "Seen from Inside", 1.0f, 8.0f, 0.5f, "%.1fx", 1.0f, 16.0f, "Under a roof the rain outside is drawn this much plainer, so it shows against the dark.")
 QVR_TUNABLE_SLIDER(vr_rain_near, "Nearest", 4.0f, 96.0f, 2.0f, "%.0f u", 4.0f, 256.0f, "No drops nearer your eyes than this.")
 QVR_TUNABLE_SLIDER(vr_rain_gust, "Gust Sway", 0.0f, 64.0f, 1.0f, "%.0f u", 0.0f, 200.0f, "How far a map's gusts (at 1) push the drops aside.")
