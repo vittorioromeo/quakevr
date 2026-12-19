@@ -82,6 +82,7 @@
 #include "vr_weaponwheel_pick.hpp"
 #include "vr_campaign_files.hpp"
 #include "cmd.h"
+#include "host.h"
 
 extern "C" void VR_RegisterContinue(void);
 extern "C" void VR_FileCacheRegisterCommands(void);
@@ -125,9 +126,10 @@ extern "C" void VR_ServerInit()
     VR_FileCacheRegisterCommands();
     jobs::registerCommands();
     mdldequant::registerCommands();
-#ifdef QVR_DEDICATED
-    Cmd_AddCommand("vr_cache_info", diskcache::info_f);
-#endif
+    if (isDedicated)
+    {
+        Cmd_AddCommand("vr_cache_info", diskcache::info_f);
+    }
     Cmd_AddCommand("vr_model_cache_clear", VR_ModelCacheClear_f);
     Cmd_AddCommand("vr_disk_pack_test", VR_DiskPackTest_f);
     Cmd_AddCommand("vr_disk_cache_test", VR_DiskCacheTest_f);
@@ -152,18 +154,20 @@ extern "C" void VR_ServerInit()
     geomodwater::registerCommands();
     geomodledge::registerCommands();
     geomoddoors::registerCommands();
-#ifdef QVR_DEDICATED
-    Cmd_AddCommand("vr_geomod_dump", [] { geomod::dump(nullptr); });
-    Cmd_AddCommand("vr_geomodx_dump", [] { geomod::dumpBlasts(-1); });
-#endif
+    if (isDedicated)
+    {
+        Cmd_AddCommand("vr_geomod_dump", [] { geomod::dump(nullptr); });
+        Cmd_AddCommand("vr_geomodx_dump", [] { geomod::dumpBlasts(-1); });
+    }
     carveperf::registerCommands();
     ladders::registerCommands();
     geomodprotect::registerCommands();
     carveislandstest::registerCommands();
     box3d::init();
-#ifdef QVR_DEDICATED
-    Cmd_AddCommand("vr_scenario", [] { scenario::command(nullptr); });
-#endif
+    if (isDedicated)
+    {
+        Cmd_AddCommand("vr_scenario", [] { scenario::command(nullptr); });
+    }
     voicechat::serverInit();
     closequarters::init();
     rangerhead::init();
@@ -207,10 +211,6 @@ extern "C" void VR_ServerInit()
     meleeroom::registerServerCommands();
     weaponwheel::registerPick();
     VR_QCCpp_Init();
-}
-
-extern "C" void VR_ServerStopDownloads()
-{
 }
 
 extern "C" void VR_ServerShutdown()

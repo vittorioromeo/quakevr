@@ -449,10 +449,7 @@ void grabRead ()
 	const Ent p (bt.player);
 	const Ent b (bt.bayonet);
 	const bool held = qc::VR_Carry_Held (p, bt.hand) == b;
-	#ifdef QVR_DEDICATED
-	bt.grabGap = 0.0f;
-	const float handle = 0.0f;
-	#else
+	#ifndef QVR_DEDICATED
 	bt.grabGap = qvr::viewprobes::lastCarryCheckGap (bt.hand == handMain ? 1 : 0);
 	const float handle = qvr::viewprobes::lastCarryCheckHandle (bt.hand == handMain ? 1 : 0);
 	#endif
@@ -471,7 +468,11 @@ void grabRead ()
 		           g.turn);
 	}
 	const char* how = bt.grabCase == grabCaseH ? "H-grabbed" : "force-grabbed";
+	#ifdef QVR_DEDICATED
+	Con_Printf ("bayonet3: %s (%s): held %d, grip measurements skipped (requires local viewer)\n", how, what, held);
+	#else
 	Con_Printf ("bayonet3: %s (%s): held %d, fist gap %.2f cm, handle %.2f cm off the grip\n", how, what, held, bt.grabGap, handle);
+	#endif
 	Con_Printf ("bayonet3: angles: bayonet %.1f %.1f %.1f at %.1f %.1f %.1f off him, him %.1f %.1f, view %.1f %.1f\n",
 	            b->angles.x,
 	            b->angles.y,
