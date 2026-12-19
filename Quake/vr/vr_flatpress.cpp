@@ -39,6 +39,7 @@
 #include "vr_flatsight.hpp"
 #include "vr_flatswim.hpp"
 #include "vr_geom.hpp"
+#include "vr_grasp.hpp"
 #include "vr_grip.hpp"
 #include "vr_held.hpp"
 #include "vr_main.hpp"
@@ -48,6 +49,7 @@
 #include "vr_seat.hpp"
 #include "vr_testkit.hpp"
 #include "vr_twohand.hpp"
+#include "vr_view.hpp"
 #include "vr_weapon_ids.h"
 
 #include "Zancle/Base/Strcmp.hpp"
@@ -499,6 +501,12 @@ void frame()
     bool       wanted = false;
     float      share = 0.f, target = 0.f;
     const bool coming = flatsight::regrip(HAND_OFF, wanted, share, target) && share < target - 0.001f;
+    const auto thumb  = [](int h)
+    {
+        view::DrawnGrip g;
+        return view::drawnGrip(h, g) ? (g.curl[0][0] + g.curl[0][1] + g.curl[0][2]) / 3.f : -1.f;
+    };
+    static_assert(HAND_OFF == 0 && HAND_MAIN == 1);
     detail::testFrame(
         {seat,
          reach(),
@@ -517,7 +525,8 @@ void frame()
          coming,
          flatsight::adsShare(),
          palmError(),
-         flathand::takes(flathand::User::Button, HAND_OFF, {})});
+         flathand::takes(flathand::User::Button, HAND_OFF, {}),
+         {thumb(HAND_OFF), thumb(HAND_MAIN)}});
 }
 
 void apply(hands::State& s, const glm::vec3& aim)
@@ -714,6 +723,17 @@ float openShare(int h)
     return h >= 0 && h == rs.hand && running()
                ? geom::smooth01(rs.share) * za::clamp(vr_flat_press_open.value, 0.f, 1.f)
                : 0.f;
+}
+
+float thumbShare(int h)
+{
+    return openShare(h) * za::clamp(vr_flat_press_thumb.value, 0.f, 1.f);
+}
+
+glm::quat thumbSpread()
+{
+    // (The solver's swing is positive towards the little finger: out is the other way.)
+    return grasp::thumbTurn(0.f, -za::clamp(vr_flat_press_thumb_out.value, -60.f, 60.f), 0.f);
 }
 
 

@@ -15478,6 +15478,24 @@ His words: "a real 3d portal-like "preview" of the target location instead of a 
   by the game itself (as the motion review's) would also serve those who never run Setup, but loads a second game beside
   the one in play: not worth it, the shimmer shows until their first visit.
 
+## pressthumb: the thumb open at a wall button (branch agent/pressthumb, 2026-12-19)
+
+His words, flat-screen play: "the thumb seems to be curled in instead of being spread out, which would make more sense
+for an open palm pose that is about to press a big button". Of three angles he picked the straight thumb (A), no extra
+spread.
+
+- **Why.** Flat play's thumb is always closed (`targetCurl`, vr_view.cpp: 1 outside a headset, whatever its touch). The
+  reach (`flatpress::openShare`) let go of the grip, the trigger and the thumb's touch: the four fingers opened, the
+  thumb didn't.
+- **Now** the reach opens the thumb by the same share (`flatpress::thumbShare`; tunable `vr_flat_press_thumb`, 1),
+  straight beside the palm. `vr_flat_press_thumb_out` (degrees, 0) turns its base further from the index finger in the
+  palm's plane (`thumbSpread`). Eased as the grasp is: no jump on the way out, at the press or back. Both hands, both hand shapes (the skins and
+  gloves are on the same joints); the other players see it (the drawn hand is sent). Other flat poses and VR: unchanged.
+- **Pictures:** kit `scratch/hub/pressthumb_right.png`, `_left.png` (before, 0 (his pick), 15 and 30 degrees; the reach and the
+  press, from the eye and from beside the hand), `_feminine.png`.
+- **Test:** `vr_flatpress_test`: the drawn thumb as each of the three cases' hands presses (curled 0.5 of 5 at most) and
+  its largest change in a frame, from the reach to the way back.
+
 ## hubbutton: the hub's buttons as carved stone with embers (branch agent/hubbutton, 2026-12-19)
 
 His words: "Replace the button textures with something that fits the aesthetic more, but still has the recognizable red
@@ -15506,4 +15524,6 @@ glowing center with well-made bump/parallax reliefs". Of three styles drawn he p
 - **No lamps:** `hubstone` and `hubstoneoff` are `lightshoot 0` (geomod_textures.txt), as `basebtn` is.
 - **Other maps** keep id's button. No engine or game code changed.
 - **Cost:** no light and no face more; eight 256 x 256 textures, in the hub alone.
-- **Tests**, on the hub compiled with them (the fast preset): @TESTS@
+- **Tests**, on the hub compiled with them (the fast preset): flatpress_strafe_test 11/0,
+  hub_start_test 7/0, hub_picture_test 17/0, `vr_shootlights_test s5_detect +0hubstone=0 +ahubstone=0 hubstoneoff=0` 9/0;
+  bsp_holes: none. Not tried: a headset, the Quest, GPU time, the final light preset.
