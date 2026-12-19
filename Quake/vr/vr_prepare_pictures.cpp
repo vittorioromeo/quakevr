@@ -66,6 +66,36 @@ void pinSettings()
     Cvar_Set("vr_tips", "0");   // (one shown here would be marked seen)
 }
 
+// Whether a map's file is a whole one, by its header: the engine ends the process (Sys_Error) over one that isn't, and
+// with it the campaigns still to come.
+bool mapIsWhole(const char* map)
+{
+    FILE*     file   = nullptr;
+    const int length = COM_FOpenFile(va("maps/%s.bsp", map), &file, nullptr);
+    if (!file)
+    {
+        return false;
+    }
+    dheader_t  header{};
+    const bool read = fread(&header, sizeof(header), 1, file) == 1;
+    fclose(file);
+    const int version = LittleLong(header.version);
+    if (!read || (version != BSPVERSION && version != BSP2VERSION_2PSB && version != BSP2VERSION_BSP2 &&
+                  version != BSPVERSION_QUAKE64))
+    {
+        return false;
+    }
+    for (const lump_t& lump : header.lumps)
+    {
+        const int at = LittleLong(lump.fileofs), size = LittleLong(lump.filelen);
+        if (at < 0 || size < 0 || at > length || size > length - at)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
 void concluded(const char* how, int& count)
 {
     walk.say(va("picture %s %s %.1f", VR_CampaignFolder(walk.campaigns[walk.at]), how, Sys_DoubleTime() - walk.since));
@@ -84,6 +114,11 @@ void next()
                 static_cast<int>(walk.campaigns.size()),
                 VR_CampaignFolder(campaign)));
     if (VR_ActiveCampaign() != campaign && !VR_SelectCampaignNoMapNative(campaign)) // (AD, Dwell, Quoth: experimental)
+    {
+        concluded("failed", walk.failed);
+        return;
+    }
+    if (!mapIsWhole(VR_CampaignStartMap(campaign)))
     {
         concluded("failed", walk.failed);
         return;

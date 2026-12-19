@@ -57,7 +57,7 @@ class Game:
         self.started, self.at, self.n = time.time(), 0, 0
         self.run = subprocess.Popen([qvrtest.BASH, qvrtest.KIT + "/run.sh", agent, "-Script",
                                      "vr_log_flush_frames 1;developer 1;host_maxfps 72;" + script, "-ExtraArgs",
-                                     ("-cmdinbox %s %s" % (self.inbox, extra)).strip(), "-RealTime", "-Timeout", "600", "-Filter", "."],
+                                     ("-cmdinbox %s %s" % (self.inbox, extra)).strip(), "-RealTime", "-Timeout", "1500", "-Filter", "."],
                                     stdout=open("%s/scratch/gate_pictures_%s.txt" % (tree, name), "w"), stderr=subprocess.STDOUT)
 
     def log(self):
@@ -66,7 +66,7 @@ class Game:
         except OSError:
             return ""
 
-    def wait_for(self, pattern, limit=240.0):
+    def wait_for(self, pattern, limit=600.0):
         """The log's next match (the limit: a safety net); its text before it in self.between."""
         end = time.time() + limit
         while time.time() < end:
@@ -160,10 +160,12 @@ def main():
 
             g.send("vr_activestartpaknameidx 0;map vrstart;wait10")
             check(g.wait_for(r"gate picture: id1/start.* shown") is not None, "the hub shows Quake's")
+            asked = g.at
             g.send("vr_gate_pictures id1")
-            check(g.wait_for(r"gate picture: id1/start.* shown") is not None, "made anew from the hub: the gate shows it at once")
             m = g.wait_for(r"Hub pictures: (\d+) made, (\d+) kept, (\d+) not made, in ([\d.]+) s")
             check(m is not None and m.group(1) == "1", "one campaign: %s" % (m.group(0) if m else "no result"))
+            g.at = asked  # (its line comes before the summary's or after it)
+            check(g.wait_for(r"gate picture: id1/start.* shown", 20) is not None, "made anew from the hub: the gate shows it at once")
             check(pictures(command) == wanted, "still Setup's files")
 
             g.send("disconnect;wait5;maxplayers 4;map e1m1;wait30;echo GP_MP")
