@@ -15549,9 +15549,12 @@ His aim: the same Quake look, more mood and coherence. He chose "moon" of the fi
 - **The lake.** A dark texture of ours. Its glints came from a fixed light nearly overhead; the worldspawn's `_qvr_moon`
   `"<yaw> <height>"` turns them to the moon (the direction goes in the foam colours' three spare numbers). Maps
   without the key are as before. How high and fast the waves are is the player's setting, for every map: unchanged.
-- **Cost:** 5 more lights (84 to 89, baked: nothing in play), 125 more world faces of 68,689, 110 k more texels in the
+- **Cost:** 12 more lights (84 to 96, baked: nothing in play), 125 more world faces of 68,689, 110 k more texels in the
   map, and the ground's normal and shine maps (under 1.5 MB of video memory with mipmaps). In the shaders: one more
-  texture read on the terrace's and paths' pixels, none elsewhere. GPU time not measured.
+  texture read on the terrace's and paths' pixels, none elsewhere. Both eyes' GPU time
+  on the terrace (PC, mock headset's eyes at 2048 x 2048, ThinLTO, old hub and new in turn three times, medians; the new
+  map had hubtext's boards too): 2.09 to 2.39 ms from his spot (new runs 2.13 to 2.47, so noisy), 2.01 to 2.04 from
+  across, 1.90 to 1.96 looking at the ground. Not measured on the Quest.
 - **Second pass** (his notes on the first version's pictures).
   - *The floor* was pale because of its sheen, not its stone: every texel had some, and near a fire it added up to
     white. Now only texels where water stands have any, the stone is about half as bright, and the flags are 14 units
