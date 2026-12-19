@@ -132,6 +132,7 @@ Flat-screen or VR: Break the crates and barrels of a few campaign maps: about on
 Flat-screen or VR: On a fresh map, find a crate or barrel stacked on another and break the lower one. The upper one should fall at once instead of hanging in the air. Loading your sleepbug0 save should also drop its floating crate onto the barrel. {tags:vr,flatscreen} {test:e1m1_crates}
 Flat-screen or VR: enter Quake from the hub once, then come back: the stone arch's teleporter now shows Quake's start hall with depth, a thin shimmer over it; lean or step from side to side and the pillars shift against the hall behind {tags:vr,flatscreen} {test:hub_start_test}
 Flat-screen or VR: choose another campaign on the lecterns: the arch never shows Quake's hall for it; the plain shimmer until you have entered that campaign once, then its own first map {tags:vr,flatscreen,mods} {test:hub_start_test}
+Flat-screen: walk up to a wall button with a free hand: it reaches out as an open palm with the thumb straight beside it, no longer curled in, all the way through the press and back; try it with empty hands (right hand), then with the shotgun (left hand) {tags:flatscreen} {test:flat_button_press}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
