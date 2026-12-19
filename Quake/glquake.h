@@ -687,6 +687,7 @@ typedef struct glprogs_s {
 	GLuint		amb_sunvol_cached; // QVR: filtered dust lattice for the sun volume
 	GLuint		amb_sunvol_fetch; // QVR: its variant reading the scene's depth in the tile (the Quest's eyes: no distances; questcrash)
 	GLuint		amb_sunvol_composite; // QVR: half-res sun volume additive composite (vr/vr_amb_sunvol.cpp)
+	GLuint		carvedtext; // QVR: the signs' cut letters (vr/vr_carvedtext.cpp)
 	GLuint		moss; // hanging moss and roots (vr/vr_amb_moss.cpp, ambmoss)
 	GLuint		ambwebs; // the cobwebs and the flies (vr/vr_amb_webs.cpp, vr/vr_amb_flies.cpp)
 	// QVR END

@@ -109,6 +109,7 @@ DEEP = [(1160, -1110, 260)]
 PIER = dict(x=-1200, y0=-850, y1=-1370, z=24, w=104)
 ARRIVAL = (-1170, -760)
 STAIR1 = dict(cx=-1200, cy=-500, dx=0, dy=-1, zb=16, zt=112, run=12, w=96)   # (its top edge, the way down)
+GATE_SIGN = dict(y=46 - 24, z=112 + 16 + 182, half=84, tall=34)             # the board over the gate (its front's y, foot)
 TERRACE = dict(x=-1150, y=-150, r=232, rx=280, z=112)  # (an ellipse: r north-south, rx east-west; hubladder)
 GATE = dict(x=-1150, y=46)                                                  # the teleporter (faces south)
 # the Next Run panel (runpanel, his words 2026-12-03: the run setup immersive in VR): a tall menu panel on a stone slab
@@ -865,9 +866,10 @@ def build_arrival(mw):
     out.append(box(bx - 80, by - 5, g + 112, bx + 80, by + 5, g + 118, wood("beam", (1, 0, 0))))
     # the quick-start stand: a panel on two posts, facing south
     qx, qy = QUICK
-    out.append(box(qx - 40, qy - 4, g + 6, qx + 40, qy + 4, g + 70, wood("board", (1, 0, 0))))
+    out.append(box(qx - 40, qy - 4, g + 6, qx + 40, qy + 4, g + 104, wood("board", (1, 0, 0))))
+    out.append(box(qx - 50, qy - 6, g + 104, qx + 50, qy + 6, g + 110, wood("beam", (1, 0, 0))))  # (its words: hubtext)
     for sx in (-44, 44):
-        post(out, qx + sx, qy, g - 10, g + 76, 4)
+        post(out, qx + sx, qy, g - 10, g + 104, 4)
     # the Continue lectern, left of the stand (its button: build_entities' last entity), as the campaigns' lecterns
     cx, cy = CONTINUE_STAND
     hw = LECTERN_HALF
@@ -960,6 +962,20 @@ def build_terrace(mw):
                 for yy in (gy - 15, gy + 15):
                     q.append((gx + rr * math.cos(a), yy, spring + rr * math.sin(a)))
         out.append(hull(q, T("block", mode="face", scale=0.5)))
+    # its sign (hubtext): a board hung before the arch's crown on two iron straps; its words are cut into it
+    sx0, sx1, sy, sz = gx - GATE_SIGN["half"], gx + GATE_SIGN["half"], GATE_SIGN["y"], GATE_SIGN["z"]
+    out.append(box(sx0, sy, sz, sx1, sy + 4, sz + GATE_SIGN["tall"], wood("board", (1, 0, 0))))
+    for k in (-1, 1):
+        kx = gx + k * 62
+        out.append(box(kx - 3, sy - 1, sz - 2, kx + 3, sy + 5, sz + GATE_SIGN["tall"] + 2, T("iron", scale=0.5)))
+        out.append(box(kx - 2, gy - 12, spring + 28, kx + 2, gy - 8, sz + GATE_SIGN["tall"] - 4, T("iron", scale=0.5)))
+        for az in (sz + 5, sz + GATE_SIGN["tall"] - 9):  # (its bars stand on the arch's shoulders)
+            out.append(box(kx - 2, sy + 5, az, kx + 2, gy - 12, az + 4, T("iron", scale=0.5)))
+        # ... and a lantern hung before each end, that lights the words from below
+        out.append(box(gx + k * 76 - 1, sy - 24, sz + 14, gx + k * 76 + 1, sy, sz + 16, T("iron", scale=0.5)))
+        lantern(mw, out, gx + k * 76, sy - 22, sz - 4, 90, hang=8, side=(-k, 0))
+    # (the lanterns' light on the words: from between them, theirs grazes the board)
+    ent(mw, "light", gx, sy - 56, sz - 12, light=230, _color="1 0.75 0.45", wait=0.9)
     # the portal's surface: the opening (a rectangle with a half circle on top), not solid
     q = []
     for yy in (gy - 1, gy + 1):
@@ -1562,10 +1578,49 @@ def button_tex(lo, hi, d, key="button"):
     return spec
 
 
-def button(mw, label, command, x, y, z, angle, depth=6, size=BUTTON_SIZE, scale="0.2", key="button"):
+LOOK_WOOD, LOOK_GILT, LOOK_IRON, LOOK_IRON_DARK = 1, 2, 3, 4  # worldtext::Look (vr_worldtext.hpp): letters cut into ...
+SIGN_LOOK = int(os.environ.get("VRSTART_SIGNS", LOOK_WOOD))      # the boards'
+# the buttons' plates': iron, or a wooden one (several, "3,1,2": one after another, to compare them)
+PLATE_LOOKS = [int(v) for v in os.environ.get("VRSTART_PLATES", str(LOOK_IRON)).split(",")]
+
+
+def name_plate(mw, x, y, z, angle, width, tall, look):
+    """A plate on the panel at (x, y, z: its middle on the panel), facing away from `angle` (a button's way in): iron with
+    four rivets, or wood in an iron frame's two bands. Returns its front's middle, where its words are cut."""
+    a = math.radians(angle)
+    dx, dy = round(math.cos(a)), round(math.sin(a))
+    out = part(mw, "name plates")
+
+    def piece(u0, u1, v0, v1, o0, o1, tex):  # along the panel, up, out of it
+        xs = (x - dx * o0 + dy * u0, x - dx * o1 + dy * u1)
+        ys = (y - dy * o0 + dx * u0, y - dy * o1 + dx * u1)
+        out.append(box(min(xs), min(ys), z + v0, max(xs), max(ys), z + v1, tex))
+
+    w, h = width / 2, tall / 2
+    if look in (LOOK_WOOD, LOOK_GILT):
+        piece(-w, w, -h, h, 0, PLATE_OUT, wood("board", (abs(dy), abs(dx), 0)))
+        for s in (-1, 1):
+            piece(min(s * w, s * (w + 1.5)), max(s * w, s * (w + 1.5)), -h - 0.5, h + 0.5, 0, PLATE_OUT + 0.75, T("iron", scale=0.5))
+    else:
+        piece(-w - 1, w + 1, -h, h, 0, PLATE_OUT, T("iron", scale=0.5))
+        for s in (-1, 1):
+            for v in (-1, 1):
+                u, t = s * (w + 0.1), v * (h - 1.1)
+                piece(u - 0.6, u + 0.6, t - 0.6, t + 0.6, PLATE_OUT, PLATE_OUT + 0.6, T("trim", scale=0.5))
+    return (x - dx * PLATE_OUT, y - dy * PLATE_OUT, z)
+
+
+LECTERN_PLATE = (26, 9.6, 14.6)  # on the campaigns' stones, over the button, under the cap
+STAND_PLATE = (30, 9.6, 14.6)
+PLATE_OUT = 1.5  # how far a name plate stands out of its panel
+
+
+def button(mw, label, command, x, y, z, angle, depth=6, size=BUTTON_SIZE, scale="0.2", key="button", plate=None):
     """A func_button running `command` (buttonEffect 3), `label` above it (QC's buttons.qc: 12 over its centre, 6 in
     front); pushed towards `angle` (90 or 270 here). (x, y): the middle of its back, on the panel it is set in; z: its
-    centre's height; it stands `depth` out of the panel, `size` square."""
+    centre's height; it stands `depth` out of the panel, `size` square. `plate` (across, up and down, its middle's height
+    over the button's): the label is cut into a plate there instead (name_plate; the game greys it out itself where the
+    button can't be used: buttons.cpp VR_Button_LabelGrey)."""
     a = math.radians(angle)
     d = (round(math.cos(a)), round(math.sin(a)), 0.0)
     h = size / 2
@@ -1573,9 +1628,17 @@ def button(mw, label, command, x, y, z, angle, depth=6, size=BUTTON_SIZE, scale=
     fx, fy = x - d[0] * depth, y - d[1] * depth
     lo = (min(x, fx) - rx, min(y, fy) - ry, z - h)
     hi = (max(x, fx) + rx, max(y, fy) + ry, z + h)
+    cut = {}
+    if plate:
+        look = PLATE_LOOKS[0]
+        PLATE_LOOKS.append(PLATE_LOOKS.pop(0))
+        at = name_plate(mw, x, y, z + plate[2], angle, plate[0], plate[1], look)
+        cut = {"worldtext_look": str(look), "worldtext_box": "%g %g 0" % (plate[0] - 2.5, plate[1] - 2.2),
+               "worldtext_at": "%g %g %g" % at}
+        scale = "0.5"
     mw.add({"classname": "func_button", "buttonEffect": "3", "targetname": command + "\\n", "worldtext": label,
             "worldtext_halign": "1", "worldtext_scale": scale, "angle": str(angle), "wait": "1", "speed": "50",
-            "lip": "4", "sounds": "1"}, [box(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], button_tex(lo, hi, d, key))])
+            "lip": "4", "sounds": "1", **cut}, [box(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], button_tex(lo, hi, d, key))])
 
 
 def banner(mw, text, x, y, z, angle, scale="0.3", speed=None):
@@ -1585,6 +1648,14 @@ def banner(mw, text, x, y, z, angle, scale="0.3", speed=None):
     if speed:
         k["speed"] = str(speed)
     mw.add(k)
+
+
+def sign(mw, text, x, y, z, angle, width, tall, scale="1", look=None):
+    """Words cut into the surface at (x, y, z), which faces `angle`: capitals 8 * scale units tall, less if the words would
+    leave `width` x `tall` (vr_carvedtext.cpp)."""
+    mw.add({"classname": "func_worldtext_banner", "worldtext": text, "worldtext_halign": "1", "worldtext_scale": scale,
+            "worldtext_look": str(look or SIGN_LOOK), "worldtext_box": "%g %g 0" % (width, tall), "angle": str(angle),
+            "origin": "%g %g %g" % (x, y, z)})
 
 
 def tip(mw, name, message, x, y, z, distance=200, target=None, size=None):
@@ -1642,15 +1713,16 @@ def build_entities(mw):
     mw.add({"classname": "info_player_start", "origin": "%d %d %d" % (p["x"], p["y1"] + 60, p["z"] + 24), "angle": "90"})
     # ---- the arrival
     wx, wy = WELCOME
-    banner(mw, N.join(["WELCOME TO QUAKE VR", "", "Follow the torches up the steps:", "the campaigns, then the settings,",
-                       "the firing range and the lookout."]), wx, wy - 5, 14 + 92, 270, "0.4")
-    banner(mw, N.join(["Walk with the stick; turn with the other.", "In the water: stroke with your arms."]),
-           wx, wy - 5, 14 + 64, 270, "0.3")
+    sign(mw, "WELCOME TO QUAKE VR", wx, wy - 3, 14 + 101, 270, 122, 10)
+    sign(mw, N.join(["Follow the torches up the steps:", "the campaigns, then the settings,", "the firing range and the lookout."]),
+         wx, wy - 3, 14 + 82.5, 270, 122, 19)
+    sign(mw, N.join(["Walk with the stick; turn with the other.", "In the water: stroke with your arms."]),
+         wx, wy - 3, 14 + 63.5, 270, 122, 10)
     qx, qy = QUICK
-    banner(mw, N.join(["NEW TO VR?", "The tutorial teaches the basics;", "calibration fits the game to your body."]),
-           qx, qy - 6, 14 + 96, 270, "0.3")
-    button(mw, "VR" + N + "TUTORIAL", "skill 0; map vrtutorial", qx - 19, qy - 4, 14 + 40, 90)  # (on Easy: the start flow's)
-    button(mw, "VR" + N + "CALIBRATION", "map vrcalibration", qx + 19, qy - 4, 14 + 40, 90)
+    sign(mw, "NEW TO VR?", qx, qy - 4, 14 + 94, 270, 72, 8)
+    sign(mw, N.join(["The tutorial teaches the basics;", "calibration fits the game", "to your body."]), qx, qy - 4, 14 + 79, 270, 72, 14)
+    button(mw, "VR" + N + "TUTORIAL", "skill 0; map vrtutorial", qx - 19, qy - 4, 14 + 40, 90, plate=STAND_PLATE)  # (on Easy: the start flow's)
+    button(mw, "VR" + N + "CALIBRATION", "map vrcalibration", qx + 19, qy - 4, 14 + 40, 90, plate=STAND_PLATE)
     tip(mw, "vs2_welcome", "Welcome! Walk with the stick and follow" + N + "the torches up to the campaigns.",
         p["x"], p["y1"] + 160, p["z"] + 40, 260)
     # ---- the campaign terrace
@@ -1658,10 +1730,11 @@ def build_entities(mw):
     zb = t["z"]
     for (label, cmd), lx in zip(CAMPAIGNS, LECTERNS_X):
         cx = gx + lx
-        button(mw, label, cmd, cx, LECTERN_Y, zb + 42, 90)
+        button(mw, label, cmd, cx, LECTERN_Y, zb + 42, 90, plate=LECTERN_PLATE)
     # (no boards over the row: the mods' "MODS" / "MOD AND ARENA" and the campaign data board went, his note 2026-11-23)
-    banner(mw, N.join(["CHOOSE A CAMPAIGN", "Press its stone, then step into the teleporter."]),
-           gx, gy - 24, zb + 16 + 205, 270, "0.45")
+    gs = GATE_SIGN
+    sign(mw, "CHOOSE A CAMPAIGN", gx, gs["y"], gs["z"] + 22, 270, 112, 14, "1.5")
+    sign(mw, "Press its stone, then step into the teleporter.", gx, gs["y"], gs["z"] + 7.5, 270, 112, 8)
     tip(mw, "vs2_campaign", "Press a campaign's stone with your hand," + N + "then walk into the teleporter.",
         gx - 110, LECTERN_Y - 10, zb + 50, 220, target=CAMPAIGNS[0][1] + "\\n")
     # the Next Run panel (the engine's "Next Run" page: Run Setup's rows; a headset's and a flat screen's, the teleporter
@@ -1681,8 +1754,14 @@ def build_entities(mw):
     banner(mw, N.join(["MOVING AND GRAPHICS", "More: {menu:Locomotion}"]), -108, y1 - 23, z + 116, 270, "0.3")
     banner(mw, N.join(["IMMERSION AND GRAPHICS", "More: {menu:Body and Display}"]), -108, y0 + 23, z + 116, 90, "0.3")
     # (over the way in, between the torches on either side of it: it stood in front of one of them)
-    banner(mw, N.join(["SETTINGS", "Point at a panel and pull the trigger;", "on a desktop screen: aim, then attack."]),
-           x0 - 30, 0.5 * (y0 + y1), z + 92, 180, "0.3")
+    hy, hz = 0.5 * (y0 + y1), z + 92
+    out = part(mw, "pavilion: sign")
+    out.append(box(x0 - 30, hy - 46, hz - 15, x0 - 26, hy + 46, hz + 15, wood("board", (0, 1, 0))))
+    out.append(box(x0 - 31, hy - 49, hz + 15, x0 - 25, hy + 49, hz + 19, wood("beam", (0, 1, 0))))
+    for k in (-38, 38):  # (hung from the roof)
+        out.append(box(x0 - 29, hy + k - 1, hz + 19, x0 - 27, hy + k + 1, z + 184, T("iron", scale=0.5)))
+    sign(mw, "SETTINGS", x0 - 30, hy, hz + 8, 180, 84, 10)
+    sign(mw, N.join(["Point at a panel and pull the trigger;", "on a desktop screen: aim, then attack."]), x0 - 30, hy, hz - 6, 180, 84, 12)
     # ---- the firing range: guns and ammunition on the benches, targets down the lanes
     lx = rg["line"] - 17
     top = rg["z"] + 44
@@ -1745,7 +1824,7 @@ def build_entities(mw):
     # a player's "after a restart there is no 'continue'"): the newest save of a campaign's map loaded (vr_continue,
     # Quake/vr/vr_continue.cpp). QC's func_button removes it when there is none (vr_continue_available); the engine
     # shows the save's map, campaign and time on a screen above it (vr_setup.cpp's drawOptionScreens).
-    button(mw, "CONTINUE", "vr_continue", CONTINUE_STAND[0], CONTINUE_STAND[1], 14 + 42, 90)
+    button(mw, "CONTINUE", "vr_continue", CONTINUE_STAND[0], CONTINUE_STAND[1], 14 + 42, 90, plate=LECTERN_PLATE)
 
 
 WORLD_KEYS = {

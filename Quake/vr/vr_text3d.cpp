@@ -47,6 +47,7 @@
 #include "vr_flail.hpp"
 #include "vr_dynamite_fx.hpp"
 #include "vr_hue.hpp"
+#include "vr_carvedtext.hpp"
 #include "vr_worldtext.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_lighter_pose.hpp"
@@ -2478,6 +2479,7 @@ extern "C" void VR_DrawSceneOpaque()
     }
 
     decals::draw();
+    carvedtext::draw();  // the signs' cut letters (vr_carvedtext.cpp)
     shootlights::draw(); // the shot-out lamps dark, the hit ones flickering (vr_shootlights_client.cpp)
     {
         QVR_TRACY_SCOPE(zoneShadows, "text3d shadows"); // (profiling builds, perf2)
@@ -2518,6 +2520,10 @@ extern "C" void VR_DrawSceneOpaque()
         for (za::SizeT i = 0; i < worldTexts.size(); i++)
         {
             const worldtext::WorldText& wt = worldTexts[i];
+            if (wt.look != worldtext::Look::Screen)
+            {
+                continue; // (cut into the wall: carvedtext::draw)
+            }
             if (boardCrt() > 0.f || worldtext::isPanel(wt.text.cStr()))
             {
                 layoutBoard(i, wt);

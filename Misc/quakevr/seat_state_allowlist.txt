@@ -488,6 +488,8 @@ Quake/vr/vr_bttrails.cpp|bttrailsScratch Scratch Reusable bttrails buffers, rele
 Quake/vr/vr_builtins.cpp|pullSearch Scratch Reusable force-grab search buffers, released at map change.
 Quake/vr/vr_builtins_held.inc|unseenScratch Scratch Reusable unseenfar buffers, released at map change.
 Quake/vr/vr_bullettime.cpp|bullettimeScratch Scratch Reusable bullet time buffers, released at map change.
+Quake/vr/vr_carvedtext.cpp|scratch Scratch Reusable carved text buffers, released at map change.
+Quake/vr/vr_carvedtext.cpp|letters AssetCache The signs' letters' picture, the same for every seat.
 Quake/vr/vr_cellcord.cpp|cellcordScratch Scratch Reusable cellcord buffers, released at map change.
 Quake/vr/vr_chainsaw.cpp|chainsawScratch Scratch Reusable chainsaw buffers, released at map change.
 Quake/vr/vr_checklist.cpp|checklistState Cache The developer checklist follows the installation.

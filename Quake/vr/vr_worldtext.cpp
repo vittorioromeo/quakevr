@@ -258,6 +258,15 @@ void clientParse(int subcmd)
         case QVR_SVC_WORLDTEXT_SCALE:
             wt.scale = MSG_ReadFloat();
             break;
+        case QVR_SVC_WORLDTEXT_LOOK:
+        {
+            const int look = MSG_ReadByte();
+            wt.look        = (look & 127) < static_cast<int>(Look::Count) ? static_cast<Look>(look & 127) : Look::Wood;
+            wt.dim         = (look & 128) != 0;
+            wt.box.x       = MSG_ReadFloat();
+            wt.box.y       = MSG_ReadFloat();
+            break;
+        }
         default:
             Host_Error("svc_quakevr: bad world text command %d", subcmd);
     }

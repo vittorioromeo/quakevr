@@ -1558,6 +1558,7 @@ Quake/vr/vr_carve_view.cpp|@cl 3
 Quake/vr/vr_carve_view.cpp|@cl_entities 1
 Quake/vr/vr_carve_view.cpp|@cls 4
 Quake/vr/vr_carve_view.cpp|@loop:for(inte=1;e<cl.num_entities;++e) 1
+Quake/vr/vr_carvedtext.cpp|@cl 1
 Quake/vr/vr_carveislands_test.cpp|@qcvm 2
 Quake/vr/vr_carveislands_test.cpp|@sv 2
 Quake/vr/vr_carvesupport.cpp|@qcvm 2

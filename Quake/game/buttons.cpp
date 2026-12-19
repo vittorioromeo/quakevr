@@ -1466,8 +1466,8 @@ void func_button (Ent self)
 		return;
 	}
 	// if(button_campaign_unavailable())
-	t0 = qc::button_campaign_unavailable (self) != 0.0f;
-	if (QI (t0))
+	const bool unavailable = qc::button_campaign_unavailable (self) != 0.0f;
+	if (unavailable && self->worldtext_look == 0.0f) // (hubtext: a cut label is greyed out instead)
 	{
 		// self.worldtext = strcat(self.worldtext, "\n(unavailable)");
 		self.set (&qfields::worldtext, bi::strcat (self->worldtext, qstr::nl_unavailable));
@@ -1659,7 +1659,29 @@ void func_button (Ent self)
 			// worldtext_hsetscale(wth, self.worldtext_scale);
 			bi::worldtext_hsetscale (wth, self->worldtext_scale);
 		}
+		self.set (&qfields::vr_label, wth + 1.0f);
+		if (self->worldtext_look != 0.0f) // hubtext: cut into the plate the map has for it
+		{
+			if (self->worldtext_at != glm::vec3 (0.0f, 0.0f, 0.0f))
+			{
+				bi::worldtext_hsetpos (wth, self->worldtext_at);
+				self.set (&qfields::vr_button_label_top,
+				          (self->worldtext_at.z + (self->worldtext_box.y * 0.5f)) - qc::realorigin (self).z -
+				              (self->size.z * 0.5f));
+			}
+			qc::VR_Button_LabelGrey (self, unavailable);
+		}
 		// };
+	}
+}
+
+// hubtext: button `self`'s cut label (worldtext_look) greyed out, as one that can't be used, or as it was. (A screen's: nothing.)
+void VR_Button_LabelGrey (Ent self, bool grey)
+{
+	QCPP_VM ();
+	if (self->vr_label != 0.0f && self->worldtext_look != 0.0f)
+	{
+		bi::worldtext_hsetlook (self->vr_label - 1.0f, self->worldtext_look, grey ? 1.0f : 0.0f, self->worldtext_box);
 	}
 }
 
@@ -1894,6 +1916,10 @@ void func_worldtext_banner (Ent self)
 	{
 		// worldtext_hsetscale(wth, self.worldtext_scale);
 		bi::worldtext_hsetscale (wth, self->worldtext_scale);
+	}
+	if (self->worldtext_look != 0.0f) // hubtext: cut into what is behind it
+	{
+		bi::worldtext_hsetlook (wth, self->worldtext_look, 0.0f, self->worldtext_box);
 	}
 	// if(self.lip > 1)
 	if (self->lip > 1.0f)

@@ -224,6 +224,7 @@ enum SvcQuakeVr : int
     QVR_SVC_SHOOTLIGHT = 73, // [byte kind][long surface][byte region][short tile s][short tile t] (a hit: then [coord3
                              // at][char3 normal*127][byte damage]): a lamp of a light texture hit (unreliable, to all)
                              // or broken (reliable, each client in order: vr_shootlights.cpp; kinds there)
+    QVR_SVC_WORLDTEXT_LOOK = 74, // [short handle][byte worldtext::Look, + 128 greyed][float2 the room its letters have]
 };
 inline constexpr int ADHUD_DATA = 1 << 13; // STAT_QVR_ADHUD: AD's data in play on the server (vr_ad.cpp clientDataInPlay)
 inline constexpr int ropeEnded = 255;      // QVR_SVC_ROPE's count: the beam's rope ended (no corners follow)

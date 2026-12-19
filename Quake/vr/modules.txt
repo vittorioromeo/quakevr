@@ -446,7 +446,7 @@ client local vr/vr_rigseq vr/vr_waveeditor
 server authoritative vr/vr_rigseq_server vr/vr_wave_catalog
 client local vr/vr_arenacards vr/vr_arenaxray
 server authoritative vr/vr_arenacards_server vr/vr_arenaxray_server
-client local vr/vr_tips vr/vr_worldtext
+client local vr/vr_carvedtext vr/vr_tips vr/vr_worldtext
 server authoritative vr/vr_tips_server vr/vr_worldtext_server
 shared stateless vr/vr_signs_wire
 client local vr/vr_modelcollide

@@ -2543,6 +2543,23 @@ QVR_FIRE_LIGHT_GLSL
 "}\n";
 // QVR END
 
+// QVR BEGIN: letters cut into signs (vr/vr_carvedtext.cpp): their squares on the surface, multiplying what is drawn there
+static const char carvedtext_vertex_shader[] =
+FRAMEDATA_BUFFER
+"\n"
+CARVEDTEXT_UBO
+"\n"
+CARVEDTEXT_VERTEX_MAIN;
+
+static const char carvedtext_fragment_shader[] =
+FRAMEDATA_BUFFER
+"\n"
+"#define CARVE_SPREAD 12.0 // make_carved_letters.py's SPREAD\n"
+CARVEDTEXT_UBO
+"\n"
+CARVEDTEXT_FRAGMENT_MAIN;
+// QVR END
+
 // QVR BEGIN: procedural 3D grass (vr/vr_grass.cpp)
 ////////////////////////////////////////////////////////////////
 //
