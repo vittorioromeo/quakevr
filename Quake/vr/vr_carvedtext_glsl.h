@@ -20,7 +20,7 @@
     "	vec4	Paint; // rgb what the cut's inside is multiplied by, w the light from all round\n"               \
     "	vec4	Rim; // rgb what the wood beside a letter is multiplied by, w how far that reaches (texels)\n"  \
     "	vec4	Edge; // rgb what its lower right edge is multiplied by, w how wide the edges are (texels; 0 none)\n" \
-    "	vec4	Burnt; // rgb the black of the burnt rim, w 1: along the stroke's middle, 0: inside its edge\n" \
+    "	vec4	Burnt; // rgb the black of the burnt rim\n" \
     "	vec4	Burn; // x how far in the stroke's edges are, y the rim's width (texels), z the grain, w letter from letter\n" \
     "	vec4	CutLights[8]; // xyz where, w how strong it is there on a face turned to it\n"                    \
     "};\n"
@@ -129,9 +129,9 @@
     "		wood = mix(wood, Rim.rgb, clamp((near + Rim.w) / max(texel, 0.5) + 0.5, 0.0, 1.0));\n" \
     "	}\n" \
     "	// The scorched wood: its grain along the line (the boards' way), another piece of it and another tone in each\n" \
-    "	// letter; the black rim inside its edge or along the stroke's middle. Far off: one colour, between the two.\n" \
+    "	// letter; the black rim inside its edge. Far off: one colour, nearly the rim's.\n" \
     "	vec3 paint = Paint.rgb;\n" \
-    "	if (inside > 0.0 && Burn.z + Burn.y > 0.0)\n" \
+    "	if (inside > 0.0)\n" \
     "	{\n" \
     "		float letter = fract(sin(dot(in_own, vec3(0.1271, 0.3117, 0.0747))) * 437.585);\n" \
     "		vec2 at = t * vec2(0.07, 0.5) + letter * vec2(37.0, 91.0);\n" \
@@ -140,8 +140,8 @@
     "		paint *= 1.0 + Burn.z * (smoothstep(0.22, 0.78, grain) * 1.3 - 0.65) * (1.0 - smoothstep(1.2, 3.5, texel));\n" \
     "		paint *= 1.0 + Burn.w * (letter - 0.5) * vec3(1.0, 0.85, 0.7);\n" \
     "		float from = field - Burn.x, soft = max(0.6, texel * 0.6);\n" \
-    "		float edge = 1.0 - smoothstep(Burn.y - soft, Burn.y + soft, from), heart = smoothstep(Burn.y - soft, Burn.y + soft, from);\n" \
-    "		paint = mix(paint, Burnt.rgb, Burn.y > 0.0 ? mix(mix(edge, heart, Burnt.w), 0.8, far) : 0.0);\n" \
+    "		float rim = 1.0 - smoothstep(Burn.y - soft, Burn.y + soft, from);\n" \
+    "		paint = mix(paint, Burnt.rgb, mix(rim, 0.8, far));\n" \
     "	}\n" \
     "	vec3 f = mix(wood, paint * mix(0.65, 1.0 - 0.25 * deepness, relief), inside) * light;\n"                         \
     "	// The edges, in steps of whole texels: the upper left one in the letter's own shadow, the lower right one lit\n" \

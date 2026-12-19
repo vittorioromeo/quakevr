@@ -16073,3 +16073,38 @@ The VR hub has a light rain. Any map can have one: a line in `quakevr/data/weath
   drop fainter than its pixel), so it shows against the dark from the hut's middle.
 - **Tests:** `vr_weather_test` on vrstart (headset 25 checks, flat 33 with the studio). Run it with run.sh `-Sound`:
   with the runner's usual `-nosound` no file loads and its sound check passes without saying anything.
+
+## hubgate: a transition into the hub's portal, burnt letters, the arch alone (branch agent/hubgate, 2026-12-19)
+
+- **The portal** (vr_gatetransition.cpp): stepping into the hub's arch puts its level change off for half a second
+  (`vr_gate_transition_in` 0.45 s and two covered frames). On the flat screen the arch's picture (vr_gatepicture) opens
+  from where the arch stands until it fills the view, turning to the way one arrives; it stays in the window while the map
+  loads and dissolves into it in patches (`vr_gate_transition_out` 0.55 s). The visor fades out as it opens, and starts up
+  with the new map as ever. In a headset, and where there is no picture, the
+  view fades through the portal's dark violet instead: nothing moves. Two sounds of our own (`make_gate_sounds.py`:
+  vr/gate_rush, vr/gate_arrive). `vr_gate_transition 0`: as before.
+- **Where it runs:** only from the hub's own gate (the player within 80 units of it), alone, one seat, no demo: a campaign's
+  `changelevel`, Arena Mode, and the commands that switch the campaign. Not the range, the calibration or the tutorial
+  buttons, not ordinary level changes, not multiplayer or splitscreen.
+- **It always ends:** no load under way three frames after the command, or five seconds of frames without a map, and the
+  cover goes in 0.2 s (a missing map, a campaign refused). `vr_gate_step` says what it is doing (Debug > Teleporters steps in).
+- **Drawing during a load** (the game before this, alone on the machine): the panel comes after one second, and the loads
+  from the hub took under one second warm, so until now the view just stood still. The hub's own load (2.5 to 2.8 s) drew 10
+  or 11 panel frames, the longest gap 0.25 to 0.37 s; cold (16.8 s) 46 frames, the longest gap 1.81 s. So nothing moving can be shown during a
+  load. Nothing is drawn now: the window keeps its last frame, the headset's compositor its last violet one. A load over a
+  second still gets its panel, half as large and low in the window, over the picture; in the headset both eyes are filled
+  with the violet behind it (`stereo::fillEyes`).
+- **The letters** (vr_carvedtext): the user's pick of three, "Burnt Rim". The dark band outside the stroke is all but gone,
+  so they are thinner; the stroke is dark brown wood with its grain along the board, another piece and tone of it in each
+  letter, and black along the inside of its edge. The depth is as it was. Far off they go to one dark tone, so the small
+  text keeps its contrast. Not taken, their code gone: burnt along the stroke's middle, and evenly scorched.
+- **The arch** stands alone: the "Choose a campaign" board, its posts and both lanterns are gone; a soft warm light without a
+  fixture keeps its front lit (two lanterns' light less, one more). The welcome sign says: "Up the steps: press a campaign's stone, then step into
+  the portal." **The compiled map is not committed**: the round's hub build needs a new compile of vrstart_gen.py.
+- **How well it lines up** (the map's first covered frame against the map uncovered, `scratch` phase correlation): Quake's
+  start within 2 pixels at 960x540 and 1 to 3 at 1680x720 (21:9), the floor at one's feet 7 to 9 (the picture is one
+  point's, seen in full only straight ahead). The map's torches and lava are brighter than the picture's.
+- **Cost:** one shader over the view, only in the second it runs; the picture's texture (2048 square) is kept over the load
+  instead of freed with the hub. Nothing otherwise. **The Quest** compiles; the violet runs there (a blend the view
+  has already), the picture never (a headset has none). Not measured on the headset: what the compositor shows while
+  the load blocks, and the longest gap between two frames there.

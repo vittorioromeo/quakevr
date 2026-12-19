@@ -29,6 +29,7 @@ void precompilePrograms(); // gfx::precompilePrograms, at start-up: no compile i
 
 [[nodiscard]] bool      covers();      // the load runs under the cover: no "Loading..." notice, a small panel
 [[nodiscard]] bool      violetCover(); // ... and the cover is the violet (a headset, or no picture)
+[[nodiscard]] float     hudShare();    // how much of the flat visor shows: it fades out while the view is covered
 [[nodiscard]] glm::vec3 violet();      // the portal's, darkened: what the headset holds
 
 } // namespace qvr::gatetransition

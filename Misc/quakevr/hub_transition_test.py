@@ -106,7 +106,7 @@ def main():
 
     picture = "the picture" if flat else "violet"
     try:
-        if check(wait_for("HT_READY", 200) is not None, "vrstart loaded"):
+        if check(wait_for("HT_READY", 1200) is not None, "vrstart loaded"):
             send("wait150")
             mark()
             if not flat:

@@ -522,6 +522,23 @@ bool violetCover()
     return st.violet;
 }
 
+float hudShare()
+{
+    switch (st.phase)
+    {
+        case Phase::Stepping:
+            return 1.f - eased(za::clamp(st.clock * 1.6f, 0.f, 1.f)); // (gone well before the hold)
+        case Phase::Holding:
+            return 0.f;
+        case Phase::Leaving:
+            return eased(za::clamp(st.clock, 0.f, 1.f));
+        case Phase::Idle:
+        case Phase::Melting:
+            break; // (a new map's visor starts up by itself)
+    }
+    return 1.f;
+}
+
 glm::vec3 violet()
 {
     return violetColour;

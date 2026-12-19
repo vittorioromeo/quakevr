@@ -4291,4 +4291,3 @@ QVR_TUNABLE(vr_shootlights_attenuation, "0.6") // ... the glass sounds' attenuat
 QVR_TUNABLE(vr_gate_transition, "1") // stepping into the hub's portal (vr_gatetransition.cpp): where it leads grows over the view (violet in a headset), stays over the load and dissolves into the map (0: the load's own screen)
 QVR_TUNABLE(vr_gate_transition_in, "0.45") // ... s until the view is covered: the load begins then
 QVR_TUNABLE(vr_gate_transition_out, "0.55") // ... s it takes to dissolve into the map
-QVR_TUNABLE(vr_carved_burn, "2") // the signs' cut letters (vr_carvedtext.cpp): 0 flat black with a dark band outside, 1 scorched wood with a burnt rim inside its edge, 2 burnt along the stroke's middle, 3 evenly scorched
