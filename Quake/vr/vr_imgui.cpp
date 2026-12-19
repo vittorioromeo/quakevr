@@ -54,7 +54,7 @@ struct ImState
     float    fedX{0.f};
     float    fedY{0.f};
     bool     fedDown{false};
-    bool     fedRight{false};
+    bool     fedRight{false}, fedMiddle{false};
     float    fedWheel{0.f};
 };
 ImState im;
@@ -212,14 +212,15 @@ void setPanel(unsigned framebuffer, int width, int height, float texels)
     im.panelTexels = texels;
 }
 
-void feedMouse(float x, float y, bool down, float wheel, bool right)
+void feedMouse(float x, float y, bool down, float wheel, bool right, bool middle)
 {
-    im.fedRight = right;
-    im.fed      = true;
-    im.fedX     = x;
-    im.fedY     = y;
-    im.fedDown  = down;
-    im.fedWheel = wheel;
+    im.fedRight  = right;
+    im.fedMiddle = middle;
+    im.fed       = true;
+    im.fedX      = x;
+    im.fedY      = y;
+    im.fedDown   = down;
+    im.fedWheel  = wheel;
 }
 
 void setTheme(int theme)
@@ -268,6 +269,7 @@ bool beginFrame()
         io.AddMousePosEvent(im.fedX, im.fedY);
         io.AddMouseButtonEvent(ImGuiMouseButton_Left, im.fedDown);
         io.AddMouseButtonEvent(ImGuiMouseButton_Right, im.fedRight);
+        io.AddMouseButtonEvent(ImGuiMouseButton_Middle, im.fedMiddle);
         if (im.fedWheel != 0.f)
         {
             io.AddMouseWheelEvent(0.f, im.fedWheel);
