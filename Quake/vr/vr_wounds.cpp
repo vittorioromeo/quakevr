@@ -53,6 +53,7 @@
 #include "vr_held.hpp"
 #include "vr_handrig.hpp"
 #include "vr_water.hpp"
+#include "vr_weather.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_mem.hpp"
 #include "vr_selfshot.hpp"
@@ -4534,6 +4535,26 @@ int aliasMask(const entity_t* e, const entity_t*& key, const entity_t*& gun)
     return sameLayout(m.model, key->model) && (!gun || readsAsGun(e, gun)) ? it->second : -1;
 }
 
+// How wet the rain has the player whose drawn copy (body, hands, held weapon) `e` is: drips looks at his entity.
+float copyWet(const entity_t* e)
+{
+    int side = 0;
+    if (const int owner = mpavatar::weaponOwner(e, side); owner > 0)
+    {
+        return drips::wetOf(&cl_entities[owner]);
+    }
+    for (int i = 1; i <= cl.maxclients; i++)
+    {
+        entity_t* copy[3]{};
+        bool      doll = false;
+        if (i != cl.viewentity && mpavatar::woundTargets(i, copy, doll) && (e == copy[0] || e == copy[1] || e == copy[2]))
+        {
+            return drips::wetOf(&cl_entities[i]);
+        }
+    }
+    return 0.f;
+}
+
 // The wet coat on `e` (vr_wounds_wet_coat; the alias shader's GloveShell.zw): its strength, from soaked (1, times the
 // cvar) to dry (0), lingering a while before it fades; `whole` when it covers all of `e` (a weapon in a hand that went
 // under the surface), else only where its mask is wet (under the waterline it was in).
@@ -4551,8 +4572,13 @@ float wetCoat(const entity_t* e, bool& whole)
     bool            weapon = false;
     const int       hand   = view::handOf(part ? part : e, weapon);
     // The shine follows the wetness drips keeps (a load restores that: no state of its own): the seconds of drying it stands for.
-    const float wetE     = drips::wetOf(e); // (a scan of drips' wet things: once)
-    const float dripLeft = (wetE > 0.f ? wetE : drips::wetOf(part)) * dryTime();
+    const float wetE   = drips::wetOf(e); // (a scan of drips' wet things: once)
+    float       wetNow = wetE > 0.f ? wetE : drips::wetOf(part);
+    if (wetNow <= 0.f && cl.maxclients > 1 && weather::raining())
+    {
+        wetNow = copyWet(e); // (another player's copy: as wet as he is)
+    }
+    const float dripLeft = wetNow * dryTime();
     if (hand >= 0 && weapon)
     {
         whole = true;

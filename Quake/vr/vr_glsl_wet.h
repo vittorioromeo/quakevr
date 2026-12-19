@@ -9,7 +9,7 @@
 
 #define QVR_WET_UNIT   19 // (the rain's height map: vr_rainmap.cpp bind)
 #define QVR_WET_BLOCK  6
-#define QVR_WET_LIGHTS 10 // the most lights mirrored on it (vr_weather.cpp bindWet)
+#define QVR_WET_LIGHTS 16 // the most lights mirrored on it (vr_wetlights.hpp)
 
 #define QVR_WORLD_FS_WET_FUNCTIONS                                                                                                                                \
     "#if !defined(GL_ES) && MODE != 2\n"                                                                                                                          \
@@ -22,7 +22,7 @@
     "	vec4	WetSky; // rgb the sky's light, for its reflection\n"                                                                                                  \
     "	vec4	WetLook; // x how much the sheen grows at flat angles, y its lobe times the dry one's (under 1: broader), z the lights mirrored, w how dark it gets\n" \
     "	vec4	WetStreak; // x a streak's length, y its breadth (slopes), z its strength, w the light mirrored fades out over this way\n"                             \
-    "	vec4	WetLights[20]; // each: xyz (w 1: where it is, 0: the way to it), then rgb\n"                                                                          \
+    "	vec4	WetLights[32]; // each: xyz (w 1: where it is, 0: the way to it), then rgb\n"                                                                          \
     "};\n"                                                                                                                                                        \
     "layout(binding=19) uniform isampler2D WetRain;\n"                                                                                                            \
     "float WetCell(ivec2 g, float z) // whether rain reaches height z in cell g\n"                                                                                \
@@ -36,14 +36,6 @@
     "	bool second = q.z != -32768 && z < float(q.y) * WetMap.w && z < float(q.z) * WetMap.w;\n"                                                                   \
     "	return z >= float((second ? q.w : q.y) & ~1) * WetMap.w ? 1.0 : 0.0;\n"                                                                                     \
     "}\n"                                                                                                                                                         \
-    "float WetReach(vec3 p) // 0 dry .. 1 rained on: four cells blended, a soft edge a cell wide\n"                                                               \
-    "{\n"                                                                                                                                                         \
-    "	vec2 c = (p.xy + WetFall.xy * p.z - WetMap.xy) * WetMap.z - 0.5;\n"                                                                                         \
-    "	ivec2 g = ivec2(floor(c));\n"                                                                                                                               \
-    "	vec2 t = c - floor(c);\n"                                                                                                                                   \
-    "	return mix(mix(WetCell(g, p.z), WetCell(g + ivec2(1, 0), p.z), t.x),\n"                                                                                     \
-    "	           mix(WetCell(g + ivec2(0, 1), p.z), WetCell(g + ivec2(1, 1), p.z), t.x), t.y);\n"                                                                 \
-    "}\n"                                                                                                                                                         \
     "float WetHash(vec2 p)\n"                                                                                                                                     \
     "{\n"                                                                                                                                                         \
     "	vec3 p3 = fract(vec3(p.xyx) * 0.1031);\n"                                                                                                                   \
@@ -55,6 +47,18 @@
     "	vec2 i = floor(p), f = p - i;\n"                                                                                                                            \
     "	f = f * f * (3.0 - 2.0 * f);\n"                                                                                                                             \
     "	return mix(mix(WetHash(i), WetHash(i + vec2(1.0, 0.0)), f.x), mix(WetHash(i + vec2(0.0, 1.0)), WetHash(i + vec2(1.0)), f.x), f.y);\n"                       \
+    "}\n"                                                                                                                                                         \
+    "float WetReach(vec3 p, vec3 n) // 0 dry .. 1 rained on: four cells blended, their edge a few units out and ragged\n"                                         \
+    "{\n"                                                                                                                                                         \
+    "	vec2 q = p.xy + p.z * vec2(0.61, 0.47); // (down a wall too)\n"                                                                                             \
+    "	vec2 off = (vec2(WetNoise(q / 26.0), WetNoise(q.yx / 26.0 + 37.0)) - 0.5) * 34.0 + (vec2(WetNoise(q / 8.0), WetNoise(q.yx / 8.0 + 71.0)) - 0.5) * 9.0;\n"   \
+    "	off -= n.xy * dot(off, n.xy); // (along a wall, not through it)\n"                                                                                          \
+    "	vec2 c = (p.xy + off + WetFall.xy * p.z - WetMap.xy) * WetMap.z - 0.5;\n"                                                                                   \
+    "	ivec2 g = ivec2(floor(c));\n"                                                                                                                               \
+    "	vec2 t = c - floor(c);\n"                                                                                                                                   \
+    "	float r = mix(mix(WetCell(g, p.z), WetCell(g + ivec2(1, 0), p.z), t.x),\n"                                                                                  \
+    "	              mix(WetCell(g + ivec2(0, 1), p.z), WetCell(g + ivec2(1, 1), p.z), t.x), t.y);\n"                                                              \
+    "	return smoothstep(0.1, 0.8, r);\n"                                                                                                                          \
     "}\n"                                                                                                                                                         \
     "float WetStep(int k) // the height under which k 15ths of the texture's texels lie\n"                                                                        \
     "{\n"                                                                                                                                                         \
@@ -82,23 +86,25 @@
     "	float wet_film = 0.0; // how much water lies on it, for its sheen (QVR_WORLD_FS_WET_SHEEN)\n"                                                                                                                                                             \
     "	float wet_pool = 0.0; // ... standing in it\n"                                                                                                                                                                                                            \
     "	vec3 wet_sky = vec3(0.0); // the sky's and the lights' reflections\n"                                                                                                                                                                                     \
+    "	vec3 wet_up = facing; // the water's own normal: level on gentle ground, whatever way each of its triangles leans (no seams)\n"                                                                                                                           \
     "	if (AmbientLight.w > 0.0)\n"                                                                                                                                                                                                                              \
     "	{\n"                                                                                                                                                                                                                                                      \
+    "		wet_up = normalize(mix(facing, vec3(0.0, 0.0, 1.0), smoothstep(0.55, 0.85, facing.z)));\n"                                                                                                                                                               \
     "		float wet_side = 0.3 + 0.7 * max(dot(facing.xy, -WetFall.zw), 0.0);\n"                                                                                                                                                                                   \
     "		float wet_face = facing.z > 0.0 ? mix(wet_side, 1.0, smoothstep(0.1, 0.6, facing.z)) : mix(wet_side, 0.0, smoothstep(0.05, 0.4, -facing.z));\n"                                                                                                          \
     "		vec3 wet_at = floor(in_pos + facing * 0.25) + 0.5; // (whole units)\n"                                                                                                                                                                                   \
-    "		float wet_reach = wet_face > 0.0 ? wet_face * WetReach(wet_at + facing * ((1.0 - abs(facing.z)) / WetMap.z)) : 0.0;\n"                                                                                                                                   \
+    "		float wet_reach = wet_face > 0.0 ? wet_face * WetReach(wet_at + facing * ((1.0 - abs(facing.z)) / WetMap.z), facing) : 0.0;\n"                                                                                                                           \
     "		if (wet_reach > 0.0)\n"                                                                                                                                                                                                                                  \
     "		{\n"                                                                                                                                                                                                                                                     \
     "			float wet_h = LightTweak.w > 0.0 ? textureGrad(NormalTex, QVR_WUV(puv), duvdx, duvdy).a : 1.0; // the texel's height\n"                                                                                                                                 \
     "			float wet_low = WetNoise(wet_at.xy / 72.0) * 0.65 + WetNoise(wet_at.xy / 23.0) * 0.35;\n"                                                                                                                                                               \
     "			vec2 wet_texel = max(abs(duvdx), abs(duvdy)) * vec2(textureSize(NormalTex, 0).xy);\n"                                                                                                                                                                   \
-    "			wet_pool = wet_reach * smoothstep(0.6, 0.9, facing.z) * WetPool(wet_at.xy, wet_h, log2(max(max(wet_texel.x, wet_texel.y), 0.001)), wet_low);\n"                                                                                                         \
+    "			wet_pool = wet_reach * smoothstep(0.55, 0.8, facing.z) * WetPool(wet_at.xy, wet_h, log2(max(max(wet_texel.x, wet_texel.y), 0.001)), wet_low);\n"                                                                                                        \
     "			float wet_all = wet_reach * WetDims.z * (0.8 + 0.2 * (1.0 - wet_h));\n"                                                                                                                                                                                 \
     "			wet_film = min(max(wet_all, wet_pool), 1.0);\n"                                                                                                                                                                                                         \
     "			float wet_lum = dot(result.rgb, vec3(0.299, 0.587, 0.114));\n"                                                                                                                                                                                          \
     "			result.rgb = max(mix(vec3(wet_lum), result.rgb, 1.0 + 0.3 * wet_all), 0.0) * (1.0 - WetLook.w * wet_film) * (1.0 - 0.3 * wet_pool);\n"                                                                                                                  \
-    "			bumped = normalize(mix(bumped, facing, max(0.85 * wet_pool, 0.2 * wet_all)));\n"                                                                                                                                                                        \
+    "			bumped = normalize(mix(bumped, wet_up, max(0.85 * wet_pool, 0.2 * wet_all)));\n"                                                                                                                                                                        \
     "			float wet_lobe = SpecLobe.x * mix(1.0, WetLook.y * (1.0 + wet_pool), wet_film);\n"                                                                                                                                                                      \
     "			SpecLobe = vec2(wet_lobe, SpecLobe.y * (wet_lobe + 1.0) / (SpecLobe.x + 1.0) * (1.0 + 0.6 * wet_all + 0.4 * wet_pool));\n"                                                                                                                              \
     "			vec3 wet_eye = normalize(EyePos - wet_at);\n"                                                                                                                                                                                                           \
@@ -106,10 +112,10 @@
     "			float wet_g2 = wet_graze * wet_graze;\n"                                                                                                                                                                                                                \
     "			wet_sky = WetSky.rgb * ((0.03 + 0.97 * wet_g2 * wet_g2 * wet_graze) * (0.35 * wet_all + 0.65 * wet_pool) * max(reflect(-wet_eye, bumped).z, 0.0));\n"                                                                                                   \
     "			// The lights: how far the half-way direction leans off the face, along the way one looks and across it.\n"                                                                                                                                             \
-    "			vec3 wet_along = wet_eye - facing * dot(wet_eye, facing);\n"                                                                                                                                                                                            \
+    "			vec3 wet_along = wet_eye - wet_up * dot(wet_eye, wet_up);\n"                                                                                                                                                                                            \
     "			wet_along /= max(length(wet_along), 0.001);\n"                                                                                                                                                                                                          \
-    "			vec3 wet_across = cross(facing, wet_along);\n"                                                                                                                                                                                                          \
-    "			vec3 wet_lean = (bumped - facing) * 0.28; // (the stones' own bumps break the streak up)\n"                                                                                                                                                             \
+    "			vec3 wet_across = cross(wet_up, wet_along);\n"                                                                                                                                                                                                          \
+    "			vec3 wet_lean = (bumped - wet_up) * 0.28; // (the stones' own bumps break the streak up)\n"                                                                                                                                                             \
     "			vec2 wet_tight = vec2(0.5) / (WetStreak.xy * WetStreak.xy) * (1.0 + 1.5 * wet_pool);\n"                                                                                                                                                                 \
     "			float wet_mirror = WetStreak.z * (0.45 * wet_film + 0.75 * wet_pool) * (0.35 + 0.65 * wet_g2) * mix(0.3, 1.0, smoothstep(0.2, 0.8, facing.z)) * (1.0 - smoothstep(0.7, 1.3, distance(EyePos, wet_at) / WetStreak.w)); // (none glints on far cliffs)\n" \
     "			int wet_n = int(WetLook.z);\n"                                                                                                                                                                                                                          \
@@ -123,10 +129,10 @@
     "					float far = length(to);\n"                                                                                                                                                                                                                            \
     "					to /= max(far, 0.001);\n"                                                                                                                                                                                                                             \
     "					vec3 h = to + wet_eye;\n"                                                                                                                                                                                                                             \
-    "					float up = dot(h, facing);\n"                                                                                                                                                                                                                         \
+    "					float up = dot(h, wet_up);\n"                                                                                                                                                                                                                         \
     "					vec2 lean = vec2(dot(h, wet_along), dot(h, wet_across)) / max(up, 0.001) - vec2(dot(wet_lean, wet_along), dot(wet_lean, wet_across));\n"                                                                                                              \
     "					float near = max(1.0 - at.w * far / WetStreak.w, 0.0);\n"                                                                                                                                                                                             \
-    "					wet_lit += WetLights[i * 2 + 1].rgb * (exp(-dot(lean * lean, wet_tight)) * near * smoothstep(0.0, 0.15, dot(to, facing)));\n"                                                                                                                         \
+    "					wet_lit += WetLights[i * 2 + 1].rgb * (exp(-dot(lean * lean, wet_tight)) * near * smoothstep(0.0, 0.15, dot(to, wet_up)));\n"                                                                                                                         \
     "				}\n"                                                                                                                                                                                                                                                   \
     "				wet_sky += wet_lit * wet_mirror;\n"                                                                                                                                                                                                                    \
     "			}\n"                                                                                                                                                                                                                                                    \
@@ -141,7 +147,7 @@
     "#ifdef QVR_WET\n"                                                                                                          \
     "	if (wet_film > 0.0)\n"                                                                                                    \
     "	{\n"                                                                                                                      \
-    "		float wet_flat = 1.0 - min(abs(dot(facing, normalize(EyePos - in_pos))), 1.0);\n"                                        \
+    "		float wet_flat = 1.0 - min(abs(dot(wet_up, normalize(EyePos - in_pos))), 1.0);\n"                                        \
     "		wet_flat *= wet_flat;\n"                                                                                                 \
     "		specular_map = mix(specular_map, max(specular_map, vec3(0.35)), wet_film);\n"                                            \
     "		specular_light = specular_light * specular_map * mix(1.0, 0.1 + WetLook.x * wet_flat * wet_flat, wet_film) + wet_sky;\n" \

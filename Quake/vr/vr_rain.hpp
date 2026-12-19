@@ -25,6 +25,9 @@ namespace qvr::rain
 {
 
 void draw(const weather::Weather& w);
+// Once a host frame in the rain: some of the drops near you on a liquid make a real ripple (water::addRipple), the rest
+// are the shader's rings.
+void ripples(const weather::Weather& w);
 void idle(); // nothing drawn this view: the counts cleared
 void release();
 
