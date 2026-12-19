@@ -97,6 +97,7 @@
 #include "vr_gadget.hpp"
 #include "vr_hands.hpp"
 #include "vr_holstersetup.hpp"
+#include "vr_hubmark.hpp"
 #include "vr_main.hpp"
 #include "vr_mem.hpp"
 #include "vr_menu.hpp"

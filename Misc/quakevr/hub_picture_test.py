@@ -10,7 +10,8 @@ runs; the pictures there are cut in half first, so a run starts with none, or wi
   3. the hub again: the gate draws it (the gate's pixels against the same view with it hidden);
   4. Scourge of Armagon chosen: never Quake's picture, the shimmer; Quake chosen again: its picture back;
   5. Scourge of Armagon's start entered: its own picture, another one than Quake's;
-  6. Quake's start entered again: kept already, not taken anew.
+  6. Quake's start entered again: kept already, not taken anew;
+  7. Arena Mode chosen (hubmode): never Quake's or Armagon's picture, the shimmer; the arena entered: its own picture.
 Ends "hub_picture_test: N passed, M failed". Needs Scourge of Armagon's data (the kit's qbase finds the rerelease).
 """
 import os
@@ -165,6 +166,26 @@ def main():
             check(go("start"), "Quake's start entered again")
             m = wait_for(r"gate picture: id1/start.* (is kept already|taken)")
             check(m is not None and m.group(1) == "is kept already", "its picture kept, not taken anew")
+
+            go("vrstart")
+            check(wait_for(r"gate picture: id1/start.* shown") is not None, "the hub: Quake's shown")
+            send("vr_activestartpaknameidx 100;wait90;echo HP_ARENA")
+            wait_for("HP_ARENA")
+            wanted, what, _ = shown()
+            check(wanted.startswith("id1/vrarena") and what == "none", "Arena Mode chosen: %s, %s" % (wanted, what))
+            other = shot()
+            d, q, a = apart(other, shimmer), apart(other, quake), apart(other, armagon)
+            check(min(q, a) > 6.0 and min(q, a) > 2.0 * d,
+                  "the shimmer, no other map's picture: %.1f from it, %.1f and %.1f from Quake's and Armagon's" % (d, q, a))
+            check(go("vrarena"), "the arena entered")
+            check(wait_for(r"gate picture: id1/vrarena.* packed, [1-9]") is not None, "its own picture taken")
+            go("vrstart")
+            check(wait_for(r"gate picture: id1/vrarena.* shown") is not None, "the hub shows the arena's")
+            arena = shot()
+            q, a, d = apart(arena, quake), apart(arena, armagon), apart(arena, shimmer)
+            check(min(q, a, d) > 6.0, "its own picture: %.1f from Quake's, %.1f from Armagon's, %.1f from the shimmer" % (q, a, d))
+            send("vr_activestartpaknameidx 0")
+            check(wait_for(r"gate picture: id1/start.* shown") is not None, "Quake chosen again: its picture back")
     finally:
         send("disconnect;quit")
     try:

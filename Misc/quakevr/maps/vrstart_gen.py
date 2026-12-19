@@ -55,7 +55,8 @@ TEXN = {
     "cliff": "rock5_2", "cliff2": "rock3_8", "cliffwet": "rock5_1", "moss": "rock4_2", "plank": "woodflr1_2",
     "beam": "wood1_3", "log": "cliff2_1", "logend": "wood1_7", "board": "wood1_1", "rope": "rock3_8",
     "iron": "metal1_1", "flag": "azfloor1_1", "block": "wswamp2_1", "trim": "wall14_5", "water": "*04awater1",
-    "portal": "*teleport", "sky": "sky1", "crystal": "tlight03", "button": "+0basebtn", "target": "qvr_target",
+    "portal": "*teleport", "sky": "sky1", "crystal": "tlight03", "button": "+0hubstone", "target": "qvr_target",
+    "button_off": "hubstoneoff",
     "bark": "cliff2_1", "needles": "wgrass1_1", "lamp": "qvr_lantern", "roof": "wizwood1_2", "rune": "sliplite",
     "clip": "clip", "trigger": "trigger", "skip": "skip",
 }
@@ -1553,15 +1554,17 @@ def build_decor(mw):
 # ---------------------------------------------------------------------------------------------------------------------
 # Entities
 BUTTON_SIZE = 18     # a button's face, square (e1m1's are 32: in VR a hand-sized 18 is plenty); its label shows above it
-BUTTON_TEX = 32      # +0basebtn's (and +abasebtn's, its pressed frame) size in texels
-BUTTON_BAND = 4      # the texels of the texture's outer frame the button's sides, top and bottom show
+BUTTON_TEX = 64      # +0hubstone's (+ahubstone's, pressed; hubstoneoff's: Misc/trenchbroom/hub_buttons.py) size in texels
+BUTTON_BAND = 3      # the texels of the texture's outer frame the button's sides, top and bottom show
 
 
 def button_tex(lo, hi, d, key="button"):
     """A TexFn laying one copy of the button texture on a button's box (`lo`, `hi`) pushed along `d` (horizontal,
     axis-aligned): fitted to the front face (its frame on the face's edges, never tiled), and on the sides, top and
     bottom the texture's outer frame band (BUTTON_BAND texels across the depth from the front edge, the face's own
-    fit along the other way), as if the front were folded round them."""
+    fit along the other way), as if the front were folded round them. The back, never seen (flat on the panel), has the
+    look of a button that can't be used (TEXN "button_off"): so the map has that texture, loaded for a button to be
+    drawn with it."""
     right = (d[1], -d[0], 0.0)                   # seen from the front (looking along d)
     corners = [(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
     r0, r1 = min(dot(c, right) for c in corners), max(dot(c, right) for c in corners)
@@ -1576,8 +1579,8 @@ def button_tex(lo, hi, d, key="button"):
         return (-o / sc) % BUTTON_TEX
 
     def spec(n, c):
-        if abs(dot(n, d)) > 0.9:   # the front (and the back, in the panel)
-            return (name, right, down, off(r0, su), off(-z1, sv), su, sv)
+        if abs(dot(n, d)) > 0.9:   # the front, and the back
+            return (TEXN["button_off"] if key == "button" and dot(n, d) > 0 else name, right, down, off(r0, su), off(-z1, sv), su, sv)
         if abs(n[2]) > 0.9:        # the top and the bottom: across, the face's fit; back from the front edge, the band
             return (name, right, d, off(r0, su), off(d0, sd), su, sd)
         return (name, d, down, off(d0, sd), off(-z1, sv), sd, sv)  # the sides
@@ -1678,11 +1681,16 @@ CAMPAIGNS = [("QUAKE","vr_activestartpaknameidx 0; echo Quake selected: step int
              ("ARCANE" + N + "DIMENSIONS", "vr_activestartpaknameidx 6; echo Arcane Dimensions selected: step into the teleporter"),
              ("DWELL", "vr_activestartpaknameidx 7; echo Dwell selected: step into the teleporter"),
              ("QUOTH", "vr_activestartpaknameidx 8; echo Quoth selected: step into the teleporter"),
-             ("ARENA" + N + "MODE", "vr_runsetup arena")]
+             ("ARENA" + N + "MODE", "vr_activestartpaknameidx 100; echo Arena Mode selected: step into the teleporter")]
 # (LECTERNS_X's order, west to east: Select Campaign's order, Quake first: vr_menu.cpp pageCampaigns lists
 # vr_gamedir.cpp's campaigns[] by index, then Arena Mode; flatpolish, his note 2026-11-23.) The mods, Arcane Dimensions (6), Quoth (8) and Dwell (7), are chosen as the
 # campaigns are (the teleporter runs their launch: vr_gamedir.cpp, VR_CanChangeCampaignMap; QC's buttons.qc says when
-# one is not installed), Arena Mode's Run Setup at once (its Start: the arena, vr_menu_runsetup.inc).
+# one is not installed), and so is Arena Mode (hubmode: 100, vr_api_content.h VR_HUB_ARENA): the Next Run panel then
+# shows the arena's choices and the teleporter starts it.
+
+# The chosen campaign's lectern (hubmode, his pick 2026-12-19): a ray of light on its top, drawn by Quake/vr/vr_hubmark.cpp,
+# which reads the marks below from the map (`_vr_mark`, `_vr_choice` the campaign, `origin` the lectern's top).
+CHOICE_MARK = "ray"
 
 # the pavilion's settings: menu panels (func_vr_worldui: the engine's vr_worldui.cpp draws a VR Settings page on each,
 # pointed at with a hand's laser or, on a desktop screen, the view's middle; the trigger or attack clicks), in place of
@@ -1717,8 +1725,9 @@ def build_entities(mw):
     qx, qy = QUICK
     sign(mw, "NEW TO VR?", qx, qy - 4, 14 + 98, 270, 74, 8)
     sign(mw, N.join(["The tutorial", "teaches the basics;", "calibration fits", "the game to you."]), qx, qy - 4, 14 + 77.5, 270, 75, 26)
-    button(mw, "VR" + N + "TUTORIAL", "skill 0; map vrtutorial", qx - 19, qy - 4, 14 + 40, 90, plate=STAND_PLATE)  # (on Easy: the start flow's)
-    button(mw, "VR" + N + "CALIBRATION", "map vrcalibration", qx + 19, qy - 4, 14 + 40, 90, plate=STAND_PLATE)
+    button(mw, "PLAY" + N + "TUTORIAL", "skill 0; map vrtutorial", qx - 19, qy - 4, 14 + 40, 90, plate=STAND_PLATE)  # (on Easy: the start flow's)
+    # ({vronly}: a headset's button: on a flat screen its label is greyed and it can't be pressed, vr_msgtokens.hpp)
+    button(mw, "{vronly}VR" + N + "CALIBRATION", "map vrcalibration", qx + 19, qy - 4, 14 + 40, 90, plate=STAND_PLATE)
     tip(mw, "vs2_welcome", "Welcome! Walk with the stick and follow" + N + "the torches up to the campaigns.",
         p["x"], p["y1"] + 160, p["z"] + 40, 260)
     # ---- the campaign terrace
@@ -1823,6 +1832,10 @@ def build_entities(mw):
     button(mw, "CONTINUE", "vr_continue", CONTINUE_STAND[0], CONTINUE_STAND[1], 14 + 42, 90, plate=LECTERN_PLATE)
     sign(mw, "{continue}", CONTINUE_STAND[0], CONTINUE_STAND[1] + 6, 14 + 68 + SAVE_BOARD["foot"] + SAVE_BOARD["tall"] / 2, 270,
          2 * SAVE_BOARD["half"] - 3, SAVE_BOARD["tall"] - 4)
+    # (after it: the choice's marks, an info_null each, gone as the map starts: the client reads them from the map)
+    for (label, cmd), lx in zip(CAMPAIGNS, LECTERNS_X):
+        mw.add({"classname": "info_null", "origin": "%g %g %g" % (gx + lx, LECTERN_Y + 11, zb + 68),
+                "_vr_mark": CHOICE_MARK, "_vr_choice": cmd.split(";")[0].split()[1]})
 
 
 WORLD_KEYS = {

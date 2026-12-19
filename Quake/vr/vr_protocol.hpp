@@ -389,6 +389,9 @@ enum Stat : int
     // by a guess from its own input (a crouch-walk at speed was taken for a slide): bit 0 sliding (slide::onServer),
     // bit 1 that slide off the ground (a ledge mid-slide). The host's client reads its server directly, the same state.
     STAT_QVR_MOVESTATE = STAT_QVR_HOLSTERRV0 + 6,
+    // hubmode: in the hub, what its teleporter starts (the server's vr_activestartpaknameidx) + 1; 0 elsewhere. A co-op
+    // guest's chosen pillar and Next Run panel (hubmark::chosen).
+    STAT_QVR_HUBCHOICE,
     STAT_QVR_END
 };
 inline constexpr int moveStateSliding  = 1;

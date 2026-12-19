@@ -15496,6 +15496,70 @@ spread.
 - **Test:** `vr_flatpress_test`: the drawn thumb as each of the three cases' hands presses (curled 0.5 of 5 at most) and
   its largest change in a frame, from the reach to the way back.
 
+## hubbutton: the hub's buttons as carved stone with embers (branch agent/hubbutton, 2026-12-19)
+
+His words: "Replace the button textures with something that fits the aesthetic more, but still has the recognizable red
+glowing center with well-made bump/parallax reliefs". Of three styles drawn he picked B, the carved stone.
+
+- **The art** is ours, drawn by `Misc/trenchbroom/hub_buttons.py` (numpy, PIL) from one height field: a star in a ring cut
+  deep into a dark slab. Idle, the embers in the cuts glow red; pressed, they are pale gold and light the stone; off (a
+  button that can't be used), they are out, ash in the cuts. The other two styles (`iron`, `glass`) are in the script
+  only: no file of theirs ships.
+- **Files:** `quakevr_dev.wad` has `+0hubstone`, `+ahubstone` (pressed) and `hubstoneoff`, 64 x 64, the embers in Quake's
+  fullbright colours: what the map embeds. `quakevr/textures/` has what is drawn instead, 256 x 256: the picture, its
+  `_glow` (none for off) and its `_norm` (normals; the height in alpha, 2.5 units deep). The pressed frame has a `_norm`
+  of its own: its picture is too unlike the idle one's to share it (`VR_AnimSurfaces`).
+- **The off look** is no frame of the button's animation, so nothing shows it yet. Each button's back, never seen, has the
+  texture: so the map holds it, and its relief is loaded. To draw a button with it: `R_AddBModelPassCalls` (r_world.c),
+  where a brush entity's texture is `R_TextureAnimation (t, frame)`: for that entity, the texture named `hubstoneoff` of
+  `model->textures` instead. That is on each client, as the greyed label is (a headset's player still sees it lit).
+- **The shading and the lamps.** The first pictures' frames hardly changed as the lamp moved. Measured with a point light 16
+  units before the button: the normal map is right both ways (a light on the left brightens the right wall, one above the
+  bottom wall), and so are the parallax and the shadows. The left wall's darkness is the renderer's: the map's baked light
+  has a direction, and the bumps are shaded from it (`vr_normalmap_baked`): that wall reads 19 of 255 with it, 78 without.
+  Two other causes: the head lamp of those pictures shone past the button, and the picture had some light from above
+  painted in. The painted light is gone from the PNGs (the wad's small pictures keep it, as Quake's own textures have it).
+- **The sides** show the frame's flat outer 3 texels of 64 (`BUTTON_BAND`): wider, the parallax reached the frame's inner
+  bevel there and the sides looked torn.
+- **No lamps:** `hubstone` and `hubstoneoff` are `lightshoot 0` (geomod_textures.txt), as `basebtn` is.
+- **Other maps** keep id's button. No engine or game code changed.
+- **Cost:** no light and no face more; eight 256 x 256 textures, in the hub alone.
+- **Tests**, on the hub compiled with them (the fast preset): flatpress_strafe_test 11/0,
+  hub_start_test 7/0, hub_picture_test 17/0, `vr_shootlights_test s5_detect +0hubstone=0 +ahubstone=0 hubstoneoff=0` 9/0;
+  bsp_holes: none. Not tried: a headset, the Quest, GPU time, the final light preset.
+
+## hubmode: the hub's Arena Mode is a choice, a ray of light on the chosen pillar, VR Calibration off without a headset (branch agent/hubmode, 2026-12-19)
+
+He picked the ray of light over a flame (2026-12-19). The map is not in this branch: `vrstart_gen.py` changed, `vrstart` must be
+compiled (with the round's other hub work) for any of it to show.
+
+- **Arena Mode** is chosen like a campaign: its button sets `vr_activestartpaknameidx` to 100 (`VR_HUB_ARENA`,
+  vr_api_content.h) and opens no menu. The teleporter then starts the arena (`VR_CanChangeCampaignMap` for a co-op game
+  or `vr_runsetup_ask 0`, else `runSetupHubStart`). The arena, entered any way but a deathmatch, sets the choice too
+  (`VR_CheckSpawnCampaignMap`), so the hub shows it next time.
+- **The Next Run panel** has the arena's rows while it is chosen (`runSetupArenaRows`, the same as Arena Mode's Run Setup
+  screen) and a campaign's again after that; `vr_runsetup rows` prints them.
+- **The teleporter's picture**: the arena's own once you have been there, the shimmer before, never another map's.
+- **A co-op guest** has the host's choice for the pillar and the panel, as he joins and as the host changes it:
+  `STAT_QVR_HUBCHOICE` (`hubmark::chosen`).
+- **The chosen pillar** (vr_hubmark.cpp): a ray of light (a loot beam's pillar, warm, 230 units tall, and its light), no
+  SELECTED label any more. The map marks each lectern's top with an `info_null`: `_vr_choice`, and `_vr_mark` `ray`. 0.4 s
+  to grow, 0.25 s to die down; a map just loaded has it lit. `vr_hub_mark` prints which are lit.
+- **VR CALIBRATION**: a button's label that starts `{vronly}` is a headset's button. Without a headset (flat-screen play,
+  or the session over with the game "playing flat") it is greyed, a flat-screen hand does not reach for it, and the server
+  refuses the player's press (`flatpress::refuses`: his last move's hands not tracked, or flat play). It follows at once as
+  the session ends or comes back, no map loaded. `-flatscreenmode` itself is for a whole run. The label is asked for as
+  `worldtext::WorldText::greyed` (the text came with `{off}` first): the engraved labels should read that.
+- **A button that can't be used has its embers out** (hubbutton's `hubstoneoff`): the buttons under a greyed label, by
+  place (`VR_OffButtonTexture`, vr_hubmark.cpp; asked once per brush model in r_world.c's `R_AddBModelPassCalls`, and
+  only while some label is greyed). So it is each client's own for VR CALIBRATION, at once as the mode changes. A
+  campaign not installed ("(unavailable)") now has its label greyed by the server, so its button is dark for all.
+  `vr_hub_mark` lists them.
+- The tutorial's button reads PLAY TUTORIAL.
+- **Tests:** `python Misc/quakevr/hub_mode_test.py <agent>` (a headset game and a flat one at once), `mp_test.py hubmode`
+  (the guest), both needing the new map; `hub_picture_test.py` has Arena Mode's picture.
+- **Cost:** 84 vertices at most and one light; no faces, baked lights or textures. GPU time not measured.
+
 ## masktool: Paint Lamps zoomed, previewed, undone; the window stays put (branch agent/masktool, 2026-12-19)
 
 His words: "zoom in/out when editing the destroyable light mask", "a preview of where the mouse is going to paint/erase",

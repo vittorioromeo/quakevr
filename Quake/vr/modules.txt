@@ -558,7 +558,7 @@ server authoritative vr/vr_selfshot
 client local vr/vr_selfshot_view
 server authoritative vr/vr_attach_server vr/vr_deathview_server
 shared stateless vr/vr_selfshot_geometry
-client local vr/vr_lootbeams
+client local vr/vr_lootbeams vr/vr_hubmark
 server authoritative vr/vr_lootbeams_server
 server authoritative vr/vr_navfollow
 client replicated vr/vr_navfollow_client

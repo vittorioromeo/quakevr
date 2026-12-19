@@ -471,12 +471,13 @@ void drawText(za::SizeT index, const worldtext::WorldText& wt, const glm::vec3& 
                                       static_cast<int>(za::getArraySize(outlines)) - 1);
     const Outline& o      = outlines[chosen];
     Ubo            ubo{};
+    const bool     dim = wt.dim || wt.greyed;
     ubo.right  = {right, texels};
-    ubo.up     = {up, wt.dim ? 0.55f : 1.f};
+    ubo.up     = {up, dim ? 0.55f : 1.f};
     ubo.facing = {facing, 0.f};
     // A greyed one (a button that can't be used): worn shallow, nearly the surface's own colour.
-    ubo.paint    = {wt.dim ? glm::mix(glm::vec3{0.8f}, glm::min(o.letter, glm::vec3{1.2f}), 0.25f) : o.letter, around};
-    ubo.rim      = {wt.dim ? glm::mix(glm::vec3{1.f}, o.wood, 0.3f) : o.wood, 0.f};
+    ubo.paint    = {dim ? glm::mix(glm::vec3{0.8f}, glm::min(o.letter, glm::vec3{1.2f}), 0.25f) : o.letter, around};
+    ubo.rim      = {dim ? glm::mix(glm::vec3{1.f}, o.wood, 0.3f) : o.wood, 0.f};
     ubo.rimShape = {o.width, o.soft, o.uneven, 0.f};
     for (int i = 0; i < lit.count; i++)
     {
