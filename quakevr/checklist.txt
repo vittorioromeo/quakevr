@@ -128,6 +128,7 @@ VR: Knock an armed grunt down, wait until it gets up, and as its gun comes up go
 Flat-screen or VR: Blow an unlocked door to pieces and walk on through its doorway: a big panel jammed between you and the door's frame no longer holds you there for good. Keep walking into it, and after about a third of a second you pass it. {tags:vr,flatscreen} {test:geomoddoors}
 Flat-screen or VR: Start a big Arcane Dimensions map (ad_sepulcher, ad_swampy), alone or joining a friend's game. The game no longer stands still for 1 to 4 seconds just after the level appears. Lamps you shoot out still darken their own lights. {tags:vr,flatscreen,mods,multiplayer} {test:ad_sepulcher}
 Flat-screen or VR: In a big fight, spawn a kind of monster the map didn't have yet (a shambler, say). The game no longer stutters as it arrives. {tags:vr,flatscreen,enemies} {test:fight48}
+Flat-screen or VR: Break the crates and barrels of a few campaign maps: about one in eight drops dynamite, barrels too, and a map can have several. {tags:vr,flatscreen,physics} {test:e1m1_crates}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}

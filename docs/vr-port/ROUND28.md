@@ -15402,3 +15402,12 @@ The slowest frame, ms (ThinLTO, exclusive, real time, alternating; before: the s
   waited 796 ms for that batch (the old way: 81 ms in one of 3), so that was taken out.
 - **Left:** a stall of 25-45 ms in the swap near the bench's start, in some runs of the old way and of the lower priority
   alone; not traced, and not seen in the runs with a quarter of the workers.
+
+## dyn8: dynamite in one crate or barrel in eight (branch agent/dyn8, 2026-12-19)
+
+His words: "I have broken quite a few in a test playthrough but never found any", then "Yes, one in eight". `supplies`
+(vr_crates.cpp) rolls each generated crate and, new, barrel at 0.125 (a bundle at 0.007), times Dynamite Amount, with no
+limit a map; before: wooden crates alone at 0.09, at most one stick crate and one bundle crate a map. A crate with a
+crowbar or a flare gun on it still holds none. What lies about: the same chances (its places moved: the same random
+stream). On the fixed layout, 29 maps: 39 of 335 crates and 8 of 55 barrels (12.1 %). start, end and the DM maps: none, as
+before. `vr_debug_crates 1` prints which hold it. campaign_supplies_test.sh breaks a barrel too.
