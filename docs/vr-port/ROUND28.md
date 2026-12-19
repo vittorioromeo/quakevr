@@ -15528,14 +15528,13 @@ Lamps"; `vr_texstudio paint <texture>` opens it.
 
 ## hubmood: the hub's light, ground and lake (branch agent/hubmood, 2026-12-19)
 
-His aim: the same Quake look, more mood and coherence. **First version: the look needs his OK, nothing is final; two
-moods are in the generator to choose from.** Code: `vrstart_gen.py` (`MOODS`, `MOON_LIGHT`, `build_paving`,
+His aim: the same Quake look, more mood and coherence. He chose "moon" of the first version's two moods
+(the other, "ember", is gone), with the changes under "Second pass". Code: `vrstart_gen.py` (`MOON_LIGHT`, `build_paving`,
 `build_lights`, `WORLD_KEYS`), `make_hubground_textures.py` (new), `make_vs2_sky.py --hub`, `readMoon` (vr_water.cpp).
 
 - **Light.** The braziers flooded the terrace orange for two reasons: they reached 330 units (it is 560 wide), and the
   game raises the baked light to the power 2.5, each colour by itself, so their orange came out red. Now: shorter
-  reach, paler colours in the map (`FIRE`). `--mood moon` (default): the moon does half the work, small fires in it;
-  `--mood ember`: a fainter moon, the fires reaching further.
+  reach, paler colours in the map (`FIRE`), the moon doing half the work.
 - **The moon** stands over the lake, left of the arch as the terrace sees it: `MOON_LIGHT` in the generator and
   `HUB_MOON_MANGLE` in the sky's script must agree. The hub has its own sky box, `vs2hub`; `vs2night` is still the
   trailer maps'.
@@ -15553,8 +15552,16 @@ moods are in the generator to choose from.** Code: `vrstart_gen.py` (`MOODS`, `M
 - **Cost:** 5 more lights (84 to 89, baked: nothing in play), 125 more world faces of 68,689, 110 k more texels in the
   map, and the ground's normal and shine maps (under 1.5 MB of video memory with mipmaps). In the shaders: one more
   texture read on the terrace's and paths' pixels, none elsewhere. GPU time not measured.
-- **Not there yet** (seen in the final-preset pictures): the stone itself is darker, but within a few steps of a brazier
-  the floor is still bright, brighter than in the picture he likes; the violet before the arch is faint from across the
-  terrace; on the lake the moon's path is broken specks near the shore more than a path.
+- **Second pass** (his notes on the first version's pictures).
+  - *The floor* was pale because of its sheen, not its stone: every texel had some, and near a fire it added up to
+    white. Now only texels where water stands have any, the stone is about half as bright, and the flags are 14 units
+    across instead of 21 (the way three slabs wide instead of one and a half).
+  - *The cliffs* across the lake were black because the moon stands behind them, and the fog took what was left. A
+    second, fainter moonlight comes low from the opposite side (`_sun2`), and the fog's density went from 0.038 to 0.015.
+  - *The names* (agent/hubtext: dark letters cut into wood) need light from in front: a lamp beside a board only grazes
+    it, and its relief then hides the letters. Faint lights stand before the pedestals, the arrival's board, the
+    Continue lectern and the stand. The four ground lanterns stay: they are where that light seems to come from.
+  - *The violet* is stronger and bluer; *the moon's path*: the glints' broad lobe up, the tight one (the specks) down,
+    with a moon only.
 - The terrace's lanterns and paving are the generator's; the compiled map is **not** committed (the coordinator builds
   it from every hub worker's parts). Before that build: `python Misc/quakevr/make_hubground_textures.py`.
