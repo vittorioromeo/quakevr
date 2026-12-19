@@ -21,6 +21,7 @@
 #include "vr_protocol.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_worldtext.hpp"
+#include "tunables/vr_tunables_misc_c.hpp"
 
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -63,20 +64,40 @@ constexpr int   maxLights = 8; // CutLights
 constexpr int   mapLights = 5; // of them the map's at most, the rest for the moving ones
 
 // How wood is cut (vr_carvedtext_glsl.h's Cut and Paint).
-constexpr float     wallSlope  = 3.f;              // the groove's walls: down so many times as far as across
-constexpr float     floorDepth = 8.f;              // texels (a capital is capTall * grain of them)
-constexpr float     brink      = 0.5f;             // its rounding, texels
-constexpr float     around     = 45.f;             // the light from all round, beside what a map light at 100 gives
-constexpr glm::vec3 charred{0.15f, 0.12f, 0.105f}; // what the cut's inside is multiplied by
+constexpr float floorDepth = 8.f;  // texels (a capital is capTall * grain of them)
+constexpr float brink      = 0.5f; // its rounding, texels
+constexpr float around     = 45.f; // the light from all round, beside what a map light at 100 gives
 
-// The thin dark-wood band round the letters: a stain in the wood, so its own colour and light show through.
-constexpr glm::vec3 bandWood{0.5f, 0.41f, 0.34f};
-constexpr float     bandWidth = 3.5f; // texels
-
+// How it is burnt (hubgate; vr_carved_burn picks one, the pictures' way to compare). What the wood is multiplied by:
+// `wood` the stroke's scorched wood, `grain` how strongly the grain shows in it, `vary` how far one letter's tone is
+// from another's; `burnt` the black of the rim, `rim` texels wide inside the letter's edge (`heart` 1: along the
+// stroke's middle instead); `stain` the band outside it, `band` texels. `thin`: the stroke's edges that far in.
 // The cut's edges at its brink, so that it reads as deep from any side: the upper left one in shadow, the lower right
-// one lit, where the char is worn to the wood.
-constexpr glm::vec3 edgeWood{0.64f, 0.525f, 0.42f};
-constexpr float     edgeWidth = 2.f; // texels: a third of a font pixel
+// one lit, where the char is worn to the wood: `lit`, `edge` texels wide.
+struct Burn
+{
+    glm::vec3 wood;
+    float     grain, vary;
+    glm::vec3 burnt;
+    float     rim, heart;
+    glm::vec3 stain;
+    float     band, thin;
+    glm::vec3 lit;
+    float     edge;
+    float     slope; // the groove's walls: down so many times as far as across
+};
+// clang-format off
+constexpr Burn burns[] = {
+    // the first letters' (hubtext): flat black, the dark band outside
+    {{0.15f, 0.12f, 0.105f}, 0.f, 0.f, {0.15f, 0.12f, 0.105f}, 0.f, 0.f, {0.50f, 0.41f, 0.34f}, 3.5f, 0.f, {0.64f, 0.525f, 0.42f}, 2.f, 3.f},
+    // Burnt Rim: scorched wood, black along the inside of its edge
+    {{0.46f, 0.31f, 0.215f}, 0.85f, 0.55f, {0.13f, 0.098f, 0.08f}, 1.35f, 0.f, {0.64f, 0.54f, 0.45f}, 0.6f, 0.1f, {0.64f, 0.49f, 0.37f}, 1.f, 3.1f},
+    // Burnt Heart: black along the stroke's middle, scorched wood up to its edges
+    {{0.46f, 0.31f, 0.215f}, 0.85f, 0.55f, {0.12f, 0.09f, 0.075f}, 1.5f, 1.f, {0.66f, 0.56f, 0.47f}, 0.6f, 0.f, {0.64f, 0.49f, 0.37f}, 1.f, 3.f},
+    // Scorched Wood: one even, very dark brown with the grain in it
+    {{0.29f, 0.197f, 0.14f}, 1.f, 0.7f, {0.29f, 0.197f, 0.14f}, 0.f, 0.f, {0.60f, 0.50f, 0.42f}, 0.8f, 0.f, {0.58f, 0.455f, 0.35f}, 1.f, 3.f},
+};
+// clang-format on
 
 struct Corner
 {
@@ -88,7 +109,7 @@ struct Corner
 
 struct Ubo
 {
-    glm::vec4 right, up, facing, cut, paint, rim, edge;
+    glm::vec4 right, up, facing, cut, paint, rim, edge, burnt, burn;
     glm::vec4 lights[maxLights];
 };
 
@@ -452,20 +473,24 @@ void drawText(za::SizeT index, const worldtext::WorldText& wt, const glm::vec3& 
         findLights(lit);
     }
 
+    const Burn&
+        burn = burns[za::clamp(static_cast<int>(vr_carved_burn.value), 0, static_cast<int>(sizeof(burns) / sizeof(burns[0])) - 1)];
     Ubo        ubo{};
     const bool dim = wt.dim || wt.greyed;
     ubo.right      = {right, texels};
     ubo.up         = {up, dim ? 0.55f : 1.f};
     ubo.facing     = {facing, 0.f};
     // A greyed one (a button that can't be used): worn shallow, nearly the surface's own colour.
-    ubo.paint = {dim ? glm::mix(glm::vec3{0.8f}, charred, 0.25f) : charred, around};
-    ubo.rim   = {dim ? glm::mix(glm::vec3{1.f}, bandWood, 0.3f) : bandWood, bandWidth};
+    ubo.paint = {dim ? glm::mix(glm::vec3{0.8f}, burn.wood, 0.25f) : burn.wood, around};
+    ubo.rim   = {dim ? glm::mix(glm::vec3{1.f}, burn.stain, 0.3f) : burn.stain, burn.band};
+    ubo.burnt = {dim ? glm::mix(glm::vec3{0.75f}, burn.burnt, 0.25f) : burn.burnt, burn.heart};
+    ubo.burn  = {burn.thin, burn.rim, burn.grain, burn.vary};
     for (int i = 0; i < lit.count; i++)
     {
         ubo.lights[i] = lit.lights[i];
     }
-    ubo.edge = {edgeWood, edgeWidth};
-    ubo.cut  = {wallSlope, floorDepth, brink, static_cast<float>(addDlights(ubo, lit.count, wt.pos, facing))};
+    ubo.edge = {burn.lit, burn.edge};
+    ubo.cut  = {burn.slope, floorDepth, brink, static_cast<float>(addDlights(ubo, lit.count, wt.pos, facing))};
 
     GLuint  uboBuf = 0, buf = 0;
     GLbyte *uboOfs = nullptr, *ofs = nullptr;

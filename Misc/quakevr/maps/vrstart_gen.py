@@ -110,12 +110,10 @@ RAVINE_IN, RAVINE_OUT, RAVINE_BED = 64, 175, -56
 
 # Deep water close by the shore (the diving board): (x, y, r)
 DEEP = [(1160, -1110, 260)]
-
 # ---- the places along the path (see the header)
 PIER = dict(x=-1200, y0=-850, y1=-1370, z=24, w=104)
 ARRIVAL = (-1170, -760)
 STAIR1 = dict(cx=-1200, cy=-500, dx=0, dy=-1, zb=16, zt=112, run=12, w=96)   # (its top edge, the way down)
-GATE_SIGN = dict(y=46 - 24, z=112 + 16 + 182, half=84, tall=34)             # the board over the gate (its front's y, foot)
 TERRACE = dict(x=-1150, y=-150, r=232, rx=280, z=112)  # (an ellipse: r north-south, rx east-west; hubladder)
 GATE = dict(x=-1150, y=46)                                                  # the teleporter (faces south)
 # the Next Run panel (runpanel, his words 2026-12-03: the run setup immersive in VR): a tall menu panel on a stone slab
@@ -1043,20 +1041,10 @@ def build_terrace(mw):
                 for yy in (gy - 15, gy + 15):
                     q.append((gx + rr * math.cos(a), yy, spring + rr * math.sin(a)))
         out.append(hull(q, T("block", mode="face", scale=0.5)))
-    # its sign (hubtext): a board hung before the arch's crown on two iron straps; its words are cut into it
-    sx0, sx1, sy, sz = gx - GATE_SIGN["half"], gx + GATE_SIGN["half"], GATE_SIGN["y"], GATE_SIGN["z"]
-    out.append(box(sx0, sy, sz, sx1, sy + 4, sz + GATE_SIGN["tall"], sign_wood((1, 0, 0), sz + GATE_SIGN["tall"] / 2)))
-    for k in (-1, 1):
-        kx = gx + k * 62
-        out.append(box(kx - 3, sy - 1, sz - 2, kx + 3, sy + 5, sz + GATE_SIGN["tall"] + 2, T("iron", scale=0.5)))
-        out.append(box(kx - 2, gy - 12, spring + 28, kx + 2, gy - 8, sz + GATE_SIGN["tall"] - 4, T("iron", scale=0.5)))
-        for az in (sz + 5, sz + GATE_SIGN["tall"] - 9):  # (its bars stand on the arch's shoulders)
-            out.append(box(kx - 2, sy + 5, az, kx + 2, gy - 12, az + 4, T("iron", scale=0.5)))
-        # ... and a lantern hung before each end, that lights the words from below
-        out.append(box(gx + k * 76 - 1, sy - 24, sz + 14, gx + k * 76 + 1, sy, sz + 16, T("iron", scale=0.5)))
-        lantern(mw, out, gx + k * 76, sy - 22, sz - 4, 90, hang=8, side=(-k, 0))
-    # (the lanterns' light on the words: from between them, theirs grazes the board)
-    ent(mw, "light", gx, sy - 56, sz - 12, light=230, _color="1 0.75 0.45", wait=0.9)
+    # (no sign over it, nor its lanterns: hubgate, his words 2026-12-19, "keep the portal as the centerpiece"; the
+    # welcome board says how it is used)
+    # (the warm light on its stones that the lanterns gave: without it the arch is dull from the terrace)
+    ent(mw, "light", gx, gy - 92, z + 176, light=250, _color="1 0.75 0.45", wait=0.9)
     # the portal's surface: the opening (a rectangle with a half circle on top), not solid
     q = []
     for yy in (gy - 1, gy + 1):
@@ -2084,8 +2072,8 @@ def build_entities(mw):
     sign(mw, "WELCOME TO QUAKE VR", wx, wy - 3, 14 + 105, 270, 122, 9)
     # (read looking north, as the pier is left: the steps ahead, the hut and the range east. Nothing on the controls)
     # (a plank each, so that no joint runs through a line; both as large as the longest line lets them be)
-    sign(mw, N.join(["Up the steps:", "the campaigns."]), wx, wy - 3, 14 + 81.5, 270, 122, 20, "0.54")
-    sign(mw, N.join(["To the right: the settings", "and the firing range."]), wx, wy - 3, 14 + 60, 270, 122, 18, "0.54")
+    sign(mw, N.join(["Up the steps: press a", "campaign's stone, then", "step into the portal."]), wx, wy - 3, 14 + 84, 270, 122, 28, "0.54")
+    sign(mw, N.join(["To the right: the settings", "and the firing range."]), wx, wy - 3, 14 + 59.5, 270, 122, 17, "0.54")
     qx, qy = QUICK
     sign(mw, "NEW HERE?", qx, qy - 4, 14 + 98, 270, 74, 8)
     sign(mw, N.join(["The tutorial", "teaches the basics;", "calibration fits", "the game to you."]), qx, qy - 4, 14 + 77.5, 270, 75, 26)
@@ -2102,9 +2090,6 @@ def build_entities(mw):
         # (a brazier's light turns the pale board cream and its charred letters brown: the plates beside one are darker)
         button(mw, label, cmd, cx, LECTERN_Y, zb + 42, 90, plate=LECTERN_PLATE, board="signdark" if lx in FIRE_PLATES else "sign")
     # (no boards over the row: the mods' "MODS" / "MOD AND ARENA" and the campaign data board went, his note 2026-11-23)
-    gs = GATE_SIGN
-    sign(mw, "CHOOSE A CAMPAIGN", gx, gs["y"], gs["z"] + 26, 270, 112, 10, "1.5")
-    sign(mw, "Press its stone, then step" + N + "into the teleporter.", gx, gs["y"], gs["z"] + 10.5, 270, 112, 13)
     tip(mw, "vs2_campaign", "Press a campaign's stone with your hand," + N + "then walk into the teleporter.",
         gx - 110, LECTERN_Y - 10, zb + 50, 220, target=CAMPAIGNS[0][1] + "\\n")
     # the Next Run panel (the engine's "Next Run" page: Run Setup's rows; a headset's and a flat screen's, the teleporter

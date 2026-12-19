@@ -20,6 +20,8 @@
     "	vec4	Paint; // rgb what the cut's inside is multiplied by, w the light from all round\n"               \
     "	vec4	Rim; // rgb what the wood beside a letter is multiplied by, w how far that reaches (texels)\n"  \
     "	vec4	Edge; // rgb what its lower right edge is multiplied by, w how wide the edges are (texels; 0 none)\n" \
+    "	vec4	Burnt; // rgb the black of the burnt rim, w 1: along the stroke's middle, 0: inside its edge\n" \
+    "	vec4	Burn; // x how far in the stroke's edges are, y the rim's width (texels), z the grain, w letter from letter\n" \
     "	vec4	CutLights[8]; // xyz where, w how strong it is there on a face turned to it\n"                    \
     "};\n"
 
@@ -63,9 +65,16 @@
     "	vec2 uv = cell.xy + clamp(t - vec2(cell.z, 0.0), vec2(CARVE_LOW), vec2(CARVE_HIGH));\n" \
     "	return (textureLod(CarvedLetters, uv / vec2(textureSize(CarvedLetters, 0)), lod).r * 255.0 - 128.0) * (CARVE_SPREAD / 127.0);\n" \
     "}\n" \
+    "float CarveNoise(vec2 p)\n" \
+    "{\n" \
+    "	vec2 i = floor(p), f = fract(p);\n" \
+    "	f = f * f * (3.0 - 2.0 * f);\n" \
+    "	vec4 h = fract(sin(vec4(dot(i, vec2(12.9898, 78.233)), dot(i + vec2(1.0, 0.0), vec2(12.9898, 78.233)), dot(i + vec2(0.0, 1.0), vec2(12.9898, 78.233)), dot(i + 1.0, vec2(12.9898, 78.233)))) * 4375.85453);\n" \
+    "	return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);\n" \
+    "}\n" \
     "float CarveDepth(vec2 t, float lod)\n"                                                                            \
     "{\n"                                                                                                              \
-    "	float d = CarveField(t, in_own, lod), a = d + Cut.z;\n"                                                                   \
+    "	float d = CarveField(t, in_own, lod) - Burn.x, a = d + Cut.z;\n"                                                                   \
     "	float deep = Cut.x * (d >= Cut.z ? d : a <= 0.0 ? 0.0 : a * a / (4.0 * Cut.z));\n"                                \
     "	return min(deep, Cut.y) * Up.w;\n"                                                                                \
     "}\n"                                                                                                              \
@@ -111,22 +120,38 @@
     "		light = mix(1.0, clamp(cut_light / max(flat_light, 1e-3), 0.12, 2.2), relief);\n"                                \
     "	}\n"                                                                                                              \
     "	// (a little wider than cut once a stroke is a pixel or two: it stays legible)\n"                                 \
-    "	float inside = clamp(CarveField(t, in_own, lod) / max(texel, 0.5) + 0.5 + 0.45 * smoothstep(1.0, 4.0, texel), 0.0, 1.0);\n" \
+    "	float far = smoothstep(0.8, 2.5, texel), field = CarveField(t, in_own, lod);\n" \
+    "	float inside = clamp((field - Burn.x * (1.0 - far)) / max(texel, 0.5) + 0.5 + 0.45 * smoothstep(1.0, 4.0, texel), 0.0, 1.0);\n" \
     "	vec3 wood = vec3(1.0);\n"                                                                              \
     "	if (inside < 1.0)\n" \
     "	{\n" \
     "		float near = max(CarveField(t, in_own, lod), max(CarveField(t, in_before, lod), CarveField(t, in_next, lod)));\n" \
     "		wood = mix(wood, Rim.rgb, clamp((near + Rim.w) / max(texel, 0.5) + 0.5, 0.0, 1.0));\n" \
     "	}\n" \
-    "	vec3 f = mix(wood, Paint.rgb * mix(0.65, 1.0 - 0.25 * deepness, relief), inside) * light;\n"                         \
+    "	// The scorched wood: its grain along the line (the boards' way), another piece of it and another tone in each\n" \
+    "	// letter; the black rim inside its edge or along the stroke's middle. Far off: one colour, between the two.\n" \
+    "	vec3 paint = Paint.rgb;\n" \
+    "	if (inside > 0.0 && Burn.z + Burn.y > 0.0)\n" \
+    "	{\n" \
+    "		float letter = fract(sin(dot(in_own, vec3(0.1271, 0.3117, 0.0747))) * 437.585);\n" \
+    "		vec2 at = t * vec2(0.07, 0.5) + letter * vec2(37.0, 91.0);\n" \
+    "		at.y += 0.7 * CarveNoise(at * vec2(1.3, 0.35) + 11.0);\n" \
+    "		float grain = CarveNoise(at) * 0.62 + CarveNoise(at * vec2(2.1, 2.7) + 5.0) * 0.38;\n" \
+    "		paint *= 1.0 + Burn.z * (smoothstep(0.22, 0.78, grain) * 1.3 - 0.65) * (1.0 - smoothstep(1.2, 3.5, texel));\n" \
+    "		paint *= 1.0 + Burn.w * (letter - 0.5) * vec3(1.0, 0.85, 0.7);\n" \
+    "		float from = field - Burn.x, soft = max(0.6, texel * 0.6);\n" \
+    "		float edge = 1.0 - smoothstep(Burn.y - soft, Burn.y + soft, from), heart = smoothstep(Burn.y - soft, Burn.y + soft, from);\n" \
+    "		paint = mix(paint, Burnt.rgb, Burn.y > 0.0 ? mix(mix(edge, heart, Burnt.w), 0.8, far) : 0.0);\n" \
+    "	}\n" \
+    "	vec3 f = mix(wood, paint * mix(0.65, 1.0 - 0.25 * deepness, relief), inside) * light;\n"                         \
     "	// The edges, in steps of whole texels: the upper left one in the letter's own shadow, the lower right one lit\n" \
     "	// (gone once they would be a pixel wide: small letters stay whole and black).\n" \
     "	if (texel < 2.0 && Edge.w > 0.0)\n" \
     "	{\n" \
     "		vec2 at = (floor(in_line / Edge.w) + 0.5) * Edge.w; // (at the brink: they stay put as the head moves)\n" \
-    "		float soft = max(texel, 0.5), share = clamp(CarveField(in_line, in_own, lod) / soft + 0.5, 0.0, 1.0) * (1.0 - smoothstep(0.9, 2.0, texel)) * Up.w;\n" \
-    "		float upper = clamp(0.5 - CarveField(at - vec2(Edge.w), in_own, lod) / soft, 0.0, 1.0);\n" \
-    "		float lower = clamp(0.5 - CarveField(at + vec2(Edge.w), in_own, lod) / soft, 0.0, 1.0) * (1.0 - upper);\n" \
+    "		float soft = max(texel, 0.5), share = clamp(CarveField(in_line, in_own, lod) / soft + 0.5 - Burn.x / soft, 0.0, 1.0) * (1.0 - smoothstep(0.9, 2.0, texel)) * Up.w;\n" \
+    "		float upper = clamp(0.5 - (CarveField(at - vec2(Edge.w), in_own, lod) - Burn.x) / soft, 0.0, 1.0);\n" \
+    "		float lower = clamp(0.5 - (CarveField(at + vec2(Edge.w), in_own, lod) - Burn.x) / soft, 0.0, 1.0) * (1.0 - upper);\n" \
     "		f = mix(f, Edge.rgb * clamp(light, 0.8, 1.5), lower * share);\n" \
     "		f *= 1.0 - 0.7 * upper * share;\n" \
     "	}\n" \

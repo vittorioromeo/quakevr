@@ -39,6 +39,7 @@
 #include "vr_campaign_registry.hpp"
 #include "vr_campaign_files.hpp"
 #include "vr_walltorch.hpp"
+#include "vr_gatetransition.hpp"
 #include "vr_gfx.hpp"
 #include "vr_mem.hpp"
 #include "vr_modellight.hpp"
@@ -156,6 +157,10 @@ void campaignSelectCommand()
         Con_Printf("VR: campaign must be id1, hipnotic, rogue, dopa, mg1, mg3, ad, dwell or quoth.\n");
         return;
     }
+    if (qvr::gatetransition::defer()) // (the hub's portal: the view is covered first, then this runs again)
+    {
+        return;
+    }
     selectCampaign(i, !q_strcasecmp(Cmd_Argv(0), "vr_campaign_native"), true);
 }
 
@@ -168,6 +173,10 @@ void campaignHubCommand()
     if (!VR_IsVrMap(map) && q_strcasecmp(map, "vrarena"))
     {
         map = VR_HubMap();
+    }
+    if (qvr::gatetransition::defer())
+    {
+        return;
     }
     if (selectCampaign(0, false, false, false))
     {

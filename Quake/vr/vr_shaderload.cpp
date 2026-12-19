@@ -10,6 +10,8 @@
 
 #include "q_types.h"
 #include "vr_backend.hpp"
+#include "vr_gatetransition.hpp"
+#include "vr_stereo.hpp"
 #include "cvars/vr_cvars_misc_l.hpp"
 #include "q_defs.h"
 #include "sys.h"
@@ -192,7 +194,9 @@ void toHeadset()
         be->releasePanelImage();
         load.panelFrames++;
     }
-    be->endFrame(false);
+    // (the hub's portal: the panel before the violet that covers the load)
+    const bool violet = qvr::gatetransition::covers() && image && qvr::stereo::fillEyes(*be, qvr::gatetransition::violet());
+    be->endFrame(violet);
 }
 
 // The window's w x h pixels from `buffer` (GL_FRONT / GL_BACK of the window's framebuffer, bound for reading) into the
@@ -235,8 +239,8 @@ void takeBackdrop(int w, int h)
     {
         return;
     }
-    const double                     started = Sys_DoubleTime();
-    const za::Vector<unsigned char>& px      = readWindow(w, h, static_cast<GLenum>(buffer), 1);
+    const double started = Sys_DoubleTime();
+    const za::Vector<unsigned char>& px = readWindow(w, h, static_cast<GLenum>(buffer), qvr::gatetransition::covers() ? 0 : 1);
     if (!load.backdropTexture)
     {
         glGenTextures(1, &load.backdropTexture);
@@ -339,19 +343,22 @@ void toWindow()
         glClearColor(0.f, 0.f, 0.f, 1.f);
         glClear(GL_COLOR_BUFFER_BIT);
     }
-    const int dw = panelWidth(w, h);
-    const int dh = dw * imageHeight / imageWidth;
+    // (over the hub's portal's picture, which stays as it is: half as large, at its foot)
+    const bool low = qvr::gatetransition::covers();
+    const int  dw  = low ? panelWidth(w, h) / 2 : panelWidth(w, h);
+    const int  dh  = dw * imageHeight / imageWidth;
+    const int  dy  = low ? h / 24 : (h - dh) / 2;
     GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, load.windowFbo);
     GL_BlitFramebufferFunc(0,
                            0,
                            imageWidth,
                            imageHeight,
                            (w - dw) / 2,
-                           (h - dh) / 2,
+                           dy,
                            (w - dw) / 2 + dw,
-                           (h - dh) / 2 + dh,
+                           dy + dh,
                            GL_COLOR_BUFFER_BIT,
-                           GL_NEAREST);
+                           low ? GL_LINEAR : GL_NEAREST);
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
     if (load.windowShot[0]) // (a test aid: what the window shows, before it is shown)
     {

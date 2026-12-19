@@ -2306,6 +2306,8 @@ Quake/vr/vr_gameplaypresets_server.cpp|@qcvm 1
 Quake/vr/vr_gameplaypresets_server.cpp|@sv 2
 Quake/vr/vr_gatepicture.cpp|@cl_seat 2
 Quake/vr/vr_gatepicture.cpp|@r_refdef 1
+Quake/vr/vr_gatetransition.cpp|@cl_seat 1
+Quake/vr/vr_gatetransition.cpp|@r_refdef 1
 Quake/vr/vr_gearlights.cpp|@cl 1
 Quake/vr/vr_gearlights.cpp|@cls 3
 Quake/vr/vr_gearlights.cpp|state 1

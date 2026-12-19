@@ -486,6 +486,11 @@ extern "C"
     unsigned VR_GatePictureTexture(void); // the hub gate's picture of where it leads (0: none; vr_gatepicture.cpp)
     void     VR_GatePictureBefore(void);  // SCR_UpdateScreen: before the frame's views (the entities without the hands)
     void     VR_GatePictureAfter(void);   // ... and after them: the picture taken, read, shown
+    // Stepping into the hub's portal (vr_gatetransition.cpp).
+    int VR_GateTransitionFrame(void); // SCR_UpdateScreen: nonzero: the frame is not drawn (the load runs under the cover)
+    int  VR_GateTransitionBlending(void);      // V_UpdateBlend: the blend changes each frame
+    void VR_GateTransitionBlend(float* blend); // V_CalcBlend: the violet over the view's blend (rgba)
+    void VR_GateTransitionDraw(void); // R_RenderView, before VR_FlatLookApply: the picture over the window's view
     void VR_PortalAddPVS(byte* pvs,
                          const float org[3]); // ... what is round the gates' destinations, sent (SV_WriteEntitiesToClient)
     float VR_EntityGlow(
