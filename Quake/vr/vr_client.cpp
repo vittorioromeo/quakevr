@@ -1632,6 +1632,7 @@ extern "C" int VR_ParseServerMessage(int cmd)
         case QVR_SVC_WORLDTEXT_ANGLES:
         case QVR_SVC_WORLDTEXT_HALIGN:
         case QVR_SVC_WORLDTEXT_SCALE:
+        case QVR_SVC_WORLDTEXT_LOOK:
             worldtext::clientParse(subcmd);
             break;
         case QVR_SVC_FLOATTEXT:

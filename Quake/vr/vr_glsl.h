@@ -25,10 +25,11 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #pragma once
 
 #include "vr_blood.h"
-#include "vr_tonemap.h"      // QVR_TONE_GLSL, the eyes' tone curve and grade (the post-process and the mirror)
-#include "vr_flatfov_glsl.h" // QVR_FLATFOV_POINT_GLSL, flatscreen play's model FOV
-#include "vr_retro.h"        // QVR_RETRO_GLSL, retro textures (the world and model shaders)
-#include "vr_retrolight.h"   // QVR_RETROLIGHT_GLSL, retro lighting (in SHADOW_FUNCTIONS)
+#include "vr_carvedtext_glsl.h" // CARVEDTEXT_*, the signs' cut letters (vr_carvedtext.cpp)
+#include "vr_tonemap.h"         // QVR_TONE_GLSL, the eyes' tone curve and grade (the post-process and the mirror)
+#include "vr_flatfov_glsl.h"    // QVR_FLATFOV_POINT_GLSL, flatscreen play's model FOV
+#include "vr_retro.h"           // QVR_RETRO_GLSL, retro textures (the world and model shaders)
+#include "vr_retrolight.h"      // QVR_RETROLIGHT_GLSL, retro lighting (in SHADOW_FUNCTIONS)
 #include "vr_viewuv_glsl.h" // QVR_VIEW_UV_GLSL, a uv over a view's drawn part to its targets' (the post-process, the mirror)
 
 // the eyes' bloom (vr_bloom.cpp), under-water view (vr/vr_water.cpp), tone curve, grade and dither (vr/vr_tonemap.cpp)

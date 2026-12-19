@@ -25,6 +25,15 @@ enum class HAlign : int
     Right  = 2
 };
 
+// What a text is: a screen of its own, or letters cut into the surface it stands on (vr_carvedtext.cpp). The numbers
+// are a map's (worldtext_look) and travel (QVR_SVC_WORLDTEXT_LOOK).
+enum class Look : int
+{
+    Screen = 0, // a small CRT (vr_worldtext_crt), or plain text
+    Wood   = 1, // cut into wood, burnt dark
+    Count
+};
+
 struct WorldText
 {
     za::String text; // (the client's: as shown, its tokens resolved: vr_msgtokens.hpp)
@@ -33,6 +42,11 @@ struct WorldText
     glm::vec3  angles{0.f};
     HAlign     hAlign{HAlign::Left};
     float      scale{1.f};
+    Look       look{Look::Screen};
+    bool       dim{false};    // a cut one greyed out (what it names can't be used)
+    glm::vec2  box{0.f};      // a cut one's room in units, across and down (0: as large as `scale` says)
+    bool       greyed{false}; // the client's: what it names can't be used (its text came with "{off}" first, or with
+                              // "{vronly}" in flat-screen play: vr_msgtokens.hpp): drawn dim
 };
 
 // A panel board: a text that is not shown as text but says what a panel drawn by the wrist gadget's screen code holds
@@ -64,6 +78,7 @@ void              serverSetPos(int handle, const glm::vec3& pos);
 void              serverSetAngles(int handle, const glm::vec3& angles);
 void              serverSetHAlign(int handle, HAlign hAlign);
 void              serverSetScale(int handle, float scale);
+void              serverSetLook(int handle, Look look, bool dim, const glm::vec2& box);
 void              serverWriteAll(sizebuf_t* msg); // replay for a spawning client
 void              serverFloatText(const glm::vec3& pos, const char* text, const glm::vec3& color, float scale);
 // The server's texts (the Rig Studio places its subject clear of them: vr_rigstudio.cpp findStage).

@@ -82,6 +82,18 @@ int         arenaInView = 0; // the arena's messages shown in the middle of the 
     return clientTextList[handle];
 }
 
+// `wt`'s text as shown, from `sent` (its tokens resolved, a greyed label's mark taken off).
+void show(WorldText& wt, const char* sent)
+{
+    wt.text             = msgtokens::expand(sent);
+    const za::SizeT off = ZA_STRLEN(msgtokens::offToken);
+    wt.greyed           = !ZA_STRNCMP(wt.text.cStr(), msgtokens::offToken, off);
+    if (wt.greyed)
+    {
+        wt.text = za::String{wt.text.cStr() + off};
+    }
+}
+
 } // namespace
 
 void clientWriteAll(sizebuf_t* msg)
@@ -236,8 +248,8 @@ void clientParse(int subcmd)
                 paths = menu::expandPaths(text, 34, nullptr);
                 text  = paths.cStr();
             }
-            wt.raw  = msgtokens::has(text) ? za::String{text} : za::String{};
-            wt.text = wt.raw.empty() ? za::String{text} : msgtokens::expand(text);
+            wt.raw = msgtokens::has(text) ? za::String{text} : za::String{};
+            show(wt, text);
             break;
         }
         case QVR_SVC_WORLDTEXT_POS:
@@ -258,6 +270,15 @@ void clientParse(int subcmd)
         case QVR_SVC_WORLDTEXT_SCALE:
             wt.scale = MSG_ReadFloat();
             break;
+        case QVR_SVC_WORLDTEXT_LOOK:
+        {
+            const int look = MSG_ReadByte();
+            wt.look        = (look & 127) < static_cast<int>(Look::Count) ? static_cast<Look>(look & 127) : Look::Wood;
+            wt.dim         = (look & 128) != 0;
+            wt.box.x       = MSG_ReadFloat();
+            wt.box.y       = MSG_ReadFloat();
+            break;
+        }
         default:
             Host_Error("svc_quakevr: bad world text command %d", subcmd);
     }
@@ -274,7 +295,7 @@ const za::Vector<WorldText>& clientTexts()
         {
             if (!wt.raw.empty())
             {
-                wt.text = msgtokens::expand(wt.raw.cStr());
+                show(wt, wt.raw.cStr());
             }
         }
     }

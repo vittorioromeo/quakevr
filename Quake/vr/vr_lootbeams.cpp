@@ -388,9 +388,8 @@ void pushQuad(za::Vector<gfx::Vertex>& out, const glm::vec3 (&p)[4], const glm::
     }
 }
 
-// A beam's vertices for the view at `eye` (camera `right`, `up`): two shells turned towards the eye about the vertical
-// (the core and a glow three times as wide and dimmer), each fading in from just under the beam's foot (the lowest point
-// of the thing's drawn bounds), brightest a little above it, then fading out up its length; and a flare round the middle of the bounds.
+// A beam's vertices for the view at `eye` (camera `right`, `up`): a pillar of light (appendPillar) from the lowest
+// point of the thing's drawn bounds, its flare round their middle, fading near the eye and far away.
 void appendBeam(za::Vector<gfx::Vertex>& out,
                 const Beam&              b,
                 const glm::vec3&         eye,
@@ -419,6 +418,20 @@ void appendBeam(za::Vector<gfx::Vertex>& out,
     {
         return;
     }
+    appendPillar(out,
+                 {.base = b.base, .flare = b.middle, .color = b.color, .light = fade, .length = length, .half = half},
+                 eye,
+                 right,
+                 up);
+}
+} // namespace
+
+void appendPillar(za::Vector<gfx::Vertex>& out, const Pillar& b, const glm::vec3& eye, const glm::vec3& right, const glm::vec3& up)
+{
+    glm::vec3 toEye        = eye - b.base;
+    toEye.z                = 0.f;
+    const float     across = glm::length(toEye);
+    const float     length = b.length, half = b.half, fade = b.light;
     const glm::vec3 side = across > 0.01f ? glm::vec3{-toEye.y, toEye.x, 0.f} / across : right;
 
     // The rows up the beam: their heights (shares of its length) and brightness.
@@ -446,11 +459,14 @@ void appendBeam(za::Vector<gfx::Vertex>& out,
     const glm::vec3 rx = right * r;
     const glm::vec3 ry = up * r;
     const glm::vec4 fc{b.color, 0.6f * fade};
-    const glm::vec3 p[4]{b.middle - rx - ry, b.middle - rx + ry, b.middle + rx + ry, b.middle + rx - ry};
+    const glm::vec3 p[4]{b.flare - rx - ry, b.flare - rx + ry, b.flare + rx + ry, b.flare + rx - ry};
     const glm::vec2 uv[4]{{-1.f, -1.f}, {-1.f, 1.f}, {1.f, 1.f}, {1.f, -1.f}};
     const glm::vec4 c[4]{fc, fc, fc, fc};
     pushQuad(out, p, uv, c);
 }
+
+namespace
+{
 
 // A line from `a` to `b` as a thin quad facing the eye.
 void appendLine(za::Vector<gfx::Vertex>& out,

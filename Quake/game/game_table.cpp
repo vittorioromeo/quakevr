@@ -25252,6 +25252,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"VR_Fire_SupportGone", &qct::VR_Fire_SupportGone}, // (attachfall: the engine's vr_carvesupport.cpp calls it)
 	{"VR_DoorBit_Setup", &qct::VR_DoorBit_Setup}, // (doorgrab: the engine's vr_geomoddoors.cpp sets a piece up by it)
 	{"VR_FoeGrab_ShoveKeys", &qct::VR_FoeGrab_ShoveKeys}, // (foeshove2: the engine's shoveOffStep asks it)
+	{"worldtext_hsetlook", nullptr, 0}, // (hubtext)
 };
 static const QCppField qcpp_fields[] = {
 	{"", 0, 0},
@@ -29829,6 +29830,16 @@ static const QCppField qcpp_fields[] = {
 	{"vr_mag_still_z", 4415, 2},
 	{"vr_mag_still_t", 4416, 2},
 	{"vr_run_promo", 4417, 2},
+	{"worldtext_look", 4418, 2},
+	{"worldtext_box", 4419, 3},
+	{"worldtext_box_x", 4419, 2},
+	{"worldtext_box_y", 4420, 2},
+	{"worldtext_box_z", 4421, 2},
+	{"worldtext_at", 4422, 3},
+	{"worldtext_at_x", 4422, 2},
+	{"worldtext_at_y", 4423, 2},
+	{"worldtext_at_z", 4424, 2},
+	{"vr_label", 4425, 2},
 };
 const QCppProgs qcpp_progs = {(int)Q_COUNTOF (qcpp_functions), (unsigned)(sizeof (qfields) / sizeof (int)),
 							 (int)Q_COUNTOF (qcpp_fields), qcpp_functions, qcpp_fields};

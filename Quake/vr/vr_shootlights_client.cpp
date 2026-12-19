@@ -25,6 +25,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_brushes.hpp"
 #include "vr_brushlight.hpp"
+#include "vr_carvesupport.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomodtex.hpp"
 #include "vr_gfx.hpp"
@@ -340,6 +341,10 @@ void makeLights()
         if (!brushlight::lightView(j, l) || l.sky)
         {
             continue;
+        }
+        if (!l.generated && carvesupport::itemAt(l.origin) >= 0)
+        {
+            continue; // (a torch's or a flame's own light: it burns on when the lamps by it are shot out)
         }
         za::Vector<int>& mine = client.lampsOfLight[static_cast<za::SizeT>(j)];
         if (l.generated)

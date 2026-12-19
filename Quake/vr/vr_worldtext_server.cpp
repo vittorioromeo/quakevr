@@ -117,6 +117,18 @@ void serverSetScale(int handle, float scale)
     }
 }
 
+void serverSetLook(int handle, Look look, bool dim, const glm::vec2& box)
+{
+    WorldText& wt = serverText(handle);
+    wt.look       = look;
+    wt.dim        = dim;
+    wt.box        = box;
+    if (sizebuf_t* msg = broadcast())
+    {
+        writeLook(msg, handle, wt);
+    }
+}
+
 void serverWriteAll(sizebuf_t* msg)
 {
     writeAll(msg, serverTexts.get(), sv.protocolflags);

@@ -6,7 +6,7 @@ trodden earth path and a dark lake, all drawn here (nobody else's picture).
 
 - quakevr/wads/qvr_hubground.wad: the textures in Quake's palette (for vrstart_gen.py's compile; its .bsp embeds them):
     qvr_hubstone1   the terrace's flags: irregular, worn (256 x 256)
-    qvr_hubstone2   the way to the arch and the bridge: large dressed slabs, smoother where people walk (128 x 256)
+    qvr_hubstone2   the way to the arch and the bridge: dressed slabs, smoother where people walk (128 x 256)
     qvr_hubstone3   the terrace's border: a course of small setts (128 x 32)
     qvr_hubdirt     the paths: dark trodden earth, flat stones sunk in it (128 x 128)
     *qvr_hubwater   the lake: nearly black blue-green, little contrast (64 x 64)
@@ -35,8 +35,8 @@ from make_vrdestruct_textures import fbm, grey, lit, mix, noise  # noqa: E402
 WAD = os.path.join(ROOT, "quakevr", "wads", "qvr_hubground.wad")
 MATS = os.path.join(ROOT, "quakevr", "textures_quetoo")
 
-STONE = (53, 47, 42)     # one quarry: every stone texture's colour
-JOINT = (17, 16, 15)
+STONE = (29, 26, 23)     # one quarry: every stone texture's colour
+JOINT = (9, 9, 9)
 
 
 def flags(w, h, nx, ny, seed, jitter=0.36, power=3.5):
@@ -116,19 +116,20 @@ def normals(height, depth, wet):
 
 
 def hubstone1():
-    d, i, n = flags(256, 256, 6, 6, 4101, jitter=0.30)
-    return stone(d, i, n, 4110, joint=0.8, edge=3.2, tint=0.11)
+    d, i, n = flags(256, 256, 9, 9, 4101, jitter=0.28)
+    return stone(d, i, n, 4110, joint=0.7, edge=2.4, tint=0.13)
 
 
 def hubstone2():
-    # one slab wide and a half, three courses: 64 units across at scale 0.5, the way's width
-    d, i, n = slab_rows(128, [(82, [74, 54], 0), (88, [50, 78], 0), (86, [128], 64)])
-    col, height, damp = stone(d, i, n, 4210, joint=1.5, edge=3.5, tint=0.10, wear=0.6, wet=0.30)
+    # three slabs wide, seven courses: 64 units across at scale 0.5, the way's width
+    d, i, n = slab_rows(128, [(36, [46, 40, 42], 0), (37, [38, 48, 42], 22), (36, [44, 36, 48], 6), (37, [50, 40, 38], 28),
+                              (36, [40, 46, 42], 12), (37, [44, 44, 40], 34), (37, [36, 48, 44], 18)])
+    col, height, damp = stone(d, i, n, 4210, joint=1.1, edge=2.8, tint=0.12, wear=0.6, wet=0.36)
     return lit(col, 1.04), height, damp
 
 
 def hubstone3():
-    d, i, n = slab_rows(128, [(32, [30, 36, 28, 34], 0)])
+    d, i, n = slab_rows(128, [(32, [26, 25, 27, 24, 26], 0)])
     return stone(d, i, n, 4310, joint=1.5, edge=4.0, tint=0.14, wet=0.40)
 
 
@@ -139,7 +140,7 @@ def hubdirt():
     there = (rnd.random(n) < 0.6)[i] & (d > 2.5)              # the stones that show, the rest trodden over
     grain, lumps = fbm(w, h, 4403, 2.2, 3), fbm(w, h, 4404, 12, 3)
     height = np.clip(0.42 + 0.06 * grain + 0.09 * lumps, 0, 1)
-    col = lit(grey(w, h, (44, 36, 28)), 1 + 0.14 * grain + 0.10 * lumps)
+    col = lit(grey(w, h, (36, 29, 23)), 1 + 0.14 * grain + 0.10 * lumps)
     col2, height2, _ = stone(np.where(there, d - 2.0, 0), i, n, 4410)
     k = np.clip((d - 2.5) / 2.0, 0, 1) * there
     height = height * (1 - k) + np.maximum(height2, height) * k
@@ -152,12 +153,12 @@ def hubwater():
     w = h = 64
     xs, ys = np.meshgrid(np.arange(w) / w * 2 * np.pi, np.arange(h) / h * 2 * np.pi)
     v = np.sin(xs + np.sin(ys) * 1.3) + np.sin(ys * 2 + np.sin(xs) * 1.2) + 0.6 * fbm(w, h, 4501, 7)
-    return mix(grey(w, h, (12, 24, 38)), (26, 46, 64), v * 0.20 + 0.45)
+    return mix(grey(w, h, (7, 13, 18)), (16, 27, 35), v * 0.20 + 0.45)
 
 
 # name, builder, the bumps' depth in texels, .mat's specularity (times the wet map) and hardness (times Blinn's 32)
-GROUND = [("qvr_hubstone1", hubstone1, 3.0, 1.0, 1.6), ("qvr_hubstone2", hubstone2, 2.6, 1.0, 1.8),
-          ("qvr_hubstone3", hubstone3, 3.0, 0.9, 1.6), ("qvr_hubdirt", hubdirt, 3.0, 0.4, 1.0)]
+GROUND = [("qvr_hubstone1", hubstone1, 2.0, 0.85, 1.5), ("qvr_hubstone2", hubstone2, 1.8, 0.85, 1.5),
+          ("qvr_hubstone3", hubstone3, 2.2, 0.8, 1.5), ("qvr_hubdirt", hubdirt, 2.6, 0.4, 1.0)]
 
 
 def main():
@@ -177,7 +178,8 @@ def main():
         base = os.path.join(MATS, name)
         Image.fromarray(picture).save(base + ".png", optimize=True)
         Image.fromarray(normals(height, depth, damp), "RGBA").save(base + "_norm.png", optimize=True)
-        shine = 0.05 + 0.95 * np.clip(damp, 0, 1) ** 1.5
+        k = np.clip((damp - 0.45) / 0.5, 0, 1)                     # (dry stone has next to none: it would go pale)
+        shine = 0.03 + 0.97 * k * k * (3 - 2 * k)
         spec = np.dstack([np.round(shine * 255 * k) for k in (0.94, 0.97, 1.0)]).clip(0, 255).astype(np.uint8)
         Image.fromarray(spec).save(base + "_spec.png", optimize=True)
         with open(base + ".mat", "w", newline="\n") as f:

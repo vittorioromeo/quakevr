@@ -110,7 +110,7 @@ def bough(w, h, seed, count, long):
         side = 1 if rnd.random() < 0.5 else -1
         u = rnd.random() ** 0.8
         reach = half(t) * (0.58 if int(t / h * twigs + 0.5) % 3 == (side > 0) else 0.90)
-        x = w / 2 + side * u * max(reach - long * 0.35, 0.5)
+        x = w / 2 + side * u * max(reach - (long * 0.35 if w > 16 else 0), 0.5)
         y = t - u * reach * 0.55 + rnd.uniform(-1.5, 1.5)
         return x, y, -math.pi / 2 + side * (0.95 + rnd.uniform(-0.75, 0.6))
 
@@ -157,8 +157,8 @@ def main():
     quant, pal = mdt.Quantizer(palette), np.array(palette, np.uint8)
     lumps, tiles = [], []
     for name, got in (("qvr_pinebark", bark()), ("qvr_pineneedle", needles()),
-                      ("{qvr_pinebough", bough(48, 96, 6301, 850, 9)),
-                      ("{qvr_pinetwig", bough(16, 32, 6401, 130, 5))):
+                      ("{qvr_pinebough", bough(48, 96, 6301, 1100, 9)),
+                      ("{qvr_pinetwig", bough(16, 32, 6401, 420, 5))):
         col, clear = got if isinstance(got, tuple) else (got, np.zeros(got.shape[:2], bool))
         blob = (cutout_miptex if name[0] == "{" else mdt.miptex)(name, col, clear, quant)
         lumps.append((name, blob))
