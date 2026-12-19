@@ -95,6 +95,23 @@ void lodepng_free(void* p) { VR_HeapFree(p); }
 
 #pragma pop_macro("fopen")
 
+// QVR BEGIN: zlib for the game's own files (vr/vr_gatepicture.cpp), any thread; read back by miniz's tinfl
+byte *Image_ZlibCompress (const byte *data, size_t size, size_t *outsize)
+{
+	byte *out = NULL;
+	LodePNGCompressSettings settings = lodepng_default_compress_settings;
+	settings.windowsize = 1024;
+	settings.lazymatching = 0;
+	*outsize = 0;
+	if (lodepng_zlib_compress (&out, outsize, data, size, &settings))
+	{
+		lodepng_free (out);
+		return NULL;
+	}
+	return out;
+}
+// QVR END
+
 static char loadfilename[MAX_OSPATH]; //file scope so that error messages can use it
 
 typedef struct stdio_buffer_s {

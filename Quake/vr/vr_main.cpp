@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include "vr_hand.hpp"
 #include "vr_gadget.hpp"
+#include "vr_gatepicture.hpp"
 #include "vr_drips.hpp"
 #include "vr_playergore.hpp"
 #include "vr_playerhit.hpp"
@@ -3037,6 +3038,7 @@ extern "C" void VR_ClientInit()
     profile::initView();
     physsound::registerPreviews();
     portals::registerViewCommands();
+    gatepicture::init(); // vr_gate_picture
     ragtool::registerOverlay();
     navfollow::initClient();
     geomoddoors::registerClientCommands();

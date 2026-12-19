@@ -6,6 +6,7 @@
 #include "q_types.h"
 #include "cvar_type.h"
 #include "client_seat.h"
+#include "vr_gatepicture.hpp"
 #include "vr_geom.hpp"
 #include "vr_main.hpp"
 #include "vr_mem.hpp"
@@ -4212,6 +4213,7 @@ extern "C" void VR_WaterView(int contents, int* waterwarp)
     }
     envmap::waterFrameData(r_framedata.watercube, r_framedata.watercube2, liquid); // the room reflected (vr_envmap.cpp)
     VR_PortalFrameData(r_framedata.portalplane, r_framedata.portalmin, r_framedata.portalmax); // teleporters (vr_portals.cpp)
+    gatepicture::frameData(r_framedata.gatepicture); // the hub's gate (vr_gatepicture.cpp)
     r_framedata.teleportlook[0] = vr_teleporters.value > 0.f ? za::clamp(vr_teleporter_surface_size.value, 1.f, 2.f) : 1.f;
     r_framedata.teleportlook[1] = VR_TeleportOpacity();
     // the shimmer over a gate's view fading out over the eye's last units to its plane (LiquidShade; 0: never)

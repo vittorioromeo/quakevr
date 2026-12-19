@@ -15440,3 +15440,40 @@ save (`vr_map_content_seed`), gives the same 12 crates on a fresh map.
 His answer "Yes, use these areas" (question lamp-areas). lamp_paint.txt lines for light3_3 (998 texels, 5 lamps), dlight_1 (869,
 3), dlight_22 (306, 3) and light3_3e3 (373, 5; the lit lower half). The rule is taken from his own paint of light1_4: the texels 64
 bright or more that join a lit core (170 or more) share 93% with it, so each tube with its glowing rim. light1_4 keeps his paint.
+
+## hubportal: the hub's gate shows the place it leads to (branch agent/hubportal, 2026-12-19)
+
+His words: "a real 3d portal-like "preview" of the target location instead of a generic portal texture". He chose
+"Picture with depth". **The look needs his OK: not final.** Code: `Quake/vr/vr_gatepicture.cpp`, `LiquidGatePicture`
+(vr_glsl_surface.h), `stereo::beginStills` / `renderStill` / `endStills` (vr_stereo.cpp).
+
+- **Taken** as a campaign's first map is entered by a single player at its start point (the map's first drawn frame,
+  before anything moves): five square views, 90 degrees wide, from a standing eye (46 units over the floor) facing the
+  start point's way, gathered into one 2048 x 2048 picture of the half sphere ahead (equal areas): the colour, and how far
+  each texel is. The frame's entities as they were before `V_SetupView` (no hands, weapons, body); no HUD, no gates.
+- **Kept** in the disk cache (`gatepictures`, CACHES.md), one a campaign, map and kind of relighting; packed and written
+  on the job pool. A hash inside (the lightmaps, entities, textures' sizes) has it taken anew when the map's look
+  changed. It shows the game's own art: never shipped, never in the repo.
+- **Shown** on the gate of a VR hub map (the teleport faces in the `trigger_changelevel` to `start`) for the campaign
+  chosen on the lecterns. Each pixel's ray is followed from the gate into the picture's distances (3 to 48 steps by how
+  far the eye is off the picture's own, then halved), so it shifts as the head moves and is right in each eye. The
+  teleporter's shimmer stays thin over it. A step behind something near that the picture never saw takes the last
+  thing seen beyond it: it smears if you lean far. No picture, or another campaign's: the shimmer as before.
+- **Quest:** the shimmer stays (nothing is taken or read under OpenGL ES); it compiles.
+- **Commands** (Debug menu, Teleporters): `vr_gate_picture` (the gate, the campaign, whether its picture shows),
+  `vr_gate_picture take`, `off`, `on`.
+- **Test:** `python Misc/quakevr/hub_picture_test.py <agent>` (17 checks): none or a damaged one, taken, shown, another
+  campaign's choice never shows it, Armagon's own, kept and not taken again.
+- **Cost** (PC, the mock headset's eyes at 2048 x 2048, ThinLTO, next and this branch in turn twice, medians): both eyes'
+  GPU time +0.20 ms from in front (2.04 to 2.24), +0.37 ms with the gate filling the view (2.44 to 2.80), none with it
+  out of view (-0.02). Taking a picture: one frame of 16 to 17 ms (the worst without it 11), the map's first; read back,
+  packed and written on the pool in about 0.5 s; 5 to 6 MB a file. Shown in the hub: no frame over 6.5 ms. About 43 MB
+  of video memory, in the hub alone.
+- **The gap, studied, not built** (a new player sees the hub before ever entering `start`).
+  The installer's preparation run (`-prepare`, vr_prepare.cpp: the game hidden and muted once after an install) makes
+  the picture by itself when it loads the map: tried with `-preparemaps start` and an empty cache, `start` loaded in 3.1
+  s and its picture was kept. It loads no `start` today (Quake's, Armagon's and Eternity's), and it loads the other
+  campaigns' first maps before the relight, so under another key than the relit map's. The way to take: a step at its
+  end, after the relight, loading each installed campaign's first map once (3 to 4 s each). A copy of the game started
+  by the game itself (as the motion review's) would also serve those who never run Setup, but loads a second game beside
+  the one in play: not worth it, the shimmer shows until their first visit.

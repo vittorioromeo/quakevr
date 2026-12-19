@@ -27,17 +27,18 @@ namespace qvr::diskcache
 
 enum class Product : int
 {
-    NormalMaps, // skins' normal maps (vr_normalmaps.cpp; vr_normalmap_cache)
-    GunPieces,  // guns' convex pieces (vr_box3d.cpp gunPieces; vr_gun_pieces_cache)
-    Hulls,      // the world's compiled trees (vr_hull.cpp; vr_hull_cache)
-    AO,         // the models' own occlusion bakes (vr_ao.cpp; vr_ao_cache)
-    Dequant,    // .mdl poses dequantised (vr_mdldequant.cpp; vr_mdl_dequant_cache)
-    Rigs,       // the monsters' ragdoll rigs (vr_ragdoll.cpp; vr_ragdoll_rig_cache)
-    ReliefMaps, // derived weapons' relief maps (vr_skinrelief.cpp; vr_normalmap_cache): their own folder, as a
-                // product keeps one build (sharing normalmaps/, each removed the other's files every session)
-    LightGrid,  // big maps' model light grids (vr_ambient.cpp; always on)
-    NavMesh,    // the maps' navmeshes, one per monster size class (vr_nav.cpp; vr_nav_cache)
-    SkinEdges,  // .mdl skins' edge texels (vr_skinedge.cpp; vr_model_cache; packed)
+    NormalMaps,   // skins' normal maps (vr_normalmaps.cpp; vr_normalmap_cache)
+    GunPieces,    // guns' convex pieces (vr_box3d.cpp gunPieces; vr_gun_pieces_cache)
+    Hulls,        // the world's compiled trees (vr_hull.cpp; vr_hull_cache)
+    AO,           // the models' own occlusion bakes (vr_ao.cpp; vr_ao_cache)
+    Dequant,      // .mdl poses dequantised (vr_mdldequant.cpp; vr_mdl_dequant_cache)
+    Rigs,         // the monsters' ragdoll rigs (vr_ragdoll.cpp; vr_ragdoll_rig_cache)
+    ReliefMaps,   // derived weapons' relief maps (vr_skinrelief.cpp; vr_normalmap_cache): their own folder, as a
+                  // product keeps one build (sharing normalmaps/, each removed the other's files every session)
+    LightGrid,    // big maps' model light grids (vr_ambient.cpp; always on)
+    NavMesh,      // the maps' navmeshes, one per monster size class (vr_nav.cpp; vr_nav_cache)
+    SkinEdges,    // .mdl skins' edge texels (vr_skinedge.cpp; vr_model_cache; packed)
+    GatePictures, // the places the hub's gate leads to (vr_gatepicture.cpp; always on)
     Count
 };
 
@@ -127,7 +128,22 @@ void write(Product            p,
                              int                width,
                              int                height,
                              double&            seconds);
-void              noteRgbaRead(Product p, int status, za::SizeT bytes, double seconds, const char* what); // main thread
+// Any thread: the player's file of `key` in `folder` (folderOf's), its two numbers alone (peekAt) or with its data
+// (readAt; one amiss is removed). Counts nothing; never the shipped cache's.
+[[nodiscard]] bool peekAt(const za::String&  folder,
+                          unsigned long long key,
+                          const char*        ext,
+                          const char (&magic)[5],
+                          unsigned& a,
+                          unsigned& b);
+[[nodiscard]] bool readAt(const za::String&  folder,
+                          unsigned long long key,
+                          const char*        ext,
+                          const char (&magic)[5],
+                          unsigned&         a,
+                          unsigned&         b,
+                          za::Vector<char>& data);
+void noteRgbaRead(Product p, int status, za::SizeT bytes, double seconds, const char* what); // main thread
 // Whether that file is there (no read; the warm-up's and the loads' look-ahead).
 [[nodiscard]] bool has(Product p, const char* build, unsigned long long key, const char* ext);
 

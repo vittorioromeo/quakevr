@@ -42,6 +42,7 @@ byte *Image_LoadImage (const char *name, int *width, int *height, enum srcformat
 qboolean Image_WriteTGA (const char *name, byte *data, int width, int height, int bpp, qboolean upsidedown);
 qboolean Image_WritePNG (const char *name, byte *data, int width, int height, int bpp, qboolean upsidedown);
 qboolean Image_WritePNGPath (const char *pathname, byte *data, int width, int height, int bpp, qboolean upsidedown); // QVR: a full path, any thread
+byte *Image_ZlibCompress (const byte *data, size_t size, size_t *outsize); // QVR: zlib (lodepng's), any thread; VR_HeapFree it; NULL: failed
 qboolean Image_WriteJPG (const char *name, byte *data, int width, int height, int bpp, int quality, qboolean upsidedown);
 
 // QVR BEGIN: C linkage for the C++ files

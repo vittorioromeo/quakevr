@@ -2390,6 +2390,8 @@ void SCR_UpdateScreen (void)
 	VR_ProfileBeginGPU ("3D"); // QVR: profile
 	if (!split) // QVR (sightmixed): the one seat's iron sights in its colour: the headset's eyes the headset seat's, not the
 		VR_SightsApply (); // desk seat's left by its pass (SCR_DrawDeskSeat), nor the last tile's after a seat left
+	if (!split)
+		VR_GatePictureBefore (); // QVR: the world's entities, for the hub gate's picture (vr/vr_gatepicture.cpp)
 	if (split) // QVR: splitscreen: each seat's view and HUD in its tile (flatscreen play)
 		SCR_DrawSeats ();
 	else if (!VR_RenderView ()) // QVR: renders both eyes and mirrors one
@@ -2408,6 +2410,7 @@ void SCR_UpdateScreen (void)
 		VectorCopy (r_refdef.vieworg, sv->drawnorg);
 		sv->drawnframes++;
 	}
+	VR_GatePictureAfter (); // QVR: the hub gate's picture taken, read, shown (vr/vr_gatepicture.cpp)
 	VR_ProfileEnd (); // QVR
 	if (!split)
 		VR_FrameGenHudless (); // QVR: DLSS Frame Generation's test frame (its HUD-less copy: VR_FrameGenView, R_RenderView) (vr/vr_dlssfg.cpp)
