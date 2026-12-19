@@ -15550,6 +15550,11 @@ compiled (with the round's other hub work) for any of it to show.
   refuses the player's press (`flatpress::refuses`: his last move's hands not tracked, or flat play). It follows at once as
   the session ends or comes back, no map loaded. `-flatscreenmode` itself is for a whole run. The label is asked for as
   `worldtext::WorldText::greyed` (the text came with `{off}` first): the engraved labels should read that.
+- **A button that can't be used has its embers out** (hubbutton's `hubstoneoff`): the buttons under a greyed label, by
+  place (`VR_OffButtonTexture`, vr_hubmark.cpp; asked once per brush model in r_world.c's `R_AddBModelPassCalls`, and
+  only while some label is greyed). So it is each client's own for VR CALIBRATION, at once as the mode changes. A
+  campaign not installed ("(unavailable)") now has its label greyed by the server, so its button is dark for all.
+  `vr_hub_mark` lists them.
 - The tutorial's button reads PLAY TUTORIAL.
 - **Tests:** `python Misc/quakevr/hub_mode_test.py <agent>` (a headset game and a flat one at once), `mp_test.py hubmode`
   (the guest), both needing the new map; `hub_picture_test.py` has Arena Mode's picture.

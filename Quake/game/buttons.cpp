@@ -1482,7 +1482,8 @@ void func_button (Ent self)
 	if (QI (t0))
 	{
 		// self.worldtext = strcat(self.worldtext, "\n(unavailable)");
-		self.set (&qfields::worldtext, bi::strcat (self->worldtext, qstr::nl_unavailable));
+		// ("{off}" first: the label greyed, the hub's button its embers out: vr_msgtokens.hpp, vr_hubmark.hpp)
+		self.set (&qfields::worldtext, bi::strcat (game::Str::engine ("{off}"), self->worldtext, qstr::nl_unavailable));
 	}
 	// if(self.sounds == 0)
 	switch (qcpp_case (self->sounds))

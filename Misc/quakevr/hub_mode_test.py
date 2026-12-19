@@ -115,6 +115,18 @@ def rows(text):
     return [r.strip() for r in m.group(1).split("|")] if m else []
 
 
+def embers_out(text, place):
+    """Whether the button at `place` was drawn with its embers out, by vr_hub_mark's report in `text`."""
+    x, y, z = stand(place, 0)
+    return any(abs(int(a) - x) < 8 and abs(int(b) - y) < 12 and abs(int(c) - z) < 8
+               for a, b, c in re.findall(r"embers out at (-?\d+) (-?\d+) (-?\d+)", text))
+
+
+def as_labelled(text):
+    """As many buttons with their embers out as labels greyed (vr_flatpress_report and vr_hub_mark in `text`)."""
+    return len(re.findall("embers out at", text)) == len(re.findall("greyed label:", text))
+
+
 def play_vr(agent, tree, places, check):
     g = Game(agent, tree, "vr", 1, "")
     if not check(g.wait_for("HM_READY") is not None, "VR: the hub loaded"):
@@ -164,17 +176,22 @@ def play_vr(agent, tree, places, check):
     # The headset's session over with the player standing there ("playing flat"), then back: no map loaded between.
     x, y, z = stand(places["map vrcalibration"], 40)
     against = "setpos %g %g %g 0 90 0;noclip;wait20;+forward;wait60;-forward" % (x, y, z - 12)
-    text = g.do("map vrstart;wait10;god;notarget;vr_flatpress_report")
-    check("greyed label" not in text, "VR: no label is greyed")
+    text = g.do("map vrstart;wait10;god;notarget;vr_flatpress_report;vr_hub_mark")
+    check("greyed label: VR CALIBRATION" not in text, "VR: its label is not greyed")
+    cal = places["map vrcalibration"]
+    check(not embers_out(text, cal), "... its embers glow")
+    check(as_labelled(text), "VR: embers out on the greyed labels' buttons alone (%d)" % text.count("embers out at"))
     start = len(g.log())
-    text = g.do("vr_enabled 0;wait20;vr_flatpress_report;" + against + ";wait30;viewpos")
+    text = g.do("vr_enabled 0;wait20;vr_flatpress_report;vr_hub_mark;" + against + ";wait30;viewpos")
     at = re.search(r"Player pos: \((-?\d+) (-?\d+)", text)
     check("greyed label: VR CALIBRATION" in text, "the headset gone: its label greyed")
+    check(embers_out(text, cal) and as_labelled(text), "... its embers out")
     check(at is not None and 4 < y + 40 - int(at.group(2)) < 24, "... he walked against it (%s)" % (at.group(0) if at else "no position"))
     text = g.do("wait30;status")
     check(re.search(r"map:\s+vrstart", text) is not None, "... it does nothing")
-    text = g.do("setpos -1200 -1310 50 0 90 0;noclip;wait20;vr_enabled 1;wait60;vr_flatpress_report;viewpos")
-    check("greyed label" not in text, "the headset back: its label as ever")
+    text = g.do("setpos -1200 -1310 50 0 90 0;noclip;wait20;vr_enabled 1;wait60;vr_flatpress_report;vr_hub_mark;viewpos")
+    check("greyed label: VR CALIBRATION" not in text, "the headset back: its label as ever")
+    check(not embers_out(text, cal) and as_labelled(text), "... its embers glow again")
     check("Using protocol" not in g.log()[start:], "... all in the one hub, no map loaded between")
     text = press("map vrcalibration", r"Using protocol")
     text = g.do("wait10;status") if text else ""
@@ -196,8 +213,10 @@ def play_flat(agent, tree, places, check):
         return int(m.group(1)) if m else -1
 
     arena = next(t for t in places if t.startswith("vr_activestartpaknameidx 100;"))
-    text = g.do("god;notarget;vr_activestartpaknameidx 0;" + aim("map vrcalibration"))
+    text = g.do("god;notarget;vr_activestartpaknameidx 0;" + aim("map vrcalibration") + ";vr_hub_mark")
     check("greyed label: VR CALIBRATION" in text, "flat: VR CALIBRATION's label is greyed")
+    check(embers_out(text, places["map vrcalibration"]) and as_labelled(text),
+          "flat: ... its embers out, as every greyed label's button's alone (%d)" % text.count("embers out at"))
     check(reached(text) == 0, "flat: the hand has nothing to reach for at VR CALIBRATION (%d)" % reached(text))
     walk = "+forward;wait60;-forward"
     text = g.do(walk + ";wait60;viewpos;status")

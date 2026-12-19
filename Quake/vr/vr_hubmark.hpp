@@ -7,6 +7,11 @@
 // The chosen pillar's grows in fast and smooth, the one before dies down; a map just loaded (or a saved game) has it lit
 // already. Client-side: the server only tells which campaign is chosen (STAT_QVR_HUBCHOICE), so a co-op guest sees the
 // host's choice.
+//
+// A hub button that can't be used now has its embers out: the texture "hubstoneoff" instead of its own (hubbutton's; on
+// every hub button's unseen back, so the map has it loaded). Which: the buttons under a greyed label
+// (worldtext::WorldText::greyed: VR Calibration without a headset, as each client has it; a campaign not installed, as
+// the server has it). VR_OffButtonTexture, asked by r_world.c's R_AddBModelPassCalls.
 #pragma once
 
 namespace qvr

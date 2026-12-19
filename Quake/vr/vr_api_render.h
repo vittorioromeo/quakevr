@@ -749,7 +749,12 @@ extern "C"
                          int            width,
                          int            height,
                          const char*    name); // VR_MakeNormalMap: its green as ours (NORMALMAP_EXT)
-    void VR_AnimSurfaces(
+    // hubmode: a button that can't be used now (its label greyed, worldtext::WorldText::greyed) has its embers out.
+    // VR_OffButtons: whether any label is greyed (R_AddBModelPassCalls, once a pass: nearly always 0);
+    // VR_OffButtonTexture: what brush entity `e`'s animated (button) textures are drawn with, NULL: their own.
+    int               VR_OffButtons(void);
+    struct texture_s* VR_OffButtonTexture(const struct entity_s* e);
+    void              VR_AnimSurfaces(
         struct qmodel_s* mod); // Mod_LoadTextures, its animations sequenced: each frame's surface (texture_t surface)
     unsigned VR_ExtMapsCall(const struct texture_s* t,
                             struct gltexture_s**    normalmap,

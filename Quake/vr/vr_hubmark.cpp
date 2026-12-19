@@ -3,6 +3,7 @@
 #include "vr_hubmark.hpp"
 
 #include "vr_api_content.h"
+#include "vr_api_render.h"
 #include "vr_emissive.hpp"
 #include "vr_gfx.hpp"
 #include "vr_lootbeams.hpp"
@@ -13,6 +14,7 @@
 #include "vr_seat_ctx.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_svstatus.hpp"
+#include "vr_worldtext.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 
 #include "q_defs.h"
@@ -44,6 +46,10 @@ constexpr float     rayLength = 230.f;
 constexpr float     rayHalf   = 5.f;
 constexpr float     rayLight  = 0.75f;
 constexpr float     rayReach  = 130.f;
+
+// A button's label is 6 units before its middle and 15 above (buttons.cpp); the hub's buttons are 38 apart at least.
+constexpr float labelAside = 14.f;
+constexpr float labelAbove = 40.f;
 
 constexpr int lightKey = -0x5E00; // - the mark's index
 
@@ -79,6 +85,14 @@ mem::Scratch<Scratch> hubmarkScratch{"hub marks"};
 {
     const float left = 1.f - m.level;
     return 1.f - left * left * left;
+}
+
+[[nodiscard]] glm::vec3 buttonMiddle(const entity_t& e)
+{
+    const qmodel_t* m = e.model;
+    return glm::vec3{e.origin[0] + (m->mins[0] + m->maxs[0]) * 0.5f,
+                     e.origin[1] + (m->mins[1] + m->maxs[1]) * 0.5f,
+                     e.origin[2] + (m->mins[2] + m->maxs[2]) * 0.5f};
 }
 
 void readMarks(State& st, const qmodel_t* world)
@@ -135,10 +149,11 @@ void readMarks(State& st, const qmodel_t* world)
     }
 }
 
-// vr_hub_mark: which pillars are lit, and how far (hub_mode_test.py, mp_hubmode).
+// vr_hub_mark: which pillars are lit, and how far; which buttons have their embers out (hub_mode_test.py, mp_hubmode).
 void command_f()
 {
-    const State& st = perView.get(seat::currentCtx({}));
+    const SeatCtx ctx = seat::currentCtx({});
+    const State&  st  = perView.get(ctx);
     Con_Printf("hub mark: %d pillars, chosen %d\n", static_cast<int>(st.marks.size()), chosen());
     for (const Mark& m : st.marks)
     {
@@ -150,6 +165,19 @@ void command_f()
                        m.foot.y,
                        m.foot.z,
                        m.level);
+        }
+    }
+    if (!ctx.entities())
+    {
+        return;
+    }
+    for (int i = 1; i < ctx.client().num_entities; i++)
+    {
+        const entity_t& e = ctx.entities()[i];
+        if (e.model && e.model->type == mod_brush && VR_OffButtonTexture(&e))
+        {
+            const glm::vec3 at = buttonMiddle(e);
+            Con_Printf("hub mark: embers out at %.0f %.0f %.0f\n", at.x, at.y, at.z);
         }
     }
 }
@@ -249,3 +277,47 @@ void drawTranslucent()
 }
 
 } // namespace qvr::hubmark
+
+extern "C" int VR_OffButtons(void)
+{
+    for (const qvr::worldtext::WorldText& wt : qvr::worldtext::clientTexts())
+    {
+        if (wt.greyed)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+extern "C" texture_t* VR_OffButtonTexture(const entity_t* e)
+{
+    using namespace qvr;
+    const qmodel_t* m = e->model;
+    if (m->name[0] != '*')
+    {
+        return nullptr;
+    }
+    // (the button's own texture list has it, on its back: no other brush entity goes further)
+    texture_t* off = nullptr;
+    for (int i = m->texofs[0]; i < m->texofs[TEXTYPE_COUNT] && !off; i++)
+    {
+        texture_t* t = m->textures[m->usedtextures[i]];
+        off          = t && !ZA_STRCMP(t->name, "hubstoneoff") ? t : nullptr;
+    }
+    if (!off)
+    {
+        return nullptr;
+    }
+    const glm::vec3 at = hubmark::buttonMiddle(*e);
+    for (const worldtext::WorldText& wt : worldtext::clientTexts())
+    {
+        const glm::vec3 d = wt.pos - at;
+        if (wt.greyed && d.x * d.x + d.y * d.y < hubmark::labelAside * hubmark::labelAside && d.z > 0.f &&
+            d.z < hubmark::labelAbove)
+        {
+            return off;
+        }
+    }
+    return nullptr;
+}
