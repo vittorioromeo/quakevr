@@ -163,6 +163,7 @@ Flat-screen or VR: Options > Display and Graphics > Rain off: no rain, no rain s
 Flat-screen: Type vr_weatherstudio: every slider works at once (rain, wet ground, wind, sound); Save for This Map keeps it for the next load, As Saved throws your changes away. {tags:flatscreen} {test:hub_torch}
 Flat-screen or VR: Stand under one of the hub's pines in the rain: most of it is kept off you, a few drops still come through the boughs, more towards the tree's edge. {tags:vr,flatscreen} {test:hub_torch}
 Flat-screen: In vr_weatherstudio, Darkness and Reflections change how the wet ground looks; after Save for This Map they are the same at the next load, and other maps keep the usual look. {tags:flatscreen} {test:hub_torch}
+* Round 3 code review fixes: guard `rainmap::bind` before GPU timer query in `vr_rain.cpp`, guard `cl.worldmodel` in `vr_rainsound.cpp`, and fix `far == 0` NaN + skip `WetLights` loop when `wet_mirror <= 0.001` in `vr_glsl_wet.h`. {tags:vr}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
