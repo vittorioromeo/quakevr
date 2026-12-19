@@ -15411,3 +15411,26 @@ limit a map; before: wooden crates alone at 0.09, at most one stick crate and on
 crowbar or a flare gun on it still holds none. What lies about: the same chances (its places moved: the same random
 stream). On the fixed layout, 29 maps: 39 of 335 crates and 8 of 55 barrels (12.1 %). start, end and the DM maps: none, as
 before. `vr_debug_crates 1` prints which hold it. campaign_supplies_test.sh breaks a barrel too.
+
+## floatcrate: a stack's crate left hanging in the air (branch agent/floatcrate, 2026-12-19)
+
+His note: on `start` "a stack of crate + barrel was floating in the air" (save sleepbug0). Map seed 14597029, read from the
+save (`vr_map_content_seed`), gives the same 12 crates on a fresh map.
+
+- **Why.** The crate at 887 389 was put right, on its barrel (z 0.1), beside a ledge. One of its corners pokes a little
+  into the ledge's side. `floorDepth` took that corner for one sunk 14.93 units into a floor (the ledge's top), so
+  `liftOutOfFloor` lifted the crate that far as its body was made. Placed props are made asleep, so it stayed up there.
+  It hung from the map's first frame; the other 11 stand on something.
+- **The lift.** A corner at most 2 units into something's steep side is no longer "in a floor". A prop lifted as it comes
+  to rest, with nothing under it then, falls again (3 times at most).
+- **Hanging props fall.** Each prop made asleep is looked at once (`hangs`, `wakeUnsupported`), so his save is put right
+  on loading: nothing within 2 units under it wakes it. Two kinds are left where they are: one over no floor of the
+  level's mesh (a health box in e4m2 fell out of the world when woken), and a map's item over a drop of more than 32
+  units (e4m5's two cell boxes by the roof beams, 157 units up).
+- **A second cause, found on the way.** Box3D doesn't work out the contact between two bodies made asleep, so breaking or
+  moving the lower crate of an untouched stack left the upper one in the air. `wakeUntried` wakes it (only props not
+  awake since they were made; Box3D wakes the others itself).
+- **Test.** `bash Misc/quakevr/box3d_float_test.sh <agent>` (`vr_box3d_float_test`, "floatprops"): 3 passed, 4 failed with
+  the old behaviour, 7/0 now; `start` with his seed 1/1 before, 2/0 now. `vr_physics_unsupported` lists the props asleep
+  in the air. Both are in the Debug menu.
+- **Awake at rest, 15 s into the map, old / new:** e2m2 0/0, e4m2 0/0, e4m5 4/4, vrstart 0/0, vrfiringrange 9/9.
