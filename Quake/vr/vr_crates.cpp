@@ -1276,10 +1276,10 @@ Supply Supplies::inCrate(int i) const
 Supplies supplies(const ServerCtx& ctx)
 {
     Supplies result;
-    // How much there is against the usual: every chance below times this; over 1 its limits a map too.
+    // How much there is against the usual: every chance below times this; over 1 the loose ones' limits a map too.
     const float amount = za::clamp(vr_dynamite_chance.value, 0.f, 10.f);
     const float more   = za::max(amount, 1.f);
-    const int   most   = static_cast<int>(za::lround(more)); // crates with a stick, with a bundle; loose bundles
+    const int   most   = static_cast<int>(za::lround(more)); // loose bundles
     if (!vr_dynamite_world.value || amount <= 0.f || !ctx.world || !q_strncasecmp(ctx.mapName, "vr", 2) ||
         debris::inList("start end dm1 dm2 dm3 dm4 dm5 dm6 hub", ctx.mapName) ||
         debris::worldspawnValue("_vr_dynamite") <= 0.f)
@@ -1288,22 +1288,24 @@ Supplies supplies(const ServerCtx& ctx)
     // A separate stream never changes crate placement, the ammo table or game randomness.
     Rng rng{hashString(ctx.mapName) ^ (static_cast<za::U64>(VR_ActiveCampaign() + 1) * 0x94D049BB133111EBull) ^
             static_cast<za::U64>(srvrandom::mapSeed())};
-    int stickCrates = 0, bundleCrates = 0;
+    // One crate or barrel in eight holds some, however many that makes on the map (his word 2026-12-19); one of those
+    // in 18 a bundle. What lies on a crate (a crowbar, a flare gun) is that one's reward.
+    constexpr float holds = .125f, holdsBundle = .007f;
     for (za::SizeT i = 0; i < placements.size(); ++i)
     {
-        if (placements[i].model == barrelModel || hasCrowbar(static_cast<int>(i)) || hasFlareGun(static_cast<int>(i)))
+        const int crate = static_cast<int>(i);
+        if (hasCrowbar(crate) || hasFlareGun(crate))
             continue;
         const float roll = rng.uniform();
-        if (roll < .005f * amount && bundleCrates < most)
-        {
-            result.crates.pushBack({static_cast<int>(i), Supply::Bundle});
-            ++bundleCrates;
-        }
-        else if (roll < .09f * amount && stickCrates < most)
-        {
-            result.crates.pushBack({static_cast<int>(i), Supply::Stick});
-            ++stickCrates;
-        }
+        if (roll >= holds * amount)
+            continue;
+        const bool many = roll < holdsBundle * amount;
+        result.crates.pushBack({crate, many ? Supply::Bundle : Supply::Stick});
+        if (vr_debug_crates.value)
+            Con_Printf("supplies: %s %d holds a %s\n",
+                       placements[i].model == barrelModel ? "barrel" : "crate",
+                       crate,
+                       many ? "bundle" : "stick");
     }
 
     za::Vector<debris::Obstacle> avoid;
@@ -1345,9 +1347,7 @@ Supplies supplies(const ServerCtx& ctx)
         return true;
     };
     // Spread across the map, preferring ammo, machinery and caches by secret entrances over arbitrary floors.
-    int bundles  = static_cast<int>(za::anyOf(result.crates.begin(), result.crates.end(), [](const SupplyCrate& c) {
-        return c.kind == Supply::Bundle;
-    }));
+    int bundles  = 0;
     int attempts = 0;
     for (const auto& anchor : avoid)
     {
