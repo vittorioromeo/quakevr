@@ -305,6 +305,7 @@ vr_amb_steam|0|Options - Display and Graphics|Steam|Options > Display and Graphi
 vr_amb_drips|0|Options - Display and Graphics|Drips|Options > Display and Graphics > Drips
 vr_amb_shafts|0|Options - Display and Graphics|Light Shafts|Options > Display and Graphics > Light Shafts
 vr_amb_motes|0|Options - Display and Graphics|Dust Motes|Options > Display and Graphics > Dust Motes
+vr_rain|0|Options - Display and Graphics|Rain|Options > Display and Graphics > Rain
 vr_amb_webs|0|Options - Display and Graphics|Cobwebs|Options > Display and Graphics > Cobwebs
 vr_amb_flies|0|Options - Display and Graphics|Flies|Options > Display and Graphics > Flies
 vr_flat_model_fov|1|Options - Display and Graphics|Model FOV|Options > Display and Graphics > Model FOV
@@ -735,6 +736,7 @@ vr_motion_review_category|2|Review Takes|Category|Advanced Settings > Review Tak
 |2|Debug|Calibration Figure: Off|Advanced Settings > Debug > Calibration Figure: Off
 vr_notes|2|Debug|Voice Notes|Advanced Settings > Debug > Voice Notes
 |2|Debug|Texture Tweaks (Flat Screen)|Advanced Settings > Debug > Texture Tweaks (Flat Screen)
+|2|Debug|Weather Studio (Flat Screen)|Advanced Settings > Debug > Weather Studio (Flat Screen)
 |2|Debug|Reset This Page|Advanced Settings > Debug > Reset This Page
 @page|0|Seated Play||Options > Height and Hand Calibration > Seated Play
 vr_bodycal_seated|0|Seated Play|Position|Options > Height and Hand Calibration > Seated Play > Position
@@ -6588,6 +6590,20 @@ vr_amb_motes_ash|2|Tunables|Ash|Advanced Settings > Debug > Tunables > Ash
 vr_amb_motes_ash_share|2|Tunables|Ash: Share|Advanced Settings > Debug > Tunables > Ash: Share
 vr_amb_motes_ash_life|2|Tunables|Ash: After Explosions|Advanced Settings > Debug > Tunables > Ash: After Explosions
 vr_amb_motes_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
+vr_rain_density|2|Tunables|Density|Advanced Settings > Debug > Tunables > Density
+vr_rain_length|2|Tunables|Streak Length|Advanced Settings > Debug > Tunables > Streak Length
+vr_rain_size|2|Tunables|Width|Advanced Settings > Debug > Tunables > Width
+vr_rain_pixels|2|Tunables|Most Pixels|Advanced Settings > Debug > Tunables > Most Pixels
+vr_rain_bright|2|Tunables|Brightness|Advanced Settings > Debug > Tunables > Brightness
+vr_rain_dark|2|Tunables|In the Dark|Advanced Settings > Debug > Tunables > In the Dark
+vr_rain_alpha|2|Tunables|Opacity|Advanced Settings > Debug > Tunables > Opacity
+vr_rain_near|2|Tunables|Nearest|Advanced Settings > Debug > Tunables > Nearest
+vr_rain_gust|2|Tunables|Gust Sway|Advanced Settings > Debug > Tunables > Gust Sway
+vr_rain_splash|2|Tunables|Splashes|Advanced Settings > Debug > Tunables > Splashes
+vr_rain_cell|2|Tunables|Shelter Detail|Advanced Settings > Debug > Tunables > Shelter Detail
+vr_rain_budget|2|Tunables|Shelter: Time a Frame|Advanced Settings > Debug > Tunables > Shelter: Time a Frame
+vr_rain_volume|2|Tunables|Sound: Volume|Advanced Settings > Debug > Tunables > Sound: Volume
+vr_rain_open_radius|2|Tunables|Sound: Hearing Radius|Advanced Settings > Debug > Tunables > Sound: Hearing Radius
 vr_moss_density|2|Tunables|Density|Advanced Settings > Debug > Tunables > Density
 vr_moss_length|2|Tunables|Length|Advanced Settings > Debug > Tunables > Length
 vr_moss_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
@@ -7387,6 +7403,8 @@ vr_flat_prl_path|2|Debug - Reports|Procedural Reload: Print Hand Path|Advanced S
 |2|Debug - Reports|Procedural Reload: Pose Print|Advanced Settings > Debug > Reports > Procedural Reload: Pose Print
 |2|Debug - Reports|Procedural Reload: Studio vs Game Strip|Advanced Settings > Debug > Reports > Procedural Reload: Studio vs Game Strip
 |2|Debug - Reports|Texture Tweaks: Window Test|Advanced Settings > Debug > Reports > Texture Tweaks: Window Test
+|2|Debug - Reports|Weather Test|Advanced Settings > Debug > Reports > Weather Test
+|2|Debug - Reports|Rain: Info|Advanced Settings > Debug > Reports > Rain: Info
 |2|Debug - Reports|Texture Tweaks: Bake Test|Advanced Settings > Debug > Reports > Texture Tweaks: Bake Test
 |2|Debug - Reports|Texture Tweaks: Reach Test|Advanced Settings > Debug > Reports > Texture Tweaks: Reach Test
 |2|Debug - Reports|Death Studio|Advanced Settings > Debug > Reports > Death Studio

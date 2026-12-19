@@ -15525,3 +15525,27 @@ Lamps"; `vr_texstudio paint <texture>` opens it.
   previewed), each held and pulled away, the file back byte for byte after each undo, the wheel, the middle button,
   another change on top, the title bar.
 - **Pictures**: `vr_texstudio over <x> <y> [pixels a texel] [paint|erase|fill] [brush]` keeps the mouse on a texel.
+
+## rain: rain, wet ground and the Weather Studio, a map at a time (branch agent/rain, 2026-12-19)
+
+The VR hub has a light rain. Any map can have one: a line in `quakevr/data/weather.txt` (MAPPING.md "Weather"), or
+`vr_weatherstudio` on the flat screen. Options > Display and Graphics > Rain (`vr_rain`) turns it all off.
+
+- **Drops** (vr_rain.cpp): placed by a hash on the GPU round each view's eye, fixed in the world, one instanced draw;
+  hard streaks whole pixels wide, lit where they are, slanted by the wind, faded at the eye, none under water. Each
+  seat's and each portal's view has its own. Pixel splashes where they land, ripples on liquids. The Quest draws half.
+- **Shelter** (vr_rainmap.cpp): a map of what is open to the sky, traced at load along the rain's slant in cells of 8
+  units (the hub: about 45 ms, and as much again for its light; 90 to 210 ms on a busy machine). Two open layers a
+  cell, so a roof's top and the ground beside it both get rain. Carves, broken roofs and doors at rest are traced
+  again over the next frames, 0.4 ms a frame at most when alone. Not covered: monsters, players, crates, a door while it
+  moves, gaps under 8 units.
+- **Wet look** (vr_glsl_wet.h, `wet` and `puddles`, with rain or without): what rain can reach is darker and glossier in
+  whole texels, tops most, walls facing the wind more, undersides not; water gathers in the texture's low parts; dry
+  under a roof with a soft edge. A uniform branch in the world's shader (a permutation would double the world's
+  variants). Left out: grass, moss, models, and the Quest (compiled out under ES).
+- **Sounds** (vr_rainsound.cpp, sound/vr/weather/): the open sky's bed from four sides, the roof's patter overhead
+  (wood or stone), three near surfaces, single drops: 8 voices and the drops. It looks round ten times a second. WAV
+  only (the mixer's loops read nothing smaller), so the two dull roofs are at 22050 Hz: 7.2 MB in all, from 8.9. Loaded
+  only on a map with rain. `vr_rain_info` says what is shown and heard.
+- **Tests:** `vr_weather_test` on vrstart (headset 23 checks, flat 31 with the studio). Run it with run.sh `-Sound`:
+  with the runner's usual `-nosound` no file loads and its sound check passes without saying anything.

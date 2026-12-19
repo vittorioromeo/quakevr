@@ -412,7 +412,7 @@ void drawWindow()
     win.spotCount   = 0;
     const ImVec2 ds = ImGui::GetIO().DisplaySize;
     ImGui::SetNextWindowPos(ImVec2{za::max(0.f, ds.x - 436.f), 16.f}, ImGuiCond_Appearing);
-    ImGui::SetNextWindowSize(ImVec2{420.f, za::min(900.f, ds.y - 32.f)}, ImGuiCond_Appearing);
+    ImGui::SetNextWindowSize(ImVec2{480.f, za::min(900.f, ds.y - 32.f)}, ImGuiCond_Appearing);
     bool       keep  = true;
     const bool shown = ImGui::Begin("Weather Studio", &keep, ImGuiWindowFlags_NoSavedSettings);
     if (!keep || (ImGui::IsKeyPressed(ImGuiKey_Escape, false) && !ImGui::GetIO().WantTextInput))
