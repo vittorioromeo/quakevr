@@ -128,6 +128,8 @@ Open on 2026-11-28 (notes in archive/ROUND26.md; the named archive/ROUND25.md se
 - **AD's humanoids armed, then their worn packs** (2026-11-02; same section): the death guard and crossbow knight are armed (ROUND26 "adknights"); left: AD's other humanoids, and his look at the knights' packs and holds in VR.
 - **Crouching and crawling** (2026-11-05): a design study. A shot leg cripples, both legs crawl while still fighting
   (unarmed: retreat); generic for every humanoid, IK and aim right in any stance; leaning at corners and ledges.
+- **Ogre as an armed humanoid** (his words 2026-12-19): "Ogre as an armed humanoid, can hold either chainsaw or drill
+  in one hand, and any arbitrary weapon in the off hand."
 - **Gremlins armed** (2026-11-02): Armagon's gremlin already steals and fires the player's gun; check its rig first.
 - **Player disarm: make it consistent, then on for PvE** (his notes vrragtriggers 2026-11-16 00:33, vrtesthall 00:48):
   off by default for 1.1 (`vr_player_disarm` 0; the feature and its sounds stay). Very inconsistent: hard to predict
