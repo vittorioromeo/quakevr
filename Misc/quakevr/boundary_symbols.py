@@ -49,6 +49,30 @@ def client_imports(objects):
     return (needs & supplied).difference(*(objects[k][0] for k in clients + neutral))
 
 
+def check_dedicated_inputs(ninja):
+    # Check the objects and link inputs even if a stale archive would satisfy the link.
+    for forbidden in ("qvr_client", "qvr_engine_client"):
+        if re.search(r"^(?:build | +LINK_LIBRARIES = ).*?\b" + forbidden + r"\.(?:dir/|lib\b)", ninja, re.M | re.I):
+            raise SystemExit(f"Dedicated build must not compile or link {forbidden}")
+
+
+def check_dedicated_imports(exe, nm):
+    if not exe.is_file():
+        raise SystemExit(f"Missing dedicated executable: {exe}")
+    readobj = Path(nm).with_name("llvm-readobj.exe")
+    if not readobj.is_file():
+        readobj = shutil.which("llvm-readobj")
+        if not readobj:
+            raise SystemExit("Install llvm-readobj to verify dedicated DLL imports")
+    imports = subprocess.check_output([readobj, "--coff-imports", str(exe)], encoding="utf-8", errors="replace")
+    names = set(re.findall(r"^\s*name:\s+(\S+\.dll)\s*$", imports.lower(), re.M))
+    if not names:
+        raise SystemExit("No dedicated DLL imports found")
+    for dll in ("opengl32.dll", "openxr_loader.dll", "phonon.dll"):
+        if dll in names:
+            raise SystemExit(f"Dedicated executable must not import {dll}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build", type=Path, default=ROOT / "build/win-release")
@@ -65,9 +89,8 @@ def main():
     cache = (args.build / "CMakeCache.txt").read_text(encoding="utf-8")
     dedicated = "QVR_DEDICATED:BOOL=ON" in cache
     if dedicated:
-        for forbidden in ("qvr_client", "qvr_engine_client"):
-            if re.search(r"^build CMakeFiles/" + re.escape(forbidden) + r"\.dir/", ninja, re.M):
-                raise SystemExit(f"Dedicated build must not compile or link {forbidden}")
+        check_dedicated_inputs(ninja)
+        check_dedicated_imports(args.build / "qvr-dedicated.exe", nm)
         objects = {key: symbols(args.build, ninja, key, nm)
                    for key in ("qvr_server", "qvr_shared", "qvr_engine_server", "qvr_engine_shared", "ironwail")}
         server, _ = objects["qvr_server"]
@@ -77,13 +100,6 @@ def main():
             for name in sorted(shared_to_server):
                 print("shared -> server", name)
             raise SystemExit(f"{len(shared_to_server)} shared -> server dependencies on dedicated")
-        exe = args.build / "qvr-dedicated.exe"
-        readobj = Path(nm).with_name("llvm-readobj.exe")
-        if exe.is_file() and readobj.is_file():
-            imports = subprocess.check_output([readobj, "--coff-imports", str(exe)], encoding="utf-8", errors="replace")
-            for dll in ("OPENGL32.dll", "openxr_loader.dll", "phonon.dll"):
-                if dll.lower() in imports.lower():
-                    raise SystemExit(f"Dedicated executable must not import {dll}")
         print("PASS dedicated client-free build {'shared -> server': 0, 'client objects': 0}")
         return
     objects = {key: symbols(args.build, ninja, key, nm)

@@ -97,7 +97,7 @@ are forgotten by the registered resets (`mem::Reset`: `VR_OnClearMemory`, `VR_On
 mixing, Box3D steps and per-frame batches; the server runs on the main thread ([SERVER_THREAD.md](SERVER_THREAD.md) is a
 shelved design).
 
-**The job system** (`vr_jobs.hpp`, on Zancle's `ThreadPool`; made in `VR_Init`, joined in `VR_Shutdown`): fixed
+**The job system** (`vr_jobs.hpp`, on Zancle's `ThreadPool`; started by VR_ServerInit, joined by VR_ServerShutdown): fixed
 workers (`vr_jobs_threads`, 0: the hardware's threads less one; `+vr_jobs_threads <n>` from the start), one shared queue,
 no allocation per `parallelFor` (its slots are on the caller's stack). `jobs::parallelFor(site, count, chunk, body)`
 shares a loop out (the caller takes chunks too; only free workers help, so it never waits for a task that has not

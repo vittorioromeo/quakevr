@@ -24,3 +24,7 @@ py -3 Misc/quakevr/mp/mp_test.py --server-exe build/win-dedicated/qvr-dedicated.
 ~~~
 
 The dedicated preset excludes `qvr_client`, `qvr_engine_client`, ImGui, Opus/RNNoise, OpenXR, the wrist game, DLSS, optional playback codecs, and OpenGL. The architecture workflow builds and starts the standalone dedicated executable on Windows, checks that no client objects or OpenGL/OpenXR/audio DLLs are linked or imported, and runs the loopback smoke test.
+
+The Windows workflow also runs the regular executable with `-dedicated`. Both hosts must register
+`vr_cache_info`, `vr_geomod_dump`, `vr_geomodx_dump` and `vr_scenario` without attaching a local view.
+The dedicated import check requires the linked executable and llvm-readobj.

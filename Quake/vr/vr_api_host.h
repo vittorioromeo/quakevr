@@ -32,7 +32,6 @@ extern "C"
 
     // Host lifetime and pacing (host.c, main_sdl.c, gl_screen.c).
     void VR_ServerInit(void);          // after SV_Init (always): registers cvars, jobs, server/shared commands
-    void VR_ServerStopDownloads(void); // Host_Shutdown, before NET_Shutdown
     void VR_ServerShutdown(void);      // Host_Shutdown: joins worker loads, cache writes, and jobs pool
     void VR_ClientAttach(void);        // interactive only, before VR_ServerInit: attaches local client sinks
     void VR_ClientInit(void);          // interactive only, after VR_ServerInit: registers client commands and services

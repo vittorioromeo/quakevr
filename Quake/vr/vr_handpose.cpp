@@ -879,7 +879,7 @@ bool gunColliding(int hand)
     return ps().colliding[hand];
 }
 
-glm::vec3 wallPushImpl(int hand)
+glm::vec3 wallPush(int hand)
 {
     return hand == 0 || hand == 1 ? ps().wallPushes[hand] : glm::vec3{0.f};
 }

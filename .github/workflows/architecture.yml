@@ -44,6 +44,8 @@ jobs:
           persist-credentials: false
       - run: cmake --preset release -DQVR_PCH=ON
       - run: cmake --build --preset release --target ironwail --parallel 4
+      - name: Check the regular host in dedicated mode
+        run: python Misc/quakevr/dedicated_smoke.py build/win-release/ironwail.exe
       - run: python Misc/quakevr/compile_db.py
       - run: python Misc/quakevr/move_fields_test.py
       - run: python Misc/quakevr/build_boundary_test.py --require-symbols

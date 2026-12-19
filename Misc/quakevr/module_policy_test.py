@@ -3,8 +3,9 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+from unittest.mock import patch
 
-from boundary_symbols import client_imports, native_imports
+from boundary_symbols import check_dedicated_imports, check_dedicated_inputs, client_imports, native_imports
 from qvr_paths import find_cmake
 
 
@@ -31,10 +32,45 @@ def check_storage(root):
 
 
 def main():
+    check_dedicated_inputs("build qvr-dedicated.exe: link CMakeFiles/qvr_server.dir/server.obj")
+    for rule in ("build CMakeFiles/qvr_client.dir/view.obj: compile",
+                 "build qvr-dedicated.exe: link CMakeFiles/qvr_engine_client.dir/view.obj",
+                 "  LINK_LIBRARIES = C:/stale/qvr_client.lib"):
+        try:
+            check_dedicated_inputs(rule)
+        except SystemExit as error:
+            if "must not compile or link" not in str(error):
+                raise
+        else:
+            raise RuntimeError(f"Forbidden dedicated input accepted: {rule}")
     cmake = find_cmake()
     classifier = Path(__file__).resolve().parents[2] / "Quake/vr/qvr_classify.cmake"
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
+        exe = root / "qvr-dedicated.exe"
+        nm = root / "llvm-nm.exe"
+
+        def rejected_imports(expected):
+            try:
+                check_dedicated_imports(exe, nm)
+            except SystemExit as error:
+                if expected not in str(error):
+                    raise
+            else:
+                raise RuntimeError(f"Dedicated check missed {expected}")
+
+        rejected_imports("Missing dedicated executable")
+        exe.touch()
+        with patch("boundary_symbols.shutil.which", return_value=None):
+            rejected_imports("Install llvm-readobj")
+        (root / "llvm-readobj.exe").touch()
+        with patch("boundary_symbols.subprocess.check_output", return_value="") as imports:
+            rejected_imports("No dedicated DLL imports")
+            imports.return_value = "  Name: KERNEL32.dll\n"
+            check_dedicated_imports(exe, nm)
+            imports.return_value += "  Name: OPENGL32.DLL\n"
+            rejected_imports("must not import opengl32.dll")
+
         script = root / "probe.cmake"
         script.write_text(f"""cmake_minimum_required(VERSION 3.16)
 include("{classifier.as_posix()}")
