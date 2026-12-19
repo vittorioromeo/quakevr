@@ -337,15 +337,16 @@ is one whose face no leaf the ray's start can see (by vis) lists; and every worl
 - **Light and ground** (hubmood): the moon stands over the lake, left of the arch as the terrace sees it (`MOON_LIGHT`,
   the sky box's `HUB_MOON_MANGLE` the same), a fainter light from the other side (`_sun2`) keeping the cliffs behind it
   readable; fires in tight pools (`BRAZIER`, `TORCH`); faint lights before every carved name; the terrace paved in three
-  textures of one stone: worn flags, a border of setts, a way of dressed slabs to the arch and the bridge. Each has a
-  map of how wet it is (`textures_quetoo/qvr_hub*_spec.png`, `.mat`): the baked light's own sheen glints there.
+  textures of one stone: worn flags, a border of setts, a way of dressed slabs to the arch and the bridge. They are dry
+  stone, drawn to stand beside wswamp2_1 (its relief's slopes, near-black joints: `textures_quetoo/qvr_hub*`).
   Worldspawn `_qvr_moon` `"<yaw> <height>"`: the water's glints run towards a moon standing there (any map).
 - **Campaigns**: the lecterns (two rows of three either side of the way to the gate: id's Quake, Scourge of
   Armagon and Dissolution of Eternity on the left, the rerelease's Dimension of the Past, Dimension of the Machine and
   Dawn of the Machine on the right; `LECTERNS_X`) run `vr_activestartpaknameidx 0` to `5` (the teleporter, a
   `trigger_changelevel` to `start` without intermission, starts that one; ARENA MODE's runs `vr_activestartpaknameidx 100`, `VR_HUB_ARENA`: the teleporter starts the arena and
-  the Next Run panel shows its choices). A ray of light stands on the chosen lectern: an `info_null` on each one's top, `_vr_choice` its
-  number and `_vr_mark` `ray` (vr_hubmark.hpp) (the labels:
+  the Next Run panel shows its choices). A ray of light stands on the chosen lectern, up to the sky: an `info_null` on each one's top,
+  `_vr_choice` its number and `_vr_mark` `ray` (vr_hubmark.hpp). Its button stays in, glowing yellow, until another is chosen
+  (a `func_button` whose command starts `vr_activestartpaknameidx `: buttons.cpp `VR_Buttons_ChoiceFrame`) (the labels:
   QC buttons.qc `button_campaign_unavailable` adds "(unavailable)" without the campaign's data). 3, 4 and 5 have game
   folders of their own: at a hub the teleporter's changelevel runs `vr_campaign_select dopa`, `mg1` or `mg3` instead
   (`VR_CanChangeCampaignMap`), which starts e5start or the campaign's start; one left over anywhere else is ignored.

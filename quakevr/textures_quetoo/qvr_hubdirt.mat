@@ -1,5 +1,5 @@
 {
 	diffusemap qvr_hubdirt
-	hardness 1.00
-	specularity 0.40
+	hardness 0.60
+	specularity 0.30
 }

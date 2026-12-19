@@ -3,7 +3,8 @@
 //
 // The map says where: an info_null on each campaign lectern's top (vrstart_gen.py, build_entities), `_vr_mark` "ray" and
 // `_vr_choice` the campaign it stands for (vr_activestartpaknameidx's value; 100 Arena Mode, VR_HUB_ARENA). The ray: a
-// loot beam's pillar (vr_lootbeams.hpp), warm and tall, and its light.
+// soft warm beam from the pillar up to the sky, where it has faded out (hubselect), a glow at its foot and its light. The
+// chosen one's button stays in as well: buttons.cpp VR_Buttons_ChoiceFrame.
 // The chosen pillar's grows in fast and smooth, the one before dies down; a map just loaded (or a saved game) has it lit
 // already. Client-side: the server only tells which campaign is chosen (STAT_QVR_HUBCHOICE), so a co-op guest sees the
 // host's choice.
@@ -25,6 +26,8 @@ namespace qvr::hubmark
 // What the hub's teleporter starts now (vr_activestartpaknameidx; VR_HUB_ARENA: Arena Mode), as the server has it; -1:
 // not in the hub (a joined game's server said nothing yet).
 [[nodiscard]] int chosen();
+// The same for this machine's own server alone, as its game code asks: -1 off the hub.
+[[nodiscard]] int chosenHere();
 
 void init(); // vr_hub_mark
 

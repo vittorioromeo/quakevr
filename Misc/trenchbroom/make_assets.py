@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Makes the TrenchBroom assets that are ours: the game's icon and a small texture WAD.
 
-    python Misc/trenchbroom/make_assets.py [--quake <Quake folder>] [--hub-buttons iron,stone,glass]
+    python Misc/trenchbroom/make_assets.py [--quake <Quake folder>]
 
 - Misc/trenchbroom/QuakeVR/Icon.png: the icon in TrenchBroom's game list (32x32).
 - quakevr/wads/quakevr_dev.wad: the example map's textures, drawn here (grids at Quake VR's scale, trims, panels, a
@@ -25,7 +25,6 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 ICON = os.path.join(HERE, "QuakeVR", "Icon.png")
 WAD = os.path.join(ROOT, "quakevr", "wads", "quakevr_dev.wad")
 PICTURES = os.path.join(ROOT, "quakevr", "textures")
-HUB_BUTTONS = "stone"  # the hub's buttons' styles made (hub_buttons.py STYLES); the map's: vrstart_gen.py TEXN "button"
 DEFAULT_QUAKE = r"C:\Program Files (x86)\Steam\steamapps\common\Quake"
 
 
@@ -459,15 +458,13 @@ def build_icon():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--quake", default=DEFAULT_QUAKE, help="the Quake folder (for id1/pak0.pak's palette)")
-    ap.add_argument("--hub-buttons", default=HUB_BUTTONS, help="the hub's buttons' styles, comma-separated (%(default)s)")
     args = ap.parse_args()
     pal = read_palette(args.quake)
     import hub_buttons
     textures = list(TEXTURES)
-    for style in args.hub_buttons.split(","):
-        for name, state in hub_buttons.frames(style):
-            textures.append((name, lambda s=style, f=state: hub_buttons.wad_rows(s, f)))
-        print("wrote quakevr/textures: %s" % ", ".join(hub_buttons.write_pictures(style, PICTURES)))
+    for name, state in hub_buttons.FRAMES:
+        textures.append((name, lambda f=state: hub_buttons.wad_rows(f)))
+    print("wrote quakevr/textures: %s" % ", ".join(hub_buttons.write_pictures(PICTURES)))
     os.makedirs(os.path.dirname(WAD), exist_ok=True)
     with open(WAD, "wb") as f:
         f.write(build_wad(pal, textures))

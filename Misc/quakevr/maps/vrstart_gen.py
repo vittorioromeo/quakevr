@@ -934,7 +934,7 @@ def build_stairs(mw):
 # Arcane Dimensions, Dwell, Quoth, Arena Mode: CAMPAIGNS; flatpolish 2026-11-23). The terrace is an ellipse (TERRACE rx) so the
 # row ends within its curb; no lectern stands in front of another, and every button faces the stairs' way up.
 LECTERNS_X = (-220, -176, -132, -88, -44, 44, 88, 132, 176, 220)
-FIRE_PLATES = (-220, -176)               # QUAKE's and SCOURGE OF ARMAGON's, beside a brazier: a darker name plate
+FIRE_PLATES = (-220, -176, 176, 220)     # the row's two outer pairs, each beside a brazier: a darker name plate
 LECTERN_HALF = 15                        # the lectern's half width (its cap's: 3 more)
 LECTERN_Y = -100                         # their south faces (the buttons on them)
 
@@ -1728,7 +1728,7 @@ def build_decor(mw):
 # ---------------------------------------------------------------------------------------------------------------------
 # Entities
 BUTTON_SIZE = 18     # a button's face, square (e1m1's are 32: in VR a hand-sized 18 is plenty); its label shows above it
-BUTTON_TEX = 64      # +0hubstone's (+ahubstone's, pressed; hubstoneoff's: Misc/trenchbroom/hub_buttons.py) size in texels
+BUTTON_TEX = 32      # +0hubstone's (+ahubstone's, pressed; hubstoneoff's: Misc/trenchbroom/hub_buttons.py) size in texels
 BUTTON_BAND = 3      # the texels of the texture's outer frame the button's sides, top and bottom show
 
 
@@ -1789,6 +1789,9 @@ STAND_PLATE = (34, 9.6, 14.6)
 PLATE_OUT = 1.5  # how far a name plate stands out of its panel
 
 
+BUTTON_LIP = 1.5     # what is left standing out of the panel pressed in: the hub's chosen campaign's button stays so, to be seen
+
+
 def button(mw, label, command, x, y, z, angle, depth=6, size=BUTTON_SIZE, scale="0.2", key="button", plate=None,
            board="sign"):
     """A func_button running `command` (buttonEffect 3), `label` above it (QC's buttons.qc: 12 over its centre, 6 in
@@ -1811,7 +1814,7 @@ def button(mw, label, command, x, y, z, angle, depth=6, size=BUTTON_SIZE, scale=
         scale = "0.5"
     mw.add({"classname": "func_button", "buttonEffect": "3", "targetname": command + "\\n", "worldtext": label,
             "worldtext_halign": "1", "worldtext_scale": scale, "angle": str(angle), "wait": "1", "speed": "50",
-            "lip": "4", "sounds": "1", **cut}, [box(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], button_tex(lo, hi, d, key))])
+            "lip": "%g" % BUTTON_LIP, "sounds": "1", **cut}, [box(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], button_tex(lo, hi, d, key))])
 
 
 def banner(mw, text, x, y, z, angle, scale="0.3", speed=None):
@@ -1899,12 +1902,12 @@ def build_entities(mw):
     wx, wy = WELCOME
     # (lines of about 25 letters: Quake's letters are wide, a longer one would make its sign's all small)
     sign(mw, "WELCOME TO QUAKE VR", wx, wy - 3, 14 + 105, 270, 122, 9)
-    sign(mw, N.join(["Follow the torches up", "the steps: the campaigns,", "then the settings, the", "firing range, the lookout."]),
-         wx, wy - 3, 14 + 82.5, 270, 122, 27)
-    sign(mw, N.join(["Walk with the stick,", "turn with the other."]),
-         wx, wy - 3, 14 + 59.5, 270, 122, 12)
+    # (read looking north, as the pier is left: the steps ahead, the hut and the range east. Nothing on the controls)
+    # (a plank each, so that no joint runs through a line; both as large as the longest line lets them be)
+    sign(mw, N.join(["Up the steps:", "the campaigns."]), wx, wy - 3, 14 + 81.5, 270, 122, 20, "0.54")
+    sign(mw, N.join(["To the right: the settings", "and the firing range."]), wx, wy - 3, 14 + 60, 270, 122, 18, "0.54")
     qx, qy = QUICK
-    sign(mw, "NEW TO VR?", qx, qy - 4, 14 + 98, 270, 74, 8)
+    sign(mw, "NEW HERE?", qx, qy - 4, 14 + 98, 270, 74, 8)
     sign(mw, N.join(["The tutorial", "teaches the basics;", "calibration fits", "the game to you."]), qx, qy - 4, 14 + 77.5, 270, 75, 26)
     button(mw, "PLAY" + N + "TUTORIAL", "skill 0; map vrtutorial", qx - 19, qy - 4, 14 + 40, 90, plate=STAND_PLATE)  # (on Easy: the start flow's)
     # ({vronly}: a headset's button: on a flat screen its label is greyed and it can't be pressed, vr_msgtokens.hpp)
@@ -1916,7 +1919,7 @@ def build_entities(mw):
     zb = t["z"]
     for (label, cmd), lx in zip(CAMPAIGNS, LECTERNS_X):
         cx = gx + lx
-        # (the west brazier's light turns the pale board cream and its charred letters brown: those two's is darker)
+        # (a brazier's light turns the pale board cream and its charred letters brown: the plates beside one are darker)
         button(mw, label, cmd, cx, LECTERN_Y, zb + 42, 90, plate=LECTERN_PLATE, board="signdark" if lx in FIRE_PLATES else "sign")
     # (no boards over the row: the mods' "MODS" / "MOD AND ARENA" and the campaign data board went, his note 2026-11-23)
     gs = GATE_SIGN
@@ -2019,11 +2022,11 @@ WORLD_KEYS = {
     "_sunlight_color": "0.72 0.83 1.0", "_sunlight2": "72", "_sunlight2_color": "0.42 0.50 0.72",
     # a faint second moonlight from across the lake to the east, low: what the moon stands behind (the cliffs across the
     # lake, the pedestals' fronts) keeps its shape, the ground hardly gets any
-    "_sun2": "120", "_sun2_mangle": "150 -20 0", "_sun2_color": "0.60 0.72 1.0",
+    "_sun2": "60", "_sun2_mangle": "150 -20 0", "_sun2_color": "0.60 0.72 1.0",
     # the lake's glints run towards the moon (vr_water.cpp, moonGlint): its yaw and its height over the horizon
     "_qvr_moon": "%d %d" % ((MOON_LIGHT[0] + 180) % 360, -MOON_LIGHT[1]),
     "_bounce": "1", "_vr_debris": "0", "_vr_crates": "0",
-    "sky": "vs2hub", "fog": "0.015 0.046 0.064 0.103", "skyfog": "0.25",
+    "sky": "vs2hub", "fog": "0.022 0.046 0.064 0.103", "skyfog": "0.25",
     # Lit here as it is meant to be: the game's relight batches pass it over (vr_relight_maps.cpp, ownMap).
     "_qvr_prelit": "1",
 }
