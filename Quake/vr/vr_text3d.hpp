@@ -141,6 +141,19 @@ void drawTranslucent();
 // with the HUD panel (vr_stereo.cpp); not depth tested (nothing is between it and the eye but the other hand).
 void drawOverlay();
 
+// Where flat-screen play's view holds a tip's screen, shares of the view (0 the top or left, 1 the bottom or right): in
+// its middle across, its top edge at `top`, its letters `size` times their size, smaller where the screen would come
+// under `bottom` or be wider than `widest`.
+struct TipPlace
+{
+    float top{0.16f}, bottom{0.42f}, widest{0.62f}, size{1.f};
+};
+
+// The current seat's tips' screens alone (part of drawOverlay), into the bound target. With `place` (flat-screen play:
+// VR_DrawVisor) still in the view there, laid out for the scene's camera as it is drawn; else where they were queued.
+// Returns the part of the view a placed one takes: x0, y0, x1, y1, its shares (none: 0).
+glm::vec4 drawTipScreens(const TipPlace* place = nullptr);
+
 // Texts queued this frame and map text boards held (vr_memstats).
 void counts(int& queuedTexts, int& boardCount);
 

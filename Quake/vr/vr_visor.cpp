@@ -45,7 +45,10 @@
 #include "vr_glutil.hpp"
 #include "vr_profile.hpp"
 #include "vr_stereo.hpp"
+#include "vr_text3d.hpp"
+#include "vr_tips.hpp"
 #include "tunables/vr_tunables_flat.hpp"
+#include "tunables/vr_tunables_misc_t.hpp"
 #include "vr_weaponwheel.hpp"
 
 #include "Zancle/Base/Exchange.hpp"
@@ -2214,8 +2217,37 @@ extern "C" void VR_VisorSeatPanels(void)
     visor::renderPanels();
 }
 
+namespace
+{
+// The tips' screens (vr_tips.cpp) over flat-screen play's view, under the visor and with it off (an eye's: drawUi,
+// vr_stereo.cpp). Only they: the other overlay texts are a headset's (its prompts, the editors' hints). Until tuttips
+// (2026-12-20) no flat player ever saw a tip: picked, timed and counted as seen, never drawn.
+void drawTips(unsigned framebuffer, int x, int y, int w, int h)
+{
+    if (!flatplay::active() || stereo::isRenderingEye() || VR_PortalDrawing() || VR_GateTransitionOverlay() < 0.5f ||
+        w < 16 || h < 16)
+    {
+        return;
+    }
+    QVR_GPU_PROFILE("flat tips");
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebuffer);
+    glViewport(x, y, w, h);
+    // Where the centre print's popup comes (a tip waits while one is up), under the corners' mounts (85 virtual pixels:
+    // layerFor), which a narrow seat's tip reaches; above the crosshair, the guns and their screens. Its letters as
+    // tall in a splitscreen tile as in the whole window.
+    const float            corner = visor::active() ? visor::layerFor(w, h).unit * 85.f / static_cast<float>(h) : 0.06f;
+    const float            tiles  = static_cast<float>(glheight) / static_cast<float>(h); // (seats one over the other)
+    const text3d::TipPlace place{.top    = corner,
+                                 .bottom = za::max(vr_tips_flat_bottom.value, corner + 0.05f),
+                                 .widest = vr_tips_flat_width.value,
+                                 .size   = za::clamp(vr_tips_flat_size.value, 0.25f, 4.f) * za::max(tiles, 1.f)};
+    tips::placedAt(text3d::drawTipScreens(&place));
+}
+} // namespace
+
 extern "C" void VR_DrawVisor(unsigned framebuffer, int x, int y, int w, int h)
 {
+    drawTips(framebuffer, x, y, w, h);
     if (stereo::isRenderingEye() || VR_PortalDrawing())
     {
         return;

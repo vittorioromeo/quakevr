@@ -1,0 +1,8 @@
+# tutorial_kick: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". tuttips (ROUND28):
+# vrtutorial's lesson 13, at its way in: the enemy comes over the bridge 4 s later, the kick tip (t3_kick) 8 s after that.
+# Test: Misc/quakevr/tutorial_steps_test.sh.
+title Tutorial lesson 13: the kick and the stomp
+map vrtutorial
+start 2224 -600 -120 0
+god
+hint An enemy comes over the bridge ahead. A green screen about the kick and the stomp comes up in the fight: kick the enemy, then look down at it once it has fallen and kick again.

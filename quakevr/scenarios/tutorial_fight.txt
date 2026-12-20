@@ -1,0 +1,8 @@
+# tutorial_fight: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". tuttips (ROUND28):
+# the hall into vrtutorial's lesson 7: its enemy comes 2 s after he is in; t2_limbs 10 s after it, t2_rifle as it dies, t2_oneuse 12 s after that.
+# Test: Misc/quakevr/tutorial_steps_test.sh.
+title Tutorial lesson 7: the fight, then its one-use rifle
+map vrtutorial
+start 5216 1000 -120 270
+god
+hint Walk in: an enemy comes out of the alcove on your left, behind the pillar. Kill it, take its rifle and fire it empty at the targets. The green screens follow as you go.

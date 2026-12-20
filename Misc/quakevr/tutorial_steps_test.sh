@@ -1,36 +1,82 @@
 #!/bin/bash
-# tutorial_steps_test.sh <agent> [shots] -- a walk through crouchtut's tutorial steps (vrtutorial_gen.py
-# build_crouchtut; ROUND28 "crouchtut"): the mock headset is put where each step is (setpos, noclip 0) and, for the
-# triggered ones, where its trigger is (lesson 7's enemy, its death by impulse 205, lesson 9's dark course, lesson
-# 13's enemy), the chainsaw by lesson 12's table. Each step must be shown
-# ("tips: \"<name>\"", developer 1), and the changed parry and rifle tips too. With "shots": screenshots of the
-# crouch and kick steps into the game's screenshots folder (tut_crouch.png, tut_kick.png).
-# Ends on "tutorial_steps: N passed, M failed".
-AGENT=${1:-${AGENT:-mp}}
-SHOTS=$2
+# tutorial_steps_test.sh <agent> [shots] [flat|vr] -- a walk through crouchtut's tutorial tips (vrtutorial_gen.py
+# build_crouchtut; ROUND28 "crouchtut", "tuttips"), on a flat screen (-flatscreenmode) and in the mock headset. The player
+# is put where the lessons take him, looking where he would look there (not at the tip's spot), and each step waits for
+# the tip's own line ("tips: \"<name>\" at", developer 1). Checked too: a player past lesson 1 before the welcome is gone
+# still gets the crouch tip; one turned away from what a tip is about keeps its screen in view (vr_tips_test shown); a
+# tip cut short by a fired one is not counted as seen and comes back; and the crouch tip's screen is in the picture, not
+# only in the log (tutorial_steps_check.py: no flat player ever saw a tip before tuttips, and every line was there).
+# With "shots": a picture of each tip too (scratch/tutsteps_<mode>.png). Ends on "tutorial_steps: N passed, M failed".
+AGENT=${1:-${AGENT:-mp}}; shift
+SHOTS=0; MODES="flat vr"
+for a in "$@"; do case "$a" in shots) SHOTS=1 ;; flat | vr) MODES=$a ;; esac; done
 source "$(dirname "$0")/qvrtest.sh"
 LOW=-120 # (the lower floor -144, the origin 24 over it)
-SHOT_CROUCH=""
-SHOT_KICK=""
-if [ "$SHOTS" = "shots" ]; then
-    SHOT_CROUCH="screenshot tut_crouch;"
-    SHOT_KICK="screenshot tut_kick;"
-fi
+TIPS="t1_crouch t1_spectator t2_parry t2_limbs t2_rifle t2_oneuse t2_magholster t2_torch t2_flip t2_beam t3_chainsaw t3_kick"
+# goto <x> <y> <z> <yaw>; tip <name> <most frames>: until its line is printed (then a picture)
+goto() { echo "setpos $1 $2 $3 0 $4 0;noclip 0;"; }
+tip() { echo "vr_waitprint $2 $1;"; [ $SHOTS = 1 ] && echo "wait50;screenshot;"; }
+clear="vr_tips 0;wait2;vr_tips 1;"
 S="developer 1;map vrtutorial;wait30;god;notarget;"
-S+="setpos 560 330 24 0 90 0;noclip 0;wait700;${SHOT_CROUCH}wait1500;"
-S+="setpos 380 160 24 0 270 0;noclip 0;wait1500;"
-S+="setpos 4928 260 $LOW 0 90 0;noclip 0;wait2200;"
-S+="setpos 5216 860 $LOW 0 270 0;noclip 0;wait2600;impulse 205;wait200;setpos 5216 700 $LOW 0 270 0;noclip 0;wait2400;"
-S+="setpos 4380 256 $LOW 0 270 0;noclip 0;wait1800;"
-S+="setpos 1720 -340 $LOW 0 270 0;noclip 0;wait1500;"
-S+="setpos 2256 -560 $LOW 0 0 0;noclip 0;wait1300;${SHOT_KICK}wait1200;echo END;toggleconsole;quit"
-F='^tips: |^spawner|hand_to|^END|ENGINE CRASH|Host_Error'
-log=$(bash "$KIT/run.sh" "$AGENT" -Timeout 400 -QuitOn "^END" -Script "$S" -Filter "$F" 2>&1 | grep -aE "$F")
-echo "$log" | grep -aE "^tips: |^spawner|hand_to" | cut -c1-150
-echo
-has() { grep -qaE "^tips: \"$1\"" <<<"$log" && echo 1 || echo 0; }
-for t in t1_crouch t1_spectator t2_magholster t2_parry t2_limbs t2_rifle t2_oneuse t2_beam t3_chainsaw t3_kick; do
-    check "$(has $t)" "the step $t shown"
+# lesson 1 run through while the welcome is up: the crouch in lesson 2's room; then the view turned from it
+# (its screen looked for in the picture: the view with it, then at once without; unread so soon, it comes back)
+S+="$(goto 1300 640 24 0)vr_waitprint 2600 t1_crouch;wait40;screenshot;vr_tips 0;wait3;screenshot;vr_tips 1;$(tip t1_crouch 600)"
+S+="wait30;$(goto 1300 640 24 150)wait72;echo TURNED;vr_tips_test shown;"
+S+="$(goto 1700 704 24 0)$(tip t1_spectator 2600)"
+# lesson 7: the board, round the pillar facing the alcove; the enemy dies; its rifle, the targets
+S+="$clear$(goto 5216 940 $LOW 270)$(tip t2_parry 300)"
+S+="$(goto 5330 850 $LOW 315)$(tip t2_limbs 1800)"
+S+="wait30;echo CUT;impulse 205;$(goto 5400 700 $LOW 180)$(tip t2_rifle 600)$(tip t2_oneuse 2400)"
+S+="wait30;vr_waitprint 2400 t2_limbs;"
+# lesson 8: at the bench
+S+="$clear$(goto 4930 310 $LOW 90)$(tip t2_magholster 2600)"
+# lesson 9: through the lit hall, into the dark course
+S+="$clear$(goto 4716 256 $LOW 180)$(tip t2_torch 600)wait750;"
+S+="$(goto 4470 256 $LOW 180)wait10;$(goto 4400 200 $LOW 270)$(tip t2_flip 900)$(tip t2_beam 1500)"
+# lesson 12: in by the north door; lesson 13: at its way in
+S+="$clear$(goto 1856 -340 $LOW 200)$(tip t3_chainsaw 2600)"
+S+="$clear$(goto 2260 -600 $LOW 0)$(tip t3_kick 3600)wait60;echo END;toggleconsole;quit"
+S=$(tr -d '\n' <<<"$S")
+F='^tips: |tips: .* makes way|^TURNED|^CUT|^spawner|^vr_waitprint|^END|ENGINE CRASH|Host_Error|^TIMEOUT'
+
+run() { # <flat|vr>: the walk
+    local x=()
+    [ "$1" = flat ] && x=(-ExtraArgs "-flatscreenmode")
+    bash "$KIT/run.sh" "$AGENT" "${x[@]}" -Out "tutsteps_$1.png" -Timeout 400 -QuitOn "^END" -Script "$S" -Filter "$F" 2>&1 | tr -d '\r'
+}
+for m in $MODES; do
+    log=$(run $m)
+    grep -aE "$F" <<<"$log" | cut -c1-150
+    has() { grep -qaE "$1" <<<"$log" && echo 1 || echo 0; }
+    for t in $TIPS; do check "$(has "^tips: \"$t\" (at|by)")" "$m: the tip $t shown"; done
+    px=$(python "$(dirname "$0")/tutorial_steps_check.py" "$TREE/scratch/tutsteps_$m.png" 2>&1 | tail -1 | tr -d '\r')
+    check "$(grep -q '^ok' <<<"$px" && echo 1 || echo 0)" "$m: the crouch tip's screen drawn in the view ($px)"
+    if [ $m = flat ]; then
+        # (still in the view, over the crosshair and between the visor's corners)
+        read -r x0 x1 y0 y1 < <(sed -n '/^TURNED/,$p' <<<"$log" | sed -nE 's/^tips: "t1_crouch" up, ([0-9]+) to ([0-9]+)% across and ([0-9]+) to ([0-9]+)% down.*/\1 \2 \3 \4/p' | head -1)
+        check "$([ "${x0:-0}" -ge 17 ] && [ "${x1:-99}" -le 83 ] && [ "${y0:-0}" -ge 5 ] && [ "${y1:-99}" -le 43 ] && echo 1 || echo 0)" "$m: turned away, the crouch tip's screen in its place, clear of the crosshair (${x0:-none} to ${x1:-none}% across, ${y0:-none} to ${y1:-none}% down)"
+    else
+        deg=$(sed -n '/^TURNED/,$p' <<<"$log" | grep -aoE '^tips: "t1_crouch" up, [0-9]+' | head -1 | grep -oE '[0-9]+$')
+        check "$([ -n "$deg" ] && [ "$deg" -le 30 ] && echo 1 || echo 0)" "$m: turned away, the crouch tip's screen still in view (${deg:-none} degrees off, 30 at most)"
+    fi
+    cut=$(sed -n '/^CUT/,$p' <<<"$log")
+    check "$(grep -qa 'tips: "t2_limbs" makes way' <<<"$cut" && grep -qa '^tips: "t2_limbs" at' <<<"$cut" && echo 1 || echo 0)" "$m: t2_limbs cut short by the enemy's death comes back"
+    check "$(has '^END')" "$m: the walk reached its end"
 done
-check "$(grep -qa '^END' <<<"$log" && echo 1 || echo 0)" "the walk reached its end"
+if [[ $MODES == *flat* ]]; then
+    words=$(python "$(dirname "$0")/tutorial_steps_check.py" --texts "$TREE" 2>&1 | tr -d '\r')
+    check "$(tail -1 <<<"$words" | grep -q '^ok' && echo 1 || echo 0)" "flat: every tip's words are a flat screen's ($words)"
+    # The hub: its four tips where a player gets them, one at a time; the settings hut's panel pointed at: out of the way.
+    H="developer 1;map vrstart;vr_waitprint 2600 vs2_welcome;god;notarget;$([ $SHOTS = 1 ] && echo 'wait50;screenshot;')"
+    H+="vr_tips_test shown;setpos -108 -96 152 0 90 0;noclip 0;setpos -198 -90 152 0 90 0;noclip 0;wait30;echo PANEL;vr_tips_test shown;"
+    H+="$([ $SHOTS = 1 ] && echo 'screenshot;')setpos -108 -96 152 0 0 0;noclip 0;wait30;echo AWAY;vr_tips_test shown;"
+    H+="$clear$(goto -1240 -260 152 110)$(tip vs2_campaign 2600)$clear$(goto 380 -40 100 0)$(tip vs2_range 2600)"
+    H+="$clear$(goto 1160 -600 90 270)$(tip vs2_ladder 2600)echo END;toggleconsole;quit"
+    log=$(bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Out "tutsteps_hub.png" -Timeout 300 -QuitOn "^END" \
+        -Script "$(tr -d '\n' <<<"$H")" -Filter "$F|^PANEL|^AWAY" 2>&1 | tr -d '\r')
+    grep -aE "$F|^PANEL|^AWAY" <<<"$log" | cut -c1-150
+    for t in vs2_welcome vs2_campaign vs2_range vs2_ladder; do check "$(grep -qaE "^tips: \"$t\" (at|by)" <<<"$log" && echo 1 || echo 0)" "hub: the tip $t shown"; done
+    check "$(sed -n '/^PANEL/,/^AWAY/p' <<<"$log" | grep -qa 'out of the way, ' && echo 1 || echo 0)" "hub: a menu panel pointed at, the tip is out of its way"
+    check "$(sed -n '/^AWAY/,$p' <<<"$log" | grep -qaE '^tips: "vs2_welcome" up' && echo 1 || echo 0)" "hub: the panel looked away from, the tip is back"
+fi
 verdict; exit $fail

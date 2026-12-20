@@ -6879,6 +6879,13 @@ vr_shootlights_attenuation|2|Tunables|Lamp Glass Sound Falloff|Advanced Settings
 vr_gate_transition|2|Tunables|Level Change Transition|Advanced Settings > Debug > Tunables > Level Change Transition
 vr_gate_transition_in|2|Tunables|Level Change Cover|Advanced Settings > Debug > Tunables > Level Change Cover
 vr_gate_transition_out|2|Tunables|Level Change Arrival|Advanced Settings > Debug > Tunables > Level Change Arrival
+vr_tips_keep_angle|2|Tunables|Tip Kept in View|Advanced Settings > Debug > Tunables > Tip Kept in View
+vr_tips_line_angle|2|Tunables|Tip's Cable Angle|Advanced Settings > Debug > Tunables > Tip's Cable Angle
+vr_tips_read_time|2|Tunables|Tip Read Time|Advanced Settings > Debug > Tunables > Tip Read Time
+vr_tips_flat_size|2|Tunables|Flat Tip Size|Advanced Settings > Debug > Tunables > Flat Tip Size
+vr_tips_flat_width|2|Tunables|Flat Tip Width|Advanced Settings > Debug > Tunables > Flat Tip Width
+vr_tips_flat_bottom|2|Tunables|Flat Tip Bottom|Advanced Settings > Debug > Tunables > Flat Tip Bottom
+vr_tips_flat_gap|2|Tunables|Flat Tip Gap|Advanced Settings > Debug > Tunables > Flat Tip Gap
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
