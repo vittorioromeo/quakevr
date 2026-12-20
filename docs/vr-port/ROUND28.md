@@ -16346,7 +16346,8 @@ choice of the button, a choice of the aim and one slider for how lenient it is, 
   A fist drawn back fast before the punch, pointing at a thing in reach of the force grab, is the same movement as a pull.
 - **The tutorial's settings room** has the force grab's corner on its south side, off the way through: a panel with the
   three settings (page "Force Grab Practice"), a board, and two tables of rocks and bricks, 9 and 15 m from the panel;
-  each has a func_vr_restock of its own. Lesson 5's tip and board and the new board hold `{fg:button}`, `{fg:catch}`,
+  each has a func_vr_restock of its own, and a ceiling lamp of the room's kind over it (the near top baked 135 to 251 in
+  its middle, the bake's most, 82 to 215 at its dim end; the far one 94 to 246). Lesson 5's tip and board and the new board hold `{fg:button}`, `{fg:catch}`,
   `{fg:board}`, `{fg:aim}`, `{fg:Aim}`, filled in by the engine (vr_msgtokens.cpp) and following the settings at once.
 - **Network:** QVR_NET_VERSION stays 76. The preferences are the list's last; a client sends the old list first and, only
   while one of these is not at its default, the whole list after it. An older server takes the first and ignores the second

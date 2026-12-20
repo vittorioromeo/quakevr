@@ -1287,6 +1287,7 @@ FG_BOARD_X = 1536
 # (x0 y0 x1 y1, what is on it; the far one beside the near one as seen from the panel, not behind it)
 FG_TABLES = ((1880, 396, 1920, 540, ("vr_rock1", "vr_brick1", "vr_rock3", "vr_brick2")),
              (2040, 544, 2076, 612, ("vr_rock5", "vr_brick1")))
+FG_LAMP = 275   # (the near table's middle at the bake's most, about 1.9 times the grid's light alone; its dim end 2.6)
 
 
 # ---- Room 2: buttons. A vestibule (a closed door, a button beside it), then the settings room.
@@ -1341,6 +1342,8 @@ def build_room2():
                FG_BOARD_X, 388, 76, 90, "0.42")
         for x0, y0, x1, y1, things in FG_TABLES:
             table(out, x0, y0, x1, y1, 0, 32)
+            # (a lamp of the room's own kind over each: their props were hard to make out beside the bright boards)
+            ceiling_lamp(out, (x0 + x1) / 2, (y0 + y1) / 2, 256, w=32, d=64, value=FG_LAMP)
             step = (y1 - y0) / len(things)
             for i, mdl in enumerate(things):
                 # (each with a supply of its own: thrown away or fallen, another comes in its place)
