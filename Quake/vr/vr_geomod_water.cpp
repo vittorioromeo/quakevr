@@ -4135,6 +4135,28 @@ za::U32 volumeGeneration()
     return gen ^ ((tick + 1u) << 20);
 }
 
+void passedSince(double from, double to, za::Vector<PassedBox>& out)
+{
+    out.clear();
+    if (state.cells.empty())
+    {
+        return;
+    }
+    for (const Rise& r : state.rises)
+    {
+        const double a = riseHeightTimed(r, from), b = riseHeightTimed(r, to);
+        if (a == b)
+        {
+            continue;
+        }
+        PassedBox& box = out.emplaceBack();
+        box.lo         = glm::vec3{state.lo - cell};
+        box.hi         = glm::vec3{state.hi + cell};
+        box.lo.z       = static_cast<float>(za::min(a, b));
+        box.hi.z       = static_cast<float>(za::max(a, b));
+    }
+}
+
 za::U32 meshEpoch()
 {
     return state.meshEpoch;

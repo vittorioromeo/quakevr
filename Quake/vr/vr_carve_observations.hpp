@@ -46,6 +46,7 @@ namespace water
 {
 struct FloodMeshStats;
 struct FloodLightCheck;
+struct VolumeCheck;
 } // namespace water
 namespace worldrelight
 {
@@ -169,6 +170,8 @@ struct View
         water::FloodMeshStats (&floodMeshStats)();
         bool (&meshHoldsFloodRise)(int rise);
         void (&setFloodDiagnostics)(bool enabled);
+        water::VolumeCheck (&volumeCheck)();
+        void (&volumeCheckStart)(bool on);
     } water;
     struct Carve
     {

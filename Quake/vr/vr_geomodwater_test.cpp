@@ -1915,6 +1915,26 @@ QVR_DEBUG_CMD void test_f()
                     "the pool's own rim where the wall went reads the pool's light, not the wall's shadow (over 0.85)");
         }
     }
+    else if (!strcmp(phase, "volume"))
+    {
+        // `volume on` before a blast, `volume` once its flood has settled: the caustics' volume, after each of its
+        // updates meanwhile, held what all of it filled anew holds.
+        if (Cmd_Argc() > 2)
+        {
+            carveobs::view().water.volumeCheckStart(!q_strcasecmp(Cmd_Argv(2), "on"));
+            return;
+        }
+        const water::VolumeCheck c = carveobs::view().water.volumeCheck();
+        Con_Printf("geomodwater: volume updates=%d passed=%d wrong=%d wet=%d; worst ms: passed %.3f, the floods' box %.3f\n",
+                   c.updates,
+                   c.passed,
+                   c.wrong,
+                   c.wet,
+                   c.passedMsWorst,
+                   c.boxMsWorst);
+        t.check(c.updates > 0 && c.passed > 0, name, "the volume followed the rising water");
+        t.check(c.wrong == 0 && c.wet > 0, name, "every texel as the whole volume filled anew");
+    }
     else if (!strcmp(phase, "viewat") && Cmd_Argc() > 7)
     {
         // geoflood, `viewat ex ey ez tx ty tz`: the eye there, looking at the target (the pictures' camera).
