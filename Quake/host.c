@@ -1470,7 +1470,8 @@ void Host_Init (void)
 	if (Host_HasClient ())
 		view = &cl_host;
 #endif
-	Host_BindSession ((host_session_t){view, Host_UnwindGame, Host_ShutdownServer, Host_ClearMemory, Host_ViewFrame});
+	Host_BindSession ((host_session_t){view, Host_UnwindGame, Host_ShutdownServer, Host_ClearMemory, Host_ViewFrame,
+		{SV_DebugBoxes, SV_DebugClassnames}});
 	// QVR END
 	// QVR: no big block for the hunk any more (-heapsize, -minmemory: ignored): the hunk is the heap (archive/ROUND25.md, "nohunk")
 	// QVR BEGIN: attach local progress and diagnostics before the first load stage.

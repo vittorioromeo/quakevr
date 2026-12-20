@@ -758,3 +758,66 @@ void SchedulePollProcedure(PollProcedure *proc, double timeOffset)
 
 #undef sfunc
 #undef dfunc
+
+#include "net_room_status.h"
+typedef struct {
+	const char *code, *service;
+	const int *probe;
+	char text[160];
+} room_status_t;
+static room_status_t room_status = {"", "", NULL, {0}};
+void NET_BindRoomStatus (const char *code, const char *service, const int *probe)
+{
+	room_status.code = code;
+	room_status.service = service;
+	room_status.probe = probe;
+}
+const char *NET_RoomCode (void)
+{
+	return room_status.code;
+}
+
+// QVR: (the port check) this host's game port's reachability (NET_PORTCHECK_*; net.h)
+int NET_PortCheck (void)
+{
+	if (!room_status.probe || !Cvar_VariableValue ("vr_mp_room") || !Cvar_VariableString ("vr_mp_rendezvous")[0])
+		return NET_PORTCHECK_OFF;
+	return *room_status.probe == NET_PORTCHECK_OFF ? NET_PORTCHECK_WAITING : *room_status.probe;
+}
+
+// seat-shared: NET_PortCheckText's scratch
+static const char *const portCheckBriefs[] = {"not checked", "checking", "reachable", "NOT REACHABLE", "unknown", "unknown",
+	"unknown"};
+
+// QVR: (the port check) as text: `brief` the net HUD's ("port 26000 reachable"), else the Host Game page's and
+// vr_mp_roomcode's ("Port 26000: reachable"). (roomsvc, 2026-12-04: "unknown (room service off)" told him nothing --
+// his vr_mp_room was 0; each case now says what happened and what to do: the setting, the service's name, its silence.)
+const char *NET_PortCheckText (qboolean brief)
+{
+	const char *const *briefs = portCheckBriefs;
+	const int state = NET_PortCheck ();
+	const char *const service = room_status.service[0] ? room_status.service : Cvar_VariableString ("vr_mp_rendezvous");
+	if (brief)
+		q_snprintf (room_status.text, sizeof (room_status.text), "port %d %s", net_hostport, briefs[state]);
+	else if (state == NET_PORTCHECK_CLOSED)
+		q_snprintf (room_status.text, sizeof (room_status.text), "Port %d: not reachable from the internet (forward UDP %d "
+			"for players behind strict routers)", net_hostport, net_hostport);
+	else if (state == NET_PORTCHECK_OFF && !Cvar_VariableValue ("vr_mp_room"))
+		q_snprintf (room_status.text, sizeof (room_status.text), "Port %d: not checked (Room Codes are off: turn them on to "
+			"check; vr_mp_room 0)", net_hostport);
+	else if (state == NET_PORTCHECK_OFF)
+		q_snprintf (room_status.text, sizeof (room_status.text), "Port %d: not checked (no room service set: "
+			"vr_mp_rendezvous is empty)", net_hostport);
+	else if (state == NET_PORTCHECK_NOTFOUND)
+		q_snprintf (room_status.text, sizeof (room_status.text), "Port %d: unknown (the room service %s was not found: no "
+			"internet, or a wrong vr_mp_rendezvous)", net_hostport, service);
+	else if (state == NET_PORTCHECK_NOANSWER)
+		q_snprintf (room_status.text, sizeof (room_status.text), "Port %d: unknown (the room service %s does not answer: "
+			"try again later)", net_hostport, service);
+	else
+		q_snprintf (room_status.text, sizeof (room_status.text), "Port %d: %s", net_hostport,
+			state == NET_PORTCHECK_WAITING ? "checking..."
+			: state == NET_PORTCHECK_REACHABLE ? "reachable"
+			: "unknown (the room service is too old to check)");
+	return room_status.text;
+}

@@ -775,7 +775,6 @@ Quake/vr/iw/net_dgrm_control.c|cookieKeyMade 1
 Quake/vr/iw/net_dgrm_rooms.c|@sv 3
 Quake/vr/iw/net_dgrm_rooms.c|controlQueue 1
 Quake/vr/iw/net_dgrm_rooms.c|nat 1
-Quake/vr/iw/net_dgrm_rooms.c|portCheckBriefs 1
 Quake/vr/iw/net_dgrm_rooms.c|room 1
 Quake/vr/iw/net_dgrm_rooms.c|sharedBuffer 1
 Quake/vr/iw/net_dgrm_rooms.c|sharedQueueDrops 1
@@ -4642,7 +4641,6 @@ reviewed:Quake/vr/iw/net_dgrm_rooms.c|dgrmRandomCount 1
 reviewed:Quake/vr/iw/net_dgrm_rooms.c|packetPool 1
 reviewed:Quake/vr/iw/net_dgrm_rooms.c|packetPoolAllocs 1
 reviewed:Quake/vr/iw/net_dgrm_rooms.c|packetPoolCount 1
-reviewed:Quake/vr/iw/net_dgrm_rooms.c|portCheckText 1
 reviewed:Quake/vr/iw/net_dgrm_rooms.c|sharedEmptyAt 1
 reviewed:Quake/vr/iw/net_dgrm_rooms.c|sharedReads 1
 reviewed:Quake/vr/iw/net_main_slist.c|net_connectrefusal 1

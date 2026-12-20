@@ -241,3 +241,8 @@ void Host_Quit_f (void)
 
 	Sys_Quit ();
 }
+
+const debug_queries_t *Host_DebugQueries (void)
+{
+	return &session.debug;
+}

@@ -1,6 +1,7 @@
 // Process-lifetime host operations. Never retain a client or an edict here.
 #pragma once
 #include "host_local.h"
+#include "q_debug_boxes.h"
 #include "cvar_type.h"
 #include <setjmp.h>
 typedef struct
@@ -10,6 +11,7 @@ typedef struct
 	void (*shutdown) (qboolean crash);
 	void (*clearMemory) (void);
 	float *(*viewFrame) (int *index);
+	debug_queries_t debug;
 } host_session_t;
 
 void Host_BindSession (host_session_t session);
