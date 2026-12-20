@@ -1248,7 +1248,11 @@ void compareImages()
     {
         if (done)
         {
-            release(buf); // (else kept: the GPU may still write it)
+            release(buf);
+        }
+        else
+        {
+            bridge.main.lost = true; // (the buffer kept, the GPU may still write it: once, the bridge fails now)
         }
         bridge.differing = -1;
         return;
@@ -2417,6 +2421,9 @@ void registerCommands()
                        failure() ? failure()
                        : probe() ? probe()
                                  : "not started");
+#ifdef QVR_D3DBRIDGE
+            Con_Printf("d3dbridge_check: %d textures kept\n", bridge.kept);
+#endif
             return;
         }
         requestCheck();

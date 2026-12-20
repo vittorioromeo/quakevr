@@ -5,6 +5,7 @@
 #include "strl_fn.h"
 #include "q_gl.h"
 #include "console.h"
+#include "sys.h"
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "SDL_video.h"
@@ -856,7 +857,10 @@ mem::Device<Reserves> reserves;
         }
     }
     reserves.asked++;
-    if (!boundFramebufferComplete())
+    const double start    = Sys_DoubleTime();
+    const bool   complete = boundFramebufferComplete();
+    Con_DPrintf("VR: the driver asked about a %dx%d render target: %.2f ms\n", w, h, (Sys_DoubleTime() - start) * 1000.0);
+    if (!complete)
     {
         return false;
     }

@@ -14,11 +14,13 @@ KIT=C:/OHWorkspace/qvr-kit
 S=C:/OHWorkspace/qvr-agents/$AGENT/scratch
 mkdir -p "$S"
 P=0; F=0
+# After the failure: the window resized, frame generation off and on, twice (what is kept must not grow)
+AFTER="vr_d3dbridge_resize 1280 720; wait30; vr_flat_dlss_fg 0; wait30; vr_flat_dlss_fg 1; wait30; vr_d3dbridge_resize 960 540; wait30; vr_flat_dlss_fg 0; wait30; vr_flat_dlss_fg 1; wait30;"
 ok() { if [ "$1" = 1 ]; then P=$((P + 1)); echo "d3dfail_test: PASS $2"; else F=$((F + 1)); echo "d3dfail_test: FAIL $2"; fi; }
 play() { # <name> <mode settings> <vr_d3dbridge_fail's arguments> <lane>
     QVR_LANE=$4 bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -noudp" -QuitOn "d3dfail_test: end" -Timeout 120 \
         -Filter "d3dbridge|^dlss: [A-Z]|^seat |Host_Error|SV_Error|Sys_Error|ENGINE CRASH|TIMEOUT|d3dfail_test" \
-        -Script "volume 0; bgmvolume 0; vid_fsaa 0; vr_flat_upscale 4; vr_flat_dlss_mode 0; vr_flat_dlss_fg 1; vr_flat_reflex 2; vr_flat_taa 0; vr_flat_render_scale 1; $2; map e1m1; wait180; vr_d3dbridge_fencetest; vr_d3dbridge_check; vr_d3dbridge_fail $3; wait120; vr_d3dbridge_check; echo d3dfail_test: end; toggleconsole; quit" \
+        -Script "volume 0; bgmvolume 0; vid_fsaa 0; vr_flat_upscale 4; vr_flat_dlss_mode 0; vr_flat_dlss_fg 1; vr_flat_reflex 2; vr_flat_taa 0; vr_flat_render_scale 1; $2; map e1m1; wait180; vr_d3dbridge_fencetest; vr_d3dbridge_check; vr_d3dbridge_fail $3; wait120; vr_d3dbridge_check; $AFTER vr_d3dbridge_check; echo d3dfail_test: end; toggleconsole; quit" \
         2>&1 | cat > "$S/d3dfail_test_$1.log"
 }
 judge() { # <name>
@@ -43,7 +45,9 @@ judge() { # <name>
     esac
     ok "$(echo "$A" | grep -q "running 0, let go 1, new window 1" && echo 1)" "$1: the present let go, GL presents into a new window"
     ok "$(echo "$A" | grep -q "reflex 0, dlss 0, fg 1x" && echo 1)" "$1: Reflex, DLSS and frame generation off after the failure"
-    KEPT=$(grep -a -A3 "present let go after" "$LOG" | tr -d '\r\n' | sed -n 's/.*), \([0-9]*\) textures.*/\1/p')
+    KEPT=$(grep -a "^d3dbridge_check: [0-9]* textures kept" "$LOG" | sed 's/d3dbridge_check: \([0-9]*\) .*/\1/' | head -1)
+    LAST=$(grep -a "^d3dbridge_check: [0-9]* textures kept" "$LOG" | sed 's/d3dbridge_check: \([0-9]*\) .*/\1/' | tail -1)
+    ok "$( [ -n "$KEPT" ] && [ "$KEPT" = "$LAST" ] && echo 1)" "$1: no more kept by resizes and frame generation switched after it (${KEPT:-?}, then ${LAST:-?})"
     case $1 in
         idle|all) ok "$( [ "${KEPT:-0}" -ge 1 ] && echo 1)" "$1: what the GPU may still use is kept (${KEPT:-?} textures)" ;;
         late*) ;;
