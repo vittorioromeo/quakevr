@@ -1,3 +1,10 @@
+#include "vr_interactive_fixtures.hpp"
+#include "vr_pushfloat_test.hpp"
+#include "vr_magholster_test.hpp"
+#include "vr_lootbeams_hosted.hpp"
+#include "vr_shootlights.hpp"
+#include "vr_footsteps.hpp"
+#include "vr_srvrandom.hpp"
 #include "vr_studio_world.hpp"
 #include "vr_api_host.h"
 #include "vr_api_runtime.h"
@@ -108,6 +115,11 @@ namespace qvr::held
 void fistContactTest_f();
 }
 
+namespace qvr::gameplaypresets
+{
+void classicDropCheckCmd();
+}
+
 extern "C" void VR_ServerInit()
 {
     using namespace qvr;
@@ -121,9 +133,20 @@ extern "C" void VR_ServerInit()
     localmotion::registerHost();
     worldtrace::registerHost();
     seatobs::registerFixtures();
+#ifndef QVR_DEDICATED
+    interactive::registerTests();
+#endif
     if (!isDedicated)
     {
         arenawaves::registerCommands();
+        shootlights::registerCommands();
+        seat::registerSpreadCommands();
+        pushfloat::init();
+        magholstertest::init();
+        srvrandom::registerCommands();
+        footsteps::registerCommands();
+        lootbeams::initTests();
+        Cmd_AddCommand("vr_classic_drop_check", gameplaypresets::classicDropCheckCmd);
         flatkick::jumpTestInit();      // vr_flat_kick_jump_test (Debug > Tests; jumpkick)
         flatkick::disarmTestInit();    // vr_flat_kick_disarm_test (Debug > Tests; kickmelee)
         flatkick::tiltTestInit();      // vr_flat_kick_tilt_test (Debug > Tests; kickaim)

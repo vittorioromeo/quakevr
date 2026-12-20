@@ -3076,7 +3076,7 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
                                      : moveStateSliding |
                                            (slideNum >= 0 && slide::state(slideNum).airborne ? moveStateAirborne : 0);
     statsi[STAT_QVR_MOVESTATE] |= qvr::cheats::playerBits(ent);
-    const float shove          = fieldFloatOr(ent, f.vr_eshove_speed, 0.f);
+    const float shove = fieldFloatOr(ent, f.vr_eshove_speed, 0.f);
     if (shove > 0.f)
     {
         const float strength = za::min(shove / localmotion::fullShove, 1.f);

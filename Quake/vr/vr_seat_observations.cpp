@@ -1,3 +1,9 @@
+#include "vr_grassslide_hosted.hpp"
+#include "vr_pushfloat_test.hpp"
+#include "vr_magholster_test.hpp"
+#include "vr_lootbeams_hosted.hpp"
+#include "vr_weaponwheel_pick.hpp"
+#include "vr_restocktest.hpp"
 #include "host.h"
 #include "vr_climb.hpp"
 #include "console.h"
@@ -496,8 +502,17 @@ bool lamp(int s, float& distance)
     return true;
 }
 
+} // namespace qvr::seatobs
+namespace qvr::gameplaypresets
+{
+bool classicRules();
+}
+namespace qvr::seatobs
+{
 void registerFixtures()
 {
+    namespace actors = grass::slidetest::fixture;
+    static constexpr actors::Actors grassActors{actors::body, actors::nearest, actors::damage, actors::placeOther, actors::gibs};
     static constexpr Fixture
         host{.boreBy           = boreBy,
              .buzz             = buzz,
@@ -546,7 +561,16 @@ void registerFixtures()
              .recorder         = motion::serverRecorder,
              .stage            = motion::stage::serverStage,
              .ghostTarget      = motion::review::ghostTarget,
-             .sync             = seatsync::serverFixture};
+             .sync             = seatsync::serverFixture,
+             .grassActors      = grassActors,
+             .spreadFrame      = seat::spreadTestFrame,
+             .restockFrame     = restocktest::frame,
+             .pushFrame        = pushfloat::testFrame,
+             .magFrame         = magholstertest::stepFrame,
+             .classicRules     = gameplaypresets::classicRules,
+             .carrierOf        = lootbeams::carrierOf,
+             .heldCode         = weaponwheel::heldCode,
+             .stowCode         = weaponwheel::stowCode};
     attach(host);
 }
 } // namespace qvr::seatobs

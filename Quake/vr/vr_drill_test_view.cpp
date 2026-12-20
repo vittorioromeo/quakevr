@@ -1,3 +1,4 @@
+#include "vr_interactive_fixtures.hpp"
 
 #include "console.h"
 #include "cmd.h"
@@ -241,7 +242,7 @@ bool viewTest(testkit::Tally& t, const char* name, const char* phase, int& fxCar
                 decals::drillPitEnd(-9, true);
                 return true;
             }
-            bore(centre, normal);
+            interactive::tests().bore(centre, normal);
             return true;
         }
         // mp_drill, on the host and on a remote client: the pits the held spots were given here (your own bit's,

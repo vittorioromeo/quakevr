@@ -821,19 +821,19 @@ extern "C" void CL_SeatFrame()
     ::qvr::flatfeet::testFrame(); // flatfeet
     VR_MenuSeatNote(); // splitopts: a menu the frame's code opened is seat 1's (keys and commands note their own)
     menuTestFrame();
-    bindTestFrame();      // split20
-    split21TestFrame();   // split21
-    padLabelsTestFrame(); // split21 labels
-    lookTestFrame();      // splitmenu
-    optsTestFrame();      // splitopts
-    menuPadTestFrame();   // splitmenu2
-    syncTestFrame();      // splitsync
-    localTestFrame();     // seatlocal
-    mapsTestFrame();      // splitcrash
-    spreadTestFrame();    // spawnspread
-    toolsyncTestFrame();  // toolsync2
-    mixedTestFrame();     // mixedseats
-    gestureTestFrame();   // revseat
+    bindTestFrame();                       // split20
+    split21TestFrame();                    // split21
+    padLabelsTestFrame();                  // split21 labels
+    lookTestFrame();                       // splitmenu
+    optsTestFrame();                       // splitopts
+    menuPadTestFrame();                    // splitmenu2
+    syncTestFrame();                       // splitsync
+    localTestFrame();                      // seatlocal
+    mapsTestFrame();                       // splitcrash
+    qvr::seatobs::fixture().spreadFrame(); // spawnspread
+    toolsyncTestFrame();                   // toolsync2
+    mixedTestFrame();                      // mixedseats
+    gestureTestFrame();                    // revseat
     joinTestFrame();
     hotplugTestFrame(); // splitfix
 }

@@ -127,7 +127,6 @@
 #include "vr_goresound.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_rigseq.hpp"
-#include "vr_srvrandom.hpp"
 #include "vr_melee_shared.h"
 #include "vr_toolgun.hpp"
 #include "vr_geom.hpp"
@@ -1107,7 +1106,6 @@ void init()
     shells::registerCommands();
     gunsfx::registerCommands();
     explosiondebris::registerCommands();
-    srvrandom::registerCommands();
     serverrules::registerCommands();
     fireparticles::registerCommands();
     flamewobble::registerCommands();

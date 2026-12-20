@@ -1,6 +1,21 @@
 #pragma once
 #include <glm/vec3.hpp>
 struct qmodel_s;
+namespace qvr::grass::slidetest::fixture
+{
+struct Actors;
+}
+#ifdef QVR_SERVER_TU
+namespace qvr::seat
+{
+void registerSpreadCommands(); // spawnspread: vr_spawn_spread_test (vr_spawnspread_test.cpp)
+void spreadTestFrame();
+} // namespace qvr::seat
+#endif
+namespace qvr::magholstertest
+{
+struct HolsterView;
+}
 namespace qvr::flatmove::probe
 {
 struct Fixture;
@@ -112,6 +127,17 @@ struct Fixture
     const motion::stage::Stage&     stage;
     bool (&ghostTarget)(int seat, const char* wanted, glm::vec3& target);
     const seatsync::Fixture& sync;
+
+    // Interactive tests advance at their existing client-frame milestones.
+    const grass::slidetest::fixture::Actors& grassActors;
+    void (&spreadFrame)();
+    void (&restockFrame)();
+    void (&pushFrame)(const char* world);
+    void (&magFrame)(magholstertest::HolsterView);
+    bool (&classicRules)();
+    int (&carrierOf)(int num);
+    int (&heldCode)(int hand);
+    int (&stowCode)();
 };
 const Fixture& fixture();
 #ifdef QVR_SERVER_TU
