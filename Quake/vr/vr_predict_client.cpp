@@ -21,6 +21,7 @@
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "vr_netmove_client.hpp"
+#include "vr_geomod.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_api_phys.h"
 #include "vr_pmove.hpp"
@@ -405,6 +406,16 @@ struct ClientBody final : pmove::Body
     bool metBsp(const trace_t&) override
     {
         return true;
+    }
+    int carvedGround(const trace_t& tr) override
+    {
+        if (hit != 0 || geomod::boxCount() == 0)
+        {
+            return VR_GRIP_NONE; // (a door, a lift; no hole)
+        }
+        const float half = (cp.hullWidth > 0.f ? cp.hullWidth : 32.f) * 0.5f;
+        const float lo[3]{-half, -half, -24.f}, hi[3]{half, half, -24.f + (boxHeight > 0.f ? boxHeight : 56.f)};
+        return geomodnet::carvedGround(ctx.client().worldmodel, tr.endpos, lo, hi, tr.plane.normal);
     }
     trace_t line(const float* start, const float* end) override
     {

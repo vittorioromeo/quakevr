@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "065d171dcebb0257")
+#pragma detect_mismatch("qvr_tunables_table", "6b8edc05c0ea62ef")
 #endif
 
 namespace qvr
@@ -66,7 +66,7 @@ inline constexpr Tunable vr_burnfx_sound{"vr_burnfx_sound", "0.6", tunableValue(
 inline constexpr Tunable vr_burnfx_full{"vr_burnfx_full", "15", tunableValue("15")};
 inline constexpr Tunable vr_burnfx_embers{"vr_burnfx_embers", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3907]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3908]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_box3d_substeps = tunables[27];
 inline constexpr Tunable& vr_box3d_player_push = tunables[28];
 inline constexpr Tunable& vr_box3d_hand_push_speed = tunables[29];
@@ -77,47 +77,47 @@ inline constexpr Tunable& vr_box3d_giveway_pass = tunables[33];
 inline constexpr Tunable& vr_box3d_touch_speed = tunables[34];
 inline constexpr Tunable& vr_box3d_float_rest = tunables[35];
 inline constexpr Tunable& vr_bodytrack_fade = tunables[67];
-inline constexpr Tunable& vr_brush_budget_mb = tunables[188];
-inline constexpr Tunable& vr_brush_slots_start = tunables[189];
-inline constexpr Tunable& vr_brush_slots_start_carving = tunables[190];
-inline constexpr Tunable& vr_brush_bake_ms = tunables[191];
-inline constexpr Tunable& vr_brush_bake_workers = tunables[192];
-inline constexpr Tunable& vr_brush_upload_ms = tunables[193];
-inline constexpr Tunable& vr_brush_sync_ms = tunables[194];
-inline constexpr Tunable& vr_brush_luxel = tunables[195];
-inline constexpr Tunable& vr_brush_bake_fill = tunables[196];
-inline constexpr Tunable& vr_brush_bake_reach = tunables[197];
-inline constexpr Tunable& vr_brush_bake_world_faces = tunables[207];
-inline constexpr Tunable& vr_brush_bake_world_jobs = tunables[208];
-inline constexpr Tunable& vr_brush_bake_world_fade = tunables[209];
-inline constexpr Tunable& vr_brush_bake_world_steps = tunables[210];
-inline constexpr Tunable& vr_brush_bake_world_step_light = tunables[211];
-inline constexpr Tunable& vr_brush_bake_world_uploads = tunables[212];
-inline constexpr Tunable& vr_brush_bedrock_shade = tunables[213];
-inline constexpr Tunable& vr_bodytrack_torso = tunables[283];
-inline constexpr Tunable& vr_bodytrack_arm_fit_stretch = tunables[284];
-inline constexpr Tunable& vr_bodytrack_legs = tunables[285];
-inline constexpr Tunable& vr_bodytrack_confidence = tunables[286];
-inline constexpr Tunable& vr_bodytrack_smooth = tunables[287];
-inline constexpr Tunable& vr_box3d_hand_hold_mass = tunables[341];
-inline constexpr Tunable& vr_box3d_throw_grace_speed = tunables[342];
-inline constexpr Tunable& vr_box3d_hand_mass = tunables[343];
-inline constexpr Tunable& vr_box3d_press_max = tunables[344];
-inline constexpr Tunable& vr_box3d_push_force = tunables[345];
-inline constexpr Tunable& vr_box3d_weapon_arm_mass = tunables[346];
-inline constexpr Tunable& vr_button_weapon_reach = tunables[582];
-inline constexpr Tunable& vr_button_prop = tunables[583];
-inline constexpr Tunable& vr_button_prop_reach = tunables[584];
-inline constexpr Tunable& vr_button_throw_speed = tunables[585];
-inline constexpr Tunable& vr_bash_deflect_radius = tunables[1154];
-inline constexpr Tunable& vr_bash_damage = tunables[1474];
-inline constexpr Tunable& vr_bash_push = tunables[1475];
-inline constexpr Tunable& vr_bot_navmesh_range = tunables[3120];
-inline constexpr Tunable& vr_bot_navmesh_memory = tunables[3121];
-inline constexpr Tunable& vr_bot_navmesh_detour = tunables[3122];
-inline constexpr Tunable& vr_burnfx_sound = tunables[3708];
-inline constexpr Tunable& vr_burnfx_full = tunables[3709];
-inline constexpr Tunable& vr_burnfx_embers = tunables[3710];
+inline constexpr Tunable& vr_brush_budget_mb = tunables[189];
+inline constexpr Tunable& vr_brush_slots_start = tunables[190];
+inline constexpr Tunable& vr_brush_slots_start_carving = tunables[191];
+inline constexpr Tunable& vr_brush_bake_ms = tunables[192];
+inline constexpr Tunable& vr_brush_bake_workers = tunables[193];
+inline constexpr Tunable& vr_brush_upload_ms = tunables[194];
+inline constexpr Tunable& vr_brush_sync_ms = tunables[195];
+inline constexpr Tunable& vr_brush_luxel = tunables[196];
+inline constexpr Tunable& vr_brush_bake_fill = tunables[197];
+inline constexpr Tunable& vr_brush_bake_reach = tunables[198];
+inline constexpr Tunable& vr_brush_bake_world_faces = tunables[208];
+inline constexpr Tunable& vr_brush_bake_world_jobs = tunables[209];
+inline constexpr Tunable& vr_brush_bake_world_fade = tunables[210];
+inline constexpr Tunable& vr_brush_bake_world_steps = tunables[211];
+inline constexpr Tunable& vr_brush_bake_world_step_light = tunables[212];
+inline constexpr Tunable& vr_brush_bake_world_uploads = tunables[213];
+inline constexpr Tunable& vr_brush_bedrock_shade = tunables[214];
+inline constexpr Tunable& vr_bodytrack_torso = tunables[284];
+inline constexpr Tunable& vr_bodytrack_arm_fit_stretch = tunables[285];
+inline constexpr Tunable& vr_bodytrack_legs = tunables[286];
+inline constexpr Tunable& vr_bodytrack_confidence = tunables[287];
+inline constexpr Tunable& vr_bodytrack_smooth = tunables[288];
+inline constexpr Tunable& vr_box3d_hand_hold_mass = tunables[342];
+inline constexpr Tunable& vr_box3d_throw_grace_speed = tunables[343];
+inline constexpr Tunable& vr_box3d_hand_mass = tunables[344];
+inline constexpr Tunable& vr_box3d_press_max = tunables[345];
+inline constexpr Tunable& vr_box3d_push_force = tunables[346];
+inline constexpr Tunable& vr_box3d_weapon_arm_mass = tunables[347];
+inline constexpr Tunable& vr_button_weapon_reach = tunables[583];
+inline constexpr Tunable& vr_button_prop = tunables[584];
+inline constexpr Tunable& vr_button_prop_reach = tunables[585];
+inline constexpr Tunable& vr_button_throw_speed = tunables[586];
+inline constexpr Tunable& vr_bash_deflect_radius = tunables[1155];
+inline constexpr Tunable& vr_bash_damage = tunables[1475];
+inline constexpr Tunable& vr_bash_push = tunables[1476];
+inline constexpr Tunable& vr_bot_navmesh_range = tunables[3121];
+inline constexpr Tunable& vr_bot_navmesh_memory = tunables[3122];
+inline constexpr Tunable& vr_bot_navmesh_detour = tunables[3123];
+inline constexpr Tunable& vr_burnfx_sound = tunables[3709];
+inline constexpr Tunable& vr_burnfx_full = tunables[3710];
+inline constexpr Tunable& vr_burnfx_embers = tunables[3711];
 #endif
 
 } // namespace qvr

@@ -326,6 +326,10 @@ struct EdictBody final : pmove::Body
         store();
         return tr.ent && VR_StandsOn(ent, tr.ent, tr.plane.normal) != 0;
     }
+    int carvedGround(const trace_t& tr) override
+    {
+        return VR_CarvedGround(ent, &tr);
+    }
     void floorMet(const trace_t& tr) override
     {
         if (tr.ent)
