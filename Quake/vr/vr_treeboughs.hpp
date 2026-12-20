@@ -11,10 +11,12 @@
 // - Burnt: what burns grass and moss (vr_hotsources.hpp: a torch, the flamethrower, fireballs, flares, lava nails, a
 //   burning body; the lighter; blasts) sets needles alight. The fire goes along the bough and from bough to bough,
 //   mostly upward (vr_tree_burn_spread: several times slower than in grass), with the grass's own look
-//   (QvrFireClock, QvrFireLight), crackle, smoke and embers (burnfx), and leaves bare charred twigs. It is no light.
+//   (QvrFireClock, QvrFireLight), crackle, smoke and embers (burnfx), and leaves bare charred twigs. It lights what is
+//   round it (blazes()).
 // - Its limit: a fire never leaves the tree it was lit on, and at most MOST_ALIGHT cells burn at once (more wait). A
 //   flame that never moved (a brazier, a torch on its wall) lights no tree. Rain: as the grass, it doesn't mind.
-// - Kept for the map and in a saved game (savefx); a map's load brings the trees back. Client side, nothing sent.
+// - Kept for the map and in a saved game (savefx), a fire with how far it is; a map's load brings the trees back.
+//   Client side, nothing sent.
 // - How: each bough's picture is a tile of SIDE x SIDE cells (burnt, cut, how far its fire is), made the first time
 //   something touches the bough; its push is a vector. Both are read by a world program of their own
 //   (GL_WorldBoughsProgram), drawn with only while any bough is pushed, cut or burnt: untouched trees cost no GPU time.
@@ -26,7 +28,9 @@
 #endif
 
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Vocabulary/Span.hpp"
 
+#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 
 namespace qvr
@@ -63,6 +67,18 @@ void shake(const glm::vec3& pos, float radius, float strength);
 
 void               saveFx(savefx::Writer& w);
 [[nodiscard]] bool loadFx(savefx::Reader& r);
+
+// A burning tree's light (vr_emissive.cpp casts it): its fire's two halves, one each side of the trunk, so that each is
+// out in the open and the trunk is lit from both. `heat` 0..1: grows with the needles well alight, dies with them.
+struct Blaze
+{
+    int       tree{-1};
+    glm::vec2 middle{0.f}, axis{1.f, 0.f}; // the trunk's; the way to the first half
+    glm::vec3 at[2]{};
+    float     heat[2]{};
+    float     age{0.f}; // s since it was lit, or loaded
+};
+[[nodiscard]] za::Span<const Blaze> blazes();
 
 struct Stats
 {

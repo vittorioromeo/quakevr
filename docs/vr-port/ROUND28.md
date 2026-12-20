@@ -17177,3 +17177,28 @@ tunable `vr_gl_pc_forms`, which a release freezes at 0. All of it was shown on t
   preset.
 - **One player's cost** (alone on the machine, CPU on the PC, medians of 4 pairs of 2000 frames, the Quest's rates): the hub's start
   0.0871 -> 0.0866 ms a frame, by the door 0.0194 -> 0.0194. The second eye's look at its doors comes on top: 0.0008 and 0.0003 ms.
+
+## treelight: a burning pine lights what is round it (branch agent/treelight, 2026-12-20)
+
+His words: "let a burning tree light its surroundings". After pineleaves (the pines burn, are pushed and cut).
+
+- **Two lights a tree** (`emissive::treeFireLights`, dynamic lights as the torches'), one for the fire on each side of the trunk, placed at the
+  middle of the needles alight there and as bright as they burn (`treeboughs::blazes`). So the light starts dim, climbs with the fire, is
+  strongest with the whole tree burning and dies with it. It follows the fire in about 0.2 s. Flicker: a torch's at half the speed, 12 % at most.
+- **The nearest 3 burning trees** cast light (`vr_tree_burn_lights`), none beyond 2200 units; from one tree to another in 0.8 s.
+- **Shadows, the nearest tree's only** (`vr_tree_burn_light_shadows` 1). Without them the light came through the settings hut's roof and panels: two
+  pines burning beside it made the pictures from inside 22 to 24 (of 255) brighter, with them 1 to 2, by the gaps at its posts.
+  Cut-out faces cast whole sheets in the shadow maps, and the light sits among them: they are left out for it (`lighting::dlightPastCutouts`).
+- **Without shadows it reaches 0.6 as far** (the second and third tree's; every one on the Quest, whose presets have no shadowed lights):
+  in the hut that leaves 1 to 3. It still shines through a wall nearer than that, as every light on the Quest does.
+- **A save** keeps each burning cell's age in six bits that were free: the fire burns on where it was, its light there in the first frames. Older
+  saves load as before. The test lets the saved fire burn on and wants the loaded light between the two: the fire is still growing as it is saved.
+- **Cost** (PC only, 2048 x 2048 an eye in the mock headset, LTO, alone on the machine, 4 turns, medians; *no headset was measured*):
+  - One pine: +0.24 ms of GPU with shadows (+0.25 in another run), +0.06 without.
+  - Five pines: not settled. With shadows on all three lit trees the turns read +0.7 to +2.6 and -1.6 ms, hence the nearest only; as it is now -0.3 to +0.3,
+    the frames without the light moving as much.
+  - The Quest's forms on the PC (ES profile, Standalone preset, flicker steps 36 a second): GPU +0.01 to +0.02 ms. CPU: nothing in one run,
+    +0.2 (one pine) and +0.5 ms (five) in the next, with the same code there. The lights' texture is made again at each flicker step; worth a look on
+    the headset, whose cores are slower. `vr_tree_burn_lights` 1 is the first thing to try.
+- **Tests:** `vr_tree_test` (no light before, rises, goes up with the fire, gone after, the save, the cap, one tree's shadows, the nearest after a
+  move), `mp_test.py treefire` (both machines), `vr_tree_info` ("lights:").

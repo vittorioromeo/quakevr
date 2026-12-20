@@ -7698,7 +7698,8 @@ extern "C" void VR_SetupViewEntities()
     {
         treeboughs::frame(ctx); // (the trees' boughs: pushed, springing back, burning)
     }
-    hubmark::frame(ctx); // the ray of light on the hub's chosen pillar (vr_hubmark.cpp)
+    emissive::treeFireLights(ctx); // (a burning tree lights what is round it: each seat's own lights)
+    hubmark::frame(ctx);           // the ray of light on the hub's chosen pillar (vr_hubmark.cpp)
     if (!sharedOnce)
     {
         return;

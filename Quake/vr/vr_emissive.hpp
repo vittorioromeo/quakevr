@@ -17,6 +17,11 @@
 #include "q_defs.h"
 #include "gl_model.h"
 
+namespace qvr
+{
+class SeatCtx;
+}
+
 namespace qvr::emissive
 {
 
@@ -53,6 +58,12 @@ void powerupLight(int index, const glm::vec3& pos, float strength, float radius,
 // Another player's copy's (syncfix: player entity `player`, 1..16, `hand` 0 off, 1 main): keys after yours.
 void otherPowerupLight(int player, int hand, const glm::vec3& pos, float strength, float radius, const glm::vec3& color);
 void powerupGlowLight(int key, const glm::vec3& pos, float strength, float radius, const glm::vec3& color);
+
+// The burning trees' lights (vr_treeboughs.cpp's blazes), for the current seat: two a tree, of the nearest
+// vr_tree_burn_lights; keys this - slot * 2 - half.
+inline constexpr int treeLightKey   = -0x5880;
+inline constexpr int treeLightSlots = 8;
+void                 treeFireLights(const SeatCtx& ctx); // each view frame, after the trees' (vr_view.cpp)
 
 // Is `model` a lava nailgun's (its lava ammo's model)?
 [[nodiscard]] bool isLavaGun(const qmodel_t* model);

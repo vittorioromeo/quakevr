@@ -31,6 +31,10 @@ void dlightLook(const dlight_t* dl, float ambient, float fade);
 // never takes one of vr_shadow_dlights' shadows. Set after its key and death time.
 void dlightNoShadow(const dlight_t* dl);
 
+// A light among leaves (a burning tree's): the brush entities' cut-out faces, cast as whole sheets, cast no shadow from
+// it; they would shut it in. Instead of dlightNoShadow, after its key and death time.
+void dlightPastCutouts(const dlight_t* dl);
+
 // One of the rig's small lights (the guns' screen lights, the wrist gadget's: C4v): with vr_rig_lights_world 0 under
 // the ES profile's plain loop it lights the player's models only, not the world. Set after its key and death time.
 void               dlightRig(const dlight_t* dl);
