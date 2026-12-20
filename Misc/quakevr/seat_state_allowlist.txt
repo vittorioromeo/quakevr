@@ -780,3 +780,4 @@ Quake/vr/vr_seat_fixtures.cpp|localTests LocalSink Interactive test operations b
 Quake/vr/vr_ragdoll_view.cpp|observer LocalSink One listen view dispatcher forwards poses to the local seats on the main thread.
 Quake/vr/vr_avatar_pitch.cpp|exits Scratch Water-exit ledge IDs used by the current pose lookup only.
 Quake/vr/vr_modelcollide.cpp|candidates Scratch Nearby colliders and their live subset are reset for each hand's query.
+Quake/vr/vr_posture_queries.cpp|bodyProvider LocalSink Server stance samples and compiled collision queries bound once without retaining player data.

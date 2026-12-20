@@ -33,6 +33,7 @@
 #include "Zancle/Trait/IsTriviallyRelocatable.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_hull.hpp"
+#include "vr_posture_queries.hpp"
 #include "vr_blastkinds.hpp"
 #include "vr_profile.h"
 #include "vr_hull_internal.hpp"
@@ -3887,12 +3888,6 @@ int   holdKind[crouchSlots]{};
 bool  holdHidden[crouchSlots]{};
 float holdCeiling[crouchSlots]{};
 float holdEye[crouchSlots]{};
-// localEyeCap: how far under his crouched box's top a flat-screen player's view stops rising -- the gap his eyes have
-// fully crouched under the lowest box (28 of 36 at the defaults), and more than Quake's near plane (4), so the view
-// never reaches into the ceiling over the box.
-constexpr float flatEyeHeadroom   = 8.f;
-constexpr float flatProneHeadroom = 4.f;
-
 // The crouched heights, lowest first: vr_crouch_height (24 to hull 1's height less 4), then every vr_crouch_step (0:
 // that one alone). Returns how many (at least 1, at most maxCrouchLevels).
 int crouchLevels(const qmodel_t* world, float* out)
@@ -5708,7 +5703,7 @@ const Tree& treeFor(const Brushes& b, za::SizeT sub, const glm::vec3& ext, const
         if (sub == 0)
         {
             Con_DPrintf("hull: %s compiled for %gx%g: %d nodes, %d planes in %.1f ms (%d pieces done again)\n",
-                        sv.worldmodel->name,
+                        target ? target : (mapresources::world() ? mapresources::world()->name : "?"),
                         ext.x * 2.f,
                         ext.z * 2.f,
                         static_cast<int>(t.nodes.size()),
@@ -6637,31 +6632,14 @@ bool clipPortal(const edict_t* ent,
     return true;
 }
 
-int playerBoxFits(int seatIndex, qmodel_t* world, const glm::vec3& start, const glm::vec3& end)
+// A single compiled player-box query for local lean and remote prediction.
+// The compiler owns the tree and its background jobs. No tree pointer escapes.
+static bool castPlayerBox(qmodel_t* world, qmodel_t* model, float width, float height, const float* start, const float* end, trace_t& trace)
 {
-    const float crouch = crouchTopNum(localNum(seatIndex)); // (the local player: the client's lean; the current seat's)
-    if ((vr_hull_width.value <= 0.f && crouch <= 0.f) || !world || world != sv.worldmodel || !sv.active)
-    {
-        return -1;
-    }
-    if (!worldBrushes(world))
-    {
-        return -1;
-    }
-    const float     half = (vr_hull_width.value > 0.f ? widthSetting() : 32.f) * 0.5f;
-    const glm::vec3 lo{-half, -half, -24.f}, hi{half, half, -24.f + (crouch > 0.f ? crouch : hull1Height(world))};
-    const glm::vec3 centre = (lo + hi) * 0.5f;
-    const Tree&     t      = treeFor(built, 0, (hi - lo) * 0.5f);
-    const trace_t   tr     = treeTrace(t, t.heads[0], start + centre, end + centre);
-    return !tr.startsolid && !tr.allsolid && tr.fraction >= 1.f;
-}
-
-bool clientPlayerTrace(qmodel_t* world, qmodel_t* model, float width, float height, const float* start, const float* end, trace_t& trace)
-{
-    if ((width <= 0.f && height <= 0.f) || !mapresources::isReplica(world) || !model || model->type != mod_brush ||
+    if ((width <= 0.f && height <= 0.f) || world != mapresources::world() || !model || model->type != mod_brush ||
         model->numnodes <= 0)
     {
-        return false; // (a server here keeps its own map's brushes: only a remote client's own player is predicted)
+        return false;
     }
     const Brushes* b = worldBrushes(world);
     if (!b)
@@ -6897,22 +6875,29 @@ float heldReachTop(const edict_t* ent)
     return ent->v.origin[2] + ent->v.mins[2] + crouchTopNum(num);
 }
 
-LocalHold localHold(int seatIndex)
+static Posture postureOf(int n)
 {
-    LocalHold out{};
-    if (!sv.active || !sv.worldmodel || svs.maxclients < 1)
-    {
-        return out;
-    }
-    const int n = localNum(seatIndex);
-    if (!n)
-        return out;
-    out.kind    = holdKind[n];
-    out.hidden  = holdHidden[n];
-    out.eye     = holdEye[n];
-    out.ceiling = holdCeiling[n];
-    out.top     = crouchTopNum(n);
-    return out;
+    if (n < 1 || n >= crouchSlots)
+        return {};
+    return {{holdKind[n], holdHidden[n], holdEye[n], holdCeiling[n], crouchTopNum(n)},
+            true,
+            proneNow[n],
+            crouchFlatHeld[n] || crouchFlatProne[n]};
+}
+
+static Posture hostedPosture(int seatIndex)
+{
+    return sv.active && sv.worldmodel ? postureOf(localNum(seatIndex)) : Posture{};
+}
+
+int postureBits(int entity)
+{
+    const auto p = postureOf(entity);
+    if (!p.valid)
+        return 0;
+    const int top = static_cast<int>(za::clamp(p.hold.top * 4.f + 0.5f, 0.f, static_cast<float>(topMask)));
+    return hasPosture | (p.prone ? proneBit : 0) | (p.held ? heldBit : 0) | (p.hold.hidden ? hiddenBit : 0) |
+           (p.hold.kind << holdShift) | (top << topShift);
 }
 
 bool isCrouched(const edict_t* ent)
@@ -6943,19 +6928,7 @@ float crouchedHeight(const edict_t* ent)
     return crouchTop(ent);
 }
 
-int localProne(int seatIndex)
-{
-    if (!sv.active || !sv.worldmodel || svs.maxclients < 1)
-    {
-        return -1;
-    }
-    const int n = localNum(seatIndex);
-    if (!n)
-        return -1;
-    return proneOn() && proneNow[n] ? 1 : 0;
-}
-
-bool localRiseFits(int seatIndex)
+static bool hostedRiseFits(int seatIndex)
 {
     const int n = localNum(seatIndex);
     if (!sv.active || !sv.worldmodel || !n || !proneNow[n])
@@ -6985,20 +6958,9 @@ bool flatCrouchHeld(const edict_t* ent)
     return num >= 1 && num < crouchSlots && crouchFlatHeld[num];
 }
 
-float localEyeCap(int seatIndex)
+void registerBodyQueries()
 {
-    // (Nothing while his crouch key holds him down: that box is the lowest one over his own lowered eyes, chosen by
-    // them, so it is no ceiling to them -- capped by it, the view was dragged down a box at a time, 7 units a frame.
-    // Only a box the world keeps him in after he lets go caps the view's rise.)
-    const int n = localNum(seatIndex);
-    if (!sv.active || !sv.worldmodel || !n || crouchFlatHeld[n] || crouchFlatProne[n])
-    {
-        return -1.f;
-    }
-    const float top = crouchTopNum(n); // (the local player, as playerBoxFits asks)
-    // (Lying down, the lying box is lower than the crouch's headroom: Quake's near plane under its top, 4.)
-    const float headroom = proneNow[n] ? flatProneHeadroom : flatEyeHeadroom;
-    return top > 0.f ? za::max(0.f, top - headroom) : -1.f;
+    attachBodyQueries({hostedPosture, hostedRiseFits, castPlayerBox, slide::hosted, slide::hostedFlags});
 }
 
 namespace

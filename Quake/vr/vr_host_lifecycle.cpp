@@ -56,6 +56,7 @@
 #include "vr_rangerhead.hpp"
 #include "vr_climbrope.hpp"
 #include "vr_hull.hpp"
+#include "vr_posture_queries.hpp"
 #include "vr_nav.hpp"
 #include "vr_navfollow.hpp"
 #include "vr_unstick.hpp"
@@ -130,6 +131,7 @@ extern "C" void VR_ServerInit()
     VR_LogsInit();        // bugreport, vr_logs_status
     jobs::start();        // the game's thread pool (vr_jobs.hpp), first: the systems below post to it
     registerCvars();
+    hull::registerBodyQueries();
     localmotion::registerHost();
     worldtrace::registerHost();
     seatobs::registerFixtures();

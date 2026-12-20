@@ -897,6 +897,35 @@ def portal_turn(s):
     s.check("B got exactly one turn", sum("VR portal: received turn " in l for l in b.lines[mb:]) == 1)
     s.check("A did not turn", view(a) == before and not any("VR portal: received turn " in l for l in a.lines[ma:]))
 
+    # The same map has a portal directly above its 20-unit vent. Trying
+    # to stand inside must not lift a guest's camera through the ceiling.
+    b.cmd("god; notarget; vr_flatplay_debug 1")
+    put_at(srv, b, eb, (480, -112, 24), 0)
+    b.cmd("vr_prone_toggle")
+    sync_wait(srv, 0.8)
+    put_at(srv, b, eb, (624, -112, 24), 0)
+    sync_wait(srv, 0.3)
+    mark = b.mark()
+    b.cmd("vr_prone_toggle")
+    b.wait(r"no room to get up: still lying", 6, mark, "the attempted rise blocked in the vent")
+    s.check("B waits to get up under the portal", True)
+    put_at(srv, b, eb, (760, -112, 24), 0)
+    b.wait(r"room to get up: get up", 6, mark, "the queued rise in the open")
+    s.check("B gets up on leaving the vent", True)
+
+    # Releasing crouch under a 40-unit ceiling leaves a 36-unit box
+    # over B's feet, so the flat camera must stay eight units below it.
+    b.cmd("+flatcrouch")
+    sync_wait(srv, 0.6)
+    put_at(srv, b, eb, (624, -320, 24), 0)
+    sync_wait(srv, 0.3)
+    b.cmd("-flatcrouch")
+    sync_wait(srv, 0.5)
+    mark = b.mark()
+    b.cmd("vr_flat_crouch_trace 4")
+    _, line = b.wait(r"flatcrouch: frame \d+ held 0 .* cap ", 6, mark, "the low-ceiling eye cap")
+    s.check("B's released crouch stays under the tunnel ceiling", "cap 28.0" in line, line)
+
 
 def version(s):
     """A client of another Quake VR network version (vr_net_test_version) is rejected with the reason, and a right one

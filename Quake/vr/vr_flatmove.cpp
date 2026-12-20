@@ -1,10 +1,10 @@
 // vr_flatmove.cpp -- flatscreen play's slide and lean (vr_flatmove.hpp; docs/vr-port/FLATPLAY.md, "Sliding" and "Leaning").
 
-#include "vr_body_queries.hpp"
+#include "vr_posture_queries.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_local_motion_client.hpp"
 #include "vr_seat_dispatch.hpp"
-#include "vr_slide_hosted.hpp"
+#include "vr_body_queries.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_flatmove_hosted.hpp"
 #include "vr_flatmove.hpp"
@@ -4259,7 +4259,7 @@ void flatmoveStatus_f()
                slideDrop());
     if (svstatus::local().active)
     {
-        const auto s = slide::hosted(viewSeat()).slide;
+        const auto s = hull::bodyQueries().slideSample(viewSeat()).slide;
         Con_Printf(", server: slides %d, last from %.0f u/s, its stamina %.1f in %d parts, %d refused tired",
                    s.starts,
                    s.startSpeed,
@@ -4374,7 +4374,7 @@ bool slidePose()
     if (flatplay::active() && svstatus::local().active)
     {
         bool on = false, air = false;
-        return slide::hostedFlags(viewSeat(), on, air) && on;
+        return hull::bodyQueries().slideFlags(viewSeat(), on, air) && on;
     }
     if (flatplay::active() && !cls.demoplayback) // (mpsync: a remote client's, as its server has it)
     {
@@ -4392,7 +4392,7 @@ bool sliding()
     if (svstatus::local().active)
     {
         bool on = false, air = false;
-        return slide::hostedFlags(viewSeat(), on, air) && on && !air;
+        return hull::bodyQueries().slideFlags(viewSeat(), on, air) && on && !air;
     }
     // mpsync (his item 9): a client of another server: the server's word (STAT_QVR_MOVESTATE), as the host's client
     // reads its own server above -- not a guess from his own input, which took a crouch-walk at speed for a slide.
