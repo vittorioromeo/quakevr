@@ -29,8 +29,18 @@ namespace qvr::d3dbridge
 [[nodiscard]] void* device();
 [[nodiscard]] void* queue();
 
+// What a command list does (its GPU time: GpuSpan, and Tracy's Direct3D 12 lanes)
+enum class Work
+{
+    Dlss,
+    FrameGen,
+    PresentGenerated, // a generated frame into the swapchain
+    PresentReal,
+    Count
+};
+
 // The main thread's command list, open (an ID3D12GraphicsCommandList*; nullptr: failed), and its submission.
-[[nodiscard]] void* commands();
+[[nodiscard]] void* commands(Work work = Work::Dlss);
 [[nodiscard]] bool  submit();
 
 // A texture both APIs use: the ID3D12Resource (ALLOW_SIMULTANEOUS_ACCESS: it is always in COMMON between command
@@ -53,18 +63,35 @@ void               freeShared(Shared& s);
 // submitted since the last one costs nothing.
 [[nodiscard]] bool lockForGL();
 void               unlockForD3D();
+// lockForGL for the images of a presentFrames job (waited for first): nothing to do when GL's last wait already covers
+// the job and everything submitted on the work queue (the rule: the job is two frames old).
+[[nodiscard]] bool lockForGLAfter(unsigned job);
 
 // The window's GL back buffer copied into the swapchain and presented, `interval` the vsync interval (0: none, tearing
 // allowed when the system has it). False when not running or it failed (the caller presents through GL instead).
 [[nodiscard]] bool present(int interval);
 
-// Frame generation's present (the present thread, started on the first call): `images` (window-sized RGBA8 shared
-// textures the right way up, ID3D12Resource*) presented in order, the first at once and each next `spacing` seconds
-// after the previous one. Returns the job's number; a texture of a job may be written again once jobDone(number).
-[[nodiscard]] unsigned presentFrames(void* const* images, int count, int interval, double spacing);
-[[nodiscard]] bool     jobDone(unsigned job);
-void                   waitJob(unsigned job);
-[[nodiscard]] bool     threadRunning();
+// An image to present, from window-sized shared textures (ID3D12Resource*). `upright`: `real` as it is, copied. Else
+// its rows are GL's (bottom first) and it is drawn the right way up, its colours times `gain` (dlss/qvr_present.hlsl);
+// with `generated` that frame, under the pixels where `real` differs from `hudless` (the real frame's HUD).
+struct Image
+{
+    void* real      = nullptr;
+    void* hudless   = nullptr;
+    void* generated = nullptr;
+    float gain      = 1.f;
+    bool  upright   = false;
+};
+
+// Frame generation's present (the present thread, started on the first call): `images` presented in order, the first at
+// once and each next `spacing` seconds after the previous one, all behind the work queue's submissions so far. Returns
+// the job's number; a texture of a job may be written again once jobDone(number) and lockForGLAfter(number).
+[[nodiscard]] unsigned presentFrames(const Image* images, int count, int interval, double spacing);
+// The same drawing into a shared texture of the swapchain's format (the tests' look at what is presented).
+[[nodiscard]] bool drawImage(Shared& target, const Image& image);
+[[nodiscard]] bool jobDone(unsigned job);
+void               waitJob(unsigned job);
+[[nodiscard]] bool threadRunning();
 // Every job presented and the GPU idle (before shared textures are freed).
 void idle();
 // splitfix: the bridge failed while its swapchain held the window (the device removed): the present thread ended and
@@ -99,6 +126,18 @@ struct PresentStats
 };
 [[nodiscard]] PresentStats presentStats();
 void                       resetPresentStats();
+
+// The command lists' times on the GPU, kept while keepGpuSpans is on (vr_dlssfg_bench): taken by the main thread,
+// oldest first of each queue. Nanoseconds on Direct3D's GPU clock; gpuClockOffset() is that clock less GL_TIMESTAMP's.
+struct GpuSpan
+{
+    Work      work  = Work::Dlss;
+    long long begin = 0;
+    long long end   = 0;
+};
+void                    keepGpuSpans(bool on);
+[[nodiscard]] int       takeGpuSpans(GpuSpan* out, int max);
+[[nodiscard]] long long gpuClockOffset();
 
 // The next present compares the D3D image it presents with GL's window back buffer (vr_d3dbridge_check, the tests):
 // checked() true once done, differing() the pixels that differ (0: the same image).

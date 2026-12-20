@@ -7,12 +7,14 @@
 #include "vr_dlss.hpp"
 #include "vr_dlssfg.hpp"
 #include "vr_flathdr.hpp"
+#include "vr_tracy.h"
 
 #if defined(_WIN32) && !defined(__ANDROID__)
     #include "q_windows.h"
     #include <d3d12.h>
     #include <dxgi1_5.h>
     #include "SDL_syswm.h"
+    #include "dlss/qvr_present_shaders.h"
     #define QVR_D3DBRIDGE 1
 #endif
 
@@ -73,6 +75,11 @@ constexpr int    kAllocators          = 3;
 constexpr int    kJobs                = 8;
 constexpr int    kTimes               = 512;
 constexpr int    kMaxImages           = 4;
+constexpr int    kViews               = 3;    // an image's textures: real, HUD-less, generated
+constexpr int    kSpans               = 32;   // a queue's timed command lists in flight
+constexpr int    kKeptSpans           = 4096; // keepGpuSpans: the newest kept
+constexpr const char* kWorkNames[] = {"D3D12: dlss", "D3D12: frame generation", "D3D12: present generated", "D3D12: present real"};
+static_assert(sizeof(kWorkNames) / sizeof(kWorkNames[0]) == static_cast<size_t>(Work::Count));
 
 struct Gl
 {
@@ -89,6 +96,22 @@ struct Gl
     GetUnsignedBytevFn           getUnsignedBytev        = nullptr;
 };
 
+// A recorder's timestamps: two a command list, read once its fence has passed (never waited for). Only while something
+// looks (timing()).
+struct Timers
+{
+    ID3D12QueryHeap* heap          = nullptr;
+    ID3D12Resource*  buf           = nullptr; // the readback buffer, mapped for good
+    const UINT64*    ticks         = nullptr;
+    UINT64           frequency     = 1;
+    UINT64           value[kSpans] = {}; // the fence value its list ends with
+    Work             work[kSpans]  = {};
+    unsigned         head          = 0; // recorded
+    unsigned         tail          = 0; // read
+    bool             open          = false;
+    bool             failed        = false;
+};
+
 // A command list with a ring of allocators, recycled behind a CPU fence (one per thread that records)
 struct Recorder
 {
@@ -101,14 +124,27 @@ struct Recorder
     UINT64                     value                   = 0;
     int                        cur                     = 0;
     bool                       open                    = false;
+    Timers                     timers;
+    ID3D12DescriptorHeap*      views   = nullptr; // drawInto's: three textures an allocator
+    ID3D12DescriptorHeap*      targets = nullptr; // ... and its render target
+};
+
+// drawInto's pipelines (dlss/qvr_present.hlsl), made by the main thread before the first job
+struct Painter
+{
+    ID3D12RootSignature* root       = nullptr;
+    ID3D12PipelineState* pipe[2][2] = {}; // [HDR output][a generated frame]
+    UINT                 viewStep   = 0;
+    UINT                 targetStep = 0;
+    bool                 failed     = false;
 };
 
 struct Job
 {
-    ID3D12Resource* images[kMaxImages] = {};
-    int             count              = 0;
-    int             interval           = 0;
-    double          spacing            = 0.0;
+    Image  images[kMaxImages] = {};
+    int    count              = 0;
+    int    interval           = 0;
+    double spacing            = 0.0;
     UINT64 ready = 0; // the work queue's `ready` value after which the images are written (the present queue waits on it)
     unsigned id = 0;
 };
@@ -149,6 +185,7 @@ struct Bridge
     ID3D12Fence*     shared           = nullptr; // GL's semaphore and the queue's fence: the hand-overs
     GLuint           semaphore        = 0;
     UINT64           sharedValue      = 0;
+    Painter          painter;
     Recorder         main;   // the work queue's (the main thread)
     Recorder         thread; // the present queue's (the present thread's; the main thread's before that thread starts)
     Shared           image;  // the window's image the main thread presents (GL's back buffer, the right way up)
@@ -166,11 +203,13 @@ struct Bridge
     // the present thread
     HANDLE             threadHandle = nullptr;
     HANDLE             beatTimer    = nullptr; // the present thread's high-resolution waitable timer (nullptr: Sleep's)
+    HANDLE             aheadEvent   = nullptr; // set as each job's images are made: one behind this beat is waiting
     CRITICAL_SECTION   lock{};
     CONDITION_VARIABLE changed{};
     Job                jobs[kJobs];
-    unsigned           submitted      = 0; // jobs handed over
-    unsigned           done           = 0; // jobs presented
+    LONG64             ended[kJobs]   = {}; // presentSubmitted at each job's end
+    unsigned           submitted      = 0;  // jobs handed over
+    unsigned           done           = 0;  // jobs presented
     bool               threadFailed   = false;
     bool               threadQuit     = false; // splitfix: the present thread asked to end (letGo)
     bool               letGone        = false; // splitfix: the swapchain released after a failure: GL presents again
@@ -179,6 +218,10 @@ struct Bridge
     bool               hdr            = false; // and it is (its buffers and the image R16G16B16A16_FLOAT)
     Times              times;
     double             qpcPeriod = 0.0;
+    volatile LONG      keepSpans = 0;       // keepGpuSpans
+    GpuSpan*           spans     = nullptr; // a ring of kKeptSpans (`lock`)
+    unsigned           spansIn   = 0;
+    unsigned           spansOut  = 0;
 };
 Bridge bridge; // seat-shared: the one window's D3D12 device and swapchain
 
@@ -306,14 +349,144 @@ template <typename F>
         return false;
     }
     r.list->Close();
+    D3D12_DESCRIPTOR_HEAP_DESC hd = {};
+    hd.Type                       = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
+    hd.NumDescriptors             = kAllocators * kViews;
+    hd.Flags                      = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
+    if (FAILED(bridge.dev->CreateDescriptorHeap(&hd, __uuidof(ID3D12DescriptorHeap), reinterpret_cast<void**>(&r.views))))
+    {
+        return false;
+    }
+    hd.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
+    hd.NumDescriptors = kAllocators;
+    hd.Flags          = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
+    if (FAILED(bridge.dev->CreateDescriptorHeap(&hd, __uuidof(ID3D12DescriptorHeap), reinterpret_cast<void**>(&r.targets))))
+    {
+        return false;
+    }
     r.event = CreateEventW(nullptr, FALSE, FALSE, nullptr);
     return r.event &&
            SUCCEEDED(
                bridge.dev->CreateFence(0, D3D12_FENCE_FLAG_NONE, __uuidof(ID3D12Fence), reinterpret_cast<void**>(&r.fence)));
 }
 
+[[nodiscard]] bool timing()
+{
+    return bridge.keepSpans != 0 || VR_TracyConnected() != 0;
+}
+
+[[nodiscard]] long long ticksToNs(UINT64 ticks, UINT64 frequency)
+{
+    constexpr UINT64 second = 1000000000;
+    return static_cast<long long>(ticks / frequency * second + ticks % frequency * second / frequency);
+}
+
+// The work queue's GPU clock and the CPU's at the same moment
+[[nodiscard]] bool clocks(long long& gpuNs, long long& cpuTicks)
+{
+    UINT64 gpu = 0;
+    UINT64 cpu = 0;
+    UINT64 f   = 0;
+    if (FAILED(bridge.queue->GetTimestampFrequency(&f)) || !f || FAILED(bridge.queue->GetClockCalibration(&gpu, &cpu)))
+    {
+        return false;
+    }
+    gpuNs    = ticksToNs(gpu, f);
+    cpuTicks = static_cast<long long>(cpu);
+    return true;
+}
+
+[[nodiscard]] bool makeTimers(Recorder& r)
+{
+    Timers& t = r.timers;
+    if (t.heap || t.failed)
+    {
+        return !t.failed;
+    }
+    D3D12_QUERY_HEAP_DESC qd = {};
+    qd.Type                  = D3D12_QUERY_HEAP_TYPE_TIMESTAMP;
+    qd.Count                 = kSpans * 2;
+    D3D12_HEAP_PROPERTIES hp = {};
+    hp.Type                  = D3D12_HEAP_TYPE_READBACK;
+    D3D12_RESOURCE_DESC bd   = {};
+    bd.Dimension             = D3D12_RESOURCE_DIMENSION_BUFFER;
+    bd.Width                 = sizeof(UINT64) * kSpans * 2;
+    bd.Height                = 1;
+    bd.DepthOrArraySize      = 1;
+    bd.MipLevels             = 1;
+    bd.SampleDesc.Count      = 1;
+    bd.Layout                = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+    void* mapped             = nullptr;
+    t.failed = FAILED(r.queue->GetTimestampFrequency(&t.frequency)) || !t.frequency ||
+               FAILED(bridge.dev->CreateQueryHeap(&qd, __uuidof(ID3D12QueryHeap), reinterpret_cast<void**>(&t.heap))) ||
+               FAILED(bridge.dev->CreateCommittedResource(&hp,
+                                                          D3D12_HEAP_FLAG_NONE,
+                                                          &bd,
+                                                          D3D12_RESOURCE_STATE_COPY_DEST,
+                                                          nullptr,
+                                                          __uuidof(ID3D12Resource),
+                                                          reinterpret_cast<void**>(&t.buf))) ||
+               FAILED(t.buf->Map(0, nullptr, &mapped));
+    t.ticks  = static_cast<const UINT64*>(mapped);
+    return !t.failed;
+}
+
+// The finished command lists' times: to Tracy's lane of the queue, and kept for keepGpuSpans
+void collectSpans(Recorder& r)
+{
+    Timers& t = r.timers;
+    while (t.tail != t.head && r.fence->GetCompletedValue() >= t.value[t.tail % kSpans])
+    {
+        const unsigned slot = t.tail++ % kSpans;
+        const GpuSpan  span = {t.work[slot],
+                               ticksToNs(t.ticks[slot * 2], t.frequency),
+                               ticksToNs(t.ticks[slot * 2 + 1], t.frequency)};
+        VR_TracyGpuZone(&r == &bridge.main ? 0 : 1, kWorkNames[static_cast<int>(span.work)], span.begin, span.end);
+        if (bridge.keepSpans)
+        {
+            EnterCriticalSection(&bridge.lock);
+            if (bridge.spans)
+            {
+                bridge.spans[bridge.spansIn++ % kKeptSpans] = span;
+            }
+            LeaveCriticalSection(&bridge.lock);
+        }
+    }
+}
+
+void beginSpan(Recorder& r, Work work)
+{
+    Timers& t = r.timers;
+    collectSpans(r);
+    if (t.open || !timing() || t.head - t.tail >= kSpans || !makeTimers(r))
+    {
+        return;
+    }
+    t.open                  = true;
+    t.work[t.head % kSpans] = work;
+    r.list->EndQuery(t.heap, D3D12_QUERY_TYPE_TIMESTAMP, (t.head % kSpans) * 2);
+}
+
+void endSpan(Recorder& r)
+{
+    Timers& t = r.timers;
+    if (!t.open)
+    {
+        return;
+    }
+    const UINT slot = t.head++ % kSpans;
+    t.open          = false;
+    t.value[slot]   = r.value + 1; // (execute's signal)
+    r.list->EndQuery(t.heap, D3D12_QUERY_TYPE_TIMESTAMP, slot * 2 + 1);
+    r.list->ResolveQueryData(t.heap, D3D12_QUERY_TYPE_TIMESTAMP, slot * 2, 2, t.buf, sizeof(UINT64) * slot * 2);
+}
+
 void freeRecorder(Recorder& r)
 {
+    release(r.views);
+    release(r.targets);
+    release(r.timers.heap);
+    release(r.timers.buf);
     for (ID3D12CommandAllocator*& a : r.alloc)
     {
         release(a);
@@ -359,6 +532,7 @@ void waitValue(Recorder& r, UINT64 v)
         return true;
     }
     r.open = false;
+    endSpan(r);
     if (FAILED(r.list->Close()))
     {
         return false;
@@ -403,27 +577,140 @@ void flushQueue(ID3D12CommandQueue* q)
     return bridge.readyValue;
 }
 
-void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resource* src)
+[[nodiscard]] DXGI_FORMAT presentFormat(bool hdr)
+{
+    return hdr ? DXGI_FORMAT_R16G16B16A16_FLOAT : DXGI_FORMAT_R8G8B8A8_UNORM;
+}
+
+void change(ID3D12GraphicsCommandList* list, ID3D12Resource* back, D3D12_RESOURCE_STATES from, D3D12_RESOURCE_STATES to)
 {
     D3D12_RESOURCE_BARRIER b = {};
     b.Type                   = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
     b.Transition.pResource   = back;
     b.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
-    b.Transition.StateBefore = D3D12_RESOURCE_STATE_PRESENT;
-    b.Transition.StateAfter  = D3D12_RESOURCE_STATE_COPY_DEST;
-    list->ResourceBarrier(1, &b);
-    list->CopyResource(back, src);
-    b.Transition.StateBefore = D3D12_RESOURCE_STATE_COPY_DEST;
-    b.Transition.StateAfter  = D3D12_RESOURCE_STATE_PRESENT;
+    b.Transition.StateBefore = from;
+    b.Transition.StateAfter  = to;
     list->ResourceBarrier(1, &b);
 }
 
+[[nodiscard]] bool makePainter()
+{
+    Painter& p = bridge.painter;
+    if (p.root || p.failed)
+    {
+        return !p.failed;
+    }
+    p.failed = true; // (until it's all made)
+
+    D3D12_DESCRIPTOR_RANGE range                  = {};
+    range.RangeType                               = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
+    range.NumDescriptors                          = kViews;
+    D3D12_ROOT_PARAMETER params[2]                = {};
+    params[0].ParameterType                       = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
+    params[0].DescriptorTable.NumDescriptorRanges = 1;
+    params[0].DescriptorTable.pDescriptorRanges   = &range;
+    params[0].ShaderVisibility                    = D3D12_SHADER_VISIBILITY_PIXEL;
+    params[1].ParameterType                       = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
+    params[1].Constants.Num32BitValues            = 2; // (Height, Gain)
+    params[1].ShaderVisibility                    = D3D12_SHADER_VISIBILITY_PIXEL;
+    D3D12_ROOT_SIGNATURE_DESC rd                  = {};
+    rd.NumParameters                              = 2;
+    rd.pParameters                                = params;
+    const HMODULE d3d12                           = GetModuleHandleA("d3d12.dll");
+    const auto    serialize                       = d3d12 ? reinterpret_cast<PFN_D3D12_SERIALIZE_ROOT_SIGNATURE>(
+                                                                GetProcAddress(d3d12, "D3D12SerializeRootSignature"))
+                                                          : nullptr;
+    ID3DBlob*     blob                            = nullptr;
+    if (!serialize || FAILED(serialize(&rd, D3D_ROOT_SIGNATURE_VERSION_1, &blob, nullptr)))
+    {
+        return false;
+    }
+    const HRESULT hr = bridge.dev->CreateRootSignature(0,
+                                                       blob->GetBufferPointer(),
+                                                       blob->GetBufferSize(),
+                                                       __uuidof(ID3D12RootSignature),
+                                                       reinterpret_cast<void**>(&p.root));
+    release(blob);
+    if (FAILED(hr))
+    {
+        return false;
+    }
+    for (int i = 0; i < 4; i++)
+    {
+        const bool                         generated = (i & 1) != 0;
+        D3D12_GRAPHICS_PIPELINE_STATE_DESC d         = {};
+        d.pRootSignature                             = p.root;
+        d.VS                                         = {kPresentVS, sizeof(kPresentVS)};
+        d.PS = generated ? D3D12_SHADER_BYTECODE{kPresentGeneratedPS, sizeof(kPresentGeneratedPS)}
+                         : D3D12_SHADER_BYTECODE{kPresentRealPS, sizeof(kPresentRealPS)};
+        d.BlendState.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
+        d.SampleMask                                       = 0xFFFFFFFFu;
+        d.RasterizerState.FillMode                         = D3D12_FILL_MODE_SOLID;
+        d.RasterizerState.CullMode                         = D3D12_CULL_MODE_NONE;
+        d.PrimitiveTopologyType                            = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+        d.NumRenderTargets                                 = 1;
+        d.RTVFormats[0]                                    = presentFormat(i >= 2);
+        d.SampleDesc.Count                                 = 1;
+        if (FAILED(bridge.dev->CreateGraphicsPipelineState(&d,
+                                                           __uuidof(ID3D12PipelineState),
+                                                           reinterpret_cast<void**>(&p.pipe[i / 2][i & 1]))))
+        {
+            return false;
+        }
+    }
+    p.viewStep   = bridge.dev->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+    p.targetStep = bridge.dev->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
+    p.failed     = false;
+    return true;
+}
+
+// An image drawn over the whole target (in the RENDER_TARGET state), as Image says (r's list open, once a list)
+void drawInto(Recorder& r, ID3D12Resource* target, const Image& image)
+{
+    const Painter&            p    = bridge.painter;
+    const D3D12_RESOURCE_DESC desc = target->GetDesc();
+    const bool                made = image.generated != nullptr;
+    void* const from[] = {image.real, made ? image.hudless : image.real, made ? image.generated : image.real};
+    static_assert(sizeof(from) / sizeof(from[0]) == kViews);
+    const UINT                  first = static_cast<UINT>(r.cur * kViews) * p.viewStep;
+    D3D12_CPU_DESCRIPTOR_HANDLE view  = r.views->GetCPUDescriptorHandleForHeapStart();
+    view.ptr += first;
+    for (void* texture : from)
+    {
+        bridge.dev->CreateShaderResourceView(static_cast<ID3D12Resource*>(texture), nullptr, view);
+        view.ptr += p.viewStep;
+    }
+    D3D12_CPU_DESCRIPTOR_HANDLE rtv = r.targets->GetCPUDescriptorHandleForHeapStart();
+    rtv.ptr += static_cast<UINT>(r.cur) * p.targetStep;
+    bridge.dev->CreateRenderTargetView(target, nullptr, rtv);
+    D3D12_GPU_DESCRIPTOR_HANDLE table = r.views->GetGPUDescriptorHandleForHeapStart();
+    table.ptr += first;
+
+    struct
+    {
+        UINT  height;
+        float gain;
+    } const constants = {desc.Height, image.gain};
+    const D3D12_VIEWPORT viewport = {0.f, 0.f, static_cast<float>(desc.Width), static_cast<float>(desc.Height), 0.f, 1.f};
+    const D3D12_RECT scissor = {0, 0, static_cast<LONG>(desc.Width), static_cast<LONG>(desc.Height)};
+    r.list->SetDescriptorHeaps(1, &r.views);
+    r.list->SetGraphicsRootSignature(p.root);
+    r.list->SetGraphicsRootDescriptorTable(0, table);
+    r.list->SetGraphicsRoot32BitConstants(1, 2, &constants, 0);
+    r.list->SetPipelineState(p.pipe[desc.Format == presentFormat(true) ? 1 : 0][made ? 1 : 0]);
+    r.list->RSSetViewports(1, &viewport);
+    r.list->RSSetScissorRects(1, &scissor);
+    r.list->OMSetRenderTargets(1, &rtv, FALSE, nullptr);
+    r.list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    r.list->DrawInstanced(3, 1, 0, 0);
+}
+
 // One image into the swapchain's current back buffer and presented (`r` the calling thread's recorder)
-[[nodiscard]] HRESULT presentImage(Recorder& r, ID3D12Resource* src, int interval, UINT64 ready)
+[[nodiscard]] HRESULT presentImage(Recorder& r, const Image& image, int interval, UINT64 ready, Work work)
 {
     if (ready)
     {
-        r.queue->Wait(bridge.ready, ready); // (GL's hand-over of the image, on the work queue)
+        r.queue->Wait(bridge.ready, ready); // (the image written, on the work queue)
     }
     ID3D12Resource* back = nullptr;
     HRESULT         hr   = bridge.swap->GetBuffer(bridge.swap->GetCurrentBackBufferIndex(),
@@ -439,7 +726,18 @@ void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resourc
         release(back);
         return E_FAIL;
     }
-    copyTo(list, back, src);
+    beginSpan(r, work);
+    const D3D12_RESOURCE_STATES state = image.upright ? D3D12_RESOURCE_STATE_COPY_DEST : D3D12_RESOURCE_STATE_RENDER_TARGET;
+    change(list, back, D3D12_RESOURCE_STATE_PRESENT, state);
+    if (image.upright)
+    {
+        list->CopyResource(back, static_cast<ID3D12Resource*>(image.real));
+    }
+    else
+    {
+        drawInto(r, back, image);
+    }
+    change(list, back, state, D3D12_RESOURCE_STATE_PRESENT);
     release(back);
     if (!execute(r))
     {
@@ -455,11 +753,6 @@ void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resourc
 }
 
 // The window's image texture at w x h and the blit's framebuffer
-[[nodiscard]] DXGI_FORMAT presentFormat(bool hdr)
-{
-    return hdr ? DXGI_FORMAT_R16G16B16A16_FLOAT : DXGI_FORMAT_R8G8B8A8_UNORM;
-}
-
 // The swapchain's colour space for its format (flathdr): scRGB's linear Rec.709, else sRGB's.
 void applyColorSpace()
 {
@@ -704,6 +997,13 @@ void teardown()
     bridge.glWaited = false; // (the next device's first lockForGL waits)
     freeRecorder(bridge.main);
     freeRecorder(bridge.thread);
+    for (auto& pipes : bridge.painter.pipe)
+    {
+        release(pipes[0]);
+        release(pipes[1]);
+    }
+    release(bridge.painter.root);
+    bridge.painter = Painter{};
     release(bridge.ready);
     release(bridge.idleFence);
     if (bridge.idleEvent)
@@ -845,16 +1145,29 @@ void compareImages()
     Con_Printf("d3dbridge_check: %dx%d, %d pixels differ\n", w, h, differ);
 }
 
+// The images of the job after `job` are made already
+[[nodiscard]] bool nextMade(unsigned job)
+{
+    EnterCriticalSection(&bridge.lock);
+    const bool made = bridge.submitted != job && bridge.ready->GetCompletedValue() >= bridge.jobs[(job + 1) % kJobs].ready;
+    LeaveCriticalSection(&bridge.lock);
+    return made;
+}
+
 // The present thread: each job's images presented in order, evenly spaced. Its waits on its own high-resolution
 // waitable timer, to 0.3 ms before the time, then a spin: Sleep wakes on the system timer's ticks, 15.6 ms apart while
 // Windows 11 ignores the process's 1 ms timer resolution (its window covered or hidden; vr_sleep.cpp), longer than
 // the beat (fgperf).
-void waitUntil(double t)
+// The beat's wait, in `job`. Cut short once the GPU has made the next job's images: the beat is then longer than the
+// frames are, and the main thread would wait on it for its image sets (after a slow stretch it did for about 25 frames,
+// each as long as the beat the last ones had set). With the GPU the limit the next images come a whole frame after
+// these, the beat's waits are over by then.
+void waitUntil(double t, unsigned job)
 {
     for (;;)
     {
         const double left = t - now();
-        if (left <= 0.0)
+        if (left <= 0.0 || nextMade(job))
         {
             return;
         }
@@ -864,7 +1177,8 @@ void waitUntil(double t)
             due.QuadPart = -static_cast<LONGLONG>((left - 0.0003) * 1e7); // (relative, 100 ns units)
             if (SetWaitableTimer(bridge.beatTimer, &due, 0, nullptr, nullptr, FALSE))
             {
-                WaitForSingleObject(bridge.beatTimer, 100);
+                const HANDLE either[2] = {bridge.beatTimer, bridge.aheadEvent};
+                WaitForMultipleObjects(bridge.aheadEvent ? 2 : 1, either, FALSE, 100);
                 continue;
             }
         }
@@ -909,9 +1223,13 @@ DWORD WINAPI presentThread(void*)
         for (int i = 0; i < job.count; i++)
         {
             const double target = last + (i == 0 ? 0.5 : 1.0) * job.spacing;
-            waitUntil(target);
-            last                 = q_max(now(), target);
-            const HRESULT hr     = presentImage(bridge.thread, job.images[i], job.interval, job.ready);
+            waitUntil(target, job.id);
+            last                 = now(); // (not `target`: a wait cut short ends before it)
+            const HRESULT hr     = presentImage(bridge.thread,
+                                                job.images[i],
+                                                job.interval,
+                                                job.ready,
+                                                i < job.count - 1 ? Work::PresentGenerated : Work::PresentReal);
             const double  called = now() - last;
             EnterCriticalSection(&bridge.lock);
             bridge.times.callSeconds += called;
@@ -926,7 +1244,8 @@ DWORD WINAPI presentThread(void*)
             LeaveCriticalSection(&bridge.lock);
         }
         EnterCriticalSection(&bridge.lock);
-        bridge.done = job.id;
+        bridge.ended[job.id % kJobs] = InterlockedCompareExchange64(&bridge.presentSubmitted, 0, 0);
+        bridge.done                  = job.id;
         WakeAllConditionVariable(&bridge.changed);
         LeaveCriticalSection(&bridge.lock);
     }
@@ -1068,9 +1387,22 @@ void* queue()
     return device() ? bridge.queue : nullptr;
 }
 
-void* commands()
+void* commands(Work work)
 {
-    return device() ? record(bridge.main) : nullptr;
+    ID3D12GraphicsCommandList* const list = device() ? record(bridge.main) : nullptr;
+    if (list)
+    {
+        constexpr auto now = []() -> long long
+        {
+            long long gpu = 0;
+            long long cpu = 0;
+            return clocks(gpu, cpu) ? gpu : 0;
+        };
+        VR_TracyGpuLane(0, "Quake VR Direct3D 12 work", now);
+        VR_TracyGpuLane(1, "Quake VR Direct3D 12 present", now);
+        beginSpan(bridge.main, work);
+    }
+    return list;
 }
 
 bool submit()
@@ -1211,6 +1543,28 @@ bool lockForGL()
     return true;
 }
 
+bool lockForGLAfter(unsigned job)
+{
+    waitJob(job);
+    if (!device())
+    {
+        return false;
+    }
+    LONG64 end = 0;
+    if (job && bridge.threadHandle)
+    {
+        EnterCriticalSection(&bridge.lock);
+        end = bridge.submitted - job < kJobs ? bridge.ended[job % kJobs]
+                                             : InterlockedCompareExchange64(&bridge.presentSubmitted, 0, 0);
+        LeaveCriticalSection(&bridge.lock);
+    }
+    if (bridge.glWaited && bridge.glWaitedMain == bridge.main.value && bridge.glWaitedPresent >= end)
+    {
+        return true;
+    }
+    return lockForGL();
+}
+
 void unlockForD3D()
 {
     if (!device())
@@ -1262,14 +1616,16 @@ bool present(int interval)
         bridge.checked = true;
     }
 
+    Image window;
+    window.real    = bridge.image.d3d;
+    window.upright = true;
     if (bridge.threadHandle)
     {
-        void* images[] = {bridge.image.d3d};
-        (void)presentFrames(images, 1, interval, 0.0);
+        (void)presentFrames(&window, 1, interval, 0.0);
         return !bridge.failed;
     }
     // (the present recorder: the present thread's once it starts, the main thread's until then)
-    const HRESULT hr = presentImage(bridge.thread, static_cast<ID3D12Resource*>(bridge.image.d3d), interval, markReady());
+    const HRESULT hr = presentImage(bridge.thread, window, interval, markReady(), Work::PresentReal);
     if (FAILED(hr))
     {
         fail("Present", hr);
@@ -1278,19 +1634,23 @@ bool present(int interval)
     return true;
 }
 
-unsigned presentFrames(void* const* images, int count, int interval, double spacing)
+unsigned presentFrames(const Image* images, int count, int interval, double spacing)
 {
-    if (!running() || count <= 0)
+    if (!running() || count <= 0 || (!images[0].upright && !makePainter()))
     {
         return 0;
     }
     if (!bridge.threadHandle)
     {
         // (the main thread's presents were on the same present recorder and queue: the thread's follow in order)
-        bridge.beatTimer    = CreateWaitableTimerExW(nullptr,
-                                                     nullptr,
-                                                     0x00000002 /* CREATE_WAITABLE_TIMER_HIGH_RESOLUTION */,
-                                                     TIMER_ALL_ACCESS);
+        bridge.beatTimer = CreateWaitableTimerExW(nullptr,
+                                                  nullptr,
+                                                  0x00000002 /* CREATE_WAITABLE_TIMER_HIGH_RESOLUTION */,
+                                                  TIMER_ALL_ACCESS);
+        if (!bridge.aheadEvent)
+        {
+            bridge.aheadEvent = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+        }
         bridge.threadHandle = CreateThread(nullptr, 0, presentThread, nullptr, 0, nullptr);
         if (!bridge.threadHandle)
         {
@@ -1309,12 +1669,16 @@ unsigned presentFrames(void* const* images, int count, int interval, double spac
     job.count = q_min(count, kMaxImages);
     for (int i = 0; i < job.count; i++)
     {
-        job.images[i] = static_cast<ID3D12Resource*>(images[i]);
+        job.images[i] = images[i];
     }
     job.interval = interval;
     job.spacing  = spacing;
     job.ready    = markReady(); // (the caller handed the images over: unlockForD3D)
-    job.id       = ++bridge.submitted;
+    if (bridge.aheadEvent)
+    {
+        bridge.ready->SetEventOnCompletion(job.ready, bridge.aheadEvent);
+    }
+    job.id = ++bridge.submitted;
     WakeAllConditionVariable(&bridge.changed);
     const bool threadFailed = bridge.threadFailed;
     LeaveCriticalSection(&bridge.lock);
@@ -1323,6 +1687,20 @@ unsigned presentFrames(void* const* images, int count, int interval, double spac
         fail("Present (the present thread)", 0);
     }
     return job.id;
+}
+
+bool drawImage(Shared& target, const Image& image)
+{
+    ID3D12GraphicsCommandList* const list = makePainter() ? record(bridge.main) : nullptr;
+    if (!list || !target.d3d)
+    {
+        return false;
+    }
+    auto* const texture = static_cast<ID3D12Resource*>(target.d3d);
+    change(list, texture, D3D12_RESOURCE_STATE_COMMON, D3D12_RESOURCE_STATE_RENDER_TARGET);
+    drawInto(bridge.main, texture, image);
+    change(list, texture, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_COMMON);
+    return execute(bridge.main);
 }
 
 bool jobDone(unsigned job)
@@ -1523,6 +1901,67 @@ void resetPresentStats()
     LeaveCriticalSection(&bridge.lock);
 }
 
+void keepGpuSpans(bool on)
+{
+    if (!device())
+    {
+        return;
+    }
+    EnterCriticalSection(&bridge.lock);
+    if (on && !bridge.spans)
+    {
+        bridge.spans = new GpuSpan[kKeptSpans]; // (kept for the session: a bench asked for it)
+    }
+    bridge.spansIn = bridge.spansOut = 0;
+    LeaveCriticalSection(&bridge.lock);
+    InterlockedExchange(&bridge.keepSpans, on ? 1 : 0);
+}
+
+int takeGpuSpans(GpuSpan* out, int max)
+{
+    if (!bridge.spans)
+    {
+        return 0;
+    }
+    EnterCriticalSection(&bridge.lock);
+    if (bridge.spansIn - bridge.spansOut > kKeptSpans)
+    {
+        bridge.spansOut = bridge.spansIn - kKeptSpans;
+    }
+    int n = 0;
+    while (n < max && bridge.spansOut != bridge.spansIn)
+    {
+        out[n++] = bridge.spans[bridge.spansOut++ % kKeptSpans];
+    }
+    LeaveCriticalSection(&bridge.lock);
+    return n;
+}
+
+long long gpuClockOffset()
+{
+    long long gpu = 0;
+    long long cpu = 0;
+    if (!device() || !clocks(gpu, cpu))
+    {
+        return 0;
+    }
+    // (both clocks against the CPU's counter: GL's read between two of its reads)
+    LARGE_INTEGER a;
+    LARGE_INTEGER b;
+    GLint64       gl                                = 0;
+    void(APIENTRY * getInteger64)(GLenum, GLint64*) = nullptr;
+    if (!getGl(getInteger64, "glGetInteger64v"))
+    {
+        return 0;
+    }
+    glFinish();
+    QueryPerformanceCounter(&a);
+    getInteger64(GL_TIMESTAMP, &gl);
+    QueryPerformanceCounter(&b);
+    const double middle = 0.5 * static_cast<double>((a.QuadPart - cpu) + (b.QuadPart - cpu));
+    return gpu + static_cast<long long>(middle * bridge.qpcPeriod * 1e9) - static_cast<long long>(gl);
+}
+
 void requestCheck()
 {
     bridge.checkWanted = true;
@@ -1563,7 +2002,7 @@ void* queue()
 {
     return nullptr;
 }
-void* commands()
+void* commands(Work)
 {
     return nullptr;
 }
@@ -1586,6 +2025,10 @@ bool lockForGL()
 void unlockForD3D()
 {
 }
+bool lockForGLAfter(unsigned)
+{
+    return false;
+}
 bool running()
 {
     return false;
@@ -1602,9 +2045,13 @@ bool present(int)
 {
     return false;
 }
-unsigned presentFrames(void* const*, int, int, double)
+unsigned presentFrames(const Image*, int, int, double)
 {
     return 0;
+}
+bool drawImage(Shared&, const Image&)
+{
+    return false;
 }
 bool jobDone(unsigned)
 {
@@ -1656,6 +2103,17 @@ PresentStats presentStats()
 }
 void resetPresentStats()
 {
+}
+void keepGpuSpans(bool)
+{
+}
+int takeGpuSpans(GpuSpan*, int)
+{
+    return 0;
+}
+long long gpuClockOffset()
+{
+    return 0;
 }
 void requestCheck()
 {

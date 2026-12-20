@@ -1061,6 +1061,38 @@ D3D12 would let GL go on during NGX), exclusive fullscreen (independent flip, pr
 tearing), vsync on (2x then halves the drawn frames at the refresh, as NVIDIA's own).
 Test: `dlssfg_test.sh` case 4 now checks presented >= 1.8 x real and real >= 80% of the cap (118 / 236 at 120).
 
+### 9b.6 Timers, one hand-over fewer, and a beat that lets go (2026-12-20, perf3)
+
+What 9b.4 says about GL's part after NGX (the upright compute pass, the real frame's upright copy) no longer holds.
+
+- **Timers**: every Direct3D 12 command list is timed on the GPU (`d3dbridge::Work`, two timestamps a list, only while a
+  bench or Tracy looks). `vr_dlssfg_bench` ends with `dlssfg_gpu:` lines: GL's copies and the lists on one clock, as ms
+  from the moment GL had drawn the frame, and the gaps between the images reaching the swapchain. In a Tracy build each
+  queue is a lane of its own ("Quake VR Direct3D 12 work" and "present") beside OpenGL's.
+- **What they showed** (3440x1440 DLAA, RTX 4090): the full-window passes are cheap (0.02 to 0.05 ms each). Frame
+  generation itself and the GL <-> D3D hand-overs round it are the cost.
+- **The images are drawn into the swapchain by Direct3D** (`dlss/qvr_present.hlsl`, `drawInto`): the right way up, the
+  real frame's HUD over the generated one, HDR output's scale undone. GL makes one copy of the finished frame, signals,
+  and the main thread goes on with the next frame. (On the GPU the two don't overlap: a GL pass that NGX's list lands in
+  stands still for all of it. A pass of 0.05 ms took 3.3 ms in a Tracy capture.) A frame has two hand-overs fewer (GL's wait after NGX and its signal),
+  and present()'s first wait is skipped when GL's wait before DLSS's inputs already covers the set (`lockForGLAfter`).
+  The shaders are committed compiled (`dlss/qvr_present_shaders.h`): after a change to the .hlsl run
+  `Misc/quakevr/make_present_shaders.py` (the Windows SDK's fxc).
+- **What it gains**: alone on the machine, 3 runs each, medians: vrstart at 3440x1440 DLAA 2x 170.5 real fps before, 175.1 with the images drawn by Direct3D
+  (+2.7%); e1m1 at its 180 (360 presented) with both.
+- **Not solved**: with the GPU the limit, a frame or more behind the main thread, both images of a frame are still waiting
+  for it at their turns and reach the swapchain 0.02 to 0.04 ms apart: the generated one is covered at once. Starting the
+  beat when the GPU has made the frame spaces them evenly but cost 6% of the real frames (164.1): branch agent/pacing.
+- **The beat doesn't hold the game back after a slow stretch.** Its interval was a running mean (a fifth of each new
+  frame). After a stretch of 25 ms frames a job still lasted most of that, the main thread waited on it for its image
+  sets, and the mean learnt from the frames it had held: in the author's traces of 2026-12-20 each such stretch was
+  followed by about 25 frames sliding from 15 ms to 7, the wait in "swap". The interval is now the median of the last
+  five, and a beat's wait ends as soon as the GPU has made the next frame's images (`nextMade`). `dlssfg_test.sh` case 9
+  (`vr_dlssfg_bench <frames> <slow ms>`: 40 slow frames before the ones timed): 5.3 ms a frame against 9.3 with the
+  released beat, 5.5 usual (e1m1, alone on the machine).
+- **Tests**: `vr_dlssfg_test` compares every presented pixel with the window's image and
+  NGX's (HDR output too, in floats).
+
 ## 9c. DLSS 5 (3D-Guided Neural Rendering) in flat-screen play: which route (2026-12-01, research only)
 
 His words (2026-12-01): "I have used many third-party DLSS5 injectors like Reshade, Optiscaler, ShortFuse, Streamline,
