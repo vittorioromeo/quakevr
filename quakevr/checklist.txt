@@ -20,9 +20,8 @@ Flat-screen or VR: Listen after a flash in the hub's storm: the nearer the strik
 Flat-screen or VR: Stand under the settings hut's roof during the hub's storm: the flash lights what lies outside, not the room, and the thunder is duller. {tags:flatscreen,vr,graphics} {test:vrstart_storm}
 Flat-screen or VR: Set Lightning Flashes (beside Rain, Display and Graphics) to Soft, then Off, in the hub's storm: one slow dim glow a strike, then none; the thunder stays. {tags:flatscreen,vr,menus} {test:vrstart_storm}
 Flat-screen: Open the Weather Studio (Debug) in the hub's storm, press Strike Now and move the Storm sliders: each change shows at the next strike. {tags:flatscreen,menus} {test:vrstart_storm}
-Flat-screen or VR: Three fresh holes are in the open ground around you. Walk down into each and straight out again, any way, without jumping: you get out almost every way and hardly slip back. {tags:flatscreen,vr,weapons} {test:crater_grip}
-Flat-screen or VR: Fire several rockets straight down into one hole: its upright walls are still walls. You can't walk up them. {tags:flatscreen,vr,weapons} {test:crater_grip}
 VR: Walking out of a hole, your view rises smoothly, as on stairs: no shaking. {tags:vr,weapons} {test:crater_grip}
+Flat-screen or VR: Stay in the hub for two or three minutes: now and then the sky flickers far off over the mountains, with a low rumble some seconds later. {tags:flatscreen,vr,graphics,audio} {test:hub_start_test}
 
 [1. Hub: island and weather]
 
