@@ -273,7 +273,7 @@ Quake/vr/vr_box3d_api.cpp|serverWorldReset mem::Reset ServerWorld World registra
 Quake/vr/vr_brush_upload.cpp|layServerStop mem::Reset ServerWorld World registration for brush light layouts calls dropLayoutsReset.
 Quake/vr/vr_brush_upload.cpp|layClientStop mem::Reset ClientWorld World registration for brush light layouts calls dropLayoutsReset.
 Quake/vr/vr_brushes.cpp|serverWorldReset mem::Reset ServerWorld State registration for brushes calls reset.
-Quake/vr/vr_brushes.cpp|clientStateReset mem::Reset ClientWorld State registration for brushes replica calls resetReplica.
+Quake/vr/vr_brush_runtime.cpp|clientStateReset mem::Reset ClientWorld State registration for brushes replica calls resetReplica.
 Quake/vr/vr_brushlight.cpp|serverWorldStop mem::Reset ServerWorld World registration for brush light bake calls syncReset.
 Quake/vr/vr_brushlight.cpp|clientStateStop mem::Reset ClientWorld World registration for brush light bake calls syncReset.
 Quake/vr/vr_bttrails.cpp|bttrailsClientStateReset mem::Reset ClientWorld State registration for bttrails calls clear.
@@ -616,7 +616,8 @@ Quake/vr/vr_ragdoll.cpp|draw Cache Draw data describes ragdolls in the current s
 Quake/vr/vr_load_geometry.cpp|magazineAssets AssetCache Seated magazine bounds and model lookups expire on model, map or game change.
 Quake/vr/vr_geomod_index.cpp|carveIndex Cache Carve readers share box bounds and promoted indices. The simulation joins both worker jobs before clearing them.
 Quake/vr/vr_brush_query.cpp|liveBrushes Cache The server or replica owns the committed brushes. The writer detaches models and joins readers before clearing the map.
-Quake/vr/vr_brushes.cpp|uploads LocalSink Synchronous notifications to the local renderer for edits, slot writes and lighting fences.
+Quake/vr/vr_brush_runtime.cpp|registry Cache Slot occupancy, edit staging and entity lookup for the one runtime map, cleared with the host or replica world.
+Quake/vr/vr_brush_runtime.cpp|uploads LocalSink Synchronous notifications to the local renderer for edits, slot writes and lighting fences.
 Quake/vr/vr_brush_upload.cpp|layJob Cache The brush layout job owns copied faces until the renderer joins it before a map reset.
 Quake/vr/vr_brush_upload.cpp|lighting Cache Lighting changes and fading brushes belong to the drawn map and clear with the registry.
 Quake/vr/vr_geomod_test.cpp|observations TestFixture Interactive carving tests bind the view once before command registration. No scene pointers are cached.

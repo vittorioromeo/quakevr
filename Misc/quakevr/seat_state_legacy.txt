@@ -1441,7 +1441,6 @@ Quake/vr/vr_brush_view.cpp|@cl_entities 3
 Quake/vr/vr_brush_view.cpp|@cls 2
 Quake/vr/vr_brushes.cpp|@qcvm 3
 Quake/vr/vr_brushes.cpp|@sv 44
-Quake/vr/vr_brushes.cpp|adoptEdict 1
 Quake/vr/vr_brushes.cpp|registry 1
 Quake/vr/vr_brushes.cpp|saveState 1
 Quake/vr/vr_brushes_diag.cpp|@SV_Move 1
@@ -4825,9 +4824,6 @@ reviewed:Quake/vr/vr_box3d_crush.cpp|crushes 1
 reviewed:Quake/vr/vr_box3d_gunbody.cpp|gripTestSkin 1
 reviewed:Quake/vr/vr_box3d_hands.cpp|handModels 1
 reviewed:Quake/vr/vr_box3d_ledgebreak.cpp|lbTest 1
-reviewed:Quake/vr/vr_brushes.cpp|journal 1
-reviewed:Quake/vr/vr_brushes.cpp|replica 1
-reviewed:Quake/vr/vr_brushes.cpp|slotsEmptied 1
 reviewed:Quake/vr/vr_brushlight.cpp|bakeRenderWorld 1
 reviewed:Quake/vr/vr_brushlight.cpp|lateCount 1
 reviewed:Quake/vr/vr_brushlight.cpp|lateEvery 1
