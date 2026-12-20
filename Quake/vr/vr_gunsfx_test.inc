@@ -162,7 +162,12 @@ void test_f()
         lo = za::min(lo, pitch), hi = za::max(hi, pitch), vlo = za::min(vlo, vol), vhi = za::max(vhi, vol);
     }
     check(lo >= 0.96f && hi <= 1.04f && hi - lo > 0.02f, "pitch varied within 4%% (%.3f .. %.3f)", lo, hi);
-    check(vlo >= 0.98f && vhi <= 1.02f && vhi - vlo > 0.01f, "volume varied within 2%% (%.3f .. %.3f)", vlo, vhi);
+    const float lvl = za::pow(10.f, za::clamp(vr_gunsfx_level.value, -24.f, 12.f) / 20.f); // (vr_gunsfx_level: every shot's own)
+    vlo /= lvl, vhi /= lvl;
+    check(vlo >= 0.98f && vhi <= 1.02f && vhi - vlo > 0.01f,
+          "volume varied within 2%% of the gunfire level (%.3f .. %.3f)",
+          vlo,
+          vhi);
     Cvar_SetQuick(&vr_gunsfx_vary, "0");
     lo = 10.f, hi = 0.f;
     for (int i = 0; i < 10; i++)

@@ -17690,3 +17690,47 @@ Quest's foveation. Its code is on agent/quest90b (not to be merged).
   pines or terrain change the look and need the user's verdict. The hidden faces (about 1 ms there) need a test that holds under foveation.
 - **Tools** (scratch, not committed): the loss check on the headset (`q90b_headset.py`, its verdict tested on made-up logs), the PC imitations
   (`q90b_holes4/7/9.py`).
+
+## gunbalance: the mix brought down to Quake's level, your gun over the monsters' again (branch agent/gunbalance, 2026-12-21)
+
+His pick on the questions page (`gun-balance`, option B), after "gunsound" above: the mix ran about 8.6 dB hotter than
+Quake's, so at volume 1 the bus limiter took 9-12 dB off your own shots and 3-5 dB off the monsters'. Your shotgun ended
+up no louder than a grunt at 3 m.
+- **Where the excess came from, and the two tunables that take it out:**
+  - `vr_snd_spatial_level` (-4.1 dB): every spatial voice, direct and reverb alike (vr_audio.cpp `channelInput`).
+    It takes vr_snd_hrtf_gain 2's deliberate +4.1 dB over Quake's panning back out of the world. His 2 stays; 1.25 is
+    the even level.
+  - `vr_gunsfx_level` (-4.5 dB): every shot that has gunfire layers, the shot, its thump, action and tail together,
+    yours and the monsters' (vr_gunsfx.cpp `shot`). The layers had made a shot 2-5 dB louder at its loudest than the
+    bare one.
+  - The layers' share is not cut: the thump and tail keep their place under the shot, so the punch stays.
+  - In VR (your own gun from the hand is a spatial voice) a shot comes down 8.6 dB, the world's sounds 4.1.
+  - On the flat screen with Steam Audio, your shots (Quake's mixer) come down 4.5 dB, the monsters' 8.6.
+  - On the flat screen without Steam Audio (vr_snd_spatial 0 or no Steam Audio) only the 4.5 applies, to your shots and
+    the monsters' alike. That mode needs nothing more.
+- **Measured in the game** (vrtesthall, volume 1, game-time captures; one sound each; each gun's loudest 50 ms over a
+  grunt's burst at 3 m / an ogre's grenade at 8 m; the share of the capture the limiter took 0.5 dB or more off, and
+  its deepest cut). "Before" is the same build with both tunables at 0.
+
+| | VR before | VR after | flat before | flat after | flat, no Steam Audio, before / after | Quake (our processing off) |
+|---|---|---|---|---|---|---|
+| shotgun | +2.7 / -0.9 (65%, -9.1) | +7.4 / +6.3 (0%) | +3.4 / +1.5 (25%) | +5.2 / +5.2 (0%) | +4.1 / +2.4 -> +5.6 / +4.0 | +5.5 / +0.7 |
+| super shotgun | +1.5 / -2.1 (58%, -11.2) | +5.0 / +3.9 (26%, -2.6) | +2.9 / +0.9 | +3.9 / +3.9 | +3.5 / +1.9 -> +4.7 / +3.1 | +7.0 / +2.3 |
+| revolver | +1.6 / -2.0 (71%, -11.8) | +4.9 / +3.8 (23%, -3.2) | +4.5 / +2.6 | +4.4 / +4.5 | +5.2 / +3.6 -> +5.3 / +3.6 | +7.6 / +2.9 |
+| nail pistol | +0.0 / -3.5 (23%) | +4.2 / +3.2 (0%) | +0.5 / -1.5 | +3.4 / +3.5 | +1.2 / -0.5 -> +4.3 / +2.6 | +4.4 / -0.4 |
+| burst rifle | -0.1 / -3.7 (40%, -8.7) | +3.3 / +2.2 (0%) | +0.0 / -1.9 | +0.1 / +0.1 | +0.7 / -1.0 -> +0.9 / -0.7 | +0.9 / -3.9 |
+| the 11.4 s fight: limiter | 74%, -13.0 dB | 27%, -3.9 dB | 63%, -8.1 | 0%, -0.1 | 48%, -8.2 -> 4%, -1.3 | |
+| quiet passage (a grunt's idle at 8 m) | -8.2 dBFS | -12.1 | -8.4 | -10.0 | -13.1 -> -13.1 | -13.8 |
+
+  - Your guns are clearly over the monsters' again in every mode.
+  - The shotgun is within 2 dB of Quake's relation to a grunt, and over an ogre at 8 m more than in Quake: its thump
+    lifts it more than the grenade's lifts the grenade.
+  - In VR the super shotgun and the revolver still meet the limiter on their attack (2.6 and 3.2 dB, about a quarter of
+    the capture), instead of 11-12 dB for most of it.
+- **The cost:** the world is quieter. A quiet passage drops 3.9 dB in VR and 1.6 dB flat (none without Steam Audio):
+  turn the volume up by that much. Proposed, not changed: the menu's default volume 0.7 -> 1.0 (+3.1 dB) makes up for
+  most of it for new players. At his volume 1 the game can't go higher: the headset's or PC's volume.
+- **For the category mixer** (agent/soundmix): its gains apply before both tunables; its defaults are untouched. Its
+  "guns" (yours) and "enemyfire" categories are where a C-style split (the world's peaks under your gun's) would key.
+- **Captures:** `vr_snd_capture`/`_game` now also print how often the limiter acted ("0.5 dB or more off N% of the
+  time").
