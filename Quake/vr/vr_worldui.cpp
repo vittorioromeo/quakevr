@@ -127,9 +127,13 @@ struct Panel
     int session{0}; // 0 any, 1 keyboard and mouse (a flat screen, no gamepad in use), 2 a controller (a headset, a gamepad)
     float             halfW{0.f}, halfH{0.f};
     gfx::RenderTarget face; // the clip's image (the board's face)
-    glm::ivec2        facePixels{0};
-    bool              drawn{false};
-    bool              added{false}; // vr_worldui_add's (kept over the map's reading)
+    // The targets of the other sizes it has shown (its page's rows come and go): kept, and taken again at that size.
+    // Deleting a target just drawn held the frame up by about 4 ms (perf1220). oldFaceNext: the one given up when full.
+    za::Array<gfx::RenderTarget, 6> oldFaces{};
+    int                             oldFaceNext{0};
+    glm::ivec2                      facePixels{0};
+    bool                            drawn{false};
+    bool                            added{false}; // vr_worldui_add's (kept over the map's reading)
     // Drawn again only when something it shows changed (look: the settings, its menu's selection and scroll, the
     // pointers on it), or every vr_worldui_refresh seconds (anything else).
     unsigned look{0};
@@ -375,6 +379,46 @@ void viewOf(Panel& p, float tall)
     }
 }
 
+// p.face set aside for another size: the kept target of `pixels`, or an empty one (ensure() makes it), in its place.
+void faceOfSize(Panel& p, const glm::ivec2& pixels)
+{
+    if (!p.face.tex || (p.face.width == pixels.x && p.face.height == pixels.y))
+    {
+        return;
+    }
+    gfx::RenderTarget* place = nullptr;
+    for (gfx::RenderTarget& old : p.oldFaces)
+    {
+        if (old.tex && old.width == pixels.x && old.height == pixels.y)
+        {
+            place = &old;
+            break;
+        }
+        if (!old.tex && !place)
+        {
+            place = &old;
+        }
+    }
+    if (!place)
+    {
+        place         = &p.oldFaces[p.oldFaceNext];
+        p.oldFaceNext = (p.oldFaceNext + 1) % static_cast<int>(p.oldFaces.size());
+        place->destroy();
+    }
+    const gfx::RenderTarget was = p.face;
+    p.face                      = *place;
+    *place                      = was;
+}
+
+void destroyFaces(Panel& p)
+{
+    p.face.destroy();
+    for (gfx::RenderTarget& old : p.oldFaces)
+    {
+        old.destroy();
+    }
+}
+
 // The map's panels, from its entities (each client's own: the server frees them).
 void readMap()
 {
@@ -392,6 +436,10 @@ void readMap()
         menu::worldCaptureCancel();
     }
     bindsetup::worldReset(); // (gemrev3 2: its Controller Bindings screen afresh too)
+    for (Panel& p : st.panels)
+    {
+        destroyFaces(p);
+    }
     st.panels.clear();
     for (int i = 0; i < menu::worldInstances; i++)
     {
@@ -1167,6 +1215,7 @@ void render()
         const float vTop = (p.view.y * t[1] + t[3] + 1.f) * 0.5f, vBottom = (p.view.w * t[1] + t[3] + 1.f) * 0.5f;
         const glm::ivec2 pixels{za::clamp(static_cast<int>((u1 - u0) * canvasWide + 0.5f), 8, canvasWide),
                                 za::clamp(static_cast<int>(za::fabs(vTop - vBottom) * canvasHeight + 0.5f), 8, canvasHeight)};
+        faceOfSize(p, pixels);
         if (!p.face.ensure(pixels.x, pixels.y, gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"}, "world menu panel"))
         {
             continue;
@@ -2548,6 +2597,7 @@ void panelsTestFrame()
             {
                 ptr.hit = {};
             }
+            destroyFaces(st.panels.back());
             st.panels.popBack();
             st.panels[0].page    = t.savedPage;
             st.panels[0].look    = 0u;
