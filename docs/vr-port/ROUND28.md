@@ -16730,3 +16730,25 @@ Tried and not kept:
 - **A coarser far terrain** (B1; cliff tolerance 10, far tolerance 32, ring points 90): only 6-13 % fewer world triangles after the
   hint planes (hills 40.4k to 37.6k, trees 13.5k to 12.0k), while 1-7 % of most views' pixels change by more than 30 of 765, the rock
   on the island itself among them. The other setting (5, 16, 120) leaks in qbsp.
+
+## perf3: frame generation's frames even at the display's rate (branch agent/fgceiling, 2026-12-20)
+
+Beta 13 against beta 12 showed it: with the presents at about 360 a second (his monitor has 359 Hz), beta 13's real frames came
+less evenly. Cause and fix: TEMPORAL.md 9b.6, "At the display's rate". Why beta 13 had more of it than beta 12 is not proven; its
+frames are 5-10 % faster without frame generation, so it presses on that ceiling harder (beta 12 was not traced).
+
+Alone on the machine, the packages of beta 12 and 13 and the fix with beta 13's data, two runs each of 1000 frames, 3440x1440 DLAA,
+frame generation 2x, hidden window. Frame ms, beta 12 / beta 13 / fix:
+
+| scene | p95 | p99 | worst | real fps |
+|---|---|---|---|---|
+| hub, arch | 6.71 / 5.99 / 5.70 | 7.06 / 6.64 / 8.36 | 7.61 / 15.08 / 12.97 | 162 / 178 / 177 |
+| hub, pines | 6.54 / 8.10 / 5.69 | 6.85 / 8.32 / 6.38 | 7.65 / 12.49 / 10.24 | 174 / 180 / 180 |
+| e1m1 | 6.30 / 7.86 / 5.68 | 8.04 / 8.06 / 5.77 | 8.27 / 11.69 / 8.23 | 180 / 180 / 180 |
+| mg3 map5 | 8.05 / 8.10 / 5.64 | 8.18 / 8.23 / 5.71 | 9.26 / 13.73 / 7.93 | 180 / 180 / 180 |
+
+- **Lag**, the frame's start to its real image at the swapchain, beta 13's flow against the fix (p50): e1m1 14.14 -> 11.11 ms, hub
+  14.09 -> 11.53. Below the ceiling the same (e1m1 at 120 and 60 fps, 6.3 and 10.9 ms; shared machine, an earlier build of the fix).
+- **Without frame generation** as beta 13 (p50 within 0.01 ms, p95 within 0.08).
+- **Not at beta 12's level**: the hub's worst frames (arch 12.97 ms against 7.61, pines 10.24 against 7.65) and the arch's p99.
+- All of it in a hidden window; his fullscreen one is not measured.

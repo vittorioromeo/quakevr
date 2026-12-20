@@ -1090,6 +1090,21 @@ What 9b.4 says about GL's part after NGX (the upright compute pass, the real fra
   five, and a beat's wait ends as soon as the GPU has made the next frame's images (`nextMade`). `dlssfg_test.sh` case 9
   (`vr_dlssfg_bench <frames> <slow ms>`: 40 slow frames before the ones timed): 5.3 ms a frame against 9.3 with the
   released beat, 5.5 usual (e1m1, alone on the machine).
+- **At the display's rate (agent/fgceiling)**: `Present` must never find the swapchain's queue full. It then blocks inside
+  the driver until the next refresh, and the main thread's own calls into the driver (GL's semaphore wait, the work queue's
+  submissions) wait with it: frames last whole refreshes (2.8, 5.6 or 8.3 ms at 360 Hz). In a trace of e1m1 at that rate
+  nearly all of 800 Presents blocked, and 9 in 10 of the main thread's long waits ended within 0.3 ms after one did. The
+  swapchain is now a waitable one, and `waitSlot` waits for room before an image is drawn. 2 images queued with frame
+  generation, 3 (DXGI's own) without: 2 there made the longest frames longer (p99 5.5 ms against 4.7, shared machine).
+  DXGI takes no slot back when the number is lowered: `waitSlot` waits those out, or each switch of frame generation off
+  and on adds an image of lag.
+- **The lag there**: the main thread waits for the job before last at the end of `present()`, so a full queue can't grow
+  back to it. Below the display's rate that job is long done.
+- **A bench's GPU ms with frame generation on** goes from GL's first timestamp in a frame to its last. When the GPU is busy
+  all the time, NGX's 1.5 to 1.8 ms falls in that span; when the frame starts after it, it doesn't (e1m1: beta 13 4.93 ms, with
+  the fix 2.66). Compare GPU ms with frame generation off.
+- **`vr_dlssfg_bench`** also prints the ms from a frame's start to its images reaching the swapchain. Reflex's own present
+  mark doesn't see the present thread, so its latency is right only without frame generation.
 - **Tests**: `vr_dlssfg_test` compares every presented pixel with the window's image and
   NGX's (HDR output too, in floats).
 
