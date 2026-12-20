@@ -167,6 +167,21 @@ Flat-screen: In vr_weatherstudio, Darkness and Reflections change how the wet gr
 Flat-screen or VR: Have a friend join and lean around cover, crouch and lie down. Check whether shots land where the visible head, arms and legs suggest, then trade places. {tags:vr,flatscreen,multiplayer,body} {test:mp_dm_hitzones}
 VR: In co-op, drop the flamethrower and cut the loose hose near its lowest point. Compare where the blade meets it on both screens. {tags:vr,multiplayer,physics,ad} {test:flame_thrower}
 VR: Pass a lit torch to the other player and bring the flame near a free hand. Check that the warning follows the hand touching the flame. {tags:vr,multiplayer,splitscreen,physics} {test:hub_torch}
+Flat-screen: In the hub, press a campaign's stone and step into the arch: its picture opens over the whole view with a rush of sound, stays while the map loads and melts into the real place. {tags:flatscreen,graphics} {test:hub_start}
+VR: In the hub, press a campaign's stone and step into the arch: the view fades into the portal's violet, holds it while the map loads and clears into the new place; nothing moves or zooms. {tags:vr,graphics} {test:hub_start}
+Flat-screen or VR: In the hub, the arch stands alone: no board, posts or lanterns over it. The welcome sign at the landing says what to press and where to step. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen or VR: In the hub, the letters burnt into the signs and lecterns are thinner and of dark burnt wood with its grain, each a little different, and still easy to read from where you stand. {tags:vr,flatscreen,graphics} {test:hub_start}
+Flat-screen or VR: In the hub, wait for a gust of wind (every 6 to 16 seconds). The grass, the pines' boughs, the dust and the rain should all lean the same way, then settle. Trunks stay still. On the Quest the pines don't sway. {tags:flatscreen,vr,graphics} {test:hub_start}
+Flat-screen or VR: Listen to a gust in the open, then from inside the hub's hut. It should come and go with what you see bend, and be weaker and duller inside. The sounds are stand-ins. {tags:flatscreen,vr,sound} {test:hub_start}
+Flat-screen: Open vr_weatherstudio in the hub. Try Gust Strength, the two pauses, Gust Length, Gust Turn, Wind Volume and Gust Now. {tags:flatscreen,graphics,menus} {test:hub_start}
+Flat-screen or VR: Get bloody and stand in the hub's rain: the blood runs off your body, hands and weapon in streaks in about eight seconds, not under a roof; still hurt, your wounds bleed again a few seconds after you have dried. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen or VR: rain in the hub: one Puddles value now gives every kind of ground its own mix of wet and dry; look at the rock, the bridge, the swamp stone and the paving. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen: vr_texstudio has a Puddles row: aim at a ground texture in the rain and make just that one wetter or drier. {tags:flatscreen} {test:hub_start}
+Flat-screen or VR: walk along the bridge in the hub in the rain: no light's reflection jumps in or out, and both far torches have theirs. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen or VR: take a torch off its post in the rain: its reflection on the wet ground goes with it, and none stays behind. {tags:vr,flatscreen} {test:hub_torch}
+Flat-screen or VR: stand in the hub's rain for about ten seconds: your hands and weapons get wet and drip, under a roof they dry in a few seconds; monsters and dropped weapons too. {tags:vr,flatscreen,weapons,enemies} {test:hub_start}
+Flat-screen or VR: look at the hub's lake in the rain: the rings near you are real ripples now, those farther off look like them. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen or VR: In the hub, walk among the pines and look up from under one, with and without the flashlight: fewer, wider boughs, as full as before, no gaps near the top. {tags:vr,flatscreen,graphics} {test:hub_start}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
