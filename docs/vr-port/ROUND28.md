@@ -17552,3 +17552,27 @@ always optimised, warnings off (`Quake/vr/codecs.cmake`, Windows with clang-cl o
 - **The kit's run.ps1** copies and requires only the DLLs the tree's build links to (curl, zlib, codecs: by the tree's vendored folders), so
   older trees still start.
 - **Build times:** not measured (his game was running): five more static libraries, about 70 C files, compiled once, then ccache's.
+
+## soundmix: every sound in a category, a Sound Mixer page (branch agent/soundmix, 2026-12-21)
+
+His words: "Categorize every sound and provide a category-based mixer I can use to tweak the loudness of each". The
+reference is `SOUND_MIX.md` (the categories, the rules, where the gain is applied, how to add a sound or a category).
+
+- **15 categories:** guns, enemyfire, explosions, impacts, monsters, body, handling, items, world, ambient, weather,
+  physics, interface, voice, doom. They come from `quakevr/data/sound_categories.txt` (glob → category, first match
+  wins). A rule's second category applies when the sound is the player's own (`S_ChannelOwn`): the same gun file is
+  "guns" when it is yours and "enemyfire" when anything else plays it.
+- **Gain:** applied per channel each frame in `SND_Spatialize` (snd_dma.c), after the seats' spatialisation and before
+  painting. Ambients, the desk player, and Steam Audio's input gain and voice priority (vr_audio.cpp, three one-line
+  multiplies) take it too, and the 8-bit cap scales with it. At 0 dB nothing is touched. Client side only.
+- **Mixer:** Debug > Sound Mixer, development builds only. One row per category: M, S and P toggles, a meter of the
+  category's own peak, the name and a dB slider. All 15 rows fit on one screen. The dB values are the `vr_soundmix_<id>`
+  tunables. The menu gained `Item::toggles` (small click toggles left of a slider's label) and `Item::meter`.
+- **Commands:** `vr_soundmix_list`, `_set`, `_mute`, `_solo`, `_play`, `_which`, `_check`, `_reload`.
+- **Tests:**
+  - `vr_soundmix_check` on `Misc/quakevr/sound_list.py`'s list: 2366 passed, 0 failed.
+  - `vr_soundmix_test`: -6 dB measured 6.02 dB quieter dry and about 6.0 dB quieter wet. A second 0 dB play is
+    identical dry and within 0.2 dB wet (the spatial voice's own variation). Muted is silent. 15/0 in both VR mock and
+    flat.
+- `SOUNDS_OURS.md` has a Category column.
+- A smaller player-facing set (Guns, Enemies, World, Interface as cvars) is worth adding later. It is not built here.
