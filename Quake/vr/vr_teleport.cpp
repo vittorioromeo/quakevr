@@ -21,6 +21,7 @@
 // Every teleport in this mode is from the ground only (never in the air, hanging from a ledge or swimming: red), and
 // arrives standing still (VR_ClientTeleport: no walk's or shove's momentum carried through).
 
+#include "vr_seat_observations.hpp"
 #include "vr_teleport.hpp"
 #include "vr_hand.hpp"
 #include <glm/vec2.hpp>
@@ -342,7 +343,7 @@ struct BothRun
     {
         if (!both.here)
         {
-            teleportfixture::place(ctx.index(), {0.f, -288.f, 25.f}, 90.f, true);
+            qvr::seatobs::fixture().teleportTests.place(ctx.index(), {0.f, -288.f, 25.f}, 90.f, true);
             *p = localmotion::host().sample(ctx.index());
         }
     }

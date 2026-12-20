@@ -4,6 +4,10 @@
 #include "vr_lootbeams_hosted.hpp"
 #include "vr_weaponwheel_pick.hpp"
 #include "vr_restocktest.hpp"
+#include "vr_climb_stats.hpp"
+#include "vr_ledgeshow.hpp"
+#include "vr_hull.hpp"
+#include "vr_nav.hpp"
 #include "host.h"
 #include "vr_climb.hpp"
 #include "console.h"
@@ -514,7 +518,12 @@ void registerFixtures()
     namespace actors = grass::slidetest::fixture;
     static constexpr actors::Actors grassActors{actors::body, actors::nearest, actors::damage, actors::placeOther, actors::gibs};
     static constexpr Fixture
-        host{.boreBy           = boreBy,
+        host{.probeClimb       = climb::stats::probeCommand,
+             .tryHold          = climb::stats::tryHoldCommand,
+             .drawNav          = nav::debugDraw,
+             .drawHoles        = hull::holesDebugDraw,
+             .drawLedgeZones   = ledgeshow::draw,
+             .boreBy           = boreBy,
              .buzz             = buzz,
              .clip             = clip,
              .damageEntity     = damageEntity,
@@ -557,6 +566,10 @@ void registerFixtures()
              .teleport         = teleport,
              .toolsUse         = toolsUse,
              .walk             = walk,
+             .jump             = walljump::serverFixture,
+             .teleportTests    = teleportfixture::serverFixture,
+             .ledges           = ledges::serverFixture,
+             .rope             = climbrope::serverFixture,
              .flatMove         = flatmove::probe::serverFixture,
              .recorder         = motion::serverRecorder,
              .stage            = motion::stage::serverStage,

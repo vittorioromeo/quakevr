@@ -236,14 +236,14 @@ void bladeHang(const Case& c, bool on)
     }
     if (st.frames == 24)
     {
-        st.cuts0 = climbrope::cuts();
+        st.cuts0 = qvr::seatobs::fixture().rope.cuts();
         Con_Printf("%s: swing (case %d)\n", tag, st.index);
         Cbuf_InsertText("vr_flat_punch main\n");
     }
     if (st.frames == 24 + swingFrames)
     {
         Con_Printf("%s: swung (case %d)\n", tag, st.index);
-        const int cut = climbrope::cuts() - st.cuts0;
+        const int cut = qvr::seatobs::fixture().rope.cuts() - st.cuts0;
         check(cut == 1, va("the axe's swing cut the rope he climbs (%d cuts)", cut));
         check(c.above ? !on && !climb::holding(HAND_OFF) : on && climb::holding(HAND_OFF),
               c.above ? "cut over the hand: he falls with the part he held"

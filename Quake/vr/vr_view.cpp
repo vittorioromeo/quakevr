@@ -3,6 +3,7 @@
 // vr_view.cpp -- see vr_view.hpp. Ported from the old engine's view.cpp (V_RenderView_*).
 
 #include "vr_body_queries.hpp"
+#include "vr_seat_observations.hpp"
 #include "vr_model_articulation.hpp"
 #include <stddef.h>
 #include "q_types.h"
@@ -7306,15 +7307,15 @@ extern "C" void VR_SetupViewEntities()
         ragtool::draw();        // the ragdoll tool's subject: its skeleton, limits, targets, contacts, balance
         deathstudio::draw();    // the Death Studio's subject: its targets (and bones), the blow's arrow
         ledges::debugDraw();    // vr_debug_ledges
-        nav::debugDraw(s.head); // vr_nav_debug
+        qvr::seatobs::fixture().drawNav(s.head);                      // vr_nav_debug
         navfollow::debugDraw(); // vr_nav_debug: vr_nav_follow's path
-        hull::holesDebugDraw(s.head, s.headAngles[YAW]);                                  // vr_hull_holes_show
+        qvr::seatobs::fixture().drawHoles(s.head, s.headAngles[YAW]); // vr_hull_holes_show
         hitmodel::debugDraw();                                                            // vr_debug_hits
         ambient::gridDebugDraw(s.head);                                                   // vr_model_light_grid_show
         hitmodel::zonesDraw();                                                            // vr_debug_hitzones
         agarmor::debugDraw();                                                             // vr_agarmor_debug
         disarmviz::draw(s.head);                                                          // vr_debug_disarm
-        ledgeshow::draw(CL_SeatIndex(), s.headAngles[YAW], seatView().lastLedgeDistance); // vr_knockdown_ledge_show
+        qvr::seatobs::fixture().drawLedgeZones(CL_SeatIndex(), s.headAngles[YAW], seatView().lastLedgeDistance); // vr_knockdown_ledge_show
         dirparryviz::draw(s.head);                                                        // vr_dirparry_debug
         rope::debugDraw();                                                                // vr_debug_rope
         axestick::debugDraw(s.head, s.headAngles);                                        // vr_debug_embed

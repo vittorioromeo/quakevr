@@ -16,6 +16,34 @@ namespace qvr::magholstertest
 {
 struct HolsterView;
 }
+namespace qvr::walljump
+{
+struct Fixture;
+#ifdef QVR_SERVER_TU
+extern const Fixture serverFixture;
+#endif
+} // namespace qvr::walljump
+namespace qvr::teleportfixture
+{
+struct Fixture;
+#ifdef QVR_SERVER_TU
+extern const Fixture serverFixture;
+#endif
+} // namespace qvr::teleportfixture
+namespace qvr::ledges
+{
+struct Fixture;
+#ifdef QVR_SERVER_TU
+extern const Fixture serverFixture;
+#endif
+} // namespace qvr::ledges
+namespace qvr::climbrope
+{
+struct Fixture;
+#ifdef QVR_SERVER_TU
+extern const Fixture serverFixture;
+#endif
+} // namespace qvr::climbrope
 namespace qvr::flatmove::probe
 {
 struct Fixture;
@@ -79,6 +107,11 @@ inline constexpr int deskFields = 39;
 // Only diagnostic and test drivers need these synchronous local host operations.
 struct Fixture
 {
+    void (&probeClimb)(int seat);
+    void (&tryHold)(int seat);
+    void (&drawNav)(const glm::vec3& eye);
+    void (&drawHoles)(const glm::vec3& eye, float yaw);
+    void (&drawLedgeZones)(int seat, float yaw, float& lastEdge);
     bool (&boreBy)(int seat);
     void (&buzz)(int seat);
     int (&clip)(int seat);
@@ -122,6 +155,10 @@ struct Fixture
     bool (&teleport)(int seat, glm::vec3& target);
     bool (&toolsUse)(int seat);
     void (&walk)(int seat);
+    const walljump::Fixture&        jump;
+    const teleportfixture::Fixture& teleportTests;
+    const ledges::Fixture&          ledges;
+    const climbrope::Fixture&       rope;
     const flatmove::probe::Fixture& flatMove;
     const motion::Recorder&         recorder;
     const motion::stage::Stage&     stage;

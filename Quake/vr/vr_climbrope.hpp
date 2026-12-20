@@ -32,9 +32,16 @@ placement::Hit placementTrace(const glm::vec3& a, const glm::vec3& b, edict_t* p
 
 void init(); // vr_rope_info, vr_rope_test
 
-// Client, once a host frame after it is drawn (VR_HostFrameEnd): the client-side tests' samples and steps
-// (vr_rope_hands_test, vr_rope_pause_test).
-void clientFrame();
+// Only used by the local rope and toolgun tests. The rigid carry override compares against the old rope behavior.
+struct Fixture
+{
+    void (&frame)();
+    int (&cuts)();
+    bool (&monkey)(int);
+    bool (&pole)(int);
+    physsound::RopeMaterial (&material)(int);
+    const bool& rigid;
+};
 
 // Server, once a frame after the physics (vr_server.cpp's frame end): new rope entities found and made, every rope
 // stepped (pushed by what meets it), sent to the clients where it moved. `worldRan`: SV_Physics ran this frame; false

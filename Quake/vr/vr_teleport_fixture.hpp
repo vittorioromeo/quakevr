@@ -11,6 +11,9 @@ struct Trigger
     bool      teleporter;
     char      name[64];
 };
-void triggers(za::Vector<Trigger>& out);
-void place(int seat, const glm::vec3& at, float yaw, bool touch);
+struct Fixture
+{
+    void (&triggers)(za::Vector<Trigger>& out);
+    void (&place)(int seat, const glm::vec3& at, float yaw, bool touch);
+};
 } // namespace qvr::teleportfixture

@@ -1,4 +1,5 @@
 // Exercise actual tool input, signon and a save/load from the invoking view.
+#include "vr_seat_observations.hpp"
 #include "vr_toolgun_local.hpp"
 #include "vr_toolgun_session.hpp"
 #include "vr_climbrope.hpp"
@@ -123,7 +124,7 @@ int twoTestFind(int k, int* count = nullptr)
 void twoTestCheckChain(int k, int num, const char* when)
 {
     const bool chain  = !ZA_STRCMP(twoTestCases[k].classname, "vr_chain");
-    const bool server = climbrope::material(num) == physsound::RopeMaterial::Chain;
+    const bool server = qvr::seatobs::fixture().rope.material(num) == physsound::RopeMaterial::Chain;
     const bool client = climbrope::clientChain(num);
     twoTest.tally.check(server == chain && client == chain,
                         twoTestName,
@@ -170,17 +171,17 @@ void twoTestCheckMade(int k, int num)
                      t.end[k].y,
                      t.end[k].z));
     // Its ends exact from here (the reload's find), as made.
-    t.top[k]        = origin;
-    t.end[k]        = ropeEnd;
-    const bool kind = climbrope::pole(num) == pole && climbrope::monkey(num) == c.level;
+    t.top[k] = origin;
+    t.end[k] = ropeEnd;
+    const bool kind = qvr::seatobs::fixture().rope.pole(num) == pole && qvr::seatobs::fixture().rope.monkey(num) == c.level;
     t.tally.check(kind,
                   twoTestName,
                   va("%s %d: pole %d (wanted %d), monkey traverse %d (wanted %d)",
                      c.label,
                      num,
-                     climbrope::pole(num) ? 1 : 0,
+                     qvr::seatobs::fixture().rope.pole(num) ? 1 : 0,
                      pole ? 1 : 0,
-                     climbrope::monkey(num) ? 1 : 0,
+                     qvr::seatobs::fixture().rope.monkey(num) ? 1 : 0,
                      c.level ? 1 : 0));
     const glm::vec3 quarter = t.top[k] + (t.end[k] - t.top[k]) * 0.25f;
     const bool      hold    = diagnostics().testRopeGrab(quarter, num);
