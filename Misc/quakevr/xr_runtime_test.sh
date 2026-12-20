@@ -77,6 +77,12 @@ S="$S;$(explain empty "" "" "")"
 S="$S;vr_xr_test_fail \"virtualdesktop,steamxr\";$(explain simfail "VirtualDesktop.Streamer.exe,vrserver.exe" "$ST");vr_xr_test_fail \"\""
 S="$S;vr_xr_runtime_fallback 0;$(explain nofallback "VirtualDesktop.Streamer.exe" "$ST");vr_xr_runtime_fallback 1"
 S="$S;$(explain idlesteam VirtualDesktop.Streamer.exe "$VD");vr_xr_runtime_fallback 2;$(explain idlesteam2 VirtualDesktop.Streamer.exe "$VD");vr_xr_runtime_fallback 1"
+# SteamVR not running: started only as the system's active runtime (none above), the last that worked, or the only one.
+S="$S;$(explain idlenone "" "$ME")"
+S="$S;vr_xr_last_runtime \"$ST\";$(explain idlelast "" "$ME")"
+S="$S;$(explain idlelastvd VirtualDesktop.Streamer.exe "$ST");vr_xr_last_runtime \"\""
+S="$S;$(explain idleonly "" "" "$ST")"
+S="$S;$(explain vdnovdxr VirtualDesktop.Streamer.exe "$ST" "$ST")"
 # Virtual Desktop's own runtime setting (vr_xr_test_vd_runtime: VD's enum, or a StreamerSettings.json to read).
 S="$S;vr_xr_test_vd_runtime 1;$(explain vdsteam1 VirtualDesktop.Streamer.exe "$VD")"
 S="$S;$(explain vdsteam1run "VirtualDesktop.Streamer.exe,vrserver.exe" "$VD")"
@@ -103,7 +109,7 @@ S="$S;vr_xr_runtime 4;wait5;toggleconsole;quit"
 bash "$KIT/run.sh" "$NAME" -Script "$S" -Full -Filter "CASE|choice:|^  [0-9]\.|outcome:|fallback:|NOT FOUND|left out|MIGRATED|\"vr_xr_runtime\" is|runtime setting|OpenXRRuntime|vr_xr_test_vd_runtime|not read" > "$OUT/explain.log"
 L="$OUT/explain.log"
 check $L "nothing running: the active runtime first" "CASE none" "choice: Auto: SteamVR - nothing running: the system's active" "1\. SteamVR" "2\. Virtual Desktop" "3\. Meta" "4\. other_openxr.json" "outcome: 1\. SteamVR"
-check $L "Streamer running: VDXR" "CASE vd" "choice: Auto: Virtual Desktop \(VDXR\) - Streamer running" "2\. SteamVR \(the system's active" "3\. Meta" "4\. other"
+check $L "Streamer running: VDXR" "CASE vd" "choice: Auto: Virtual Desktop \(VDXR\) - Streamer running" "2\. Meta" "3\. other" "outcome"
 check $L "vrserver running: SteamVR" "CASE steam" "choice: Auto: SteamVR - running" "2\. Virtual Desktop \(VDXR\) \(the system's active"
 check $L "vrmonitor running: SteamVR" "CASE steammon" "choice: Auto: SteamVR - running"
 check $L "OVRServer running: Meta" "CASE meta" "choice: Auto: Meta \(Oculus\) - OVRServer running" "2\. SteamVR"
@@ -116,6 +122,15 @@ check $L "simulated failures: on to Meta" "CASE simfail" "1\. Virtual Desktop.*f
 check $L "fallback off" "CASE nofallback" "fallback: off" "outcome: 1\."
 check $L "an idle SteamVR, not active, left out" "CASE idlesteam" "SteamVR, not running: left out" "1. Virtual Desktop" "2. Meta" "3. other_openxr" "outcome" "CASE idlesteam2"
 if sed -n '/CASE idlesteam $/,/CASE idlesteam2/p' $L | grep -q "4\. "; then echo "FAIL: idle SteamVR tried"; fails=$((fails + 1)); else echo "PASS: idle SteamVR not in the order"; fi
+none_steam() { # none_steam <case> <next case> <what>: no numbered SteamVR line in the case
+    if sed -n "/CASE $1 *\$/,/CASE $2 *\$/p" $L | grep -qE "^  [0-9]\. SteamVR"; then echo "FAIL: $3"; fails=$((fails + 1)); else echo "PASS: $3"; fi
+}
+none_steam vd steam "Streamer running: an idle SteamVR is not started, the system's active runtime or not"
+none_steam idlenone idlelast "nothing running, SteamVR not the system's: not started"
+check $L "... it worked the last time: first" "CASE idlelast" "1\. SteamVR \(nothing running: it worked the last time\)"
+none_steam idlelastvd idleonly "Streamer running: not started, the last that worked or not"
+check $L "the only runtime installed: started" "CASE idleonly" "1\. SteamVR \(installed, not running\)"
+check $L "Streamer running without VDXR installed: SteamVR" "CASE vdnovdxr" "1\. SteamVR"
 check $L "an idle SteamVR tried last with fallback 2" "CASE idlesteam2" "1. Virtual Desktop" "2. Meta" "3. other_openxr" "4. SteamVR \(installed, not running\)"
 check $L "VD set to SteamVR: SteamVR first, VDXR next" "CASE vdsteam1 $" "runtime setting: SteamVR: SteamVR first" "vr_xr_test_vd_runtime 1"     "choice: Auto: SteamVR - Virtual Desktop set to SteamVR$" "1\. SteamVR \(Virtual Desktop set to SteamVR\)"     "2\. Virtual Desktop \(VDXR\) \(Streamer running, set to SteamVR\)" "3\. Meta" "outcome: 1\. SteamVR"
 check $L "VD set to SteamVR, SteamVR running" "CASE vdsteam1run" "choice: Auto: SteamVR - Virtual Desktop set to SteamVR, running" "2\. Virtual Desktop"
@@ -174,11 +189,11 @@ if grep -q "keeping d3d11" "$OUT/nokeep.log"; then echo "FAIL: kept with vr_xr_k
 
 # 2b. Virtual Desktop set to SteamVR, through the loader: SteamVR's fake first (no headset), then VDXR's.
 : > "$LOG"
-S="vr_xr_test 1;vr_xr_runtime 4;vr_xr_test_runtimes \"$ALL\";vr_xr_test_active \"$VD\";vr_xr_test_processes VirtualDesktop.Streamer.exe;vr_xr_test_vd_runtime 1;vr_xr_test_fail other;vr_xr_steamvr_wait 1;vr_backend openxr;wait20;toggleconsole;quit"
+S="vr_xr_test 1;vr_xr_runtime 4;vr_xr_test_runtimes \"$ALL\";vr_xr_test_active \"$VD\";vr_xr_test_processes VirtualDesktop.Streamer.exe;vr_xr_test_vd_runtime 1;vr_xr_test_fail other;vr_xr_steamvr_cold 1;vr_backend openxr;wait20;toggleconsole;quit"
 bash "$KIT/run.sh" "$NAME" -Script "$S" -Full -Filter "OpenXR|VR:" > "$OUT/vdsteam.log"
 check "$OUT/vdsteam.log" "VD set to SteamVR through the loader" "OpenXR runtime choice: Auto: SteamVR - Virtual Desktop set to SteamVR"     "trying SteamVR \(Virtual Desktop set to SteamVR\)" "OpenXR runtime: FakeXR fakexr_steam" "SteamVR failed to start"     "trying Virtual Desktop \(VDXR\) \(Streamer running, set to SteamVR\)" "OpenXR runtime: FakeXR fakexr_vd"
 check "$LOG" "SteamVR's runtime loaded before VDXR's" "fakexr_steam loaded" "fakexr_steam unloaded" "fakexr_vd loaded"
-check "$OUT/vdsteam.log" "SteamVR asked again for the headset (vr_xr_steamvr_wait 1)" "SteamVR has no headset yet: asking again for up to 1 s"     "SteamVR still has no headset after 1\.[0-9] s \([4-6] tries\)" "SteamVR failed to start"
+check "$OUT/vdsteam.log" "the SteamVR the game starts asked again for the headset (vr_xr_steamvr_cold 1)" "SteamVR has no headset yet: asking again for up to 1 s"     "SteamVR still has no headset after 1\.[0-9] s \([4-6] tries\)" "SteamVR failed to start"
 n=$(grep -c "fakexr_steam xrGetSystem" "$LOG"); if [ "$n" -ge 4 ]; then echo "PASS: SteamVR's xrGetSystem asked $n times"; else echo "FAIL: SteamVR's xrGetSystem asked $n times"; fails=$((fails + 1)); fi
 n=$(grep -c "fakexr_vd xrGetSystem" "$LOG"); if [ "$n" -eq 1 ]; then echo "PASS: VDXR's asked once (no wait)"; else echo "FAIL: VDXR's xrGetSystem asked $n times"; fails=$((fails + 1)); fi
 
@@ -205,6 +220,23 @@ check $L "+vr_xr_runtime 1 on the command line: said so" "CMDLINE1" "set on the 
 # (In qvr_openxr.txt, not the console: the console wraps a line past its width, and the path's length goes with the
 # worktree's name: a longer one split it, and this check failed in some worktrees only.)
 check "$OUT/cmdline_openxr.txt" "a relative library_path resolved" "trying other_openxr.json" "the loader loaded FakeXR fakexr_other"     "other_openxr.json's library is the one loaded: .*scratch.fakexr.fakexr_other\.dll"
+
+fi
+if want 8; then
+# 8. SteamVR started by the game, its headset found late (FAKEXR_HEADSET_AFTER), given up on, or the wait stopped.
+ONLY="vr_xr_test 1;vr_xr_runtime 4;vr_xr_test_runtimes \"$ST\";vr_xr_test_active \"$ST\";vr_xr_test_processes \"\""
+export FAKEXR_LOG="$(cygpath -w "$OUT/cold_fake.log")" FAKEXR_HEADSET=fakexr_steam FAKEXR_HEADSET_AFTER=6
+CF="OpenXR|VR:|^startmode|^Flat"
+bash "$KIT/run.sh" "$NAME" -Script "$ONLY;vr_backend openxr;wait20;vr_startmode_status;echo cold_done" -QuitOn "^cold_done" -Full -Filter "$CF" > "$OUT/cold_late.log"
+check "$OUT/cold_late.log" "started by the game, the headset late: waited for" "SteamVR isn't running: the game starts it" "up to 30 s \(the game started it\)" "SteamVR found the headset after 1\.[0-9] s" "VR: started openxr" "startmode: settled, flat play off, VR on"
+export FAKEXR_HEADSET_AFTER=9999
+bash "$KIT/run.sh" "$NAME" -Script "$ONLY;vr_xr_steamvr_cold 1;vr_backend openxr;wait20;vr_startmode_status;echo cold_done" -QuitOn "^cold_done" -Full -Filter "$CF" > "$OUT/cold_none.log"
+check "$OUT/cold_none.log" "... no headset: the flat screen, and why" "still has no headset after 1\." "Flat-screen play on" "reason: SteamVR found no headset"
+bash "$KIT/run.sh" "$NAME" -Script "$ONLY;vr_xr_test_processes vrcompositor.exe;vr_xr_steamvr_cold 1;vr_xr_steamvr_cold_headset 3;vr_backend openxr;wait20;echo cold_done" -QuitOn "^cold_done" -Full -Filter "$CF" > "$OUT/cold_compositor.log"
+check "$OUT/cold_compositor.log" "... its compositor runs: waited for longer" "SteamVR starts a headset: waiting for up to 3 s" "still has no headset after 3\."
+bash "$KIT/run.sh" "$NAME" -ExtraArgs "+vr_startmode_test 2 -vrmode" -Script "$ONLY;vr_backend openxr;wait20;vr_startmode_status;echo cold_done" -QuitOn "^cold_done" -Full -Filter "$CF" > "$OUT/cold_stop.log"
+check "$OUT/cold_stop.log" "... stopped by the player: the flat screen at once" "the player stopped waiting for SteamVR" "after 0\.[0-9] s" "Flat-screen play on" "page failure" "reason: You stopped waiting for SteamVR"
+unset FAKEXR_HEADSET FAKEXR_HEADSET_AFTER
 
 fi
 if want 3; then

@@ -804,6 +804,11 @@ extern "C" void VR_MenuDrawVersion()
         v.leftOut = "vr_menu_version 0";
         return;
     }
+    if (qvr::menu::barePage())
+    {
+        v.leftOut = "the start's own page";
+        return;
+    }
     if (glcanvas.type != CANVAS_MENU)
     {
         v.leftOut = "not the menu canvas";

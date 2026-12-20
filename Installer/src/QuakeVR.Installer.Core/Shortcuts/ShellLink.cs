@@ -100,6 +100,26 @@ public static class ShellLink
         }
     }
 
+    /// <summary>Tells the shell that shortcuts changed, so the desktop and the Start menu show their new icons at once.</summary>
+    public static void NotifyShell(IEnumerable<string> links)
+    {
+        foreach (var link in links)
+        {
+            var path = Marshal.StringToHGlobalUni(link);
+            try
+            {
+                SHChangeNotify(0x2000, 0x1005, path, IntPtr.Zero); // SHCNE_UPDATEITEM, SHCNF_PATHW | SHCNF_FLUSH
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(path);
+            }
+        }
+    }
+
+    [DllImport("shell32.dll")]
+    static extern void SHChangeNotify(int eventId, uint flags, IntPtr item1, IntPtr item2);
+
     static void Check(int hr)
     {
         if (hr < 0)

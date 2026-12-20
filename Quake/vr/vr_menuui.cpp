@@ -3221,6 +3221,10 @@ bool active()
 
 bool toolbarShown()
 {
+    if (menu::barePage())
+    {
+        return false; // (the start's own pages: alone)
+    }
     if (active())
     {
         return true;
@@ -4052,7 +4056,7 @@ float cornerRowsTop()
 
 float zoomButtonsTop()
 {
-    if (!active())
+    if (!active() || menu::barePage())
     {
         return 1e9f;
     }
@@ -4118,7 +4122,7 @@ float statusBottom(float contentRight)
 
 bool contentColumn(float& x0, float& x1, float& y0, float& y1)
 {
-    if (!active())
+    if (!active() || menu::barePage())
     {
         x0 = y0 = 0.f;
         x1 = y1 = -1.f;
@@ -4187,6 +4191,10 @@ void backToGame(int hand)
     if (remembered.state == m_vr)
     {
         remembered.vrPage = menu::currentPage();
+        if (menu::startPageShown(false) || menu::startPageShown(true))
+        {
+            remembered = {}; // (the start's question comes back by itself until answered, and never after)
+        }
     }
     else if (remembered.state == m_state)
     {
@@ -5524,7 +5532,7 @@ extern "C" void VR_MenuDrawStatus()
         lines.pushBack(za::String{"! or start from its shortcut"});
     }
     const za::SizeT ownFirst = lines.size(); // (the mode's line)
-    if (vr_menu_status.value)
+    if (vr_menu_status.value && !menu::barePage())
     {
         statusLines(own);
         for (const za::String& line : own)

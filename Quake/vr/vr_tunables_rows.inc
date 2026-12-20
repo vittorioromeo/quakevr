@@ -64,6 +64,9 @@ QVR_TUNABLE_TEXT(vr_bullettime_fx_tint, "Bullettime Fx Tint", "... the colour it
 QVR_TUNABLE_GROUP("Headset > Other")
 QVR_TUNABLE_SLIDER(vr_xr_res_warn, "Xr Res Warn", 0.0f, 2.6f, 0.2f, "%.1f", 0.0f, 13.0f, "")
 QVR_TUNABLE_SLIDER(vr_xr_res_warn_mpx, "Xr Res Warn Mpx", 0.0f, 12.0f, 1.0f, "%.0f", 0.0f, 60.0f, "")
+QVR_TUNABLE_SLIDER(vr_xr_steamvr_cold, "SteamVR Start Wait", 0.0f, 120.0f, 5.0f, "%.0f s", 0.0f, 600.0f, "How long a SteamVR the game started itself is given to find a headset.")
+QVR_TUNABLE_SLIDER(vr_xr_steamvr_cold_headset, "SteamVR Headset Wait", 0.0f, 120.0f, 5.0f, "%.0f s", 0.0f, 600.0f, "... once SteamVR's compositor runs (it found a headset and starts it).")
+QVR_TUNABLE_SLIDER(vr_startmode_seconds, "Start Question Seconds", 5.0f, 60.0f, 1.0f, "%.0f s", 1.0f, 600.0f, "The start's question (VR or flat screen): seconds without an answer before VR starts.")
 
 QVR_TUNABLE_GROUP("Graphics > Other")
 QVR_TUNABLE_SLIDER(vr_upscale_radius, "Upscale Radius", 0.0f, 80.0f, 5.0f, "%.0f", 0.0f, 400.0f, "... only within this many degrees of the lens centre, bilinear beyond (0: the whole image)")

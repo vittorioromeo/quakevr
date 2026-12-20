@@ -784,7 +784,7 @@ static class ScreenshotHarness
                 var fading = Peak(UiSounds.GameStartFadeSeconds / 2, 0.01);
                 var faded = Peak(UiSounds.GameStartFadeSeconds / 2 + 0.05, 0.03);
                 var after = Peak(1.0, 1.0);
-                var label = command == vm.LaunchVrCommand ? "Play in VR" : "Play on the monitor";
+                var label = command == vm.LaunchVrCommand ? "Play in VR" : "Play on Flat Screen";
                 steps.Add($"{label}: peak {before} before, {fading} half-way through the fade, {faded} at its end, {after} in the next second; muted {UiSounds.Settings.Muted}");
                 if (started.Count != steps.Count)
                 {

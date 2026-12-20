@@ -665,10 +665,19 @@ QVR_CVAR(vr_gl_workarounds, "1", CVAR_ARCHIVE)
 // is still written). Read from the config once it ran: the lines before it always print.
 QVR_CVAR(vr_startup_log, "1", CVAR_ARCHIVE)
 
+// What a start without -vrmode or -flatscreenmode plays (vr_startmode.hpp): 0 asks, 1 VR, 2 flat screen. The question's
+// Remember My Choice sets it.
+QVR_CVAR(vr_start_in, "0", CVAR_ARCHIVE)
+QVR_CVAR(vr_start_remember, "0", CVAR_NONE) // the question's Remember My Choice, while it is asked
+// Tests: 1 (as +vr_startmode_test 1) the question and VR Didn't Start in a test run too; 2 and the wait for SteamVR
+// stopped at once, as by Escape.
+QVR_CVAR(vr_startmode_test, "0", CVAR_NONE)
+
 // The OpenXR runtime (vr_xr_runtime.hpp; an XR_RUNTIME_JSON the game was started with wins): 4 Auto, the one whose app is
 // running (Virtual Desktop's Streamer: VDXR, or SteamVR when VD's own setting says so; SteamVR; Meta's OVRServer), else the system's active one; 0 the system's
 // active one; 1 Virtual Desktop (VDXR); 2 SteamVR; 3 the manifest in vr_xr_runtime_json.
 QVR_CVAR(vr_xr_runtime, "4", CVAR_ARCHIVE)
+QVR_CVAR(vr_xr_last_runtime, "", CVAR_ARCHIVE)        // the manifest VR last started with: Auto's first when nothing runs
 QVR_CVAR(vr_xr_runtime_json, "", CVAR_ARCHIVE)        // with vr_xr_runtime 3: the runtime's manifest (.json)
 // Auto: when the chosen runtime fails to start (no headset, not running), try the other installed ones in turn before
 // playing flat (1; an idle SteamVR, not the system's active runtime, only with 2: loading it starts SteamVR), or play
@@ -677,6 +686,7 @@ QVR_CVAR(vr_xr_runtime_fallback, "1", CVAR_ARCHIVE)
 // Seconds SteamVR is asked again for the headset while it says there is none yet (xrGetSystem's
 // XR_ERROR_FORM_FACTOR_UNAVAILABLE: SteamVR just started, by the game or a moment before, hasn't found it through
 // Virtual Desktop's or the Link's driver yet) before it counts as failed (and Auto tries the next runtime); 0 at once.
+// (One the game starts itself is given longer: vr_xr_steamvr_cold, with a panel and a way to stop.)
 QVR_CVAR(vr_xr_steamvr_wait, "5", CVAR_ARCHIVE)
 // 1: the graphics DLLs a runtime loaded (d3d11.dll...) stay loaded when it unloads (vr_xr_runtime.hpp,
 // keepGraphicsModules: NVIDIA's OpenGL driver crashed the game reading VDXR's d3d11.dll once unloaded); 0 they go

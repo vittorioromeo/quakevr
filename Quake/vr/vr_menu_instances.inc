@@ -4583,3 +4583,43 @@ void qvr::menu::quickMenuTest_f()
         finish();
     }
 }
+
+// The start's question and VR Didn't Start (vr_startmode.cpp), on the player's own menu.
+[[nodiscard]] static int startPage(bool failure)
+{
+    return failure ? pageIndex(pageStartFailure) : pageIndex(pageStartQuestion);
+}
+
+bool qvr::menu::startPageShown(bool failure)
+{
+    return key_dest == key_menu && m_state == m_vr && ui().page == startPage(failure);
+}
+
+void qvr::menu::openStartPage(bool failure)
+{
+    selectInstance(0);
+    openFromAnywhere(startPage(failure));
+}
+
+bool qvr::menu::barePage()
+{
+    return startPageShown(false) || startPageShown(true);
+}
+
+const char* qvr::menu::startPageRowLabel()
+{
+    const auto& list = menuPages.built[ui().page];
+    const int   row  = ui().cursors[ui().page];
+    return row >= 0 && row < static_cast<int>(list.size()) && list[row].label ? list[row].label : "";
+}
+
+void qvr::menu::closeStartPage()
+{
+    if (startPageShown(false) || startPageShown(true))
+    {
+        navReset();
+        IN_Activate();
+        key_dest = key_game;
+        m_state  = m_none;
+    }
+}

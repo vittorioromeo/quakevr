@@ -2,7 +2,7 @@ namespace QuakeVR.Installer.Core.Shortcuts;
 
 public enum LaunchVariant
 {
-    /// <summary>In the headset.</summary>
+    /// <summary>In the headset (<c>-vrmode</c>: the game doesn't ask, Quake/vr/vr_startmode.cpp).</summary>
     Vr,
     /// <summary>On the monitor, no headset (<c>-flatscreenmode</c>: the game's flat-screen mode, Quake/vr/vr_flatplay.cpp).</summary>
     Flat,
@@ -36,11 +36,26 @@ public static class LaunchCommand
         args += variant switch
         {
             LaunchVariant.Flat => " -flatscreenmode",
-            LaunchVariant.Log => " -condebug",
-            LaunchVariant.Diagnostics => " -diagnostics",
+            LaunchVariant.Log => " -vrmode -condebug",
+            LaunchVariant.Diagnostics => " -vrmode -diagnostics",
             LaunchVariant.BugReport => " -bugreport",
-            _ => "",
+            _ => " -vrmode",
         };
         return string.IsNullOrWhiteSpace(extra) ? args : args + " " + extra.Trim();
+    }
+
+    /// <summary>The arguments of a shortcut made before <c>-vrmode</c> (the game would ask at each start), with it; null
+    /// when they are not exactly what Setup wrote then (the player's own change stays, and so does a newer one).</summary>
+    public static string? Upgraded(string arguments, string quakeDir, string qvrDir)
+    {
+        foreach (var variant in new[] { LaunchVariant.Vr, LaunchVariant.Log, LaunchVariant.Diagnostics })
+        {
+            var now = Arguments(quakeDir, qvrDir, variant);
+            if (string.Equals(arguments, now.Replace(" -vrmode", "", StringComparison.Ordinal), StringComparison.OrdinalIgnoreCase))
+            {
+                return now;
+            }
+        }
+        return null;
     }
 }

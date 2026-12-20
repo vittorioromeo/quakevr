@@ -44,7 +44,8 @@ From the repository, with your Quake folder first and the repository (its `quake
   the engine matches on Linux too (`Sys_MatchFileCase`: a `pakN.pak` not found by its own name is looked for ignoring
   case). The `rerelease` folder (`.../Quake/rerelease`) works as a base dir as well.
 - Flat or mock: `-flatscreenmode` (the flat-screen mode, as the Windows installer's flat shortcut; the launcher's
-  `--flat`) or `vr_backend mock`. SDL picks X11 or Wayland.
+  `--flat`, the desktop entry's *Play on Flat Screen*) or `vr_backend mock`. The launcher passes `-vrmode` otherwise;
+  `ironwail` started with neither asks VR or flat screen (VR after 15 s). SDL picks X11 or Wayland.
 - VR: `vr_backend openxr`, with an OpenXR runtime: Monado, WiVRn, SteamVR for Linux (the loader finds the active one
   in `~/.config/openxr/1/active_runtime.json`, `/etc/xdg/openxr/1/`, `/etc/openxr/1/`, or `XR_RUNTIME_JSON`).
   `active_runtime.x86_64.json` wins over `active_runtime.json` in each folder (the loader's order), and manifests for

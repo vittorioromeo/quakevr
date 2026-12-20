@@ -9,6 +9,7 @@ namespace qvr
 {
 
 extern cvar_t vr_xr_runtime;
+extern cvar_t vr_xr_last_runtime;
 extern cvar_t vr_xr_runtime_json;
 extern cvar_t vr_xr_runtime_fallback;
 extern cvar_t vr_xr_steamvr_wait;

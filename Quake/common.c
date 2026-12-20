@@ -49,6 +49,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_tracy.h"
 #include "q_ctype.h"
 #include "steam.h"
+#include "json.h" // QVR: Setup's record (vr/iw/common_basedirs.c)
 #include <time.h>
 #include <errno.h>
 #include "miniz.h"
@@ -3336,6 +3337,9 @@ static void COM_InitBaseDir (void)
 	if (egs)
 		goto try_egs;
 
+	if (COM_SetRecordedBaseDir ()) // QVR: the Quake folder Setup recorded beside the exe
+		return;
+
 	// try current working directory, then its ancestors (in case the executable is in its own subdirectory)
 	if (COM_SetBaseDir (host_parms->basedir))
 		return;
@@ -3416,7 +3420,7 @@ storesetup:
 			else if (COM_CheckParm ("-preforiginal") || COM_CheckParm ("-original"))
 				flavor = QUAKE_FLAVOR_ORIGINAL;
 			else
-				flavor = ChooseQuakeFlavor ();
+				flavor = QUAKE_FLAVOR_REMASTERED; // QVR: not asked (ChooseQuakeFlavor): nobody answers a box in a headset
 		}
 		else
 			flavor = remastered[0] ? QUAKE_FLAVOR_REMASTERED : QUAKE_FLAVOR_ORIGINAL;
@@ -3521,6 +3525,7 @@ void COM_InitFilesystem (void) //johnfitz -- modified based on topaz's tutorial
 	Cvar_RegisterVariable (&registered);
 	Cvar_RegisterVariable (&cmdline);
 	Cmd_AddCommand ("path", COM_Path_f);
+	Cmd_AddCommand ("vr_basedir_record", COM_BaseDirRecord_f); // QVR
 	Cmd_AddCommand ("game", COM_Game_f); //johnfitz
 
 	startarg = (com_argc == 2 && Sys_FileType (com_argv[1]) != FS_ENT_NONE) ? com_argv[1] : NULL;

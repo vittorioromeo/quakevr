@@ -435,6 +435,8 @@ public sealed class InstallEngine
             if (keepShortcuts)
             {
                 record.Shortcuts.AddRange(old!.Shortcuts);
+                ShortcutPlanner.Refresh(old.Shortcuts, quakeDir, target);
+                ShellLink.NotifyShell(old.Shortcuts);
             }
             else
             {
@@ -446,6 +448,7 @@ public sealed class InstallEngine
                     record.Shortcuts.Add(spec.LinkPath);
                     Report(0.96, "Creating shortcuts", $"Shortcut: {spec.LinkPath}");
                 }
+                ShellLink.NotifyShell(record.Shortcuts);
                 foreach (var stale in (old?.Shortcuts ?? []).Except(record.Shortcuts, StringComparer.OrdinalIgnoreCase))
                 {
                     Uninstaller.RemoveShortcut(stale, target);

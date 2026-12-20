@@ -23,11 +23,22 @@ public static class ShortcutPlanner
     /// <summary>The Start menu folder of installs made before the "Unleashed" name (removed once empty).</summary>
     public const string LegacyStartMenuFolder = "Quake VR";
 
+    /// <summary>The icons with a headset and with a monitor, shipped beside the exe (Misc/quakevr/make_mode_icons.py).</summary>
+    public const string VrIcon = "QuakeVR-VR.ico";
+    public const string FlatIcon = "QuakeVR-Flat.ico";
+
+    /// <summary>A shortcut's icon: the two that play say where; the others, and a package without the icons, the exe's.</summary>
+    static string Icon(string qvrDir, LaunchVariant variant)
+    {
+        var own = variant switch { LaunchVariant.Vr => VrIcon, LaunchVariant.Flat => FlatIcon, _ => null };
+        return own is not null && File.Exists(Path.Combine(qvrDir, own)) ? Path.Combine(qvrDir, own) : Path.Combine(qvrDir, LaunchCommand.Exe);
+    }
+
     public static IReadOnlyList<ShortcutSpec> Plan(ShortcutOptions o, string quakeDir, string qvrDir)
     {
         var exe = Path.Combine(qvrDir, LaunchCommand.Exe);
         ShortcutSpec Launch(string folder, string name, LaunchVariant v, string description) =>
-            new(Path.Combine(folder, name + ".lnk"), exe, LaunchCommand.Arguments(quakeDir, qvrDir, v), qvrDir, description, exe);
+            new(Path.Combine(folder, name + ".lnk"), exe, LaunchCommand.Arguments(quakeDir, qvrDir, v), qvrDir, description, Icon(qvrDir, v));
 
         var list = new List<ShortcutSpec>();
         o = new ShortcutOptions
@@ -77,5 +88,38 @@ public static class ShortcutPlanner
                 "Screenshots, notes, saves and settings"));
         }
         return list;
+    }
+
+    /// <summary>An update that keeps the shortcuts as they are: the ones an older Setup wrote say VR now, and the two that
+    /// play get their icons (one the player gave another icon keeps it).</summary>
+    public static void Refresh(IEnumerable<string> links, string quakeDir, string qvrDir)
+    {
+        foreach (var link in links.Where(File.Exists))
+        {
+            try
+            {
+                var spec = ShellLink.Load(link);
+                if (!PathUtil.IsInside(spec.TargetPath, qvrDir))
+                {
+                    continue;
+                }
+                var args = LaunchCommand.Upgraded(spec.Arguments, quakeDir, qvrDir) ?? spec.Arguments;
+                var icon = spec.IconPath;
+                if (icon is null || string.Equals(icon, Path.Combine(qvrDir, LaunchCommand.Exe), StringComparison.OrdinalIgnoreCase))
+                {
+                    var plays = new[] { LaunchVariant.Vr, LaunchVariant.Flat }.Where(v =>
+                        string.Equals(args, LaunchCommand.Arguments(quakeDir, qvrDir, v), StringComparison.OrdinalIgnoreCase)).ToArray();
+                    icon = plays.Length > 0 ? Icon(qvrDir, plays[0]) : icon;
+                }
+                if (args != spec.Arguments || icon != spec.IconPath)
+                {
+                    ShellLink.Save(spec with { Arguments = args, IconPath = icon });
+                }
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
+            {
+                // (it stays as it was: the game asks, and can remember the answer)
+            }
+        }
     }
 }

@@ -51,7 +51,8 @@
 #include "vr_mapindex.hpp"   // (its .inc files)
 #include "vr_mapinstall.hpp" // (its .inc files)
 #include "vr_meleeroom.hpp"
-#include "vr_menupaint.hpp"             // (its .inc files)
+#include "vr_menupaint.hpp" // (its .inc files)
+#include "vr_startmode.hpp"
 #include "vr_color.hpp"                 // (vr_menu_colour.inc)
 #include "vr_hue.hpp"                   // (vr_menu_colour.inc's test)
 #include "cvars/vr_cvars_humstudio.hpp" // (vr_menu_colour.inc)
@@ -1648,7 +1649,7 @@ constexpr int pageListOfs = 12;
 // (menunav4, his item 2: no duplicate title); a refused page's note (a page one panel at a time) still is, a moment.
 [[nodiscard]] bool pageTitleDrawn()
 {
-    return menuui::breadcrumbBottom() <= -1e8f;
+    return menuui::breadcrumbBottom() <= -1e8f && !menu::barePage(); // (the start's pages: their own title row)
 }
 
 // The rows' top at least (menu y): 8 under the page's name, or 3 under the trail where there is no name.
@@ -2829,7 +2830,8 @@ void addMenuDetail(za::Vector<Item>& list, int page)
     const bool settings = za::anyOf(list.begin(), list.end(), [](const Item& item) {
         return item.cvar && item.kind != Item::Action && item.cvar != &vr_menu_level;
     });
-    if (page == pageIndex(pageSearch) || page == pageIndex(pageConsole) || page == pageIndex(pageMaps))
+    if (page == pageIndex(pageSearch) || page == pageIndex(pageConsole) || page == pageIndex(pageMaps) ||
+        page == pageIndex(pageStartQuestion) || page == pageIndex(pageStartFailure))
     {
         return; // (drawn their own way: vr_menu_search.inc, vr_menu_console.inc, vr_menu_maps.inc)
     }
@@ -3447,10 +3449,22 @@ void mapsEdges(float& left, float& right)
     return za::fmax(static_cast<float>(scrollbarSpot() + 12), static_cast<float>((320 + 8 * helpColumns()) / 2 + 5));
 }
 
+[[nodiscard]] int rowTop(const za::Vector<Item>& list, int first, int i);
+[[nodiscard]] int rowHeight(const za::Vector<Item>& list, int i);
+
 [[nodiscard]] Layout layout()
 {
     const int height = menuui::menuHeight();
     const int top    = (200 - height) / 2;
+    if (menu::barePage())
+    {
+        // The start's own pages (menu::barePage): their rows in the middle, no help box (their lines say it).
+        const auto& list = menuPages.built[ui().page];
+        const int   n    = static_cast<int>(list.size());
+        const int   rows = n > 0 ? rowTop(list, 0, n - 1) + rowHeight(list, n - 1) : 0;
+        const int   at   = q_max(top + 4, 100 - rows / 2);
+        return {top, at, top + height, top + height};
+    }
     // The version label in the bottom right corner (vr_menubrand.cpp): where the page reaches under it (a flat screen's
     // narrower canvas), the page ends above it.
     int bottom = top + height;
@@ -4444,6 +4458,10 @@ void leaveTo(int state)
 // Back from the page shown (a key, a button): where the player came from (NavStack), else up the tree.
 void goBack()
 {
+    if ((menu::startPageShown(false) || menu::startPageShown(true)) && startmode::back())
+    {
+        return; // (the question has no way back; VR Didn't Start: the flat screen it is)
+    }
     navSyncTop();
     if (ui().nav.count >= 2)
     {
@@ -6411,6 +6429,37 @@ void drawItemValue(const Item& item, int left, int y, int y8, int dim, bool sele
     }
 }
 
+// A button's picture (Item::mark), as the shortcuts' icons (Misc/quakevr/make_mode_icons.py): 1 a headset from the
+// front (its visor, the nose's notch, the strap over it), 2 a monitor on its stand; `s` the letters' size, x its left.
+void drawButtonMark(int mark, float x, float yc, float s)
+{
+    const menupaint::Painter p;
+    const glm::vec4          ink{0.96f, 0.93f, 0.86f, 1.f};
+    const float              w = s * 1.5f;
+    // From v0 to v1 below the middle, in the across units (the canvas is stretched upright by p.k: Painter's halves are
+    // divided by it, so the centres are too).
+    const auto box = [&](float x0, float x1, float v0, float v1, float r)
+    { p.rounded(x0, x1, yc + (v0 + v1) * 0.5f / p.k, (v1 - v0) * 0.5f, r, ink); };
+    if (mark == 1)
+    {
+        const float h = s * 0.8f, t = za::fmax(1.f, s * 0.14f);
+        box(x + w * 0.1f, x + w * 0.9f, -h * 0.5f - t * 1.5f, -h * 0.5f, t * 0.5f); // (the strap's loop over it)
+        box(x + w * 0.1f, x + w * 0.1f + t, -h * 0.5f - t * 1.5f, -h * 0.2f, 0.f);
+        box(x + w * 0.9f - t, x + w * 0.9f, -h * 0.5f - t * 1.5f, -h * 0.2f, 0.f);
+        box(x, x + w, -h * 0.3f, h * 0.2f, s * 0.2f);         // (the visor)
+        box(x, x + w * 0.38f, -h * 0.1f, h * 0.5f, s * 0.2f); // (its sides, the nose's notch between)
+        box(x + w * 0.62f, x + w, -h * 0.1f, h * 0.5f, s * 0.2f);
+        return;
+    }
+    const float top = -s * 0.5f, bottom = s * 0.2f, t = za::fmax(1.f, s * 0.12f);
+    box(x, x + w, top, top + t, 0.f); // (the screen's frame)
+    box(x, x + w, bottom - t, bottom, 0.f);
+    box(x, x + t, top, bottom, 0.f);
+    box(x + w - t, x + w, top, bottom, 0.f);
+    box(x + w * 0.44f, x + w * 0.56f, bottom, bottom + s * 0.18f, 0.f); // (the stand)
+    box(x + w * 0.22f, x + w * 0.78f, bottom + s * 0.18f, bottom + s * 0.18f + t, 0.f);
+}
+
 void drawFavorite(const Item& item, float x, float cy, bool selected)
 {
     const bool               pinned = pinnedSetting(item.cvar->name);
@@ -6508,14 +6557,20 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
     if (item.look == Item::Button)
     {
         // A button of its own across the middle (Run Setup's Start), lit while selected.
-        const int   dim  = letterSize(item);
-        const int   len  = static_cast<int>(ZA_STRLEN(item.label));
-        const float w    = za::fmax(static_cast<float>(dim * (len + 6)), 120.f);
-        const float x0   = 160.f - w * 0.5f;
-        const float half = static_cast<float>(fullHeight(item)) * 0.5f;
-        const float yc   = static_cast<float>(y) + half;
+        const int   dim   = letterSize(item);
+        const int   len   = static_cast<int>(ZA_STRLEN(item.label));
+        const int   markW = item.mark ? dim * 2 : 0; // (its picture, and a gap)
+        const float w     = za::fmax(static_cast<float>(dim * (len + 6) + markW), 120.f);
+        const float x0    = 160.f - w * 0.5f;
+        const float half  = static_cast<float>(fullHeight(item)) * 0.5f;
+        const float yc    = static_cast<float>(y) + half;
         menuui::paintButton(x0, x0 + w, yc, half, selected);
-        M_PrintWhiteEx(160 - dim * len / 2, static_cast<int>(yc) - dim / 2, dim, item.label);
+        const int textX = 160 - (dim * len + markW) / 2 + markW;
+        if (item.mark)
+        {
+            drawButtonMark(item.mark, static_cast<float>(textX - markW), yc, static_cast<float>(dim));
+        }
+        M_PrintWhiteEx(textX, static_cast<int>(yc) - dim / 2, dim, item.label);
         return;
     }
     if (item.kind == Item::Info && item.progress)
@@ -6541,7 +6596,15 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
     {
         char text[41];
         q_strlcpy(text, item.infoArg ? item.infoArg(item.arg) : item.info ? item.info() : "", sizeof(text));
-        M_Print((320 - 8 * static_cast<int>(ZA_STRLEN(text))) / 2, y + za::max(item.minHeight - 8, 0) / 2, text);
+        const int len = static_cast<int>(ZA_STRLEN(text));
+        if (item.look == Item::Lead || item.look == Item::Sub)
+        {
+            // Bright (the start's pages: a title 16 high, as fits in 312; a line 8 high).
+            const int dim = item.look == Item::Lead ? CLAMP(8, 312 / q_max(len, 1), 16) : 8;
+            M_PrintWhiteEx(160 - dim * len / 2, y + za::max(fullHeight(item) - dim, 0) / 2, dim, text);
+            return;
+        }
+        M_Print((320 - 8 * len) / 2, y + za::max(item.minHeight - 8, 0) / 2, text);
         return;
     }
 
@@ -6644,8 +6707,15 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
     {
         pushRowColor(1.f, 1.f, 1.f, 0.5f);
     }
-    M_PrintEx(labelX, y, dim, item.label);
-    if (canFavorite(item, ui().page) && m_state == m_vr && !worldPanelPage(ui().page))
+    if (menu::barePage())
+    {
+        M_PrintWhiteEx(labelX, y, dim, item.label); // (the start's pages: bright)
+    }
+    else
+    {
+        M_PrintEx(labelX, y, dim, item.label);
+    }
+    if (canFavorite(item, ui().page) && m_state == m_vr && !worldPanelPage(ui().page) && !menu::barePage())
     {
         drawFavorite(item, midPos - 9.f, y8 + 4.f, selected);
     }
@@ -9549,7 +9619,7 @@ extern "C" void VR_Menu_Draw()
             checklist::hovered(list[cursor].arg >> 8); // (a checklist item under the cursor: a voice note's context)
         }
         const char* help = itemHelp(list[cursor]);
-        if (help)
+        if (help && !menu::barePage())
         {
             drawHelp(help);
         }
@@ -9568,6 +9638,7 @@ extern "C" void VR_Menu_Draw()
 
 extern "C" void VR_Menu_Key(int key, int repeat)
 {
+    startmode::touched(); // (someone is at the question: its countdown stops)
     // A menu note recording (a row's note icon at developer level): the menu is inert until the note is stopped --
     // Enter, a click or the trigger saves it (the recorder's 180 s cap saves it on its own). Escape (and the other back
     // keys) always work: they save the note too, then go back as ever. An ordinary note (+voicenote, the off hand at
@@ -9953,6 +10024,7 @@ extern "C" void VR_Menu_Mousemove(float cx, float cy)
         return;
     }
 
+    startmode::pointer(cx, cy); // (a mouse moved at the start's question: its countdown stops)
     const auto& list   = items(ui().page);
     int&        cursor = ui().cursors[ui().page];
 

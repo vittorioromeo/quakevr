@@ -16,6 +16,7 @@
 #include "vr_main.hpp"       // (vrActive: msaaRowsOff, flatDlssOn)
 #include "vr_amb_shafts.hpp" // (the Light Shafts row greyed where not allowed: ambshafts::allowed)
 #include "vr_gfxpresets.hpp" // (vrstart's Graphics panel: the presets' buttons)
+#include "vr_startmode.hpp"  // (its .inc files)
 #include "vr_menu_internal.hpp"
 #include "cvars/vr_cvars_lighter.hpp"
 #include "vr_cvars.hpp"
@@ -26,5 +27,6 @@ namespace menu_detail
 
 #include "vr_menu_stealth.inc"
 #include "vr_menu_settings.inc"
+#include "vr_menu_startmode.inc"
 
 } // namespace menu_detail

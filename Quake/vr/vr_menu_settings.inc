@@ -8,9 +8,11 @@
 // menu's Advanced Settings row and the corner's Advanced Settings and Search buttons open them, and the trees of Search and of the
 // boards' menu paths start at both pages (menuRoots). Each of its sections is a page of its own, linked from here
 // (vrSettingsParts; archive/ROUND22.md, "VR Settings' sections as submenus"); Reset All to Defaults stays here.
+void startModeRows(za::Vector<Item>& list); // (vr_menu_startmode.inc)
+
 za::Vector<Item> pageMain()
 {
-    return {
+    za::Vector<Item> list{
         // (Classic Quake's rows were here until 2026-11-13: the Style is the Run Setup screen's now, asked at each run's
         // start; Options > Gameplay > Gameplay Presets and the pavilion's Classic Quake board stay.)
         header("Calibration"),
@@ -95,6 +97,8 @@ za::Vector<Item> pageMain()
             .bothModes()
             .help("Ironwail's Reset All: every key binding and every saved setting back to the defaults, asked first."),
     };
+    startModeRows(list);
+    return list;
 }
 
 // Default Speed (cl_alwaysrun, cl_input.c and vr_input.cpp): run or walk, the keys' and the stick's (optfix: one row for

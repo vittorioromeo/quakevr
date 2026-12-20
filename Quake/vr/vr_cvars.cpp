@@ -1285,8 +1285,8 @@ void buildKindRows()
     return var == &vr_cfg_version || var == &vr_installer_applied || var == &vr_tutorial_started ||
            var == &vr_bindings_version || var == &vr_flat_pad_defaults_version || var == &vr_wofs_version ||
            var == &vr_height_calibration || var == &vr_seated_height // (one's chair)
-           || var == &vr_props_version || var == &vr_menu_positions || var == &vr_xr_runtime ||
-           var == &vr_xr_runtime_json || var == &vr_note_device || var == &vr_dominant_eye ||
+           || var == &vr_props_version || var == &vr_menu_positions || var == &vr_xr_runtime || var == &vr_start_in ||
+           var == &vr_xr_last_runtime || var == &vr_xr_runtime_json || var == &vr_note_device || var == &vr_dominant_eye ||
            !ZA_STRNCMP(var->name, "vr_motion_", 10) // the motion recorder's (a tool's settings)
            || !ZA_STRNCMP(var->name, "vr_bodycal_", 11) ||
            !ZA_STRNCMP(var->name, "vr_body_tweak_", 14) // one's body

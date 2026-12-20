@@ -323,7 +323,7 @@ function Invoke-Run([string]$cfg, $settings) {
     }
     $log = Join-Path $bin 'qconsole.log'
     $argv = @('-basedir', $base, '-game', $Game)
-    if ($mode -eq 'flat') { $argv += '-flatscreenmode' }
+    $argv += if ($mode -eq 'flat') { '-flatscreenmode' } else { '-vrmode' }
     if (-not $NoWait) { $argv += @('-condebug', '-condebugfile', $log) }
     if ($Headless -and $mode -eq 'vr') { $argv += @('+vr_backend', 'mock') }
     if ($GameArgs) { $argv += $GameArgs }

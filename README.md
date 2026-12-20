@@ -230,6 +230,9 @@ them all, and each page's *Reset This Page* puts its settings back. [docs/SETTIN
   armed and armoured foes that grow with you.
 - **Run Setup** before every new game: difficulty, a Classic / Light / Unleashed style, the gore preset, your
   starting weapons and mutators (Melee Only, Glass Cannon, Ironman, randomized pickups and enemies, more enemies).
+- **VR or flat screen at the start**: the installer's two shortcuts (a headset or a monitor on the icon) say which;
+  started any other way the game asks, and goes to VR after 15 seconds. VR that can't start plays on the flat screen
+  and says why, with *Try VR Again*.
 - **Flat-screen play** (`-flatscreenmode`, the installer's *Flat Screen* shortcut): Quake VR's physical game with a
   mouse and keyboard, guns held as in VR, ironsights, leaning, sliding, mantling and the force grab.
 - **For recording and testing:** a spectator camera, slow motion and highlight markers for trailers; voice notes, an

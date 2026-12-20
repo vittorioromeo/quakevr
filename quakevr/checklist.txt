@@ -22,6 +22,12 @@ Flat-screen or VR: Set Lightning Flashes (beside Rain, Display and Graphics) to 
 Flat-screen: Open the Weather Studio (Debug) in the hub's storm, press Strike Now and move the Storm sliders: each change shows at the next strike. {tags:flatscreen,menus} {test:vrstart_storm}
 VR: Walking out of a hole, your view rises smoothly, as on stairs: no shaking. {tags:vr,weapons} {test:crater_grip}
 Flat-screen or VR: Stay in the hub for two or three minutes: now and then the sky flickers far off over the mountains, with a low rumble some seconds later. {tags:flatscreen,vr,graphics,audio} {test:hub_start_test}
+Flat-screen or VR: Start ironwail.exe with neither -vrmode nor -flatscreenmode (a shortcut of your own, or Steam without launch options): a page asks "Where do you want to play?" with only the choice on screen, a headset on Play in VR and a monitor on Play on Flat Screen; with no answer VR starts after 15 seconds. {tags:vr,flatscreen} {test:hub_start_test}
+Flat-screen or VR: At that question, press a key or move the mouse: the countdown stops ("Choose where to play."). Tick Remember My Choice, pick one, restart: nothing is asked; Options > Start Game In changes it back. {tags:vr,flatscreen} {test:hub_start_test}
+Flat-screen: Start in VR with the headset off or SteamVR not installed: the game plays on the flat screen at once, and "VR didn't start" says why in bright letters, with Try VR Again; Options > Try VR Again works later, once the headset is on. {tags:vr,flatscreen} {test:hub_start_test}
+VR: With Virtual Desktop's Streamer running but the headset not connected, start with Auto: "No headset is connected." / "Connect your headset in Virtual Desktop.", and SteamVR is not started. With nothing running and SteamVR the only runtime, the game starts SteamVR itself and waits, with a panel you can stop with Escape. {tags:vr} {test:hub_start_test}
+Flat-screen or VR: Install with Setup: the desktop's two shortcuts show a small headset and a small monitor on the icon, and the Play page's two buttons have the same pictures; an older install updated from the console gets them too. {tags:installer} {test:hub_start_test}
+Flat-screen or VR: Start the game without -basedir from Setup's folder: no Remastered/Original question; it uses the Quake folder Setup recorded. {tags:installer} {test:hub_start_test}
 
 [1. Hub: island and weather]
 

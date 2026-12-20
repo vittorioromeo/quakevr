@@ -317,7 +317,8 @@ per-weapon (`vr_wofs_*`) tables.
 | Shortcut | Command | Notes |
 |---|---|---|
 | Quake VR UNLEASHED (Start menu + desktop; the installer names everything "Quake VR: UNLEASHED", as `Quake VR UNLEASHED` in file names) | `<QVR>\ironwail.exe -basedir "<Quake>" -basedir "<QVR>" -game quakevr`, Start in `<QVR>` | the working directory also receives `qconsole.log` (crash reports: `<QVR>\quakevr\crash\`) |
-| Quake VR (flat screen) | the same + `-flatscreenmode` (since 2026-11-08; before: `+vr_enabled 0`) | for trying without a headset |
+| Quake VR (flat screen) | the same + `-flatscreenmode` (since 2026-11-08; before: `+vr_enabled 0`); its icon `QuakeVR-Flat.ico` (a monitor) | for trying without a headset |
+| (VR) | Quake VR UNLEASHED, its log and diagnostics shortcuts and the Play button pass `-vrmode` (since 1.2: without either flag the game asks VR or flat screen); the VR shortcut's icon `QuakeVR-VR.ico` (a headset), the others the exe's. An update that keeps the shortcuts (the console's) adds `-vrmode` to the ones an older Setup wrote and sets the two icons (not an icon the player chose), then tells the shell (`SHChangeNotify`) | `Misc/quakevr/make_mode_icons.py` draws both icons |
 | Quake VR (log for bug reports) | the same + `-condebug` | |
 | Quake VR UNLEASHED (diagnostics) | the same + `-diagnostics`: every log for a bug report in `quakevr\diagnostics\<date>_<time>` (`Quake/vr/vr_diagnostics.cpp`) | Start menu only (1.0.1) |
 | Quake VR UNLEASHED (Create Bug Report) | the same + `-bugreport`: the last run's logs zipped into `quakevr\bugreports\<date>_<time>.zip`, the folder opened, the game not started (`Quake/vr/vr_runlogs.cpp`) | Start menu only |

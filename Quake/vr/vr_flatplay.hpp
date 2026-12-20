@@ -44,9 +44,13 @@ namespace qvr::flatplay
 // (vr_flatswap.cpp), else at once (impulse 48). The holster menu's SWAP too (vr_flatholster.cpp); `what` for the debug line.
 void swapHands(const char* what);
 
-// -flatscreenmode was given, whatever the headset: vr_main.cpp's backend selection, which the flag implies no backend
-// for (noteBackendImplied).
+// -flatscreenmode was given, or flat-screen play chosen since (setPlays), whatever the headset: vr_main.cpp's backend
+// selection, which the flag implies no backend for (noteBackendImplied).
 [[nodiscard]] bool flagGiven();
+
+// Flat-screen play on as if -flatscreenmode had been given, or off again (it stays on with the flag): the start's
+// question, and VR that couldn't start (vr_startmode.cpp). `why`: for the console line.
+void setPlays(bool plays, const char* why);
 
 // The desktop window shows a flat player's view: -flatscreenmode, or mixedseats' desk seat beside a headset (its view
 // in the window, SPLITSCREEN.md section 44). The window's own targets are made for flat play then (vr_flat_tonemap's

@@ -199,6 +199,8 @@ struct Item
         Note
     };
     Look look{Normal};
+    // A Button's picture left of its label: 1 a headset, 2 a monitor (the start's question, vr_menu_startmode.inc).
+    unsigned char mark{0};
 
     // A group's row's small dim text (Look Lead, Sub): tagArg(arg); empty: none.
     const char* (*tagArg)(int){nullptr};
