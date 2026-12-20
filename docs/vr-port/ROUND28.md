@@ -16651,3 +16651,82 @@ From his traces of 2026-12-20 (brief_perf1220.md, item 4). How it works now: TEM
 - **The relight's, craters' and shadows' figures** (12.6 to 0.3 ms and so on) are the pause each adds to a frame, not whole frames.
 - **Two things for the next release:** don't ask for a release file's address before it is published, and expect a 404 for some seconds after (the
   online check failed once so, and passed two minutes later); test an update before publishing with a copy of latest.json whose addresses are local.
+
+## quest90, part 1: where the hub's time goes on the Quest 3 at 90 Hz (branch agent/quest90, 2026-12-20)
+
+Measured on next 96922f46d5's release APK (nothing in the game changed): vrstart, rain on, 90 Hz asked for, scale fixed at
+0.55, the head posed 1.65 m up, 3 interleaved launches (the boughs and the foveation: 2). GPU ms median / p90, main thread median / p90, fps:
+
+| view | GPU | main thread | fps |
+|---|---|---|---|
+| start | 11.9 / 12.6 | 7.9 / 8.9 | 78 |
+| terrace to the gate | 9.5 / 9.8 | 7.3 / 9.4 | 89 |
+| terrace to the hills | 13.7 / 14.3 | 9.4 / 11.4 | 67 |
+| pier over the lake | 9.0 / 9.3 | 6.5 / 7.6 | 90 |
+| range | 9.7 / 10.1 | 7.9 / 9.2 | 90 |
+| among the trees | 9.3 / 9.6 | 7.0 / 8.3 | 90 |
+| hut, at the panels | 11.2 / 11.7 | 8.9 / 11.4 | 76 |
+
+- **The refresh rate:** `vr_xr_refresh_rate` 0 asks for nothing, so a fresh install runs at 72 Hz; only the preset's "Quest 3
+  (90 Hz)" level asks for 90. 13.5 minutes at the hills: no throttling (690 MHz, 44-46 C).
+- **The parts** (GPU ms saved with it off, hills / start / hut): the world 7.5 / 7.8 / 7.2, every entity 3.7 / 2.2 / 2.2, of
+  which the pines' boughs 1.9 / 1.3 / 1.6; torches, dynamic lights, rain, your body: 0.1-0.35 each; haze, waves, sky,
+  particles: nothing measurable. Scale 0.45 saves 1.5-1.7. MSAA 2x costs 11-14. Single-pass stereo: nothing on the GPU,
+  0.2-0.7 on the main thread.
+- **The runtime's foveation costs time here** at 0.55: off saves 0.7 / 0.5 / 0.8 / 0.2 / 0.5 / 0.1 / 0.5 ms (the table's
+  order). On, the driver renders 864x448 bins; off, the eye is its own 924x968 surface. Not measured at higher scales.
+- **Geometry** (counted from the .bsp with the engine's own tests; the solid world twice, for its depth pre-pass): 160-181
+  thousand triangles an eye at the hills, 110-166 at the start, 99-112 in the hut, 12-13 at the pier. At the hills' left eye, of the
+  56,000 solid triangles of one pass 17 % are visible, 31 % hidden, 52 % cover no sample; 78 % are under 4 pixels. The GPU's counters for the whole frame there:
+  676 thousand triangles and 1.24 million vertices shaded (binning and rendering both count), vertex fetch stalled 34 % of
+  the time. The binning is 1.5-1.8 ms an eye there.
+- **A full vis takes off nothing:** the shipped, the `-fast` and the full compile have byte-identical visibility. Everything
+  but the sealing box is detail (vrstart_gen.py), so the map has 7 clusters and every view sees 34,531 of 34,536 leaves.
+- **The world is culled face by face on the GPU, the boughs are not:** 10 whole entities, back faces included. The same test
+  would leave 20-46 % of the triangles sent.
+- **Vertices:** `glvert_t` is 68 bytes, interleaved, so the depth pre-pass and the binning step over 56 they don't read. Every
+  face has its own vertices, drawn as a fan: 1.8 a triangle.
+- **The depth pre-pass** is always on (its switch went on 2026-12-09) and can't simply go: the world feeds the GPU's early depth
+  rejection (LRZ) through it alone (QUEST_OPTIMISATIONS.md, qlrz2). Not measured in the hub.
+- **Multiview** is off in every preset: each eye is its own render pass, with no depth load or store.
+- **Main thread:** the slow frames are the dynamic lightmap's rebuild (36 Hz): +0.8 ms at the hills, +0.6 at the start, +2.0 in the hut.
+
+## quest90, part 2: the hub cheaper on the Quest 3, the same picture (branch agent/quest90ship, 2026-12-20)
+
+Headset figures: 90 Hz, a fixed render scale of 0.55, GPU milliseconds a frame (medians), each change against the way before it in
+turn within a launch, two launches. Views: start / gate / hills / pier / range / trees / hut.
+
+- **The pines' boughs go through the world's cull** (face by face on the GPU, as the world): saves 0.44 / 0.25 / 0.47 / 0 / -0.08 /
+  0.26 / 0.28. The hut's two launches disagree (-0.15 and +0.70).
+- **The dynamic lightmap** is lit on the job pool, and a pure flicker step's upload goes out a frame later.
+- **Hint planes in the hub's map** (`vrstart_gen.py`, MAPPING.md): everything there but the sealing box is detail, so the first
+  detail brushes' planes cut every face across the whole map. Upright hint planes every 512 units give the tree its first cuts
+  instead. World triangles in the file 177,394 to 146,702; sent for the left eye 39.7k to 29.1k at the start, 59.7k to 40.4k at the
+  hills, 33.2k to 17.9k in the hut. The .bsp is 1.4 MB smaller. The surfaces' area, the collision hulls (a million points each) and the entities
+  are the same, with no holes over a million rays.
+  Pixels along the new cuts differ with MSAA on (a pixel crossed by a cut is shaded once for each face): 1.7 % of the west view over
+  30 of 765 at 4x, 0.04 % with MSAA off. The count of lone bright or dark pixels doesn't change: no sparkles.
+
+The new map on the headset, the boughs' cull and the lightmap's change in both, and the fixed foveation off (at 0.55 it costs 0.5-0.7 ms
+more than it saves; that it rests there by itself is not in this ship). Four launches in turn, old map -> new; the main thread is its p90:
+
+| view | GPU ms | main thread ms | fps |
+|---|---|---|---|
+| start | 11.18 -> 9.76 | 8.30 -> 7.90 | 84 -> 90 |
+| gate | 8.77 -> 7.82 | 8.94 -> 8.66 | 90 -> 90 |
+| hills | 12.67 -> 10.99 | 10.84 -> 9.97 | 73 -> 83 |
+| pier | 8.85 -> 8.59 | 7.15 -> 7.21 | 90 -> 90 |
+| range | 9.19 -> 8.68 | 8.55 -> 8.30 | 90 -> 90 |
+| trees | 9.05 -> 7.13 | 7.64 -> 7.45 | 90 -> 90 |
+| hut | 10.52 -> 8.95 | 10.21 -> 9.61 | 83 -> 89 |
+
+On the PC (RTX 4090, three runs of each map, alone on the machine) the new map is no slower: flat 3440x1440 with DLAA 0.02-0.05 ms less GPU
+of 3.0-3.4, the mock headset 0.05-0.13 less of 2.0-2.9. The one p99 that rose is the mock headset's GPU at the hills, +0.08.
+
+Tried and not kept:
+
+- **Positions in a buffer of their own** (for the pre-pass and the binning): no gain, up to 0.35 ms dearer at the hills.
+- **The menu panels** (A5): no gain.
+- **A coarser far terrain** (B1; cliff tolerance 10, far tolerance 32, ring points 90): only 6-13 % fewer world triangles after the
+  hint planes (hills 40.4k to 37.6k, trees 13.5k to 12.0k), while 1-7 % of most views' pixels change by more than 30 of 765, the rock
+  on the island itself among them. The other setting (5, 16, 120) leaks in qbsp.
