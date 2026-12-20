@@ -3123,6 +3123,14 @@ void VR_PickupTest_Frame ()
 		case 27:
 			qc::VR_FgAimTest_Start (game::self ()); // (the open palm's grab, live; VR_FgAimTest_Frame runs it on)
 			break;
+		case 28:
+			qc::VR_FgButtonTest_Run (game::self ()); // (gripgrab: vr_forcegrab_button's rules, scripted hand states)
+			break;
+		case 29:
+		case 30:
+		case 31:
+			qc::VR_FgAimTest_Start (game::self (), (int)ask - 28); // (gripgrab: the grip's pull, live)
+			break;
 	}
 	// self = oself;
 	G->self = Ent (oself);

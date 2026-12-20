@@ -2027,6 +2027,9 @@ vr_button_throw|2|Throwing and Physics|Thrown Things Press Buttons|Advanced Sett
 |2|Throwing and Physics|Reset This Page|Advanced Settings > Carrying and Throwing > Throwing and Physics > Reset This Page
 @page|1|Force Grab||Advanced Settings > Carrying and Throwing > Force Grab
 vr_forcegrab_mode|1|Force Grab|Force Grab|Advanced Settings > Carrying and Throwing > Force Grab > Force Grab
+vr_forcegrab_button|1|Force Grab|Force Grab Button|Advanced Settings > Carrying and Throwing > Force Grab > Force Grab Button
+vr_forcegrab_aim|1|Force Grab|Force Grab Aim|Advanced Settings > Carrying and Throwing > Force Grab > Force Grab Aim
+vr_forcegrab_leniency|1|Force Grab|Force Grab Leniency|Advanced Settings > Carrying and Throwing > Force Grab > Force Grab Leniency
 vr_forcegrab_bodies_block|1|Force Grab|Bodies Block|Advanced Settings > Carrying and Throwing > Force Grab > Bodies Block
 vr_forcegrab_catch_late|1|Force Grab|Catch Late|Advanced Settings > Carrying and Throwing > Force Grab > Catch Late
 vr_forcegrab_eligible_particles|1|Force Grab|Pointing Particles|Advanced Settings > Carrying and Throwing > Force Grab > Pointing Particles
@@ -3405,7 +3408,8 @@ vr_forcegrab_fx_along|2|Tunables|Effect Start: Towards Fingers|Advanced Settings
 vr_forcegrab_fx_out|2|Tunables|Effect Start: Off The Palm|Advanced Settings > Debug > Tunables > Effect Start: Off The Palm
 vr_forcegrab_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
 vr_forcegrab_cone|2|Tunables|Aim Cone|Advanced Settings > Debug > Tunables > Aim Cone
-vr_forcegrab_palm|2|Tunables|Open Palm Aims|Advanced Settings > Debug > Tunables > Open Palm Aims
+vr_forcegrab_lenient_least|2|Tunables|Least Leniency|Advanced Settings > Debug > Tunables > Least Leniency
+vr_forcegrab_lenient_most|2|Tunables|Most Leniency|Advanced Settings > Debug > Tunables > Most Leniency
 vr_forcegrab_flat_distance|2|Tunables|Flat-Screen Distance|Advanced Settings > Debug > Tunables > Flat-Screen Distance
 vr_forcegrab_flat_cone|2|Tunables|Flat-Screen Aim Cone|Advanced Settings > Debug > Tunables > Flat-Screen Aim Cone
 vr_forcegrab_flick_speed|2|Tunables|Flick Speed|Advanced Settings > Debug > Tunables > Flick Speed

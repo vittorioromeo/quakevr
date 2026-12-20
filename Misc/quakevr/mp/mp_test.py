@@ -4933,6 +4933,25 @@ def prefs(s):
 
     # (sysaudit2) The grapple rope's haptics (vr_grapple_haptics, QC VR_Grapple_Haptic's cvar_hget with self the player):
     # each player's own strength, B 0.25, A the default 1 -- it was the server's own for everyone (never sent).
+    # (gripgrab) The force grab's button, the list's later part (vr_prefs_wire.hpp prefCountFirst): B the grip, A the
+    # trigger; B's second, whole list taken after the first, A's first alone with the default for it.
+    b.cmd("vr_forcegrab_button 1")
+    got = {}
+    for _ in range(20):
+        got = prefs_report(s, srv)
+        if got.get(eb, {}).get("vr_forcegrab_button") == 1.0:
+            break
+    fb, fa = prefs_qc(srv, eb, ea, "vr_forcegrab_button"), prefs_qc(srv, ea, eb, "vr_forcegrab_button")
+    s.check("the force grab's button: B's the grip, A's the trigger",
+            got.get(eb, {}).get("vr_forcegrab_button") == 1.0 and fb == 1.0 and fa == 0.0,
+            "server: %s, QC: B %s, A %s" % (got, fb, fa))
+    b.cmd("vr_forcegrab_button 0")
+    for _ in range(20):
+        got = prefs_report(s, srv)
+        if "vr_forcegrab_button" not in got.get(eb, {"vr_forcegrab_button": 1}):
+            break
+    s.check("B's back to the trigger: his first list alone puts it back",
+            "vr_forcegrab_button" not in got.get(eb, {"vr_forcegrab_button": 1}), "server: %s" % got)
     b.cmd("vr_grapple_haptics 0.25")
     got = {}
     for _ in range(20):  # (a definite end: at most 20 reports)
