@@ -13,7 +13,6 @@
 // "shots": each landing drawn (the ghost, tinted) for a moment from the case's start, facing it, and a screenshot.
 // Ends "teleport snap: N passed, M failed".
 
-#include "vr_trace_hosted.hpp"
 #include "vr_teleport.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -103,8 +102,8 @@ struct SnapTest
     {
         glm::vec3 lo, hi;
         playerBox(seat, lo, hi);
-        const auto fit   = worldtrace::hostedMove(seat, o, lo, hi, o, MOVE_NOMONSTERS, 0);
-        const auto under = worldtrace::hostedMove(seat, o, lo, hi, o - glm::vec3{0.f, 0.f, 4.f}, MOVE_NOMONSTERS, 0);
+        const auto fit   = worldtrace::host().move(seat, o, lo, hi, o, MOVE_NOMONSTERS, 0);
+        const auto under = worldtrace::host().move(seat, o, lo, hi, o - glm::vec3{0.f, 0.f, 4.f}, MOVE_NOMONSTERS, 0);
         return fit && !fit->startsolid && under && under->fraction < 1.f && under->plane.normal[2] >= 0.7f;
     }
 
@@ -168,7 +167,7 @@ struct SnapTest
     {
         glm::vec3 lo, hi;
         playerBox(seat, lo, hi);
-        const auto tr = worldtrace::hostedMove(seat, a, lo, hi, b, MOVE_NOMONSTERS, 0);
+        const auto tr = worldtrace::host().move(seat, a, lo, hi, b, MOVE_NOMONSTERS, 0);
         return tr && !tr->startsolid && tr->fraction >= 1.f;
     }
 
@@ -265,7 +264,8 @@ struct SnapTest
                     {
                         const glm::vec3 p = c + d * out;
                         const glm::vec3 at{p.x, p.y, mn.z - lo.z + 18.f};
-                        const auto tr = worldtrace::hostedMove(seat, at, lo, hi, at - glm::vec3{0.f, 0.f, 64.f}, MOVE_NOMONSTERS, 0);
+                        const auto tr = worldtrace::host()
+                                            .move(seat, at, lo, hi, at - glm::vec3{0.f, 0.f, 64.f}, MOVE_NOMONSTERS, 0);
                         if (!tr || tr->startsolid || tr->fraction >= 1.f || tr->plane.normal[2] < 0.75f)
                         {
                             return za::nullOpt;

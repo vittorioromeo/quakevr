@@ -10322,10 +10322,20 @@ def climb_each(s, srv, mover, watcher, em, ew, label):
     mover.cmd("vr_mock_play; -graboff; -grabmain; vr_mock_hand head")
     start = put_at(srv, mover, em, CLIMB_SPOT, 0)  # (first: the watcher's spot is the last mover's, now on the ledge)
     put_at(srv, watcher, ew, CLIMB_WATCH, CLIMB_WATCH_YAW)
+    # A hanging body can replicate while its feet dangle (no host collision
+    # on either remote client). Require a real contact in both views.
+    observers = [(inst, inst.mark()) for inst in (mover, watcher)]
+    for inst, _ in observers:
+        inst.cmd("vr_debug_climb_feet 1")
     play(s, mover, "hang", hang_play())
     both = MV_CLIMB_OFF | MV_CLIMB_MAIN
     moves_until(s, srv, mover, watcher, em, label, "hangs", "both hands on the ledge (the server's holds and the copy's)",
                 lambda sv, cp: sv & both == both and int(cp["moves"][0]) & both == both and cp.get("climb", [-1.0])[0] >= 0.9, 60)
+    for inst, mark in observers:
+        ok = wait_quietly(inst, r"climbfoot [LR] (top|face) .*; [1-9]\d* traces", 1, mark, "climbing feet")
+        s.check("%s: %s places a foot against the ledge" % (label, inst.name),
+                ok is not None, ok[1] if ok is not None else "no foot contact")
+        inst.cmd("vr_debug_climb_feet 0")
     mover.cmd("vr_mock_play; -graboff; -grabmain")
     moves_until(s, srv, mover, watcher, em, label, "lets go", "no holds; the copy climbs no more",
                 lambda sv, cp: not sv & both and not int(cp["moves"][0]) & both and cp.get("climb", [-1.0])[0] == 0.0, 60)

@@ -387,7 +387,7 @@ shared process vr/vr_geomod_trace vr/vr_geomod_water_cost vr/vr_predict_log
 server authoritative vr/vr_carvesupport
 client local vr/vr_seatmenu vr/vr_seatrender
 client replicated vr/vr_carvesupport_view
-shared process vr/vr_seat_fixtures
+shared process vr/vr_seat_fixtures vr/vr_trace_binding
 server authoritative vr/vr_seat_observations
 client local vr/vr_clientprefs
 server authoritative vr/vr_clientprefs_server

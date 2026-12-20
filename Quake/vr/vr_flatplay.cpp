@@ -1321,7 +1321,7 @@ constexpr float jabThrough = 8.f;
 [[nodiscard]] float bodyAlong(const glm::vec3& org, const glm::vec3& dir, float most)
 {
     const za::Optional<trace_t> tr = worldtrace::move(org, glm::vec3{0.f}, glm::vec3{0.f}, org + dir * most, MOVE_NORMAL);
-    return tr ? worldtrace::bodyDistance(*tr, org, dir, most) : -1.f;
+    return tr && tr->ent ? worldtrace::host().bodyDistance(*tr, org, dir, most) : -1.f;
 }
 
 [[nodiscard]] glm::vec3 meleeAimPoint(
