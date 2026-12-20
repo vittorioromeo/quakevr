@@ -16730,3 +16730,32 @@ Tried and not kept:
 - **A coarser far terrain** (B1; cliff tolerance 10, far tolerance 32, ring points 90): only 6-13 % fewer world triangles after the
   hint planes (hills 40.4k to 37.6k, trees 13.5k to 12.0k), while 1-7 % of most views' pixels change by more than 30 of 765, the rock
   on the island itself among them. The other setting (5, 16, 120) leaks in qbsp.
+
+## questpanels: the hub's menu panels drawn again only when they change
+
+On the headset the hub's main-thread peaks at the hills and in the hut (2.0 and 2.8 ms) went away with its menu panels off. A panel's
+menu was drawn afresh far more often than it changed.
+
+- **Why, counted** (`vr_worldui_redraws [reset]`, also in the Debug menu: how often each panel was drawn, for which reason, its CPU time).
+  Every changed cvar redraws every visible panel, and two of them are no settings: `vr_blood_tally` and `vr_blood_tally_drawn`, the
+  counts of blood particles that the blood tests read. The drips raise them about 13 times a second (blood in a fight does too). They are now
+  `CVAR_COUNTER`: the engine's own counts, read as before, left out of `cvar_changes`.
+- **A moving pointer redraws its arrow alone.** The menu drawn last is still in the panels' shared canvas, so only the last step (the canvas
+  onto the panel's face, the arrow over it) is made again, by the same code. When another panel's menu has taken the canvas meanwhile, the
+  pointed one is drawn once in full.
+- **One menu a frame**: a panel under a pointer first, the others in turn. A panel's first drawing never waits.
+- The scrollbars' highlight is drawn from the pointer's place and was no part of what decides a redraw: it is now.
+
+Redraws in 10 s of play (the PC's mock headset, fixed 72 Hz frames), before -> after, the same with the hands posed or down but for a few:
+
+| view | drips on | drips off |
+|---|---|---|
+| hills, one panel | 104-108 -> 10 | 9-10 -> 10 |
+| hut, each of two panels | 53-55 -> 10 | 10 -> 10 |
+
+What is left is the one-second refresh. What it saves on the headset is not measured yet.
+
+`vr_worldui_face_test` (in front of two panels, as in the hut) compares each panel's picture with its whole menu drawn afresh in the same
+frame, every pixel: the pointer still, moving, gone, on two panels at once, a slider dragged (its own panel in every frame, both three frames
+after it is let go). No value differs, in a headset or on a flat screen. Against the build before, 23 of 28 eye pictures of the hut are the
+same; the other five differ by the selected row's blinking cursor, which blinks only when its menu is drawn (as before with a still pointer).
