@@ -2124,6 +2124,28 @@ def toolsync(s):
             math.dist(tuple(map(float, shape.groups())), tuple(map(float, preview.groups()))) <= 1.0,
             str(shape.groups() if shape else "missing"))
 
+    # B's armed menu comes from the game on the server. Select a gun and
+    # a blade, wait for the actual server-computed pose, then spawn.
+    b.cmd("vr_toolgun_tool 0; vr_toolgun_select_armed 0 4 2; vr_toolgun_test_aim ahead 96 -64")
+    end = time.time() + 20
+    while True:
+        mark = b.mark()
+        b.cmd("vr_toolgun_status")
+        _, status = b.wait(r"toolgun: armed kinds ", 10, mark, "B's armed choice")
+        ready = bool(re.search(r"kinds [1-9]\d* selected 1 ghost progs/\S+ progs/\S+", status))
+        if ready or time.time() >= end:
+            break
+        time.sleep(0.1)
+    s.check("B sees the armed roster and previews the grunt's shotgun and axe", ready, status.strip())
+    if not ready:
+        raise StepFailed("B has no armed preview")
+    since = srv.mark()
+    b.cmd("vr_toolgun_test_trigger 1; %svr_toolgun_test_trigger 0" % frames(3))
+    _, line = srv.wait(r"toolgun: spawned \d+ monster_vr_grunt at", 30, since, "B's armed grunt spawned")
+    num = int(re.search(r"spawned (\d+)", line).group(1))
+    seen, n = both_see(lambda sn: all(t for t, _ in sn), "both players see B's armed grunt")
+    s.check("A and B see the grunt the server spawned for B", True, line.strip())
+
 
 ROPE_CLIMB_AT = (200.0, -300.0, 24.0)    # mp_ropeclimb (vrropes): A's spot, facing north (the rope hung 96 ahead of him)
 ROPE_WATCH_AT = (200.0, -520.0, 24.0)    # B's, behind him, facing him

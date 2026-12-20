@@ -638,6 +638,7 @@ server authoritative vr/vr_walljump
 client replicated vr/vr_walljump_view
 shared stateless vr/vr_walljump_move
 server authoritative vr/vr_toolgun
+shared replicated vr/vr_toolgun_roster
 client local vr/vr_toolgun_commands
 client predicted vr/vr_toolgun_view
 shared stateless vr/vr_toolgun_catalog vr/vr_toolgun_geometry

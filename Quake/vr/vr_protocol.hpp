@@ -221,9 +221,11 @@ enum SvcQuakeVr : int
     QVR_SVC_TRACER_BATCH = 71, // [short entity][byte hand][coord3 from][byte count][count x coord3 to]: batched hitscan
                                // tracers sharing one muzzle (e.g. shotgun pellets), unreliable
     QVR_SVC_PORTALTURN = 72,   // [float yaw delta] immediately before this player's svc_setangle, same datagram
-    QVR_SVC_SHOOTLIGHT = 73, // [byte kind][long surface][byte region][short tile s][short tile t] (a hit: then [coord3
-                             // at][char3 normal*127][byte damage]): a lamp of a light texture hit (unreliable, to all)
-                             // or broken (reliable, each client in order: vr_shootlights.cpp; kinds there)
+    QVR_SVC_SHOOTLIGHT = 73,  // [byte kind][long surface][byte region][short tile s][short tile t] (a hit: then [coord3
+                              // at][char3 normal*127][byte damage]): a lamp of a light texture hit (unreliable, to all)
+                              // or broken (reliable, each client in order: vr_shootlights.cpp; kinds there)
+    QVR_SVC_TOOLCATALOG = 75, // Opt-in reliable answer to vr_toolact armed. [long generation][byte kind, 255 roster]
+                              // followed by bounded catalogue rows or this kind's two posed weapons.
     QVR_SVC_WORLDTEXT_LOOK = 74, // [short handle][byte worldtext::Look, + 128 greyed][float2 the room its letters have]
 };
 inline constexpr int ADHUD_DATA = 1 << 13; // STAT_QVR_ADHUD: AD's data in play on the server (vr_ad.cpp clientDataInPlay)

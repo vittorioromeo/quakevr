@@ -25,6 +25,8 @@
 
 #include "Zancle/Vocabulary/Optional.hpp"
 #include "vr_toolgun_local.hpp"
+#include "vr_map_authority.h"
+#include "vr_toolgun_roster.hpp"
 #include "q_types.h"
 
 #include "vr_hand.hpp"
@@ -283,48 +285,23 @@ void buildChoice(int i, Selection& sel)
 // comes or goes); the choice made of vr_toolgun_armed_kind, _weapon and _weapon2; its ghost's held weapons (QC
 // VR_AM_UiGhost: the layer's own pose of them on the body standing).
 
-constexpr int   armedMaxKinds   = 8;
-constexpr int   armedMaxWeapons = 96;
-constexpr int   armedMaxInfect  = 16;
-constexpr int   armedCodeTop    = 128;  // the "weapon" keys asked: 1..127 (QC VR_AG_Decode's codes; 120 the last now)
-constexpr float armedLift       = 24.f; // (the armed entries' lift: a monster's)
-
-struct ArmedKind
+struct ArmedCatalogue : ArmedRoster
 {
-    char name[32]{};
-    char spawn[48]{}; // its spawn function (monster_vr_grunt)
-    char model[64]{}; // its gunless model
-    int  frame{0};    // its stand frame (the ghost's)
-};
-
-struct ArmedWeapon
-{
-    int  code{0};
-    int  fits[armedMaxKinds]{}; // QC VR_AM_UiWeapon's for each kind: 0 not; 1 + 2 one-handed + 4 * its class
-    char name[40]{};
-    char model[64]{}; // the model it is drawn with in a hand (armedWeaponModel: found when first asked)
-    bool modelAsked{false};
-};
-
-struct ArmedCatalogue
-{
-    bool        valid{false};
-    int         generation{0}; // counts the rebuilds (the panel's lists follow)
     const void* progs{nullptr};
     float       ad{-1.f};
     float       knight{-1.f};  // (vr_agknight as listed: the knight's kind listed only with it on)
     float       dknight{-1.f}; // (vr_agdknight as listed: the death knight's likewise)
-    int         kindCount{0};
-    ArmedKind   kinds[armedMaxKinds];
-    za::InPlaceVector<ArmedWeapon, armedMaxWeapons> weapons; // by class (melee first), then code
-    int                                             infectCount{0};
-    char                                            infect[armedMaxInfect][24]{}; // QC's VR_INFECT_ROWS' names
+    // The studios' models are resolved lazily through the server VM.
+    struct Model
+    {
+        char name[64]{};
+        bool asked{};
+    } models[armedCodeTop]{};
 };
-
-
 seat::SharedWorld<ArmedCatalogue, seat::Replication::Authoritative> catalogue{"toolgun.catalogue"};
 // UI lists and previews can outlive a map. Never reuse their generation after a reset.
-mem::ServerCounter catalogueBuilds{};
+mem::ServerCounter                                               catalogueBuilds{};
+seat::PerMapConnection<double, seat::Replication::Authoritative> nextArmedReply{"toolgun.armedReply"};
 
 // The catalogue made again when the map, the progs or AD's data changed (the host frame, a game running).
 void armedRefresh()
@@ -372,6 +349,8 @@ void armedRefresh()
         progs::qcText(c.infect[i], sizeof(c.infect[i]), infectName, static_cast<float>(i));
     }
     c.weapons.clear();
+    for (auto& model : c.models)
+        model = {};
     for (int code = 1; code < armedCodeTop && c.weapons.size() < c.weapons.capacity(); code++)
     {
         ArmedWeapon w;
@@ -405,18 +384,7 @@ void armedRefresh()
             c.weapons[i]        = t;
         }
     }
-}
-
-[[nodiscard]] const ArmedWeapon* armedWeaponOf(int code)
-{
-    for (const ArmedWeapon& w : catalogue.get().weapons)
-    {
-        if (w.code == code)
-        {
-            return &w;
-        }
-    }
-    return nullptr;
+    publishRoster(c);
 }
 
 // The model weapon `code` is drawn with in a hand (QC VR_AM_UiGhost's prop, made on the first kind that holds it and
@@ -433,10 +401,11 @@ void armedRefresh()
     {
         return "";
     }
-    if (!w->modelAsked)
+    auto& loaded = catalogue.get().models[code];
+    if (!loaded.asked)
     {
-        w->modelAsked = true;
-        int kind      = 0;
+        loaded.asked = true;
+        int kind     = 0;
         while (kind < catalogue.get().kindCount && !w->fits[kind])
         {
             kind++;
@@ -448,49 +417,13 @@ void armedRefresh()
             const func_t          model = findFunction("VR_AM_UiGhostModel");
             if (ghost && model && progs::qcFloat(ghost, static_cast<float>(kind), static_cast<float>(code), 0.f) >= 1.f)
             {
-                progs::qcText(w->model, sizeof(w->model), model, 0.f);
+                progs::qcText(loaded.name, sizeof(loaded.name), model, 0.f);
             }
         }
     }
-    return w->model;
+    return loaded.name;
 }
 
-[[nodiscard]] int armedFits(int kind, int code)
-{
-    const ArmedWeapon* w = armedWeaponOf(code);
-    return w && kind >= 0 && kind < armedMaxKinds ? w->fits[kind] : 0;
-}
-
-// It may go in a pair (QC VR_AG_Pairable: a one-handed melee weapon, or a gun not too big to dual wield).
-[[nodiscard]] bool armedOneHanded(int kind, int code)
-{
-    return (armedFits(kind, code) & 2) != 0;
-}
-
-// The two held one in each hand (QC VR_AM_UiPairs, VR_AG_PairsFor): both pair, and both melee, both guns, or a gun in
-// the right hand and a one-handed blade in the left (a gun and an axe: QC vr_ag_gunaxe, as the replacements' own).
-[[nodiscard]] bool armedPairs(int kind, int code, int code2)
-{
-    const int  f1 = armedFits(kind, code), f2 = armedFits(kind, code2);
-    const bool m1 = (f1 >> 2) == VR_AG_CLASS_MELEE, m2 = (f2 >> 2) == VR_AG_CLASS_MELEE;
-    return code > 0 && code2 > 0 && (f1 & 2) && (f2 & 2) && (m1 == m2 || (!m1 && m2));
-}
-
-[[nodiscard]] const char* armedCodeName(int code)
-{
-    if (code == 0)
-    {
-        return "Random from Pool";
-    }
-    if (code < 0)
-    {
-        return "Unarmed";
-    }
-    const ArmedWeapon* w = armedWeaponOf(code);
-    return w ? w->name : "?";
-}
-
-// The ghost's held weapons made again for the choice (the host frame).
 void armedGhostRefresh(const Selection& sel, ArmedGhost& g)
 {
     if (!sel.armed || !catalogue.get().valid || !sv.active)
@@ -518,58 +451,6 @@ void armedGhostRefresh(const Selection& sel, ArmedGhost& g)
         g.origin[h] = progs::qcVec(origin, static_cast<float>(h));
         g.angles[h] = progs::qcVec(angles, static_cast<float>(h));
     }
-}
-
-// The choice made of the cvars (each made one the kind can have first: a weapon it can't hold random, a left hand's
-// weapon without a one-handed pair none).
-bool armedChoose(Selection& sel)
-{
-    armedRefresh();
-    const ArmedCatalogue& c = catalogue.get();
-    if (!c.valid || c.kindCount <= 0)
-    {
-        Con_Printf("toolgun: no armed monsters here (no game running)\n");
-        return false;
-    }
-    const int kind  = za::clamp(static_cast<int>(vr_toolgun_armed_kind.value), 0, c.kindCount - 1);
-    int       code  = static_cast<int>(vr_toolgun_armed_weapon.value);
-    int       code2 = static_cast<int>(vr_toolgun_armed_weapon2.value);
-    code            = code < 0 ? -1 : (code > 0 && !armedFits(kind, code) ? 0 : code);
-    code2           = armedPairs(kind, code, code2) ? code2 : 0;
-    const auto keep = [](cvar_t& cv, float v)
-    {
-        if (cv.value != v)
-        {
-            Cvar_SetValueQuick(&cv, v);
-        }
-    };
-    keep(vr_toolgun_armed_kind, static_cast<float>(kind));
-    keep(vr_toolgun_armed_weapon, static_cast<float>(code));
-    keep(vr_toolgun_armed_weapon2, static_cast<float>(code2));
-    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): kind < kindCount <= the catalogue's size
-    const ArmedKind& r = c.kinds[kind];
-    sel                = {};
-    sel.valid          = true;
-    sel.entry          = -1;
-    sel.armed          = true;
-    sel.kind           = kind;
-    if (code2 > 0)
-    {
-        q_snprintf(sel.label, sizeof(sel.label), "Armed %s: %s + %s", r.name, armedCodeName(code), armedCodeName(code2));
-    }
-    else
-    {
-        q_snprintf(sel.label, sizeof(sel.label), "Armed %s: %s", r.name, armedCodeName(code));
-    }
-    copyText(sel.classname, sizeof(sel.classname), r.spawn);
-    copyText(sel.model, sizeof(sel.model), r.model);
-    copyText(sel.key, sizeof(sel.key), "weapon");
-    sel.value = static_cast<float>(code);
-    copyText(sel.key2, sizeof(sel.key2), "weapon2");
-    sel.value2 = static_cast<float>(code2);
-    sel.lift   = armedLift;
-    sel.frame  = r.frame;
-    return true;
 }
 
 // The edicts a player's hands hold (carried props: not targets): the toolgun's seat's player's.
@@ -775,65 +656,97 @@ const char* spawnableUnavailableWhy(int i)
 }
 namespace armed
 {
+bool respond(const toolact::Action& a, sizebuf_s& msg, int slot)
+{
+    if (slot < 0 || slot >= MAX_SCOREBOARD)
+        return false;
+    double& next = nextArmedReply.get(slot);
+    if (realtime < next)
+        return false;
+    next = realtime + 0.1;
+    armedRefresh();
+    const auto& c = roster();
+    if (!c.valid)
+        return false;
+    // Negative kind polls the catalogue, never the pose. An unchanged
+    // catalogue needs no reply. A stale query always gets the current one.
+    const bool list = c.generation != a.num;
+    if (!list && a.kind < 0)
+        return true;
+    if (!list && (a.kind >= c.kindCount || !fits(a.kind, a.num2) || (a.flags && !pairs(a.kind, a.num2, a.flags))))
+        return false;
+
+    // Build atomically, reserving room for each fixed-capacity string's NUL.
+    constexpr int maxRoster = 10 + armedMaxKinds * (32 + 48 + 64 + 2) + armedMaxWeapons * (1 + 40 + armedMaxKinds) +
+                              armedMaxInfect * 24;
+    byte          data[maxRoster];
+    sizebuf_t     b{};
+    b.data    = data;
+    b.maxsize = sizeof(data);
+    MSG_WriteByte(&b, protocol::svc_quakevr);
+    MSG_WriteByte(&b, protocol::QVR_SVC_TOOLCATALOG);
+    MSG_WriteLong(&b, c.generation);
+    MSG_WriteByte(&b, list ? 255 : a.kind);
+    if (list)
+    {
+        MSG_WriteByte(&b, c.kindCount);
+        MSG_WriteByte(&b, static_cast<int>(c.weapons.size()));
+        MSG_WriteByte(&b, c.infectCount);
+        for (int i = 0; i < c.kindCount; i++)
+        {
+            const auto& row = c.kinds[i];
+            MSG_WriteString(&b, row.name);
+            MSG_WriteString(&b, row.spawn);
+            MSG_WriteString(&b, row.model);
+            MSG_WriteShort(&b, row.frame);
+        }
+        for (const ArmedWeapon& w : c.weapons)
+        {
+            MSG_WriteByte(&b, w.code);
+            MSG_WriteString(&b, w.name);
+            for (int i = 0; i < c.kindCount; i++)
+                MSG_WriteByte(&b, w.fits[i]);
+        }
+        for (int i = 0; i < c.infectCount; i++)
+            MSG_WriteString(&b, c.infect[i]);
+        next = realtime + 0.5;
+    }
+    else
+    {
+        Selection sel{};
+        sel.armed  = true;
+        sel.kind   = a.kind;
+        sel.value  = static_cast<float>(a.num2);
+        sel.value2 = static_cast<float>(a.flags);
+        ArmedGhost g{};
+        armedGhostRefresh(sel, g);
+        MSG_WriteByte(&b, a.num2);
+        MSG_WriteByte(&b, a.flags);
+        MSG_WriteByte(&b, g.count);
+        for (int i = 0; i < g.count; i++)
+        {
+            MSG_WriteString(&b, g.model[i]);
+            for (int j = 0; j < 3; j++)
+            {
+                MSG_WriteFloat(&b, g.origin[i][j]);
+                MSG_WriteFloat(&b, g.angles[i][j]);
+            }
+        }
+    }
+    if (msg.cursize + b.cursize > msg.maxsize)
+        return false;
+    SZ_Write(&msg, b.data, b.cursize);
+    return true;
+}
+
 void refresh()
 {
-    armedRefresh();
-}
-int generation()
-{
-    return catalogue.get().valid ? catalogue.get().generation : 0;
-}
-int kindCount()
-{
-    return catalogue.get().valid ? catalogue.get().kindCount : 0;
-}
-const char* kindName(int k)
-{
-    return k >= 0 && k < kindCount() ? catalogue.get().kinds[k].name : "";
-}
-const char* kindModel(int k)
-{
-    return k >= 0 && k < kindCount() ? catalogue.get().kinds[k].model : "";
-}
-const char* kindSpawn(int k)
-{
-    return k >= 0 && k < kindCount() ? catalogue.get().kinds[k].spawn : "";
-}
-int weaponCount()
-{
-    return catalogue.get().valid ? static_cast<int>(catalogue.get().weapons.size()) : 0;
-}
-int weaponCode(int i)
-{
-    return i >= 0 && i < weaponCount() ? catalogue.get().weapons[i].code : 0;
-}
-const char* codeName(int code)
-{
-    return armedCodeName(code);
-}
-int fits(int kind, int code)
-{
-    return armedFits(kind, code);
+    if (VR_HostsWorld())
+        armedRefresh();
 }
 const char* weaponModel(int code)
 {
     return armedWeaponModel(code);
-}
-bool oneHanded(int kind, int code)
-{
-    return armedOneHanded(kind, code);
-}
-bool pairs(int kind, int code, int code2)
-{
-    return armedPairs(kind, code, code2);
-}
-int infectCount()
-{
-    return catalogue.get().valid ? catalogue.get().infectCount : 0;
-}
-const char* infectName(int row)
-{
-    return row >= 0 && row < infectCount() ? catalogue.get().infect[row] : "";
 }
 } // namespace armed
 
@@ -1316,7 +1229,7 @@ edict_t* qvr::toolgun::armed::spawnAt(edict_t* player, int kind, int code, int c
     copyText(sel.key, sizeof(sel.key), "weapon");
     sel.value = static_cast<float>(code);
     copyText(sel.key2, sizeof(sel.key2), "weapon2");
-    sel.value2        = static_cast<float>(armedPairs(kind, code, code2) ? code2 : 0);
+    sel.value2        = static_cast<float>(qvr::toolgun::armed::pairs(kind, code, code2) ? code2 : 0);
     toolact::Action a = spawnAction(sel, feet + glm::vec3{0.f, 0.f, armedLift + 1.f}, glm::vec3{0.f, yaw, 0.f});
     a.flags           = (a.flags & ~toolact::spawnPermanent) | toolact::spawnQuiet;
     for (float& f : a.armour)
@@ -1413,8 +1326,8 @@ void spawnlist_f()
 // code and name and what each kind makes of it ("pair": it pairs, one in each hand; "one": held alone; "-": not held).
 void armedList_f()
 {
-    armedRefresh();
-    const ArmedCatalogue& c = catalogue.get();
+    armed::refresh();
+    const ArmedRoster& c = roster();
     if (!c.valid)
     {
         Con_Printf("armedlist: no game running\n");
@@ -1439,39 +1352,6 @@ void armedList_f()
         Con_Printf("armedlist: weapon %d \"%s\" class %d:%s\n", w.code, w.name, w.fits[0] / 4, fits);
     }
     Con_Printf("armedlist: %d kinds, %d weapons\n", c.kindCount, static_cast<int>(c.weapons.size()));
-}
-
-// The Armed Humanoid page's own choices (kind, right hand, left hand) back to their defaults (the grunt, a random
-// weapon from the pool, none in the left hand). Its Reset and Clear only reset the spawn's offsets or cleared the
-// selection, the page's lists keeping what they showed (his note vrragtriggers_2026-10-27_02-03-33: "the reset and
-// clear buttons in the armed humanoid toolgun UI don't seem to work properly").
-void armedDefaults()
-{
-    for (cvar_t* cv :
-         {&vr_toolgun_armed_kind,
-          &vr_toolgun_armed_weapon,
-          &vr_toolgun_armed_weapon2,
-          &vr_toolgun_armed_armor,
-          &vr_toolgun_armed_pieces,
-          &vr_toolgun_armed_infected,
-          &vr_toolgun_armed_elite,
-          &vr_toolgun_armed_altammo})
-    {
-        Cvar_SetQuick(cv, cv->default_string ? cv->default_string : "0");
-    }
-}
-
-
-bool resetArmedChoice(Selection& sel)
-{
-    armedDefaults();
-    armedRefresh();
-    return catalogue.get().valid && catalogue.get().kindCount > 0 && armedChoose(sel);
-}
-void clearArmedChoice(Selection& sel)
-{
-    armedDefaults();
-    sel = {};
 }
 
 // vr_toolgun_armed_infected_test: the Armed Humanoid page's Infected With on what it spawns: each armed kind with each
@@ -1957,7 +1837,7 @@ void armedPairTest_f()
     Cvar_SetValueQuick(&vr_toolgun_armed_kind, 0.f); // (the grunt)
     for (const Case& c : cases)
     {
-        const bool offered = armedPairs(0, c.code, c.code2);
+        const bool offered = qvr::toolgun::armed::pairs(0, c.code, c.code2);
         char       what[200];
         q_snprintf(what, sizeof(what), "%s: offered %d", c.what, offered);
         if (!offered || !c.pairs)

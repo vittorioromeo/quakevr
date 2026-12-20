@@ -1,5 +1,6 @@
 // Local UI and diagnostic commands. Entity changes use the same tool actions as the panel.
 #include "vr_toolgun_local.hpp"
+#include "vr_map_authority.h"
 #include "vr_toolgun_icons.hpp"
 #include "vr_toolgun_brush.hpp"
 #include "vr_box3d.hpp"
@@ -24,7 +25,8 @@ int selectedSpawnable()
 
 void selectSpawnable(int i, bool say)
 {
-    auto& state = tg();
+    auto& state        = tg();
+    state.pendingArmed = false;
     buildChoice(i, state.sel);
     if (state.sel.valid)
     {
@@ -47,6 +49,13 @@ bool chosen()
 void choose()
 {
     auto& state = tg();
+    refresh();
+    state.pendingArmed = !VR_HostsWorld() && !generation() && heldHand() >= 0;
+    if (state.pendingArmed)
+    {
+        state.sel = {};
+        return;
+    }
     if (armedChoose(state.sel))
         state.picking = false;
     Con_Printf("toolgun: spawn %s\n", tg().sel.valid ? tg().sel.label : "nothing");
@@ -129,6 +138,8 @@ void armedReset_f()
 {
     auto& state  = tg();
     state.offset = state.turn = glm::vec3{0.f};
+    armed::refresh();
+    state.pendingArmed = !VR_HostsWorld() && !armed::generation() && heldHand() >= 0;
     if (resetArmedChoice(state.sel))
         state.picking = false;
     Con_Printf("toolgun: armed humanoid reset (kind %g, right %g, left %g; offsets and turn reset)\n",
@@ -140,6 +151,7 @@ void armedReset_f()
 // vr_toolgun_armed_clear: the page's Clear: its choices to their defaults, nothing to spawn.
 void armedClear_f()
 {
+    tg().pendingArmed = false;
     clearArmedChoice(tg().sel);
     Con_Printf("toolgun: armed humanoid cleared (kind %g, right %g, left %g; spawn nothing)\n",
                vr_toolgun_armed_kind.value,
@@ -498,6 +510,11 @@ void toolgunStatus_f()
                    tg().gizmo.half.y,
                    tg().gizmo.half.z);
     }
+    Con_Printf("toolgun: armed kinds %d selected %d ghost %s %s\n",
+               armed::kindCount(),
+               armed::chosen() ? 1 : 0,
+               armed::ghostModel(0),
+               armed::ghostModel(1));
     Con_Printf("toolgun: joints %d\n", box3d::toolJointCount(0));
 }
 

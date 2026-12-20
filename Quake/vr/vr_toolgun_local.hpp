@@ -143,6 +143,8 @@ struct ToolgunState
     char      screen[96]{}, state[192]{}, label[64]{};
     int       madeRope{}, madeCount{};
     Selection sel;
+    double    nextRoster{}, nextPose{};
+    bool      pendingArmed{};
     glm::vec3 offset{0.f};    // the ghost's: forward (the gun's way, level), right, up (units)
     glm::vec3 turn{0.f};      // and its turn: pitch, yaw (added to facing you), roll (degrees)
     bool      picking{false}; // the next shot picks the selection

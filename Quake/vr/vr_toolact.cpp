@@ -26,6 +26,7 @@
 #include "vr_strings.hpp"
 #include "vr_testkit.hpp"
 #include "vr_toolgun_catalog.hpp"
+#include "vr_toolgun_armed.hpp"
 #include "vr_weapon_ids.h"
 
 #include "Zancle/Base/Assert.hpp"
@@ -68,6 +69,7 @@ constexpr Entry entries[] = {
     {Op::Pick,        "pick",         &serve::pick,        &View::pick},
     {Op::UnfreezeAll, "unfreeze_all", &serve::unfreezeAll, nullptr},
     {Op::LiquidPour,  "liquid_pour",  &serve::liquidPour,  nullptr},
+    {Op::Armed,       "armed",        &serve::armed,       nullptr},
 };
 // clang-format on
 constexpr int opCount = static_cast<int>(Op::Count);
@@ -615,6 +617,16 @@ void reply(const Action& r)
     }
     MSG_WriteByte(&m, svc_stufftext);
     MSG_WriteString(&m, text);
+}
+
+// Only an explicit query on a real connection gets this new reply.
+// Older clients never ask, and older hosts ignore unknown tool actions.
+Result serve::armed(const Action& a)
+{
+    TOOLACT_SERVES();
+    if (!dispatchNow.client)
+        return {};
+    return {toolgun::armed::respond(a, dispatchNow.client->message, progs::clientSlot(dispatchNow.actor)), 0};
 }
 
 int served(Op op)

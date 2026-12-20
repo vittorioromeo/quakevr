@@ -314,6 +314,26 @@ qvr::toolact::Result qvr::toolact::serve::spawn(const Action& a)
     {
         return {};
     }
+    if (sel.armed)
+    {
+        // The creator chooses the row and hands. Only the server chooses
+        // their class, models and spawn fields from its current catalogue.
+        armedRefresh();
+        const int right = a.value >= -1.f && a.value < armedCodeTop ? static_cast<int>(a.value) : -2;
+        const int left  = a.value2 >= 0.f && a.value2 < armedCodeTop ? static_cast<int>(a.value2) : -1;
+        if (sel.kind < 0 || sel.kind >= toolgun::armed::kindCount() || right < -1 || left < 0 ||
+            static_cast<float>(right) != a.value || static_cast<float>(left) != a.value2 ||
+            (right > 0 && !toolgun::armed::fits(sel.kind, right)) ||
+            (left && !toolgun::armed::pairs(sel.kind, right, left)) ||
+            ZA_STRCMP(sel.classname, toolgun::armed::kindSpawn(sel.kind)))
+            return {};
+        sel.entry       = -1;
+        sel.setModel    = false;
+        sel.weaponFlags = 0.f;
+        copyText(sel.model, sizeof(sel.model), toolgun::armed::kindModel(sel.kind));
+        copyText(sel.key, sizeof(sel.key), "weapon");
+        copyText(sel.key2, sizeof(sel.key2), "weapon2");
+    }
     const bool permanentToo = (a.flags & spawnPermanent) != 0 && !permanentRefused("Permanent spawn is made, not kept");
     const bool quiet        = (a.flags & spawnQuiet) != 0;
     const char* model       = sel.setModel ? sel.model : nullptr;
