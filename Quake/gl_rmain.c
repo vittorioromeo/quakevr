@@ -1699,7 +1699,7 @@ static void R_ShowBoundingBoxes (void)
 	VectorCopy (r_origin, query.eye);
 	for (i = 0; i < 3; i++)
 		query.reciprocal[i] = 1.f / (gl_farclip.value * vpn[i]);
-	SV_DebugBoxes (&query, &bbox_edicts);
+	Host_DebugQueries ()->boxes (&query, &bbox_edicts); // QVR: caller-owned snapshot
 	if (!VEC_SIZE (bbox_edicts.boxes))
 		return;
 

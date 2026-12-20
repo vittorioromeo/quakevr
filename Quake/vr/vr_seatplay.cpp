@@ -107,7 +107,7 @@ bool join(const int s, const int pad, const bool needGame = true)
         Con_Printf("seat_join: splitscreen needs a local multiplayer game (coop or deathmatch, maxplayers 2 or more)\n");
         return false;
     }
-    else if (svstatus::freeSlots() < 1)
+    else if (svstatus::queries().freeSlots() < 1)
     {
         Con_Printf("seat_join: the game is full (maxplayers %d)\n", svstatus::local().capacity);
         return false;
@@ -680,7 +680,7 @@ static void deskJoinLeave()
         }
         return;
     }
-    if (d > 0 || !localGameInPlay() || svstatus::local().capacity <= 1 || svstatus::freeSlots() < 1)
+    if (d > 0 || !localGameInPlay() || svstatus::local().capacity <= 1 || svstatus::queries().freeSlots() < 1)
     {
         return; // (in already, or no local multiplayer game with room yet: it joins when there is one)
     }
@@ -787,7 +787,7 @@ extern "C" void CL_SeatFrame()
         }
         else if (!connected && localGameInPlay())
         {
-            if (qvr::svstatus::local().capacity <= 1 || qvr::svstatus::freeSlots() < 1)
+            if (qvr::svstatus::local().capacity <= 1 || qvr::svstatus::queries().freeSlots() < 1)
             {
                 if (M_Splitscreen_Open())
                 {

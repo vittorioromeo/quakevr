@@ -283,4 +283,15 @@ void plateWhere(int subject, int code, int what, float* out)
     if (auto* e = progs::edictAt(subject))
         beastarmour::plateWhere(e, code, what, out);
 }
+extern constexpr Subject subject{.spawn         = spawn,
+                                 .clear         = clear,
+                                 .pose          = pose,
+                                 .frame         = frame,
+                                 .model         = model,
+                                 .valid         = valid,
+                                 .kill          = kill,
+                                 .checkJunction = checkJunction,
+                                 .plateWhere    = plateWhere,
+                                 .partFrame     = partFrame,
+                                 .cuirassGroup  = cuirassGroup};
 } // namespace qvr::armourstudio::hosted

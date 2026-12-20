@@ -3,7 +3,6 @@
 // entity was made (.vr_born: the props made since the map loaded). See vr_cheats.hpp.
 
 #include "vr_cheats_scene.hpp"
-#include "vr_svstatus.hpp"
 #include "vr_cheats.hpp"
 #include "q_items.h"
 #include "common.h"
@@ -272,17 +271,17 @@ void registerCommands()
 }
 
 
-Status hostedStatus(int seat)
+int playerBits(const edict_s* p)
 {
-    if (!svstatus::local().active)
-        return {};
-    const progs::ServerVm vm;
-    const auto*           p = progs::loopbackPlayer(seat);
+    using namespace protocol;
     if (!p)
-        return {};
+        return 0;
     const auto flags = static_cast<int>(p->v.flags);
     const auto move  = static_cast<int>(p->v.movetype);
-    return {(flags & FL_GODMODE) != 0, move == MOVETYPE_NOCLIP, (flags & FL_NOTARGET) != 0, move == MOVETYPE_FLY};
+    return ((flags & FL_GODMODE) ? moveStateGod : 0) | ((flags & FL_NOTARGET) ? moveStateNotarget : 0) |
+           (move == MOVETYPE_NOCLIP ? moveStateNoclip
+            : move == MOVETYPE_FLY  ? moveStateFly
+                                    : 0);
 }
 } // namespace qvr::cheats
 

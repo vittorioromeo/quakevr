@@ -338,7 +338,14 @@ test modules, and all shared-to-server or shared-to-client imports. Interactive 
 that need the rendered result use synchronous probes registered by the client at startup.
 Keep each probe specific to its fixture and leave gameplay independent of test registration.
 The reverse client-to-server/host inventory is checked separately in
-`Misc/quakevr/client_imports.txt`. After the December 20 split it contains 695 symbols.
+`Misc/quakevr/client_imports.txt`. The December 20 host and gameplay pass reduced it from 695 to 306 symbols.
+Use the active seat's movement bits for remote views. The local view can read its own
+player synchronously through the registered host queries. Never retain a player, edict
+or VM pointer between calls. The client requests portal geometry and the armed tool
+catalogue explicitly so older clients receive no unknown messages.
+The save browser shares campaign, run and preset metadata. Live state transitions
+stay with the host. A single background writer owns a complete snapshot while
+the main thread runs. A caller reusing that snapshot must wait for completion.
 Check both normal and non-unity Windows objects with `boundary_symbols.py --build <directory>`
 before retiring entries. Only use complete non-LTO development builds with tests.
 

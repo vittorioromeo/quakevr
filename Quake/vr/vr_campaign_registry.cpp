@@ -4,6 +4,13 @@
 #include "vr_campaign_registry.hpp"
 #include "vr_active_package.hpp"
 #include "vr_gamepaths.hpp"
+#include "vr_campaign_files.hpp"
+#include "vr_campaign_hosted.hpp"
+#include "vr_host_status.h"
+#include "vr_game_settings.h"
+#include "cvar.h"
+#include "Zancle/Base/Strstr.hpp"
+#include "Zancle/Base/Strlen.hpp"
 #include "vr_process.hpp"
 #include "vr_ad.hpp"
 #include "vr_dwell.hpp"
@@ -309,4 +316,54 @@ extern "C" int VR_CampaignForMap(const char* map)
     return qvr::files::gameDirAlreadyAdded(qvr::files::vrGameDir)
                ? campaignForMap(map, VR_ActiveCampaign())
                : VR_ActiveCampaign();
+}
+
+// Shared policy for menu availability and save headers. Nothing here mounts
+// data or changes the live server's campaign.
+namespace qvr::campaign
+{
+bool campaignMultiplayerRequested()
+{
+    return Cvar_VariableValue("coop") || Cvar_VariableValue("deathmatch") || VR_HostCapacity() > 1;
+}
+bool loadNeedsDisconnect()
+{
+    return VR_HostCapacity() != 1 || coop.value != 0.f || deathmatch.value != 0.f;
+}
+} // namespace qvr::campaign
+extern "C" int VR_CampaignUnavailable(int index)
+{
+    using namespace qvr::catalog;
+    using qvr::campaign::campaignMultiplayerRequested;
+    return index < 0 || index >= qvr::catalog::count || campaignAt(index).status != 1 || missingRequirement(index) ||
+           !campaignAt(index).nativeReady || (index >= 3 && missingLanguage(index)) ||
+           (soloOnly(index) && campaignMultiplayerRequested());
+}
+extern "C" int VR_SaveCampaign(const char* text)
+{
+    using qvr::catalog::campaignAt;
+    using qvr::files::gameDirAlreadyAdded;
+    using qvr::files::vrGameDir;
+    const char* marker  = ZA_STRSTR(text, "\"vr_save_packmask\"");
+    const char* context = ZA_STRSTR(text, "\"vr_save_campaign\"");
+    if (!marker || !context)
+    {
+        return -1;
+    }
+    if (!gameDirAlreadyAdded(vrGameDir))
+    {
+        return 0;
+    }
+    COM_Parse(marker + ZA_STRLEN("\"vr_save_packmask\""));
+    if (Q_atoi(com_token) != 1 + (campaignAt(1).status == 1) + 2 * (campaignAt(2).status == 1))
+    {
+        return -1;
+    }
+    COM_Parse(context + ZA_STRLEN("\"vr_save_campaign\""));
+    const int saved = Q_atoi(com_token);
+    if (saved < 0 || saved >= qvr::catalog::count || VR_CampaignUnavailable(saved))
+    {
+        return -1;
+    }
+    return saved;
 }

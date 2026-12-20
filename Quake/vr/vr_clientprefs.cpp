@@ -1,3 +1,4 @@
+#include "vr_local_pose.hpp"
 #include "vr_clientprefs.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -233,7 +234,7 @@ void mpPrefs_f()
         }
         Con_Printf("\n");
     }
-    printReceived();
+    localReceiver().printPreferences();
 }
 } // namespace
 void send(const SeatCtx& ctx)
@@ -282,20 +283,17 @@ void joined(int local, int slot)
 {
     if (slot < 0 || slot >= MAX_SCOREBOARD || local < 0 || local >= seat::maxSeats)
         return;
-    const seat::Scope scope{seat::at(local)};
-    heldpose::sendLocalOnJoin(slot);
+    const seat::Scope           scope{seat::at(local)};
+    [[maybe_unused]] const bool measured = heldpose::sendLocalOnJoin(slot);
+    const Receiver&             host     = localReceiver();
     for (int hand = 0; hand < 2; ++hand)
     {
-        held::setPlayerFist(slot, hand, held::fist(hand));
-        grip::setPlayerFrame(slot, hand, grip::ownFrame(hand));
-        gripfit::setPlayerRig(slot, hand, gripfit::ownRig(hand));
+        host.fist(slot, hand, held::fist(hand));
+        host.frame(slot, hand, grip::ownFrame(hand));
+        host.rig(slot, hand, gripfit::ownRig(hand));
     }
 #ifndef QVR_NO_TESTS
-    Con_DPrintf("seat_join_publish: seat=%d slot=%d measured=%d selected=%d\n",
-                local,
-                slot,
-                heldpose::hasJoinPose(slot),
-                ownSlot());
+    Con_DPrintf("seat_join_publish: seat=%d slot=%d measured=%d selected=%d\n", local, slot, measured, ownSlot());
 #endif
 }
 

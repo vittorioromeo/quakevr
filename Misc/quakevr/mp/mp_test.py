@@ -867,6 +867,22 @@ def portal_turn(s):
         _, line = inst.wait(r"Player pos: ", 10, mark, "view angles")
         return [float(v) for v in line.split(") ")[1].split()[:2]]
 
+    # Both remote views must see the portal geometry before crossing.
+    for inst in (a, b):
+        mark = inst.mark()
+        inst.cmd("vr_portals_view")
+        _, status = inst.wait(r"VR portals: looking through side .*\([1-9]\d* sides,", 8, mark, "the portal replica")
+        s.check("%s received all 32 portal sides" % inst.name, "(32 sides," in status, status)
+        mark = inst.mark()
+        inst.cmd("vr_portals_selfview_test sides")
+        _, status = inst.wait(r"vr_portals_selfview_test: .* passed,", 8, mark, "testing exits on the replica")
+        s.check("%s maps the gate exits" % inst.name, "32 passed, 0 failed" in status, status)
+    for walk in (0, 1):
+        mark = b.mark()
+        srv.cmd("vr_portals_walk %d" % walk)
+        _, status = b.wait(r"VR portal: replica .* walking %d \(flags\)" % walk, 8, mark, "updated portal flags")
+        s.check("B received walking %d without a geometry resend" % walk, True, status)
+
     before = view(a)
     ma, mb = a.mark(), b.mark()
     b.cmd("+forward")
@@ -1699,6 +1715,23 @@ def seat_matrix(s, listen):
                              "both players' calibrations reach the correct slots", tries=60)
     s.check("server and peers agree on both complete calibrations", True, "after %d reports" % count)
 
+    # Remote toggles must reach their own controls without changing the host's movement mode.
+    def noclip(client):
+        start = client.mark()
+        client.cmd("vr_cheats_status")
+        _, status = client.wait(r"vr_cheats_status: ", 10, start, "seat cheat status")
+        return "Noclip" in status
+
+    for enabled in (True, False):
+        b.cmd("noclip %d" % enabled)
+        for _ in range(40):
+            actual = noclip(b)
+            if actual == enabled:
+                break
+            time.sleep(0.05)
+        s.check("remote B sees noclip %d" % enabled, actual == enabled, str(actual))
+        s.check("A stays in walk mode when B changes noclip", not noclip(a), "B noclip %d" % enabled)
+
 
 def avatar(s):
     """B has A's avatar (QVR_SVC_AVATAR): his head and both drawn hands within 2 units of where the server has them from
@@ -2123,6 +2156,28 @@ def toolsync(s):
     s.check("B's preview matches the server anchor", bool(shape and preview) and
             math.dist(tuple(map(float, shape.groups())), tuple(map(float, preview.groups()))) <= 1.0,
             str(shape.groups() if shape else "missing"))
+
+    # B's armed menu comes from the game on the server. Select a gun and
+    # a blade, wait for the actual server-computed pose, then spawn.
+    b.cmd("vr_toolgun_tool 0; vr_toolgun_select_armed 0 4 2; vr_toolgun_test_aim ahead 96 -64")
+    end = time.time() + 20
+    while True:
+        mark = b.mark()
+        b.cmd("vr_toolgun_status")
+        _, status = b.wait(r"toolgun: armed kinds ", 10, mark, "B's armed choice")
+        ready = bool(re.search(r"kinds [1-9]\d* selected 1 ghost progs/v_shot\.mdl progs/v_axe\.mdl", status))
+        if ready or time.time() >= end:
+            break
+        time.sleep(0.1)
+    s.check("B sees the armed roster and previews the grunt's shotgun and axe", ready, status.strip())
+    if not ready:
+        raise StepFailed("B has no armed preview")
+    since = srv.mark()
+    b.cmd("vr_toolgun_test_trigger 1; %svr_toolgun_test_trigger 0" % frames(3))
+    _, line = srv.wait(r"toolgun: spawned \d+ monster_vr_grunt at", 30, since, "B's armed grunt spawned")
+    num = int(re.search(r"spawned (\d+)", line).group(1))
+    seen, n = both_see(lambda sn: all(t for t, _ in sn), "both players see B's armed grunt")
+    s.check("A and B see the grunt the server spawned for B", True, line.strip())
 
 
 ROPE_CLIMB_AT = (200.0, -300.0, 24.0)    # mp_ropeclimb (vrropes): A's spot, facing north (the rope hung 96 ahead of him)
@@ -8091,6 +8146,7 @@ def geomodwater(s):
     flood from his own copy of the carved world: the same flooded cells (their hash), its surface drawn (its models)."""
     srv, a, b, ea, eb = join(s, listen=True)
     a.cmd("god; notarget; vr_geomod 1")
+    sample_start = a.mark()
     for phase in ("blast water", "settle"):
         ok, line = geomod_verdict(s, a, "vr_geomodwater_test %s" % phase, "geomodwater_%s" % phase.split()[0])
         s.check("the host's %s (a wall under e1m1's water blasted, its crater flooded)" % phase, ok, line)
@@ -8107,6 +8163,14 @@ def geomodwater(s):
             got.get("side") == "replica" and got.get("hash") == want.get("hash") and got.get("cells") == want.get("cells"),
             "host %s, B %s" % (want, got))
     s.check("B draws its surface (his own models)", int(got.get("models", 0)) > 0, "%s" % got)
+    # Probe gameplay contents too. A matching flood mesh can still be dry for client traces.
+    _, line = a.wait(r"geomodwater_sample: ", 10, sample_start, "a flooded point in the carved wall")
+    point = " ".join(line.split("geomodwater_sample: ", 1)[1].split()[:3])
+    for owner in (a, b):
+        start = owner.mark()
+        owner.cmd("vr_geomod_water at " + point)
+        _, result = owner.wait(r"geomodwater_at: .*now=", 15, start, "contents in the carved wall")
+        s.check(owner.name + " sees water at the same carved point", "now=-3 " in result, result)
 
 
 TELECARVE_BLASTS = ("728 1856 -40 0 0 1", "752 1820 0 -1 0 0", "752 1892 0 -1 0 0", "768 1856 0 -1 0 0",
@@ -10322,10 +10386,20 @@ def climb_each(s, srv, mover, watcher, em, ew, label):
     mover.cmd("vr_mock_play; -graboff; -grabmain; vr_mock_hand head")
     start = put_at(srv, mover, em, CLIMB_SPOT, 0)  # (first: the watcher's spot is the last mover's, now on the ledge)
     put_at(srv, watcher, ew, CLIMB_WATCH, CLIMB_WATCH_YAW)
+    # A hanging body can replicate while its feet dangle (no host collision
+    # on either remote client). Require a real contact in both views.
+    observers = [(inst, inst.mark()) for inst in (mover, watcher)]
+    for inst, _ in observers:
+        inst.cmd("vr_debug_climb_feet 1")
     play(s, mover, "hang", hang_play())
     both = MV_CLIMB_OFF | MV_CLIMB_MAIN
     moves_until(s, srv, mover, watcher, em, label, "hangs", "both hands on the ledge (the server's holds and the copy's)",
                 lambda sv, cp: sv & both == both and int(cp["moves"][0]) & both == both and cp.get("climb", [-1.0])[0] >= 0.9, 60)
+    for inst, mark in observers:
+        ok = wait_quietly(inst, r"climbfoot [LR] (top|face) .*; [1-9]\d* traces", 1, mark, "climbing feet")
+        s.check("%s: %s places a foot against the ledge" % (label, inst.name),
+                ok is not None, ok[1] if ok is not None else "no foot contact")
+        inst.cmd("vr_debug_climb_feet 0")
     mover.cmd("vr_mock_play; -graboff; -grabmain")
     moves_until(s, srv, mover, watcher, em, label, "lets go", "no holds; the copy climbs no more",
                 lambda sv, cp: not sv & both and not int(cp["moves"][0]) & both and cp.get("climb", [-1.0])[0] == 0.0, 60)
@@ -12227,11 +12301,10 @@ def botgear_case(s, viewer, ent, label):
             "numbers)" % (label, viewer.name), g["turned"][0] == 1,
             "finite %d, tilt %.1f (at most 70), facing %.1f (at most 60), guns %.1f from their sheaths (at most %.1f)" % (
                 g["finite"][0], g["tilt"][0], g["facing"][0], g["hang"][0], g["hangmost"][0]))
-    # (fbmisc1123; his report 2026-11-23: guns floating off a copy's hips and chest, turned wrong, its chest sheaths out on
-    # the shoulders) each holstered gun and sheath where the viewer's own sits on his body, the same gun in the same holster
-    s.check("%s: %s draws its holstered guns and sheaths as its own sit on its body (within 7 cm and 20 degrees)" % (
-        label, viewer.name), g["vsown"][0] >= 4 and g["asown"][0] == 1,
-            "%d compared, farthest %.3f m, most turned %.1f degrees" % (g["vsown"][0], g["place"][0], g["axis"][0]))
+    if g["bot"][0]:
+        s.check("%s: %s draws the bot's holsters as its own sit (within 7 cm and 20 degrees)" % (
+            label, viewer.name), g["vsown"][0] >= 4 and g["sameprefs"][0] == 1 and g["asown"][0] == 1,
+                "%d compared, farthest %.3f m, most turned %.1f degrees" % (g["vsown"][0], g["place"][0], g["axis"][0]))
     for p in g["pieces"]:
         s.note(p)
     return g
@@ -12262,8 +12335,11 @@ def botgear(s):
     srv.cmd("vr_dm_test_who 1; vr_dm_test 23")
     _, ready = a.wait(r"dmtest: hold: .*(ready|FAIL)", 30, since_a, "player B held in front of A")
     s.check("player B held in front of A (vr_dm_test 23)", "FAIL" not in ready, ready.strip())
-    gb = botgear_case(s, a, eb, "the flat player B")
-    botgear_case(s, b, ea, "the VR player A")
+    botgear_case(s, a, eb, "the flat player B")
+    ga = botgear_case(s, b, ea, "the VR player A")
+    # Flat and VR chest holsters differ even at defaults. Compare each copy to its actual owner.
+    holstersync_pair(s, a, b, ea, eb)
+    holstersync_pair(s, b, a, eb, ea)
     if os.environ.get("MP_BOTGEAR_SHOTS"):
         s.note("screenshot (B sees A's holsters): %s" % b.screenshot("botgear_A"))
     srv.cmd("vr_dm_test 0")
@@ -12286,12 +12362,12 @@ def botgear(s):
     _, ready = a.wait(r"dmtest: hold: .*(ready|FAIL)", 30, since_a, "the bot held in front of A")
     s.check("the bot held in front of A (vr_dm_test 23)", "FAIL" not in ready, ready.strip())
     gbot = botgear_case(s, a, bots[0] + 1, "the bot")
-    if gb is not None and gbot is not None:
-        # (B's copy as his own client drew his holsters: what a bot's, placed by A's client, must look like)
-        dt, df = abs(gbot["tilt"][0] - gb["tilt"][0]), abs(gbot["facing"][0] - gb["facing"][0])
-        s.check("the bot's holsters lie as player B's (his client's own) do: tilt and facing within 20 degrees",
-                dt <= 20 and df <= 20, "bot tilt %.1f facing %.1f, B's %.1f and %.1f" % (
-                    gbot["tilt"][0], gbot["facing"][0], gb["tilt"][0], gb["facing"][0]))
+    if ga is not None and gbot is not None:
+        # Bots use the standing VR layout, as A does. B wears the flat chest rig.
+        dt, df = abs(gbot["tilt"][0] - ga["tilt"][0]), abs(gbot["facing"][0] - ga["facing"][0])
+        s.check("the bot's holsters lie as VR player A's do: tilt and facing within 20 degrees",
+                dt <= 20 and df <= 20, "bot tilt %.1f facing %.1f, A's %.1f and %.1f" % (
+                    gbot["tilt"][0], gbot["facing"][0], ga["tilt"][0], ga["facing"][0]))
     if os.environ.get("MP_BOTGEAR_SHOTS"):
         s.note("screenshot (A sees the bot's holsters): %s" % a.screenshot("botgear_bot"))
     srv.cmd("vr_dm_test 0")
@@ -15571,7 +15647,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["flatparry", "seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "hoses", "hoses_poison", "retransmit", "version", "portal_turn", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "hubmode", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "cutmode", "cutmode_vr", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "telecarve", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodobsidian", "geomodskyhole", "grassfire", "mossfire", "slide_grass"])
+    ap.add_argument("test", choices=["flatparry", "seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "hoses", "hoses_poison", "retransmit", "version", "portal_turn", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "hubmode", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "holstersway", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "cutmode", "cutmode_vr", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "telecarve", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodobsidian", "geomodskyhole", "grassfire", "mossfire", "slide_grass"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")

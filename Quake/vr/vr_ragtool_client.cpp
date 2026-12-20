@@ -75,6 +75,30 @@ void flatLinesProbe_f()
 } // namespace
 namespace qvr::ragtool
 {
+bool flagGiven()
+{
+    return COM_CheckParm("-ragtool") != 0;
+}
+void clientFrame()
+{
+    if (const auto* w = workbench(); w && w->panel->pendingLaunch)
+        w->launch();
+}
+static void cycleBehaviour()
+{
+    const int row  = za::clamp(static_cast<int>(vr_ragtool_behaviour.value), 0, behaviourCount() - 1);
+    const int next = (row + 1) % behaviourCount();
+    Cvar_SetValueQuick(&vr_ragtool_behaviour, static_cast<float>(next));
+    Con_Printf("ragtool: behaviour %s\n", behaviourLabel(next));
+}
+static void cycleModel()
+{
+    const int count = za::max(modelCount(), 1);
+    const int row   = za::clamp(static_cast<int>(vr_ragtool_model.value), 0, count - 1);
+    Cvar_SetValueQuick(&vr_ragtool_model, static_cast<float>((row + 1) % count));
+    Cbuf_AddText("vr_ragtool_spawn\n");
+}
+
 void registerOverlay()
 {
     Cmd_AddCommand("vr_flat_debug_lines_probe", flatLinesProbe_f); // the debug lines' frames over the flat view (tests)
@@ -82,7 +106,7 @@ void registerOverlay()
 void draw()
 {
     if (owns(CL_SeatIndex()))
-        showSubject(vrActive() ? 1.f : za::clamp(vr_ragtool_cam_dist.value / 40.f, 1.f, 12.f));
+        workbench()->showSubject(CL_SeatIndex(), vrActive() ? 1.f : za::clamp(vr_ragtool_cam_dist.value / 40.f, 1.f, 12.f));
 }
 } // namespace qvr::ragtool
 // ---- The engine's hooks (vr_api.h) ----
@@ -91,8 +115,9 @@ void draw()
 extern "C" int VR_RagtoolView(float* origin, float* angles)
 {
 
-    glm::vec3 focus{};
-    if (!ragtool::cameraFocus(CL_SeatIndex(), focus))
+    glm::vec3   focus{};
+    const auto* w = ragtool::workbench();
+    if (!w || !w->cameraFocus(CL_SeatIndex(), focus))
         return 0;
     const glm::vec3 a{cl.viewangles[0], cl.viewangles[1], 0.f};
     vec3_t          fwd, right, up, av{a.x, a.y, a.z};
@@ -149,8 +174,9 @@ extern "C" int VR_RagtoolKey(int key, int down)
         {
             vec3_t fwd, right, up, av{0.f, cl.viewangles[1], 0.f};
             AngleVectors(av, fwd, right, up);
-            ragtool::moveGoal(
-                glm::vec3{fwd[0], fwd[1], 0.f} * dy + glm::vec3{right[0], right[1], 0.f} * dx + glm::vec3{0.f, 0.f, dz});
+            ragtool::workbench()->moveGoal(CL_SeatIndex(),
+                                           glm::vec3{fwd[0], fwd[1], 0.f} * dy +
+                                               glm::vec3{right[0], right[1], 0.f} * dx + glm::vec3{0.f, 0.f, dz});
         }
         return 1;
     };

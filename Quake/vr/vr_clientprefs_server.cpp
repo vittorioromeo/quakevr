@@ -17,11 +17,13 @@
 
 
 #include "cvars/vr_cvars_net.hpp"
-#include "vr_cvars_util.hpp"
+#include "vr_local_pose.hpp"
+#include "vr_mpavatar_cal.hpp"
+#include "vr_player_dimensions.hpp"
 #include "vr_grip.hpp"
 #include "vr_gripfit.hpp"
 #include "vr_held.hpp"
-#include "vr_heldpose.hpp"
+#include "vr_heldpose_wire.hpp"
 #include "vr_moveguard.hpp"
 #include "vr_progs.hpp"
 #include "vr_tunables_api.hpp"
@@ -45,7 +47,6 @@ using namespace wire;
 namespace
 {
 
-Catalogue settings{}; // seat-shared: stable cvar registry, independent of maps
 struct Received
 {
     glm::vec4 fist[2][maxFistSpheres]{};
@@ -243,46 +244,6 @@ void prefsQc_f()
 } // namespace
 
 
-const Catalogue& catalogue()
-{
-    auto& prefs = settings;
-    if (prefs.resolved)
-    {
-        return prefs;
-    }
-    for (int i = 0; i < prefCount; i++)
-    {
-        const cvar_t* var = Cvar_FindVar(prefNames[i]);
-        prefs.vars[i]     = var ? var : tunableFind(prefNames[i]);
-    }
-    prefs.resolved = true;
-    // The list against the settings' kinds (vr_cvars.inc's QVR_PREF): each setting of it says QVR_PREF (a tuning
-    // constant has no row to say it), and none says it that is not in it.
-    for (int i = 0; i < prefCount; i++)
-    {
-        if (prefs.vars[i] && Cvar_FindVar(prefNames[i]) && cvars::kindOf(prefs.vars[i]) != cvars::Kind::Pref)
-        {
-            Con_Warning("vr_clientprefs: %s is a per-player preference, but its vr_cvars.inc row says %s\n",
-                        prefNames[i],
-                        cvars::kindName(cvars::kindOf(prefs.vars[i])));
-        }
-    }
-    cvars::forEachWithKind([&](const cvar_t* var, cvars::Kind kind)
-    {
-        bool listed = false;
-        for (int i = 0; i < prefCount && !listed; i++)
-        {
-            listed = prefs.vars[i] == var;
-        }
-        if (kind == cvars::Kind::Pref && !listed)
-        {
-            Con_Warning("vr_clientprefs: %s says QVR_PREF in vr_cvars.inc but is not in the preferences sent (prefNames)\n",
-                        var->name);
-        }
-    });
-
-    return prefs;
-}
 void printReceived()
 {
     const auto& prefs = catalogue();
@@ -335,23 +296,6 @@ void printReceived()
     }
 }
 
-int indexOf(const cvar_t* var)
-{
-    if (var == &vr_net_rate)
-    {
-        return netRatePref; // (the per-frame one: no search)
-    }
-    const auto& prefs = catalogue();
-    for (int i = 0; i < prefCount; i++)
-    {
-        if (var && prefs.vars[i] == var)
-        {
-            return i;
-        }
-    }
-    return -1;
-}
-
 float value(int pref, const cvar_t* var, const edict_t* player)
 {
     if (pref >= 0 && pref < prefCount && player && sv.active && qcvm == &sv.qcvm) // (a slot without them: the own)
@@ -391,8 +335,31 @@ float forQc(int pref, const cvar_t* var)
     return var ? var->value : 0.f;
 }
 
+// Keep the full-precision local sample synchronous. The receiver writes directly
+// to the same per-connection storage as the network command handlers.
+static bool publish(int                          slot,
+                    const heldpose::Placement&   pose,
+                    const mpavatar::Calibration& calibration,
+                    bool                         flat,
+                    float                        interval,
+                    mpavatar::Standing           stance)
+{
+    const bool ready = heldpose::acceptLocal(slot, pose);
+    mpavatar::calibration::accept(slot, calibration, flat, interval, stance);
+    return ready;
+}
 void serverCommands()
 {
+    static constexpr Receiver receiver{.publish          = publish,
+                                       .fist             = held::setPlayerFist,
+                                       .frame            = grip::setPlayerFrame,
+                                       .rig              = gripfit::setPlayerRig,
+                                       .printDrawn       = heldpose::printServer,
+                                       .printPreferences = printReceived,
+                                       .printAvatars     = mpavatar::calibration::printHosted,
+                                       .printCalibration = mpavatar::calibration::printSlots};
+    attach(receiver);
+    Cmd_AddCommand("vr_grip_fit_last", gripfit::last_f);
     Cmd_AddCommand("vr_mp_prefs_qc", prefsQc_f);
     Cmd_AddCommand_ClientCommand("vr_prefs", prefs_f);
     Cmd_AddCommand_ClientCommand("vr_rig", rig_f);

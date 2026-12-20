@@ -254,7 +254,7 @@ extern "C" int VR_SeatMenusPause()
     {
         return 0;
     }
-    return qvr::menuserver::allLocal() ? 1 : 0;
+    return qvr::menuserver::local().allLocal() ? 1 : 0;
 }
 
 // ---- vr_seat_menu_test ----------------------------------------------------------------------------------------------

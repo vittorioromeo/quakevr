@@ -1,3 +1,4 @@
+#include "vr_geomod_replay.hpp"
 // vr_drillsound.cpp -- the drill's motor and its bit's grind on a wall (vr_drillsound.hpp).
 
 #include "vr_drillsound.hpp"
@@ -202,7 +203,7 @@ void lookAtWall(Voice& v, const view::ViewEntity& ve, int flags)
     else if (tr.fraction < 1.f)
     {
         char tex[16];
-        if (geomod::textureAt(glm::dvec3{geom::vec(tr.endpos)}, glm::dvec3{geom::vec(tr.plane.normal)}, tex))
+        if (geomodnet::runtime().textureAt(glm::dvec3{geom::vec(tr.endpos)}, glm::dvec3{geom::vec(tr.plane.normal)}, tex))
         {
             const blastcarve::Material m = blastcarve::materialOf(tex);
             surface = m == blastcarve::Material::Metal  ? Metal

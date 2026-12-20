@@ -1,9 +1,11 @@
+#include "vr_pose_hosts.hpp"
 // vr_view_hands.cpp -- the hands' set-up: fingers and grasps, pushing against walls and props, the rigged hand
 // (setupRigHand), ground and free spots, limb holds, setupHand and drawHand.
 // Split from vr_view.cpp (a pure move); what they share is in vr_view_internal.hpp.
 
 #include "vr_svstatus.hpp"
 #include "vr_hand_observations.hpp"
+#include "vr_netragdoll.hpp"
 #include "vr_seat_observations.hpp"
 #include <stdio.h>
 #include "q_types.h"
@@ -3233,7 +3235,7 @@ namespace
 {
     const int num = static_cast<int>(&e - cl_entities);
 
-    return handobs::resting(CL_SeatIndex(), num, hand);
+    return svstatus::local().active && qvr::localpose::host().hands.resting(CL_SeatIndex(), num, hand);
 }
 } // namespace
 
@@ -3505,8 +3507,12 @@ bool holdsBody(int hand)
     {
         return true;
     }
+    if (cls.state != ca_connected)
+        return false;
+    if (!svstatus::local().active)
+        return netrag::holdsBody(CL_SeatIndex(), hand);
     box3d::RagdollHold h;
-    return svstatus::local().active && cls.state == ca_connected && handobs::body(CL_SeatIndex(), hand, h);
+    return qvr::localpose::host().hands.body(CL_SeatIndex(), hand, h);
 }
 
 namespace
@@ -3532,8 +3538,8 @@ namespace
     {
         return false;
     }
-    if (box3d::PropDragHold d;
-        handobs::drag(CL_SeatIndex(), hand, d) && d.num > 0 && d.num < cl.num_entities && cl_entities[d.num].model)
+    if (box3d::PropDragHold d; qvr::localpose::host().hands.drag(CL_SeatIndex(), hand, d) && d.num > 0 &&
+                               d.num < cl.num_entities && cl_entities[d.num].model)
     {
         const entity_t& ent = cl_entities[d.num];
         out.num             = d.num;
@@ -3548,7 +3554,7 @@ namespace
         // as drawn, as a ragdoll's limb is (ragdoll::drawnPart, below).
         glm::vec3 svOrigin{0.f}, svAngles{0.f};
 
-        const bool found = handobs::transform(d.num, svOrigin, svAngles);
+        const bool found = qvr::localpose::host().hands.transform(d.num, svOrigin, svAngles);
         out.pos          = d.at;
         out.turn         = d.turn;
         if (found)
@@ -3563,7 +3569,7 @@ namespace
         return true;
     }
     box3d::RagdollHold h;
-    if (!handobs::body(CL_SeatIndex(), hand, h))
+    if (!qvr::localpose::host().hands.body(CL_SeatIndex(), hand, h))
     {
         return false;
     }
@@ -3607,7 +3613,7 @@ bool tugGrab(int hand, const LimbHold& limb, TugGrab& out)
     }
 
     glm::vec3 holdAt{}, server{}, angles{};
-    const int prop = handobs::tug(CL_SeatIndex(), hand, limb.num, holdAt, server, angles);
+    const int prop = qvr::localpose::host().hands.tug(CL_SeatIndex(), hand, limb.num, holdAt, server, angles);
     if (prop <= 0 || prop >= cl.num_entities || !cl_entities[prop].model)
         return false;
     entity_t pose{};
@@ -4465,7 +4471,7 @@ void skewerDrawnHand(const hands::State& s, int hand, glm::vec3& pos, glm::vec3&
     SkewerPin&  pin   = vh().skewerPins[hand];
     const float dt    = pin.last >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - pin.last, 0.1)) : 0.f;
     pin.last          = vr_gametime;
-    const int  num    = handobs::skewerGripped(CL_SeatIndex(), hand);
+    const int  num    = svstatus::local().active ? qvr::localpose::host().hands.skewerGripped(CL_SeatIndex(), hand) : 0;
     const bool usable = num > 0 && num < cl.num_entities && cl_entities[num].model;
     if (usable && (num != pin.ent || pin.weight <= 0.f))
     {
@@ -4480,7 +4486,7 @@ void skewerDrawnHand(const hands::State& s, int hand, glm::vec3& pos, glm::vec3&
         // gib1, more off a limb. (vr_embed_probe_gibsnap: cm it snapped.)
 
         glm::vec3 at{}, origin{}, angles{};
-        if (handobs::skewerPoint(num, at, origin, angles))
+        if (qvr::localpose::host().hands.skewerPoint(num, at, origin, angles))
         {
             entity_t server{};
             for (int i = 0; i < 3; i++)
@@ -5336,7 +5342,7 @@ void noteHoldArm(int hand, float past, const glm::vec3& pos)
         glm::vec3 server{0.f}, serverAngles{0.f};
 
         const double svTime = svstatus::local().mapTime;
-        handobs::transform(h.num, server, serverAngles);
+        qvr::localpose::host().hands.transform(h.num, server, serverAngles);
         Con_Printf("holdjit3: %d %d %.2f %.2f %.2f %.2f %.2f %.2f %.3f\n",
                    host_framecount,
                    hand,

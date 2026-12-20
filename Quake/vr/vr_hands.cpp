@@ -502,7 +502,7 @@ void updateRoomscale(const TrackingState& t, float m2u, const glm::vec3& body)
                                   : 1.f;
         speed               = za::max(speed, length / 0.25f) * (1.f - ls.hold) * going;
     }
-    if (length > 0.01f && speed > 0.f && !noclip_anglehack)
+    if (length > 0.01f && speed > 0.f && !CL_NoclipActive())
     {
         const float     step = za::min(length, speed * dt);
         const glm::vec3 to   = body + rig().lean * (step / length);
@@ -766,7 +766,7 @@ void easeStairs(const entity_t& player)
     }
     rig().lastRawOrigin      = rig().state.playerOrigin;
     rig().lastRawOriginValid = true;
-    if (!noclip_anglehack && cl.onground && z - smoothZ > 0.f && lastTime >= 0.0)
+    if (!CL_NoclipActive() && cl.onground && z - smoothZ > 0.f && lastTime >= 0.0)
     {
         if (cl.time != lastTime)
         {
@@ -1209,7 +1209,7 @@ void stickTurn(float degrees, bool snap)
     {
         const glm::vec3 turned = rotateYaw(rig().lean, degrees);
         const glm::vec3 swing  = rig().lean - turned; // the box's move to keep the head where it is
-        if (mode >= 2 && !snap && rig().lastBodyValid && glm::length(swing) > 1e-3f && !noclip_anglehack)
+        if (mode >= 2 && !snap && rig().lastBodyValid && glm::length(swing) > 1e-3f && !CL_NoclipActive())
         {
             // As the body sliding back under the head: not into a wall, nor off a ledge (leant out over a drop and
             // turning, the body would swing out over it).

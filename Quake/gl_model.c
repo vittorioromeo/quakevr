@@ -44,7 +44,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "cvar.h"
 #include "cmd.h"
 #include "crc.h"
-#include "server.h"
+#include "vr/vr_host_status.h" // QVR: model names only, independent of server edicts
 #include "console.h"
 #include "modelgen.h"
 #include "spritegn.h"
@@ -2590,7 +2590,7 @@ static void Mod_LoadBrushModel (qmodel_t *mod, void *buffer, const char *modelFi
 	MOD_STEP ("marksurfaces", Mod_LoadMarksurfaces (&header->lumps[LUMP_MARKSURFACES], bsp2));
 	// QVR END
 
-	if (mod->bspversion == BSPVERSION && external_vis.value && sv.modelname[0] && !q_strcasecmp(loadname, sv.name))
+	if (mod->bspversion == BSPVERSION && external_vis.value && VR_HostModelName ()[0] && !q_strcasecmp(loadname, VR_HostMapName ())) // QVR: host map identity
 	{
 		FILE* fvis;
 		Con_DPrintf("trying to open external vis file\n");
@@ -2666,7 +2666,7 @@ visdone:
 		//johnfitz
 
 		//johnfitz -- correct physics cullboxes so that outlying clip brushes on doors and stuff are handled right
-		if (i > 0 || strcmp(mod->name, sv.modelname) != 0) //skip submodel 0 of sv.worldmodel, which is the actual world
+		if (i > 0 || strcmp(mod->name, VR_HostModelName ()) != 0) // QVR: skip submodel 0 of sv.worldmodel, which is the actual world
 		{
 			// start with the hull0 bounds
 			VectorCopy (mod->maxs, mod->clipmaxs);

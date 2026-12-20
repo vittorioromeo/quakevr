@@ -504,7 +504,10 @@ else()
 endif()
 option(QVR_MIMALLOC "mimalloc as the process's heap (malloc/free, new/delete)" ${QVR_MIMALLOC_DEFAULT})
 set(QVR_CRTHEAP_SRC "${CMAKE_CURRENT_LIST_DIR}/vr_crtheap.c" "${CMAKE_CURRENT_LIST_DIR}/vr_crtheap_info.c")
-target_sources(ironwail PRIVATE ${QVR_CRTHEAP_SRC})
+# The process allocator and heap telemetry are common to client and server.
+# Keep the overrides as individual objects with their own compile options.
+target_sources(qvr_engine_shared PRIVATE ${QVR_CRTHEAP_SRC})
+set_source_files_properties(${QVR_CRTHEAP_SRC} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
 set_source_files_properties(${QVR_CRTHEAP_SRC} PROPERTIES SKIP_PRECOMPILE_HEADERS ON INCLUDE_DIRECTORIES "${CMAKE_CURRENT_LIST_DIR}/external/mimalloc/include")
 if (QVR_MIMALLOC)
 	add_library(qvr_mimalloc OBJECT "${CMAKE_CURRENT_LIST_DIR}/external/mimalloc/src/static.c")

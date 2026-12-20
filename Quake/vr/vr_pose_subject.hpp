@@ -24,14 +24,17 @@ struct Sample
     int       weapon{};
     bool      aiming{}, valid{};
 };
-int    previewKind(int ent);
-void   removePreview(int seat, int ent);
-int    addPreview(int kind, int first, int second, const glm::vec3& at, float yaw);
-void   holdPreview(int ent, float yaw, bool aimed, const glm::vec3& at);
-Sample sample(int ent);
-void   seed(int ent, Choice& choice);
-int    replace(int seat, int ent, const Choice& choice);
-void   stop(int aimedEnt, int dazzleEnt);
-void   hold(int ent, bool aimed, bool dazzle, glm::vec3 at, int bayonet, int& aimedEnt, int& dazzleEnt);
+struct Subject
+{
+    int (&previewKind)(int ent);
+    void (&removePreview)(int seat, int ent);
+    int (&addPreview)(int kind, int first, int second, const glm::vec3& at, float yaw);
+    void (&holdPreview)(int ent, float yaw, bool aimed, const glm::vec3& at);
+    Sample (&sample)(int ent);
+    void (&seed)(int ent, Choice& choice);
+    int (&replace)(int seat, int ent, const Choice& choice);
+    void (&stop)(int aimedEnt, int dazzleEnt);
+    void (&hold)(int ent, bool aimed, bool dazzle, glm::vec3 at, int bayonet, int& aimedEnt, int& dazzleEnt);
+};
 } // namespace hosted
 } // namespace qvr::posestudio::pages

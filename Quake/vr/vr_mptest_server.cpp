@@ -1,3 +1,20 @@
+#include "vr_pose_hosts.hpp"
+namespace qvr::held
+{
+extern const Queries queries;
+}
+namespace qvr::handobs
+{
+extern const Queries queries;
+}
+namespace qvr::armourstudio::hosted
+{
+extern const Subject subject;
+}
+namespace qvr::posestudio::pages::hosted
+{
+extern const Subject subject;
+}
 #include "vr_mptest_hosted.hpp"
 #include "q_types.h"
 #include "cvars/vr_cvars_mp.hpp"
@@ -216,6 +233,11 @@ extern "C" void VR_MpTestInit(void)
     }
     // Register the network commands even on hosts that never initialize a local view.
     qvr::lagcomp::init();
+    static constexpr qvr::localpose::Hosts hosts{qvr::held::queries,
+                                                 qvr::handobs::queries,
+                                                 qvr::armourstudio::hosted::subject,
+                                                 qvr::posestudio::pages::hosted::subject};
+    qvr::localpose::attach(hosts);
     qvr::clientprefs::serverCommands();
     qvr::heldpose::serverCommands();
     qvr::playercolour::registerHue();

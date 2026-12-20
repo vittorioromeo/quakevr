@@ -1,3 +1,4 @@
+#include "vr_carry2h.hpp"
 #include "vr_hand_observations.hpp"
 #include "vr_progs.hpp"
 #include "vr_box3d.hpp"
@@ -81,4 +82,12 @@ bool skewerPoint(int num, glm::vec3& point, glm::vec3& origin, glm::vec3& angles
     }
     return 0;
 }
+extern constexpr Queries queries{.resting         = resting,
+                                 .body            = body,
+                                 .drag            = drag,
+                                 .transform       = transform,
+                                 .tug             = tug,
+                                 .skewerGripped   = skewerGripped,
+                                 .skewerPoint     = skewerPoint,
+                                 .reachesSkewered = carry2h::reachesSkewered};
 } // namespace qvr::handobs

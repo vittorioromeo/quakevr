@@ -1256,7 +1256,7 @@ void timingColumns(Columns& c, const Readers& r)
     column(c, "sound_channels", "%.1f", f.channels / n);
     column(c, "texts", "%.1f", f.texts / n);
 
-    const auto e = svstatus::countEdicts();
+    const auto e = svstatus::queries().countEdicts();
     column(c, "edicts", "%d", e.inUse);
     column(c, "edicts_high", "%d", e.highest);
     column(c, "monsters", "%d", e.monsters);
@@ -2929,7 +2929,6 @@ extern "C" void VR_ClientInit()
     avatar::init();               // vr_body_pitch, vr_body_pitch_test (vr_avatar_pitch.cpp)
     Cmd_AddCommand("vr_carry_check", held::carryCheck_f);
     Cmd_AddCommand("vr_held_report", held::heldReport_f); // what each hand is drawn holding (attach_test.sh)
-    Cmd_AddCommand("vr_grip_fit_last", gripfit::last_f);
     Cmd_AddCommand("vr_grip_fit_drawn", gripfit::drawn_f);
     Cmd_AddCommand("vr_hand_reload", handrig::reload_f);
     Cmd_AddCommand("vr_modelmetadata_test", [] { modelmeta::test(cl.model_precache, MAX_MODELS); });

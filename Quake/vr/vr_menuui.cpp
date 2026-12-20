@@ -1002,7 +1002,7 @@ QuickSaveSeen quickSaveSeen;
         {
             return "Ironman: no saving";
         }
-        if (qvr::menuserver::noMonsters())
+        if (qvr::svstatus::local().noMonsters)
         {
             return "Cannot save with nomonsters";
         }
@@ -6338,7 +6338,7 @@ extern "C" int VR_MenuRunsGame()
         case m_game:
         case m_gamepad:
         case m_vr:
-            return !qvr::menuserver::monsterHunting();
+            return !qvr::menuserver::local().monsterHunting();
         default:
             return 0;
     }

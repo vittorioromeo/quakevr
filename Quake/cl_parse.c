@@ -514,7 +514,7 @@ static void CL_ParseServerInfoRun (void)
 
 	Hunk_Check ();		// make sure nothing is hurt
 
-	noclip_anglehack = false;		// noclip is turned off at start
+	// QVR: movement flags reset with the rest of the seat stats.
 
 	warn_about_nehahra_protocol = true; //johnfitz -- warn about nehahra protocol hack once per server connection
 

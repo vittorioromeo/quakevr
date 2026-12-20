@@ -3,11 +3,13 @@
 #include "vr_api_fs.h"
 #include "vr_api_content.h"
 #include "vr_config.hpp"
+#include "vr_trace_hosted.hpp"
 #include "vr_flatkick_marker.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_jobs.hpp"
 #include "vr_ragtool.hpp"
 #include "vr_arenadirector.hpp"
+#include "vr_arenawaves.hpp"
 #include "vr_armourdata.hpp"
 #include "vr_restocktest.hpp"
 #include "vr_meleeaudit.hpp"
@@ -69,6 +71,7 @@
 #include "vr_blowline.hpp"
 #include "vr_mapstyle.hpp"
 #include "vr_geomod.hpp"
+#include "vr_geomod_replay.hpp"
 #include "vr_geomod_diag.hpp"
 #include "vr_scenario.hpp"
 #include "vr_scenario_view.hpp"
@@ -113,9 +116,11 @@ extern "C" void VR_ServerInit()
     VR_LogsInit();        // bugreport, vr_logs_status
     jobs::start();        // the game's thread pool (vr_jobs.hpp), first: the systems below post to it
     registerCvars();
+    worldtrace::registerHost();
     seatobs::registerFixtures();
     if (!isDedicated)
     {
+        arenawaves::registerCommands();
         flatkick::jumpTestInit();      // vr_flat_kick_jump_test (Debug > Tests; jumpkick)
         flatkick::disarmTestInit();    // vr_flat_kick_disarm_test (Debug > Tests; kickmelee)
         flatkick::tiltTestInit();      // vr_flat_kick_tilt_test (Debug > Tests; kickaim)
@@ -171,6 +176,7 @@ extern "C" void VR_ServerInit()
     deform::registerCommands();
     cells::registerCommands();
     carvesupport::registerCommands();
+    geomodnet::registerSender();
     geomodtex::registerCommands();
     geomodwater::registerCommands();
     geomodledge::registerCommands();
@@ -185,10 +191,7 @@ extern "C" void VR_ServerInit()
     geomodprotect::registerCommands();
     carveislandstest::registerCommands();
     box3d::init();
-    if (isDedicated)
-    {
-        Cmd_AddCommand("vr_scenario", [] { scenario::command(nullptr); });
-    }
+    scenario::registerRunner();
     voicechat::serverInit();
     closequarters::init();
     rangerhead::init();

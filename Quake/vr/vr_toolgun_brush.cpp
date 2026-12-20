@@ -4,7 +4,7 @@
 // in the tool's colour, see-through faces, the size written over it), the brush's model is made once.
 
 #include "vr_map_resources.hpp"
-#include "vr_brush_action.hpp"
+#include "vr_toolgun_session.hpp"
 #include "vr_toolgun_brush.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -219,7 +219,7 @@ void tick(int hand, float amplitude)
 
 [[nodiscard]] bool refuse(const glm::vec3& lo, const glm::vec3& hi)
 {
-    return toolact::wouldTrap(lo, hi, true);
+    return toolgun::local::queries().wouldTrap(lo, hi, true);
 }
 
 // The ghost: its edges, see-through faces, and its size over it, facing the head.
@@ -263,7 +263,7 @@ void showGhost(const glm::vec3& lo, const glm::vec3& hi, const glm::vec3& head)
     bt().ghost   = true;
     bt().ghostLo = lo;
     bt().ghostHi = hi;
-    bt().ghostOk = !toolact::wouldTrap(lo, hi, false);
+    bt().ghostOk = !toolgun::local::queries().wouldTrap(lo, hi, false);
     drawBox(lo, hi, bt().ghostOk ? ghostColour : refusedColour, head, true);
 }
 
@@ -284,7 +284,7 @@ void showGhost(const brushes::Brush& b, const glm::vec3& head)
     bt().ghost        = true;
     bt().ghostLo      = lo;
     bt().ghostHi      = hi;
-    bt().ghostOk      = !toolact::wouldTrap(lo, hi, false);
+    bt().ghostOk      = !toolgun::local::queries().wouldTrap(lo, hi, false);
     const glm::vec4 c = bt().ghostOk ? ghostColour : refusedColour;
     const glm::vec4 fill{c.r, c.g, c.b, 0.22f};
     brushes::forEachPolygon(b,

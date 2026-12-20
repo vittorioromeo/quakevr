@@ -4,7 +4,8 @@ client image gl_model_view gl_rmain gl_rmisc gl_screen gl_draw gl_fog gl_mesh gl
 client r_alias r_brush r_part r_sprite r_world
 client snd_codec snd_dma snd_flac snd_mem snd_mikmod snd_mix snd_modplug snd_mp3 snd_mp3tag snd_mpg123 snd_opus snd_sdl snd_umx snd_vorbis snd_wave snd_xmp
 server sv_autosave sv_debug net_main net_dgrm pr_cmds pr_edict pr_exec sv_main sv_move sv_phys sv_user world
-shared host_state alias_settings image_pixels con_print main_sdl cmd common cvar cfgfile crc json mathlib miniz steam strlcat strlcpy wad zone
+shared world_hull host_state alias_settings image_pixels con_print main_sdl cmd common cvar cfgfile crc json mathlib miniz steam strlcat strlcpy wad zone
 shared net_transport net_bsd net_udp net_win net_wins net_wipx pl_linux pl_win sys_sdl_unix sys_sdl_win
 # Existing mixed engine units only. Keep shrinking this list.
-mixed gl_model host host_cmd quakedef
+shared save_queue gl_model host_session filelist host_queue
+mixed host host_cmd quakedef

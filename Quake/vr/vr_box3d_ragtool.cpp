@@ -363,13 +363,6 @@ void drawBalance(const RagdollBodies& r, edict_t* ent, float floor)
 }
 } // namespace
 
-const char* holdName(Hold h)
-{
-    constexpr const char* names[] = {"chest", "head", "arm", "leg", "pelvis"};
-    const int             i       = static_cast<int>(h);
-    return i >= 0 && i < static_cast<int>(Hold::Count) ? names[i] : "?";
-}
-
 bool focus(int num, glm::vec3& out)
 {
     if (num <= 0 || num >= qcvm->num_edicts)

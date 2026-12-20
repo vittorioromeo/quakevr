@@ -80,6 +80,7 @@
 #include "vr_progs.hpp"
 #include "vr_debris.hpp"
 #include "vr_protocol.hpp"
+#include "vr_cheats_scene.hpp"
 #include "vr_adtank_hosted.hpp"
 #include "vr_playerhit.hpp"
 #include "vr_server.hpp"
@@ -3073,6 +3074,7 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
                                      ? 0
                                      : moveStateSliding |
                                            (slideNum >= 0 && slide::state(slideNum).airborne ? moveStateAirborne : 0);
+    statsi[STAT_QVR_MOVESTATE] |= qvr::cheats::playerBits(ent);
     statsi[STAT_QVR_HUBCHOICE] = hubmark::chosenHere() + 1;
 }
 
@@ -3673,6 +3675,7 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
                    qvr::geomoddoors::serverFrame()); // unlocked doors off their hinges (a blast's, a frame carved away)
     QVR_TRACY_CALL("sv end: carve floods",
                    qvr::geomodwater::serverFrame()); // a crater that broke into a liquid flooded, rising, splashing
+    qvr::portals::sendScenes();
     QVR_TRACY_CALL("sv end: carve records",
                    qvr::geomodnet::serverFrame()); // the carved world's edits to the remote clients that replay them
     QVR_TRACY_CALL("sv end: shot-out lights",

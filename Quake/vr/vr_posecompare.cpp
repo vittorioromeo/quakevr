@@ -1,3 +1,4 @@
+#include "vr_pose_hosts.hpp"
 // The VR Pose Studio's Compare and Problems pages and its Pages index (posepar3; vr_posepages.hpp,
 // docs/vr-port/POSE_PARITY.md): the flat Rig Studio's rigqol windows Compare (every other kind beside the subject in
 // the same key, live), Ghost (another key's arms kept as a skeleton; A/B shows it on the subject), Problems (Scan All,
@@ -163,7 +164,7 @@ Onion onion; // seat-shared
 void removeGrid()
 {
     for (int i = 0; i < grid.count; ++i)
-        pages::hosted::removePreview(grid.ownerSeat, grid.g[i].ent);
+        qvr::localpose::host().poses.removePreview(grid.ownerSeat, grid.g[i].ent);
     for (GridEnt& g : grid.g)
     {
         g = GridEnt{};
@@ -180,7 +181,7 @@ void spawnGrid(int klass)
     const Note* n = D::subject();
     if (!n || !svstatus::local().active)
         return;
-    const int own     = pages::hosted::previewKind(n->ent);
+    const int own     = qvr::localpose::host().poses.previewKind(n->ent);
     grid.ownerSeat    = pages::editorSeat();
     grid.stage        = n->space.origin;
     grid.stageYaw     = n->space.yawDeg;
@@ -199,7 +200,7 @@ void spawnGrid(int klass)
         const glm::vec3 at   = grid.stage + right * (side * gridGap * static_cast<float>(slot / 2 + 1)) +
                                glm::vec3{0.f, 0.f, 25.f};
         slot++;
-        const int ent = pages::hosted::addPreview(tk, c1, c2, at, grid.stageYaw);
+        const int ent = qvr::localpose::host().poses.addPreview(tk, c1, c2, at, grid.stageYaw);
         if (!ent)
             continue;
         GridEnt& g = grid.g[grid.count++];
@@ -1177,7 +1178,7 @@ bool hold(int ent, int kind, int klass, glm::vec3& out)
         grid.g[i].klass = klass;
         glm::vec3  at{0.f};
         const bool aimed = pages::aimTarget(at);
-        pages::hosted::holdPreview(ent, grid.stageYaw, aimed, at);
+        qvr::localpose::host().poses.holdPreview(ent, grid.stageYaw, aimed, at);
         int       poses[agpose::NumPoses];
         const int np = agpose::posesOf(klass, poses, agpose::NumPoses);
         bool      ok = false;

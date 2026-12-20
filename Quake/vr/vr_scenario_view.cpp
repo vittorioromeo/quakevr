@@ -1,4 +1,9 @@
 #include "vr_scenario_view.hpp"
+#include "vr_mem.hpp"
+#include "vr_map_authority.h"
+#include "vr_api_config.h"
+#include "vr_testbatch.hpp"
+#include "cvar_type.h"
 #include "vr_scenario.hpp"
 #include "vr_checklist.hpp"
 #include "client.h"
@@ -10,6 +15,7 @@
 #include "vr_toolgun.hpp"
 #include "common.h"
 #include "console.h"
+#include "cmd.h"
 namespace qvr::scenario
 {
 namespace
@@ -53,9 +59,65 @@ int validateSelection(int (*findEntry)(const char*))
     return lost ? 1 : 0;
 }
 } // namespace
+namespace
+{
+bool remoteGame()
+{
+    const auto& connection = cls;
+    return connection.state == ca_connected && !VR_HostsWorld() && !connection.demoplayback;
+}
+bool canLaunch()
+{
+    if (!remoteGame())
+        return runner() != nullptr;
+    Con_Printf("vr_scenario: disconnect before starting a local test scene\n");
+    return false;
+}
+} // namespace
+bool start(const char* id, const char* hint)
+{
+    return canLaunch() && runner()->start(id, nullptr, hint);
+}
+bool startText(const char* id, const char* text, const char* hint)
+{
+    return canLaunch() && runner()->start(id, text, hint);
+}
+bool available(const char* id)
+{
+    return runner() && runner()->available(id);
+}
+bool reset()
+{
+    return canLaunch() && runner()->reset();
+}
+void stop()
+{
+    if (const auto* r = runner())
+        r->stop();
+}
+void command(CheckView checkView)
+{
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "stop"))
+    {
+        stop();
+        return;
+    }
+    if (canLaunch())
+        runner()->command(checkView);
+}
 void frame()
 {
-    update(cls.state == ca_connected, cls.signon == SIGNONS, showHint);
+    const auto* r = runner();
+    if (!r)
+        return;
+    if (remoteGame())
+    {
+        if (r->status->phase != Idle)
+            r->stop();
+        return;
+    }
+    const auto& connection = cls;
+    r->update(connection.state == ca_connected, connection.signon == SIGNONS, showHint);
 }
 Validation validateView(int (*findEntry)(const char*), bool (*exists)(const char*))
 {
@@ -79,3 +141,53 @@ Validation validateView(int (*findEntry)(const char*), bool (*exists)(const char
     return {bad, tags, missing};
 }
 } // namespace qvr::scenario
+
+namespace qvr::scenario
+{
+namespace
+{
+struct ConfigSwap
+{
+    bool                    swapped{};
+    za::Vector<const char*> live;
+    auto                    members()
+    {
+        return mem::list(live, swapped);
+    }
+};
+mem::Cache<ConfigSwap> config{"scenario config", mem::Never};
+} // namespace
+} // namespace qvr::scenario
+// Host_WriteConfigurationToFile, around Cvar_WriteVariables: a test's settings written as they were before it (each
+// one's string swapped for the saved value while the file is written, no callback run).
+extern "C" void VR_ScenarioConfigWrite(int begin)
+{
+    using namespace qvr::scenario;
+    const Runner* r = runner();
+    if (!r || (begin != 0) == config.swapped)
+    {
+        return;
+    }
+    if (begin)
+    {
+        config.live.clear();
+        for (const auto& s : r->previous->saved())
+        {
+            config.live.pushBack(s.var->string);
+            s.var->string = s.value.cStr();
+        }
+    }
+    else
+    {
+        const auto& saved = r->previous->saved();
+        for (za::SizeT i = 0; i < saved.size() && i < config.live.size(); i++)
+        {
+            if (config.live[i])
+            {
+                saved[i].var->string = config.live[i];
+            }
+        }
+        config.live.clear();
+    }
+    config.swapped = begin != 0;
+}

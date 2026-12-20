@@ -471,7 +471,7 @@ void M_Autosaves_Key (int key)
 		}
 		M_Autosaves_Close ();
 		// (Respawn: QC's respawn, as a press did: a checkpoint's, else the restart; a progs without it, the restart)
-		if (autosavesmenu.cursor == 0 && autosavesmenu.death && autosavesmenu.deadsince && VR_DeathMenuRespawn ())
+		if (autosavesmenu.cursor == 0 && autosavesmenu.death && autosavesmenu.deadsince && VR_DeathMenu ()->respawn ())
 			Con_DPrintf ("Death menu: Respawn\n");
 		else if (autosavesmenu.cursor < M_Autosaves_Actions ())
 			Cbuf_InsertText (autosavesmenu.cursor == 0 ? "restart\n" : "restart fresh\n"); // (next, before any command queued)
@@ -532,7 +532,7 @@ void M_CheckDeathMenu (void)
 
 	// (On every map, Quake VR's own too: they had none, and a press respawned there: author's notes 2026-10-20, 2026-10-22,
 	// on vrfiringrange and vrragtriggers. A map with checkpoints respawns at its latest: QC's respawn.)
-	if (cls.signon != SIGNONS || !VR_DeathMenuState (CL_SeatIndex (), &state))
+	if (cls.signon != SIGNONS || !VR_DeathMenu ()->state (CL_SeatIndex (), &state))
 		return;
 	const client_state_t *view = &CL_SeatNetOf (CL_SeatIndex ())->cstate;
 	if (strcmp (autosavesmenu.level, view->mapname))
@@ -547,7 +547,7 @@ void M_CheckDeathMenu (void)
 		if (autosavesmenu.deadsince && m_state == m_autosaves && autosavesmenu.death && key_dest == key_menu)
 			M_Autosaves_Close ();
 		if (autosavesmenu.deadsince)
-			VR_DeathMenuHold (0);
+			VR_DeathMenu ()->hold (0);
 		autosavesmenu.deadsince = 0.;
 		autosavesmenu.dismissed = false;
 		autosavesmenu.respawning = false;
@@ -574,10 +574,10 @@ void M_CheckDeathMenu (void)
 	// (Ironman: none either: no saves to load, and a press restarts the level: QC's respawn, vr_run_ironman.qc.)
 	if (!Cvar_VariableValue ("vr_death_menu") || state.autoloading || VR_RunIronman ())
 	{
-		VR_DeathMenuHold (0);
+		VR_DeathMenu ()->hold (0);
 		return;
 	}
-	asked = VR_DeathMenuHold (1) != 0;
+	asked = VR_DeathMenu ()->hold (1) != 0;
 	if (asked)
 	{
 		autosavesmenu.dismissed = false; // (closed with Back: a press opens it again)
@@ -601,7 +601,7 @@ void M_CheckDeathMenu (void)
 	// 2026-10-20. Not once a press asked for a respawn, QC's respawn: its restart, or the load it makes, under way.)
 	if (key_dest != key_game)
 		return;
-	if (VR_DeathMenuRestartQueued () || VR_LoadingWaiting ())
+	if (VR_DeathMenu ()->restartQueued () || VR_LoadingWaiting ())
 	{
 		if (!autosavesmenu.respawning)
 			Con_DPrintf ("Death menu: not opened: a respawn is under way\n");

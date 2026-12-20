@@ -977,7 +977,7 @@ void stepLine(Hose&              h,
 {
     const float m2u          = units::metresToUnits();
     const float rest         = length / static_cast<float>(worldNodes - 1);
-    const bool  networkCurve = h.lying && (!svstatus::local().active || !menuserver::allLocal());
+    const bool  networkCurve = h.lying && (!svstatus::local().active || !menuserver::local().allLocal());
     const bool fresh = h.networkCurve != networkCurve || !h.live || h.gun != gun || h.tank != tank ||
                        h.variant != variant || h.p.size() != static_cast<za::SizeT>(worldNodes) ||
                        glm::distance(outlet, h.lastOutlet) > 2.f * m2u || glm::distance(inlet, h.lastInlet) > 2.f * m2u;

@@ -1,5 +1,6 @@
 // Exercise actual tool input, signon and a save/load from the invoking view.
 #include "vr_toolgun_local.hpp"
+#include "vr_toolgun_session.hpp"
 #include "vr_climbrope.hpp"
 #include "vr_mem_reset.hpp"
 #include "vr_permanent.hpp"
@@ -114,7 +115,7 @@ void twoTestEnd()
 // (twochain: a save's load doubling none) how many there are.
 int twoTestFind(int k, int* count = nullptr)
 {
-    return findTestRope(twoTestCases[k].classname, twoTest.top[k], twoTest.end[k], count);
+    return diagnostics().findTestRope(twoTestCases[k].classname, twoTest.top[k], twoTest.end[k], count);
 }
 
 // (twochain) The case's one `num`: a chain on the server (its grip's material) and on the client (drawn as one) exactly
@@ -142,7 +143,7 @@ void twoTestCheckMade(int k, int num)
     TwoPointTest&       t = twoTest;
     bool                pole{};
     glm::vec3           origin{}, ropeEnd{};
-    if (!testRopeEnds(num, pole, origin, ropeEnd))
+    if (!diagnostics().testRopeEnds(num, pole, origin, ropeEnd))
     {
         t.tally.check(false, twoTestName, "spawned rope has no server entity");
         return;
@@ -182,7 +183,7 @@ void twoTestCheckMade(int k, int num)
                      climbrope::monkey(num) ? 1 : 0,
                      c.level ? 1 : 0));
     const glm::vec3 quarter = t.top[k] + (t.end[k] - t.top[k]) * 0.25f;
-    const bool      hold    = testRopeGrab(quarter, num);
+    const bool      hold    = diagnostics().testRopeGrab(quarter, num);
     t.tally.check(hold, twoTestName, va("%s %d: no hold found on it a quarter along", c.label, num));
     const bool kept = permanent::entryOf(num) > 0;
     t.tally.check(kept, twoTestName, va("%s %d: not kept by Permanent", c.label, num));
@@ -208,7 +209,7 @@ void twoTestCheckMade(int k, int num)
 
 [[nodiscard]] bool twoTestIn()
 {
-    return ropeTestIn(activeSeat()) && signedOn();
+    return diagnostics().ropeTestIn(activeSeat()) && signedOn();
 }
 
 void twoPointTestFrame()
@@ -415,7 +416,7 @@ void twoPointTestFrame()
                 }
                 t.aiming   = false;
                 t.worldsAt = mem::serverWorldGeneration();
-                Cbuf_AddText(va("map %s\n", ropeTestMap()));
+                Cbuf_AddText(va("map %s\n", diagnostics().ropeTestMap()));
                 twoTestNext(40);
             }
             break;
@@ -501,7 +502,7 @@ void twoPointTestFrame()
                                    num,
                                    climbrope::clientChain(num) ? " as a chain" : "");
                     }
-                    removeTestRope(activeSeat(), num); // (out of the companion file too)
+                    diagnostics().removeTestRope(activeSeat(), num); // (out of the companion file too)
                 }
             }
             twoTestEnd();
@@ -513,7 +514,7 @@ void twoPointTestFrame()
 
 void twoPointTest_f()
 {
-    if (!ropeTestMap())
+    if (!diagnostics().ropeTestMap())
     {
         Con_Printf("%s: FAIL usage: vr_toolgun_tworope_test [flat] in map vrropes, the toolgun in the main hand\n",
                    twoTestName);
@@ -524,7 +525,7 @@ void twoPointTest_f()
     {
         // (never the shipped files: the test's own folder, git-ignored; the map again so its file is that one)
         Cvar_Set("vr_toolgun_permanent_dir", "permanent_test");
-        Cbuf_InsertText(va("map %s\n%s %s\n", ropeTestMap(), twoTestName, Cmd_Argc() > 1 ? Cmd_Argv(1) : ""));
+        Cbuf_InsertText(va("map %s\n%s %s\n", diagnostics().ropeTestMap(), twoTestName, Cmd_Argc() > 1 ? Cmd_Argv(1) : ""));
         return;
     }
     twoTest       = TwoPointTest{};

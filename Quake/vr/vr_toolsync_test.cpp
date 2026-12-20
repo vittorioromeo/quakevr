@@ -25,7 +25,7 @@
 // Every wait is on its condition (a stage's give-up: FAIL "timed out"). Verdict "toolsync_split_test: N passed, M failed".
 
 #include "vr_local_motion.hpp"
-#include "vr_toolsync_fixture.hpp"
+#include "vr_toolgun_session.hpp"
 #include "vr_svstatus.hpp"
 
 #include "q_types.h"
@@ -76,7 +76,7 @@ struct ToolsyncTest
     int            crate      = 0;   // the crate's entity
     float          floorZ     = 0.f; // its origin's z as spawned
     float          topZ       = 0.f; // the highest the server had it while held
-    int            served     = 0;   // toolact::served(op) before the step
+    int            served     = 0;   // toolgun::local::diagnostics().served(op) before the step
     glm::vec3      ahead{0.f};   // where seat 2's beam is aimed (below the floor ahead of it: the beam meets the floor)
     float          heldZ  = 0.f; // (systool) the crate's z before the flat slide
     int            ladder = 0;   // (systool) the remote round's ladder and its rail
@@ -98,10 +98,9 @@ bool check(const bool ok, const char* what)
     return n && n->cstatic.state == ca_connected && n->cstatic.signon == SIGNONS;
 }
 
-using namespace toolfixture;
 bool serverCrate(glm::vec3& out)
 {
-    return crate(toolsyncTest.crate, out);
+    return toolgun::local::diagnostics().crate(toolsyncTest.crate, out);
 }
 // Seat s's view of the crate: in its latest update from the server (false: not there).
 [[nodiscard]] bool seenBy(const int s, glm::vec3& out)
@@ -234,7 +233,7 @@ void holsterSeatsCheck()
 void holderChecks()
 {
     const int n       = toolsyncTest.crate;
-    const int refused = toolact::refused();
+    const int refused = toolgun::local::diagnostics().refused();
     bool      taken = false, scaled = false, removed = false, unfrozeHeld = false;
     {
         const Scope     in(at(1));
@@ -258,7 +257,7 @@ void holderChecks()
     }
     glm::vec3 c{0.f};
     {
-        unfrozeHeld = !pinned(n);
+        unfrozeHeld = !toolgun::local::diagnostics().pinned(n);
     }
     const Scope in(at(0));
     check(!taken && !scaled && !removed && serverCrate(c) && toolgun::physgunHeld() == n,
@@ -266,7 +265,7 @@ void holderChecks()
              taken ? "SERVED" : "refused",
              scaled ? "SERVED" : "refused",
              removed ? "SERVED" : "refused",
-             toolact::refused() - refused,
+             toolgun::local::diagnostics().refused() - refused,
              toolgun::physgunHeld() == n ? "still holds" : "LOST"));
     check(!unfrozeHeld, "seat 2's Unfreeze Everything leaves the crate seat 1 holds pinned");
 }
@@ -331,7 +330,8 @@ void stageFrame()
             next(2);
             return;
         case 2: // both hold the toolgun: seat 1 on Spawn, seat 2 on the Physgun, at once
-            if (!holdsToolgun(0) || !holdsToolgun(1) || t.frames < 36)
+            if (!toolgun::local::diagnostics().holdsToolgun(0) || !toolgun::local::diagnostics().holdsToolgun(1) ||
+                t.frames < 36)
             {
                 return;
             }
@@ -344,7 +344,7 @@ void stageFrame()
             check(seatTool(0) == physgunTool && seatTool(1) == spawnTool, "swapped: seat 1 on the Physgun, seat 2 on Spawn");
             {
                 // Seat 2's beam to the floor 96 units ahead of it (aimed under it: the beam meets the floor first).
-                t.ahead = aimAhead(1);
+                t.ahead = toolgun::local::diagnostics().aimAhead(1);
             }
             Cbuf_AddText("seat 2 vr_toolgun_select Wooden Crate\n");
             seatDo(1, spawnTool, true, t.ahead, -1);
@@ -355,7 +355,7 @@ void stageFrame()
             {
                 return;
             }
-            t.served = toolact::served(toolact::Op::Spawn);
+            t.served = toolgun::local::diagnostics().served(toolact::Op::Spawn);
             seatDo(1, spawnTool, true, t.ahead, 1);
             next(4);
             return;
@@ -364,12 +364,12 @@ void stageFrame()
             {
                 seatDo(1, spawnTool, true, t.ahead, 0);
             }
-            t.crate = t.frames > 2 ? findCrate(t.ahead) : 0; // (its trigger let go first)
+            t.crate = t.frames > 2 ? toolgun::local::diagnostics().findCrate(t.ahead) : 0; // (its trigger let go first)
             if (!t.crate)
             {
                 return;
             }
-            check(toolact::served(toolact::Op::Spawn) > t.served,
+            check(toolgun::local::diagnostics().served(toolact::Op::Spawn) > t.served,
                   va("seat 2 spawned a crate (entity %d), its Spawn action served", t.crate));
             next(5);
             return;
@@ -390,7 +390,7 @@ void stageFrame()
                 next(30);
                 return;
             }
-            grabCheck(check);
+            toolgun::local::diagnostics().grabCheck(check);
             holsterSeatsCheck();
             seatDo(0, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, -1);
             next(6);
@@ -400,7 +400,7 @@ void stageFrame()
             {
                 return;
             }
-            t.served = toolact::served(toolact::Op::DragStart);
+            t.served = toolgun::local::diagnostics().served(toolact::Op::DragStart);
             (void)serverCrate(c);
             seatDo(0, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, 1);
             next(7);
@@ -417,7 +417,8 @@ void stageFrame()
                     return;
                 }
             }
-            check(toolact::served(toolact::Op::DragStart) > t.served, "seat 1's physgun holds the crate (DragStart served)");
+            check(toolgun::local::diagnostics().served(toolact::Op::DragStart) > t.served,
+                  "seat 1's physgun holds the crate (DragStart served)");
             (void)serverCrate(c);
             seatDo(0, physgunTool, true, c + glm::vec3{0.f, 0.f, 72.f}, -1); // (the beam turned up: it rises)
             next(8);
@@ -495,14 +496,14 @@ void stageFrame()
                 return;
             }
             check(true, va("seat 1's flat slide lifted the held crate (z %.1f, was %.1f)", c.z, t.heldZ));
-            t.served = toolact::served(toolact::Op::DragEnd);
+            t.served = toolgun::local::diagnostics().served(toolact::Op::DragEnd);
             Cbuf_AddText("seat 1 +offhandattack\n"); // (flat play: the other hand's fire, the freeze)
             next(44);
             return;
         case 44:
         {
             const Scope in(at(0));
-            if (toolgun::physgunHeld() != 0 || toolact::served(toolact::Op::DragEnd) <= t.served)
+            if (toolgun::physgunHeld() != 0 || toolgun::local::diagnostics().served(toolact::Op::DragEnd) <= t.served)
             {
                 return;
             }
@@ -517,9 +518,9 @@ void stageFrame()
                 return;
             }
             {
-                check(pinned(t.crate) && c.z > t.floorZ + lifted,
+                check(toolgun::local::diagnostics().pinned(t.crate) && c.z > t.floorZ + lifted,
                       va("seat 1's flat other-hand fire froze it up there (pinned %d, z %.1f, floor %.1f)",
-                         pinned(t.crate) ? 1 : 0,
+                         toolgun::local::diagnostics().pinned(t.crate) ? 1 : 0,
                          c.z,
                          t.floorZ));
             }
@@ -537,7 +538,8 @@ void stageFrame()
                 return;
             }
             {
-                check(!pinned(t.crate), va("Unfreeze Everything let the frozen crate fall (z %.1f)", c.z));
+                check(!toolgun::local::diagnostics().pinned(t.crate),
+                      va("Unfreeze Everything let the frozen crate fall (z %.1f)", c.z));
             }
             seatDo(0, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, -1);
             next(20);
@@ -573,23 +575,24 @@ void stageFrame()
             {
                 return;
             }
-            t.served = toolact::served(toolact::Op::DragEnd);
+            t.served = toolgun::local::diagnostics().served(toolact::Op::DragEnd);
             {
                 // Put away mid-hold, the trigger still held: the server's weapon changes first (as any switch: the
                 // seat's view learns it from the next stats), so its DragEnd comes from a player without the toolgun.
-                putAway(0); // (WID_FIST)
+                toolgun::local::diagnostics().putAway(0); // (WID_FIST)
             }
             next(23);
             return;
         case 23: // the server let go of it: it falls back down (before: refused, "the player holds no toolgun", pinned)
-            if (holdsToolgun(0) || !serverCrate(c) || c.z > t.floorZ + 4.f || t.frames < settleFrames)
+            if (toolgun::local::diagnostics().holdsToolgun(0) || !serverCrate(c) || c.z > t.floorZ + 4.f ||
+                t.frames < settleFrames)
             {
                 return;
             }
-            check(toolact::served(toolact::Op::DragEnd) > t.served,
+            check(toolgun::local::diagnostics().served(toolact::Op::DragEnd) > t.served,
                   va("toolgun put away mid-hold: its DragEnd served, the crate fell back down (z %.1f)", c.z));
             {
-                check(!pinned(t.crate), "the crate is not left pinned");
+                check(!toolgun::local::diagnostics().pinned(t.crate), "the crate is not left pinned");
             }
             seatDo(0, physgunTool, false, glm::vec3{0.f}, 0);
             seatDo(1, removeTool, true, c + glm::vec3{0.f, 0.f, 8.f}, -1);
@@ -601,7 +604,7 @@ void stageFrame()
                 return;
             }
             check(seatTool(1) == removeTool && seatTool(0) == physgunTool, "seat 2 on Remove, seat 1 still on the Physgun");
-            t.served = toolact::served(toolact::Op::Remove);
+            t.served = toolgun::local::diagnostics().served(toolact::Op::Remove);
             (void)serverCrate(c);
             seatDo(1, removeTool, true, c + glm::vec3{0.f, 0.f, 8.f}, 1);
             next(11);
@@ -616,7 +619,7 @@ void stageFrame()
             {
                 return;
             }
-            check(toolact::served(toolact::Op::Remove) > t.served, "seat 2 removed it (Remove served)");
+            check(toolgun::local::diagnostics().served(toolact::Op::Remove) > t.served, "seat 2 removed it (Remove served)");
             next(12);
             return;
         case 12:
@@ -640,13 +643,13 @@ void stageFrame()
             {
                 return;
             }
-            t.served = toolact::served(toolact::Op::DragStart);
+            t.served = toolgun::local::diagnostics().served(toolact::Op::DragStart);
             (void)serverCrate(c);
             seatDo(1, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, 1);
             next(31);
             return;
         case 31:
-            if (t.frames < 3 || toolact::served(toolact::Op::DragStart) <= t.served)
+            if (t.frames < 3 || toolgun::local::diagnostics().served(toolact::Op::DragStart) <= t.served)
             {
                 return;
             }
@@ -673,7 +676,7 @@ void stageFrame()
                 return;
             }
             {
-                check(!pinned(t.crate),
+                check(!toolgun::local::diagnostics().pinned(t.crate),
                       va("seat 2 left holding a crate up with its physgun: the crate fell back down (z %.1f), not left "
                          "pinned",
                          c.z));
@@ -696,16 +699,17 @@ void stageFrame()
             next(51);
             return;
         case 51:
-            if (t.frames < 36 || !holdsToolgun(0) || serverCrate(c))
+            if (t.frames < 36 || !toolgun::local::diagnostics().holdsToolgun(0) || serverCrate(c))
             {
                 return;
             }
-            t.served = toolact::served(toolact::Op::Spawn);
+            t.served = toolgun::local::diagnostics().served(toolact::Op::Spawn);
             remoteSpawn(true);
             next(52);
             return;
         case 52:
-            if (toolact::served(toolact::Op::Spawn) <= t.served || !(t.crate = findCrate(t.ahead)))
+            if (toolgun::local::diagnostics().served(toolact::Op::Spawn) <= t.served ||
+                !(t.crate = toolgun::local::diagnostics().findCrate(t.ahead)))
             {
                 return;
             }
@@ -730,12 +734,13 @@ void stageFrame()
             {
                 return;
             }
-            t.served = toolact::served(toolact::Op::Spawn);
+            t.served = toolgun::local::diagnostics().served(toolact::Op::Spawn);
             remoteSpawn(true);
             next(55);
             return;
         case 55:
-            if (toolact::served(toolact::Op::Spawn) <= t.served || !(t.crate = findCrate(t.ahead)))
+            if (toolgun::local::diagnostics().served(toolact::Op::Spawn) <= t.served ||
+                !(t.crate = toolgun::local::diagnostics().findCrate(t.ahead)))
             {
                 return;
             }
@@ -749,14 +754,14 @@ void stageFrame()
             {
                 return;
             }
-            t.served = toolact::served(toolact::Op::DragStart);
+            t.served = toolgun::local::diagnostics().served(toolact::Op::DragStart);
             seatDo(0, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, 1);
             next(57);
             return;
         case 57:
         {
             const Scope in(at(0));
-            if (toolact::served(toolact::Op::DragStart) <= t.served || !toolgun::physgunHeldProp())
+            if (toolgun::local::diagnostics().served(toolact::Op::DragStart) <= t.served || !toolgun::physgunHeldProp())
             {
                 return;
             }
@@ -778,7 +783,7 @@ void stageFrame()
             next(59);
             return;
         case 59:
-            t.rail = findRail(t.ladder);
+            t.rail = toolgun::local::diagnostics().findRail(t.ladder);
             if (serverCrate(c) || !t.rail)
             {
                 if (t.frames > settleFrames && !t.rail)
@@ -801,14 +806,14 @@ void stageFrame()
             return;
         case 60:
         {
-            if (heldBySeat(0) == 0)
+            if (toolgun::local::diagnostics().heldBySeat(0) == 0)
             {
                 return;
             }
-            check(heldBySeat(0) == t.ladder,
+            check(toolgun::local::diagnostics().heldBySeat(0) == t.ladder,
                   va("a remote seat's physgun on a ladder's rail (%d): the server holds %d (the ladder %d)",
                      t.rail,
-                     heldBySeat(0),
+                     toolgun::local::diagnostics().heldBySeat(0),
                      t.ladder));
         }
             {
@@ -822,7 +827,7 @@ void stageFrame()
             return;
         case 61:
         {
-            if (heldBySeat(0) != 0)
+            if (toolgun::local::diagnostics().heldBySeat(0) != 0)
             {
                 return;
             }
@@ -830,8 +835,7 @@ void stageFrame()
             check(true, "the rail's DragEnd let go of the ladder");
             Cbuf_AddText("vr_toolact_wire 0; sv_toolgun_permanent_remote 0\n");
             {
-                const toolact::HostScope host{0};
-                toolact::Action          a;
+                toolact::Action a;
                 a.op  = toolact::Op::Remove;
                 a.num = t.ladder;
                 (void)toolact::submitHost(a);

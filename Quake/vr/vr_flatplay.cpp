@@ -1321,7 +1321,7 @@ constexpr float jabThrough = 8.f;
 [[nodiscard]] float bodyAlong(const glm::vec3& org, const glm::vec3& dir, float most)
 {
     const za::Optional<trace_t> tr = worldtrace::move(org, glm::vec3{0.f}, glm::vec3{0.f}, org + dir * most, MOVE_NORMAL);
-    return tr ? worldtrace::bodyDistance(*tr, org, dir, most) : -1.f;
+    return tr && tr->ent ? worldtrace::host().bodyDistance(*tr, org, dir, most) : -1.f;
 }
 
 [[nodiscard]] glm::vec3 meleeAimPoint(
@@ -4201,7 +4201,7 @@ void stepFeel()
     // so weapon sway/dip moves in lockstep with actual footsteps (still scaled by vr_flat_bob / vr_flat_bob_fwd).
     const float speed     = glm::length(glm::vec2{vel.x, vel.y});
     float       gaitPhase = 0.f, gaitAmt = 0.f;
-    if (vr_flat_bob_ik_sync.value != 0.f && !noclip_anglehack && avatar::gaitBob(gaitPhase, gaitAmt))
+    if (vr_flat_bob_ik_sync.value != 0.f && !CL_NoclipActive() && avatar::gaitBob(gaitPhase, gaitAmt))
     {
         const float ampTarget = za::clamp(speed / runSpeed, 0.f, 1.3f) * gaitAmt * slideBobScale();
         feel().amp += (ampTarget - feel().amp) * ease(bobEase, dt);
@@ -4210,7 +4210,7 @@ void stepFeel()
     else
     {
         // (Sliding: no walk, no bob, vr_flat_slide_bob of it: slideBobScale.)
-        const float ampTarget = cl.onground && !noclip_anglehack
+        const float ampTarget = cl.onground && !CL_NoclipActive()
                                     ? za::clamp(speed / runSpeed, 0.f, 1.3f) * slideBobScale()
                                     : 0.f;
         feel().amp += (ampTarget - feel().amp) * ease(bobEase, dt);

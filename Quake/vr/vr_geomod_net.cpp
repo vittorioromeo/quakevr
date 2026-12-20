@@ -32,15 +32,13 @@
 #include "vr_api_content.h"
 #include "vr_api_host.h"
 #include "vr_api_phys.h"
-#include "vr_blastcarve.hpp"
+#include "vr_geomod_replay.hpp"
 #include "vr_brushes.hpp"
 #include "vr_deform.hpp"
 #include "vr_files.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomod_water.hpp"
-#include "vr_geomod_water.hpp"
 #include "vr_worldcells.hpp"
-#include "vr_geomoddoors.hpp"
 #include "vr_hull.hpp"
 #include "vr_mem.hpp"
 #include "vr_protocol.hpp"
@@ -286,9 +284,8 @@ void sayXplat(const char* label)
     {
         boxes.vec(p);
     }
-    const geomodwater::Stats  ws   = geomodwater::stats();
-    const geomoddoors::Stats& ds   = geomoddoors::stats();
-    const auto                door = doorHash(ds.lastBody);
+    const geomodwater::Stats ws   = geomodwater::stats();
+    const auto               door = runtime().doors();
     Con_Printf(
         "geomodnet_xplat: label=%s pieces=%d world=%08x brushes=%d all=%08x boxes=%d boxhash=%08x\ngeomodnet_xplat: floods=%d cells=%d "
         "water=%08x\ngeomodnet_xplat: relit=%d relight=%016llx relight_idle=%d doors=%d door_body=%08x\n"
@@ -306,8 +303,8 @@ void sayXplat(const char* label)
         worldrelight::stats().relit,
         static_cast<unsigned long long>(worldrelight::hash()),
         worldrelight::idle() ? 1 : 0,
-        ds.blown + ds.fell,
-        door,
+        door.count,
+        door.hash,
         libm,
         portable,
         trigDiffer);
@@ -451,22 +448,6 @@ mem::Reset clientStateReset{"geomod net replica", mem::ResetEvent::ClientWorld, 
     return !svstatus::local().active && cls.state == ca_connected && cl.worldmodel && !cls.demoplayback;
 }
 
-// A replay's pieces undone: those it made removed, those it removed made again (their ids), the boxes as before.
-void undo(const brushes::Journal& j, const za::Vector<glm::dvec3>& boxesBefore)
-{
-    brushes::setReplica(true);
-    for (za::SizeT i = j.made.size(); i > 0; --i)
-    {
-        (void)brushes::remove(j.made[i - 1].id);
-    }
-    for (const brushes::Brush& b : j.removed)
-    {
-        (void)brushes::create(b, b.id);
-    }
-    geomod::setBoxes(boxesBefore);
-    brushes::setReplica(false);
-}
-
 void throwRubble(const Rubble& r)
 {
     if (r.on && r.drill)
@@ -492,40 +473,14 @@ void ask(za::U32 seq)
 void applyAsIs(const Op& op)
 {
     brushes::Journal j;
-    brushes::setReplica(true);
-    brushes::setJournal(&j);
-    for (const int id : op.removed)
-    {
-        (void)brushes::remove(id);
-    }
-    for (const brushes::Brush& b : op.made)
-    {
-        (void)brushes::create(b, b.id);
-    }
-    brushes::setJournal(nullptr);
-    brushes::setReplica(false);
+    runtime().pieces(op, j);
     if (op.kind == Kind::Loaded)
-    {
-        geomod::setBoxes(op.boxes);
         ++replica.loaded;
-    }
-    else if (op.kind == Kind::Promote)
-    {
-        za::Vector<glm::dvec3> boxes = geomod::boxList();
-        boxes.pushBack(op.lo);
-        boxes.pushBack(op.hi);
-        geomod::setBoxes(boxes);
-    }
-    za::Vector<int> removed;
-    for (const brushes::Brush& b : j.removed)
-    {
-        removed.pushBack(b.id);
-    }
-    const za::U32 sum = checksum(j.made, removed);
+    const za::U32 sum = checksum(j.made, j.removed);
     Con_Printf("geomodnet: record %u's pieces taken as they are (%d made, %d removed): checksum %08x, %s\n",
                op.seq,
                static_cast<int>(j.made.size()),
-               static_cast<int>(removed.size()),
+               static_cast<int>(j.removed.size()),
                sum,
                sum == op.sum ? "the server's" : "NOT the server's");
     if (op.reply && replica.mismatchedSeq == op.seq && !replica.mismatched.empty())
@@ -540,50 +495,8 @@ void replay(const Op& op)
 {
     const za::Vector<glm::dvec3> before = geomod::boxList();
     brushes::Journal             j;
-    j.ids   = op.ids;
-    bool ok = true;
-    brushes::setReplica(true);
-    brushes::setJournal(&j);
-    switch (op.kind)
-    {
-        case Kind::Promote:
-        {
-            geomod::PromoteStats st;
-            ok = geomod::promote(op.lo, op.hi, st);
-            break;
-        }
-        case Kind::Cut:
-        {
-            deform::WorldCarveStats st;
-            ok = deform::carveWorld(op.shape, 1, st, false, true, &op.facets) && st.made >= 0;
-            break;
-        }
-        case Kind::Merge:
-            (void)blastcarve::mergeIn(op.lo, op.hi);
-            break;
-        case Kind::CutMerge:
-        {
-            int made = 0;
-            ok       = hull::carvedWorldModel() != nullptr;
-            if (ok)
-            {
-                // (carveislands: the islands the cut takes away fall as this client's own debris, as its rubble)
-                (void)blastcarve::cutMergeIn(op.shape, op.facets, made, replica.live);
-                ok = made >= 0;
-            }
-            break;
-        }
-        case Kind::Loaded:
-            break;
-    }
-    brushes::setJournal(nullptr);
-    brushes::setReplica(false);
-    za::Vector<int> removed;
-    for (const brushes::Brush& b : j.removed)
-    {
-        removed.pushBack(b.id);
-    }
-    za::U32 sum = checksum(j.made, removed);
+    const bool                   ok  = runtime().edit(op, replica.live, j);
+    za::U32                      sum = checksum(j.made, j.removed);
     if (replica.forceMismatch)
     {
         sum ^= 0x5a5a5a5au; // (vr_geomod_net mismatch: the test's fallback)
@@ -610,7 +523,7 @@ void replay(const Op& op)
         static_cast<int>(op.ids.size()));
     replica.mismatched    = j.made;
     replica.mismatchedSeq = op.seq;
-    undo(j, before);
+    runtime().undo(j, before);
     replica.waiting   = true;
     replica.waitDrill = replica.live && op.rubble.on && op.rubble.drill;
     replica.waitSeq   = op.seq;
@@ -745,12 +658,12 @@ QVR_DEBUG_CMD void net_f()
                    pieces,
                    geomod::boxCount(),
                    h,
-                   svstatus::local().active ? recordedEdits() : static_cast<int>(replica.expect));
+                   svstatus::local().active ? runtime().records() : static_cast<int>(replica.expect));
         return;
     }
     if (svstatus::local().active)
     {
-        printSenderStats();
+        runtime().printStats();
         return;
     }
     Con_Printf(
@@ -890,11 +803,14 @@ void ask()
     {
         return;
     }
-    MSG_WriteByte(&cls.message, clc_stringcmd);
-    MSG_WriteString(&cls.message, "vr_geomod_replica"); // (always: the server's vr_geomod decides whether it carves)
+    auto& requests = cls.message;
+    MSG_WriteByte(&requests, clc_stringcmd);
+    MSG_WriteString(&requests, "vr_geomod_replica"); // (always: the server's vr_geomod decides whether it carves)
+    MSG_WriteByte(&requests, clc_stringcmd);
+    MSG_WriteString(&requests, "vr_portal_replica");
     if (geomod::enabled())
     {
-        geomod::prepare(); // (geomodperf2: its map's classification on the pool now, not in the first replayed carve)
+        runtime().prepare(); // (geomodperf2: its map's classification on the pool now, not in the first replayed carve)
     }
 }
 
@@ -970,7 +886,6 @@ bool clientTrace(const float* start, const float* mins, const float* maxs, const
 
 void registerCommands()
 {
-    registerSender();
     Cmd_AddCommand("vr_geomod_net", net_f);
 }
 
