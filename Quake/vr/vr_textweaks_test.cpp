@@ -182,7 +182,7 @@ void families(testkit::Tally& t)
 void fileTrip(testkit::Tally& t)
 {
     set("zz_test1", Look{.bright = 1.25f, .contrast = 0.8f, .sat = 0.5f, .relief = 2.f});
-    set("+0zz_test2", Look{.relief = 0.f});
+    set("+0zz_test2", Look{.relief = 0.f, .puddles = 1.4f});
     set("*zz_test3", Look{.sat = 9.f});
     set("zz_test4", Look{.bright = 1.001f});
     t.check(unsaved() && count() == 3, testName, va("3 looks set (%d)", count()));
@@ -191,14 +191,15 @@ void fileTrip(testkit::Tally& t)
     za::String text;
     t.check(files::readText(files::quakevrWritePath(fileName(), path, sizeof(path)), text) &&
                 strstr(text.cStr(), "\nzz_test1 brightness 1.25 contrast 0.80 saturation 0.50 relief 2.00\n") &&
-                strstr(text.cStr(), "\nzz_test2 relief 0.00\n") && strstr(text.cStr(), "\n*zz_test3 saturation 4.00\n"),
+                strstr(text.cStr(), "\nzz_test2 relief 0.00 puddles 1.40\n") &&
+                strstr(text.cStr(), "\n*zz_test3 saturation 4.00\n"),
             testName,
             "its lines");
     set("zz_test1", Look{});
     set("zz_test2", Look{.bright = 3.f});
     load();
     t.check(count() == 3 && lookOf("ZZ_TEST1").contrast == 0.8f && lookOf("+azz_test2").relief == 0.f &&
-                lookOf("zz_test2").bright == 1.f && lookOf("*zz_test3").sat == 4.f,
+                lookOf("zz_test2").puddles == 1.4f && lookOf("zz_test2").bright == 1.f && lookOf("*zz_test3").sat == 4.f,
             testName,
             "read back as written");
     set("zz_test1", Look{});

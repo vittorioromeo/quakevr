@@ -25,6 +25,7 @@
 #include "vr_api_render.h"
 #include "vr_drips.hpp"
 #include "vr_geom.hpp"
+#include "vr_puddles.hpp"
 #include "vr_rain.hpp"
 #include "vr_rainmap.hpp"
 #include "vr_rainsound.hpp"
@@ -356,56 +357,64 @@ void gustWatched()
     }
 }
 
-// How much of each texture a Puddles value floods, for heights spread very differently: the shader's own rule
-// (vr_glsl_wet.h WetPool) on what is stored with them (VR_HeightSpread).
+// The four textures he measured (2026-12-20), by the height under which each 15th of their texels lie: at the slider's
+// BEST each stands at the level he liked (rock3_2 a little under it), drier below it, dry at 0, flooded at 1.
 void puddles()
 {
-    constexpr int         TEXELS = 4096;
-    za::Vector<byte>      rgba;
-    constexpr const char* names[4] = {"even", "mostly high (wood)", "mostly low (pebbles)", "two levels (paving)"};
-    for (int kind = 0; kind < 4; ++kind)
+    constexpr int TEXELS = 4096;
+    struct Ground
+    {
+        const char* name;
+        int         steps[16];
+        float       from, to;
+    };
+    constexpr Ground grounds[4] = {
+        {"qvr_hubstone2", {128, 131, 162, 192, 203, 209, 212, 215, 218, 220, 223, 225, 228, 231, 236, 255}, 0.60f, 0.70f},
+        {"woodflr1_2", {53, 106, 121, 124, 126, 128, 129, 130, 132, 133, 134, 135, 136, 138, 141, 160}, 0.40f, 0.45f},
+        {"wswamp2_1", {53, 59, 82, 93, 101, 106, 110, 114, 118, 121, 125, 128, 132, 136, 141, 169}, 0.26f, 0.39f},
+        {"rock3_2", {12, 37, 46, 52, 57, 62, 66, 69, 73, 77, 81, 85, 90, 96, 103, 128}, 0.24f, 0.34f},
+    };
+    za::Vector<byte> rgba;
+    for (const Ground& g : grounds)
     {
         rgba.clear();
         rgba.resize(static_cast<za::SizeT>(TEXELS) * 4, 0);
         for (int i = 0; i < TEXELS; ++i)
         {
-            const float u                           = static_cast<float>(i) / static_cast<float>(TEXELS - 1);
-            const float h                           = kind == 0   ? 0.2f + 0.6f * u
-                                                      : kind == 1 ? 1.f - 0.4f * u * u * u
-                                                      : kind == 2 ? 0.1f + 0.9f * u * u * u
-                                                                  : (u < 0.15f ? 0.2f + u : 0.8f + 0.1f * u);
-            rgba[static_cast<za::SizeT>(i) * 4 + 3] = static_cast<byte>(h * 255.f + 0.5f);
+            const float u  = 15.f * static_cast<float>(i) / static_cast<float>(TEXELS);
+            const int   k  = static_cast<int>(u);
+            const float lo = static_cast<float>(g.steps[k]), hi = static_cast<float>(g.steps[k + 1]);
+            rgba[static_cast<za::SizeT>(i) * 4 + 3] = static_cast<byte>(lo + (hi - lo) * (u - static_cast<float>(k)) + 0.5f);
         }
-        unsigned spread[4];
-        VR_HeightSpread(rgba.data(), TEXELS, spread);
-        const auto step = [&](const int k) { return static_cast<float>(spread[k >> 2] >> ((k & 3) * 8) & 255u) / 255.f; };
-        bool  ok = true;
-        float got[4]{};
-        for (int v = 0; v < 4; ++v)
+        float out[4];
+        VR_PuddleLevels(rgba.data(), TEXELS, out);
+        const puddles::Levels l{out[0], out[1], out[2], out[3]};
+        float                 wet[5]{};
+        for (int v = 0; v < 5; ++v)
         {
-            const float want = v == 0 ? 0.f : (v == 1 ? 0.3f : (v == 2 ? 0.61f : 1.f));
-            // (as the shader floods it, close by: a soft shore)
-            float under = 0.f;
-            for (int i = 0; i < TEXELS; ++i)
+            const float level = puddles::levelAt(l,
+                                                 v == 0 ? 0.f
+                                                        : (v == 1 ? 0.3f : (v == 2 ? puddles::BEST : (v == 3 ? 0.8f : 1.f))));
+            for (int i = 0; i < TEXELS && level > 0.f; ++i)
             {
-                const float h    = static_cast<float>(rgba[static_cast<za::SizeT>(i) * 4 + 3]) / 255.f;
-                float       rank = 0.f;
-                for (int k = 0; k < 15; ++k)
-                {
-                    rank += za::clamp((h - step(k) + 0.001f) / za::max(step(k + 1) - step(k), 0.002f), 0.f, 1.f) / 15.f;
-                }
-                under += glm::smoothstep(-0.07f, 0.07f, want - rank + 0.07f * (2.f * want - 1.f));
+                wet[v] += puddles::wetness(static_cast<float>(rgba[static_cast<za::SizeT>(i) * 4 + 3]) / 255.f, level, 0.5f) /
+                          static_cast<float>(TEXELS);
             }
-            got[v] = under / static_cast<float>(TEXELS);
-            ok     = ok && za::fabs(got[v] - want) < 0.05f;
         }
-        Con_Printf("weather_test: puddles on heights %s: %.2f %.2f %.2f %.2f flooded at 0, 0.3, 0.61, 1\n",
-                   names[kind],
-                   static_cast<double>(got[0]),
-                   static_cast<double>(got[1]),
-                   static_cast<double>(got[2]),
-                   static_cast<double>(got[3]));
-        check(ok, "Puddles floods its share of the texture");
+        Con_Printf("weather_test: puddles on %s: level %.3f at %.2f (he liked %.2f to %.2f); %.2f %.2f %.2f %.2f %.2f wet at 0, 0.3, 0.61, 0.8, 1\n",
+                   g.name,
+                   static_cast<double>(l.best),
+                   static_cast<double>(puddles::BEST),
+                   static_cast<double>(g.from),
+                   static_cast<double>(g.to),
+                   static_cast<double>(wet[0]),
+                   static_cast<double>(wet[1]),
+                   static_cast<double>(wet[2]),
+                   static_cast<double>(wet[3]),
+                   static_cast<double>(wet[4]));
+        check(l.best > g.from && l.best < g.to, "Puddles stands at the texture's best level");
+        check(wet[0] == 0.f && wet[1] < 0.2f && wet[2] > 0.2f && wet[2] < 0.5f && wet[3] > wet[2] + 0.1f && wet[4] > 0.85f,
+              "Puddles runs from dry to flooded");
     }
 }
 

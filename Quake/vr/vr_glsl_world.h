@@ -30,7 +30,7 @@
 "layout(location=18) flat out vec4 out_wound; // QVR: its box mask (Instance.wound)\n" \
 "layout(location=19) flat out vec4 out_retro; // QVR: retro textures (vr_retro.h): xy the texture's Quake size, z the set\n" \
 "#if !defined(GL_ES) && MODE != 2\n" \
-"	layout(location=23) flat out uvec4 out_spread; // QVR: its heights' spread, for the wet ground (vr/vr_glsl_wet.h)\n" \
+"	layout(location=23) flat out vec2 out_puddle; // QVR: the water's level on it (vr/vr_puddles.cpp, vr/vr_glsl_wet.h)\n" \
 "#endif\n" \
 "#if MODE == " QS_STRINGIFY (WORLDSHADER_WATER) "\n" \
 "	layout(location=20) out float out_rim; // QVR: 1 + the distance to the shore (the swells' mesh), 0 unknown: the foam\n"
@@ -49,7 +49,7 @@
 "layout(location=18) flat in vec4 in_wound; // QVR: its box mask: x its layer + 1 (0 none), yz its size in texels, w the blood's opacity\n" \
 "layout(location=19) flat in vec4 in_retro; // QVR: retro textures (vr_retro.h): xy the texture's Quake size, z the set\n" \
 "#if !defined(GL_ES) && MODE != 2\n" \
-"	layout(location=23) flat in uvec4 in_spread;\n" \
+"	layout(location=23) flat in vec2 in_puddle;\n" \
 "#endif\n" \
 "#if MODE == " QS_STRINGIFY (WORLDSHADER_WATER) "\n" \
 "	layout(location=20) in float in_rim; // QVR: the shoreline foam's distance (LiquidFoam)\n"

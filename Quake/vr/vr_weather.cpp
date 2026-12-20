@@ -621,7 +621,7 @@ void registerCommands()
 {
     weathertest::registerCommands();
     Cmd_AddCommand("vr_weather", weather_f);
-    Cmd_AddCommand("vr_weather_grounds", TexMgr_HeightSpreads_f);
+    Cmd_AddCommand("vr_weather_grounds", TexMgr_PuddleLevels_f);
     rain::registerCommands();
     gusts::registerCommands();
 }

@@ -2,4 +2,6 @@
 // Written by the Texture Tweaks window (vr_texstudio) and vr_textweak; read as the game starts (and by
 // vr_textweaks_reload) and baked into each texture as it is loaded. One line a texture (its animation's +0/-0 prefix
 // left out), only what is set, each 1 as made:
-//   <texture> [brightness <x>] [contrast <x>] [saturation <x>] [relief <x>]
+//   <texture> [brightness <x>] [contrast <x>] [saturation <x>] [relief <x>] [puddles <x>]
+rock3_2 puddles 1.14
+wswamp2_1 puddles 0.72

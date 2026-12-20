@@ -172,32 +172,38 @@ qboolean TexMgr_NormalMapAuthored (gltexture_t *glt)
 
 /*
 ================
-TexMgr_HeightSpread -- QVR: how a world normal map's heights are spread (VR_HeightSpread); all 0 for any other texture
+TexMgr_PuddleLevels -- QVR: the water's levels on a world normal map (VR_PuddleLevels); all 0 for any other texture
 ================
 */
-const unsigned *TexMgr_HeightSpread (const gltexture_t *nm)
+const float *TexMgr_PuddleLevels (const gltexture_t *nm)
 {
-	return nm && gltextures_base ? normalmap_spread[nm - gltextures_base] : normalmap_nospread;
+	return nm && gltextures_base ? normalmap_puddles[nm - gltextures_base] : normalmap_nopuddles;
 }
 
 /*
 ================
-TexMgr_HeightSpreads_f -- QVR: vr_weather_grounds: the textures' height spreads (0 to 255: each 15th's height)
+TexMgr_NormalMapWaterOnly -- QVR: a made map whose heights only the wet ground's water reads (VR_PuddleHeights)
 ================
 */
-void TexMgr_HeightSpreads_f (void)
+qboolean TexMgr_NormalMapWaterOnly (const gltexture_t *nm)
+{
+	int kind = nm && gltextures_base ? normalmap_kind[nm - gltextures_base] : NORMALMAP_NONE;
+	return NORMALMAP_TYPE (kind) == NORMALMAP_SHADING && (kind & NORMALMAP_FLAT) != 0;
+}
+
+/*
+================
+TexMgr_PuddleLevels_f -- QVR: vr_weather_grounds [part of a name]: the normal maps' water levels
+================
+*/
+void TexMgr_PuddleLevels_f (void)
 {
 	gltexture_t *glt;
 	for (glt = active_gltextures; glt; glt = glt->next)
 	{
-		const unsigned *s = TexMgr_HeightSpread (glt);
-		int             k;
-		if (!s[3])
-			continue;
-		Con_Printf ("heights");
-		for (k = 0; k < 16; k++)
-			Con_Printf (" %u", (s[k >> 2] >> ((k & 3) * 8)) & 255u);
-		Con_Printf (": %s\n", glt->name);
+		const float *l = TexMgr_PuddleLevels (glt);
+		if (l[1] > 0.f && (Cmd_Argc () < 2 || q_strcasestr (glt->name, Cmd_Argv (1))))
+			Con_Printf ("levels dry %.2f best %.3f full %.2f, place noise %.2f: %s\n", l[0], l[1], l[2], l[3], glt->name);
 	}
 }
 

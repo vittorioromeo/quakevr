@@ -250,8 +250,8 @@ has a slider for each key, shows what is sheltered, and writes the line with Sav
   seconds between two (6 and 16). `gustlength`: how many seconds one lasts, about (5). `gustturn`: how many degrees off
   `winddir` one may blow (25). `windsound`: how loud the wind is heard, times the usual (0: silent), with rain or without.
 - `wet`, `puddles`, 0 to 1: how wet what the rain can reach looks, with rain or without. `wet` is an even film;
-  `puddles` is the share of the ground under water, about the same for every texture: its lowest parts first, by the
-  heights in its normal map (one without any gets soft patches).
+  `puddles` is how high water stands in the ground's relief, fitted to each texture as it loads: 0 dry, about 0.6 the
+  best mix of wet and dry, 1 flooded. A texture that gets too much or too little: Puddles in `vr_texstudio`.
 - `wetdark`, 0 to 0.95: how much darker stone and wood get where they are wet. `wetlights`, 0 to 4: how strongly
   lights lie on wet ground. Left out: the tunables `vr_rain_wet_dark` and `vr_rain_wet_lights`.
 - A key left out is as usual. A map without a line (and without its campaign's) is exactly as before.
