@@ -110,7 +110,7 @@ void test_f()
     check(categoryOf("sound/ambience/fire1.wav", false) == Ambient, "ambience/fire1.wav (sound/ before it): ambient");
     check(categoryOf("vr/derived/gun_thump_shot.wav", true) == Guns, "a gun's extra layer, yours: guns");
     check(categoryOf("ogre/ogwake.wav", false) == Monsters, "ogre/ogwake.wav: monsters");
-    check(categoryOf("no/such/thing.wav", false) == -1, "a sound no rule names: none (then world)");
+    check(categoryOf("no/such/thing", false) == -1, "a sound no rule names: none (then world)");
     if (S_ListenerEntity() <= 0 || !shm)
     {
         check(false, "a map loaded and sound on");
