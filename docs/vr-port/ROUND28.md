@@ -16078,7 +16078,12 @@ The VR hub has a light rain. Any map can have one: a line in `quakevr/data/weath
 
 [Architecture review 3](ARCHITECTURE_REVIEW_3.md) covers the 14-commit dedicated migration and subsequent integration. Shared the hub selection query to restore standalone linking, registered four commands in both dedicated modes, and restricted hand sampling to the client with an optional strike diagnostic. Hardened dependency checks and removed duplicate cleanup. Windows and Android native builds passed, along with 292 multiplayer checks and seven rope checks. See BACKLOG.md for the remaining host parity work.
 
-<<<<<<< HEAD
+## 2026-12-20 - Host contact parity
+
+[Review 3 follow-up](ARCHITECTURE_REVIEW_3.md). A remote peer puts the whole match on shared pose hit zones, carrier-specific flame contacts and a socket-to-socket hose curve. Offline seats keep exact local skeleton and rope queries. Local input, tick scheduling and network format unchanged. Moved the acoustic carve probe to the client and tightened interactive imports from 127 to 114.
+
+Windows builds with and without PCH, dedicated server, both release checks and Android arm64 built. Contact regression 20/0 on both hosts, hit pose 45/0, seat fire and zones 8/0, split fire 7/0, map and portable flame 16/0, flat flame and torch/nails 6/0 each, audio carve 16/0, tank seats 1/0. Multiplayer checks covered both host types, both tanks, body, seats, lag compensation, body actions and disarm. The old build reproduced both stale fixtures before the pose and moss setup corrections. Live headset feel and cuts near uneven terrain remain manual checks.
+
 ## wetlook: the wet ground after his play test (2026-12-19, branch agent/wetlook)
 
 His notes vrstart_2026-12-19_22-31 to 22-45 and vrtutorial_2026-12-19_22-44-16; kit scratch/hub/brief_wetlook.md, pictures
@@ -16117,10 +16122,3 @@ scratch/hub/wetlook_*.png.
   The coat (vr_wounds) and the drips follow it. A swim's wetness dries down to the rain's. At most 64 things, within 1000
   units; drops share vr_drips_max. Other players' copies are as wet as their entity, on each client by itself.
 - weather_test: his four textures' levels and the slider's run, the edges, a taken torch's reflection, wet in the open, dry under a roof, nothing with Rain off.
-=======
-## 2026-12-20 - Host contact parity
-
-[Review 3 follow-up](ARCHITECTURE_REVIEW_3.md). A remote peer puts the whole match on shared pose hit zones, carrier-specific flame contacts and a socket-to-socket hose curve. Offline seats keep exact local skeleton and rope queries. Local input, tick scheduling and network format unchanged. Moved the acoustic carve probe to the client and tightened interactive imports from 127 to 114.
-
-Windows builds with and without PCH, dedicated server, both release checks and Android arm64 built. Contact regression 20/0 on both hosts, hit pose 45/0, seat fire and zones 8/0, split fire 7/0, map and portable flame 16/0, flat flame and torch/nails 6/0 each, audio carve 16/0, tank seats 1/0. Multiplayer checks covered both host types, both tanks, body, seats, lag compensation, body actions and disarm. The old build reproduced both stale fixtures before the pose and moss setup corrections. Live headset feel and cuts near uneven terrain remain manual checks.
->>>>>>> origin/next
