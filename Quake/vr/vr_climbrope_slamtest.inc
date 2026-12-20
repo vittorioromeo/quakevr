@@ -279,7 +279,7 @@ void slamFrame()
             pl->v.velocity[1]   = run.y;
             pl->v.velocity[2]   = 0.f;
             pl->v.flags         = static_cast<float>(static_cast<int>(pl->v.flags) & ~FL_ONGROUND);
-            observation::steer(-20.f, glm::degrees(za::atan2(t.dir.y, t.dir.x)));
+            ropeView().steer(-20.f, glm::degrees(za::atan2(t.dir.y, t.dir.x)));
             SV_LinkEdict(pl, false);
             t.lastOrigin = vecOf(pl->v.origin);
             if (++t.placeFrames % 4 == 2)
@@ -345,7 +345,7 @@ void slamFrame()
             t.jostle = t.watchFrom >= 0.f ? za::max(t.jostle, r->jostle) : t.jostle;
             if (t.watchFrom >= 0.f)
             {
-                slamSampleDrawn(t, t.chain);
+                ropeView().slamSampleDrawn(t, t.chain);
             }
             if (t.watchFrom < 0.f || t.stepTime < t.watchFrom + slamWatchTime)
             {

@@ -3,6 +3,12 @@
 #include <glm/gtc/quaternion.hpp>
 #include "Zancle/Container/Vector.hpp"
 #include "vr_testkit.hpp"
+namespace qvr::avatar
+{
+struct Shoulder;
+struct ForearmFrame;
+struct Skeleton;
+} // namespace qvr::avatar
 namespace qvr::climbrope::observation
 {
 struct Replica
@@ -56,35 +62,58 @@ struct DrawnGrip
     glm::vec3 heldAt{0.f}, heldUp{0.f};
 };
 
-const Replica*   replica(int num);
-int              batchCount(int num);
-int              replicaCount();
-void             printReplicas();
-void             appendShown(za::Vector<glm::vec3>&);
-float            palmGap(const glm::vec3&);
-const DrawStats& frameStats();
-void             wallTestSampleLinks(Links&, int, bool);
-void             wallTestChainLinks(Links&);
-bool             slamSampleDrawn(Slam&, int);
-float            touchTestBraid(int num);
-int              monkeyHands(float&, float&, float&);
-bool             holstersOnHips(float&, float&);
-int              ropeArms(float&, float&, float* elbowSide = nullptr);
-float            handsSink(int&, const char*&, float&);
-int              ropeWraps(RopeWrap&);
-float            pulled(int hand);
-float            carryAngle();
-bool             channel(int, glm::vec3&, glm::vec3&);
-bool             grip(int, DrawnGrip&);
-bool             signedOn();
-int              testSeat();
-glm::vec3        bodyOrigin();
-float            yaw();
-double           viewTime();
-int              climbBits();
-glm::vec3        eye();
-glm::vec3        angles();
-void             steer(float pitch, float yaw);
-void             steerYaw(float);
-void             levelRoll();
+
+float carryAngle();
+// Synchronous diagnostics only. References require every probe at registration.
+struct RopeView
+{
+    const Replica* (&replica)(int num);
+    int (&batchCount)(int num);
+    int (&replicaCount)();
+    void (&printReplicas)();
+    void (&appendShown)(za::Vector<glm::vec3>&);
+    float (&palmGap)(const glm::vec3&);
+    const DrawStats& (&frameStats)();
+    void (&wallTestSampleLinks)(Links&, int, bool);
+    void (&wallTestChainLinks)(Links&);
+    bool (&slamSampleDrawn)(Slam&, int);
+    float (&touchTestBraid)(int num);
+    int (&monkeyHands)(float&, float&, float&);
+    bool (&holstersOnHips)(float&, float&);
+    int (&ropeArms)(float&, float&, float* elbowSide);
+    float (&handsSink)(int&, const char*&, float&);
+    int (&ropeWraps)(RopeWrap&);
+    float (&pulled)(int hand);
+    bool (&channel)(int, glm::vec3&, glm::vec3&);
+    bool (&grip)(int, DrawnGrip&);
+    bool (&signedOn)();
+    int (&testSeat)();
+    glm::vec3 (&bodyOrigin)();
+    float (&yaw)();
+    double (&viewTime)();
+    int (&climbBits)();
+    glm::vec3 (&eye)();
+    glm::vec3 (&angles)();
+    void (&steer)(float pitch, float yaw);
+    void (&steerYaw)(float);
+    void (&levelRoll)();
+    float (&armWristGap)(int hand);
+    bool (&away)();
+    bool (&carriedLine)(int hand, glm::vec3& at, glm::vec3& up, float& thickness);
+    float (&clientRopeDistance)(const glm::vec3& p);
+    float (&drawnAlong)(int hand);
+    bool (&drawnBack)(int hand, glm::vec3& back, glm::vec3* front);
+    bool (&drawnPalm)(int hand, glm::vec3& palm);
+    float (&drawnShare)(int hand);
+    bool (&forearmFrame)(int hand, float along, avatar::ForearmFrame& out);
+    bool (&gripLine)(int hand, glm::vec3& at, glm::vec3& up, float& thickness, float& weight);
+    bool (&mantleTestRunning)();
+    float (&orbitYaw)();
+    float (&ropeHandPitch)(int hand);
+    bool (&ropeLine)(int hand, glm::vec3& at, glm::vec3& up, float& thickness, float& weight);
+    void (&shake)(int hand, glm::vec3& pos, glm::vec3& angles);
+    bool (&shoulder)(int side, avatar::Shoulder& out);
+    bool (&skeleton)(avatar::Skeleton& out);
+};
+const RopeView* localRopes();
 } // namespace qvr::climbrope::observation

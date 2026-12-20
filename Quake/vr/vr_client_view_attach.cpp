@@ -249,7 +249,14 @@ Head  headImpl();
 } // namespace physicsview
 namespace adtank
 {
-int crossLocalHoseImpl(int seatIndex, int tank, const glm::vec3& p0, const glm::vec3& p1, float radius, glm::vec3& at, float& share);
+int crossLocalHoseImpl(int              seatIndex,
+                       int              tank,
+                       int              gun,
+                       const glm::vec3& p0,
+                       const glm::vec3& p1,
+                       float            radius,
+                       glm::vec3&       at,
+                       float&           share);
 }
 namespace agshotmeasure
 {
@@ -263,12 +270,12 @@ void noteSwishImpl(int seat);
 } // namespace armrun::hosted
 namespace localeffects
 {
-bool                    connectedImpl();
-glm::vec3               revolverImpl(int seat, int what, int entity, int part);
-void                    throwAimImpl(int seat, int hand, const glm::vec3& at);
-glm::vec3               releaseShiftImpl(int seat, int hand);
-void                    animationImpl(int seat, const char* event, int hand, const char* detail);
-selfcollide::FlameTouch mapTouchImpl(int seat, const glm::vec3& a, const glm::vec3& b, float radius, unsigned mask);
+bool      connectedImpl();
+glm::vec3 revolverImpl(int seat, int what, int entity, int part);
+void      throwAimImpl(int seat, int hand, const glm::vec3& at);
+glm::vec3 releaseShiftImpl(int seat, int hand);
+void      animationImpl(int seat, const char* event, int hand, const char* detail);
+selfcollide::FlameTouch flameTouchImpl(int seat, const glm::vec3& a, const glm::vec3& b, float radius, unsigned mask, int hand, int torch);
 } // namespace localeffects
 namespace ragdoll
 {
@@ -286,16 +293,15 @@ namespace shock
 {
 int surfaceDrawCountImpl();
 }
-namespace walltorch
-{
-unsigned flameOnYouImpl(int ent, glm::vec3& at, glm::vec3& out);
-}
-
 namespace clientview
 {
 void attachAll()
 {
     Hooks h{};
+    h.ropes = &climbrope::observation::bindRopes();
+#ifndef QVR_NO_TESTS
+    h.audioCarve = audio::runCarveProbe;
+#endif
     h.mapLoadingWanted           = shaderload::mapLoadingWantedImpl;
     h.mapLoadingFrame            = shaderload::mapLoadingFrameImpl;
     h.mapLoadingDone             = shaderload::mapLoadingDoneImpl;
@@ -410,12 +416,11 @@ void attachAll()
     h.localeffectsThrowAim     = localeffects::throwAimImpl;
     h.localeffectsReleaseShift = localeffects::releaseShiftImpl;
     h.localeffectsAnimation    = localeffects::animationImpl;
-    h.localeffectsMapTouch     = localeffects::mapTouchImpl;
+    h.localeffectsFlameTouch   = localeffects::flameTouchImpl;
     h.ragdollDrawnTugStretch   = ragdoll::drawnTugStretchImpl;
     h.bloodstreamBladeWoundAge = bloodstream::bladeWoundAgeImpl;
     h.gadgetPanelBoardRead     = gadget::panelBoardReadImpl;
     h.shockSurfaceDrawCount    = shock::surfaceDrawCountImpl;
-    h.walltorchFlameOnYou      = walltorch::flameOnYouImpl;
     attach(h);
 }
 } // namespace clientview

@@ -421,7 +421,7 @@ Remaining validation from [the seven follow-ups](REVIEW_NEXT_1213.md) includes r
 
 - **Armed mantle pose checks** (2026-12-15). Single and dual armed lip 64 hand contacts pass but the separate joint angle assertions fail identically on the pre-ragdoll split binary and current build. Check the elbow and wrist poses before changing limits. Under concurrent test load the first jump can time out. Isolated slide suite passed 33/33.
 
-- Player pose fixture (2026-12-15). On mp_dm_hitzones, vr_hitpose_test reports 44/45. The lying trunk measured 16.9 sideways and 9.9 up, also on ddc1aa9832. Check the pose expectation against the current rig. The listen bot disarm overlay still has an intermittent offset in mp_debugviz_listen.
+- The listen bot disarm overlay still has an intermittent offset in mp_debugviz_listen. Keep the existing limits.
 
 - Regression fixtures (2026-12-15). Investigate drill_test.sh rack offsets and press setup. 23 failures match 1d7745b45b, including 73 missed VR presses, 71 on save and 57 on flat. The armjitter_run tip limits also fail on ddc1aa9832 (4/7). Keep existing thresholds pending investigation.
 
@@ -430,8 +430,7 @@ Remaining validation from [the seven follow-ups](REVIEW_NEXT_1213.md) includes r
 
 See [the findings and evidence](ARCHITECTURE_REVIEW.md).
 
-- [Architecture review 3](ARCHITECTURE_REVIEW_3.md). Keep shrinking interactive imports, dual-use headers and legacy state as modules change. The scanner cannot prove replication or catch every macro and field addition.
-- Replay identical moves on both host types before replacing drawnBody in serverShape. Compare lean, prone, seated and limb hits. Check per-player torch, map and hose contacts while preserving same-frame feedback.
+- [Architecture review 3](ARCHITECTURE_REVIEW_3.md). Keep direct server-to-client imports at zero. Reduce reverse imports, dual-use headers and legacy state as modules change. The scanner cannot prove replication or catch every macro and field addition.
 - Add a deterministic held-worker teardown test alongside world_switch_test.sh.
 - Multiple local seats joining a remote server need explicit identity and transport support. Today seat_join requires a local host. Review secondary wound wash/reopening replay and accurate remote head submersion separately.
 - Investigate reliable geometry traffic alongside snapshot budgeting. In mp_armed at rate 12000, total traffic measured 24341 B/s including 11942 reliable. Disabling geometry for comparison gave 12345 B/s including 134 reliable and passed 19/19. Preserve collision ordering and late joins.

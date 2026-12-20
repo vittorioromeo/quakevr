@@ -548,7 +548,7 @@ client local vr/vr_motion
 server authoritative vr/vr_motion_capture
 client local vr/vr_motion_play
 server authoritative vr/vr_motion_stage
-server authoritative vr/vr_playerhit
+server authoritative vr/vr_playerhit vr/vr_contact_test
 server interactive vr/vr_playerhit_test
 client local vr/vr_playerhit_view
 shared stateless vr/vr_playerhit_geometry
@@ -581,7 +581,7 @@ server interactive vr/vr_geomodents_test vr/vr_geomodtrace_test
 client interactive vr/vr_toolgun_tworope_test vr/vr_geomodtrace_client_test vr/vr_carve_observations_test
 server interactive vr/vr_geomoddoors_test vr/vr_geomodphys_test vr/vr_worldrelight_test vr/vr_lightfixtures_test
 server interactive vr/vr_carvesupport_test vr/vr_audiocarve_test vr/vr_drill_test
-client interactive vr/vr_drill_test_view
+client interactive vr/vr_drill_test_view vr/vr_audiocarve_client_test
 server authoritative vr/vr_legsweep
 shared process vr/vr_legsweep_profile
 client local vr/vr_flatlegsweep

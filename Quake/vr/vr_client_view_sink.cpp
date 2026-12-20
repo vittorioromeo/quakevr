@@ -16,6 +16,20 @@ void attach(const Hooks& hooks)
 }
 } // namespace qvr::clientview
 
+namespace qvr::climbrope::observation
+{
+const RopeView* localRopes()
+{
+    const auto* h = clientview::viewSink.get();
+    return h ? h->ropes : nullptr;
+}
+} // namespace qvr::climbrope::observation
+qvr::audio::CarveProbe qvr::audio::carveProbe()
+{
+    const auto* h = clientview::viewSink.get();
+    return h ? h->audioCarve : nullptr;
+}
+
 extern "C" int VR_MapLoadingWanted(void)
 {
     if (const auto* h = qvr::clientview::viewSink.get(); h && h->mapLoadingWanted)
@@ -802,10 +816,10 @@ Head head()
 
 namespace adtank
 {
-int crossLocalHose(int seatIndex, int tank, const glm::vec3& p0, const glm::vec3& p1, float radius, glm::vec3& at, float& share)
+int crossLocalHose(int seatIndex, int tank, int gun, const glm::vec3& p0, const glm::vec3& p1, float radius, glm::vec3& at, float& share)
 {
     if (const auto* h = clientview::viewSink.get(); h && h->adtankCrossLocalHose)
-        return h->adtankCrossLocalHose(seatIndex, tank, p0, p1, radius, at, share);
+        return h->adtankCrossLocalHose(seatIndex, tank, gun, p0, p1, radius, at, share);
     return -2;
 }
 } // namespace adtank
@@ -878,10 +892,10 @@ void animation(int seat, const char* event, int hand, const char* detail)
         h->localeffectsAnimation(seat, event, hand, detail);
 }
 
-selfcollide::FlameTouch mapTouch(int seat, const glm::vec3& a, const glm::vec3& b, float radius, unsigned mask)
+selfcollide::FlameTouch flameTouch(int seat, const glm::vec3& a, const glm::vec3& b, float radius, unsigned mask, int hand, int torch)
 {
-    if (const auto* h = clientview::viewSink.get(); h && h->localeffectsMapTouch)
-        return h->localeffectsMapTouch(seat, a, b, radius, mask);
+    if (const auto* h = clientview::viewSink.get(); h && h->localeffectsFlameTouch)
+        return h->localeffectsFlameTouch(seat, a, b, radius, mask, hand, torch);
     return {};
 }
 } // namespace localeffects
@@ -926,13 +940,4 @@ int surfaceDrawCount()
 }
 } // namespace shock
 
-namespace walltorch
-{
-unsigned flameOnYou(int ent, glm::vec3& at, glm::vec3& out)
-{
-    if (const auto* h = clientview::viewSink.get(); h && h->walltorchFlameOnYou)
-        return h->walltorchFlameOnYou(ent, at, out);
-    return 0u;
-}
-} // namespace walltorch
 } // namespace qvr

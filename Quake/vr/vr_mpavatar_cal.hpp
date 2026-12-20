@@ -29,7 +29,11 @@ struct Field
     float       scale;
     int         lo, hi;
 };
-extern const Field  calFields[numCalFields];
+extern const Field calFields[numCalFields];
+#if defined(QVR_SERVER_TU)
+[[nodiscard]] bool contactBody(int slot, int& build, float& scale);
+#endif
+[[nodiscard]] float bodyScale(const Calibration* c, bool flat);
 int                 clampValue(int, int);
 void                publishLocal(int slot);
 constexpr int       defaultBodyBuild = 1;
