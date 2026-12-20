@@ -16207,75 +16207,6 @@ Rain: 6,219 cells stopped by boughs (5,984 before). The committed `maps/vrstart.
 His notes vrstart_2026-12-19_22-31 to 22-45 and vrtutorial_2026-12-19_22-44-16; kit scratch/hub/brief_wetlook.md, pictures
 scratch/hub/wetlook_*.png.
 
-- **Puddles by each texture's own relief.** As a world normal map with heights is uploaded, the heights under which each
-  15th of its texels lie are kept with it (VR_HeightSpread, 16 bytes; TexMgr_HeightSpread), sent with each draw call
-  (Call.spread) and turned in the shader into a texel's rank: the share of the texture that lies lower (vr_glsl_wet.h
-  WetPool). Puddles floods that share, whatever the heights: 0 none, 0.3 about 0.27, 0.61 about 0.61, 1 all (weather_test,
-  four spreads). WetNoise still moves the share from place to place. A texture whose heights span under 3 % of the range,
-  or Normal Maps off: no rank, the water lies in soft patches covering about the same share.
-- **Reflections popping: it was the cap.** At his place (-1207 -707 39) 12 lights were in sight and 10 fitted; the far
-  torches at -1239 and -1161 -1362 score 0.546 and 0.545, so one of the pair had none, though nothing stood in its way.
-  Now (vr_wetlights.cpp, out of vr_weather.cpp): 14 at once (vr_rain_wet_count, to 16), one that should go fades out
-  before its place is given away, one that shows gives way only to one 1.3 times as strong, and behind your back they
-  change unseen. In sight is asked along five lines (the eye and 28 units to each side): three clear are enough for all of it.
-- **Torches.** A wall torch's light is tied to its entity: its reflection is at the flame wherever it is carried, as bright
-  as its fire, and gone with it. The flashlight, flashes, explosions and rockets get no streak of their own; their
-  light's sheen was on wet ground already.
-- **Edges.** The rain map is looked up moved by two noises (to 17 and 4 units), along a wall and not through it.
-  weather_test walks the floors under the hub's roofs: of 20494 places 1855 wet at the rain's edge, 4 of them through a wall.
-- **Seams.** Water lies level: the wet shine's normal turns to straight up on gentle ground (facing.z 0.55 to 0.85), so
-  two triangles at a slight angle agree; steps and walls keep theirs. No cost. Steeper slopes still show an edge.
-- **Rings.** vr_rain_ripples (8) real ripples a second round you at rain 1 (water::addRipple, dying down in 0.6 s instead of
-  2), the rest drawn as two soft crests, three times as long as before.
-- **Wet in the rain.** vr_drips keeps one wetness for each thing; rain feeds it where rainsAt says so at its top: to
-  vr_drips_rain (0.6) times the root of the rain in vr_drips_rain_time (8 s), dry under a roof in vr_drips_rain_dry (8 s).
-  The coat (vr_wounds) and the drips follow it. A swim's wetness dries down to the rain's. At most 64 things, within 1000
-  units; drops share vr_drips_max. Other players' copies are as wet as their entity, on each client by itself.
-- weather_test: the four checks above, wet in the open, dry under a roof, nothing with Rain off.
-
-
-## rainwash: the rain washes the blood off you (2026-12-20, branch agent/rainwash)
-
-His words: "Being under the rain should also actively clean the player's body from blood marks just like being underwater
-does, albeit at a slower rate. If the blood marks come from open wounds, they should show up again once the player is
-dry". Kit scratch/hub/brief_rainwash.md, pictures scratch/hub/rainwash_sheet.png.
-
-- **What is washed:** your body, your hands and your gear (held, holstered or lying about) wherever the rain falls on them
-  (rainmap::rainsAt: nothing under a roof), all over each, not below a line. vr_wounds.cpp wash, washGear, washRain.
-- **How fast:** vr_gore_wash_rain (4) times vr_gore_wash_time at rain 1, divided by the root of the rain (counted up to 3).
-  Hub (0.65): the last of it after 8.2 s, half after 1.8 s; water 1.5 s. The masks hold 255 steps, so the rain's share is
-  saved up and taken off at least 4 at a time (rainStep): a thin rain washes too.
-- **How it looks:** the paint shader's shape 5 (PaintRain): streaks long down the thing, up to three times as fast as the
-  rest. They keep their place from the thing's middle as it moves.
-- **Your wounds:** kept as after water. While it rains on you they stay washed; the Re-open Delay counts from when your body
-  and hands are dry (vr_drips: about 6.5 s under the hut's roof), not from when the rain stopped hitting you. Healed ones
-  don't come back. After a swim the delay counts from leaving the water, as before. With Water Drips off nothing keeps a
-  wetness, so it counts from the rain's end. The blood back on each hand is patches at random, as after water: in four
-  runs the off hand got 1951 to 20260 texels.
-- **Grip prints:** a bloody hand prints blood on what it holds (vr_handprint_gear), so a held weapon stayed bloody long after
-  the hand was clean. The rain takes that blood off the hand too (bloodprints::rainOnHand). Feet keep theirs.
-- **Switch:** Water Washes Blood (vr_gore_wash), as for water. **Cost:** each mask knows when the rain has left nothing on it
-  (Mask::rainLeft) and is not drawn again until blood is painted on it; without rain only one test a tick. Not timed.
-- **Not covered:** other players' drawn copies, monsters and corpses.
-- **Test:** `vr_gore_rain_test` (on vrstart, ends `rain_wash_test: N passed, M failed`; VR and flat): a roof stops it, streaks
-  first, slower than water, clean while it rains, back once dry plus the delay, healed ones not, the switch. `open`, `dry`
-  and `bloody` do one step of it. It finds its places with weathertest::openPlace and dryPlace, out of vr_weather_test.
-
-[Review 3 follow-up](ARCHITECTURE_REVIEW_3.md). A remote peer puts the whole match on shared pose hit zones, carrier-specific flame contacts and a socket-to-socket hose curve. Offline seats keep exact local skeleton and rope queries. Local input, tick scheduling and network format unchanged. Moved the acoustic carve probe to the client and tightened interactive imports from 127 to 114.
-
-Windows builds with and without PCH, dedicated server, both release checks and Android arm64 built. Contact regression 20/0 on both hosts, hit pose 45/0, seat fire and zones 8/0, split fire 7/0, map and portable flame 16/0, flat flame and torch/nails 6/0 each, audio carve 16/0, tank seats 1/0. Multiplayer checks covered both host types, both tanks, body, seats, lag compensation, body actions and disarm. The old build reproduced both stale fixtures before the pose and moss setup corrections. Live headset feel and cuts near uneven terrain remain manual checks.
-
-## 2026-12-20 - Enforce the VR server and client boundary
-
-The development build now has zero direct VR server-to-client imports (previously 114), including interactive tests. Shared objects import neither side. Removed the exception list. The separate client-to-server and host inventory stays at 860. Interactive tests sample typed client probes synchronously. Rope diagnostics work before a view attaches and on dedicated servers. No changes to input, simulation, packet timing or interpolation.
-
-The seat test now checks that clock reads leave lazy interpolation storage unchanged before requesting both seats' snapshot histories for its ownership assertion. The dedicated smoke test exercises rope diagnostics with no local view. The existing flood main-thread budget failure also reproduces on the previous build.
-
-## wetlook: the wet ground after his play test (2026-12-19, branch agent/wetlook)
-
-His notes vrstart_2026-12-19_22-31 to 22-45 and vrtutorial_2026-12-19_22-44-16; kit scratch/hub/brief_wetlook.md, pictures
-scratch/hub/wetlook_*.png.
-
 - **Puddles by each texture's own relief.** He measured four textures on the shipped formula: they look best at 0.28 to
   0.34 (rock3_2), 0.40 to 0.45 (woodflr1_2), 0.60 to 0.70 (qvr_hubstone2), 0.26 to 0.38 (wswamp2_1). A fixed share wet
   doesn't tell them (0.68, 0.36, 0.27 and 0.18 at the middles); the level at which the wetness of a texture's texels is
@@ -16314,3 +16245,34 @@ scratch/hub/wetlook_*.png.
   the low clock (about 4.8 ms a frame) old and new read within 0.1 ms, over the floor the new one 0.1 to 0.4 more. A
   difference of a whole ms there is the clock (bloom moves with it), not the rain. CPU: vr_drips 0.003 ms more, 0.015 with 12 grunts wet.
 - weather_test: his four textures' levels and the slider's run, the edges, a taken torch's reflection, wet in the open, dry under a roof, nothing with Rain off.
+
+## rainwash: the rain washes the blood off you (2026-12-20, branch agent/rainwash)
+
+His words: "Being under the rain should also actively clean the player's body from blood marks just like being underwater
+does, albeit at a slower rate. If the blood marks come from open wounds, they should show up again once the player is
+dry". Kit scratch/hub/brief_rainwash.md, pictures scratch/hub/rainwash_sheet.png.
+
+- **What is washed:** your body, your hands and your gear (held, holstered or lying about) wherever the rain falls on them
+  (rainmap::rainsAt: nothing under a roof), all over each, not below a line. vr_wounds.cpp wash, washGear, washRain.
+- **How fast:** vr_gore_wash_rain (4) times vr_gore_wash_time at rain 1, divided by the root of the rain (counted up to 3).
+  Hub (0.65): the last of it after 8.2 s, half after 1.8 s; water 1.5 s. The masks hold 255 steps, so the rain's share is
+  saved up and taken off at least 4 at a time (rainStep): a thin rain washes too.
+- **How it looks:** the paint shader's shape 5 (PaintRain): streaks long down the thing, up to three times as fast as the
+  rest. They keep their place from the thing's middle as it moves.
+- **Your wounds:** kept as after water. While it rains on you they stay washed; the Re-open Delay counts from when your body
+  and hands are dry (vr_drips: about 6.5 s under the hut's roof), not from when the rain stopped hitting you. Healed ones
+  don't come back. After a swim the delay counts from leaving the water, as before. With Water Drips off nothing keeps a
+  wetness, so it counts from the rain's end. The blood back on each hand is patches at random, as after water: in four
+  runs the off hand got 1951 to 20260 texels.
+- **Grip prints:** a bloody hand prints blood on what it holds (vr_handprint_gear), so a held weapon stayed bloody long after
+  the hand was clean. The rain takes that blood off the hand too (bloodprints::rainOnHand). Feet keep theirs.
+- **Switch:** Water Washes Blood (vr_gore_wash), as for water. **Cost:** each mask knows when the rain has left nothing on it
+  (Mask::rainLeft) and is not drawn again until blood is painted on it; without rain only one test a tick. Not timed.
+- **Not covered:** other players' drawn copies, monsters and corpses.
+- **Test:** `vr_gore_rain_test` (on vrstart, ends `rain_wash_test: N passed, M failed`; VR and flat): a roof stops it, streaks
+  first, slower than water, clean while it rains, back once dry plus the delay, healed ones not, the switch. `open`, `dry`
+  and `bloody` do one step of it. It finds its places with weathertest::openPlace and dryPlace, out of vr_weather_test.
+
+[Review 3 follow-up](ARCHITECTURE_REVIEW_3.md). A remote peer puts the whole match on shared pose hit zones, carrier-specific flame contacts and a socket-to-socket hose curve. Offline seats keep exact local skeleton and rope queries. Local input, tick scheduling and network format unchanged. Moved the acoustic carve probe to the client and tightened interactive imports from 127 to 114.
+
+Windows builds with and without PCH, dedicated server, both release checks and Android arm64 built. Contact regression 20/0 on both hosts, hit pose 45/0, seat fire and zones 8/0, split fire 7/0, map and portable flame 16/0, flat flame and torch/nails 6/0 each, audio carve 16/0, tank seats 1/0. Multiplayer checks covered both host types, both tanks, body, seats, lag compensation, body actions and disarm. The old build reproduced both stale fixtures before the pose and moss setup corrections. Live headset feel and cuts near uneven terrain remain manual checks.
