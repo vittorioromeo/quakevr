@@ -114,13 +114,18 @@ struct Dlss
         GLuint            lastColorTex = 0; // scene color texture whose internal format is cached in colorFormat
         int               featureKey   = 0; // its last pass's mode and flags (0: none yet; evaluate)
         bool              blitVerified = false;
+        GLuint            outFbo       = 0; // a framebuffer on `out` (VR_DlssOutput)
         ViewStats         stats;
     };
     View   views[kViews];
     GLuint readFbo = 0, drawFbo = 0;
-    GLuint depthProgram  = 0;
-    bool   programFailed = false;
-    using CopyImageFn    = void(
+    // This view's result still in its output texture, not in the scene's colour (pendingInto): VR_DlssOutput,
+    // VR_DlssSettle (R_WarpScaleView, right after). Null: it is in the scene, or DLSS drew nothing.
+    const View* pending       = nullptr;
+    GLuint      pendingInto   = 0;
+    GLuint      depthProgram  = 0;
+    bool        programFailed = false;
+    using CopyImageFn         = void(
         APIENTRY*)(GLuint, GLenum, GLint, GLint, GLint, GLint, GLuint, GLenum, GLint, GLint, GLint, GLint, GLsizei, GLsizei, GLsizei);
     CopyImageFn copyImage        = nullptr;
     bool        copyImageChecked = false;
@@ -344,6 +349,12 @@ void fail(const char* what)
         GL_GenFramebuffersFunc(1, &d.readFbo);
         GL_GenFramebuffersFunc(1, &d.drawFbo);
     }
+    if (!v.outFbo)
+    {
+        GL_GenFramebuffersFunc(1, &v.outFbo);
+    }
+    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, v.outFbo);
+    GL_FramebufferTexture2DFunc(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, v.out.gl, 0);
     return true;
 }
 
@@ -417,7 +428,8 @@ int jitterPhases()
 
 void frameBegin()
 {
-    d.drawn = false;
+    d.drawn   = false;
+    d.pending = nullptr;
     testFrame();
 }
 
@@ -574,7 +586,8 @@ bool evaluate(const Inputs& in)
         }
     }
 
-    // the result into the scene, at the view's size (GL's turn)
+    // the result into the scene, at the view's size (GL's turn): copied only if the warp needs it there (pending; the
+    // first one after the textures are made is, and checked)
     QVR_PROFILE("dlss output");
     if (!d3dbridge::lockForGL())
     {
@@ -588,7 +601,12 @@ bool evaluate(const Inputs& in)
         {
         }
     }
-    if (canCopyColor)
+    if (canCopyColor && !checkBlit && !d.probe)
+    {
+        d.pending     = &v;
+        d.pendingInto = in.colorTex;
+    }
+    else if (canCopyColor)
     {
         // Direct GPU-to-GPU copy: avoids FBO binds, attachment swaps, and the scissor-state glIsEnabled sync.
         d.copyImage(v.out.gl, GL_TEXTURE_2D, 0, 0, 0, 0, in.colorTex, GL_TEXTURE_2D, 0, 0, 0, 0, ow, oh, 1);
@@ -835,4 +853,24 @@ void registerCommands()
 extern "C" int VR_DlssDrawn(void)
 {
     return qvr::dlss::d.drawn ? 1 : 0;
+}
+
+// R_WarpScaleView: this view's DLSS result where DLSS wrote it, a texture of the view's size (GL's until the next
+// view's inputs are handed over), and a framebuffer on it. 0: the scene's colour holds the view.
+extern "C" unsigned VR_DlssOutput(unsigned* fbo)
+{
+    const qvr::dlss::Dlss::View* v = qvr::dlss::d.pending;
+    *fbo                           = v ? v->outFbo : 0u;
+    return v ? v->out.gl : 0u;
+}
+
+// ... copied into the scene's colour, for what reads it there.
+extern "C" void VR_DlssSettle(void)
+{
+    qvr::dlss::Dlss& d = qvr::dlss::d;
+    if (const qvr::dlss::Dlss::View* v = d.pending)
+    {
+        d.copyImage(v->out.gl, GL_TEXTURE_2D, 0, 0, 0, 0, d.pendingInto, GL_TEXTURE_2D, 0, 0, 0, 0, v->out.w, v->out.h, 1);
+        d.pending = nullptr;
+    }
 }

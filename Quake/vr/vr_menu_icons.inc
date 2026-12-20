@@ -423,6 +423,18 @@ void toneThumbnail(const gfx::Picture& src, IconTone tone, unsigned char* out)
     return &d->picture;
 }
 
+// VR_NewMap's prewarm: every emblem in both its tones, made once a session. Painting one takes 0.6-3 ms: the hub's Next
+// Run panel paid 7 ms for Difficulty's four at the first choice of Arena Mode.
+void prepareIconsImpl()
+{
+    for (int e = MenuIcon::Easy; e <= MenuIcon::Hand; e++)
+    {
+        const MenuIcon icon{.emblem = static_cast<MenuIcon::Emblem>(e)};
+        (void)iconPicture(icon, IconTone::Bright);
+        (void)iconPicture(icon, IconTone::Grey);
+    }
+}
+
 // A picture over x, y, w, h, tinted (the row's fade kept), without the menus' red recolour (its own colours).
 void drawIconPicture(const gfx::Picture* pic, float x, float y, float w, float h, float r, float g, float b, float a)
 {

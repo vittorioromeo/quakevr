@@ -16320,6 +16320,7 @@ This measures direct imports. It cannot certify multiplayer behavior by itself.
 - The mock driver, diagnostics and interactive tests register local operations at startup.
   A hosted session supplies live data only for the duration of a call. See SPLITSCREEN.md.
 
+
 ## lanterns: the hub's lanterns show their whole glass (branch agent/lanterns, 2026-12-20)
 
 His words: "A few lanterns in the vrstart map have misaligned textures in some faces, please review them and fix them."
@@ -16360,6 +16361,7 @@ His notes of 2026-12-20 (vrstart 03:50, 03:53; vrtesthall 04:17).
   vr_worldui_map_test 45/0 and 51/0 (it prints how wide each page is: a flat screen's letters stay the size they were), the flies' 14/0 (the first
   at 17.5 s), settings_page_test 23/0, map_framed 0 wrong. New scene: vrstart_lake.
 
+
 ## beta12: v1.2.0-beta12 (branch agent/beta12, 2026-12-20)
 
 Cut from 34e39b2d59, the commit the user played, not from next (b4c8e77301's large merge came after it and nobody has
@@ -16379,6 +16381,212 @@ played it). Published as a normal release and Latest, by the user's order, as be
   (the message without a path is .NET's File.Move; which program held it was not traced). Nothing was lost, but Setup stopped.
   `PathUtil.MoveInto` tries again for about 3 s, then passes the error on; used for backup.json, the install record, and an
   install's, a mod's and a restore's final moves. Self-test "files: one held open for a moment" holds the file for real.
+
+## perf1: lights going out, craters and rising water no longer stop a frame (branch agent/perf1, 2026-12-20)
+
+Items 5 and 11 of the report on his traces (kit scratch/tracelook/REPORT.md: mg3's map1 and map5, flat, frame generation).
+
+**The relight's 21 ms frame** (map5, 68.01 s) had no carve in it: a light went out. The report's suspects, the fades and the
+hand-over, were not it: timed apart, they stay under 0.3 ms on e1m1. The time was in finding which surfaces to relight: each
+one in the light's reach was measured against every crater, on the main thread. Reproduced on map5 by putting one light
+out: 69,071 surfaces asked for, 91 of them changed.
+
+| the relight's worst frame on the main thread, ms | before | after |
+|---|---|---|
+| map5, 40 craters, one light out | 31.0 | 2.2 |
+| map5, 80 craters, one light out | 73.6 | 2.6 |
+| e1m1, 40 craters, every light out | 5.4 | 0.4 |
+
+(Single runs on a busy machine. A pool job finds them now; the part left on the main thread takes 0.35 ms on map5.)
+
+Alone on the machine (LTO, map5, 40 craters, a light out and lit again, old new new old, 20 switches each), the relight's worst
+frame: median 17.4 -> 0.31 ms, slowest 30.9 -> 1.44 ms; again in the round's quiet slot: median 12.55 -> 0.30,
+slowest 17.98 -> 0.65.
+
+- **The same light:** the hash of every relit surface is the same before and after in the seven cases compared (e1m1 and map5,
+  40 and 80 craters, one light and every light; map5 with 80 and every light was not reached before). The light begins to change a frame or more later than it did.
+- **Not explained:** beside other games and builds, 3 of the new build's 10 switches had a frame of 36-42 ms, in parts this did
+  not touch or only moved (the lights, the hand-over, the starts); the old build's 10 had none there. Alone, none in 20. Taken
+  as the main thread losing its core to the load, not proven.
+- **The boring itself is no faster:** while the 40 spheres are bored the worst frame was 5.4 and 4.9 ms before, 6.9 and 6.8 after
+  (alone, two runs each, in other parts than the gathering). On a busy machine 17-31 ms, before and after alike.
+- **Left:** every light of map5 out at once (a test, not play) still has frames of ~90-125 ms, in other parts than this one.
+- **Tools:** `vr_brush_bake_world_info` tells the lights, the gathering and the rebakes apart, and `reset` starts its counts anew;
+  the parts have their own zones ("relight: ..."); `vr_worldrelight_test idle` waits until nothing is left to relight.
+
+**What was left of his slow frames (item 11).** The 30 slowest frames of each trace, without those the other items explain: three
+causes of 1-4 ms each on the main thread, each found by counting first (mg3's map5, e1m1):
+
+- **A crater's first step** (2.3-4.6 ms on map5; the profiler's new zone "crater stage"): finding the brushes it meets took 2-3 ms of
+  it. Each brush's bounds came from a call that first walks all of the map's submodels. `hull::worldSolidsMeeting` looks the
+  brushes up once for all; the same ones, in the same order.
+- **A map light's shadow drawn again after a carve** (1.1-2.6 ms for two lights on map5): 0.1 ms of it was the drawing, the rest
+  the walk over the whole map for the surfaces in the light's reach, 400,000 corners that never change. The slot keeps them
+  (`MapSlot::world`). Nothing is put off to a later frame, so no light shows a hole without its shadow.
+- **The water's light volume while a flood rises** (2-4 ms every 0.12 s on e1m1): all of the floods' box was filled again and
+  waited for. Only the texels whose centres the surface passed change (`tryUpdateVolumePassed`, `geomodwater::passedSince`): one
+  layer in about four updates. A flood's first fill and one after a carve are as they were, ~1.7 ms once.
+  `vr_geomodwater_test volume on` before a blast and `volume` after it read the volume back at every update: no texel
+  differs from all of it filled anew, on e1m1 (26 updates) and mg3's map1 (34); in geomodwater_test.sh.
+
+Alone on the machine (the round's quiet slot, LTO, old and new interleaved), ms on the main thread:
+
+| | before | after |
+|---|---|---|
+| a crater's first step, worst frame: median (slowest) | 1.58 (2.35) | 0.38 (1.16) |
+| map lights' shadows after a carve, worst frame: median (slowest) | 1.10 (1.79) | 0.21 (0.61) |
+| the water's light volume while a flood rises ("view leaf"), mean a frame | 0.208 | 0.017 |
+| ... its worst frame, median | 2.06 | 1.53 |
+| the relight when a light goes out, worst frame: median (slowest) | 12.55 (17.98) | 0.30 (0.65) |
+
+- **Tried and dropped: the props' navmesh batches on a quarter of the workers** (item 1; commits 32e1a47c28, b35cfa85e6 on
+  agent/perf1). In the traces the frames over a batch are longer, but giving it fewer workers gains nothing: on the firing
+  range p50 5.49 -> 5.57 ms, p95 9.02 -> 8.88, p99 10.45 -> 10.37; as he plays (mg3's map1, 3440x1440 DLAA, frame generation,
+  Reflex, a batch every 0.17-0.23 s at 150 real fps) p95 7.52 -> 7.46, p99 8.11 -> 8.08, the slowest 13.8 -> 18.7.
+- **Left out, with their reasons:** an image decoded at its first use (63.37 s of map5, once), one 7.8 ms frame of map1 not seen
+  again, frames where the main thread lost its core while posting jobs (the light probes' 0.5 ms limit among them: a check
+  can't help there).
+## perf4: model drawing, the flat push back and carved traces on the CPU: looked at, nothing to change (branch agent/perf4, 2026-12-20)
+
+Items 7, 8 and 9 of the trace report (his traces map1 and map5 of 2026-12-20, flat, build 34e39b2d59). Each cause was
+checked by a count first. None held, so no code changed. Times are ms a frame on the main thread, the zones' own cost
+included (about 30 ns each).
+
+- **Models set up twice (7): already shared.** A caster is set up once for all of a pass's lights
+  (`vr_shadow_layered_check 2 cache`, e1m1: 93 set-ups without the cache, 37 with it and 56 reused), and the colour pass
+  takes the shadow pass's matrices (`R_AliasTransformShared`). Light points are not worked out for shadows at all. The
+  layered casters are sorted by model, so their flushes (129 a frame in map1, 275 in map5) are one a model and light.
+  What does repeat: a posed caster culled from one light's faces is not kept, and the next light sets it up again
+  (~15 a frame). Without the few dear ones that is 0.02 ms. The dear ones wait for a job (0.06 in
+  map1, 0.03 in map5): by the code the armour leather's (`bridgesAhead`), made once a frame for its first asker and
+  needed anyway; the trace does not name it.
+  Models culled after their transform: 0.055 in map1, 0.034 in map5. By the code they have to run: the lerp state
+  advances when a model is out of view too, and hooks record the drawn matrices.
+- **Flat push back (8): the memo takes every repeat there is.** 2.4-2.6 runs a frame, 1.3-1.6 of them searching. A
+  temporary counter on e3m1 at up to 140 frames a second gave the reasons. Still at a wall: one search a frame, the other
+  pose taken. Turning: about one. Along a wall: more, because the player moved over a unit between the frame's poses.
+  All searches but a frame's last add up to 0.04 (map1), 0.03 (map5) and 0.085 (map1's fight). Taking an earlier one
+  would put the hand where the wall was, not where it is.
+- **Carved-world traces (9): no caller worth it.** 331 a frame in map1 (0.118), 603 in its fight (0.196), 38 in map5
+  (0.019). In the fight: push back 0.051, the particles' lightmap pass 0.046, the flashlight's beam 0.016, all others
+  under 0.01 each.
+- **Left for another day:** the armour leather's solves started at relink instead of at the first draw (vr_agarmor.cpp),
+  at most the 0.06 and 0.03 above, and only where the CPU is the limit.
+
+## The opaque world's shading split by parts; the wet ground's empty work left out (branch agent/perf4, 2026-12-20)
+
+- **The split** (`world+brush`: the depth pre-pass and the opaque shading; 3440x1441 DLAA, one part switched off and on inside
+  one game; a busy machine, so hints): e1m1's computer room 0.78 ms and mg3 map1's hall 0.66: retro textures 0.20 / 0.14,
+  normal maps with parallax 0.14 / 0.18, the map lights' shadows 0.16 / 0.08, dynamic AO 0.05 / 0.03, retro lighting 0.03 /
+  0.04, the rest 0.02 or less; all of them off 0.25 / 0.23. Their code compiled out on top of that: 0.01 to 0.02, so on this
+  GPU an untaken branch costs next to nothing (the Quest's lite forms have nothing to give the PC).
+- **The wet ground**: about 0.3 ms of the hub's 1.0 to 1.2 (arch, bridge, where the machine was quiet enough to say); its
+  mirrored lights 0.05 to 0.09 of that. The hub's other parts are not settled yet: the base wandered too much.
+- **What (a) and (b) gave** in the one steady trial (arch, 12 blocks in one game): 0.99 to 0.95 ms with (a), nothing more
+  with (b). Pines and bridge within their noise. Small; the quiet run decides whether it is worth its 4 shorts a cell.
+- **(a) Where every cell near says the same.** Each wet pixel took 4 noises and 8 reads of the rain map to find how wet it is.
+  The rain map's texture now holds, in rows past its cells, the heights below which no cell the shader could look at from there
+  is rained on and above which every one is (4 cells each way for floors, 5 for walls at 8 units a cell): one read settles it.
+  Made with the map's cells on their job; a cell traced again widens the heights round it. The puddles' noise is left out
+  on walls and barely damp places. Settled without a closer look: 10 to 73 % of the wet pixels (terrace from above 57 to 73 %,
+  arch 30 to 51 %, bridge 17 to 30 %); steep slopes and what stands beside a wall still look closely, rightly.
+- **(b) Mirrored lights** out of reach or behind the surface are skipped before their exp and smoothstep.
+- **Memory:** the PC's rain map twice as large (8 more bytes a cell, 10 MB more at the very most, on the GPU and in RAM).
+- **Gain** (alone on the machine, the world's shading, the median of 12 triples, next less (a+b)): 0.05 ms at the arch, 0.03 at the
+  pines, 0.05 on the bridge, never less than 0.03; nearly all of it is (a)'s.
+- **Proof:** a measuring patch worked every wet pixel out both ways in the same frame and compared the bits of all that leaves
+  the block: 0 of 0.2 to 0.9 million pixels differ in each of 24 views, flat and headset; made wrong on purpose the check
+  sees it. The weather test has a check that no cell's reach leaves out a cell near it.
+- **Tried and dropped:** blocks of 2 x 2 cells in a mip level (settled only 13 to 40 %); places outside the rain map (none seen).
+- **Read, nothing to build:** the map lights' shadows already skip lights with no moving caster on the CPU and faces
+  without one in the shader (a light left out of the screen tiles its moving faces cannot reach would give the same picture:
+  that is the tiles' build, not the shader); the retro textures read one texel inside a block and two or four on its edges only.
+
+## perf4, item 12: the flat view's whole copies between the scene and its look (branch agent/perf4, 2026-12-20)
+
+Flat screen only; the headset's path is as it was.
+
+- **Where the GPU's time goes** (3440x1441, DLAA, ms, the hub's arch / e1m1's start / mg3's hall): whole frame 3.46 / 2.94 /
+  2.74; DLSS 1.41 / 1.45 / 1.40; world 0.95 / 0.77 / 0.69; the hub's dust 0.24 / 0.04 / 0.09; flat look with its glow
+  0.17 in all; models 0.11 / 0.14 / 0.07; water 0.11 / 0.04 / 0.03; visor 0.09 in all; warp 0.06 in all. The rest is less.
+- **What was wrong.** After DLSS the finished view was copied whole up to four times before the look read it: DLSS's output back
+  over the scene, through the warp's pass (into the sharpening's source), the sharpening into the window's target, and
+  from there into the look's own copy.
+- **The look reads the view where it is.** `R_WarpScaleView` draws into the texture the look reads (`VR_FlatLookSource`) and
+  returns that texture to `VR_FlatLookApply`; with nothing to warp, scale or sharpen it draws nothing and the look reads the
+  scene's colour (TAA). While the gate's picture is drawn over the view (`VR_GateTransitionDraws`) the window's target is
+  used as before. With no antialiasing at all the view is still drawn into the window's target and copied from it.
+- **DLSS's output is read where DLSS wrote it** (`VR_DlssOutput`), by the sharpening or, without it, by the look. It is copied
+  into the scene (`VR_DlssSettle`) under water, with blood or a flash, with no look and no sharpening, and on the first frame
+  after its textures are made (which checks the copy). GL has waited for DLSS already, and D3D12 doesn't write that
+  texture again before the next view's inputs are handed over.
+- **Proof:** a measuring patch warped and looked at every view a second time the old way, from the same scene in the same frame,
+  and compared the window's target bit by bit: 0 pixels differ in DLAA, DLSS Quality and Performance (sharpened or not),
+  TAA, MSAA, FSR, NIS, bilinear and nearest at other render scales, each also where it applies with a flash, the water
+  warp, blood, the menu open, a smaller view, HDR output, frame generation, no tone mapping, 2 to 4 splitscreen seats and
+  a walk through the hub's portal. Made wrong on purpose, the comparison sees it. (The old way's very first run in a
+  game, after hundreds of frames the new way, was off by a last bit or so in 3 % of one view; old or new twice over, or
+  the old way first, never. The comparison runs it a few frames first.)
+- **Gain** (alone on the machine, GPU ms of the whole 3D, the median of 8 triples in one game a view; next less new):
+
+  | | arch | e1m1's start | mg3's hall |
+  |---|---|---|---|
+  | sharpness 1: next, new | 3.38, 3.14 | 2.80, 2.64 | 2.60, 2.43 |
+  | difference (range) | 0.22 (0.08 to 0.44) | 0.19 (0.07 to 0.25) | 0.19 (0.13 to 0.25) |
+  | sharpness 0: next, new | 3.32, 3.10 | 2.71, 2.59 | 2.59, 2.40 |
+  | difference (range) | 0.18 (0.07 to 0.30) | 0.19 (-0.01 to 0.25) | 0.22 (0.06 to 0.31) |
+
+  The look's pass went from 0.17 to 0.07 and the warp's from 0.15 to 0.05; DLSS's own time wanders by 0.1 between blocks, which
+  is most of the ranges.
+- **What DLSS's modes and presets cost** (for information, nothing changed; same run, 3440x1441 at sharpness 1, 3 blocks each; "dlss"
+  is our scope: the inputs, the waits and NVIDIA's work, its output's copy apart). The game asks for no preset, so nvngx_dlss.dll
+  (310.9.16 here) chooses; its choice can't be read back, but for DLAA it costs what J and K do.
+
+  | | arch: 3D | dlss | e1m1's start: 3D | dlss |
+  |---|---|---|---|---|
+  | DLAA, NVIDIA's choice (as now) | 3.07 | 1.18 | 2.54 | 1.21 |
+  | DLAA, preset J | 3.09 | 1.20 | 2.63 | 1.30 |
+  | DLAA, preset K | 3.08 | 1.20 | 2.66 | 1.32 |
+  | DLAA, preset M | 4.68 | 2.81 | 4.10 | 2.79 |
+  | DLAA, preset L | 5.16 | 3.29 | 4.67 | 3.35 |
+  | DLAA, preset E | 2.94 | 1.06 | 2.31 | 0.98 |
+  | DLAA, preset F | 2.84 | 0.97 | 2.34 | 1.02 |
+  | Quality | 2.42 | 1.17 | 2.04 | 1.12 |
+  | Balanced | 2.12 | 1.00 | 1.83 | 1.00 |
+  | Performance | 2.15 | 1.13 | 1.98 | 1.23 |
+
+  DLSS costs about the same in every mode (it follows the output's size): Quality saves 0.5 to 0.65 ms by drawing the world
+  smaller. Their looks were not compared.
+- **The visor's 0.09 ms** is not its panels: they are kept in an atlas and drawn again only when what they show changes. It is
+  the glass each frame: the view behind the panels blurred at half size round them, and the rim over the view's edges.
+## perf2: the hub's stalls: gate picture, menu panels, haze (branch agent/perf2, 2026-12-20)
+
+From the user's trace of vrstart (tracelook's report, items 2, 3 and 6). Timed flat, 3440x1441, DLAA, frame generation 2x, Reflex
+on + boost. NVIDIA's threaded driver: some GL calls in play wait until it has done all it was given, up to about a GPU frame.
+
+- **The gate's picture** (`vr_gatepicture.cpp`): a campaign's change made and mapped a 32 MB buffer, which waited. The job now
+  reads into memory kept from choice to choice, and `pollLoading` sends 64 rows (1 MB) a frame through `GL_Upload`, then the
+  mipmaps; the texture is kept too. Worst frame of a change 11.82 -> 6.98 ms (median of 3 quiet runs a side).
+- **Render targets made in play** (`vr_glutil.cpp`): names come from a reserve filled at a map's load (`gfx::textureName`,
+  `framebufferName`, `topUpNames`), completeness is asked once a format, debug labels are written at the next load or
+  `vr_vram_report` (`labelLater`). It took 3-4 ms of waiting off the main thread when a menu panel's target was remade, but
+  the frame stayed as long until the next two points (9.97 -> 9.88): the wait moved to the frame's end.
+- **What was left of the panel's slow frame: the target deleted and made again at every change** (a probe that kept the sizes lost
+  the slow frames; which of the two costs is not known). A panel now keeps the targets of up to 6 other sizes
+  (`Panel::oldFaces`, `faceOfSize`), deleted at the next map's load; before, a map's panels left theirs behind for good. Worst frame
+  of a change after the first 9.81 -> 7.70 ms (medians of 3 quiet runs a side).
+- **A panel's first change to Arena Mode** 11.46 -> 7.57 ms: not the target (0.00 ms) but the page's first drawing, 7.62 ms, of
+  which 6.97 the CPU painting Difficulty's four emblems. All five emblems in both tones are painted in VR_NewMap's prewarm
+  now ("menu emblems", `menu::prepareIcons`): 27 ms once a session (PC, other games running), at most about 0.3 MB.
+- **The haze's dust** (`vr_amb_sunvol.cpp`) is read from its cached texture always; it was worked out in the shader with Reflex on.
+  With frame generation p50 5.72 -> 5.56 ms, GPU 4.09 -> 3.93; without it 3.98 -> 3.82 and 3.96 -> 3.78, p99 the same. The old
+  comment spoke of long waits with Reflex, and the three slowest single frames of those 12 runs (14.5, 12.9, 10.8 ms) were all
+  cached ones. Repeated without frame generation, not confirmed: the slowest frame of each run 9.3, 9.3, 9.4 ms without the cache,
+  11.0, 9.8, 8.7 with it; p95 5.00 -> 4.70, p99 5.56 both. `tune vr_amb_shafts_dust_cache 0` is the old way.
+- **Look:** dust cached against worked out, paused, three views: mean difference 0.18-0.31 of 255 (the same picture twice:
+  0.00-0.24). The single pixels of up to 170 were the cursor arrow on a menu panel, not the haze.
+- **Tests** (merged with next): hub_picture_test 33/0, vr_worldui_test 12/0, vr_worldui_panels_test 33/0, vr_worldui_map_test nobuttons
+  headset 41/0 and flat 47/0, vr_runpanel_test flat 18/0, vr_gles_readback_test 1487/0, tunables_test 15/0, e1m1 smoke run.
 
 ## perf3: frame generation's timers, its presents drawn by Direct3D, and a beat that can't hold the game back (branch agent/perf3ship, 2026-12-20)
 

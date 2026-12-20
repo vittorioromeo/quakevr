@@ -138,6 +138,16 @@ struct FloodLightCheck
     float ratioMaxAt[2] = {}, lineMinAt[2] = {}, seamAt[2] = {}; // where ratioMax and lineMin are (x, y)
 };
 [[nodiscard]] FloodLightCheck floodLightCheck();
+// The caustics' volume while floods change (vr_geomodwater_test volume): its updates since it was asked for, those that
+// filled only what a rising surface passed, the texels that differed from all of it filled anew (0), its wet texels at
+// the last, and the longest update of each kind (ms, counted whether checked or not).
+struct VolumeCheck
+{
+    int    updates = 0, passed = 0, wrong = 0, wet = 0;
+    double passedMsWorst = 0.0, boxMsWorst = 0.0;
+};
+[[nodiscard]] VolumeCheck volumeCheck();
+void                      volumeCheckStart(bool on); // its counts from 0; `on`: every update checked
 // (watercrash) The floods' build still on the pool finished and dropped, and the mesh in use left without a model: the
 // build reads the world model (its faces, its leaves), which is about to be freed (vr_progs.cpp's joinWorldReaders: a
 // level change a few frames after a crater met water freed the map under it, the crash of 2026-12-12 in seat_maps_test).
