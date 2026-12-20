@@ -15,18 +15,14 @@
 # Session: Flat-screen
 
 [New: not yet sorted]
-Flat-screen or VR: Look down at the hub's lake from the shore and the pier: the water is calm and dark blue, with no dark blotches or white specks. {tags:flatscreen,vr} {test:vrstart_lake}
-Flat-screen or VR: Look at the moon's light on the hub's lake from the terrace: soft bands, not rows of white dots. {tags:flatscreen,vr} {test:vrstart_lake_moon}
 Flat-screen: In the hub, a green screen at the top of the view tells you how to walk, choose a campaign, take a gun and climb, one at a time, and gets out of the way when you point at a menu panel. {tags:flatscreen,menus} {test:hub_start_test}
-Flat-screen or VR: Step into the teleporter in the hub and start a run: you hear Quake's own teleport sound, whole, and it goes on while the level loads. {tags:flatscreen,vr,audio} {test:hub_start_test}
-Flat-screen: Tap the fire button to throw a quick grenade (G): it lands a little under half as far as before, which feels right for a short tap. {tags:flatscreen,weapons} {test:flat_quick_grenade}
-Flat-screen: Light a stick of dynamite and tap attack: it lands just in front of you, about a quarter as far as before. {tags:flatscreen,physics,weapons} {test:highlight_destruction}
-Flat-screen or VR: With Weapons and Keys on "Touch takes them", walk over a weapon: it goes into a free hand; with both hands full it stays where it is. {tags:flatscreen,vr,weapons} {test:flat_weapon_pickup}
-Flat-screen or VR: Watch the storm over the hub's lake: the clouds, the water and the open ground light up in two to four quick flickers, and some strikes show a bolt far off. {tags:flatscreen,vr,graphics} {test:vrstart_storm}
 Flat-screen or VR: Listen after a flash in the hub's storm: the nearer the strike, the sooner and harder the thunder; far ones are a long low rumble. {tags:flatscreen,vr,audio} {test:vrstart_storm}
 Flat-screen or VR: Stand under the settings hut's roof during the hub's storm: the flash lights what lies outside, not the room, and the thunder is duller. {tags:flatscreen,vr,graphics} {test:vrstart_storm}
 Flat-screen or VR: Set Lightning Flashes (beside Rain, Display and Graphics) to Soft, then Off, in the hub's storm: one slow dim glow a strike, then none; the thunder stays. {tags:flatscreen,vr,menus} {test:vrstart_storm}
 Flat-screen: Open the Weather Studio (Debug) in the hub's storm, press Strike Now and move the Storm sliders: each change shows at the next strike. {tags:flatscreen,menus} {test:vrstart_storm}
+Flat-screen or VR: Three fresh holes are in the open ground around you. Walk down into each and straight out again, any way, without jumping: you get out almost every way and hardly slip back. {tags:flatscreen,vr,weapons} {test:crater_grip}
+Flat-screen or VR: Fire several rockets straight down into one hole: its upright walls are still walls. You can't walk up them. {tags:flatscreen,vr,weapons} {test:crater_grip}
+VR: Walking out of a hole, your view rises smoothly, as on stairs: no shaking. {tags:vr,weapons} {test:crater_grip}
 
 [1. Hub: island and weather]
 

@@ -241,6 +241,9 @@ Each verified by an unchanged physics hash, the melee tests and `vr_menu_path_ch
 ## 10. Big features (each needs its own decision)
 
 - **Climb fractured surfaces** (2026-12-16). Allow handholds on exposed interior faces created by destruction, even in a steep crater without a ledge. Preserve normal restrictions on intact walls. Include flatscreen escape, multiplayer and invalidation when a held face is carved away.
+- **Play as the monsters** (2026-12-20, a player's idea): an "enemy mode" where the player is the
+  monster, e.g. throwing spiky balls as a vore ("itd be awesome to throw spiky balls as a shalrath (vore)"). Open: single
+  player, or against human players in multiplayer; which monsters first; in VR, how non-human bodies map to two hands.
 
 - **Carved world, stages B and C** (2026-12-10; DEFORMATION.md "Path 3"; stage A built, branch agent/geomodA):
   B: merge the PVS round a carve (drop the HM3 all-visible stopgap), open the navmesh through a crater (remove

@@ -596,7 +596,7 @@ server authoritative vr/vr_drill_server
 # Listen-host tests need both simulation and presentation, including their view probes.
 server authoritative vr/vr_geomod_diag
 server interactive vr/vr_geomod_test vr/vr_geomodx_test vr/vr_geomodwater_test vr/vr_geomodsmall_test
-server interactive vr/vr_geomodents_test vr/vr_geomodtrace_test
+server interactive vr/vr_geomodents_test vr/vr_geomodtrace_test vr/vr_cratergrip_test
 client interactive vr/vr_toolgun_tworope_test vr/vr_geomodtrace_client_test vr/vr_carve_observations_test
 server interactive vr/vr_geomoddoors_test vr/vr_geomodphys_test vr/vr_worldrelight_test vr/vr_lightfixtures_test
 server interactive vr/vr_carvesupport_test vr/vr_audiocarve_test vr/vr_drill_test

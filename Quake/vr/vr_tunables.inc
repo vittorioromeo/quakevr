@@ -231,6 +231,7 @@ QVR_TUNABLE(vr_maps_fetch, "1") // the index is fetched at start-up (0: never; a
 // World > Carved World's Explosions (vr_blastcarve.cpp, vr_rubble.cpp)
 QVR_TUNABLE(vr_geomod_blast_radius_min, "16") // an explosion's crater: never smaller than this radius (units; smaller blasts: none)
 QVR_TUNABLE(vr_geomod_blast_radius_max, "72") // ... nor bigger than this
+QVR_TUNABLE(vr_geomod_grip, "0.45") // slopegrip: the steepest slope a player stands on and walks up in a hole he blasted, its normal's height (0.45: 63 degrees; Quake's, and the map's own slopes always: 0.7, 45 degrees; 0: the same in a hole)
 QVR_TUNABLE(vr_geomod_blast_reserve, "160") // ... carved only with this many brush slots free (vr_brush_budget_mb): a crater's 20-80 pieces never meet a full map half made
 QVR_TUNABLE(vr_geomod_blast_ms, "1") // a crater's brushes made at most this many milliseconds a frame (hidden until all are made, then shown at once)
 QVR_TUNABLE(vr_geomod_protect_across, "24") // geomodprotect2: a protected door's, button's or gate's zone reaches this far through its wall (along it: vr_geomod_protect_radius), so a wall facing it across a room stays breakable
