@@ -11,4 +11,4 @@
 // wind is heard, times the usual. lightning, 0 to 1: how strong a storm's flashes are (0: no storm); flashmin and
 // flashmax: seconds between two strikes; strikenear and strikefar: how many km off they are; bolts, 0 to 1: how many
 // show a bolt; thunder: how loud it is, times the usual. A key left out is as usual.
-quakevr vrstart rain 0.65 length 0.52 speed 0.89 size 1.14 angle 15 wind 2.01 gust 1 splash 0.99 puddles 0.62 wetdark 0.8 wetlights 1.26 gustmax 12
+quakevr vrstart rain 0.65 length 0.52 speed 0.89 size 1.14 angle 15 wind 2.01 gust 1 splash 0.99 puddles 0.62 wetdark 0.8 wetlights 1.26 gustmax 12 lightning 0.6 flashmin 25 flashmax 90 strikenear 2 strikefar 6 bolts 0.35 thunder 0.9
