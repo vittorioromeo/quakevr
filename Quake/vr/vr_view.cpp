@@ -54,7 +54,6 @@
 #include "vr_bodyblood.hpp"
 #include "vr_bodycal.hpp"
 #include "vr_bodyclone.hpp"
-#include "vr_bodycontact.hpp"
 #include "vr_box3d.hpp"
 #include "vr_bullettime.hpp"
 #include "vr_cellcord.hpp"
@@ -138,7 +137,6 @@
 #include "vr_agarmor.hpp"
 #include "vr_blender.hpp" // (blender::addPreview: vr_model_show's model)
 #include "vr_ambient.hpp"
-#include "vr_axestick.hpp"
 #include "vr_attach.hpp"
 #include "vr_menu.hpp"
 #include "vr_kickcancel.hpp"
@@ -7318,14 +7316,11 @@ extern "C" void VR_SetupViewEntities()
         qvr::seatobs::fixture().drawLedgeZones(CL_SeatIndex(), s.headAngles[YAW], seatView().lastLedgeDistance); // vr_knockdown_ledge_show
         dirparryviz::draw(s.head);                 // vr_dirparry_debug
         rope::debugDraw();                         // vr_debug_rope
-        axestick::debugDraw(s.head, s.headAngles); // vr_debug_embed
         if (qvr::svstatus::local().active)
-            qvr::localpose::host().view.grabDebug(s.head);
+            qvr::localpose::host().view.contactDebug(s.head, s.headAngles);
         bodyview::local().struggleDraw(s.head); // vr_struggle_debug
-        bodycontact::meleeArcDraw(s.head);      // vr_enemy_melee_arc_show
-        bodycontact::aimConeDraw(s.head);       // vr_enemy_aim_show
-        meleeshow::draw(s.head);                // vr_debug_melee_blades
-        flatkick::spotDraw();                   // vr_flat_kick_debug (kickspot)
+        meleeshow::draw(s.head);     // vr_debug_melee_blades
+        flatkick::spotDraw();        // vr_flat_kick_debug (kickspot)
         if (vr_debug_hand_bones.value)
         {
             drawHandBones();

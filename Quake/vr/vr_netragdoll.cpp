@@ -1,3 +1,4 @@
+#include "vr_deathview.hpp"
 // vr_netragdoll.cpp -- the server's ragdolls drawn by a remote client as the server has them (see the header; ragsync).
 
 #include "vr_netrag_wire.hpp"
@@ -348,6 +349,8 @@ void clientParse(const SeatCtx& ctx)
         r->rig   = rig;
     }
     r->seen = state.stamp;
+    if (flags & ownDeathDollFlag)
+        deathview::receiveDoll(ctx, num);
     for (int h = 0; h < 2; ++h)
         if (in.heldBy & (1 << h))
             state.held[h] = num;
@@ -371,6 +374,7 @@ void clientSnapshotBegin(const SeatCtx& ctx)
 {
     auto& state = rags(ctx);
     ++state.stamp;
+    deathview::receiveDoll(ctx, 0);
     state.held[0] = state.held[1] = 0;
 }
 

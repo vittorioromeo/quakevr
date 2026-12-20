@@ -1,4 +1,17 @@
+#include "vr_agshotmeasure.hpp"
 #include "vr_pose_hosts.hpp"
+namespace qvr::actor
+{
+extern const Tools tools;
+}
+namespace qvr::disarmviz
+{
+extern const Tools tools;
+}
+namespace qvr::hitmodel::detail
+{
+extern const Tools tools;
+}
 namespace qvr::held
 {
 extern const Queries queries;
@@ -275,7 +288,10 @@ extern "C" void VR_MpTestInit(void)
     // Register the network commands even on hosts that never initialize a local view.
     qvr::lagcomp::init();
     static constexpr qvr::localpose::Hosts
-        hosts{qvr::held::queries,
+        hosts{qvr::actor::tools,
+              qvr::disarmviz::tools,
+              qvr::hitmodel::detail::tools,
+              qvr::held::queries,
               qvr::handobs::queries,
               qvr::armourstudio::hosted::subject,
               qvr::posestudio::pages::hosted::subject,
@@ -290,6 +306,7 @@ extern "C" void VR_MpTestInit(void)
               qvr::modelcollide::operations};
     qvr::localpose::attach(hosts);
     qvr::flatpress::detail::testInit();
+    qvr::agshotmeasure::registerCommands();
     qvr::weight::registerDiagCommands();
     qvr::clientprefs::serverCommands();
     qvr::heldpose::serverCommands();

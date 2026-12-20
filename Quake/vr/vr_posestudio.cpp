@@ -1,3 +1,5 @@
+#include "vr_actor_tools.hpp"
+#include "vr_pose_hosts.hpp"
 // vr_posestudio.cpp -- the Pose Studio: see vr_posestudio.hpp.
 
 #include "vr_posestudio.hpp"
@@ -1971,7 +1973,7 @@ void dumpDone()
         path = va("%s/agrunt_poses_%s_%d.txt", dir.cStr(), files::timestamp(now).cStr(), i);
     }
     za::String poses;
-    agpose::dumpText(poses);
+    localpose::host().actors.dumpText(poses);
     (void)agoffgrip::dumpText(poses); // (riggrip: the off hand's hotspots)
     Con_Printf("%s", poses.cStr());
     za::String file =

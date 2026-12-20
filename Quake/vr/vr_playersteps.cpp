@@ -1,3 +1,6 @@
+#include "vr_pose_hosts.hpp"
+#include "vr_avatar_hosted.hpp"
+#include "vr_svstatus.hpp"
 // vr_playersteps.cpp -- the player's own footsteps on the drawn feet; see vr_playersteps.hpp and archive/ROUND23.md, "The player's
 // walk".
 //
@@ -352,14 +355,14 @@ namespace qvr::playersteps
 
 void frame(const avatar::Skeleton& k)
 {
-    const auto              ctx     = seat::currentCtx({});
-    auto&                   state   = stepsBySeat.get(ctx);
-    const auto              contact = hosted(ctx.index());
-    const bool              deep    = ctx.client().inwater || contact.deep;
-    const bool              feet    = fromLegs(ctx, deep);
-    const avatar::WalkState walk    = avatar::walkState();
-    const double            now     = vr_gametime;
-    const float             pace    = glm::length(glm::vec2{ctx.client().velocity[0], ctx.client().velocity[1]});
+    const auto ctx               = seat::currentCtx({});
+    auto&      state             = stepsBySeat.get(ctx);
+    const auto contact           = svstatus::local().active ? localpose::host().avatar.contact(ctx.index()) : Contact{};
+    const bool deep              = ctx.client().inwater || contact.deep;
+    const bool feet              = fromLegs(ctx, deep);
+    const avatar::WalkState walk = avatar::walkState();
+    const double            now  = vr_gametime;
+    const float             pace = glm::length(glm::vec2{ctx.client().velocity[0], ctx.client().velocity[1]});
     if (now > state.lastPace)
     {
         const float dt = state.lastPace >= 0.0 ? za::min(static_cast<float>(now - state.lastPace), 0.1f) : 0.f;

@@ -1,3 +1,4 @@
+#include "vr_hitmodel.hpp"
 // Authored and frame-derived ragdoll skeletons, shared by simulation and presentation.
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -2900,3 +2901,17 @@ extern "C" void VR_Rig2Latch()
         Con_Printf("rig2: an authored rig's file changed: what is made from it made again\n");
     }
 }
+
+namespace qvr::hitmodel
+{
+int detail::cornersRegion(const qmodel_t* model, int numverts, int a, int b, int c)
+{
+    qmodel_t*           mod = const_cast<qmodel_t*>(model);
+    const ragdoll::Rig* rig = mod && ragdoll::eligible(mod) ? ragdoll::rigFor(mod) : nullptr;
+    if (!rig || rig->numVerts != numverts)
+    {
+        return VR_REGION_NONE;
+    }
+    return ragdoll::triangleRegion(*rig, a, b, c);
+}
+} // namespace qvr::hitmodel

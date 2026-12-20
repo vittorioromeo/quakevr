@@ -159,7 +159,7 @@ void strikeKeysTestTick()
             {
                 ktest.hand0   = hand();
                 ktest.target0 = st.note.t.weapon[0].pos;
-                ktest.fitted0 = agpose::swingFit().fitted;
+                ktest.fitted0 = localpose::host().actors.fitStatus().fitted;
                 ktest.phase   = strikeAddKey();
                 const bool ok = t.check(ktest.phase >= agpose::numPhases && keyCount() == agpose::numPhases + 1,
                                         name,
@@ -187,7 +187,7 @@ void strikeKeysTestTick()
                         va("the hand drawn where it was before the add: %.3f units (its weapon's goal %.3f)", d, dt));
                 if (agpose::isSwing(st.pdPose) && !agpose::isGunClass(st.pdClass))
                 {
-                    const agpose::SwingFit& fit = agpose::swingFit();
+                    const agpose::SwingFit& fit = localpose::host().actors.fitStatus();
                     t.check(fit.fitted == ktest.fitted0 + 1 && fit.lastOff < 0.05f && fit.lastTurn < 0.5f,
                             name,
                             va("the added key fitted to the weapon on its straight way: %d fit, %.3f units and %.2f "
@@ -319,7 +319,7 @@ void strikeKeysTestTick()
                         va("saved and read back: the key exactly (text %d chars)",
                            static_cast<int>(ZA_STRLEN(text.cStr()))));
                 za::String dump;
-                agpose::dumpText(dump);
+                localpose::host().actors.dumpText(dump);
                 (void)agoffgrip::dumpText(dump); // (riggrip: the off hand's hotspots)
                 t.check(ZA_STRSTR(dump.cStr(), va("%s, in-between", agpose::poseName(st.pdClass, st.pdPose))) != nullptr,
                         name,
@@ -593,7 +593,7 @@ void swingPathTestTick()
             if (ptest.waited >= 4)
             {
                 glm::vec3  hilt{0.f}, tip{0.f}, hand{0.f};
-                const bool ok = meleeaudit::blade(st.subject, hilt, tip, &hand);
+                const bool ok = localpose::host().actors.blade(st.subject, hilt, tip, &hand);
                 glm::vec3  org{0.f};
                 float      yaw = 0.f;
                 if (const auto* local = qvr::studio::local())

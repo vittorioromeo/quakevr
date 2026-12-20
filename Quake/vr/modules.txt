@@ -583,7 +583,7 @@ client replicated vr/vr_navfollow_client
 shared stateless vr/vr_navfollow_steer
 server authoritative vr/vr_box3d_diag
 client local vr/vr_box3d_diag_view
-server authoritative vr/vr_meleeaudit
+server authoritative vr/vr_meleeaudit vr/vr_actor_tools
 client local vr/vr_meleeaudit_view
 shared process vr/vr_drill
 client local vr/vr_drill_view

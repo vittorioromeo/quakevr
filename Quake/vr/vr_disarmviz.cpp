@@ -1,3 +1,4 @@
+#include "vr_pose_hosts.hpp"
 // vr_disarmviz.cpp -- Debug > Show Disarm Volumes (vr_debug_disarm): see vr_disarmviz.hpp.
 
 #include "vr_disarmviz_internal.hpp"
@@ -93,7 +94,7 @@ const glm::vec4 grey{0.8f, 0.8f, 0.8f, 0.35f};
 
 [[nodiscard]] bool tugged(int num)
 {
-    const auto& viz = world();
+    const auto& viz = qvr::localpose::host().disarm.world();
     for (int i = 0; i < viz.shapeCount; i++)
     {
         if (viz.shapes[static_cast<za::SizeT>(i)].kind == Tug && viz.shapes[static_cast<za::SizeT>(i)].num == num)
@@ -241,33 +242,33 @@ void drawShape(Reports& players, int viewer, const Fists& pose, const Shape& s)
             // (its hull grown by the strike's units, and its line: the parry's)
             const bool      tug = tugged(s.num), hover = hovered(pose, s.num);
             const glm::vec4 c = tug ? green : hover ? yellow : orange;
-            weaponHull(s.num, s.radius, c, tug || hover ? thick : thin * 1.5f);
+            qvr::localpose::host().disarm.weaponHull(s.num, s.radius, c, tug || hover ? thick : thin * 1.5f);
             lines::line(s.a, s.b, thin, c, c);
             break;
         }
         case HandHit:
-            handHull(s, orange, thin * 1.5f);
+            qvr::localpose::host().disarm.handHull(s, orange, thin * 1.5f);
             break;
         case WeaponShot:
-            weaponHull(s.num, s.radius, magenta, thin);
+            qvr::localpose::host().disarm.weaponHull(s.num, s.radius, magenta, thin);
             break;
         case WeaponNear:
-            weaponHull(s.num, s.radius, faint(magenta), thin);
+            qvr::localpose::host().disarm.weaponHull(s.num, s.radius, faint(magenta), thin);
             break;
         case HandShot:
-            handHull(s, cyan, thin);
+            qvr::localpose::host().disarm.handHull(s, cyan, thin);
             break;
         case HandNear:
-            handHull(s, faint(cyan), thin);
+            qvr::localpose::host().disarm.handHull(s, faint(cyan), thin);
             break;
         case GripBlow:
-            weaponHull(s.num, s.radius, red, thin);
+            qvr::localpose::host().disarm.weaponHull(s.num, s.radius, red, thin);
             break;
         case LimbBlow:
-            handHull(s, red, thin);
+            qvr::localpose::host().disarm.handHull(s, red, thin);
             break;
         case RagPart:
-            limb(s, white, thin * 1.5f);
+            qvr::localpose::host().disarm.limb(s, white, thin * 1.5f);
             break;
         case PlayerStrike:
             lines::line(s.a, s.b, thin * 2.f, white, white);
@@ -361,8 +362,8 @@ void draw(const glm::vec3& eye)
         }
         return;
     }
-    const auto& viz  = world();
-    const auto& pose = fistsFor(ctx.index());
+    const auto& viz  = qvr::localpose::host().disarm.world();
+    const auto& pose = qvr::localpose::host().disarm.fistsFor(ctx.index());
     if (fresh(viz.time))
     {
         {

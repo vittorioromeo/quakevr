@@ -7,16 +7,23 @@
 //   and steps on it; for comfort its place is smoothed, it turns with the head only in yaw (vr_death_view_turn: smoothed,
 //   at most vr_death_view_turn_speed), never pitches or rolls, and the view fades in from black as it goes there
 //   (vr_death_view_fade); the hands and the gear are not drawn.
-// All back on respawning or loading a save (health over 0). The ragdoll is drawn by a listen server only (as every
-// ragdoll): a remote player sees the body's death animation, and his own Immersive view is Third Person's.
+// All back on respawning or loading a save (health over 0). The owner sees the head of the same
+// ragdoll on a remote server if the server marks it in its snapshot. Falls back to Third Person without it.
 #pragma once
 
 #include <glm/vec3.hpp>
 #include "vr_hands.hpp"
 
+namespace qvr
+{
+class SeatCtx;
+}
 namespace qvr::deathview
 {
+void receiveDoll(const SeatCtx& ctx, int num);
+#ifndef QVR_CLIENT_TU
 int dollOf(int player, bool* hidden = nullptr);
+#endif
 
 // The view of eye `eye` (applyEyeView: `origin` and `angles` from the tracked eye, changed in place while the
 // Immersive view holds). Once a frame its state is worked out (the first eye's call).

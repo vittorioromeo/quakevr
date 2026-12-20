@@ -13,6 +13,6 @@ struct Host
 {
     float (&reach)(int seat, int hand);
     void (&weapons)(za::FunctionRef<void(const Weapon&)> show);
-    void (&grabDebug)(const glm::vec3& eye);
+    void (&contactDebug)(const glm::vec3& eye, const glm::vec3& angles);
 };
 } // namespace qvr::view::observations

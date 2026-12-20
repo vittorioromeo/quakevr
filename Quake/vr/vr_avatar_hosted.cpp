@@ -1,3 +1,4 @@
+#include "vr_deathview.hpp"
 #include "vr_avatar_hosted.hpp"
 #include "vr_progs.hpp"
 #include "world.h"
@@ -53,7 +54,9 @@ int faceObserver(int seat, int other, float yaw)
     SV_LinkEdict(him, false);
     return progs::clientSlot(him);
 }
-extern constexpr Host operations{.hull         = avatar::detail::probeHull,
+extern constexpr Host operations{.deathDoll    = deathview::dollOf,
+                                 .contact      = playersteps::hosted,
+                                 .hull         = avatar::detail::probeHull,
                                  .clearField   = clearField,
                                  .place        = place,
                                  .faceObserver = faceObserver};

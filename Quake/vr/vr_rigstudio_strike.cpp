@@ -1,3 +1,5 @@
+#include "vr_actor_tools.hpp"
+#include "vr_pose_hosts.hpp"
 // vr_rigstudio_strike.cpp -- the Rig Studio's tools for polishing the armed humanoids' phase-based acts (RIGSTUDIO.md,
 // "The strike timeline and the ghosts"; agent/rigtools, 2026-11-02):
 //
@@ -749,15 +751,11 @@ int strikeAddKey()
     st.pdPhase = ph;
     readKeyTimes();
     strikePark(); // (on it: as it was there, nothing changed)
-    if (agpose::isSwing(st.pdPose) && !agpose::swingOld())
+    if (agpose::isSwing(st.pdPose) && !localpose::host().actors.swingOld())
     {
         // (a swing's weapon between two keys goes the straight way, not the keys' mix the key was added with: the
         // server's next pose of the subject fits the key to the weapon as it was: agpose::SwingFit)
-        agpose::SwingFit& fit = agpose::swingFit();
-        fit.ent               = st.subject;
-        fit.code              = pickedCode(ph);
-        fit.at                = s.keys[ph];
-        fit.frames            = 8;
+        localpose::host().actors.fitKey(st.subject, pickedCode(ph), s.keys[ph]);
     }
     say(va("key added at %.3f s (an in-between: edit it as any key)", static_cast<double>(s.keys[ph])));
     return ph;

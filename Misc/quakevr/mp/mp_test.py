@@ -3823,6 +3823,16 @@ def deathbody_case(s, srv, a, b, ea, eb, victim, ev, own_models, tone, label):
             s.check("%s: its parts follow the avatar rig at its size at %s (the leg %.2f = %.2f x %.3f)" % (
                     label, who, r[3], DOLL_LEG, r[2]), r[2] > 0.0 and abs(r[3] / r[2] - DOLL_LEG) < 0.5,
                     "leg %.2f, scale %.3f: %.2f model units" % (r[3], r[2], r[3] / max(r[2], 1e-6)))
+    # The server marks the owner's current body in the ragdoll flags. The view must
+    # select this exact body even though the body queue keeps older player corpses.
+    own = rigs.get(label)
+    since_view = victim.mark()
+    victim.cmd("vr_death_view_status")
+    view = wait_quietly(victim, r"deathview: mode .* doll %d ragdoll 1 head 1" % (own[0] if own else -1),
+                        4, since_view, "own doll")
+    s.check("%s death camera finds its current body's head" % label,
+            own is not None and view is not None,
+            view[1].strip() if view else "no head")
     # (backlog1122c: the ragdoll in his body's proportions, his arms as his avatar's: A's vr_body_arm_length, B's 1)
     want_arm = DOLL_ARM_A if ev == ea else 1.0
     for who in ("A", "B"):

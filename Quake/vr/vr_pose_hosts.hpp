@@ -55,10 +55,25 @@ namespace modelcollide
 {
 struct Host;
 }
+namespace actor
+{
+struct Tools;
+}
+namespace disarmviz
+{
+struct Tools;
+}
+namespace hitmodel::detail
+{
+struct Tools;
+}
 namespace localpose
 {
 struct Hosts
 {
+    const actor::Tools&                       actors;
+    const disarmviz::Tools&                   disarm;
+    const hitmodel::detail::Tools&            hits;
     const held::Queries&                      carry;
     const handobs::Queries&                   hands;
     const armourstudio::hosted::Subject&      armour;

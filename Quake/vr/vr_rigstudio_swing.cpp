@@ -1,3 +1,5 @@
+#include "vr_actor_tools.hpp"
+#include "vr_pose_hosts.hpp"
 // vr_rigstudio_swing.cpp -- the Rig Studio's Swing Keys (ROUND28 "swingstudio"; RIGSTUDIO.md, "Swing Keys"): the armed
 // humanoids' swing (vr_meleetell.hpp: the readable swing, their only one) posed on the subject. Per weapon class
 // (sword, axe, hammer: the subject's held weapon's) and direction (the Pose Studio Data's picked swing: Overhead,
@@ -135,7 +137,7 @@ struct Frame
 {
     const auto* local = qvr::studio::local();
     if (!local || !local->rig.valid(st.subject) || st.note.ent != st.subject ||
-        !mt::noted(st.subject, f.wc, f.scale, f.shift, f.dz, f.ride))
+        !localpose::host().actors.noted(st.subject, f.wc, f.scale, f.shift, f.dz, f.ride))
     {
         return false;
     }
@@ -261,7 +263,7 @@ void drawPath(ImDrawList* dl, const Frame& f, int wc, int kind)
     // (swings: between two Pose Keys the weapon goes the straight way now, so the curve below is the swing's own
     // under them, which sets the speed along the way, not the way: drawn faint, and the hand's way as the game moved
     // it on the last play through over it)
-    const bool played = !agpose::swingOld() && ed.trail1.hands.size() > 1;
+    const bool played = !localpose::host().actors.swingOld() && ed.trail1.hands.size() > 1;
     // (the hand's way through the swing as the game moves it: guard -> chamber straight, chamber -> arc -> end a
     // Bezier; the Pose Keys' place blended along)
     glm::vec3 pts[4];
@@ -364,7 +366,7 @@ void swingServerFrame()
     {
         return;
     }
-    mt::watch(st.subject);
+    localpose::host().actors.watch(st.subject);
     const Studio::Swing& s = st.swing;
     if (s.heldPose < 0 || !s.timed)
     {
@@ -382,7 +384,7 @@ void swingServerFrame()
             t.hands.clear();
         }
         glm::vec3 hilt, tip, hand;
-        if (meleeaudit::blade(st.subject, hilt, tip, &hand) && t.tips.size() < static_cast<za::SizeT>(maxTrail))
+        if (localpose::host().actors.blade(st.subject, hilt, tip, &hand) && t.tips.size() < static_cast<za::SizeT>(maxTrail))
         {
             t.tips.pushBack(tip);
             t.hands.pushBack(hand); // (the hand's way as played: drawPath)
