@@ -563,10 +563,10 @@ void VR_FgButtonTest_Run (Ent self)
 	{
 		const glm::vec3 worldUp (0.0f, 0.0f, 1.0f);
 		const glm::vec3 level = qbi::normalize (glm::vec3 (aim.x, aim.y, 0.0f));
-		const glm::vec3 side = glm::cross (level, worldUp);
+		const glm::vec3 side (level.y, -level.x, 0.0f); // (to the right)
 		const glm::vec3 fistAt = handAngles (level, side); // (the knuckles at it, the palm in)
 		const glm::vec3 palmAt = handAngles (worldUp, level);
-		const glm::vec3 tipsUp = glm::cross (level, worldUp) / 57.2957802f; // (the fingers up, 1 degree/s)
+		const glm::vec3 tipsUp = side * degToRad; // (the fingers up, 1 degree/s)
 		struct Motion
 		{
 			const char* what;

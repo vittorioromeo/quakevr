@@ -13329,7 +13329,7 @@ QVR_TOGGLE(vr_forcegrab_mode, "Force Grab", "Pull pickups and weapons to your ha
 QVR_CYCLE(vr_forcegrab_button,
           "Force Grab Button",
           "Trigger: hold the trigger on a thing the empty hand aims at, flick the hand up or back, then grip to catch it. "
-          "Grip: the same with the grip alone: squeeze, flick, and keep it squeezed (or squeeze again) to catch. A thing in "
+          "Grip: the same with the grip alone: squeeze, flick up, and keep it squeezed (or squeeze again) to catch. A thing in "
           "reach, a holster or a ledge is gripped first.",
           {0.f, "Trigger"},
           {1.f, "Grip"})

@@ -16383,7 +16383,10 @@ choice of the button, a choice of the aim and one slider for how lenient it is, 
 - **A fresh squeeze only:** a closed hand has no target. A grip that climbed, held a body or held anything waits to open
   first: .*hand_fgrearm is now the buttons to let go of (1 the trigger, 2 the grip), .*hand_fglocked the one that locked.
 - **A punch:** the closed hand going at the thing faster than 1.5 m/s is a fist: the lock goes, until the grip opens.
-  A fist drawn back fast before the punch, pointing at a thing in reach of the force grab, is the same movement as a pull.
+  Its wind-up pulls nothing either (fgWindUp, the button Grip only): the knuckles within 45 degrees of the thing and the
+  hand going away from it at the flick's speed, rising less than 30 degrees, is no flick; a wrist turning twice as
+  sharply as a flick's still is. So by the grip one flicks up (or the wrist), not straight back; the aim Palm's open
+  hand, its fingers up, may still come straight back. A fist raised to the chin is still a flick up: the same movement.
 - **The tutorial's settings room** has the force grab's corner on its south side, off the way through: a panel with the
   three settings (page "Force Grab Practice"), a board, and two tables of rocks and bricks, 9 and 15 m from the panel;
   each has a func_vr_restock of its own, and a ceiling lamp of the room's kind over it (the near top baked 135 to 251 in
@@ -16393,3 +16396,6 @@ choice of the button, a choice of the aim and one slider for how lenient it is, 
   while one of these is not at its default, the whole list after it. An older server takes the first and ignores the second
   (the defaults, there); an older client's shorter list is taken with the defaults for the rest (prefCountFirst).
 - **Tests:** Misc/quakevr/forcegrab_button_test.sh (vr_pickup_test 28 to 31, vr_msgtokens_test), mp_test.py's prefs.
+  forcegrab_block_test.sh now grips inside the catch window (it gripped 0.36 s before the arrival, 0.35 is the earliest:
+  its "nothing between" never caught, on next too), has a verdict, and a fist drawn back and punched, live.
+  vr_worldui_map_test takes Controller Bindings for the screen it is (3 failures on vrtutorial, on next too).
