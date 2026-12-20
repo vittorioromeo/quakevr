@@ -887,7 +887,7 @@ QVR_TOGGLE_BYNAME(vr_shootlights,
                   "Shootable Lights",
                   "Destroyable lights: the lamps of the map's light fixtures break when shot, punched, struck or hit by "
                   "a thrown thing: glass flies, the lamp goes dark and the room dims by its share of the light. Not tied "
-                  "to the Destructible World switch.")
+                  "to the Destructible World switch. Computer screens break too, each whole.")
 QVR_TOGGLE_BYNAME(vr_geomod_explosions,
                   "Explosions Carve Walls",
                   "Rockets, grenades and every other explosion next to a wall, floor or ceiling blow a crater in it: real "

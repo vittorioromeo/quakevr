@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "98c78f38b62bcdac")
+#pragma detect_mismatch("qvr_tunables_table", "0033b6e440a01eea")
 #endif
 
 namespace qvr
@@ -1043,7 +1043,7 @@ inline constexpr Tunable vr_flat_chest_holster_pitch{"vr_flat_chest_holster_pitc
 inline constexpr Tunable vr_flat_chest_holster_yaw{"vr_flat_chest_holster_yaw", "39", tunableValue("39")};
 inline constexpr Tunable vr_flat_chest_holster_roll{"vr_flat_chest_holster_roll", "20", tunableValue("20")};
 #else
-extern Tunable tunables[3863]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3865]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_flat_gun_ahead = tunables[1922];
 inline constexpr Tunable& vr_flat_gun_down = tunables[1923];
 inline constexpr Tunable& vr_flat_gun_out = tunables[1924];

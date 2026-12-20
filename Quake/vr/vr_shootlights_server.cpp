@@ -36,7 +36,7 @@
 #include "vr_shared_world.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "vr_trace_server.hpp"
-#include "tunables/vr_tunables_misc_s.hpp"
+#include "tunables/vr_tunables_shootlights.hpp"
 
 namespace qvr::shootlights
 {

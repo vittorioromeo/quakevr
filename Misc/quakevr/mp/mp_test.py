@@ -8432,6 +8432,14 @@ def shootlights(s):
     s.note("broken lamps: host %s, B %s" % (sa, sb))
     s.check("the host breaks a lamp", sa[0] > 0, "%s" % (sa,))
     s.check("B sees the host's broken lamps (the same ones)", sa[0] > 0 and sb == sa, "host %s, B %s" % (sa, sb))
+    lamps = sa[0]  # (screens: a computer screen, screens.txt, shot out: sent as the lamps are)
+    a.cmd("vr_shootlights_test screens_view twall2_2; vr_shootlights_test screens_break")
+    for _ in range(40):  # (a definite end: 40 reads)
+        sa, sb = shootlights_seen(a), shootlights_seen(b)
+        if sa[0] > lamps and sb == sa:
+            break
+        time.sleep(0.25)
+    s.check("B sees the screen the host breaks", sa[0] > lamps and sb == sa, "host %s, B %s" % (sa, sb))
     c = s.client("C").start()
     c.cmd(s.connect_cmd(c))
     c.wait(r"mp_event: .*joined map=e1m1", 120, what="C joined e1m1")

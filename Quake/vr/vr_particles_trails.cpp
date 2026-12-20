@@ -34,7 +34,7 @@
 #include "cvars/vr_cvars_water.hpp"
 #include "tunables/vr_tunables_adgun.hpp"
 #include "tunables/vr_tunables_misc_f.hpp"
-#include "tunables/vr_tunables_misc_s.hpp"
+#include "tunables/vr_tunables_shootlights.hpp"
 #include "tunables/vr_tunables_walljump.hpp"
 #include "vr_api_core.h"
 #include "Zancle/Base/Strcmp.hpp"

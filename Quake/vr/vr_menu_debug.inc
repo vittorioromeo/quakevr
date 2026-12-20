@@ -3549,7 +3549,8 @@ za::Vector<Item> pageDebugTools()
                   "room relit (console)."),
         command("Shot-Out Lights", "vr_shootlights_lamps")
             .help("vr_shootlights_lamps: the lamps of the map's light textures (their glowing parts, each shot out on its own: "
-                  "glass, the lamp dark, its lights out and the room relit), the textures that have them and the broken "
+                  "glass, the lamp dark, its lights out and the room relit) and its computer screens (each whole: "
+                  "quakevr/data/screens.txt), the textures that have them and the broken "
                   "ones (console)."),
         command("Mend Shot-Out Lights", "vr_shootlights_lamps mend")
             .help("vr_shootlights_lamps mend: every lamp shot out whole again, its lights back on."),

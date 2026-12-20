@@ -59,10 +59,11 @@
 #include "vr_tunables_reload.hpp"
 #include "vr_tunables_revolver.hpp"
 #include "vr_tunables_rope.hpp"
+#include "vr_tunables_shootlights.hpp"
 #include "vr_tunables_smallgibs.hpp"
 #include "vr_tunables_stealth.hpp"
 #include "vr_tunables_throw.hpp"
 #include "vr_tunables_walljump.hpp"
 #include "vr_tunables_weight.hpp"
 
-static_assert(qvr::tunableCount == 3863, "Quake/vr/tunables/ is out of date: run python Misc/quakevr/includes/gen_tunable_areas.py");
+static_assert(qvr::tunableCount == 3865, "Quake/vr/tunables/ is out of date: run python Misc/quakevr/includes/gen_tunable_areas.py");
