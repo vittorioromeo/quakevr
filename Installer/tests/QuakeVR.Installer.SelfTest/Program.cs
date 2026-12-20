@@ -2453,6 +2453,35 @@ var tests = new List<(string Name, Action Body)>
         Eq("fake engine " + v1, File.ReadAllText(Path.Combine(target, "ironwail.exe")), "not downgraded");
         Eq("quakevr/progs.dat", string.Join("|", Uninstaller.Verify(target).Select(p => p.Path)), "the one it could not restore still reported");
     }),
+    ("files: one held open for a moment (a virus scanner) is still replaced; one held for good fails, with both files kept", () =>
+    {
+        var d = Dir("heldfile");
+        string dest = Path.Combine(d, "list.json"), temp = dest + ".tmp";
+        File.WriteAllText(dest, "old");
+        File.WriteAllText(temp, "new");
+        using (var held = new FileStream(dest, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            var release = Task.Run(() => { Thread.Sleep(300); held.Dispose(); });
+            PathUtil.MoveInto(temp, dest);
+            release.Wait();
+        }
+        Eq("new", File.ReadAllText(dest), "replaced once it was let go");
+        File.WriteAllText(temp, "newer");
+        using (new FileStream(dest, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            var refused = false;
+            try { PathUtil.MoveInto(temp, dest); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { refused = true; }
+            True(refused, "held for good: the error is passed on");
+        }
+        Eq("new", File.ReadAllText(dest), "the old one kept");
+        Eq("newer", File.ReadAllText(temp), "the new one kept");
+        File.WriteAllText(dest, "there");
+        var exists = false;
+        try { PathUtil.MoveInto(temp, dest, overwrite: false); }
+        catch (IOException) { exists = true; }
+        True(exists, "without overwrite a file already there stays an error");
+    }),
     ("reinstall from scratch: each choice moves its files into a dated, checked backup first; the rest untouched", () =>
     {
         var quake = Dir("rei-quake");
