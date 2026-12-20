@@ -1,3 +1,4 @@
+#include "vr_local_events.hpp"
 // vr_animsmooth_diag.cpp -- vr_anim_smooth_pin, _info, _check and _trace: the smoother animations' tests and reports.
 // Split from vr_animsmooth.cpp (a pure move); what they share is in vr_animsmooth_internal.hpp.
 
@@ -803,7 +804,7 @@ void serverTest_f()
     check(keptMade && freshMade && !ZA_MEMCMP(kept.data(), fresh.data(), bytes),
           "the kept rows' points are a fresh build's, bit for bit");
     (void)animsmooth::serverBox(model, l, lo, hi);
-    mem::on(mem::ModelReload);
+    localEvents::modelsReloaded();
     check(!serverRowsHeld(), "a model reload lets the kept rows go");
     const bool againMade = animsmooth::serverPoints(model, l, again.data(), n);
     check(againMade && !ZA_MEMCMP(again.data(), fresh.data(), bytes),

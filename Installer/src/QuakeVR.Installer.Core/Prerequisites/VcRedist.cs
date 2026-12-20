@@ -53,7 +53,7 @@ public enum VcRedistOutcome
 
 public sealed record VcRedistResult(VcRedistOutcome Outcome, string Message, int? ExitCode = null, string? File = null)
 {
-    /// <summary>The game's runtime is in place (perhaps after a restart).</summary>
+    /// <summary>The tools' runtime is in place (perhaps after a restart).</summary>
     public bool RuntimeReady => Outcome is VcRedistOutcome.AlreadyInstalled or VcRedistOutcome.Installed or VcRedistOutcome.RebootRequired;
 }
 
@@ -71,8 +71,8 @@ public sealed class VcRedistOptions
 }
 
 /// <summary>
-/// Microsoft's Visual C++ 2015-2022 x64 redistributable, installed when the runtime is missing or older than the game
-/// needs (<see cref="VcRuntimeDetector"/>). Its permanent link (aka.ms/vs/17/release/vc_redist.x64.exe) serves the
+/// Microsoft's Visual C++ 2015-2022 x64 redistributable, installed when the runtime is missing or older than the tools
+/// need (<see cref="VcRuntimeDetector"/>). Its permanent link (aka.ms/vs/17/release/vc_redist.x64.exe) serves the
 /// current release, which changes, so it is not pinned by hash: it is run only when its Authenticode signature is
 /// valid and Microsoft Corporation's, and its version is at least the one required. Then
 /// <c>vc_redist.x64.exe /install /quiet /norestart</c> elevated (the install's one administrator prompt); its exit code
@@ -120,7 +120,7 @@ public sealed class VcRedist(ISignatureVerifier verifier, IElevatedRunner runner
     public static VcRedistResult FromExitCode(int code, string file) => code switch
     {
         0 => new(VcRedistOutcome.Installed, "Visual C++ runtime installed.", code, file),
-        3010 or 1641 => new(VcRedistOutcome.RebootRequired, "Visual C++ runtime installed; restart Windows if the game does not start.", code, file),
+        3010 or 1641 => new(VcRedistOutcome.RebootRequired, "Visual C++ runtime installed; restart Windows to finish setup.", code, file),
         1638 => new(VcRedistOutcome.AlreadyInstalled, "Visual C++ runtime: the same or a newer version is already installed.", code, file),
         1602 or ErrorCancelled => new(VcRedistOutcome.Cancelled, "Visual C++ runtime not installed: the administrator prompt was declined.", code, file),
         1618 => new(VcRedistOutcome.Busy, "Visual C++ runtime not installed: another installation is running. Let it finish, then run Setup again.", code, file),

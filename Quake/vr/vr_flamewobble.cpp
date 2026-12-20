@@ -1,3 +1,4 @@
+#include "vr_geomod.hpp"
 // vr_flamewobble.cpp -- see vr_flamewobble.hpp.
 
 #include "vr_hand.hpp"
@@ -90,6 +91,7 @@ struct Source
 // The sky over a flame, on a map with a wind.
 struct Shelter
 {
+    unsigned  carve = 0;
     glm::vec3 at{0.f}; // its middle now
     glm::vec3 lookedAt{0.f};
     double    time{-1.0}; // cl.time it was looked at (-1: not yet)
@@ -379,10 +381,12 @@ void blow(za::UIntPtrT key, const glm::vec3& at, double now, float dt, int& look
     s.at             = at;
     s.frame          = host_framecount;
     const bool first = s.time < 0.0;
-    if (looks > 0 && (first || (glm::distance(at, s.lookedAt) > lookAgain &&
-                                (now < s.time || now - s.time >= static_cast<double>(lookPause)))))
+    if (looks > 0 &&
+        (first || s.carve != geomod::version() ||
+         (glm::distance(at, s.lookedAt) > lookAgain && (now < s.time || now - s.time >= static_cast<double>(lookPause)))))
     {
         --looks;
+        s.carve    = geomod::version();
         s.lookedAt = at;
         s.time     = za::max(now, 0.0);
         s.sky      = openSky(at);
@@ -596,6 +600,7 @@ void frame()
     if (!playing || (!vr_flame_wobble.value && !wind))
     {
         springs.wobbles.clear();
+        springs.lastSources.clear();
         springs.sources.clear();
         roomKnown = false;
         lastTime  = -1.0;
@@ -629,11 +634,7 @@ void frame()
         blowAll(now, dt);
     }
     step(dt);
-    springs.lastSources.clear();
-    for (const Source& src : springs.sources)
-    {
-        springs.lastSources.pushBack(src); // (for vr_flame_wobble_info)
-    }
+    springs.lastSources.swap(springs.sources); // vr_flame_wobble_info reads the completed frame.
     springs.sources.clear();
 }
 
@@ -721,6 +722,7 @@ void leanModel(const entity_t* e, float matrix[16])
 void clear()
 {
     springs.wobbles.clear();
+    springs.lastSources.clear();
     springs.shelters.clear();
     springs.sources.clear();
     roomKnown = false;

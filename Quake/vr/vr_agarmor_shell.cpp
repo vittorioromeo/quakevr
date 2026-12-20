@@ -2,7 +2,7 @@
 #include "q_types.h"
 #include "vr_agarmor_plate.hpp"
 #include "vr_alloccount.h"
-#include "vr_asset_cache.hpp"
+#include "vr_mem.hpp"
 #include "vr_process.hpp"
 #include "vr_local_events.hpp"
 #include "vr_armourdata.hpp"
@@ -302,7 +302,9 @@ struct ShellAssets
         return mem::list(playerRigs, numPlayerRigs, shells);
     }
 };
-mem::AssetCache<ShellAssets> assets{"armour shells", mem::ModelReload};
+// Owns geometry and bone indices by model name, never model-slot pointers. A slot trim can keep the
+// #armor and #bridge meshes. Their bind poses are identities and still need these slots to follow IK.
+mem::Cache<ShellAssets> assets{"armour shells", mem::GameDirChange | mem::ModelReload};
 struct Revision
 {
     za::U32 value = 0;

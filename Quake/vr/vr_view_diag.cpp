@@ -1,3 +1,4 @@
+#include "vr_local_events.hpp"
 #include "vr_pose_hosts.hpp"
 // vr_view_diag.cpp -- the view's debug and test commands: model reload, grasp dump, bench and sweep, the ragdoll hand
 // probe, hotspot fit and checks, anchorWhere, the posing checks, dumpView.
@@ -285,7 +286,7 @@ void reloadModels(const za::Vector<za::String>& names)
     weapons::resetCaches();
     avatar::reset();
     flashlight::onModelsReloaded(za::find(m.done.begin(), m.done.end(), "progs/vrflashlight.mdl") != m.done.end());
-    mem::on(mem::ModelReload); // the registered caches of models' data (vr_mem.hpp)
+    localEvents::modelsReloaded(); // the registered caches of models' data (vr_mem.hpp)
     // Each model named, or (all of them) one line, and the body's check.
     const bool each = !m.names.empty();
     bool       body = false;

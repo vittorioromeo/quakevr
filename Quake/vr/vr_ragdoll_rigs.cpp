@@ -2889,7 +2889,7 @@ void qvr::rig2::resetGame()
 {
     ragdoll::retireAuthored();
     localEvents::rigsChanged();
-    mem::on(mem::ModelReload);
+    localEvents::modelsReloaded();
     rigdata::newMap();
 }
 
