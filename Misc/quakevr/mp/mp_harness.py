@@ -234,6 +234,7 @@ class Instance:
         self.dedicated = dedicated
         self.flat = flat
         self.extra = list(extra)
+        self.exe = ""  # (another exe than the session's: mp_test.py --old-exe; set before start())
         # (B24) mp_netsafe's own game: pointed off this machine on purpose to see -loopbackonly refuse it (its launch and
         # commands are not checked here, its NET SAFETY lines expected; the engine's fence is still on)
         self.net_guard_test = net_guard_test
@@ -261,7 +262,7 @@ class Instance:
         self.part = ""
 
     def args(self):
-        a = [self.s.server_exe if self.dedicated else self.s.exe, "-basedir", self.s.base] + self.s.games + [
+        a = [self.exe or (self.s.server_exe if self.dedicated else self.s.exe), "-basedir", self.s.base] + self.s.games + [
             "-condebug", "-condebugfile", self.log, "-cmdinbox", self.inbox,
             "-foreignconfigs", "-noconfigwrite", "-noaddons", "-nomic",
             "-nostartmap"]

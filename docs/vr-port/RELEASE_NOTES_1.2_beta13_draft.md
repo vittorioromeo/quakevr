@@ -1,5 +1,6 @@
 <!-- DRAFT for beta 13: new since beta 12 only, from what is on next at 96922f46d5 (2026-12-20). Not published, no version set.
-     Before the release: fill in "Speed", check the network version below against vr_api_core.h, drop this comment, and put the
+     Before the release: fill in "Speed", check that the network version below is still vr_api_core.h's and that the
+     refusal names beta 13 (mp_test.py version --old-exe <beta 12's ironwail.exe>, on beta 13's exe), drop this comment, and put the
      text on top of RELEASE_NOTES_1.2.md and the lasting points into PATCH_NOTES_1.2.md. -->
 
 # New in beta 13
@@ -35,7 +36,7 @@ A large part of the multiplayer code was reworked, so that guests see and feel m
 
 ## Before you update
 
-- **Multiplayer:** <!-- decide at the release: the number is still 76 on next, beta 12's. If it stays, beta 12 and beta 13 can join each other, and only players with beta 13 on both ends get the guest improvements. If it is raised, say "Update everyone together" with the new number, as beta 12's notes do. -->
+- **Update everyone together.** Beta 13 uses network version **77**. Beta 12 and earlier (version 76 and below) cannot join a beta 13 game or server, and beta 13 cannot join theirs. The game says which version to install.
 - Quest standalone players on betas 3 to 12 can update in place. <!-- the release key and the version code: check on the built APK -->
 
 ## Known limitations

@@ -16379,3 +16379,22 @@ played it). Published as a normal release and Latest, by the user's order, as be
   (the message without a path is .NET's File.Move; which program held it was not traced). Nothing was lost, but Setup stopped.
   `PathUtil.MoveInto` tries again for about 3 s, then passes the error on; used for backup.json, the install record, and an
   install's, a mod's and a restore's final moves. Self-test "files: one held open for a moment" holds the file for real.
+
+## beta13prep: next after beta 12, and network version 77 (branch agent/beta13prep, 2026-12-20)
+
+- **next at 96922f46d5** (with the host-services merge, b4c8e77301, which beta 12 does not have): the beta profile 21/0, saveload 30/0,
+  savecfg 3/0, Setup's `-prepare` run ends by itself with its 5 pictures, the Quest's development library compiles and links (not
+  run on a headset). The save version is still 5. The merge was read in its risky places, not line by line.
+- **Network version 77.** The merge added seven server messages (75 to 81), the client commands that ask for them, and bits in
+  QVR_SVC_RAGPOSE, STAT_QVR_MOVESTATE and STAT_QVR_FOEGRAB, but left the number at 76, so beta 12 and next could join each other. vr_api_core.h's
+  rule is to raise it with any such change. Mixed runs of 76 had failed now and then (mp_coop 2 of 4 with next's clients on beta 12's
+  server, mp_ragsync 1 of 3 the other way), on a busy machine.
+- **The check for every release that raises the number:** `mp_test.py version --old-exe <the last release's ironwail.exe>`: the real
+  old game refused as a client, and as a server refusing the new one, each told which is older and which release to play. The
+  release named is VERSION's, so until that is raised a beta 12 player reads "update to Quake VR 1.2.0-beta12-dev": run it again on beta 13's exe.
+- **Tests, next against next at 77:** mp_version 18/0 (with the published beta 12), mp_dedicated 25/0 (qvr-dedicated.exe), mp_coop 12/0 three times,
+  mp_held 15/0, mp_moves 20/0, mp_ragsync 11/0 twice and one crash:
+- **Open: one crash in NVIDIA's shader compiler** (nvgpucomp64.dll+0x419560b, driver 621.01, RTX 4090), on a thread of the driver's own, while
+  the flat client B joined in mp_ragsync; the main thread was waiting for the driver in GL_AcquireFrameResources. The only one in the
+  driver among the kit's 300 kept reports. No shader text changed since beta 12; which program was being compiled is not
+  known, so neither the driver nor what we hand it is cleared. Dump, exe and symbols: F:/QVR-Parked/2026-12-20/nvgpucomp_crash.
