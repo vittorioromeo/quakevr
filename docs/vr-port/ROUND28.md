@@ -16385,5 +16385,8 @@ like the position of the hands/weapons doesn't take into account the torso/shoul
   back to his view (`flatplay::trunkTwist`) was the local body's alone (his shoulders 34 degrees, the copy's 9). The copy now turns its
   chest by the two yaws he already sends, his head's and his body's (`solveTorso`, vr_avatar.cpp). Nothing new is sent.
   Tests: `seat_sync_test.sh <agent> flatslide`, `mp_test.py suite --only mp_slide_hands`.
+- **`vr_flatslidepose_test` on e1m1** ends at the spiral room's wall, which moves the guns and tilts the shoulders, on next as here
+  (the same places to 0.1 units). Two guns are now compared with the crouched pair rolled by the shoulders' tilt. Started 6 or 12
+  degrees off, it still fails on both: the wall pushes a gun up to 7 units aside.
 - **The super nailgun's shot** with its muzzle in a wall is 0.3 degrees off the crosshair's point, with the old pose as well: 0.15
   units at that wall. Not changed.

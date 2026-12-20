@@ -779,8 +779,9 @@ void slideJudge(const int (&p)[2])
             {
                 continue;
             }
-            // (slidehands) Two guns tilt with the shoulders, and a slide that a wall turns off the view (e1m1's ramp ends at
-            // one) tilts those: the pair as crouched, rolled about its middle by what the drawn shoulders have tilted since.
+            // (slidehands) Two guns tilt with the shoulders, and the wall e1m1's ramp ends at tilts both (with the pose
+            // before slidehands too: up to 4.5 degrees, met 12 off): the pair as crouched, rolled about its middle by
+            // what the drawn shoulders have tilted since.
             const bool  pair     = t.s[0][1 - h].held;
             const float rolled   = pair ? now.tilt - was.tilt : 0.f;
             const auto  asTilted = [&](glm::vec3 SlideSample::* place)
