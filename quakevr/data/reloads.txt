@@ -115,7 +115,7 @@ reload supershotgun
     dest chamber
     item_rot -38.17 -43.74 51.87
     loop 4 7
-    speed 1
+    speed 1.15
     key "present"
     {
         time 0.17

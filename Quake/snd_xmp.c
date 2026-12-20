@@ -168,10 +168,20 @@ static int S_XMP_CodecJumpToOrder (snd_stream_t *stream, int to)
 
 static int S_XMP_CodecRewindStream (snd_stream_t *stream)
 {
-	int ret = xmp_seek_time((xmp_context)stream->priv, 0);
-	if (ret < 0) return ret;
-	xmp_play_buffer((xmp_context)stream->priv, NULL, 0, 0); /* reset internal state */
+	// QVR BEGIN: the player started again, as the stream's open does (was xmp_seek_time to 0 and a reset of the buffer:
+	// with libxmp-lite 4.7, linked in since staticlibs, the notes playing at the rewind went on over the start, ~2 ms)
+	xmp_context c = (xmp_context)stream->priv;
+	int fmt = 0;
+	if (stream->info.channels == 1)
+		fmt |= XMP_FORMAT_MONO;
+	if (stream->info.width == 1)
+		fmt |= XMP_FORMAT_8BIT|XMP_FORMAT_UNSIGNED;
+	xmp_end_player(c);
+	if (xmp_start_player(c, stream->info.rate, fmt) < 0)
+		return -1;
+	xmp_set_player(c, XMP_PLAYER_INTERP, XMP_INTERP_SPLINE);
 	return 0;
+	// QVR END
 }
 
 snd_codec_t xmp_codec =

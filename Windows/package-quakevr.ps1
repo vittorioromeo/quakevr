@@ -87,8 +87,7 @@ $dlssNever = @("nvngx_dlss.dll", "nvngx_dlssd.dll", "nvngx_dlssg.dll", "qvr_dlss
 if ($NoDlssModule) { $dlssNever += "qvr_dlss.dll" }
 # The DLLs the engine uses, by name: an older build's DLLs stay in the build folder (nothing takes them away), and must
 # not ship. A new one is added here and in docs/vr-port/INSTALLER.md.
-$engineDlls = @("SDL2.dll", "openxr_loader.dll", "phonon.dll", "qvr_dlss.dll", "qvr_doom.dll",
-    "libFLAC-8.dll", "libmpg123-0.dll", "libogg-0.dll", "libopus-0.dll", "libopusfile-0.dll", "libvorbis-0.dll", "libvorbisfile-3.dll", "libxmp.dll")
+$engineDlls = @("SDL2.dll", "openxr_loader.dll", "phonon.dll", "qvr_dlss.dll", "qvr_doom.dll")
 $engineFiles = @(Get-ChildItem $bin -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -in ".exe", ".pak" -or $_.Name -in $engineDlls -or $_.Name -eq "ironwail.pdb") -and $_.Name -notin $dlssNever -and $_.Name -notlike "nvngx_*" })
 $haveDlssModule = [bool]($engineFiles | Where-Object { $_.Name -eq "qvr_dlss.dll" })
 $toolFiles = @("relight_maps.py", "vis_maps.py", "quakepak.py", "quakeimage.py", "relight_probe.py")
@@ -98,10 +97,13 @@ $ericw = if ($env:QVR_ERICW_TOOLS) { $env:QVR_ERICW_TOOLS } else { Join-Path $ro
 $ericwFiles = @("light.exe", "embree4.dll", "tbb12.dll", "tbbmalloc.dll", "gpl_v3.txt", "LICENSE-embree.txt", "README.md")
 $haveEricw = Test-Path (Join-Path $ericw "light.exe")
 # The licences of the libraries linked into the engine whose licences ask for their notice beside a binary (BSD-3: Opus
-# and RNNoise, voice chat; curl's own, MIT-like: downloads; MIT or public domain: stb_vorbis, the fake-Android mode's Ogg decoder; docs/vr-port/CREDITS.md),
+# and RNNoise, voice chat; curl's own, MIT-like: downloads; Xiph's, BSD-like: FLAC; the LGPL 2.1: mpg123, MP3; BSD-3: libogg and opusfile, Opus music; MIT (in its README): libxmp-lite, tracker music; MIT or public domain: stb_vorbis, the fake-Android mode's Ogg decoder; docs/vr-port/CREDITS.md),
 # as licenses/<name>.txt.
 $licenseFiles = [ordered]@{ "opus.txt" = "Quake\vr\external\opus\COPYING"; "rnnoise.txt" = "Quake\vr\external\rnnoise\COPYING"
-    "stb_vorbis.txt" = "Quake\vr\external\stb_vorbis\LICENSE"; "curl.txt" = "Quake\vr\external\curl\COPYING" }
+    "stb_vorbis.txt" = "Quake\vr\external\stb_vorbis\LICENSE"; "curl.txt" = "Quake\vr\external\curl\COPYING"
+    "flac.txt" = "Quake\vr\external\flac\COPYING.Xiph"; "mpg123.txt" = "Quake\vr\external\mpg123\COPYING"
+    "ogg.txt" = "Quake\vr\external\ogg\COPYING"; "opusfile.txt" = "Quake\vr\external\opusfile\COPYING"
+    "libxmp-lite.txt" = "Quake\vr\external\libxmp-lite\README" }
 
 if ($DryRun) {
     $engineFiles | ForEach-Object { $_.Name }

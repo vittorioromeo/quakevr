@@ -24,6 +24,7 @@
 
 // QVR BEGIN: includes (the includes rounds: explicit headers for quakedef.h's split)
 #include "q_defs.h"
+#include <stdio.h> // QVR: (vr_music_decode's dump)
 #include <stdlib.h>
 #include <string.h>
 #include "q_limits.h"
@@ -40,6 +41,8 @@
 #include "vr/vr_api_content.h"
 #include "cvar_type.h"
 #include "snd_vorbis.h"
+#include "q_ctype.h" // QVR: (vr_music_decode's dump: iw/bgmusic_decode.c)
+#include "sys.h" // QVR: (the same)
 // QVR END
 
 #define MUSIC_DIRNAME	"music"

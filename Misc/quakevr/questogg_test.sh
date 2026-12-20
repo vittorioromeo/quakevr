@@ -3,8 +3,8 @@
 # the Quest's Android build has no libvorbisfile, so its Ogg music is decoded by stb_vorbis (snd_vorbis.c), which the
 # PC build also has and uses in the fake-Android mode (-fakeandroid). Two runs, each starting Quake's start map (its CD
 # track plays through bgmusic.c as always) and decoding 3 s of track 2 and of the map's track (vr_music_decode): the PC
-# (libvorbisfile), then -fakeandroid (stb_vorbis). Checks: the -fakeandroid run decodes with stb_vorbis, the PC run
-# with libvorbisfile; both find the same Ogg file with the same rate, channels and frames, peaks within 2%, the loop's
+# (stb_vorbis on Windows since 2026-12-20, Quake/vr/codecs.cmake; libvorbisfile on Linux), then -fakeandroid
+# (stb_vorbis). Checks: the -fakeandroid run decodes with stb_vorbis, the PC run with either; both find the same Ogg file with the same rate, channels and frames, peaks within 2%, the loop's
 # rewind reads the start again; the map's track starts playing in both with no Ogg or stream error. The sound runs on
 # SDL's dummy driver (nothing heard; the codecs start with the sound). Needs an Ogg soundtrack (the rerelease's, found
 # in place). Exits 1 on a failure.
@@ -26,7 +26,7 @@ d2fa=$(grep -m1 "^VR music decode: track 2 " <<<"$fa")
 # "... -> <file> (ogg, <decoder>) R Hz, C ch: F frames, peak P, hash H": the file, the format, the numbers
 field() { sed -n "s/.* -> \(.*\) (\([a-z0-9]*\), \([a-z_]*\)) \([0-9]*\) Hz, \([0-9]*\) ch: \([0-9]*\) frames, peak \([0-9]*\), .*/\\$2/p" <<<"$1"; }
 check $([ "$(field "$d2pc" 2)" = "ogg" ] && echo 1 || echo 0) "PC: track 2 is an Ogg file (${d2pc:-no decode line})"
-check $([ "$(field "$d2pc" 3)" = "libvorbisfile" ] && echo 1 || echo 0) "PC: decoded by libvorbisfile"
+check $(grep -qE "^(libvorbisfile|stb_vorbis)$" <<<"$(field "$d2pc" 3)" && echo 1 || echo 0) "PC: decoded by stb_vorbis (Windows, since 2026-12-20) or libvorbisfile (Linux) ($(field "$d2pc" 3))"
 check $([ "$(field "$d2fa" 3)" = "stb_vorbis" ] && echo 1 || echo 0) "-fakeandroid: decoded by stb_vorbis, the Quest's decoder (${d2fa:-no decode line})"
 check $([ -n "$(field "$d2fa" 1)" ] && [ "$(field "$d2fa" 1)" = "$(field "$d2pc" 1)" ] && echo 1 || echo 0) "both: the same file"
 check $([ -n "$(field "$d2fa" 4)" ] && [ "$(field "$d2fa" 4)/$(field "$d2fa" 5)" = "$(field "$d2pc" 4)/$(field "$d2pc" 5)" ] && echo 1 || echo 0) "both: the same rate and channels ($(field "$d2fa" 4) Hz, $(field "$d2fa" 5) ch)"
