@@ -17202,3 +17202,21 @@ His words: "let a burning tree light its surroundings". After pineleaves (the pi
     the headset, whose cores are slower. `vr_tree_burn_lights` 1 is the first thing to try.
 - **Tests:** `vr_tree_test` (no light before, rises, goes up with the fire, gone after, the save, the cap, one tree's shadows, the nearest after a
   move), `mp_test.py treefire` (both machines), `vr_tree_info` ("lights:").
+
+## torchgrass: vr_burnfx_test's dropped torch, 63.6 cells of 40 (branch agent/torchgrass, 2026-12-20)
+
+**The game is right, the test's place was wrong.** No game code changed.
+
+- **What made it fail:** the hub map's recompile (7077488d19, hint planes). The test takes "a blade of the map" (`grass::landSample`), the middle
+  one of the fullest chunk, and with the map's faces in another order that went from (885 687) to (786 705). Both are on the steep hillside: the
+  torch let go there doesn't lie, it rolls about 300 units down, 120 to 160 lower, for its six seconds, and lights the grass on its way.
+  On the map before it was 39.0 of 40: the check had been passing on a roll already. With that map put back, the failure was gone.
+- **Not it:** the flames' lean in the wind (`vr_wind_flames` 0: 63.6 too), the pines (their fire is off in the test, and every cell lit was on the
+  ground), flat or headset (62.5 flat), the light of burning pines (63.6 with it off).
+- **Would he see it?** On level ground a dropped torch lights 11 to 12 cells (8 units across each), 9 when it was made. On a steep grass hill it leaves
+  a burnt trail about as wide as its flame's circle or less (64 cells over some 290 units: 14 units wide on average; the circle is 21 across), until it dies.
+  It did so before too.
+- **The limit stays at 40:** a torch lying still burns a circle of 10.5 units' radius, growing to 26: 34 cells at the very most.
+- **The test now** lets the torch go over the hub's widest level grass (`grass::landSpot`), not burnt yet, after the torch before has gone out (still
+  alight 578 units off, it was counted in). Three checks for one: it lies there (under 48 units; 17 and 18 measured), it lights 4 to 40
+  cells, and nothing after it is out. The held torch burns the grass it always did. The same test passes on the map before the recompile.
