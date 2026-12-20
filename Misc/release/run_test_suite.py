@@ -80,6 +80,7 @@ SUITE = [
     ("secret_hits", "secret_hits_test.py", [], 1200, False),
     ("grip_state", "twohand/grip_state_test.py", [], 1200, False),
     ("update_notice", "update_notice_test.py", [], 1200, False),
+    ("doom_quit", "doom_quit_test.sh", [], 1200, False),
     ("download_tls", "download_tls_test.py", [], 1200, False),  # curl: redirects, untrusted certificates
     ("turned_box", "grapple/turned_box_test.py", [], 1200, False),
     ("shot_shape", "shot_shape_test.py", [], 1200, False),

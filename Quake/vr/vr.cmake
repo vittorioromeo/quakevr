@@ -573,6 +573,8 @@ if (QVR_WINCLANG AND NOT QVR_DEDICATED)
 	file(GLOB QVR_DOOM_SRC CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/external/doomgeneric/*.c")
 	list(REMOVE_ITEM QVR_DOOM_SRC "${CMAKE_CURRENT_LIST_DIR}/external/doomgeneric/mus2mid.c") # (not built: unused)
 	add_library(qvr_doom SHARED ${QVR_DOOM_SRC} "${CMAKE_CURRENT_LIST_DIR}/doom/qvr_doom_dll.c")
+	# (its glue calls the C library's own malloc, vfprintf, ...: qvr_doom_force.h renames them in the other files only)
+	set_source_files_properties("${CMAKE_CURRENT_LIST_DIR}/doom/qvr_doom_dll.c" PROPERTIES COMPILE_DEFINITIONS QVR_DOOM_GLUE)
 	set_target_properties(qvr_doom PROPERTIES MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 	target_include_directories(qvr_doom PRIVATE "${CMAKE_CURRENT_LIST_DIR}/external/doomgeneric" "${CMAKE_CURRENT_LIST_DIR}/doom")
 	target_compile_definitions(qvr_doom PRIVATE QVR_DOOM QVR_DOOM_BUILD FEATURE_SOUND DOOMGENERIC_RESX=320
