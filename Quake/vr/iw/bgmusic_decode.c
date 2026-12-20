@@ -11,7 +11,8 @@
  * against the PC's) and Debug > Tools' "Music Decode". The codecs start with
  * the sound: none with -nosound.
  * dump (letters, digits, '_' and '-'): the decoded PCM is also written to <game dir>/<dump>.pcm, the samples as they
- * come (codec_test.py compares a decoder's output with another's). */
+ * come, and the first block read again after the rewind to <dump>_rw.pcm (a decoder's output compared with
+ * another's). */
 static void BGM_Decode_f (void)
 {
 	const char *exts[countof(wanted_handlers)];
@@ -104,6 +105,17 @@ static void BGM_Decode_f (void)
 		for (j = 0; j < firstbytes; j++)
 			again = (again ^ raw[j]) * 16777619u;
 		rewound = again == firsthash ? "rewind ok" : "rewind differs";
+		if (dump)
+		{
+			char rwpath[MAX_OSPATH];
+			FILE *rw;
+			q_snprintf (rwpath, sizeof (rwpath), "%s/%s_rw.pcm", com_gamedir, dumpname);
+			if ((rw = Sys_fopen (rwpath, "wb")) != NULL)
+			{
+				fwrite (raw, 1, firstbytes, rw);
+				fclose (rw);
+			}
+		}
 	}
 	Con_Printf ("VR music decode: track %d -> %s%s%s (%s, %s) %d Hz, %d ch: %d frames, peak %d, hash %08x, %s%s\n", track,
 		file.path, file.pak ? " : " : "", file.pak ? file.name : "", file.ext, decoder, stream->info.rate,

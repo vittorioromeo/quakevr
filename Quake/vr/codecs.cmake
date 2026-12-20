@@ -24,3 +24,19 @@ add_library(PkgConfig::PC_FLAC ALIAS qvr_flac)
 set(PC_FLAC_FOUND TRUE)
 list(APPEND QVR_CODEC_INCLUDES "${QVR_CODEC_DIR}/flac/include")
 list(APPEND QVR_CODEC_DLLS_GONE "libFLAC-8.dll")
+
+# mpg123 1.34.1's decoder, the portable C one (external/mpg123/README.md): snd_mpg123.c
+set(QVR_MPG123_DIR "${QVR_CODEC_DIR}/mpg123/src")
+add_library(qvr_mpg123 STATIC "${QVR_MPG123_DIR}/compat/compat.c" "${QVR_MPG123_DIR}/compat/compat_str.c")
+foreach(qvr_part parse frame format dct64 equalizer id3 optimize readers tabinit libmpg123 index layer1 layer2 layer3
+		ntom synth stringbuf feature lfs_wrap dither)
+	target_sources(qvr_mpg123 PRIVATE "${QVR_MPG123_DIR}/libmpg123/${qvr_part}.c")
+endforeach()
+target_include_directories(qvr_mpg123 PUBLIC "${QVR_MPG123_DIR}/include"
+	PRIVATE "${QVR_CODEC_DIR}/mpg123/qvr" "${QVR_MPG123_DIR}/libmpg123" "${QVR_MPG123_DIR}/compat" "${QVR_MPG123_DIR}")
+qvr_codec_library(qvr_mpg123)
+target_link_libraries(qvr_mpg123 PUBLIC shlwapi)
+add_library(PkgConfig::PC_MPG123 ALIAS qvr_mpg123)
+set(PC_MPG123_FOUND TRUE)
+list(APPEND QVR_CODEC_INCLUDES "${QVR_MPG123_DIR}/include")
+list(APPEND QVR_CODEC_DLLS_GONE "libmpg123-0.dll")
