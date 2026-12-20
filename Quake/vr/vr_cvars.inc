@@ -3200,6 +3200,7 @@ QVR_CVAR(vr_amb_shafts, QVR_AMB_SHAFTS_DEFAULT, CVAR_ARCHIVE) // light shafts: b
 QVR_CVAR(vr_amb_motes, QVR_AMB_SHAFTS_DEFAULT, CVAR_ARCHIVE)  // dust motes drifting in the light (shafts, your torch's beam, round lamps), ash near fire, lava and after explosions
 #undef QVR_AMB_SHAFTS_DEFAULT
 QVR_CVAR(vr_rain, "1", CVAR_ARCHIVE) // rain on the maps that have it (quakevr/data/weather.txt, vr_weather.hpp), seen and heard: 0 off, 1 on
+QVR_CVAR(vr_storm_flashes, "2", CVAR_ARCHIVE) // the flashes of a map's storm (data/weather.txt, vr_lightning.hpp): 2 full, 1 soft (one slow dim swell, no flicker), 0 none; the thunder stays
 // cltidy7 (his ask 2026-12-05): Off on Quest standalone (mobile GPU headroom), All Lights elsewhere.
 #ifdef __ANDROID__
 #define QVR_GRASS_SHADOWS_DEFAULT "0"

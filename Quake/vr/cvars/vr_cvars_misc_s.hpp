@@ -126,6 +126,7 @@ extern cvar_t vr_specular_aa;
 extern cvar_t vr_slime_foam_on;
 extern cvar_t vr_slime_foam_opacity;
 extern cvar_t vr_slime_foam_particles;
+extern cvar_t vr_storm_flashes;
 extern cvar_t vr_sword_damage_mult;
 extern cvar_t vr_shockarcs_test;
 extern cvar_t vr_shock_hit_test;

@@ -47,6 +47,10 @@ struct Voice
 bool drive(Voice& v, int entity, float volume, float dt);
 void stop(Voice& v, int entity);
 
+// The channel a sound of ours plays on: `ch` where it still does, else looked for; none once it has ended.
+constexpr int            CHANNEL = 7; // (a loop's: a new one on it takes the old one's place)
+[[nodiscard]] channel_t* playing(channel_t* ch, const sfx_t* sfx, int entity);
+
 // sound/vr/weather/<name>.wav, or none if the file isn't there.
 [[nodiscard]] sfx_t* load(const char* name);
 

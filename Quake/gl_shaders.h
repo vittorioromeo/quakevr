@@ -1428,6 +1428,7 @@ QVR_WORLD_FS_LIGHT_SHADOW // QVR: a light's shadow and spot cone
 "		total_light += max(min(dynamic_light, 1. - total_light), 0.);\n" // QVR: after the lights (0 added where none)
 
 // QVR END
+QVR_WORLD_FS_FLASH // QVR: lightning on what the sky reaches (vr/vr_glsl_flash.h)
 "#if DITHER >= 2\n"
 "	total_light = floor(total_light * 63. + 0.5) * (2./63.);\n"
 "#else\n"
@@ -1443,6 +1444,7 @@ QVR_BOUGHS_FS_LIGHT // QVR: a burning bough's light (vr/vr_treeboughs.cpp)
 "	result.rgb += specular_light * specular_map * decal_mod; // QVR: (under the decals)\n"
 "	result.rgb += fullbright;\n"
 QVR_WORLD_FS_GLOW_LIQUID // QVR: force grab's glow; the liquid's look
+QVR_WORLD_FS_FLASH_LIQUID // QVR: lightning on a liquid
 "	result = vec4(QvrSceneTone(result.rgb), clamp(result.a, 0.0, 1.0)); // QVR: above 1 in the eyes' float scene (vr_tonemap); rolled off straight into an eye's image\n"
 "	result.rgb = ApplyFog(result.rgb, in_pos - EyePos);\n"
 "\n"
@@ -1556,6 +1558,7 @@ FRAMEDATA_BUFFER
 "#define OIT_MAX SceneTone.x // QVR: as the world shader's (above 1 in the eyes' float scene: lava's glow)\n"
 NOISE_FUNCTIONS
 LIQUID_FUNCTIONS // QVR
+QVR_FLASH_LIQUID_FUNCTIONS // QVR: lightning on it (vr/vr_glsl_flash.h)
 "\n"
 "layout(location=0) flat in float in_alpha;\n"
 "layout(location=1) in vec2 in_uv;\n"
@@ -1591,6 +1594,7 @@ QVR_TEMPORAL_FS_OUTPUT
 "	vec3 liquid_tex = result.rgb; // QVR\n"
 "	result.rgb = QvrSceneTone(LiquidShade(result.rgb, result.rgb, vec3(1.0), pos, n, facing, waves.z, liquid, alpha)); // QVR: lava's glow above 1 in the eyes' float scene (vr_tonemap)\n"
 "	result.rgb = min(LiquidFoam(result.rgb, liquid_tex, vec3(1.0), pos, facing, waves.z, in_rim, liquid, false, alpha), vec3(max(SceneTone.x, 1.0))); // QVR\n"
+"	result.rgb = QvrLiquidFlash(result.rgb, pos, n); // QVR: lightning on it\n"
 // QVR END
 "	result.rgb = ApplyFog(result.rgb, in_pos);\n"
 // QVR BEGIN: blood in it (vr_water_blood)
@@ -1678,6 +1682,7 @@ static const char sky_layers_fragment_shader[] =
 "\n"
 FRAMEDATA_BUFFER
 NOISE_FUNCTIONS
+QVR_FLASH_SKY_GLSL // QVR: lightning
 "\n"
 "layout(location=0) in vec3 in_dir;\n"
 "#if BINDLESS\n"
@@ -1697,6 +1702,7 @@ NOISE_FUNCTIONS
 "	vec4 layer = texture(AlphaLayer, uv + Time / 8.0);\n"
 "	result.rgb = mix(result.rgb, layer.rgb, layer.a);\n"
 "	result.rgb = mix(result.rgb, SkyFog.rgb, SkyFog.a);\n"
+"	result.rgb = QvrSkyFlash(result.rgb, normalize(vec3(in_dir.xy, in_dir.z / 3.0))); // QVR: lightning (the way there, not flattened)\n"
 "	out_fragcolor = result;\n"
 "	if (ScreenDither != 0.) out_fragcolor.rgb += QvrScreenDither(out_fragcolor.rgb, ScreenDither); // QVR: 0 in the eyes (vr_dither: VR_SceneDither), but drawn straight into an image (negative: the eyes' own dither); no noise made to be multiplied by 0\n"
 "}\n";
@@ -1733,6 +1739,7 @@ WORLD_VERTEX_BUFFER
 static const char sky_cubemap_fragment_shader[] =
 FRAMEDATA_BUFFER
 NOISE_FUNCTIONS
+QVR_FLASH_SKY_GLSL // QVR: lightning
 "\n"
 "layout(binding=2) uniform samplerCube Skybox;\n"
 "\n"
@@ -1760,6 +1767,7 @@ NOISE_FUNCTIONS
 "	out_fragcolor = texture(Skybox, in_dir);\n"
 "#endif\n"
 "	out_fragcolor.rgb = mix(out_fragcolor.rgb, SkyFog.rgb, SkyFog.a);\n"
+"	out_fragcolor.rgb = QvrSkyFlash(out_fragcolor.rgb, normalize(vec3(in_dir.z, -in_dir.x, in_dir.y))); // QVR: lightning\n"
 "#if DITHER\n"
 "	out_fragcolor.rgb = sqrt(out_fragcolor.rgb);\n"
 "	if (ScreenDither != 0.) out_fragcolor.rgb += SCREEN_SPACE_NOISE() * ScreenDither; // QVR: 0 in the eyes (vr_dither: VR_SceneDither): no noise made to be multiplied by 0\n"
@@ -1777,7 +1785,7 @@ NOISE_FUNCTIONS
 
 static const char sky_boxside_vertex_shader[] =
 "layout(location=0) uniform mat4 MVP;\n"
-"layout(location=1) uniform vec3 EyePos;\n"
+"layout(location=1) uniform vec3 BoxEye; // QVR: was EyePos, the frame data's name (the fragment shader reads it)\n"
 "\n"
 "layout(location=0) in vec3 in_dir;\n"
 "layout(location=1) in vec2 in_uv;\n"
@@ -1787,7 +1795,7 @@ static const char sky_boxside_vertex_shader[] =
 "\n"
 "void main()\n"
 "{\n"
-"	gl_Position = MVP * vec4(EyePos + in_dir, 1.0);\n"
+"	gl_Position = MVP * vec4(BoxEye + in_dir, 1.0); // QVR: was EyePos\n"
 "	gl_Position.z = gl_Position.w; // map to far plane\n"
 "	out_dir = in_dir;\n"
 "	out_uv = in_uv;\n"
@@ -1798,10 +1806,13 @@ static const char sky_boxside_vertex_shader[] =
 static const char sky_boxside_fragment_shader[] =
 "layout(binding=0) uniform sampler2D Tex;\n"
 "\n"
+FRAMEDATA_BUFFER // QVR: lightning; its own Fog and ScreenDither under other names for it
 NOISE_FUNCTIONS
+QVR_FLASH_SKY_GLSL // QVR
 "\n"
-"layout(location=2) uniform vec4 Fog;\n"
-"layout(location=3) uniform float ScreenDither;\n"
+"layout(location=2) uniform vec4 BoxFog; // QVR: was Fog\n"
+"layout(location=3) uniform float BoxDither; // QVR: was ScreenDither\n"
+"#define ScreenDither BoxDither // QVR\n"
 "\n"
 "layout(location=0) in vec3 in_dir;\n"
 "layout(location=1) in vec2 in_uv;\n"
@@ -1811,7 +1822,8 @@ NOISE_FUNCTIONS
 "void main()\n"
 "{\n"
 "	out_fragcolor = texture(Tex, in_uv);\n"
-"	out_fragcolor.rgb = mix(out_fragcolor.rgb, Fog.rgb, Fog.w);\n"
+"	out_fragcolor.rgb = mix(out_fragcolor.rgb, BoxFog.rgb, BoxFog.w); // QVR: was Fog\n"
+"	out_fragcolor.rgb = QvrSkyFlash(out_fragcolor.rgb, normalize(in_dir)); // QVR: lightning\n"
 "#if DITHER\n"
 "	out_fragcolor.rgb = sqrt(out_fragcolor.rgb);\n"
 "	if (ScreenDither != 0.) out_fragcolor.rgb += SCREEN_SPACE_NOISE() * ScreenDither; // QVR: 0 in the eyes (vr_dither: VR_SceneDither): no noise made to be multiplied by 0\n"
@@ -2648,6 +2660,8 @@ CARVEDTEXT_FRAGMENT_MAIN;
 
 static const char grass_vertex_shader[] =
 FRAMEDATA_BUFFER
+QVR_RAINMAP_GLSL
+QVR_FLASH_OPEN_GLSL
 QVR_WIND_GLSL
 "\n"
 GRASS_UBO
@@ -3030,6 +3044,7 @@ QVR_FIRE_CLOCK_GLSL
 "		}\n"
 "	}\n"
 "\n"
+QVR_FLASH_PLANT("worldPos + vec3(0.0, 0.0, 2.0)") // QVR: lightning on it
 "	out_color = alb * light * sideShade;\n"
 "	// grassshade: contact shading (GrassLook1.w, vr_grass_contact): the base darker, down among the other blades\n"
 "	out_color *= 1.0 - GrassLook1.w * 0.4 * (1.0 - t) * (1.0 - t);\n"
@@ -3175,6 +3190,8 @@ QVR_FIRE_LIGHT_GLSL
 
 static const char moss_vertex_shader[] =
 FRAMEDATA_BUFFER
+QVR_RAINMAP_GLSL
+QVR_FLASH_OPEN_GLSL
 QVR_WIND_GLSL
 "\n"
 MOSS_UBO
@@ -3312,6 +3329,7 @@ QVR_FIRE_CLOCK_GLSL
 "			light += MossDlightColor[i].rgb * (atten * atten * lit);\n"
 "		}\n"
 "	}\n"
+QVR_FLASH_PLANT("worldPos") // QVR: lightning on it
 "	vec3 alb = in_colorSeed.rgb * MossParams2.y;\n"
 "	// (charred where the fire's lines have passed, scorched just ahead of them)\n"
 "	float passed = age < 0.0 ? 0.0 : smoothstep(-0.12, 0.08, min(t - front.x, front.y - t));\n"
@@ -3967,7 +3985,7 @@ FRAMEDATA_BUFFER
 "            a *= 1.0 - smoothstep(0.0, 1.0, cone.w - dot(cone.xyz, d / max(r, 0.001)));\n"
 "        l += Dl[k * 3 + 1].rgb * (a * at.w * (1.0 / 256.0));\n"
 "    }\n"
-"    return l;\n"
+"    return l + Flash[0].rgb * 1.2; // (and lightning: it falls from an open sky)\n"
 "}\n"
 "\n"
 "void main()\n"

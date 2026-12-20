@@ -823,6 +823,7 @@ void                                  restartVr();
 // > Graphics), and its sliders and switches (Advanced Settings > Graphics' Grass section).
 [[nodiscard]] Item             grassRow();
 [[nodiscard]] Item             rainRow();
+[[nodiscard]] Item             lightningRow();
 [[nodiscard]] za::Vector<Item> grassDetailRows();
 // Hanging Moss (ambmoss; vr_menu_settings.inc): Off / Low / Medium / High on vr_moss (Display and Graphics > Ambient).
 [[nodiscard]] Item mossRow();

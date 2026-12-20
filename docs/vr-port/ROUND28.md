@@ -17273,3 +17273,27 @@ shadows, save, reach.
 - **Its pictures** (kit, scratch/hub/treedim_flat.png, treedim_vr.png): near ground's mean brightness at the fire's height, before and now:
   flat 68.8 and 49.4, headset 48.5 and 31.7, the Quest's forms on the PC 43.8 and 28.1. Flat, the share of it blown out in red: 5.1% and 0.6%.
 - **The test** asked for a summed level over 1; it asks for one over `vr_tree_burn_light` now. The menu row steps by 0.05.
+
+## thunder: lightning and thunder, set per map (branch agent/thunder, 2026-12-20)
+
+His request: thunder and lightning effects "customizable on a per-map basis in vr_weatherstudio", the thunder strong. **Off on every map**,
+the hub too: he sets its values. Proposed for the hub: lightning 0.6, flashmin 25, flashmax 90, strikenear 2, strikefar 6, bolts 0.35,
+thunder 0.9 (a rare, distant storm). The scene `vrstart_storm` sets a busier one for itself.
+
+- **Keys** (weather.txt, the Weather Studio's Storm, MAPPING.md): `lightning` (0: no storm), `flashmin`, `flashmax`, `strikenear`,
+  `strikefar` (km), `bolts`, `thunder`. Strike Now in the studio; `vr_lightning_strike [km] [degrees] [seed]`, `vr_lightning_hold`, `vr_lightning_info`.
+- **A strike** (vr_lightning.cpp): 2 to 4 uneven flickers, a bolt for a share of them, drawn on the sky itself, so behind everything and the
+  same for both eyes. Light goes to the clouds only: the moon and the stars stay as they are. The ground, walls, water, grass and moss take it
+  where the rain's map says the sky is open, models where they stand.
+- **Who sees which:** each strike comes from its number by a hash. With more than one player slot the hash starts from the map's name, so
+  all see the same strikes by the game's clock; nothing on the network, version 77. Alone, each load has others (a single-player demo
+  played again shows others than when it was recorded). That guests agree is tested on the numbers, not with two games.
+- **Comfort:** at most 3 flashes in any second (3000 strikes drawn, two as near as may be), the light's top held at 1.6 times Quake's full
+  light, what is brighter already untouched. The player's Lightning Flashes (`vr_storm_flashes`): Full, Soft (one slow swell at 0.35), Off (the thunder stays).
+- **Thunder** (vr_thundersound.cpp, make_thunder_sounds.py: synthesised, no recording): under 0.9 km a crack, over 2.6 a rumble, four takes each,
+  never one twice running, 3 s later for each km. Under a roof its bright part sinks, followed as you walk. The player's own ambience/thunder1.wav lies quietly under the nearer ones.
+- **Loudness** (the hub's terrace, the game's own mix recorded, loudest 0.4 s; over 180 Hz against the hub's typical level): near +10 to +11 dB, between
+  +9, far (4 km) +5 to +8, a rocket +12. The first version had 86 to 96% of its energy under 150 Hz, next to nothing on a laptop's or a headset's speakers.
+- **The Quest:** the sky, the bolt, the rain and the models flash; the ground and the walls don't (its world shader has no rain map). Proposed, not
+  built: "open sky" in the world's vertices (`centre`, unused on ordinary faces) through `in_rim`: no texture read. Not run on the headset.
+- **Test:** `vr_lightning_test` (vrstart, flat and headset).
