@@ -3337,7 +3337,8 @@ void apply(Job& j)
     settledOf.resize(state.sources.size(), -1);
     ankerl::unordered_dense::map<za::U64, int> movedRise; // (fluidprop) a source's and an old height's rise
     breachCount.resize(state.sources.size(), 0);
-    bool anyNewRise = false;
+    bool         anyNewRise = false;
+    const double tCells     = Sys_DoubleTime();
     for (auto& kv : state.cells)
     {
         const glm::ivec3 ci       = cellAt(kv.first);
@@ -3435,6 +3436,7 @@ void apply(Job& j)
         rise.zStart    = za::min(rise.zStart, static_cast<double>(ci.z) * cell);
         kv.second.rise = static_cast<za::U16>(r);
     }
+    costAdd(CostStep::ApplyCells, (Sys_DoubleTime() - tCells) * 1000.0);
     for (const za::U64 key : j.breach)
     {
         const auto it = state.cells.find(key);
@@ -3487,6 +3489,7 @@ void apply(Job& j)
         }
     }
     // (fluidprop) The promoted pools' cells dry now that were liquid before (the map's, or flooded).
+    const double           tDry = Sys_DoubleTime();
     za::Vector<glm::ivec3> newlyDry;
     if (!settle)
     {
@@ -3499,6 +3502,7 @@ void apply(Job& j)
             }
         }
     }
+    costAdd(CostStep::ApplyDry, (Sys_DoubleTime() - tDry) * 1000.0);
     const za::Vector<Cascade> oldCascades = ZA_MOVE(state.cascades);
     state.cascades                        = ZA_MOVE(j.cascades);
     for (Cascade& c : state.cascades)
@@ -3657,12 +3661,14 @@ void apply(Job& j)
     state.solvedInjectSerial = j.injectSerial;
     state.boxes              = j.boxCount;
     state.solvedBoxes        = ZA_MOVE(j.boxes);
+    const double tBrushes    = Sys_DoubleTime();
     state.floodBrushHash = !state.cells.empty() ? solidBrushHashIn(state.lo - 2.0 * cell, state.hi + 2.0 * cell) : 0u;
-    state.brushesMoved   = j.serial != brushes::editSerial();
-    state.st.floods      = j.floods;
-    state.st.cells       = static_cast<int>(state.cells.size());
-    state.st.polys       = static_cast<int>(state.surfaces.size());
-    state.st.hash        = j.hash;
+    costAdd(CostStep::ApplyBrushes, (Sys_DoubleTime() - tBrushes) * 1000.0);
+    state.brushesMoved = j.serial != brushes::editSerial();
+    state.st.floods    = j.floods;
+    state.st.cells     = static_cast<int>(state.cells.size());
+    state.st.polys     = static_cast<int>(state.surfaces.size());
+    state.st.hash      = j.hash;
     state.st.builds++;
     state.st.jobMs = j.ms;
     q_strlcpy(state.st.reactWhy, j.reactWhy, sizeof(state.st.reactWhy));
