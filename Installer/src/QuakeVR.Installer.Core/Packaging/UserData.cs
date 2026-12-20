@@ -174,7 +174,7 @@ public sealed class Backup
     {
         var path = System.IO.Path.Combine(Dir, ListName);
         File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(this, PackageManifest.Json));
-        File.Move(path + ".tmp", path, overwrite: true);
+        PathUtil.MoveInto(path + ".tmp", path); // (after every file: the last one may still be held by a scanner)
     }
 
     public static Backup Load(string dir)

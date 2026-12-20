@@ -325,6 +325,7 @@ python Misc/quakevr/maps/vrstart_gen.py --compile     # the shipped build (prese
                                                        #   -dirt -bounce, the light grid): ~8 min
 python Misc/quakevr/maps/vrstart_gen.py --compile --check 1000000  # and the hole test over the result
 python Misc/quakevr/maps/bsp_holes.py quakevr/maps/vrstart.bsp --rays 300000   # the hole test alone, any BSP
+python Misc/quakevr/maps/map_framed.py quakevr/maps/vrstart.map   # framed pictures (lanterns, targets, buttons) whole?
 python Misc/quakevr/maps/make_vs2_sky.py --hub         # the sky box (quakevr/gfx/env/vs2hub*.png, committed)
 python Misc/quakevr/make_hubground_textures.py         # the ground and the lake (qvr_hubground.wad and materials)
 python Misc/quakevr/make_hubpine_textures.py           # the pines' bark, needles and boughs (qvr_hubpine.wad)

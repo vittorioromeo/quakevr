@@ -80,7 +80,7 @@ public static class Recovery
             {
                 if (original != null && PackageManifest.HashFile(dest) != original)
                     throw new InstallException($"The destination changed during restore. Left it alone at {dest}.");
-                File.Move(temp, dest, original != null);
+                PathUtil.MoveInto(temp, dest, original != null);
                 if (!StringComparer.OrdinalIgnoreCase.Equals(PackageManifest.HashFile(dest), sha))
                     throw new InstallException($"Restore verification failed for {dest}.");
             }

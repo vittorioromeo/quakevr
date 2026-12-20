@@ -113,6 +113,6 @@ public sealed class InstallRecord
         var path = Path.Combine(installDir, FileName);
         var tmp = path + ".tmp";
         File.WriteAllText(tmp, JsonSerializer.Serialize(this, PackageManifest.Json));
-        File.Move(tmp, path, overwrite: true);
+        PathUtil.MoveInto(tmp, path);
     }
 }

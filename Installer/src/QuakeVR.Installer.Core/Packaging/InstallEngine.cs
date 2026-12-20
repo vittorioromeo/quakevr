@@ -325,7 +325,7 @@ public sealed class InstallEngine
             Report(0.92, "Finishing", "Moving the new files into place.");
             foreach (var s in staged)
             {
-                File.Move(s.Temp, s.Dest, overwrite: true);
+                PathUtil.MoveInto(s.Temp, s.Dest);
             }
 
             // An update or a repair from the console keeps the shortcuts as they are (it is given no shortcut folders).
