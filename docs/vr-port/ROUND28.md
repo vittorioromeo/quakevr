@@ -16347,10 +16347,15 @@ His notes of 2026-12-20 (vrstart 03:50, 03:53; vrtesthall 04:17).
 - **The green spots on the lake** are in the water's own texture, `*qvr_hubwater`, new with hubmood (e520db5272). It is drawn in a dark
   blue-green, and Quake's palette has none: the nearest entries were blues, greys and greens by turns. 19.3 % of its texels were green
   (entries 190 and 189; `*04awater1`, the lake's before, 0.2 %). `make_hubground_textures.py` now picks from blue entries only
-  (`WATER_ENTRIES`; `Quantizer`'s `only`): no green texel.
+  (`WATER_ENTRIES`; `Quantizer`'s `only`): no green texel. Seen from his spot with both pictures in the map, same exe: 2.5 to 6.8 %
+  of the open water's pixels green with the old one, 0.00 % with the new, with rain, grass, caustics, see-through and reflections
+  taken away one after another: none of those, nor the light preset, is the cause.
 - **No new compile:** `python Misc/quakevr/maps/bsp_refresh_textures.py <map.bsp> <wad> [texture ...]` puts a WAD's redrawn pictures of
   the same size into a compiled map; the .lit and .lux fit as before. The next compile takes the same picture from the WAD.
 - **Advanced Graphics in the hut** has Ambient Light, Light Contrast (Advanced Settings' own rows) and Rain (`rainRow`, the Display
   page's too). The world's shader, the models' light and the reflections read both sliders' values as they are now, nothing baked.
   Wind and gusts have no player's switch: Rain off leaves them blowing (`weather::wind`).
 - **Flies** come once a body has lain still for 16 s (`vr_amb_flies_delay`, 4 before; its slider goes to 30).
+- **Tests** (merged with next, b4c8e77301): hub start 7/0, picture 33/0, mode 46/0, menu paths 0 missing, weather_test 75/0 (headset) and 83/0 (flat),
+  vr_worldui_map_test 45/0 and 51/0 (it prints how wide each page is: a flat screen's letters stay the size they were), the flies' 14/0 (the first
+  at 17.5 s), settings_page_test 23/0, map_framed 0 wrong. New scene: vrstart_lake.
