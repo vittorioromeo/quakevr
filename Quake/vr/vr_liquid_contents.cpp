@@ -1,5 +1,9 @@
 // Shared queries for the active world. The compiled BSP can mark a flooded crater as solid.
 #include "vr_trace_common.hpp"
+#include "vr_brushes.hpp"
+#include "vr_worldcells.hpp"
+#include "vr_hull.hpp"
+#include "vr_geomod.hpp"
 #include "console.h"
 #include "vr_geomod_water.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -161,4 +165,58 @@ extern "C" int VR_LiquidContents(qmodel_t* model, const float* point, int conten
         return qvr::geomodwater::contents(point, contents); // (flooded crater or flooded air room)
     }
     return contents;
+}
+
+// A client-only connection has no server world. Query the same model the
+// carved hull came from so its flooded rooms and drained pools agree.
+extern "C" int VR_GeomodPointContents(const float* p, int* contents)
+{
+    using namespace qvr;
+    if (geomod::boxCount() == 0)
+    {
+        return 0;
+    }
+    const glm::vec3 q{p[0], p[1], p[2]};
+    int             c = 0;
+    if (!hull::carvedContents(q, c))
+    {
+        return 0;
+    }
+    if (c != CONTENTS_SOLID)
+    {
+        // (worldcells: the brushes in the point's cell, not every brush)
+        const glm::dvec3 d{q};
+        cells::forEachIn(cells::brushIndex(),
+                         q,
+                         q,
+                         [&](int id)
+        {
+            const brushes::Brush* bp = c == CONTENTS_SOLID ? nullptr : brushes::find(id);
+            if (!bp || !geomod::isWorldPiece(bp->group) || geomod::isGhostPiece(bp->group))
+            {
+                return;
+            }
+            const brushes::Brush& b = *bp;
+            for (const brushes::Face& f : b.faces)
+            {
+                if (glm::dot(d, f.normal) - f.dist >= 0.0)
+                {
+                    return;
+                }
+            }
+            c = CONTENTS_SOLID;
+        });
+    }
+    if (c <= CONTENTS_CURRENT_0 && c >= CONTENTS_CURRENT_DOWN)
+    {
+        c = CONTENTS_WATER;
+    }
+    if (c == CONTENTS_EMPTY || c == CONTENTS_WATER || c == CONTENTS_SLIME || c == CONTENTS_LAVA)
+    {
+        c = VR_LiquidContents(hull::carvedWorldModel(),
+                              p,
+                              c); // (flooded crater/room, drained promoted pool; a teleporter: no liquid)
+    }
+    *contents = c;
+    return 1;
 }

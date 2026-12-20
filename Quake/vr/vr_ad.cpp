@@ -14,7 +14,6 @@
 // - a map key no field of Quake VR's has goes to AD's field of that name, ad_<key> (pr_edict.c ED_ParseEdict).
 
 #include "vr_ad.hpp"
-#include "vr_adweapons.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "q_defs.h"
 #include "q_limits.h"
@@ -256,33 +255,6 @@ extern "C" int VR_AD_SpawnOutsideNow()
     ++mapState.outsideSpawns;
     return 1;
 }
-
-namespace qvr::ad
-{
-
-bool spawnAvailable(const char* model, bool rulesOnly)
-{
-    const bool  rules      = qvr::vr_ad_rules.value != 0.f;
-    const bool  everywhere = vr_ad_everywhere.value != 0.f;
-    const float upgrades   = vr_ad_upgrades.value;
-    // (the upgrades: QC AD_UpgradeScope, "With AD Content" any map while Additional Content is Everywhere)
-    const bool scope = rulesOnly ? (upgrades == 2.f || (upgrades == 1.f && (rules || everywhere))) : (rules || everywhere);
-    // A soldier's gun ("<monster model>#gun<skin>": vr_adguns.cpp) is made from its monster's file. An upgraded weapon
-    // ("<AD view model>#vr") always loads: AD's v_plasma.mdl is skipped in AD's folder (an official pak's name), and
-    // was found as ours until our Thunderbolt's plasma model became v_light_plasma.mdl (2026-11-08).
-    char file[MAX_QPATH] = {};
-    if (model && !adweapons::isMade(model))
-    {
-        q_strlcpy(file, model, sizeof(file));
-        if (char* cut = ZA_STRCHR(file, '#'))
-        {
-            *cut = '\0';
-        }
-    }
-    return qvr::vr_ad_mounted.value != 0.f && scope && (!file[0] || COM_FileExists(file, nullptr));
-}
-
-} // namespace qvr::ad
 
 // ---------------------------------------------------------------------------------------------------------------------
 // A shotgun's pellets/tracer leave one muzzle together. Point hull traces can meet the

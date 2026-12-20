@@ -2,7 +2,16 @@
 #include "vr_toolact.hpp"
 namespace qvr::toolact
 {
-Result submitFrom(const Action& a, bool host);
+struct Transport
+{
+    bool (*hosting)();
+    Result (*submit)(const Action&, bool trusted);
+};
+const Transport* transport();
+#ifdef QVR_SERVER_TU
+void installTransport(const Transport&);
+bool holdsToolgun(edict_s*);
+#endif
 using ReplyFn = void (*)(const Action&);
 struct View
 {
@@ -11,6 +20,7 @@ struct View
     ReplyFn dragStart, pick;
     void (*forget)(int);
 };
-void attach(const View& view);
-void forgetLocalEntity(int num);
+void        attach(const View& view);
+const View* view();
+void        forgetLocalEntity(int num);
 } // namespace qvr::toolact

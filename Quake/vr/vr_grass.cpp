@@ -1,5 +1,6 @@
 // vr_grass.cpp -- procedural 3D Quake-style instanced grass & underwater kelp with real-time bending.
 
+#include "vr_body_queries.hpp"
 #include "vr_grass.hpp"
 #include "vr_textweaks.hpp"
 #include "vr_carvedecor.hpp"
@@ -3094,9 +3095,10 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
             float       nearest    = gather2;
             float       speed2     = 0.f;
             glm::vec3   brushAt{};
-            box3d::forEachNearbyBody(camPos,
-                                     gather,
-                                     [&](const glm::vec3& pos, float radius, const glm::vec3& vel, float footprint, float halfHeight)
+            bodyview::local()
+                .forEachNearbyBody(camPos,
+                                   gather,
+                                   [&](const glm::vec3& pos, float radius, const glm::vec3& vel, float footprint, float halfHeight)
             {
                 radius = propRadius(radius, footprint);
                 const glm::vec3 bottom{pos.x, pos.y, pos.z - halfHeight};
@@ -3796,9 +3798,9 @@ GrassLift grassLift;
     bool            found = false, still = false;
     glm::vec3       bottom{0.f};
     float           best = 1e30f;
-    box3d::forEachNearbyBody(feet,
-                             160.f,
-                             [&](const glm::vec3& pos, float, const glm::vec3& vel, float footprint, float halfHeight)
+    bodyview::local().forEachNearbyBody(feet,
+                                        160.f,
+                                        [&](const glm::vec3& pos, float, const glm::vec3& vel, float footprint, float halfHeight)
     {
         const float d2 = glm::dot(glm::vec2{pos - feet}, glm::vec2{pos - feet});
         if (footprint > 8.f && d2 < best)
@@ -4382,9 +4384,9 @@ void bendWatchStep()
     const glm::vec3 feet{pe.origin[0], pe.origin[1], pe.origin[2] - 24.f};
     float           speed = 0.f;
     int             n     = 0;
-    box3d::forEachNearbyBody(feet,
-                             w.radius,
-                             [&](const glm::vec3&, float, const glm::vec3& vel, const float footprint, float)
+    bodyview::local().forEachNearbyBody(feet,
+                                        w.radius,
+                                        [&](const glm::vec3&, float, const glm::vec3& vel, const float footprint, float)
     {
         if (footprint > 0.f)
         {
@@ -4408,9 +4410,10 @@ void bendWatchStep()
         // The blades: one at each body's bottom, on the floor under the bodies there (the lowest bottom within 24 u).
         za::Array<glm::vec3, BENDWATCH_POINTS> bottoms{};
         int                                    nb = 0;
-        box3d::forEachNearbyBody(feet,
-                                 w.radius,
-                                 [&](const glm::vec3& pos, float, const glm::vec3&, const float footprint, const float half)
+        bodyview::local()
+            .forEachNearbyBody(feet,
+                               w.radius,
+                               [&](const glm::vec3& pos, float, const glm::vec3&, const float footprint, const float half)
         {
             if (footprint > 0.f && nb < BENDWATCH_POINTS)
             {
@@ -4447,9 +4450,10 @@ void bendWatchStep()
     }
     // (a blade a moving body is near: not counted this frame and the next)
     za::Array<bool, BENDWATCH_POINTS> stirred{};
-    box3d::forEachNearbyBody(feet,
-                             w.radius + 64.f,
-                             [&](const glm::vec3& pos, const float radius, const glm::vec3& vel, const float footprint, float)
+    bodyview::local()
+        .forEachNearbyBody(feet,
+                           w.radius + 64.f,
+                           [&](const glm::vec3& pos, const float radius, const glm::vec3& vel, const float footprint, float)
     {
         if (footprint <= 0.f || glm::length(vel) < BENDWATCH_STILL)
         {
@@ -5156,9 +5160,9 @@ void testCrate()
     bool            found = false, still = false;
     glm::vec3       bottom{0.f};
     float           best = 1e30f;
-    box3d::forEachNearbyBody(feet,
-                             160.f,
-                             [&](const glm::vec3& pos, float, const glm::vec3& vel, float footprint, float halfHeight)
+    bodyview::local().forEachNearbyBody(feet,
+                                        160.f,
+                                        [&](const glm::vec3& pos, float, const glm::vec3& vel, float footprint, float halfHeight)
     {
         const float d2 = glm::dot(glm::vec2{pos - feet}, glm::vec2{pos - feet});
         if (footprint > 8.f && d2 < best)

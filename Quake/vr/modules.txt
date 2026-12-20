@@ -236,7 +236,7 @@ client local vr/vr_audiotest_spatial vr/vr_avatar_feeltest vr/vr_avatar_gaittest
 client local vr/vr_avatar_ropetest vr/vr_backend_openxr vr/vr_backend_openxr_actions
 client local vr/vr_backend_openxr_frame vr/vr_backend_openxr_panel vr/vr_backend_openxr_quest vr/vr_bigfont
 client local vr/vr_bindpanel vr/vr_bindsetup vr/vr_bloom vr/vr_bodytrack vr/vr_bodytrack_xr vr/vr_brainjiggle
-client local vr/vr_brushbake vr/vr_bttrails vr/vr_carvedecor vr/vr_checklist vr/vr_cleanskins
+client local vr/vr_brushbake vr/vr_bttrails vr/vr_checklist vr/vr_cleanskins
 client local vr/vr_coil vr/vr_comfortfade vr/vr_config_diag vr/vr_d3dbridge vr/vr_dents
 client local vr/vr_detail vr/vr_dlightmap vr/vr_dlss vr/vr_dlssfg vr/vr_dynres vr/vr_extmaps
 client local vr/vr_fireparticles vr/vr_flamewobble vr/vr_flathdr vr/vr_flathud vr/vr_flatspeedfov vr/vr_flick
@@ -275,7 +275,7 @@ client local vr/vr_vkeyboard vr/vr_voicenotes vr/vr_vram vr/vr_warmup vr/vr_weap
 client local vr/vr_worldarrays vr/vr_xr_linuxgl vr/vr_xr_runtime vr/vr_xr_stall
 client replicated vr/vr_avatar_motion vr/vr_msgtokens vr/vr_voicechat vr/vr_wounds_net
 server authoritative vr/vr_arenadirector vr/vr_arenawaves vr/vr_blastkinds vr/vr_dazzledata vr/vr_findradius
-server authoritative vr/vr_fistcontact_test vr/vr_gameplay vr/vr_geomod_protect vr/vr_moveguard vr/vr_rules
+server authoritative vr/vr_fistcontact_test vr/vr_gameplay vr/vr_moveguard vr/vr_rules
 server authoritative vr/vr_srvrandom vr/vr_voicerelay
 client replicated vr/vr_bodyaction
 shared stateless vr/vr_ad_monsters vr/vr_cmdtoken vr/vr_convex vr/vr_hullleaves vr/vr_ragdoll_settings
@@ -314,6 +314,7 @@ shared process vr/vr_quoth
 shared stateless vr/vr_brushes_text vr/vr_carveislands vr/vr_datafile
 shared stateless vr/vr_strings
 server authoritative vr/vr_worldcells_test vr/vr_carveislands_world
+shared process vr/vr_geomod_protect
 shared replicated vr/vr_hull_query vr/vr_brush_query vr/vr_worldcells_sample vr/vr_geomod_index
 server authoritative vr/vr_box3d_hands vr/vr_box3d_mesh
 client local vr/vr_avatar_lieback vr/vr_avatar_roll vr/vr_avatar_situp
@@ -332,7 +333,7 @@ shared process vr/vr_ad_files vr/vr_campaign_files vr/vr_campaign_registry vr/vr
 shared process vr/vr_relight_source vr/vr_fscache vr/vr_testverdict
 shared process vr/vr_modelcache vr/vr_fixedclock vr/vr_startup vr/vr_startlog
 shared stateless vr/vr_wav vr/vr_zancle
-client local vr/vr_armourstudio_gizmo vr/vr_armourstudio_window vr/vr_doom vr/vr_flail vr/vr_flatgrenade
+client local vr/vr_armourstudio_gizmo vr/vr_armourstudio_window vr/vr_doom vr/vr_flatgrenade
 client local vr/vr_flathand_test vr/vr_panel vr/vr_poselineup vr/vr_profile_client vr/vr_profile_panel
 shared process vr/vr_profile_systems vr/vr_profile vr/vr_perfrec
 server authoritative vr/vr_profile_server
@@ -367,7 +368,7 @@ shared process vr/vr_props
 shared process vr/vr_weapons
 client local vr/vr_brushlight vr/vr_worldrelight
 client local vr/vr_replica_map vr/vr_brush_upload
-shared process vr/vr_map_resources
+shared process vr/vr_menu_session vr/vr_map_resources vr/vr_clientworld vr/vr_campaign_select
 client local vr/vr_weapons_client
 shared replicated vr/vr_geomod_vis
 server authoritative vr/vr_progs
@@ -378,6 +379,7 @@ client local vr/vr_amb_flies vr/vr_discord vr/vr_emissive vr/vr_flatkick_stompgu
 client local vr/vr_gadgetlock vr/vr_grasshands vr/vr_handpose vr/vr_handreach_test vr/vr_hands
 client local vr/vr_platform_gl vr/vr_mpdownload vr/vr_rubble vr/vr_seated vr/vr_visor
 server authoritative vr/vr_mpdownload_server vr/vr_scene_fixture vr/vr_gadgetlock_server
+shared process vr/vr_studio_world
 client local vr/vr_menu vr/vr_menuui
 server authoritative vr/vr_menu_server
 server authoritative vr/vr_blastcarve vr/vr_debris vr/vr_geomod vr/vr_geomoddoors
@@ -385,12 +387,16 @@ client local vr/vr_carve_view vr/vr_geomoddoors_client
 client replicated vr/vr_geomod_net
 server authoritative vr/vr_geomod_sender
 shared process vr/vr_geomod_trace vr/vr_geomod_water_cost vr/vr_predict_log
-server authoritative vr/vr_carvesupport
+shared stateless vr/vr_surface_audio vr/vr_carvedecor
+shared process vr/vr_carvesupport vr/vr_debris_colour
+server authoritative vr/vr_carvesupport_server
 client local vr/vr_seatmenu vr/vr_seatrender
 client replicated vr/vr_carvesupport_view
-shared process vr/vr_seat_fixtures
+client local vr/vr_hull_view
+shared process vr/vr_posture_queries vr/vr_local_motion vr/vr_seat_fixtures vr/vr_trace_binding
 server authoritative vr/vr_seat_observations
 client local vr/vr_clientprefs
+shared process vr/vr_prefs_registry vr/vr_pose_hosts
 server authoritative vr/vr_clientprefs_server
 client replicated vr/vr_serverrules
 server authoritative vr/vr_serverrules_server
@@ -415,8 +421,10 @@ client local vr/vr_seatmixed_test
 server authoritative vr/vr_seat_mixed_server
 client local vr/vr_seatsync
 server authoritative vr/vr_seatsync_server
-server authoritative vr/vr_continue vr/vr_campaign_load
+shared process vr/vr_arena_presets vr/vr_continue vr/vr_run_choices
+server authoritative vr/vr_campaign_load
 client local vr/vr_gamedir vr/vr_gameplaypresets vr/vr_limits vr/vr_prepare
+shared process vr/vr_prepare_hosted
 client local vr/vr_prepare_pictures vr/vr_gatepictures
 server authoritative vr/vr_campaign_server vr/vr_gameplaypresets_server vr/vr_prepare_server vr/vr_limits_server
 client replicated vr/vr_mapcheck
@@ -437,7 +445,7 @@ server authoritative vr/vr_toolgun_ropeghost_test
 server authoritative vr/vr_drawnpose_server
 server authoritative vr/vr_grip vr/vr_gripfit
 client local vr/vr_grip_client
-shared stateless vr/vr_grip_default
+shared stateless vr/vr_grip_default vr/vr_carry_frames
 client local vr/vr_held
 server authoritative vr/vr_held_server
 shared process vr/vr_held_model
@@ -447,6 +455,7 @@ server authoritative vr/vr_flatkick_stomp vr/vr_flatkick_tilt
 server authoritative vr/vr_magholster_test vr/vr_scenario
 client local vr/vr_rigstudio_swing vr/vr_rigstudio_strike vr/vr_textweaks_test
 client local vr/vr_magholster_test_client vr/vr_scenario_view
+shared process vr/vr_scenario_session
 client local vr/vr_rigseq vr/vr_waveeditor
 server authoritative vr/vr_rigseq_server vr/vr_wave_catalog
 client local vr/vr_arenacards vr/vr_arenaxray
@@ -462,19 +471,23 @@ client local vr/vr_armrun vr/vr_flatfeet vr/vr_flatholster vr/vr_flatleanpose vr
 server authoritative vr/vr_armrun_server
 client local vr/vr_flatsweep vr/vr_netragdoll vr/vr_tracy
 server authoritative vr/vr_netragdoll_server vr/vr_ragdoll_server
+shared process vr/vr_body_queries
+shared stateless vr/vr_flail_pose
 client local vr/vr_ragdoll
-shared process vr/vr_ragdoll_rigs vr/vr_rigdata
+shared process vr/vr_ragdoll_rigs vr/vr_rigdata vr/vr_ragdoll_view
 shared stateless vr/vr_ragdoll_pose vr/vr_ragdoll_skin vr/vr_hand_angles vr/vr_weight_physics
 server authoritative vr/vr_box3d_ragdoll
 shared replicated vr/vr_geomod_water
 client local vr/vr_geomod_water_client
 server authoritative vr/vr_geomod_water_server
-server authoritative vr/vr_brushes vr/vr_brush_export
+server authoritative vr/vr_brushes
+shared replicated vr/vr_brush_runtime vr/vr_brush_export
 client local vr/vr_brush_view vr/vr_brush_slots
 server authoritative vr/vr_ad vr/vr_agshotmeasure vr/vr_fatigue vr/vr_portals_gates
 client local vr/vr_agshot_view vr/vr_ad_client vr/vr_fatigue_client
 client local vr/vr_toolgun_brush
 server authoritative vr/vr_toolact
+shared process vr/vr_toolgun_session
 client local vr/vr_toolact_client
 server authoritative vr/vr_brush_action
 client local vr/vr_toolsync_test
@@ -522,13 +535,17 @@ shared process vr/vr_ledges
 server authoritative vr/vr_ledge_debug_server
 client local vr/vr_ledge_debug
 server authoritative vr/vr_ladders
+shared replicated vr/vr_ladder_scene
 client local vr/vr_ladders_client
 server authoritative vr/vr_permanent
+shared process vr/vr_mapui
 client local vr/vr_permanent_client
+client replicated vr/vr_mapui_client vr/vr_flail
 client local vr/vr_stealth
 server authoritative vr/vr_stealth_server
 client local vr/vr_flashlight
-server authoritative vr/vr_flashlight_save
+server authoritative vr/vr_solo_server
+shared process vr/vr_solo
 client local vr/vr_ao_seat_test vr/vr_flycam vr/vr_humstudio vr/vr_inputlag vr/vr_keyfilter
 server authoritative vr/vr_humstudio_server
 client local vr/vr_weaponwheel
@@ -542,7 +559,7 @@ server authoritative vr/vr_goresound_server
 client local vr/vr_blood
 server authoritative vr/vr_blood_server
 client local vr/vr_chainsaw vr/vr_closeup_diag vr/vr_walltorch
-server authoritative vr/vr_chainsaw_save vr/vr_walltorch_server vr/vr_closeup_server
+server authoritative vr/vr_walltorch_server vr/vr_closeup_server
 client local vr/vr_motion_review vr/vr_view_diag
 server authoritative vr/vr_motion_target vr/vr_view_observations
 client local vr/vr_motion
@@ -570,7 +587,7 @@ client replicated vr/vr_navfollow_client
 shared stateless vr/vr_navfollow_steer
 server authoritative vr/vr_box3d_diag
 client local vr/vr_box3d_diag_view
-server authoritative vr/vr_meleeaudit
+server authoritative vr/vr_meleeaudit vr/vr_actor_tools
 client local vr/vr_meleeaudit_view
 shared process vr/vr_drill
 client local vr/vr_drill_view
@@ -591,6 +608,8 @@ shared stateless vr/vr_flatlegsweep_arc
 client local vr/vr_setup vr/vr_weight
 server authoritative vr/vr_weight_server vr/vr_setup_server
 server authoritative vr/vr_ragtool
+shared stateless vr/vr_ragtool_catalog
+shared process vr/vr_ragtool_session
 client local vr/vr_ragtool_client
 server authoritative vr/vr_box3d_gunbody vr/vr_physics
 server authoritative vr/vr_axestick
@@ -612,8 +631,10 @@ client local vr/vr_builtins_client
 shared process vr/vr_cmdinbox vr/vr_frame_history vr/vr_carveperf
 client local vr/vr_mptest
 server authoritative vr/vr_mptest_server
-server authoritative vr/vr_portals
+server authoritative vr/vr_portals vr/vr_portals_sender
+shared replicated vr/vr_portals_scene
 client local vr/vr_portals_view vr/vr_gatepicture vr/vr_gatetransition
+client replicated vr/vr_portals_replica
 client local vr/vr_backend_mock
 server authoritative vr/vr_backend_mock_server
 client local vr/vr_beastarmour
@@ -637,9 +658,10 @@ server authoritative vr/vr_walljump
 client replicated vr/vr_walljump_view
 shared stateless vr/vr_walljump_move
 server authoritative vr/vr_toolgun
+shared replicated vr/vr_toolgun_roster
 client local vr/vr_toolgun_commands
 client predicted vr/vr_toolgun_view
-shared stateless vr/vr_toolgun_catalog vr/vr_toolgun_geometry
+shared stateless vr/vr_toolgun_catalog vr/vr_toolgun_geometry vr/vr_toolgun_choice vr/vr_ladder_settings
 server authoritative vr/vr_climb
 client predicted vr/vr_climb_view
 server authoritative vr/vr_climbrope

@@ -1192,7 +1192,7 @@ void armedPage(Ui& ui)
     {
         if (ui.mode == Mode::Draw)
         {
-            paragraph(x0 + 4.f, 70.f, x1 - x0 - 8.f, 7.f, "No armed monsters here: start a game.", true);
+            paragraph(x0 + 4.f, 70.f, x1 - x0 - 8.f, 7.f, "No armed monster list from this server yet.", true);
         }
     }
     else
@@ -2032,6 +2032,11 @@ void icons_f()
 
 namespace qvr::toolgun::panel
 {
+
+void invalidateArmedLists()
+{
+    armedLists.generation = -1;
+}
 
 bool shown()
 {

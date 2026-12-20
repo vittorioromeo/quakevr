@@ -24,13 +24,8 @@
 #include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/String/StringView.hpp"
-#include "vr_hull.hpp"
 #include "vr_diskcache.hpp"
 #include "vr_files.hpp"
-#include "vr_hull_internal.hpp"
-#include "vr_limbmodel.hpp"
-#include "vr_nav.hpp"
-#include "vr_ragdoll.hpp"
 #include "vr_relight.hpp"
 #include "vr_relight_maps.hpp"
 
@@ -442,7 +437,7 @@ za::Vector<za::String> hullFiles(const char* key)
 za::Vector<za::String> worldHullFiles()
 {
     char key[24];
-    if (!hullKey(key))
+    if (!jobs().finishHulls(key))
         return {};
     return hullFiles(key);
 }
@@ -482,7 +477,7 @@ void startHulls()
     run.hullCounts        = HullCounts{};
     run.hullCounts.since  = Sys_DoubleTime();
     run.hullCounts.before = hullFiles("");
-    hull::setWriteEveryTree(true); // (the PC's quick trees too: the Quest's copies)
+    jobs().writeAllTrees(); // (the PC's quick trees too: the Quest's copies)
     run.step = Step::Hulls;
 }
 
@@ -547,7 +542,7 @@ void start()
         // The shipped cache's run: every product written however quick it was here (the trees' 25 ms bar and the light
         // grid's 0.1 s are this PC's: a faster exe left out files the Quest, 5-15x slower, needs), so the file list is
         // the same from any exe on any PC.
-        hull::setWriteEveryTree(true);
+        jobs().writeAllTrees();
         ambient::setWriteEveryGrid(true);
     }
     const int hulls = COM_CheckParm("-preparehulls");
@@ -645,8 +640,7 @@ void frame()
                     // Every product still on the pool finished and written before the next map (or the end): the
                     // load's trees and the monsters' deferred ones (hull), the navmesh's size classes (joined otherwise
                     // by a monster's first path, which a quick map may never ask for).
-                    hull::finishLoads();
-                    nav::finishBuilds();
+                    jobs().finishMap();
                     line(va("map %s ok %.1f", map, run.signedOn - run.since));
                     run.map++;
                     run.step = Step::Map;
@@ -664,7 +658,7 @@ void frame()
         case Step::Guns:
         {
             line("step guns");
-            run.guns = box3d::gunPiecesCount();
+            run.guns = jobs().gunPiecesCount();
             Cbuf_AddText("vr_pickup_test 4\n");
             run.since  = now;
             run.frames = 0;
@@ -678,7 +672,7 @@ void frame()
             {
                 return;
             }
-            const box3d::GunPiecesCount c = box3d::gunPiecesCount();
+            const box3d::GunPiecesCount c = jobs().gunPiecesCount();
             line(va("result guns read=%d cut=%d written=%d %.1f",
                     c.read - run.guns.read,
                     c.cut - run.guns.cut,
@@ -872,7 +866,6 @@ void frame()
             // another campaign, is never taken for it)
             if (++run.frames > 2 && inPlay(m.map.cStr()))
             {
-                hull::finishLoads(); // every tree the load asked for, the deferred ones too (vr_hull_defer), made or read
                 const za::Vector<za::String> found = worldHullFiles();
                 for (const za::String& f : found)
                 {
@@ -929,7 +922,7 @@ void precacheModels_f()
         }
     }
     const za::Vector<za::String> names = modelNames(folder);
-    precached                          = precache(names, !folder);
+    precached                          = jobs().precache(names, !folder);
     const auto& p                      = precached;
     Con_Printf("vr_prepare_models: %d models and %d limb models precached (%d files found%s%s), %.1f ms\n",
                p.models,

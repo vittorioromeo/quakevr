@@ -1,3 +1,5 @@
+#include "vr_pose_hosts.hpp"
+#include "vr_svstatus.hpp"
 // vr_drips.cpp -- see vr_drips.hpp.
 
 #include "vr_wound_hosted.hpp"
@@ -707,6 +709,11 @@ bool dry(Wet& w, float dt)
 
 // ---- The wounded ----------------------------------------------------------------------------------
 
+Wound sampleWound(int num)
+{
+    return qvr::svstatus::local().active ? qvr::localpose::host().wounds.sample(num) : Wound{};
+}
+
 float healthOf(int num)
 {
     return sampleWound(num).health;
@@ -929,11 +936,11 @@ void testEnd()
     testCorpseTime = 0.f;
     if (test.phase >= 20)
     {
-        testOnly(0);
+        qvr::localpose::host().wounds.testOnly(0);
     }
     if (test.monster > 0 && test.savedHealth > 0.f && healthOf(test.monster) > 0.f)
     {
-        setHealth(test.monster, test.savedHealth);
+        qvr::localpose::host().wounds.setHealth(test.monster, test.savedHealth);
     }
     za::vectorEraseIf(wets, [](const Wet& w) { return w.what == What::Probe; });
     test.tally.verdict(testName);
@@ -1140,7 +1147,7 @@ void testStep()
             test.savedHealth  = healthOf(best);
             const entity_t& e = cl_entities[best];
             onWound(best, {e.origin[0], e.origin[1], e.origin[2] + 8.f}, 0, 1);
-            setHealth(best, test.savedHealth * 0.3f);
+            qvr::localpose::host().wounds.setHealth(best, test.savedHealth * 0.3f);
             testBloodRate    = 6.f;
             test.bloodDrops0 = counters.emitted[0];
             test.phase       = 8;
@@ -1212,7 +1219,7 @@ void testStep()
             // A shot of the player's, dealt in the server's frame (QC VR_TestHurt_Frame: its wound event goes out with
             // that frame; one written from here would be cleared before it is sent).
             test.savedHealth = healthOf(best);
-            testOnly(best);
+            qvr::localpose::host().wounds.testOnly(best);
             Cvar_SetValue("vr_test_hurt", za::max(1.f, static_cast<float>(static_cast<int>(test.savedHealth * 0.6f))));
             test.phase = 22;
             return;

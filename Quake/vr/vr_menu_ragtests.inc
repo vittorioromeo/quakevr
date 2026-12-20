@@ -39,9 +39,9 @@
             .help("Gibs and Corpses > Ragdolls: each behaviour's strength, chance and time."),
     };
     const char* group = "";
-    for (int i = 0; i < ragtest::rowCount(); i++)
+    for (int i = 0; i < menuserver::local().ragRows(); i++)
     {
-        const ragtest::Row r = ragtest::row(i);
+        const ragtest::Row r = menuserver::local().ragRow(i);
         if (strcmp(group, r.group))
         {
             group = r.group;

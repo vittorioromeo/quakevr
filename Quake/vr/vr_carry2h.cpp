@@ -74,115 +74,13 @@ constexpr float  wallSlack = 0.3f;
 // keeps it (one hand pulled away from the other held still).
 constexpr float keepMoved = 0.03f;
 
-// Below this far apart (metres) the line between the hands (or the grips) says nothing of the object's turn; above
-// twice it, it says everything.
-constexpr float noLine = 0.03f;
-
-[[nodiscard]] float lineWeight(float distance)
-{
-    const float lo = noLine * units::metresToUnits();
-    const float t  = glm::clamp((distance - lo) / lo, 0.f, 1.f);
-    return t * t * (3.f - 2.f * t);
-}
-
-// The least turn taking the unit vector `from` to `to`; opposite, half a turn about `across` (made perpendicular).
-[[nodiscard]] glm::quat leastTurn(const glm::vec3& from, const glm::vec3& to, const glm::vec3& across)
-{
-    const float c = glm::dot(from, to);
-    if (c < -0.9999f)
-    {
-        glm::vec3 axis = across - from * glm::dot(across, from);
-        if (glm::length(axis) < 1e-4f)
-        {
-            axis = za::fabs(from.x) < 0.9f ? glm::cross(from, glm::vec3{1.f, 0.f, 0.f})
-                                           : glm::cross(from, glm::vec3{0.f, 1.f, 0.f});
-        }
-        return glm::angleAxis(glm::pi<float>(), glm::normalize(axis));
-    }
-    const glm::vec3 axis = glm::cross(from, to);
-    return glm::normalize(glm::quat{1.f + c, axis.x, axis.y, axis.z});
-}
-
 } // namespace
-
-Hold record(const Frame& object, const Frame hands[2])
-{
-    Hold            h;
-    const glm::quat toObject = glm::inverse(object.rot);
-    for (int i = 0; i < 2; i++)
-    {
-        h.inHand[i] = glm::normalize(glm::inverse(hands[i].rot) * object.rot);
-        h.grip[i]   = toObject * (hands[i].pos - object.pos);
-    }
-    const glm::vec3 d = hands[1].pos - hands[0].pos;
-    h.span            = glm::length(d);
-    h.axis            = h.span > 1e-4f ? toObject * (d / h.span) : glm::vec3{1.f, 0.f, 0.f};
-    return h;
-}
-
-Frame reached(const Hold& hold, const Frame& at, int hand)
-{
-    if (hold.reach[hand] == glm::vec3{0.f})
-    {
-        return at;
-    }
-    return {at.pos + at.rot * hold.reach[hand], at.rot};
-}
-
-Frame solve(const Hold& hold, const Frame controllers[2])
-{
-    // (Each hand where it holds it from: its reach.)
-    const Frame hands[2]{reached(hold, controllers[0], 0), reached(hold, controllers[1], 1)};
-    // The turn each hand alone would give it, averaged.
-    const glm::quat a = hands[0].rot * hold.inHand[0];
-    glm::quat       b = hands[1].rot * hold.inHand[1];
-    if (glm::dot(a, b) < 0.f)
-    {
-        b = -b;
-    }
-    glm::quat rot = glm::normalize(a + b); // |a + b| >= sqrt(2)
-
-    // Swung onto the line between the hands.
-    const glm::vec3 d        = hands[1].pos - hands[0].pos;
-    const float     distance = glm::length(d);
-    const float     k        = lineWeight(distance) * lineWeight(hold.span);
-    if (k > 0.f)
-    {
-        const glm::vec3 have = rot * hold.axis;
-        // Opposite (the hands swapped over): half a turn about the object's up (or forward) across the line.
-        const glm::vec3 across = rot * (za::fabs(hold.axis.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f});
-        const glm::quat swing = leastTurn(have, d / distance, across);
-        rot                   = glm::normalize(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, swing, k) * rot);
-    }
-
-    // The middle of the grips on the middle of the hands.
-    const glm::vec3 grips  = (hold.grip[0] + hold.grip[1]) * 0.5f;
-    const glm::vec3 middle = (hands[0].pos + hands[1].pos) * 0.5f;
-    return {middle - rot * grips, rot};
-}
-
-Frame onGrip(const Hold& hold, const Frame& object, int hand)
-{
-    return {object.pos + object.rot * hold.grip[hand], glm::normalize(object.rot * glm::inverse(hold.inHand[hand]))};
-}
-
-glm::quat fromAngles(const float* angles, bool brush)
-{
-    return glm::normalize(glm::quat_cast(held::axesFromAngles(angles, brush)));
-}
-
-void toAngles(const glm::quat& q, float* out, bool brush)
-{
-    held::anglesFromAxes(glm::mat3_cast(q), out, brush);
-}
 
 // ----------------------------------------------------------------------------
 // Server side
 
 namespace
 {
-
-ankerl::unordered_dense::map<int, Hold> holds; // entity -> its hold
 
 // Server side: where each hand was, from the player's origin, when it was last on its grip (detached).
 struct Watch
@@ -196,7 +94,13 @@ struct Watch
     bool      placed{false};
     double blocked{-1e9}; // when it was last stopped by the level (clear): the hands pushing it in may go wallSlack further
 };
-ankerl::unordered_dense::map<int, Watch> watches;
+// Grip and detachment history always have the same lifetime. Find both with one lookup.
+struct ActiveHold
+{
+    Hold  pose;
+    Watch watch;
+};
+ankerl::unordered_dense::map<int, ActiveHold> holds;
 
 // Where each hand held a thing (in the thing's own frame, its grip) when that hand let go of it held in both (keep):
 // the hand gripping it again there takes it (reaches), however far its fist test is off the thing's drawn surface. A
@@ -415,23 +319,24 @@ glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab)
                 reach[h] = glm::inverse(hands[h].rot) * out;
             }
         }
-        Hold& hold = holds[num];
-        hold       = record({origin, fromAngles(ent->v.angles, brush)}, hands);
+        auto& active = holds[num];
+        Hold& hold   = active.pose;
+        hold         = record({origin, fromAngles(ent->v.angles, brush)}, hands);
         if (grab)
         {
             fitGrip(ent, player, hold, {origin, fromAngles(ent->v.angles, brush)}, hands, reach, fitLimit);
         }
         hold.reach[0] = reach[0];
         hold.reach[1] = reach[1];
-        watches.erase(num);
+        active.watch  = {};
         letGo.erase(num); // (in both hands again)
         return origin;
     }
-    Frame      object  = solve(it->second, hands);
+    Frame      object  = solve(it->second.pose, hands);
     const bool blocked = clear(num, {origin, fromAngles(ent->v.angles, brush)}, object);
-    sampleGrips(it->second, object, hands);
+    sampleGrips(it->second.pose, object, hands);
     toAngles(object.rot, ent->v.angles, brush);
-    Watch& w = watches[num];
+    Watch& w = it->second.watch;
     if (blocked)
     {
         w.blocked = qcvm->time;
@@ -908,7 +813,7 @@ void gripTest_f()
         float span = 0.f;
         for (const auto& kv : holds)
         {
-            span = kv.second.span;
+            span = kv.second.pose.span;
         }
         const float limit  = Q_atof(Cmd_Argv(3));
         const int   frames = Q_atoi(Cmd_Argv(4));
@@ -1058,7 +963,7 @@ int detached(edict_t* ent, edict_t* player)
     const float     most  = drift + za::fmax(vr_carry_two_hands_detach.value, 0.f) * 0.01f * m2u;
     const bool      brush = brushModel(ent);
     const glm::vec3 body{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
-    Watch&          w = watches[num];
+    Watch&          w = it->second.watch;
     // Stopped by the level a moment ago (clear): the hands pushing it into a wall pass into it and the wall, as far
     // again as wallSlack, before they let go.
     const float limit = qcvm->time - w.blocked < wallTime ? most + wallSlack * m2u : most;
@@ -1070,8 +975,8 @@ int detached(edict_t* ent, edict_t* player)
     float           moved[2];
     for (int h = 0; h < 2; h++)
     {
-        hand[h]              = reached(it->second, foldedHand(player, h), h).pos; // (where it holds it from)
-        const float distance = glm::distance(hand[h], onGrip(it->second, object, h).pos);
+        hand[h]              = reached(it->second.pose, foldedHand(player, h), h).pos; // (where it holds it from)
+        const float distance = glm::distance(hand[h], onGrip(it->second.pose, object, h).pos);
         // Where the hand was (from the body: walking doesn't count) when it was last on its grip.
         if (distance <= drift || !w.valid[h])
         {
@@ -1121,7 +1026,6 @@ int detached(edict_t* ent, edict_t* player)
     else if (off)
     {
         holds.erase(num);
-        watches.erase(num);
     }
     return off;
 }
@@ -1137,7 +1041,7 @@ void keep(edict_t* ent, edict_t* player, int hand)
     {
         // The other hand let go of it: where it held it, for gripping it again there (LetGo, reaches).
         LetGo& g          = letGo[num];
-        g.grip[1 - hand]  = it->second.grip[1 - hand];
+        g.grip[1 - hand]  = it->second.pose.grip[1 - hand];
         g.valid[1 - hand] = true;
         g.valid[hand]     = false;
         // Moved onto its grip in that hand (else it would stay as far off it as the hand was off its grip: up to the
@@ -1146,9 +1050,9 @@ void keep(edict_t* ent, edict_t* player, int hand)
         const glm::mat3 axes   = held::axesFromAngles(&angles[0], true);
         const auto      object = held::axesFromAngles(ent->v.angles, brushModel(ent));
         const auto      rot    = glm::transpose(axes) * object;
-        grip::Place     p{-(rot * it->second.grip[hand]), rot};
-        glm::vec3       to = fieldVec(player, pos) - object * it->second.grip[hand];
-        if (grip::handOff(num, player, hand, p, glm::mat3_cast(it->second.inHand[hand])))
+        grip::Place     p{-(rot * it->second.pose.grip[hand]), rot};
+        glm::vec3       to = fieldVec(player, pos) - object * it->second.pose.grip[hand];
+        if (grip::handOff(num, player, hand, p, glm::mat3_cast(it->second.pose.inHand[hand])))
         {
             held::anglesFromAxes(axes * p.rot, ent->v.angles, brushModel(ent));
             to = fieldVec(player, pos) + axes * p.pos;
@@ -1160,7 +1064,6 @@ void keep(edict_t* ent, edict_t* player, int hand)
         SV_LinkEdict(ent, false);
     }
     holds.erase(num);
-    watches.erase(num);
 }
 
 bool serverHold(int num, Hold& out)
@@ -1170,21 +1073,19 @@ bool serverHold(int num, Hold& out)
     {
         return false;
     }
-    out = it->second;
+    out = it->second.pose;
     return true;
 }
 
 void resetServer()
 {
     holds.clear();
-    watches.clear();
     letGo.clear();
 }
 
 void forgetEntity(int num)
 {
     holds.erase(num);
-    watches.erase(num);
     letGo.erase(num);
 }
 

@@ -239,4 +239,13 @@ void hold(int ent, bool aimed, bool dazzle, glm::vec3 at, int bayonet, int& aime
     }
 }
 
+extern constexpr Subject subject{.previewKind   = previewKind,
+                                 .removePreview = removePreview,
+                                 .addPreview    = addPreview,
+                                 .holdPreview   = holdPreview,
+                                 .sample        = sample,
+                                 .seed          = seed,
+                                 .replace       = replace,
+                                 .stop          = stop,
+                                 .hold          = hold};
 } // namespace qvr::posestudio::pages::hosted

@@ -1,3 +1,6 @@
+#include "cmd.h"
+#include "vr_flail_pose.hpp"
+#include "vr_body_queries.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -131,6 +134,28 @@ bool toss(edict_t* ent)
 
 void init()
 {
+    Cmd_AddCommand_ClientCommand("vr_flail_view", flail::subscribe);
+    bodyview::install(
+        {isPinned,
+         toolJointCount,
+         forEachToolJoint,
+         forEachNearbyBody,
+         profileCounts,
+         profileAwakeKinds,
+         activeKindNamed,
+         ragdollFallStats,
+         debugDraw,
+         activeRagdollDraw,
+         struggleDraw,
+         forEachFuelRope,
+         forEachFlailRope,
+         flailHead,
+         flailHeadAt,
+         nearestProp,
+         adtank::serverCounts,
+         adtank::hoseCutEdict,
+         adtank::nearestStubs,
+         adtank::wornAttachments});
     startup();
 }
 
@@ -1895,3 +1920,19 @@ bool canRagdoll(edict_t* ent)
     return model && model->type == mod_alias && ragdoll::eligible(model) && ragdoll::rigFor(model) != nullptr;
 }
 } // namespace qvr::box3d
+
+float qvr::flail::ropeLength(int handle, int end)
+{
+    using namespace ::box3d::detail;
+    if (!world)
+        return 0.f;
+    for (const auto& r : world->fuelRopes)
+    {
+        if (r.gun != handle || r.tank != end)
+            continue;
+        if (r.kind == World::RopeKind::Flail)
+            return -(r.length > 0.f ? r.length : za::clamp(vr_flail_chain.value, 0.1f, 2.f)) * world->m2u;
+        return (r.length > 0.f ? r.length : za::max(vr_adgun_tank_rope.value, 0.1f)) * world->m2u;
+    }
+    return 0.f;
+}

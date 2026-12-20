@@ -9,14 +9,12 @@
 
 namespace qvr::avatar::detail
 {
-Hull probeSlotHull(int slot)
+Hull probeHull(int seat)
 {
-    if (!sv.active || slot < 0 || slot >= svs.maxclients || !svs.clients)
-        return {};
-    const auto& c = svs.clients[slot];
-    if (!c.active || !c.edict)
+    auto* player = progs::loopbackPlayer(seat);
+    if (!player)
         return {};
     progs::ServerVm vm;
-    return {true, hull::isProne(c.edict), hull::isCrouched(c.edict), hull::proneOnBack(c.edict)};
+    return {true, hull::isProne(player), hull::isCrouched(player), hull::proneOnBack(player)};
 }
 } // namespace qvr::avatar::detail

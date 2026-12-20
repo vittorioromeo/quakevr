@@ -17,15 +17,17 @@ Result submit(const Action& a)
 {
     if (!online())
         return {};
-    Action mine = a;
-    mine.seat   = CL_SeatIndex();
-    return submitFrom(mine, false);
+    Action mine          = a;
+    mine.seat            = CL_SeatIndex();
+    const auto* endpoint = transport();
+    return endpoint ? endpoint->submit(mine, false) : Result{};
 }
 Result submitHost(const Action& a)
 {
-    Action mine = a;
-    mine.seat   = CL_SeatIndex();
-    return submitFrom(mine, true);
+    Action mine          = a;
+    mine.seat            = CL_SeatIndex();
+    const auto* endpoint = transport();
+    return endpoint ? endpoint->submit(mine, true) : Result{};
 }
 bool deliver(const Action& a, void (*handler)(const Action&), bool network)
 {

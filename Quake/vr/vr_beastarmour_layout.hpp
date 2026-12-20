@@ -1,4 +1,5 @@
 #pragma once
+#include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "vr_beastarmour.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "vr_agarmor.hpp"
@@ -200,10 +201,13 @@ int junctionBonesBy(const BeastarmourKind& k, int pieces, const glm::vec3& base,
 
 // A borrowed placement query, valid only during the visitor. No VM data leaves the server.
 struct Hosted;
-void             visit(int num, void* context, void (*fn)(void*, const Hosted*));
-BeastarmourKind* resolved(const Hosted&);
-bool             placeHosted(const Hosted&, const Slot&, Placed&, const hitmodel::DrawnLerp*);
-bool             beginSample(int seat, int num, double time);
-void sample(const Hosted&, const BeastarmourKind&, const Slot&, const Placed&, int, const hitmodel::DrawnLerp*);
+struct Host
+{
+    void (&visit)(int num, za::FunctionRef<void(const Hosted*)>);
+    BeastarmourKind* (&resolved)(const Hosted&);
+    bool (&place)(const Hosted&, const Slot&, Placed&, const hitmodel::DrawnLerp*);
+    bool (&beginSample)(int seat, int num, double time);
+    void (&sample)(const Hosted&, const BeastarmourKind&, const Slot&, const Placed&, int, const hitmodel::DrawnLerp*);
+};
 void registerChecks();
 } // namespace qvr::beastarmour::layout

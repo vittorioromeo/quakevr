@@ -1,4 +1,5 @@
 #include "vr_modelcollide_hosted.hpp"
+#include "vr_box3d.hpp"
 #include "vr_progs.hpp"
 #include "mathlib.h"
 namespace qvr::modelcollide
@@ -31,12 +32,19 @@ ModelcollideKind classify(edict_t* ed, bool brush, bool small)
     return ModelcollideKind::Object;
 }
 } // namespace
-bool hostedKind(int num, bool brush, bool small, ModelcollideKind& out)
+bool living(const edict_t* ed)
+{
+    return ed && (static_cast<int>(ed->v.flags) & FL_MONSTER) && ed->v.health > 0.f;
+}
+
+bool hostedKind(int num, bool brush, bool small, ModelcollideKind& out, bool* alive)
 {
     if (num <= 0 || num >= sv.qcvm.num_edicts)
         return false;
     auto* ed = progs::edictAt(num);
-    out      = ed ? classify(ed, brush, small) : ModelcollideKind::None;
+    if (alive)
+        *alive = living(ed);
+    out = ed ? classify(ed, brush, small) : ModelcollideKind::None;
     return true;
 }
 Contact contactFor(const edict_t* player, int hand)
@@ -48,7 +56,12 @@ Contact contactFor(const edict_t* player, int hand)
 }
 bool liveMonster(int num)
 {
-    const auto* ed = progs::edictAt(num);
-    return ed && (static_cast<int>(ed->v.flags) & FL_MONSTER) && ed->v.health > 0.f;
+    return living(progs::edictAt(num));
 }
+bool restsOnHand(int seat, int num, int hand)
+{
+    const int slot = progs::clientSlot(progs::loopbackPlayer(seat));
+    return slot >= 0 && box3d::restsOnHand(num, slot + 1, hand);
+}
+extern constexpr Host operations{.kind = hostedKind, .liveMonster = liveMonster, .restsOnHand = restsOnHand};
 } // namespace qvr::modelcollide

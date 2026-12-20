@@ -1,5 +1,8 @@
 // Local UI and diagnostic commands. Entity changes use the same tool actions as the panel.
+#include "vr_body_queries.hpp"
 #include "vr_toolgun_local.hpp"
+#include "vr_toolgun_session.hpp"
+#include "vr_map_authority.h"
 #include "vr_toolgun_icons.hpp"
 #include "vr_toolgun_brush.hpp"
 #include "vr_box3d.hpp"
@@ -24,7 +27,8 @@ int selectedSpawnable()
 
 void selectSpawnable(int i, bool say)
 {
-    auto& state = tg();
+    auto& state        = tg();
+    state.pendingArmed = false;
     buildChoice(i, state.sel);
     if (state.sel.valid)
     {
@@ -47,6 +51,13 @@ bool chosen()
 void choose()
 {
     auto& state = tg();
+    refresh();
+    state.pendingArmed = !VR_HostsWorld() && !generation() && heldHand() >= 0;
+    if (state.pendingArmed)
+    {
+        state.sel = {};
+        return;
+    }
     if (armedChoose(state.sel))
         state.picking = false;
     Con_Printf("toolgun: spawn %s\n", tg().sel.valid ? tg().sel.label : "nothing");
@@ -64,7 +75,7 @@ constexpr SpawnView observations{replicaLook, replicaModel, replicaScale, modelM
 }
 void local::pollSpawnChecks()
 {
-    traceFrame(observations, activeSeat());
+    diagnostics().traceFrame(observations, activeSeat());
 }
 namespace
 {
@@ -129,6 +140,10 @@ void armedReset_f()
 {
     auto& state  = tg();
     state.offset = state.turn = glm::vec3{0.f};
+    armed::refresh();
+    state.pendingArmed = !VR_HostsWorld() && !armed::generation() && heldHand() >= 0;
+    if (state.pendingArmed)
+        state.sel = {};
     if (resetArmedChoice(state.sel))
         state.picking = false;
     Con_Printf("toolgun: armed humanoid reset (kind %g, right %g, left %g; offsets and turn reset)\n",
@@ -140,6 +155,7 @@ void armedReset_f()
 // vr_toolgun_armed_clear: the page's Clear: its choices to their defaults, nothing to spawn.
 void armedClear_f()
 {
+    tg().pendingArmed = false;
     clearArmedChoice(tg().sel);
     Con_Printf("toolgun: armed humanoid cleared (kind %g, right %g, left %g; spawn nothing)\n",
                vr_toolgun_armed_kind.value,
@@ -364,7 +380,7 @@ void toolgunStatus_f()
                    a.target,
                    !a.target ? "-"
                    : toolact::hosting()
-                       ? entityName(a.target)
+                       ? queries().entityName(a.target)
                        // (toolsync3: a remote client has no server edicts -- EDICT_NUM was a Host_Error -- its model)
                        : replicaModel(a.target, "?"),
                    a.targetDistance);
@@ -372,14 +388,14 @@ void toolgunStatus_f()
     if (a.valid && a.target && toolact::hosting()) // (the server's: a remote client has none)
     {
         EntityRead target{};
-        if (hostedEntity(a.target, target))
+        if (queries().hostedEntity(a.target, target))
             Con_Printf("toolgun: target %d at %.1f %.1f %.1f, %s, %d joints\n",
                        a.target,
                        target.origin[0],
                        target.origin[1],
                        target.origin[2],
-                       box3d::isPinned(a.target) ? "pinned" : "loose",
-                       box3d::toolJointCount(a.target));
+                       bodyview::local().isPinned(a.target) ? "pinned" : "loose",
+                       bodyview::local().toolJointCount(a.target));
     }
     Con_Printf("toolgun: selection %s, ghost %s at %.0f %.0f %.0f yaw %.0f\n",
                tg().sel.valid ? tg().sel.label : "none",
@@ -478,7 +494,7 @@ void toolgunStatus_f()
                    held.angles.z);
         if (tg().drag.part >= 0 && toolact::hosting())
         {
-            reportDrag(activeSeat(), tg().drag);
+            diagnostics().reportDrag(activeSeat(), tg().drag);
         }
     }
     if (tg().gizmo.num)
@@ -498,7 +514,12 @@ void toolgunStatus_f()
                    tg().gizmo.half.y,
                    tg().gizmo.half.z);
     }
-    Con_Printf("toolgun: joints %d\n", box3d::toolJointCount(0));
+    Con_Printf("toolgun: armed kinds %d selected %d ghost %s %s\n",
+               armed::kindCount(),
+               armed::chosen() ? 1 : 0,
+               armed::ghostModel(0),
+               armed::ghostModel(1));
+    Con_Printf("toolgun: joints %d\n", bodyview::local().toolJointCount(0));
 }
 
 } // namespace
@@ -509,8 +530,8 @@ void registerViewCommands()
     Cmd_AddCommand("vr_toolgun_select_armed", selectArmed_f);
     Cmd_AddCommand("vr_toolgun_armed_reset", armedReset_f);
     Cmd_AddCommand("vr_toolgun_armed_clear", armedClear_f);
-    Cmd_AddCommand("vr_toolgun_spawn_test", [] { checkSpawns(observations); });
-    Cmd_AddCommand("vr_toolgun_spawn_trace", [] { spawnTrace(observations, tg().sel.entry); });
+    Cmd_AddCommand("vr_toolgun_spawn_test", [] { diagnostics().checkSpawns(observations); });
+    Cmd_AddCommand("vr_toolgun_spawn_trace", [] { diagnostics().spawnTrace(observations, tg().sel.entry); });
 
     Cmd_AddCommand("vr_toolgun_armed_icons_test", armedIconsTest_f);
     Cmd_AddCommand("vr_toolgun_pick", pick_f);

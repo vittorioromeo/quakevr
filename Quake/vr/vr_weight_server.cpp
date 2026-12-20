@@ -1,3 +1,4 @@
+#include "vr_weight_internal.hpp"
 #include "vr_weight_hosted.hpp"
 #include "vr_hand.hpp"
 #include "vr_box3d.hpp"
@@ -31,4 +32,5 @@ glm::vec3 skeweredGibs(int seat, int h)
 
     return field >= 0 ? progs::fieldVec(player, field) : glm::vec3{0.f};
 }
+extern constexpr Host operations{.mass = hostedMass, .skeweredGibs = skeweredGibs, .printWeightTable = detail::printWeightTable};
 } // namespace qvr::weight

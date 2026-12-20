@@ -1,6 +1,75 @@
 #pragma once
 #include <glm/vec3.hpp>
+#include "Zancle/Base/IntTypes.hpp"
 struct qmodel_s;
+namespace qvr::mocktargets
+{
+struct Targets;
+}
+namespace qvr::grass::slidetest::fixture
+{
+struct Actors;
+}
+#ifdef QVR_SERVER_TU
+namespace qvr::seat
+{
+void registerSpreadCommands(); // spawnspread: vr_spawn_spread_test (vr_spawnspread_test.cpp)
+void spreadTestFrame();
+} // namespace qvr::seat
+#endif
+namespace qvr::magholstertest
+{
+struct HolsterView;
+}
+namespace qvr::walljump
+{
+struct Fixture;
+#ifdef QVR_SERVER_TU
+extern const Fixture serverFixture;
+#endif
+} // namespace qvr::walljump
+namespace qvr::teleportfixture
+{
+struct Fixture;
+#ifdef QVR_SERVER_TU
+extern const Fixture serverFixture;
+#endif
+} // namespace qvr::teleportfixture
+namespace qvr::ledges
+{
+struct Fixture;
+#ifdef QVR_SERVER_TU
+extern const Fixture serverFixture;
+#endif
+} // namespace qvr::ledges
+namespace qvr::climbrope
+{
+struct Fixture;
+#ifdef QVR_SERVER_TU
+extern const Fixture serverFixture;
+#endif
+} // namespace qvr::climbrope
+namespace qvr::flatmove::probe
+{
+struct Fixture;
+#ifdef QVR_SERVER_TU
+extern const Fixture serverFixture;
+#endif
+} // namespace qvr::flatmove::probe
+namespace qvr::motion
+{
+struct Recorder;
+#ifdef QVR_SERVER_TU
+extern const Recorder serverRecorder;
+#endif
+} // namespace qvr::motion
+namespace qvr::motion::stage
+{
+struct Stage;
+#ifdef QVR_SERVER_TU
+extern const Stage serverStage;
+#endif
+} // namespace qvr::motion::stage
 namespace qvr::seatsync
 {
 struct Fixture;
@@ -43,6 +112,14 @@ inline constexpr int deskFields = 39;
 // Only diagnostic and test drivers need these synchronous local host operations.
 struct Fixture
 {
+    void (&probeClimb)(int seat);
+    void (&tryHold)(int seat);
+    void (&drawNav)(const glm::vec3& eye);
+    void (&drawHoles)(const glm::vec3& eye, float yaw);
+    void (&drawLedgeZones)(int seat, float yaw, float& lastEdge);
+    void (&timeProbe)(int seat, double clientTime);
+    void (&timeEntity)();
+    double (&studioRate)();
     bool (&boreBy)(int seat);
     void (&buzz)(int seat);
     int (&clip)(int seat);
@@ -86,7 +163,30 @@ struct Fixture
     bool (&teleport)(int seat, glm::vec3& target);
     bool (&toolsUse)(int seat);
     void (&walk)(int seat);
+    const walljump::Fixture&        jump;
+    const teleportfixture::Fixture& teleportTests;
+    const ledges::Fixture&          ledges;
+    const climbrope::Fixture&       rope;
+    const flatmove::probe::Fixture& flatMove;
+    const motion::Recorder&         recorder;
+    const motion::stage::Stage&     stage;
+    bool (&ghostTarget)(int seat, const char* wanted, glm::vec3& target);
     const seatsync::Fixture& sync;
+
+    // Interactive tests advance at their existing client-frame milestones.
+    const grass::slidetest::fixture::Actors& grassActors;
+    void (&spreadFrame)();
+    void (&restockFrame)();
+    void (&pushFrame)(const char* world);
+    void (&magFrame)(magholstertest::HolsterView);
+    bool (&classicRules)();
+    int (&carrierOf)(int num);
+    int (&heldCode)(int hand);
+    int (&stowCode)();
+    const struct WorldProbes&   world;
+    const mocktargets::Targets& mock;
+    void (&seedNextMap)(za::U64);
+    void (&seedNow)(za::U64);
 };
 const Fixture& fixture();
 #ifdef QVR_SERVER_TU

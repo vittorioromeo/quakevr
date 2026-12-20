@@ -1,5 +1,6 @@
 // vr_poselineup.cpp -- the Pose Line-up: see vr_poselineup.hpp.
 
+#include "vr_studio_world.hpp"
 #include "vr_poselineup.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
@@ -118,6 +119,8 @@ za::String sceneFor(int kind)
 // Debug page's last, kind 0 at first). Without a game running the map is loaded first (the kinds come from its progs).
 void lineup_f()
 {
+    if (!qvr::studio::canOpen("vr_pose_lineup"))
+        return;
     if (!qvr::svstatus::local().active)
     {
         Cbuf_InsertText(va("map %s\nwait\nwait\nwait\nwait\nwait\nwait\nwait\nwait\nvr_pose_lineup %s\n",
@@ -175,8 +178,9 @@ void lineupCheck_f()
     int         found = 0, moved = 0;
     glm::vec3   now[24];
     int         weaponsHeld = 0;
-    found                   = observeLineup(spawn, now, weaponsHeld);
-    int weaponsWanted       = 0;
+    if (const auto* local = studio::local())
+        found = local->checks.observeLineup(spawn, now, weaponsHeld);
+    int weaponsWanted = 0;
     for (int m = 0; m < n; m++)
     {
         weaponsWanted += (line[m].code != -1 ? 1 : 0) + (line[m].code2 != 0 ? 1 : 0);

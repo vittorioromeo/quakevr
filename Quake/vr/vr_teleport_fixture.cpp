@@ -48,4 +48,6 @@ void place(int seat, const glm::vec3& at, float yaw, bool touch)
     SV_LinkEdict(p, touch);
 }
 
+
+extern const Fixture serverFixture{triggers, place};
 } // namespace qvr::teleportfixture

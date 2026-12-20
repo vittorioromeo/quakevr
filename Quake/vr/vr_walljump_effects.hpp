@@ -34,9 +34,12 @@ struct TestView
     FootProbe (*foot)(const glm::vec3& hip, const glm::vec3& normal);
     bool (*height)(int entity, float& z);
 };
-void hostedTests(const TestView&);
-void startWallTest(int seat);
-void startEntityTest(int seat);
-void startRestTest(int seat);
-void reactTestStart(int seat, bool props);
+struct Fixture
+{
+    void (&hostedTests)(const TestView&);
+    void (&startWallTest)(int seat);
+    void (&startEntityTest)(int seat);
+    void (&startRestTest)(int seat);
+    void (&reactTestStart)(int seat, bool props);
+};
 } // namespace qvr::walljump

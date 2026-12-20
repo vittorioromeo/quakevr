@@ -1,3 +1,5 @@
+#include "vr_local_pose.hpp"
+#include "vr_local_motion.hpp"
 #include "vr_clientprefs.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -233,7 +235,7 @@ void mpPrefs_f()
         }
         Con_Printf("\n");
     }
-    printReceived();
+    localReceiver().printPreferences();
 }
 } // namespace
 void send(const SeatCtx& ctx)
@@ -273,6 +275,10 @@ void send(const SeatCtx& ctx)
     }
     MSG_WriteByte(&cls.message, clc_stringcmd);
     MSG_WriteString(&cls.message, text);
+    // A previous server simply ignores the request. Never send new service bytes
+    // to clients that do not opt in, even on a mixed-version server.
+    if (!state.sent && ownSlot() < 0)
+        client::forwardCommand("vr_skewer_load");
     ZA_MEMCPY(state.lastSent, now, sizeof(now));
     state.sent     = true;
     state.nextSend = realtime + static_cast<double>(za::max(vr_net_avatarcal_interval.value, 0.f));
@@ -282,26 +288,24 @@ void joined(int local, int slot)
 {
     if (slot < 0 || slot >= MAX_SCOREBOARD || local < 0 || local >= seat::maxSeats)
         return;
-    const seat::Scope scope{seat::at(local)};
-    heldpose::sendLocalOnJoin(slot);
+    const seat::Scope           scope{seat::at(local)};
+    [[maybe_unused]] const bool measured = heldpose::sendLocalOnJoin(slot);
+    const Receiver&             host     = localReceiver();
     for (int hand = 0; hand < 2; ++hand)
     {
-        held::setPlayerFist(slot, hand, held::fist(hand));
-        grip::setPlayerFrame(slot, hand, grip::ownFrame(hand));
-        gripfit::setPlayerRig(slot, hand, gripfit::ownRig(hand));
+        host.fist(slot, hand, held::fist(hand));
+        host.frame(slot, hand, grip::ownFrame(hand));
+        host.rig(slot, hand, gripfit::ownRig(hand));
     }
 #ifndef QVR_NO_TESTS
-    Con_DPrintf("seat_join_publish: seat=%d slot=%d measured=%d selected=%d\n",
-                local,
-                slot,
-                heldpose::hasJoinPose(slot),
-                ownSlot());
+    Con_DPrintf("seat_join_publish: seat=%d slot=%d measured=%d selected=%d\n", local, slot, measured, ownSlot());
 #endif
 }
 
 int ownSlot()
 {
-    return seat::serverSlot(CL_SeatIndex()); // (the loopback client's slot: 0, VR_CoopPickSlot; -1 on a dedicated server)
+    return qvr::localmotion::host().serverSlot(
+        CL_SeatIndex()); // (the loopback client's slot: 0, VR_CoopPickSlot; -1 on a dedicated server)
 }
 
 void init()

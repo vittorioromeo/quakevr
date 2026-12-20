@@ -567,7 +567,7 @@ void checkAim(const char* when)
 [[nodiscard]] bool inGame()
 {
     return cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel != nullptr && cl_entities != nullptr &&
-           localmotion::activeEntity(CL_SeatIndex()) > 0;
+           localmotion::host().activeEntity(CL_SeatIndex()) > 0;
 }
 
 // A scene (vr_scenario, e.g. flat_tp_camera) asked for and its map not yet in or its things not yet placed.
@@ -606,7 +606,7 @@ void readyFrame()
         return;
     }
     seatobs::fixture().protect(CL_SeatIndex());
-    const auto sample = localmotion::hosted(CL_SeatIndex());
+    const auto sample = localmotion::host().sample(CL_SeatIndex());
     const bool still  = sample.onGround && glm::length(sample.velocity) < 1.f;
     t.steady          = still ? t.steady + 1 : 0;
     if (t.steady < settleFrames)
@@ -1218,7 +1218,7 @@ void wallTestFrame()
         return;
     }
     const WallCase& c      = wallCases[t.index];
-    const auto      sample = localmotion::hosted(CL_SeatIndex());
+    const auto      sample = localmotion::host().sample(CL_SeatIndex());
     const glm::vec3 origin = sample.origin;
     switch (t.step)
     {

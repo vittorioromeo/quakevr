@@ -13,7 +13,7 @@
 // "shots": each landing drawn (the ghost, tinted) for a moment from the case's start, facing it, and a screenshot.
 // Ends "teleport snap: N passed, M failed".
 
-#include "vr_trace_hosted.hpp"
+#include "vr_seat_observations.hpp"
 #include "vr_teleport.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -103,8 +103,8 @@ struct SnapTest
     {
         glm::vec3 lo, hi;
         playerBox(seat, lo, hi);
-        const auto fit   = worldtrace::hostedMove(seat, o, lo, hi, o, MOVE_NOMONSTERS, 0);
-        const auto under = worldtrace::hostedMove(seat, o, lo, hi, o - glm::vec3{0.f, 0.f, 4.f}, MOVE_NOMONSTERS, 0);
+        const auto fit   = worldtrace::host().move(seat, o, lo, hi, o, MOVE_NOMONSTERS, 0);
+        const auto under = worldtrace::host().move(seat, o, lo, hi, o - glm::vec3{0.f, 0.f, 4.f}, MOVE_NOMONSTERS, 0);
         return fit && !fit->startsolid && under && under->fraction < 1.f && under->plane.normal[2] >= 0.7f;
     }
 
@@ -168,7 +168,7 @@ struct SnapTest
     {
         glm::vec3 lo, hi;
         playerBox(seat, lo, hi);
-        const auto tr = worldtrace::hostedMove(seat, a, lo, hi, b, MOVE_NOMONSTERS, 0);
+        const auto tr = worldtrace::host().move(seat, a, lo, hi, b, MOVE_NOMONSTERS, 0);
         return tr && !tr->startsolid && tr->fraction >= 1.f;
     }
 
@@ -236,7 +236,7 @@ struct SnapTest
         bool                                 through = false, into = false;
         int                                  count = 0;
         za::Vector<teleportfixture::Trigger> triggers;
-        teleportfixture::triggers(triggers);
+        qvr::seatobs::fixture().teleportTests.triggers(triggers);
         for (const auto& trigger : triggers)
         {
             if (through && into)
@@ -265,7 +265,8 @@ struct SnapTest
                     {
                         const glm::vec3 p = c + d * out;
                         const glm::vec3 at{p.x, p.y, mn.z - lo.z + 18.f};
-                        const auto tr = worldtrace::hostedMove(seat, at, lo, hi, at - glm::vec3{0.f, 0.f, 64.f}, MOVE_NOMONSTERS, 0);
+                        const auto tr = worldtrace::host()
+                                            .move(seat, at, lo, hi, at - glm::vec3{0.f, 0.f, 64.f}, MOVE_NOMONSTERS, 0);
                         if (!tr || tr->startsolid || tr->fraction >= 1.f || tr->plane.normal[2] < 0.75f)
                         {
                             return za::nullOpt;
@@ -330,7 +331,7 @@ struct SnapTest
     // The player put at `at` (standing still), facing `towards`.
     void place(const glm::vec3& at, const glm::vec3& towards)
     {
-        teleportfixture::place(seat, at, glm::degrees(za::atan2(towards.y - at.y, towards.x - at.x)), false);
+        qvr::seatobs::fixture().teleportTests.place(seat, at, glm::degrees(za::atan2(towards.y - at.y, towards.x - at.x)), false);
     }
 
     void finish()
@@ -341,7 +342,7 @@ struct SnapTest
 
     void tick(bool vrActive)
     {
-        const auto player = localmotion::hosted(seat);
+        const auto player = localmotion::host().sample(seat);
         if (++frames > giveUpFrames)
         {
             check(false, va("timed out (phase %d, item %d)", phase, item));

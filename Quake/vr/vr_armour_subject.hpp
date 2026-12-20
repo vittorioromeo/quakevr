@@ -1,4 +1,5 @@
 #pragma once
+#include "vr_armour_outline.hpp"
 #include "vr_beastarmour.hpp"
 struct qmodel_s;
 namespace qvr::armourstudio
@@ -27,16 +28,23 @@ struct Placement
 };
 namespace hosted
 {
-int                        spawn(int seat, int qcKind, int beast, Placement& placement);
-void                       clear(int seat);
-void                       pose(int seat, int subject, const Placement& placement, Anims& anims);
-int                        frame(int subject);
-const char*                model(int subject);
-bool                       valid(int subject);
-void                       kill(int seat, int subject);
-beastarmour::JunctionCheck checkJunction(int subject, int slot, int pieces);
-void                       plateWhere(int subject, int code, int what, float* out);
-bool                       partFrame(int subject, int pieces, int part, glm::vec3& centre, glm::mat3& parent);
-int                        cuirassGroup(int subject);
+struct Subject
+{
+    bool (&give)(int seat, int num, int type, int pieces);
+    int (&pieces)(int num);
+    void (&debug)(const agarmor::detail::StudioView&, bool all, ArmourTriangle* emit);
+    bool (&armourFrame)(const agarmor::detail::StudioView&, glm::vec3&, glm::mat3&);
+    int (&spawn)(int seat, int qcKind, int beast, Placement& placement);
+    void (&clear)(int seat);
+    void (&pose)(int seat, int subject, const Placement& placement, Anims& anims);
+    int (&frame)(int subject);
+    const char* (&model)(int subject);
+    bool (&valid)(int subject);
+    void (&kill)(int seat, int subject);
+    beastarmour::JunctionCheck (&checkJunction)(int subject, int slot, int pieces);
+    void (&plateWhere)(int subject, int code, int what, float* out);
+    bool (&partFrame)(int subject, int pieces, int part, glm::vec3& centre, glm::mat3& parent);
+    int (&cuirassGroup)(int subject);
+};
 } // namespace hosted
 } // namespace qvr::armourstudio

@@ -1,3 +1,6 @@
+#include "vr_fatigue.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
+#include "tunables/vr_tunables_misc_s.hpp"
 // Common spring, mass and throw calculations. The caller supplies motion and load.
 #include "vr_weight_internal.hpp"
 #include "vr_hands.hpp"
@@ -564,3 +567,17 @@ float leniency(float mass)
 }
 
 } // namespace qvr::weight
+
+namespace qvr::fatigue
+{
+float speedScaleFor(float left)
+{
+    if (!vr_stamina_speed.value)
+    {
+        return 1.f;
+    }
+    const float least = za::clamp(vr_stamina_speed_min.value, 0.05f, 1.f);
+    return 1.f - (1.f - least) * weight::tiredShare(left);
+}
+
+} // namespace qvr::fatigue

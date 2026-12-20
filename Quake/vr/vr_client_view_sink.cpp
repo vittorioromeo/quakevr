@@ -345,16 +345,6 @@ void applyToSeats(const qmodel_s* world, za::U32 grid, za::U32 serial, za::Vecto
 }
 } // namespace carvesupport
 
-namespace carvedecor
-{
-bool supportGone(const glm::vec3& root, const glm::vec3& into, float depth)
-{
-    if (const auto* h = clientview::viewSink.get(); h && h->carvedecorSupportGone)
-        return h->carvedecorSupportGone(root, into, depth);
-    return false;
-}
-} // namespace carvedecor
-
 namespace rigstudio
 {
 glm::vec3 strikeQuery(int ent)

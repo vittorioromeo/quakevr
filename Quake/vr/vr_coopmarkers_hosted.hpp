@@ -13,9 +13,11 @@ struct Player
         return valid;
     }
 };
+#ifdef QVR_SERVER_TU
 Player playerAt(int slot);
 bool   fits(const glm::vec3& p);
 float  sightFraction(const glm::vec3& from, const glm::vec3& to);
 void   pin(int slot, const glm::vec3& p);
 void   setTeamRow(int slot, int row);
+#endif
 } // namespace qvr::coopmarkers::hosted

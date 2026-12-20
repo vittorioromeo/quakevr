@@ -44,6 +44,7 @@ enum class Op : int
     Pick,        // (a query: nothing changed) the entity's spawn choice as the server reads it, replied to the seat
     UnfreezeAll, // (systool) every frozen prop let go, but those a player holds (the panel's Unfreeze Everything)
     LiquidPour,  // inject a finite volume of liquid at `a` (kind: CONTENTS_*, num: cells; num <= 0 clears injected)
+    Armed,       // query roster generation (num), optionally a ghost for kind and codes num2, flags
     Count
 };
 
@@ -172,6 +173,7 @@ Result brushRemove(const Action& a);
 Result pick(const Action& a);
 Result unfreezeAll(const Action& a);
 Result liquidPour(const Action& a);
+Result armed(const Action& a);
 } // namespace serve
 
 // The replies' handlers (the seat's side of a query op, run with that seat current; vr_toolgun.cpp).

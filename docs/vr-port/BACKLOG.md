@@ -430,7 +430,7 @@ Remaining validation from [the seven follow-ups](REVIEW_NEXT_1213.md) includes r
 
 See [the findings and evidence](ARCHITECTURE_REVIEW.md).
 
-- [Architecture review 3](ARCHITECTURE_REVIEW_3.md). Keep direct server-to-client imports at zero. Reduce the remaining 695 reverse imports, dual-use headers and legacy state as modules change. Prioritize a read-only armed toolgun catalogue, separating arena preset data from live server commands, and splitting host save-list reads from save execution. Keep local interaction synchronous. The scanner cannot prove replication or catch every macro and field addition.
+- [Architecture review 3](ARCHITECTURE_REVIEW_3.md). Keep both directions of the object boundary at zero. Reduce dual-use headers and legacy state as modules change. Test local and remote behavior separately. The scanner cannot prove replication or catch every macro and field addition. Remote views still approximate exact Box3D prop mass and lack precise creature HP for cosmetic drips. Remote ladders use tubes without the brush cut silhouette. Setup boards use initial map positions. Revisit these if visible in play.
 - Add a deterministic held-worker teardown test alongside world_switch_test.sh.
 - Multiple local seats joining a remote server need explicit identity and transport support. Today seat_join requires a local host. Review secondary wound wash/reopening replay and accurate remote head submersion separately.
 - Investigate reliable geometry traffic alongside snapshot budgeting. In mp_armed at rate 12000, total traffic measured 24341 B/s including 11942 reliable. Disabling geometry for comparison gave 12345 B/s including 134 reliable and passed 19/19. Preserve collision ordering and late joins.

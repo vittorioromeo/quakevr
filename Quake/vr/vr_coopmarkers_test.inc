@@ -10,7 +10,7 @@
 // joins headless, the other player: seen, hidden, edge over the eye's image, a screenshot each. Verdict
 // "coop_markers_test: N passed, M failed". nameicons: each marker's control scheme icon: seat 2 (a pad's seat) a
 // gamepad's on seat 1's marker of him; seat 1 the keyboard and mouse's (flat; seat 2's marker of him) or the headset's
-// (vr); the server's and each client's schemes; flat: seat 1 picks up a spare pad (its stick moved) and his icon turns
+// (vr); each client's sent and received schemes; flat: seat 1 picks up a spare pad (its stick moved) and his icon turns
 // to a gamepad's live, the pad gone the keyboard's again; vr_coop_markers_icons 0 none.
 
 // seat-shared: vr_coop_markers_test's own state machine
@@ -94,7 +94,38 @@ void tfinish()
     return n && n->cstatic.state == ca_connected && n->cstatic.signon == SIGNONS;
 }
 
-using namespace qvr::coopmarkers::hosted;
+using qvr::coopmarkers::hosted::Player;
+const qvr::studio::World::Checks* tests()
+{
+    const auto* local = qvr::studio::local();
+    return local ? &local->checks : nullptr;
+}
+Player playerAt(int slot)
+{
+    if (const auto* local = tests())
+        return local->playerAt(slot);
+    return {};
+}
+bool fits(const glm::vec3& at)
+{
+    const auto* local = tests();
+    return local && local->fits(at);
+}
+float sightFraction(const glm::vec3& a, const glm::vec3& b)
+{
+    const auto* local = tests();
+    return local ? local->sightFraction(a, b) : 0.f;
+}
+void pin(int slot, const glm::vec3& at)
+{
+    if (const auto* local = tests())
+        local->pin(slot, at);
+}
+void setTeamRow(int slot, int row)
+{
+    if (const auto* local = tests())
+        local->setTeamRow(slot, row);
+}
 [[nodiscard]] glm::vec3 vecOf(const float* v)
 {
     return glm::vec3{v[0], v[1], v[2]};
@@ -569,14 +600,17 @@ void testStep()
             Cvar_Set("deathmatch", "0");
             tnext(12);
             break;
-        case 10: // nameicons: each player's control scheme, at the server and in each client
+        case 10: // nameicons: each player's control scheme, at the source and on the other client
         {
             using namespace playerscheme;
             const int mine = t.vr ? Headset : KeyboardMouse;
-            tcheck(schemeByte(0) == mine && schemeByte(t.other) == Gamepad,
-                   va("the server has the players' schemes: seat 1 %s, seat 2 %s",
-                      name(schemeByte(0)),
-                      name(schemeByte(t.other))));
+            int       sent[2]{};
+            for (int s = 0; s < 2; s++)
+            {
+                seat::withLocalSeat(s, [&](const SeatCtx& ctx) { sent[s] = playerscheme::current(ctx); });
+            }
+            tcheck(sent[0] == mine && sent[1] == Gamepad,
+                   va("source schemes: seat 1 %s, seat 2 %s", name(sent[0]), name(sent[1])));
             tcheck(seatSees(0, t.other) == Gamepad && seatSees(1, 0) == mine,
                    va("each client has the other's: seat 1's of seat 2 %s, seat 2's of seat 1 %s",
                       name(seatSees(0, t.other)),

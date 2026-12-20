@@ -144,7 +144,6 @@ struct Hooks
                                      za::U32                         grid,
                                      za::U32                         serial,
                                      za::Vector<carvesupport::Item>& items)                               = nullptr;
-    bool (*carvedecorSupportGone)(const glm::vec3& root, const glm::vec3& into, float depth)              = nullptr;
 
     // Interactive studios (Rig Studio, Pose Studio, PoseLive, Death Studio)
     glm::vec3 (*rigstudioStrikeQuery)(int ent)                            = nullptr;

@@ -1856,4 +1856,21 @@ int pushProps(const glm::vec3& from, const glm::vec3& to, const glm::vec3& acros
     return count;
 }
 
+
+extern constexpr Host
+    operations{.sampleAim     = pose::sampleAim,
+               .contact       = pose::hostedContact,
+               .holdMeets     = pose::holdMeets,
+               .holdLanding   = pose::holdLanding,
+               .groundBelow   = pose::groundBelow,
+               .ready         = pose::ready,
+               .testFrame     = pose::testFrame,
+               .testShots     = pose::testShots,
+               .startKickTest = pose::startKickTest,
+               .startHitTest  = pose::startHitTest,
+               .spotPrint     = spotPrint,
+               .aimHeights    = aimHeights,
+               .sampleMarker  = sampleMarker,
+               .lastKick      = []() -> const GameReport& { return gameReport(); },
+               .lastStomp     = []() -> const StompReport& { return stompReport(); }};
 } // namespace qvr::flatkick

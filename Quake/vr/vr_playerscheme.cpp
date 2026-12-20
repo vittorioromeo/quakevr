@@ -110,32 +110,31 @@ const char* name(const int scheme)
     }
 }
 
-int current()
+int current(const SeatCtx& ctx)
 {
     if (const int forced = static_cast<int>(vr_coop_markers_scheme.value); forced > None && forced < schemeCount)
     {
         return forced; // (Debug: the scheme this game's players say)
     }
-    if (VR_IsActive() && CL_SeatIndex() == 0)
+    if (ctx.index() == 0 && VR_HeadsetUp())
     {
         return Headset; // (seat 1's, the headset's: the mixed desk seat and a pad's seat beside it are not)
     }
-    return IN_SeatUsesGamepad(CL_SeatIndex()) ? Gamepad : KeyboardMouse;
+    return IN_SeatUsesGamepad(ctx.index()) ? Gamepad : KeyboardMouse;
 }
 
 void send(const SeatCtx& ctx)
 {
-    if (cls.state != ca_connected || cls.signon != SIGNONS || cls.demoplayback)
+    if (!ctx.signedOn() || !ctx.receivingLiveUpdates())
     {
         return;
     }
-    const int s    = current();
+    const int s    = current(ctx);
     auto&     last = history.get(ctx).sent;
     if (s != last && qvr::client::roomForCommand(16))
     {
         last = s;
-        MSG_WriteByte(&cls.message, clc_stringcmd);
-        MSG_WriteString(&cls.message, va("vr_scheme %d\n", s));
+        client::forwardCommand(va("vr_scheme %d\n", s));
     }
 }
 

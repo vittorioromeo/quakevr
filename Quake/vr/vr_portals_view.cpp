@@ -108,9 +108,7 @@ struct ViewTest
 };
 
 
-static const auto& sides  = gateSides();
-static const auto& exits  = gateExits();
-int                chosen = -1; // the side being ranked or picked for a view (-1: none)
+int chosen = -1; // the side being ranked or picked for a view (-1: none)
 struct GateHistory
 {
     int previous{-1};
@@ -155,6 +153,7 @@ bool      eyeRectAll = true;
 // from that side's front): the gate in front is the one looked through (a teleporter behind a teleporter, as in start).
 [[nodiscard]] bool behindGate(za::SizeT i, const glm::vec3& eye)
 {
+    const auto&     sides  = viewGates().sides;
     const glm::vec3 middle = (sides[i].mins + sides[i].maxs) * 0.5f;
     for (za::SizeT j = 0; j < sides.size(); j++)
     {
@@ -200,7 +199,7 @@ bool      eyeRectAll = true;
     const glm::vec3 head  = origin ? vec(origin) : s.head;
     const glm::vec3 angle = viewAngles ? vec(viewAngles) : s.headAngles;
     vec3_t          h{head.x, head.y, head.z};
-    mleaf_t*        leaf = through >= 0 ? destinationLeaf(sides[static_cast<za::SizeT>(through)])
+    mleaf_t*        leaf = through >= 0 ? destinationLeaf(viewGates().sides[static_cast<za::SizeT>(through)])
                                         : Mod_PointInLeaf(h, cl.worldmodel);
     if (!leaf || leaf->contents == CONTENTS_SOLID)
     {
@@ -219,7 +218,7 @@ bool      eyeRectAll = true;
 // point, `score` what it ranks by (its area over its square distance, held a while).
 [[nodiscard]] const char* rejected(const ViewTest& vt, za::SizeT i, float& d, float& score)
 {
-    const Side& sd = sides[i];
+    const Side& sd = viewGates().sides[i];
     d              = glm::distance(nearestPoint(sd, vt.head), vt.head);
     score          = sd.area / (d * d + 4096.f) * (static_cast<int>(i) == lastChosen() ? 1.5f : 1.f);
     if (glm::dot(sd.normal, vt.head) - sd.dist < 0.f) // (to the plane: the walk through it)
@@ -251,6 +250,7 @@ bool      eyeRectAll = true;
 // plane, VR_PortalClip), where it is drawn.
 [[nodiscard]] bool beyondExit(int through, za::SizeT i)
 {
+    const auto&     sides = viewGates().sides;
     const Side&     p     = sides[static_cast<za::SizeT>(through)];
     const glm::vec3 n     = p.turn * p.normal;
     const float     plane = glm::dot(n, p.to) - 1.f;
@@ -272,22 +272,19 @@ bool      eyeRectAll = true;
 
 int mapGates()
 {
-    if (!enabled() || vr_portals.value <= 0.f || !hostedMap(cl.worldmodel))
+    if (!enabled() || vr_portals.value <= 0.f || !viewReady(cl.worldmodel))
     {
         return 0;
     }
-    if (!current())
-    {
-        build();
-    }
-    return static_cast<int>(sides.size());
+    return static_cast<int>(viewGates().sides.size());
 }
 
 void update(const float* origin, const float* angles, int depth)
 {
-    depth     = za::clamp(depth, 0, kMaxDepth);
-    rankDepth = depth;
-    chosen    = -1;
+    const auto& sides = viewGates().sides;
+    depth             = za::clamp(depth, 0, kMaxDepth);
+    rankDepth         = depth;
+    chosen            = -1;
     if (depth == 0)
     {
         for (Level& lv : levels)
@@ -310,20 +307,15 @@ void update(const float* origin, const float* angles, int depth)
     if (!enabled())
     {
 
-        forgetGates();
+        if (const auto* local = localSource())
+            local->forget();
         lastChosen() = -1;
         return;
     }
-    if (vr_portals.value <= 0.f || !hostedMap(cl.worldmodel))
+    if (vr_portals.value <= 0.f || !viewReady(cl.worldmodel, depth == 0))
     {
         return;
     }
-    if (!current())
-    {
-        build();
-    }
-    if (depth == 0)
-        refreshModelGates();
     if (sides.empty())
     {
         return;
@@ -431,7 +423,7 @@ void carryCamera(int depth)
     {
         return;
     }
-    const Side&     sd = sides[static_cast<za::SizeT>(side)];
+    const Side&     sd = viewGates().sides[static_cast<za::SizeT>(side)];
     const glm::vec3 o  = carriedView(sd, vec(r_refdef.vieworg));
     for (int i = 0; i < 3; i++)
     {
@@ -446,7 +438,7 @@ bool wantedForView()
     {
         return false;
     }
-    const Side& sd = sides[static_cast<za::SizeT>(chosen)];
+    const Side& sd = viewGates().sides[static_cast<za::SizeT>(chosen)];
     vec3_t      f, r, u;
     AngleVectors(r_refdef.viewangles, f, r, u);
     float rt = za::tan(glm::radians(r_refdef.fov_x * 0.5f));
@@ -595,16 +587,18 @@ int                      lightViewCount = 0;
 // carried through its gates (its distance to a torch is the way through them).
 void prepareLightViews(const glm::vec3& eye)
 {
-    lightViewCount = 0;
-    if (!cl.worldmodel)
+    const auto& sides = viewGates().sides;
+    auto*       world = cl.worldmodel;
+    lightViewCount    = 0;
+    if (!world)
     {
         return;
     }
-    const int  bytes = (cl.worldmodel->numleafs + 7) / 8;
+    const int  bytes = (world->numleafs + 7) / 8;
     const auto add   = [&](const glm::vec3& camera, const glm::vec3& leafPoint, int side, int depth)
     {
         vec3_t     p{leafPoint.x, leafPoint.y, leafPoint.z};
-        mleaf_t*   leaf = Mod_PointInLeaf(p, cl.worldmodel);
+        mleaf_t*   leaf = Mod_PointInLeaf(p, world);
         LightView& view = lightViews.views[lightViewCount++];
         view.eye        = camera;
         view.side       = side;
@@ -616,17 +610,13 @@ void prepareLightViews(const glm::vec3& eye)
             view.intoDist  = glm::dot(view.into, sd.to) - 1.f;
         }
         view.pvs.resize(bytes);
-        const byte* vis = Mod_LeafPVS(leaf, cl.worldmodel);
+        const byte* vis = Mod_LeafPVS(leaf, world);
         ZA_MEMCPY(view.pvs.data(), vis, bytes);
     };
     add(eye, eye, -1, 0);
-    if (!enabled() || vr_portals.value <= 0.f || !svstatus::local().active)
+    if (!enabled() || vr_portals.value <= 0.f || !viewReady(world))
     {
         return;
-    }
-    if (!current())
-    {
-        build();
     }
     const int count = static_cast<int>(sides.size());
     int       first = 0, last = 1; // this round's views: those added by the last
@@ -640,7 +630,7 @@ void prepareLightViews(const glm::vec3& eye)
             {
                 const Side& sd = sides[static_cast<za::SizeT>(s)];
                 if (glm::dot(sd.normal, from) < sd.dist || !inPvs(lightViews.views[v].pvs.data(), sd.leaf) ||
-                    glm::distance(from, nearestPoint(sd, from)) > kRange || !openGate(sd, false))
+                    glm::distance(from, nearestPoint(sd, from)) > kRange || !viewOpen(sd, false))
                 {
                     continue;
                 }
@@ -840,7 +830,7 @@ extern "C" void VR_PortalView(void)
     {
         return;
     }
-    const portals::Side& sd = portals::sides[static_cast<za::SizeT>(portals::drawnSide())];
+    const portals::Side& sd = portals::viewGates().sides[static_cast<za::SizeT>(portals::drawnSide())];
     const glm::vec3      o  = portals::carriedView(sd, portals::vec(r_refdef.vieworg));
     for (int i = 0; i < 3; i++)
     {
@@ -858,7 +848,7 @@ extern "C" mleaf_t* VR_PortalViewLeaf(mleaf_t* leaf)
     {
         return leaf;
     }
-    const portals::Side& sd = portals::sides[static_cast<za::SizeT>(portals::drawnSide())];
+    const portals::Side& sd = portals::viewGates().sides[static_cast<za::SizeT>(portals::drawnSide())];
     const glm::vec3      p  = sd.to + sd.turn * -sd.normal * 8.f;
     vec3_t               q{p.x, p.y, p.z};
     mleaf_t*             dest = Mod_PointInLeaf(q, cl.worldmodel);
@@ -876,7 +866,7 @@ extern "C" void VR_PortalPVSOrigin(float origin[3])
     {
         return;
     }
-    const portals::Side& sd = portals::sides[static_cast<za::SizeT>(portals::drawnSide())];
+    const portals::Side& sd = portals::viewGates().sides[static_cast<za::SizeT>(portals::drawnSide())];
     const glm::vec3      p  = sd.to + sd.turn * -sd.normal * 8.f;
     vec3_t               q{p.x, p.y, p.z};
     const mleaf_t*       dest = Mod_PointInLeaf(q, cl.worldmodel);
@@ -898,7 +888,7 @@ extern "C" void VR_PortalClip(float proj[16], const float view[16])
     {
         return;
     }
-    const portals::Side& sd = portals::sides[static_cast<za::SizeT>(portals::drawnSide())];
+    const portals::Side& sd = portals::viewGates().sides[static_cast<za::SizeT>(portals::drawnSide())];
     const glm::vec3      n  = sd.turn * sd.normal;
     // (Half a unit beyond the exit's plane: the exit gate's own teleport faces lie in it, and their copy facing back (a
     // liquid's faces are made both ways) would cover the view, once views within views draw teleport faces.)
@@ -969,7 +959,7 @@ extern "C" void VR_PortalFrameData(float plane[8][4], float mins[8][4], float ma
     }
     for (int layer = 0; layer < level.renderedViews; ++layer)
     {
-        const portals::Side& sd = portals::sides[level.renderedSides[layer]];
+        const portals::Side& sd = portals::viewGates().sides[level.renderedSides[layer]];
         for (int i = 0; i < 3; i++)
         {
             plane[layer][i] = sd.normal[i];
@@ -1014,7 +1004,7 @@ namespace qvr::portals
 // measuring how far away a gate is still looked through.
 static void viewInfo_f()
 {
-    if (!hostedMap(cl.worldmodel))
+    if (!viewReady(cl.worldmodel))
     {
         Con_Printf("VR portals: no world.\n");
         return;
@@ -1024,13 +1014,9 @@ static void viewInfo_f()
         Con_Printf("VR portals: off (vr_teleporters 0): nothing is looked through.\n");
         return;
     }
-    if (!current())
-    {
-        build();
-    }
     Con_Printf("VR portals: looking through side %d (%d sides, range %g, vr_portals %g)\n",
                chosen,
-               static_cast<int>(sides.size()),
+               static_cast<int>(viewGates().sides.size()),
                kRange,
                vr_portals.value);
     Con_Printf("  last camera: %d gate views rendered (limit %d)\n", levels[0].renderedViews, viewLimit(0));
@@ -1054,7 +1040,7 @@ static void viewInfo_f()
                    eyeRect.y,
                    eyeRect.w,
                    eyeRectAll ? " (the whole screen)" : "");
-        const Side& s = sides[chosen];
+        const Side& s = viewGates().sides[chosen];
         Con_Printf(
             "  its gate: plane through (%.0f %.0f %.0f) facing (%.2f %.2f %.2f), from (%.0f %.0f %.0f) to "
             "(%.0f %.0f %.0f), turned %.0f\n",
@@ -1082,11 +1068,11 @@ static void viewInfo_f()
     if (chosen >= 0)
     {
         // Where the view through it is actually drawn from (VR_PortalView): the head carried through the gate.
-        const Side&     s       = sides[chosen];
+        const Side&     s       = viewGates().sides[chosen];
         const glm::vec3 carried = carriedView(s, vt.head);
         Con_Printf("  the view is drawn from (%.0f %.0f %.0f), turned %.0f\n", carried.x, carried.y, carried.z, s.yaw);
     }
-    for (za::SizeT i = 0; i < sides.size(); i++)
+    for (za::SizeT i = 0; i < viewGates().sides.size(); i++)
     {
         float       d = 0.f, score = 0.f;
         const char* why = rejected(vt, i, d, score);
@@ -1271,14 +1257,13 @@ extern "C" int VR_PortalAlias(const entity_t* e,
                               float           destinationClip[4])
 {
     using namespace qvr::portals;
-    if (!e || !e->model || !walkOn())
+    if (!e || !e->model || !viewWalk())
     {
         return 0;
     }
-    if (!current())
-    {
-        build();
-    }
+    const auto& sides = viewGates().sides;
+    if (sides.empty())
+        return 0;
     const glm::mat4 bounds = glm::make_mat4(boundsMatrix);
     glm::vec3       corners[8], centre{0.f};
     for (int c = 0; c < 8; c++)
@@ -1312,7 +1297,7 @@ extern "C" int VR_PortalAlias(const entity_t* e,
         }
         for (int reverse = 0; reverse < 2; reverse++)
         {
-            const Side sd = reverse ? reverseSide(entry) : entry;
+            const Side sd = reverse ? viewReverse(entry) : entry;
             // An exit in the open (an id map's one-way gate) is never an aperture to the player's own models: they are
             // drawn where his hands are, in his room, whichever way they move (2026-11-16, start: hands cut at its exit).
             if (reverse && !entry.paired && (own || !movingOut(e, sd)))
@@ -1426,7 +1411,7 @@ extern "C" int VR_PortalAlias(const entity_t* e,
     transport[3]           = glm::vec4{picked.to - picked.turn * picked.from, 1.f};
     const glm::mat4 result = transport * glm::make_mat4(matrix);
     ZA_MEMCPY(mapped, glm::value_ptr(result), 16 * sizeof(float));
-    const Side      dest = reverseSide(picked);
+    const Side      dest = viewReverse(picked);
     const glm::vec4 a{picked.normal, -picked.dist}, b{dest.normal, -dest.dist};
     ZA_MEMCPY(sourceClip, glm::value_ptr(a), 4 * sizeof(float));
     ZA_MEMCPY(destinationClip, glm::value_ptr(b), 4 * sizeof(float));
@@ -1450,18 +1435,14 @@ namespace qvr::portals
 
 bool eyeThrough(const glm::vec3& body, glm::vec3& eye, glm::vec3& angles)
 {
-    if (!walkOn())
+    if (!viewWalk())
     {
         return false;
-    }
-    if (!current())
-    {
-        build();
     }
     float first = 1.f;
     Side  through{};
     bool  found = false;
-    for (const Side& entry : sides)
+    for (const Side& entry : viewGates().sides)
     {
         if (!entry.openForModels)
         {
@@ -1477,7 +1458,7 @@ bool eyeThrough(const glm::vec3& body, glm::vec3& eye, glm::vec3& angles)
             {
                 continue;
             }
-            const Side  sd = back ? reverseSide(entry) : entry;
+            const Side  sd = back ? viewReverse(entry) : entry;
             const float a  = glm::dot(sd.normal, body) - sd.dist;
             const float b  = glm::dot(sd.normal, eye) - sd.dist;
             if (a < 0.f || b >= 0.f || a - b < 1e-5f)
@@ -1515,8 +1496,9 @@ bool eyeThrough(const glm::vec3& body, glm::vec3& eye, glm::vec3& angles)
 // none cut. "sides": the sides' exits alone (any map). Prints "vr_portals_selfview_test: N passed, M failed".
 static void selfViewTest_f()
 {
-    constexpr const char* name = "vr_portals_selfview_test";
-    const char*           step = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
+    const auto&           sides = viewGates().sides;
+    constexpr const char* name  = "vr_portals_selfview_test";
+    const char*           step  = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
     if (!ZA_STRCMP(step, "start"))
     {
         selfViewTally.reset();
@@ -1536,26 +1518,22 @@ static void selfViewTest_f()
     }
     const SelfViewWatch live = selfView;
     selfView.on              = false;
-    if (!svstatus::local().active || !walkOn())
+    if (!viewWalk())
     {
         selfViewTally.check(false, name, "no map, or vr_portals_walk off");
         selfViewTally.verdict(name);
         return;
     }
-    if (!current())
-    {
-        build();
-    }
     for (int i = 0; i < static_cast<int>(sides.size()); i++)
     {
         const Side      entry   = sides[static_cast<za::SizeT>(i)];
-        const Side      exit    = reverseSide(entry);
+        const Side      exit    = viewReverse(entry);
         const glm::vec3 mid     = (exit.mins + exit.maxs) * 0.5f;
         glm::vec3       eye     = mid - exit.normal * 6.f, angles{0.f};
         const bool      through = eyeThrough(mid + exit.normal * 6.f, eye, angles);
         bool            open    = false;
         {
-            open = openGate(entry, true);
+            open = viewOpen(entry, true);
         }
         Con_Printf("%s: side %d (%s) exit at %.0f %.0f %.0f: eye behind it %s\n",
                    name,
@@ -1583,7 +1561,7 @@ static void selfViewTest_f()
         {
             continue;
         }
-        const Side exit = reverseSide(entry);
+        const Side exit = viewReverse(entry);
         const float a = glm::dot(exit.normal, hs.playerOrigin) - exit.dist, b = glm::dot(exit.normal, hs.head) - exit.dist;
         if (a < 0.f || b >= 0.f || !onGate(exit, hs.head - exit.normal * b, 1.f))
         {
@@ -1609,7 +1587,7 @@ static void selfViewTest_f()
 
 static void reachTest_f()
 {
-    if (!reportReach(Cmd_LocalSeat()))
+    if (const auto* local = localSource(); !local || !local->reportReach(Cmd_LocalSeat()))
         return;
     entity_t* own[3]{};
     view::woundTargets(own);

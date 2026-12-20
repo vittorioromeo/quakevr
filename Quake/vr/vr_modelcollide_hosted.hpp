@@ -10,8 +10,12 @@ enum class ModelcollideKind
     Object
 };
 
-bool hostedKind(int num, bool brush, bool small, ModelcollideKind& out);
-bool liveMonster(int num);
+struct Host
+{
+    bool (&kind)(int num, bool brush, bool small, ModelcollideKind& out, bool* alive);
+    bool (&liveMonster)(int num);
+    bool (&restsOnHand)(int seat, int num, int hand);
+};
 struct Contact
 {
     int       entity{};

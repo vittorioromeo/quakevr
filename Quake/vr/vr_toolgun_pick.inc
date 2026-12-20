@@ -73,12 +73,6 @@ void hostRemove(edict_t* player,
                 int      num,
                 bool     quiet = true); // (the host's own removal, through the one path: its tests, the ghost's probe)
 
-// Whether the choice is an item (the Items tab's, or a picked item_): its ghost is drawn from a probe (GhostLook).
-[[nodiscard]] bool probedChoice(const Selection& sel)
-{
-    return sel.valid &&
-           (sel.entry >= 0 ? !strcmp(spawnables[sel.entry].section, "Items") : !strncmp(sel.classname, "item_", 5));
-}
 void hostedLadder(const glm::vec3& at, const glm::vec3& normal, float facing, glm::vec3& foot, float& yaw, bool& wall)
 {
     const progs::ServerVm vm;
@@ -87,6 +81,8 @@ void hostedLadder(const glm::vec3& at, const glm::vec3& normal, float facing, gl
 void hostedLook(int seat, const Selection& sel, const glm::vec3& origin, const glm::vec3& angles, GhostLook& look)
 {
     const progs::ServerVm vm;
+    if (!probedChoice(sel))
+        return;
     TOOLACT_HOST_ONLY("the ghost's probe: made and removed at once, on the host (sv.active), never seen");
     const toolact::HostScope host{seat};
     const progs::ToolSpawn   plain; // (the ghost the plain monster, as spawnChoice makes it)
@@ -225,50 +221,6 @@ void armedArmour(edict_t* player, edict_t* e, const ArmourChoice& ac)
     return e;
 }
 
-// The Spawn action for the choice `sel` at `origin` turned to `angles` (toolsync: the seat's choice and the Armed
-// Humanoid and Monsters pages' armour carried whole: the server reads none of the seat's state).
-[[nodiscard]] toolact::Action spawnAction(const Selection& sel, const glm::vec3& origin, const glm::vec3& angles)
-{
-    toolact::Action a;
-    a.op                  = toolact::Op::Spawn;
-    a.num                 = sel.entry;
-    a.kind                = sel.kind;
-    a.a                   = origin;
-    a.b                   = angles;
-    a.c                   = origin;
-    a.value               = sel.value;
-    a.value2              = sel.value2;
-    a.weaponFlags         = sel.weaponFlags;
-    a.flags               = (sel.setModel ? toolact::spawnSetModel : 0) | (sel.armed ? toolact::spawnArmed : 0) |
-                            (vr_toolgun_permanent.value != 0.f ? toolact::spawnPermanent : 0);
-    const ArmourChoice ac = armourNow();
-    a.armour[0]           = ac.armour;
-    a.armour[1]           = ac.pieces;
-    a.armour[2]           = ac.infected;
-    a.armour[3]           = ac.elite;
-    a.armour[4]           = ac.beastArmour;
-    a.armour[5]           = ac.beastPieces;
-    a.flags |= ac.altAmmo ? toolact::spawnAltAmmo : 0;
-    copyText(a.classname, sizeof(a.classname), sel.classname);
-    copyText(a.model, sizeof(a.model), sel.model);
-    copyText(a.key, sizeof(a.key), sel.key);
-    copyText(a.key2, sizeof(a.key2), sel.key2);
-    // (toolsync3) A ladder or a rope: the creator's spawn panel's settings with it (a remote player's are his own).
-    static_assert(ladders::paramCount <= toolact::settingsCount && climbrope::spawnSettingsCount <= toolact::settingsCount,
-                  "a Spawn action carries a ladder's or a rope's settings whole");
-    if (ladders::isClass(sel.classname))
-    {
-        ladders::toNumbers(ladders::fromCvars(), a.settings);
-        a.flags |= toolact::spawnSettings;
-    }
-    else if (climbrope::isRopeClass(sel.classname))
-    {
-        climbrope::spawnSettingsToNumbers(climbrope::spawnSettingsFromCvars(), a.settings);
-        a.flags |= toolact::spawnSettings;
-    }
-    return a;
-}
-
 // (systool, sysaudit Toolgun 7) Whether the acting player may write the host's permanent entities (quakevr/permanent/
 // <map>.ent: a Permanent spawn, removing or moving one): the host's own players (his seats); a remote client's only
 // with sv_toolgun_permanent_remote 1 (default 0). Refused, the entity is made, kept or moved in the game alone.
@@ -313,6 +265,26 @@ qvr::toolact::Result qvr::toolact::serve::spawn(const Action& a)
     if (!sel.classname[0] || (sel.entry >= 0 && !toolgun::spawnableAvailable(sel.entry)))
     {
         return {};
+    }
+    if (sel.armed)
+    {
+        // The creator chooses the row and hands. Only the server chooses
+        // their class, models and spawn fields from its current catalogue.
+        armedRefresh();
+        const int right = a.value >= -1.f && a.value < armedCodeTop ? static_cast<int>(a.value) : -2;
+        const int left  = a.value2 >= 0.f && a.value2 < armedCodeTop ? static_cast<int>(a.value2) : -1;
+        if (sel.kind < 0 || sel.kind >= toolgun::armed::kindCount() || right < -1 || left < 0 ||
+            static_cast<float>(right) != a.value || static_cast<float>(left) != a.value2 ||
+            (right > 0 && !toolgun::armed::fits(sel.kind, right)) ||
+            (left && !toolgun::armed::pairs(sel.kind, right, left)) ||
+            ZA_STRCMP(sel.classname, toolgun::armed::kindSpawn(sel.kind)))
+            return {};
+        sel.entry       = -1;
+        sel.setModel    = false;
+        sel.weaponFlags = 0.f;
+        copyText(sel.model, sizeof(sel.model), toolgun::armed::kindModel(sel.kind));
+        copyText(sel.key, sizeof(sel.key), "weapon");
+        copyText(sel.key2, sizeof(sel.key2), "weapon2");
     }
     const bool permanentToo = (a.flags & spawnPermanent) != 0 && !permanentRefused("Permanent spawn is made, not kept");
     const bool quiet        = (a.flags & spawnQuiet) != 0;

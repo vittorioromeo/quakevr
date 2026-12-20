@@ -7,6 +7,7 @@
 // trigger paints, its grip erases, B/Y undoes; flat: the view's centre, attack paints) -- the same strokes in both,
 // only the ray differs. Undo, the masks shown (overlay), Save writes humlook.txt and humlook_masks.txt.
 
+#include "vr_studio_world.hpp"
 #include "vr_humstudio_lineup.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_seat_observations.hpp"
@@ -740,7 +741,7 @@ const char* strokeFrame()
 // QC `name`(player, kind, options, turn): the lineup made, or turned. False: no map with you in it, or no such function.
 bool callLineup(const char* name, int kind)
 {
-    if (seat::devToolRefused("humstudio lineup"))
+    if (seat::devToolRefused("humstudio lineup") || !qvr::studio::canOpen("humstudio lineup"))
     {
         return false;
     }
@@ -749,8 +750,9 @@ bool callLineup(const char* name, int kind)
         Con_Printf("humstudio: a map with you in it is needed\n");
         return false;
     }
-    const float turn = vr_humstudio_turn.value;
-    if (!arrangeLineup(CL_SeatIndex(), name, kind, lineupOptions(), turn))
+    const float turn  = vr_humstudio_turn.value;
+    const auto* local = qvr::studio::local();
+    if (!local || !local->arrangeLineup(CL_SeatIndex(), name, kind, lineupOptions(), turn))
         return false;
     st.turn = turn;
     return true;
