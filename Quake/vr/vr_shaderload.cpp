@@ -897,3 +897,9 @@ extern "C" int VR_LoadPanelOwnsWindow(void)
 {
     return !qvr::backend() && bar.active && bar.frames > 0 ? 1 : 0; // (the load's end, or its failure, ends it: never left on)
 }
+
+void qvr::loadbar::panel(const char* heading, const char* line, double share, const char* footer)
+{
+    drawPanel(heading, static_cast<int>(share * 1000.0), 1000, line, footer);
+    toWindow();
+}

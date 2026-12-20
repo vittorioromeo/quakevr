@@ -298,6 +298,12 @@ void typeIntoSearch(char ch);
 // The Next Run panel stands in seat 1's map now (vrstart; a headset or a flat screen).
 [[nodiscard]] bool nextRunPanelShown();
 
+// The start's question, VR or flat screen (failure: VR Didn't Start), opened, shown, and closed for the game
+// (vr_startmode.cpp).
+void               openStartPage(bool failure);
+[[nodiscard]] bool startPageShown(bool failure);
+void               closeStartPage();
+
 // Map Library (the corner's Maps button, and Single Player > Map Library): the map browser page (vr_menu_maps.inc).
 void openMaps();
 void mapsPage_f(); // maps_page [text]: the Map Library page, with the text typed in

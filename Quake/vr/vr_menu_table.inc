@@ -89,6 +89,8 @@ struct Page
 [[nodiscard]] za::Vector<Item> pageConsole();
 [[nodiscard]] za::Vector<Item> pageMaps();
 [[nodiscard]] za::Vector<Item> pageRunSetup();
+[[nodiscard]] za::Vector<Item> pageStartQuestion();
+[[nodiscard]] za::Vector<Item> pageStartFailure();
 [[nodiscard]] bool             runSetupStale();   // (vr_menu_runsetup.inc: a row held or let go since it was built)
 [[nodiscard]] za::Vector<Item> pageRunSetupHub(); // (vrstart's Next Run panel: the same rows, vr_menu_runsetup.inc)
 [[nodiscard]] bool             runSetupHubStale();
@@ -569,6 +571,9 @@ inline constexpr Page pages[] = {
     {"Favorites", pageFavorites, pageShortcuts, LevelStandard},
     {"Recently Changed", pageRecentSettings, pageShortcuts, LevelStandard},
     {"Recently Visited", pageRecentPages, pageShortcuts, LevelStandard},
+    // The start's question and VR that couldn't start (vr_startmode.cpp): opened by the game alone.
+    {"VR or Flat Screen?", pageStartQuestion, pageMain, LevelStandard},
+    {"VR Didn't Start", pageStartFailure, pageMain, LevelStandard},
 };
 inline constexpr int pageCount = static_cast<int>(sizeof(pages) / sizeof(pages[0]));
 
@@ -662,8 +667,10 @@ inline constexpr PageModeTag pageModeTags[] = {
     {pageFlatThirdPerson, Item::FlatOnly}, // flatscreen play's third-person camera
     {pageControlsDesktop, Item::FlatOnly}, // keyboard, mouse and gamepad (Ironwail's)
     {pageDoom, Item::VrOnly},              // Doom on the wrist gadget or its floating panel (optfix)
-    {pageRunSetupHub, Item::BothModes},    // vrstart's Next Run panel (runpanel2: flat play's too)
-    {pageCalRoomActions, Item::VrOnly},    // the calibration room's panels (calibpanels)
+    {pageStartQuestion, Item::BothModes},
+    {pageStartFailure, Item::BothModes},
+    {pageRunSetupHub, Item::BothModes}, // vrstart's Next Run panel (runpanel2: flat play's too)
+    {pageCalRoomActions, Item::VrOnly}, // the calibration room's panels (calibpanels)
     {pageCalRoomSettings, Item::VrOnly},
 };
 

@@ -29,5 +29,7 @@ void stepBegin(const char* step);
 void stepEnd();
 void mark(const char* stage);
 void end();
+// The panel in the window for a wait that is no load (SteamVR starting: vr_startmode.cpp): drawn now.
+void panel(const char* heading, const char* line, double share, const char* footer);
 
 } // namespace qvr::loadbar

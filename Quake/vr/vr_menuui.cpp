@@ -4187,6 +4187,10 @@ void backToGame(int hand)
     if (remembered.state == m_vr)
     {
         remembered.vrPage = menu::currentPage();
+        if (menu::startPageShown(false) || menu::startPageShown(true))
+        {
+            remembered = {}; // (the start's question comes back by itself until answered, and never after)
+        }
     }
     else if (remembered.state == m_state)
     {

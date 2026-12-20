@@ -49,6 +49,11 @@ void use(const Plan& plan, const Attempt& attempt);
 // The attempt fails without loading anything (vr_xr_test_fail; in the test environment, no manifest).
 [[nodiscard]] bool simulatedFailure(const Attempt& attempt);
 
+// A runtime ran and said there is no headset (xrGetSystem); why the last start failed and what to do, for the player
+// (line 0 and 1: the VR Didn't Start page).
+void                      headsetMissing();
+[[nodiscard]] const char* failureLine(int line);
+
 // The outcome of the backend's start, shown in Options > Headset under OpenXR Runtime: the attempt that started
 // (its index in the plan), or none (-1).
 void setOutcome(const Plan& plan, int started);

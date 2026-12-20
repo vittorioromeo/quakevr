@@ -870,6 +870,9 @@ struct XrRuntimeState
     bool       logging    = false; // since the backend's first start: lines go to the log too
     bool       logStarted = false;
     za::String videoNote; // what beforeVideoInit did (Linux), in each start's log
+    // The last start that failed, for the player (failureLine)
+    bool       noHeadset = false; // a runtime ran and said there is no headset
+    za::String failure[2];
 };
 XrRuntimeState xrRuntimeState;
 
@@ -1852,9 +1855,10 @@ void beginLog()
             fclose(f);
         }
     }
-    xrRuntimeState.logging = true;
-    char         when[64]  = "";
-    const time_t now       = time(nullptr);
+    xrRuntimeState.logging   = true;
+    xrRuntimeState.noHeadset = false;
+    char         when[64]    = "";
+    const time_t now         = time(nullptr);
     if (const tm* t = localtime(&now))
     {
         strftime(when, sizeof(when), "%Y-%m-%d %H:%M:%S", t);
@@ -2091,8 +2095,64 @@ bool simulatedFailure(const Attempt& attempt)
     return false;
 }
 
+void headsetMissing()
+{
+    xrRuntimeState.noHeadset = true;
+}
+
+const char* failureLine(int line)
+{
+    return xrRuntimeState.failure[line == 0 ? 0 : 1].cStr();
+}
+
+namespace
+{
+
+// Why VR didn't start and what to do, in two lines for the player.
+void explainFailure(const Plan& plan)
+{
+    const Environment env      = environment();
+    const bool        streamer = runningProcess(env, XrRuntimeKind::VirtualDesktop) != nullptr;
+    bool              vdxr = false, steam = false, other = false, any = false;
+    for (const Attempt& a : plan.attempts)
+    {
+        const XrRuntimeKind kind = kindOf(a.manifest.cStr());
+        any                      = any || !a.manifest.empty(); // (empty: the loader's own choice, none installed)
+        vdxr                     = vdxr || kind == XrRuntimeKind::VirtualDesktop;
+        steam                    = steam || kind == XrRuntimeKind::SteamVR;
+        other                    = other || (kind != XrRuntimeKind::VirtualDesktop && kind != XrRuntimeKind::SteamVR);
+    }
+    za::String* says = xrRuntimeState.failure;
+    if (!any)
+    {
+        says[0] = "No VR app was found on this PC.";
+        says[1] = "Install SteamVR, Virtual Desktop or your headset's app.";
+    }
+    else if (vdxr && streamer)
+    {
+        says[0] = "No headset is connected to Virtual Desktop.";
+        says[1] = "Connect your headset in Virtual Desktop, then try again.";
+    }
+    else if (xrRuntimeState.noHeadset)
+    {
+        says[0] = steam && !other && !vdxr ? "SteamVR found no headset." : "No headset was found.";
+        says[1] = "Turn your headset on and connect it, then try again.";
+    }
+    else
+    {
+        says[0] = "Your VR app didn't start.";
+        says[1] = "Start it and connect your headset, then try again.";
+    }
+}
+
+} // namespace
+
 void setOutcome(const Plan& plan, int started)
 {
+    if (started < 0)
+    {
+        explainFailure(plan);
+    }
     char line[512];
     if (started < 0)
     {

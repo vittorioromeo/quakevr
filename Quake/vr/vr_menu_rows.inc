@@ -13804,6 +13804,16 @@ QVR_TOGGLE(vr_mhull_ledges,
            "A width narrower than a monster's own box also takes the ledge test (a monster doesn't step where "
            "its corners aren't over ground): it walks as close to a ledge as its width. Off: its box's corners.")
 
+// vr_menu_settings.inc: pageMain; vr_menu_startmode.inc
+QVR_CYCLE(vr_start_in,
+          "Start Game In",
+          "What the game starts in: VR, the flat screen, or it asks each time. The VR and Flat Screen shortcuts always "
+          "start what they say.",
+          {0.f, "Ask Each Time"},
+          {1.f, "VR"},
+          {2.f, "Flat Screen"})
+QVR_TOGGLE(vr_start_remember, "Remember My Choice", "The game doesn't ask again. Options > Start Game In changes it.")
+
 // vr_menu.cpp: menuLevel
 QVR_CYCLE(vr_menu_level,
           "Menu Detail",

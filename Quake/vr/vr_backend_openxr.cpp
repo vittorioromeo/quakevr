@@ -182,6 +182,7 @@ bool OpenXrBackend::start()
         {
             xrruntime::warn("OpenXR: %s failed (simulated: vr_xr_test_fail, or no manifest in the test environment)\n",
                             attempt.label.cStr());
+            xrruntime::headsetMissing();
             continue;
         }
         currentAttempt = attempt;
@@ -789,6 +790,10 @@ bool OpenXrBackend::createSystem()
     }
     if (!check(result, "xrGetSystem (is the headset connected?)"))
     {
+        if (result == XR_ERROR_FORM_FACTOR_UNAVAILABLE)
+        {
+            xrruntime::headsetMissing();
+        }
         return false;
     }
     XrSystemProperties system{XR_TYPE_SYSTEM_PROPERTIES};

@@ -269,6 +269,7 @@
 #include "vr_flathdr.hpp"
 #include "vr_visor.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_startmode.hpp"
 #include "vr_flycam.hpp"
 #include "vr_ragtool.hpp"
 #include "vr_imgui.hpp"
@@ -430,9 +431,10 @@ struct State
     bool                        restartRequested{false};
     // Started before the configs for the shader compile's loading panel (startForLoading): the configs' vr_enabled 1
     // with the same backend keeps it instead of restarting it (settleEarlyStart).
-    bool earlyStart{false};
-    bool earlyTried{false}; // (once a run)
-    char earlyName[32]{};   // the backend it asked for
+    startmode::StartMode startMode; // VR or flat screen (vr_startmode.cpp)
+    bool                 earlyStart{false};
+    bool                 earlyTried{false}; // (once a run)
+    char                 earlyName[32]{};   // the backend it asked for
 };
 
 State* state = nullptr;
@@ -576,12 +578,13 @@ void startBackend(const char* name)
             "\x02"
             "VR: a bug report can be made with Options > Create Bug Report (or bugreport in the console): "
             "this run's logs in one zip, in quakevr\\bugreports\n");
-        SCR_CenterPrintFor("VR didn't start: playing flat.\nA bug report can be made with\nOptions > Create Bug Report", 8.f);
+        startmode::vrFailed(!q_strcasecmp(name, "openxr")); // flat-screen play instead, and why on a page
         return;
     }
 
     Con_Printf("VR: started %s backend\n", backend->name());
     state->backend = ZA_MOVE(backend);
+    startmode::vrStarted();
 }
 
 // The runtime ended the session (beginFrame returned false). The runtime asking the game to exit (the player quit it
@@ -703,6 +706,13 @@ void VR_StartGame_f()
     if (qvr::prepare::active())
     {
         qvr::prepare::start();
+        return;
+    }
+
+    // VR or flat screen not known yet: run again once the player has answered (vr_startmode.cpp).
+    if (startmode::waitsForAnswer())
+    {
+        startmode::holdStartGame();
         return;
     }
 
@@ -2772,6 +2782,7 @@ extern "C" void VR_ClientInit()
     retro::registerCvars();
     weight::registerCommands();
     painknock::registerCommands();
+    startmode::registerCommands(); // vr_startmode_status, vr_startmode_choose
     xrruntime::registerCommands(); // (before the backend first starts: XR_RUNTIME_JSON as the game was started with it)
     Cvar_SetCallback(&vr_enabled, onBackendSettingChanged);
     Cvar_SetCallback(&vr_backend, onBackendSettingChanged);
@@ -3178,13 +3189,15 @@ extern "C" void VR_BeginFrame()
         Con_SafePrintf("VR: the early start %s\n", keep ? "kept after the configs" : "restarted: the configs changed VR");
     }
 
-    if (state->restartRequested && !earlyPending)
+    startmode::frame(svstatus::local().active && !SCR_InPlay());
+    if (state->restartRequested && !earlyPending && !(vr_enabled.value && startmode::waitsForAnswer()))
     {
         state->restartRequested = false;
         stopBackend();
 
         if (vr_enabled.value)
         {
+            startmode::vrStarting();
             startBackend(requestedBackend());
         }
     }
@@ -4008,4 +4021,9 @@ bool debugViewInGameImpl();
 bool qvr::debugViewInGameImpl()
 {
     return key_dest == key_game;
+}
+
+qvr::startmode::StartMode& qvr::startmode::current()
+{
+    return state->startMode;
 }

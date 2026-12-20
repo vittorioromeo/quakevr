@@ -543,6 +543,7 @@ shared process vr/vr_mapui
 client local vr/vr_permanent_client
 client replicated vr/vr_mapui_client vr/vr_flail
 client local vr/vr_stealth
+client local vr/vr_startmode
 server authoritative vr/vr_stealth_server
 client local vr/vr_flashlight
 server authoritative vr/vr_solo_server

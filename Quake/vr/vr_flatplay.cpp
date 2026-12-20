@@ -180,7 +180,7 @@ namespace
 // The process's own: the command line's flag and the console lines printed once.
 struct FlatSession
 {
-    bool flag{false};         // -flatscreenmode on the command line
+    bool flag{false};         // -flatscreenmode on the command line, or chosen since (setPlays)
     bool announced{false};    // its console line was printed
     bool viewReported{false}; // viewSizeReport ran at the first map (after the configs, so it has his settings)
     bool backendNoted{false}; // the "-flatscreenmode implies no VR backend" line was printed
@@ -4823,6 +4823,23 @@ bool flagGiven()
     return session.flag;
 }
 
+void setPlays(bool plays, const char* why)
+{
+    const bool wanted = plays || COM_CheckParm("-flatscreenmode") != 0 || ragtool::flagGiven();
+    if (session.flag == wanted)
+    {
+        return;
+    }
+    session.flag         = wanted;
+    session.backendNoted = wanted; // (said here)
+    Con_Printf("Flat-screen play %s: %s\n", wanted ? "on" : "off", why);
+    if (host_initialized && seat::deskSeat() <= 0)
+    {
+        GL_DeleteFrameBuffers(); // (the window's own targets are made for flat play: windowFlat)
+        GL_CreateFrameBuffers();
+    }
+}
+
 bool windowFlat()
 {
     return session.flag || seat::deskSeat() > 0;
@@ -7374,7 +7391,9 @@ void viewSizeReport()
 void status_f()
 {
     Con_Printf("flatscreen play: -flatscreenmode %s, a headset session %s, the mode %s\n",
-               session.flag ? "given" : "not given",
+               COM_CheckParm("-flatscreenmode") ? "given"
+               : session.flag                   ? "not given, chosen since"
+                                                : "not given",
                vrActive() ? "up" : "none",
                active() ? "on" : "off");
     viewSizeReport();

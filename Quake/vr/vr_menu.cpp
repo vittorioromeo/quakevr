@@ -51,7 +51,8 @@
 #include "vr_mapindex.hpp"   // (its .inc files)
 #include "vr_mapinstall.hpp" // (its .inc files)
 #include "vr_meleeroom.hpp"
-#include "vr_menupaint.hpp"             // (its .inc files)
+#include "vr_menupaint.hpp" // (its .inc files)
+#include "vr_startmode.hpp"
 #include "vr_color.hpp"                 // (vr_menu_colour.inc)
 #include "vr_hue.hpp"                   // (vr_menu_colour.inc's test)
 #include "cvars/vr_cvars_humstudio.hpp" // (vr_menu_colour.inc)
@@ -4444,6 +4445,11 @@ void leaveTo(int state)
 // Back from the page shown (a key, a button): where the player came from (NavStack), else up the tree.
 void goBack()
 {
+    if (menu::startPageShown(false) || menu::startPageShown(true))
+    {
+        startmode::back(); // (the question has no way back; VR Didn't Start: the flat screen it is)
+        return;
+    }
     navSyncTop();
     if (ui().nav.count >= 2)
     {
@@ -9568,6 +9574,7 @@ extern "C" void VR_Menu_Draw()
 
 extern "C" void VR_Menu_Key(int key, int repeat)
 {
+    startmode::touched(); // (someone is at the question: its countdown starts again)
     // A menu note recording (a row's note icon at developer level): the menu is inert until the note is stopped --
     // Enter, a click or the trigger saves it (the recorder's 180 s cap saves it on its own). Escape (and the other back
     // keys) always work: they save the note too, then go back as ever. An ordinary note (+voicenote, the off hand at
