@@ -1820,7 +1820,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// loaded once with the game hidden (their disk caches: the hub's first load 12 s to under 1 s), then every map relit
     /// when the relight is pending, so the first start in the headset waits for neither. Never fatal: Cancel (Skip) or a
     /// failure leaves it to the game's first start, as before (the first-start relight's marker stays). Not in the screenshot
-    /// harness, with --no-prepare, or when the VC++ runtime the game needs is missing.</summary>
+    /// harness, with --no-prepare, or when the VC++ runtime for map preparation is missing.</summary>
     async Task PrepareGameAsync(CancellationToken ct)
     {
         PrepareResult = null;
@@ -2379,7 +2379,7 @@ public sealed partial class MainViewModel : ObservableObject
                 VcRedistOutcome.RebootRequired => new CheckItem(CheckStatus.Info, "Visual C++ runtime", vc.Message),
                 VcRedistOutcome.DryRun => new CheckItem(CheckStatus.Info, "Visual C++ runtime", vc.Message),
                 _ => new CheckItem(CheckStatus.Warning, "Visual C++ runtime", vc.Message,
-                    "The game needs it to start: install Microsoft's Visual C++ Redistributable (x64), or run Setup again.")
+                    "The map preparation tools need this runtime. Install Microsoft's Visual C++ Redistributable (x64) or run Setup again.")
                 {
                     ActionText = "Get it from Microsoft",
                     Action = new RelayCommand(() => OpenUrl(VcRuntimeInfo.DownloadUrl)),
