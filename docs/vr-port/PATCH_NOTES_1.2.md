@@ -1,7 +1,7 @@
-# Quake VR: UNLEASHED 1.2: patch notes (1.2 — draft)
+# Quake VR: UNLEASHED 1.2: patch notes (betas)
 
-**Draft through beta 10, 14 December 2026.** This page covers changes since 1.1.0.
-For the changes since beta 9, see the [beta 10 release notes](RELEASE_NOTES_1.2.md).
+**Up to date through beta 12, 20 December 2026.** This page covers changes since 1.1.0.
+For the changes beta by beta, see the [release notes](RELEASE_NOTES_1.2.md).
 Settings below describe the shipped defaults.
 
 1.2 is the update that takes Quake VR from a solo game to a shared one and onto the headset itself. **Multiplayer is
@@ -58,6 +58,10 @@ old default move to the new one and values you changed stay yours.
   in saved games.
 - **New menus.** A main menu in folding sections, the VR layout on every flat screen, a filter panel on every list,
   a searchable map picker and an HSL colour picker.
+- **A hub with weather (new in beta 12).** Rain that stops at roofs, wet stone that mirrors the torches, gusts of wind in
+  the grass and the pines, and an arch that shows the campaign you are about to enter.
+- **Shootable lamps (new in beta 12).** Lamps in the maps' textures flicker, smash and go dark, and the room dims.
+- **One-use weapons say so (new in beta 12).** An amber screen counts the last rounds or fuel and ends in a red X.
 
 ## Splitscreen and local play
 
@@ -89,8 +93,8 @@ Quake VR's multiplayer, rebuilt for VR: play the campaigns together or against e
 bodies and voices. It is a **beta**: tested on every build, but with little play over the internet yet.
 The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
-- **Coop and deathmatch, up to 16 players**, from Multiplayer > Host Game; everyone needs this version (network
-  version 70 in the beta 10 draft).
+- **Coop and deathmatch, up to 16 players**, from Multiplayer > Host Game; everyone needs the same version (network
+  version 76 in beta 12; beta 11 and earlier cannot join, nor be joined).
 - **Join by room code**: the host's Host Game page shows a 6-letter code; the others type it at Join Game > Join by room
   code (or `connect @CODE`). The room service only introduces the two games (UDP hole punching): no port forwarding
   through most home routers. Behind a router that doesn't allow it you are told so, and the host forwards UDP 26000.
@@ -250,6 +254,12 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   Fingers fit around ammo boxes, health pickups and armour. Tiny items keep fingertip grips.
 - **Player Marker Size** under Options > HUD, Haptics and Sound adjusts headset arrows, icons, names and distances.
   Another player’s fingertips no longer move your menu pointer. Invalid shoulder measurements no longer hide the arms.
+- **Crouch with the stick**: pull the turning stick straight down to crouch and again to stand, standing or seated; running
+  fast, the same pull slides. Options > Locomotion and Controls > Crouch Button (Off, Stick Down, Left Click, Right Click).
+- **Force grab with an open palm**: facing your palm at an object works as well as pointing at it, with a longer reach and a
+  wider angle; objects on shelves are easier to catch.
+- A blade stuck in an enemy comes back with your hand for up to 1.25 seconds; thrusts and axe blows stay in more often.
+- With OBS running, one tip per session suggests the Spectator Camera.
 
 ## Flat-screen play
 
@@ -321,6 +331,9 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   Hold attack to wind up and release to throw. Holding through ignition works too.
 - An idle drill backs away from the wall. A shot interrupting a procedural reload waits until the weapon
   returns to the crosshair. Changing map during a reload no longer triggers the reported crash.
+- **Only the parry key parries**: holding a weapon in a blow's way no longer counts.
+- The quick shove recovers fast and interrupts; the front kick hits harder and takes longer. Dragging something heavy slows
+  you down (Heavy Drag Slowdown). Wall buttons are pressed with an open palm and a straight thumb.
 
 ## Weapons and reloads
 
@@ -375,6 +388,9 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   Flipping a pouch-fed Lance keeps its cells in place.
 - A fuelled chainsaw or drill starts within three valid pulls. The drill and multi-grenade launcher have separate
   grip adjustments. Flamethrower and poison sprayer tanks match the loose props on players and enemies.
+- **One-use weapons have an amber screen** (the burst rifle, the laser rifle, the flare gun, the chainsaw, the drill and
+  Arcane Dimensions' enemy guns): rounds, or fuel in percent, and a red X when spent. A spent one crackles, arcs and smokes
+  at each pull of the trigger; an empty chainsaw or drill lets its starter handle hang from the cord.
 
 ## Enemies, armed humanoids and ragdolls
 
@@ -489,6 +505,12 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - Grass and moss follow changes of direction more smoothly. Hands and props must reach the blades, and feet
   flatten a smaller patch. Explosions bend the grass outwards in a wave. Ground blasts trade some of the original
   particles for sparks and drifting dust.
+- **Rain, wet ground and wind** on the hub (and on any map given them): drops, splashes and rings that stop at roofs,
+  puddles that follow each texture's relief, reflections of torches and the moon, and gusts that bend grass, moss, dust,
+  rain and pine branches. You get wet and dry again, and rain washes the blood off you. Options > Display and Graphics >
+  Rain turns it off. The wind sounds are placeholders. On the Quest: no wet ground and no swaying pines.
+- **Shootable lamps** (on; Advanced Settings > World > Shootable Lights): bullets, nails, lightning, blasts, blades and
+  thrown objects break the lamps in the maps' textures. Saved, and the same for everyone in multiplayer. Buttons never break.
 
 ## Performance
 
@@ -504,6 +526,12 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Relighting about twice as fast** (a shipped build of ericw-tools' `light` with Bounced Light on): e1m1 4 s instead
   of 8, e3m5 8.5 s instead of 21, ad_mountain 50 s instead of 95 to 113, the installer's relight of Quake and the
   mission packs 6 minutes instead of 9, the look unchanged.
+- **About twice as fast again in beta 12**, with the same result: on our test PC e1m1 went from 2.3 s to 1.4, e3m5 from 6.8
+  to 2.7 and ad_mountain from 44 to 18.
+- **Beta 11 against a build of 19 December**, on one PC in 14 test scenes, typical time per frame: 12.5 to 11.3 ms in a mixed
+  scene, 5.7 to 5.0 with 500 props, 6.6 to 6.0 with 32 ragdolls, 6.4 to 5.9 in heavy gore, 5.0 to 4.5 with dense particles.
+  A cratered scene did not change. Worse there: the slowest frame of a 48-monster fight, 19 to 48 ms against 9 to 11; its
+  cause has since been changed, the full comparison not repeated. Taken before the hub's weather; not a headset or a Quest.
 - **PC frame times** were checked against the 11-27 baseline after the new features: no regression beyond noise
   (the dazzle costs about 0.03 ms, 32 lying guns' mounts 0.055 ms).
 - **Quest 3** (Standalone, 72 Hz): the hub holds a steady 72 with 0 to 4 of 216 frames missed; e1m1, the arena and the
@@ -536,6 +564,8 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - The room's reverb at half the mix's rate: about 1 ms a frame less in big open maps.
 - The **Quest 3 (90 Hz)** graphics preset requests 90 Hz. The 72 Hz preset switches back. Quest uses 24 spatial
   voices, 36 Hz torch and dynamic lightmap updates, and foveated depth in single-pass rendering.
+- **An interrupted first start can no longer stop the next one** (beta 12): damaged cache files are found and made again.
+- A guide to [installing by hand](../INSTALL.md), without Setup.
 
 ## Graphics
 
@@ -596,6 +626,12 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Tutorial**: lesson 3 teaches in the order jump, mantle, climb, with a fence to mantle over.
 - At the developer menu detail (Menu Detail at the foot of a page) every row grows a record dot: a voice note tagged with its
   page and entry.
+- **The hub, rebuilt in beta 12**: carved and burnt lettering, stone campaign buttons that stay pressed, a ray of light on
+  the chosen pillar, Arena Mode chosen like a campaign, and a portal that shows where it leads (made by Setup, or by
+  Relighting > Make Every Campaign's Picture; the Quest keeps the shimmer).
+- **Window Frame Rate When Not Focused** is Automatic: the desktop window stays smooth during VR play when another window is
+  in front. Under a graphics driver's background limit only the window slows down.
+- The flashlight starts switched off on every new level.
 
 ## Mod and tool support
 
@@ -634,6 +670,11 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   A DirectML failure, crash or timeout retries on CPU. The limits are 60 seconds for initialisation and five minutes
   per texture. CPU failure skips the remaining optional reliefs with a warning and keeps completed work.
   Cancellation skips the retry. Make reliefs only and the command-line installer share the same recovery.
+- **Weather Studio** (`vr_weatherstudio`, flat screen): a map's rain, wet ground, wind and gusts, live and saved for that map.
+- **Texture Tweaks** also sets which textures are shootable lamps, their strength and how wet they get; Paint Lamps marks the
+  texels that glow.
+- **Setup keeps your saves** when it reinstalls (settings, saves, maps and other personal files are separate choices, none
+  ticked), restores its own backups, and imports settings, saves and maps from another installation on the same PC.
 
 ## Fixes
 
@@ -652,6 +693,9 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - Fixed: a crash on a level change in splitscreen; a server dropped by one of Arcane Dimensions' boxes in ad_sepulcher;
   arms and the wrist gadget drawn far behind you after a bad shoulder measurement (Body > Placement's Shoulders Back
   row now shows its real value); a monster walking on the spot in a lift shaft.
+- Fixed in beta 12: an armed enemy's sword or axe hurting you three times with one blow (betas 10 and 11); `MAX_MOD_KNOWN`
+  after many large maps in one session; an armed enemy falling over in a save made while you held it; stacked crates left
+  hanging in the air; the console and menus flickering while you are dead; ramps that caught your feet.
 
 ## Experimental
 
@@ -680,6 +724,11 @@ with the setting on for that visit only. Expect rough edges.
   in any order; a dry crater fills once you blast the ground between it and the pool; a tunnel drilled off a flooded
   crater under the surface fills as you bore. Shots ripple and splash on these new surfaces too.
   Opening the floor above a pool exposes its surface.
+- **Pools drain, and water and lava make obsidian** (beta 12). A breached pool loses its own water: a sheet pours out of the
+  hole, the level falls and the next room fills; an emptied pool stays empty. Water or slime meeting lava sets a dark plug
+  with a burst of steam, which you can blast open again. Teleporters in blasted walls keep working and no longer leak.
+- **Dynamite in the campaigns**: about one crate or barrel in eight holds some. Advanced Settings > Carrying and Throwing >
+  Crates > Dynamite Amount scales it (0 to 4 times).
 - **Light follows.** The map's own light is worked out again round a crater and faded in. In a map with sun or sky lighting,
   opening the roof can cast a patch of sun and let in soft daylight. Stock Quake maps lack these sky settings.
   Shoot out a lamp and its part of the room goes dark, monsters and props standing there with it; its rubble and what
@@ -713,4 +762,6 @@ Dwell, Quoth and Arcane Dimensions are experimental too (see Mod and tool suppor
 - The Quest version has known limits: big close-up fights with many gibs and the largest maps can dip below 72 frames a
   second; tested on the Quest 3 only (the 3S and 2 are untested); the first start after installing or updating spends about 30 s on the loading panel.
 - Dwell, Quoth, Arcane Dimensions and the destructible world are experimental; the installer and game are not code-signed (SmartScreen may warn).
+- The hub's final look has not been measured on a Quest: if it runs slowly there, switch Rain off.
+- An axe swung at a body lying on the floor sometimes does not register.
 - Four-way splitscreen requires flat-screen play. A headset player can share the PC with one desktop player.

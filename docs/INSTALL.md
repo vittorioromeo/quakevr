@@ -32,8 +32,9 @@ optional extras, and what to do when something goes wrong. Quake VR: UNLEASHED i
 - **The Microsoft Visual C++ Redistributable for Visual Studio 2015-2022 (x64), version 14.44 or later.** The
   installer checks it and, when it is missing or older, installs Microsoft's current one for you (Windows asks for
   permission once). You need to care about it only when you [install from the zip](#installing-from-the-zip-instead):
-  - QVR:U is built with Visual Studio 2022 17.14 (MSVC toolset 14.44.35207) and needs a runtime at least that new.
-    Many games install the redistributable, but often an older one.
+  - QVR:U is built with Visual Studio 2026's tools (MSVC 14.52). The runtime functions it uses are all in 14.44 too, so
+    that is the oldest version Setup accepts. Microsoft recommends the newest. Many games install the redistributable,
+    but often an older one.
   - **Older than 14.40 (Visual Studio 2022 17.10), the game crashes as it starts,** with no message or with an
     access violation in `MSVCP140.dll`: the 17.10 standard library changed `std::mutex`, and an older
     `MSVCP140.dll` doesn't know it. A missing `VCRUNTIME140.dll` or `MSVCP140.dll` means the same.
