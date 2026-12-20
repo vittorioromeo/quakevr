@@ -1,26 +1,23 @@
 // vr_playerhit.hpp -- shots meet the other players' bodies as they are drawn (hitzones, 2026-11-23; his flat-screen
-// deathmatch notes: a crosshair squarely on a bot's helmet missed, a shot well beside its arm hit, and a shot at its weapon
-// alone hurt it). A player (a human, a bot, a splitscreen seat) is drawn as his VR body (vr_mpavatar.cpp: posed under his
-// head, his arms reaching to his hands, his feet on the floor), not as his box: the box (24 wide, axis-aligned, its top at
-// his box's eyes + 5) stood beside and under that body -- a 34-unit-wide target seen across its corner, a helmet above it.
+// deathmatch notes: a crosshair squarely on a bot's helmet missed, a shot well beside its arm hit, and a shot at its
+// weapon alone hurt it). A player (a human, a bot, a splitscreen seat) is drawn as his VR body (vr_mpavatar.cpp: posed
+// under his head, his arms reaching to his hands, his feet on the floor), not as his box: the box (24 wide,
+// axis-aligned, its top at his box's eyes + 5) stood beside and under that body -- a 34-unit-wide target seen across
+// its corner, a helmet above it.
 //
-// His hit shape: capsules laid out from what every client poses his body from (the avatar QVR_SVC_AVATAR sends: his head
-// as drawn, his body's yaw, his hands; his body's size), in the drawn body's proportions (vrbody.mdl's skeleton, measured
-// posed: vr_mp_avatars' mp_body line): a head sphere, the torso, each arm (shoulder, elbow, hand) and each leg (hip, knee,
-// ankle). Shots, missiles and thrown things (SV_Move with MOVE_HITMODEL's guns or thrown class, MOVE_MISSILE, MOVE_HITGIBS)
-// meet these instead of his box (grown by vr_hit_tolerance_guns and the mover's own radius); positional damage takes the
-// zone of the capsule met (QC playerhitzone: head, body, arms the extremities, legs). Bodies moving, melee and the
-// grappling hook keep his box. Show Hit Zones draws the same capsules (the host the server's, a client its rebuild from
-// the same avatar). vr_hit_player_shape 0: the box, as before.
+// His hit shape: capsules laid out from what every client poses his body from (the avatar QVR_SVC_AVATAR sends: his
+// head as drawn, his body's yaw, his hands; his body's size), in the drawn body's proportions (vrbody.mdl's skeleton,
+// measured posed: vr_mp_avatars' mp_body line): a head sphere, the torso, each arm (shoulder, elbow, hand) and each leg
+// (hip, knee, ankle). Shots, missiles and thrown things (SV_Move with MOVE_HITMODEL's guns or thrown class,
+// MOVE_MISSILE, MOVE_HITGIBS) meet these instead of his box (grown by vr_hit_tolerance_guns and the mover's own
+// radius); positional damage takes the zone of the capsule met (QC playerhitzone: head, body, arms the extremities,
+// legs). Bodies moving, melee and the grappling hook keep his box. Show Hit Zones draws the same capsules (the host the
+// server's, a client its rebuild from the same avatar). vr_hit_player_shape 0: the box, as before.
 //
-// (playerhitpose, 2026-11-30; his words: "the player hitzones also do not seem to follow the player poses at all, including
-// leaning or laying down") The layout above was a standing body's proportions hung from his eyes: no lean of the trunk,
-// no crouch's bent legs, no lying down, his arms reaching to his controllers rather than along the drawn arms, at one
-// body height. Where this game draws his body (any seat's copy of him: mpavatar::drawnBodyAnySeat; this game's own
-// player's own body), the capsules are laid on that drawn skeleton's bones instead -- the head on the head bone, the torso
-// from the shoulders to the pelvis, each arm shoulder-elbow-wrist (on to the fist), each leg hip-knee-ankle and the foot
-// -- carried from where the body was placed to where the server has him. The layout stays for a body no seat draws (a
-// dedicated server, a player out of sight) and with vr_hit_player_shape 2.
+// Network games solve the same capsules from the authoritative pose for every
+// shooter. With only local seats, refine them on the actual drawn skeleton
+// (including finger-side wrist reach and planted feet). Mode 2 always uses
+// the pose reconstruction. No render or network round trip for local input.
 
 #pragma once
 
@@ -45,7 +42,9 @@ struct Pose
     glm::vec3 hand[2]{}; // [0] off hand, [1] main hand
     bool      hasHand[2]{false, false};
     float     m2w{1.f / 0.0381f * 1.2f}; // world units a metre of the modelled body (units::perMetre * his scale)
-    float     floor{-24.f};              // his feet (his box's bottom)
+    bool      prone{false};
+    float     lean{0.f};    // confidence in the horizontal displacement of the head
+    float     floor{-24.f}; // his feet (his box's bottom)
 };
 
 struct Capsule
@@ -84,8 +83,8 @@ bool segment(const Shape&     s,
              glm::vec3&       normal,
              int&             zone);
 
-// Client entity `num`'s shape as this client draws him (no server here: rebuilt from his avatar as received, sized as
-// his body is drawn), at his entity as drawn. False: none drawn.
+// A remote client's prediction and debug zones use the received pose even
+// before the first draw, without depending on its own rendering preferences.
 [[nodiscard]] bool clientShape(int num, Shape& out);
 
 void registerPoseTests();

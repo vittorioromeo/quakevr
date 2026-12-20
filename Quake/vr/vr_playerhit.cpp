@@ -1,6 +1,7 @@
 // vr_playerhit.cpp -- shots meet the other players' bodies as they are drawn: see vr_playerhit.hpp.
 
 #include "vr_playerhit_geometry.hpp"
+#include "cvars/vr_cvars_mp.hpp"
 #include "vr_playerhit.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -44,19 +45,22 @@ bool serverShape(edict_t* ent, Shape& out)
     {
         return false;
     }
-    const glm::vec3  origin{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
-    avatar::Skeleton k;
-    glm::vec3        shift{0.f};
-    if (drawnBody(slot + 1, p, origin, k, shift))
-        onSkeleton(k, shift, p, origin, out);
-    else
-        build(p, origin, out);
-    // (the leniency, vr_hit_player_fatten: every part a little thicker for what shoots at him)
-    const float fatten = za::max(0.f, vr_hit_player_fatten.value);
-    for (int i = 0; i < out.n; i++)
+    const glm::vec3 origin{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
+    if (server::localContacts())
     {
-        out.c[i].r += fatten;
+        if (vr_mp_body.value == 0.f)
+            return false;
+        avatar::Skeleton k;
+        glm::vec3        shift{0.f};
+        if (drawnBody(slot + 1, p, origin, k, shift))
+        {
+            onSkeleton(k, shift, p, origin, out);
+            applyTolerance(out);
+            return true;
+        }
     }
+    build(p, origin, out);
+    applyTolerance(out);
     return true;
 }
 

@@ -45,7 +45,7 @@ jobs:
       - run: cmake --preset release -DQVR_PCH=ON
       - run: cmake --build --preset release --target ironwail --parallel 4
       - name: Check the regular host in dedicated mode
-        run: python Misc/quakevr/dedicated_smoke.py build/win-release/ironwail.exe
+        run: python Misc/quakevr/dedicated_smoke.py build/win-release/ironwail.exe --contacts
       - run: python Misc/quakevr/compile_db.py
       - run: python Misc/quakevr/move_fields_test.py
       - run: python Misc/quakevr/build_boundary_test.py --require-symbols
@@ -74,6 +74,6 @@ jobs:
               raise SystemExit(f"Wrong executable: {version}")
           print(version)
       - name: Start the host on loopback and execute a server config
-        run: python Misc/quakevr/dedicated_smoke.py build/win-dedicated/qvr-dedicated.exe
+        run: python Misc/quakevr/dedicated_smoke.py build/win-dedicated/qvr-dedicated.exe --contacts
       - name: Check compiled module dependencies
         run: python Misc/quakevr/boundary_symbols.py --build build/win-dedicated

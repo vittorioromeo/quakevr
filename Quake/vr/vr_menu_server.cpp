@@ -1,4 +1,5 @@
 #include "net.h"
+#include "vr_server.hpp"
 #include "vr_menu_server.hpp"
 #include "vr_progs.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -40,15 +41,7 @@ bool stationaryInput(int seatIndex)
 }
 bool allLocal()
 {
-    if (!svs.clients)
-        return false;
-    for (int i = 0; i < svs.maxclients; ++i)
-    {
-        const auto& c = svs.clients[i];
-        if (c.active && c.netconnection && !NET_QSocketIsLocal(c.netconnection))
-            return false;
-    }
-    return true;
+    return server::localContacts();
 }
 bool deathmatchGame()
 {

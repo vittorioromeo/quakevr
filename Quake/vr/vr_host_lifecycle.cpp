@@ -90,6 +90,12 @@ extern "C" void VR_ModelCacheClear_f(void);
 extern "C" void VR_DiskPackTest_f(void);
 extern "C" void VR_SvProfRegister(void);
 extern "C" void VR_QCCpp_Init(void);
+#ifndef QVR_NO_TESTS
+namespace qvr::playerhit
+{
+void contactTest_f();
+}
+#endif
 namespace qvr::held
 {
 void fistContactTest_f();
@@ -105,6 +111,9 @@ extern "C" void VR_ServerInit()
     VR_LogsInit();        // bugreport, vr_logs_status
     jobs::start();        // the game's thread pool (vr_jobs.hpp), first: the systems below post to it
     registerCvars();
+#ifndef QVR_NO_TESTS
+    Cmd_AddCommand("vr_contact_test", playerhit::contactTest_f);
+#endif
     catalog::publishPackStatus();
 
     ragtool::init();

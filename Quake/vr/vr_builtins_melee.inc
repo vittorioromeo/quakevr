@@ -178,24 +178,66 @@ void PF_hitreact()
     VR_BroadcastMessageEnd(); // a boundary (vr_server.cpp)
 }
 
-// torchflametouch(t): what of you the flame of torch `t`, held by you, touches (single player: the client's last
-// frame; vr_walltorch.cpp walltorch::flameOnYou): bits 1 the hand holding it, 2 the other hand, 4 the holding arm, 8 the
-// other arm, 16 the torso or legs, 32 the head, and 256 times the deepest one's bit (but the holding hand's); 0 nothing
-// (or neither vr_burn_self nor vr_burn_drop on). trace_endpos:
-// where (the deepest contact but the holding hand's, that one if alone), on the body; trace_plane_normal: the way out.
-void PF_torchflametouch()
+// Both builtins use the carrier's seat or the same server pose as a network hit.
+// A negative fixture radius only requests next frame's local collision shapes.
+void flameContactResult(edict_t*         player,
+                        const glm::vec3& a,
+                        const glm::vec3& b,
+                        float            radius,
+                        unsigned         mask,
+                        int              hand  = -1,
+                        int              torch = 0)
 {
-    glm::vec3      at{0.f}, out{0.f, 0.f, 1.f};
-    const unsigned parts = walltorch::flameOnYou(NUM_FOR_EDICT(G_EDICT(OFS_PARM0)), at, out);
-    G_FLOAT(OFS_RETURN)  = static_cast<float>(parts);
-    if (parts)
+    selfcollide::FlameTouch t;
+    const int               slot = clientSlot(player);
+    if (slot >= 0)
     {
-        for (int i = 0; i < 3; i++)
+        const int seat = server::localContacts() ? loopbackSeat(player) : -1;
+        if (seat >= 0)
+            t = localeffects::flameTouch(seat, a, b, radius, mask, hand, torch);
+        else if (radius >= 0.f)
         {
-            pr_global_struct->trace_endpos[i]       = at[i];
-            pr_global_struct->trace_plane_normal[i] = out[i];
+            playerhit::Pose pose;
+            if (server::avatarPose(slot, pose, true))
+                t = playerhit::flameContact(pose, geom::vec(player->v.origin), a, b, radius, hand, mask);
         }
     }
+    G_FLOAT(OFS_RETURN) = static_cast<float>(t.parts | (t.deepest << 8));
+    if (t.parts)
+    {
+        geom::store(t.at, pr_global_struct->trace_endpos);
+        geom::store(t.out, pr_global_struct->trace_plane_normal);
+    }
+}
+
+void PF_torchflametouch()
+{
+    G_FLOAT(OFS_RETURN) = 0.f;
+    auto*     torch     = G_EDICT(OFS_PARM0);
+    const int carrier   = fields().carry_player;
+    if (carrier < 0 || !fieldInt(torch, carrier) || torch->v.frame <= 0.f)
+        return;
+    auto*      player = PROG_TO_EDICT(fieldInt(torch, carrier));
+    const auto holds  = [&](int h)
+    {
+        const int field = handFields(h).held;
+        return field >= 0 && fieldInt(player, field) == EDICT_TO_PROG(torch);
+    };
+    const int hand = holds(1) ? 1 : holds(0) ? 0 : -1;
+    if (hand < 0)
+        return;
+    const auto axis = held::axesFromAngles(torch->v.angles, false)[0];
+    const auto foot = geom::vec(torch->v.origin) + axis * walltorch::stickHeadX;
+    const float size = za::max(0.f, vr_walltorch_flame.value) * za::pow(za::clamp(torch->v.frame / 16.f, 0.f, 1.f), 0.6f);
+    const float inv    = geom::smoothstep(0.f, 1.f, -axis.z);
+    const float height = 22.f * size * (1.f - inv * (1.f - za::clamp(vr_walltorch_inv_size.value, 0.05f, 0.3f)));
+    flameContactResult(player,
+                       foot + geom::up,
+                       foot + geom::up * za::max(1.5f, height * 0.8f),
+                       2.2f * size,
+                       63,
+                       hand,
+                       NUM_FOR_EDICT(torch));
 }
 
 // QC's old footstep trigger asks: is this player's step the drawn feet's now (vr_playersteps.cpp)?
@@ -204,24 +246,13 @@ void PF_playerstepsilent()
     G_FLOAT(OFS_RETURN) = playersteps::oldStepSilent(NUM_FOR_EDICT(G_EDICT(OFS_PARM0))) ? 1.f : 0.f;
 }
 
-// A visible map flame capsule against the local tracked body, using the held torch contact shapes.
 void PF_mapflametouch()
 {
-    G_FLOAT(OFS_RETURN) = 0.f;
-    const auto t        = localeffects::mapTouch(progs::loopbackSeat(G_EDICT(OFS_PARM0)),
-                                                 geom::vec(G_VECTOR(OFS_PARM1)),
-                                                 geom::vec(G_VECTOR(OFS_PARM2)),
-                                                 G_FLOAT(OFS_PARM3),
-                                                 static_cast<unsigned>(G_FLOAT(OFS_PARM4)) & 63);
-    G_FLOAT(OFS_RETURN) = static_cast<float>(t.parts | (t.deepest << 8));
-    if (t.parts)
-    {
-        for (int i = 0; i < 3; i++)
-        {
-            pr_global_struct->trace_endpos[i]       = t.at[i];
-            pr_global_struct->trace_plane_normal[i] = t.out[i];
-        }
-    }
+    flameContactResult(G_EDICT(OFS_PARM0),
+                       geom::vec(G_VECTOR(OFS_PARM1)),
+                       geom::vec(G_VECTOR(OFS_PARM2)),
+                       G_FLOAT(OFS_PARM3),
+                       static_cast<unsigned>(G_FLOAT(OFS_PARM4)) & 63);
 }
 
 // float anglemod(float v): v wrapped into [0, 360) (AngleMod360, mathlib.c). Was QC's (ai.qc), a loop of a step per

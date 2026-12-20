@@ -14,19 +14,18 @@
 #include "vr_entclass.hpp"
 #include "vr_progs.hpp"
 #include "vr_geom.hpp"
+#include "vr_server.hpp"
+#include "vr_box3d.hpp"
+#include "vr_trace_server.hpp"
+#include "vr_held.hpp"
+#include "vr_units.hpp"
+#include "cvars/vr_cvars_adgun.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 namespace qvr::adtank
 {
-// A listen player's visual simulation is exact. A dedicated server and a remote
-// player have no such simulation. Test the physical tether between linked bodies.
+// Validate the live pair before consulting any local mesh from the last frame.
 int crossHose(int seatIndex, int tank, const glm::vec3& p0, const glm::vec3& p1, float radius, glm::vec3& at, float& share)
 {
-    if (seatIndex >= 0)
-    {
-        const int drawn = crossLocalHose(seatIndex, tank, p0, p1, radius, at, share);
-        if (drawn != -2)
-            return drawn;
-    }
     const int link = progs::fields().vr_fuellink;
     if (!sv.active || tank <= svs.maxclients || link < 0)
         return -2;
@@ -40,15 +39,32 @@ int crossHose(int seatIndex, int tank, const glm::vec3& p0, const glm::vec3& p1,
     if (gun->free || !gun->v.modelindex || progs::fieldInt(gun, link) != EDICT_TO_PROG(t) ||
         !entclass::is(gun, entclass::Kind::ThrownWeapon))
         return -2;
-    const auto a = geom::vec(t->v.origin), b = geom::vec(gun->v.origin);
-    float      along, portion;
-    closestSegments(p0, p1, a, b, along, portion);
-    const auto point = a + (b - a) * portion;
-    if (glm::distance(point, p0 + (p1 - p0) * along) > radius)
-        return -1;
-    share = portion;
-    at    = point;
-    return 1;
+    if (seatIndex >= 0 && server::localContacts())
+    {
+        const int drawn = crossLocalHose(seatIndex, tank, NUM_FOR_EDICT(gun), p0, p1, radius, at, share);
+        if (drawn != -2)
+            return drawn;
+    }
+    glm::vec3 port, dir;
+    if (!gun->v.model || !adguns::hoseInlet(adguns::variantOf(PR_GetString(gun->v.model)), port, dir))
+        return -2;
+    const auto socket = [](edict_t* e, const glm::vec3& local)
+    { return held::axesFromAngles(e->v.angles, false) * held::drawnModelPoint(e, local); };
+    const auto  outOffset = socket(t, adguns::tankOutlet()), inOffset = socket(gun, port);
+    const auto  outlet = geom::vec(t->v.origin) + outOffset, inlet = geom::vec(gun->v.origin) + inOffset;
+    const float scale = units::metresToUnits();
+    float       rope  = za::max(0.1f, vr_adgun_tank_rope.value) * scale;
+    box3d::forEachFuelRope([&](int g, int n, float length, bool)
+    {
+        if (n == tank && g == NUM_FOR_EDICT(gun))
+            rope = length;
+    });
+    const float length = (rope + glm::length(outOffset) + glm::length(inOffset)) * 1.02f;
+    glm::vec3   points[hoseNodes];
+    tether(points, outlet, inlet, length, hoseRadiusM * scale, [](const glm::vec3& a, const glm::vec3& b) {
+        return worldtrace::serverLine(a, b);
+    });
+    return crossLine(points, p0, p1, radius + hoseRadiusM * scale, at, share);
 }
 // The server's tanks and fuelled guns lying about (a listen server's; vr_adgun_hose_info): how many of each, how many
 // paired (each naming the other), the tanks without their gun, the guns without a tank.

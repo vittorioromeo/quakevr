@@ -16,6 +16,10 @@
 #include "q_defs.h"
 #include "render.h"
 
+namespace qvr::selfcollide
+{
+struct FlameTouch;
+}
 namespace qvr::walltorch
 {
 
@@ -30,7 +34,9 @@ inline constexpr float stickHeadX = 1.2f;
 // ... and that flame's foot (on the stick's head) and tip this frame (vr_hotsources.cpp: what it burns). And whether
 // the temp entity `e` is the flame drawn on a taken torch (its stick is told by flame(): not one more fire).
 [[nodiscard]] bool flame(int ent, glm::vec3& foot, glm::vec3& tip);
-[[nodiscard]] bool isTakenFlame(const entity_t* e);
+// Caller scopes the seat of the holder before sampling its current collision shapes.
+[[nodiscard]] selfcollide::FlameTouch contact(int ent, int hand);
+[[nodiscard]] bool                    isTakenFlame(const entity_t* e);
 
 // Client, as an alias model is drawn (VR_AliasPreTransform): a torch's flame's own scale this frame (flattened and
 // stretched back as it is swung), about its origin in its axes. False: not one of them.
@@ -38,12 +44,6 @@ inline constexpr float stickHeadX = 1.2f;
 
 // The pocket lighter uses only the animated flame. No torch particles or general heat source.
 void miniature(const glm::vec3& wick, const glm::vec3& tip, float phase);
-
-// Server (single player: the client's last frame, QC's torchflametouch): what of you the flame of the torch you hold
-// (client entity `ent`) touches (selfcollide::FlameTouchPart bits, the deepest contact's bit (but the holding hand's)
-// times 256 added; 0: nothing, not held, or neither vr_burn_self nor
-// vr_burn_drop on), and where (on the body, the way out of it). Uses the single flame's transformed axis and height.
-[[nodiscard]] unsigned flameOnYou(int ent, glm::vec3& at, glm::vec3& out);
 
 // Client: whether `e` is a wall torch on its wall drawn as our stick (its light is the wall torch's, as id's is).
 [[nodiscard]] bool onWall(const entity_t& e);
