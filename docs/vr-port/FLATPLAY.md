@@ -384,14 +384,17 @@ and legs point the slide's way and the chest turns back to the view, at most `vr
 except sliding away from the view: past `vr_flat_slide_back_start` (90) degrees off it the legs come back towards the
 view, all of the way by `vr_flat_slide_back_full` (120), so a slide straight or diagonally back keeps the legs out in
 front (on the back, as a forward slide) instead of swinging the hips from one side to the other;
-`vr_flat_slide_bob` (0) of the walk's bob stays (the view's, the hands', the body's ride). The arms and the guns sit on
-that leant-back chest as they do on the running one (`flatplay::poseHands`' `SlideRig`): posed as he crouches, then moved
-as one rigid body about the middle of the shoulders. They take the turn of the shoulders' line
-(`vr_flat_slide_arms_turn`, 1: with the view turned off the slide's way the trunk's lean back is a tilt sideways, one
-shoulder down), a share of the chest's lean back about it (`vr_flat_slide_arms_lean`) and the shoulders' own move
-(`vr_flat_slide_arms_move`). The guns aim at the crosshair's point again from there and roll
-`vr_flat_slide_gun_tilt` of the shoulders' tilt. `vr_flatslidehands_test` (in `flatslide_test.sh`) measures each hand in
-the chest's frame, sliding against running. Its sound
+`vr_flat_slide_bob` (0) of the walk's bob stays (the view's, the hands', the body's ride). The arms and the guns tilt
+with that leant-back chest (`flatplay::poseHands`' `SlideRig`): posed as he crouches, then moved as one rigid body about
+the middle of the shoulders. They take the shoulders' tilt across the view (`vr_flat_slide_arms_turn`, 1: with the view
+turned off the slide's way the trunk's lean back is a tilt sideways, one shoulder down), and only a share of the chest's
+lean back (`vr_flat_slide_arms_lean`, 0.1) and of the shoulders' move (`vr_flat_slide_arms_move`, 0.4): more of either
+brings the guns up to the face. One gun alone is held near its place in a slide straight ahead (`slideOneGun`,
+`vr_flat_slide_one_up`, `_down`, `_in`, `_out`, `_near`): the whole tilt took a two-handed gun before the middle of the
+view one way and off the screen the other. The guns aim at the crosshair's point again from there and roll
+`vr_flat_slide_gun_tilt` of the shoulders' tilt. `vr_flatslidehands_test` (in `flatslide_test.sh`) measures each
+hand sliding against running: a gun's in the chest's frame, a free one off its shoulder, two guns' tilt against the
+shoulders', one gun's place on the screen. Its sound
 (`vr_slidesound.cpp`, `Misc/quakevr/make_slide_sounds.py`): a scuff as it starts, a scrape following the speed that
 fades as it slows and stops when it ends, `vr_flat_slide_sound` (0.6) loud. The pose is a little untidy on purpose:
 both feet roll `vr_flat_slide_foot_roll` (20) degrees to the right about the slide's way, and one leg

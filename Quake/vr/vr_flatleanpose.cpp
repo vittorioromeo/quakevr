@@ -512,7 +512,18 @@ constexpr int     slideEndBack                  = 3;   // the end: this many fra
 constexpr float   slideRigidMost                = 1.f; // units a slid gun may stand off the crouched one, on the screen
 constexpr float   slideTurnMost  = 1.5f; // degrees a slid gun may turn off the crouched one against the view
 constexpr float   slideDrawnMost = 1.f;  // units the drawn hand may stand off the pose's, on the screen
-constexpr float   handsOffMost   = 8.f;  // units a sliding hand may stand off the running one in the chest's frame
+// A sliding gun's hand off the running one in the chest's frame. Level with the running one would be 4 or less, but the
+// arms leave most of the chest's 32 degrees of lean back (vr_flat_slide_arms_lean): all of it has the guns at the face.
+// Arms of 11 units left behind by it are 6 off, and the share of the move not taken 1 to 2 more. Over handsOffGoal is listed.
+constexpr float handsOffMost  = 8.f;
+constexpr float handsOffGoal  = 4.f;
+constexpr float handsTiltMost = 8.f; // degrees the line between two guns' hands may tilt off the shoulders'
+constexpr float freeHangMost  = 6.f; // units a free hand may stand off the running one, both off its shoulder, upright
+// One gun alone, against the slide straight ahead with the arms not tilted (the case "before"), on the screen:
+constexpr float oneUpMost   = 1.f;   // units higher
+constexpr float oneSideMost = 1.5f;  // ... nearer the middle or further out
+constexpr float oneNearMost = 1.f;   // ... nearer the eye
+constexpr float oneInView   = 0.75f; // the hand at the receiver: within this share of the half width and height
 constexpr float slideShotDegMost = 0.25f; // degrees a shot may be off the crosshair's point (crouched still, looking down 30: up to 0.08)
 
 struct SlideSample
@@ -537,7 +548,10 @@ struct HandsMean
     float     bend{0.f};   // the elbow: 180 straight
     float     tilt{0.f};   // the shoulders' line on the screen, degrees (+ the right one lower)
     float     lean{0.f};   // the chest's up off the vertical, degrees
+    glm::vec3 hang{0.f};   // the wrist off its shoulder, upright: right, forward, up
     float     shot{0.f};   // the worst of the shot off the crosshair's point, clear of a wall ahead
+    float     apart{0.f};  // ... where its line stops off that point, units
+    float     depth{0.f};  // the deepest the gun is in a wall ahead
     bool      fires{true}; // ... and whether it fires there (flatsight::wallBlocksFire is the wall's own rule)
     bool      held{false};
 
@@ -546,12 +560,15 @@ struct HandsMean
         const float k = n > 0 ? 1.f / static_cast<float>(n) : 0.f;
         chest *= k;
         screen *= k;
+        hang *= k;
         reach *= k;
         bend *= k;
         tilt *= k;
         lean *= k;
     }
 };
+
+constexpr int slideArmsCount = 4; // (slideOffsets' last: the arms' turn onto the slid chest)
 
 struct HandsTest
 {
@@ -567,6 +584,9 @@ struct HandsTest
     bool           shots{false};
     bool           shot{false};
     HandsMean      run[2]{}, slide[2]{};
+    glm::vec3      before[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // the drawn hands of the case "before"
+    float          saved[slideArmsCount]{};                   // the arms' tunables, off for that case
+    int            gunHands{0}, overGoal{0};
     float          worst{0.f};
 };
 
@@ -1038,6 +1058,7 @@ struct HandsCase
     float       turn;   // the view's turn off there, once the slide's pose is in (+ left)
 };
 constexpr HandsCase handsCases[] = {
+    {"before", "forward", 0.f, 0.f}, // (the arms' tunables at 0: what one gun is held to)
     {"straight", "forward", 0.f, 0.f},
     {"left45", "forward", 0.f, 45.f},
     {"right45", "forward", 0.f, -45.f},
@@ -1084,17 +1105,38 @@ void handsSample(HandsMean (&out)[2], float viewPitch, float viewYaw)
         m.bend += degreesBetween(k.shoulder[h] - k.elbow[h], k.wrist[h] - k.elbow[h]);
         m.tilt += glm::degrees(za::atan2(-glm::dot(line, u), glm::dot(line, r)));
         m.lean += degreesBetween(c[0], glm::vec3{0.f, 0.f, 1.f});
+        const glm::vec3 arm = k.wrist[h] - k.shoulder[h];
+        m.hang += glm::vec3{glm::dot(arm, r), glm::dot(arm, f), arm.z};
         m.held = flatplay::heldIn(h) >= 0;
         if (m.held && !flatplay::meleeIn(h) && flatsight::wallDepth(h) <= 0.f)
         {
             float deg = 0.f, apart = 0.f;
             if (flatsight::shotOff(st, h, deg, apart))
             {
-                m.shot = za::max(m.shot, deg);
+                m.shot  = za::max(m.shot, deg);
+                m.apart = za::max(m.apart, apart);
             }
             m.fires = m.fires && route.fire[h];
         }
+        m.depth = za::max(m.depth, flatsight::wallDepth(h));
     }
+}
+
+void handsArms(bool on)
+{
+    for (int i = 0; i < slideArmsCount; i++)
+    {
+        setOffset(slideOffsetCount - slideArmsCount + i, on ? handsTest().saved[i] : 0.f);
+    }
+}
+
+void handsCheck(bool ok, const char* line)
+{
+    if (ok)
+    {
+        Con_Printf("flatslidehands: PASS %s\n", line);
+    }
+    handsTest().tally.check(ok, "flatslidehands", line);
 }
 
 void handsJudge()
@@ -1128,17 +1170,43 @@ void handsJudge()
                        m->fires ? "fires" : "STOP",
                        m->shot);
         }
+        char line[240];
+        if (t.at == 0)
+        {
+            t.before[h] = t.slide[h].screen;
+            continue;
+        }
         if (!t.slide[h].held)
         {
-            continue; // (a free hand is on the other's gun or hangs, down whatever the chest's lean)
+            // (It hangs or is on the other's gun: down from its shoulder, whatever the chest's lean.)
+            const glm::vec3 d   = t.slide[h].hang - t.run[h].hang;
+            const float     off = glm::length(d);
+            q_snprintf(line,
+                       sizeof(line),
+                       "%d:%d %s %s free: off its shoulder %.1f from the run's (%.1f %.1f %.1f)",
+                       p[0],
+                       p[1],
+                       c.name,
+                       hand,
+                       off,
+                       d.x,
+                       d.y,
+                       d.z);
+            handsCheck(t.slide[h].n >= 5 && off < freeHangMost, line);
+            continue;
         }
         const glm::vec3 d   = t.slide[h].chest - t.run[h].chest;
         const float     off = glm::length(d);
         t.worst             = za::max(t.worst, off);
-        char line[200];
+        t.gunHands++;
+        if (off >= handsOffGoal)
+        {
+            t.overGoal++;
+            Con_Printf("flatslidehands: OVER4 %d:%d %s %s %.1f\n", p[0], p[1], c.name, hand, off);
+        }
         q_snprintf(line,
                    sizeof(line),
-                   "%d:%d %s %s: in the chest's frame %.1f off the run's (%.1f %.1f %.1f), %d frames",
+                   "%d:%d %s %s: in the chest's frame %.1f off the run's (%.1f %.1f %.1f), %d frames, shot %.2f deg %.2f units, wall %.1f%s",
                    p[0],
                    p[1],
                    c.name,
@@ -1147,14 +1215,54 @@ void handsJudge()
                    d.x,
                    d.y,
                    d.z,
-                   t.slide[h].n);
+                   t.slide[h].n,
+                   t.slide[h].shot,
+                   t.slide[h].apart,
+                   t.slide[h].depth,
+                   t.slide[h].fires ? "" : ", does not fire");
         const bool ok = t.slide[h].n >= 5 && t.run[h].n >= 5 && off < handsOffMost && t.slide[h].fires &&
                         t.slide[h].shot < slideShotDegMost;
-        if (ok)
+        handsCheck(ok, line);
+        if (t.slide[1 - h].held)
         {
-            Con_Printf("flatslidehands: PASS %s\n", line);
+            continue;
         }
-        t.tally.check(ok, "flatslidehands", line);
+        // One gun alone: where it ends up on the screen.
+        const glm::vec3& at   = t.slide[h].screen;
+        const float      side = h == HAND_MAIN ? 1.f : -1.f;
+        const glm::vec3  o    = at - t.before[h];
+        const float      x    = za::abs(at.x) / za::max(at.z, 0.1f) / za::tan(glm::radians(0.5f * r_refdef.fov_x));
+        const float      y    = za::abs(at.y) / za::max(at.z, 0.1f) / za::tan(glm::radians(0.5f * r_refdef.fov_y));
+        q_snprintf(line,
+                   sizeof(line),
+                   "%d:%d %s %s alone on the screen: %.1f out %.1f up %.1f ahead of the old straight slide's, at %.2f %.2f of the half view",
+                   p[0],
+                   p[1],
+                   c.name,
+                   hand,
+                   side * o.x,
+                   o.y,
+                   o.z,
+                   x,
+                   y);
+        handsCheck(o.y < oneUpMost && za::abs(o.x) < oneSideMost && o.z > -oneNearMost && at.z > 0.f && x < oneInView &&
+                       y < oneInView,
+                   line);
+    }
+    if (t.at == 0)
+    {
+        handsArms(true);
+        return;
+    }
+    // Two guns: the hands tilt as the shoulders do, the lower shoulder's the lower (it was the higher one).
+    if (t.slide[HAND_MAIN].held && t.slide[HAND_OFF].held)
+    {
+        const glm::vec3 d     = t.slide[HAND_MAIN].screen - t.slide[HAND_OFF].screen;
+        const float     hands = glm::degrees(za::atan2(-d.y, d.x));
+        const float     body  = t.slide[HAND_MAIN].tilt;
+        char            line[160];
+        q_snprintf(line, sizeof(line), "%d:%d %s: the hands tilt %.1f degrees, the shoulders %.1f", p[0], p[1], c.name, hands, body);
+        handsCheck(za::abs(hands - body) < handsTiltMost, line);
     }
 }
 
@@ -1183,7 +1291,7 @@ void handsFrameTest()
     };
     const auto shoot = [&t]
     {
-        if (t.shots && !t.shot)
+        if (t.shots && !t.shot && t.at > 0)
         {
             t.shot = true;
             slideKeys("screenshot\n");
@@ -1230,6 +1338,10 @@ void handsFrameTest()
                     t.run[h] = t.slide[h] = HandsMean{};
                 }
                 t.shot = false;
+                if (t.at == 0)
+                {
+                    handsArms(false);
+                }
                 keys(true);
                 next(4);
             }
@@ -1279,7 +1391,9 @@ void handsFrameTest()
             break;
         default:
             keys(false);
+            handsArms(true);
             Con_Printf("flatslidehands: worst %.1f units off the run's place in the chest's frame\n", t.worst);
+            Con_Printf("flatslidehands: %d of %d gun hands %.0f units off or more\n", t.overGoal, t.gunHands, handsOffGoal);
             t.tally.verdict("flatslidehands");
             handsTest() = HandsTest{};
             break;
@@ -1310,6 +1424,10 @@ void handsTest_f()
     {
         t.shots = true;
         first++;
+    }
+    for (int i = 0; i < slideArmsCount; i++)
+    {
+        t.saved[i] = slideOffsets[slideOffsetCount - slideArmsCount + i]->value;
     }
     // (A shotgun alone, two shotguns, two nail pistols, the super nailgun.)
     constexpr int common[][2] = {{4, 0}, {4, 4}, {15, 15}, {7, 0}};

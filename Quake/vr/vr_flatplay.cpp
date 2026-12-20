@@ -5541,6 +5541,21 @@ struct ArmsOn
     return r;
 }
 
+// One gun alone (a long one in both hands above all) does not go as far as the arms do: it would come up before the
+// middle of the view with the view turned one way and off the screen the other. Held to a box about `front`, where the
+// slide straight ahead had it before the arms tilted, in the view's axes; the shoulders' tilt shows in what the box
+// leaves of its rise and drop, and in its roll (vr_flat_slide_gun_tilt). `side`: 1 the main hand's, -1 the off hand's.
+[[nodiscard]] glm::vec3 slideOneGun(const glm::vec3& p, const glm::vec3& front, const glm::vec3& aim, float side, float share)
+{
+    const glm::mat3 view  = axes(aim); // (forward, right, up)
+    const glm::vec3 d     = p - front;
+    const auto      most  = [](const Tunable& t) { return za::clamp(t.value, 0.f, 10.f); };
+    const float     ahead = za::max(glm::dot(d, view[0]), -most(vr_flat_slide_one_near));
+    const float out = za::clamp(side * glm::dot(d, view[1]), -most(vr_flat_slide_one_in), most(vr_flat_slide_one_out));
+    const float up  = za::clamp(glm::dot(d, view[2]), -most(vr_flat_slide_one_down), most(vr_flat_slide_one_up));
+    return glm::mix(p, front + view[0] * ahead + view[1] * (side * out) + view[2] * up, share);
+}
+
 // (hipcrouch) Through the crouch key's ease the body the hands are posed against follows the eye's ease: the standing
 // body and the fully crouched one, each off its own eye, blended by the crouch's share. The body's own crouch is not
 // linear in the eye's drop: near its end the pelvis comes down on the squat's floor (avatar's solveTorso, squatZ) and
@@ -6399,6 +6414,19 @@ void poseHands(hands::State& s, const glm::vec3& aim)
             // Leaning, posed upright and turned with the body; a punch's or a shove's swing after it, on the crosshair's point.)
             base = rig(handOnBody(upright, roots, h, aim, fs().local[h], eye - rig.shift, nudge + gunView) + nudge + gunView);
             base = onSlide(base); // (and onto the slid chest)
+            if (onSlide.on && heldIn(h) >= 0 && heldIn(1 - h) < 0 && !meleeIn(h))
+            {
+                // (The slide straight ahead: the crouched body faces the view.)
+                hands::State facing = upright;
+                facing.bodyYaw      = aim.y + flatsight::stanceYaw();
+                glm::vec3 frontRoots[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+                avatar::restShoulders(facing, frontRoots);
+                crouchEaseShoulders(facing, frontRoots);
+                const glm::vec3 front = rig(
+                    handOnBody(facing, frontRoots, h, aim, fs().local[h], eye - rig.shift, nudge + gunView) + nudge +
+                    gunView);
+                base = slideOneGun(base, front, aim, sideOf, flatmove::slideShare());
+            }
         }
         else
         {
