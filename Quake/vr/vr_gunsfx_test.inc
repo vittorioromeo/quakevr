@@ -1,6 +1,7 @@
 // vr_gunsfx_test.inc -- vr_gunsfx_test (included by vr_gunsfx.cpp, after its own code: it reads its state). Run it in a
-// map with the shotgun held (QC impulse 9 first): every shot's layers made and started, the variation within its
-// percent (none at 0), the rooms told apart and their tails longer the bigger the room, a small room and the open sky
+// map with a gun in the main hand (Misc/quakevr/gunsfx_test.sh: vr_test_give_wid 4;impulse 149, in VR after
+// vr_weapon_grip_mode 1; impulse 9 alone leaves the hand empty): every shot's layers made and started, the variation
+// within its percent (none at 0), the rooms told apart and their tails longer the bigger the room, a small room and the open sky
 // both found in the map with different tails, the casings' sounds by surface, the dry click (a tick in the hand, silent
 // at 0), every weapon's punch curve (a spike, a falling tail as long as its recoil's way back: Recovery 2x twice as
 // long, Haptic Punch 0 none), an action's place, and nothing with vr_gunsfx 0. Every setting put back.
@@ -80,6 +81,7 @@ void test_f()
     Cvar_SetQuick(&vr_gunsfx_vary, "4");
     const bool      sound  = true; // (checked above)
     const glm::vec3 eye    = geom::vec(cl_entities[cl.viewentity].origin) + glm::vec3{0.f, 0.f, 22.f};
+    const int       me     = cl.viewentity; // (the player: his shots)
     const float     org[3] = {eye.x, eye.y, eye.z};
 
     // 1. Every layer made from the game's sounds; every shot's layers started with it, from the hand that fired.
@@ -101,7 +103,7 @@ void test_f()
         const int thumps = playing(s.thump);
         float     vol = 1.f, pitch = 1.f;
         const int before = sfxSeat().state.lastShot.count;
-        (void)VR_SndShot(cl.viewentity, 1, sfx, org, &vol, 1.f, &pitch);
+        (void)VR_SndShot(me, 1, sfx, org, &vol, 1.f, &pitch);
         const LastShot& l  = sfxSeat().state.lastShot;
         const bool      ok = l.count == before + 1 && l.thump == s.thump && l.mech == s.mech && l.tail &&
                              (!sound || playing(s.thump) > thumps);
@@ -120,8 +122,34 @@ void test_f()
     {
         float     vol = 1.f, pitch = 1.f;
         const int before = sfxSeat().state.lastShot.count;
-        (void)VR_SndShot(cl.viewentity, 2, S_PrecacheSound("weapons/guncock.wav"), org, &vol, 1.f, &pitch);
+        (void)VR_SndShot(me, 2, S_PrecacheSound("weapons/guncock.wav"), org, &vol, 1.f, &pitch);
         check(sfxSeat().state.lastShot.count == before, "a shot's sound on another channel (CHAN_VOICE) layers nothing");
+    }
+    {
+        // The burst rifle's rounds: on your hand's channel (QC VR_FireBurstRound) and a grunt's CHAN_AUTO
+        // (army_burst_round), layered as every other gun is (gunsound, ROUND28: they had no thump, "only reverb").
+        sfx_t* burst  = S_PrecacheSound("vr/burst2.wav");
+        int    styled = 0;
+        for (const int chan : {SND_CHAN_HAND, SND_CHAN_HAND2, 0})
+        {
+            clear();
+            const int ent = chan == 0 ? 0 : me; // (a grunt's: any other entity)
+            float     vol = 1.f, pitch = 1.f;
+            const int before = sfxSeat().state.lastShot.count;
+            const int thumps = playing(thumpNames[KindShot]);
+            (void)VR_SndShot(ent, chan, burst, org, &vol, 1.f, &pitch);
+            const LastShot& l = sfxSeat().state.lastShot;
+            styled += l.count == before + 1 && l.thump == thumpNames[KindShot] && l.mech == mechTick &&
+                              playing(thumpNames[KindShot]) > thumps
+                          ? 1
+                          : 0;
+        }
+        check(styled == 3, "the burst rifle's round layered on your hands' channels and a grunt's CHAN_AUTO (%d of 3)", styled);
+        float     vol = 1.f, pitch = 1.f;
+        const int before = sfxSeat().state.lastShot.count;
+        (void)VR_SndShot(me, SND_CHAN_HAND, S_PrecacheSound("weapons/guncock.wav"), org, &vol, 1.f, &pitch);
+        check(sfxSeat().state.lastShot.count == before,
+              "the shotgun's sound on a hand's channel layers nothing (only a burst round's does)");
     }
 
     // 2. The variation: within 4 % (the volume 2 %), not all alike; none at 0.
@@ -130,7 +158,7 @@ void test_f()
     for (int i = 0; i < 40; i++)
     {
         float vol = 1.f, pitch = 1.f;
-        (void)VR_SndShot(cl.viewentity, 1, sg, org, &vol, 1.f, &pitch);
+        (void)VR_SndShot(me, 1, sg, org, &vol, 1.f, &pitch);
         lo = za::min(lo, pitch), hi = za::max(hi, pitch), vlo = za::min(vlo, vol), vhi = za::max(vhi, vol);
     }
     check(lo >= 0.96f && hi <= 1.04f && hi - lo > 0.02f, "pitch varied within 4%% (%.3f .. %.3f)", lo, hi);
@@ -140,7 +168,7 @@ void test_f()
     for (int i = 0; i < 10; i++)
     {
         float vol = 1.f, pitch = 1.f;
-        (void)VR_SndShot(cl.viewentity, 1, sg, org, &vol, 1.f, &pitch);
+        (void)VR_SndShot(me, 1, sg, org, &vol, 1.f, &pitch);
         lo = za::min(lo, pitch), hi = za::max(hi, pitch);
     }
     check(lo == 1.f && hi == 1.f, "no variation at 0 (%.3f .. %.3f)", lo, hi);
@@ -202,7 +230,7 @@ void test_f()
             clear();
             float       vol = 1.f, pitch = 1.f;
             const float o[3] = {at[i].x, at[i].y, at[i].z};
-            (void)VR_SndShot(cl.viewentity, 1, sg, o, &vol, 1.f, &pitch);
+            (void)VR_SndShot(me, 1, sg, o, &vol, 1.f, &pitch);
             tails[i] = sfxSeat().state.lastShot.tail;
         }
         Con_Printf("%s: small room at %.0f %.0f %.0f: %s; outdoors at %.0f %.0f %.0f: %s\n",
@@ -250,14 +278,14 @@ void test_f()
         sfx_t*    click  = S_PrecacheSound(dryClickName);
         const int pulses = sfxSeat().state.lastPulse[HAND_OFF].count;
         float     vol = 1.f, pitch = 1.f;
-        const int played = VR_SndShot(cl.viewentity, SND_CHAN_HAND2, click, org, &vol, 1.f, &pitch);
+        const int played = VR_SndShot(me, SND_CHAN_HAND2, click, org, &vol, 1.f, &pitch);
         check(played == 1 && sfxSeat().state.lastDry.hand == HAND_OFF &&
                   sfxSeat().state.lastPulse[HAND_OFF].count == pulses + 1 &&
                   sfxSeat().state.lastPulse[HAND_OFF].amplitude > 0.f,
               "an empty gun's click plays, a tick in its hand (the off hand)");
         Cvar_SetQuick(&vr_gunsfx_dryfire, "0");
         vol = 1.f, pitch = 1.f;
-        check(VR_SndShot(cl.viewentity, SND_CHAN_HAND, click, org, &vol, 1.f, &pitch) == 0 && sfxSeat().state.lastDry.silenced,
+        check(VR_SndShot(me, SND_CHAN_HAND, click, org, &vol, 1.f, &pitch) == 0 && sfxSeat().state.lastDry.silenced,
               "dry fire 0: no click");
         Cvar_SetQuick(&vr_gunsfx_dryfire, "1");
     }
@@ -336,7 +364,7 @@ void test_f()
     {
         float     vol = 1.f, pitch = 1.f;
         const int before = sfxSeat().state.lastShot.count;
-        (void)VR_SndShot(cl.viewentity, 1, sg, org, &vol, 1.f, &pitch);
+        (void)VR_SndShot(me, 1, sg, org, &vol, 1.f, &pitch);
         check(sfxSeat().state.lastShot.count == before && vol == 1.f && pitch == 1.f,
               "vr_gunsfx 0: the shot alone, as it was");
     }

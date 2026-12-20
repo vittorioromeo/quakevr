@@ -199,6 +199,14 @@ Open on 2026-11-28 (notes in archive/ROUND26.md; the named archive/ROUND25.md se
   vr_foegrab_ragdoll) and yanked hard loses the arm (the dismember's cut at its shoulder joint, the arm left in the
   hand as a limb to throw); it fights on one-armed. Needs: a yank measure on the held arm (the hand's speed or the
   hold's load over a threshold, as the leg's yank), the cut on a living active ragdoll, its one-armed animation.
+- **Swimming strokes heard more** (2026-12-20, a player's: "no 'woosh' for stroking"): strokes do play today, VR
+  (vr_physics_water.cpp, past its power gate, loud as the stroke was fast) and flat (vr_flatswim.cpp): under water
+  vr/swim_soft / swim_hard, at the surface the recorded strokes. Suggestion: a lower power gate and a floor on the
+  volume for slow strokes, and a short whoosh at the surface too, so every stroke is heard (ROUND28 "gunsound").
+- **Rope tension** (2026-12-20, the same player: "the rope could have a satisfying tensing"): a climbable rope plays
+  only its grip (vr_physsound.cpp ropeGrab) and a chain its clinks. Suggestion: a fibre creak when the rope takes the
+  player's weight (a grab after a fall, a swing's low point), louder with the load, made from our own creak/strain
+  recordings (no new downloads).
 - **Active ragdoll research** (2026-10-22): archive/FLINCH_RETROSPECTIVE.md, "Open items moved from BACKLOG.md".
 
 ## 8. Weapons, content and art
