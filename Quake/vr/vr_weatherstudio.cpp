@@ -33,12 +33,14 @@
 #include <glm/vec3.hpp>
 
 #include "cvars/vr_cvars_misc_r.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
 #include "thirdparty/imgui/imgui.h"
 #include "vr_api_host.h"
 #include "vr_armourstudio.hpp"
 #include "vr_deathstudio.hpp"
 #include "vr_geom.hpp"
 #include "vr_imgui.hpp"
+#include "vr_lightning.hpp"
 #include "vr_rain.hpp"
 #include "vr_rainmap.hpp"
 #include "vr_rainsound.hpp"
@@ -47,6 +49,7 @@
 #include "vr_seat.hpp"
 #include "vr_studiowalk.hpp"
 #include "vr_texstudio.hpp"
+#include "vr_thundersound.hpp"
 #include "vr_waveeditor.hpp"
 #include "vr_weaponstudio.hpp"
 #include "vr_weather.hpp"
@@ -113,6 +116,24 @@ constexpr Row soundRows[] = {
     {"sound", "Rain Volume", "%.2fx", "How loud the rain is heard, times the usual."},
     {"drops", "Single Drops", "%.2fx", "How often a single drop is heard close by, times the usual. 0: never."},
     {"windsound", "Wind Volume", "%.2fx", "How loud the wind and its gusts are heard, times the usual. 0: silent."},
+};
+constexpr Row stormRows[] = {
+    {"lightning",
+     "Flash Strength",
+     "%.2f",
+     "How strongly lightning lights up the sky and what lies under it. 0: no storm, no thunder."},
+    {"flashmin", "Shortest Wait", "%.0f s", "The least time from one strike to the next."},
+    {"flashmax", "Longest Wait", "%.0f s", "The most time from one strike to the next."},
+    {"strikenear",
+     "Nearest",
+     "%.1f km",
+     "How near it strikes at the nearest. The thunder comes 3 seconds later for each km: under 0.9 km a hard crack, over 2.6 a dull rumble."},
+    {"strikefar",
+     "Farthest",
+     "%.1f km",
+     "How far off it strikes at the farthest: dimmer, its bolt smaller, its thunder later and duller."},
+    {"bolts", "Bolts", "%.2f", "How many of the strikes show a bolt in the sky: 0 none, 0.5 every other one, 1 all."},
+    {"thunder", "Thunder Volume", "%.2fx", "How loud the thunder is, times the usual. 0: silent."},
 };
 
 struct Spot
@@ -496,6 +517,30 @@ void drawWindow()
             ImGui::ProgressBar(now, ImVec2{120.f, 0.f}, "");
             ImGui::SameLine();
             ImGui::TextDisabled(in > 0.0 ? "now %.2f, the next in %.0f s" : "now %.2f", static_cast<double>(now), in);
+        }
+        ImGui::SeparatorText("Storm");
+        for (const Row& r : stormRows)
+        {
+            slider(r);
+        }
+        ImGui::BeginDisabled(!lightning::stormy());
+        if (button("Strike Now", "A strike at once, with its thunder after it."))
+        {
+            lightning::strikeNow();
+        }
+        ImGui::EndDisabled();
+        if (lightning::stormy())
+        {
+            ImGui::SameLine();
+            ImGui::TextDisabled("the last %.1f km off, the next in %.0f s%s",
+                                static_cast<double>(lightning::last().km),
+                                lightning::nextIn(),
+                                thundersound::now().files == 0 ? " (no sound files)" : "");
+            if (vr_storm_flashes.value != 2.f)
+            {
+                ImGui::TextWrapped("Lightning Flashes is at %s in Options > Display and Graphics.",
+                                   vr_storm_flashes.value != 0.f ? "Soft" : "Off");
+            }
         }
         ImGui::SeparatorText("Sound");
         for (const Row& r : soundRows)

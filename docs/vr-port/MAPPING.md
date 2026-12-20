@@ -237,7 +237,7 @@ To rebuild the example from the checkout (what was committed):
 
 ## Weather
 
-Rain, wind and wet ground are not entities: each map's line in `quakevr/data/weather.txt` says them, so any map can have
+Rain, wind, wet ground and storms are not entities: each map's line in `quakevr/data/weather.txt` says them, so any map can have
 them without being compiled again. Easiest in the game: `vr_weatherstudio` (flat screen; Debug menu > Weather Studio)
 has a slider for each key, shows what is sheltered, and writes the line with Save for This Map or Save for the Campaign.
 
@@ -258,6 +258,11 @@ has a slider for each key, shows what is sheltered, and writes the line with Sav
   best mix of wet and dry, 1 flooded. A texture that gets too much or too little: Puddles in `vr_texstudio`.
 - `wetdark`, 0 to 0.95: how much darker stone and wood get where they are wet. `wetlights`, 0 to 4: how strongly
   lights lie on wet ground. Left out: the tunables `vr_rain_wet_dark` and `vr_rain_wet_lights`.
+- `lightning`, 0 to 1: a storm, and how strongly its flashes light up the sky and what lies under it (0, or left out: no
+  storm, no thunder). `flashmin`, `flashmax`: the fewest and the most seconds from one strike to the next (14 and 45; 3 at
+  the least). `strikenear`, `strikefar`: how many km off they are (1 and 5): the farther, the dimmer, and the thunder comes
+  3 seconds later for each km; under 0.9 km it is a hard crack, over 2.6 a dull rumble. `bolts`, 0 to 1: how many of them
+  show a bolt in the sky (0.5). `thunder`: how loud it is, times the usual (0: silent). A strike never hits anything.
 - A key left out is as usual. A map without a line (and without its campaign's) is exactly as before.
 
 **Trees that sway.** The cut-out (`{`) faces of a brush entity (func_illusionary, func_wall...) whose texture has bough,
@@ -273,7 +278,12 @@ out again within a few frames. A gust slants the rain further, but it still fall
 **Things in the rain.** Players, weapons, monsters and props the rain falls on get wet and drip after some seconds, and
 dry soon under a roof. No key: the tunables `vr_drips_rain`, `vr_drips_rain_time`, `vr_drips_rain_dry`.
 
-**Not in it:** grass and moss don't get the wet look; the Quest has the rain at half the drops, and no wet ground.
+**What lightning lights.** The sky, and what the rain's map says lies open to it (so a room needs a real ceiling here too);
+in a room only what the sky reaches. Everyone in a game sees the same strikes. Players can make the flashes soft or turn
+them off (Lightning Flashes, beside Rain): never hide anything a player needs in the dark between two of them.
+
+**Not in it:** grass and moss don't get the wet look; the Quest has the rain at half the drops, no wet ground, and
+lightning on the sky, the rain and the models only, not on the ground and the walls.
 
 ## Adding an entity
 

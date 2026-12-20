@@ -17381,3 +17381,34 @@ screens, and only a headset's eyes called it. Every tip was picked, timed, logge
   (kit, scratch/hub/tuttips/chainsaw_and_proposed_boards.png).
 - **Scenes:** tutorial_crouchtut (it started under the floor), tutorial_flashlight, _chainsaw, _fight, _kick, _holsters. The checklist's
   seven "the tutorial's ... step" lines say where to go and what comes up, rewritten in place.
+
+## thunder: lightning and thunder, set per map (branch agent/thunder, 2026-12-20)
+
+His request: thunder and lightning effects "customizable on a per-map basis in vr_weatherstudio", the thunder strong. **Off on every map**,
+the hub too: he sets its values. Proposed for the hub: lightning 0.6, flashmin 25, flashmax 90, strikenear 2, strikefar 6, bolts 0.35,
+thunder 0.9 (a rare, distant storm). The scene `vrstart_storm` sets a busier one for itself.
+
+- **Keys** (weather.txt, the Weather Studio's Storm, MAPPING.md): `lightning` (0: no storm), `flashmin`, `flashmax`, `strikenear`,
+  `strikefar` (km), `bolts`, `thunder`. Strike Now in the studio; `vr_lightning_strike [km] [degrees] [seed]`, `vr_lightning_hold`, `vr_lightning_info`.
+- **A strike** (vr_lightning.cpp): 2 to 4 uneven flickers, a bolt for a share of them, drawn on the sky itself, so behind everything and the
+  same for both eyes. Light goes to the clouds only: the moon and the stars stay as they are. The ground, walls, water, grass and moss take it
+  where the rain's map says the sky is open, models where they stand.
+- **Who sees which:** each strike comes from its number by a hash. With more than one player slot the hash starts from the map's name, so
+  all see the same strikes by the game's clock; nothing on the network, version 77. Alone, each load has others (a single-player demo
+  played again shows others than when it was recorded). That guests agree is tested on the numbers, not with two games.
+- **Comfort:** at most 3 flashes in any second (3000 strikes drawn, two as near as may be), the light's top held at 1.6 times Quake's full
+  light, what is brighter already untouched. The player's Lightning Flashes (`vr_storm_flashes`): Full, Soft (one slow swell at 0.35), Off (the thunder stays).
+- **Thunder** (vr_thundersound.cpp, make_thunder_sounds.py: synthesised, no recording): under 0.9 km a crack, over 2.6 a rumble, four takes each,
+  never one twice running, 3 s later for each km. Under a roof its bright part sinks, followed as you walk. The player's own ambience/thunder1.wav lies quietly under the nearer ones.
+- **Loudness** (the hub's terrace, the game's own mix recorded, loudest 0.4 s; over 180 Hz against the hub's typical level): near +10 to +11 dB, between
+  +9, far (4 km) +5 to +8, a rocket +12. The first version had 86 to 96% of its energy under 150 Hz, next to nothing on a laptop's or a headset's speakers.
+- **The Quest:** the sky, the bolt, the rain and the models flash; the ground and the walls don't (its world shader has no rain map). Not run on the headset.
+  **Proposed, not built** (it waits for the Quest's measurements, the same shader): the world's vertices carry three numbers (`centre`) that
+  ordinary faces don't use, and the shader hands one (`in_rim`) to each pixel already. Fill it at the load with "open sky" from the rain's map
+  (the Quest has it on the CPU), and add the flash times it times the baked light: no texture read, no new varying, about one multiply-add a
+  pixel, behind a branch. Its weak point: one value a corner, so it bleeds over big faces at a roof's edge. Cost estimated, not measured.
+- **On the merged build** (the calmer lake in it), medians of 0-255 between strikes and at a flash's height: the lake 45 56 89 -> 66 81 126,
+  the far water 52 58 80 -> 84 94 125, wet shore stone 30 29 33 -> 49 46 48, dark wet paving 8 7 7 -> 21 17 13; stone in a torch's light stays.
+- **Cost** (PC, ThinLTO, both eyes 2048x2048, his rain, the hub; GPU for the eyes, medians of three in turn): no storm 2.33 ms (lake) and 2.80
+  (hills), a storm between strikes the same, a flash held at its height 2.42 and 2.93. Not compared with a build without the code.
+- **Test:** `vr_lightning_test` (vrstart, flat and headset).

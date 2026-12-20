@@ -11,31 +11,37 @@
 #define QVR_WET_BLOCK  6
 #define QVR_WET_LIGHTS 16 // the most lights mirrored on it (vr_wetlights.hpp)
 
+// The rain's height map and how to read it: the world's, the liquids', the grass's and the moss's shaders.
+#define QVR_RAINMAP_GLSL                                                                                                                                          \
+    "#ifndef GL_ES\n"                                                                                                                                             \
+    "layout(std140, binding=6) uniform WetBlock\n"                                                                                                                \
+    "{\n"                                                                                                                                                         \
+    "	vec4	WetMap; // xy the rain map's corner, z one over a cell, w units a height step\n"                                                                       \
+    "	vec4	WetDims; // xy its cells, z wetness, w puddles\n"                                                                                                      \
+    "	vec4	WetFall; // xy units across for each unit down, zw the way the wind blows\n"                                                                           \
+    "	vec4	WetSky; // rgb the sky's light, for its reflection\n"                                                                                                  \
+    "	vec4	WetLook; // x how much the sheen grows at flat angles, y its lobe times the dry one's (under 1: broader), z the lights mirrored, w how dark it gets\n" \
+    "	vec4	WetStreak; // x a streak's length, y its breadth (slopes), z its strength, w the light mirrored fades out over this way\n"                             \
+    "	vec4	WetLights[32]; // each: xyz (w 1: where it is, 0: the way to it), then rgb\n"                                                                          \
+    "};\n"                                                                                                                                                        \
+    "layout(binding=19) uniform isampler2D WetRain;\n"                                                                                                            \
+    "float WetCell(ivec2 g, float z) // whether rain reaches height z in cell g\n"                                                                                \
+    "{\n"                                                                                                                                                         \
+    "	if (any(lessThan(g, ivec2(0))) || any(greaterThanEqual(g, ivec2(WetDims.xy))))\n"                                                                           \
+    "		return 0.0;\n"                                                                                                                                             \
+    "	ivec4 q = texelFetch(WetRain, g, 0);\n"                                                                                                                     \
+    "	if (q.x == -32768)\n"                                                                                                                                       \
+    "		return 0.0;\n"                                                                                                                                             \
+    "	z += 14.0; // (a step's foot, a slope in the cell)\n"                                                                                                       \
+    "	bool second = q.z != -32768 && z < float(q.y) * WetMap.w && z < float(q.z) * WetMap.w;\n"                                                                   \
+    "	return z >= float((second ? q.w : q.y) & ~1) * WetMap.w ? 1.0 : 0.0;\n"                                                                                     \
+    "}\n"                                                                                                                                                         \
+    "#endif\n"
+
 #define QVR_WORLD_FS_WET_FUNCTIONS                                                                                                                                             \
+    QVR_RAINMAP_GLSL                                                                                                                                                           \
     "#if !defined(GL_ES) && MODE != 2\n"                                                                                                                                       \
     "#define QVR_WET\n"                                                                                                                                                        \
-    "layout(std140, binding=6) uniform WetBlock\n"                                                                                                                             \
-    "{\n"                                                                                                                                                                      \
-    "	vec4	WetMap; // xy the rain map's corner, z one over a cell, w units a height step\n"                                                                                    \
-    "	vec4	WetDims; // xy its cells, z wetness, w puddles\n"                                                                                                                   \
-    "	vec4	WetFall; // xy units across for each unit down, zw the way the wind blows\n"                                                                                        \
-    "	vec4	WetSky; // rgb the sky's light, for its reflection\n"                                                                                                               \
-    "	vec4	WetLook; // x how much the sheen grows at flat angles, y its lobe times the dry one's (under 1: broader), z the lights mirrored, w how dark it gets\n"              \
-    "	vec4	WetStreak; // x a streak's length, y its breadth (slopes), z its strength, w the light mirrored fades out over this way\n"                                          \
-    "	vec4	WetLights[32]; // each: xyz (w 1: where it is, 0: the way to it), then rgb\n"                                                                                       \
-    "};\n"                                                                                                                                                                     \
-    "layout(binding=19) uniform isampler2D WetRain;\n"                                                                                                                         \
-    "float WetCell(ivec2 g, float z) // whether rain reaches height z in cell g\n"                                                                                             \
-    "{\n"                                                                                                                                                                      \
-    "	if (any(lessThan(g, ivec2(0))) || any(greaterThanEqual(g, ivec2(WetDims.xy))))\n"                                                                                        \
-    "		return 0.0;\n"                                                                                                                                                          \
-    "	ivec4 q = texelFetch(WetRain, g, 0);\n"                                                                                                                                  \
-    "	if (q.x == -32768)\n"                                                                                                                                                    \
-    "		return 0.0;\n"                                                                                                                                                          \
-    "	z += 14.0; // (a step's foot, a slope in the cell)\n"                                                                                                                    \
-    "	bool second = q.z != -32768 && z < float(q.y) * WetMap.w && z < float(q.z) * WetMap.w;\n"                                                                                \
-    "	return z >= float((second ? q.w : q.y) & ~1) * WetMap.w ? 1.0 : 0.0;\n"                                                                                                  \
-    "}\n"                                                                                                                                                                      \
     "float WetHash(vec2 p)\n"                                                                                                                                                  \
     "{\n"                                                                                                                                                                      \
     "	vec3 p3 = fract(vec3(p.xyx) * 0.1031);\n"                                                                                                                                \

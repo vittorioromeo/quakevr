@@ -196,6 +196,11 @@ bright). The engine picks one of the three at random (`vr_shootlights_client.cpp
 
 Ours, synthesised by `Misc/quakevr/make_wind_sounds.py` (2026-12-19): a stand-in until recordings are picked.
 
+### Thunder (`quakevr/sound/vr/weather/thunder_*.wav`)
+
+Ours, synthesised by `Misc/quakevr/make_thunder_sounds.py` (2026-12-20): no recording in them. The player's own
+`ambience/thunder1.wav` (id Software's) is played quietly under the nearer ones where their pak has it; it is not shipped.
+
 ### Rain sounds (`quakevr/sound/vr/weather/*.wav`)
 
 The rain (2026-12-19; he picked them by ear). Recordings from [Freesound](https://freesound.org), all released under
