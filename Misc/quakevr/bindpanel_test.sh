@@ -75,7 +75,9 @@ check $(inside "$P") "main menu (a pad): the panel inside its room"
 letters() { grep -oE 'menu panel drawn: [0-9]+ rows, letters [0-9.]+' <<<"$1" | grep -oE '[0-9.]+$' | head -1; }
 LK=$(letters "$K"); LS=$(letters "$SM")
 # (redmenu 2026-12-02: 7.75, was 8: the box is at menulayout3's caps, vr_menu_bindpanel_max_width 220 x _max_height
-# 300, and flatkick's twenty-first row gives 7.81 there, one column; a row more or a smaller box fails it again.)
+# 300, and flatkick's twenty-first row gives 7.81 there, one column; a row more or a smaller box fails it again.
+# astrapanels 2026-12-20: the twenty-second row gave 7.53; the caps are 228 x 320 now: 8.06, one column. Two columns need
+# some 370 across and the main menu leaves 225 left of its labels.)
 check $(awk -v a="${LK:-0}" 'BEGIN { print (a >= 7.75) ? 1 : 0 }') "main menu: the main rows' letters large ($LK menu units)"
 check $(awk -v a="${LK:-0}" -v b="${LS:-0}" 'BEGIN { print (b > 0 && b < a) ? 1 : 0 }') "vr_menu_bind_panel_scale 0.5: smaller letters ($LS)"
 # (menulayout: the room is taller now -- no build label under it -- so one column may give the larger letters: either.)
