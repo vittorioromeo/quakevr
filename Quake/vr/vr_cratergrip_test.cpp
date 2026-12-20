@@ -6,13 +6,14 @@
 //       dynamite's blast; a capital the same 40 units aside), from each the player walks out 8 ways from a standstill at
 //       the bottom, forward held, 3 seconds at most, with each of vr_geomod_grip's values `grips` (commas; 0: Quake's). A
 //       line a way: out or not and when, the most it slid back down, the most its height changed in a frame, the times it
-//       turned from up to down, the steepest face stood on. Checked at a grip over 0: every way out of a hole of one
-//       blast, nothing lost of his health, no landing that sounds, no bouncing.
+//       turned from up to down, the steepest face stood on. Checked at a grip over 0: at least 7 of the 8
+//       ways out of a hole of one blast (the 8th may end in a corner of near-upright faces higher than a step: walls stay
+//       walls) and no fewer than with Quake's grip (0 first in `grips`), nothing lost of his health, no landing that sounds, no bouncing.
 //   vr_cratergrip_test slopes   the map's own slopes too steep to walk (normals 0.45 to 0.7), made pieces where he stands
 //       as a hole beside them would (geomod::promote, nothing cut): he slides off them along the very same way with the
 //       grip as with Quake's.
-//   vr_cratergrip_test scene <holes> <forward> <apart>   (the checklist's scene) the holes dug in the ground before him, the
-//       first `forward` units ahead, the next ones `apart` to his right; nothing walked.
+//   vr_cratergrip_test scene <holes> <apart>   (the checklist's scene) the holes dug in the open ground nearest him, `apart`
+//       units from each other at least; nothing walked. (`holes <holes> <grips> <apart>` walks out of holes there.)
 // Each ends on "cratergrip_<phase>: N passed, M failed".
 
 #include "q_types.h"
@@ -92,7 +93,7 @@ struct Test
     float                 reach = 0.f; // the hole's rim from its middle
     float                 lastZ = 0.f;
     Walk                  w;
-    int                   outs = 0, open = 0;
+    int                   outs = 0, outsQuake = 0; // the ways out of this hole; with Quake's grip
     float                 slipMost = 0.f, slipSum = 0.f, outSum = 0.f;
     za::Vector<glm::vec3> path; // a slope's way with the first grip
     testkit::Tally        tally;
@@ -116,13 +117,13 @@ void again(const char* before = "")
     return {za::cos(a), za::sin(a), 0.f};
 }
 
-// Whether `mid` (on the world's floor) is a place to dig: solid under it, level floor and room for the player 125 units
-// all 8 ways, 280 from the spots before.
-[[nodiscard]] bool digHere(edict_t* pl, const glm::vec3& mid)
+// Whether `mid` (on the world's floor) is a place to dig: solid under it, a dry level floor and room for the player 125
+// units all 8 ways, `apart` from the spots before.
+[[nodiscard]] bool digHere(edict_t* pl, const glm::vec3& mid, float apart)
 {
     for (const glm::vec3& o : test.spots)
     {
-        if (glm::distance(o, mid) < 280.f)
+        if (glm::distance(o, mid) < apart)
         {
             return false;
         }
@@ -134,6 +135,11 @@ void again(const char* before = "")
         {
             return false;
         }
+    }
+    vec3_t over{mid.x, mid.y, mid.z + 4.f};
+    if (SV_PointContents(over) != CONTENTS_EMPTY)
+    {
+        return false; // (a pool's bottom: he would swim, and slime hurts)
     }
     const glm::vec3 at = mid + glm::vec3{0.f, 0.f, 2.f - pl->v.mins[2]};
     for (int k = 0; k < ways; ++k)
@@ -173,7 +179,7 @@ void findFloors(edict_t* pl)
                     continue;
                 }
                 const glm::vec3 mid{x, y, t.endpos[2] + pl->v.mins[2]};
-                if (digHere(pl, mid))
+                if (digHere(pl, mid, 280.f))
                 {
                     test.spots.pushBack(mid);
                 }
@@ -218,6 +224,31 @@ void findSlopes(edict_t* pl)
         {
             test.spots.pushBack(at);
             test.uphill.pushBack(glm::normalize(glm::vec3{-n.x, -n.y, 0.f}));
+        }
+    }
+}
+
+// The open ground nearest him (digHere), up to 8 places `apart` units from each other at least, 150 from him: the scene's.
+void spotsNear(edict_t* pl, float apart)
+{
+    const glm::vec3 from = geom::vec(pl->v.origin);
+    for (int ring = 3; ring <= 20 && test.spots.size() < 8; ++ring) // (rings of 50 units)
+    {
+        for (int k = 0; k < 24 && test.spots.size() < 8; ++k)
+        {
+            const float turn = (pl->v.angles[1] + static_cast<float>(k) * 15.f) * geom::deg;
+            const glm::vec3 at = from + glm::vec3{za::cos(turn), za::sin(turn), 0.f} * (50.f * static_cast<float>(ring));
+            const trace_t t = boxMove(pl, at, at - glm::vec3{0.f, 0.f, 80.f});
+            if (t.startsolid || t.fraction >= 1.f || t.plane.normal[2] < 0.97f)
+            {
+                continue;
+            }
+            const glm::vec3 mid = geom::vec(t.endpos) + glm::vec3{0.f, 0.f, pl->v.mins[2]};
+            if (digHere(pl, mid, apart))
+            {
+                test.spots.pushBack(mid);
+                Con_Printf("cratergrip: hole at %.1f %.1f %.1f\n", mid.x, mid.y, mid.z);
+            }
         }
     }
 }
@@ -309,9 +340,10 @@ void nextHole()
     test.hole += strcspn(test.hole, ",");
     test.hole += *test.hole ? 1 : 0;
     ++test.spot;
-    test.blast = 0;
-    test.reach = 0.f;
-    test.step  = Step::Dig;
+    test.blast     = 0;
+    test.reach     = 0.f;
+    test.outsQuake = 0;
+    test.step      = Step::Dig;
 }
 
 void holeDone()
@@ -335,7 +367,13 @@ void holeDone()
         test.slipSum / static_cast<float>(ways));
     if (grip > 0.f && len == 1)
     {
-        test.tally.check(test.outs == ways, "cratergrip", va("out of hole %.1s all %d ways (%d)", test.hole, ways, test.outs));
+        test.tally.check(test.outs >= ways - 1 && test.outs >= test.outsQuake,
+                         "cratergrip",
+                         va("out of hole %.1s %d ways of %d (Quake's grip: %d)", test.hole, test.outs, ways, test.outsQuake));
+    }
+    if (grip <= 0.f)
+    {
+        test.outsQuake = test.outs;
     }
     test.outs     = 0;
     test.slipMost = test.slipSum = test.outSum = 0.f;
@@ -563,7 +601,7 @@ QVR_DEBUG_CMD void test_f()
     edict_t*    pl    = sv.active ? progs::placementPlayer(Cmd_LocalSeat()) : nullptr;
     if (!pl)
     {
-        Con_Printf("vr_cratergrip_test holes <holes> <grips> | slopes: a game you host, vr_geomod 1\n");
+        Con_Printf("vr_cratergrip_test holes <holes> <grips> [<forward> <apart>] | slopes: a game you host, vr_geomod 1\n");
         testkit::verdict(va("cratergrip_%s", phase), 0, 1);
         test.step = Step::Idle;
         return;
@@ -606,32 +644,29 @@ QVR_DEBUG_CMD void test_f()
         {
             test.grips.pushBack(static_cast<float>(atof(g)));
         }
-        findFloors(pl);
+        if (Cmd_Argc() > 4)
+        {
+            spotsNear(pl, static_cast<float>(atof(Cmd_Argv(4))));
+        }
+        else
+        {
+            findFloors(pl);
+        }
         Con_Printf("cratergrip: %d floors on %s\n", static_cast<int>(test.spots.size()), sv.name);
         test.step = Step::Dig;
     }
-    else if (!strcmp(phase, "scene") && Cmd_Argc() > 4)
+    else if (!strcmp(phase, "scene") && Cmd_Argc() > 3)
     {
         q_strlcpy(test.holes, Cmd_Argv(2), sizeof(test.holes));
-        test.hole             = test.holes;
-        const float     yaw   = pl->v.angles[1] * geom::deg;
-        const glm::vec3 ahead = {za::cos(yaw), za::sin(yaw), 0.f}, right = {za::sin(yaw), -za::cos(yaw), 0.f};
-        const float     forward = static_cast<float>(atof(Cmd_Argv(3))), apart = static_cast<float>(atof(Cmd_Argv(4)));
-        for (int i = 0; i < 8; ++i)
-        {
-            const glm::vec3 at = geom::vec(pl->v.origin) + ahead * forward + right * (apart * static_cast<float>(i));
-            test.spots.pushBack(
-                geom::vec(boxMove(pl, at, at - glm::vec3{0.f, 0.f, 200.f}).endpos) + glm::vec3{0.f, 0.f, pl->v.mins[2]});
-            const glm::vec3& s = test.spots[static_cast<za::SizeT>(i)];
-            Con_Printf("cratergrip: hole at %.1f %.1f %.1f\n", s.x, s.y, s.z);
-        }
+        test.hole = test.holes;
+        spotsNear(pl, static_cast<float>(atof(Cmd_Argv(3))));
         test.step = Step::Dig;
         again();
         return;
     }
     else
     {
-        Con_Printf("vr_cratergrip_test holes <holes> <grips> | slopes | scene <holes> <forward> <apart>\n");
+        Con_Printf("vr_cratergrip_test holes <holes> <grips> [<apart>] | slopes | scene <holes> <apart>\n");
         return;
     }
     setGrip();

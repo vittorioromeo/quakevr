@@ -3154,6 +3154,7 @@ vr_finger_base_z|2|Tunables|Finger Base Z|Advanced Settings > Debug > Tunables >
 vr_maps_fetch|2|Tunables|Maps Fetch|Advanced Settings > Debug > Tunables > Maps Fetch
 vr_geomod_blast_radius_min|2|Tunables|Crater Radius Min|Advanced Settings > Debug > Tunables > Crater Radius Min
 vr_geomod_blast_radius_max|2|Tunables|Crater Radius Max|Advanced Settings > Debug > Tunables > Crater Radius Max
+vr_geomod_grip|2|Tunables|Crater Grip|Advanced Settings > Debug > Tunables > Crater Grip
 vr_geomod_blast_reserve|2|Tunables|Crater Brush Reserve|Advanced Settings > Debug > Tunables > Crater Brush Reserve
 vr_geomod_blast_ms|2|Tunables|Crater Build Budget|Advanced Settings > Debug > Tunables > Crater Build Budget
 vr_geomod_protect_across|2|Tunables|Protection Through Wall|Advanced Settings > Debug > Tunables > Protection Through Wall
@@ -6642,6 +6643,8 @@ vr_wind_grass|2|Tunables|Gusts: Grass|Advanced Settings > Debug > Tunables > Gus
 vr_wind_moss|2|Tunables|Gusts: Moss|Advanced Settings > Debug > Tunables > Gusts: Moss
 vr_wind_trees|2|Tunables|Gusts: Trees|Advanced Settings > Debug > Tunables > Gusts: Trees
 vr_wind_trees_calm|2|Tunables|Trees in a Calm|Advanced Settings > Debug > Tunables > Trees in a Calm
+vr_wind_flames|2|Tunables|Gusts: Flames|Advanced Settings > Debug > Tunables > Gusts: Flames
+vr_wind_flames_calm|2|Tunables|Wind: Flames|Advanced Settings > Debug > Tunables > Wind: Flames
 vr_wind_rain|2|Tunables|Gusts: Rain's Slant|Advanced Settings > Debug > Tunables > Gusts: Rain's Slant
 vr_wind_dust|2|Tunables|Gusts: Dust|Advanced Settings > Debug > Tunables > Gusts: Dust
 vr_wind_volume|2|Tunables|Sound: Volume|Advanced Settings > Debug > Tunables > Sound: Volume
@@ -6665,6 +6668,20 @@ vr_moss_cut_speed|2|Tunables|Cut: Blade Speed|Advanced Settings > Debug > Tunabl
 vr_moss_burn|2|Tunables|Burns|Advanced Settings > Debug > Tunables > Burns
 vr_moss_burn_blast|2|Tunables|Burn: Explosion Reach|Advanced Settings > Debug > Tunables > Burn: Explosion Reach
 vr_moss_burn_flame|2|Tunables|Burn: Flame Reach|Advanced Settings > Debug > Tunables > Burn: Flame Reach
+vr_tree_touch|2|Tunables|Trees: Boughs React|Advanced Settings > Debug > Tunables > Trees: Boughs React
+vr_tree_spring|2|Tunables|Trees: Spring|Advanced Settings > Debug > Tunables > Trees: Spring
+vr_tree_damping|2|Tunables|Trees: Swing Dies|Advanced Settings > Debug > Tunables > Trees: Swing Dies
+vr_tree_blast|2|Tunables|Trees: Blast|Advanced Settings > Debug > Tunables > Trees: Blast
+vr_tree_burn|2|Tunables|Trees: Burn|Advanced Settings > Debug > Tunables > Trees: Burn
+vr_tree_burn_blast|2|Tunables|Trees: Explosion Reach|Advanced Settings > Debug > Tunables > Trees: Explosion Reach
+vr_tree_burn_flame|2|Tunables|Trees: Flame Reach|Advanced Settings > Debug > Tunables > Trees: Flame Reach
+vr_tree_burn_spread|2|Tunables|Trees: Fire's Speed|Advanced Settings > Debug > Tunables > Trees: Fire's Speed
+vr_tree_burn_light|2|Tunables|Trees: Fire's Light|Advanced Settings > Debug > Tunables > Trees: Fire's Light
+vr_tree_burn_light_reach|2|Tunables|Trees: Fire's Light Reach|Advanced Settings > Debug > Tunables > Trees: Fire's Light Reach
+vr_tree_burn_light_shadows|2|Tunables|Trees: Fire's Shadows|Advanced Settings > Debug > Tunables > Trees: Fire's Shadows
+vr_tree_burn_lights|2|Tunables|Trees: Lit at Once|Advanced Settings > Debug > Tunables > Trees: Lit at Once
+vr_tree_burn_smoke|2|Tunables|Trees: Fire's Smoke|Advanced Settings > Debug > Tunables > Trees: Fire's Smoke
+vr_tree_burn_time|2|Tunables|Trees: Fire's Time|Advanced Settings > Debug > Tunables > Trees: Fire's Time
 vr_moss_fire_far|2|Tunables|Burn: Far Glow|Advanced Settings > Debug > Tunables > Burn: Far Glow
 vr_moss_fire_far_start|2|Tunables|Burn: Far Glow From|Advanced Settings > Debug > Tunables > Burn: Far Glow From
 vr_moss_fire_far_full|2|Tunables|Burn: Far Glow Full At|Advanced Settings > Debug > Tunables > Burn: Far Glow Full At
@@ -6859,9 +6876,9 @@ vr_shootlights_near|2|Tunables|Lamp Near-Miss Reach|Advanced Settings > Debug > 
 vr_shootlights_screen_sparks|2|Tunables|Broken Screen Sparks|Advanced Settings > Debug > Tunables > Broken Screen Sparks
 vr_shootlights_screen_reach|2|Tunables|A Light's Screen: Reach|Advanced Settings > Debug > Tunables > A Light's Screen: Reach
 vr_shootlights_attenuation|2|Tunables|Lamp Glass Sound Falloff|Advanced Settings > Debug > Tunables > Lamp Glass Sound Falloff
-vr_gate_transition|2|Tunables|Hub Portal Transition|Advanced Settings > Debug > Tunables > Hub Portal Transition
-vr_gate_transition_in|2|Tunables|Hub Portal Step|Advanced Settings > Debug > Tunables > Hub Portal Step
-vr_gate_transition_out|2|Tunables|Hub Portal Arrival|Advanced Settings > Debug > Tunables > Hub Portal Arrival
+vr_gate_transition|2|Tunables|Level Change Transition|Advanced Settings > Debug > Tunables > Level Change Transition
+vr_gate_transition_in|2|Tunables|Level Change Cover|Advanced Settings > Debug > Tunables > Level Change Cover
+vr_gate_transition_out|2|Tunables|Level Change Arrival|Advanced Settings > Debug > Tunables > Level Change Arrival
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -7390,6 +7407,7 @@ vr_startup_log|2|Debug - Profiling and Memory|Startup Trace in the Console|Advan
 |2|Debug - Profiling and Memory|Preset Revert Test: Off|Advanced Settings > Debug > Profiling and Memory > Preset Revert Test: Off
 |2|Debug - Profiling and Memory|GL Sync Report|Advanced Settings > Debug > Profiling and Memory > GL Sync Report
 |2|Debug - Profiling and Memory|GL State Reads Report|Advanced Settings > Debug > Profiling and Memory > GL State Reads Report
+|2|Debug - Profiling and Memory|Render Target Memory Test|Advanced Settings > Debug > Profiling and Memory > Render Target Memory Test
 |2|Debug - Profiling and Memory|ES Texture Read-Back Test|Advanced Settings > Debug > Profiling and Memory > ES Texture Read-Back Test
 |2|Debug - Profiling and Memory|Safe Mode Judge Test|Advanced Settings > Debug > Profiling and Memory > Safe Mode Judge Test
 |2|Debug - Profiling and Memory|Android Layer Test|Advanced Settings > Debug > Profiling and Memory > Android Layer Test
@@ -7537,6 +7555,7 @@ vr_handsource_force|2|Debug - Reports|Force Hands Synthesized|Advanced Settings 
 |2|Debug - Reports|Body Pitch Self-Test|Advanced Settings > Debug > Reports > Body Pitch Self-Test
 |2|Debug - Reports|Torch Lights|Advanced Settings > Debug > Reports > Torch Lights
 |2|Debug - Reports|Flame Wobble|Advanced Settings > Debug > Reports > Flame Wobble
+|2|Debug - Reports|Flame Wind Test|Advanced Settings > Debug > Reports > Flame Wind Test
 |2|Debug - Reports|Chainsaw Cord Hint|Advanced Settings > Debug > Reports > Chainsaw Cord Hint
 |2|Debug - Reports|Bullet Time Now|Advanced Settings > Debug > Reports > Bullet Time Now
 |2|Debug - Reports|Bullet Time Meter|Advanced Settings > Debug > Reports > Bullet Time Meter
@@ -8865,6 +8884,7 @@ vr_grapple_test_stuck|2|Debug - Automation & Self-Tests|Load Stuck|Advanced Sett
 |2|Debug - Automation & Self-Tests|The View Through A Gate, Read Back|Advanced Settings > Debug > Automation & Self-Tests > The View Through A Gate, Read Back
 |2|Debug - Automation & Self-Tests|The Hub Gate's Picture|Advanced Settings > Debug > Automation & Self-Tests > The Hub Gate's Picture
 |2|Debug - Automation & Self-Tests|Step Into The Hub's Portal|Advanced Settings > Debug > Automation & Self-Tests > Step Into The Hub's Portal
+|2|Debug - Automation & Self-Tests|Leave This Level Through The Fade|Advanced Settings > Debug > Automation & Self-Tests > Leave This Level Through The Fade
 |2|Debug - Automation & Self-Tests|Make The Missing Campaigns' Pictures|Advanced Settings > Debug > Automation & Self-Tests > Make The Missing Campaigns' Pictures
 |2|Debug - Automation & Self-Tests|Take The Hub Gate's Picture Again|Advanced Settings > Debug > Automation & Self-Tests > Take The Hub Gate's Picture Again
 |2|Debug - Automation & Self-Tests|Against A Gate's Frame|Advanced Settings > Debug > Automation & Self-Tests > Against A Gate's Frame
@@ -12317,6 +12337,11 @@ vr_moss_show|2|Ambient - Moss|Moss: Tint by Kind|Advanced Settings > Debug > Amb
 |2|Ambient - Moss|Burning Growth: Scene|Advanced Settings > Debug > Ambient > Moss > Burning Growth: Scene
 |2|Ambient - Moss|Burning Growth Test|Advanced Settings > Debug > Ambient > Moss > Burning Growth Test
 |2|Ambient - Moss|Moss Test|Advanced Settings > Debug > Ambient > Moss > Moss Test
+|2|Ambient - Moss|Trees: Info|Advanced Settings > Debug > Ambient > Moss > Trees: Info
+|2|Ambient - Moss|Trees: Burn the Nearest|Advanced Settings > Debug > Ambient > Moss > Trees: Burn the Nearest
+|2|Ambient - Moss|Trees: Cut the Nearest|Advanced Settings > Debug > Ambient > Moss > Trees: Cut the Nearest
+|2|Ambient - Moss|Trees: As New|Advanced Settings > Debug > Ambient > Moss > Trees: As New
+|2|Ambient - Moss|Tree Test|Advanced Settings > Debug > Ambient > Moss > Tree Test
 |2|Ambient - Moss|Saved Marks: Info|Advanced Settings > Debug > Ambient > Moss > Saved Marks: Info
 |2|Ambient - Moss|Saved Marks Test|Advanced Settings > Debug > Ambient > Moss > Saved Marks Test
 |2|Ambient - Moss|Reset This Page|Advanced Settings > Debug > Ambient > Moss > Reset This Page

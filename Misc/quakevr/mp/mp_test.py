@@ -9335,7 +9335,7 @@ def cratergrip(s):
     a.cmd("god; notarget; vr_geomod 1; vr_geomod_protect 0")
     b.cmd("god; notarget")
     since = a.mark()
-    a.cmd("vr_cratergrip_test scene r,g,d 200 170")
+    a.cmd("vr_cratergrip_test scene r,g,d 200")
     _, line = a.wait(r"cratergrip_scene: \d+ passed", 90, since, "the host's three holes")
     s.check("the host blasts three holes in the ground", " 0 failed" in line, line)
     spots = [tuple(float(v) for v in m) for m in
@@ -9357,6 +9357,8 @@ def cratergrip(s):
                 if far > 100.0:
                     break
         b.cmd("vr_mock_stick off 0 0")
+        if far <= 100.0:
+            s.note("not out: the hole at %s, he at %s" % (spot, at))
         return far, predict_report(b)
 
     worst, ways = 0.0, []
