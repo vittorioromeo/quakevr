@@ -7,4 +7,5 @@ server sv_autosave sv_debug net_main net_dgrm pr_cmds pr_edict pr_exec sv_main s
 shared world_hull host_state alias_settings image_pixels con_print main_sdl cmd common cvar cfgfile crc json mathlib miniz steam strlcat strlcpy wad zone
 shared net_transport net_bsd net_udp net_win net_wins net_wipx pl_linux pl_win sys_sdl_unix sys_sdl_win
 # Existing mixed engine units only. Keep shrinking this list.
-mixed gl_model host host_cmd quakedef
+shared save_queue gl_model host_session filelist host_queue
+mixed host host_cmd quakedef

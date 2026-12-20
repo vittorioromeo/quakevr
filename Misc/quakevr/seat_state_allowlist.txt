@@ -739,3 +739,21 @@ Quake/vr/vr_toolgun_roster.cpp|published ReplicatedMap One read-only toolgun ros
 Quake/vr/vr_toolgun.cpp|nextArmedReply PerMapConnection Rate limit catalogue replies per toolgun holder, cleared on disconnect and on map changes.
 Quake/world_hull.c|box_scratch NativeProcess Main-thread temporary box hull reused by immediately completed traces.
 Quake/world_hull.c|vis_scratch NativeProcess Visibility buffer reused by sequential main-thread BSP queries.
+Quake/host_session.c|session NativeProcess Host lifecycle operations bound once before subsystem initialization.
+Quake/host_session.c|host_lastrealtime NativeProcess Previous frame time for all seats.
+Quake/host_session.c|host_tickcount NativeProcess Total server ticks since startup.
+Quake/host_session.c|host_abortserver NativeProcess Main-thread process error recovery point.
+Quake/host_session.c|inerror NativeProcess Recursive error guard for the active main-thread recovery.
+Quake/filelist.c|demolist NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
+Quake/filelist.c|extralevels NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
+Quake/filelist.c|extralevels_generation NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
+Quake/filelist.c|extralevels_sorted NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
+Quake/filelist.c|knownmods NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
+Quake/filelist.c|maxlevelnamelen NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
+Quake/filelist.c|modlist NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
+Quake/filelist.c|savelist NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
+Quake/filelist.c|skylist NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
+Quake/filelist.c|map_parser NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
+Quake/filelist.c|addons NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
+Quake/host_queue.c|async_queue NativeProcess One queue drained on the game thread.
+Quake/save_queue.c|saves NativeProcess A single background writer serializes local save snapshots.

@@ -106,10 +106,9 @@ extern "C"
     void     Host_ShutdownServer(qboolean crash);
     qboolean Host_WriteConfiguration(void); // QVR: true when the config and tunables.cfg are on disk as they are now
     qboolean Host_WriteConfigurationToFile(
-        const char* name);               // QVR: one config file (vr_config_test: the game folder's, failing on purpose)
-    qboolean Host_ServerRunning(void);   // QVR: for local demo commands
-    float*   Host_ViewFrame(int* index); // QVR: local viewthing preview
-    void     Host_ReloadGame(const char* paths, qboolean vrCampaign); // QVR: validated game directories
+        const char* name);             // QVR: one config file (vr_config_test: the game folder's, failing on purpose)
+    float* Host_ViewFrame(int* index); // QVR: local viewthing preview
+    void   Host_ReloadGame(const char* paths, qboolean vrCampaign); // QVR: validated game directories
 
     // QVR: save comments are internal to pr_edict.c.
     void     Host_WaitForSaveThread(void);
