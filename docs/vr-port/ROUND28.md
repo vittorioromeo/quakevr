@@ -16839,3 +16839,21 @@ frame generation 2x, hidden window. Frame ms, beta 12 / beta 13 / fix:
   the flashlight, the sheen, the shadows, the shafts and the grass's wind, each off, change nothing.
 - The patch was there with the old hub map too, with nearly as many pixels: the new one only tipped the percentile. The test now runs
   with the rain off.
+
+## astrawater: the main thread's part of a carve's water (branch agent/astrawater, 2026-12-20)
+
+Point 1 of the review: geomodwater_test's 0.5 ms for the main thread passed. Real, and it goes with the flood's size.
+
+- **Where the time went** (stopwatches, Release, three games side by side, so the figures are high; e1m1's 37,000 cells and the
+  hall's 22,000):
+  - the old cells looked up: 0.15 to 0.42 ms, nearly all of the loop over the new cells (0.22 to 0.42). The rise matching is the rest;
+  - the pools' newly dry cells, not among the review's suspects: 0.14 to 0.53 ms. Only a waterfall needs them, and the hall has none;
+  - the brushes' hash: 0.01 to 0.04 ms with 9 to 272 brushes. Gather 0.01 to 0.09. Neither is the cause.
+- **Why on the pool:** both old floods and new are kept in the order they were found, so most carves could walk them side by side
+  without a hash. But three hall carves had only 17 to 26 % of their cells in the old order, and those would have stayed slow.
+- **Now** the job does both lookups at its end (`matchOld`) and keeps each cell's place in the old flood; `apply` reads it there. The
+  dry cells are looked for only if there is a waterfall. The old flood is the state's own: only `apply` and `reset` change it, and
+  both wait for the job.
+- **`vr_geomod_water cost`** says apply's parts: cells and brushes.
+- **Same result:** the old lookups run beside the new in a test build: 25 floods of the hall and e1m1, no cell different. Those had no
+  newly dry cell.
