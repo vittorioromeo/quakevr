@@ -8,6 +8,7 @@
 #include "vr_jobs.hpp"
 #include "vr_ragtool.hpp"
 #include "vr_arenadirector.hpp"
+#include "vr_arenawaves.hpp"
 #include "vr_armourdata.hpp"
 #include "vr_restocktest.hpp"
 #include "vr_meleeaudit.hpp"
@@ -116,6 +117,7 @@ extern "C" void VR_ServerInit()
     seatobs::registerFixtures();
     if (!isDedicated)
     {
+        arenawaves::registerCommands();
         flatkick::jumpTestInit();      // vr_flat_kick_jump_test (Debug > Tests; jumpkick)
         flatkick::disarmTestInit();    // vr_flat_kick_disarm_test (Debug > Tests; kickmelee)
         flatkick::tiltTestInit();      // vr_flat_kick_tilt_test (Debug > Tests; kickaim)

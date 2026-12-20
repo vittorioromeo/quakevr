@@ -109,7 +109,7 @@ Quake/vr/vr_music.cpp|musicCache Process Process-wide GOG install path and one-t
 Quake/vr/vr_music.cpp|trackAvailabilityHook LocalSink Optional interactive audio callback for live music codec availability.
 Quake/vr/vr_derived_models.cpp|hooks LocalSink Optional interactive visual and server limb-model producer hooks attached at host startup.
 Quake/vr/vr_client_view_sink.cpp|viewSink LocalSink Optional synchronous local-client presentation, debug overlay, studio, and listen-view sink attached on interactive hosts only.
-Quake/vr/vr_progs.cpp|localWorld LocalSink One interactive world receives load and save lifecycle events for local presentation only.
+Quake/vr/vr_clientworld.cpp|localWorld LocalSink One interactive world receives load and save lifecycle events for local presentation only.
 Quake/vr/vr_startup.cpp|progress LocalSink Startup trace and benchmark notifications for the optional local view only.
 Quake/vr/vr_runlogs.cpp|logs Process Owns the log files and console buffer from startup through exit, including crash reporting.
 Quake/vr/vr_startlog.cpp|trace Process The startup trace follows one executable across map and connection changes.
@@ -724,3 +724,9 @@ Quake/net_transport.c|messagesReceived NativeProcess Process network statistics 
 Quake/net_transport.c|unreliableMessagesSent NativeProcess Process network statistics across all sockets.
 Quake/net_transport.c|unreliableMessagesReceived NativeProcess Process network statistics across all sockets.
 Quake/vr/vr_seat_fixtures.cpp|localHost LocalSink Immutable local host test operations, registered before commands run.
+Quake/vr/vr_continue.cpp|saveIndex Process The game folder and menu save index are shared across seats.
+Quake/vr/vr_run_choices.cpp|description Process Main-thread run description scratch shared by the save browser and menu.
+Quake/vr/vr_arena_presets.cpp|editor Process One local preset editor launches a map and displays its report.
+Quake/vr/vr_clientworld.cpp|pending Process Compatibility messages for the loaded game, consumed by the local view.
+Quake/vr/vr_menu_session.cpp|menuQueries LocalSink Synchronous queries for menus on the local host.
+Quake/vr/vr_menu_session.cpp|localRun LocalSink Local run launch and verification bound before menu creation.

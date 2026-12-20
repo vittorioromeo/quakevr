@@ -1255,7 +1255,7 @@ void timingColumns(Columns& c, const Readers& r)
     column(c, "sound_channels", "%.1f", f.channels / n);
     column(c, "texts", "%.1f", f.texts / n);
 
-    const auto e = svstatus::countEdicts();
+    const auto e = svstatus::queries().countEdicts();
     column(c, "edicts", "%d", e.inUse);
     column(c, "edicts_high", "%d", e.highest);
     column(c, "monsters", "%d", e.monsters);

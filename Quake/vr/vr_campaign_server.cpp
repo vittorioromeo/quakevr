@@ -13,13 +13,6 @@
 #include "vr_scenario.hpp"
 #include "vr_campaign_hosted.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
-namespace qvr::campaign
-{
-bool loadNeedsDisconnect()
-{
-    return svs.maxclients != 1 || coop.value != 0.f || deathmatch.value != 0.f;
-}
-} // namespace qvr::campaign
 // Host_Map_f, the old server shut down (no game runs): the tutorial is always a single-player game of Quake's campaign,
 // however it is started (the start flow, the menus, the hub's button, the console). The author, 2026-11-23: after a
 // multiplayer test scene it kept the scene's client slots (maxplayers 4), and it behaved oddly. One player (the network

@@ -1075,7 +1075,7 @@ Quake/vr/vr_arenadirector.cpp|data 1
 Quake/vr/vr_arenadirector.cpp|nCombos 1
 Quake/vr/vr_arenadirector.cpp|nameText 1
 Quake/vr/vr_arenadirector.cpp|run 1
-Quake/vr/vr_arenawaves.cpp|@sv 9
+Quake/vr/vr_arenawaves.cpp|@sv 6
 Quake/vr/vr_arenawaves.cpp|run 1
 Quake/vr/vr_arenaxray.cpp|@cl 1
 Quake/vr/vr_arenaxray.cpp|@cl_entities 4
@@ -1609,19 +1609,9 @@ Quake/vr/vr_collectfx.cpp|@cls 1
 Quake/vr/vr_collectfx.cpp|items 1
 Quake/vr/vr_comfortfade.cpp|@cl 5
 Quake/vr/vr_config_diag.cpp|configTest 1
-Quake/vr/vr_continue.cpp|autosaveCount 1
-Quake/vr/vr_continue.cpp|autosaveHidden 1
-Quake/vr/vr_continue.cpp|autosaves 1
-Quake/vr/vr_continue.cpp|candidateCount 1
-Quake/vr/vr_continue.cpp|candidates 1
-Quake/vr/vr_continue.cpp|continueSave 1
-Quake/vr/vr_continue.cpp|continueScanned 1
 Quake/vr/vr_continue.cpp|inspectRefusal 1
 Quake/vr/vr_continue.cpp|inspected 1
-Quake/vr/vr_continue.cpp|launchSaveCount 1
-Quake/vr/vr_continue.cpp|launchSaves 1
 Quake/vr/vr_continue.cpp|testPackage 1
-Quake/vr/vr_continue.cpp|warnedMissing 1
 Quake/vr/vr_coopmarkers.cpp|@cl 27
 Quake/vr/vr_coopmarkers.cpp|@cl_entities 1
 Quake/vr/vr_coopmarkers.cpp|@cls 2
@@ -2960,7 +2950,7 @@ Quake/vr/vr_menu_props.inc|weaponWeightsStale 1
 Quake/vr/vr_menu_runsetup.inc|runSetup 1
 Quake/vr/vr_menu_search.inc|search 1
 Quake/vr/vr_menu_server.cpp|@qcvm 1
-Quake/vr/vr_menu_server.cpp|@sv 2
+Quake/vr/vr_menu_server.cpp|@sv 1
 Quake/vr/vr_menu_settings.inc|itemCollectionPageMode 1
 Quake/vr/vr_menu_toolgun.inc|toolgunCheats 1
 Quake/vr/vr_menu_tunables.inc|tunablesHelp 1
@@ -3655,7 +3645,7 @@ Quake/vr/vr_rubble.cpp|@cl_visedicts 1
 Quake/vr/vr_rules.cpp|@sv 3
 Quake/vr/vr_rules.cpp|mapRules 1
 Quake/vr/vr_runsetup.cpp|@qcvm 5
-Quake/vr/vr_runsetup.cpp|@sv 22
+Quake/vr/vr_runsetup.cpp|@sv 20
 Quake/vr/vr_runsetup.cpp|armedTally 1
 Quake/vr/vr_runsetup.cpp|checkTally 1
 Quake/vr/vr_runsetup.cpp|enemiesCheck 1
@@ -3972,7 +3962,7 @@ Quake/vr/vr_stereo_single.cpp|@r_refdef 12
 Quake/vr/vr_stereo_single.cpp|stereoSingleState 1
 Quake/vr/vr_studiowalk.cpp|@cl 4
 Quake/vr/vr_svstatus.cpp|@qcvm 1
-Quake/vr/vr_svstatus.cpp|@sv 8
+Quake/vr/vr_svstatus.cpp|@sv 7
 Quake/vr/vr_svstatus.cpp|state 1
 Quake/vr/vr_svtickprof.cpp|@sv 5
 Quake/vr/vr_takes.cpp|@cl 9
@@ -4929,8 +4919,6 @@ reviewed:Quake/vr/vr_climbrope_view.cpp|drawStats 1
 reviewed:Quake/vr/vr_climbrope_view.cpp|sinkParts 1
 reviewed:Quake/vr/vr_climbrope_view.cpp|sinkVerts 1
 reviewed:Quake/vr/vr_closeup_diag.cpp|coverage 1
-reviewed:Quake/vr/vr_continue.cpp|missingNames 1
-reviewed:Quake/vr/vr_continue.cpp|missingNew 1
 reviewed:Quake/vr/vr_coopmarkers.cpp|drawn 1
 reviewed:Quake/vr/vr_coopmarkers_test.inc|coopTest 1
 reviewed:Quake/vr/vr_ctrlicons.cpp|drawnStats 1

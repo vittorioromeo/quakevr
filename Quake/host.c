@@ -72,6 +72,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_game_caches.h"
 #include "vr/vr_svtickprof.h" // QVR: the server tick's profiler (vr_svtickprof)
 #include "vr/vr_api_host.h"
+#include "vr/vr_map_publish.h"
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_fs.h"
 #include "vr/vr_palette.h" // QVR: shared CPU palette
@@ -486,6 +487,7 @@ void Host_InitLocal (void)
 	Cvar_RegisterVariable (&temp1);
 
 	Host_FindMaxClients ();
+	VR_InitHostInfo (); // QVR: live read-only menu fields
 }
 
 

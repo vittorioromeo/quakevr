@@ -1611,7 +1611,6 @@ void init()
     Cmd_AddCommand("vr_waveeditor_close", close_f);
     Cmd_AddCommand("vr_waveeditor_test", waveeditorTest_f);
     Cmd_AddCommand("vr_waveeditor_load", load_f);
-    arenawaves::registerCommands();
 }
 
 void shutdown()

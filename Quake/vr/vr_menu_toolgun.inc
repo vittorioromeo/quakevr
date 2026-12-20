@@ -71,5 +71,5 @@ void findToolgunCheats()
     {
         return c.cvar->value != 0.f;
     }
-    return qvr::menuserver::cheatEnabled(CL_SeatIndex(), c.command);
+    return qvr::menuserver::local().cheatEnabled(CL_SeatIndex(), c.command);
 }

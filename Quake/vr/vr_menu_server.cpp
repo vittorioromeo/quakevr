@@ -5,6 +5,8 @@
 #include "Zancle/Base/Strcmp.hpp"
 namespace qvr::menuserver
 {
+namespace
+{
 bool cheatEnabled(int seat, const char* command)
 {
     const edict_t* player = progs::loopbackPlayer(seat);
@@ -39,23 +41,6 @@ bool stationaryInput(int seatIndex)
     const auto& cmd = svs.clients[slot].cmd;
     return cmd.forwardmove == 0.f && cmd.sidemove == 0.f;
 }
-bool allLocal()
-{
-    return server::localContacts();
-}
-bool deathmatchGame()
-{
-    return deathmatch.value != 0.f;
-}
-bool noMonsters()
-{
-    return sv.nomonsters;
-}
-bool qcTestsPresent()
-{
-    return progs::qcTestsPresent();
-}
-
 // Only the single player live preview queries this. A menu command can run outside any VM.
 bool monsterHunting()
 {
@@ -80,4 +65,9 @@ bool monsterHunting()
 }
 
 
+} // namespace
+void registerQueries()
+{
+    bind({monsterHunting, cheatEnabled, stationaryInput, server::localContacts, progs::qcTestsPresent});
+}
 } // namespace qvr::menuserver

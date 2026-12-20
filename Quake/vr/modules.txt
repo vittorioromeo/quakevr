@@ -366,7 +366,7 @@ shared process vr/vr_props
 shared process vr/vr_weapons
 client local vr/vr_brushlight vr/vr_worldrelight
 client local vr/vr_replica_map vr/vr_brush_upload
-shared process vr/vr_map_resources
+shared process vr/vr_menu_session vr/vr_map_resources vr/vr_clientworld vr/vr_campaign_select
 client local vr/vr_weapons_client
 shared replicated vr/vr_geomod_vis
 server authoritative vr/vr_progs
@@ -414,7 +414,8 @@ client local vr/vr_seatmixed_test
 server authoritative vr/vr_seat_mixed_server
 client local vr/vr_seatsync
 server authoritative vr/vr_seatsync_server
-server authoritative vr/vr_continue vr/vr_campaign_load
+shared process vr/vr_arena_presets vr/vr_continue vr/vr_run_choices
+server authoritative vr/vr_campaign_load
 client local vr/vr_gamedir vr/vr_gameplaypresets vr/vr_limits vr/vr_prepare
 client local vr/vr_prepare_pictures vr/vr_gatepictures
 server authoritative vr/vr_campaign_server vr/vr_gameplaypresets_server vr/vr_prepare_server vr/vr_limits_server
