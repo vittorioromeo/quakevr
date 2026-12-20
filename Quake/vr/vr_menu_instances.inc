@@ -1002,6 +1002,11 @@ void qvr::menu::runSetup_f()
     const char* what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
     if (!q_strcasecmp(what, "hub"))
     {
+        if (serverrules::remote()) // (typed by a guest: the teleporter's own comes to the host alone)
+        {
+            Con_Printf("Run Setup: the host chooses the run\n");
+            return;
+        }
         if (runSetupHubStart()) // (vrstart: its Next Run panel's choices, the run started at once)
         {
             return;
@@ -1029,6 +1034,17 @@ void qvr::menu::runSetup_f()
                 rows += " | ";
             }
             rows += item.label;
+            if (item.kind == Item::Cycle) // (each choice, for the tests: mp_guestpanels)
+            {
+                Con_Printf("Next Run row: %s = %s%s\n",
+                           item.label,
+                           item.choices[currentChoice(item)].label,
+                           lockedItem(item) ? " (locked)" : "");
+            }
+            else if (item.kind == Item::Info && item.info)
+            {
+                Con_Printf("Next Run line: %s\n", item.info());
+            }
         }
         Con_Printf("Next Run panel: %s\n", rows.cStr());
     }

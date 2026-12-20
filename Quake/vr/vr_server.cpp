@@ -122,6 +122,7 @@
 #include "vr_api_content.h"
 #include "vr_svstatus.hpp"
 #include "vr_hubchoice.hpp"
+#include "vr_runsetup.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "vr_netmove_server.hpp"
 #include "vr_predict_server.hpp"
@@ -3086,6 +3087,7 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
         statsi[STAT_QVR_MOVESTATE] |= static_cast<int>(strength * localmotion::shoveMax + 0.5f) << localmotion::shoveShift;
     }
     statsi[STAT_QVR_HUBCHOICE] = hubmark::chosenHere() + 1;
+    statsi[STAT_QVR_NEXTRUN]   = svs.maxclients > 1 && statsi[STAT_QVR_HUBCHOICE] > 0 ? runsetup::portalValues() : 0;
 }
 
 // QC's QVR_WPNFLAG_NOMAG (vr_defs.qc): a magazine gun with no magazine in (vr_reload.qc).

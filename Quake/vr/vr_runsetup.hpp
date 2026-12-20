@@ -120,6 +120,17 @@ void newGame(const char* map);
 void beforeMapLoad(bool loadingSave);
 
 
+// What the hub's teleporter would start the run with now, packed for the guests (STAT_QVR_NEXTRUN). Arena Mode: the
+// host's picks and the arena's own. A campaign: in co-op and deathmatch the teleporter is a plain changelevel (QC
+// VR_Run_HubAsks asks only outside both), so the run's values as they are, set when the hub's `map` ran; else the
+// host's picks.
+[[nodiscard]] int portalValues();
+
+// Choices packed into one positive number (never 0), and row `i`'s value out of it, -1 not known (nothing sent, a row
+// this protocol does not carry).
+[[nodiscard]] int packValues(int (*value)(int));
+[[nodiscard]] int packedValue(int packed, int i);
+
 // The hub (a VR map, not a run): the mutators back to their defaults (the presets stay as they are).
 void endRun();
 

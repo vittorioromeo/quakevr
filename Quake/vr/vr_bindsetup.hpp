@@ -123,6 +123,10 @@ struct PanelPictures
 // keycaps: mouse button `key`'s icon id ("mouse1".."mouse5", "mousewheelup", "mousewheeldown"), else nullptr.
 [[nodiscard]] const char* mouseGlyphId(int key);
 
+// What opens the menu for the current seat (its pad's Start, which nothing rebinds: Key_EventSeat), named as this
+// screen names it on that pad: "Start", "Menu", "Options", "+"; the keyboard's player: "Esc".
+[[nodiscard]] const char* menuButtonName();
+
 void registerCommands();
 
 } // namespace qvr::bindsetup

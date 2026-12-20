@@ -62,6 +62,8 @@ designated initializers (a line names only the fields it needs; the others defau
    place no hook reaches gets a new hook (a row in the table below), not an `if` on the mutator. Run
    `build/qvr_checks/qvr_checks.exe cvars_qc` after adding a `cvarh_` use.
 4. Tests: a line in `vr_run_check` (or its own), a checklist line and scenario.
+5. `packedRows[]` (vr_run_choices.cpp): its id and bits at the end, for a guest's Next Run panel (1 bit is left;
+   `vr_runsetup_test` fails without it).
 
 ### What a new weapon, monster or item needs
 
@@ -252,6 +254,17 @@ other mutator at its default (no starting gun with Melee Only). The `vr_runpick_
 run's Start is the player's own again. A new mutator is off in the arena unless it is added to `arenaRows`
 (vr_runsetup.cpp). Ironman is forced off for the arena run (`arenaValue`; the player's pick untouched): the arena allows no saving of any kind. The arena never autosaves (`VR_AutosaveAllowed`: Quake VR's own maps), and `save`, quicksave (key, gesture, menu) and the Save menu are refused there with "No saving in Arena Mode" (`VR_ArenaNoSave`, `VR_RunIronmanRefusesSave`); loading other saves stays allowed. No Continue row.
 `vr_runsetup arena` opens its screen directly (tests, screenshots).
+
+### Network games: whose choices
+
+The run starts on the host's side alone (a guest's `vr_runpick_*` never reach it), so a guest's Next Run panel is locked under
+"The host chooses the run." and shows what the teleporter would start with: `STAT_QVR_NEXTRUN`, every row's value in one
+number (`runsetup::portalValues`, `packValues`; sent in the hub of a game with more than one player slot). From a host
+without it (beta 13) each row says "Host's choice". The guest's own picks are neither shown nor written; the Run Setup
+screen keeps them, as its Start leaves the host for a game of his own.
+**Co-op and deathmatch:** the teleporter is a plain changelevel (QC `VR_Run_HubAsks`), so a campaign's run has the
+`vr_run_*` set when the hub's `map` ran (`newGame()`), on a dedicated server too: what the host changes on his own panel
+after that does not count there. Arena Mode takes his picks in every mode. Test: mp_test.py guestpanels, guestpanels_dedicated.
 
 ## Console and tests
 
