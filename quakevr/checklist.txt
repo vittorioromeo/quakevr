@@ -13,6 +13,8 @@
 # Session: VR
 
 [New: not yet sorted]
+VR: As a guest, climb a moving brush and a crate. Ask the host whether both feet find the surface. {tags:vr,body,multiplayer} {test:mp_coop_props}
+Flat-screen or VR: As a guest, preview a grunt with two different weapons on the toolgun, spawn it and compare both hands with the preview. {tags:vr,flatscreen,multiplayer,tools} {test:mp_coop_passive}
 
 [Start here: the desktop window's frame rate]
 VR: Options > Display and Graphics > Window Frame Rate When Not Focused on Automatic. Play in VR with the game window visible, then click another window on the desktop: the game window stays as smooth as before. {tags:vr,recording,graphics} {test:hub_start_test}
