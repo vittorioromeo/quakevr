@@ -1,3 +1,4 @@
+#include "vr_pose_hosts.hpp"
 // vr_avatar_lie.cpp -- the lying body's probe (archive/ROUND24.md, "Lying body: slide and prone, on the floor"): the local body
 // as last posed (avatar::pose captures it while a report or the test asks), measured against the real floor under the
 // player and the drawn eye. vr_body_lie_report prints it once; vr_body_lie_test lies down, gets up and slides (a
@@ -741,7 +742,7 @@ void sbPlace()
     const SlideBackCase& c = slideBackCases[sb.at];
     // The view turned so that the slide heads the way the test started facing (open floor from the start spot).
     // (Not setpos: it turns noclip on.)
-    avatarhost::place(CL_SeatIndex(), sb.start);
+    qvr::localpose::host().avatar.place(CL_SeatIndex(), sb.start);
     cl.viewangles[YAW]       = sb.startYaw - c.velOff;
     const int       keep     = sb.at;
     const glm::vec3 start    = sb.start;
@@ -1309,7 +1310,7 @@ void crouchAdsTest_f()
     if (cat.seatSlot >= 0)
     {
         // Seat 2's player (seat_join first) put 64 units ahead of seat 1, turned to face him: seat 1 sees him from the front.
-        cat.seatSlot = avatarhost::faceObserver(CL_SeatIndex(), 1, cl.viewangles[YAW]);
+        cat.seatSlot = qvr::localpose::host().avatar.faceObserver(CL_SeatIndex(), 1, cl.viewangles[YAW]);
         if (cat.seatSlot < 0)
         {
             Con_Printf("flatcrouchads: seat 2 is needed (a local coop game, seat_join)\n");

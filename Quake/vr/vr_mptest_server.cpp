@@ -28,6 +28,34 @@ namespace qvr::flatpress::detail
 extern const Host operations;
 void              testInit();
 } // namespace qvr::flatpress::detail
+namespace qvr::avatarhost
+{
+extern const Host operations;
+}
+namespace qvr::weight
+{
+extern const Host operations;
+}
+namespace qvr::view::observations
+{
+extern const Host operations;
+}
+namespace qvr::wounds
+{
+extern const Host operations;
+}
+namespace qvr::beastarmour::layout
+{
+extern const Host operations;
+}
+namespace qvr::modelcollide
+{
+extern const Host operations;
+}
+namespace qvr::weight
+{
+void registerDiagCommands();
+}
 #include "vr_mptest_hosted.hpp"
 #include "q_types.h"
 #include "cvars/vr_cvars_mp.hpp"
@@ -246,15 +274,23 @@ extern "C" void VR_MpTestInit(void)
     }
     // Register the network commands even on hosts that never initialize a local view.
     qvr::lagcomp::init();
-    static constexpr qvr::localpose::Hosts hosts{qvr::held::queries,
-                                                 qvr::handobs::queries,
-                                                 qvr::armourstudio::hosted::subject,
-                                                 qvr::posestudio::pages::hosted::subject,
-                                                 qvr::flatkick::operations,
-                                                 qvr::flatlegsweep::operations,
-                                                 qvr::flatpress::detail::operations};
+    static constexpr qvr::localpose::Hosts
+        hosts{qvr::held::queries,
+              qvr::handobs::queries,
+              qvr::armourstudio::hosted::subject,
+              qvr::posestudio::pages::hosted::subject,
+              qvr::flatkick::operations,
+              qvr::flatlegsweep::operations,
+              qvr::flatpress::detail::operations,
+              qvr::avatarhost::operations,
+              qvr::weight::operations,
+              qvr::view::observations::operations,
+              qvr::wounds::operations,
+              qvr::beastarmour::layout::operations,
+              qvr::modelcollide::operations};
     qvr::localpose::attach(hosts);
     qvr::flatpress::detail::testInit();
+    qvr::weight::registerDiagCommands();
     qvr::clientprefs::serverCommands();
     qvr::heldpose::serverCommands();
     qvr::playercolour::registerHue();

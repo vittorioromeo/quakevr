@@ -1,4 +1,5 @@
 #include "vr_view_observations.hpp"
+#include "vr_foegrab.hpp"
 #include "vr_progs.hpp"
 #include "vr_geom.hpp"
 #include "vr_box3d.hpp"
@@ -28,4 +29,10 @@ void weapons(za::FunctionRef<void(const Weapon&)> show)
                     geom::vec(ed->v.angles)});
     });
 }
+void grabDebug(const glm::vec3& eye)
+{
+    foegrab::neckDebugDraw(eye);
+    foegrab::grabDebugDraw(eye);
+}
+extern constexpr Host operations{.reach = reach, .weapons = weapons, .grabDebug = grabDebug};
 } // namespace qvr::view::observations

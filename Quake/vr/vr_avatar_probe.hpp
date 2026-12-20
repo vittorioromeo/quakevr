@@ -6,5 +6,5 @@ struct Hull
 {
     bool active{}, prone{}, crouched{}, back{};
 };
-[[nodiscard]] Hull probeSlotHull(int slot);
+[[nodiscard]] Hull probeHull(int seat);
 } // namespace qvr::avatar::detail

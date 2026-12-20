@@ -1,3 +1,4 @@
+#include "vr_pose_hosts.hpp"
 // vr_avatar_situp.cpp -- vr_prone_situp_test (liedown2, his VR note 2026-12-04 17:28: "when I'm laying down on the
 // ground, belly up, then I can see my torso is a little bit tilted towards the ceiling and my legs are also up ... And if
 // I bend over like I'm doing a sit-up in real life, it doesn't really match my torso position in the game"; archive/ROUND26.md,
@@ -28,7 +29,7 @@
 #include "cmd.h"
 #include "console.h"
 #include "client.h"
-#include "vr_avatar_probe.hpp"
+#include "vr_avatar_hosted.hpp"
 #include "vr_seat.hpp"
 #include "vr_hands.hpp"
 #include "vr_main.hpp"
@@ -469,7 +470,7 @@ void frame(const Body& b, const hands::State& s)
         g.roseWhileLying = false;
         return;
     }
-    const Hull h       = probeSlotHull(qvr::localmotion::host().serverSlot(CL_SeatIndex()));
+    const Hull h       = qvr::localpose::host().avatar.hull(CL_SeatIndex());
     const bool upright = d.kind == Kind::Standing || d.kind == Kind::StandUp;
     if (!upright)
     {
@@ -603,7 +604,7 @@ void watchFrame(const Body& b, const hands::State& s)
     if (g.total++ % g.watchEvery == 0)
     {
         const float floor = floorUnder(s.playerOrigin);
-        const Hull  h     = probeSlotHull(qvr::localmotion::host().serverSlot(CL_SeatIndex()));
+        const Hull  h     = qvr::localpose::host().avatar.hull(CL_SeatIndex());
         const auto  z     = [&](int bone) { return b.bones[bone].pos.z - floor; };
         const auto  el    = [&](int bone) { return elevation(b.bones[bone].rot[0]); };
         // (Three short lines: the console wraps a long one, and run.sh's filter keeps whole lines.)
@@ -659,8 +660,7 @@ void watchFrame(const Body& b, const hands::State& s)
 void situpTest_f()
 {
     tally.reset();
-    if (!vrActive() || cls.state != ca_connected ||
-        !probeSlotHull(qvr::localmotion::host().serverSlot(CL_SeatIndex())).active)
+    if (!vrActive() || cls.state != ca_connected || !qvr::localpose::host().avatar.hull(CL_SeatIndex()).active)
     {
         finish("no headset game here (the mock, a map)");
         return;

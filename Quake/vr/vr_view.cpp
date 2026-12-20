@@ -79,7 +79,7 @@
 #include "vr_flashlight.hpp"
 #include "vr_lighter.hpp"
 #include "vr_lighter_pose.hpp"
-#include "vr_foegrab.hpp"
+#include "vr_view_observations.hpp"
 #include "vr_gadget.hpp"
 #include "vr_gearlights.hpp"
 #include "vr_grasp.hpp"
@@ -7318,13 +7318,13 @@ extern "C" void VR_SetupViewEntities()
         dirparryviz::draw(s.head);                                                        // vr_dirparry_debug
         rope::debugDraw();                                                                // vr_debug_rope
         axestick::debugDraw(s.head, s.headAngles);                                        // vr_debug_embed
-        foegrab::neckDebugDraw(s.head);                                                   // vr_foegrab_necksnap_debug
-        foegrab::grabDebugDraw(s.head);         // vr_foegrab_lift_debug, vr_foegrab_throw_debug
-        bodyview::local().struggleDraw(s.head); // vr_struggle_debug
-        bodycontact::meleeArcDraw(s.head);      // vr_enemy_melee_arc_show
-        bodycontact::aimConeDraw(s.head);       // vr_enemy_aim_show
-        meleeshow::draw(s.head);                // vr_debug_melee_blades
-        flatkick::spotDraw();                   // vr_flat_kick_debug (kickspot)
+        if (qvr::svstatus::local().active)
+            qvr::localpose::host().view.grabDebug(s.head);
+        bodyview::local().struggleDraw(s.head);       // vr_struggle_debug
+        bodycontact::meleeArcDraw(s.head); // vr_enemy_melee_arc_show
+        bodycontact::aimConeDraw(s.head);  // vr_enemy_aim_show
+        meleeshow::draw(s.head);           // vr_debug_melee_blades
+        flatkick::spotDraw();              // vr_flat_kick_debug (kickspot)
         if (vr_debug_hand_bones.value)
         {
             drawHandBones();

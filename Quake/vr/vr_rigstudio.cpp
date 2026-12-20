@@ -1,3 +1,5 @@
+#include "vr_pose_hosts.hpp"
+#include "vr_armour_subject.hpp"
 // vr_rigstudio.cpp -- the Rig Studio: see vr_rigstudio.hpp (its mode, its scene, its camera's hook, the edits, undo and
 // redo, saving, the commands). The viewport is vr_rigstudio_view.cpp's, the windows vr_rigstudio_ui.cpp's.
 
@@ -1341,29 +1343,31 @@ void armourTestTick()
     armTest.waitFrames = 0;
     if (armTest.step == 0)
     {
-        armourCheck(agarmor::entityPieces(st.subject) == 0,
-                    va("%s spawned with the roll certain: bare (worn %d)", st.made.spawn, agarmor::entityPieces(st.subject)));
+        armourCheck(qvr::localpose::host().armour.pieces(st.subject) == 0,
+                    va("%s spawned with the roll certain: bare (worn %d)",
+                       st.made.spawn,
+                       qvr::localpose::host().armour.pieces(st.subject)));
         int mask = 0;
         setArmour(3, mask);
-        armourCheck(agarmor::entityPieces(st.subject) == 0, "red, no pieces: none worn");
+        armourCheck(qvr::localpose::host().armour.pieces(st.subject) == 0, "red, no pieces: none worn");
         for (int i = 0; i < agarmor::NumPieces; i++)
         {
             mask ^= 1 << i;
             setArmour(3, mask);
-            const int w = agarmor::entityPieces(st.subject);
+            const int w = qvr::localpose::host().armour.pieces(st.subject);
             armourCheck(w == mask, va("piece %d on: worn %d, wanted %d", i, w, mask));
         }
         for (int i = 0; i < agarmor::NumPieces; i++)
         {
             mask ^= 1 << i;
             setArmour(3, mask);
-            const int w = agarmor::entityPieces(st.subject);
+            const int w = qvr::localpose::host().armour.pieces(st.subject);
             armourCheck(w == mask, va("piece %d off: worn %d, wanted %d", i, w, mask));
         }
         setArmour(2, agarmor::allPieces);
-        armourCheck(agarmor::entityPieces(st.subject) == agarmor::allPieces, "yellow, All: all ten worn");
+        armourCheck(qvr::localpose::host().armour.pieces(st.subject) == agarmor::allPieces, "yellow, All: all ten worn");
         setArmour(0, agarmor::allPieces);
-        armourCheck(agarmor::entityPieces(st.subject) == 0, "None: none worn");
+        armourCheck(qvr::localpose::host().armour.pieces(st.subject) == 0, "None: none worn");
         setArmour(2, agarmor::allPieces);
         q_strlcpy(st.choice.spawn, "monster_vr_enforcer", sizeof(st.choice.spawn));
         st.choice.weapon  = 16;
@@ -1372,7 +1376,7 @@ void armourTestTick()
         armTest.step = 1;
         return;
     }
-    const int w = agarmor::entityPieces(st.subject);
+    const int w = qvr::localpose::host().armour.pieces(st.subject);
     armourCheck(w == agarmor::allPieces && st.made.armour == 2,
                 va("the next subject (%s) keeps yellow, All (worn %d)", st.made.spawn, w));
     setArmour(0, agarmor::allPieces);
@@ -2939,7 +2943,7 @@ void armour_f()
     Con_Printf("rigstudio armour: type %d, pieces %d (the subject wears %d)\n",
                st.choice.armour,
                st.choice.armourPieces,
-               st.subject > 0 ? agarmor::entityPieces(st.subject) : 0);
+               st.subject > 0 ? qvr::localpose::host().armour.pieces(st.subject) : 0);
 }
 
 void print_f()

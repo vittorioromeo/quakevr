@@ -1,3 +1,4 @@
+#include "vr_pose_hosts.hpp"
 // vr_avatar_roll.cpp -- vr_prone_roll_test (proneroll: vr_proneroll.hpp; archive/ROUND26.md, "proneroll"). First the reading
 // and its filter alone (head poses built from a body's length, roll and neck bend; the hands on the belly's side):
 // every roll read back, the line along the body, rolling over (smooth, one side change), a jittering pose at a side's
@@ -18,7 +19,7 @@
 #include "cmd.h"
 #include "console.h"
 #include "client.h"
-#include "vr_avatar_probe.hpp"
+#include "vr_avatar_hosted.hpp"
 #include "vr_seat.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_hand.hpp"
@@ -483,8 +484,7 @@ void rollTest_f()
 {
     tally.reset();
     pureChecks();
-    if (!vrActive() || cls.state != ca_connected ||
-        !probeSlotHull(qvr::localmotion::host().serverSlot(CL_SeatIndex())).active)
+    if (!vrActive() || cls.state != ca_connected || !qvr::localpose::host().avatar.hull(CL_SeatIndex()).active)
     {
         Con_Printf("%s: no headset game here (the mock, a map): the reading's checks only\n", NAME);
         tally.verdict(NAME);

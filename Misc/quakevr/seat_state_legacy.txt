@@ -1113,8 +1113,8 @@ Quake/vr/vr_avatar_climb.cpp|@cl 1
 Quake/vr/vr_avatar_feeltest.cpp|@cl 3
 Quake/vr/vr_avatar_feeltest.cpp|@cl_entities 1
 Quake/vr/vr_avatar_feeltest.cpp|@r_refdef 6
-Quake/vr/vr_avatar_hosted.cpp|@qcvm 3
-Quake/vr/vr_avatar_hosted.cpp|@sv 4
+Quake/vr/vr_avatar_hosted.cpp|@qcvm 1
+Quake/vr/vr_avatar_hosted.cpp|@sv 1
 Quake/vr/vr_avatar_leantest.cpp|@cl 2
 Quake/vr/vr_avatar_leantest.cpp|@r_refdef 2
 Quake/vr/vr_avatar_legs.cpp|@cl 7
@@ -1133,7 +1133,6 @@ Quake/vr/vr_avatar_motion.cpp|@cl 1
 Quake/vr/vr_avatar_pitch.cpp|@cl 3
 Quake/vr/vr_avatar_pitch.cpp|@r_refdef 3
 Quake/vr/vr_avatar_planktest.cpp|@cl 2
-Quake/vr/vr_avatar_probe_server.cpp|@sv 1
 Quake/vr/vr_avatar_roll.cpp|@cls 1
 Quake/vr/vr_avatar_ropetest.cpp|@cl 3
 Quake/vr/vr_avatar_ropetest.cpp|@cl_entities 1
@@ -2978,10 +2977,7 @@ Quake/vr/vr_modelcollide.cpp|@currentCtx 1
 Quake/vr/vr_modelcollide.cpp|@loop:for(intnum=1;num<cl.num_entities&&!found;num++) 1
 Quake/vr/vr_modelcollide.cpp|@loop:for(intnum=1;num<cl.num_entities;num++) 2
 Quake/vr/vr_modelcollide.cpp|chunks 1
-Quake/vr/vr_modelcollide.cpp|liveNear 1
 Quake/vr/vr_modelcollide.cpp|modelTris 1
-Quake/vr/vr_modelcollide.cpp|monsters 1
-Quake/vr/vr_modelcollide.cpp|nearby 1
 Quake/vr/vr_modelcollide.cpp|planes 1
 Quake/vr/vr_modelcollide.cpp|posedCache 1
 Quake/vr/vr_modelcollide.cpp|propPoints 1

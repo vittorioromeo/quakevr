@@ -1,3 +1,4 @@
+#include "vr_pose_hosts.hpp"
 // vr_avatar_lieback.cpp -- vr_prone_back_test (lieback, his note vrtesthall_2026-12-02_17-27-29: "If I'm laying down
 // and I raise my head up a little bit and my torso up a little bit so that I can see my legs and my pouch, the system
 // thinks I am crouching ... I also found it difficult to reach my holsters in that position ... they should stay near
@@ -19,7 +20,7 @@
 #include "cmd.h"
 #include "console.h"
 #include "client.h"
-#include "vr_avatar_probe.hpp"
+#include "vr_avatar_hosted.hpp"
 #include "vr_seat.hpp"
 #include "vr_hands.hpp"
 #include "vr_main.hpp"
@@ -199,7 +200,7 @@ void frame(const Body& b, const hands::State& s)
         g.roseWhileLying = false;
         return;
     }
-    const Hull h = probeSlotHull(qvr::localmotion::host().serverSlot(CL_SeatIndex()));
+    const Hull h = qvr::localpose::host().avatar.hull(CL_SeatIndex());
     if (g.stance == BackRaised || g.stance == BackPouch)
     {
         g.roseWhileLying = g.roseWhileLying || !h.prone;
@@ -314,8 +315,7 @@ void frame(const Body& b, const hands::State& s)
 void liebackTest_f()
 {
     tally.reset();
-    if (!vrActive() || cls.state != ca_connected ||
-        !probeSlotHull(qvr::localmotion::host().serverSlot(CL_SeatIndex())).active)
+    if (!vrActive() || cls.state != ca_connected || !qvr::localpose::host().avatar.hull(CL_SeatIndex()).active)
     {
         finish("no headset game here (the mock, a map)");
         return;

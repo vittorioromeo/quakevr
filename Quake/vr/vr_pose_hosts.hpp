@@ -31,6 +31,30 @@ namespace flatpress::detail
 {
 struct Host;
 }
+namespace avatarhost
+{
+struct Host;
+}
+namespace weight
+{
+struct Host;
+}
+namespace view::observations
+{
+struct Host;
+}
+namespace wounds
+{
+struct Host;
+}
+namespace beastarmour::layout
+{
+struct Host;
+}
+namespace modelcollide
+{
+struct Host;
+}
 namespace localpose
 {
 struct Hosts
@@ -42,6 +66,12 @@ struct Hosts
     const flatkick::Host&                     kick;
     const flatlegsweep::Host&                 sweep;
     const flatpress::detail::Host&            press;
+    const avatarhost::Host&                   avatar;
+    const weight::Host&                       weight;
+    const view::observations::Host&           view;
+    const wounds::Host&                       wounds;
+    const beastarmour::layout::Host&          beasts;
+    const modelcollide::Host&                 models;
 };
 [[nodiscard]] const Hosts& host();
 #ifndef QVR_CLIENT_TU

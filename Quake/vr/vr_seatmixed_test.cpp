@@ -1,3 +1,4 @@
+#include "vr_pose_hosts.hpp"
 // vr_seatmixed_test.cpp -- mixedseats (docs/vr-port/SPLITSCREEN.md, "Mixed VR + flat seats"), phase 1: vr_seat_mixed_test,
 // run in the mock headset (no -flatscreenmode) hosting a local coop game (maxplayers 2 or more):
 //   - the opt-in off: no desk seat, the desktop's devices seat 1's (as ever);
@@ -838,7 +839,7 @@ void leakFrame()
                 return;
             }
             // seat 1 put back where the VR stick found it (the later steps walk it where the map has room)
-            avatarhost::place(0, geom::vec(t.home0));
+            qvr::localpose::host().avatar.place(0, geom::vec(t.home0));
             geom::store(seatobs::fixture().spawn(0).origin, t.start0);
             geom::store(seatobs::fixture().spawn(1).origin, t.start1);
             pushKey(true);

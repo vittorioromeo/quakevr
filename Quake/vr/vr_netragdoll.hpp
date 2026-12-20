@@ -37,8 +37,8 @@ void clientSnapshotBegin(const SeatCtx& ctx);
 void clientSnapshotEnd(const SeatCtx& ctx);
 void clientFrame(const SeatCtx& ctx);
 // The owner's held-by mask is replicated even though exact limb-local grips are not.
-[[nodiscard]] bool holdsBody(int seatIndex, int hand);
-void               clientClear(const SeatCtx& ctx);
+[[nodiscard]] int heldBody(int seatIndex, int hand);
+void              clientClear(const SeatCtx& ctx);
 // After the ragdolls' drawing (VR_RagdollSwap): vr_mp_bodylog's frame.
 void logFrame(const SeatCtx& ctx);
 

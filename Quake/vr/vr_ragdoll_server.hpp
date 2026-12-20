@@ -4,17 +4,6 @@
 
 namespace qvr::ragdoll::server
 {
-// A listen client consumes the same pose immediately, before the next simulation step.
-// Only the view uses local hand masks. Remote recipients get their own hands in the snapshot.
-struct View
-{
-    void (*pose)(int num, const NetPose& step, int localHands);
-    void (*still)(int num, const NetPose& step, double time);
-    void (*remove)(int num);
-    void (*clear)();
-};
-void        attach(const View& view);
-const View* listenView();
 #ifdef QVR_SERVER_TU
 // The server's ragdolls as the client draws them (a listen server's: vr_box3d.cpp publishes after each step). Each
 // bone's body in the world: p_world = rot * (scale * p_rest) + pos (units); the bones from `bodies` on have none

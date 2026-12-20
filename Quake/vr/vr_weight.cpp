@@ -22,6 +22,8 @@
 
 #include "vr_seat_observations.hpp"
 #include "vr_weight_hosted.hpp"
+#include "vr_pose_hosts.hpp"
+#include "vr_svstatus.hpp"
 #include "vr_hand.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_seat.hpp"
@@ -107,7 +109,7 @@ struct MassCache
 {
     int             ent{0};
     const qmodel_t* model{nullptr};
-    float           setting{-1.f};
+    glm::vec3       boxSize{};
     unsigned        generation{0}; // props::settingsGeneration: a Size or Mass x changed while held weighs it again
     float           mass{0.f};
 };
@@ -155,12 +157,12 @@ struct WeightEaseSeat
     }
     MassCache&     c          = wSeat().massCache[hand];
     const unsigned generation = props::settingsGeneration();
-    if (c.ent == ent && c.model == model && c.setting == setting && c.generation == generation)
+    if (c.ent == ent && c.model == model && c.boxSize == boxSize && c.generation == generation)
     {
         return c.mass;
     }
-    c      = {ent, model, setting, generation, 0.f};
-    c.mass = hostedMass(ent, model->name);
+    c      = {ent, model, boxSize, generation, 0.f};
+    c.mass = svstatus::local().active ? localpose::host().weight.mass(ent, model->name) : 0.f;
     if (c.mass <= 0.f)
     {
         c.mass = props::estimateMass(model, boxSize);
@@ -274,7 +276,9 @@ void withStamina(Load& l)
             weapons::value(slot, weapons::Key::Balance) * 0.01f,
             za::max(weapons::value(slot, weapons::Key::Span), 1.f) * 0.01f);
     // Gibs on its blade: the sum of the masses, the balance point moved to them, each one's turn about the grip.
-    if (const glm::vec3 gibs = skeweredGibs(CL_SeatIndex(), h); gibs.x > 0.f)
+    if (const glm::vec3 gibs = svstatus::local().active ? localpose::host().weight.skeweredGibs(CL_SeatIndex(), h)
+                                                        : glm::vec3{0.f};
+        gibs.x > 0.f)
     {
         l.com.x = (mass * l.com.x + gibs.y) / (mass + gibs.x);
         l.mass  = mass + gibs.x;
@@ -516,12 +520,11 @@ za::U8 dropBits()
 static void table_f()
 {
     const Load held[2]{load(0), load(1)};
-    detail::printWeightTable(held);
+    localpose::host().weight.printWeightTable(held);
 }
 
 void registerCommands()
 {
-    registerDiagCommands();
     Cmd_AddCommand("vr_weight_table", table_f);
 }
 

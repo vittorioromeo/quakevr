@@ -1,5 +1,6 @@
 // Authoritative poses and snapshot reads. Caller-owned arrays only last until publish returns.
 #include "vr_ragdoll_server.hpp"
+#include "vr_ragdoll_view.hpp"
 #include "vr_ragdoll_skin.hpp"
 #include "vr_shared_world.hpp"
 #include <glm/geometric.hpp>
@@ -203,7 +204,7 @@ void publish(int              num,
     const auto count        = static_cast<za::SizeT>(bodies);
     ZA_MEMCPY(r.rot.data(), rot, count * sizeof(*rot));
     ZA_MEMCPY(r.pos.data(), pos, count * sizeof(*pos));
-    if (const auto* view = listenView())
+    if (const auto* view = localView())
         view->pose(num, r.pose(), heldBy);
 }
 
@@ -219,7 +220,7 @@ bool republish(int num, const Rig* rig, double time)
     // Keep poseTime unchanged for delta compression while local interpolation advances.
     r.stepTime = time;
     r.changed(false); // asleep: send the exact final pose once
-    if (const auto* view = listenView())
+    if (const auto* view = localView())
         view->still(num, r.pose(), time);
     return true;
 }
@@ -239,7 +240,7 @@ void unpublish(int num)
     }
     store.active.popBack();
     store.byNum[static_cast<za::SizeT>(num)] = 0;
-    if (const auto* view = listenView())
+    if (const auto* view = localView())
         view->remove(num);
 }
 
@@ -249,7 +250,7 @@ void unpublishAll()
     store.reference.clear();
     store.active.clear();
     store.byNum.clear();
-    if (const auto* view = listenView())
+    if (const auto* view = localView())
         view->clear();
 }
 

@@ -103,7 +103,6 @@ Quake/vr/vr_water.cpp|meshSite jobs::Site Process-wide worker statistics for wat
 Quake/vr/vr_normalmaps.cpp|normalmapSite jobs::Site Process-wide worker statistics for normal map generation.
 Quake/vr/vr_ragdoll_server.cpp|records SharedWorld Each active physics entity has one authoritative pose for all snapshot recipients.
 Quake/vr/vr_body_queries.cpp|localQueries LocalSink Read-only local physics queries and immediate editor overlays registered at engine startup.
-Quake/vr/vr_body_queries.cpp|local LocalSink One listen view dispatcher forwards poses to the local seats on the main thread.
 Quake/vr/vr_agrigbase.cpp|rigbaseState AssetCache Model measurements and derived rows depend on the mounted rig files and their generations.
 Quake/vr/vr_local_events.cpp|observers LocalSink Synchronous setting and test notifications for the local UI and voice notes only.
 Quake/vr/vr_music.cpp|musicCache Process Process-wide GOG install path and one-time missing-track log cache.
@@ -778,3 +777,6 @@ Quake/vr/vr_studio_world.cpp|localWorld LocalSink Local editor and fixture funct
 Quake/vr/vr_rigseq.cpp|rs Cache Sequence playback belongs to shared scene entities. ClientWorld clears the plays and map teardown releases their storage.
 Quake/vr/vr_local_motion.cpp|localPlayers LocalSink Immediate movement and identity queries keyed by the caller's local seat.
 Quake/vr/vr_seat_fixtures.cpp|localTests LocalSink Interactive test operations bound at startup. No player or map data.
+Quake/vr/vr_ragdoll_view.cpp|observer LocalSink One listen view dispatcher forwards poses to the local seats on the main thread.
+Quake/vr/vr_avatar_pitch.cpp|exits Scratch Water-exit ledge IDs used by the current pose lookup only.
+Quake/vr/vr_modelcollide.cpp|candidates Scratch Nearby colliders and their live subset are reset for each hand's query.

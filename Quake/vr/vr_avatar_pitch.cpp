@@ -15,7 +15,8 @@
 // follow the controllers from wherever the turned chest puts the shoulders.
 
 #include "vr_local_motion.hpp"
-#include "vr_avatar_hosted.hpp"
+#include "vr_map_resources.hpp"
+#include "vr_mem.hpp"
 #include "q_types.h"
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
@@ -160,6 +161,17 @@ constexpr float LEDGE_WATER_BELOW = 40.f; // units under the lip the water may s
     }
     return worldtrace::compiledLiquid(cl.worldmodel, p) != 0;
 }
+struct ExitScratch
+{
+    za::Vector<int> edges;
+    auto            members()
+    {
+        return mem::list(edges);
+    }
+};
+// seat-shared: one non-recursive lookup, reused on the main thread.
+mem::Scratch<ExitScratch> exits{"avatar exits"};
+
 
 // The nearest ledge of the world's ledge map (units from `head`, within `range`) you can climb out of the water at: its
 // top out of the water, water in the drop in front of it no more than LEDGE_WATER_BELOW under the lip. -1: none.
@@ -169,12 +181,13 @@ constexpr float LEDGE_WATER_BELOW = 40.f; // units under the lip the water may s
     {
         return -1.f;
     }
-    const ledges::Map* m = avatarhost::ledgeMap(CL_SeatIndex());
+    const ledges::Map* m = ledges::of(mapresources::world());
     if (!m)
     {
         return -1.f;
     }
-    za::Vector<int> near;
+    auto& near = exits.edges;
+    near.clear();
     m->nearby(head - glm::vec3{range}, head + glm::vec3{range}, near);
     float best = -1.f;
     for (const int i : near)
