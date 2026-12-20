@@ -494,6 +494,7 @@ bool resolvePhases(PhaseGpuSlot& s)
     }
     double  frameMs[PhaseCount]{};         // (vr_bench)
     za::U64 first = ~za::U64{0}, last = 0; // (the perf recorder's GPU span)
+    za::U64 eyesEnd = 0, submitBegin = 0;  // (submitFromEyes)
     for (int i = 0; i < s.recCount; i++)
     {
         const PhaseGpuRec& r = s.recs[i];
@@ -505,6 +506,8 @@ bool resolvePhases(PhaseGpuSlot& s)
         b               = profiler.graphics->result(s.queries[r.begin]);
         e               = profiler.graphics->result(s.queries[r.end]);
         const double ms = gpuScopeMs(b, e);
+        eyesEnd         = (r.phase == EyeL || r.phase == EyeR) && e > eyesEnd ? e : eyesEnd;
+        submitBegin     = r.phase == XrSubmit ? b : submitBegin;
         if (ms <= 0.0)
         {
             continue; // (an impossible span: none of the GPU span's ends either)
@@ -512,6 +515,10 @@ bool resolvePhases(PhaseGpuSlot& s)
         frameMs[r.phase] += ms;
         first = b < first ? b : first;
         last  = e > last ? e : last;
+    }
+    if constexpr (submitFromEyes)
+    {
+        frameMs[XrSubmit] += eyesEnd ? gpuScopeMs(eyesEnd, submitBegin) : 0.0;
     }
     const double eyes = eyesGpuMs(frameMs);
     profiler.graphics->gpuFrame(s.serial, &frameMs, last > first ? static_cast<double>(last - first) / 1e6 : 0.0, eyes, s.kept);
