@@ -37,11 +37,13 @@
 #include "vr_particles.hpp"
 #include "vr_profile.hpp"
 #include "vr_protocol.hpp"
+#include "vr_rainmap.hpp"
 #include "vr_random.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
+#include "vr_weather.hpp"
 #include "vr_wounds.hpp"
 
 #include "Zancle/Algorithm/Erase.hpp"
@@ -56,6 +58,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
 
 #include <cstdio>
@@ -91,10 +94,14 @@ struct Wet
     glm::vec3       lo{0.f}, hi{0.f}; // its box as last looked at
     glm::vec3       lastPos{0.f}, vel{0.f};
     bool            havePos{false};
-    int             drops{0}; // dropped since it was soaked (the test, vr_drips_info)
+    int             drops{0};      // dropped since it was soaked (the test, vr_drips_info)
+    bool            inRain{false}; // as last looked at
+    bool            rain{false};   // what wet it has is the rain's
 };
 
-constexpr za::SizeT maxWet = 96;
+constexpr za::SizeT maxWet    = 96;
+constexpr za::SizeT maxRained = 64;     // ... the rain adds none over this many (room for what swims)
+constexpr float     rainAway  = 1000.f; // units: ... nor further off than this
 za::Vector<Wet>     wets;
 
 // The saved game's wet things (its "// qvrwet" lines, saveLines): staged as the save is read (readSaveLines), taken by
@@ -165,6 +172,7 @@ const qmodel_t* lastWorld    = nullptr;
 int             lastWorldGen = -1; // (worldGeneration: the same map loaded again keeps cl.worldmodel, not cl_entities)
 za::SizeT       cursor       = 0;  // the round robin's start (wets, then bleeders)
 glm::vec3       eyes{0.f};
+float           rainLevel = 0.f; // how wet the rain gets things now (0: no rain)
 
 // The test's overrides (vr_drips_test): the rates (0: the tunables'), its probes.
 float    testRate       = 0.f;
@@ -355,9 +363,16 @@ void soak(Wet& w, int kind, const glm::vec3& lo, const glm::vec3& hi)
                    static_cast<double>(w.waterline));
     }
     w.wet    = 1.f;
+    w.rain   = false;
     w.liquid = kind == 2 ? Liquid::Slime : Liquid::Water;
     w.lastIn = cl.time;
     w.drops  = 0;
+}
+
+// Whether the rain falls on a thing in that box.
+[[nodiscard]] bool rainsOn(const glm::vec3& lo, const glm::vec3& hi)
+{
+    return rainLevel > 0.f && rainmap::rainsAt({0.5f * (lo.x + hi.x), 0.5f * (lo.y + hi.y), hi.z + 1.f});
 }
 
 // Looks at one thing: its box, its speed, in its liquid or not.
@@ -376,6 +391,7 @@ void look(Wet& w, const glm::vec3& lo, const glm::vec3& hi, float dt)
     w.hi           = hi;
     w.seen         = cl.time;
     const int kind = liquidAt({c.x, c.y, lo.z + 1.f});
+    w.inRain       = kind == 0 && rainsOn(lo, hi);
     if (kind != 0)
     {
         soak(w, kind, lo, hi);
@@ -426,7 +442,8 @@ void lookThing(int i, float dt)
     }
     if (!w)
     {
-        if (botLiq <= 0)
+        if (botLiq <= 0 &&
+            (rainLevel <= 0.f || wets.size() >= maxRained || glm::distance(lo, eyes) > rainAway || !rainsOn(lo, hi)))
         {
             return; // dry and out of any liquid: nothing to look after
         }
@@ -485,7 +502,7 @@ void lookOwn(float dt)
         }
         if (!w)
         {
-            if (liquidAt({0.5f * (lo.x + hi.x), 0.5f * (lo.y + hi.y), lo.z + 1.f}) <= 0)
+            if (liquidAt({0.5f * (lo.x + hi.x), 0.5f * (lo.y + hi.y), lo.z + 1.f}) <= 0 && !rainsOn(lo, hi))
             {
                 return;
             }
@@ -654,7 +671,19 @@ bool dry(Wet& w, float dt)
     }
     const float speed  = glm::length(w.vel);
     const float faster = 1.f + za::min(1.5f, za::clamp(vr_drips_dry_motion.value, 0.f, 10.f) * speed / 400.f);
-    w.wet -= dt / dryTime() * faster;
+    if (w.inRain && w.wet <= rainLevel)
+    {
+        w.wet       = za::min(w.wet + dt * rainLevel / za::clamp(vr_drips_rain_time.value, 0.1f, 120.f), rainLevel);
+        w.rain      = true;
+        w.liquid    = Liquid::Water;
+        w.waterline = w.hi.z - w.lo.z; // (all over)
+    }
+    else
+    {
+        const float most = za::clamp(vr_drips_rain.value, 0.01f, 1.f);
+        w.wet -= dt * faster * (w.rain ? most / za::clamp(vr_drips_rain_dry.value, 0.1f, 120.f) : 1.f / dryTime());
+        w.wet = w.inRain ? za::max(w.wet, rainLevel) : w.wet;
+    }
     if (w.wet <= 0.f)
     {
         if (vr_drips_debug.value)
@@ -1548,6 +1577,10 @@ void frame(const glm::vec3& head)
         }
     }
 
+    rainLevel = water && weather::raining() && rainmap::ready()
+                    ? za::clamp(vr_drips_rain.value, 0.f, 1.f) * za::sqrt(za::min(weather::now().rain, 1.f))
+                    : 0.f;
+
     // Looking: the client's models ten times a second, your own and the probes each frame.
     if (water)
     {
@@ -1704,6 +1737,16 @@ void landed(int liquid, const glm::vec3& where, const glm::vec3& normal, const g
 void noteBloodLanding()
 {
     counters.landed[0]++;
+}
+
+float ownWet()
+{
+    float most = 0.f;
+    for (const Wet& w : wets)
+    {
+        most = own(w.what) ? za::max(most, w.wet) : most;
+    }
+    return most;
 }
 
 float wetness(const entity_s* e)

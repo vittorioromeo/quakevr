@@ -6,7 +6,9 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -28,6 +30,7 @@
 #include "vr_rainmap.hpp"
 #include "vr_rainsound.hpp"
 #include "vr_trace_client.hpp"
+#include "vr_water.hpp"
 #include "vr_weather.hpp"
 #include "vr_wind.hpp"
 
@@ -64,12 +67,14 @@ struct RainState
 {
     int drops{0}, splashes{0};
     // the GPU timed: two marks round a view's rain
-    GLuint marks[2]{};
-    bool   marked{false};
-    double askedAt{-10.0};
-    float  inside{0.f}; // 0 in the open .. 1 under a roof (softly)
-    int    insideFrame{-1};
-    double gpuMs{0.0};
+    GLuint  marks[2]{};
+    bool    marked{false};
+    double  askedAt{-10.0};
+    float   inside{0.f}; // 0 in the open .. 1 under a roof (softly)
+    int     insideFrame{-1};
+    double  gpuMs{0.0};
+    float   ripplesOwed{0.f};
+    za::U32 rippleSeed{1u};
 };
 RainState rainState; // seat-shared: the last view's counts
 
@@ -297,6 +302,31 @@ void release()
         GL_DeleteQueriesFunc(2, rainState.marks);
     }
     rainState = RainState{};
+}
+
+void ripples(const weather::Weather& w)
+{
+    const float rate = za::clamp(vr_rain_ripples.value, 0.f, 60.f) * za::min(w.rain, 3.f) * PLATFORM_SHARE;
+    if (rate <= 0.f)
+    {
+        return;
+    }
+    const glm::vec3 eye   = geom::vec(r_refdef.vieworg);
+    rainState.ripplesOwed = za::min(rainState.ripplesOwed + rate * static_cast<float>(host_frametime), 2.f);
+    for (; rainState.ripplesOwed >= 1.f; rainState.ripplesOwed -= 1.f)
+    {
+        // (evenly over the ground ahead and round you; a drop that lands on no liquid makes none)
+        const glm::vec4 r   = rand4(rainState.rippleSeed++);
+        const float     a   = r.x * 6.2831853f;
+        const float     out = 24.f + 200.f * za::sqrt(r.y);
+        const glm::vec3 at  = eye + geom::vec(vpn) * 90.f + glm::vec3{za::cos(a) * out, za::sin(a) * out, 0.f};
+        rainmap::Fall   f;
+        if (rainmap::fallAt({at.x, at.y, eye.z}, f) && f.liquid && f.bottom < eye.z)
+        {
+            const glm::vec2 on = glm::vec2{at} + rainmap::slope() * (eye.z - f.bottom);
+            water::addRipple({on, f.bottom}, za::clamp(vr_rain_ripple_strength.value, 0.f, 10.f) * (0.6f + 0.8f * r.z), 0.6f);
+        }
+    }
 }
 
 void draw(const weather::Weather& w)

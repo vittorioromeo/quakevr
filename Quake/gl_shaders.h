@@ -531,6 +531,7 @@ DRAW_ELEMENTS_INDIRECT_COMMAND \
 "	vec4	detail; // QVR: the texture's detail (vr/vr_detail.cpp): s and t scales (s < 0: axes swapped), strength (0 none), layer\n"\
 "	vec4	extmat; // QVR: x/w generated normal/height multipliers; y/z external sheen/hardness\n"\
 "	vec4	retro; // QVR: retro textures (vr_retro.h): xy the texture's Quake size, z its set (0: the instance's)\n"\
+"	uvec4	spread; // QVR: the height under which each 15th of its texels lie, a byte each (VR_HeightSpread; 0: no heights)\n"\
 /* QVR END */ \
 "};\n"\
 "const uint\n"\
@@ -808,6 +809,9 @@ QVR_WORLD_VS_OUTPUTS // QVR: the world vertex shader's Quake VR outputs
 "	out_glow = instance.glow; // QVR\n"
 "	out_pdepth = instance.parallax * call.extmat.w; // QVR\n"
 "	out_uvclamp = call.uvclamp; // QVR\n"
+"#if !defined(GL_ES) && MODE != 2\n" // QVR: the wet ground's puddles (vr/vr_glsl_wet.h)
+"	out_spread = call.spread;\n"
+"#endif\n"
 "	out_detail = call.detail; // QVR\n"
 "	out_extmat = call.extmat; // QVR\n"
 "	out_aoself = instance.aoself; // QVR\n"
@@ -3995,16 +3999,23 @@ FRAMEDATA_BUFFER
 "        int speck = gl_VertexID / 6;\n"
 "        if (f.z > 0.5)\n"
 "        {\n"
-"            // On a liquid: a ring lying on it, growing.\n"
+"            // On a liquid: a ring lying on it, growing, three turns long.\n"
 "            if (speck > 0)\n"
 "                return;\n"
-"            float R = 5.0 + 3.0 * r2.z;\n"
+"            turn = (Whole.x + Part.x) / 3.0 + r.w;\n"
+"            s = fract(turn);\n"
+"            r2 = RainRand4(id ^ (uint(int(floor(turn))) * 40503u + 78u));\n"
+"            c = ce + mod(r2.xy * B - ce + Box.x, B) - Box.x;\n"
+"            if (!RainColumn(c, EyePos.z, f) || f.z < 0.5 || abs(f.y - EyePos.z) > Box.y)\n"
+"                return;\n"
+"            at = vec3(c - Fall.xy * f.y, f.y);\n"
+"            float R = 9.0 + 5.0 * r2.z;\n"
 "            float dist = length(EyePos - at);\n"
-"            fade = (1.0 - s) * (1.0 - smoothstep(Box.x * 0.6, Box.x, dist)) * smoothstep(Box.z, Box.z * 2.0, dist);\n"
+"            fade = smoothstep(0.0, 0.12, s) * (1.0 - s) * (1.0 - smoothstep(Box.x * 0.6, Box.x, dist)) * smoothstep(Box.z, Box.z * 2.0, dist);\n"
 "            vec3 l = RainLit(at, c, f.y) * Look.x + Look.y;\n"
 "            float lum = clamp(max(l.r, max(l.g, l.b)), 0.0, 1.0);\n"
-"            vColor = vec4(l * Tint.rgb * 0.6, 0.35 * lum) * (fade * Look.z);\n"
-"            vRing = vec3(k, 0.25 + 0.65 * s);\n"
+"            vColor = vec4(l * Tint.rgb * 1.1, 0.4 * lum) * (fade * Look.z);\n"
+"            vRing = vec3(k, 0.12 + 0.66 * s);\n"
 "            gl_Position = fade > 0.01 ? ViewProj * vec4(at + vec3(k * R, 1.0), 1.0) : vec4(2.0, 2.0, 2.0, 1.0);\n"
 "            return;\n"
 "        }\n"
@@ -4051,10 +4062,14 @@ FRAMEDATA_BUFFER
 "{\n"
 "    if (vRing.z > 0.0)\n"
 "    {\n"
-"        // a ring of texels, as if painted on the liquid\n"
-"        vec2 q = (floor(vRing.xy * 6.0) + 0.5) / 6.0;\n"
-"        if (abs(length(q) - vRing.z) > 0.1)\n"
+"        // two soft crests, as the real ripples' (vr/vr_water.cpp), the inner one weaker\n"
+"        float d = length(vRing.xy);\n"
+"        vec2 u = (d - vRing.z * vec2(1.0, 0.5)) / vec2(0.11, 0.09);\n"
+"        float crest = exp(-u.x * u.x) + 0.5 * exp(-u.y * u.y);\n"
+"        if (crest < 0.04 || d > 1.0)\n"
 "            discard;\n"
+"        Out = vColor * crest;\n"
+"        return;\n"
 "    }\n"
 "    Out = vColor;\n"
 "}\n";

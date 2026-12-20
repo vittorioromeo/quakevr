@@ -3547,9 +3547,10 @@ constexpr float kMaxRipple  = 24.f; // units, one ripple's height at most (kMaxS
 struct RippleEvent
 {
     glm::vec3       at{0.f};
-    double          time  = 0.0;
-    float           amp   = 0.f; // units at its start (0: none)
-    const qmodel_t* world = nullptr;
+    double          time    = 0.0;
+    float           amp     = 0.f; // units at its start (0: none)
+    const qmodel_t* world   = nullptr;
+    float           seconds = 0.f; // it dies down to a third in (0: vr_water_ripple_decay)
 };
 za::Array<RippleEvent, kMaxRipples> rippleEvents;
 
@@ -3561,7 +3562,8 @@ za::Array<RippleEvent, kMaxRipples> rippleEvents;
         return 0.f;
     }
     const float rise = za::min(age / 0.1f, 1.f);
-    return e.amp * rise * rise * (3.f - 2.f * rise) * za::exp(-age / za::clamp(vr_water_ripple_decay.value, 0.1f, 10.f));
+    return e.amp * rise * rise * (3.f - 2.f * rise) *
+           za::exp(-age / za::clamp(e.seconds > 0.f ? e.seconds : vr_water_ripple_decay.value, 0.1f, 10.f));
 }
 
 // This view's ripples into the frame data (the ones still there, packed).
@@ -3610,7 +3612,7 @@ void fillRipples()
 
 } // namespace
 
-void addRipple(const glm::vec3& at, float strength)
+void addRipple(const glm::vec3& at, float strength, float seconds)
 {
     if (vr_water_ripples.value <= 0.f || !cl.worldmodel || VR_NoLiquidEffects(cl.worldmodel, &at.x))
     {
@@ -3633,7 +3635,8 @@ void addRipple(const glm::vec3& at, float strength)
         if (e.amp > 0.f && e.world == cl.worldmodel && age >= -0.15 && age < 0.15 && za::abs(e.at.z - at.z) < 2.f &&
             glm::distance(glm::vec2{e.at}, glm::vec2{at}) < 16.f)
         {
-            e.amp = za::min(za::max(e.amp, amp) + 0.3f * za::min(e.amp, amp), kMaxRipple);
+            e.seconds = amp > e.amp ? seconds : e.seconds;
+            e.amp     = za::min(za::max(e.amp, amp) + 0.3f * za::min(e.amp, amp), kMaxRipple);
             return;
         }
     }
@@ -3651,7 +3654,7 @@ void addRipple(const glm::vec3& at, float strength)
             slot    = &e;
         }
     }
-    *slot = {at, cl.time, amp, cl.worldmodel};
+    *slot = {at, cl.time, amp, cl.worldmodel, seconds};
     if (developer.value >= 2)
     {
         Con_Printf("VR ripple: %.1f %.1f %.1f, %.2f units\n", at.x, at.y, at.z, amp);

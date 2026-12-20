@@ -23,6 +23,7 @@
 #include "cvars/vr_cvars_misc_r.hpp"
 #include "vr_api_host.h"
 #include "vr_api_render.h"
+#include "vr_drips.hpp"
 #include "vr_geom.hpp"
 #include "vr_rain.hpp"
 #include "vr_rainmap.hpp"
@@ -33,6 +34,7 @@
 #include "vr_wind.hpp"
 #include "vr_windsound.hpp"
 #include "vr_weatherstudio.hpp"
+#include "vr_wetlights.hpp"
 
 #include <string.h>
 
@@ -68,6 +70,7 @@ struct Test
     glm::vec2        gustWas{0.f};
     glm::dvec2       gustSum{0.0}, gustFrom{0.0}, gustFar{0.0}; // carried: summed by frame, and as told
     bool             gustShelter{false};
+    double           started{0.0}, wetAt{0.0}; // cl.time put there; s until wet
 };
 Test test; // seat-shared: one test at a time
 
@@ -131,10 +134,11 @@ void data()
     check(wetDark() == vr_rain_wet_dark.value && wetLights() == vr_rain_wet_lights.value, "... with everyone's wet look");
     check(forget(true) && !raining(), "both out: no rain");
     Weather w;
-    w.rain  = 1.f;
-    w.angle = 7.f;
-    w.wind  = 1.f;
-    w.gust  = 0.3f;
+    w.rain    = 1.f;
+    w.angle   = 7.f;
+    w.wind    = 1.f;
+    w.gust    = 0.3f;
+    w.puddles = 0.6f;
     set(w);
 }
 
@@ -153,19 +157,54 @@ void sayWrong(const rain::Count& c)
     }
 }
 
+// The place (x, y) of the grid (from 0) at the map's top.
+[[nodiscard]] glm::vec3 gridHigh(const float x, const float y)
+{
+    const qmodel_t& m = *cl.worldmodel;
+    return glm::vec3{m.mins[0] + (m.maxs[0] - m.mins[0]) * x / static_cast<float>(GRID),
+                     m.mins[1] + (m.maxs[1] - m.mins[1]) * y / static_cast<float>(GRID),
+                     m.maxs[2]};
+}
+
+// Up to `most` roofs with a room under them.
+void findRoofs(za::Vector<Roof>& roofs, const za::SizeT most)
+{
+    for (int i = 0; i < GRID * GRID && roofs.size() < most; ++i)
+    {
+        const glm::vec3 high = gridHigh(static_cast<float>(i % GRID), static_cast<float>(i / GRID));
+        rainmap::Fall   f;
+        if (i % GRID == 0 || i < GRID || !rainmap::fallAt(high, f) || f.liquid)
+        {
+            continue;
+        }
+        for (float down = 8.f; down <= 40.f; down += 8.f)
+        {
+            const glm::vec3 ceiling = onFall(high, f.bottom - down);
+            if (worldtrace::clientSolid(ceiling))
+            {
+                continue;
+            }
+            const glm::vec3 under = onFall(high, f.bottom - down - 24.f);
+            if (worldtrace::line(ceiling, onFall(high, f.bottom - down - 90.f)) >= 1.f)
+            {
+                roofs.pushBack(Roof{onFall(high, f.bottom), under, down});
+            }
+            break;
+        }
+    }
+}
+
 // The drops counted over places in the open and under roofs.
 void shelter()
 {
-    const qmodel_t& m    = *cl.worldmodel;
-    int             open = 0, shown = 0, wrong = 0, edge = 0, dryEyes = 0;
-    float           lowest = 1e9f;
+    int   open = 0, shown = 0, wrong = 0, edge = 0, dryEyes = 0;
+    float lowest = 1e9f;
+    findRoofs(test.roofs, 40);
     for (int y = 1; y < GRID; ++y)
     {
         for (int x = 1; x < GRID; ++x)
         {
-            const glm::vec3 high{m.mins[0] + (m.maxs[0] - m.mins[0]) * static_cast<float>(x) / static_cast<float>(GRID),
-                                 m.mins[1] + (m.maxs[1] - m.mins[1]) * static_cast<float>(y) / static_cast<float>(GRID),
-                                 m.maxs[2]};
+            const glm::vec3 high = gridHigh(static_cast<float>(x), static_cast<float>(y));
             rainmap::Fall   f;
             if (!rainmap::fallAt(high, f) || f.liquid)
             {
@@ -181,20 +220,6 @@ void shelter()
                 wrong += c.wrong;
                 edge += c.edge;
                 lowest = za::min(lowest, c.lowest);
-            }
-            for (float down = 8.f; down <= 40.f && test.roofs.size() < 40; down += 8.f)
-            {
-                const glm::vec3 ceiling = onFall(high, f.bottom - down);
-                if (worldtrace::clientSolid(ceiling))
-                {
-                    continue;
-                }
-                const glm::vec3 under = onFall(high, f.bottom - down - 24.f);
-                if (worldtrace::line(ceiling, onFall(high, f.bottom - down - 90.f)) >= 1.f)
-                {
-                    test.roofs.pushBack(Roof{onFall(high, f.bottom), under, down});
-                }
-                break;
             }
         }
     }
@@ -331,6 +356,264 @@ void gustWatched()
     }
 }
 
+// How much of each texture a Puddles value floods, for heights spread very differently: the shader's own rule
+// (vr_glsl_wet.h WetPool) on what is stored with them (VR_HeightSpread).
+void puddles()
+{
+    constexpr int         TEXELS = 4096;
+    za::Vector<byte>      rgba;
+    constexpr const char* names[4] = {"even", "mostly high (wood)", "mostly low (pebbles)", "two levels (paving)"};
+    for (int kind = 0; kind < 4; ++kind)
+    {
+        rgba.clear();
+        rgba.resize(static_cast<za::SizeT>(TEXELS) * 4, 0);
+        for (int i = 0; i < TEXELS; ++i)
+        {
+            const float u                           = static_cast<float>(i) / static_cast<float>(TEXELS - 1);
+            const float h                           = kind == 0   ? 0.2f + 0.6f * u
+                                                      : kind == 1 ? 1.f - 0.4f * u * u * u
+                                                      : kind == 2 ? 0.1f + 0.9f * u * u * u
+                                                                  : (u < 0.15f ? 0.2f + u : 0.8f + 0.1f * u);
+            rgba[static_cast<za::SizeT>(i) * 4 + 3] = static_cast<byte>(h * 255.f + 0.5f);
+        }
+        unsigned spread[4];
+        VR_HeightSpread(rgba.data(), TEXELS, spread);
+        const auto step = [&](const int k) { return static_cast<float>(spread[k >> 2] >> ((k & 3) * 8) & 255u) / 255.f; };
+        bool  ok = true;
+        float got[4]{};
+        for (int v = 0; v < 4; ++v)
+        {
+            const float want = v == 0 ? 0.f : (v == 1 ? 0.3f : (v == 2 ? 0.61f : 1.f));
+            // (as the shader floods it, close by: a soft shore)
+            float under = 0.f;
+            for (int i = 0; i < TEXELS; ++i)
+            {
+                const float h    = static_cast<float>(rgba[static_cast<za::SizeT>(i) * 4 + 3]) / 255.f;
+                float       rank = 0.f;
+                for (int k = 0; k < 15; ++k)
+                {
+                    rank += za::clamp((h - step(k) + 0.001f) / za::max(step(k + 1) - step(k), 0.002f), 0.f, 1.f) / 15.f;
+                }
+                under += glm::smoothstep(-0.07f, 0.07f, want - rank + 0.07f * (2.f * want - 1.f));
+            }
+            got[v] = under / static_cast<float>(TEXELS);
+            ok     = ok && za::fabs(got[v] - want) < 0.05f;
+        }
+        Con_Printf("weather_test: puddles on heights %s: %.2f %.2f %.2f %.2f flooded at 0, 0.3, 0.61, 1\n",
+                   names[kind],
+                   static_cast<double>(got[0]),
+                   static_cast<double>(got[1]),
+                   static_cast<double>(got[2]),
+                   static_cast<double>(got[3]));
+        check(ok, "Puddles floods its share of the texture");
+    }
+}
+
+// The shader's WetReach (vr_glsl_wet.h), on level ground at p.
+[[nodiscard]] float hash(const glm::vec2& p)
+{
+    glm::vec3 p3 = glm::fract(glm::vec3{p.x, p.y, p.x} * 0.1031f);
+    p3 += glm::dot(p3, glm::vec3{p3.y, p3.z, p3.x} + 33.33f);
+    return glm::fract((p3.x + p3.y) * p3.z);
+}
+
+[[nodiscard]] float noise(const glm::vec2& p)
+{
+    const glm::vec2 i = glm::floor(p);
+    glm::vec2       f = p - i;
+    f                 = f * f * (3.f - 2.f * f);
+    return glm::mix(glm::mix(hash(i), hash(i + glm::vec2{1.f, 0.f}), f.x),
+                    glm::mix(hash(i + glm::vec2{0.f, 1.f}), hash(i + glm::vec2{1.f}), f.x),
+                    f.y);
+}
+
+[[nodiscard]] float reachAt(const glm::vec3& at)
+{
+    const glm::vec2 q = glm::vec2{at} + at.z * glm::vec2{0.61f, 0.47f};
+    const glm::vec2 y{q.y, q.x};
+    glm::vec3       p = at;
+    p += glm::vec3{(glm::vec2{noise(q / 26.f), noise(y / 26.f + 37.f)} - 0.5f) * 26.f +
+                       (glm::vec2{noise(q / 8.f), noise(y / 8.f + 71.f)} - 0.5f) * 9.f,
+                   0.f};
+    const float     cell = rainmap::stats().cell;
+    const glm::vec3 m    = rainmap::cellMiddle(p);
+    const glm::vec2 t    = (glm::vec2{p} - glm::vec2{m}) / cell;
+    const glm::vec2 to{t.x < 0.f ? -cell : cell, t.y < 0.f ? -cell : cell};
+    const glm::vec2 k   = glm::abs(t);
+    const auto      wet = [&](const float dx, const float dy)
+    {
+        rainmap::Fall   f;
+        const glm::vec3 c = onFall(glm::vec3{m.x + dx, m.y + dy, at.z}, at.z + 14.f);
+        return rainmap::fallAt(c, f) && c.z >= f.bottom ? 1.f : 0.f;
+    };
+    const float r   = glm::mix(glm::mix(wet(0.f, 0.f), wet(to.x, 0.f), k.x),
+                               glm::mix(wet(0.f, to.y), wet(to.x, to.y), k.x),
+                               k.y);
+    const auto  tap = [&](const float dx, const float dy)
+    {
+        rainmap::Fall   f;
+        const glm::vec3 c = onFall(glm::vec3{p.x + dx, p.y + dy, at.z}, at.z + 14.f);
+        return rainmap::fallAt(c, f) && c.z >= f.bottom ? 1.f : 0.f;
+    };
+    return (2.f * r + tap(12.f, 0.f) + tap(-12.f, 0.f) + tap(0.f, 12.f) + tap(0.f, -12.f)) / 6.f;
+}
+
+// The floors under the roofs: wet only near where the rain falls, and not through a wall.
+void edges()
+{
+    int looked = 0, wet = 0, through = 0, spilt = 0;
+    for (const Roof& r : test.roofs)
+    {
+        for (int i = 0; i < 33 * 33; ++i)
+        {
+            const glm::vec3 from = r.under + glm::vec3{static_cast<float>(i % 33 - 16) * 6.f,
+                                                       static_cast<float>(i / 33 - 16) * 6.f,
+                                                       0.f};
+            if (worldtrace::line(r.under, from) < 1.f)
+            {
+                continue;
+            }
+            const float     down  = worldtrace::line(from, from - glm::vec3{0.f, 0.f, 400.f}) * 400.f;
+            const glm::vec3 floor = from - glm::vec3{0.f, 0.f, down - 0.5f};
+            if (down >= 400.f || rainmap::rainsAt(floor + glm::vec3{0.f, 0.f, 2.f}))
+            {
+                continue;
+            }
+            ++looked;
+            if (reachAt(floor) < 0.4f) // (below it: at most damp)
+            {
+                continue;
+            }
+            ++wet;
+            bool open = false, any = false;
+            for (int k = 0; k < 16 * 4 && !open; ++k)
+            {
+                const float     a  = static_cast<float>(k % 16) * 0.39269908f;
+                const glm::vec3 up = floor + glm::vec3{0.f, 0.f, 8.f};
+                const glm::vec3 to = up + glm::vec3{za::cos(a), za::sin(a), 0.f} * (8.f + 9.f * static_cast<float>(k / 16));
+                const bool rained = rainmap::rainsAt(to);
+                any               = any || rained;
+                open              = rained && worldtrace::line(up, to) >= 1.f;
+            }
+            spilt += any ? 0 : 1;
+            through += any && !open ? 1 : 0;
+        }
+    }
+    Con_Printf("weather_test: %d places on floors under roofs: %d wet at the rain's edge, %d of them through a wall, %d with no rain near\n",
+               looked,
+               wet,
+               through,
+               spilt);
+    check(looked > 100 && spilt * 50 <= looked, "under a roof wet only near the rain");
+    check(through * 100 <= looked, "... and dry behind the walls");
+}
+
+void stand(const glm::vec3& at)
+{
+    Cbuf_AddText(va("god 1;noclip 1;setpos %.1f %.1f %.1f\n",
+                    static_cast<double>(at.x),
+                    static_cast<double>(at.y),
+                    static_cast<double>(at.z)));
+    test.started = cl.time;
+    test.wetAt   = 0.0;
+}
+
+} // namespace
+
+// The first such place of the grid.
+bool openPlace(glm::vec3& at)
+{
+    for (int i = 0; i < GRID * GRID; ++i)
+    {
+        const glm::vec3 high = gridHigh(static_cast<float>(i % GRID) + 0.5f, static_cast<float>(i / GRID) + 0.5f);
+        rainmap::Fall   f;
+        if (!rainmap::fallAt(high, f) || f.liquid || f.top - f.bottom < 200.f)
+        {
+            continue;
+        }
+        at         = onFall(high, f.bottom + 40.f);
+        bool clear = true;
+        for (int k = 0; k < 8; ++k)
+        {
+            const float     a  = static_cast<float>(k) * 0.78539816f;
+            const glm::vec3 to = at + glm::vec3{za::cos(a), za::sin(a), 0.f} * 64.f;
+            clear              = clear && rainmap::rainsAt(to) && worldtrace::line(at, to) >= 1.f;
+        }
+        if (clear)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool dryPlace(glm::vec3& at)
+{
+    za::Vector<Roof> roofs;
+    findRoofs(roofs, GRID * GRID); // (a slanting rain comes in under the small ones)
+    for (const Roof& r : roofs)
+    {
+        bool dry = true;
+        for (int k = 0; k < 8; ++k)
+        {
+            const float a = static_cast<float>(k) * 0.78539816f;
+            dry           = dry && !rainmap::rainsAt(r.under + glm::vec3{za::cos(a), za::sin(a), 0.f} * 60.f);
+        }
+        if (dry && !rainmap::rainsAt(r.under + glm::vec3{0.f, 0.f, 20.f}) &&
+            !worldtrace::isLiquid(worldtrace::clientLiquidContents(r.under - glm::vec3{0.f, 0.f, 40.f})))
+        {
+            at = r.under - glm::vec3{0.f, 0.f, 50.f}; // (the hands below the ceiling too)
+            return true;
+        }
+    }
+    return false;
+}
+
+namespace
+{
+
+void standOut()
+{
+    glm::vec3  at;
+    const bool found = openPlace(at);
+    check(found, "a place in the open");
+    if (found)
+    {
+        stand(at);
+    }
+}
+
+void standUnder()
+{
+    glm::vec3  at;
+    const bool found = dryPlace(at);
+    check(found, "a dry room");
+    if (found)
+    {
+        stand(at);
+    }
+}
+
+// Whether a taken torch's light is among the mirrored ones' lamps, at the torch.
+void torchThere(const char* what)
+{
+    float off = 1e9f, away = 0.f;
+    for (int i = 0; i < wetlights::count(); ++i)
+    {
+        const wetlights::View v = wetlights::view(i);
+        if (v.taken && v.entity > 0)
+        {
+            const glm::vec3 torch = geom::vec(cl_entities[v.entity].origin);
+            off                   = za::min(off, glm::distance(v.at, torch));
+            away                  = glm::distance(torch, geom::vec(r_refdef.vieworg));
+        }
+    }
+    Con_Printf("weather_test: the taken torch %.0f units off you, its light %.0f off it\n",
+               static_cast<double>(away),
+               static_cast<double>(off));
+    check(off < 40.f, what);
+}
+
 void finish()
 {
     weatherstudio::show(false);
@@ -411,6 +694,8 @@ void frame()
                 check(rain::lastDrops() > 0, "drops drawn");
                 shelter();
                 gustsDrawn();
+                puddles();
+                edges();
                 next();
                 test.step = 20;
             }
@@ -457,15 +742,76 @@ void frame()
                 check(glm::length(test.gustFar - test.gustSum) < 0.02 + 0.02 * glm::length(test.gustSum),
                       "gusts: what they carry is what blew");
                 data();
+                standOut();
                 next();
                 test.step = 3;
             }
             break;
-        case 3:
+        case 3: // in the open, a torch in the hand
+            if (f == 5)
+            {
+                Cbuf_AddText("vr_physics_spawn light_torch_small_walltorch 48 0\n");
+            }
+            if (f == 30)
+            {
+                Cbuf_AddText("vr_test_walltorch_shot 24\n");
+            }
+            if (f == 60)
+            {
+                torchThere("a torch just taken mirrored where it is");
+            }
+            test.wetAt = drips::ownWet() > 0.4f && test.wetAt == 0.0 ? cl.time - test.started : test.wetAt;
+            if (f > 60 && (cl.time - test.started > 12.0 || test.wetAt > 0.0))
+            {
+                const float wet = drips::ownWet();
+                Con_Printf("weather_test: in the rain: %.2f wet after %.1f s\n",
+                           static_cast<double>(wet),
+                           cl.time - test.started);
+                check(wet > 0.4f && wet < 0.75f, "wet in the rain, less than from a swim");
+                check(test.wetAt > 3.0, "... over some seconds");
+                torchThere("a taken torch mirrored where it is");
+                standUnder();
+                next();
+            }
+            break;
+        case 4:
+            if (f == 600)
+            {
+                Cbuf_AddText("vr_drips_info;vr_rain_info\n");
+            }
+            if (f > 10 && (drips::ownWet() <= 0.f || f > 700))
+            {
+                Con_Printf("weather_test: under a roof: %.2f wet after %.1f s\n",
+                           static_cast<double>(drips::ownWet()),
+                           cl.time - test.started);
+                check(drips::ownWet() <= 0.f && cl.time - test.started < 10.0, "dry again soon under a roof");
+                standOut();
+                next();
+            }
+            break;
+        case 5: // the rain off: nothing gets wet
+            if (f == 1)
+            {
+                Cvar_SetValueQuick(&vr_rain, 0.f);
+            }
+            if (f == 100)
+            {
+                check(drips::ownWet() <= 0.f, "Rain off: nothing gets wet in the open");
+                Cvar_SetValueQuick(&vr_rain, 1.f);
+                next();
+            }
+            break;
+        case 6: // (the map is made again)
+            if ((f > 20 && rainmap::ready() && rainmap::stats().waiting == 0) || f > LONGEST)
+            {
+                next();
+            }
+            break;
+        case 7:
             check(blow(), "a roof to blow open");
             next();
             break;
-        case 4:
+        case 8:
             if (f < 20 || (rainmap::stats().waiting > 0 && f < LONGEST))
             {
                 break;
@@ -492,7 +838,7 @@ void frame()
             Cvar_SetValueQuick(&vr_rain, 0.f);
             next();
             break;
-        case 5: // (the wind alone looks round by its own traces, a few a look)
+        case 9: // (the wind alone looks round by its own traces, a few a look)
             if (f >= 30 && (windsound::now().files == 0 || windsound::now().voices > 0 || f > LONGEST))
             {
                 check(!weather::raining() && !weather::mapWanted() && weather::wetGate() == 0.f &&
@@ -509,7 +855,7 @@ void frame()
                 next();
             }
             break;
-        case 6: // (the map is made again by the job, its light over some frames)
+        case 10: // (the map is made again by the job, its light over some frames)
             if ((f >= 60 && rain::lastDrops() > 0 && (rainsound::now().files == 0 || rainsound::now().voices > 0)) ||
                 f > LONGEST)
             {
@@ -532,7 +878,7 @@ void frame()
                 next();
             }
             break;
-        case 7:
+        case 11:
             if (f == 0)
             {
                 check(weatherstudio::open(), "the studio open");
@@ -543,7 +889,7 @@ void frame()
                 next();
             }
             break;
-        case 8:
+        case 12:
             if (clicked("Undo"))
             {
                 check(weather::same(weather::now(), test.before), "Undo pressed: as it was");
@@ -551,7 +897,7 @@ void frame()
                 next();
             }
             break;
-        case 9:
+        case 13:
             if (clicked("Save for This Map"))
             {
                 check(weather::ownEntry(), "Save for This Map pressed: written");
@@ -561,7 +907,7 @@ void frame()
                 next();
             }
             break;
-        case 10:
+        case 14:
             if (clicked("Save for the Campaign"))
             {
                 check(weather::find(weather::campaign(), "*") != nullptr, "Save for the Campaign pressed: written");

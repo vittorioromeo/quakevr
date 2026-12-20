@@ -153,8 +153,8 @@ void               testForceFloodBuild(int delayMs);
 // Ripples (vr_water_ripples): a splash `strength` hard (Preset::Splash's count: 4 a shot, 6-15 a hand or a thrown
 // thing, 20-50 a body) at `at` on a liquid's surface, rings of waves spreading from it in the liquid's shading and,
 // on the geometric waves' mesh, in its geometry. The client's; each frame's are in the frame data (gl_shaders.h,
-// LiquidRipples).
-void addRipple(const glm::vec3& at, float strength);
+// LiquidRipples). `seconds`: how soon it dies down to a third (0: vr_water_ripple_decay; a raindrop's: sooner).
+void addRipple(const glm::vec3& at, float strength, float seconds = 0.f);
 
 // Blood in the liquids (vr_water_blood; vr_glsl.h, LiquidBlood): blood let at `at`, `amount` of it (1 a hard hit's,
 // 1.5 at most), leaves a cloud spreading and fading on the surface of the water or slime it is in (up to it, 192 units

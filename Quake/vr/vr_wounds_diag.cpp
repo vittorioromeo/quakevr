@@ -31,6 +31,8 @@
 #include "vr_engine_render.hpp"
 #include "vr_wounds.hpp"
 #include "cvars/vr_cvars_gore.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
+#include "cvars/vr_cvars_misc_r.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_modelcollide.hpp"
 #include "vr_protocol.hpp"
@@ -40,6 +42,10 @@
 #include "vr_held.hpp"
 #include "vr_rangerhead.hpp"
 #include "vr_testkit.hpp"
+#include "vr_drips.hpp"
+#include "vr_rainmap.hpp"
+#include "vr_weather.hpp"
+#include "vr_weather_test.hpp"
 #include "pr_comp.h"
 #include "progs.h"
 #include "world.h"
@@ -1015,8 +1021,350 @@ void gibRestTest_f()
     Con_Printf("vr_gore_gibrest_test <spawn|begin|end>\n");
 }
 
+// vr_gore_rain_test [open | dry | bloody]: the rain washing the blood off you (a map with rain and a roof: vrstart).
+// Bloody (wounds of yours, your hands smeared, your weapon): under a roof it stays; in the open it goes, slower than
+// under water, some of it sooner than the rest; while it rains on you your wounds stay washed, and bleed again once you
+// are dry and the delay is over; healed before that, they don't; with Water Washes Blood off nothing goes. With a word,
+// only that: you moved to the test's place in the open or under a roof, or its blood put on you (to look at).
+namespace
+{
+
+constexpr const char* rainTestName  = "rain_wash_test";
+constexpr float       rainTestDelay = 1.f;  // s: the test's vr_gore_reopen_delay
+constexpr double      rainTestMost  = 60.0; // s of any step
+
+struct RainTest
+{
+    int            step{0}, frames{0};
+    double         began{0.0}; // cl.time of this step
+    double         at{0.0};    // ... of what it waits for
+    double         half{0.0};  // s in the rain until half the blood was off
+    double         start{0.0}; // the blood put on, summed
+    int            texels{0}, texelsHalf{0};
+    double         gear{0.0}; // ... on your weapon
+    float          rain{1.f}, drips{1.f}, wash{1.f}, reopen{1.f}, delay{0.f}, spread{0.f}, fade{0.f}; // his settings
+    testkit::Tally tally;
+};
+RainTest rainTest; // seat-shared: one test at a time
+
+void rainNext()
+{
+    rainTest.step++;
+    rainTest.frames = 0;
+    rainTest.began  = cl.time;
+    rainTest.at     = 0.0;
+}
+
+void rainCheck(bool ok, const char* what)
+{
+    rainTest.tally.check(ok, rainTestName, what);
+}
+
+// The blood on your hands and body, summed, and its texels; on your gear.
+double rainBlood(int& texels, double& gear)
+{
+    int    count[3];
+    double sum[3];
+    viewBlood(count, sum);
+    texels = za::max(0, count[0]) + za::max(0, count[1]) + za::max(0, count[2]);
+    gear   = 0.0;
+    for (int i = 0; i < maskCount(); i++)
+    {
+        const Mask& m = masks[static_cast<za::SizeT>(i)];
+        if (m.gear && m.ent)
+        {
+            int    n = 0;
+            double s = 0.0;
+            maskBlood(i, n, s);
+            gear += s;
+        }
+    }
+    return sum[0] + sum[1] + sum[2];
+}
+
+void rainGo(bool open)
+{
+    glm::vec3  at;
+    const bool found = open ? weathertest::openPlace(at) : weathertest::dryPlace(at);
+    rainCheck(found, open ? "a place in the open" : "a dry room");
+    if (found)
+    {
+        Cbuf_InsertText(va("god 1;noclip 1;setpos %.1f %.1f %.1f\n",
+                           static_cast<double>(at.x),
+                           static_cast<double>(at.y),
+                           static_cast<double>(at.z)));
+    }
+}
+
+void rainBloody()
+{
+    Cbuf_InsertText(
+        "vr_wounds_test self 3 40\nvr_wounds_test self 1 30 6 8\nvr_wounds_test self 3 40 -5 -6\n"
+        "vr_gore_hands_test main 2\nvr_gore_hands_test off 2\nvr_gore_spatter_test prop\n");
+}
+
+// Your wettest of body and hands.
+float rainWet()
+{
+    entity_t* own[3]{};
+    view::woundTargets(own);
+    float wet = 0.f;
+    for (const entity_t* e : own)
+    {
+        wet = za::max(wet, e ? drips::wetOf(e) : 0.f);
+    }
+    return wet;
+}
+
+void rainFinish()
+{
+    RainTest& t = rainTest;
+    Cvar_SetValueQuick(&vr_rain, t.rain);
+    Cvar_SetValueQuick(&vr_drips, t.drips);
+    Cvar_SetValueQuick(&vr_gore_wash, t.wash);
+    Cvar_SetValueQuick(&vr_gore_reopen, t.reopen);
+    Cvar_SetValueQuick(&vr_gore_reopen_delay, t.delay);
+    Cvar_SetValueQuick(&vr_gore_reopen_time, t.spread);
+    Cvar_SetValueQuick(&vr_gore_reopen_fade, t.fade);
+    Cbuf_AddText("god 0;noclip 0\n");
+    t.step = 0;
+    t.tally.verdict(rainTestName);
+}
+
+void rainTest_f()
+{
+    if (!cl.worldmodel || cls.signon != SIGNONS || cls.demoplayback || !vr_wounds.value || !ensureTexture())
+    {
+        Con_Printf("vr_gore_rain_test: a map of your own first, with Wounds on\n");
+        testkit::Tally t;
+        t.check(false, rainTestName, "no map");
+        t.verdict(rainTestName);
+        return;
+    }
+    const char* only = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
+    if (ZA_STRCMP(only, "bloody") == 0)
+    {
+        rainBloody();
+        return;
+    }
+    if (ZA_STRCMP(only, "open") == 0 || ZA_STRCMP(only, "dry") == 0)
+    {
+        rainGo(only[0] == 'o');
+        return;
+    }
+    rainTest        = RainTest{};
+    rainTest.rain   = vr_rain.value;
+    rainTest.drips  = vr_drips.value;
+    rainTest.wash   = vr_gore_wash.value;
+    rainTest.reopen = vr_gore_reopen.value;
+    rainTest.delay  = vr_gore_reopen_delay.value;
+    rainTest.spread = vr_gore_reopen_time.value;
+    rainTest.fade   = vr_gore_reopen_fade.value;
+    Cvar_SetValueQuick(&vr_rain, 1.f);
+    Cvar_SetValueQuick(&vr_drips, 1.f);
+    Cvar_SetValueQuick(&vr_gore_wash, 1.f);
+    Cvar_SetValueQuick(&vr_gore_reopen, 1.f);
+    Cvar_SetValueQuick(&vr_gore_reopen_delay, rainTestDelay);
+    Cvar_SetValueQuick(&vr_gore_reopen_time, 0.f);
+    Cvar_SetValueQuick(&vr_gore_reopen_fade, 0.f);
+    rainNext();
+}
+
+} // namespace
+
+void detail::rainTestFrame()
+{
+    RainTest& t = rainTest;
+    if (t.step == 0)
+    {
+        return;
+    }
+    if (!cl.worldmodel || cls.signon != SIGNONS || cl.time - t.began > rainTestMost || cl.time < t.began)
+    {
+        Con_Printf("rain_wash_test: step %d took too long, or the map went\n", t.step);
+        rainCheck(false, "every step done");
+        rainFinish();
+        return;
+    }
+    const int    f      = t.frames++;
+    const double since  = cl.time - t.began;
+    int          texels = 0;
+    double       gear   = 0.0;
+    switch (t.step)
+    {
+        case 1: // the rain map made: under a roof, hurt
+            if (f > 20 && rainmap::ready() && rainmap::stats().waiting == 0)
+            {
+                rainCheck(weather::raining(), "rain here");
+                rainGo(false);
+                Cbuf_AddText("give h 50\n");
+                rainNext();
+            }
+            break;
+        case 2: // dry there: bloody
+            if (f > 30 && rainWet() <= 0.f)
+            {
+                rainBloody();
+                rainNext();
+            }
+            break;
+        case 3:
+            if (f == 20)
+            {
+                t.start = rainBlood(t.texels, t.gear);
+                Con_Printf("rain_wash_test: blood %.0f on %d texels of you, %.0f on your gear, %d wounds\n",
+                           t.start,
+                           t.texels,
+                           t.gear,
+                           static_cast<int>(playerWounds.size()));
+                rainCheck(t.start > 50.0 && playerWounds.size() >= 3, "bloody, with wounds of your own");
+            }
+            if (f > 20 && since > 3.0)
+            {
+                const double now = rainBlood(texels, gear);
+                rainCheck(now >= t.start - 0.5 && gear >= t.gear - 0.5, "under a roof nothing is washed");
+                rainGo(true);
+                rainNext();
+            }
+            break;
+        case 4: // in the rain, until it is all off
+            if (f < 5 || f % 6 != 0)
+            {
+                break;
+            }
+            {
+                const double now = rainBlood(texels, gear);
+                t.at             = t.at == 0.0 && now < t.start - 0.5 ? cl.time : t.at;
+                if (vr_wounds_debug.value && f % 36 == 0)
+                {
+                    Con_Printf("rain_wash_test: %.1f s: %.0f on %d texels of you, %.0f on your gear\n", since, now, texels, gear);
+                    for (int i = 0; i < maskCount(); i++)
+                    {
+                        const Mask& m = masks[static_cast<za::SizeT>(i)];
+                        if (m.gear && m.ent)
+                        {
+                            const glm::vec3 o = originOf(*m.ent);
+                            Con_Printf("rain_wash_test:   gear %d (weapon %d%s) at %.0f %.0f %.0f: %.2f left, drawn %.1f s ago, %s\n",
+                                       i,
+                                       m.weapon,
+                                       parkIndex(m.ent) >= 0 ? ", parked" : "",
+                                       o.x,
+                                       o.y,
+                                       o.z,
+                                       static_cast<double>(m.rainLeft),
+                                       vr_gametime - m.lastDrawn,
+                                       rainmap::rainsAt(o + glm::vec3{0.f, 0.f, 4.f}) ? "rained on" : "dry");
+                        }
+                    }
+                }
+                if (t.half == 0.0 && now <= t.start * 0.5)
+                {
+                    t.half       = cl.time - t.began;
+                    t.texelsHalf = texels;
+                }
+                if (now <= 0.0 && gear <= 0.0)
+                {
+                    const double took = cl.time - t.at;
+                    Con_Printf(
+                        "rain_wash_test: in the rain (%.2f): half off after %.1f s (%d of %d texels still bloody), all after %.1f s; "
+                        "under water %.1f s\n",
+                        static_cast<double>(weather::now().rain),
+                        t.half,
+                        t.texelsHalf,
+                        t.texels,
+                        took,
+                        static_cast<double>(vr_gore_wash_time.value));
+                    rainCheck(t.half > 0.0 && t.texelsHalf > 0 && t.texelsHalf < t.texels,
+                              "some of it off sooner than the rest");
+                    rainCheck(took > 2.0 * static_cast<double>(vr_gore_wash_time.value), "slower than under water");
+                    rainNext();
+                }
+            }
+            break;
+        case 5: // longer in it than the delay: still clean
+            if (since > static_cast<double>(rainTestDelay) + 2.0)
+            {
+                rainCheck(rainBlood(texels, gear) <= 0.0 && reopenPending && reopenStart < 0.0,
+                          "in the rain your wounds stay washed");
+                rainGo(false);
+                rainNext();
+            }
+            break;
+        case 6: // under the roof: clean while wet, then the delay, then they bleed
+            if (f < 5)
+            {
+                break;
+            }
+            if (t.at == 0.0 && rainWet() <= 0.f)
+            {
+                t.at = cl.time;
+                Con_Printf("rain_wash_test: dry after %.1f s\n", since);
+                rainCheck(rainBlood(texels, gear) <= 0.0, "washed as long as you are wet");
+                rainCheck(since > static_cast<double>(rainTestDelay), "dry later than the delay alone");
+            }
+            if (f % 3 == 0 && rainBlood(texels, gear) > 0.0)
+            {
+                const double after = t.at > 0.0 ? cl.time - t.at : -1.0;
+                Con_Printf("rain_wash_test: the wounds bleed again %.1f s after that\n", after);
+                rainCheck(after > static_cast<double>(rainTestDelay) - 0.2 &&
+                              after < static_cast<double>(rainTestDelay) + 1.0,
+                          "dry for the delay, your wounds bleed again");
+                int    count[3];
+                double sum[3];
+                viewBlood(count, sum);
+                Con_Printf("rain_wash_test: back on the off hand %d texels, the main hand %d, the body %d\n",
+                           count[0],
+                           count[1],
+                           count[2]);
+                rainCheck(count[2] > 0 && za::max(count[0], count[1]) > 0, "... on your body and your hands");
+                rainGo(true);
+                rainNext();
+            }
+            break;
+        case 7: // washed again, then healed
+            if (f > 30 && f % 6 == 0 && rainBlood(texels, gear) <= 0.0)
+            {
+                rainCheck(!playerWounds.empty() && reopenPending, "washed again, the wounds kept");
+                Cbuf_AddText("give h 100\n");
+                rainGo(false);
+                rainNext();
+            }
+            break;
+        case 8: // dry, and well past the delay: nothing back
+            if (f > 5 && t.at == 0.0 && rainWet() <= 0.f)
+            {
+                t.at = cl.time;
+            }
+            if (t.at > 0.0 && cl.time - t.at > static_cast<double>(rainTestDelay) + 2.0)
+            {
+                rainCheck(rainBlood(texels, gear) <= 0.0 && playerWounds.empty(), "healed wounds don't come back");
+                Cvar_SetValueQuick(&vr_gore_wash, 0.f);
+                rainBloody();
+                rainNext();
+            }
+            break;
+        case 9: // the switch off
+            if (f == 20)
+            {
+                t.start = rainBlood(t.texels, t.gear);
+                rainGo(true);
+            }
+            if (f > 20 && since > 3.0)
+            {
+                const double now = rainBlood(texels, gear);
+                rainCheck(t.start > 50.0 && now >= t.start - 0.5, "Water Washes Blood off: nothing is washed in the rain");
+                Cbuf_AddText("vr_gore_wash_test 1\n");
+                rainFinish();
+            }
+            break;
+        default:
+            break;
+    }
+}
+
 void registerDiagCommands()
 {
+    Cmd_AddCommand("vr_gore_rain_test", rainTest_f);
     Cmd_AddCommand("vr_gore_gibrest_test", gibRestTest_f);
     Cmd_AddCommand("vr_wounds_test", test_f);
     Cmd_AddCommand("vr_wounds_info", info_f);

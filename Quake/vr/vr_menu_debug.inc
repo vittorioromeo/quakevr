@@ -3368,6 +3368,8 @@ za::Vector<Item> pageDebugTools()
             .help("A wound across the hand/arm seam, starting on the main arm."),
         command("Wash a Quarter Off", "vr_gore_wash_test 0.25")
             .help("vr_gore_wash_test 0.25: a quarter of the blood washed off your hands and body at once, as water over them (Gore > Bloody Hands and Washing); hurt, your wounds re-open after, bleeding back in (Re-open Bleed)."),
+        command("Rain Wash Test", "vr_gore_rain_test")
+            .help("vr_gore_rain_test: on a map with rain and a roof (vrstart): blood put on you, kept under the roof, washed off in the rain, your wounds open again once you are dry (about a minute; it moves you and sets your health)."),
         command("Wash All Off", "vr_gore_wash_test 1")
             .help("vr_gore_wash_test 1: all the blood washed off your hands and body at once; hurt, your wounds re-open after, bleeding back in over Re-open Bleed (watch them with Bloody Hands and Washing)."),
         command("Blood from a Blow", "vr_gore_spatter_test blow")

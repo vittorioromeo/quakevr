@@ -41,6 +41,7 @@
 #include "vr_trace_client.hpp"
 #include "vr_weather_test.hpp"
 #include "vr_weathersound.hpp"
+#include "vr_wetlights.hpp"
 #include "vr_wind.hpp"
 #include "vr_windsound.hpp"
 
@@ -92,28 +93,6 @@ struct State
     glm::vec2         slopeWanted{0.f};
 };
 State state; // seat-shared: the map's weather
-
-// The map's lights mirrored on wet ground, chosen once a frame: the moon or sun, then the strongest near the eye, with
-// nothing between it and them (what one can't see, its reflection doesn't show either), each coming and going softly.
-constexpr float MIRROR_REACH   = 1100.f; // units: none from further than this off the place it lies on
-constexpr int   MIRROR_ASKED   = 24;     // the lamps looked for
-constexpr int   MIRROR_TURNS   = 4;      // ... each lamp's in one of this many frames
-constexpr float MIRROR_SECONDS = 0.35f;  // one coming or going
-struct Mirrored
-{
-    struct Lamp
-    {
-        glm::vec3 at{0.f}, colour{0.f};
-        float     seen{0.f};    // 0 hidden .. 1
-        bool      clear{false}; // ... at the last look along its line
-        int       light{-1};    // brushlight's (-1: the sun or moon, `at` the way to it)
-    };
-    za::Vector<Lamp> lamps;
-    const qmodel_t*  world{nullptr};
-    int              frame{-1}, count{0};
-    glm::vec4        lights[QVR_WET_LIGHTS * 2]{};
-};
-Mirrored mirrored; // seat-shared: for the frame's first eye
 
 [[nodiscard]] glm::vec2 slopeOf(const Weather& w)
 {
@@ -309,20 +288,7 @@ void print()
             s.retraced,
             s.worstMs);
     }
-    if (mirrored.count > 0)
-    {
-        Con_Printf("  mirrored on wet ground: %d of %d lights", mirrored.count, static_cast<int>(mirrored.lamps.size()));
-        for (int i = 0; i < mirrored.count; ++i)
-        {
-            const glm::vec4 &at = mirrored.lights[i * 2], &c = mirrored.lights[i * 2 + 1];
-            Con_Printf(at.w == 0.f ? "; the moon or sun (%.2f %.2f %.2f, %.2f)" : "; %.0f %.0f %.0f (%.2f)",
-                       static_cast<double>(at.x),
-                       static_cast<double>(at.y),
-                       static_cast<double>(at.z),
-                       static_cast<double>(za::max(c.r, za::max(c.g, c.b))));
-        }
-        Con_Printf("\n");
-    }
+    wetlights::print(false);
     Con_Printf("  drawn: %d drops, %d splashes in the last view\n", rain::lastDrops(), rain::lastSplashes());
 }
 
@@ -340,6 +306,11 @@ void weather_f()
     {
         reload();
         Con_Printf("vr_weather: %d lines read from %s\n", static_cast<int>(state.entries.size()), fileName());
+        return;
+    }
+    if (!q_strcasecmp(sub, "lights"))
+    {
+        wetlights::print(true);
         return;
     }
     if (!q_strcasecmp(sub, "save") || !q_strcasecmp(sub, "forget"))
@@ -532,7 +503,7 @@ void useFile(const char* file)
 
 void prepare()
 {
-    mirrored = Mirrored{};
+    wetlights::forget();
     rainmap::release();
     state.baked = false;
     reload();
@@ -561,6 +532,10 @@ void frame()
     if (mapWanted())
     {
         rainmap::frame();
+        if (raining() && rainmap::ready())
+        {
+            rain::ripples(state.now);
+        }
     }
     rainsound::frame();
     windsound::frame(head);
@@ -578,118 +553,6 @@ float wetGate()
 namespace
 {
 
-// A light's colour deeper in its hue: as it is, over dark stone its reflection looks washed out.
-[[nodiscard]] glm::vec3 deeper(const glm::vec3& c)
-{
-    return c * glm::sqrt(glm::max(c, glm::vec3{0.f}));
-}
-
-void readLamps()
-{
-    mirrored       = Mirrored{};
-    mirrored.world = cl.worldmodel;
-    glm::dvec3 way{0.0}, skyColour{1.0}, colour{1.0};
-    double     sky = 0.0, sun = 0.0;
-    if (brushlight::sunWay(way))
-    {
-        brushlight::skyKeys(sky, skyColour, sun, colour);
-        mirrored.lamps.pushBack(
-            {glm::vec3{way}, deeper(glm::vec3{colour}) * za::min(static_cast<float>(sun) / 320.f, 1.5f), 0.f, false, -1});
-    }
-    for (int i = 0, n = brushlight::lightCount(); i < n; ++i)
-    {
-        brushlight::LightView l;
-        if (brushlight::lightView(i, l) && !l.generated && !l.sky && l.value >= 100.0)
-        {
-            mirrored.lamps.pushBack(
-                {glm::vec3{l.origin},
-                 deeper(glm::vec3{l.colour}) * za::min(static_cast<float>(l.value) / 200.f, 1.5f),
-                 0.f,
-                 false,
-                 i});
-        }
-    }
-}
-
-void mirrorLights()
-{
-    if (mirrored.world != cl.worldmodel)
-    {
-        readLamps();
-    }
-    if (mirrored.frame == host_framecount)
-    {
-        return;
-    }
-    mirrored.frame        = host_framecount;
-    const glm::vec3 eye   = geom::vec(r_refdef.vieworg);
-    const glm::vec3 ahead = geom::vec(vpn); // (one behind you can't lie on the ground you see)
-    struct Near
-    {
-        float worth, front;
-        int   lamp;
-    };
-    Near near[MIRROR_ASKED];
-    int  n = 0;
-    for (int i = 0; i < static_cast<int>(mirrored.lamps.size()); ++i)
-    {
-        Mirrored::Lamp& l    = mirrored.lamps[static_cast<za::SizeT>(i)];
-        const float     away = l.light < 0 ? 0.f : glm::length(l.at - eye);
-        const float front = l.light < 0 || away < 1.f ? 1.f
-                                                      : glm::smoothstep(-0.35f, 0.1f, glm::dot(l.at - eye, ahead) / away);
-        const float worth = l.light < 0 ? 10.f
-                                        : za::max(l.colour.r, za::max(l.colour.g, l.colour.b)) *
-                                              za::max(1.f - away / (MIRROR_REACH * 1.4f), 0.f) * front;
-        if (worth <= 0.f)
-        {
-            l.seen = 0.f;
-            continue;
-        }
-        int at = n < MIRROR_ASKED ? n++ : MIRROR_ASKED;
-        for (; at > 0 && near[at - 1].worth < worth; --at)
-        {
-            if (at < MIRROR_ASKED)
-            {
-                near[at] = near[at - 1];
-            }
-        }
-        if (at < MIRROR_ASKED)
-        {
-            near[at] = {worth, front, i};
-        }
-    }
-    const float step = za::clamp(static_cast<float>(host_frametime) / MIRROR_SECONDS, 0.f, 1.f);
-    mirrored.count   = 0;
-    for (int k = 0; k < n; ++k)
-    {
-        Mirrored::Lamp&       l = mirrored.lamps[static_cast<za::SizeT>(near[k].lamp)];
-        brushlight::LightView v;
-        float                 lit = 1.f;
-        if (l.light >= 0)
-        {
-            const bool there = brushlight::lightView(l.light, v) && !v.off;
-            lit = there ? za::clamp(1.f - static_cast<float>(v.dim), 0.f, 4.f) *
-                              static_cast<float>(d_lightstylevalue[v.style & (MAX_LIGHTSTYLES - 1)]) / 264.f
-                        : 0.f;
-        }
-        // (a flame stands in its bowl, a lantern in its frame: the last units not asked)
-        if ((host_framecount + near[k].lamp) % MIRROR_TURNS == 0)
-        {
-            const float length = l.light < 0 ? 1.f : glm::length(l.at - eye);
-            l.clear            = l.light < 0 ? brushlight::sunSeen(glm::dvec3{eye})
-                                             : worldtrace::line(eye, l.at) * length >= length - 40.f;
-        }
-        l.seen = za::clamp(l.seen + (l.clear ? step : -step), 0.f, 1.f);
-        if (l.seen * lit * near[k].front <= 0.004f || mirrored.count >= QVR_WET_LIGHTS)
-        {
-            continue;
-        }
-        mirrored.lights[mirrored.count * 2]     = glm::vec4{l.at, l.light < 0 ? 0.f : 1.f};
-        mirrored.lights[mirrored.count * 2 + 1] = glm::vec4{l.colour * (l.seen * lit * near[k].front), 0.f};
-        ++mirrored.count;
-    }
-}
-
 } // namespace
 
 void bindWet()
@@ -706,24 +569,24 @@ void bindWet()
         glm::vec4 map, dims, fall, sky, look, streak;
         glm::vec4 lights[QVR_WET_LIGHTS * 2];
     };
-    mirrorLights();
-    const float strength = wetLights();
-    Block       b{map.map,
-                  glm::vec4{map.dims.x, map.dims.y, state.now.wet, state.now.puddles},
-                  glm::vec4{rainmap::slope(), za::cos(way), za::sin(way)},
-                  glm::vec4{rainmap::skyLight() * glm::vec3{0.85f, 0.95f, 1.1f}, 0.f},
-                  glm::vec4{za::clamp(vr_rain_wet_sheen.value, 0.f, 100.f),
-                            za::clamp(vr_rain_wet_lobe.value, 0.05f, 8.f),
-                            strength > 0.f ? static_cast<float>(mirrored.count) : 0.f,
-                            wetDark()},
-                  glm::vec4{za::clamp(vr_rain_wet_streak.value, 0.02f, 2.f),
-                            za::clamp(vr_rain_wet_breadth.value, 0.01f, 1.f),
-                            strength,
-                            MIRROR_REACH},
-                  {}};
+    const wetlights::Lights mirrored = wetlights::frame();
+    const float             strength = wetLights();
+    Block                   b{map.map,
+                              glm::vec4{map.dims.x, map.dims.y, state.now.wet, state.now.puddles},
+                              glm::vec4{rainmap::slope(), za::cos(way), za::sin(way)},
+                              glm::vec4{rainmap::skyLight() * glm::vec3{0.85f, 0.95f, 1.1f}, 0.f},
+                              glm::vec4{za::clamp(vr_rain_wet_sheen.value, 0.f, 100.f),
+                                        za::clamp(vr_rain_wet_lobe.value, 0.05f, 8.f),
+                                        strength > 0.f ? static_cast<float>(mirrored.count) : 0.f,
+                                        wetDark()},
+                              glm::vec4{za::clamp(vr_rain_wet_streak.value, 0.02f, 2.f),
+                                        za::clamp(vr_rain_wet_breadth.value, 0.01f, 1.f),
+                                        strength,
+                                        wetlights::reach},
+                              {}};
     for (int i = 0; i < mirrored.count * 2; ++i)
     {
-        b.lights[i] = mirrored.lights[i];
+        b.lights[i] = mirrored.at[i];
     }
     GLuint  buf;
     GLbyte* ofs;
@@ -758,6 +621,7 @@ void registerCommands()
 {
     weathertest::registerCommands();
     Cmd_AddCommand("vr_weather", weather_f);
+    Cmd_AddCommand("vr_weather_grounds", TexMgr_HeightSpreads_f);
     rain::registerCommands();
     gusts::registerCommands();
 }

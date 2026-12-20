@@ -3478,6 +3478,10 @@ QVR_TUNABLE(vr_drips_alpha, "0.6") // a water or slime drop's opacity
 QVR_TUNABLE(vr_drips_splash, "1") // 1: a water drop landing splashes a few tiny specks (no mark is left)
 QVR_TUNABLE(vr_drips_volume, "0.3") // a water drop landing: its soft drip's volume (0 silent)
 QVR_TUNABLE(vr_drips_sound_gap, "0.2") // real seconds at least between two water drips heard
+QVR_TUNABLE(vr_drips_rain, "0.6") // how wet a light rain (rain 1) gets what it falls on (1: as a swim does; 0: not at all)
+QVR_TUNABLE(vr_drips_rain_time, "8") // ... seconds until it is
+QVR_TUNABLE(vr_drips_rain_dry, "8") // ... seconds to dry from there under a roof
+QVR_TUNABLE(vr_gore_wash_rain, "4") // a light rain (rain 1) takes this many times as long as water (vr_gore_wash_time) to wash the blood off you and your gear; a thin rain longer, a downpour less
 QVR_TUNABLE(vr_drips_max, "8") // drops a frame at most from everything wet and wounded (round robin: many wet monsters share)
 QVR_TUNABLE(vr_drips_view, "0.4") // your own body, hands and weapons drip this share of the rate (none close under the eyes)
 QVR_TUNABLE(vr_drips_fling, "1") // a wet weapon or hand swung fast throws drops off: how many (0 none)
@@ -4053,6 +4057,9 @@ QVR_TUNABLE(vr_rain_wet_dark, "0.8") // 0..1: how much darker stone and wood get
 QVR_TUNABLE(vr_rain_wet_lights, "1.5") // how strongly the map's lights (fires, lanterns, the moon) lie on wet ground
 QVR_TUNABLE(vr_rain_wet_streak, "0.45") // how long their streaks are, towards the eye (a slope)
 QVR_TUNABLE(vr_rain_wet_breadth, "0.1") // ... and how broad
+QVR_TUNABLE(vr_rain_wet_count, "14") // the most lights mirrored at once (to 16: QVR_WET_LIGHTS)
+QVR_TUNABLE(vr_rain_ripples, "8") // real ripples a second on a liquid round you at rain 1 (0: only the drawn rings)
+QVR_TUNABLE(vr_rain_ripple_strength, "0.8") // ... how hard (a shot is 4)
 QVR_TUNABLE(vr_rain_boughs, "0.3") // of the rain, what comes through one cut-out bough of a tree (1: the boughs shelter nothing)
 QVR_TUNABLE(vr_rain_inside, "5") // seen from under a roof: the rain outside, this many times as plain
 QVR_TUNABLE(vr_rain_near, "18") // units: no drops nearer the eye than this (fading in over 2.5 times it)

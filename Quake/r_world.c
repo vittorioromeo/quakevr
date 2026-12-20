@@ -396,6 +396,7 @@ typedef struct bmodel_bindless_gpu_call_s {
 	GLfloat		detail[4];	// QVR: its detail texture (vr/vr_detail.cpp)
 	GLfloat		extmat[4];	// QVR: x/w generated normal/height multipliers; y/z external sheen/hardness
 	GLfloat		retro[4];	// QVR: retro textures (VR_RetroCall): the texture's Quake size, its set
+	GLuint		spread[4];	// QVR: its heights' spread (VR_HeightSpread)
 	// QVR END
 } bmodel_bindless_gpu_call_t;
 
@@ -409,6 +410,7 @@ typedef struct bmodel_bound_gpu_call_s {
 	GLfloat		detail[4];	// QVR: its detail texture (vr/vr_detail.cpp)
 	GLfloat		extmat[4];	// QVR: x/w generated normal/height multipliers; y/z external sheen/hardness
 	GLfloat		retro[4];	// QVR: retro textures (VR_RetroCall)
+	GLuint		spread[4];	// QVR: its heights' spread (VR_HeightSpread)
 	// QVR END
 } bmodel_bound_gpu_call_t;
 
@@ -717,6 +719,7 @@ typedef struct
 	gltexture_t		*tx, *fb, *nm, *spec;
 	float			extmat[4];
 	float			detail[4];
+	unsigned		spread[4];
 	int				retroplain; // VR_RetroTexturePlain: VR_RetroCall's set 0 for every entity
 } bmodel_callcache_t;
 #define BMODEL_CALLCACHE_SIZE 1024 // (a power of two; a group's model holds at most a few dozen textures)
@@ -734,6 +737,7 @@ static const bmodel_callcache_t *R_BModelCallCache (texture_t *t)
 		c->gen = bmodel_callcache_gen;
 		c->extflags = R_BModelTextures (t, &c->tx, &c->fb, &c->nm, &c->spec, c->extmat);
 		VR_DetailCall (c->tx ? t : NULL, c->detail);
+		memcpy (c->spread, TexMgr_HeightSpread (c->nm), sizeof (c->spread));
 		c->extflags |= VR_GeomodCallLook (c->tx ? t : NULL, c->extmat); // carvetex: a carved inside's tuned look (QVR_CF_LOOK), its relief
 		c->retroplain = VR_RetroTexturePlain (c->tx ? t : NULL);
 	}
@@ -810,6 +814,7 @@ static void R_AddBModelCall (int index, int first_instance, int num_instances, t
 		memcpy (call->detail, cc->detail, sizeof (call->detail)); // QVR: (VR_DetailCall, cached)
 		memcpy (call->extmat, extmat, sizeof (call->extmat)); // QVR
 		R_BModelCallRetro (cc, ent, tx ? t : NULL, call->retro); // QVR
+		memcpy (call->spread, cc->spread, sizeof (call->spread)); // QVR
 		// QVR END
 	}
 	else
@@ -833,6 +838,7 @@ static void R_AddBModelCall (int index, int first_instance, int num_instances, t
 		memcpy (call->detail, cc->detail, sizeof (call->detail)); // QVR: (VR_DetailCall, cached)
 		memcpy (call->extmat, extmat, sizeof (call->extmat)); // QVR
 		R_BModelCallRetro (cc, ent, tx ? t : NULL, call->retro); // QVR
+		memcpy (call->spread, cc->spread, sizeof (call->spread)); // QVR
 		// QVR END
 	}
 
