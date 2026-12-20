@@ -5569,17 +5569,17 @@ struct ArmsOn
 // nail pistol's stock across the whole view.
 [[nodiscard]] glm::vec3 slidePairMove(const glm::vec3 (&p)[2], const glm::vec3 (&front)[2], const glm::vec3& aim)
 {
-    const glm::mat3 view = axes(aim); // (forward, right, up)
-    const auto over = [](float by, const Tunable& most) { return za::max(0.f, by - za::clamp(most.value, 0.f, 20.f)); };
-    float      ahead = 0.f, right = 0.f, down = 0.f;
-    for (int h = 0; h < HAND_COUNT; h++)
-    {
-        const glm::vec3 d    = p[h] - front[h];
-        const float     side = h == HAND_OFF ? -1.f : 1.f;
-        ahead                = za::max(ahead, over(-glm::dot(d, view[0]), vr_flat_slide_two_near));
-        right += side * over(-side * glm::dot(d, view[1]), vr_flat_slide_two_in);
-        down = za::max(down, over(glm::dot(d, view[2]), vr_flat_slide_two_up));
-    }
+    const glm::mat3 view  = axes(aim); // (forward, right, up)
+    const auto      most  = [](const Tunable& t) { return za::clamp(t.value, 0.f, 20.f); };
+    const glm::vec3 main  = (p[HAND_MAIN] - front[HAND_MAIN]) * view; // ahead, right, up
+    const glm::vec3 off   = (p[HAND_OFF] - front[HAND_OFF]) * view;
+    const float     ahead = za::max(0.f, -za::min(main.x, off.x) - most(vr_flat_slide_two_near));
+    const float     down  = za::max(0.f, za::max(main.z, off.z) - most(vr_flat_slide_two_up));
+    // To the right as far as the main hand needs and the off hand allows; tilted, the pair is narrower on the screen:
+    // where both can't keep their place, each gives up as much.
+    const float from  = -main.y - most(vr_flat_slide_two_in);
+    const float to    = most(vr_flat_slide_two_in) - off.y;
+    const float right = from > to ? 0.5f * (from + to) : za::clamp(0.f, from, to);
     return view[0] * ahead + view[1] * right - view[2] * down;
 }
 

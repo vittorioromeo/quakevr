@@ -945,7 +945,7 @@ inline constexpr Tunable vr_flat_slide_one_down{"vr_flat_slide_one_down", "0", t
 inline constexpr Tunable vr_flat_slide_one_in{"vr_flat_slide_one_in", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_flat_slide_one_out{"vr_flat_slide_one_out", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_flat_slide_one_near{"vr_flat_slide_one_near", "0", tunableValue("0")};
-inline constexpr Tunable vr_flat_slide_two_up{"vr_flat_slide_two_up", "2.5", tunableValue("2.5")};
+inline constexpr Tunable vr_flat_slide_two_up{"vr_flat_slide_two_up", "3.25", tunableValue("3.25")};
 inline constexpr Tunable vr_flat_slide_two_in{"vr_flat_slide_two_in", "1", tunableValue("1")};
 inline constexpr Tunable vr_flat_slide_two_near{"vr_flat_slide_two_near", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_flat_slide_gun_tilt{"vr_flat_slide_gun_tilt", "0.5", tunableValue("0.5")};
