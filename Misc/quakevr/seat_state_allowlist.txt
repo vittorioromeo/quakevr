@@ -760,3 +760,4 @@ Quake/save_queue.c|saves NativeProcess A single background writer serializes loc
 Quake/net_transport.c|room_status NativeProcess Read-only datagram driver status and main-thread display text.
 Quake/net_transport.c|portCheckBriefs NativeProcess Constant display strings for port status.
 Quake/vr/vr_pose_hosts.cpp|poseHosts LocalSink Immutable local physics and studio operations registered once at startup.
+Quake/vr/vr_ragtool_session.cpp|localWorkbench LocalSink One local workbench, bound at engine startup. Read-only model list and explicit owner checks for camera, hand and overlay.
