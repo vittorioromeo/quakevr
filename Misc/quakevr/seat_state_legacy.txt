@@ -3284,12 +3284,6 @@ Quake/vr/vr_playersteps_server.cpp|@qcvm 2
 Quake/vr/vr_portals.cpp|@SV_Move 4
 Quake/vr/vr_portals.cpp|@qcvm 3
 Quake/vr/vr_portals.cpp|@sv 22
-Quake/vr/vr_portals.cpp|builds 1
-Quake/vr/vr_portals.cpp|builtFor 1
-Quake/vr/vr_portals.cpp|builtGeneration 1
-Quake/vr/vr_portals.cpp|builtPairExits 1
-Quake/vr/vr_portals.cpp|exits 1
-Quake/vr/vr_portals.cpp|sides 1
 Quake/vr/vr_portals.cpp|traceCrossings 1
 Quake/vr/vr_portals.cpp|traceEntry 1
 Quake/vr/vr_portals.cpp|traceExit 1

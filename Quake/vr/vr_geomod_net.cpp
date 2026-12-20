@@ -890,8 +890,11 @@ void ask()
     {
         return;
     }
-    MSG_WriteByte(&cls.message, clc_stringcmd);
-    MSG_WriteString(&cls.message, "vr_geomod_replica"); // (always: the server's vr_geomod decides whether it carves)
+    auto& requests = cls.message;
+    MSG_WriteByte(&requests, clc_stringcmd);
+    MSG_WriteString(&requests, "vr_geomod_replica"); // (always: the server's vr_geomod decides whether it carves)
+    MSG_WriteByte(&requests, clc_stringcmd);
+    MSG_WriteString(&requests, "vr_portal_replica");
     if (geomod::enabled())
     {
         geomod::prepare(); // (geomodperf2: its map's classification on the pool now, not in the first replayed carve)

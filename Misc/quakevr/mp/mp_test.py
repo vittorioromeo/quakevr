@@ -867,6 +867,22 @@ def portal_turn(s):
         _, line = inst.wait(r"Player pos: ", 10, mark, "view angles")
         return [float(v) for v in line.split(") ")[1].split()[:2]]
 
+    # Both remote views must see the portal geometry before crossing.
+    for inst in (a, b):
+        mark = inst.mark()
+        inst.cmd("vr_portals_view")
+        _, status = inst.wait(r"VR portals: looking through side .*\([1-9]\d* sides,", 8, mark, "the portal replica")
+        s.check("%s received all 32 portal sides" % inst.name, "(32 sides," in status, status)
+        mark = inst.mark()
+        inst.cmd("vr_portals_selfview_test sides")
+        _, status = inst.wait(r"vr_portals_selfview_test: .* passed,", 8, mark, "testing exits on the replica")
+        s.check("%s maps the gate exits" % inst.name, "32 passed, 0 failed" in status, status)
+    for walk in (0, 1):
+        mark = b.mark()
+        srv.cmd("vr_portals_walk %d" % walk)
+        _, status = b.wait(r"VR portal: replica .* walking %d \(flags\)" % walk, 8, mark, "updated portal flags")
+        s.check("B received walking %d without a geometry resend" % walk, True, status)
+
     before = view(a)
     ma, mb = a.mark(), b.mark()
     b.cmd("+forward")

@@ -3675,6 +3675,7 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
                    qvr::geomoddoors::serverFrame()); // unlocked doors off their hinges (a blast's, a frame carved away)
     QVR_TRACY_CALL("sv end: carve floods",
                    qvr::geomodwater::serverFrame()); // a crater that broke into a liquid flooded, rising, splashing
+    qvr::portals::sendScenes();
     QVR_TRACY_CALL("sv end: carve records",
                    qvr::geomodnet::serverFrame()); // the carved world's edits to the remote clients that replay them
     QVR_TRACY_CALL("sv end: shot-out lights",

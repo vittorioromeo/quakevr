@@ -618,8 +618,10 @@ client local vr/vr_builtins_client
 shared process vr/vr_cmdinbox vr/vr_frame_history vr/vr_carveperf
 client local vr/vr_mptest
 server authoritative vr/vr_mptest_server
-server authoritative vr/vr_portals
+server authoritative vr/vr_portals vr/vr_portals_sender
+shared replicated vr/vr_portals_scene
 client local vr/vr_portals_view vr/vr_gatepicture
+client replicated vr/vr_portals_replica
 client local vr/vr_backend_mock
 server authoritative vr/vr_backend_mock_server
 client local vr/vr_beastarmour
