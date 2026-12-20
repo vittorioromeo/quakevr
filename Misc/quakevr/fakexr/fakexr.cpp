@@ -9,6 +9,7 @@
 //                         context), frames (90 Hz times, not paced unless FAKEXR_PERIOD_MS), no input; at
 //                         xrDestroySession the log gets the frames' layers (projection ones without an image released
 //                         since the last frame: a frame shown again)
+//   FAKEXR_HEADSET_AFTER  n: the fake headset is found only after n xrGetSystem calls (SteamVR still starting)
 //   FAKEXR_EYE            WxH, the eyes' recommended size (400x440)
 //   FAKEXR_SYSTEM         the headset's name (systemName: "FakeXR headset"), e.g. "Meta Quest 3" (its panel known)
 //   FAKEXR_UNFOCUS        a-b: the session VISIBLE (not focused: as with SteamVR's dashboard) from xrWaitFrame a to b
@@ -306,7 +307,10 @@ XRAPI_ATTR XrResult XRAPI_CALL getInstanceProperties(XrInstance /* instance */, 
 
 XRAPI_ATTR XrResult XRAPI_CALL getSystem(XrInstance /* instance */, const XrSystemGetInfo* /* info */, XrSystemId* id)
 {
-    if(listed("FAKEXR_HEADSET"))
+    static int calls = 0;
+    char after[16];
+    const bool late = envText("FAKEXR_HEADSET_AFTER", after, sizeof(after)) && ++calls <= atoi(after);
+    if(listed("FAKEXR_HEADSET") && !late)
     {
         log("xrGetSystem: the fake headset");
         *id = 1;

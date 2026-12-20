@@ -23,6 +23,8 @@
 #include "vr_input.hpp"
 #include "vr_profile.h"
 #include "vr_xr_runtime.hpp"
+#include "vr_startmode.hpp"
+#include "tunables/vr_tunables_misc_x.hpp"
 #include "vr_xr_stall.hpp"
 #ifdef _WIN32
     // (includes10) The Win32 binding (XrGraphicsBindingOpenGLWin32KHR) is this TU's alone: <windows.h> and
@@ -188,6 +190,14 @@ bool OpenXrBackend::start()
         currentAttempt = attempt;
         q_snprintf(crashBase, sizeof(crashBase), "OpenXR, starting %s", attempt.label.cStr());
         VR_SetCrashVr(crashBase);
+        // SteamVR not running: loading its runtime starts it, and a headset takes a while to come up (createSystem
+        // waits; the panel now: the load itself takes seconds).
+        steamVrStarts = xrruntime::isSteamVR(attempt) && !xrruntime::steamVrProcesses().server;
+        if (steamVrStarts)
+        {
+            xrruntime::note("OpenXR: SteamVR isn't running: the game starts it\n");
+            (void)startmode::waitForSteamVr(0.0, vr_xr_steamvr_cold.value, false);
+        }
         if (startRuntime())
         {
             xrruntime::setOutcome(plan, static_cast<int>(i));
@@ -210,6 +220,10 @@ bool OpenXrBackend::start()
         }
         stop(); // (all of it: the next runtime starts from nothing)
         resetRuntimeState();
+        if (startmode::waitStopped())
+        {
+            break; // (the player chose the flat screen)
+        }
     }
     xrruntime::setOutcome(plan, -1);
     return false;
@@ -760,14 +774,44 @@ bool OpenXrBackend::createSystem()
     // SteamVR just started (by this instance, or a moment before) says there is no headset until its driver
     // (Virtual Desktop's, the Link's) finds it: asked again for a while (vr_xr_steamvr_wait).
     const bool steamVR = xrruntime::isSteamVR(currentAttempt) || ZA_STRSTR(runtime, "SteamVR");
-    if (result == XR_ERROR_FORM_FACTOR_UNAVAILABLE && steamVR && vr_xr_steamvr_wait.value > 0.f)
+    // A SteamVR the game started itself is given longer (vr_xr_steamvr_cold; longer still once its compositor runs,
+    // which it starts for a headset it found), with a panel that says so and Escape to stop.
+    const float patience = steamVrStarts ? vr_xr_steamvr_cold.value : vr_xr_steamvr_wait.value;
+    if (result == XR_ERROR_FORM_FACTOR_UNAVAILABLE && steamVR && patience > 0.f)
     {
-        xrruntime::note("OpenXR: SteamVR has no headset yet: asking again for up to %g s (vr_xr_steamvr_wait)\n",
-                        vr_xr_steamvr_wait.value);
-        const double begin = Sys_DoubleTime();
-        int          tries = 1;
-        while (result == XR_ERROR_FORM_FACTOR_UNAVAILABLE && Sys_DoubleTime() - begin < vr_xr_steamvr_wait.value)
+        xrruntime::note("OpenXR: SteamVR has no headset yet: asking again for up to %g s (%s)\n",
+                        patience,
+                        steamVrStarts ? "the game started it" : "vr_xr_steamvr_wait");
+        const double                begin = Sys_DoubleTime();
+        double                      most  = patience;
+        int                         tries = 1;
+        xrruntime::SteamVrProcesses runs;
+        bool                        ran = false;
+        while (result == XR_ERROR_FORM_FACTOR_UNAVAILABLE && Sys_DoubleTime() - begin < most)
         {
+            if (steamVrStarts)
+            {
+                if (tries % 4 == 1) // (once a second)
+                {
+                    runs = xrruntime::steamVrProcesses();
+                    if (ran && !runs.server)
+                    {
+                        xrruntime::note("OpenXR: SteamVR closed\n");
+                        break;
+                    }
+                    ran = ran || runs.server;
+                    if (runs.compositor && most < vr_xr_steamvr_cold_headset.value)
+                    {
+                        most = vr_xr_steamvr_cold_headset.value;
+                        xrruntime::note("OpenXR: SteamVR starts a headset: waiting for up to %g s\n", most);
+                    }
+                }
+                if (!startmode::waitForSteamVr(Sys_DoubleTime() - begin, most, runs.compositor))
+                {
+                    xrruntime::note("OpenXR: the player stopped waiting for SteamVR\n");
+                    break;
+                }
+            }
     #ifdef _WIN32
             Sleep(250);
     #else
@@ -780,13 +824,6 @@ bool OpenXrBackend::createSystem()
                         XR_SUCCEEDED(result) ? "found the headset" : "still has no headset",
                         Sys_DoubleTime() - begin,
                         tries);
-        if (!XR_SUCCEEDED(result))
-        {
-            // (A SteamVR the game's start started can take longer: then Auto goes on to the next runtime.)
-            xrruntime::note(
-                "OpenXR: start SteamVR (from Virtual Desktop's menu, with it) before the game, or raise "
-                "vr_xr_steamvr_wait\n");
-        }
     }
     if (!check(result, "xrGetSystem (is the headset connected?)"))
     {

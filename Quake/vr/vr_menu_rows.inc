@@ -12116,7 +12116,7 @@ QVR_SLIDER(vr_xr_steamvr_wait,
            1.f,
            "%.0f s",
            noExt,
-           "How long SteamVR, just started, is given to find the headset (through Virtual Desktop or the Link) before it counts as failed and Auto tries the next runtime.")
+           "How long a SteamVR that already runs is given to find the headset (through Virtual Desktop or the Link) before it counts as failed and Auto tries the next runtime. One the game starts itself is given longer, and Escape stops the wait.")
 QVR_SLIDER(vr_xr_eye_scale,
            "Eye Image Size",
            0.5f,

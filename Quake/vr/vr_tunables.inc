@@ -61,6 +61,8 @@ QVR_TUNABLE(vr_bullettime_fx_tint, "0.85 0.95 1.15") // ... the colour it multip
 // Headset > Other
 QVR_TUNABLE(vr_xr_res_warn, "1.3")
 QVR_TUNABLE(vr_xr_res_warn_mpx, "6")
+QVR_TUNABLE(vr_xr_steamvr_cold, "30") // seconds a SteamVR the game started itself is given to find a headset
+QVR_TUNABLE(vr_xr_steamvr_cold_headset, "60") // ... once its compositor runs (it found one, and starts it)
 QVR_TUNABLE(vr_startmode_seconds, "15") // the start's question (VR or flat screen): seconds without an answer before VR starts
 
 // Graphics > Other

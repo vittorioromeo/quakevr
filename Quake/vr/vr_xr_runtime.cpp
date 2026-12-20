@@ -125,7 +125,7 @@ constexpr Known known[] = {
     {XrRuntimeKind::SteamVR,
      "SteamVR",
      "steamxr_win64.json",
-     {"vrserver.exe", "vrmonitor.exe"},
+     {"vrserver.exe", "vrmonitor.exe", "vrcompositor.exe"},
      "running",
      "C:\\Program Files (x86)\\Steam\\steamapps\\common\\SteamVR\\steamxr_win64.json"},
     {XrRuntimeKind::Meta,
@@ -765,8 +765,11 @@ struct Installed
 
 // Auto's order: the runtime whose app runs (Virtual Desktop's first: with a headset connected through the Streamer its
 // xrGetSystem works, else it fails and the next is tried; then the system's active runtime when its app runs, then
-// Meta's, SteamVR's); then the system's active runtime; then the other installed ones, but SteamVR's only with
-// vr_xr_runtime_fallback 2 (loading it starts SteamVR, its windows and all, to find no headset: last). Manifests that
+// Meta's, SteamVR's); nothing running: the one VR worked with last (vr_xr_last_runtime); then the system's active
+// runtime; then the other installed ones. Loading SteamVR's starts SteamVR, its windows and all, so one that isn't
+// running is taken only as the system's active runtime, the last one that worked, the only one installed, or with
+// vr_xr_runtime_fallback 2 (last); and not at all (but for that) while the Streamer runs with VDXR to try: the player
+// wears the headset through Virtual Desktop, and only has to connect it. Manifests that
 // don't exist are left out. While the Streamer runs, Virtual Desktop's own runtime setting decides between its two:
 // SteamVR -> SteamVR's first (running or not: loading it starts SteamVR, which reaches the headset through VD's
 // driver), then VDXR; VDXR, Automatic or unreadable -> VDXR first, as before.
@@ -838,9 +841,26 @@ void autoOrder(const Environment& env, const za::Vector<Installed>& installed, P
     takeKind(XrRuntimeKind::Meta, true);
     takeKind(XrRuntimeKind::SteamVR, true);
     const bool anyRunning = !plan.attempts.empty();
+    int        usable     = 0;
     for (za::SizeT i = 0; i < installed.size(); i++)
     {
-        if (!taken[i] && installed[i].exists && installed[i].active)
+        usable += installed[i].exists ? 1 : 0;
+        if (!anyRunning && !taken[i] && installed[i].exists &&
+            sameFile(installed[i].manifest.cStr(), vr_xr_last_runtime.string))
+        {
+            take(i, "nothing running: it worked the last time");
+        }
+    }
+    // (VDXR is tried for the Streamer: an idle SteamVR would be started for a headset that is only not connected yet)
+    bool vdxr = false;
+    for (za::SizeT i = 0; i < installed.size(); i++)
+    {
+        vdxr = vdxr || (streamer && taken[i] && installed[i].kind == XrRuntimeKind::VirtualDesktop);
+    }
+    for (za::SizeT i = 0; i < installed.size(); i++)
+    {
+        const bool idleSteam = installed[i].kind == XrRuntimeKind::SteamVR && !installed[i].running;
+        if (!taken[i] && installed[i].exists && installed[i].active && !(vdxr && idleSteam))
         {
             take(i, anyRunning ? "the system's active runtime" : "nothing running: the system's active runtime");
         }
@@ -854,7 +874,7 @@ void autoOrder(const Environment& env, const za::Vector<Installed>& installed, P
             take(i, "installed");
         }
     }
-    if (vr_xr_runtime_fallback.value >= 2.f)
+    if (vr_xr_runtime_fallback.value >= 2.f || usable == 1) // (the only one installed)
     {
         takeKind(XrRuntimeKind::SteamVR, false);
     }
@@ -1510,7 +1530,7 @@ void describe()
             planned = planned || sameFile(a.manifest.cStr(), i.manifest.cStr());
         }
         const bool idleSteamVR = vr_xr_runtime.value == 4.f && i.exists && i.kind == XrRuntimeKind::SteamVR &&
-                                 !i.running && !i.active && !planned;
+                                 !i.running && !planned;
         note("  installed: %s%s%s%s\n",
              labelOf(i.manifest.cStr()).cStr(),
              i.active ? ", the system's active" : "",
@@ -1957,6 +1977,18 @@ void keepGraphicsModules()
 #endif
 }
 
+SteamVrProcesses steamVrProcesses()
+{
+    const Environment env = environment();
+    SteamVrProcesses  found;
+    for (const za::String& p : env.processes)
+    {
+        found.compositor = found.compositor || ZA_STRSTR(p.cStr(), "vrcompositor");
+        found.server     = found.server || ZA_STRSTR(p.cStr(), "vrserver") || ZA_STRSTR(p.cStr(), "vrmonitor");
+    }
+    return found;
+}
+
 bool isSteamVR(const Attempt& attempt)
 {
     return !attempt.manifest.empty() && kindOf(attempt.manifest.cStr()) == XrRuntimeKind::SteamVR;
@@ -2152,6 +2184,10 @@ void setOutcome(const Plan& plan, int started)
     if (started < 0)
     {
         explainFailure(plan);
+    }
+    else if (const za::String& worked = plan.attempts[static_cast<za::SizeT>(started)].manifest; !worked.empty())
+    {
+        Cvar_SetQuick(&vr_xr_last_runtime, worked.cStr());
     }
     char line[512];
     if (started < 0)
