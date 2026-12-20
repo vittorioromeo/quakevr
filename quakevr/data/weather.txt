@@ -11,4 +11,20 @@
 // wind is heard, times the usual. lightning, 0 to 1: how strong a storm's flashes are (0: no storm); flashmin and
 // flashmax: seconds between two strikes; strikenear and strikefar: how many km off they are; bolts, 0 to 1: how many
 // show a bolt; thunder: how loud it is, times the usual. A key left out is as usual.
-quakevr vrstart rain 0.65 length 0.52 speed 0.89 size 1.14 angle 15 wind 2.01 gust 1 splash 0.99 puddles 0.62 wetdark 0.8 wetlights 1.26 gustmax 12 lightning 0.6 flashmin 25 flashmax 90 strikenear 2 strikefar 6 bolts 0.35 thunder 0.9
+id1 e1m1 rain 0.51 speed 0.85 size 0.82 wind 1 gust 0.57 puddles 0.55 wetdark 0.12 wetlights 0.1 gustlength 5.4 gustturn 13
+id1 e1m2 rain 0.32 speed 0.77 size 0.64 angle 5 winddir 129 wind 1 gust 0.57 sound 0.8 puddles 0.5 wetdark 0.11 wetlights 0.16 gustlength 5.6 gustturn 11
+id1 e1m4 rain 0.65 length 0.52 speed 0.89 size 1.14 angle 15 wind 2.01 gust 1 splash 0.99 puddles 0.08 wetdark 0.27 wetlights 0.09 gustmax 12 lightning 0.6 flashmin 25 flashmax 90 strikenear 0.5 strikefar 2.6 bolts 0.35
+id1 e1m5 rain 1.68 length 0.52 speed 1.05 size 0.7 angle 8 winddir 205 wind 2.01 gust 1 splash 0.97 puddles 0.55 wetdark 0.68 wetlights 0.18 gustmax 12 lightning 0.6 flashmin 25 flashmax 90 strikenear 0.5 strikefar 2.6 bolts 0.35
+id1 e2m2 rain 0.65 length 0.52 speed 0.89 size 1.14 angle 15 wind 2.01 gust 1 splash 0.99 puddles 0.62 wetdark 0.8 wetlights 0.14 gustmax 12 lightning 0.6 flashmin 25 flashmax 90 strikenear 0.5 strikefar 2.6 bolts 0.35
+id1 e2m3 rain 0.51 speed 0.85 size 0.82 wind 1 gust 0.57 puddles 0.55 wetdark 0.12 wetlights 0.1 gustlength 5.4 gustturn 13
+id1 e2m4 rain 0.32 speed 0.77 size 0.64 angle 5 winddir 129 wind 1 gust 0.57 sound 0.8 puddles 0.5 wetdark 0.11 wetlights 0.16 gustlength 5.6 gustturn 11
+id1 e2m7 rain 0.65 length 0.52 speed 0.89 size 1.14 angle 15 winddir 153 wind 2.01 gust 1 splash 0.99 puddles 0.62 wetdark 0.59 wetlights 0.08 gustmax 12 lightning 0.6 flashmin 25 flashmax 90 strikenear 0.5 strikefar 2.6 bolts 0.35
+id1 e3m1 rain 1.59 length 0.92 speed 1.11 size 0.7 angle 9 winddir 158 wind 2.01 gust 1 splash 0.99 puddles 0.62 wetdark 0.8 wetlights 0.34 gustmax 12 lightning 0.6 flashmin 25 flashmax 90 strikenear 0.5 strikefar 2.6 bolts 0.35
+id1 e3m3 rain 0.51 speed 0.85 size 0.82 wind 1 gust 0.57 puddles 0.55 wetdark 0.12 wetlights 0.1 gustlength 5.4 gustturn 13
+id1 e3m6 rain 0.65 length 0.52 speed 0.89 size 1.14 angle 12 winddir 150 wind 2.01 gust 1 splash 0.99 puddles 0.62 wetdark 0.52 wetlights 0.07 gustmax 12 gustturn 16 lightning 0.6 flashmin 25 flashmax 90 strikenear 0.5 strikefar 2.6 bolts 0.35
+id1 e3m7 rain 0.19 speed 0.85 size 0.82 wind 0.07 gust 0.18 sound 0.76 drops 0.79 puddles 0.55 wetdark 0.12 wetlights 0.1 gustlength 5.4 gustturn 4 windsound 0.83
+id1 e4m2 rain 0.32 speed 0.77 size 0.64 angle 5 winddir 254 wind 1 gust 0.57 sound 0.8 puddles 0.5 wetdark 0.11 wetlights 0.16 gustlength 5.6 gustturn 11
+id1 e4m5 rain 1.68 length 0.52 speed 1.05 size 0.7 angle 8 winddir 123 wind 2.01 gust 1 splash 0.97 puddles 0.55 wetdark 0.68 wetlights 0.18 gustmax 12 lightning 0.6 flashmin 25 flashmax 90 strikenear 0.5 strikefar 2.6 bolts 0.35
+id1 e4m7 rain 0.51 speed 0.85 size 0.82 winddir 73 wind 1 gust 0.57 puddles 0.55 wetdark 0.12 wetlights 0.1 gustlength 5.4 gustturn 5
+id1 e4m8 rain 0.32 speed 0.77 size 0.64 angle 5 winddir 129 wind 1 gust 0.57 sound 0.8 puddles 0.5 wetdark 0.11 wetlights 0.16 gustlength 5.6 gustturn 11
+quakevr vrstart rain 0.65 length 0.52 speed 0.89 size 1.14 angle 15 wind 2.01 gust 1 splash 0.99 puddles 0.62 wetdark 0.8 wetlights 1.26 gustmax 12 lightning 0.6 flashmin 25 flashmax 90 strikenear 0.5 strikefar 2.6 bolts 0.35
