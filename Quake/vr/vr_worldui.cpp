@@ -3495,6 +3495,21 @@ void hutChecks()
                    "worldui_map_test",
                    va("vrstart's pavilion: its %d panels one size, their letters too", sized));
     mt.tally.check(sized == 4 && fits, "worldui_map_test", "vrstart's pavilion: every panel's rows inside its face");
+    for (const Panel& p : st.panels)
+    {
+        if (p.fit && p.height > 0.f && shown(p))
+        {
+            Con_Printf("worldui_map_test: page %d needs %.0f menu units across, all show %.0f\n",
+                       p.page,
+                       p.fitAcross,
+                       p.view.z - p.view.x);
+        }
+    }
+    constexpr const char* bothRows[]{"vr_rain", "vr_ambient_light", "vr_light_contrast"};
+    for (const char* n : bothRows)
+    {
+        mt.tally.check(was(n), "worldui_map_test", va("vrstart's pavilion shows %s", n));
+    }
     constexpr const char* vrRows[]{"vr_body_mode",
                                    "vr_tips",
                                    "cl_forwardspeed",

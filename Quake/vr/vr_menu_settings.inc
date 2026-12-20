@@ -457,8 +457,9 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
     };
 }
 
-// The image's size and upscaler, antialiasing, bloom and the ambient life; a flat screen's DLSS, frame generation and
-// HDR output (the rows as Advanced Settings > Graphics and the Display page have them).
+// The image's size and upscaler, antialiasing, bloom, the light's two sliders (hubnotes, his words 2026-12-20: "people who
+// want to play without a flashlight can tweak them also in this area"), the ambient life and the rain; a flat screen's
+// DLSS, frame generation and HDR output (the rows as Advanced Settings > Graphics and the Display page have them).
 [[nodiscard]] const char*      dlssModeOff(); // (below: the Scaling page's)
 [[nodiscard]] za::Vector<Item> pageStartGraphicsAdvanced()
 {
@@ -482,11 +483,14 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
                    .help("A glow around lamps, glowing panels, flashes and explosions (0: off)."),
                row(opt::vr_flat_bloom),
                "Bloom"),
+        row(opt::vr_ambient_light),
+        row(opt::vr_light_contrast),
         grassRow(),
         cycle("Light Shafts", vr_amb_shafts, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
             .help("Visible beams of light in the air under skylights and windows; Medium and High: round torches, "
                   "flames and explosions too.")
             .unavailableBecause(ambshafts::allowed() ? nullptr : "Not on the Quest: they cost its graphics too much."),
+        rainRow(),
     };
 }
 
@@ -1081,15 +1085,14 @@ int aaRowsState()
         cycle("Dust Motes", vr_amb_motes, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
             .help("Tiny specks of dust drifting in the light (the shafts, your torch's beam, round lamps), grey ash near "
                   "fire and lava and after explosions. Low, Medium, High: more of them. Off on the Quest as shipped."),
-        toggle("Rain", "vr_rain")
-            .help("Rain on the maps that have it, seen and heard: it stops at roofs, so you can take shelter. Off: none."),
+        rainRow(),
         // (ambwebs: their details in Debug > Tunables > Graphics > Ambient)
         cycle("Cobwebs", vr_amb_webs, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
             .help("Faint cobwebs in dark corners, door frames and between close beams on old stone and wood; they "
                   "catch your torch's light, tear when you, a monster or a shot goes through and burn in fire. Low: "
                   "fewer, simpler; High: more, smoother. Low on the Quest as shipped."),
         cycle("Flies", vr_amb_flies, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
-            .help("A small swarm of flies buzzing round corpses and gibs a few seconds after they come to rest; they "
+            .help("A small swarm of flies buzzing round corpses and gibs a while after they come to rest; they "
                   "scatter when something moves near and settle again. Low: 4 swarms at most; Medium 8; High 16."),
         row(opt::vr_flat_model_fov).flatOnly().advanced(),
     };
@@ -1105,6 +1108,13 @@ int aaRowsState()
             "3D grass blades on mossy and grassy floors (kelp under water) that bend round you, monsters, wind and "
             "blasts. Low: simple blades; Medium: curved; High: smoother curves. Off on the Quest as shipped. More: "
             "Advanced Settings > Graphics > Grass.");
+}
+
+// Rain (vr_weather.cpp): the Display page's and the hub's hut's.
+[[nodiscard]] Item rainRow()
+{
+    return toggle("Rain", "vr_rain")
+        .help("Rain on the maps that have it, seen and heard: it stops at roofs, so you can take shelter. Off: none.");
 }
 
 // Hanging Moss (ambmoss, vr_amb_moss.cpp): Off / Low / Medium / High on vr_moss; its details on Debug > Tunables >
