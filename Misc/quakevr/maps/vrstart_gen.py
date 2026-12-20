@@ -1627,6 +1627,8 @@ PINE_SCALE = 0.75     # units a texel: the hub's planks' and logs' (wood()); the
 PINE_STYLES = ("now", "tiers", "boughs", "cards")
 BOUGH_CLEAR = 66      # the lowest a bough's tip hangs over the ground
 DEAD_PINES = (9, 31)  # (which of them have died, counted from 1)
+CARD_PICS = {"bough": (80, 96), "twig": (32, 32)}  # the cut-out boughs' pictures (make_hubpine_textures.py): texels
+CARD_TIERS = 1.0      # the cut-out boughs' tiers, times the solid ones' spacing (1.2: cheaper, the crown more open near by)
 
 
 def between(p, q, t):
@@ -1664,7 +1666,8 @@ def bough(root, d, ln, half, droop, cards):
     if not cards:
         return hull(pts + [at(0.05, 0, -half * 0.45)], T("oldneedles", mode="grain", axis=d, scale=PINE_SCALE,
                                                          uoff=round(root[0]) % 64, voff=round(root[1]) % 64))
-    key, w, h = ("bough", 48, 96) if ln > 45 else ("twig", 16, 32)
+    key = "bough" if ln > 45 else "twig"
+    w, h = CARD_PICS[key]
     su, sv = 2.0 * half / w, ln / h
     # the picture laid from above: its foot at the root, its head at the tip, the stem under the ridge
     u, v = s, mul(d, -1)
@@ -1674,9 +1677,13 @@ def bough(root, d, ln, half, droop, cards):
 
 def old_pine(wood_out, leaf_out, x, y, g, h, rnd, style, dead=False):
     """An old pine: a slightly crooked, tapering trunk with roots, a few bare branches under an uneven crown, whose tiers
-    of drooping boughs leave gaps against the sky. Only the trunk (and the crown's dark heart) is solid: what is thin
-    goes to `leaf_out`, func_illusionary (nothing snags on it). The crown by `style`: "tiers" crossed lopsided
-    pyramids, "boughs" a bough at a time of solid needles, "cards" the same boughs with their needles cut out."""
+    of drooping boughs leave gaps against the sky. Only the trunk is solid ("boughs": and the crown's dark heart): what
+    is thin goes to `leaf_out`, func_illusionary (nothing snags on it). The crown by `style`: "tiers" crossed lopsided
+    pyramids, "boughs" a bough at a time of solid needles, "cards" needles cut out of boughs half again as wide, three a
+    tier, spread evenly, none missing; the heart slimmer, and with them (out of the world's BSP, which its slanted planes
+    cut up): the Quest pays for every triangle (ROUND28 "lightpines"). What sways in the wind goes by a bough's texture
+    name and its one placement (bough())."""
+    cards = style == "cards"
     bark = T("oldbark", mode="face", scale=PINE_SCALE, uoff=rnd.randrange(64), voff=rnd.randrange(64))
     rt = h * rnd.uniform(0.030, 0.038) + 1
     lean = rnd.uniform(0, 2 * math.pi)
@@ -1739,7 +1746,7 @@ def old_pine(wood_out, leaf_out, x, y, g, h, rnd, style, dead=False):
     while z < h * 0.90:
         f = (z - low) / (h - low)
         tiers.append((g + z, wide * (1 - f) ** 0.72 * rnd.uniform(0.82, 1.15) + 7))
-        z += h * (0.122 - 0.05 * f) * rnd.uniform(0.8, 1.25) * (1.25 if style == "tiers" else 1)
+        z += h * (0.122 - 0.05 * f) * rnd.uniform(0.8, 1.25) * {"tiers": 1.25, "cards": CARD_TIERS}.get(style, 1)
     needles_tex = T("oldneedles", mode="face", scale=PINE_SCALE, uoff=rnd.randrange(64), voff=rnd.randrange(64))
     top = (axis[3][0], axis[3][1], g + h)
     if style == "tiers":
@@ -1759,30 +1766,32 @@ def old_pine(wood_out, leaf_out, x, y, g, h, rnd, style, dead=False):
         # the dark heart: what shows between the boughs is needles, not sky all the way through
         m = trunk_at(g + low + (h - low) * 0.5)
         b = trunk_at(g + low)
-        rings = [((b[0], b[1], b[2] - 4), rt * 0.8), ((b[0], b[1], b[2] + wide * 0.22), wide * 0.34), (m, wide * 0.17),
+        rings = [((b[0], b[1], b[2] - 4), rt * 0.8), ((b[0], b[1], b[2] + wide * 0.22), wide * (0.26 if cards else 0.34)),
+                 (m, wide * (0.13 if cards else 0.17)),
                  (trunk_at(g + h * 0.93), 2.0)]
+        heart_out = leaf_out if cards else wood_out
         for (p, rp), (q, rq) in zip(rings, rings[1:]):
-            wood_out.append(taper(p, q, rp, rq, 6, needles_tex, phase + 0.5))
+            heart_out.append(taper(p, q, rp, rq, 5 if cards else 6, needles_tex, phase + 0.5))
         a = lean
         for i, (tz, r) in enumerate(tiers):
-            n = 6 if i < 2 else 5 if r > h * 0.12 else 4
+            n = 3 if cards else 6 if i < 2 else 5 if r > h * 0.12 else 4
             a += math.pi / n + rnd.uniform(-0.2, 0.2)
             for j in range(n):
-                if i and rnd.random() < 0.10:
+                if i and rnd.random() < 0.10 and not cards:
                     continue                                   # a bough lost to a storm
-                b = a + 2 * math.pi * (j + rnd.uniform(-0.18, 0.18)) / n
+                b = a + 2 * math.pi * (j + rnd.uniform(-0.18, 0.18) * (0.4 if cards else 1)) / n
                 ln = r * rnd.uniform(0.78, 1.18)
                 p = trunk_at(tz + rnd.uniform(-0.1, 0.1) * r)
-                half = ln * rnd.uniform(0.30, 0.38) * (1.15 if style == "cards" else 0.85)
+                half = ln * rnd.uniform(0.30, 0.38) * (1.75 if cards else 0.85)
                 droop = ln * rnd.uniform(0.42, 0.68)
                 d, root = (math.cos(b), math.sin(b), 0.0), (p[0], p[1], p[2] + ln * 0.25)
                 # over the heads of those who walk under it: uphill it hangs less, or it isn't there
                 droop = min(droop, root[2] - BOUGH_CLEAR - height(p[0] + d[0] * ln, p[1] + d[1] * ln))
                 if droop > ln * 0.1:
-                    leaf_out.append(bough(root, d, ln, half, droop, style == "cards"))
+                    leaf_out.append(bough(root, d, ln, half, droop, cards))
     # the leader: a thin spike on top
     p = trunk_at(g + h * 0.89)
-    wood_out.append(taper(p, top, h * 0.020 + 1, 0.7, 4, needles_tex, phase))
+    (leaf_out if cards else wood_out).append(taper(p, top, h * 0.020 + 1, 0.7, 4, needles_tex, phase))
     split(wood_out)
     split(leaf_out)
 
