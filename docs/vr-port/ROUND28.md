@@ -16435,3 +16435,31 @@ included (about 30 ns each).
 - **Read, nothing to build:** the map lights' shadows already skip lights with no moving caster on the CPU and faces
   without one in the shader (a light left out of the screen tiles its moving faces cannot reach would give the same picture:
   that is the tiles' build, not the shader); the retro textures read one texel inside a block and two or four on its edges only.
+
+## perf4, item 12: the flat view's whole copies between the scene and its look (branch agent/perf4, 2026-12-20)
+
+Flat screen only; the headset's path is as it was.
+
+- **Where the GPU's time goes** (3440x1441, DLAA, ms, the hub's arch / e1m1's start / mg3's hall): whole frame 3.46 / 2.94 /
+  2.74; DLSS 1.41 / 1.45 / 1.40; world 0.95 / 0.77 / 0.69; the hub's dust 0.24 / 0.04 / 0.09; flat look with its glow
+  0.17 in all; models 0.11 / 0.14 / 0.07; water 0.11 / 0.04 / 0.03; visor 0.09 in all; warp 0.06 in all. The rest is less.
+- **What was wrong.** After DLSS the finished view was copied whole up to four times before the look read it: DLSS's output back
+  over the scene, through the warp's pass (into the sharpening's source), the sharpening into the window's target, and
+  from there into the look's own copy.
+- **The look reads the view where it is.** `R_WarpScaleView` draws into the texture the look reads (`VR_FlatLookSource`) and
+  returns that texture to `VR_FlatLookApply`; with nothing to warp, scale or sharpen it draws nothing and the look reads the
+  scene's colour (TAA). While the gate's picture is drawn over the view (`VR_GateTransitionDraws`) the window's target is
+  used as before. With no antialiasing at all the view is still drawn into the window's target and copied from it.
+- **DLSS's output is read where DLSS wrote it** (`VR_DlssOutput`), by the sharpening or, without it, by the look. It is copied
+  into the scene (`VR_DlssSettle`) under water, with blood or a flash, with no look and no sharpening, and on the first frame
+  after its textures are made (which checks the copy). GL has waited for DLSS already, and D3D12 doesn't write that
+  texture again before the next view's inputs are handed over.
+- **Proof:** a measuring patch warped and looked at every view a second time the old way, from the same scene in the same frame,
+  and compared the window's target bit by bit: 0 pixels differ in DLAA, DLSS Quality and Performance (sharpened or not),
+  TAA, MSAA, FSR, NIS, bilinear and nearest at other render scales, each also where it applies with a flash, the water
+  warp, blood, the menu open, a smaller view, HDR output, frame generation, no tone mapping, 2 to 4 splitscreen seats and
+  a walk through the hub's portal. Made wrong on purpose, the comparison sees it. (The old way's very first run in a
+  game, after hundreds of frames the new way, was off by a last bit or so in 3 % of one view; old or new twice over, or
+  the old way first, never. The comparison runs it a few frames first.)
+- **The visor's 0.09 ms** is not its panels: they are kept in an atlas and drawn again only when what they show changes. It is
+  the glass each frame: the view behind the panels blurred at half size round them, and the rim over the view's edges.
