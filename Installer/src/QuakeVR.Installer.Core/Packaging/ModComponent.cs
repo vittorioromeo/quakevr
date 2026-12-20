@@ -212,7 +212,7 @@ public static class ModComponent
         Report(0.92, $"Finishing {title}");
         foreach (var s in staged)
         {
-            File.Move(s.Temp, s.Dest, overwrite: true);
+            PathUtil.MoveInto(s.Temp, s.Dest);
         }
         var now = staged.Select(s => s.Rel).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var f in old.Values.Where(f => !now.Contains(f.Path)))

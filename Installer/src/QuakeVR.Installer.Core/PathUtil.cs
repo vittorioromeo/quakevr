@@ -3,6 +3,29 @@ namespace QuakeVR.Installer.Core;
 /// <summary>Path helpers shared by detection, install and uninstall.</summary>
 public static class PathUtil
 {
+    /// <summary>
+    /// Moves a finished temporary file into its place. A virus scanner or the search indexer can hold a file just written
+    /// open for a moment, and Windows then refuses to replace it ("Access to the path is denied."): tried again for up to
+    /// about 3 seconds, then the error as it is.
+    /// </summary>
+    public static void MoveInto(string temp, string path, bool overwrite = true)
+    {
+        const int Tries = 12;
+        for (var i = 1; ; ++i)
+        {
+            try
+            {
+                File.Move(temp, path, overwrite);
+                return;
+            }
+            catch (Exception e) when (i < Tries && File.Exists(temp) && (overwrite || !File.Exists(path)) &&
+                                      (e is UnauthorizedAccessException || (e is IOException && (e.HResult & 0xFFFF) is 32 or 33))) // (sharing, lock)
+            {
+                Thread.Sleep(Math.Min(20 * i, 400) + 20);
+            }
+        }
+    }
+
     /// <summary>A full path with backslashes and no trailing separator (except a drive root), or null if invalid.</summary>
     public static string? TryNormalize(string path)
     {
