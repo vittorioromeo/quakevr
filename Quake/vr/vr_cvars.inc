@@ -3439,7 +3439,7 @@ QVR_CVAR(vr_enemy_weapon_depleted_loot, "0", CVAR_ARCHIVE | QVR_RULE) // 0: a sp
 QVR_CVAR(vr_chainsaw_model_handle, "1", CVAR_ARCHIVE | QVR_RULE)    // the cord's handle in the fist is the model's own, the one seated on the saw (v_chainsaw.mdl frame 10; NOTES.md vrfiringrange_2026-10-02_01-42-48); 0: a plain tube
 // The cord's hint (Vittorio, 2026-10-19: a player never found that the chainsaw starts by its cord): its handle, seated,
 // dangles 1-2 cm about its seat, swung by the hand's motion and swaying a little at rest (vr_chainsaw.cpp).
-QVR_CVAR(vr_gruntgun_damage, "6", CVAR_ARCHIVE | QVR_RULE)      // a grunt's dropped burst rifle (QC vr_enemyguns.qc): each round's damage (3 a trigger pull)
+QVR_CVAR(vr_gruntgun_damage, "7", CVAR_ARCHIVE | QVR_RULE)      // a grunt's dropped burst rifle (QC vr_enemyguns.qc): each round's damage (3 a trigger pull; 7 since 2026-12-20, his call: 6 felt a tad weak). The grunts' own bursts: vr_grunt_burst_damage
 QVR_CVAR(vr_grunt_burst, "1", CVAR_ARCHIVE | QVR_RULE)          // 1: grunts fire 3-round bursts of single bullets (QC orig_mon_soldier.qc army_fire); 0: id's shotgun (4 pellets); the burst rifle a grunt drops always bursts in your hands (QC VR_EnemyGun_Attack)
 // Armed grunts (QC vr_armedgrunt.qc, archive/ROUND22.md "Armed grunts"): a grunt holding one of your weapons.
 QVR_CVAR(vr_agrunt_damage_scale, "0.5", CVAR_ARCHIVE | QVR_RULE)  // its weapon's damage to players times this (a rocket isn't a one-shot)

@@ -17553,6 +17553,45 @@ always optimised, warnings off (`Quake/vr/codecs.cmake`, Windows with clang-cl o
   older trees still start.
 - **Build times:** not measured (his game was running): five more static libraries, about 70 C files, compiled once, then ccache's.
 
+## gunsound: the burst rifle's report, your guns against the monsters' (branch agent/gunsound, 2026-12-20)
+
+A player's feedback: the "SMG" sounded like "only reverb", and all your own shots quieter in balance than in Quake.
+- **The "SMG" is the burst rifle** (v_gruntgun.mdl: the grunts' gun, yours when you take one). Its rounds,
+  `vr/burst1..3.wav`, were cut from an AK-47 recorded downrange: the bullet's crack, then a thin muzzle blast and the
+  range's slap. Only 6% of their energy is under 200 Hz; every id gun has 55-94%. They also play on a hand's channel
+  (yours, QC VR_FireBurstRound: SND_CHAN_HAND/HAND2) or CHAN_AUTO (a grunt's, army_burst_round), and
+  vr_gunsfx.cpp layered only CHAN_WEAPON/WEAPON2 sounds. They were also missing from its `shots[]` table. So the
+  burst rifle was the one gun with no thump, no action and no room tail. **Fix:** `shots[]` entries for the three
+  rounds (KindShot thump at 0.8, the feed's tick at 0.35, the tail at 0.7) with `anyChannel`. A sound that is only
+  ever a gunshot is layered on whatever channel it plays, and the player's hand channels map to his hands as the
+  weapon channels do (`offHandChannel`). Measured with the game's mixer before the limiter (volume 0.2): your round
+  went from 8.8 to 4.4 dB under your shotgun, and its share under 200 Hz from 6% to 71%. A grunt's round at 3 m went
+  from 12.8 to 7.7 dB under your shotgun. That is louder than before, but still quieter against your gun than id's
+  grunt's shotgun was in Quake (2.4 dB under).
+- **Your guns against the monsters: the limiter, not the spatialisation.** Before the limiter, your shotgun is 4.0 dB
+  over a grunt's shotgun at 3 m (Quake: 2.4) and 5.0 dB over one at 8 m (Quake: 4.0), so the spatial path keeps
+  Quake's relation. But the spatial mix runs about 8.6 dB hotter than Quake's: `vr_snd_hrtf_gain` 2 gives +6 dB, the
+  gunfire layers about +2. So at volume 1 (the author's) the bus limiter (-1 dB ceiling, 3 ms look-ahead, 0.15 s
+  release) takes 9.1 dB off your shotgun, 11.2 off the SSG and 11.8 off the revolver. A monster's shot loses only
+  3-5 dB. After the limiter a grunt's shotgun at 3 m is 1.3 dB louder than yours, and the release flattens each
+  shot's body. Neither `vr_snd_hrtf_gain` 1.25 nor a 0.04 s release changes that: every gun still sits at the
+  ceiling. **Not changed here:** the user decides from an A/B (questions page, `gun-balance`; WAVs and page in the
+  kit's `scratch/gunsound/`, made by the tree's `scratch/gs_ab.py` from unlimited captures through a model of the
+  limiter that matches the game's own figures). A: now. B: the whole spatial mix 8.6 dB down, to Quake's level: the
+  limiter acts 0-8% of the time in the single-gun scenes, and your shotgun is 4.9 dB over a grunt at 3 m and 5.4
+  over an ogre at 8 m. C: everything but your gun limited 4 dB under the ceiling (a second limiter, keyed on an "own
+  guns" category such as agent/soundmix's): 5.1 and 2.6 dB, your shots still squashed. Recommended: B.
+- **Damage:** `vr_gruntgun_damage` 6 to 7 (21 a burst, was 18): the player's burst rifle only. Grunts use the tunable
+  `vr_grunt_burst_damage` (5), unchanged.
+- **Tools:** `vr_snd_play_dir` takes a channel (7th argument: 1 a monster's gun, its gunfire layers) and works with
+  the spatial audio off (Quake's listener). Measure with `vr_snd_capture_game` around `vr_snd_play_own` /
+  `vr_snd_play_dir`. Game-time captures follow the audio device's clock: run them `-RealTime`.
+- **Test:** `python Misc/quakevr/gunsound_test.py <agent>` (one -RealTime game: your burst round within 6 dB of your
+  shotgun, 25% or more of it under 200 Hz, a grunt's round at 3 m within 10 dB). `vr_gunsfx_test` checks that the burst
+  rounds are layered on the hand channels and CHAN_AUTO, and that a plain shotgun sound on a hand's channel is not.
+- **The small ones** (BACKLOG section 7): swimming strokes already play whooshes, VR and flat, past a power gate;
+  ropes play their grip only, no tension.
+
 ## soundmix: every sound in a category, a Sound Mixer page (branch agent/soundmix, 2026-12-21)
 
 His words: "Categorize every sound and provide a category-based mixer I can use to tweak the loudness of each". The

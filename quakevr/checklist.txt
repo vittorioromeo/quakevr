@@ -28,6 +28,9 @@ Flat-screen: Start in VR with the headset off or SteamVR not installed: the game
 VR: With Virtual Desktop's Streamer running but the headset not connected, start with Auto: "No headset is connected." / "Connect your headset in Virtual Desktop.", and SteamVR is not started. With nothing running and SteamVR the only runtime, the game starts SteamVR itself and waits, with a panel you can stop with Escape. {tags:vr} {test:hub_start_test}
 Flat-screen or VR: Install with Setup: the desktop's two shortcuts show a small headset and a small monitor on the icon, and the Play page's two buttons have the same pictures; an older install updated from the console gets them too. {tags:installer} {test:hub_start_test}
 Flat-screen or VR: Start the game without -basedir from Setup's folder: no Remastered/Original question; it uses the Quake folder Setup recorded. {tags:installer} {test:hub_start_test}
+Flat-screen or VR: Fire the burst rifle: each round has a full report with a low thump and a mechanical tick under the crack, and a short tail sized to the room, like the other guns, not a thin far-away crack. {tags:vr,flatscreen,weapons,enemies,audio} {test:oneuse_screens}
+Flat-screen or VR: The burst rifle hits a little harder: 7 damage a round, 21 a burst (was 6 and 18). Its row in Combat > Weapon Damage > Burst Rifle reads 7. {tags:vr,flatscreen,weapons,enemies} {test:oneuse_screens}
+Flat-screen or VR: Grunts' bursts at a few metres have the same thump under their crack as yours, and are clearly heard but still quieter than your own shotgun. {tags:vr,flatscreen,enemies,audio} {test:aihear_allies}
 
 [1. Hub: island and weather]
 
