@@ -21,6 +21,7 @@ Flat-screen or VR: Stand under the settings hut's roof during the hub's storm: t
 Flat-screen or VR: Set Lightning Flashes (beside Rain, Display and Graphics) to Soft, then Off, in the hub's storm: one slow dim glow a strike, then none; the thunder stays. {tags:flatscreen,vr,menus} {test:vrstart_storm}
 Flat-screen: Open the Weather Studio (Debug) in the hub's storm, press Strike Now and move the Storm sliders: each change shows at the next strike. {tags:flatscreen,menus} {test:vrstart_storm}
 VR: Walking out of a hole, your view rises smoothly, as on stairs: no shaking. {tags:vr,weapons} {test:crater_grip}
+Flat-screen or VR: Stay in the hub for two or three minutes: now and then the sky flickers far off over the mountains, with a low rumble some seconds later. {tags:flatscreen,vr,graphics,audio} {test:hub_start_test}
 
 [1. Hub: island and weather]
 
