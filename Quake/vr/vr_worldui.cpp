@@ -128,7 +128,7 @@ struct Panel
     float             halfW{0.f}, halfH{0.f};
     gfx::RenderTarget face; // the clip's image (the board's face)
     // The targets of the other sizes it has shown (its page's rows come and go): kept, and taken again at that size.
-    // Deleting a target just drawn held the frame up by about 4 ms (perf1220). oldFaceNext: the one given up when full.
+    // Remaking the target at every change held that frame up by 2 to 6 ms (perf1220). oldFaceNext: the one given up when full.
     za::Array<gfx::RenderTarget, 6> oldFaces{};
     int                             oldFaceNext{0};
     glm::ivec2                      facePixels{0};
