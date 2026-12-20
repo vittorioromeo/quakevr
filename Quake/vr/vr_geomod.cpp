@@ -43,6 +43,7 @@
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_geomod.hpp"
+#include "vr_profile.hpp"
 #include "vr_api_core.h"
 #include "vr_geomod_index.hpp"
 #include "vr_worldcells.hpp"
@@ -1218,32 +1219,33 @@ int outsidePieces(const glm::dvec3& lo, const glm::dvec3& hi, const char* rockTe
 // The world brushes meeting a box (the sky's left out): promoted there.
 void brushesIn(const glm::dvec3& lo, const glm::dvec3& hi, za::Vector<int>& out)
 {
-    const int n = hull::worldSolidCount();
-    for (int i = 0; i < n; ++i)
+    hull::worldSolidsMeeting(0,
+                             hull::worldSolidCount(),
+                             lo,
+                             hi,
+                             [&](int i)
     {
-        if (state.kind[static_cast<za::SizeT>(i)] == skyKind)
-        {
-            continue;
-        }
-        glm::dvec3 blo{}, bhi{};
-        if (hull::worldSolidBounds(i, blo, bhi) && overlaps(blo, bhi, lo, hi))
+        if (state.kind[static_cast<za::SizeT>(i)] != skyKind)
         {
             out.pushBack(i);
         }
-    }
+    });
     // geomodents: the static brush entities' brushes after them (refreshEntities' list; the sky's left out too)
-    for (za::SizeT at = 0; at < state.brushSub.size(); ++at)
+    hull::worldSolidsMeeting(state.worldCount,
+                             state.worldCount + static_cast<int>(state.brushSub.size()),
+                             lo,
+                             hi,
+                             [&](int i)
     {
-        const int  i        = state.worldCount + static_cast<int>(at);
         int        contents = 0;
         glm::dvec3 blo{}, bhi{};
-        if (state.brushSub[at] != 0 && hull::worldSolidBounds(i, blo, bhi) && overlaps(blo, bhi, lo, hi) &&
+        if (state.brushSub[static_cast<za::SizeT>(i - state.worldCount)] != 0 &&
             hull::worldSolid(i, contents, blo, bhi, [](const glm::dvec3&, double, const glm::dvec3*, int) {}) &&
             contents == CONTENTS_SOLID)
         {
             out.pushBack(i);
         }
-    }
+    });
 }
 
 // worldcells: the boxes in the cells' index (vr_worldcells.hpp: by box number + 1). A box added at the end: its cells
@@ -1774,6 +1776,7 @@ bool classified()
 
 bool stage(const glm::dvec3& lo, const glm::dvec3& hi)
 {
+    QVR_PROFILE("crater stage");
     cancelStaged(true);
     if (!serverReady())
     {
