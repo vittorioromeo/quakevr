@@ -17567,3 +17567,64 @@ always optimised, warnings off (`Quake/vr/codecs.cmake`, Windows with clang-cl o
 - **The kit's run.ps1** copies and requires only the DLLs the tree's build links to (curl, zlib, codecs: by the tree's vendored folders), so
   older trees still start.
 - **Build times:** not measured (his game was running): five more static libraries, about 70 C files, compiled once, then ccache's.
+
+## quest90b: the bridge on the Quest 3; the world's hidden faces tried and left out (branches agent/quest90b-ship, agent/quest90b, 2026-12-20)
+
+The user's goal: a constant 90 fps in vrstart on the Quest 3 standalone, warm. After questprepass the hills, the start and the walk from the hills
+over the bridge to the hut were still under it. **Nothing of this ships but these notes:** the one fix with a real gain loses faces under the
+Quest's foveation. Its code is on agent/quest90b (not to be merged).
+
+- **Where the bridge's frames go** (90 Hz, the Standalone preset, dynamic resolution held at 0.55, rain on; GPU ms saved with one thing off, two
+  launches; bridge / hills / start): the world 5.36 / 5.66 / 6.44, of it its solid faces 4.96 / 4.00 / 4.06; every entity 2.25 / 2.10 / 0.76; the
+  terrain past 768 units 2.34 / 2.74 / 2.97 (past 1536: 1.55 / 1.65 / 1.15); faces hidden behind others (drawn, then covered) 2.29 / 1.95 / 1.04;
+  brush entities 0.81 / 1.21 / 0.79; cut-outs 0.50 / 0.52 / 0.38; water 0.38 / 0.78 / 0.58; moss 0.27 / 0.09 / 0.06; your body 0.26 / 0.21 / 0.21;
+  rain 0.21 / 0.14 / 0.15; torches 0.16 / 0.23 / 0.09; dynamic lights 0.11 / 0.17 / 0.18; sky 0.08 / 0.16 / 0.20; panels 0.05 or less. The worst
+  place: (-769 -164 152) looking along the valley (yaw 0-30); also (-880 -165 142) at yaw 0.
+- **The walk's single slow frames** (14-21 ms) are not the bridge's: the test walk passes through one of the map's flames, the player burns,
+  and the burn marks are painted again every half second (`vr_wounds`: about 130 draws, up to +7 ms in that frame). **A job of its own, not
+  started.** Test walks now run with `vr_burn_touch 0`. Merging the world's draw commands was tried against them and saved nothing without the
+  fire (walk median 9.73-9.98 vs 9.92-9.95 ms, fps 87.3-88.3 vs 88.0-88.3): left out.
+- **The world's hidden faces left out** (agent/quest90b, `vr_worldocclude.cpp`, the ES profile only): the world's cull also tests each face's box
+  against a depth picture of last frame's big solid world faces drawn from this frame's eye, and leaves it out when every texel its box covers
+  (and a quarter texel round it) has an occluder nearer than the box's nearest corner. Only the map's fixed solid faces hide others (with crater
+  holes open in them); skies, liquids, doors and brush entities are always drawn.
+  - **Its worth on the headset** (an earlier form, the eye-size picture; A/B, two rounds each, GPU ms): the bridge -1.20, the hills -0.80, the start
+    -0.71; the test alone costs 0.16-0.33. In a minute at the bridge's worst direction: 88.0 and 87.1 fps against 81.3 and 81.0 without; the hills
+    held 90.5, the walk without the fire 89.6 against 87.7.
+  - **Exact on the PC:** a picture of the eye's own raster, and beside it the half- and quarter-size rasters that 2- and 4-wide foveated pixels
+    would be. `vr_world_occlude_check 1` (each view's left-out faces drawn again against the finished eye; a sample that passes is a hole the
+    player would see) found 0 lost in 23,604 views (still, turns, walk, jumps, three demos, doors blown off, craters), 0 in 3,658 views each at
+    no, 2- and 4-wide foveation imitated, 0 in 4,928 fast-turn views each, 0 with the eye's size changing (2,166) or the dynamic resolution moving
+    (2,320). Smaller pictures, or a wider ring round the face, lose faces: a gap between two samples never reaches the picture.
+  - **Not on the headset**, in the real foveated eye (the same check, one query a view, 9,000 views a part): foveation Off 0 lost; High 104
+    views lose a face (1.2 %), Low 97, the dynamic resolution moving 128, a fixed scale of 0.7 110, of 1.0 5, of 0.45 0. Without the two coarser
+    pictures High loses 299, with the half one only 131. So the Quest's foveated pixels don't sample on the eye's half- or quarter-size grid
+    (its bins are scaled otherwise), and a face seen through a gap there can go missing: the thin black slivers seen in the sky once.
+    **Hence out of next** (the coordinator's rule: nothing may be lost with the preset's foveation). Ways on, not tried: the foveation's own
+    sample positions (not given by XR_FB_foveation), or leaving the coarse zone out of the hiding (its layout is the runtime's).
+- **The burning pine at the settings hut** (90 Hz, one pine set alight, windows of 1 s while it burns, 12 each, `vr_tree_burn_lights` switched by
+  a trial build): its light costs GPU +0.13 ms and the main thread +0.8 ms (1 and 3 the same with one tree: 9.16 / 9.17 GPU, 9.22 / 9.27 main,
+  against 9.03 and 8.45 with 0); the fire itself +0.9 ms on the main thread (8.45 against 7.55 without a fire). fps 88.7-89.3 with the light, 89.8
+  without, 89.9 without a fire.
+- **next as it is now** (00c146c695, the preset as a player gets it: foveation High, scale 0.9 with dynamic resolution, rain, recorder off, 76 s
+  a view, warm: the chip 34 -> 43 C; the walk without the fire; "before": the same on questprepass's build):
+
+  | 90 Hz | before fps | now fps | lowest | seconds under 89 | eyes' GPU ms (worst) |
+  |---|---|---|---|---|---|
+  | start | 89.7 | 90.4 | 90 | 0 | 10.1 (11.4) |
+  | gate | 90.5 | 90.5 | 90 | 0 | 9.0 (10.2) |
+  | hills | 87.6 | 85.0 | 84 | 100 % | 11.1 (12.4) |
+  | pier | 90.5 | 90.5 | 90 | 0 | 9.1 (10.0) |
+  | range | 90.6 | 90.6 | 90 | 0 | 9.1 (9.8) |
+  | trees | 90.5 | 90.4 | 90 | 0 | 8.1 (9.1) |
+  | hut | 90.5 | 90.5 | 89 | 0 | 9.6 (10.2) |
+  | walk, no fire | 87.7 | 87.1 | 73 | 35 % | 9.8 (17.8) |
+  | hills, warm | 85.5 | 83.5 | 83 | 100 % | 11.3 (12.8) |
+  | bridge, worst direction | 81.3 | 78.9 | 78 | 100 % | 11.9 (13.5) |
+
+  At 72 Hz the bridge holds 72.5 fps (72 at the lowest; GPU 11.8 ms). The hills and the bridge are slower than at questprepass by 2-3 fps; next
+  changed meanwhile (the lake's surface, weather, thunder), not measured apart.
+- **Left for a constant 90 at the hills and the bridge:** the far terrain (2.3-2.7 ms past 768 units) and the entities (2.1-2.3); simpler far
+  pines or terrain change the look and need the user's verdict. The hidden faces (about 1 ms there) need a test that holds under foveation.
+- **Tools** (scratch, not committed): the loss check on the headset (`q90b_headset.py`, its verdict tested on made-up logs), the PC imitations
+  (`q90b_holes4/7/9.py`).
