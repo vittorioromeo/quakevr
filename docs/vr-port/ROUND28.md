@@ -16312,3 +16312,18 @@ His words: "A few lanterns in the vrstart map have misaligned textures in some f
   only; the light entities are the same. Lamps (shootlights): 47 pieces on the panes, 122 before; the lookout's lantern shot: its 4
   panes and its light out. hub_start_test 7/0; hub_picture_test 33/1, the known "the game quit" (kit NEXT_FAILS).
 - **Left:** the crystals on the lake's floor are cut from tlight03 at any place and turn, its iron frame showing on some.
+
+## hubnotes: no green in the hub's lake; Rain and the light sliders in the settings hut; flies come later (branch agent/hubnotes, 2026-12-20)
+
+His notes of 2026-12-20 (vrstart 03:50, 03:53; vrtesthall 04:17).
+
+- **The green spots on the lake** are in the water's own texture, `*qvr_hubwater`, new with hubmood (e520db5272). It is drawn in a dark
+  blue-green, and Quake's palette has none: the nearest entries were blues, greys and greens by turns. 19.3 % of its texels were green
+  (entries 190 and 189; `*04awater1`, the lake's before, 0.2 %). `make_hubground_textures.py` now picks from blue entries only
+  (`WATER_ENTRIES`; `Quantizer`'s `only`): no green texel.
+- **No new compile:** `python Misc/quakevr/maps/bsp_refresh_textures.py <map.bsp> <wad> [texture ...]` puts a WAD's redrawn pictures of
+  the same size into a compiled map; the .lit and .lux fit as before. The next compile takes the same picture from the WAD.
+- **Advanced Graphics in the hut** has Ambient Light, Light Contrast (Advanced Settings' own rows) and Rain (`rainRow`, the Display
+  page's too). The world's shader, the models' light and the reflections read both sliders' values as they are now, nothing baked.
+  Wind and gusts have no player's switch: Rain off leaves them blowing (`weather::wind`).
+- **Flies** come once a body has lain still for 16 s (`vr_amb_flies_delay`, 4 before; its slider goes to 30).
