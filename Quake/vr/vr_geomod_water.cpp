@@ -75,6 +75,7 @@ struct Cell
     bool  air       = false;
     bool  fromPool  = false;
     float origLevel = 0.0f;
+    int   was       = -1; // (astrawater) this cell's place in the flood before (apply's only; -1: not in it)
 };
 
 // A world piece (a promoted brush's part, vr_geomod.cpp) as the cells' test meets it.
@@ -143,22 +144,27 @@ struct Job
     za::Vector<Injection>  injections;
     Pieces                 boxp, pieces, promo; // the boxes; the world pieces; the promoted brushes (their faces)
     za::Vector<Source>     sources;             // state's at the gather, and those found (state's indices kept)
+    // (astrawater) The flood before (the state's own: only apply and reset change it, and both wait for the job), null:
+    // another world's. Looked up here: with 37,000 cells those lookups were most of the main thread's time a carve.
+    const ankerl::unordered_dense::map<za::U64, Cell>* oldCells    = nullptr;
+    const ankerl::unordered_dense::set<za::U64>*       oldPromoted = nullptr;
     // Found:
     ankerl::unordered_dense::map<za::U64, Cell> cells; // (their rise: assigned when applied)
     ankerl::unordered_dense::set<za::U64>       promotedPool;
     glm::dvec3                                  promoLo{1e30}, promoHi{-1e30};
     za::Vector<ObsidianBox>                     obsidianBoxes;
     za::Vector<Cascade>                         cascades;
-    za::Vector<Flow>                            flows; // (fluidflow) the openings' flows (their rises: applied)
-    za::Vector<DrainSheet>                      drainSheets;
-    za::Vector<int>                             consumedInject; // cells solidified into obsidian per j.injections index
-    za::Vector<za::U64>                         breach;
-    za::Vector<Spill>                           spills;
-    za::Vector<Surface>                         surfaces;
-    glm::dvec3                                  lo{1e30}, hi{-1e30};
-    int                                         floods = 0;
-    za::U32                                     hash   = 0;
-    double                                      ms     = 0.0;
+    za::Vector<glm::ivec3> newlyDry; // (fluidprop) the promoted pools' cells dry now, liquid before (for the cascades)
+    za::Vector<Flow>       flows;    // (fluidflow) the openings' flows (their rises: applied)
+    za::Vector<DrainSheet> drainSheets;
+    za::Vector<int>        consumedInject; // cells solidified into obsidian per j.injections index
+    za::Vector<za::U64>    breach;
+    za::Vector<Spill>      spills;
+    za::Vector<Surface>    surfaces;
+    glm::dvec3             lo{1e30}, hi{-1e30};
+    int                    floods = 0;
+    za::U32                hash   = 0;
+    double                 ms     = 0.0;
     // (questbugs) What it met, for `vr_geomod_water why`: the boxes a liquid meets, their compiled solid cells next to
     // a liquid, those of them carved open, those over the liquid's level, the breaches; the promoted brushes and those
     // whose planes were found.
@@ -1240,6 +1246,33 @@ void          addFlow(Job& j, const qmodel_t* world, const FlowExit (&exits)[4],
 // its flood: the carved cells joined to it below that surface -- unless they meet the map's own air (not liquid)
 // below it, a lip: then the flood's surface is the lowest lip's height (the liquid spills there and stops), the cells
 // below it joined to the breach under it.
+// (astrawater) Where each cell was in the flood before, and the promoted pools' cells dry now that were liquid before
+// (the map's, or flooded).
+void matchOld(Job& j)
+{
+    if (!j.oldCells)
+    {
+        return;
+    }
+    for (auto& kv : j.cells)
+    {
+        const auto it = j.oldCells->find(kv.first);
+        kv.second.was = it != j.oldCells->end() ? static_cast<int>(it - j.oldCells->begin()) : -1;
+    }
+    if (j.cascades.empty())
+    {
+        return;
+    }
+    for (const za::U64 k : j.promotedPool)
+    {
+        if (j.cells.find(k) == j.cells.end() &&
+            (j.oldCells->find(k) != j.oldCells->end() || j.oldPromoted->find(k) == j.oldPromoted->end()))
+        {
+            j.newlyDry.pushBack(cellAt(k));
+        }
+    }
+}
+
 void solve(Job& j)
 {
     const double    t0    = Sys_DoubleTime();
@@ -2984,6 +3017,7 @@ void solve(Job& j)
             ++j.floods;
         }
     }
+    matchOld(j);
     j.ms = (Sys_DoubleTime() - t0) * 1000.0;
 }
 
@@ -3095,7 +3129,9 @@ void solve(Job& j)
     }
     if (state.world == world)
     {
-        j->sources = state.sources;
+        j->sources     = state.sources;
+        j->oldCells    = &state.cells;
+        j->oldPromoted = &state.promotedPool;
     }
     return j;
 }
@@ -3322,15 +3358,14 @@ void apply(Job& j)
         old.clear();
         state.meshEpoch++;
     }
-    const za::Vector<Source> oldSources                     = state.sources;
-    state.sources                                           = ZA_MOVE(j.sources);
-    state.cells                                             = ZA_MOVE(j.cells);
-    const ankerl::unordered_dense::set<za::U64> oldPromoted = ZA_MOVE(state.promotedPool);
-    state.promotedPool                                      = ZA_MOVE(j.promotedPool);
-    state.promoLo                                           = j.promoLo;
-    state.promoHi                                           = j.promoHi;
-    state.lo                                                = j.lo;
-    state.hi                                                = j.hi;
+    const za::Vector<Source> oldSources = state.sources;
+    state.sources                       = ZA_MOVE(j.sources);
+    state.cells                         = ZA_MOVE(j.cells);
+    state.promotedPool                  = ZA_MOVE(j.promotedPool);
+    state.promoLo                       = j.promoLo;
+    state.promoHi                       = j.promoHi;
+    state.lo                            = j.lo;
+    state.hi                            = j.hi;
     za::Vector<int> riseOf, drainRiseOf, settledOf, breachCount;
     riseOf.resize(state.sources.size(), -1);
     drainRiseOf.resize(state.sources.size(), -1);
@@ -3341,22 +3376,21 @@ void apply(Job& j)
     const double tCells     = Sys_DoubleTime();
     for (auto& kv : state.cells)
     {
-        const glm::ivec3 ci       = cellAt(kv.first);
-        const auto       it       = old.find(kv.first);
-        const Source&    ns       = state.sources[kv.second.source];
-        double           prevZ    = 0.0;
-        bool             hasPrevZ = false;
-        if (it != old.end() && it->second.source < oldSources.size())
+        const Cell*   was = kv.second.was >= 0 ? &old.values()[static_cast<za::SizeT>(kv.second.was)].second : nullptr;
+        const Source& ns  = state.sources[kv.second.source];
+        double        prevZ    = 0.0;
+        bool          hasPrevZ = false;
+        if (was && was->source < oldSources.size())
         {
-            const Source& os = oldSources[it->second.source];
+            const Source& os = oldSources[was->source];
             if (os.contents == ns.contents && za::fabs(os.level - ns.level) < 0.05)
             {
-                kv.second.rise = it->second.rise;
+                kv.second.rise = was->rise;
                 continue;
             }
-            if (it->second.rise < state.rises.size())
+            if (was->rise < state.rises.size())
             {
-                prevZ    = riseHeight(state.rises[it->second.rise], now);
+                prevZ    = riseHeight(state.rises[was->rise], now);
                 hasPrevZ = true;
             }
         }
@@ -3380,7 +3414,8 @@ void apply(Job& j)
                 kv.second.rise = static_cast<za::U16>(mi->second);
                 continue;
             }
-            Rise nr;
+            const glm::ivec3 ci = cellAt(kv.first);
+            Rise             nr;
             nr.t0       = now;
             nr.zStart   = prevZ;
             nr.level    = ns.level;
@@ -3433,7 +3468,7 @@ void apply(Job& j)
             anyNewRise = true;
         }
         Rise& rise     = state.rises[static_cast<za::SizeT>(r)];
-        rise.zStart    = za::min(rise.zStart, static_cast<double>(ci.z) * cell);
+        rise.zStart    = za::min(rise.zStart, static_cast<double>(cellAt(kv.first).z) * cell);
         kv.second.rise = static_cast<za::U16>(r);
     }
     costAdd(CostStep::ApplyCells, (Sys_DoubleTime() - tCells) * 1000.0);
@@ -3488,21 +3523,6 @@ void apply(Job& j)
             state.spills.pushBack(f);
         }
     }
-    // (fluidprop) The promoted pools' cells dry now that were liquid before (the map's, or flooded).
-    const double           tDry = Sys_DoubleTime();
-    za::Vector<glm::ivec3> newlyDry;
-    if (!settle)
-    {
-        for (const za::U64 k : state.promotedPool)
-        {
-            if (state.cells.find(k) == state.cells.end() &&
-                (old.find(k) != old.end() || oldPromoted.find(k) == oldPromoted.end()))
-            {
-                newlyDry.pushBack(cellAt(k));
-            }
-        }
-    }
-    costAdd(CostStep::ApplyDry, (Sys_DoubleTime() - tDry) * 1000.0);
     const za::Vector<Cascade> oldCascades = ZA_MOVE(state.cascades);
     state.cascades                        = ZA_MOVE(j.cascades);
     for (Cascade& c : state.cascades)
@@ -3520,10 +3540,10 @@ void apply(Job& j)
         // dry); a working out that only moved water elsewhere in its flood (a crater blasted in the floor it landed
         // on) no longer replays it from an emptied pool (his fluidbug1).
         bool drainsHere = c.injection;
-        if (!drainsHere)
+        if (!drainsHere && !settle)
         {
             const glm::ivec3 top = cellOf(c.top);
-            for (const glm::ivec3& d : newlyDry)
+            for (const glm::ivec3& d : j.newlyDry)
             {
                 if (d.z >= top.z - 2 && za::abs(d.x - top.x) <= 6 && za::abs(d.y - top.y) <= 6)
                 {
