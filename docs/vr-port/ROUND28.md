@@ -16292,3 +16292,17 @@ hubgate, gusts, lightpines, rainwash and wetlook (their sections above) joined, 
   line for a slot (qvrtest.wait_began).
 - **Known:** vr_embed_test 28 "the axe stays in it, held" fails on and off, on next too (kit NEXT_FAILS: 4 of 14 runs on next, 8 of 14
   here): mostly the swing lands no blow on the lying corpse (closeswing, "Left").
+
+## beta12: v1.2.0-beta12 (branch agent/beta12, 2026-12-20)
+
+Cut from 34e39b2d59, the commit the user played, not from next (b4c8e77301's large merge came after it and nobody has
+played it). Published as a normal release and Latest, by the user's order, as beta 11 was. Network version 76 (beta 10 and 11: 70).
+
+- **Notes:** RELEASE_NOTES_1.2.md has "New in beta 12" on top, beta 11's hotfix and beta 10 under it; PATCH_NOTES_1.2.md (the
+  FULL PATCH NOTES button's page, read from the branch next) is up to date through beta 12.
+- **The MSVC runtime:** the game is built with 14.52 (VS 2026; VS 2022 is gone from this PC), Setup accepts 14.44. The exe
+  imports 23 runtime functions: 3 of msvcp140.dll (_Mtx_lock, _Mtx_unlock, _Throw_Cpp_error), 19 of vcruntime140.dll, 1 of
+  vcruntime140_1.dll, the same counts as beta 11's exe. 14.44.35211's three DLLs export every one. Microsoft's rule is a
+  runtime as new as the tools, so this is our own check, to be made again when the toolset changes (dumpbin /imports against the
+  oldest accepted DLLs' /exports). Setup's requirement is unchanged: asking for 14.52 would also need another download address,
+  as aka.ms/vs/17 is VS 2022's. INSTALL.md and the installer's comment name the right tools now.
