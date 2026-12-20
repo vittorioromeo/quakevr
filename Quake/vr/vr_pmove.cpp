@@ -3,6 +3,7 @@
 
 #include "vr_pmove.hpp"
 #include "vr_api_phys.h"
+#include "vr_geomod_net.hpp"
 #include "q_types.h"
 #include "q_limits.h"
 #include "common.h"
@@ -333,7 +334,8 @@ void gravity(Body& b, const Rules& r, double dt)
     VectorCopy(b.velocity, before);
     b.velocity[2]  = static_cast<float>(b.velocity[2] - r.gravity * dt); // (in double, as SV_AddGravity's)
     const float* n = b.groundNormal;
-    if (!r.slopeWalk || !(b.flags & FL_ONGROUND) || b.groundAge > 0.1f || n[2] <= 0.7f || n[2] >= 0.9999f)
+    // (steeper than 0.7: a hole's slope he stands on, as VR_GroundGravity)
+    if ((!r.slopeWalk && n[2] > 0.7f) || !(b.flags & FL_ONGROUND) || b.groundAge > 0.1f || n[2] >= 0.9999f)
     {
         return;
     }
@@ -489,7 +491,8 @@ int flyMove(Body& b, float time, trace_t* steptrace, MoveNotes* notes)
             break;
         }
 
-        if (trace.plane.normal[2] > 0.7f)
+        const int grip = b.carvedGround(trace); // (a hole's own steep face: stood on, or climbed as a step)
+        if (trace.plane.normal[2] > 0.7f || grip == VR_GRIP_STAND)
         {
             blocked |= 1;
             if (b.metBsp(trace) || b.standsOn(trace))
@@ -512,7 +515,7 @@ int flyMove(Body& b, float time, trace_t* steptrace, MoveNotes* notes)
             }
             b.bumped(trace);
         }
-        if (!trace.plane.normal[2])
+        if (!trace.plane.normal[2] || grip == VR_GRIP_STEP)
         {
             blocked |= 2;
             if (steptrace)
@@ -611,7 +614,9 @@ void walkMove(Body& b, const Input& in, const Rules& r, double dt, MoveNotes* no
     {
         return;
     }
-    if (!oldonground && b.waterLevel == 0 && !slide::stepsUp(b.slide)) // (a slide on the ground climbs it: VR_SlideStepUp)
+    if (!oldonground && b.waterLevel == 0 &&
+        !slide::stepsUp(b.slide) && // (a slide on the ground climbs it: VR_SlideStepUp)
+        !(geomodnet::carvedWedged(oldorg, b.origin, oldvel) && b.carvedGround(steptrace) == VR_GRIP_STEP))
     {
         return; // (no stairs up while jumping)
     }
@@ -661,7 +666,17 @@ void walkMove(Body& b, const Input& in, const Rules& r, double dt, MoveNotes* no
     {
         return;
     }
-    if (downtrace.plane.normal[2] > 0.7f)
+    const auto stands = [&](const trace_t& t) { return t.plane.normal[2] > 0.7f || b.carvedGround(t) == VR_GRIP_STAND; };
+    const auto box    = [&](const float* from, const float* to) { return b.trace(from, to); };
+    const bool ground = stands(downtrace);
+    // (on a hole's steep face, the ground he can stand on just ahead: VR_CarvedStepKept)
+    const bool kept = !ground && b.carvedGround(downtrace) == VR_GRIP_STEP &&
+                      geomodnet::carvedStepKept(oldorg, b.origin, b.velocity, r.stepsize, box, stands);
+    if (kept)
+    {
+        b.flags |= FL_ONGROUND; // (for the next step: no slide finds a floor here)
+    }
+    if (ground || kept)
     {
         // (a player is never SOLID_BSP: Quake's step down sets no FL_ONGROUND; the next move's slide finds the floor)
         VectorCopy(downtrace.plane.normal, b.groundNormal);

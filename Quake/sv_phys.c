@@ -283,6 +283,7 @@ int SV_FlyMove (edict_t *ent, float time, trace_t *steptrace)
 	vec3_t		end;
 	float		time_left;
 	int			blocked;
+	int			grip; // QVR
 
 	numbumps = 4;
 
@@ -334,7 +335,8 @@ int SV_FlyMove (edict_t *ent, float time, trace_t *steptrace)
 		if (!trace.ent)
 			Sys_Error ("SV_FlyMove: !trace.ent");
 
-		if (trace.plane.normal[2] > 0.7)
+		grip = VR_CarvedGround (ent, &trace); // QVR: a hole's own steep face: stood on, or climbed as a step
+		if (trace.plane.normal[2] > 0.7 || grip == VR_GRIP_STAND) // QVR
 		{
 			blocked |= 1;		// floor
 			if (trace.ent->v.solid == SOLID_BSP || VR_StandsOn (ent, trace.ent, trace.plane.normal)) // QVR: a player on a solid prop
@@ -346,7 +348,7 @@ int SV_FlyMove (edict_t *ent, float time, trace_t *steptrace)
 		}
 		else
 			VR_PlayerBumps (ent, trace.ent, trace.plane.normal); // QVR: a player walking into a solid prop shoves it
-		if (!trace.plane.normal[2])
+		if (!trace.plane.normal[2] || grip == VR_GRIP_STEP) // QVR
 		{
 			blocked |= 2;		// step
 			if (steptrace)
@@ -1045,7 +1047,7 @@ void SV_WalkMove (edict_t *ent)
 	if ( !(clip & 2) )
 		return;		// move didn't block on a step
 
-	if (!oldonground && ent->v.waterlevel == 0 && !VR_SlideStepUp (ent)) // QVR: a slide on the ground steps up too
+	if (!oldonground && ent->v.waterlevel == 0 && !VR_SlideStepUp (ent) && !VR_CarvedWedged (ent, oldorg, oldvel, &steptrace)) // QVR: a slide on the ground steps up too; held between a hole's faces
 		return;		// don't stair up while jumping
 
 	if (ent->v.movetype != MOVETYPE_WALK)
@@ -1099,7 +1101,7 @@ void SV_WalkMove (edict_t *ent)
 	downtrace = SV_PushEntity (ent, downmove);	// FIXME: don't link?
 	VR_WalkMoveDebug (ent, downtrace.plane.normal[2] > 0.7 ? "stepped down: kept" : "stepped down: not ground, the slide kept", &downtrace); // QVR
 
-	if (downtrace.plane.normal[2] > 0.7)
+	if (downtrace.plane.normal[2] > 0.7 || VR_CarvedGround (ent, &downtrace) == VR_GRIP_STAND) // QVR: a hole's slope
 	{
 		if (ent->v.solid == SOLID_BSP)
 		{
@@ -1109,6 +1111,15 @@ void SV_WalkMove (edict_t *ent)
 		}
 		VR_GroundPlaneMet (ent, downtrace.plane.normal); // QVR: vr_slope_walk
 	}
+	// QVR BEGIN: on a hole's steep face, the ground he can stand on just ahead: on the ground, for the next step
+	else if (VR_CarvedStepKept (ent, oldorg, &downtrace))
+	{
+		ent->v.flags = (int)ent->v.flags | FL_ONGROUND;
+		if (downtrace.ent && !downtrace.ent->free)
+			ent->v.groundentity = EDICT_TO_PROG(downtrace.ent);
+		VR_GroundPlaneMet (ent, downtrace.plane.normal);
+	}
+	// QVR END
 	else
 	{
 // if the push down didn't end up on good ground, use the move without

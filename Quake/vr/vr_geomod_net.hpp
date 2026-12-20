@@ -11,7 +11,9 @@
 
 #pragma once
 
+#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "q_types.h"
@@ -78,6 +80,44 @@ bool worldTrace(const float* start, const float* mins, const float* maxs, const 
 // (questbugs) Whether worldTrace meets the world's pieces (their groups' entities need no trace of their own): not with
 // `vr_geomod_net predict 0` on a remote client.
 [[nodiscard]] bool worldTraceMeetsPieces();
+
+// slopegrip: whether a player may stand on the steep face his box met (`origin` where it stopped, `normal` the
+// face's), or climb it as a step: VR_GRIP_* (vr_api_phys.h). Only a face a carve made: just out of it the map as
+// compiled (`world`'s hull 0) is solid, and a promoted box holds the place. The map's own slopes never: just out of
+// those the map was open. The same answer on the server and in a client's prediction. One test without a carve.
+[[nodiscard]] int carvedGround(const ::qmodel_s* world, const float* origin, const float* mins, const float* maxs, const float* normal);
+
+// ... A step up that came down on a carved face too steep to stand on (`now`; the step began at `from`, moving along
+// `vel`): kept if ground he can stand on lies within carvedReach ahead, no higher than a step over `from`. In a crease
+// between a hole's faces he has lost his speed: a step takes him half a unit on, never past the face to its top. Not a
+// ladder: each step needs that ground, so a wall higher than a step stays one. `trace(start, end)` is his box's,
+// `stands(trace)` whether he may stand on what it met.
+inline constexpr float carvedReach = 12.f;
+template <typename TTrace, typename TStands>
+[[nodiscard]] bool carvedStepKept(const float* from, const float* now, const float* vel, float stepsize, TTrace&& trace, TStands&& stands)
+{
+    const glm::vec2 way{vel[0], vel[1]};
+    const float     speed = glm::length(way);
+    if (speed < 1.f || now[2] <= from[2])
+    {
+        return false;
+    }
+    const glm::vec2 on = way * (carvedReach / speed);
+    const float     top[3]{now[0], now[1], from[2] + stepsize}, ahead[3]{now[0] + on.x, now[1] + on.y, top[2]};
+    const trace_t   level = trace(top, ahead);
+    if (level.startsolid || level.fraction <= 0.f)
+    {
+        return false;
+    }
+    const float   under[3]{level.endpos[0], level.endpos[1], from[2]};
+    const trace_t floor = trace(level.endpos, under);
+    return floor.fraction < 1.f && floor.endpos[2] > now[2] && stands(floor);
+}
+// ... Whether a move got nowhere (held between a hole's faces, off the ground): he may step up from there.
+[[nodiscard]] inline bool carvedWedged(const float* from, const float* now, const float* vel)
+{
+    return vel[2] <= 0.f && glm::distance(glm::vec3{from[0], from[1], from[2]}, glm::vec3{now[0], now[1], now[2]}) < 0.1f;
+}
 
 void registerCommands(); // vr_geomod_net (hash, stats, mismatch: the multiplayer test's), vr_geomod_replica, vr_geomod_resend
 
