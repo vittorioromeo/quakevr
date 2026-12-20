@@ -163,13 +163,15 @@ cells::Taken      clipTaken; // seat-shared: frame()'s scratch
     {
         return nullptr;
     }
-    while (st.count >= cap)
+    if (st.count >= cap)
     {
-        for (int i = 1; i < st.count; ++i)
+        // Keep the newest cap - 1 clips in one pass, even when the limit was just lowered.
+        const int discard = st.count - cap + 1;
+        for (int i = discard; i < st.count; ++i)
         {
-            st.clips[i - 1] = st.clips[i];
+            st.clips[i - discard] = st.clips[i];
         }
-        --st.count;
+        st.count = cap - 1;
     }
     ++st.spawnsThisFrame;
     ++st.stats.spawned;

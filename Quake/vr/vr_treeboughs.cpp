@@ -16,6 +16,7 @@
 #include "vr_hotsources.hpp"
 #include "vr_mem.hpp"
 #include "vr_savefx.hpp"
+#include "vr_seat.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_treesway.hpp"
 
@@ -1229,11 +1230,25 @@ void frame(const SeatCtx& ctx)
     st.clock += dt;
     if (dt > 0.f)
     {
-        const glm::vec3& eye  = ctx.eye();
-        bool             near = false;
-        for (const Tree& t : st.trees)
+        const glm::vec3& eye = ctx.eye();
+        // The shared simulation visits hands from all local seats. The first view may be far away.
+        const auto nearTree = [&](const glm::vec3& at)
         {
-            near = near || meets(eye, eye, NEAR_EYE, t.lo, t.hi);
+            for (const Tree& t : st.trees)
+            {
+                if (meets(at, at, NEAR_EYE, t.lo, t.hi))
+                    return true;
+            }
+            return false;
+        };
+        bool near = nearTree(eye);
+        if (!near && seat::inPlay() > 1)
+        {
+            seat::forEachLocalSeat([&](const SeatCtx& other)
+            {
+                if (!near && other.index() != ctx.index() && other.client().worldmodel == ctx.client().worldmodel)
+                    near = nearTree(other.eye());
+            });
         }
         if (near && vr_grass_interact.value != 0.f)
         {
