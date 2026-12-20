@@ -36,7 +36,7 @@ Flat-screen or VR: Shoot one blue glass tube beside the hut's screens: only that
 Flat-screen or VR: Look at the hut, the firing range, the lookout and the arch: no floating boards are left. {tags:vr,flatscreen,graphics} {test:vrstart_lookout}
 
 [2. Hub: the portal]
-VR: Press a campaign and step into the arch: the view fades into the portal's violet, holds it while the map loads and clears into the new place. Nothing moves or zooms. {tags:vr,graphics} {test:hub_start_test}
+VR: Step into the arch once it shows its campaign's place, your head turned a little aside: the violet rim opens round you, the place behind it keeps its depth and turns into the map without a jump. Nothing moves or zooms. {tags:vr,graphics} {test:hub_start_test}
 Flat-screen or VR: Lean or step from side to side before the arch: the place behind it has depth, its pillars shifting against what is further away. {tags:vr,flatscreen,graphics} {test:hub_start_test}
 Flat-screen or VR: Choose another campaign at the lecterns: the arch shows that campaign's first map, or a plain shimmer if its picture isn't made yet. {tags:vr,flatscreen,graphics,mods} {test:hub_start_test}
 Flat-screen or VR: In the Relighting page, choose Make Every Campaign's Picture and keep playing: the page counts the campaigns and the arch shows each place once it is made. {tags:vr,flatscreen,graphics,menus} {test:hub_start_test}
