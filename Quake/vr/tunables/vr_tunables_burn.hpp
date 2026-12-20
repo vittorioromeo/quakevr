@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "eb0e3eff5f527019")
+#pragma detect_mismatch("qvr_tunables_table", "d6788b3478bf9775")
 #endif
 
 namespace qvr
@@ -40,7 +40,7 @@ inline constexpr Tunable vr_burn_sound_max{"vr_burn_sound_max", "4", tunableValu
 inline constexpr Tunable vr_burn_self_haptic{"vr_burn_self_haptic", "1", tunableValue("1")};
 inline constexpr Tunable vr_burn_drop_time{"vr_burn_drop_time", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3872]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3873]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_burn_damage = tunables[1207];
 inline constexpr Tunable& vr_burn_time = tunables[1208];
 inline constexpr Tunable& vr_burn_flames = tunables[1209];

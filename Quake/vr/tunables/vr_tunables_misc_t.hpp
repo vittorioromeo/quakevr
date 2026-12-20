@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "eb0e3eff5f527019")
+#pragma detect_mismatch("qvr_tunables_table", "d6788b3478bf9775")
 #endif
 
 namespace qvr
@@ -51,9 +51,10 @@ inline constexpr Tunable vr_tree_burn{"vr_tree_burn", "1", tunableValue("1")};
 inline constexpr Tunable vr_tree_burn_blast{"vr_tree_burn_blast", "70", tunableValue("70")};
 inline constexpr Tunable vr_tree_burn_flame{"vr_tree_burn_flame", "14", tunableValue("14")};
 inline constexpr Tunable vr_tree_burn_spread{"vr_tree_burn_spread", "30", tunableValue("30")};
+inline constexpr Tunable vr_tree_burn_smoke{"vr_tree_burn_smoke", "3", tunableValue("3")};
 inline constexpr Tunable vr_tree_burn_time{"vr_tree_burn_time", "4.5", tunableValue("4.5")};
 #else
-extern Tunable tunables[3872]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3873]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_touch_depth = tunables[48];
 inline constexpr Tunable& vr_touch_hover = tunables[49];
 inline constexpr Tunable& vr_touch_margin = tunables[50];
@@ -91,7 +92,8 @@ inline constexpr Tunable& vr_tree_burn = tunables[3672];
 inline constexpr Tunable& vr_tree_burn_blast = tunables[3673];
 inline constexpr Tunable& vr_tree_burn_flame = tunables[3674];
 inline constexpr Tunable& vr_tree_burn_spread = tunables[3675];
-inline constexpr Tunable& vr_tree_burn_time = tunables[3676];
+inline constexpr Tunable& vr_tree_burn_smoke = tunables[3676];
+inline constexpr Tunable& vr_tree_burn_time = tunables[3677];
 #endif
 
 } // namespace qvr

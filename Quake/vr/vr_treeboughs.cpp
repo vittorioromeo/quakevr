@@ -694,7 +694,9 @@ void fires()
             if (!(g.done[i] & Told))
             {
                 g.done[i] |= Told;
-                burnfx::lit(bentAt(b, g.at[i]), 0.5f); // (a bough's cell: about half a grass cell's worth)
+                burnfx::lit(bentAt(b, g.at[i]),
+                            0.5f,
+                            za::clamp(vr_tree_burn_smoke.value, 1.f, 8.f)); // (a bough's cell: about half a grass cell's worth)
             }
             if (!(g.done[i] & Spread))
             {

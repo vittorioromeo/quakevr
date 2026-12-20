@@ -412,7 +412,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
     "	float f1 = BoughHash(texel), f2 = BoughHash(texel + 91.7);\n" \
     "	float off = abs(in_boughuv.x - 0.4935);\n" \
     "	bool stem = off < 0.026 && in_boughuv.y > 0.28;\n" \
-    "	bool twig = stem || fract((in_boughuv.y + off * 0.46) * 8.0) < 0.13;\n" \
+    "	float row = (in_boughuv.y + off * 0.46) * 8.0, along = clamp((fract(row) - 0.13) / 0.87, 0.0, 1.0);\n" \
+    "	bool twig = stem || along <= 0.0;\n" \
     "	if (m.g > (stem ? 0.5 : 0.25 + 0.5 * f1))\n" \
     "	{\n" \
     "		result.a = 0.0;\n" \
@@ -422,12 +423,15 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
     "		return vec3(0.0);\n" \
     "	float alight = clamp(m.a / m.r, 0.0, 1.0);\n" \
     "	float phase = m.a > 0.02 ? 1.0 - clamp(m.b / m.a, 0.0, 1.0) : 1.0;\n" \
-    "	vec2 fire = QvrFireClock(phase, f2);\n" \
-    "	float above = fire.x * 1.15 - (0.1 + 0.9 * f1);\n" \
+    "	// each column of needles over a twig is a blade of the grass's: its own clock, its fire from the tips to the twig\n" \
+    "	vec2 needle = vec2(floor(uv.x * size.x), floor(row)) + in_bough * 7.0;\n" \
+    "	float n1 = BoughHash(needle + 13.1);\n" \
+    "	vec2 fire = QvrFireClock(phase, n1);\n" \
+    "	float above = fire.x * 1.45 - (1.0 - along) - 0.25 * f1;\n" \
     "	result.rgb *= mix(1.0, 0.07, smoothstep(-0.12, 0.05, above));\n" \
-    "	if (!twig && above > 0.12 && fract(f2 * 57.31) > 0.1)\n" \
+    "	if (!twig && above > 0.16 + 0.2 * f2 && fract(f2 * 57.31) > 0.1)\n" \
     "		result.a = 0.0;\n" \
-    "	float flick = 0.7 + 0.3 * sin(BoughParams.y * 23.0 + f2 * 41.0 + texel.y * 2.3);\n" \
+    "	float flick = 0.7 + 0.3 * sin(BoughParams.y * 23.0 + n1 * 41.0 + texel.y * 2.3);\n" \
     "	return QvrFireLight(above, twig ? 1.0 : 0.6, fire, f1, f2, flick, BoughParams.x * alight);\n" \
     "}\n" \
     "#endif\n"
