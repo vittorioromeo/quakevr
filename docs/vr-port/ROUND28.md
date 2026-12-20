@@ -16360,6 +16360,26 @@ His notes of 2026-12-20 (vrstart 03:50, 03:53; vrtesthall 04:17).
   vr_worldui_map_test 45/0 and 51/0 (it prints how wide each page is: a flat screen's letters stay the size they were), the flies' 14/0 (the first
   at 17.5 s), settings_page_test 23/0, map_framed 0 wrong. New scene: vrstart_lake.
 
+## beta12: v1.2.0-beta12 (branch agent/beta12, 2026-12-20)
+
+Cut from 34e39b2d59, the commit the user played, not from next (b4c8e77301's large merge came after it and nobody has
+played it). Published as a normal release and Latest, by the user's order, as beta 11 was. Network version 76 (beta 10 and 11: 70).
+
+- **Notes:** RELEASE_NOTES_1.2.md has "New in beta 12" on top, beta 11's hotfix and beta 10 under it; PATCH_NOTES_1.2.md (the
+  FULL PATCH NOTES button's page, read from the branch next) is up to date through beta 12.
+- **The MSVC runtime:** the game is built with 14.52 (VS 2026; VS 2022 is gone from this PC), Setup accepts 14.44. The exe
+  imports 23 runtime functions: 3 of msvcp140.dll (_Mtx_lock, _Mtx_unlock, _Throw_Cpp_error), 19 of vcruntime140.dll, 1 of
+  vcruntime140_1.dll, the same counts as beta 11's exe. 14.44.35211's three DLLs export every one. Microsoft's rule is a
+  runtime as new as the tools, so this is our own check, to be made again when the toolset changes (dumpbin /imports against the
+  oldest accepted DLLs' /exports). Setup's requirement is unchanged: asking for 14.52 would also need another download address,
+  as aka.ms/vs/17 is VS 2022's. INSTALL.md and the installer's comment name the right tools now.
+- **Setup's reinstall could stop with "Access to the path is denied."** (new since beta 11; found by the release's own
+  self-tests, 2 of 5 runs of "reinstall from scratch"). The reworked backup writes backup.json again after every file, and
+  replacing a file written a moment ago fails while another program, most likely the virus scanner, still has it open
+  (the message without a path is .NET's File.Move; which program held it was not traced). Nothing was lost, but Setup stopped.
+  `PathUtil.MoveInto` tries again for about 3 s, then passes the error on; used for backup.json, the install record, and an
+  install's, a mod's and a restore's final moves. Self-test "files: one held open for a moment" holds the file for real.
+
 ## slidehands: in a flat slide the guns tilt with the shoulders (branch agent/slidehands, 2026-12-20)
 
 His words: "The way the weapons are held in flatscreen during a slide seems incorrect, especially when dual-wielding. It seems
