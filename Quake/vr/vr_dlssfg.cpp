@@ -124,6 +124,8 @@ struct Bench
     unsigned presentsAtStart = 0;
     double   presentSeconds  = 0.0;
     double   sleepAtStart    = 0.0;
+    double   heldAtStart     = 0.0;
+    double   ownSeconds      = 0.0; // the main thread's part of the frames: their start to their hand-over
     double   worstFrame      = 0.0;
     double   lastPresent     = 0.0;
 };
@@ -658,7 +660,7 @@ void printTimeline()
     d3dbridge::keepGpuSpans(false);
     constexpr const char* const names[] = {"dlss", "frame generation", "present generated", "present real"};
     constexpr int               works   = static_cast<int>(d3dbridge::Work::Count);
-    za::Vector<float>           begins[works], lengths[works], copies, hudless, period, gaps[2];
+    za::Vector<float>           begins[works], lengths[works], copies, hudless, period, gaps[2], lag[2];
     const za::Vector<GlFrame>&  frames = fg.marks.frames;
     constexpr auto              ms = [](long long ns) { return static_cast<float>(static_cast<double>(ns) * 1e-6); };
     for (size_t i = 0; i + 1 < frames.size(); i++)
@@ -687,6 +689,11 @@ void printTimeline()
         }
     }
     // (the images reach the swapchain: the generated one to its real one, and that one to the next generated one)
+    const long long cpuOffset = d3dbridge::cpuClockOffset();
+    const auto      shown     = [cpuOffset](const d3dbridge::GpuSpan& s)
+    { // (drawn by the GPU and its Present called, whichever is later)
+        return q_max(s.end, static_cast<long long>(s.called * 1e9) - cpuOffset);
+    };
     const d3dbridge::GpuSpan* last = nullptr;
     for (const d3dbridge::GpuSpan& s : spans)
     {
@@ -696,7 +703,12 @@ void printTimeline()
         }
         if (last && last->work != s.work)
         {
-            gaps[s.work == d3dbridge::Work::PresentReal ? 0 : 1].pushBack(ms(s.end - last->end));
+            gaps[s.work == d3dbridge::Work::PresentReal ? 0 : 1].pushBack(ms(shown(s) - shown(*last)));
+        }
+        if (s.began > 0.0)
+        {
+            const long long began = static_cast<long long>(s.began * 1e9) - cpuOffset;
+            lag[s.work == d3dbridge::Work::PresentReal ? 1 : 0].pushBack(ms(shown(s) - began));
         }
         last = &s;
     }
@@ -711,6 +723,8 @@ void printTimeline()
         q_snprintf(line, sizeof(line), "%s, length", names[w]);
         printSpread(line, lengths[w]);
     }
+    printSpread("frame start to generated image", lag[0]);
+    printSpread("frame start to real image", lag[1]);
     printSpread("generated to real image", gaps[0]);
     printSpread("real to generated image", gaps[1]);
     fg.marks.frames.clear();
@@ -858,11 +872,21 @@ bool present(int interval)
         fg.times[fg.timesIn++ % 5] = dt;
     }
     fg.lastTime = now;
-    s.job       = d3dbridge::presentFrames(images, count + 1, interval, frameInterval() / (count + 1));
-    fg.reset    = false;
-    fg.cur      = (fg.cur + 1) % kSets;
+    s.job = d3dbridge::presentFrames(images, count + 1, interval, frameInterval() / (count + 1), reflex::frameStart());
+    if (marking())
+    {
+        fg.bench.ownSeconds += Sys_DoubleTime() - reflex::frameStart();
+    }
+    fg.reset = false;
+    fg.cur   = (fg.cur + 1) % kSets;
     fg.fgFrames++;
     fg.generated = s.job != 0;
+    // (The next frame starts once the frame before this one is presented: with the presents at the display's rate the
+    // queue would fill up to it, each image in it a refresh of lag. Below that rate it was presented long ago.)
+    if (s.job > 1)
+    {
+        d3dbridge::waitJob(s.job - 1);
+    }
     return s.job != 0;
 #else
     (void)interval;
@@ -1063,6 +1087,7 @@ void benchPresent(double presentSeconds)
         b.lastPresent     = now;
         b.presentsAtStart = d3dbridge::presents();
         b.sleepAtStart    = reflex::sleepSeconds();
+        b.heldAtStart     = d3dbridge::heldSeconds();
         d3dbridge::resetPresentStats();
         d3dbridge::keepGpuSpans(true);
         return;
@@ -1101,6 +1126,9 @@ void benchPresent(double presentSeconds)
         st.meanGenToRealMs,
         st.meanRealToGenMs,
         st.meanCallMs);
+    Con_Printf("dlssfg_bench: main thread: frame start to its hand-over %.2f ms, held for the images %.2f ms of it\n",
+               1000.0 * b.ownSeconds / b.total,
+               1000.0 * (d3dbridge::heldSeconds() - b.heldAtStart) / b.total);
     printTimeline();
 }
 
