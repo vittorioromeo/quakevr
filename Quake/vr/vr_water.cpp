@@ -23,6 +23,7 @@
 #include "tunables/vr_tunables_misc_s.hpp"
 #include "tunables/vr_tunables_misc_w.hpp"
 #include "vr_lowceil.hpp"
+#include "vr_geomod.hpp"
 #include "vr_geomod_water.hpp"
 #include "vr_testkit.hpp"
 #include <stdio.h>
@@ -278,13 +279,32 @@ struct VolumeGeneration
 {
     int       map{-1};
     za::U32   floods{~0u};
+    za::U32   cells{~0u};    // the floods' cells it was filled with (geomodwater::meshGeneration)
+    unsigned  carve{0};      // ... and the carved boxes' version
+    double    filledAt{0.0}; // ... and the moment (realtime: the rising floods' heights)
     double    lastFloodBuild{-1.0};
     int       dims[3]{0, 0, 0};
     bool      hasFloods{false};
     glm::vec3 floodLo{0.f}, floodHi{0.f};
     glm::vec3 moon{0.f}; // the way to the map's moon (readMoon; z 0: none)
+    // (vr_geomodwater_test volume) its updates' times and, with checkOn, each one against all of it filled anew
+    VolumeCheck check;
+    bool        checkOn{false};
 };
 VolumeGeneration volumeGeneration{};
+
+// The map's wet leaves (wetLeaf: kept for its updates), and an update's buffers.
+struct VolumeScratch
+{
+    za::Vector<char>                   wet;
+    za::Vector<geomodwater::PassedBox> passed;
+    za::Vector<unsigned char>          texels;
+    auto                               members()
+    {
+        return mem::list(wet, passed, texels);
+    }
+};
+mem::Cache<VolumeScratch> volumeScratch{"water volume", mem::MapChange};
 
 void buildVolume(qmodel_t* m)
 {
@@ -296,8 +316,9 @@ void buildVolume(qmodel_t* m)
     volumeGeneration.dims[2]   = 0;
     volumeGeneration.hasFloods = false;
 
-    za::Vector<char> wet(static_cast<za::SizeT>(m->numleafs) + 1, 0);
-    float            mins[3] = {1e9f, 1e9f, 1e9f}, maxs[3] = {-1e9f, -1e9f, -1e9f};
+    za::Vector<char>& wet = volumeScratch.wet;
+    wet.assign(static_cast<za::SizeT>(m->numleafs) + 1, 0);
+    float mins[3] = {1e9f, 1e9f, 1e9f}, maxs[3] = {-1e9f, -1e9f, -1e9f};
     for (int i = 0; i <= m->numleafs; i++)
     {
         const mleaf_t* leaf = m->leafs + i;
@@ -519,6 +540,98 @@ void readMoon(const qmodel_t* m)
     }
 }
 
+// A flood rising: only the texels its surface passed since the volume was filled have changed. They alone are filled,
+// with what filling the whole of the floods' box (tryUpdateVolumeSubBox: ~1.5 ms every 0.12 s, waited for) gave them.
+// False: more than the heights changed (the floods' cells, a carve).
+[[nodiscard]] bool tryUpdateVolumePassed(qmodel_t* m)
+{
+    VolumeGeneration& g = volumeGeneration;
+    if (!volumeTex || !volumeWet || !g.hasFloods || g.cells != geomodwater::meshGeneration() ||
+        g.carve != geomod::version() || volumeScratch.wet.size() != static_cast<za::SizeT>(m->numleafs) + 1)
+    {
+        return false;
+    }
+    geomodwater::passedSince(g.filledAt, realtime, volumeScratch.passed);
+    for (const geomodwater::PassedBox& box : volumeScratch.passed)
+    {
+        int lo[3], hi[3];
+        for (int a = 0; a < 3; a++)
+        {
+            // The texels whose centres are in the box (set): a surface rising 4 units passes one layer in four updates.
+            constexpr float slack = 0.01f; // (the centres' rounding)
+            lo[a] = za::clamp(static_cast<int>(za::ceil((box.lo[a] - slack - volumeOrigin[a]) / volumeCell - 0.5f)),
+                              0,
+                              g.dims[a]);
+            hi[a] = za::clamp(static_cast<int>(za::floor((box.hi[a] + slack - volumeOrigin[a]) / volumeCell - 0.5f)) + 1,
+                              0,
+                              g.dims[a]);
+        }
+        const int sx = hi[0] - lo[0], sy = hi[1] - lo[1], sz = hi[2] - lo[2];
+        if (sx <= 0 || sy <= 0 || sz <= 0)
+        {
+            continue;
+        }
+        za::Vector<unsigned char>& texels = volumeScratch.texels;
+        texels.clear();
+        texels.resize(static_cast<za::SizeT>(sx) * sy * sz);
+        const VolumeFill
+            volume{m, volumeScratch.wet, texels, sx, sy, volumeCell, true, g.floodLo, g.floodHi, lo[0], lo[1], lo[2]};
+        jobs::parallelFor(layersSite,
+                          static_cast<za::SizeT>(sy),
+                          4,
+                          [&](za::SizeT y0, za::SizeT y1)
+        {
+            volume.fill(m->nodes,
+                        CellBox{{lo[0], lo[1] + static_cast<int>(y0), lo[2]}, {hi[0], lo[1] + static_cast<int>(y1), hi[2]}});
+        });
+        GL_BindNative(GL_TEXTURE7, GL_TEXTURE_3D, volumeTex);
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        GL_TexSubImage3DFunc(GL_TEXTURE_3D, 0, lo[0], lo[1], lo[2], sx, sy, sz, GL_RED, GL_UNSIGNED_BYTE, texels.data());
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    }
+    return true;
+}
+
+// What the volume holds now, noted for the next update.
+void volumeFilled(za::U32 floods)
+{
+    volumeGeneration.floods         = floods;
+    volumeGeneration.cells          = geomodwater::meshGeneration();
+    volumeGeneration.carve          = geomod::version();
+    volumeGeneration.filledAt       = realtime;
+    volumeGeneration.lastFloodBuild = realtime;
+}
+
+// The test's: the volume on the card against all of it filled anew, as it is this frame.
+void checkVolume(qmodel_t* m, bool passed)
+{
+#ifndef __ANDROID__
+    const VolumeGeneration& g = volumeGeneration;
+    if (!volumeTex || !volumeWet || g.dims[0] <= 0)
+    {
+        return;
+    }
+    const za::SizeT           n = static_cast<za::SizeT>(g.dims[0]) * g.dims[1] * g.dims[2];
+    za::Vector<unsigned char> want(n), have(n);
+    const VolumeFill volume{m, volumeScratch.wet, want, g.dims[0], g.dims[1], volumeCell, g.hasFloods, g.floodLo, g.floodHi};
+    volume.fill(m->nodes, CellBox{{0, 0, 0}, {g.dims[0], g.dims[1], g.dims[2]}});
+    GL_BindNative(GL_TEXTURE7, GL_TEXTURE_3D, volumeTex);
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    glGetTexImage(GL_TEXTURE_3D, 0, GL_RED, GL_UNSIGNED_BYTE, have.data());
+    glPixelStorei(GL_PACK_ALIGNMENT, 4);
+    volumeGeneration.check.updates++;
+    volumeGeneration.check.passed += passed ? 1 : 0;
+    for (za::SizeT i = 0; i < n; i++)
+    {
+        volumeGeneration.check.wrong += have[i] != want[i] ? 1 : 0;
+        volumeGeneration.check.wet = i == 0 ? (want[i] ? 1 : 0) : volumeGeneration.check.wet + (want[i] ? 1 : 0);
+    }
+#else
+    (void)m;
+    (void)passed;
+#endif
+}
+
 void ensureVolume()
 {
     qmodel_t* m = cl.worldmodel;
@@ -533,21 +646,27 @@ void ensureVolume()
     {
         readMoon(m);
         buildVolume(m);
-        volumeGeneration.map            = curMap;
-        volumeGeneration.floods         = curFloods;
-        volumeGeneration.lastFloodBuild = realtime;
+        volumeGeneration.map = curMap;
+        volumeFilled(curFloods);
     }
     else if (volumeGeneration.floods != curFloods)
     {
         if (vr_water_caustics.value > 0.f &&
             (volumeGeneration.lastFloodBuild < 0.0 || realtime - volumeGeneration.lastFloodBuild >= 0.1))
         {
-            if (!tryUpdateVolumeSubBox(m))
+            const double t0     = Sys_DoubleTime();
+            const bool   passed = tryUpdateVolumePassed(m);
+            if (!passed && !tryUpdateVolumeSubBox(m))
             {
                 buildVolume(m);
             }
-            volumeGeneration.floods         = curFloods;
-            volumeGeneration.lastFloodBuild = realtime;
+            double& worst = passed ? volumeGeneration.check.passedMsWorst : volumeGeneration.check.boxMsWorst;
+            worst         = za::max(worst, (Sys_DoubleTime() - t0) * 1000.0);
+            volumeFilled(curFloods);
+            if (volumeGeneration.checkOn)
+            {
+                checkVolume(m, passed);
+            }
         }
     }
 }
@@ -2707,6 +2826,17 @@ FloodMeshStats floodMeshStats()
     FloodMeshStats s = mesh.floodStats;
     s.current        = mesh.built && mesh.floodsTaken && mesh.floodGen == geomodwater::meshGeneration();
     return s;
+}
+
+VolumeCheck volumeCheck()
+{
+    return volumeGeneration.check;
+}
+
+void volumeCheckStart(bool on)
+{
+    volumeGeneration.check   = VolumeCheck{};
+    volumeGeneration.checkOn = on;
 }
 
 FloodLightCheck floodLightCheck()

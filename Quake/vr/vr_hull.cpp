@@ -1479,6 +1479,25 @@ bool worldSolidBounds(int i, glm::dvec3& lo, glm::dvec3& hi)
     return true;
 }
 
+void worldSolidsMeeting(int first, int end, const glm::dvec3& lo, const glm::dvec3& hi, za::FunctionRef<void(int i)> f)
+{
+    const Brushes* b = serverBrushes();
+    if (!b)
+    {
+        return;
+    }
+    const int n = za::min(end, static_cast<int>(carved.numBrushes));
+    for (int i = za::max(first, 0); i < n; ++i)
+    {
+        const Brush& br = b->brushes[carved.firstBrush + static_cast<za::U32>(i)];
+        if (br.mins.x < hi.x && br.mins.y < hi.y && br.mins.z < hi.z && br.maxs.x > lo.x && br.maxs.y > lo.y &&
+            br.maxs.z > lo.z)
+        {
+            f(i);
+        }
+    }
+}
+
 int worldSolidAt(const glm::dvec3& p, int& contents)
 {
     const Brushes* b = serverBrushes();

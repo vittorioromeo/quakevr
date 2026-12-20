@@ -217,6 +217,8 @@ void registerView()
             .floodMeshStats      = water::floodMeshStats,
             .meshHoldsFloodRise  = water::meshHoldsFloodRise,
             .setFloodDiagnostics = water::setFloodDiagnostics,
+            .volumeCheck         = water::volumeCheck,
+            .volumeCheckStart    = water::volumeCheckStart,
         },
         {
             .lightOutAt   = carvesupport::lightOutAt,

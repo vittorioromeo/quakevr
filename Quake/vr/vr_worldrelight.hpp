@@ -44,11 +44,12 @@ void sync();
 
 struct Stats
 {
-    int     queued{0}, batches{0}, fading{0}, relit{0};  // now: queued surfaces, jobs, fading, changed from compiled
-    int     faces{0}, changed{0}, traces{0}, uploads{0}; // since the reset: surfaces done, of them changed; traces
-    double  poolMs{0.0};                                 // ... the slices' time
-    double  mainMsWorst{0.0}, mainMsLast{0.0};           // the main thread's frame() (its worst since the reset)
-    double  partMsWorst[5]{}; // ... each part's worst: the wait for the slices, gather, hand-over, fades, the starts
+    int    queued{0}, batches{0}, fading{0}, relit{0};  // now: queued surfaces, jobs, fading, changed from compiled
+    int    faces{0}, changed{0}, traces{0}, uploads{0}; // since the reset: surfaces done, of them changed; traces
+    double poolMs{0.0};                                 // ... the slices' time
+    double mainMsWorst{0.0}, mainMsLast{0.0};           // the main thread's frame() (its worst since the reset)
+    double partMsWorst[7]{}; // ... each part's worst: the wait for the slices, the lights switched, gather, the rebakes
+                             // asked for, hand-over, fades, the starts
     int     frames{0}, overBudget{0};      // ... the frames it worked in, those over 0.5 ms (the budget)
     double  firstAt{-1.0}, doneAt{-1.0};   // realtime: the first request, the last surface shown whole
     int     firstFrame{-1}, doneFrame{-1}; // ... their host frames

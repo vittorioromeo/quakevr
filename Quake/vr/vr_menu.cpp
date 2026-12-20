@@ -8741,6 +8741,11 @@ void qvr::menu::iconsGameDirChanged()
     menu_detail::iconsGameDirChangedImpl();
 }
 
+void qvr::menu::prepareIcons()
+{
+    menu_detail::prepareIconsImpl();
+}
+
 void qvr::menu::command_f()
 {
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "ids"))

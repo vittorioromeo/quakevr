@@ -100,6 +100,7 @@ Quake/vr/vr_skinrelief.cpp|reliefSite jobs::Site Process-wide worker statistics 
 Quake/vr/vr_texmips.cpp|bandsSite jobs::Site Process-wide worker statistics for texture mip bands.
 Quake/vr/vr_water.cpp|layersSite jobs::Site Process-wide worker statistics for water volume.
 Quake/vr/vr_water.cpp|meshSite jobs::Site Process-wide worker statistics for water mesh.
+Quake/vr/vr_water.cpp|volumeScratch Cache The one world's caustics volume: its wet leaves and an update's buffers.
 Quake/vr/vr_normalmaps.cpp|normalmapSite jobs::Site Process-wide worker statistics for normal map generation.
 Quake/vr/vr_ragdoll_server.cpp|records SharedWorld Each active physics entity has one authoritative pose for all snapshot recipients.
 Quake/vr/vr_body_queries.cpp|localQueries LocalSink Read-only local physics queries and immediate editor overlays registered at engine startup.
@@ -792,3 +793,4 @@ Quake/vr/vr_mapui.cpp|source LocalSink Immutable local map queries registered at
 Quake/vr/vr_setup_server.cpp|optionScreens SharedWorld Button placements belong to the server map. Views supply their own option values and visibility.
 Quake/vr/vr_permanent.cpp|subscribers PerMapConnection Per-connection map label opt-in and reliable paging cursor expire at map change or disconnect.
 Quake/vr/vr_backend_mock.cpp|overrides Device A single mock headset supplies tracking and controller glides to its active view.
+Quake/vr/vr_glutil.cpp|reserves Device Texture and framebuffer names not used yet and the target formats found complete, of the one GL context all views share.

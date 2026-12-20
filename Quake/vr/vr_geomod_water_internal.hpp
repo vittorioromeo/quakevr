@@ -40,15 +40,17 @@ struct Surface
     return r.settled || now - r.t0 >= dur;
 }
 
-[[nodiscard]] inline double riseHeight(const Rise& r, double now)
+// A rise's height by its time alone, settled or not (a settled one's: its level, its time over).
+[[nodiscard]] inline double riseHeightTimed(const Rise& r, double now)
 {
-    if (r.settled)
-    {
-        return r.level;
-    }
     const double dur = r.duration > 0.0 ? r.duration : riseSeconds;
     const double f   = za::clamp((now - r.t0) / dur, 0.0, 1.0);
     return r.zStart + (r.level - r.zStart) * f * f * (3.0 - 2.0 * f);
+}
+
+[[nodiscard]] inline double riseHeight(const Rise& r, double now)
+{
+    return r.settled ? r.level : riseHeightTimed(r, now);
 }
 
 // A flood's spill over its lip onto the map's own air (the level held there): splashes and sloshes for a while.
