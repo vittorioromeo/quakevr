@@ -59,7 +59,8 @@ struct Case
     bool       between{false}; // a shown value strictly between compiled and the end seen
     za::U64    hash{0};
     int        tries{0};
-    int        sameTries{0}; // (the `same` phase's)
+    int        sameTries{0};
+    int        quiet{0}; // idle: the frames with nothing to do // (the `same` phase's)
     double     since{0.0};
     int        sinceFrame{0};
     double     thick{0.0};
@@ -360,7 +361,7 @@ QVR_DEBUG_CMD void test_f()
 {
     if (Cmd_Argc() < 2 || !sv.active)
     {
-        Con_Printf("vr_worldrelight_test <find|view|blast|check|again|load|loaded|off> (a map running)\n");
+        Con_Printf("vr_worldrelight_test <find|view|blast|check|again|load|loaded|off|same|idle> (a map running)\n");
         return;
     }
     const progs::ServerVm vm;
@@ -386,6 +387,22 @@ QVR_DEBUG_CMD void test_f()
                    lightHash);
         t.check(landed > 0, "worldrelight_same", "every brush baked again");
         t.check(changed == 0, "worldrelight_same", "a carve's rebakes left every brush the light a full rebake gives");
+        verdict(phase, t);
+        return;
+    }
+    // idle, on any map (a script's wait): again next frame until nothing is left to carve or to relight for 10 frames.
+    if (!strcmp(phase, "idle"))
+    {
+        const bool idle = blastcarve::pending() == 0 && carveobs::view().relight.idle();
+        kase.quiet      = idle ? kase.quiet + 1 : 0;
+        if (kase.quiet < 10 && ++kase.tries < 20000)
+        {
+            Cbuf_InsertText("wait\nvr_worldrelight_test idle\n");
+            return;
+        }
+        t.check(kase.quiet >= 10, "worldrelight_idle", "nothing left to relight");
+        kase.quiet = 0;
+        kase.tries = 0;
         verdict(phase, t);
         return;
     }
