@@ -3644,7 +3644,7 @@ void mapTestFrame()
             t.tally.check(count > 0, name, va("the map's panels read: %d", count));
             for (int i = 0; i < count; i++)
             {
-                t.tally.check(st.panels[i].page >= 0,
+                t.tally.check(st.panels[i].page >= 0 || st.panels[i].bindScreen, // (tutbinds: a screen, no menu page)
                               name,
                               va("panel %d: its page \"%s\" found", i, st.panels[i].pageName.cStr()));
             }
@@ -3680,7 +3680,7 @@ void mapTestFrame()
             if (!shown(p))
             {
                 // (A page with none of this mode's rows: no panel at all, tutfix3. Not drawn, not pointed at.)
-                t.tally.check(p.page >= 0,
+                t.tally.check(p.page >= 0 || p.bindScreen,
                               name,
                               va("panel %d \"%s\": none of this mode's rows, not shown", t.panel, p.pageName.cStr()));
                 next(6);
@@ -3709,9 +3709,14 @@ void mapTestFrame()
                           name,
                           va("panel %d \"%s\": drawn from in front (%.0f x %.0f units)",
                              t.panel,
-                             menu::pageTitle(p.page),
+                             p.bindScreen ? p.pageName.cStr() : menu::pageTitle(p.page),
                              p.halfW * 2.f,
                              p.halfH * 2.f));
+            if (p.bindScreen)
+            {
+                next(6); // (no menu rows on it: its labels are vr_worldui_session_test's)
+                return;
+            }
             t.scanV = 0.02f;
             t.rows = t.wrong = 0;
             t.lastRow        = za::String{};

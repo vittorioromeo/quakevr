@@ -545,11 +545,66 @@ void VR_FgButtonTest_Run (Ent self)
 		self.set (&qfields::handvel, aim * -2.5f);
 		frame ();
 		say (idle () && kit->fg_state == 0.0f, mode, "a punch after the lock: no pull");
+
+		// a fist drawn back after the lock, then the punch
+		open ();
+		squeeze ();
+		self.set (&qfields::handvel, glm::vec3 (aim.x, aim.y, 0.0f) * -2.5f);
+		frame ();
+		frame ();
+		say (locked () && kit->fg_state == 0.0f, mode, "a fist drawn back: no pull");
+		self.set (&qfields::handvel, aim * 3.0f);
+		frame ();
+		self.set (&qfields::handvel, glm::vec3 (0.0f, 0.0f, 2.0f));
+		frame ();
+		say (idle () && kit->fg_state == 0.0f, mode, "... and its punch: no pull, nor after it");
+	}
+	// what is a flick, by each button (the motion alone: nothing flies)
+	{
+		const glm::vec3 worldUp (0.0f, 0.0f, 1.0f);
+		const glm::vec3 level = qbi::normalize (glm::vec3 (aim.x, aim.y, 0.0f));
+		const glm::vec3 side = glm::cross (level, worldUp);
+		const glm::vec3 fistAt = handAngles (level, side); // (the knuckles at it, the palm in)
+		const glm::vec3 palmAt = handAngles (worldUp, level);
+		const glm::vec3 tipsUp = glm::cross (level, worldUp) / 57.2957802f; // (the fingers up, 1 degree/s)
+		struct Motion
+		{
+			const char* what;
+			glm::vec3 rot, vel, avel;
+			bool byTrigger, byGrip;
+		};
+		const glm::vec3 still (0.0f);
+		const Motion motions[] =
+		    {{"a fist drawn straight back", fistAt, level * -2.5f, still, true, false},
+		     {"a fist drawn back, rising 20 degrees", fistAt, level * -2.35f + worldUp * 0.86f, still, true, false},
+		     {"a fist drawn back and down", fistAt, level * -3.0f + worldUp * -0.8f, still, true, false},
+		     {"a fist drawn back to the side (a hook)", fistAt, level * -2.0f + side * 2.0f, still, true, false},
+		     {"a fist drawn back, the wrist at 300 degrees/s", fistAt, level * -2.5f, tipsUp * 300.0f, true, false},
+		     {"a hand drawn back with a sharp wrist", fistAt, level * -1.5f, tipsUp * 700.0f, true, true},
+		     {"the hand up", fistAt, worldUp * 2.0f, still, true, true},
+		     {"the hand up and back, 45 degrees", fistAt, level * -1.5f + worldUp * 1.5f, still, true, true},
+		     {"the wrist alone", fistAt, still, tipsUp * 300.0f, true, true},
+		     {"the open palm's hand drawn back", palmAt, level * -2.5f, still, true, true}};
+		for (int mode = 0; mode < 2; ++mode)
+		{
+			setCvar ("vr_forcegrab_button", (float)mode);
+			for (const Motion& m : motions)
+			{
+				open ();
+				self.set (&qfields::handrot, m.rot);
+				self.set (&qfields::handvel, m.vel);
+				self.set (&qfields::handavel, m.avel);
+				const bool want = mode == 1 ? m.byGrip : m.byTrigger;
+				const bool flick = qc::VR_Forcegrab_Flicked (self, mainHand, kit) != 0.0f;
+				q_snprintf (fa.checkText, sizeof fa.checkText, "button %d: %s: %s", mode, m.what, want ? "a flick" : "no flick");
+				check (flick == want, fa.checkText);
+			}
+		}
 	}
 	// the flick, last (the kit flies): the grip's
 	open ();
 	squeeze ();
-	self.set (&qfields::handvel, aim * -2.5f + glm::vec3 (0.0f, 0.0f, 1.0f));
+	self.set (&qfields::handvel, aim * -1.0f + glm::vec3 (0.0f, 0.0f, 2.0f));
 	frame ();
 	say (kit->fg_state == 1.0f && kit->fg_hand == mainHand, 1, "the flick: the kit flies");
 	say (qc::VR_Forcegrab_CanCatch (self, mainHand, g.time + 5.0f) != 0.0f, 1, "the grip that pulled it, kept closed, catches");

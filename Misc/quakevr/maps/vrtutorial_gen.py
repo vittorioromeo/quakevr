@@ -1571,7 +1571,7 @@ def build_room5():
     tip("t2_health", "You are hurt. Take a health kit:" + N + "{btn:grip}grip it, then hold it to your belly" + N +
         "or a holster.", 4544, 1380, LOW + 70, 200)
     # ({fg:...}: the force grab's button and aim as he set them; vr_msgtokens.hpp)
-    tip("t2_forcegrab", "{fg:Aim} the kit on the shelf," + N + "hold the {fg:button} and flick your hand back:" + N +
+    tip("t2_forcegrab", "{fg:Aim} the kit on the shelf," + N + "hold the {fg:button} and flick your hand up:" + N +
         "it flies to you. {fg:catch}", 4880, 1400,
         LOW + 76, 220)
     # where the fall lands: the wrist gadget
@@ -2343,7 +2343,7 @@ def brush_bounds(b):
 
 # The force grab's tokens' longest words (Quake/vr/vr_msgtokens.cpp forceGrabWords), for a board's size.
 FG_WORDS = {"{fg:button}": "{btn:trigger}trigger", "{fg:catch}": "{btn:grip}Grip as it arrives.",
-            "{fg:board}": "flick your hand back; {btn:grip}grip" + N + "as it reaches you to catch it.",
+            "{fg:board}": "flick your hand up; {btn:grip}grip" + N + "as it reaches you to catch it.",
             "{fg:aim}": "turn your palm to", "{fg:Aim}": "Turn your palm to"}
 
 

@@ -54,8 +54,8 @@ constexpr ForceGrabWords forceGrabWords[] =
     {{"{fg:button}", {"{btn:trigger}trigger", "{btn:grip}grip"}, false},
      {"{fg:catch}", {"{btn:grip}Grip as it arrives.", "Keep gripping to catch it."}, false},
      {"{fg:board}",
-      {"flick your hand back; {btn:grip}grip\nas it reaches you to catch it.",
-       "flick your hand back; keep\ngripping to catch it."},
+      {"flick your hand up; {btn:grip}grip\nas it reaches you to catch it.",
+       "flick your hand up; keep\ngripping to catch it."},
       false},
      {"{fg:aim}", {"point at", "turn your palm to"}, true},
      {"{fg:Aim}", {"Point at", "Turn your palm to"}, true}};

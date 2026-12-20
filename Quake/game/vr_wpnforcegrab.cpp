@@ -123,6 +123,9 @@ constexpr int fgBoth = fgTrigger | fgGrip;
 constexpr float fgFresh = 0.125f; // s a squeeze is fresh (VR_HandGrabUtil_StartedHandGrabbing's)
 constexpr float fgSettle = 0.05f; // s after the squeeze it locks: what the hand is at takes it first (the next frames' touches)
 constexpr float fgPunchSpeed = 1.5f; // m/s towards the thing: the closed hand is a fist, no pull
+constexpr float fgKnuckles = 0.7f; // the closed hand within 45 degrees of the thing: a fist held at it
+constexpr float fgFlickRise = 0.5f; // of its speed, upwards (30 degrees): a flick, not a fist drawn back
+constexpr float fgWindUpTurn = 2.0f; // times the flick's turn, while it is drawn back
 constexpr int bitOffGrip = 1 << 1; // QVR_VRBITS0_OFFHAND_GRABBING
 constexpr int bitMainGrip = 1 << 3; // QVR_VRBITS0_MAINHAND_GRABBING
 constexpr int bit2hAiming = 1 << 5; // QVR_VRBITS0_2H_AIMING
@@ -162,6 +165,26 @@ void fgGripTaken (Ent p, bool off)
 {
 	const float wait = off ? p->offhand_fgrearm : p->mainhand_fgrearm;
 	p.set (off ? &qfields::offhand_fgrearm : &qfields::mainhand_fgrearm, (float)((int)wait | fgGrip));
+}
+
+// A punch's wind-up (the button Grip: the closed hand is a fist too): the knuckles at the thing, the hand going away
+// from it without rising as a flick does. An open palm's hand drawn back (the aim Palm) is none: its fingers are up.
+bool fgWindUp (Ent p, bool off, glm::vec3 toThing)
+{
+	QCPP_VM ();
+	if (fgButton (p) != fgGrip)
+	{
+		return false;
+	}
+	const glm::vec3 vel = off ? p->offhandvel : p->handvel;
+	const float speed = qbi::vlen (vel);
+	if (speed < qbi::cvar_hget (G->cvarh_vr_forcegrab_flick_speed) || qdot (vel, toThing) >= 0.0f ||
+	    vel.z >= speed * fgFlickRise)
+	{
+		return false;
+	}
+	const glm::vec3 fingers = bi::makevectors (off ? p->offhandrot : p->handrot).forward;
+	return qdot (fingers, qbi::normalize (toThing)) > fgKnuckles;
 }
 
 // Whether the closing hand is at a use of its own: a holster or a pouch (empty too), the other hand's gun.
@@ -784,6 +807,7 @@ float VR_Forcegrab_Flicked (Ent self, float xHand, Ent xTarget)
 	v8 = (self->handpos * float (xHand != G->cVR_OffHand)) + (self->offhandpos * float (xHand == G->cVR_OffHand));
 	QSETV (OFS_RETURN, qc::VR_Forcegrab_Centre (xTarget));
 	back = v4 - bi::portal_pullimage (v8, QV (OFS_RETURN));
+	const bool windUp = fgWindUp (self, xHand == G->cVR_OffHand, -back); // (gripgrab: no flick but a sharp wrist's)
 	// back_z = 0;
 	back.z = 0.0f;
 	// vector pull = normalize(normalize(back) + '0 0 1');
@@ -791,7 +815,7 @@ float VR_Forcegrab_Flicked (Ent self, float xHand, Ent xTarget)
 	// if(VRGetHandVel(xHand) * pull >= cvar_hget(cvarh_vr_forcegrab_flick_speed))
 	t3 = qdot ((self->handvel * float (xHand != G->cVR_OffHand)) + (self->offhandvel * float (xHand == G->cVR_OffHand)),
 	           pull);
-	t3 = t3 >= qbi::cvar_hget (G->cvarh_vr_forcegrab_flick_speed);
+	t3 = !windUp && t3 >= qbi::cvar_hget (G->cvarh_vr_forcegrab_flick_speed);
 	if (QI (t3))
 	{
 		// return TRUE;
@@ -812,7 +836,7 @@ float VR_Forcegrab_Flicked (Ent self, float xHand, Ent xTarget)
 	tip.z = (w.x * f.y) - (w.y * f.x);
 	// return (tip * pull) * 57.29578 >= cvar_hget(cvarh_vr_forcegrab_flick_turn);
 	t5 = qdot (tip, pull) * 57.2957802f;
-	t5 = t5 >= qbi::cvar_hget (G->cvarh_vr_forcegrab_flick_turn);
+	t5 = t5 >= qbi::cvar_hget (G->cvarh_vr_forcegrab_flick_turn) * (windUp ? fgWindUpTurn : 1.0f);
 	return t5;
 }
 
