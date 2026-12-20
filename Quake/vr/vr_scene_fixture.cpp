@@ -8,6 +8,8 @@
 #include "vr_rigstudio_grid.hpp"
 #include "vr_rigstudio_scene.hpp"
 #include "vr_studio_world.hpp"
+#include "vr_wave_catalog.hpp"
+#include "vr_relight_hosted.hpp"
 #include "vr_scene_fixture.hpp"
 #include "vr_progs.hpp"
 #include <glm/geometric.hpp>
@@ -105,7 +107,8 @@ void qvr::studio::registerWorld()
           coopmarkers::hosted::sightFraction,
           coopmarkers::hosted::pin,
           coopmarkers::hosted::setTeamRow,
-          poselineup::observeLineup}});
+          poselineup::observeLineup},
+         {wavecatalog::refresh, wavecatalog::playback, relight::saveForReload}});
     Cmd_AddCommand("vr_rigseq_play", [] { rigseq::playCommand(Cmd_LocalSeat()); });
     Cmd_AddCommand("vr_rigseq_stop", [] { rigseq::stopCommand(Cmd_LocalSeat()); });
 }

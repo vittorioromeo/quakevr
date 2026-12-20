@@ -21,6 +21,11 @@ namespace qvr::coopmarkers::hosted
 {
 struct Player;
 }
+namespace qvr::wavecatalog
+{
+struct Catalogue;
+struct Playback;
+} // namespace qvr::wavecatalog
 namespace qvr::studio
 {
 struct World
@@ -74,6 +79,12 @@ struct World
         void (*setTeamRow)(int slot, int row);
         int (*observeLineup)(const char* spawn, glm::vec3 (&now)[24], int& weaponsHeld);
     } checks;
+    struct Map
+    {
+        void (*refresh)(wavecatalog::Catalogue&);
+        wavecatalog::Playback (*playback)();
+        bool (*saveForRelight)();
+    } map;
 };
 
 // This port has no transport and is absent on a client visiting a remote game.

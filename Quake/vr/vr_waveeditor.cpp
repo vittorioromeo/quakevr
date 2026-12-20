@@ -2,6 +2,7 @@
 
 #include "vr_svstatus.hpp"
 #include "vr_wave_catalog.hpp"
+#include "vr_studio_world.hpp"
 #include "vr_waveeditor.hpp"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
@@ -174,7 +175,10 @@ void waveeditorSay(const char* s)
 
 void refreshCatalogue()
 {
-    wavecatalog::refresh(ed.cat);
+    if (const auto* local = studio::local())
+        local->map.refresh(ed.cat);
+    else if (ed.cat.progs)
+        ed.cat = {};
 }
 // Armed kind's row (-1 plain; -2 not a kind this game has).
 [[nodiscard]] int rowOf(const char* kind)
@@ -1496,7 +1500,8 @@ void testClosedFrame()
     else
     {
         // (Play's map command ran before this frame: these are the new map's globals)
-        const auto [began, wave, waves] = wavecatalog::playback();
+        const auto* local               = studio::local();
+        const auto [began, wave, waves] = local ? local->map.playback() : Playback{};
         if (began <= 0.f && ++ed.testPlayFrames < testPlayGiveUp)
         {
             return;
@@ -1527,6 +1532,8 @@ void testClosedFrame()
 
 void open_f()
 {
+    if (!studio::canOpen("waveeditor"))
+        return;
     if (rigstudio::active())
     {
         Con_Printf("waveeditor: close the Rig Studio first (vr_rigstudio_close)\n");
@@ -1582,6 +1589,8 @@ void waveeditorTest_f()
     if (!ed.open)
     {
         open_f();
+        if (!ed.open)
+            return;
     }
     ed.testing    = true;
     ed.testStep   = 0;

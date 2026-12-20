@@ -25,11 +25,13 @@ struct Catalogue
 };
 
 
-void refresh(Catalogue& data);
 struct Playback
 {
     float began;
     int   wave, waves;
 };
+#ifdef QVR_SERVER_TU
+void     refresh(Catalogue& data);
 Playback playback();
+#endif
 } // namespace qvr::wavecatalog

@@ -3439,7 +3439,7 @@ Quake/vr/vr_relight.cpp|visWasFound 1
 Quake/vr/vr_relight.cpp|whenDone 1
 Quake/vr/vr_relight_process.cpp|exitCode 1
 Quake/vr/vr_relight_process.cpp|process 1
-Quake/vr/vr_relight_server.cpp|@sv 8
+Quake/vr/vr_relight_server.cpp|@sv 4
 Quake/vr/vr_relight_tool.cpp|briefWhy 1
 Quake/vr/vr_relight_tool.cpp|cancelFlag 1
 Quake/vr/vr_relight_tool.cpp|dirText 1

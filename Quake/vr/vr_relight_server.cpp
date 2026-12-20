@@ -6,13 +6,6 @@
 #include "Zancle/Base/Strcmp.hpp"
 namespace qvr::relight
 {
-bool loadedEntities(za::String& out)
-{
-    if (!sv.active || !sv.worldmodel || !sv.worldmodel->entities)
-        return false;
-    out = sv.worldmodel->entities;
-    return true;
-}
 bool saveForReload()
 {
     if (!sv.active || sv.nomonsters || svs.maxclients != 1 || !svs.clients)
