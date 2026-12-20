@@ -16292,3 +16292,19 @@ hubgate, gusts, lightpines, rainwash and wetlook (their sections above) joined, 
   line for a slot (qvrtest.wait_began).
 - **Known:** vr_embed_test 28 "the axe stays in it, held" fails on and off, on next too (kit NEXT_FAILS: 4 of 14 runs on next, 8 of 14
   here): mostly the swing lands no blow on the lying corpse (closeswing, "Left").
+
+## lanterns: the hub's lanterns show their whole glass (branch agent/lanterns, 2026-12-20)
+
+His words: "A few lanterns in the vrstart map have misaligned textures in some faces, please review them and fix them."
+
+- **What was wrong:** all 11 lanterns, on all 44 panes one can see. The glass (qvr_lantern: an iron frame, a bar, a flame) was laid on by
+  the world projection, 16 units a copy on panes of 10 x 14, so a pane showed whichever part of the picture the lantern's place in the
+  map fell on: the flame cut at an edge, the frame's iron across the middle.
+- **The fix:** `fitted` (mapgeom.py) lays a framed picture whole and once on each face of a convex solid, whatever its size, place and
+  turn, upright; `framed_box` (vrstart_gen.py) is a box of it, on every face or only the front. `lantern` and the range's target
+  boards use it. The lanterns' iron caps have a plain metal without a frame: left as they were. Shapes, lights and every other
+  face of the map are as before.
+- **The check:** `python Misc/quakevr/maps/map_framed.py quakevr/maps/vrstart.map` works out from the .map's numbers which part of its
+  picture each face shows, and ends on `map_framed: N faces, M wrong` (113 faces: 44 wrong before, 0 now): the lanterns, the targets, the
+  buttons (their sides show the picture's outer frame only, by design). Other pictures by name and size (`metal4_2=64x64`): the hut's
+  skulls, vents and tubes fit too.
