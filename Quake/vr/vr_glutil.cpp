@@ -1062,7 +1062,7 @@ void renderTargetTest()
     constexpr const char* const         name  = "vr_rendertarget_test";
     constexpr int                       large = 3072;
     static constexpr RenderTargetFormat format{};
-    const GLuint                        bound = GL_BoundDrawFramebuffer();
+    const GLuint                        bound    = GL_BoundDrawFramebuffer();
     const za::Vector<CompleteFormat>    complete = reserves.complete;
     testkit::Tally                      t;
     RenderTarget                        target;

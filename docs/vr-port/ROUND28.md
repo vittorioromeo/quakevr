@@ -16861,3 +16861,27 @@ frame generation 2x, hidden window. Frame ms, beta 12 / beta 13 / fix:
   lists opened: at most 10.6 MB for all five panels on a flat screen (7.2 shown, 3.4 in three kept sizes) and 8.1 MB in the mock headset, mipmaps
   counted. Under 16 MB: left as it is. `vr_worldui_dump` says it now ("WORLDUI memory": now, kept, the most at once). Not measured on the headset.
 - `vr_worldui_point scroll <rows>`: the wheel on the panel pointed at, for tests.
+
+## perf3: Astra's points 6 and 7: a render target without memory, a Direct3D 12 signal that fails (branch agent/astragpu, 2026-12-20)
+
+- **6, a large render target refused: real** (injected: a texture left without storage, as a refused one is; no real out-of-memory was made).
+  A format found complete once was trusted at every size, so a refused large target was drawn into, and the last one was already gone.
+  Now `RenderTarget::ensure` makes the new target first and keeps the old one, image and all, unless the new one is complete
+  (both exist for a moment). The driver is asked again only for a size over 4 million pixels *and* over the largest found complete
+  in that format (`largeTarget`, `CompleteFormat::pixels`). So a refusal at a size that once had memory is still not noticed.
+- **What asking costs** (mock headset, eyes of 2688 x 2784, the GPU at 12 ms a frame, alone on the machine, Release without LTO):
+  0.14 to 0.25 ms for each of 4 new largest sizes in 8 Render Scale changes; the same 8 again: not asked. Dynamic resolution, 10 steps down
+  and up: not asked (its target is made at the ceiling's size, only the half-size sun volume again). The menu opened: not asked.
+  Asked always above 4 million pixels, as first written, the headset's menu canvas (3868 x 2176) asked too, each time it was made. Not measured
+  on a Quest. At start the second shadow atlas is asked about now: 4 to 9 ms, once. `developer 1` prints each question and its time.
+- **7, failed signals and waits that run out: real**, all of it. Injected with `vr_d3dbridge_fail <kind>`, before and after:
+  - `ready` (the image's signal to the present queue): the game hung for good, its process stuck in the driver. Now 1.3 s to GL presents.
+  - `shared` (the hand-over to GL): no verdict in 120 s. Now under 1 s.
+  - `main` and `present` (a recorder's own signal): 3.0 and 1.0 s to let go, up to 7.5 s in all. Now under 0.2 s.
+  - `late`, `latepresent`: a queue that stands still for 7 s ends in GL presents 7.6 s later (not run before the fix).
+  - `vr_d3dbridge_fencetest`: a wait that ran out left its event set, and the next wait gave up after 0 ms. It waits for its own value now.
+- A failed signal now fails the bridge at once, and nothing is queued to wait for a value that can't come, in GL either. `idle()` works after a
+  failure too: its callers free shared textures, which it let them do with the GPU still busy.
+- **Nothing the GPU may use is freed**: when it isn't known to be done, those textures (and the swapchain) are kept to the session's end. It happens
+  once: after a failure nothing new is shared. The test resizes the window and switches frame generation twice more: 1 texture, still 1.
+- `d3dfail_test.sh [kinds]` runs all ten kinds, three at a time; `vr_rendertarget_test` (Debug menu): point 6.
