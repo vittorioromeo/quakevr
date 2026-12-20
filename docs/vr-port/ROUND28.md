@@ -17274,6 +17274,28 @@ shadows, save, reach.
   flat 68.8 and 49.4, headset 48.5 and 31.7, the Quest's forms on the PC 43.8 and 28.1. Flat, the share of it blown out in red: 5.1% and 0.6%.
 - **The test** asked for a summed level over 1; it asks for one over `vr_tree_burn_light` now. The menu row steps by 0.05.
 
+
+## waterlook: the hub's lake calm and dark, no spots (branch agent/waterlook, 2026-12-20)
+
+His words: "The water texture doesn't have green spots anymore, but it still looks very "spotty"." Looked at from the pier, the shore, the
+terrace and the bridge with the game paused, each thing taken away alone. Three things made the spots:
+
+- **The texture** (`*qvr_hubwater`): the palette's dark blues step from 11 to 19 to 27, so its soft drawing became hard-edged dark blotches,
+  repeated every 64 units. With rain, caustics, reflections, glints, waves, foam and refraction all off they stay; with a one-colour
+  texture they go. It is 256 x 256 now and uses two blues of one brightness (33 and 222) in broad drifts: the ripples are the shader's waves.
+- **The moon's glints** (`_qvr_moon`; worst from the terrace): the small waves are five regular sines, so the moon's path was rows of white
+  dots. `LiquidShade` takes the moon's glints from a normal with a quarter of the small waves' slope (`LiquidSmall`): soft bands, broken by the swell.
+- **The foam's flecks** off the pier: the shore's distance ends at 32 units (`kPinDistance`), and a foam of strength 1.75 has flecks to about 35,
+  so they were on all the open water. On a map with a moon they end 30 units out. Elsewhere they are as they were (his tuned look: ROUND22).
+
+Rain, caustics, reflections, refraction, mip levels, the texture's filter and dithering made no visible difference to the spots. The foam's particles
+are not the flecks. Maps without `_qvr_moon` take the old paths of the shader.
+
+- **No new compile:** `bsp_refresh_textures.py --resize` puts in a picture of another size: the texture lump is written anew, what
+  follows it moves along, the .lit and .lux fit as before.
+- **Pictures** (kit, scratch/hub/waterlook_sheet.png): now and three variants: still (taken), long bands, a net of thin lines.
+- Scenes: vrstart_lake (the shore), vrstart_lake_moon (from the terrace, the moon's path).
+
 ## flatthrow: the portals' sound, tapped throws, weapons walked over (branch agent/flatthrow, 2026-12-20)
 
 **1. The portal's sound is Quake's own teleport sound** ("Can you change the portal transition sound to use the iconic vanilla Quake
