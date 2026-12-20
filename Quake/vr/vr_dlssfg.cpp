@@ -881,6 +881,12 @@ bool present(int interval)
     fg.cur   = (fg.cur + 1) % kSets;
     fg.fgFrames++;
     fg.generated = s.job != 0;
+    // (The next frame starts once the frame before this one is presented: with the presents at the display's rate the
+    // queue would fill up to it, each image in it a refresh of lag. Below that rate it was presented long ago.)
+    if (s.job > 1)
+    {
+        d3dbridge::waitJob(s.job - 1);
+    }
     return s.job != 0;
 #else
     (void)interval;

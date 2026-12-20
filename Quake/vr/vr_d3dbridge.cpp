@@ -75,6 +75,8 @@ constexpr int    kAllocators          = 3;
 constexpr int    kJobs                = 8;
 constexpr int    kTimes               = 512;
 constexpr int    kMaxImages           = 4;
+constexpr UINT   kQueuedPairs         = 2;    // images in the swapchain's queue at most, with frame generation
+constexpr UINT   kQueuedAlone         = 3;    // ... and without it, DXGI's own (2 made the longest frames longer)
 constexpr int    kViews               = 3;    // an image's textures: real, HUD-less, generated
 constexpr int    kSpans               = 32;   // a queue's timed command lists in flight
 constexpr int    kKeptSpans           = 4096; // keepGpuSpans: the newest kept
@@ -182,6 +184,8 @@ struct Bridge
     UINT64              idleValue     = 0;
     volatile LONG64  presentSubmitted = 0; // the present recorder's fence value after its last copy (GL waits for it)
     IDXGISwapChain3* swap             = nullptr; // (null until something presents through it: Reflex, frame generation)
+    HANDLE           slot             = nullptr; // set while the swapchain's queue has room (waitSlot)
+    UINT             queued           = 0;       // the images it takes
     IDXGIFactory2*   factory2         = nullptr;
     bool             tearing          = false;
     bool             swapTried        = false;
@@ -719,9 +723,42 @@ void drawInto(Recorder& r, ID3D12Resource* target, const Image& image)
     r.list->DrawInstanced(3, 1, 0, 0);
 }
 
-// One image into the swapchain's current back buffer and presented (`r` the calling thread's recorder)
-[[nodiscard]] HRESULT presentImage(Recorder& r, const Image& image, int interval, UINT64 ready, Work work)
+void closeSlot()
 {
+    if (bridge.slot)
+    {
+        CloseHandle(bridge.slot);
+        bridge.slot = nullptr;
+    }
+}
+
+// Room in the swapchain's queue waited for, before an image is drawn. A Present that finds the queue full blocks inside the
+// driver until the next refresh and holds up every other thread's calls into it (GL's semaphores, the work queue's submissions):
+// with the presents at the display's rate the game's frames came out as whole refreshes, 2.8, 5.6 or 8.3 ms.
+void waitSlot(UINT queued)
+{
+    if (bridge.slot)
+    {
+        if (bridge.queued != queued)
+        {
+            // (DXGI frees a slot for each image more, but takes none back for each one less: those are waited for here.
+            // Left in, every switch of frame generation off and on made the queue, and the lag, an image longer.)
+            bridge.swap->SetMaximumFrameLatency(queued);
+            for (; bridge.queued > queued; bridge.queued--)
+            {
+                WaitForSingleObjectEx(bridge.slot, 1000, FALSE);
+            }
+            bridge.queued = queued;
+        }
+        WaitForSingleObjectEx(bridge.slot, 1000, FALSE);
+    }
+}
+
+// One image into the swapchain's current back buffer and presented (`r` the calling thread's recorder)
+// (`queued` images in the swapchain's queue at most)
+[[nodiscard]] HRESULT presentImage(Recorder& r, const Image& image, int interval, UINT64 ready, Work work, UINT queued)
+{
+    waitSlot(queued);
     if (ready)
     {
         r.queue->Wait(bridge.ready, ready); // (the image written, on the work queue)
@@ -965,6 +1002,11 @@ void applyColorSpace()
     return true;
 }
 
+[[nodiscard]] UINT swapFlags()
+{
+    return DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT | (bridge.tearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0);
+}
+
 // The window's flip swapchain (the present path: Reflex, frame generation)
 [[nodiscard]] bool createSwapchain()
 {
@@ -981,7 +1023,7 @@ void applyColorSpace()
     sd.Scaling               = DXGI_SCALING_STRETCH;
     sd.SwapEffect            = DXGI_SWAP_EFFECT_FLIP_DISCARD;
     sd.AlphaMode             = DXGI_ALPHA_MODE_IGNORE;
-    sd.Flags                 = bridge.tearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0;
+    sd.Flags                 = swapFlags();
     IDXGISwapChain1* swap1   = nullptr;
     HRESULT hr = bridge.factory2->CreateSwapChainForHwnd(bridge.presentQueue, bridge.hwnd, &sd, nullptr, nullptr, &swap1);
     if (SUCCEEDED(hr))
@@ -995,9 +1037,11 @@ void applyColorSpace()
         fail("CreateSwapChainForHwnd", hr);
         return false;
     }
-    bridge.w   = static_cast<int>(sd.Width);
-    bridge.h   = static_cast<int>(sd.Height);
-    bridge.hdr = bridge.hdrWanted;
+    bridge.queued = 0; // (waitSlot sets it)
+    bridge.slot   = bridge.swap->GetFrameLatencyWaitableObject();
+    bridge.w      = static_cast<int>(sd.Width);
+    bridge.h      = static_cast<int>(sd.Height);
+    bridge.hdr    = bridge.hdrWanted;
     applyColorSpace();
     return true;
 }
@@ -1005,6 +1049,7 @@ void applyColorSpace()
 void teardown()
 {
     freeShared(bridge.image);
+    closeSlot();
     release(bridge.swap);
     release(bridge.factory2);
     release(bridge.shared);
@@ -1243,7 +1288,8 @@ DWORD WINAPI presentThread(void*)
                                             job.images[i],
                                             job.interval,
                                             job.ready,
-                                            i < job.count - 1 ? Work::PresentGenerated : Work::PresentReal);
+                                            i < job.count - 1 ? Work::PresentGenerated : Work::PresentReal,
+                                            job.count > 1 ? kQueuedPairs : kQueuedAlone);
             notePresented(bridge.thread, job.began);
             const double called = now() - last;
             EnterCriticalSection(&bridge.lock);
@@ -1291,7 +1337,7 @@ DWORD WINAPI presentThread(void*)
                                                   static_cast<UINT>(w),
                                                   static_cast<UINT>(h),
                                                   presentFormat(bridge.hdrWanted),
-                                                  bridge.tearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0);
+                                                  swapFlags());
     if (FAILED(hr))
     {
         fail("ResizeBuffers", hr);
@@ -1640,7 +1686,7 @@ bool present(int interval)
         return !bridge.failed;
     }
     // (the present recorder: the present thread's once it starts, the main thread's until then)
-    const HRESULT hr = presentImage(bridge.thread, window, interval, markReady(), Work::PresentReal);
+    const HRESULT hr = presentImage(bridge.thread, window, interval, markReady(), Work::PresentReal, kQueuedAlone);
     if (FAILED(hr))
     {
         fail("Present", hr);
@@ -1809,6 +1855,7 @@ bool letGo()
     flushQueue(bridge.presentQueue);
     const double joined = now();
     freeShared(bridge.image);
+    closeSlot();
     release(bridge.swap);
     bridge.letGone        = true;
     const double released = now();
