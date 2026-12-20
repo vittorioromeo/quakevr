@@ -1365,7 +1365,7 @@ namespace
 constexpr Glow  treeFire{{1.9f, 0.95f, 0.32f}, 1.f}; // (its reach: vr_tree_burn_light_reach)
 constexpr float treeLightDistance = 2200.f;          // none farther (fading out over the last quarter)
 constexpr float treeFadeTime      = 0.8f;
-// Of its reach, where it casts no shadow (the Quest): it would shine through the walls of what stands near.
+// Of its reach, where it casts no shadow (all but the nearest tree's; the Quest's): it shines through walls.
 constexpr float treeUnshadowedReach = 0.6f;
 constexpr float treeJustLit = 0.25f; // s: a fire this new has its light at once (a loaded game's; one just lit is dim)
 constexpr float treeFlicker = 0.12f; // brightness, at most to each side (mostly less)
@@ -1376,6 +1376,8 @@ struct TreeLight
     int       tree{-1};
     float     weight{0.f}; // fading in and out, 0..1
     bool      chosen{false};
+    bool      casts{false}; // shadows: the nearest vr_tree_burn_light_shadows trees'
+    float     wide{0.f};    // ... its whole reach with them, easing over: 0..1
     glm::vec3 pos[2]{};
     float     level[2]{}; // as cast: held between the flicker's steps (vr_torch_flicker_rate)
 };
@@ -1440,7 +1442,10 @@ void emissive::treeFireLights(const SeatCtx& ctx)
     {
         l.chosen = false;
     }
-    float target[emissive::treeLightSlots]{};
+    const int shadowed = vr_shadow_dlights.value > 0.f
+                             ? static_cast<int>(za::clamp(vr_tree_burn_light_shadows.value, 0.f, 4.f))
+                             : 0;
+    float     target[emissive::treeLightSlots]{};
     while (taken < cap)
     {
         const treeboughs::Blaze* nearest = nullptr;
@@ -1457,7 +1462,10 @@ void emissive::treeFireLights(const SeatCtx& ctx)
             {
                 continue;
             }
-            const float d = blazeDistance(z, eye, client.worldmodel), score = d * (mine >= 0 ? 0.8f : 1.f);
+            const float d     = blazeDistance(z, eye, client.worldmodel),
+                        score = d * (mine < 0                ? 1.f
+                                     : st.lights[mine].casts ? 0.65f
+                                                             : 0.8f);
             if (d < treeLightDistance && score < best)
             {
                 best    = score;
@@ -1481,6 +1489,8 @@ void emissive::treeFireLights(const SeatCtx& ctx)
         TreeLight& l = st.lights[slot];
         target[slot] = za::clamp((treeLightDistance - away) / (0.25f * treeLightDistance), 0.f, 1.f);
         l.weight     = l.tree < 0 && nearest->age < treeJustLit ? target[slot] : l.weight;
+        l.casts      = taken < shadowed;
+        l.wide       = l.tree < 0 ? (l.casts ? 1.f : 0.f) : l.wide;
         l.tree       = nearest->tree;
         l.chosen     = true;
         ++taken;
@@ -1492,8 +1502,7 @@ void emissive::treeFireLights(const SeatCtx& ctx)
     const bool   anew = first || t != st.step;
     st.step           = t;
     const float scale = za::clamp(vr_tree_burn_light.value, 0.f, 8.f);
-    const bool  cast  = vr_tree_burn_light_shadows.value != 0.f && vr_shadow_dlights.value > 0.f;
-    const float reach = za::clamp(vr_tree_burn_light_reach.value, 32.f, 2000.f) * (cast ? 1.f : treeUnshadowedReach);
+    const float whole = za::clamp(vr_tree_burn_light_reach.value, 32.f, 2000.f);
     for (int i = 0; i < emissive::treeLightSlots; ++i)
     {
         TreeLight& l = st.lights[i];
@@ -1503,7 +1512,10 @@ void emissive::treeFireLights(const SeatCtx& ctx)
         }
         const float step = dt / treeFadeTime;
         l.weight = l.weight < target[i] ? za::min(target[i], l.weight + step) : za::max(target[i], l.weight - step);
-        const treeboughs::Blaze* z = nullptr;
+        l.casts  = l.casts && l.chosen;
+        l.wide   = l.casts ? za::min(1.f, l.wide + step) : za::max(0.f, l.wide - step);
+        const float              reach = whole * (treeUnshadowedReach + (1.f - treeUnshadowedReach) * l.wide);
+        const treeboughs::Blaze* z     = nullptr;
         for (const treeboughs::Blaze& b : blazes)
         {
             z = b.tree == l.tree ? &b : z;
@@ -1536,8 +1548,8 @@ void emissive::treeFireLights(const SeatCtx& ctx)
                     treeFire.color * (scale * l.level[k]),
                     reach * (0.7f + 0.3f * za::min(l.level[k], 1.f)) * quakes,
                     0.f,
-                    cast);
-            if (cast)
+                    l.casts);
+            if (l.casts)
             {
                 lighting::dlightPastCutouts(dl);
             }

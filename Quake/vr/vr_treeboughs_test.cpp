@@ -32,6 +32,7 @@
 #include "host.h"
 #include "render.h"
 
+#include "cvars/vr_cvars_misc_s.hpp"
 #include "tunables/vr_tunables_misc_t.hpp"
 
 namespace qvr::treeboughs
@@ -122,6 +123,7 @@ void finish()
 struct Lit
 {
     int       lights{0}, trees{0};
+    int       wide{0}; // ... reaching as far as only a shadowed one does
     float     sum{0.f};
     glm::vec3 at{0.f};
 };
@@ -149,6 +151,7 @@ void forEachTreeLight(Fn&& fn) // fn(its number, the light)
         slots[k / 2] = true;
         l.sum += d.color[0];
         l.at += geom::vec(d.origin) * d.color[0];
+        l.wide += d.radius > 0.65f * vr_tree_burn_light_reach.value ? 1 : 0;
     });
     for (const bool s : slots)
     {
@@ -717,6 +720,9 @@ void testFrame()
                      cap,
                      l.lights,
                      l.trees));
+            const bool shadows = vr_shadow_dlights.value > 0.f && vr_tree_burn_light_shadows.value == 1.f;
+            check(shadows ? l.wide == 1 || l.wide == 2 : vr_shadow_dlights.value > 0.f || l.wide == 0,
+                  va("shadows: one tree's lights at most (%d of %d lights reach the whole way)", l.wide, l.lights));
             check(nearestLit(eyeNow()),
                   t.step == Step::Many ? "the nearest of them does" : "gone to another, the nearest there does");
             if (t.step == Step::Many)
