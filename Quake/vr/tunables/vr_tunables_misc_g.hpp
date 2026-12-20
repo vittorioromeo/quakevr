@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "98c78f38b62bcdac")
+#pragma detect_mismatch("qvr_tunables_table", "b0994ec3b7d6c641")
 #endif
 
 namespace qvr
@@ -83,7 +83,7 @@ inline constexpr Tunable vr_gate_transition{"vr_gate_transition", "1", tunableVa
 inline constexpr Tunable vr_gate_transition_in{"vr_gate_transition_in", "0.45", tunableValue("0.45")};
 inline constexpr Tunable vr_gate_transition_out{"vr_gate_transition_out", "0.55", tunableValue("0.55")};
 #else
-extern Tunable tunables[3863]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3867]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_ghost_hands_solid = tunables[60];
 inline constexpr Tunable& vr_gear_anchor_deadzone = tunables[272];
 inline constexpr Tunable& vr_gear_anchor_speed = tunables[273];
@@ -130,28 +130,28 @@ inline constexpr Tunable& vr_gruntgun_ammo = tunables[1313];
 inline constexpr Tunable& vr_grunt_burst_damage = tunables[1314];
 inline constexpr Tunable& vr_gear_lights_sound_on = tunables[1804];
 inline constexpr Tunable& vr_gear_lights_sound_off = tunables[1805];
-inline constexpr Tunable& vr_gl_invalidate = tunables[3175];
-inline constexpr Tunable& vr_gl_alias_opaque = tunables[3176];
-inline constexpr Tunable& vr_gl_world_lite = tunables[3177];
-inline constexpr Tunable& vr_gl_alias_lite = tunables[3178];
-inline constexpr Tunable& vr_gles_define = tunables[3179];
-inline constexpr Tunable& vr_gl_lights_lite = tunables[3180];
-inline constexpr Tunable& vr_gl_lights_plain = tunables[3181];
-inline constexpr Tunable& vr_gl_mediump = tunables[3182];
-inline constexpr Tunable& vr_gl_world_unlit = tunables[3183];
-inline constexpr Tunable& vr_gl_pc_forms = tunables[3184];
-inline constexpr Tunable& vr_gl_alias_plain = tunables[3185];
-inline constexpr Tunable& vr_gl_alias_plain_mask = tunables[3186];
-inline constexpr Tunable& vr_gl_alias_gore = tunables[3187];
-inline constexpr Tunable& vr_gl_alias_body = tunables[3188];
-inline constexpr Tunable& vr_gl_alias_skin = tunables[3189];
-inline constexpr Tunable& vr_gl_alias_nofb = tunables[3190];
-inline constexpr Tunable& vr_gl_alias_flat = tunables[3191];
-inline constexpr Tunable& vr_gl_alias_vlight = tunables[3192];
-inline constexpr Tunable& vr_gl_foveation = tunables[3195];
-inline constexpr Tunable& vr_gate_transition = tunables[3860];
-inline constexpr Tunable& vr_gate_transition_in = tunables[3861];
-inline constexpr Tunable& vr_gate_transition_out = tunables[3862];
+inline constexpr Tunable& vr_gl_invalidate = tunables[3179];
+inline constexpr Tunable& vr_gl_alias_opaque = tunables[3180];
+inline constexpr Tunable& vr_gl_world_lite = tunables[3181];
+inline constexpr Tunable& vr_gl_alias_lite = tunables[3182];
+inline constexpr Tunable& vr_gles_define = tunables[3183];
+inline constexpr Tunable& vr_gl_lights_lite = tunables[3184];
+inline constexpr Tunable& vr_gl_lights_plain = tunables[3185];
+inline constexpr Tunable& vr_gl_mediump = tunables[3186];
+inline constexpr Tunable& vr_gl_world_unlit = tunables[3187];
+inline constexpr Tunable& vr_gl_pc_forms = tunables[3188];
+inline constexpr Tunable& vr_gl_alias_plain = tunables[3189];
+inline constexpr Tunable& vr_gl_alias_plain_mask = tunables[3190];
+inline constexpr Tunable& vr_gl_alias_gore = tunables[3191];
+inline constexpr Tunable& vr_gl_alias_body = tunables[3192];
+inline constexpr Tunable& vr_gl_alias_skin = tunables[3193];
+inline constexpr Tunable& vr_gl_alias_nofb = tunables[3194];
+inline constexpr Tunable& vr_gl_alias_flat = tunables[3195];
+inline constexpr Tunable& vr_gl_alias_vlight = tunables[3196];
+inline constexpr Tunable& vr_gl_foveation = tunables[3199];
+inline constexpr Tunable& vr_gate_transition = tunables[3864];
+inline constexpr Tunable& vr_gate_transition_in = tunables[3865];
+inline constexpr Tunable& vr_gate_transition_out = tunables[3866];
 #endif
 
 } // namespace qvr

@@ -3239,6 +3239,10 @@ QVR_TUNABLE(vr_flat_gun_ahead_slide, "0") // the held weapon in a slide: moved t
 QVR_TUNABLE(vr_flat_gun_down_slide, "0") // the held weapon in a slide: moved this far down (units, -30..30; positive is lower)
 QVR_TUNABLE(vr_flat_gun_out_slide, "0") // the held weapon in a slide: moved this far out at the holding hand's side (units, -30..30)
 QVR_TUNABLE(vr_flat_slide_gun_roll, "0") // the held weapon in a slide: rolled this far about its bore, its top out to its hand's side (degrees, -45..45), by the slide's share; its shots stay on the crosshair
+QVR_TUNABLE(vr_flat_slide_arms_turn, "1") // the slide: the arms and guns turned with the shoulders' line of the leant-back trunk (its tilt sideways with the view off the slide's way), this share of it (0..1; 0: level, as crouched)
+QVR_TUNABLE(vr_flat_slide_arms_lean, "0.25") // the slide: ... and this share of the chest's lean back about that line (0..1; 1: the guns rise to the face)
+QVR_TUNABLE(vr_flat_slide_arms_move, "1") // the slide: ... and this share of the shoulders' own move, from the crouched body's place to the leant-back one's (0..1)
+QVR_TUNABLE(vr_flat_slide_gun_tilt, "0.5") // the slide: the held weapon rolled about its bore by this share of the shoulders' tilt (0..1); its shots stay on the crosshair
 QVR_TUNABLE(vr_flat_slide_neck_back, "7") // the slide: how far behind the eye the leant-back trunk hangs from (units, 0..20): the chest under the view, the legs in front seen past it
 QVR_TUNABLE(vr_flat_slide_body_time, "0.2") // the slide: seconds the body and the view take into the slide pose and out of it
 QVR_TUNABLE(vr_flat_slide_leg_reach, "0.993") // the slide: the legs out in front reach this share of their length from hip to foot, the foot on the floor (0.85..1; 1: dead straight, less bends the knees up)

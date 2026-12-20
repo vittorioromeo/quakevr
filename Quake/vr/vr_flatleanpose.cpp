@@ -7,6 +7,7 @@
 
 #include "vr_api_host.h"
 #include "tunables/vr_tunables_flat.hpp"
+#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
@@ -18,6 +19,8 @@
 #include "render.h"
 #include "client.h"
 #include "world.h"
+#include "vr_avatar.hpp"
+#include "vr_avatar_skeleton.hpp"
 #include "vr_flatmove.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
@@ -29,6 +32,7 @@
 #include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Asin.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -36,7 +40,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-
 
 #include <cstdlib>
 
@@ -133,6 +136,11 @@ void givePair(const int (&p)[2])
         q_snprintf(give + n, sizeof(give) - n, "vr_test_give_wid %d; impulse 149\n", main);
     }
     Cbuf_InsertText(give);
+}
+
+[[nodiscard]] bool holdsPair(const int (&p)[2])
+{
+    return cl.stats[protocol::STAT_QVR_WEAPON] == p[0] && cl.stats[protocol::STAT_QVR_WEAPON2] == p[1];
 }
 
 // Pairs from the command's arguments from `first` on (main:off), else `common`. False on a malformed one.
@@ -343,7 +351,7 @@ void frameTest()
             break;
         }
         case 2:
-            if (cl.stats[protocol::STAT_QVR_WEAPON] == p[0] && cl.stats[protocol::STAT_QVR_WEAPON2] == p[1])
+            if (holdsPair(p))
             {
                 next(3);
             }
@@ -503,6 +511,7 @@ constexpr int     slideEndBack                  = 3;   // the end: this many fra
 constexpr float   slideRigidMost                = 1.f; // units a slid gun may stand off the crouched one, on the screen
 constexpr float   slideTurnMost  = 1.5f; // degrees a slid gun may turn off the crouched one against the view
 constexpr float   slideDrawnMost = 1.f;  // units the drawn hand may stand off the pose's, on the screen
+constexpr float   handsOffMost   = 4.f;  // units a sliding hand may stand off the running one in the chest's frame
 constexpr float slideShotDegMost = 0.25f; // degrees a shot may be off the crosshair's point (crouched still, looking down 30: up to 0.08)
 
 struct SlideSample
@@ -515,6 +524,48 @@ struct SlideSample
     bool      aims{false};
     float     shotDeg{0.f};
     float     depth{0.f}; // into a wall ahead (flatsight::wallDepth)
+};
+
+// (vr_flatslidehands_test's, below)
+struct HandsMean
+{
+    int       n{0};
+    glm::vec3 chest{0.f};  // the wrist off the chest's joint in the chest's frame: right, forward, up
+    glm::vec3 screen{0.f}; // the drawn hand off the drawn view: right, up, forward
+    float     reach{0.f};  // the shoulder to the wrist
+    float     bend{0.f};   // the elbow: 180 straight
+    float     tilt{0.f};   // the shoulders' line on the screen, degrees (+ the right one lower)
+    float     lean{0.f};   // the chest's up off the vertical, degrees
+    float     shot{0.f};   // the worst of the shot off the crosshair's point
+    bool      fires{true};
+
+    void end()
+    {
+        const float k = n > 0 ? 1.f / static_cast<float>(n) : 0.f;
+        chest *= k;
+        screen *= k;
+        reach *= k;
+        bend *= k;
+        tilt *= k;
+        lean *= k;
+    }
+};
+
+struct HandsTest
+{
+    int            phase{0};
+    double         phaseAt{0.0};
+    testkit::Tally tally;
+    int            pairs[pairsMost][2]{};
+    int            pairCount{0};
+    int            pair{0};
+    int            at{0};
+    glm::vec3      start{0.f};
+    float          yaw{0.f};
+    bool           shots{false};
+    bool           shot{false};
+    HandsMean      run[2]{}, slide[2]{};
+    float          worst{0.f};
 };
 
 struct SlideTest
@@ -541,10 +592,16 @@ struct SlideTest
     float          saved[4]{};
     bool           shots{false};
     int            pitches{slidePitchCount};
+    HandsTest      hands; // (vr_flatslidehands_test: one of the two runs at a time)
 };
 
 // seat-shared: a test's own (one at a time)
 SlideTest slideTest;
+
+[[nodiscard]] HandsTest& handsTest()
+{
+    return slideTest.hands;
+}
 
 // The slide's own gun offsets: taken off for the run, given back after.
 const Tunable* const slideOffsets[] =
@@ -601,6 +658,17 @@ void slideSample(SlideSample (&out)[2])
 void slideKeys(const char* keys)
 {
     Cbuf_InsertText(keys);
+}
+
+[[nodiscard]] float levelSpeed()
+{
+    return glm::length(glm::vec2{cl.velocity[0], cl.velocity[1]});
+}
+
+void lookAt(float pitch, float yaw)
+{
+    cl.viewangles[PITCH] = pitch;
+    cl.viewangles[YAW]   = yaw;
 }
 
 void slideShot()
@@ -742,10 +810,9 @@ void slideFrameTest()
     const int (&p)[2] = t.pairs[za::min(t.pair, pairsMost - 1)];
     if (t.phase >= 4 && t.phase < 99)
     {
-        cl.viewangles[YAW]   = t.yaw;
-        cl.viewangles[PITCH] = slidePitches[t.pitch];
+        lookAt(slidePitches[t.pitch], t.yaw);
     }
-    const float speed      = za::sqrt(cl.velocity[0] * cl.velocity[0] + cl.velocity[1] * cl.velocity[1]);
+    const float speed      = levelSpeed();
     const auto  handsStill = [&]()
     {
         const hands::State& s     = hands::current();
@@ -763,7 +830,7 @@ void slideFrameTest()
             next(2);
             break;
         case 2:
-            if (cl.stats[protocol::STAT_QVR_WEAPON] == p[0] && cl.stats[protocol::STAT_QVR_WEAPON2] == p[1])
+            if (holdsPair(p))
             {
                 next(3);
             }
@@ -943,18 +1010,315 @@ void slideTest_f()
     t.phaseAt = vr_gametime;
 }
 
+// -----------------------------------------------------------------------------------------------
+// vr_flatslidehands_test The hands against the chest in a slide, as against the running one (his words 2026-12-20: "It
+// seems like the position of the hands/weapons doesn't take into account the torso/shoulder rotation during the
+// slide"). Per pair and case (straight ahead, the view turned off the slide's way mid-slide, backwards): the drawn
+// body's wrists in its chest's frame (right, forward, up the spine, off the chest's joint), the shoulder-to-wrist
+// distance and the elbow's bend, averaged over the run before the slide and over the slide's full pose, with the
+// shoulders' tilt on the screen and the drawn hand's place there. "shots": a screenshot in the run and in the slide.
+
+struct HandsCase
+{
+    const char* name;
+    const char* key;    // the movement key held
+    float       velOff; // the slide's way off the view as it starts, degrees
+    float       turn;   // the view's turn off there, once the slide's pose is in (+ left)
+};
+constexpr HandsCase handsCases[] = {
+    {"straight", "forward", 0.f, 0.f},
+    {"left45", "forward", 0.f, 45.f},
+    {"right45", "forward", 0.f, -45.f},
+    {"left90", "forward", 0.f, 90.f},
+    {"right100", "forward", 0.f, -100.f},
+    {"back", "back", 180.f, 0.f},
+};
+constexpr int    handsCaseCount = static_cast<int>(sizeof(handsCases) / sizeof(handsCases[0]));
+constexpr double handsTurnAt    = 0.25; // seconds into the slide: the view starts to turn
+constexpr double handsTurnTime  = 0.15; // ... and takes
+constexpr double handsFrom      = 0.65; // the slide's samples, from here (the hips' ease after the turn in)
+constexpr double handsTo        = 0.85;
+constexpr double handsRunFor    = 0.4; // the run's samples, at speed for this long (a stride)
+
+[[nodiscard]] float degreesBetween(const glm::vec3& a, const glm::vec3& b)
+{
+    const float l = glm::length(a) * glm::length(b);
+    return l > 1e-5f ? glm::degrees(za::acos(za::clamp(glm::dot(a, b) / l, -1.f, 1.f))) : 0.f;
+}
+
+void handsSample(HandsMean (&out)[2], float viewPitch, float viewYaw)
+{
+    avatar::Skeleton k;
+    if (!avatar::skeleton(k))
+    {
+        return;
+    }
+    const hands::State&       st    = hands::current();
+    const flatplay::FireRoute route = flatplay::routeFire(true, true);
+    const glm::vec3           view  = flatplay::lastViewOrigin();
+    const glm::mat3&          c     = k.chestFrame.rot; // (up the spine, right, forward)
+    glm::vec3                 f, r, u;
+    hands::angleVectors({viewPitch, viewYaw, 0.f}, f, r, u);
+    const glm::vec3 line = k.shoulder[HAND_MAIN] - k.shoulder[HAND_OFF];
+    for (int h = 0; h < HAND_COUNT; h++)
+    {
+        HandsMean&      m   = out[h];
+        const glm::vec3 off = k.wrist[h] - k.chestFrame.pos;
+        const glm::vec3 dr  = flatplay::drawnHand(h) - view;
+        m.n++;
+        m.chest += glm::vec3{glm::dot(off, c[1]), glm::dot(off, c[2]), glm::dot(off, c[0])};
+        m.screen += glm::vec3{glm::dot(dr, r), glm::dot(dr, u), glm::dot(dr, f)};
+        m.reach += glm::distance(k.shoulder[h], k.wrist[h]);
+        m.bend += degreesBetween(k.shoulder[h] - k.elbow[h], k.wrist[h] - k.elbow[h]);
+        m.tilt += glm::degrees(za::atan2(-glm::dot(line, u), glm::dot(line, r)));
+        m.lean += degreesBetween(c[0], glm::vec3{0.f, 0.f, 1.f});
+        if (flatplay::heldIn(h) >= 0 && !flatplay::meleeIn(h))
+        {
+            float deg = 0.f, apart = 0.f;
+            if (flatsight::shotOff(st, h, deg, apart))
+            {
+                m.shot = za::max(m.shot, deg);
+            }
+            m.fires = m.fires && route.fire[h];
+        }
+    }
+}
+
+void handsJudge()
+{
+    HandsTest&       t = handsTest();
+    const HandsCase& c = handsCases[t.at];
+    const int (&p)[2]  = t.pairs[t.pair];
+    for (int h = HAND_MAIN; h >= HAND_OFF; h--)
+    {
+        const char* hand = h == HAND_MAIN ? "main" : "off";
+        for (HandsMean* m : {&t.run[h], &t.slide[h]})
+        {
+            m->end();
+            Con_Printf("flatslidehands: %d:%d %s %s %s chest %.1f %.1f %.1f\n",
+                       p[0],
+                       p[1],
+                       c.name,
+                       hand,
+                       m == &t.run[h] ? "run" : "slide",
+                       m->chest.x,
+                       m->chest.y,
+                       m->chest.z);
+            Con_Printf("flatslidehands:   reach %.1f bend %.0f tilt %.0f lean %.0f screen %.1f %.1f %.1f %s %.2f\n",
+                       m->reach,
+                       m->bend,
+                       m->tilt,
+                       m->lean,
+                       m->screen.x,
+                       m->screen.y,
+                       m->screen.z,
+                       m->fires ? "fires" : "STOP",
+                       m->shot);
+        }
+        const glm::vec3 d   = t.slide[h].chest - t.run[h].chest;
+        const float     off = glm::length(d);
+        t.worst             = za::max(t.worst, off);
+        char line[200];
+        q_snprintf(line,
+                   sizeof(line),
+                   "%d:%d %s %s: in the chest's frame %.1f off the run's (%.1f %.1f %.1f), %d frames",
+                   p[0],
+                   p[1],
+                   c.name,
+                   hand,
+                   off,
+                   d.x,
+                   d.y,
+                   d.z,
+                   t.slide[h].n);
+        const bool ok = t.slide[h].n >= 5 && t.run[h].n >= 5 && off < handsOffMost && t.slide[h].fires &&
+                        t.slide[h].shot < slideShotDegMost;
+        if (ok)
+        {
+            Con_Printf("flatslidehands: PASS %s\n", line);
+        }
+        t.tally.check(ok, "flatslidehands", line);
+    }
+}
+
+void handsFrameTest()
+{
+    HandsTest& t = handsTest();
+    if (t.phase == 0)
+    {
+        return;
+    }
+    const double now  = vr_gametime;
+    const double in   = now - t.phaseAt;
+    const auto   next = [&t, now](int phase)
+    {
+        t.phase   = phase;
+        t.phaseAt = now;
+    };
+    const HandsCase& c    = handsCases[za::min(t.at, handsCaseCount - 1)];
+    const float      base = t.yaw - c.velOff;
+    float            yaw  = base;
+    char             line[96];
+    const auto       keys = [&](bool down)
+    {
+        q_snprintf(line, sizeof(line), "-flatcrouch\n%c%s\n", down ? '+' : '-', c.key);
+        slideKeys(line);
+    };
+    const auto shoot = [&t]
+    {
+        if (t.shots && !t.shot)
+        {
+            t.shot = true;
+            slideKeys("screenshot\n");
+        }
+    };
+    if (in > 8.0 && t.phase != 99)
+    {
+        q_snprintf(line, sizeof(line), "timed out (step %d, pair %d, %s)", t.phase, t.pair, c.name);
+        t.tally.check(false, "flatslidehands", line);
+        keys(false);
+        next(99);
+    }
+    if (t.phase == 6)
+    {
+        const float k = za::clamp(static_cast<float>((in - handsTurnAt) / handsTurnTime), 0.f, 1.f);
+        yaw           = base + c.turn * k * k * (3.f - 2.f * k);
+    }
+    if (t.phase >= 3 && t.phase < 99)
+    {
+        lookAt(0.f, yaw);
+    }
+    switch (t.phase)
+    {
+        case 1:
+            givePair(t.pairs[t.pair]);
+            next(2);
+            break;
+        case 2:
+            if (holdsPair(t.pairs[t.pair]) && in > drawTime)
+            {
+                t.at = 0;
+                next(3);
+            }
+            break;
+        case 3: // back at the start, standing still, out of the last slide and its cooldown
+            if (in < 0.05)
+            {
+                seatobs::fixture().place(CL_SeatIndex(), t.start, true);
+            }
+            if (in > 0.8 && levelSpeed() < 5.f && !flatmove::slidePose() && flatplay::crouchRatio() < 0.01f)
+            {
+                for (int h = 0; h < HAND_COUNT; h++)
+                {
+                    t.run[h] = t.slide[h] = HandsMean{};
+                }
+                t.shot = false;
+                keys(true);
+                next(4);
+            }
+            break;
+        case 4: // up to speed
+            if (levelSpeed() > 300.f)
+            {
+                next(5);
+            }
+            break;
+        case 5: // the run's stride
+            handsSample(t.run, 0.f, yaw);
+            shoot();
+            if (in > handsRunFor)
+            {
+                t.shot = false;
+                slideKeys("+flatcrouch\n");
+                next(-6);
+            }
+            break;
+        case -6: // the slide begun
+            if (flatmove::slidePose())
+            {
+                next(6);
+            }
+            break;
+        case 6:
+            if (flatmove::slidePose() && in < handsTo)
+            {
+                if (in >= handsFrom)
+                {
+                    handsSample(t.slide, 0.f, yaw);
+                    shoot();
+                }
+                break;
+            }
+            keys(false);
+            handsJudge();
+            if (++t.at < handsCaseCount)
+            {
+                next(3);
+            }
+            else
+            {
+                next(++t.pair < t.pairCount ? 1 : 99);
+            }
+            break;
+        default:
+            keys(false);
+            Con_Printf("flatslidehands: worst %.1f units off the run's place in the chest's frame\n", t.worst);
+            t.tally.verdict("flatslidehands");
+            handsTest() = HandsTest{};
+            break;
+    }
+}
+
+void handsTest_f()
+{
+    if (!flatplay::active() || !svstatus::local().active)
+    {
+        Con_Printf("vr_flatslidehands_test [x y z yaw] [shots] [main:off ...]: flat-screen play in a game you host\n");
+        return;
+    }
+    handsTest()      = HandsTest{};
+    HandsTest& t     = handsTest();
+    int        first = 1;
+    t.start          = hands::current().playerOrigin;
+    t.yaw            = hands::current().bodyYaw;
+    if (Cmd_Argc() >= 5 && !ZA_STRCHR(Cmd_Argv(1), ':'))
+    {
+        t.start = {static_cast<float>(atof(Cmd_Argv(1))),
+                   static_cast<float>(atof(Cmd_Argv(2))),
+                   static_cast<float>(atof(Cmd_Argv(3)))};
+        t.yaw   = static_cast<float>(atof(Cmd_Argv(4)));
+        first   = 5;
+    }
+    if (first < Cmd_Argc() && !ZA_STRCMP(Cmd_Argv(first), "shots"))
+    {
+        t.shots = true;
+        first++;
+    }
+    // (A shotgun alone, two shotguns, two nail pistols, the super nailgun.)
+    constexpr int common[][2] = {{4, 0}, {4, 4}, {15, 15}, {7, 0}};
+    if (!readPairs(first, common, t.pairs, t.pairCount, "vr_flatslidehands_test"))
+    {
+        handsTest() = HandsTest{};
+        return;
+    }
+    t.phase   = 1;
+    t.phaseAt = vr_gametime;
+}
+
 } // namespace
 
 void init()
 {
     Cmd_AddCommand("vr_flatleanpose_test", flatleanposeTest_f);
     Cmd_AddCommand("vr_flatslidepose_test", slideTest_f);
+    Cmd_AddCommand("vr_flatslidehands_test", handsTest_f);
 }
 
 void frame()
 {
     frameTest();
     slideFrameTest();
+    handsFrameTest();
 }
 
 } // namespace qvr::flatleanpose
