@@ -20,9 +20,8 @@
 #          screen, drawn too, its roll within 1.5 degrees, firing through the crosshair's point.
 #   slidehands vr_flatslidehands_test on vrtesthall's floor (a shotgun, two shotguns, two nail pistols, the super
 #          nailgun): straight ahead, the view turned 45, 90 and 100 degrees off the slide and backwards: two
-#          guns' hands tilted as the shoulders are (8 degrees) and within 8 units of the run's place on the chest; one gun
-#          where the old straight slide had it on the screen (1 unit higher or nearer, 1.5 sideways at most), three
-#          quarters of the half view at most off the middle; a free hand on its grip; the shot on the crosshair's point.
+#          guns' hands tilted as the shoulders are (8 degrees), no arm stretched; a gun no higher (1 unit, two guns 3), no
+#          nearer the eye (1) and no nearer the view's middle (1.5) than the old straight slide had it, its hand in the view; a free hand on its grip; the shot on the crosshair's point.
 #   pose   vr_flatleanpose_test in vrtesthall (a shotgun alone, two shotguns, two nail pistols, two grunt's guns): leant
 #          full left and right each gun's pose and drawn hand stay within 1 unit of the upright one moved rigidly with the
 #          eye (vr_flat_lean_arms, vr_flat_lean_arms_pivot), fire, the shot on the crosshair's point; leant into and away

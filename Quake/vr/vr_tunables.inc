@@ -3247,6 +3247,9 @@ QVR_TUNABLE(vr_flat_slide_one_down, "0") // ... and below it
 QVR_TUNABLE(vr_flat_slide_one_in, "0.5") // ... and nearer the view's middle
 QVR_TUNABLE(vr_flat_slide_one_out, "0.5") // ... and further out to its hand's side
 QVR_TUNABLE(vr_flat_slide_one_near, "0") // ... and nearer the eye
+QVR_TUNABLE(vr_flat_slide_two_up, "3.25") // the slide, a weapon in each hand: the higher one at most this far above its place in a slide straight ahead, in the view; both move down together (units, 0..20)
+QVR_TUNABLE(vr_flat_slide_two_in, "1") // ... nearer the view's middle; both move to its side
+QVR_TUNABLE(vr_flat_slide_two_near, "0.5") // ... and nearer the eye; both move ahead
 QVR_TUNABLE(vr_flat_slide_gun_tilt, "0.5") // the slide: the held weapon rolled about its bore by this share of the shoulders' tilt (0..1); its shots stay on the crosshair
 QVR_TUNABLE(vr_flat_slide_neck_back, "7") // the slide: how far behind the eye the leant-back trunk hangs from (units, 0..20): the chest under the view, the legs in front seen past it
 QVR_TUNABLE(vr_flat_slide_body_time, "0.2") // the slide: seconds the body and the view take into the slide pose and out of it

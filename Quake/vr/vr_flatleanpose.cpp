@@ -514,12 +514,12 @@ constexpr int     slideEndBack                  = 3;   // the end: this many fra
 constexpr float   slideRigidMost                = 1.f; // units a slid gun may stand off the crouched one, on the screen
 constexpr float   slideTurnMost  = 1.5f; // degrees a slid gun may turn off the crouched one against the view
 constexpr float   slideDrawnMost = 1.f;  // units the drawn hand may stand off the pose's, on the screen
-// A sliding gun's hand off the running one in the chest's frame. Level with the running one would be 4 or less, but the
-// arms leave most of the chest's 32 degrees of lean back (vr_flat_slide_arms_lean): all of it has the guns at the face.
-// Arms of 11 units left behind by it are 6 off, and the share of the move not taken 1 to 2 more. Over handsOffGoal is listed.
-constexpr float handsOffMost  = 8.f;
+// A sliding gun's hand off the running one in the chest's frame: over this is listed, not judged. The chest leans 32
+// degrees back under a view that stays, so a gun in its place on the chest is at the face, and one in its place on the
+// screen is 4 to 11 units off on the chest. Judged is what one sees: the tilt, the place on the screen, the arm's bend.
 constexpr float handsOffGoal  = 4.f;
-constexpr float handsTiltMost = 8.f; // degrees the line between two guns' hands may tilt off the shoulders'
+constexpr float handsBendMost = 150.f; // degrees at the elbow (180 straight; running 87 to 94): no stretched arm
+constexpr float handsTiltMost = 8.f;   // degrees the line between two guns' hands may tilt off the shoulders'
 constexpr float freeHangMost  = 6.f; // units a free hand may stand off the running one, both off its shoulder, upright
 constexpr float freeGripMost = 3.f; // ... and one on the other's weapon, along and off it: more and the hand is seen off its grip
 // One gun alone, against the slide straight ahead with the arms not tilted (the case "before"), on the screen:
@@ -527,6 +527,8 @@ constexpr float oneUpMost   = 1.f;   // units higher: its top stays under the cr
 constexpr float oneSideMost = 1.5f;  // ... nearer the middle or further out
 constexpr float oneNearMost = 1.f;   // ... nearer the eye
 constexpr float oneInView   = 0.75f; // the hand at the receiver: within this share of the half width and height
+constexpr float twoInView   = 0.9f;  // ... the lower of two guns' hands: its gun, over the hand, whole in the view
+constexpr float twoUpMost = 4.f; // two guns: the higher one, on its own side: its hand still under the crosshair's height
 constexpr float handsShotMost = 0.5f; // units a slid shot may land off the crosshair's point, where the angle is over the next
 // (a wall a gun's length ahead makes an angle of a miss nobody sees: 0.3 degrees, 0.15 units)
 constexpr float slideShotDegMost = 0.25f; // degrees a shot may be off the crosshair's point (crouched still, looking down 30: up to 0.08)
@@ -1264,11 +1266,10 @@ void handsJudge()
                    t.slide[h].apart,
                    t.slide[h].depth,
                    t.slide[h].fires ? "" : ", does not fire");
-        // (One weapon alone is kept on the screen instead, below: the two can't both hold, the chest leans away from it.)
-        const bool ok = t.slide[h].n >= 5 && t.run[h].n >= 5 && (off < handsOffMost || !t.slide[1 - h].held) &&
-                        t.slide[h].fires && (t.slide[h].shot < slideShotDegMost || t.slide[h].apart < handsShotMost);
+        const bool ok = t.slide[h].n >= 5 && t.run[h].n >= 5 && t.slide[h].bend < handsBendMost && t.slide[h].fires &&
+                        (t.slide[h].shot < slideShotDegMost || t.slide[h].apart < handsShotMost);
         handsCheck(ok, line);
-        if (t.slide[1 - h].held || flattp::on())
+        if (flattp::on())
         {
             continue; // (the third-person camera stands behind him: no place on his screen)
         }
@@ -1284,7 +1285,7 @@ void handsJudge()
         const float y    = za::abs(at.y) / za::max(at.z, 0.1f) / high;
         q_snprintf(line,
                    sizeof(line),
-                   "%d:%d %s %s alone on the screen: %.1f out %.1f up %.1f ahead of the old straight slide's, at %.2f %.2f of the half view",
+                   "%d:%d %s %s on the screen: %.1f out %.1f up %.1f ahead of the old straight slide's, at %.2f %.2f of the half view",
                    p[0],
                    p[1],
                    c.name,
@@ -1294,8 +1295,10 @@ void handsJudge()
                    o.z,
                    x,
                    y);
-        handsCheck(o.y < oneUpMost && za::abs(o.x) < oneSideMost && o.z > -oneNearMost && at.z > 0.f && x < oneInView &&
-                       y < oneInView,
+        // (Two guns: the lower shoulder's goes down and out with it; neither comes up before the view's middle.)
+        const bool both = t.slide[1 - h].held;
+        handsCheck(o.y < (both ? twoUpMost : oneUpMost) && side * o.x > -oneSideMost && o.z > -oneNearMost &&
+                       at.z > 0.f && x < oneInView && (both ? y < twoInView : y < oneInView && side * o.x < oneSideMost),
                    line);
     }
     if (t.at == 0)

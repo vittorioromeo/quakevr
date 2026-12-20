@@ -16371,13 +16371,15 @@ like the position of the hands/weapons doesn't take into account the torso/shoul
 - **Now, a weapon in each hand:** `SlideRig` (vr_flatplay.cpp) takes the arms and guns over as one rigid body about the middle of the
   shoulders: all of the shoulders' tilt, a tenth of the chest's lean back, 0.4 of the shoulders' move. All of the lean has the guns at
   the face, which is why they do not stand exactly where running has them on the chest.
+  With the view 90 degrees off, that alone put the higher gun's hand on the crosshair, a nail pistol's stock across the view: both
+  move together until it keeps its side (`slidePairMove`), so the tilt stays.
 - **Anything else** (one gun, melee, a torch, empty hands) keeps near its place in a slide straight ahead (`slideOneGun`), rolled with
   the shoulders. With the whole tilt a super nailgun covered the middle of the view one way and left the screen the other.
 - The body the hands are posed on had also kept the trunk's lean into its movement (`leanTrunk`), which the drawn slide does not
   have: turned off the slide's way, one gun stood 1.2 units higher or lower. `avatar::SlideOff` fades it out with the slide.
 - The guns aim at the crosshair's point after it, as before. Only flat-screen play; a headset's hands are his own.
 - **Test:** `vr_flatslidehands_test` (in `flatslide_test.sh`; Debug > Tests "Flat Slide: Hands On The Chest"): two guns' hands against
-  the shoulders' tilt (8 degrees), a gun's place on the screen, a free hand on its grip or off its shoulder, the shot on the point.
+  the shoulders' tilt (8 degrees), every gun's place on the screen, a free hand on its grip or off its shoulder, the shot on the point.
   Its first case per pair runs with the arms' tunables at 0: where the old pose had them.
 - **The super nailgun's shot** with its muzzle in a wall is 0.3 degrees off the crosshair's point, with the old pose as well: 0.15
   units at that wall. Not changed.

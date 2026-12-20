@@ -5563,6 +5563,26 @@ struct ArmsOn
     return glm::mix(p, front + view[0] * ahead + view[1] * (side * out) + view[2] * up, share);
 }
 
+// A weapon in each hand, at `p`, and where a slide straight ahead has them (`front`, as slideOneGun's): how far the
+// pair has to move for neither to be nearer the view's middle, nearer the eye or higher than vr_flat_slide_two_in /
+// _two_near / _two_up allow. Both move, so their tilt stays the shoulders': the raised one came onto the crosshair, a
+// nail pistol's stock across the whole view.
+[[nodiscard]] glm::vec3 slidePairMove(const glm::vec3 (&p)[2], const glm::vec3 (&front)[2], const glm::vec3& aim)
+{
+    const glm::mat3 view = axes(aim); // (forward, right, up)
+    const auto over = [](float by, const Tunable& most) { return za::max(0.f, by - za::clamp(most.value, 0.f, 20.f)); };
+    float      ahead = 0.f, right = 0.f, down = 0.f;
+    for (int h = 0; h < HAND_COUNT; h++)
+    {
+        const glm::vec3 d    = p[h] - front[h];
+        const float     side = h == HAND_OFF ? -1.f : 1.f;
+        ahead                = za::max(ahead, over(-glm::dot(d, view[0]), vr_flat_slide_two_near));
+        right += side * over(-side * glm::dot(d, view[1]), vr_flat_slide_two_in);
+        down = za::max(down, over(glm::dot(d, view[2]), vr_flat_slide_two_up));
+    }
+    return view[0] * ahead + view[1] * right - view[2] * down;
+}
+
 // (hipcrouch) Through the crouch key's ease the body the hands are posed against follows the eye's ease: the standing
 // body and the fully crouched one, each off its own eye, blended by the crouch's share. The body's own crouch is not
 // linear in the eye's drop: near its end the pelvis comes down on the squat's floor (avatar's solveTorso, squatZ) and
@@ -6304,12 +6324,13 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         stepFistGuard(static_cast<float>(dt));
     }
 
-    // Without a weapon in each hand the hands keep near their places in a slide straight ahead (slideOneGun): there the
-    // crouched body faces the view, its legs too, with no twist in its trunk.
-    const bool   boxed  = onBody && onSlide.on && !(mainHolds && offHolds);
-    hands::State facing = upright;
+    // Where a hand is in a slide straight ahead (slideOneGun, slidePairMove): there the crouched body faces the view,
+    // its legs too, with no twist in its trunk.
+    const bool   onChest = onBody && onSlide.on;
+    const bool   boxed   = onChest && !(mainHolds && offHolds);
+    hands::State facing  = upright;
     glm::vec3    frontRoots[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    if (boxed)
+    if (onChest)
     {
         const float twist = slideTurn().twist;
         slideTurn().twist = 0.f;
@@ -6317,6 +6338,35 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         avatar::restShoulders(facing, frontRoots);
         crouchEaseShoulders(facing, frontRoots);
         slideTurn().twist = twist;
+    }
+    const auto gunViewOf = [&](int h)
+    {
+        return heldIn(h) < 0 ? glm::vec3{0.f}
+                             : viewFwd * za::clamp(vr_flat_gun_view_fwd.value, -poseTweakMax, poseTweakMax) +
+                                   viewRight * za::clamp(vr_flat_gun_view_right.value, -poseTweakMax, poseTweakMax) +
+                                   viewUp * za::clamp(vr_flat_gun_view_up.value, -poseTweakMax, poseTweakMax);
+    };
+    // (The nudge and the gun's own view offsets carry the hand after the body's limits: the stock's is measured with them.
+    // Leaning, posed upright and turned with the body; a punch's or a shove's swing after it, on the crosshair's point.)
+    const auto bodyHand = [&](const hands::State& body, const glm::vec3(&joints)[2], int h)
+    {
+        const glm::vec3 carry = nudge + gunViewOf(h);
+        return rig(handOnBody(body, joints, h, aim, fs().local[h], eye - rig.shift, carry) + carry);
+    };
+    const auto frontHand = [&](int h)
+    {
+        const float twist       = slideTurn().twist;
+        slideTurn().twist       = 0.f; // (as frontRoots)
+        const glm::vec3 inFront = bodyHand(facing, frontRoots, h);
+        slideTurn().twist       = twist;
+        return inFront;
+    };
+    glm::vec3 pairMove{0.f};
+    if (onChest && !boxed)
+    {
+        const glm::vec3 at[2]{onSlide(bodyHand(upright, roots, 0)), onSlide(bodyHand(upright, roots, 1))};
+        const glm::vec3 inFront[2]{frontHand(0), frontHand(1)};
+        pairMove = slidePairMove(at, inFront, aim) * flatmove::slideShare();
     }
 
     QVR_TRACY_SCOPE(zoneFlatPoseHands, "flat pose: hands");
@@ -6426,25 +6476,10 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         glm::vec3 base;
         if (onBody)
         {
-            const glm::vec3 gunView = heldIn(h) < 0
-                                          ? glm::vec3{0.f}
-                                          : viewFwd * za::clamp(vr_flat_gun_view_fwd.value, -poseTweakMax, poseTweakMax) +
-                                                viewRight *
-                                                    za::clamp(vr_flat_gun_view_right.value, -poseTweakMax, poseTweakMax) +
-                                                viewUp * za::clamp(vr_flat_gun_view_up.value, -poseTweakMax, poseTweakMax);
-            // (The nudge and the gun's own view offsets carry the hand after the body's limits: the stock's is measured with them.
-            // Leaning, posed upright and turned with the body; a punch's or a shove's swing after it, on the crosshair's point.)
-            base = rig(handOnBody(upright, roots, h, aim, fs().local[h], eye - rig.shift, nudge + gunView) + nudge + gunView);
-            base = onSlide(base); // (and onto the slid chest)
+            base = onSlide(bodyHand(upright, roots, h)) + pairMove; // (and onto the slid chest)
             if (boxed)
             {
-                const float twist     = slideTurn().twist;
-                slideTurn().twist     = 0.f; // (as frontRoots)
-                const glm::vec3 front = rig(
-                    handOnBody(facing, frontRoots, h, aim, fs().local[h], eye - rig.shift, nudge + gunView) + nudge +
-                    gunView);
-                slideTurn().twist = twist;
-                base              = slideOneGun(base, front, aim, sideOf, flatmove::slideShare());
+                base = slideOneGun(base, frontHand(h), aim, sideOf, flatmove::slideShare());
             }
         }
         else
