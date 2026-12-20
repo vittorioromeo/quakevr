@@ -17382,6 +17382,7 @@ screens, and only a headset's eyes called it. Every tip was picked, timed, logge
 - **Scenes:** tutorial_crouchtut (it started under the floor), tutorial_flashlight, _chainsaw, _fight, _kick, _holsters. The checklist's
   seven "the tutorial's ... step" lines say where to go and what comes up, rewritten in place.
 
+
 ## thunder: lightning and thunder, set per map (branch agent/thunder, 2026-12-20)
 
 His request: thunder and lightning effects "customizable on a per-map basis in vr_weatherstudio", the thunder strong. **Off on every map**,
@@ -17412,3 +17413,16 @@ thunder 0.9 (a rare, distant storm). The scene `vrstart_storm` sets a busier one
 - **Cost** (PC, ThinLTO, both eyes 2048x2048, his rain, the hub; GPU for the eyes, medians of three in turn): no storm 2.33 ms (lake) and 2.80
   (hills), a storm between strikes the same, a flash held at its height 2.42 and 2.93. Not compared with a build without the code.
 - **Test:** `vr_lightning_test` (vrstart, flat and headset).
+
+
+## tuttips2: tips and the pictures the game takes (branch agent/tuttips2, 2026-12-20)
+
+hub_picture_test failed on next after tuttips (32/1, "the place as the visit showed it", 10.7 apart, 6 at most). It was the test's own
+window shot, in the mock headset: the wall torches' tip hung before the arch. A tip cut short by a level's change comes back since
+tuttips, so it came up in a later shot than before. The test turns the tips off now; its limit is as it was.
+
+- **The gate's picture never had a tip in it:** taken with one up and without, the files are the same byte for byte, flat and in a headset
+  (`stereo::beginStills` counts as an eye, and `drawUi` is not called). Views through a teleporter leave them out too. Saves have no picture.
+- **A demo played back brought tips up**, flat and in a headset, and they counted as seen: none now (`tips::frame`).
+- **A note's picture** is a screenshot: a tip up then is in it, as on the screen. Recording mode has no tips, as before.
+- **Test:** tutorial_steps_test.sh checks the demo and the gate's picture on a flat screen.

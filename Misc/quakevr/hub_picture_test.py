@@ -14,6 +14,7 @@ runs; the pictures there are cut in half first, so a run starts with none, or wi
   7. Arena Mode chosen (hubmode): never Quake's or Armagon's picture, the shimmer; the arena entered: its own picture.
   8. Quake's made in advance (vr_gate_pictures id1, as Setup does: gate_pictures_test.py): another file, the same place,
      shown by the gate as soon as it is made; a visit then keeps it.
+The tips are off: the torches' hangs before the gate in a window shot (never in the gate's picture: tutorial_steps_test.sh).
 Ends "hub_picture_test: N passed, M failed". Needs Scourge of Armagon's data (the kit's qbase finds the rerelease).
 """
 import os
@@ -61,7 +62,7 @@ def main():
     log_path = game + "/qconsole.log"
     open(inbox, "w").close()
     run = subprocess.Popen([qvrtest.BASH, qvrtest.KIT + "/run.sh", agent, "-Script",
-                            "vr_log_flush_frames 1;developer 1;vr_cache_dir %s;vr_activestartpaknameidx 0;map vrstart;"
+                            "vr_log_flush_frames 1;developer 1;vr_tips 0;vr_cache_dir %s;vr_activestartpaknameidx 0;map vrstart;"
                             "wait10;echo HP_READY" % cache.as_posix(),
                             "-ExtraArgs", "-cmdinbox " + inbox, "-Timeout", "600", "-Filter", "."],
                            stdout=open(out, "w"), stderr=subprocess.STDOUT)
@@ -206,7 +207,7 @@ def main():
             m = wait_for(r"gate picture: id1/start.* (is kept already|taken)")
             check(m is not None and m.group(1) == "is kept already", "the one made in advance kept")
     finally:
-        send("disconnect;quit")
+        send("reset vr_tips;disconnect;quit")
     try:
         run.wait(timeout=60)
     except subprocess.TimeoutExpired:
