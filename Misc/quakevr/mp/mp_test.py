@@ -3634,6 +3634,9 @@ ADS_WIDS = list(range(1, 32)) + [0]  # the weapons tried (vr_test_give_wid; 0: i
 ADS_POSTURES = ("stand", "crouch", "slide")  # each weapon: standing, crouched, sliding (the slow slide below; MP_ADSPOSE_SLIDE=0: none) ...
 ADS_LOOKS = (("level", 0.0), ("up", -40.0), ("down", 40.0))  # ... each looking level, 40 up, 40 down
 ADS_CAMS = (("side", (52.0, 10.0), 180.0), ("front", (6.0, 64.0), 270.0))  # A's spots off B (B faces north) and his yaw
+ADS_SLIDE_ASIDE = (52.0, 40.0)  # A's spot off OPEN_SPOT while B slides, beside the lane. (slidehands: the crouch's shot from in
+# front left A standing in it 64 north: B slid into him after 10 units on his sights, down for 0.12 to 0.14 s of the 0.10 asked
+# for plus the copy's lag; a slide was seen or missed by which report came when, on any build)
 ADS_VIEW_FOV = 55.0  # A's field of view: B fills the shot
 ADS_VIEW_HEIGHT = 22.0  # A's eye above his origin (A aims at B's copy's head: crouched or sliding B in the shot too)
 ADS_FACE_W = 0.08    # metres: the face's half width and ...
@@ -3642,7 +3645,7 @@ ADS_POSED_AFTER = 0.1  # s of the server's time: B's moves after his still messa
 ADS_SLIDE_START = 0.0  # a slide starts this far south of the spot, slowly (the rules below), A's camera following (adspose3: 0 -- 40 south was in the wall behind the coop starts, the server put him 40 north of the spot, stuck)
 ADS_SLIDE_RULES = "vr_flat_slide_min 20; vr_flat_slide_boost 0; vr_flat_slide_friction 0; vr_flat_slide_end 5; vr_flat_slide_stamina 0; vr_flat_slide_cooldown 0"
 ADS_SLIDE_WALK = "cl_alwaysrun 0; cl_forwardspeed 60"  # B's walk into the slide, kept (no friction): on his sights about half
-# that (adspose3: 30 slid not at all, under vr_flat_slide_min 20); he has 38 units north of the spot before he is stopped
+# that (adspose3: 30 slid not at all, under vr_flat_slide_min 20)
 
 
 def seg_points(a, b, n=12):
@@ -3671,6 +3674,25 @@ def adspose_numbers(own, adsl, copy, pitch):
             if abs(dot(d, right)) < ADS_FACE_W * m and ADS_FACE_AHEAD[0] * m < dot(d, fwd) < ADS_FACE_AHEAD[1] * m:
                 face = max(face, dot(d, up))
         out["face%d" % h] = face
+    return out
+
+
+def adspose_arms(own, adsl, copy, pitch):
+    """(slidehands) B's own body and A's copy of it on the sights (B faces north), for the note "arms own/copy": each one's
+    reaches (off, main), the yaw his shoulders face off north (+ to his left) and their tilt (+ the right one lower), the
+    copy's shoulders and wrists off his own (off the head), and the rear sight off the line from B's eye along his look
+    (right, up)."""
+    p = math.radians(pitch)
+    up = (0.0, math.sin(p), math.cos(p))
+    out = {}
+    for who, body in (("own", own), ("copy", copy)):
+        line = [body["shoulder1"][i] - body["shoulder0"][i] for i in range(3)]
+        out[who] = (dist(body["shoulder0"], body["wrist0"]), dist(body["shoulder1"], body["wrist1"]),
+                    math.degrees(math.atan2(line[1], line[0])), math.degrees(math.atan2(-line[2], math.hypot(line[0], line[1]))))
+    rel = lambda body, j: [body[j][i] - body["head"][i] for i in range(3)]
+    out["apart"] = tuple(dist(rel(own, j), rel(copy, j)) for j in ("shoulder0", "shoulder1", "wrist0", "wrist1"))
+    d = [adsl["rear"][i] - adsl["eye"][i] for i in range(3)]
+    out["line"] = (d[0], sum(x * y for x, y in zip(d, up)))
     return out
 
 
@@ -3742,6 +3764,7 @@ def adspose(s):
         # the copy's place was read before, still at the spot 40 north of the start, and the crouch went at once with B at
         # rest on the server: "slide: none on the press: speed 0"; 4 units: his walk's speed reached)
         b.cmd("-forward; -flatcrouch")
+        ads_cam(srv, a, ea, (OPEN_SPOT[0] + ADS_SLIDE_ASIDE[0], OPEN_SPOT[1] + ADS_SLIDE_ASIDE[1], OPEN_SPOT[2]), 10, 180)
         b.cmd("setpos %.1f %.1f %.1f %.1f 90 0; noclip" % (start[0], start[1], start[2], pitch))
         got = None
         for _ in range(60):
@@ -3756,6 +3779,7 @@ def adspose(s):
         b.cmd("+flatcrouch")
         seen_most = [0.0, 0.0, 0.0, 0.0]  # (a miss's note: the most of A's copy's slide, B's own, his travel; how far he went)
         prev_up, low_since = None, None
+        on, down, first_on, last_on, late = 0, 0, None, None, None  # (a miss's: reports on his sights in the slide, down in it, the server's times)
         for _ in range(150):
             la, lb = reports(s, [a, b])
             adsl = by_ent(lb, "mp_adspose_own").get(eb)
@@ -3769,10 +3793,17 @@ def adspose(s):
             low = b_on and prev_up is not None and abs(adsl["eyeup"][0] - prev_up) < 0.05
             low_since = (low_since if low_since is not None else adsl["stime"][0]) if low else None
             prev_up = adsl["eyeup"][0] if b_on else None
+            if b_on:
+                on, down = on + 1, down + (1 if low else 0)
+                first_on, last_on = first_on if first_on is not None else adsl["stime"][0], adsl["stime"][0]
+            if low and copy and "posedat" in copy:
+                late = copy["posedat"][0] - low_since
             if low and copy and "sliding" in copy and copy["sliding"][0] >= SLIDE_SHARE and \
                     copy.get("posedat", [0])[0] >= low_since + ADS_POSED_AFTER:
                 return adsl, own, copy
-        s.note("slide missed: A's copy sliding %.2f at most, B's own %.2f, on the sights %.2f, %.0f units north" % tuple(seen_most))
+        s.note("slide missed: A's copy sliding %.2f at most, B's own %.2f, on the sights %.2f, %.0f units north; "
+               "%d reports on them in the slide over %.2f s, %d down in it, A's copy posed %s s after (%.2f asked)" % (
+                   tuple(seen_most) + (on, (last_on - first_on) if on else 0.0, down, "%.2f" % late if late is not None else "-", ADS_POSED_AFTER)))
         return None
 
     def shots(name, copy, lead):
@@ -3818,6 +3849,9 @@ def adspose(s):
                        "reach %.1f %.1f, elbows over the eyes %.1f %.1f, arms over the line before the face %.1f %.1f" % (
                            wid, model, posture, look, n["copy_eye"], n["head_up"], n["rear_eye"], n["reach0"], n["reach1"],
                            n["elbow0"], n["elbow1"], n["face0"], n["face1"]))
+                arms = adspose_arms(own, adsl, copy, pitch)
+                s.note("arms wid %d %s %s: own %.1f %.1f yaw %.1f tilt %.1f, copy %.1f %.1f yaw %.1f tilt %.1f, apart %.1f %.1f %.1f %.1f, "
+                       "line %.2f %.2f" % ((wid, posture, look) + arms["own"] + arms["copy"] + arms["apart"] + arms["line"]))
                 if posture != "slide":
                     worst["copy_eye"] = max(worst["copy_eye"], n["copy_eye"])
                     worst["rear_eye"] = max(worst["rear_eye"], n["rear_eye"])
