@@ -38,6 +38,7 @@
 #include <glm/vec3.hpp>
 
 #include <math.h>
+#include <stdlib.h>
 
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -314,7 +315,9 @@ void begin(Cover cover, const glm::vec3& gate, const glm::vec3& ahead, za::Strin
     Con_DPrintf("gate transition: stepping in (%s): %s\n",
                 names[static_cast<int>(cover)],
                 st.command.empty() ? "the intermission" : st.command.cStr());
-    S_LocalSound("vr/gate_rush.wav");
+    // Quake's own teleport sound, one of its five at random as the game's teleporters play it: one for the step and the
+    // arrival, over the load between them.
+    S_CarrySound(va("misc/r_tele%d.wav", 1 + rand() % 5));
 }
 
 // vr_gate_wait: in the command buffer before the command put off; a frame each until the view is covered.
@@ -398,6 +401,9 @@ void command_f()
         return;
     }
     constexpr const char* names[] = {"idle", "stepping", "holding", "melting", "leaving"};
+    float                 whole   = 0.f;
+    const float           heard   = SNDDMA_Carried(&whole);
+    Con_Printf("gate transition: its sound %.2f of %.2f s\n", heard, whole);
     Con_Printf("gate transition: %s, %s, %d done, %d with no map\n",
                names[static_cast<int>(st.phase)],
                st.cover == Cover::Violet  ? "violet"
@@ -454,6 +460,12 @@ void command_f()
                 Con_DPrintf("gate transition: arrived in %s, the load %.2f s\n",
                             net().cstate.mapname,
                             Sys_DoubleTime() - st.loadBegan);
+                float       whole = 0.f;
+                const float heard = SNDDMA_Carried(&whole);
+                Con_DPrintf("gate transition: its sound at %.2f of %.2f s, %.2f s after the step\n",
+                            heard,
+                            whole,
+                            Sys_DoubleTime() - st.began);
                 if (st.eyes)
                 {
                     Con_DPrintf("gate transition: the head %.1f degrees off the arrival's way, the picture's way in the room %.1f off\n",
@@ -461,7 +473,6 @@ void command_f()
                                 st.spaceKnown ? turned(st.arrivalYaw - hands::playSpaceYaw() - st.spaceYaw) : 0.f);
                 }
                 enter(Phase::Melting);
-                S_LocalSound("vr/gate_arrive.wav");
                 return false;
             }
             st.held += step;

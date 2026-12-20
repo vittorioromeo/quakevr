@@ -17296,6 +17296,60 @@ are not the flecks. Maps without `_qvr_moon` take the old paths of the shader.
 - **Pictures** (kit, scratch/hub/waterlook_sheet.png): now and three variants: still (taken), long bands, a net of thin lines.
 - Scenes: vrstart_lake (the shore), vrstart_lake_moon (from the terrace, the moon's path).
 
+## flatthrow: the portals' sound, tapped throws, weapons walked over (branch agent/flatthrow, 2026-12-20)
+
+**1. The portal's sound is Quake's own teleport sound** ("Can you change the portal transition sound to use the iconic vanilla Quake
+slipgate/teleportation sound?").
+
+- One of id's five (`misc/r_tele1..5.wav`, from the player's own pak, none copied), at random as the game's teleporters play them, as the
+  step in begins. It is the arrival's too: one heard whole, 0.7 to 2.0 s, over the load between them. Every portal, VR and flat.
+- **A load stops all sounds, and nothing mixes while it runs.** `S_CarrySound` (vr/iw/snd_dma_carry.c) hands the sound to the audio device's
+  callback, which mixes it in on SDL's own thread (vr/iw/snd_sdl_carry.c; its state is the device's, in `dma_t`). Stopping all sounds or
+  losing the window's focus ends it as it does any other. Its volume is the effects' as it starts; it has no place in the room.
+- `vr/gate_rush.wav`, `vr/gate_arrive.wav` and the script that made them are gone: nothing else used them.
+- **Test:** `hub_transition_test.py flat|vr` runs with sound now: after every load as much of it was heard as time passed since the step.
+
+**2. A tapped grenade goes 0.4 of the distance it went, tapped dynamite 0.25** ("The full throw charge distance should be unchanged"). Flat
+screen only: a headset's throws are the hand's own.
+
+- `vr_flat_grenade_tap_reach` 0.4 and `vr_flat_dynamite_tap_reach` 0.25 (stick and bundle; Tunables page) are shares of the **distance** the
+  throw's speed alone gives, not of the speed. The share holds up to `vr_flat_throw_tap_time` and grows evenly to 1 at the full charge, whose
+  speed is the one before. The speed is worked out from where the throw would come down on the level he stands on (`shortenedSpeed`,
+  vr_flatgrenade.cpp), so it is the share at any look up or down. The aim guide's arc uses the same. Nothing else thrown changes.
+- **Never nearer than 48 units** (`vr_flat_throw_tap_nearest`): looking down at his feet a tap comes down at 49 units (58 before), clear of him.
+- **Measured,** first touch of level ground, units from him:
+
+  | Throw | Level, before | Now | 20 deg up, before | Now |
+  |---|---|---|---|---|
+  | Grenade, tap | 219 | 88 (0.40) | 301 | 120 (0.40) |
+  | Grenade, 0.83 s | 472 | 329 (0.70) | | |
+  | Grenade, full | 675 u/s | 675 u/s, 759 | 675 u/s | 675 u/s |
+  | Dynamite stick, tap | 245 | 59 (0.24) | 441 | 108 (0.25) |
+  | Dynamite stick, 0.38 s | 378 | 161 (0.43) | 737 | 313 (0.42) |
+  | Dynamite stick, full | 572 | 572 | 1168 | 1168 |
+  | Bundle, tap | 233 | 58 (0.25) | 438 | 107 (0.24) |
+
+- **Old configs:** nothing to migrate. These are tunables, never archived, and the old speeds (Min, Max, Scale) kept their values and meaning.
+- **A full throw at the default fuse** (2.5 s) still goes off in the air on level ground, 0.6 s after it leaves: as before.
+- **Tests:** `flatthrow_test.sh` has a new run, `taps`: each throw with the shares at 1 and as they are. `flathands_test.sh` checks the wind-up's
+  speed with the share at 1.
+
+**3. "Touch takes them" takes the map's weapons** ("by walking over them, if a free hand is available -- otherwise nothing should
+happen"). `vr_item_objects` 0, Weapons and Keys; the default stays 1, Objects, where a weapon needs a grab or a force grab as before.
+
+- **Walking over a hanging weapon** puts it into a free hand, the main one first, with a grab's clip and reserve. Flat, headset, co-op.
+  Grabs and force grabs take it as well. The setting is read as he walks; for keys and runes it is still the next map's.
+- **Both hands full: nothing.** No ammo, no holster, no sound, and the weapon stays. Empty a hand while standing in it and it is taken.
+- **What counts as free** is what a grab takes it to be: on the flat screen a hand only steadying his gun is free (the weapon goes there, as
+  a force grab's does); in the headset a hand gripping his gun's foregrip is not.
+- **In the headset an open hand keeps it** until its grip is pressed and let go of (`VR_Scene_HoldGiven`); with Weapon Grip on Hold it fell
+  to the floor at once otherwise. The body's touch of items is normally off with tracked hands: vr_physics.cpp lets this one through.
+- **Co-op and weapons that stay:** it stays for the others, and one who owns the weapon gets nothing more from it, as with a grab.
+- **Not sucked in:** weapons dropped or thrown are other entities, which walking never takes. Nor is one a force grab is pulling: its hand catches it.
+- **Gone:** the rest of the dropped idea, a holster for it with both hands full (`VR_WeaponTouch_Stow`), and a fault no one could
+  reach since December 17: with the main hand free it would have been put into both hands.
+- **Tests:** `walkover_test.sh` (new; flat and headset: empty hands, one full, both full, one emptied, Objects, co-op, a dropped one).
+  `loadedmapguns/pickup_test.ps1` walks over each of the 8 weapons under 0 and checks the clip and the reserve; `-OneAtATime` for one game at a time.
 
 ## tuttips: the tutorial's tips on a flat screen (branch agent/tuttips, 2026-12-20)
 

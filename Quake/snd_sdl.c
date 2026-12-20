@@ -62,6 +62,8 @@ const char *SNDDMA_DefaultDevice (int *rate, int *channels)
 
 // QVR END
 
+#include "vr/iw/snd_sdl_carry.c" // QVR: one sound heard over a level's load
+
 static void SDLCALL paint_audio (void *unused, Uint8 *stream, int len)
 {
 	int	pos, tobufend;
@@ -101,6 +103,8 @@ static void SDLCALL paint_audio (void *unused, Uint8 *stream, int len)
 
 	if (shm->samplepos >= buffersize)
 		shm->samplepos = 0;
+	if (shm->carrypos < shm->carrylength) // QVR: a sound carried over a level's load
+		SNDDMA_PaintCarry ((short *) stream, len / (int) (sizeof (short) * shm->channels));
 }
 
 qboolean SNDDMA_Init (dma_t *dma)
@@ -229,6 +233,7 @@ void SNDDMA_Shutdown (void)
 	if (shm)
 	{
 		Con_Printf ("Shutting down SDL sound\n");
+		SNDDMA_StopCarry (); // QVR
 		SDL_CloseAudio();
 		SDL_QuitSubSystem(SDL_INIT_AUDIO);
 		if (shm->buffer)

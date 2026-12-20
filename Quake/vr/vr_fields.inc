@@ -239,6 +239,7 @@ QVR_FIELD(offhand_fglocked)
 QVR_FIELD(mainhand_fgpulled)
 QVR_FIELD(offhand_fgpulled)
 QVR_FIELD(fg_state)
+QVR_FIELD(vr_pickup_obj)
 // An armed monster's held weapon (QC vr_armedgrunt.qc VR_AG_PropWas): its place and turn the frames before this one's
 // (the grab's sweep: vr_physics.cpp handOn, vr_agrunt_grab_sweep), how many of them are known; in a left hand (1).
 QVR_FIELD(vr_ag_was_o1)
