@@ -107,6 +107,31 @@ def as_texfn(t):
     return t
 
 
+def fitted(name, size, points):
+    """A TexFn laying the picture `name` (its `size` in texels) whole and once on each face of the convex solid with the
+    corners `points`, whatever its size, place and turn: a framed picture (a lantern's glass, a target) is centred, its
+    frame on the face's edges, upright on the sides. (A world projection shows whichever part of the picture the face's
+    place in the map falls on.) On a face that isn't a rectangle: fitted to the rectangle round it."""
+    def spec(n, _centre):
+        far = max(dot(n, p) for p in points)
+        on = [p for p in points if dot(n, p) > far - 0.1]
+        if abs(n[2]) < 0.97:
+            u = norm((-n[1], n[0], 0.0))  # to the right, seen from outside
+            v = cross(n, u)
+            v = mul(v, -1) if v[2] > 0 else v
+        else:  # a top or a bottom: along its edge nearest to east
+            edges = [norm(sub(q, p)) for p in on for q in on if length(sub(q, p)) > 0.1 and
+                     all(dot(cross(n, sub(q, p)), sub(r, p)) > -0.1 for r in on)]
+            u = max((mul(e, s) for e in edges for s in (-1, 1)), key=lambda e: e[0])
+            v = cross(n, u)
+            v = mul(v, -1) if v[1] > 0 else v
+        us, vs = [dot(p, u) for p in on], [dot(p, v) for p in on]
+        su, sv = (max(us) - min(us)) / size[0], (max(vs) - min(vs)) / size[1]
+        return (name, u, v, (-min(us) / su) % size[0], (-min(vs) / sv) % size[1], su, sv)
+
+    return spec
+
+
 # ---- brushes
 class Brush:
     """A convex brush: its faces as (p0, p1, p2, spec), the points ordered so that (p0 - p1) x (p2 - p1) points out."""
