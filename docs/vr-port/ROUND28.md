@@ -17120,6 +17120,13 @@ saves in the hub. GPU median ms with it -> without, the new map, dynamic resolut
   between two pictures that both have it (the torches' flames).
 - With `vr_parallax_depth_write` on (off by default) the Quest still draws it: the shading's depths are bounded by the pass's.
 - Measured on the Quest 3 only.
+- **What is left at the hills** (without the pass, 90 Hz, dynamic resolution held at 0.55, everything on 10.4-10.9 ms; GPU ms saved with one
+  thing off, two launches): the world 5.4, every entity 1.8, of which the pines 0.9; dynamic lights 0.27 (the torches' 0.20 in it), rain 0.18,
+  your body 0.16, moss 0.15. Nothing measurable (0.06 or less): the panels, particles, sky, fog, specular, tone mapping, the water's waves and
+  reflections' glints, blob shadows. Grass, real shadows, heat haze, caustics, foam and ripples are off in the Standalone preset.
+- **Beware:** foam, ripples, caustics and heat haze switched on together took the hills from 10.8 to 34 ms (28 fps). Not split further.
+- **Models at the hills:** 174 draws and 52,600 triangles for both eyes; the three shotguns lying about are 13,000 of them.
+- The finished build (with next 47ce36d7e3), as a player gets it, recorder off, one 10 s window each: 72 fps at 72 Hz, 90 at 90 Hz.
 
 ## perf3: Astra's points 6 and 7: a render target without memory, a Direct3D 12 signal that fails (branch agent/astragpu, 2026-12-20)
 
