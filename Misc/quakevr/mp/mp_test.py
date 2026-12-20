@@ -30,7 +30,8 @@ Tests:
              predicted place under a unit. soak --soak-minutes N: the soak kept going N minutes, sampled each minute
              (memory, edicts, pace, B's link and moves); QVR_MP_LOW_IMPACT=1: idle priority.
     version a client of another Quake VR network version (vr_net_test_version 1) is rejected with the reason; one of the
-             same version joins.
+             same version joins. --old-exe <ironwail.exe>: an older release itself too, turned away as a client, and as
+             a server turning this one away (before a release that raised QVR_NET_VERSION: the last release's exe).
     campfollow (mpcampaign) a joining client plays the server's campaign (QVR_SVC_CAMPAIGN): rogue's client on a Quake
              start, Quake's on a Scourge of Armagon start (in place), Quoth's (left, switched, joined again), its own
              campaign back after each leave; a client lacking the campaign's data refused with what is missing.
@@ -940,6 +941,9 @@ def portal_turn(s):
     s.check("B's released crouch stays under the tunnel ceiling", "cap 28.0" in line, line)
 
 
+OLD_EXE = ""  # --old-exe
+
+
 def version(s):
     """A client of another Quake VR network version (vr_net_test_version) is rejected with the reason, and a right one
     still joins after it."""
@@ -987,6 +991,44 @@ def version(s):
     a.cmd(s.connect_cmd(a))
     a.wait(r"mp_event: .*joined map=e1m1", 120, what="A joined e1m1")
     s.check("a client of the same network version joins", True)
+    if OLD_EXE:
+        version_old(s)
+
+
+def version_old(s):
+    """--old-exe: the last release's own exe (no faked number): refused as a client by this build's server, and as a
+    server refusing this build's client; each side told which is older and which release to play."""
+    said = (r"This server runs Quake VR (\S+) \(network version (\d+)\), %s than your game \(network version (\d+)\): "
+            r"%s")
+    old = s.client("O")
+    old.exe = OLD_EXE
+    old.start()
+    since = old.mark()
+    old.cmd(s.connect_cmd(old))
+    newer = said % ("newer", r"update to Quake VR (\S+) to join\.")
+    _, line = old.wait(newer, 90, since, "the old release's refusal")
+    m = re.search(newer, line)
+    s.check("the old release is told to update, and to which release", int(m.group(2)) > int(m.group(3)) and
+            m.group(1) == m.group(4), line.strip())
+    old.cmd("echo mp_version_old_done")
+    old.wait(r"mp_version_old_done", 30, since, "the old release's console after the refusal")
+    after = old.lines[since:]
+    s.check("the old release never joined, and no Host_Error", not any("mp_event: " in l and "joined" in l or
+            l.startswith("Host_Error") for l in after), "%d lines" % len(after))
+    srv = Instance(s, "oldserver", s.take_port(), dedicated=4)
+    srv.exe = OLD_EXE
+    s.instances.append(srv)
+    srv.start()
+    srv.cmd("coop 1; deathmatch 0; skill 1; map e1m1; vr_mp_status")
+    srv.wait(r"mp_server: map=e1m1", 120, what="the old release's server on e1m1")
+    n = s.client("N").start()
+    since = n.mark()
+    n.cmd("connect 127.0.0.1:%d" % srv.port)
+    older = said % ("older", r"join with Quake VR (\S+), or its host updates\.")
+    _, line = n.wait(older, 90, since, "N's refusal")
+    m = re.search(older, line)
+    s.check("this build is told the old release's server is older, and which release it runs",
+            int(m.group(2)) < int(m.group(3)) and m.group(1) == m.group(4), line.strip())
 
 
 def campfollow(s):
@@ -15781,6 +15823,7 @@ def main():
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
     ap.add_argument("--exe", default=EXE)
     ap.add_argument("--server-exe", help="Executable for dedicated hosts only (defaults to --exe)")
+    ap.add_argument("--old-exe", default="", help="version: an older release's ironwail.exe, which must be refused both ways")
     ap.add_argument("--out", default=os.path.join(REPO, "scratch", "mp"))
     ap.add_argument("--port", type=int, default=default_base_port(REPO),
                     help="the scenarios' base port (default: this checkout's own block, 27600 on; a busy block: the next free one)")
@@ -15831,6 +15874,8 @@ def main_run(args):
     PERMOVE_SKIP = args.permove_skip
     global B_MAXFPS, B_SET
     B_MAXFPS, B_SET = args.b_maxfps, args.b_set
+    global OLD_EXE
+    OLD_EXE = os.path.abspath(args.old_exe) if args.old_exe else ""
     TRACELOG = args.tracelog
     global FUZZ_SEED
     FUZZ_SEED = args.seed

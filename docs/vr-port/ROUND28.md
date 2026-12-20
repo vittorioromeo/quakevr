@@ -16612,3 +16612,42 @@ From his traces of 2026-12-20 (brief_perf1220.md, item 4). How it works now: TEM
   released beat, 5.5 usual (e1m1, alone on the machine).
 - **Known, not from here**: dlss_test.sh case 3 "TAA resolved as well as DLSS" (the exe from before the present's change
   fails the same way, and plain next in 2 of 3 runs: on and off).
+
+## beta13prep: next after beta 12, and network version 77 (branch agent/beta13prep, 2026-12-20)
+
+- **next at 96922f46d5** (with the host-services merge, b4c8e77301, which beta 12 does not have): the beta profile 21/0, saveload 30/0,
+  savecfg 3/0, Setup's `-prepare` run ends by itself with its 5 pictures, the Quest's development library compiles and links (not
+  run on a headset). The save version is still 5. The merge was read in its risky places, not line by line.
+- **Network version 77.** The merge added seven server messages (75 to 81), the client commands that ask for them, and bits in
+  QVR_SVC_RAGPOSE, STAT_QVR_MOVESTATE and STAT_QVR_FOEGRAB, but left the number at 76, so beta 12 and next could join each other. vr_api_core.h's
+  rule is to raise it with any such change. Mixed runs of 76 had failed now and then (mp_coop 2 of 4 with next's clients on beta 12's
+  server, mp_ragsync 1 of 3 the other way), on a busy machine.
+- **The check for every release that raises the number:** `mp_test.py version --old-exe <the last release's ironwail.exe>`: the real
+  old game refused as a client, and as a server refusing the new one, each told which is older and which release to play. The
+  release named is VERSION's, so until that is raised a beta 12 player reads "update to Quake VR 1.2.0-beta12-dev": run it again on beta 13's exe.
+- **Tests, next against next at 77:** mp_version 18/0 (with the published beta 12), mp_dedicated 25/0 (qvr-dedicated.exe), mp_coop 12/0 three times,
+  mp_held 15/0, mp_moves 20/0, mp_ragsync 11/0 twice and one crash:
+- **Open: one crash in NVIDIA's shader compiler** (nvgpucomp64.dll+0x419560b, driver 621.01, RTX 4090), on a thread of the driver's own, while
+  the flat client B joined in mp_ragsync; the main thread was waiting for the driver in GL_AcquireFrameResources. The only one in the
+  driver among the kit's 300 kept reports. No shader text changed since beta 12; which program was being compiled is not
+  known, so neither the driver nor what we hand it is cleared. Dump, exe and symbols: F:/QVR-Parked/2026-12-20/nvgpucomp_crash.
+
+## beta13: v1.2.0-beta13 (branch agent/beta13prep, 2026-12-20)
+
+- **Published** from 26fb78f3a1 (next 27bb7c3073, network version 77, version and notes) as a normal release and Latest. None of the branches the
+  user hasn't approved is in it (windflames, mapfade, screens, gripgrab, pineleaves, slidehands, quest90): no commit, equal patch, setting or new file.
+- **Checks on that commit:** beta profile 21/0 (and 21/0 on d4f3f4f866 before perf3ship), Setup's self-tests 70/70, check_apk 31/0, the release
+  certificate, version code 1020013, 5008 files in the zip (one more than beta 12: scenarios/vrstart_lake.txt), mp_version 18/0 with beta 12's
+  published exe and the right words on both sides, beta 12 updated to 13 through a local feed and through the public one (15 files
+  copied; settings, a save and a personal file unchanged), the release read back from outside 0 failed. Before perf3ship: hub_checks passed.
+- **nvgpucomp64's crash did not come back** in 20 runs of mp_ragsync (10 on the packaged exe, 10 on the development build, two at a time). Its cause is
+  still not known.
+- **mp_ragsync needs the development build.** The published flavour has no VR_Knockdown_Test, so there the test makes no ragdoll and is always 8/2.
+  On the development build 7 of 10 runs were 11/0; three failed a check of a crate's or sword's turn at the guest (p95 4.9 to 90 degrees, its place
+  right) or of settled ragdolls' bytes, as on next of 2026-12-13 (foeshove's section). Open, and a guest can see it.
+- **What the multiplayer lines in the notes rest on:** each was tested on the merged build, and the same test run with beta 12's exe on both sides:
+  portals, ladders, labels and climbing feet fail there. Wall buttons pass on beta 12 too, so they are not in the notes; holsters and noclip are not
+  either, as beta 12's runs stopped at something else.
+- **The relight's, craters' and shadows' figures** (12.6 to 0.3 ms and so on) are the pause each adds to a frame, not whole frames.
+- **Two things for the next release:** don't ask for a release file's address before it is published, and expect a 404 for some seconds after (the
+  online check failed once so, and passed two minutes later); test an update before publishing with a copy of latest.json whose addresses are local.

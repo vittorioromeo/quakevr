@@ -1,6 +1,6 @@
 # Quake VR: UNLEASHED 1.2: patch notes (betas)
 
-**Up to date through beta 12, 20 December 2026.** This page covers changes since 1.1.0.
+**Up to date through beta 13, 20 December 2026.** This page covers changes since 1.1.0.
 For the changes beta by beta, see the [release notes](RELEASE_NOTES_1.2.md).
 Settings below describe the shipped defaults.
 
@@ -94,7 +94,7 @@ bodies and voices. It is a **beta**: tested on every build, but with little play
 The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
 - **Coop and deathmatch, up to 16 players**, from Multiplayer > Host Game; everyone needs the same version (network
-  version 76 in beta 12; beta 11 and earlier cannot join, nor be joined).
+  version 77 in beta 13; beta 12 and earlier cannot join, nor be joined).
 - **Join by room code**: the host's Host Game page shows a 6-letter code; the others type it at Join Game > Join by room
   code (or `connect @CODE`). The room service only introduces the two games (UDP hole punching): no port forwarding
   through most home routers. Behind a router that doesn't allow it you are told so, and the host forwards UDP 26000.
@@ -532,6 +532,11 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   scene, 5.7 to 5.0 with 500 props, 6.6 to 6.0 with 32 ragdolls, 6.4 to 5.9 in heavy gore, 5.0 to 4.5 with dense particles.
   A cratered scene did not change. Worse there: the slowest frame of a 48-monster fight, 19 to 48 ms against 9 to 11; its
   cause has since been changed, the full comparison not repeated. Taken before the hub's weather; not a headset or a Quest.
+- **Fewer stutters in beta 13.** Longest pause in a frame (RTX 4090, 3440x1440, DLAA, flat screen): a light going out beside 40
+  craters 12.6 to 0.3 ms, a crater's first step 1.6 to 0.4, the lights' shadows after a blast 1.1 to 0.2. Slowest frame in the
+  hub: changing the campaign 11.8 to 7.0 ms, the first switch to Arena Mode 11.5 to 7.6. With DLSS on a flat screen the
+  graphics card works about 0.2 ms less a frame; with Frame Generation the hub runs 175.1 real frames a second instead of
+  170.5, and a short slow stretch no longer holds back the frames after it. A PC headset was not measured.
 - **PC frame times** were checked against the 11-27 baseline after the new features: no regression beyond noise
   (the dazzle costs about 0.03 ms, 32 lying guns' mounts 0.055 ms).
 - **Quest 3** (Standalone, 72 Hz): the hub holds a steady 72 with 0 to 4 of 216 frames missed; e1m1, the arena and the
@@ -622,7 +627,8 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   a death knight, likelier on harder difficulties, keeping the gun it spawned with; **Destruction** (Off, Normal,
   Extreme) under World; a roomier Next Run panel.
 - **The hub's hut panels** are Moving and Turning, Graphics Quality, Body and Immersion and Advanced Graphics, each
-  showing only the rows of the mode you play in (headset or flat screen).
+  showing only the rows of the mode you play in (headset or flat screen). Advanced Graphics has Ambient Light, Light Contrast
+  and Rain since beta 13.
 - **Tutorial**: lesson 3 teaches in the order jump, mantle, climb, with a fence to mantle over.
 - At the developer menu detail (Menu Detail at the foot of a page) every row grows a record dot: a voice note tagged with its
   page and entry.
@@ -762,6 +768,7 @@ Dwell, Quoth and Arcane Dimensions are experimental too (see Mod and tool suppor
 - The Quest version has known limits: big close-up fights with many gibs and the largest maps can dip below 72 frames a
   second; tested on the Quest 3 only (the 3S and 2 are untested); the first start after installing or updating spends about 30 s on the loading panel.
 - Dwell, Quoth, Arcane Dimensions and the destructible world are experimental; the installer and game are not code-signed (SmartScreen may warn).
-- The hub's final look has not been measured on a Quest: if it runs slowly there, switch Rain off.
+- The hub on a Quest 3 (rain on, Render Scale 0.55) was measured at 67 to 90 frames a second when asked for 90 Hz, by view; at
+  72 Hz its heaviest view ran at 69.5. Lower Render Scale if it runs slowly.
 - An axe swung at a body lying on the floor sometimes does not register.
 - Four-way splitscreen requires flat-screen play. A headset player can share the PC with one desktop player.

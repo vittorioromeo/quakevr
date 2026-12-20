@@ -1,4 +1,60 @@
-# Quake VR: UNLEASHED 1.2.0 beta 12
+# Quake VR: UNLEASHED 1.2.0 beta 13
+
+**Fewer stutters.** Shooting out a lamp, blowing craters, flooding a tunnel and switching campaigns in the hub hold the game up for much less time. Guests in multiplayer see more of what the host sees.
+
+The **FULL PATCH NOTES** button on the main menu opens the [cumulative changes since 1.1.0](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.2.md).
+
+## Before you update
+
+- **Update everyone together.** Beta 13 uses network version **77**. Beta 12 and earlier (version 76 and below) cannot join a beta 13 game or server, and beta 13 cannot join theirs. The game says which version to install.
+- **Quest standalone** players on betas 3 to 12 can update in place. If you still have beta 1 or 2, back up your saves and uninstall the old app once before installing. See the beta 3 instructions in the [release history](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/RELEASE_NOTES_1.2.md).
+- **Destructible World is on Normal by default and is experimental.** For intact maps, select **Off** in **Options > Gameplay > Destructible World (Experimental)**.
+- Mods that supply their own `progs.dat` are not supported. Arcane Dimensions, Quoth and Dwell are built in.
+- Please report problems through **Options > Create Bug Report**. Attach the ZIP and tell us the map, game mode and what you were doing.
+
+# New in beta 13
+
+## Speed
+
+- **A light going out near craters no longer stops the game.** On a large map with 40 craters, the longest pause it caused in a frame went from 12.6 to 0.3 ms.
+- **Explosions and floods are smoother.** The first step of making a crater went from 1.6 to 0.4 ms, and redrawing the lights' shadows after a blast from 1.1 to 0.2 ms. While water rises, its lighting now takes 0.02 ms a frame on average instead of 0.21.
+- **The hub stutters less.** The slowest frame when you change the campaign went from 11.8 to 7.0 ms, and the first switch to Arena Mode from 11.5 to 7.6 ms. With frame generation off, a typical frame in the hub went from 3.98 to 3.82 ms.
+- **DLSS on a flat screen** costs the graphics card about 0.2 ms less per frame, measured in three places, with the same picture.
+- **DLSS Frame Generation on a flat screen.** The hub runs 2.7% more real frames: 175.1 a second instead of 170.5, or 350 instead of 341 with the generated ones. After a short slow stretch the game is back at full speed at once: 5.3 ms a frame right after it, instead of 9.3.
+- We measured these on one quiet PC with an RTX 4090, at 3440x1440 with DLAA, against the build just before each change. They are typical results of repeated runs. Your gains depend on your PC, and we did not measure a PC headset.
+
+## Playing with others
+
+- **Toolgun ladders, portals and labels reach guests.** Guests see the ladders you place, the view through portals and the labels on permanent objects.
+- **Toolgun previews for guests** show an armed enemy with the weapons it will carry.
+- **Crouching under low ceilings** now works the same for guests: you stay down until there is room to stand up.
+- **Guests' feet find ledges** while climbing, and the chain of a flail swings in a guest's hands.
+
+## The hub
+
+- The green specks on the lake are gone: the water is dark blue all over.
+- Every lantern shows its whole flame inside its iron frame.
+- The settings hut's **Advanced Graphics** screen has **Ambient Light**, **Light Contrast** and **Rain**. Changes show outside at once.
+
+## Enemies
+
+- Flies come to a body after it has lain still for about 16 seconds, instead of 4.
+
+## Quest standalone
+
+- We measured the new hub on a Quest 3, shortly before this release, with the rain on and Render Scale fixed at 0.55. Asking for 90 Hz, it ran at 67 to 90 frames a second, depending on where you look. At the default 72 Hz, the heaviest view ran at 69.5.
+- Work on the hub's speed on the Quest goes on. If it runs slowly for you, lower **Render Scale**.
+
+## Known limitations
+
+- The destructible world, including its liquids, is experimental. Keep a save before exploring shortcuts, especially in Extreme. Progression protection cannot anticipate every custom map.
+- Arcane Dimensions, Quoth and Dwell are experimental.
+- An axe swung at a body lying on the floor sometimes does not register.
+- The hub's wind sounds are placeholders for now.
+- Multiplayer is still in beta. Some routers need port forwarding or a virtual LAN. Custom maps outside Map Library packages must be installed separately.
+- Quest testing has focused on the Quest 3. The first launch after an update can spend extra time preparing shaders.
+
+# Beta 12 (2026-12-20)
 
 **The hub has weather, the lamps break, and water goes where you let it.** Start Quake VR and look around: rain on the stones, wind in the pines, and an arch that shows the place you are about to enter.
 
