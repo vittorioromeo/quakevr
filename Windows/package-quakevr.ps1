@@ -87,8 +87,7 @@ $dlssNever = @("nvngx_dlss.dll", "nvngx_dlssd.dll", "nvngx_dlssg.dll", "qvr_dlss
 if ($NoDlssModule) { $dlssNever += "qvr_dlss.dll" }
 # The DLLs the engine uses, by name: an older build's DLLs stay in the build folder (nothing takes them away), and must
 # not ship. A new one is added here and in docs/vr-port/INSTALLER.md.
-$engineDlls = @("SDL2.dll", "openxr_loader.dll", "phonon.dll", "qvr_dlss.dll", "qvr_doom.dll",
-    "libogg-0.dll", "libvorbis-0.dll", "libvorbisfile-3.dll")
+$engineDlls = @("SDL2.dll", "openxr_loader.dll", "phonon.dll", "qvr_dlss.dll", "qvr_doom.dll")
 $engineFiles = @(Get-ChildItem $bin -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -in ".exe", ".pak" -or $_.Name -in $engineDlls -or $_.Name -eq "ironwail.pdb") -and $_.Name -notin $dlssNever -and $_.Name -notlike "nvngx_*" })
 $haveDlssModule = [bool]($engineFiles | Where-Object { $_.Name -eq "qvr_dlss.dll" })
 $toolFiles = @("relight_maps.py", "vis_maps.py", "quakepak.py", "quakeimage.py", "relight_probe.py")

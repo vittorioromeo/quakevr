@@ -67,3 +67,8 @@ add_library(PkgConfig::PC_XMP ALIAS qvr_xmp)
 set(PC_XMP_FOUND TRUE)
 list(APPEND QVR_CODEC_INCLUDES "${QVR_CODEC_DIR}/libxmp-lite/include/libxmp-lite")
 list(APPEND QVR_CODEC_DLLS_GONE "libxmp.dll")
+
+# Ogg Vorbis: the tree's stb_vorbis (vr.cmake's qvr_stb_vorbis, the Quest's decoder), not libvorbisfile (the top-level
+# CMakeLists.txt sets PC_VORBISFILE_FOUND false): the soundtrack's tracks decode within one step of 32768 of it, the
+# same length (staticlibs, 2026-12-20).
+list(APPEND QVR_CODEC_DLLS_GONE "libvorbisfile-3.dll" "libvorbis-0.dll" "libogg-0.dll")

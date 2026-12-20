@@ -105,8 +105,9 @@ if (WIN32 AND NOT QVR_DEDICATED)
 		include(Quake/vr/codecs.cmake)
 	endif()
 	find_package(BundledCODECS)
-	if (QVR_WINCLANG) # QVR: the codecs the Windows build uses (mpg123, not libmad; libxmp, not MikMod or ModPlug)
-		foreach(qvr_codec MAD MIKMOD MODPLUG)
+	if (QVR_WINCLANG) # QVR: the codecs the Windows build uses (mpg123, not libmad; libxmp, not MikMod or ModPlug;
+		# stb_vorbis, not libvorbisfile or Tremor: Quake/vr/codecs.cmake)
+		foreach(qvr_codec MAD MIKMOD MODPLUG VORBISFILE TREMOR)
 			set(PC_${qvr_codec}_FOUND FALSE)
 		endforeach()
 	endif()
@@ -299,19 +300,19 @@ elseif (WIN32)
 		COMMAND_EXPAND_LISTS)
 
 	#VORBISFILE and OPUSFILE both use the libogg-0.dll
-	if (OGG_DLL AND (PC_VORBISFILE_FOUND OR PC_OPUSFILE_FOUND))
+	if (OGG_DLL AND (PC_VORBISFILE_FOUND OR PC_OPUSFILE_FOUND) AND NOT "libogg-0.dll" IN_LIST QVR_CODEC_DLLS_GONE) # QVR: (codecs.cmake's)
 		add_custom_command(TARGET ironwail POST_BUILD
 			COMMAND ${CMAKE_COMMAND} -E copy_if_different ${OGG_DLL} $<TARGET_FILE_DIR:ironwail>
 			COMMAND_EXPAND_LISTS)
 	endif()
 	#libvorbisfile depends on libvorbis-0.dll
-	if (PC_VORBISFILE_FOUND AND VORBIS_DLL)
+	if (PC_VORBISFILE_FOUND AND VORBIS_DLL AND NOT "libvorbis-0.dll" IN_LIST QVR_CODEC_DLLS_GONE) # QVR: (codecs.cmake's)
 		add_custom_command(TARGET ironwail POST_BUILD
 			COMMAND ${CMAKE_COMMAND} -E copy_if_different ${VORBIS_DLL} $<TARGET_FILE_DIR:ironwail>
 			COMMAND_EXPAND_LISTS)
 	endif()
 	#libopusfile depends on libopus-0.dll
-	if (PC_OPUSFILE_FOUND AND OPUS_DLL)
+	if (PC_OPUSFILE_FOUND AND OPUS_DLL AND NOT "libopus-0.dll" IN_LIST QVR_CODEC_DLLS_GONE) # QVR: (codecs.cmake's)
 		add_custom_command(TARGET ironwail POST_BUILD
 			COMMAND ${CMAKE_COMMAND} -E copy_if_different ${OPUS_DLL} $<TARGET_FILE_DIR:ironwail>
 			COMMAND_EXPAND_LISTS)
