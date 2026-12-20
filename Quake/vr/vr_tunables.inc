@@ -4303,6 +4303,6 @@ QVR_TUNABLE(vr_shootlights_break_volume, "1") // ... a break's smash: its volume
 QVR_TUNABLE(vr_shootlights_loose, "32") // ... a lamp with nothing solid behind it (a fixture's drawn shell): broken by what goes through it and stops within this many units behind it -- a nail, a thrown thing, a blow (a bullet: anywhere on its way)
 QVR_TUNABLE(vr_shootlights_near, "8") // ... a hit on a light texture between its lamps (no lamp texel there) breaks the nearest lamp on that face within this many texels (0: only a hit on a lamp)
 QVR_TUNABLE(vr_shootlights_attenuation, "0.6") // ... the glass sounds' attenuation (Quake's: 1 normal, 0.5 heard twice as far)
-QVR_TUNABLE(vr_gate_transition, "1") // stepping into the hub's portal (vr_gatetransition.cpp): where it leads grows over the view (violet in a headset), stays over the load and dissolves into the map (0: the load's own screen)
+QVR_TUNABLE(vr_gate_transition, "1") // from one level to the next (vr_gatetransition.cpp): through the hub's portal where it leads grows over the view, stays over the load and dissolves into the map; any other way out, the portal's rim over a fade to black (0: the load's own screen)
 QVR_TUNABLE(vr_gate_transition_in, "0.45") // ... s until the view is covered: the load begins then
 QVR_TUNABLE(vr_gate_transition_out, "0.55") // ... s it takes to dissolve into the map

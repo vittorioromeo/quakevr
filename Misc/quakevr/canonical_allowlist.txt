@@ -62,6 +62,7 @@ qcvm-push Quake/vr/vr_server.cpp 2  # manual PR_PushQCVM pair (ROUND23 A2: not o
 
 # --- fixed-player: fixed slots and primary views require a reason.
 fixed-player Quake/vr/vr_geomodx_test.cpp 1  # Explicit prejoin loading-notice fixture with one unoccupied server slot.
+fixed-player Quake/vr/vr_levelexit.cpp 1  # The single player alone (svstatus singlePlayer: one slot): his own level change.
 fixed-player Quake/vr/vr_box3d_presstest.cpp 2  # Primary mock headset only.
 fixed-player Quake/vr/vr_box3d_striketest.cpp 2  # Primary mock headset only.
 fixed-player Quake/vr/vr_box3d_struggle.cpp 1  # Forced struggle test subject.
@@ -142,7 +143,7 @@ gl-program-no-twin Quake/vr/vr_gfx.hpp 1  # gfx::glProgram's declaration
 gl-program-no-twin Quake/vr/vr_gfx_gl.cpp 16  # glProgram's definition and its link; VR particles (7 variants, 4 composites), triangles, tube, bent mesh: scene effects not ported yet (STEREO.md stage 4); precompilePrograms makes it at start-up too; the triangles' own motion (State::prevFromNow: motion vectors are two-pass only)
 gl-program-no-twin Quake/vr/vr_bttrails.cpp 2  # bullet time's distortion trails: a screen-space pass over each eye's image (stage 5); precompilePrograms makes it at start-up too
 gl-program-no-twin Quake/vr/vr_gatepicture.cpp 1  # the hub gate's picture gathered from its five views once, offscreen: never an eye (no multiview twin needed)
-gl-program-no-twin Quake/vr/vr_gatetransition.cpp 1  # the hub portal's picture over the window's view: a headset gets the violet instead (the view's blend), never this
+gl-program-no-twin Quake/vr/vr_gatetransition.cpp 1  # a level change's cover (the hub portal's picture, an exit's rim and black): over each eye's own image after the scene (VR_RenderView), never in the single pass
 gl-program-no-twin Quake/vr/vr_haze.cpp 2  # heat haze: reads each eye's scene copy (stage 5); precompilePrograms makes it at start-up too
 gl-program-no-twin Quake/vr/vr_water.cpp 1  # the scene's distances for the liquids: per eye's scene copy (stage 2's liquids, not ported)
 gl-program-no-twin Quake/vr/vr_bloom.cpp 4  # bloom: post on each eye's image (stage 5)

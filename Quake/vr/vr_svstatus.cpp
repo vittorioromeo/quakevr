@@ -98,7 +98,8 @@ Status local()
             svs.maxclients,
             server.qcvm.time,
             server.name,
-            server.active ? server.qcvm.num_edicts : 0};
+            server.active ? server.qcvm.num_edicts : 0,
+            server.active && svs.changelevel_issued};
 }
 
 

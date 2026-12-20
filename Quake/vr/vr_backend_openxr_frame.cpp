@@ -407,6 +407,12 @@ void OpenXrBackend::releaseEyeImage(int eye)
     timeCall(CallRelease, t0);
 }
 
+bool OpenXrBackend::holdEyes()
+{
+    holding = frameBegun && haveLastViews && frameState.shouldRender;
+    return holding;
+}
+
 void OpenXrBackend::endFrame(bool rendered)
 {
     if (!frameBegun)

@@ -2455,13 +2455,17 @@ void SCR_UpdateScreen (void)
 	}
 	else if (!split && cl.intermission == 1 && key_dest == key_game) //end of level (QVR: a seat's in its tile with splitscreen)
 	{
+		GL_PushCanvasColor (1.f, 1.f, 1.f, VR_GateTransitionOverlay ()); // QVR: with the view as a level's change covers it (vr/vr_gatetransition.cpp)
 		Sbar_IntermissionOverlay ();
+		GL_PopCanvasColor (); // QVR
 		SCR_DrawDemoControls ();
 	}
 	else if (!split && cl.intermission == 2 && key_dest == key_game) //end of episode // QVR: splitscreen: no seat's intermission screen over the tiles (was cl.intermission == 2 && ...)
 	{
+		GL_PushCanvasColor (1.f, 1.f, 1.f, VR_GateTransitionOverlay ()); // QVR: as above
 		Sbar_FinaleOverlay ();
 		SCR_CheckDrawCenterString (hud); // QVR: splitscreen: the seat's HUD
+		GL_PopCanvasColor (); // QVR
 		SCR_DrawDemoControls ();
 	}
 	else

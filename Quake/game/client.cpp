@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "vr/vr_host_status.h"
+#include "vr/vr_levelexit.h" // (VR_LevelExitFade)
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -2624,7 +2625,7 @@ void changelevel_touch ()
 	// self.think = execute_changelevel;
 	game::self ().set (&qfields::think, G->execute_changelevel);
 	// self.nextthink = time + 0.1;
-	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
+	game::self ().set (&qfields::nextthink, G->time + 0.100000001f + VR_LevelExitFade ()); // (the view covered first)
 	// };
 }
 

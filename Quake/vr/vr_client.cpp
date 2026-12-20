@@ -129,6 +129,7 @@
 #include "vr_srvrandom.hpp"
 #include "vr_melee_shared.h"
 #include "vr_toolgun.hpp"
+#include "vr_gatetransition.hpp"
 #include "vr_geom.hpp"
 #include "vr_slide.hpp"
 
@@ -1325,6 +1326,12 @@ bool lateBrushModel(const qmodel_t* model)
 
 extern "C" void VR_OnSetAngle(float yaw)
 {
+    float spaceYaw = 0.f;
+    if (gatetransition::arrivalSpace(yaw, spaceYaw)) // (through the hub's portal: as its picture stands in the room)
+    {
+        hands::setPlaySpaceYaw(spaceYaw);
+        return;
+    }
     hands::setServerYaw(yaw);
 }
 

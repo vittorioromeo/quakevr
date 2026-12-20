@@ -287,7 +287,8 @@ public:
         spaceWarpFrame = frame;
     }
 
-    void endFrame(bool rendered) override;
+    [[nodiscard]] bool holdEyes() override;
+    void               endFrame(bool rendered) override;
 
     [[nodiscard]] unsigned acquirePanelImage(int width, int height) override;
 

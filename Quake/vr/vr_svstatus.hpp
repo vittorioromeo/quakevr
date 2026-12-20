@@ -27,6 +27,7 @@ struct Status
     double             mapTime;
     const char*        mapName; // borrowed until the next map change
     int                edictCount;
+    bool               changelevelIssued; // the game itself asked for the next level (PF_changelevel), not loaded yet
 };
 [[nodiscard]] Status local();
 [[nodiscard]] int    freeSlots();
