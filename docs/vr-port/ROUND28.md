@@ -16850,10 +16850,10 @@ frame generation 2x, hidden window. Frame ms, beta 12 / beta 13 / fix:
 - **3, the menu panels in splitscreen: real.** Player 2, facing the hut's other wall, saw two bare boards: a panel was put in the scene and
   drawn afresh only for player 1's view. Now for any player's (`allEyes`; hidden behind a wall: from every player who looks its way).
   One player: the same single view, the same traces. `worldui_seats_test.sh` (`vr_worldui_seats_test`, also in the Debug menu): two players back to
-  back in the hut, then both facing one wall, whose other wall costs nothing: 7/2 before, 9/0 now.
-- **Who may change the settings** is as it was: only player 1 points. One side effect of that, shown by the test ("NOW" line): while player 1
-  points at a panel, player 2's fire button clicks **that** panel, and his shot is lost (`worldui::attack` doesn't ask whose press it is).
-  - The small fix: a press counts only from player 1 (one condition).
+  back in the hut, then both facing one wall, whose other wall costs nothing: 7/2 before, 9/0 after.
+- **Player 2's lost shot: fixed.** While player 1 pointed at a panel, player 2's fire button clicked that panel and his shot was lost
+  (`worldui::attack` didn't ask whose press it was). A press, and a release, counts only from player 1 now; the same test shows it: 11/4 without, 15/0 with.
+- **Who may change the settings** is as it was: only player 1 points.
   - Every player pointing: the pointers by seat (now two, by hand), `frame()` for each seat with its own hands or view, the wheel, the pad's
     stick and the pointing hand's pose by seat, and a rule for two players on one panel (each panel's menu has one mouse; the rule for
     two hands on one panel is there: who holds the click keeps it). The settings are the game's, the same for all.

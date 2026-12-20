@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # worldui_seats_test.sh <agent> -- two splitscreen players back to back in the hub's hut: both walls of menu panels are
-# drawn and kept up to date, a wall nobody faces costs nothing (vr_worldui_seats_test, vr_worldui.cpp).
+# drawn and kept up to date, a wall nobody faces costs nothing; player 2's fire never clicks the panel player 1 points
+# at (vr_worldui_seats_test, vr_worldui.cpp).
 # Both views: scratch/worldui_seats.png. Verdict "worldui_seats_test: N passed, M failed".
 AGENT=${1:?agent}
 KIT=C:/OHWorkspace/qvr-kit

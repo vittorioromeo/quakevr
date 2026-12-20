@@ -1599,6 +1599,10 @@ bool button(int hand, posing::Button b, bool down)
 
 bool attack(bool down)
 {
+    if (CL_SeatIndex() != 0)
+    {
+        return false; // (the pointer is player 1's: another splitscreen player's fire is his shot)
+    }
     Pointer& ptr = pm();
     if (!down)
     {
@@ -5976,7 +5980,8 @@ void keysTestFrame()
 
 // vr_worldui_seats_test (-flatscreenmode, a local coop game of 2 slots, run right before `map vrstart`): two seats in
 // the hub's hut, back to back: the panels behind seat 1 are put in the scene and drawn afresh for seat 2. Both facing
-// one wall: the other wall's panels cost nothing. Also said, not checked: whose pointer a press of seat 2's fire takes.
+// one wall: the other wall's panels cost nothing. Seat 1 pointing at a panel: seat 2's fire is his shot and neither
+// clicks the panel nor lets go of seat 1's click; seat 1's own fire is the click.
 constexpr const char* seatsTestName = "worldui_seats_test";
 
 void seatsCheck(bool ok, const char* what)
@@ -6032,6 +6037,14 @@ void seatsNext()
 {
     st.seatsTest.step++;
     st.seatsTest.frames = 0;
+}
+
+[[nodiscard]] bool seatFires(const int seat) // its +attack is down in the game
+{
+    bool fires = false;
+    seat::forEachLocalSeat([&](const SeatCtx& ctx)
+    { fires = fires || (ctx.index() == seat && (ctx.seat().input.attack.state & 1) != 0); });
+    return fires;
 }
 
 void seatsTestFrame()
@@ -6109,21 +6122,38 @@ void seatsTestFrame()
                 return;
             }
             {
-                bool fired = false;
-                seat::forEachLocalSeat([&](const SeatCtx& ctx)
-                { fired = fired || (ctx.index() == 1 && (ctx.seat().input.attack.state & 1) != 0); });
-                Con_Printf("%s: NOW seat 1 points at a panel and seat 2 fires: %d click(s) on seat 1's panel, seat 2's shot %s\n",
-                           seatsTestName,
-                           st.clicks - t.clicks,
-                           fired ? "fired" : "eaten");
+                seatsCheck(pm().hit.valid, "seat 1 points at a panel");
+                seatsCheck(seatFires(1), "... seat 2's fire is his shot");
+                seatsCheck(st.clicks == t.clicks && !pm().held,
+                           va("... and no click on seat 1's panel (%d)", st.clicks - t.clicks));
             }
-            Cbuf_AddText("seat 2 -attack\n");
-            st.mock[HAND_MAIN].on = false;
+            Cbuf_AddText("seat 2 -attack\nseat 1 +attack\n");
             seatsNext();
             return;
-        case 5: // both look north
+        case 5: // seat 1 holds his click; seat 2 fires and lets go meanwhile
             if (t.frames == 3)
             {
+                seatsCheck(st.clicks == t.clicks + 1 && pm().held && !seatFires(0),
+                           va("seat 1's own fire is the click, not a shot (%d)", st.clicks - t.clicks));
+                Cbuf_AddText("seat 2 +attack\n");
+            }
+            if (t.frames == 6)
+            {
+                Cbuf_AddText("seat 2 -attack\n");
+            }
+            if (t.frames < 9)
+            {
+                return;
+            }
+            seatsCheck(pm().held && !seatFires(1), "... held on while seat 2 fires and lets go");
+            Cbuf_AddText("seat 1 -attack\n");
+            seatsNext();
+            return;
+        case 6: // both look north
+            if (t.frames == 3)
+            {
+                seatsCheck(!pm().held, "... and let go by seat 1");
+                st.mock[HAND_MAIN].on = false;
                 Cbuf_AddText("seat 2 setpos -60 -120 152 0 90 0\n");
             }
             if (t.frames < settle)
@@ -6135,7 +6165,7 @@ void seatsTestFrame()
             seatsChange(2000.f);
             seatsNext();
             return;
-        case 6:
+        case 7:
             if (t.frames < 30)
             {
                 return;
