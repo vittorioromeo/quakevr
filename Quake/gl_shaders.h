@@ -4389,7 +4389,11 @@ DRAW_ELEMENTS_INDIRECT_COMMAND
 "\n"
 "	// vis culling\n"
 "	uint leaf = mark.packedleafsky >> 1u;\n"
+"#ifdef QVR_LITSPLIT\n" // QVR: the ES profile's: a still brush model's face is in no leaf (quest90, r_brush.c)
+"	uint visible = leaf == " QS_STRINGIFY (QVR_MARK_STILL) " ? 1u : vis[leaf >> 5u] & (1u << (leaf & 31u));\n"
+"#else\n"
 "	uint visible = vis[leaf >> 5u] & (1u << (leaf & 31u));\n"
+"#endif\n" // QVR
 "	if (visible == 0u)\n"
 "		return;\n"
 "\n"

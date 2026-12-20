@@ -314,7 +314,9 @@ map entity's prefix (`info_`, `item_`, `weapon_`, `monster_`, `func_`, `trigger_
 rewrites it). The .map opens in TrenchBroom (Valve format; each part a group: the terrain's three func_detail groups,
 each structure a func_detail, and the things spread over the map, pines, boulders, torch posts, crystals,
 func_details by 768-unit tile; ropes and brackets func_detail_illusionary, the pines' boughs func_illusionary, not solid; the barrels `vr_barrel` physics
-props; the structural world is only the sealing box and the water)
+props; the structural world is only the sealing box, the water and upright hint planes every 512 units, `HINT_STEP`:
+they are there for qbsp's tree, not for vis. Without them the tree starts with the detail brushes' planes, each of
+which cuts every face it meets across the whole map: an open map made of detail wants some)
 for looking, measuring and trying things; carry what you keep back into the script.
 
 ```

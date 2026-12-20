@@ -207,10 +207,10 @@ static void R_DispatchMarkSurfaces (const byte* vis, const gpumark_frame_t *fram
 	{
 		int litcount = r_world_litsplit >= 0 ? gl_bmodel_litcmd_count : 0;
 		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 1, gl_bmodel_indirect_buffer, 0, gl_bmodel_indirect_buffer_size);
-		GL_Uniform1iFunc (0, cl.worldmodel->texofs[TEXTYPE_COUNT]);
+		GL_Uniform1iFunc (0, R_CulledCommands ());
 		GL_Uniform1iFunc (1, q_max (gl_bmodel_litcmd_first, 0));
 		GL_Uniform1iFunc (2, litcount);
-		GL_DispatchComputeFunc ((q_max (cl.worldmodel->texofs[TEXTYPE_COUNT], litcount) + 63) / 64, 1, 1);
+		GL_DispatchComputeFunc ((q_max (R_CulledCommands (), litcount) + 63) / 64, 1, 1);
 	}
 	else
 	{

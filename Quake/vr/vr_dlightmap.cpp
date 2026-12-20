@@ -25,6 +25,7 @@
 #include "glquake.h"
 #include "host.h"
 #include "vr_engine_render.hpp"
+#include "vr_jobs.hpp"
 #include "vr_profile.h"
 #include "vr_mem.hpp"
 #include "vr_testkit.hpp"
@@ -103,9 +104,23 @@ struct Written
 };
 mem::Cache<Written> written{"dlightmap blocks", mem::MapChange};
 
+// quest90: a surface to light: its pairs [first, last), its block in the lightmap and where its texels start in the
+// scratch's sums and texels; then what came of it.
+struct Work
+{
+    int  surf  = 0;
+    int  first = 0, last = 0;
+    int  x = 0, y = 0, w = 0, h = 0;
+    int  texels  = 0;
+    int  kept    = 0;     // the pairs whose light reaches it (vr_gl_world_dlmap_reach)
+    bool checked = false; // summed although none does (... 2)
+    bool any     = false; // it takes light: its texels are written
+};
+
 // A frame's work (contents meaningless from one frame to the next).
 struct FrameScratch
 {
+    za::Vector<Work>       works;  // the surfaces to light (lightPairs)
     za::Vector<Light>      lights; // the frame's lights, in the world's space
     za::Vector<Light>      local;  // ... in a brush entity's
     za::Vector<glm::ivec2> pairs;  // (surface, light) to light
@@ -119,7 +134,7 @@ struct FrameScratch
     za::Vector<Block>      rects;  // uploadMerged's rectangles, joined further (dlcoalesce; surf unused)
     auto                   members()
     {
-        return mem::list(lights, local, pairs, keep, sums, texels, reach, dirty, packed, inputs, rects);
+        return mem::list(works, lights, local, pairs, keep, sums, texels, reach, dirty, packed, inputs, rects);
     }
 };
 mem::Scratch<FrameScratch> dlightmapScratch{"dlightmap"};
@@ -165,7 +180,7 @@ struct Band
     int x0 = 0, y0 = 0, x1 = 0, y1 = 0;
 };
 Band bands[maxBands];
-bool batching    = false; // this frame's uploads gathered into Written::atlas (set by beginUploads)
+bool batching = false; // a build's uploads gathered into Written::atlas (from beginUploads until they are sent: endUploads)
 bool atlasValid  = false; // Written::atlas mirrors the texture (false after an unbatched frame or a new map)
 bool merging     = false; // seat-shared: this frame's batched uploads sent as merged blocks (uploadMerged), not bands
 int  uploadsLast = 0;     // the last frame's glTexSubImage2D calls (vr_gl_world_dlmap_info)
@@ -473,6 +488,38 @@ void endUploads()
     }
 }
 
+// The frame's upload counted (vr_gl_world_dlmap_info).
+void noteUploads()
+{
+    uploadTimes.frames++;
+    uploadTimes.calls += uploadsLast;
+    uploadTimes.texels += uploadedTexels;
+    uploadTimes.sumMs += uploadTimes.lastMs;
+    uploadTimes.flushSumMs += uploadTimes.lastFlushMs;
+    uploadTimes.maxMs = za::max(uploadTimes.maxMs, uploadTimes.lastMs);
+}
+
+// quest90: the last build's upload, put off to this frame (flickerOnly): sent now. Dropped when the texture or the
+// atlas is another map's by now.
+void sendPending()
+{
+    if (!batching)
+    {
+        return;
+    }
+    if (madeFor != lightmap_texture || !dlTexture || dlWidth != lightmap_width || dlHeight != lightmap_height ||
+        written.atlas.size() != static_cast<za::SizeT>(lightmap_width) * static_cast<za::SizeT>(lightmap_height))
+    {
+        batching   = false;
+        atlasValid = false;
+        return;
+    }
+    VR_ProfileBegin("dlightmap gl upload");
+    endUploads();
+    VR_ProfileEnd();
+    noteUploads();
+}
+
 // The block dark again in the light texture.
 void restore(const Block& b)
 {
@@ -533,18 +580,33 @@ void collectWorld(const mnode_t* node, const glm::vec3& c, float r, int light, z
     return za::clamp((1.f - k) * 2.f / (1.f + k * k), 0.f, 1.f);
 }
 
-// A surface's light from `lights` (the pairs' lights, [first, last) in `pairs`), added to its texels and uploaded.
-void lightSurface(const msurface_t* s, const Light* lights, const glm::ivec2* first, const glm::ivec2* last, bool darkplaces, float angle)
+// The surface's block in the lightmap into `wk`; false: it takes no light.
+[[nodiscard]] bool placeSurface(const msurface_t* s, Work& wk)
 {
     // (questrender: a face without baked light, a dark room's, is lit too: it has black texels of its own in a lit map,
     // GL_PackLitSurfaces; it was skipped, and the flashlight lit only the faces some map light reached)
     if ((s->flags & (SURF_DRAWSKY | SURF_DRAWTURB | SURF_DRAWTILED)) || s->lightmaptexturenum < 0 ||
         !cl.worldmodel->lightdata)
     {
-        return;
+        return false;
     }
-    const int smax = (s->extents[0] >> 4) + 1;
-    const int tmax = (s->extents[1] >> 4) + 1;
+    const lightmap_t& lm = lightmaps[s->lightmaptexturenum];
+    wk.w                 = (s->extents[0] >> 4) + 1;
+    wk.h                 = (s->extents[1] >> 4) + 1;
+    wk.x                 = lm.xofs + s->light_s;
+    wk.y                 = lm.yofs + s->light_t;
+    return wk.x >= 0 && wk.y >= 0 && wk.x + wk.w <= lightmap_width && wk.y + wk.h <= lightmap_height;
+}
+
+// A surface's light from its pairs' lights, packed into its own texels (quest90: run on the pool's threads: it writes
+// only `wk` and its own parts of the scratch's `reach`, `sums` and `texels`).
+void lightSurface(Work& wk, const Light* lights, bool darkplaces, float angle, float reachMode)
+{
+    const msurface_t* s     = cl.worldmodel->surfaces + wk.surf;
+    const glm::ivec2* first = dlightmapScratch.pairs.data() + wk.first;
+    const glm::ivec2* last  = dlightmapScratch.pairs.data() + wk.last;
+    const int         smax  = wk.w;
+    const int         tmax  = wk.h;
     // The texel's place on the plane: the texture's axes and the plane solved for the point (the lightmap's (s, t) are
     // its texture coordinates at 16 units a texel, from texturemins).
     const mtexinfo_t* tex = s->texinfo;
@@ -567,26 +629,15 @@ void lightSurface(const msurface_t* s, const Light* lights, const glm::ivec2* fi
     {
         n = -n;
     }
-    const int         index = static_cast<int>(s - cl.worldmodel->surfaces);
-    const lightmap_t& lm    = lightmaps[s->lightmaptexturenum];
-    const int         x0 = lm.xofs + s->light_s, y0 = lm.yofs + s->light_t;
-    if (x0 < 0 || y0 < 0 || x0 + smax > lightmap_width || y0 + tmax > lightmap_height)
-    {
-        return;
-    }
     // vr_gl_world_dlmap_reach (questopt): the lights whose sphere misses the box round the surface's texels (the corners
     // of their grid, 1 unit more) left out: no texel of it is within their radius, so they add nothing (collectWorld takes
     // every surface on a node's plane the sphere crosses, however far along the plane: in hip1m1 9 in 10 lit nothing)
-    const glm::ivec2* reachFirst   = first;
-    const glm::ivec2* reachLast    = last;
-    bool              reachSkipped = false;
-    if (vr_gl_world_dlmap_reach.value != 0.f)
+    if (reachMode != 0.f)
     {
-        const glm::vec3         cs = ds * static_cast<float>(smax - 1), ct = dt * static_cast<float>(tmax - 1);
-        const glm::vec3         lo = glm::min(glm::min(p0, p0 + cs), glm::min(p0 + ct, p0 + cs + ct)) - glm::vec3(1.f);
-        const glm::vec3         hi = glm::max(glm::max(p0, p0 + cs), glm::max(p0 + ct, p0 + cs + ct)) + glm::vec3(1.f);
-        za::Vector<glm::ivec2>& reach = dlightmapScratch.reach;
-        reach.clear();
+        const glm::vec3   cs = ds * static_cast<float>(smax - 1), ct = dt * static_cast<float>(tmax - 1);
+        const glm::vec3   lo    = glm::min(glm::min(p0, p0 + cs), glm::min(p0 + ct, p0 + cs + ct)) - glm::vec3(1.f);
+        const glm::vec3   hi    = glm::max(glm::max(p0, p0 + cs), glm::max(p0 + ct, p0 + cs + ct)) + glm::vec3(1.f);
+        glm::ivec2* const reach = dlightmapScratch.reach.data() + wk.first; // (as many as its pairs at most)
         for (const glm::ivec2* pr = first; pr != last; pr++)
         {
             const Light&    l = lights[pr->y];
@@ -619,27 +670,27 @@ void lightSurface(const msurface_t* s, const Light* lights, const glm::ivec2* fi
             }
             if (glm::dot(q, q) < l.radius * l.radius && !behind && !outside)
             {
-                reach.pushBack(*pr);
+                reach[wk.kept++] = *pr;
             }
         }
-        reachStats.pairs += static_cast<long long>(last - first);
-        reachStats.kept += static_cast<long long>(reach.size());
-        if (reach.empty() && vr_gl_world_dlmap_reach.value != 2.f)
+        if (wk.kept == 0 && reachMode != 2.f)
         {
             return;
         }
-        reachSkipped = reach.empty(); // (2: the check: such a surface summed all the same; it must add nothing)
-        if (!reachSkipped)
+        wk.checked = wk.kept == 0; // (2: the check: such a surface summed all the same; it must add nothing)
+        if (!wk.checked)
         {
-            reachFirst = reach.data();
-            reachLast  = reach.data() + reach.size();
+            first = reach;
+            last  = reach + wk.kept;
         }
     }
-    first = reachFirst;
-    last  = reachLast;
 
-    za::Vector<glm::vec3>& sums = dlightmapScratch.sums;
-    sums.assign(static_cast<za::SizeT>(smax) * static_cast<za::SizeT>(tmax), glm::vec3(0.f));
+    const int        count = smax * tmax;
+    glm::vec3* const sums  = dlightmapScratch.sums.data() + wk.texels;
+    for (int i = 0; i < count; i++)
+    {
+        sums[i] = glm::vec3(0.f);
+    }
     bool any = false;
     for (const glm::ivec2* pr = first; pr != last; pr++)
     {
@@ -648,7 +699,7 @@ void lightSurface(const msurface_t* s, const Light* lights, const glm::ivec2* fi
         for (int t = 0; t < tmax; t++)
         {
             glm::vec3  p   = p0 + dt * static_cast<float>(t);
-            glm::vec3* out = sums.data() + static_cast<za::SizeT>(t) * smax;
+            glm::vec3* out = sums + t * smax;
             for (int si = 0; si < smax; si++, p += ds)
             {
                 const glm::vec3 v  = l.pos - p;
@@ -690,11 +741,7 @@ void lightSurface(const msurface_t* s, const Light* lights, const glm::ivec2* fi
             }
         }
     }
-    if (reachSkipped)
-    {
-        reachStats.checked++;
-        reachStats.differed += any ? 1 : 0;
-    }
+    wk.any = any;
     if (!any)
     {
         return;
@@ -702,23 +749,25 @@ void lightSurface(const msurface_t* s, const Light* lights, const glm::ivec2* fi
 
     // C5g: the block in the light texture, at the surface's first style's place in the lightmap (the shader reads it
     // where it reads that style), the light as the per-pixel loop's dynamic_light, packed (packLight).
-    const int             w      = smax;
-    za::Vector<unsigned>& texels = dlightmapScratch.texels;
-    texels.resize(static_cast<za::SizeT>(w) * static_cast<za::SizeT>(tmax));
-    for (za::SizeT i = 0; i < texels.size(); i++)
+    unsigned* const texels = dlightmapScratch.texels.data() + wk.texels;
+    for (int i = 0; i < count; i++)
     {
         texels[i] = packLight(sums[i]);
     }
-    upload(x0, y0, w, tmax, texels.data());
-    dlightmapScratch.keep.pushBack({index, x0, y0, w, tmax});
-    written.surfStamp[static_cast<za::SizeT>(index)] = frameStamp;
 }
 
-// The pairs sorted by surface, each surface lit once with its lights.
+jobs::Site lightSite{"dynamic lightmap surfaces"}; // seat-shared: a parallelFor site's counters (vr_jobs_sites)
+
+// The pairs sorted by surface, each surface lit once with its lights (quest90: on the pool's threads, then written in
+// their order here: the same texels as one after another).
 void lightPairs(const Light* lights, bool darkplaces, float angle)
 {
     za::Vector<glm::ivec2>& pairs  = dlightmapScratch.pairs;
+    za::Vector<Work>&       works  = dlightmapScratch.works;
     za::Vector<int>&        stamps = written.surfStamp;
+    const float             reach  = vr_gl_world_dlmap_reach.value;
+    int                     texels = 0;
+    works.clear();
     za::quickSort(pairs.begin(), pairs.end(), [](const glm::ivec2& p, const glm::ivec2& q) {
         return p.x != q.x ? p.x < q.x : p.y < q.y;
     });
@@ -732,9 +781,61 @@ void lightPairs(const Light* lights, bool darkplaces, float angle)
         const int surf = pairs[i].x;
         if (surf >= 0 && static_cast<za::SizeT>(surf) < stamps.size() && stamps[static_cast<za::SizeT>(surf)] != frameStamp)
         {
-            lightSurface(cl.worldmodel->surfaces + surf, lights, pairs.data() + i, pairs.data() + j, darkplaces, angle);
+            Work wk;
+            wk.surf   = surf;
+            wk.first  = static_cast<int>(i);
+            wk.last   = static_cast<int>(j);
+            wk.texels = texels;
+            if (placeSurface(cl.worldmodel->surfaces + surf, wk))
+            {
+                texels += wk.w * wk.h;
+                works.pushBack(wk);
+            }
         }
         i = j;
+    }
+    if (dlightmapScratch.sums.size() < static_cast<za::SizeT>(texels))
+    {
+        dlightmapScratch.sums.resize(static_cast<za::SizeT>(texels));
+    }
+    if (dlightmapScratch.texels.size() < static_cast<za::SizeT>(texels))
+    {
+        dlightmapScratch.texels.resize(static_cast<za::SizeT>(texels));
+    }
+    if (dlightmapScratch.reach.size() < pairs.size())
+    {
+        dlightmapScratch.reach.resize(pairs.size());
+    }
+
+    constexpr za::SizeT chunk     = 64;  // surfaces
+    constexpr za::SizeT splitFrom = 256; // ... fewer: on this thread alone (a helper's start costs as much)
+    jobs::parallelFor(lightSite,
+                      works.size(),
+                      chunk,
+                      [&](za::SizeT begin, za::SizeT end)
+    {
+        for (za::SizeT i = begin; i < end; i++)
+        {
+            lightSurface(works[i], lights, darkplaces, angle, reach);
+        }
+    },
+                      works.size() >= splitFrom);
+
+    for (const Work& wk : works)
+    {
+        if (reach != 0.f)
+        {
+            reachStats.pairs += wk.last - wk.first;
+            reachStats.kept += wk.kept;
+        }
+        reachStats.checked += wk.checked ? 1 : 0;
+        reachStats.differed += wk.checked && wk.any ? 1 : 0;
+        if (wk.any)
+        {
+            upload(wk.x, wk.y, wk.w, wk.h, dlightmapScratch.texels.data() + wk.texels);
+            dlightmapScratch.keep.pushBack({wk.surf, wk.x, wk.y, wk.w, wk.h});
+            stamps[static_cast<za::SizeT>(wk.surf)] = frameStamp;
+        }
     }
 }
 
@@ -744,7 +845,32 @@ void lightPairs(const Light* lights, bool darkplaces, float angle)
     return ent && Mod_IsBspSubmodel(ent->model) && ent->angles[0] == 0.f && ent->angles[1] == 0.f && ent->angles[2] == 0.f;
 }
 
-void build()
+// quest90: whether the lights are the last build's but for a torch's flicker (as many, each where it was within
+// flickerMove, its cone the same): the new texels may then be a frame late, and the upload, half of a build's time, is
+// left for the next frame, so the two never fall in one. A light that moves (a rocket, a flashlight), or comes or goes:
+// sent at once.
+constexpr float    flickerMove = 4.f; // units (a torch's light jitters by up to about 2)
+[[nodiscard]] bool flickerOnly()
+{
+    const za::Vector<Light>& now = dlightmapScratch.lights;
+    const za::Vector<Light>& was = written.builtLights;
+    if (now.size() != was.size())
+    {
+        return false;
+    }
+    for (za::SizeT i = 0; i < now.size(); i++)
+    {
+        const glm::vec3 d = now[i].pos - was[i].pos;
+        if (glm::dot(d, d) > flickerMove * flickerMove || now[i].spot != was[i].spot)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// `late`: the upload left for the next frame's start (sendPending).
+void build(bool late)
 {
     frameStamp++;
     if (madeFor != lightmap_texture || dlWidth != lightmap_width || dlHeight != lightmap_height || !dlTexture)
@@ -834,9 +960,10 @@ void build()
     {
         written.blocks.pushBack(b);
     }
-    VR_ProfileBegin("dlightmap gl upload");
-    endUploads();
-    VR_ProfileEnd();
+    if (!late)
+    {
+        sendPending();
+    }
     VR_ProfileEnd();
 }
 
@@ -909,6 +1036,7 @@ bool frame()
         return frameActive;
     }
     builtFrame = host_framecount;
+    sendPending();
     if (!wanted())
     {
         if (!written.blocks.empty())
@@ -968,7 +1096,7 @@ bool frame()
     {
         reuseStats.whyInputs++;
     }
-    build();
+    build(valid && sameInputs && flickerOnly());
     written.builtLights = lights;
     written.builtInputs = inputs;
     builtValid          = true;
@@ -980,14 +1108,8 @@ bool frame()
         reuseStats.sumMs += ms;
         reuseStats.maxMs = za::max(reuseStats.maxMs, ms);
     }
-    uploadTimes.frames++;
-    uploadTimes.calls += uploadsLast;
-    uploadTimes.texels += uploadedTexels;
-    uploadTimes.sumMs += uploadTimes.lastMs;
-    uploadTimes.flushSumMs += uploadTimes.lastFlushMs;
-    uploadTimes.maxMs = za::max(uploadTimes.maxMs, uploadTimes.lastMs);
-    frameActive       = true;
-    lastMs            = (Sys_DoubleTime() - t0) * 1000.0;
+    frameActive = true;
+    lastMs      = (Sys_DoubleTime() - t0) * 1000.0;
     if (VR_PerfRecording())
     {
         VR_PerfEvent(VR_PERF_LIGHTMAP, lastMs, "dynamic lights");
@@ -1174,6 +1296,7 @@ void probe_f()
 // uploads were cut (bands, merged blocks, coalesced), the texture must equal the copy.
 void verify_f()
 {
+    sendPending(); // (the copy is ahead of the texture until then)
     if (!dlTexture || !atlasValid || dlWidth != lightmap_width || dlHeight != lightmap_height ||
         written.atlas.size() != static_cast<za::SizeT>(dlWidth) * static_cast<za::SizeT>(dlHeight))
     {
