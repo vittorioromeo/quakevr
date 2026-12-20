@@ -1,7 +1,7 @@
 // vr_hotsources.hpp -- what is on fire or hot in the client's world this frame, one query for everything that burns
 // (cutburn, his words 2026-12-05: "any source of fire should burn grass, also the flare gunshots and the lava nails,
 // everything that is firing and hot should burn grass and moss"). Its users: the grass's burn map (vr_grassburn.cpp),
-// the hanging moss (vr_amb_moss.cpp), the cobwebs (vr_amb_webs.cpp); each decides what a source does to it.
+// the hanging moss (vr_amb_moss.cpp), the trees' boughs (vr_treeboughs.cpp), the cobwebs (vr_amb_webs.cpp); each decides what a source does to it.
 //
 // The sources, from the entities seen (cl_visedicts) by their model (kindOf): flames (a burning body's or crate's,
 // torches' and braziers', id's, MG1's and AD's flame models and sprites, fireballs, lava balls), the flamethrower's
@@ -16,6 +16,9 @@
 
 #include <glm/vec3.hpp>
 #include "vr_hotmodels.hpp"
+#include "Zancle/Math/Ceil.hpp"
+#include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
 
 namespace qvr::hot
@@ -37,6 +40,29 @@ struct Source
     bool standing{false};    // a flame that has never moved (a brazier, a torch on its wall): what it burns burnt long
                              // before you saw it, so its burns are not heard (vr_burnfx.hpp)
 };
+
+inline constexpr float FLAME_BODY = 0.6f; // a flame's reach to its sides, of that over its tip
+
+// Where `s` burns growth that hangs or stands round it (the moss, the trees' boughs), its reach over its tip `rad`:
+// `fn(at, radius)` over the tip (the heat rises) and, narrower, from its foot to its tip; a thing in flight and a nail,
+// round itself alone. (burnfx: only over the tip before: a torch's flame raised beside a lip burnt nothing)
+template <typename Fn>
+void burnPoints(const Source& s, const float rad, const Fn& fn)
+{
+    if (s.kind == Kind::Nail || (s.moving && s.kind != Kind::Torch))
+    {
+        fn(s.at, rad);
+        return;
+    }
+    fn(glm::vec3{s.at.x, s.at.y, s.top + rad * 0.3f}, rad);
+    const float body  = rad * FLAME_BODY;
+    const float tall  = za::max(s.top - s.bottom, 0.f);
+    const int   steps = za::clamp(static_cast<int>(za::ceil(tall / body)), 1, 4);
+    for (int k = 0; k < steps; ++k)
+    {
+        fn(glm::vec3{s.at.x, s.at.y, s.bottom + tall * (static_cast<float>(k) + 0.5f) / static_cast<float>(steps)}, body);
+    }
+}
 
 // This host frame's sources (gathered at the first ask of the frame).
 [[nodiscard]] za::Span<const Source> sources();

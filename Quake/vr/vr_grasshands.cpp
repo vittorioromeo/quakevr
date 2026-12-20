@@ -2,6 +2,7 @@
 
 #include "vr_studio_world.hpp"
 #include "vr_grasshands.hpp"
+#include "vr_treeboughs.hpp"
 #include "q_types.h"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "cvars/vr_cvars_mock.hpp"
@@ -1326,7 +1327,8 @@ void frame(const SeatCtx& ctx, const hands::State& s, const view::ViewEntity wea
     GrassHands&  st  = localHands.get(ctx);
     const double now = ctx.client().time;
     const float  dt  = static_cast<float>(now - st.time);
-    const bool   on  = s.valid && (st.alsoWanted || (vr_grass.value != 0.f && vr_grass_interact.value != 0.f)) &&
+    const bool   on  = s.valid &&
+                       (st.alsoWanted || treeboughs::any() || (vr_grass.value != 0.f && vr_grass_interact.value != 0.f)) &&
                        vr_grass_hand_radius.value > 0.f;
     for (int h = 0; h < 2; ++h)
     {

@@ -1,6 +1,6 @@
 // vr_savefx.hpp -- the world's client-side marks kept in saved games (savefx, his request 2026-12-05; ROUND26 "savefx"):
 // the grass's burn and cut map (vr_grassburn.cpp), the hanging moss's burns and cuts (vr_amb_moss.cpp) and the cobwebs'
-// damage (vr_amb_webs.cpp). Before, a loaded game showed them all fresh.
+// damage (vr_amb_webs.cpp), the trees' boughs' (vr_treeboughs.cpp). Before, a loaded game showed them all fresh.
 //
 // They ride in the save as comment lines after its header, as the permanent decals do (COM_Parse skips them):
 // "// qvrfx 1 map <map> time <cl.time> n <bytes>", then "// qvrf <base64>" lines of a blob of sections (a tag, a length,
@@ -9,7 +9,7 @@
 //
 // Read with the save (VR_ReadSaveInfo: staged), confirmed by the load (VR_OnLoadGame), armed at the client's next
 // clear (its new serverinfo: the loaded map) and applied there: the grass and webs at once (after their own clears),
-// the moss when it next indexes the map (its draw). Dropped at the clear after that. Client state, as before: a
+// the moss when it next indexes the map (its draw), the trees as their map is made ready. Dropped at the clear after that. Client state, as before: a
 // multiplayer client keeps its own (a save holds the host's view; nothing is sent).
 #pragma once
 
@@ -26,6 +26,7 @@ enum class Section : za::U8
     Grass = 1, // vr_grassburn.cpp: the burn map's burnt and cut chunks
     Moss  = 2, // vr_amb_moss.cpp: the burns kept for the map and the strands cut
     Webs  = 3, // vr_amb_webs.cpp: the damaged webs, by key
+    Boughs = 4, // vr_treeboughs.cpp: the trees' boughs cut and burnt, by number
 };
 
 // A section being written: little-endian values, PackBits runs.

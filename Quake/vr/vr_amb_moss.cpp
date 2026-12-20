@@ -52,6 +52,7 @@
 #include "vr_files.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_grasshands.hpp"
+#include "vr_growthbodies.hpp"
 #include "vr_grassviews.hpp"
 #include "vr_players_iter.hpp"
 #include "vr_seat_dispatch.hpp"
@@ -86,7 +87,6 @@ constexpr int   MAX_TRIED     = 64;    // burns remembered that reached no stran
 constexpr int   MAX_BURNS     = 512;   // burns kept for the map (the oldest dropped)
 constexpr int   MAX_PIECES    = 48;    // cut pieces falling at once
 constexpr float FLAME_TICK    = 0.1f;  // seconds between the flames' burns
-constexpr float FLAME_BODY    = 0.6f;  // a flame's reach to its sides, of that over its tip (vr_moss_burn_flame)
 seat::PerSeat<burnfx::SeatDraw, seat::Lifetime::Client, seat::Replication::Local> seatDraws{
     "vr_amb_moss draws"}; // seat-shared: an entry a seat (burncost: its view's last draw, vr_burnfx_seats_test)
 constexpr float STRAND_FIRE = 0.5f; // a burnt strand in burnt grass cells (vr_burnfx.hpp lit)
@@ -1217,20 +1217,7 @@ int burnHot(const za::Span<const hot::Source> hots, const bool tick)
             continue;
         }
         const float rad = r * za::clamp(s.size / 8.f, 0.5f, 3.f) * s.grow;
-        if (s.kind == hot::Kind::Nail || (s.moving && s.kind != hot::Kind::Torch))
-        {
-            n += burnAt(s.at, rad, !s.standing);
-            continue;
-        }
-        n += burnAt(glm::vec3{s.at.x, s.at.y, s.top + rad * 0.3f}, rad, !s.standing);
-        const float body  = rad * FLAME_BODY;
-        const float tall  = za::max(s.top - s.bottom, 0.f);
-        const int   steps = za::clamp(static_cast<int>(za::ceil(tall / body)), 1, 4);
-        for (int k = 0; k < steps; ++k)
-        {
-            const float z = s.bottom + tall * (static_cast<float>(k) + 0.5f) / static_cast<float>(steps);
-            n += burnAt(glm::vec3{s.at.x, s.at.y, z}, body, !s.standing);
-        }
+        hot::burnPoints(s, rad, [&](const glm::vec3& at, const float reach) { n += burnAt(at, reach, !s.standing); });
     }
     return n;
 }
@@ -1293,64 +1280,24 @@ void handsStep(const SeatCtx& ctx)
     }
 }
 
-// Whether `e` is a body: the server's entities and the map's static ones. One the client made to draw a part of one
-// (your VR body's limbs and shoulder joins, a ragdoll's skin) is not: the joins' generated model has a made-up box, 128
-// units each way (as vr_grass.cpp's walkers, grassvr).
-[[nodiscard]] bool isBody(const SeatCtx& ctx, const entity_t* e)
-{
-    return (e >= ctx.entities() && e < ctx.entities() + ctx.client().num_entities) ||
-           (e >= ctx.statics() && e < ctx.statics() + MAX_STATIC_ENTITIES);
-}
-
 void gatherPushers(const SeatCtx& ctx)
 {
     pusherCands.clear();
     const auto& camPos = ctx.eye();
     const float you    = za::clamp(vr_moss_push_you.value, 0.f, 128.f);
-    glm::vec3   feet{0.f};
-    bool        hasPlayer = false;
-    forEachVisiblePlayer(ctx,
-                         [&](const PlayerSample& p)
+    growth::visitBodies(ctx,
+                        drawDistance(),
+                        [&](const growth::Body& b)
     {
-        if (p.entNum == ctx.viewEntity())
-        {
-            feet      = p.feet;
-            hasPlayer = true;
-            addPusher(camPos, camPos.x, camPos.y, feet.z, camPos.z + 6.f, you, glm::vec2{p.velocity});
-            return;
-        }
-        addPusher(camPos, p.origin.x, p.origin.y, p.feet.z, p.origin.z + 32.f, you, glm::vec2{p.velocity});
+        addPusher(camPos,
+                  b.foot.x,
+                  b.foot.y,
+                  b.foot.z,
+                  b.top,
+                  b.prop ? b.radius : b.radius * (you / growth::PLAYER_RADIUS),
+                  glm::vec2{b.velocity});
     });
     handsStep(ctx);
-    const float msgDt = za::max(static_cast<float>(ctx.client().mtime[0] - ctx.client().mtime[1]), 0.01f);
-    for (int i = 0; i < ctx.visibleCount(); ++i)
-    {
-        const entity_t* e = ctx.visible(i);
-        if (!e || !e->model || e->model->type == mod_brush || !isBody(ctx, e) ||
-            (hasPlayer && e == &ctx.entities()[ctx.viewEntity()]))
-        {
-            continue;
-        }
-        const int entIdx = (e >= ctx.entities() && e < ctx.entities() + ctx.client().num_entities)
-                               ? static_cast<int>(e - ctx.entities())
-                               : 0;
-        if (entIdx >= 1 && entIdx <= ctx.client().maxclients)
-        {
-            continue; // (already added in the player pass above)
-        }
-        const glm::vec3 p{e->origin[0], e->origin[1], e->origin[2]};
-        // (what you hold and wear: your hands' points)
-        const glm::vec2 fromYou{p.x - feet.x, p.y - feet.y};
-        if (hasPlayer && glm::dot(fromYou, fromYou) < 48.f * 48.f && p.z > feet.z - 8.f)
-        {
-            continue;
-        }
-        const float halfW = za::max(e->model->maxs[0] - e->model->mins[0], e->model->maxs[1] - e->model->mins[1]) * 0.5f;
-        const float     r = za::clamp(halfW + 4.f, 6.f, 40.f) * (you / 16.f);
-        const glm::vec2 velocity{(e->msg_origins[0][0] - e->msg_origins[1][0]) / msgDt,
-                                 (e->msg_origins[0][1] - e->msg_origins[1][1]) / msgDt};
-        addPusher(camPos, p.x, p.y, p.z + e->model->mins[2], p.z + e->model->maxs[2], r, velocity);
-    }
     for (const glm::vec4& g : gusts.at)
     {
         const float age = static_cast<float>(ctx.client().time) - g.w;
@@ -1360,12 +1307,6 @@ void gatherPushers(const SeatCtx& ctx)
             addPusher(camPos, g.x, g.y, g.z, g.z, r);
         }
     }
-    bodyview::local().forEachNearbyBody(camPos,
-                                        drawDistance(),
-                                        [&](const glm::vec3& pos, float radius, const glm::vec3& velocity, float, float halfHeight)
-    {
-        addPusher(camPos, pos.x, pos.y, pos.z - halfHeight * 0.5f, pos.z + halfHeight * 0.5f, radius + 2.f, glm::vec2{velocity});
-    });
     za::quickSort(pusherCands.begin(), pusherCands.end(), [](const PusherCand& p, const PusherCand& q) {
         return p.d2 < q.d2;
     });

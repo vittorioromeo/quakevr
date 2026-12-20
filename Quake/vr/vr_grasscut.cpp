@@ -7,6 +7,7 @@
 #include "vr_grass.hpp"
 #include "vr_grassburn.hpp"
 #include "vr_grasshands.hpp"
+#include "vr_treeboughs.hpp"
 #include "vr_seat.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_visible_movers.hpp"
@@ -70,12 +71,14 @@ constexpr float       HALF_PI         = 1.5707963f;
 constexpr float       LIE_OVER        = 0.3f;   // a lying clipping, this far over its floor
 constexpr float       HOLE_DEEPEST    = 1024.f; // the floor of a hole looked for this far down
 constexpr const char* SOUND           = "vr/grass/rustle2.wav";
+constexpr glm::vec3   GRASS_COLOUR{0.24f, 0.23f, 0.12f};
 
 struct Clip
 {
     glm::vec3 bottom{0.f};
     glm::vec3 vel{0.f};
     glm::vec3 light{0.f};
+    glm::vec3 colour{GRASS_COLOUR};
     float     len{0.f};
     float     tilt{0.f}; // from upright (radians; pi/2 lying)
     float     tiltSpeed{0.f};
@@ -127,6 +130,12 @@ cells::Taken      clipTaken; // seat-shared: frame()'s scratch
     return vr_grass.value != 0.f && vr_grass_cut.value != 0.f && cl.worldmodel != nullptr;
 }
 
+// (the trees' boughs are cut by the same sweeps, whether grass grows or not: vr_treeboughs.hpp)
+[[nodiscard]] bool cutsAny()
+{
+    return on() || (vr_grass_cut.value != 0.f && cl.worldmodel != nullptr && treeboughs::any());
+}
+
 [[nodiscard]] float hashF(const za::U32 h)
 {
     return static_cast<float>(hashU32(h) & 0xffffu) * (1.f / 65535.f);
@@ -146,14 +155,46 @@ cells::Taken      clipTaken; // seat-shared: frame()'s scratch
                       glm::vec3{2.2f});
 }
 
-// A clipping dropped from the cell at `gx`, `gy` cut to `h` over the floor at `floorZ`: the blade's piece over the cut.
-void spawnClip(const int gx, const int gy, const float floorZ, const float h, const glm::vec3& bladeVel, const glm::vec4* blade)
+// Room for one more clipping in the pool: the oldest goes (nullptr: none wanted, or enough this frame).
+[[nodiscard]] Clip* newClip()
 {
     const int cap = za::clamp(static_cast<int>(vr_grass_cut_clippings.value), 0, MAX_CLIPS);
     if (cap == 0 || st.spawnsThisFrame >= SPAWNS_A_FRAME)
     {
-        return;
+        return nullptr;
     }
+    while (st.count >= cap)
+    {
+        for (int i = 1; i < st.count; ++i)
+        {
+            st.clips[i - 1] = st.clips[i];
+        }
+        --st.count;
+    }
+    ++st.spawnsThisFrame;
+    ++st.stats.spawned;
+    Clip& c = st.clips[st.count++];
+    c       = Clip{};
+    return &c;
+}
+
+// Its tumble, of its own hash `k`, thrown by a blade moving at `bladeVel`.
+void tumble(Clip& c, const za::U32 k, const glm::vec3& bladeVel)
+{
+    c.vel          = glm::vec3{bladeVel.x * 0.12f + (hashF(k + 4u) - 0.5f) * 40.f,
+                               bladeVel.y * 0.12f + (hashF(k + 5u) - 0.5f) * 40.f,
+                               10.f + 25.f * hashF(k + 6u)};
+    c.light        = lightAt(c.bottom);
+    c.tilt         = 0.1f + 0.4f * hashF(k + 7u);
+    c.tiltSpeed    = 3.f + 5.f * hashF(k + 8u);
+    c.heading      = 6.2831853f * hashF(k + 9u);
+    c.headingSpeed = (hashF(k + 10u) - 0.5f) * 8.f;
+    c.seed         = hashF(k + 11u) * 0.999f;
+}
+
+// A clipping dropped from the cell at `gx`, `gy` cut to `h` over the floor at `floorZ`: the blade's piece over the cut.
+void spawnClip(const int gx, const int gy, const float floorZ, const float h, const glm::vec3& bladeVel, const glm::vec4* blade)
+{
     const za::U32 k = static_cast<za::U32>(gx) * 73856093u ^ static_cast<za::U32>(gy) * 19349663u ^
                       static_cast<za::U32>(h * 4.f) * 83492791u;
     if (hashF(k) > 0.55f)
@@ -166,34 +207,20 @@ void spawnClip(const int gx, const int gy, const float floorZ, const float h, co
     {
         return;
     }
-    while (st.count >= cap)
+    Clip* const made = newClip();
+    if (!made)
     {
-        for (int i = 1; i < st.count; ++i)
-        {
-            st.clips[i - 1] = st.clips[i]; // (the oldest goes)
-        }
-        --st.count;
+        return;
     }
     const float cell = burnmap::CELL;
-    Clip&       c    = st.clips[st.count++];
+    Clip&       c    = *made;
     c.bottom         = blade ? glm::vec3{blade->x, blade->y, blade->z + h}
                              : glm::vec3{(static_cast<float>(gx) + 0.2f + 0.6f * hashF(k + 2u)) * cell,
                                          (static_cast<float>(gy) + 0.2f + 0.6f * hashF(k + 3u)) * cell,
                                          floorZ + h};
-    c.vel            = glm::vec3{bladeVel.x * 0.12f + (hashF(k + 4u) - 0.5f) * 40.f,
-                                 bladeVel.y * 0.12f + (hashF(k + 5u) - 0.5f) * 40.f,
-                                 10.f + 25.f * hashF(k + 6u)};
-    c.light          = lightAt(c.bottom);
     c.len            = len;
-    c.tilt           = 0.1f + 0.4f * hashF(k + 7u);
-    c.tiltSpeed      = 3.f + 5.f * hashF(k + 8u);
-    c.heading        = 6.2831853f * hashF(k + 9u);
-    c.headingSpeed   = (hashF(k + 10u) - 0.5f) * 8.f;
     c.floorZ         = blade ? blade->z : floorZ;
-    c.lying          = -1.f;
-    c.seed           = hashF(k + 11u) * 0.999f;
-    ++st.spawnsThisFrame;
-    ++st.stats.spawned;
+    tumble(c, k, bladeVel);
 }
 
 // The cut at sample `p` (`flatHeight` >= 0: the flat swing's, grass under a path over it cut to that); true if newly cut.
@@ -293,6 +320,14 @@ int flatSwing(BladeHistory& blade, const int h)
         const glm::vec2 way  = glm::vec2{pts[i + 1] - pts[i]};
         const glm::vec2 side = glm::length(way) > 0.01f ? glm::vec2{-way.y, way.x} / glm::length(way) * FLAT_SWATH
                                                         : glm::vec2{-fwd.y, fwd.x} * FLAT_SWATH;
+        for (const glm::vec3& wide : {glm::vec3{side, 0.f}, glm::vec3{0.f, 0.f, FLAT_SWATH}})
+        {
+            (void)treeboughs::cut(pts[i] - wide, pts[i] + wide, pts[i + 1] - wide, pts[i + 1] + wide, v);
+        }
+        if (!on())
+        {
+            continue;
+        }
         for (int j = 0; j <= k; ++j)
         {
             const glm::vec3 p = pts[i] + (pts[i + 1] - pts[i]) * (static_cast<float>(j) / static_cast<float>(k));
@@ -406,7 +441,7 @@ void clipsStep(const float dt)
         b.posHeight  = glm::vec4{c.bottom, c.len * share};
         b.normYaw    = glm::vec4{axis, c.heading + HALF_PI};
         b.lightWidth = glm::vec4{c.light, CLIP_HALF_WIDTH * (0.4f + 0.6f * share)};
-        b.floorSeed  = glm::vec4{0.24f, 0.23f, 0.12f, 2.f + c.seed};
+        b.floorSeed  = glm::vec4{c.colour, 2.f + c.seed};
     }
     st.count           = w;
     st.stats.clippings = static_cast<za::U32>(w);
@@ -574,6 +609,10 @@ int shotLine(const glm::vec3& from, const glm::vec3& to)
     // blades cut to its height; which ones hashed from the cell and the shot's start: the same on every client)
     const float share = za::clamp(vr_grass_cut_shot.value, 0.f, 1.f);
     const float len   = glm::length(to - from);
+    if (share > 0.f && cutsAny())
+    {
+        (void)treeboughs::shot(from, to, share);
+    }
     if (!on() || share <= 0.f || len < 1.f)
     {
         return 0;
@@ -625,13 +664,13 @@ void frame(const SeatCtx& view, const bool sharedOnce)
         st.stats.lastSpeed = 0.f;
         st.spawnsThisFrame = 0;
     }
-    if (!on())
+    if (!on() && st.count > 0)
+    {
+        clearClips();
+    }
+    if (!cutsAny())
     {
         blade.had[0] = blade.had[1] = false;
-        if (st.count > 0)
-        {
-            clearClips();
-        }
         return;
     }
     const double t0      = Sys_DoubleTime();
@@ -650,7 +689,9 @@ void frame(const SeatCtx& view, const bool sharedOnce)
             if (speed >= za::clamp(vr_grass_cut_speed.value, 0.f, 2000.f))
             {
                 // (from where it was last frame, held then too; else its place now alone)
-                (void)sweep(blade.had[h] ? blade.lastA[h] : a, blade.had[h] ? blade.lastB[h] : b, a, b, vel);
+                const glm::vec3 a0 = blade.had[h] ? blade.lastA[h] : a, b0 = blade.had[h] ? blade.lastB[h] : b;
+                (void)sweep(a0, b0, a, b, vel);
+                (void)treeboughs::cut(a0, b0, a, b, vel);
             }
         }
         blade.had[h]   = held;
@@ -698,6 +739,28 @@ void frame(const SeatCtx& view, const bool sharedOnce)
     playSound();
     st.stats.lastMs = (Sys_DoubleTime() - t0) * 1000.0;
     benchNote(st.stats.lastMs);
+}
+
+void dropBit(const glm::vec3& at, const glm::vec3& vel, const float len, const glm::vec3& colour)
+{
+    Clip* const made = on() ? newClip() : nullptr;
+    if (!made)
+    {
+        return;
+    }
+    Clip& c         = *made;
+    c.bottom        = at;
+    c.colour        = colour;
+    c.len           = len;
+    const trace_t t = worldtrace::worldOnly(at, at - glm::vec3{0.f, 0.f, HOLE_DEEPEST});
+    c.floorZ        = t.startsolid ? at.z : t.endpos[2];
+    tumble(c,
+           static_cast<za::U32>(static_cast<za::I32>(at.x * 4.f)) * 73856093u ^
+               static_cast<za::U32>(static_cast<za::I32>(at.y * 4.f)) * 19349663u ^
+               static_cast<za::U32>(static_cast<za::I32>(at.z * 4.f)) * 83492791u,
+           vel);
+    st.soundAt     = at;
+    st.soundWanted = true;
 }
 
 const Blade* clippings(int& count)
