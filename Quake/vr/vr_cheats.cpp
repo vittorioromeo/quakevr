@@ -1,3 +1,4 @@
+#include "vr_explosiondebris.hpp"
 // vr_cheats.cpp -- Debug > Cheats and Recording's commands: a scene cleaned for footage (vr_scene_clean,
 // vr_scene_count), the monsters frozen (vr_freeze_monsters), noclip steered as a headset's stick walks, when each
 // entity was made (.vr_born: the props made since the map loaded). See vr_cheats.hpp.
@@ -108,6 +109,8 @@ void run(bool clear)
     if (cmd_source == src_command)
     {
         clientParts(bits, clear);
+        if (clear && !isDedicated && (bits & Effects))
+            explosiondebris::serverClear();
         if (bits & ServerParts)
         {
             Cmd_ForwardToServer(); // (run by the server as src_client: serverParts)

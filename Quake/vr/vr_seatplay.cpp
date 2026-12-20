@@ -11,6 +11,7 @@
 // vr_seat_play_test: seat 2 joins a running game by a mock pad, moves by its stick, is seen by seat 1 as a player,
 // leaves, and joins again with its things (coop); in deathmatch it spawns, moves and leaves. Verdict
 // "seat_play_test: N passed, M failed".
+#include "vr_local_motion.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_seat_observations.hpp"
 #include "q_types.h"
@@ -265,7 +266,7 @@ void seatplayStatus_f()
                    padOf(s),
                    n && n->cstatic.state == ca_connected ? "connected" : "not connected",
                    n ? n->cstatic.signon : 0,
-                   serverSlot(s),
+                   qvr::localmotion::host().serverSlot(s),
                    name);
     }
 }
@@ -344,11 +345,11 @@ void go(const Step s)
 // The checks once seat 2 is in (first join and rejoin): its own slot (not the host's), its name, its client's player.
 void checkJoined(const char* when)
 {
-    const int slot = serverSlot(1);
+    const int slot = qvr::localmotion::host().serverSlot(1);
     char      name[64];
     CL_SeatName(1, name, sizeof(name));
-    check(slot > 0 && serverSlot(0) == 0,
-          va("%s: seat 2 in a slot of its own (%d), seat 1 in slot 0 (%d)", when, slot, serverSlot(0)));
+    check(slot > 0 && qvr::localmotion::host().serverSlot(0) == 0,
+          va("%s: seat 2 in a slot of its own (%d), seat 1 in slot 0 (%d)", when, slot, qvr::localmotion::host().serverSlot(0)));
     const auto identity = seatobs::fixture().identity(1);
     check(slot >= 0 && !ZA_STRCMP(identity.name, name), va("%s: under its own name (\"%s\")", when, identity.name));
     const clientseat_t* n1 = CL_SeatNetIfMade(1);
@@ -398,7 +399,7 @@ void testFrame()
                 return;
             }
             checkJoined("joined");
-            t.slot        = serverSlot(1);
+            t.slot        = qvr::localmotion::host().serverSlot(1);
             const auto p0 = seatobs::fixture().player(0);
             const auto p1 = seatobs::fixture().player(1);
             if (!check(p0 && p1 && p1.health > 0.f, "seat 2's player spawned"))
@@ -499,7 +500,8 @@ void testFrame()
             const auto p1 = seatobs::fixture().player(1);
             if (!t.dm)
             {
-                check(serverSlot(1) == t.slot, va("back in his old slot (%d)", serverSlot(1)));
+                check(qvr::localmotion::host().serverSlot(1) == t.slot,
+                      va("back in his old slot (%d)", qvr::localmotion::host().serverSlot(1)));
                 check(p1 && p1.health == 70.f && p1.ammo_nails == 50.f,
                       va("back with his things (health %.0f, nails %.0f)",
                          p1 ? static_cast<double>(p1.health) : -1.0,
@@ -586,8 +588,8 @@ void testFrame()
             }
             const auto p0 = seatobs::fixture().player(0);
             const auto p1 = seatobs::fixture().player(1);
-            check(p0 && p1 && p0.health > 0.f && p1.health > 0.f && serverSlot(1) > 0,
-                  va("both play the new map (seat 2 in slot %d)", serverSlot(1)));
+            check(p0 && p1 && p0.health > 0.f && p1.health > 0.f && qvr::localmotion::host().serverSlot(1) > 0,
+                  va("both play the new map (seat 2 in slot %d)", qvr::localmotion::host().serverSlot(1)));
             check(t.staleWorld == 0,
                   va("no seat's client on the old (freed) world after the exit (%d frames, seat %d)",
                      t.staleWorld,
@@ -705,7 +707,7 @@ int localSeatOf(const int ent)
     }
     for (int s = 0; s < maxSeats; s++)
     {
-        if ((s == 0 || plays(s)) && serverSlot(s) == ent - 1)
+        if ((s == 0 || plays(s)) && qvr::localmotion::host().serverSlot(s) == ent - 1)
         {
             return s;
         }
@@ -819,19 +821,19 @@ extern "C" void CL_SeatFrame()
     ::qvr::flatfeet::testFrame(); // flatfeet
     VR_MenuSeatNote(); // splitopts: a menu the frame's code opened is seat 1's (keys and commands note their own)
     menuTestFrame();
-    bindTestFrame();      // split20
-    split21TestFrame();   // split21
-    padLabelsTestFrame(); // split21 labels
-    lookTestFrame();      // splitmenu
-    optsTestFrame();      // splitopts
-    menuPadTestFrame();   // splitmenu2
-    syncTestFrame();      // splitsync
-    localTestFrame();     // seatlocal
-    mapsTestFrame();      // splitcrash
-    spreadTestFrame();    // spawnspread
-    toolsyncTestFrame();  // toolsync2
-    mixedTestFrame();     // mixedseats
-    gestureTestFrame();   // revseat
+    bindTestFrame();                       // split20
+    split21TestFrame();                    // split21
+    padLabelsTestFrame();                  // split21 labels
+    lookTestFrame();                       // splitmenu
+    optsTestFrame();                       // splitopts
+    menuPadTestFrame();                    // splitmenu2
+    syncTestFrame();                       // splitsync
+    localTestFrame();                      // seatlocal
+    mapsTestFrame();                       // splitcrash
+    qvr::seatobs::fixture().spreadFrame(); // spawnspread
+    toolsyncTestFrame();                   // toolsync2
+    mixedTestFrame();                      // mixedseats
+    gestureTestFrame();                    // revseat
     joinTestFrame();
     hotplugTestFrame(); // splitfix
 }

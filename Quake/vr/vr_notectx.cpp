@@ -1,3 +1,4 @@
+#include "vr_svstatus.hpp"
 #include "cvar_type.h"
 // vr_notectx.cpp -- see vr_notectx.hpp.
 
@@ -105,7 +106,7 @@ void describe(za::String& out, int seatIndex)
         out += va("last test: %s (%.0f s before the note)\n", lastTest.cStr(), realtime - lastTestAt);
     }
 
-    describeServer(out, seatIndex);
+    qvr::svstatus::queries().describe(out, seatIndex);
 
     // The settings changed (the latest first).
     za::Vector<const Change*> order;

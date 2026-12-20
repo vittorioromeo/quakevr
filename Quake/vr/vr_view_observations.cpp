@@ -1,4 +1,7 @@
+#include "vr_axestick.hpp"
+#include "vr_bodycontact.hpp"
 #include "vr_view_observations.hpp"
+#include "vr_foegrab.hpp"
 #include "vr_progs.hpp"
 #include "vr_geom.hpp"
 #include "vr_box3d.hpp"
@@ -28,4 +31,13 @@ void weapons(za::FunctionRef<void(const Weapon&)> show)
                     geom::vec(ed->v.angles)});
     });
 }
+void contactDebug(const glm::vec3& eye, const glm::vec3& angles)
+{
+    axestick::debugDraw(eye, angles);
+    bodycontact::meleeArcDraw(eye);
+    bodycontact::aimConeDraw(eye);
+    foegrab::neckDebugDraw(eye);
+    foegrab::grabDebugDraw(eye);
+}
+extern constexpr Host operations{.reach = reach, .weapons = weapons, .contactDebug = contactDebug};
 } // namespace qvr::view::observations

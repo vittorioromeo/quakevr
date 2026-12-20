@@ -1,3 +1,4 @@
+#include "vr_studio_world.hpp"
 #include "vr_scenario_view.hpp"
 #include "vr_mem.hpp"
 #include "vr_map_authority.h"
@@ -16,6 +17,17 @@
 #include "common.h"
 #include "console.h"
 #include "cmd.h"
+namespace qvr::studio
+{
+bool canOpen(const char* tool)
+{
+    const auto& connection = cls;
+    if (connection.state != ca_connected || VR_HostsWorld() || connection.demoplayback)
+        return true;
+    Con_Printf("%s: disconnect before opening a local scene\n", tool);
+    return false;
+}
+} // namespace qvr::studio
 namespace qvr::scenario
 {
 namespace
@@ -61,17 +73,9 @@ int validateSelection(int (*findEntry)(const char*))
 } // namespace
 namespace
 {
-bool remoteGame()
-{
-    const auto& connection = cls;
-    return connection.state == ca_connected && !VR_HostsWorld() && !connection.demoplayback;
-}
 bool canLaunch()
 {
-    if (!remoteGame())
-        return runner() != nullptr;
-    Con_Printf("vr_scenario: disconnect before starting a local test scene\n");
-    return false;
+    return runner() && studio::canOpen("vr_scenario");
 }
 } // namespace
 bool start(const char* id, const char* hint)
@@ -110,13 +114,13 @@ void frame()
     const auto* r = runner();
     if (!r)
         return;
-    if (remoteGame())
+    const auto& connection = cls;
+    if (connection.state == ca_connected && !VR_HostsWorld() && !connection.demoplayback)
     {
         if (r->status->phase != Idle)
             r->stop();
         return;
     }
-    const auto& connection = cls;
     r->update(connection.state == ca_connected, connection.signon == SIGNONS, showHint);
 }
 Validation validateView(int (*findEntry)(const char*), bool (*exists)(const char*))

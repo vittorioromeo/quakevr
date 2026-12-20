@@ -1014,7 +1014,7 @@ QuickSaveSeen quickSaveSeen;
         {
             return "Cannot save deathmatch games";
         }
-        if (const auto player = qvr::localmotion::hosted(CL_SeatIndex()); player.valid && !player.alive)
+        if (const auto player = qvr::localmotion::host().sample(CL_SeatIndex()); player.valid && !player.alive)
         {
             return "Cannot save a dead player";
         }

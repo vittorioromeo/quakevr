@@ -1,6 +1,7 @@
 // The client keeps each rope's last points and draws them as a coil::Cord (a plain cable for a rope, the magnetic
 // holsters' chain of links for a chain), through a Catmull-Rom curve over the points.
 
+#include "vr_seat_observations.hpp"
 #include "vr_svstatus.hpp"
 
 #include "vr_climbrope.hpp"
@@ -274,7 +275,10 @@ void throughFist(ClientRope& c, const glm::vec3& centre, const glm::vec3& dir, b
         // to the fist and kept within carryBendMost of the drawn channel; the next one moved half as far.
         const glm::vec3 from  = c.shown[a];
         const glm::vec3 moved = centre + (from - was);
-        c.shown[a]            = coneLimit(centre, moved, dir * (sign * static_cast<float>(side)), carryAngle());
+        c.shown[a]            = coneLimit(centre,
+                                          moved,
+                                          dir * (sign * static_cast<float>(side)),
+                                          seatobs::fixture().rope.rigid ? 0.f : carryBendMost);
         const za::SizeT b     = side < 0 ? a - 1 : a + 1;
         if (b < n)
         {

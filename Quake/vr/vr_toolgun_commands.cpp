@@ -1,4 +1,5 @@
 // Local UI and diagnostic commands. Entity changes use the same tool actions as the panel.
+#include "vr_body_queries.hpp"
 #include "vr_toolgun_local.hpp"
 #include "vr_toolgun_session.hpp"
 #include "vr_map_authority.h"
@@ -393,8 +394,8 @@ void toolgunStatus_f()
                        target.origin[0],
                        target.origin[1],
                        target.origin[2],
-                       box3d::isPinned(a.target) ? "pinned" : "loose",
-                       box3d::toolJointCount(a.target));
+                       bodyview::local().isPinned(a.target) ? "pinned" : "loose",
+                       bodyview::local().toolJointCount(a.target));
     }
     Con_Printf("toolgun: selection %s, ghost %s at %.0f %.0f %.0f yaw %.0f\n",
                tg().sel.valid ? tg().sel.label : "none",
@@ -518,7 +519,7 @@ void toolgunStatus_f()
                armed::chosen() ? 1 : 0,
                armed::ghostModel(0),
                armed::ghostModel(1));
-    Con_Printf("toolgun: joints %d\n", box3d::toolJointCount(0));
+    Con_Printf("toolgun: joints %d\n", bodyview::local().toolJointCount(0));
 }
 
 } // namespace

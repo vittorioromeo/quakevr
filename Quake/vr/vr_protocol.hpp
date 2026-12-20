@@ -141,10 +141,11 @@ enum SvcQuakeVr : int
     QVR_SVC_NAVFOLLOW = 50, // [byte state: 0 off, 1 following, 2 navmesh building, 3 no path][byte flags: 1 partial][short
                             // followed player's entity][byte count] x ([byte link: 0 none, 1 drop, 2 lift, 3 teleporter][coord3
                             // corner]): a player's vr_nav_follow path, sent him when it changes (vr_navfollow.cpp), reliable
-    QVR_SVC_RAGPOSE = 51, // [short entity][byte bodies | 128 authored][byte flags: 1 bleeds, 2/4 hands, 8 cut, 16
-                          // scale] [optional long cut, float scale][long ms][long3 root * 8][packed turn][child mask]
-                          // children: [char3 relative * 3 or short3 relative * 8 for set bits][packed turn]
-                          // then held hand positions (long3 * 8). Turns use vr_netquat.hpp (32 bits).
+    QVR_SVC_RAGPOSE = 51,    // [short entity][byte bodies | 128 authored][byte flags: 1 bleeds, 2/4 hands, 8 cut, 16
+                             // scale, 32 owner's current corpse] [optional long cut, float scale][long ms]
+                             // [long3 root * 8][packed turn][child mask]
+                             // children: [char3 relative * 3 or short3 relative * 8 for set bits][packed turn]
+                             // then held hand positions (long3 * 8). Turns use vr_netquat.hpp (32 bits).
     QVR_SVC_EJECTOTHER = 52, // [short player entity] then QVR_SVC_EJECT's: another player's spent casings out of his
                              // copy's weapon (vr_shells.cpp; to the others who see him, syncfix2); an entity past
                              // the players': a heavy revolver not in a hand, its hand byte 0 (propguns2 sendEjectGun)
@@ -220,13 +221,18 @@ enum SvcQuakeVr : int
                          // older than what came: net_dgrm.c, CL_ParseServerMessage; mpjitter), unreliable
     QVR_SVC_TRACER_BATCH = 71, // [short entity][byte hand][coord3 from][byte count][count x coord3 to]: batched hitscan
                                // tracers sharing one muzzle (e.g. shotgun pellets), unreliable
+    QVR_SVC_LADDERS    = 80,   // opt-in reliable [short total, first][byte count] and count ladder poses
     QVR_SVC_PORTALS    = 76,   // opted-in reliable [short count, first][byte walking] then one page or activation flags
     QVR_SVC_PORTALTURN = 72,   // [float yaw delta] immediately before this player's svc_setangle, same datagram
-    QVR_SVC_SHOOTLIGHT = 73,  // [byte kind][long surface][byte region][short tile s][short tile t] (a hit: then [coord3
-                              // at][char3 normal*127][byte damage]): a lamp of a light texture hit (unreliable, to all)
-                              // or broken (reliable, each client in order: vr_shootlights.cpp; kinds there)
-    QVR_SVC_TOOLCATALOG = 75, // Opt-in reliable answer to vr_toolact armed. [long generation][byte kind, 255 roster]
-                              // followed by bounded catalogue rows or this kind's two posed weapons.
+    QVR_SVC_SHOOTLIGHT = 73, // [byte kind][long surface][byte region][short tile s][short tile t] (a hit: then [coord3
+                             // at][char3 normal*127][byte damage]): a lamp of a light texture hit (unreliable, to all)
+                             // or broken (reliable, each client in order: vr_shootlights.cpp; kinds there)
+    QVR_SVC_BOARDS    = 78,  // opt-in [byte reset,count] rows: string option key, float3 centre, float yaw
+    QVR_SVC_PERMANENT = 79,  // opt-in [byte reset,count] rows: short entity, long entry, float3 label, float3 origin
+    QVR_SVC_FLAIL     = 77,  // Opt-in holder only. [byte hand bits][per hand: short3 offset *64, char4 quaternion *127]
+    QVR_SVC_TOOLCATALOG = 75,    // Opt-in reliable answer to vr_toolact armed. [long generation][byte kind, 255 roster]
+                                 // followed by bounded catalogue rows or this kind's two posed weapons.
+    QVR_SVC_SKEWER_LOAD    = 81, // opt-in after HELDPLACE: [byte hands][short3 per loaded hand, kg, kg*m, kg*m² * 256]
     QVR_SVC_WORLDTEXT_LOOK = 74, // [short handle][byte worldtext::Look, + 128 greyed][float2 the room its letters have]
 };
 inline constexpr int ADHUD_DATA = 1 << 13; // STAT_QVR_ADHUD: AD's data in play on the server (vr_ad.cpp clientDataInPlay)
@@ -302,7 +308,7 @@ enum Stat : int
     // The stealth AI's gem on the wrist gadget (QC .stl_hud, vr_stealth.qc): how visible you are (0..100) plus 1000
     // times how loud your last noise was (0..100); -1 with the stealth AI off.
     STAT_QVR_STEALTH,
-    STAT_QVR_FOEGRAB, // the hands holding an enemy (vr_foegrab.cpp): bit 0 the off hand, 1 the main
+    STAT_QVR_FOEGRAB, // the hands holding an enemy (vr_foegrab.cpp): bit 0 the off hand, 1 the main, 2 the same enemy
     STAT_QVR_FOEGRABOFFX, // each holding hand's palm's place on the enemy, in eighths of a unit: the drawn hand is put there
     STAT_QVR_FOEGRABMAINX = STAT_QVR_FOEGRABOFFX + 3,
     // AD support: Arcane Dimensions' row on the wrist gadget (QC vr_ad_items.qc AD_HudUpdate): what is held (bits 0-5
@@ -397,6 +403,7 @@ enum Stat : int
     STAT_QVR_HUBCHOICE,
     STAT_QVR_END
 };
+inline constexpr int foeGrabSameEnemy  = 1 << 2;
 inline constexpr int moveStateSliding  = 1;
 inline constexpr int moveStateAirborne = 2;
 // Owner-only bits. Older peers ignore these, and never set them.

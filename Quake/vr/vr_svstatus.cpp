@@ -1,3 +1,8 @@
+#include "vr_limits.hpp"
+#include "vr_notectx.hpp"
+#include "vr_bench_hosted.hpp"
+#include "vr_mptest_hosted.hpp"
+#include "vr_netrag_wire.hpp"
 // vr_svstatus.cpp -- a dedicated server's status line (MP_PLAN.md, B17): a server with no screen says in its console
 // what it runs and who is in, every `vr_sv_status` seconds of real time (0: never) and at once when a player comes or
 // goes:
@@ -278,6 +283,14 @@ extern "C" void VR_InitHostInfo(void)
          &server.qcvm.time,
          &server.qcvm.num_edicts,
          &progs::bindings().isVrProgs,
-         {svstatus::countEdicts, svstatus::freeSlots, svstatus::arenaWave},
+         {svstatus::countEdicts,
+          svstatus::freeSlots,
+          svstatus::arenaWave,
+          limits::serverUsage,
+          notectx::describeServer,
+          bench::serverCounts,
+          mptest::serverStatus,
+          mptest::lockstepStatus,
+          netrag::startHostedLog},
          {DeathMenuState, DeathMenuHold, DeathMenuRespawn, DeathMenuRestartQueued}});
 }

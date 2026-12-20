@@ -1,3 +1,22 @@
+#include "vr_world_probes.hpp"
+#include "vr_map_authority.h"
+#include "vr_explosiondebris.hpp"
+#include "vr_explosiondebris_detail.hpp"
+#include "vr_debris.hpp"
+#include "vr_stealth_observation.hpp"
+#include "vr_voicerelay.hpp"
+#include "vr_mock_targets.hpp"
+#include "vr_srvrandom.hpp"
+#include "vr_grassslide_hosted.hpp"
+#include "vr_pushfloat_test.hpp"
+#include "vr_magholster_test.hpp"
+#include "vr_lootbeams_hosted.hpp"
+#include "vr_weaponwheel_pick.hpp"
+#include "vr_restocktest.hpp"
+#include "vr_climb_stats.hpp"
+#include "vr_ledgeshow.hpp"
+#include "vr_hull.hpp"
+#include "vr_nav.hpp"
 #include "host.h"
 #include "vr_climb.hpp"
 #include "console.h"
@@ -12,6 +31,8 @@
 #include "vr_blastcarve.hpp"
 #include "vr_heldpose.hpp"
 #include "vr_seat_observations.hpp"
+#include "vr_timescale_hosted.hpp"
+#include "vr_motion_target.hpp"
 #include "vr_seatsync_hosted.hpp"
 #include "vr_progs.hpp"
 #include "vr_move.hpp"
@@ -495,10 +516,42 @@ bool lamp(int s, float& distance)
     return true;
 }
 
+} // namespace qvr::seatobs
+namespace qvr::gameplaypresets
+{
+bool classicRules();
+}
+namespace qvr::seatobs
+{
 void registerFixtures()
 {
+    namespace actors = grass::slidetest::fixture;
+    static constexpr actors::Actors grassActors{actors::body, actors::nearest, actors::damage, actors::placeOther, actors::gibs};
+    static constexpr mocktargets::Targets targets{mocktargets::origin,
+                                                  mocktargets::nearestMonster,
+                                                  mocktargets::ragdoll,
+                                                  mocktargets::nearest,
+                                                  mocktargets::walkTarget,
+                                                  mocktargets::weaponPoint,
+                                                  mocktargets::weaponSpot};
+    static constexpr WorldProbes
+        probes{{blastcarve::pending,
+                blastcarve::pendingStep,
+                [] { return blastcarve::stats().carved; },
+                [] { return VR_HostsWorld() ? debris::hostedPlanKey().h : za::U64{}; }},
+               {explosiondebris::serverClear, explosiondebris::noteBroadcast, explosiondebris::printStats},
+               {stealth::liftDirection, stealth::sampleRide, stealth::meters},
+               voicechat::serverSelftest};
     static constexpr Fixture
-        host{.boreBy           = boreBy,
+        host{.probeClimb       = climb::stats::probeCommand,
+             .tryHold          = climb::stats::tryHoldCommand,
+             .drawNav          = nav::debugDraw,
+             .drawHoles        = hull::holesDebugDraw,
+             .drawLedgeZones   = ledgeshow::draw,
+             .timeProbe        = timescale::probeServer,
+             .timeEntity       = timescale::probeEntity,
+             .studioRate       = timescale::studioMoveSpeedup,
+             .boreBy           = boreBy,
              .buzz             = buzz,
              .clip             = clip,
              .damageEntity     = damageEntity,
@@ -541,7 +594,28 @@ void registerFixtures()
              .teleport         = teleport,
              .toolsUse         = toolsUse,
              .walk             = walk,
-             .sync             = seatsync::serverFixture};
+             .jump             = walljump::serverFixture,
+             .teleportTests    = teleportfixture::serverFixture,
+             .ledges           = ledges::serverFixture,
+             .rope             = climbrope::serverFixture,
+             .flatMove         = flatmove::probe::serverFixture,
+             .recorder         = motion::serverRecorder,
+             .stage            = motion::stage::serverStage,
+             .ghostTarget      = motion::review::ghostTarget,
+             .sync             = seatsync::serverFixture,
+             .grassActors      = grassActors,
+             .spreadFrame      = seat::spreadTestFrame,
+             .restockFrame     = restocktest::frame,
+             .pushFrame        = pushfloat::testFrame,
+             .magFrame         = magholstertest::stepFrame,
+             .classicRules     = gameplaypresets::classicRules,
+             .carrierOf        = lootbeams::carrierOf,
+             .heldCode         = weaponwheel::heldCode,
+             .stowCode         = weaponwheel::stowCode,
+             .world            = probes,
+             .mock             = targets,
+             .seedNextMap      = srvrandom::seedNextMap,
+             .seedNow          = srvrandom::seedNow};
     attach(host);
 }
 } // namespace qvr::seatobs

@@ -835,7 +835,7 @@ void placeTracked(const TrackingState& t, float m2u, float seatedLift)
     // at the defaults (redmove: the VR slide's feet had sunk 2.8 units under the flat slide's).
     if (const float share = slide::viewDropShare(); share > 0.f)
     {
-        const auto  pl        = localmotion::hosted(CL_SeatIndex());
+        const auto  pl        = localmotion::host().sample(CL_SeatIndex());
         const float flatEye   = units::flatBodyEyeHeight();
         const float flatFloor = rig().state.playerOrigin.z + (pl.valid ? pl.mins.z : -24.f) + 46.f +
                                 flatplay::bodyEyeLift(flatEye, m2u) - flatEye * m2u;

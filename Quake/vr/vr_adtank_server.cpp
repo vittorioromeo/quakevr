@@ -71,8 +71,10 @@ int crossHose(int seatIndex, int tank, const glm::vec3& p0, const glm::vec3& p1,
 void serverCounts(int& tanks, int& guns, int& paired, int& orphans, int& bare)
 {
     tanks = guns = paired = orphans = bare = 0;
-    const int link                         = progs::fields().vr_fuellink;
-    if (!sv.active || link < 0)
+    if (!sv.active)
+        return;
+    const int link = progs::fields().vr_fuellink;
+    if (link < 0)
     {
         return;
     }

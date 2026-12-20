@@ -1,7 +1,8 @@
+#include "vr_game_settings.h"
 // vr_bullettime.cpp -- see vr_bullettime.hpp.
 
 #include "vr_svstatus.hpp"
-#include "vr_bullettime_hosted.hpp"
+#include "vr_solo.hpp"
 #include "vr_bullettime.hpp"
 #include "cvar_type.h"
 #include "keys_seat.h"
@@ -197,7 +198,7 @@ void cutOffSound(double seconds)
 void readMeter()
 {
     float spent;
-    if (readSpent(spent) && spent != state.written)
+    if (solo::session().meter.readSpent(spent) && spent != state.written)
     {
         state.level   = za::clamp(1.f - spent, 0.f, 1.f);
         state.written = spent;
@@ -206,7 +207,7 @@ void readMeter()
 void writeMeter()
 {
     const float spent = 1.f - state.level;
-    if (writeSpent(spent))
+    if (solo::session().meter.writeSpent(spent))
         state.written = spent;
 }
 // The damage that fills the meter from empty: vr_bullettime_earn_damage (Normal's) times the game's skill's multiplier
@@ -215,13 +216,13 @@ void writeMeter()
 {
     const cvar_t* const perSkill[] =
         {&vr_bullettime_earn_skill0, &vr_bullettime_earn_skill1, &vr_bullettime_earn_skill2, &vr_bullettime_earn_skill3};
-    const int level = za::clamp(static_cast<int>(skillLevel() + 0.5f), 0, 3);
+    const int level = za::clamp(static_cast<int>(skill.value + 0.5f), 0, 3);
     return za::max(1.f, vr_bullettime_earn_damage.value * za::max(0.01f, perSkill[level]->value));
 }
 
 void earn()
 {
-    const float damage = takeEarned();
+    const float damage = solo::session().meter.takeEarned();
     if (damage <= 0.f || !earnedMode())
     {
         return;
@@ -439,7 +440,8 @@ constexpr float    calmTime = 0.3f; // s
 {
     const double now = realtime;
     float        blow;
-    if (lastBlow(blow))
+    bool         held[2] = {foegrab::holding(0), foegrab::holding(1)};
+    if (solo::session().meter.gesture(blow, held, vr_bullettime_tap_both_held.value != 0.f))
     {
         if (blow != state.blowField)
         {
@@ -448,9 +450,6 @@ constexpr float    calmTime = 0.3f; // s
         }
         // (Both hands on an enemy or a ragdoll: fighting, pushing, shoving it, the gadget knocked in the scuffle.)
         // (The client's frame: the server's VM pushed for its ragdoll holds.)
-        bool held[2] = {foegrab::holding(0), foegrab::holding(1)};
-        if (vr_bullettime_tap_both_held.value != 0.f && (!held[0] || !held[1]))
-            includeRagdollHolds(held);
         const bool both = vr_bullettime_tap_both_held.value != 0.f && held[0] && held[1];
         if (both != state.bothHeld && vr_debug_bullettime.value)
         {
@@ -739,12 +738,13 @@ void meter_f()
         Con_Printf("bullet time meter set to %.3f\n", state.level);
         return;
     }
+    float savedSpent;
     Con_Printf("bullet time meter: %.3f (%s, %s, cooldown %.1f s; fills %s)\n",
                state.level,
                state.active ? "running" : "off",
-               keepsMeter() ? "kept" : "not kept",
+               solo::session().meter.readSpent(savedSpent) ? "kept" : "not kept",
                state.cooldown,
-               earnedMode() ? va("by %g damage dealt (skill %d)", earnDamage(), static_cast<int>(skillLevel() + 0.5f))
+               earnedMode() ? va("by %g damage dealt (skill %d)", earnDamage(), static_cast<int>(skill.value + 0.5f))
                             : va("over %g s", za::max(0.1f, vr_bullettime_recharge.value)));
 }
 

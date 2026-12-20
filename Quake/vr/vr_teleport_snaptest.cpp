@@ -13,6 +13,7 @@
 // "shots": each landing drawn (the ghost, tinted) for a moment from the case's start, facing it, and a screenshot.
 // Ends "teleport snap: N passed, M failed".
 
+#include "vr_seat_observations.hpp"
 #include "vr_teleport.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -235,7 +236,7 @@ struct SnapTest
         bool                                 through = false, into = false;
         int                                  count = 0;
         za::Vector<teleportfixture::Trigger> triggers;
-        teleportfixture::triggers(triggers);
+        qvr::seatobs::fixture().teleportTests.triggers(triggers);
         for (const auto& trigger : triggers)
         {
             if (through && into)
@@ -330,7 +331,7 @@ struct SnapTest
     // The player put at `at` (standing still), facing `towards`.
     void place(const glm::vec3& at, const glm::vec3& towards)
     {
-        teleportfixture::place(seat, at, glm::degrees(za::atan2(towards.y - at.y, towards.x - at.x)), false);
+        qvr::seatobs::fixture().teleportTests.place(seat, at, glm::degrees(za::atan2(towards.y - at.y, towards.x - at.x)), false);
     }
 
     void finish()
@@ -341,7 +342,7 @@ struct SnapTest
 
     void tick(bool vrActive)
     {
-        const auto player = localmotion::hosted(seat);
+        const auto player = localmotion::host().sample(seat);
         if (++frames > giveUpFrames)
         {
             check(false, va("timed out (phase %d, item %d)", phase, item));

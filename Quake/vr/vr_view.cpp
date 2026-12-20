@@ -1,5 +1,10 @@
+#include "vr_pose_hosts.hpp"
+#include "vr_hand_observations.hpp"
 // vr_view.cpp -- see vr_view.hpp. Ported from the old engine's view.cpp (V_RenderView_*).
 
+#include "vr_setup.hpp"
+#include "vr_body_queries.hpp"
+#include "vr_seat_observations.hpp"
 #include "vr_model_articulation.hpp"
 #include <stddef.h>
 #include "q_types.h"
@@ -50,7 +55,6 @@
 #include "vr_bodyblood.hpp"
 #include "vr_bodycal.hpp"
 #include "vr_bodyclone.hpp"
-#include "vr_bodycontact.hpp"
 #include "vr_box3d.hpp"
 #include "vr_bullettime.hpp"
 #include "vr_cellcord.hpp"
@@ -76,7 +80,7 @@
 #include "vr_flashlight.hpp"
 #include "vr_lighter.hpp"
 #include "vr_lighter_pose.hpp"
-#include "vr_foegrab.hpp"
+#include "vr_view_observations.hpp"
 #include "vr_gadget.hpp"
 #include "vr_gearlights.hpp"
 #include "vr_grasp.hpp"
@@ -134,7 +138,6 @@
 #include "vr_agarmor.hpp"
 #include "vr_blender.hpp" // (blender::addPreview: vr_model_show's model)
 #include "vr_ambient.hpp"
-#include "vr_axestick.hpp"
 #include "vr_attach.hpp"
 #include "vr_menu.hpp"
 #include "vr_kickcancel.hpp"
@@ -7216,7 +7219,7 @@ extern "C" void VR_SetupViewEntities()
         {
             for (int hand = 0; hand < 2; hand++)
             {
-                pressPos[hand] = box3d::pressOffset(viewer, hand);
+                pressPos[hand] = qvr::localpose::host().hands.pressOffset(viewer, hand);
                 s.pos[hand] += pressPos[hand];
             }
         }
@@ -7294,34 +7297,31 @@ extern "C" void VR_SetupViewEntities()
         held::drawCarryProbes();
         if (vr_debug_physics_shapes.value)
         {
-            box3d::debugDraw(viewer);
+            bodyview::local().debugDraw(viewer);
         }
         else
         {
-            box3d::activeRagdollDraw(); // vr_ragdoll_active_debug
+            bodyview::local().activeRagdollDraw(); // vr_ragdoll_active_debug
         }
-        ragtool::draw();        // the ragdoll tool's subject: its skeleton, limits, targets, contacts, balance
-        deathstudio::draw();    // the Death Studio's subject: its targets (and bones), the blow's arrow
-        ledges::debugDraw();    // vr_debug_ledges
-        nav::debugDraw(s.head); // vr_nav_debug
-        navfollow::debugDraw(); // vr_nav_debug: vr_nav_follow's path
-        hull::holesDebugDraw(s.head, s.headAngles[YAW]);                                  // vr_hull_holes_show
-        hitmodel::debugDraw();                                                            // vr_debug_hits
-        ambient::gridDebugDraw(s.head);                                                   // vr_model_light_grid_show
-        hitmodel::zonesDraw();                                                            // vr_debug_hitzones
-        agarmor::debugDraw();                                                             // vr_agarmor_debug
-        disarmviz::draw(s.head);                                                          // vr_debug_disarm
-        ledgeshow::draw(CL_SeatIndex(), s.headAngles[YAW], seatView().lastLedgeDistance); // vr_knockdown_ledge_show
-        dirparryviz::draw(s.head);                                                        // vr_dirparry_debug
-        rope::debugDraw();                                                                // vr_debug_rope
-        axestick::debugDraw(s.head, s.headAngles);                                        // vr_debug_embed
-        foegrab::neckDebugDraw(s.head);                                                   // vr_foegrab_necksnap_debug
-        foegrab::grabDebugDraw(s.head);    // vr_foegrab_lift_debug, vr_foegrab_throw_debug
-        box3d::struggleDraw(s.head);       // vr_struggle_debug
-        bodycontact::meleeArcDraw(s.head); // vr_enemy_melee_arc_show
-        bodycontact::aimConeDraw(s.head);  // vr_enemy_aim_show
-        meleeshow::draw(s.head);           // vr_debug_melee_blades
-        flatkick::spotDraw();              // vr_flat_kick_debug (kickspot)
+        ragtool::draw();     // the ragdoll tool's subject: its skeleton, limits, targets, contacts, balance
+        deathstudio::draw(); // the Death Studio's subject: its targets (and bones), the blow's arrow
+        ledges::debugDraw(); // vr_debug_ledges
+        qvr::seatobs::fixture().drawNav(s.head);                      // vr_nav_debug
+        navfollow::debugDraw();                                       // vr_nav_debug: vr_nav_follow's path
+        qvr::seatobs::fixture().drawHoles(s.head, s.headAngles[YAW]); // vr_hull_holes_show
+        hitmodel::debugDraw();                                        // vr_debug_hits
+        ambient::gridDebugDraw(s.head);                               // vr_model_light_grid_show
+        hitmodel::zonesDraw();                                        // vr_debug_hitzones
+        agarmor::debugDraw();                                         // vr_agarmor_debug
+        disarmviz::draw(s.head);                                      // vr_debug_disarm
+        qvr::seatobs::fixture().drawLedgeZones(CL_SeatIndex(), s.headAngles[YAW], seatView().lastLedgeDistance); // vr_knockdown_ledge_show
+        dirparryviz::draw(s.head); // vr_dirparry_debug
+        rope::debugDraw();         // vr_debug_rope
+        if (qvr::svstatus::local().active)
+            qvr::localpose::host().view.contactDebug(s.head, s.headAngles);
+        bodyview::local().struggleDraw(s.head); // vr_struggle_debug
+        meleeshow::draw(s.head);                // vr_debug_melee_blades
+        flatkick::spotDraw();                   // vr_flat_kick_debug (kickspot)
         if (vr_debug_hand_bones.value)
         {
             drawHandBones();
@@ -7690,6 +7690,8 @@ extern "C" void VR_SetupViewEntities()
     recordPlayerHands(ctx, flatplay::active(), s.valid, s.pos[0], s.pos[1]);
     ambwebs::requestBlades();
     grass::grasshands::frame(ctx, s, entities().weapon);
+    flail::frame(ctx, s, entities().weapon);
+    setup::drawOptionScreens(ctx);
     grass::cut::frame(ctx, sharedOnce);
     hubmark::frame(ctx); // the ray of light on the hub's chosen pillar (vr_hubmark.cpp)
     if (!sharedOnce)
@@ -7703,7 +7705,6 @@ extern "C" void VR_SetupViewEntities()
         shells::frame(entities().weapon);
         collectfx::frame(s);   // things put away, going into their holster or pouch (vr_collectfx.cpp)
         blender::addPreview(); // the model vr_model_show shows (vr_blender.cpp)
-        flail::frame(s);       // AD support: the death sergeant's flail's head and chain (vr_flail.cpp)
         explosiondebris::frame();
         {
             QVR_PROFILE("rubble");

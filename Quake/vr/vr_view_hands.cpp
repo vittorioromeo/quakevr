@@ -3510,7 +3510,7 @@ bool holdsBody(int hand)
     if (cls.state != ca_connected)
         return false;
     if (!svstatus::local().active)
-        return netrag::holdsBody(CL_SeatIndex(), hand);
+        return netrag::heldBody(CL_SeatIndex(), hand) != 0;
     box3d::RagdollHold h;
     return qvr::localpose::host().hands.body(CL_SeatIndex(), hand, h);
 }

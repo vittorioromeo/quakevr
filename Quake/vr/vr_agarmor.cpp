@@ -1,3 +1,5 @@
+#include "vr_pose_hosts.hpp"
+#include "vr_armour_subject.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_agarmor_plate.hpp"
@@ -609,7 +611,7 @@ void studioView(int owner, int ent, float bodyAlpha, int pieces, bool sleeve, in
 
 bool give(int owner, int num, int type, int pieces)
 {
-    const bool done = giveHosted(owner, num, type, pieces);
+    const bool done = qvr::localpose::host().armour.give(owner, num, type, pieces);
     if (done)
         setWorn(owner, num, -1, 0);
     return done;
@@ -1271,9 +1273,9 @@ int clientState(int num, int what)
 
 void debugDraw()
 {
-    detail::debugHosted(armourSeat().studio,
-                        vr_agarmor_debug.value != 0.f,
-                        [](const glm::vec3* w, float width, const glm::vec4& col)
+    qvr::localpose::host().armour.debug(armourSeat().studio,
+                                        vr_agarmor_debug.value != 0.f,
+                                        [](const glm::vec3* w, float width, const glm::vec4& col)
     {
         lines::line(w[0], w[1], width, col, col);
         lines::line(w[1], w[2], width, col, col);
@@ -1282,7 +1284,7 @@ void debugDraw()
 }
 bool studioPartFrame(glm::vec3& centre, glm::mat3& parent)
 {
-    return detail::partFrameHosted(armourSeat().studio, centre, parent);
+    return qvr::localpose::host().armour.armourFrame(armourSeat().studio, centre, parent);
 }
 
 const detail::StudioView& detail::studioSelection()

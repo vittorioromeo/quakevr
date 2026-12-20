@@ -1,3 +1,4 @@
+#include "vr_armour_subject.hpp"
 #include "vr_pose_hosts.hpp"
 // The VR Pose Studio's pages after Snapshots (posepar2; vr_posepages.hpp, docs/vr-port/POSE_PARITY.md): the flat Rig
 // Studio's Subject menu, its aim target with Align to Target and the Dazzle Shield's Live, a strike's key times and
@@ -1246,11 +1247,11 @@ void testFrame()
                 test.posesWas = za::String{vr_agrunt_poses.string};
                 choice.armour = 0;
                 press(Subject, 10);
-                check(choice.armour == 1 && (agarmor::entityPieces(n->ent) & agarmor::allPieces) == choice.pieces,
+                check(choice.armour == 1 && (localpose::host().armour.pieces(n->ent) & agarmor::allPieces) == choice.pieces,
                       "Armour: Green on its pieces, live");
                 press(Subject, 16);
                 press(Subject, 13);
-                check(agarmor::entityPieces(n->ent) == 1, "No Pieces, then Cuirass: On: the cuirass alone");
+                check(localpose::host().armour.pieces(n->ent) == 1, "No Pieces, then Cuirass: On: the cuirass alone");
                 press(Subject, 9);
                 check(choice.bayonet == 1, "Bayonet: On");
                 test.oldAt         = qvr::localpose::host().poses.sample(n->ent).origin;
@@ -1277,7 +1278,7 @@ void testFrame()
                 check(choice.from == n->ent, "Respawn: the displayed subject is the one the server created");
                 check(at, "Respawn: the new one where it stood");
                 check(e.valid && e.weapon == test.wantWeapon, "Respawn: holding the weapon chosen");
-                check(agarmor::entityPieces(n->ent) == 1, "Respawn: wearing the armour chosen");
+                check(localpose::host().armour.pieces(n->ent) == 1, "Respawn: wearing the armour chosen");
                 check(!choice.edited, "Respawn: no pending edits on the new subject");
                 // < Right: the shotgun again (a gun: Align below), made at once
 

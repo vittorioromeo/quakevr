@@ -1,6 +1,17 @@
+#include "vr_coopmarkers_hosted.hpp"
+#include "cmd.h"
+#include "vr_poselineup_probe.hpp"
+#include "vr_humstudio_lineup.hpp"
+#include "vr_deathstudio_scene.hpp"
+#include "vr_rigseq_internal.hpp"
+#include "vr_rigstudio_hosted.hpp"
+#include "vr_rigstudio_grid.hpp"
+#include "vr_rigstudio_scene.hpp"
+#include "vr_studio_world.hpp"
+#include "vr_wave_catalog.hpp"
+#include "vr_relight_hosted.hpp"
 #include "vr_scene_fixture.hpp"
 #include "vr_progs.hpp"
-#include "vr_trace_server.hpp"
 #include <glm/geometric.hpp>
 namespace qvr::fixture
 {
@@ -61,8 +72,43 @@ void damageFlash(int seat, int amount)
         player->v.dmg_inflictor = EDICT_TO_PROG(player);
     }
 }
-bool inSolid(const glm::vec3& at)
-{
-    return worldtrace::contents(at) == CONTENTS_SOLID;
-}
 } // namespace qvr::fixture
+
+void qvr::studio::registerWorld()
+{
+    namespace rig  = rigstudio::scene;
+    namespace grid = rigstudio::grid;
+    install(
+        {{rig::previewPoint,
+          rig::findStage,
+          rig::protect,
+          rig::valid,
+          rig::angle,
+          rig::census,
+          rig::spawn,
+          rig::hold,
+          rigstudio::readStrikeTiming,
+          rigstudio::readSubjectPlacement},
+         {grid::spawn, grid::remove, grid::hold, grid::countStandIns, grid::sweepStrays},
+         {deathstudio::tick,
+          deathstudio::selectPoint,
+          deathstudio::endWatch,
+          deathstudio::deathKind,
+          deathstudio::focus,
+          deathstudio::drawPhysics},
+         humlook::arrangeLineup,
+         rigseq::reportServer,
+         {rig::crowdForTest,
+          fixture::launchPlayer,
+          fixture::nearestMonster,
+          fixture::damageFlash,
+          coopmarkers::hosted::playerAt,
+          coopmarkers::hosted::fits,
+          coopmarkers::hosted::sightFraction,
+          coopmarkers::hosted::pin,
+          coopmarkers::hosted::setTeamRow,
+          poselineup::observeLineup},
+         {wavecatalog::refresh, wavecatalog::playback, relight::saveForReload}});
+    Cmd_AddCommand("vr_rigseq_play", [] { rigseq::playCommand(Cmd_LocalSeat()); });
+    Cmd_AddCommand("vr_rigseq_stop", [] { rigseq::stopCommand(Cmd_LocalSeat()); });
+}

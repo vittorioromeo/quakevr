@@ -1,3 +1,4 @@
+#include "vr_seat_observations.hpp"
 // vr_gameplaypresets.cpp -- the Gameplay preset and Classic Quake (vr_gameplaypresets.hpp).
 
 #include "vr_svstatus.hpp"
@@ -38,8 +39,6 @@
 
 namespace qvr::gameplaypresets
 {
-bool classicRules();
-void classicDropCheckCmd();
 namespace
 {
 
@@ -541,7 +540,7 @@ void classicCheckCmd()
     testkit::Tally        t;
     constexpr const char* name = "classiccheck";
     t.check(kind().matchingLevel() == levelClassic, name, "the Gameplay preset is Classic");
-    const bool qc = classicRules();
+    const bool qc = qvr::seatobs::fixture().classicRules();
     t.check(qc, name, "the game: no reloading, no armed humanoids, plain grunts");
     // His report 2026-11-15: no recoil in Classic (the models' baked kick is always cancelled: vr_kickcancel.cpp).
     t.check(vr_weapon_recoil.value != 0.f, name, "the guns recoil (vr_weapon_recoil on)");
@@ -559,7 +558,6 @@ void init()
     Cmd_AddCommand("vr_gameplay_preset_status", statusCmd);
     Cmd_AddCommand("vr_gameplay_preset_test", testCmd);
     Cmd_AddCommand("vr_gameplay_classic_check", classicCheckCmd);
-    Cmd_AddCommand("vr_classic_drop_check", classicDropCheckCmd);
     Cmd_AddCommand("vr_classic_roundtrip_test", roundTripCmd);
 }
 

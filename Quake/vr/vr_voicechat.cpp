@@ -1,3 +1,5 @@
+#include "vr_seat_observations.hpp"
+#include "vr_world_probes.hpp"
 #include "q_types.h"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
@@ -30,7 +32,6 @@
 
 #include "vr_voicechat.hpp"
 #include "vr_voice_wire.hpp"
-#include "vr_voicerelay.hpp"
 #include "vr_voicenotes.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
@@ -2542,7 +2543,7 @@ void selftest_f()
     }
 
     // 9. The server's relay (vr_voicerelay.cpp): its fairness between speakers, the rotation, the mutes and voice off.
-    serverSelftest(check);
+    qvr::seatobs::fixture().world.relay(check);
     opus_encoder_destroy(enc);
     opus_decoder_destroy(dec);
     testkit::verdict("vr_voicechat_selftest", tally.passed, tally.failed);

@@ -65,7 +65,6 @@ void clientPartsImpl(int bits, bool clear)
         particles::clear();
         R_ClearParticles();
         explosiondebris::clear();
-        explosiondebris::serverClear(); // (the server's chunks: a listen server's)
         shells::clear();
         rubble::clear();
         autopump::clear();

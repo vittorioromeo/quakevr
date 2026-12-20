@@ -2424,4 +2424,6 @@ void hostedTests(const TestView& input)
     }
 }
 
+
+extern const Fixture serverFixture{hostedTests, startWallTest, startEntityTest, startRestTest, reactTestStart};
 } // namespace qvr::walljump

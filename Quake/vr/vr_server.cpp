@@ -1,5 +1,6 @@
 // vr_server.cpp -- server side of the Quake VR protocol extensions (see vr_protocol.hpp).
 
+#include "vr_flail_pose.hpp"
 #include "vr_alloccount.h"
 #include "q_types.h"
 #include "cvar_type.h"
@@ -91,6 +92,8 @@
 #include "vr_units_bot.hpp"
 #include "vr_held_place.hpp"
 #include "vr_portals.hpp"
+#include "vr_local_motion.hpp"
+#include "vr_posture_queries.hpp"
 #include "vr_testkit.hpp"
 #include "vr_tips.hpp"
 #include "vr_worldtext.hpp"
@@ -3075,6 +3078,13 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
                                      : moveStateSliding |
                                            (slideNum >= 0 && slide::state(slideNum).airborne ? moveStateAirborne : 0);
     statsi[STAT_QVR_MOVESTATE] |= qvr::cheats::playerBits(ent);
+    statsi[STAT_QVR_MOVESTATE] |= hull::postureBits(slideNum);
+    const float shove = fieldFloatOr(ent, f.vr_eshove_speed, 0.f);
+    if (shove > 0.f)
+    {
+        const float strength = za::min(shove / localmotion::fullShove, 1.f);
+        statsi[STAT_QVR_MOVESTATE] |= static_cast<int>(strength * localmotion::shoveMax + 0.5f) << localmotion::shoveShift;
+    }
     statsi[STAT_QVR_HUBCHOICE] = hubmark::chosenHere() + 1;
 }
 
@@ -3150,8 +3160,8 @@ namespace
 }
 } // namespace
 
-// A link belongs to the tank only. The reverse link also exists on a gun,
-// and flails use the same field. A severed end is sent on both surviving props.
+// One link per tether, on its tank or loose flail head. Both surviving
+// props send the severed flag when a fuel hose has been cut.
 static bool sendsHose(edict_t* ent, const FieldOffsets& fields)
 {
     if (fieldFloatOr(ent, fields.vr_hosecut, 0.f) > 0.f)
@@ -3159,7 +3169,7 @@ static bool sendsHose(edict_t* ent, const FieldOffsets& fields)
     if (fields.vr_fuellink < 0 || !fieldInt(ent, fields.vr_fuellink))
         return false;
     const char* name = PR_GetString(ent->v.classname);
-    return !ZA_STRCMP(name, "vr_fueltank") || !ZA_STRCMP(name, "vr_fueltank_worn");
+    return !ZA_STRCMP(name, "vr_fueltank") || !ZA_STRCMP(name, "vr_fueltank_worn") || !ZA_STRCMP(name, "vr_flailhead");
 }
 
 extern "C" int VR_EntityUpdateBits(edict_t* ent)
@@ -3235,14 +3245,11 @@ extern "C" void VR_WriteEntityUpdate(sizebuf_t* msg, edict_t* ent, int bits)
             MSG_WriteShort(msg, wearer);
             if (!wearer)
             {
-                const int tank   = NUM_FOR_EDICT(ent);
-                float     length = 0.f;
-                box3d::forEachFuelRope([&](int g, int t, float rope, bool)
-                {
-                    if (g == gun && t == tank)
-                        length = rope;
-                });
-                MSG_WriteShort(msg, static_cast<int>(za::clamp(length * 8.f + 0.5f, 0.f, 32767.f)));
+                // Negative lengths identify chains. Earlier clients already
+                // ignore nonpositive hose lengths and consume the same bytes.
+                const float length = qvr::flail::ropeLength(gun, NUM_FOR_EDICT(ent));
+                MSG_WriteShort(msg,
+                               static_cast<int>(za::clamp(length * 8.f + (length < 0.f ? -0.5f : 0.5f), -32767.f, 32767.f)));
             }
         }
     }

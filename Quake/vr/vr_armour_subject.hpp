@@ -1,4 +1,5 @@
 #pragma once
+#include "vr_armour_outline.hpp"
 #include "vr_beastarmour.hpp"
 struct qmodel_s;
 namespace qvr::armourstudio
@@ -29,6 +30,10 @@ namespace hosted
 {
 struct Subject
 {
+    bool (&give)(int seat, int num, int type, int pieces);
+    int (&pieces)(int num);
+    void (&debug)(const agarmor::detail::StudioView&, bool all, ArmourTriangle* emit);
+    bool (&armourFrame)(const agarmor::detail::StudioView&, glm::vec3&, glm::mat3&);
     int (&spawn)(int seat, int qcKind, int beast, Placement& placement);
     void (&clear)(int seat);
     void (&pose)(int seat, int subject, const Placement& placement, Anims& anims);

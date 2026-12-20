@@ -1,3 +1,4 @@
+#include "vr_seat_observations.hpp"
 // vr_weaponwheel.cpp -- the headset's weapon wheel (vr_weaponwheel.hpp).
 //
 // The image is the flat holster menu's (gadget::renderHolsterMenu, the same render target: the two never show together,
@@ -10,7 +11,6 @@
 // the holster menu's and the number keys' own steps (VR_FlatHolster_DrawInto, _Put), the headset's weapon records,
 // sounds, refusals and messages, and every player sees the weapons' stats and models change as ever.
 
-#include "vr_weaponwheel_pick.hpp"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
 #include "vr_client.hpp"
@@ -1030,7 +1030,7 @@ void grenadeTestStep()
             }
             break;
         case 8:
-            if (waitFor(ws().hand < 0 && heldCode(first) % 100 == 2 && handWeapon(first) == WID_FIST,
+            if (waitFor(ws().hand < 0 && qvr::seatobs::fixture().heldCode(first) % 100 == 2 && handWeapon(first) == WID_FIST,
                         "the multi-grenade in the hand"))
             {
                 result(multiLeft() == 2 && rocketsLeft() == 5,
@@ -1043,7 +1043,7 @@ void grenadeTestStep()
         case 9:
             if (waitFor(++test.mark >= 40, "a while"))
             {
-                result(heldCode(first) % 100 == 2,
+                result(qvr::seatobs::fixture().heldCode(first) % 100 == 2,
                        test.flat ? "still held a while later" : "still held a while later, its grip not pressed");
                 Cbuf_AddText(test.flat ? va("+%s\n", fire) : "vr_mock_button off trigger 1\n");
             }
@@ -1053,15 +1053,16 @@ void grenadeTestStep()
             {
                 Cbuf_AddText(test.flat ? va("-%s\n", fire) : "vr_mock_button off trigger 0\n");
             }
-            if (waitFor(test.mark > 4 && heldCode(first) % 100 >= 10, "armed"))
+            if (waitFor(test.mark > 4 && qvr::seatobs::fixture().heldCode(first) % 100 >= 10, "armed"))
             {
-                result(true, va("the fire button arms it (%d)", heldCode(first)));
+                result(true, va("the fire button arms it (%d)", qvr::seatobs::fixture().heldCode(first)));
                 // (flat: held, the wind-up; the headset: the grip takes it from the wheel's hold)
                 Cbuf_AddText(test.flat ? va("+%s\n", fire) : "vr_mock_button off grip 1\n");
             }
             break;
         case 11:
-            if (waitFor(++test.mark >= 30 && (!test.flat || heldCode(first) / 100 == 4), "the wind-up / the grip"))
+            if (waitFor(++test.mark >= 30 && (!test.flat || qvr::seatobs::fixture().heldCode(first) / 100 == 4),
+                        "the wind-up / the grip"))
             {
                 Cbuf_AddText(test.flat ? va("-%s\n", fire) : "vr_mock_button off grip 0\n");
             }
@@ -1070,7 +1071,7 @@ void grenadeTestStep()
         {
             // (out of the hand soon after the release, long before its fuse: thrown, not gone off in the hand)
             const int frames = ++test.mark;
-            if (waitFor(heldCode(first) % 100 == 0, "thrown"))
+            if (waitFor(qvr::seatobs::fixture().heldCode(first) % 100 == 0, "thrown"))
             {
                 result(frames <= 40 && multiLeft() == 2,
                        va("let go: thrown (out of the hand %d frames after), still %d multi-rockets left",
@@ -1080,7 +1081,7 @@ void grenadeTestStep()
             break;
         }
         case 13:
-            if (waitFor(++test.mark >= 30 && heldCode(first) == 0, "the throw over"))
+            if (waitFor(++test.mark >= 30 && qvr::seatobs::fixture().heldCode(first) == 0, "the throw over"))
             {
                 wheelKey(second, true);
             }
@@ -1095,7 +1096,7 @@ void grenadeTestStep()
             }
             break;
         case 16:
-            if (waitFor(ws().hand < 0 && heldCode(second) % 100 == 1 && handWeapon(second) == WID_FIST,
+            if (waitFor(ws().hand < 0 && qvr::seatobs::fixture().heldCode(second) % 100 == 1 && handWeapon(second) == WID_FIST,
                         "the grenade in the second hand"))
             {
                 result(rocketsLeft() == 4 && multiLeft() == 2,
@@ -1109,7 +1110,7 @@ void grenadeTestStep()
             }
             break;
         case 17:
-            if (waitFor(heldCode(second) == 0 && rocketsLeft() == 5, "G puts it back"))
+            if (waitFor(qvr::seatobs::fixture().heldCode(second) == 0 && rocketsLeft() == 5, "G puts it back"))
             {
                 result(true, "G puts the unarmed grenade back: 5 rockets");
                 wheelKey(second, true); // (flat: another one from the wheel for the steps below)
@@ -1127,12 +1128,13 @@ void grenadeTestStep()
         // grenhold (his words 2026-11-28): a hand grenade in the hand isn't a carried prop to the wheel. Unarmed, BACK POUCH's
         // other kind swaps it, a holster's gun puts it back; armed, EMPTY HAND is refused (it stays, nothing comes back).
         case 20:
-            if (waitFor(ws().hand < 0 && heldCode(second) % 100 == 1 && (!test.flat || heldCode(second) / 100 == 2),
+            if (waitFor(ws().hand < 0 && qvr::seatobs::fixture().heldCode(second) % 100 == 1 &&
+                            (!test.flat || qvr::seatobs::fixture().heldCode(second) / 100 == 2),
                         "a grenade held, unarmed"))
             {
                 test.r0    = rocketsLeft();
                 test.m0    = multiLeft();
-                test.stow0 = stowCode();
+                test.stow0 = qvr::seatobs::fixture().stowCode();
                 wheelKey(second, true);
             }
             break;
@@ -1152,7 +1154,8 @@ void grenadeTestStep()
             }
             break;
         case 23:
-            if (waitFor(ws().hand < 0 && heldCode(second) % 100 == 2 && (!test.flat || heldCode(second) / 100 == 2),
+            if (waitFor(ws().hand < 0 && qvr::seatobs::fixture().heldCode(second) % 100 == 2 &&
+                            (!test.flat || qvr::seatobs::fixture().heldCode(second) / 100 == 2),
                         "the grenade swapped for a multi-grenade"))
             {
                 result(rocketsLeft() == test.r0 + 1 && multiLeft() == test.m0 - 1,
@@ -1181,7 +1184,8 @@ void grenadeTestStep()
         case 26:
             if (waitFor(ws().hand < 0 && handWeapon(second) == WID_NAILGUN, "the nailgun in the hand"))
             {
-                result(heldCode(second) == 0 && multiLeft() == test.m0 && rocketsLeft() == test.r0 + 1,
+                result(qvr::seatobs::fixture().heldCode(second) == 0 && multiLeft() == test.m0 &&
+                           rocketsLeft() == test.r0 + 1,
                        va("the nailgun picked with a multi-grenade in the hand: the gun in it, the grenade back (%d multi-rockets)",
                           multiLeft()));
                 wheelKey(second, true);
@@ -1197,8 +1201,8 @@ void grenadeTestStep()
             }
             break;
         case 29:
-            if (waitFor(ws().hand < 0 && heldCode(second) % 100 == 1 && handWeapon(second) == WID_FIST &&
-                            (!test.flat || heldCode(second) / 100 == 2),
+            if (waitFor(ws().hand < 0 && qvr::seatobs::fixture().heldCode(second) % 100 == 1 && handWeapon(second) == WID_FIST &&
+                            (!test.flat || qvr::seatobs::fixture().heldCode(second) / 100 == 2),
                         "a grenade to arm"))
             {
                 Cbuf_AddText(test.flat ? "+offhandattack\n" : "vr_mock_button main trigger 1\n");
@@ -1209,7 +1213,7 @@ void grenadeTestStep()
             {
                 Cbuf_AddText(test.flat ? "-offhandattack\n" : "vr_mock_button main trigger 0\n");
             }
-            if (waitFor(test.mark > 4 && heldCode(second) % 100 >= 10, "armed in the second hand"))
+            if (waitFor(test.mark > 4 && qvr::seatobs::fixture().heldCode(second) % 100 >= 10, "armed in the second hand"))
             {
                 test.r0 = rocketsLeft();
                 wheelKey(second, true);
@@ -1233,9 +1237,10 @@ void grenadeTestStep()
             // (a counted few frames for the pick to reach the server and nothing to come of it)
             if (waitFor(ws().hand < 0 && ++test.mark >= 10, "the pick sent"))
             {
-                result(heldCode(second) % 100 >= 10 && rocketsLeft() == test.r0 && stowCode() / 1000 > test.stow0 / 1000,
+                result(qvr::seatobs::fixture().heldCode(second) % 100 >= 10 && rocketsLeft() == test.r0 &&
+                           qvr::seatobs::fixture().stowCode() / 1000 > test.stow0 / 1000,
                        va("EMPTY HAND with an armed grenade: refused, still in the hand (%d), %d rockets",
-                          heldCode(second),
+                          qvr::seatobs::fixture().heldCode(second),
                           rocketsLeft()));
                 Cbuf_AddText(test.flat ? "+offhandattack\n" : "vr_mock_button main grip 0\n"); // (thrown away)
             }
@@ -1245,7 +1250,7 @@ void grenadeTestStep()
             {
                 Cbuf_AddText("-offhandattack\n");
             }
-            if (waitFor(heldCode(second) % 100 == 0, "the armed one thrown"))
+            if (waitFor(qvr::seatobs::fixture().heldCode(second) % 100 == 0, "the armed one thrown"))
             {
                 test.step = 99;
             }

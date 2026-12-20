@@ -1,4 +1,5 @@
 
+#include "vr_seat_observations.hpp"
 #include "vr_climb.hpp"
 #include "vr_clientprefs.hpp"
 #include "q_types.h"
@@ -1857,6 +1858,6 @@ bool qvr::climb::heldAt(int hand, glm::vec3& at, glm::vec3& out)
 
 void qvr::climb::stats::registerViewCommands()
 {
-    Cmd_AddCommand("vr_climb_probe", []() { probeCommand(CL_SeatIndex()); });
-    Cmd_AddCommand("vr_climb_try", []() { tryHoldCommand(CL_SeatIndex()); });
+    Cmd_AddCommand("vr_climb_probe", []() { qvr::seatobs::fixture().probeClimb(CL_SeatIndex()); });
+    Cmd_AddCommand("vr_climb_try", []() { qvr::seatobs::fixture().tryHold(CL_SeatIndex()); });
 }

@@ -337,17 +337,22 @@ The interactive object check rejects all direct VR server-to-client imports, inc
 test modules, and all shared-to-server or shared-to-client imports. Interactive tests
 that need the rendered result use synchronous probes registered by the client at startup.
 Keep each probe specific to its fixture and leave gameplay independent of test registration.
-The reverse client-to-server/host inventory is checked separately in
-`Misc/quakevr/client_imports.txt`. The December 20 host and gameplay pass reduced it from 695 to 306 symbols.
+The client-to-server/host inventory in `Misc/quakevr/client_imports.txt` is empty.
+Keep it empty. A new direct import fails the object check. This covers linker symbols only.
+Check each player-facing path on a remote peer and with multiple local seats.
+Use the same solver with replica data where possible. Keep local queries synchronous and
+scoped to the calling seat. Only expose campaign save fields through the solo session.
 Use the active seat's movement bits for remote views. The local view can read its own
 player synchronously through the registered host queries. Never retain a player, edict
 or VM pointer between calls. The client requests portal geometry and the armed tool
-catalogue explicitly so older clients receive no unknown messages.
+catalogue explicitly. Ladder poses, setup boards, permanent labels, flail links and
+skewer loads also require opt-in. The server sends per-owner movement and grab flags
+in existing stats. It marks the owner's current death body in the ragdoll snapshot.
 The save browser shares campaign, run and preset metadata. Live state transitions
 stay with the host. A single background writer owns a complete snapshot while
 the main thread runs. A caller reusing that snapshot must wait for completion.
 Check both normal and non-unity Windows objects with `boundary_symbols.py --build <directory>`
-before retiring entries. Only use complete non-LTO development builds with tests.
+using complete non-LTO development builds with tests.
 
 - `host_state.c` owns the shared clock, launch parameters and common settings. The host
   drives frame and tick timing. `net_transport.c` owns socket I/O, polling and discovery.

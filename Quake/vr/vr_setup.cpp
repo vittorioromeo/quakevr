@@ -1,5 +1,6 @@
 // vr_setup.cpp -- see vr_setup.hpp.
 
+#include "vr_seat_ctx.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_setup_hosted.hpp"
 #include "cvar_type.h"
@@ -117,7 +118,7 @@ constexpr Option options[] = {
 };
 
 // The headset-only settings' screens drawn greyed last frame (flatscreen play: drawOptionScreens), for vr_setup_option list.
-int greyedScreensDrawn = 0; // seat-shared: a diagnostic count (vr_setup_option list)
+seat::PerSeat<int, seat::Lifetime::Client, seat::Replication::Local> greyedCounts{"greyed setup screens"};
 
 // The option's cvar as the settings are now (Classic Quake's is a state of three presets, not a saved setting).
 void syncOption(const Option& o)
@@ -173,6 +174,8 @@ void option_f()
                        at >= 0 ? o.presets[at].name : "custom",
                        o.vrOnly ? " [VR only]" : "");
         }
+        int greyedScreensDrawn = 0;
+        seat::withLocalSeat(Cmd_LocalSeat(), [&](const SeatCtx& ctx) { greyedScreensDrawn = greyedCounts.get(ctx); });
         Con_Printf("vr_setup_option: flatscreen play %d, VR-only screens greyed last frame %d\n",
                    flatplay::active() ? 1 : 0,
                    greyedScreensDrawn);
@@ -198,39 +201,19 @@ void option_f()
     saveConfigNow();
 }
 
-// The value screen above each of the map's setting buttons (the server's edicts: a local game).
-void drawOptionScreens()
+} // namespace
+void drawOptionScreens(const SeatCtx& ctx)
 {
-    greyedScreensDrawn = 0;
-    if (cls.state != ca_connected || (!vrActive() && !flatplay::active()))
-    {
+    auto& greyedScreensDrawn = greyedCounts.get(ctx);
+    greyedScreensDrawn       = 0;
+    if (!ctx.hasWorld() || (!vrActive() && !flatplay::active()))
         return;
-    }
-    const bool            flat         = flatplay::active();
-    constexpr const char* prefix       = "vr_setup_option ";
-    const za::SizeT       prefixLength = ZA_STRLEN(prefix);
-
-    struct Draw
+    const bool flat = flatplay::active();
+    mapui::screens(ctx,
+                   [&](const mapui::Button& button)
     {
-        bool flat;
-        int  greyed;
-    };
-    Draw draw{flat, 0};
-    visitButtons(&draw,
-                 [](void* context, const Button& button)
-    {
-        auto& state                                  = *static_cast<Draw*>(context);
-        const auto& [target, lo, hi, dir, clearance] = button;
-        // (The hub's chosen campaign: a ray of light on its pillar, vr_hubmark.cpp.)
-        if (q_strncasecmp(target, prefix, prefixLength))
-        {
-            return;
-        }
-        char key[32];
-        q_strlcpy(key, target + prefixLength, sizeof(key));
-        key[ZA_STRCSPN(key, " ;\n")] = 0;
-        const Option* o              = findOption(key);
-        const cvar_t* var            = o ? Cvar_FindVar(o->cvar) : nullptr;
+        const Option* o   = findOption(button.key);
+        const cvar_t* var = o ? Cvar_FindVar(o->cvar) : nullptr;
         if (!var)
         {
             return;
@@ -238,22 +221,20 @@ void drawOptionScreens()
         syncOption(*o);
         const int at = currentPreset(*o, *var);
         // (A headset-only setting in flatscreen play: greyed, its button does nothing: option_f.)
-        const bool  greyed = state.flat && o->vrOnly;
+        const bool  greyed = flat && o->vrOnly;
         const char* text   = greyed ? "VR only" : at >= 0 ? o->presets[at].name : va("custom: %s", var->string);
         // Above the button at rest, just off the panel it is set in (it is pushed along movedir, into the panel): still
         // while it is pressed.
 
-        const glm::vec3 centre = 0.5f * (lo + hi);
-        const glm::vec3 at3 = centre + glm::vec3{0.f, 0.f, 0.5f * (hi.z - lo.z) + za::max(clearance, 9.f)} + dir * 2.f;
-        const float     yaw = glm::degrees(za::atan2(dir.y, dir.x));
         constexpr glm::vec3 grey{0.4f, 0.4f, 0.4f};
-        text3d::queue(text, at3, glm::vec3{0.f, yaw, 0.f}, text3d::Align::Centre, 0.3f, true, greyed ? &grey : nullptr);
-        state.greyed += greyed ? 1 : 0;
+        text3d::queue(text, button.at, glm::vec3{0.f, button.yaw, 0.f}, text3d::Align::Centre, 0.3f, true, greyed ? &grey : nullptr);
+        greyedScreensDrawn += greyed ? 1 : 0;
     });
-    greyedScreensDrawn = draw.greyed;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+namespace
+{
 // The steps
 
 enum class Step
@@ -1151,7 +1132,6 @@ void frame()
     }
     flowFrame();
     traceFrame();
-    drawOptionScreens();
 }
 
 bool running()

@@ -1,4 +1,5 @@
 
+#include "vr_body_queries.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_toolgun_session.hpp"
 #include "vr_toolgun_local.hpp"
@@ -1048,7 +1049,7 @@ void drawJoints(bool jointTool)
 {
     if (toolact::hosting())
     {
-        box3d::forEachToolJoint([jointTool](const glm::vec3& atA, const glm::vec3& atB, box3d::ToolJoint kind)
+        bodyview::local().forEachToolJoint([jointTool](const glm::vec3& atA, const glm::vec3& atB, box3d::ToolJoint kind)
         {
             if (kind == box3d::ToolJoint::Rope || kind == box3d::ToolJoint::Spring)
             {

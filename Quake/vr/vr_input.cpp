@@ -1,4 +1,5 @@
 #include "vr_cheats.hpp"
+#include "vr_protocol.hpp"
 // vr_input.cpp -- controller input: keys, locomotion, turning, haptics.
 //
 // Controller buttons are Quake keys, so everything they do comes from bindings (defaults in
@@ -874,12 +875,17 @@ void turn(float x, bool& snapTurnArmed)
     }
 }
 
-// How fast an enemy's shove slides you now (QC vr_enemyshove.qc .vr_eshove_speed; 0 .. 1: a run's 320 units/s and
-// more), the seat's player's on this machine's server (a coop guest's own slide is the host's to read: none here).
+// A shove also closes the comfort vignette when there is no stick motion.
+// Guests use the strength sent with their own movement state.
 [[nodiscard]] float shoveSlide()
 {
-    const auto speed = localmotion::shoveSpeed(seat::currentCtx({}).index());
-    return za::clamp(speed / 320.f, 0.f, 1.f);
+    const auto ctx = seat::currentCtx({});
+    if (!svstatus::local().active)
+    {
+        const int movement = ctx.client().stats[protocol::STAT_QVR_MOVESTATE];
+        return static_cast<float>((movement >> localmotion::shoveShift) & localmotion::shoveMax) / localmotion::shoveMax;
+    }
+    return za::clamp(localmotion::host().shoveSpeed(ctx.index()) / localmotion::fullShove, 0.f, 1.f);
 }
 
 // Once a frame, after the sticks: the comfort vignette's target (moving: the stick's push, or an enemy's shove sliding
@@ -1253,7 +1259,7 @@ void stickCheck(bool ok, const char* what)
 
 [[nodiscard]] localmotion::Sample stickPlayer()
 {
-    return localmotion::hosted(CL_SeatIndex());
+    return localmotion::host().sample(CL_SeatIndex());
 }
 [[nodiscard]] float stickPlayerSpeed(const localmotion::Sample& p)
 {

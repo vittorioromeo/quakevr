@@ -9,6 +9,7 @@
 
 #include "vr_hand_seat_test.hpp"
 #include "vr_svstatus.hpp"
+#include "vr_pose_hosts.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_flatpress.hpp"
@@ -494,7 +495,7 @@ void report_f()
                flathand::onGrip(HAND_MAIN) ? 1 : 0,
                flathand::onGrip(HAND_OFF) ? 1 : 0);
 
-    reportMap();
+    qvr::localpose::host().press.reportMap();
 }
 } // namespace
 namespace qvr::flatpress
@@ -503,13 +504,12 @@ namespace qvr::flatpress
 void init()
 {
     Cmd_AddCommand("vr_flatpress_report", report_f);
-    detail::testInit();
 }
 
 void frame()
 {
     const int seat = CL_SeatIndex();
-    if (!detail::testing(seat))
+    if (!localpose::host().press.testing(seat))
         return;
     bool       wanted = false;
     float      share = 0.f, target = 0.f;
@@ -520,7 +520,7 @@ void frame()
         return view::drawnGrip(h, g) ? (g.curl[0][0] + g.curl[0][1] + g.curl[0][2]) / 3.f : -1.f;
     };
     static_assert(HAND_OFF == 0 && HAND_MAIN == 1);
-    detail::testFrame(
+    localpose::host().press.testFrame(
         {seat,
          reach(),
          hands::current(),
@@ -568,27 +568,26 @@ void apply(hands::State& s, const glm::vec3& aim)
     if (vr_flat_press.value != 0.f && svstatus::local().active && cls.signon == SIGNONS && !flatswim::swimming())
     {
 
-        const auto result = detect(CL_SeatIndex(), eye, dir, rs);
+        const auto result = localpose::host().press.detect(CL_SeatIndex(),
+                                                           eye,
+                                                           dir,
+                                                           {rs.ent, rs.lostFor, rs.dt, rs.share > 0.f, rs.want});
+        rs.lostFor        = result.lostFor;
         rs.player         = result.player;
         rs.seen = ent = result.ent;
         seenNow       = result.candidate;
-        rs.lo         = result.lo;
-        rs.hi         = result.hi;
-        rs.lostWhy    = result.lostWhy;
-        if (ent == 0 && rs.ent > 0 && rs.share > 0.f && rs.want)
+        if (result.tracked)
         {
-            rs.lostFor += static_cast<float>(dt);
-            if (rs.lostFor <= za::clamp(vr_flat_press_grace.value, 0.f, 2.f) && (rs.lostWhy & 4) == 0)
-            {
-                ent     = rs.ent;
-                seenNow = Seen{.lo = rs.lo, .hi = rs.hi, .dist = rs.dist, .angle = rs.angle};
-                rs.graced++;
-                rs.graceNow = true;
-            }
+            rs.lo = result.lo;
+            rs.hi = result.hi;
         }
-        else
+        rs.lostWhy = result.lostWhy;
+        if (result.graceNow)
         {
-            rs.lostFor = 0.f;
+            ent     = rs.ent;
+            seenNow = Seen{.lo = rs.lo, .hi = rs.hi, .dist = rs.dist, .angle = rs.angle};
+            rs.graced++;
+            rs.graceNow = true;
         }
     }
     else if (vr_flat_press.value != 0.f && !svstatus::local().active && cls.signon == SIGNONS &&
@@ -693,9 +692,10 @@ void parseReach()
     // hand reaching for (0: none) and its box, written for him alone. A func_button is a brush: the server never
     // replicates it to the client, so the message carries the box. His apply reads it from here (rs.remoteEnt,
     // rs.remoteLo/Hi) and poses the hand towards it as towards any button.
-    MSG_ReadShort(); // (the player's edict: his own, the message written for him alone)
+    const int player    = MSG_ReadShort();
     rs.remoteEnt        = MSG_ReadShort();
-    rs.remoteReachUntil = cl.mtime[0] + 0.5;
+    const auto& owner   = cl;
+    rs.remoteReachUntil = owner.mtime[0] + 0.5;
     // (the box, one float apiece in the order VR_WriteFlatPress wrote them, lo then hi: a constructor of three
     //  MSG_ReadFloat() calls would leave their order to the compiler)
     rs.remoteLo.x = MSG_ReadFloat();
@@ -704,6 +704,11 @@ void parseReach()
     rs.remoteHi.x = MSG_ReadFloat();
     rs.remoteHi.y = MSG_ReadFloat();
     rs.remoteHi.z = MSG_ReadFloat();
+    if (msg_badread || player != owner.viewentity || rs.remoteEnt <= 0 || rs.remoteEnt >= cl_max_edicts)
+        rs.remoteEnt = 0;
+    for (int i = 0; i < 3 && rs.remoteEnt; ++i)
+        if (!(rs.remoteLo[i] <= rs.remoteHi[i] && rs.remoteLo[i] >= -1e6f && rs.remoteHi[i] <= 1e6f))
+            rs.remoteEnt = 0;
 }
 
 int reachedButton()

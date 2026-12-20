@@ -61,4 +61,12 @@ void       testFrame(bool signedOn, const TestView& state);
 void       testShots(const Sweep& s);
 void       startTest(int seat);
 GameReport reportFor(int seat);
+struct Host
+{
+    bool (&testing)(int seat);
+    void (&testFrame)(bool signedOn, const TestView&);
+    void (&testShots)(const Sweep&);
+    void (&startTest)(int seat);
+    GameReport (&reportFor)(int seat);
+};
 } // namespace qvr::flatlegsweep

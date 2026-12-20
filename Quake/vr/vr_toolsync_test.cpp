@@ -321,7 +321,7 @@ void stageFrame()
             next(1);
             return;
         case 1:
-            if (!signedOn(1) || !localmotion::hosted(1).valid || t.frames < 36)
+            if (!signedOn(1) || !localmotion::host().sample(1).valid || t.frames < 36)
             {
                 return;
             }
@@ -713,11 +713,11 @@ void stageFrame()
             {
                 return;
             }
-            check(permanent::entryOf(t.crate) == 0,
+            check(toolgun::local::diagnostics().entryOf(t.crate) == 0,
                   va("a remote seat's Permanent crate (entity %d) is made, kept out of the map's file "
                      "(sv_toolgun_permanent_remote 0): entry %d",
                      t.crate,
-                     permanent::entryOf(t.crate)));
+                     toolgun::local::diagnostics().entryOf(t.crate)));
             remoteRemove();
             next(53);
             return;
@@ -744,9 +744,9 @@ void stageFrame()
             {
                 return;
             }
-            check(permanent::entryOf(t.crate) > 0,
+            check(toolgun::local::diagnostics().entryOf(t.crate) > 0,
                   va("with sv_toolgun_permanent_remote 1 a remote seat's Permanent crate is kept: entry %d",
-                     permanent::entryOf(t.crate)));
+                     toolgun::local::diagnostics().entryOf(t.crate)));
             next(56);
             return;
         case 56: // its physgun takes it: held as a prop (the DragStart's reply)

@@ -1791,6 +1791,7 @@ void qvr::toolgun::registerCommands()
                     findTestRope,
                     testRopeEnds,
                     testRopeGrab,
+                    permanent::entryOf,
                     toolfixture::holdsToolgun,
                     toolfixture::crate,
                     toolfixture::findCrate,

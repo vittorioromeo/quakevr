@@ -1,6 +1,6 @@
 // vr_visor.cpp -- see vr_visor.hpp.
 
-#include "vr_scene_fixture.hpp"
+#include "vr_studio_world.hpp"
 #include "vr_api_core.h"
 #include "vr_visor.hpp"
 #include "vr_bullettime.hpp"
@@ -2006,7 +2006,8 @@ void fx_f()
     else if (!q_strcasecmp(what, "hit"))
     {
         // A real hit's damage message, no health taken: the server sends the player's dmg_take as T_Damage leaves it.
-        fixture::damageFlash(CL_SeatIndex(), Cmd_Argc() > 2 ? za::clamp(Q_atoi(Cmd_Argv(2)), 1, 255) : 20);
+        if (const auto* local = qvr::studio::local())
+            local->checks.damageFlash(CL_SeatIndex(), Cmd_Argc() > 2 ? za::clamp(Q_atoi(Cmd_Argv(2)), 1, 255) : 20);
     }
     else if (!q_strcasecmp(what, "boot"))
     {

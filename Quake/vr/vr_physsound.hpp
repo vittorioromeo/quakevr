@@ -55,7 +55,10 @@ int precacheOne(const char* name);
 // precache index), at playback rate `pitch` (1 as recorded); false: not sent. jitterPitch: a rate within
 // vr_snd_pitch_jitter percent of 1.
 bool emitSound(int ent, int channel, int index, float volume, float attenuation, const glm::vec3& at, float pitch);
+[[nodiscard]] float jitterPitch(za::U32& randomState);
+#ifdef QVR_SERVER_TU
 [[nodiscard]] float jitterPitch();
+#endif
 
 // Box3D's hit events, each step (vr_box3d.cpp touches): prop `num` (of `material`, `mass` kg) hit something at `speed`
 // m/s (the contact's approach) at `at` (units). Only the loudest of a frame per prop plays (frameEnd). `body`: a

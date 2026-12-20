@@ -429,7 +429,7 @@ void keepSubject()
         return;
     }
     // (a new kind put there once you are in the level: a script's `map x; vr_armourstudio` asks before)
-    const bool ready = svstatus::local().active && cls.signon == SIGNONS && localmotion::activeEntity(st.owner) > 0;
+    const bool ready = svstatus::local().active && cls.signon == SIGNONS && localmotion::host().activeEntity(st.owner) > 0;
     if (ready && subjectNow() != st.subjectKind)
     {
         spawnSubject();
@@ -774,7 +774,7 @@ void testStep3()
 {
     auto& t = test.tally;
     // (the map loaded again and the player in it)
-    if (!svstatus::local().active || cls.signon != SIGNONS || localmotion::activeEntity(st.owner) <= 0 ||
+    if (!svstatus::local().active || cls.signon != SIGNONS || localmotion::host().activeEntity(st.owner) <= 0 ||
         svstatus::local().mapTime < 1.0)
     {
         if (realtime - test.since > testStepMost * 3.0)
@@ -1746,7 +1746,7 @@ void beastTestFrame()
 
 void beastTest_f()
 {
-    if (!svstatus::local().active || localmotion::activeEntity(st.owner) <= 0)
+    if (!svstatus::local().active || localmotion::host().activeEntity(st.owner) <= 0)
     {
         Con_Printf("%s: FAIL a map with you in it needed\n%s: 0 passed, 1 failed\n", beastTestName, beastTestName);
         return;

@@ -1,5 +1,9 @@
 // Live queries from local menus. The server resolves a seat at the time of the query.
 #pragma once
+namespace qvr::ragtest
+{
+struct Row;
+}
 namespace qvr::menuserver
 {
 struct Queries
@@ -9,6 +13,8 @@ struct Queries
     bool (*stationaryInput)(int seat);
     bool (*allLocal)();
     bool (*qcTestsPresent)();
+    int (*ragRows)();
+    ragtest::Row (*ragRow)(int);
 };
 void                         bind(const Queries& queries);
 void                         registerQueries();

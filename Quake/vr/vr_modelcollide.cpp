@@ -1,3 +1,7 @@
+#include "vr_pose_hosts.hpp"
+#include "vr_hand_observations.hpp"
+#include "vr_mem.hpp"
+#include "vr_netragdoll.hpp"
 // vr_modelcollide.cpp -- see vr_modelcollide.hpp.
 
 #include "vr_hand_seat_test.hpp"
@@ -524,25 +528,24 @@ Motion&                                                                  motion(
 // doesn't push the hand from under it (the palm stays under what it holds up; the physics keeps them apart).
 [[nodiscard]] bool restsOn(Motion& history, int num, int hand)
 {
-    if (history.restSeen.size() <= static_cast<za::SizeT>(num))
+    const auto index = static_cast<za::SizeT>(num);
+    if (localpose::host().models.restsOnHand(CL_SeatIndex(), num, hand))
     {
-        history.restSeen.resize(static_cast<za::SizeT>(num) + 1, -1.0);
-    }
-    double& seen = history.restSeen[static_cast<za::SizeT>(num)];
-    if (box3d::restsOnHand(num, cl.viewentity, hand))
-    {
-        seen = vr_gametime;
+        if (history.restSeen.size() <= index)
+            history.restSeen.resize(index + 1, -1.0);
+        history.restSeen[index] = vr_gametime;
         return true;
     }
+    const double seen = index < history.restSeen.size() ? history.restSeen[index] : -1.0;
     return seen >= 0.0 && vr_gametime - seen < restGrace;
 }
 
 // While hosting (the server's entities: its flags say what a thing is); else by the model.
-[[nodiscard]] ModelcollideKind kindOf(int num, const entity_t& e, bool hosting)
+[[nodiscard]] ModelcollideKind kindOf(int num, const entity_t& e, bool hosting, bool* alive = nullptr)
 {
     ModelcollideKind kind;
     const bool       brush = e.model->type == mod_brush;
-    if (hosting && hostedKind(num, brush, brush && smallBrush(e.model), kind))
+    if (hosting && localpose::host().models.kind(num, brush, brush && smallBrush(e.model), kind, alive))
         return kind;
     if (e.model->type == mod_brush)
     {
@@ -553,6 +556,10 @@ Motion&                                                                  motion(
     {
         return ModelcollideKind::None;
     }
+    // A physical weapon and non-rotating pickups have no monster flag on the
+    // wire. Their replicated weapon/loot metadata distinguishes them from enemies.
+    if (const auto* vr = client::entityVr(num); vr && (vr->weaponUid > 0 || vr->loot >= 0))
+        return ModelcollideKind::Object;
     return (f & (EF_GIB | EF_ROTATE)) ? ModelcollideKind::Object : ModelcollideKind::Monster;
 }
 
@@ -711,9 +718,17 @@ za::Vector<Tri>   tris;   // the triangles near the rays
 za::Vector<Chunk> chunks; // and their runs
 za::Vector<Ray>   rays;
 za::Vector<Plane> planes;
-za::Vector<int>   nearby;   // the entities near the weapon
-za::Vector<int>   monsters; // those of them that are monsters (a chainsaw's bar sinks into them)
-za::Vector<int>   liveNear; // those of them alive (a hand's way into one: Through)
+struct Candidates
+{
+    za::Vector<int> nearby;   // all obstacles
+    za::Vector<int> monsters; // a chainsaw's bar sinks into these
+    za::Vector<int> live;     // a hand's way into a living body
+    auto            members()
+    {
+        return mem::list(nearby, monsters, live);
+    }
+};
+mem::Scratch<Candidates> candidates{"model contacts"};
 
 // The first place `ray` goes into a triangle's front (`s` along it, 0..1), and after it the first place it comes out
 // of the same model (1: it doesn't before its end).
@@ -812,7 +827,7 @@ void gather(const glm::vec3& lo, const glm::vec3& hi, Stats& stats)
 {
     tris.clear();
     chunks.clear();
-    for (const int num : nearby)
+    for (const int num : candidates.nearby)
     {
         Posed& p = qza::stableAt<Posed>(posedCache, num);
         if (p.hi.x < lo.x || p.hi.y < lo.y || p.hi.z < lo.z || p.lo.x > hi.x || p.lo.y > hi.y || p.lo.z > hi.z)
@@ -901,15 +916,12 @@ void gather(const glm::vec3& lo, const glm::vec3& hi, Stats& stats)
     {
         return "holding a thing or the flashlight";
     }
-    const int viewer = cl.viewentity;
-    if (box3d::RagdollHold limb; svstatus::local().active && box3d::ragdollHold(viewer, hand, limb))
-    {
-        return "holding a ragdoll's limb (drawn on it: vr_view.cpp limbDrawnHand)";
-    }
-    if (box3d::PropDragHold drag; svstatus::local().active && box3d::propDragHold(viewer, hand, drag))
-    {
+    const bool         hosting = svstatus::local().active;
+    box3d::RagdollHold limb;
+    if (hosting ? localpose::host().hands.body(CL_SeatIndex(), hand, limb) : netrag::heldBody(CL_SeatIndex(), hand) != 0)
+        return "holding a ragdoll's limb";
+    if (box3d::PropDragHold drag; hosting && localpose::host().hands.drag(CL_SeatIndex(), hand, drag))
         return "dragging a big prop by its surface (drawn on it: vr_view_hands.cpp limbHold)";
-    }
     return nullptr;
 }
 
@@ -1045,19 +1057,23 @@ Result test(const hands::State& s, int hand, bool phase)
     const int  heldA = held::heldEntity(0), heldB = held::heldEntity(1);
     // (A ragdoll a hand holds by a limb, or a big prop it drags by its surface: the hands and the weapons pass into it,
     // as into a carried thing.)
-    box3d::RagdollHold  limbA, limbB;
-    box3d::PropDragHold dragA, dragB;
-    const int           ragA    = hosting && box3d::ragdollHold(cl.viewentity, 0, limbA) ? limbA.num
-                                  : hosting && box3d::propDragHold(cl.viewentity, 0, dragA)
-                                      ? dragA.num
-                                      : -1;
-    const int           ragB    = hosting && box3d::ragdollHold(cl.viewentity, 1, limbB) ? limbB.num
-                                  : hosting && box3d::propDragHold(cl.viewentity, 1, dragB)
-                                      ? dragB.num
-                                      : -1;
-    const glm::vec3     reachLo = lo - glm::vec3{2.f * most + 1.f}, reachHi = hi + glm::vec3{2.f * most + 1.f};
-    nearby.clear();
-    monsters.clear();
+    const auto grasped = [hosting](int hand)
+    {
+        if (!hosting)
+            return netrag::heldBody(CL_SeatIndex(), hand);
+        const auto&        contacts = localpose::host().hands;
+        box3d::RagdollHold limb;
+        if (contacts.body(CL_SeatIndex(), hand, limb))
+            return limb.num;
+        box3d::PropDragHold drag;
+        return contacts.drag(CL_SeatIndex(), hand, drag) ? drag.num : 0;
+    };
+    const int ragA = grasped(0), ragB = grasped(1);
+    auto&     live = candidates.live;
+    live.clear();
+    const glm::vec3 reachLo = lo - glm::vec3{2.f * most + 1.f}, reachHi = hi + glm::vec3{2.f * most + 1.f};
+    candidates.nearby.clear();
+    candidates.monsters.clear();
     for (int num = 1; num < cl.num_entities; num++)
     {
         const entity_t& e = cl_entities[num];
@@ -1086,7 +1102,8 @@ Result test(const hands::State& s, int hand, bool phase)
         {
             continue;
         }
-        const ModelcollideKind kind = kindOf(num, e, hosting);
+        bool                   alive = false;
+        const ModelcollideKind kind  = kindOf(num, e, hosting, &alive);
         if (kind == ModelcollideKind::None || (kind == ModelcollideKind::Object && (mode < 2 || prop)) ||
             (kind == ModelcollideKind::Monster && phase)) // (a held prop pushes things lying there)
         {
@@ -1101,10 +1118,12 @@ Result test(const hands::State& s, int hand, bool phase)
         if (p && !(p->hi.x < reachLo.x || p->hi.y < reachLo.y || p->hi.z < reachLo.z || p->lo.x > reachHi.x ||
                    p->lo.y > reachHi.y || p->lo.z > reachHi.z))
         {
-            nearby.pushBack(num);
+            candidates.nearby.pushBack(num);
             if (kind == ModelcollideKind::Monster)
             {
-                monsters.pushBack(num);
+                candidates.monsters.pushBack(num);
+                if (alive)
+                    live.pushBack(num);
             }
         }
     }
@@ -1115,8 +1134,8 @@ Result test(const hands::State& s, int hand, bool phase)
         th = {};
     if (th.num > 0)
     {
-        const entity_t& e  = cl_entities[th.num];
-        const Posed*    tp = hosting && liveMonster(th.num) && e.model ? posed(th.num, e) : nullptr;
+        const entity_t& e = cl_entities[th.num];
+        const Posed* tp = hosting && localpose::host().models.liveMonster(th.num) && e.model ? posed(th.num, e) : nullptr;
         const glm::vec3 origin{e.origin[0], e.origin[1], e.origin[2]};
         const glm::mat3 turn    = yawTurn(e);
         const bool      inFront = glm::dot(grip - (origin + turn * th.at), turn * th.n) > 0.f;
@@ -1128,18 +1147,8 @@ Result test(const hands::State& s, int hand, bool phase)
             th = Through{};
         }
     }
-    // (The live monsters near it, for its way into one.)
-    za::Vector<int>& live = liveNear;
-    live.clear();
-    for (const int num : monsters)
-    {
-        if (hosting && liveMonster(num))
-        {
-            live.pushBack(num);
-        }
-    }
-    result.stats.models = static_cast<int>(nearby.size());
-    if (nearby.empty())
+    result.stats.models = static_cast<int>(candidates.nearby.size());
+    if (candidates.nearby.empty())
     {
         return result;
     }
@@ -1198,7 +1207,8 @@ Result test(const hands::State& s, int hand, bool phase)
             const glm::vec3 entry   = moved.a + d * c.sIn;
             const glm::vec3 deepest = moved.a + d * c.sOut;
             float depth = glm::dot(entry - deepest, c.n); // of the part inside, below the surface it went in by
-            if (ray.blade && za::find(monsters.begin(), monsters.end(), c.owner) != monsters.end())
+            if (ray.blade &&
+                za::find(candidates.monsters.begin(), candidates.monsters.end(), c.owner) != candidates.monsters.end())
             {
                 sunk++;
                 sunkDepth = za::fmax(sunkDepth, depth);
@@ -1738,7 +1748,7 @@ void bench_f()
         glm::vec3 f, r, u;
         hands::angleVectors(s.headAngles, f, r, u);
         const Ray ray{s.head, s.head + f * 200.f, false};
-        nearby.clear();
+        candidates.nearby.clear();
         tris.clear();
         for (int num = 1; num < cl.num_entities; num++)
         {
@@ -1750,7 +1760,7 @@ void bench_f()
             }
             if (posed(num, e))
             {
-                nearby.pushBack(num);
+                candidates.nearby.pushBack(num);
             }
         }
         Stats st;
@@ -1812,7 +1822,7 @@ void bench_f()
         const Stats& st = res.stats;
         if (Cmd_Argc() > 2)
         {
-            for (const int num : nearby)
+            for (const int num : candidates.nearby)
             {
                 const Posed& p = qza::stableAt<Posed>(posedCache, num);
                 Con_Printf("  near: %d %s, drawn (%.0f %.0f %.0f)..(%.0f %.0f %.0f)\n",

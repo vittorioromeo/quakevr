@@ -16301,3 +16301,21 @@ hubgate, gusts, lightpines, rainwash and wetlook (their sections above) joined, 
 - Carved-water contents now use the same world as the collision query. Replicas execute decoded edits with rollback on mismatch. The network test checks a submerged crater point on both peers as well as the mesh and flood hash.
 - Shared the content index, BSP and hull queries, model loader, host timing and recovery, save synchronization, campaign selection, run choices and arena presets. Local menus keep synchronous launch and inventory queries. Isolated host work for poses, studio tools, scenario control and tests.
 - Automated checks included split-screen seats 1/2/4, local save/load and error recovery, multiplayer climbing, toolgun, portals, destruction and water. Movement and view yaw still registered on frame +1 in the flat input probe.
+
+### 2026-12-20 — client imports closed
+
+The 695 client imports from the server and mixed host at 3e0939cf31 reached 306 at
+adf9807c05 and then zero in regular and non-unity Windows objects. The symbol checker
+still uses the same ownership rules. The reverse and shared checks also stay at zero.
+This measures direct imports. It cannot certify multiplayer behavior by itself.
+
+- Remote movement replays climbs on the local copy of the map and receives the owner's
+  posture and shove feedback. The host reads a seat's motion on the same tick.
+- Guest flat button presses, kicks, held ragdolls, death camera identity and two-hand
+  gadget locking use replicated state. Opted-in clients also get flails, skewer loads,
+  ladder poses, setup screens and toolgun labels.
+- Shared geometry decides when flame supports disappear even on dedicated servers.
+  Texture colour matching shares the map cache. Local footstep pitch uses the seat's own
+  random stream. Single-player equipment saves, arena choices and bullet time remain local.
+- The mock driver, diagnostics and interactive tests register local operations at startup.
+  A hosted session supplies live data only for the duration of a call. See SPLITSCREEN.md.

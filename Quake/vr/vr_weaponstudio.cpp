@@ -4,6 +4,7 @@
 // armed humanoid preview, the markers drawn over the game's own view, the console commands, and the tests.
 // The window itself is vr_weaponstudio_ui.cpp.
 
+#include "vr_studio_world.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_rigstudio_scene.hpp"
@@ -856,14 +857,15 @@ void makePreview()
         code2           = 0;
         st.previewCode2 = 0;
     }
-    glm::vec3 at{};
-    float     yaw{};
-    if (!rigstudio::scene::previewPoint(st.ownerSeat, at, yaw))
+    glm::vec3   at{};
+    float       yaw{};
+    const auto* local = qvr::studio::local();
+    if (!local || !local->rig.previewPoint(st.ownerSeat, at, yaw))
     {
         Con_Printf("weaponstudio preview: there is no player here to stand one in front of\n");
         return;
     }
-    const int ent = rigstudio::grid::spawn(st.previewKind, code, code2, at, yaw);
+    const int ent = local->grid.spawn(st.ownerSeat, st.previewKind, code, code2, at, yaw);
     if (!ent)
     {
         Con_Printf("weaponstudio preview: %s could not be placed here\n", spawn);
@@ -896,7 +898,7 @@ void removePreview()
     st.wantRemove = false;
     if (!st.preview.made)
         return;
-    if (rigstudio::grid::remove(st.preview.ent, st.ownerSeat))
+    if (const auto* local = qvr::studio::local(); local && local->grid.remove(st.preview.ent, st.ownerSeat))
         Con_Printf("weaponstudio preview: subject %d removed\n", st.preview.ent);
     st.preview = Preview{};
 }
@@ -2007,7 +2009,7 @@ void align_f()
 
 void open_f()
 {
-    if (seat::devToolRefused("weaponstudio"))
+    if (seat::devToolRefused("weaponstudio") || !qvr::studio::canOpen("weaponstudio"))
     {
         return;
     }

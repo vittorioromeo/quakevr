@@ -102,7 +102,7 @@ Quake/vr/vr_water.cpp|layersSite jobs::Site Process-wide worker statistics for w
 Quake/vr/vr_water.cpp|meshSite jobs::Site Process-wide worker statistics for water mesh.
 Quake/vr/vr_normalmaps.cpp|normalmapSite jobs::Site Process-wide worker statistics for normal map generation.
 Quake/vr/vr_ragdoll_server.cpp|records SharedWorld Each active physics entity has one authoritative pose for all snapshot recipients.
-Quake/vr/vr_ragdoll_server.cpp|local LocalSink One listen view dispatcher forwards poses to the local seats on the main thread.
+Quake/vr/vr_body_queries.cpp|localQueries LocalSink Read-only local physics queries and immediate editor overlays registered at engine startup.
 Quake/vr/vr_agrigbase.cpp|rigbaseState AssetCache Model measurements and derived rows depend on the mounted rig files and their generations.
 Quake/vr/vr_local_events.cpp|observers LocalSink Synchronous setting and test notifications for the local UI and voice notes only.
 Quake/vr/vr_music.cpp|musicCache Process Process-wide GOG install path and one-time missing-track log cache.
@@ -505,7 +505,7 @@ Quake/vr/vr_coil.cpp|coilScratch Scratch Reusable coil buffers, released at map 
 Quake/vr/vr_crates.cpp|kept Cache Generation plans are shared for an installed game.
 Quake/vr/vr_crates.cpp|sightCache Cache Visibility data belongs to the map.
 Quake/vr/vr_debris.cpp|kept Cache Generation plans are shared for an installed game.
-Quake/vr/vr_debris.cpp|cache Cache Shared debris data follows world and game resources.
+Quake/vr/vr_debris_colour.cpp|cache Cache Shared debris data follows world and game resources.
 Quake/vr/vr_debris.cpp|debrisScratch Scratch Reusable debris buffers, released at map change.
 Quake/vr/vr_decals.cpp|decalsScratch Scratch Reusable decals buffers, released at map change.
 Quake/vr/vr_dents.cpp|dentsState Cache Deformations are associated with bodies in the scene.
@@ -773,3 +773,22 @@ Quake/vr/vr_ragtool_session.cpp|localWorkbench LocalSink One local workbench, bo
 Quake/vr/vr_scenario_session.cpp|localRunner LocalSink Startup binding of the local test runner and read-only scene status.
 Quake/vr/vr_scenario_view.cpp|config Cache Command-line test settings are excluded during a local config write. Holds the live string pointers only until the write finishes.
 Quake/vr/vr_geomod_index.cpp|worldOps LocalSink Same-thread geometry runtime for the active host or remote replica.
+Quake/vr/vr_studio_world.cpp|localWorld LocalSink Local editor and fixture functions bound once at startup. No active world means no usable operations.
+Quake/vr/vr_rigseq.cpp|rs Cache Sequence playback belongs to shared scene entities. ClientWorld clears the plays and map teardown releases their storage.
+Quake/vr/vr_local_motion.cpp|localPlayers LocalSink Immediate movement and identity queries keyed by the caller's local seat.
+Quake/vr/vr_seat_fixtures.cpp|localTests LocalSink Interactive test operations bound at startup. No player or map data.
+Quake/vr/vr_ragdoll_view.cpp|observer LocalSink One listen view dispatcher forwards poses to the local seats on the main thread.
+Quake/vr/vr_avatar_pitch.cpp|exits Scratch Water-exit ledge IDs used by the current pose lookup only.
+Quake/vr/vr_modelcollide.cpp|candidates Scratch Nearby colliders and their live subset are reset for each hand's query.
+Quake/vr/vr_posture_queries.cpp|bodyProvider LocalSink Server stance samples and compiled collision queries bound once without retaining player data.
+Quake/vr/vr_box3d_flail.cpp|flails SharedWorld Physics head bodies and history are indexed by server edict in the current world.
+Quake/vr/vr_box3d_flail.cpp|requested PerMapConnection A flail head subscription is valid only for the current connection and map.
+Quake/vr/vr_prepare_hosted.cpp|cacheJobs LocalSink Immutable preparation callbacks bound at startup for the installer cache passes.
+Quake/vr/vr_solo.cpp|campaign LocalSink Single-player campaign fields and arena operations registered at startup.
+Quake/vr/vr_backend_mock.cpp|cameras Device One mock headset camera override and its two eye probes, reset together.
+Quake/vr/vr_ladder_scene.cpp|scene Cache Ladder poses displayed in the current world, cleared on map change.
+Quake/vr/vr_ladders.cpp|subscribers PerMapConnection Each remote ladder subscriber retains its own pending page boundaries.
+Quake/vr/vr_mapui.cpp|source LocalSink Immutable local map queries registered at startup. No player or connection data.
+Quake/vr/vr_setup_server.cpp|optionScreens SharedWorld Button placements belong to the server map. Views supply their own option values and visibility.
+Quake/vr/vr_permanent.cpp|subscribers PerMapConnection Per-connection map label opt-in and reliable paging cursor expire at map change or disconnect.
+Quake/vr/vr_backend_mock.cpp|overrides Device A single mock headset supplies tracking and controller glides to its active view.

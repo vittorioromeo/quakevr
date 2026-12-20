@@ -1,3 +1,4 @@
+#include "vr_deathview.hpp"
 // vr_netragdoll.cpp -- the server's ragdolls drawn by a remote client as the server has them (see the header; ragsync).
 
 #include "vr_netrag_wire.hpp"
@@ -84,7 +85,7 @@ struct ClientRags
 {
     BodyLog          log;
     za::Vector<Ring> rings;
-    int              holding{}; // union of this seat's two-bit hand masks in the current snapshot
+    int              held[2]{}; // ragdoll entity owned by each hand in this seat's current snapshot
     za::U32          stamp{0};
     long long        parsed{0}, rejected{0}; // records read, and those whose rig did not fit (drawn animated)
 };
@@ -156,7 +157,7 @@ void bodylog_f()
     const float  radius  = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 400.f;
     const int    seatId  = Cmd_LocalSeat();
     if (svstatus::local().active)
-        startHostedLog(seatId, seconds, radius);
+        qvr::svstatus::queries().logBodies(seatId, seconds, radius);
     else
         seat::withLocalSeat(seatId, [&](const SeatCtx& ctx) { rags(ctx).log.begin(seconds, radius, "cl"); });
 }
@@ -348,7 +349,11 @@ void clientParse(const SeatCtx& ctx)
         r->rig   = rig;
     }
     r->seen = state.stamp;
-    state.holding |= in.heldBy;
+    if (flags & ownDeathDollFlag)
+        deathview::receiveDoll(ctx, num);
+    for (int h = 0; h < 2; ++h)
+        if (in.heldBy & (1 << h))
+            state.held[h] = num;
     if (r->n > 0 && !(in.time > r->at(r->n - 1).time))
     {
         return; // (the same pose: its record unchanged, read again with each snapshot)
@@ -369,7 +374,8 @@ void clientSnapshotBegin(const SeatCtx& ctx)
 {
     auto& state = rags(ctx);
     ++state.stamp;
-    state.holding = 0;
+    deathview::receiveDoll(ctx, 0);
+    state.held[0] = state.held[1] = 0;
 }
 
 void clientSnapshotEnd(const SeatCtx& ctx)
@@ -384,14 +390,14 @@ void clientSnapshotEnd(const SeatCtx& ctx)
     }
 }
 
-bool holdsBody(int seatIndex, int hand)
+int heldBody(int seatIndex, int hand)
 {
-    bool holding = false;
+    int holding = 0;
     seat::withLocalSeat(seatIndex,
                         [&](const SeatCtx& ctx)
     {
         const auto* data = seat::partIfMade<ClientRags>(ctx.mutableSeat(), seat::Part::NetRagdoll);
-        holding          = data && (data->holding & (1 << hand));
+        holding          = data && (hand == 0 || hand == 1) ? data->held[hand] : 0;
     });
     return holding;
 }
@@ -443,8 +449,8 @@ void clientClear(const SeatCtx& ctx)
         if (r.num != 0)
             dropRing(r);
     data->rings.clear();
-    data->holding = 0;
-    data->log     = {};
+    data->held[0] = data->held[1] = 0;
+    data->log                     = {};
 }
 
 void logFrame(const SeatCtx& ctx)

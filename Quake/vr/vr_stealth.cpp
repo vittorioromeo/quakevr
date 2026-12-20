@@ -1,3 +1,5 @@
+#include "vr_seat_observations.hpp"
+#include "vr_world_probes.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_stealth_observation.hpp"
@@ -423,7 +425,7 @@ void liftFrame(LiftLog& liftLog)
     if (liftLog.lift)
     {
 
-        const int way = liftDirection(liftLog.lift);
+        const int way = qvr::seatobs::fixture().world.debug.liftDirection(liftLog.lift);
         if (way != liftLog.way)
         {
             liftReport(liftLog);
@@ -432,7 +434,7 @@ void liftFrame(LiftLog& liftLog)
 
     if (cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
         return;
-    const auto rider = sampleRide(cl.viewentity, false);
+    const auto rider = qvr::seatobs::fixture().world.debug.ride(cl.viewentity, false);
     const int  lift  = rider.lift < cl.num_entities ? rider.lift : 0;
     if (!lift)
     {
@@ -502,7 +504,7 @@ void VR_DebugLiftDrawn(const entity_t* e, const float* drawn)
         return;
     }
 
-    const auto rider = sampleRide(num, true);
+    const auto rider = qvr::seatobs::fixture().world.debug.ride(num, true);
     const int  lift  = rider.lift < cl.num_entities ? rider.lift : 0;
     if (!lift)
         return;
@@ -551,6 +553,6 @@ void drawMeterImpl(const glm::vec3& head, const glm::vec3& top, float dist, cons
 void debugFrame()
 {
     if (vr_stealth_debug_meters.value && cl.worldmodel)
-        meters(hands::current().head);
+        qvr::seatobs::fixture().world.debug.meters(hands::current().head);
 }
 } // namespace qvr::stealth

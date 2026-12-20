@@ -1,3 +1,5 @@
+#include "vr_pose_hosts.hpp"
+#include "vr_svstatus.hpp"
 // vr_wounds.cpp -- see vr_wounds.hpp.
 
 #include "vr_wound_hosted.hpp"
@@ -1368,7 +1370,8 @@ bool strikePrecise(za::Span<const Capsule> caps,
     {
         at = org; // (already inside where the line starts: it started inside, a muzzle pressed into you)
     }
-    selfshot::notePreciseWound(glm::distance(at, org), part);
+    if (qvr::svstatus::local().active)
+        qvr::localpose::host().wounds.notePrecise(glm::distance(at, org), part);
     if (partOut)
     {
         *partOut = part;
@@ -3985,8 +3988,8 @@ bool dripPoint(const entity_t& e, int num, float below, glm::vec3& at, float& lo
 
 void dummyReset_f()
 {
-    const int found = visitDummies(cl_max_edicts,
-                                   [](int i)
+    const int found = qvr::localpose::host().wounds.visitDummies(cl_max_edicts,
+                                                                 [](int i)
     {
         dents::forget(&cl_entities[i]);
         bloodstream::forget(i, true);

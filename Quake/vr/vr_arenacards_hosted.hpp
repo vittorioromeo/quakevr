@@ -21,7 +21,4 @@ struct Offer
     int  held{0}; // the perks the run holds, and the pool's size (the footer)
     int  pool{maxCards};
 };
-bool canOffer();
-bool debugOffer();
-int  pollOffer(Offer& data, int pick, bool countHeld, bool& accepted);
 } // namespace qvr::arenacards
