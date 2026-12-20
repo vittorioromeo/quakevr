@@ -21,12 +21,17 @@
 #include "vr_flamewobble.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
+#include "tunables/vr_tunables_misc_w.hpp"
 #include "vr_geom.hpp"
 #include "vr_hands.hpp"
 #include "vr_held.hpp"
 #include "vr_mem.hpp"
 #include "vr_particles.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
+#include "vr_weather.hpp"
+#include "vr_wind.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcpy.hpp"
@@ -37,6 +42,7 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sin.hpp"
 
 
 namespace qvr::flamewobble
@@ -58,6 +64,10 @@ constexpr float gustShare  = 0.5f;        // at this share of the hand's speed
 constexpr float jumpSpeed  = 15.f;        // m/s: faster is a jump (a teleport, tracking lost and found): no push
 constexpr float subStep    = 1.f / 120.f; // seconds: the springs' longest step
 constexpr float handSmooth = 0.03f; // seconds: the hands' speeds smoothed over about this (a frame's jitter is no push)
+constexpr float windMost   = 0.65f; // the most the wind leans a flame (33 degrees)
+constexpr float lookAgain  = 12.f;  // units a flame is carried before the sky over it is looked at again,
+constexpr float lookPause  = 0.1f;  // ... and the seconds between two looks
+constexpr int   looksFrame = 8;     // flames looked at a frame
 constexpr za::UIntPtrT sourceBit = za::UIntPtrT{1} << (sizeof(za::UIntPtrT) * 8 - 1); // sources' keys (not pointers)
 
 struct Wobble
@@ -77,14 +87,26 @@ struct Source
     int          carrier;
 };
 
+// The sky over a flame, on a map with a wind.
+struct Shelter
+{
+    glm::vec3 at{0.f}; // its middle now
+    glm::vec3 lookedAt{0.f};
+    double    time{-1.0}; // cl.time it was looked at (-1: not yet)
+    float     sky{0.f};   // then: 0 a roof .. 1 the open
+    float     open{0.f};  // eased
+    int       frame{-1};  // host_framecount it was last there
+};
+
 struct FlamewobbleSprings
 {
-    ankerl::unordered_dense::map<za::UIntPtrT, Wobble> wobbles;
+    ankerl::unordered_dense::map<za::UIntPtrT, Wobble>  wobbles;
+    ankerl::unordered_dense::map<za::UIntPtrT, Shelter> shelters;
     za::Vector<Source> sources;     // the flames drawn by their own code, registered since the last frame()
     za::Vector<Source> lastSources; // ... the last frame's (vr_flame_wobble_info)
     auto               members()
     {
-        return mem::list(wobbles, sources, lastSources);
+        return mem::list(wobbles, shelters, sources, lastSources);
     }
 };
 mem::Cache<FlamewobbleSprings> springs{"flame wobble", mem::MapChange | mem::GameDirChange | mem::ModelReload};
@@ -108,10 +130,12 @@ int    pushes = 0, looked = 0; // since vr_flame_wobble_info
     return za::clamp(vr_flame_wobble_strength.value, 0.f, 4.f);
 }
 
-// A map flame model (progs/flame2.mdl, which has no stick): its frame's foot and top along its own z (model units).
+// A map flame model which is nothing but fire (progs/flame2.mdl, AD's pyre): its frame's foot and top along its own z
+// (model units).
 [[nodiscard]] bool flameModel(const entity_t& e, float& base, float& top)
 {
-    if (!e.model || e.model->type != mod_alias || e.alpha == ENTALPHA_ZERO || !modelmeta::is(e.model, modelmeta::Id::Flame2))
+    if (!e.model || e.model->type != mod_alias || e.alpha == ENTALPHA_ZERO ||
+        (!modelmeta::is(e.model, modelmeta::Id::Flame2) && !modelmeta::is(e.model, modelmeta::Id::AdFlameBig)))
     {
         return false;
     }
@@ -124,6 +148,23 @@ int    pushes = 0, looked = 0; // since vr_flame_wobble_info
     base              = hdr->scale_origin[2] + hdr->scale[2] * frame.bboxmin.v[2];
     top               = hdr->scale_origin[2] + hdr->scale[2] * frame.bboxmax.v[2];
     return top > base;
+}
+
+// `fn` for the map's statics, then for its live entities.
+template <typename F>
+void forEachEntity(F&& fn)
+{
+    for (int i = 0; i < cl.num_statics; i++)
+    {
+        fn(cl_static_entities[i], "static flame", i);
+    }
+    for (int i = 1; i < cl.num_entities; i++)
+    {
+        if (const entity_t& e = cl_entities[i]; e.msgtime == cl.mtime[0])
+        {
+            fn(e, "flame entity", i);
+        }
+    }
 }
 
 [[nodiscard]] float distanceToSegment(const glm::vec3& p, const glm::vec3& a, const glm::vec3& b)
@@ -239,7 +280,7 @@ void readHands(const hands::State& s, float dt)
 // The map's flame models near a fast hand (the statics and the live entities).
 void pushModels()
 {
-    const auto look = [](const entity_t& e)
+    const auto look = [](const entity_t& e, const char*, int)
     {
         const glm::vec3 origin{e.origin[0], e.origin[1], e.origin[2]};
         const float     scale  = ENTSCALE_DECODE(e.scale);
@@ -250,7 +291,7 @@ void pushModels()
             return;
         }
         float base = 0.f, top = 0.f;
-        if (!flameModel(e, base, top))
+        if (!flameModel(e, base, top) || !modelmeta::is(e.model, modelmeta::Id::Flame2)) // (AD's pyre: too big for a hand)
         {
             return;
         }
@@ -261,18 +302,138 @@ void pushModels()
                   (top - base) * scale,
                   -1);
     };
-    for (int i = 0; i < cl.num_statics; i++)
+    forEachEntity(look);
+}
+
+// ---- The wind ------------------------------------------------------------------------------------------------------
+
+// The map's fires with a stick or a bowl in their model: it stands, their tongues of fire bend. Their fire's foot and
+// top (model units).
+struct Standing
+{
+    modelmeta::Id model;
+    float         base, top;
+};
+constexpr Standing standing[] = {
+    {modelmeta::Id::Flame, 1.28f, 30.8f},
+    {modelmeta::Id::AdBrazierShort, 0.f, 33.f},
+    {modelmeta::Id::AdBrazierTall, 0.f, 30.f},
+    {modelmeta::Id::AdLongTorch, 12.f, 25.f},
+};
+
+[[nodiscard]] bool windBends(const entity_t& e, float& base, float& top)
+{
+    if (!e.model || e.model->type != mod_alias)
     {
-        look(cl_static_entities[i]);
+        return false;
     }
-    for (int i = 1; i < cl.num_entities; i++)
+    const auto& info = modelmeta::get(e.model);
+    for (const Standing& s : standing)
     {
-        const entity_t& e = cl_entities[i];
-        if (e.msgtime == cl.mtime[0])
+        if (info.is(s.model))
         {
-            look(e);
+            base = s.base;
+            top  = s.top;
+            return e.alpha != ENTALPHA_ZERO;
         }
     }
+    return flameModel(e, base, top);
+}
+
+// How open the sky is over `p`: straight up and 35 degrees aslant four ways, three of the five the open (a torch on an
+// outer wall, in its corner).
+[[nodiscard]] float openSky(const glm::vec3& p)
+{
+    constexpr float     s = 0.57f, c = 0.82f;
+    constexpr glm::vec3 ways[5] = {{0.f, 0.f, 1.f}, {s, 0.f, c}, {-s, 0.f, c}, {0.f, s, c}, {0.f, -s, c}};
+    int                 open    = 0;
+    for (const glm::vec3& way : ways)
+    {
+        open += open < 3 && worldtrace::seesSky(p, way) ? 1 : 0;
+    }
+    return static_cast<float>(open) / 3.f;
+}
+
+// How far the wind leans a flame in the open at `p` now: the gust there, over the steady wind's slow waver.
+[[nodiscard]] glm::vec2 windLean(const glm::vec3& p, double now)
+{
+    const float players = za::clamp(vr_grass_wind.value, 0.f, 2.5f);
+    glm::vec2   lean    = gusts::at(glm::vec2{p}) * (za::clamp(vr_wind_flames.value, 0.f, 4.f) * za::min(players, 1.f));
+    glm::vec2   dir{0.f};
+    float       strength = 0.f;
+    if (weather::wind(dir, strength))
+    {
+        const float t     = static_cast<float>(now);
+        const float phase = p.x * 0.013f + p.y * 0.017f;
+        const float waver = 0.6f + 0.25f * za::sin(t * 1.3f + phase) + 0.15f * za::sin(t * 3.1f + phase * 2.3f);
+        lean += dir * (za::clamp(vr_wind_flames_calm.value, 0.f, 1.f) * za::min(players * strength, 4.f) * waver);
+    }
+    const float l = glm::length(lean);
+    return l > windMost ? lean * (windMost / l) : lean;
+}
+
+// The wind on a flame whose middle is at `at`, on its spring; `looks`: how many more flames may look for the sky this frame.
+void blow(za::UIntPtrT key, const glm::vec3& at, double now, float dt, int& looks)
+{
+    Shelter& s       = springs.shelters[key];
+    s.at             = at;
+    s.frame          = host_framecount;
+    const bool first = s.time < 0.0;
+    if (looks > 0 && (first || (glm::distance(at, s.lookedAt) > lookAgain &&
+                                (now < s.time || now - s.time >= static_cast<double>(lookPause)))))
+    {
+        --looks;
+        s.lookedAt = at;
+        s.time     = za::max(now, 0.0);
+        s.sky      = openSky(at);
+        s.open     = first ? s.sky : s.open;
+    }
+    s.open += za::clamp(s.sky - s.open, -dt / DOOR_TIME, dt / DOOR_TIME);
+    if (s.open <= 0.f)
+    {
+        return;
+    }
+    Wobble& wb = springs.wobbles[key];
+    wb.force += windLean(at, now) * (s.open * omega * omega); // (the spring at rest there: leant that far)
+    wb.pushedFrame = host_framecount;
+}
+
+void blowAll(double now, float dt)
+{
+    int        looks = looksFrame;
+    const auto model = [&](const entity_t& e, const char*, int)
+    {
+        float base = 0.f, top = 0.f;
+        if (windBends(e, base, top))
+        {
+            const glm::vec3 up = held::axesFromAngles(e.angles, false)[2];
+            blow(reinterpret_cast<za::UIntPtrT>(&e),
+                 geom::vec(e.origin) + up * ((base + top) * 0.5f * ENTSCALE_DECODE(e.scale)),
+                 now,
+                 dt,
+                 looks);
+        }
+    };
+    forEachEntity(model);
+    for (const Source& src : springs.sources)
+    {
+        blow(src.key, src.foot + glm::vec3{0.f, 0.f, src.height * 0.5f}, now, dt, looks);
+    }
+    erase_if(springs.shelters, [](const auto& pair) { return pair.second.frame != host_framecount; });
+}
+
+[[nodiscard]] Blown blownOf(za::UIntPtrT key, const Shelter& s)
+{
+    Blown      b;
+    const auto it = springs.wobbles.find(key);
+    b.at          = s.at;
+    b.lean        = it != springs.wobbles.end() ? it->second.lean : glm::vec2{0.f};
+    b.sky         = s.sky;
+    b.open        = s.open;
+    b.looked      = s.time >= 0.0;
+    b.stays       = !(key & sourceBit) && reinterpret_cast<const entity_t*>(key) >= cl_static_entities &&
+                    reinterpret_cast<const entity_t*>(key) < cl_static_entities + MAX_STATIC_ENTITIES;
+    return b;
 }
 
 void step(float dt)
@@ -325,6 +486,21 @@ void info_f()
                pushes,
                looked);
     pushes = looked = 0;
+    int   open = 0, partly = 0;
+    float most = 0.f;
+    for (const auto& [key, s] : springs.shelters)
+    {
+        open += s.sky >= 1.f ? 1 : 0;
+        partly += s.sky > 0.f && s.sky < 1.f ? 1 : 0;
+        most = za::max(most, glm::length(blownOf(key, s).lean));
+    }
+    Con_Printf("flame wind: %s; %d flames, %d in the open, %d partly, %d under a roof; the most lean now %.2f\n",
+               windy() ? "blowing" : "none here",
+               static_cast<int>(springs.shelters.size()),
+               open,
+               partly,
+               static_cast<int>(springs.shelters.size()) - open - partly,
+               static_cast<double>(most));
     for (int h = 0; h < 2; h++)
     {
         Con_Printf("  %s hand at %.1f %.1f %.1f, %.2f m/s%s\n",
@@ -363,17 +539,7 @@ void info_f()
             index                 = i;
         }
     };
-    for (int i = 0; i < cl.num_statics; i++)
-    {
-        consider(cl_static_entities[i], "static flame", i);
-    }
-    for (int i = 1; i < cl.num_entities; i++)
-    {
-        if (cl_entities[i].msgtime == cl.mtime[0])
-        {
-            consider(cl_entities[i], "flame entity", i);
-        }
-    }
+    forEachEntity(consider);
     if (kind)
     {
         Con_Printf("  nearest flame model: %s %d, %.0f units off, foot %.1f %.1f %.1f, top %.1f %.1f %.1f\n",
@@ -420,8 +586,14 @@ void frame()
     {
         return;
     }
-    lastFrame = host_framecount;
-    if (!vr_flame_wobble.value || !cl.worldmodel || cls.state != ca_connected)
+    lastFrame          = host_framecount;
+    const bool playing = cl.worldmodel && cls.state == ca_connected;
+    const bool wind    = playing && windy();
+    if (!wind)
+    {
+        springs.shelters.clear();
+    }
+    if (!playing || (!vr_flame_wobble.value && !wind))
     {
         springs.wobbles.clear();
         springs.sources.clear();
@@ -433,7 +605,7 @@ void frame()
     const float  dt  = lastTime >= 0.0 ? static_cast<float>(za::clamp(now - lastTime, 0.0, 0.1)) : 0.f;
     lastTime         = now;
     readHands(hands::current(), dt);
-    if ((handNow[0].fast || handNow[1].fast) && strength() > 0.f && dt > 0.f)
+    if (vr_flame_wobble.value && (handNow[0].fast || handNow[1].fast) && strength() > 0.f && dt > 0.f)
     {
         pushModels();
         for (const Source& src : springs.sources)
@@ -452,6 +624,10 @@ void frame()
             }
         }
     }
+    if (wind)
+    {
+        blowAll(now, dt);
+    }
     step(dt);
     springs.lastSources.clear();
     for (const Source& src : springs.sources)
@@ -463,7 +639,7 @@ void frame()
 
 glm::vec2 source(za::U32 key, const glm::vec3& foot, float height, int carrier)
 {
-    if (!vr_flame_wobble.value)
+    if (!vr_flame_wobble.value && !windy())
     {
         return glm::vec2{0.f};
     }
@@ -480,6 +656,40 @@ bool wobbling(const entity_t* e)
 {
     return e && !springs.wobbles.empty() &&
            springs.wobbles.find(reinterpret_cast<za::UIntPtrT>(e)) != springs.wobbles.end();
+}
+
+bool windy()
+{
+    glm::vec2 dir;
+    float     strength = 0.f;
+    return vr_grass_wind.value > 0.f && (gusts::gusty() || (weather::wind(dir, strength) && strength > 0.f));
+}
+
+glm::vec2 blown(const entity_t* e)
+{
+    if (springs.shelters.empty())
+    {
+        return glm::vec2{0.f};
+    }
+    const auto it = springs.wobbles.find(reinterpret_cast<za::UIntPtrT>(e));
+    return it != springs.wobbles.end() ? it->second.lean : glm::vec2{0.f};
+}
+
+int blownCount()
+{
+    return static_cast<int>(springs.shelters.size());
+}
+
+Blown blownAt(int i)
+{
+    const auto it = springs.shelters.begin() + i;
+    return blownOf(it->first, it->second);
+}
+
+Blown blownSource(za::U32 key)
+{
+    const auto it = springs.shelters.find(sourceBit | key);
+    return it != springs.shelters.end() ? blownOf(it->first, it->second) : Blown{};
 }
 
 void leanModel(const entity_t* e, float matrix[16])
@@ -511,6 +721,7 @@ void leanModel(const entity_t* e, float matrix[16])
 void clear()
 {
     springs.wobbles.clear();
+    springs.shelters.clear();
     springs.sources.clear();
     roomKnown = false;
     lastTime  = -1.0;

@@ -26,7 +26,7 @@
 #include "vr_geomodtex.hpp"
 #include "vr_lightfixtures.hpp"
 #include "vr_palette.h"
-#include "tunables/vr_tunables_misc_s.hpp"
+#include "tunables/vr_tunables_shootlights.hpp"
 
 namespace qvr::shootlights
 {
@@ -177,6 +177,41 @@ void span(const za::Vector<za::U8>& occupied, int n, int& start, int& len)
     }
     const za::SizeT n = strlen(name);
     return n > 4 && !q_strcasecmp(name + n - 4, "skip");
+}
+
+// Region `r` of `out`'s labels: its texels `own`.
+[[nodiscard]] Region regionOf(const TexLamps& out, int r, const za::Vector<int>& own)
+{
+    const int          W = out.W, H = out.H;
+    za::Vector<za::U8> cols(static_cast<za::SizeT>(W), 0), rows(static_cast<za::SizeT>(H), 0);
+    for (const int j : own)
+    {
+        cols[static_cast<za::SizeT>(j % W)] = 1;
+        rows[static_cast<za::SizeT>(j / W)] = 1;
+    }
+    Region g;
+    span(cols, W, g.x0, g.w);
+    span(rows, H, g.y0, g.h);
+    g.texels  = static_cast<int>(own.size());
+    g.band    = g.w == W || g.h == H;
+    double cs = 0.0, ct = 0.0;
+    for (const int j : own)
+    {
+        cs += wrapIndex(j % W - g.x0, W) + 0.5;
+        ct += wrapIndex(j / W - g.y0, H) + 0.5;
+    }
+    g.cs = cs / static_cast<double>(own.size());
+    g.ct = ct / static_cast<double>(own.size());
+    g.mask.assign(static_cast<za::SizeT>(g.w) * static_cast<za::SizeT>(g.h), 0);
+    for (int v = 0; v < g.h; v++)
+    {
+        for (int u = 0; u < g.w; u++)
+        {
+            const za::U8 l = out.label[static_cast<za::SizeT>(wrapIndex(g.y0 + v, H) * W + wrapIndex(g.x0 + u, W))];
+            g.mask[static_cast<za::SizeT>(v * g.w + u)] = l == static_cast<za::U8>(r) ? 1 : 0;
+        }
+    }
+    return g;
 }
 
 // `t`'s own regions (findRegions: those of its animation too).
@@ -350,42 +385,12 @@ void ownRegions(const texture_t* t, TexLamps& out, bool usePaint)
     }
     for (int r = 0; r < regions; r++)
     {
-        const za::Vector<int>& own = each[static_cast<za::SizeT>(r)];
-        za::Vector<za::U8>     cols(static_cast<za::SizeT>(W), 0), rows(static_cast<za::SizeT>(H), 0);
-        for (const int j : own)
-        {
-            cols[static_cast<za::SizeT>(j % W)] = 1;
-            rows[static_cast<za::SizeT>(j / W)] = 1;
-        }
-        Region g;
-        span(cols, W, g.x0, g.w);
-        span(rows, H, g.y0, g.h);
-        g.texels  = static_cast<int>(own.size());
-        g.band    = g.w == W || g.h == H;
-        double cs = 0.0, ct = 0.0;
-        for (const int j : own)
-        {
-            cs += wrapIndex(j % W - g.x0, W) + 0.5;
-            ct += wrapIndex(j / W - g.y0, H) + 0.5;
-        }
-        g.cs = cs / static_cast<double>(own.size());
-        g.ct = ct / static_cast<double>(own.size());
-        g.mask.assign(static_cast<za::SizeT>(g.w) * static_cast<za::SizeT>(g.h), 0);
-        for (int v = 0; v < g.h; v++)
-        {
-            for (int u = 0; u < g.w; u++)
-            {
-                const za::U8 l = out.label[static_cast<za::SizeT>(wrapIndex(g.y0 + v, H) * W + wrapIndex(g.x0 + u, W))];
-                g.mask[static_cast<za::SizeT>(v * g.w + u)] = l == static_cast<za::U8>(r) ? 1 : 0;
-            }
-        }
-        out.regions.pushBack(ZA_MOVE(g));
+        out.regions.pushBack(regionOf(out, r, each[static_cast<za::SizeT>(r)]));
     }
 }
 
-} // namespace
-
-void findRegions(const texture_t* t, TexLamps& out, bool usePaint)
+// The lamps of `t`: its own, or its animation's.
+void lampRegions(const texture_t* t, TexLamps& out, bool usePaint)
 {
     ownRegions(t, out, usePaint);
     if (!t || !out.regions.empty() || !t->anim_next || neverLamp(t->name) || geomodtex::marksOf(t->name).lightShoot != 1)
@@ -416,6 +421,99 @@ void findRegions(const texture_t* t, TexLamps& out, bool usePaint)
                 break;
             }
         }
+    }
+}
+
+// screens: the computer screens of `t` (screens.txt) after its lamps in `out`, each one region, exactly its area: none
+// grown, closed or joined to the next. Its lamps stay if a shot breaks them, but one mostly under a screen is the
+// screen's (emptied: the others keep their numbers, a saved game's keys).
+void addScreens(const texture_t* t, TexLamps& out)
+{
+    if (!t || t->width == 0 || t->height == 0 || t->width > labelTexMost || t->height > labelTexMost || neverLamp(t->name))
+    {
+        return;
+    }
+    const int                         W = static_cast<int>(t->width), H = static_cast<int>(t->height);
+    const za::SizeT                   n = static_cast<za::SizeT>(W) * static_cast<za::SizeT>(H);
+    za::Vector<geomodtex::ScreenArea> areas;
+    if (!geomodtex::screensOf(t->name, W, H, reinterpret_cast<const za::U8*>(t + 1), areas))
+    {
+        return;
+    }
+    if (!markedShootable(out) || out.label.size() != n)
+    {
+        out.label.assign(n, noRegion);
+        out.regions.clear();
+    }
+    out.W                 = W;
+    out.H                 = H;
+    const za::SizeT lamps = out.regions.size();
+    if (lamps + areas.size() >= noRegion)
+    {
+        return;
+    }
+    za::Vector<int> under(lamps, 0);
+    for (za::SizeT k = 0; k < areas.size(); k++)
+    {
+        const geomodtex::ScreenArea& a = areas[k];
+        Region                       g;
+        g.x0     = a.x0;
+        g.y0     = a.y0;
+        g.w      = a.x1 - a.x0;
+        g.h      = a.y1 - a.y0;
+        g.cs     = g.w * 0.5;
+        g.ct     = g.h * 0.5;
+        g.screen = true;
+        g.mask.assign(static_cast<za::SizeT>(g.w) * static_cast<za::SizeT>(g.h), 0);
+        for (int v = 0; v < g.h; v++)
+        {
+            for (int u = 0; u < g.w; u++)
+            {
+                za::U8& label = out.label[static_cast<za::SizeT>((a.y0 + v) * W + a.x0 + u)];
+                if (za::min(u, g.w - 1 - u) + za::min(v, g.h - 1 - v) < a.corner || (label != noRegion && label >= lamps))
+                {
+                    continue; // (a cut corner; another screen's)
+                }
+                if (label != noRegion)
+                {
+                    under[label]++;
+                }
+                label                                       = static_cast<za::U8>(lamps + k);
+                g.mask[static_cast<za::SizeT>(v * g.w + u)] = 1;
+                g.texels++;
+            }
+        }
+        out.regions.pushBack(ZA_MOVE(g));
+    }
+    for (za::SizeT r = 0; r < lamps; r++)
+    {
+        if (under[r] == 0)
+        {
+            continue;
+        }
+        const bool      gone = under[r] * 2 >= out.regions[r].texels;
+        za::Vector<int> own;
+        for (za::SizeT i = 0; i < n; i++)
+        {
+            if (out.label[i] == r)
+            {
+                out.label[i] = gone ? noRegion : out.label[i];
+                own.pushBack(static_cast<int>(i));
+            }
+        }
+        out.regions[r] = gone || own.empty() ? Region{} : regionOf(out, static_cast<int>(r), own);
+    }
+    out.screens = true;
+}
+
+} // namespace
+
+void findRegions(const texture_t* t, TexLamps& out, bool usePaint, bool screens)
+{
+    lampRegions(t, out, usePaint);
+    if (screens)
+    {
+        addScreens(t, out);
     }
 }
 
@@ -530,11 +628,15 @@ void surfaceLamps(World& w, const qmodel_t& m, int item, int sub, za::Vector<glm
                               : onFaceTexels;
     for (za::SizeT r = 0; r < tl.regions.size(); r++)
     {
-        const Region& g  = tl.regions[r];
-        const int     i0 = static_cast<int>(za::floor((lo.x - g.x0 - g.w) / W)),
-                      i1 = static_cast<int>(za::floor((hi.x - g.x0) / W));
-        const int     j0 = static_cast<int>(za::floor((lo.y - g.y0 - g.h) / H)),
-                      j1 = static_cast<int>(za::floor((hi.y - g.y0) / H));
+        const Region& g = tl.regions[r];
+        if (g.texels == 0)
+        {
+            continue; // (a lamp under a screen: addScreens)
+        }
+        const int i0 = static_cast<int>(za::floor((lo.x - g.x0 - g.w) / W)),
+                  i1 = static_cast<int>(za::floor((hi.x - g.x0) / W));
+        const int j0 = static_cast<int>(za::floor((lo.y - g.y0 - g.h) / H)),
+                  j1 = static_cast<int>(za::floor((hi.y - g.y0) / H));
         if ((i1 - i0 + 1) * (j1 - j0 + 1) > mostTiles)
         {
             continue;
@@ -550,7 +652,7 @@ void surfaceLamps(World& w, const qmodel_t& m, int item, int sub, za::Vector<glm
                 clipAxis(poly, 1, b, 1.0, scratch);
                 clipAxis(poly, 1, b + g.h, -1.0, scratch);
                 const double on = poly.size() < 3 ? 0.0 : area(poly);
-                if (poly.size() < 3 || (on < (g.band ? onBandFace : onFace) * g.w * g.h && on < enough))
+                if (poly.size() < 3 || (on < (g.band || g.screen ? onBandFace : onFace) * g.w * g.h && on < enough))
                 {
                     continue;
                 }
@@ -648,7 +750,7 @@ void buildWorld(World& w, const qmodel_t* m)
             w.looseFaces.pushBack(l.surface);
         }
     }
-    // (a band's lamps that touch: one light; on one model)
+    // (a band's lamps that touch: one light; on one model. screens: one screen's parts on a wall split in faces: one)
     za::Vector<int> parent(w.lamps.size());
     for (za::SizeT i = 0; i < w.lamps.size(); i++)
     {
@@ -656,8 +758,9 @@ void buildWorld(World& w, const qmodel_t* m)
     }
     for (za::SizeT i = 0; i < w.lamps.size(); i++)
     {
-        const Lamp& a = w.lamps[i];
-        if (!w.region(a).band)
+        const Lamp& a      = w.lamps[i];
+        const bool  screen = w.region(a).screen;
+        if (!w.region(a).band && !screen)
         {
             continue;
         }
@@ -668,6 +771,11 @@ void buildWorld(World& w, const qmodel_t* m)
                 glm::any(glm::greaterThan(a.lo - bandTouch, b.hi)) || glm::any(glm::greaterThan(b.lo - bandTouch, a.hi)))
             {
                 continue;
+            }
+            if (screen && (b.ti != a.ti || b.tj != a.tj || glm::dot(a.normal, b.normal) < 0.999 ||
+                           m->surfaces[b.surface].texinfo != m->surfaces[a.surface].texinfo))
+            {
+                continue; // (the next screen)
             }
             parent[static_cast<za::SizeT>(findRoot(parent, static_cast<int>(i)))] = findRoot(parent, static_cast<int>(j));
         }
@@ -812,7 +920,7 @@ int surfaceAlong(const qmodel_t& m, const mnode_t* node, const glm::dvec3& a, co
     const double tt = hit.x * vt[0] + hit.y * vt[1] + hit.z * vt[2] + vt[3];
     const int    x = static_cast<int>(za::floor(st)), y = static_cast<int>(za::floor(tt));
     // (the lamp of texel x, y on this face; -1 none: the lamp's frame, the wall round it, or its tile not on the face)
-    const auto lampOf = [&](int tx, int ty, double ps, double pt)
+    const auto lampOf = [&](int tx, int ty, double ps, double pt, bool near)
     {
         const za::U8 r = tl.label[static_cast<za::SizeT>(wrapIndex(ty, tl.H) * tl.W + wrapIndex(tx, tl.W))];
         if (r == noRegion)
@@ -820,12 +928,16 @@ int surfaceAlong(const qmodel_t& m, const mnode_t* node, const glm::dvec3& a, co
             return -1;
         }
         const Region& g = tl.regions[r];
+        if (near && g.screen)
+        {
+            return -1; // (a screen's frame is no screen)
+        }
         return w.find(item,
                       r,
                       static_cast<int>(za::floor((ps - g.x0) / tl.W)),
                       static_cast<int>(za::floor((pt - g.y0) / tl.H)));
     };
-    const int on = lampOf(x, y, st, tt);
+    const int on = lampOf(x, y, st, tt, false);
     // shootlights4: a near miss (between tlight10's bulbs, by a strip's lamp) hits the nearest lamp on the face within
     // vr_shootlights_near texels (ring by ring outwards; the nearest texel's centre in a ring wins)
     const int reach = za::clamp(static_cast<int>(vr_shootlights_near.value), 0, 64);
@@ -841,7 +953,7 @@ int surfaceAlong(const qmodel_t& m, const mnode_t* node, const glm::dvec3& a, co
                 const double d = (ps - st) * (ps - st) + (pt - tt) * (pt - tt);
                 if (d < bestD)
                 {
-                    const int l = lampOf(x + dx, y + dy, ps, pt);
+                    const int l = lampOf(x + dx, y + dy, ps, pt, true);
                     if (l >= 0)
                     {
                         best  = l;
@@ -994,6 +1106,10 @@ bool markedShootable(const TexLamps& tl)
     {
         return false;
     }
+    if (tl.screens)
+    {
+        return true; // (its lamps are in the regions only if they are shot out too: addScreens)
+    }
     const geomodtex::Marks m = geomodtex::marksOf(tl.tex->name);
     return m.lightShoot < 0 ? autoShootable(tl) : m.lightShoot != 0;
 }
@@ -1010,7 +1126,7 @@ namespace
 void regionMask(const texture_t* t, za::Vector<za::U8>& out, bool usePaint)
 {
     TexLamps tl;
-    findRegions(t, tl, usePaint);
+    findRegions(t, tl, usePaint, false);
     out.assign(t ? static_cast<za::SizeT>(t->width) * static_cast<za::SizeT>(t->height) : 0, 0);
     for (za::SizeT i = 0; i < tl.label.size() && i < out.size(); i++)
     {
@@ -1029,10 +1145,26 @@ void foundMask(const texture_t* t, za::Vector<za::U8>& out)
     regionMask(t, out, false);
 }
 
-bool shootable(const texture_t* t)
+void screenMask(const texture_t* t, za::Vector<za::U8>& out)
 {
     TexLamps tl;
     findRegions(t, tl);
+    out.assign(t ? static_cast<za::SizeT>(t->width) * static_cast<za::SizeT>(t->height) : 0, noRegion);
+    za::U8 lamps = 0;
+    for (const Region& g : tl.regions)
+    {
+        lamps += g.screen ? 0 : 1;
+    }
+    for (za::SizeT i = 0; i < tl.label.size() && i < out.size(); i++)
+    {
+        out[i] = tl.label[i] != noRegion && tl.label[i] >= lamps ? static_cast<za::U8>(tl.label[i] - lamps) : noRegion;
+    }
+}
+
+bool shootable(const texture_t* t, bool screens)
+{
+    TexLamps tl;
+    findRegions(t, tl, true, screens);
     return markedShootable(tl);
 }
 

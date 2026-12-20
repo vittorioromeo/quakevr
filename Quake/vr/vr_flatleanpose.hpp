@@ -6,7 +6,11 @@
 // the crosshair; at the wall, no gun's trigger stopped that was free upright there.
 // Also vr_flatslidepose_test [x y z yaw] [keep] [shots] [level] [main:off ...] (archive/ROUND24.md, "Flat slide: the arms ride the
 // eye"): each pair crouched still, then sliding (its start, middle and end), level, 20 down and 20 up: mid-slide and at its
-// end each gun where the crouched one is on the screen (pose and drawn), its roll kept, firing through the crosshair's point.
+// end each gun where the crouched one is on the screen (pose and drawn), its roll kept, firing through the crosshair's point
+// (the arms' turn onto the slid chest, vr_flat_slide_arms_*, off for it).
+// Also vr_flatslidehands_test [x y z yaw] [shots] [main:off ...] (FLATPLAY.md, "Sliding"): each pair running, then sliding
+// straight ahead, with the view turned off the slide's way and backwards: each hand's place in the chest's frame, its arm
+// and the shoulders' tilt, the slide's against the run's; firing through the crosshair's point.
 
 #pragma once
 

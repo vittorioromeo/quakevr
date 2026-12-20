@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""hub_transition_test.py <agent> [flat|vr]: stepping into the hub's portal (hubgate, ROUND28; vr_gatetransition.cpp).
+"""hub_transition_test.py <agent> [flat|vr]: from one level to the next (hubgate, mapfade, ROUND28; vr_gatetransition.cpp).
 
 On a flat screen (or in the mock headset): the player walks into the portal with no picture of the place yet (the
-violet), then with one (the picture; a headset keeps the violet), into Arena Mode and into a campaign with a game folder
-of its own; the view is covered before the load, and free again after it. Ways that bring no map (a campaign that is
-refused, a map that isn't there) leave nothing over the view. An ordinary level change has no cover.
+violet), then with one (the picture; in the headset he arrives facing the way it stood in the room, his head turned on
+the way), into Arena Mode and into a campaign with a game folder of its own; the view is covered before the load, and free
+again after it. Ways that bring no map (a campaign that is refused, a map that isn't there) leave nothing over the view.
+
+Then the ways out through black: a level's exit (covered before its intermission, nothing hurting the player meanwhile; the
+intermission left by a press), an episode's gate, a hub's button, a map that isn't there, a save loaded right after each of
+the two. A typed changelevel has no cover.
 
 Every step waits for the game's own line. Its own cache folder (vr_cache_dir: <tree>/scratch/hub_transition_cache_<mode>).
 Ends "hub_transition_test: N passed, M failed".
@@ -16,6 +20,7 @@ import sys
 import time
 from pathlib import Path
 
+import hub_mode_test
 import qvrtest
 
 WALK = "setpos -1150 -24 154 0 90 0;noclip 0;+forward"  # (south of the arch, facing it)
@@ -37,7 +42,7 @@ def main():
     run = subprocess.Popen([qvrtest.BASH, qvrtest.KIT + "/run.sh", agent, "-Script",
                             "vr_log_flush_frames 1;developer 1;vr_cache_dir %s;vr_activestartpaknameidx 0;map vrstart;"
                             "wait10;echo HT_READY" % cache.as_posix(),
-                            "-ExtraArgs", extra, "-Timeout", "600", "-Filter", "."],
+                            "-ExtraArgs", extra, "-Timeout", "900", "-Filter", "gate transition|rror"],
                            stdout=open("%s/scratch/hub_transition_run_%s.txt" % (tree, mode), "w"), stderr=subprocess.STDOUT)
     started = time.time()
     state = {"at": 0, "n": 0}
@@ -110,7 +115,92 @@ def main():
         state["at"] = state["hub"]
         check(wait_for(r"gate picture: id1/start.* shown") is not None, "the arch shows its picture")
 
-    picture = "the picture" if flat else "violet"
+    def over(what, arrival):
+        """Covered, loaded, arrived, uncovered: the rest of a way out already begun."""
+        m = wait_for(r"gate transition: covered ([\d.]+) s after")
+        check(m is not None and float(m.group(1)) < 1.0, "%s: covered before the load (%s s)" % (what, m and m.group(1)))
+        m = wait_for(r"gate transition: arrived in (\w+), the load ([\d.]+) s")
+        check(m is not None and re.fullmatch(arrival, m.group(1)) is not None, "%s: arrived in %s" % (what, m and m.group(1)))
+        check(wait_for(r"gate transition: over") is not None, "%s: the map uncovered" % what)
+
+    def stepped(what, where):
+        m = wait_for(r"gate transition: stepping in \((.*?)\): (.*)")
+        check(m is not None and m.group(1) == "black" and re.match(where, m.group(2)) is not None,
+              "%s: into the black (%s)" % (what, m and m.group(0)[-60:]))
+
+    def status():
+        send("vr_mp_status")
+        return wait_for(r"mp_status: .* map=(\S+) .*intermission=(\d) health=(-?\d+)")
+
+    fire = ("+attack", "-attack") if flat else ("vr_mock_button main trigger 1", "vr_mock_button main trigger 0")
+
+    def exits():
+        """The ways out through black."""
+        send("map e1m1;wait60;save hub_transition_test")
+        mark()
+        send("vr_goto_exit;wait3;vr_hurt 1000")
+        stepped("a level's exit", "the intermission")
+        m = wait_for(r"gate transition: the intermission, ([\d.]+) s after")
+        check(m is not None and 0.3 < float(m.group(1)) < 0.9, "... its intermission %s s after" % (m and m.group(1)))
+        check(wait_for(r"gate transition: over") is not None, "... uncovered")
+        m = status()
+        check(m is not None and m.group(2) == "1" and int(m.group(3)) > 0,
+              "... the intermission on, the player unhurt (%s)" % (m and m.group(0)[-30:]))
+        at = state["at"]
+        for _ in range(6):  # (QC takes a press 2 s into it at the earliest)
+            send("%s;wait10;%s;wait50" % fire)
+            mark()
+            if "stepping in" in log()[at:]:
+                break
+        state["at"] = at
+        stepped("the intermission left", "changelevel e1m2")
+        over("the intermission left", "e1m2")
+        idle("the intermission left")
+
+        send("map start;wait60;vr_goto_exit 0 e2m1")
+        stepped("an episode's gate", "changelevel e2m1")
+        over("an episode's gate", "e2m1")
+        idle("an episode's gate")
+
+        send("load hub_transition_test;wait60")
+        mark()
+        send("vr_goto_exit;wait5;load hub_transition_test;wait60")
+        stepped("a save loaded as an exit is taken", "the intermission")
+        text = mark()
+        m = status()
+        check("covered" not in text and m is not None and (m.group(1), m.group(2)) == ("e1m1", "0"),
+              "... the save's own level (%s)" % (m and m.group(0)[-60:]))
+        idle("a save loaded as an exit is taken")
+        send("vr_gate_step go changelevel e1m2;load hub_transition_test;wait60")
+        stepped("a save loaded right after a level", "changelevel e1m2")
+        mark()
+        m = status()
+        check(m is not None and m.group(1) == "e1m1", "... the save's own level (%s)" % (m and m.group(1)))
+        idle("a save loaded right after a level")
+
+        hub(0)
+        lo, hi = places["skill 0; map vrtutorial"]
+        x, y, z = (lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2
+        if flat:
+            send("setpos %g %g %g 0 90 0;noclip 0;+forward" % (x, y - 60, z + 4))
+        else:
+            send("setpos %g %g %g 0 90 0;noclip;wait5;vr_mock_hand_to main %g %g %g;wait20;vr_mock_hand_to main %g %g %g" %
+                 (x, y - 30, z + 4, x, y - 14, z, x, y + 3, z))
+        stepped("the tutorial's button", "map vrtutorial")
+        send("-forward")
+        over("the tutorial's button", "vrtutorial")
+        idle("the tutorial's button")
+
+        send("map e1m1;wait60;vr_gate_step go map nosuchmap")
+        stepped("a map that isn't there", "map nosuchmap")
+        check(wait_for(r"gate transition: no map came") is not None, "... no map came")
+        check(wait_for(r"gate transition: uncovered") is not None, "... uncovered")
+        send("map e1m1;wait60")
+        mark()
+        idle("the next map after it")
+
+    places = hub_mode_test.buttons(tree)
+    picture = "the picture"
     try:
         if check(wait_for("HT_READY", 1200) is not None, "vrstart loaded"):
             send("wait150")
@@ -129,7 +219,16 @@ def main():
             shown()
             send("wait60")
             mark()
-            through(WALK, "with its picture", picture, "start")
+            if flat:
+                through(WALK, "with its picture", picture, "start")
+            else:  # (a head turned on the way in, and more before the map is there)
+                at = state["at"]
+                through(WALK.replace(" 90 0;", " 70 0;"), "with its picture", picture, "start")
+                state["at"], end = at, state["at"]
+                m = wait_for(r"the head (-?[\d.]+) degrees off the arrival's way, the picture's way in the room (-?[\d.]+) off")
+                check(m is not None and 5.0 < abs(float(m.group(1))) < 45.0 and abs(float(m.group(2))) < 0.5,
+                      "... facing the picture's way in the room, the head as far off it as it was (%s)" % (m and m.groups(),))
+                state["at"] = end
 
             send("changelevel e1m1")
             wait_for(r"gate picture|spawns with: ")
@@ -153,6 +252,7 @@ def main():
             shown()
             send("wait60")
             through("vr_gate_step go changelevel start", "after the failures", picture, "start")
+            exits()
     finally:
         send("-forward;disconnect;quit")
     try:

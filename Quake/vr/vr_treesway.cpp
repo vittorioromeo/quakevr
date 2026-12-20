@@ -32,18 +32,12 @@ constexpr const char* leafy[]      = {"bough", "twig", "branch", "leaf", "leaves
 constexpr float       TALL         = 260.f; // units over the ground: a bough up here swings freely,
 constexpr float       LOW_SHARE    = 0.4f;  // ... one at the ground this much of it
 constexpr float       GROUND_REACH = 600.f;
-
-struct Bough
-{
-    glm::vec3 root{0.f}, tip{0.f};
-    float     foot{-1e30f}, head{1e30f}; // the picture's, as far as the faces reach
-    float     swing{1.f};
-    bool      used{false};
-};
+constexpr float       MOST_SWING   = 0.999f; // (under 1: the vertex's number is the bough's plus its swing)
 
 struct State
 {
-    za::Vector<Bough> boughs; // by texture placement (texinfo)
+    za::Vector<Bough> boughs;
+    za::Vector<int>   byPlacement; // by texture placement (texinfo): its bough, -1 none
     const qmodel_t*   model{nullptr};
     int               firstFace{0};
     Stats             stats;
@@ -88,18 +82,35 @@ const Stats& stats()
     return state().stats;
 }
 
+za::Span<const Bough> boughs()
+{
+    const za::Vector<Bough>& all = state().boughs;
+    return za::Span<const Bough>{all.data(), all.size()};
+}
+
+int boughOf(const qmodel_s& m, const int face)
+{
+    if (&m != state().model || face < state().firstFace || state().boughs.empty())
+    {
+        return -1;
+    }
+    const msurface_t& f = m.surfaces[face];
+    return sways(m, f) ? state().byPlacement[static_cast<za::SizeT>(f.texinfo - m.texinfo)] : -1;
+}
+
+int firstFace()
+{
+    return state().firstFace;
+}
+
 } // namespace qvr::treesway
 
 extern "C" void VR_TreeSwayPrepare(void)
 {
     using namespace qvr::treesway;
-    const double t0 = Sys_DoubleTime();
-    state()         = State{};
-#ifdef __ANDROID__
-    const qmodel_t* const m = nullptr; // (their cost: vr_treesway.hpp)
-#else
+    const double t0         = Sys_DoubleTime();
+    state()                 = State{};
     const qmodel_t* const m = cl.worldmodel;
-#endif
     if (!m || m->numsubmodels < 2)
     {
         return;
@@ -113,15 +124,19 @@ extern "C" void VR_TreeSwayPrepare(void)
         {
             continue;
         }
-        if (state().boughs.empty())
+        if (state().byPlacement.empty())
         {
-            state().boughs.resize(static_cast<za::SizeT>(m->numtexinfo));
+            state().byPlacement.resize(static_cast<za::SizeT>(m->numtexinfo), -1);
         }
-        Bough&          b = state().boughs[static_cast<za::SizeT>(f.texinfo - m->texinfo)];
-        const glm::vec3 v{f.texinfo->vecs[1][0], f.texinfo->vecs[1][1], f.texinfo->vecs[1][2]};
-        state().stats.boughs += b.used ? 0 : 1;
+        int& number = state().byPlacement[static_cast<za::SizeT>(f.texinfo - m->texinfo)];
+        if (number < 0)
+        {
+            number = static_cast<int>(state().boughs.size());
+            state().boughs.pushBack(Bough{});
+        }
+        Bough&          b = state().boughs[static_cast<za::SizeT>(number)];
+        const glm::vec3 v = qvr::geom::vec(f.texinfo->vecs[1]);
         ++state().stats.faces;
-        b.used = true;
         for (int k = 0; k < f.numedges; ++k)
         {
             const glm::vec3 p = vertexOf(*m, f, k);
@@ -140,32 +155,30 @@ extern "C" void VR_TreeSwayPrepare(void)
     }
     for (Bough& b : state().boughs)
     {
-        if (b.used)
-        {
-            const float down = GROUND_REACH * qvr::worldtrace::line(b.tip, b.tip - glm::vec3{0.f, 0.f, GROUND_REACH});
-            b.swing          = LOW_SHARE + (1.f - LOW_SHARE) * za::clamp(down / TALL, 0.f, 1.f);
-        }
+        const float down = GROUND_REACH * qvr::worldtrace::line(b.tip, b.tip - glm::vec3{0.f, 0.f, GROUND_REACH});
+        b.swing          = LOW_SHARE + (1.f - LOW_SHARE) * za::clamp(down / TALL, 0.f, 1.f);
     }
-    state().stats.ms = static_cast<float>((Sys_DoubleTime() - t0) * 1000.0);
+    state().stats.boughs = static_cast<int>(state().boughs.size());
+    state().stats.ms     = static_cast<float>((Sys_DoubleTime() - t0) * 1000.0);
 }
 
 extern "C" void VR_TreeSwayVertex(const qmodel_t* m, const int face, float* pin, float centre[3])
 {
     using namespace qvr::treesway;
-    if (m != state().model || face < state().firstFace || state().boughs.empty())
+    const int number = boughOf(*m, face);
+    if (number >= 0)
     {
-        return;
-    }
-    const msurface_t& f = m->surfaces[face];
-    const Bough&      b = state().boughs[static_cast<za::SizeT>(f.texinfo - m->texinfo)];
-    if (b.used && sways(*m, f))
-    {
-        *pin = -b.swing;
+        const Bough& b = state().boughs[static_cast<za::SizeT>(number)];
+        *pin           = -(static_cast<float>(za::min(number, MOST_BOUGHS - 1)) + za::min(b.swing, MOST_SWING));
         qvr::geom::store(b.root, centre);
     }
 }
 
 extern "C" int VR_TreeSwayOn(void)
 {
+#ifdef __ANDROID__
+    return VR_TreeBoughsLive(); // (no sway there: vr_treesway.hpp)
+#else
     return qvr::treesway::state().stats.boughs > 0;
+#endif
 }

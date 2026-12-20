@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "vr_glsl_gatepicture.h"
+
 // ParallaxUV (PARALLAX_FUNCTIONS, twice: QVR_SAMPLER_TWINS, vr_retro.h)
 #define QVR_PARALLAX_UV_FUNC                                                                                                            \
     "vec2 ParallaxUV(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy, vec3 n, vec3 ray, float depth,\n"                \
@@ -542,16 +544,7 @@
     "// sphere ahead of its eye, equal areas (x ahead, y right, z up), with how far each texel is. The gate stands at that eye:\n"                                                                           \
     "// the pixel's ray is followed from the gate's face until it is as far from the eye as the picture says things are that\n"                                                                              \
     "// way, in steps even in 1 / distance (so about as many texels each), then halved to the spot. A ray that went behind\n"                                                                                \
-    "// something near (well past it where it was met) goes on; one that never comes out takes what it last saw beyond it.\n"                                                                                \
-    "vec2 GatePictureAt(vec3 d)\n"                                                                                                                                                                           \
-    "{\n"                                                                                                                                                                                                    \
-    "	return d.yz / sqrt(1.0 + max(d.x, 0.0)) * 0.5 + 0.5;\n"                                                                                                                                                \
-    "}\n"                                                                                                                                                                                                    \
-    "float GatePictureFar(vec3 d)\n"                                                                                                                                                                         \
-    "{\n"                                                                                                                                                                                                    \
-    "	ivec2 size = textureSize(GatePictureTex, 0);\n"                                                                                                                                                        \
-    "	return texelFetch(GatePictureTex, clamp(ivec2(GatePictureAt(d) * vec2(size)), ivec2(0), size - 1), 0).a;\n"                                                                                            \
-    "}\n"                                                                                                                                                                                                    \
+    "// something near (well past it where it was met) goes on; one that never comes out takes what it last saw beyond it.\n" QVR_GATE_PICTURE_GLSL                                                          \
     "vec4 LiquidGatePicture(vec3 pos, vec3 facing, out float eye)\n"                                                                                                                                         \
     "{\n"                                                                                                                                                                                                    \
     "	eye = 0.;\n"                                                                                                                                                                                           \
@@ -566,41 +559,8 @@
     "	r = normalize(r + vec3(0., sin(Time * 1.9 + dot(pos, vec3(0.071, 0.053, 0.089))), cos(Time * 1.6 + dot(pos, vec3(0.047, 0.083, 0.061)))) * 0.0015);\n"                                                 \
     "	vec3 o = vec3(0., dot(off, right), off.z);\n"                                                                                                                                                          \
     "	float texelsPerRadian = float(textureSize(GatePictureTex, 0).x) * 0.354;\n"                                                                                                                            \
-    "	float b = dot(o, r), k2 = max(dot(o, o) - b * b, 0.); // the ray at q = 1 / its distance from the eye: o q + r (sqrt(1 - k2 q q) - b q)\n"                                                             \
-    "	float q0 = 1.0 / max(length(o), 40.0);\n"                                                                                                                                                              \
-    "	int steps = clamp(int(sqrt(k2) * q0 * texelsPerRadian / 6.0) + 2, 3, 48);\n"                                                                                                                           \
-    "	float q = q0, last = q0;\n"                                                                                                                                                                            \
-    "	vec3 seen = r, dir = r;\n"                                                                                                                                                                             \
-    "	bool behind = false;\n"                                                                                                                                                                                \
-    "	for (int i = 1; i <= steps; ++i)\n"                                                                                                                                                                    \
-    "	{\n"                                                                                                                                                                                                   \
-    "		q = q0 * (1.0 - float(i) / float(steps));\n"                                                                                                                                                          \
-    "		dir = o * q + r * (sqrt(1.0 - k2 * q * q) - b * q);\n"                                                                                                                                                \
-    "		bool met = i == steps || GatePictureFar(dir) * q <= 1.0;\n"                                                                                                                                           \
-    "		if (met && !behind)\n"                                                                                                                                                                                \
-    "		{\n"                                                                                                                                                                                                  \
-    "			float near = last, beyond = q;\n"                                                                                                                                                                    \
-    "			for (int j = 0; j < 6; ++j)\n"                                                                                                                                                                       \
-    "			{\n"                                                                                                                                                                                                 \
-    "				float mid = 0.5 * (near + beyond);\n"                                                                                                                                                               \
-    "				vec3 d = o * mid + r * (sqrt(1.0 - k2 * mid * mid) - b * mid);\n"                                                                                                                                   \
-    "				if (GatePictureFar(d) * mid <= 1.0)\n"                                                                                                                                                              \
-    "					beyond = mid;\n"                                                                                                                                                                                   \
-    "				else\n"                                                                                                                                                                                             \
-    "					near = mid;\n"                                                                                                                                                                                     \
-    "			}\n"                                                                                                                                                                                                 \
-    "			dir = o * beyond + r * (sqrt(1.0 - k2 * beyond * beyond) - b * beyond);\n"                                                                                                                           \
-    "			seen = o * near + r * (sqrt(1.0 - k2 * near * near) - b * near);\n"                                                                                                                                  \
-    "			if (GatePictureFar(dir) * beyond > 0.9 || i == steps)\n"                                                                                                                                             \
-    "				break;\n"                                                                                                                                                                                           \
-    "			behind = true;\n"                                                                                                                                                                                    \
-    "		}\n"                                                                                                                                                                                                  \
-    "		else if (!met)\n"                                                                                                                                                                                     \
-    "			behind = false;\n"                                                                                                                                                                                   \
-    "		if (i == steps)\n"                                                                                                                                                                                    \
-    "			dir = seen;\n"                                                                                                                                                                                       \
-    "		last = q;\n"                                                                                                                                                                                          \
-    "	}\n"                                                                                                                                                                                                   \
+    "	float b, k2;\n"                                                                                                                                                                                        \
+    "	vec3 dir = GatePictureMeet(o, r, texelsPerRadian, b, k2);\n"                                                                                                                                           \
     "	float dist = GatePictureFar(dir);\n"                                                                                                                                                                   \
     "	float along = sqrt(max(dist * dist - k2, 0.)) - b;\n"                                                                                                                                                  \
     "	float lod = log2(max(spread * texelsPerRadian * (away + along) / dist, 1.0));\n"                                                                                                                       \

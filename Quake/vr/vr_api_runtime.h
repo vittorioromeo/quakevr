@@ -81,6 +81,8 @@ extern "C"
     int VR_LoadingDefer(void); // map, changelevel, restart, load: nonzero when the command is put off until the headset showed the notice (it runs again then)
     int VR_LoadingWaiting(void); // nonzero while such a command is put off (Host_AutoLoad: its load waits, not failed)
     int VR_LoadingPlaque(void); // SCR_UpdateScreen: nonzero to draw Quake's loading plaque while a command waits and no world is drawn
+    float VR_GateLeave(void); // cl_host: an exit touched, its intermission next: the s until the view is covered (0: not)
+    void VR_GateButton(void); // cl_host: a map's button is about to run its command (buttonEffect 3)
     // Screenshots saved on the game's thread pool (vr/vr_voicenotes.cpp): SCR_ScreenShot_f hands a PNG's RGB rows
     // (bottom up, malloc'd: the job frees them) to be written as <game dir>/<name> (1: taken); a name being written is
     // pending (not free for the next screenshot); shutdown waits for them.

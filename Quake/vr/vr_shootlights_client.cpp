@@ -22,10 +22,14 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sin.hpp"
 #include "vr_brushes.hpp"
 #include "vr_brushlight.hpp"
 #include "vr_carvesupport.hpp"
+#include "vr_coil.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomodtex.hpp"
 #include "vr_gfx.hpp"
@@ -34,7 +38,7 @@
 #include "vr_random.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_api_render.h"
-#include "tunables/vr_tunables_misc_s.hpp"
+#include "tunables/vr_tunables_shootlights.hpp"
 
 namespace qvr::shootlights
 {
@@ -50,6 +54,7 @@ struct Flicker
 struct Mask
 {
     int          texture{-1}, region{-1};
+    int          crack{-1}; // (a broken screen's: which of its pictures; -1 the dead glass of a lamp)
     gfx::Texture tex{0};
 };
 
@@ -313,6 +318,7 @@ void makeLights()
     struct Placed
     {
         glm::dvec3 centre{0.0}, normal{0.0};
+        double     reach{0.0}; // (how far off a light may be its)
         int        lamp{-1};
     };
     za::Vector<Placed>          placed;
@@ -328,7 +334,10 @@ void makeLights()
         const Place p = m.sub > 0 ? client.statics[static_cast<za::SizeT>(m.sub)] : Place{};
         if (m.sub == 0 || p.found)
         {
-            placed.pushBack(Placed{p.turn * m.centre + p.origin, p.turn * m.normal, static_cast<int>(i)});
+            // (a screen seldom is what lights the room: only a light right in front of it is its)
+            const double most = w.region(m).screen ? za::min(static_cast<double>(vr_shootlights_screen_reach.value), reach)
+                                                   : reach;
+            placed.pushBack(Placed{p.turn * m.centre + p.origin, p.turn * m.normal, most, static_cast<int>(i)});
         }
     }
     za::quickSort(placed.begin(), placed.end(), [](const Placed& a, const Placed& b) { return a.centre.x < b.centre.x; });
@@ -381,7 +390,7 @@ void makeLights()
             {
                 const glm::dvec3 away = l.origin - placed[k].centre;
                 const double     d    = glm::length(away);
-                if (d <= reach && glm::dot(away, placed[k].normal) > 0.0)
+                if (d <= placed[k].reach && glm::dot(away, placed[k].normal) > 0.0)
                 {
                     near.pushBack(static_cast<int>(k));
                     nearest = za::min(nearest, d);
@@ -425,7 +434,7 @@ void makeLights()
 {
     for (const Mask& m : client.masks)
     {
-        if (m.texture == l.texture && m.region == l.region)
+        if (m.texture == l.texture && m.region == l.region && m.crack < 0)
         {
             return m.tex;
         }
@@ -452,6 +461,105 @@ void makeLights()
     m.texture = l.texture;
     m.region  = l.region;
     m.tex     = gfx::createTexture(g.w, g.h, rgba.data(), false, "shootlights lamp");
+    client.masks.pushBack(m);
+    return m.tex;
+}
+
+constexpr int crackPictures = 4; // a screen's broken pictures, its glass each time cracked elsewhere
+
+// A broken computer screen's glass: all of the screen, dead and near black, cracks running out from where it gave way
+// (grey: the light on them is the vertices' colour).
+[[nodiscard]] gfx::Texture crackedOf(const Lamp& l)
+{
+    const int which = static_cast<int>((static_cast<za::U32>(l.cluster) * 2654435761u >> 16) % crackPictures);
+    for (const Mask& m : client.masks)
+    {
+        if (m.texture == l.texture && m.region == l.region && m.crack == which)
+        {
+            return m.tex;
+        }
+    }
+    const Region&     g     = client.world.region(l);
+    const int         scale = za::clamp(192 / za::max(za::max(g.w, g.h), 1), 1, 4); // (finer than the wall's texels)
+    const int         W = g.w * scale, H = g.h * scale;
+    za::U32           rng = 0x9e3779b9u ^ static_cast<za::U32>((l.texture * 31 + l.region) * crackPictures + which + 1);
+    const auto        in  = [&](float lo, float hi) { return lo + (hi - lo) * vrand::xorshift01(rng); };
+    za::Vector<float> shade(static_cast<za::SizeT>(W) * static_cast<za::SizeT>(H), 0.f);
+    const glm::vec2   size{static_cast<float>(W), static_cast<float>(H)};
+    const auto        line = [&](const glm::vec2& a, const glm::vec2& b, float from, float to)
+    {
+        const int steps = static_cast<int>(glm::length(b - a) * 2.f) + 1;
+        for (int k = 0; k <= steps; k++)
+        {
+            const float     t = static_cast<float>(k) / static_cast<float>(steps);
+            const glm::vec2 p = a + (b - a) * t;
+            const int       x = static_cast<int>(za::floor(p.x)), y = static_cast<int>(za::floor(p.y));
+            if (x >= 0 && y >= 0 && x < W && y < H)
+            {
+                float& s = shade[static_cast<za::SizeT>(y * W + x)];
+                s        = za::max(s, from + (to - from) * t);
+            }
+        }
+    };
+    const glm::vec2                   middle = size * glm::vec2{in(0.3f, 0.7f), in(0.3f, 0.7f)};
+    const int                         rays   = 7 + static_cast<int>(in(0.f, 3.99f));
+    const float                       reach = glm::length(size), step = glm::min(size.x, size.y) * 0.16f;
+    za::Vector<za::Vector<glm::vec2>> ways(static_cast<za::SizeT>(rays));
+    for (int r = 0; r < rays; r++)
+    {
+        float turn = (static_cast<float>(r) + in(-0.35f, 0.35f)) * 6.2831853f / static_cast<float>(rays);
+        za::Vector<glm::vec2>& way = ways[static_cast<za::SizeT>(r)];
+        way.pushBack(middle);
+        for (float gone = 0.f; gone < reach && way.size() < 40;)
+        {
+            const float     length = step * in(0.7f, 1.5f);
+            const glm::vec2 to     = way.back() + glm::vec2{za::cos(turn), za::sin(turn)} * length;
+            line(way.back(),
+                 to,
+                 za::max(1.f - gone / reach * 1.2f, 0.25f),
+                 za::max(1.f - (gone + length) / reach * 1.2f, 0.25f));
+            way.pushBack(to);
+            gone += length;
+            turn += in(-0.3f, 0.3f);
+        }
+    }
+    for (int ring = 1; ring <= 3; ring++) // (the web between them, broken here and there)
+    {
+        for (int r = 0; r < rays; r++)
+        {
+            const za::Vector<glm::vec2>& a = ways[static_cast<za::SizeT>(r)];
+            const za::Vector<glm::vec2>& b = ways[static_cast<za::SizeT>((r + 1) % rays)];
+            const za::SizeT              k = static_cast<za::SizeT>(ring == 3 ? 4 : ring);
+            if (in(0.f, 1.f) < 0.75f && k < a.size() && k < b.size())
+            {
+                line(a[k], b[k], 0.8f - 0.18f * static_cast<float>(ring), 0.7f - 0.18f * static_cast<float>(ring));
+            }
+        }
+    }
+    za::Vector<za::U8> rgba(shade.size() * 4, 0);
+    for (int y = 0; y < H; y++)
+    {
+        for (int x = 0; x < W; x++)
+        {
+            const za::SizeT i = static_cast<za::SizeT>(y * W + x);
+            if (!g.mask[static_cast<za::SizeT>((y / scale) * g.w + x / scale)])
+            {
+                continue;
+            }
+            // (dead glass: a little paler towards its top, as a tube's)
+            const float glass = 0.035f + 0.03f * (1.f - static_cast<float>(y) / static_cast<float>(H)) + in(-0.012f, 0.012f);
+            const za::U8 v  = static_cast<za::U8>(za::clamp(za::max(glass, shade[i] * 0.62f), 0.f, 1.f) * 255.f);
+            rgba[i * 4 + 0] = v;
+            rgba[i * 4 + 1] = v;
+            rgba[i * 4 + 2] = static_cast<za::U8>(za::min(static_cast<int>(v) + v / 10, 255));
+            rgba[i * 4 + 3] = 255;
+        }
+    }
+    Mask m;
+    m.texture = l.texture;
+    m.region  = l.region;
+    m.crack   = which;
+    m.tex     = gfx::createTexture(W, H, rgba.data(), false, "shootlights screen");
     client.masks.pushBack(m);
     return m.tex;
 }
@@ -769,7 +877,25 @@ void parse()
         return;
     }
     const glm::vec3 c{p.turn * l.centre + p.origin}, ln{p.turn * l.normal};
-    glassBurst(c, ln, 45, true);
+    if (client.world.region(l).screen)
+    {
+        // (glass off all of it, not its middle alone; its inside shorting, once a screen)
+        const int parts = 1 + static_cast<int>(l.poly.size());
+        glassBurst(c, ln, 60 / parts, true);
+        for (const glm::vec3& v : l.poly)
+        {
+            glassBurst(glm::vec3{p.turn * glm::dvec3{glm::mix(glm::vec3{l.centre}, v, 0.55f)} + p.origin}, ln, 180 / parts, true);
+        }
+        const int sparks = static_cast<int>(za::clamp(static_cast<float>(vr_shootlights_screen_sparks.value), 0.f, 200.f));
+        if (sparks > 0 && l.cluster == i)
+        {
+            (void)particles::spawn(c + ln * 1.f, ln, particles::Preset::ElectricSparks, sparks);
+        }
+    }
+    else
+    {
+        glassBurst(c, ln, 45, true);
+    }
     glassSound(true, c);
 }
 
@@ -790,7 +916,11 @@ void draw()
         k++;
     }
     const gfx::State state{.shade = gfx::Shade::Texture, .blend = gfx::Blend::Modulate, .depthTest = true, .depthWrite = false};
-    const za::Vector<glm::dvec3>& boxes    = geomod::boxList();
+    const za::Vector<glm::dvec3>& boxes = geomod::boxList();
+    const gfx::State              glassState{.shade      = gfx::Shade::Texture,
+                                             .blend      = gfx::Blend::Premultiplied,
+                                             .depthTest  = true,
+                                             .depthWrite = false};
     const auto                    drawLamp = [&](int i, float k)
     {
         const Lamp& l = client.world.lamps[static_cast<za::SizeT>(i)];
@@ -806,7 +936,8 @@ void draw()
         {
             return;
         }
-        const gfx::Texture tex = maskOf(l);
+        const bool         screen = client.world.region(l).screen && client.broken[static_cast<za::SizeT>(i)];
+        const gfx::Texture tex    = screen ? crackedOf(l) : maskOf(l);
         if (!tex)
         {
             return;
@@ -814,8 +945,12 @@ void draw()
         vertices.clear();
         const glm::dvec3 normal = p.turn * l.normal;
         const glm::vec3  lift   = glm::vec3{normal} * 0.08f;
-        const glm::vec4  colour{dark * k, dark * k, dark * k, k};
-        const auto       emitPoly = [&](const za::Vector<glm::vec3>& poly, const za::Vector<glm::vec2>& uv)
+        const glm::vec4 colour = screen ? glm::vec4{glm::min(coil::lightAt(
+                                                                 glm::vec3{p.turn * l.centre + p.origin + normal * 4.0}),
+                                                             glm::vec3{1.3f}),
+                                                    1.f - dark}
+                                        : glm::vec4{dark * k, dark * k, dark * k, k};
+        const auto emitPoly = [&](const za::Vector<glm::vec3>& poly, const za::Vector<glm::vec2>& uv)
         {
             const auto corner = [&](za::SizeT v)
             {
@@ -847,7 +982,7 @@ void draw()
         {
             return;
         }
-        gfx::draw(vertices, gfx::sceneViewProjection(), state, tex);
+        gfx::draw(vertices, gfx::sceneViewProjection(), screen ? glassState : state, tex);
         counted.drawn++;
     };
     for (za::SizeT i = 0; i < client.broken.size(); i++)

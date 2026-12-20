@@ -696,7 +696,7 @@ void updateBodyPitch(const hands::State& s, float dt)
 } // namespace detail
 
 // (The slide's lean back is a negative angle; lying down's and swimming's are positive and stay.)
-SlideOff::SlideOff(bool want)
+SlideOff::SlideOff(bool want, bool noLean)
 {
     auto& motionState = qvr::avatar::detail::activeMotion();
     auto& bodyPitch   = motionState.bodyPitch;
@@ -714,6 +714,12 @@ SlideOff::SlideOff(bool want)
     // the trunk's walk motion (tpbody, gaitTrunk) put back into this unslid body moved the slide's guns 1.4 units)
     gaitAmount  = gait.amount;
     gait.amount = 0.f;
+    // (The lean into the movement, leanTrunk: gone within the first fifth of the slide's ease, as solveTorso's `unslid`.)
+    leanTilt = motionState.bodyLean.tilt;
+    if (noLean)
+    {
+        motionState.bodyLean.tilt *= za::max(0.f, 1.f - 5.f * sliding);
+    }
 }
 
 void SlideOff::end()
@@ -723,10 +729,11 @@ void SlideOff::end()
     auto& gait        = motionState.gait;
     if (on)
     {
-        bodyPitch.sliding = sliding;
-        bodyPitch.angle   = angle;
-        gait.amount       = gaitAmount;
-        on                = false;
+        bodyPitch.sliding         = sliding;
+        bodyPitch.angle           = angle;
+        gait.amount               = gaitAmount;
+        motionState.bodyLean.tilt = leanTilt;
+        on                        = false;
     }
 }
 

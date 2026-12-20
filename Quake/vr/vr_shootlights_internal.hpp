@@ -32,6 +32,7 @@ struct Region
     int                x0{0}, y0{0}, w{0}, h{0}, texels{0};
     double             cs{0.0}, ct{0.0};
     bool               band{false};
+    bool               screen{false}; // (a computer screen: screens.txt's area, whole)
     za::Vector<za::U8> mask;
 };
 
@@ -43,6 +44,7 @@ struct TexLamps
     int                W{0}, H{0}, cut{0}, grow{0};
     float              glow{0.f};
     bool               painted{false}; // (shootlights5: its lamps painted by hand)
+    bool               screens{false}; // (some of its regions are computer screens: after its lamps)
     za::Vector<za::U8> label;
     za::Vector<Region> regions;
 };
@@ -53,7 +55,7 @@ struct TexLamps
 struct Lamp
 {
     int                   surface{-1}, region{0}, ti{0}, tj{0}, texture{0}, sub{0};
-    int                   cluster{0};   // (a band's touching lamps share one: its first's)
+    int                   cluster{0};   // (a band's touching lamps share one, and a screen's over split faces: one's)
     double                weight{1.0};  // its glowing texels on the face (a light's share: shootlights2)
     bool                  loose{false}; // (shootlights6: the world's, nothing solid behind its face: "Loose lamps")
     glm::dvec3            centre{0.0}, normal{0.0, 0.0, 1.0}, lo{0.0}, hi{0.0};
@@ -91,7 +93,8 @@ struct Place
 [[nodiscard]] Place placeOf(const float* origin, const float* angles);
 
 void buildWorld(World& w, const ::qmodel_s* m);
-void findRegions(const ::texture_s* t, TexLamps& out, bool usePaint = true); // (false: its painted lamps left out)
+// (usePaint false: its painted lamps left out; screens false: its computer screens)
+void findRegions(const ::texture_s* t, TexLamps& out, bool usePaint = true, bool screens = true);
 // The lamp the line a -> b meets first on world `m` (its glowing texels; -1 none) and where.
 [[nodiscard]] int lampAlong(const World& w, const ::qmodel_s& m, const glm::dvec3& a, const glm::dvec3& b, glm::dvec3& hit);
 // The surface (the bsp's number) of model `sub` (0 the world) the line meets first (with lamps only: lampsOnly, on a

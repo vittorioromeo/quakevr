@@ -72,6 +72,7 @@ struct Front
     float      puffsOwed{0.f};
     float      embersOwed{0.f};
     float      loud{0.f}; // its sound's level now
+    float      tall{1.f}; // what burns: 1 grass and the like, more a tree (lit)
     channel_t* ch{nullptr};
 };
 
@@ -183,7 +184,8 @@ void particles(Front& f, const float dt)
                                       vrand::xorshiftRange(st.rng, 0.f, spread * 0.5f)};
     };
     const float size = za::clamp(vr_burnfx_smoke_size.value, 0.2f, 6.f);
-    f.puffsOwed += dt * PUFFS * level * za::clamp(vr_burnfx_smoke.value, 0.f, 8.f);
+    const float over = f.tall - 1.f;
+    f.puffsOwed += dt * PUFFS * f.tall * level * za::clamp(vr_burnfx_smoke.value, 0.f, 8.f);
     for (; f.puffsOwed >= 1.f; f.puffsOwed -= 1.f)
     {
         const glm::vec3 from = spot(5.f);
@@ -191,10 +193,15 @@ void particles(Front& f, const float dt)
         {
             continue;
         }
-        particles::smoulderSmoke(from, glm::vec3{0.f, 0.f, 1.f}, 1, SMOKE_ALPHA * (0.5f + 0.5f * level), SMOKE_SIZE * size);
+        particles::smoulderSmoke(from,
+                                 glm::vec3{0.f, 0.f, 1.f},
+                                 1,
+                                 SMOKE_ALPHA * (0.5f + 0.5f * level),
+                                 SMOKE_SIZE * size * (1.f + 0.6f * over),
+                                 za::min(over, 1.f));
         ++st.stats.puffs;
     }
-    f.embersOwed += dt * EMBERS * level * za::clamp(vr_burnfx_embers.value, 0.f, 4.f);
+    f.embersOwed += dt * EMBERS * f.tall * level * za::clamp(vr_burnfx_embers.value, 0.f, 4.f);
     for (; f.embersOwed >= 1.f; f.embersOwed -= 1.f)
     {
         const glm::vec3 vel{vrand::xorshiftRange(st.rng, -14.f, 14.f),
@@ -304,7 +311,7 @@ float frontWait(const float d, const int gx, const int gy)
     return za::max(t + frontNoise(gx, gy) * za::min(t * 4.f, 1.f), 0.f);
 }
 
-void lit(const glm::vec3& at, const float amount)
+void lit(const glm::vec3& at, const float amount, const float tall)
 {
     if (amount <= 0.f)
     {
@@ -342,6 +349,7 @@ void lit(const glm::vec3& at, const float amount)
     }
     const float share = join ? za::clamp(amount * 3.f / (f.heat + amount * 3.f), 0.f, 1.f) : 1.f; // (it follows the front)
     f.at   = f.at + (at - f.at) * share;
+    f.tall = f.tall + (tall - f.tall) * share;
     f.heat = za::min(f.heat + amount, HEAT_MOST);
     f.caught += amount;
     f.quiet             = 0.f;
