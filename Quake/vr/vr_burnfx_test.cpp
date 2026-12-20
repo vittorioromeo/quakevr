@@ -16,6 +16,7 @@
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
+#include <glm/vec2.hpp>
 
 #include "q_types.h"
 #include "client.h"
@@ -60,7 +61,12 @@ constexpr float       LOWER       = 16.f;    // units under its place you take t
 constexpr float       PLACED      = 2.f;     // units: the fire this near where it is wanted is there
 constexpr float       SMALL_PATCH = 4.f;     // the amount a small patch tells (four cells of grass)
 constexpr float       QUIET       = 0.3f;    // the level it may sound at most
-constexpr float       LYING_MOST  = 40.f;    // cells of grass a torch let go may light before it is out (a patch)
+// Cells of grass a torch let go may light before it is out: a patch. (Lying still it burns a circle 10.5 units wide to
+// each side, growing to 26: 34 cells. Rolling down a hill it leaves a trail instead, as long as the hill.)
+constexpr float LYING_MOST  = 40.f;
+constexpr float LYING_LEAST = 4.f;  // (and fresh grass under it does burn)
+constexpr float LET_GO      = 52.f; // units over the grass its flame is let go at: too high to burn it from the hand
+constexpr float LIES        = 48.f; // units from where it was let go: it lay, it did not roll off
 
 constexpr glm::vec3 NEAR_VRSTART{196.f, -409.f, 134.f}; // the moss he held a torch to (note vrstart_2026-12-12_17-02-43)
 
@@ -73,6 +79,7 @@ enum class Step : za::U8
     Goto,  // the fire brought to the thing
     Hold,  // held there
     Cool,  // nothing more to burn there: the fire dies, silent
+    Rid,   // the torches let go until now burn out, or what they light on their way would be the next one's
     Lying, // the torch let go where it burnt the grass: it lights a patch while it dies, then nothing, silent
     Small, // a small patch told: near silent
     Field, // a field burning at once (a flamethrower's): bounded, its cost
@@ -111,6 +118,8 @@ struct Test
     bool           lain{false};                                // the torch was let go (Lying)
     int            outAt{-1};                                  // the frame of Lying the torch went out at
     float          toldOut{0.f};                               // the amount told by then
+    glm::vec3      letGo{0.f};                                 // the torch's flame then, and how far it got
+    float          rolled{0.f};
 };
 // seat-shared: one test at a time, the local game's (it loads maps).
 Test t;
@@ -283,6 +292,26 @@ void takeTorch(const int ahead = 48)
             "+grabright\nvr_mock_button main grip 1\n");
 }
 
+// A lit torch taken by the place its flame is wanted at (t.want), then brought there (Goto). You are put there first,
+// `lower` units under your place, and the torch is taken there: a held one is let go over a long jump.
+void bringTorch(const float lower, const bool laidOver)
+{
+    const glm::vec3 to = t.want - t.reach - glm::vec3{0.f, 0.f, lower};
+    Cbuf_AddText(va("-grabright\nvr_mock_button main grip 0\nsetpos %.2f %.2f %.2f\n", to.x, to.y, to.z));
+    waits(20);
+    takeTorch();
+    if (laidOver)
+    {
+        waits(40);
+        Cbuf_AddText("vr_mock_hand main 0.1 1.0 -0.45 10 0 0\n"); // (the torch laid over towards the grass)
+    }
+    t.before   = stats();
+    t.peak     = 0.f;
+    t.voices   = 0;
+    t.moves    = 0;
+    t.waitMove = 120;
+}
+
 void nextThing()
 {
     for (; t.thing < Things; ++t.thing)
@@ -298,21 +327,7 @@ void nextThing()
                        t.want.x,
                        t.want.y,
                        t.want.z);
-            // (you put there first, a little lower, and the torch taken there: a held one is let go over a long jump)
-            const glm::vec3 to = t.want - t.reach - glm::vec3{0.f, 0.f, t.thing == Grass ? -44.f : LOWER};
-            Cbuf_AddText(va("-grabright\nvr_mock_button main grip 0\nsetpos %.2f %.2f %.2f\n", to.x, to.y, to.z));
-            waits(20);
-            takeTorch();
-            if (t.thing == Grass)
-            {
-                waits(40);
-                Cbuf_AddText("vr_mock_hand main 0.1 1.0 -0.45 10 0 0\n"); // (the torch laid over towards the grass)
-            }
-            t.before   = stats();
-            t.peak     = 0.f;
-            t.voices   = 0;
-            t.moves    = 0;
-            t.waitMove = 120;
+            bringTorch(t.thing == Grass ? -44.f : LOWER, t.thing == Grass);
             go(Step::Goto);
             return;
         }
@@ -325,18 +340,19 @@ void nextThing()
                    t.noBody,
                    t.noWay);
     }
-    // The torch let go where it is (torchrope t1: a torch lying on grass; his note 2026-12-12 23:05)
-    glm::vec3 foot{0.f}, tip{0.f};
-    if (!t.lain && heldFlame(foot, tip))
+    // A torch let go over grass (torchrope t1; his note 2026-12-12 23:05): level, or it rolls down the hill and what it
+    // lights is as long as that (torchgrass: 39 cells on one compile of the hub's map, 64 on the next), and not yet burnt.
+    if (!t.lain)
     {
         t.lain = true;
-        // (burncost: the flat screen lets go with its Drop key, impulse 47; a grip let go is VR's and did nothing
-        // there: the torch stayed in the hand, alight, and "lies alight 9.0 s" failed)
-        Cbuf_AddText(flatplay::active() ? "impulse 47\n" : "-grabright\nvr_mock_button main grip 0\n");
-        t.before = stats();
-        t.outAt  = -1;
-        go(Step::Lying);
-        return;
+        if (grass::ready() && grass::landSpot(t.root))
+        {
+            t.want = t.root + glm::vec3{0.f, 0.f, LET_GO};
+            Cbuf_AddText(flatplay::active() ? "impulse 47\n" : "-grabright\nvr_mock_button main grip 0\n");
+            go(Step::Rid);
+            return;
+        }
+        check(t.map != "vrstart", va("no level grass on %s to let a torch go over", t.map.cStr()));
     }
     // A small patch: told, hardly heard
     check(t.done > 0, va("%d of the three burnt by the held torch on this map", t.done));
@@ -912,6 +928,17 @@ void testFrame()
                 t.waitMove = 12;
                 return;
             }
+            if (t.thing == Things)
+            {
+                // (burncost: the flat screen lets go with its Drop key, impulse 47; a grip let go is VR's and did
+                // nothing there: the torch stayed in the hand, alight, and "lies alight 9.0 s" failed)
+                Cbuf_AddText(flatplay::active() ? "impulse 47\n" : "-grabright\nvr_mock_button main grip 0\n");
+                t.before = stats();
+                t.outAt  = -1;
+                t.letGo  = fire;
+                go(Step::Lying);
+                return;
+            }
             check(glm::length(off) < 12.f,
                   va("the held fire at %s (%.1f units off it)", THING_NAMES[t.thing], glm::length(off)));
             go(Step::Hold);
@@ -971,6 +998,21 @@ void testFrame()
             ++t.thing;
             nextThing();
             return;
+        case Step::Rid:
+        {
+            bool torch = false;
+            for (const hot::Source& h : hot::sources())
+            {
+                torch = torch || h.kind == hot::Kind::Torch;
+            }
+            if (t.frames < 10 || torch || s.alight > 0)
+            {
+                return;
+            }
+            bringTorch(-24.f, false);
+            go(Step::Goto);
+            return;
+        }
         case Step::Lying:
         {
             // A torch let go dies (vr_walltorch_die_time): alight it lights the grass under it, a patch; out, nothing.
@@ -978,7 +1020,11 @@ void testFrame()
             bool        torch = false;
             for (const hot::Source& h : hot::sources())
             {
-                torch = torch || h.kind == hot::Kind::Torch;
+                if (h.kind == hot::Kind::Torch)
+                {
+                    torch    = true;
+                    t.rolled = za::max(t.rolled, glm::distance(glm::vec2{h.at}, glm::vec2{t.letGo}));
+                }
             }
             if (torch && static_cast<float>(t.frames) < (dies + 3.f) * 72.f)
             {
@@ -997,9 +1043,12 @@ void testFrame()
                   va("a torch let go lies alight %.1f s, then is out (it dies in %g s at most)",
                      static_cast<double>(t.outAt) / 72.0,
                      static_cast<double>(dies)));
-            check(t.toldOut - t.before.told < LYING_MOST,
-                  va("alight, it lit %.1f cells of the grass under it (a patch: under %.0f)",
+            check(t.rolled < LIES,
+                  va("it lies where it was let go (%.0f units off at most)", static_cast<double>(t.rolled)));
+            check(t.toldOut - t.before.told > LYING_LEAST && t.toldOut - t.before.told < LYING_MOST,
+                  va("alight, it lit %.1f cells of the grass under it (a patch: %.0f to %.0f)",
                      static_cast<double>(t.toldOut - t.before.told),
+                     static_cast<double>(LYING_LEAST),
                      static_cast<double>(LYING_MOST)));
             check(s.told == t.toldOut && s.alight == 0 && s.voices == 0,
                   va("out, it lights nothing more and all is silent %.1f s later (%.1f told since, %d alight, %d heard)",
