@@ -163,7 +163,9 @@ constexpr LayeredSound gunLayers[] = {
 
 // The shots: a gun's sound on a weapon channel (QC CHAN_WEAPON, CHAN_WEAPON2), whoever fires it. Its mechanical layer
 // (none where the shot has its own action in it or the gun has its own: the shotgun's auto pump) and how loud each
-// layer is against the shot. Not the lightning gun (a beam, no report).
+// layer is against the shot. Not the lightning gun (a beam, no report). `anyChannel`: a sound that is only ever a
+// gunshot, layered on whatever channel it plays (the burst rifle's rounds: on a hand's channel, CHAN_HAND / CHAN_HAND2,
+// yours, or CHAN_AUTO, a grunt's, so that each round's tail rings on under the next).
 struct ShotSound
 {
     const char*   name;
@@ -174,6 +176,7 @@ struct ShotSound
     float         tailGain;
     const char*   thump{thumpNames[kind]};
     modelmeta::Id sharedReport{modelmeta::Id::Unknown};
+    bool          anyChannel{false};
 };
 
 constexpr ShotSound shots[] = {
@@ -189,7 +192,18 @@ constexpr ShotSound shots[] = {
     {"vr/derived/plasma_fire.wav", KindLight, nullptr, 0.f, 0.5f, 0.7f},
     {"weapons/sgun1.wav", KindHeavy, mechTube, 0.5f, 1.f, 1.f},       // the rocket launcher (and the monsters')
     {"weapons/grenade.wav", KindHeavy, mechTube, 0.45f, 0.85f, 0.9f}, // the grenade launcher, an ogre's
+    // The burst rifle's rounds (QC VR_BurstSound), a grunt's or yours: a rifle recorded downrange, its crack and a thin
+    // blast with no body under it; the shot's thump gives it one, a feed's tick its action (gunsound, ROUND28).
+    {"vr/burst1.wav", KindShot, mechTick, 0.35f, 0.8f, 0.7f, thumpNames[KindShot], modelmeta::Id::Unknown, true},
+    {"vr/burst2.wav", KindShot, mechTick, 0.35f, 0.8f, 0.7f, thumpNames[KindShot], modelmeta::Id::Unknown, true},
+    {"vr/burst3.wav", KindShot, mechTick, 0.35f, 0.8f, 0.7f, thumpNames[KindShot], modelmeta::Id::Unknown, true},
 };
+
+// QC's channels a shot's layers follow: the guns' (CHAN_WEAPON, CHAN_WEAPON2) and the hands' (protocol.h).
+[[nodiscard]] bool offHandChannel(int entchannel)
+{
+    return entchannel == 5 || entchannel == SND_CHAN_HAND2;
+}
 
 constexpr const char* dryClickName = "gunclick.wav";
 
@@ -455,7 +469,7 @@ void shot(const ShotSound& s, int entnum, int entchannel, const float* origin, f
 
     // The player's from the hand that fired (vr_audio.cpp handOf: CHAN_HAND, CHAN_HAND2), anyone else's from them.
     const bool  player     = entnum > 0 && entnum == cl.viewentity;
-    const int   chan       = player ? (entchannel == 5 ? SND_CHAN_HAND2 : SND_CHAN_HAND) : 0;
+    const int   chan       = player ? (offHandChannel(entchannel) ? SND_CHAN_HAND2 : SND_CHAN_HAND) : 0;
     const float layers     = za::clamp(vr_gunsfx_layers.value, 0.f, 2.f);
     const auto  layerPitch = [&] { return *pitch * (1.f + rand11() * pct * 0.5f); };
     float       thumpGain  = 0.f;
@@ -726,11 +740,9 @@ extern "C" int VR_SndShot(int entnum, int entchannel, sfx_t* sfx, const float* o
     {
         return dryClick(entnum, entchannel, fvol, pitch);
     }
-    if (entchannel != 1 && entchannel != 5) // (QC CHAN_WEAPON, CHAN_WEAPON2: a gun's report)
-    {
-        return 1;
-    }
-    if (const ShotSound* s = shotOf(sfx->name))
+    const ShotSound* s = shotOf(sfx->name);
+    // (QC CHAN_WEAPON, CHAN_WEAPON2: a gun's report; a sound only ever a shot on any channel)
+    if (s && (entchannel == 1 || entchannel == 5 || s->anyChannel))
     {
         shot(*s, entnum, entchannel, origin, fvol, attenuation, pitch);
     }

@@ -446,22 +446,31 @@ void dump_f()
 // the left/right balance against the angle (archive/ROUND21.md, "HRTF balance").
 void playDir_f()
 {
-    if (Cmd_Argc() < 3 || cls.state != ca_connected || !live)
+    if (Cmd_Argc() < 3 || cls.state != ca_connected)
     {
         Con_Printf(
-            "vr_snd_play_dir <sample> <azimuth> [elevation] [metres] [volume] [attenuation]: a sound from that "
-            "direction (degrees, 90 the right) and distance (2 m)\n");
+            "vr_snd_play_dir <sample> <azimuth> [elevation] [metres] [volume] [attenuation] [channel]: a sound from "
+            "that direction (degrees, 90 the right) and distance (2 m); channel 1 a monster's gun (its gunfire "
+            "layers)\n");
         return;
     }
-    sfx_t*          sfx         = S_PrecacheSound(Cmd_Argv(1));
-    const float     a           = Q_atof(Cmd_Argv(2)) * 3.14159265f / 180.f;
-    const float     e           = (Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 0.f) * 3.14159265f / 180.f;
-    const float     distance    = (Cmd_Argc() > 4 ? Q_atof(Cmd_Argv(4)) : 2.f) * units::metresToUnits();
-    const float     volume      = Cmd_Argc() > 5 ? Q_atof(Cmd_Argv(5)) : 1.f;
-    const float     attenuation = Cmd_Argc() > 6 ? Q_atof(Cmd_Argv(6)) : 1.f;
-    const Listener& l           = live->listener;
-    const glm::vec3 p = l.pos + distance * (za::cos(e) * (za::cos(a) * l.fwd + za::sin(a) * l.right) + za::sin(e) * l.up);
-    playAt(sfx, p, volume, attenuation, -1);
+    sfx_t*      sfx         = S_PrecacheSound(Cmd_Argv(1));
+    const float a           = Q_atof(Cmd_Argv(2)) * 3.14159265f / 180.f;
+    const float e           = (Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 0.f) * 3.14159265f / 180.f;
+    const float distance    = (Cmd_Argc() > 4 ? Q_atof(Cmd_Argv(4)) : 2.f) * units::metresToUnits();
+    const float volume      = Cmd_Argc() > 5 ? Q_atof(Cmd_Argv(5)) : 1.f;
+    const float attenuation = Cmd_Argc() > 6 ? Q_atof(Cmd_Argv(6)) : 1.f;
+    const int   channel     = Cmd_Argc() > 7 ? Q_atoi(Cmd_Argv(7)) : 0;
+    // (spatial audio off, vr_snd_spatial 0: Quake's own listener)
+    const glm::vec3 pos = live ? live->listener.pos : glm::vec3(listener_origin[0], listener_origin[1], listener_origin[2]);
+    const glm::vec3 fwd   = live ? live->listener.fwd
+                                 : glm::vec3(listener_forward[0], listener_forward[1], listener_forward[2]);
+    const glm::vec3 right = live ? live->listener.right
+                                 : glm::vec3(listener_right[0], listener_right[1], listener_right[2]);
+    const glm::vec3 up    = live ? live->listener.up : glm::vec3(listener_up[0], listener_up[1], listener_up[2]);
+    const glm::vec3 p     = pos + distance * (za::cos(e) * (za::cos(a) * fwd + za::sin(a) * right) + za::sin(e) * up);
+    vec3_t          org{p.x, p.y, p.z};
+    S_StartSound(-1, channel, sfx, org, volume, attenuation);
 }
 
 // A sound of the player's own (vr_snd_play_own <sample> [channel] [volume]): on his entity's channel (1, QC
