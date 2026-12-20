@@ -18,6 +18,9 @@
 //     "shootlights5_paint: ...".
 //   vr_shootlights_test verdicts <file>: his lamp review (lampverdicts; Misc/quakevr/lamp_verdicts_test.py makes the
 //     file): map after map, every light a lamp with the mask he saw, every "wrong" none. "lamp_verdicts: ...".
+//   vr_shootlights_test screens <list>, screens_shot [texture]: the computer screens (screens.txt;
+//     Misc/quakevr/screen_verdicts_test.py): every screen one region, exactly its area, met by shots all over its glass
+//     and by none beside it; one shot in a corner broken whole, kept by a save. "screens: ...", "screens_shot: ...".
 //   vr_shootlights_test s5_strength: a tlight02 lamp's light (e1m1) at Light Strength 2 relights the floor under it
 //     brighter, back at 1 as before. "shootlights5_strength: ...".
 //   vr_shootlights_test blast: lightsroom -- a rocket's blast by one lamp of the map (the one with the most other
@@ -63,7 +66,7 @@
 #include "vr_progs.hpp"
 #include "vr_shared_world.hpp"
 #include "vr_testkit.hpp"
-#include "tunables/vr_tunables_misc_s.hpp"
+#include "tunables/vr_tunables_shootlights.hpp"
 #include "vr_trace_server.hpp"
 
 namespace qvr::shootlights
@@ -1470,11 +1473,13 @@ struct Verdicts
 Verdicts verdicts; // seat-shared (the self-test's)
 
 [[nodiscard]] int lampsNamed(const char* name);
+void              fiveNext(const char* phase, int waits = 2);
 
-// vr_shootlights_test verdicts <file> [map]: the map's lines checked (none: the first map's begun), the next loaded.
-void verdictsStep()
+
+// A list's walk, map after map: each map's lines checked, the next loaded. `what`: its tally's name; `phase`: its command
+// (vr_shootlights_test <phase> <file> [map]; no map: the first one's begun); `line`: a line's words after its map.
+void walkList(const char* what, const char* phase, void (*line)(const char* what, const char* here, files::Words& words))
 {
-    constexpr const char* what = "lamp_verdicts";
     if (Cmd_Argc() < 4)
     {
         verdicts = Verdicts{};
@@ -1492,12 +1497,11 @@ void verdictsStep()
     bool       past = !here[0];
     za::String next;
     files::forLines(za::StringView{text.data(), text.size()},
-                    [&](const za::StringView line)
+                    [&](const za::StringView row)
     {
-        files::Words words{line};
-        za::String   map, name, want, texels, hash, faces;
-        if (!words.next(map) || !words.next(name) || !words.next(want) || !words.next(texels) || !words.next(hash) ||
-            !words.next(faces))
+        files::Words words{row};
+        za::String   map;
+        if (!words.next(map))
         {
             return;
         }
@@ -1510,64 +1514,9 @@ void verdictsStep()
             return;
         }
         past = true;
-        if (!loaded)
+        if (loaded)
         {
-            return;
-        }
-        const texture_t* tx = worldTexture(name.cStr());
-        if (!verdicts.t.check(tx != nullptr, what, va("%s on %s", name.cStr(), here)))
-        {
-            return;
-        }
-        const bool shot = shootable(tx);
-        if (want.cStr()[0] == '0')
-        {
-            verdicts.t.check(!shot, what, va("%s (%s): no lamp", name.cStr(), here));
-            return;
-        }
-        za::Vector<za::U8> mask;
-        lampMask(tx, mask);
-        int on = 0;
-        for (const za::U8 m : mask)
-        {
-            on += m;
-        }
-        char fnv[24];
-        q_snprintf(fnv, sizeof(fnv), "%016llx", diskcache::fnv(diskcache::fnvStart, mask.data(), mask.size()));
-        verdicts.t.check(shot && lampsOf(tx) > 0, what, va("%s (%s): a lamp, shot out", name.cStr(), here));
-        verdicts.t.check(texels.cStr()[0] == '-' || (on == atoi(texels.cStr()) && !strcmp(fnv, hash.cStr())),
-                         what,
-                         va("%s (%s): its lamps as the page showed them (%d texels, %s; %s)",
-                            name.cStr(),
-                            here,
-                            on,
-                            texels.cStr(),
-                            fnv));
-        if (!verdicts.t.check(faces.cStr()[0] != '1' || lampsNamed(name.cStr()) > 0,
-                              what,
-                              va("%s (%s): lamps on the map's faces", name.cStr(), here)))
-        {
-            const qmodel_t& m = *sv.worldmodel;
-            for (int i = 0, said = 0; i < m.numsurfaces && said < 4; i++)
-            {
-                const msurface_t& s = m.surfaces[i];
-                if (s.texinfo && s.texinfo->texnum >= 0 && m.textures[s.texinfo->texnum] == tx)
-                {
-                    said++;
-                    Con_Printf("lamp_verdicts:   face %d: flags %x, %d edges, s (%g %g %g %g) t (%g %g %g %g)\n",
-                               i,
-                               s.flags,
-                               s.numedges,
-                               static_cast<double>(s.texinfo->vecs[0][0]),
-                               static_cast<double>(s.texinfo->vecs[0][1]),
-                               static_cast<double>(s.texinfo->vecs[0][2]),
-                               static_cast<double>(s.texinfo->vecs[0][3]),
-                               static_cast<double>(s.texinfo->vecs[1][0]),
-                               static_cast<double>(s.texinfo->vecs[1][1]),
-                               static_cast<double>(s.texinfo->vecs[1][2]),
-                               static_cast<double>(s.texinfo->vecs[1][3]));
-                }
-            }
+            line(what, here, words);
         }
     });
     verdicts.maps += here[0] ? 1 : 0;
@@ -1582,8 +1531,318 @@ void verdictsStep()
     {
         q += "wait\n";
     }
-    q += va("vr_shootlights_test verdicts %s %s\n", verdicts.path, next.cStr());
+    q += va("vr_shootlights_test %s %s %s\n", phase, verdicts.path, next.cStr());
     Cbuf_AddText(q.cStr());
+}
+
+// One line of his lamp review: the texture's lamps as it says.
+void verdictLine(const char* what, const char* here, files::Words& words)
+{
+    za::String name, want, texels, hash, faces;
+    if (!words.next(name) || !words.next(want) || !words.next(texels) || !words.next(hash) || !words.next(faces))
+    {
+        return;
+    }
+    const texture_t* tx = worldTexture(name.cStr());
+    if (!verdicts.t.check(tx != nullptr, what, va("%s on %s", name.cStr(), here)))
+    {
+        return;
+    }
+    const bool shot = shootable(tx, false); // (a screen it may be: the screens' own review)
+    if (want.cStr()[0] == '0')
+    {
+        verdicts.t.check(!shot, what, va("%s (%s): no lamp", name.cStr(), here));
+        return;
+    }
+    za::Vector<za::U8> mask;
+    lampMask(tx, mask);
+    int on = 0;
+    for (const za::U8 m : mask)
+    {
+        on += m;
+    }
+    char fnv[24];
+    q_snprintf(fnv, sizeof(fnv), "%016llx", diskcache::fnv(diskcache::fnvStart, mask.data(), mask.size()));
+    verdicts.t.check(shot && lampsOf(tx) > 0, what, va("%s (%s): a lamp, shot out", name.cStr(), here));
+    verdicts.t
+        .check(texels.cStr()[0] == '-' || (on == atoi(texels.cStr()) && !strcmp(fnv, hash.cStr())),
+               what,
+               va("%s (%s): its lamps as the page showed them (%d texels, %s; %s)", name.cStr(), here, on, texels.cStr(), fnv));
+    if (!verdicts.t.check(faces.cStr()[0] != '1' || lampsNamed(name.cStr()) > 0,
+                          what,
+                          va("%s (%s): lamps on the map's faces", name.cStr(), here)))
+    {
+        const qmodel_t& m = *sv.worldmodel;
+        for (int i = 0, said = 0; i < m.numsurfaces && said < 4; i++)
+        {
+            const msurface_t& s = m.surfaces[i];
+            if (s.texinfo && s.texinfo->texnum >= 0 && m.textures[s.texinfo->texnum] == tx)
+            {
+                said++;
+                Con_Printf("lamp_verdicts:   face %d: flags %x, %d edges, s (%g %g %g %g) t (%g %g %g %g)\n",
+                           i,
+                           s.flags,
+                           s.numedges,
+                           static_cast<double>(s.texinfo->vecs[0][0]),
+                           static_cast<double>(s.texinfo->vecs[0][1]),
+                           static_cast<double>(s.texinfo->vecs[0][2]),
+                           static_cast<double>(s.texinfo->vecs[0][3]),
+                           static_cast<double>(s.texinfo->vecs[1][0]),
+                           static_cast<double>(s.texinfo->vecs[1][1]),
+                           static_cast<double>(s.texinfo->vecs[1][2]),
+                           static_cast<double>(s.texinfo->vecs[1][3]));
+            }
+        }
+    }
+}
+
+void verdictsStep()
+{
+    walkList("lamp_verdicts", "verdicts", verdictLine);
+}
+
+// ---- screens: the computer screens (screens.txt; Misc/quakevr/screen_verdicts_test.py makes the lists) ---------------
+
+// Screen `l`'s place at texel `u`, `v` of its area (on its face's plane, also past its edge).
+[[nodiscard]] glm::dvec3 screenPoint(const Lamp& l, const Region& g, double u, double v)
+{
+    // (its polygon's corners carry both: the plane's map from three of them)
+    const glm::dvec2 want{u / g.w, v / g.h};
+    for (za::SizeT k = 2; k < l.poly.size(); k++)
+    {
+        const glm::dvec2 a{l.uv[0]}, b = glm::dvec2{l.uv[k - 1]} - a, c = glm::dvec2{l.uv[k]} - a, d = want - a;
+        const double     det = b.x * c.y - b.y * c.x;
+        if (za::abs(det) > 1e-3)
+        {
+            const double     s = (d.x * c.y - d.y * c.x) / det, t = (b.x * d.y - b.y * d.x) / det;
+            const glm::dvec3 o{l.poly[0]};
+            return o + (glm::dvec3{l.poly[k - 1]} - o) * s + (glm::dvec3{l.poly[k]} - o) * t;
+        }
+    }
+    return l.centre;
+}
+
+// One line of the screens' list: `<texture> <screens> <their texels> <the screens' mask's fnv> <1: on the map's
+// faces>`: each screen one region, exactly its area (0: none of it a screen); on the faces, shots all over it and round
+// it meet that screen on its glass only, its frame and the wall no screen.
+void screenLine(const char* what, const char* here, files::Words& words)
+{
+    za::String name, screens, texels, hash, faces;
+    if (!words.next(name) || !words.next(screens) || !words.next(texels) || !words.next(hash) || !words.next(faces))
+    {
+        return;
+    }
+    const texture_t* tx = worldTexture(name.cStr());
+    if (!verdicts.t.check(tx != nullptr, what, va("%s on %s", name.cStr(), here)))
+    {
+        return;
+    }
+    za::Vector<za::U8> mask;
+    screenMask(tx, mask);
+    int on = 0, count = 0;
+    for (const za::U8 m : mask)
+    {
+        on += m != noRegion ? 1 : 0;
+        count = m != noRegion ? za::max(count, m + 1) : count;
+    }
+    char fnv[24];
+    q_snprintf(fnv, sizeof(fnv), "%016llx", diskcache::fnv(diskcache::fnvStart, mask.data(), mask.size()));
+    verdicts.t.check(count == atoi(screens.cStr()) && on == atoi(texels.cStr()) &&
+                         (hash.cStr()[0] == '-' || !strcmp(fnv, hash.cStr())),
+                     what,
+                     va("%s (%s): %d screens, %d texels, %s (want %s, %s, %s)",
+                        name.cStr(),
+                        here,
+                        count,
+                        on,
+                        fnv,
+                        screens.cStr(),
+                        texels.cStr(),
+                        hash.cStr()));
+    const World* w    = serverWorld();
+    int          seen = 0, shots = 0, wrong = 0, glass = 0;
+    for (int i = 0; w && i < serverLamps(); i++)
+    {
+        const Lamp&     l  = w->lamps[static_cast<za::SizeT>(i)];
+        const Region&   g  = w->region(l);
+        const TexLamps& tl = w->textures[static_cast<za::SizeT>(l.texture)];
+        if (!g.screen || tl.tex != tx || l.poly.size() < 3)
+        {
+            continue;
+        }
+        if (++seen > 8)
+        {
+            continue; // (counted; eight of them shot all over)
+        }
+        for (int v = -4; v < g.h + 4; v += g.h > 64 ? 3 : 2)
+        {
+            for (int u = -4; u < g.w + 4; u += g.w > 64 ? 3 : 2)
+            {
+                const glm::dvec3 p = screenPoint(l, g, u + 0.5, v + 0.5), a = p + l.normal * 1.0, b = p - l.normal * 1.0;
+                glm::dvec3 hit{0.0};
+                if (surfaceOn(*w, *w->model, l.sub, a, b, hit, false) != l.surface)
+                {
+                    continue; // (past the face's edge)
+                }
+                const int    met = l.sub == 0 ? lampAlong(*w, *w->model, a, b, hit)
+                                              : lampOnSub(*w, *w->model, l.sub, a, b, hit);
+                const int    x = ((g.x0 + u) % tl.W + tl.W) % tl.W, y = ((g.y0 + v) % tl.H + tl.H) % tl.H;
+                const za::U8 want = tl.label[static_cast<za::SizeT>(y * tl.W + x)];
+                const bool   on   = want != noRegion && tl.regions[want].screen;
+                const bool   own  = on && u >= 0 && v >= 0 && u < g.w && v < g.h;
+                const Lamp*  got  = met >= 0 ? &w->lamps[static_cast<za::SizeT>(met)] : nullptr;
+                shots++;
+                glass += own ? 1 : 0;
+                wrong += own ? (got && got->cluster == l.cluster ? 0 : 1)
+                             : (on ? (got && got->region == want ? 0 : 1) : (got && w->region(*got).screen ? 1 : 0));
+            }
+        }
+    }
+    Con_Printf("%s: %s (%s): %d screens on the faces, %d shots, %d on the glass, %d wrong\n",
+               what,
+               name.cStr(),
+               here,
+               seen,
+               shots,
+               glass,
+               wrong);
+    verdicts.t.check((faces.cStr()[0] != '1' || count == 0 || glass > 0) && wrong == 0,
+                     what,
+                     va("%s (%s): its glass met all over, nothing beside it (%d of %d wrong)", name.cStr(), here, wrong, shots));
+}
+
+void screensStep()
+{
+    walkList("screens", "screens", screenLine);
+}
+
+constexpr const char* shotName = "screens_shot";
+
+// The first whole screen of `want`'s ("*": any) on the world's walls; -1 none.
+[[nodiscard]] int wholeScreen(const char* want)
+{
+    const int    n = serverLamps();
+    const World* w = serverWorld();
+    for (int i = 0; w && i < n; i++)
+    {
+        const Lamp&   l = w->lamps[static_cast<za::SizeT>(i)];
+        const Region& g = w->region(l);
+        if (g.screen && l.sub == 0 && !l.loose && za::abs(l.normal.z) < 0.5 && l.weight > g.texels * 0.98 &&
+            !serverBroken(i) &&
+            (want[0] == '*' || !q_strcasecmp(w->textures[static_cast<za::SizeT>(l.texture)].tex->name, want)))
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// vr_shootlights_test screens_view <texture> [units]: the view on a whole screen of it; screens_break: that screen shot
+// out (pictures).
+void screensView()
+{
+    test.lamp = wholeScreen(Cmd_Argc() >= 3 ? Cmd_Argv(2) : "*");
+    view(test.lamp, Cmd_Argc() >= 4 ? atof(Cmd_Argv(3)) : 72.0);
+}
+
+void screensBreak()
+{
+    shoot(test.lamp, 100.f);
+}
+
+// vr_shootlights_test screens_shot [texture]: a whole screen of the map shot on its frame (whole), then in a corner of
+// its glass: all of it broken and dark, no other; kept by a save.
+void screensShot()
+{
+    test.t           = testkit::Tally{};
+    test.tries       = 0;
+    const char* want = Cmd_Argc() >= 3 ? Cmd_Argv(2) : "*";
+    test.lamp        = wholeScreen(want);
+    if (!test.t.check(test.lamp >= 0, shotName, va("a whole screen of \"%s\" on the map", want)))
+    {
+        test.t.verdict(shotName);
+        return;
+    }
+    const World*  w = serverWorld();
+    const Lamp&   l = w->lamps[static_cast<za::SizeT>(test.lamp)];
+    const Region& g = w->region(l);
+    Con_Printf("%s: lamp %d \"%s\" at %.0f %.0f %.0f\n",
+               shotName,
+               test.lamp,
+               w->textures[static_cast<za::SizeT>(l.texture)].tex->name,
+               l.centre.x,
+               l.centre.y,
+               l.centre.z);
+    for (const double off : {-1.5, g.w + 1.5})
+    {
+        bullet(glm::vec3{screenPoint(l, g, off, g.h * 0.5)}, glm::vec3{-l.normal}, 1000.f);
+    }
+    fiveNext("screens_shot1", 3);
+}
+
+void screensShot1()
+{
+    const World*  w = serverWorld();
+    const Lamp&   l = w->lamps[static_cast<za::SizeT>(test.lamp)];
+    const Region& g = w->region(l);
+    test.t.check(!serverBroken(test.lamp), shotName, "shot on its frame, left and right: whole");
+    test.was = carveobs::view().lighting.counts();
+    bullet(glm::vec3{screenPoint(l, g, g.w - 4.5, g.h - 4.5)}, glm::vec3{-l.normal}, 100.f);
+    fiveNext("screens_shot2", 3);
+}
+
+void screensShot2()
+{
+    const World* w = serverWorld();
+    if (!carveobs::view().lighting.clientBroken(test.lamp) && ++test.tries < 200)
+    {
+        fiveNext("screens_shot2", 1);
+        return;
+    }
+    test.tries    = 0;
+    const Lamp& l = w->lamps[static_cast<za::SizeT>(test.lamp)];
+    test.t.check(serverBroken(test.lamp) && carveobs::view().lighting.clientBroken(test.lamp),
+                 shotName,
+                 "shot in a corner of its glass: broken");
+    double all = 0.0, dark = 0.0;
+    int    parts = 0, others = 0;
+    for (int i = 0; i < serverLamps(); i++)
+    {
+        const Lamp& o = w->lamps[static_cast<za::SizeT>(i)];
+        if (o.cluster != l.cluster)
+        {
+            others += serverBroken(i) ? 1 : 0;
+            continue;
+        }
+        parts++;
+        dark += carveobs::view().lighting.clientDarkArea(i);
+        for (za::SizeT v = 1; v + 1 < o.poly.size(); v++)
+        {
+            all += 0.5 * static_cast<double>(glm::length(glm::cross(o.poly[v] - o.poly[0], o.poly[v + 1] - o.poly[0])));
+        }
+    }
+    test.t.check(all > 0.0 && za::abs(dark - all) < all * 0.01,
+                 shotName,
+                 va("all of it dark: %.0f of %.0f square units, %d parts", dark, all, parts));
+    test.t.check(others == 0, shotName, va("nothing else broken (%d)", others));
+    const Counts& now = carveobs::view().lighting.counts();
+    test.t.check(now.breakSounds == test.was.breakSounds + 1, shotName, "one break sound");
+    test.was = now;
+    Cbuf_InsertText(va("save %s\nload %s\nwait\nwait\nvr_shootlights_test screens_shot3\n", save, save));
+}
+
+void screensShot3()
+{
+    if (!carveobs::view().lighting.clientBroken(test.lamp) && ++test.tries < 600)
+    {
+        fiveNext("screens_shot3", 1);
+        return;
+    }
+    test.t.check(serverBroken(test.lamp) && carveobs::view().lighting.clientBroken(test.lamp) &&
+                     carveobs::view().lighting.counts().breaks == test.was.breaks,
+                 shotName,
+                 "saved and loaded: broken, without a sound");
+    test.t.verdict(shotName);
 }
 
 [[nodiscard]] int lampsNamed(const char* name)
@@ -1680,7 +1939,7 @@ void fivePaint(const char* name)
     t.verdict("shootlights5_paint");
 }
 
-void fiveNext(const char* phase, int waits = 2)
+void fiveNext(const char* phase, int waits)
 {
     za::String q;
     for (int k = 0; k < waits; k++)
@@ -2559,6 +2818,13 @@ void test_f()
             {"blast1", blastDone},
             {"s5_detect", fiveDetect},
             {"verdicts", verdictsStep},
+            {"screens", screensStep},
+            {"screens_view", screensView},
+            {"screens_break", screensBreak},
+            {"screens_shot", screensShot},
+            {"screens_shot1", screensShot1},
+            {"screens_shot2", screensShot2},
+            {"screens_shot3", screensShot3},
             {"s5_strength", fiveStrength},
             {"s5_strength1", fiveStrength1},
             {"s5_strength2", fiveStrength2},

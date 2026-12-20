@@ -24,12 +24,14 @@
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "vr_blastkinds.hpp"
+#include "vr_diskcache.hpp"
 #include "vr_files.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomoddoors.hpp"
 #include "vr_geomodtex.hpp"
 #include "vr_asset_cache.hpp"
 
+#include <stdio.h>
 #include <stdlib.h>
 
 namespace qvr::geomodtex
@@ -63,6 +65,15 @@ struct Table
     };
     za::Vector<Paint> paints;
     char              paintPath[MAX_OSPATH]{};
+    // screens: the computer screens (main thread; screens.txt)
+    struct Screens
+    {
+        char                   name[16]{};
+        int                    w{0}, h{0};
+        unsigned long long     picture{0}; // (0: any)
+        za::Vector<ScreenArea> areas;
+    };
+    za::Vector<Screens> screens;
 };
 // Allocated once on the main thread at load. Worker lookups never trigger file access.
 struct MarksFile
@@ -331,6 +342,53 @@ void loadPaint(Table& table)
     free(data);
 }
 
+// screens: the computer screens' list read (load's)
+void readScreens(Table& table, const char* file, const za::StringView text)
+{
+    int lineNo = 0;
+    files::forLines(text,
+                    [&](const za::StringView line)
+    {
+        ++lineNo;
+        files::Words words{line};
+        za::String   name, w, h, picture, area;
+        if (!words.next(name) || name.cStr()[0] == '#' || (name.cStr()[0] == '/' && name.cStr()[1] == '/'))
+        {
+            return;
+        }
+        Table::Screens s;
+        q_strlcpy(s.name, baseName(name.cStr()), sizeof(s.name));
+        s.w       = words.next(w) ? atoi(w.cStr()) : 0;
+        s.h       = words.next(h) ? atoi(h.cStr()) : 0;
+        bool good = s.w > 0 && s.h > 0 && s.w <= 1024 && s.h <= 1024 && words.next(picture);
+        s.picture = good && picture.cStr()[0] != '*' ? strtoull(picture.cStr(), nullptr, 16) : 0;
+        while (good && words.next(area))
+        {
+            ScreenArea a;
+            good = sscanf(area.cStr(), "%d,%d,%d,%d,%d", &a.x0, &a.y0, &a.x1, &a.y1, &a.corner) >= 4 && a.x0 >= 0 &&
+                   a.y0 >= 0 && a.x1 > a.x0 && a.y1 > a.y0 && a.x1 <= s.w && a.y1 <= s.h && a.corner >= 0;
+            s.areas.pushBack(a);
+        }
+        if (!good || s.areas.empty())
+        {
+            Con_Printf("\x02%s:%d: %s: not a texture's screens\n", file, lineNo, name.cStr());
+            return;
+        }
+        table.screens.pushBack(ZA_MOVE(s));
+    });
+}
+
+void loadScreens(Table& table)
+{
+    constexpr const char* file = "data/screens.txt";
+    table.screens.clear();
+    if (char* data = reinterpret_cast<char*>(COM_LoadMallocFile(file, nullptr)))
+    {
+        readScreens(table, file, za::StringView{data});
+        free(data);
+    }
+}
+
 [[nodiscard]] bool savePaint(Table& table)
 {
     za::String out{
@@ -505,6 +563,7 @@ void load()
     {
         Con_DPrintf("geomodtex: no %s (no texture's destruction marks)\n", fileName());
         loadPaint(table);
+        loadScreens(table);
         return;
     }
     int n = 0, lineNo = 0;
@@ -540,6 +599,7 @@ void load()
     free(data);
     Con_DPrintf("geomodtex: %d textures' destruction marks from %s\n", n, fileName());
     loadPaint(table);
+    loadScreens(table);
 }
 
 int count()
@@ -620,6 +680,29 @@ bool setPaint(const char* texture, const int w, const int h, const za::Vector<za
     }
     table.generation++;
     return savePaint(table);
+}
+
+bool screensOf(const char* texture, const int w, const int h, const za::U8* px, za::Vector<ScreenArea>& out)
+{
+    ensureLoaded();
+    unsigned long long picture = 0; // (asked for only where a line names one)
+    for (const Table::Screens& s : marksTable.data->screens)
+    {
+        if (s.w != w || s.h != h || q_strcasecmp(s.name, baseName(texture)))
+        {
+            continue;
+        }
+        if (s.picture && !picture)
+        {
+            picture = diskcache::fnv(diskcache::fnvStart, px, static_cast<za::SizeT>(w) * static_cast<za::SizeT>(h));
+        }
+        if (!s.picture || s.picture == picture)
+        {
+            out = s.areas;
+            return true;
+        }
+    }
+    return false;
 }
 
 const char* paintFileName()

@@ -76,7 +76,7 @@
 #include "tunables/vr_tunables_misc_l.hpp"
 #include "tunables/vr_tunables_misc_p.hpp"
 #include "tunables/vr_tunables_misc_r.hpp"
-#include "tunables/vr_tunables_misc_s.hpp"
+#include "tunables/vr_tunables_shootlights.hpp"
 #include "vr_shootlights.hpp"
 #include "tunables/vr_tunables_ragdoll.hpp"
 #include "tunables/vr_tunables_ragimpact.hpp"

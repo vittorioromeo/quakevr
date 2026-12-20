@@ -55,6 +55,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "q_ctype.h"
 #include "json.h"
 #include "vr/vr_api_host.h"
+#include "vr/vr_levelexit.h" // QVR
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_fs.h"
 #include "vr/vr_api_progs.h"
@@ -684,7 +685,7 @@ static void Host_Changelevel_f (void)
 	if (!strcmp (sv.name, level) && Host_AutoLoad ())
 		return;
 	if (local && local->deferLoading ()) // QVR: "Loading..." shown in the headset first (vr_loading.cpp): this runs again then
-		return;
+		return VR_LevelExitGuard (); // QVR: (nothing hurts the player meanwhile: vr/vr_levelexit.cpp)
 	VR_TimeLoadCommand (va ("changelevel %s", level)); // QVR: load timing from the command (vr_startup_times)
 
 	if (local) local->activate (); // QVR: dismiss console/menu

@@ -157,6 +157,7 @@
 #include "vr_weather.hpp"
 #include "vr_grasshands.hpp"
 #include "vr_grasscut.hpp"
+#include "vr_treeboughs.hpp"
 #include "vr_amb_webs.hpp"
 #include "vr_adcrossbow.hpp"
 #include "vr_fgfx.hpp"
@@ -7693,6 +7694,10 @@ extern "C" void VR_SetupViewEntities()
     flail::frame(ctx, s, entities().weapon);
     setup::drawOptionScreens(ctx);
     grass::cut::frame(ctx, sharedOnce);
+    if (sharedOnce)
+    {
+        treeboughs::frame(ctx); // (the trees' boughs: pushed, springing back, burning)
+    }
     hubmark::frame(ctx); // the ray of light on the hub's chosen pillar (vr_hubmark.cpp)
     if (!sharedOnce)
     {
@@ -7713,7 +7718,10 @@ extern "C" void VR_SetupViewEntities()
         geomodnet::addToScene(); // a remote client's own carved world's pieces (vr_geomod_net.cpp)
         geomodwater::addToScene(ctx.client().worldmodel != nullptr, ctx.client().time); // the floods (vr_geomod_water.cpp)
         fireparticles::frame();
-        flamewobble::frame(); // flames stirred by a fast hand (vr_flamewobble.cpp)
+        {
+            QVR_PROFILE("flame wobble");
+            flamewobble::frame(); // flames stirred by a fast hand, bent by the wind (vr_flamewobble.cpp)
+        }
         bloodstream::frame(); // blood pouring from bullet holes (vr_bloodstream.cpp), the monsters and ragdolls posed
         goresound::frame();   // the streams' splatter, wet steps, gibs taken (vr_goresound.cpp)
         grasssound::frame();  // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)

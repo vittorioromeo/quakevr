@@ -4216,7 +4216,10 @@ void hutChecks()
                                    "vr_snap_turn",
                                    "vr_render_scale",
                                    "vr_menu_grass",
-                                   "vr_gamma"};
+                                   "vr_gamma",
+                                   "vr_forcegrab_button",
+                                   "vr_forcegrab_aim",
+                                   "vr_forcegrab_leniency"};
     constexpr const char*
         flatRows[]{"vr_flat_reload", "vr_menu_flat_crosshair", "vr_flat_upscale", "vr_menu_grass", "gamma", "cl_alwaysrun"};
     if (vrActive())
@@ -4253,12 +4256,34 @@ void mapTestEnd()
 // A setting the other mode's rows hold (the pavilion's and vrtutorial's pages): hidden on a world panel in this mode.
 [[nodiscard]] bool otherModeSetting(const cvar_t& c, bool vr)
 {
-    static constexpr const char* headsetOnly
-        []{"vr_snap_turn",        "vr_turn_speed",    "vr_stick_swap",       "vr_bodycal_seated", "vr_world_scale",
-           "vr_comfort_preset",   "vr_movement_mode", "vr_teleport_enabled", "vr_hud_mode",       "vr_crosshair",
-           "vr_weapon_grip_mode", "vr_gadget_arm",    "vr_flashlight_side",  "vr_reload_mode",    "vr_2h_mode",
-           "vr_body_mode",        "vr_tips",          "cl_forwardspeed",     "vr_swim",           "vr_armrun",
-           "vr_armrun_leniency",  "vr_render_scale",  "vr_upscale",          "vr_bloom"};
+    static constexpr const char*
+                                 headsetOnly[]{"vr_snap_turn",
+                                               "vr_turn_speed",
+                                               "vr_stick_swap",
+                                               "vr_bodycal_seated",
+                                               "vr_world_scale",
+                                               "vr_comfort_preset",
+                                               "vr_movement_mode",
+                                               "vr_teleport_enabled",
+                                               "vr_hud_mode",
+                                               "vr_crosshair",
+                                               "vr_weapon_grip_mode",
+                                               "vr_gadget_arm",
+                                               "vr_flashlight_side",
+                                               "vr_reload_mode",
+                                               "vr_2h_mode",
+                                               "vr_body_mode",
+                                               "vr_tips",
+                                               "cl_forwardspeed",
+                                               "vr_swim",
+                                               "vr_armrun",
+                                               "vr_armrun_leniency",
+                                               "vr_render_scale",
+                                               "vr_upscale",
+                                               "vr_bloom",
+                                               "vr_forcegrab_button",
+                                               "vr_forcegrab_aim",
+                                               "vr_forcegrab_leniency"};
     static constexpr const char* desktopOnly[]{"vr_menu_flat_crosshair", "sensitivity", "fov", "m_pitch"};
     if (vr)
     {
@@ -4317,7 +4342,7 @@ void mapTestFrame()
             t.tally.check(count > 0, name, va("the map's panels read: %d", count));
             for (int i = 0; i < count; i++)
             {
-                t.tally.check(st.panels[i].page >= 0,
+                t.tally.check(st.panels[i].page >= 0 || st.panels[i].bindScreen, // (tutbinds: a screen, no menu page)
                               name,
                               va("panel %d: its page \"%s\" found", i, st.panels[i].pageName.cStr()));
             }
@@ -4353,7 +4378,7 @@ void mapTestFrame()
             if (!shown(p))
             {
                 // (A page with none of this mode's rows: no panel at all, tutfix3. Not drawn, not pointed at.)
-                t.tally.check(p.page >= 0,
+                t.tally.check(p.page >= 0 || p.bindScreen,
                               name,
                               va("panel %d \"%s\": none of this mode's rows, not shown", t.panel, p.pageName.cStr()));
                 next(6);
@@ -4382,9 +4407,14 @@ void mapTestFrame()
                           name,
                           va("panel %d \"%s\": drawn from in front (%.0f x %.0f units)",
                              t.panel,
-                             menu::pageTitle(p.page),
+                             p.bindScreen ? p.pageName.cStr() : menu::pageTitle(p.page),
                              p.halfW * 2.f,
                              p.halfH * 2.f));
+            if (p.bindScreen)
+            {
+                next(6); // (no menu rows on it: its labels are vr_worldui_session_test's)
+                return;
+            }
             t.scanV = 0.02f;
             t.rows = t.wrong = 0;
             t.lastRow        = za::String{};

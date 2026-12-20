@@ -8,6 +8,7 @@
 //   texture's green: the same read as the burn), so a grass chunk streamed away and back is cut again; not saved.
 // - Flat screen: a blade's swing (axe, knife...) cuts along its blow's path (flatplay::strikePath) the grass under it
 //   in front of you (vr_grass_cut_flat 1: at vr_grass_cut_flat_height where the blade passed over the blades).
+// - The trees' boughs (vr_treeboughs.hpp) are cut by the same blades, swings and shots.
 // - Clippings: some cut cells drop a piece of blade (at most vr_grass_cut_clippings): it tumbles and flutters down,
 //   lies vr_grass_cut_clip_life seconds and shrinks away; drawn with the blades (grass_vertex_shader: its seed + 2).
 //   Over a hole a carve made it falls to the hole's floor, one that lay there before the carve too (carvebits).
@@ -68,6 +69,10 @@ int sweep(const glm::vec3& a0, const glm::vec3& b0, const glm::vec3& a1, const g
 // frame()): a few of the grass cells it goes through low in the blades nicked (vr_grass_cut_shot of them, cut to its
 // height; cutburn). The cells cut.
 int shotLine(const glm::vec3& from, const glm::vec3& to);
+
+// A bit of a tree's needles cut off at `at` by a blade moving at `vel` (vr_treeboughs.cpp): it falls and lies as the
+// grass's clippings do, among them (so only where grass is drawn), and its cut swishes.
+void dropBit(const glm::vec3& at, const glm::vec3& vel, float len, const glm::vec3& colour);
 
 // The clippings to draw (vr_grass.cpp draw): `count` of them; null with none.
 [[nodiscard]] const Blade* clippings(int& count);

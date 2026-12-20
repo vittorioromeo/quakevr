@@ -57,12 +57,14 @@ struct Torso
 // Where each arm's shoulder joint stands from the head alone, before a hand lifts it (usable before the hands are placed: the
 // flatscreen pose stands the hands on these). out[side]: 0 the off hand's, 1 the main hand's, as Skeleton::shoulder.
 void restShoulders(const hands::State& s, glm::vec3 out[2]);
-// For its scope, the body solved (torso, restShoulders) without flat-screen play's slide in it -- the trunk's lean back about
-// the neck, the neck back -- as he crouches at the same eye: the slide's arms posed as crouched, riding the eye
-// (flatplay::poseHands, vr_flat_slide_arms; archive/ROUND24.md, "Flat slide: the arms ride the eye"). `on` false: nothing.
+// For its scope, the body solved (torso, restShoulders) without flat-screen play's slide in it -- the trunk's lean back
+// about the neck, the neck back -- as he crouches at the same eye: the slide's arms are posed as crouched, then taken
+// over to the slid chest (flatplay::poseHands' SlideRig; FLATPLAY.md, "Sliding"). `on` false: nothing.
 struct SlideOff
 {
-    explicit SlideOff(bool on);
+    // `noLean`: without the body's lean into its movement too (fades as the drawn slide's does): turned off the slide's
+    // way, that lean is a tilt sideways of the body the hands stand on, which the slid trunk does not have.
+    explicit SlideOff(bool on, bool noLean = false);
     ~SlideOff()
     {
         end();
@@ -71,10 +73,11 @@ struct SlideOff
     SlideOff(const SlideOff&)            = delete;
     SlideOff& operator=(const SlideOff&) = delete;
 
-    bool  on{false};
-    float sliding{0.f};
-    float angle{0.f};
-    float gaitAmount{0.f}; // (the walk's share: the trunk still, as crouched still)
+    bool      on{false};
+    float     sliding{0.f};
+    float     angle{0.f};
+    float     gaitAmount{0.f}; // (the walk's share: the trunk still, as crouched still)
+    glm::vec3 leanTilt{0.f};
 };
 // Any of the slide in the body's pose now (sliding, or easing out of it).
 [[nodiscard]] bool slideIn();

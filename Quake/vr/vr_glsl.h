@@ -374,6 +374,73 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
     "	return max(smoothstep(0.3, 0.75, abs(across)), smoothstep(0.62, 0.95, along));\n"                         \
     "}\n"
 
+// The trees' boughs pushed, cut and burnt (vr_treeboughs.cpp; QVR_BOUGHS_LIVE: GL_WorldBoughsProgram alone). BoughParams:
+// x the fire's glow, y the time (its flicker). BoughBend: a bough's push, w 1 when it has anything cut or burnt;
+// BoughRect: its picture's corner and one over its size. BoughMap: its tile of 16 x 16 cells: r burnt or burning,
+// g cut, b what is left of the fire's time (1..0), a alight.
+// The cut-out texels are the needles: each is gone, charred or glowing by its own moment, the grass's one fire
+// (QvrFireClock, QvrFireLight); the stem down the picture's middle and the lines of its side twigs stay, black.
+// QvrBoughLook: that done to the texture's texel before the alpha test; the light to add after the lighting.
+// clang-format off
+#define QVR_BOUGHS_VS \
+    "#ifdef QVR_BOUGHS_LIVE\n" \
+    "layout(std140, binding=4) uniform BoughBlock { vec4 BoughParams; vec4 BoughBend[1024]; vec4 BoughRect[1024]; };\n" \
+    "layout(location=24) flat out float out_bough;\n" \
+    "layout(location=25) out vec2 out_boughuv;\n" \
+    "vec3 QvrBoughBent(vec3 p, vec3 root, vec3 bend)\n" \
+    "{\n" \
+    "	vec3 arm = p - root;\n" \
+    "	float len = length(arm);\n" \
+    "	arm += bend * len;\n" \
+    "	return root + arm * (len / max(length(arm), 0.001));\n" \
+    "}\n" \
+    "#endif\n"
+#define QVR_BOUGHS_FS \
+    "#ifdef QVR_BOUGHS_LIVE\n" \
+    "layout(std140, binding=4) uniform BoughBlock { vec4 BoughParams; vec4 BoughBend[1024]; vec4 BoughRect[1024]; };\n" \
+    "layout(location=24) flat in float in_bough;\n" \
+    "layout(location=25) in vec2 in_boughuv;\n" \
+    "layout(binding=20) uniform sampler2D BoughMap;\n" \
+    QVR_HASH12_GLSL(BoughHash) QVR_FIRE_CLOCK_GLSL QVR_FIRE_LIGHT_GLSL \
+    "vec3 QvrBoughLook(inout vec4 result, vec2 uv, vec2 size)\n" \
+    "{\n" \
+    "	vec2 at = clamp(in_boughuv * 16.0, 0.5, 15.5) + 16.0 * vec2(mod(in_bough, 32.0), floor(in_bough / 32.0));\n" \
+    "	vec4 m = texture(BoughMap, at / 512.0);\n" \
+    "	if (m.r + m.g < 0.01)\n" \
+    "		return vec3(0.0);\n" \
+    "	vec2 texel = floor(uv * size) + in_bough * 7.0;\n" \
+    "	float f1 = BoughHash(texel), f2 = BoughHash(texel + 91.7);\n" \
+    "	float off = abs(in_boughuv.x - 0.4935);\n" \
+    "	bool stem = off < 0.026 && in_boughuv.y > 0.28;\n" \
+    "	float row = (in_boughuv.y + off * 0.46) * 8.0, along = clamp((fract(row) - 0.13) / 0.87, 0.0, 1.0);\n" \
+    "	bool twig = stem || along <= 0.0;\n" \
+    "	if (m.g > (stem ? 0.5 : 0.25 + 0.5 * f1))\n" \
+    "	{\n" \
+    "		result.a = 0.0;\n" \
+    "		return vec3(0.0);\n" \
+    "	}\n" \
+    "	if (m.r < 0.2 + 0.6 * f2)\n" \
+    "		return vec3(0.0);\n" \
+    "	float alight = clamp(m.a / m.r, 0.0, 1.0);\n" \
+    "	float phase = m.a > 0.02 ? 1.0 - clamp(m.b / m.a, 0.0, 1.0) : 1.0;\n" \
+    "	// each column of needles over a twig is a blade of the grass's: its own clock, its fire from the tips to the twig\n" \
+    "	vec2 needle = vec2(floor(uv.x * size.x), floor(row)) + in_bough * 7.0;\n" \
+    "	float n1 = BoughHash(needle + 13.1);\n" \
+    "	vec2 fire = QvrFireClock(phase, n1);\n" \
+    "	float above = fire.x * 1.45 - (1.0 - along) - 0.25 * f1;\n" \
+    "	result.rgb *= mix(1.0, 0.07, smoothstep(-0.12, 0.05, above));\n" \
+    "	if (!twig && above > 0.16 + 0.2 * f2 && fract(f2 * 57.31) > 0.1)\n" \
+    "		result.a = 0.0;\n" \
+    "	float flick = 0.7 + 0.3 * sin(BoughParams.y * 23.0 + n1 * 41.0 + texel.y * 2.3);\n" \
+    "	return QvrFireLight(above, twig ? 1.0 : 0.6, fire, f1, f2, flick, BoughParams.x * alight);\n" \
+    "}\n" \
+    "#endif\n"
+#define QVR_BOUGHS_FS_LIGHT \
+    "#ifdef QVR_BOUGHS_LIVE\n" \
+    "	result.rgb += boughfire;\n" \
+    "#endif\n"
+// clang-format on
+
 #include "vr_glsl_world.h"
 #include "vr_glsl_alias.h"
 

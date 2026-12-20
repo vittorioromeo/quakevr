@@ -26,6 +26,23 @@ GLuint GL_WorldDecalRetroProgram (int oit, int dither, qboolean pdo)
 
 /*
 =============
+GL_WorldBoughsProgram -- QVR
+
+The alpha tested world's program with the trees' boughs pushed, cut and burnt (vr/vr_treeboughs.cpp): drawn with only
+while a bough is, so the cut-outs' own program knows nothing of it. `unlit`: without the lights' loop (world_unlit's form).
+=============
+*/
+GLuint GL_WorldBoughsProgram (int oit, int dither, int unlit)
+{
+	GLuint *program = &glprogs.world_boughs[oit][dither][unlit];
+	if (!*program)
+		*program = GL_CreateProgram (world_vertex_shader, world_fragment_shader, "world boughs|OIT %d; DITHER %d; MODE %d; QVR_BOUGHS_LIVE 1%s%s", oit, dither, WORLDSHADER_ALPHATEST,
+			unlit ? "; QVR_NOLIGHTS 1" : "", GL_WorldLiteDefines ());
+	return *program;
+}
+
+/*
+=============
 GL_WorldUnlitDecalRetroProgram -- QVR
 
 qworld (the shader review's finding 1): the unlit world's solid program (glprogs.world_unlit: no lights' loop, the

@@ -33,6 +33,7 @@ struct Source
     const qboolean* active{};
     const qboolean* paused{};
     const qboolean* noMonsters{};
+    const qboolean* changelevelIssued{};
     const double*   time{};
     const int*      edicts{};
     const bool*     vrProgs{};

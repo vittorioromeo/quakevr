@@ -1,6 +1,7 @@
 // ad_triggers.cpp -- the game code of QuakeC's ad/ad_triggers.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_levelexit.h" // (VR_LevelExitFade)
 #include "decls/ad_triggers.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -1662,7 +1663,7 @@ void ad_trigger_changelevel_fire ()
 	// self.think = ad_trigger_changelevel_finish;
 	game::self ().set (&qfields::think, G->ad_trigger_changelevel_finish);
 	// self.nextthink = time + 0.1;
-	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
+	game::self ().set (&qfields::nextthink, G->time + 0.100000001f + VR_LevelExitFade ()); // (the view covered first)
 	// };
 }
 

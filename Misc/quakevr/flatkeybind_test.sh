@@ -87,7 +87,7 @@ check $(grep -q '^vr_flat_key_reload "r t XBUTTON"' "$TREE/quakevr/flatkeys2_tes
 # Run 3: a restart (a fresh game reads the written config), and an older config (with retired vr_flat_key_drop).
 printf 'vr_cfg_version "224"\nvr_flat_key_drop "k"\nvr_flat_key_swap "u"\n' > "$TREE/quakevr/flatkeys2_old.cfg"
 F3='^("vr_flat_key|flatkeybind|flatreload: |Unknown command)'
-OLD="exec flatkeys2_old.cfg; vr_migrate_config; echo flatkeybind: old; vr_flat_key_ammo; vr_flat_key_throw; vr_flat_key_pull; vr_flat_key_crouch; vr_flat_key_swap"
+OLD="wait30; exec flatkeys2_old.cfg; vr_migrate_config; echo flatkeybind: old; vr_flat_key_ammo; vr_flat_key_throw; vr_flat_key_pull; vr_flat_key_crouch; vr_flat_key_swap"
 RS="exec flatkeys2_test.cfg; echo flatkeybind: restart; vr_flat_key_reload; map e1m1; wait40; vr_flat_reload_debug 1; vr_mock_key t down; wait4; vr_mock_key t up; wait4"
 bash $KIT/run.sh $AGENT -Low -ExtraArgs "-flatscreenmode" -Script "$OLD; $RS; echo flatkeybind: three done; toggleconsole; quit" -QuitOn "^flatkeybind: three done" -Timeout 150 -Filter "$F3" > "$S/three.log" 2>&1
 L=$S/three.log

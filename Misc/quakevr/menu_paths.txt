@@ -2027,6 +2027,9 @@ vr_button_throw|2|Throwing and Physics|Thrown Things Press Buttons|Advanced Sett
 |2|Throwing and Physics|Reset This Page|Advanced Settings > Carrying and Throwing > Throwing and Physics > Reset This Page
 @page|1|Force Grab||Advanced Settings > Carrying and Throwing > Force Grab
 vr_forcegrab_mode|1|Force Grab|Force Grab|Advanced Settings > Carrying and Throwing > Force Grab > Force Grab
+vr_forcegrab_button|1|Force Grab|Force Grab Button|Advanced Settings > Carrying and Throwing > Force Grab > Force Grab Button
+vr_forcegrab_aim|1|Force Grab|Force Grab Aim|Advanced Settings > Carrying and Throwing > Force Grab > Force Grab Aim
+vr_forcegrab_leniency|1|Force Grab|Force Grab Leniency|Advanced Settings > Carrying and Throwing > Force Grab > Force Grab Leniency
 vr_forcegrab_bodies_block|1|Force Grab|Bodies Block|Advanced Settings > Carrying and Throwing > Force Grab > Bodies Block
 vr_forcegrab_catch_late|1|Force Grab|Catch Late|Advanced Settings > Carrying and Throwing > Force Grab > Catch Late
 vr_forcegrab_eligible_particles|1|Force Grab|Pointing Particles|Advanced Settings > Carrying and Throwing > Force Grab > Pointing Particles
@@ -3405,7 +3408,8 @@ vr_forcegrab_fx_along|2|Tunables|Effect Start: Towards Fingers|Advanced Settings
 vr_forcegrab_fx_out|2|Tunables|Effect Start: Off The Palm|Advanced Settings > Debug > Tunables > Effect Start: Off The Palm
 vr_forcegrab_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
 vr_forcegrab_cone|2|Tunables|Aim Cone|Advanced Settings > Debug > Tunables > Aim Cone
-vr_forcegrab_palm|2|Tunables|Open Palm Aims|Advanced Settings > Debug > Tunables > Open Palm Aims
+vr_forcegrab_lenient_least|2|Tunables|Least Leniency|Advanced Settings > Debug > Tunables > Least Leniency
+vr_forcegrab_lenient_most|2|Tunables|Most Leniency|Advanced Settings > Debug > Tunables > Most Leniency
 vr_forcegrab_flat_distance|2|Tunables|Flat-Screen Distance|Advanced Settings > Debug > Tunables > Flat-Screen Distance
 vr_forcegrab_flat_cone|2|Tunables|Flat-Screen Aim Cone|Advanced Settings > Debug > Tunables > Flat-Screen Aim Cone
 vr_forcegrab_flick_speed|2|Tunables|Flick Speed|Advanced Settings > Debug > Tunables > Flick Speed
@@ -5830,6 +5834,18 @@ vr_flat_gun_ahead_slide|2|Tunables|Gun Forward Slide|Advanced Settings > Debug >
 vr_flat_gun_down_slide|2|Tunables|Gun Down Slide|Advanced Settings > Debug > Tunables > Gun Down Slide
 vr_flat_gun_out_slide|2|Tunables|Gun Out Slide|Advanced Settings > Debug > Tunables > Gun Out Slide
 vr_flat_slide_gun_roll|2|Tunables|Gun Roll Slide|Advanced Settings > Debug > Tunables > Gun Roll Slide
+vr_flat_slide_arms_turn|2|Tunables|Arms Turn Slide|Advanced Settings > Debug > Tunables > Arms Turn Slide
+vr_flat_slide_arms_lean|2|Tunables|Arms Lean Slide|Advanced Settings > Debug > Tunables > Arms Lean Slide
+vr_flat_slide_arms_move|2|Tunables|Arms Move Slide|Advanced Settings > Debug > Tunables > Arms Move Slide
+vr_flat_slide_one_up|2|Tunables|One Gun Up Slide|Advanced Settings > Debug > Tunables > One Gun Up Slide
+vr_flat_slide_one_down|2|Tunables|One Gun Down Slide|Advanced Settings > Debug > Tunables > One Gun Down Slide
+vr_flat_slide_one_in|2|Tunables|One Gun In Slide|Advanced Settings > Debug > Tunables > One Gun In Slide
+vr_flat_slide_one_out|2|Tunables|One Gun Out Slide|Advanced Settings > Debug > Tunables > One Gun Out Slide
+vr_flat_slide_one_near|2|Tunables|One Gun Near Slide|Advanced Settings > Debug > Tunables > One Gun Near Slide
+vr_flat_slide_two_up|2|Tunables|Two Guns High Slide|Advanced Settings > Debug > Tunables > Two Guns High Slide
+vr_flat_slide_two_in|2|Tunables|Two Guns Inward Slide|Advanced Settings > Debug > Tunables > Two Guns Inward Slide
+vr_flat_slide_two_near|2|Tunables|Two Guns Near Slide|Advanced Settings > Debug > Tunables > Two Guns Near Slide
+vr_flat_slide_gun_tilt|2|Tunables|Gun Tilt Slide|Advanced Settings > Debug > Tunables > Gun Tilt Slide
 vr_flat_slide_neck_back|2|Tunables|Slide Neck Back|Advanced Settings > Debug > Tunables > Slide Neck Back
 vr_flat_slide_body_time|2|Tunables|Slide Pose Time|Advanced Settings > Debug > Tunables > Slide Pose Time
 vr_flat_slide_leg_reach|2|Tunables|Slide Leg Reach|Advanced Settings > Debug > Tunables > Slide Leg Reach
@@ -6840,6 +6856,8 @@ vr_shootlights_hit_volume|2|Tunables|Lamp Hit Volume|Advanced Settings > Debug >
 vr_shootlights_break_volume|2|Tunables|Lamp Break Volume|Advanced Settings > Debug > Tunables > Lamp Break Volume
 vr_shootlights_loose|2|Tunables|Hollow Lamp Depth|Advanced Settings > Debug > Tunables > Hollow Lamp Depth
 vr_shootlights_near|2|Tunables|Lamp Near-Miss Reach|Advanced Settings > Debug > Tunables > Lamp Near-Miss Reach
+vr_shootlights_screen_sparks|2|Tunables|Broken Screen Sparks|Advanced Settings > Debug > Tunables > Broken Screen Sparks
+vr_shootlights_screen_reach|2|Tunables|A Light's Screen: Reach|Advanced Settings > Debug > Tunables > A Light's Screen: Reach
 vr_shootlights_attenuation|2|Tunables|Lamp Glass Sound Falloff|Advanced Settings > Debug > Tunables > Lamp Glass Sound Falloff
 vr_gate_transition|2|Tunables|Hub Portal Transition|Advanced Settings > Debug > Tunables > Hub Portal Transition
 vr_gate_transition_in|2|Tunables|Hub Portal Step|Advanced Settings > Debug > Tunables > Hub Portal Step
@@ -8179,6 +8197,7 @@ vr_agrunt_dazzle_clear|2|Debug - Tests|Dazzle Shield: Weapons Out of Its Head|Ad
 |2|Debug - Tests|Flat Slide: Run And Slide|Advanced Settings > Debug > Tests > Flat Slide: Run And Slide
 |2|Debug - Tests|Flat Slide: Into A Crate|Advanced Settings > Debug > Tests > Flat Slide: Into A Crate
 |2|Debug - Tests|Flat Slide: Into A Grunt|Advanced Settings > Debug > Tests > Flat Slide: Into A Grunt
+|2|Debug - Tests|Flat Slide: Hands On The Chest|Advanced Settings > Debug > Tests > Flat Slide: Hands On The Chest
 |2|Debug - Tests|Flat Speed FOV: Walk, Run, Slide, Hop|Advanced Settings > Debug > Tests > Flat Speed FOV: Walk, Run, Slide, Hop
 |2|Debug - Tests|Flat Third-Person Camera Test|Advanced Settings > Debug > Tests > Flat Third-Person Camera Test
 |2|Debug - Tests|Flat Third-Person Camera Wall Test|Advanced Settings > Debug > Tests > Flat Third-Person Camera Wall Test

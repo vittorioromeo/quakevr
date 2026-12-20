@@ -1,5 +1,6 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_fireparticles.hpp"
+#include "vr_flamewobble.hpp"
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -52,7 +53,7 @@ bool fireparticlesEnabled()
     return vr_fire_particles.value && vr_particles.value && r_particles.value && cl.worldmodel &&
            (cl.protocolflags & PRFL_QUAKEVR);
 }
-void emit(int id, const qmodel_t* model, const glm::vec3& at, float scale)
+void emit(int id, const qmodel_t* model, const glm::vec3& at, float scale, const glm::vec2& lean)
 {
     if (!fireparticlesEnabled())
     {
@@ -79,7 +80,7 @@ void emit(int id, const qmodel_t* model, const glm::vec3& at, float scale)
     clock.owed = za::min(clock.owed + dt * frequency, 8.0); // bound catch-up after a hitch
     while (clock.owed >= 1.0)
     {
-        particlesMade += particles::fireSource(at, scale);
+        particlesMade += particles::fireSource(at, scale, lean);
         clock.owed -= 1.0;
     }
 }
@@ -164,8 +165,10 @@ void entity(int id, const entity_t& e)
     }
     const float     fraction = za::clamp(vr_fire_particles_origin.value, 0.f, 1.f);
     const glm::mat3 axes     = held::axesFromAngles(e.angles, false);
-    const glm::vec3 pos = geom::vec(e.origin) + (axes[2] * glm::mix(base, top, fraction) + axes[0] * forward) * scale;
-    emit(id, e.model, pos, scale);
+    const glm::vec2 lean = flamewobble::blown(&e); // (the wind's: its tongues start on the bent flame, and rise along it)
+    const glm::vec3 pos = geom::vec(e.origin) + (axes[2] * glm::mix(base, top, fraction) + axes[0] * forward) * scale +
+                          glm::vec3{lean * ((top - base) * fraction * scale), 0.f};
+    emit(id, e.model, pos, scale, lean);
 }
 void stats_f()
 {
@@ -177,14 +180,14 @@ void stats_f()
                int(emitters.clocks.size()));
 }
 } // namespace
-void emitTorch(int id, const glm::vec3& at, float scale)
+void emitTorch(int id, const glm::vec3& at, float scale, const glm::vec2& lean)
 {
     if (!fireparticlesEnabled())
     {
         return;
     }
     ++pendingTorches;
-    emit(0x20000 + id, nullptr, at, scale);
+    emit(0x20000 + id, nullptr, at, scale, lean);
 }
 void frame()
 {

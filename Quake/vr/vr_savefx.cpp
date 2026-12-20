@@ -3,6 +3,7 @@
 // (vr_savefx.hpp; ROUND26 "savefx").
 
 #include "vr_savefx.hpp"
+#include "vr_treeboughs.hpp"
 
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -186,7 +187,7 @@ namespace
 
 constexpr za::SizeT   LINE_CHARS = 4000; // base64 characters a line (a multiple of 4)
 constexpr const char* B64        = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-constexpr int         SECTIONS   = 4; // (tags 1..3)
+constexpr int         SECTIONS   = 5; // (tags 1..4)
 
 [[nodiscard]] int b64Value(const char c)
 {
@@ -280,6 +281,12 @@ void buildLines()
         Writer w{bytes};
         ambwebs::saveFx(w);
         section(fx.blob, Section::Webs, bytes);
+    }
+    bytes.clear();
+    {
+        Writer w{bytes};
+        treeboughs::saveFx(w);
+        section(fx.blob, Section::Boughs, bytes);
     }
     if (fx.blob.empty())
     {
