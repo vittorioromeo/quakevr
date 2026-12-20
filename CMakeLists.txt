@@ -13,11 +13,11 @@ cmake_policy(SET CMP0072 NEW)   #OpenGL_GL_PREFERENCE to GLVND
 
 # QVR: the Windows build (CMake + Ninja + clang-cl, Windows/cmake/clangcl-toolchain.cmake; docs/vr-port/BUILD_SPEED.md,
 # "Building with CMake on Windows"; the presets in CMakePresets.json, their folders in Misc/quakevr/qvr_paths.py): Release
-# optimised for speed (/O2 /Ob3 /Gw, string pooling, no security checks; no ThinLTO, QVR_LTO=ON for it), the DLL C
-# runtime, debug information in the objects (/Z7) gathered into a .pdb by lld-link.
+# optimised for speed (/O2 /Ob3 /Gw, string pooling, no security checks; no ThinLTO, QVR_LTO=ON for it), the static
+# C runtime (the exe and its DLLs need no Visual C++ redistributable), debug information in the objects (/Z7) gathered into a .pdb by lld-link.
 if (WIN32 AND CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC" AND CMAKE_C_COMPILER_ID STREQUAL "Clang")
 	set(QVR_WINCLANG ON)
-	set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+	set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 	set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT Embedded)
 	foreach(lang C CXX)
 		set(CMAKE_${lang}_FLAGS_RELEASE "/O2 /Oi /Gy /GF /GS- /Ob3 /Gw /DNDEBUG")
@@ -81,7 +81,9 @@ find_package(SDL2 REQUIRED)
 if (NOT QVR_DEDICATED)
 	find_package(OpenGL REQUIRED)
 endif()
-find_package(CURL)
+if (NOT QVR_WINCLANG) # QVR: the Windows build compiles its own (Quake/vr/vr.cmake, qvr_curl)
+	find_package(CURL)
+endif()
 
 find_package(PkgConfig)
 endif()
@@ -250,13 +252,14 @@ endif()
 endif() # optional playback codecs
 
 if (QVR_WINCLANG)
-	# QVR: the run-time DLLs next to the exe (codecs, SDL2, curl, zlib, Steam Audio; OpenXR's loader: vr.cmake) and the
+	# QVR: the run-time DLLs next to the exe (codecs, SDL2, Steam Audio; OpenXR's loader: vr.cmake) and the
 	# engine's ironwail.pak (the release package ships it beside the exe): only those that changed, when the exe is linked.
-	file(GLOB QVR_RUNTIME_DLLS "${CMAKE_CURRENT_SOURCE_DIR}/Windows/SDL2/lib64/*.dll"
-		"${CMAKE_CURRENT_SOURCE_DIR}/Windows/curl/lib/x64/*.dll" "${CMAKE_CURRENT_SOURCE_DIR}/Windows/zlib/x64/*.dll")
+	file(GLOB QVR_RUNTIME_DLLS "${CMAKE_CURRENT_SOURCE_DIR}/Windows/SDL2/lib64/*.dll")
 	list(APPEND QVR_RUNTIME_DLLS "${CMAKE_CURRENT_SOURCE_DIR}/Quake/ironwail.pak")
 	if (NOT QVR_DEDICATED)
 		file(GLOB QVR_CODEC_DLLS "${CMAKE_CURRENT_SOURCE_DIR}/Windows/codecs/x64/*.dll")
+		# (the exe uses neither, above: only Makefile.w64's options could. package-quakevr.ps1 lists the DLLs that ship)
+		list(FILTER QVR_CODEC_DLLS EXCLUDE REGEX "/lib(mad|mikmod)-[0-9]+\\.dll$")
 		list(APPEND QVR_RUNTIME_DLLS ${QVR_CODEC_DLLS} "${CMAKE_CURRENT_SOURCE_DIR}/Quake/vr/external/steamaudio/lib/windows-x64/phonon.dll")
 		# NVIDIA's DLSS runtime for development runs (docs/vr-port/TEMPORAL.md: NGX finds nvngx_dlss.dll, and the frame
 		# generation's nvngx_dlssg.dll, next to the exe): the DLSS SDK's x64 release DLLs, when a copy of the SDK is on this

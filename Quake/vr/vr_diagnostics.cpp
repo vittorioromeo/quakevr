@@ -20,6 +20,7 @@
 // Off (the default), none of it runs: one branch in the GL debug callback, which is only installed with -gldebug.
 
 #include "vr_process.hpp"
+#include "vr_platform.h"
 #include <stdlib.h>
 #include "cvars/vr_cvars_misc_d.hpp"
 #include "q_stdinc.h"
@@ -193,19 +194,6 @@ void catchDebugOutput()
            handler ? "caught" : "NOT caught"));
 }
 
-// In the process's environment, the game's CRT's and the shared ucrtbase.dll's (the loader's getenv reads its own copy).
-void setEnv(const char* var, const char* value)
-{
-    SetEnvironmentVariableA(var, value);
-    _putenv_s(var, value);
-    using PutenvFunc = int(__cdecl*)(const char*, const char*);
-    HMODULE ucrt     = GetModuleHandleA("ucrtbase.dll");
-    if (const auto put = ucrt ? reinterpret_cast<PutenvFunc>(GetProcAddress(ucrt, "_putenv_s")) : nullptr)
-    {
-        put(var, value);
-    }
-}
-
 // Khronos' core validation layer (XR_APILAYER_LUNARG_core_validation, shipped in quakevr/xr_layers/: archive/ROUND22.md,
 // "OpenXR core validation layer"): its folder put first in XR_API_LAYER_PATH (the loader reads it at each layer
 // enumeration and xrCreateInstance, with GetEnvironmentVariable), and its output to openxr_validation.log. The backend
@@ -234,11 +222,11 @@ void useValidationLayer()
     const DWORD had = GetEnvironmentVariableA("XR_API_LAYER_PATH", path, sizeof(path));
     char        joined[4096 + 1024 + 2];
     q_snprintf(joined, sizeof(joined), had && had < sizeof(path) ? "%s;%s" : "%s", dir, path);
-    setEnv("XR_API_LAYER_PATH", joined);
+    plat::setEnvironment("XR_API_LAYER_PATH", joined);
     char log[1200];
     q_snprintf(log, sizeof(log), "%s/openxr_validation.log", diag.dir);
-    setEnv("XR_CORE_VALIDATION_EXPORT_TYPE", "text");
-    setEnv("XR_CORE_VALIDATION_FILE_NAME", log);
+    plat::setEnvironment("XR_CORE_VALIDATION_EXPORT_TYPE", "text");
+    plat::setEnvironment("XR_CORE_VALIDATION_FILE_NAME", log);
     if (FILE* f = fopen(log, "wb")) // (the layer appends: this stays first)
     {
         fputs(
@@ -352,7 +340,7 @@ extern "C" void VR_DiagnosticsBegin(void)
     }
     VR_SetCrashDir(diag.dir); // (the reports in <folder>/crash)
 #ifdef _WIN32
-    setEnv("XR_LOADER_DEBUG", "all");
+    plat::setEnvironment("XR_LOADER_DEBUG", "all");
     useValidationLayer();
     catchDebugOutput();
 #endif

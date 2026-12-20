@@ -85,7 +85,11 @@ if ($modified) { Write-Warning "tracked game files differ from the commit; their
 # Setup's optional "NVIDIA DLSS" component downloads nvngx_dlss.dll from NVIDIA's GitHub (Installer/README.md).
 $dlssNever = @("nvngx_dlss.dll", "nvngx_dlssd.dll", "nvngx_dlssg.dll", "qvr_dlss.lib", "qvr_dlss.pdb", "qvr_dlss.exp")
 if ($NoDlssModule) { $dlssNever += "qvr_dlss.dll" }
-$engineFiles = @(Get-ChildItem $bin -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -in ".exe", ".dll", ".pak" -or $_.Name -eq "ironwail.pdb") -and $_.Name -notin $dlssNever -and $_.Name -notlike "nvngx_*" })
+# The DLLs the engine uses, by name: an older build's DLLs stay in the build folder (nothing takes them away), and must
+# not ship. A new one is added here and in docs/vr-port/INSTALLER.md.
+$engineDlls = @("SDL2.dll", "openxr_loader.dll", "phonon.dll", "qvr_dlss.dll", "qvr_doom.dll",
+    "libFLAC-8.dll", "libmpg123-0.dll", "libogg-0.dll", "libopus-0.dll", "libopusfile-0.dll", "libvorbis-0.dll", "libvorbisfile-3.dll", "libxmp.dll")
+$engineFiles = @(Get-ChildItem $bin -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -in ".exe", ".pak" -or $_.Name -in $engineDlls -or $_.Name -eq "ironwail.pdb") -and $_.Name -notin $dlssNever -and $_.Name -notlike "nvngx_*" })
 $haveDlssModule = [bool]($engineFiles | Where-Object { $_.Name -eq "qvr_dlss.dll" })
 $toolFiles = @("relight_maps.py", "vis_maps.py", "quakepak.py", "quakeimage.py", "relight_probe.py")
 # ericw-tools' light (below): Quake VR's fork, committed in Tools\ericw-tools (its README.md: source, patches,
@@ -94,10 +98,10 @@ $ericw = if ($env:QVR_ERICW_TOOLS) { $env:QVR_ERICW_TOOLS } else { Join-Path $ro
 $ericwFiles = @("light.exe", "embree4.dll", "tbb12.dll", "tbbmalloc.dll", "gpl_v3.txt", "LICENSE-embree.txt", "README.md")
 $haveEricw = Test-Path (Join-Path $ericw "light.exe")
 # The licences of the libraries linked into the engine whose licences ask for their notice beside a binary (BSD-3: Opus
-# and RNNoise, voice chat; MIT or public domain: stb_vorbis, the fake-Android mode's Ogg decoder; docs/vr-port/CREDITS.md),
+# and RNNoise, voice chat; curl's own, MIT-like: downloads; MIT or public domain: stb_vorbis, the fake-Android mode's Ogg decoder; docs/vr-port/CREDITS.md),
 # as licenses/<name>.txt.
 $licenseFiles = [ordered]@{ "opus.txt" = "Quake\vr\external\opus\COPYING"; "rnnoise.txt" = "Quake\vr\external\rnnoise\COPYING"
-    "stb_vorbis.txt" = "Quake\vr\external\stb_vorbis\LICENSE" }
+    "stb_vorbis.txt" = "Quake\vr\external\stb_vorbis\LICENSE"; "curl.txt" = "Quake\vr\external\curl\COPYING" }
 
 if ($DryRun) {
     $engineFiles | ForEach-Object { $_.Name }

@@ -49,8 +49,8 @@ packager's folder (custom maps, mod folders, saves, configs, screenshots, notes,
 | Spatial audio | `phonon.dll` (Steam Audio 4.8.1) | 51 MB | loaded at run time by `vr_steamaudio.cpp` |
 | OpenXR | `openxr_loader.dll` | 2.6 MB | Khronos loader |
 | Doom on the wrist gadget | `qvr_doom.dll` (doomgeneric, GPL-2), `quakevr\doom\` (Freedoom 0.13.0 `freedoom1.wad`, `freedoom2.wad`, BSD-3, with its licence and credits; `wads\README.txt`, so the drop-in folder exists) | 58 MB | the DLL loaded when Doom is first opened (docs/vr-port/DOOM.md) |
-| SDL, network, zip | `SDL2.dll`, `libcurl.dll`, `libz.dll` | 3 MB | miniz (zip) is compiled in |
-| Audio codecs | `libFLAC-8`, `libogg-0`, `libvorbis-0`, `libvorbisfile-3`, `libopus-0`, `libopusfile-0`, `libmpg123-0`, `libxmp`, `libmad-0`, `libmikmod-3` `.dll` | ~2 MB | `ironwail.vcxproj` links vorbis, opus, FLAC, mpg123 and xmp; `libmad` and `libmikmod` look unused (verify) |
+| SDL, network, zip | `SDL2.dll` | 2.2 MB | curl (`Quake/vr/external/curl`) and miniz (zip) are compiled in |
+| Audio codecs | `libFLAC-8`, `libogg-0`, `libvorbis-0`, `libvorbisfile-3`, `libopus-0`, `libopusfile-0`, `libmpg123-0`, `libxmp` `.dll` | ~2 MB | only the DLLs `package-quakevr.ps1` names ship (`$engineDlls`); `libmad-0` and `libmikmod-3`, which nothing used, no longer do, and an update takes them out of an existing install |
 | Launcher | `QuakeVR.bat`: `start "" "%~dp0ironwail.exe" -game quakevr %*` | | the working directory is the caller's |
 | Game folder | `quakevr\`: `progs.dat` (1.9 MB, built), `progs\` (66 MB of models and skins), `sound\` (4.5 MB), `maps\` (6 MB: hub, tutorial, firing range, calibration room, already relit), `textures\`, `textures_quetoo\` (47 MB, CC BY-SA 4.0), `gfx\`, `wads\`, `motions\`, `quake.rc`, `default.cfg`, `quakevr.cfg`, `vr_defaults.cfg`, `vr_bindings.cfg`, `retro_overrides_default.txt`, `bindlist.lst`, `checklist.txt` | 124 MB tracked | |
 | Relight scripts | `quakevr\tools\`: `relight_maps.py`, `vis_maps.py`, `quakepak.py`, `quakeimage.py`, `relight_probe.py`, and `ericw-tools\` (`light.exe` and its DLLs, for the in-game relighting); `relight_textures.cfg` is in `quakevr\` | | Python 3.7+, standard library only |
@@ -65,7 +65,7 @@ About 195 MB unpacked; the zip is a GitHub release asset (with `QuakeVR-Setup.ex
 |---|---|
 | OS | Windows 10/11 x64. VR only in the Windows x64 build. |
 | GPU | OpenGL 4.3 (Ironwail). Shipped settings tuned on an RTX 4090; presets scale down. |
-| VC++ runtime | Microsoft Visual C++ 2015-2022 Redistributable x64 **14.44 or later** (built with VS 2022 17.14, toolset 14.44.35207). Older than 14.40 crashes at start in `MSVCP140.dll` (the 17.10 `std::mutex` change). Permanent link: `https://aka.ms/vs/17/release/vc_redist.x64.exe`. `ironwail.exe` imports (`dumpbin /dependents`, 2026-10-07, with mimalloc): `MSVCP140.dll`, `VCRUNTIME140.dll`, `VCRUNTIME140_1.dll` and the Universal CRT's `api-ms-win-crt-*` (part of Windows 10 and later). mimalloc's override (`vr_crtheap.c`) only removed the heap functions from the imports: the engine stays on the DLL runtime (/MD), so the requirement is unchanged. |
+| VC++ runtime | Microsoft Visual C++ 2015-2022 Redistributable x64 **14.44 or later** (built with VS 2022 17.14, toolset 14.44.35207). Older than 14.40 crashes at start in `MSVCP140.dll` (the 17.10 `std::mutex` change). Permanent link: `https://aka.ms/vs/17/release/vc_redist.x64.exe`. **The game itself no longer needs it** (2026-12-20: `ironwail.exe`, `qvr_dlss.dll` and `qvr_doom.dll` have the C and C++ runtime linked in, /MT; the other DLLs beside it never asked for it). Setup's runtime step stays, for what still does: the relight tool (`quakevr\tools\ericw-tools`: `light.exe`, `embree4.dll`, `tbb12.dll`, `tbbmalloc.dll`) and Setup's own relief maps tool (`onnxruntime.dll`, `onnxruntime_providers_shared.dll`). |
 | OpenXR runtime | Any: SteamVR, Virtual Desktop (VDXR), Meta Quest Link, WMR. `vr_xr_runtime`: 0 the system's active runtime (or `XR_RUNTIME_JSON`), 1 VDXR, 2 SteamVR, 3 `vr_xr_runtime_json`. VDXR and SteamVR are found under `HKLM\SOFTWARE\Khronos\OpenXR\1\AvailableRuntimes` by file name (`virtualdesktop-openxr.json`, `steamxr_win64.json`), else at `C:\Program Files\Virtual Desktop Streamer\OpenXR\` and `C:\Program Files (x86)\Steam\steamapps\common\SteamVR\`. Tested mostly on Quest 3 through Virtual Desktop; Virtual Desktop's *Emulate Index controllers* must be off. |
 | Controllers | Bindings for Touch/Touch Plus, Index, Vive wands, WMR, simple controller. |
 | Quake data | `id1\PAK0.PAK` and `PAK1.PAK` (the full game; `COM_SetBaseDir` only checks `pak0`). |
@@ -129,8 +129,8 @@ or read there.
 | Freesound/Kenney sounds | ship | CC0 | ok |
 | `quakevr/textures_quetoo` | ship | CC BY-SA 4.0 (attribution, share-alike; `LICENSE.md` in the folder) | ok |
 | Steam Audio `phonon.dll` | ship | Apache-2.0 + bundled third-party licences (`THIRDPARTY.md`) | include the notices |
-| OpenXR loader, SDL2, libcurl, zlib, ogg/vorbis/opus/FLAC | ship | Apache-2.0, zlib, curl (MIT-style), zlib, BSD | include notices (verify the list) |
-| mpg123, libxmp, libmad, libmikmod | ship (or drop if unused) | LGPL-2.1 / MIT? / GPL-2.0 / LGPL-2.0 (verify each) | verify; drop unused ones |
+| OpenXR loader, SDL2, curl (in the exe), ogg/vorbis/opus/FLAC | ship | Apache-2.0, zlib, curl (MIT-style), BSD | include notices (verify the list) |
+| mpg123, libxmp | ship | LGPL-2.1 / MIT | verify |
 | VC++ Redistributable | bundle or download | Microsoft redistributable (VS licence allows `vc_redist.x64.exe`) | ok to bundle |
 | `id1`, `hipnotic`, `rogue`, rerelease data, music, language tables | **borrow** (read in place) | id/Bethesda | never copy into a package |
 | Relit maps (`quakevr\relit\`) | **make locally** | derived from id's maps | never distribute (`package-quakevr.ps1` already excludes `relit`) |

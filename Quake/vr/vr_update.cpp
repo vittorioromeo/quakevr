@@ -429,6 +429,7 @@ char httpError[32]; // fetchFeed's "HTTP <code>" (the thread's own; one pass run
     dl.num_headers = 1;
     dl.write_fn    = writeChunk;
     dl.write_data  = &body;
+    dl.gzip_max    = maxFeedBytes;
     dl.abort       = &cancel;
     if (!Download(url.cStr(), &dl))
     {

@@ -439,6 +439,22 @@ if (NOT QVR_DEDICATED)
 	target_link_libraries(ironwail PRIVATE qvr_opus qvr_rnnoise)
 endif()
 
+if (QVR_WINCLANG)
+	# curl (external/curl/README.md): the engine's downloads (Quake/filelist.c), a static library instead of libcurl.dll and
+	# libz.dll: HTTP and HTTPS only, with Windows' own TLS (qvr/curl_config.h). Always optimised, Debug too; warnings off
+	# (vendored code). Linux links the system's libcurl (the top-level CMakeLists.txt, which links CURL::libcurl on both).
+	set(QVR_CURL_DIR "${CMAKE_CURRENT_LIST_DIR}/external/curl")
+	file(GLOB_RECURSE QVR_CURL_SRC CONFIGURE_DEPENDS "${QVR_CURL_DIR}/lib/*.c")
+	add_library(qvr_curl STATIC ${QVR_CURL_SRC})
+	target_include_directories(qvr_curl PUBLIC "${QVR_CURL_DIR}/include" PRIVATE "${QVR_CURL_DIR}/qvr" "${QVR_CURL_DIR}/lib")
+	target_compile_definitions(qvr_curl PUBLIC CURL_STATICLIB PRIVATE NDEBUG BUILDING_LIBCURL HAVE_CONFIG_H
+		_CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_DEPRECATE)
+	target_compile_options(qvr_curl PRIVATE /O2 /Ob2 /RTC- /w)
+	target_link_libraries(qvr_curl PUBLIC ws2_32 iphlpapi bcrypt crypt32 secur32 advapi32)
+	add_library(CURL::libcurl ALIAS qvr_curl)
+	set(CURL_FOUND TRUE)
+endif()
+
 if (NOT QVR_DEDICATED)
 	# stb_vorbis (external/stb_vorbis/README.md): the Ogg Vorbis music decoder of a build without libvorbisfile (the
 	# Quest's: snd_vorbis.c, VORBIS_USE_STB from the top-level CMakeLists.txt); a build with it has stb_vorbis too, for the
@@ -493,8 +509,7 @@ target_link_libraries(ironwail PRIVATE qvr_zancle)
 # a change to ironwail's settings leaves it alone (docs/vr-port/archive/ROUND22.md, "Build speed, round 3"), with the settings
 # it had as one of ironwail's files (the configuration's NDEBUG/DEBUG, _WIN32 on Windows). An OBJECT library: its object
 # is linked into the executable itself, not taken from an archive (its definitions must win over the C library's).
-# Windows (clang-cl, the DLL C runtime): vr_crtheap.c defines malloc and the rest and their import pointers (__imp_*), on
-# 64-bit only. Elsewhere: mimalloc's own override (MI_MALLOC_OVERRIDE: malloc and the rest defined in the executable,
+# Windows (clang-cl, the static C runtime): vr_crtheap.c defines malloc and the rest, on 64-bit only. Elsewhere: mimalloc's own override (MI_MALLOC_OVERRIDE: malloc and the rest defined in the executable,
 # which the shared libraries' calls bind to as well); not on macOS (its static override does not take there).
 # OFF: the C library's heap, untouched; at run time on Windows -nomimalloc or QVR_MIMALLOC=0 does the same.
 if (APPLE OR (WIN32 AND NOT CMAKE_SIZEOF_VOID_P EQUAL 8))
@@ -539,9 +554,9 @@ endif()
 if (QVR_WINCLANG AND NOT QVR_DEDICATED)
 	# qvr_dlss.dll: the optional DLSS module (dlss/qvr_dlss_module.cpp; docs/vr-port/TEMPORAL.md 3.3,
 	# 9a.7), beside the exe. Only our code (no NVIDIA header, library or object: Misc/quakevr/dlss_module_check.py checks
-	# the DLL after every link). Always optimised with the release C runtime, Debug too.
+	# the DLL after every link). Always optimised with the release C runtime (static), Debug too.
 	add_library(qvr_dlss SHARED "${CMAKE_CURRENT_LIST_DIR}/dlss/qvr_dlss_module.cpp")
-	set_target_properties(qvr_dlss PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
+	set_target_properties(qvr_dlss PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreaded)
 	target_compile_definitions(qvr_dlss PRIVATE NDEBUG)
 	target_compile_options(qvr_dlss PRIVATE /clang:-std=c++20 /EHs-c- /O2 /W3)
 	target_link_libraries(qvr_dlss PRIVATE advapi32)
@@ -558,6 +573,8 @@ if (QVR_WINCLANG AND NOT QVR_DEDICATED)
 	file(GLOB QVR_DOOM_SRC CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/external/doomgeneric/*.c")
 	list(REMOVE_ITEM QVR_DOOM_SRC "${CMAKE_CURRENT_LIST_DIR}/external/doomgeneric/mus2mid.c") # (not built: unused)
 	add_library(qvr_doom SHARED ${QVR_DOOM_SRC} "${CMAKE_CURRENT_LIST_DIR}/doom/qvr_doom_dll.c")
+	# (its glue calls the C library's own malloc, vfprintf, ...: qvr_doom_force.h renames them in the other files only)
+	set_source_files_properties("${CMAKE_CURRENT_LIST_DIR}/doom/qvr_doom_dll.c" PROPERTIES COMPILE_DEFINITIONS QVR_DOOM_GLUE)
 	set_target_properties(qvr_doom PROPERTIES MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 	target_include_directories(qvr_doom PRIVATE "${CMAKE_CURRENT_LIST_DIR}/external/doomgeneric" "${CMAKE_CURRENT_LIST_DIR}/doom")
 	target_compile_definitions(qvr_doom PRIVATE QVR_DOOM QVR_DOOM_BUILD FEATURE_SOUND DOOMGENERIC_RESX=320
