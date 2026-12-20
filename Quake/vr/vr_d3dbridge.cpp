@@ -75,6 +75,8 @@ constexpr int    kAllocators          = 3;
 constexpr int    kJobs                = 8;
 constexpr int    kTimes               = 512;
 constexpr int    kMaxImages           = 4;
+constexpr UINT   kQueuedPairs         = 2;    // images in the swapchain's queue at most, with frame generation
+constexpr UINT   kQueuedAlone         = 3;    // ... and without it, DXGI's own (2 made the longest frames longer)
 constexpr int    kViews               = 3;    // an image's textures: real, HUD-less, generated
 constexpr int    kSpans               = 32;   // a queue's timed command lists in flight
 constexpr int    kKeptSpans           = 4096; // keepGpuSpans: the newest kept
@@ -100,16 +102,18 @@ struct Gl
 // looks (timing()).
 struct Timers
 {
-    ID3D12QueryHeap* heap          = nullptr;
-    ID3D12Resource*  buf           = nullptr; // the readback buffer, mapped for good
-    const UINT64*    ticks         = nullptr;
-    UINT64           frequency     = 1;
-    UINT64           value[kSpans] = {}; // the fence value its list ends with
-    Work             work[kSpans]  = {};
-    unsigned         head          = 0; // recorded
-    unsigned         tail          = 0; // read
-    bool             open          = false;
-    bool             failed        = false;
+    ID3D12QueryHeap* heap           = nullptr;
+    ID3D12Resource*  buf            = nullptr; // the readback buffer, mapped for good
+    const UINT64*    ticks          = nullptr;
+    UINT64           frequency      = 1;
+    UINT64           value[kSpans]  = {}; // the fence value its list ends with
+    Work             work[kSpans]   = {};
+    double           began[kSpans]  = {}; // a presented image's: GpuSpan
+    double           called[kSpans] = {};
+    unsigned         head           = 0; // recorded
+    unsigned         tail           = 0; // read
+    bool             open           = false;
+    bool             failed         = false;
 };
 
 // A command list with a ring of allocators, recycled behind a CPU fence (one per thread that records)
@@ -145,6 +149,7 @@ struct Job
     int    count              = 0;
     int    interval           = 0;
     double spacing            = 0.0;
+    double began              = 0.0; // when its frame began (the bench's lag)
     UINT64 ready = 0; // the work queue's `ready` value after which the images are written (the present queue waits on it)
     unsigned id = 0;
 };
@@ -179,6 +184,8 @@ struct Bridge
     UINT64              idleValue     = 0;
     volatile LONG64  presentSubmitted = 0; // the present recorder's fence value after its last copy (GL waits for it)
     IDXGISwapChain3* swap             = nullptr; // (null until something presents through it: Reflex, frame generation)
+    HANDLE           slot             = nullptr; // set while the swapchain's queue has room (waitSlot)
+    UINT             queued           = 0;       // the images it takes
     IDXGIFactory2*   factory2         = nullptr;
     bool             tearing          = false;
     bool             swapTried        = false;
@@ -218,6 +225,7 @@ struct Bridge
     bool               hdr            = false; // and it is (its buffers and the image R16G16B16A16_FLOAT)
     Times              times;
     double             qpcPeriod = 0.0;
+    double             held      = 0.0;     // the main thread's waits for jobs, seconds
     volatile LONG      keepSpans = 0;       // keepGpuSpans
     GpuSpan*           spans     = nullptr; // a ring of kKeptSpans (`lock`)
     unsigned           spansIn   = 0;
@@ -440,7 +448,9 @@ void collectSpans(Recorder& r)
         const unsigned slot = t.tail++ % kSpans;
         const GpuSpan  span = {t.work[slot],
                                ticksToNs(t.ticks[slot * 2], t.frequency),
-                               ticksToNs(t.ticks[slot * 2 + 1], t.frequency)};
+                               ticksToNs(t.ticks[slot * 2 + 1], t.frequency),
+                               t.began[slot],
+                               t.called[slot]};
         VR_TracyGpuZone(&r == &bridge.main ? 0 : 1, kWorkNames[static_cast<int>(span.work)], span.begin, span.end);
         if (bridge.keepSpans)
         {
@@ -479,6 +489,14 @@ void endSpan(Recorder& r)
     t.value[slot]   = r.value + 1; // (execute's signal)
     r.list->EndQuery(t.heap, D3D12_QUERY_TYPE_TIMESTAMP, slot * 2 + 1);
     r.list->ResolveQueryData(t.heap, D3D12_QUERY_TYPE_TIMESTAMP, slot * 2, 2, t.buf, sizeof(UINT64) * slot * 2);
+}
+
+// The image of the last list on `r` presented just now, of a frame begun at `began`
+void notePresented(Recorder& r, double began)
+{
+    const unsigned slot   = (r.timers.head - 1) % kSpans;
+    r.timers.began[slot]  = began;
+    r.timers.called[slot] = now();
 }
 
 void freeRecorder(Recorder& r)
@@ -705,9 +723,42 @@ void drawInto(Recorder& r, ID3D12Resource* target, const Image& image)
     r.list->DrawInstanced(3, 1, 0, 0);
 }
 
-// One image into the swapchain's current back buffer and presented (`r` the calling thread's recorder)
-[[nodiscard]] HRESULT presentImage(Recorder& r, const Image& image, int interval, UINT64 ready, Work work)
+void closeSlot()
 {
+    if (bridge.slot)
+    {
+        CloseHandle(bridge.slot);
+        bridge.slot = nullptr;
+    }
+}
+
+// Room in the swapchain's queue waited for, before an image is drawn. A Present that finds the queue full blocks inside the
+// driver until the next refresh and holds up every other thread's calls into it (GL's semaphores, the work queue's submissions):
+// with the presents at the display's rate the game's frames came out as whole refreshes, 2.8, 5.6 or 8.3 ms.
+void waitSlot(UINT queued)
+{
+    if (bridge.slot)
+    {
+        if (bridge.queued != queued)
+        {
+            // (DXGI frees a slot for each image more, but takes none back for each one less: those are waited for here.
+            // Left in, every switch of frame generation off and on made the queue, and the lag, an image longer.)
+            bridge.swap->SetMaximumFrameLatency(queued);
+            for (; bridge.queued > queued; bridge.queued--)
+            {
+                WaitForSingleObjectEx(bridge.slot, 1000, FALSE);
+            }
+            bridge.queued = queued;
+        }
+        WaitForSingleObjectEx(bridge.slot, 1000, FALSE);
+    }
+}
+
+// One image into the swapchain's current back buffer and presented (`r` the calling thread's recorder)
+// (`queued` images in the swapchain's queue at most)
+[[nodiscard]] HRESULT presentImage(Recorder& r, const Image& image, int interval, UINT64 ready, Work work, UINT queued)
+{
+    waitSlot(queued);
     if (ready)
     {
         r.queue->Wait(bridge.ready, ready); // (the image written, on the work queue)
@@ -951,6 +1002,11 @@ void applyColorSpace()
     return true;
 }
 
+[[nodiscard]] UINT swapFlags()
+{
+    return DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT | (bridge.tearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0);
+}
+
 // The window's flip swapchain (the present path: Reflex, frame generation)
 [[nodiscard]] bool createSwapchain()
 {
@@ -967,7 +1023,7 @@ void applyColorSpace()
     sd.Scaling               = DXGI_SCALING_STRETCH;
     sd.SwapEffect            = DXGI_SWAP_EFFECT_FLIP_DISCARD;
     sd.AlphaMode             = DXGI_ALPHA_MODE_IGNORE;
-    sd.Flags                 = bridge.tearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0;
+    sd.Flags                 = swapFlags();
     IDXGISwapChain1* swap1   = nullptr;
     HRESULT hr = bridge.factory2->CreateSwapChainForHwnd(bridge.presentQueue, bridge.hwnd, &sd, nullptr, nullptr, &swap1);
     if (SUCCEEDED(hr))
@@ -981,9 +1037,11 @@ void applyColorSpace()
         fail("CreateSwapChainForHwnd", hr);
         return false;
     }
-    bridge.w   = static_cast<int>(sd.Width);
-    bridge.h   = static_cast<int>(sd.Height);
-    bridge.hdr = bridge.hdrWanted;
+    bridge.queued = 0; // (waitSlot sets it)
+    bridge.slot   = bridge.swap->GetFrameLatencyWaitableObject();
+    bridge.w      = static_cast<int>(sd.Width);
+    bridge.h      = static_cast<int>(sd.Height);
+    bridge.hdr    = bridge.hdrWanted;
     applyColorSpace();
     return true;
 }
@@ -991,6 +1049,7 @@ void applyColorSpace()
 void teardown()
 {
     freeShared(bridge.image);
+    closeSlot();
     release(bridge.swap);
     release(bridge.factory2);
     release(bridge.shared);
@@ -1224,13 +1283,15 @@ DWORD WINAPI presentThread(void*)
         {
             const double target = last + (i == 0 ? 0.5 : 1.0) * job.spacing;
             waitUntil(target, job.id);
-            last                 = now(); // (not `target`: a wait cut short ends before it)
-            const HRESULT hr     = presentImage(bridge.thread,
-                                                job.images[i],
-                                                job.interval,
-                                                job.ready,
-                                                i < job.count - 1 ? Work::PresentGenerated : Work::PresentReal);
-            const double  called = now() - last;
+            last             = now(); // (not `target`: a wait cut short ends before it)
+            const HRESULT hr = presentImage(bridge.thread,
+                                            job.images[i],
+                                            job.interval,
+                                            job.ready,
+                                            i < job.count - 1 ? Work::PresentGenerated : Work::PresentReal,
+                                            job.count > 1 ? kQueuedPairs : kQueuedAlone);
+            notePresented(bridge.thread, job.began);
+            const double called = now() - last;
             EnterCriticalSection(&bridge.lock);
             bridge.times.callSeconds += called;
             if (FAILED(hr))
@@ -1276,7 +1337,7 @@ DWORD WINAPI presentThread(void*)
                                                   static_cast<UINT>(w),
                                                   static_cast<UINT>(h),
                                                   presentFormat(bridge.hdrWanted),
-                                                  bridge.tearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0);
+                                                  swapFlags());
     if (FAILED(hr))
     {
         fail("ResizeBuffers", hr);
@@ -1625,7 +1686,7 @@ bool present(int interval)
         return !bridge.failed;
     }
     // (the present recorder: the present thread's once it starts, the main thread's until then)
-    const HRESULT hr = presentImage(bridge.thread, window, interval, markReady(), Work::PresentReal);
+    const HRESULT hr = presentImage(bridge.thread, window, interval, markReady(), Work::PresentReal, kQueuedAlone);
     if (FAILED(hr))
     {
         fail("Present", hr);
@@ -1634,7 +1695,7 @@ bool present(int interval)
     return true;
 }
 
-unsigned presentFrames(const Image* images, int count, int interval, double spacing)
+unsigned presentFrames(const Image* images, int count, int interval, double spacing, double began)
 {
     if (!running() || count <= 0 || (!images[0].upright && !makePainter()))
     {
@@ -1673,6 +1734,7 @@ unsigned presentFrames(const Image* images, int count, int interval, double spac
     }
     job.interval = interval;
     job.spacing  = spacing;
+    job.began    = began;
     job.ready    = markReady(); // (the caller handed the images over: unlockForD3D)
     if (bridge.aheadEvent)
     {
@@ -1721,12 +1783,30 @@ void waitJob(unsigned job)
     {
         return;
     }
+    const double started = now();
     EnterCriticalSection(&bridge.lock);
     while (static_cast<int>(bridge.done - job) < 0)
     {
         SleepConditionVariableCS(&bridge.changed, &bridge.lock, 1000);
     }
     LeaveCriticalSection(&bridge.lock);
+    bridge.held += now() - started;
+}
+
+double heldSeconds()
+{
+    return bridge.held;
+}
+
+long long cpuClockOffset()
+{
+    long long gpu = 0;
+    long long cpu = 0;
+    if (!device() || !clocks(gpu, cpu))
+    {
+        return 0;
+    }
+    return static_cast<long long>(static_cast<double>(cpu) * bridge.qpcPeriod * 1e9) - gpu;
 }
 
 bool threadRunning()
@@ -1775,6 +1855,7 @@ bool letGo()
     flushQueue(bridge.presentQueue);
     const double joined = now();
     freeShared(bridge.image);
+    closeSlot();
     release(bridge.swap);
     bridge.letGone        = true;
     const double released = now();
@@ -2045,7 +2126,7 @@ bool present(int)
 {
     return false;
 }
-unsigned presentFrames(const Image*, int, int, double)
+unsigned presentFrames(const Image*, int, int, double, double)
 {
     return 0;
 }
@@ -2111,6 +2192,16 @@ int takeGpuSpans(GpuSpan*, int)
 {
     return 0;
 }
+double heldSeconds()
+{
+    return 0.0;
+}
+
+long long cpuClockOffset()
+{
+    return 0;
+}
+
 long long gpuClockOffset()
 {
     return 0;

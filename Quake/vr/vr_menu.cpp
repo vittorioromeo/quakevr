@@ -1827,6 +1827,7 @@ struct MenuInstance
     bool   open{false};        // (the first: unused, open while the menu is)
     int    quakeState{m_none}; // m_state while not current (the others: m_vr, or m_confirm over a VR page)
     float  mouseX{-1000.f}, mouseY{-1000.f};
+    int    barsHovered{0};  // a map's panel: the scrollbars under its pointer (scrollbarsHovered), for worldLook
     int    refusedPage{-1}; // a page for one panel at a time refused here (another panel shows it), and when: its title
     double refusedTime{0.0}; // says so for a moment
     int    refusedBy{-1};
@@ -9227,6 +9228,22 @@ namespace
 
 } // namespace
 
+// The mouse in the page's scrollbar's column, along its track.
+[[nodiscard]] bool scrollbarHovered(const za::Vector<Item>& list)
+{
+    const int top = layout().listTop;
+    return onScrollColumn(m_mousex) && m_mousey >= top && m_mousey < top + 8 * trackRows(list);
+}
+
+// What a page draws straight from the mouse's place: its scrollbars' highlights (1: the page's, 2: the drop-down's).
+[[nodiscard]] int scrollbarsHovered()
+{
+    int         y, height;
+    const auto& list = items(ui().page);
+    return (scrollbar(list, y, height) && scrollbarHovered(list) ? 1 : 0) |
+           (ui().dropDown.open && onDropDownBar(m_mousex, m_mousey) ? 2 : 0);
+}
+
 #include "vr_menu_instances.inc"
 #include "vr_menu_colour_test.inc"    // (vr_menu_colour_test)
 #include "vr_menu_colourpop_test.inc" // (vr_menu_colourpop_test)
@@ -9494,9 +9511,8 @@ extern "C" void VR_Menu_Draw()
     {
         ui().scrollbarX = scrollbarSpot(); // (the column's right edge: menulayout4)
         // Hovered (the laser or the mouse in its column, as a click takes it) or dragged: it looks so (VR_MenuDrawTextBox).
-        const int  trackBottom = l.listTop + 8 * trackRows(list);
-        const bool hovered     = onScrollColumn(m_mousex) && m_mousey >= l.listTop && m_mousey < trackBottom;
-        VR_MenuScrollbarState(ui().scrollGrab ? 2 : hovered ? 1 : 0, l.listTop, trackBottom);
+        const int trackBottom = l.listTop + 8 * trackRows(list);
+        VR_MenuScrollbarState(ui().scrollGrab ? 2 : scrollbarHovered(list) ? 1 : 0, l.listTop, trackBottom);
         M_DrawTextBox(ui().scrollbarX - 4, l.listTop + y - 4, 0, height - 1);
     }
 

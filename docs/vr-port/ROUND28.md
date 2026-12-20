@@ -16743,3 +16743,64 @@ What a player saw on the Quest with Foveation set to Off and dynamic resolution 
 - **Fix:** on the Quest the submit step counts as the eyes' work (`profile::eyesPhase`, `eyesGpuMs`) and has its two timestamps in
   normal play too, not only while recording. No factor. On a PC nothing changes: there the submit step may hold the runtime's work.
   The GPU time shown in the overlay, the profile's CSV and vr_bench go by the same sum.
+
+## questpanels: the hub's menu panels drawn again only when they change
+
+On the headset the hub's main-thread peaks at the hills and in the hut (2.0 and 2.8 ms) went away with its menu panels off. A panel's
+menu was drawn afresh far more often than it changed.
+
+- **Why, counted** (`vr_worldui_redraws [reset]`, also in the Debug menu: how often each panel was drawn, for which reason, its CPU time).
+  Every changed cvar redraws every visible panel, and two of them are no settings: `vr_blood_tally` and `vr_blood_tally_drawn`, the
+  counts of blood particles that the blood tests read. The drips raise them about 13 times a second (blood in a fight does too). They are now
+  `CVAR_COUNTER`: the engine's own counts, read as before, left out of `cvar_changes`.
+- **A moving pointer redraws its arrow alone.** The menu drawn last is still in the panels' shared canvas, so only the last step (the canvas
+  onto the panel's face, the arrow over it) is made again, by the same code. When another panel's menu has taken the canvas meanwhile, the
+  pointed one is drawn once in full.
+- **One menu a frame**: a panel under a pointer first, the others in turn. A panel's first drawing never waits.
+- The scrollbars' highlight is drawn from the pointer's place and was no part of what decides a redraw: it is now.
+
+Redraws in 10 s of play (the PC's mock headset, fixed 72 Hz frames), before -> after, the same with the hands posed or down but for a few:
+
+| view | drips on | drips off |
+|---|---|---|
+| hills, one panel | 104-108 -> 10 | 9-10 -> 10 |
+| hut, each of two panels | 53-55 -> 10 | 10 -> 10 |
+
+What is left is the one-second refresh. What it saves on the headset is not measured yet.
+
+`vr_worldui_face_test` (in front of two panels, as in the hut) compares each panel's picture with its whole menu drawn afresh in the same
+frame, every pixel: the pointer still, moving, gone, on two panels at once, a slider dragged (its own panel in every frame, both three frames
+after it is let go). No value differs, in a headset or on a flat screen. Against the build before, 23 of 28 eye pictures of the hut are the
+same; the other five differ by the selected row's blinking cursor, which blinks only when its menu is drawn (as before with a still pointer).
+## perf3: frame generation's frames even at the display's rate (branch agent/fgceiling, 2026-12-20)
+
+Beta 13 against beta 12 showed it: with the presents at about 360 a second (his monitor has 359 Hz), beta 13's real frames came
+less evenly. Cause and fix: TEMPORAL.md 9b.6, "At the display's rate". Why beta 13 had more of it than beta 12 is not proven; its
+frames are 5-10 % faster without frame generation, so it presses on that ceiling harder (beta 12 was not traced).
+
+Alone on the machine, the packages of beta 12 and 13 and the fix with beta 13's data, two runs each of 1000 frames, 3440x1440 DLAA,
+frame generation 2x, hidden window. Frame ms, beta 12 / beta 13 / fix:
+
+| scene | p95 | p99 | worst | real fps |
+|---|---|---|---|---|
+| hub, arch | 6.71 / 5.99 / 5.70 | 7.06 / 6.64 / 8.36 | 7.61 / 15.08 / 12.97 | 162 / 178 / 177 |
+| hub, pines | 6.54 / 8.10 / 5.69 | 6.85 / 8.32 / 6.38 | 7.65 / 12.49 / 10.24 | 174 / 180 / 180 |
+| e1m1 | 6.30 / 7.86 / 5.68 | 8.04 / 8.06 / 5.77 | 8.27 / 11.69 / 8.23 | 180 / 180 / 180 |
+| mg3 map5 | 8.05 / 8.10 / 5.64 | 8.18 / 8.23 / 5.71 | 9.26 / 13.73 / 7.93 | 180 / 180 / 180 |
+
+- **Lag**, the frame's start to its real image at the swapchain, beta 13's flow against the fix (p50): e1m1 14.14 -> 11.11 ms, hub
+  14.09 -> 11.53. Below the ceiling the same (e1m1 at 120 and 60 fps, 6.3 and 10.9 ms; shared machine, an earlier build of the fix).
+- **Without frame generation** as beta 13 (p50 within 0.01 ms, p95 within 0.08).
+- **Not at beta 12's level**: the hub's worst frames (arch 12.97 ms against 7.61, pines 10.24 against 7.65) and the arch's p99.
+  - The arch's frames of 8.3 ms (its p99): the GPU needs all of the two refreshes a frame has there (5.5 of 5.56 ms). In a trace
+    such a frame's generated image was finished 0.1 ms after its refresh and waited for the next one. It came about every 8
+    frames for a while, 5 times in 999 frames; with 9 % more pixels 16 times. Beta 12 is slower there (6.1 ms) and not at the
+    ceiling. Only a cheaper frame helps.
+  - The one worst frame of each run (10 to 13 ms in the hub) lies outside `vr_dlssfg_bench`'s own frames, whose worst is 8.5 in the
+    arch and 6.1 in the pines. Most likely it is that bench printing its results while `vr_bench` still counts: the run's most heap
+    allocations in one frame (245) fit it. Not proven: without that bench the worst was 8.4 ms in one run, 15.1 in another, and
+    other games disturbed the last two.
+- **Tests** on the branch merged with next 4002a13a43: dlssfg_test.sh 9/0, presented images 0 pixels wrong (6 cases), d3dfail 10/0,
+  reflex 3/0, permdecal pass, e1m1 smoke. Failing the same way on plain next (NEXT_FAILS.md): flathdr_test.sh 4/1 (the hub's colour
+  match) and the control of teleporter_edges' quake section.
+- All of it in a hidden window; his fullscreen one is not measured.

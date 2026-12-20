@@ -86,7 +86,8 @@ struct Image
 // Frame generation's present (the present thread, started on the first call): `images` presented in order, the first at
 // once and each next `spacing` seconds after the previous one, all behind the work queue's submissions so far. Returns
 // the job's number; a texture of a job may be written again once jobDone(number) and lockForGLAfter(number).
-[[nodiscard]] unsigned presentFrames(const Image* images, int count, int interval, double spacing);
+// `began`: when the frame began (Sys_DoubleTime), for the bench's lag.
+[[nodiscard]] unsigned presentFrames(const Image* images, int count, int interval, double spacing, double began = 0.0);
 // The same drawing into a shared texture of the swapchain's format (the tests' look at what is presented).
 [[nodiscard]] bool drawImage(Shared& target, const Image& image);
 [[nodiscard]] bool jobDone(unsigned job);
@@ -131,13 +132,19 @@ void                       resetPresentStats();
 // oldest first of each queue. Nanoseconds on Direct3D's GPU clock; gpuClockOffset() is that clock less GL_TIMESTAMP's.
 struct GpuSpan
 {
-    Work      work  = Work::Dlss;
-    long long begin = 0;
-    long long end   = 0;
+    Work      work   = Work::Dlss;
+    long long begin  = 0;
+    long long end    = 0;
+    double    began  = 0.0; // a presented image's frame began (presentFrames)
+    double    called = 0.0; // ... and its Present returned (Sys_DoubleTime's clock)
 };
 void                    keepGpuSpans(bool on);
 [[nodiscard]] int       takeGpuSpans(GpuSpan* out, int max);
 [[nodiscard]] long long gpuClockOffset();
+// A moment of Sys_DoubleTime's clock, less the GPU clock's (ns): taken once, good for the seconds of a bench.
+[[nodiscard]] long long cpuClockOffset();
+// The main thread's time spent waiting for jobs so far (s).
+[[nodiscard]] double heldSeconds();
 
 // The next present compares the D3D image it presents with GL's window back buffer (vr_d3dbridge_check, the tests):
 // checked() true once done, differing() the pixels that differ (0: the same image).
