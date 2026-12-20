@@ -54,8 +54,10 @@ bool remove(int ent, int seat)
     erase(e, owner, fn);
     return true;
 }
-int spawn(int tk, int c1, int c2, const glm::vec3& at, float yaw)
+int spawn(int seat, int tk, int c1, int c2, const glm::vec3& at, float yaw)
 {
+    if (!progs::loopbackPlayer(seat))
+        return 0;
     const progs::ServerVm vm;
     edict_t*              e = box3d::spawnClass(toolgun::armed::kindSpawn(tk),
                                                 at,

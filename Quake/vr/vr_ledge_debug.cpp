@@ -1,3 +1,4 @@
+#include "vr_seat_observations.hpp"
 #include "vr_ledge_debug.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_svstatus.hpp"
@@ -93,7 +94,7 @@ void debugDraw()
         drawMap(*world, glm::vec3{0.f}, false);
     }
 
-    collectMovers(drawScratch.movers);
+    qvr::seatobs::fixture().ledges.collectMovers(drawScratch.movers);
     for (const auto& mover : drawScratch.movers)
         if (const Map* m = of(mover.model))
             drawMap(*m, mover.origin, true);
@@ -104,7 +105,7 @@ void debugDraw()
         Map&             props = drawScratch.props;
         za::Vector<int>& nums  = drawScratch.nums;
 
-        collectProps(eye, range, props, nums);
+        qvr::seatobs::fixture().ledges.collectProps(eye, range, props, nums);
         for (const Edge& e : props.edges)
         {
             const Sample& s = props.sampleAt(e, 0.f);

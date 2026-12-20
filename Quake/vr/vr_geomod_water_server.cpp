@@ -1,4 +1,5 @@
 #include "vr_geomod_water_internal.hpp"
+#include "vr_api_phys.h"
 #include "vr_blastcarve.hpp"
 #include "vr_box3d.hpp"
 #include "vr_brushes.hpp"
@@ -20,7 +21,10 @@ namespace
 {
 int hostedContents(float* point)
 {
-    return sv.active ? SV_PointContents(point) : 0;
+    if (sv.active)
+        return SV_PointContents(point);
+    int contents = 0;
+    return VR_GeomodPointContents(point, &contents) ? contents : 0;
 }
 void spill(const glm::vec3& at, const glm::vec3& direction, bool sound)
 {

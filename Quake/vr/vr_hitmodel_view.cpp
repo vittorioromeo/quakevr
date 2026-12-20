@@ -1,3 +1,4 @@
+#include "vr_pose_hosts.hpp"
 #include "Zancle/Algorithm/AnyOf.hpp"
 #include "vr_geom.hpp"
 #include "vr_hitmodel_overlay.hpp"
@@ -109,9 +110,9 @@ static void watchEntity(int num)
 }
 void registerViewChecks()
 {
-    Cmd_AddCommand("vr_drawnlerp_watch", [] { watchLerp(watchEntity); });
-    Cmd_AddCommand("vr_hitmodel_check", [] { checkView(connectedView(), viewTriangles); });
-    Cmd_AddCommand("vr_hitzones_check", [] { checkZones(connectedView(), zoneReport()); });
+    Cmd_AddCommand("vr_drawnlerp_watch", [] { qvr::localpose::host().hits.watchLerp(watchEntity); });
+    Cmd_AddCommand("vr_hitmodel_check", [] { qvr::localpose::host().hits.checkView(connectedView(), viewTriangles); });
+    Cmd_AddCommand("vr_hitzones_check", [] { qvr::localpose::host().hits.checkZones(connectedView(), zoneReport()); });
 }
 void debugDraw()
 {
@@ -120,7 +121,7 @@ void debugDraw()
         return;
     }
     const double now    = vr_gametime;
-    const auto&  events = recentEvents(now);
+    const auto&  events = qvr::localpose::host().hits.recentEvents(now);
     // The latest event's model in full (its wireframe), the others' hits only.
     for (za::SizeT i = 0; i < events.size(); i++)
     {
@@ -442,10 +443,10 @@ struct Painter : ZoneReport
         za::Vector<glm::vec3> drawn;
         if (e.msgtime != cl.mtime[0] || !modelcollide::drawnTriangles(e, num, drawn))
             return false;
-        return standingTriangles(num,
-                                 e.model,
-                                 drawn,
-                                 [&](const ZonePolygon& triangle, int part)
+        return qvr::localpose::host().hits.standingTriangles(num,
+                                                             e.model,
+                                                             drawn,
+                                                             [&](const ZonePolygon& triangle, int part)
         {
             for (const auto& vertex : triangle)
                 for (int axis = 0; axis < 3; ++axis)
@@ -546,7 +547,7 @@ struct Painter : ZoneReport
             else
             {
 
-                if (!hostedShape(e, s, origin))
+                if (!qvr::localpose::host().hits.hostedShape(e, s, origin))
                     continue;
             }
             shaped[static_cast<za::SizeT>(e)] = true;
@@ -601,7 +602,7 @@ struct Painter : ZoneReport
             playerZones(rebuilt, shaped);
         }
         // (Stale: the option just turned off, a map change, the QC sending none; a frame's zones last a 0.25 s at most.)
-        else if (const auto* current = recentZones())
+        else if (const auto* current = qvr::localpose::host().hits.recentZones())
         {
             for (const Zone& z : *current)
             {
@@ -797,7 +798,7 @@ const ZoneReport& detail::zoneReport()
 extern "C" void VR_DrawnLerpSample(const entity_t* e, int pose1, int pose2, float blend, const float* origin, const float* angles)
 {
     using namespace qvr::hitmodel;
-    const auto& watch = detail::watchedFrame();
+    const auto& watch = qvr::localpose::host().hits.watchedFrame();
     const int   num   = watch.num;
     if (num <= 0 || num >= cl_max_edicts || e != &cl_entities[num])
         return;
@@ -812,5 +813,5 @@ extern "C" void VR_DrawnLerpSample(const entity_t* e, int pose1, int pose2, floa
     drawn.angles = {angles[0], angles[1], angles[2]};
     DrawnLerp armour;
     if (clientLerp(const_cast<entity_t*>(e), armour))
-        detail::sampleDraw(num, time, drawn, armour, qvr::animsmooth::capturedPoints);
+        qvr::localpose::host().hits.sampleDraw(num, time, drawn, armour, qvr::animsmooth::capturedPoints);
 }

@@ -99,11 +99,11 @@ inline const Cause causes[] = {
 constexpr int causeCount = static_cast<int>(sizeof(causes) / sizeof(causes[0]));
 
 // vr_test_cut's limbs (QC vr_limbs_test.qc VR_TestCut_Frame).
-inline const char* const cutNames[] =
+inline constexpr const char* cutNames[] =
     {"Left arm", "Right arm", "Left leg", "Right leg", "Both legs", "Left forearm", "Left shin", "Head"};
 constexpr int cutCount = 8;
 
-inline const char* const motionNames[] = {"Standing", "Running at you"};
+inline constexpr const char* motionNames[] = {"Standing", "Running at you"};
 
 // ---- The behaviours the overlay names (what the drive's state says ran) ----
 
@@ -207,12 +207,14 @@ struct Scene
     int                            historyN{0};
     za::Array<float, chipCount>    seenAt{};
 };
+#ifdef QVR_SERVER_TU
 void  tick(Scene& scene, int seat);
 void  selectPoint(Scene& scene, const glm::vec3& direction, const glm::vec3& camera);
 void  endWatch(int seat);
 float deathKind(int subject);
 bool  focus(int subject, glm::vec3& at);
 void  drawPhysics(int subject, const ragtool::physics::Show& settings);
+#endif
 // An armed row's weapon when first picked: a shotgun if it holds one (its last shots), else its own (0).
 [[nodiscard]] inline int defaultWeapon(int kind)
 {

@@ -1,5 +1,8 @@
+#include "vr_svstatus.hpp"
+#include "vr_seat_observations.hpp"
 // vr_bench.cpp -- see vr_bench.hpp.
 
+#include "vr_body_queries.hpp"
 #include "vr_bench_hosted.hpp"
 #include "vr_bench.hpp"
 #include "vr_startlog.hpp"
@@ -29,7 +32,6 @@
 #include "vr_lighting.hpp"
 #include "vr_main.hpp"
 #include "vr_particles.hpp"
-#include "vr_srvrandom.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/IntTypes.hpp"
@@ -256,10 +258,10 @@ void takeCounts(int (&n)[CountCount])
     {
         c = 0;
     }
-    serverCounts(n[Edicts], n[Monsters]);
-    box3d::profileCounts(n[Bodies], n[BodiesAwake], n[Contacts]);
+    qvr::svstatus::queries().benchCounts(n[Edicts], n[Monsters]);
+    bodyview::local().profileCounts(n[Bodies], n[BodiesAwake], n[Contacts]);
     box3d::AwakeKinds k;
-    box3d::profileAwakeKinds(k);
+    bodyview::local().profileAwakeKinds(k);
     n[RagdollsLiving] = k.ragdollsLiving;
     n[RagdollsDead]   = k.ragdollsDead;
     n[RagLivingAwake] = k.ragLivingAwake;
@@ -741,9 +743,9 @@ void mark_f()
 void seed_f()
 {
     const unsigned seed = Cmd_Argc() > 1 ? static_cast<unsigned>(atoi(Cmd_Argv(1))) : 1u;
-    srand(seed);                       // (the engine's rand(): the client's effects)
-    qvr::srvrandom::seedNow(seed);     // QuakeC's random(), now
-    qvr::srvrandom::seedNextMap(seed); // and from the next map load (a "vr_bench_seed; map")
+    srand(seed);                               // (the engine's rand(): the client's effects)
+    qvr::seatobs::fixture().seedNow(seed);     // QuakeC's random(), now
+    qvr::seatobs::fixture().seedNextMap(seed); // and from the next map load (a "vr_bench_seed; map")
     Con_Printf("vr_bench_seed %u\n", seed);
 }
 

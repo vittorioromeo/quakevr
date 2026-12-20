@@ -1,3 +1,5 @@
+#include "vr_seat_observations.hpp"
+#include "vr_world_probes.hpp"
 // vr_textweaks_test.cpp -- vr_textweaks_test: the looks' bake, file, families and textures checked (vr_textweaks.hpp),
 // on whatever map is loaded, with a file of its own. All in one frame; the looks are put back.
 // vr_textweaks_reach_test: a look given, changed and taken back on the map played reaches what the game makes from the
@@ -397,7 +399,7 @@ Reach reach; // seat-shared: one test at a time, the local game's
     s.chunk  = skinOf(reach.chunk, s.chunkTexels);
     s.piece  = skinOf(reach.piece, s.pieceTexels);
     s.debris = debris::colourOf(plainTexture());
-    s.plan   = debris::hostedPlanKey().h;
+    s.plan   = qvr::seatobs::fixture().world.carve.planHash();
     return s;
 }
 

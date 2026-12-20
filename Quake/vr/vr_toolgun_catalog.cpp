@@ -188,7 +188,7 @@ struct ToolOps
 constexpr toolact::Op noOp = toolact::Op::Count;
 // clang-format off
 constexpr ToolOps toolOpsTable[] = {
-    {Tool::Spawn,   {toolact::Op::Spawn, toolact::Op::Pick, noOp, noOp}},
+    {Tool::Spawn,   {toolact::Op::Spawn, toolact::Op::Pick, toolact::Op::Armed, noOp}},
     {Tool::Remove,  {toolact::Op::Remove, noOp, noOp, noOp}},
     {Tool::Physgun, {toolact::Op::DragStart, toolact::Op::DragMove, toolact::Op::DragEnd, toolact::Op::UnfreezeAll}},
     {Tool::Scale,   {toolact::Op::Scale, noOp, noOp, noOp}},

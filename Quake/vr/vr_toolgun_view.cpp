@@ -1,6 +1,10 @@
 
+#include "vr_body_queries.hpp"
 #include "vr_seat_ctx.hpp"
+#include "vr_toolgun_session.hpp"
 #include "vr_toolgun_local.hpp"
+#include "vr_toolgun_roster.hpp"
+#include "vr_map_authority.h"
 #include "q_types.h"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
@@ -259,6 +263,9 @@ namespace
 {
 void clearLocalTools()
 {
+    tg().pendingArmed = false;
+    tg().nextRoster = tg().nextPose = 0;
+    panel::invalidateArmedLists();
     tg().drag       = {};
     tg().gizmo      = {};
     tg().jointFirst = 0;
@@ -737,17 +744,17 @@ void traceAim(int seat, Aim& a)
         end[k]   = a.from[k] + a.dir[k] * range;
     }
     if (toolact::hosting())
-        hostedAim(seat, a, start, end, range);
+        queries().hostedAim(seat, a, start, end, range);
     else
         remoteAim(a, start, end, range);
 }
 bool readEntity(int num, EntityRead& r)
 {
-    return toolact::hosting() ? hostedEntity(num, r) : replicaEntity(num, r);
+    return toolact::hosting() ? queries().hostedEntity(num, r) : replicaEntity(num, r);
 }
 bool readProp(int num, PropRead& r)
 {
-    return toolact::hosting() ? hostedProp(num, r) : replicaProp(num, r);
+    return toolact::hosting() ? queries().hostedProp(num, r) : replicaProp(num, r);
 }
 // The prop's scale now (1: unread).
 [[nodiscard]] glm::vec3 propScale(int num)
@@ -951,7 +958,7 @@ void probeLook()
         return;
     }
     look.tries++;
-    hostedLook(activeSeat(), sel, tg().ghostOrigin, tg().ghostAngles, look);
+    queries().hostedLook(activeSeat(), sel, tg().ghostOrigin, tg().ghostAngles, look);
 }
 // Where the ghost stands: on ghostPoint (or where it was fixed), moved by the offsets along the gun's level way, facing
 // you, turned by the turn.
@@ -984,17 +991,17 @@ void updateGhost()
         {
             glm::vec3 foot{0.f};
             float     yaw = 0.f;
-            hostedLadder(a.end, a.normal, tg().ghostAngles.y, foot, yaw, tg().ghostWall);
+            queries().hostedLadder(a.end, a.normal, tg().ghostAngles.y, foot, yaw, tg().ghostWall);
             tg().ghostOrigin = foot + fwd * tg().offset.x + right * tg().offset.y + glm::vec3{0.f, 0.f, tg().offset.z};
             tg().ghostAngles = glm::vec3{0.f, yaw + tg().turn.y, 0.f};
         }
     }
     tg().ghost = true;
     probeLook();
-    if (tg().sel.armed)
+    if (tg().sel.armed && VR_HostsWorld())
     {
         armed::refresh();
-        armedGhostRefresh(tg().sel, gh().armed);
+        queries().armedGhostRefresh(tg().sel, gh().armed);
     }
 }
 
@@ -1042,7 +1049,7 @@ void drawJoints(bool jointTool)
 {
     if (toolact::hosting())
     {
-        box3d::forEachToolJoint([jointTool](const glm::vec3& atA, const glm::vec3& atB, box3d::ToolJoint kind)
+        bodyview::local().forEachToolJoint([jointTool](const glm::vec3& atA, const glm::vec3& atB, box3d::ToolJoint kind)
         {
             if (kind == box3d::ToolJoint::Rope || kind == box3d::ToolJoint::Spring)
             {
@@ -1107,9 +1114,10 @@ void drawLook(const hands::State& s)
     {
         lines::glowPoint(tg().ghostOrigin, 1.f, c);
     }
-    glm::vec3 atA;
-    if (jointPoint(tg().jointFirst, tg().jointLocal, atA))
+    EntityRead first{};
+    if (tg().jointFirst && readEntity(tg().jointFirst, first))
     {
+        const glm::vec3 atA = first.origin + held::axesFromAngles(&first.angles[0], false) * tg().jointLocal;
         lines::line(atA, a.from + a.dir * distance, 0.15f, c, c);
     }
     if (currentTool() == Tool::Scale)
@@ -1200,6 +1208,34 @@ void local::cancelPoint(Tool tool)
         Con_Printf("toolgun: two-point first end cancelled\n");
     }
 }
+namespace
+{
+// Only query while holding the tool. A pose is fetched once per choice,
+// never per frame. Old hosts ignore the unknown verb, so back off.
+void pollArmed()
+{
+    auto&           t = tg();
+    const auto&     g = gh().armed;
+    toolact::Action a{};
+    a.op   = toolact::Op::Armed;
+    a.num  = armed::generation();
+    a.kind = -1;
+    if (a.num && t.sel.armed && t.sel.value > 0.f &&
+        (g.generation != a.num || g.kind != t.sel.kind || g.code != t.sel.value || g.code2 != t.sel.value2))
+    {
+        if (realtime < t.nextPose)
+            return;
+        t.nextPose = realtime + 0.25;
+        a.kind     = t.sel.kind;
+        a.num2     = static_cast<int>(t.sel.value);
+        a.flags    = static_cast<int>(t.sel.value2);
+    }
+    else if (realtime < t.nextRoster || (a.num && !panel::shown()))
+        return;
+    t.nextRoster = realtime + (t.nextRoster ? 5. : 1.);
+    (void)toolact::submit(a);
+}
+} // namespace
 void frame(const hands::State& s)
 {
     pollSpawnChecks();
@@ -1207,6 +1243,8 @@ void frame(const hands::State& s)
     twoPointTestFrame();
 #endif
     tg().hand = heldHand();
+    if (tg().hand >= 0 && !VR_HostsWorld())
+        pollArmed();
     panel::frame(s);
     if (tg().hand >= 0)
     {
@@ -1363,7 +1401,7 @@ void frame(const hands::State& s)
                 glm::vec3 normal = -a.dir; // (a remote client: no server box; the face it meets, roughly)
                 if (toolact::hosting())
                 {
-                    normal = jointNormal(a);
+                    normal = queries().jointNormal(a);
                 }
                 jointShot(a.target, a.from + a.dir * a.targetDistance, normal);
             }
@@ -1564,6 +1602,103 @@ void clearPouredLiquids()
 
 namespace qvr::toolgun::armed
 {
+namespace
+{
+template <za::SizeT N>
+void readField(char (&dst)[N])
+{
+    if (q_strlcpy(dst, MSG_ReadString(), N) >= N || msg_badread)
+        Host_Error("Invalid tool catalogue string");
+}
+void readModel(char (&model)[64])
+{
+    readField(model);
+    if (ZA_STRNCMP(model, "progs/", 6) || ZA_STRSTR(model, "..") || ZA_STRCHR(model, '\\') || ZA_STRCHR(model, ':'))
+        Host_Error("Invalid tool catalogue model");
+}
+} // namespace
+void parseCatalogue()
+{
+    const int gen  = MSG_ReadLong();
+    const int kind = MSG_ReadByte();
+    if (gen <= 0 || kind < 0)
+        Host_Error("Invalid tool catalogue header");
+    if (kind == 255)
+    {
+        ArmedRoster c{};
+        c.generation  = gen;
+        c.kindCount   = MSG_ReadByte();
+        const int n   = MSG_ReadByte();
+        c.infectCount = MSG_ReadByte();
+        if (msg_badread || c.kindCount < 0 || c.kindCount > armedMaxKinds || n < 0 || n > armedMaxWeapons ||
+            c.infectCount < 0 || c.infectCount > armedMaxInfect)
+            Host_Error("Invalid tool catalogue counts");
+        for (int i = 0; i < c.kindCount; i++)
+        {
+            ArmedKind& row = c.kinds[i];
+            readField(row.name);
+            readField(row.spawn);
+            readModel(row.model);
+            row.frame = MSG_ReadShort();
+            if (row.frame < 0 || ZA_STRNCMP(row.spawn, "monster_", 8))
+                Host_Error("Invalid tool catalogue row");
+        }
+        for (int i = 0; i < n; i++)
+        {
+            ArmedWeapon w{};
+            w.code = MSG_ReadByte();
+            if (w.code <= 0 || w.code >= armedCodeTop)
+                Host_Error("Invalid tool catalogue weapon");
+            readField(w.name);
+            for (int j = 0; j < c.kindCount; j++)
+                w.fits[j] = MSG_ReadByte();
+            c.weapons.pushBack(w);
+        }
+        for (int i = 0; i < c.infectCount; i++)
+            readField(c.infect[i]);
+        if (msg_badread)
+            Host_Error("Short tool catalogue");
+        if (!VR_HostsWorld())
+        {
+            c.valid = true;
+            publishRoster(c);
+            gh().armed = {};
+            if (tg().pendingArmed || tg().sel.armed)
+            {
+                tg().pendingArmed = false;
+                tg().sel          = {};
+                if (armedChoose(tg().sel))
+                    tg().picking = false;
+            }
+        }
+        return;
+    }
+    ArmedGhost g{};
+    g.generation = gen;
+    g.kind       = kind;
+    g.code       = static_cast<float>(MSG_ReadByte());
+    g.code2      = static_cast<float>(MSG_ReadByte());
+    g.count      = MSG_ReadByte();
+    if (kind >= armedMaxKinds || g.count < 0 || g.count > 2)
+        Host_Error("Invalid tool pose");
+    for (int i = 0; i < g.count; i++)
+    {
+        readModel(g.model[i]);
+        for (int j = 0; j < 3; j++)
+        {
+            g.origin[i][j] = MSG_ReadFloat();
+            g.angles[i][j] = MSG_ReadFloat();
+            if (!(za::fabs(g.origin[i][j]) < 4096.f && za::fabs(g.angles[i][j]) < 4096.f))
+                Host_Error("Invalid tool pose transform");
+        }
+    }
+    if (msg_badread)
+        Host_Error("Short tool pose");
+    const auto& sel = tg().sel;
+    if (!VR_HostsWorld() && generation() == gen && sel.armed && sel.kind == kind && sel.value == g.code &&
+        sel.value2 == g.code2)
+        gh().armed = g;
+}
 const char* ghostModel(int hand)
 {
     const ArmedGhost& g = gh().armed;

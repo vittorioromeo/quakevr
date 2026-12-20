@@ -1,3 +1,4 @@
+#include "vr_pose_hosts.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_beastarmour_layout.hpp"
@@ -382,18 +383,12 @@ void relinkEntity(entity_t* e, int num, int type, int pieces, int wear)
     // not this entity): the client's own body as drawn (ClientBody; archive/ROUND26.md, "beastmp"), the pieces and the
     // type the server's word (QVR_SVC_ARMOR), the kinds, rig and armour.txt this client's.
 
-    struct Args
+    if (!svstatus::local().active)
     {
-        entity_t* entity;
-        int       num, type, pieces, wear;
-    } args{e, num, type, pieces, wear};
-    visit(num,
-          &args,
-          [](void* context, const Hosted* body)
-    {
-        const auto& a = *static_cast<Args*>(context);
-        relinkBody(a.entity, a.num, a.type, a.pieces, a.wear, body);
-    });
+        relinkBody(e, num, type, pieces, wear, nullptr);
+        return;
+    }
+    localpose::host().beasts.visit(num, [&](const Hosted* body) { relinkBody(e, num, type, pieces, wear, body); });
 }
 
 namespace
@@ -401,8 +396,9 @@ namespace
 void relinkBody(entity_t* e, int num, int type, int pieces, int wear, const Hosted* ent)
 {
     QVR_PROFILE("beast armour");
-    const bool       local = ent != nullptr;
-    BeastarmourKind* k     = local ? resolved(*ent) : kindOf(e->model->name);
+    const bool       local  = ent != nullptr;
+    const auto*      server = local ? &localpose::host().beasts : nullptr;
+    BeastarmourKind* k      = local ? server->resolved(*ent) : kindOf(e->model->name);
     if (!k || (local && kindOf(e->model->name) != k) || (!local && !resolve(*k)))
     {
         return;
@@ -434,19 +430,19 @@ void relinkBody(entity_t* e, int num, int type, int pieces, int wear, const Host
         const za::SizeT idx = static_cast<za::SizeT>(&s - k->slot);
         if (idx >= static_cast<za::SizeT>(maxParts))
         {
-            return local ? placeHosted(*ent, s, pl, lerp) : placeClient(body, s, pl);
+            return local ? server->place(*ent, s, pl, lerp) : placeClient(body, s, pl);
         }
         PlaceMemo& m = memo[idx];
         if (!m.asked)
         {
             m.asked = true;
-            m.ok    = local ? placeHosted(*ent, s, m.pl, lerp) : placeClient(body, s, m.pl);
+            m.ok    = local ? server->place(*ent, s, m.pl, lerp) : placeClient(body, s, m.pl);
         }
         pl = m.pl;
         return m.ok;
     };
 
-    const bool  sample = local && beginSample(CL_SeatIndex(), num, cl.time);
+    const bool  sample = local && server->beginSample(CL_SeatIndex(), num, cl.time);
     DrawnBeast* log    = drawnLog.count < maxLeather ? &drawnLog.beast[drawnLog.count++] : nullptr;
     if (log)
     {
@@ -470,7 +466,7 @@ void relinkBody(entity_t* e, int num, int type, int pieces, int wear, const Host
         }
         if (sample && !studio)
         {
-            layout::sample(*ent, *k, s, pl, pieces, lerp);
+            server->sample(*ent, *k, s, pl, pieces, lerp);
         }
         if (Placed pc; compare && placeClient(body, s, pc))
         {

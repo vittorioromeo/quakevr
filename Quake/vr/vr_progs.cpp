@@ -16,7 +16,7 @@
 #include "vr_geomod.hpp"
 #include "vr_progs.hpp"
 #include "vr_clientworld.hpp"
-#include "vr_local_sink.hpp"
+#include "vr_load_notice.hpp"
 #include "host.h"
 #include "vr_edictindex.hpp"
 #include <glm/vec3.hpp>
@@ -95,38 +95,11 @@
 #include "vr_api_content.h"
 
 
-namespace
-{
-qvr::seat::LocalSink<qvr::clientworld::Hooks> localWorld;
-
-} // namespace
 using qvr::clientworld::loadError;
-void qvr::clientworld::loadError(const char* text)
-{
-    if (const auto* view = localWorld.get())
-        view->notice(text);
-}
-
-const qvr::clientworld::Hooks* qvr::clientworld::local()
-{
-    return localWorld.get();
-}
-
-void qvr::clientworld::attach(const Hooks& hooks)
-{
-    localWorld.attach(hooks);
-}
-
-void qvr::clientworld::joined(int localSeat, int slot)
-{
-    if (const auto* view = localWorld.get())
-        view->joined(localSeat, slot);
-}
-
 extern "C" void VR_SaveVisualLines(const char** decals, const char** wet, const char** fx)
 {
     *decals = *wet = *fx = nullptr;
-    if (const auto* view = localWorld.get())
+    if (const auto* view = qvr::clientworld::local())
         view->saveVisuals(decals, wet, fx);
 }
 
@@ -180,7 +153,6 @@ struct SaveInfo
 {
     za::Vector<za::String> models; // [the saved .modelindex] its model's name ("": none; `// qvr_model` lines)
     za::Vector<za::String> sounds; // the saved sound precache list (`// qvr_sound` lines)
-    za::String             notice; // a centre print for the player once in the loaded game (another build's save)
 };
 SaveInfo saveInfo;
 
@@ -509,12 +481,7 @@ namespace
 
 // The game code's check (checkGameCode): what was said last (its source, kind and missing fields), said again only when
 // that changes (the progs load at every map); and its centre print for the player, once in the game (takeLoadNotice).
-struct GameCodeState
-{
-    za::String checked;
-    za::String notice;
-};
-GameCodeState gameCodeChecked;
+za::String gameCodeChecked;
 
 // Whether the progs.dat loaded is this build's (the 1.0.0 report "guns can only be grabbed as props", a player who had
 // built a pre-release: another folder's progs.dat, or id's, ran with this engine). Said in the console (a condump has
@@ -556,11 +523,11 @@ void checkGameCode(const Bindings& b)
 #undef QVR_FIELD
     }
     const char* key = va("%s|%d|%d", source, b.isVrProgs ? 1 : 0, missing);
-    if (gameCodeChecked.checked == key)
+    if (gameCodeChecked == key)
     {
         return;
     }
-    gameCodeChecked.checked = za::String{key};
+    gameCodeChecked = za::String{key};
     // (quakevr the game: the last of the game dirs. A mod over it, "-game quakevr -game <mod>", brings its own progs.)
     const char* games  = com_gamenames;
     const char* last   = ZA_STRRCHR(games, ';');
@@ -577,7 +544,7 @@ void checkGameCode(const Bindings& b)
             "props. The quakevr folder searched has none: start Quake VR with the shortcut its installer made, "
             "or from the folder it is installed in; \"path\" lists the folders searched.\n",
             source);
-        gameCodeChecked.notice = za::String{
+        qvr::clientworld::notices().gameCode = za::String{
             "Quake VR's game code was not found\nWeapons are only props: start Quake VR\n"
             "with its installer's shortcut (console: path)"};
     }
@@ -592,7 +559,7 @@ void checkGameCode(const Bindings& b)
             missing,
             total,
             firstMissing);
-        gameCodeChecked.notice = za::String{
+        qvr::clientworld::notices().gameCode = za::String{
             "Quake VR's game code is from another build\nWeapons may misbehave: start Quake VR\n"
             "with its installer's shortcut (console: path)"};
     }
@@ -825,13 +792,13 @@ namespace
 // classification, the water's mesh made again for the carved world's floods.
 void joinWorldReaders()
 {
-    if (const auto* view = localWorld.get())
+    if (const auto* view = qvr::clientworld::local())
         view->finishLighting();
     qvr::hull::finishLoads();
     qvr::box3d::finishLoads();
     qvr::nav::finishLoads();
     qvr::geomod::finishLoads();
-    if (const auto* view = localWorld.get())
+    if (const auto* view = qvr::clientworld::local())
         view->finishWater();
 }
 
@@ -872,7 +839,7 @@ extern "C" void VR_OnClearMemory()
     // VR_OnClientClearState; the server's at VR_OnSpawnServerBeforeLoad).
     resetServerWorld();
     qvr::diskcache::setInPlay(false); // a load from here (the cache's misses aren't "in play" until it ends)
-    if (const auto* view = localWorld.get())
+    if (const auto* view = qvr::clientworld::local())
         view->clearClients();
     qvr::hull::keepForReload(); // (before the caches below let go of them: kept for the same map's next load)
     // The registered scratch buffers given back (a one-off peak not kept for the next map), and the caches of the old
@@ -885,7 +852,7 @@ extern "C" void VR_OnSpawnServerBeforeLoad()
 {
     resetServerWorld();
     qvr::debris::beforeLoad();
-    if (const auto* view = localWorld.get())
+    if (const auto* view = qvr::clientworld::local())
         view->beforeSpawn();
     qvr::geomod::loadMaterials();
     qvr::rules::beforeLoad(); // vr_ruleset for this map, before anything of it spawns (and QC's hook reads it)
@@ -1104,7 +1071,7 @@ void qvr::progs::modelCheck_f()
     }
     char summary[160];
     q_snprintf(summary, sizeof(summary), "vr_model_check: %d models (list %08x), %d entities: %d wrong", models, hash, checked, wrong);
-    if (const auto* view = localWorld.get())
+    if (const auto* view = qvr::clientworld::local())
         view->compareModels(sv.model_precache, models, verbose, summary);
     else
         Con_Printf("%s; client: -1 wrong\n", summary);
@@ -1169,7 +1136,7 @@ extern "C" int VR_ReadSaveInfo(const char* text, const char* relname)
     using qvr::progs::saveInfo;
     saveInfo.models.clear();
     saveInfo.sounds.clear();
-    saveInfo.notice.clear();
+    qvr::clientworld::notices().savedGame.clear();
     const char* line = ZA_STRSTR(text, "\n// qvr_save ");
     if (!line)
     {
@@ -1188,7 +1155,7 @@ extern "C" int VR_ReadSaveInfo(const char* text, const char* relname)
     qvr::brushes::readSaveLines(text);     // (made again after the load: restoreAfterLoad)
     qvr::geomod::readSaveLines(text);      // (the carved world's boxes: set again after the brushes are back)
     qvr::shootlights::readSaveLines(text); // (the shot-out lamps: broken again after the load)
-    if (const auto* view = localWorld.get())
+    if (const auto* view = qvr::clientworld::local())
         view->readVisuals(text);
     qvr::permanent::readSaveLines(text);  // (which edicts are the map's permanent entities: VR_OnLoadGame)
     qvr::runsetup::readSaveLines(text);   // (the run's choices: set when the load goes ahead, VR_OnBeginLoadGame)
@@ -1218,7 +1185,7 @@ extern "C" int VR_ReadSaveInfo(const char* text, const char* relname)
                     VR_BuildVersion(),
                     now,
                     now == crc ? ", the same" : "");
-        saveInfo.notice = va("Saved game from another build\n%s", build);
+        qvr::clientworld::notices().savedGame = va("Saved game from another build\n%s", build);
     }
     const char* p = ZA_STRCHR(line, '\n');
     for (; p && !ZA_STRNCMP(p + 1, "// qvr_model ", 13); p = ZA_STRCHR(p + 1, '\n'))
@@ -1267,28 +1234,18 @@ void qvr::progs::gameCode_f()
     }
     else
     {
-        const bool noticed = gameCodeChecked.notice.empty(); // (its centre print not again)
-        gameCodeChecked.checked.clear();                     // (said again)
+        const bool noticed = qvr::clientworld::notices().gameCode.empty(); // (its centre print not again)
+        gameCodeChecked.clear();                                           // (said again)
         checkGameCode(sv_bindings);
         if (noticed)
         {
-            gameCodeChecked.notice.clear();
+            qvr::clientworld::notices().gameCode.clear();
         }
     }
     Cbuf_InsertText("path\n");
 }
 
 // Save and code warnings belong to the host's UI. A remote player can own server slot zero.
-const char* qvr::clientworld::takeLoadNotice()
-{
-    za::String& notice = !saveInfo.notice.empty() ? saveInfo.notice : gameCodeChecked.notice;
-    if (notice.empty())
-        return nullptr;
-    const char* text = va("%s", notice.cStr());
-    notice.clear();
-    return text;
-}
-
 namespace
 {
 
@@ -1613,14 +1570,14 @@ void rebindLoadedModels()
 
 extern "C" void VR_RigStudioBeforeSave()
 {
-    if (const auto* view = localWorld.get())
+    if (const auto* view = qvr::clientworld::local())
         view->beforeSave();
 }
 
 extern "C" void VR_OnLoadGame()
 {
     loadingSaveGame = false;
-    if (const auto* view = localWorld.get())
+    if (const auto* view = qvr::clientworld::local())
         view->afterLoad();
     VR_EdictIndex_Reset(); // (the edicts parsed from the save)
 
@@ -1649,7 +1606,7 @@ extern "C" void VR_OnLoadGame()
     qvr::foegrab::reset();
 
     callEntryPoint(sv_bindings.OnLoadGame);
-    if (const auto* view = localWorld.get())
+    if (const auto* view = qvr::clientworld::local())
         view->restoreVisuals();
 }
 
@@ -1749,10 +1706,6 @@ extern "C" int VR_ProbeRandom()
     return static_cast<int>((probeRandom >> 16) & 0x7fffu);
 }
 
-extern "C" int VR_AllowLatePrecache()
-{
-    return sv_bindings.isVrProgs;
-}
 
 extern "C" int VR_SavePackageReady(const char* text, const char* savepath)
 {

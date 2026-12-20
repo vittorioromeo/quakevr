@@ -1,3 +1,4 @@
+#include "vr_svstatus.hpp"
 // vr_limits.cpp -- the engine's and the port's hardcoded limits: how close the game is to each (the vr_limits command,
 // Debug > Reports > Limits), and a loud warning, once a session, for the ones whose overflow used to be silent.
 //
@@ -183,7 +184,7 @@ void command_f()
     Con_Printf(
         "\x02"
         "The map\n");
-    const auto server = serverUsage();
+    const auto server = qvr::svstatus::queries().usage();
     if (server.active)
     {
         const int free = server.maxEdicts - server.edicts;

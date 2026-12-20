@@ -4,6 +4,7 @@
 
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
+#include "vr_body_queries.hpp"
 #include "common.h"
 #include "cmd.h"
 #include "vr_svstatus.hpp"
@@ -251,7 +252,7 @@ void motionTest_f()
     {
         if (!q_strcasecmp(Cmd_Argv(2), "nearest"))
         {
-            motionTest.prop = box3d::nearestProp(CL_SeatIndex());
+            motionTest.prop = bodyview::local().nearestProp(CL_SeatIndex());
         }
         else if (!q_strcasecmp(Cmd_Argv(2), "held"))
         {

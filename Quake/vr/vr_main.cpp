@@ -1,3 +1,5 @@
+#include "vr_interactive_fixtures.hpp"
+#include "vr_seat_observations.hpp"
 #include "vr_display_notice.hpp"
 // vr_main.cpp -- Quake VR module lifetime, core cvars and per-frame update.
 
@@ -35,13 +37,11 @@
 #include "vr_armourstudio.hpp"
 #include "vr_reloadstudio.hpp"
 #include "vr_deathstudio.hpp"
-#include "vr_dazzletest.hpp"
 #include "vr_meleeaudit.hpp"
 #include "vr_ragtool_session.hpp"
 #include "vr_navfollow_path.hpp"
 #include "vr_meleeaudit_view.hpp"
 #include "vr_meleetell.hpp"
-#include "vr_restocktest.hpp"
 #include "vr_menupause.hpp"
 #include "vr_humlook.hpp"
 #include "vr_adcrossbow.hpp"
@@ -316,7 +316,6 @@
 #include "vr_grass.hpp"
 #include "vr_amb_fx.hpp"
 #include "vr_amb_flies.hpp"
-#include "vr_pushfloat_test.hpp"
 #include "vr_magholster_test.hpp"
 #include "vr_handreach_test.hpp"
 #include "vr_climbdrawn.hpp"
@@ -1256,7 +1255,7 @@ void timingColumns(Columns& c, const Readers& r)
     column(c, "sound_channels", "%.1f", f.channels / n);
     column(c, "texts", "%.1f", f.texts / n);
 
-    const auto e = svstatus::countEdicts();
+    const auto e = svstatus::queries().countEdicts();
     column(c, "edicts", "%d", e.inUse);
     column(c, "edicts_high", "%d", e.highest);
     column(c, "monsters", "%d", e.monsters);
@@ -2794,7 +2793,6 @@ extern "C" void VR_ClientInit()
     worldui::registerCommands();      // (the maps' menu panels: vr_worldui_*)
     weaponwheel::registerCommands();  // (the weapon wheel: vr_wheel_pick, vr_weaponwheel_dump, vr_weaponwheel_test)
     worldrelight::registerCommands(); // (the world's light round the craters: vr_brush_bake_world_info, its test)
-    shootlights::registerCommands();
     shootlights::registerClientCommands(); // (vr_shootlights: the lamps of light textures shot out)
     lightfixtures::registerCommands(); // (geomodlights: a light fixture blasted away puts its lights out: vr_light_fixtures, its test)
     geomodnet::registerCommands(); // (the carved world in multiplayer: vr_geomod_net, vr_geomod_replica)
@@ -2910,14 +2908,12 @@ extern "C" void VR_ClientInit()
     particles::init();
     decals::init();
     grass::init();
-    ambfx::init();          // vr_amb_info, vr_amb_goto, vr_amb_fx_test (vr_amb_fx.cpp)
-    ambwebs::init();        // vr_amb_webs_test, _info, _goto, _tear, _burn (vr_amb_webs.cpp)
-    ambflies::init();       // vr_amb_flies_test (vr_amb_flies.cpp)
-    pushfloat::init();      // vr_push_float_test (vr_pushfloat_test.cpp)
-    magholstertest::init(); // vr_magholster_test, vr_magholster_test_spots (vr_magholster_test.cpp)
-    handreach::init();      // vr_hand_reach_test (vr_handreach_test.cpp)
-    ambshafts::init();      // light shafts and dust motes (vr_amb_shafts.cpp, vr_amb_motes.cpp)
-    dynres::init();         // vr_dynres_rules (the per-map rules: questdefaults)
+    ambfx::init();     // vr_amb_info, vr_amb_goto, vr_amb_fx_test (vr_amb_fx.cpp)
+    ambwebs::init();   // vr_amb_webs_test, _info, _goto, _tear, _burn (vr_amb_webs.cpp)
+    ambflies::init();  // vr_amb_flies_test (vr_amb_flies.cpp)
+    handreach::init(); // vr_hand_reach_test (vr_handreach_test.cpp)
+    ambshafts::init(); // light shafts and dust motes (vr_amb_shafts.cpp, vr_amb_motes.cpp)
+    dynres::init();    // vr_dynres_rules (the per-map rules: questdefaults)
     ambmoss::init();
     burnfx::init(); // vr_burnfx_info, vr_burnfx_test (vr_burnfx.cpp)
     savefx::init(); // vr_savefx_info, vr_savefx_test (vr_savefx.cpp)
@@ -2929,7 +2925,6 @@ extern "C" void VR_ClientInit()
     avatar::init();               // vr_body_pitch, vr_body_pitch_test (vr_avatar_pitch.cpp)
     Cmd_AddCommand("vr_carry_check", held::carryCheck_f);
     Cmd_AddCommand("vr_held_report", held::heldReport_f); // what each hand is drawn holding (attach_test.sh)
-    Cmd_AddCommand("vr_grip_fit_last", gripfit::last_f);
     Cmd_AddCommand("vr_grip_fit_drawn", gripfit::drawn_f);
     Cmd_AddCommand("vr_hand_reload", handrig::reload_f);
     Cmd_AddCommand("vr_modelmetadata_test", [] { modelmeta::test(cl.model_precache, MAX_MODELS); });
@@ -2975,7 +2970,6 @@ extern "C" void VR_ClientInit()
     seat::registerSyncCommands();     // vr_seat_sync_test (splitsync)
     seat::registerLocalCommands();    // vr_seat_local_test (seatlocal: the seat matrix)
     seat::registerMapsCommands();     // vr_seat_maps_test (splitcrash: the level changes with a carved world)
-    seat::registerSpreadCommands();   // vr_spawn_spread_test (spawnspread: players arriving where another stands)
     seat::registerToolsyncCommands(); // vr_toolsync_split_test (toolsync2)
     seat::registerGestureCommands();  // vr_seat_gesture_test (revseat: each seat's own teleport aim and drill loops)
     seat::registerMixedCommands();    // vr_seat_mixed_test (mixedseats: the headset's seat and the desk seat)
@@ -3088,7 +3082,7 @@ extern "C" void VR_ClientShutdown()
     reloadstudio::shutdown();       // (likewise)
     deathstudio::shutdown();        // (likewise)
 #ifndef QVR_DEDICATED
-    dazzletest::shutdown();
+    qvr::interactive::tests().dazzleShutdown();
 #endif
     weaponstudio::shutdown(); // (its window closed, its preview humanoid let go)
     rigstudio::shutdown();    // (the studio closed: its settings put back; ImGui let go, the GL context still there)
@@ -3304,11 +3298,11 @@ extern "C" void VR_BeginFrame()
         armourstudio::windowFrame(); // vr_armourstudio_window: its ImGui window (first: it closes when another tool opens)
         reloadstudio::frame(); // vr_reloadstudio: the procedural reloads' keyframes (vr_reloadstudio.cpp; closes when another tool opens)
         deathstudio::frame(); // vr_deathstudio: the humanoids' deaths (vr_deathstudio.cpp; closes when another tool opens)
-        textweaks::frame();   // a map texture's look changed: its texels baked again (vr_textweaks.cpp)
-        restocktest::frame(); // vr_restock_test: its check once its game time has passed (vr_restocktest.cpp)
-        menupause::frame();   // vr_menupause_test: its step (vr_menupause.cpp)
+        textweaks::frame(); // a map texture's look changed: its texels baked again (vr_textweaks.cpp)
+        qvr::seatobs::fixture().restockFrame(); // vr_restock_test: its check once its game time has passed (vr_restocktest.cpp)
+        menupause::frame();                     // vr_menupause_test: its step (vr_menupause.cpp)
 #ifndef QVR_DEDICATED
-        dazzletest::frame(cls.signon == SIGNONS);
+        qvr::interactive::tests().dazzleFrame(cls.signon == SIGNONS);
 #endif
         meleeaudit::frame();      // vr_meleeaudit_log: the armed humanoids' acts and blades, logged (vr_meleeaudit.cpp)
         rigstudio::clientFrame(); // vr_rigstudio: its ImGui frame and windows (vr_rigstudio.cpp; nothing while closed)
@@ -3939,17 +3933,17 @@ extern "C" void VR_HostFrameEnd()
     qvr::ambfx::testFrame();        // vr_amb_fx_test: its steps (vr_amb_fx.cpp)
     qvr::ambwebs::testFrame();      // vr_amb_webs_test's steps (vr_amb_webs.cpp)
     qvr::ambflies::testFrame();     // vr_amb_flies_test's steps (vr_amb_flies.cpp)
-    qvr::pushfloat::testFrame(cls.signon == SIGNONS && cl.worldmodel
-                                  ? cl.worldmodel->name
-                                  : nullptr); // vr_push_float_test's steps (vr_pushfloat_test.cpp)
-    qvr::magholstertest::testFrame();         // vr_magholster_test's steps (vr_magholster_test.cpp)
-    qvr::handreach::testFrame();              // vr_hand_reach_test's steps (vr_handreach_test.cpp)
-    qvr::climbdrawn::frame();                 // vr_climb_debug_drawn's log (vr_climbdrawn.cpp)
-    qvr::ambmoss::testFrame();                // vr_moss_test's steps (vr_amb_moss.cpp)
-    qvr::savefx::testFrame();                 // vr_savefx_test's steps (vr_savefx.cpp)
-    qvr::burnfx::frame();                     // burning grass, moss and cobwebs: sound, smoke, embers (vr_burnfx.cpp)
-    qvr::dynamite::endFrame();                // retire props gone from every view
-    qvr::burnfx::testFrame();                 // vr_burnfx_test's steps (vr_burnfx_test.cpp)
+    qvr::seatobs::fixture().pushFrame(cls.signon == SIGNONS && cl.worldmodel
+                                          ? cl.worldmodel->name
+                                          : nullptr); // vr_push_float_test's steps (vr_pushfloat_test.cpp)
+    qvr::magholstertest::testFrame();                 // vr_magholster_test's steps (vr_magholster_test.cpp)
+    qvr::handreach::testFrame();                      // vr_hand_reach_test's steps (vr_handreach_test.cpp)
+    qvr::climbdrawn::frame();                         // vr_climb_debug_drawn's log (vr_climbdrawn.cpp)
+    qvr::ambmoss::testFrame();                        // vr_moss_test's steps (vr_amb_moss.cpp)
+    qvr::savefx::testFrame();                         // vr_savefx_test's steps (vr_savefx.cpp)
+    qvr::burnfx::frame();          // burning grass, moss and cobwebs: sound, smoke, embers (vr_burnfx.cpp)
+    qvr::dynamite::endFrame();     // retire props gone from every view
+    qvr::burnfx::testFrame();      // vr_burnfx_test's steps (vr_burnfx_test.cpp)
     qvr::mapinstall::poll();       // a map download or unpacking that finished, taken here (vr_mapinstall.cpp)
     qvr::configsave::poll();       // a Save Default's config write done on its job: told, tracked (vr_configsave.cpp)
     qvr::proposedefaults::frame(); // vr_propose_defaults's review file, once the menu pages are built (a few frames)
@@ -3957,7 +3951,7 @@ extern "C" void VR_HostFrameEnd()
     qvr::relight::poll();     // the in-game relighting's light process: its progress, its result (vr_relight.cpp)
     qvr::ropeshadow::frame(); // vr_rope_shadow_test, _bench: their steps (vr_ropeshadow.cpp)
 #ifndef QVR_DEDICATED
-    qvr::climbrope::clientFrame(); // the climbable ropes' client-side tests, once the frame is drawn (vr_climbrope.cpp)
+    qvr::seatobs::fixture().rope.frame(); // the climbable ropes' client-side tests, once the frame is drawn (vr_climbrope.cpp)
 #endif
     qvr::prepare::frame();      // the installer's preparation run's steps (-prepare: vr_prepare.cpp)
     qvr::gatepictures::frame(); // vr_gate_pictures: its copy of the game's progress (vr_gatepictures.cpp)

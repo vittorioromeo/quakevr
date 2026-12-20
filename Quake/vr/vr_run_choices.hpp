@@ -1,0 +1,37 @@
+#pragma once
+#include "vr_runsetup.hpp"
+
+// Internal contract between run selection, save metadata and the live run.
+namespace qvr::runsetup
+{
+inline constexpr int registryCount   = 19;
+inline constexpr int startGunNothing = 3;
+extern const Mutator registry[];
+[[nodiscard]] int    cvarInt(const cvar_s& c);
+[[nodiscard]] int    clampValue(const Mutator& m, int value);
+bool                 parseRunLine(const char* text, int* values, bool* have, int& seed, bool& haveSeed);
+struct SpawnReport
+{
+    int               presetSets{};
+    int               spawns{};
+    int               values[registryCount]{};
+    [[nodiscard]] int value(int i) const
+    {
+        return i >= 0 && i < registryCount ? values[i] : -1;
+    }
+};
+enum class Check
+{
+    Presets,
+    Loadout
+};
+struct LocalRun
+{
+    void (*start)(Launch source);
+    void (*end)();
+    const SpawnReport* report;
+    bool (*verify)(Check kind, float a, float b, float c);
+};
+void                          bind(const LocalRun& run);
+[[nodiscard]] const LocalRun& session();
+} // namespace qvr::runsetup

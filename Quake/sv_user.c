@@ -180,8 +180,7 @@ void SV_UserFriction (void)
 SV_Accelerate
 ==============
 */
-cvar_t	sv_maxspeed = {"sv_maxspeed", "320", CVAR_NOTIFY|CVAR_SERVERINFO};
-cvar_t	sv_accelerate = {"sv_accelerate", "10", CVAR_NONE};
+#include "vr/vr_movement_settings.h" // QVR: movement tuning shared with prediction
 void SV_Accelerate (float wishspeed, const vec3_t wishdir)
 {
 	int			i;
@@ -736,6 +735,8 @@ nextmsg:
 					ret = 1; // QVR: the player's palm frames as his client measures them (vr_clientprefs.cpp)
 				else if (q_strncasecmp(s, "vr_heldpose ", 12) == 0)
 					ret = 1; // QVR: the player's held weapons' drawn pose as his client draws them (vr_heldpose.cpp)
+				else if (q_strcasecmp(s, "vr_skewer_load") == 0)
+					ret = 1; // QVR: opt in to this connection's held blade loads
 				else if (q_strncasecmp(s, "vr_grabspot ", 12) == 0)
 					ret = 1; // QVR: the hotspot of a weapon lying about his empty hand is near (vr_heldpose.cpp, B3f)
 				else if (q_strncasecmp(s, "vr_magpoll ", 11) == 0)
@@ -746,10 +747,18 @@ nextmsg:
 					ret = 1; // QVR: a test punch, the same (B8c)
 				else if (q_strcasecmp(s, "vr_mapcheck_ask") == 0)
 					ret = 1; // QVR: a joining client asks for the map files' hashes (vr_mapcheck.cpp)
+				else if (q_strcasecmp(s, "vr_ladder_replica") == 0)
+					ret = 1; // QVR: remote ladder pose updates
+				else if (q_strcasecmp(s, "vr_portal_replica") == 0)
+					ret = 1; // QVR: subscribe to the portal geometry and its trigger changes
 				else if (q_strcasecmp(s, "vr_geomod_replica") == 0)
 					ret = 1; // QVR: a joining client replays the carved world's edits (vr_geomod_net.cpp)
 				else if (q_strncasecmp(s, "vr_geomod_resend ", 17) == 0)
 					ret = 1; // QVR: ... and asks for an edit's pieces as they are (its replay came out otherwise)
+				else if (q_strcasecmp(s, "vr_map_labels") == 0)
+					ret = 1; // QVR: per-map setup screens and toolgun labels
+				else if (q_strcasecmp(s, "vr_flail_view") == 0)
+					ret = 1; // QVR: opt in to this connection's held flail samples
 				else if (q_strncasecmp(s, "vr_toolact ", 11) == 0)
 					ret = 1; // QVR: a toolgun action, served for him (holding the toolgun) or refused (vr_toolact.cpp, toolsync)
 

@@ -237,4 +237,5 @@ void qcValue(const char* key, const float* value)
         sampling->values.emplaceBack(key, geom::vec(value));
     }
 }
+extern const Recorder serverRecorder{heldProp, capture};
 } // namespace qvr::motion

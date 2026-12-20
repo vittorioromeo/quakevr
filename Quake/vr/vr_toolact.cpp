@@ -4,7 +4,6 @@
 
 #include "initializer_list"
 #include "vr_toolact_local.hpp"
-#include "vr_local_sink.hpp"
 #include "vr_toolact.hpp"
 
 #include "q_stdinc.h"
@@ -26,6 +25,7 @@
 #include "vr_strings.hpp"
 #include "vr_testkit.hpp"
 #include "vr_toolgun_catalog.hpp"
+#include "vr_toolgun_armed.hpp"
 #include "vr_weapon_ids.h"
 
 #include "Zancle/Base/Assert.hpp"
@@ -38,11 +38,21 @@
 
 namespace qvr::toolact
 {
+[[nodiscard]] bool holdsToolgun(edict_t* p)
+{
+    if (!p || p->free || p->v.health <= 0.f)
+    {
+        return false;
+    }
+    return static_cast<int>(p->v.weapon) == toolgun::weaponId ||
+           static_cast<int>(progs::fieldFloatOr(p, progs::fields().weapon2, 0.f)) == toolgun::weaponId;
+}
+
+
 namespace
 {
 
 using ServeFn = Result (*)(const Action&);
-seat::LocalSink<View> localView;
 
 struct Entry
 {
@@ -68,6 +78,7 @@ constexpr Entry entries[] = {
     {Op::Pick,        "pick",         &serve::pick,        &View::pick},
     {Op::UnfreezeAll, "unfreeze_all", &serve::unfreezeAll, nullptr},
     {Op::LiquidPour,  "liquid_pour",  &serve::liquidPour,  nullptr},
+    {Op::Armed,       "armed",        &serve::armed,       nullptr},
 };
 // clang-format on
 constexpr int opCount = static_cast<int>(Op::Count);
@@ -198,16 +209,6 @@ int fromNumbers(Action& a, const float (&in)[numberCount])
     return n;
 }
 
-[[nodiscard]] bool holdsToolgun(edict_t* p)
-{
-    if (!p || p->free || p->v.health <= 0.f)
-    {
-        return false;
-    }
-    return static_cast<int>(p->v.weapon) == toolgun::weaponId ||
-           static_cast<int>(progs::fieldFloatOr(p, progs::fields().weapon2, 0.f)) == toolgun::weaponId;
-}
-
 // The one door: an action served for `actor` (trusted: the host's own, no toolgun needed).
 Result dispatch(const Action& a, edict_t* actor, bool trusted, client_t* from = nullptr)
 {
@@ -298,7 +299,7 @@ bool send(const Action& a)
                    entries[static_cast<int>(a.op)].name);
         return false;
     }
-    const auto* view = localView.get();
+    const auto* view = toolact::view();
     if (!view)
         return false;
     view->forwardRequest(text);
@@ -373,7 +374,7 @@ void reply_f()
     {
         return;
     }
-    if (const auto* view = localView.get(); view && view->deliver(a, view->*entries[static_cast<int>(a.op)].reply, true))
+    if (const auto* view = toolact::view(); view && view->deliver(a, view->*entries[static_cast<int>(a.op)].reply, true))
         counters.replies++;
 }
 
@@ -496,7 +497,7 @@ const char* opName(Op op)
     return i >= 0 && i < opCount ? entries[i].name : "?";
 }
 
-bool hosting()
+static bool locallyHosted()
 {
     return sv.active && counters.wire != 2;
 }
@@ -571,7 +572,7 @@ Result submitFor(edict_s* player, const Action& a)
     return dispatch(a, player, true);
 }
 
-Result submitFrom(const Action& a, bool host)
+static Result submitFrom(const Action& a, bool host)
 {
     if (static_cast<unsigned>(a.op) >= static_cast<unsigned>(Op::Count))
         return {};
@@ -597,7 +598,7 @@ void reply(const Action& r)
     if (!dispatchNow.client)
     {
         // A seat here (or the host's own): its handler at once, in the seat's frame as it submitted.
-        if (const auto* view = localView.get(); view && view->deliver(out, view->*entries[op].reply, false))
+        if (const auto* view = toolact::view(); view && view->deliver(out, view->*entries[op].reply, false))
             counters.replies++;
         return;
     }
@@ -615,6 +616,16 @@ void reply(const Action& r)
     }
     MSG_WriteByte(&m, svc_stufftext);
     MSG_WriteString(&m, text);
+}
+
+// Only an explicit query on a real connection gets this new reply.
+// Older clients never ask, and older hosts ignore unknown tool actions.
+Result serve::armed(const Action& a)
+{
+    TOOLACT_SERVES();
+    if (!dispatchNow.client)
+        return {};
+    return {toolgun::armed::respond(a, dispatchNow.client->message, progs::clientSlot(dispatchNow.actor)), 0};
 }
 
 int served(Op op)
@@ -638,17 +649,14 @@ int outside()
     return counters.outside;
 }
 
-void attach(const View& view)
-{
-    localView.attach(view);
-}
 void forgetLocalEntity(int num)
 {
-    if (const auto* view = localView.get())
+    if (const auto* view = toolact::view())
         view->forget(num);
 }
 void registerCommands()
 {
+    installTransport({locallyHosted, submitFrom});
     Cmd_AddCommand_ClientCommand("vr_toolact", toolact_f);
     Cmd_AddCommand_ServerCommand("vr_toolact_reply", reply_f);
     Cmd_AddCommand("vr_toolact_wire", wire_f);

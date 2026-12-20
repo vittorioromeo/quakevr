@@ -16,12 +16,11 @@ static float SV_HullCompareRand (unsigned *s)
 	return (float)((*s >> 8) & 0xffffff) / (float)0x1000000;
 }
 
-static void SV_HullTraceCompare_f (void)
+void SV_CompareHulls (qmodel_t *w)
 {
 	int			n = Cmd_Argc () >= 2 ? Q_atoi (Cmd_Argv (1)) : 100000;
 	unsigned	seed = Cmd_Argc () >= 3 ? (unsigned)Q_atoi (Cmd_Argv (2)) : 7u;
 	int			h, k, i;
-	qmodel_t	*w = sv.active ? sv.worldmodel : NULL;
 
 	if (!w || n <= 0)
 	{
@@ -92,10 +91,3 @@ static void SV_HullTraceCompare_f (void)
 		free (res);
 	}
 }
-
-void SV_HullTraceInit (void)
-{
-	Cvar_RegisterVariable (&sv_fte_hulltrace);
-	Cmd_AddCommand ("sv_hulltrace_compare", SV_HullTraceCompare_f);
-}
-

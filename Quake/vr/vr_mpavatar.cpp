@@ -1,5 +1,7 @@
 // vr_mpavatar.cpp -- other players' VR state (QVR_SVC_AVATAR; vr_mpavatar.hpp): kept, drawn, reported.
 
+#include "vr_local_pose.hpp"
+#include "vr_local_motion.hpp"
 #include "vr_mpavatar_cal.hpp"
 #include "vr_player_dimensions.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
@@ -926,7 +928,7 @@ void avatars_f()
                    static_cast<double>(dir.y),
                    static_cast<double>(dir.z));
     }
-    calibration::printHosted();
+    clientprefs::localReceiver().printAvatars();
     printCalibrations();
     playercolour::report(); // (fxhsl: the players' colours as this client has them)
     Con_Printf("mp_avatars: done\n");
@@ -1323,7 +1325,7 @@ void drawPowerups(int slot, int powerups);
 // holsters of other players and bots ... so that I can see what they're actually carrying"): no client drew them, so they
 // go on its body as last drawn (its skeleton), posed as yours are (view::holsterOnOther). None until its body is first
 // posed. (fbmisc1123) Every other player's too, on his drawn body (setupHands). False: none placed (no body posed).
-bool solveBotGear(const Drawn& d, float yaw, bool bot, VrDrawnHolsters& hs, view::GearDraw gear[VrDrawnGear::count])
+bool solveBotGear(const Drawn& d, const Avatar& a, bool bot, VrDrawnHolsters& hs, view::GearDraw gear[VrDrawnGear::count])
 {
     // (fbmisc1123; his report 2026-11-23, after vrnotes1122a's rings: a copy's guns floating off its hips and chest,
     // turned wrong, its chest sheaths out on the shoulders) Each where his own placement puts it on his standing body,
@@ -1341,7 +1343,10 @@ bool solveBotGear(const Drawn& d, float yaw, bool bot, VrDrawnHolsters& hs, view
     body::StandingHolsters ref;
     holstersFromCal(holsterFieldsOf(d.owner, bot), ref);
     const avatar::Skeleton& k       = d.skeleton;
-    const float             bodyYaw = trunkYaw(k, yaw);
+    const float             bodyYaw = trunkYaw(k, a.body.yaw);
+    // The owner sends seated placement in the calibration. His custom seated turns are not on the
+    // wire, so keep their shipped zero offsets here. Never apply the viewer's personal settings.
+    const auto layout = !bot && a.flat ? view::HolsterLayout::Flat : view::HolsterLayout::Standing;
     for (int h = 0; h < VrDrawnHolsters::count; h++)
     {
         const bool           hip  = h == body::LeftHip || h == body::RightHip;
@@ -1361,6 +1366,7 @@ bool solveBotGear(const Drawn& d, float yaw, bool bot, VrDrawnHolsters& hs, view
                              part.rot * plate.up,
                              plate.clearance * k.m2w,
                              bodyYaw,
+                             layout,
                              model > 0 && model < MAX_MODELS ? cl.model_precache[model] : nullptr,
                              gear[h],
                              gun);
@@ -1400,7 +1406,7 @@ void wearHolsters(int slot, const Avatar& a, int player)
     const bool      bot = (a.gear.shown & VrDrawnGear::solveBit) != 0;
     VrDrawnHolsters hs  = a.holsters;
     view::GearDraw  sheaths[VrDrawnGear::count];
-    const bool      placed = solveBotGear(d, a.body.yaw, bot, hs, sheaths);
+    const bool      placed = solveBotGear(d, a, bot, hs, sheaths);
     // Flat-screen hips ride the thighs (body::onTheThigh). Standing calibration has no
     // such motion. Recover the shared translation from both sent sheaths in the pelvis
     // plane, leaving each pair's rotation and side placement on this copy's posed body.
@@ -2229,20 +2235,21 @@ void printCalibrations()
         }
         calibration::print("mp_avatar_cal_own", cl.viewentity, ownCalibration());
     }
-    calibration::printSlots();
+    clientprefs::localReceiver().printCalibration();
 }
 
 } // namespace
 
-void calibration::publishLocal(int slot)
+bool calibration::publishLocal(int slot, const heldpose::Placement& pose)
 {
     // Solo simulation uses only body dimensions. Local holsters are already in the pose.
     const float upm = units::metresToUnits();
-    accept(slot,
-           ownCalibration(!svstatus::local().singlePlayer()),
-           flatplay::active(),
-           vr_net_avatarcal_interval.value,
-           {upm, units::eyeHeight() * upm, vr_floor_offset.value});
+    return clientprefs::localReceiver().publish(slot,
+                                                pose,
+                                                ownCalibration(!svstatus::local().singlePlayer()),
+                                                flatplay::active(),
+                                                vr_net_avatarcal_interval.value,
+                                                {upm, units::eyeHeight() * upm, vr_floor_offset.value});
 }
 const Calibration* calibrationOf(int ent)
 {
@@ -2272,7 +2279,7 @@ const ragdoll::Rig* clientDollRig(const SeatCtx& ctx, const ragdoll::Rig* rig, c
 void sendCalibration(const SeatCtx& ctx)
 {
     if (cls.state != ca_connected || cls.signon != SIGNONS || cls.demoplayback || ctx.client().maxclients <= 1 ||
-        seat::serverSlot(ctx.index()) >= 0)
+        qvr::localmotion::host().serverSlot(ctx.index()) >= 0)
     {
         return;
     }

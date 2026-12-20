@@ -1,3 +1,4 @@
+#include "vr_solo.hpp"
 #include "console.h"
 #include "vr_arenacards_hosted.hpp"
 #include "vr_progs.hpp"
@@ -46,3 +47,8 @@ int pollOffer(Offer& cs, int pick, bool countHeld, bool& accepted)
     return serial;
 }
 } // namespace qvr::arenacards
+
+namespace qvr::solo
+{
+extern constexpr Cards cards{arenacards::canOffer, arenacards::pollOffer, arenacards::debugOffer};
+}

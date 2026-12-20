@@ -1,6 +1,8 @@
 // vr_client.cpp -- client side of the Quake VR protocol extensions (see vr_protocol.hpp):
 // VR input commands, building the VR move from tracking, and parsing VR server data.
 
+#include "vr_setup_hosted.hpp"
+#include "vr_flail_pose.hpp"
 #include "vr_revspin.hpp"
 #include "q_types.h"
 #include "vr_hand.hpp"
@@ -15,6 +17,8 @@
 #include "vr_mpdownload.hpp"
 #include "vr_mapcheck.hpp"
 #include "vr_geomod_net.hpp"
+#include "vr_portals.hpp"
+#include "vr_ladders.hpp"
 #include "vr_shootlights.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_playercolour.hpp"
@@ -126,7 +130,6 @@
 #include "vr_goresound.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_rigseq.hpp"
-#include "vr_srvrandom.hpp"
 #include "vr_melee_shared.h"
 #include "vr_toolgun.hpp"
 #include "vr_geom.hpp"
@@ -1106,7 +1109,6 @@ void init()
     shells::registerCommands();
     gunsfx::registerCommands();
     explosiondebris::registerCommands();
-    srvrandom::registerCommands();
     serverrules::registerCommands();
     fireparticles::registerCommands();
     flamewobble::registerCommands();
@@ -1650,6 +1652,12 @@ extern "C" int VR_ParseServerMessage(int cmd)
         case QVR_SVC_MOVEACK:
             netmove::parseAck();
             break; // the newest of our moves the server read (vr_netmove.cpp)
+        case QVR_SVC_LADDERS:
+            ladders::parsePoses();
+            break;
+        case QVR_SVC_PORTALS:
+            portals::parseScene();
+            break;
         case QVR_SVC_PORTALTURN:
         {
             const float turn = MSG_ReadFloat();
@@ -1672,6 +1680,16 @@ extern "C" int VR_ParseServerMessage(int cmd)
         case QVR_SVC_BOTPATH:
             navfollow::parseBotPath();
             break; // a bot's navmesh path, for vr_nav_debug (vr_navfollow.cpp)
+        case QVR_SVC_BOARDS:
+        case QVR_SVC_PERMANENT:
+            mapui::parse(moveSeat(), subcmd == QVR_SVC_BOARDS);
+            break;
+        case QVR_SVC_FLAIL:
+            flail::parseHead(moveSeat());
+            break;
+        case QVR_SVC_SKEWER_LOAD:
+            held::parseSkewerLoad();
+            break;
         case QVR_SVC_HELDPLACE:
             held::parsePlaces();
             break; // where the server has what our hands hold (vr_held.cpp, B27)
@@ -1789,6 +1807,9 @@ extern "C" int VR_ParseServerMessage(int cmd)
         case QVR_SVC_TRACER:
         case QVR_SVC_TRACER_BATCH:
             weaponfx::parseTracer(subcmd == QVR_SVC_TRACER_BATCH);
+            break;
+        case QVR_SVC_TOOLCATALOG:
+            toolgun::armed::parseCatalogue();
             break;
         case QVR_SVC_RULES:
             serverrules::clientParse();

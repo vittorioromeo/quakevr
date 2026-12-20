@@ -1,3 +1,8 @@
+#include "vr_limits.hpp"
+#include "vr_notectx.hpp"
+#include "vr_bench_hosted.hpp"
+#include "vr_mptest_hosted.hpp"
+#include "vr_netrag_wire.hpp"
 // vr_svstatus.cpp -- a dedicated server's status line (MP_PLAN.md, B17): a server with no screen says in its console
 // what it runs and who is in, every `vr_sv_status` seconds of real time (0: never) and at once when a player comes or
 // goes:
@@ -18,6 +23,8 @@
 #include "server.h"
 #include "console.h"
 #include "vr_svstatus.hpp"
+#include "vr_map_publish.h"
+#include "vr_menu_server.hpp"
 #include "vr_host_status.h"
 #include "host.h"
 #include "Zancle/Base/SizeT.hpp"
@@ -70,11 +77,6 @@ EdictCounts countEdicts()
     return e;
 }
 
-bool Status::onMap(const char* name) const
-{
-    return active && !q_strcasecmp(mapName, name);
-}
-
 int arenaWave()
 {
     const float* wave = progs::bindings().arenaWave;
@@ -89,18 +91,6 @@ int arenaWave()
     }
     return n;
 }
-
-Status local()
-{
-    const auto& server = sv;
-    return {server.active != 0,
-            server.active && server.paused,
-            svs.maxclients,
-            server.qcvm.time,
-            server.name,
-            server.active ? server.qcvm.num_edicts : 0};
-}
-
 
 namespace
 {
@@ -235,26 +225,6 @@ extern "C" void VR_ServerStatusFrame(void)
     st.players = players;
 }
 
-extern "C" int VR_HostCapacity(void)
-{
-    return svs.maxclients;
-}
-
-extern "C" int VR_HostCapacityLimit(void)
-{
-    return svs.maxclientslimit;
-}
-
-extern "C" const char* VR_HostMapName(void)
-{
-    return svstatus::local().mapName;
-}
-
-extern "C" int VR_HostHasSave(void)
-{
-    return sv.lastsave[0] != 0;
-}
-
 extern "C" void VR_DeathNotice(const char* part, int first)
 {
     if (!svstatus::local().singlePlayer())
@@ -264,7 +234,7 @@ extern "C" void VR_DeathNotice(const char* part, int first)
     q_strlcat(svstatus::state.deathnotice, part, sizeof(svstatus::state.deathnotice));
 }
 
-extern "C" int VR_DeathMenuState(int seatIndex, vr_death_state_t* out)
+static int DeathMenuState(int seatIndex, vr_death_state_t* out)
 {
     const auto status = svstatus::local();
     if (!status.singlePlayer() || !svs.clients)
@@ -278,7 +248,7 @@ extern "C" int VR_DeathMenuState(int seatIndex, vr_death_state_t* out)
     return 1;
 }
 
-extern "C" int VR_DeathMenuHold(int hold)
+static int DeathMenuHold(int hold)
 {
     PR_SetServerGlobalFloat("vr_death_menu_hold", hold ? 1.f : 0.f);
     if (!hold || !PR_ServerGlobalFloat("vr_death_menu_asked"))
@@ -287,12 +257,40 @@ extern "C" int VR_DeathMenuHold(int hold)
     return 1;
 }
 
-extern "C" int VR_DeathMenuRespawn(void)
+static int DeathMenuRespawn(void)
 {
     return PR_SetServerGlobalFloat("vr_death_menu_respawn", 1.f);
 }
 
-extern "C" int VR_DeathMenuRestartQueued(void)
+static int DeathMenuRestartQueued(void)
 {
     return PR_ServerGlobalFloat("vr_restart_queued") != 0.f;
+}
+
+extern "C" void VR_InitHostInfo(void)
+{
+    menuserver::registerQueries();
+    const auto& server = sv;
+    svstatus::bind(
+        {&svs.maxclients,
+         &svs.maxclientslimit,
+         server.name,
+         server.modelname,
+         server.lastsave,
+         &server.active,
+         &server.paused,
+         &server.nomonsters,
+         &server.qcvm.time,
+         &server.qcvm.num_edicts,
+         &progs::bindings().isVrProgs,
+         {svstatus::countEdicts,
+          svstatus::freeSlots,
+          svstatus::arenaWave,
+          limits::serverUsage,
+          notectx::describeServer,
+          bench::serverCounts,
+          mptest::serverStatus,
+          mptest::lockstepStatus,
+          netrag::startHostedLog},
+         {DeathMenuState, DeathMenuHold, DeathMenuRespawn, DeathMenuRestartQueued}});
 }

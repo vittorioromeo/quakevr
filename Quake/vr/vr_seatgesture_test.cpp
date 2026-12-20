@@ -12,6 +12,7 @@
 // Each step waits on its condition or a counted number of frames of game time; a give-up fails. Verdict
 // "seat_gesture_test: N passed, M failed".
 
+#include "vr_local_motion.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_seat_observations.hpp"
 #include "q_types.h"
@@ -305,8 +306,8 @@ void testFrame()
             {
                 return;
             }
-            t.ent[0] = serverSlot(0) + 1;
-            t.ent[1] = serverSlot(1) + 1;
+            t.ent[0] = qvr::localmotion::host().serverSlot(0) + 1;
+            t.ent[1] = qvr::localmotion::host().serverSlot(1) + 1;
             check(true, t.headset ? "the headset player and the desk player in" : "two flat-screen players in");
             Cbuf_AddText("god\nseat 2 god\nnotarget\nseat 2 notarget\n");
             Cvar_SetQuick(&vr_teleport_enabled, "1");
@@ -441,7 +442,7 @@ void testFrame()
             go(Step::Leave);
             return;
         case Step::Leave:
-            if (!plays(1) && serverSlot(1) < 0)
+            if (!plays(1) && qvr::localmotion::host().serverSlot(1) < 0)
             {
                 go(Step::Left);
             }

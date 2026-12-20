@@ -1,5 +1,6 @@
 // vr_rigseq.cpp -- the Rig Studio's animations in the game: see vr_rigseq.hpp.
 
+#include "vr_studio_world.hpp"
 #include "vr_rigseq_internal.hpp"
 #include "vr_rigseq.hpp"
 #include "vr_client.hpp"
@@ -65,8 +66,14 @@ struct Playback
 {
     za::Vector<ClientPlay> client;
     StudioPose             studio;
+    auto                   members()
+    {
+        return mem::list(client, studio);
+    }
 };
-Playback rs;
+// Shared by views of this map. The client-world reset clears the live
+// sequences, and changing maps also releases their backing allocation.
+mem::Cache<Playback> rs{"rig sequences", mem::MapChange};
 using geom::smooth01;
 
 [[nodiscard]] ClientPlay* clientPlay(int ent)
@@ -140,7 +147,10 @@ bool groupTime(const aliashdr_t* hdr, int pose1, int pose2, float blend, char* g
 
 void rigseqStatus_f()
 {
-    rigseq::reportServer(static_cast<int>(rs.client.size()), rs.studio.ent);
+    if (const auto* local = qvr::studio::local())
+        local->reportSequences(static_cast<int>(rs.client.size()), rs.studio.ent);
+    else
+        Con_Printf("rigseq: no local server, %d drawn\n", static_cast<int>(rs.client.size()));
     for (const ClientPlay& p : rs.client)
     {
         Con_Printf("rigseq:   client: entity %d %s from %.2f%s\n",
@@ -393,9 +403,9 @@ void parseMessage()
     const int kind = MSG_ReadByte();
     if (kind == 1)
     {
-        const za::String name{MSG_ReadString()};
-        const float      start = MSG_ReadFloat();
-        ClientPlay*      p     = clientPlay(ent);
+        const char* name  = MSG_ReadString();
+        const float start = MSG_ReadFloat();
+        ClientPlay* p     = clientPlay(ent);
         if (!p)
         {
             rs.client.pushBack(ClientPlay{});
@@ -429,8 +439,6 @@ mem::Reset rigseqClientStateReset{"rigseq", mem::ResetEvent::ClientWorld, mem::R
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_rigseq_play", [] { playCommand(CL_SeatIndex()); });
-    Cmd_AddCommand("vr_rigseq_stop", [] { stopCommand(CL_SeatIndex()); });
     Cmd_AddCommand("vr_rigseq_status", rigseqStatus_f);
 }
 } // namespace qvr::rigseq

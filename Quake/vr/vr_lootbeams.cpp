@@ -1,7 +1,7 @@
+#include "vr_seat_observations.hpp"
 // vr_lootbeams.cpp -- see vr_lootbeams.hpp.
 
 #include "vr_hand_seat_test.hpp"
-#include "vr_lootbeams_hosted.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_lootbeams.hpp"
 #include "cvar_type.h"
@@ -525,7 +525,7 @@ void lootbeamsReport_f()
         const entity_t&         e   = ctx.entities()[b.num];
         const client::EntityVr* net = client::entityVr(b.num);
         // (A local game's edict: who carries it, as the server sees it.)
-        const int carrier = carrierOf(b.num);
+        const int carrier = qvr::seatobs::fixture().carrierOf(b.num);
         Con_Printf("lootbeam %d %s %s fade %.2f at %.0f %.0f %.0f (server's byte %d, carried by %d)",
                    b.num,
                    categoryNames[static_cast<int>(b.category)],
@@ -592,7 +592,6 @@ bool checkSeats(const SeatCtx& a, const SeatCtx& b)
 void init()
 {
     Cmd_AddCommand("vr_lootbeams_report", lootbeamsReport_f);
-    initTests();
 }
 
 void drawTranslucent()

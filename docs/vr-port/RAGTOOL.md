@@ -9,8 +9,10 @@ make (`vr_ragdoll_act`, `vr_knockdown_test`, QC's parry stagger, the toolgun phy
 and the physics, the drive and the rigs are the game's (`vr_ragactive.cpp`, `vr_ragstruggle.cpp`,
 `vr_box3d_knockdown.cpp`, `vr_ragdoll.cpp`, `vr_ad_rigs.inc`). With the tool off nothing of it runs.
 
-Code: `Quake/vr/vr_ragtool.cpp` (the mode, the behaviours, the registry, the commands, the camera and keys),
-`Quake/vr/vr_box3d_ragtool.cpp` (the drawing and the measures), `Quake/vr/vr_menu_ragtool.inc` (its menu pages).
+The server runs the simulation and commands in `Quake/vr/vr_ragtool.cpp`. The menu and server share
+the behaviours and settings in `vr_ragtool_catalog.cpp`. The client handles the camera and keys in
+`vr_ragtool_client.cpp`. `vr_box3d_ragtool.cpp` draws the rig and measures its movement.
+The menu pages live in `vr_menu_ragtool.inc`.
 
 ## Launching
 

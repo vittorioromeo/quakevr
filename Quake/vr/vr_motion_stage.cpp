@@ -213,4 +213,5 @@ bool strike(int targetEnt, float what, float value)
     PR_ExecuteProgram(fn);
     return true;
 }
+extern const Stage serverStage{ready, resetRandom, retypeDummies, subject, place, equip, strike};
 } // namespace qvr::motion::stage

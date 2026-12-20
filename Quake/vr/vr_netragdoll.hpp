@@ -25,6 +25,9 @@ class SeatCtx;
 namespace qvr::netrag
 {
 
+// QVR_SVC_RAGPOSE flags bit 5. No extra bytes. Older readers ignore unknown bits.
+inline constexpr int ownDeathDollFlag = 1 << 5;
+
 // Server (VR_SnapEnd): ragdoll `num`'s record into the client's snapshot being made, if it is one (vr_net_ragdolls).
 void serverRecord(int num);
 // Its message's bytes (also the selftest's): false if `num` has no ragdoll published.
@@ -36,7 +39,9 @@ void clientParse(const SeatCtx& ctx);
 void clientSnapshotBegin(const SeatCtx& ctx);
 void clientSnapshotEnd(const SeatCtx& ctx);
 void clientFrame(const SeatCtx& ctx);
-void clientClear(const SeatCtx& ctx);
+// The owner's held-by mask is replicated even though exact limb-local grips are not.
+[[nodiscard]] int heldBody(int seatIndex, int hand);
+void              clientClear(const SeatCtx& ctx);
 // After the ragdolls' drawing (VR_RagdollSwap): vr_mp_bodylog's frame.
 void logFrame(const SeatCtx& ctx);
 

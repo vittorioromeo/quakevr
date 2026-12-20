@@ -774,7 +774,7 @@ constexpr const char* testAppId = "123456789012345678";
     else if (arenawaves::isArenaMap(cl.mapname))
     {
         k.mode = Mode::Arena;
-        k.wave = svstatus::arenaWave();
+        k.wave = svstatus::queries().arenaWave();
     }
     else if (cl.gametype == GAME_DEATHMATCH)
     {

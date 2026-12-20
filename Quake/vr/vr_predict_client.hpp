@@ -3,8 +3,15 @@
     #error "Client-only prediction API"
 #endif
 #include "vr_predict.hpp"
+namespace qvr
+{
+class SeatCtx;
+}
 namespace qvr::predict
 {
+// The remote player's exact collision state. No updates to the replay.
+void playerSize(const SeatCtx& ctx, float& width, float& height);
+bool crouchFits(const SeatCtx& ctx);
 // Client.
 void parseState();  // QVR_SVC_PREDICT's body
 void clientClear(); // a new connection or map

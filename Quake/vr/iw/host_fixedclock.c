@@ -14,7 +14,7 @@ framedt (frame 0's case: the commands ran) the rest of this frame is a fixed fra
 */
 static void Host_FixedClockStart (double *accum, double framedt)
 {
-	realtime = oldrealtime = q_max (1.0, ceil (realtime)) + framedt;
+	realtime = host_lastrealtime = q_max (1.0, ceil (realtime)) + framedt;
 	*accum = 0.0;
 	if (framedt > 0.0)
 	{
@@ -23,16 +23,4 @@ static void Host_FixedClockStart (double *accum, double framedt)
 			*accum = framedt;
 	}
 	vr_gametime = realtime; // (its slow motion's lag none yet: VR_AdvanceTime)
-}
-
-/*
-==================
-Host_ClockTo -- QVR (setuppics, ROUND28): the clock at `t`, between two frames: what is told from realtime (the mock
-poses, lights that pulse) is then the same from there on, however many frames went before. Forward only.
-==================
-*/
-void Host_ClockTo (double t)
-{
-	if (t > realtime)
-		realtime = oldrealtime = vr_gametime = t;
 }
