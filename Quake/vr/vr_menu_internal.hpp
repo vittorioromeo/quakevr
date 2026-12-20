@@ -168,6 +168,17 @@ struct Item
     void (*buttonPress)(int, int){nullptr};
     int (*markArg)(int){nullptr};
 
+    // A slider row with small toggles left of its label (the Sound Mixer's Mute, Solo and Play, one row a category:
+    // vr_menu_soundmix.inc): `toggles` of them, menuToggleWidth columns each from x 0, `toggleLabel(arg, b)` (a
+    // letter), tinted by `toggleTint(arg, b)` (0 none, 1 green, 2 red, 3 yellow); a click on one presses it (`togglePress(arg,
+    // b)`), Enter / A the last. Then `meter(arg)` (0..1) a bar up to the label. Left and right still move the slider.
+    int toggles{0};
+    const char* (*toggleLabel)(int, int){nullptr};
+    int (*toggleTint)(int, int){nullptr};
+    void (*togglePress)(int, int){nullptr};
+    float (*meter)(int){nullptr};
+    int meterWidth{36}; // (the meter's bar, after the toggles)
+
     // The menu detail level (vr_menu_level: MenuLevel, below) it is shown from: a row for the curious (advanced()) or
     // for tuning and testing (developer()) is left out of the pages below that level.
     int level{0};

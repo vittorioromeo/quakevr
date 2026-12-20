@@ -1620,7 +1620,8 @@ void onPresetChosen(cvar_t* var)
 // kept here: every row reads its setting as it draws.
 // ----------------------------------------------------------------------------
 
-constexpr int midPos = 204; // as Ironwail's OPTIONS_MIDPOS
+constexpr int midPos          = 204; // as Ironwail's OPTIONS_MIDPOS
+constexpr int menuToggleWidth = 14;  // a row's small toggles left of its label (Item::toggles)
 // A page's name and its rows from the menu's top (menulayout3, his item 22: the vanilla "OPTIONS" plaque above them, 24
 // tall, no longer drawn: they were 28 and 36).
 constexpr int pageTitleY  = 4;
@@ -6619,6 +6620,10 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
         {
             pushRowColor(1.f, 0.4f, 0.35f, alpha);
         }
+        else if (tint == 3)
+        {
+            pushRowColor(1.f, 0.85f, 0.2f, alpha); // (yellow: the Sound Mixer's Mute on)
+        }
         else
         {
             pushRowColor(1.f, 1.f, 1.f, alpha);
@@ -6687,6 +6692,40 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
             GL_PopCanvasColor();
         }
         return;
+    }
+
+    if (item.toggles > 0 && item.toggleLabel)
+    {
+        // Small toggles from x 0 (Item::toggles: the Sound Mixer's M / S / P), then the meter's bar up to the label.
+        for (int b = 0; b < item.toggles; b++)
+        {
+            const int tint = item.toggleTint ? item.toggleTint(item.arg, b) : 0;
+            pushTint(tint, 1.f);
+            const int x = b * menuToggleWidth + (menuToggleWidth - 8) / 2;
+            if (tint != 0)
+            {
+                // On: boxed (the menu's theme can recolour a tint: the box shows it whatever the colours).
+                Draw_Fill(x - 2, y - 2, 12, 1, 254, 1.f);
+                Draw_Fill(x - 2, y + 9, 12, 1, 254, 1.f);
+                Draw_Fill(x - 2, y - 2, 1, 12, 254, 1.f);
+                Draw_Fill(x + 9, y - 2, 1, 12, 254, 1.f);
+                M_PrintWhite(x, y, item.toggleLabel(item.arg, b));
+            }
+            else
+            {
+                M_Print(x, y, item.toggleLabel(item.arg, b));
+            }
+            GL_PopCanvasColor();
+        }
+        if (item.meter)
+        {
+            const int   x0 = item.toggles * menuToggleWidth + 4;
+            const int   x1 = x0 + item.meterWidth; // (one width down a page: the bars line up)
+            const float f  = CLAMP(0.f, item.meter(item.arg), 1.f);
+            const int col  = f > 0.9375f ? 250 : f > 0.875f ? 192 : 60; // (red over -3 dB of 48, yellow over -6, green)
+            Draw_Fill(x0, y + 2, x1 - x0, 4, 1, 1.f);                   // (the palette's near black)
+            Draw_Fill(x0, y + 2, static_cast<int>(static_cast<float>(x1 - x0) * f), 4, col, 1.f);
+        }
     }
 
     // Its letters' size (a footer's smaller, Run Setup's Difficulty bigger: Item::Look), centred in its row as it is
@@ -9885,6 +9924,14 @@ extern "C" void VR_Menu_Key(int key, int repeat)
             {
                 break;
             }
+            if (list[cursor].toggles > 0 && list[cursor].togglePress && m_mousex >= 0 &&
+                m_mousex < list[cursor].toggles * menuToggleWidth)
+            {
+                // A toggle left of the label (Item::toggles): pressed.
+                qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
+                list[cursor].togglePress(list[cursor].arg, static_cast<int>(m_mousex) / menuToggleWidth);
+                break;
+            }
             if (list[cursor].kind == Item::Slider && colourRowOf(list[cursor].cvar))
             {
                 if (!lockedItem(list[cursor]))
@@ -9956,6 +10003,11 @@ extern "C" void VR_Menu_Key(int key, int repeat)
             else if (list[cursor].kind == Item::Slider && colourRowOf(list[cursor].cvar) && !lockedItem(list[cursor]))
             {
                 openColourPop(list[cursor], &list, ui().page, false); // (a colour row: its pop-up)
+            }
+            else if (list[cursor].toggles > 0 && list[cursor].togglePress)
+            {
+                qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust); // (a row with toggles: Enter / A its last one)
+                list[cursor].togglePress(list[cursor].arg, list[cursor].toggles - 1);
             }
             else if (list[cursor].kind != Item::Slider)
             {

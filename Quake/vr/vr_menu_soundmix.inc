@@ -5,57 +5,50 @@
 
 #ifndef QVR_RELEASE
 
-[[nodiscard]] const char* soundMixMeterText(int c)
-{
-    const float m = soundmix::meterDb(c);
-    if (m <= -100.f)
-    {
-        return va("   meter: -");
-    }
-    const int bars = za::clamp(static_cast<int>((m + 48.f) / 3.f), 0, 16); // (a bar each 3 dB from -48)
-    char      bar[17];
-    for (int i = 0; i < 16; i++)
-    {
-        bar[i] = i < bars ? '|' : '.';
-    }
-    bar[16] = 0;
-    return va("   meter: %s %.0f dB", bar, m);
-}
+// One row a category, all 15 on one screen: M (Mute, red while on), S (Solo, green), P (Play an example), the meter
+// (the category's own loudest sound at your ear over the last second, -48..0 dB; red near full scale), its short name
+// and its dB slider (the tunable's stand-in). Enter / A on a row plays its example.
+constexpr const char* soundMixShort[soundmix::CategoryCount] = {
+    "Guns",
+    "Enemy Fire",
+    "Explosions",
+    "Impacts",
+    "Monsters",
+    "Body",
+    "Handling",
+    "Items",
+    "World",
+    "Ambient",
+    "Weather",
+    "Physics",
+    "Interface",
+    "Voice Chat",
+    "Doom",
+};
 
 [[nodiscard]] const char* soundMixHelp(int c)
 {
+    const float m = soundmix::meterDb(c);
     return va(
-        "%s: %s. Mute: not heard; Solo: only the soloed categories heard (neither kept); Play: one of its sounds. "
-        "The meter: the loudest of its sounds at your ear in the last second (0 dB: a full-scale sound at full "
-        "volume). Console: vr_soundmix_set %s <dB>, vr_soundmix_list.",
+        "%s: %s. M: mute; S: solo (only the soloed heard; neither kept); P or Enter / A: play one of its sounds. "
+        "Its meter: %s (its own loudest sound at your ear in the last second). Console: vr_soundmix_set %s <dB>.",
         soundmix::label(c),
         soundmix::help(c),
+        m <= -100.f ? "silent" : va("%.0f dB", m),
         soundmix::id(c));
 }
 
-[[nodiscard]] const char* soundMixButtonsText(int)
+[[nodiscard]] const char* soundMixToggleLabel(int, int b)
 {
-    return "";
+    return b == 0 ? "M" : b == 1 ? "S" : "P";
 }
 
-[[nodiscard]] const char* soundMixButtonLabel(int c, int b)
+[[nodiscard]] int soundMixToggleTint(int c, int b)
 {
-    return b == 0   ? (soundmix::muted(c) ? "Unmute" : "Mute")
-           : b == 1 ? (soundmix::soloed(c) ? "Unsolo" : "Solo")
-                    : "Play";
+    return b == 0 && soundmix::muted(c) ? 3 : b == 1 && soundmix::soloed(c) ? 1 : 0;
 }
 
-[[nodiscard]] bool soundMixButtonDim(int, int)
-{
-    return false;
-}
-
-[[nodiscard]] int soundMixButtonTint(int c, int b)
-{
-    return b == 0 && soundmix::muted(c) ? 2 : b == 1 && soundmix::soloed(c) ? 1 : 0;
-}
-
-void soundMixButtonPress(int c, int b)
+void soundMixTogglePress(int c, int b)
 {
     if (b == 0)
     {
@@ -71,9 +64,9 @@ void soundMixButtonPress(int c, int b)
     }
 }
 
-[[nodiscard]] int soundMixMark(int c)
+[[nodiscard]] float soundMixMeter(int c)
 {
-    return soundmix::muted(c) ? 2 : soundmix::soloed(c) ? 1 : 0;
+    return (soundmix::meterDb(c) + 48.f) / 48.f; // (-48 dB empty, 0 dB full)
 }
 
 void soundMixResetAll()
@@ -88,27 +81,23 @@ void soundMixResetAll()
 
 [[nodiscard]] za::Vector<Item> pageSoundMixer()
 {
+    tunablesMakeHelp(); // (tunableItem's help: made once, as the Tunables page makes it)
     za::Vector<Item> items{
-        info([]() -> const char* { return "Each kind of sound's loudness, in dB (0: as made). Kept in tunables.cfg."; }),
-        action("Reset All (0 dB, None Muted or Soloed)", soundMixResetAll).help("Every category back to 0 dB, Mute and Solo off."),
+        action("Reset All", soundMixResetAll).help("Every category back to 0 dB, Mute and Solo off."),
+        info([]() -> const char* { return "M mute S solo P play, the meter, dB"; }),
     };
     for (int c = 0; c < soundmix::CategoryCount; c++)
     {
-        items.pushBack(header(soundmix::label(c)));
-        items.pushBack(tunableItem(soundmix::tunable(c))); // (its help: its row's, vr_tunables_rows.inc)
-        Item r        = row(soundMixMeterText, soundMixHelp, nullptr, c, -1);
-        r.markArg     = soundMixMark;
-        r.buttons     = 3;
-        r.buttonPress = soundMixButtonPress;
-        r.buttonDim   = soundMixButtonDim;
+        Item r        = tunableItem(soundmix::tunable(c));
+        r.label       = soundMixShort[c];
+        r.arg         = c;
+        r.helpArg     = soundMixHelp;
+        r.toggles     = 3;
+        r.toggleLabel = soundMixToggleLabel;
+        r.toggleTint  = soundMixToggleTint;
+        r.togglePress = soundMixTogglePress;
+        r.meter       = soundMixMeter;
         items.pushBack(r);
-        Item b        = row(soundMixButtonsText, soundMixHelp, nullptr, c, -1);
-        b.partOf      = 1;
-        b.buttons     = 3;
-        b.buttonLabel = soundMixButtonLabel;
-        b.buttonDim   = soundMixButtonDim;
-        b.buttonTint  = soundMixButtonTint;
-        items.pushBack(b);
     }
     return items;
 }
