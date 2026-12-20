@@ -2157,6 +2157,7 @@ GLuint R_WarpScaleView (void) // QVR: was void
 	qboolean changes; // the warp changes the view's colours
 	const vrect_t *view = &r_refdef.vrect;
 	GLuint lookdest, looktex; // the flat look's source, a framebuffer and its texture
+	GLuint dlsstex, dlssfbo; // DLSS's result where it wrote it
 	// QVR END
 	GLuint fbodest;
 	double t;
@@ -2224,6 +2225,22 @@ GLuint R_WarpScaleView (void) // QVR: was void
 	// the upscaler's source, then resampled into r_refdef.vrect (vr/vr_upscale.cpp). Nearest: the warp's own taps.
 	upscale = VR_FlatUpscaling (srcw, srch, view->width, view->height);
 	// splitshadow (the perf audit's P-B): nothing to warp (r_refdef.scale alone): the scene's own image upscaled, no copy
+	// DLSS's result (the view's full size, srcw x srch) read where it was written when nothing warps it, by the sharpening
+	// or the look; else copied back into the scene first
+	dlsstex = VR_DlssOutput (&dlssfbo);
+	if (dlsstex && (changes || !(upscale || lookdest)))
+	{
+		VR_DlssSettle ();
+		dlsstex = 0;
+	}
+	if (upscale && !changes && dlsstex)
+	{
+		VR_FlatUpscaleResolve (dlsstex, dlssfbo, srcw, srch, srcw, srch, fbodest, srcx, srcy, view->width, view->height);
+		GL_BindFramebufferFunc (GL_FRAMEBUFFER, fbodest);
+		glViewport (srcx, srcy, view->width, view->height);
+		GL_EndGroup ();
+		return looktex;
+	}
 	if (upscale && !changes && !VR_FlatTaaActive ())
 	{
 		VR_FlatUpscaleResolve (msaa ? framebufs.resolved_scene.color_tex : framebufs.scene.color_tex,
@@ -2236,10 +2253,10 @@ GLuint R_WarpScaleView (void) // QVR: was void
 	}
 	// nothing to warp, scale or sharpen (flat TAA and DLSS alone bring one here): the look reads the scene itself
 	if (lookdest && !upscale && !changes && !msaa && srcw == view->width && srch == view->height
-		&& srcw == targetw && srch == targeth)
+		&& (dlsstex || (srcw == targetw && srch == targeth)))
 	{
 		GL_EndGroup ();
-		return framebufs.scene.color_tex;
+		return dlsstex ? dlsstex : framebufs.scene.color_tex;
 	}
 	if (upscale)
 	{

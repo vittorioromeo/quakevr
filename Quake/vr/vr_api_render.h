@@ -923,6 +923,10 @@ extern "C"
     void VR_FrameGenView(void);    // R_RenderView, after the flat look, before the visor HUD and crosshair: frame
                                    // generation's HUD-less copy (vr_dlssfg.cpp)
     int VR_DlssDrawn(void); // R_SceneDrawnSize: 1 when flat DLSS wrote this frame's view back at its full size (vr_dlss.cpp)
+    // R_WarpScaleView: flat DLSS's result where DLSS wrote it, and its framebuffer (0: the scene's colour holds it);
+    // ... copied into the scene's colour (vr_dlss.cpp)
+    unsigned VR_DlssOutput(unsigned* fbo);
+    void     VR_DlssSettle(void);
     int VR_FlatUpscaling(int srcw,
                          int srch,
                          int w,
