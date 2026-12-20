@@ -108,3 +108,9 @@ jf2tech01fw 64x64 * yes
 jf2tech02fw 64x64 * yes
 jf2tech10fw 128x128 * yes
 jf2tech13fw 64x192 * yes
+# (his answers to the last five, the questions page, 2026-12-20)
+globe_displ 64x64 * yes
+soctwall2b 64x128 * yes
+wir_la5 128x160 * yes
+midtest1_1 64x64 * no # unsure, for now it shouldnt break
+comp3_5 64x64 * no # the hazard-stripe section should not break; its little red parts are lights: lamp_verdicts_1220.txt

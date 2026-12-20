@@ -1,8 +1,8 @@
 # screen_verdicts_test.py <agent> [--dry] [--game <mg1,...>] [--shots] -- the breakable computer screens
 # (quakevr/data/screens.txt) held to the engine and to his review of them (2026-12-20):
-# - the shipped list is his answers: every "yes" with the areas the page showed him, no "no", none he left open;
+# - the shipped list is his answers: every "yes" with the areas the page showed him, no "no"; none is left open;
 # - every picture of those names in the games' maps, animation and switched-off frames too: its screens exactly those
-#   areas, each one region (a name's other pictures, and what he called no screen or left open: none);
+#   areas, each one region (a name's other pictures, and what he called no screen: none);
 # - on the maps' faces, shots all over each screen's glass meet that one screen, shots round it (its bezel, the wall) no
 #   screen (vr_shootlights_test screens);
 # - --shots (or no --game): on a map of each game one screen is shot on its frame (whole), then in a corner (all of it
@@ -24,7 +24,8 @@ BASE = lamps.verdicts.base
 FRAMES = {("ad_ac", "ac_console4"), ("ad_ac", "ac_console7")}
 # Screens shot out: (the game, a map of it, the texture)
 SHOTS = (("id1", "e1m1", "twall2_2"), ("hipnotic", "hip1m1", "twall2_1"), ("rogue", "start", "slip1"), ("mg1", "mge5m2", "comp5_4"),
-         ("mg3", "map3", "mg_comp1"), ("ad", "ad_tfuma", "+0techs_1puter2"), ("quoth", "e1m1quoth", "twall2_2"))
+         ("mg3", "map3", "mg_comp1"), ("ad", "ad_tfuma", "+0techs_1puter2"), ("quoth", "e1m1quoth", "twall2_2"),
+         ("ad", "ad_crucial", "+0globe_displ"), ("ad", "ad_s1m1", "soctwall2b"), ("quoth", "e1m1quoth", "wir_la5"))
 
 
 def fnv(data):
@@ -75,6 +76,7 @@ def main(agent, dry, games, shots):
     t = qvrtest.Tally("screen_verdicts_test")
     shipped = [x.strip() for x in open(answers.SCREENS, encoding="utf-8") if x.strip() and not x.startswith("//")]
     t.check(shipped == answers.screens(AREAS, VERDICTS), "screens.txt is his answers (apply_screen_verdicts.py)")
+    t.check(set(AREAS) == set(VERDICTS), "every screen of the page answered (not: %s)" % sorted(set(AREAS) - set(VERDICTS)))
     said = collections.Counter(v[0] for v in VERDICTS.values())
     t.check(len(shipped) == said["yes"], "%d screens for %d yes" % (len(shipped), said["yes"]))
     listed = collections.defaultdict(list)  # (name, w, h) -> [(picture, areas)]

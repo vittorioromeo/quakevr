@@ -16298,8 +16298,9 @@ hubgate, gusts, lightpines, rainwash and wetlook (their sections above) joined, 
 A computer screen breaks like a lamp, all of its glass at once: dark and cracked, with shards, the glass break's sound and
 electric sparks. Its bezel, its buttons and the wall beside it are no hit.
 
-- **Which:** `quakevr/data/screens.txt`, 106 pictures the user approved one by one on a review page (114 asked; 3 "not a screen":
-  comp1_6, comp1_6a, thansdoor1; 5 not answered and left whole: comp3_5, globe_displ, midtest1_1, soctwall2b, wir_la5). A line is a
+- **Which:** `quakevr/data/screens.txt`, 109 pictures the user approved one by one (114 asked; 5 are no screens: comp1_6, comp1_6a,
+  thansdoor1, comp3_5, and midtest1_1 "for now"). comp3_5's little red parts are lights instead, five of them, painted in
+  `lamp_paint.txt` (each too small for the game to find by itself); the rest of it stays whole. A line is a
   texture's name, its size, its picture where maps have different ones of that name and size (comp1_2 and comp1_3: Dimension of the
   Machine's only), and each screen's box in texels, drawn by hand from bezel to bezel. All frames of an animation, the switched-off
   ones too, follow their name. Change an answer in `Misc/quakevr/screen_verdicts_1220.txt` (the areas: `screen_areas_1220.txt`) and
