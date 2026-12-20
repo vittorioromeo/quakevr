@@ -17126,7 +17126,22 @@ saves in the hub. GPU median ms with it -> without, the new map, dynamic resolut
   reflections' glints, blob shadows. Grass, real shadows, heat haze, caustics, foam and ripples are off in the Standalone preset.
 - **Beware:** foam, ripples, caustics and heat haze switched on together took the hills from 10.8 to 34 ms (28 fps). Not split further.
 - **Models at the hills:** 174 draws and 52,600 triangles for both eyes; the three shotguns lying about are 13,000 of them.
-- The finished build (with next 47ce36d7e3), as a player gets it, recorder off, one 10 s window each: 72 fps at 72 Hz, 90 at 90 Hz.
+- The finished build (with next 47ce36d7e3), as a player gets it (foveation High, dynamic resolution, rain, recorder off): 72 fps at 72 Hz in a 10 s
+  window. **At 90 Hz it does not hold 90** (a first 10 s window said so; a minute a view, measured after, doesn't):
+
+  | 90 Hz, 76 s a view | fps | lowest | seconds under 89 | eyes' GPU ms (worst) | chip |
+  |---|---|---|---|---|---|
+  | start | 89.7 | 87 | 9.5 % | 10.2 (12.1) | 30-32 C |
+  | gate | 90.5 | 90 | 0 | 8.4 (9.3) | 33 |
+  | hills | 87.6 | 85 | 92 % | 10.7 (12.4) | 33-35 |
+  | pier | 90.5 | 90 | 0 | 8.8 (9.5) | 36-37 |
+  | range | 90.6 | 90 | 0 | 9.0 (10.4) | 37 |
+  | trees | 90.5 | 90 | 0 | 7.6 (9.0) | 37 |
+  | hut | 90.5 | 90 | 0 | 9.1 (10.2) | 37-40 |
+  | a walk through all of it, 148 s | 87.6 | 71 | 31 % | 9.4 (20.7) | 40 |
+  | hills, warm | 85.5 | 83 | 100 % | 11.0 (12.6) | 40-41 |
+
+  The scale rests on its floor (0.55); no throttling. The walk's slow part is the bridge from the hills to the hut: 71-81 fps.
 
 ## perf3: Astra's points 6 and 7: a render target without memory, a Direct3D 12 signal that fails (branch agent/astragpu, 2026-12-20)
 
