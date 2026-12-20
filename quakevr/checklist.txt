@@ -15,6 +15,8 @@
 # Session: Flat-screen
 
 [New: not yet sorted]
+Flat-screen or VR: Look down at the hub's lake from the shore and the pier: the water is calm and dark blue, with no dark blotches or white specks. {tags:flatscreen,vr} {test:vrstart_lake}
+Flat-screen or VR: Look at the moon's light on the hub's lake from the terrace: soft bands, not rows of white dots. {tags:flatscreen,vr} {test:vrstart_lake_moon}
 
 [1. Hub: island and weather]
 
