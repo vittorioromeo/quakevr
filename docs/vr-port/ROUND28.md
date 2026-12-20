@@ -16372,10 +16372,11 @@ included (about 30 ns each).
   takes the shadow pass's matrices (`R_AliasTransformShared`). Light points are not worked out for shadows at all. The
   layered casters are sorted by model, so their flushes (129 a frame in map1, 275 in map5) are one a model and light.
   What does repeat: a posed caster culled from one light's faces is not kept, and the next light sets it up again
-  (~15 a frame). Without the few dear ones that is 0.02 ms. The dear ones are mostly the armour leather's job (0.06 in
-  map1, 0.03 in map5), which the frame's first asker waits for and which is needed anyway.
-  Models culled after their transform: 0.055 in map1, 0.034 in map5. Most of it is the lerp state, which has to advance
-  when a model is out of view, and hooks that record the drawn matrices.
+  (~15 a frame). Without the few dear ones that is 0.02 ms. The dear ones wait for a job (0.06 in
+  map1, 0.03 in map5): by the code the armour leather's (`bridgesAhead`), made once a frame for its first asker and
+  needed anyway; the trace does not name it.
+  Models culled after their transform: 0.055 in map1, 0.034 in map5. By the code they have to run: the lerp state
+  advances when a model is out of view too, and hooks record the drawn matrices.
 - **Flat push back (8): the memo takes every repeat there is.** 2.4-2.6 runs a frame, 1.3-1.6 of them searching. A
   temporary counter on e3m1 at up to 140 frames a second gave the reasons. Still at a wall: one search a frame, the other
   pose taken. Turning: about one. Along a wall: more, because the player moved over a unit between the frame's poses.
