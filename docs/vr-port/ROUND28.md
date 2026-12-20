@@ -16746,6 +16746,19 @@ more than it saves; that it rests there by itself is not in this ship). Four lau
 | trees | 9.05 -> 7.13 | 7.64 -> 7.45 | 90 -> 90 |
 | hut | 10.52 -> 8.95 | 10.21 -> 9.61 | 83 -> 89 |
 
+**As a player gets it** (this table, not the one above, says what the hub runs at: the preset's defaults, foveation High, scale 0.9 with
+dynamic resolution, no recorder; next 121fcfa4be with the new map, before questprepass; one launch, 6 s a view):
+
+| view | 72 Hz (the default): fps, scale | 90 Hz: fps, scale |
+|---|---|---|
+| start | 72, 0.55-0.65 | 90, 0.55 |
+| gate | 72, 0.55-0.65 | 89 (lowest 83), 0.55 |
+| hills | 72, 0.55-0.65 | 85 (lowest 82), 0.55 |
+| pier | 72, 0.65 | 90, 0.55 |
+| range | 72, 0.65-0.80 | 90, 0.55 |
+| trees | 72, 0.70-0.80 | 90, 0.55 |
+| hut | 72, 0.55-0.70 | 90, 0.55 |
+
 On the PC (RTX 4090, three runs of each map, alone on the machine) the new map is no slower: flat 3440x1440 with DLAA 0.02-0.05 ms less GPU
 of 3.0-3.4, the mock headset 0.05-0.13 less of 2.0-2.9. The one p99 that rose is the mock headset's GPU at the hills, +0.08.
 
@@ -17071,6 +17084,50 @@ like the position of the hands/weapons doesn't take into account the torso/shoul
   counted. Under 16 MB: left as it is. `vr_worldui_dump` says it now ("WORLDUI memory": now, kept, the most at once). Not measured on the headset.
 - `vr_worldui_point scroll <rows>`: the wheel on the panel pointed at, for tests.
 
+## questprepass: the world's depth pre-pass left out on the Quest (branch agent/questprepass, 2026-12-20)
+
+The opaque world was drawn twice, its depth first, so that the costly shading runs once a pixel. On the Quest 3 that costs more than it
+saves in the hub. GPU median ms with it -> without, the new map, dynamic resolution on (0.55 at every view), 90 Hz, two launches:
+
+| start | gate | hills | pier | range | trees | hut |
+|---|---|---|---|---|---|---|
+| 10.37 -> 9.86 | 8.81 -> 8.51 | 11.49 -> 10.75 | 8.90 -> 8.75 | 9.40 -> 9.06 | 7.90 -> 7.26 | 9.46 -> 9.24 |
+
+- The hills go from 81 to 87 fps, their main thread's p90 from 9.18 to 8.93 ms. In the hut one launch showed no difference.
+- **In ordinary maps** it is a little cheaper too (90 Hz, two launches in opposite order, no fight; GPU ms with -> without):
+
+  | place | scale 0.55 | scale 0.9 |
+  |---|---|---|
+  | e1m1, the start | 4.14 -> 4.01 | 6.68 -> 6.50 |
+  | e1m1, the computer room | 4.76 -> 4.62 | 6.82 -> 6.68 |
+  | e1m1, the slime | 3.87 -> 3.78 | 5.62 -> 5.42 |
+  | e1m7, the lava | 3.80 -> 3.66 | 6.08 -> 5.43 |
+  | e1m2, the start | 5.20 -> 5.09 | 7.04 -> 6.90 |
+  | e2m1, the start | 4.22 -> 4.07 | 6.61 -> 6.42 |
+  | e4m1, the start | 4.85 -> 4.90 | 7.58 -> 7.61 |
+
+  QUEST_OPTIMISATIONS.md has older figures from a fight in e1m1: no clear gain at a fixed scale, 0.05-0.7 ms with dynamic resolution. Not
+  measured again in a fight.
+- **The PC keeps it:** without it the hub's GPU time rises by 0.21-0.95 ms flat (3440x1440, DLAA, RTX 4090) and 0.12-0.53 on the mock
+  headset, the hut the most; e1m1 is between -0.05 and +0.13.
+- **The same picture on the headset:** twelve scenes, the game paused, with it, again, without it, with it: the hub's seven views, three
+  with the grass on, two of e1m1. The unworn headset's pose trembles by about 0.01 units between two pictures, so single pixels on edges
+  differ anyway; by blocks of 12x12 pixels nothing differs more without the pass than between two pictures with it, and no bough, blade of
+  grass, shoreline or panel is missing or out of order to the eye. One blinking menu arrow is the hut's difference.
+- **Craters** (the pre-pass used to cut the world's own faces away in them) were compared on the PC only (ES profile, e1m1, three blasted
+  walls, two craters in view): no pixel differs at two walls, at the third no more than between two pictures with the pass.
+- The same comparison on the PC (ES profile): no pixel differs at the pier, the trees and e1m1's start; at the other five views no more than
+  between two pictures that both have it (the torches' flames).
+- With `vr_parallax_depth_write` on (off by default) the Quest still draws it: the shading's depths are bounded by the pass's.
+- Measured on the Quest 3 only.
+- **What is left at the hills** (without the pass, 90 Hz, dynamic resolution held at 0.55, everything on 10.4-10.9 ms; GPU ms saved with one
+  thing off, two launches): the world 5.4, every entity 1.8, of which the pines 0.9; dynamic lights 0.27 (the torches' 0.20 in it), rain 0.18,
+  your body 0.16, moss 0.15. Nothing measurable (0.06 or less): the panels, particles, sky, fog, specular, tone mapping, the water's waves and
+  reflections' glints, blob shadows. Grass, real shadows, heat haze, caustics, foam and ripples are off in the Standalone preset.
+- **Beware:** foam, ripples, caustics and heat haze switched on together took the hills from 10.8 to 34 ms (28 fps). Not split further.
+- **Models at the hills:** 174 draws and 52,600 triangles for both eyes; the three shotguns lying about are 13,000 of them.
+- The finished build (with next 47ce36d7e3), as a player gets it, recorder off, one 10 s window each: 72 fps at 72 Hz, 90 at 90 Hz.
+
 ## perf3: Astra's points 6 and 7: a render target without memory, a Direct3D 12 signal that fails (branch agent/astragpu, 2026-12-20)
 
 - **6, a large render target refused: real** (injected: a texture left without storage, as a refused one is; no real out-of-memory was made).
@@ -17120,6 +17177,31 @@ tunable `vr_gl_pc_forms`, which a release freezes at 0. All of it was shown on t
   preset.
 - **One player's cost** (alone on the machine, CPU on the PC, medians of 4 pairs of 2000 frames, the Quest's rates): the hub's start
   0.0871 -> 0.0866 ms a frame, by the door 0.0194 -> 0.0194. The second eye's look at its doors comes on top: 0.0008 and 0.0003 ms.
+
+## treelight: a burning pine lights what is round it (branch agent/treelight, 2026-12-20)
+
+His words: "let a burning tree light its surroundings". After pineleaves (the pines burn, are pushed and cut).
+
+- **Two lights a tree** (`emissive::treeFireLights`, dynamic lights as the torches'), one for the fire on each side of the trunk, placed at the
+  middle of the needles alight there and as bright as they burn (`treeboughs::blazes`). So the light starts dim, climbs with the fire, is
+  strongest with the whole tree burning and dies with it. It follows the fire in about 0.2 s. Flicker: a torch's at half the speed, 12 % at most.
+- **The nearest 3 burning trees** cast light (`vr_tree_burn_lights`), none beyond 2200 units; from one tree to another in 0.8 s.
+- **Shadows, the nearest tree's only** (`vr_tree_burn_light_shadows` 1). Without them the light came through the settings hut's roof and panels: two
+  pines burning beside it made the pictures from inside 22 to 24 (of 255) brighter, with them 1 to 2, by the gaps at its posts.
+  Cut-out faces cast whole sheets in the shadow maps, and the light sits among them: they are left out for it (`lighting::dlightPastCutouts`).
+- **Without shadows it reaches 0.6 as far** (the second and third tree's; every one on the Quest, whose presets have no shadowed lights):
+  in the hut that leaves 1 to 3. It still shines through a wall nearer than that, as every light on the Quest does.
+- **A save** keeps each burning cell's age in six bits that were free: the fire burns on where it was, its light there in the first frames. Older
+  saves load as before. The test lets the saved fire burn on and wants the loaded light between the two: the fire is still growing as it is saved.
+- **Cost** (PC only, 2048 x 2048 an eye in the mock headset, LTO, alone on the machine, 4 turns, medians; *no headset was measured*):
+  - One pine: +0.24 ms of GPU with shadows (+0.25 in another run), +0.06 without.
+  - Five pines: not settled. With shadows on all three lit trees the turns read +0.7 to +2.6 and -1.6 ms, hence the nearest only; as it is now -0.3 to +0.3,
+    the frames without the light moving as much.
+  - The Quest's forms on the PC (ES profile, Standalone preset, flicker steps 36 a second): GPU +0.01 to +0.02 ms. CPU: nothing in one run,
+    +0.2 (one pine) and +0.5 ms (five) in the next, with the same code there. The lights' texture is made again at each flicker step; worth a look on
+    the headset, whose cores are slower. `vr_tree_burn_lights` 1 is the first thing to try.
+- **Tests:** `vr_tree_test` (no light before, rises, goes up with the fire, gone after, the save, the cap, one tree's shadows, the nearest after a
+  move), `mp_test.py treefire` (both machines), `vr_tree_info` ("lights:").
 
 ## guestpanels: the map panels in splitscreen and for a guest (branch agent/guestpanels, 2026-12-20)
 

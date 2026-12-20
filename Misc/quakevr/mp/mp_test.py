@@ -3517,6 +3517,51 @@ def grassfire(s):
         inst.cmd("vr_grass_burn_time 3.2")
 
 
+TREE_RX = (r"vr_tree_info: lights: (\d+) on (\d+) of (\d+) burning trees, ([0-9.]+) bright")
+TREE_CELLS_RX = r"vr_tree_info: cells: (\d+) cut, (\d+) burnt, (\d+) alight"
+TREE_BLAST = (-814.0, -610.0, 171.0)  # (a low bough's tip of the pine to the right of the gate, 800 units from the spawn)
+
+
+def treefire(s):
+    """treelight (2026-12-20): a burning pine and its light are each machine's own, as the grass's fire (nothing is sent).
+    The same explosion at a bough must set the same pine on fire on A (headset) and B (flat), light it on both, and leave
+    both dark again when it has burnt out."""
+    srv, a, b, ea, eb = join(s, flat="B", level="vrstart")
+
+    def info(inst, what):
+        since = inst.mark()
+        inst.cmd("vr_tree_info")
+        _, cells = inst.wait(TREE_CELLS_RX, 20, since, what)
+        _, line = inst.wait(TREE_RX, 20, since, what)
+        c, m = re.search(TREE_CELLS_RX, cells), re.search(TREE_RX, line)
+        return {"burnt": int(c.group(2)), "alight": int(c.group(3)), "lights": int(m.group(1)), "trees": int(m.group(3)),
+                "bright": float(m.group(4))}
+
+    for inst in (a, b):
+        inst.cmd("god")
+    was = [info(x, "%s's trees before" % x.name) for x in (a, b)]
+    s.check("no pine burns and none casts light before", all(w["trees"] == 0 and w["lights"] == 0 for w in was), str(was))
+    srv.cmd("vr_physics_blast %.0f %.0f %.0f 1" % TREE_BLAST)
+    most = [0.0, 0.0]
+    last = [None, None]
+    end = time.time() + 60  # (a definite end; a pine burns about 15 s)
+    while time.time() < end:
+        for k, inst in enumerate((a, b)):
+            last[k] = info(inst, "%s's pine burning" % inst.name)
+            most[k] = max(most[k], last[k]["bright"])
+        if min(most) > 0 and all(x["alight"] == 0 and x["lights"] == 0 for x in last):
+            break
+    print("  A: %s, brightest %.2f" % (last[0], most[0]))
+    print("  B: %s, brightest %.2f" % (last[1], most[1]))
+    s.metric("treefire_cells", last[0]["burnt"])
+    s.check("the explosion's pine burns on both machines, the same of it (within a twentieth)",
+            min(x["burnt"] for x in last) > 500
+            and abs(last[0]["burnt"] - last[1]["burnt"]) <= 0.05 * max(x["burnt"] for x in last),
+            "A %d cells burnt, B %d" % (last[0]["burnt"], last[1]["burnt"]))
+    s.check("it lights what is round it on both", min(most) > 1.0, "at most A %.2f, B %.2f" % tuple(most))
+    s.check("burnt out, no light is left on either", all(x["lights"] == 0 and x["trees"] == 0 for x in last), str(last))
+
+
 def slide_grass(s):
     """mpslide (2026-12-07, his OK): other players' slides crush the grass as yours does. A remote player's slide (his
     avatar's gear byte, avatarGearSliding, already sent for his slide pose) runs A's own slide crush (vr_grass.cpp's
@@ -15805,6 +15850,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             grassfire(s)
         elif test == "mp_mossfire":
             mossfire(s)
+        elif test == "mp_treefire":
+            treefire(s)
         elif test == "mp_flatpress":
             flatpress(s)
         elif test == "mp_bodysync":
@@ -16044,6 +16091,7 @@ SUITE = [
     ("mp_slide_grass", ()),
     ("mp_grassfire", ()),
     ("mp_mossfire", ()),
+    ("mp_treefire", ()),
     ("mp_flatpress", ()),
     ("mp_bodysync", ()),
     ("mp_adspose", ()),
@@ -16126,7 +16174,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["maplabels", "flatparry", "seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "hoses", "hoses_poison", "retransmit", "version", "portal_turn", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "hubmode", "guestpanels", "guestpanels_dedicated", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "flatpress", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "holstersway", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "cutmode", "cutmode_vr", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "telecarve", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodobsidian", "geomodskyhole", "grassfire", "mossfire", "slide_grass"])
+    ap.add_argument("test", choices=["maplabels", "flatparry", "seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "hoses", "hoses_poison", "retransmit", "version", "portal_turn", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "hubmode", "guestpanels", "guestpanels_dedicated", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "flatpress", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "holstersway", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "cutmode", "cutmode_vr", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "telecarve", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodobsidian", "geomodskyhole", "grassfire", "mossfire", "treefire", "slide_grass"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
