@@ -773,14 +773,16 @@ extern "C" void VR_GateTransitionBlend(float* blend)
 // window's target, where the picture is drawn over it before the look).
 extern "C" int VR_GateTransitionDraws(void)
 {
-    return gatetransition::st.phase != gatetransition::Phase::Idle && gatetransition::st.cover != gatetransition::Cover::Violet &&
-                   !stereo::isRenderingEye() && !stereo::isStill() && !VR_PortalDrawing()
+    return gatetransition::st.phase != gatetransition::Phase::Idle &&
+                   gatetransition::st.cover != gatetransition::Cover::Violet && !stereo::isRenderingEye() &&
+                   !stereo::isStill() && !VR_PortalDrawing()
                ? 1
                : 0;
 }
 
 extern "C" void VR_GateTransitionDraw(void)
 {
+    using namespace gatetransition;
     if (!VR_GateTransitionDraws())
     {
         return;
