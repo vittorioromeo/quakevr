@@ -1,3 +1,4 @@
+#include "vr_world_probes.hpp"
 // vr_seatmaps_test.cpp -- splitcrash (docs/vr-port/ROUND28.md): the level changed every way there is with 1-4 local
 // seats in the game and the world carved (the crash of 2026-12-12: `changelevel` in two-seat splitscreen, both having
 // drilled: the other seat's client state reset read the world just freed).
@@ -348,13 +349,17 @@ void carveStage()
     }
     const bool last = t.carver == t.seats - 1;
     const bool busy = static_cast<Way>(t.way + 1) == Way::ChangelevelBusy && last && geomod::boxCount() > 0;
-    if (busy && blastcarve::pendingStep() > 0)
+    if (busy && qvr::seatobs::fixture().world.carve.pendingStep() > 0)
     {
-        check(true, va("%d seats: seat %d's crater under way (step %d)", t.seats, t.carver + 1, blastcarve::pendingStep()));
+        check(true,
+              va("%d seats: seat %d's crater under way (step %d)",
+                 t.seats,
+                 t.carver + 1,
+                 qvr::seatobs::fixture().world.carve.pendingStep()));
         change();
         return;
     }
-    if (blastcarve::pending() > 0 || geomod::staging())
+    if (qvr::seatobs::fixture().world.carve.pending() > 0 || geomod::staging())
     {
         return;
     }

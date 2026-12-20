@@ -11193,12 +11193,14 @@ def predict_slide(s):
         s.check("at rest after the slide (%s) B stands where the server has him (within 1 unit)" % what, gap <= 1.0,
                 "B draws himself at %s, the server has him at %s" % (own, sv))
 def hang_pull_play():
-    """Both hands onto vrclimb's ledge, pulled down 0.25 m (the body up: no mantle), held, let up again 0.15 m (the body
+    """Both hands onto vrclimb's ledge, pulled down 0.30 m (the body up: no mantle), held, let up again 0.20 m (the body
     down), held, let go at 4.5 s (he falls to the floor)."""
     lines = list(CLIMB_LEAN)  # (overtop_play's lean and hand turn: its hold is taken)
     for h, x in (("off", -0.12), ("main", 0.12)):
         at = "%s %.2f %.3f %.2f 70 0 0" % (h, x, HOLD_Y, HOLD_FWD)
-        down = "%s %.2f %.3f %.2f 70 0 0" % (h, x, HOLD_Y - 0.25, HOLD_FWD)
+        # At scale 1.2 a 25 cm stroke is only 7.87 units even before grip settling.
+        # Pull 30 cm to exercise the full eight-unit rise without crossing the mantle threshold.
+        down = "%s %.2f %.3f %.2f 70 0 0" % (h, x, HOLD_Y - 0.30, HOLD_FWD)
         half = "%s %.2f %.3f %.2f 70 0 0" % (h, x, HOLD_Y - 0.10, HOLD_FWD)
         lines += ["0.000 %s %.2f 1.1 -0.2 70 0 0" % (h, x * 2), "0.600 " + at, "1.000 " + at, "2.000 " + down,
                   "2.600 " + down, "3.400 " + half, "6.000 " + half]
@@ -11226,7 +11228,7 @@ def predict_hang(s, srv, a, b, ea, eb):
             int(pr.get("hang_n", 0)) >= 60 and not mantled,
             "%s hanging states (rose %s units at most); %s; %s" % (pr.get("hang_n"), pr.get("hang_rise"),
                 held[1].strip() if held else "no hold line", mantled[1].strip() if mantled else "no mantle"))
-    s.check("B's body rose hanging, as his pull asked (8 units at least over where he took hold: the pull 0.25 m)",
+    s.check("B's body rose hanging, as his pull asked (8 units at least over where he took hold: the pull 0.30 m)",
             float(pr.get("hang_rise", 0)) >= 8.0, "%s" % pr.get("hang_rise"))
     predict_corr_check(s, "hanging", pr)
     trans_check(s, "the hold's take", pr)

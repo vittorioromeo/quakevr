@@ -1152,13 +1152,7 @@ Quake/vr/vr_backend_mock.cpp|@cl_visedicts 2
 Quake/vr/vr_backend_mock.cpp|@cls 2
 Quake/vr/vr_backend_mock.cpp|@loop:for(inti=0;i<cl_numvisedicts;i++) 2
 Quake/vr/vr_backend_mock.cpp|handFollow 1
-Quake/vr/vr_backend_mock.cpp|handGlide 1
 Quake/vr/vr_backend_mock.cpp|mockAim 1
-Quake/vr/vr_backend_mock.cpp|mockHandPos 1
-Quake/vr/vr_backend_mock.cpp|mockHandRot 1
-Quake/vr/vr_backend_mock.cpp|mockHandRotSet 1
-Quake/vr/vr_backend_mock.cpp|mockHandSet 1
-Quake/vr/vr_backend_mock.cpp|mockHeadOrientation 1
 Quake/vr/vr_backend_mock.cpp|mockInput 1
 Quake/vr/vr_backend_mock.cpp|mockResetCount 1
 Quake/vr/vr_backend_mock.cpp|mockTurn 1

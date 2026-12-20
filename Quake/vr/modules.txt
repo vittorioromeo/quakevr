@@ -333,7 +333,7 @@ shared process vr/vr_ad_files vr/vr_campaign_files vr/vr_campaign_registry vr/vr
 shared process vr/vr_relight_source vr/vr_fscache vr/vr_testverdict
 shared process vr/vr_modelcache vr/vr_fixedclock vr/vr_startup vr/vr_startlog
 shared stateless vr/vr_wav vr/vr_zancle
-client local vr/vr_armourstudio_gizmo vr/vr_armourstudio_window vr/vr_doom vr/vr_flail vr/vr_flatgrenade
+client local vr/vr_armourstudio_gizmo vr/vr_armourstudio_window vr/vr_doom vr/vr_flatgrenade
 client local vr/vr_flathand_test vr/vr_panel vr/vr_poselineup vr/vr_profile_client vr/vr_profile_panel
 shared process vr/vr_profile_systems vr/vr_profile vr/vr_perfrec
 server authoritative vr/vr_profile_server
@@ -388,7 +388,7 @@ client replicated vr/vr_geomod_net
 server authoritative vr/vr_geomod_sender
 shared process vr/vr_geomod_trace vr/vr_geomod_water_cost vr/vr_predict_log
 shared stateless vr/vr_surface_audio vr/vr_carvedecor
-shared process vr/vr_carvesupport
+shared process vr/vr_carvesupport vr/vr_debris_colour
 server authoritative vr/vr_carvesupport_server
 client local vr/vr_seatmenu vr/vr_seatrender
 client replicated vr/vr_carvesupport_view
@@ -539,7 +539,8 @@ shared replicated vr/vr_ladder_scene
 client local vr/vr_ladders_client
 server authoritative vr/vr_permanent
 shared process vr/vr_mapui
-client local vr/vr_permanent_client vr/vr_mapui_client
+client local vr/vr_permanent_client
+client replicated vr/vr_mapui_client vr/vr_flail
 client local vr/vr_stealth
 server authoritative vr/vr_stealth_server
 client local vr/vr_flashlight

@@ -183,6 +183,7 @@ struct Fixture
     int (&carrierOf)(int num);
     int (&heldCode)(int hand);
     int (&stowCode)();
+    const struct WorldProbes&   world;
     const mocktargets::Targets& mock;
     void (&seedNextMap)(za::U64);
     void (&seedNow)(za::U64);

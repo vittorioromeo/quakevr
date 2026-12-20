@@ -1099,7 +1099,7 @@ void testFrame()
                 int scheme[2]{}, seen[2]{};
                 for (int s = 0; s < 2; s++)
                 {
-                    const int other = serverSlot(1 - s);
+                    const int other = qvr::localmotion::host().serverSlot(1 - s);
                     withLocalSeat(s,
                                   [&](const SeatCtx& ctx)
                     {

@@ -1,3 +1,10 @@
+#include "vr_world_probes.hpp"
+#include "vr_map_authority.h"
+#include "vr_explosiondebris.hpp"
+#include "vr_explosiondebris_detail.hpp"
+#include "vr_debris.hpp"
+#include "vr_stealth_observation.hpp"
+#include "vr_voicerelay.hpp"
 #include "vr_mock_targets.hpp"
 #include "vr_srvrandom.hpp"
 #include "vr_grassslide_hosted.hpp"
@@ -527,6 +534,14 @@ void registerFixtures()
                                                   mocktargets::walkTarget,
                                                   mocktargets::weaponPoint,
                                                   mocktargets::weaponSpot};
+    static constexpr WorldProbes
+        probes{{blastcarve::pending,
+                blastcarve::pendingStep,
+                [] { return blastcarve::stats().carved; },
+                [] { return VR_HostsWorld() ? debris::hostedPlanKey().h : za::U64{}; }},
+               {explosiondebris::serverClear, explosiondebris::noteBroadcast, explosiondebris::printStats},
+               {stealth::liftDirection, stealth::sampleRide, stealth::meters},
+               voicechat::serverSelftest};
     static constexpr Fixture
         host{.probeClimb       = climb::stats::probeCommand,
              .tryHold          = climb::stats::tryHoldCommand,
@@ -597,6 +612,7 @@ void registerFixtures()
              .carrierOf        = lootbeams::carrierOf,
              .heldCode         = weaponwheel::heldCode,
              .stowCode         = weaponwheel::stowCode,
+             .world            = probes,
              .mock             = targets,
              .seedNextMap      = srvrandom::seedNextMap,
              .seedNow          = srvrandom::seedNow};

@@ -505,7 +505,7 @@ Quake/vr/vr_coil.cpp|coilScratch Scratch Reusable coil buffers, released at map 
 Quake/vr/vr_crates.cpp|kept Cache Generation plans are shared for an installed game.
 Quake/vr/vr_crates.cpp|sightCache Cache Visibility data belongs to the map.
 Quake/vr/vr_debris.cpp|kept Cache Generation plans are shared for an installed game.
-Quake/vr/vr_debris.cpp|cache Cache Shared debris data follows world and game resources.
+Quake/vr/vr_debris_colour.cpp|cache Cache Shared debris data follows world and game resources.
 Quake/vr/vr_debris.cpp|debrisScratch Scratch Reusable debris buffers, released at map change.
 Quake/vr/vr_decals.cpp|decalsScratch Scratch Reusable decals buffers, released at map change.
 Quake/vr/vr_dents.cpp|dentsState Cache Deformations are associated with bodies in the scene.
@@ -791,3 +791,4 @@ Quake/vr/vr_ladders.cpp|subscribers PerMapConnection Each remote ladder subscrib
 Quake/vr/vr_mapui.cpp|source LocalSink Immutable local map queries registered at startup. No player or connection data.
 Quake/vr/vr_setup_server.cpp|optionScreens SharedWorld Button placements belong to the server map. Views supply their own option values and visibility.
 Quake/vr/vr_permanent.cpp|subscribers PerMapConnection Per-connection map label opt-in and reliable paging cursor expire at map change or disconnect.
+Quake/vr/vr_backend_mock.cpp|overrides Device A single mock headset supplies tracking and controller glides to its active view.

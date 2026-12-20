@@ -176,6 +176,13 @@ def main():
         check(f"vr/vr_avatar_{pose}.cpp", '#include "server.h"', "server.h is unavailable")
     check("vr/vr_avatar_probe_server.cpp", '#include "client.h"', "client.h is unavailable")
     seat = '#include "vr_seat_ctx.hpp"\nusing namespace qvr; using namespace qvr::seat;\n'
+    check(client, '#include "vr_seat.hpp"\nauto f = &qvr::seat::serverSlot;', "no member named 'serverSlot'")
+    check(client, '#include "vr_solo.hpp"\nauto f = &qvr::solo::registerHost;', "no member named 'registerHost'")
+    check(client, '#include "vr_mock_targets.hpp"\nauto f = &qvr::mocktargets::origin;', "no member named 'origin'")
+    check(client, '#include "vr_gadgetlock.hpp"\nauto f = &qvr::gadgetlock::hostedHold;', "no member named 'hostedHold'")
+    check("vr/vr_solo_server.cpp", '#include "client.h"', "client.h is unavailable")
+    check("vr/vr_carvedecor.cpp", '#include "server.h"', "server.h is unavailable")
+    check("vr/vr_carvedecor.cpp", '#include "client.h"', "client.h is unavailable")
     storage = seat + "using Store = PerSeat<int, Lifetime::Managed, Replication::Local>;\n"
     check(client, storage + "int f(Store& s, const SeatCtx& v) { return s.get(v); }")
     check(client, storage + "int f(Store& s) { return s.get(0); }", "SeatCtx")

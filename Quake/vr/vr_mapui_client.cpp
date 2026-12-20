@@ -1,4 +1,5 @@
 #include "protocol.h"
+#include "vr_api_core.h"
 #include "vr_setup_hosted.hpp"
 #include "vr_client.hpp"
 #include "vr_seat_ctx.hpp"
