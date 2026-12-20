@@ -1,6 +1,7 @@
 // vr_flatmove.cpp -- flatscreen play's slide and lean (vr_flatmove.hpp; docs/vr-port/FLATPLAY.md, "Sliding" and "Leaning").
 
 #include "vr_body_queries.hpp"
+#include "vr_seat_observations.hpp"
 #include "vr_local_motion_client.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_slide_hosted.hpp"
@@ -614,7 +615,7 @@ void slideTestFrame()
     {
         return;
     }
-    const auto   pl  = probe::sample(viewSeat());
+    const auto   pl  = qvr::seatobs::fixture().flatMove.sample(viewSeat());
     const double now = svstatus::local().mapTime;
     const char*  tag = "flatslide";
     if (!pl)
@@ -808,7 +809,7 @@ void slideTestFrame()
                            s.tiredRefusals);
                 testCheck(t.tally, tag, s.starts == t.startsWas && s.tiredRefusals > t.refusalsWas && !s.on, line);
                 Cbuf_InsertText("-flatcrouch\nvr_stamina_set 1\n");
-                probe::place(pl.seat, {-580.f, -440.f, 24.f});
+                qvr::seatobs::fixture().flatMove.place(pl.seat, {-580.f, -440.f, 24.f}, false, false);
                 cl.viewangles[YAW]   = 0.f;
                 cl.viewangles[PITCH] = 0.f;
                 next(8);
@@ -861,7 +862,7 @@ void slideHitTestFrame()
     {
         return;
     }
-    const auto pl = probe::sample(viewSeat());
+    const auto pl = qvr::seatobs::fixture().flatMove.sample(viewSeat());
     if (!pl)
     {
         return;
@@ -911,7 +912,7 @@ void slideHitTestFrame()
     {
         case 1: // place him (not setpos: it turns noclip on)
             Cbuf_InsertText("-forward\n-flatcrouch\n");
-            probe::place(pl.seat, {startX, laneY, floorZ});
+            qvr::seatobs::fixture().flatMove.place(pl.seat, {startX, laneY, floorZ}, false, false);
             cl.viewangles[YAW]   = yaw;
             cl.viewangles[PITCH] = 0.f;
             next(2);
@@ -937,7 +938,7 @@ void slideHitTestFrame()
             if (++t.frames == 36)
             {
                 const char* klass = t.which == 0 ? "vr_crate" : "monster_army";
-                t.target          = probe::find(klass, aheadX, laneY);
+                t.target          = qvr::seatobs::fixture().flatMove.find(klass, aheadX, laneY);
                 if (!t.target)
                 {
                     q_snprintf(line, sizeof(line), "no %s 200 units ahead", klass);
@@ -945,7 +946,7 @@ void slideHitTestFrame()
                     next(99);
                     break;
                 }
-                t.from      = probe::target(t.target).origin;
+                t.from      = qvr::seatobs::fixture().flatMove.target(t.target).origin;
                 t.startsWas = s.starts;
                 Cbuf_InsertText("+forward\n");
                 next(4);
@@ -956,7 +957,7 @@ void slideHitTestFrame()
             if (lip && ground && speed < 320.f)
             {
                 // (Up there his run keeps to 200 u/s: a run's 320 given, as on the floor, for the slide's charge.)
-                probe::boost(pl.seat, way * 320.f);
+                qvr::seatobs::fixture().flatMove.boost(pl.seat, way * 320.f);
             }
             if (ground && speed > 300.f && pl.origin[0] * way > crouchX * way)
             {
@@ -980,7 +981,7 @@ void slideHitTestFrame()
             }
             if (++t.frames == 72 + 72)
             {
-                const auto      target = probe::target(t.target);
+                const auto      target = qvr::seatobs::fixture().flatMove.target(t.target);
                 const auto      at     = target.origin;
                 const glm::vec3 moved  = at - t.from;
                 q_snprintf(line, sizeof(line), "slid (slides %d -> %d)", t.startsWas, s.starts);
@@ -1045,7 +1046,7 @@ void roughTestFrame()
     {
         return;
     }
-    const auto pl = probe::sample(viewSeat());
+    const auto pl = qvr::seatobs::fixture().flatMove.sample(viewSeat());
     if (!pl)
     {
         return;
@@ -1103,7 +1104,7 @@ void roughTestFrame()
     {
         case 1: // place him, the keys let go (not setpos: it turns noclip on)
             Cbuf_InsertText("-forward\n-moveleft\n-moveright\n-flatcrouch\n");
-            probe::place(pl.seat, {c.x, c.y, 24.f});
+            qvr::seatobs::fixture().flatMove.place(pl.seat, {c.x, c.y, 24.f}, false, false);
             next(2);
             break;
         case 2: // settled on the floor, the last slide's cooldown past: run
@@ -1290,7 +1291,7 @@ void rampTestFrame()
     {
         return;
     }
-    const auto pl = probe::sample(viewSeat());
+    const auto pl = qvr::seatobs::fixture().flatMove.sample(viewSeat());
     if (!pl)
     {
         return;
@@ -1341,7 +1342,7 @@ void rampTestFrame()
     {
         case 1: // place him before the ramp, the keys let go (not setpos: it turns noclip on)
             Cbuf_InsertText("-forward\n-moveleft\n-moveright\n-flatcrouch\n");
-            probe::place(pl.seat, {r.start});
+            qvr::seatobs::fixture().flatMove.place(pl.seat, {r.start}, false, false);
             flatplay::traceBody(true);
             next(2);
             break;
@@ -1589,7 +1590,13 @@ void leanTestFrame()
                           line);
                 // The server: a line from his right past his box's side, at the leant head's height, meets him.
                 bool hit = false, missStraight = false;
-                probe::lean(viewSeat(), levelRight(cl.viewangles[YAW]), levelFwd(cl.viewangles[YAW]), full, s.head.z, hit, missStraight);
+                qvr::seatobs::fixture().flatMove.lean(viewSeat(),
+                                                      levelRight(cl.viewangles[YAW]),
+                                                      levelFwd(cl.viewangles[YAW]),
+                                                      full,
+                                                      s.head.z,
+                                                      hit,
+                                                      missStraight);
                 q_snprintf(line,
                            sizeof(line),
                            "a shot across the leant head %.0f units off his middle hits him (%d), his box alone not (%d)",
@@ -2074,9 +2081,9 @@ void proneTestFrame()
                            "the jump key lying down, held: up (prone %.2f, crouch %.2f, server lying %d), no jump (upward speed %.0f)",
                            flatplay::proneRatio(),
                            flatplay::crouchRatio(),
-                           probe::sample(viewSeat()).prone == 1 ? 1 : 0,
+                           qvr::seatobs::fixture().flatMove.sample(viewSeat()).prone == 1 ? 1 : 0,
                            t.maxUp);
-                testCheck(t.tally, tag, probe::sample(viewSeat()).prone != 1 && t.maxUp < 10.f, line);
+                testCheck(t.tally, tag, qvr::seatobs::fixture().flatMove.sample(viewSeat()).prone != 1 && t.maxUp < 10.f, line);
                 next(13);
             }
             break;
@@ -2358,7 +2365,7 @@ void mantleTestFrame()
     {
         return;
     }
-    const auto pl = probe::sample(viewSeat());
+    const auto pl = qvr::seatobs::fixture().flatMove.sample(viewSeat());
     if (!pl)
     {
         return;
@@ -2408,7 +2415,7 @@ void mantleTestFrame()
                 const MantleCase& k = mantleCases[t.index];
                 t.pitch             = -k.up;
                 const float x       = static_cast<float>(k.block) * mantleBlockStep + 48.f;
-                probe::place(pl.seat, {x, mantleStandY, 24.f});
+                qvr::seatobs::fixture().flatMove.place(pl.seat, {x, mantleStandY, 24.f}, false, false);
             }
             next(2);
             break;
@@ -3086,7 +3093,7 @@ void ladderTestFrame()
     {
         return;
     }
-    const auto pl = probe::sample(viewSeat());
+    const auto pl = qvr::seatobs::fixture().flatMove.sample(viewSeat());
     if (!pl)
     {
         return;
@@ -3151,13 +3158,13 @@ void ladderTestFrame()
                 // (Set down on the floor under the place: a map's floor needn't be where the case says to the unit; and
                 // its old origin too, which SV_CheckStuck would put him back at.)
                 vec3_t      from{k.x, k.y, k.z + 1.f}, to{k.x, k.y, k.z - 64.f};
-                const auto  drop = probe::sweep(pl.seat, from, to);
+                const auto  drop = qvr::seatobs::fixture().flatMove.sweep(pl.seat, from, to, false);
                 const float z    = drop.solid ? k.z : drop.z;
                 if (drop.solid)
                 {
                     Con_Printf("flatladder: case %d's place (%.1f %.1f %.1f) is in solid (%s)\n", t.index, k.x, k.y, k.z, k.name);
                 }
-                probe::place(pl.seat, {k.x, k.y, z}, true);
+                qvr::seatobs::fixture().flatMove.place(pl.seat, {k.x, k.y, z}, true, false);
             }
             next(2);
             break;
@@ -3201,7 +3208,7 @@ void ladderTestFrame()
                 for (int h = 0; h < 2 && k.rungStep > 0.f; h++)
                 {
                     glm::vec3 at{0.f};
-                    if (!probe::grip(pl.seat, h, at))
+                    if (!qvr::seatobs::fixture().flatMove.grip(pl.seat, h, at))
                     {
                         continue;
                     }
@@ -3261,7 +3268,7 @@ void ladderTestFrame()
                 // (Or as far out as there is room: kellbase1's ladders have a clip, a func_train's path in front of them.)
                 vec3_t from{pl.origin[0], pl.origin[1], pl.origin[2]};
                 vec3_t to{from[0] - za::cos(yawRad), from[1] - za::sin(yawRad), from[2]};
-                t.sideBlocked = probe::sweep(pl.seat, from, to).fraction < 1.f;
+                t.sideBlocked = qvr::seatobs::fixture().flatMove.sweep(pl.seat, from, to, false).fraction < 1.f;
                 Cbuf_InsertText("-moveright\n"); // (forward on: up and over the top)
             }
             switch (k.kind)
@@ -3304,7 +3311,7 @@ void ladderTestFrame()
                     if (k.free && ground)
                     {
                         vec3_t from{pl.origin[0], pl.origin[1], pl.origin[2]}, to{from[0], from[1], from[2] - 2.f};
-                        onMover = probe::sweep(pl.seat, from, to, true).mover;
+                        onMover = qvr::seatobs::fixture().flatMove.sweep(pl.seat, from, to, true).mover;
                     }
                     // (Down: lowered onto it off its top by the mantle's way backwards; looking down: no mantle.)
                     ok = climbed && (k.kind == LadderKind::Down) == t.mantled &&
@@ -3501,7 +3508,7 @@ void rungTestFrame()
     {
         return;
     }
-    const auto pl = probe::sample(viewSeat());
+    const auto pl = qvr::seatobs::fixture().flatMove.sample(viewSeat());
     if (!pl)
     {
         return;
@@ -3538,7 +3545,7 @@ void rungTestFrame()
         case 1: // placed before the ladder, on the floor
         {
             const glm::vec3 at = t.tutorial ? glm::vec3{2933.f, 704.f, 24.f} : glm::vec3{464.f, 270.f, 24.f};
-            probe::place(pl.seat, {at}, true);
+            qvr::seatobs::fixture().flatMove.place(pl.seat, {at}, true, false);
             next(2);
             return;
         }
@@ -3722,7 +3729,7 @@ void waterLadderTestFrame()
     {
         return;
     }
-    const auto pl = probe::sample(viewSeat());
+    const auto pl = qvr::seatobs::fixture().flatMove.sample(viewSeat());
     if (!pl)
     {
         return;
@@ -3743,7 +3750,7 @@ void waterLadderTestFrame()
     switch (t.stage)
     {
         case 1: // on the pool's floor facing its east wall: the ladder made there
-            probe::place(pl.seat, {460.f, -256.f, -128.f - pl.mins[2] + 1.f}, true, true);
+            qvr::seatobs::fixture().flatMove.place(pl.seat, {460.f, -256.f, -128.f - pl.mins[2] + 1.f}, true, true);
             Cbuf_InsertText("vr_ladder_spawn_length 120\nvr_ladder_spawn wood\n");
             next(2);
             return;
@@ -3752,7 +3759,7 @@ void waterLadderTestFrame()
             {
                 return;
             }
-            probe::place(pl.seat, {k.x, -256.f, k.z}, true, true);
+            qvr::seatobs::fixture().flatMove.place(pl.seat, {k.x, -256.f, k.z}, true, true);
             t.laddersBefore = ladders;
             Cbuf_InsertText(k.swimUp ? "+forward\n+jump\n" : "+forward\n");
             next(3);
@@ -3893,7 +3900,7 @@ void flatWaterTestFrame()
     {
         return;
     }
-    const auto pl = probe::sample(viewSeat());
+    const auto pl = qvr::seatobs::fixture().flatMove.sample(viewSeat());
     if (!pl)
     {
         return;
@@ -3916,7 +3923,8 @@ void flatWaterTestFrame()
     switch (t.stage)
     {
         case 1: // on the pool's floor facing east: rope A hung 96 ahead (x 400)
-            probe::place(pl.seat, {flatWaterRopeX - 96.f, -300.f, -128.f - pl.mins[2] + 1.f}, true, true);
+            qvr::seatobs::fixture()
+                .flatMove.place(pl.seat, {flatWaterRopeX - 96.f, -300.f, -128.f - pl.mins[2] + 1.f}, true, true);
             Cbuf_InsertText("vr_rope_spawn 0 300\n");
             next(2);
             return;
@@ -3925,7 +3933,8 @@ void flatWaterTestFrame()
             {
                 return;
             }
-            probe::place(pl.seat, {flatWaterRopeX - 96.f, -180.f, -128.f - pl.mins[2] + 1.f}, true, true);
+            qvr::seatobs::fixture()
+                .flatMove.place(pl.seat, {flatWaterRopeX - 96.f, -180.f, -128.f - pl.mins[2] + 1.f}, true, true);
             Cbuf_InsertText("vr_rope_spawn 0 300\n");
             next(3);
             return;
@@ -3934,7 +3943,7 @@ void flatWaterTestFrame()
             {
                 return;
             }
-            probe::place(pl.seat, {k.x, k.y, k.z}, true, true);
+            qvr::seatobs::fixture().flatMove.place(pl.seat, {k.x, k.y, k.z}, true, true);
             tunableSet(tunableIndex("vr_flat_ladder_water"), va("%g", k.water));
             t.ropesBefore   = ropes;
             t.mantlesBefore = mantles;

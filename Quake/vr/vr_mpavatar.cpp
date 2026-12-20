@@ -1,6 +1,7 @@
 // vr_mpavatar.cpp -- other players' VR state (QVR_SVC_AVATAR; vr_mpavatar.hpp): kept, drawn, reported.
 
 #include "vr_local_pose.hpp"
+#include "vr_local_motion.hpp"
 #include "vr_mpavatar_cal.hpp"
 #include "vr_player_dimensions.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
@@ -2278,7 +2279,7 @@ const ragdoll::Rig* clientDollRig(const SeatCtx& ctx, const ragdoll::Rig* rig, c
 void sendCalibration(const SeatCtx& ctx)
 {
     if (cls.state != ca_connected || cls.signon != SIGNONS || cls.demoplayback || ctx.client().maxclients <= 1 ||
-        seat::serverSlot(ctx.index()) >= 0)
+        qvr::localmotion::host().serverSlot(ctx.index()) >= 0)
     {
         return;
     }

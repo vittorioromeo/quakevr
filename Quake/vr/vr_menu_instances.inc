@@ -2007,7 +2007,7 @@ void qvr::menu::continueRowsTest_f()
     }
     if (!strcmp(phase, "save"))
     {
-        const auto player = qvr::localmotion::hosted(CL_SeatIndex());
+        const auto player = qvr::localmotion::host().sample(CL_SeatIndex());
         const bool in     = cls.signon == SIGNONS && player.alive;
         if (!in)
         {
@@ -3745,7 +3745,7 @@ constexpr int       stopTestInputFrames = 3; // (the release: at the menu's firs
 constexpr int       stopTestMaxFrames   = 600; // (the give-up)
 [[nodiscard]] float stopTestSpeed()
 {
-    const auto player = qvr::localmotion::hosted(CL_SeatIndex());
+    const auto player = qvr::localmotion::host().sample(CL_SeatIndex());
     return za::sqrt(player.velocity.x * player.velocity.x + player.velocity.y * player.velocity.y);
 }
 } // namespace
@@ -3776,7 +3776,7 @@ void qvr::menu::stopTest_f()
     }
     if (!strcmp(phase, "in"))
     {
-        const auto player = qvr::localmotion::hosted(CL_SeatIndex());
+        const auto player = qvr::localmotion::host().sample(CL_SeatIndex());
         if (!(cls.signon == SIGNONS && player.alive))
         {
             next("in");

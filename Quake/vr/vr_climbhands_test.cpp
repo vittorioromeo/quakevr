@@ -27,6 +27,7 @@
 // Every wait is on a condition or the counted frames a walk needs; 10 s a step at most (FAIL timed out). Prints
 // "climbhands: N passed, M failed".
 
+#include "vr_seat_observations.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_flatmove_hosted.hpp"
@@ -265,7 +266,7 @@ void frame()
     {
         return;
     }
-    const auto pl = flatmove::probe::sample(st.owner);
+    const auto pl = qvr::seatobs::fixture().flatMove.sample(st.owner);
     if (!pl || !svstatus::local().active)
     {
         return;
@@ -288,7 +289,8 @@ void frame()
             if (st.frames == 1)
             {
                 // (placed, not setpos: it turns noclip on)
-                flatmove::probe::place(pl.seat, {c.ladder ? 464.f : 200.f, c.ladder ? 270.f : -300.f, 24.f});
+                qvr::seatobs::fixture()
+                    .flatMove.place(pl.seat, {c.ladder ? 464.f : 200.f, c.ladder ? 270.f : -300.f, 24.f}, false, false);
                 st.pitch = 0.f;
                 Cbuf_InsertText(c.spear ? "impulse 150; impulse 170; wait; wait; vr_test_give_wid 13; vr_test_give_flags "
                                           "11520; impulse 149\n"
@@ -310,7 +312,7 @@ void frame()
             {
                 // (ropeanchor r2) The rope as made, not as the case before left it swinging: case 3's hand onto it
                 // measured 3.74 units a frame run alone and 4.11 to 5.50 after cases 0 and 2 had swung it.
-                flatmove::probe::steadyRope(ropeTop);
+                qvr::seatobs::fixture().flatMove.steadyRope(ropeTop);
             }
             if (st.frames > 36 &&
                 (c.kind == Kind::Blade ? cl.stats[protocol::STAT_QVR_WEAPON] != 0

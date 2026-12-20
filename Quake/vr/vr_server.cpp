@@ -91,6 +91,7 @@
 #include "vr_units_bot.hpp"
 #include "vr_held_place.hpp"
 #include "vr_portals.hpp"
+#include "vr_local_motion.hpp"
 #include "vr_testkit.hpp"
 #include "vr_tips.hpp"
 #include "vr_worldtext.hpp"
@@ -3075,6 +3076,12 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
                                      : moveStateSliding |
                                            (slideNum >= 0 && slide::state(slideNum).airborne ? moveStateAirborne : 0);
     statsi[STAT_QVR_MOVESTATE] |= qvr::cheats::playerBits(ent);
+    const float shove          = fieldFloatOr(ent, f.vr_eshove_speed, 0.f);
+    if (shove > 0.f)
+    {
+        const float strength = za::min(shove / localmotion::fullShove, 1.f);
+        statsi[STAT_QVR_MOVESTATE] |= static_cast<int>(strength * localmotion::shoveMax + 0.5f) << localmotion::shoveShift;
+    }
     statsi[STAT_QVR_HUBCHOICE] = hubmark::chosenHere() + 1;
 }
 

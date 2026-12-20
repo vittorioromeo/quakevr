@@ -2,6 +2,7 @@
 // bend map crushed along its path, about the body's width (vr_grass.cpp splatSlide). See vr_grassslide_test.hpp.
 
 #include "vr_body_queries.hpp"
+#include "vr_seat_observations.hpp"
 #include "q_defs.h"
 #include "common.h"
 #include "vr_local_motion.hpp"
@@ -149,7 +150,7 @@ float laneLength(const flatmove::probe::Player& pl, const glm::vec3& from, const
         const glm::vec3 to = from + d * (LANE_STEP * static_cast<float>(i));
         vec3_t          f{from.x, from.y, from.z};
         vec3_t          t{to.x, to.y, to.z};
-        if (flatmove::probe::sweep(pl.seat, f, t).fraction < 1.f ||
+        if (qvr::seatobs::fixture().flatMove.sweep(pl.seat, f, t, false).fraction < 1.f ||
             densityAt(to + glm::vec3{0.f, 0.f, pl.mins[2] + 1.f}, 8.f) < 0.3f)
         {
             break;
@@ -675,7 +676,7 @@ void frame()
         return;
     }
     const auto ctx = seat::currentCtx({});
-    const auto pl  = fixture::body(localmotion::activeEntity(ctx.index()));
+    const auto pl  = fixture::body(localmotion::host().activeEntity(ctx.index()));
     if (!pl)
     {
         return;
@@ -896,7 +897,7 @@ void frame()
     {
         return;
     }
-    const auto pl = flatmove::probe::sample(seat::currentCtx({}).index());
+    const auto pl = qvr::seatobs::fixture().flatMove.sample(seat::currentCtx({}).index());
     if (!pl || !cl.worldmodel)
     {
         return;
@@ -935,7 +936,7 @@ void frame()
                                               glm::vec3{64.f * static_cast<float>(gx), 64.f * static_cast<float>(gy), 48.f};
                         vec3_t     f{top.x, top.y, top.z};
                         vec3_t     t{top.x, top.y, top.z - 144.f};
-                        const auto down = flatmove::probe::sweep(pl.seat, f, t);
+                        const auto down = qvr::seatobs::fixture().flatMove.sweep(pl.seat, f, t, false);
                         if (down.solid || down.fraction >= 1.f || down.normalZ < 0.9f)
                         {
                             continue;
@@ -969,7 +970,7 @@ void frame()
                     return;
                 }
                 // (placed, not setpos: it turns noclip on)
-                flatmove::probe::place(pl.seat, best);
+                qvr::seatobs::fixture().flatMove.place(pl.seat, best, false, false);
                 test.start         = best + glm::vec3{0.f, 0.f, pl.mins[2]};
                 cl.viewangles[YAW] = test.yaw;
                 next(5);

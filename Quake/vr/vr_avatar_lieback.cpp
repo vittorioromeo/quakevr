@@ -9,6 +9,7 @@
 // pelvis), not under the head; then standing up (up, not lying nor crouched); then lying on the belly and rising onto
 // all fours (the usual rise: the back's height is the back's alone). Prints "prone_back_test: N passed, M failed".
 
+#include "vr_local_motion.hpp"
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
 #include "vr_body.hpp"
@@ -198,7 +199,7 @@ void frame(const Body& b, const hands::State& s)
         g.roseWhileLying = false;
         return;
     }
-    const Hull h = probeSlotHull(seat::serverSlot(CL_SeatIndex()));
+    const Hull h = probeSlotHull(qvr::localmotion::host().serverSlot(CL_SeatIndex()));
     if (g.stance == BackRaised || g.stance == BackPouch)
     {
         g.roseWhileLying = g.roseWhileLying || !h.prone;
@@ -313,7 +314,8 @@ void frame(const Body& b, const hands::State& s)
 void liebackTest_f()
 {
     tally.reset();
-    if (!vrActive() || cls.state != ca_connected || !probeSlotHull(seat::serverSlot(CL_SeatIndex())).active)
+    if (!vrActive() || cls.state != ca_connected ||
+        !probeSlotHull(qvr::localmotion::host().serverSlot(CL_SeatIndex())).active)
     {
         finish("no headset game here (the mock, a map)");
         return;

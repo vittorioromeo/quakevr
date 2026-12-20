@@ -505,7 +505,7 @@ void updateBodyPitch(const hands::State& s, float dt)
     // Fully under water: Quake's own waterlevel (the eyes under) and ground, from the server's player; a client of
     // another server: the eyes in a liquid, off the ground as the client knows it. Another player's: as his server has
     // him (avatar::Subject, from his avatar: MP_PLAN.md, B5b).
-    const auto pl = posingOther() ? localmotion::Sample{} : localmotion::hosted(CL_SeatIndex());
+    const auto pl = posingOther() ? localmotion::Sample{} : localmotion::host().sample(CL_SeatIndex());
     if (posingOther())
     {
         p.waterlevel = subject->waterlevel;

@@ -31,6 +31,7 @@
 //     seat 1's again; (phase 4) vr_coop_flatseat 1 brings it back, 0 takes it out again (the opt-in's leave), its sound
 //     with it, the desktop's key seat 1's.
 // Verdict "seat_mixed_test: N passed, M failed".
+#include "vr_local_motion.hpp"
 #include "vr_avatar_hosted.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_seat_observations.hpp"
@@ -633,7 +634,7 @@ void audioCostFrame()
 [[nodiscard]] bool seenArms(glm::vec3 out[4])
 {
     avatar::Skeleton k;
-    if (!avatar::seatOtherSkeleton(0, serverSlot(1) + 1, k))
+    if (!avatar::seatOtherSkeleton(0, qvr::localmotion::host().serverSlot(1) + 1, k))
     {
         return false;
     }
@@ -975,8 +976,9 @@ void testFrame()
             {
                 return;
             }
-            const int slot = serverSlot(1);
-            check(slot > 0 && serverSlot(0) == 0, va("seat 2 joined as the desk seat in a slot of its own (%d)", slot));
+            const int slot = qvr::localmotion::host().serverSlot(1);
+            check(slot > 0 && qvr::localmotion::host().serverSlot(0) == 0,
+                  va("seat 2 joined as the desk seat in a slot of its own (%d)", slot));
             check(n1->cstate.viewentity == slot + 1,
                   va("seat 2's client views its own player (entity %d)", n1->cstate.viewentity));
             check(CL_SeatDesk() == 1 && padOf(1) < 0, "the desktop's devices drive seat 2 (no pad of its own)");
@@ -1099,14 +1101,14 @@ void testFrame()
                     scheme[s] = playerscheme::current();
                 }
                 check(scheme[0] == playerscheme::Headset && scheme[1] == playerscheme::KeyboardMouse &&
-                          playerscheme::schemeByte(serverSlot(0)) == scheme[0] &&
-                          playerscheme::schemeByte(serverSlot(1)) == scheme[1],
+                          playerscheme::schemeByte(qvr::localmotion::host().serverSlot(0)) == scheme[0] &&
+                          playerscheme::schemeByte(qvr::localmotion::host().serverSlot(1)) == scheme[1],
                       va("seat 1's control scheme the headset, the desk seat's keyboard and mouse (%s, %s; the server's "
                          "%s, %s)",
                          playerscheme::name(scheme[0]),
                          playerscheme::name(scheme[1]),
-                         playerscheme::name(playerscheme::schemeByte(serverSlot(0))),
-                         playerscheme::name(playerscheme::schemeByte(serverSlot(1)))));
+                         playerscheme::name(playerscheme::schemeByte(qvr::localmotion::host().serverSlot(0))),
+                         playerscheme::name(playerscheme::schemeByte(qvr::localmotion::host().serverSlot(1)))));
             }
             Cbuf_AddText("screenshot\n"); // (later: its visor booted, after its walk and turn)
             IN_MockPad(testPad, true);
@@ -1258,7 +1260,7 @@ void testFrame()
                   va("R on the desktop reloaded seat 2's nail gun (magazine %d -> %d, %d frames)", t.clip1, c, t.frames));
             t.health0 = seatobs::fixture().player(0).health;
             t.health1 = p1.health;
-            Cbuf_AddText(va("vr_hurt 10 %d\n", serverSlot(1)));
+            Cbuf_AddText(va("vr_hurt 10 %d\n", qvr::localmotion::host().serverSlot(1)));
             go(Step::Hurt);
             return;
         }
@@ -1523,7 +1525,7 @@ void testFrame()
             return;
         case Step::WaitLeave:
             if (deskJoined() >= 0 || plays(1) ||
-                serverSlot(1) >= 0) // (the server lets its slot go as it reads the disconnect)
+                qvr::localmotion::host().serverSlot(1) >= 0) // (the server lets its slot go as it reads the disconnect)
             {
                 return;
             }
@@ -1554,13 +1556,13 @@ void testFrame()
             {
                 return;
             }
-            check(serverSlot(1) > 0 && CL_SeatDesk() == 1,
-                  va("vr_coop_flatseat 1 again: seat 2 back in (slot %d)", serverSlot(1)));
+            check(qvr::localmotion::host().serverSlot(1) > 0 && CL_SeatDesk() == 1,
+                  va("vr_coop_flatseat 1 again: seat 2 back in (slot %d)", qvr::localmotion::host().serverSlot(1)));
             Cvar_SetQuick(&vr_coop_flatseat, "0");
             go(Step::OffLeave);
             return;
         case Step::OffLeave:
-            if (deskJoined() >= 0 || plays(1) || serverSlot(1) >= 0)
+            if (deskJoined() >= 0 || plays(1) || qvr::localmotion::host().serverSlot(1) >= 0)
             {
                 return;
             }

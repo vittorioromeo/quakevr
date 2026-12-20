@@ -307,7 +307,7 @@ void testFrame()
     {
         return;
     }
-    const auto pl = localmotion::hosted(CL_SeatIndex());
+    const auto pl = localmotion::host().sample(CL_SeatIndex());
     if (!pl.valid || flatplay::active() == test.vr)
     {
         check(false,
@@ -780,7 +780,7 @@ void slideBackFrame()
     {
         return;
     }
-    const auto pl = localmotion::hosted(CL_SeatIndex());
+    const auto pl = localmotion::host().sample(CL_SeatIndex());
     if (!pl.valid || !flatplay::active())
     {
         sbCheck(false, "a flat-screen game you host is needed");
@@ -933,7 +933,7 @@ void slideBackFrame()
 
 void slideBackTest_f()
 {
-    const auto pl = localmotion::hosted(CL_SeatIndex());
+    const auto pl = localmotion::host().sample(CL_SeatIndex());
     if (!pl.valid)
     {
         Con_Printf("flatslideback: a game you host is needed\n");
@@ -1034,7 +1034,7 @@ void crouchLeanFrame()
     {
         return;
     }
-    if (clt.phase != 99 && (!localmotion::hosted(CL_SeatIndex()).valid || !flatplay::active()))
+    if (clt.phase != 99 && (!localmotion::host().sample(CL_SeatIndex()).valid || !flatplay::active()))
     {
         cltCheck(false, "a flat-screen game you host is needed");
         cltNext(99);
@@ -1201,7 +1201,7 @@ void crouchAdsFrame()
     {
         return;
     }
-    if (cat.phase != 99 && (!localmotion::hosted(CL_SeatIndex()).valid || !flatplay::active()))
+    if (cat.phase != 99 && (!localmotion::host().sample(CL_SeatIndex()).valid || !flatplay::active()))
     {
         catCheck(false, "a flat-screen game you host is needed");
         catNext(99);
@@ -1513,7 +1513,7 @@ void crouchTestFrame()
     {
         return;
     }
-    if (ct.phase != 99 && (!localmotion::hosted(CL_SeatIndex()).valid || flatplay::active()))
+    if (ct.phase != 99 && (!localmotion::host().sample(CL_SeatIndex()).valid || flatplay::active()))
     {
         ctCheck(false, "a headset game you host is needed (not -flatscreenmode)");
         ctNext(99);

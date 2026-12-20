@@ -321,7 +321,7 @@ void stageFrame()
             next(1);
             return;
         case 1:
-            if (!signedOn(1) || !localmotion::hosted(1).valid || t.frames < 36)
+            if (!signedOn(1) || !localmotion::host().sample(1).valid || t.frames < 36)
             {
                 return;
             }

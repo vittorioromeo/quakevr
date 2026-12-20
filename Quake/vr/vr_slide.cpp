@@ -773,7 +773,7 @@ float viewDrop(float eyeOverOrigin)
 {
     const auto ctx     = currentView();
     ViewDrop&  v       = localViews.get(ctx).drop;
-    const auto pl      = localmotion::hosted(ctx.index());
+    const auto pl      = localmotion::host().sample(ctx.index());
     bool       slideOn = false, airborne = false;
     const bool alive = pl.valid ? pl.alive : ctx.client().stats[STAT_HEALTH] > 0;
     const bool on    = vr_slide.value && vr_slide_camera.value && alive && ownSlide(slideOn, airborne) && slideOn;

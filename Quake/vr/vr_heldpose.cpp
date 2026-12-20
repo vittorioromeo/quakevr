@@ -1,6 +1,7 @@
 // vr_heldpose.cpp -- see vr_heldpose_wire.hpp.
 
 #include "vr_local_pose.hpp"
+#include "vr_local_motion.hpp"
 #include "vr_heldpose_wire.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -275,7 +276,7 @@ void publishOwn()
 {
     seat::forEachLocalSeat([](const SeatCtx& ctx)
     {
-        const int slot = seat::serverSlot(ctx.index());
+        const int slot = qvr::localmotion::host().serverSlot(ctx.index());
         if (slot < 0 || slot >= MAX_SCOREBOARD)
             return;
         // View measurements still use the current seat. Restore it before iterating further.
@@ -289,7 +290,7 @@ bool sendLocalOnJoin(int slot)
 }
 void send(const SeatCtx& ctx)
 {
-    if (seat::serverSlot(ctx.index()) >= 0)
+    if (qvr::localmotion::host().serverSlot(ctx.index()) >= 0)
     {
         return; // (hosting: publishOwn puts this game's own into its slot)
     }

@@ -8,6 +8,7 @@
 // not); then a roll from the belly over onto the right side in a second (the drawn roll's steps, one side change) and a
 // head jittering about 45 degrees (no side or pouch flicker). Prints "prone_roll_test: N passed, M failed".
 
+#include "vr_local_motion.hpp"
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
 #include "vr_body.hpp"
@@ -482,7 +483,8 @@ void rollTest_f()
 {
     tally.reset();
     pureChecks();
-    if (!vrActive() || cls.state != ca_connected || !probeSlotHull(seat::serverSlot(CL_SeatIndex())).active)
+    if (!vrActive() || cls.state != ca_connected ||
+        !probeSlotHull(qvr::localmotion::host().serverSlot(CL_SeatIndex())).active)
     {
         Con_Printf("%s: no headset game here (the mock, a map): the reading's checks only\n", NAME);
         tally.verdict(NAME);

@@ -12,6 +12,7 @@
 #include "vr_blastcarve.hpp"
 #include "vr_heldpose.hpp"
 #include "vr_seat_observations.hpp"
+#include "vr_motion_target.hpp"
 #include "vr_seatsync_hosted.hpp"
 #include "vr_progs.hpp"
 #include "vr_move.hpp"
@@ -541,6 +542,10 @@ void registerFixtures()
              .teleport         = teleport,
              .toolsUse         = toolsUse,
              .walk             = walk,
+             .flatMove         = flatmove::probe::serverFixture,
+             .recorder         = motion::serverRecorder,
+             .stage            = motion::stage::serverStage,
+             .ghostTarget      = motion::review::ghostTarget,
              .sync             = seatsync::serverFixture};
     attach(host);
 }

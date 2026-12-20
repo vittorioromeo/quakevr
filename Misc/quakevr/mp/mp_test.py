@@ -4228,6 +4228,7 @@ def foeshove(s):
                              first=lambda srv, a, ea: put_at(srv, a, ea, (-260.0, HALL_START_Y - 60.0, HALL_Z), 90))
     a.cmd("god; notarget; vr_foegrab_debug 1; vr_knockdown_debug 1; vr_debug_ragdoll 1; vr_foegrab_leniency 8")
     b.cmd("god; notarget")
+    shove_mark = b.mark()
     got = foehold_take(s, srv, b, eb, "monster_enforcer", 160, "enforcer")
     s.check("B's grip on an enforcer's belly is a limb grab on the server", got is not None)
     if got:
@@ -4277,6 +4278,10 @@ def foeshove(s):
         srv.wait(r"mp_after: .* foeshove_after", 60, mark, "after the push")
         text = " ".join(srv.lines[since:])
         pushes = len(re.findall(r"breaks free: pushes you back \d+ units", text))
+        onset = wait_quietly(b, r"mp_shove: vignette=[1-9]", 5, shove_mark, "the shove strength")
+        release = onset and wait_quietly(b, r"mp_shove: vignette=0", 5, onset[0], "the shove ending")
+        s.check("B receives the shove vignette and its release", release is not None,
+                onset[1] if onset else "no shove was received")
         s.check("no hand of either holds it after the push, both pushed back",
                 foehold_gap(srv, num, ea) is None and foehold_gap(srv, num, eb) is None and pushes == 2, "%d pushes" % pushes)
         stands = "recovers from its stagger" in text or bool(re.search(r"stagger: %d recovered" % num, text))

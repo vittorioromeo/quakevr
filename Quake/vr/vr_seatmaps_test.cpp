@@ -20,6 +20,7 @@
 // water's mesh was posted to the pool the frame before, its job asleep 0-28 ms first (4 ms more each time: the map
 // freed at every point of the build, or after it).
 
+#include "vr_local_motion.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_api_fs.h"
@@ -179,7 +180,7 @@ void judge()
             Con_Printf("%s: seat %d: slot %d, health %.0f, deadflag %.0f, at %.0f %.0f %.0f\n",
                        testName,
                        s + 1,
-                       serverSlot(s),
+                       qvr::localmotion::host().serverSlot(s),
                        p.health,
                        p.dead,
                        p.origin[0],

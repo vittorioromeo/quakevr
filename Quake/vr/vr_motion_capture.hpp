@@ -25,9 +25,16 @@ struct EntitySnap
 };
 
 using SnapshotSink = za::FunctionRef<void(EntitySnap&)>;
+int  playbackTarget();
+bool wantsEvents();
+void recordEvent(Event&& event);
+struct Recorder
+{
+    za::String (&heldProp)(int seat, int hand);
+    bool (&capture)(int seat, bool qcWanted, bool entities, ServerSample& s, SnapshotSink emit);
+};
+#ifdef QVR_SERVER_TU
 za::String heldProp(int seat, int hand);
 bool       capture(int seat, bool qcWanted, bool entities, ServerSample& s, SnapshotSink emit);
-int        playbackTarget();
-bool       wantsEvents();
-void       recordEvent(Event&& event);
+#endif
 } // namespace qvr::motion

@@ -1,4 +1,5 @@
 #include "vr_local_pose.hpp"
+#include "vr_local_motion.hpp"
 #include "vr_clientprefs.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -299,7 +300,8 @@ void joined(int local, int slot)
 
 int ownSlot()
 {
-    return seat::serverSlot(CL_SeatIndex()); // (the loopback client's slot: 0, VR_CoopPickSlot; -1 on a dedicated server)
+    return qvr::localmotion::host().serverSlot(
+        CL_SeatIndex()); // (the loopback client's slot: 0, VR_CoopPickSlot; -1 on a dedicated server)
 }
 
 void init()

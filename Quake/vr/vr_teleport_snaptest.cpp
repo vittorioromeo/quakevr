@@ -341,7 +341,7 @@ struct SnapTest
 
     void tick(bool vrActive)
     {
-        const auto player = localmotion::hosted(seat);
+        const auto player = localmotion::host().sample(seat);
         if (++frames > giveUpFrames)
         {
             check(false, va("timed out (phase %d, item %d)", phase, item));

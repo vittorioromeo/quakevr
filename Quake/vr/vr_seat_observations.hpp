@@ -1,6 +1,27 @@
 #pragma once
 #include <glm/vec3.hpp>
 struct qmodel_s;
+namespace qvr::flatmove::probe
+{
+struct Fixture;
+#ifdef QVR_SERVER_TU
+extern const Fixture serverFixture;
+#endif
+} // namespace qvr::flatmove::probe
+namespace qvr::motion
+{
+struct Recorder;
+#ifdef QVR_SERVER_TU
+extern const Recorder serverRecorder;
+#endif
+} // namespace qvr::motion
+namespace qvr::motion::stage
+{
+struct Stage;
+#ifdef QVR_SERVER_TU
+extern const Stage serverStage;
+#endif
+} // namespace qvr::motion::stage
 namespace qvr::seatsync
 {
 struct Fixture;
@@ -86,6 +107,10 @@ struct Fixture
     bool (&teleport)(int seat, glm::vec3& target);
     bool (&toolsUse)(int seat);
     void (&walk)(int seat);
+    const flatmove::probe::Fixture& flatMove;
+    const motion::Recorder&         recorder;
+    const motion::stage::Stage&     stage;
+    bool (&ghostTarget)(int seat, const char* wanted, glm::vec3& target);
     const seatsync::Fixture& sync;
 };
 const Fixture& fixture();

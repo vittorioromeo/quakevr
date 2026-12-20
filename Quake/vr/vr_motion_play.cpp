@@ -848,9 +848,9 @@ namespace
 // monster, turned into this world.
 void workOutPlacement(int seat)
 {
-    const Frame& f0    = take.frames.front();
-    const auto   scene = stage::subject(seat, opts.atSet, opts.target, f0.hasMon ? f0.monClass : za::String{});
-    const auto   here  = scene.here;
+    const Frame& f0 = take.frames.front();
+    const auto scene = seatobs::fixture().stage.subject(seat, opts.atSet, opts.target, f0.hasMon ? f0.monClass : za::String{});
+    const auto here    = scene.here;
     targetEnt          = scene.ent;
     report.targetClass = scene.targetClass;
     report.targetName  = scene.targetName;
@@ -937,7 +937,7 @@ void doStrikes(za::SizeT upTo)
             {
                 continue;
             }
-            if (!stage::strike(targetEnt, what, e.value))
+            if (!seatobs::fixture().stage.strike(targetEnt, what, e.value))
             {
                 if (report.warnings.find("dummy's strikes") == za::StringView::nPos)
                 {
@@ -1190,7 +1190,7 @@ void stopPlayback(const char* why)
         Con_Printf("vr_motion_play: plays in the mock headset only (vr_backend mock)\n");
         return false;
     }
-    if (!stage::ready(CL_SeatIndex()) || !hands::current().valid)
+    if (!seatobs::fixture().stage.ready(CL_SeatIndex()) || !hands::current().valid)
     {
         Con_Printf("vr_motion_play: load a map first (map vrmelee-recording)\n");
         return false;
@@ -1261,7 +1261,7 @@ void stopPlayback(const char* why)
         setupFoegrab = vr_foegrab.string;
         Cvar_SetQuick(&vr_foegrab, "0");
     }
-    stage::retypeDummies();
+    seatobs::fixture().stage.retypeDummies();
     // Nothing left from what played before (the last take's head is not a step into this one): a take plays the same
     // after any other, or alone (vr_motion_eval's shards).
     hands::resetForPlayback();
@@ -1281,7 +1281,7 @@ void stopPlayback(const char* why)
     targetEnt     = 0;
     replayRows.clear();
     srand(1); // (the engine's rand() and QC's random(): the same draws every time)
-    stage::resetRandom();
+    seatobs::fixture().stage.resetRandom();
     return true;
 }
 
@@ -1584,10 +1584,12 @@ void playServerFrame()
     if (state != State::Setup)
         return;
     const int seat = CL_SeatIndex();
-    if (!stage::ready(seat))
+    if (!seatobs::fixture().stage.ready(seat))
         return;
     const auto place = [&](const glm::vec3* velocity)
-    { stage::place(seat, placeOrigin, targetEnt, opts.atSet ? &opts.at : nullptr, report.warnings, velocity); };
+    {
+        seatobs::fixture().stage.place(seat, placeOrigin, targetEnt, opts.atSet ? &opts.at : nullptr, report.warnings, velocity);
+    };
     if (!placed)
     {
         workOutPlacement(seat);
@@ -1606,7 +1608,7 @@ void playServerFrame()
         if (take.hasWeapons)
         {
             const auto& f0 = take.frames.front();
-            stage::equip(seat, f0.wid, f0.wflags, opts.weapon);
+            seatobs::fixture().stage.equip(seat, f0.wid, f0.wflags, opts.weapon);
         }
     }
     if (launchRequest)

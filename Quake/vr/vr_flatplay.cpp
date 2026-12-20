@@ -3549,7 +3549,7 @@ void pollKeys()
     {
         return true;
     }
-    return localmotion::hosted(CL_SeatIndex()).waterLevel >= 2;
+    return localmotion::host().sample(CL_SeatIndex()).waterLevel >= 2;
 }
 
 [[nodiscard]] bool crouchSwimOnly()

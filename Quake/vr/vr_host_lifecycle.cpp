@@ -5,6 +5,7 @@
 #include "vr_api_content.h"
 #include "vr_config.hpp"
 #include "vr_trace_hosted.hpp"
+#include "vr_local_motion.hpp"
 #include "vr_flatkick_marker.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_jobs.hpp"
@@ -117,6 +118,7 @@ extern "C" void VR_ServerInit()
     VR_LogsInit();        // bugreport, vr_logs_status
     jobs::start();        // the game's thread pool (vr_jobs.hpp), first: the systems below post to it
     registerCvars();
+    localmotion::registerHost();
     worldtrace::registerHost();
     seatobs::registerFixtures();
     if (!isDedicated)
