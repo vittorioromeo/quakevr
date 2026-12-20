@@ -171,7 +171,7 @@ void judge()
     // (alive on the hub too, which has one start and no coop ones: spawnspread, ROUND28.md)
     for (int s = 0; s < t.seats; s++)
     {
-        const auto p  = seatobs::spawn(s);
+        const auto p  = seatobs::fixture().spawn(s);
         const bool ok = p.health > 0.f;
         live += ok ? 1 : 0;
         if (!ok)
@@ -260,7 +260,7 @@ void playStage()
     }
     for (int s = 0; s < t.seats; s++)
     {
-        seatobs::protect(s);
+        seatobs::fixture().protect(s);
     }
     t.carver = 0;
     t.boring = false;
@@ -336,7 +336,8 @@ void carveStage()
             change();
             return;
         }
-        if (!check(seatobs::boreBy(t.carver), va("seat %d bores a hole (in %s)", t.carver + 1, svstatus::local().mapName)))
+        if (!check(seatobs::fixture().boreBy(t.carver),
+                   va("seat %d bores a hole (in %s)", t.carver + 1, svstatus::local().mapName)))
         {
             finish();
             return;
@@ -435,7 +436,7 @@ void mapsTestFrame()
     for (int s = 0; s < maxSeats && svstatus::local().active; s++)
     {
         const clientseat_t* n = CL_SeatNetIfMade(s);
-        if (n && n->cstate.worldmodel && !seatobs::sameWorld(n->cstate.worldmodel))
+        if (n && n->cstate.worldmodel && !seatobs::fixture().sameWorld(n->cstate.worldmodel))
         {
             t.staleWays++;
             t.staleSeat = s;

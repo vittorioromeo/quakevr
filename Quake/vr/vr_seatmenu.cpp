@@ -952,7 +952,7 @@ struct Split21Test
 
 [[nodiscard]] float shellsOf(const int s)
 {
-    return seatobs::shells(s);
+    return seatobs::fixture().shells(s);
 }
 
 bool scheck(const bool ok, const char* what)
@@ -1482,7 +1482,7 @@ void lookStage()
             return;
         case 1:
         {
-            if (!signedOn(1) || !seatobs::sendLookMessages())
+            if (!signedOn(1) || !seatobs::fixture().sendLookMessages())
                 return;
             knext();
             return;
@@ -1567,8 +1567,8 @@ void lookStage()
             return;
         case 11:
         {
-            const auto  c0  = seatobs::identity(0);
-            const auto  c1  = seatobs::identity(1);
+            const auto  c0  = seatobs::fixture().identity(0);
+            const auto  c1  = seatobs::fixture().identity(1);
             const auto* cal = c1.entity ? mpavatar::calibrationOf(c1.entity) : nullptr;
             if (!c0.entity || !c1.entity || ZA_STRCMP(c1.name, lookName2) != 0 || c1.colors != lookColour2 || !cal ||
                 static_cast<float>(cal->v[calBuildField]) != t.build2)

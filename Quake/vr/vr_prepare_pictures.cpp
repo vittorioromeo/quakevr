@@ -14,6 +14,8 @@
 #include "q_defs.h"
 #include "cmd.h"
 #include "common.h"
+#include <stdio.h>
+#include "bspfile.h"
 #include "cvar.h"
 #include "sys.h"
 

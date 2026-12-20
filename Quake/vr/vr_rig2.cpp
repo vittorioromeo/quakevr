@@ -1,5 +1,6 @@
 // Drawing an authored skeleton as a skinned model. The file registry lives in vr_rig2_files.cpp.
 
+#include "Zancle/Base/Strchr.hpp"
 #include "q_types.h"
 #include "client_seat.h"
 #include "vr_random.hpp"

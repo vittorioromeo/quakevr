@@ -125,10 +125,10 @@ int     holdMeets(int seat, float yaw, float aimRel, const VrKick& kick);
 bool    holdLanding(int seat);
 float   groundBelow(int seat, float& fall);
 void    testFrame(const TestView& view);
-void    hitTestFrame(const TestView& view);
-void    testShots(const TestView& input);
-void    startKickTest(int seat);
-void    startHitTest(int seat);
+
+void testShots(const TestView& input);
+void startKickTest(int seat);
+void startHitTest(int seat);
 } // namespace qvr::flatkick::pose
 
 namespace qvr::flatkick
@@ -146,6 +146,8 @@ struct TestProbes
     float (*tiredSpeed)();
     float (*torsoTwist)();
     glm::vec3 (*handsShift)(int);
+    void (*aimTestFrame)();
+    void (*stompGunTestFrame)();
 };
 struct TestView
 {
@@ -155,6 +157,7 @@ struct TestView
     bool              signedOn, grounded;
     float&            yaw;
     float&            pitch;
+    int&              markerLines;
 };
 
 

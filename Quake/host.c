@@ -94,32 +94,16 @@ Memory is cleared / released when a server or client begins, not when they end.
 
 */
 
-quakeparms_t *host_parms;
-
-qboolean	host_initialized;		// true if into command execution
-
-double		host_frametime;
-double		host_rawframetime;
-double		realtime;				// without any filtering or bounding
-double		oldrealtime;			// last frame run
-
-int		host_framecount;
-
+// QVR: host_state.c owns the shared clock, launch parameters and settings.
+static double oldrealtime; // last frame run
 int		host_hunklevel;
 static int	host_hunklevel_base; // QVR: host_hunklevel at start-up (host_hunklevel: also over the item boxes kept, Host_KeepMapModels)
-
 
 client_t	*host_client;			// current client
 
 jmp_buf 	host_abortserver;
 
-byte		*host_colormap;
-// QVR BEGIN: double (a float's 1/72 is a little over it: an exact 1/72 s frame never reached it)
-double	host_netinterval; // QVR: double (a float's 1/72 is a little over it: an exact 1/72 s frame never reached it)
-// QVR: the server's fixed tick (archive/ROUND21.md, "Server tick rate"): 1 runs the server in ticks of host_netinterval (1/72
-// s) at any frame rate, the leftover time carried, several ticks in a frame that's behind; 0 the old way (a server
-// frame once 1/72 s had built up, given all of it: half the headset's rate at 72, 80, 90 or 144 Hz).
-cvar_t	host_fixedtick = {"host_fixedtick", "1", CVAR_NONE};
+// QVR BEGIN: tick policy (the clock and host_fixedtick are in host_state.c)
 // QVR: frames within this many seconds of a whole number of ticks run them with the frame's time spread over them (no
 // beat between a 72.1 Hz headset and the 72 Hz tick: a tick every frame, none skipped).
 cvar_t	host_fixedtick_tolerance = {"host_fixedtick_tolerance", "0.001", CVAR_NONE};
@@ -153,31 +137,22 @@ static void Host_Stall_f (void)
 // QVR END
 cvar_t	host_framerate = {"host_framerate","0",CVAR_NONE};	// set for slow motion
 cvar_t	host_speeds = {"host_speeds","0",CVAR_NONE};			// set for running times
-cvar_t	host_maxfps = {"host_maxfps", "250", CVAR_ARCHIVE}; //johnfitz
-cvar_t	host_timescale = {"host_timescale", "0", CVAR_NONE}; //johnfitz
-// QVR: was cl_nocsqc (Quake VR runs no CSQC)
-cvar_t	max_edicts = {"max_edicts", "16384", CVAR_NONE}; //johnfitz //ericw -- changed from 2048 to 8192, removed CVAR_ARCHIVE
+// QVR: frame limits and max_edicts moved to host_state.c
 
 cvar_t	sys_ticrate = {"sys_ticrate","0.05",CVAR_NONE}; // dedicated server
 cvar_t	serverprofile = {"serverprofile","0",CVAR_NONE};
+// QVR: game rules used by the local menu moved to host_state.c
 
-cvar_t	fraglimit = {"fraglimit","0",CVAR_NOTIFY|CVAR_SERVERINFO};
-cvar_t	timelimit = {"timelimit","0",CVAR_NOTIFY|CVAR_SERVERINFO};
-cvar_t	teamplay = {"teamplay","0",CVAR_NOTIFY|CVAR_SERVERINFO};
 cvar_t	samelevel = {"samelevel","0",CVAR_NONE};
 cvar_t	noexit = {"noexit","0",CVAR_NOTIFY|CVAR_SERVERINFO};
-cvar_t	skill = {"skill","1",CVAR_NONE};			// 0 - 3
-cvar_t	deathmatch = {"deathmatch","0",CVAR_NONE};	// 0, 1, or 2
-cvar_t	coop = {"coop","0",CVAR_NONE};			// 0 or 1
+// QVR: skill and game mode moved to host_state.c
 
 cvar_t	pausable = {"pausable","1",CVAR_NONE};
-
-cvar_t	developer = {"developer","0",CVAR_NONE};
-cvar_t	map_checks = {"map_checks","0",CVAR_NONE};
+// QVR: developer and map_checks moved to host_state.c
 
 cvar_t	temp1 = {"temp1","0",CVAR_NONE};
+// QVR: devstats moved to host_state.c
 
-cvar_t devstats = {"devstats","0",CVAR_NONE}; //johnfitz -- track developer statistics that vary every frame
 cvar_t cl_titlestats = {"cl_titlestats","1",CVAR_ARCHIVE};
 
 cvar_t	campaign = {"campaign","0",CVAR_NONE}; // for the 2021 rerelease
@@ -186,9 +161,7 @@ cvar_t	sv_cheats = {"sv_cheats","0",CVAR_NONE}; // for the 2021 rerelease
 
 cvar_t	sv_autosave = {"sv_autosave", "1", CVAR_ARCHIVE};
 cvar_t	sv_autosave_interval = {"sv_autosave_interval", "30", CVAR_ARCHIVE};
-
-devstats_t dev_stats, dev_peakstats;
-overflowtimes_t dev_overflows; //this stores the last time overflow messages were displayed, not the last time overflows occured
+// QVR: developer counters moved to host_state.c
 
 /*
 ================

@@ -177,7 +177,7 @@ void hookStatus_f()
 
 void inputlagStart()
 {
-    const auto p = seatobs::player(CL_SeatIndex());
+    const auto p = seatobs::fixture().player(CL_SeatIndex());
     VectorCopy(r_refdef.vieworg, test.view0);
     test.yaw0     = cl.viewangles[YAW];
     test.svYaw0   = p ? p.v_angle[YAW] : 0.f;
@@ -288,7 +288,7 @@ void finish(bool timedOut)
 
 void inputlagMeasure()
 {
-    const auto p = seatobs::player(CL_SeatIndex());
+    const auto p = seatobs::fixture().player(CL_SeatIndex());
     if (test.mouse)
     {
         mark(StageInput, za::fabs(geom::yawDelta(cl.viewangles[YAW], test.yaw0)) > 0.01f);
@@ -299,7 +299,7 @@ void inputlagMeasure()
     {
         mark(StageInput, (seat::current().input.forward.state & 1) != 0);
         mark(StageCmd, cl.cmd.forwardmove != 0.f);
-        mark(StageServer, seatobs::forwardMove(CL_SeatIndex()) != 0.f);
+        mark(StageServer, seatobs::fixture().forwardMove(CL_SeatIndex()) != 0.f);
         mark(StageMoving, p && (p.velocity[0] != 0.f || p.velocity[1] != 0.f));
         mark(StageView,
              za::fabs(r_refdef.vieworg[0] - test.view0[0]) + za::fabs(r_refdef.vieworg[1] - test.view0[1]) > 0.01f);

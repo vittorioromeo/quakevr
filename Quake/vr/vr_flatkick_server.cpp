@@ -1,4 +1,5 @@
 #include "vr_flatkick_pose.hpp"
+#include "vr_flatkick_marker.hpp"
 #include "vr_shared_world.hpp"
 #include "vr_flatkick.hpp"
 #include "vr_move.hpp"
@@ -728,7 +729,7 @@ void gateStep(const TestView& input, KickTest& t)
     return t.stage == Stage::Done;
 }
 
-void testFrame(const TestView& input)
+static void kickTestFrame(const TestView& input)
 {
     if (!kt.on || kt.seat != input.seat)
         return;
@@ -1412,7 +1413,7 @@ void hitChecks(const TestView& input, HitTest& t)
     return t.stage == HitStage::Done;
 }
 
-void hitTestFrame(const TestView& input)
+static void hitTestFrame(const TestView& input)
 {
     if (!ht.on || ht.seat != input.seat)
         return;
@@ -1428,6 +1429,22 @@ void hitTestFrame(const TestView& input)
     {
         hitEnd();
     }
+}
+
+// One synchronous host dispatch per seat. Keep the two view-only checks
+// at their original positions relative to the simulated strikes.
+void testFrame(const TestView& input)
+{
+    kickTestFrame(input);
+    input.view.aimTestFrame();
+    hitTestFrame(input);
+    jumpTestFrame(input);
+    disarmTestFrame(input);
+    tiltTestFrame(input);
+    stompTestFrame(input);
+    input.view.stompGunTestFrame();
+    spotTestFrame(input, input.markerLines);
+    restaggerTestFrame(input);
 }
 
 void startHitTest(int seat)

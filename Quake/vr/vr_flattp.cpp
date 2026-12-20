@@ -410,7 +410,7 @@ void nextPhase(int phase)
                o[1],
                o[2],
                cl.viewangles[YAW],
-               seatobs::moveType(CL_SeatIndex()));
+               seatobs::fixture().moveType(CL_SeatIndex()));
     test.phase   = phase;
     test.phaseAt = vr_gametime;
     test.frames  = 0;
@@ -489,7 +489,7 @@ void shot()
 // setpos leaves him in noclip: the test walks into the walls for real.
 void walkMode()
 {
-    seatobs::walk(CL_SeatIndex());
+    seatobs::fixture().walk(CL_SeatIndex());
 }
 
 void face(float pitch, float yaw)
@@ -605,7 +605,7 @@ void readyFrame()
         t.steady = 0;
         return;
     }
-    seatobs::protect(CL_SeatIndex());
+    seatobs::fixture().protect(CL_SeatIndex());
     const auto sample = localmotion::hosted(CL_SeatIndex());
     const bool still  = sample.onGround && glm::length(sample.velocity) < 1.f;
     t.steady          = still ? t.steady + 1 : 0;
@@ -1066,7 +1066,7 @@ void wallNote(const char* fmt, float a, float b)
 
 [[nodiscard]] bool onRungs()
 {
-    return seatobs::onRungs(CL_SeatIndex());
+    return seatobs::fixture().onRungs(CL_SeatIndex());
 }
 
 void wallStart(int index)
@@ -1212,7 +1212,7 @@ void wallTestFrame()
             }
             return;
         }
-        seatobs::protect(CL_SeatIndex());
+        seatobs::fixture().protect(CL_SeatIndex());
         Cbuf_InsertText("vr_flat_tp 1\n");
         wallStart(0);
         return;

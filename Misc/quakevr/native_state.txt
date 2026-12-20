@@ -90,7 +90,6 @@ Quake/menu.c|@cls 5
 Quake/menu.c|@localStatic 3
 Quake/net_dgrm.c|@localStatic 1
 Quake/net_dgrm.c|@sv 7
-Quake/net_main.c|@localStatic 1
 Quake/net_main.c|@sv 1
 Quake/net_udp.c|@localStatic 1
 Quake/net_wins.c|@localStatic 1

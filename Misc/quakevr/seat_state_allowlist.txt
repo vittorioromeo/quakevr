@@ -687,3 +687,45 @@ Quake/vr/vr_wind.cpp|scene ClientScene The map's gusts of wind, one clock and on
 Quake/vr/vr_weathersound.cpp|scene ClientScene How open it is round the one listener's head, for the rain's and the wind's sounds.
 Quake/vr/vr_windsound.cpp|scene ClientScene The wind's looping voices at the one listener, stopped with the map.
 Quake/vr/vr_treesway.cpp|scene ClientScene The roots and swings of the map's boughs, found as the brush models' vertices are made.
+Quake/host_state.c|host_parms NativeProcess Launch parameters.
+Quake/host_state.c|host_initialized NativeProcess Engine startup completion.
+Quake/host_state.c|host_frametime NativeProcess Host frame and tick clock shared by all seats.
+Quake/host_state.c|host_rawframetime NativeProcess Host frame and tick clock shared by all seats.
+Quake/host_state.c|realtime NativeProcess Host frame and tick clock shared by all seats.
+Quake/host_state.c|host_framecount NativeProcess Host frame and tick clock shared by all seats.
+Quake/host_state.c|host_netinterval NativeProcess Host frame and tick clock shared by all seats.
+Quake/host_state.c|host_colormap NativeProcess Loaded palette mapping.
+Quake/host_state.c|dev_overflows NativeProcess Engine diagnostic counters across frames.
+Quake/host_state.c|dev_peakstats NativeProcess Engine diagnostic counters across frames.
+Quake/net_transport.c|net_activeSockets NativeProcess Transport socket pool shared by all connections.
+Quake/net_transport.c|net_freeSockets NativeProcess Transport socket pool shared by all connections.
+Quake/net_transport.c|net_numsockets NativeProcess Transport socket pool shared by all connections.
+Quake/net_transport.c|net_activeconnections NativeProcess Transport socket pool shared by all connections.
+Quake/net_transport.c|ipxAvailable NativeProcess Network driver availability, local addresses and ports.
+Quake/net_transport.c|tcpipAvailable NativeProcess Network driver availability, local addresses and ports.
+Quake/net_transport.c|my_tcpip_address NativeProcess Network driver availability, local addresses and ports.
+Quake/net_transport.c|my_ipx_address NativeProcess Network driver availability, local addresses and ports.
+Quake/net_transport.c|net_hostport NativeProcess Network driver availability, local addresses and ports.
+Quake/net_transport.c|DEFAULTnet_hostport NativeProcess Network driver availability, local addresses and ports.
+Quake/net_transport.c|net_driverlevel NativeProcess Network polling driver and clock.
+Quake/net_transport.c|net_time NativeProcess Network polling driver and clock.
+Quake/net_transport.c|net_loopbackonly NativeProcess Launch policy and diagnostic rate limit.
+Quake/net_transport.c|net_loopbackrefusals NativeProcess Launch policy and diagnostic rate limit.
+Quake/net_transport.c|pollProcedureList NativeProcess Transport poll scheduler.
+Quake/net_transport.c|net_stalemessage NativeProcess Scratch for the current transport read, consumed before the next socket.
+Quake/net_transport.c|net_message NativeProcess Scratch for the current transport read, consumed before the next socket.
+Quake/net_transport.c|net_message_own NativeProcess Scratch for the current transport read, consumed before the next socket.
+Quake/net_transport.c|hostCacheCount NativeProcess One server discovery scan and its results shared across menus.
+Quake/net_transport.c|hostcache NativeProcess One server discovery scan and its results shared across menus.
+Quake/net_transport.c|slistInProgress NativeProcess One server discovery scan and its results shared across menus.
+Quake/net_transport.c|slistSilent NativeProcess One server discovery scan and its results shared across menus.
+Quake/net_transport.c|slistLocal NativeProcess One server discovery scan and its results shared across menus.
+Quake/net_transport.c|slistStartTime NativeProcess One server discovery scan and its results shared across menus.
+Quake/net_transport.c|slistLastShown NativeProcess One server discovery scan and its results shared across menus.
+Quake/net_transport.c|slistSendProcedure NativeProcess One server discovery scan and its results shared across menus.
+Quake/net_transport.c|slistPollProcedure NativeProcess One server discovery scan and its results shared across menus.
+Quake/net_transport.c|messagesSent NativeProcess Process network statistics across all sockets.
+Quake/net_transport.c|messagesReceived NativeProcess Process network statistics across all sockets.
+Quake/net_transport.c|unreliableMessagesSent NativeProcess Process network statistics across all sockets.
+Quake/net_transport.c|unreliableMessagesReceived NativeProcess Process network statistics across all sockets.
+Quake/vr/vr_seat_fixtures.cpp|localHost LocalSink Immutable local host test operations, registered before commands run.

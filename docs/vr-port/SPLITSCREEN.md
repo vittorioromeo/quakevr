@@ -337,7 +337,21 @@ The interactive object check rejects all direct VR server-to-client imports, inc
 test modules, and all shared-to-server or shared-to-client imports. Interactive tests
 that need the rendered result use synchronous probes registered by the client at startup.
 Keep each probe specific to its fixture and leave gameplay independent of test registration.
-The reverse client-to-server/host inventory is still checked separately.
+The reverse client-to-server/host inventory is checked separately in
+`Misc/quakevr/client_imports.txt`. After the December 20 split it contains 695 symbols.
+Check both normal and non-unity Windows objects with `boundary_symbols.py --build <directory>`
+before retiring entries. Only use complete non-LTO development builds with tests.
+
+- `host_state.c` owns the shared clock, launch parameters and common settings. The host
+  drives frame and tick timing. `net_transport.c` owns socket I/O, polling and discovery.
+  The server retains admission, server broadcast and driver selection.
+- Shared C modules may own process data with a per-name `NativeProcess` review in
+  `seat_state_allowlist.txt`. The scanner verifies ownership against `engine_modules.txt`
+  and rejects unused reviews. The frozen-state gate still requires retiring legacy names.
+- Local test drivers use `seatobs::fixture()` for server setup and inspection. The host
+  registers the typed operations once before commands run. They never hold player or
+  world pointers. Production features should use seat context and replicated data.
+
 The dedicated build checks that no client objects or client libraries are required
 and that shared objects do not import the server. The architecture check rejects additions to the mixed list. Run `seat_matrix_test.sh <agent>`
 for client reset, mock VR, desktop and two-seat views. Run the MP suite with
@@ -2359,7 +2373,7 @@ while his menu is open the headset's menu button does nothing, and the reverse.
 
 #### Tests
 
-`seat_mixed_test.sh` gains phase 3's steps: a nail gun laid at the desk player's feet is taken (walked over); his
+`seat_mixed_test.sh` gains phase 3's steps: the desk player force-grabs a floating nail gun; his
 holster menu's R (impulse 62 + 3i) takes another of his weapons into his hand (the holstered one) and the nail gun back; the desktop's left button
 (an SDL mouse event) fires it (magazine 24 -> 21; seat 1's ammo kept); R held on the desktop reloads it (21 -> 24);
 `vr_hurt` on his slot: health 100 -> 90 on the server and his client, his damage tint, seat 1's 100; Escape (an SDL key)

@@ -16276,3 +16276,9 @@ dry". Kit scratch/hub/brief_rainwash.md, pictures scratch/hub/rainwash_sheet.png
 [Review 3 follow-up](ARCHITECTURE_REVIEW_3.md). A remote peer puts the whole match on shared pose hit zones, carrier-specific flame contacts and a socket-to-socket hose curve. Offline seats keep exact local skeleton and rope queries. Local input, tick scheduling and network format unchanged. Moved the acoustic carve probe to the client and tightened interactive imports from 127 to 114.
 
 Windows builds with and without PCH, dedicated server, both release checks and Android arm64 built. Contact regression 20/0 on both hosts, hit pose 45/0, seat fire and zones 8/0, split fire 7/0, map and portable flame 16/0, flat flame and torch/nails 6/0 each, audio carve 16/0, tank seats 1/0. Multiplayer checks covered both host types, both tanks, body, seats, lag compensation, body actions and disarm. The old build reproduced both stale fixtures before the pose and moss setup corrections. Live headset feel and cuts near uneven terrain remain manual checks.
+
+## 2026-12-20 - Reduce client imports of the server and mixed host
+
+Windows development objects went from 860 direct imports to 695. Retired 165 active and 63 stale inventory entries. Shared frame state and network transport, static toolgun metadata and hold settings now have shared owners. The server registers its interactive fixtures and supplies synchronous seat test operations. No input, tick, simulation or packet changes.
+
+The normal, PCH and individual-file builds agree on the import count. Fixed include dependencies exposed by individual compilation. Mixed headset and desktop pickup now uses a real force grab. The panel test cycles through Liquid and the network firing test aims at the crate centre. Mock desktop input stages matched the previous build frame for frame. The old jump-kick easing failure remains reproducible on both builds.

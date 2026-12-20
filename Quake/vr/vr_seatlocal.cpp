@@ -356,15 +356,15 @@ void act()
     {
         case Case::Knock:
         {
-            seatobs::knock(t.actor);
+            seatobs::fixture().knock(t.actor);
             break;
         }
         case Case::Haptic:
-            seatobs::buzz(t.actor);
+            seatobs::fixture().buzz(t.actor);
             break; // (due in 30 s: still waiting when judged)
         case Case::Hit:
         {
-            seatobs::hit(t.actor, (t.actor + 1) % t.seats);
+            seatobs::fixture().hit(t.actor, (t.actor + 1) % t.seats);
             break;
         }
         case Case::Speed:
@@ -385,7 +385,7 @@ void act()
 
 void holdSpeed()
 {
-    seatobs::setSpeed(localTest.actor, (localTest.frames & 1) ? sprint : -sprint);
+    seatobs::fixture().setSpeed(localTest.actor, (localTest.frames & 1) ? sprint : -sprint);
 }
 
 [[nodiscard]] bool speedFovsSettled()
@@ -461,7 +461,7 @@ void caseStage()
             }
             if (c == Case::Speed)
             {
-                seatobs::setSpeed(t.actor, 0.f);
+                seatobs::fixture().setSpeed(t.actor, 0.f);
             }
             t.sub    = 3;
             t.frames = 0;
@@ -603,7 +603,7 @@ void spawnFinish()
 void spawnJudge()
 {
     seatobs::Spawn who[MAX_SCOREBOARD]{};
-    const int      n = seatobs::spawned(who);
+    const int      n = seatobs::fixture().spawned(who);
     spawnCheck(n == spawnTest.players, va("%d players in the game (%d local seats)", spawnTest.players, spawnTest.seats));
     for (int i = 0; i < n; i++)
     {
@@ -638,7 +638,7 @@ void spawnTestFrame()
                       t.stage,
                       t.joined,
                       t.seats,
-                      seatobs::spawned(nullptr),
+                      seatobs::fixture().spawned(nullptr),
                       t.players));
         spawnFinish();
         return;
@@ -672,7 +672,7 @@ void spawnTestFrame()
             return;
         case 2: // every player in (the remote ones too), then a second stood
         {
-            if (seatobs::spawned(nullptr) < t.players)
+            if (seatobs::fixture().spawned(nullptr) < t.players)
             {
                 t.frames = 0;
                 return;

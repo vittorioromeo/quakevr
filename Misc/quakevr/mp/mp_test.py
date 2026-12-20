@@ -7583,7 +7583,7 @@ def hitflinch(s):
 # mp_shoot (mpfast, 2026-12-10): real shots on a dedicated coop server, each hit registered by the server and seen at
 # both clients. Both players flat-screen (their shots go where they look: setpos's pitch and yaw).
 SHOOT_GAP = 64.0          # A this far west of B, both facing north (out of each other's line of fire)
-SHOOT_CRATE_DIST = 96.0   # the large crate (vr_test_spawn 108: tall enough for a level shot) this far ahead of A
+SHOOT_CRATE_DIST = 96.0   # the large crate (vr_test_spawn 108) this far ahead of A
 # (level shots only: a setpos pitch reaches a remote client's own aim a round trip late, and under B's lag his
 # shots still went level)
 SHOOT_GRUNT_DIST = 128.0  # B's grunt (vr_test_spawn 0) this far ahead of him
@@ -7733,6 +7733,9 @@ def shoot(s, lag=0.0, jitter=0.0):
     srv.cmd("vr_test_spawn 108; vr_test_spawn_dist %g" % SHOOT_CRATE_DIST)
     a.cmd("impulse 241")
     sync_wait(srv, 0.3)
+    # Aim at the centre, about 21 units below the muzzle at 96 units.
+    # Level shots skim the top and miss as soon as the first impact tips it.
+    put_at(srv, a, ea, at_a, 90, pitch=12)
     broke = shoot_until(srv, a, r"crate: breaks at .*\(by \S+\)", lambda l: True, "the crate breaking")
     s.check("crate: A's shots break it on the server", broke is not None and "(by player)" in broke, broke or "never broke")
     sync_wait(srv, wait_s)

@@ -244,7 +244,7 @@ constexpr float nearPitch    = 22.f;    // and its look down at his chest (degre
 [[nodiscard]] Snap snap()
 {
     Snap s;
-    if (const auto e = seatobs::player(CL_SeatIndex()))
+    if (const auto e = seatobs::fixture().player(CL_SeatIndex()))
     {
         s.svOrg = geom::vec(e.origin);
         s.svAng = geom::vec(e.v_angle);
@@ -345,7 +345,7 @@ void testFrame()
     // A fire or a jump the server read from his move, or an impulse (SV_ReadClientMove), while the camera flies.
     if (cam.on)
     {
-        if (const auto e = seatobs::player(CL_SeatIndex()))
+        if (const auto e = seatobs::fixture().player(CL_SeatIndex()))
         {
             if (e.action)
             {

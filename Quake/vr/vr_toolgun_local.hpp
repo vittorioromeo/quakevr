@@ -1,6 +1,7 @@
 #pragma once
 #include <glm/geometric.hpp>
 #include "vr_toolgun.hpp"
+#include "vr_toolgun_entries.hpp"
 #include "vr_toolgun_geometry.hpp"
 #include "vr_toolact.hpp"
 #include "vr_hand.hpp"
@@ -12,7 +13,6 @@ struct Preview;
 }
 namespace qvr::toolgun::local
 {
-constexpr float wallStandoff = 10.f;
 // ---------------------------------------------------------------------------------------------------------------------
 // The toolgun's state (the main thread: the input, the host frame, the client's temp entities).
 
