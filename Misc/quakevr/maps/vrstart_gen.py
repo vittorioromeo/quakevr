@@ -1632,7 +1632,7 @@ PINE_STYLES = ("now", "tiers", "boughs", "cards")
 BOUGH_CLEAR = 66      # the lowest a bough's tip hangs over the ground
 DEAD_PINES = (9, 31)  # (which of them have died, counted from 1)
 CARD_PICS = {"bough": (80, 96), "twig": (32, 32)}  # the cut-out boughs' pictures (make_hubpine_textures.py): texels
-CARD_TIERS = 1.2      # how far apart the cut-out boughs' tiers are, times the solid ones'
+CARD_TIERS = 1.0      # the cut-out boughs' tiers, times the solid ones' spacing (1.2: cheaper, the crown more open near by)
 
 
 def between(p, q, t):
@@ -1684,9 +1684,9 @@ def old_pine(wood_out, leaf_out, x, y, g, h, rnd, style, dead=False):
     of drooping boughs leave gaps against the sky. Only the trunk is solid ("boughs": and the crown's dark heart): what
     is thin goes to `leaf_out`, func_illusionary (nothing snags on it). The crown by `style`: "tiers" crossed lopsided
     pyramids, "boughs" a bough at a time of solid needles, "cards" needles cut out of boughs half again as wide, three a
-    tier, spread evenly, none missing, and the tiers further apart; the heart slimmer, and with them (out of the world's
-    BSP, which its slanted planes cut up): the Quest pays for every triangle (ROUND28 "hubquest", "lightpines"). What
-    sways in the wind goes by a bough's texture name and its one placement (bough())."""
+    tier, spread evenly, none missing; the heart slimmer, and with them (out of the world's BSP, which its slanted planes
+    cut up): the Quest pays for every triangle (ROUND28 "lightpines"). What sways in the wind goes by a bough's texture
+    name and its one placement (bough())."""
     cards = style == "cards"
     bark = T("oldbark", mode="face", scale=PINE_SCALE, uoff=rnd.randrange(64), voff=rnd.randrange(64))
     rt = h * rnd.uniform(0.030, 0.038) + 1

@@ -16077,3 +16077,33 @@ The VR hub has a light rain. Any map can have one: a line in `quakevr/data/weath
 ## 2026-12-20 - Dedicated server review
 
 [Architecture review 3](ARCHITECTURE_REVIEW_3.md) covers the 14-commit dedicated migration and subsequent integration. Shared the hub selection query to restore standalone linking, registered four commands in both dedicated modes, and restricted hand sampling to the client with an optional strike diagnostic. Hardened dependency checks and removed duplicate cleanup. Windows and Android native builds passed, along with 292 multiplayer checks and seven rope checks. See BACKLOG.md for the remaining host parity work.
+
+## lightpines: the hub's pines lighter, the same on every platform (branch agent/lightpines, 2026-12-20)
+
+The pines were the dearest thing the Quest drew in the hub. Same trees in the same places, fewer and wider boughs:
+
+- **Shape** (`vrstart_gen.py`, `old_pine`, style "cards"): three boughs a tier instead of four to six, each half again as
+  wide, spread evenly and none left out (a gap shows more with three); the dark heart slimmer, five-sided, and moved from
+  the world to the boughs' func_illusionary, so its slanted planes no longer cut up the world's faces. The trunk stays solid.
+- **Pictures** (`make_hubpine_textures.py`, `qvr_hubpine.wad`): the bough 80x96 and the twig 32x32 texels, so the wider
+  boughs keep the size of texel they had.
+- **How close the tiers are:** `CARD_TIERS`. 1.0 is the one set: near by as full as before. 1.2 saves a little more and
+  leaves the crowns more open close to; from the terrace, the pier and the range the two look alike.
+- **The wind** (agent/gusts) finds a bough by its texture's name on a brush entity and by one texture placement a bough: all
+  721 boughs keep both, at no cost. The heart and the tip have other names and stand still.
+
+| | before | 1.0 (set) | 1.2 |
+|---|---|---|---|
+| faces / triangles | 111,484 / 262,081 | 98,900 / 240,605 | 93,121 / 225,553 |
+| cut-out faces / boughs | 19,731 / 1,154 | 14,450 / 721 | 9,771 / 601 |
+| vrstart.bsp (fast preset) | 23.1 MB | 20.8 MB | 19.8 MB |
+| Quest 3, terrace to the hills: GPU, fps, missed | 13.93 ms, 66.9, 6.9 % | 13.15 ms, 71.0, 1.3 % | 12.80 ms, 71.4, 1.1 % |
+| Quest 3, the start: GPU | 12.42 ms | 11.95 ms | 11.72 ms |
+| PC GPU: pier, hills, range, trees | 5.29, 5.62, 5.20, 5.18 ms | -0.06, -0.09, -0.02, -0.12 | -0.10, -0.13, -0.02, -0.17 |
+
+Quest: default settings, rain on, scale 0.55, the maps swapped in turn within three launches, medians of six windows each (an
+earlier session, before against 1.2 only, twelve windows: 13.64 and 12.90 ms, 5.3 % and 1.9 % missed). PC: ThinLTO, both
+eyes at 2048, alone, mirrored order, medians of four; the 99th percentile, because the median jumps 10 % between two GPU
+clocks on one and the same map while the 99th percentile mostly repeats within 3 %. The differences are small beside that: never dearer, no more than that is sure.
+
+Rain: 6,219 cells stopped by boughs (5,984 before). The committed `maps/vrstart.*` is still the old trees': compile to get these.
