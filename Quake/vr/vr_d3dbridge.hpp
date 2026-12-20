@@ -85,14 +85,12 @@ struct Image
 
 // Frame generation's present (the present thread, started on the first call): `images` presented in order, the first at
 // once and each next `spacing` seconds after the previous one, all behind the work queue's submissions so far. Returns
-// the job's number; a texture of a job may be written again once jobDone(number) and lockForGLAfter(number).
+// the job's number; a texture of a job may be written again once lockForGLAfter(number) succeeds.
 // `began`: when the frame began (Sys_DoubleTime), for the bench's lag.
 [[nodiscard]] unsigned presentFrames(const Image* images, int count, int interval, double spacing, double began = 0.0);
 // The same drawing into a shared texture of the swapchain's format (the tests' look at what is presented).
 [[nodiscard]] bool drawImage(Shared& target, const Image& image);
-[[nodiscard]] bool jobDone(unsigned job);
 void               waitJob(unsigned job);
-[[nodiscard]] bool threadRunning();
 // Every job presented and the GPU idle (before shared textures are freed).
 void idle();
 // splitfix: the bridge failed while its swapchain held the window (the device removed): the present thread ended and

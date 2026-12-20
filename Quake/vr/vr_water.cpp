@@ -552,6 +552,7 @@ void readMoon(const qmodel_t* m)
         return false;
     }
     geomodwater::passedSince(g.filledAt, realtime, volumeScratch.passed);
+    bool uploading = false;
     for (const geomodwater::PassedBox& box : volumeScratch.passed)
     {
         int lo[3], hi[3];
@@ -584,9 +585,16 @@ void readMoon(const qmodel_t* m)
             volume.fill(m->nodes,
                         CellBox{{lo[0], lo[1] + static_cast<int>(y0), lo[2]}, {hi[0], lo[1] + static_cast<int>(y1), hi[2]}});
         });
-        GL_BindNative(GL_TEXTURE7, GL_TEXTURE_3D, volumeTex);
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        if (!uploading)
+        {
+            GL_BindNative(GL_TEXTURE7, GL_TEXTURE_3D, volumeTex);
+            glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+            uploading = true;
+        }
         GL_TexSubImage3DFunc(GL_TEXTURE_3D, 0, lo[0], lo[1], lo[2], sx, sy, sz, GL_RED, GL_UNSIGNED_BYTE, texels.data());
+    }
+    if (uploading)
+    {
         glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
     }
     return true;
