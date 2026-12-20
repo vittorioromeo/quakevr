@@ -16427,9 +16427,20 @@ causes of 1-4 ms each on the main thread, each found by counting first (mg3's ma
   `vr_geomodwater_test volume on` before a blast and `volume` after it read the volume back at every update: no texel
   differs from all of it filled anew, on e1m1 (26 updates) and mg3's map1 (34); in geomodwater_test.sh.
 
-Tried beside other games, one run each (LTO; not a judgement): crater stage median of the worst frames 1.89 -> 0.53 ms, the map
-lights' 1.32 -> 0.42, the volume's mean a frame while a flood rises 0.205 -> 0.016.
+Alone on the machine (the round's quiet slot, LTO, old and new interleaved), ms on the main thread:
 
+| | before | after |
+|---|---|---|
+| a crater's first step, worst frame: median (slowest) | 1.58 (2.35) | 0.38 (1.16) |
+| map lights' shadows after a carve, worst frame: median (slowest) | 1.10 (1.79) | 0.21 (0.61) |
+| the water's light volume while a flood rises ("view leaf"), mean a frame | 0.208 | 0.017 |
+| ... its worst frame, median | 2.06 | 1.53 |
+| the relight when a light goes out, worst frame: median (slowest) | 12.55 (17.98) | 0.30 (0.65) |
+
+- **Tried and dropped: the props' navmesh batches on a quarter of the workers** (item 1; commits 32e1a47c28, b35cfa85e6 on
+  agent/perf1). In the traces the frames over a batch are longer, but giving it fewer workers gains nothing: on the firing
+  range p50 5.49 -> 5.57 ms, p95 9.02 -> 8.88, p99 10.45 -> 10.37; as he plays (mg3's map1, 3440x1440 DLAA, frame generation,
+  Reflex, a batch every 0.17-0.23 s at 150 real fps) p95 7.52 -> 7.46, p99 8.11 -> 8.08, the slowest 13.8 -> 18.7.
 - **Left out, with their reasons:** an image decoded at its first use (63.37 s of map5, once), one 7.8 ms frame of map1 not seen
   again, frames where the main thread lost its core while posting jobs (the light probes' 0.5 ms limit among them: a check
   can't help there).
