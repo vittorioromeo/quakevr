@@ -16306,3 +16306,9 @@ played it). Published as a normal release and Latest, by the user's order, as be
   runtime as new as the tools, so this is our own check, to be made again when the toolset changes (dumpbin /imports against the
   oldest accepted DLLs' /exports). Setup's requirement is unchanged: asking for 14.52 would also need another download address,
   as aka.ms/vs/17 is VS 2022's. INSTALL.md and the installer's comment name the right tools now.
+- **Setup's reinstall could stop with "Access to the path is denied."** (new since beta 11; found by the release's own
+  self-tests, 2 of 5 runs of "reinstall from scratch"). The reworked backup writes backup.json again after every file, and
+  replacing a file written a moment ago fails while another program, most likely the virus scanner, still has it open
+  (the message without a path is .NET's File.Move; which program held it was not traced). Nothing was lost, but Setup stopped.
+  `PathUtil.MoveInto` tries again for about 3 s, then passes the error on; used for backup.json, the install record, and an
+  install's, a mod's and a restore's final moves. Self-test "files: one held open for a moment" holds the file for real.
