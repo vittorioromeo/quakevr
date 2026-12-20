@@ -9,4 +9,4 @@
 // much darker it gets; wetlights, 0 to 4: how strongly lights lie on it. gustmin and gustmax: seconds between two
 // gusts; gustlength: seconds one lasts, about; gustturn: degrees it may blow off winddir; windsound: how loud the
 // wind is heard, times the usual. A key left out is as usual.
-quakevr vrstart rain 0.65 length 0.52 speed 0.89 size 1.14 angle 15 wind 1.99 gust 0.6 splash 0.99 puddles 0.61 wetdark 0.8 wetlights 1.26
+quakevr vrstart rain 0.65 length 0.52 speed 0.89 size 1.14 angle 15 wind 2.01 gust 1 splash 0.99 puddles 0.62 wetdark 0.8 wetlights 1.26 gustmax 12
