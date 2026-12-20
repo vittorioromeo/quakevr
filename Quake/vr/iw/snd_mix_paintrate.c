@@ -67,7 +67,7 @@ sounds' samples * 256 as the scale table's), at SND_PaintChannelFrom8/16's volum
 static void SND_PaintChannelFull (channel_t *ch, sfxcache_t *sc, int count, int paintbufferstart)
 {
 	const short	*sfx = S_FullBandData (sc) + ch->pos;
-	const int	cap = sc->width == 1 && ch->master_vol <= 255 ? 255 : 0x7fff; // (QVR: SND_LOUD's past it)
+	const int	cap = sc->width == 1 ? S_CHAN8CAP (ch) : 0x7fff; // (QVR: SND_LOUD's past it; soundmix: its gain)
 	const int	leftvol = q_min (ch->leftvol, cap) * snd_vol / 256 * S_FULLBAND_SCALE;
 	const int	rightvol = q_min (ch->rightvol, cap) * snd_vol / 256 * S_FULLBAND_SCALE;
 	int		i;

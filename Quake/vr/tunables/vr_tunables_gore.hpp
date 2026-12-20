@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "4e7687d87c491f24")
+#pragma detect_mismatch("qvr_tunables_table", "04e06261cc420f4c")
 #endif
 
 namespace qvr
@@ -51,7 +51,7 @@ inline constexpr Tunable vr_gore_sound_vol_choke{"vr_gore_sound_vol_choke", "0.7
 inline constexpr Tunable vr_gore_sound_vol_drip{"vr_gore_sound_vol_drip", "0.35", tunableValue("0.35")};
 inline constexpr Tunable vr_gore_wash_rain{"vr_gore_wash_rain", "4", tunableValue("4")};
 #else
-extern Tunable tunables[3911]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3926]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_gore_streams_pools = tunables[74];
 inline constexpr Tunable& vr_gore_streams_chance = tunables[1846];
 inline constexpr Tunable& vr_gore_streams_melee_blunt = tunables[1847];

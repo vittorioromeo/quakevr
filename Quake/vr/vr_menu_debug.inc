@@ -60,6 +60,12 @@
             .help("vr_weatherstudio: a window over play (flat screen) that sets this map's rain, wind and their sounds live, "
                   "shows from above where it is sheltered, and saves it for the map or its whole campaign. Nothing is "
                   "written without Save. Escape or its X closes it."),
+#ifndef QVR_RELEASE
+        open("Sound Mixer", pageIndex(pageSoundMixer))
+            .help("Each kind of sound's loudness while you play (your guns, enemy attacks, explosions, ambient, ...): a "
+                  "slider in dB, Mute, Solo, Play an example and a live meter each. Kept in tunables.cfg. Which sound is "
+                  "which: quakevr/data/sound_categories.txt. Not in a release."),
+#endif
         open("Grass", pageIndex(pageDebugGrass))
             .help("The grass's tools: its mask, info, go to it, traces and tests. What grows on a texture: Texture Tweaks."),
         open("Ambient", pageIndex(pageDebugAmbient))

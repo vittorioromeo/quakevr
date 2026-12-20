@@ -61,6 +61,8 @@ static void S_SpatializeDesk (channel_t *ch)
 		l = (float) ch->master_vol * (1.f - dist) * (1.f - dot);
 		r = (float) ch->master_vol * (1.f - dist) * (1.f + dot);
 	}
+	l *= ch->mixgain; // QVR: soundmix: its category's gain (SND_Spatialize set it just before)
+	r *= ch->mixgain;
 	if (snd_deskmode == 1)
 	{
 		l = l * snd_desk.level - (float) ch->leftvol;

@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "4e7687d87c491f24")
+#pragma detect_mismatch("qvr_tunables_table", "04e06261cc420f4c")
 #endif
 
 namespace qvr
@@ -30,7 +30,7 @@ inline constexpr Tunable vr_unarmed_tell_mul_strike{"vr_unarmed_tell_mul_strike"
 inline constexpr Tunable vr_unarmed_tell_mul_follow{"vr_unarmed_tell_mul_follow", "1.15", tunableValue("1.15")};
 inline constexpr Tunable vr_unarmed_tell_mul_recover{"vr_unarmed_tell_mul_recover", "1.15", tunableValue("1.15")};
 #else
-extern Tunable tunables[3911]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3926]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_upscale_radius = tunables[45];
 inline constexpr Tunable& vr_upscale_sharpen_native = tunables[46];
 inline constexpr Tunable& vr_upper_holster_crouch_x = tunables[295];

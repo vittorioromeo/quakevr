@@ -46,6 +46,12 @@ typedef struct sfx_s
 {
 	char	name[MAX_QPATH];
 	cache_user_t	cache;
+	// QVR BEGIN: soundmix: its mixer categories (vr/vr_soundmix.cpp; 0 mixgen: not yet looked up, a slot renamed)
+	int	mixgen;		/* QVR: the rules' generation mixcat and mixown were found by */
+	signed char	mixcat;	/* QVR: its category (quakevr/data/sound_categories.txt) */
+	signed char	mixown;	/* QVR: ... when the player himself plays it */
+	float	mixpeak;	/* QVR: its loudest sample, 0..1 (0: not measured yet): the mixer's meters */
+	// QVR END
 } sfx_t;
 
 /* !!! if this is changed, it must be changed in asm_i386.h too !!! */
@@ -104,11 +110,19 @@ typedef struct channel_t // QVR (includes12): tagged for forward typedefs (vr_ap
 	int	seat;			/* QVR: seatlocal: the seat hearing it best (its own player's sound: his; -1: one listener) */
 	int	deskleft;		/* QVR: mixedseats: its volumes from the desk player's listener (snd_deskmode; shared: what */
 	int	deskright;		/* the headset's listener does not already hear, at vr_coop_flatseat_audio_level) */
+	float	mixgain;		/* QVR: soundmix: its category's gain, in leftvol and rightvol (SND_Spatialize; vr/vr_soundmix.cpp) */
 	// QVR END
 } channel_t;
 
 /* QVR: a channel's playback rate (1 as recorded) */
 #define S_CHANPITCH(ch)	((ch)->pitch > 0.f ? (ch)->pitch : 1.f)
+// QVR BEGIN: soundmix: the Sound Mixer (vr/vr_soundmix.cpp)
+/* QVR: soundmix: an 8-bit sound's volume at the ear goes no higher than full (255) times its category's gain (none
+   past full: SND_LOUD); the gain 1 as Quake's 255 */
+#define S_CHAN8CAP(ch)	((ch)->master_vol > 255 ? 0x7fff : (ch)->mixgain == 1.f ? 255 : (int) (255.f * (ch)->mixgain))
+int S_ChannelOwn (const channel_t *ch); /* QVR: soundmix: the player's own sound (his, a seat's, the desk player's) */
+int S_ListenerEntity (void); /* QVR: soundmix: the listener's own entity (the view entity; 0 none) */
+// QVR END
 
 // QVR BEGIN: shared WAV metadata
 #include "vr/vr_wav.h"

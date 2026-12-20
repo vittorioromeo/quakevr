@@ -559,6 +559,7 @@ inline constexpr Page pages[] = {
     {"Calibration Settings", pageCalRoomSettings, pageVrsHeightHands, LevelStandard},
 #ifndef QVR_RELEASE
     {"Tunables", pageTunables, pageDebug, LevelDeveloper}, // a development build's (vr_menu_tunables.inc; vr_tunables.cpp)
+    {"Sound Mixer", pageSoundMixer, pageDebug, LevelDeveloper}, // a development build's (vr_menu_soundmix.inc; vr_soundmix.cpp)
     // Its submenus, a page a depth (titled with the submenu shown: tunablesTitle).
     {"Tunables - Page", pageTunablesAt<1>, pageTunables, LevelDeveloper},
     {"Tunables - Subpage", pageTunablesAt<2>, pageTunablesAt<1>, LevelDeveloper},

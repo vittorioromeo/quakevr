@@ -283,6 +283,7 @@ shared process vr/vr_monsterdata
 shared stateless vr/vr_sha256 vr/vr_simd_test
 client local vr/vr_weather vr/vr_weather_test vr/vr_weatherstudio vr/vr_studiowalk vr/vr_rain vr/vr_rainmap vr/vr_rainsound
 client local vr/vr_flame_wind_test vr/vr_wind vr/vr_windsound vr/vr_lightning vr/vr_lightning_test vr/vr_thundersound vr/vr_weathersound vr/vr_treesway vr/vr_wetlights vr/vr_puddles
+client local vr/vr_soundmix vr/vr_soundmix_test
 client local vr/vr_growthbodies vr/vr_treeboughs vr/vr_treeboughs_test
 client local vr/vr_amb_motes vr/vr_amb_shafts vr/vr_ambient vr/vr_avatar_planktest vr/vr_avatar_stairstest
 client local vr/vr_bloodprints vr/vr_bodyblood vr/vr_climbdrawn vr/vr_crosshair vr/vr_drillfx vr/vr_drillsound

@@ -34,8 +34,10 @@
 #include "vr_cvars.hpp"
 #include "vr_takes.hpp"
 #include "vr_tunables.hpp"
+#include "vr_soundmix.hpp"             // (vr_menu_soundmix.inc)
 #include "Zancle/Container/Vector.hpp" // (its .inc pieces, included inside a namespace)
 #include "Zancle/Math/MinMax.hpp"      // (vr_menu_debug_tests.inc: za::max)
+#include "Zancle/Math/Clamp.hpp"       // (vr_menu_soundmix.inc)
 
 namespace menu_detail
 {
@@ -47,6 +49,7 @@ namespace menu_detail
 #include "vr_menu_debug.inc"
 #include "vr_menu_debug_tests.inc"
 #include "vr_menu_tunables.inc"
+#include "vr_menu_soundmix.inc"
 
 } // namespace menu_detail
 

@@ -1,0 +1,391 @@
+# sound_categories.txt -- every sound's mixer category (the Sound Mixer: Debug > Sound Mixer; docs/vr-port/SOUND_MIX.md).
+#
+#   <pattern> <category> [<category when the player plays it>]
+#
+# The pattern is a path under sound/ (as precache_sound names it), case ignored; * is any text (slashes too), ? one
+# character. The first line that matches decides. The third column, when there, is the category of the same sound
+# played by the player himself (a splitscreen seat's, the flat seat's too): weapons/guncock.wav from a grunt is an enemy
+# attack, from you your gun. A sound no line matches is "world" (and the check, vr_soundmix_check, fails on it).
+#
+# Categories: guns (your shots and their extra layers), enemyfire (monsters' and grunts' shots, spells, swings),
+# explosions, impacts (hits, gibs, gore, bullet and nail impacts, breakage, glass), monsters (their voices: sight, pain,
+# death, idle; their steps and wings), body (your footsteps, jumps, landing, pain, breathing, swimming, climbing, the
+# rope), handling (reloads, cocking, holster, grab, throw, swings), items (pickups, powerups, keys), world (doors, plats,
+# buttons, teleporters, triggers, traps), ambient (a map's ambients, water, lava, wind, fire, hums), weather (rain,
+# thunder, its wind), physics (props: knocks, scrapes, grabs), interface (menu, notices, tips, the gadget), voice (voice
+# chat), doom (Doom on the wrist). Music is not a sound here: its own slider (Sound > Music Volume).
+#
+# A new sound: add its line here (or check that one already covers it: vr_soundmix_check), and its category in
+# docs/vr-port/SOUNDS_OURS.md for ours.
+
+# --- made by the engine --------------------------------------------------------------------------------------------
+qvr_voicechat/*                 voice
+doom/*                          doom
+
+# --- Quake VR's own (quakevr/sound) ---------------------------------------------------------------------------------
+vr/weather/*                    weather
+vr/derived/gun_*                enemyfire   guns
+vr/derived/revolver_shot.wav    enemyfire   guns
+vr/derived/plasma_fire.wav      enemyfire   guns
+vr/derived/impact_*             impacts
+vr/derived/shell_*              handling
+vr/derived/axhit1_voice.wav     impacts
+vr/derived/land2_low.wav        body
+vr/derived/plyrjmp8_low.wav     body
+vr/drill/flesh.wav              impacts
+vr/drill/grind_*                impacts
+vr/drill/*                      enemyfire   guns
+vr/gore/step*                   body
+vr/gore/*                       impacts
+vr/grass/*                      body
+vr/phys/flesh_*                 impacts
+vr/phys/*                       physics
+vr/amb/*                        ambient
+vr/ambient/*                    ambient
+vr/plip?.wav                    ambient
+vr/burn_loop.wav                ambient
+vr/burn_catch.wav               ambient
+vr/torch_*                      handling
+vr/burst?.wav                   enemyfire   guns
+vr/nailpistol_shot.wav          enemyfire   guns
+vr/widowmaker_*                 enemyfire   guns
+vr/lance_*                      enemyfire   guns
+vr/saw_cut.wav                  impacts
+vr/saw_*                        enemyfire   guns
+vr/drill_bore*                  impacts
+vr/drill_grind.wav              impacts
+vr/drill_*                      enemyfire   guns
+vr/dyn_*                        explosions
+vr/reload_*                     handling
+vr/magholster_*                 handling
+vr/nailpistol_rack.wav          handling
+vr/autopump_*                   handling
+vr/revspin_*                    handling
+vr/xbow_bolt_in.wav             handling
+vr/grenade_*                    handling
+vr/flashlight_*                 handling
+vr/shell_*                      handling
+vr/slap_whoosh*                 handling
+vr/dummy_windup.wav             handling
+vr/blade_hot.wav                handling
+vr/blade_quench.wav             handling
+vr/blade_sizzle.wav             handling
+vr/disarm_*                     impacts
+vr/blade*                       impacts
+vr/crowbar_*                    impacts
+vr/pommel?.wav                  impacts
+vr/slap?.wav                    impacts
+vr/bash*                        impacts
+vr/parry.wav                    impacts
+vr/counter*                     impacts
+vr/shove.wav                    impacts
+vr/necksnap.wav                 impacts
+vr/armor_crack.wav              impacts
+vr/headshot.wav                 impacts
+vr/nail_sizzle*                 impacts
+vr/glass_*                      impacts
+vr/crate_*                      impacts
+vr/brick?.wav                   impacts
+vr/rock?.wav                    impacts
+vr/squish*                      body
+vr/step_*                       body
+vr/stroke?.wav                  body
+vr/swim_*                       body
+vr/splash_*                     body
+vr/slosh?.wav                   body
+vr/wallkick?.wav                body
+vr/slide_*                      body
+vr/grapple_*                    body
+vr/pack_*                       items
+vr/gadget_*                     interface
+vr/worldui_*                    interface
+vr/visor_boot.wav               interface
+vr/sync_beep.wav                interface
+fisthit.wav                     impacts
+forcegrab.wav                   handling
+gunclick.wav                    handling
+reload1.wav                     handling
+pendulum/*                      world
+tactile/*                       guns
+
+# --- id's: weapons ---------------------------------------------------------------------------------------------------
+weapons/r_exp3*                 explosions
+weapons/expl1.wav               explosions
+weapons/bomb*                   explosions
+weapons/plasexp*                explosions
+weapons/plasma_expl.wav         explosions
+weapons/tink1.wav               impacts
+weapons/ric?.wav                impacts
+weapons/*hit*                   impacts
+weapons/axe_ceramic.wav         impacts
+weapons/axe_flesh.wav           impacts
+weapons/axe_glass.wav           impacts
+weapons/axe_metal.wav           impacts
+weapons/axe_wood.wav            impacts
+weapons/laser_richotet.wav      impacts
+weapons/bounce.wav              impacts
+weapons/holster*                handling
+weapons/dryfire.wav             handling
+weapons/nofire.wav              handling
+weapons/gl_load*                handling
+weapons/plasma_load.wav         handling
+weapons/crossbow_rdy.wav        handling
+weapons/shellc.wav              handling
+weapons/ax1.wav                 enemyfire   handling
+weapons/axe_swoosh*             enemyfire   handling
+weapons/sword*                  enemyfire   handling
+weapons/crossbow_swipe.wav      enemyfire   handling
+weapons/pkup.wav                items
+weapons/lock4.wav               items
+weapons/*                       enemyfire   guns
+hipweap/mjol*                   impacts
+hipweap/laserric.wav            impacts
+hipweap/proxbomb.wav            explosions
+hipweap/proxwarn.wav            world
+hipweap/*                       enemyfire   guns
+lavagun/*                       enemyfire   guns
+plasma/explode.wav              explosions
+plasma/*                        enemyfire   guns
+
+# --- id's: the player ------------------------------------------------------------------------------------------------
+player/axhit?.wav               impacts
+player/gib.wav                  impacts
+player/udeath.wav               impacts
+player/teledth1.wav             impacts
+player/tornoff2.wav             impacts
+player/*                        body
+steps/*                         monsters    body
+misc/foot?.wav                  body
+misc/outwater.wav               body
+misc/water?.wav                 ambient
+misc/w_under*                   ambient
+
+# --- id's: items -----------------------------------------------------------------------------------------------------
+items/*                         items
+items2/*                        items
+hipitems/spikmine.wav           world
+hipitems/*                      items
+belt/*                          items
+shield/hit.wav                  impacts
+shield/*                        items
+runes/*                         items
+misc/*key.wav                   items
+misc/weton.wav                  items
+misc/wetsuit.wav                items
+misc/power.wav                  items
+
+# --- id's: interface -------------------------------------------------------------------------------------------------
+misc/menu?.wav                  interface
+misc/talk.wav                   interface
+misc/secret*                    interface
+misc/null.wav                   interface
+misc/sav.wav                    interface
+misc/flag*                      interface
+
+# --- id's: explosions, impacts ---------------------------------------------------------------------------------------
+misc/explod2.wav                explosions
+misc/longexpl.wav               explosions
+misc/shortexp.wav               explosions
+misc/brkglas.wav                impacts
+misc/clang.wav                  impacts
+misc/h2ohit1.wav                impacts
+misc/deepthud.wav               impacts
+misc/rockthud.wav               impacts
+misc/firehit.wav                impacts
+misc/gibf_fire?.wav             impacts
+break/*                         impacts
+impact/*                        impacts
+gibs/*                          impacts
+pushable/*                      physics
+
+# --- id's: world mechanics -------------------------------------------------------------------------------------------
+doors/*                         world
+plats/*                         world
+buttons/*                       world
+traps/*                         world
+equake/*                        world
+misc/trigger1.wav               world
+misc/r_tele?.wav                world
+misc/drawbrig.wav               world
+misc/power*                     world
+misc/laser*                     world
+misc/torch*                     world
+misc/quake*                     world
+misc/rumble*                    world
+misc/spaceship_*                world
+misc/spark.wav                  world
+misc/tesla.wav                  world
+misc/bell.wav                   world
+misc/click.wav                  world
+misc/spike.wav                  world
+misc/wf*                        world
+
+# --- id's and the mods': ambient -------------------------------------------------------------------------------------
+ambience/thunder*               weather
+ambience/rain*                  weather
+ambience/*                      ambient
+ambient/*                       ambient
+bal/*                           ambient
+markie/*                        ambient
+necros/*                        ambient
+honey/*                         ambient
+buzz/*                          ambient
+misc/drip?.wav                  ambient
+misc/fl*s*                      ambient
+
+# --- monsters: their attacks, by name (a voice's line follows) -------------------------------------------------------
+*/*explo*                        explosions
+*/*_exp*                         explosions
+*/*sboom*                        explosions
+*/*hit*                          impacts
+*/*impact*                       impacts
+*/*miss*                         impacts
+*/*bounce*                       impacts
+*/*gib*                          impacts
+*/*splash*                       impacts
+*/*attack*                       enemyfire
+*/*attck*                        enemyfire
+*/*atk*                          enemyfire
+*/*fire*                         enemyfire
+*/*shot*                         enemyfire
+*/*shoot*                        enemyfire
+*/*swing*                        enemyfire
+*/*swng*                         enemyfire
+*/*swipe*                        enemyfire
+*/*swoop*                        enemyfire
+*/*slash*                        enemyfire
+*/*smash*                        enemyfire
+*/*smack*                        enemyfire
+*/*melee*                        enemyfire
+*/*punch*                        enemyfire
+*/*pound*                        enemyfire
+*/*claw*                         enemyfire
+*/*bite*                         enemyfire
+*/*munch*                        enemyfire
+*/*tear*                         enemyfire
+*/*strike*                       enemyfire
+*/*throw*                        enemyfire
+*/*sword*                        enemyfire
+*/*magic*                        enemyfire
+*/*spit*                         enemyfire
+*/*bile*                         enemyfire
+*/*laser*                        enemyfire
+*/*rocket*                       enemyfire
+*/*grenade*                      enemyfire
+*/*plasma*                       enemyfire
+*/*bolt*                         enemyfire
+*/*nail*                         enemyfire
+*/*flame*                        enemyfire
+*/*ssg*                          enemyfire
+*/*load*                         enemyfire
+*/*charge*                       enemyfire
+*/*leap*                         enemyfire
+*/*mangle*                       enemyfire
+*/*saw*                          enemyfire
+*/*proj*                         enemyfire
+*/*summon*                       enemyfire
+*/*elec_arch*                    enemyfire
+*/*storm*                        enemyfire
+*/*shard*                        enemyfire
+*/*squirt*                       enemyfire
+*/*windup*                       enemyfire
+*/*slam*                         enemyfire
+*/*quake*                        enemyfire
+*/*blast*                        enemyfire
+ogre/ogpull.wav                 enemyfire
+ogre/ogdrag.wav                 enemyfire
+*/*grab*                         enemyfire
+*/*watt*                         enemyfire
+*/fire.wav                      enemyfire
+*/funk_crush.wav                enemyfire
+*/repel.wav                     enemyfire
+*/mytosis.wav                   enemyfire
+*/spore.wav                     enemyfire
+*/poison*                       enemyfire
+*/pop*                          enemyfire
+*/skull?.wav                    enemyfire
+*/blink*                        enemyfire
+*/shield_*                      enemyfire
+*/sphere.wav                    enemyfire
+*/nyom.wav                      enemyfire
+*/kami_*                        monsters
+*/ex_kami.wav                   enemyfire
+
+# --- monsters: the rest of their folders (voices, steps, wings, idle hums) -------------------------------------------
+armagon/*                       monsters
+blob/*                          monsters
+bob/*                           monsters
+boglord/*                       monsters
+boss1/*                         monsters
+boss2/*                         monsters
+brute/*                         monsters
+chthon/*                        monsters
+d1boss/*                        monsters
+d2boss/*                        monsters
+defender/*                      monsters
+deflector/*                     monsters
+demon/*                         monsters
+dguard/*                        monsters
+dknight/*                       monsters
+dlord/*                         monsters
+dog/*                           monsters
+dragon/*                        monsters
+drole/*                         monsters
+edie/*                          monsters
+eel/*                           monsters
+eidolon/*                       monsters
+eliminator/*                    monsters
+enforcer/*                      monsters
+exca/*                          monsters
+fish/*                          monsters
+floyd/*                         monsters
+freddie/*                       monsters
+gargoyle/*                      monsters
+gaunt/*                         monsters
+golem/*                         monsters
+grem/*                          monsters
+guard/*                         monsters
+gug/*                           monsters
+hknight/*                       monsters
+horde/*                         monsters
+infected/*                      monsters
+jim/*                           monsters
+judge/*                         monsters
+justice/*                       monsters
+kamikaze/*                      monsters
+knight/*                        monsters
+lostsoul/*                      monsters
+mammoth/*                       monsters
+minotaur/*                      monsters
+nour/*                          monsters
+ogre/*                          monsters
+oldone/*                        monsters
+orb/*                           monsters
+owned/*                         monsters
+polyp/*                         monsters
+pyro/*                          monsters
+rknight/*                       monsters
+rogre/*                         monsters
+s_wrath/*                       monsters
+scorpion/*                      monsters
+scourge/*                       monsters
+seeker/*                        monsters
+sentinel/*                      monsters
+shalrath/*                      monsters
+shambler/*                      monsters
+shub/*                          monsters
+skullwiz/*                      monsters
+soldier/*                       monsters
+spider/*                        monsters
+statue/*                        monsters
+steelclaw/*                     monsters
+swampling/*                     monsters
+sweeper/*                       monsters
+turretb/*                       monsters
+vermis/*                        monsters
+voreling/*                      monsters
+wizard/*                        monsters
+wraith/*                        monsters
+wrath/*                         monsters
+xmas/*                          monsters
+zombie/*                        monsters
