@@ -16308,3 +16308,7 @@ His words: "A few lanterns in the vrstart map have misaligned textures in some f
   picture each face shows, and ends on `map_framed: N faces, M wrong` (113 faces: 44 wrong before, 0 now): the lanterns, the targets, the
   buttons (their sides show the picture's outer frame only, by design). Other pictures by name and size (`metal4_2=64x64`): the hut's
   skulls, vents and tubes fit too.
+- **Tests** (the map on the fast preset, 1,000,000 rays, 0 holes): the baked light differs on the lanterns' and the targets' own faces
+  only; the light entities are the same. Lamps (shootlights): 47 pieces on the panes, 122 before; the lookout's lantern shot: its 4
+  panes and its light out. hub_start_test 7/0; hub_picture_test 33/1, the known "the game quit" (kit NEXT_FAILS).
+- **Left:** the crystals on the lake's floor are cut from tlight03 at any place and turn, its iron frame showing on some.
