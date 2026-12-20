@@ -42,7 +42,7 @@ def main():
     run = subprocess.Popen([qvrtest.BASH, qvrtest.KIT + "/run.sh", agent, "-Script",
                             "vr_log_flush_frames 1;developer 1;vr_cache_dir %s;vr_activestartpaknameidx 0;map vrstart;"
                             "wait10;echo HT_READY" % cache.as_posix(),
-                            "-ExtraArgs", extra, "-Timeout", "900", "-Filter", "."],
+                            "-ExtraArgs", extra, "-Timeout", "900", "-Filter", "gate transition|rror"],
                            stdout=open("%s/scratch/hub_transition_run_%s.txt" % (tree, mode), "w"), stderr=subprocess.STDOUT)
     started = time.time()
     state = {"at": 0, "n": 0}
