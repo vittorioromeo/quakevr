@@ -48,6 +48,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_tracy.h"
 #include "q_ctype.h"
 #include "json.h"
+#include "miniz.h" // QVR: (a download's gzip)
 #include "vr/vr_api_host.h"
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_fs.h"
@@ -577,6 +578,7 @@ static const char *const knownmods[][2] =
 };
 
 #include "vr/iw/host_cmd_downloadfence.c" // QVR: download_t is in a header now (the VR map index downloads too); local and off-machine hosts refused (Download_LocalHost, -loopbackonly, B24) (moved out as it was)
+#include "vr/iw/filelist_downloadgzip.c" // QVR: text asked for gzipped (download_t.gzip_max)
 
 qboolean Download (const char *url, download_t *download) // QVR: was static (the VR map index's downloads)
 {
@@ -590,6 +592,7 @@ qboolean Download (const char *url, download_t *download) // QVR: was static (th
 	struct curl_slist	*header = NULL;
 	int					i, still_running = 0;
 	long				response_code = 0;
+	dlgzip_t			*gzip = NULL; // QVR: (download->gzip_max)
 
 	download->response = 0;
 	download->error = NULL;
@@ -620,6 +623,15 @@ qboolean Download (const char *url, download_t *download) // QVR: was static (th
 	curl_easy_setopt (curl, CURLOPT_URL, url);
 	for (i = 0; i < download->num_headers; i++)
 		header = curl_slist_append (header, download->headers[i]);
+	// QVR BEGIN: text gzipped (filelist_downloadgzip.c)
+	if (Download_WantsGzip (url, download) && (gzip = (dlgzip_t *) VR_HeapMalloc (sizeof (*gzip))) != NULL)
+	{
+		memset (gzip, 0, sizeof (*gzip));
+		gzip->download = download;
+		gzip->curl = curl;
+		header = curl_slist_append (header, "Accept-Encoding: gzip");
+	}
+	// QVR END
 	curl_easy_setopt (curl, CURLOPT_HTTPHEADER, header);
 	curl_easy_setopt (curl, CURLOPT_WRITEFUNCTION, download->write_fn);
 	curl_easy_setopt (curl, CURLOPT_WRITEDATA, download->write_data);
@@ -629,9 +641,16 @@ qboolean Download (const char *url, download_t *download) // QVR: was static (th
 		curl_easy_setopt (curl, CURLOPT_HEADERFUNCTION, download->header_fn);
 		curl_easy_setopt (curl, CURLOPT_HEADERDATA, download->header_data);
 	}
+	if (gzip)
+	{
+		curl_easy_setopt (curl, CURLOPT_WRITEFUNCTION, Download_GzipWrite);
+		curl_easy_setopt (curl, CURLOPT_WRITEDATA, gzip);
+		curl_easy_setopt (curl, CURLOPT_HEADERFUNCTION, Download_GzipHeader);
+		curl_easy_setopt (curl, CURLOPT_HEADERDATA, gzip);
+	}
 	// QVR END
 	curl_easy_setopt (curl, CURLOPT_USE_SSL, CURLUSESSL_ALL);
-	curl_easy_setopt (curl, CURLOPT_ACCEPT_ENCODING, "");
+	// QVR: was CURLOPT_ACCEPT_ENCODING "" (libcurl's own decoders: the vendored one has none; gzip_max instead)
 	curl_easy_setopt (curl, CURLOPT_FOLLOWLOCATION, 1L);
 	curl_easy_setopt (curl, CURLOPT_MAXREDIRS, 50L);
 	// QVR BEGIN: a server that never answers, or a transfer that stalls, ends the download rather than holding its thread
@@ -708,6 +727,8 @@ done:
 	if (mc != CURLM_OK && !download->error)
 		download->error = curl_multi_strerror (mc);
 	// QVR BEGIN: local and off-machine hosts refused (B24)
+	if (gzip && (gzip->error || (!download->error && download->response == 200 && Download_GzipCutOff (gzip)))) // QVR
+		download->error = gzip->error ? gzip->error : "the server's gzip data is cut off";
 	if (download->refused_local && download->response != 200) // QVR
 		download->error = "refused: the host is a local address";
 	if (download->refused_offhost) // QVR: (B24)
@@ -718,6 +739,7 @@ done:
 		curl_slist_free_all (header);
 	curl_easy_cleanup (curl);
 	curl_multi_cleanup (multi_handle);
+	VR_HeapFree (gzip); // QVR
 
 	return !download->error && !still_running && download->response == 200;
 #endif
@@ -967,6 +989,7 @@ static int Modlist_DownloadJSON (void *unused)
 	memset (&download, 0, sizeof (download));
 	download.write_fn		= WriteManifestChunk;
 	download.write_data		= &manifest;
+	download.gzip_max		= 64 * 1024 * 1024; // QVR
 	download.headers		= &accept;
 	download.num_headers	= 1;
 	download.abort			= &addons.json_cancel;

@@ -76,8 +76,10 @@ namespace
 constexpr int pageRows = 200;                  // packages per API call
 constexpr int maxPages = 30;                   // a guard: 10 cover the index today
 constexpr za::I64 cacheSeconds = 24 * 60 * 60; // an index older than this is fetched again (host_cmd.c's MANIFEST_RETENTION)
-constexpr int  listLimit    = 20;              // maps_list's default
-constexpr char cacheMagic[] = "#quakevr-mapindex-3";
+constexpr int       listLimit    = 20;         // maps_list's default
+constexpr char      cacheMagic[] = "#quakevr-mapindex-3";
+constexpr za::SizeT maxPageBytes = 64 * 1024 * 1024; // a page (2 MB today) or the ratings, unpacked
+
 const char* acceptHeader = "Accept: application/json"; // (file-scope, not a function-local static: download_t.headers wants a const char**)
 
 // The handoff: the fetch thread fills it, poll() takes it on the main thread (the console is never written from the
@@ -639,6 +641,7 @@ bool fetchPage(const za::String& url, za::Vector<char>& body, const char*& error
     dl.num_headers = 1;
     dl.write_fn    = writeChunk;
     dl.write_data  = &body;
+    dl.gzip_max    = maxPageBytes;
     dl.abort       = &cancel;
     const bool ok  = Download(url.cStr(), &dl);
     q_snprintf(httpError, sizeof(httpError), "HTTP %d", dl.response);

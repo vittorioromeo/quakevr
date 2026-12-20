@@ -247,7 +247,11 @@ extern "C" {
 typedef unsigned long mz_ulong;
 
 #define MZ_CRC32_INIT (0)
-// QVR: was #if 0 mz_crc32 export decl (cleanup3 2026-12-08)
+// QVR: miniz.c's, for a gzip's checksum (vr/iw/filelist_downloadgzip.c); it goes on from `crc`, MZ_CRC32_INIT first
+#ifdef __cplusplus
+extern "C"
+#endif
+mz_ulong mz_crc32(mz_ulong crc, const unsigned char *ptr, size_t buf_len);
 
 /* Method */
 #define MZ_DEFLATED 8

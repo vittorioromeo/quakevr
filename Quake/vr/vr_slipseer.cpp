@@ -562,6 +562,7 @@ struct Received
     za::String etag;
     za::String modified;
     za::I64    retryAfter{-1};
+    bool       encoded{false}; // (sent gzipped: Download unpacks it)
 };
 
 za::SizeT headerLine(char* buffer, za::SizeT size, za::SizeT nitems, void* userdata)
@@ -604,7 +605,12 @@ za::SizeT headerLine(char* buffer, za::SizeT size, za::SizeT nitems, void* userd
     }
     else if (is("content-length"))
     {
-        activityTotal.storeSeqCst(static_cast<int>(za::min(atoll(value), 1ll << 30)));
+        activityTotal.storeSeqCst(r.encoded ? 0 : static_cast<int>(za::min(atoll(value), 1ll << 30)));
+    }
+    else if (is("content-encoding"))
+    {
+        r.encoded = true; // (its Content-Length is the packed size: no total, as activityBytes counts the page's own)
+        activityTotal.storeSeqCst(0);
     }
     return n;
 }
@@ -920,15 +926,16 @@ bool fetch(const za::String& url,
 
     Received   got;
     download_t dl{};
-    dl.headers          = headers.data();
-    dl.num_headers      = static_cast<int>(headers.size());
-    dl.write_fn         = writeBody;
-    dl.write_data       = &body;
-    dl.abort            = &cancel;
-    dl.header_fn        = headerLine;
-    dl.header_data      = &got;
-    dl.refuse_local     = mapinstall::refuseLocal(); // (the name's resolved address, and a redirect's)
-    const bool ok       = Download(url.cStr(), &dl);
+    dl.headers      = headers.data();
+    dl.num_headers  = static_cast<int>(headers.size());
+    dl.write_fn     = writeBody;
+    dl.write_data   = &body;
+    dl.gzip_max     = asset ? 0 : static_cast<za::SizeT>(maxScreenshotBytes) * 2; // (the pages; a picture is packed)
+    dl.abort        = &cancel;
+    dl.header_fn    = headerLine;
+    dl.header_data  = &got;
+    dl.refuse_local = mapinstall::refuseLocal(); // (the name's resolved address, and a redirect's)
+    const bool ok   = Download(url.cStr(), &dl);
     lastRequestAt[host] = za::max(SDL_GetTicks(), za::U32{1});
     requests.fetchAddSeqCst(1);
 
