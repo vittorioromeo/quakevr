@@ -1,6 +1,111 @@
-<!-- DRAFT beta10 | Compared v1.2.0-beta9 (3d50114da0) with next through the December 14 final PCVR polish pass. Recheck the protocol and any later commits before publication. -->
+# Quake VR: UNLEASHED 1.2.0 beta 12
 
-# Quake VR: UNLEASHED 1.2.0 beta 10
+**The hub has weather, the lamps break, and water goes where you let it.** Start Quake VR and look around: rain on the stones, wind in the pines, and an arch that shows the place you are about to enter.
+
+The **FULL PATCH NOTES** button on the main menu opens the [cumulative changes since 1.1.0](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.2.md).
+
+## Before you update
+
+- **Update everyone together.** Beta 12 uses network version **76**. Beta 11 and earlier (version 70 and below) cannot join a beta 12 game or server, and beta 12 cannot join theirs.
+- **Quest standalone** players on betas 3 to 11 can update in place. If you still have beta 1 or 2, back up your saves and uninstall the old app once before installing. See the beta 3 instructions in the [release history](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/RELEASE_NOTES_1.2.md).
+- **Destructible World is on Normal by default and is experimental.** For intact maps, select **Off** in **Options > Gameplay > Destructible World (Experimental)**.
+- Mods that supply their own `progs.dat` are not supported. Arcane Dimensions, Quoth and Dwell are built in.
+- Please report problems through **Options > Create Bug Report**. Attach the ZIP and tell us the map, game mode and what you were doing.
+
+# New in beta 12
+
+## The hub
+
+- **It rains.** Light rain falls on the hub, splashes on the ground and rings the lake. Roofs keep it off, and the sound changes from open rain to a patter overhead as you walk inside. Exposed ground turns dark and wet, with puddles and long reflections of the torches and the moon. Switch it off with **Options > Display and Graphics > Rain**.
+- **Wind gusts.** Every few seconds a gust leans the grass, hanging moss, dust, rain and pine branches the same way, and you hear it pass. The wind sounds are placeholders for now.
+- **You get wet.** Your hands, body and weapons drip after a while in the rain and dry under a roof. Rain also washes blood off you in streaks, more slowly than swimming does. Open wounds bleed through again once you are dry.
+- **The portal shows where it leads.** The arch holds a picture of the chosen campaign's first map, with real depth as you move your head. On a flat screen, stepping in opens that picture over your whole view until the map is ready. In the headset the view fades to violet instead, and nothing moves by itself.
+- Setup makes these pictures at the end of an installation. To make them yourself, use **Advanced Settings > Graphics > Relighting > Make Every Campaign's Picture**. Until a picture exists, the arch shows the plain shimmer.
+- **Clearer choices.** Campaign buttons are carved stone that stays pressed and glows, and a ray of light marks the chosen pillar. **Arena Mode** is now chosen at its pillar like a campaign, and the Next Run panel switches to the arena's options.
+- A new look all round: burnt, carved lettering, dark cobbles, old pines, cliffs in the haze, and a settings hut whose four screens are the same size.
+
+## Shootable lamps
+
+- **Shoot the lights out.** Lamps that are part of the map's textures now flicker when hit, then smash and go dark. The room dims by that lamp's share of the light. Bullets, nails, lightning, explosions, melee blows and thrown objects all work.
+- Broken lamps stay broken in saved games and look the same to everyone in multiplayer. Wall buttons and switches never break.
+- It is on by default and separate from the destructible world: **Advanced Settings > World > Shootable Lights**.
+
+## One-use weapons
+
+- **An amber screen shows what is left** on every weapon you cannot reload: the burst rifle, the laser rifle, the flare gun, the chainsaw, the drill and Arcane Dimensions' enemy guns. Chainsaws, drills and flame weapons show fuel as a percentage. Empty, the screen turns red with a large X.
+- A spent weapon crackles, arcs and smokes, and does it again each time you pull the trigger. An empty chainsaw or drill lets its starter handle hang from the cord. The burst rifle no longer has a magazine that suggested you could reload it.
+
+## Liquids and the destructible world (Experimental)
+
+- **Pools really drain.** Break a pool's wall or floor and its own water leaves through the hole: a sheet pours out with spray and foam, the level falls, and the next room fills. Several openings work in any order, and an emptied pool stays empty.
+- **Water and lava make obsidian.** Where water or slime meets lava, a dark plug sets with a burst of steam and keeps the two apart. You can blast the plug open.
+- **Teleporters survive.** Blasting the walls around one no longer makes it leak water or stop working.
+- Crates and props no longer fall through the bottom of a crater, pieces of a broken door no longer hold you in the doorway, and craters beside a pool fill right up to the rock.
+- **About one crate or barrel in eight holds dynamite** in the campaigns. **Dynamite Amount** scales it from none to four times as much.
+- Shots push crates properly, and setting off one explosive box beside another now hurts you as it should.
+
+## Playing in VR
+
+- **Crouch with the stick.** Pull the turning stick straight down to crouch, and again to stand. It works standing or seated. Running fast, the same pull still slides. Change or disable it with **Crouch Button**.
+- **Force grab with an open palm.** Facing your palm at an object now works as well as pointing at it. The reach and the aiming angle are more generous, and objects on shelves are easier to catch.
+- **The desktop window stays smooth without focus.** Recordings and streams keep their frame rate when you click another window. If your graphics driver limits background windows, the game detects that, slows only the desktop window and names the setting to change.
+- With OBS running, one tip per session suggests the Spectator Camera.
+- The kick wins when you click the stick with an empty hand beside a holster. A lit flashlight is easier to grab than the lighter flying home past it.
+- A blade stuck in an enemy comes back with your hand for a little longer, 1.25 seconds. Thrusts and axe blows stay in more often.
+
+## Playing on a flat screen
+
+- **Only the parry key parries.** Simply holding a weapon in the way of a blow no longer counts.
+- The quick **shove** recovers fast and interrupts. The front **kick** hits harder and takes longer. Dragging something heavy slows you down (**Heavy Drag Slowdown**).
+- You press wall buttons with an open palm and a straight thumb, and you can climb down Arcane Dimensions' wall ladders from the top.
+
+## Fixes
+
+- **An armed enemy's sword or axe could hurt you three times with one blow** when your own weapon was close to its path. This bug was in betas 10 and 11.
+- The flashlight now starts switched off on every new level, so you no longer arrive already lit up. Loading a save keeps it as it was.
+- Loading many large maps in one session no longer ends the game with `MAX_MOD_KNOWN`.
+- An armed enemy saved while you were holding it stands again after loading. A tug at an enemy's weapon pulls the arm that holds it.
+- Stacked crates fall when the one below breaks. Ramps no longer catch your feet.
+- The console and menus no longer flicker or appear inside the visor's panels while you are dead.
+- The player wears a new pullover vest and worn canvas trousers, and the body skins keep their full quality.
+- The tutorial has new short steps for crouching, holsters, one-use weapons, the flashlight, the chainsaw, kicks and stomps.
+
+## Speed
+
+- **Relighting maps is about twice as fast again**, with the same result. The three maps we timed took between 40% and 60% of the previous time on our test PC. Setup's update installs the faster tool. If you downloaded the relighting tool from inside the game, it keeps working at its old speed.
+- We compared beta 11 with a build from 19 December on one PC, in 14 test scenes. Typical time per frame fell from 12.5 to 11.3 ms in a mixed scene, 5.7 to 5.0 with 500 props, 6.6 to 6.0 with 32 ragdolls, 6.4 to 5.9 in heavy gore and 5.0 to 4.5 with dense particles. The first load of e1m1 went from 1.34 to 1.28 seconds. A heavily cratered scene did not change.
+- One thing was worse in that comparison: in a 48-monster fight the single slowest frame took 19 to 48 ms, against 9 to 11 ms on beta 11. We have since changed the cause we found, but we have not repeated the full comparison.
+- Those figures are older than the hub's rain, wind and pines, and they do not describe headset play or the Quest.
+
+## Quest standalone
+
+- **An interrupted first start can no longer stop the next one.** Damaged cache files are detected and made again, so taking the headset off during the first start should not leave the game unable to launch.
+- The Quest gets the new hub with rain and wind, but not the wet ground, the swaying pines or the portal's picture. We have not measured the finished hub on a Quest. If it runs slowly there, switch Rain off.
+- [A guide to installing by hand](https://github.com/vittorioromeo/quakevr/blob/next/docs/INSTALL.md) helps if Setup does not work for you.
+
+## Windows Setup
+
+- **Reinstalling keeps your saves.** Settings, saved games, downloaded maps and other personal files are four separate choices, all left alone unless you tick them.
+- **Restore Backup** brings files back from a backup Setup made, and a new installation can **import** settings, saves and maps from another one on the same PC.
+
+## Tools for mappers
+
+- **Weather Studio** (`vr_weatherstudio`, flat screen) sets a map's rain, wet ground, wind and gusts live and saves them for that map.
+- **Texture Tweaks** decides which textures are shootable lamps, how strong they are and how wet the ground gets. **Paint Lamps** marks the exact pixels that glow.
+
+## Known limitations
+
+- The destructible world, including its liquids, is experimental. Keep a save before exploring shortcuts, especially in Extreme. Progression protection cannot anticipate every custom map.
+- Arcane Dimensions, Quoth and Dwell are experimental.
+- An axe swung at a body lying on the floor sometimes does not register.
+- Multiplayer is still in beta. Some routers need port forwarding or a virtual LAN. Custom maps outside Map Library packages must be installed separately.
+- Quest testing has focused on the Quest 3. The first launch after an update can spend extra time preparing shaders.
+
+# Beta 11 (2026-12-15)
+
+- Swinging a blade across bare stone no longer sends grass clippings flying when grass grows in a nearby crack. Cutting checks for an actual blade of grass at the point of contact, and you can still trim the weeds in the cracks. This was the only gameplay change, and the network version stayed at 70.
+
+# Beta 10 (2026-12-14)
 
 **You can change the shape of a Quake level while you play.** Open the roof in the Destruction Yard’s lights room and daylight reaches the floor. Break through to a river and the tunnel fills with water. Monsters can follow you through the opening.
 
@@ -84,7 +189,7 @@
 - Adjust sideways movement, roll and forward weapon bob in first and third person. The third-person camera handles walls and ladders more smoothly. The visor loses its glare streaks and sliding no longer plays footsteps.
 - **Reload interruption.** A shot that cancels a procedural reload waits for the weapon to come back on target. Fixed a crash when changing maps during a reload. An idle drill backs away from the wall.
 - Moving objects cast map-light shadows onto models. The flamethrower and poison sprayer tanks use the same models when worn, picked up or lying on the ground.
-- In VR, the desktop window now keeps its full frame rate when another program takes the focus, so recordings and streams stay smooth. If the graphics driver limits background windows, only the window slows down, never the headset. **Window Frame Rate When Not Focused** also offers Same as When Focused and Always Reduced.
+- **Window Frame Rate When Not Focused** lets you keep the full rate for streaming and recording. Reduced remains the default. This also applies to the desktop window during VR play.
 
 ## Multiplayer, bots and splitscreen
 
