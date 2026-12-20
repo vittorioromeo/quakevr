@@ -1,3 +1,4 @@
+#include "vr_solo.hpp"
 // vr_arenacards.cpp -- the Survival Arena's perk cards (vr_arenacards.hpp; QC/vr_arena_perks.qc;
 // docs/vr-port/archive/ROUND23.md, "Perk cards").
 //
@@ -130,7 +131,7 @@ void clearOffer()
 
 [[nodiscard]] bool gameUp()
 {
-    return canOffer() && cls.state == ca_connected && cls.signon == SIGNONS;
+    return solo::session().cards.canOffer() && cls.state == ca_connected && cls.signon == SIGNONS;
 }
 
 // The offer asked of the QC (a new one read in full), a pick passed on, and the panel's word that it shows them.
@@ -144,7 +145,7 @@ void poll()
     const int pick     = cs.pickPending;
     cs.pickPending     = -1;
     bool      accepted = false;
-    const int serial   = pollOffer(cs, pick, vrActive(), accepted);
+    const int serial   = solo::session().cards.poll(cs, pick, vrActive(), accepted);
     if (accepted)
     {
         qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
@@ -459,7 +460,7 @@ void offer_f()
         Con_Printf("vr_arena_cards_offer: no game running\n");
         return;
     }
-    if (!debugOffer())
+    if (!solo::session().cards.debugOffer())
     {
         Con_Printf("vr_arena_cards_offer: these progs have no Survival Arena perks\n");
     }

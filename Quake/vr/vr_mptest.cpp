@@ -501,7 +501,7 @@ void mptestStatus_f()
                qvr::netsnap::interpHolds());
     qvr::predict::report(); // (B8: our own walk predicted)
 
-    qvr::mptest::serverStatus();
+    qvr::svstatus::queries().multiplayer();
     if (!signedOn())
     {
         return;
@@ -725,7 +725,7 @@ void near_f()
 void lockstepStatus_f()
 {
 
-    qvr::mptest::lockstepStatus();
+    qvr::svstatus::queries().lockstep();
     if (qvr::netmove::clientUses())
     {
         const za::U32 pending = qvr::netmove::clientPending();

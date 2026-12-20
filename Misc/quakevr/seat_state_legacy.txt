@@ -1151,13 +1151,9 @@ Quake/vr/vr_backend_mock.cpp|@cl_numvisedicts 2
 Quake/vr/vr_backend_mock.cpp|@cl_visedicts 2
 Quake/vr/vr_backend_mock.cpp|@cls 2
 Quake/vr/vr_backend_mock.cpp|@loop:for(inti=0;i<cl_numvisedicts;i++) 2
-Quake/vr/vr_backend_mock.cpp|eyeCams 1
 Quake/vr/vr_backend_mock.cpp|handFollow 1
 Quake/vr/vr_backend_mock.cpp|handGlide 1
 Quake/vr/vr_backend_mock.cpp|mockAim 1
-Quake/vr/vr_backend_mock.cpp|mockCameraPos 1
-Quake/vr/vr_backend_mock.cpp|mockCameraRot 1
-Quake/vr/vr_backend_mock.cpp|mockCameraSet 1
 Quake/vr/vr_backend_mock.cpp|mockHandPos 1
 Quake/vr/vr_backend_mock.cpp|mockHandRot 1
 Quake/vr/vr_backend_mock.cpp|mockHandRotSet 1
@@ -1222,10 +1218,9 @@ Quake/vr/vr_blender.cpp|@loop:for(inti=0;i<cl_numvisedicts;i++) 1
 Quake/vr/vr_blender.cpp|@r_refdef 6
 Quake/vr/vr_blender.cpp|link 1
 Quake/vr/vr_blender.cpp|preview 1
-Quake/vr/vr_blood.cpp|@cl 25
+Quake/vr/vr_blood.cpp|@cl 22
 Quake/vr/vr_blood.cpp|@cl_entities 2
-Quake/vr/vr_blood.cpp|@cls 5
-Quake/vr/vr_blood.cpp|@currentCtx 1
+Quake/vr/vr_blood.cpp|@cls 4
 Quake/vr/vr_blood.cpp|@r_refdef 9
 Quake/vr/vr_blood.cpp|@seat::current 1
 Quake/vr/vr_blood_server.cpp|@sv 2
@@ -1495,7 +1490,6 @@ Quake/vr/vr_cellcord.cpp|cords 1
 Quake/vr/vr_cellcord.cpp|nextBottom 1
 Quake/vr/vr_chainsaw.cpp|@cl 10
 Quake/vr/vr_chainsaw.cpp|@currentCtx 3
-Quake/vr/vr_chainsaw_save.cpp|@sv 2
 Quake/vr/vr_cheats.cpp|@qcvm 9
 Quake/vr/vr_cheats.cpp|@sv 4
 Quake/vr/vr_cheats_client.cpp|@cls 2
@@ -1985,7 +1979,6 @@ Quake/vr/vr_flashlight.cpp|armorGearTally 1
 Quake/vr/vr_flashlight.cpp|gunSpots 1
 Quake/vr/vr_flashlight.cpp|headModeWas 1
 Quake/vr/vr_flashlight.cpp|shape_ 1
-Quake/vr/vr_flashlight_save.cpp|@sv 2
 Quake/vr/vr_flataimsens.cpp|@cl 4
 Quake/vr/vr_flataimsens.cpp|@r_refdef 5
 Quake/vr/vr_flatattach.cpp|@cl 5

@@ -157,7 +157,7 @@ void bodylog_f()
     const float  radius  = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 400.f;
     const int    seatId  = Cmd_LocalSeat();
     if (svstatus::local().active)
-        startHostedLog(seatId, seconds, radius);
+        qvr::svstatus::queries().logBodies(seatId, seconds, radius);
     else
         seat::withLocalSeat(seatId, [&](const SeatCtx& ctx) { rags(ctx).log.begin(seconds, radius, "cl"); });
 }

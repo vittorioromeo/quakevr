@@ -1,3 +1,5 @@
+#include "vr_mock_targets.hpp"
+#include "vr_srvrandom.hpp"
 #include "vr_grassslide_hosted.hpp"
 #include "vr_pushfloat_test.hpp"
 #include "vr_magholster_test.hpp"
@@ -517,6 +519,13 @@ void registerFixtures()
 {
     namespace actors = grass::slidetest::fixture;
     static constexpr actors::Actors grassActors{actors::body, actors::nearest, actors::damage, actors::placeOther, actors::gibs};
+    static constexpr mocktargets::Targets targets{mocktargets::origin,
+                                                  mocktargets::nearestMonster,
+                                                  mocktargets::ragdoll,
+                                                  mocktargets::nearest,
+                                                  mocktargets::walkTarget,
+                                                  mocktargets::weaponPoint,
+                                                  mocktargets::weaponSpot};
     static constexpr Fixture
         host{.probeClimb       = climb::stats::probeCommand,
              .tryHold          = climb::stats::tryHoldCommand,
@@ -583,7 +592,10 @@ void registerFixtures()
              .classicRules     = gameplaypresets::classicRules,
              .carrierOf        = lootbeams::carrierOf,
              .heldCode         = weaponwheel::heldCode,
-             .stowCode         = weaponwheel::stowCode};
+             .stowCode         = weaponwheel::stowCode,
+             .mock             = targets,
+             .seedNextMap      = srvrandom::seedNextMap,
+             .seedNow          = srvrandom::seedNow};
     attach(host);
 }
 } // namespace qvr::seatobs

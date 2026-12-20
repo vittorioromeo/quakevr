@@ -1,3 +1,4 @@
+#include "vr_solo.hpp"
 #include "vr_interactive_fixtures.hpp"
 #include "vr_pushfloat_test.hpp"
 #include "vr_magholster_test.hpp"
@@ -133,6 +134,7 @@ extern "C" void VR_ServerInit()
     jobs::start();        // the game's thread pool (vr_jobs.hpp), first: the systems below post to it
     registerCvars();
     hull::registerBodyQueries();
+    solo::registerHost();
     localmotion::registerHost();
     worldtrace::registerHost();
     seatobs::registerFixtures();

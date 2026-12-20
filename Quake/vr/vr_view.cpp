@@ -7314,13 +7314,13 @@ extern "C" void VR_SetupViewEntities()
         agarmor::debugDraw();                                         // vr_agarmor_debug
         disarmviz::draw(s.head);                                      // vr_debug_disarm
         qvr::seatobs::fixture().drawLedgeZones(CL_SeatIndex(), s.headAngles[YAW], seatView().lastLedgeDistance); // vr_knockdown_ledge_show
-        dirparryviz::draw(s.head);                 // vr_dirparry_debug
-        rope::debugDraw();                         // vr_debug_rope
+        dirparryviz::draw(s.head); // vr_dirparry_debug
+        rope::debugDraw();         // vr_debug_rope
         if (qvr::svstatus::local().active)
             qvr::localpose::host().view.contactDebug(s.head, s.headAngles);
         bodyview::local().struggleDraw(s.head); // vr_struggle_debug
-        meleeshow::draw(s.head);     // vr_debug_melee_blades
-        flatkick::spotDraw();        // vr_flat_kick_debug (kickspot)
+        meleeshow::draw(s.head);                // vr_debug_melee_blades
+        flatkick::spotDraw();                   // vr_flat_kick_debug (kickspot)
         if (vr_debug_hand_bones.value)
         {
             drawHandBones();

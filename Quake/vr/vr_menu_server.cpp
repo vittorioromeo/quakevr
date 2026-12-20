@@ -1,3 +1,4 @@
+#include "vr_ragtest.hpp"
 #include "net.h"
 #include "vr_server.hpp"
 #include "vr_menu_server.hpp"
@@ -46,6 +47,6 @@ bool monsterHunting()
 } // namespace
 void registerQueries()
 {
-    bind({monsterHunting, playerBits, stationaryInput, server::localContacts, progs::qcTestsPresent});
+    bind({monsterHunting, playerBits, stationaryInput, server::localContacts, progs::qcTestsPresent, ragtest::rowCount, ragtest::row});
 }
 } // namespace qvr::menuserver

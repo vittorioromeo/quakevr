@@ -1,3 +1,4 @@
+#include "vr_device.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_mock_targets.hpp"
@@ -717,7 +718,7 @@ bool weaponSpot(int index, float height, glm::vec3& out)
     else
     {
 
-        num = mocktargets::weaponSpot(CL_SeatIndex(), handle, name);
+        num = qvr::seatobs::fixture().mock.weaponSpot(CL_SeatIndex(), handle, name);
     }
     if (!num || (index >= 0 && !view::groundHotspotPoint(num, index, out)))
     {
@@ -815,7 +816,7 @@ void followFrame()
         glm::vec3 target{0.f};
         int       num = 0;
 
-        num = mocktargets::ragdoll(CL_SeatIndex(), part, target);
+        num = qvr::seatobs::fixture().mock.ragdoll(CL_SeatIndex(), part, target, nullptr, nullptr);
         if (num)
         {
             target.z += f.over;
@@ -1156,7 +1157,7 @@ void handToNearest(int hand)
 
     glm::vec3  target{};
     const bool head  = Cmd_Argc() >= 5 && !q_strcasecmp(Cmd_Argv(4), "head");
-    const int  found = mocktargets::nearest(CL_SeatIndex(), Cmd_Argv(3), head, target);
+    const int  found = qvr::seatobs::fixture().mock.nearest(CL_SeatIndex(), Cmd_Argv(3), head, target);
     if (found < 0)
     {
         Con_Printf("vr_mock_hand_to: %s %d has no head zone\n", Cmd_Argv(3), -found);
@@ -1250,16 +1251,16 @@ void handToRagdollOrBy(int hand, bool by)
         const bool  named   = !nearest && q_strcasecmp(which, "head") && q_strcasecmp(which, "neck") &&
                               ((which[0] >= 'a' && which[0] <= 'z') || (which[0] >= 'A' && which[0] <= 'Z'));
 
-        const int num = mocktargets::ragdoll(CL_SeatIndex(),
-                                             nearest                        ? -1
-                                             : named                        ? -4
-                                             : !q_strcasecmp(which, "head") ? -2
-                                             : !q_strcasecmp(which, "neck") ? -3
-                                                                            : Q_atoi(which),
-                                             target,
+        const int num = qvr::seatobs::fixture().mock.ragdoll(CL_SeatIndex(),
+                                                             nearest                        ? -1
+                                                             : named                        ? -4
+                                                             : !q_strcasecmp(which, "head") ? -2
+                                                             : !q_strcasecmp(which, "neck") ? -3
+                                                                                            : Q_atoi(which),
+                                                             target,
 
-                                             nearest ? &hands::current().pos[hand] : nullptr,
-                                             named ? which : nullptr);
+                                                             nearest ? &hands::current().pos[hand] : nullptr,
+                                                             named ? which : nullptr);
         if (!num)
         {
             Con_Printf("vr_mock_hand_to: no ragdoll, or no such part\n");
@@ -1489,7 +1490,8 @@ void mockHandTo_f()
                             : !q_strcasecmp(Cmd_Argv(5), "right") ? 2
                                                                   : 0)
                          : 0;
-    if (weapon && !mocktargets::weaponPoint(CL_SeatIndex(), Q_atof(Cmd_Argv(3)), height, target, agWeapon, side, weaponFwd))
+    if (weapon &&
+        !qvr::seatobs::fixture().mock.weaponPoint(CL_SeatIndex(), Q_atof(Cmd_Argv(3)), height, target, agWeapon, side, weaponFwd))
     {
         Con_Printf("vr_mock_hand_to: no weapon lying about\n");
         return;
@@ -1564,8 +1566,8 @@ void aimFrame()
     {
         MockAim&  a      = mockAim[h];
         glm::vec3 target = a.point;
-        if (!a.on || (a.monster && !mocktargets::nearestMonster(CL_SeatIndex(), target)) ||
-            (a.part > -4 && !mocktargets::ragdoll(CL_SeatIndex(), a.part, target)))
+        if (!a.on || (a.monster && !qvr::seatobs::fixture().mock.nearestMonster(CL_SeatIndex(), target)) ||
+            (a.part > -4 && !qvr::seatobs::fixture().mock.ragdoll(CL_SeatIndex(), a.part, target, nullptr, nullptr)))
         {
             continue;
         }
@@ -1676,7 +1678,7 @@ void mockTurnTo_f()
     }
     if (glm::vec3 m; mockTurn.monster)
     {
-        if (mocktargets::nearestMonster(CL_SeatIndex(), m))
+        if (qvr::seatobs::fixture().mock.nearestMonster(CL_SeatIndex(), m))
         {
             // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): m: filled by nearestMonster, which returned true
             Con_Printf("vr_mock_turn_to: the nearest monster at %.0f %.0f %.0f\n", m.x, m.y, m.z);
@@ -1697,14 +1699,14 @@ void turnFrame()
     }
     if (glm::vec3 m; mockTurn.monster)
     {
-        if (!mocktargets::nearestMonster(CL_SeatIndex(), m))
+        if (!qvr::seatobs::fixture().mock.nearestMonster(CL_SeatIndex(), m))
         {
             mockInput.hands[HAND_MAIN].stick = {0.f, 0.f};
             return;
         }
 
         glm::vec3 position;
-        if (!mocktargets::origin(CL_SeatIndex(), position))
+        if (!qvr::seatobs::fixture().mock.origin(CL_SeatIndex(), position))
             return;
         const float px = position.x, py = position.y;
         // NOLINTNEXTLINE(clang-analyzer-core.UndefinedBinaryOperatorResult): m: filled by nearestMonster, which returned true
@@ -1737,11 +1739,11 @@ void walkFrame()
     }
 
     glm::vec3 at;
-    if (!mocktargets::origin(CL_SeatIndex(), at))
+    if (!qvr::seatobs::fixture().mock.origin(CL_SeatIndex(), at))
         return;
     if (glm::vec3 m; mockWalk.monster)
     {
-        if (!mocktargets::nearestMonster(CL_SeatIndex(), m))
+        if (!qvr::seatobs::fixture().mock.nearestMonster(CL_SeatIndex(), m))
         {
             mockInput.hands[HAND_OFF].stick = {0.f, 0.f};
             return;
@@ -1753,7 +1755,7 @@ void walkFrame()
     {
         // the nearest entity of that classname (its box's middle)
 
-        if (!mocktargets::walkTarget(mockWalk.klass, at, mockWalk.within, mockWalk.target))
+        if (!qvr::seatobs::fixture().mock.walkTarget(mockWalk.klass, at, mockWalk.within, mockWalk.target))
         {
             mockWalk.on                     = false;
             mockInput.hands[HAND_OFF].stick = {0.f, 0.f};
@@ -1795,18 +1797,25 @@ void walkFrame()
 // vr_mock_camera <x> <y> <z> <pitch> <yaw>: the eyes drawn from there (tracking space, metres; pitch down positive)
 // instead of from the head, which stays where it is (the body and the hands with it): a spectator's view of the
 // player, for screenshots. "vr_mock_camera" alone: from the head again.
-bool      mockCameraSet = false;
-glm::vec3 mockCameraPos{0.f};
-glm::quat mockCameraRot{1.f, 0.f, 0.f, 0.f};
-
-// setMockEyeCameras: each eye from its own world point (the glitch finder's front and side views in one eyeshot).
-struct EyeCams
+struct MockCameras
 {
-    bool      on{false};
-    glm::vec3 at[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    float     pitch[2]{0.f, 0.f}, yaw[2]{0.f, 0.f};
+    bool      fixed{};
+    glm::vec3 position{0.f};
+    glm::quat rotation{1.f, 0.f, 0.f, 0.f};
+    // setMockEyeCameras: each eye from its own world point (the glitch finder's front and side views in one eyeshot).
+    struct EyeCams
+    {
+        bool      on{false};
+        glm::vec3 at[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+        float     pitch[2]{0.f, 0.f}, yaw[2]{0.f, 0.f};
+    };
+    EyeCams eyes;
+    void    reset()
+    {
+        *this = {};
+    }
 };
-EyeCams eyeCams;
+mem::Device<MockCameras> cameras;
 
 // resetMockState's calls so far: the backend's own scripted moves (their velocities, the shake) start again when it
 // sees a new count (MockBackend::beginFrame).
@@ -1816,7 +1825,7 @@ void mockCamera_f()
 {
     if (Cmd_Argc() == 1)
     {
-        mockCameraSet = false;
+        cameras.fixed = false;
         return;
     }
     if (Cmd_Argc() != 6)
@@ -1824,10 +1833,10 @@ void mockCamera_f()
         Con_Printf("usage: vr_mock_camera [<x> <y> <z> <pitch> <yaw>]\n");
         return;
     }
-    mockCameraSet = true;
-    mockCameraPos = {Q_atof(Cmd_Argv(1)), Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3))};
-    mockCameraRot = glm::angleAxis(glm::radians(Q_atof(Cmd_Argv(5))), glm::vec3{0.f, 1.f, 0.f}) *
-                    glm::angleAxis(-glm::radians(Q_atof(Cmd_Argv(4))), glm::vec3{1.f, 0.f, 0.f});
+    cameras.fixed    = true;
+    cameras.position = {Q_atof(Cmd_Argv(1)), Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3))};
+    cameras.rotation = glm::angleAxis(glm::radians(Q_atof(Cmd_Argv(5))), glm::vec3{0.f, 1.f, 0.f}) *
+                       glm::angleAxis(-glm::radians(Q_atof(Cmd_Argv(4))), glm::vec3{1.f, 0.f, 0.f});
 }
 
 // vr_mock_stick <main|off> <x> <y>
@@ -2183,25 +2192,26 @@ public:
         for (int eye = 0; eye < 2; eye++)
         {
             frame.eyes[eye].pose = tracking.head;
-            if (mockCameraSet)
+            if (cameras.fixed)
             {
-                frame.eyes[eye].pose.position    = mockCameraPos;
-                frame.eyes[eye].pose.orientation = mockCameraRot;
+                frame.eyes[eye].pose.position    = cameras.position;
+                frame.eyes[eye].pose.orientation = cameras.rotation;
             }
             const hands::State& hs = hands::current();
-            if (eyeCams.on && hs.valid)
+            if (cameras.eyes.on && hs.valid)
             {
                 // (the world point in the tracking space: from the head's world place, the play space's axes)
                 glm::vec3   fwd, right, up;
                 const float ps = hands::playSpaceYaw();
                 hands::angleVectors(glm::vec3{0.f, ps, 0.f}, fwd, right, up);
-                const glm::vec3 d             = (eyeCams.at[eye] - hs.head) / units::metresToUnits();
-                frame.eyes[eye].pose.position = tracking.head.position +
-                                                glm::vec3{glm::dot(d, right), glm::dot(d, up), -glm::dot(d, fwd)};
-                frame.eyes[eye]
-                    .pose.orientation = glm::angleAxis(glm::radians(eyeCams.yaw[eye] - ps), glm::vec3{0.f, 1.f, 0.f}) *
-                                        glm::angleAxis(-glm::radians(eyeCams.pitch[eye]), glm::vec3{1.f, 0.f, 0.f});
-                frame.eyes[eye].fov   = Fov{};
+                const glm::vec3 d                = (cameras.eyes.at[eye] - hs.head) / units::metresToUnits();
+                frame.eyes[eye].pose.position    = tracking.head.position +
+                                                   glm::vec3{glm::dot(d, right), glm::dot(d, up), -glm::dot(d, fwd)};
+                frame.eyes[eye].pose.orientation = glm::angleAxis(glm::radians(cameras.eyes.yaw[eye] - ps),
+                                                                  glm::vec3{0.f, 1.f, 0.f}) *
+                                                   glm::angleAxis(-glm::radians(cameras.eyes.pitch[eye]),
+                                                                  glm::vec3{1.f, 0.f, 0.f});
+                frame.eyes[eye].fov              = Fov{};
                 continue;
             }
             frame.eyes[eye].pose.position.x += eye == 0 ? -halfIpd : halfIpd;
@@ -2452,25 +2462,22 @@ void resetMockState()
     playStart      = -1.0;
     playEnd        = 0.0;
     za::fill(mockAim, MockAim{});
-    mockWalk      = MockWalk{};
-    mockTurn      = MockTurn{};
-    mockCameraSet = false;
-    mockCameraPos = glm::vec3{0.f};
-    mockCameraRot = glm::quat{1.f, 0.f, 0.f, 0.f};
-    eyeCams       = EyeCams{};
-    mockClock     = MockClock{};
-    mockStall     = MockStall{};
+    mockWalk = MockWalk{};
+    mockTurn = MockTurn{};
+    cameras.reset();
+    mockClock = MockClock{};
+    mockStall = MockStall{};
     mockResetCount++;
 }
 
 void setMockEyeCameras(bool on, const glm::vec3* at, const float* pitchDeg, const float* yawDeg)
 {
-    eyeCams.on = on && at && pitchDeg && yawDeg;
-    for (int eye = 0; eye < 2 && eyeCams.on; eye++)
+    cameras.eyes.on = on && at && pitchDeg && yawDeg;
+    for (int eye = 0; eye < 2 && cameras.eyes.on; eye++)
     {
-        eyeCams.at[eye]    = at[eye];
-        eyeCams.pitch[eye] = pitchDeg[eye];
-        eyeCams.yaw[eye]   = yawDeg[eye];
+        cameras.eyes.at[eye]    = at[eye];
+        cameras.eyes.pitch[eye] = pitchDeg[eye];
+        cameras.eyes.yaw[eye]   = yawDeg[eye];
     }
 }
 

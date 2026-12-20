@@ -1,6 +1,14 @@
 // Process-wide information for local tools and UI. No player or mutable VM state.
 // A remote client's connection is independent of the server hosted here.
 #pragma once
+namespace za
+{
+class String;
+}
+namespace qvr::limits
+{
+struct ServerUsage;
+}
 namespace qvr::svstatus
 {
 struct Status
@@ -38,5 +46,11 @@ struct Queries
     EdictCounts (*countEdicts)();
     int (*freeSlots)();
     int (*arenaWave)();
+    limits::ServerUsage (*usage)();
+    void (*describe)(za::String&, int seat);
+    void (*benchCounts)(int& edicts, int& monsters);
+    void (*multiplayer)();
+    void (*lockstep)();
+    void (*logBodies)(int seat, double seconds, float radius);
 };
 } // namespace qvr::svstatus

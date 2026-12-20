@@ -1,6 +1,11 @@
 #pragma once
 #include <glm/vec3.hpp>
+#include "Zancle/Base/IntTypes.hpp"
 struct qmodel_s;
+namespace qvr::mocktargets
+{
+struct Targets;
+}
 namespace qvr::grass::slidetest::fixture
 {
 struct Actors;
@@ -175,6 +180,9 @@ struct Fixture
     int (&carrierOf)(int num);
     int (&heldCode)(int hand);
     int (&stowCode)();
+    const mocktargets::Targets& mock;
+    void (&seedNextMap)(za::U64);
+    void (&seedNow)(za::U64);
 };
 const Fixture& fixture();
 #ifdef QVR_SERVER_TU

@@ -784,3 +784,5 @@ Quake/vr/vr_posture_queries.cpp|bodyProvider LocalSink Server stance samples and
 Quake/vr/vr_box3d_flail.cpp|flails SharedWorld Physics head bodies and history are indexed by server edict in the current world.
 Quake/vr/vr_box3d_flail.cpp|requested PerMapConnection A flail head subscription is valid only for the current connection and map.
 Quake/vr/vr_prepare_hosted.cpp|cacheJobs LocalSink Immutable preparation callbacks bound at startup for the installer cache passes.
+Quake/vr/vr_solo.cpp|campaign LocalSink Single-player campaign fields and arena operations registered at startup.
+Quake/vr/vr_backend_mock.cpp|cameras Device One mock headset camera override and its two eye probes, reset together.

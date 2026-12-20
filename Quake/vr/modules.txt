@@ -541,7 +541,8 @@ client local vr/vr_permanent_client
 client local vr/vr_stealth
 server authoritative vr/vr_stealth_server
 client local vr/vr_flashlight
-server authoritative vr/vr_flashlight_save
+server authoritative vr/vr_solo_server
+shared process vr/vr_solo
 client local vr/vr_ao_seat_test vr/vr_flycam vr/vr_humstudio vr/vr_inputlag vr/vr_keyfilter
 server authoritative vr/vr_humstudio_server
 client local vr/vr_weaponwheel
@@ -555,7 +556,7 @@ server authoritative vr/vr_goresound_server
 client local vr/vr_blood
 server authoritative vr/vr_blood_server
 client local vr/vr_chainsaw vr/vr_closeup_diag vr/vr_walltorch
-server authoritative vr/vr_chainsaw_save vr/vr_walltorch_server vr/vr_closeup_server
+server authoritative vr/vr_walltorch_server vr/vr_closeup_server
 client local vr/vr_motion_review vr/vr_view_diag
 server authoritative vr/vr_motion_target vr/vr_view_observations
 client local vr/vr_motion
