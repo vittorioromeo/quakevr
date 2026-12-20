@@ -17508,4 +17508,4 @@ always optimised, warnings off (`Quake/vr/codecs.cmake`, Windows with clang-cl o
   `make_gore_sounds.py` still load the DLLs from `Windows/codecs/x64`, which stays in the repository (not shipped).
 - **The kit's run.ps1** copies and requires only the DLLs the tree's build links to (curl, zlib, codecs: by the tree's vendored folders), so
   older trees still start.
-- **Build times:** not measured (his game was running): five more static libraries, about 100 C files, compiled once, then ccache's.
+- **Build times:** not measured (his game was running): five more static libraries, about 70 C files, compiled once, then ccache's.
