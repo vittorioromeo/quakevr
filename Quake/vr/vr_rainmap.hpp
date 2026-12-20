@@ -74,10 +74,13 @@ struct Fall
 [[nodiscard]] bool underBoughs(const glm::vec3& p);
 // The cells that come out otherwise from the tiles than column by column from the whole BSP (the test's: 0).
 [[nodiscard]] int bakeDiffers();
+// The cells whose reach (what the wet ground's shader skips its closer look by) leaves out a cell near them (the test's: 0).
+[[nodiscard]] int reachWrong();
 // The first rained-on place straight above p within `reach` (a roof over your head, no bough): false: none.
 [[nodiscard]] bool roofAbove(const glm::vec3& p, float reach, glm::vec3& at);
 
-// Binds the map to unit 19 and the light to unit 6 and gives the shader's numbers (vr_rain.cpp); false: none.
+// Binds the map (the cells, then as many rows of their reach: vr_glsl_wet.h WetReach) to unit 19 and the light to unit
+// 6 and gives the shader's numbers (vr_rain.cpp); false: none.
 struct Binding
 {
     glm::vec4 map{0.f};  // xy its corner, z one over a cell, w units a height step

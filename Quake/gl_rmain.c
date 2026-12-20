@@ -2137,24 +2137,33 @@ void R_RenderScene (void)
 ================
 R_WarpScaleView
 
-The 3D view's water warp, flashes and blood, and its scale: QVR (flatscale) the window's view drawn at
+QVR BEGIN
+The 3D view's water warp, flashes and blood, and its scale: (flatscale) the window's view drawn at
 vr_flat_render_scale (r_refdef.scale its inverse) is brought back to r_refdef.vrect here, by its upscaler
-(vr_flat_upscale), as a gate's deeper view is (portals::scaleAt).
+(vr_flat_upscale), as a gate's deeper view is (portals::scaleAt). Returns the texture the flat look reads the view from
+(VR_FlatLookApply), 0: the window's target holds it.
+QVR END
 ================
 */
-void R_WarpScaleView (void)
+GLuint R_WarpScaleView (void) // QVR: was void
 {
 	int srcx, srcy, srcw, srch;
 	int targetw, targeth; // QVR (flatscale)
 	float smax, tmax;
 	qboolean msaa = framebufs.scene.samples > 1;
 	qboolean needwarpscale;
-	qboolean upscale; // QVR (flatscale)
+	// QVR BEGIN
+	qboolean upscale; // (flatscale)
+	qboolean changes; // the warp changes the view's colours
+	const vrect_t *view = &r_refdef.vrect;
+	GLuint lookdest, looktex; // the flat look's source, a framebuffer and its texture
+	GLuint dlsstex, dlssfbo; // DLSS's result where it wrote it
+	// QVR END
 	GLuint fbodest;
 	double t;
 
 	if (!GL_NeedsSceneEffects ())
-		return;
+		return 0; // QVR
 
 	srcx = glx + r_refdef.vrect.x;
 	srcy = gly + glheight - r_refdef.vrect.y - r_refdef.vrect.height;
@@ -2163,6 +2172,15 @@ void R_WarpScaleView (void)
 	needwarpscale = r_refdef.scale != 1 || water_warp || VR_BloodActive () || (V_SeatView ()->blend[3] && gl_polyblend.value && !softemu)
 		|| VR_FlatTaaActive (); // QVR: flat TAA's scene in its own target: copied to the window here (vr/vr_temporal.cpp)
 	fbodest = GL_NeedsPostprocess () ? framebufs.composite.fbo : 0;
+	// QVR BEGIN: flatscreen play's look is next (vr/vr_flatlook.cpp): the view straight into the texture it reads
+	changes = water_warp || VR_BloodActive () || (V_SeatView ()->blend[3] && gl_polyblend.value && !softemu);
+	lookdest = VR_FlatLookSource (&looktex);
+	if (lookdest)
+	{
+		fbodest = lookdest;
+		srcx = srcy = 0;
+	}
+	// QVR END
 
 	if (msaa)
 	{
@@ -2187,7 +2205,7 @@ void R_WarpScaleView (void)
 	glViewport (srcx, srcy, r_refdef.vrect.width, r_refdef.vrect.height);
 
 	if (!needwarpscale)
-		return;
+		return looktex; // QVR
 
 	GL_BeginGroup ("Warp/scale view");
 
@@ -2205,10 +2223,25 @@ void R_WarpScaleView (void)
 
 	// QVR (flatscale): the window's view upscaled (vr_flat_upscale: Bilinear, FSR, NIS): warped at its own size into
 	// the upscaler's source, then resampled into r_refdef.vrect (vr/vr_upscale.cpp). Nearest: the warp's own taps.
-	upscale = VR_FlatUpscaling (srcw, srch, r_refdef.vrect.width, r_refdef.vrect.height);
+	upscale = VR_FlatUpscaling (srcw, srch, view->width, view->height);
 	// splitshadow (the perf audit's P-B): nothing to warp (r_refdef.scale alone): the scene's own image upscaled, no copy
-	if (upscale && !water_warp && !VR_BloodActive () && !(V_SeatView ()->blend[3] && gl_polyblend.value && !softemu)
-		&& !VR_FlatTaaActive ())
+	// DLSS's result (the view's full size, srcw x srch) read where it was written when nothing warps it, by the sharpening
+	// or the look; else copied back into the scene first
+	dlsstex = VR_DlssOutput (&dlssfbo);
+	if (dlsstex && (changes || !(upscale || lookdest)))
+	{
+		VR_DlssSettle ();
+		dlsstex = 0;
+	}
+	if (upscale && !changes && dlsstex)
+	{
+		VR_FlatUpscaleResolve (dlsstex, dlssfbo, srcw, srch, srcw, srch, fbodest, srcx, srcy, view->width, view->height);
+		GL_BindFramebufferFunc (GL_FRAMEBUFFER, fbodest);
+		glViewport (srcx, srcy, view->width, view->height);
+		GL_EndGroup ();
+		return looktex;
+	}
+	if (upscale && !changes && !VR_FlatTaaActive ())
 	{
 		VR_FlatUpscaleResolve (msaa ? framebufs.resolved_scene.color_tex : framebufs.scene.color_tex,
 			msaa ? framebufs.resolved_scene.fbo : framebufs.scene.fbo, srcw, srch, targetw, targeth, fbodest, srcx, srcy,
@@ -2216,7 +2249,14 @@ void R_WarpScaleView (void)
 		GL_BindFramebufferFunc (GL_FRAMEBUFFER, fbodest);
 		glViewport (srcx, srcy, r_refdef.vrect.width, r_refdef.vrect.height);
 		GL_EndGroup ();
-		return;
+		return looktex;
+	}
+	// nothing to warp, scale or sharpen (flat TAA and DLSS alone bring one here): the look reads the scene itself
+	if (lookdest && !upscale && !changes && !msaa && srcw == view->width && srch == view->height
+		&& (dlsstex || (srcw == targetw && srch == targeth)))
+	{
+		GL_EndGroup ();
+		return dlsstex ? dlsstex : framebufs.scene.color_tex;
 	}
 	if (upscale)
 	{
@@ -2251,6 +2291,7 @@ void R_WarpScaleView (void)
 	// QVR END
 
 	GL_EndGroup ();
+	return looktex; // QVR
 }
 
 #include "vr/iw/gl_rmain_stereosingle.c" // QVR: single-pass stereo's multiview pass (vr/vr_stereo_single.cpp) (moved out as it was)
@@ -2262,6 +2303,7 @@ R_RenderView
 void R_RenderView (void)
 {
 	double	time1, time2;
+	GLuint	looktex; // QVR: the texture the flat look reads the view from
 	int		view_numvisedicts; // QVR: single-pass stereo: the view's entities kept (R_RenderStereoSingle)
 
 	if (r_norefresh.value)
@@ -2305,11 +2347,11 @@ void R_RenderView (void)
 		VR_TemporalResolve (framebufs.composite.fbo, framebufs.composite.color_tex, framebufs.composite.depth_stencil_tex);
 	VR_ProfileBeginGPU ("resolve/warp"); // QVR: profile
 	// QVR END
-	R_WarpScaleView ();
+	looktex = R_WarpScaleView (); // QVR: looktex
 	// QVR BEGIN: flatscreen play's glow, grade and vignette, before the HUD (vr/vr_flatlook.cpp)
 	VR_ProfileEnd (); // QVR
 	VR_GateTransitionDraw (); // QVR: where the hub's portal leads, over the view as one steps in and arrives (vr/vr_gatetransition.cpp)
-	VR_FlatLookApply (); // QVR: flatscreen play's glow, grade and vignette, before the HUD (vr/vr_flatlook.cpp)
+	VR_FlatLookApply (looktex); // QVR: flatscreen play's glow, grade and vignette, before the HUD (vr/vr_flatlook.cpp)
 	VR_FrameGenView (); // QVR: DLSS Frame Generation's HUD-less copy: the view before the visor HUD and crosshair (vr/vr_dlssfg.cpp)
 	VR_DrawVisor (GL_NeedsPostprocess () ? framebufs.composite.fbo : 0u, glx + r_refdef.vrect.x, // QVR: flatscreen play's visor HUD (vr/vr_visor.cpp)
 		gly + glheight - r_refdef.vrect.y - r_refdef.vrect.height, r_refdef.vrect.width, r_refdef.vrect.height);

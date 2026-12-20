@@ -188,17 +188,10 @@ void info_f()
                floatScene() ? 1 : 0);
 }
 
-// The pass, after the view is drawn into the window's target (R_RenderView, after R_WarpScaleView): x, y, w, h the
-// view's rectangle in that target.
-void apply(int x, int y, int w, int h)
+// The view's copy at its size, in the window's scene's own format.
+[[nodiscard]] bool ensureCopy(int w, int h)
 {
-    if (w < 16 || h < 16 || !ensureProgram())
-    {
-        return;
-    }
-    QVR_GPU_PROFILE("flat look");
-    const bool   tone   = floatScene();
-    const GLenum format = tone ? GL_RGBA16F : GL_RGB10_A2; // (the float scene's top kept for the curve and the glow)
+    const GLenum format = floatScene() ? GL_RGBA16F : GL_RGB10_A2; // (the float scene's top kept for the curve and the glow)
     if (copyFormat != format)
     {
         copy.destroy();
@@ -208,20 +201,45 @@ void apply(int x, int y, int w, int h)
     {
         Con_Warning("VR flat look: framebuffer incomplete\n");
         failed = true;
+        return false;
+    }
+    return true;
+}
+
+// Whether this view gets the pass: the window's, never an eye's or a teleporter's offscreen camera.
+[[nodiscard]] bool drawn()
+{
+    const vrect_t& view = r_refdef.vrect;
+    return active() && !stereo::isRenderingEye() && !VR_PortalDrawing() && GL_NeedsPostprocess() && view.width >= 16 &&
+           view.height >= 16 && ensureProgram();
+}
+
+// The pass, after the view is drawn (R_RenderView, after R_WarpScaleView): x, y, w, h the view's rectangle in the
+// window's target; `view`: the texture that holds it already, from its corner and w x h (0: in the window's target).
+void apply(GLuint view, int x, int y, int w, int h)
+{
+    QVR_GPU_PROFILE("flat look");
+    const bool tone = floatScene();
+    if (!view && !ensureCopy(w, h))
+    {
         return;
     }
     GL_BeginGroup("VR flat look");
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, framebufs.composite.fbo);
-    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, copy.fbo);
-    GL_BlitFramebufferFunc(x, y, x + w, y + h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    if (!view)
+    {
+        GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, framebufs.composite.fbo);
+        GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, copy.fbo);
+        GL_BlitFramebufferFunc(x, y, x + w, y + h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+        view = copy.tex;
+    }
 
-    const GLuint glow = bloom::applyFlat(copy.tex, w, h, za::clamp(vr_flat_bloom.value, 0.f, 2.f));
+    const GLuint glow = bloom::applyFlat(view, w, h, za::clamp(vr_flat_bloom.value, 0.f, 2.f));
 
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebufs.composite.fbo);
     glViewport(x, y, w, h);
     GL_UseProgram(program);
     GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, copy.tex);
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, view);
     if (glow)
     {
         GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, glow);
@@ -302,13 +320,30 @@ extern "C" int VR_FlatLook(void)
 }
 
 // R_RenderView, after R_WarpScaleView: the window's view (never an eye's or a teleporter's offscreen camera) graded.
-extern "C" void VR_FlatLookApply(void)
+// `texture`: R_WarpScaleView's, the view already where the look reads it (0: it is in the window's target).
+extern "C" void VR_FlatLookApply(unsigned texture)
 {
-    if (!flatlook::active() || stereo::isRenderingEye() || VR_PortalDrawing() || !GL_NeedsPostprocess())
+    if (!flatlook::drawn())
     {
         return;
     }
-    const int x = glx + r_refdef.vrect.x;
-    const int y = gly + glheight - r_refdef.vrect.y - r_refdef.vrect.height;
-    flatlook::apply(x, y, r_refdef.vrect.width, r_refdef.vrect.height);
+    const vrect_t& view = r_refdef.vrect;
+    const int      x    = glx + view.x;
+    const int      y    = gly + glheight - view.y - view.height;
+    flatlook::apply(texture, x, y, view.width, view.height);
+}
+
+// R_WarpScaleView: the framebuffer (its corner the view's, the view's size) to draw the window's view into instead of
+// the window's target when the look is the next to touch it: the look reads it there (`texture`), with no copy of its
+// own. 0: the window's target, as without the look (no look, or the gate's picture is drawn over the view first).
+extern "C" unsigned VR_FlatLookSource(unsigned* texture)
+{
+    *texture            = 0;
+    const vrect_t& view = r_refdef.vrect;
+    if (!flatlook::drawn() || VR_GateTransitionDraws() || !flatlook::ensureCopy(view.width, view.height))
+    {
+        return 0;
+    }
+    *texture = flatlook::copy.tex;
+    return flatlook::copy.fbo;
 }

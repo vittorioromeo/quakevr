@@ -16320,6 +16320,7 @@ This measures direct imports. It cannot certify multiplayer behavior by itself.
 - The mock driver, diagnostics and interactive tests register local operations at startup.
   A hosted session supplies live data only for the duration of a call. See SPLITSCREEN.md.
 
+
 ## lanterns: the hub's lanterns show their whole glass (branch agent/lanterns, 2026-12-20)
 
 His words: "A few lanterns in the vrstart map have misaligned textures in some faces, please review them and fix them."
@@ -16359,6 +16360,7 @@ His notes of 2026-12-20 (vrstart 03:50, 03:53; vrtesthall 04:17).
 - **Tests** (merged with next, b4c8e77301): hub start 7/0, picture 33/0, mode 46/0, menu paths 0 missing, weather_test 75/0 (headset) and 83/0 (flat),
   vr_worldui_map_test 45/0 and 51/0 (it prints how wide each page is: a flat screen's letters stay the size they were), the flies' 14/0 (the first
   at 17.5 s), settings_page_test 23/0, map_framed 0 wrong. New scene: vrstart_lake.
+
 
 ## beta12: v1.2.0-beta12 (branch agent/beta12, 2026-12-20)
 
@@ -16444,3 +16446,144 @@ Alone on the machine (the round's quiet slot, LTO, old and new interleaved), ms 
 - **Left out, with their reasons:** an image decoded at its first use (63.37 s of map5, once), one 7.8 ms frame of map1 not seen
   again, frames where the main thread lost its core while posting jobs (the light probes' 0.5 ms limit among them: a check
   can't help there).
+## perf4: model drawing, the flat push back and carved traces on the CPU: looked at, nothing to change (branch agent/perf4, 2026-12-20)
+
+Items 7, 8 and 9 of the trace report (his traces map1 and map5 of 2026-12-20, flat, build 34e39b2d59). Each cause was
+checked by a count first. None held, so no code changed. Times are ms a frame on the main thread, the zones' own cost
+included (about 30 ns each).
+
+- **Models set up twice (7): already shared.** A caster is set up once for all of a pass's lights
+  (`vr_shadow_layered_check 2 cache`, e1m1: 93 set-ups without the cache, 37 with it and 56 reused), and the colour pass
+  takes the shadow pass's matrices (`R_AliasTransformShared`). Light points are not worked out for shadows at all. The
+  layered casters are sorted by model, so their flushes (129 a frame in map1, 275 in map5) are one a model and light.
+  What does repeat: a posed caster culled from one light's faces is not kept, and the next light sets it up again
+  (~15 a frame). Without the few dear ones that is 0.02 ms. The dear ones wait for a job (0.06 in
+  map1, 0.03 in map5): by the code the armour leather's (`bridgesAhead`), made once a frame for its first asker and
+  needed anyway; the trace does not name it.
+  Models culled after their transform: 0.055 in map1, 0.034 in map5. By the code they have to run: the lerp state
+  advances when a model is out of view too, and hooks record the drawn matrices.
+- **Flat push back (8): the memo takes every repeat there is.** 2.4-2.6 runs a frame, 1.3-1.6 of them searching. A
+  temporary counter on e3m1 at up to 140 frames a second gave the reasons. Still at a wall: one search a frame, the other
+  pose taken. Turning: about one. Along a wall: more, because the player moved over a unit between the frame's poses.
+  All searches but a frame's last add up to 0.04 (map1), 0.03 (map5) and 0.085 (map1's fight). Taking an earlier one
+  would put the hand where the wall was, not where it is.
+- **Carved-world traces (9): no caller worth it.** 331 a frame in map1 (0.118), 603 in its fight (0.196), 38 in map5
+  (0.019). In the fight: push back 0.051, the particles' lightmap pass 0.046, the flashlight's beam 0.016, all others
+  under 0.01 each.
+- **Left for another day:** the armour leather's solves started at relink instead of at the first draw (vr_agarmor.cpp),
+  at most the 0.06 and 0.03 above, and only where the CPU is the limit.
+
+## The opaque world's shading split by parts; the wet ground's empty work left out (branch agent/perf4, 2026-12-20)
+
+- **The split** (`world+brush`: the depth pre-pass and the opaque shading; 3440x1441 DLAA, one part switched off and on inside
+  one game; a busy machine, so hints): e1m1's computer room 0.78 ms and mg3 map1's hall 0.66: retro textures 0.20 / 0.14,
+  normal maps with parallax 0.14 / 0.18, the map lights' shadows 0.16 / 0.08, dynamic AO 0.05 / 0.03, retro lighting 0.03 /
+  0.04, the rest 0.02 or less; all of them off 0.25 / 0.23. Their code compiled out on top of that: 0.01 to 0.02, so on this
+  GPU an untaken branch costs next to nothing (the Quest's lite forms have nothing to give the PC).
+- **The wet ground**: about 0.3 ms of the hub's 1.0 to 1.2 (arch, bridge, where the machine was quiet enough to say); its
+  mirrored lights 0.05 to 0.09 of that. The hub's other parts are not settled yet: the base wandered too much.
+- **What (a) and (b) gave** in the one steady trial (arch, 12 blocks in one game): 0.99 to 0.95 ms with (a), nothing more
+  with (b). Pines and bridge within their noise. Small; the quiet run decides whether it is worth its 4 shorts a cell.
+- **(a) Where every cell near says the same.** Each wet pixel took 4 noises and 8 reads of the rain map to find how wet it is.
+  The rain map's texture now holds, in rows past its cells, the heights below which no cell the shader could look at from there
+  is rained on and above which every one is (4 cells each way for floors, 5 for walls at 8 units a cell): one read settles it.
+  Made with the map's cells on their job; a cell traced again widens the heights round it. The puddles' noise is left out
+  on walls and barely damp places. Settled without a closer look: 10 to 73 % of the wet pixels (terrace from above 57 to 73 %,
+  arch 30 to 51 %, bridge 17 to 30 %); steep slopes and what stands beside a wall still look closely, rightly.
+- **(b) Mirrored lights** out of reach or behind the surface are skipped before their exp and smoothstep.
+- **Memory:** the PC's rain map twice as large (8 more bytes a cell, 10 MB more at the very most, on the GPU and in RAM).
+- **Gain** (alone on the machine, the world's shading, the median of 12 triples, next less (a+b)): 0.05 ms at the arch, 0.03 at the
+  pines, 0.05 on the bridge, never less than 0.03; nearly all of it is (a)'s.
+- **Proof:** a measuring patch worked every wet pixel out both ways in the same frame and compared the bits of all that leaves
+  the block: 0 of 0.2 to 0.9 million pixels differ in each of 24 views, flat and headset; made wrong on purpose the check
+  sees it. The weather test has a check that no cell's reach leaves out a cell near it.
+- **Tried and dropped:** blocks of 2 x 2 cells in a mip level (settled only 13 to 40 %); places outside the rain map (none seen).
+- **Read, nothing to build:** the map lights' shadows already skip lights with no moving caster on the CPU and faces
+  without one in the shader (a light left out of the screen tiles its moving faces cannot reach would give the same picture:
+  that is the tiles' build, not the shader); the retro textures read one texel inside a block and two or four on its edges only.
+
+## perf4, item 12: the flat view's whole copies between the scene and its look (branch agent/perf4, 2026-12-20)
+
+Flat screen only; the headset's path is as it was.
+
+- **Where the GPU's time goes** (3440x1441, DLAA, ms, the hub's arch / e1m1's start / mg3's hall): whole frame 3.46 / 2.94 /
+  2.74; DLSS 1.41 / 1.45 / 1.40; world 0.95 / 0.77 / 0.69; the hub's dust 0.24 / 0.04 / 0.09; flat look with its glow
+  0.17 in all; models 0.11 / 0.14 / 0.07; water 0.11 / 0.04 / 0.03; visor 0.09 in all; warp 0.06 in all. The rest is less.
+- **What was wrong.** After DLSS the finished view was copied whole up to four times before the look read it: DLSS's output back
+  over the scene, through the warp's pass (into the sharpening's source), the sharpening into the window's target, and
+  from there into the look's own copy.
+- **The look reads the view where it is.** `R_WarpScaleView` draws into the texture the look reads (`VR_FlatLookSource`) and
+  returns that texture to `VR_FlatLookApply`; with nothing to warp, scale or sharpen it draws nothing and the look reads the
+  scene's colour (TAA). While the gate's picture is drawn over the view (`VR_GateTransitionDraws`) the window's target is
+  used as before. With no antialiasing at all the view is still drawn into the window's target and copied from it.
+- **DLSS's output is read where DLSS wrote it** (`VR_DlssOutput`), by the sharpening or, without it, by the look. It is copied
+  into the scene (`VR_DlssSettle`) under water, with blood or a flash, with no look and no sharpening, and on the first frame
+  after its textures are made (which checks the copy). GL has waited for DLSS already, and D3D12 doesn't write that
+  texture again before the next view's inputs are handed over.
+- **Proof:** a measuring patch warped and looked at every view a second time the old way, from the same scene in the same frame,
+  and compared the window's target bit by bit: 0 pixels differ in DLAA, DLSS Quality and Performance (sharpened or not),
+  TAA, MSAA, FSR, NIS, bilinear and nearest at other render scales, each also where it applies with a flash, the water
+  warp, blood, the menu open, a smaller view, HDR output, frame generation, no tone mapping, 2 to 4 splitscreen seats and
+  a walk through the hub's portal. Made wrong on purpose, the comparison sees it. (The old way's very first run in a
+  game, after hundreds of frames the new way, was off by a last bit or so in 3 % of one view; old or new twice over, or
+  the old way first, never. The comparison runs it a few frames first.)
+- **Gain** (alone on the machine, GPU ms of the whole 3D, the median of 8 triples in one game a view; next less new):
+
+  | | arch | e1m1's start | mg3's hall |
+  |---|---|---|---|
+  | sharpness 1: next, new | 3.38, 3.14 | 2.80, 2.64 | 2.60, 2.43 |
+  | difference (range) | 0.22 (0.08 to 0.44) | 0.19 (0.07 to 0.25) | 0.19 (0.13 to 0.25) |
+  | sharpness 0: next, new | 3.32, 3.10 | 2.71, 2.59 | 2.59, 2.40 |
+  | difference (range) | 0.18 (0.07 to 0.30) | 0.19 (-0.01 to 0.25) | 0.22 (0.06 to 0.31) |
+
+  The look's pass went from 0.17 to 0.07 and the warp's from 0.15 to 0.05; DLSS's own time wanders by 0.1 between blocks, which
+  is most of the ranges.
+- **What DLSS's modes and presets cost** (for information, nothing changed; same run, 3440x1441 at sharpness 1, 3 blocks each; "dlss"
+  is our scope: the inputs, the waits and NVIDIA's work, its output's copy apart). The game asks for no preset, so nvngx_dlss.dll
+  (310.9.16 here) chooses; its choice can't be read back, but for DLAA it costs what J and K do.
+
+  | | arch: 3D | dlss | e1m1's start: 3D | dlss |
+  |---|---|---|---|---|
+  | DLAA, NVIDIA's choice (as now) | 3.07 | 1.18 | 2.54 | 1.21 |
+  | DLAA, preset J | 3.09 | 1.20 | 2.63 | 1.30 |
+  | DLAA, preset K | 3.08 | 1.20 | 2.66 | 1.32 |
+  | DLAA, preset M | 4.68 | 2.81 | 4.10 | 2.79 |
+  | DLAA, preset L | 5.16 | 3.29 | 4.67 | 3.35 |
+  | DLAA, preset E | 2.94 | 1.06 | 2.31 | 0.98 |
+  | DLAA, preset F | 2.84 | 0.97 | 2.34 | 1.02 |
+  | Quality | 2.42 | 1.17 | 2.04 | 1.12 |
+  | Balanced | 2.12 | 1.00 | 1.83 | 1.00 |
+  | Performance | 2.15 | 1.13 | 1.98 | 1.23 |
+
+  DLSS costs about the same in every mode (it follows the output's size): Quality saves 0.5 to 0.65 ms by drawing the world
+  smaller. Their looks were not compared.
+- **The visor's 0.09 ms** is not its panels: they are kept in an atlas and drawn again only when what they show changes. It is
+  the glass each frame: the view behind the panels blurred at half size round them, and the rim over the view's edges.
+## perf2: the hub's stalls: gate picture, menu panels, haze (branch agent/perf2, 2026-12-20)
+
+From the user's trace of vrstart (tracelook's report, items 2, 3 and 6). Timed flat, 3440x1441, DLAA, frame generation 2x, Reflex
+on + boost. NVIDIA's threaded driver: some GL calls in play wait until it has done all it was given, up to about a GPU frame.
+
+- **The gate's picture** (`vr_gatepicture.cpp`): a campaign's change made and mapped a 32 MB buffer, which waited. The job now
+  reads into memory kept from choice to choice, and `pollLoading` sends 64 rows (1 MB) a frame through `GL_Upload`, then the
+  mipmaps; the texture is kept too. Worst frame of a change 11.82 -> 6.98 ms (median of 3 quiet runs a side).
+- **Render targets made in play** (`vr_glutil.cpp`): names come from a reserve filled at a map's load (`gfx::textureName`,
+  `framebufferName`, `topUpNames`), completeness is asked once a format, debug labels are written at the next load or
+  `vr_vram_report` (`labelLater`). It took 3-4 ms of waiting off the main thread when a menu panel's target was remade, but
+  the frame stayed as long until the next two points (9.97 -> 9.88): the wait moved to the frame's end.
+- **What was left of the panel's slow frame: the target deleted and made again at every change** (a probe that kept the sizes lost
+  the slow frames; which of the two costs is not known). A panel now keeps the targets of up to 6 other sizes
+  (`Panel::oldFaces`, `faceOfSize`), deleted at the next map's load; before, a map's panels left theirs behind for good. Worst frame
+  of a change after the first 9.81 -> 7.70 ms (medians of 3 quiet runs a side).
+- **A panel's first change to Arena Mode** 11.46 -> 7.57 ms: not the target (0.00 ms) but the page's first drawing, 7.62 ms, of
+  which 6.97 the CPU painting Difficulty's four emblems. All five emblems in both tones are painted in VR_NewMap's prewarm
+  now ("menu emblems", `menu::prepareIcons`): 27 ms once a session (PC, other games running), at most about 0.3 MB.
+- **The haze's dust** (`vr_amb_sunvol.cpp`) is read from its cached texture always; it was worked out in the shader with Reflex on.
+  With frame generation p50 5.72 -> 5.56 ms, GPU 4.09 -> 3.93; without it 3.98 -> 3.82 and 3.96 -> 3.78, p99 the same. The old
+  comment spoke of long waits with Reflex, and the three slowest single frames of those 12 runs (14.5, 12.9, 10.8 ms) were all
+  cached ones. Repeated without frame generation, not confirmed: the slowest frame of each run 9.3, 9.3, 9.4 ms without the cache,
+  11.0, 9.8, 8.7 with it; p95 5.00 -> 4.70, p99 5.56 both. `tune vr_amb_shafts_dust_cache 0` is the old way.
+- **Look:** dust cached against worked out, paused, three views: mean difference 0.18-0.31 of 255 (the same picture twice:
+  0.00-0.24). The single pixels of up to 170 were the cursor arrow on a menu panel, not the haze.
+- **Tests** (merged with next): hub_picture_test 33/0, vr_worldui_test 12/0, vr_worldui_panels_test 33/0, vr_worldui_map_test nobuttons
+  headset 41/0 and flat 47/0, vr_runpanel_test flat 18/0, vr_gles_readback_test 1487/0, tunables_test 15/0, e1m1 smoke run.
