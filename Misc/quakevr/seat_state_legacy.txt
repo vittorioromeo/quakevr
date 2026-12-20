@@ -4432,13 +4432,16 @@ Quake/vr/vr_weaponwheel_server.cpp|@qcvm 1
 Quake/vr/vr_weaponwheel_server.cpp|@sv 3
 Quake/vr/vr_weather.cpp|@cl 8
 Quake/vr/vr_weather.cpp|@cls 1
-Quake/vr/vr_weather.cpp|@r_refdef 1
+Quake/vr/vr_weather.cpp|@r_refdef 2
 Quake/vr/vr_weather_test.cpp|@cl 3
 Quake/vr/vr_weather_test.cpp|@cls 3
 Quake/vr/vr_weather_test.cpp|@sv 1
 Quake/vr/vr_weatherstudio.cpp|@cl 3
 Quake/vr/vr_weatherstudio.cpp|@cls 2
 Quake/vr/vr_weatherstudio.cpp|@r_refdef 1
+Quake/vr/vr_treesway.cpp|@cl 1
+Quake/vr/vr_wind.cpp|@cl 2
+Quake/vr/vr_windsound.cpp|@cls 1
 Quake/vr/vr_weight.cpp|@cl 2
 Quake/vr/vr_weight.cpp|@cl_entities 1
 Quake/vr/vr_weight.cpp|@seat::current 2

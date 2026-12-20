@@ -1779,8 +1779,11 @@ za::Vector<Item> pageDebugReports()
                   "turned and W, A, S and D walked. Ends on \"texstudio: N passed, M failed\"."),
         command("Weather Test", "vr_weather_test")
             .help("vr_weather_test: on a map with sky and a roof (vrstart): the weather file saved and read again, no drop "
-                  "under a roof, a roof blown open rained through, Rain off, the Weather Studio's buttons; in a file of its "
+                  "under a roof, the gusts of wind as asked, a roof blown open rained through, Rain off, the Weather Studio's buttons; in a file of its "
                   "own. Ends on \"weather_test: N passed, M failed\"."),
+        command("Wind: Gust Now", "vr_wind gust")
+            .help("vr_wind gust: the map's next gust of wind at once (on a map whose weather has gusts: vrstart). vr_wind "
+                  "alone tells the last one and the next."),
         command("Rain: Info", "vr_rain_info").help("vr_rain_info: the drops in this view, and whether it rains where you stand."),
         command("Texture Tweaks: Bake Test", "vr_textweaks_test")
             .help("vr_textweaks_test: the looks' maths, file and families, and a texture of this map baked and put back, its "

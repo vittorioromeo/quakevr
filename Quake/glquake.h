@@ -502,6 +502,7 @@ typedef struct gpuframedata_s {
 	float	lightmapscale[4];	// QVR (brushgrow): the world vertices' lightmap coordinates' scale to the texture now (R_LightmapVScale: y, after a growth in place), unused zw
 	float	carvelook[8][4];	// QVR: carvetex (8: QVR_GEOMOD_LOOKS, asserted in R_SetupView), the carved insides' tuned looks (vr/vr_geomod_rock.cpp VR_GeomodLooksFrame): saturation, colour scale, colour offset, uv scale; a call's QVR_CF_LOOK names its row
 	float	gatepicture[3][4];	// QVR: the hub gate's picture (vr/vr_gatepicture.cpp): its eye (xyz), how much of it shows (w, 0 none); the gate's box
+	float	wind[6][4];	// QVR: the map's gusts of wind (vr/vr_wind.cpp VR_WindFrame), the grass's, the moss's, the boughs', the dust's
 	// QVR END
 } gpuframedata_t;
 

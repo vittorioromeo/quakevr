@@ -707,13 +707,20 @@ def sign_wood(axis, z, key="sign"):
     return t
 
 
-def chamfer_box(x0, y0, z0, x1, y1, z1, c, tex):
+def no_moss(normal, _centre):
+    """`tex_for` of what overhangs cut words (a name plate, a save's board): iron on its faces that look down. The
+    engine hangs moss and roots by itself under stone and wood (vr_amb_moss.cpp, quakevr/ambient_moss.txt), across the
+    words; none under metal."""
+    return T("iron", scale=0.5) if normal[2] < -0.3 else None
+
+
+def chamfer_box(x0, y0, z0, x1, y1, z1, c, tex, tex_for=None):
     pts = []
     for x, sx in ((x0, 1), (x1, -1)):
         for y, sy in ((y0, 1), (y1, -1)):
             for z, sz in ((z0, 1), (z1, -1)):
                 pts += [(x + sx * c, y, z), (x, y + sy * c, z), (x, y, z + sz * c)]
-    return hull(pts, tex)
+    return hull(pts, tex, tex_for)
 
 
 def post(out, x, y, z0, z1, r=4, square=True, tex=None):
@@ -884,18 +891,19 @@ def build_arrival(mw):
     # the quick-start stand: a panel on two posts, facing south
     qx, qy = QUICK
     out.append(box(qx - 40, qy - 4, g + 6, qx + 40, qy + 4, g + 104, sign_wood((1, 0, 0), g + 55)))
-    out.append(box(qx - 50, qy - 6, g + 104, qx + 50, qy + 6, g + 110, wood("beam", (1, 0, 0))))  # (its words: hubtext)
+    out.append(box(qx - 50, qy - 6, g + 104, qx + 50, qy + 6, g + 110, wood("beam", (1, 0, 0)), no_moss))  # (its words: hubtext)
     for sx in (-44, 44):
         post(out, qx + sx, qy, g - 10, g + 104, 4)
     # the Continue lectern, left of the stand (its button: build_entities' last entity), as the campaigns' lecterns
     cx, cy = CONTINUE_STAND
     hw = LECTERN_HALF
     out.append(chamfer_box(cx - hw, cy, g - 6, cx + hw, cy + 22, g + 62, 2, T("block", scale=0.5)))
-    out.append(chamfer_box(cx - hw - 3, cy - 3, g + 62, cx + hw + 3, cy + 25, g + 68, 2, T("trim", scale=0.5)))
+    out.append(chamfer_box(cx - hw - 3, cy - 3, g + 62, cx + hw + 3, cy + 25, g + 68, 2, T("trim", scale=0.5),
+                           no_moss))
     # a board on it, on two iron straps: the save's map, campaign and age are cut into it (build_entities)
     bw, z0, z1 = SAVE_BOARD["half"], g + 68 + SAVE_BOARD["foot"], g + 68 + SAVE_BOARD["foot"] + SAVE_BOARD["tall"]
     out.append(box(cx - bw, cy + 6, z0, cx + bw, cy + 10, z1, sign_wood((1, 0, 0), (z0 + z1) / 2)))
-    out.append(box(cx - bw - 2, cy + 4, z1, cx + bw + 2, cy + 12, z1 + 3, wood("beam", (1, 0, 0))))
+    out.append(box(cx - bw - 2, cy + 4, z1, cx + bw + 2, cy + 12, z1 + 3, wood("beam", (1, 0, 0)), no_moss))
     for k in (-1, 1):
         out.append(box(cx + k * 13 - 1.5, cy + 10, g + 68, cx + k * 13 + 1.5, cy + 12, z1, T("iron", scale=0.5)))
     # a campfire's ring of stones
@@ -1068,7 +1076,7 @@ def build_terrace(mw):
     for lx in LECTERNS_X:
         out.append(chamfer_box(gx + lx - hw, LECTERN_Y, z, gx + lx + hw, LECTERN_Y + 22, z + 62, 2, T("block", scale=0.5)))
         out.append(chamfer_box(gx + lx - hw - 3, LECTERN_Y - 3, z + 62, gx + lx + hw + 3, LECTERN_Y + 25, z + 68, 2,
-                               T("trim", scale=0.5)))
+                               T("trim", scale=0.5), no_moss))
 
 
 def build_bridge(mw):
@@ -1943,7 +1951,7 @@ def name_plate(mw, x, y, z, angle, width, tall, board="sign"):
     def piece(u0, u1, v0, v1, o0, o1, tex):  # along the panel, up, out of it
         xs = (x - dx * o0 + dy * u0, x - dx * o1 + dy * u1)
         ys = (y - dy * o0 + dx * u0, y - dy * o1 + dx * u1)
-        out.append(box(min(xs), min(ys), z + v0, max(xs), max(ys), z + v1, tex))
+        out.append(box(min(xs), min(ys), z + v0, max(xs), max(ys), z + v1, tex, no_moss))  # (or it hangs over the button)
 
     w, h = width / 2, tall / 2
     piece(-w, w, -h, h, 0, PLATE_OUT, sign_wood((abs(dy), abs(dx), 0), z, board))

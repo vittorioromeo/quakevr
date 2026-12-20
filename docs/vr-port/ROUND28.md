@@ -16128,3 +16128,46 @@ The seat test now checks that clock reads leave lazy interpolation storage uncha
   refused and a map that isn't there); hub_start_test 7/0, hub_picture_test 33/0, hub_mode_test 46/0,
   gate_pictures_test 29/0, vr_worldui_map_test headset 38/0, flat 44/0, vr_weather_test 28/0 and 36/0, mp hubmode 17/0, menu paths 0
   missing, build_boundary_test. A step taken before the arch has read its picture from the disk gets the violet.
+
+## gusts: real gusts of wind, the trees' boughs in them, the wind heard (branch agent/gusts, 2026-12-19)
+
+- **One wind** (vr_wind.hpp): now and then a gust, each with its own start, length, strength (0.6 to 1 of the map's `gust`)
+  and way (up to `gustturn` off `winddir`), up in a third of its length and down slower. It comes over the field as a front
+  at `vr_wind_front` units a second, a place at most 1.2 s before or after the map's middle. Run by the game's clock, taken
+  once a host frame: still in a pause, slow in slow motion, the same for both eyes and every seat. The shaders read it from
+  the frame data (`Wind[6]`, `QVR_WIND_GLSL`'s `QvrGust`); the CPU's `gusts::at()` is the same curve. `vr_wind` tells the last
+  and the next, `vr_wind gust` starts the next at once.
+- **Keys** (data/weather.txt, the Weather Studio): `gustmin`, `gustmax` (6 and 16 s), `gustlength` (5 s, each 0.6 to 1.4
+  times it), `gustturn` (25 degrees), `windsound` (1). **`gust` is now the gusts' strength.** Between gusts the drops still
+  sway a little by it, as before. So a line with `gust 0.6` has gusts of 0.36 to 0.6 without a change. No `gust`: none.
+- **Who reads it:** the grass and the moss (bent over the way it blows, on top of their own wind), the dust, embers and
+  steam (carried along: the gusts' sum over time, so nothing jumps), the rain, the trees, the sound. Grass Wind at 0 stills
+  the grass, the moss, the trees and the dust.
+- **The rain's slant:** the drops are carried along and their streaks leaned by up to 1.5 across for 1 down at strength 1
+  (`vr_wind_rain`). The gust is read once a host frame at the head (`gusts::air()`), not at each eye: a place a little
+  further along the front would put a drop elsewhere for the other eye. The shelter map stays the one made for the map's
+  own slant. A drop is asked for where it is each frame, and in a gust both ends of its streak must be in the rain, or it isn't drawn. So the lean could go further without
+  wetting a room: what is lost is drops in the lee of a wall, where a real gust would still reach.
+- **The trees** (vr_treesway.hpp): cut-out faces of brush entities whose texture is named as leaves. The faces sharing one
+  texture placement are one bough, turned about its root with its length kept, so nothing opens at the trunk. Higher
+  boughs swing more. Only the cut-outs' shader has the code (`MODE` alpha test): the opaque surfaces and their depth pre-pass
+  are untouched, and a map without such faces doesn't read the two vertex numbers. Where it is lit, shadowed, marked by
+  decals and blown off stays where it hangs at rest. **Not on the Quest**: compiled out, since the pines already take 2.8 ms there.
+- **The sound** (vr_windsound.cpp): a quiet bed by the steady wind and a loop as loud as the gust at your head, from two
+  halves round you, where the sky is open: weaker the less is open, muffled through walls. With rain or without. It shares
+  the rain's voices and look round (vr_weathersound.hpp); with no rain map the look is ten traces, ten times a second.
+  **The two files are stand-ins made from noise** (make_wind_sounds.py); the author keeps them for now (2026-12-20). No
+  recording was downloaded: the site with the CC0 ones closes its audio to programs. Five to fetch by hand, should he
+  want them: `qvr-kit/scratch/hub/gusts_sounds/index.html`.
+- **Cost** on the PC (mock headset, ThinLTO, alone on the machine, old and new exe in turn, medians of 3 rounds of 200 frames,
+  GPU ms a frame for both eyes): in the grove old 2.467, new calm 2.460, in a gust 2.470: no difference. From the terrace
+  towards the hills old 2.883, new calm 2.718, in a gust 2.334, but the new one's readings spread from 2.10 to 2.86 (the old
+  one's 2.86 to 2.89) with as many draw calls when calm: scatter, not a gain; no sign of a cost. CPU (host) 7.6 to 8.7 ms, within the
+  rounds' spread. Nothing was measured on the Quest.
+- **The hub's name plates** (vrstart_gen.py `no_moss`): the engine hung moss from the pillars' caps across the plates, and
+  from the wooden plates over the buttons under them. Those undersides are iron now, which grows none; none is left round
+  any of the 14 plates and boards (28 strands before), and the nearest to a pillar's plate is 76 units off, so a gust brings none.
+- **Maps without the keys** draw the same as before: e1m1 pixel for pixel, e1m2 as close to the old exe as that is to itself.
+- **Tests:** `vr_weather_test` on vrstart, with run.sh `-Sound` (headset 56 checks, flat 64): 400 gusts drawn within their
+  pauses, lengths, strengths and turns; two watched, the shaders' wind against the CPU's, what they carry against what
+  blew; no drop under a roof at a gust's height; none of it without the keys; the wind heard with the rain off.

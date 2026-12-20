@@ -20,6 +20,7 @@
 #include "glquake.h"
 
 #include "tunables/vr_tunables_rain.hpp"
+#include "tunables/vr_tunables_misc_w.hpp"
 #include "vr_api_render.h"
 #include "vr_geom.hpp"
 #include "vr_glutil.hpp"
@@ -28,6 +29,7 @@
 #include "vr_rainsound.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_weather.hpp"
+#include "vr_wind.hpp"
 
 namespace qvr::rain
 {
@@ -104,6 +106,28 @@ struct Phase
     const float  n   = glm::length(dir);
     dir              = n > 1e-4f ? dir / n : glm::vec2{0.82f, 0.57f};
     return dir * (s * w.gust * za::clamp(vr_rain_gust.value, 0.f, 200.f));
+}
+
+// The gust on the drops, one for every eye (gusts::air): how much further across they go for each unit down, and how
+// far the gusts so far have carried them (within a box as wide as `box`). They really go that way: a drop leaves the
+// rain map's column for the next, and is asked for where it is each frame, so the map stays the one it is.
+struct Blown
+{
+    glm::vec2 slant{0.f}, carried{0.f};
+};
+[[nodiscard]] Blown blownNow(const weather::Weather& w, const float box)
+{
+    Blown b;
+    if (!gusts::gusty())
+    {
+        return b;
+    }
+    const float slant = za::clamp(vr_wind_rain.value, 0.f, 3.f);
+    b.slant           = gusts::air().gust * slant;
+    // (a drop falls at about FALL: the middle of the speeds)
+    const glm::dvec2 far = gusts::air().carried * static_cast<double>(slant * FALL * w.speed);
+    b.carried            = glm::vec2{far - glm::floor(far / static_cast<double>(box)) * static_cast<double>(box)};
+    return b;
 }
 
 [[nodiscard]] int dropsOf(const Layer& l, const weather::Weather& w)
@@ -322,7 +346,9 @@ void draw(const weather::Weather& w)
         GL_Uniform4fFunc(1, l.radius, l.height, nearAt, static_cast<float>(l.seed));
         GL_Uniform4fvFunc(2, 1, &p.part.x);
         GL_Uniform4fvFunc(3, 1, &p.whole.x);
-        GL_Uniform4fFunc(8, sway.x, sway.y, 0.f, plainer);
+        const Blown blown = blownNow(w, 2.f * l.radius);
+        GL_Uniform4fFunc(8, sway.x + blown.carried.x, sway.y + blown.carried.y, 0.f, plainer);
+        GL_Uniform4fFunc(10, blown.slant.x, blown.slant.y, 0.f, 0.f);
         GL_DrawArraysInstancedFunc(GL_TRIANGLES, 0, 6, n);
         rainState.drops += n;
     }
@@ -369,7 +395,8 @@ Count count(const glm::vec3& eye)
     const float     len = za::clamp(vr_rain_length.value * w.length, 0.5f, 200.f);
     for (const Layer& l : LAYERS)
     {
-        const Phase p = phaseOf(l, w.speed);
+        const Phase p     = phaseOf(l, w.speed);
+        const Blown blown = blownNow(w, 2.f * l.radius);
         for (int i = 0; i < dropsOf(l, w); ++i)
         {
             const za::U32   id      = static_cast<za::U32>(i) * 2654435761u + l.seed;
@@ -382,7 +409,7 @@ Count count(const glm::vec3& eye)
             const za::U32 cyc = static_cast<za::U32>(static_cast<int>(m) + static_cast<int>(p.whole[speedOf])) & 0xffffu;
             const glm::vec4 r2 = rand4(id ^ (cyc * 40503u + 77u));
             const float     B  = 2.f * l.radius;
-            glm::vec2       xy = glm::vec2{r2.x, r2.y} * B - slope * z + sway;
+            glm::vec2       xy = glm::vec2{r2.x, r2.y} * B - slope * z + sway + blown.carried;
             xy                 = glm::vec2{eye.x + gmod(xy.x - eye.x + l.radius, B) - l.radius,
                                            eye.y + gmod(xy.y - eye.y + l.radius, B) - l.radius};
             rainmap::Fall f;
@@ -395,13 +422,24 @@ Count count(const glm::vec3& eye)
             {
                 continue;
             }
+            // (a gust's slant: both its ends in the rain, as the shader's)
+            const glm::vec2 slant = slope + blown.slant;
+            const glm::vec3 low{xy - slant * (bottom - z), bottom}, high{xy - slant * (top - z), top};
+            rainmap::Fall   end;
+            if (blown.slant != glm::vec2{0.f} && (!rainmap::fallAt(high, end) || top < end.bottom ||
+                                                  !rainmap::fallAt(low, end) || bottom < end.bottom - 1.f))
+            {
+                continue;
+            }
             ++out.shown;
             out.lowest = za::min(out.lowest, bottom - f.bottom);
             // The world itself asked: the sky straight up along the fall, nothing in between. Blocked there, but open
             // in the middle of its cell: by a roof's edge or in a gap (a cell is all rained on or all dry).
-            const glm::vec3 at{xy - slope * (bottom + 0.3f - z), bottom + 0.3f}; // (along its fall, as the shader's)
-            const float     up  = f.top - 2.f - at.z;
-            const auto      dry = [&](const float dx, const float dy)
+            // (its lower end, up along the map's slant: one column; a blown one's may be up to 1 in that cell's rising ground)
+            const float     lift = 0.3f + (blown.slant != glm::vec2{0.f} ? za::max(0.f, end.bottom - bottom) : 0.f);
+            const glm::vec3 at   = low + glm::vec3{-slope * lift, lift};
+            const float     up   = f.top - 2.f - at.z;
+            const auto      dry  = [&](const float dx, const float dy)
             {
                 const glm::vec3 from = at + glm::vec3{dx, dy, 0.f};
                 return worldtrace::line(from, from + glm::vec3{-slope * up, up}) < 1.f;

@@ -12,7 +12,9 @@
 #include "cvar.h"
 
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/MinMax.hpp"
 
 #include <glm/geometric.hpp>
 #include <glm/vec2.hpp>
@@ -20,6 +22,7 @@
 
 #include "cvars/vr_cvars_misc_r.hpp"
 #include "vr_api_host.h"
+#include "vr_api_render.h"
 #include "vr_geom.hpp"
 #include "vr_rain.hpp"
 #include "vr_rainmap.hpp"
@@ -27,6 +30,8 @@
 #include "vr_testkit.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_weather.hpp"
+#include "vr_wind.hpp"
+#include "vr_windsound.hpp"
 #include "vr_weatherstudio.hpp"
 
 #include <string.h>
@@ -58,6 +63,11 @@ struct Test
     float            players{1.f}; // his vr_rain
     int              clicked{0};
     weather::Weather before;
+    float            gustMost{0.f}, gustApart{0.f}; // watched: the strongest at the middle; the shaders' from the CPU's
+    double           gustTime{0.0}, gustBegan{0.0};
+    glm::vec2        gustWas{0.f};
+    glm::dvec2       gustSum{0.0}, gustFrom{0.0}, gustFar{0.0}; // carried: summed by frame, and as told
+    bool             gustShelter{false};
 };
 Test test; // seat-shared: one test at a time
 
@@ -89,6 +99,11 @@ void data()
     float     strength = 0.f;
     check(wetDark() == vr_rain_wet_dark.value && wetLights() == vr_rain_wet_lights.value, "no line: everyone's wet look");
     check(!wind(dir, strength) && windCode() == 0.f && windStrength(0.7f) == 0.7f, "no line: everyone's own wind");
+    gusts::frame(glm::vec2{0.f});
+    float d[6][4];
+    VR_WindFrame(d);
+    check(!gusts::gusty() && gusts::at(glm::vec2{0.f}) == glm::vec2{0.f} && d[0][2] == 0.f && d[4][2] == 0.f && !windHeard(),
+          "no line: no gusts, the trees still, no wind heard");
     Weather a;
     a.rain  = 2.f;
     a.angle = 10.f;
@@ -230,6 +245,92 @@ void shelter()
     return true;
 }
 
+// The gusts as the weather's line asks: many drawn at once.
+void gustsDrawn()
+{
+    weather::Weather w = weather::now();
+    w.gust             = 0.8f;
+    w.gustMin          = 3.f;
+    w.gustMax          = 9.f;
+    w.gustLength       = 4.f;
+    w.gustTurn         = 30.f;
+    weather::set(w);
+    gusts::Gust lo = gusts::sample(), hi = lo;
+    for (int i = 0; i < 400; ++i)
+    {
+        const gusts::Gust g = gusts::sample();
+        lo.start            = za::min(lo.start, g.start);
+        hi.start            = za::max(hi.start, g.start);
+        lo.length           = za::min(lo.length, g.length);
+        hi.length           = za::max(hi.length, g.length);
+        lo.share            = za::min(lo.share, g.share);
+        hi.share            = za::max(hi.share, g.share);
+        lo.turn             = za::min(lo.turn, g.turn);
+        hi.turn             = za::max(hi.turn, g.turn);
+    }
+    Con_Printf("weather_test: 400 gusts: %.1f to %.1f s between, %.1f to %.1f s long, strength %.2f to %.2f, %.0f to %.0f degrees off\n",
+               lo.start,
+               hi.start,
+               static_cast<double>(lo.length),
+               static_cast<double>(hi.length),
+               static_cast<double>(lo.share * w.gust),
+               static_cast<double>(hi.share * w.gust),
+               static_cast<double>(lo.turn),
+               static_cast<double>(hi.turn));
+    check(lo.start >= 3.0 && hi.start <= 9.0 && hi.start - lo.start > 5.0, "gusts: the pauses in their range, all over it");
+    check(lo.length >= 4.f * gusts::LENGTH_LEAST - 0.01f && hi.length <= 4.f * gusts::LENGTH_MOST + 0.01f &&
+              hi.length - lo.length > 2.f,
+          "gusts: the lengths in theirs");
+    check(lo.share >= gusts::SHARE_LEAST && hi.share <= 1.f && hi.share - lo.share > 0.3f, "gusts: the strengths in theirs");
+    check(lo.turn >= -30.f && hi.turn <= 30.f && hi.turn - lo.turn > 45.f, "gusts: the ways in theirs");
+}
+
+// What the shaders make of the frame's data (QVR_WIND_GLSL's QvrGust) at `p`.
+[[nodiscard]] glm::vec2 shaderGust(const float d[6][4], const glm::vec2& p)
+{
+    glm::vec2 sum{0.f};
+    for (int i = 0; i < 2 && d[0][2] != 0.f; ++i)
+    {
+        const float* const a    = d[1 + i * 2];
+        const float* const b    = d[2 + i * 2];
+        const float        late = (p.x - d[0][0]) * b[0] + (p.y - d[0][1]) * b[1];
+        sum += glm::vec2{a[0], a[1]} * gusts::shape((a[2] - za::clamp(late, -d[0][2], d[0][2])) * a[3]);
+    }
+    return sum;
+}
+
+// A frame of a gust: the same for the shaders as for the rain, the dust and the sound.
+void gustWatched()
+{
+    float d[6][4];
+    VR_WindFrame(d);
+    const glm::vec2 middle{d[0][0], d[0][1]};
+    for (int i = 0; i < 5; ++i)
+    {
+        const float     k = static_cast<float>(i - 2) * 900.f;
+        const glm::vec2 p = middle + glm::vec2{k, -0.7f * k};
+        test.gustApart    = za::max(test.gustApart, glm::length(shaderGust(d, p) - gusts::at(p)));
+    }
+    const glm::dvec2 far = gusts::carried(middle);
+    const double     now = static_cast<double>(d[5][2]);
+    const double     dt  = now - test.gustTime;
+    if (test.gustTime > 0.0)
+    {
+        test.gustSum += glm::dvec2{(gusts::at(middle) + test.gustWas) * 0.5f} * dt;
+    }
+    else
+    {
+        test.gustFrom = far;
+    }
+    test.gustWas  = gusts::at(middle);
+    test.gustTime = now;
+    test.gustFar  = far - test.gustFrom;
+    if (gusts::strongNow() > test.gustMost)
+    {
+        test.gustMost = gusts::strongNow();
+    }
+}
+
 void finish()
 {
     weatherstudio::show(false);
@@ -309,7 +410,55 @@ void frame()
                 check(rainmap::bakeDiffers() == 0, "the tiles' cells the same as column by column");
                 check(rain::lastDrops() > 0, "drops drawn");
                 shelter();
+                gustsDrawn();
                 next();
+                test.step = 20;
+            }
+            break;
+        case 20: // a gust, from its start to its end: one blown now, the map's shortest pause before it
+            if (f == 0)
+            {
+                weather::Weather w = weather::now();
+                w.gust             = 1.f;
+                w.gustMin = w.gustMax = 1.f;
+                w.gustLength          = 2.f;
+                weather::set(w);
+                test.gustBegan = gusts::count();
+                break;
+            }
+            if (f == 2)
+            {
+                gusts::blowNow();
+            }
+            if (f > 2)
+            {
+                gustWatched();
+            }
+            if (gusts::strongNow() > 0.55f && !test.gustShelter)
+            {
+                Con_Printf("weather_test: in a gust of %.2f:\n", static_cast<double>(gusts::strongNow()));
+                test.gustShelter = true;
+                test.roofs.clear();
+                shelter();
+            }
+            if (gusts::count() - test.gustBegan >= 2.0 || f > LONGEST * 3)
+            {
+                Con_Printf("weather_test: %d gusts watched, the strongest %.2f; the shaders' apart by %.4f; carried %.3f, summed %.3f\n",
+                           static_cast<int>(gusts::count() - test.gustBegan),
+                           static_cast<double>(test.gustMost),
+                           static_cast<double>(test.gustApart),
+                           glm::length(test.gustFar),
+                           glm::length(test.gustSum));
+                check(gusts::count() - test.gustBegan >= 2.0, "gusts: they come");
+                check(test.gustMost >= gusts::SHARE_LEAST * 0.95f && test.gustMost <= 1.f,
+                      "gusts: as strong as they should be");
+                check(test.gustShelter, "gusts: the rain looked at in one");
+                check(test.gustApart < 0.005f, "gusts: the same for the shaders, the rain, the dust and the sound");
+                check(glm::length(test.gustFar - test.gustSum) < 0.02 + 0.02 * glm::length(test.gustSum),
+                      "gusts: what they carry is what blew");
+                data();
+                next();
+                test.step = 3;
             }
             break;
         case 3:
@@ -343,13 +492,19 @@ void frame()
             Cvar_SetValueQuick(&vr_rain, 0.f);
             next();
             break;
-        case 5:
-            if (f >= 30)
+        case 5: // (the wind alone looks round by its own traces, a few a look)
+            if (f >= 30 && (windsound::now().files == 0 || windsound::now().voices > 0 || f > LONGEST))
             {
                 check(!weather::raining() && !weather::mapWanted() && weather::wetGate() == 0.f &&
                           rain::lastDrops() == 0 && rain::lastSplashes() == 0,
                       "off: nothing drawn");
                 check(rainsound::now().voices == 0, "off: nothing heard");
+                const windsound::Now& s = windsound::now();
+                Con_Printf("weather_test: the wind without rain: %d sound files, %d voices, open %.2f\n",
+                           s.files,
+                           s.voices,
+                           static_cast<double>(s.open));
+                check(s.files == 0 || s.voices > 0, "the rain off: the wind still heard");
                 Cvar_SetValueQuick(&vr_rain, 1.f);
                 next();
             }

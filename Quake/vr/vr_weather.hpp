@@ -28,7 +28,7 @@ struct Weather
     float angle{0.f};    // degrees off straight down, the way the wind blows
     float windDir{35.f}; // degrees: the way the wind blows to (0 +X, 90 +Y); 35: as the grass always swayed
     float wind{-1.f};  // the grass's, moss's and dust's wind, times the player's Grass Wind (below 0: not set, as ever)
-    float gust{0.f};   // 0..1: how much the rain sways in gusts
+    float gust{0.f};   // 0..1: how strong its gusts of wind are (vr_wind.hpp; 0: none)
     float splash{1.f}; // splashes and rings, times
     float sound{1.f};  // how loud, times
     float wet{0.f};    // 0..1: how wet what rain can reach looks (rain or not: a night after it); vr_glsl_wet.h
@@ -36,6 +36,11 @@ struct Weather
     float wetDark{-1.f};   // 0..0.95: how much darker stone and wood get wet (below 0: not set, vr_rain_wet_dark)
     float wetLights{-1.f}; // how strongly lights lie on wet ground, times (below 0: not set, vr_rain_wet_lights)
     float drops{1.f};      // how often single drops are heard, times (0 never)
+    float gustMin{6.f};    // seconds from one gust's end to the next: at least,
+    float gustMax{16.f};   // ... at most
+    float gustLength{5.f}; // seconds: a gust's length, about
+    float gustTurn{25.f};  // degrees: how far off winddir a gust may blow, either way
+    float windSound{1.f};  // how loud the wind is heard, times (a map with a wind of its own or gusts)
     za::String other;      // keys this version doesn't know, as written (" snow 1")
 };
 
@@ -64,6 +69,8 @@ void                         set(const Weather& w); // live, not written
 [[nodiscard]] bool ownEntry();
 // Whether it rains here: the toggle on, a map with rain.
 [[nodiscard]] bool raining();
+// Whether the wind is heard here: a map with a wind of its own or gusts (the rain's toggle is nothing to it).
+[[nodiscard]] bool windHeard();
 // Whether the rain map is wanted: rain, or a wet look (the toggle on).
 [[nodiscard]] bool mapWanted();
 

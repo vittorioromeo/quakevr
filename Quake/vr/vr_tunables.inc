@@ -4062,6 +4062,14 @@ QVR_TUNABLE(vr_rain_cell, "8") // units: a cell of the rain's height map, where 
 QVR_TUNABLE(vr_rain_budget, "0.25") // ms a frame: the height map's cells worked out again after a carve or a door
 QVR_TUNABLE(vr_rain_volume, "0.5") // how loud the rain is at a map's sound 1
 QVR_TUNABLE(vr_rain_open_radius, "420") // units: how far round you the sky's openings are heard through
+QVR_TUNABLE(vr_wind_front, "900") // units/s: how fast a gust of a map's wind (vr_wind.cpp; data/weather.txt) comes over the field
+QVR_TUNABLE(vr_wind_grass, "2.4") // radians: how far the strongest gust bends the grass over
+QVR_TUNABLE(vr_wind_moss, "1.6") // how far out it blows the hanging moss (a share of its length)
+QVR_TUNABLE(vr_wind_trees, "1.1") // how far it swings a tree's boughs (a share of their length)
+QVR_TUNABLE(vr_wind_trees_calm, "0.02") // ... and how far they nod in a map's steady wind
+QVR_TUNABLE(vr_wind_rain, "1.5") // units: how much further across a drop goes for each unit down in it
+QVR_TUNABLE(vr_wind_dust, "45") // units/s: how fast it carries dust, embers and steam
+QVR_TUNABLE(vr_wind_volume, "0.5") // how loud the wind is at a map's windsound 1
 QVR_TUNABLE(vr_moss_density, "1") // hanging moss (vr_amb_moss.cpp): strands, times the level's (Low 0.5, Medium 1, High 1.6)
 QVR_TUNABLE(vr_moss_length, "1") // its strands' length, times the level's (Low 0.75, Medium 1, High 1.25)
 QVR_TUNABLE(vr_moss_distance, "1") // its draw distance, times the level's (Low 500, Medium 800, High 1200 units)

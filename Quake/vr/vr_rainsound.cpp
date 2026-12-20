@@ -27,9 +27,11 @@
 #include "vr_surface_material.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_weather.hpp"
+#include "vr_weathersound.hpp"
 
 namespace qvr::rainsound
 {
+using namespace weathersound; // (the voices, the look round)
 namespace
 {
 
@@ -60,29 +62,13 @@ constexpr const char* soundFiles[SoundCount] = {
     "drop4",
 };
 
-constexpr int    SIDES             = 4; // the bed's
-constexpr int    NEARBY            = 3; // the places round you
-constexpr int    VOICES            = SIDES + 1 + NEARBY;
-constexpr int    ROOF              = SIDES; // its voice
-constexpr int    ENTITY            = -4000; // the voices' own entity numbers, downwards (no entity's)
-constexpr int    CHANNEL           = 7;     // (a loop's: a new one on it takes the old one's place)
-constexpr double STEP              = 0.1;   // seconds between looks
-constexpr float  FADE              = 0.45f; // seconds a voice takes from nothing to full
-constexpr float  EAR_LEVEL         = 0.01f; // under this a voice is let go
-constexpr float  NEAR_MOST         = 300.f; // units: a place farther than this is given up
-constexpr float  ROOF_REACH        = 600.f; // units: no roof higher than this is heard
-constexpr float  SIDE_PITCH[SIDES] = {0.93f, 1.02f, 0.975f, 1.07f}; // (one recording four times over: never in step)
-
-struct Voice
-{
-    channel_t* ch{nullptr};
-    sfx_t*     sfx{nullptr}; // playing, or to play
-    glm::vec3  at{0.f};
-    float      level{0.f}, want{0.f};
-    float      pitch{1.f};
-    sfx_t*     nextSfx{nullptr}; // another place waiting for this one to fade out
-    glm::vec3  nextAt{0.f};
-};
+constexpr int   NEARBY            = 3; // the places round you
+constexpr int   VOICES            = SIDES + 1 + NEARBY;
+constexpr int   ROOF              = SIDES; // its voice
+constexpr int   ENTITY            = -4000; // the voices' own entity numbers, downwards (no entity's)
+constexpr float NEAR_MOST         = 300.f; // units: a place farther than this is given up
+constexpr float ROOF_REACH        = 600.f; // units: no roof higher than this is heard
+constexpr float SIDE_PITCH[SIDES] = {0.93f, 1.02f, 0.975f, 1.07f}; // (one recording four times over: never in step)
 
 struct State
 {
@@ -103,12 +89,6 @@ State state; // seat-shared: the listener's rain
     return static_cast<float>(((w >> 22u) ^ w) >> 8u) * (1.f / 16777216.f);
 }
 
-[[nodiscard]] channel_t* playing(const Voice& v, const int i)
-{
-    channel_t* ch = v.ch;
-    return ch && v.sfx && ch->sfx == v.sfx && ch->entnum == ENTITY - i && ch->entchannel == CHANNEL ? ch : nullptr;
-}
-
 void stopAll()
 {
     if (!state.playing)
@@ -118,11 +98,7 @@ void stopAll()
     S_MixJoin();
     for (int i = 0; i < VOICES; ++i)
     {
-        if (channel_t* ch = playing(state.voices[i], i))
-        {
-            ch->sfx = nullptr;
-        }
-        state.voices[i] = Voice{};
+        stop(state.voices[i], ENTITY - i);
     }
     state.playing = false;
 }
@@ -148,97 +124,30 @@ void stopAll()
     return tx ? debris::materialOf(tx->name) : debris::Material::Other;
 }
 
-void drive(Voice& v, const int i, const float volume, const float dt)
-{
-    if (v.nextSfx && v.level <= EAR_LEVEL)
-    {
-        if (channel_t* ch = playing(v, i))
-        {
-            ch->sfx = nullptr;
-        }
-        v.ch      = nullptr;
-        v.sfx     = v.nextSfx;
-        v.at      = v.nextAt;
-        v.nextSfx = nullptr;
-    }
-    const float want = v.nextSfx ? 0.f : v.want;
-    v.level += za::clamp(want - v.level, -dt / FADE, dt / FADE);
-    channel_t* ch = playing(v, i);
-    if (!v.sfx || v.level * volume <= EAR_LEVEL)
-    {
-        if (ch)
-        {
-            ch->sfx = nullptr;
-        }
-        v.ch = nullptr;
-        return;
-    }
-    if (!ch)
-    {
-        vec3_t org;
-        geom::store(v.at, org);
-        S_StartSoundPitch(ENTITY - i, CHANNEL, v.sfx, org, volume * v.level, 0.6f, v.pitch);
-        v.ch = nullptr;
-        for (int c = NUM_AMBIENTS; c < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; ++c)
-        {
-            channel_t& o = snd_channels[c];
-            if (o.sfx == v.sfx && o.entnum == ENTITY - i && o.entchannel == CHANNEL)
-            {
-                v.ch = &o;
-                break;
-            }
-        }
-        state.playing = true;
-        return;
-    }
-    ch->master_vol = static_cast<int>(za::min(1.f, volume * v.level) * 255.f);
-    geom::store(v.at, ch->origin);
-    state.now.voices++;
-}
-
 // The four sides: how open each is, and where from.
 void lookBed(const glm::vec3& head)
 {
-    const float radius = za::clamp(vr_rain_open_radius.value, 64.f, 2048.f);
-    const bool  under  = rainmap::rainsAt(head);
-    float       open   = 0.f;
+    const Open& round = look(head);
     for (int s = 0; s < SIDES; ++s)
     {
-        float     got = 0.f, all = 0.f;
-        glm::vec3 from{0.f};
-        for (int k = 0; k < 12; ++k)
-        {
-            const float     a = (static_cast<float>(s) + (static_cast<float>(k % 3) - 1.f) * 0.3f) * 1.5707963f;
-            const float     r = radius * (0.12f + 0.25f * static_cast<float>(k / 3));
-            const float     w = 1.f / (1.f + r * (3.f / radius));
-            const glm::vec3 p = head + glm::vec3{za::cos(a) * r, za::sin(a) * r, 0.f};
-            all += w;
-            if (rainmap::rainsAt(p))
-            {
-                got += w;
-                from += p * w;
-            }
-        }
-        Voice& v = state.voices[s];
-        v.sfx    = v.sfx ? v.sfx : state.sfx[Bed];
-        v.pitch  = SIDE_PITCH[s];
+        const Side& side = round.sides[s];
+        Voice&      v    = state.voices[s];
+        v.sfx            = v.sfx ? v.sfx : state.sfx[Bed];
+        v.pitch          = SIDE_PITCH[s];
         // (in the rain yourself: it is all round you whatever the walls)
-        const float share = za::min(1.f, got / all * 1.15f);
-        v.want            = 0.5f * (under ? za::max(share, 0.55f) : share);
-        if (got > 0.f)
+        v.want = 0.5f * (round.under ? za::max(side.share, 0.55f) : side.share);
+        if (side.share > 0.f)
         {
-            const glm::vec3 to = from / got;
-            v.at               = v.level > EAR_LEVEL ? v.at + (to - v.at) * 0.35f : to;
+            v.at = v.level > EAR_LEVEL ? v.at + (side.from - v.at) * 0.35f : side.from;
         }
-        else if (under)
+        else if (round.under)
         {
             const float a = static_cast<float>(s) * 1.5707963f;
             v.at          = head + glm::vec3{za::cos(a), za::sin(a), 0.3f} * 64.f;
         }
-        open += share * (1.f / static_cast<float>(SIDES));
     }
-    state.now.open = open;
-    state.now.bed  = open;
+    state.now.open = round.all;
+    state.now.bed  = round.all;
 }
 
 void lookRoof(const glm::vec3& head)
@@ -363,11 +272,9 @@ void prepare()
     for (int i = 0; i < SoundCount; ++i)
     {
         state.sfx[i] = nullptr;
-        char name[64];
-        q_snprintf(name, sizeof(name), "sound/vr/weather/%s.wav", soundFiles[i]);
-        if (weather::raining() && COM_FileExists(name, nullptr))
+        if (weather::raining())
         {
-            state.sfx[i] = S_PrecacheSound(name + 6);
+            state.sfx[i] = load(soundFiles[i]);
             state.now.files += state.sfx[i] ? 1 : 0;
         }
     }
@@ -409,9 +316,10 @@ void frame()
     state.now.nearby = 0.f;
     for (int i = 0; i < VOICES; ++i)
     {
-        drive(state.voices[i], i, volume, dt);
+        state.now.voices += drive(state.voices[i], ENTITY - i, volume, dt) ? 1 : 0;
         state.now.nearby += i > ROOF ? state.voices[i].level : 0.f;
     }
+    state.playing = state.playing || state.now.voices > 0;
     singleDrop(head, w.drops * za::clamp(w.rain, 0.f, 3.f), volume);
 }
 
