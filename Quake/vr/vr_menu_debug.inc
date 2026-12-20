@@ -2669,6 +2669,8 @@ za::Vector<Item> pageDebugReports()
                   "real keys (Escape cancels, a key pressed while a row waits reaches nothing else, the Keys menu's "
                   "rule), Reset; then the Controller Bindings screen on the wall: an action picked, Reset to Defaults. "
                   "Prints \"worldui_keys_test: N passed, M failed\"."),
+        command("Test World Panels' Pictures", "vr_worldui_face_test")
+            .help("vr_worldui_face_test (in front of two menu panels, as in vrstart's hut): what each panel shows against its whole menu drawn afresh in the same frame, every pixel: the pointer still, moving, gone, on two panels, a slider dragged. Ends \"worldui_face_test: N passed, M failed\"."),
         command("Test Idle World Panels", "vr_worldui_idle_test")
             .help("vr_worldui_idle_test (map vrtutorial): its panel drawn afresh every frame, then moved in front of you, behind you "
                   "(culled, then vr_worldui_cull 0), far ahead and back: redraws, wall traces and queued draws counted (worldui_idle: "
