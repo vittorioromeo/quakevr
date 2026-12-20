@@ -16387,3 +16387,30 @@ included (about 30 ns each).
   under 0.01 each.
 - **Left for another day:** the armour leather's solves started at relink instead of at the first draw (vr_agarmor.cpp),
   at most the 0.06 and 0.03 above, and only where the CPU is the limit.
+
+## The opaque world's shading split by parts; the wet ground's empty work left out (branch agent/perf4, 2026-12-20)
+
+- **The split** (`world+brush`: the depth pre-pass and the opaque shading; 3440x1441 DLAA, one part switched off and on inside
+  one game; a busy machine, so hints): e1m1's computer room 0.78 ms and mg3 map1's hall 0.66: retro textures 0.20 / 0.14,
+  normal maps with parallax 0.14 / 0.18, the map lights' shadows 0.16 / 0.08, dynamic AO 0.05 / 0.03, retro lighting 0.03 /
+  0.04, the rest 0.02 or less; all of them off 0.25 / 0.23. Their code compiled out on top of that: 0.01 to 0.02, so on this
+  GPU an untaken branch costs next to nothing (the Quest's lite forms have nothing to give the PC).
+- **The wet ground**: about 0.3 ms of the hub's 1.0 to 1.2 (arch, bridge, where the machine was quiet enough to say); its
+  mirrored lights 0.05 to 0.09 of that. The hub's other parts are not settled yet: the base wandered too much.
+- **What (a) and (b) gave** in the one steady trial (arch, 12 blocks in one game): 0.99 to 0.95 ms with (a), nothing more
+  with (b). Pines and bridge within their noise. Small; the quiet run decides whether it is worth its 4 shorts a cell.
+- **(a) Where every cell near says the same.** Each wet pixel took 4 noises and 8 reads of the rain map to find how wet it is.
+  The rain map's texture now holds, in rows past its cells, the heights below which no cell the shader could look at from there
+  is rained on and above which every one is (4 cells each way for floors, 5 for walls at 8 units a cell): one read settles it.
+  Made with the map's cells on their job; a cell traced again widens the heights round it. The puddles' noise is left out
+  on walls and barely damp places. Settled without a closer look: 10 to 73 % of the wet pixels (terrace from above 57 to 73 %,
+  arch 30 to 51 %, bridge 17 to 30 %); steep slopes and what stands beside a wall still look closely, rightly.
+- **(b) Mirrored lights** out of reach or behind the surface are skipped before their exp and smoothstep.
+- **Memory:** the PC's rain map twice as large (8 more bytes a cell, 10 MB more at the very most, on the GPU and in RAM).
+- **Proof:** a measuring patch worked every wet pixel out both ways in the same frame and compared the bits of all that leaves
+  the block: 0 of 0.4 to 0.9 million pixels differ in each of 24 views, flat and headset; made wrong on purpose the check
+  sees it. The weather test has a check that no cell's reach leaves out a cell near it.
+- **Tried and dropped:** blocks of 2 x 2 cells in a mip level (settled only 13 to 40 %); places outside the rain map (none seen).
+- **Read, nothing to build:** the map lights' shadows already skip lights with no moving caster on the CPU and faces
+  without one in the shader (a light left out of the screen tiles its moving faces cannot reach would give the same picture:
+  that is the tiles' build, not the shader); the retro textures read one texel inside a block and two or four on its edges only.
