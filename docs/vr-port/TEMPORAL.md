@@ -1073,7 +1073,8 @@ What 9b.4 says about GL's part after NGX (the upright compute pass, the real fra
   generation itself and the GL <-> D3D hand-overs round it are the cost.
 - **The images are drawn into the swapchain by Direct3D** (`dlss/qvr_present.hlsl`, `drawInto`): the right way up, the
   real frame's HUD over the generated one, HDR output's scale undone. GL makes one copy of the finished frame, signals,
-  and goes on with the next frame while NGX runs. A frame has two hand-overs fewer (GL's wait after NGX and its signal),
+  and the main thread goes on with the next frame. (On the GPU the two don't overlap: a GL pass that NGX's list lands in
+  stands still for all of it. A pass of 0.05 ms took 3.3 ms in a Tracy capture.) A frame has two hand-overs fewer (GL's wait after NGX and its signal),
   and present()'s first wait is skipped when GL's wait before DLSS's inputs already covers the set (`lockForGLAfter`).
   The shaders are committed compiled (`dlss/qvr_present_shaders.h`): after a change to the .hlsl run
   `Misc/quakevr/make_present_shaders.py` (the Windows SDK's fxc).
