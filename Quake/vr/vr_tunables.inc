@@ -4002,7 +4002,7 @@ QVR_TUNABLE(vr_amb_webs_cut_pieces, "3") // cobwebs: loose pieces of silk a cut 
 QVR_TUNABLE(vr_amb_webs_cut_life, "4") // s: a loose piece drifts down, lies, and has faded by this
 QVR_TUNABLE(vr_amb_webs_body_tear, "1") // cobwebs: you, your hands and slow monsters pushing through a web stretch it, then its threads snap (0: they pass through)
 QVR_TUNABLE(vr_amb_webs_body_stretch, "8") // units: how far a web gives under a push before its threads snap (more: tougher webs)
-QVR_TUNABLE(vr_amb_flies_delay, "4") // flies (ambwebs, vr_amb_flies.cpp): s a corpse or gib lies still before its flies come
+QVR_TUNABLE(vr_amb_flies_delay, "16") // flies (ambwebs, vr_amb_flies.cpp): s a corpse or gib lies still before its flies come
 QVR_TUNABLE(vr_amb_flies_count, "0.8") // flies: a swarm's flies, times (Low 5, Medium 8, High 12 on a corpse; a gib half)
 QVR_TUNABLE(vr_amb_flies_swarms, "1") // flies: the most swarms at once (the nearest you), times (Low 4, Medium 8, High 16)
 QVR_TUNABLE(vr_amb_flies_size, "0.3") // units: a fly's size (a dark speck)

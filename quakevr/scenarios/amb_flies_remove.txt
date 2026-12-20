@@ -8,4 +8,4 @@ notarget
 give "Toolgun" main
 spawn "Grunt" 200 0
 cvar vr_agrunt_repl 0
-hint Pick the toolgun's Remove tool and remove the grunt ahead, then wait about 10 seconds by where it stood: no flies come (a killed grunt's corpse gets them after about 4 seconds).
+hint Pick the toolgun's Remove tool and remove the grunt ahead, then wait about 20 seconds by where it stood: no flies come (a killed grunt's corpse gets them after about 16 seconds).
