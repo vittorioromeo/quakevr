@@ -761,3 +761,5 @@ Quake/net_transport.c|room_status NativeProcess Read-only datagram driver status
 Quake/net_transport.c|portCheckBriefs NativeProcess Constant display strings for port status.
 Quake/vr/vr_pose_hosts.cpp|poseHosts LocalSink Immutable local physics and studio operations registered once at startup.
 Quake/vr/vr_ragtool_session.cpp|localWorkbench LocalSink One local workbench, bound at engine startup. Read-only model list and explicit owner checks for camera, hand and overlay.
+Quake/vr/vr_scenario_session.cpp|localRunner LocalSink Startup binding of the local test runner and read-only scene status.
+Quake/vr/vr_scenario_view.cpp|config Cache Command-line test settings are excluded during a local config write. Holds the live string pointers only until the write finishes.

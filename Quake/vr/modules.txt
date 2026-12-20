@@ -448,6 +448,7 @@ server authoritative vr/vr_flatkick_stomp vr/vr_flatkick_tilt
 server authoritative vr/vr_magholster_test vr/vr_scenario
 client local vr/vr_rigstudio_swing vr/vr_rigstudio_strike vr/vr_textweaks_test
 client local vr/vr_magholster_test_client vr/vr_scenario_view
+shared process vr/vr_scenario_session
 client local vr/vr_rigseq vr/vr_waveeditor
 server authoritative vr/vr_rigseq_server vr/vr_wave_catalog
 client local vr/vr_arenacards vr/vr_arenaxray

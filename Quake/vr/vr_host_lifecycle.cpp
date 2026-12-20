@@ -189,10 +189,7 @@ extern "C" void VR_ServerInit()
     geomodprotect::registerCommands();
     carveislandstest::registerCommands();
     box3d::init();
-    if (isDedicated)
-    {
-        Cmd_AddCommand("vr_scenario", [] { scenario::command(nullptr); });
-    }
+    scenario::registerRunner();
     voicechat::serverInit();
     closequarters::init();
     rangerhead::init();
