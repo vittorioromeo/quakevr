@@ -9,7 +9,7 @@ trodden earth path and a dark lake, all drawn here (nobody else's picture).
     qvr_hubstone2   the way to the arch and the bridge: dressed slabs, smoother where people walk (128 x 256)
     qvr_hubstone3   the terrace's border: a course of small setts (128 x 32)
     qvr_hubdirt     the paths: dark trodden earth, flat stones sunk in it (128 x 128)
-    *qvr_hubwater   the lake: nearly black blue, little contrast (64 x 64)
+    *qvr_hubwater   the lake: dark blue, one brightness all over (256 x 256)
 - quakevr/textures_quetoo/qvr_hub*: each ground texture's material, read by the game's external maps (vr_extmaps.cpp;
   Quetoo's own files there are not touched): _norm.png (the bumps, the height in its alpha; RELIEF times the
   picture's size), _spec.png (the little gloss dry stone has, none in joints and pits), .mat (how bright and how tight
@@ -37,9 +37,10 @@ MATS = os.path.join(ROOT, "quakevr", "textures_quetoo")
 
 STONE = (25, 18, 12)     # one quarry: every stone texture's colour
 JOINT = (3, 3, 3)
-# The lake's palette entries. Quake's palette has no dark blue-green: of all its entries the nearest to the lake's colours
-# were blues, greys and greens by turns, a fifth of the texels green, seen as green spots on the water.
-WATER_ENTRIES = (32, 33, 34, 221, 222, 223)
+# The lake's palette entries: two dark blues as bright as each other, (19, 19, 27) and (19, 19, 31). The palette's next
+# darker blue is 11, its next brighter one 27: any step between them is a hard-edged blotch on the water, repeated with
+# the texture (and with all its entries to choose from a fifth of the texels were green).
+WATER_ENTRIES = (33, 222)
 RELIEF = 2               # the normal maps' texels to one of the texture's (its neighbours' have 4)
 
 
@@ -163,10 +164,9 @@ def hubdirt():
 
 
 def hubwater():
-    w = h = 64
-    xs, ys = np.meshgrid(np.arange(w) / w * 2 * np.pi, np.arange(h) / h * 2 * np.pi)
-    v = np.sin(xs + np.sin(ys) * 1.3) + np.sin(ys * 2 + np.sin(xs) * 1.2) + 0.6 * fbm(w, h, 4501, 7)
-    return mix(grey(w, h, (7, 13, 18)), (16, 27, 35), v * 0.20 + 0.45)
+    # broad drifts of the two blues and nothing else: the ripples, the moon and the rain on it are the game's to draw
+    v = noise(256, 256, 71, 14)
+    return np.where((v < np.quantile(v, 0.4))[..., None], (19.0, 19.0, 27.0), (19.0, 19.0, 31.0))
 
 
 # name, builder, the bumps' depth in texels, .mat's specularity (times the gloss map) and hardness (times Blinn's 32)

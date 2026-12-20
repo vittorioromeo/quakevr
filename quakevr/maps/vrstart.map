@@ -92115,7 +92115,7 @@
 {
 "classname" "func_vr_tip"
 "tipname" "vs2_welcome"
-"message" "Welcome! Walk with the stick and follow\nthe torches up to the campaigns."
+"message" "Welcome! Walk with the stick and follow\nthe torches up to the campaigns.{flat}Welcome! Walk with {key:+forward} {key:+moveleft} {key:+back} {key:+moveright}\nand follow the torches up to the campaigns."
 "distance" "260"
 "origin" "-1200 -1210 64"
 }
@@ -92703,7 +92703,7 @@
 {
 "classname" "func_vr_tip"
 "tipname" "vs2_campaign"
-"message" "Press a campaign's stone with your hand,\nthen walk into the teleporter."
+"message" "Press a campaign's stone with your hand,\nthen walk into the teleporter.{flat}Walk into a campaign's stone to choose it,\nthen walk into the teleporter."
 "distance" "220"
 "origin" "-1260 -110 162"
 "target" "vr_activestartpaknameidx 0; echo Quake selected: step into the teleporter\n"
@@ -92906,7 +92906,7 @@
 {
 "classname" "func_vr_tip"
 "tipname" "vs2_range"
-"message" "Grip a gun from the bench with either hand.\nHold a box of ammunition to a holster to load."
+"message" "Grip a gun from the bench with either hand.\nHold a box of ammunition to a holster to load.{flat}Press {key:vr_flat_key_grab} at a gun on the bench to take it,\nand at a box of ammunition."
 "distance" "200"
 "origin" "453 -40 110"
 }
@@ -93015,7 +93015,7 @@
 {
 "classname" "func_vr_tip"
 "tipname" "vs2_ladder"
-"message" "Grip a rung with an empty hand and pull\ndown to climb. Let go to drop."
+"message" "Grip a rung with an empty hand and pull\ndown to climb. Let go to drop.{flat}Walk into the rungs to climb them;\nback (or look down) climbs down."
 "distance" "160"
 "origin" "1160 -674 116"
 }

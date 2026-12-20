@@ -273,7 +273,7 @@ origin. "targetname": only the tip's own name (when it has no tipname): nothing 
 the tip follows (a map made when it was gets a developer warning). "tipname": names this tip (its name in
 tips_seen.txt; use it when two tips follow the same thing, or to try it with vr_tips_test). "tip_size": its text
 size (0: the player's setting). "tip_delay": seconds he must stay near before it shows (0: at once; -1 or unset: the
-player's setting). REPEAT: shown every time he comes near. HOLOGRAM: in the wrist gadget's hologram instead of the
+player's setting; with TRIGGERED: seconds after it was fired). REPEAT: shown every time he comes near. HOLOGRAM: in the wrist gadget's hologram instead of the
 floating screen. ANYANGLE: shown even out of the view angle or hidden from his eyes. TRIGGERED: not shown until its "targetname" is
 fired (a monster's death, a crate broken...); then as any tip (the tutorial's "take its rifle"). GRABBED: not shown
 until a hand takes what it follows (its target: an item's targetname, a vr_crate's contents_name), then on it at once

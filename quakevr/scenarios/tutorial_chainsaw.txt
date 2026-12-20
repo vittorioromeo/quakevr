@@ -1,0 +1,8 @@
+# tutorial_chainsaw: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". tuttips (ROUND28):
+# vrtutorial's lesson 12, facing the chainsaw on the floor by the blades' table (t3_chainsaw).
+# Test: Misc/quakevr/tutorial_steps_test.sh.
+title Tutorial lesson 12: the chainsaw
+map vrtutorial
+start 1790 -350 -120 200
+god
+hint The chainsaw lies on the floor in the corner ahead, by the blades' table. Its green screen comes up once this text is gone: take the saw, start it and cut the dummy.

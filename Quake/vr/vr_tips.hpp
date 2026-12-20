@@ -51,10 +51,12 @@ struct MapTip
     glm::vec3  pos{0.f};      // its fixed point (or where it started, when it follows an entity)
     int        ent{-1};       // the client entity it follows (its origin and model box, live); -1: a fixed point;
                               // goneEntity: it followed one that is gone
-    float      distance{0.f}; // how near you must come, units (0: vr_tips_distance)
-    float      size{0.f};     // the screen's text size (0: vr_tips_size)
-    float      delay{-1.f};   // seconds you must stay near and see it (below 0: vr_tips_delay)
+    float distance{0.f};      // how near you must come, units (0: vr_tips_distance)
+    float size{0.f};          // the screen's text size (0: vr_tips_size)
+    float delay{-1.f};        // seconds you must stay near and see it (below 0: vr_tips_delay); a TRIGGERED tip's:
+                              // seconds after it was fired (then near and seen for vr_tips_delay at most)
     int        flags{0};      // Flags
+    double     firedAt{-1.0}; // client: realtime as it was let out of its wait (below 0: not here, a save's)
     bool       shownNear{false}; // client: a Repeat tip shown, and the player not yet gone out of its range since
     za::String followClass;      // server: the classname of the entity it follows (another in its slot: gone)
 };
@@ -83,6 +85,9 @@ void clientWriteAll(sizebuf_t* msg); // the client's list, into a demo recorded 
 
 // Once a frame, after the frame's texts are cleared (VR_BeginFrame): a tip due shown, the one showing laid out.
 void frame();
+
+// Flat-screen play: the part of the view the tip's screen was drawn in (text3d::drawTipScreens; vr_tips_test shown).
+void placedAt(const glm::vec4& share);
 
 // vr_tips_reset: every tip as never shown (and the one showing gone).
 void reset_f();

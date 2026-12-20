@@ -7,6 +7,7 @@
 #include "vr_api_phys.h" // (VR_ClientCarvedLine)
 #include "vr_cvars.hpp"
 #include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 #include <glm/common.hpp>
 #include <glm/exponential.hpp>
 #include <glm/geometric.hpp>
@@ -22,6 +23,7 @@
 #include "keys.h"
 #include "host.h"
 #include "vr_files.hpp"
+#include "vr_flatplay.hpp"
 #include "vr_gadget.hpp"
 #include "vr_hands.hpp"
 #include "vr_mem.hpp"
@@ -30,8 +32,10 @@
 #include "vr_protocol.hpp"
 #include "vr_text3d.hpp"
 #include "vr_units.hpp"
+#include "tunables/vr_tunables_misc_t.hpp"
 #include "vr_walltorch.hpp"
 #include "vr_worldtext.hpp"
+#include "vr_worldui.hpp"
 #include "vr_geom.hpp"
 
 #include "Zancle/Algorithm/LowerBound.hpp"
@@ -39,6 +43,7 @@
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Exchange.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
@@ -67,7 +72,9 @@ struct Tip
 
 constexpr Tip tips[] = {
     {"walltorch",
-     "Wall torches can be taken:\ngrip one and pull it\noff its wall. Hit enemies\nwith it or throw it to\nset them on fire.",
+     "Wall torches can be taken:\ngrip one and pull it\noff its wall. Hit enemies\nwith it or throw it to\nset them on fire."
+     "{flat}Wall torches can be taken: press\n{key:vr_flat_key_grab} at one. Hit enemies with it or\n"
+     "throw it ({key:vr_flat_key_throw}) to set them on fire.",
      wallTorch},
 };
 constexpr int tipCount = static_cast<int>(sizeof(tips) / sizeof(tips[0]));
@@ -100,10 +107,15 @@ struct Showing
     int       ent{0};
     double    start{0.0};
     double    until{0.0};
-    glm::vec3 panel{0.f};      // its place, following what it is about smoothly
+    glm::vec3 panel{0.f};    // its place, following what it is about smoothly
+    glm::vec3 dir{0.f};      // the way to it from the eyes, kept while what it is about is out of view
+    bool      unread{false}; // to be remembered as seen once up for vr_tips_read_time (cut short before: it comes back)
     glm::vec3 lastTarget{0.f}; // retained while its entity disappears and the panel fades
     bool      placed{false};
     double    lastFrame{0.0};
+    bool      held{false};   // out of the way of a centre print or a menu panel (viewTaken)
+    glm::vec4 share{0.f};    // a flat screen's: the part of the view it was drawn in (placedAt)
+    double    lastEnd{-1e9}; // when the last tip went (flat-screen play: vr_tips_flat_gap)
 };
 Showing showing;
 int     pendingTest = -1; // vr_tips_test's tip, shown once back in the game (the menu or the console closed)
@@ -329,6 +341,13 @@ void markSeen(const char* key)
     return connected() && !cl.intermission && key_dest == key_game && hands::current().valid;
 }
 
+// Flat-screen play holds a tip in one place of the view (text3d::TipPlace), a centre print's: out of the way while one
+// is up, and while a map's menu panel (the hub's, the settings room's) is pointed at.
+[[nodiscard]] bool viewTaken()
+{
+    return flatplay::active() && (SCR_CenterPrintShowing() || worldtext::viewMessageShowing() || worldui::pointing());
+}
+
 // Whether entity `i` is there this frame (in the last message).
 [[nodiscard]] const entity_t* liveEntity(int i)
 {
@@ -501,10 +520,22 @@ constexpr float repeatRearm = 1.25f;
     return glm::distance(at, hands::current().head) > rangeOf(mt.distance) * repeatRearm;
 }
 
-// How long a tip must have been near and seen before it shows, and how big its screen's text is.
+// How long a tip must have been near and seen before it shows, and how big its screen's text is. A fired tip's own delay
+// runs from its firing (firedYet), not from being looked at: nobody stares at a spot for 10 s in a fight (tuttips).
 [[nodiscard]] float tipDelay(const MapTip* mt)
 {
-    return mt && mt->delay >= 0.f ? mt->delay : za::max(vr_tips_delay.value, 0.f);
+    const float settle = za::max(vr_tips_delay.value, 0.f);
+    if (!mt || mt->delay < 0.f)
+    {
+        return settle;
+    }
+    return mt->firedAt >= 0.0 ? za::min(mt->delay, settle) : mt->delay;
+}
+
+// Whether a fired tip's delay since its firing is over (any other tip: yes).
+[[nodiscard]] bool firedYet(const MapTip* mt)
+{
+    return !mt || mt->firedAt < 0.0 || realtime - mt->firedAt >= static_cast<double>(mt->delay);
 }
 
 [[nodiscard]] float tipSize(const MapTip* mt)
@@ -519,13 +550,10 @@ void show(int t, const Subject& s, bool count)
     MapTip*     mt   = mapTipOf(t);
     const char* text = tipText(t);
     const float time = za::max(vr_tips_time.value, 1.f);
-    if (count && mt && (mt->flags & Repeat) != 0)
+    const bool  once = count && !(mt && (mt->flags & Repeat) != 0);
+    if (count && !once)
     {
         mt->shownNear = true; // not remembered: it shows again once he has gone away and come back
-    }
-    else if (count)
-    {
-        markSeen(seenKeyOf(t));
     }
     const bool hologram = mt ? (mt->flags & Hologram) != 0 : vr_tips.value >= 2.f;
     if (ctrlicons::has(text)) // (the hologram has no control icons: the text alone)
@@ -537,6 +565,10 @@ void show(int t, const Subject& s, bool count)
     {
         Con_DPrintf("tips: \"%s\" in the gadget's hologram\n", tipName(t));
         showing.tip = -1;
+        if (once)
+        {
+            markSeen(seenKeyOf(t));
+        }
         return;
     }
     Con_DPrintf("tips: \"%s\" %s\n",
@@ -551,12 +583,28 @@ void show(int t, const Subject& s, bool count)
     showing.start      = realtime;
     showing.until      = realtime + time;
     showing.placed     = false;
+    showing.unread     = once;
     showing.lastTarget = s.point;
     showing.lastFrame  = realtime;
 }
 
+// `dir` no further than `maxAngle` degrees from `fwd`: turned back to that cone's edge.
+[[nodiscard]] glm::vec3 keptInView(const glm::vec3& dir, const glm::vec3& fwd, const glm::vec3& right, float maxAngle)
+{
+    const float c = glm::cos(glm::radians(maxAngle));
+    const float d = glm::dot(dir, fwd);
+    if (d >= c)
+    {
+        return dir;
+    }
+    const glm::vec3 off    = dir - fwd * d;
+    const float     offLen = glm::length(off);
+    return fwd * c + (offLen > 1e-3f ? off / offLen : right) * glm::sin(glm::radians(maxAngle));
+}
+
 // The floating panel this frame: by what it is about, a little below and to the right of it as seen, facing the eyes,
-// with a line to it; fading in and out.
+// with a line to it; fading in and out. What it is about out of view (walked past, or an ANYANGLE tip's behind a wall):
+// the panel stays in the view, at its edge once the head turns from it, without the line.
 void drawShowing()
 {
     const MapTip*   mt = mapTipOf(showing.tip);
@@ -565,10 +613,21 @@ void drawShowing()
     {
         showing.until = realtime + 0.4; // taken (or gone): it fades now
         Con_DPrintf("tips: \"%s\": its entity gone, it fades\n", tipName(showing.tip));
+        if (showing.unread)
+        {
+            markSeen(seenKeyOf(showing.tip)); // (he has done what it says)
+            showing.unread = false;
+        }
+    }
+    if (showing.unread && realtime - showing.start >= static_cast<double>(vr_tips_read_time.value))
+    {
+        markSeen(seenKeyOf(showing.tip));
+        showing.unread = false;
     }
     if (realtime >= showing.until)
     {
-        showing.tip = -1;
+        showing.tip     = -1;
+        showing.lastEnd = realtime;
         return;
     }
     const hands::State& s  = hands::current();
@@ -582,9 +641,17 @@ void drawShowing()
     const glm::vec3 to            = target - s.head;
     const float     d             = za::max(glm::length(to), 1.f);
     const float     panelDistance = CLAMP(0.5f * m2u, d * 0.75f, 1.2f * m2u);
-    const glm::vec3 side   = glm::normalize(glm::cross(to / d, glm::vec3{0.f, 0.f, 1.f})); // the eyes' right, level
-    const glm::vec3 dir    = glm::normalize(to / d + side * 0.32f - glm::vec3{0.f, 0.f, 0.2f});
-    const glm::vec3 wanted = s.head + dir * panelDistance;
+    const bool      inView        = glm::dot(to / d, fwd) > glm::cos(glm::radians(vr_tips_line_angle.value)) &&
+                                    inSight(s.head, target, e);
+    if (inView || !showing.placed)
+    {
+        const glm::vec3 about = inView ? to / d : fwd;
+        const glm::vec3 level = glm::cross(about, glm::vec3{0.f, 0.f, 1.f});
+        const glm::vec3 side  = glm::length(level) > 1e-3f ? glm::normalize(level) : right; // the eyes' right, level
+        showing.dir           = glm::normalize(about + side * 0.32f - glm::vec3{0.f, 0.f, 0.2f});
+    }
+    showing.dir            = keptInView(showing.dir, fwd, right, vr_tips_keep_angle.value);
+    const glm::vec3 wanted = s.head + showing.dir * panelDistance;
     const float     dt     = static_cast<float>(za::min(realtime - showing.lastFrame, 0.1));
     showing.lastFrame      = realtime;
     showing.panel          = showing.placed ? glm::mix(showing.panel, wanted, 1.f - glm::exp(-8.f * dt)) : wanted;
@@ -611,7 +678,15 @@ void drawShowing()
         panelUp               = glm::cross(panelRight, look);
     }
     // A CRT screen as the map boards', with a cable of the same screen to what it is about.
-    text3d::queueOverlayScreen(tipText(showing.tip), showing.panel, panelRight, panelUp, charSize, alpha, s.head, &target, 0.0022f);
+    text3d::queueOverlayScreen(tipText(showing.tip),
+                               showing.panel,
+                               panelRight,
+                               panelUp,
+                               charSize,
+                               alpha,
+                               s.head,
+                               inView ? &target : nullptr,
+                               0.0022f);
 }
 
 // ----------------------------------------------------------------------------
@@ -739,12 +814,21 @@ void clientParse(int subcmd)
             mt.flags              = MSG_ReadByte();
             if (wasWaiting && (mt.flags & Waiting) == 0)
             {
+                mt.firedAt = realtime;
                 fired(handle);
             }
             break;
         }
         default:
             Host_Error("svc_quakevr: bad tip command %d", subcmd);
+    }
+}
+
+void placedAt(const glm::vec4& share)
+{
+    if (share.z > share.x)
+    {
+        showing.share = share;
     }
 }
 
@@ -756,9 +840,16 @@ void frame()
         candidate.tip = -1;
         return;
     }
-    if (!inGame())
+    const bool held = showing.tip >= 0 && viewTaken();
+    if (held != za::exchange(showing.held, held) && showing.tip >= 0)
     {
-        candidate.tip     = -1;
+        Con_DPrintf("tips: \"%s\" %s\n", tipName(showing.tip), held ? "out of the way" : "back");
+    }
+    if (!inGame() || held)
+    {
+        candidate.tip = -1;
+        showing.start += realtime - showing.lastFrame; // (its time stands still meanwhile)
+        showing.until += realtime - showing.lastFrame;
         showing.lastFrame = realtime;
         return;
     }
@@ -803,6 +894,14 @@ void frame()
         Con_DPrintf("tips: the centre print gone (at %.1f)\n", cl.time);
         centerHeld = false;
     }
+    // Flat-screen play: not while a menu panel is used, and not one straight after another (a level's start); a fired
+    // one is about what just happened.
+    if (flatplay::active() &&
+        (worldui::pointing() || (firedTip < 0 && realtime - showing.lastEnd < vr_tips_flat_gap.value)))
+    {
+        candidate.tip = -1;
+        return;
+    }
     // The first tip not shown yet whose subject is near and seen (a tip just fired before the others: fired()); it
     // shows once it has been so for its delay.
     if (firedTip >= tipTotal())
@@ -830,9 +929,9 @@ void frame()
             continue;
         }
         Subject subject;
-        if (!bestFor(t, false, subject))
+        if (!firedYet(mt) || !bestFor(t, false, subject))
         {
-            continue;
+            continue; // (a fired tip still in its delay holds no other back)
         }
         if (candidate.tip != t || candidate.ent != subject.ent)
         {
@@ -912,9 +1011,47 @@ void listTips()
     }
 }
 
+// vr_tips_test shown: the tip up now and where its screen is: degrees from the middle of the view, or on a flat screen
+// the part of the view it takes (tutorial_steps_test.sh).
+void printShown()
+{
+    if (showing.tip < 0)
+    {
+        Con_Printf("tips: none up\n");
+        return;
+    }
+    if (flatplay::active())
+    {
+        const glm::vec4 r = showing.share * 100.f;
+        Con_Printf("tips: \"%s\" %s, %.0f to %.0f%% across and %.0f to %.0f%% down the view, %.1f s more%s\n",
+                   tipName(showing.tip),
+                   showing.held ? "out of the way" : "up",
+                   r.x,
+                   r.z,
+                   r.y,
+                   r.w,
+                   showing.until - realtime,
+                   showing.unread ? ", not yet counted as seen" : "");
+        return;
+    }
+    const hands::State& s   = hands::current();
+    const glm::vec3     to  = glm::normalize(showing.panel - s.head);
+    const float         off = glm::degrees(glm::acos(CLAMP(-1.f, glm::dot(to, hands::forward(s.headAngles)), 1.f)));
+    Con_Printf("tips: \"%s\" up, %.0f degrees from the view's middle, %.1f s more%s\n",
+               tipName(showing.tip),
+               off,
+               showing.until - realtime,
+               showing.unread ? ", not yet counted as seen" : "");
+}
+
 void test_f()
 {
     int t = 0;
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "shown"))
+    {
+        printShown();
+        return;
+    }
     if (Cmd_Argc() > 1)
     {
         t = findTip(Cmd_Argv(1));

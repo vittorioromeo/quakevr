@@ -17274,6 +17274,60 @@ shadows, save, reach.
   flat 68.8 and 49.4, headset 48.5 and 31.7, the Quest's forms on the PC 43.8 and 28.1. Flat, the share of it blown out in red: 5.1% and 0.6%.
 - **The test** asked for a summed level over 1; it asks for one over `vr_tree_burn_light` now. The menu row steps by 0.05.
 
+
+## waterlook: the hub's lake calm and dark, no spots (branch agent/waterlook, 2026-12-20)
+
+His words: "The water texture doesn't have green spots anymore, but it still looks very "spotty"." Looked at from the pier, the shore, the
+terrace and the bridge with the game paused, each thing taken away alone. Three things made the spots:
+
+- **The texture** (`*qvr_hubwater`): the palette's dark blues step from 11 to 19 to 27, so its soft drawing became hard-edged dark blotches,
+  repeated every 64 units. With rain, caustics, reflections, glints, waves, foam and refraction all off they stay; with a one-colour
+  texture they go. It is 256 x 256 now and uses two blues of one brightness (33 and 222) in broad drifts: the ripples are the shader's waves.
+- **The moon's glints** (`_qvr_moon`; worst from the terrace): the small waves are five regular sines, so the moon's path was rows of white
+  dots. `LiquidShade` takes the moon's glints from a normal with a quarter of the small waves' slope (`LiquidSmall`): soft bands, broken by the swell.
+- **The foam's flecks** off the pier: the shore's distance ends at 32 units (`kPinDistance`), and a foam of strength 1.75 has flecks to about 35,
+  so they were on all the open water. On a map with a moon they end 30 units out. Elsewhere they are as they were (his tuned look: ROUND22).
+
+Rain, caustics, reflections, refraction, mip levels, the texture's filter and dithering made no visible difference to the spots. The foam's particles
+are not the flecks. Maps without `_qvr_moon` take the old paths of the shader.
+
+- **No new compile:** `bsp_refresh_textures.py --resize` puts in a picture of another size: the texture lump is written anew, what
+  follows it moves along, the .lit and .lux fit as before.
+- **Pictures** (kit, scratch/hub/waterlook_sheet.png): now and three variants: still (taken), long bands, a net of thin lines.
+- Scenes: vrstart_lake (the shore), vrstart_lake_moon (from the terrace, the moon's path).
+
+
+## tuttips: the tutorial's tips on a flat screen (branch agent/tuttips, 2026-12-20)
+
+His words: "I see some checklist items regarding tutorial's "crouch step" or "chainsaw step" and more, but I cannot find these in the
+tutorial map. Have they ever been implemented?" They were, but **no flat player ever saw a tip**: `text3d::drawOverlay` drew their
+screens, and only a headset's eyes called it. Every tip was picked, timed, logged as shown and counted as seen, and the old test read the log.
+
+- **Drawn now** over the window's view, under the visor (`VR_DrawVisor`: `drawTips`), with the visor off too.
+- **A flat screen's place:** still at the top of the view, in the middle, above the crosshair, where the centre print's popup comes
+  (`text3d::TipPlace`; FLATPLAY.md, "The map's tips"). Beside what it is about, as in a headset, it lay over the crosshair and ran under the
+  visor. It is out of the way while a centre print is up or a menu panel is pointed at; the next tip waits 1.5 s.
+- **Its letters** are the size they were: capitals 16 pixels high at 1080 lines and 11 at 720. Lesson 7's board beside it: 13 and 9. The visor's: 13 and 9.
+- **Triggered tips** (one-use gun, limbs, beam, kick) asked for 8 to 12 s of looking at one spot without a break, and held the others
+  back. Their delay runs from the trigger now, and they show wherever he looks (ANYANGLE). Both modes.
+- **In a headset** a tip's screen stays within `vr_tips_keep_angle` (22) degrees of the view once its spot is walked past. It was behind him.
+- **Seen** means up for `vr_tips_read_time` (3 s), or its thing taken. One cut short comes back. Its time stands still in a menu.
+- **The map** (entities only, none added or removed: saves hold): the crouch tip waits through lessons 1 to 4 (a runner had left the hall
+  before the welcome ended); the spectator's is in the settings room; the holster chain's at the bench; the chainsaw lies on its side (it was
+  sunk in the floor but for its handle).
+- **Other tips flat players get for the first time:** the wall torches' (any map), the hub's four, the rest of the tutorial's 56, the
+  teleporter test map's one. The torches' and the hub's had a headset's words alone: they have a flat screen's now. The hub's are in the map's entity
+  lump (`bsp_set_entities.py`): no new compile.
+- **A lesson's board** straight ahead can be partly under a tip for its 10 s (lesson 7's parry tip, from across the room).
+- **Splitscreen:** only the first seat has tips (as before), drawn in its own view alone.
+- **Test:** `tutorial_steps_test.sh <agent> [shots] [flat|vr]` walks the 12 tips in both modes, looks for the crouch tip in the picture,
+  turns away from it and cuts one short; flat, it also checks the hub's tips, the menu panel and every tip's words (`tutorial_steps_check.py`).
+  23 checks flat and 16 in the mock headset pass. visor_test fails its two under-water fog checks on next too (NEXT_FAILS).
+- **Left as it is:** the holster chain's tip says on a flat screen that it is a headset's. Proposed, not built: boards for the crouch and the kick
+  (kit, scratch/hub/tuttips/chainsaw_and_proposed_boards.png).
+- **Scenes:** tutorial_crouchtut (it started under the floor), tutorial_flashlight, _chainsaw, _fight, _kick, _holsters. The checklist's
+  seven "the tutorial's ... step" lines say where to go and what comes up, rewritten in place.
+
 ## thunder: lightning and thunder, set per map (branch agent/thunder, 2026-12-20)
 
 His request: thunder and lightning effects "customizable on a per-map basis in vr_weatherstudio", the thunder strong. **Off on every map**,
@@ -17294,6 +17348,9 @@ thunder 0.9 (a rare, distant storm). The scene `vrstart_storm` sets a busier one
   never one twice running, 3 s later for each km. Under a roof its bright part sinks, followed as you walk. The player's own ambience/thunder1.wav lies quietly under the nearer ones.
 - **Loudness** (the hub's terrace, the game's own mix recorded, loudest 0.4 s; over 180 Hz against the hub's typical level): near +10 to +11 dB, between
   +9, far (4 km) +5 to +8, a rocket +12. The first version had 86 to 96% of its energy under 150 Hz, next to nothing on a laptop's or a headset's speakers.
-- **The Quest:** the sky, the bolt, the rain and the models flash; the ground and the walls don't (its world shader has no rain map). Proposed, not
-  built: "open sky" in the world's vertices (`centre`, unused on ordinary faces) through `in_rim`: no texture read. Not run on the headset.
+- **The Quest:** the sky, the bolt, the rain and the models flash; the ground and the walls don't (its world shader has no rain map). Not run on the headset.
+  **Proposed, not built** (it waits for the Quest's measurements, the same shader): the world's vertices carry three numbers (`centre`) that
+  ordinary faces don't use, and the shader hands one (`in_rim`) to each pixel already. Fill it at the load with "open sky" from the rain's map
+  (the Quest has it on the CPU), and add the flash times it times the baked light: no texture read, no new varying, about one multiply-add a
+  pixel, behind a branch. Its weak point: one value a corner, so it bleeds over big faces at a roof's edge. Cost estimated, not measured.
 - **Test:** `vr_lightning_test` (vrstart, flat and headset).
