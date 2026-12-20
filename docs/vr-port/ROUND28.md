@@ -16292,3 +16292,38 @@ hubgate, gusts, lightpines, rainwash and wetlook (their sections above) joined, 
   line for a slot (qvrtest.wait_began).
 - **Known:** vr_embed_test 28 "the axe stays in it, held" fails on and off, on next too (kit NEXT_FAILS: 4 of 14 runs on next, 8 of 14
   here): mostly the swing lands no blow on the lying corpse (closeswing, "Left").
+
+## mapfade: the portal's transition in the headset, every other level change through black (branch agent/mapfade, 2026-12-20)
+
+His words: "I love the new portal transition in vrstart, please make sure it is also enabled in VR" and "perform a similar smooth
+transition for all the map-changing triggers [...] fade to black, show the portal VFX and SFX, and then fade from black on arrival".
+One code for all (vr_gatetransition.cpp, Cover: Violet, Picture, Black). Pictures: kit scratch/hub/mapfade_*.png.
+
+- **The portal in the headset** shows its picture as flat does (violet, as before, when there is none: the Quest has none). The picture
+  stands in the room: the shader finds each eye's point on it by the distances kept beside it (GatePictureMeet, vr_glsl_gatepicture.h,
+  shared with the arch), so it has depth and the head can turn and lean while frames are drawn. Nothing moves or zooms the view.
+- **Arriving in the headset:** normally a new map turns the play space so that the head faces the start's way. After the picture the
+  play space is turned so that the PICTURE's way is the start's (arrivalSpace, VR_OnSetAngle): a head 20 degrees off the arch is 20
+  degrees off on the map, and the picture lies on the map. A head more than 60 degrees off the arch (widestStep) when the load starts
+  arrives as usual, under violet instead of a picture that would jump.
+- **During the load** no frame is drawn. With the loading panel up, the eyes' last images are handed to the compositor again with the
+  poses they were drawn at (Backend::holdEyes), so they stay in the room. Seen in the mock only; what a real headset's runtime shows
+  in a load under a second is not measured.
+- **Through black** (the rim opens 56 units ahead of the eyes, its sparks and its sound, 0.5 s to black, black over the load, up from it):
+
+| A way out | What it gets |
+|---|---|
+| The hub's arch | the picture; violet without one |
+| A level's exit with an intermission, secret exits too | black before the intermission, which comes up from it; black again on leaving it |
+| Exits without one, episode gates, samelevel, Horde's next arena (all `changelevel` by the game) | black |
+| The hub's buttons (tutorial, calibration, range, Continue) | black |
+| Copper's and Arcane Dimensions' exits | as a level's exit (cu_t_level.cpp, ad_triggers.cpp) |
+| Console `map` and `changelevel`, the menus, loading a save, dying, demos, the end of an episode to the credits | as before, a cut |
+| Multiplayer, co-op, a dedicated server, splitscreen | none, and no delay (one changer can't hold up the others) |
+
+- **An exit waits** 0.55 s for its intermission (0.1 before), the player unhurt meanwhile (vr_levelexit.cpp; single player only).
+- **Never left black:** a map that doesn't come uncovers the game again; a missing one named by the game still ends in the engine's
+  error, as before; a save loaded while it runs ends it. The game's own changelevels are told from typed ones by svs.changelevel_issued.
+- **Debug menu:** "Leave This Level Through The Fade" beside the portal's rows. The tunables are the portal's, renamed Level Change.
+- **Test:** hub_transition_test.py, flat and headset, now with the exit, its intermission, an episode gate, the hub's button, a save
+  loaded during and right after one, a missing map, and the picture's way in the room.
