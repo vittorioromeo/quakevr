@@ -16428,6 +16428,8 @@ included (about 30 ns each).
   arch 30 to 51 %, bridge 17 to 30 %); steep slopes and what stands beside a wall still look closely, rightly.
 - **(b) Mirrored lights** out of reach or behind the surface are skipped before their exp and smoothstep.
 - **Memory:** the PC's rain map twice as large (8 more bytes a cell, 10 MB more at the very most, on the GPU and in RAM).
+- **Gain** (alone on the machine, the world's shading, the median of 12 triples, next less (a+b)): 0.05 ms at the arch, 0.03 at the
+  pines, 0.05 on the bridge, never less than 0.03; nearly all of it is (a)'s.
 - **Proof:** a measuring patch worked every wet pixel out both ways in the same frame and compared the bits of all that leaves
   the block: 0 of 0.2 to 0.9 million pixels differ in each of 24 views, flat and headset; made wrong on purpose the check
   sees it. The weather test has a check that no cell's reach leaves out a cell near it.
@@ -16461,5 +16463,35 @@ Flat screen only; the headset's path is as it was.
   a walk through the hub's portal. Made wrong on purpose, the comparison sees it. (The old way's very first run in a
   game, after hundreds of frames the new way, was off by a last bit or so in 3 % of one view; old or new twice over, or
   the old way first, never. The comparison runs it a few frames first.)
+- **Gain** (alone on the machine, GPU ms of the whole 3D, the median of 8 triples in one game a view; next less new):
+
+  | | arch | e1m1's start | mg3's hall |
+  |---|---|---|---|
+  | sharpness 1: next, new | 3.38, 3.14 | 2.80, 2.64 | 2.60, 2.43 |
+  | difference (range) | 0.22 (0.08 to 0.44) | 0.19 (0.07 to 0.25) | 0.19 (0.13 to 0.25) |
+  | sharpness 0: next, new | 3.32, 3.10 | 2.71, 2.59 | 2.59, 2.40 |
+  | difference (range) | 0.18 (0.07 to 0.30) | 0.19 (-0.01 to 0.25) | 0.22 (0.06 to 0.31) |
+
+  The look's pass went from 0.17 to 0.07 and the warp's from 0.15 to 0.05; DLSS's own time wanders by 0.1 between blocks, which
+  is most of the ranges.
+- **What DLSS's modes and presets cost** (for information, nothing changed; same run, 3440x1441 at sharpness 1, 3 blocks each; "dlss"
+  is our scope: the inputs, the waits and NVIDIA's work, its output's copy apart). The game asks for no preset, so nvngx_dlss.dll
+  (310.9.16 here) chooses; its choice can't be read back, but for DLAA it costs what J and K do.
+
+  | | arch: 3D | dlss | e1m1's start: 3D | dlss |
+  |---|---|---|---|---|
+  | DLAA, NVIDIA's choice (as now) | 3.07 | 1.18 | 2.54 | 1.21 |
+  | DLAA, preset J | 3.09 | 1.20 | 2.63 | 1.30 |
+  | DLAA, preset K | 3.08 | 1.20 | 2.66 | 1.32 |
+  | DLAA, preset M | 4.68 | 2.81 | 4.10 | 2.79 |
+  | DLAA, preset L | 5.16 | 3.29 | 4.67 | 3.35 |
+  | DLAA, preset E | 2.94 | 1.06 | 2.31 | 0.98 |
+  | DLAA, preset F | 2.84 | 0.97 | 2.34 | 1.02 |
+  | Quality | 2.42 | 1.17 | 2.04 | 1.12 |
+  | Balanced | 2.12 | 1.00 | 1.83 | 1.00 |
+  | Performance | 2.15 | 1.13 | 1.98 | 1.23 |
+
+  DLSS costs about the same in every mode (it follows the output's size): Quality saves 0.5 to 0.65 ms by drawing the world
+  smaller. Their looks were not compared.
 - **The visor's 0.09 ms** is not its panels: they are kept in an atlas and drawn again only when what they show changes. It is
   the glass each frame: the view behind the panels blurred at half size round them, and the rim over the view's edges.
