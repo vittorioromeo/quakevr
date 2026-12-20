@@ -257,6 +257,8 @@ if (QVR_WINCLANG)
 	list(APPEND QVR_RUNTIME_DLLS "${CMAKE_CURRENT_SOURCE_DIR}/Quake/ironwail.pak")
 	if (NOT QVR_DEDICATED)
 		file(GLOB QVR_CODEC_DLLS "${CMAKE_CURRENT_SOURCE_DIR}/Windows/codecs/x64/*.dll")
+		# (the exe uses neither, above: only Makefile.w64's options could. package-quakevr.ps1 lists the DLLs that ship)
+		list(FILTER QVR_CODEC_DLLS EXCLUDE REGEX "/lib(mad|mikmod)-[0-9]+\\.dll$")
 		list(APPEND QVR_RUNTIME_DLLS ${QVR_CODEC_DLLS} "${CMAKE_CURRENT_SOURCE_DIR}/Quake/vr/external/steamaudio/lib/windows-x64/phonon.dll")
 		# NVIDIA's DLSS runtime for development runs (docs/vr-port/TEMPORAL.md: NGX finds nvngx_dlss.dll, and the frame
 		# generation's nvngx_dlssg.dll, next to the exe): the DLSS SDK's x64 release DLLs, when a copy of the SDK is on this

@@ -50,7 +50,7 @@ packager's folder (custom maps, mod folders, saves, configs, screenshots, notes,
 | OpenXR | `openxr_loader.dll` | 2.6 MB | Khronos loader |
 | Doom on the wrist gadget | `qvr_doom.dll` (doomgeneric, GPL-2), `quakevr\doom\` (Freedoom 0.13.0 `freedoom1.wad`, `freedoom2.wad`, BSD-3, with its licence and credits; `wads\README.txt`, so the drop-in folder exists) | 58 MB | the DLL loaded when Doom is first opened (docs/vr-port/DOOM.md) |
 | SDL, network, zip | `SDL2.dll`, `libcurl.dll`, `libz.dll` | 3 MB | miniz (zip) is compiled in |
-| Audio codecs | `libFLAC-8`, `libogg-0`, `libvorbis-0`, `libvorbisfile-3`, `libopus-0`, `libopusfile-0`, `libmpg123-0`, `libxmp`, `libmad-0`, `libmikmod-3` `.dll` | ~2 MB | `ironwail.vcxproj` links vorbis, opus, FLAC, mpg123 and xmp; `libmad` and `libmikmod` look unused (verify) |
+| Audio codecs | `libFLAC-8`, `libogg-0`, `libvorbis-0`, `libvorbisfile-3`, `libopus-0`, `libopusfile-0`, `libmpg123-0`, `libxmp` `.dll` | ~2 MB | only the DLLs `package-quakevr.ps1` names ship (`$engineDlls`); `libmad-0` and `libmikmod-3`, which nothing used, no longer do, and an update takes them out of an existing install |
 | Launcher | `QuakeVR.bat`: `start "" "%~dp0ironwail.exe" -game quakevr %*` | | the working directory is the caller's |
 | Game folder | `quakevr\`: `progs.dat` (1.9 MB, built), `progs\` (66 MB of models and skins), `sound\` (4.5 MB), `maps\` (6 MB: hub, tutorial, firing range, calibration room, already relit), `textures\`, `textures_quetoo\` (47 MB, CC BY-SA 4.0), `gfx\`, `wads\`, `motions\`, `quake.rc`, `default.cfg`, `quakevr.cfg`, `vr_defaults.cfg`, `vr_bindings.cfg`, `retro_overrides_default.txt`, `bindlist.lst`, `checklist.txt` | 124 MB tracked | |
 | Relight scripts | `quakevr\tools\`: `relight_maps.py`, `vis_maps.py`, `quakepak.py`, `quakeimage.py`, `relight_probe.py`, and `ericw-tools\` (`light.exe` and its DLLs, for the in-game relighting); `relight_textures.cfg` is in `quakevr\` | | Python 3.7+, standard library only |
@@ -130,7 +130,7 @@ or read there.
 | `quakevr/textures_quetoo` | ship | CC BY-SA 4.0 (attribution, share-alike; `LICENSE.md` in the folder) | ok |
 | Steam Audio `phonon.dll` | ship | Apache-2.0 + bundled third-party licences (`THIRDPARTY.md`) | include the notices |
 | OpenXR loader, SDL2, libcurl, zlib, ogg/vorbis/opus/FLAC | ship | Apache-2.0, zlib, curl (MIT-style), zlib, BSD | include notices (verify the list) |
-| mpg123, libxmp, libmad, libmikmod | ship (or drop if unused) | LGPL-2.1 / MIT? / GPL-2.0 / LGPL-2.0 (verify each) | verify; drop unused ones |
+| mpg123, libxmp | ship | LGPL-2.1 / MIT | verify |
 | VC++ Redistributable | bundle or download | Microsoft redistributable (VS licence allows `vc_redist.x64.exe`) | ok to bundle |
 | `id1`, `hipnotic`, `rogue`, rerelease data, music, language tables | **borrow** (read in place) | id/Bethesda | never copy into a package |
 | Relit maps (`quakevr\relit\`) | **make locally** | derived from id's maps | never distribute (`package-quakevr.ps1` already excludes `relit`) |

@@ -85,7 +85,11 @@ if ($modified) { Write-Warning "tracked game files differ from the commit; their
 # Setup's optional "NVIDIA DLSS" component downloads nvngx_dlss.dll from NVIDIA's GitHub (Installer/README.md).
 $dlssNever = @("nvngx_dlss.dll", "nvngx_dlssd.dll", "nvngx_dlssg.dll", "qvr_dlss.lib", "qvr_dlss.pdb", "qvr_dlss.exp")
 if ($NoDlssModule) { $dlssNever += "qvr_dlss.dll" }
-$engineFiles = @(Get-ChildItem $bin -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -in ".exe", ".dll", ".pak" -or $_.Name -eq "ironwail.pdb") -and $_.Name -notin $dlssNever -and $_.Name -notlike "nvngx_*" })
+# The DLLs the engine uses, by name: an older build's DLLs stay in the build folder (nothing takes them away), and must
+# not ship. A new one is added here and in docs/vr-port/INSTALLER.md.
+$engineDlls = @("SDL2.dll", "openxr_loader.dll", "phonon.dll", "qvr_dlss.dll", "qvr_doom.dll", "libcurl.dll", "libz.dll",
+    "libFLAC-8.dll", "libmpg123-0.dll", "libogg-0.dll", "libopus-0.dll", "libopusfile-0.dll", "libvorbis-0.dll", "libvorbisfile-3.dll", "libxmp.dll")
+$engineFiles = @(Get-ChildItem $bin -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -in ".exe", ".pak" -or $_.Name -in $engineDlls -or $_.Name -eq "ironwail.pdb") -and $_.Name -notin $dlssNever -and $_.Name -notlike "nvngx_*" })
 $haveDlssModule = [bool]($engineFiles | Where-Object { $_.Name -eq "qvr_dlss.dll" })
 $toolFiles = @("relight_maps.py", "vis_maps.py", "quakepak.py", "quakeimage.py", "relight_probe.py")
 # ericw-tools' light (below): Quake VR's fork, committed in Tools\ericw-tools (its README.md: source, patches,
