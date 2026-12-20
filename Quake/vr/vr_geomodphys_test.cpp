@@ -60,8 +60,6 @@
 #include "vr_brushes.hpp"
 #include "vr_deform.hpp"
 #include "vr_geomod.hpp"
-#include "vr_grass.hpp"
-#include "vr_grasscut.hpp"
 #include "vr_hull.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
@@ -1143,7 +1141,7 @@ QVR_DEBUG_CMD void test_f()
     else if (!strcmp(phase, "grass"))
     {
         glm::vec3 spot{0.f};
-        if (t.check(grass::landSpot(spot), name, "a grassy floor"))
+        if (t.check(carveobs::view().grass.landSpot(spot), name, "a grassy floor"))
         {
             st.grassAt = glm::dvec3{spot}; // (on the face: its polygon's middle; else a clear point near it)
             for (int k = 0; k < 64; ++k)
@@ -1174,15 +1172,15 @@ QVR_DEBUG_CMD void test_f()
         // (carvebits: a blade swept through the grass over the blast's place, a strip each time: its clippings)
         const glm::vec3 a = glm::vec3{st.grassAt} + glm::vec3{-28.f, static_cast<float>(st.frames % 6) * 10.f - 25.f, 4.f};
         const glm::vec3 b = a + glm::vec3{56.f, 0.f, 0.f}, step{0.f, 8.f, 0.f};
-        (void)grass::cut::sweep(a, b, a + step, b + step, glm::vec3{0.f, 60.f, 0.f});
+        (void)carveobs::view().grass.sweep(a, b, a + step, b + step, glm::vec3{0.f, 60.f, 0.f});
         ++st.frames;
         return;
     }
     else if (!strcmp(phase, "grassclipscheck"))
     {
         int near = 0, lying = 0, over = 0;
-        grass::cut::hovering(glm::vec3{st.grassAt}, 60.f, near, lying, over);
-        const int sunk = static_cast<int>(grass::cut::stats().refloored);
+        carveobs::view().grass.hovering(glm::vec3{st.grassAt}, 60.f, near, lying, over);
+        const int sunk = static_cast<int>(carveobs::view().grass.refloored());
         Con_Printf("geomodphys: grass clippings -- %d at the crater, %d lying, %d of them over nothing; %d fell into it\n",
                    near,
                    lying,
@@ -1195,12 +1193,12 @@ QVR_DEBUG_CMD void test_f()
     else if (!strcmp(phase, "grassblast"))
     {
         int near = 0, lying = 0, over = 0;
-        grass::cut::hovering(glm::vec3{st.grassAt}, 60.f, near, lying, over);
+        carveobs::view().grass.hovering(glm::vec3{st.grassAt}, 60.f, near, lying, over);
         t.check(lying > 4 && over == 0, name, va("clippings lie on the grass before the blast (%d)", lying));
         int all = 0, shown = 0;
-        grass::carvedBlades(glm::vec3{st.grassAt}, 0.f, 400.f, all, shown);
+        carveobs::view().grass.carvedBlades(glm::vec3{st.grassAt}, 0.f, 400.f, all, shown);
         t.check(all == 0, name, "no chunk carved before the blast");
-        t.check(grass::chunkLive(glm::vec3{st.grassAt}), name, "the grass there grown");
+        t.check(carveobs::view().grass.chunkLive(glm::vec3{st.grassAt}), name, "the grass there grown");
         const blastcarve::Outcome out = blastAt(st.grassAt, up, 120.f);
         t.check(out == blastcarve::Outcome::Queued, name, va("the grassy floor blasted (%s)", blastcarve::outcomeName(out)));
         Con_Printf("geomodphys: grass crater at (%.0f %.0f %.0f)\n", st.grassAt.x, st.grassAt.y, st.grassAt.z);
@@ -1208,9 +1206,9 @@ QVR_DEBUG_CMD void test_f()
     else if (!strcmp(phase, "grasscheck"))
     {
         int inAll = 0, inShown = 0, nearAll = 0, nearShown = 0, outAll = 0, outShown = 0;
-        grass::carvedBlades(glm::vec3{st.grassAt}, 0.f, 20.f, inAll, inShown);
-        grass::carvedBlades(glm::vec3{st.grassAt}, 0.f, 40.f, nearAll, nearShown);
-        grass::carvedBlades(glm::vec3{st.grassAt}, 100.f, 200.f, outAll, outShown);
+        carveobs::view().grass.carvedBlades(glm::vec3{st.grassAt}, 0.f, 20.f, inAll, inShown);
+        carveobs::view().grass.carvedBlades(glm::vec3{st.grassAt}, 0.f, 40.f, nearAll, nearShown);
+        carveobs::view().grass.carvedBlades(glm::vec3{st.grassAt}, 100.f, 200.f, outAll, outShown);
         Con_Printf(
             "geomodphys: grass -- crater middle %d of %d shown, within 40 %d of %d, 100..200 out %d of %d, %llu "
             "left out in all\n",
@@ -1220,13 +1218,13 @@ QVR_DEBUG_CMD void test_f()
             nearAll,
             outShown,
             outAll,
-            grass::carvedDroppedBlades());
+            carveobs::view().grass.carvedDroppedBlades());
         t.check(inShown == 0, name, "no blade in the crater's middle (20 units) shown");
         t.check(nearAll > nearShown, name, "the blades round the crater left out");
         t.check(outAll > 0 && outShown == outAll, name, "the blades 100 units out all there");
-        t.check(grass::carvedDroppedBlades() > 0, name, "blades left out");
+        t.check(carveobs::view().grass.carvedDroppedBlades() > 0, name, "blades left out");
         int chunks = 0, blades = 0, gone = 0, differ = 0;
-        grass::carveCheck(chunks, blades, gone, differ);
+        carveobs::view().grass.carveCheck(chunks, blades, gone, differ);
         t.check(gone > 0 && differ == 0, name, "the blades left out are those a plain check of every blade leaves out");
     }
     else if (!strcmp(phase, "grassblast2"))
@@ -1243,7 +1241,7 @@ QVR_DEBUG_CMD void test_f()
         // (grassblast: the brush tool on the carved floor: the piece of it with the most blades on it removed --
         // their floor gone --, then (grassundoback) the removal undone: their floor back, their chunks kept)
         int chunks = 0, blades = 0, differ = 0;
-        grass::carveCheck(chunks, blades, st.grassGone, differ);
+        carveobs::view().grass.carveCheck(chunks, blades, st.grassGone, differ);
         int best = 0, bestShown = 0;
         brushes::forEach([&](const brushes::Brush& b)
         {
@@ -1253,7 +1251,7 @@ QVR_DEBUG_CMD void test_f()
                 return;
             }
             int all = 0, shown = 0;
-            grass::carvedBlades(glm::vec3{(lo.x + hi.x) * 0.5, (lo.y + hi.y) * 0.5, hi.z}, 0.f, 20.f, all, shown);
+            carveobs::view().grass.carvedBlades(glm::vec3{(lo.x + hi.x) * 0.5, (lo.y + hi.y) * 0.5, hi.z}, 0.f, 20.f, all, shown);
             if (shown > bestShown)
             {
                 best      = b.id;
@@ -1268,21 +1266,21 @@ QVR_DEBUG_CMD void test_f()
     else if (!strcmp(phase, "grassundoback"))
     {
         int chunks = 0, blades = 0, gone = 0, differ = 0;
-        grass::carveCheck(chunks, blades, gone, differ);
+        carveobs::view().grass.carveCheck(chunks, blades, gone, differ);
         Con_Printf("geomodphys: grass with the piece removed -- %d left out (%d before it), %d differ\n",
                    gone,
                    st.grassGone,
                    differ);
         t.check(gone > st.grassGone && differ == 0, name, "the blades on the removed piece left out");
-        st.grassBack = static_cast<int>(grass::carvedBackBlades());
+        st.grassBack = static_cast<int>(carveobs::view().grass.carvedBackBlades());
         st.frames    = gone - st.grassGone; // (the blades that went with the piece)
         t.check(brushes::undo(), name, "the removal undone (vr_brush_undo)");
     }
     else if (!strcmp(phase, "grassundocheck"))
     {
         int chunks = 0, blades = 0, gone = 0, differ = 0;
-        grass::carveCheck(chunks, blades, gone, differ);
-        const int back = static_cast<int>(grass::carvedBackBlades()) - st.grassBack;
+        carveobs::view().grass.carveCheck(chunks, blades, gone, differ);
+        const int back = static_cast<int>(carveobs::view().grass.carvedBackBlades()) - st.grassBack;
         Con_Printf("geomodphys: grass after the undo -- %d left out (%d before the removal), %d shown again, %d differ\n",
                    gone,
                    st.grassGone,

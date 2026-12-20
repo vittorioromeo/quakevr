@@ -27,6 +27,11 @@ struct qmodel_s;
 
 namespace qvr
 {
+namespace climbrope::observation
+{
+struct RopeView;
+const RopeView& bindRopes();
+} // namespace climbrope::observation
 namespace playerhit
 {
 struct Pose;
@@ -67,7 +72,8 @@ namespace clientview
 {
 struct Hooks
 {
-    audio::CarveProbe audioCarve = nullptr;
+    const climbrope::observation::RopeView* ropes      = nullptr;
+    audio::CarveProbe                       audioCarve = nullptr;
     // Map loading panel progress
     int (*mapLoadingWanted)()                                                                    = nullptr;
     int (*mapLoadingFrame)(const char* heading, const char* detail, double done, double seconds) = nullptr;

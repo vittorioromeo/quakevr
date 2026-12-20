@@ -298,6 +298,7 @@ namespace clientview
 void attachAll()
 {
     Hooks h{};
+    h.ropes = &climbrope::observation::bindRopes();
 #ifndef QVR_NO_TESTS
     h.audioCarve = audio::runCarveProbe;
 #endif

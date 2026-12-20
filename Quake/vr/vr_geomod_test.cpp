@@ -54,7 +54,6 @@
 #include "vr_brushes.hpp"
 #include "vr_deform.hpp"
 #include "vr_hull.hpp"
-#include "vr_worldrelight.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_geomod.hpp"
@@ -69,15 +68,19 @@ namespace qvr::carveobs
 #ifdef QVR_INTERACTIVE_TEST_TU
 namespace
 {
-View observations{};
+const View* observations{}; // Static table owned by the interactive client.
 }
 void attach(const View& source)
 {
-    observations = source;
+    observations = &source;
 }
 const View& view()
 {
-    return observations;
+    if (!observations)
+    {
+        Sys_Error("Interactive test requires a registered client view");
+    }
+    return *observations;
 }
 #endif
 } // namespace qvr::carveobs
@@ -1617,7 +1620,7 @@ QVR_DEBUG_CMD void test_f()
                     (q_strcasecmp(f.texture, bedrockTexture()) == 0 && aligned ? rockFaces : otherFaces) += 1;
                 }
             });
-            const texture_s* rt = rockTexture(rockName);
+            const texture_s* rt = carveobs::view().carve.rockTexture(rockName);
             Con_Printf("geomod: outside -- bedrock faces: %d the rock (%s), %d not; the built-in %s\n",
                        rockFaces,
                        bedrockTexture(),
@@ -1853,7 +1856,7 @@ void lightAt()
         const glm::vec3 p{float(Q_atof(Cmd_Argv(2))), float(Q_atof(Cmd_Argv(3))), float(Q_atof(Cmd_Argv(4)))};
         const glm::vec3 n{float(Q_atof(Cmd_Argv(5))), float(Q_atof(Cmd_Argv(6))), float(Q_atof(Cmd_Argv(7)))};
         glm::vec3       now{}, compiled{}, shown{};
-        const bool      ok = worldrelight::probe(p, n, now, compiled, shown);
+        const bool      ok = carveobs::view().relight.probe(p, n, now, compiled, shown, nullptr);
         Con_Printf("geomod dump: light at (%.0f %.0f %.0f): %s now %.0f %.0f %.0f, compiled %.0f %.0f %.0f, shown %.0f %.0f %.0f\n",
                    p.x,
                    p.y,

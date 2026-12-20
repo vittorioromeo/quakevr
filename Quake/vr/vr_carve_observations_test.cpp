@@ -14,10 +14,35 @@
 #include "vr_amb_moss.hpp"
 #include "vr_amb_webs.hpp"
 #include "vr_lighting.hpp"
+#include "vr_ambient.hpp"
+#include "vr_backend.hpp"
+#include "vr_carvesupport_view.hpp"
+#include "vr_decals.hpp"
+#include "vr_drill.hpp"
+#include "vr_drill_test_view.hpp"
+#include "vr_drillfx.hpp"
+#include "vr_geomod.hpp"
+#include "vr_geomodtrace_sites.hpp"
+#include "vr_grass.hpp"
+#include "vr_grasscut.hpp"
+#include "vr_hands.hpp"
+#include "vr_hitreact.hpp"
+#include "vr_lightfixtures.hpp"
+#include "vr_model_observations.hpp"
+#include "vr_mpavatar.hpp"
+#include "vr_rubble.hpp"
+#include "vr_shootlights.hpp"
+#include "vr_water.hpp"
+#include "vr_worldrelight.hpp"
 namespace qvr::carveobs
 {
 namespace
 {
+za::U32 refloored()
+{
+    return grass::cut::stats().refloored;
+}
+
 bool received(int e)
 {
     return e > 0 && e < cl.num_entities && cl_entities[e].model && cl_entities[e].msgtime == cl.mtime[0];
@@ -103,27 +128,109 @@ int drawn(int num)
 } // namespace
 void registerView()
 {
-    attach({shadows,
-            received,
-            craterVis,
-            camera,
-            playerFits,
-            drawn,
-            dropped,
-            near,
-            brushes::checkSlotLight,
-            brushes::faceLight,
-            brushes::rebakeCheck,
-            brushlight::surfaceHolds,
-            brushlight::setLate,
-            brushlight::lateCounts,
-            brushlight::lightInfo,
-            brushlight::pending,
-            brushlight::lightCount,
-            brushlight::lightView,
-            brushlight::lightShareAt,
-            brushlight::setOutsideSkip,
-            brushlight::minlightBytes,
-            brushlight::setMinlight});
+    static constexpr View probes{
+        shadows,
+        received,
+        craterVis,
+        camera,
+        playerFits,
+        drawn,
+        dropped,
+        near,
+        brushes::checkSlotLight,
+        brushes::faceLight,
+        brushes::rebakeCheck,
+        brushlight::surfaceHolds,
+        brushlight::setLate,
+        brushlight::lateCounts,
+        brushlight::lightInfo,
+        brushlight::pending,
+        brushlight::lightCount,
+        brushlight::lightView,
+        brushlight::lightShareAt,
+        brushlight::setOutsideSkip,
+        brushlight::minlightBytes,
+        brushlight::setMinlight,
+        {
+            .clearedGrip      = hitreact::clearedGrip,
+            .drawnHandTurn    = hitreact::drawnHandTurn,
+            .drawnWrist       = hitreact::drawnWrist,
+            .poseStretch      = hitreact::poseStretch,
+            .shieldHeadClear  = hitreact::shieldHeadClear,
+            .drawnBodyAnySeat = mpavatar::drawnBodyAnySeat,
+            .drawnWeapon      = mpavatar::drawnWeapon,
+        },
+        {
+            .drillPits         = decals::drillPits,
+            .bit               = drill::probe::bit,
+            .crosshair         = drill::probe::crosshair,
+            .flat              = drill::probe::flat,
+            .held              = drill::probe::held,
+            .measure           = drill::probe::measure,
+            .pit               = drill::probe::pit,
+            .viewTest          = drill::probe::viewTest,
+            .wallOffset        = drill::probe::wallOffset,
+            .running           = drill::running,
+            .viewStats         = drill::viewStats,
+            .stats             = drillfx::stats,
+            .setMockEyeCameras = setMockEyeCameras,
+        },
+        {
+            .gridRelightIdle        = ambient::gridRelightIdle,
+            .gridRelightJobsRunning = ambient::gridRelightJobsRunning,
+            .gridRelightResetStats  = ambient::gridRelightResetStats,
+            .gridRelightStats       = ambient::gridRelightStats,
+            .gridRelightVerify      = ambient::gridRelightVerify,
+            .playSpaceYaw           = hands::playSpaceYaw,
+            .busy                   = lightfixtures::busy,
+            .fixtureOf              = lightfixtures::fixtureOf,
+            .modelLight             = modelobs::modelLight,
+            .clientBroken           = shootlights::clientBroken,
+            .clientDarkArea         = shootlights::clientDarkArea,
+            .counts                 = shootlights::counts,
+            .lightDim               = shootlights::lightDim,
+            .lightGain              = shootlights::lightGain,
+            .lightsOfLamp           = shootlights::lightsOfLamp,
+        },
+        {
+            .hash       = worldrelight::hash,
+            .idle       = worldrelight::idle,
+            .probe      = worldrelight::probe,
+            .resetStats = worldrelight::resetStats,
+            .stats      = worldrelight::stats,
+            .sync       = worldrelight::sync,
+        },
+        {
+            .carveCheck          = grass::carveCheck,
+            .carvedBackBlades    = grass::carvedBackBlades,
+            .carvedBlades        = grass::carvedBlades,
+            .carvedDroppedBlades = grass::carvedDroppedBlades,
+            .chunkLive           = grass::chunkLive,
+            .hovering            = grass::cut::hovering,
+            .refloored           = refloored,
+            .sweep               = grass::cut::sweep,
+            .landSpot            = grass::landSpot,
+        },
+        {
+            .floodLightCheck     = water::floodLightCheck,
+            .floodMeshStats      = water::floodMeshStats,
+            .meshHoldsFloodRise  = water::meshHoldsFloodRise,
+            .setFloodDiagnostics = water::setFloodDiagnostics,
+        },
+        {
+            .lightOutAt   = carvesupport::lightOutAt,
+            .soundsAt     = carvesupport::soundsAt,
+            .staticAt     = carvesupport::staticAt,
+            .dumpBuiltins = geomod::dumpBuiltins,
+            .rockTexture  = geomod::rockTexture,
+            .clientSites  = geomodtrace::clientSites,
+            .clientTool   = geomodtrace::clientTool,
+            .countFor     = rubble::countFor,
+            .liveCount    = rubble::liveCount,
+            .movingCount  = rubble::movingCount,
+            .thrownCount  = rubble::thrownCount,
+        },
+    };
+    attach(probes);
 }
 } // namespace qvr::carveobs

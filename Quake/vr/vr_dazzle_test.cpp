@@ -9,6 +9,7 @@
 // after). The keys the tests set (agpose::set, as the Rig Studio's rows set them) are put back after: the pose keys'
 // setting (vr_agrunt_poses) as it was, whatever happened.
 
+#include "vr_carve_observations.hpp"
 #include "vr_dazzletest.hpp"
 #include "vr_map_authority.h"
 #include "vr_mem_reset.hpp"
@@ -465,7 +466,7 @@ void removeSubject()
     }
     for (int side = 0; side < 2; side++)
     {
-        (void)hitreact::drawnHandTurn(sub.num, side, p.rot[side]);
+        (void)carveobs::view().actors.drawnHandTurn(sub.num, side, p.rot[side]);
     }
     return p;
 }
@@ -836,7 +837,7 @@ void testFrame()
                         testName,
                         "the turns keep the hand sent where it was");
                 float      sent = 0.f;
-                const bool got  = hitreact::poseStretch(sub.num, sent);
+                const bool got  = carveobs::view().actors.poseStretch(sub.num, sent);
                 t.check(got && za::abs(sent - stretchTest) < 0.005f,
                         testName,
                         va("its kind and class's IK stretch sent with its pose (%s: x%.3f, set x%.2f)",
@@ -851,7 +852,7 @@ void testFrame()
             if (settled(p, 5, 0))
             {
                 float       sent = 0.f;
-                const bool  got  = hitreact::poseStretch(sub.num, sent);
+                const bool  got  = carveobs::view().actors.poseStretch(sub.num, sent);
                 const float want = stretchTest + dazzleStretchTest;
                 t.check(got && za::abs(sent - want) < 0.005f,
                         testName,
@@ -868,7 +869,7 @@ void testFrame()
             if (settled(p, 5, 0))
             {
                 float      sent = 0.f;
-                const bool got  = hitreact::poseStretch(sub.num, sent);
+                const bool got  = carveobs::view().actors.poseStretch(sub.num, sent);
                 t.check(got && za::abs(sent - agpose::stretchMost) < 0.005f,
                         testName,
                         va("Extra IK Stretch +0.45 on x%.2f: the sum clamped to x%.2f (x%.3f sent)",
@@ -1354,7 +1355,7 @@ void sweepMeasure(const Pose& p)
     const glm::vec3 org{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
     // (the shield's pose: its grip point less the client's head clearance, which turns that hand about its wrist)
     glm::vec3 hp = hd;
-    (void)hitreact::clearedGrip(sub.num, 1, hp);
+    (void)carveobs::view().actors.clearedGrip(sub.num, 1, hp);
     const glm::vec3 F         = toBody((el + hp) * 0.5f, org, p.yaw);
     const glm::vec3 H         = toBody(hp, org, p.yaw);
     const float     miss      = glm::distance(p.at[TargetHand], hd);
@@ -1375,14 +1376,14 @@ void sweepMeasure(const Pose& p)
     // (the weapons' drawn surfaces, the client's own measure of its head clearance, checked when it has one)
     const float lineClear = clear;
     float       meshClear = 0.f, meshRaw = 0.f;
-    const bool  mesh = hitreact::shieldHeadClear(sub.num, meshClear, meshRaw);
+    const bool  mesh = carveobs::view().actors.shieldHeadClear(sub.num, meshClear, meshRaw);
     if (mesh)
     {
         clear = meshClear;
     }
     sweep.clipped = (mesh && meshRaw < 0.f) || lineClear < 0.f;
     float by      = 1.f;
-    (void)hitreact::poseStretch(sub.num, by);
+    (void)carveobs::view().actors.poseStretch(sub.num, by);
     {
         // (the gun hand's weapon aimed at its target while it shields: the angle between its drawn line and its muzzle's
         // line to the point the server aims it at, VR_AGP_ArmsGun's: from its gun along its aim, 200 units (no enemy))
@@ -1505,7 +1506,7 @@ void sweepMeasure(const Pose& p)
                        static_cast<double>(sweep.gunFw.y),
                        static_cast<double>(sweep.gunFw.z));
         }
-        if (glm::quat hq; hitreact::drawnHandTurn(sub.num, 1, hq))
+        if (glm::quat hq; carveobs::view().actors.drawnHandTurn(sub.num, 1, hq))
         {
             Con_Printf("dzr Hq %.5f %.5f %.5f %.5f\n",
                        static_cast<double>(hq.w),
@@ -1531,7 +1532,7 @@ void sweepMeasure(const Pose& p)
                        static_cast<double>(Lu.z));
         }
     }
-    if (glm::vec3 wr; hitreact::drawnWrist(sub.num, 1, wr))
+    if (glm::vec3 wr; carveobs::view().actors.drawnWrist(sub.num, 1, wr))
     {
         const glm::vec3 El = toBody(el, org, p.yaw), W = toBody(wr, org, p.yaw);
         Con_Printf("dzr W %.4f %.4f %.4f\n", static_cast<double>(W.x), static_cast<double>(W.y), static_cast<double>(W.z));

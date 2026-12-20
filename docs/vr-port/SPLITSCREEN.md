@@ -333,16 +333,13 @@ Run `Misc/quakevr/module_policy_test.py` for configure-time fixtures and `build_
 after `compile_db.py` for positive and negative C and C++ probes.
 Declare native C units in Quake/vr/engine_modules.txt. The build groups them by side even in unity
 builds. Only the remaining mixed host files use the combined quakedef.h precompiled header.
-The dedicated build checks compiled dependencies against the same inventory as the
-interactive build. Lines marked `interactive` allow a dependency only in the interactive
-build, for example a listen-host test that samples a rendered pose. After removing imports,
-run `boundary_symbols.py --tighten` against the full Windows development build, then
-`boundary_symbols.py --build build/win-dedicated --tighten` against the dedicated build.
-The dedicated check also compares engine and game object imports against
-`dedicated_symbols.txt`. It counts client-only definitions by importing target and skips
-VR-to-VR imports already checked above. A definition emitted by a non-client object, such
-as a shared template instantiation, needs no client object. Dedicated tightening updates both
-inventories. The architecture check rejects additions to the mixed list. Run `seat_matrix_test.sh <agent>`
+The interactive object check rejects all direct VR server-to-client imports, including
+test modules, and all shared-to-server or shared-to-client imports. Interactive tests
+that need the rendered result use synchronous probes registered by the client at startup.
+Keep each probe specific to its fixture and leave gameplay independent of test registration.
+The reverse client-to-server/host inventory is still checked separately.
+The dedicated build checks that no client objects or client libraries are required
+and that shared objects do not import the server. The architecture check rejects additions to the mixed list. Run `seat_matrix_test.sh <agent>`
 for client reset, mock VR, desktop and two-seat views. Run the MP suite with
 `--only mp_seat_matrix,mp_seat_matrix_listen` for the same ownership checks across two processes
 on dedicated and listen servers. These tests cover the view API. Test the actual feature's

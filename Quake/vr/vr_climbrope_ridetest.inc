@@ -523,7 +523,7 @@ void rideTestFrame()
     if (t.step == RideStep::Load)
     {
         // (ridedrop) the new world, the client signed on and in it, before the settle's frames are counted
-        const bool signedOn = sv.active && observation::signedOn();
+        const bool signedOn = sv.active && ropeView().signedOn();
         if (hopTest.worlds == t.worldAt || !signedOn || !firstPlayer())
         {
             if (++t.loadWait > rideLoadGiveUp)
@@ -633,7 +633,7 @@ void rideTestFrame()
             pl->v.origin[2] = t.target.z - 2.f * units::metresToUnits() - pl->v.mins[2];
             VectorCopy(vec3_origin, pl->v.velocity);
             pl->v.flags = static_cast<float>(static_cast<int>(pl->v.flags) & ~FL_ONGROUND);
-            observation::steer(-20.f, 90.f);
+            ropeView().steer(-20.f, 90.f);
             SV_LinkEdict(pl, false);
             if (t.stepFrames % 4 == 2)
             {

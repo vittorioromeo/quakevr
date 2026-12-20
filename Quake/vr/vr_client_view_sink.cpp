@@ -16,6 +16,14 @@ void attach(const Hooks& hooks)
 }
 } // namespace qvr::clientview
 
+namespace qvr::climbrope::observation
+{
+const RopeView* localRopes()
+{
+    const auto* h = clientview::viewSink.get();
+    return h ? h->ropes : nullptr;
+}
+} // namespace qvr::climbrope::observation
 qvr::audio::CarveProbe qvr::audio::carveProbe()
 {
     const auto* h = clientview::viewSink.get();

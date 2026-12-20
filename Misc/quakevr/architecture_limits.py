@@ -92,7 +92,7 @@ def main(base):
         additions -= {line.split()[0] for line in current.splitlines() if " CLinkage " in line}
     if len(additions) > len(removed):
         bad.append(f"{path}: {len(additions)} new reviews but only {len(removed)} retired globals")
-    for name in ("seat_state_legacy.txt", "native_state.txt", "boundary_symbols.txt", "dedicated_symbols.txt"):
+    for name in ("seat_state_legacy.txt", "native_state.txt", "dedicated_symbols.txt"):
         path = "Misc/quakevr/" + name
         symbols = name.endswith("_symbols.txt")
         new = limits((ROOT / path).read_text(encoding="utf-8"), symbols)

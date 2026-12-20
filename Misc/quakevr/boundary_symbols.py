@@ -77,7 +77,6 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build", type=Path, default=ROOT / "build/win-release")
     parser.add_argument("--nm", default=shutil.which("llvm-nm"))
-    parser.add_argument("--tighten", action="store_true", help="Remove obsolete entries after a complete development build")
     args = parser.parse_args()
     ninja = (args.build / "build.ninja").read_text(encoding="utf-8").replace("\\", "/")
     nm = args.nm
@@ -111,17 +110,12 @@ def main():
     edges = {"server -> client": (calls & client) - server - shared,
              "shared -> client": (shared_calls & client) - shared - server,
              "shared -> server": (shared_calls & server) - shared - client}
-    actual = {f"{edge} {name}" for edge, names in edges.items() for name in names}
-    baseline = Path(__file__).with_name("boundary_symbols.txt")
-    rows = baseline.read_text().splitlines() if baseline.exists() else []
-    common = {row for row in rows if not row.startswith("interactive ")}
-    interactive = {row.removeprefix("interactive ") for row in rows} - common
-    allowed = common | interactive
-    extra = actual - allowed
+    # No server or shared exceptions, including interactive tests.
+    extra = {f"{edge} {name}" for edge, names in edges.items() for name in names}
     for key in ("qvr_engine_client", "qvr_engine_server", "qvr_engine_shared", "ironwail"):
         objects[key] = symbols(args.build, ninja, key, nm)
     reverse = client_imports(objects)
-    reverse_file = baseline.with_name("client_imports.txt")
+    reverse_file = Path(__file__).with_name("client_imports.txt")
     allowed_reverse = set(reverse_file.read_text(encoding="utf-8").splitlines())
     extra |= {"client -> server/host " + name for name in reverse - allowed_reverse}
     print(f"Client imports from server and mixed host: {len(reverse)}")
@@ -129,16 +123,6 @@ def main():
         for name in sorted(extra):
             print(name)
         raise SystemExit(f"{len(extra)} new dependencies")
-    if args.tighten:
-        if args.build.resolve() != (ROOT / "build/win-release").resolve():
-            raise SystemExit("Tighten against the Windows development build")
-        if "QVR_NO_TESTS:BOOL=OFF" not in cache or "QVR_LTO:BOOL=OFF" not in cache:
-            raise SystemExit("Tighten only against a complete non-LTO build with tests")
-        interactive &= actual
-        remaining = actual - interactive
-        print(f"Removed {len(allowed - actual)} obsolete dependencies from this configuration")
-        kept = sorted(remaining) + ["interactive " + name for name in sorted(interactive)]
-        baseline.write_bytes("".join(name + "\n" for name in kept).encode("utf-8"))
     print("PASS", {edge: len(names) for edge, names in edges.items()})
 
 
