@@ -1,0 +1,7 @@
+# hub_brazier: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The hub's terrace, a brazier ahead: its flames in the wind (windflames).
+title Hub: a brazier on the terrace, in the wind
+map vrstart
+start -1391 -80 190 270
+god
+notarget
+hint Wait for a gust (every 6 to 16 seconds): the flames lean the way the grass leans, then rise again. vr_weatherstudio's Gust Now makes one at once.

@@ -1,0 +1,10 @@
+# hub_pine_rocket: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". hub_pine with a rocket launcher (treedim).
+title Hub: a pine ahead, a rocket launcher in hand
+map vrstart
+start -800 -690 160 75
+god
+notarget
+cvar vr_geomod 1
+give "Rocket Launcher" main
+cmd give r 100
+hint Fire at the ground by the pine: the boughs near the blast shake or catch fire.
