@@ -758,6 +758,10 @@ void frame()
             }
             break;
         case 3: // in the open, a torch in the hand
+            if (f == 0)
+            {
+                drips::clear(); // (the gust before this was watched in the rain: from dry)
+            }
             if (f == 5)
             {
                 Cbuf_AddText("vr_physics_spawn light_torch_small_walltorch 48 0\n");
