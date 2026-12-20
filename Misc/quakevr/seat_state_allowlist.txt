@@ -217,6 +217,7 @@ Quake/vr/vr_diagnostics.cpp|ownOutput thread_local Prevent recursive output on t
 Quake/vr/vr_diagnostics.cpp|skipNarrow thread_local Track nested diagnostic output on the emitting thread.
 Quake/vr/vr_alloccount.cpp|counters thread_local Count allocations on the measured thread only.
 Quake/vr/vr_alloccount.cpp|tracing thread_local Trace allocations only on the requesting thread.
+Quake/vr/vr_tracy.cpp|gpuLanes Device The one Direct3D 12 device's two queues, each a profiler lane for any seat's frame.
 Quake/vr/vr_tracy.cpp|thread thread_local Profiler state belongs to the calling thread.
 Quake/vr/vr_tracy.cpp|qcOpen thread_local QuakeC trace nesting follows this thread's call stack.
 Quake/vr/vr_tracy.cpp|qcDepth thread_local Current depth of this thread's QuakeC trace.

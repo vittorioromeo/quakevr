@@ -34,6 +34,8 @@
 #include "vr_temporal.hpp"
 #include "vr_testkit.hpp"
 #include "vr_glutil.hpp"
+#include "vr_profile.hpp"
+#include "vr_tracy.h"
 #include "vr_api_fs.h" // (VR_GLShaderSource)
 #include "gl_texmgr.h"
 #include "cvars/vr_cvars_flat.hpp"
@@ -43,6 +45,7 @@
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Algorithm/Sort.hpp"
 
 #include <string.h>
 #include <stdlib.h>
@@ -146,6 +149,30 @@ struct Bench
     double   lastPresent     = 0.0;
 };
 
+// The bench's GL timestamps: a frame's points in frame generation (read 8 frames later), ns on Direct3D's GPU clock
+enum Mark
+{
+    kHudlessBegin, // the HUD-less copy
+    kHudlessEnd,
+    kPresentBegin, // the frame drawn: GL's part of the present
+    kCopied,       // the finished frame handed over
+    kUprightBegin, // GL again, after NGX
+    kUprightEnd,
+    kMarks
+};
+constexpr int kMarkFrames = 8;
+struct GlFrame
+{
+    long long t[kMarks] = {}; // 0: not passed
+};
+struct Marks
+{
+    GLuint              queries[kMarkFrames][kMarks] = {};
+    bool                used[kMarkFrames][kMarks]    = {};
+    unsigned            frame                        = 0;
+    za::Vector<GlFrame> frames;
+};
+
 struct Fg
 {
     bool              dllChecked          = false;
@@ -175,6 +202,7 @@ struct Fg
     char              status[192]   = {};
     DlssfgTest        test;
     Bench             bench;
+    Marks             marks;
 };
 Fg fg; // seat-shared: the one window's frame generation
 
@@ -551,6 +579,150 @@ void camera(const dlss::FrameInputs& in, QvrDlssFgEval& e)
 
 void testFrame();
 
+[[nodiscard]] bool marking()
+{
+    return fg.bench.left > 0 && fg.bench.started;
+}
+
+void mark(Mark m)
+{
+    if (!marking())
+    {
+        return;
+    }
+    Marks& k = fg.marks;
+    if (!k.queries[0][0])
+    {
+        GL_GenQueriesFunc(kMarkFrames * kMarks, &k.queries[0][0]);
+    }
+    GL_QueryCounterFunc(k.queries[k.frame % kMarkFrames][m], GL_TIMESTAMP);
+    k.used[k.frame % kMarkFrames][m] = true;
+}
+
+// The next frame's marks: the oldest frame's read first (`kMarkFrames` back: long finished)
+void nextMarks()
+{
+    Marks& k = fg.marks;
+    k.frame++;
+    GlFrame f;
+    bool    any = false;
+    for (int m = 0; m < kMarks; m++)
+    {
+        bool& used = k.used[k.frame % kMarkFrames][m];
+        if (used)
+        {
+            GLuint64 ns = 0;
+            GL_GetQueryObjectui64vFunc(k.queries[k.frame % kMarkFrames][m], GL_QUERY_RESULT, &ns);
+            f.t[m] = static_cast<long long>(ns);
+            used   = false;
+            any    = true;
+        }
+    }
+    if (any)
+    {
+        k.frames.pushBack(f);
+    }
+}
+
+// A line of the bench's timeline: the values' median, 95th percentile and largest
+void printSpread(const char* what, za::Vector<float>& v)
+{
+    if (v.empty())
+    {
+        return;
+    }
+    za::quickSort(v.begin(), v.end());
+    Con_Printf("dlssfg_gpu: %-34s p50 %7.3f  p95 %7.3f  p99 %7.3f  worst %7.3f  (%d)\n",
+               what,
+               static_cast<double>(v[v.size() / 2]),
+               static_cast<double>(v[v.size() * 95 / 100]),
+               static_cast<double>(v[v.size() * 99 / 100]),
+               static_cast<double>(v.back()),
+               static_cast<int>(v.size()));
+}
+
+// The bench's GPU timeline: each frame's GL marks and the Direct3D command lists that began before the next frame's
+// present, on one clock, as ms from the moment GL had drawn the frame (kPresentBegin).
+void printTimeline()
+{
+    for (int i = 0; i < kMarkFrames; i++)
+    {
+        nextMarks();
+    }
+    const long long                offset = d3dbridge::gpuClockOffset();
+    za::Vector<d3dbridge::GpuSpan> spans;
+    spans.resize(4096);
+    spans.resize(static_cast<size_t>(d3dbridge::takeGpuSpans(spans.data(), static_cast<int>(spans.size()))));
+    d3dbridge::keepGpuSpans(false);
+    constexpr const char* const names[] = {"dlss", "frame generation", "present generated", "present real"};
+    constexpr int               works   = static_cast<int>(d3dbridge::Work::Count);
+    za::Vector<float> begins[works], lengths[works], copies, hudless, upright, uprightAt, drawn, period, gaps[2];
+    const za::Vector<GlFrame>& frames = fg.marks.frames;
+    constexpr auto             ms     = [](long long ns) { return static_cast<float>(static_cast<double>(ns) * 1e-6); };
+    for (size_t i = 0; i + 1 < frames.size(); i++)
+    {
+        const long long* t    = frames[i].t;
+        const long long* next = frames[i + 1].t;
+        if (!t[kPresentBegin] || !next[kPresentBegin])
+        {
+            continue;
+        }
+        const long long begin = t[kPresentBegin] + offset;
+        const long long end   = next[kPresentBegin] + offset;
+        period.pushBack(ms(end - begin));
+        copies.pushBack(ms(t[kCopied] - t[kPresentBegin]));
+        if (t[kHudlessBegin])
+        {
+            hudless.pushBack(ms(t[kHudlessEnd] - t[kHudlessBegin]));
+        }
+        if (t[kUprightEnd])
+        {
+            uprightAt.pushBack(ms(t[kUprightBegin] - t[kPresentBegin]));
+            upright.pushBack(ms(t[kUprightEnd] - t[kUprightBegin]));
+            drawn.pushBack(ms(next[kPresentBegin] - t[kUprightEnd]));
+        }
+        for (const d3dbridge::GpuSpan& s : spans)
+        {
+            if (s.begin >= begin && s.begin < end)
+            {
+                begins[static_cast<int>(s.work)].pushBack(ms(s.begin - begin));
+                lengths[static_cast<int>(s.work)].pushBack(ms(s.end - s.begin));
+            }
+        }
+    }
+    // (the images reach the swapchain: the generated one to its real one, and that one to the next generated one)
+    const d3dbridge::GpuSpan* last = nullptr;
+    for (const d3dbridge::GpuSpan& s : spans)
+    {
+        if (s.work != d3dbridge::Work::PresentGenerated && s.work != d3dbridge::Work::PresentReal)
+        {
+            continue;
+        }
+        if (last && last->work != s.work)
+        {
+            gaps[s.work == d3dbridge::Work::PresentReal ? 0 : 1].pushBack(ms(s.end - last->end));
+        }
+        last = &s;
+    }
+    printSpread("frame to frame", period);
+    printSpread("hudless copy, length", hudless);
+    printSpread("copies, length", copies);
+    for (int w = 0; w < works; w++)
+    {
+        char line[64];
+        q_snprintf(line, sizeof(line), "%s, begins", names[w]);
+        printSpread(line, begins[w]);
+        q_snprintf(line, sizeof(line), "%s, length", names[w]);
+        printSpread(line, lengths[w]);
+    }
+    printSpread("upright pass, begins", uprightAt);
+    printSpread("upright pass, length", upright);
+    printSpread("upright's end to next frame drawn", drawn);
+    printSpread("generated to real image", gaps[0]);
+    printSpread("real to generated image", gaps[1]);
+    fg.marks.frames.clear();
+}
+
 } // namespace
 
 const char* unavailableReason()
@@ -604,14 +776,19 @@ bool present(int interval)
     {
         return false;
     }
-    glDisable(GL_SCISSOR_TEST);
-    windowInto(s.backbuffer.gl, w, h, false, true);
-    windowInto(s.real.gl, w, h, true, false);
+    mark(kPresentBegin);
+    {
+        QVR_GPU_PROFILE("frame generation: copies");
+        glDisable(GL_SCISSOR_TEST);
+        windowInto(s.backbuffer.gl, w, h, false, true);
+        windowInto(s.real.gl, w, h, true, false);
+    }
+    mark(kCopied);
     d3dbridge::unlockForD3D();
 
     // D3D's: the generated frame(s)
     QvrDlssFgEval e = {};
-    e.commandList   = d3dbridge::commands();
+    e.commandList   = d3dbridge::commands(d3dbridge::Work::FrameGen);
     e.backbuffer    = s.backbuffer.d3d;
     e.hudless       = fg.hudless.d3d;
     e.depth         = in->depth;
@@ -650,6 +827,8 @@ bool present(int interval)
         return false;
     }
     void* images[kMaxGenerated + 1] = {};
+    mark(kUprightBegin);
+    VR_GPUZoneBegin("frame generation: upright");
     GL_UseProgram(fg.hudProgram);
     GL_Uniform1fFunc(0, 1.f / inputGain(fg.hdr));
     const GLenum imageFormat = fg.hdr ? GL_RGBA16F : GL_RGBA8;
@@ -666,6 +845,8 @@ bool present(int interval)
     GL_BindImageTextureFunc(0, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, imageFormat);
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
     GL_UseProgram(0);
+    VR_GPUZoneEnd();
+    mark(kUprightEnd);
     images[count]      = s.real.d3d;
     const bool measure = fg.test.left > 0 && fg.test.left <= fg.test.total / 2 && vr_fixed_frames.value != 0.f;
     if ((!e.reset && (fg.test.hudWanted || measure)) || fg.shotWanted) // (the warp measure: fixed frames only)
@@ -863,6 +1044,10 @@ void benchPresent(double presentSeconds)
     {
         return;
     }
+    if (marking())
+    {
+        nextMarks();
+    }
     const double now = Sys_DoubleTime();
     if (b.warmup > 0)
     {
@@ -877,6 +1062,7 @@ void benchPresent(double presentSeconds)
         b.presentsAtStart = d3dbridge::presents();
         b.sleepAtStart    = reflex::sleepSeconds();
         d3dbridge::resetPresentStats();
+        d3dbridge::keepGpuSpans(true);
         return;
     }
     b.presentSeconds += presentSeconds;
@@ -913,6 +1099,7 @@ void benchPresent(double presentSeconds)
         st.meanGenToRealMs,
         st.meanRealToGenMs,
         st.meanCallMs);
+    printTimeline();
 }
 
 void registerCommands()
@@ -989,7 +1176,11 @@ extern "C" void VR_FrameGenView(void)
     {
         GL_PostProcess();
     }
+    dlssfg::mark(dlssfg::kHudlessBegin);
+    VR_GPUZoneBegin("frame generation: HUD-less copy");
     dlssfg::windowInto(dlssfg::fg.hudless.gl, w, h, false, true);
+    VR_GPUZoneEnd();
+    dlssfg::mark(dlssfg::kHudlessEnd);
     GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, drawFbo);
     GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, readFbo);
     dlssfg::fg.hudlessTaken = true;

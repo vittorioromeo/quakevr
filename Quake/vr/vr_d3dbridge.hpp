@@ -29,8 +29,18 @@ namespace qvr::d3dbridge
 [[nodiscard]] void* device();
 [[nodiscard]] void* queue();
 
+// What a command list does (its GPU time: GpuSpan, and Tracy's Direct3D 12 lanes)
+enum class Work
+{
+    Dlss,
+    FrameGen,
+    PresentGenerated, // a generated frame into the swapchain
+    PresentReal,
+    Count
+};
+
 // The main thread's command list, open (an ID3D12GraphicsCommandList*; nullptr: failed), and its submission.
-[[nodiscard]] void* commands();
+[[nodiscard]] void* commands(Work work = Work::Dlss);
 [[nodiscard]] bool  submit();
 
 // A texture both APIs use: the ID3D12Resource (ALLOW_SIMULTANEOUS_ACCESS: it is always in COMMON between command
@@ -99,6 +109,18 @@ struct PresentStats
 };
 [[nodiscard]] PresentStats presentStats();
 void                       resetPresentStats();
+
+// The command lists' times on the GPU, kept while keepGpuSpans is on (vr_dlssfg_bench): taken by the main thread,
+// oldest first of each queue. Nanoseconds on Direct3D's GPU clock; gpuClockOffset() is that clock less GL_TIMESTAMP's.
+struct GpuSpan
+{
+    Work      work  = Work::Dlss;
+    long long begin = 0;
+    long long end   = 0;
+};
+void                    keepGpuSpans(bool on);
+[[nodiscard]] int       takeGpuSpans(GpuSpan* out, int max);
+[[nodiscard]] long long gpuClockOffset();
 
 // The next present compares the D3D image it presents with GL's window back buffer (vr_d3dbridge_check, the tests):
 // checked() true once done, differing() the pixels that differ (0: the same image).

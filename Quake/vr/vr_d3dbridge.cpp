@@ -7,6 +7,7 @@
 #include "vr_dlss.hpp"
 #include "vr_dlssfg.hpp"
 #include "vr_flathdr.hpp"
+#include "vr_tracy.h"
 
 #if defined(_WIN32) && !defined(__ANDROID__)
     #include "q_windows.h"
@@ -73,6 +74,10 @@ constexpr int    kAllocators          = 3;
 constexpr int    kJobs                = 8;
 constexpr int    kTimes               = 512;
 constexpr int    kMaxImages           = 4;
+constexpr int    kSpans               = 32;   // a queue's timed command lists in flight
+constexpr int    kKeptSpans           = 4096; // keepGpuSpans: the newest kept
+constexpr const char* kWorkNames[] = {"D3D12: dlss", "D3D12: frame generation", "D3D12: present generated", "D3D12: present real"};
+static_assert(sizeof(kWorkNames) / sizeof(kWorkNames[0]) == static_cast<size_t>(Work::Count));
 
 struct Gl
 {
@@ -89,6 +94,22 @@ struct Gl
     GetUnsignedBytevFn           getUnsignedBytev        = nullptr;
 };
 
+// A recorder's timestamps: two a command list, read once its fence has passed (never waited for). Only while something
+// looks (timing()).
+struct Timers
+{
+    ID3D12QueryHeap* heap          = nullptr;
+    ID3D12Resource*  buf           = nullptr; // the readback buffer, mapped for good
+    const UINT64*    ticks         = nullptr;
+    UINT64           frequency     = 1;
+    UINT64           value[kSpans] = {}; // the fence value its list ends with
+    Work             work[kSpans]  = {};
+    unsigned         head          = 0; // recorded
+    unsigned         tail          = 0; // read
+    bool             open          = false;
+    bool             failed        = false;
+};
+
 // A command list with a ring of allocators, recycled behind a CPU fence (one per thread that records)
 struct Recorder
 {
@@ -101,6 +122,7 @@ struct Recorder
     UINT64                     value                   = 0;
     int                        cur                     = 0;
     bool                       open                    = false;
+    Timers                     timers;
 };
 
 struct Job
@@ -179,6 +201,10 @@ struct Bridge
     bool               hdr            = false; // and it is (its buffers and the image R16G16B16A16_FLOAT)
     Times              times;
     double             qpcPeriod = 0.0;
+    volatile LONG      keepSpans = 0;       // keepGpuSpans
+    GpuSpan*           spans     = nullptr; // a ring of kKeptSpans (`lock`)
+    unsigned           spansIn   = 0;
+    unsigned           spansOut  = 0;
 };
 Bridge bridge; // seat-shared: the one window's D3D12 device and swapchain
 
@@ -312,8 +338,121 @@ template <typename F>
                bridge.dev->CreateFence(0, D3D12_FENCE_FLAG_NONE, __uuidof(ID3D12Fence), reinterpret_cast<void**>(&r.fence)));
 }
 
+[[nodiscard]] bool timing()
+{
+    return bridge.keepSpans != 0 || VR_TracyConnected() != 0;
+}
+
+[[nodiscard]] long long ticksToNs(UINT64 ticks, UINT64 frequency)
+{
+    constexpr UINT64 second = 1000000000;
+    return static_cast<long long>(ticks / frequency * second + ticks % frequency * second / frequency);
+}
+
+// The work queue's GPU clock and the CPU's at the same moment
+[[nodiscard]] bool clocks(long long& gpuNs, long long& cpuTicks)
+{
+    UINT64 gpu = 0;
+    UINT64 cpu = 0;
+    UINT64 f   = 0;
+    if (FAILED(bridge.queue->GetTimestampFrequency(&f)) || !f || FAILED(bridge.queue->GetClockCalibration(&gpu, &cpu)))
+    {
+        return false;
+    }
+    gpuNs    = ticksToNs(gpu, f);
+    cpuTicks = static_cast<long long>(cpu);
+    return true;
+}
+
+[[nodiscard]] bool makeTimers(Recorder& r)
+{
+    Timers& t = r.timers;
+    if (t.heap || t.failed)
+    {
+        return !t.failed;
+    }
+    D3D12_QUERY_HEAP_DESC qd = {};
+    qd.Type                  = D3D12_QUERY_HEAP_TYPE_TIMESTAMP;
+    qd.Count                 = kSpans * 2;
+    D3D12_HEAP_PROPERTIES hp = {};
+    hp.Type                  = D3D12_HEAP_TYPE_READBACK;
+    D3D12_RESOURCE_DESC bd   = {};
+    bd.Dimension             = D3D12_RESOURCE_DIMENSION_BUFFER;
+    bd.Width                 = sizeof(UINT64) * kSpans * 2;
+    bd.Height                = 1;
+    bd.DepthOrArraySize      = 1;
+    bd.MipLevels             = 1;
+    bd.SampleDesc.Count      = 1;
+    bd.Layout                = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+    void* mapped             = nullptr;
+    t.failed = FAILED(r.queue->GetTimestampFrequency(&t.frequency)) || !t.frequency ||
+               FAILED(bridge.dev->CreateQueryHeap(&qd, __uuidof(ID3D12QueryHeap), reinterpret_cast<void**>(&t.heap))) ||
+               FAILED(bridge.dev->CreateCommittedResource(&hp,
+                                                          D3D12_HEAP_FLAG_NONE,
+                                                          &bd,
+                                                          D3D12_RESOURCE_STATE_COPY_DEST,
+                                                          nullptr,
+                                                          __uuidof(ID3D12Resource),
+                                                          reinterpret_cast<void**>(&t.buf))) ||
+               FAILED(t.buf->Map(0, nullptr, &mapped));
+    t.ticks  = static_cast<const UINT64*>(mapped);
+    return !t.failed;
+}
+
+// The finished command lists' times: to Tracy's lane of the queue, and kept for keepGpuSpans
+void collectSpans(Recorder& r)
+{
+    Timers& t = r.timers;
+    while (t.tail != t.head && r.fence->GetCompletedValue() >= t.value[t.tail % kSpans])
+    {
+        const unsigned slot = t.tail++ % kSpans;
+        const GpuSpan  span = {t.work[slot],
+                               ticksToNs(t.ticks[slot * 2], t.frequency),
+                               ticksToNs(t.ticks[slot * 2 + 1], t.frequency)};
+        VR_TracyGpuZone(&r == &bridge.main ? 0 : 1, kWorkNames[static_cast<int>(span.work)], span.begin, span.end);
+        if (bridge.keepSpans)
+        {
+            EnterCriticalSection(&bridge.lock);
+            if (bridge.spans)
+            {
+                bridge.spans[bridge.spansIn++ % kKeptSpans] = span;
+            }
+            LeaveCriticalSection(&bridge.lock);
+        }
+    }
+}
+
+void beginSpan(Recorder& r, Work work)
+{
+    Timers& t = r.timers;
+    collectSpans(r);
+    if (t.open || !timing() || t.head - t.tail >= kSpans || !makeTimers(r))
+    {
+        return;
+    }
+    t.open                  = true;
+    t.work[t.head % kSpans] = work;
+    r.list->EndQuery(t.heap, D3D12_QUERY_TYPE_TIMESTAMP, (t.head % kSpans) * 2);
+}
+
+void endSpan(Recorder& r)
+{
+    Timers& t = r.timers;
+    if (!t.open)
+    {
+        return;
+    }
+    const UINT slot = t.head++ % kSpans;
+    t.open          = false;
+    t.value[slot]   = r.value + 1; // (execute's signal)
+    r.list->EndQuery(t.heap, D3D12_QUERY_TYPE_TIMESTAMP, slot * 2 + 1);
+    r.list->ResolveQueryData(t.heap, D3D12_QUERY_TYPE_TIMESTAMP, slot * 2, 2, t.buf, sizeof(UINT64) * slot * 2);
+}
+
 void freeRecorder(Recorder& r)
 {
+    release(r.timers.heap);
+    release(r.timers.buf);
     for (ID3D12CommandAllocator*& a : r.alloc)
     {
         release(a);
@@ -359,6 +498,7 @@ void waitValue(Recorder& r, UINT64 v)
         return true;
     }
     r.open = false;
+    endSpan(r);
     if (FAILED(r.list->Close()))
     {
         return false;
@@ -419,7 +559,7 @@ void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resourc
 }
 
 // One image into the swapchain's current back buffer and presented (`r` the calling thread's recorder)
-[[nodiscard]] HRESULT presentImage(Recorder& r, ID3D12Resource* src, int interval, UINT64 ready)
+[[nodiscard]] HRESULT presentImage(Recorder& r, ID3D12Resource* src, int interval, UINT64 ready, Work work)
 {
     if (ready)
     {
@@ -439,6 +579,7 @@ void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resourc
         release(back);
         return E_FAIL;
     }
+    beginSpan(r, work);
     copyTo(list, back, src);
     release(back);
     if (!execute(r))
@@ -911,7 +1052,11 @@ DWORD WINAPI presentThread(void*)
             const double target = last + (i == 0 ? 0.5 : 1.0) * job.spacing;
             waitUntil(target);
             last                 = q_max(now(), target);
-            const HRESULT hr     = presentImage(bridge.thread, job.images[i], job.interval, job.ready);
+            const HRESULT hr     = presentImage(bridge.thread,
+                                                job.images[i],
+                                                job.interval,
+                                                job.ready,
+                                                i < job.count - 1 ? Work::PresentGenerated : Work::PresentReal);
             const double  called = now() - last;
             EnterCriticalSection(&bridge.lock);
             bridge.times.callSeconds += called;
@@ -1068,9 +1213,22 @@ void* queue()
     return device() ? bridge.queue : nullptr;
 }
 
-void* commands()
+void* commands(Work work)
 {
-    return device() ? record(bridge.main) : nullptr;
+    ID3D12GraphicsCommandList* const list = device() ? record(bridge.main) : nullptr;
+    if (list)
+    {
+        constexpr auto now = []() -> long long
+        {
+            long long gpu = 0;
+            long long cpu = 0;
+            return clocks(gpu, cpu) ? gpu : 0;
+        };
+        VR_TracyGpuLane(0, "Quake VR Direct3D 12 work", now);
+        VR_TracyGpuLane(1, "Quake VR Direct3D 12 present", now);
+        beginSpan(bridge.main, work);
+    }
+    return list;
 }
 
 bool submit()
@@ -1269,7 +1427,11 @@ bool present(int interval)
         return !bridge.failed;
     }
     // (the present recorder: the present thread's once it starts, the main thread's until then)
-    const HRESULT hr = presentImage(bridge.thread, static_cast<ID3D12Resource*>(bridge.image.d3d), interval, markReady());
+    const HRESULT hr = presentImage(bridge.thread,
+                                    static_cast<ID3D12Resource*>(bridge.image.d3d),
+                                    interval,
+                                    markReady(),
+                                    Work::PresentReal);
     if (FAILED(hr))
     {
         fail("Present", hr);
@@ -1523,6 +1685,67 @@ void resetPresentStats()
     LeaveCriticalSection(&bridge.lock);
 }
 
+void keepGpuSpans(bool on)
+{
+    if (!device())
+    {
+        return;
+    }
+    EnterCriticalSection(&bridge.lock);
+    if (on && !bridge.spans)
+    {
+        bridge.spans = new GpuSpan[kKeptSpans]; // (kept for the session: a bench asked for it)
+    }
+    bridge.spansIn = bridge.spansOut = 0;
+    LeaveCriticalSection(&bridge.lock);
+    InterlockedExchange(&bridge.keepSpans, on ? 1 : 0);
+}
+
+int takeGpuSpans(GpuSpan* out, int max)
+{
+    if (!bridge.spans)
+    {
+        return 0;
+    }
+    EnterCriticalSection(&bridge.lock);
+    if (bridge.spansIn - bridge.spansOut > kKeptSpans)
+    {
+        bridge.spansOut = bridge.spansIn - kKeptSpans;
+    }
+    int n = 0;
+    while (n < max && bridge.spansOut != bridge.spansIn)
+    {
+        out[n++] = bridge.spans[bridge.spansOut++ % kKeptSpans];
+    }
+    LeaveCriticalSection(&bridge.lock);
+    return n;
+}
+
+long long gpuClockOffset()
+{
+    long long gpu = 0;
+    long long cpu = 0;
+    if (!device() || !clocks(gpu, cpu))
+    {
+        return 0;
+    }
+    // (both clocks against the CPU's counter: GL's read between two of its reads)
+    LARGE_INTEGER a;
+    LARGE_INTEGER b;
+    GLint64       gl                                = 0;
+    void(APIENTRY * getInteger64)(GLenum, GLint64*) = nullptr;
+    if (!getGl(getInteger64, "glGetInteger64v"))
+    {
+        return 0;
+    }
+    glFinish();
+    QueryPerformanceCounter(&a);
+    getInteger64(GL_TIMESTAMP, &gl);
+    QueryPerformanceCounter(&b);
+    const double middle = 0.5 * static_cast<double>((a.QuadPart - cpu) + (b.QuadPart - cpu));
+    return gpu + static_cast<long long>(middle * bridge.qpcPeriod * 1e9) - static_cast<long long>(gl);
+}
+
 void requestCheck()
 {
     bridge.checkWanted = true;
@@ -1563,7 +1786,7 @@ void* queue()
 {
     return nullptr;
 }
-void* commands()
+void* commands(Work)
 {
     return nullptr;
 }
@@ -1656,6 +1879,17 @@ PresentStats presentStats()
 }
 void resetPresentStats()
 {
+}
+void keepGpuSpans(bool)
+{
+}
+int takeGpuSpans(GpuSpan*, int)
+{
+    return 0;
+}
+long long gpuClockOffset()
+{
+    return 0;
 }
 void requestCheck()
 {
