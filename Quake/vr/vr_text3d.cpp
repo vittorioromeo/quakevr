@@ -30,6 +30,7 @@
 #include "console.h"
 #include "client.h"
 #include "host.h"
+#include "Zancle/Base/Exchange.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Fabs.hpp"
@@ -1892,13 +1893,66 @@ void drawTranslucent()
     }
 }
 
-void drawTipScreens()
+namespace
 {
-    if (builtFrame != host_framecount || tipDrawCount == 0)
+// The current seat's tips laid out again at `place` of the scene camera's view (drawTipScreens).
+[[nodiscard]] glm::vec4 placeTipScreens(const TipPlace& place, const glm::mat4& viewProjection)
+{
+    constexpr float distance = 32.f; // (any: not depth tested, and all sizes are shares of the view)
+    glm::vec3       eye, right, up;
+    gfx::sceneCamera(eye, right, up);
+    const glm::vec3 forward = glm::cross(up, right);
+    // The view's half extents at that distance: the projection's rows' lengths are 1 / tan of its half angles.
+    const auto row = [&](int r)
+    { return glm::length(glm::vec3{viewProjection[0][r], viewProjection[1][r], viewProjection[2][r]}); };
+    const float w     = row(3);
+    const float halfX = distance * w / za::max(row(0), 1e-6f), halfY = distance * w / za::max(row(1), 1e-6f);
+    bool        first = true;
+    glm::vec4   at{0.f};
+    for (za::SizeT i = 0; i < tipScreenCount; i++)
     {
-        return;
+        TipScreen t = tipScreens[i];
+        if (t.seat != CL_SeatIndex())
+        {
+            continue;
+        }
+        if (za::exchange(first, false))
+        {
+            tipDrawCount = 0; // (only one seat has tips: vr_tips.cpp)
+        }
+        ctrlicons::layout(t.text, shownIcons);
+        // (both with the padding and the bezel of layoutTipScreen, in characters)
+        const float edge    = 2.f * (static_cast<float>(boardPad) / 8.f + 0.45f);
+        const float columns = static_cast<float>(splitLines(shownIcons.text)) + edge;
+        const float rows    = static_cast<float>(pageRows()) + edge;
+        // Its angle of view as queued, as the same share of the view's height whatever the FOV (75%: 73.7 degrees').
+        const float angle = t.charSize / za::max(glm::distance(t.eye, t.pos), 1e-3f);
+        t.charSize        = za::min(za::min(angle * halfY / 0.75f * place.size, 2.f * halfX * place.widest / columns),
+                                    2.f * halfY * za::max(place.bottom - place.top, 0.05f) / rows);
+        const float tall = t.charSize * rows / (2.f * halfY), wide = t.charSize * columns / (2.f * halfX);
+        t.pos   = eye + forward * distance + up * (halfY * (1.f - 2.f * place.top - tall));
+        t.right = right;
+        t.up    = up;
+        t.eye   = eye;
+        layoutTipScreen(t);
+        at = {0.5f - wide * 0.5f, place.top, 0.5f + wide * 0.5f, place.top + tall};
+    }
+    return at;
+}
+} // namespace
+
+glm::vec4 drawTipScreens(const TipPlace* place)
+{
+    glm::vec4 at{0.f};
+    if (builtFrame != host_framecount || tipScreenCount == 0)
+    {
+        return at;
     }
     const glm::mat4 viewProjection = gfx::sceneViewProjection();
+    if (place)
+    {
+        at = placeTipScreens(*place, viewProjection);
+    }
     // The tips' screens: each one's cable, then the screen over the cable's start.
     const gfx::State color{.shade = gfx::Shade::Color, .blend = gfx::Blend::Alpha, .depthTest = false, .depthWrite = false};
     const gfx::State glowState{.shade      = gfx::Shade::SoftEdge,
@@ -1938,6 +1992,7 @@ void drawTipScreens()
         }
         gfx::draw(d.glows, viewProjection, glowState);
     }
+    return at;
 }
 
 void drawOverlay()

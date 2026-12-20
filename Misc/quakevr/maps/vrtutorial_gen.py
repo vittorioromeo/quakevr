@@ -2302,8 +2302,9 @@ def build_crouchtut():
         tip("t2_beam", "Careful: enemies see your beam and" + N + "come for it. It starts off on each" + N +
             "new level: switch it on when you need it.", 4380, 120, LOW + 40, 600, trig="r9_in", delay=6, flags=4)
         # lesson 12, blades: a chainsaw on the floor by the blades' table (its amber fuel screen, the dry cord)
-        ent("weapon_chainsaw", R12B["x0"] + 40, -384, LOW + 8, angle=90, spawnflags=ITEM_RESTS,
-            targetname="r12_chainsaw")
+        ent("weapon_chainsaw", R12B["x0"] + 40, -384, LOW + 28, angles="0 60 90", spawnflags=1,
+            targetname="r12_chainsaw")   # (AS_PLACED, on its side, falling to the floor: at 8 up and any way
+        # round it was sunk in the floor but for its handle: tuttips)
         tip("t3_chainsaw", "CHAINSAW: pull its cord to start it;" + N + "its amber screen is its fuel. Dry, it" + N +
             "sparks and its cord hangs out.", R12B["x0"] + 40, -384, LOW + 40, 200, flags=4)   # (seen from any angle, from the way in on)
         # lesson 13, the bridge: the kick (RTHUMB vr_kick) and the stomp (the kick looking down)

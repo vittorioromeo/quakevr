@@ -51,10 +51,32 @@ for m in $MODES; do
     for t in $TIPS; do check "$(has "^tips: \"$t\" (at|by)")" "$m: the tip $t shown"; done
     px=$(python "$(dirname "$0")/tutorial_steps_check.py" "$TREE/scratch/tutsteps_$m.png" 2>&1 | tail -1 | tr -d '\r')
     check "$(grep -q '^ok' <<<"$px" && echo 1 || echo 0)" "$m: the crouch tip's screen drawn in the view ($px)"
-    deg=$(sed -n '/^TURNED/,$p' <<<"$log" | grep -aoE '^tips: "t1_crouch" up, [0-9]+' | head -1 | grep -oE '[0-9]+$')
-    check "$([ -n "$deg" ] && [ "$deg" -le 30 ] && echo 1 || echo 0)" "$m: turned away, the crouch tip's screen still in view (${deg:-none} degrees off, 30 at most)"
+    if [ $m = flat ]; then
+        # (still in the view, over the crosshair and between the visor's corners)
+        read -r x0 x1 y0 y1 < <(sed -n '/^TURNED/,$p' <<<"$log" | sed -nE 's/^tips: "t1_crouch" up, ([0-9]+) to ([0-9]+)% across and ([0-9]+) to ([0-9]+)% down.*/\1 \2 \3 \4/p' | head -1)
+        check "$([ "${x0:-0}" -ge 17 ] && [ "${x1:-99}" -le 83 ] && [ "${y0:-0}" -ge 5 ] && [ "${y1:-99}" -le 43 ] && echo 1 || echo 0)" "$m: turned away, the crouch tip's screen in its place, clear of the crosshair (${x0:-none} to ${x1:-none}% across, ${y0:-none} to ${y1:-none}% down)"
+    else
+        deg=$(sed -n '/^TURNED/,$p' <<<"$log" | grep -aoE '^tips: "t1_crouch" up, [0-9]+' | head -1 | grep -oE '[0-9]+$')
+        check "$([ -n "$deg" ] && [ "$deg" -le 30 ] && echo 1 || echo 0)" "$m: turned away, the crouch tip's screen still in view (${deg:-none} degrees off, 30 at most)"
+    fi
     cut=$(sed -n '/^CUT/,$p' <<<"$log")
     check "$(grep -qa '^tips: "t2_limbs" makes way' <<<"$cut" && grep -qa '^tips: "t2_limbs" at' <<<"$cut" && echo 1 || echo 0)" "$m: t2_limbs cut short by the enemy's death comes back"
     check "$(has '^END')" "$m: the walk reached its end"
 done
+if [[ $MODES == *flat* ]]; then
+    words=$(python "$(dirname "$0")/tutorial_steps_check.py" --texts "$TREE" 2>&1 | tr -d '\r')
+    check "$(tail -1 <<<"$words" | grep -q '^ok' && echo 1 || echo 0)" "flat: every tip's words are a flat screen's ($words)"
+    # The hub: its four tips where a player gets them, one at a time; the settings hut's panel pointed at: out of the way.
+    H="developer 1;map vrstart;vr_waitprint 2600 vs2_welcome;god;notarget;$([ $SHOTS = 1 ] && echo 'wait50;screenshot;')"
+    H+="vr_tips_test shown;setpos -108 -96 152 0 90 0;noclip 0;setpos -198 -90 152 0 90 0;noclip 0;wait30;echo PANEL;vr_tips_test shown;"
+    H+="$([ $SHOTS = 1 ] && echo 'screenshot;')setpos -108 -96 152 0 0 0;noclip 0;wait30;echo AWAY;vr_tips_test shown;"
+    H+="$clear$(goto -1240 -260 152 110)$(tip vs2_campaign 2600)$clear$(goto 380 -40 100 0)$(tip vs2_range 2600)"
+    H+="$clear$(goto 1160 -600 90 270)$(tip vs2_ladder 2600)echo END;toggleconsole;quit"
+    log=$(bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Out "tutsteps_hub.png" -Timeout 300 -QuitOn "^END" \
+        -Script "$(tr -d '\n' <<<"$H")" -Filter "$F|^PANEL|^AWAY" 2>&1 | tr -d '\r')
+    grep -aE "$F|^PANEL|^AWAY" <<<"$log" | cut -c1-150
+    for t in vs2_welcome vs2_campaign vs2_range vs2_ladder; do check "$(grep -qaE "^tips: \"$t\" at" <<<"$log" && echo 1 || echo 0)" "hub: the tip $t shown"; done
+    check "$(sed -n '/^PANEL/,/^AWAY/p' <<<"$log" | grep -qa 'out of the way, ' && echo 1 || echo 0)" "hub: a menu panel pointed at, the tip is out of its way"
+    check "$(sed -n '/^AWAY/,$p' <<<"$log" | grep -qaE '^tips: "vs2_welcome" up' && echo 1 || echo 0)" "hub: the panel looked away from, the tip is back"
+fi
 verdict; exit $fail

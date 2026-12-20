@@ -32655,9 +32655,9 @@
 // entity 489
 {
 "classname" "weapon_chainsaw"
-"origin" "1704 -384 -136"
-"angle" "90"
-"spawnflags" "8192"
+"origin" "1704 -384 -116"
+"angles" "0 60 90"
+"spawnflags" "1"
 "targetname" "r12_chainsaw"
 }
 // entity 490

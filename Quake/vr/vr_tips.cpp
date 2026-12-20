@@ -7,6 +7,7 @@
 #include "vr_api_phys.h" // (VR_ClientCarvedLine)
 #include "vr_cvars.hpp"
 #include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 #include <glm/common.hpp>
 #include <glm/exponential.hpp>
 #include <glm/geometric.hpp>
@@ -22,6 +23,7 @@
 #include "keys.h"
 #include "host.h"
 #include "vr_files.hpp"
+#include "vr_flatplay.hpp"
 #include "vr_gadget.hpp"
 #include "vr_hands.hpp"
 #include "vr_mem.hpp"
@@ -33,6 +35,7 @@
 #include "tunables/vr_tunables_misc_t.hpp"
 #include "vr_walltorch.hpp"
 #include "vr_worldtext.hpp"
+#include "vr_worldui.hpp"
 #include "vr_geom.hpp"
 
 #include "Zancle/Algorithm/LowerBound.hpp"
@@ -40,6 +43,7 @@
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Exchange.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
@@ -68,7 +72,9 @@ struct Tip
 
 constexpr Tip tips[] = {
     {"walltorch",
-     "Wall torches can be taken:\ngrip one and pull it\noff its wall. Hit enemies\nwith it or throw it to\nset them on fire.",
+     "Wall torches can be taken:\ngrip one and pull it\noff its wall. Hit enemies\nwith it or throw it to\nset them on fire."
+     "{flat}Wall torches can be taken: press\n{key:vr_flat_key_grab} at one. Hit enemies with it or\n"
+     "throw it ({key:vr_flat_key_throw}) to set them on fire.",
      wallTorch},
 };
 constexpr int tipCount = static_cast<int>(sizeof(tips) / sizeof(tips[0]));
@@ -107,6 +113,9 @@ struct Showing
     glm::vec3 lastTarget{0.f}; // retained while its entity disappears and the panel fades
     bool      placed{false};
     double    lastFrame{0.0};
+    bool      held{false};   // out of the way of a centre print or a menu panel (viewTaken)
+    glm::vec4 share{0.f};    // a flat screen's: the part of the view it was drawn in (placedAt)
+    double    lastEnd{-1e9}; // when the last tip went (flat-screen play: vr_tips_flat_gap)
 };
 Showing showing;
 int     pendingTest = -1; // vr_tips_test's tip, shown once back in the game (the menu or the console closed)
@@ -330,6 +339,13 @@ void markSeen(const char* key)
 [[nodiscard]] bool inGame()
 {
     return connected() && !cl.intermission && key_dest == key_game && hands::current().valid;
+}
+
+// Flat-screen play holds a tip in one place of the view (text3d::TipPlace), a centre print's: out of the way while one
+// is up, and while a map's menu panel (the hub's, the settings room's) is pointed at.
+[[nodiscard]] bool viewTaken()
+{
+    return flatplay::active() && (SCR_CenterPrintShowing() || worldtext::viewMessageShowing() || worldui::pointing());
 }
 
 // Whether entity `i` is there this frame (in the last message).
@@ -610,7 +626,8 @@ void drawShowing()
     }
     if (realtime >= showing.until)
     {
-        showing.tip = -1;
+        showing.tip     = -1;
+        showing.lastEnd = realtime;
         return;
     }
     const hands::State& s  = hands::current();
@@ -807,6 +824,14 @@ void clientParse(int subcmd)
     }
 }
 
+void placedAt(const glm::vec4& share)
+{
+    if (share.z > share.x)
+    {
+        showing.share = share;
+    }
+}
+
 void frame()
 {
     if (vr_tips.value == 0.f || !connected() || recordingClean()) // (recording mode: no tips)
@@ -815,7 +840,12 @@ void frame()
         candidate.tip = -1;
         return;
     }
-    if (!inGame())
+    const bool held = showing.tip >= 0 && viewTaken();
+    if (held != za::exchange(showing.held, held) && showing.tip >= 0)
+    {
+        Con_DPrintf("tips: \"%s\" %s\n", tipName(showing.tip), held ? "out of the way" : "back");
+    }
+    if (!inGame() || held)
     {
         candidate.tip = -1;
         showing.start += realtime - showing.lastFrame; // (its time stands still meanwhile)
@@ -863,6 +893,14 @@ void frame()
     {
         Con_DPrintf("tips: the centre print gone (at %.1f)\n", cl.time);
         centerHeld = false;
+    }
+    // Flat-screen play: not while a menu panel is used, and not one straight after another (a level's start); a fired
+    // one is about what just happened.
+    if (flatplay::active() &&
+        (worldui::pointing() || (firedTip < 0 && realtime - showing.lastEnd < vr_tips_flat_gap.value)))
+    {
+        candidate.tip = -1;
+        return;
     }
     // The first tip not shown yet whose subject is near and seen (a tip just fired before the others: fired()); it
     // shows once it has been so for its delay.
@@ -973,12 +1011,27 @@ void listTips()
     }
 }
 
-// vr_tips_test shown: the tip up now and how far its screen is from the middle of the view (tutorial_steps_test.sh).
+// vr_tips_test shown: the tip up now and where its screen is: degrees from the middle of the view, or on a flat screen
+// the part of the view it takes (tutorial_steps_test.sh).
 void printShown()
 {
     if (showing.tip < 0)
     {
         Con_Printf("tips: none up\n");
+        return;
+    }
+    if (flatplay::active())
+    {
+        const glm::vec4 r = showing.share * 100.f;
+        Con_Printf("tips: \"%s\" %s, %.0f to %.0f%% across and %.0f to %.0f%% down the view, %.1f s more%s\n",
+                   tipName(showing.tip),
+                   showing.held ? "out of the way" : "up",
+                   r.x,
+                   r.z,
+                   r.y,
+                   r.w,
+                   showing.until - realtime,
+                   showing.unread ? ", not yet counted as seen" : "");
         return;
     }
     const hands::State& s   = hands::current();

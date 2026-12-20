@@ -86,6 +86,9 @@ void clientWriteAll(sizebuf_t* msg); // the client's list, into a demo recorded 
 // Once a frame, after the frame's texts are cleared (VR_BeginFrame): a tip due shown, the one showing laid out.
 void frame();
 
+// Flat-screen play: the part of the view the tip's screen was drawn in (text3d::drawTipScreens; vr_tips_test shown).
+void placedAt(const glm::vec4& share);
+
 // vr_tips_reset: every tip as never shown (and the one showing gone).
 void reset_f();
 

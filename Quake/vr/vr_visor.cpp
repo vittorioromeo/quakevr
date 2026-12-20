@@ -46,7 +46,9 @@
 #include "vr_profile.hpp"
 #include "vr_stereo.hpp"
 #include "vr_text3d.hpp"
+#include "vr_tips.hpp"
 #include "tunables/vr_tunables_flat.hpp"
+#include "tunables/vr_tunables_misc_t.hpp"
 #include "vr_weaponwheel.hpp"
 
 #include "Zancle/Base/Exchange.hpp"
@@ -2230,7 +2232,16 @@ void drawTips(unsigned framebuffer, int x, int y, int w, int h)
     QVR_GPU_PROFILE("flat tips");
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebuffer);
     glViewport(x, y, w, h);
-    text3d::drawTipScreens();
+    // Where the centre print's popup comes (a tip waits while one is up), under the corners' mounts (85 virtual pixels:
+    // layerFor), which a narrow seat's tip reaches; above the crosshair, the guns and their screens. Its letters as
+    // tall in a splitscreen tile as in the whole window.
+    const float            corner = visor::active() ? visor::layerFor(w, h).unit * 85.f / static_cast<float>(h) : 0.06f;
+    const float            tiles  = static_cast<float>(glheight) / static_cast<float>(h); // (seats one over the other)
+    const text3d::TipPlace place{.top    = corner,
+                                 .bottom = za::max(vr_tips_flat_bottom.value, corner + 0.05f),
+                                 .widest = vr_tips_flat_width.value,
+                                 .size   = za::clamp(vr_tips_flat_size.value, 0.25f, 4.f) * za::max(tiles, 1.f)};
+    tips::placedAt(text3d::drawTipScreens(&place));
 }
 } // namespace
 
