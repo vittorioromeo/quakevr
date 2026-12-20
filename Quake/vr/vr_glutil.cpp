@@ -5,6 +5,7 @@
 #include "strl_fn.h"
 #include "q_gl.h"
 #include "console.h"
+#include "sys.h"
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "SDL_video.h"
@@ -20,6 +21,7 @@
 #include "Zancle/String/ToString.hpp"
 #include "vr_api_fs.h"
 #include "vr_device.hpp"
+#include "vr_testkit.hpp"
 #include "q_gltypes.h"
 
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
@@ -816,11 +818,16 @@ constexpr auto genTextures     = [](GLsizei n, GLuint* out) { glGenTextures(n, o
 constexpr auto genFramebuffers = [](GLsizei n, GLuint* out) { GL_GenFramebuffersFunc(n, out); };
 
 // The formats whose framebuffer was found complete: the driver is asked once a format (the question waits for all the
-// work it has queued, up to a GPU frame), as completeness is the format's; a size over the driver's limit is asked.
+// work it has queued, up to a GPU frame), as completeness is the format's. A size over the driver's limit is asked, and
+// a large target larger than any before it: its memory may be refused (one with no storage is incomplete; glGetError
+// would wait as long). Not one made again at a size it had: the menu's canvas, an eye's as Render Scale moves.
+constexpr za::I64 largeTarget = 4 * 1024 * 1024; // pixels
+
 struct CompleteFormat
 {
-    GLenum internalFormat{0};
-    bool   depth{false};
+    GLenum  internalFormat{0};
+    bool    depth{false};
+    za::I64 pixels{largeTarget}; // trusted up to this size
 };
 
 struct LabelDue
@@ -835,26 +842,42 @@ struct Reserves
     za::Vector<LabelDue>       labels;
     NameReserve                textures, framebuffers;
     za::Vector<CompleteFormat> complete;
+    int                        asked{0};             // boundFramebufferComplete for a RenderTarget, so far
+    bool                       refuseStorage{false}; // the test's: the next texture gets no memory
 };
 mem::Device<Reserves> reserves;
 
 [[nodiscard]] bool targetComplete(const RenderTargetFormat& format, int w, int h)
 {
-    const bool usual = w > 0 && h > 0 && w <= gl_max_texture_size && h <= gl_max_texture_size;
-    for (const CompleteFormat& f : reserves.complete)
+    const bool      usual  = w > 0 && h > 0 && w <= gl_max_texture_size && h <= gl_max_texture_size;
+    const za::I64   pixels = static_cast<za::I64>(w) * h;
+    CompleteFormat* known  = nullptr;
+    for (CompleteFormat& f : reserves.complete)
     {
-        if (usual && f.internalFormat == format.internalFormat && f.depth == format.depth)
+        if (f.internalFormat == format.internalFormat && f.depth == format.depth)
         {
-            return true;
+            known = &f;
         }
     }
-    if (!boundFramebufferComplete())
+    if (usual && known && pixels <= known->pixels)
+    {
+        return true;
+    }
+    reserves.asked++;
+    const double start    = Sys_DoubleTime();
+    const bool   complete = boundFramebufferComplete();
+    Con_DPrintf("VR: the driver asked about a %dx%d render target: %.2f ms\n", w, h, (Sys_DoubleTime() - start) * 1000.0);
+    if (!complete)
     {
         return false;
     }
-    if (usual)
+    if (usual && known)
     {
-        reserves.complete.pushBack({format.internalFormat, format.depth});
+        known->pixels = pixels;
+    }
+    else if (usual)
+    {
+        reserves.complete.pushBack({format.internalFormat, format.depth, za::max(pixels, largeTarget)});
     }
     return true;
 }
@@ -975,10 +998,14 @@ bool RenderTarget::ensure(const int w, const int h, const RenderTargetFormat& fo
         return true;
     }
     noteMade(name, w, h, width, height);
-    destroy();
-    tex = textureName();
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, tex);
-    GL_TexStorage2DFunc(GL_TEXTURE_2D, wanted, format.internalFormat, w, h);
+    RenderTarget made; // (this one kept until it can be drawn into: refused, the last image stays)
+    made.tex = textureName();
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, made.tex);
+    if (!reserves.refuseStorage)
+    {
+        GL_TexStorage2DFunc(GL_TEXTURE_2D, wanted, format.internalFormat, w, h);
+    }
+    reserves.refuseStorage = false;
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, wanted > 1 ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     if (format.clampToEdge)
@@ -996,15 +1023,19 @@ bool RenderTarget::ensure(const int w, const int h, const RenderTargetFormat& fo
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_GEQUAL);
     }
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
-    labelLater(GL_TEXTURE, tex, name); // (vr_vram_report)
+    labelLater(GL_TEXTURE, made.tex, name); // (vr_vram_report)
 
-    fbo = framebufferName();
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
+    made.fbo = framebufferName();
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, made.fbo);
     if (format.fboName)
     {
-        labelLater(GL_FRAMEBUFFER, fbo, format.fboName);
+        labelLater(GL_FRAMEBUFFER, made.fbo, format.fboName);
     }
-    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, format.depth ? GL_DEPTH_ATTACHMENT : GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);
+    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER,
+                                format.depth ? GL_DEPTH_ATTACHMENT : GL_COLOR_ATTACHMENT0,
+                                GL_TEXTURE_2D,
+                                made.tex,
+                                0);
     if (format.depth)
     {
         gfx::drawNoColour();
@@ -1012,13 +1043,59 @@ bool RenderTarget::ensure(const int w, const int h, const RenderTargetFormat& fo
     }
     if (!targetComplete(format, w, h))
     {
-        destroy();
+        made.destroy();
         return false;
     }
-    width  = w;
-    height = h;
-    levels = wanted;
+    made.width  = w;
+    made.height = h;
+    made.levels = wanted;
+    destroy();
+    *this = made;
     return true;
+}
+
+// vr_rendertarget_test (Debug > Tests): a large target whose texture got no memory (glTexStorage2D then
+// leaves it without storage) is noticed and the last image stays; a panel's size, and a large one made again, are made
+// without asking the driver.
+void renderTargetTest()
+{
+    constexpr const char* const         name  = "vr_rendertarget_test";
+    constexpr int                       large = 3072;
+    static constexpr RenderTargetFormat format{};
+    const GLuint                        bound    = GL_BoundDrawFramebuffer();
+    const za::Vector<CompleteFormat>    complete = reserves.complete;
+    testkit::Tally                      t;
+    RenderTarget                        target;
+    reserves.complete.clear(); // (the game's own sizes forgotten for the test)
+    (void)t.check(target.ensure(64, 64, format, "target test"), name, "a first target");
+    glClearColor(1.f, 0.f, 0.f, 1.f);
+    glDisable(GL_SCISSOR_TEST);
+    glClear(GL_COLOR_BUFFER_BIT);
+    const GLuint tex       = target.tex;
+    reserves.refuseStorage = true;
+    (void)t.check(!target.ensure(large, large, format, "target test"), name, "a large target without memory is not noticed");
+    (void)t.check(target.tex == tex && target.width == 64 && target.height == 64, name, "the last target is gone");
+    za::U8 pixel[4]{};
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, target.fbo);
+    glReadPixels(32, 32, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, pixel);
+    (void)t.check(target.width == 64 && pixel[0] == 255 && pixel[1] == 0, name, "the last image is gone");
+    (void)t.check(target.ensure(large, large, format, "target test"), name, "the large target with memory");
+    const int asked = reserves.asked;
+    (void)t.check(target.ensure(1024, 768, format, "target test") && target.ensure(700, 900, format, "target test") &&
+                      reserves.asked == asked,
+                  name,
+                  "a panel's size asks the driver");
+    (void)t.check(target.ensure(large, large, format, "target test") && reserves.asked == asked,
+                  name,
+                  "a large size made again asks the driver");
+    reserves.refuseStorage = true;
+    (void)t.check(!target.ensure(large + 64, large, format, "target test") && target.width == large,
+                  name,
+                  "a larger target without memory is not noticed");
+    target.destroy();
+    reserves.complete = complete;
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, bound);
+    t.verdict(name);
 }
 
 } // namespace qvr::gfx
