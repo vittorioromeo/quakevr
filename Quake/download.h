@@ -43,6 +43,11 @@ extern "C"
         size_t (*write_fn)(void* buffer, size_t size, size_t nmemb, void* stream);
         void* write_data;
 
+        /* QVR: for text (a page, a list), not 0: it is asked for gzipped and write_fn gets it unpacked, at most this
+           many bytes (more: the download fails); a server that sends it plain is fine. 0, the default, for files: not
+           asked for, nothing unpacked (vr/iw/filelist_downloadgzip.c). */
+        size_t gzip_max;
+
         SDL_atomic_t* abort;
         int           response;
         const char*   error;
