@@ -1,0 +1,8 @@
+# hub_pine: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The hub, a pine ahead: boughs to push, cut and burn (treedim).
+title Hub: a pine ahead, a sword in hand
+map vrstart
+start -800 -690 160 75
+god
+notarget
+give "Knight's Sword" main
+hint Walk into the boughs, swing the sword through one, or hold the lighter's flame to one (flat: L draws the lighter): the fire climbs the tree in about 15 seconds, and its light falls on the ground and the rocks round it.

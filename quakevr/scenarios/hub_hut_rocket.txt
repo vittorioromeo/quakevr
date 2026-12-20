@@ -1,0 +1,10 @@
+# hub_hut_rocket: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The hub's settings hut with a rocket launcher: a hole through a wall shows the panel behind it.
+title Hub: the settings hut, a rocket launcher in hand
+map vrstart
+start -108 -96 152 90
+god
+notarget
+cvar vr_geomod 1
+give "Rocket Launcher" main
+cmd give r 100
+hint Walk out and round the hut, and fire at a wall that has a menu panel on its other side: the panel shows through the hole at once, with its current settings.

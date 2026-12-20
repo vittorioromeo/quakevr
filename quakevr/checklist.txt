@@ -6,154 +6,303 @@
 #   Flat-screen session, unless only a headset shows it). At least one tag, from the Tags line below; one scene, quakevr/scenarios/<scene>.txt.
 # - New lines land in [New: not yet sorted]; the next tidy moves them. A line's text is its tick: never reword a ticked one
 #   (checklist_ticks.txt, the player's). A tidy lists what it drops in docs/vr-port/archive/CHECKLIST_DROPPED_<date>.md.
+# - A line on the hub needs a scene whose map is vrstart (hub_start_test, hub_pine, ...): the scenes hub_start and
+#   vrstart open Quake's own start map.
 # - "# Session: Flat-screen" or "# Session: VR" starts a session (the menu's Session row), "[N. name]" a section, "## name" a sub-heading.
 # Check it: python Misc/quakevr/checklist_tests_check.py
 # Tags: installer quest vr flatscreen menus graphics weapons enemies physics body mods ad dwell quoth arena multiplayer splitscreen recording tools audio
 
-# Session: VR
+# Session: Flat-screen
 
 [New: not yet sorted]
-VR: As a guest, climb a moving brush and a crate. Ask the host whether both feet find the surface. {tags:vr,body,multiplayer} {test:mp_coop_props}
-Flat-screen or VR: As a guest, preview a grunt with two different weapons on the toolgun, spawn it and compare both hands with the preview. {tags:vr,flatscreen,multiplayer,tools} {test:mp_coop_passive}
-VR: Join as a guest. Grab one enemy with both hands, check the wrist gadget stays locked, then release and try it again. {tags:vr,body,multiplayer} {test:mp_coop_passive}
-Flat-screen or VR: As a guest in the yard, compare the host's placed ladder and permanent prop labels with the toolgun out. Move the prop and check the label follows. {tags:vr,flatscreen,multiplayer,tools} {test:mp_coop_passive}
-Flat-screen or VR: Look down at the hub's lake from the shore: the water is dark blue all over, with no green spots. {tags:flatscreen,vr} {test:vrstart_lake}
-Flat-screen or VR: In the settings hut, switch Rain off and on again on the Advanced Graphics screen: the rain outside stops and comes back. {tags:flatscreen,vr} {test:vrstart_panels}
-Flat-screen or VR: In the settings hut, move Ambient Light and Light Contrast on the Advanced Graphics screen: the hub gets lighter or darker at once. {tags:flatscreen,vr} {test:vrstart_panels}
-Flat-screen or VR: Kill the grunt and wait by his body: the first flies come after about 16 seconds. {tags:flatscreen,vr,enemies} {test:amb_flies_e1m1}
-Flat-screen or VR: Look at the hub's lanterns, such as those round the settings hut: every glass pane shows its whole flame in its iron frame, none cut or shifted. {tags:flatscreen,vr} {test:vrstart_panels}
-Flat-screen: With DLSS Frame Generation on, the game is back to full speed at once after a slow moment (the first second of a map, a big fight): it used to stay slow for about 25 more frames. Load a map and turn right away; the HUD and crosshair should look as before, in HDR too. {tags:flatscreen} {test:vrstart}
-VR: Quest 3, standalone: the hub runs smoother, most of all at the hills, at the start and in the settings hut. Look around slowly from the terrace and walk between the pines: the picture should be the same as before, with fewer dropped frames. {tags:quest,vr} {test:vrstart}
-Flat-screen or VR: The hub's ground, cliffs and shore are cut into fewer pieces, with the same shapes and light. Walk around the island once: look for missing faces, gaps or dark edges, and check that the flickering torches still light the walls around them. {tags:vr,flatscreen} {test:vrstart}
-Flat-screen: With DLSS Frame Generation on and the frame rate at your monitor's limit, motion should look more even than in beta 13, with a little less lag on the mouse. Turn slowly on the spot, then switch Frame Generation off and on a few times in the menu: it should feel the same after each switch. {tags:flatscreen} {test:e1m1_fresh}
-Flat-screen or VR: The menu panels in the hub's settings hut follow the pointer, and a click or a dragged slider shows at once on the panel you point at. The other panels show a changed setting a moment later. {tags:vr,flatscreen} {test:vrstart}
-VR: Quest 3, standalone: set Foveation to Off in the performance settings and look over the hills from the hub's terrace. The picture gets a little softer within a second and the game stays smooth, instead of staying sharp and stuttering. {tags:quest,vr} {test:vrstart}
-Flat-screen or VR: In the settings hut, stand outside a wall that hides a menu panel and carve a hole through it: the panel behind shows at once, with its current settings. {tags:vr,flatscreen} {test:vrstart_panels}
-Flat-screen: In splitscreen in the hub's hut, stand back to back with player 2: both walls show their menu panels, each kept up to date. {tags:flatscreen,splitscreen,menus} {test:vrstart_panels}
-Flat-screen: On the main menu and in Options, the key bindings box at the bottom left has slightly larger letters and covers nothing. {tags:flatscreen,menus} {test:vrstart_panels}
-Flat-screen: In splitscreen in the hub's hut, player 2 can shoot while player 1 points at a menu panel: his shot is fired and player 1's panel is not clicked. {tags:flatscreen,splitscreen,menus} {test:vrstart_panels}
-Flat-screen or VR: Walk into a level's exit: the violet rim opens ahead with its sound, the view fades to black and the level's results come up from it. Leave them: the same again into the next level. {tags:vr,flatscreen,graphics} {test:e1m1_fresh}
-Flat-screen or VR: Press the hub's Tutorial button: the rim opens, the view goes black and the tutorial comes up from it. {tags:vr,flatscreen,graphics} {test:hub_start_test}
-VR: At a pine in the hub, push your hand through a low bough: it gives way and swings back. {tags:vr,graphics} {test:hub_start}
-Flat-screen: Walk into a pine's low boughs: they part round you, rustle, and swing back. {tags:flatscreen,graphics} {test:hub_start}
-Flat-screen or VR: Swing a sword or axe through a pine bough: what is past the cut falls in bits. {tags:weapons,graphics} {test:hub_start}
-Flat-screen or VR: Fire a rocket into the ground by a pine: the boughs near it shake or catch fire. {tags:weapons,graphics} {test:hub_start}
-Flat-screen or VR: Hold a torch or the lighter to a pine bough: flames run along it and up the tree, with smoke and crackling, and in about 15 seconds the tree is bare and black. {tags:weapons,graphics} {test:hub_start}
-Flat-screen or VR: Let one pine burn out: the pines beside it stay green. {tags:weapons,graphics} {test:hub_start}
-Flat-screen or VR: Save beside a cut and burnt pine, then load: it is as you left it. Start the hub again: every pine is whole. {tags:graphics} {test:hub_start}
-Flat-screen or VR: In the hub, wait for a gust of wind (every 6 to 16 seconds) beside the braziers at the terrace. Their flames and the torches' should lean the way the grass leans, then rise again, with their foot staying in the bowl. In a calm they only waver a little. {tags:flatscreen,vr,graphics} {test:hub_start}
-Flat-screen or VR: In the hub, take a torch off its post and stand in a gust. Its flame should bend with the wind. Walk in under a roof and it should ease upright within a second, without a jump. {tags:flatscreen,vr,graphics} {test:hub_torch}
-Flat-screen or VR: Shoot a computer screen: the whole screen goes dark and cracks, with glass and sparks; a hit on its frame does nothing. {tags:weapons} {test:screens_mg3}
-Flat-screen or VR: The dark monitor on the slipgate wall breaks as one piece too. {tags:weapons} {test:screens_start}
-VR: Set Force Grab Button to Grip (Advanced Settings > Carrying and Throwing > Force Grab). Point an empty hand at something far, squeeze the grip, flick your hand up: it flies to you. Keep the grip squeezed, or squeeze again as it arrives: you catch it. {tags:vr,quest,weapons} {test:vrtutorial}
-VR: With Force Grab Button on Grip, squeeze at a holster, a ledge, a thing in reach or your flashlight: that is gripped, and nothing far away comes flying. {tags:vr,quest,weapons} {test:vrtutorial}
-VR: With Force Grab Button on Grip, close your fist pointing at a far rock, draw it straight back and punch: the rock stays. Flick the same hand up and it flies to you. {tags:vr,quest,weapons} {test:vrtutorial}
-VR: Force Grab Aim: with Finger, only what your fingers point at lights up; with Palm, only what your open palm faces. {tags:vr,quest,weapons} {test:vrtutorial}
-VR: Force Grab Leniency: at 0.50 only near things you aim at closely light up; at 2.00 far ones and ones well off your aim do too. {tags:vr,quest,weapons} {test:vrtutorial}
-VR: The tutorial's settings room has a Force Grab panel, a board and two tables of rocks on its right side. Change the settings there and pull the rocks; a rock you throw away comes back. {tags:vr,quest,weapons} {test:vrtutorial}
-VR: In the hub's hut, the Body and Immersion panel has the three Force Grab settings, and all its rows are easy to read. {tags:vr,quest} {test:vrstart}
-Flat-screen: With a gun in each hand, the guns tilt with your shoulders in a slide. Turn the view to either side of the slide: the gun on the lower shoulder is the lower one (it was the higher one before), and each gun stays on its own side of the crosshair. {tags:flatscreen,weapons} {test:flat_slide_back}
-Flat-screen: With one gun, an axe or a torch, a slide keeps it near its usual place on the screen and only rolls it with your shoulders. It should not cover the crosshair or leave the screen. {tags:flatscreen,weapons} {test:flat_slide_back}
-Flat-screen: In splitscreen or multiplayer, the other player's chest now turns toward his view while he slides, with his arms on it (it stayed square to the slide, off his arms). {tags:flatscreen,multiplayer,splitscreen} {test:split_coop}
-VR: On the Quest, turn your head until the lit door is at the very edge of your view: it stays lit in both eyes. {tags:vr,quest} {test:quest_door_light}
-VR: Quest 3, standalone: the hub's view from the terrace to the hills runs smoother still. Walk round the island: trees, grass, the shore and the panels should look as before, with nothing missing or seen through a wall. {tags:quest,vr} {test:vrstart}
-VR: On the Quest, shoot a rocket at a wall and look into the hole: it has a dark inside and no wall is drawn across it. {tags:quest,vr,weapons} {test:geomodx}
-Flat-screen or VR: Set a pine in the hub alight with a torch or the lighter: the ground, the trunks, the rocks and the bridge near it are lit warm, dim at first, strongest with the whole tree burning, then dying down with the fire. {tags:weapons,graphics} {test:hub_start}
-VR: Stand by a burning pine: its light flickers gently, nothing pulses or jumps. {tags:vr,graphics} {test:hub_start}
-Flat-screen or VR: Burn a pine beside the settings hut and go in: its light comes in through the gaps only, not through the roof and the panels. {tags:graphics} {test:hub_start}
-Flat-screen or VR: Save while a pine is burning, then load: it burns on and its light is there at once. {tags:graphics} {test:hub_start}
-Flat-screen: In splitscreen in the hub's hut, aim player 2 at a menu panel and fire: the shot is fired and a short line in player 2's part of the screen says which button opens player 2's own settings. {tags:flatscreen,splitscreen,menus} {test:vrstart_panels}
-Flat-screen: In splitscreen, fire at the same panel again at once: the line does not come back for 20 seconds, and player 1 never sees it. {tags:flatscreen,splitscreen,menus} {test:vrstart_panels}
-Flat-screen or VR: Join a friend's game in the hub and look at the Next Run panel left of the teleporter: it says the host chooses the run, its rows are dimmed and show the run's choices, and clicking them does nothing. {tags:vr,flatscreen,multiplayer,menus} {test:vrstart_panels}
-Flat-screen or VR: Leave that game and start the hub on your own: the Next Run panel has your own choices again, as you left them. {tags:vr,flatscreen,multiplayer,menus} {test:vrstart_panels}
-Flat-screen or VR: Host a co-op game in the hub, change choices on the Next Run panel (Glass Cannon, Randomized Pickups), and let your friend walk into the teleporter: the run has your choices, and both of you are in it. {tags:vr,flatscreen,multiplayer,menus} {test:vrstart_panels}
-Flat-screen or VR: As a guest in the hub, watch the Next Run panel while the host changes it: yours shows the same choices. {tags:vr,flatscreen,multiplayer,menus} {test:vrstart_panels}
-Flat-screen: In splitscreen co-op in the hub, player 1 changes the Next Run panel, then player 2 walks into the teleporter: the run has player 1's choices. {tags:flatscreen,splitscreen,menus} {test:vrstart_panels}
 
-[Start here: the desktop window's frame rate]
+[1. Hub: island and weather]
+Flat-screen or VR: Walk round the island once: no missing faces, gaps or dark edges in the ground, cliffs and shore. {tags:flatscreen,vr,graphics} {test:hub_start_test}
+Flat-screen or VR: Look down at the lake from the shore: the water is dark blue all over, with no green spots. {tags:flatscreen,vr,graphics} {test:vrstart_lake}
+Flat-screen or VR: Look at the lanterns round the settings hut: every glass pane shows its whole flame inside the iron frame, none cut or shifted. {tags:flatscreen,vr,graphics} {test:vrstart_panels}
+Flat-screen or VR: Look at the ground and walls beside a flickering torch: its light flickers on them too. {tags:flatscreen,vr,graphics} {test:hub_torch}
+Flat-screen or VR: Stand by a terrace brazier and wait for a gust (every 6 to 16 seconds): the flames lean the way the grass leans, then rise again, with their foot staying in the bowl. {tags:flatscreen,vr,graphics} {test:hub_brazier}
+Flat-screen or VR: Stand by a terrace brazier between two gusts: its flames only waver a little. {tags:flatscreen,vr,graphics} {test:hub_brazier}
+Flat-screen or VR: Take a torch off its post and stand in a gust: its flame bends with the wind. {tags:flatscreen,vr,graphics,physics} {test:hub_torch}
+Flat-screen or VR: Carry a burning torch in under a roof: its flame eases upright within a second, without a jump. {tags:flatscreen,vr,graphics,physics} {test:hub_torch}
+Flat-screen: Type vr_weatherstudio and move the rain sliders: the rain changes at once. {tags:flatscreen,graphics,tools} {test:hub_start_test}
+Flat-screen: Type vr_weatherstudio and move the wet ground sliders: the ground changes at once. {tags:flatscreen,graphics,tools} {test:hub_start_test}
+Flat-screen: In vr_weatherstudio press Gust Now with a low, then a high Gust Strength: the second gust is clearly stronger. {tags:flatscreen,graphics,tools} {test:hub_start_test}
+Flat-screen: In vr_weatherstudio press Gust Now with a short, then a long gust length: the second gust clearly lasts longer. {tags:flatscreen,graphics,tools} {test:hub_start_test}
+Flat-screen: In vr_weatherstudio press Gust Now with Turn at 0, then high: the wind's direction swings only the second time. {tags:flatscreen,graphics,tools} {test:hub_start_test}
+Flat-screen: In vr_weatherstudio change something and choose As Saved: your change is gone. {tags:flatscreen,graphics,tools} {test:hub_start_test}
+Flat-screen: In vr_weatherstudio choose Save for This Map and load the map again: your values are kept. {tags:flatscreen,graphics,tools} {test:hub_start_test}
+Flat-screen: Save weather for the hub in vr_weatherstudio, then load another map: that map's weather is its own. {tags:flatscreen,graphics,tools} {test:hub_start_test}
+Flat-screen: In vr_texstudio aim at wet ground and change its Puddles row: only that texture gets wetter or drier. {tags:flatscreen,graphics,tools} {test:hub_start_test}
 
-[1. Hub: arrival, signs and buttons]
-Flat-screen or VR: Find a campaign you don't have: its name is worn and faint, and its button is black. {tags:vr,flatscreen,graphics,mods} {test:hub_start_test}
-Flat-screen or VR: Look for the chosen campaign's ray from the pier and from the lookout tower: you can tell from there which one is chosen. {tags:vr,flatscreen,graphics} {test:vrstart_lookout}
-Flat-screen or VR: Use the four screens of the settings hut: every row is easy to read and to pick. {tags:vr,flatscreen,menus} {test:vrstart_panels}
+[2. Hub: pines and fire]
+Flat-screen: Walk into a pine's low boughs: they part round you, rustle and swing back. {tags:flatscreen,graphics,physics,audio} {test:hub_pine}
+Flat-screen or VR: Swing the sword through a pine bough: what is past the cut falls in bits. {tags:flatscreen,vr,weapons,graphics} {test:hub_pine}
+Flat-screen or VR: Fire a rocket into the ground by a pine: the boughs near it shake or catch fire. {tags:flatscreen,vr,weapons,graphics} {test:hub_pine_rocket}
+Flat-screen or VR: Hold the lighter or a torch to a pine bough: flames run along it and up the tree, with smoke and crackling, and in about 15 seconds the tree is bare and black. {tags:flatscreen,vr,graphics,audio} {test:hub_pine}
+Flat-screen or VR: Let one pine burn out: the pines beside it stay green. {tags:flatscreen,vr,graphics} {test:hub_pine}
+Flat-screen or VR: Stand next to a burning pine: it lights the ground, trunks and rocks warmly, and they keep their own colours (it was too bright before). {tags:flatscreen,vr,graphics} {test:hub_pine}
+Flat-screen or VR: Watch a burning pine's light from start to end: dim at first, strongest with the whole tree burning, then dying down, with a gentle flicker and no jumps. {tags:flatscreen,vr,graphics} {test:hub_pine}
+Flat-screen or VR: Burn the pine beside the settings hut and go in: its light comes in through the gaps only, not through the roof or the panels. {tags:flatscreen,vr,graphics} {test:vrstart_panels}
+Flat-screen or VR: Save while a pine is burning, then load: it burns on, and its light is there at once. {tags:flatscreen,vr,graphics} {test:hub_pine}
+Flat-screen or VR: Save beside a cut and burnt pine, then load: it is as you left it. {tags:flatscreen,vr,graphics} {test:hub_pine}
+Flat-screen or VR: Burn a pine, then start the hub again: every pine is whole. {tags:flatscreen,vr,graphics} {test:hub_pine}
 
-[2. Hub: the portal]
+[3. Hub: settings hut and menus]
+Flat-screen or VR: Point at a panel and click a row or drag a slider: that panel shows the change at once. {tags:flatscreen,vr,menus} {test:vrstart_panels}
+Flat-screen or VR: Change a setting that two panels show: the other panel follows a moment later. {tags:flatscreen,vr,menus} {test:vrstart_panels}
+Flat-screen or VR: On the Advanced Graphics panel switch Rain off, then on: the rain outside stops and comes back. {tags:flatscreen,vr,menus,graphics} {test:vrstart_panels}
+Flat-screen or VR: On the Advanced Graphics panel move Ambient Light: the hub gets lighter or darker at once. {tags:flatscreen,vr,menus,graphics} {test:vrstart_panels}
+Flat-screen or VR: On the Advanced Graphics panel move Light Contrast: the hub's lit and dark places drift apart or together at once. {tags:flatscreen,vr,menus,graphics} {test:vrstart_panels}
+Flat-screen or VR: From outside the hut, blast a hole through a wall that hides a panel: the panel shows through it at once, with its current settings. {tags:flatscreen,vr,menus,physics} {test:hub_hut_rocket}
+Flat-screen: Open the main menu, then Options: the key bindings box at the bottom left is easy to read and covers nothing. {tags:flatscreen,menus} {test:vrstart_panels}
+
+[4. Hub: campaigns and portals]
+Flat-screen or VR: Find a campaign you don't have: its name is worn and faint, and its button is black. {tags:flatscreen,vr,graphics,mods} {test:hub_start_test}
+Flat-screen: Press a campaign and step into the arch: its picture opens over the whole view with a rush of sound, stays while the map loads and melts into the real place. {tags:flatscreen,graphics,audio} {test:hub_start_test}
+Flat-screen or VR: Press the Tutorial button: the violet rim opens, the view goes black and the tutorial comes up from it. {tags:flatscreen,vr,graphics} {test:hub_start_test}
+Flat-screen: Find VR CALIBRATION beside PLAY TUTORIAL: its embers are out, your hand doesn't reach for it and walking into it does nothing. {tags:flatscreen,menus,graphics} {test:hub_start_test}
+Flat-screen or VR: Walk into a level's exit: the violet rim opens ahead with its sound, the view fades to black and the results come up from it. {tags:flatscreen,vr,graphics,audio} {test:e1m1_fresh}
+Flat-screen or VR: Leave a level's results screen: the same rim and fade take you into the next level. {tags:flatscreen,vr,graphics,audio} {test:e1m1_fresh}
+
+[5. Movement, hands and props]
+Flat-screen: Slide with a gun in each hand and turn the view to either side: the gun on the lower shoulder is the lower one. {tags:flatscreen,weapons,body} {test:flat_slide_back}
+Flat-screen: Slide with a gun in each hand and turn the view to either side: each gun stays on its own side of the crosshair. {tags:flatscreen,weapons,body} {test:flat_slide_back}
+Flat-screen: Slide with one gun, then with an axe or a torch: it only rolls with your shoulders, and never covers the crosshair or leaves the screen. {tags:flatscreen,weapons,body} {test:flat_slide_back}
+Flat-screen: Drag a heavy crate at full walking speed: you slow down, the grip holds, and you are back to normal speed when you let go. {tags:flatscreen,physics} {test:highlight_destruction}
+Flat-screen: Draw the lighter with L beside a nail pistol: a relaxed hand holds the case, and the other hand keeps the pistol. {tags:flatscreen,body,weapons} {test:agrunt_emptydrop}
+Flat-screen: Light a stick of dynamite with the lighter and tap attack: you toss it a short way. {tags:flatscreen,physics,weapons} {test:highlight_destruction}
+Flat-screen: Light a stick of dynamite with the lighter, hold attack and release: you throw it far. {tags:flatscreen,physics,weapons} {test:highlight_destruction}
+Flat-screen: Walk up to a wall button with empty hands: an open palm with a straight thumb presses it. {tags:flatscreen,body} {test:flat_button_press}
+Flat-screen: Walk up to a wall button with the shotgun in hand: the free hand presses it, with an open palm and a straight thumb. {tags:flatscreen,body,weapons} {test:flat_button_press}
+Flat-screen: Walk about with the flashlight and lighter on your belt: both stay fixed to the body, without extra bobbing. {tags:flatscreen,body} {test:flat_holster_bob}
+Flat-screen: With Weapons and Keys on "Touch takes them", look at a weapon a few steps away and press Force Grab (mouse 4): it comes to your hand, loaded. {tags:flatscreen,weapons} {test:flat_weapon_pickup}
+Flat-screen: Look down at a weapon from right beside it and press Grab / Pull (H): it is in your hand. {tags:flatscreen,weapons} {test:flat_weapon_pickup}
+Flat-screen: In ad_e1m1, step off the top of a wall ladder and climb down: you keep hold of it all the way. {tags:flatscreen,ad,physics} {test:ad_wall_ladder}
+Flat-screen or VR: Play the tutorial's crouch step: it is clear and quick to finish. {tags:flatscreen,vr,menus,body} {test:tutorial_crouchtut}
+Flat-screen or VR: Play the tutorial's flashlight step: it is clear and quick to finish. {tags:flatscreen,vr,menus} {test:vrtutorial}
+Flat-screen or VR: Play the tutorial's chainsaw step: it is clear how to start the saw, and quick to finish. {tags:flatscreen,vr,menus,weapons} {test:vrtutorial}
+Flat-screen or VR: Play the tutorial's one-use gun step: you understand why the empty gun sparks and what to do with it. {tags:flatscreen,vr,menus,weapons} {test:vrtutorial}
+Flat-screen or VR: Play the tutorial's kick and stomp steps: both are clear and quick to finish. {tags:flatscreen,vr,menus,body} {test:vrtutorial}
+
+[6. Combat and enemies]
+Flat-screen: Shove an attacking grunt twice: the opening after the second shove is short but usable. {tags:flatscreen,enemies} {test:shove_again}
+Flat-screen: Try a front kick at a grunt: the stronger kick is worth its longer recovery. {tags:flatscreen,enemies} {test:flatkick}
+Flat-screen: Stand before the sword grunt with your sword just held: every blow lands on you. {tags:flatscreen,enemies,weapons} {test:flat_parry}
+Flat-screen: Stand before the sword grunt and hold the right mouse button: you parry the blows. {tags:flatscreen,enemies,weapons} {test:flat_parry}
+Flat-screen: Start the drill and walk into a wall with fire released: your view stays clear. {tags:flatscreen,weapons} {test:drill_range}
+Flat-screen: Tap, hold and release fire with the drill running: it moves smoothly to the crosshair and back. {tags:flatscreen,weapons} {test:drill_range}
+Flat-screen or VR: Keep shooting one leg of a dead grunt: that leg takes the damage and comes off. {tags:flatscreen,vr,enemies,weapons} {test:run_armoredfoes}
+Flat-screen or VR: Kill the grunt and wait by the body: the first flies come after about 16 seconds. {tags:flatscreen,vr,enemies,graphics} {test:amb_flies_e1m1}
+Flat-screen or VR: Start a few Survival Arena waves: no hitch as a wave starts, and no grunt stands frozen. {tags:flatscreen,vr,arena,enemies} {test:arena_run}
+Flat-screen or VR: Play three or four Survival Arena waves: the pacing feels right. {tags:flatscreen,vr,arena,enemies} {test:arena_run}
+
+[7. Destruction]
+Flat-screen or VR: Set off many blasts close together in the destruction yard: the holes open at once, without a hitch. {tags:flatscreen,vr,physics,graphics} {test:highlight_destruction_extreme}
+Flat-screen or VR: Blast one spot of a floor again and again, then throw props in: they stay in the crater, with no invisible wall. {tags:flatscreen,vr,physics} {test:highlight_destruction}
+Flat-screen or VR: Blow an unlocked door to pieces and walk on through: a jammed panel holds you for a third of a second at most. {tags:flatscreen,vr,physics} {test:geomoddoors}
+Flat-screen or VR: Break the lower of two stacked crates or barrels: the upper one falls at once. {tags:flatscreen,vr,physics} {test:e1m1_crates}
+Flat-screen or VR: Break the crates and barrels of a campaign map: about one in eight drops dynamite, which feels right. {tags:flatscreen,vr,physics,weapons} {test:e1m1_crates}
+Flat-screen or VR: Shoot crates with shotguns, nailguns and lightning: they slide and turn a little with each shot, and none flies off. {tags:flatscreen,vr,physics,weapons} {test:crates_shot}
+Flat-screen or VR: Set off the near one of two explosive boxes with the dagger, then, after a restart, with a shot: both hurt the same. {tags:flatscreen,vr,physics,weapons} {test:explobox_pair}
+
+[8. Liquids and teleporters]
+Flat-screen or VR: Liquid lab, bay 1: blast the wall between the full pool and the dry room. A sheet of water arcs through with spray and foam, shrinking as the levels meet. {tags:flatscreen,vr,physics,graphics} {test:liquid_propagation}
+Flat-screen or VR: Liquid lab, bay 1: watch the water rise in the dry room. It keeps its colour, light and waves all the way up. {tags:flatscreen,vr,graphics} {test:liquid_propagation}
+Flat-screen or VR: Liquid lab, bay 1: with the room flooded, blast more holes in its floor. The level eases down and never drops and jumps back. {tags:flatscreen,vr,physics} {test:liquid_propagation}
+Flat-screen or VR: Liquid lab, bay 3: blast the floating pool's floor from below. The waterfall comes with a rush of drops and spray that ends with it. {tags:flatscreen,vr,physics,graphics,audio} {test:liquid_propagation}
+Flat-screen or VR: Liquid lab, bay 3: once the pool is empty, fire rockets at the room's floor. No waterfall comes from the empty pool. {tags:flatscreen,vr,physics} {test:liquid_propagation}
+Flat-screen or VR: Liquid lab, bay 5: blast the reservoir's east wall, let it drain, then blast the west wall low. Water reaches every opening under its level, and the reservoir never refills from nowhere. {tags:flatscreen,vr,physics} {test:liquid_propagation}
+Flat-screen or VR: Pour a little water with the Toolgun on a big floor, then blast a crater in it: a small puddle drains into the crater. {tags:flatscreen,vr,physics,tools} {test:liquid_propagation}
+Flat-screen or VR: Pour lava with the Toolgun from high up: it throws glowing blobs and embers, not grey drops. {tags:flatscreen,vr,graphics,tools} {test:liquid_propagation}
+Flat-screen or VR: Blast the floors between two pools, one over the other: both fall to the lowest room, whichever floor goes first. {tags:flatscreen,vr,physics} {test:pools_stacked}
+Flat-screen or VR: Blast the floor at the pool's edge, then wade into the crater: there is water right up to the rock. {tags:flatscreen,vr,physics} {test:geoflood}
+Flat-screen or VR: Blast a crater at the pool's rim: the water is lit evenly across the old edge, with no straight darker line. {tags:flatscreen,vr,graphics} {test:geoflood}
+Flat-screen or VR: Blast a wall between start's water and lava rooms: a dark obsidian plug sets where they meet, with one modest puff of steam, and each liquid stays in its room. {tags:flatscreen,vr,physics,graphics} {test:start_obsidian}
+Flat-screen or VR: Blast the obsidian plug: it seals again with fresh steam, and nothing spills. {tags:flatscreen,vr,physics,graphics} {test:start_obsidian}
+Flat-screen or VR: Blast all round a teleporter: no water leaks from it, and the view through it stays. {tags:flatscreen,vr,graphics,physics} {test:telecarve}
+Flat-screen or VR: Walk into a blasted teleporter from its crater, then from the side: it takes you through, once. {tags:flatscreen,vr,physics} {test:telecarve}
+Flat-screen or VR: Blast the room a teleporter leads to and let a grunt chase you through: the rubble doesn't stop it. {tags:flatscreen,vr,enemies,physics} {test:telecarve}
+
+[9. Breakable lamps and screens]
+## Any map
+Flat-screen or VR: Shoot a ceiling lamp once with the shotgun: glass sparkles, it sounds like real glass and the lamp flickers. {tags:flatscreen,vr,audio,graphics} {test:lamps_start}
+Flat-screen or VR: Shoot the same lamp a second time: it smashes and goes dark, its neighbours stay lit and the room around it gets darker. {tags:flatscreen,vr,audio,graphics} {test:lamps_start}
+Flat-screen or VR: Break a lamp, save and load: it is still broken. {tags:flatscreen,vr,physics} {test:lamps_start}
+Flat-screen or VR: Fire one rocket in a room with several lamps: only those close to the blast break. {tags:flatscreen,vr,weapons,physics} {test:vrdestruct}
+Flat-screen or VR: Play through a campaign map and shoot its lights: those that look like lamps break. {tags:flatscreen,vr,graphics} {test:lamps_e2m1}
+Flat-screen or VR: Shoot windows, bookshelves, carved skulls and painted walls: none breaks like a lamp. {tags:flatscreen,vr,graphics} {test:lamps_e2m1}
+Flat-screen or VR: Shoot, hit and blast wall buttons and switches: none breaks or goes dark. {tags:flatscreen,vr,physics} {test:lamps_buttons}
+Flat-screen or VR: Shoot a computer screen: the whole screen goes dark and cracks, with glass and sparks. {tags:flatscreen,vr,weapons,graphics} {test:screens_mg3}
+Flat-screen or VR: Shoot a computer screen's frame: nothing breaks. {tags:flatscreen,vr,weapons,graphics} {test:screens_mg3}
+Flat-screen or VR: Shoot the dark monitor on the slipgate wall: it breaks as one piece. {tags:flatscreen,vr,weapons,graphics} {test:screens_start}
+## Dimension of the Machine and Dawn of the Machine
+Flat-screen or VR: Dawn of the Machine: shoot the light panels without glowing pixels. They break. {tags:flatscreen,vr,graphics,mods} {test:lamps_mg3_map1}
+Flat-screen or VR: Dawn of the Machine: shoot the hanging light fixtures. They break. {tags:flatscreen,vr,graphics,mods} {test:lamps_mg3_start}
+Flat-screen or VR: Dawn of the Machine, map3: shoot a light strip that is switched off. It breaks. {tags:flatscreen,vr,graphics,mods} {test:lamps_mg3_map3}
+Flat-screen or VR: Dimension of the Machine: shoot the round and square ceiling lights. They break. {tags:flatscreen,vr,graphics,mods} {test:lamps_mg1_mge1m2}
+Flat-screen or VR: Dimension of the Machine: shoot a see-through grate and a lava wall. Neither throws glass. {tags:flatscreen,vr,graphics,mods} {test:lamps_mg1_mge1m2}
+Flat-screen or VR: Dimension of the Machine's start map: shoot a free-standing lamp. It breaks and goes dark. {tags:flatscreen,vr,graphics,mods} {test:lamps_mg1_start}
+
+[10. Graphics and loading]
+Flat-screen: Turn DLSS on and look about quickly: no smearing, flicker or hitches. {tags:flatscreen,graphics} {test:flat_dlss_aa}
+Flat-screen: With DLSS Frame Generation on, load a map and turn right away: the game is at full speed at once. {tags:flatscreen,graphics} {test:dlssfg}
+Flat-screen: With DLSS Frame Generation on and the frame rate at your monitor's limit, turn slowly on the spot: motion is even and the mouse feels direct. {tags:flatscreen,graphics} {test:dlssfg}
+Flat-screen: Switch DLSS Frame Generation off and on a few times in the menu: it feels the same after each switch. {tags:flatscreen,graphics,menus} {test:dlssfg}
+Flat-screen: With DLSS Frame Generation on, look at the HUD and the crosshair as you turn: both are steady and sharp, in HDR too. {tags:flatscreen,graphics} {test:dlssfg}
+Flat-screen or VR: Stand in e1m4's strongest sun shaft and look around: soft edges, no flicker or blocks. {tags:flatscreen,vr,graphics} {test:ambshafts_sky_e1m4}
+Flat-screen or VR: Look at the armoured beasts' shadows as they move: each plate's shadow stays with its beast. {tags:flatscreen,vr,graphics,enemies} {test:armour_beasts}
+Flat-screen or VR: Walk up to the corpses lying about in Dawn of the Machine: none jolts as you come near. {tags:flatscreen,vr,physics,mods} {test:mg3_corpses}
+Flat-screen or VR: Relight a map with Advanced Settings > Graphics > Relighting > Relight This Map: the bar moves evenly to its end, and the light looks right. {tags:flatscreen,vr,graphics,menus} {test:vrarena_calm}
+Flat-screen or VR: Run Advanced Settings > Graphics > Relighting > Relight These Maps on maps you have relit before: they are skipped. {tags:flatscreen,vr,graphics,menus} {test:vrarena_calm}
+Flat-screen or VR: Start a big Arcane Dimensions map (ad_sepulcher): no pause just after the level appears. {tags:flatscreen,vr,ad,graphics} {test:ad_sepulcher}
+Flat-screen or VR: In a big fight, spawn a kind of monster the map didn't have yet: no stutter as it arrives. {tags:flatscreen,vr,enemies,graphics} {test:fight48}
+
+[11. Texture tools and weapon screens]
+Flat-screen: Texture Tweaks > Destruction: switch a lamp's Shootable Light to Off, shoot it, then try On. It breaks only with On. {tags:flatscreen,tools} {test:lamps_texstudio}
+Flat-screen: Texture Tweaks > Destruction: change a lamp's Light Health. It takes more or fewer shots to break. {tags:flatscreen,tools} {test:lamps_texstudio}
+Flat-screen: Texture Tweaks > Destruction: move a lamp's Light Strength. The room gets brighter or darker at once. {tags:flatscreen,tools,graphics} {test:lamps_texstudio}
+Flat-screen: Aim Texture Tweaks at a lamp standing free in the room: it names the lamp's texture, not the wall behind. {tags:flatscreen,tools} {test:lamps_mg1_start}
+Flat-screen: Paint Lamps: paint and erase some pixels, then shoot the lamp. What breaks is what you painted. {tags:flatscreen,tools} {test:lamps_texstudio}
+Flat-screen: Paint Lamps: paint with a fast stroke that leaves the picture. No gaps, and the window stays where it is. {tags:flatscreen,tools} {test:lamps_texstudio}
+Flat-screen: Paint Lamps: zoom with the wheel. The texel under the mouse stays under it. {tags:flatscreen,tools} {test:lamps_texstudio}
+Flat-screen: Paint Lamps: drag with the middle button. The picture follows the mouse. {tags:flatscreen,tools} {test:lamps_texstudio}
+Flat-screen: Paint Lamps: paint three strokes, then Ctrl+Z and Ctrl+Y. They go and come back one at a time. {tags:flatscreen,tools} {test:lamps_texstudio}
+Flat-screen or VR: Weapon Offsets > Ammo Screen > Style: switch a weapon between the Regular and the One-Use screen. It changes at once. {tags:flatscreen,vr,tools,weapons} {test:oneuse_screens}
+Flat-screen or VR: Weapon Offsets > Ammo Screen > One-Use Screen: move, turn and size the bezel. It follows every row. {tags:flatscreen,vr,tools,weapons} {test:oneuse_screens}
+
+[12. Rig Studio]
+## Weapon classes and grips
+Flat-screen: Pose Studio Data: cycle Sword, Axe and Hammer with [ and ] and edit the sword's Ready hand. Axe and Hammer keep their own poses. {tags:flatscreen,tools,enemies,weapons} {test:rigstudio_melee_classes}
+Flat-screen: Pose Keys: choose another off-hand square on an aimed shotgun. The green square and the hand move together. {tags:flatscreen,tools,enemies,weapons} {test:rigstudio_offhand_grip}
+Flat-screen: Choose a new off-hand hotspot: Left Grip Place and Turn start at zero. {tags:flatscreen,tools,enemies,weapons} {test:rigstudio_offhand_grip}
+Flat-screen: Edit two off-hand hotspots in turn: each keeps its own edits. {tags:flatscreen,tools,enemies,weapons} {test:rigstudio_offhand_grip}
+Flat-screen: Tick This Pose Only and edit the off-hand grip: only that pose changes, and its mark is amber. {tags:flatscreen,tools,enemies,weapons} {test:rigstudio_offhand_grip}
+Flat-screen or VR: Change a grip in Rig Studio, save and load: the same enemy in play uses the new grip. {tags:flatscreen,vr,tools,enemies,weapons} {test:rigstudio_offhand_grip}
+Flat-screen: Choose the AD Crossbow Knight as the subject and step through its keys: the weapon hand meets the handle. {tags:flatscreen,tools,enemies,ad} {test:rigstudio_offhand_far}
+## Problems
+Flat-screen: Problems > Scan All: each reach row says why and suggests a fix. {tags:flatscreen,tools,enemies} {test:rigstudio_offhand_far}
+Flat-screen: Problems: switch Cosmetic on. The small errors appear. {tags:flatscreen,tools,enemies} {test:rigstudio_offhand_far}
+Flat-screen: Problems > Scan This Humanoid, then Stop: the progress shows, and only that kind is updated. {tags:flatscreen,tools,enemies} {test:rigstudio_problems}
+Flat-screen: Press Go on a strike problem: the studio pauses on that key and the problem stays in view. {tags:flatscreen,tools,enemies} {test:rigstudio_problems}
+Flat-screen: Press Go on an off-hand grip problem, then see the same pose in play: the hand is in the same place. {tags:flatscreen,tools,enemies} {test:rigstudio_offhand_far}
+Flat-screen: Stop a scan, close Compare and leave Rig Studio: no extra enemies are left, also after loading a save. {tags:flatscreen,tools,enemies} {test:rigstudio_problems}
+
+[13. Splitscreen, with a second controller]
+Flat-screen: In the hub's hut, stand back to back with player 2: both walls show their menu panels, each kept up to date. {tags:flatscreen,splitscreen,menus} {test:vrstart_panels}
+Flat-screen: In the hub's hut, player 1 points at a panel while player 2 shoots: the shot is fired, and player 1's panel is not clicked. {tags:flatscreen,splitscreen,menus} {test:vrstart_panels}
+Flat-screen: In the hub's hut, fire at a panel as player 2: a short line in player 2's part of the screen says which button opens player 2's own settings, and the shot is fired too. {tags:flatscreen,splitscreen,menus} {test:vrstart_panels}
+Flat-screen: Fire at the same panel again at once as player 2: the line does not come back for 20 seconds. {tags:flatscreen,splitscreen,menus} {test:vrstart_panels}
+Flat-screen: In co-op in the hub, change the Next Run panel as player 1, then walk into the portal as player 2: the run has player 1's choices, with both of you in it. {tags:flatscreen,splitscreen,menus} {test:vrstart_runpanel}
+Flat-screen: Watch the other player slide: the chest turns toward that player's view, with the arms on it. {tags:flatscreen,splitscreen,body} {test:split_coop}
+Flat-screen or VR: With three or four local players, run changelevel vrstart: all arrive alive, side by side, facing the same way. {tags:flatscreen,vr,splitscreen} {test:split_coop}
+
+[14. Bots]
+Flat-screen or VR: Knock a weapon from the friendly bot's hand: it stays without it until it picks one up. {tags:flatscreen,vr,multiplayer,weapons} {test:mp_coop_bot}
+Flat-screen or VR: Watch the bot fire its off-hand shotgun beside its other gun: each flash goes, and the animation ends between shots. {tags:flatscreen,vr,multiplayer,weapons} {test:mp_dm_dual}
+Flat-screen or VR: Take a limb off a dead bot: a bloody stump, and the limb stays gone after the bot respawns. {tags:flatscreen,vr,multiplayer,body} {test:mp_dm_passive}
+Flat-screen or VR: Switch teams in deathmatch: clothes, marker and effects change colour at once. {tags:flatscreen,vr,multiplayer,graphics} {test:mp_tdm_clothes}
+Flat-screen or VR: Shoot the bot's helmet from each side: every hit counts as a headshot. {tags:flatscreen,vr,multiplayer,weapons} {test:mp_dm_hitzones}
+Flat-screen or VR: Shoot just past the bot's helmet: nothing is hit. {tags:flatscreen,vr,multiplayer,weapons} {test:mp_dm_hitzones}
+Flat-screen or VR: Advanced Settings > Debug > Views > Lay Bots Down: the bot's gun points out in front of it. {tags:flatscreen,vr,multiplayer,body} {test:mp_dm_hitzones}
+Flat-screen or VR: Die in armour, respawn and put on another: your corpse keeps its old plates. {tags:flatscreen,vr,multiplayer,body} {test:mp_dm_dagger}
+Flat-screen or VR: Fight the axe bot on skill 0 or 1: it feels like a beginner and leaves openings. {tags:flatscreen,vr,multiplayer,weapons} {test:mp_dm_axe}
+Flat-screen or VR: Let a bot see you leave through a door: it follows. {tags:flatscreen,vr,multiplayer} {test:mp_dm_navmesh}
+Flat-screen or VR: Ride the lift up alone: your bot teammate waits clear of the shaft and boards when it is back. {tags:flatscreen,vr,multiplayer,physics} {test:mp_coop_shaft}
+Flat-screen or VR: Select Campaign > Dwell, then start deathmatch: players spawn in sensible places. {tags:flatscreen,vr,multiplayer,mods,dwell} {test:mp_dm_passive}
+
+[15. Network play, two windows (mp_local.ps1) or a friend]
+## The hub's Next Run panel
+Flat-screen or VR: As a guest in the hub, look at the Next Run panel left of the portal: it says the host chooses the run, its rows are dimmed, and clicking them does nothing. {tags:flatscreen,vr,multiplayer,menus} {test:vrstart_runpanel}
+Flat-screen or VR: As a guest in the hub, watch the Next Run panel while the host changes it: yours shows the same choices. {tags:flatscreen,vr,multiplayer,menus} {test:vrstart_runpanel}
+Flat-screen or VR: Host co-op in the hub, pick Glass Cannon and Randomized Pickups on the Next Run panel, and let the guest walk into the portal: the run has your choices, with both of you in it. {tags:flatscreen,vr,multiplayer,menus} {test:vrstart_runpanel}
+Flat-screen or VR: Leave a friend's game and start the hub on your own: the Next Run panel has your own choices again, as you left them. {tags:flatscreen,vr,multiplayer,menus} {test:vrstart_runpanel}
+## Hosting and joining
+Flat-screen or VR: Multiplayer > Host Game with UDP port 26000 open: the status says it is open. {tags:flatscreen,vr,multiplayer,menus} {test:hub_start}
+Flat-screen or VR: Multiplayer > Host Game with UDP port 26000 closed: the status says it is closed. {tags:flatscreen,vr,multiplayer,menus} {test:hub_start}
+Flat-screen or VR: Host with vr_net_test_version 1 and join from another PC: the error names the version you need. {tags:flatscreen,vr,multiplayer,menus} {test:hub_start}
+Flat-screen or VR: Join a friend who plays another campaign, then leave: your own campaign and autosaves are as before. {tags:flatscreen,vr,multiplayer,mods} {test:mp_coop_passive}
+Flat-screen or VR: Join a friend who plays a campaign you don't have: the message names it. {tags:flatscreen,vr,multiplayer,mods} {test:mp_coop_passive}
+## Seeing each other
+Flat-screen: Watch the first player slide and aim from the second window: legs, head and gun look right. {tags:flatscreen,multiplayer,body} {test:mp_coop_guns}
+Flat-screen or VR: Spin the revolver: the other window shows the spin and the return. {tags:flatscreen,vr,multiplayer,weapons} {test:mp_coop_guns}
+Flat-screen or VR: Press a wall button: the other window shows the hand pressing it. {tags:flatscreen,vr,multiplayer,body} {test:mp_coop_guns}
+Flat-screen or VR: Look at a teammate up close as they lean and turn: the gear moves with the body, with no floating hands or second gun. {tags:flatscreen,vr,multiplayer,body} {test:mp_coop_passive}
+Flat-screen or VR: Watch your friend take damage, then respawn: wounds show where they were hit and are gone afterwards. {tags:flatscreen,vr,multiplayer,body,graphics} {test:mp_coop_passive}
+Flat-screen or VR: Watch your friend take Quad, Pentagram, then Ring: each glow or fade covers the body and all the gear. {tags:flatscreen,vr,multiplayer,body,graphics} {test:mp_coop_passive}
+Flat-screen or VR: Shoot at a friend who leans round cover, crouches or lies down: shots land where the body is seen. {tags:flatscreen,vr,multiplayer,body,weapons} {test:mp_dm_hitzones}
+## Shared world
+Flat-screen or VR: Join after the host has made craters: you see the same ones and can walk through them. {tags:flatscreen,vr,multiplayer,physics} {test:mp_geomod}
+Flat-screen or VR: As a guest, look at Explosion Strength and Materials: locked to the host's until you leave. {tags:flatscreen,vr,multiplayer,menus} {test:mp_geomod}
+Flat-screen or VR: Blast the wall between start's water and lava rooms with a friend connected: both of you see the obsidian plug, and it stops both. {tags:flatscreen,vr,multiplayer,physics} {test:mp_obsidian}
+Flat-screen or VR: Hit a lamp without breaking it: your friend stays in the game. {tags:flatscreen,vr,multiplayer} {test:mp_lamps}
+Flat-screen or VR: Go to the next level online with your flashlight on: it starts switched off, where you wear it. {tags:flatscreen,vr,multiplayer,body} {test:mp_flashlight}
+Flat-screen: As a guest, turn off flat mantling, then ropes: only your own controls change. {tags:flatscreen,multiplayer,menus} {test:mp_coop_passive}
+Flat-screen or VR: As a guest, shine your flashlight at a grunt: it shields its eyes as on the host's screen. {tags:flatscreen,vr,multiplayer,enemies} {test:mp_coop_passive}
+## Toolgun as a guest
+Flat-screen or VR: Preview a grunt with two different weapons, then spawn it: both hands hold what the preview showed. {tags:flatscreen,vr,multiplayer,tools,enemies} {test:mp_coop_passive}
+Flat-screen or VR: Spawn, scale, lift, freeze and remove a crate: the host sees each step. {tags:flatscreen,vr,multiplayer,tools,physics} {test:toolsync_mp}
+Flat-screen or VR: Disconnect while you hold a crate: it drops. {tags:flatscreen,vr,multiplayer,tools,physics} {test:toolsync_mp}
+Flat-screen or VR: Place a rope: it hangs where the preview showed it. {tags:flatscreen,vr,multiplayer,tools,physics} {test:mp_coop_passive}
+Flat-screen or VR: With the Toolgun out, look at the host's placed ladder and permanent prop: both labels show. {tags:flatscreen,vr,multiplayer,tools} {test:mp_coop_passive}
+Flat-screen or VR: With the Toolgun out, move the host's permanent prop: its label follows. {tags:flatscreen,vr,multiplayer,tools,physics} {test:mp_coop_passive}
+
+[16. PC installation]
+Flat-screen: In a throwaway install open Reinstall: all four groups start unchecked, and moving saves defaults to Cancel. {tags:flatscreen,installer} {test:hub_start}
+Flat-screen: Restore a sample backup with Setup: its saves are back in the game. {tags:flatscreen,installer} {test:hub_start}
+Flat-screen: Install with NVIDIA DLSS: the Done summary says so, and DLSS works in the game. {tags:flatscreen,installer,graphics} {test:hub_start}
+Flat-screen: Install without DLSS: DLSS Mode in the game says how to get it. {tags:flatscreen,installer,graphics,menus} {test:hub_start}
+Flat-screen: Run Update on an install without DLSS: it offers the download. {tags:flatscreen,installer,graphics} {test:hub_start}
+Flat-screen: Install with Snap 45, Left-handed and Medium: the game starts with all three. {tags:flatscreen,installer,menus} {test:hub_start}
+Flat-screen: Change Turning in the game, then only Turn Speed in Setup: your Turning choice stays. {tags:flatscreen,installer,menus} {test:hub_start}
+Flat-screen: Look at Setup's expansions with an old Arcane Dimensions copy: it warns about the version. {tags:flatscreen,installer,mods,ad} {test:hub_start}
+Flat-screen: Look at Setup's expansions without Quoth: it says why Quoth is unavailable. {tags:flatscreen,installer,mods,quoth} {test:hub_start}
+Flat-screen: Relight and make reliefs for Dwell or Quoth in Setup: the progress is clear. {tags:flatscreen,installer,graphics,mods,dwell,quoth} {test:hub_start}
+Flat-screen: Press Skip, then Cancel while Setup relights Dwell or Quoth: each acts on the step you are at. {tags:flatscreen,installer,mods,dwell,quoth} {test:hub_start}
+Flat-screen: Run Update after relighting: the light you already have is used again. {tags:flatscreen,installer,graphics} {test:hub_start}
+Flat-screen: Install or update, then start the game for the first time: the hub's arch already shows the chosen campaign's place. {tags:flatscreen,installer,graphics} {test:hub_start_test}
+Flat-screen: Update an older installation: the desktop and the Start menu have the shortcuts you chose, with no doubles or old names. {tags:flatscreen,installer} {test:hub_start}
+Flat-screen: Uninstall: the shortcuts are gone. {tags:flatscreen,installer} {test:hub_start}
+
+# Session: VR
+
+[17. Hub, in the headset]
 VR: Step into the arch once it shows its campaign's place, your head turned a little aside: the violet rim opens round you, the place behind it keeps its depth and turns into the map without a jump. Nothing moves or zooms. {tags:vr,graphics} {test:hub_start_test}
+VR: Push your hand through a pine's low bough: it gives way and swings back. {tags:vr,graphics,physics} {test:hub_pine}
+VR: In the settings hut, look at the Body and Immersion panel: it has the three Force Grab settings, and every row is easy to read. {tags:vr,menus} {test:vrstart_panels}
 
-[3. Hub: scenery and weather]
-Flat-screen or VR: Judge the hub's ground away from the fires: dark cobbles with deep relief, nothing pale or glinting. {tags:vr,flatscreen,graphics} {test:hub_start_test}
-
-[4. Hands, props and fire]
-VR: Point an open palm at a health kit, hold the trigger and flick back: it flies to you. {tags:vr,physics} {test:vrtutorial}
-VR: Slowly pass a rock from one hand to the other at the edge of reach: the fingers close around it or the grab misses. It never floats. {tags:vr,physics,body} {test:highlight_destruction}
+[18. Force grab and holsters]
+VR: Set Advanced Settings > Carrying and Throwing > Force Grab > Force Grab Button to Grip. Point an empty hand at something far, squeeze the grip and flick your hand up: it flies to you. {tags:vr,physics} {test:vrtutorial}
+VR: With Force Grab Button on Grip, keep the grip squeezed as the thing arrives, or squeeze again: you catch it. {tags:vr,physics} {test:vrtutorial}
+VR: With Force Grab Button on Grip, squeeze at a holster, a ledge, a thing in reach or your flashlight: that is gripped, and nothing far away comes flying. {tags:vr,physics,body} {test:vrtutorial}
+VR: With Force Grab Button on Grip, close your fist pointing at a far rock, draw it straight back and punch: the rock stays. {tags:vr,physics} {test:vrtutorial}
+VR: Set Force Grab Aim to Finger: only what your fingers point at lights up. {tags:vr,physics,menus} {test:vrtutorial}
+VR: Set Force Grab Aim to Palm: only what your open palm faces lights up. {tags:vr,physics,menus} {test:vrtutorial}
+VR: Set Force Grab Leniency to 0.50: only near things you aim at closely light up. {tags:vr,physics,menus} {test:vrtutorial}
+VR: Set Force Grab Leniency to 2.00: far things and ones well off your aim light up too. {tags:vr,physics,menus} {test:vrtutorial}
+VR: In the tutorial's settings room, change a setting on the Force Grab panel and pull a rock from the table: the change is felt at once. {tags:vr,physics,menus} {test:vrtutorial}
+VR: In the tutorial's settings room, throw one of the Force Grab rocks away: it comes back. {tags:vr,physics} {test:vrtutorial}
 VR: Move the lighter in Holster Setup (it sits opposite the flashlight): it stays where you put it. {tags:vr,menus,body} {test:highlight_destruction}
+VR: Play the tutorial's magnetic holsters step: it is clear and quick to finish. {tags:vr,menus,body} {test:vrtutorial}
+VR: Play the tutorial's neck snap step: it is clear and quick to finish. {tags:vr,menus,enemies} {test:vrtutorial}
 
-[5. Grabbing enemies]
-
-[6. Melee]
-VR: Swing an axe edge first into a dead grunt on the floor from a step away: the axe stays stuck in the body. {tags:vr,enemies,weapons} {test:axe_corpse}
+[19. Combat and movement]
 VR: Rocket jump past an ogre with the sword's edge out: your speed makes it cut. {tags:vr,enemies,weapons,physics} {test:agrunt_melee_arcs}
 VR: Walk, run and snap-turn into a grunt with the sword out: it may stick, but it never takes a limb off. {tags:vr,enemies,weapons,physics} {test:agrunt_melee_arcs}
-
-[7. Weapons]
-
-[8. Movement and levels]
-Flat-screen or VR: Play the tutorial's new steps (crouch, holsters, neck snap, one-use guns, flashlight, chainsaw, kick and stomp): each is clear and quick to finish. {tags:vr,flatscreen,menus} {test:tutorial_crouchtut}
-VR: With OBS running and the Spectator Camera off, look at your wrist gadget: one tip suggests the Spectator Camera. {tags:vr,recording,menus} {test:obs_spectator_tip}
-VR: Play three or four Survival Arena waves: no hitch as a wave starts, no grunt standing frozen, and the pacing feels right. {tags:vr,arena,enemies} {test:arena_run}
-
-[9. Destruction and liquids]
-VR: Blast a wall between start's water and lava rooms: a dark obsidian plug sets where they meet, with one modest puff of steam, and each liquid stays in its room. {tags:vr,physics,graphics} {test:start_obsidian}
-VR: Blast the obsidian plug: it seals again with fresh steam, and nothing spills. {tags:vr,physics,graphics} {test:start_obsidian}
-Flat-screen or VR: Liquid lab, bay 1: blast the wall between the full pool and the dry room. A sheet of water arcs through with spray and foam, shrinking as the levels meet. {tags:vr,flatscreen,physics,graphics} {test:liquid_propagation}
-Flat-screen or VR: Liquid lab, bay 1: watch the water rise in the dry room. It keeps its colour, light and waves all the way up. {tags:vr,flatscreen,graphics} {test:liquid_propagation}
-Flat-screen or VR: Liquid lab, bay 1: with the room flooded, blast more holes in its floor. The level eases down and never drops and jumps back. {tags:vr,flatscreen,physics} {test:liquid_propagation}
-Flat-screen or VR: Liquid lab, bay 3: blast the floating pool's floor from below. The waterfall comes with a rush of drops and spray that ends with it. {tags:vr,flatscreen,physics,graphics,audio} {test:liquid_propagation}
-Flat-screen or VR: Liquid lab, bay 3: once the pool is empty, fire rockets at the room's floor. No waterfall comes from the empty pool. {tags:vr,flatscreen,physics} {test:liquid_propagation}
-Flat-screen or VR: Liquid lab, bay 5: blast the reservoir's east wall, let it drain, then blast the west wall low. Water reaches every opening under its level, and the reservoir never refills from nowhere. {tags:vr,flatscreen,physics} {test:liquid_propagation}
-Flat-screen or VR: Pour a little water with the Toolgun on a big floor, then blast a crater in it: a small puddle drains into the crater. {tags:vr,flatscreen,physics,tools} {test:liquid_propagation}
-Flat-screen or VR: Pour lava with the Toolgun from high up: it throws glowing blobs and embers, not grey drops. {tags:vr,flatscreen,graphics,tools} {test:liquid_propagation}
-Flat-screen or VR: Blast the floors between two pools, one over the other: both fall to the lowest room, whichever floor goes first. {tags:vr,flatscreen,physics} {test:pools_stacked}
-Flat-screen or VR: Blast the floor at the pool's edge, then wade into the crater: there is water right up to the rock. {tags:vr,flatscreen,physics} {test:geoflood}
-Flat-screen or VR: Blast a crater at the pool's rim: the water is lit evenly across the old edge, with no straight darker line. {tags:vr,flatscreen,graphics} {test:geoflood}
-Flat-screen or VR: Blast all round a teleporter: no water leaks from it, and the view through it stays. {tags:vr,flatscreen,graphics,physics} {test:telecarve}
-Flat-screen or VR: Walk into a blasted teleporter from its crater, then from the side: it takes you through, once. {tags:vr,flatscreen,physics} {test:telecarve}
 VR: Aim the teleport arc into a teleporter whose frame is blasted away: you come out where it leads. {tags:vr,physics} {test:telecarve}
-Flat-screen or VR: Blast the room a teleporter leads to and let a grunt chase you through: the rubble doesn't stop it. {tags:vr,flatscreen,enemies,physics} {test:telecarve}
-Flat-screen or VR: Blast one spot of a floor again and again, then throw props in: they stay in the crater, with no invisible wall. {tags:vr,flatscreen,physics} {test:highlight_destruction}
-Flat-screen or VR: Blow an unlocked door to pieces and walk on through: a jammed panel holds you for a third of a second at most. {tags:vr,flatscreen,physics} {test:geomoddoors}
-Flat-screen or VR: Set off many blasts close together in the destruction yard: the holes open at once, without a hitch. {tags:vr,flatscreen,physics,graphics} {test:highlight_destruction_extreme}
-Flat-screen or VR: Break the lower of two stacked crates or barrels: the upper one falls at once. {tags:vr,flatscreen,physics} {test:e1m1_crates}
-Flat-screen or VR: Break the crates and barrels of a campaign map: about one in eight drops dynamite, which feels right. {tags:vr,flatscreen,physics,weapons} {test:e1m1_crates}
-Flat-screen or VR: Shoot crates with shotguns, nailguns and lightning: they slide and turn a little with each shot, and none flies off. {tags:vr,flatscreen,physics,weapons} {test:crates_shot}
-Flat-screen or VR: Set off the near one of two explosive boxes with the dagger, then, after a restart, with a shot: both hurt the same. {tags:vr,flatscreen,physics,weapons} {test:explobox_pair}
+VR: With OBS running and the Spectator Camera off, look at your wrist gadget: one tip suggests the Spectator Camera. {tags:vr,recording,menus} {test:obs_spectator_tip}
 
-[10. Shootable lamps]
-Flat-screen or VR: Shoot a ceiling lamp once with the shotgun: glass sparkles, it sounds like real glass and the lamp flickers. {tags:vr,flatscreen,audio,graphics} {test:lamps_start}
-Flat-screen or VR: Shoot the lamp a second time: it smashes and goes dark, its neighbours stay lit and the room around it gets darker. {tags:vr,flatscreen,audio,graphics} {test:lamps_start}
-Flat-screen or VR: Break a lamp, save and load: it is still broken. {tags:vr,flatscreen,physics} {test:lamps_start}
-Flat-screen or VR: Fire one rocket in a room with several lamps: only those close to the blast break. {tags:vr,flatscreen,weapons,physics} {test:vrdestruct}
-Flat-screen or VR: Play through a campaign map and shoot its lights: those that look like lamps break. {tags:vr,flatscreen,graphics} {test:lamps_e2m1}
-Flat-screen or VR: Shoot screens, windows, bookshelves, carved skulls and painted walls: none breaks like a lamp. {tags:vr,flatscreen,graphics} {test:lamps_e2m1}
-Flat-screen or VR: Shoot, hit and blast wall buttons and switches: none breaks or goes dark. {tags:vr,flatscreen,physics} {test:lamps_buttons}
-Flat-screen or VR: Dawn of the Machine: shoot the light panels without glowing pixels. They break. {tags:vr,flatscreen,mods} {test:lamps_mg3_map1}
-Flat-screen or VR: Dawn of the Machine: shoot the hanging light fixtures. They break. {tags:vr,flatscreen,mods} {test:lamps_mg3_start}
-Flat-screen or VR: Dawn of the Machine, map3: shoot a light strip that is switched off. It breaks. {tags:vr,flatscreen,mods} {test:lamps_mg3_map3}
-Flat-screen or VR: Dimension of the Machine: shoot the round and square ceiling lights. They break. {tags:vr,flatscreen,mods} {test:lamps_mg1_mge1m2}
-Flat-screen or VR: Dimension of the Machine: shoot a see-through grate and a lava wall. Neither throws glass. {tags:vr,flatscreen,mods} {test:lamps_mg1_mge1m2}
-Flat-screen or VR: Dimension of the Machine's start map: shoot a free-standing lamp. It breaks and goes dark. {tags:vr,flatscreen,mods} {test:lamps_mg1_start}
+[20. Headset and desktop on one PC]
+VR: In Multiplayer > VR and Flatscreen choose a skill, visit Desk Player Audio and go back: your choice is kept. {tags:vr,menus,splitscreen} {test:hub_start_test}
+VR: In Multiplayer choose VR and Flatscreen, then Start Game: the second player joins on the desktop without the console. {tags:vr,menus,splitscreen} {test:hub_start_test}
+VR: Walk, turn, jump and crouch while a friend plays at the desk: neither moves the other's view, and the headset stays smooth. {tags:vr,splitscreen,body} {test:mp_coop_flatseat}
+VR: Take damage in each seat in turn: only the one who is hurt flinches or feels a buzz. {tags:vr,splitscreen,body} {test:mp_coop_flatseat}
+VR: Listen with both seats in play: no sound is doubled. {tags:vr,splitscreen,audio} {test:mp_coop_flatseat}
+VR: Options > HUD, Haptics and Sound > Desk Player Volume at 0: the desk player's sounds go and yours stay. {tags:vr,splitscreen,audio,menus} {test:mp_coop_flatseat}
+VR: Set Desk Player Audio Output to other speakers: the desk player's sounds come from there. {tags:vr,splitscreen,audio,menus} {test:mp_coop_flatseat}
+VR: Have the desk player open the menu and the console, then quit: your game goes on throughout. {tags:vr,splitscreen,menus} {test:mp_coop_flatseat}
 
-[11. Headset and desktop on one PC]
-VR: In Multiplayer > VR and Flatscreen choose a skill, visit Desk Player Audio and go back: your choice is kept. {tags:vr,menus,multiplayer,splitscreen} {test:hub_start_test}
-VR: In Multiplayer choose VR and Flatscreen, then Start Game: the second player joins on the desktop without the console. {tags:vr,menus,multiplayer,splitscreen} {test:hub_start_test}
-VR: Walk, turn, jump and crouch while a friend plays at the desk: neither moves the other's view, and the headset stays smooth. {tags:vr,multiplayer,splitscreen,body} {test:mp_coop_flatseat}
-VR: Take damage in each seat in turn: only the one who is hurt flinches or feels a buzz. {tags:vr,multiplayer,splitscreen,body} {test:mp_coop_flatseat}
-VR: Listen with both seats in play: no sound is doubled. {tags:vr,multiplayer,splitscreen,audio} {test:mp_coop_flatseat}
-VR: Options > HUD, Haptics and Sound > Desk Player Volume at 0: the desk player's sounds go and yours stay. {tags:vr,multiplayer,splitscreen,audio,menus} {test:mp_coop_flatseat}
-VR: Set Desk Player Audio Output to other speakers: the desk player's sounds come from there. {tags:vr,multiplayer,splitscreen,audio,menus} {test:mp_coop_flatseat}
-VR: Have the desk player open the menu and the console, then quit: your game goes on throughout. {tags:vr,multiplayer,splitscreen,menus} {test:mp_coop_flatseat}
-
-[12. Bots and the wrist display]
+[21. Bots and the wrist display]
 VR: Open the menu beside the co-op bot and point with each hand: the laser starts at your fingertip. {tags:vr,menus,multiplayer} {test:mp_coop_bot}
 VR: Judge the co-op arrow, name and distance as the bot moves and as it leaves your view: readable without being in the way. {tags:vr,menus,multiplayer} {test:mp_coop_bot}
 VR: Change Options > HUD, Haptics and Sound > Player Marker Size: the marker and the arrow at the edge both change. {tags:vr,menus,multiplayer} {test:mp_coop_bot}
@@ -163,21 +312,22 @@ VR: Grab a bot's weapon, then reach just beside it: only the direct grab takes i
 VR: Let the axe bot hit your gun while you hold it with one hand, then with two: it comes loose more easily from one. {tags:vr,multiplayer,weapons} {test:mp_dm_axe}
 VR: Stand behind a teammate and wind up an overhead blow at the armed grunt: it guards against you. {tags:vr,multiplayer,enemies} {test:mp_coop_agrunt}
 
-[13. Online, with a friend]
+[22. Online, with a friend]
 ## Connection and bodies
 VR: Talk over voice chat while you both move: clear on both ends. {tags:vr,multiplayer,audio} {test:mp_coop_passive}
 VR: Watch your friend walk and use a weapon: no jitter in the hands, no jumps. {tags:vr,multiplayer,body} {test:mp_coop_passive}
-VR: As a guest, slide, take lava damage and grapple: the view lowers, blood appears around you and the controllers buzz as in single player. {tags:vr,multiplayer,body} {test:mp_coop_passive}
+VR: As a guest, slide: the view lowers as in single player. {tags:vr,multiplayer,body} {test:mp_coop_passive}
+VR: As a guest, stand in lava for a moment: blood appears around you and the controllers buzz. {tags:vr,multiplayer,body} {test:mp_coop_passive}
+VR: As a guest, grapple: the controllers buzz as in single player. {tags:vr,multiplayer,body} {test:mp_coop_passive}
+VR: As a guest, climb a moving platform: the host sees both your feet find it. {tags:vr,multiplayer,body} {test:mp_coop_props}
+VR: As a guest, climb a crate: the host sees both your feet find it. {tags:vr,multiplayer,body} {test:mp_coop_props}
+VR: As a guest, grab one enemy with both hands, release and try again: the wrist gadget stays locked while you hold it. {tags:vr,multiplayer,body,enemies} {test:mp_coop_passive}
 VR: As a guest, lean through the turning gate: the turn keeps your lean, with no second snap. {tags:vr,multiplayer,body} {test:portal_turn}
 VR: Join a host with other teleport settings: you keep your own way of moving, with the host's distance limit. {tags:vr,multiplayer,menus} {test:mp_coop_passive}
 VR: Leave an Arcane Dimensions map for a server without it: the AD page goes from your wrist gadget. {tags:vr,multiplayer,menus,ad} {test:mp_coop_bot}
-VR: Look at a teammate up close: the gear leans with the body, with no floating hands or second gun. {tags:vr,multiplayer,body} {test:mp_coop_passive}
-VR: Watch your friend take damage, then respawn: wounds show where they were hit and are gone afterwards. {tags:vr,multiplayer,body,graphics} {test:mp_coop_passive}
-VR: Watch your friend take Quad, Pentagram and Ring: each glow or fade covers the body and all the gear. {tags:vr,multiplayer,body,graphics} {test:mp_coop_passive}
 VR: Throw a crate to each other: both of you see the same flight and catch. {tags:vr,multiplayer,physics} {test:mp_coop_bodies}
 VR: Swing a corpse by an arm: your friend sees the same, and the arm stays in your hand. {tags:vr,multiplayer,physics} {test:mp_coop_bodies}
 VR: Raise Advanced Settings > Body > Arms and Pauldrons > Arm Length, then die: your corpse keeps the longer arms. {tags:vr,multiplayer,body} {test:mp_coop_bodies}
-Flat-screen or VR: Shoot at a friend who leans round cover, crouches or lies down, then swap: shots land where the body is seen. {tags:vr,flatscreen,multiplayer,body} {test:mp_dm_hitzones}
 ## Shared weapons
 VR: Let your friend swap the magazine of the nailgun you hold: it feels right, and the ammo count is the same for both. {tags:vr,multiplayer,weapons} {test:mp_coop_passive}
 VR: Let your friend load a shell into your shotgun: the count goes up for both. {tags:vr,multiplayer,weapons} {test:mp_coop_passive}
@@ -188,24 +338,26 @@ VR: Load an open heavy revolver lying on the floor: both of you see the same rou
 VR: Drop the flamethrower and cut its loose hose near the lowest point: the cut is where the blade met it, for both of you. {tags:vr,multiplayer,physics,ad} {test:flame_thrower}
 VR: Give your friend a lit torch and hold your free hand near the flame: the warning follows the hand that touches it. {tags:vr,multiplayer,physics} {test:hub_torch}
 
-[14. Pose Studio and the wave editor]
+[23. Pose Studio and the wave editor]
 VR: Use Page to switch between Grips, Keys and Snapshots: quick, and every row readable. {tags:vr,tools,menus} {test:posestudio_pages}
 VR: Step a value with [-] and [+], then undo with B or Y: it goes back one step at a time. {tags:vr,tools} {test:posestudio_pages}
 VR: Save a snapshot, change the pose and restore it: the pose is back. {tags:vr,tools} {test:posestudio_pages}
-VR: Try Put at Off Hand and Align to Target: the gun follows the box and Right comes close to 0 0. {tags:vr,tools,weapons} {test:posestudio_pages}
+VR: Try Put at Off Hand: the gun follows the box. {tags:vr,tools,weapons} {test:posestudio_pages}
+VR: Try Align to Target: Right comes close to 0 0. {tags:vr,tools,weapons} {test:posestudio_pages}
 VR: On Compare, switch A/B and Onion Skin: you can see clearly how the keys differ. {tags:vr,tools} {test:posestudio_pages}
 VR: Put a hand out of reach and choose Auto-Fix This Key: the hand comes back into reach. {tags:vr,tools} {test:posestudio_pages}
 VR: On Motion, try Follow Hand: the joint follows your left hand. {tags:vr,tools} {test:posestudio_pages}
 VR: On Motion, change a limit: Save gets a star, and Reload brings the old limit back. {tags:vr,tools} {test:posestudio_pages}
-VR: Turn a bone with the grip, scrub the timeline by its bar and loop a short sequence: it plays as you set it. {tags:vr,tools} {test:posestudio_pages}
+VR: Turn a bone with the grip, then scrub the timeline by its bar: the pose follows both. {tags:vr,tools} {test:posestudio_pages}
+VR: Loop a short sequence on the timeline: it plays as you set it. {tags:vr,tools} {test:posestudio_pages}
 VR: Change one spear pose on the enforcer, then look at the knight and the death knight: theirs haven't changed. {tags:vr,tools,enemies,weapons} {test:pose_spear_humanoids}
 VR: Look at both frozen AD crossbow knights: each holds the crossbow, not a guard pose. {tags:vr,tools,enemies,ad} {test:ad_xbow_grip_editor}
 VR: Advanced Settings > Debug > Views > Arena Wave Editor: build, save and play a wave using only the laser and the stick. {tags:vr,tools,arena} {test:vrarena_calm}
 
-[15. Steam Frame]
+[24. Steam Frame]
 VR: Press A, B, X, Y (left D-pad down and up) and Menu: each does what its label says. {tags:vr,menus} {test:hub_start_test}
 
-[16. Quest standalone]
+[25. Quest standalone]
 ## Setup
 VR: Run Setup with Meta Quest (standalone) and no local APK, then start it from Library > Unknown Sources: the first hub load takes about ten seconds. {tags:vr,quest,installer} {test:hubcold}
 VR: Update a Quest installation: no unchanged file is copied, and saves and settings are intact. {tags:vr,quest,installer} {test:hub_start_test}
@@ -214,12 +366,16 @@ VR: Copy Dwell, Quoth and Doom over with Setup: each arrives, or an error names 
 VR: Switch the Quest 3 presets under Options > Graphics Presets > Standalone: 90 and 72 Hz are what you get. {tags:vr,quest,graphics,menus} {test:hub_start_test}
 VR: Compare Render Scale 0.6 and 1 on Controller Bindings and the weapon wheel: the text stays readable at 0.6. {tags:vr,quest,graphics,menus} {test:hub_start_test}
 VR: Options > Display and Graphics > FOV Reduction at 10, then 20: only the edges darken and it runs better. {tags:vr,quest,graphics} {test:quest_foveation}
+VR: Set Foveation to Off in the performance settings and look over the hills from the hub's terrace: the picture gets a little softer within a second, and the game stays smooth. {tags:vr,quest,graphics,menus} {test:hub_start_test}
+VR: Turn your head until the lit door is at the very edge of your view: it stays lit in both eyes. {tags:vr,quest,graphics} {test:quest_door_light}
 VR: Turn SpaceWarp on, then strafe and turn near walls: no floating black squares. {tags:vr,quest,graphics} {test:quest_gibfight}
 VR: With SpaceWarp on, swing a weapon: its display and the wrist gadget stay attached. {tags:vr,quest,graphics,weapons} {test:quest_gibfight}
 VR: Turn on Advanced Settings > Debug > Profiling and Memory > Single-Pass Stereo (Experimental): both eyes match, also at the left edge, and it runs no worse. {tags:vr,quest,graphics,ad} {test:stereo_single_es}
 ## Performance and sound
-VR: Stand in the hub's rain and look at the pines: it holds its frame rate. {tags:vr,quest,graphics} {test:hub_start_test}
+VR: Look over the hills from the hub's terrace, in the rain and with the pines in view: it holds its frame rate. {tags:vr,quest,graphics} {test:hub_start_test}
+VR: Walk round the hub's island: trees, grass, shore and panels are all there, with nothing seen through a wall. {tags:vr,quest,graphics} {test:hub_start_test}
 VR: Fire grenades and rockets into walls in quick succession: holes open at once, with smooth motion and clear sound. {tags:vr,quest,physics,audio} {test:geomodx}
+VR: Shoot a rocket at a wall and look into the hole: it has a dark inside, and no wall is drawn across it. {tags:vr,quest,graphics,physics} {test:geomodx}
 VR: Fight through a loud crowd: no dropouts, crackling or late sounds. {tags:vr,quest,audio,enemies} {test:quest_gibfight}
 VR: Use the flashlight in the first mission pack's rooms: it stays smooth. {tags:vr,quest,graphics} {test:campaign_music}
 VR: Fight the nearest grunts with many others far off: no slowdown, and no slow reactions. {tags:vr,quest,enemies} {test:bench_armed_mix32}
@@ -233,117 +389,3 @@ VR: Blow up grunts: the smaller amount of debris is still convincing. {tags:vr,q
 VR: Join a PC co-op host and shoot a plate off an ogre: both of you see it fall. {tags:vr,quest,multiplayer,enemies} {test:mp_coop_beasts}
 VR: Join a PC host, take the headset off for 30 seconds and come back: you are still connected. {tags:vr,quest,multiplayer} {test:mp_dm_passive}
 VR: Join a PC host over weak Wi-Fi and have them change the level: you arrive too. {tags:vr,quest,multiplayer} {test:mp_dm_passive}
-# Session: Flat-screen
-
-[17. Flat-screen hub and weather]
-Flat-screen: Press a campaign and step into the arch: its picture opens over the whole view with a rush of sound, stays while the map loads and melts into the real place. {tags:flatscreen,graphics,audio} {test:hub_start_test}
-Flat-screen: Find VR CALIBRATION beside PLAY TUTORIAL: its embers are out, your hand doesn't reach for it and walking into it does nothing. {tags:flatscreen,menus,graphics} {test:hub_start_test}
-Flat-screen: Type vr_weatherstudio and move the rain, wet ground and wind sliders: each changes what you see at once. {tags:flatscreen,graphics,tools} {test:hub_start_test}
-Flat-screen: In vr_weatherstudio choose Save for This Map and load the map again: your values are kept, and other maps keep theirs. {tags:flatscreen,graphics,tools} {test:hub_start_test}
-Flat-screen: In vr_weatherstudio change something and choose As Saved: your change is gone. {tags:flatscreen,graphics,tools} {test:hub_start_test}
-Flat-screen: In vr_weatherstudio press Gust Now with different Gust Strength, Length and Turn: each makes a difference you can see. {tags:flatscreen,graphics,tools} {test:hub_start_test}
-Flat-screen: In vr_texstudio aim at wet ground and change its Puddles row: only that texture gets wetter or drier. {tags:flatscreen,graphics,tools} {test:hub_start_test}
-
-[18. Flat-screen hands and combat]
-Flat-screen: Shove an attacking grunt twice: the opening after the second shove is short but usable. {tags:flatscreen,enemies} {test:shove_again}
-Flat-screen: Try a front kick at a grunt: the stronger kick is worth its longer recovery. {tags:flatscreen,enemies} {test:flatkick}
-Flat-screen: Stand before the sword grunt with your sword just held: every blow lands. Only the right mouse button parries. {tags:flatscreen,enemies,weapons} {test:flat_parry}
-Flat-screen: Drag a heavy crate at full walking speed: you slow down, the grip holds, and you are back to normal speed when you let go. {tags:flatscreen,physics} {test:highlight_destruction}
-Flat-screen: Draw the lighter with L beside a nail pistol: a relaxed hand around the case, and the other hand keeps the pistol. {tags:flatscreen,physics,weapons} {test:agrunt_emptydrop}
-Flat-screen: Light a stick of dynamite with the lighter, then tap attack to toss it and hold attack to throw it far: both are easy to do. {tags:flatscreen,physics,weapons} {test:highlight_destruction}
-Flat-screen: Walk up to a wall button with empty hands, then with the shotgun: an open palm with a straight thumb presses it. {tags:flatscreen,body} {test:flat_button_press}
-Flat-screen: Walk about with the flashlight and lighter on your belt: both stay fixed to the body, without extra bobbing. {tags:flatscreen,body} {test:flat_holster_bob}
-Flat-screen: With Weapons and Keys on "Touch takes them", look at a weapon a few steps away and press Force Grab (mouse 4): it comes to your hand, loaded. {tags:flatscreen,weapons} {test:flat_weapon_pickup}
-Flat-screen: Look down at a weapon from right beside it and press Grab / Pull (H): it is in your hand. {tags:flatscreen,weapons} {test:flat_weapon_pickup}
-Flat-screen: Start the drill and walk into a wall with fire released: your view stays clear. {tags:flatscreen,weapons} {test:drill_range}
-Flat-screen: Tap, hold and release fire with the drill running: it moves smoothly to the crosshair and back. {tags:flatscreen,weapons} {test:drill_range}
-Flat-screen: In ad_e1m1, step off the top of a wall ladder and climb down: you keep hold of it all the way. {tags:flatscreen,ad,physics} {test:ad_wall_ladder}
-Flat-screen or VR: Keep shooting one leg of a dead grunt: that leg takes the damage and comes off. {tags:vr,flatscreen,enemies,weapons} {test:run_armoredfoes}
-
-[19. Texture tools and weapon screens]
-Flat-screen: Texture Tweaks > Destruction: switch a lamp's Shootable Light to Off, shoot it, then try On. It does what you chose. {tags:flatscreen,tools} {test:lamps_texstudio}
-Flat-screen: Texture Tweaks > Destruction: change a lamp's Light Health. It takes more or fewer shots to break. {tags:flatscreen,tools} {test:lamps_texstudio}
-Flat-screen: Texture Tweaks > Destruction: move a lamp's Light Strength. The room gets brighter or darker at once. {tags:flatscreen,tools,graphics} {test:lamps_texstudio}
-Flat-screen: Paint Lamps: paint and erase some pixels, then shoot the lamp. What breaks is what you painted. {tags:flatscreen,tools} {test:lamps_texstudio}
-Flat-screen: Paint Lamps: paint with a fast stroke that leaves the picture. No gaps, and the window stays where it is. {tags:flatscreen,tools} {test:lamps_texstudio}
-Flat-screen: Paint Lamps: zoom with the wheel and drag with the middle button. The texel under the mouse stays under it. {tags:flatscreen,tools} {test:lamps_texstudio}
-Flat-screen: Paint Lamps: paint three strokes, then Ctrl+Z and Ctrl+Y. They go and come back one at a time. {tags:flatscreen,tools} {test:lamps_texstudio}
-Flat-screen: Aim Texture Tweaks at a lamp standing free in the room: it names the lamp's texture, not the wall behind. {tags:flatscreen,tools} {test:lamps_mg1_start}
-Flat-screen or VR: Weapon Offsets > Ammo Screen > Style: switch a weapon between the Regular and the One-Use screen. It changes at once. {tags:vr,flatscreen,tools,weapons} {test:oneuse_screens}
-Flat-screen or VR: Weapon Offsets > Ammo Screen > One-Use Screen: move, turn and size the bezel. It follows every row. {tags:vr,flatscreen,tools,weapons} {test:oneuse_screens}
-
-[20. Graphics and loading]
-Flat-screen: Turn DLSS on and look about quickly: no smearing, flicker or hitches. {tags:flatscreen,graphics} {test:flat_dlss_aa}
-Flat-screen or VR: Stand in e1m4's strongest sun shaft and look around: soft edges, no flicker or blocks. {tags:vr,flatscreen,graphics} {test:ambshafts_sky_e1m4}
-Flat-screen or VR: Look at the armoured beasts' shadows as they move: each plate's shadow stays with its beast. {tags:vr,flatscreen,graphics,enemies} {test:armour_beasts}
-Flat-screen or VR: Walk up to the corpses lying about in Dawn of the Machine: none jolts as you come near. {tags:vr,flatscreen,physics,mods} {test:mg3_corpses}
-Flat-screen or VR: Relight a map with Advanced Settings > Graphics > Relighting > Relight This Map: the bar moves evenly to its end, and the light looks right. {tags:vr,flatscreen,graphics,menus} {test:vrarena_calm}
-Flat-screen or VR: Run Advanced Settings > Graphics > Relighting > Relight These Maps on maps you have relit before: they are skipped. {tags:vr,flatscreen,graphics,menus} {test:vrarena_calm}
-Flat-screen or VR: Start a big Arcane Dimensions map (ad_sepulcher): no pause just after the level appears. {tags:vr,flatscreen,ad,graphics} {test:ad_sepulcher}
-Flat-screen or VR: In a big fight, spawn a kind of monster the map didn't have yet: no stutter as it arrives. {tags:vr,flatscreen,enemies,graphics} {test:fight48}
-
-[21. Rig Studio]
-## Weapon classes and grips
-Flat-screen: Pose Studio Data: cycle Sword, Axe and Hammer with [ and ] and edit the sword's Ready hand. Axe and Hammer keep their own poses. {tags:flatscreen,tools,enemies,weapons} {test:rigstudio_melee_classes}
-Flat-screen: Pose Keys: choose another off-hand square on an aimed shotgun. The green square and the hand move together. {tags:flatscreen,tools,enemies,weapons} {test:rigstudio_offhand_grip}
-Flat-screen: Change the off-hand hotspot: Left Grip Place and Turn start at zero, and each hotspot keeps its own edits. {tags:flatscreen,tools,enemies,weapons} {test:rigstudio_offhand_grip}
-Flat-screen: Tick This Pose Only and edit the off-hand grip: only that pose changes, and its mark is amber. {tags:flatscreen,tools,enemies,weapons} {test:rigstudio_offhand_grip}
-Flat-screen or VR: Change a grip in Rig Studio, save and load: the same enemy in play uses the new grip. {tags:vr,flatscreen,tools,enemies,weapons} {test:rigstudio_offhand_grip}
-Flat-screen: Choose the AD Crossbow Knight as the subject and step through its keys: the weapon hand meets the handle. {tags:flatscreen,tools,enemies,ad} {test:rigstudio_offhand_far}
-## Problems
-Flat-screen: Problems > Scan All: each reach row says why and suggests a fix. {tags:flatscreen,tools,enemies} {test:rigstudio_offhand_far}
-Flat-screen: Problems: switch Cosmetic on. The small errors appear. {tags:flatscreen,tools,enemies} {test:rigstudio_offhand_far}
-Flat-screen: Problems > Scan This Humanoid, then Stop: the progress shows, and only that kind is updated. {tags:flatscreen,tools,enemies} {test:rigstudio_problems}
-Flat-screen: Press Go on a strike problem: the studio pauses on that key and the problem stays in view. {tags:flatscreen,tools,enemies} {test:rigstudio_problems}
-Flat-screen: Press Go on an off-hand grip problem, then see the same pose in play: the hand is in the same place. {tags:flatscreen,tools,enemies} {test:rigstudio_offhand_far}
-Flat-screen: Stop a scan, close Compare and leave Rig Studio: no extra enemies are left, also after loading a save. {tags:flatscreen,tools,enemies} {test:rigstudio_problems}
-
-[22. Local multiplayer and bots]
-Flat-screen or VR: With three or four local players, run changelevel vrstart: all arrive alive, side by side, facing the same way. {tags:vr,flatscreen,multiplayer,splitscreen} {test:mp_coop_flatseat}
-Flat-screen: Run mp_local.ps1 and watch the first player slide and aim from the second window: legs, head and gun look right. {tags:flatscreen,multiplayer,body} {test:mp_coop_guns}
-Flat-screen or VR: In mp_local.ps1, spin the revolver: the other window shows the spin and the return. {tags:vr,flatscreen,multiplayer,weapons} {test:mp_coop_guns}
-Flat-screen or VR: In mp_local.ps1, press a wall button: the other window shows the hand pressing it. {tags:vr,flatscreen,multiplayer,body} {test:mp_coop_guns}
-Flat-screen or VR: Knock a weapon from the friendly bot's hand: it stays without it until it picks one up. {tags:vr,flatscreen,multiplayer,weapons} {test:mp_coop_bot}
-Flat-screen or VR: Watch the bot fire its off-hand shotgun beside its other gun: each flash goes, and the animation ends between shots. {tags:vr,flatscreen,multiplayer,weapons} {test:mp_dm_dual}
-Flat-screen or VR: Take a limb off a dead bot: a bloody stump, and the limb stays gone after the bot respawns. {tags:vr,flatscreen,multiplayer,body} {test:mp_dm_passive}
-Flat-screen or VR: Switch teams in deathmatch: clothes, marker and effects change colour at once. {tags:vr,flatscreen,multiplayer,graphics} {test:mp_tdm_clothes}
-Flat-screen or VR: Shoot the bot's helmet from each side, then just past it: hits count as headshots, near misses do nothing. {tags:vr,flatscreen,multiplayer,weapons} {test:mp_dm_hitzones}
-Flat-screen or VR: Advanced Settings > Debug > Views > Lay Bots Down: the bot's gun points out in front of it. {tags:vr,flatscreen,multiplayer,body} {test:mp_dm_hitzones}
-Flat-screen or VR: Die in armour, respawn and put on another: your corpse keeps its old plates. {tags:vr,flatscreen,multiplayer,body} {test:mp_dm_dagger}
-Flat-screen or VR: Fight the axe bot on skill 0 or 1: it feels like a beginner and leaves openings. {tags:vr,flatscreen,multiplayer,weapons} {test:mp_dm_axe}
-Flat-screen or VR: Let a bot see you leave through a door: it follows. {tags:vr,flatscreen,multiplayer} {test:mp_dm_navmesh}
-Flat-screen or VR: Ride the lift up alone: your bot teammate waits clear of the shaft and boards when it is back. {tags:vr,flatscreen,multiplayer,physics} {test:mp_coop_shaft}
-
-[23. Network play]
-## Hosting and joining
-Flat-screen or VR: Multiplayer > Host Game with UDP port 26000 open, then closed: the status is right each time. {tags:vr,flatscreen,multiplayer,menus} {test:hub_start}
-Flat-screen or VR: Host with vr_net_test_version 1 and join from another PC: the error names the version you need. {tags:vr,flatscreen,multiplayer,menus} {test:hub_start}
-Flat-screen or VR: Join a friend who plays another campaign, then leave: your own campaign and autosaves are as before. {tags:vr,flatscreen,multiplayer,mods} {test:mp_coop_passive}
-Flat-screen or VR: Join a friend who plays a campaign you don't have: the message names it. {tags:vr,flatscreen,multiplayer,mods} {test:mp_coop_passive}
-Flat-screen or VR: Select Campaign > Dwell, then start deathmatch: players spawn in sensible places. {tags:vr,flatscreen,multiplayer,mods,dwell} {test:mp_dm_passive}
-## Shared world
-Flat-screen or VR: Join after the host has made craters: you see the same ones and can walk through them. {tags:vr,flatscreen,multiplayer,physics} {test:mp_geomod}
-Flat-screen or VR: As a guest, look at Explosion Strength and Materials: locked to the host's until you leave. {tags:vr,flatscreen,multiplayer,menus} {test:mp_geomod}
-Flat-screen or VR: Blast the wall between start's water and lava rooms with a friend connected: both of you see the obsidian plug, and it stops both. {tags:vr,flatscreen,multiplayer,physics} {test:mp_obsidian}
-Flat-screen or VR: Hit a lamp without breaking it: your friend stays in the game. {tags:vr,flatscreen,multiplayer} {test:mp_lamps}
-Flat-screen or VR: Go to the next level online with your flashlight on: it starts switched off, where you wear it. {tags:vr,flatscreen,multiplayer} {test:mp_flashlight}
-Flat-screen: As a guest, turn off flat mantling or ropes: only your own controls change. {tags:flatscreen,multiplayer,menus} {test:mp_coop_passive}
-Flat-screen or VR: As a guest, shine your flashlight at a grunt: it shields its eyes as on the host's screen. {tags:vr,flatscreen,multiplayer,enemies} {test:mp_coop_passive}
-Flat-screen or VR: As a guest, spawn, scale, lift, freeze and remove a crate with the Toolgun: the host sees each step. {tags:vr,flatscreen,multiplayer,tools,physics} {test:toolsync_mp}
-Flat-screen or VR: As a guest, disconnect while you hold a crate with the Toolgun: it drops. {tags:vr,flatscreen,multiplayer,tools,physics} {test:toolsync_mp}
-Flat-screen or VR: As a guest, place a rope with the Toolgun: it hangs where the preview showed it. {tags:vr,flatscreen,multiplayer,tools,physics} {test:mp_coop_passive}
-
-[24. PC installation]
-Flat-screen: In a throwaway install open Reinstall: all four groups start unchecked, and moving saves defaults to Cancel. {tags:flatscreen,installer} {test:hub_start}
-Flat-screen: Restore a sample backup with Setup: its saves are back in the game. {tags:flatscreen,installer} {test:hub_start}
-Flat-screen: Install with NVIDIA DLSS: the Done summary says so, and DLSS works in the game. {tags:flatscreen,installer,graphics} {test:hub_start}
-Flat-screen: Install without DLSS: DLSS Mode in the game says how to get it, and Update offers the download. {tags:flatscreen,installer,graphics,menus} {test:hub_start}
-Flat-screen: Install with Snap 45, Left-handed and Medium: the game starts with all three. {tags:flatscreen,installer,menus} {test:hub_start}
-Flat-screen: Change Turning in the game, then only Turn Speed in Setup: your Turning choice stays. {tags:flatscreen,installer,menus} {test:hub_start}
-Flat-screen: Look at Setup's expansions with an old Arcane Dimensions copy: it warns about the version. {tags:flatscreen,installer,mods,ad} {test:hub_start}
-Flat-screen: Look at Setup's expansions without Quoth: it says why Quoth is unavailable. {tags:flatscreen,installer,mods,quoth} {test:hub_start}
-Flat-screen: Relight and make reliefs for Dwell or Quoth in Setup: the progress is clear, and Skip and Cancel act on the step you are at. {tags:flatscreen,installer,graphics,dwell,quoth} {test:hub_start}
-Flat-screen: Run Update after relighting: the light you already have is used again. {tags:flatscreen,installer,graphics} {test:hub_start}
-Flat-screen: Install or update, then start the game for the first time: the hub's arch already shows the chosen campaign's place. {tags:flatscreen,installer,graphics} {test:hub_start_test}
-Flat-screen: Update an older installation: the desktop and the Start menu have the shortcuts you chose, with no doubles or old names. {tags:flatscreen,installer} {test:hub_start}
-Flat-screen: Uninstall: the shortcuts are gone. {tags:flatscreen,installer} {test:hub_start}
