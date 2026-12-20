@@ -1061,7 +1061,7 @@ D3D12 would let GL go on during NGX), exclusive fullscreen (independent flip, pr
 tearing), vsync on (2x then halves the drawn frames at the refresh, as NVIDIA's own).
 Test: `dlssfg_test.sh` case 4 now checks presented >= 1.8 x real and real >= 80% of the cap (118 / 236 at 120).
 
-### 9b.6 Timers, one hand-over fewer, and the beat on the GPU's clock (2026-12-20, perf3)
+### 9b.6 Timers, one hand-over fewer, and a beat that lets go (2026-12-20, perf3)
 
 What 9b.4 says about GL's part after NGX (the upright compute pass, the real frame's upright copy) no longer holds.
 
@@ -1078,12 +1078,20 @@ What 9b.4 says about GL's part after NGX (the upright compute pass, the real fra
   and present()'s first wait is skipped when GL's wait before DLSS's inputs already covers the set (`lockForGLAfter`).
   The shaders are committed compiled (`dlss/qvr_present_shaders.h`): after a change to the .hlsl run
   `Misc/quakevr/make_present_shaders.py` (the Windows SDK's fxc).
-- **The beat starts when the GPU has made the frame** (the present thread waits for the job's `ready` value). It ran from
-  the main thread's call: with the GPU the limit, a frame or more behind, both images were still waiting for it at their
-  turns and reached the swapchain 0.02 to 0.04 ms apart, the generated one covered at once. Three image sets, so that the
-  main thread isn't held by the beat (9b.5's ratchet).
-- **Tests**: `vr_dlssfg_test` compares every presented pixel with the window's image and NGX's (SDR); `dlssfg_test.sh`
-  case 9 checks the spacing on the GPU's clock at 3440x1440 with no FPS limit.
+- **What it gains**: alone on the machine, 3 runs each, medians: vrstart at 3440x1440 DLAA 2x 170.5 real fps before, 175.1 with the images drawn by Direct3D
+  (+2.7%); e1m1 at its 180 (360 presented) with both.
+- **Not solved**: with the GPU the limit, a frame or more behind the main thread, both images of a frame are still waiting
+  for it at their turns and reach the swapchain 0.02 to 0.04 ms apart: the generated one is covered at once. Starting the
+  beat when the GPU has made the frame spaces them evenly but cost 6% of the real frames (164.1): branch agent/pacing.
+- **The beat doesn't hold the game back after a slow stretch.** Its interval was a running mean (a fifth of each new
+  frame). After a stretch of 25 ms frames a job still lasted most of that, the main thread waited on it for its image
+  sets, and the mean learnt from the frames it had held: in the author's traces of 2026-12-20 each such stretch was
+  followed by about 25 frames sliding from 15 ms to 7, the wait in "swap". The interval is now the median of the last
+  five, and a beat's wait ends as soon as the GPU has made the next frame's images (`nextMade`). `dlssfg_test.sh` case 9
+  (`vr_dlssfg_bench <frames> <slow ms>`: 40 slow frames before the ones timed): 5.3 ms a frame against 9.3 with the
+  released beat, 5.5 usual (e1m1, alone on the machine).
+- **Tests**: `vr_dlssfg_test` compares every presented pixel with the window's image and
+  NGX's (HDR output too, in floats).
 
 ## 9c. DLSS 5 (3D-Guided Neural Rendering) in flat-screen play: which route (2026-12-01, research only)
 
