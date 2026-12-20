@@ -4,6 +4,8 @@
 #   e1m1  blast water 2, settle: a wall under the water's surface blasted (a real crater: two blasts, room for him -- the
 #         wall is metal, one's crater is 40 across its middle where it was 72); once the flood has risen, the
 #         crater's carved points under the surface are water, those over it air, its surface's polygons made;
+#         volume (on before the blast): the caustics' volume, filled only where the rising surface passed, holds at
+#         each of its updates what all of it filled anew holds;
 #         swim, swimcheck: the player in the crater under the surface swims (waterlevel 2+, watertype water);
 #         a save and its load: loadcheck: the same flood (its hash), settled, a point under the surface still water;
 #         dry, drycheck: a wall with no liquid near blasted: the floods as they were;
@@ -36,7 +38,7 @@ G=""
 for P in "-412 0 0" "-412 40 0" "-444 140 0" "492 -100 0" "492 -40 0" "492 30 0" "492 100 0" "424 -140 0" "356 60 0"; do
 	G="$G$T carve $P 0 0 1;$T wet;"
 done
-log=$(bash $KIT/run.sh $AGENT -Script "vr_geomodwater_test diagnostics 1;vr_geomod 1;map e1m1;wait15;god;notarget;$T blast water 2;$T settle;$T meshcheck;$T swim;$T swimcheck;\
+log=$(bash $KIT/run.sh $AGENT -Script "vr_geomodwater_test diagnostics 1;vr_geomod 1;map e1m1;wait15;god;notarget;$T volume on;$T blast water 2;$T settle;$T volume;$T volume off;$T meshcheck;$T swim;$T swimcheck;\
 save geomodwater_t;wait5;load geomodwater_t;wait15;$T loadcheck;$T meshcheck;$T dry;$T drycheck;\
 $T blast slime 2;$T settle;$T swim;$T swimcheck;$T hurt;$T hurtcheck;\
 $T blast slime edge;$T settle;$T meshcheck;$T edgemore 44 0;$T wet;$T edgemore 30 -44;$T wet;$T lightcheck unlit;\
@@ -47,7 +49,7 @@ map vrgeomodwater;wait15;god;notarget;$G$T lightcheck;\
 vr_geomod_protect 0;map e1m1;wait15;god;notarget;$T blast water lip;$T lipcheck;toggleconsole;quit" \
 	-Filter "^geomodwater" -QuitOn "geomodwater_lipcheck: \d+ passed" -Timeout 300 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomodwater: \|FAIL"
-for p in busy blast settle meshcheck swim swimcheck loadcheck dry drycheck hurt hurtcheck floorcheck lipcheck edgemore wet lightcheck; do
+for p in busy blast settle volume meshcheck swim swimcheck loadcheck dry drycheck hurt hurtcheck floorcheck lipcheck edgemore wet lightcheck; do
 	expect_verdict "$log" "geomodwater_$p" "vr_geomodwater_test $p (the last)"
 done
 # geoflood (his 2026-12-13 picture: the test hall's pool, the first crater at the rim filled, those cut on beyond it

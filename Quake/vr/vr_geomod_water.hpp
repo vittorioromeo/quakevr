@@ -86,6 +86,13 @@ void meshFaces(za::Vector<MeshFace>& out);
 [[nodiscard]] float   riseOffset(int rise, bool* visible = nullptr);
 [[nodiscard]] za::U32 meshGeneration();
 [[nodiscard]] za::U32 volumeGeneration();
+// Where contents() changed between two moments with the same flooded cells (the same meshGeneration): for each rise under
+// way at `from`, the floods' box (and the cells beside it, which answer for its edges) between the surface's two heights.
+struct PassedBox
+{
+    glm::vec3 lo{0.f}, hi{0.f};
+};
+void                  passedSince(double from, double to, za::Vector<PassedBox>& out);
 [[nodiscard]] za::U32 meshEpoch();
 [[nodiscard]] bool    bounds(glm::vec3& lo, glm::vec3& hi);
 

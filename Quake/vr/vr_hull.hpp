@@ -220,6 +220,9 @@ bool carvedSubTrace(int              sub,
 bool carvedSubParts(int sub, za::FunctionRef<void(const za::Vector<glm::dvec4>& planes)> f);
 // ... its bounds alone (no faces made: a search over all of them, vr_geomod's region and sky tests); false: no such one.
 bool worldSolidBounds(int i, glm::dvec3& lo, glm::dvec3& hi);
+// ... f(i) for each one from `first` up to `end` whose bounds meet the box lo..hi, in order: the brushes looked up
+// once for all (worldSolidBounds does it, and walks the map's submodels, for each).
+void worldSolidsMeeting(int first, int end, const glm::dvec3& lo, const glm::dvec3& hi, za::FunctionRef<void(int i)> f);
 // ... its bounds and planes (outward normal, distance; its bevels too: the same solid), no windings made (cheap: the
 // floods' lists, vr_geomod_water.cpp); false: no such one.
 bool worldSolidPlanes(int i, glm::dvec3& lo, glm::dvec3& hi, za::Vector<glm::dvec4>& planes);
