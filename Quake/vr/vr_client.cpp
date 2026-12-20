@@ -1682,6 +1682,9 @@ extern "C" int VR_ParseServerMessage(int cmd)
         case QVR_SVC_FLAIL:
             flail::parseHead(moveSeat());
             break;
+        case QVR_SVC_SKEWER_LOAD:
+            held::parseSkewerLoad();
+            break;
         case QVR_SVC_HELDPLACE:
             held::parsePlaces();
             break; // where the server has what our hands hold (vr_held.cpp, B27)

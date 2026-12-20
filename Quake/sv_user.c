@@ -735,6 +735,8 @@ nextmsg:
 					ret = 1; // QVR: the player's palm frames as his client measures them (vr_clientprefs.cpp)
 				else if (q_strncasecmp(s, "vr_heldpose ", 12) == 0)
 					ret = 1; // QVR: the player's held weapons' drawn pose as his client draws them (vr_heldpose.cpp)
+				else if (q_strcasecmp(s, "vr_skewer_load") == 0)
+					ret = 1; // QVR: opt in to this connection's held blade loads
 				else if (q_strncasecmp(s, "vr_grabspot ", 12) == 0)
 					ret = 1; // QVR: the hotspot of a weapon lying about his empty hand is near (vr_heldpose.cpp, B3f)
 				else if (q_strncasecmp(s, "vr_magpoll ", 11) == 0)

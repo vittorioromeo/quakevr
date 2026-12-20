@@ -141,10 +141,11 @@ enum SvcQuakeVr : int
     QVR_SVC_NAVFOLLOW = 50, // [byte state: 0 off, 1 following, 2 navmesh building, 3 no path][byte flags: 1 partial][short
                             // followed player's entity][byte count] x ([byte link: 0 none, 1 drop, 2 lift, 3 teleporter][coord3
                             // corner]): a player's vr_nav_follow path, sent him when it changes (vr_navfollow.cpp), reliable
-    QVR_SVC_RAGPOSE = 51, // [short entity][byte bodies | 128 authored][byte flags: 1 bleeds, 2/4 hands, 8 cut, 16
-                          // scale] [optional long cut, float scale][long ms][long3 root * 8][packed turn][child mask]
-                          // children: [char3 relative * 3 or short3 relative * 8 for set bits][packed turn]
-                          // then held hand positions (long3 * 8). Turns use vr_netquat.hpp (32 bits).
+    QVR_SVC_RAGPOSE = 51,    // [short entity][byte bodies | 128 authored][byte flags: 1 bleeds, 2/4 hands, 8 cut, 16
+                             // scale, 32 owner's current corpse] [optional long cut, float scale][long ms]
+                             // [long3 root * 8][packed turn][child mask]
+                             // children: [char3 relative * 3 or short3 relative * 8 for set bits][packed turn]
+                             // then held hand positions (long3 * 8). Turns use vr_netquat.hpp (32 bits).
     QVR_SVC_EJECTOTHER = 52, // [short player entity] then QVR_SVC_EJECT's: another player's spent casings out of his
                              // copy's weapon (vr_shells.cpp; to the others who see him, syncfix2); an entity past
                              // the players': a heavy revolver not in a hand, its hand byte 0 (propguns2 sendEjectGun)
@@ -229,6 +230,7 @@ enum SvcQuakeVr : int
     QVR_SVC_FLAIL = 77,      // Opt-in holder only. [byte hand bits][per hand: short3 offset *64, char4 quaternion *127]
     QVR_SVC_TOOLCATALOG = 75,    // Opt-in reliable answer to vr_toolact armed. [long generation][byte kind, 255 roster]
                                  // followed by bounded catalogue rows or this kind's two posed weapons.
+    QVR_SVC_SKEWER_LOAD    = 81, // opt-in after HELDPLACE: [byte hands][short3 per loaded hand, kg, kg*m, kg*m² * 256]
     QVR_SVC_WORLDTEXT_LOOK = 74, // [short handle][byte worldtext::Look, + 128 greyed][float2 the room its letters have]
 };
 inline constexpr int ADHUD_DATA = 1 << 13; // STAT_QVR_ADHUD: AD's data in play on the server (vr_ad.cpp clientDataInPlay)

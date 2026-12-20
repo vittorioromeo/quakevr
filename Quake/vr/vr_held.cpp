@@ -302,6 +302,7 @@ struct HeldSeat
     // The hands this frame's held things were drawn from (vr_carry_check: the hands move on before the next frame's check).
     hands::State drawnFrom;
     NetPlace     netPlaces[2];
+    glm::vec3    loads[2]{}; // Independent of vr_carry_local (draw interpolation).
     SkewerDrawn  skewerDrawn[skewerDrawnMost];
     int          skewerDrawnCount = 0;
     // (vr_embed_probe_skewj: last frame's, to see how much a gib's place in the hand moves frame to frame: a jitter)
@@ -1696,6 +1697,7 @@ void resetClientState()
     hs().carryCheckGaps[0] = hs().carryCheckGaps[1] = 999.f;
     hs().carryCheckHandles[0] = hs().carryCheckHandles[1] = 999.f;
     reset();
+    hs().loads[0] = hs().loads[1] = glm::vec3{0.f};
     hs().carried[0] = hs().carried[1] = 0;
     hs().bothCentre                   = glm::vec3{0.f};
     hs().playerFrames                 = 0;
@@ -1964,6 +1966,7 @@ extern "C" void VR_RelinkHeld(void)
     if (!(cl.protocolflags & PRFL_QUAKEVR) || cls.state != ca_connected || cls.demoplayback)
     {
         reset();
+        hs().loads[0] = hs().loads[1] = glm::vec3{0.f};
         hs().carried[0] = hs().carried[1] = 0;
         hs().skewerDrawnCount             = 0;
         return;
@@ -2021,12 +2024,38 @@ extern "C" void VR_RelinkHeld(void)
 namespace qvr::held
 {
 
+glm::vec3 skewerLoad(int hand)
+{
+    return hs().loads[hand];
+}
+void parseSkewerLoad()
+{
+    const int mask = MSG_ReadByte();
+    if (mask < 1 || mask > 3)
+    {
+        msg_badread = true;
+        return;
+    }
+    for (int h = 0; h < 2; ++h)
+    {
+        if (!(mask & (1 << h)))
+            continue;
+        glm::vec3 load;
+        for (int k = 0; k < 3; ++k)
+            load[k] = static_cast<float>(MSG_ReadShort()) / loadScale;
+        if (!msg_badread && load.x > 0.f && load.y >= 0.f && load.z >= 0.f)
+            hs().loads[h] = load;
+    }
+}
+
 void parsePlaces()
 {
     const int mask = MSG_ReadByte();
     for (int h = 0; h < 2; h++)
     {
         NetPlace& p = hs().netPlaces[h];
+
+        hs().loads[h] = glm::vec3{0.f};
         if (mask < 0 || !(mask & (1 << h)))
         {
             p = NetPlace{};

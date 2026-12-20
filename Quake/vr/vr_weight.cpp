@@ -277,7 +277,7 @@ void withStamina(Load& l)
             za::max(weapons::value(slot, weapons::Key::Span), 1.f) * 0.01f);
     // Gibs on its blade: the sum of the masses, the balance point moved to them, each one's turn about the grip.
     if (const glm::vec3 gibs = svstatus::local().active ? localpose::host().weight.skeweredGibs(CL_SeatIndex(), h)
-                                                        : glm::vec3{0.f};
+                                                        : held::skewerLoad(h);
         gibs.x > 0.f)
     {
         l.com.x = (mass * l.com.x + gibs.y) / (mass + gibs.x);

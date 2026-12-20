@@ -275,6 +275,10 @@ void send(const SeatCtx& ctx)
     }
     MSG_WriteByte(&cls.message, clc_stringcmd);
     MSG_WriteString(&cls.message, text);
+    // A previous server simply ignores the request. Never send new service bytes
+    // to clients that do not opt in, even on a mixed-version server.
+    if (!state.sent && ownSlot() < 0)
+        client::forwardCommand("vr_skewer_load");
     ZA_MEMCPY(state.lastSent, now, sizeof(now));
     state.sent     = true;
     state.nextSend = realtime + static_cast<double>(za::max(vr_net_avatarcal_interval.value, 0.f));

@@ -1902,6 +1902,37 @@ extern "C" void VR_WriteHeldPlaces(sizebuf_t* msg, client_t* client)
             }
         }
     }
+    // Same delta record as HELDPLACE. The largest record is 43 + 15 bytes,
+    // within the 64 reserved above. An empty hand's previous load clears on
+    // the next HELDPLACE even if the packet dropping the gib was lost.
+    if (clientprefs::wantsSkewerLoad(slot))
+    {
+        const auto& f = progs::fields();
+        glm::vec3   loads[2]{};
+        int         loaded = 0;
+        for (int h = 0; h < 2; ++h)
+        {
+            const int field = h == 1 ? f.vr_skewer_load_main : f.vr_skewer_load_off;
+            if (field < 0)
+                continue;
+            loads[h] = progs::fieldVec(player, field);
+            if (loads[h].x > 0.f)
+                loaded |= 1 << h;
+        }
+        if (loaded)
+        {
+            MSG_WriteByte(msg, protocol::svc_quakevr);
+            MSG_WriteByte(msg, protocol::QVR_SVC_SKEWER_LOAD);
+            MSG_WriteByte(msg, loaded);
+            for (int h = 0; h < 2; ++h)
+                if (loaded & (1 << h))
+                    for (int k = 0; k < 3; ++k)
+                    {
+                        const float value = loads[h][k];
+                        MSG_WriteShort(msg, value > 0.f ? toShort(value * held::loadScale) : 0);
+                    }
+        }
+    }
     VR_SnapTake(msg, at, netsnap::heldKey);
     qvr::flail::writeHead(msg, slot);
 }
