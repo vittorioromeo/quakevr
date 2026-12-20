@@ -4,7 +4,6 @@
 
 #include "initializer_list"
 #include "vr_toolact_local.hpp"
-#include "vr_local_sink.hpp"
 #include "vr_toolact.hpp"
 
 #include "q_stdinc.h"
@@ -43,7 +42,6 @@ namespace
 {
 
 using ServeFn = Result (*)(const Action&);
-seat::LocalSink<View> localView;
 
 struct Entry
 {
@@ -300,7 +298,7 @@ bool send(const Action& a)
                    entries[static_cast<int>(a.op)].name);
         return false;
     }
-    const auto* view = localView.get();
+    const auto* view = toolact::view();
     if (!view)
         return false;
     view->forwardRequest(text);
@@ -375,7 +373,7 @@ void reply_f()
     {
         return;
     }
-    if (const auto* view = localView.get(); view && view->deliver(a, view->*entries[static_cast<int>(a.op)].reply, true))
+    if (const auto* view = toolact::view(); view && view->deliver(a, view->*entries[static_cast<int>(a.op)].reply, true))
         counters.replies++;
 }
 
@@ -498,7 +496,7 @@ const char* opName(Op op)
     return i >= 0 && i < opCount ? entries[i].name : "?";
 }
 
-bool hosting()
+static bool locallyHosted()
 {
     return sv.active && counters.wire != 2;
 }
@@ -573,7 +571,7 @@ Result submitFor(edict_s* player, const Action& a)
     return dispatch(a, player, true);
 }
 
-Result submitFrom(const Action& a, bool host)
+static Result submitFrom(const Action& a, bool host)
 {
     if (static_cast<unsigned>(a.op) >= static_cast<unsigned>(Op::Count))
         return {};
@@ -599,7 +597,7 @@ void reply(const Action& r)
     if (!dispatchNow.client)
     {
         // A seat here (or the host's own): its handler at once, in the seat's frame as it submitted.
-        if (const auto* view = localView.get(); view && view->deliver(out, view->*entries[op].reply, false))
+        if (const auto* view = toolact::view(); view && view->deliver(out, view->*entries[op].reply, false))
             counters.replies++;
         return;
     }
@@ -650,17 +648,14 @@ int outside()
     return counters.outside;
 }
 
-void attach(const View& view)
-{
-    localView.attach(view);
-}
 void forgetLocalEntity(int num)
 {
-    if (const auto* view = localView.get())
+    if (const auto* view = toolact::view())
         view->forget(num);
 }
 void registerCommands()
 {
+    installTransport({locallyHosted, submitFrom});
     Cmd_AddCommand_ClientCommand("vr_toolact", toolact_f);
     Cmd_AddCommand_ServerCommand("vr_toolact_reply", reply_f);
     Cmd_AddCommand("vr_toolact_wire", wire_f);

@@ -626,7 +626,9 @@ Quake/vr/vr_brush_slots.cpp|gpu Device Brush buffer reserve and command retireme
 Quake/vr/vr_brush_slots.cpp|batchScratch Scratch Reused transient draw command ranges and textures for a group upload.
 Quake/vr/vr_toolgun_physgun.inc|serverDrags PerMapConnection Physgun holds belong to a client and its current map. Disconnect releases the body before slot cleanup.
 Quake/vr/vr_toolgun_tworope_test.cpp|twoTest TestFixture One scripted placement test follows the initiating seat through a map reload and a save load.
-Quake/vr/vr_toolact.cpp|localView LocalSink Local replies, remote command forwarding and entity invalidation go directly to the interactive view. No seat or connection data is retained.
+Quake/vr/vr_toolgun_session.cpp|localTransport LocalSink Process-wide binding of the validated action transport, with no pending requests.
+Quake/vr/vr_toolgun_session.cpp|localTools LocalSink Separate host read and test interfaces attached at startup. No player or map data.
+Quake/vr/vr_toolgun_session.cpp|localView LocalSink Local replies, remote command forwarding and entity invalidation go directly to the interactive view. No seat or connection data is retained.
 Quake/vr/vr_toolgun.cpp|spawnBatch SharedWorld A single hosted spawn diagnostic references edicts of this server map and expires on map load.
 Quake/vr/vr_toolgun.cpp|spawnTracking SharedWorld A single hosted spawn diagnostic references edicts of this server map and expires on map load.
 Quake/vr/vr_toolgun.cpp|sweep SharedWorld A single hosted spawn diagnostic references edicts of this server map and expires on map load.

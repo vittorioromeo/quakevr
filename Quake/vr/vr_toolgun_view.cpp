@@ -1,5 +1,6 @@
 
 #include "vr_seat_ctx.hpp"
+#include "vr_toolgun_session.hpp"
 #include "vr_toolgun_local.hpp"
 #include "vr_toolgun_roster.hpp"
 #include "vr_map_authority.h"
@@ -263,9 +264,10 @@ void clearLocalTools()
 {
     tg().pendingArmed = false;
     tg().nextRoster = tg().nextPose = 0;
-    tg().drag                       = {};
-    tg().gizmo                      = {};
-    tg().jointFirst                 = 0;
+    panel::invalidateArmedLists();
+    tg().drag       = {};
+    tg().gizmo      = {};
+    tg().jointFirst = 0;
     tg().glowNum = tg().glow2 = 0;
     tg().ghost                = false;
     tg().aim                  = {};
@@ -741,17 +743,17 @@ void traceAim(int seat, Aim& a)
         end[k]   = a.from[k] + a.dir[k] * range;
     }
     if (toolact::hosting())
-        hostedAim(seat, a, start, end, range);
+        queries().hostedAim(seat, a, start, end, range);
     else
         remoteAim(a, start, end, range);
 }
 bool readEntity(int num, EntityRead& r)
 {
-    return toolact::hosting() ? hostedEntity(num, r) : replicaEntity(num, r);
+    return toolact::hosting() ? queries().hostedEntity(num, r) : replicaEntity(num, r);
 }
 bool readProp(int num, PropRead& r)
 {
-    return toolact::hosting() ? hostedProp(num, r) : replicaProp(num, r);
+    return toolact::hosting() ? queries().hostedProp(num, r) : replicaProp(num, r);
 }
 // The prop's scale now (1: unread).
 [[nodiscard]] glm::vec3 propScale(int num)
@@ -955,7 +957,7 @@ void probeLook()
         return;
     }
     look.tries++;
-    hostedLook(activeSeat(), sel, tg().ghostOrigin, tg().ghostAngles, look);
+    queries().hostedLook(activeSeat(), sel, tg().ghostOrigin, tg().ghostAngles, look);
 }
 // Where the ghost stands: on ghostPoint (or where it was fixed), moved by the offsets along the gun's level way, facing
 // you, turned by the turn.
@@ -988,7 +990,7 @@ void updateGhost()
         {
             glm::vec3 foot{0.f};
             float     yaw = 0.f;
-            hostedLadder(a.end, a.normal, tg().ghostAngles.y, foot, yaw, tg().ghostWall);
+            queries().hostedLadder(a.end, a.normal, tg().ghostAngles.y, foot, yaw, tg().ghostWall);
             tg().ghostOrigin = foot + fwd * tg().offset.x + right * tg().offset.y + glm::vec3{0.f, 0.f, tg().offset.z};
             tg().ghostAngles = glm::vec3{0.f, yaw + tg().turn.y, 0.f};
         }
@@ -998,7 +1000,7 @@ void updateGhost()
     if (tg().sel.armed && VR_HostsWorld())
     {
         armed::refresh();
-        armedGhostRefresh(tg().sel, gh().armed);
+        queries().armedGhostRefresh(tg().sel, gh().armed);
     }
 }
 
@@ -1111,9 +1113,10 @@ void drawLook(const hands::State& s)
     {
         lines::glowPoint(tg().ghostOrigin, 1.f, c);
     }
-    glm::vec3 atA;
-    if (jointPoint(tg().jointFirst, tg().jointLocal, atA))
+    EntityRead first{};
+    if (tg().jointFirst && readEntity(tg().jointFirst, first))
     {
+        const glm::vec3 atA = first.origin + held::axesFromAngles(&first.angles[0], false) * tg().jointLocal;
         lines::line(atA, a.from + a.dir * distance, 0.15f, c, c);
     }
     if (currentTool() == Tool::Scale)
@@ -1397,7 +1400,7 @@ void frame(const hands::State& s)
                 glm::vec3 normal = -a.dir; // (a remote client: no server box; the face it meets, roughly)
                 if (toolact::hosting())
                 {
-                    normal = jointNormal(a);
+                    normal = queries().jointNormal(a);
                 }
                 jointShot(a.target, a.from + a.dir * a.targetDistance, normal);
             }

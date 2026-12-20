@@ -1,5 +1,6 @@
 // Local UI and diagnostic commands. Entity changes use the same tool actions as the panel.
 #include "vr_toolgun_local.hpp"
+#include "vr_toolgun_session.hpp"
 #include "vr_map_authority.h"
 #include "vr_toolgun_icons.hpp"
 #include "vr_toolgun_brush.hpp"
@@ -73,7 +74,7 @@ constexpr SpawnView observations{replicaLook, replicaModel, replicaScale, modelM
 }
 void local::pollSpawnChecks()
 {
-    traceFrame(observations, activeSeat());
+    diagnostics().traceFrame(observations, activeSeat());
 }
 namespace
 {
@@ -140,6 +141,8 @@ void armedReset_f()
     state.offset = state.turn = glm::vec3{0.f};
     armed::refresh();
     state.pendingArmed = !VR_HostsWorld() && !armed::generation() && heldHand() >= 0;
+    if (state.pendingArmed)
+        state.sel = {};
     if (resetArmedChoice(state.sel))
         state.picking = false;
     Con_Printf("toolgun: armed humanoid reset (kind %g, right %g, left %g; offsets and turn reset)\n",
@@ -376,7 +379,7 @@ void toolgunStatus_f()
                    a.target,
                    !a.target ? "-"
                    : toolact::hosting()
-                       ? entityName(a.target)
+                       ? queries().entityName(a.target)
                        // (toolsync3: a remote client has no server edicts -- EDICT_NUM was a Host_Error -- its model)
                        : replicaModel(a.target, "?"),
                    a.targetDistance);
@@ -384,7 +387,7 @@ void toolgunStatus_f()
     if (a.valid && a.target && toolact::hosting()) // (the server's: a remote client has none)
     {
         EntityRead target{};
-        if (hostedEntity(a.target, target))
+        if (queries().hostedEntity(a.target, target))
             Con_Printf("toolgun: target %d at %.1f %.1f %.1f, %s, %d joints\n",
                        a.target,
                        target.origin[0],
@@ -490,7 +493,7 @@ void toolgunStatus_f()
                    held.angles.z);
         if (tg().drag.part >= 0 && toolact::hosting())
         {
-            reportDrag(activeSeat(), tg().drag);
+            diagnostics().reportDrag(activeSeat(), tg().drag);
         }
     }
     if (tg().gizmo.num)
@@ -526,8 +529,8 @@ void registerViewCommands()
     Cmd_AddCommand("vr_toolgun_select_armed", selectArmed_f);
     Cmd_AddCommand("vr_toolgun_armed_reset", armedReset_f);
     Cmd_AddCommand("vr_toolgun_armed_clear", armedClear_f);
-    Cmd_AddCommand("vr_toolgun_spawn_test", [] { checkSpawns(observations); });
-    Cmd_AddCommand("vr_toolgun_spawn_trace", [] { spawnTrace(observations, tg().sel.entry); });
+    Cmd_AddCommand("vr_toolgun_spawn_test", [] { diagnostics().checkSpawns(observations); });
+    Cmd_AddCommand("vr_toolgun_spawn_trace", [] { diagnostics().spawnTrace(observations, tg().sel.entry); });
 
     Cmd_AddCommand("vr_toolgun_armed_icons_test", armedIconsTest_f);
     Cmd_AddCommand("vr_toolgun_pick", pick_f);

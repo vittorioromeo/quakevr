@@ -2132,7 +2132,7 @@ def toolsync(s):
         mark = b.mark()
         b.cmd("vr_toolgun_status")
         _, status = b.wait(r"toolgun: armed kinds ", 10, mark, "B's armed choice")
-        ready = bool(re.search(r"kinds [1-9]\d* selected 1 ghost progs/\S+ progs/\S+", status))
+        ready = bool(re.search(r"kinds [1-9]\d* selected 1 ghost progs/v_shot\.mdl progs/v_axe\.mdl", status))
         if ready or time.time() >= end:
             break
         time.sleep(0.1)

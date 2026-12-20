@@ -477,6 +477,7 @@ server authoritative vr/vr_ad vr/vr_agshotmeasure vr/vr_fatigue vr/vr_portals_ga
 client local vr/vr_agshot_view vr/vr_ad_client vr/vr_fatigue_client
 client local vr/vr_toolgun_brush
 server authoritative vr/vr_toolact
+shared process vr/vr_toolgun_session
 client local vr/vr_toolact_client
 server authoritative vr/vr_brush_action
 client local vr/vr_toolsync_test
@@ -642,7 +643,7 @@ server authoritative vr/vr_toolgun
 shared replicated vr/vr_toolgun_roster
 client local vr/vr_toolgun_commands
 client predicted vr/vr_toolgun_view
-shared stateless vr/vr_toolgun_catalog vr/vr_toolgun_geometry
+shared stateless vr/vr_toolgun_catalog vr/vr_toolgun_geometry vr/vr_toolgun_choice vr/vr_ladder_settings
 server authoritative vr/vr_climb
 client predicted vr/vr_climb_view
 server authoritative vr/vr_climbrope

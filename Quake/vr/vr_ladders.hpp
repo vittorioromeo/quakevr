@@ -49,6 +49,7 @@ struct Params
 
 [[nodiscard]] bool isClass(const char* classname);
 // The spawn panel's (vr_ladder_spawn_*).
+[[nodiscard]] Params clamped(Params p);
 [[nodiscard]] Params fromCvars();
 // (toolsync3) The spawn panel's settings as numbers (paramCount: length, width, spacing, rail, rung, metal) and back
 // (clamped): a remote player's Spawn action carries his own (toolact::Action::settings).
