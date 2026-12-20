@@ -498,7 +498,8 @@ void flatleanposeTest_f()
 // and how far its shot is off the crosshair's point. The slide's own offsets (Gun Forward / Down / Out / Roll Slide) are
 // taken off for the checks, so the rigid rule is what is checked: the guns ride the eye as they are crouched.
 
-constexpr int slidePitchCount = 3;
+constexpr int slidePitchCount  = 3;
+constexpr int slideOffsetsKept = 8; // (slideOffsets, below)
 // (Quake's pitch: + looks down. Not 30 down: from the slide's low eye the floor's point is nearer than the guns'
 // muzzles, which then aim as at a wall.)
 constexpr float   slidePitches[slidePitchCount] = {0.f, 20.f, -20.f};
@@ -589,7 +590,7 @@ struct SlideTest
     int            holds0{0};
     int            holds{0};
     float          worstPose{0.f}, worstDrawn{0.f}, worstTurn{0.f}, worstApart{0.f};
-    float          saved[4]{};
+    float          saved[slideOffsetsKept]{};
     bool           shots{false};
     int            pitches{slidePitchCount};
     HandsTest      hands; // (vr_flatslidehands_test: one of the two runs at a time)
@@ -603,9 +604,19 @@ SlideTest slideTest;
     return slideTest.hands;
 }
 
-// The slide's own gun offsets: taken off for the run, given back after.
+// The slide's own gun offsets and its arms' turn onto the slid chest (vr_flatslidehands_test's): taken off for the
+// run, given back after.
 const Tunable* const slideOffsets[] =
-    {&vr_flat_gun_ahead_slide, &vr_flat_gun_down_slide, &vr_flat_gun_out_slide, &vr_flat_slide_gun_roll};
+    {&vr_flat_gun_ahead_slide,
+     &vr_flat_gun_down_slide,
+     &vr_flat_gun_out_slide,
+     &vr_flat_slide_gun_roll,
+     &vr_flat_slide_arms_turn,
+     &vr_flat_slide_arms_lean,
+     &vr_flat_slide_arms_move,
+     &vr_flat_slide_gun_tilt};
+constexpr int slideOffsetCount = static_cast<int>(sizeof(slideOffsets) / sizeof(slideOffsets[0]));
+static_assert(slideOffsetCount == slideOffsetsKept);
 
 void setOffset(int i, float value)
 {
@@ -939,7 +950,7 @@ void slideFrameTest()
             break;
         default:
             slideKeys("-forward\n-flatcrouch\n");
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < slideOffsetCount; i++)
             {
                 setOffset(i, t.saved[i]);
             }
@@ -1001,7 +1012,7 @@ void slideTest_f()
         slideTest = SlideTest{};
         return;
     }
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < slideOffsetCount; i++)
     {
         t.saved[i] = slideOffsets[i]->value;
         setOffset(i, keep ? t.saved[i] : 0.f);
