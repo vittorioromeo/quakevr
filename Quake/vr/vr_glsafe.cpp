@@ -1969,6 +1969,7 @@ extern "C" void VR_GLSafeInit(void)
     Cmd_AddCommand("vr_glsafe_status", glsafeStatus_f);
     Cmd_AddCommand("vr_gles_report", glesReport_f);
     Cmd_AddCommand("vr_gles_readback_test", readbackTest_f);
+    Cmd_AddCommand("vr_rendertarget_test", qvr::gfx::renderTargetTest);
     Cmd_AddCommand("vr_glsafe_judge_test", judgeTest_f);
     Cmd_AddCommand("vr_gl_sync_report", syncReport_f);
     Cmd_AddCommand("vr_gl_get_report", glGetReport_f);

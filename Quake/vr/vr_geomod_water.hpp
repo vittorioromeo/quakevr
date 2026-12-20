@@ -201,6 +201,9 @@ enum class CostStep : za::U8
     MeshSwap,  // the wave mesh's new buffers made, the old freed
     Job,       // the cells, lips and surfaces worked out
     MeshBuild, // the wave mesh made again
+    // (astrawater) Parts of Apply, not added to the sums again:
+    ApplyCells,   // the new cells' rises: the old cells', a moved level's found
+    ApplyBrushes, // the solid brushes near the floods hashed
     Count
 };
 void               costAdd(CostStep step, double ms, int cells = 0, int polys = 0);

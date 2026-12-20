@@ -7,6 +7,7 @@
 #include "vr_dlss.hpp"
 #include "vr_dlssfg.hpp"
 #include "vr_flathdr.hpp"
+#include "vr_testkit.hpp"
 #include "vr_tracy.h"
 
 #if defined(_WIN32) && !defined(__ANDROID__)
@@ -29,6 +30,8 @@
 #include "glquake.h"
 #include "gl_texmgr.h"
 #include "cvars/vr_cvars_misc_n.hpp"
+#include "Zancle/Base/GetArraySize.hpp"
+#include "Zancle/Concurrency/Thread.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include <glm/packing.hpp>
@@ -128,6 +131,7 @@ struct Recorder
     UINT64                     value                   = 0;
     int                        cur                     = 0;
     bool                       open                    = false;
+    bool                       lost = false; // a signal failed or a wait ran out: no more lists (the bridge fails)
     Timers                     timers;
     ID3D12DescriptorHeap*      views   = nullptr; // drawInto's: three textures an allocator
     ID3D12DescriptorHeap*      targets = nullptr; // ... and its render target
@@ -160,6 +164,18 @@ struct Times
     bool     generated[kTimes] = {};
     unsigned n                 = 0;   // since the last reset
     double   callSeconds       = 0.0; // the present calls' total (the copy's recording and Present)
+};
+
+// A signal on a queue, by what waits for it (vr_d3dbridge_fail has one of them fail, or all)
+enum class Signals : LONG
+{
+    None,
+    Main,    // the main recorder's lists
+    Present, // the present recorder's
+    Ready,   // the images written, for the present queue
+    Shared,  // ... and D3D's work done, for GL
+    Idle,    // flushQueue's
+    All
 };
 
 struct Bridge
@@ -224,12 +240,17 @@ struct Bridge
     bool               hdrWanted      = false; // flathdr: the swapchain wanted in scRGB (setHdr)
     bool               hdr            = false; // and it is (its buffers and the image R16G16B16A16_FLOAT)
     Times              times;
-    double             qpcPeriod = 0.0;
-    double             held      = 0.0;     // the main thread's waits for jobs, seconds
-    volatile LONG      keepSpans = 0;       // keepGpuSpans
-    GpuSpan*           spans     = nullptr; // a ring of kKeptSpans (`lock`)
-    unsigned           spansIn   = 0;
-    unsigned           spansOut  = 0;
+    double             qpcPeriod  = 0.0;
+    double             held       = 0.0;     // the main thread's waits for jobs, seconds
+    volatile LONG      keepSpans  = 0;       // keepGpuSpans
+    GpuSpan*           spans      = nullptr; // a ring of kKeptSpans (`lock`)
+    unsigned           spansIn    = 0;
+    unsigned           spansOut   = 0;
+    bool               unfinished = false; // the GPU may still use what was handed to it (gpuDone): kept, not freed
+    int                kept       = 0;     // the textures so kept
+    int                letGoTries = 0;
+    volatile LONG      failing    = 0;       // the test's: the Signals that fail from now on
+    ID3D12Fence*       late       = nullptr; // ... and a queue held back until this fence is signalled
 };
 Bridge bridge; // seat-shared: the one window's D3D12 device and swapchain
 
@@ -518,14 +539,44 @@ void freeRecorder(Recorder& r)
     r = Recorder{};
 }
 
-bool waitValue(Recorder& r, UINT64 v)
+[[nodiscard]] HRESULT signal(Signals which, ID3D12CommandQueue* q, ID3D12Fence* fence, UINT64 value)
 {
-    if (r.fence->GetCompletedValue() < v)
+    const LONG failing = bridge.failing;
+    const bool test    = failing == static_cast<LONG>(which) || failing == static_cast<LONG>(Signals::All);
+    return test ? E_FAIL : q->Signal(fence, value);
+}
+
+[[nodiscard]] HRESULT signalDone(Recorder& r)
+{
+    return signal(&r == &bridge.main ? Signals::Main : Signals::Present, r.queue, r.fence, r.value);
+}
+
+[[nodiscard]] bool waitFence(ID3D12Fence* fence, HANDLE event, UINT64 v, DWORD ms)
+{
+    if (fence->GetCompletedValue() >= v)
     {
-        return SUCCEEDED(r.fence->SetEventOnCompletion(v, r.event)) &&
-               WaitForSingleObject(r.event, 5000) == WAIT_OBJECT_0 && r.fence->GetCompletedValue() >= v;
+        return true;
+    }
+    if (FAILED(fence->SetEventOnCompletion(v, event)))
+    {
+        return false;
+    }
+    // (The event can also come from an earlier wait that ran out, its value reached since: waited on then.)
+    const double end = now() + ms * 0.001;
+    while (fence->GetCompletedValue() < v)
+    {
+        const double left = end - now();
+        if (left <= 0.0 || WaitForSingleObject(event, static_cast<DWORD>(left * 1000.0) + 1) != WAIT_OBJECT_0)
+        {
+            return fence->GetCompletedValue() >= v;
+        }
     }
     return true;
+}
+
+[[nodiscard]] bool waitValue(Recorder& r, UINT64 v, DWORD ms = 5000)
+{
+    return waitFence(r.fence, r.event, v, ms);
 }
 
 [[nodiscard]] ID3D12GraphicsCommandList* record(Recorder& r)
@@ -534,10 +585,15 @@ bool waitValue(Recorder& r, UINT64 v)
     {
         return r.list;
     }
+    if (r.lost)
+    {
+        return nullptr;
+    }
     r.cur = (r.cur + 1) % kAllocators;
     if (!waitValue(r, r.allocValue[r.cur]))
     {
-        return nullptr; // The allocator and its descriptor slots can still be in use.
+        r.lost = true; // The allocator and its descriptor slots can still be in use.
+        return nullptr;
     }
     if (FAILED(r.alloc[r.cur]->Reset()) || FAILED(r.list->Reset(r.alloc[r.cur], nullptr)))
     {
@@ -563,7 +619,8 @@ bool waitValue(Recorder& r, UINT64 v)
     r.queue->ExecuteCommandLists(1, lists);
     r.value++;
     r.allocValue[r.cur] = r.value;
-    const bool ok       = SUCCEEDED(r.queue->Signal(r.fence, r.value));
+    const bool ok       = SUCCEEDED(signalDone(r));
+    r.lost              = r.lost || !ok; // (the value may never come)
     if (ok && &r == &bridge.thread)
     {
         InterlockedExchange64(&bridge.presentSubmitted, static_cast<LONG64>(r.value));
@@ -571,32 +628,41 @@ bool waitValue(Recorder& r, UINT64 v)
     return ok;
 }
 
-// Everything submitted so far finished (resizes, the check's readback)
-void flush(Recorder& r)
+// Everything submitted so far finished (the check's readback); false: not known to be
+[[nodiscard]] bool flush(Recorder& r)
 {
     r.value++;
-    r.queue->Signal(r.fence, r.value);
-    waitValue(r, r.value);
+    return SUCCEEDED(signalDone(r)) && waitValue(r, r.value);
 }
 
-// A queue's work so far finished (the main thread only: resizes, freeing images the present queue may still copy)
-void flushQueue(ID3D12CommandQueue* q)
+// A queue's work so far finished (the main thread only); false: not known to be, within `ms`
+[[nodiscard]] bool flushQueue(ID3D12CommandQueue* q, DWORD ms)
 {
     bridge.idleValue++;
-    q->Signal(bridge.idleFence, bridge.idleValue);
-    if (bridge.idleFence->GetCompletedValue() < bridge.idleValue)
-    {
-        bridge.idleFence->SetEventOnCompletion(bridge.idleValue, bridge.idleEvent);
-        WaitForSingleObject(bridge.idleEvent, 5000);
-    }
+    return SUCCEEDED(signal(Signals::Idle, q, bridge.idleFence, bridge.idleValue)) &&
+           waitFence(bridge.idleFence, bridge.idleEvent, bridge.idleValue, ms);
 }
 
-// The images GL just handed over (unlockForD3D) are ready for the present queue at the returned value of `ready`
+// Both queues' work so far finished, before something they may use is freed or resized. False: not known to be; what is
+// freed then is kept instead (freeShared), until a later call finds the GPU done.
+[[nodiscard]] bool gpuDone(DWORD ms)
+{
+    bridge.unfinished = bridge.idleFence && bridge.idleEvent &&
+                        !(flushQueue(bridge.queue, ms) && flushQueue(bridge.presentQueue, ms));
+    return !bridge.unfinished;
+}
+
+// The images GL just handed over (unlockForD3D) are ready for the present queue at the returned value of `ready`. 0:
+// they never will be (the bridge failed): nothing may be queued to wait for them.
 [[nodiscard]] UINT64 markReady()
 {
-    bridge.readyValue++;
-    bridge.queue->Signal(bridge.ready, bridge.readyValue);
-    return bridge.readyValue;
+    const HRESULT hr = signal(Signals::Ready, bridge.queue, bridge.ready, bridge.readyValue + 1);
+    if (FAILED(hr))
+    {
+        fail("the signal that an image is ready", hr);
+        return 0;
+    }
+    return ++bridge.readyValue;
 }
 
 [[nodiscard]] DXGI_FORMAT presentFormat(bool hdr)
@@ -762,10 +828,14 @@ void waitSlot(UINT queued)
 // (`queued` images in the swapchain's queue at most)
 [[nodiscard]] HRESULT presentImage(Recorder& r, const Image& image, int interval, UINT64 ready, Work work, UINT queued)
 {
-    waitSlot(queued);
-    if (ready)
+    if (r.lost)
     {
-        r.queue->Wait(bridge.ready, ready); // (the image written, on the work queue)
+        return E_FAIL;
+    }
+    waitSlot(queued);
+    if (ready && FAILED(r.queue->Wait(bridge.ready, ready))) // (the image written, on the work queue)
+    {
+        return E_FAIL;
     }
     ID3D12Resource* back = nullptr;
     HRESULT         hr   = bridge.swap->GetBuffer(bridge.swap->GetCurrentBackBufferIndex(),
@@ -1052,6 +1122,10 @@ void applyColorSpace()
 
 void teardown()
 {
+    if (!gpuDone(5000))
+    {
+        return; // (the failed bridge's objects stay to the session's end: the GPU may still use them)
+    }
     freeShared(bridge.image);
     closeSlot();
     release(bridge.swap);
@@ -1168,10 +1242,18 @@ void compareImages()
     src.Type                        = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
     src.SubresourceIndex            = 0;
     list->CopyTextureRegion(&dst, 0, 0, 0, &src, nullptr);
-    void* mapped = nullptr;
-    if (!execute(bridge.main) || (flush(bridge.main), FAILED(buf->Map(0, nullptr, &mapped))))
+    void*      mapped = nullptr;
+    const bool done   = execute(bridge.main) && flush(bridge.main);
+    if (!done || FAILED(buf->Map(0, nullptr, &mapped)))
     {
-        release(buf);
+        if (done)
+        {
+            release(buf);
+        }
+        else
+        {
+            bridge.main.lost = true; // (the buffer kept, the GPU may still write it: once, the bridge fails now)
+        }
         bridge.differing = -1;
         return;
     }
@@ -1338,8 +1420,11 @@ DWORD WINAPI presentThread(void*)
     {
         waitJob(bridge.submitted);
     }
-    flush(bridge.main);
-    flushQueue(bridge.presentQueue);
+    if (!gpuDone(5000))
+    {
+        fail("the GPU still busy at the window's new size", 0);
+        return false;
+    }
     freeShared(bridge.image);
     const HRESULT hr = bridge.swap->ResizeBuffers(0,
                                                   static_cast<UINT>(w),
@@ -1471,12 +1556,25 @@ void* commands(Work work)
         VR_TracyGpuLane(1, "Quake VR Direct3D 12 present", now);
         beginSpan(bridge.main, work);
     }
+    else if (bridge.main.lost && !bridge.failed)
+    {
+        fail("the GPU still busy with earlier commands", 0);
+    }
     return list;
 }
 
 bool submit()
 {
-    return device() && execute(bridge.main);
+    if (!device())
+    {
+        return false;
+    }
+    const bool ok = execute(bridge.main);
+    if (bridge.main.lost)
+    {
+        fail("the signal after a command list", 0);
+    }
+    return ok;
 }
 
 bool makeShared(Shared& s, int w, int h, int dxgiFormat, bool uav)
@@ -1563,6 +1661,12 @@ bool makeShared(Shared& s, int w, int h, int dxgiFormat, bool uav)
 
 void freeShared(Shared& s)
 {
+    if (bridge.unfinished)
+    {
+        bridge.kept += s.d3d ? 1 : 0;
+        s = Shared{};
+        return;
+    }
     if (s.gl)
     {
         GL_DeleteNativeTexture(s.gl);
@@ -1598,15 +1702,20 @@ bool lockForGL()
     {
         return true;
     }
-    if (copied)
+    HRESULT hr = copied ? bridge.queue->Wait(bridge.thread.fence, static_cast<UINT64>(copied)) : S_OK;
+    if (SUCCEEDED(hr))
     {
-        bridge.queue->Wait(bridge.thread.fence, static_cast<UINT64>(copied));
+        hr = signal(Signals::Shared, bridge.queue, bridge.shared, bridge.sharedValue + 1);
     }
+    if (FAILED(hr)) // (GL must not wait for it: it would for good)
+    {
+        fail("the hand-over to OpenGL", hr);
+        return false;
+    }
+    bridge.sharedValue++;
     bridge.glWaited        = true;
     bridge.glWaitedMain    = bridge.main.value;
     bridge.glWaitedPresent = copied;
-    bridge.sharedValue++;
-    bridge.queue->Signal(bridge.shared, bridge.sharedValue);
     bridge.gl.semaphoreParameter(bridge.semaphore, kD3D12FenceValue, &bridge.sharedValue);
     bridge.gl.wait(bridge.semaphore, 0, nullptr, 0, nullptr, nullptr);
     return true;
@@ -1644,7 +1753,11 @@ void unlockForD3D()
     bridge.gl.semaphoreParameter(bridge.semaphore, kD3D12FenceValue, &bridge.sharedValue);
     bridge.gl.signal(bridge.semaphore, 0, nullptr, 0, nullptr, nullptr);
     glFlush(); // (the signal sent before the queue waits on it)
-    bridge.queue->Wait(bridge.shared, bridge.sharedValue);
+    const HRESULT hr = bridge.queue->Wait(bridge.shared, bridge.sharedValue);
+    if (FAILED(hr))
+    {
+        fail("the hand-over from OpenGL", hr);
+    }
 }
 
 bool present(int interval)
@@ -1694,7 +1807,12 @@ bool present(int interval)
         return !bridge.failed;
     }
     // (the present recorder: the present thread's once it starts, the main thread's until then)
-    const HRESULT hr = presentImage(bridge.thread, window, interval, markReady(), Work::PresentReal, kQueuedAlone);
+    const UINT64 ready = bridge.failed ? 0 : markReady();
+    if (!ready)
+    {
+        return false;
+    }
+    const HRESULT hr = presentImage(bridge.thread, window, interval, ready, Work::PresentReal, kQueuedAlone);
     if (FAILED(hr))
     {
         fail("Present", hr);
@@ -1744,6 +1862,11 @@ unsigned presentFrames(const Image* images, int count, int interval, double spac
     job.spacing  = spacing;
     job.began    = began;
     job.ready    = markReady(); // (the caller handed the images over: unlockForD3D)
+    if (!job.ready)
+    {
+        LeaveCriticalSection(&bridge.lock);
+        return 0;
+    }
     if (bridge.aheadEvent)
     {
         bridge.ready->SetEventOnCompletion(job.ready, bridge.aheadEvent);
@@ -1805,15 +1928,14 @@ long long cpuClockOffset()
     return static_cast<long long>(static_cast<double>(cpu) * bridge.qpcPeriod * 1e9) - gpu;
 }
 
+// (Also once the bridge has failed: its last work may still be on the GPU.)
 void idle()
 {
-    if (!device())
-    {
-        return;
-    }
     waitJob(bridge.submitted);
-    flush(bridge.main);
-    flushQueue(bridge.presentQueue);
+    if (!gpuDone(bridge.failed ? 1000 : 5000) && !bridge.failed)
+    {
+        fail("the GPU didn't finish its work", 0);
+    }
 }
 
 bool letGo()
@@ -1841,12 +1963,19 @@ bool letGo()
     }
     // d3dfail: both queues' work finished first: the swapchain released with presents still queued held the main
     // thread ~5.2 s (the picture still for 5 s after the failure, before and after the new window); flushed: ~10 ms.
-    // (flushQueue gives up after 5 s: a removed device's fences complete at once.)
-    flushQueue(bridge.queue);
-    flushQueue(bridge.presentQueue);
+    // (A removed device's fences complete at once. A GPU still busy is asked again for the next frames; then what it
+    // may use is kept, not freed.)
+    if (!gpuDone(2000) && ++bridge.letGoTries < 4)
+    {
+        return false;
+    }
     const double joined = now();
     freeShared(bridge.image);
     closeSlot();
+    if (bridge.unfinished)
+    {
+        bridge.swap = nullptr;
+    }
     release(bridge.swap);
     bridge.letGone        = true;
     const double released = now();
@@ -1862,13 +1991,14 @@ bool letGo()
     const double done = now();
     Con_Printf(
         "d3dbridge: the window's Direct3D 12 present let go after \"%s\": GL presents %s (%.0f ms: the thread and queues "
-        "%.0f, the swapchain %.0f, the window %.0f)\n",
+        "%.0f, the swapchain %.0f, the window %.0f), %d textures kept\n",
         bridge.why,
         bridge.windowReplaced ? "into a new window" : "into the old window (no new window: it may stay frozen)",
         (done - started) * 1000.0,
         (joined - started) * 1000.0,
         (released - joined) * 1000.0,
-        (done - released) * 1000.0);
+        (done - released) * 1000.0,
+        bridge.kept);
     return true;
 }
 
@@ -1888,6 +2018,69 @@ void failForTest()
     {
         fail("a failure for the test (vr_split_hotplug_test)", 0);
     }
+}
+
+// vr_d3dbridge_fail's kinds (d3dfail_test.sh): a Signals' name: those signals fail from now on ("idle" and the bridge
+// with them); "late" / "latepresent" <ms>: the work / present queue stands still that long. False: no such kind.
+bool failForTest(const char* kind, int ms)
+{
+    constexpr const char* const names[] = {"", "main", "present", "ready", "shared", "idle", "all"};
+    for (LONG i = 1; i < static_cast<LONG>(za::getArraySize(names)); i++)
+    {
+        if (strcmp(kind, names[i]) == 0)
+        {
+            InterlockedExchange(&bridge.failing, i);
+            if (i == static_cast<LONG>(Signals::Idle))
+            {
+                failForTest();
+            }
+            return true;
+        }
+    }
+    const bool present = strcmp(kind, "latepresent") == 0;
+    if ((!present && strcmp(kind, "late") != 0) || bridge.late ||
+        FAILED(bridge.dev->CreateFence(0, D3D12_FENCE_FLAG_NONE, __uuidof(ID3D12Fence), reinterpret_cast<void**>(&bridge.late))))
+    {
+        return false;
+    }
+    (present ? bridge.presentQueue : bridge.queue)->Wait(bridge.late, 1);
+    za::Thread{[ms, fence = bridge.late]
+    {
+        Sleep(static_cast<DWORD>(ms));
+        fence->Signal(1);
+    }}.detach();
+    return true;
+}
+
+// vr_d3dbridge_fencetest: a wait that runs out, its value reached after it, then a wait for the next value: that one
+// must last until its own value is there.
+void testFenceWait()
+{
+    Recorder r;
+    bool     ranOut = false, waited = false;
+    double   took = 0.0;
+    if (SUCCEEDED(
+            bridge.dev->CreateFence(0, D3D12_FENCE_FLAG_NONE, __uuidof(ID3D12Fence), reinterpret_cast<void**>(&r.fence))))
+    {
+        r.event = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+        ranOut  = !waitValue(r, 1, 30);
+        r.fence->Signal(1);
+        za::Thread   late{[fence = r.fence]
+        {
+            Sleep(60);
+            fence->Signal(2);
+        }};
+        const double start = now();
+        waited             = waitValue(r, 2, 2000);
+        took               = (now() - start) * 1000.0;
+        late.join();
+    }
+    freeRecorder(r);
+    testkit::Tally t;
+    (void)t.check(ranOut && waited && took > 30.0,
+                  "vr_d3dbridge_fencetest",
+                  va("ran out %d, the second wait saw its value %d, after %.0f ms", ranOut ? 1 : 0, waited ? 1 : 0, took));
+    t.verdict("vr_d3dbridge_fencetest");
 }
 
 void setHdr(bool on)
@@ -2213,8 +2406,9 @@ void registerCommands()
                    []
     {
         // d3dfail: the state line (d3dfail_test.sh reads it before and after vr_d3dbridge_fail)
-        Con_Printf("d3dbridge_check: frame %d, running %d, let go %d, new window %d, reflex %d, dlss %d, fg %dx\n",
+        Con_Printf("d3dbridge_check: frame %d, %.1f s, running %d, let go %d, new window %d, reflex %d, dlss %d, fg %dx\n",
                    host_framecount,
+                   Sys_DoubleTime(),
                    running() ? 1 : 0,
                    letGone() ? 1 : 0,
                    windowReplaced() ? 1 : 0,
@@ -2227,6 +2421,9 @@ void registerCommands()
                        failure() ? failure()
                        : probe() ? probe()
                                  : "not started");
+#ifdef QVR_D3DBRIDGE
+            Con_Printf("d3dbridge_check: %d textures kept\n", bridge.kept);
+#endif
             return;
         }
         requestCheck();
@@ -2241,9 +2438,27 @@ void registerCommands()
             Con_Printf("d3dbridge_fail: not running (%s)\n", failure() ? failure() : "not started");
             return;
         }
+#ifdef QVR_D3DBRIDGE
+        if (Cmd_Argc() > 1)
+        {
+            if (!failForTest(Cmd_Argv(1), Cmd_Argc() > 2 ? atoi(Cmd_Argv(2)) : 7000))
+            {
+                Con_Printf("vr_d3dbridge_fail [main|present|ready|shared|idle|all] or late|latepresent <ms>\n");
+            }
+            return;
+        }
+#endif
         failForTest();
     });
 #ifdef QVR_D3DBRIDGE
+    Cmd_AddCommand("vr_d3dbridge_fencetest",
+                   []
+    {
+        if (device())
+        {
+            testFenceWait();
+        }
+    });
     // vr_d3dbridge_resize <w> <h> (tests): the window resized as a player's drag would (run.sh's -width/-height lock
     // vid_width): the swapchain's buffers and the shared texture made again at the next present
     Cmd_AddCommand("vr_d3dbridge_resize",
