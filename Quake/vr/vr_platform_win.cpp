@@ -722,6 +722,20 @@ bool registrySubkey(RegistryRoot root, const char* key, unsigned index, char* ou
     return ok;
 }
 
+// The process's environment, the game's C runtime's copy and the shared ucrtbase.dll's: the game has its C runtime
+// linked in, so the DLLs that use the shared one have a copy of their own.
+void setEnvironment(const char* var, const char* value)
+{
+    SetEnvironmentVariableA(var, value && value[0] ? value : nullptr);
+    _putenv_s(var, value ? value : "");
+    using PutenvFunc = int(__cdecl*)(const char*, const char*);
+    HMODULE ucrt     = GetModuleHandleA("ucrtbase.dll");
+    if (const auto put = ucrt ? reinterpret_cast<PutenvFunc>(GetProcAddress(ucrt, "_putenv_s")) : nullptr)
+    {
+        put(var, value ? value : "");
+    }
+}
+
 } // namespace qvr::plat
 
 #endif // _WIN32

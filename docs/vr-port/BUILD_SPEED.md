@@ -1819,7 +1819,7 @@ ironwail.exe with its .pdb (/Z7 objects, lld-link's /DEBUG, ironwail.natvis link
 game's arguments in its launch settings (Debug and Launch Settings for ironwail.exe: `args`, `currentDir`).
 
 What the CMake build does as the projects do (CMakeLists.txt, Quake/vr/vr.cmake, the QVR_WINCLANG parts):
-- Release: `/O2 /Oi /Gy /GF /GS- /Ob3 /Gw`, /MD, /Z7, `/DEBUG /OPT:REF /OPT:ICF`; the engine's files /W3 /WX, C17,
+- Release: `/O2 /Oi /Gy /GF /GS- /Ob3 /Gw`, /MT (Debug /MTd; /MD until 2026-12-20), /Z7, `/DEBUG /OPT:REF /OPT:ICF`; the engine's files /W3 /WX, C17,
   ironwail.vcxproj's defines; quakedef.h's PCH for the engine's C files (not miniz, strlcat, strlcpy) and vr_pch.hpp's
   for the VR files; the menu files /Ob1 /clang:-O1; ImGui /clang:-O1 /Ob1 with no warnings; Box3D, Zancle, mimalloc,
   Recast, Opus, RNNoise, stb_vorbis as their projects. `QVR_LTO=ON` (preset release-lto): ThinLTO with its cache.
@@ -1830,9 +1830,9 @@ What the CMake build does as the projects do (CMakeLists.txt, Quake/vr/vr.cmake,
   are the MSBuild build's, member for member.
 - qvr_buildver.h: the very header quakevr.props writes (QVR_BUILD_VERSION, QVR_BUILD_INFO with " no-LTO",
   QVR_BUILD_LTO; QVR_STABLE_DATE=1 in the environment: "dev" for the date, as build.sh's /p:QvrStableDate=1).
-- qvr_dlss.dll (always optimised, /MD; Misc/quakevr/dlss_module_check.py after each link: OK, 6 imports) and qvr_doom.dll
+- qvr_dlss.dll (always optimised, /MT; Misc/quakevr/dlss_module_check.py after each link) and qvr_doom.dll
   (C, /MT, warnings off, qvr_doom_force.h; mus2mid.c left out as in its project).
-- The run-time DLLs (codecs, SDL2, curl, zlib, Steam Audio, OpenXR's loader) copied beside the exe when it links.
+- The run-time DLLs (codecs, SDL2, Steam Audio, OpenXR's loader) copied beside the exe when it links.
 
 (Retired with the projects by agent/msbuildout, below.) The sync check: Misc/quakevr/build_sync_check.py compared what each build compiled, per binary (ironwail.exe with its
 static libraries, qvr_dlss.dll, qvr_doom.dll), the projects' items (less those excluded from x64 Release and the

@@ -360,6 +360,18 @@ bool findOnPath(const char* name, char* out, za::SizeT size)
     return false;
 }
 
+void setEnvironment(const char* var, const char* value)
+{
+    if (value && value[0])
+    {
+        setenv(var, value, 1);
+    }
+    else
+    {
+        unsetenv(var);
+    }
+}
+
 } // namespace qvr::plat
 
 #endif // !_WIN32

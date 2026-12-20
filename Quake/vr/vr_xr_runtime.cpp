@@ -3,6 +3,7 @@
 
 #include "vr_strings.hpp"
 #include "vr_xr_runtime.hpp"
+#include "vr_platform.h"
 #include "vr_runlogs.hpp"
 
 #include "cvars/vr_cvars_xr.hpp"
@@ -1205,12 +1206,6 @@ constexpr IncompatibleLayer incompatibleLayers[] = {
     return !var.empty() && GetEnvironmentVariableA(var.cStr(), value, sizeof(value)) > 0;
 }
 
-void setEnv(const char* var, const char* value)
-{
-    SetEnvironmentVariableA(var, value); // (the loader's getenv reads the process environment)
-    _putenv_s(var, value ? value : "");
-}
-
 // Before each xrCreateInstance (the loader reads the variables then): the ones the game set before cleared, then
 // vr_xr_api_layers 0: every implicit layer's disable_environment variable set; else, with
 // vr_xr_skip_incompatible_layers 1, the known incompatible layers' (each said, to the console and qvr_openxr.txt). A
@@ -1219,7 +1214,7 @@ void applyLayerSwitch(const za::Vector<ApiLayer>& layers)
 {
     for (const za::String& var : layerVarsSet)
     {
-        setEnv(var.cStr(), nullptr);
+        plat::setEnvironment(var.cStr(), nullptr);
     }
     layerVarsSet.clear();
     skippedVarsSet.clear();
@@ -1261,7 +1256,7 @@ void applyLayerSwitch(const za::Vector<ApiLayer>& layers)
             }
             continue;
         }
-        setEnv(layer.disableVar.cStr(), "1");
+        plat::setEnvironment(layer.disableVar.cStr(), "1");
         layerVarsSet.pushBack(layer.disableVar);
         if (why[0] && !allOff)
         {
@@ -1689,8 +1684,7 @@ void loaderDebug()
         return;
     }
 #ifdef _WIN32
-    SetEnvironmentVariableA("XR_LOADER_DEBUG", "all");
-    _putenv_s("XR_LOADER_DEBUG", "all");
+    plat::setEnvironment("XR_LOADER_DEBUG", "all");
     Con_Printf("OpenXR: vr_xr_debug: XR_LOADER_DEBUG=all (Windows: diagnostics mode catches the loader's messages)\n");
 #else
     setenv("XR_LOADER_DEBUG", "all", 1);
@@ -2028,7 +2022,7 @@ void use(const Plan& plan, const Attempt& attempt)
     }
     const char* value = attempt.manifest.empty() ? nullptr : attempt.manifest.cStr();
 #ifdef _WIN32
-    setEnv("XR_RUNTIME_JSON", value);
+    plat::setEnvironment("XR_RUNTIME_JSON", value);
     applyLayerSwitch(implicitLayers());
 #else
     if (value)

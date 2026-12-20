@@ -152,6 +152,10 @@ enum class RegistryRoot
 // The name of `key`'s index-th subkey: false past the last.
 [[nodiscard]] bool registrySubkey(RegistryRoot root, const char* key, unsigned index, char* out, za::SizeT size);
 
+// An environment variable of this process, for what reads it here: the game's own getenv, and a library's (the OpenXR
+// loader, a runtime). Null or empty: none.
+void setEnvironment(const char* var, const char* value);
+
 } // namespace qvr::plat
 
 #endif // QVR_VR_PLATFORM_H

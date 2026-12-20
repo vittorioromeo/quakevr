@@ -3,7 +3,7 @@
 # 2026-12-01, TEMPORAL.md section 12 question 9: "Fetched by the installer, optionally"):
 #  1. with a build folder holding the DLSS SDK's outputs (qvr_dlss.dll/.lib/.pdb and NVIDIA's nvngx_dlss.dll, as a
 #     build machine with the SDK has): qvr_dlss.dll and licenses/nvidia-dlss.txt listed; nvngx_*.dll, qvr_dlss.lib,
-#     .pdb and .exp never, and no DLL the script does not name (libmad-0.dll, left there by an older build);
+#     .pdb and .exp never, and no DLL the script does not name (libcurl.dll, libmad-0.dll: left there by an older build);
 #  2. -NoDlssModule: no qvr_dlss.dll, no notice;
 #  3. a build folder without the module: no notice either;
 #  4. the module this tree built imports nothing of NVIDIA's and carries no NGX SDK library (when it is built).
@@ -11,7 +11,7 @@
 ROOT="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
 S="$ROOT/scratch/package_dlss_test"
 mkdir -p "$S/with" "$S/without"
-for f in ironwail.exe ironwail.pdb ironwail.pak SDL2.dll libmad-0.dll qvr_dlss.dll qvr_dlss.lib qvr_dlss.pdb qvr_dlss.exp nvngx_dlss.dll nvngx_dlssd.dll nvngx_dlssg.dll; do
+for f in ironwail.exe ironwail.pdb ironwail.pak SDL2.dll libmad-0.dll libcurl.dll libz.dll qvr_dlss.dll qvr_dlss.lib qvr_dlss.pdb qvr_dlss.exp nvngx_dlss.dll nvngx_dlssd.dll nvngx_dlssg.dll; do
     echo stand-in > "$S/with/$f"
 done
 for f in ironwail.exe ironwail.pdb ironwail.pak SDL2.dll; do
@@ -34,7 +34,9 @@ for f in nvngx_dlss.dll nvngx_dlssd.dll nvngx_dlssg.dll qvr_dlss.lib qvr_dlss.pd
 done
 check "$(nonvngx with.txt)" "no nvngx file at all"
 check "$(has with.txt SDL2.dll)" "SDL2.dll ships"
-check "$(lacks with.txt libmad-0.dll)" "a DLL an older build left in the folder does not ship"
+for f in libmad-0.dll libcurl.dll libz.dll; do
+    check "$(lacks with.txt "$f")" "$f, left in the folder by an older build, does not ship"
+done
 check "$(lacks nomodule.txt qvr_dlss.dll)" "-NoDlssModule: no module"
 check "$(lacks nomodule.txt licenses/nvidia-dlss.txt)" "-NoDlssModule: no notice"
 check "$(nonvngx nomodule.txt)" "-NoDlssModule: still no nvngx"
