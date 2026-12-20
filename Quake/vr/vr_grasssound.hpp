@@ -26,6 +26,10 @@ void frame();
 // One moving bend contact per hand (player 0 for the nearest loose prop).
 void brush(int player, int hand, const glm::vec3& at, float speed, double now, float dt);
 
+// A tree's boughs brushed at `at` by something moving at `speed` (vr_treeboughs.cpp): the grass's rustle by a hand, at
+// most one each vr_grass_sound_gap after `last`, which it moves.
+void leaves(const glm::vec3& at, float speed, double& last, double now);
+
 // Rustles played so far this map by your hands (`hands`) or your feet (vr_grass_hand_test).
 [[nodiscard]] int rustles(bool hands);
 

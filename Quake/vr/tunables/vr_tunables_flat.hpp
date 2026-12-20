@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "98c78f38b62bcdac")
+#pragma detect_mismatch("qvr_tunables_table", "eb0e3eff5f527019")
 #endif
 
 namespace qvr
@@ -1043,7 +1043,7 @@ inline constexpr Tunable vr_flat_chest_holster_pitch{"vr_flat_chest_holster_pitc
 inline constexpr Tunable vr_flat_chest_holster_yaw{"vr_flat_chest_holster_yaw", "39", tunableValue("39")};
 inline constexpr Tunable vr_flat_chest_holster_roll{"vr_flat_chest_holster_roll", "20", tunableValue("20")};
 #else
-extern Tunable tunables[3863]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3872]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_flat_gun_ahead = tunables[1922];
 inline constexpr Tunable& vr_flat_gun_down = tunables[1923];
 inline constexpr Tunable& vr_flat_gun_out = tunables[1924];
@@ -2062,16 +2062,16 @@ inline constexpr Tunable& vr_flat_xhair_melee_kick = tunables[3239];
 inline constexpr Tunable& vr_flat_xhair_melee_mass = tunables[3240];
 inline constexpr Tunable& vr_flat_xhair_melee_fist = tunables[3241];
 inline constexpr Tunable& vr_flat_xhair_melee_decay = tunables[3242];
-inline constexpr Tunable& vr_flat_body_quake_bob = tunables[3716];
-inline constexpr Tunable& vr_flat_hdr_emissive = tunables[3720];
-inline constexpr Tunable& vr_flat_hdr_gamma = tunables[3721];
-inline constexpr Tunable& vr_flat_hdr_whiten = tunables[3722];
-inline constexpr Tunable& vr_flat_chest_holster_x = tunables[3836];
-inline constexpr Tunable& vr_flat_chest_holster_y = tunables[3837];
-inline constexpr Tunable& vr_flat_chest_holster_z = tunables[3838];
-inline constexpr Tunable& vr_flat_chest_holster_pitch = tunables[3839];
-inline constexpr Tunable& vr_flat_chest_holster_yaw = tunables[3840];
-inline constexpr Tunable& vr_flat_chest_holster_roll = tunables[3841];
+inline constexpr Tunable& vr_flat_body_quake_bob = tunables[3725];
+inline constexpr Tunable& vr_flat_hdr_emissive = tunables[3729];
+inline constexpr Tunable& vr_flat_hdr_gamma = tunables[3730];
+inline constexpr Tunable& vr_flat_hdr_whiten = tunables[3731];
+inline constexpr Tunable& vr_flat_chest_holster_x = tunables[3845];
+inline constexpr Tunable& vr_flat_chest_holster_y = tunables[3846];
+inline constexpr Tunable& vr_flat_chest_holster_z = tunables[3847];
+inline constexpr Tunable& vr_flat_chest_holster_pitch = tunables[3848];
+inline constexpr Tunable& vr_flat_chest_holster_yaw = tunables[3849];
+inline constexpr Tunable& vr_flat_chest_holster_roll = tunables[3850];
 #endif
 
 } // namespace qvr

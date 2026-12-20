@@ -108,8 +108,8 @@ int firstFace()
 extern "C" void VR_TreeSwayPrepare(void)
 {
     using namespace qvr::treesway;
-    const double t0 = Sys_DoubleTime();
-    state()         = State{};
+    const double t0         = Sys_DoubleTime();
+    state()                 = State{};
     const qmodel_t* const m = cl.worldmodel;
     if (!m || m->numsubmodels < 2)
     {
@@ -159,7 +159,7 @@ extern "C" void VR_TreeSwayPrepare(void)
         b.swing          = LOW_SHARE + (1.f - LOW_SHARE) * za::clamp(down / TALL, 0.f, 1.f);
     }
     state().stats.boughs = static_cast<int>(state().boughs.size());
-    state().stats.ms = static_cast<float>((Sys_DoubleTime() - t0) * 1000.0);
+    state().stats.ms     = static_cast<float>((Sys_DoubleTime() - t0) * 1000.0);
 }
 
 extern "C" void VR_TreeSwayVertex(const qmodel_t* m, const int face, float* pin, float centre[3])

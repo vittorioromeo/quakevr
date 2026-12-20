@@ -133,7 +133,7 @@ cells::Taken      clipTaken; // seat-shared: frame()'s scratch
 // (the trees' boughs are cut by the same sweeps, whether grass grows or not: vr_treeboughs.hpp)
 [[nodiscard]] bool cutsAny()
 {
-    return on() || (vr_grass_cut.value != 0.f && cl.worldmodel != nullptr && treeboughs::any());
+    return on() || (vr_grass_cut.value != 0.f && treeboughs::any());
 }
 
 [[nodiscard]] float hashF(const za::U32 h)

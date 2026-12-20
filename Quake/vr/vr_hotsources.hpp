@@ -1,7 +1,8 @@
 // vr_hotsources.hpp -- what is on fire or hot in the client's world this frame, one query for everything that burns
 // (cutburn, his words 2026-12-05: "any source of fire should burn grass, also the flare gunshots and the lava nails,
 // everything that is firing and hot should burn grass and moss"). Its users: the grass's burn map (vr_grassburn.cpp),
-// the hanging moss (vr_amb_moss.cpp), the trees' boughs (vr_treeboughs.cpp), the cobwebs (vr_amb_webs.cpp); each decides what a source does to it.
+// the hanging moss (vr_amb_moss.cpp), the trees' boughs (vr_treeboughs.cpp), the cobwebs (vr_amb_webs.cpp); each
+// decides what a source does to it.
 //
 // The sources, from the entities seen (cl_visedicts) by their model (kindOf): flames (a burning body's or crate's,
 // torches' and braziers', id's, MG1's and AD's flame models and sprites, fireballs, lava balls), the flamethrower's

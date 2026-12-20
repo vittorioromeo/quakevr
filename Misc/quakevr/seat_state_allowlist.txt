@@ -694,6 +694,9 @@ Quake/vr/vr_wind.cpp|scene ClientScene The map's gusts of wind, one clock and on
 Quake/vr/vr_weathersound.cpp|scene ClientScene How open it is round the one listener's head, for the rain's and the wind's sounds.
 Quake/vr/vr_windsound.cpp|scene ClientScene The wind's looping voices at the one listener, stopped with the map.
 Quake/vr/vr_treesway.cpp|scene ClientScene The roots and swings of the map's boughs, found as the brush models' vertices are made.
+Quake/vr/vr_treeboughs.cpp|scene ClientScene The map's boughs pushed, cut and burnt: one set of trees for all local views.
+Quake/vr/vr_treeboughs.cpp|device Device The one GL context's texture of the boughs' cells.
+Quake/vr/vr_treeboughs_test.cpp|theTest Device One test at a time, the local game's (it loads maps).
 Quake/host_state.c|host_parms NativeProcess Launch parameters.
 Quake/host_state.c|host_initialized NativeProcess Engine startup completion.
 Quake/host_state.c|host_frametime NativeProcess Host frame and tick clock shared by all seats.

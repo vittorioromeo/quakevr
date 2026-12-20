@@ -695,6 +695,7 @@ QVR_WIND_GLSL // QVR: the trees' boughs in the wind (vr/vr_treesway.cpp)
 QVR_BOUGH_GLSL
 "#endif\n" // QVR
 #endif // QVR
+QVR_BOUGHS_VS // QVR: the trees' boughs pushed, cut and burnt (vr/vr_treeboughs.cpp)
 "\n"
 "#ifndef QVR_PROBE_NOINVARIANT // QVR: vr_gles_define's probe (vr/vr_glsafe.cpp)\n"
 "invariant gl_Position; // QVR: the opaque world's depth pre-pass (glprogs.world_depth) gives the very same depths\n"
@@ -752,9 +753,29 @@ QVR_WORLD_VS_OUTPUTS // QVR: the world vertex shader's Quake VR outputs
 #ifndef __ANDROID__ // QVR: not on the Quest (vr/vr_treesway.hpp)
 "#if MODE == " QS_STRINGIFY (WORLDSHADER_ALPHATEST) "\n"
 "	if (in_swellpin < 0.0) // QVR: a tree's bough (vr/vr_treesway.hpp): only where it is drawn moves, out_pos stays where it hangs at rest\n"
-"		gl_Position = ViewProj * vec4(QvrBough(out_pos, Transform(in_surfacecentre, instance), -in_swellpin, 0.0), 1.0);\n"
+"		gl_Position = ViewProj * vec4(QvrBough(out_pos, Transform(in_surfacecentre, instance), fract(-in_swellpin), 0.0), 1.0);\n"
 "#endif\n"
 #endif // QVR
+// QVR BEGIN: the trees' boughs pushed, cut and burnt (vr/vr_treeboughs.cpp)
+"#ifdef QVR_BOUGHS_LIVE\n"
+"	out_bough = -1.0;\n"
+"	out_boughuv = vec2(0.0);\n"
+"	vec3 boughpush = vec3(0.0);\n"
+"	if (in_swellpin < 0.0)\n"
+"	{\n"
+"		int bough = int(-in_swellpin);\n"
+"		vec3 boughroot = Transform(in_surfacecentre, instance);\n"
+"		boughpush = BoughBend[bough].xyz;\n"
+#ifndef __ANDROID__ // QVR: no wind there (vr/vr_treesway.hpp)
+"		gl_Position = ViewProj * vec4(QvrBoughBent(QvrBough(out_pos, boughroot, fract(-in_swellpin), 0.0), boughroot, boughpush), 1.0);\n"
+#else
+"		gl_Position = ViewProj * vec4(QvrBoughBent(out_pos, boughroot, boughpush), 1.0);\n"
+#endif
+"		out_boughuv = (in_uv.xy - BoughRect[bough].xy) * BoughRect[bough].zw;\n"
+"		out_bough = BoughBend[bough].w > 0.0 ? float(bough) : -1.0;\n"
+"	}\n"
+"#endif\n"
+// QVR END
 "	if ((call.flags & CF_USE_POLYGON_OFFSET) != 0u)\n" // QVR: pushed back a fixed fraction of its distance (QVR_ZFIX)
 "		gl_Position.z = QVR_ZFixDepth(gl_Position.z, gl_Position.w);\n"
 	// QVR: the depth write's split (r_world.c R_DrawSolidSplit; GL_CLIP_DISTANCE2 on only there): the programs writing
@@ -778,7 +799,13 @@ QVR_WORLD_VS_OUTPUTS // QVR: the world vertex shader's Quake VR outputs
 #ifndef __ANDROID__ // QVR: not on the Quest (vr/vr_treesway.hpp)
 "#if MODE == " QS_STRINGIFY (WORLDSHADER_ALPHATEST) "\n"
 "	if (TemporalJitter.w > 0.0 && in_swellpin < 0.0) // QVR\n"
-"		out_prevclip = PrevViewProj * vec4(QvrBough(out_pos, Transform(in_surfacecentre, instance), -in_swellpin, Wind[0].w), 1.0);\n"
+"	{\n"
+"		vec3 boughwas = QvrBough(out_pos, Transform(in_surfacecentre, instance), fract(-in_swellpin), Wind[0].w);\n"
+"#ifdef QVR_BOUGHS_LIVE\n"
+"		boughwas = QvrBoughBent(boughwas, Transform(in_surfacecentre, instance), boughpush);\n" // (its push a frame ago: as now, all but)
+"#endif\n"
+"		out_prevclip = PrevViewProj * vec4(boughwas, 1.0);\n"
+"	}\n"
 "#endif\n"
 #endif // QVR
 // QVR END
@@ -981,6 +1008,7 @@ LIQUID_FUNCTIONS // QVR
 QVR_WORLD_FS_INPUTS // QVR: the world fragment shader's Quake VR inputs
 "#endif\n"
 QVR_WORLD_FS_PERMDECAL_INPUTS // QVR: the permanent decals' layer (vr/vr_permdecals.cpp)
+QVR_BOUGHS_FS // QVR: the trees' boughs cut and burnt (vr/vr_treeboughs.cpp)
 "\n"
 OIT_OUTPUT (out_fragcolor)
 QVR_TEMPORAL_BLOCK // QVR: temporal AA's motion vectors (vr/vr_temporal.cpp)
@@ -1168,6 +1196,9 @@ QVR_WORLD_FS_CARVE // QVR: the carved decals (vr/vr_decals.cpp): their craters m
 // QVR END
 "#endif\n"
 "#if MODE == " QS_STRINGIFY (WORLDSHADER_ALPHATEST) "\n"
+"#ifdef QVR_BOUGHS_LIVE\n" // QVR: a tree's bough cut or burnt (vr/vr_treeboughs.cpp)
+"	vec3 boughfire = in_bough >= 0.0 ? QvrBoughLook(result, in_uv, vec2(textureSize(Tex, 0).xy)) : vec3(0.0);\n"
+"#endif\n"
 // QVR BEGIN: alpha to coverage (vr_alpha_coverage with MSAA: ShadowFlags 64; opaque draws): the alpha sharpened to
 "	// QVR: alpha to coverage (vr_alpha_coverage with MSAA: ShadowFlags 64; opaque draws): the alpha sharpened to\n"
 "	// about a pixel's width round the cutoff gives the samples covered (smooth edges); without it, Quake's test\n"
@@ -1408,6 +1439,7 @@ QVR_WORLD_FS_LIGHT_SHADOW // QVR: a light's shadow and spot cone
 "	result.rgb *= total_light;\n"
 "#endif\n"
 QVR_WORLD_FS_WET_SHEEN // QVR: wet ground's sheen (vr/vr_glsl_wet.h)
+QVR_BOUGHS_FS_LIGHT // QVR: a burning bough's light (vr/vr_treeboughs.cpp)
 "	result.rgb += specular_light * specular_map * decal_mod; // QVR: (under the decals)\n"
 "	result.rgb += fullbright;\n"
 QVR_WORLD_FS_GLOW_LIQUID // QVR: force grab's glow; the liquid's look

@@ -926,6 +926,9 @@ static void R_PrewarmArrayTwins (void)
 			GL_WorldArraysProgram (glprogs.world_unlit[dither][alphatest], &depthonly);
 	if (glprogs.world_unlit_decal_retro[dither]) // qworld
 		GL_WorldArraysProgram (glprogs.world_unlit_decal_retro[dither], &depthonly);
+	for (oit = 0; oit < 4; oit++) // (the trees' boughs': those made, R_PrewarmBoughPrograms)
+		if (glprogs.world_boughs[oit >> 1][dither][oit & 1])
+			GL_WorldArraysProgram (glprogs.world_boughs[oit >> 1][dither][oit & 1], &depthonly);
 	GL_WorldArraysProgram (glprogs.world_pdo[dither], &depthonly);
 	if (glprogs.world_pdo_decal_retro[dither])
 		GL_WorldArraysProgram (glprogs.world_pdo_decal_retro[dither], &depthonly);
@@ -933,6 +936,24 @@ static void R_PrewarmArrayTwins (void)
 	GL_WorldArraysProgram (glprogs.world_depth_holes, &depthonly); // QVR: the carved world's boxes' pre-pass (vr/vr_geomod_draw.cpp)
 	GL_WorldArraysProgram (glprogs.world_depth_pdo, &depthonly);
 	GL_WorldArraysMergeProgram ();
+}
+
+/*
+=============
+R_PrewarmBoughPrograms -- QVR
+
+The cut-outs' programs with the trees' boughs touched (vr/vr_treeboughs.cpp prepare), made in the load of a map with
+trees: made by the first push instead, a hitch.
+=============
+*/
+void R_PrewarmBoughPrograms (void)
+{
+	const int dither = R_WorldDither ();
+	GL_WorldBoughsProgram (0, dither, 0);
+	if (glprogs.world_unlit[dither][1])
+		GL_WorldBoughsProgram (0, dither, 1);
+	if (bmodel_arrays_on)
+		R_PrewarmArrayTwins ();
 }
 
 /*
@@ -1035,6 +1056,8 @@ static GLuint R_ChooseBModelProgramAny (qboolean oit, qboolean alphatest, qboole
 	// QVR BEGIN: the opaque world writing its parallax hits' depth (vr_parallax_depth_write)
 	if (pdo && !oit && !alphatest) // QVR: the opaque world writing its parallax hits' depth (vr_parallax_depth_write)
 		return glprogs.world_pdo[dither];
+	if (alphatest && VR_TreeBoughsLive ()) // QVR: a tree's bough pushed, cut or burnt (vr/vr_treeboughs.cpp)
+		return GL_WorldBoughsProgram (oit, dither, !oit && glprogs.world_unlit[dither][1] && VR_WorldUnlit ());
 	if (!oit && glprogs.world_unlit[dither][alphatest] && VR_WorldUnlit ()) // QVR: no light reaches the world: no lights' loop (C4t, ES only)
 		return glprogs.world_unlit[dither][alphatest];
 	return GL_WorldProgram (oit, dither, alphatest); // QVR: made when first asked for under ES
@@ -1185,6 +1208,8 @@ static void R_DrawBrushModels_Real (entity_t **ents, int count, brushpass_t pass
 		else
 			GL_Bind (GL_TEXTURE15, blacktexture);
 		GL_BindNative (GL_TEXTURE13, GL_TEXTURE_2D_ARRAY, VR_WoundTexture ()); // QVR: a held prop's blood (WoundMasks: BoxWounds)
+		if (pass == BP_ALPHATEST && VR_TreeBoughsLive ()) // QVR: (vr/vr_treeboughs.cpp: buffer 4, unit 20)
+			VR_TreeBoughsBind ();
 		VR_BindDecals (); // QVR: the decals on the world (vr/vr_decals.cpp: buffers 3 and 4, the atlas on unit 14)
 	}
 		// QVR END

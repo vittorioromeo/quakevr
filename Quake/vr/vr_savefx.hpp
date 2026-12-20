@@ -23,9 +23,9 @@ namespace qvr::savefx
 // The blob's sections.
 enum class Section : za::U8
 {
-    Grass = 1, // vr_grassburn.cpp: the burn map's burnt and cut chunks
-    Moss  = 2, // vr_amb_moss.cpp: the burns kept for the map and the strands cut
-    Webs  = 3, // vr_amb_webs.cpp: the damaged webs, by key
+    Grass  = 1, // vr_grassburn.cpp: the burn map's burnt and cut chunks
+    Moss   = 2, // vr_amb_moss.cpp: the burns kept for the map and the strands cut
+    Webs   = 3, // vr_amb_webs.cpp: the damaged webs, by key
     Boughs = 4, // vr_treeboughs.cpp: the trees' boughs cut and burnt, by number
 };
 

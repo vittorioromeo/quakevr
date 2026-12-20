@@ -2917,9 +2917,9 @@ extern "C" void VR_ClientInit()
     ambshafts::init(); // light shafts and dust motes (vr_amb_shafts.cpp, vr_amb_motes.cpp)
     dynres::init();    // vr_dynres_rules (the per-map rules: questdefaults)
     ambmoss::init();
-    treeboughs::init(); // vr_tree_test, _info, _burn_here (vr_treeboughs_test.cpp)
-    burnfx::init(); // vr_burnfx_info, vr_burnfx_test (vr_burnfx.cpp)
-    savefx::init(); // vr_savefx_info, vr_savefx_test (vr_savefx.cpp)
+    treeboughs::init(); // vr_tree_test, _info, _do, _fresh (vr_treeboughs_test.cpp)
+    burnfx::init();     // vr_burnfx_info, vr_burnfx_test (vr_burnfx.cpp)
+    savefx::init();     // vr_savefx_info, vr_savefx_test (vr_savefx.cpp)
     client::init();
     climb::stats::registerViewCommands();
     mapcheck::init();
