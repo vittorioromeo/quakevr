@@ -16380,15 +16380,9 @@ played it). Published as a normal release and Latest, by the user's order, as be
   `PathUtil.MoveInto` tries again for about 3 s, then passes the error on; used for backup.json, the install record, and an
   install's, a mod's and a restore's final moves. Self-test "files: one held open for a moment" holds the file for real.
 
-## perf1: thrown props and lights going out no longer stop a frame (branch agent/perf1, 2026-12-20)
+## perf1: lights going out, craters and rising water no longer stop a frame (branch agent/perf1, 2026-12-20)
 
-Items 1 and 5 of the report on his traces (kit scratch/tracelook/REPORT.md: mg3's map1 and map5, flat, frame generation).
-
-**The props' navmesh batches.** While props are thrown about, each class's changed tiles are built again every 0.5 s.
-A batch took every worker (12 to 18 threads, ~15 ms: 33 in map1's trace, 24 in map5's), as a new size's build did before
-"fightstutter". It now takes the same quarter (`vr_nav_build_share`), and all of them once it is behind its landing frame
-(`buildTiles`, shared by both). The tiles and their frame are the same. In the traces the frames over a batch were up to
-2 ms longer at the median and 3.5-5 ms at p95 than those round it; part of that is the fight itself.
+Items 5 and 11 of the report on his traces (kit scratch/tracelook/REPORT.md: mg3's map1 and map5, flat, frame generation).
 
 **The relight's 21 ms frame** (map5, 68.01 s) had no carve in it: a light went out. The report's suspects, the fades and the
 hand-over, were not it: timed apart, they stay under 0.3 ms on e1m1. The time was in finding which surfaces to relight: each
@@ -16404,7 +16398,8 @@ out: 69,071 surfaces asked for, 91 of them changed.
 (Single runs on a busy machine. A pool job finds them now; the part left on the main thread takes 0.35 ms on map5.)
 
 Alone on the machine (LTO, map5, 40 craters, a light out and lit again, old new new old, 20 switches each), the relight's worst
-frame: median 17.4 -> 0.31 ms, slowest 30.9 -> 1.44 ms.
+frame: median 17.4 -> 0.31 ms, slowest 30.9 -> 1.44 ms; again in the round's quiet slot: median 12.55 -> 0.30,
+slowest 17.98 -> 0.65.
 
 - **The same light:** the hash of every relit surface is the same before and after in the seven cases compared (e1m1 and map5,
   40 and 80 craters, one light and every light; map5 with 80 and every light was not reached before). The light begins to change a frame or more later than it did.
@@ -16416,3 +16411,25 @@ frame: median 17.4 -> 0.31 ms, slowest 30.9 -> 1.44 ms.
 - **Left:** every light of map5 out at once (a test, not play) still has frames of ~90-125 ms, in other parts than this one.
 - **Tools:** `vr_brush_bake_world_info` tells the lights, the gathering and the rebakes apart, and `reset` starts its counts anew;
   the parts have their own zones ("relight: ..."); `vr_worldrelight_test idle` waits until nothing is left to relight.
+
+**What was left of his slow frames (item 11).** The 30 slowest frames of each trace, without those the other items explain: three
+causes of 1-4 ms each on the main thread, each found by counting first (mg3's map5, e1m1):
+
+- **A crater's first step** (2.3-4.6 ms on map5; the profiler's new zone "crater stage"): finding the brushes it meets took 2-3 ms of
+  it. Each brush's bounds came from a call that first walks all of the map's submodels. `hull::worldSolidsMeeting` looks the
+  brushes up once for all; the same ones, in the same order.
+- **A map light's shadow drawn again after a carve** (1.1-2.6 ms for two lights on map5): 0.1 ms of it was the drawing, the rest
+  the walk over the whole map for the surfaces in the light's reach, 400,000 corners that never change. The slot keeps them
+  (`MapSlot::world`). Nothing is put off to a later frame, so no light shows a hole without its shadow.
+- **The water's light volume while a flood rises** (2-4 ms every 0.12 s on e1m1): all of the floods' box was filled again and
+  waited for. Only the texels whose centres the surface passed change (`tryUpdateVolumePassed`, `geomodwater::passedSince`): one
+  layer in about four updates. A flood's first fill and one after a carve are as they were, ~1.7 ms once.
+  `vr_geomodwater_test volume on` before a blast and `volume` after it read the volume back at every update: no texel
+  differs from all of it filled anew, on e1m1 (26 updates) and mg3's map1 (34); in geomodwater_test.sh.
+
+Tried beside other games, one run each (LTO; not a judgement): crater stage median of the worst frames 1.89 -> 0.53 ms, the map
+lights' 1.32 -> 0.42, the volume's mean a frame while a flood rises 0.205 -> 0.016.
+
+- **Left out, with their reasons:** an image decoded at its first use (63.37 s of map5, once), one 7.8 ms frame of map1 not seen
+  again, frames where the main thread lost its core while posting jobs (the light probes' 0.5 ms limit among them: a check
+  can't help there).

@@ -621,7 +621,6 @@ build / its props' batch not done by its frame: waited N ms`).
   of the pool's workers, because on all of them the main thread and the GL driver's lose their cores for a frame. If
   its tiles won't be done by three quarters of the way to its landing frame, it gets all the workers (`buildBehind`). A load's builds
   take them all from the start, and so do the Quest's (its workers run below the main thread). The mesh is the same.
-  A props' batch takes the same share, with the same catch-up (2026-12-20, ROUND28 "perf1"; `buildTiles` is both's).
 - **Read or built alike:** a class read from the disk cache (no job: made at once) is taken on its frame too (the load's
   classes as well), so whether the file was there doesn't change the game (it did: `vr_arena_test 43`'s first run in a
   fresh game folder ended its knight 0.007 units away). `vr_nav_async` 0 (built at once) keeps no deadline.
