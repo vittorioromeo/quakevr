@@ -17327,3 +17327,37 @@ screens, and only a headset's eyes called it. Every tip was picked, timed, logge
   (kit, scratch/hub/tuttips/chainsaw_and_proposed_boards.png).
 - **Scenes:** tutorial_crouchtut (it started under the floor), tutorial_flashlight, _chainsaw, _fight, _kick, _holsters. The checklist's
   seven "the tutorial's ... step" lines say where to go and what comes up, rewritten in place.
+
+## slopegrip: walking out of a blasted hole (branch agent/slopegrip, 2026-12-20)
+
+His players: "slanted surfaces generated when carving holes in the ground don't have enough friction", "VERY easy to get stuck in a hole".
+
+- **`vr_geomod_grip`** (0.45, 63 degrees; a tunable, Tunables > Crater Grip; 0: Quake's): the steepest face a carve made that a player stands on
+  and walks up. The map's own slopes stay Quake's (0.7). Gravity pulls him into such a slope, not down it (as `vr_slope_walk`).
+- **Which faces:** `geomodnet::carvedGround`: just outside the face, or just past a rim, the map as compiled was solid, a promoted box holds the place
+  and it is open now. No state: the same for a save, a late joiner and the client's prediction; `QVR_NET_VERSION` stays 77.
+- **The step rule** (`geomodnet::carvedStepKept`): the limit alone did not free him. In a crease between two faces he has no speed, a step up takes
+  him half a unit on and down onto a face too steep, and Quake throws the step away, every frame. It is kept when ground he can stand on lies within
+  12 units ahead, no higher than a step over where he began. A wall higher than a step never has that: no ladder. Held between two faces in the air
+  without moving, he may step too (`carvedWedged`).
+- **Where:** SV_FlyMove, SV_WalkMove (flat), pmove (VR, bots, remote players and their prediction). Monsters: no change (clients only). No hole on the
+  map: one comparison of the normal and of the box count for a steep face met, nothing else.
+- **Measured** (`vr_cratergrip_test holes`, forward held from a standstill at the bottom, 8 ways, 3 s; dry open floors of vrdestruct, e1m1, start):
+
+  | Hole | Quake's grip | Now |
+  |---|---|---|
+  | One blast (rocket, grenade, dynamite), flat | 58 of 71 ways out, 0.70 s | 71 of 72, 0.38 s |
+  | One blast, VR | 57 of 72, 0.71 s | 71 of 72, 0.39 s |
+  | Three rockets beside each other, e1m1, flat and VR | 4 of 8, 0.90 s | 8 of 8, 0.39 s |
+  | Three rockets, or four grenades, into one spot | 0 of 8 | 0 of 8 |
+
+  Limits 0.6, 0.5, 0.45, 0.4 and 0.3 came out alike; the step rule makes the difference. Slipping back changed less: 1.9 units a way on average before,
+  1.4 now, flat.
+- **Not freed:** a way that ends in a corner of near-upright faces more than a step (18 units) high: one of 8 in some holes, and every way out of the
+  deep pits of several blasts in one spot. Those walls stay walls on purpose.
+- **The map's slopes, proven:** 20 slopes steeper than 0.7 (e1m3, e2m2, vrdestruct) made pieces as beside a hole: walked with Quake's grip twice (the
+  control) and with 0.45, the same way to four decimals. With every face counted as carved, all 20 differ.
+- **Multiplayer:** `mp_test.py cratergrip`: B walks out of the host's holes, corrections 0.01 units at most; his own copy without the grip: 60 to 72. So a
+  player and a host of different builds differ by that inside craters only.
+- **Not covered:** holes in a brush entity (func_wall): the world's only. The hub's grass: the test finds no level floor with room there.
+- **Tests:** `cratergrip_test.sh` (10 phases), `mp_test.py cratergrip` (10). The scene: crater_grip.
