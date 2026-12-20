@@ -1846,6 +1846,46 @@ bool buildBehind(za::SizeT done, za::SizeT tiles, za::U64 from, za::U64 due)
     return now >= due || done * 3 * (due - from) < tiles * 4 * (now - from);
 }
 
+// `count` tiles built, build(i) each once (any thread: a pool's job), on `share` of the pool's workers (1: all), on all
+// of them once the build falls behind the frame it lands on (buildBehind).
+template <typename Build>
+void buildTiles(za::SizeT count, float share, za::U64 due, const Build& build)
+{
+    za::SizeT built = 0;
+    if (share < 1.f)
+    {
+        const auto            lanes = static_cast<za::SizeT>(static_cast<float>(jobs::workers()) * share);
+        const za::U64         from  = jobClock.jobFrame.loadRelaxed();
+        za::Atomic<za::SizeT> next{0}; // (each claimed is built: those before it are too once the lanes end)
+        jobs::parallelFor(tileSite,
+                          za::clamp<za::SizeT>(lanes, 1, za::max<za::SizeT>(count, 1)),
+                          1,
+                          [&](za::SizeT, za::SizeT)
+        {
+            while (!buildBehind(next.loadRelaxed(), count, from, due))
+            {
+                const za::SizeT i = next.fetchAddRelaxed(1);
+                if (i >= count)
+                {
+                    return;
+                }
+                build(i);
+            }
+        });
+        built = za::min(next.loadRelaxed(), count);
+    }
+    jobs::parallelFor(tileSite,
+                      count - built,
+                      1,
+                      [&](za::SizeT begin, za::SizeT end)
+    {
+        for (za::SizeT i = begin; i < end; ++i)
+        {
+            build(built + i);
+        }
+    });
+}
+
 // The class's tiles built (any thread: the pool's job), into c.built. `share`: the part of the pool's workers its
 // tiles take (1: all). A monster of a new size in play (fightstutter): its tiles on every worker took the cores of the
 // main thread and the GL driver's, a frame of 17 to 48 ms; a part of them leaves both theirs. The tiles don't depend
@@ -1878,39 +1918,7 @@ void buildClass(const Geometry& g, const Settings& s, NavClass& c, float share)
         const int x = static_cast<int>(i) % tilesX, y = static_cast<int>(i) / tilesX;
         has[i] = buildTile(g, bins[i], brushBins[i], cfg, narrowRadius, x, y, srcs[i]) ? 1 : 0;
     };
-    za::SizeT built = 0;
-    if (share < 1.f)
-    {
-        const auto            lanes = static_cast<za::SizeT>(static_cast<float>(jobs::workers()) * share);
-        const za::U64         from  = jobClock.jobFrame.loadRelaxed();
-        za::Atomic<za::SizeT> next{0}; // (each claimed is built: those before it are too once the lanes end)
-        jobs::parallelFor(tileSite,
-                          za::max<za::SizeT>(lanes, 1),
-                          1,
-                          [&](za::SizeT, za::SizeT)
-        {
-            while (!buildBehind(next.loadRelaxed(), todo.size(), from, c.due))
-            {
-                const za::SizeT i = next.fetchAddRelaxed(1);
-                if (i >= todo.size())
-                {
-                    return;
-                }
-                build(todo[i]);
-            }
-        });
-        built = za::min(next.loadRelaxed(), todo.size());
-    }
-    jobs::parallelFor(tileSite,
-                      todo.size() - built,
-                      1,
-                      [&](za::SizeT begin, za::SizeT end)
-    {
-        for (za::SizeT i = begin; i < end; ++i)
-        {
-            build(todo[built + i]);
-        }
-    });
+    buildTiles(todo.size(), share, c.due, [&](za::SizeT k) { build(todo[k]); });
     // The mesh without links, then the links found on it, then each tile with links made again with them.
     dtNavMesh*            mesh  = dtAllocNavMesh();
     dtNavMeshQuery*       query = dtAllocNavMeshQuery();
@@ -2142,6 +2150,17 @@ float buildFrames(const Geometry& g)
     return frames + static_cast<float>(g.walkable.size() / static_cast<za::SizeT>(per));
 }
 
+// The part of the pool's workers a job's tiles take now. (At a load all: no frame to keep. The Quest's workers run
+// below the main thread: jobs::workerNice.)
+float shareInPlay()
+{
+#ifdef __ANDROID__
+    return 1.f;
+#else
+    return diskcache::inPlay() ? vr_nav_build_share.value : 1.f;
+#endif
+}
+
 // Whether a pending job's result goes in now: on its deadline frame (waited for if not done yet, logged), never sooner;
 // no deadline: when done. A job not on the pool (built at once) goes in at once.
 bool landsNow(jobs::Future<void>& job, za::U64 due, const char* what, const NavClass& c)
@@ -2311,14 +2330,9 @@ void startClass(za::SizeT index, bool async)
             diskcache::noteRejected(diskcache::Product::NavMesh);
         }
     }
-    // (At a load all the workers: no frame to keep. The Quest's workers run below the main thread: jobs::workerNice.)
-#ifdef __ANDROID__
-    const float share = 1.f;
-#else
-    const float share = async && diskcache::inPlay() ? vr_nav_build_share.value : 1.f;
-#endif
-    const za::SizeT i   = index;
-    const auto      run = [i, s, share]()
+    const float     share = async ? shareInPlay() : 1.f;
+    const za::SizeT i     = index;
+    const auto      run   = [i, s, share]()
     {
         NavClass& k = navState.classes[i];
         buildClass(navState.geo, s, k, share);
@@ -3228,7 +3242,9 @@ void linksOf(const dtMeshTile& tile, za::Vector<Link>& out)
 }
 
 // A batch's tiles built (the pool's job): their bins made the first time, then each with its obstacles and links.
-void runObstacleBatch(NavClass& c)
+// `share`: the part of the pool's workers they take, as a class's build (a batch comes every vr_nav_prop_batch while
+// props are thrown about: on all of them, frames of 10-20 ms in a fight).
+void runObstacleBatch(NavClass& c, float share)
 {
     const auto                t0           = za::Clock::nowNanoseconds();
     const Geometry&           g            = navState.geo;
@@ -3328,32 +3344,29 @@ void runObstacleBatch(NavClass& c)
         localCarveGeo.bmax   = g.bmax;
         binTiles(localCarveGeo, grid, cfg, &carveWant, carveBins, carveBrushBins);
     }
-    jobs::parallelFor(tileSite,
-                      c.obsTiles.size(),
-                      1,
-                      [&](za::SizeT begin, za::SizeT end)
+    buildTiles(c.obsTiles.size(),
+               share,
+               c.obsDue,
+               [&](za::SizeT i)
     {
-        for (za::SizeT i = begin; i < end; ++i)
+        ObstacleTile& t  = c.obsTiles[i];
+        const auto    t1 = za::Clock::nowNanoseconds();
+        const auto    ti = static_cast<za::SizeT>(t.y * c.tilesX + t.x);
+        TileSrc       src{t.x, t.y, nullptr, nullptr};
+        CarveTile     carve;
+        if (t.carved)
         {
-            ObstacleTile& t  = c.obsTiles[i];
-            const auto    t1 = za::Clock::nowNanoseconds();
-            const auto    ti = static_cast<za::SizeT>(t.y * c.tilesX + t.x);
-            TileSrc       src{t.x, t.y, nullptr, nullptr};
-            CarveTile     carve;
-            if (t.carved)
-            {
-                carve = CarveTile{&localCarveGeo, &carveBins[ti], &carveBrushBins[ti], &c.carveSrc.removed};
-            }
-            const bool any = !c.obsBins[ti].empty() || (t.carved && !carveBins[ti].empty());
-            if (any &&
-                buildTile(g, c.obsBins[ti], c.obsBrushBins[ti], cfg, narrowRadius, t.x, t.y, src, &t.obstacles, t.carved ? &carve : nullptr))
-            {
-                (void)tileData(src, c, s, t.links, t.out);
-                rcFreePolyMesh(src.pmesh);
-                rcFreePolyMeshDetail(src.dmesh);
-            }
-            t.ms = msSince(t1);
+            carve = CarveTile{&localCarveGeo, &carveBins[ti], &carveBrushBins[ti], &c.carveSrc.removed};
         }
+        const bool any = !c.obsBins[ti].empty() || (t.carved && !carveBins[ti].empty());
+        if (any &&
+            buildTile(g, c.obsBins[ti], c.obsBrushBins[ti], cfg, narrowRadius, t.x, t.y, src, &t.obstacles, t.carved ? &carve : nullptr))
+        {
+            (void)tileData(src, c, s, t.links, t.out);
+            rcFreePolyMesh(src.pmesh);
+            rcFreePolyMeshDetail(src.dmesh);
+        }
+        t.ms = msSince(t1);
     });
     c.obsJobMs = msSince(t0);
 }
@@ -3532,8 +3545,9 @@ void startObstacleBatch(NavClass& c, int ci, double now)
     c.obsPending = true;
     c.obsDue     = dueIn(batchFrames(c.obsBatches == 0, static_cast<int>(c.obsTiles.size()), c.obsCarveTiles));
     ++c.obsBatches;
-    const auto i = static_cast<za::SizeT>(ci);
-    c.obsJob     = jobs::async([i]() { runObstacleBatch(navState.classes[i]); });
+    const auto  i     = static_cast<za::SizeT>(ci);
+    const float share = shareInPlay();
+    c.obsJob          = jobs::async([i, share]() { runObstacleBatch(navState.classes[i], share); });
 }
 
 // Each class's batch joined on its frame (landsNow), the next started when due (main thread; each steer, the debug
