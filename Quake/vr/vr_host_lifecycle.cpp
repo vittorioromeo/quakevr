@@ -15,6 +15,7 @@
 #include "vr_local_motion.hpp"
 #include "vr_flatkick_marker.hpp"
 #include "vr_seat_observations.hpp"
+#include "vr_prepare_hosted.hpp"
 #include "vr_jobs.hpp"
 #include "vr_ragtool.hpp"
 #include "vr_arenadirector.hpp"
@@ -138,6 +139,7 @@ extern "C" void VR_ServerInit()
 #ifndef QVR_DEDICATED
     interactive::registerTests();
 #endif
+    prepare::registerCacheJobs();
     if (!isDedicated)
     {
         arenawaves::registerCommands();

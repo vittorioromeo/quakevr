@@ -14,7 +14,6 @@ struct Queries
     decltype(&box3d::forEachNearbyBody) forEachNearbyBody;
     decltype(&box3d::profileCounts)     profileCounts;
     decltype(&box3d::profileAwakeKinds) profileAwakeKinds;
-    decltype(&box3d::gunPiecesCount)    gunPiecesCount;
     decltype(&box3d::activeKindNamed)   activeKindNamed;
     decltype(&box3d::ragdollFallStats)  ragdollFallStats;
     decltype(&box3d::debugDraw)         debugDraw;

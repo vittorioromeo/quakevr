@@ -142,7 +142,6 @@ void init()
          forEachNearbyBody,
          profileCounts,
          profileAwakeKinds,
-         gunPiecesCount,
          activeKindNamed,
          ragdollFallStats,
          debugDraw,

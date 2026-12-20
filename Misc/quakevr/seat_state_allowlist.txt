@@ -783,3 +783,4 @@ Quake/vr/vr_modelcollide.cpp|candidates Scratch Nearby colliders and their live 
 Quake/vr/vr_posture_queries.cpp|bodyProvider LocalSink Server stance samples and compiled collision queries bound once without retaining player data.
 Quake/vr/vr_box3d_flail.cpp|flails SharedWorld Physics head bodies and history are indexed by server edict in the current world.
 Quake/vr/vr_box3d_flail.cpp|requested PerMapConnection A flail head subscription is valid only for the current connection and map.
+Quake/vr/vr_prepare_hosted.cpp|cacheJobs LocalSink Immutable preparation callbacks bound at startup for the installer cache passes.
