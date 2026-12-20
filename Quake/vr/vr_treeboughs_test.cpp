@@ -4,6 +4,7 @@
 
 #include "vr_burnfx.hpp"
 #include "vr_device.hpp"
+#include "vr_emissive.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_geom.hpp"
 #include "vr_grasscut.hpp"
@@ -31,6 +32,8 @@
 #include "host.h"
 #include "render.h"
 
+#include "tunables/vr_tunables_misc_t.hpp"
+
 namespace qvr::treeboughs
 {
 namespace
@@ -54,9 +57,15 @@ enum class Step : za::U8
     Rest3,
     Cut,
     Burning,
+    Dark, // burnt out: its light too
     Saving,
     Loading,
     Again, // the map loaded anew
+    MidFire,
+    MidSaving, // saved with the fire going
+    MidLoading,
+    Many, // more trees burning than may cast light
+    Moved,
 };
 
 struct Test
@@ -71,8 +80,10 @@ struct Test
     float          most{0.f};
     float          told{0.f};
     za::U32        hash{0};
-    double         began{0.0};
     int            mostAlight{0};
+    float          light{0.f}, lightMost{0.f}, lightFirst{0.f}, lightJump{0.f}; // the trees' lights, summed
+    float          lightLow{0.f}, lightHigh{0.f};                               // their height
+    int            alight{0};
 };
 mem::Device<Test>   theTest; // one test at a time, the local game's (it loads maps)
 [[nodiscard]] Test& test()
@@ -104,6 +115,117 @@ void finish()
     Cbuf_AddText("vr_mock_hand_aim main off\n");
     test().tally.verdict(TEST);
     test().step = Step::Off;
+}
+
+// The burning trees' lights as cast now, in this view's lights: how many, their trees, their brightness, their middle.
+struct Lit
+{
+    int       lights{0}, trees{0};
+    float     sum{0.f};
+    glm::vec3 at{0.f};
+};
+template <class Fn>
+void forEachTreeLight(Fn&& fn) // fn(its number, the light)
+{
+    const double now = cl.time;
+    for (const dlight_t& d : cl_dlights)
+    {
+        if (const int k = emissive::treeLightKey - d.key;
+            k >= 0 && k < emissive::treeLightSlots * 2 && d.die >= now && d.radius > 0.f)
+        {
+            fn(k, d);
+        }
+    }
+}
+
+[[nodiscard]] Lit litNow()
+{
+    Lit  l;
+    bool slots[emissive::treeLightSlots]{};
+    forEachTreeLight([&](const int k, const dlight_t& d)
+    {
+        ++l.lights;
+        slots[k / 2] = true;
+        l.sum += d.color[0];
+        l.at += geom::vec(d.origin) * d.color[0];
+    });
+    for (const bool s : slots)
+    {
+        l.trees += s ? 1 : 0;
+    }
+    l.at /= za::max(l.sum, 1e-6f);
+    return l;
+}
+
+// Each frame a tree burns: the light's most, its first, its largest step from one frame to the next, its heights.
+void watchLight()
+{
+    Test&     t = test();
+    const Lit l = litNow();
+    if (l.lights > 0 && t.lightMost <= 0.f)
+    {
+        t.lightFirst = l.sum;
+        t.lightLow = t.lightHigh = l.at.z;
+    }
+    t.lightJump = za::max(t.lightJump, za::fabs(l.sum - t.light));
+    t.lightMost = za::max(t.lightMost, l.sum);
+    t.lightHigh = l.lights > 0 ? za::max(t.lightHigh, l.at.z) : t.lightHigh;
+    t.light     = l.sum;
+}
+
+// The burning tree nearest to the eye (its light's nearer half) is lit: one of the lights is at it.
+[[nodiscard]] bool nearestLit(const glm::vec3& eye)
+{
+    glm::vec3 at{0.f};
+    float     best = 1e30f;
+    for (const Blaze& z : blazes())
+    {
+        for (int k = 0; k < 2; ++k)
+        {
+            if (const float d = glm::length(z.at[k] - eye); z.heat[k] > 0.1f && d < best)
+            {
+                best = d;
+                at   = z.at[k];
+            }
+        }
+    }
+    bool found = false;
+    forEachTreeLight([&](int, const dlight_t& d) { found = found || glm::length(geom::vec(d.origin) - at) < 12.f; });
+    return found;
+}
+
+// A full bough of each of the `most` trees nearest to `at` set alight. Returns the trees.
+int burnTrees(const glm::vec3& at, const int most)
+{
+    int lit[8]{}, n = 0;
+    while (n < most && n < 8)
+    {
+        int   best = -1;
+        float dist = 1e30f;
+        for (int i = 0; i < count(); ++i)
+        {
+            const BoughInfo b    = info(i);
+            const float     d    = glm::length(b.middle - at);
+            bool            done = b.tree < 0 || b.opaque <= 90;
+            for (int k = 0; k < n; ++k)
+            {
+                done = done || lit[k] == b.tree;
+            }
+            if (!done && d < dist)
+            {
+                best = i;
+                dist = d;
+            }
+        }
+        if (best < 0)
+        {
+            break;
+        }
+        const BoughInfo b = info(best);
+        (void)burn(b.tip, 14.f);
+        lit[n++] = b.tree;
+    }
+    return n;
 }
 
 [[nodiscard]] bool inGame()
@@ -215,14 +337,29 @@ void info_f()
                s.live ? "boughs' own" : "plain",
                s.lastMs,
                s.mostMs);
+    const Lit l = litNow();
+    Con_Printf("vr_tree_info: lights: %d on %d of %d burning trees, %.2f bright, about %.0f %.0f %.0f\n",
+               l.lights,
+               l.trees,
+               static_cast<int>(blazes().size()),
+               l.sum,
+               l.at.x,
+               l.at.y,
+               l.at.z);
 }
 
+// vr_tree_do trees [count]: the trees nearest to you set alight, a bough each.
 // vr_tree_do <look|push|let|cut|burn> [bough] [distance]: one bough before you (the nearest when not named) and
 // something done to it, for the pictures. look: you put `distance` from its tip, a little over it, looking at it.
 void do_f()
 {
-    const char* what  = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
-    const int   bough = Cmd_Argc() > 2 && atoi(Cmd_Argv(2)) >= 0 ? atoi(Cmd_Argv(2)) : pick(eyeNow());
+    const char* what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
+    if (!q_strcasecmp(what, "trees"))
+    {
+        Con_Printf("vr_tree_do: %d trees set alight\n", burnTrees(eyeNow(), Cmd_Argc() > 2 ? atoi(Cmd_Argv(2)) : 5));
+        return;
+    }
+    const int bough = Cmd_Argc() > 2 && atoi(Cmd_Argv(2)) >= 0 ? atoi(Cmd_Argv(2)) : pick(eyeNow());
     if (bough < 0 || bough >= count())
     {
         Con_Printf("vr_tree_do: no bough\n");
@@ -314,7 +451,7 @@ void testFrame()
         finish();
         return;
     }
-    const bool loads = t.step == Step::Load || t.step == Step::Loading || t.step == Step::Again;
+    const bool loads = t.step == Step::Load || t.step == Step::Loading || t.step == Step::Again || t.step == Step::MidLoading;
     if (!loads && !inGame())
     {
         return;
@@ -443,15 +580,16 @@ void testFrame()
             const int differs = textureDiffers();
             check(s.live && differs == 0, va("drawn cut: the texture is the cells' (%d tiles differ)", differs));
             t.told        = burnfx::stats().told;
-            t.began       = cl.time;
             const int lit = burn(t.was.root + (t.was.tip - t.was.root) * 0.3f, 12.f);
             check(lit > 0, va("a flame at what is left sets %d cells alight", lit));
+            check(litNow().lights == 0, "nothing burnt yet: no light");
             go(Step::Burning);
             return;
         }
         case Step::Burning:
         {
             t.mostAlight = za::max(t.mostAlight, s.alight);
+            watchLight();
             if (s.alight > 0)
             {
                 return;
@@ -464,13 +602,32 @@ void testFrame()
                   va("it climbs its tree (%d boughs) and leaves the others alone (%d)", mine, others));
             check(burnfx::stats().told > t.told,
                   va("it crackles and smokes (%.0f cells' worth told)", burnfx::stats().told - t.told));
-            Con_Printf("%s: the tree burnt in %.1f s, %d cells alight at most\n", TEST, cl.time - t.began, t.mostAlight);
+            Con_Printf("%s: the tree burnt in %.1f s, %d cells alight at most\n",
+                       TEST,
+                       static_cast<float>(t.frames) / 72.f,
+                       t.mostAlight);
             check(textureDiffers() == 0, "burnt: the texture is the cells'");
+            go(Step::Dark);
+            return;
+        }
+        case Step::Dark:
+            watchLight();
+            if (litNow().lights > 0 && t.frames < 400)
+            {
+                return;
+            }
+            check(litNow().lights == 0 && blazes().empty(), va("burnt out, its light is gone (%d frames on)", t.frames));
+            check(t.lightMost > 1.f && t.lightFirst < t.lightMost * 0.15f,
+                  va("burning, it lights what is round it: from %.2f up to %.2f", t.lightFirst, t.lightMost));
+            check(t.lightHigh - t.lightLow > 40.f,
+                  va("the light goes up the tree with the fire (%.0f units)", t.lightHigh - t.lightLow));
+            check(t.lightJump < t.lightMost * 0.06f,
+                  va("no pop: %.1f%% of its most from one frame to the next",
+                     t.lightJump / za::max(t.lightMost, 0.01f) * 100.f));
             t.hash = hash();
             Cbuf_AddText("save tree_test 0\n");
             go(Step::Saving);
             return;
-        }
         case Step::Saving:
             if (t.frames < 30 || Host_IsSaving())
             {
@@ -495,8 +652,84 @@ void testFrame()
                 return;
             }
             check(hash() == 0 && !s.live, "the map again: its trees as new");
+            Cbuf_AddText("god 1\nnotarget 1\nnoclip 1\n");
+            standAt(t.was.middle + out * 300.f);
+            (void)burn(t.was.tip, 12.f);
+            go(Step::MidFire);
+            return;
+        case Step::MidFire:
+            if (s.alight < 500)
+            {
+                return;
+            }
+            t.alight = s.alight;
+            t.light  = litNow().sum;
+            Cbuf_AddText("save tree_mid 0\n");
+            go(Step::MidSaving);
+            return;
+        case Step::MidSaving:
+            if (t.frames < 10 || Host_IsSaving())
+            {
+                return;
+            }
+            Cbuf_AddText("load tree_mid\n");
+            go(Step::MidLoading);
+            return;
+        case Step::MidLoading:
+        {
+            (void)mapIn(true);
+            if (t.settled < 5)
+            {
+                return;
+            }
+            const Lit l = litNow();
+            check(za::fabs(static_cast<float>(s.alight - t.alight)) < static_cast<float>(t.alight) * 0.2f,
+                  va("loaded in the middle of a fire: it burns on (%d cells alight, %d when saved)", s.alight, t.alight));
+            check(za::fabs(l.sum - t.light) < t.light * 0.3f,
+                  va("... and lights what is round it at once (%.2f, %.2f when saved)", l.sum, t.light));
+            fresh();
+            check(blazes().empty(), "its trees as new: no fire to cast light");
+            Cbuf_AddText("god 1\nnotarget 1\nnoclip 1\n");
+            t.alight = burnTrees(t.was.middle, 6);
+            go(Step::Many);
+            return;
+        }
+        case Step::Many:
+        case Step::Moved:
+        {
+            if (t.frames < 400)
+            {
+                return;
+            }
+            const Lit l   = litNow();
+            const int cap = static_cast<int>(vr_tree_burn_lights.value);
+            check(static_cast<int>(blazes().size()) == t.alight && t.alight > cap && l.trees == cap,
+                  va("%d trees burn, the %d nearest cast light (%d lights on %d)",
+                     static_cast<int>(blazes().size()),
+                     cap,
+                     l.lights,
+                     l.trees));
+            check(nearestLit(eyeNow()),
+                  t.step == Step::Many ? "the nearest of them does" : "gone to another, the nearest there does");
+            if (t.step == Step::Many)
+            {
+                // (to the one farthest off)
+                glm::vec3 to{0.f};
+                float     most = -1.f;
+                for (const Blaze& z : blazes())
+                {
+                    const int   k = z.heat[0] > z.heat[1] ? 0 : 1;
+                    const float d = glm::length(z.at[k] - eyeNow());
+                    to            = d > most ? z.at[k] + glm::vec3{z.axis * (k == 0 ? 90.f : -90.f), 0.f} : to;
+                    most          = za::max(most, d);
+                }
+                standAt(to);
+                go(Step::Moved);
+                return;
+            }
             finish();
             return;
+        }
         default:
             return;
     }

@@ -22,6 +22,8 @@
 #include "vr_emissive.hpp"
 #include "vr_gearlights.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
+#include "vr_treeboughs.hpp"
 #include "vr_geom.hpp"
 #include "vr_main.hpp"
 #include "cvars/vr_cvars_gadget.hpp"
@@ -36,6 +38,7 @@
 #include "cvars/vr_cvars_misc_w.hpp"
 #include "cvars/vr_cvars_weapon.hpp"
 #include "tunables/vr_tunables_misc_f.hpp"
+#include "tunables/vr_tunables_misc_t.hpp"
 #include "vr_hue.hpp"
 #include "vr_lighting.hpp"
 #include "vr_mem.hpp"
@@ -1347,6 +1350,186 @@ extern "C" void VR_TorchLights(void)
         const bool takenShadow = st.taken && vr_walltorch_shadows.value != 0.f; // (vr_walltorch_shadows: whatever its rank)
         setGlow(dl, color, radius, 0.f, st.shadowed || takenShadow);
         st.lit = true;
+    }
+}
+
+namespace
+{
+// ---- Burning trees -----------------------------------------------------------------------------
+// A tree on fire (vr_treeboughs.cpp) lights the ground, the trunks and the things round it: two unshadowed lights,
+// where the fire is on each side of its trunk, as strong as it burns there. The nearest vr_tree_burn_lights trees;
+// another tree's lights fade in as one's fade out. They flicker as a torch does, but slower and less (a big fire; light
+// over so much of the view must not pulse), the two sides each in its own time.
+
+constexpr Glow  treeFire{{3.f, 1.5f, 0.5f}, 1.f}; // (its reach: vr_tree_burn_light_reach)
+constexpr float treeLightDistance = 2200.f;       // none farther (fading out over the last quarter)
+constexpr float treeFadeTime      = 0.8f;
+constexpr float treeJustLit = 0.25f; // s: a fire this new has its light at once (a loaded game's; one just lit is dim)
+constexpr float treeFlicker = 0.12f; // brightness, at most to each side (mostly less)
+constexpr float treeFlickerSpeed = 0.5f; // of a torch's
+
+struct TreeLight
+{
+    int       tree{-1};
+    float     weight{0.f}; // fading in and out, 0..1
+    bool      chosen{false};
+    glm::vec3 pos[2]{};
+    float     level[2]{}; // as cast: held between the flicker's steps (vr_torch_flicker_rate)
+};
+struct TreeLights
+{
+    TreeLight lights[emissive::treeLightSlots];
+    double    last{-1.0}; // the client's time then
+    double    step{-1.0};
+};
+seat::PerSeat<TreeLights, seat::Lifetime::Client, seat::Replication::Local> treeLights{"burning trees' lights"};
+
+void killTreeLight(TreeLight& l, const int slot)
+{
+    killDlight(emissive::treeLightKey - slot * 2);
+    killDlight(emissive::treeLightKey - slot * 2 - 1);
+    l = TreeLight{};
+}
+
+// How far a blaze is from what is seen (through a portal too): the nearer half's.
+[[nodiscard]] float blazeDistance(const treeboughs::Blaze& z, const glm::vec3& eye, qmodel_t* world)
+{
+    float best = 1e9f;
+    for (int k = 0; k < 2; ++k)
+    {
+        if (z.heat[k] <= 0.f)
+        {
+            continue;
+        }
+        vec3_t    o{z.at[k].x, z.at[k].y, z.at[k].z};
+        const int leaf = static_cast<int>(Mod_PointInLeaf(o, world) - world->leafs) - 1;
+        best           = za::min(best, leaf < 0 ? glm::distance(z.at[k], eye) : portals::lightDistance(z.at[k], leaf));
+    }
+    return best;
+}
+
+} // namespace
+
+void emissive::treeFireLights(const SeatCtx& ctx)
+{
+    const client_state_t&                   client = ctx.client();
+    TreeLights&                             st     = treeLights.get(ctx);
+    const za::Span<const treeboughs::Blaze> blazes = treeboughs::blazes();
+    bool                                    any    = !blazes.empty();
+    for (const TreeLight& l : st.lights)
+    {
+        any = any || l.tree >= 0;
+    }
+    if (!any || !ctx.connected() || !ctx.hasWorld())
+    {
+        return;
+    }
+    const bool  first   = st.last < 0.0 || client.time < st.last;
+    const float dt      = first ? 0.f : static_cast<float>(za::clamp(client.time - st.last, 0.0, 0.1));
+    st.last             = client.time;
+    const glm::vec3 eye = ctx.eye();
+    portals::prepareLightViews(eye);
+
+    // The nearest burning trees, one lit already kept until another is clearly nearer.
+    const int cap   = za::clamp(static_cast<int>(vr_tree_burn_lights.value), 0, emissive::treeLightSlots / 2);
+    int       taken = 0;
+    for (TreeLight& l : st.lights)
+    {
+        l.chosen = false;
+    }
+    float target[emissive::treeLightSlots]{};
+    while (taken < cap)
+    {
+        const treeboughs::Blaze* nearest = nullptr;
+        int                      slot    = -1;
+        float                    best = treeLightDistance, away = 0.f;
+        for (const treeboughs::Blaze& z : blazes)
+        {
+            int mine = -1;
+            for (int i = 0; i < emissive::treeLightSlots; ++i)
+            {
+                mine = st.lights[i].tree == z.tree ? i : mine;
+            }
+            if (mine >= 0 && st.lights[mine].chosen)
+            {
+                continue;
+            }
+            const float d = blazeDistance(z, eye, client.worldmodel), score = d * (mine >= 0 ? 0.8f : 1.f);
+            if (d < treeLightDistance && score < best)
+            {
+                best    = score;
+                away    = d;
+                nearest = &z;
+                slot    = mine;
+            }
+        }
+        if (!nearest)
+        {
+            break;
+        }
+        for (int i = 0; i < emissive::treeLightSlots && slot < 0; ++i)
+        {
+            slot = st.lights[i].tree < 0 ? i : slot;
+        }
+        if (slot < 0)
+        {
+            break; // (the others are all still fading out: next frame)
+        }
+        TreeLight& l = st.lights[slot];
+        target[slot] = za::clamp((treeLightDistance - away) / (0.25f * treeLightDistance), 0.f, 1.f);
+        l.weight     = l.tree < 0 && nearest->age < treeJustLit ? target[slot] : l.weight;
+        l.tree       = nearest->tree;
+        l.chosen     = true;
+        ++taken;
+    }
+
+    // (as the torches': held between the steps of the flicker's clock, so that the Quest's lightmap rests)
+    const double rate = static_cast<double>(vr_torch_flicker_rate.value);
+    const double t    = rate > 0.0 ? za::floor(client.time * rate + 1e-6) / rate : client.time;
+    const bool   anew = first || t != st.step;
+    st.step           = t;
+    const float scale = za::clamp(vr_tree_burn_light.value, 0.f, 8.f);
+    const float reach = za::clamp(vr_tree_burn_light_reach.value, 32.f, 2000.f);
+    for (int i = 0; i < emissive::treeLightSlots; ++i)
+    {
+        TreeLight& l = st.lights[i];
+        if (l.tree < 0)
+        {
+            continue;
+        }
+        const float step = dt / treeFadeTime;
+        l.weight = l.weight < target[i] ? za::min(target[i], l.weight + step) : za::max(target[i], l.weight - step);
+        const treeboughs::Blaze* z = nullptr;
+        for (const treeboughs::Blaze& b : blazes)
+        {
+            z = b.tree == l.tree ? &b : z;
+        }
+        if (!z || scale <= 0.f || (!l.chosen && l.weight <= 0.f))
+        {
+            killTreeLight(l, i);
+            continue;
+        }
+        for (int k = 0; k < 2; ++k)
+        {
+            if (anew || l.level[k] <= 0.f)
+            {
+                const float n = torchFlicker(t * static_cast<double>(treeFlickerSpeed),
+                                             0x7EE5u + static_cast<unsigned>(l.tree * 2 + k) * 13u);
+                l.pos[k]      = z->at[k];
+                l.level[k]    = z->heat[k] * l.weight * (1.f + treeFlicker * n);
+            }
+            if (l.level[k] <= 0.001f)
+            {
+                killDlight(emissive::treeLightKey - i * 2 - k);
+                continue;
+            }
+            dlight_t* dl = CL_AllocDlight(emissive::treeLightKey - i * 2 - k);
+            geom::store(l.pos[k], dl->origin);
+            dl->die = static_cast<float>(client.time + 0.1);
+            // (Quake's falloff: the colour at most 1, the level in the reach, as the torches')
+            const float quakes = vr_dlight_falloff.value != 0.f ? 1.f : za::sqrt(za::clamp(scale * l.level[k], 0.f, 2.f));
+            setGlow(dl, treeFire.color * (scale * l.level[k]), reach * (0.7f + 0.3f * za::min(l.level[k], 1.f)) * quakes, 0.f);
+        }
     }
 }
 

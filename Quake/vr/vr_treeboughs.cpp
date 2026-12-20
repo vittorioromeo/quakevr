@@ -19,16 +19,19 @@
 #include "vr_seat_ctx.hpp"
 #include "vr_treesway.hpp"
 
+#include "Zancle/Base/PtrDiffT.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 
+#include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/matrix.hpp>
@@ -68,8 +71,13 @@ constexpr float JUMP_SHARE   = 0.3f;  // ... this share of the cells do,
 constexpr float JUMP_ACROSS  = 18.f;  // ... within this many units across
 constexpr float JUMP_UP      = 50.f;  // ... this many above
 constexpr float JUMP_DOWN    = 10.f;  // ... and this many below
-constexpr int   MOST_STEPS   = 16;    // a blade's sweep, from last frame's place to now
-constexpr int   ATLAS        = 512;   // the texture's side: 32 x 32 tiles
+constexpr float BLAZE_FULL   = 260.f; // the cells well alight on one side of the trunk that make most of its light
+constexpr float BLAZE_EASE   = 3.f;   // a second: how soon the light follows the fire
+constexpr float BLAZE_OUT    = 0.004f;
+constexpr float SAVED_LEAD   = 2.f; // s: a saved cell's fire may be this far from its start
+constexpr int   SAVED_STEPS  = 62;  // ... its age in so many steps (six bits, 0: not burning)
+constexpr int   MOST_STEPS   = 16;  // a blade's sweep, from last frame's place to now
+constexpr int   ATLAS        = 512; // the texture's side: 32 x 32 tiles
 constexpr int   TILES        = ATLAS / SIDE;
 constexpr int   MOST         = treesway::MOST_BOUGHS - 1; // (the last number: the boughs that only sway)
 constexpr int   UBO_VECS     = 1 + treesway::MOST_BOUGHS * 2;
@@ -142,6 +150,7 @@ struct State
     za::Vector<FaceOf>    faces;
     za::Vector<int>       grids;   // the boughs with one
     za::Vector<glm::vec4> numbers; // the uniform block
+    za::Vector<Blaze>     blazes;  // the trees burning now
     float                 clock{0.f};
     double                last{-1.0}; // cl.time then
     float                 nextFlame{0.f};
@@ -665,8 +674,86 @@ void jump(const Bough& from, const int number, const glm::vec3& at)
     }
 }
 
-void fires()
+// How brightly a cell burns, `share` of the way through its fire: up as it catches, down to nothing as its embers die.
+[[nodiscard]] constexpr float brightness(const float share)
 {
+    return za::clamp(share / 0.15f, 0.f, 1.f) * za::clamp((1.f - share) / 0.6f, 0.f, 1.f);
+}
+
+// The tree's blaze, made when its first cell burns.
+[[nodiscard]] za::SizeT blazeOf(const int tree, const glm::vec3& first)
+{
+    State& st = state();
+    for (za::SizeT i = 0; i < st.blazes.size(); ++i)
+    {
+        if (st.blazes[i].tree == tree)
+        {
+            return i;
+        }
+    }
+    Blaze       z;
+    const Tree& t = st.trees[static_cast<za::SizeT>(tree)];
+    z.tree        = tree;
+    for (const int i : t.boughs)
+    {
+        z.middle += glm::vec2{st.boughs[static_cast<za::SizeT>(i)].root} / static_cast<float>(t.boughs.size());
+    }
+    const glm::vec2 d{glm::vec2{first} - z.middle};
+    z.axis = glm::length(d) > 1.f ? glm::normalize(d) : z.axis;
+    st.blazes.pushBack(z);
+    return st.blazes.size() - 1;
+}
+
+// The cells burning this frame, gathered for the blazes (one each, in their order).
+struct Gathered
+{
+    glm::vec3 at[2]{};
+    float     sum[2]{};
+};
+struct BlazeScratch
+{
+    za::Vector<Gathered> all;
+    auto                 members()
+    {
+        return mem::list(all);
+    }
+};
+mem::Scratch<BlazeScratch> blazeScratch{"burning trees' lights"};
+
+// The lights follow the fires, eased; a half with no light yet starts where its fire is, and as bright (a saved game's).
+void easeBlazes(const float dt)
+{
+    za::Vector<Blaze>&          blazes = state().blazes;
+    const za::Vector<Gathered>& all    = blazeScratch.all;
+    const float                 ease   = 1.f - za::exp(-dt * BLAZE_EASE);
+    for (za::SizeT i = blazes.size(); i-- > 0;)
+    {
+        Blaze& z = blazes[i];
+        z.age += dt;
+        for (int k = 0; k < 2; ++k)
+        {
+            const float sum  = all[i].sum[k];
+            const float want = 1.f - za::exp(-sum / BLAZE_FULL);
+            const bool  cold = z.heat[k] < BLAZE_OUT;
+            if (sum > 0.f)
+            {
+                const glm::vec3 at = all[i].at[k] / sum;
+                z.at[k]            = cold ? at : glm::mix(z.at[k], at, ease);
+            }
+            z.heat[k] = cold ? want : z.heat[k] + (want - z.heat[k]) * ease;
+        }
+        if (all[i].sum[0] + all[i].sum[1] <= 0.f && z.heat[0] < BLAZE_OUT && z.heat[1] < BLAZE_OUT)
+        {
+            blazes.erase(blazes.begin() + static_cast<za::PtrDiffT>(i));
+        }
+    }
+}
+
+void fires(const float dt)
+{
+    za::Vector<Gathered>& gathered = blazeScratch.all;
+    gathered.clear();
+    gathered.resize(state().blazes.size(), Gathered{});
     const float clock = state().clock, speed = fireSpeed(), time = fireTime();
     // (a bough lit by jump() joins state().grids as this goes: by index, up to those there were)
     const za::SizeT grids = state().grids.size();
@@ -684,6 +771,7 @@ void fires()
             g.dirty    = true;
             g.nextSend = clock + SEND_EVERY;
         }
+        int blaze = -1;
         for (int i = 0; i < CELLS; ++i)
         {
             if (g.fire[i] != Alight || g.lit[i] > clock)
@@ -691,6 +779,19 @@ void fires()
                 continue;
             }
             const float age = clock - g.lit[i];
+            if (blaze < 0)
+            {
+                blaze = static_cast<int>(blazeOf(b.tree, g.at[i]));
+                gathered.resize(state().blazes.size(), Gathered{});
+            }
+            {
+                const Blaze& z    = state().blazes[static_cast<za::SizeT>(blaze)];
+                Gathered&    sum  = gathered[static_cast<za::SizeT>(blaze)];
+                const int    half = glm::dot(glm::vec2{g.at[i]} - z.middle, z.axis) >= 0.f ? 0 : 1;
+                const float  w    = brightness(age / time);
+                sum.sum[half] += w;
+                sum.at[half] += g.at[i] * w;
+            }
             if (!(g.done[i] & Told))
             {
                 g.done[i] |= Told;
@@ -1118,6 +1219,7 @@ void frame(const SeatCtx& ctx)
     st.stats.live = false;
     if (!any())
     {
+        st.blazes.clear();
         return;
     }
     const double t0  = Sys_DoubleTime();
@@ -1169,7 +1271,8 @@ void frame(const SeatCtx& ctx)
         {
             flames();
         }
-        fires();
+        fires(dt);
+        easeBlazes(dt);
         springs(dt);
     }
     bool damaged = false;
@@ -1183,7 +1286,19 @@ void frame(const SeatCtx& ctx)
 }
 
 // ---- a saved game: u16 damaged boughs (0: nothing more), u16 the map's boughs, each: u16 its number, its cells packed
-// (1 burnt or burning, 2 cut) ------------------------------------------------------------------------------------------
+// (1 burnt or burning, 2 cut, the bits over them a burning one's age: savedAge) ----------------------------------------
+
+// A burning cell's age in six bits, 1..63 (its fire may be still to come), and back.
+[[nodiscard]] za::U8 savedAge(const float age)
+{
+    const float share = za::clamp((age + SAVED_LEAD) / (fireTime() + SAVED_LEAD), 0.f, 1.f);
+    return static_cast<za::U8>(1 + static_cast<int>(share * SAVED_STEPS + 0.5f));
+}
+
+[[nodiscard]] float ageSaved(const int bits)
+{
+    return static_cast<float>(bits - 1) / SAVED_STEPS * (fireTime() + SAVED_LEAD) - SAVED_LEAD;
+}
 
 void saveFx(savefx::Writer& w)
 {
@@ -1208,7 +1323,8 @@ void saveFx(savefx::Writer& w)
         za::U8 cells[CELLS];
         for (int c = 0; c < CELLS; ++c)
         {
-            cells[c] = static_cast<za::U8>((g.fire[c] != Fresh ? 1 : 0) | (g.cut[c] ? 2 : 0));
+            const int age = g.fire[c] == Alight ? savedAge(state().clock - g.lit[c]) : 0;
+            cells[c]      = static_cast<za::U8>((g.fire[c] != Fresh ? 1 : 0) | (g.cut[c] ? 2 : 0) | age << 2);
         }
         w.u16(static_cast<za::U16>(i));
         w.packed(cells, CELLS);
@@ -1238,16 +1354,32 @@ bool loadFx(savefx::Reader& r)
         for (int c = 0; c < CELLS; ++c)
         {
             const bool burnt = g.has[c] && (cells[c] & 1), gone = g.has[c] && (cells[c] & 2);
-            g.fire[c] = burnt ? Burnt : Fresh;
-            g.cut[c]  = gone ? 1 : 0;
-            g.burnt += burnt ? 1 : 0;
+            const bool burns = burnt && !gone && (cells[c] >> 2) != 0;
+            g.fire[c]        = burns ? Alight : burnt ? Burnt : Fresh;
+            g.cut[c]         = gone ? 1 : 0;
+            g.burnt += burnt && !burns ? 1 : 0;
+            g.alight += burns ? 1 : 0;
+            if (burns)
+            {
+                // (what it had done by its age it has done: nothing sounds or spreads twice)
+                const float age = ageSaved(cells[c] >> 2);
+                g.lit[c]        = state().clock - age;
+                g.done[c]       = static_cast<za::U8>(
+                    (age >= 0.f ? Told | Spread : 0) | (age > fireTime() * JUMP_AGE ? Jumped : 0));
+            }
             g.cuts += gone ? 1 : 0;
         }
         state().stats.burnt += g.burnt;
+        state().stats.alight += g.alight;
         state().stats.cut += g.cuts;
         g.dirty = true;
     }
     return r.ok;
+}
+
+za::Span<const Blaze> blazes()
+{
+    return {state().blazes.data(), state().blazes.size()};
 }
 
 const Stats& stats()
@@ -1330,6 +1462,7 @@ void fresh()
         b.grid.reset();
     }
     st.grids.clear();
+    st.blazes.clear();
     const int boughs = st.stats.boughs, trees = st.stats.trees;
     st.stats        = Stats{};
     st.stats.boughs = boughs;

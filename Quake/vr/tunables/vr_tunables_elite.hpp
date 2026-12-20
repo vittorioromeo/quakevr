@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "e3ce7de026c16c3e")
+#pragma detect_mismatch("qvr_tunables_table", "2ceeaac7f1ce42cf")
 #endif
 
 namespace qvr
@@ -46,7 +46,7 @@ inline constexpr Tunable vr_elite_glow_light_ref{"vr_elite_glow_light_ref", "0.5
 inline constexpr Tunable vr_elite_glow_light_floor{"vr_elite_glow_light_floor", "0.2", tunableValue("0.2")};
 inline constexpr Tunable vr_elite_death_fade{"vr_elite_death_fade", "1.5", tunableValue("1.5")};
 #else
-extern Tunable tunables[3890]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3893]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_elite_firerate = tunables[3283];
 inline constexpr Tunable& vr_elite_reaction = tunables[3284];
 inline constexpr Tunable& vr_elite_accuracy = tunables[3285];
