@@ -16862,6 +16862,24 @@ frame generation 2x, hidden window. Frame ms, beta 12 / beta 13 / fix:
   the flashlight, the sheen, the shadows, the shafts and the grass's wind, each off, change nothing.
 - The patch was there with the old hub map too, with nearly as many pixels: the new one only tipped the percentile. The test now runs
   with the rain off.
+
+## astrawater: the main thread's part of a carve's water (branch agent/astrawater, 2026-12-20)
+
+Point 1 of the review: geomodwater_test's 0.5 ms for the main thread passed. Real, and it goes with the flood's size.
+
+- **Where the time went** (stopwatches, Release, three games side by side, so the figures are high; e1m1's 37,000 cells and the
+  hall's 22,000):
+  - the old cells looked up: 0.15 to 0.42 ms, nearly all of the loop over the new cells (0.22 to 0.42). The rise matching is the rest;
+  - the pools' newly dry cells, not among the review's suspects: 0.14 to 0.53 ms. Only a waterfall needs them, and the hall has none;
+  - the brushes' hash: 0.01 to 0.04 ms with 9 to 272 brushes. Gather 0.01 to 0.09. Neither is the cause.
+- **Why on the pool:** both old floods and new are kept in the order they were found, so most carves could walk them side by side
+  without a hash. But three hall carves had only 17 to 26 % of their cells in the old order, and those would have stayed slow.
+- **Now** the job does both lookups at its end (`matchOld`) and keeps each cell's place in the old flood; `apply` reads it there. The
+  dry cells are looked for only if there is a waterfall. The old flood is the state's own: only `apply` and `reset` change it, and
+  both wait for the job.
+- **`vr_geomod_water cost`** says apply's parts: cells and brushes.
+- **Same result:** the old lookups run beside the new in a test build: 25 floods of the hall and e1m1 and 17 of fluidprop_test and
+  fluidflow_test, 10 of those with newly dry cells: no cell different.
 ## windflames: the wind bends the flames under the open sky (branch agent/windflames, 2026-12-20)
 
 - **What bends:** the map's fires (flame2.mdl: braziers, large and small flames, burning bodies), AD's pyre, the torches on
@@ -17076,3 +17094,29 @@ like the position of the hands/weapons doesn't take into account the torso/shoul
 - **Nothing the GPU may use is freed**: when it isn't known to be done, those textures (and the swapchain) are kept to the session's end. It happens
   once: after a failure nothing new is shared. The test resizes the window and switches frame generation twice more: 1 texture, still 1.
 - `d3dfail_test.sh [kinds]` runs all ten kinds, three at a time; `vr_rendertarget_test` (Debug menu): point 6.
+## astralights: the dynamic lights' texture and the views that read it (branch agent/astralights, 2026-12-20)
+
+Point 4 of the review of next. The texture (`vr_gl_world_dlmap`, vr_dlightmap.cpp) is the Quest's: a PC build reaches it only through the
+tunable `vr_gl_pc_forms`, which a release freezes at 0. All of it was shown on the PC that way; nothing was run on the headset.
+
+- **A light in another's place: real.** With as many lights, each within 4 units of the last one, the upload waited a frame whatever
+  their colour and radius: a red light replaced by a blue one was drawn red for one more frame. `replaced()`: 40 % of the radius or of
+  the brightest channel, and it is sent at once. A torch changes by up to 0.3 from one step to the next and still waits (quest90's gain).
+  `vr_gl_world_dlmap_rate` (36 on the Quest) held any change between its steps while the count was the same; a replaced light, or one
+  more than 64 units away, is now built at once there too. A light that only moves is held as before (his "36hz is acceptable").
+- **A door only one eye sees: real, for one player.** The texture took the doors and lifts in the frame's first view, after its frustum
+  had cut them. With the Quest 3's field of view (54 degrees outward, 43 inward), turning round beside e1m1's first door drew a door
+  without its light 36 times in 540 second views. Each later view now notes the doors a light reaches that the first one lacks, for
+  the next frame: 2 of 540, the one frame a door comes into the second eye alone. Building again in the middle of the frame would fix
+  that frame too, at the cost of an upload into a texture the first eye's draws still read. Only the doors a light reaches count now, so a far
+  door coming into view no longer makes a build.
+- **Splitscreen: real, but out of players' reach.** Each seat has its own lights (`cl_dlights`), the texture only the first drawn seat's:
+  the second seat's walls stayed dark under its own light. Splitscreen is flat play's or a PC host's desk seat, so no released build
+  shows it. With more than one seat in play the world now takes the lights' loop. A texture a seat would
+  only be worth its memory if splitscreen came to the Quest.
+- **Test:** `dlmapviews_test.sh` (8 checks; 4 of them fail without the fixes). Its commands: `vr_gl_world_dlmap_testlight` (a lasting
+  light), `vr_gl_world_dlmap_views` (counts the doors left unlit); `vr_gl_world_dlmap_probe` also prints what the texture itself holds.
+- With a map light's shadow or a portal's light in the view the world takes the loop anyway: a picture test of the texture needs the Standalone
+  preset.
+- **One player's cost** (alone on the machine, CPU on the PC, medians of 4 pairs of 2000 frames, the Quest's rates): the hub's start
+  0.0871 -> 0.0866 ms a frame, by the door 0.0194 -> 0.0194. The second eye's look at its doors comes on top: 0.0008 and 0.0003 ms.
