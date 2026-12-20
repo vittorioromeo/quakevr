@@ -134,7 +134,7 @@ void pin(const int slot, const glm::vec3& p)
 // clothhue: the server's team (trousers' row) of `slot`, as its "color" command sets it (Host_Color_f's server half).
 void setTeamRow(const int slot, const int row)
 {
-    if (slot < 0 || slot >= svs.maxclients || !svs.clients[slot].edict)
+    if (!slotEdict(slot) || row < 0 || row > 15)
     {
         return;
     }

@@ -41,7 +41,8 @@
 // vr_relight_vispatch patches a file to compare). What neither does: the BSP2 maps' glowing textures.
 
 #include "vr_api_content.h"
-#include "vr_relight_hosted.hpp"
+#include "vr_studio_world.hpp"
+#include "vr_map_resources.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "keys_seat.h"
@@ -691,8 +692,11 @@ enum class Started
     Report           report;
     const za::String lights = lightsFor(b, s.game.cStr(), map, batch.look, report);
     // Keep the entities the engine actually loaded: a CRC-qualified .ent stops matching after a bake.
-    za::String original;
-    if (!batch.brushes || !loadedEntities(original))
+    za::String  original;
+    const auto* world = batch.brushes && studio::local() ? mapresources::world() : nullptr;
+    if (world && world->entities)
+        original = world->entities;
+    else
         original = entitiesText(b);
     // id's games' maps lose the re-release's worldspawn light settings (as relight_maps.py does); other maps keep
     // their mappers'.
@@ -926,7 +930,13 @@ void readProgress(Slot& slot)
 // game can't be saved. `seconds`, `map`: for the message.
 void reloadNow(const char* map, double seconds)
 {
-    if (!cl.intermission && saveForReload())
+    const auto* local = studio::local();
+    if (!local)
+    {
+        say(va("%s relit in %.1f s: reconnect to use the new lighting", map, seconds));
+        return;
+    }
+    if (!cl.intermission && local->map.saveForRelight())
     {
         saving = true;
         say(va("%s relit in %.1f s: reloading where you are", map, seconds));

@@ -156,7 +156,7 @@ namespace
 // eye height, each over its box's feet (the server's box: a local game). False: not in a local flat-screen game.
 [[nodiscard]] bool eyeHeights(float& view, float& head, float& body)
 {
-    const auto sample = localmotion::hosted(CL_SeatIndex());
+    const auto sample = localmotion::host().sample(CL_SeatIndex());
     if (!flatplay::active() || !sample.valid)
         return false;
     const float feet = sample.origin.z + sample.mins.z;
@@ -390,7 +390,7 @@ void sample(const int s)
         test.other[s].add(gap(f));
     }
     // deskcam: this seat's view (as just drawn) and posed head over its box's feet (the server's box: a local game)
-    if (const auto sample = localmotion::hosted(s); sample.valid)
+    if (const auto sample = localmotion::host().sample(s); sample.valid)
     {
         const float feet = sample.origin.z + sample.mins.z;
         test.view[s].add(r_refdef.vieworg[2] - feet);

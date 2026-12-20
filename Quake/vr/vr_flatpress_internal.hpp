@@ -84,17 +84,26 @@ struct Seen
 };
 
 
+// The simulation does not need the rendered hand, blend or menu state.
+struct PriorReach
+{
+    int   ent{};
+    float lostFor{}, dt{};
+    bool  reaching{}, want{};
+};
+
 struct Detection
 {
     int       player{}, ent{}, lostWhy{};
+    bool      graceNow{}, tracked{};
+    float     lostFor{};
     Seen      candidate;
     glm::vec3 lo{}, hi{};
 };
-Detection detect(int seat, const glm::vec3& eye, const glm::vec3& dir, const Reach& previous);
-void      reportMap();
-bool      localClaim(int player, int button);
-bool      localWatch(int button);
-void      localFired(int button, int hand);
+void reportMap();
+bool localClaim(int player, int button);
+bool localWatch(int button);
+void localFired(int button, int hand);
 // The face of the box lo..hi nearest `q`: its point and its outward normal (0 0 0 for `q` inside).
 inline void nearestFace(const glm::vec3& lo, const glm::vec3& hi, const glm::vec3& q, glm::vec3& point, glm::vec3& normal)
 {
@@ -155,4 +164,12 @@ void               testFrame(const TestView&);
 [[nodiscard]] bool testWatches(int buttonNum);
 void               testFired(int buttonNum, int hand);
 
+
+struct Host
+{
+    Detection (&detect)(int seat, const glm::vec3& eye, const glm::vec3& dir, PriorReach previous);
+    void (&reportMap)();
+    bool (&testing)(int seat);
+    void (&testFrame)(const TestView&);
+};
 } // namespace qvr::flatpress::detail

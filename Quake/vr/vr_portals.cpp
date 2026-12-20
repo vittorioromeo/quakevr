@@ -84,30 +84,12 @@ namespace detail
 // view is drawn through one, nothing is carried or traced through one, and Quake's trigger_teleport is what moves the
 // player - exactly as before the feature existed. Every entry point below asks this first; update() forgets the gates
 // built so far, so nothing else has anything to act on. Flipping it takes effect at once, no map reload.
-[[nodiscard]] bool enabled()
-{
-    return vr_teleporters.value > 0.f;
-}
-
 [[nodiscard]] bool triggerActive(const edict_t* trig);
 
 
 mem::Scratch<PortalScratch> scratch{"portal PVS"};
 
-za::Vector<Side> sides;
-// reverseSide of each of `sides`, made once they are built (build): the alias and brush models' split tests ask for each
-// gate's exit for every model in every view. In step with `sides` only when the sizes match (build clears it first).
-za::Vector<Side>        exits;
-[[nodiscard]] Side      reverseSide(const Side& entry);
-[[nodiscard]] bool      onGate(const Side& sd, const glm::vec3& onPlane, float margin);
-const qmodel_t*         builtFor        = nullptr;
-int                     builtGeneration = -1;
-float                   builtPairExits  = -1.f; // vr_teleporter_pair_exits as built (pairExits)
-unsigned                builds          = 0;    // how many times the sides were built (gatesStamp)
-[[nodiscard]] glm::mat3 turnAboutZ(float degrees)
-{
-    return glm::mat3{glm::rotate(glm::mat4{1.f}, glm::radians(degrees), glm::vec3{0.f, 0.f, 1.f})};
-}
+mem::Cache<ServerGates> gateWorld{"portal geometry", mem::Never};
 
 [[nodiscard]] float surfaceArea(const qmodel_t* m, const msurface_t* s)
 {
@@ -223,17 +205,17 @@ void pairExits()
     {
         return;
     }
-    for (za::SizeT i = 0; i < sides.size(); i++)
+    for (za::SizeT i = 0; i < gateWorld.sides.size(); i++)
     {
-        Side&           sd       = sides[i];
+        Side&           sd       = gateWorld.sides[i];
         const Side      exit     = reverseSide(sd);
         const glm::vec3 exitMid  = (exit.mins + exit.maxs) * 0.5f;
         const glm::vec2 exitSize = apertureExtents(sd);
         float           best     = 1e9f;
         glm::vec3       shift{0.f};
-        for (za::SizeT j = 0; j < sides.size(); j++)
+        for (za::SizeT j = 0; j < gateWorld.sides.size(); j++)
         {
-            const Side& o = sides[j];
+            const Side& o = gateWorld.sides[j];
             if (j == i || glm::dot(o.normal, exit.normal) < 0.999f)
             {
                 continue;
@@ -267,13 +249,13 @@ void pairExits()
 // The map's gates: each trigger_teleport's teleport faces, by plane, and its destination (the server's entities).
 void build()
 {
-    sides.clear();
-    exits.clear();
-    builtFor        = sv.worldmodel;
-    builtGeneration = mem::serverWorldGeneration();
-    builtPairExits  = vr_teleporter_pair_exits.value;
-    builds          = builds + 1 ? builds + 1 : 1; // (never 0: gatesStamp's "no gates")
-    qmodel_t* m     = sv.worldmodel;
+    gateWorld.sides.clear();
+    gateWorld.exits.clear();
+    gateWorld.builtFor        = sv.worldmodel;
+    gateWorld.builtGeneration = mem::serverWorldGeneration();
+    gateWorld.builtPairExits  = vr_teleporter_pair_exits.value;
+    gateWorld.builds          = gateWorld.builds + 1 ? gateWorld.builds + 1 : 1; // (never 0: gatesStamp's "no gates")
+    qmodel_t* m               = sv.worldmodel;
     if (!m)
     {
         return;
@@ -314,7 +296,7 @@ void build()
         const float     destYaw = mangle ? mangle->vector[1] : d->v.angles[1];
         const glm::vec3 lo = vec(e->v.absmin) - kReach, hi = vec(e->v.absmax) + kReach;
 
-        const za::SizeT first = sides.size();
+        const za::SizeT first = gateWorld.sides.size();
         for (int k = 0; k < m->nummodelsurfaces; k++)
         {
             const msurface_t* s = &m->surfaces[m->firstmodelsurface + k];
@@ -342,17 +324,17 @@ void build()
                 continue;
             }
             Side* sd = nullptr;
-            for (za::SizeT q = first; q < sides.size() && !sd; q++)
+            for (za::SizeT q = first; q < gateWorld.sides.size() && !sd; q++)
             {
-                if (glm::dot(sides[q].normal, n) > 0.999f && za::fabs(sides[q].dist - dist) < 0.5f)
+                if (glm::dot(gateWorld.sides[q].normal, n) > 0.999f && za::fabs(gateWorld.sides[q].dist - dist) < 0.5f)
                 {
-                    sd = &sides[q];
+                    sd = &gateWorld.sides[q];
                 }
             }
             if (!sd)
             {
-                sides.pushBack(Side{});
-                sd               = &sides.back();
+                gateWorld.sides.pushBack(Side{});
+                sd               = &gateWorld.sides.back();
                 sd->normal       = n;
                 sd->dist         = dist;
                 sd->trigger      = i;
@@ -366,34 +348,34 @@ void build()
         }
         // A gate's brush is a liquid's: its faces are drawn from inside it too, their fronts in it. Only the faces
         // looking out into the open are sides.
-        for (za::SizeT q = first; q < sides.size();)
+        for (za::SizeT q = first; q < gateWorld.sides.size();)
         {
-            const Side&     sd = sides[q];
+            const Side&     sd = gateWorld.sides[q];
             const glm::vec3 c  = (sd.mins + sd.maxs) * 0.5f + sd.normal * 2.f;
             vec3_t          out{c.x, c.y, c.z};
             if (Mod_PointInLeaf(out, m)->contents != CONTENTS_EMPTY)
             {
-                sides[q] = sides.back();
-                sides.popBack();
+                gateWorld.sides[q] = gateWorld.sides.back();
+                gateWorld.sides.popBack();
                 continue;
             }
-            finish(sides[q], m, vec(d->v.origin), destYaw);
+            finish(gateWorld.sides[q], m, vec(d->v.origin), destYaw);
             q++;
         }
     }
     pairExits();
-    exits.reserve(sides.size());
-    for (const Side& sd : sides)
+    gateWorld.exits.reserve(gateWorld.sides.size());
+    for (const Side& sd : gateWorld.sides)
     {
-        exits.pushBack(reverseSide(sd)); // (each made in full: `exits` still shorter than `sides`)
+        gateWorld.exits.pushBack(reverseSide(sd)); // (each made in full: `exits` still shorter than `sides`)
     }
-    Con_DPrintf("VR portals: %d teleporter sides\n", static_cast<int>(sides.size()));
+    Con_DPrintf("VR portals: %d teleporter sides\n", static_cast<int>(gateWorld.sides.size()));
 }
 
 [[nodiscard]] bool current()
 {
-    if (builtFor != sv.worldmodel || builtGeneration != mem::serverWorldGeneration() ||
-        builtPairExits != vr_teleporter_pair_exits.value)
+    if (gateWorld.builtFor != sv.worldmodel || gateWorld.builtGeneration != mem::serverWorldGeneration() ||
+        gateWorld.builtPairExits != vr_teleporter_pair_exits.value)
     {
         return false;
     }
@@ -401,7 +383,7 @@ void build()
     {
         // Use the server VM directly: current() also runs from the client's render path.
         // Checking only cached gates avoids a full entity scan in every movement/trace call.
-        for (const Side& side : sides)
+        for (const Side& side : gateWorld.sides)
         {
             if (side.trigger <= 0 || side.trigger >= sv.qcvm.num_edicts)
             {
@@ -418,31 +400,12 @@ void build()
     return true;
 }
 
-[[nodiscard]] bool inPvs(const byte* vis, int leaf)
-{
-    return !vis || leaf < 0 || (vis[leaf >> 3] & (1 << (leaf & 7)));
-}
-
-[[nodiscard]] glm::vec3 nearestPoint(const Side& sd, const glm::vec3& p)
-{
-    return glm::clamp(p, sd.mins, sd.maxs);
-}
-
-
-const za::Vector<Side>& gateSides()
-{
-    return sides;
-}
-const za::Vector<Side>& gateExits()
-{
-    return exits;
-}
 void forgetGates()
 {
-    sides.clear(); // (the feature off: the gates are forgotten, and stay so until it is turned on again)
-    exits.clear();
-    builtFor        = nullptr;
-    builtGeneration = -1;
+    gateWorld.sides.clear(); // (the feature off: the gates are forgotten, and stay so until it is turned on again)
+    gateWorld.exits.clear();
+    gateWorld.builtFor        = nullptr;
+    gateWorld.builtGeneration = -1;
 }
 bool hostedMap(const qmodel_t* world)
 {
@@ -452,11 +415,34 @@ bool hostedMap(const qmodel_t* world)
 void refreshModelGates()
 {
     const progs::ServerVm vm;
-    for (Side& side : sides)
+    for (Side& side : gateWorld.sides)
     {
         const auto* e      = progs::edictAt(side.trigger);
         side.openForModels = e && !(static_cast<int>(e->v.spawnflags) & 1) && triggerActive(e);
     }
+}
+bool prepareView(const qmodel_t* world, bool refresh)
+{
+    if (!hostedMap(world))
+        return false;
+    if (!current())
+        build();
+    if (refresh)
+        refreshModelGates();
+    return true;
+}
+
+bool prepareWalk(bool ensure)
+{
+    if (!walkOn())
+        return false;
+    if (!current())
+    {
+        if (!ensure)
+            return false;
+        build();
+    }
+    return true;
 }
 bool openGate(const Side& side, bool playerOnly)
 {
@@ -467,48 +453,6 @@ bool openGate(const Side& side, bool playerOnly)
     return triggerActive(e);
 }
 } // namespace detail
-int maxDepth()
-{
-    return enabled() ? 1 + za::clamp(static_cast<int>(vr_portals_recursion.value), 0, kMaxDepth - 1) : 1;
-}
-
-int lightGates(const glm::vec3& light, float radius, LightGate* out, int capacity)
-{
-    if (!enabled() || vr_portals.value <= 0.f || !sv.active || !sv.worldmodel)
-    {
-        return 0;
-    }
-    if (!current())
-    {
-        build();
-    }
-    progs::ServerVm serverVm;
-    int             count = 0;
-    for (const Side& sd : sides)
-    {
-        if (count == capacity)
-        {
-            break;
-        }
-        if (glm::dot(sd.normal, light) - sd.dist <= 1.f || glm::distance(light, nearestPoint(sd, light)) >= radius ||
-            !triggerActive(EDICT_NUM(sd.trigger)))
-        {
-            continue;
-        }
-        out[count++] = {sd.from, sd.to, sd.normal, sd.mins, sd.maxs, sd.turn, sd.dist};
-    }
-    return count;
-}
-
-// ----------------------------------------------------------------------------
-// vr_portals_shot (Debug > Teleporters): the view through a gate read back from its own targets, to measure what it
-// actually shows rather than which side was picked. Its colour and its depth, over the whole target and over the
-// gate's box on the eye's screen. Mask/hidden-area depth is at the near plane; only depths strictly between clear
-// and near values count as geometry, so the mask cannot masquerade as a rendered room. Its float scene goes to a .pfm
-// beside the .png (as vr_eyeshot 2's), to compare with the eye's own float scene; and with the eye's in the same frame
-// (the gate's face over the same pixels: what it shows of the view).
-
-
 } // namespace qvr::portals
 // SV_WriteEntitiesToClient, the client's PVS made: the PVS round the destinations of the gates in it (in front of
 // them, near the client) added, so that what is there is sent and seen through them.
@@ -553,7 +497,7 @@ extern "C" void VR_PortalAddPVS(byte* pvs, const float org[3])
     };
     auto& seen = portals::scratch.seen;
     seen.clear();
-    for (const portals::Side& sd : portals::sides)
+    for (const portals::Side& sd : portals::gateWorld.sides)
     {
         // A body straddling a gate: the eye may be drawn from the other room before or after the server carries the
         // body (see kStraddle), so both rooms are sent then.
@@ -565,7 +509,7 @@ extern "C" void VR_PortalAddPVS(byte* pvs, const float org[3])
                  glm::distance(portals::nearestPoint(sd, o), o) <= portals::kRange)
         {
             add(sd.dest);
-            seen.pushBack(static_cast<int>(&sd - portals::sides.data()));
+            seen.pushBack(static_cast<int>(&sd - portals::gateWorld.sides.data()));
         }
         // (Only an exit that is a gate's face: an eye is drawn from the entrance through no other, eyeThrough.)
         if (sd.paired && glm::distance(sd.to, o) < portals::kRange && straddles(portals::reverseSide(sd)))
@@ -583,7 +527,7 @@ extern "C" void VR_PortalAddPVS(byte* pvs, const float org[3])
         next.clear();
         for (const int s : seen)
         {
-            const portals::Side& from = portals::sides[static_cast<za::SizeT>(s)];
+            const portals::Side& from = portals::gateWorld.sides[static_cast<za::SizeT>(s)];
             const glm::vec3      p    = from.to + from.turn * -from.normal * 8.f;
             vec3_t               q{p.x, p.y, p.z};
             mleaf_t*             leaf = Mod_PointInLeaf(q, sv.worldmodel);
@@ -594,7 +538,7 @@ extern "C" void VR_PortalAddPVS(byte* pvs, const float org[3])
             hopPvs.resize((sv.worldmodel->numleafs + 7) >> 3);
             ZA_MEMCPY(hopPvs.data(), Mod_LeafPVS(leaf, sv.worldmodel), hopPvs.size()); // (SV_AddToFatPVS reuses its row)
             const glm::vec3 n = from.turn * from.normal;
-            for (const portals::Side& sd : portals::sides)
+            for (const portals::Side& sd : portals::gateWorld.sides)
             {
                 bool beyond = false;
                 for (int c = 0; c < 8 && !beyond; c++)
@@ -608,7 +552,7 @@ extern "C" void VR_PortalAddPVS(byte* pvs, const float org[3])
                     glm::distance(portals::nearestPoint(sd, from.to), from.to) <= portals::kRange && added.size() < 16)
                 {
                     add(sd.dest);
-                    next.pushBack(static_cast<int>(&sd - portals::sides.data()));
+                    next.pushBack(static_cast<int>(&sd - portals::gateWorld.sides.data()));
                 }
             }
         }
@@ -640,13 +584,13 @@ namespace qvr::portals
 void infoBody()
 {
     Con_Printf("VR portals: %d sides (vr_teleporters %g, vr_portals %g, vr_portals_walk %g)\n",
-               static_cast<int>(sides.size()),
+               static_cast<int>(gateWorld.sides.size()),
                vr_teleporters.value,
                vr_portals.value,
                vr_portals_walk.value);
-    for (int i = 0; i < static_cast<int>(sides.size()); i++)
+    for (int i = 0; i < static_cast<int>(gateWorld.sides.size()); i++)
     {
-        const Side&    sd   = sides[static_cast<za::SizeT>(i)];
+        const Side&    sd   = gateWorld.sides[static_cast<za::SizeT>(i)];
         const edict_t* trig = EDICT_NUM(sd.trigger);
         Con_Printf("  side %d: trigger %d plane (%.2f %.2f %.2f) %g\n",
                    i,
@@ -701,7 +645,7 @@ void infoBody()
                origin.y + ent->v.maxs[1],
                origin.z + ent->v.maxs[2]);
     Con_Printf("      torso (%.0f %.0f %.0f) head (%.0f %.0f %.0f)\n", torso.x, torso.y, torso.z, head.x, head.y, head.z);
-    for (const Side& sd : sides)
+    for (const Side& sd : gateWorld.sides)
     {
         const float dt = glm::dot(sd.normal, torso) - sd.dist, dh = glm::dot(sd.normal, head) - sd.dist;
         if (za::fabs(dt) > kCross * 4.f)
@@ -709,7 +653,7 @@ void infoBody()
             continue;
         }
         Con_Printf("      side %d: torso %s %g (head %g), over the aperture %d, his box reaches %g -> %s\n",
-                   static_cast<int>(&sd - sides.data()),
+                   static_cast<int>(&sd - gateWorld.sides.data()),
                    dt >= 0.f ? "in front of" : "past",
                    dt,
                    dh,
@@ -757,7 +701,7 @@ void pullTest_f()
     const glm::vec3 origin  = vec(player->v.origin);
     const Side*     nearest = nullptr;
     float           best    = 1e30f;
-    for (const Side& side : sides)
+    for (const Side& side : gateWorld.sides)
     {
         const float distance = glm::distance(origin, side.from);
         if (glm::dot(side.normal, origin) > side.dist && distance < best)
@@ -794,6 +738,8 @@ void rebuild_f()
 }
 void registerCommands()
 {
+    attachSource({&gateWorld, prepareView, prepareWalk, forgetGates, openGate, reportReach, hostedPull});
+    registerSubscriber();
     Cmd_AddCommand("vr_portals_rebuild", rebuild_f);
     Cmd_AddCommand("vr_portals_turned_test", turnedTest_f);
     Cmd_AddCommand("vr_portals_info", info_f);
@@ -864,7 +810,7 @@ extern "C" void VR_PortalTrace(const float start[3], const float end[3], int typ
         build();
     }
     const glm::vec3 s = vec(start), e = vec(end);
-    if (sides.empty() || glm::distance(s, e) < 1.f)
+    if (gateWorld.sides.empty() || glm::distance(s, e) < 1.f)
     {
         return;
     }
@@ -903,7 +849,7 @@ int crossGates(glm::vec3 s, glm::vec3 e, int type, edict_t* passedict, trace_t& 
         const Side* hit   = nullptr;
         float       bestT = 2.f;
         glm::vec3   at{0.f};
-        const int   count = static_cast<int>(sides.size());
+        const int   count = static_cast<int>(gateWorld.sides.size());
         const int   route = aiRoute(passedict);
         Side        reverse;
         for (int i = -1; i < count; i++)
@@ -914,9 +860,9 @@ int crossGates(glm::vec3 s, glm::vec3 e, int type, edict_t* passedict, trace_t& 
             }
             if (i < 0)
             {
-                reverse = reverseSide(sides[route - count - 1]);
+                reverse = reverseSide(gateWorld.sides[route - count - 1]);
             }
-            const Side& sd = i < 0 ? reverse : sides[i];
+            const Side& sd = i < 0 ? reverse : gateWorld.sides[i];
             const float d0 = glm::dot(sd.normal, s) - sd.dist, d1 = glm::dot(sd.normal, e) - sd.dist;
             if (d0 < 0.f || d1 >= 0.f)
             {
@@ -980,7 +926,7 @@ za::Optional<qvr::worldtrace::ShotStop> qvr::worldtrace::hostedShotLine(int seat
         {
             build();
         }
-        if (!sides.empty() && glm::distance(start, end) >= 1.f)
+        if (!gateWorld.sides.empty() && glm::distance(start, end) >= 1.f)
         {
             glm::vec3 entry[kMaxTraceCrossings], exit[kMaxTraceCrossings];
             glm::mat3 turn{1.f};
@@ -1049,9 +995,9 @@ Reach reach(const glm::vec3& root, const glm::vec3& point)
         build();
     }
     float first = 1.f;
-    for (int i = 0; i < static_cast<int>(sides.size()); i++)
+    for (int i = 0; i < static_cast<int>(gateWorld.sides.size()); i++)
     {
-        const Side& sd = sides[i];
+        const Side& sd = gateWorld.sides[i];
         const float a  = glm::dot(sd.normal, root) - sd.dist;
         const float b  = glm::dot(sd.normal, point) - sd.dist;
         if (a < 0.f || b >= 0.f || a - b < 1e-5f)
@@ -1106,13 +1052,13 @@ extern "C" void VR_PortalCarry(edict_t* box, edict_t* player, int hand, int begi
         setVec(box->v.velocity, sd.turn * vec(box->v.velocity));
         box->v.angles[YAW] = anglemod(box->v.angles[YAW] + sd.yaw);
     };
-    if (previous > 0 && previous <= static_cast<int>(sides.size()))
+    if (previous > 0 && previous <= static_cast<int>(gateWorld.sides.size()))
     {
-        carryBox(reverseSide(sides[previous - 1]));
+        carryBox(reverseSide(gateWorld.sides[previous - 1]));
     }
     if (mapped.gate > 0)
     {
-        carryBox(sides[mapped.gate - 1]);
+        carryBox(gateWorld.sides[mapped.gate - 1]);
     }
     SV_LinkEdict(box, false);
     Con_DPrintf("portal reach: held object %d moved to gate %d\n", NUM_FOR_EDICT(box), mapped.gate);
@@ -1144,7 +1090,7 @@ extern "C" int VR_PortalReachMove(
     }
     const Side* gate    = nullptr;
     float       nearest = 1e9f;
-    for (const Side& sd : sides)
+    for (const Side& sd : gateWorld.sides)
     {
         if (glm::dot(sd.normal, root) < sd.dist || !triggerActive(EDICT_NUM(sd.trigger)) ||
             (static_cast<int>(EDICT_NUM(sd.trigger)->v.spawnflags) & 1))
@@ -1238,7 +1184,7 @@ bool splitBounds(const glm::vec3& lo, const glm::vec3& hi, LightGate& gate, floa
     float           nearest = 1e9f;
     bool            found   = false;
     const glm::vec3 centre  = (lo + hi) * 0.5f;
-    for (const Side& entry : sides)
+    for (const Side& entry : gateWorld.sides)
     {
         if (!triggerActive(EDICT_NUM(entry.trigger)) || (static_cast<int>(EDICT_NUM(entry.trigger)->v.spawnflags) & 1))
         {
@@ -1274,7 +1220,7 @@ unsigned gatesStamp()
     {
         build();
     }
-    return builds;
+    return gateWorld.builds;
 }
 
 bool nearGate(const glm::vec3& lo, const glm::vec3& hi, float margin)
@@ -1287,7 +1233,7 @@ bool nearGate(const glm::vec3& lo, const glm::vec3& hi, float margin)
     {
         build();
     }
-    for (const Side& entry : sides)
+    for (const Side& entry : gateWorld.sides)
     {
         if (straddles(entry, lo, hi, margin) || straddles(reverseSide(entry), lo, hi, margin))
         {
@@ -1308,7 +1254,7 @@ bool crossedGate(const glm::vec3& from, const glm::vec3& to, LightGate& gate)
         build();
     }
     progs::ServerVm serverVm;
-    for (const Side& sd : sides)
+    for (const Side& sd : gateWorld.sides)
     {
         const float d0 = glm::dot(sd.normal, from) - sd.dist, d1 = glm::dot(sd.normal, to) - sd.dist;
         if (d0 < 0.f || d1 >= 0.f)

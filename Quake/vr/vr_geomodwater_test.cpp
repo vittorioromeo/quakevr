@@ -496,6 +496,7 @@ Census census()
                     if (liquid && ts.under == glm::dvec3{0.0})
                     {
                         ts.under = q;
+                        Con_Printf("geomodwater_sample: %.9g %.9g %.9g\n", q.x, q.y, q.z);
                     }
                 }
                 else

@@ -1272,7 +1272,9 @@ bool standingHolsters(const hands::State& s, StandingHolsters& out)
         const glm::vec3 pos = onTheBody(standing, holster, fitToBody(standing, legacyHolsterPosition(standing, holster), hip));
         const avatar::Frame& f      = hip ? ref.pelvis : ref.chest;
         const glm::mat3      toPart = glm::transpose(f.rot);
-        out.at[h]                   = toPart * (pos - f.pos) / m2w;
+        // Match followingHolsterPosition's standing shift (flat chest or seated layout). It moves
+        // the pivot, leaving the surface normal and clearance at the original plate.
+        out.at[h] = toPart * (pos + crouchShift(standing, holster, 0.f) - f.pos) / m2w;
         if (isOnTheBody(holster))
         {
             const HolsterPlate p = plateOnTheBody(standing, holster, pos);

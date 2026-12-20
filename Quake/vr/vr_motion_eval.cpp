@@ -1,3 +1,4 @@
+#include "vr_seat_observations.hpp"
 #include "vr_svstatus.hpp"
 // vr_motion_eval.cpp -- the motion recorder's evaluation (vr_motion.hpp, docs/vr-port/MOTIONS.md), moved out of
 // vr_motion_play.cpp (the playback; what the two share is vr_motion_play_internal.hpp).
@@ -37,7 +38,6 @@
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/Vocabulary/Pair.hpp"
 #include "vr_zancle.hpp"
-#include "vr_srvrandom.hpp"
 #include "vr_weapon_ids.h"
 
 #include <stdio.h>
@@ -673,7 +673,7 @@ void evalFrame()
             quietLoad(true);
             fixedLoading = true;
             srand(1);
-            qvr::srvrandom::seedNextMap(1u); // (the map's QC random(): its spawns' draws)
+            qvr::seatobs::fixture().seedNextMap(1u); // (the map's QC random(): its spawns' draws)
             Cbuf_AddText(va("map %s\n", evalMap.cStr()));
             evalWait = 0;
             return;

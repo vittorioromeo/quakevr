@@ -102,14 +102,14 @@ Quake/vr/vr_water.cpp|layersSite jobs::Site Process-wide worker statistics for w
 Quake/vr/vr_water.cpp|meshSite jobs::Site Process-wide worker statistics for water mesh.
 Quake/vr/vr_normalmaps.cpp|normalmapSite jobs::Site Process-wide worker statistics for normal map generation.
 Quake/vr/vr_ragdoll_server.cpp|records SharedWorld Each active physics entity has one authoritative pose for all snapshot recipients.
-Quake/vr/vr_ragdoll_server.cpp|local LocalSink One listen view dispatcher forwards poses to the local seats on the main thread.
+Quake/vr/vr_body_queries.cpp|localQueries LocalSink Read-only local physics queries and immediate editor overlays registered at engine startup.
 Quake/vr/vr_agrigbase.cpp|rigbaseState AssetCache Model measurements and derived rows depend on the mounted rig files and their generations.
 Quake/vr/vr_local_events.cpp|observers LocalSink Synchronous setting and test notifications for the local UI and voice notes only.
 Quake/vr/vr_music.cpp|musicCache Process Process-wide GOG install path and one-time missing-track log cache.
 Quake/vr/vr_music.cpp|trackAvailabilityHook LocalSink Optional interactive audio callback for live music codec availability.
 Quake/vr/vr_derived_models.cpp|hooks LocalSink Optional interactive visual and server limb-model producer hooks attached at host startup.
 Quake/vr/vr_client_view_sink.cpp|viewSink LocalSink Optional synchronous local-client presentation, debug overlay, studio, and listen-view sink attached on interactive hosts only.
-Quake/vr/vr_progs.cpp|localWorld LocalSink One interactive world receives load and save lifecycle events for local presentation only.
+Quake/vr/vr_clientworld.cpp|localWorld LocalSink One interactive world receives load and save lifecycle events for local presentation only.
 Quake/vr/vr_startup.cpp|progress LocalSink Startup trace and benchmark notifications for the optional local view only.
 Quake/vr/vr_runlogs.cpp|logs Process Owns the log files and console buffer from startup through exit, including crash reporting.
 Quake/vr/vr_startlog.cpp|trace Process The startup trace follows one executable across map and connection changes.
@@ -273,7 +273,7 @@ Quake/vr/vr_box3d_api.cpp|serverWorldReset mem::Reset ServerWorld World registra
 Quake/vr/vr_brush_upload.cpp|layServerStop mem::Reset ServerWorld World registration for brush light layouts calls dropLayoutsReset.
 Quake/vr/vr_brush_upload.cpp|layClientStop mem::Reset ClientWorld World registration for brush light layouts calls dropLayoutsReset.
 Quake/vr/vr_brushes.cpp|serverWorldReset mem::Reset ServerWorld State registration for brushes calls reset.
-Quake/vr/vr_brushes.cpp|clientStateReset mem::Reset ClientWorld State registration for brushes replica calls resetReplica.
+Quake/vr/vr_brush_runtime.cpp|clientStateReset mem::Reset ClientWorld State registration for brushes replica calls resetReplica.
 Quake/vr/vr_brushlight.cpp|serverWorldStop mem::Reset ServerWorld World registration for brush light bake calls syncReset.
 Quake/vr/vr_brushlight.cpp|clientStateStop mem::Reset ClientWorld World registration for brush light bake calls syncReset.
 Quake/vr/vr_bttrails.cpp|bttrailsClientStateReset mem::Reset ClientWorld State registration for bttrails calls clear.
@@ -505,7 +505,7 @@ Quake/vr/vr_coil.cpp|coilScratch Scratch Reusable coil buffers, released at map 
 Quake/vr/vr_crates.cpp|kept Cache Generation plans are shared for an installed game.
 Quake/vr/vr_crates.cpp|sightCache Cache Visibility data belongs to the map.
 Quake/vr/vr_debris.cpp|kept Cache Generation plans are shared for an installed game.
-Quake/vr/vr_debris.cpp|cache Cache Shared debris data follows world and game resources.
+Quake/vr/vr_debris_colour.cpp|cache Cache Shared debris data follows world and game resources.
 Quake/vr/vr_debris.cpp|debrisScratch Scratch Reusable debris buffers, released at map change.
 Quake/vr/vr_decals.cpp|decalsScratch Scratch Reusable decals buffers, released at map change.
 Quake/vr/vr_dents.cpp|dentsState Cache Deformations are associated with bodies in the scene.
@@ -576,6 +576,10 @@ Quake/vr/vr_pbr.cpp|session Cache Companion material resources follow the game d
 Quake/vr/vr_permdecals.cpp|permdecalsScratch Scratch Reusable permdecals buffers, released at map change.
 Quake/vr/vr_physics.cpp|physicsScratch Scratch Reusable physics grabs buffers, released at map change.
 Quake/vr/vr_physsound.cpp|physsoundScratch Scratch Reusable physsound buffers, released at map change.
+Quake/vr/vr_portals.cpp|gateWorld Cache Geometry and revisions for this server map's triggers and destinations.
+Quake/vr/vr_portals_scene.cpp|portalSource LocalSink Immediate local map queries shared by all listen seats.
+Quake/vr/vr_portals_replica.cpp|remote Cache Geometry and gate status of the remote map, dropped on map change.
+Quake/vr/vr_portals_sender.cpp|subscriptions PerMapConnection Each remote connection opts in for this map and has its own reliable cursor.
 Quake/vr/vr_portals.cpp|scratch Scratch Reusable portal PVS buffers, released at map change.
 Quake/vr/vr_portals_view.cpp|lightViews Scratch Reusable portal light views buffers, released at map change.
 Quake/vr/vr_ragdoll.cpp|getupPoints Cache Shared get-up samples belong to the current physics world.
@@ -617,7 +621,8 @@ Quake/vr/vr_ragdoll.cpp|draw Cache Draw data describes ragdolls in the current s
 Quake/vr/vr_load_geometry.cpp|magazineAssets AssetCache Seated magazine bounds and model lookups expire on model, map or game change.
 Quake/vr/vr_geomod_index.cpp|carveIndex Cache Carve readers share box bounds and promoted indices. The simulation joins both worker jobs before clearing them.
 Quake/vr/vr_brush_query.cpp|liveBrushes Cache The server or replica owns the committed brushes. The writer detaches models and joins readers before clearing the map.
-Quake/vr/vr_brushes.cpp|uploads LocalSink Synchronous notifications to the local renderer for edits, slot writes and lighting fences.
+Quake/vr/vr_brush_runtime.cpp|registry Cache Slot occupancy, edit staging and entity lookup for the one runtime map, cleared with the host or replica world.
+Quake/vr/vr_brush_runtime.cpp|uploads LocalSink Synchronous notifications to the local renderer for edits, slot writes and lighting fences.
 Quake/vr/vr_brush_upload.cpp|layJob Cache The brush layout job owns copied faces until the renderer joins it before a map reset.
 Quake/vr/vr_brush_upload.cpp|lighting Cache Lighting changes and fading brushes belong to the drawn map and clear with the registry.
 Quake/vr/vr_geomod_test.cpp|observations TestFixture Interactive carving tests bind the view once before command registration. No scene pointers are cached.
@@ -626,7 +631,9 @@ Quake/vr/vr_brush_slots.cpp|gpu Device Brush buffer reserve and command retireme
 Quake/vr/vr_brush_slots.cpp|batchScratch Scratch Reused transient draw command ranges and textures for a group upload.
 Quake/vr/vr_toolgun_physgun.inc|serverDrags PerMapConnection Physgun holds belong to a client and its current map. Disconnect releases the body before slot cleanup.
 Quake/vr/vr_toolgun_tworope_test.cpp|twoTest TestFixture One scripted placement test follows the initiating seat through a map reload and a save load.
-Quake/vr/vr_toolact.cpp|localView LocalSink Local replies, remote command forwarding and entity invalidation go directly to the interactive view. No seat or connection data is retained.
+Quake/vr/vr_toolgun_session.cpp|localTransport LocalSink Process-wide binding of the validated action transport, with no pending requests.
+Quake/vr/vr_toolgun_session.cpp|localTools LocalSink Separate host read and test interfaces attached at startup. No player or map data.
+Quake/vr/vr_toolgun_session.cpp|localView LocalSink Local replies, remote command forwarding and entity invalidation go directly to the interactive view. No seat or connection data is retained.
 Quake/vr/vr_toolgun.cpp|spawnBatch SharedWorld A single hosted spawn diagnostic references edicts of this server map and expires on map load.
 Quake/vr/vr_toolgun.cpp|spawnTracking SharedWorld A single hosted spawn diagnostic references edicts of this server map and expires on map load.
 Quake/vr/vr_toolgun.cpp|sweep SharedWorld A single hosted spawn diagnostic references edicts of this server map and expires on map load.
@@ -730,3 +737,59 @@ Quake/net_transport.c|messagesReceived NativeProcess Process network statistics 
 Quake/net_transport.c|unreliableMessagesSent NativeProcess Process network statistics across all sockets.
 Quake/net_transport.c|unreliableMessagesReceived NativeProcess Process network statistics across all sockets.
 Quake/vr/vr_seat_fixtures.cpp|localHost LocalSink Immutable local host test operations, registered before commands run.
+Quake/vr/vr_continue.cpp|saveIndex Process The game folder and menu save index are shared across seats.
+Quake/vr/vr_run_choices.cpp|description Process Main-thread run description scratch shared by the save browser and menu.
+Quake/vr/vr_arena_presets.cpp|editor Process One local preset editor launches a map and displays its report.
+Quake/vr/vr_clientworld.cpp|pending Process Compatibility messages for the loaded game, consumed by the local view.
+Quake/vr/vr_menu_session.cpp|menuQueries LocalSink Synchronous queries for menus on the local host.
+Quake/vr/vr_menu_session.cpp|localRun LocalSink Local run launch and verification bound before menu creation.
+Quake/vr/vr_trace_binding.cpp|localTraces LocalSink Synchronous listen-host trace functions, bound once at startup without player data.
+Quake/vr/vr_prefs_registry.cpp|registry Process Stable preference metadata and host pose receivers, independent of seats and maps.
+Quake/vr/vr_toolgun_roster.cpp|published ReplicatedMap One read-only toolgun roster per map, published by the local VM or received from the authoritative server.
+Quake/vr/vr_toolgun.cpp|nextArmedReply PerMapConnection Rate limit catalogue replies per toolgun holder, cleared on disconnect and on map changes.
+Quake/world_hull.c|box_scratch NativeProcess Main-thread temporary box hull reused by immediately completed traces.
+Quake/world_hull.c|vis_scratch NativeProcess Visibility buffer reused by sequential main-thread BSP queries.
+Quake/host_session.c|session NativeProcess Host lifecycle operations bound once before subsystem initialization.
+Quake/host_session.c|host_lastrealtime NativeProcess Previous frame time for all seats.
+Quake/host_session.c|host_tickcount NativeProcess Total server ticks since startup.
+Quake/host_session.c|host_abortserver NativeProcess Main-thread process error recovery point.
+Quake/host_session.c|inerror NativeProcess Recursive error guard for the active main-thread recovery.
+Quake/filelist.c|demolist NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
+Quake/filelist.c|extralevels NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
+Quake/filelist.c|extralevels_generation NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
+Quake/filelist.c|extralevels_sorted NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
+Quake/filelist.c|knownmods NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
+Quake/filelist.c|maxlevelnamelen NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
+Quake/filelist.c|modlist NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
+Quake/filelist.c|savelist NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
+Quake/filelist.c|skylist NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
+Quake/filelist.c|map_parser NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
+Quake/filelist.c|addons NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
+Quake/host_queue.c|async_queue NativeProcess One queue drained on the game thread.
+Quake/save_queue.c|saves NativeProcess A single background writer serializes local save snapshots.
+Quake/net_transport.c|room_status NativeProcess Read-only datagram driver status and main-thread display text.
+Quake/net_transport.c|portCheckBriefs NativeProcess Constant display strings for port status.
+Quake/vr/vr_pose_hosts.cpp|poseHosts LocalSink Immutable local physics and studio operations registered once at startup.
+Quake/vr/vr_ragtool_session.cpp|localWorkbench LocalSink One local workbench, bound at engine startup. Read-only model list and explicit owner checks for camera, hand and overlay.
+Quake/vr/vr_scenario_session.cpp|localRunner LocalSink Startup binding of the local test runner and read-only scene status.
+Quake/vr/vr_scenario_view.cpp|config Cache Command-line test settings are excluded during a local config write. Holds the live string pointers only until the write finishes.
+Quake/vr/vr_geomod_index.cpp|worldOps LocalSink Same-thread geometry runtime for the active host or remote replica.
+Quake/vr/vr_studio_world.cpp|localWorld LocalSink Local editor and fixture functions bound once at startup. No active world means no usable operations.
+Quake/vr/vr_rigseq.cpp|rs Cache Sequence playback belongs to shared scene entities. ClientWorld clears the plays and map teardown releases their storage.
+Quake/vr/vr_local_motion.cpp|localPlayers LocalSink Immediate movement and identity queries keyed by the caller's local seat.
+Quake/vr/vr_seat_fixtures.cpp|localTests LocalSink Interactive test operations bound at startup. No player or map data.
+Quake/vr/vr_ragdoll_view.cpp|observer LocalSink One listen view dispatcher forwards poses to the local seats on the main thread.
+Quake/vr/vr_avatar_pitch.cpp|exits Scratch Water-exit ledge IDs used by the current pose lookup only.
+Quake/vr/vr_modelcollide.cpp|candidates Scratch Nearby colliders and their live subset are reset for each hand's query.
+Quake/vr/vr_posture_queries.cpp|bodyProvider LocalSink Server stance samples and compiled collision queries bound once without retaining player data.
+Quake/vr/vr_box3d_flail.cpp|flails SharedWorld Physics head bodies and history are indexed by server edict in the current world.
+Quake/vr/vr_box3d_flail.cpp|requested PerMapConnection A flail head subscription is valid only for the current connection and map.
+Quake/vr/vr_prepare_hosted.cpp|cacheJobs LocalSink Immutable preparation callbacks bound at startup for the installer cache passes.
+Quake/vr/vr_solo.cpp|campaign LocalSink Single-player campaign fields and arena operations registered at startup.
+Quake/vr/vr_backend_mock.cpp|cameras Device One mock headset camera override and its two eye probes, reset together.
+Quake/vr/vr_ladder_scene.cpp|scene Cache Ladder poses displayed in the current world, cleared on map change.
+Quake/vr/vr_ladders.cpp|subscribers PerMapConnection Each remote ladder subscriber retains its own pending page boundaries.
+Quake/vr/vr_mapui.cpp|source LocalSink Immutable local map queries registered at startup. No player or connection data.
+Quake/vr/vr_setup_server.cpp|optionScreens SharedWorld Button placements belong to the server map. Views supply their own option values and visibility.
+Quake/vr/vr_permanent.cpp|subscribers PerMapConnection Per-connection map label opt-in and reliable paging cursor expire at map change or disconnect.
+Quake/vr/vr_backend_mock.cpp|overrides Device A single mock headset supplies tracking and controller glides to its active view.

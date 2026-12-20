@@ -119,7 +119,7 @@ bool stopAtWall(glm::vec3& pos, const glm::vec3 from, const glm::vec3 to, bool x
 {
     const glm::vec3 point{0.f};
     auto tr = worldtrace::move(from, point, point, to, (xWallsOnly ? MOVE_NOMONSTERS : MOVE_NORMAL) | MOVE_PORTALS);
-    if (tr && worldtrace::handPasses(*tr))
+    if (tr && tr->ent && worldtrace::host().handPasses(*tr))
     {
         tr = worldtrace::move(from, point, point, to, MOVE_NOMONSTERS | MOVE_PORTALS);
     }
@@ -184,7 +184,7 @@ LineMemos lineMemos; // seat-shared: a search's own, made and dropped within one
 {
     const glm::vec3 zero{0.f};
     auto            tr = worldtrace::move(from, zero, zero, to, MOVE_NORMAL | MOVE_PORTALS);
-    if (tr && worldtrace::handPasses(*tr))
+    if (tr && tr->ent && worldtrace::host().handPasses(*tr))
     {
         tr = worldtrace::move(from, zero, zero, to, MOVE_NOMONSTERS | MOVE_PORTALS);
     }

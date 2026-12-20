@@ -11,14 +11,20 @@
 // vr_freeze_monsters 1: the living monsters stand frozen (their thinking and moving skipped, their next think kept as
 // far off: SV_Physics); vr_shot_hide (vr_view.cpp): the gadget, the hands, the body hidden for a clean shot.
 #pragma once
+namespace qvr
+{
+class SeatCtx;
+}
 
 namespace qvr::cheats
 {
 
 // vr_scene_clean, vr_scene_count (client commands: forwarded to the server, run by it as god is).
-void registerCommands();
+void               registerCommands();
+[[nodiscard]] bool noclip(const SeatCtx& ctx);
 
-// One line for the menu: the cheats on (god, noclip, notarget, fly: a local server's player) and the powerups held.
+// One line for the menu: the cheats on (god, noclip, notarget, fly for this seat) and the powerups held.
 [[nodiscard]] const char* stateLine();
+[[nodiscard]] bool        enabled(const char* command);
 
 } // namespace qvr::cheats

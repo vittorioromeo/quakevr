@@ -1,3 +1,4 @@
+#include "vr_device.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_mock_targets.hpp"
@@ -194,11 +195,6 @@ void mockFingers_f()
 }
 
 constexpr int mockHead = HAND_COUNT;
-glm::vec3     mockHandPos[HAND_COUNT + 1];
-bool          mockHandSet[HAND_COUNT + 1]{};
-glm::quat     mockHandRot[HAND_COUNT];
-bool          mockHandRotSet[HAND_COUNT]{};
-
 // vr_mock_hand_glide: vr_mock_hand_to's move glided over that many seconds (realtime), the hand reporting the glide's
 // own velocity (a tap or a swing at a known speed: the wrist gadget's screen tap tests).
 struct HandGlide
@@ -206,8 +202,28 @@ struct HandGlide
     glm::vec3 from{0.f}, to{0.f};
     double    start = -1.0, length = 0.0; // start < 0: none
 };
-HandGlide handGlide[HAND_COUNT];
-glm::quat mockHeadOrientation{1.f, 0.f, 0.f, 0.f}; // vr_mock_look, vr_mock_hand head, vr_mock_play
+// One physical mock headset and its two tracked controllers. Reset the
+// complete override, including in-progress glides, between script runs.
+struct TrackingOverride
+{
+    glm::vec3 pos[HAND_COUNT + 1]{};
+    bool      placed[HAND_COUNT + 1]{};
+    glm::quat rot[HAND_COUNT]{};
+    bool      turned[HAND_COUNT]{};
+    HandGlide glide[HAND_COUNT]{};
+    glm::quat head{1.f, 0.f, 0.f, 0.f};
+
+    void reset()
+    {
+        za::fill(placed, false);
+        za::fill(turned, false);
+        za::fill(glide, HandGlide{});
+        head = glm::quat{1.f, 0.f, 0.f, 0.f};
+        za::fill(rot, glm::quat{1.f, 0.f, 0.f, 0.f});
+        za::fill(pos, glm::vec3{0.f});
+    }
+};
+mem::Device<TrackingOverride> overrides;
 
 void mockHand_f()
 {
@@ -221,16 +237,16 @@ void mockHand_f()
         Con_Printf("usage: vr_mock_hand <main|off|head> [<x> <y> <z> [<pitch> <yaw> <roll>]]\n");
         return;
     }
-    mockHandSet[hand] = Cmd_Argc() >= 5;
-    mockHandPos[hand] = {Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4))};
+    overrides.placed[hand] = Cmd_Argc() >= 5;
+    overrides.pos[hand]    = {Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4))};
     if (hand < HAND_COUNT)
     {
-        mockHandRotSet[hand] = Cmd_Argc() == 8;
-        mockHandRot[hand]    = mockRotation(Q_atof(Cmd_Argv(5)), Q_atof(Cmd_Argv(6)), Q_atof(Cmd_Argv(7)));
+        overrides.turned[hand] = Cmd_Argc() == 8;
+        overrides.rot[hand]    = mockRotation(Q_atof(Cmd_Argv(5)), Q_atof(Cmd_Argv(6)), Q_atof(Cmd_Argv(7)));
     }
     else if (Cmd_Argc() == 8)
     {
-        mockHeadOrientation = mockRotation(Q_atof(Cmd_Argv(5)), Q_atof(Cmd_Argv(6)), Q_atof(Cmd_Argv(7)));
+        overrides.head = mockRotation(Q_atof(Cmd_Argv(5)), Q_atof(Cmd_Argv(6)), Q_atof(Cmd_Argv(7)));
     }
 }
 
@@ -244,12 +260,12 @@ void mockHandTurn_f()
         Con_Printf("usage: vr_mock_hand_turn <main|off> <pitch> <yaw> <roll>\n");
         return;
     }
-    if (!mockHandRotSet[hand])
+    if (!overrides.turned[hand])
     {
-        mockHandRot[hand]    = mockRotation(0.f, 0.f, 0.f);
-        mockHandRotSet[hand] = true;
+        overrides.rot[hand]    = mockRotation(0.f, 0.f, 0.f);
+        overrides.turned[hand] = true;
     }
-    mockHandRot[hand] = mockHandRot[hand] * mockRotation(Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4)));
+    overrides.rot[hand] = overrides.rot[hand] * mockRotation(Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4)));
 }
 
 // vr_mock_play <file>: plays a scripted motion on the clock, so that it runs the same at any frame
@@ -478,7 +494,7 @@ void mockPlay_f()
     playStart = mockNow();
 }
 
-// The played motion at realtime `now`: poses into mockHandPos/mockHandRot, and each played hand's
+// The played motion at realtime `now`: poses into overrides.pos/overrides.rot, and each played hand's
 // velocities (tracking space) into `vel`/`angVel` with `played` set.
 void playFrame(double now, glm::vec3* vel, glm::vec3* angVel, bool* played)
 {
@@ -512,25 +528,25 @@ void playFrame(double now, glm::vec3* vel, glm::vec3* angVel, bool* played)
             }
             if (!playAnchored[target])
             {
-                playAnchor[target]   = mockHandPos[target] - keys[0].pos;
+                playAnchor[target]   = overrides.pos[target] - keys[0].pos;
                 playAnchored[target] = true;
             }
             from = playAnchor[target];
         }
-        mockHandPos[target] = from + glm::mix(k0.pos, k1.pos, s);
-        mockHandSet[target] = true;
+        overrides.pos[target]    = from + glm::mix(k0.pos, k1.pos, s);
+        overrides.placed[target] = true;
         if (target == mockHead)
         {
             if (k0.hasRot && k1.hasRot)
             {
-                mockHeadOrientation = glm::slerp(k0.rot, k1.rot, s);
+                overrides.head = glm::slerp(k0.rot, k1.rot, s);
             }
             continue;
         }
         if (k0.hasRot && k1.hasRot)
         {
-            mockHandRot[target]    = glm::slerp(k0.rot, k1.rot, s);
-            mockHandRotSet[target] = true;
+            overrides.rot[target]    = glm::slerp(k0.rot, k1.rot, s);
+            overrides.turned[target] = true;
         }
         played[target] = true;
         vel[target]    = glm::vec3{0.f};
@@ -625,7 +641,7 @@ void mockLook_f()
     }
     const float pitch = glm::radians(Q_atof(Cmd_Argv(1)));
     const float yaw   = glm::radians(Q_atof(Cmd_Argv(2)));
-    mockHeadOrientation = glm::angleAxis(yaw, glm::vec3{0.f, 1.f, 0.f}) * glm::angleAxis(-pitch, glm::vec3{1.f, 0.f, 0.f});
+    overrides.head = glm::angleAxis(yaw, glm::vec3{0.f, 1.f, 0.f}) * glm::angleAxis(-pitch, glm::vec3{1.f, 0.f, 0.f});
 }
 
 // vr_mock_hand_to <main|off> <x> <y> <z>: moves the mock hand (its tracking-space position; its orientation kept) so
@@ -717,7 +733,7 @@ bool weaponSpot(int index, float height, glm::vec3& out)
     else
     {
 
-        num = mocktargets::weaponSpot(CL_SeatIndex(), handle, name);
+        num = qvr::seatobs::fixture().mock.weaponSpot(CL_SeatIndex(), handle, name);
     }
     if (!num || (index >= 0 && !view::groundHotspotPoint(num, index, out)))
     {
@@ -745,12 +761,12 @@ void moveHandTo(int hand, const glm::vec3& target, bool quiet = false)
     glm::vec3 fwd, right, up;
     hands::angleVectors(glm::vec3{0.f, hands::playSpaceYaw(), 0.f}, fwd, right, up);
     const glm::vec3 d = (target - st.pos[hand]) / units::metresToUnits();
-    if (!mockHandSet[hand])
+    if (!overrides.placed[hand])
     {
-        mockHandPos[hand] = standingPose().hands[hand].position;
-        mockHandSet[hand] = true;
+        overrides.pos[hand]    = standingPose().hands[hand].position;
+        overrides.placed[hand] = true;
     }
-    glm::vec3 to = mockHandPos[hand] + glm::vec3{glm::dot(d, right), glm::dot(d, up), -glm::dot(d, fwd)};
+    glm::vec3 to = overrides.pos[hand] + glm::vec3{glm::dot(d, right), glm::dot(d, up), -glm::dot(d, fwd)};
     if (vr_mock_hand_to_absolute.value != 0.f && hand < 2)
     {
         // (From the play space's place, not the hand's last: a hand put each frame on a moving thing follows it; the
@@ -762,23 +778,23 @@ void moveHandTo(int hand, const glm::vec3& target, bool quiet = false)
     }
     if (vr_mock_hand_glide.value > 0.f && hand < HAND_COUNT)
     {
-        handGlide[hand] = {mockHandPos[hand], to, mockNow(), static_cast<double>(vr_mock_hand_glide.value)};
+        overrides.glide[hand] = {overrides.pos[hand], to, mockNow(), static_cast<double>(vr_mock_hand_glide.value)};
     }
     else
     {
         if (hand < HAND_COUNT)
         {
-            handGlide[hand].start = -1.0;
+            overrides.glide[hand].start = -1.0;
         }
-        mockHandPos[hand] = to;
+        overrides.pos[hand] = to;
     }
     if (!quiet)
     {
         Con_Printf("vr_mock_hand_to: %s hand at %.3f %.3f %.3f (tracking)\n",
                    hand == HAND_MAIN ? "main" : "off",
-                   mockHandPos[hand].x,
-                   mockHandPos[hand].y,
-                   mockHandPos[hand].z);
+                   overrides.pos[hand].x,
+                   overrides.pos[hand].y,
+                   overrides.pos[hand].z);
     }
 }
 
@@ -815,7 +831,7 @@ void followFrame()
         glm::vec3 target{0.f};
         int       num = 0;
 
-        num = mocktargets::ragdoll(CL_SeatIndex(), part, target);
+        num = qvr::seatobs::fixture().mock.ragdoll(CL_SeatIndex(), part, target, nullptr, nullptr);
         if (num)
         {
             target.z += f.over;
@@ -1156,7 +1172,7 @@ void handToNearest(int hand)
 
     glm::vec3  target{};
     const bool head  = Cmd_Argc() >= 5 && !q_strcasecmp(Cmd_Argv(4), "head");
-    const int  found = mocktargets::nearest(CL_SeatIndex(), Cmd_Argv(3), head, target);
+    const int  found = qvr::seatobs::fixture().mock.nearest(CL_SeatIndex(), Cmd_Argv(3), head, target);
     if (found < 0)
     {
         Con_Printf("vr_mock_hand_to: %s %d has no head zone\n", Cmd_Argv(3), -found);
@@ -1250,16 +1266,16 @@ void handToRagdollOrBy(int hand, bool by)
         const bool  named   = !nearest && q_strcasecmp(which, "head") && q_strcasecmp(which, "neck") &&
                               ((which[0] >= 'a' && which[0] <= 'z') || (which[0] >= 'A' && which[0] <= 'Z'));
 
-        const int num = mocktargets::ragdoll(CL_SeatIndex(),
-                                             nearest                        ? -1
-                                             : named                        ? -4
-                                             : !q_strcasecmp(which, "head") ? -2
-                                             : !q_strcasecmp(which, "neck") ? -3
-                                                                            : Q_atoi(which),
-                                             target,
+        const int num = qvr::seatobs::fixture().mock.ragdoll(CL_SeatIndex(),
+                                                             nearest                        ? -1
+                                                             : named                        ? -4
+                                                             : !q_strcasecmp(which, "head") ? -2
+                                                             : !q_strcasecmp(which, "neck") ? -3
+                                                                                            : Q_atoi(which),
+                                                             target,
 
-                                             nearest ? &hands::current().pos[hand] : nullptr,
-                                             named ? which : nullptr);
+                                                             nearest ? &hands::current().pos[hand] : nullptr,
+                                                             named ? which : nullptr);
         if (!num)
         {
             Con_Printf("vr_mock_hand_to: no ragdoll, or no such part\n");
@@ -1489,7 +1505,8 @@ void mockHandTo_f()
                             : !q_strcasecmp(Cmd_Argv(5), "right") ? 2
                                                                   : 0)
                          : 0;
-    if (weapon && !mocktargets::weaponPoint(CL_SeatIndex(), Q_atof(Cmd_Argv(3)), height, target, agWeapon, side, weaponFwd))
+    if (weapon &&
+        !qvr::seatobs::fixture().mock.weaponPoint(CL_SeatIndex(), Q_atof(Cmd_Argv(3)), height, target, agWeapon, side, weaponFwd))
     {
         Con_Printf("vr_mock_hand_to: no weapon lying about\n");
         return;
@@ -1564,8 +1581,8 @@ void aimFrame()
     {
         MockAim&  a      = mockAim[h];
         glm::vec3 target = a.point;
-        if (!a.on || (a.monster && !mocktargets::nearestMonster(CL_SeatIndex(), target)) ||
-            (a.part > -4 && !mocktargets::ragdoll(CL_SeatIndex(), a.part, target)))
+        if (!a.on || (a.monster && !qvr::seatobs::fixture().mock.nearestMonster(CL_SeatIndex(), target)) ||
+            (a.part > -4 && !qvr::seatobs::fixture().mock.ragdoll(CL_SeatIndex(), a.part, target, nullptr, nullptr)))
         {
             continue;
         }
@@ -1583,12 +1600,12 @@ void aimFrame()
         hands::angleVectors(glm::vec3{0.f, hands::playSpaceYaw(), 0.f}, fwd, right, up);
         const glm::vec3 w = axis / s;
         const glm::vec3 t{glm::dot(w, right), glm::dot(w, up), -glm::dot(w, fwd)};
-        if (!mockHandRotSet[h])
+        if (!overrides.turned[h])
         {
-            mockHandRot[h]    = standingPose().hands[h].orientation;
-            mockHandRotSet[h] = true;
+            overrides.rot[h]    = standingPose().hands[h].orientation;
+            overrides.turned[h] = true;
         }
-        mockHandRot[h] = glm::normalize(glm::angleAxis(angle * 0.8f, t) * mockHandRot[h]);
+        overrides.rot[h] = glm::normalize(glm::angleAxis(angle * 0.8f, t) * overrides.rot[h]);
     }
 }
 
@@ -1676,7 +1693,7 @@ void mockTurnTo_f()
     }
     if (glm::vec3 m; mockTurn.monster)
     {
-        if (mocktargets::nearestMonster(CL_SeatIndex(), m))
+        if (qvr::seatobs::fixture().mock.nearestMonster(CL_SeatIndex(), m))
         {
             // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): m: filled by nearestMonster, which returned true
             Con_Printf("vr_mock_turn_to: the nearest monster at %.0f %.0f %.0f\n", m.x, m.y, m.z);
@@ -1686,7 +1703,7 @@ void mockTurnTo_f()
             Con_Printf("vr_mock_turn_to: no monster\n");
         }
     }
-    mockHeadOrientation = glm::quat{1.f, 0.f, 0.f, 0.f};
+    overrides.head = glm::quat{1.f, 0.f, 0.f, 0.f};
 }
 
 void turnFrame()
@@ -1697,14 +1714,14 @@ void turnFrame()
     }
     if (glm::vec3 m; mockTurn.monster)
     {
-        if (!mocktargets::nearestMonster(CL_SeatIndex(), m))
+        if (!qvr::seatobs::fixture().mock.nearestMonster(CL_SeatIndex(), m))
         {
             mockInput.hands[HAND_MAIN].stick = {0.f, 0.f};
             return;
         }
 
         glm::vec3 position;
-        if (!mocktargets::origin(CL_SeatIndex(), position))
+        if (!qvr::seatobs::fixture().mock.origin(CL_SeatIndex(), position))
             return;
         const float px = position.x, py = position.y;
         // NOLINTNEXTLINE(clang-analyzer-core.UndefinedBinaryOperatorResult): m: filled by nearestMonster, which returned true
@@ -1737,11 +1754,11 @@ void walkFrame()
     }
 
     glm::vec3 at;
-    if (!mocktargets::origin(CL_SeatIndex(), at))
+    if (!qvr::seatobs::fixture().mock.origin(CL_SeatIndex(), at))
         return;
     if (glm::vec3 m; mockWalk.monster)
     {
-        if (!mocktargets::nearestMonster(CL_SeatIndex(), m))
+        if (!qvr::seatobs::fixture().mock.nearestMonster(CL_SeatIndex(), m))
         {
             mockInput.hands[HAND_OFF].stick = {0.f, 0.f};
             return;
@@ -1753,7 +1770,7 @@ void walkFrame()
     {
         // the nearest entity of that classname (its box's middle)
 
-        if (!mocktargets::walkTarget(mockWalk.klass, at, mockWalk.within, mockWalk.target))
+        if (!qvr::seatobs::fixture().mock.walkTarget(mockWalk.klass, at, mockWalk.within, mockWalk.target))
         {
             mockWalk.on                     = false;
             mockInput.hands[HAND_OFF].stick = {0.f, 0.f};
@@ -1785,9 +1802,9 @@ void walkFrame()
         return;
     }
     const float     yaw             = glm::degrees(glm::atan(d.y, d.x)) - hands::playSpaceYaw();
-    const glm::vec3 headFwd         = mockHeadOrientation * glm::vec3{0.f, 0.f, -1.f};
+    const glm::vec3 headFwd         = overrides.head * glm::vec3{0.f, 0.f, -1.f};
     const float     pitch           = glm::asin(glm::clamp(headFwd.y, -1.f, 1.f));
-    mockHeadOrientation             = glm::angleAxis(glm::radians(yaw), glm::vec3{0.f, 1.f, 0.f}) *
+    overrides.head                  = glm::angleAxis(glm::radians(yaw), glm::vec3{0.f, 1.f, 0.f}) *
                                       glm::angleAxis(pitch, glm::vec3{1.f, 0.f, 0.f});
     mockInput.hands[HAND_OFF].stick = {0.f, glm::clamp(dist / 64.f, 0.35f, 1.f)}; // (slowing down: little overshoot)
 }
@@ -1795,18 +1812,25 @@ void walkFrame()
 // vr_mock_camera <x> <y> <z> <pitch> <yaw>: the eyes drawn from there (tracking space, metres; pitch down positive)
 // instead of from the head, which stays where it is (the body and the hands with it): a spectator's view of the
 // player, for screenshots. "vr_mock_camera" alone: from the head again.
-bool      mockCameraSet = false;
-glm::vec3 mockCameraPos{0.f};
-glm::quat mockCameraRot{1.f, 0.f, 0.f, 0.f};
-
-// setMockEyeCameras: each eye from its own world point (the glitch finder's front and side views in one eyeshot).
-struct EyeCams
+struct MockCameras
 {
-    bool      on{false};
-    glm::vec3 at[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    float     pitch[2]{0.f, 0.f}, yaw[2]{0.f, 0.f};
+    bool      fixed{};
+    glm::vec3 position{0.f};
+    glm::quat rotation{1.f, 0.f, 0.f, 0.f};
+    // setMockEyeCameras: each eye from its own world point (the glitch finder's front and side views in one eyeshot).
+    struct EyeCams
+    {
+        bool      on{false};
+        glm::vec3 at[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+        float     pitch[2]{0.f, 0.f}, yaw[2]{0.f, 0.f};
+    };
+    EyeCams eyes;
+    void    reset()
+    {
+        *this = {};
+    }
 };
-EyeCams eyeCams;
+mem::Device<MockCameras> cameras;
 
 // resetMockState's calls so far: the backend's own scripted moves (their velocities, the shake) start again when it
 // sees a new count (MockBackend::beginFrame).
@@ -1816,7 +1840,7 @@ void mockCamera_f()
 {
     if (Cmd_Argc() == 1)
     {
-        mockCameraSet = false;
+        cameras.fixed = false;
         return;
     }
     if (Cmd_Argc() != 6)
@@ -1824,10 +1848,10 @@ void mockCamera_f()
         Con_Printf("usage: vr_mock_camera [<x> <y> <z> <pitch> <yaw>]\n");
         return;
     }
-    mockCameraSet = true;
-    mockCameraPos = {Q_atof(Cmd_Argv(1)), Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3))};
-    mockCameraRot = glm::angleAxis(glm::radians(Q_atof(Cmd_Argv(5))), glm::vec3{0.f, 1.f, 0.f}) *
-                    glm::angleAxis(-glm::radians(Q_atof(Cmd_Argv(4))), glm::vec3{1.f, 0.f, 0.f});
+    cameras.fixed    = true;
+    cameras.position = {Q_atof(Cmd_Argv(1)), Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3))};
+    cameras.rotation = glm::angleAxis(glm::radians(Q_atof(Cmd_Argv(5))), glm::vec3{0.f, 1.f, 0.f}) *
+                       glm::angleAxis(-glm::radians(Q_atof(Cmd_Argv(4))), glm::vec3{1.f, 0.f, 0.f});
 }
 
 // vr_mock_stick <main|off> <x> <y>
@@ -2033,10 +2057,10 @@ public:
         tracking.time  = mockNow();
         for (int h = 0; h < HAND_COUNT; h++)
         {
-            if (HandGlide& g = handGlide[h]; g.start >= 0.0)
+            if (HandGlide& g = overrides.glide[h]; g.start >= 0.0)
             {
-                const double t = za::clamp((mockNow() - g.start) / za::max(g.length, 1e-3), 0.0, 1.0);
-                mockHandPos[h] = glm::mix(g.from, g.to, static_cast<float>(t));
+                const double t   = za::clamp((mockNow() - g.start) / za::max(g.length, 1e-3), 0.0, 1.0);
+                overrides.pos[h] = glm::mix(g.from, g.to, static_cast<float>(t));
                 if (t >= 1.0)
                 {
                     g.start = -1.0;
@@ -2046,17 +2070,17 @@ public:
             // placed too (its standing pose): test 31's pull never moved the hand before, its tug read the still hold.)
             const glm::vec3 lifted = h == HAND_MAIN ? glm::vec3{0.f, vr_mock_hand_lift.value, vr_mock_hand_pull.value}
                                                     : glm::vec3{0.f, 0.f, vr_mock_hand_pull_off.value};
-            tracking.hands[h].position = (mockHandSet[h] ? mockHandPos[h] : tracking.hands[h].position) + lifted;
-            if (mockHandRotSet[h])
+            tracking.hands[h].position = (overrides.placed[h] ? overrides.pos[h] : tracking.hands[h].position) + lifted;
+            if (overrides.turned[h])
             {
-                tracking.hands[h].orientation = mockHandRot[h];
+                tracking.hands[h].orientation = overrides.rot[h];
             }
         }
-        if (mockHandSet[mockHead])
+        if (overrides.placed[mockHead])
         {
-            tracking.head.position = mockHandPos[mockHead];
+            tracking.head.position = overrides.pos[mockHead];
         }
-        tracking.head.orientation = mockHeadOrientation;
+        tracking.head.orientation = overrides.head;
         if (vr_mock_shake.value != 0.f || vr_mock_shake_turn.value != 0.f)
         {
             // A shaky head (vr_mock_shake): quick small turns (a few incommensurate sines on each axis) and a small
@@ -2080,7 +2104,7 @@ public:
             const float yaw           = glm::radians(vr_mock_shake_turn.value) * t + a * wave(5.3f, 8.9f, 12.7f, 0.3f);
             const float pitch         = a * wave(6.1f, 9.7f, 13.1f, 1.7f);
             const float roll          = a * wave(4.9f, 7.3f, 11.3f, 2.9f);
-            tracking.head.orientation = glm::angleAxis(yaw, glm::vec3{0.f, 1.f, 0.f}) * mockHeadOrientation *
+            tracking.head.orientation = glm::angleAxis(yaw, glm::vec3{0.f, 1.f, 0.f}) * overrides.head *
                                         glm::angleAxis(-pitch, glm::vec3{1.f, 0.f, 0.f}) *
                                         glm::angleAxis(roll, glm::vec3{0.f, 0.f, -1.f});
             const float m             = 0.004f * vr_mock_shake.value;
@@ -2131,7 +2155,7 @@ public:
             hand.linearVelocity     = handMotion[h].update(hand.position, mockNow());
             const glm::vec3 turning = handTurn[h].update(hand.orientation, mockNow());
             hand.angularVelocity    = vr_mock_turn_velocity.value ? turning : glm::vec3{0.f};
-            if (const HandGlide& g = handGlide[h]; g.start >= 0.0)
+            if (const HandGlide& g = overrides.glide[h]; g.start >= 0.0)
             {
                 hand.linearVelocity = (g.to - g.from) / static_cast<float>(za::max(g.length, 1e-3)); // the glide's own
             }
@@ -2183,25 +2207,26 @@ public:
         for (int eye = 0; eye < 2; eye++)
         {
             frame.eyes[eye].pose = tracking.head;
-            if (mockCameraSet)
+            if (cameras.fixed)
             {
-                frame.eyes[eye].pose.position    = mockCameraPos;
-                frame.eyes[eye].pose.orientation = mockCameraRot;
+                frame.eyes[eye].pose.position    = cameras.position;
+                frame.eyes[eye].pose.orientation = cameras.rotation;
             }
             const hands::State& hs = hands::current();
-            if (eyeCams.on && hs.valid)
+            if (cameras.eyes.on && hs.valid)
             {
                 // (the world point in the tracking space: from the head's world place, the play space's axes)
                 glm::vec3   fwd, right, up;
                 const float ps = hands::playSpaceYaw();
                 hands::angleVectors(glm::vec3{0.f, ps, 0.f}, fwd, right, up);
-                const glm::vec3 d             = (eyeCams.at[eye] - hs.head) / units::metresToUnits();
-                frame.eyes[eye].pose.position = tracking.head.position +
-                                                glm::vec3{glm::dot(d, right), glm::dot(d, up), -glm::dot(d, fwd)};
-                frame.eyes[eye]
-                    .pose.orientation = glm::angleAxis(glm::radians(eyeCams.yaw[eye] - ps), glm::vec3{0.f, 1.f, 0.f}) *
-                                        glm::angleAxis(-glm::radians(eyeCams.pitch[eye]), glm::vec3{1.f, 0.f, 0.f});
-                frame.eyes[eye].fov   = Fov{};
+                const glm::vec3 d                = (cameras.eyes.at[eye] - hs.head) / units::metresToUnits();
+                frame.eyes[eye].pose.position    = tracking.head.position +
+                                                   glm::vec3{glm::dot(d, right), glm::dot(d, up), -glm::dot(d, fwd)};
+                frame.eyes[eye].pose.orientation = glm::angleAxis(glm::radians(cameras.eyes.yaw[eye] - ps),
+                                                                  glm::vec3{0.f, 1.f, 0.f}) *
+                                                   glm::angleAxis(-glm::radians(cameras.eyes.pitch[eye]),
+                                                                  glm::vec3{1.f, 0.f, 0.f});
+                frame.eyes[eye].fov              = Fov{};
                 continue;
             }
             frame.eyes[eye].pose.position.x += eye == 0 ? -halfIpd : halfIpd;
@@ -2431,12 +2456,7 @@ void registerMockCommands()
 void resetMockState()
 {
     mockInput = InputState{};
-    za::fill(mockHandPos, glm::vec3{0.f});
-    za::fill(mockHandSet, false);
-    za::fill(mockHandRot, glm::quat{1.f, 0.f, 0.f, 0.f});
-    za::fill(mockHandRotSet, false);
-    za::fill(handGlide, HandGlide{});
-    mockHeadOrientation = glm::quat{1.f, 0.f, 0.f, 0.f};
+    overrides.reset();
     za::fill(playAnchor, glm::vec3{0.f});
     za::fill(playAnchored, false);
     for (za::Vector<PlayKey>& keys : playKeys)
@@ -2452,25 +2472,22 @@ void resetMockState()
     playStart      = -1.0;
     playEnd        = 0.0;
     za::fill(mockAim, MockAim{});
-    mockWalk      = MockWalk{};
-    mockTurn      = MockTurn{};
-    mockCameraSet = false;
-    mockCameraPos = glm::vec3{0.f};
-    mockCameraRot = glm::quat{1.f, 0.f, 0.f, 0.f};
-    eyeCams       = EyeCams{};
-    mockClock     = MockClock{};
-    mockStall     = MockStall{};
+    mockWalk = MockWalk{};
+    mockTurn = MockTurn{};
+    cameras.reset();
+    mockClock = MockClock{};
+    mockStall = MockStall{};
     mockResetCount++;
 }
 
 void setMockEyeCameras(bool on, const glm::vec3* at, const float* pitchDeg, const float* yawDeg)
 {
-    eyeCams.on = on && at && pitchDeg && yawDeg;
-    for (int eye = 0; eye < 2 && eyeCams.on; eye++)
+    cameras.eyes.on = on && at && pitchDeg && yawDeg;
+    for (int eye = 0; eye < 2 && cameras.eyes.on; eye++)
     {
-        eyeCams.at[eye]    = at[eye];
-        eyeCams.pitch[eye] = pitchDeg[eye];
-        eyeCams.yaw[eye]   = yawDeg[eye];
+        cameras.eyes.at[eye]    = at[eye];
+        cameras.eyes.pitch[eye] = pitchDeg[eye];
+        cameras.eyes.yaw[eye]   = yawDeg[eye];
     }
 }
 

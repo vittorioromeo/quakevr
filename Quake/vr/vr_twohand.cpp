@@ -1,3 +1,6 @@
+#include "vr_pose_hosts.hpp"
+#include "vr_svstatus.hpp"
+#include "vr_hand_observations.hpp"
 // vr_twohand.cpp -- see vr_twohand.hpp. Ported from the old engine's VR_Do2HAiming.
 //
 // A weapon is aimed two-handed when the other hand is empty, gripping, between the holding
@@ -518,7 +521,9 @@ void applySword(hands::State& s, const glm::vec3 (&originalRots)[2], int holding
     const bool wasHeld = th().shouldAim[holding];
     // (Flatscreen: let go as a gun's grip is, flatLetsGo; not at a wall, below.)
     const bool canGrab = client::grabbing(helping) && helperFree(helping) &&
-                         (wasHeld || !carry2h::reachesSkewered(CL_SeatIndex(), helping)) && !flatLetsGo(holding, helping);
+                         (wasHeld || !(svstatus::local().active &&
+                                       localpose::host().hands.reachesSkewered(CL_SeatIndex(), helping))) &&
+                         !flatLetsGo(holding, helping);
 
     // The grips (round 18). The grip point below the holding hand (GRIP_FOREGRIP): the blade along the
     // line from the helping hand through the holding hand. Unlike a gun's, it holds when the blade
@@ -1010,7 +1015,8 @@ bool startFree(const hands::State& s, const glm::vec3 (&originalRots)[2], int ho
 {
     if (!vr_weapon_grab_anywhere.value || slot < 0 || th().shouldAim[holding] || th().aimTransition[holding] > 0.f ||
         !client::grabbing(helping) || !helperFree(helping) || carrying(helping) || !candidate(helping) ||
-        !freshGrab(helping) || carry2h::reachesSkewered(CL_SeatIndex(), helping))
+        !freshGrab(helping) ||
+        (svstatus::local().active && localpose::host().hands.reachesSkewered(CL_SeatIndex(), helping)))
     {
         return false;
     }

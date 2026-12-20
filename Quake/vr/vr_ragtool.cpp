@@ -1,12 +1,9 @@
 #include "vr_lines.hpp"
 #include "vr_ragtool_session.hpp"
+#include "vr_ragtool_script.hpp"
 #include "vr_seat_observations.hpp"
 // vr_ragtool.cpp -- the ragdoll tool: see vr_ragtool.hpp and docs/vr-port/RAGTOOL.md.
 //
-// Adding a behaviour: a row in `behaviours` (its steps: the game's own calls, at times from the run's start). Adding a
-// setting to the registry: a row in `params` (its group, its cvar, its slider's range). The menu (vr_menu_ragtool.inc),
-// the console lists and the presets follow.
-
 #include "vr_ragtool.hpp"
 #include "vr_deathstudio.hpp"
 #include "q_types.h"
@@ -59,358 +56,16 @@ namespace
 namespace physics = qvr::ragtool::physics;
 
 using geom::vec;
-
-// ---- The behaviours ----
-
-enum class Op : uint8_t
-{
-    End,
-    Cmd,     // a console command (text: %d the subject's entity)
-    Place,   // the player put where the push comes from (vr_ragtool_dir plus arg degrees), placeGap units off
-    Hold,    // the virtual hand takes the part of vr_ragtool_hold (arg >= 0: that kind instead)
-    Lift,    // the hand's goal raised arg units
-    Drag,    // the hand's goal carried arg units away from the player's side
-    Flail,   // the held one flails (box3d::ragdollFlail)
-    Release, // the hand lets go
-    Parry,   // QC's parry stagger (VR_Parry_Ragdoll) from the player's side
-};
-
-struct Step
-{
-    float       at; // s from the run's start
-    Op          op;
-    float       arg;
-    const char* text;
-};
-
-constexpr int mostSteps = 6;
-
-struct Behaviour
-{
-    const char* name;
-    const char* label;
-    const char* help;
-    float       length; // s watched (0: vr_ragtool_length)
-    Step        steps[mostSteps];
-};
+using namespace ragtool::script;
 
 constexpr float  placeGap    = 64.f;  // units: the player this far off the subject when a push comes from him
 constexpr float  handSpeed   = 90.f;  // units/s: the virtual hand towards its goal
 constexpr float  stageAhead  = 160.f; // units: the subject this far ahead of where the player starts
 constexpr double settleFirst = 0.5;   // s: a fresh subject stands this long before its behaviour's steps begin
 
-const Behaviour behaviours[] = {
-    {"stand",
-     "Stand (Idle)",
-     "Spawned fresh and left standing: the start of every other run.",
-     2.f,
-     {{0.f, Op::End, 0.f, nullptr}}},
-    {"stagger",
-     "Shove Stagger and Balance Walk",
-     "vr_ragdoll_act stagger: a living stagger from a shove, his balance walk, then recovered.",
-     0.f,
-     {{0.2f, Op::Cmd, 0.f, "vr_ragdoll_act stagger %d"}, {0.f, Op::End, 0.f, nullptr}}},
-    {"stagger_fall",
-     "Stagger and Fall",
-     "vr_ragdoll_act stagger_fall: a stagger he loses: down, then up again.",
-     7.f,
-     {{0.2f, Op::Cmd, 0.f, "vr_ragdoll_act stagger_fall %d"}, {0.f, Op::End, 0.f, nullptr}}},
-    {"shove1",
-     "One-Hand Shove (Direction)",
-     "vr_knockdown_test 21 from Push From: the game's own open-palm shove (its push, stagger and chance).",
-     0.f,
-     {{0.1f, Op::Place, 0.f, nullptr}, {0.2f, Op::Cmd, 0.f, "vr_knockdown_test 21"}, {0.f, Op::End, 0.f, nullptr}}},
-    {"shove2",
-     "Two-Hand Shove (Direction)",
-     "vr_knockdown_test 22 from Push From: the two-handed shove.",
-     0.f,
-     {{0.1f, Op::Place, 0.f, nullptr}, {0.2f, Op::Cmd, 0.f, "vr_knockdown_test 22"}, {0.f, Op::End, 0.f, nullptr}}},
-    {"knockdown",
-     "Knockdown Fall (Direction)",
-     "vr_knockdown_test 0 from Push From: knocked down whatever the chance.",
-     6.f,
-     {{0.1f, Op::Place, 0.f, nullptr}, {0.2f, Op::Cmd, 0.f, "vr_knockdown_test 0"}, {0.f, Op::End, 0.f, nullptr}}},
-    {"getup",
-     "Knocked Down, Then Get Up",
-     "vr_ragdoll_act getup: down, and up again by the get-up's drive.",
-     8.f,
-     {{0.2f, Op::Cmd, 0.f, "vr_ragdoll_act getup %d"}, {0.f, Op::End, 0.f, nullptr}}},
-    {"rollover",
-     "Face Down: Roll Over and Get Up",
-     "Knocked down from behind Push From (on his face), then up at once (vr_knockdown_test 1): the get-up's roll over.",
-     9.f,
-     {{0.1f, Op::Place, 180.f, nullptr},
-      {0.2f, Op::Cmd, 0.f, "vr_knockdown_test 0"},
-      {2.5f, Op::Cmd, 0.f, "vr_knockdown_test 1"},
-      {0.f, Op::End, 0.f, nullptr}}},
-    {"crawl",
-     "Dying Crawl",
-     "vr_ragdoll_act crawl: shot down, he crawls away.",
-     8.f,
-     {{0.2f, Op::Cmd, 0.f, "vr_ragdoll_act crawl %d"}, {0.f, Op::End, 0.f, nullptr}}},
-    {"crawl_legless",
-     "Both Legs Cut Off: Crawl",
-     "vr_ragdoll_act cut_legs: no legs, he crawls on his arms.",
-     8.f,
-     {{0.2f, Op::Cmd, 0.f, "vr_ragdoll_act cut_legs %d"}, {0.f, Op::End, 0.f, nullptr}}},
-    {"death",
-     "Death: Shot in the Body",
-     "vr_ragdoll_act death_body: the death drive as he falls.",
-     0.f,
-     {{0.2f, Op::Cmd, 0.f, "vr_ragdoll_act death_body %d"}, {0.f, Op::End, 0.f, nullptr}}},
-    {"stumble",
-     "Death: Stumbling On",
-     "vr_ragdoll_act stumble: dying on the run.",
-     0.f,
-     {{0.2f, Op::Cmd, 0.f, "vr_ragdoll_act stumble %d"}, {0.f, Op::End, 0.f, nullptr}}},
-    {"flinch",
-     "Flinch (Body)",
-     "vr_ragdoll_act hit_body: a living hit's reaction.",
-     3.f,
-     {{0.2f, Op::Cmd, 0.f, "vr_ragdoll_act hit_body %d"}, {0.f, Op::End, 0.f, nullptr}}},
-    {"knee",
-     "Knee Buckle and Limp",
-     "vr_ragdoll_act hit_leg: a shot in his leg that doesn't kill.",
-     0.f,
-     {{0.2f, Op::Cmd, 0.f, "vr_ragdoll_act hit_leg %d"}, {0.f, Op::End, 0.f, nullptr}}},
-    {"hit_stagger",
-     "Hit Stagger: Strong Blow (Direction)",
-     "vr_knockdown_test 42 from Push From: a strong blow's stagger (Hits Unbalance), no damage.",
-     0.f,
-     {{0.1f, Op::Place, 0.f, nullptr}, {0.2f, Op::Cmd, 0.f, "vr_knockdown_test 42"}, {0.f, Op::End, 0.f, nullptr}}},
-    {"parry",
-     "Parry Stagger (Direction)",
-     "QC's VR_Parry_Ragdoll from Push From: a parried enemy's ragdoll stagger back (vr_parry_stagger s).",
-     0.f,
-     {{0.1f, Op::Place, 0.f, nullptr}, {0.2f, Op::Parry, 0.f, nullptr}, {0.f, Op::End, 0.f, nullptr}}},
-    {"struggle",
-     "Struggle in the Hand (Hold)",
-     "Knocked down, then held by the virtual hand at Hold: his struggle (swats, squirm, the head hold's arms over his "
-     "head, upright on an arm drag). Move the hand: the arrows, Page Up and Down.",
-     10.f,
-     {{0.1f, Op::Place, 0.f, nullptr},
-      {0.2f, Op::Cmd, 0.f, "vr_knockdown_test 0"},
-      {1.6f, Op::Hold, -1.f, nullptr},
-      {0.f, Op::End, 0.f, nullptr}}},
-    {"lift",
-     "Lifted by the Hand (Hold)",
-     "As Struggle, the hand then lifting him 40 units.",
-     10.f,
-     {{0.1f, Op::Place, 0.f, nullptr},
-      {0.2f, Op::Cmd, 0.f, "vr_knockdown_test 0"},
-      {1.6f, Op::Hold, -1.f, nullptr},
-      {2.2f, Op::Lift, 40.f, nullptr},
-      {0.f, Op::End, 0.f, nullptr}}},
-    {"drag",
-     "Dragged by the Hand (Hold)",
-     "As Struggle, the hand then dragging him 64 units towards you (Hold: Arm for the arm drag's upright).",
-     10.f,
-     {{0.1f, Op::Place, 0.f, nullptr},
-      {0.2f, Op::Cmd, 0.f, "vr_knockdown_test 0"},
-      {1.6f, Op::Hold, -1.f, nullptr},
-      {2.2f, Op::Drag, 64.f, nullptr},
-      {0.f, Op::End, 0.f, nullptr}}},
-    {"flail",
-     "Lifted: Flail",
-     "Knocked down, taken by the chest and lifted: his flail in the hands (box3d::ragdollFlail).",
-     8.f,
-     {{0.1f, Op::Place, 0.f, nullptr},
-      {0.2f, Op::Cmd, 0.f, "vr_knockdown_test 0"},
-      {1.6f, Op::Hold, 0.f, nullptr},
-      {1.7f, Op::Flail, 0.f, nullptr},
-      {1.7f, Op::Lift, 48.f, nullptr},
-      {0.f, Op::End, 0.f, nullptr}}},
-    {"guard",
-     "Guard the Head",
-     "vr_ragdoll_act guard: his arms up over his head.",
-     4.f,
-     {{0.2f, Op::Cmd, 0.f, "vr_ragdoll_act guard %d"}, {0.f, Op::End, 0.f, nullptr}}},
-    {"lava",
-     "Lava: Dying Flail",
-     "vr_ragdoll_act swim_lava: his flail in lava (forced on dry land).",
-     6.f,
-     {{0.2f, Op::Cmd, 0.f, "vr_ragdoll_act swim_lava %d"}, {0.f, Op::End, 0.f, nullptr}}},
-    {"drown",
-     "Drowning: Paddle",
-     "vr_ragdoll_act swim_water: his paddle (forced on dry land).",
-     6.f,
-     {{0.2f, Op::Cmd, 0.f, "vr_ragdoll_act swim_water %d"}, {0.f, Op::End, 0.f, nullptr}}},
-    {"throw",
-     "Two-Hand Throw (Judo)",
-     "vr_ragdoll_act throw: thrown over, then on his feet again.",
-     8.f,
-     {{0.2f, Op::Cmd, 0.f, "vr_ragdoll_act throw %d"}, {0.f, Op::End, 0.f, nullptr}}},
-};
-constexpr int behaviourTotal = static_cast<int>(sizeof(behaviours) / sizeof(behaviours[0]));
-
-// ---- The parameter registry ----
-
-enum Group : int
-{
-    GroupMotors,
-    GroupJoints,
-    GroupStagger,
-    GroupShove,
-    GroupGetUp,
-    GroupDeath,
-    GroupStruggle,
-    GroupParry,
-    GroupFlail,
-    GroupTotal
-};
-constexpr const char* groupNames[GroupTotal] =
-    {"Motors",
-     "Joint Groups",
-     "Stagger and Balance",
-     "Shove",
-     "Knockdown and Get-Up",
-     "Death and Crawl",
-     "Struggle",
-     "Parry and Hit Stagger",
-     "Flail, Liquids and Hand"};
-
-const ragtool::Param params[] = {
-    {GroupMotors, "vr_ragdoll_active_strength", "Strength", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupMotors, "vr_ragdoll_active_hertz", "Spring Rate (Hz)", 0.f, 20.f, 0.5f, "%.1f", false},
-    {GroupMotors, "vr_ragdoll_active_damping", "Damping", 0.f, 4.f, 0.05f, "%.2f", false},
-    {GroupMotors, "vr_ragdoll_active_torque", "Max Force", 0.f, 10.f, 0.1f, "%.1f", false},
-    {GroupMotors, "vr_ragdoll_active_fade", "Strength Lasts", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupMotors, "vr_ragdoll_joint_friction", "Joint Friction", 0.f, 10.f, 0.1f, "%.1f", false},
-    {GroupMotors, "vr_ragdoll_damping", "Body Damping", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupMotors, "vr_ragdoll_limits", "Joint Limits (All)", 0.25f, 2.f, 0.05f, "%.2f", true},
-    {GroupMotors, "vr_raggoals_gun_damping", "Downed Aim Damping", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupMotors, "vr_raggoals_gun_follow", "Downed Aim Speed (Hz)", 0.f, 5.f, 0.1f, "%.1f", false},
-    {GroupJoints, "vr_ragdoll_active_hertz_legs", "Legs: Spring", 0.f, 4.f, 0.05f, "%.2fx", false},
-    {GroupJoints, "vr_ragdoll_active_damping_legs", "Legs: Damping", 0.f, 4.f, 0.05f, "%.2fx", false},
-    {GroupJoints, "vr_ragdoll_active_torque_legs", "Legs: Max Force", 0.f, 4.f, 0.05f, "%.2fx", false},
-    {GroupJoints, "vr_ragdoll_limits_legs", "Legs: Limits", 0.25f, 2.f, 0.05f, "%.2fx", true},
-    {GroupJoints, "vr_ragdoll_active_hertz_torso", "Torso: Spring", 0.f, 4.f, 0.05f, "%.2fx", false},
-    {GroupJoints, "vr_ragdoll_active_damping_torso", "Torso: Damping", 0.f, 4.f, 0.05f, "%.2fx", false},
-    {GroupJoints, "vr_ragdoll_active_torque_torso", "Torso: Max Force", 0.f, 4.f, 0.05f, "%.2fx", false},
-    {GroupJoints, "vr_ragdoll_limits_torso", "Torso: Limits", 0.25f, 2.f, 0.05f, "%.2fx", true},
-    {GroupJoints, "vr_ragdoll_active_hertz_arms", "Arms: Spring", 0.f, 4.f, 0.05f, "%.2fx", false},
-    {GroupJoints, "vr_ragdoll_active_damping_arms", "Arms: Damping", 0.f, 4.f, 0.05f, "%.2fx", false},
-    {GroupJoints, "vr_ragdoll_active_torque_arms", "Arms: Max Force", 0.f, 4.f, 0.05f, "%.2fx", false},
-    {GroupJoints, "vr_ragdoll_limits_arms", "Arms: Limits", 0.25f, 2.f, 0.05f, "%.2fx", true},
-    {GroupJoints, "vr_ragdoll_active_hertz_head", "Head: Spring", 0.f, 4.f, 0.05f, "%.2fx", false},
-    {GroupJoints, "vr_ragdoll_active_damping_head", "Head: Damping", 0.f, 4.f, 0.05f, "%.2fx", false},
-    {GroupJoints, "vr_ragdoll_active_torque_head", "Head: Max Force", 0.f, 4.f, 0.05f, "%.2fx", false},
-    {GroupJoints, "vr_ragdoll_limits_head", "Head: Limits", 0.25f, 2.f, 0.05f, "%.2fx", true},
-    {GroupStagger, "vr_ragdoll_active_stagger", "Stagger (Switch)", 0.f, 1.f, 1.f, "%.0f", false},
-    {GroupStagger, "vr_ragdoll_active_stagger_lean", "Lean (deg)", 0.f, 60.f, 1.f, "%.0f", false},
-    {GroupStagger, "vr_ragdoll_active_stagger_push", "Push", 0.f, 5.f, 0.1f, "%.1f", false},
-    {GroupStagger, "vr_ragdoll_active_stagger_travel", "Travel", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupStagger, "vr_ragdoll_active_stagger_pin", "Pelvis Pin", 0.f, 5.f, 0.1f, "%.1f", false},
-    {GroupStagger, "vr_ragdoll_active_stagger_blend", "Blend (s)", 0.f, 1.f, 0.05f, "%.2f", false},
-    {GroupStagger, "vr_ragdoll_active_stagger_settle", "Settle", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupStagger, "vr_ragdoll_active_stagger_settle_time", "Settle Time (s)", 0.f, 2.f, 0.05f, "%.2f", false},
-    {GroupStagger, "vr_ragdoll_active_stagger_drop", "Drop (%)", 0.f, 60.f, 1.f, "%.0f", false},
-    {GroupStagger, "vr_ragdoll_active_stagger_steps", "Most Steps", 0.f, 12.f, 1.f, "%.0f", false},
-    {GroupStagger, "vr_ragdoll_active_stagger_lift", "Step Lift", 0.f, 0.6f, 0.02f, "%.2f", false},
-    {GroupStagger, "vr_ragdoll_active_stagger_crouch", "Crouch", 0.f, 0.25f, 0.01f, "%.2f", false},
-    {GroupStagger, "vr_ragdoll_active_stagger_arms", "Arm Flail", 0.f, 2.f, 0.05f, "%.2f", false},
-    {GroupStagger, "vr_ragdoll_active_stagger_legs", "Legs Bear Weight", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupStagger, "vr_ragdoll_active_stagger_stride", "Stride", 0.3f, 1.6f, 0.05f, "%.2f", false},
-    {GroupStagger, "vr_ragdoll_active_stagger_counterlean", "Counter-Lean (deg)", 0.f, 45.f, 1.f, "%.0f", false},
-    {GroupStagger, "vr_ragdoll_active_stagger_head", "Head Steady", 0.f, 1.f, 0.05f, "%.2f", false},
-    {GroupStagger, "vr_ragdoll_active_stagger_regrip", "Off Hand Regrip", 0.f, 0.8f, 0.05f, "%.2f", false},
-    {GroupStagger, "vr_ragdoll_active_stagger_width", "Step Width", 0.4f, 1.2f, 0.05f, "%.2f", false},
-    {GroupStagger, "vr_ragdoll_active_stagger_widen", "Step Widening", 0.f, 0.6f, 0.05f, "%.2f", false},
-    {GroupStagger, "vr_ragdoll_active_stagger_spread", "Feet Apart (shoulders)", 0.f, 2.5f, 0.05f, "%.2f", false},
-    {GroupStagger, "vr_ragdoll_active_balance_time", "Balance Time (s)", 0.f, 4.f, 0.05f, "%.2f", false},
-    {GroupStagger, "vr_ragdoll_active_balance_lean", "Balance Lean (deg)", 0.f, 45.f, 1.f, "%.0f", false},
-    {GroupShove, "vr_knockdown_chance", "Knockdown Chance", 0.f, 1.f, 0.05f, "%.2f", false},
-    {GroupShove, "vr_knockdown_onehand", "One-Hand Strength", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupShove, "vr_knockdown_twohand", "Two-Hand Strength", 0.f, 4.f, 0.05f, "%.2f", false},
-    {GroupShove, "vr_knockdown_push", "Push", 0.f, 4.f, 0.05f, "%.2f", false},
-    {GroupShove, "vr_shove_push_onehand", "One-Hand Push", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupShove, "vr_shove_push_twohand", "Two-Hand Push", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupShove, "vr_knockdown_shove_travel", "Shove Travel", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupShove, "vr_knockdown_shove_topple_angle", "Topple Angle (deg)", 0.f, 180.f, 5.f, "%.0f", false},
-    {GroupShove, "vr_knockdown_shove_topple_time", "Topple Time (s)", 0.f, 2.f, 0.05f, "%.2f", false},
-    {GroupShove, "vr_knockdown_shove_feet_lag", "Feet Lag (s)", 0.f, 1.f, 0.05f, "%.2f", false},
-    {GroupShove, "vr_knockdown_shove_max_spin", "Most Spin (deg/s)", 0.f, 720.f, 10.f, "%.0f", false},
-    {GroupShove, "vr_knockdown_shove_ledge_topple", "Ledge Topple (deg/s)", 0.f, 600.f, 10.f, "%.0f", false},
-    {GroupShove, "vr_knockdown_shove_ledge_push", "Ledge Push", 0.f, 1.5f, 0.05f, "%.2f", false},
-    {GroupShove, "vr_knockdown_shove_ledge_over", "Ledge Carry Past Edge", 0.f, 1.f, 0.05f, "%.2f", false},
-    {GroupShove, "vr_ragdoll_active_launch_spin", "Launch Spin", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupShove, "vr_ragdoll_active_air_flail", "Airborne Flail", 0.f, 2.f, 0.05f, "%.2f", false},
-    {GroupShove, "vr_ragdoll_active_ledge_hit", "Ledge: Hits Knock Hands Off", 0.f, 1.f, 1.f, "%.0f", false},
-    {GroupShove, "vr_ragdoll_active_ledge_hit_radius", "Ledge: Hand Hit Radius (u)", 0.f, 32.f, 1.f, "%.0f", false},
-    {GroupShove, "vr_ragdoll_active_ledge_hit_min", "Ledge: Least Hit (N s)", 0.f, 10.f, 0.1f, "%.1f", false},
-    {GroupShove, "vr_ragdoll_active_ledge_hit_cooldown", "Ledge: Regrab Cooldown (s)", 0.f, 5.f, 0.1f, "%.1f", false},
-    {GroupShove, "vr_ragdoll_active_ledge_hit_jerk", "Ledge: Hand Jerk (m/s)", 0.f, 5.f, 0.1f, "%.1f", false},
-    {GroupGetUp, "vr_knockdown_time_min", "Down at Least (s)", 0.f, 10.f, 0.25f, "%.2f", false},
-    {GroupGetUp, "vr_knockdown_time_max", "Down at Most (s)", 0.f, 10.f, 0.25f, "%.2f", false},
-    {GroupGetUp, "vr_knockdown_blend", "Blend (s)", 0.f, 1.f, 0.05f, "%.2f", false},
-    {GroupGetUp, "vr_knockdown_getup_speed", "Get-Up Speed", 0.1f, 3.f, 0.05f, "%.2f", false},
-    {GroupGetUp, "vr_knockdown_getup_force", "Get-Up Force", 0.f, 10.f, 0.1f, "%.1f", false},
-    {GroupGetUp, "vr_knockdown_getup_slope", "Get-Up Slope (deg)", 0.f, 60.f, 1.f, "%.0f", false},
-    {GroupGetUp, "vr_ragdoll_active_getup", "Active Get-Up (Switch)", 0.f, 1.f, 1.f, "%.0f", false},
-    {GroupGetUp, "vr_ragdoll_active_getup_pin", "Get-Up Pin", 0.f, 5.f, 0.1f, "%.1f", false},
-    {GroupGetUp, "vr_ragdoll_active_getup_blend", "Get-Up Blend (s)", 0.f, 1.f, 0.05f, "%.2f", false},
-    {GroupGetUp, "vr_ragdoll_active_getup_pace", "Get-Up Pace", 0.1f, 3.f, 0.05f, "%.2f", false},
-    {GroupGetUp, "vr_knockdown_wiggle", "Struggling Strength", 0.f, 3.f, 0.1f, "%.1f", false},
-    {GroupGetUp, "vr_knockdown_wiggle_frequency", "Struggling Rate (Hz)", 0.f, 4.f, 0.1f, "%.1f", false},
-    {GroupDeath, "vr_ragdoll_active_pin", "Death Pin", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupDeath, "vr_ragdoll_active_pin_time", "Pin Time (s)", 0.f, 2.f, 0.05f, "%.2f", false},
-    {GroupDeath, "vr_ragdoll_active_stumble", "Stumble From (u/s)", 0.f, 400.f, 10.f, "%.0f", false},
-    {GroupDeath, "vr_ragdoll_active_wound", "Hold the Wound (Chance)", 0.f, 1.f, 0.05f, "%.2f", false},
-    {GroupDeath, "vr_ragdoll_active_crawl", "Crawl (Chance)", 0.f, 1.f, 0.05f, "%.2f", false},
-    {GroupDeath, "vr_ragdoll_active_crawl_time", "Crawl Time (s)", 0.f, 10.f, 0.25f, "%.2f", false},
-    {GroupDeath, "vr_ragdoll_active_crawl_back", "Crawl on the Back", 0.f, 1.f, 1.f, "%.0f", false},
-    {GroupDeath, "vr_ragdoll_active_crawl_force", "Crawl Force", 0.f, 4.f, 0.05f, "%.2f", false},
-    {GroupDeath, "vr_ragdoll_active_writhe", "Writhe", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupDeath, "vr_ragdoll_active_dismember_time", "Dismembered Time (s)", 0.f, 10.f, 0.25f, "%.2f", false},
-    {GroupDeath, "vr_ragdoll_active_baked", "Death Animation (Chance)", 0.f, 1.f, 0.05f, "%.2f", false},
-    {GroupDeath, "vr_ragdoll_active_proc_push", "Topple Push (m/s)", 0.f, 8.f, 0.1f, "%.1f", false},
-    {GroupDeath, "vr_ragdoll_active_proc_steps", "Stumble Steps", 0.f, 6.f, 1.f, "%.0f", false},
-    {GroupDeath, "vr_ragdoll_active_proc_collapse", "Collapse Time", 0.2f, 3.f, 0.05f, "%.2f", false},
-    {GroupDeath, "vr_ragdoll_active_proc_light", "Force: Nails, Small Hits", 0.f, 2.f, 0.05f, "%.2f", false},
-    {GroupDeath, "vr_ragdoll_active_proc_shot", "Force: Shotguns", 0.f, 2.f, 0.05f, "%.2f", false},
-    {GroupDeath, "vr_ragdoll_active_proc_blast", "Force: Explosions", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupDeath, "vr_ragdoll_active_proc_melee", "Force: Blunt Melee", 0.f, 2.f, 0.05f, "%.2f", false},
-    {GroupDeath, "vr_ragdoll_active_proc_blade", "Force: Blades", 0.f, 2.f, 0.05f, "%.2f", false},
-    {GroupDeath, "vr_ragdoll_active_proc_stagger", "Steps: Stagger's Balance", 0.f, 1.f, 1.f, "%.0f", false},
-    {GroupDeath, "vr_ragdoll_active_death_flail", "Dying Flail", 0.f, 2.f, 0.05f, "%.2f", false},
-    {GroupDeath, "vr_ragdoll_active_death_air", "Falling Flail", 0.f, 2.f, 0.05f, "%.2f", false},
-    {GroupDeath, "vr_ragdoll_active_twitch_chance", "Twitch (Chance)", 0.f, 1.f, 0.05f, "%.2f", false},
-    {GroupDeath, "vr_ragdoll_active_twitch", "Twitches", 0.f, 8.f, 1.f, "%.0f", false},
-    {GroupDeath, "vr_ragdoll_active_twitch_strength", "Twitch Strength", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupDeath, "vr_ragdoll_active_fire_death", "Burning Death", 0.f, 2.f, 0.05f, "%.2f", false},
-    {GroupDeath, "vr_ragdoll_active_poison_death", "Poison Death", 0.f, 2.f, 0.05f, "%.2f", false},
-    {GroupStruggle, "vr_struggle_strength", "Strength", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupStruggle, "vr_struggle_speed", "Speed", 0.2f, 3.f, 0.05f, "%.2f", false},
-    {GroupStruggle, "vr_struggle_variation", "Variation", 0.f, 1.f, 0.05f, "%.2f", false},
-    {GroupStruggle, "vr_struggle_fatigue", "Fatigue (s)", 0.f, 60.f, 1.f, "%.0f", false},
-    {GroupStruggle, "vr_struggle_tired", "Tired Strength", 0.f, 1.f, 0.05f, "%.2f", false},
-    {GroupStruggle, "vr_struggle_bursts", "Bursts", 0.f, 1.f, 0.05f, "%.2f", false},
-    {GroupStruggle, "vr_struggle_blend", "Blend (s)", 0.f, 1.f, 0.05f, "%.2f", false},
-    {GroupStruggle, "vr_struggle_held_share", "Held Part's Share", 0.f, 1.f, 0.05f, "%.2f", false},
-    {GroupStruggle, "vr_struggle_swat", "Swats", 0.f, 2.f, 0.05f, "%.2f", false},
-    {GroupStruggle, "vr_struggle_squirm", "Squirm", 0.f, 2.f, 0.05f, "%.2f", false},
-    {GroupStruggle, "vr_struggle_look", "Look at You", 0.f, 1.f, 0.05f, "%.2f", false},
-    {GroupStruggle, "vr_struggle_look_strength", "Look Strength", 0.f, 0.9f, 0.05f, "%.2f", false},
-    {GroupStruggle, "vr_struggle_upright", "Upright on Arm Drag", 0.f, 2.f, 0.05f, "%.2f", false},
-    {GroupStruggle, "vr_struggle_frantic", "Frantic", 0.f, 2.f, 0.05f, "%.2f", false},
-    {GroupStruggle, "vr_struggle_flail", "Flail", 0.f, 2.f, 0.05f, "%.2f", false},
-    {GroupStruggle, "vr_struggle_arm_reach", "Arm Reach (deg)", 0.f, 180.f, 5.f, "%.0f", false},
-    {GroupParry, "vr_parry_stagger", "Parry Stagger (s)", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupParry, "vr_parry_stagger_min", "Stagger at Least", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupParry, "vr_parry_stagger_max", "Stagger at Most", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupParry, "vr_parry_stagger_heavy", "Heavy Stagger", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupParry, "vr_parry_wobble", "Wobble", 0.f, 2.f, 0.05f, "%.2f", false},
-    {GroupParry, "vr_hit_react_strength", "Hit Reaction Strength", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupParry, "vr_hit_react_time", "Hit Reaction Time", 0.f, 3.f, 0.05f, "%.2f", false},
-    {GroupFlail, "vr_ragdoll_active_flail", "Flail", 0.f, 4.f, 0.05f, "%.2f", false},
-    {GroupFlail, "vr_ragdoll_active_paddle", "Paddle", 0.f, 10.f, 0.1f, "%.1f", false},
-    {GroupFlail, "vr_toolgun_physgun_ragdoll_force", "Virtual Hand's Pull", 0.f, 10.f, 0.25f, "%.2f", false},
-};
-constexpr int paramTotal = static_cast<int>(sizeof(params) / sizeof(params[0]));
-
 // ---- The tool's state ----
 
-constexpr int mostModels = 128;
+using ragtool::mostModels;
 
 struct Run
 {
@@ -431,11 +86,8 @@ struct Run
     int       ragdollFrames{0}, frames{0};
 };
 
-struct Tool
+struct Tool : ragtool::Panel
 {
-    bool      on{false};
-    bool      flag{false};
-    bool      flagStarted{false};
     bool      wantMap{false}; // waiting for vr_ragtool_map to load
     bool      staged{false};  // the stage found (in this map)
     glm::vec3 home{0.f};      // the player's start
@@ -449,17 +101,11 @@ struct Tool
     bool      paused{false};
     int       steps{0}; // frames to run while paused
     bool      holding{false};
-    int       seat{}; // local seat which opened the shared workbench
     glm::vec3 hand{0.f}, handGoal{0.f};
     bool      timescaleSet{false};
     bool      flagsSet{false};
     Run       run;
-    // The models: the toolgun's spawn list's monsters with a rig, available now.
-    za::Array<int, mostModels> models{};
-    int                        modelCount{0};
-    bool                       listed{false};
-    int                        listings{0}; // the lists made (the menu's Ragdoll Tool page built again: modelsListed)
-    char                       status[256]{};
+    char      status[256]{};
 };
 Tool tool;
 
@@ -515,14 +161,9 @@ void listModels()
     return za::clamp(static_cast<int>(vr_ragtool_model.value), 0, za::max(tool.modelCount - 1, 0));
 }
 
-[[nodiscard]] const char* modelName(int row)
-{
-    return row >= 0 && row < tool.modelCount ? toolgun::spawnableName(tool.models[static_cast<za::SizeT>(row)]) : "?";
-}
-
 [[nodiscard]] int behaviourRow()
 {
-    return za::clamp(static_cast<int>(vr_ragtool_behaviour.value), 0, behaviourTotal - 1);
+    return za::clamp(static_cast<int>(vr_ragtool_behaviour.value), 0, ragtool::behaviourCount() - 1);
 }
 
 // Where a push comes from: the subject's facing turned by vr_ragtool_dir (and `extra`) degrees, flat.
@@ -586,7 +227,7 @@ void logRun(const char* why)
         "strength %.2f, pelvis travel %.1f u, lowest %.1f u over the floor, end %.1f u over it\n",
         r.count,
         behaviours[r.behaviour].name,
-        modelName(tool.subjectModel),
+        ragtool::modelLabel(tool.subjectModel),
         why,
         sv.qcvm.time - r.begun,
         r.frames ? r.ragdollFrames * 100 / r.frames : 0,
@@ -639,12 +280,12 @@ void makeSubject()
     edict_t* e = toolgun::spawnEntryAt(player(), tool.models[static_cast<za::SizeT>(row)], tool.stage, tool.stageYaw);
     if (!e)
     {
-        Con_Printf("ragtool: %s could not be spawned\n", modelName(row));
+        Con_Printf("ragtool: %s could not be spawned\n", ragtool::modelLabel(row));
         return;
     }
     tool.subject      = NUM_FOR_EDICT(e);
     tool.subjectModel = row;
-    Con_Printf("ragtool: %s spawned (entity %d, %s)\n", modelName(row), tool.subject, PR_GetString(e->v.classname));
+    Con_Printf("ragtool: %s spawned (entity %d, %s)\n", ragtool::modelLabel(row), tool.subject, PR_GetString(e->v.classname));
     if (tool.playAfterSpawn >= 0)
     {
         Run&      r     = tool.run;
@@ -804,7 +445,7 @@ void setStatus()
     q_snprintf(tool.status,
                sizeof(tool.status),
                "%s%s | %s %s | %s x%.2f%s",
-               modelName(tool.subjectModel),
+               ragtool::modelLabel(tool.subjectModel),
                tool.subject ? "" : " (none)",
                r.on ? behaviours[r.behaviour].label : behaviours[behaviourRow()].label,
                r.on ? va("%.1f s", sv.qcvm.time - r.begun) : "(ready)",
@@ -838,8 +479,9 @@ void save_f()
             "// Ragdoll tool preset (vr_ragtool_save %s): every registry setting; `// default` marks the changed ones.\n",
             name);
     int changed = 0;
-    for (const ragtool::Param& p : params)
+    for (int i = 0; i < ragtool::paramCount(); i++)
     {
+        const auto&   p = ragtool::param(i);
         const cvar_t* v = settingByName(p.cvar); // (a setting or a tuning constant)
         if (!v)
         {
@@ -856,7 +498,7 @@ void save_f()
                 differs ? "\"" : "");
     }
     fclose(f);
-    Con_Printf("ragtool: saved %d settings (%d changed) to %s\n", paramTotal, changed, path);
+    Con_Printf("ragtool: saved %d settings (%d changed) to %s\n", ragtool::paramCount(), changed, path);
 }
 
 void load_f()
@@ -892,8 +534,9 @@ void params_f()
 {
     const int only    = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : -1;
     int       missing = 0, changed = 0;
-    for (const ragtool::Param& p : params)
+    for (int i = 0; i < ragtool::paramCount(); i++)
     {
+        const auto&   p = ragtool::param(i);
         const cvar_t* v = settingByName(p.cvar); // (a setting or a tuning constant)
         missing += v ? 0 : 1;
         const bool differs = v && v->default_string && ZA_STRCMP(v->string, v->default_string) != 0;
@@ -902,7 +545,7 @@ void params_f()
         {
             Con_Printf("  [%d %s] %s = %s%s%s%s\n",
                        p.group,
-                       groupNames[p.group],
+                       ragtool::groupName(p.group),
                        p.cvar,
                        v ? v->string : "(missing)",
                        differs ? " (default " : "",
@@ -911,8 +554,8 @@ void params_f()
         }
     }
     Con_Printf("ragtool: %d settings in %d groups, %d changed, %d missing\n",
-               paramTotal,
-               static_cast<int>(GroupTotal),
+               ragtool::paramCount(),
+               ragtool::groupCount(),
                changed,
                missing);
 }
@@ -921,9 +564,10 @@ void reset_f()
 {
     const int only = Cmd_Argc() > 1 && ZA_STRCMP(Cmd_Argv(1), "all") != 0 ? Q_atoi(Cmd_Argv(1)) : -1;
     int       n    = 0;
-    for (const ragtool::Param& p : params)
+    for (int i = 0; i < ragtool::paramCount(); i++)
     {
-        cvar_t* v = settingByName(p.cvar);
+        const auto& p = ragtool::param(i);
+        cvar_t*     v = settingByName(p.cvar);
         if (v && v->default_string && (only < 0 || only == p.group))
         {
             Cvar_SetQuick(v, v->default_string);
@@ -937,8 +581,8 @@ void reset_f()
 
 void start_f()
 {
-    tool.on          = true;
-    tool.flagStarted = true;
+    tool.on            = true;
+    tool.pendingLaunch = false;
 
     tool.seat = Cmd_LocalSeat();
     listModels();
@@ -1001,7 +645,7 @@ void models_f()
 
 void behaviours_f()
 {
-    for (int i = 0; i < behaviourTotal; i++)
+    for (int i = 0; i < ragtool::behaviourCount(); i++)
     {
         Con_Printf("  %d: %s - %s\n", i, behaviours[i].name, behaviours[i].label);
     }
@@ -1009,14 +653,14 @@ void behaviours_f()
 
 [[nodiscard]] int findBehaviour(const char* name)
 {
-    for (int i = 0; i < behaviourTotal; i++)
+    for (int i = 0; i < ragtool::behaviourCount(); i++)
     {
         if (!ZA_STRCMP(behaviours[i].name, name))
         {
             return i;
         }
     }
-    return name[0] >= '0' && name[0] <= '9' ? za::clamp(Q_atoi(name), 0, behaviourTotal - 1) : -1;
+    return name[0] >= '0' && name[0] <= '9' ? za::clamp(Q_atoi(name), 0, ragtool::behaviourCount() - 1) : -1;
 }
 
 void play_f()
@@ -1137,36 +781,6 @@ int ownerSeat()
     return tool.on ? tool.seat : -1;
 }
 
-bool active()
-{
-    return tool.on;
-}
-
-bool flagGiven()
-{
-    return tool.flag;
-}
-
-void init()
-{
-    tool.flag = COM_CheckParm("-ragtool") != 0;
-    Cmd_AddCommand("vr_ragtool", start_f);
-    Cmd_AddCommand("vr_ragtool_exit", exit_f);
-    Cmd_AddCommand("vr_ragtool_models", models_f);
-    Cmd_AddCommand("vr_ragtool_behaviours", behaviours_f);
-    Cmd_AddCommand("vr_ragtool_play", play_f);
-    Cmd_AddCommand("vr_ragtool_spawn", spawn_f);
-    Cmd_AddCommand("vr_ragtool_pause", pause_f);
-    Cmd_AddCommand("vr_ragtool_step", step_f);
-    Cmd_AddCommand("vr_ragtool_hand", hand_f);
-    Cmd_AddCommand("vr_ragtool_grab", grab_f);
-    Cmd_AddCommand("vr_ragtool_params", params_f);
-    Cmd_AddCommand("vr_ragtool_reset", reset_f);
-    Cmd_AddCommand("vr_ragtool_save", save_f);
-    Cmd_AddCommand("vr_ragtool_load", load_f);
-    Cmd_AddCommand("vr_ragtool_status", ragtoolStatus_f);
-}
-
 void serverFrame()
 {
     if (!tool.on || !inGame())
@@ -1221,9 +835,9 @@ void serverFrame()
     stepRun();
 }
 
-void showSubject(float scale)
+static void showSubject(int seat, float scale)
 {
-    if (!tool.on || !inGame())
+    if (!owns(seat) || !inGame())
     {
         return;
     }
@@ -1247,11 +861,7 @@ void showSubject(float scale)
 }
 
 
-bool owns(int seat)
-{
-    return tool.on && tool.seat == seat;
-}
-bool cameraFocus(int seat, glm::vec3& focus)
+static bool cameraFocus(int seat, glm::vec3& focus)
 {
     if (!owns(seat) || !inGame())
         return false;
@@ -1277,72 +887,44 @@ bool cameraFocus(int seat, glm::vec3& focus)
 
     return true;
 }
-void moveGoal(const glm::vec3& delta)
+static void moveGoal(int seat, const glm::vec3& delta)
 {
-    tool.handGoal += delta;
+    if (owns(seat))
+        tool.handGoal += delta;
 }
-void cycleBehaviour()
-{
-    Cvar_SetValueQuick(&vr_ragtool_behaviour, static_cast<float>((behaviourRow() + 1) % behaviourTotal));
-
-    Con_Printf("ragtool: behaviour %s\n", behaviours[behaviourRow()].label);
-}
-void cycleModel()
-{
-    listModels();
-    Cvar_SetValueQuick(&vr_ragtool_model, static_cast<float>((modelRow() + 1) % za::max(tool.modelCount, 1)));
-    Cbuf_AddText("vr_ragtool_spawn\n");
-}
-int modelCount()
-{
-    return tool.listed ? tool.modelCount : 0;
-}
-
-int modelsListed()
-{
-    return tool.listings;
-}
-
-const char* modelLabel(int i)
-{
-    return modelName(i);
-}
-
-int behaviourCount()
-{
-    return behaviourTotal;
-}
-
-const char* behaviourLabel(int i)
-{
-    return i >= 0 && i < behaviourTotal ? behaviours[i].label : "?";
-}
-
-int groupCount()
-{
-    return GroupTotal;
-}
-
-const char* groupName(int g)
-{
-    return g >= 0 && g < GroupTotal ? groupNames[g] : "?";
-}
-
-int paramCount()
-{
-    return paramTotal;
-}
-
-const Param& param(int i)
-{
-    return params[za::clamp(i, 0, paramTotal - 1)];
-}
-
-const char* statusLine()
+static const char* status()
 {
     setStatus();
     return tool.status;
 }
+static void launch()
+{
+    tool.pendingLaunch = false;
+    Cbuf_InsertText("vr_ragtool\n");
+}
+
+void init()
+{
+    tool.pendingLaunch = COM_CheckParm("-ragtool") != 0;
+    install({&tool, launch, start_f, cameraFocus, moveGoal, showSubject, status});
+    if (isDedicated)
+        Cmd_AddCommand("vr_ragtool", start_f);
+    Cmd_AddCommand("vr_ragtool_exit", exit_f);
+    Cmd_AddCommand("vr_ragtool_models", models_f);
+    Cmd_AddCommand("vr_ragtool_behaviours", behaviours_f);
+    Cmd_AddCommand("vr_ragtool_play", play_f);
+    Cmd_AddCommand("vr_ragtool_spawn", spawn_f);
+    Cmd_AddCommand("vr_ragtool_pause", pause_f);
+    Cmd_AddCommand("vr_ragtool_step", step_f);
+    Cmd_AddCommand("vr_ragtool_hand", hand_f);
+    Cmd_AddCommand("vr_ragtool_grab", grab_f);
+    Cmd_AddCommand("vr_ragtool_params", params_f);
+    Cmd_AddCommand("vr_ragtool_reset", reset_f);
+    Cmd_AddCommand("vr_ragtool_save", save_f);
+    Cmd_AddCommand("vr_ragtool_load", load_f);
+    Cmd_AddCommand("vr_ragtool_status", ragtoolStatus_f);
+}
+
 } // namespace qvr::ragtool
 
 // Host_ServerFrame: nonzero while the tool holds the game still (paused, no step left to run).
@@ -1362,12 +944,4 @@ extern "C" int VR_RagtoolHolds(void)
         return 0;
     }
     return 1;
-}
-void qvr::ragtool::clientFrame()
-{
-    if (tool.flag && !tool.flagStarted)
-    {
-        tool.flagStarted = true;
-        Cbuf_InsertText("vr_ragtool\n"); // (next: ahead of what a script still has waiting)
-    }
 }

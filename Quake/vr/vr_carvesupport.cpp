@@ -8,16 +8,13 @@
 #include "q_types.h"
 #include "q_limits.h"
 #include "common.h"
-#include "cmd.h"
 #include "console.h"
 #include "bspfile.h"
 #include "protocol.h"
 #include "progs.h"
-#include "server.h"
 #include "gl_model.h"
 #include "vr_carvedecor.hpp"
 #include "vr_mem.hpp"
-#include "vr_progs.hpp"
 #include "vr_worldcells.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
@@ -43,17 +40,15 @@ constexpr float floorReach = 64.f;   // what a flame stands on: the first solid 
 constexpr float depths[2]{1.f, 5.f}; // an item's points: this far past the first solid unit, into it
 constexpr float sameSpot = 1.f;      // an entity, a sound, a light "at" an item: within this of its origin
 
-struct State
+struct State : Changes
 {
-    const qmodel_t*  world{nullptr};
-    za::U32          grid{0};     // cells::grid().made as the items were found (the same map started again: a new grid)
-    bool             fresh{true}; // every item looked at first
-    za::Vector<Item> items;
-    za::U32          cellsSerial{0}; // cells::serial() at the last look
-    za::U32          serial{1};      // counts the refreshes that changed an item
-    za::U32          serverSeen{0};
-    int              burning{-1}; // the fire spots that still burn, as the game last said (-1: not told yet)
-    cells::Taken     taken;       // (refresh's scratch)
+    const qmodel_t* world{nullptr};
+    za::U32         grid{0};     // cells::grid().made as the items were found (the same map started again: a new grid)
+    bool            fresh{true}; // every item looked at first
+    za::U32         cellsSerial{0}; // cells::serial() at the last look
+    za::U32         serial{1};      // counts the refreshes that changed an item
+    za::U32         serverSeen{0};
+    cells::Taken    taken; // (refresh's scratch)
 };
 State             state;                                                               // seat-shared: the one world's
 cells::Subscriber carveCells{"carve support", cells::KindBox | cells::KindBrush, 8.f}; // seat-shared: the world's
@@ -257,41 +252,13 @@ bool gone(const int item)
     return item >= 0 && static_cast<za::SizeT>(item) < state.items.size() && state.items[static_cast<za::SizeT>(item)].gone;
 }
 
-void serverFrame()
+Changes* takeChanges()
 {
-    if (!sv.active || sv.state != ss_active)
-    {
-        return;
-    }
     (void)refresh();
     if (state.serverSeen == state.serial)
-    {
-        return;
-    }
+        return {};
     state.serverSeen = state.serial;
-    const progs::ServerVm vm;
-    const func_t          fn = progs::bindings().FireSupportGone;
-    for (Item& it : state.items)
-    {
-        if (!it.gone || it.served || !fn)
-        {
-            continue;
-        }
-        it.served            = true;
-        const int       self = pr_global_struct->self, other = pr_global_struct->other;
-        const glm::vec3 away   = it.wall ? -it.into : glm::vec3{0.f};
-        pr_global_struct->time = static_cast<float>(qcvm->time);
-        pr_global_struct->self = EDICT_TO_PROG(qcvm->edicts);
-        for (int k = 0; k < 3; k++)
-        {
-            G_VECTOR(OFS_PARM0)[k] = it.origin[k];
-            G_VECTOR(OFS_PARM1)[k] = away[k];
-        }
-        PR_ExecuteProgram(fn);
-        state.burning           = static_cast<int>(G_FLOAT(OFS_RETURN));
-        pr_global_struct->self  = self;
-        pr_global_struct->other = other;
-    }
+    return &state;
 }
 
 void clientFrame()
@@ -322,11 +289,8 @@ bool view(const int item, ItemView& out)
     return true;
 }
 
-namespace
-{
-
 // vr_carve_support: the map's wall torches and standing flames, what each is mounted on, which lost it to a carve.
-void support_f()
+void report(int spots)
 {
     if (!ensure())
     {
@@ -347,11 +311,11 @@ void support_f()
                static_cast<int>(state.items.size()) - walls,
                none,
                out);
-    if (const float* spots = progs::bindings().fireSpots; spots && sv.active)
+    if (spots >= 0)
     {
         Con_Printf("  the game's static flames (fire spots): %d, still burning: %d\n",
-                   static_cast<int>(*spots),
-                   state.burning < 0 ? static_cast<int>(*spots) : state.burning);
+                   spots,
+                   state.burning < 0 ? spots : state.burning);
     }
     for (const Item& it : state.items)
     {
@@ -369,13 +333,6 @@ void support_f()
                        it.gone ? " -- gone" : "");
         }
     }
-}
-
-} // namespace
-
-void registerCommands()
-{
-    Cmd_AddCommand("vr_carve_support", support_f);
 }
 
 } // namespace qvr::carvesupport

@@ -1,3 +1,5 @@
+#include "vr_actor_tools.hpp"
+#include "vr_pose_hosts.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_seat_dispatch.hpp"
@@ -881,7 +883,7 @@ void info_f()
     }
 
     HostedLook result;
-    if (!hostedLook(CL_SeatIndex(), Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : -1, result))
+    if (!localpose::host().actors.look(CL_SeatIndex(), Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : -1, result))
         return;
     Con_Printf("  entity %d (%s), the client's look %d:\n", result.num, result.name, lookOf(result.num));
     describe(result.look);
@@ -2117,8 +2119,8 @@ void testFrame()
                    t.elites[2],
                    t.full);
         t.tally.check(same, name, "the three living elites' marker not all at full before the kill");
-        const float h0 = hurtToDeath(t.elites[0], 0.f, 0);   // (just past its health: a corpse or a ragdoll)
-        const float h1 = hurtToDeath(t.elites[1], 400.f, 2); // (400 a hit, its corpse hit twice more: overkilled)
+        const float h0 = localpose::host().actors.hurtToDeath(t.elites[0], 0.f, 0); // (just past its health: a corpse or a ragdoll)
+        const float h1 = localpose::host().actors.hurtToDeath(t.elites[1], 400.f, 2); // (400 a hit, its corpse hit twice more: overkilled)
         Con_Printf("humlook fadetest: killed %d (health %.0f, %s), overkilled %d (health %.0f, %s)\n",
                    t.elites[0],
                    h0,

@@ -1,3 +1,4 @@
+#include "vr_interactive_fixtures.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_seat_ctx.hpp"
 #include "mathlib.h"
@@ -231,6 +232,6 @@ void registerView()
             .thrownCount  = rubble::thrownCount,
         },
     };
-    attach(probes);
+    interactive::tests().start(probes);
 }
 } // namespace qvr::carveobs

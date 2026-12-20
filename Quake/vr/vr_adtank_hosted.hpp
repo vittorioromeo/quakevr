@@ -20,7 +20,7 @@ constexpr int             wornMax = 16;
 struct Link
 {
     int   tank{}, gun{}, wearer{};
-    float length{};
+    float length{}; // positive for a fuel hose, negative for a flail chain
 };
 void clearLinks();
 void receiveLink(const Link& link, bool present);

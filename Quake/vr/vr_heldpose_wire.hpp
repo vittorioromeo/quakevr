@@ -4,8 +4,18 @@
 namespace qvr::heldpose
 {
 // "vr_heldpose <version> <hand> <valueCount values>" (encode's order); another version's or count's is ignored.
-constexpr int commandVersion = 3; // (2: flagMag, B6b; 3: the carried grip, the leaving flip and slot, B11c)
-constexpr int valueCount     = 66;
+constexpr int commandVersion   = 3; // (2: flagMag, B6b; 3: the carried grip, the leaving flip and slot, B11c)
+constexpr int valueCount       = 66;
+constexpr int outOfEntityField = 58;
+// An ent number can exceed the hand coordinate limit even on small maps.
+// Positive range checks also reject NaN and infinity before decoding to integers.
+[[nodiscard]] constexpr bool validField(int index, float value, int maxEdicts)
+{
+    if (index == outOfEntityField)
+        return value >= 0.f && value < static_cast<float>(maxEdicts);
+    return value >= -256.f && value <= 256.f;
+}
+
 // One hand's ground spot (B3f): the weapon entity it is near a hotspot of (0 none) and that hotspot.
 struct Spot
 {
@@ -21,7 +31,7 @@ struct Placement
     int      presses{};
     Holsters holsters;
 };
-void acceptLocal(int slot, const Placement& pose);
+bool acceptLocal(int slot, const Placement& pose);
 void printServer();
 void serverCommands();
 void printGround(const Spot& spot, int nearest, int choice, float cosine, const glm::vec3& hand, const glm::vec3& rot);

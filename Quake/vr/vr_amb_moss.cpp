@@ -1,5 +1,6 @@
 // vr_amb_moss.cpp -- hanging moss and roots (ambmoss): see vr_amb_moss.hpp.
 
+#include "vr_body_queries.hpp"
 #include "vr_alloccount.h"
 #include "vr_amb_moss.hpp"
 #include "vr_carvedecor.hpp"
@@ -1359,9 +1360,9 @@ void gatherPushers(const SeatCtx& ctx)
             addPusher(camPos, g.x, g.y, g.z, g.z, r);
         }
     }
-    box3d::forEachNearbyBody(camPos,
-                             drawDistance(),
-                             [&](const glm::vec3& pos, float radius, const glm::vec3& velocity, float, float halfHeight)
+    bodyview::local().forEachNearbyBody(camPos,
+                                        drawDistance(),
+                                        [&](const glm::vec3& pos, float radius, const glm::vec3& velocity, float, float halfHeight)
     {
         addPusher(camPos, pos.x, pos.y, pos.z - halfHeight * 0.5f, pos.z + halfHeight * 0.5f, radius + 2.f, glm::vec2{velocity});
     });

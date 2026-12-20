@@ -15,6 +15,7 @@
 #include "vr_api_runtime.h"
 #include "vr_tracy.h"
 #include "vr_profile_systems.hpp"
+#include "vr_host_status.h"
 #include "sys.h"
 #include "common.h"
 #include "cvar.h"
@@ -93,6 +94,7 @@ struct GlMarkerStack
 };
 struct ProfilerHost
 {
+    qvr::profile::Sample      sample{};
     const qvr::profile::View* graphics{};
     GlMarkerStack             markers{};
 };
@@ -1345,8 +1347,9 @@ int onHostError()
     return open;
 }
 
-void init()
+void initCapture(Sample sample)
 {
+    profiler.sample = sample;
     VR_TracyInit();
 
     capture.nodes.clear();
@@ -1380,13 +1383,17 @@ const char* currentScope()
     return capture.stack.empty() ? nullptr : capture.nodes[capture.stack.back().node].name;
 }
 } // namespace qvr::profile
-void qvr::profile::frame(const char* map, systems::Counts frameCounts)
+extern "C" void VR_ProfileFrame()
 {
+    profile::systems::Counts frameCounts{};
+    if (vr_profile_on && profiler.sample)
+        profiler.sample(frameCounts);
     VR_TracyFrame();
     glMarkerFrame();
     using namespace qvr::profile;
-    if (profiler.graphics)
-        map = profiler.graphics->beginFrame();
+    const char* map = profiler.graphics ? profiler.graphics->beginFrame()
+                      : VR_HostsWorld() ? VR_HostMapName()
+                                        : nullptr;
     if (capture.nodes.empty())
     {
         return; // (B13: a dedicated server's frames too -- the CPU of many players; no GL there: capture.gpuOk stays false)

@@ -1,3 +1,5 @@
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Sin.hpp"
 // vr_weather_test.cpp -- the weather's own test (vr_weather_test.hpp).
 
 #include "tunables/vr_tunables_rain.hpp"

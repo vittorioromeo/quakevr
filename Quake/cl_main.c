@@ -52,6 +52,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_profile.h"
 #include "glquake.h"
 #include "host.h"
+#include "host_session.h" // QVR: close the local world synchronously
 #include "vr/vr_alloccount.h"
 #include "SDL_clipboard.h"
 #include "SDL_timer.h"
@@ -144,7 +145,7 @@ void CL_ClearState (void)
 {
 	// QVR: was CSQC_Shutdown run here (Quake VR runs no CSQC)
 	if (!VR_HostsWorld () /* QVR: local server */)
-		Host_ClearMemory ();
+		Host_Session ()->clearMemory (); // QVR: synchronous local lifecycle
 
 // wipe the entire cl structure
 	CL_FreeState ();
@@ -243,10 +244,11 @@ void CL_Disconnect (void)
 		NET_Close (cls.netcon);
 
 		cls.state = ca_disconnected;
-		if (VR_HostsWorld () /* QVR: local server */)
-			Host_ShutdownServer(false);
+		// QVR BEGIN: disconnect the local world and reset the primary seat
+		if (VR_HostsWorld ())
+			Host_Session ()->shutdown (false); // QVR: listen host only
 		if (CL_SeatIndex () == 0)
-			VR_CrouchDisconnected (); // QVR: a game left (CL_EstablishConnection comes through here again)
+			VR_CrouchDisconnected (); // QVR END: a game left (CL_EstablishConnection comes through here again)
 	}
 
 	cls.demoplayback = cls.timedemo = false;
@@ -271,7 +273,7 @@ void CL_Disconnect_f (void)
 	BGM_Stop ();
 	CDAudio_Stop ();
 	if (VR_HostsWorld () /* QVR: local server */)
-		Host_ShutdownServer (false);
+		Host_Session ()->shutdown (false); // QVR: listen host only
 }
 
 

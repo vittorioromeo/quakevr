@@ -55,10 +55,9 @@ struct BloodState
     int    frame{-1}, nextHit{0};
     bool   alive{false};
     // (sysprefs, part A Damage 10) QVR_SVC_DAMAGEFROM's point for the svc_damage after it
-    glm::vec3 pendingFrom{0.f};
-    bool      pending{false};
-    int       told{0};         // QVR_SVC_DAMAGEFROM messages read (vr_blood_info: the tests)
-    int       lastNeutral{-1}; // the last hit's: 1 no direction, 0 a direction (-1 none yet)
+    bool pending{false};
+    int  told{0};         // QVR_SVC_DAMAGEFROM messages read (vr_blood_info: the tests)
+    int  lastNeutral{-1}; // the last hit's: 1 no direction, 0 a direction (-1 none yet)
 };
 [[nodiscard]] BloodState& st()
 {
@@ -157,32 +156,6 @@ void advance()
     for (Hit& hit : b.hits)
         if (vr_blood_hit.value == 0.f)
             hit = {};
-}
-float encodedCoordinate(float value)
-{
-    // Match MSG_WriteCoord / MSG_ReadCoord, including the RMQ coordinate flags.
-    if (cl.protocolflags & PRFL_FLOATCOORD)
-        return value;
-    if (cl.protocolflags & PRFL_INT32COORD)
-        return Q_rint(value * 16.f) * (1.f / 16.f);
-    if (cl.protocolflags & PRFL_24BITCOORD)
-        return static_cast<short>(value) + static_cast<byte>(static_cast<int>(value * 255.f) % 255) * (1.f / 255.f);
-    return static_cast<short>(Q_rint(value * 8.f)) * (1.f / 8.f);
-}
-bool neutralSource(const float* from, const glm::vec3& delta)
-{
-    if (glm::dot(delta, delta) < 24.f * 24.f || (from[0] == 0.f && from[1] == 0.f && from[2] == 0.f))
-        return true;
-    // A listen server can identify self/world/owned projectile damage without changing
-    // svc_damage or the existing hand/view-kick hooks. Match the packet source first:
-    // remote servers and demos have no ownership information and retain their direction.
-    glm::vec3  centre;
-    const auto ctx = seat::currentCtx({});
-    if (cls.demoplayback || !hostedNeutralSource(ctx.index(), ctx.viewEntity(), centre))
-        return false;
-    for (int i = 0; i < 3; ++i)
-        centre[i] = encodedCoordinate(centre[i]);
-    return glm::length(centre - geom::vec(from)) <= 0.0001f;
 }
 glm::vec4 projection(const float* angles)
 {
@@ -338,7 +311,7 @@ void parseDamageFrom()
 {
     BloodState& b = st();
     for (int i = 0; i < 3; ++i)
-        b.pendingFrom[i] = MSG_ReadCoord(cl.protocolflags);
+        (void)MSG_ReadCoord(cl.protocolflags); // wire compatibility: this point is always the victim's origin
     b.pending = !msg_badread;
     b.told++;
 }
@@ -347,17 +320,14 @@ void onDamage(int armor, int blood, const float* from)
     auto&      sb      = st();
     const bool pending = sb.pending;
     sb.pending         = false;
-    const float given[3]{sb.pendingFrom.x, sb.pendingFrom.y, sb.pendingFrom.z};
     advance();
     if (!playable() || vr_blood_hit.value == 0.f || armor + blood <= 0 || cl.viewentity < 1 ||
         cl.viewentity >= cl.num_entities)
         return;
-    if (pending && from)
-        from = given;
     const entity_t& player = cl_entities[cl.viewentity];
     glm::vec3 d = from ? glm::vec3{from[0] - player.origin[0], from[1] - player.origin[1], from[2] - player.origin[2]}
                        : glm::vec3{0.f};
-    if (!from || neutralSource(from, d) || d.x != d.x || d.y != d.y || d.z != d.z)
+    if (pending || neutralSource(from, d) || d.x != d.x || d.y != d.y || d.z != d.z)
         d = {0.f, 0.f, 0.f};
     else
         d = glm::normalize(d);

@@ -36,11 +36,13 @@ constexpr int schemeCount = 4;
 
 [[nodiscard]] const char* name(int scheme); // "none", "headset", "kbm", "gamepad"
 
-[[nodiscard]] int current();   // the current seat's scheme now
+[[nodiscard]] int current(const SeatCtx& ctx); // the current seat's scheme now
 void send(const SeatCtx& ctx); // the current seat's client, each move: its scheme to its server when it changed
 
+#ifdef QVR_SERVER_TU
 [[nodiscard]] int schemeByte(int slot); // the server: slot's scheme as QVR_SVC_PLAYERPOS sends it (0: none)
 void              init();               // the "vr_scheme" client command
+#endif
 
 // One shape of an icon: four corners (in order round it; a triangle repeats one) in the icon's 24 x 16 box (x right,
 // y down); `cut` a dark cut-out drawn over the filled shapes.

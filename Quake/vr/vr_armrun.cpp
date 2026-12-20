@@ -831,7 +831,7 @@ void armrunTest_f()
 
 void testKeepInRoom()
 {
-    const auto p = localmotion::hosted(CL_SeatIndex());
+    const auto p = localmotion::host().sample(CL_SeatIndex());
     if (!p.valid)
     {
         return;
@@ -861,7 +861,7 @@ void testTick()
     ArmrunTest& t = test;
     if (t.phase == -2)
     {
-        const auto p = localmotion::hosted(CL_SeatIndex());
+        const auto p = localmotion::host().sample(CL_SeatIndex());
         if (p.valid && vrActive() && cls.signon == SIGNONS && hands::current().valid)
         {
             testBegin(p);
@@ -873,7 +873,7 @@ void testTick()
         }
         return;
     }
-    if (!localmotion::hosted(CL_SeatIndex()).valid || !vrActive())
+    if (!localmotion::host().sample(CL_SeatIndex()).valid || !vrActive())
     {
         testCheck(false, "the map or the headset went away");
         testEnd();
@@ -1141,7 +1141,7 @@ void testTick()
             // The server's ground speed over the last half second of 2.5 s (the crouch eased in, a sprint reached):
             // standing, the stick's asked speed; crouched for real, that times vr_crouch_speed_scale, never over 90%
             // of the stealth AI's footsteps (the run's cap, the scale of sv_maxspeed, is the asked run's times it).
-            const auto p = localmotion::hosted(CL_SeatIndex());
+            const auto p = localmotion::host().sample(CL_SeatIndex());
             if (ran >= 2 * testFps && p.valid)
             {
                 t.speedSum += za::sqrt(p.velocity[0] * p.velocity[0] + p.velocity[1] * p.velocity[1]);

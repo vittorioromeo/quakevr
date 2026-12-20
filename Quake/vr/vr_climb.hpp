@@ -180,10 +180,6 @@ bool takeState(edict_t* ent, TakeRules& r, TakeMemory& m);
 // `r` the frame's rules, its noGrabLeft counted down) -> 0 none; 1 a hold on the world taken (b.hang: the next moves
 // hang); 2 a hold that moves taken (his frame's hang from the next frame: the frame's moves stop here).
 int moveTake(edict_t* ent, pmove::Body& b, TakeRules& r, const pmove::Input& in);
-// Client (a remote client's replay, MP B8j part 2): the same take on the world alone, his replayed body `b` (a hold
-// taken: b.hang), `m` and `r` the state's, kept through the moves.
-void replayTake(pmove::Body& b, TakeMemory& m, TakeRules& r, const pmove::Input& in, float metresToUnits);
-
 // Server: the player's holds as stats (STAT_QVR_CLIMB*), for the drawn hands.
 void calcStats(edict_t* ent, int* statsi);
 

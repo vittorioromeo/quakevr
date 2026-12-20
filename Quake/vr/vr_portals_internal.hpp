@@ -101,14 +101,26 @@ namespace qvr::portals::detail
 // vr_portals.cpp
 [[nodiscard]] bool                 enabled();
 extern mem::Scratch<PortalScratch> scratch;
-extern za::Vector<Side>            sides;
-extern za::Vector<Side>            exits;
-extern const qmodel_t*             builtFor;
-extern int                         builtGeneration;
-extern float                       builtPairExits;
-void                               build();
-[[nodiscard]] bool                 current();
-[[nodiscard]] glm::vec3            nearestPoint(const Side& sd, const glm::vec3& p);
+bool                               hostedMap(const qmodel_t* world);
+struct ServerGates : GateSet
+{
+    const qmodel_t* builtFor        = nullptr;
+    int             builtGeneration = -1;
+    float           builtPairExits  = -1.f;
+    unsigned        builds          = 0;
+    unsigned        state           = 0;
+    // The last published trigger flags. The renderer can refresh its
+    // own openForModels between sends without consuming network changes.
+    za::Vector<byte> flags;
+    auto             members()
+    {
+        return mem::list(sides, exits, builtFor, builtGeneration, builtPairExits, builds, state, flags);
+    }
+};
+extern mem::Cache<ServerGates> gateWorld;
+void                           build();
+[[nodiscard]] bool             current();
+[[nodiscard]] glm::vec3        nearestPoint(const Side& sd, const glm::vec3& p);
 
 // vr_portals_gates.cpp
 ClientState&            crossingState(edict_t* ent);
@@ -140,6 +152,8 @@ bool               unstickMonster(edict_t* ent, ClientState& cs);
 
 namespace qvr::portals
 {
+bool      reportReach(int seat);
+glm::vec3 hostedPull(const glm::vec3&, const glm::vec3&);
 
 // vr_portals_gates.cpp
 void stuck_f();
@@ -164,7 +178,6 @@ glm::vec3 aiGateVec(int gate, int what, const glm::vec3& p);
 int aiImage(edict_t* observer, edict_t* target, const glm::vec3& from, const glm::vec3& point, int gate, glm::vec3& image);
 void      pullSearchOrigins(const glm::vec3& from, za::Vector<glm::vec3>& out, float range);
 glm::vec3 pullImage(const glm::vec3& from, const glm::vec3& point, int* gate);
-glm::vec3 pullImageSeen(const glm::vec3& from, const glm::vec3& point);
 int       aiRoute(edict_t* entity);
 
 } // namespace qvr::portals
