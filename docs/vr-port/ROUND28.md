@@ -16429,7 +16429,7 @@ included (about 30 ns each).
 - **(b) Mirrored lights** out of reach or behind the surface are skipped before their exp and smoothstep.
 - **Memory:** the PC's rain map twice as large (8 more bytes a cell, 10 MB more at the very most, on the GPU and in RAM).
 - **Proof:** a measuring patch worked every wet pixel out both ways in the same frame and compared the bits of all that leaves
-  the block: 0 of 0.4 to 0.9 million pixels differ in each of 24 views, flat and headset; made wrong on purpose the check
+  the block: 0 of 0.2 to 0.9 million pixels differ in each of 24 views, flat and headset; made wrong on purpose the check
   sees it. The weather test has a check that no cell's reach leaves out a cell near it.
 - **Tried and dropped:** blocks of 2 x 2 cells in a mip level (settled only 13 to 40 %); places outside the rain map (none seen).
 - **Read, nothing to build:** the map lights' shadows already skip lights with no moving caster on the CPU and faces
