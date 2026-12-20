@@ -447,15 +447,17 @@ TEXTURES = [
 
 # ---- the palette and the WAD
 class Quantizer:
-    def __init__(self, palette):
+    def __init__(self, palette, only=None):
+        """only: the lit texels' entries to choose from (default: all 224)."""
         self.pal = np.array(palette, float)
         self.weight = np.array((0.30, 0.59, 0.11))
+        self.lit = np.arange(224) if only is None else np.array(only)
 
     def __call__(self, img, full):
         """Nearest palette entries: 0..223 for lit texels, 224..254 for the fullbright ones."""
         flat = np.clip(img, 0, 255).reshape(-1, 3)
         d = (((flat[:, None, :] - self.pal[None, :255, :]) ** 2) * self.weight).sum(-1)
-        lit_i = d[:, :224].argmin(1)
+        lit_i = self.lit[d[:, self.lit].argmin(1)]
         full_i = d[:, 224:].argmin(1) + 224
         return np.where(full.reshape(-1), full_i, lit_i).astype(np.uint8)
 
