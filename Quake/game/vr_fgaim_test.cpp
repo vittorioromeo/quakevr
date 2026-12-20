@@ -16,6 +16,7 @@
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "decls/vr.h"
+#include "decls/vr_carry.h"
 #include "decls/vr_util.h"
 #include "gview/vr_fgaim_test.h"
 #include "game_fields.h"
