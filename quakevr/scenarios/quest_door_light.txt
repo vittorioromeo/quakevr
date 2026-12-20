@@ -1,0 +1,8 @@
+# quest_door_light: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title A door at the edge of the view lit alike in both eyes (Quest)
+map e1m1
+god
+cmd notarget
+cmd setpos 330 575 30 0 180 0
+cmd vr_gl_world_dlmap_testlight 310 575 60 200 1 1 1
+hint You stand before a door with a bright light beside you. Turn your head slowly to either side until the door is at the very edge of your view, closing one eye and then the other: the door stays lit in both.
