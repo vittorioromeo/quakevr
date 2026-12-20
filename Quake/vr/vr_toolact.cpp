@@ -38,6 +38,17 @@
 
 namespace qvr::toolact
 {
+[[nodiscard]] bool holdsToolgun(edict_t* p)
+{
+    if (!p || p->free || p->v.health <= 0.f)
+    {
+        return false;
+    }
+    return static_cast<int>(p->v.weapon) == toolgun::weaponId ||
+           static_cast<int>(progs::fieldFloatOr(p, progs::fields().weapon2, 0.f)) == toolgun::weaponId;
+}
+
+
 namespace
 {
 
@@ -196,16 +207,6 @@ int fromNumbers(Action& a, const float (&in)[numberCount])
     }
     ZA_ASSERT(n == numberCount);
     return n;
-}
-
-[[nodiscard]] bool holdsToolgun(edict_t* p)
-{
-    if (!p || p->free || p->v.health <= 0.f)
-    {
-        return false;
-    }
-    return static_cast<int>(p->v.weapon) == toolgun::weaponId ||
-           static_cast<int>(progs::fieldFloatOr(p, progs::fields().weapon2, 0.f)) == toolgun::weaponId;
 }
 
 // The one door: an action served for `actor` (trusted: the host's own, no toolgun needed).

@@ -15,7 +15,8 @@ Tests:
              at the later ones' acks (under 1.5 round trips); both arrive. (B13) A two-chunk one's first chunk overtaken
              by the second, whose ack reaches the server after the first's: the message and the next one arrive
              (NetQuake's receiver dropped the overtaking chunk but acked it: the window stalled).
-    hoses / hoses_poison   dedicated fuel tanks, hose links, severed stubs and worn tanks on two clients
+    hoses / hoses_poison   dedicated fuel tanks, hose links, severed stubs, worn tanks and flail chains
+    maplabels   a remote seat's setup values and toolgun-only permanent labels across multiple pages
     armed    (B12) six armed humanoids ahead of B in vrtesthall, idle and in combat: B's link down by kind (vr_net_bytes)
              with their poses outside his snapshot (vr_net_snapposes 0) and in it, under the budgets; under vr_net_rate
              6000: his link within it, a snapshot every datagram, the nearest poses more often than the farthest.
@@ -1147,6 +1148,34 @@ def hubmode(s):
     _, own = b.wait(r'"vr_activestartpaknameidx" is "', 20, since, "B's own choice")
     s.check("B's own choice was another one all along", '"3"' in own, own.strip())
     s.check("no Host_Error on either", a.find(r"Host_Error", 0) is None and b.find(r"Host_Error", 0) is None, "")
+
+
+def maplabels(s):
+    """Fixed setup boards, different values per view and toolgun-only permanent labels."""
+    folder = os.path.join(s.base, "quakevr", "mapcheck_test", "boards", "quakevr")
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "vrtesthall.ent"), "w", encoding="ascii") as f:
+        f.write("// next 22\n")
+        for i in range(1, 22):
+            f.write('{\n"_permanent" "%d"\n"classname" "info_notnull"\n"origin" "-100 -404 16"\n}\n' % i)
+
+    srv, a, b, ea, _ = join(s, flat="A", level="vrtesthall",
+                            srv_first="vr_toolgun_permanent_dir mapcheck_test/boards",
+                            b_first="developer 1;vr_weapon_grip_mode 1")
+    b.wait(r"map labels: 15 boards, 0 permanent", 10, 0, "setup boards received")
+    start = a.mark()
+    a.cmd("vr_setup_option list")
+    _, line = a.wait(r"vr_setup_option: flatscreen play 1, VR-only screens greyed last frame \d+",
+                     10, start, "A's local screen values")
+    s.check("VR-only boards greyed for A", int(line.split()[-1]) == 11, line.strip())
+    s.check("no permanent labels without a toolgun",
+            not any(re.search(r"map labels: .* [1-9]\d* permanent", l) for l in b.lines), "")
+    start = b.mark()
+    b.cmd("impulse 169")
+    _, line = b.wait(r"map labels: 15 boards, 21 permanent", 10, start, "B receives both pages")
+    s.check("all permanent labels received after taking the toolgun", True, line.strip())
+    there, _ = toolgun_seen(b, ea)
+    s.check("B sees A after toolgun equipped", there, str(there))
 
 
 def mapcheck(s):
@@ -15350,6 +15379,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             hubmode(s)
         elif test == "mp_campfollow":
             campfollow(s)
+        elif test == "mp_maplabels":
+            maplabels(s)
         elif test == "mp_mapcheck":
             mapcheck(s)
         elif test == "mp_navfollow":
@@ -15636,6 +15667,7 @@ SUITE = [
     ("mp_campaign_listen", ()),
     ("mp_campfollow", ()),
     ("mp_hubmode", ()),
+    ("mp_maplabels", ()),
     ("mp_mapcheck", ()),
     ("mp_flow", ()),
     ("mp_rejoin", ()),
@@ -15741,7 +15773,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["flatparry", "seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "hoses", "hoses_poison", "retransmit", "version", "portal_turn", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "hubmode", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "flatpress", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "holstersway", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "cutmode", "cutmode_vr", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "telecarve", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodobsidian", "geomodskyhole", "grassfire", "mossfire", "slide_grass"])
+    ap.add_argument("test", choices=["maplabels", "flatparry", "seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "hoses", "hoses_poison", "retransmit", "version", "portal_turn", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "hubmode", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "flatpress", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "holstersway", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "cutmode", "cutmode_vr", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "telecarve", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodobsidian", "geomodskyhole", "grassfire", "mossfire", "slide_grass"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")

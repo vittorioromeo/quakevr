@@ -33,6 +33,7 @@
 //     with it, the desktop's key seat 1's.
 // Verdict "seat_mixed_test: N passed, M failed".
 #include "vr_local_motion.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_avatar_hosted.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_seat_observations.hpp"
@@ -1094,22 +1095,26 @@ void testFrame()
                 check(!Key_SeatOf(1)->down[testKey], "the desktop key let go in seat 2");
             }
             {
-                // nameicons: each seat's control scheme (its marker's icon on the other's screen), at the server too
-                int scheme[2]{};
+                // Verify the icons the other seat actually received via QVR_SVC_PLAYERPOS2.
+                int scheme[2]{}, seen[2]{};
                 for (int s = 0; s < 2; s++)
                 {
-                    const Scope in(at(s));
-                    scheme[s] = playerscheme::current();
+                    const int other = serverSlot(1 - s);
+                    withLocalSeat(s,
+                                  [&](const SeatCtx& ctx)
+                    {
+                        scheme[s] = playerscheme::current(ctx);
+                        if (other >= 0 && other < MAX_SCOREBOARD)
+                            seen[1 - s] = ctx.client().qvr_playerscheme[other];
+                    });
                 }
                 check(scheme[0] == playerscheme::Headset && scheme[1] == playerscheme::KeyboardMouse &&
-                          playerscheme::schemeByte(qvr::localmotion::host().serverSlot(0)) == scheme[0] &&
-                          playerscheme::schemeByte(qvr::localmotion::host().serverSlot(1)) == scheme[1],
-                      va("seat 1's control scheme the headset, the desk seat's keyboard and mouse (%s, %s; the server's "
-                         "%s, %s)",
+                          seen[0] == scheme[0] && seen[1] == scheme[1],
+                      va("seat 1's control scheme the headset, the desk seat's keyboard and mouse (%s, %s; received %s, %s)",
                          playerscheme::name(scheme[0]),
                          playerscheme::name(scheme[1]),
-                         playerscheme::name(playerscheme::schemeByte(qvr::localmotion::host().serverSlot(0))),
-                         playerscheme::name(playerscheme::schemeByte(qvr::localmotion::host().serverSlot(1)))));
+                         playerscheme::name(seen[0]),
+                         playerscheme::name(seen[1])));
             }
             Cbuf_AddText("screenshot\n"); // (later: its visor booted, after its walk and turn)
             IN_MockPad(testPad, true);

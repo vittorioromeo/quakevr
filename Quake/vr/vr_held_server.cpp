@@ -1,3 +1,4 @@
+#include "vr_setup_hosted.hpp"
 #include "vr_flail_pose.hpp"
 #include "vr_grip_measure.hpp"
 #include <stdio.h>
@@ -1934,5 +1935,6 @@ extern "C" void VR_WriteHeldPlaces(sizebuf_t* msg, client_t* client)
         }
     }
     VR_SnapTake(msg, at, netsnap::heldKey);
+    qvr::mapui::write(*client, slot);
     qvr::flail::writeHead(msg, slot);
 }

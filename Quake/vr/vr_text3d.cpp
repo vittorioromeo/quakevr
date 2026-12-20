@@ -1,5 +1,6 @@
 // vr_text3d.cpp -- see vr_text3d.hpp. Layout from the old engine's R_DrawWorldText.
 
+#include "vr_setup_hosted.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_text3d.hpp"
 #include "vr_shootlights.hpp"
@@ -2487,8 +2488,9 @@ extern "C" void VR_DrawSceneOpaque()
         QVR_PROFILE("moss frame");                  // (burncost: the profile's "moss" row: its stream, burns and draws)
         ambmoss::draw(); // hanging moss and roots under ledges and ceilings (vr_amb_moss.cpp)
     }
-    permanent::drawCheck(
-        CL_SeatIndex()); // vr_toolgun_permanent_loadtest: the permanent entities in this frame (vr_permanent.cpp)
+    if (const auto* localMap = mapui::local())
+        localMap->drawCheck(
+            CL_SeatIndex()); // vr_toolgun_permanent_loadtest: the permanent entities in this frame (vr_permanent.cpp)
 
     if (!(cl.protocolflags & PRFL_QUAKEVR))
     {

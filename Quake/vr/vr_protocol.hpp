@@ -227,7 +227,9 @@ enum SvcQuakeVr : int
     QVR_SVC_SHOOTLIGHT = 73, // [byte kind][long surface][byte region][short tile s][short tile t] (a hit: then [coord3
                              // at][char3 normal*127][byte damage]): a lamp of a light texture hit (unreliable, to all)
                              // or broken (reliable, each client in order: vr_shootlights.cpp; kinds there)
-    QVR_SVC_FLAIL = 77,      // Opt-in holder only. [byte hand bits][per hand: short3 offset *64, char4 quaternion *127]
+    QVR_SVC_BOARDS    = 78,  // opt-in [byte reset,count] rows: string option key, float3 centre, float yaw
+    QVR_SVC_PERMANENT = 79,  // opt-in [byte reset,count] rows: short entity, long entry, float3 label, float3 origin
+    QVR_SVC_FLAIL     = 77,  // Opt-in holder only. [byte hand bits][per hand: short3 offset *64, char4 quaternion *127]
     QVR_SVC_TOOLCATALOG = 75,    // Opt-in reliable answer to vr_toolact armed. [long generation][byte kind, 255 roster]
                                  // followed by bounded catalogue rows or this kind's two posed weapons.
     QVR_SVC_SKEWER_LOAD    = 81, // opt-in after HELDPLACE: [byte hands][short3 per loaded hand, kg, kg*m, kg*m² * 256]

@@ -2,6 +2,7 @@
 #include "vr_hand_observations.hpp"
 // vr_view.cpp -- see vr_view.hpp. Ported from the old engine's view.cpp (V_RenderView_*).
 
+#include "vr_setup.hpp"
 #include "vr_body_queries.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_model_articulation.hpp"
@@ -7690,6 +7691,7 @@ extern "C" void VR_SetupViewEntities()
     ambwebs::requestBlades();
     grass::grasshands::frame(ctx, s, entities().weapon);
     flail::frame(ctx, s, entities().weapon);
+    setup::drawOptionScreens(ctx);
     grass::cut::frame(ctx, sharedOnce);
     hubmark::frame(ctx); // the ray of light on the hub's chosen pillar (vr_hubmark.cpp)
     if (!sharedOnce)

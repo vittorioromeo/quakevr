@@ -1,3 +1,7 @@
+#include "strl_fn.h"
+#include "Zancle/Base/Strcspn.hpp"
+#include "Zancle/Math/Atan2.hpp"
+#include "vr_shared_world.hpp"
 #include "vr_setup_hosted.hpp"
 #include "common.h"
 #include "progs.h"
@@ -9,7 +13,7 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
-namespace qvr::setup
+namespace qvr::mapui
 {
 namespace
 {
@@ -24,7 +28,7 @@ struct OptionScreenList
     double          nextScan{0.0};
     za::Vector<int> nums;
 };
-OptionScreenList optionScreens;
+seat::SharedWorld<OptionScreenList, seat::Replication::Authoritative> optionScreens{"map option buttons"};
 
 [[nodiscard]] bool vrTargetName(const edict_t* e)
 {
@@ -33,12 +37,12 @@ OptionScreenList optionScreens;
         return false;
     }
     const char* t = PR_GetString(e->v.targetname);
-    return (t[0] == 'v' || t[0] == 'V') && (t[1] == 'r' || t[1] == 'R') && t[2] == '_';
+    return !q_strncasecmp(t, "vr_setup_option ", 16);
 }
 
 void listOptionScreens()
 {
-    OptionScreenList& l = optionScreens;
+    OptionScreenList& l = optionScreens.get();
     if (l.world == sv.worldmodel && l.numEdicts == qcvm->num_edicts && realtime < l.nextScan)
     {
         return;
@@ -58,10 +62,10 @@ void listOptionScreens()
 
 
 } // namespace
-void visitButtons(void* context, void (*visit)(void*, const Button&))
+int buttons(Buttons visit, int start)
 {
     if (!sv.active || !sv.worldmodel)
-        return;
+        return -1;
     progs::ServerVm vm;
     // The button's label board's top over its top (QC buttons.qc), when it has one: a screen goes above it, 2 clear of
     // it (its half height: 0.3's characters, vr_text3d.cpp's screens), or at least `least` over the button's top.
@@ -87,18 +91,25 @@ void visitButtons(void* context, void (*visit)(void*, const Button&))
         hi = geom::vec(e->v.absmax) - moved;
     };
     listOptionScreens();
-    for (const int i : optionScreens.nums)
+    const auto& nums  = optionScreens.get().nums;
+    const int   count = static_cast<int>(nums.size());
+    const int   end   = start < 0 ? count : za::min(start + page, count);
+    for (int k = za::max(start, 0); k < end; k++)
     {
-        edict_t* e = i < qcvm->num_edicts ? EDICT_NUM(i) : nullptr;
-        if (!e || !vrTargetName(e)) // (freed, or named otherwise, since the list was made)
-        {
+        const int i = nums[k];
+        edict_t*  e = i < qcvm->num_edicts ? EDICT_NUM(i) : nullptr;
+        if (!e || !vrTargetName(e))
             continue;
-        }
-        const char* target = PR_GetString(e->v.targetname);
-
-        Button b{target, {}, {}, geom::vec(e->v.movedir), overTop(e, 0.f)};
-        restBox(e, b.lo, b.hi);
-        visit(context, b);
+        Button b;
+        q_strlcpy(b.key, PR_GetString(e->v.targetname) + 16, sizeof(b.key));
+        b.key[ZA_STRCSPN(b.key, " ;\n")] = 0;
+        glm::vec3 lo, hi;
+        restBox(e, lo, hi);
+        const glm::vec3 dir = geom::vec(e->v.movedir);
+        b.at  = 0.5f * (lo + hi) + glm::vec3{0.f, 0.f, 0.5f * (hi.z - lo.z) + overTop(e, 9.f)} + dir * 2.f;
+        b.yaw = glm::degrees(za::atan2(dir.y, dir.x));
+        visit(b);
     }
+    return end < count ? end : -1;
 }
-} // namespace qvr::setup
+} // namespace qvr::mapui

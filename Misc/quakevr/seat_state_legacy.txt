@@ -3259,7 +3259,6 @@ Quake/vr/vr_playerhit_view.cpp|@cl 2
 Quake/vr/vr_playerhit_view.cpp|@cl_entities 1
 Quake/vr/vr_playerhit_view.cpp|@cls 2
 Quake/vr/vr_players_iter.cpp|@loop:for(inti=1;i<=last;++i) 1
-Quake/vr/vr_playerscheme.cpp|@cls 5
 Quake/vr/vr_playerscheme_server.cpp|@sv 1
 Quake/vr/vr_playersteps.cpp|@currentCtx 4
 Quake/vr/vr_playersteps_server.cpp|@qcvm 2
@@ -3676,12 +3675,11 @@ Quake/vr/vr_serverrules.cpp|@cls 2
 Quake/vr/vr_serverrules.cpp|state 1
 Quake/vr/vr_serverrules_server.cpp|@sv 1
 Quake/vr/vr_setup.cpp|@cl 4
-Quake/vr/vr_setup.cpp|@cls 10
+Quake/vr/vr_setup.cpp|@cls 9
 Quake/vr/vr_setup.cpp|flow 1
 Quake/vr/vr_setup.cpp|viewTextFollow 1
 Quake/vr/vr_setup_server.cpp|@qcvm 4
 Quake/vr/vr_setup_server.cpp|@sv 4
-Quake/vr/vr_setup_server.cpp|optionScreens 1
 Quake/vr/vr_shaderload.cpp|@cl 3
 Quake/vr/vr_shaderload.cpp|@cls 1
 Quake/vr/vr_shaderload.cpp|load 1
@@ -5513,7 +5511,6 @@ reviewed:Quake/vr/vr_seatsync.cpp|syncTest 1
 reviewed:Quake/vr/vr_seatview.cpp|lineProbe 1
 reviewed:Quake/vr/vr_seatview.cpp|viewTest 1
 reviewed:Quake/vr/vr_server.cpp|filtered 1
-reviewed:Quake/vr/vr_setup.cpp|greyedScreensDrawn 1
 reviewed:Quake/vr/vr_shaderload.cpp|bar 1
 reviewed:Quake/vr/vr_shaderload.cpp|expectedMarks 1
 reviewed:Quake/vr/vr_shaderload.cpp|mapWait 1

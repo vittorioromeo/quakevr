@@ -37,6 +37,7 @@ struct Diagnostics
     int (*findTestRope)(const char* klass, const glm::vec3& top, const glm::vec3& end, int* count);
     bool (*testRopeEnds)(int num, bool& pole, glm::vec3& origin, glm::vec3& ropeEnd);
     bool (*testRopeGrab)(const glm::vec3&, int);
+    int (*entryOf)(int num);
     bool (*holdsToolgun)(int seat);
     bool (*crate)(int n, glm::vec3& out);
     int (*findCrate)(glm::vec3 ahead);

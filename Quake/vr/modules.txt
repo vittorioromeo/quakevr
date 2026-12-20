@@ -538,7 +538,8 @@ server authoritative vr/vr_ladders
 shared replicated vr/vr_ladder_scene
 client local vr/vr_ladders_client
 server authoritative vr/vr_permanent
-client local vr/vr_permanent_client
+shared process vr/vr_mapui
+client local vr/vr_permanent_client vr/vr_mapui_client
 client local vr/vr_stealth
 server authoritative vr/vr_stealth_server
 client local vr/vr_flashlight

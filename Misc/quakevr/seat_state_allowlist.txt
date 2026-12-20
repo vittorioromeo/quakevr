@@ -788,3 +788,6 @@ Quake/vr/vr_solo.cpp|campaign LocalSink Single-player campaign fields and arena 
 Quake/vr/vr_backend_mock.cpp|cameras Device One mock headset camera override and its two eye probes, reset together.
 Quake/vr/vr_ladder_scene.cpp|scene Cache Ladder poses displayed in the current world, cleared on map change.
 Quake/vr/vr_ladders.cpp|subscribers PerMapConnection Each remote ladder subscriber retains its own pending page boundaries.
+Quake/vr/vr_mapui.cpp|source LocalSink Immutable local map queries registered at startup. No player or connection data.
+Quake/vr/vr_setup_server.cpp|optionScreens SharedWorld Button placements belong to the server map. Views supply their own option values and visibility.
+Quake/vr/vr_permanent.cpp|subscribers PerMapConnection Per-connection map label opt-in and reliable paging cursor expire at map change or disconnect.

@@ -186,7 +186,7 @@ void twoTestCheckMade(int k, int num)
     const glm::vec3 quarter = t.top[k] + (t.end[k] - t.top[k]) * 0.25f;
     const bool      hold    = diagnostics().testRopeGrab(quarter, num);
     t.tally.check(hold, twoTestName, va("%s %d: no hold found on it a quarter along", c.label, num));
-    const bool kept = permanent::entryOf(num) > 0;
+    const bool kept = diagnostics().entryOf(num) > 0;
     t.tally.check(kept, twoTestName, va("%s %d: not kept by Permanent", c.label, num));
     twoTestCheckChain(k, num, "made");
     if (ends && kind && hold && kept)
@@ -204,7 +204,7 @@ void twoTestCheckMade(int k, int num)
                    c.level ? "level: a monkey traverse"
                    : pole  ? "a slanted pole"
                            : "slanted",
-                   permanent::entryOf(num));
+                   diagnostics().entryOf(num));
     }
 }
 
@@ -441,7 +441,7 @@ void twoPointTestFrame()
             for (int k = 0; k < twoTestCaseCount; k++)
             {
                 const int  num  = twoTestFind(k);
-                const bool back = num && permanent::entryOf(num) > 0;
+                const bool back = num && diagnostics().entryOf(num) > 0;
                 t.tally.check(back,
                               twoTestName,
                               va("%s: not back after the map's reload (its top %.1f %.1f %.1f)",
@@ -455,7 +455,7 @@ void twoPointTestFrame()
                                twoTestName,
                                twoTestCases[k].label,
                                num,
-                               permanent::entryOf(num));
+                               diagnostics().entryOf(num));
                 }
             }
             // (twochain) The game saved and loaded.

@@ -1,3 +1,4 @@
+#include "vr_setup_hosted.hpp"
 #include "vr_api_host.h"
 #include "vr_permanent_labels.hpp"
 #include "vr_seat_dispatch.hpp"
@@ -79,11 +80,13 @@ void labels(const hands::State& s)
     {
         return;
     }
-    auto& labelsQueued = labelsPerSeat.get(seat::currentCtx({}));
-    labelsQueued       = 0;
+    const auto ctx          = seat::currentCtx({});
+    auto&      labelsQueued = labelsPerSeat.get(ctx);
+    labelsQueued            = 0;
     if (toolgun::heldHand() < 0)
         return;
-    visitLabels([&s, &labelsQueued](const glm::vec3& p, int id)
+    mapui::labels(ctx,
+                  [&s, &labelsQueued](const glm::vec3& p, int id)
     {
         labelsQueued++;
         const glm::vec3 to   = p - s.head;
@@ -96,7 +99,7 @@ void labels(const hands::State& s)
     });
 }
 
-void drawFlat()
+void drawFlat(const SeatCtx& ctx)
 {
     if (VR_IsActive() && !flatplay::active())
     {
@@ -116,7 +119,8 @@ void drawFlat()
     bool        canvas = false;
     if (toolgun::heldHand() < 0)
         return;
-    visitLabels([&](const glm::vec3& p, int id)
+    mapui::labels(ctx,
+                  [&](const glm::vec3& p, int id)
     {
         const glm::vec3 d     = p - org;
         const float     depth = glm::dot(d, fwd);
@@ -150,5 +154,5 @@ void drawFlat()
 // gl_screen.c, the seat's 2D pass with the coop markers (flat screen): the labels.
 extern "C" void VR_PermanentLabelsDraw(void)
 {
-    qvr::permanent::drawFlat();
+    qvr::seat::withLocalSeat(CL_SeatIndex(), [](const qvr::SeatCtx& ctx) { qvr::permanent::drawFlat(ctx); });
 }

@@ -10,6 +10,7 @@ struct Transport
 const Transport* transport();
 #ifdef QVR_SERVER_TU
 void installTransport(const Transport&);
+bool holdsToolgun(edict_s*);
 #endif
 using ReplyFn = void (*)(const Action&);
 struct View
