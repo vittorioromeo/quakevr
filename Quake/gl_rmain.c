@@ -1073,6 +1073,8 @@ void R_UploadFrameData (void)
 	VR_GeomodLooksFrame (r_framedata.carvelook); // QVR: carvetex, the carved insides' tuned looks
 	COMPILE_TIME_ASSERT (wind_rows, Q_COUNTOF (r_framedata.wind) == 6);
 	VR_WindFrame (r_framedata.wind); // QVR: the map's gusts of wind (vr/vr_wind.cpp)
+	COMPILE_TIME_ASSERT (bolt_rows, Q_COUNTOF (r_framedata.bolt) == QVR_BOLT_SEGMENTS);
+	VR_LightningFrame (r_framedata.flash, r_framedata.bolt); // QVR: lightning (vr/vr_lightning.cpp)
 	// QVR END
 	GL_Upload (GL_UNIFORM_BUFFER, &r_framedata, sizeof (r_framedata), &buf, &ofs);
 	GL_BindBufferRange (GL_UNIFORM_BUFFER, 0, buf, (GLintptr)ofs, sizeof (r_framedata));

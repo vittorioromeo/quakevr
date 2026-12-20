@@ -4299,8 +4299,9 @@ Quake/vr/vr_weaponwheel.cpp|@cls 8
 Quake/vr/vr_weaponwheel.cpp|@seat::current 1
 Quake/vr/vr_weaponwheel_server.cpp|@qcvm 1
 Quake/vr/vr_weaponwheel_server.cpp|@sv 3
-Quake/vr/vr_weather.cpp|@cl 6
+Quake/vr/vr_weather.cpp|@cl 5
 Quake/vr/vr_weather.cpp|@cls 1
+Quake/vr/vr_weather.cpp|@currentCtx 1
 Quake/vr/vr_weather.cpp|@r_refdef 1
 Quake/vr/vr_weather_test.cpp|@cl 9
 Quake/vr/vr_weather_test.cpp|@cl_entities 1

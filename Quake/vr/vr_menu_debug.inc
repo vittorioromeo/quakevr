@@ -1788,6 +1788,14 @@ za::Vector<Item> pageDebugReports()
             .help("vr_texstudio test: the window opened and its list, a slider, Undo, Redo, Copy, Paste, the family edit and "
                   "Hanging Moss clicked with a mock mouse, in marks files of its own; a wall clicked in the view, the view "
                   "turned and W, A, S and D walked. Ends on \"texstudio: N passed, M failed\"."),
+        command("Strike Now", "vr_lightning_strike")
+            .help("vr_lightning_strike [km] [degrees] [seed]: lightning at once on a map with a storm (the Weather Studio), so far off, "
+                  "that way; with a seed the same bolt each time. vr_lightning_hold <seconds> keeps the flash at that moment of it, "
+                  "vr_lightning_hold alone lets go; vr_lightning_info says when the next one comes."),
+        command("Lightning Test", "vr_lightning_test")
+            .help("vr_lightning_test: on a map with sky and a roof (vrstart), for a minute: the storm's numbers, a strike in the open and its "
+                  "thunder, none of it under a roof, Soft and Off, the studio's Strike Now. It writes to a file of its own. "
+                  "Ends on \"lightning_test: N passed, M failed\"."),
         command("Weather Test", "vr_weather_test")
             .help("vr_weather_test: on a map with sky and a roof (vrstart): the weather file saved and read again, no drop "
                   "under a roof, the gusts of wind as asked, a roof blown open rained through, Rain off, the Weather Studio's buttons; in a file of its "

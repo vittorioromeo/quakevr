@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "e586c35711626c1a")
+#pragma detect_mismatch("qvr_tunables_table", "065d171dcebb0257")
 #endif
 
 namespace qvr
@@ -83,7 +83,7 @@ inline constexpr Tunable vr_gate_transition{"vr_gate_transition", "1", tunableVa
 inline constexpr Tunable vr_gate_transition_in{"vr_gate_transition_in", "0.45", tunableValue("0.45")};
 inline constexpr Tunable vr_gate_transition_out{"vr_gate_transition_out", "0.55", tunableValue("0.55")};
 #else
-extern Tunable tunables[3904]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3907]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_ghost_hands_solid = tunables[60];
 inline constexpr Tunable& vr_gear_anchor_deadzone = tunables[272];
 inline constexpr Tunable& vr_gear_anchor_speed = tunables[273];
@@ -149,9 +149,9 @@ inline constexpr Tunable& vr_gl_alias_nofb = tunables[3206];
 inline constexpr Tunable& vr_gl_alias_flat = tunables[3207];
 inline constexpr Tunable& vr_gl_alias_vlight = tunables[3208];
 inline constexpr Tunable& vr_gl_foveation = tunables[3211];
-inline constexpr Tunable& vr_gate_transition = tunables[3894];
-inline constexpr Tunable& vr_gate_transition_in = tunables[3895];
-inline constexpr Tunable& vr_gate_transition_out = tunables[3896];
+inline constexpr Tunable& vr_gate_transition = tunables[3897];
+inline constexpr Tunable& vr_gate_transition_in = tunables[3898];
+inline constexpr Tunable& vr_gate_transition_out = tunables[3899];
 #endif
 
 } // namespace qvr

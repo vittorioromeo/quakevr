@@ -696,6 +696,9 @@ Quake/vr/vr_gatetransition.cpp|st Device The one way out of the hub, the single 
 Quake/vr/vr_shotframe_test.cpp|test Device The one window's stamped frames, read back from its buffers: no seat's and no map's.
 Quake/vr/vr_wind.cpp|scene ClientScene The map's gusts of wind, one clock and one wind for all local views.
 Quake/vr/vr_weathersound.cpp|scene ClientScene How open it is round the one listener's head, for the rain's and the wind's sounds.
+Quake/vr/vr_lightning.cpp|scene ClientScene The map's storm, one sky and one clock for all local views.
+Quake/vr/vr_lightning_test.cpp|scene ClientScene The storm's test, one at a time, gone with its map.
+Quake/vr/vr_thundersound.cpp|scene ClientScene The thunder at the one listener, stopped with the map.
 Quake/vr/vr_windsound.cpp|scene ClientScene The wind's looping voices at the one listener, stopped with the map.
 Quake/vr/vr_treesway.cpp|scene ClientScene The roots and swings of the map's boughs, found as the brush models' vertices are made.
 Quake/vr/vr_treeboughs.cpp|scene ClientScene The map's boughs pushed, cut and burnt: one set of trees for all local views.
