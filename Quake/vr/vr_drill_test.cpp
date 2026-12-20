@@ -22,6 +22,7 @@
 //   through  (drilldecal s0) bored on through a thick wall, a thin one, a corner, the floor, the ceiling: no pocket,
 //            no gap, the spheres a radius apart
 
+#include "vr_carve_observations.hpp"
 #include "vr_trace_hosted.hpp"
 #include "vr_drill_test_view.hpp"
 #include "vr_seat_observations.hpp"
@@ -46,9 +47,7 @@
 #include "world.h"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_backend.hpp"
 #include "vr_blastcarve.hpp"
-#include "vr_decals.hpp"
 #include "vr_drill.hpp"
 #include "vr_drillfx.hpp"
 #include "vr_geom.hpp"
@@ -782,7 +781,7 @@ QVR_DEBUG_CMD void test_f()
     char           name[48];
     testkit::Tally t;
     q_snprintf(name, sizeof(name), "drill_%s", phase);
-    if (probe::viewTest(t, name, phase, dts.fxCarves))
+    if (carveobs::view().drill.viewTest(t, name, phase, dts.fxCarves))
         return;
     edict_t* p = testPlayer();
     if (!t.check(p != nullptr, name, "a local game"))
@@ -796,20 +795,20 @@ QVR_DEBUG_CMD void test_f()
     {
         const int flags = static_cast<int>(progs::fieldFloat(p, progs::fields().weaponflags));
         t.check(static_cast<int>(p->v.weapon) == WID_CHAINSAW && (flags & 1), name, "the main hand's weapon the drill");
-        probe::held(t, name, p->v.weapon, flags);
+        carveobs::view().drill.held(t, name, p->v.weapon, flags);
     }
     else if (!strcmp(phase, "measure"))
     {
         glm::vec3  hand{}, tip{};
         const bool valid = serverBit(p, hand, tip);
-        probe::measure(t, name, valid, hand, tip);
+        carveobs::view().drill.measure(t, name, valid, hand, tip);
     }
     else if (!strcmp(phase, "face"))
     {
         dts.holeSet   = false;
         dts.faceRound = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2)))
                                        : 12.f; // (face <units>: flat that far round)
-        setMockEyeCameras(false);
+        carveobs::view().drill.setMockEyeCameras(false, nullptr, nullptr, nullptr);
         (void)face(p, t, name);
     }
     else if (!strcmp(phase, "approach") || !strcmp(phase, "press"))
@@ -817,10 +816,10 @@ QVR_DEBUG_CMD void test_f()
         float      moved    = 0.f;
         const bool approach = !strcmp(phase, "approach");
         const float gap = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : (approach ? 1.f : 0.5f); // (< 0: in)
-        setMockEyeCameras(false);
+        carveobs::view().drill.setMockEyeCameras(false, nullptr, nullptr, nullptr);
         t.check(moveTipTo(p, gap, moved), name, "the bit's line meets a wall ahead");
         glm::vec3 g, d;
-        if (dts.faced && probe::bit(true, g, d))
+        if (dts.faced && carveobs::view().drill.bit(true, g, d))
         {
             // The drawn bit: how deep its pilot's tip went past the faced wall's face (its plane as `face` met it:
             // drill6, a hole as wide as the spheres has no face beside the bit), how far past the hole's bottom (that
@@ -842,7 +841,7 @@ QVR_DEBUG_CMD void test_f()
                 in,
                 past,
                 over,
-                probe::wallOffset(),
+                carveobs::view().drill.wallOffset(),
                 known ? st.x : 0.f,
                 known ? st.y : 0.f,
                 known ? st.z : 0.f);
@@ -865,7 +864,7 @@ QVR_DEBUG_CMD void test_f()
                 tip.y,
                 tip.z,
                 bit ? "the bit" : "no bit");
-            if (probe::bit(false, g, d))
+            if (carveobs::view().drill.bit(false, g, d))
             {
                 Con_Printf("drill_approach: drawn: the grip %.0f %.0f %.0f, the tip %.0f %.0f %.0f\n",
                            g.x,
@@ -903,7 +902,7 @@ QVR_DEBUG_CMD void test_f()
             const float     yaw   = glm::degrees(glm::atan(-dts.wallNormal.y, -dts.wallNormal.x));
             const float     yaws[2]{yaw, yaw};
             const float     pitch[2]{0.f, 0.f};
-            setMockEyeCameras(true, at, pitch, yaws);
+            carveobs::view().drill.setMockEyeCameras(true, at, pitch, yaws);
             Con_Printf("drill_back: the hole at %.1f %.1f %.1f, seen from %.0f units\n",
                        dts.holeAt.x,
                        dts.holeAt.y,
@@ -918,7 +917,7 @@ QVR_DEBUG_CMD void test_f()
         glm::vec3 hand, tip;
         if (Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "off"))
         {
-            setMockEyeCameras(false);
+            carveobs::view().drill.setMockEyeCameras(false, nullptr, nullptr, nullptr);
             t.check(true, name, "the eyes back on the head");
         }
         else if (t.check(dts.faced, name, "a wall faced") && t.check(serverBit(p, hand, tip), name, "the bit"))
@@ -939,7 +938,7 @@ QVR_DEBUG_CMD void test_f()
                 const glm::vec3 at[2] = {eyes, eyes};
                 const float     yaws[2]{yaw, yaw};
                 const float     pitches[2]{pitch, pitch};
-                setMockEyeCameras(true, at, pitches, yaws);
+                carveobs::view().drill.setMockEyeCameras(true, at, pitches, yaws);
                 Con_Printf("drill_fxcam: the bite at %.1f %.1f %.1f seen from %.0f units\n", bite.x, bite.y, bite.z, off);
             }
         }
@@ -1008,7 +1007,7 @@ QVR_DEBUG_CMD void test_f()
         // <pitch>`: the view pitched (down positive); `flataim [carved] [units]`: since the reset the crosshair's point
         // never stood more than `units` (1.5) off the drawn bit's line, the other hand never left the bar since it
         // took it; carved: a sphere bored, its centre within 2 x `units` of the crosshair's ray (that point at rest).
-        ViewStats&  ds  = viewStats();
+        ViewStats&  ds  = carveobs::view().drill.viewStats();
         const char* arg = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
         if (!strcmp(arg, "reset"))
         {
@@ -1046,7 +1045,7 @@ QVR_DEBUG_CMD void test_f()
             // is on is `units` (48) from the eye: the wall he looks at, not the one the bit's line met (face).
             const float gap = Cmd_Argc() > 3 ? static_cast<float>(Q_atof(Cmd_Argv(3))) : 48.f;
             glm::vec3   org, dir;
-            probe::crosshair(org, dir);
+            carveobs::view().drill.crosshair(org, dir);
             const trace_t   tr   = worldtrace::serverLine(org, org + dir * 1024.f, p, MOVE_NOMONSTERS);
             const glm::vec3 fwd  = glm::normalize(glm::vec3{dir.x, dir.y, 0.f});
             const float     far  = tr.fraction * 1024.f;
@@ -1084,10 +1083,12 @@ QVR_DEBUG_CMD void test_f()
                 ds.raySpheres,
                 ds.rayOff,
                 ds.rayAlong);
-            t.check(probe::flat() && ds.flatFrames > 0, name, "flat play's drill seen");
+            t.check(carveobs::view().drill.flat() && ds.flatFrames > 0, name, "flat play's drill seen");
             if (!strcmp(arg, "idle"))
             {
-                t.check(!running(HAND_MAIN) && ds.flatOff > tol, name, "the idle drill rests off the crosshair");
+                t.check(!carveobs::view().drill.running(HAND_MAIN) && ds.flatOff > tol,
+                        name,
+                        "the idle drill rests off the crosshair");
             }
             else
             {
@@ -1106,7 +1107,7 @@ QVR_DEBUG_CMD void test_f()
         // (`skip` frames on); `arms sweep <from> <to> <frames>`: the view pitched so far each frame; `arms <label>
         // [most] [off most]`: since the reset neither arm stretched past `most` (vr_body_arm_stretch; the other hand's
         // `off most`), no wrist was drawn off its arm's end, and the other hand never left the grip.
-        ViewStats&  ds  = viewStats();
+        ViewStats&  ds  = carveobs::view().drill.viewStats();
         const char* arg = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
         const auto  num = [](int i, float other)
         { return Cmd_Argc() > i ? static_cast<float>(Q_atof(Cmd_Argv(i))) : other; };
@@ -1269,7 +1270,7 @@ QVR_DEBUG_CMD void test_f()
         // drillburn s2: the bit held on a spot. reset; none (no hole yet, the strain rising); shift (the player 8 units
         // aside: the bit off its spot); lost (its progress was lost, no hole); gave <seconds> (the hole, held that long).
         const char*     arg = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
-        drillfx::Stats& f   = drillfx::stats();
+        drillfx::Stats& f   = carveobs::view().drill.stats();
         Con_Printf("drill_hold: %s: %d carves, held %.3f s at the last, %d lost; strain %.2f, effects %.2f..%.2fx\n",
                    arg,
                    s.carves - dts.holdStats.carves,
@@ -1281,7 +1282,7 @@ QVR_DEBUG_CMD void test_f()
         // drilldecal s1: the spot's pit (decals::drillPit) -- held and growing in `none`, left as a chipped mark in
         // `lost`, gone with the wall's face in `gave`.
         float       pitRadius = 0.f, pitDepth = 0.f, pitSpin = 0.f;
-        const bool  pitHeld = probe::pit(pitRadius, pitDepth, pitSpin);
+        const bool  pitHeld = carveobs::view().drill.pit(pitRadius, pitDepth, pitSpin);
         const float pitFull = za::max(1.f, vr_drill_bore_radius.value) * vr_drill_pit_size.value * 0.8f;
         Con_Printf("drill_hold: %s: the pit %s, radius %.2f of %.2f, %.2f deep, turned %.2f; %d frames, %d left, %d gone, %d held\n",
                    arg,
@@ -1293,7 +1294,7 @@ QVR_DEBUG_CMD void test_f()
                    f.pitFrames,
                    f.pitLeft,
                    f.pitGone,
-                   decals::drillPits());
+                   carveobs::view().drill.drillPits());
         if (!strcmp(arg, "reset"))
         {
             dts.holdStats = s;

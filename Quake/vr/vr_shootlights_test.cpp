@@ -28,6 +28,7 @@
 //     light's other lamps shot: it is out; every lamp of the texture near a torch or a flame shot: its own light as it
 //     was (vrstart: the hut's tubes). "shootlights7_torch: ...".
 
+#include "vr_carve_observations.hpp"
 #include "vr_shootlights.hpp"
 #include "vr_shootlights_internal.hpp"
 
@@ -59,13 +60,11 @@
 #include "vr_diskcache.hpp"
 #include "vr_files.hpp"
 #include "vr_geom.hpp"
-#include "vr_hands.hpp"
 #include "vr_progs.hpp"
 #include "vr_shared_world.hpp"
 #include "vr_testkit.hpp"
 #include "tunables/vr_tunables_misc_s.hpp"
 #include "vr_trace_server.hpp"
-#include "vr_worldrelight.hpp"
 
 namespace qvr::shootlights
 {
@@ -101,14 +100,14 @@ Test test; // seat-shared: the self-test's (kept across the save's load)
 [[nodiscard]] bool off(int light)
 {
     brushlight::LightView l;
-    return light >= 0 && brushlight::lightView(light, l) && (l.off || l.dim > 0.0);
+    return light >= 0 && carveobs::view().lightView(light, l) && (l.off || l.dim > 0.0);
 }
 
 // A light of lamp `i` (or -1).
 [[nodiscard]] int ownLight(int i)
 {
     int lights[16], n = 0;
-    lightsOfLamp(i, lights, 16, n);
+    carveobs::view().lighting.lightsOfLamp(i, lights, 16, n);
     return n > 0 ? lights[0] : -1;
 }
 
@@ -135,7 +134,7 @@ void next(const char* phase, int waits = 2)
 // Again next frame (false) until the relight is idle.
 [[nodiscard]] bool settled(const char* phase)
 {
-    if (!worldrelight::idle() && ++test.tries < 2000)
+    if (!carveobs::view().relight.idle() && ++test.tries < 2000)
     {
         next(phase, 1);
         return false;
@@ -220,19 +219,19 @@ void view(int i, double back)
 void start()
 {
     test      = Test{};
-    test.was  = counts();
+    test.was  = carveobs::view().lighting.counts();
     test.lamp = findLamp("tlight02", true, nullptr);
     test.t.check(test.lamp >= 0, name, "a tlight02 lamp with a light of its own");
     if (test.lamp < 0)
     {
-        Con_Printf("shootlights: %d lamps, %d lights\n", serverLamps(), brushlight::lightCount());
+        Con_Printf("shootlights: %d lamps, %d lights\n", serverLamps(), carveobs::view().lightCount());
         for (int i = 0, shown = 0; i < serverLamps() && shown < 12; i++)
         {
             LampView v;
             int      lights[16], n = 0;
             if (serverLamp(i, v) && !q_strcasecmp(v.texture, "tlight02"))
             {
-                lightsOfLamp(i, lights, 16, n);
+                carveobs::view().lighting.lightsOfLamp(i, lights, 16, n);
                 Con_Printf("shootlights: lamp %d at %.0f %.0f %.0f: %d lights (first %d)\n",
                            i,
                            v.centre.x,
@@ -251,7 +250,7 @@ void start()
     (void)serverLamp(test.lamp, v);
     // (another lamp of its tile; and another tlight02 lamp's light, not one of this lamp's: on after the break)
     int mine[16], mineN = 0;
-    lightsOfLamp(test.lamp, mine, 16, mineN);
+    carveobs::view().lighting.lightsOfLamp(test.lamp, mine, 16, mineN);
     for (int i = 0; i < serverLamps() && (test.sibling < 0 || test.siblingLight < 0); i++)
     {
         LampView s;
@@ -275,12 +274,12 @@ void start()
         }
     }
     brushlight::LightView l;
-    (void)brushlight::lightView(test.light, l);
+    (void)carveobs::view().lightView(test.light, l);
     const trace_t tr = worldtrace::serverLine(glm::vec3{l.origin}, glm::vec3{l.origin} - glm::vec3{0.f, 0.f, 512.f});
     test.probeAt     = glm::vec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]};
     test.probeNormal = glm::vec3{tr.plane.normal[0], tr.plane.normal[1], tr.plane.normal[2]};
     glm::vec3  now, compiled, shown;
-    const bool probed = worldrelight::probe(test.probeAt, test.probeNormal, now, compiled, shown);
+    const bool probed = carveobs::view().relight.probe(test.probeAt, test.probeNormal, now, compiled, shown, nullptr);
     test.before       = sum(now);
     Con_Printf(
         "shootlights: lamp %d (%s surface %d region %d tile %d %d) at %.0f %.0f %.0f, its light %d at %.0f %.0f %.0f; "
@@ -313,8 +312,8 @@ void start()
 void hit1()
 {
     test.t.check(!serverBroken(test.lamp), name, "one hit: not broken");
-    test.t.check(counts().hits == test.was.hits + 1, name, "one hit: the client saw it");
-    test.t.check(counts().sounds > test.was.sounds, name, "one hit: a glass sound");
+    test.t.check(carveobs::view().lighting.counts().hits == test.was.hits + 1, name, "one hit: the client saw it");
+    test.t.check(carveobs::view().lighting.counts().sounds > test.was.sounds, name, "one hit: a glass sound");
     shoot(test.lamp, 12.f);
     next("hit2");
 }
@@ -322,9 +321,9 @@ void hit1()
 void hit2()
 {
     test.t.check(serverBroken(test.lamp), name, "two hits: broken");
-    test.t.check(clientBroken(test.lamp), name, "two hits: broken on the client");
-    test.t.check(counts().breaks == test.was.breaks + 1, name, "two hits: the client's burst");
-    test.t.check(counts().sounds >= test.was.sounds + 2, name, "two hits: a glass break");
+    test.t.check(carveobs::view().lighting.clientBroken(test.lamp), name, "two hits: broken on the client");
+    test.t.check(carveobs::view().lighting.counts().breaks == test.was.breaks + 1, name, "two hits: the client's burst");
+    test.t.check(carveobs::view().lighting.counts().sounds >= test.was.sounds + 2, name, "two hits: a glass break");
     test.t.check(test.sibling >= 0 && !serverBroken(test.sibling), name, "its tile's other lamp whole");
     test.band = findLamp("tlight11", false, nullptr);
     test.t.check(test.band >= 0, name, "a tlight11 band");
@@ -351,14 +350,14 @@ void hit2()
                 glm::length(frame - b.centre) < 24.0;
     }
     test.t.check(found, name, "the pillar's frame beside its band");
-    test.was = counts();
+    test.was = carveobs::view().lighting.counts();
     bullet(glm::vec3{frame}, glm::vec3{-b.normal}, 12.f);
     next("frame");
 }
 
 void frame()
 {
-    test.t.check(counts().hits == test.was.hits, name, "a shot on the pillar's frame: no hit");
+    test.t.check(carveobs::view().lighting.counts().hits == test.was.hits, name, "a shot on the pillar's frame: no hit");
     shoot(test.band, 25.f);
     next("band");
 }
@@ -378,7 +377,9 @@ void band()
         }
     }
     Con_Printf("shootlights: band lamp %d: %d lamps of its light, %d broken\n", test.band, same, broken);
-    test.t.check(serverBroken(test.band) && clientBroken(test.band), name, "a shot on the band: broken");
+    test.t.check(serverBroken(test.band) && carveobs::view().lighting.clientBroken(test.band),
+                 name,
+                 "a shot on the band: broken");
     test.t.check(same > 1 && broken == same, name, "the band's touching lamps all broken (the whole light)");
     LampView l;
     (void)serverLamp(test.lamp, l);
@@ -453,7 +454,7 @@ void relit()
         return;
     }
     glm::vec3 now, compiled, shown;
-    (void)worldrelight::probe(test.probeAt, test.probeNormal, now, compiled, shown);
+    (void)carveobs::view().relight.probe(test.probeAt, test.probeNormal, now, compiled, shown, nullptr);
     Con_Printf("shootlights: the floor under the light lit %.0f, was %.0f; its light %s, the sibling's %s\n",
                static_cast<double>(sum(now)),
                static_cast<double>(test.before),
@@ -462,13 +463,13 @@ void relit()
     test.t.check(off(test.light), name, "the broken lamp's light dimmed by its share");
     test.t.check(test.siblingLight >= 0 && !off(test.siblingLight), name, "another tlight02 lamp's light still on");
     test.t.check(sum(now) < test.before * 0.95f, name, "the floor under it darker (relit)");
-    test.was = counts();
+    test.was = carveobs::view().lighting.counts();
     Cbuf_InsertText(va("save %s\nload %s\nwait\nwait\nvr_shootlights_test loaded\n", save, save));
 }
 
 void loaded()
 {
-    if (!clientBroken(test.lamp) && ++test.tries < 600)
+    if (!carveobs::view().lighting.clientBroken(test.lamp) && ++test.tries < 600)
     {
         next("loaded", 1);
         return;
@@ -477,8 +478,11 @@ void loaded()
     test.t.check(serverBroken(test.lamp) && serverBroken(test.band) && serverBroken(test.blasted),
                  name,
                  "loaded: the lamps broken");
-    test.t.check(clientBroken(test.lamp), name, "loaded: broken on the client");
-    test.t.check(counts().quiet > test.was.quiet && counts().breaks == test.was.breaks, name, "loaded: sent quietly");
+    test.t.check(carveobs::view().lighting.clientBroken(test.lamp), name, "loaded: broken on the client");
+    test.t.check(carveobs::view().lighting.counts().quiet > test.was.quiet &&
+                     carveobs::view().lighting.counts().breaks == test.was.breaks,
+                 name,
+                 "loaded: sent quietly");
     next("loadedlit", 30);
 }
 
@@ -522,7 +526,7 @@ Extra extra; // seat-shared: the self-test's
 [[nodiscard]] bool lightHas(int lamp, int light)
 {
     int lights[16], n = 0;
-    lightsOfLamp(lamp, lights, 16, n);
+    carveobs::view().lighting.lightsOfLamp(lamp, lights, 16, n);
     for (int k = 0; k < n; k++)
     {
         if (lights[k] == light)
@@ -664,12 +668,12 @@ void nextExtra(const char* phase, int waits = 2)
 
 [[nodiscard]] bool settledExtra(const char* phase)
 {
-    if (!worldrelight::idle() && ++extra.tries < 2000)
+    if (!carveobs::view().relight.idle() && ++extra.tries < 2000)
     {
         nextExtra(phase, 1);
         return false;
     }
-    if (!worldrelight::idle())
+    if (!carveobs::view().relight.idle())
     {
         Con_Printf("shootlights2: FAIL the relight still busy after %d frames (%s): the checks after it read old light\n",
                    extra.tries,
@@ -693,7 +697,9 @@ void extraMelee()
 {
     if (extra.attempts == 0)
     {
-        extra.t.check(serverBroken(extra.melee) && clientBroken(extra.melee), name2, "melee: the lamp broken");
+        extra.t.check(serverBroken(extra.melee) && carveobs::view().lighting.clientBroken(extra.melee),
+                      name2,
+                      "melee: the lamp broken");
     }
     // (a crate before another lamp, then thrown at it)
     extra.prop = findForCrate();
@@ -788,7 +794,7 @@ void extraProp0()
         {
             continue;
         }
-        lightsOfLamp(i, lights, 16, n);
+        carveobs::view().lighting.lightsOfLamp(i, lights, 16, n);
         for (int k = 0; k < n; k++)
         {
             za::Vector<int> of;
@@ -844,7 +850,7 @@ void extraProp1()
         return;
     }
     brushlight::LightView l;
-    (void)brushlight::lightView(extra.light, l);
+    (void)carveobs::view().lightView(extra.light, l);
     // (the surface nearest the light along the axes, not its lamps' own: lit most by it)
     float best = 1e30f;
     for (int k = 0; k < 6; k++)
@@ -864,7 +870,7 @@ void extraProp1()
         }
     }
     glm::vec3 now, compiled, shown;
-    (void)worldrelight::probe(extra.probeAt, extra.probeNormal, now, compiled, shown);
+    (void)carveobs::view().relight.probe(extra.probeAt, extra.probeNormal, now, compiled, shown, nullptr);
     extra.floor0    = sum(now);
     extra.floorLast = extra.floor0;
     extra.step      = 0;
@@ -887,11 +893,11 @@ void extraShare()
         total += v.weight;
         gone += serverBroken(i) ? v.weight : 0.0;
     }
-    const double          dim = lightDim(extra.light);
+    const double          dim = carveobs::view().lighting.lightDim(extra.light);
     brushlight::LightView l;
-    (void)brushlight::lightView(extra.light, l);
+    (void)carveobs::view().lightView(extra.light, l);
     glm::vec3 now, compiled, shown;
-    (void)worldrelight::probe(extra.probeAt, extra.probeNormal, now, compiled, shown);
+    (void)carveobs::view().relight.probe(extra.probeAt, extra.probeNormal, now, compiled, shown, nullptr);
     Con_Printf(
         "shootlights2: light %d, %d of 4 lamps broken: dim %.3f (their area's share %.3f), the light %s dim "
         "%.3f, the wall nearest it lit %.1f (was %.1f, at first %.1f)\n",
@@ -936,9 +942,11 @@ void extraT10()
                v.centre.x,
                v.centre.y,
                v.centre.z);
-    extra.t.check(extra.t10 >= 0 && serverBroken(extra.t10) && clientBroken(extra.t10), name2, "tlight10: broken");
+    extra.t.check(extra.t10 >= 0 && serverBroken(extra.t10) && carveobs::view().lighting.clientBroken(extra.t10),
+                  name2,
+                  "tlight10: broken");
     // (the wall round the melee's broken lamp promoted to pieces, as a carve beside it does)
-    extra.area = clientDarkArea(extra.melee);
+    extra.area = carveobs::view().lighting.clientDarkArea(extra.melee);
     LampView             m;
     geomod::PromoteStats ps;
     const bool           promoted = serverLamp(extra.melee, m) &&
@@ -953,7 +961,7 @@ void extraT10()
 
 void extraCarve()
 {
-    const double now = clientDarkArea(extra.melee);
+    const double now = carveobs::view().lighting.clientDarkArea(extra.melee);
     Con_Printf("shootlights2: in the carve's box the lamp is dark over %.1f square units (was %.1f)\n", now, extra.area);
     extra.t.check(now > extra.area * 0.9, name2, "in a carve's box: the broken lamp still all dark");
     // (a rising pillar's lamp on a side of it: brush model *34 in e1m1, else any brush model's light texture)
@@ -1061,8 +1069,10 @@ void extraPillar1()
         extra.stood = glm::vec3{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
     }
     standByPillar(false);
-    extra.t.check(serverBroken(extra.pillar) && clientBroken(extra.pillar), name2, "the rising pillar's lamp broken");
-    extra.was   = counts();
+    extra.t.check(serverBroken(extra.pillar) && carveobs::view().lighting.clientBroken(extra.pillar),
+                  name2,
+                  "the rising pillar's lamp broken");
+    extra.was   = carveobs::view().lighting.counts();
     extra.tries = 0;
     nextExtra("x_pillar2", 1);
     // (turning to it: the turning stick, some frames; extraPillar2 waits for it. After nextExtra: the text inserted
@@ -1088,7 +1098,7 @@ void extraPillar2()
         extra.area = v.centre.z;
         extra.step = extra.tries;
     }
-    if ((extra.tries - extra.step < 10 || clientDarkArea(extra.pillar) <= 0.0) && extra.tries < 600)
+    if ((extra.tries - extra.step < 10 || carveobs::view().lighting.clientDarkArea(extra.pillar) <= 0.0) && extra.tries < 600)
     {
         nextExtra("x_pillar2", 1);
         return;
@@ -1099,11 +1109,12 @@ void extraPillar2()
         "square units\n",
         extra.pillarZ,
         v.centre.z,
-        counts().drawn - extra.was.drawn,
-        clientDarkArea(extra.pillar));
+        carveobs::view().lighting.counts().drawn - extra.was.drawn,
+        carveobs::view().lighting.clientDarkArea(extra.pillar));
     extra.t.check(za::abs(v.centre.z - extra.pillarZ) >= 4.0, name2, "the pillar went on rising after the break");
-    extra.t.check(serverBroken(extra.pillar) && clientBroken(extra.pillar) && clientDarkArea(extra.pillar) > 4.0 &&
-                      counts().drawn > extra.was.drawn,
+    extra.t.check(serverBroken(extra.pillar) && carveobs::view().lighting.clientBroken(extra.pillar) &&
+                      carveobs::view().lighting.clientDarkArea(extra.pillar) > 4.0 &&
+                      carveobs::view().lighting.counts().drawn > extra.was.drawn,
                   name2,
                   "the pillar's lamp still broken, drawn dark as it moved");
     nextExtra("x_gone", 1);
@@ -1144,7 +1155,7 @@ void extraShotgun1()
 {
     LampView v;
     (void)serverLamp(extra.shot, v);
-    extra.was = counts();
+    extra.was = carveobs::view().lighting.counts();
     // (a super shotgun's 14 pellets of 4: 3 on the lamp, the rest on the other lamps of its tile, none broken by them)
     int pellets = 0;
     for (int i = 0; i < serverLamps() && pellets < 11; i++)
@@ -1169,7 +1180,7 @@ void extraShotgun1()
 
 void extraShotgun2()
 {
-    const Counts& c = counts();
+    const Counts& c = carveobs::view().lighting.counts();
     Con_Printf("shootlights2: shotgun: %d breaks, %d break sounds, %d sounds in all\n",
                c.breaks - extra.was.breaks,
                c.breakSounds - extra.was.breakSounds,
@@ -1194,7 +1205,7 @@ void aimAt(const glm::vec3& from, float pitch, float yaw)
     const trace_t   tr = worldtrace::serverLine(from, from + d * 2048.f, player, MOVE_NOMONSTERS);
     const glm::vec3 end{tr.endpos[0], tr.endpos[1], tr.endpos[2]};
     edict_t*        hit = tr.ent ? tr.ent : EDICT_NUM(0);
-    extra.was           = counts();
+    extra.was           = carveobs::view().lighting.counts();
     extra.step          = 0;
     for (int i = 0; i < serverLamps(); i++)
     {
@@ -1245,11 +1256,11 @@ void aimed()
                        v.centre.x,
                        v.centre.y,
                        v.centre.z,
-                       clientBroken(i) ? " (client: broken)" : "");
+                       carveobs::view().lighting.clientBroken(i) ? " (client: broken)" : "");
         }
     }
     t.check(now > extra.step, "shootlights_aim", "the lamp he aimed at broken");
-    t.check(counts().breaks > extra.was.breaks, "shootlights_aim", "the client saw it break");
+    t.check(carveobs::view().lighting.counts().breaks > extra.was.breaks, "shootlights_aim", "the client saw it break");
     t.verdict("shootlights_aim");
 }
 
@@ -1322,10 +1333,10 @@ void settle()
         test.poseYaw = atof(Cmd_Argv(2));
         test.turned  = false;
     }
-    double off = test.poseYaw - static_cast<double>(hands::playSpaceYaw());
+    double off = test.poseYaw - static_cast<double>(carveobs::view().lighting.playSpaceYaw());
     off -= 360.0 * glm::floor((off + 180.0) / 360.0);
     test.turned = test.turned || glm::abs(off) < 3.0;
-    if ((!worldrelight::idle() || !test.turned) && ++test.tries < 2000)
+    if ((!carveobs::view().relight.idle() || !test.turned) && ++test.tries < 2000)
     {
         Cbuf_InsertText("wait\nvr_shootlights_test settle\n");
         return;
@@ -1682,7 +1693,7 @@ void fiveNext(const char* phase, int waits = 2)
 
 [[nodiscard]] bool fiveSettled(const char* phase)
 {
-    if ((lightfixtures::busy() || !worldrelight::idle()) && ++five.tries < 2000)
+    if ((carveobs::view().lighting.busy() || !carveobs::view().relight.idle()) && ++five.tries < 2000)
     {
         fiveNext(phase, 1);
         return false;
@@ -1694,7 +1705,7 @@ void fiveNext(const char* phase, int waits = 2)
 [[nodiscard]] float fiveProbe()
 {
     glm::vec3 now, compiled, shown;
-    (void)worldrelight::probe(five.probeAt, five.probeNormal, now, compiled, shown);
+    (void)carveobs::view().relight.probe(five.probeAt, five.probeNormal, now, compiled, shown, nullptr);
     return sum(now);
 }
 
@@ -1709,7 +1720,7 @@ void fiveStrength()
         return;
     }
     brushlight::LightView l;
-    (void)brushlight::lightView(five.light, l);
+    (void)carveobs::view().lightView(five.light, l);
     const trace_t tr   = worldtrace::serverLine(glm::vec3{l.origin}, glm::vec3{l.origin} - glm::vec3{0.f, 0.f, 512.f});
     five.probeAt       = glm::vec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]};
     five.probeNormal   = glm::vec3{tr.plane.normal[0], tr.plane.normal[1], tr.plane.normal[2]};
@@ -1729,10 +1740,12 @@ void fiveStrength1()
     five.strong = fiveProbe();
     Con_Printf("shootlights5_strength: light %d (gain %.2f): the floor under it %.0f, at strength 2 %.0f\n",
                five.light,
-               lightGain(five.light),
+               carveobs::view().lighting.lightGain(five.light),
                static_cast<double>(five.before),
                static_cast<double>(five.strong));
-    five.t.check(za::abs(lightGain(five.light) - 2.0) < 0.01, "shootlights5_strength", "its light's gain 2");
+    five.t.check(za::abs(carveobs::view().lighting.lightGain(five.light) - 2.0) < 0.01,
+                 "shootlights5_strength",
+                 "its light's gain 2");
     five.t.check(five.strong > five.before * 1.25f, "shootlights5_strength", "the floor under it brighter (relit)");
     geomodtex::Marks m = geomodtex::marksOf("tlight02");
     m.lightStrength    = 1.f;
@@ -1816,7 +1829,7 @@ struct BlastSplit
                                           const za::Vector<int>&             lamps,
                                           const za::Vector<int>&             far)
 {
-    za::Vector<za::U8> isFar(lightsOf.size(), 0), mark(static_cast<za::SizeT>(brushlight::lightCount()), 0);
+    za::Vector<za::U8> isFar(lightsOf.size(), 0), mark(static_cast<za::SizeT>(carveobs::view().lightCount()), 0);
     for (const int i : far)
     {
         isFar[static_cast<za::SizeT>(i)] = 1;
@@ -1852,7 +1865,7 @@ void blastStart()
     for (int i = 0; i < count; i++)
     {
         int lights[16], n = 0;
-        lightsOfLamp(i, lights, 16, n);
+        carveobs::view().lighting.lightsOfLamp(i, lights, 16, n);
         for (int k = 0; k < n; k++)
         {
             lightsOf[static_cast<za::SizeT>(i)].pushBack(lights[k]);
@@ -1909,7 +1922,7 @@ void blastStart()
 
 void blastDone()
 {
-    if ((lightfixtures::busy() || !worldrelight::idle()) && ++blastTest.tries < 2000)
+    if ((carveobs::view().lighting.busy() || !carveobs::view().relight.idle()) && ++blastTest.tries < 2000)
     {
         next("blast1", 1);
         return;
@@ -1917,11 +1930,11 @@ void blastDone()
     int nearBroken = 0, farBroken = 0, farOff = 0;
     for (const int i : blastTest.near)
     {
-        nearBroken += serverBroken(i) && clientBroken(i) ? 1 : 0;
+        nearBroken += serverBroken(i) && carveobs::view().lighting.clientBroken(i) ? 1 : 0;
     }
     for (const int i : blastTest.far)
     {
-        farBroken += serverBroken(i) || clientBroken(i) ? 1 : 0;
+        farBroken += serverBroken(i) || carveobs::view().lighting.clientBroken(i) ? 1 : 0;
     }
     for (const int j : blastTest.farLights)
     {
@@ -2052,7 +2065,7 @@ void sixLoose1()
                   va("a lamp for each of the 4 ways (%d)", static_cast<int>(six().lamps.size())));
     for (za::SizeT k = 0; k < six().lamps.size(); k++)
     {
-        six().t.check(serverBroken(six().lamps[k]) && clientBroken(six().lamps[k]),
+        six().t.check(serverBroken(six().lamps[k]) && carveobs::view().lighting.clientBroken(six().lamps[k]),
                       "shootlights6_loose",
                       va("broken by %s", ways[k]));
     }
@@ -2106,9 +2119,11 @@ void sixButton1()
     six().t.check(!six().lamps.empty(), "shootlights6_button", "the map has lamps on buttons");
     for (const int i : six().lamps)
     {
-        six().t.check(!serverBroken(i) && !clientBroken(i), "shootlights6_button", va("lamp %d on a button whole", i));
+        six().t.check(!serverBroken(i) && !carveobs::view().lighting.clientBroken(i),
+                      "shootlights6_button",
+                      va("lamp %d on a button whole", i));
     }
-    six().t.check(six().tries >= 0 && serverBroken(six().tries) && clientBroken(six().tries),
+    six().t.check(six().tries >= 0 && serverBroken(six().tries) && carveobs::view().lighting.clientBroken(six().tries),
                   "shootlights6_button",
                   "the same texture on a wall broken");
     six().t.verdict("shootlights6_button");
@@ -2133,8 +2148,9 @@ void sixMany()
 void sixMany1()
 {
     six().t.check(!six().lamps.empty(), "shootlights6_many", "a lamp of a surface past 65535");
-    six().t.check(!six().lamps.empty() && serverBroken(six().lamps[0]) && clientBroken(six().lamps[0]) &&
-                      clientDarkArea(six().lamps[0]) > 1.0,
+    six().t.check(!six().lamps.empty() && serverBroken(six().lamps[0]) &&
+                      carveobs::view().lighting.clientBroken(six().lamps[0]) &&
+                      carveobs::view().lighting.clientDarkArea(six().lamps[0]) > 1.0,
                   "shootlights6_many",
                   "broken, and dark on the client");
     six().t.verdict("shootlights6_many");
@@ -2236,7 +2252,9 @@ void sixBlade2()
 {
     const int lamp = six().lamps.back();
     six().t.check(six().stuck > 0, "shootlights6_blade", "the axe stuck in the wall at the lamp, blade first");
-    six().t.check(serverBroken(lamp) && clientBroken(lamp), "shootlights6_blade", "the lamp it went into broken");
+    six().t.check(serverBroken(lamp) && carveobs::view().lighting.clientBroken(lamp),
+                  "shootlights6_blade",
+                  "the lamp it went into broken");
     six().t.verdict("shootlights6_blade");
 }
 
@@ -2248,10 +2266,10 @@ constexpr const char* torchName = "shootlights7_torch";
 void torchLights(int& all, int& touched)
 {
     all = touched = 0;
-    for (int j = 0; j < brushlight::lightCount(); j++)
+    for (int j = 0; j < carveobs::view().lightCount(); j++)
     {
         brushlight::LightView l;
-        if (brushlight::lightView(j, l) && !l.generated && !l.sky && carvesupport::itemAt(l.origin) >= 0)
+        if (carveobs::view().lightView(j, l) && !l.generated && !l.sky && carvesupport::itemAt(l.origin) >= 0)
         {
             all++;
             touched += l.off || l.dim != 0.0 ? 1 : 0;
@@ -2266,7 +2284,7 @@ int shootLampsOf(int light)
     for (const int i : six().lamps)
     {
         int lights[16]{}, n = 0;
-        lightsOfLamp(i, lights, 16, n);
+        carveobs::view().lighting.lightsOfLamp(i, lights, 16, n);
         for (int k = 0; k < n; k++)
         {
             if (lights[k] == light)
@@ -2288,10 +2306,10 @@ int shootLampsOf(int light)
     {
         return false;
     }
-    for (int j = 0; j < brushlight::lightCount(); j++)
+    for (int j = 0; j < carveobs::view().lightCount(); j++)
     {
         brushlight::LightView l;
-        if (brushlight::lightView(j, l) && !l.generated && !l.sky && carvesupport::itemAt(l.origin) >= 0 &&
+        if (carveobs::view().lightView(j, l) && !l.generated && !l.sky && carvesupport::itemAt(l.origin) >= 0 &&
             glm::distance(l.origin, v.centre) <= static_cast<double>(vr_shootlights_reach.value) &&
             glm::dot(l.origin - v.centre, v.normal) > 0.0)
         {
@@ -2312,7 +2330,7 @@ void torchStart()
         {
             six().lamps.pushBack(i);
             int lights[16]{}, n = 0;
-            lightsOfLamp(i, lights, 16, n);
+            carveobs::view().lighting.lightsOfLamp(i, lights, 16, n);
             if (five.light < 0 && n > 0)
             {
                 five.lamp  = i;
@@ -2340,7 +2358,7 @@ void torchOne()
         return;
     }
     brushlight::LightView l;
-    (void)brushlight::lightView(five.light, l);
+    (void)carveobs::view().lightView(five.light, l);
     Con_Printf("%s: one lamp out: its light (%d, at %.0f %.0f %.0f) dimmed by %.2f\n",
                torchName,
                five.light,
@@ -2348,7 +2366,7 @@ void torchOne()
                l.origin.y,
                l.origin.z,
                l.dim);
-    five.t.check(clientBroken(five.lamp), torchName, "the lamp shot is out");
+    five.t.check(carveobs::view().lighting.clientBroken(five.lamp), torchName, "the lamp shot is out");
     five.t.check(!l.off && l.dim > 0.0 && l.dim < 1.0, torchName, "its light dimmed, not out");
     Con_Printf("%s: the %d lamps of that light shot\n", torchName, shootLampsOf(five.light));
     fiveNext("s7_torch2", 4);
@@ -2361,7 +2379,7 @@ void torchAll()
         return;
     }
     brushlight::LightView l;
-    (void)brushlight::lightView(five.light, l);
+    (void)carveobs::view().lightView(five.light, l);
     five.t.check(l.off, torchName, "all its lamps shot: the light out");
     za::Vector<int> near;
     for (const int i : six().lamps)
@@ -2385,7 +2403,7 @@ void torchDone()
     int out = 0;
     for (const int i : six().lamps)
     {
-        out += clientBroken(i) ? 1 : 0;
+        out += carveobs::view().lighting.clientBroken(i) ? 1 : 0;
     }
     five.t.check(out > 0 && out == static_cast<int>(six().lamps.size()),
                  torchName,
@@ -2403,7 +2421,7 @@ void sixGone()
 {
     if (extra.tries == 0)
     {
-        extra.t.check(clientDarkArea(extra.pillar) > 1.0, name2, "the pillar's dark lamp drawn");
+        extra.t.check(carveobs::view().lighting.clientDarkArea(extra.pillar) > 1.0, name2, "the pillar's dark lamp drawn");
         edict_t* ed      = EDICT_NUM(extra.pillarEnt);
         ed->v.modelindex = 0.f;
         ed->v.model      = 0;
@@ -2418,7 +2436,9 @@ void sixGone()
     }
     extra.tries = 0;
     standByPillar(true);
-    extra.t.check(clientDarkArea(extra.pillar) <= 0.0, name2, "the pillar gone: its dark lamp with it (none left in the air)");
+    extra.t.check(carveobs::view().lighting.clientDarkArea(extra.pillar) <= 0.0,
+                  name2,
+                  "the pillar gone: its dark lamp with it (none left in the air)");
     nextExtra("x_shotgun0");
 }
 

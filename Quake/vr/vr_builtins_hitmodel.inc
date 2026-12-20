@@ -12,7 +12,7 @@ void PF_hitmodel_target()
 // (0 guns, 1 grapple, 2 melee, 3 thrown), against e's model as drawn: where along it it first meets it (0: it starts
 // in it), -1 missed; -2: e's model is not tested (the option off, not a target): its box as before. The point on the
 // model: hitmodel_rest's (the last hit). Class -1 (the hose cut, QC vr_ad_enemyguns.qc VR_HoseCut_Melee): e a tank lying
-// about, its hose to its gun as drawn (vr_adtank.cpp crossHose, a listen server's): how far along the hose (0 at the
+// about, its hose to its gun (vr_adtank_server.cpp crossHose): how far along the hose (0 at the
 // tank, 1 at the gun) its nearest point within `radius` of a..b lies, trace_endpos that point; -1 missed; -2 no hose.
 void PF_hitmodel_segment()
 {

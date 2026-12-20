@@ -1,6 +1,7 @@
 #include "cvar.h"
 #include "glquake.h"
 #include "vr_local_effects.hpp"
+#include "vr_walltorch.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_view.hpp"
 #include "vr_animrec.hpp"
@@ -42,15 +43,20 @@ glm::vec3 releaseShiftImpl(int seat, int hand)
     withView(seat, [&] { shift = flatgrenade::releaseShift(hand); });
     return shift;
 }
-selfcollide::FlameTouch mapTouchImpl(int seat, const glm::vec3& a, const glm::vec3& b, float radius, unsigned mask)
+selfcollide::FlameTouch flameTouchImpl(int seat, const glm::vec3& a, const glm::vec3& b, float radius, unsigned mask, int hand, int torch)
 {
     selfcollide::FlameTouch t;
     withView(seat,
              [&]
     {
+        if (torch > 0)
+        {
+            t = walltorch::contact(torch, hand);
+            return;
+        }
         selfcollide::keepShapes();
         if (radius >= 0.f)
-            t = selfcollide::flameTouch(a, b, radius, -1, mask);
+            t = selfcollide::flameTouch(a, b, radius, hand, mask);
     });
     return t;
 }

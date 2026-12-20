@@ -16,6 +16,7 @@
 //                camera, monsters' leg IK): a hit's impact, none through the hole
 //   contents  -- worldtrace::clientContents: empty in the hole, solid in the intact wall
 
+#include "vr_carve_observations.hpp"
 #include "vr_geomodtrace_sites.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -155,7 +156,7 @@ void test_f()
     }
     if (want("toolgun"))
     {
-        clientTool(all, w);
+        carveobs::view().carve.clientTool(all, w);
         // The case it was: an entity's box (the pieces' group's) reaching into the hole, which the aim took as its stop.
         const glm::vec3 in    = w.at - w.normal * 8.f;
         int             boxes = 0;
@@ -171,7 +172,7 @@ void test_f()
         Con_Printf("geomodtrace_toolgun: %d entity boxes hold the hole's inside (the old pick stopped there)\n", boxes);
         all.check(boxes > 0, "geomodtrace_toolgun", "a piece's box reaches into the hole (the case is met)");
     }
-    clientSites(all, w, only);
+    carveobs::view().carve.clientSites(all, w, only);
     all.verdict(name);
 }
 

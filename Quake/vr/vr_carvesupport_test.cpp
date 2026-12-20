@@ -12,6 +12,7 @@
 //             out, silent, unlit, the fire spots as saved).
 //   view torch|flame -- the player looking at it (screenshots: before, after).
 
+#include "vr_carve_observations.hpp"
 #include "vr_carvesupport_view.hpp"
 #include "q_types.h"
 #include <string.h>
@@ -174,13 +175,13 @@ QVR_DEBUG_CMD void test_f()
                 kase.torchEdict = e;
                 kase.torchHome  = v.origin;
             }
-            if (kase.flame < 0 && !v.wall && staticAt(v.origin) != StaticFlame::Missing)
+            if (kase.flame < 0 && !v.wall && carveobs::view().carve.staticAt(v.origin) != StaticFlame::Missing)
             {
                 kase.flame = i;
             }
         }
         kase.spots   = fireSpots();
-        kase.sounded = view(kase.flame, v) && soundsAt(v.origin) > 0;
+        kase.sounded = view(kase.flame, v) && carveobs::view().carve.soundsAt(v.origin) > 0;
         Con_Printf("carvesupport: find -- %d items; torch item %d (edict %d), flame item %d (%s), %d fire spots\n",
                    count(),
                    kase.torch,
@@ -208,7 +209,7 @@ QVR_DEBUG_CMD void test_f()
         edict_t*   e    = EDICT_NUM(kase.torchEdict);
         const bool off  = field(e, "vr_mount") == 0.f && field(e, "wt_state") == 1.f;
         const bool fell = e->v.origin[2] < kase.torchHome.z - 8.f;
-        if (!again(v.gone && off && fell && lightOutAt(v.origin), "torch"))
+        if (!again(v.gone && off && fell && carveobs::view().carve.lightOutAt(v.origin), "torch"))
         {
             return;
         }
@@ -229,7 +230,7 @@ QVR_DEBUG_CMD void test_f()
         t.check(off, name, "the torch off its wall, a taken one");
         t.check(field(e, "wt_fire") > 0.f, name, "still lit");
         t.check(fell, name, "it fell");
-        t.check(lightOutAt(v.origin), name, "the map light at its mount out");
+        t.check(carveobs::view().carve.lightOutAt(v.origin), name, "the map light at its mount out");
     }
     else if (!strcmp(phase, "flame"))
     {
@@ -244,8 +245,9 @@ QVR_DEBUG_CMD void test_f()
             kase.bored  = true;
             kase.boreOk = bore(v, 20.0);
         }
-        const bool hidden = staticAt(v.origin) == StaticFlame::Hidden;
-        if (!again(v.gone && hidden && lightOutAt(v.origin) && burningSpots() == kase.spots - 1, "flame"))
+        const bool hidden = carveobs::view().carve.staticAt(v.origin) == StaticFlame::Hidden;
+        if (!again(v.gone && hidden && carveobs::view().carve.lightOutAt(v.origin) && burningSpots() == kase.spots - 1,
+                   "flame"))
         {
             return;
         }
@@ -253,22 +255,23 @@ QVR_DEBUG_CMD void test_f()
         Con_Printf("carvesupport: flame -- %s, %s, %d sounds there, %d fire spots burning (of %d)\n",
                    v.gone ? "gone" : "held",
                    hidden ? "not drawn" : "drawn",
-                   soundsAt(v.origin),
+                   carveobs::view().carve.soundsAt(v.origin),
                    burningSpots(),
                    kase.spots);
         t.check(kase.boreOk, name, "what it stands on bored away");
         t.check(v.gone, name, "its support gone");
         t.check(hidden, name, "its flame drawn no more");
-        t.check(!kase.sounded || soundsAt(v.origin) == 0, name, "its crackle silenced");
-        t.check(lightOutAt(v.origin), name, "its map light out");
+        t.check(!kase.sounded || carveobs::view().carve.soundsAt(v.origin) == 0, name, "its crackle silenced");
+        t.check(carveobs::view().carve.lightOutAt(v.origin), name, "its map light out");
         t.check(burningSpots() == kase.spots - 1, name, "one fire spot fewer");
     }
     else if (!strcmp(phase, "loaded"))
     {
         ItemView   f;
         const bool have   = view(kase.torch, v) && view(kase.flame, f);
-        const bool hidden = have && staticAt(f.origin) == StaticFlame::Hidden;
-        if (!again(have && v.gone && f.gone && hidden && lightOutAt(v.origin) && lightOutAt(f.origin) && burningSpots() >= 0,
+        const bool hidden = have && carveobs::view().carve.staticAt(f.origin) == StaticFlame::Hidden;
+        if (!again(have && v.gone && f.gone && hidden && carveobs::view().carve.lightOutAt(v.origin) &&
+                       carveobs::view().carve.lightOutAt(f.origin) && burningSpots() >= 0,
                    "loaded"))
         {
             return;
@@ -279,14 +282,16 @@ QVR_DEBUG_CMD void test_f()
                    at,
                    have && f.gone ? "gone" : "held",
                    hidden ? "not drawn" : "drawn",
-                   have ? soundsAt(f.origin) : -1,
+                   have ? carveobs::view().carve.soundsAt(f.origin) : -1,
                    burningSpots());
         t.check(have && v.gone && f.gone, name, "both supports gone again");
         t.check(at == 0, name, "no torch on the carved wall again");
         t.check(field(EDICT_NUM(kase.torchEdict), "wt_state") == 1.f, name, "the fallen torch a taken one still");
         t.check(hidden, name, "the flame drawn no more");
-        t.check(have && (!kase.sounded || soundsAt(f.origin) == 0), name, "its crackle silenced");
-        t.check(have && lightOutAt(v.origin) && lightOutAt(f.origin), name, "both map lights out");
+        t.check(have && (!kase.sounded || carveobs::view().carve.soundsAt(f.origin) == 0), name, "its crackle silenced");
+        t.check(have && carveobs::view().carve.lightOutAt(v.origin) && carveobs::view().carve.lightOutAt(f.origin),
+                name,
+                "both map lights out");
         t.check(burningSpots() == kase.spots - 1, name, "the fire spots as saved");
     }
     else

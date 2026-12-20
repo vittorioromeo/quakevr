@@ -125,8 +125,7 @@ struct Taken
     float                   light     = 0.f; // its light's brightness (its fire; more upside down)
     float                   smokeOwed = 0.f; // smoke and drips due (fractions carried to the next frame)
     float                   dripOwed  = 0.f;
-    selfcollide::FlameTouch touch;              // its flame against you (held by you, vr_burn_self or vr_burn_drop on)
-    int                     touchFrame = -1000; // host_framecount it was worked out
+    selfcollide::FlameTouch touch; // its flame against you (held by you, vr_burn_self or vr_burn_drop on)
 };
 
 // A flame, as drawn: its foot, the way up (leaning), its own frame (x: back along the swing or the stick, z: up), its
@@ -581,12 +580,11 @@ extern "C" void VR_WallTorchFlames(void)
         }
 
         // Its flame on you (vr_burn_self, vr_burn_drop: QC reads it, torchflametouch).
-        if (onYou && holdHand >= 0)
+        if (onYou && holdHand >= 0 && vr_walltorch_debug.value != 0.f)
         {
             selfcollide::keepShapes();
             const float r = 2.2f * f.s;
             t.touch = selfcollide::flameTouch(f.foot + f.up, f.foot + f.up * za::max(1.5f, f.height * 0.8f), r, holdHand);
-            t.touchFrame = host_framecount;
         }
 
         if (vr_walltorch_debug.value != 0.f && !hung &&
@@ -771,6 +769,20 @@ bool walltorch::flame(int ent, glm::vec3& foot, glm::vec3& tip)
     return true;
 }
 
+selfcollide::FlameTouch walltorch::contact(int ent, int hand)
+{
+    selfcollide::keepShapes();
+    glm::vec3 foot, tip;
+    if (!flame(ent, foot, tip))
+        return {};
+    const float height = glm::distance(foot, tip);
+    if (height < 0.001f)
+        return {};
+    const auto  up = (tip - foot) / height;
+    const float r  = 2.2f * za::max(0.f, vr_walltorch_flame.value) * za::pow(taken.find(ent)->second.level, 0.6f);
+    return selfcollide::flameTouch(foot + up, foot + up * za::max(1.5f, height * 0.8f), r, hand);
+}
+
 void walltorch::miniature(const glm::vec3& wick, const glm::vec3& tip, float phase)
 {
     qmodel_t*   model  = ::fire();
@@ -832,22 +844,6 @@ bool walltorch::stretch(const entity_t* e, glm::vec3& k)
         }
     }
     return false;
-}
-
-namespace qvr::walltorch
-{
-unsigned flameOnYouImpl(int ent, glm::vec3& at, glm::vec3& out);
-}
-unsigned qvr::walltorch::flameOnYouImpl(int ent, glm::vec3& at, glm::vec3& out)
-{
-    const auto it = taken.find(ent);
-    if (it == taken.end() || host_framecount - it->second.touchFrame > 3)
-    {
-        return 0;
-    }
-    at  = it->second.touch.at;
-    out = it->second.touch.out;
-    return it->second.touch.parts | (it->second.touch.deepest << 8);
 }
 
 bool walltorch::onWall(const entity_t& e)

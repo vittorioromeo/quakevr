@@ -48,6 +48,7 @@
 #include "vr_move.hpp"
 #include "vr_moveguard.hpp"
 #include "vr_mpavatar.hpp"
+#include "vr_mpavatar_cal.hpp"
 #include "vr_player_dimensions.hpp"
 #include "Zancle/Base/IsFinite.hpp"
 #include "vr_voicerelay.hpp"
@@ -3773,7 +3774,20 @@ void testBotLean(int slot, float leanHold)
     botLeanTest.get() = BotLeanTest{slot, za::clamp(leanHold, 0.f, 1.f)};
 }
 
-bool avatarPose(int slot, playerhit::Pose& out)
+bool localContacts()
+{
+    if (isDedicated || !svs.clients)
+        return false;
+    for (int i = 0; i < svs.maxclients; ++i)
+    {
+        const auto& c = svs.clients[i];
+        if (c.active && c.netconnection && !NET_QSocketIsLocal(c.netconnection))
+            return false;
+    }
+    return true;
+}
+
+bool avatarPose(int slot, playerhit::Pose& out, bool includeHidden)
 {
     if (!sv.active || slot < 0 || slot >= svs.maxclients)
     {
@@ -3785,7 +3799,8 @@ bool avatarPose(int slot, playerhit::Pose& out)
     edict_t* const          ent   = c.active ? c.edict : EDICT_NUM(slot + 1);
     int                     build = 0;
     float                   scale = 1.f;
-    if ((!bot && (!c.active || !c.spawned || !c.edict || !m)) || !mpavatar::serverBody(slot, build, scale))
+    if ((!bot && (!c.active || !c.spawned || !c.edict || !m)) ||
+        (!mpavatar::calibration::contactBody(slot, build, scale) && !includeHidden))
     {
         return false;
     }
@@ -3797,11 +3812,15 @@ bool avatarPose(int slot, playerhit::Pose& out)
     {
         const progs::HandFields& hf    = progs::handFields(h);
         const glm::vec3          field = hf.pos >= 0 ? fieldVec(ent, hf.pos) : glm::vec3{0.f};
-        out.hasHand[h]                 = m ? m->move.drawn[h].flags != 0 : field != glm::vec3{0.f};
-        out.hand[h]                    = m ? m->move.drawn[h].handOrigin - m->move.origin : field - origin;
+        const bool               drawn = m && m->move.drawn[h].flags != 0;
+        out.hasHand[h]                 = drawn || ((!m || includeHidden) && field != glm::vec3{0.f});
+        out.hand[h]                    = drawn ? m->move.drawn[h].handOrigin - m->move.origin : field - origin;
     }
     out.m2w   = units::perMetre * scale;
     out.floor = ent->v.mins[2];
+    out.prone = hull::isProne(ent);
+    out.lean  = m && m->move.body.valid ? m->move.body.leanHold
+                                        : (botLeanTest.get().slot == slot ? botLeanTest.get().leanHold : 0.f);
     return true;
 }
 

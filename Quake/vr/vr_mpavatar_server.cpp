@@ -275,7 +275,13 @@ bool serverSeated(int slot)
 
 bool serverBody(int slot, int& build, float& scale)
 {
-    if (slot < 0 || slot >= MAX_SCOREBOARD || vr_mp_body.value == 0.f)
+    return vr_mp_body.value != 0.f && calibration::contactBody(slot, build, scale);
+}
+
+// A host's local display preference must not disable networked player collision.
+bool calibration::contactBody(int slot, int& build, float& scale)
+{
+    if (slot < 0 || slot >= MAX_SCOREBOARD)
     {
         return false;
     }
@@ -289,18 +295,12 @@ bool serverBody(int slot, int& build, float& scale)
         scale = units::defaultWorldScale();
         return true;
     }
-    if (c.v[calBody] == 0)
-    {
-        return false; // (his body off: id's ranger, as his living copy is his player model)
-    }
     build = za::clamp(c.v[calBuild], 0, 3);
     // (the body's size as setupBody draws it: his world scale's units a metre, his eyes' height over the model's; a
     // flat-screen player's his flat body height, as his living avatar is drawn: the server knows him flat from his moves)
-    const bool flat   = player.localFlat || (sv.active && slot < svs.maxclients && hull::isFlat(EDICT_NUM(slot + 1)));
-    const int  height = c.v[flat ? calFlatHeight : calHeight];
-    scale = (static_cast<float>(c.v[calScale]) / 1000.f) * (static_cast<float>(height) / 1000.f) / units::modelEyeHeight;
-    scale = za::clamp(scale, 0.5f, 2.f);
-    return true;
+    const bool flat = player.localFlat || (sv.active && slot < svs.maxclients && hull::isFlat(EDICT_NUM(slot + 1)));
+    scale           = calibration::bodyScale(&c, flat);
+    return c.v[calBody] != 0;
 }
 
 const ragdoll::Rig* serverDollRig(const ragdoll::Rig* rig, int owner, float scale)
