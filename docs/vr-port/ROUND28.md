@@ -16588,6 +16588,31 @@ on + boost. NVIDIA's threaded driver: some GL calls in play wait until it has do
 - **Tests** (merged with next): hub_picture_test 33/0, vr_worldui_test 12/0, vr_worldui_panels_test 33/0, vr_worldui_map_test nobuttons
   headset 41/0 and flat 47/0, vr_runpanel_test flat 18/0, vr_gles_readback_test 1487/0, tunables_test 15/0, e1m1 smoke run.
 
+## perf3: frame generation's timers, its presents drawn by Direct3D, and a beat that can't hold the game back (branch agent/perf3ship, 2026-12-20)
+
+From his traces of 2026-12-20 (brief_perf1220.md, item 4). How it works now: TEMPORAL.md 9b.6.
+
+- **Cause looked for: the window copies. Not it** (0.02 to 0.05 ms each at 3440x1440). NGX's own pass and the GL <-> D3D12
+  hand-overs round it are the cost. One hand-over round trip a frame and two full-window passes are gone all the same.
+- **The ~0.4 ms on the zone after the opaque shading** is the presents: their D3D12 lists stop the GL pass they land in. In
+  a capture of the old flow both lists of a frame (0.057 ms together) landed in the pass after the opaque shading, 609
+  times, and that pass took 1.8 ms longer at the median, 0.41 at the 10th percentile (other games on the GPU then). His
+  traces have no D3D12 lane, so for them this is the likely cause, not a proven one.
+- **The waits in "swap" after a slow stretch** (map1 0.31 s and 56.30 s, map5 0.20 s): the beat, not a restart. Each frame
+  lasted about 0.8 of the smoothed interval, a present job's length. Older than this branch.
+- **Gain**: alone on the machine, 3 runs each, medians: vrstart at 3440x1440 DLAA 2x 170.5 real fps before, 175.1 with the images drawn by Direct3D
+  (+2.7%); e1m1 at its 180 (360 presented) with both. The beat's fix added to that: 173.8 and 174.2 real fps against 167.8 and
+  175.5 without it (vrstart, two runs each in one block), so no cost seen.
+- **Left out**: the beat started from the GPU's end (even spacing when the GPU is the limit; now the two images go out
+  together there, 0.02 to 0.04 ms apart). 164.1 real fps against 175.1, and a longer tail in e1m1 (p95 8.35 ms against 6.73):
+  branch agent/pacing.
+- **Found on the way**: Tracy's GL zones went out under a D3D12 lane's ID once those lanes existed; tracy-capture crashed.
+- **Tests**: dlssfg_test.sh 9/0, d3dfail_test 10/0, flathdr_test.sh 5/0, reflex_test.sh 3/0, smoke e1m1; presented images
+  0 pixels wrong, SDR and HDR. After 40 frames made 22 ms longer: 5.3 ms a frame against 9.3 with the
+  released beat, 5.5 usual (e1m1, alone on the machine).
+- **Known, not from here**: dlss_test.sh case 3 "TAA resolved as well as DLSS" (the exe from before the present's change
+  fails the same way, and plain next in 2 of 3 runs: on and off).
+
 ## beta13prep: next after beta 12, and network version 77 (branch agent/beta13prep, 2026-12-20)
 
 - **next at 96922f46d5** (with the host-services merge, b4c8e77301, which beta 12 does not have): the beta profile 21/0, saveload 30/0,

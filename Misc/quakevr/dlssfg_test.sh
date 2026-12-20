@@ -17,7 +17,9 @@
 #     with a 1000-nit peak (flathdr3: the stairs warped into waves): each generated frame between its two real
 #     neighbours (in every fixed-frame run: the warp error, the worst band of rows' |G - R1| + |G - R0| over |R1 - R0|,
 #     at most 2 on average; good frames 1-1.6, the HDR waves were 2.7-5).
-# 3-8 need an RTX 40-series card, the module and nvngx_dlss.dll + nvngx_dlssg.dll next to the exe
+#  9. after a slow stretch (vr_dlssfg_bench's second number: 40 frames 22 ms longer; the real clock) the next 30 frames run
+#     at 80% or more of their usual rate: the beat learnt from the slow frames doesn't hold the game back.
+# 3-9 need an RTX 40-series card, the module and nvngx_dlss.dll + nvngx_dlssg.dll next to the exe
 # (copied from the SDK into the build folder for tests; never shipped). Each run ends on "dlssfg_test: N passed, M failed".
 AGENT=${1:?agent}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
@@ -39,5 +41,19 @@ one "vr_flat_upscale 4; vr_flat_hdr_force 1; map e1m1; +left; vr_dlssfg_test 120
 one "vr_flat_upscale 4; vr_flat_hdr_force 2; map e1m1; +left; vr_dlssfg_test 120"
 one "vr_flat_upscale 4; map vrstart; +forward; vr_dlssfg_test 240"
 one "vr_flat_upscale 4; vr_flat_hdr_force 1; vr_flat_hdr_paperwhite 290; vr_flat_hdr_peak 1000; map vrstart; +forward; vr_dlssfg_test 240"
-echo "dlssfg_test.sh: $((8 - fails)) passed, $fails failed"
+slow() { # <slow ms>
+    bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode" -RealTime -Script "vr_fixed_frames 0; host_maxfps 0; vid_fsaa 0; \
+vid_vsync 0; vr_flat_upscale 4; vr_flat_dlss_mode 1; vr_flat_dlss_fg 1; map e1m1; vr_dlssfg_bench 30 $1" \
+        -QuitOn "^dlssfg_gpu: real to generated" -Timeout 150 -Filter "^dlssfg_bench: fg|rror|CRASH" 2>&1
+}
+{ slow 22; slow 0; } > scratch/dlssfg_one.log
+tr '\r' '\n' < scratch/dlssfg_one.log | awk '
+    /^dlssfg_bench: fg/ { for (i = 1; i < NF; i++) if ($i == "real") fps[++n] = $(i + 1) }
+    END {
+        ok = n == 2 && fps[1] >= 0.8 * fps[2]
+        printf "dlssfg_test: after a slow stretch: %.1f real fps, without one %.1f: %s\n", fps[1], fps[2],
+            ok ? "1 passed, 0 failed" : "0 passed, 1 failed"
+        exit !ok
+    }' || fails=$((fails + 1))
+echo "dlssfg_test.sh: $((9 - fails)) passed, $fails failed"
 [ $fails -eq 0 ]
