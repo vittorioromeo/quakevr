@@ -2,6 +2,7 @@
 #include "vr_hand_observations.hpp"
 // vr_view.cpp -- see vr_view.hpp. Ported from the old engine's view.cpp (V_RenderView_*).
 
+#include "vr_body_queries.hpp"
 #include "vr_model_articulation.hpp"
 #include <stddef.h>
 #include "q_types.h"
@@ -7296,11 +7297,11 @@ extern "C" void VR_SetupViewEntities()
         held::drawCarryProbes();
         if (vr_debug_physics_shapes.value)
         {
-            box3d::debugDraw(viewer);
+            bodyview::local().debugDraw(viewer);
         }
         else
         {
-            box3d::activeRagdollDraw(); // vr_ragdoll_active_debug
+            bodyview::local().activeRagdollDraw(); // vr_ragdoll_active_debug
         }
         ragtool::draw();        // the ragdoll tool's subject: its skeleton, limits, targets, contacts, balance
         deathstudio::draw();    // the Death Studio's subject: its targets (and bones), the blow's arrow
@@ -7318,12 +7319,12 @@ extern "C" void VR_SetupViewEntities()
         rope::debugDraw();                                                                // vr_debug_rope
         axestick::debugDraw(s.head, s.headAngles);                                        // vr_debug_embed
         foegrab::neckDebugDraw(s.head);                                                   // vr_foegrab_necksnap_debug
-        foegrab::grabDebugDraw(s.head);    // vr_foegrab_lift_debug, vr_foegrab_throw_debug
-        box3d::struggleDraw(s.head);       // vr_struggle_debug
-        bodycontact::meleeArcDraw(s.head); // vr_enemy_melee_arc_show
-        bodycontact::aimConeDraw(s.head);  // vr_enemy_aim_show
-        meleeshow::draw(s.head);           // vr_debug_melee_blades
-        flatkick::spotDraw();              // vr_flat_kick_debug (kickspot)
+        foegrab::grabDebugDraw(s.head);         // vr_foegrab_lift_debug, vr_foegrab_throw_debug
+        bodyview::local().struggleDraw(s.head); // vr_struggle_debug
+        bodycontact::meleeArcDraw(s.head);      // vr_enemy_melee_arc_show
+        bodycontact::aimConeDraw(s.head);       // vr_enemy_aim_show
+        meleeshow::draw(s.head);                // vr_debug_melee_blades
+        flatkick::spotDraw();                   // vr_flat_kick_debug (kickspot)
         if (vr_debug_hand_bones.value)
         {
             drawHandBones();

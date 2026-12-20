@@ -1,5 +1,6 @@
 // vr_flatmove.cpp -- flatscreen play's slide and lean (vr_flatmove.hpp; docs/vr-port/FLATPLAY.md, "Sliding" and "Leaning").
 
+#include "vr_body_queries.hpp"
 #include "vr_local_motion_client.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_slide_hosted.hpp"
@@ -969,7 +970,7 @@ void slideHitTestFrame()
             {
                 // (impacts) Its fall's numbers at their most while its ragdoll is driven (a long drop may end it first).
                 float launched = 0.f, flail = 0.f, spin = 0.f;
-                if (box3d::ragdollFallStats(t.target, launched, flail, spin))
+                if (bodyview::local().ragdollFallStats(t.target, launched, flail, spin))
                 {
                     t.driven   = true;
                     t.launched = za::max(t.launched, launched);

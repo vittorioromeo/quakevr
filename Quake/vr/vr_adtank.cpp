@@ -1,3 +1,4 @@
+#include "vr_body_queries.hpp"
 #include "vr_hose_geometry.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_svstatus.hpp"
@@ -229,7 +230,7 @@ bool visiblePart(int n)
 bool cutPart(int n)
 {
     if (svstatus::local().active)
-        return hoseCutEdict(n);
+        return bodyview::local().hoseCutEdict(n);
     for (const auto& l : tankState().links)
         if (l.tank == n)
             return l.gun == 0;
@@ -680,9 +681,9 @@ void info_f()
             static_cast<int>(h.hoseMirror.count));
     }
     int tanks, guns, paired, orphans, bare;
-    serverCounts(tanks, guns, paired, orphans, bare);
+    bodyview::local().serverCounts(tanks, guns, paired, orphans, bare);
     int ropes = 0, joined = 0;
-    box3d::forEachFuelRope([&](int, int, float, bool j)
+    bodyview::local().forEachFuelRope([&](int, int, float, bool j)
     {
         ropes++;
         joined += j ? 1 : 0;
@@ -697,7 +698,7 @@ void info_f()
         bare,
         ropes,
         joined);
-    box3d::forEachFuelRope([&](int gun, int tank, float length, bool j)
+    bodyview::local().forEachFuelRope([&](int gun, int tank, float length, bool j)
     {
         const bool seen = gun > 0 && gun < cl.num_entities && tank > 0 && tank < cl.num_entities;
         const float apart = seen ? glm::distance(geom::vec(cl_entities[gun].origin), geom::vec(cl_entities[tank].origin))
@@ -1118,7 +1119,8 @@ void setupWorld(const hands::State& s)
     };
     if (cl.worldmodel && svstatus::local().active && vr_adgun_tank_world.value != 0.f)
     {
-        box3d::forEachFuelRope([&](int gun, int tank, float rope, bool) { consider(gun, tank, rope, false, 0); });
+        bodyview::local().forEachFuelRope([&](int gun, int tank, float rope, bool)
+        { consider(gun, tank, rope, false, 0); });
     }
     if (cl.worldmodel && !svstatus::local().active && vr_adgun_tank_world.value != 0.f)
         for (const auto& l : localTank.links)
@@ -1126,7 +1128,7 @@ void setupWorld(const hands::State& s)
                 consider(l.gun, l.tank, l.length, false, 0);
     if (cl.worldmodel && svstatus::local().active && vr_flail_world.value != 0.f)
     {
-        box3d::forEachFlailRope([&](int handle, int head, float rope, bool, float)
+        bodyview::local().forEachFlailRope([&](int handle, int head, float rope, bool, float)
         { consider(handle, head, rope, true, 0); });
     }
     const float m2u = units::metresToUnits();
@@ -1477,7 +1479,8 @@ void setupStubs(const glm::vec3& eye)
     int nums[stubMax];
 
     const int count = cl.worldmodel
-                          ? (svstatus::local().active ? nearestStubs(eye, cl.num_entities, nums) : replicaStubs(eye, nums))
+                          ? (svstatus::local().active ? bodyview::local().nearestStubs(eye, cl.num_entities, nums)
+                                                      : replicaStubs(eye, nums))
                           : 0;
     const int frame = host_framecount;
     for (int k = 0; k < count; k++)
@@ -1603,7 +1606,7 @@ void relinkWorn()
     auto&      localTank = tankState();
     Attachment attachments[wornMax];
     localTank.wornCount = cl.worldmodel && vr_adgun_tank_worn.value != 0.f
-                              ? (svstatus::local().active ? wornAttachments(cl.num_entities, attachments)
+                              ? (svstatus::local().active ? bodyview::local().wornAttachments(cl.num_entities, attachments)
                                                           : replicaAttachments(attachments))
                               : 0;
     for (int i = 0; i < localTank.wornCount; ++i)

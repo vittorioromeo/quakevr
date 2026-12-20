@@ -1,5 +1,6 @@
 // vr_flail.cpp -- see vr_flail.hpp.
 
+#include "vr_body_queries.hpp"
 #include "vr_flail.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -94,10 +95,10 @@ void frame(const hands::State& s)
     QVR_PROFILE("flail");
     for (int h = 0; h < 2; h++)
     {
-        Hand&      hand = flailState.hands[h];
-        glm::vec3  pos, anchor;
-        glm::quat  rot;
-        const bool held = qvr::svstatus::local().active && box3d::flailHead(cl.viewentity, h, pos, rot, anchor);
+        Hand&     hand = flailState.hands[h];
+        glm::vec3 pos, anchor;
+        glm::quat rot;
+        const bool held = qvr::svstatus::local().active && bodyview::local().flailHead(cl.viewentity, h, pos, rot, anchor);
         // (Its model looked up only with a head: none asked for without AD's data.)
         qmodel_t* model = held ? view::viewModel(admelee::flailHeadModel) : nullptr;
         if (!model)
@@ -113,7 +114,7 @@ void frame(const hands::State& s)
         // jerks under the hand drawn at the headset's rate). Its place in the play space's frame turned by the turn now.
         glm::vec3 off;
         glm::quat roomRot;
-        if (s.muzzleValid[h] && box3d::flailHeadAt(cl.viewentity, h, cl.time, off, roomRot))
+        if (s.muzzleValid[h] && bodyview::local().flailHeadAt(cl.viewentity, h, cl.time, off, roomRot))
         {
             pos = at + hands::rotateYaw(off, s.turnYaw);
             rot = glm::angleAxis(glm::radians(s.turnYaw), glm::vec3{0.f, 0.f, 1.f}) * roomRot;

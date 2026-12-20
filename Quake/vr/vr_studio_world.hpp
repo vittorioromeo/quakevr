@@ -17,6 +17,10 @@ namespace qvr::ragtool::physics
 {
 struct Show;
 }
+namespace qvr::coopmarkers::hosted
+{
+struct Player;
+}
 namespace qvr::studio
 {
 struct World
@@ -63,6 +67,11 @@ struct World
         void (*launchPlayer)(int seat, float up);
         int (*nearestMonster)(int seat, bool alive, glm::vec3& at);
         void (*damageFlash)(int seat, int amount);
+        coopmarkers::hosted::Player (*playerAt)(int slot);
+        bool (*fits)(const glm::vec3&);
+        float (*sightFraction)(const glm::vec3&, const glm::vec3&);
+        void (*pin)(int slot, const glm::vec3&);
+        void (*setTeamRow)(int slot, int row);
         int (*observeLineup)(const char* spawn, glm::vec3 (&now)[24], int& weaponsHeld);
     } checks;
 };

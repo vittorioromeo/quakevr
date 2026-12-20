@@ -1,3 +1,4 @@
+#include "vr_coopmarkers_hosted.hpp"
 #include "cmd.h"
 #include "vr_poselineup_probe.hpp"
 #include "vr_humstudio_lineup.hpp"
@@ -95,7 +96,16 @@ void qvr::studio::registerWorld()
           deathstudio::drawPhysics},
          humlook::arrangeLineup,
          rigseq::reportServer,
-         {rig::crowdForTest, fixture::launchPlayer, fixture::nearestMonster, fixture::damageFlash, poselineup::observeLineup}});
+         {rig::crowdForTest,
+          fixture::launchPlayer,
+          fixture::nearestMonster,
+          fixture::damageFlash,
+          coopmarkers::hosted::playerAt,
+          coopmarkers::hosted::fits,
+          coopmarkers::hosted::sightFraction,
+          coopmarkers::hosted::pin,
+          coopmarkers::hosted::setTeamRow,
+          poselineup::observeLineup}});
     Cmd_AddCommand("vr_rigseq_play", [] { rigseq::playCommand(Cmd_LocalSeat()); });
     Cmd_AddCommand("vr_rigseq_stop", [] { rigseq::stopCommand(Cmd_LocalSeat()); });
 }

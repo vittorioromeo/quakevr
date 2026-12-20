@@ -102,7 +102,8 @@ Quake/vr/vr_water.cpp|layersSite jobs::Site Process-wide worker statistics for w
 Quake/vr/vr_water.cpp|meshSite jobs::Site Process-wide worker statistics for water mesh.
 Quake/vr/vr_normalmaps.cpp|normalmapSite jobs::Site Process-wide worker statistics for normal map generation.
 Quake/vr/vr_ragdoll_server.cpp|records SharedWorld Each active physics entity has one authoritative pose for all snapshot recipients.
-Quake/vr/vr_ragdoll_server.cpp|local LocalSink One listen view dispatcher forwards poses to the local seats on the main thread.
+Quake/vr/vr_body_queries.cpp|localQueries LocalSink Read-only local physics queries and immediate editor overlays registered at engine startup.
+Quake/vr/vr_body_queries.cpp|local LocalSink One listen view dispatcher forwards poses to the local seats on the main thread.
 Quake/vr/vr_agrigbase.cpp|rigbaseState AssetCache Model measurements and derived rows depend on the mounted rig files and their generations.
 Quake/vr/vr_local_events.cpp|observers LocalSink Synchronous setting and test notifications for the local UI and voice notes only.
 Quake/vr/vr_music.cpp|musicCache Process Process-wide GOG install path and one-time missing-track log cache.

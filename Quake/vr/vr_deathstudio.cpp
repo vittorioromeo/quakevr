@@ -22,6 +22,7 @@
 // shown). Reset puts them back to their defaults; Save as Defaults for Review writes the changed ones to
 // quakevr/proposed_defaults/deathstudio_<time>.cfg (nothing becomes a shipped default without his say).
 
+#include "vr_body_queries.hpp"
 #include "vr_studio_world.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_svstatus.hpp"
@@ -237,7 +238,7 @@ void listModels()
     for (int i = 0; i < toolgun::spawnableCount() && st.modelCount < mostModels; i++)
     {
         if (ZA_STRCMP(toolgun::spawnableSection(i), "Monsters") != 0 || !toolgun::spawnableAvailable(i) ||
-            !box3d::activeKindNamed(toolgun::spawnableClass(i)))
+            !bodyview::local().activeKindNamed(toolgun::spawnableClass(i)))
         {
             continue;
         }

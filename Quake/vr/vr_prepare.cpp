@@ -1,5 +1,6 @@
 // vr_prepare.cpp -- the installer's preparation run (vr_prepare.hpp).
 
+#include "vr_body_queries.hpp"
 #include "vr_prepare_hosted.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_prepare.hpp"
@@ -664,7 +665,7 @@ void frame()
         case Step::Guns:
         {
             line("step guns");
-            run.guns = box3d::gunPiecesCount();
+            run.guns = bodyview::local().gunPiecesCount();
             Cbuf_AddText("vr_pickup_test 4\n");
             run.since  = now;
             run.frames = 0;
@@ -678,7 +679,7 @@ void frame()
             {
                 return;
             }
-            const box3d::GunPiecesCount c = box3d::gunPiecesCount();
+            const box3d::GunPiecesCount c = bodyview::local().gunPiecesCount();
             line(va("result guns read=%d cut=%d written=%d %.1f",
                     c.read - run.guns.read,
                     c.cut - run.guns.cut,

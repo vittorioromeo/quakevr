@@ -1,6 +1,7 @@
 // vr_grassslide_test.cpp -- vr_grass_slide_test (grassslide, 2026-12-07): a flatscreen slide across grass leaves the
 // bend map crushed along its path, about the body's width (vr_grass.cpp splatSlide). See vr_grassslide_test.hpp.
 
+#include "vr_body_queries.hpp"
 #include "q_defs.h"
 #include "common.h"
 #include "vr_local_motion.hpp"
@@ -778,9 +779,9 @@ void frame()
             const glm::vec3 crateAt = fixture::body(bt.crate).origin;
             int             limbs = 0, shapes = 0;
             float           lean = 0.f;
-            box3d::forEachNearbyBody(bt.gruntAt,
-                                     56.f,
-                                     [&](const glm::vec3& pos, float, const glm::vec3&, float, float halfHeight)
+            bodyview::local().forEachNearbyBody(bt.gruntAt,
+                                                56.f,
+                                                [&](const glm::vec3& pos, float, const glm::vec3&, float, float halfHeight)
             {
                 const glm::vec3 bottom{pos.x, pos.y, pos.z - halfHeight};
                 float           z = 0.f;

@@ -13,7 +13,8 @@ struct View
     void (*remove)(int num);
     void (*clear)();
 };
-void attach(const View& view);
+void        attach(const View& view);
+const View* listenView();
 #ifdef QVR_SERVER_TU
 // The server's ragdolls as the client draws them (a listen server's: vr_box3d.cpp publishes after each step). Each
 // bone's body in the world: p_world = rot * (scale * p_rest) + pos (units); the bones from `bodies` on have none

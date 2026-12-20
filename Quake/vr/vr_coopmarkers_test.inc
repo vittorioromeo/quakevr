@@ -94,7 +94,38 @@ void tfinish()
     return n && n->cstatic.state == ca_connected && n->cstatic.signon == SIGNONS;
 }
 
-using namespace qvr::coopmarkers::hosted;
+using qvr::coopmarkers::hosted::Player;
+const qvr::studio::World::Checks* tests()
+{
+    const auto* local = qvr::studio::local();
+    return local ? &local->checks : nullptr;
+}
+Player playerAt(int slot)
+{
+    if (const auto* local = tests())
+        return local->playerAt(slot);
+    return {};
+}
+bool fits(const glm::vec3& at)
+{
+    const auto* local = tests();
+    return local && local->fits(at);
+}
+float sightFraction(const glm::vec3& a, const glm::vec3& b)
+{
+    const auto* local = tests();
+    return local ? local->sightFraction(a, b) : 0.f;
+}
+void pin(int slot, const glm::vec3& at)
+{
+    if (const auto* local = tests())
+        local->pin(slot, at);
+}
+void setTeamRow(int slot, int row)
+{
+    if (const auto* local = tests())
+        local->setTeamRow(slot, row);
+}
 [[nodiscard]] glm::vec3 vecOf(const float* v)
 {
     return glm::vec3{v[0], v[1], v[2]};

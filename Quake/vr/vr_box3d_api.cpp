@@ -1,3 +1,4 @@
+#include "vr_body_queries.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -131,6 +132,28 @@ bool toss(edict_t* ent)
 
 void init()
 {
+    bodyview::install(
+        {isPinned,
+         toolJointCount,
+         forEachToolJoint,
+         forEachNearbyBody,
+         profileCounts,
+         profileAwakeKinds,
+         gunPiecesCount,
+         activeKindNamed,
+         ragdollFallStats,
+         debugDraw,
+         activeRagdollDraw,
+         struggleDraw,
+         forEachFuelRope,
+         forEachFlailRope,
+         flailHead,
+         flailHeadAt,
+         nearestProp,
+         adtank::serverCounts,
+         adtank::hoseCutEdict,
+         adtank::nearestStubs,
+         adtank::wornAttachments});
     startup();
 }
 

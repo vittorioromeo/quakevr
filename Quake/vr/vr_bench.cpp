@@ -1,5 +1,6 @@
 // vr_bench.cpp -- see vr_bench.hpp.
 
+#include "vr_body_queries.hpp"
 #include "vr_bench_hosted.hpp"
 #include "vr_bench.hpp"
 #include "vr_startlog.hpp"
@@ -257,9 +258,9 @@ void takeCounts(int (&n)[CountCount])
         c = 0;
     }
     serverCounts(n[Edicts], n[Monsters]);
-    box3d::profileCounts(n[Bodies], n[BodiesAwake], n[Contacts]);
+    bodyview::local().profileCounts(n[Bodies], n[BodiesAwake], n[Contacts]);
     box3d::AwakeKinds k;
-    box3d::profileAwakeKinds(k);
+    bodyview::local().profileAwakeKinds(k);
     n[RagdollsLiving] = k.ragdollsLiving;
     n[RagdollsDead]   = k.ragdollsDead;
     n[RagLivingAwake] = k.ragLivingAwake;

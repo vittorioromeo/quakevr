@@ -1,5 +1,6 @@
 // vr_coopmarkers.cpp -- the other players' markers (vr_coopmarkers.hpp).
 
+#include "vr_studio_world.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_map_resources.hpp"
 #include "vr_seat_observations.hpp"
