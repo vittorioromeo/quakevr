@@ -16855,5 +16855,5 @@ Point 1 of the review: geomodwater_test's 0.5 ms for the main thread passed. Rea
   dry cells are looked for only if there is a waterfall. The old flood is the state's own: only `apply` and `reset` change it, and
   both wait for the job.
 - **`vr_geomod_water cost`** says apply's parts: cells and brushes.
-- **Same result:** the old lookups run beside the new in a test build: 25 floods of the hall and e1m1, no cell different. Those had no
-  newly dry cell.
+- **Same result:** the old lookups run beside the new in a test build: 25 floods of the hall and e1m1 and 17 of fluidprop_test and
+  fluidflow_test, 10 of those with newly dry cells: no cell different.
