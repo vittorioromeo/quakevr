@@ -17,6 +17,11 @@ VR: As a guest, climb a moving brush and a crate. Ask the host whether both feet
 Flat-screen or VR: As a guest, preview a grunt with two different weapons on the toolgun, spawn it and compare both hands with the preview. {tags:vr,flatscreen,multiplayer,tools} {test:mp_coop_passive}
 VR: Join as a guest. Grab one enemy with both hands, check the wrist gadget stays locked, then release and try it again. {tags:vr,body,multiplayer} {test:mp_coop_passive}
 Flat-screen or VR: As a guest in the yard, compare the host's placed ladder and permanent prop labels with the toolgun out. Move the prop and check the label follows. {tags:vr,flatscreen,multiplayer,tools} {test:mp_coop_passive}
+Flat-screen or VR: Look down at the hub's lake from the shore: the water is dark blue all over, with no green spots. {tags:flatscreen,vr} {test:vrstart_lake}
+Flat-screen or VR: In the settings hut, switch Rain off and on again on the Advanced Graphics screen: the rain outside stops and comes back. {tags:flatscreen,vr} {test:vrstart_panels}
+Flat-screen or VR: In the settings hut, move Ambient Light and Light Contrast on the Advanced Graphics screen: the hub gets lighter or darker at once. {tags:flatscreen,vr} {test:vrstart_panels}
+Flat-screen or VR: Kill the grunt and wait by his body: the first flies come after about 16 seconds. {tags:flatscreen,vr,enemies} {test:amb_flies_e1m1}
+Flat-screen or VR: Look at the hub's lanterns, such as those round the settings hut: every glass pane shows its whole flame in its iron frame, none cut or shifted. {tags:flatscreen,vr} {test:vrstart_panels}
 
 [Start here: the desktop window's frame rate]
 
