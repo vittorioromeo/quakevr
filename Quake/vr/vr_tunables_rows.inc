@@ -4055,7 +4055,7 @@ QVR_TUNABLE_CYCLE(vr_tree_burn, "Trees: Burn", "Flames and blasts set the needle
 QVR_TUNABLE_SLIDER(vr_tree_burn_blast, "Trees: Explosion Reach", 0.0f, 256.0f, 5.0f, "%.0f u", 0.0f, 512.0f, "An explosion sets the needles this near it alight.")
 QVR_TUNABLE_SLIDER(vr_tree_burn_flame, "Trees: Flame Reach", 0.0f, 64.0f, 1.0f, "%.0f u", 0.0f, 128.0f, "A flame sets the needles this near its tip alight, times its size.")
 QVR_TUNABLE_SLIDER(vr_tree_burn_spread, "Trees: Fire's Speed", 2.0f, 200.0f, 2.0f, "%.0f u/s", 1.0f, 1000.0f, "How fast the fire goes along a bough.")
-QVR_TUNABLE_SLIDER(vr_tree_burn_light, "Trees: Fire's Light", 0.0f, 4.0f, 0.1f, "%.1fx", 0.0f, 8.0f, "How brightly a burning tree lights what is round it.")
+QVR_TUNABLE_SLIDER(vr_tree_burn_light, "Trees: Fire's Light", 0.0f, 4.0f, 0.05f, "%.2fx", 0.0f, 8.0f, "How brightly a burning tree lights what is round it.")
 QVR_TUNABLE_SLIDER(vr_tree_burn_light_reach, "Trees: Fire's Light Reach", 100.0f, 1000.0f, 20.0f, "%.0f u", 32.0f, 2000.0f, "How far a burning tree's light reaches with the fire at its height.")
 QVR_TUNABLE_SLIDER(vr_tree_burn_light_shadows, "Trees: Fire's Shadows", 0.0f, 4.0f, 1.0f, "%.0f", 0.0f, 4.0f, "How many burning trees' lights cast shadows: the nearest ones. The others reach less far, or they would shine through walls.")
 QVR_TUNABLE_SLIDER(vr_tree_burn_lights, "Trees: Lit at Once", 0.0f, 4.0f, 1.0f, "%.0f", 0.0f, 4.0f, "How many burning trees cast light at once: the nearest ones.")

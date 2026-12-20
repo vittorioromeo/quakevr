@@ -17252,3 +17252,24 @@ His words: "let a burning tree light its surroundings". After pineleaves (the pi
 - **The guest's panel** (STAT_QVR_NEXTRUN) shows the host's picks in co-op now and follows his clicks; `QVR_NET_VERSION` 77.
 - **Tests:** `mp_test.py guestpanels` (24): the guest, the host, both at once, `vr_worldui 0`, then Arena Mode. Its click on a locked row was
   two clicks, which would have undone each other on an unlocked one; it is one now.
+## treedim: the burning pine's light, 0.45 of what it was (branch agent/treedim, 2026-12-20)
+
+His verdict in the game: "Too bright". `vr_tree_burn_light` is 0.45 by default (it was 1). Nothing else of the light changed: flicker, fading,
+shadows, save, reach.
+
+- **Measured on the ground** (the drawn light's red, 128 is Quake's full light; the moonlight counted in; the mean of the places at that distance
+  from the flame, hidden ones too). The pine is bough 698's at its height; the braziers are one of the terrace's pair and one at the range.
+
+  | Distance | Terrace | Range | Pine before | 0.6 | **0.45** | 0.3 |
+  |---|---|---|---|---|---|---|
+  | 80-110 | 291 | 289 | no ground there | | | |
+  | 110-150 | 228 | 167 | 306 | 196 | **155** | 114 |
+  | 150-200 | 120 | 31 | 275 | 176 | **139** | 101 |
+  | 200-260 | 134 (its neighbours' too) | 85 | 243 | 157 | **124** | 92 |
+
+  0.45 is the brightest of the three that stays under both braziers close by. Past 150 units a single brazier's light ends, and the pine's goes on.
+- **The reach stays at 620.** At 480 the bridge and the rock wall behind the pine went dark, and the near ground hardly changed.
+- **No softer peak:** DarkPlaces' falloff has none. It is flat to about 0.4 of the reach (250 units), so all the near ground gets the same light.
+- **Its pictures** (kit, scratch/hub/treedim_flat.png, treedim_vr.png): near ground's mean brightness at the fire's height, before and now:
+  flat 68.8 and 49.4, headset 48.5 and 31.7, the Quest's forms on the PC 43.8 and 28.1. Flat, the share of it blown out in red: 5.1% and 0.6%.
+- **The test** asked for a summed level over 1; it asks for one over `vr_tree_burn_light` now. The menu row steps by 0.05.

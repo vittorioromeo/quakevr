@@ -51,7 +51,7 @@ inline constexpr Tunable vr_tree_burn{"vr_tree_burn", "1", tunableValue("1")};
 inline constexpr Tunable vr_tree_burn_blast{"vr_tree_burn_blast", "70", tunableValue("70")};
 inline constexpr Tunable vr_tree_burn_flame{"vr_tree_burn_flame", "14", tunableValue("14")};
 inline constexpr Tunable vr_tree_burn_spread{"vr_tree_burn_spread", "30", tunableValue("30")};
-inline constexpr Tunable vr_tree_burn_light{"vr_tree_burn_light", "1", tunableValue("1")};
+inline constexpr Tunable vr_tree_burn_light{"vr_tree_burn_light", "0.45", tunableValue("0.45")};
 inline constexpr Tunable vr_tree_burn_light_reach{"vr_tree_burn_light_reach", "620", tunableValue("620")};
 inline constexpr Tunable vr_tree_burn_light_shadows{"vr_tree_burn_light_shadows", "1", tunableValue("1")};
 inline constexpr Tunable vr_tree_burn_lights{"vr_tree_burn_lights", "3", tunableValue("3")};
