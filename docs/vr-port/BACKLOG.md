@@ -10,6 +10,8 @@ mock toss keeps the hand's speed; a slow toss may hit the open palm after the 0.
 
 ## 1. Open bugs and failing tests
 
+- **GL errors a Debug build prints** (12-20; the same callers on next before agent/staticlibs, 55f8efce38; not looked into): GL_INVALID_VALUE "<levels>, <width> and <height> must be 1 or greater", then "Invalid texture format", in pairs, from `Mod_LoadMD5Skins` (iw/gl_model_skins.c:77, a detailed body's `_glow` picture); "Invalid texture format" from the loading bar's `upload` (vr_shaderload.cpp:179, `toWindow`). Only in staticlibs' one Debug run, from that same `upload`: "Size and/or offset out of range", once.
+
 - Check thumb and single-finger clipping on angled pickups in PCVR. Replay grip_contacts_test.py seeds 1427 and 7419, especially rock 51 and brick 55 (1427). Inspect the cold contact retry cost. See ROUND28, Picking up props by their edges.
 
 - **Projectile checks (punch)**. Investigate agrunt 93 near misses and intermittent forearm odds against current hulls. Reproduced on 6d0a7a68be. Check agshot output directly because the outer runner reports 0/0.

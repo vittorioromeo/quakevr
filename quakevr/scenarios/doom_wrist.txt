@@ -1,0 +1,8 @@
+# doom_wrist: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Doom started on the wrist gadget
+# (on a flat screen on its panel), to be closed, restarted and left running at a quit: each of them hung the game.
+title Doom started on the wrist
+map vrtesthall
+god
+notarget
+cmd vr_doom 1
+hint Doom is running. Close it, open it again, then quit the game with it still open: it closes at once each time.

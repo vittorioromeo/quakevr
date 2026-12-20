@@ -10,7 +10,7 @@ Daniel Stenberg's transfer library and contributors', the curl licence (MIT-like
   tool, the tests, the documentation, the build scripts.
 - Ours: `qvr/curl_config.h`, the settings. HTTP and HTTPS only; Windows' own TLS (Schannel) and certificate store, so no
   certificate bundle to ship; names looked up on a thread; no logins but a proxy's Basic one; no cookies, no HTTP/2.
-- No zlib: text arrives uncompressed (`Accept-Encoding` names none).
+- No zlib: the engine asks for gzipped text itself and unpacks it with miniz (`Quake/vr/iw/filelist_downloadgzip.c`).
 
 Used by `Quake/filelist.c` (`Download`: the Map Library, the add-on list, the update check, the relight tool), in place of
 `libcurl.dll` and `libz.dll`, which the Windows build shipped before. Built as a static library, always optimised

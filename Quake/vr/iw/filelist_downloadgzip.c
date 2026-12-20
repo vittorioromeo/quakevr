@@ -57,14 +57,14 @@ typedef struct
 	byte				dict[TINFL_LZ_DICT_SIZE];
 } dlgzip_t;
 
-// Whether the path of `url` (no query, no fragment) ends in one of `extensions` (NULL at the end).
-static qboolean Download_URLHasExtension (const char *url, const char *const *extensions)
+// Whether the path of `url` (no query, no fragment) ends in one of `extensions` (an empty one at the end).
+static qboolean Download_URLHasExtension (const char *url, const char (*extensions)[5])
 {
 	const char	*path = strstr (url, "://");
 	size_t		n, e;
 	path = path ? path + 3 : url;
 	n = strcspn (path, "?#");
-	for (; *extensions; extensions++)
+	for (; (*extensions)[0]; extensions++)
 	{
 		e = strlen (*extensions);
 		if (n > e && !q_strncasecmp (path + n - e, *extensions, e))
@@ -73,8 +73,8 @@ static qboolean Download_URLHasExtension (const char *url, const char *const *ex
 	return false;
 }
 
-static const char *const dlgzip_packed[] = {".gz", ".tgz", ".zip", ".pak", ".pk3", ".7z", ".rar", ".bz2", ".xz", NULL};
-static const char *const dlgzip_gzfiles[] = {".gz", ".tgz", NULL};
+static const char dlgzip_packed[][5] = {".gz", ".tgz", ".zip", ".pak", ".pk3", ".7z", ".rar", ".bz2", ".xz", ""};
+static const char dlgzip_gzfiles[][5] = {".gz", ".tgz", ""};
 
 static qboolean Download_WantsGzip (const char *url, const download_t *download)
 {

@@ -78,7 +78,7 @@ constexpr int maxPages = 30;                   // a guard: 10 cover the index to
 constexpr za::I64 cacheSeconds = 24 * 60 * 60; // an index older than this is fetched again (host_cmd.c's MANIFEST_RETENTION)
 constexpr int       listLimit    = 20;         // maps_list's default
 constexpr char      cacheMagic[] = "#quakevr-mapindex-3";
-constexpr za::SizeT maxPageBytes = 64 * 1024 * 1024; // a page (2 MB today) or the ratings, unpacked
+constexpr za::SizeT maxPageBytes = 64 * 1024 * 1024; // a page (5 MB today) or the ratings, unpacked
 
 const char* acceptHeader = "Accept: application/json"; // (file-scope, not a function-local static: download_t.headers wants a const char**)
 

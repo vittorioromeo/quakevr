@@ -1,0 +1,7 @@
+# map_library: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The hub, from where the main
+# menu's Map Library fetches its list and the pages of the maps picked in it.
+title The Map Library's list and pages
+map vrstart
+god
+notarget
+hint Open the menu's Map Library: its list arrives (asked for again once a day), and a Slipseer map's page and pictures come up when you pick it.

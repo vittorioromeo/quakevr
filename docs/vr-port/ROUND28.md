@@ -17471,10 +17471,14 @@ tuttips, so it came up in a later shot than before. The test turns the tips off 
   process heap; `vr_heap` counts them (0 in the runs). With `-nomimalloc` everything is the process heap's.
 - **Environment variables** are set with `plat::setEnvironment` (vr_platform.h): the DLLs that use the shared C runtime have their own copy now.
 - **curl** 8.24.0 (`Quake/vr/external/curl`, README there): HTTP and HTTPS, Windows' TLS and certificates. Linux keeps the system's, the Quest has none.
-  **No zlib, so text arrives uncompressed:** a Slipseer page is about 165 KB instead of 24, the whole map index 18 MB of JSON. Not built: asking for gzip
-  ourselves and unpacking it with miniz, which is in the exe already.
+- **Text comes gzipped:** curl is built without zlib, so `Download` asks for it itself and unpacks it with miniz (`Quake/vr/iw/filelist_downloadgzip.c`), on
+  Linux too. Only where the caller sets `gzip_max`, the most it may unpack to: the map index, Slipseer's pages, the update feed, the add-on list. Files
+  (.zip, .gz, .pak by their address), ranged requests and Slipseer's pictures are not asked for that way; a redirect that ends at a .gz leaves it as it is.
+  Broken, cut off, too big, or an encoding nobody asked for: the download fails and says which. Measured 2026-12-20: one page of the map index (200
+  maps) 1.80 MB instead of 5.31.
 - **What ships** is a list of names in `package-quakevr.ps1` (`$engineDlls`): an older build's DLLs in the folder stay out.
 - **Found on the way: Doom on the wrist hung the game** when it was closed, restarted or still running at a quit, since 2026-12-01: its glue had lost
   `QVR_DOOM_GLUE` with the MSBuild projects, so its vfprintf called itself for ever. Fixed (vr.cmake).
-- **Tests:** `download_tls_test.py` (a redirect, untrusted certificates, a redirect to a local file; `--online` adds public sites: https with a redirect, certificates
+- **A Debug build's GL errors** (the detailed bodies' glow skins, the loading bar's picture) are older: BACKLOG section 1.
+- **Tests:** `download_tls_test.py` (a redirect, untrusted certificates, a redirect to a local file, gzip good and bad; `--online` adds public sites: https with a redirect, certificates
   out of date, for another host, by an unknown authority); `doom_quit_test.sh`; `package_dlss_test.sh` has the old DLLs in its folder.
