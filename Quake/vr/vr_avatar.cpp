@@ -1030,6 +1030,13 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     {
         twistChest(twist);
     }
+    // (slidehands) Another flat player's slide: his hips face the yaw he sends and his head the view, so the chest
+    // turns back by the difference, by the slide's share (off it the two differ by a long gun's stance, which turns the
+    // whole trunk). Without it his copy's shoulders stayed square to the slide, 25 degrees off the arms he sends.
+    if (crouchPose && subject && subject->flat && bodyPitch.sliding > 0.f)
+    {
+        twistChest(geom::yawDelta(s.headAngles.y, s.bodyYaw) * bodyPitch.sliding);
+    }
     // adspose: on the sights, seen from outside, the chest pitched by a share of the look (half of it in the spine): the
     // shoulders go up and down with the gun, not left under it (vr_flat_seen_chest). Not in a slide (its trunk is straight).
     if (const float lean = ads.chest * ads.w * (1.f - bodyPitch.sliding); lean != 0.f)

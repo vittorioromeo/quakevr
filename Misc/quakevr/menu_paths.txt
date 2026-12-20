@@ -5834,6 +5834,18 @@ vr_flat_gun_ahead_slide|2|Tunables|Gun Forward Slide|Advanced Settings > Debug >
 vr_flat_gun_down_slide|2|Tunables|Gun Down Slide|Advanced Settings > Debug > Tunables > Gun Down Slide
 vr_flat_gun_out_slide|2|Tunables|Gun Out Slide|Advanced Settings > Debug > Tunables > Gun Out Slide
 vr_flat_slide_gun_roll|2|Tunables|Gun Roll Slide|Advanced Settings > Debug > Tunables > Gun Roll Slide
+vr_flat_slide_arms_turn|2|Tunables|Arms Turn Slide|Advanced Settings > Debug > Tunables > Arms Turn Slide
+vr_flat_slide_arms_lean|2|Tunables|Arms Lean Slide|Advanced Settings > Debug > Tunables > Arms Lean Slide
+vr_flat_slide_arms_move|2|Tunables|Arms Move Slide|Advanced Settings > Debug > Tunables > Arms Move Slide
+vr_flat_slide_one_up|2|Tunables|One Gun Up Slide|Advanced Settings > Debug > Tunables > One Gun Up Slide
+vr_flat_slide_one_down|2|Tunables|One Gun Down Slide|Advanced Settings > Debug > Tunables > One Gun Down Slide
+vr_flat_slide_one_in|2|Tunables|One Gun In Slide|Advanced Settings > Debug > Tunables > One Gun In Slide
+vr_flat_slide_one_out|2|Tunables|One Gun Out Slide|Advanced Settings > Debug > Tunables > One Gun Out Slide
+vr_flat_slide_one_near|2|Tunables|One Gun Near Slide|Advanced Settings > Debug > Tunables > One Gun Near Slide
+vr_flat_slide_two_up|2|Tunables|Two Guns High Slide|Advanced Settings > Debug > Tunables > Two Guns High Slide
+vr_flat_slide_two_in|2|Tunables|Two Guns Inward Slide|Advanced Settings > Debug > Tunables > Two Guns Inward Slide
+vr_flat_slide_two_near|2|Tunables|Two Guns Near Slide|Advanced Settings > Debug > Tunables > Two Guns Near Slide
+vr_flat_slide_gun_tilt|2|Tunables|Gun Tilt Slide|Advanced Settings > Debug > Tunables > Gun Tilt Slide
 vr_flat_slide_neck_back|2|Tunables|Slide Neck Back|Advanced Settings > Debug > Tunables > Slide Neck Back
 vr_flat_slide_body_time|2|Tunables|Slide Pose Time|Advanced Settings > Debug > Tunables > Slide Pose Time
 vr_flat_slide_leg_reach|2|Tunables|Slide Leg Reach|Advanced Settings > Debug > Tunables > Slide Leg Reach
@@ -8182,6 +8194,7 @@ vr_agrunt_dazzle_clear|2|Debug - Tests|Dazzle Shield: Weapons Out of Its Head|Ad
 |2|Debug - Tests|Flat Slide: Run And Slide|Advanced Settings > Debug > Tests > Flat Slide: Run And Slide
 |2|Debug - Tests|Flat Slide: Into A Crate|Advanced Settings > Debug > Tests > Flat Slide: Into A Crate
 |2|Debug - Tests|Flat Slide: Into A Grunt|Advanced Settings > Debug > Tests > Flat Slide: Into A Grunt
+|2|Debug - Tests|Flat Slide: Hands On The Chest|Advanced Settings > Debug > Tests > Flat Slide: Hands On The Chest
 |2|Debug - Tests|Flat Speed FOV: Walk, Run, Slide, Hop|Advanced Settings > Debug > Tests > Flat Speed FOV: Walk, Run, Slide, Hop
 |2|Debug - Tests|Flat Third-Person Camera Test|Advanced Settings > Debug > Tests > Flat Third-Person Camera Test
 |2|Debug - Tests|Flat Third-Person Camera Wall Test|Advanced Settings > Debug > Tests > Flat Third-Person Camera Wall Test

@@ -16995,3 +16995,37 @@ pineleaves_fire_flat.png and _fire_vr.png (burning).
   works out all 721 boughs to find the nearest, 90-100 ms once: a test command's cost, before pl_cost.py's measured frames.
 - **Cost: not timed.** `python scratch/pl_cost.py <next's tree>` in agcost, both trees built with --lto, on a quiet machine. It
   also prints the p99 and the slowest frame, and ends with PERF_END.
+## slidehands: in a flat slide the guns tilt with the shoulders (branch agent/slidehands, 2026-12-20)
+
+His words: "The way the weapons are held in flatscreen during a slide seems incorrect, especially when dual-wielding. It seems
+like the position of the hands/weapons doesn't take into account the torso/shoulder rotation during the slide."
+
+- **Cause:** since ROUND24 ("Flat slide: the arms ride the eye") the hands were posed on the crouched body, which leans forward along
+  the slide's way, while the drawn trunk leans back along it. With the view turned off the slide one shoulder drops, and the guns
+  tilted the other way: the lower shoulder's gun was the higher one (hands +9.5 degrees, shoulders -12; at 90 degrees +39 and -33).
+- **Now, a weapon in each hand:** `SlideRig` (vr_flatplay.cpp) takes the arms and guns over as one rigid body about the middle of the
+  shoulders: all of the shoulders' tilt, a tenth of the chest's lean back, 0.4 of the shoulders' move. All of the lean has the guns at
+  the face, which is why they do not stand exactly where running has them on the chest.
+  With the view 90 degrees off, that alone put the higher gun's hand on the crosshair, a nail pistol's stock across the view: both
+  move together until it keeps its side (`slidePairMove`), so the tilt stays.
+- **Anything else** (one gun, melee, a torch, empty hands) keeps near its place in a slide straight ahead (`slideOneGun`), rolled with
+  the shoulders. With the whole tilt a super nailgun covered the middle of the view one way and left the screen the other.
+- The body the hands are posed on had also kept the trunk's lean into its movement (`leanTrunk`), which the drawn slide does not
+  have: turned off the slide's way, one gun stood 1.2 units higher or lower. `avatar::SlideOff` fades it out with the slide.
+- The guns aim at the crosshair's point after it, as before. Only flat-screen play; a headset's hands are his own.
+- **Test:** `vr_flatslidehands_test` (in `flatslide_test.sh`; Debug > Tests "Flat Slide: Hands On The Chest"): two guns' hands against
+  the shoulders' tilt (8 degrees), every gun's place on the screen, a free hand on its grip or off its shoulder, the shot on the point.
+  Its first case per pair runs with the arms' tunables at 0: where the old pose had them.
+- **Other players and splitscreen:** his copy had his hands in the right place, but its chest stayed square to the slide: the turn
+  back to his view (`flatplay::trunkTwist`) was the local body's alone (his shoulders 34 degrees, the copy's 9). The copy now turns its
+  chest by the two yaws he already sends, his head's and his body's (`solveTorso`, vr_avatar.cpp). Nothing new is sent.
+  Tests: `seat_sync_test.sh <agent> flatslide`, `mp_test.py suite --only mp_slide_hands`.
+- **Aiming in a slide** (`mp_adspose`, 4 runs each of this and next): a gun with sights keeps them on the eye's line as on next (0.00
+  sideways, 0.04 up or down). One that only zooms stands within 0.6 units of next's in a slide straight ahead; with the body turned off
+  the view next let it sink 2 to 4 units, now it stays up. The check missed slides because its watcher stood in the lane and B slid into
+  him (30 of 300 here, 12 of 297 on next); he stands beside it now: 0 of 150 on each.
+- **`vr_flatslidepose_test` on e1m1** ends at the spiral room's wall, which moves the guns and tilts the shoulders, on next as here
+  (the same places to 0.1 units). Two guns are now compared with the crouched pair rolled by the shoulders' tilt. Started 6 or 12
+  degrees off, it still fails on both: the wall pushes a gun up to 7 units aside.
+- **The super nailgun's shot** with its muzzle in a wall is 0.3 degrees off the crosshair's point, with the old pose as well: 0.15
+  units at that wall. Not changed.
