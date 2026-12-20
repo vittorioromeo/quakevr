@@ -16359,3 +16359,36 @@ His notes of 2026-12-20 (vrstart 03:50, 03:53; vrtesthall 04:17).
 - **Tests** (merged with next, b4c8e77301): hub start 7/0, picture 33/0, mode 46/0, menu paths 0 missing, weather_test 75/0 (headset) and 83/0 (flat),
   vr_worldui_map_test 45/0 and 51/0 (it prints how wide each page is: a flat screen's letters stay the size they were), the flies' 14/0 (the first
   at 17.5 s), settings_page_test 23/0, map_framed 0 wrong. New scene: vrstart_lake.
+
+## perf1: thrown props and lights going out no longer stop a frame (branch agent/perf1, 2026-12-20)
+
+Items 1 and 5 of the report on his traces (kit scratch/tracelook/REPORT.md: mg3's map1 and map5, flat, frame generation).
+
+**The props' navmesh batches.** While props are thrown about, each class's changed tiles are built again every 0.5 s.
+A batch took every worker (12 to 18 threads, ~15 ms: 33 in map1's trace, 24 in map5's), as a new size's build did before
+"fightstutter". It now takes the same quarter (`vr_nav_build_share`), and all of them once it is behind its landing frame
+(`buildTiles`, shared by both). The tiles and their frame are the same. In the traces the frames over a batch were up to
+2 ms longer at the median and 3.5-5 ms at p95 than those round it; part of that is the fight itself.
+
+**The relight's 21 ms frame** (map5, 68.01 s) had no carve in it: a light went out. The report's suspects, the fades and the
+hand-over, were not it: timed apart, they stay under 0.3 ms on e1m1. The time was in finding which surfaces to relight: each
+one in the light's reach was measured against every crater, on the main thread. Reproduced on map5 by putting one light
+out: 69,071 surfaces asked for, 91 of them changed.
+
+| the relight's worst frame on the main thread, ms | before | after |
+|---|---|---|
+| map5, 40 craters, one light out | 31.0 | 2.2 |
+| map5, 80 craters, one light out | 73.6 | 2.6 |
+| e1m1, 40 craters, every light out | 5.4 | 0.4 |
+
+(Single runs on a busy machine. A pool job finds them now; the part left on the main thread takes 0.35 ms on map5.)
+
+- **The same light:** the hash of every relit surface is the same before and after in the seven cases compared (e1m1 and map5,
+  40 and 80 craters, one light and every light; map5 with 80 and every light was not reached before). The light begins to change a frame or more later than it did.
+- **Not bounded further:** the 2 ms left are not one step: timed apart in three more switches, the last part never took over
+  0.8 ms.
+- **Not explained:** while the 40 or 80 spheres were bored on map5, single frames of 17-31 ms, before and after alike, each time in
+  another part (the gathering, the hand-over, the starts), on a busy machine. His trace has none: its blasts cost 0.5-1.7 ms.
+- **Left:** every light of map5 out at once (a test, not play) still has frames of ~90-125 ms, in other parts than this one.
+- **Tools:** `vr_brush_bake_world_info` tells the lights, the gathering and the rebakes apart, and `reset` starts its counts anew;
+  the parts have their own zones ("relight: ..."); `vr_worldrelight_test idle` waits until nothing is left to relight.

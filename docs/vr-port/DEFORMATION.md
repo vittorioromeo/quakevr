@@ -76,6 +76,9 @@ Two paths were considered:
   rebuilds walkable) while a chunk put back closes it. It reuses the props-as-obstacles machinery (NAVMESH.md §14): a
   brush's `Obstacle` is the convex hull of its faces' points (at most 16 corners) plus its height span, marked out of
   the tile floor before the erosion by `markObstacles`, as a blocking prop's is.
+  - **Which surfaces are asked for** (2026-12-20, ROUND28 "perf1") is found by a pool job (`gather`; its inputs copied by
+    `startGather`, its result taken by `takeGathered` a frame or more later). Until then the slices go on, but nothing is
+    handed over and later changes wait. `sync` and a new world wait for the job; `trySync` (a carve's) does not.
   - **A second obstacle source.** Beside the props', a keyed list (`NavState.brushObs`, by brush id) fed by
     `brushes::create` / `change` / `remove` (`nav::addBrushObstacle` / `removeBrushObstacle`) -- every runtime brush, so
     the cut is general, not the deform's alone. Each add or remove flags the tiles its mark reaches; the class's next
