@@ -17,7 +17,10 @@
 #     with a 1000-nit peak (flathdr3: the stairs warped into waves): each generated frame between its two real
 #     neighbours (in every fixed-frame run: the warp error, the worst band of rows' |G - R1| + |G - R0| over |R1 - R0|,
 #     at most 2 on average; good frames 1-1.6, the HDR waves were 2.7-5).
-# 3-8 need an RTX 40-series card, the module and nvngx_dlss.dll + nvngx_dlssg.dll next to the exe
+#  9. with the GPU the limit (vrstart at 3440x1440 DLAA, no FPS limit, the real clock: vr_dlssfg_bench): the images reach
+#     the swapchain evenly on the GPU's own clock, the real one at least a quarter of a frame after its generated one
+#     (they went out together, 0.03 ms apart: the beat ran from the main thread's call, the GPU a frame behind it).
+# 3-9 need an RTX 40-series card, the module and nvngx_dlss.dll + nvngx_dlssg.dll next to the exe
 # (copied from the SDK into the build folder for tests; never shipped). Each run ends on "dlssfg_test: N passed, M failed".
 AGENT=${1:?agent}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
@@ -39,5 +42,18 @@ one "vr_flat_upscale 4; vr_flat_hdr_force 1; map e1m1; +left; vr_dlssfg_test 120
 one "vr_flat_upscale 4; vr_flat_hdr_force 2; map e1m1; +left; vr_dlssfg_test 120"
 one "vr_flat_upscale 4; map vrstart; +forward; vr_dlssfg_test 240"
 one "vr_flat_upscale 4; vr_flat_hdr_force 1; vr_flat_hdr_paperwhite 290; vr_flat_hdr_peak 1000; map vrstart; +forward; vr_dlssfg_test 240"
-echo "dlssfg_test.sh: $((8 - fails)) passed, $fails failed"
+bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode" -RealTime -Script "vr_fixed_frames 0; host_maxfps 0; vid_fsaa 0; \
+vid_vsync 0; vr_flat_upscale 4; vr_flat_dlss_mode 0; vr_flat_dlss_fg 1; map vrstart; vr_d3dbridge_resize 3440 1440; \
+wait60; +left; vr_dlssfg_bench 400" -QuitOn "^dlssfg_gpu: real to generated" -Timeout 150 \
+    -Filter "^dlssfg|rror|CRASH" > scratch/dlssfg_one.log 2>&1
+tr '\r' '\n' < scratch/dlssfg_one.log | awk '
+    /^dlssfg_gpu: frame to frame/ { for (i = 1; i < NF; i++) if ($i == "p50") frame = $(i + 1) }
+    /^dlssfg_gpu: generated to real image/ { for (i = 1; i < NF; i++) if ($i == "p50") gap = $(i + 1) }
+    END {
+        ok = frame > 0 && gap >= 0.25 * frame
+        printf "dlssfg_test: the GPU the limit: frame %.2f ms, generated to real image %.2f ms: %s\n", frame, gap,
+            ok ? "1 passed, 0 failed" : "0 passed, 1 failed"
+        exit !ok
+    }' || fails=$((fails + 1))
+echo "dlssfg_test.sh: $((9 - fails)) passed, $fails failed"
 [ $fails -eq 0 ]
