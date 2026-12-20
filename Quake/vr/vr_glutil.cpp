@@ -19,6 +19,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/ToString.hpp"
 #include "vr_api_fs.h"
+#include "vr_device.hpp"
 #include "q_gltypes.h"
 
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
@@ -780,6 +781,91 @@ bool boundFramebufferComplete()
     return GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
 }
 
+namespace
+{
+
+// Names not used yet, handed out from the end.
+struct NameReserve
+{
+    static constexpr int size = 64;
+
+    GLuint names[size]{};
+    int    left{0};
+
+    template <class Gen>
+    void topUp(Gen&& gen)
+    {
+        if (left < size)
+        {
+            gen(size - left, names + left);
+            left = size;
+        }
+    }
+
+    template <class Gen>
+    [[nodiscard]] GLuint take(Gen&& gen)
+    {
+        if (left == 0)
+        {
+            topUp(gen);
+        }
+        return names[--left];
+    }
+};
+constexpr auto genTextures     = [](GLsizei n, GLuint* out) { glGenTextures(n, out); };
+constexpr auto genFramebuffers = [](GLsizei n, GLuint* out) { GL_GenFramebuffersFunc(n, out); };
+
+// The formats whose framebuffer was found complete: the driver is asked once a format (the question waits for all the
+// work it has queued, up to a GPU frame), as completeness is the format's; a size over the driver's limit is asked.
+struct CompleteFormat
+{
+    GLenum internalFormat{0};
+    bool   depth{false};
+};
+
+struct Reserves
+{
+    NameReserve                textures, framebuffers;
+    za::Vector<CompleteFormat> complete;
+};
+mem::Device<Reserves> reserves;
+
+[[nodiscard]] bool targetComplete(const RenderTargetFormat& format, int w, int h)
+{
+    const bool usual = w > 0 && h > 0 && w <= gl_max_texture_size && h <= gl_max_texture_size;
+    for (const CompleteFormat& f : reserves.complete)
+    {
+        if (usual && f.internalFormat == format.internalFormat && f.depth == format.depth)
+        {
+            return true;
+        }
+    }
+    if (!boundFramebufferComplete())
+    {
+        return false;
+    }
+    reserves.complete.pushBack({format.internalFormat, format.depth});
+    return true;
+}
+
+} // namespace
+
+GLuint textureName()
+{
+    return reserves.textures.take(genTextures);
+}
+
+GLuint framebufferName()
+{
+    return reserves.framebuffers.take(genFramebuffers);
+}
+
+void topUpNames()
+{
+    reserves.textures.topUp(genTextures);
+    reserves.framebuffers.topUp(genFramebuffers);
+}
+
 void RenderTarget::destroy()
 {
     if (fbo)
@@ -850,7 +936,7 @@ bool RenderTarget::ensure(const int w, const int h, const RenderTargetFormat& fo
     }
     noteMade(name, w, h, width, height);
     destroy();
-    glGenTextures(1, &tex);
+    tex = textureName();
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, tex);
     GL_TexStorage2DFunc(GL_TEXTURE_2D, wanted, format.internalFormat, w, h);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, wanted > 1 ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
@@ -872,7 +958,7 @@ bool RenderTarget::ensure(const int w, const int h, const RenderTargetFormat& fo
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
     GL_ObjectLabelFunc(GL_TEXTURE, tex, -1, name); // (vr_vram_report)
 
-    GL_GenFramebuffersFunc(1, &fbo);
+    fbo = framebufferName();
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
     if (format.fboName)
     {
@@ -884,7 +970,7 @@ bool RenderTarget::ensure(const int w, const int h, const RenderTargetFormat& fo
         gfx::drawNoColour();
         glReadBuffer(GL_NONE);
     }
-    if (!boundFramebufferComplete())
+    if (!targetComplete(format, w, h))
     {
         destroy();
         return false;

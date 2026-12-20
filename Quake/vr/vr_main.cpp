@@ -2447,6 +2447,7 @@ extern "C" void VR_NewMap()
 {
     ++qvr::worldGen;
     qvr::gfx::reportFailures(); // (a shader program that failed at start-up: ENGINE ERROR, where the harnesses read)
+    qvr::gfx::topUpNames();     // (for the panels' targets made in play)
     rigdata::newMap();          // (the Rig Studio's files read again as each model is next drawn)
 
     // The prewarm (prewarmSteps).

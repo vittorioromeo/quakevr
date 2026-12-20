@@ -53,6 +53,12 @@ void ownDeferred(GLuint& program, bool* failed);
 // Whether the framebuffer bound to GL_FRAMEBUFFER is complete.
 [[nodiscard]] bool boundFramebufferComplete();
 
+// A texture's, a framebuffer's name out of a reserve (the driver answers glGen* at once only when it has no work
+// queued: in play the call waits for it, up to a GPU frame). topUpNames (VR_NewMap) fills the reserve while a map loads.
+[[nodiscard]] GLuint textureName();
+[[nodiscard]] GLuint framebufferName();
+void                 topUpNames();
+
 // The bound framebuffer draws no colour (glDrawBuffers with GL_NONE: the form ES has).
 void drawNoColour();
 
