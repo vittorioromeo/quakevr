@@ -773,3 +773,5 @@ Quake/vr/vr_ragtool_session.cpp|localWorkbench LocalSink One local workbench, bo
 Quake/vr/vr_scenario_session.cpp|localRunner LocalSink Startup binding of the local test runner and read-only scene status.
 Quake/vr/vr_scenario_view.cpp|config Cache Command-line test settings are excluded during a local config write. Holds the live string pointers only until the write finishes.
 Quake/vr/vr_geomod_index.cpp|worldOps LocalSink Same-thread geometry runtime for the active host or remote replica.
+Quake/vr/vr_studio_world.cpp|localWorld LocalSink Local editor and fixture functions bound once at startup. No active world means no usable operations.
+Quake/vr/vr_rigseq.cpp|rs Cache Sequence playback belongs to shared scene entities. ClientWorld clears the plays and map teardown releases their storage.

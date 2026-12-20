@@ -906,8 +906,9 @@ static void launch()
 void init()
 {
     tool.pendingLaunch = COM_CheckParm("-ragtool") != 0;
-    install({&tool, launch, cameraFocus, moveGoal, showSubject, status});
-    Cmd_AddCommand("vr_ragtool", start_f);
+    install({&tool, launch, start_f, cameraFocus, moveGoal, showSubject, status});
+    if (isDedicated)
+        Cmd_AddCommand("vr_ragtool", start_f);
     Cmd_AddCommand("vr_ragtool_exit", exit_f);
     Cmd_AddCommand("vr_ragtool_models", models_f);
     Cmd_AddCommand("vr_ragtool_behaviours", behaviours_f);

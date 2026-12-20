@@ -596,7 +596,8 @@ void swingPathTestTick()
                 const bool ok = meleeaudit::blade(st.subject, hilt, tip, &hand);
                 glm::vec3  org{0.f};
                 float      yaw = 0.f;
-                rigstudio::readSubjectPlacement(st.subject, org, yaw);
+                if (const auto* local = qvr::studio::local())
+                    local->rig.readSubjectPlacement(st.subject, org, yaw);
                 const float c = za::cos(yaw), sn = za::sin(yaw);
                 const auto  own = [&](const glm::vec3& w)
                 {

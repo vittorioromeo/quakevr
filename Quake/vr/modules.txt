@@ -379,6 +379,7 @@ client local vr/vr_amb_flies vr/vr_discord vr/vr_emissive vr/vr_flatkick_stompgu
 client local vr/vr_gadgetlock vr/vr_grasshands vr/vr_handpose vr/vr_handreach_test vr/vr_hands
 client local vr/vr_platform_gl vr/vr_mpdownload vr/vr_rubble vr/vr_seated vr/vr_visor
 server authoritative vr/vr_mpdownload_server vr/vr_scene_fixture vr/vr_gadgetlock_server
+shared process vr/vr_studio_world
 client local vr/vr_menu vr/vr_menuui
 server authoritative vr/vr_menu_server
 server authoritative vr/vr_blastcarve vr/vr_debris vr/vr_geomod vr/vr_geomoddoors

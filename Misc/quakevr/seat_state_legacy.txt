@@ -1662,8 +1662,6 @@ Quake/vr/vr_dazzledata.cpp|@sv 1
 Quake/vr/vr_deathstudio.cpp|@cls 2
 Quake/vr/vr_deathstudio.cpp|@currentCtx 1
 Quake/vr/vr_deathstudio.cpp|@r_refdef 4
-Quake/vr/vr_deathstudio_scene.hpp|cutNames 1
-Quake/vr/vr_deathstudio_scene.hpp|motionNames 1
 Quake/vr/vr_deathstudio_server.cpp|@sv 15
 Quake/vr/vr_deathview.cpp|@cl 7
 Quake/vr/vr_deathview.cpp|@cls 3
@@ -3542,14 +3540,12 @@ Quake/vr/vr_rigid.cpp|carried 1
 Quake/vr/vr_rigid.cpp|freePlaces 1
 Quake/vr/vr_rigid.cpp|placeCommandRegistered 1
 Quake/vr/vr_rigseq.cpp|@cl 1
-Quake/vr/vr_rigseq.cpp|rs 1
 Quake/vr/vr_rigseq_server.cpp|@sv 35
 Quake/vr/vr_rigstudio.cpp|@cl_entities 8
 Quake/vr/vr_rigstudio.cpp|@cls 2
 Quake/vr/vr_rigstudio.cpp|@currentCtx 1
 Quake/vr/vr_rigstudio.cpp|armTest 1
 Quake/vr/vr_rigstudio.cpp|atest 1
-Quake/vr/vr_rigstudio.cpp|groups 1
 Quake/vr/vr_rigstudio.cpp|omtest 1
 Quake/vr/vr_rigstudio.cpp|otest 1
 Quake/vr/vr_rigstudio.cpp|ptest 1

@@ -1,3 +1,4 @@
+#include "vr_studio_world.hpp"
 #include "vr_api_host.h"
 #include "vr_api_runtime.h"
 #include "vr_api_fs.h"
@@ -191,6 +192,7 @@ extern "C" void VR_ServerInit()
     geomodprotect::registerCommands();
     carveislandstest::registerCommands();
     box3d::init();
+    studio::registerWorld();
     scenario::registerRunner();
     voicechat::serverInit();
     closequarters::init();

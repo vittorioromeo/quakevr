@@ -22,6 +22,7 @@
 // shown). Reset puts them back to their defaults; Save as Defaults for Review writes the changed ones to
 // quakevr/proposed_defaults/deathstudio_<time>.cfg (nothing becomes a shipped default without his say).
 
+#include "vr_studio_world.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_deathstudio_scene.hpp"
@@ -364,7 +365,8 @@ void runFrame()
 
 
     const auto previous = st.phase;
-    tick(st, st.owner);
+    if (const auto* local = qvr::studio::local())
+        local->death.tick(st, st.owner);
     if (previous == Phase::Cleaning && st.phase == Phase::Settling)
     {
         const auto& at = places[st.placeUsed];
@@ -971,7 +973,8 @@ void clickAim()
     const glm::vec3 d  = glm::normalize(st.camFwd + st.camRight * (nx * tx) + st.camUp * (ny * ty));
 
 
-    selectPoint(st, d, st.camOrg);
+    if (const auto* local = qvr::studio::local())
+        local->death.selectPoint(st, d, st.camOrg);
 }
 void sceneInput()
 {
@@ -1005,7 +1008,7 @@ void sceneInput()
 
 void openWindow()
 {
-    if (seat::devToolRefused("deathstudio") || st.open)
+    if (seat::devToolRefused("deathstudio") || !qvr::studio::canOpen("deathstudio") || st.open)
     {
         return;
     }
@@ -1063,7 +1066,8 @@ void closeWindow()
     if (st.flagsSet && inGame())
     {
 
-        endWatch(st.owner);
+        if (const auto* local = qvr::studio::local())
+            local->death.endWatch(st.owner);
     }
     st.flagsSet = false;
     imgui::want(false);
@@ -1161,7 +1165,8 @@ void testFrame()
                 if (c.how == How::Poison) // (rvrag M6: its ticks' inflictor the subject's poison: a poison's death)
                 {
 
-                    const float kind = deathKind(st.subject);
+                    const auto* local = qvr::studio::local();
+                    const float kind  = local ? local->death.deathKind(st.subject) : -1.f;
                     char        blow[96];
                     q_snprintf(blow,
                                sizeof(blow),
@@ -1602,7 +1607,8 @@ void draw()
     show.scale    = za::clamp(st.camDist / 40.f, 1.f, 12.f);
     {
 
-        drawPhysics(st.subject, show);
+        if (const auto* local = qvr::studio::local())
+            local->death.drawPhysics(st.subject, show);
     }
     if (st.struckAt >= 0.0 && svstatus::local().mapTime - st.struckAt < 1.5)
     {
@@ -1621,7 +1627,7 @@ bool cameraView(float* vieworg, float* viewangles)
     {
 
         glm::vec3 f{0.f};
-        if (st.subject > 0 && focus(st.subject, f))
+        if (const auto* local = qvr::studio::local(); local && st.subject > 0 && local->death.focus(st.subject, f))
         {
             st.focus     = f;
             st.haveFocus = true;

@@ -22,6 +22,7 @@ struct Workbench
 {
     const Panel* panel;
     void (*launch)();
+    void (*start)();
     bool (*cameraFocus)(int seat, glm::vec3& focus);
     void (*moveGoal)(int seat, const glm::vec3& delta);
     void (*showSubject)(int seat, float scale);

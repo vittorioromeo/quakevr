@@ -20,6 +20,7 @@
 // passed, M failed`): the shove's times from QC, its keys parked and scrubbed (the hands moving), playback's speed, the
 // onion's ghosts taken, the IK ghost of an out-of-reach key (undone exactly), the fly camera; screenshots of each.
 
+#include "vr_studio_world.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_rigstudio_hosted.hpp"
 #include "q_types.h"
@@ -964,7 +965,8 @@ void strikeServerFrame()
     const float    dt  = s.lastServer >= 0.0 ? static_cast<float>(za::clamp(now - s.lastServer, 0.0, 0.1)) : 0.f;
     s.lastServer       = now;
     // QC's times for the held act (VR_AGK_TellTimes)
-    if (s.heldPose >= 0 && rigstudio::readStrikeTiming(st.subject, s.times))
+    if (const auto* local = qvr::studio::local();
+        local && s.heldPose >= 0 && local->rig.readStrikeTiming(st.subject, s.times))
         s.timed = true;
     readKeyTimes(); // (its keys' times: their places in these times)
     // A Pose Keys drag: the act on the picked phase's key (the key whole, as the handles map it)

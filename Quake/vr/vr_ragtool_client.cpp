@@ -1,3 +1,4 @@
+#include "vr_studio_world.hpp"
 #include "vr_ragtool_session.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_ragtool.hpp"
@@ -101,6 +102,12 @@ static void cycleModel()
 
 void registerOverlay()
 {
+    Cmd_AddCommand("vr_ragtool",
+                   []
+    {
+        if (const auto* w = workbench(); w && qvr::studio::canOpen("ragtool"))
+            w->start();
+    });
     Cmd_AddCommand("vr_flat_debug_lines_probe", flatLinesProbe_f); // the debug lines' frames over the flat view (tests)
 }
 void draw()
