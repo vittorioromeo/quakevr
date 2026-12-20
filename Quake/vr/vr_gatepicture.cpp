@@ -74,6 +74,7 @@ constexpr float    standingEye  = 46.f; // a standing player's eye over the floo
 constexpr float    arrivalReach = 64.f; // the player this near the start point: what is round it was sent
 constexpr float    colourTop    = 4.f;  // the brightest colour a file holds (its square root in 8 bits)
 constexpr double   fadeSeconds  = 0.5;  // the picture coming up over the shimmer
+constexpr int      rowsAFrame   = 64;   // a picture's rows sent to the texture a frame (1 MB of the 32)
 constexpr char     pictureMagic[5] = "QGPC";
 constexpr unsigned preparedBit     = 1u << 31; // a file's second number: its size, and this: the preparation's
 constexpr const char* pictureExt   = "gpc";
@@ -174,18 +175,19 @@ struct State
     float                 takeMs  = 0.f;
 
     // Showing
-    int                hubGeneration = -1;
-    Gate               gate;
-    int                choice = -2; // the campaign chosen, as last looked at
-    Place              wanted;
-    Shown              shown        = Shown::None;
-    double             nextLook     = 0.0;
-    GLuint             texture      = 0;
-    GLuint             unpackBuffer = 0; // the file's picture on its way to the texture
-    Place              loadingPlace;
-    jobs::Future<bool> loading;
-    double             readyAt = 0.0;
-    bool               hidden  = false; // (vr_gate_picture off: a test aid)
+    int                 hubGeneration = -1;
+    Gate                gate;
+    int                 choice = -2; // the campaign chosen, as last looked at
+    Place               wanted;
+    Shown               shown    = Shown::None;
+    double              nextLook = 0.0;
+    GLuint              texture  = 0; // (kept from choice to choice in the hub: none made in play)
+    za::Vector<za::U16> pixels;       // the file's picture on its way to the texture: the pool's while `loading`
+    int                 rowsSent = 0; // ... its rows in the texture already
+    Place               loadingPlace;
+    jobs::Future<bool>  loading;
+    double              readyAt = 0.0;
+    bool                hidden  = false; // (vr_gate_picture off: a test aid)
 };
 mem::Device<State> st;
 
@@ -752,73 +754,101 @@ void dropTexture()
     st.shown = Shown::None;
 }
 
-// The file of st.wanted read and unpacked on the pool, straight into a buffer of the GL's.
+void makeTexture()
+{
+    int levels = 1;
+    while (pictureSize >> levels)
+    {
+        levels++;
+    }
+    st.texture = gfx::textureName();
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, st.texture);
+    GL_ObjectLabelFunc(GL_TEXTURE, st.texture, -1, "gate picture");
+    GL_TexStorage2DFunc(GL_TEXTURE_2D, levels, GL_RGBA16F, pictureSize, pictureSize);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+}
+
+// The file of st.wanted read and unpacked on the pool into st.pixels. (Into memory of our own, not a mapped buffer of
+// the GL's: making and mapping one waits for all the driver has queued, 9-10 ms in the hub.)
 void startLoading()
 {
-    st.unpackBuffer = GL_CreateBuffer(GL_PIXEL_UNPACK_BUFFER, GL_STREAM_DRAW, "gate picture write", rawBytes, nullptr);
-    auto* half      = static_cast<za::U16*>(
-        GL_MapBufferRangeFunc(GL_PIXEL_UNPACK_BUFFER,
-                              0,
-                              static_cast<GLsizeiptr>(rawBytes),
-                              GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_BUFFER_BIT));
-    GL_BindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
-    if (!half)
-    {
-        GL_DeleteBuffer(st.unpackBuffer);
-        st.unpackBuffer = 0;
-        st.failed       = true;
-        return;
-    }
     st.loadingPlace = st.wanted;
     st.shown        = Shown::Loading;
-    st.loading      = jobs::async(
-        [half, key = st.wanted.key, folder = diskcache::folderOf(diskcache::Product::GatePictures, buildName().cStr())]
+    st.rowsSent     = 0;
+    st.loading      = jobs::async([pixels = &st.pixels,
+                                   key    = st.wanted.key,
+                                   folder = diskcache::folderOf(diskcache::Product::GatePictures, buildName().cStr())]
     {
         unsigned         look = 0, size = 0;
         za::Vector<char> file;
-        return diskcache::readAt(folder, key, pictureExt, pictureMagic, look, size, file) &&
-               (size & ~preparedBit) == static_cast<unsigned>(pictureSize) && unpackPicture(file, half);
+        if (!diskcache::readAt(folder, key, pictureExt, pictureMagic, look, size, file) ||
+            (size & ~preparedBit) != static_cast<unsigned>(pictureSize))
+        {
+            return false;
+        }
+        pixels->resize(texels * 4);
+        return unpackPicture(file, pixels->data());
     });
 }
 
+// The picture read: its rows sent to the texture a few a frame through the frame's own buffer, then its mipmaps.
 void pollLoading()
 {
-    if (!st.loading.valid() || !st.loading.ready())
+    if (st.loading.valid())
+    {
+        if (!st.loading.ready())
+        {
+            return;
+        }
+        if (!st.loading.get())
+        {
+            st.pixels = {}; // (the file is damaged: looked for again)
+            if (st.shown == Shown::Loading)
+            {
+                st.shown = Shown::None;
+            }
+            return;
+        }
+    }
+    if (st.pixels.empty())
     {
         return;
     }
-    const bool read = st.loading.get();
-    GL_BindBuffer(GL_PIXEL_UNPACK_BUFFER, st.unpackBuffer);
-    GL_UnmapBufferFunc(GL_PIXEL_UNPACK_BUFFER);
-    const bool wanted = st.shown == Shown::Loading && st.loadingPlace == st.wanted;
-    if (read && wanted)
+    if (st.shown != Shown::Loading || !(st.loadingPlace == st.wanted))
     {
-        int levels = 1;
-        while (pictureSize >> levels)
-        {
-            levels++;
-        }
-        glGenTextures(1, &st.texture);
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, st.texture);
-        GL_ObjectLabelFunc(GL_TEXTURE, st.texture, -1, "gate picture");
-        GL_TexStorage2DFunc(GL_TEXTURE_2D, levels, GL_RGBA16F, pictureSize, pictureSize);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, pictureSize, pictureSize, GL_RGBA, GL_HALF_FLOAT, nullptr);
+        st.pixels = {};
+        st.shown  = Shown::None; // (another is wanted now: looked for)
+        return;
+    }
+    if (!st.texture)
+    {
+        makeTexture();
+    }
+    GLuint          buffer  = 0;
+    GLbyte*         offset  = nullptr;
+    const int       rows    = za::min(rowsAFrame, pictureSize - st.rowsSent);
+    const za::SizeT rowSize = static_cast<za::SizeT>(pictureSize) * 4;
+    GL_Upload(GL_PIXEL_UNPACK_BUFFER,
+              st.pixels.data() + static_cast<za::SizeT>(st.rowsSent) * rowSize,
+              static_cast<za::SizeT>(rows) * rowSize * sizeof(za::U16),
+              &buffer,
+              &offset);
+    GL_BindBuffer(GL_PIXEL_UNPACK_BUFFER, buffer);
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, st.texture);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, st.rowsSent, pictureSize, rows, GL_RGBA, GL_HALF_FLOAT, offset);
+    GL_BindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
+    st.rowsSent += rows;
+    if (st.rowsSent == pictureSize)
+    {
         GL_GenerateMipmapFunc(GL_TEXTURE_2D);
+        st.pixels  = {};
         st.shown   = Shown::Ready;
         st.readyAt = realtime;
         Con_DPrintf("gate picture: %s shown\n", st.wanted.name);
     }
-    else
-    {
-        st.shown = Shown::None; // (another is wanted now, or the file is damaged: looked for again)
-    }
-    GL_BindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
-    GL_DeleteBuffer(st.unpackBuffer);
-    st.unpackBuffer = 0;
 }
 
 void hubFrame(const client_state_t& client)
@@ -839,10 +869,11 @@ void hubFrame(const client_state_t& client)
             st.choice   = choice;
             st.wanted   = choice >= 0 ? placeOf(choice) : Place{};
             st.nextLook = 0.0;
-            dropTexture();
+            st.shown    = Shown::None;
         }
         // (looked for now and then: one just taken may still be on its way to the disk)
-        if (st.shown == Shown::None && st.wanted.campaign >= 0 && !st.loading.valid() && realtime >= st.nextLook)
+        if (st.shown == Shown::None && st.wanted.campaign >= 0 && !st.loading.valid() && st.pixels.empty() &&
+            realtime >= st.nextLook)
         {
             const bool first = st.nextLook == 0.0;
             st.nextLook      = realtime + 1.0;
@@ -963,7 +994,7 @@ void refresh(int campaign)
     {
         st.wanted   = placeOf(campaign);
         st.nextLook = 0.0;
-        dropTexture(); // (one on its way from the disk: let go when it comes, then read again)
+        st.shown    = Shown::None; // (one on its way from the disk: let go when it comes, then read again)
     }
 }
 
