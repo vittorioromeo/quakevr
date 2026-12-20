@@ -157,6 +157,7 @@
 #include "vr_weather.hpp"
 #include "vr_grasshands.hpp"
 #include "vr_grasscut.hpp"
+#include "vr_treeboughs.hpp"
 #include "vr_amb_webs.hpp"
 #include "vr_adcrossbow.hpp"
 #include "vr_fgfx.hpp"
@@ -7693,6 +7694,10 @@ extern "C" void VR_SetupViewEntities()
     flail::frame(ctx, s, entities().weapon);
     setup::drawOptionScreens(ctx);
     grass::cut::frame(ctx, sharedOnce);
+    if (sharedOnce)
+    {
+        treeboughs::frame(ctx); // (the trees' boughs: pushed, springing back, burning)
+    }
     hubmark::frame(ctx); // the ray of light on the hub's chosen pillar (vr_hubmark.cpp)
     if (!sharedOnce)
     {

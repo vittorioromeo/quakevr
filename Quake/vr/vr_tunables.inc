@@ -4100,6 +4100,16 @@ QVR_TUNABLE(vr_moss_cut_speed, "80") // units/s: a blade moving slower than this
 QVR_TUNABLE(vr_moss_burn, "1") // 1: explosions and flames burn the strands near them (the burn stays)
 QVR_TUNABLE(vr_moss_burn_blast, "110") // units: an explosion burns the strands this near it
 QVR_TUNABLE(vr_moss_burn_flame, "28") // units: a flame (burning bodies and crates, torches, fireballs) burns the strands this near its top
+QVR_TUNABLE(vr_tree_touch, "1") // the trees' boughs (the hub's pines) pushed, cut and burnt as the grass is (vr_treeboughs.cpp); 0: they only sway
+QVR_TUNABLE(vr_tree_spring, "2.2") // swings a second: how quickly a pushed bough springs back (a long one slower)
+QVR_TUNABLE(vr_tree_damping, "0.2") // how soon its swinging dies (1: none, straight back)
+QVR_TUNABLE(vr_tree_blast, "1") // how hard blasts and shots near a tree shake its boughs (times; 0: not)
+QVR_TUNABLE(vr_tree_burn, "1") // flames and blasts set the needles alight (a fire stays on its tree)
+QVR_TUNABLE(vr_tree_burn_blast, "70") // units: an explosion sets the needles this near it alight
+QVR_TUNABLE(vr_tree_burn_flame, "14") // units: a flame sets the needles this near its tip alight (times its size)
+QVR_TUNABLE(vr_tree_burn_spread, "30") // units a second: how fast the fire goes along a bough (the grass's: vr_grass_burn_spread)
+QVR_TUNABLE(vr_tree_burn_smoke, "3") // a burning tree's smoke and embers, times the grass's (1: as the grass's, thin and unlit)
+QVR_TUNABLE(vr_tree_burn_time, "4.5") // seconds a patch of needles is alight
 QVR_TUNABLE(vr_moss_fire_far, "1") // a burning strand seen from far off: its whole length alight (as the fire before burnall), times; nearer than vr_moss_fire_far_start only the fire's line, glowing edges and embers (0: those at any distance)
 QVR_TUNABLE(vr_moss_fire_far_start, "60") // units from the eye: where the far look begins to come in
 QVR_TUNABLE(vr_moss_fire_far_full, "120") // ... and where it is all in

@@ -23,6 +23,7 @@
 #include "vr_walltorch.hpp"
 #include "vr_grasp.hpp"
 #include "vr_grassburn.hpp"
+#include "vr_treeboughs.hpp"
 #include "vr_held.hpp"
 #include "vr_main.hpp"
 #include "vr_geom_closest.hpp"
@@ -250,11 +251,12 @@ void show(const SeatCtx&   ctx,
 
     emissive::powerupGlowLight(lightKey - player, centre, strength, 38.f * size, {1.f, 0.53f, 0.18f});
 
-    // Only the three kinds of decorative growth. No generic heat event or damage source.
+    // Only the four kinds of decorative growth. No generic heat event or damage source.
     if (ctx.client().time >= f.nextBurn)
     {
         f.nextBurn = ctx.client().time + 0.05;
         ambmoss::burn(centre, 1.3f * size);
+        treeboughs::burn(centre, 1.3f * size);
         ambwebs::touchFlame(centre, size);
         // The grass map has eight-unit cells. Avoid its usual torch reach (16 units above the floor).
         const float radius = za::min(8.f, vr_grass_burn_flame.value);

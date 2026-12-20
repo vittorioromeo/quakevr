@@ -141,7 +141,7 @@ void go(const Step s)
 
 void finish()
 {
-    Cbuf_AddText("-grabright\n");
+    Cbuf_AddText("-grabright\nreset vr_tree_burn\n");
     t.tally.verdict(TEST);
     t.step = Step::Off;
 }
@@ -362,7 +362,8 @@ void test_f()
                            static_cast<float>(atof(Cmd_Argv(3))),
                            static_cast<float>(atof(Cmd_Argv(4)))};
     }
-    Cbuf_AddText(va("map %s\n", t.map.cStr()));
+    // (the hub's pines hang over its grass: the held torch lights them too, and they tell theirs: vr_tree_test)
+    Cbuf_AddText(va("vr_tree_burn 0\nmap %s\n", t.map.cStr()));
     go(Step::Load);
 }
 

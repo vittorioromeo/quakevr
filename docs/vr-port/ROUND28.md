@@ -16957,3 +16957,41 @@ choice of the button, a choice of the aim and one slider for how lenient it is, 
   forcegrab_block_test.sh now grips inside the catch window (it gripped 0.36 s before the arrival, 0.35 is the earliest:
   its "nothing between" never caught, on next too), has a verdict, and a fist drawn back and punched, live.
   vr_worldui_map_test takes Controller Bindings for the screen it is (3 failures on vrtutorial, on next too).
+## pineleaves: the hub's pines pushed, cut and burnt like the grass (2026-12-20, branch agent/pineleaves)
+
+His note: "make it possible to burn the tree leaves and interact with them in a similar way to what we do with the grass".
+The look waits for his yes. Pictures in the kit's scratch/hub: pineleaves_flat.png and _vr.png (pushed, cut),
+pineleaves_fire_flat.png and _fire_vr.png (burning).
+
+- **What the grass does:** it bends from feet, bodies, hands, held things, monsters, props and blasts, and springs back; a fast
+  blade, a flat swing or a shot cuts it, and clippings fall; flames, blasts, the lighter and lava burn a patch round them, with
+  crackle, a whoosh, thin smoke and embers; it rustles. No haptics, and it ignores the rain. A map reload brings it back, a save
+  keeps it, and each client has its own. Its fire is its glowing blades: no flame sprites, and no light on anything round it.
+- **The boughs do the same** (vr_treeboughs.cpp): each is one push (a swing that ends at rest) and 16x16 cells of needles, cut or
+  burnt. A blade takes the cells in its way, and the needles whose twig or stem it cut fall too, as a grass blade's top does. A
+  bullet makes one hole and never parts the bough.
+- **Fire:** 30 units a second along the bough (the grass: 130), each patch alight 4.5 s, then the boughs above. A tree is bare in
+  about 14 s. Each column of needles over a twig burns as one blade of grass, from its tips to the twig. **Its limits:** it never
+  leaves its tree, and at most 6000 cells burn at once. The map's own standing flames light no tree, a held torch does. As the
+  grass's, it casts no light and the rain does not slow it.
+- **Smoke:** three times the grass's puffs and embers (vr_tree_burn_smoke), the puffs bigger and tinted by their fire. The grass's
+  wisps are lit by the place alone and hardly show at night; they are unchanged.
+- **Trunk, gate, arrival:** the trunk is the map's, solid as before. The nearest bough is 212 units from the gate and 800 from
+  the arrival, so smoke hides neither.
+- **Shared, not copied:** the grass's hands and held things, its clippings, the burn's sound, smoke, clock and glow, the hot
+  sources; the moss's bodies and flames moved out for both (vr_growthbodies, hot::burnPoints).
+- **Drawing:** untouched trees use the world's program as before. While a bough moves or is damaged, the alpha-tested pass uses a
+  twin of it that reads the boughs' pushes (a 32 KB uniform buffer) and cells (one 512x512 texture). No new geometry or alpha layer.
+- **Other maps:** hip1m1, e1m1 and e1m3 were looked at: no such leaves, nothing runs there.
+- **Left out:** the cut part falls as bits, not as a piece. Shadows and the rain's shelter stay those of the whole tree. Falling
+  bits need the grass drawn. The Quest has the same code but was not tried: its boughs don't sway in the wind, and the twin's cost
+  there is unknown.
+- **Debug menu:** the Trees rows: info, cut or burn the nearest, all as new, the test. `vr_tree_do look|push|let|cut|burn` for pictures.
+- **vr_burnfx_test** now turns the trees' fire off: its torch lit a pine over the grass it measures (61.8 cells told for 4.8).
+- **Slow frames** (stopwatches round each stage, three games side by side on a busy machine, vrstart): a touched bough's cells are
+  worked out once, 0.05-0.2 ms a bough, at most 0.6 ms in a frame. The burn map's texture was made at the first touch, 0.7-5.1 ms of
+  that frame; now it is made in the map's load. Frames of 14-32 ms in the boughs' own code ran 0.2 million CPU cycles: the thread was
+  not running. The same runs had such frames in unrelated zones (particles, models, fence wait). `vr_tree_do` without a bough's number
+  works out all 721 boughs to find the nearest, 90-100 ms once: a test command's cost, before pl_cost.py's measured frames.
+- **Cost: not timed.** `python scratch/pl_cost.py <next's tree>` in agcost, both trees built with --lto, on a quiet machine. It
+  also prints the p99 and the slowest frame, and ends with PERF_END.

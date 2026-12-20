@@ -124,6 +124,8 @@ extern "C"
     void VR_AmbWebsShot(const vec3_t from, const vec3_t to); // cl_tent.c: a beam's line tears the cobwebs it crosses
     void VR_MossBurn(const vec3_t pos,
                      float        scale); // cl_tent.c: an explosion burns the hanging moss near it (vr_amb_moss.cpp)
+    void VR_TreeBoughsBurn(const vec3_t pos,
+                           float        scale); // cl_tent.c: ... and sets the trees' boughs alight (vr_treeboughs.cpp)
     void VR_WaterView(int contents, int* waterwarp); // R_SetupView, after r_waterwarp: the liquids' look this view (the
                                                      // eye in `contents`); may turn the warp off
     void VR_DetailView(void); // R_SetupView: the detail textures' settings this view (frame data), their array on unit 12 (vr_detail.cpp)
@@ -736,6 +738,10 @@ extern "C"
     void VR_TreeSwayPrepare(void);
     void VR_TreeSwayVertex(const struct qmodel_s* m, int face, float* pin, float centre[3]);
     int  VR_TreeSwayOn(void);
+    // Any bough pushed, cut or burnt (vr_treeboughs.cpp): the cut-outs are drawn with GL_WorldBoughsProgram then, what
+    // it reads bound by VR_TreeBoughsBind (r_world.c).
+    int  VR_TreeBoughsLive(void);
+    void VR_TreeBoughsBind(void);
     int  VR_PBRNormal(struct gltexture_s*  base,
                       const char*          image,
                       const char*          shared,

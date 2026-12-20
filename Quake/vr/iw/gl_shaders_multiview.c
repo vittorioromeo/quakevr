@@ -60,7 +60,7 @@ GLuint GL_WorldArraysProgram (GLuint program, qboolean *depthonly)
 		return src->arraytwin;
 	src->arraytried = true;
 	if (strncmp (src->name, "world|", 6) && strncmp (src->name, "world pdo|", 10) && strncmp (src->name, "world depth", 11) &&
-		strncmp (src->name, "world decal retro|", 18) && strncmp (src->name, "world pdo decal retro|", 22))
+		strncmp (src->name, "world boughs|", 13) && strncmp (src->name, "world decal retro|", 18) && strncmp (src->name, "world pdo decal retro|", 22))
 		return 0;
 	if (strstr (src->name, "MODE " QS_STRINGIFY (WORLDSHADER_WATER))) // the liquids' (translucent, in their order) stay as they are
 		return 0;

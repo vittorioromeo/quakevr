@@ -8,6 +8,7 @@
 #include "vr_portals.hpp"
 #include "vr_grassbend.hpp"
 #include "vr_grasshands.hpp"
+#include "vr_treeboughs.hpp"
 #include "vr_grassviews.hpp"
 #include "vr_grasssound.hpp"
 #include "vr_weather.hpp"
@@ -7249,6 +7250,7 @@ void bendInfoAt(const char* who, const glm::vec3& at)
 
 void addImpulse(const glm::vec3& pos, float radius, float strength)
 {
+    treeboughs::shake(pos, radius, strength); // (the trees' boughs too, with the grass off as well)
     if (vr_grass.value == 0.f || vr_grass_interact.value == 0.f)
     {
         return;
