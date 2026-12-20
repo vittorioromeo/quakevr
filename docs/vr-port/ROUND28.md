@@ -16730,3 +16730,16 @@ Tried and not kept:
 - **A coarser far terrain** (B1; cliff tolerance 10, far tolerance 32, ring points 90): only 6-13 % fewer world triangles after the
   hint planes (hills 40.4k to 37.6k, trees 13.5k to 12.0k), while 1-7 % of most views' pixels change by more than 30 of 765, the rock
   on the island itself among them. The other setting (5, 16, 120) leaks in qbsp.
+
+## questtimer: dynamic resolution sees both eyes with Foveation Off (branch agent/questtimer, 2026-12-20)
+
+What a player saw on the Quest with Foveation set to Off and dynamic resolution on: the resolution climbed too high and the frame rate fell.
+
+- **Cause:** with plain eye images (no fixed foveation) the Quest's tiled driver does the right eye's GPU work inside the submit
+  step (`xrEndFrame`). Dynamic resolution timed the two eyes' own scopes only, so the right eye read 0 and it saw about half the cost
+  (the hills at 90 Hz and 0.55: 6.2 ms read, 12.4 in truth).
+- **Proof:** in 14,807 recorded frames, the right eye was timed in all 8,431 with foveation and in none of the 6,376 without it. In
+  both, left eye + right eye + submit step is the GPU's whole span within 0.01 ms.
+- **Fix:** on the Quest the submit step counts as the eyes' work (`profile::eyesPhase`, `eyesGpuMs`) and has its two timestamps in
+  normal play too, not only while recording. No factor. On a PC nothing changes: there the submit step may hold the runtime's work.
+  The GPU time shown in the overlay, the profile's CSV and vr_bench go by the same sum.

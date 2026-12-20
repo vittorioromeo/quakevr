@@ -99,6 +99,32 @@ enum Phase
     PhaseCount
 };
 
+// The phases whose GPU time is the eyes' own work (dynamic resolution's measure, the GPU ms shown). On the Quest the
+// submit step's too: with plain eye images (fixed foveation off) its tiled driver does the right eye's work only there,
+// and the right eye's own scope reads 0; with foveated images the step reads about 0.01 ms. Either way the three add up
+// to the GPU's whole span (quest90). On a PC the submit step may hold the runtime's work, not ours: left out.
+[[nodiscard]] constexpr bool eyesPhase(int phase)
+{
+#if defined(__ANDROID__)
+    if (phase == XrSubmit)
+    {
+        return true;
+    }
+#endif
+    return phase == EyeL || phase == EyeR;
+}
+
+// A frame's (or a sum's) GPU ms a phase -> the eyes'.
+[[nodiscard]] constexpr double eyesGpuMs(const double (&ms)[PhaseCount])
+{
+    double sum = 0.0;
+    for (int i = 0; i < PhaseCount; i++)
+    {
+        sum += eyesPhase(i) ? ms[i] : 0.0;
+    }
+    return sum;
+}
+
 [[nodiscard]] const char* phaseName(Phase phase);
 [[nodiscard]] bool        phaseGpu(Phase phase);
 

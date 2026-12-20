@@ -439,7 +439,7 @@ void beginPhase(const char* name, bool gpu)
     if (o.phase >= 0)
     {
         PhaseGpuSlot& s = capture.phaseSlots[capture.phaseSlot];
-        if (gpu && phaseInfo[o.phase].gpu && (s.all || o.phase == EyeL || o.phase == EyeR) && capture.phaseGpuMade &&
+        if (gpu && phaseInfo[o.phase].gpu && (s.all || eyesPhase(o.phase)) && capture.phaseGpuMade &&
             s.used + 2 + capture.phaseGpuOpen <= phaseGpuQueries)
         {
             profiler.graphics->stamp(s.queries[s.used]);
@@ -492,7 +492,6 @@ bool resolvePhases(PhaseGpuSlot& s)
     {
         return false;
     }
-    double  eyes = 0.0;
     double  frameMs[PhaseCount]{};         // (vr_bench)
     za::U64 first = ~za::U64{0}, last = 0; // (the perf recorder's GPU span)
     for (int i = 0; i < s.recCount; i++)
@@ -511,10 +510,10 @@ bool resolvePhases(PhaseGpuSlot& s)
             continue; // (an impossible span: none of the GPU span's ends either)
         }
         frameMs[r.phase] += ms;
-        eyes += r.phase == EyeL || r.phase == EyeR ? ms : 0.0;
         first = b < first ? b : first;
         last  = e > last ? e : last;
     }
+    const double eyes = eyesGpuMs(frameMs);
     profiler.graphics->gpuFrame(s.serial, &frameMs, last > first ? static_cast<double>(last - first) / 1e6 : 0.0, eyes, s.kept);
     s.pending = false;
     if (!s.kept)
@@ -523,7 +522,7 @@ bool resolvePhases(PhaseGpuSlot& s)
     }
     for (int i = 0; i < PhaseCount; i++)
     {
-        capture.phaseSums.gpuMs[i] += s.all || i == EyeL || i == EyeR ? frameMs[i] : 0.0;
+        capture.phaseSums.gpuMs[i] += s.all || eyesPhase(i) ? frameMs[i] : 0.0;
     }
     ++capture.phaseSums.gpuFrames;
     capture.phaseSums.gpuFramesAll += s.all ? 1 : 0;
@@ -869,7 +868,12 @@ struct Stats
 // runtime, or runs the runtime's and other processes' work (the compositor, a streaming encoder).
 [[nodiscard]] double gpuEyes()
 {
-    return gpuNamed("eye L") + gpuNamed("eye R");
+    double ms = 0.0;
+    for (int i = 0; i < PhaseCount; i++)
+    {
+        ms += eyesPhase(i) ? gpuNamed(phaseInfo[i].name) : 0.0;
+    }
+    return ms;
 }
 
 // _Host_Frame's CPU time, less the waits in it (the runtime's frame pacing, the window's buffer swap).
