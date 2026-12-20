@@ -17482,3 +17482,47 @@ tuttips, so it came up in a later shot than before. The test turns the tips off 
 - **A Debug build's GL errors** (the detailed bodies' glow skins, the loading bar's picture) are older: BACKLOG section 1.
 - **Tests:** `download_tls_test.py` (a redirect, untrusted certificates, a redirect to a local file, gzip good and bad; `--online` adds public sites: https with a redirect, certificates
   out of date, for another host, by an unknown authority); `doom_quit_test.sh`; `package_dlss_test.sh` has the old DLLs in its folder.
+
+## startmode: VR or flat screen at the start, flat play when VR can't start, SteamVR started when it's the one, shortcut icons (branch agent/startmode, 2026-12-20)
+
+From player feedback (a Steam Frame start that crashed unless SteamVR ran first; the Remastered/Original prompt) and
+his idea: every start says VR or flat screen, or the game asks.
+
+- **Flags:** `-vrmode` (new) and `-flatscreenmode`. Setup's shortcuts, Play buttons and Steam launch options,
+  `QuakeVR.bat`, the new `QuakeVR Flat Screen.bat`, the Linux launcher (`--flat`, the desktop entry's *Play on Flat
+  Screen*) and qvr.ps1 pass one. Both: flat. An update from the console (which keeps the shortcuts) adds `-vrmode` to
+  the ones an older Setup wrote, the player's own arguments kept; the GUI update writes them afresh.
+- **The question** (`vr_startmode.cpp`; pages in `vr_menu_startmode.inc`): neither flag and nothing remembered asks
+  "Where do you want to play?" on the game's own menu, alone on the screen (`menu::barePage`: no corner buttons,
+  breadcrumb, filter panel, footer, status box). It is the menu page, not a window of its own before the game, because
+  one piece of code then works on Windows and Linux with mouse, keyboard, gamepad and the countdown, and tests hidden.
+  VR after 15 s (`vr_startmode_seconds`); a key, pad button or mouse move stops the countdown, which runs again after a
+  minute with no input. *Remember My Choice* sets `vr_start_in` (archived, personal; Options > Start Game In).
+  Never asked: dedicated server, Android, either flag, a remembered choice, `-ragtool`, `-bugreport`, `-prepare*`,
+  `-evalcopy`, `-cmdinbox`, `-nostartmap`, `-foreignconfigs`, `-unattended`, `-hidemirror`, `-vrmock`, `+vr_backend`,
+  `+vr_enabled`, `vr_enabled 0`, another backend, a test run (LAUNCH_FLAGS.md lists them).
+- **VR that can't start** turns real flat-screen play on while the game runs (`flatplay::setPlays`: flat play's own
+  checks, a punch, a save and load and a level change pass after it) and opens "VR didn't start" with the reason (each
+  under 40 letters, checked at build time), Try VR Again and Play on Flat Screen; Options keeps *Try VR Again*, which
+  turns flat play off when VR starts.
+- **Not changed, reported:** a session lost mid-play (`sessionEnded`) leaves the old half-working flat view (flat play
+  not on) until `vr_restart`; the menu's VR: Off (`vr_enabled 0`) does the same.
+- **Runtimes, Auto only:** the Streamer running with VDXR to try: VDXR first, an idle SteamVR not started ("No headset
+  is connected." / "Connect your headset in Virtual Desktop."). Link or a running SteamVR: as before. Nothing running:
+  SteamVR started only when it is the system's active runtime, the only one installed, or the one that worked last time
+  (`vr_xr_last_runtime`); the game then waits for it (`vr_xr_steamvr_cold` 30 s, 60 with a headset seen), a panel up,
+  Escape, B or closing the window stops it. Flat never starts a runtime. An OpenXR Runtime chosen in the menu is obeyed.
+- **Remastered/Original:** without `-basedir` the exe reads Setup's record beside it (`install.json` QuakeDir); without
+  one (or broken, or no Quake there) the engine's own search, and of a store's two versions the Remastered one without
+  asking (`-preforiginal`, `-prefremaster` as before). Config and saves follow the exe's own `quakevr` either way; the
+  version picked only changes the console history's folder.
+- **Icons:** `QuakeVR-VR.ico` (a headset) and `QuakeVR-Flat.ico` (a monitor), 16-256 px, drawn by
+  `Misc/quakevr/make_mode_icons.py`; the two shortcuts use them (others the exe's), Setup's two Play buttons and the
+  game's two buttons show the same pictures; an update sets them on kept shortcuts (not a player's own icon) and calls
+  `SHChangeNotify`; uninstall removes them with the recorded files.
+- **Tests:** `startmode_test.sh` (ask, flat, none, remember, quiet, record, fail, again, stop, look);
+  `xr_runtime_test.sh` new cases (the Streamer without a headset, the cold SteamVR start and its stop); the installer
+  self-test (shortcuts' flags and icons, the refresh of real .lnk files).
+- **Not tested here:** a real SteamVR cold start with a headset (vrcompositor.exe as its "headset seen" sign is an
+  assumption), the Steam Frame itself, a store install started without `-basedir`, the Linux launcher run (`bash -n`
+  only), Setup's Play page drawn (built, not run).
