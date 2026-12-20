@@ -1599,6 +1599,9 @@ za::Vector<Item> pageDebugProfiling()
         command("GL State Reads Report", "vr_gl_get_report")
             .help("vr_gl_get_report: the first starts counting the GL state reads (glGet, glIsEnabled, queries, flushes) "
                   "by call site; each next one prints them per frame, the busiest first (\"vr_gl_get_report stop\": off)."),
+        command("Render Target Memory Test", "vr_rendertarget_test")
+            .help("vr_rendertarget_test: a large offscreen image that gets no graphics memory is noticed and the last "
+                  "one kept; a panel's image is made without waiting for the graphics driver."),
         command("ES Texture Read-Back Test", "vr_gles_readback_test")
             .help("vr_gles_readback_test: every texture, the envmap and the shadow atlases read back by glGetTexImage "
                   "and by its OpenGL ES form (a framebuffer and glReadPixels), compared byte for byte; the verdict to "
@@ -2379,7 +2382,8 @@ za::Vector<Item> pageDebugReports()
             .help("vr_d3dbridge_fail (splitfix): the window's Direct3D 12 present (Reflex, DLSS frame generation) fails "
                   "as when the graphics device is removed (his frozen splitscreen picture): it lets the window go and GL "
                   "presents into a new window (the window may blink once). The picture must keep moving; Reflex and DLSS stay off "
-                  "until the game restarts."),
+                  "until the game restarts. For the tests: vr_d3dbridge_fail main, present, ready, shared, idle or all has "
+                  "those signals fail, late <ms> or latepresent <ms> holds a queue back."),
         command("Splitscreen: Leave the Last Seat", "seat_leave")
             .help("seat_leave [n]: seat n (or the last one that plays) leaves the game, the game running on; in coop his "
                   "things are kept for his return by name."),

@@ -115,7 +115,7 @@ struct RenderTarget
 
     // Made for width x height (kept when it already is, with as many levels; texture unit 0 left unbound, its
     // framebuffer left bound), `name` (a literal) the texture's label and what it counts as (targetsMadeByName). False,
-    // and empty, when the framebuffer is incomplete (the caller warns).
+    // and left as it was, when the new one can't be drawn into (the caller warns).
     [[nodiscard]] bool ensure(int w, int h, const RenderTargetFormat& format, const char* name);
     void               destroy();
 };
@@ -124,5 +124,6 @@ struct RenderTarget
 // "name:count" words.
 extern int               targetsMade;
 [[nodiscard]] za::String targetsMadeByName();
+void                     renderTargetTest(); // vr_rendertarget_test
 
 } // namespace qvr::gfx
