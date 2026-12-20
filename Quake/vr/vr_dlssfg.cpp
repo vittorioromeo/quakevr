@@ -416,6 +416,50 @@ void readPixels(GLuint tex, za::Vector<unsigned char>& out)
 // The test's HUD check (vr_dlssfg_test) and the review shots (vr_dlssfg_shot): the backbuffer, the HUD-less copy and
 // the first generated frame read back (GL's rows, all three); `prev`: the last real frame's set, `count` frames
 // generated (the warp measure: each of them)
+// HDR output: the pixels of the two presented images that aren't what dlss/qvr_present.hlsl must give, in floats: the
+// real frame, and NGX's with every pixel the 2D pass drew on it, times the gain, to a half float's rounding.
+[[nodiscard]] int wrongHdrPixels(const Set& s, float gain)
+{
+    const auto read = [&](GLuint texture)
+    {
+        za::Vector<float> out;
+        out.resize(static_cast<size_t>(fg.w) * static_cast<size_t>(fg.h) * 4);
+        glBindTexture(GL_TEXTURE_2D, texture);
+        glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_FLOAT, out.data());
+        return out;
+    };
+    GLint bound = 0;
+    glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound);
+    const za::Vector<float> bb = read(s.backbuffer.gl), hud = read(s.hudless.gl), gen = read(s.generated[0].gl);
+    const za::Vector<float> shown = read(fg.shown[0].gl), presented = read(fg.shown[1].gl);
+    glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(bound));
+    const auto same = [&](const float* got, const float* want)
+    {
+        bool ok = true;
+        for (int c = 0; c < 3; c++)
+        {
+            const float w = want[c] * gain;
+            ok            = ok && za::abs(got[c] - w) <= za::abs(w) / 1024.f + 1e-6f; // (false for a NaN)
+        }
+        return ok;
+    };
+    int   wrong = 0;
+    float most  = 0.f;
+    for (int y = 0; y < fg.h; y++)
+    {
+        for (int x = 0; x < fg.w; x++)
+        {
+            const size_t i    = (static_cast<size_t>(y) * fg.w + x) * 4;
+            const size_t up   = (static_cast<size_t>(fg.h - 1 - y) * fg.w + x) * 4;
+            const bool   drew = bb[i] != hud[i] || bb[i + 1] != hud[i + 1] || bb[i + 2] != hud[i + 2];
+            wrong += same(&presented[up], &bb[i]) && same(&shown[up], drew ? &bb[i] : &gen[i]) ? 0 : 1;
+            most = q_max(most, presented[up]);
+        }
+    }
+    Con_Printf("dlssfg: HDR images compared in floats, gain %g, brightest red %.2f\n", gain, most);
+    return wrong;
+}
+
 void inspect(const Set& s, const Set& prev, int count, const d3dbridge::Image* images)
 {
     const int format = fg.hdr ? 10 : 28; // (the sets': ensureTargets)
@@ -478,7 +522,7 @@ void inspect(const Set& s, const Set& prev, int count, const d3dbridge::Image* i
         fg.test.hudPixels   = hudPixels;
         fg.test.smeared     = smeared;
         fg.test.movedPixels = moved;
-        fg.test.wrongPixels = fg.hdr ? -1 : wrong; // (HDR output: scaled floats, read back here as clamped bytes)
+        fg.test.wrongPixels = fg.hdr ? wrongHdrPixels(s, images[0].gain) : wrong; // (HDR: `wrong` is of clamped bytes)
     }
     if (fg.shotWanted)
     {
@@ -879,7 +923,7 @@ void finishTest()
                    fg.test.smeared,
                    fg.test.movedPixels);
         Con_Printf("dlssfg: presented images: %d pixels wrong\n", fg.test.wrongPixels);
-        t.check(fg.test.wrongPixels <= 0 && (fg.hdr || fg.test.wrongPixels == 0),
+        t.check(fg.test.wrongPixels == 0,
                 "dlssfg_test",
                 "the presented images aren't the frame and NGX's, the right way up, or not compared");
         Con_Printf("dlssfg: warp error %.3f mean, %.3f worst over %d generated frames\n",
