@@ -17353,4 +17353,8 @@ thunder 0.9 (a rare, distant storm). The scene `vrstart_storm` sets a busier one
   ordinary faces don't use, and the shader hands one (`in_rim`) to each pixel already. Fill it at the load with "open sky" from the rain's map
   (the Quest has it on the CPU), and add the flash times it times the baked light: no texture read, no new varying, about one multiply-add a
   pixel, behind a branch. Its weak point: one value a corner, so it bleeds over big faces at a roof's edge. Cost estimated, not measured.
+- **On the merged build** (the calmer lake in it), medians of 0-255 between strikes and at a flash's height: the lake 45 56 89 -> 66 81 126,
+  the far water 52 58 80 -> 84 94 125, wet shore stone 30 29 33 -> 49 46 48, dark wet paving 8 7 7 -> 21 17 13; stone in a torch's light stays.
+- **Cost** (PC, ThinLTO, both eyes 2048x2048, his rain, the hub; GPU for the eyes, medians of three in turn): no storm 2.33 ms (lake) and 2.80
+  (hills), a storm between strikes the same, a flash held at its height 2.42 and 2.93. Not compared with a build without the code.
 - **Test:** `vr_lightning_test` (vrstart, flat and headset).
