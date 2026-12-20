@@ -56,6 +56,8 @@ Flat-screen: With a gun in each hand, the guns tilt with your shoulders in a sli
 Flat-screen: With one gun, an axe or a torch, a slide keeps it near its usual place on the screen and only rolls it with your shoulders. It should not cover the crosshair or leave the screen. {tags:flatscreen,weapons} {test:flat_slide_back}
 Flat-screen: In splitscreen or multiplayer, the other player's chest now turns toward his view while he slides, with his arms on it (it stayed square to the slide, off his arms). {tags:flatscreen,multiplayer,splitscreen} {test:split_coop}
 VR: On the Quest, turn your head until the lit door is at the very edge of your view: it stays lit in both eyes. {tags:vr,quest} {test:quest_door_light}
+VR: Quest 3, standalone: the hub's view from the terrace to the hills runs smoother still. Walk round the island: trees, grass, the shore and the panels should look as before, with nothing missing or seen through a wall. {tags:quest,vr} {test:vrstart}
+VR: On the Quest, shoot a rocket at a wall and look into the hole: it has a dark inside and no wall is drawn across it. {tags:quest,vr,weapons} {test:geomodx}
 
 [Start here: the desktop window's frame rate]
 
