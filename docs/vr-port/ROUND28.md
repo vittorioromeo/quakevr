@@ -16495,3 +16495,31 @@ Flat screen only; the headset's path is as it was.
   smaller. Their looks were not compared.
 - **The visor's 0.09 ms** is not its panels: they are kept in an atlas and drawn again only when what they show changes. It is
   the glass each frame: the view behind the panels blurred at half size round them, and the rim over the view's edges.
+## perf2: the hub's stalls: gate picture, menu panels, haze (branch agent/perf2, 2026-12-20)
+
+From the user's trace of vrstart (tracelook's report, items 2, 3 and 6). Timed flat, 3440x1441, DLAA, frame generation 2x, Reflex
+on + boost. NVIDIA's threaded driver: some GL calls in play wait until it has done all it was given, up to about a GPU frame.
+
+- **The gate's picture** (`vr_gatepicture.cpp`): a campaign's change made and mapped a 32 MB buffer, which waited. The job now
+  reads into memory kept from choice to choice, and `pollLoading` sends 64 rows (1 MB) a frame through `GL_Upload`, then the
+  mipmaps; the texture is kept too. Worst frame of a change 11.82 -> 6.98 ms (median of 3 quiet runs a side).
+- **Render targets made in play** (`vr_glutil.cpp`): names come from a reserve filled at a map's load (`gfx::textureName`,
+  `framebufferName`, `topUpNames`), completeness is asked once a format, debug labels are written at the next load or
+  `vr_vram_report` (`labelLater`). It took 3-4 ms of waiting off the main thread when a menu panel's target was remade, but
+  the frame stayed as long until the next two points (9.97 -> 9.88): the wait moved to the frame's end.
+- **What was left of the panel's slow frame: the target deleted and made again at every change** (a probe that kept the sizes lost
+  the slow frames; which of the two costs is not known). A panel now keeps the targets of up to 6 other sizes
+  (`Panel::oldFaces`, `faceOfSize`), deleted at the next map's load; before, a map's panels left theirs behind for good. Worst frame
+  of a change after the first 9.81 -> 7.70 ms (medians of 3 quiet runs a side).
+- **A panel's first change to Arena Mode** 11.46 -> 7.57 ms: not the target (0.00 ms) but the page's first drawing, 7.62 ms, of
+  which 6.97 the CPU painting Difficulty's four emblems. All five emblems in both tones are painted in VR_NewMap's prewarm
+  now ("menu emblems", `menu::prepareIcons`): 27 ms once a session (PC, other games running), at most about 0.3 MB.
+- **The haze's dust** (`vr_amb_sunvol.cpp`) is read from its cached texture always; it was worked out in the shader with Reflex on.
+  With frame generation p50 5.72 -> 5.56 ms, GPU 4.09 -> 3.93; without it 3.98 -> 3.82 and 3.96 -> 3.78, p99 the same. The old
+  comment spoke of long waits with Reflex, and the three slowest single frames of those 12 runs (14.5, 12.9, 10.8 ms) were all
+  cached ones. Repeated without frame generation, not confirmed: the slowest frame of each run 9.3, 9.3, 9.4 ms without the cache,
+  11.0, 9.8, 8.7 with it; p95 5.00 -> 4.70, p99 5.56 both. `tune vr_amb_shafts_dust_cache 0` is the old way.
+- **Look:** dust cached against worked out, paused, three views: mean difference 0.18-0.31 of 255 (the same picture twice:
+  0.00-0.24). The single pixels of up to 170 were the cursor arrow on a menu panel, not the haze.
+- **Tests** (merged with next): hub_picture_test 33/0, vr_worldui_test 12/0, vr_worldui_panels_test 33/0, vr_worldui_map_test nobuttons
+  headset 41/0 and flat 47/0, vr_runpanel_test flat 18/0, vr_gles_readback_test 1487/0, tunables_test 15/0, e1m1 smoke run.

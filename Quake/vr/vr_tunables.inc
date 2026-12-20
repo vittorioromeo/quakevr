@@ -4016,7 +4016,7 @@ QVR_TUNABLE(vr_amb_shafts_sky_bright, "0.12") // a sky shaft's strength
 QVR_TUNABLE(vr_amb_shafts_slant, "0.3") // how far the sky's shafts lean from straight down (the sun's tilt: 0 straight down), when the map names no sun
 QVR_TUNABLE(vr_amb_shafts_yaw, "30") // degrees: the way the sky's shafts lean (the sun's yaw), when the map names no sun
 QVR_TUNABLE(vr_amb_shafts_sun_auto, "1") // 1: on a map that names no sun, the sun's yaw (Sky: Sun Yaw first, every 15 degrees) that shines through the most sky
-QVR_TUNABLE(vr_amb_shafts_dust_cache, "-1") // -1 auto (off with Reflex), 0 procedural, 1 cached for depth-texture views
+QVR_TUNABLE(vr_amb_shafts_dust_cache, "1") // 0 procedural, 1 cached for depth-texture views
 QVR_TUNABLE(vr_amb_shafts_noise, "1") // 0..1: drifting dust in the shafts (0 smooth)
 QVR_TUNABLE(vr_amb_shafts_scroll, "10") // units/s: how fast the dust in the shafts drifts
 QVR_TUNABLE(vr_amb_shafts_soft, "24") // units: a shaft fades out this close in front of what it meets (no hard line)
