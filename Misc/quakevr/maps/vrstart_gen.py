@@ -61,7 +61,7 @@ TEXN = {
     "button_off": "hubstoneoff",
     "bark": "cliff2_1", "needles": "wgrass1_1", "lamp": "qvr_lantern", "roof": "wizwood1_2", "rune": "sliplite",
     "oldbark": "qvr_pinebark", "oldneedles": "qvr_pineneedle", "bough": "{qvr_pinebough", "twig": "{qvr_pinetwig",
-    "clip": "clip", "trigger": "trigger", "skip": "skip",
+    "clip": "clip", "trigger": "trigger", "skip": "skip", "hint": "hint", "hintskip": "hintskip",
     "signdark": "wood_signdark",
 }
 WADS = "quakevr/wads/id_textures.wad;quakevr/wads/quakevr_dev.wad;quakevr/wads/qvr_hubground.wad;" \
@@ -84,6 +84,12 @@ def framed_box(x0, y0, z0, x1, y1, z1, key, size, rest=None, front=None):
 BOX = 4000            # the inside of the sealing box: x, y in -BOX..BOX
 SKY_TOP = 2304
 FLOOR_Z = -1024       # the terrain prisms' bottoms
+# Upright hint planes, this far apart in x and y, from the floor to the sky (build_world; 0: none). Not for vis (it has
+# nothing to cut here: an open lake): they give qbsp's tree its first cuts. Without them it begins with the planes of the
+# detail brushes, each running through the whole map and cutting every face it meets: the same surfaces
+# took 177,000 triangles and take 147,000 with them, a quarter to a half fewer in most views (quest90, 2026-12-20). A hint is nothing in the game: no face, no solid, in no hull.
+HINT_STEP = 512
+HINT_REACH = 3584     # the outermost ones' distance from the middle
 WATER_Z = 0
 SEA_DEPTH = 300       # the lake's floor, far from the shores
 GROUND_STEP = 8       # the island's ground heights are multiples of this (height(): Quake's collision)
@@ -1386,6 +1392,11 @@ def build_world(mw):
     # The lake's water: one brush (ericw-tools 2.0's qbsp cuts its surface into faces small enough for a lightmap: the
     # water lit, the torches' light on it)
     w.append(box(-BOX, -BOX, FLOOR_Z, BOX, BOX, WATER_Z, T("water", scale=1.0)))
+    # The tree's first cuts (HINT_STEP): thin slabs, each of which splits by one face alone
+    if HINT_STEP:
+        for v in range(-HINT_REACH, HINT_REACH + 1, HINT_STEP):
+            w.append(box(v, -BOX, FLOOR_Z, v + 8, BOX, SKY_TOP, T("hintskip"), lambda n, c: T("hint") if n[0] < -0.9 else None))
+            w.append(box(-BOX, v, FLOOR_Z, BOX, v + 8, SKY_TOP, T("hintskip"), lambda n, c: T("hint") if n[1] < -0.9 else None))
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -2294,7 +2305,7 @@ def compile_map(tools, work, preset, check=0, qbsp=DEFAULT_QBSP):
         if result.returncode:
             sys.exit(1)
         # a texture qbsp didn't find is drawn as a checkerboard (no id_textures.wad: make_id_wad.py)
-        missing = [l for l in lines if "Texture" in l and "not found" in l]
+        missing = [l for l in lines if "Texture" in l and "not found" in l and "Texture hint" not in l]  # (a hint is never drawn)
         if name == "qbsp" and missing:
             sys.exit("qbsp: %d textures not found (%s): python Misc/trenchbroom/make_id_wad.py first" % (
                 len(missing), missing[0].strip()))

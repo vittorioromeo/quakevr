@@ -359,7 +359,8 @@ gather then): a call of more instances on a command the cull fills (the world dr
 */
 static qboolean R_BModelCallsOnePass (void)
 {
-	int		i, n = 0, worldcmds = cl.worldmodel->texofs[TEXTYPE_COUNT];
+	int		i, n = 0;
+	const int	culledcmds = R_CulledCommands (); // (the world's and the still brush models': quest90)
 	GLuint	buf = 0;
 	GLbyte	*ofs = NULL;
 
@@ -369,7 +370,7 @@ static qboolean R_BModelCallsOnePass (void)
 	for (i = 0; i < num_bmodel_calls; i++)
 	{
 		int cmd = bmodel_calls.bound.cmd[i];
-		qboolean culled = cmd < worldcmds || (gl_bmodel_litcmd_first >= 0 && cmd >= gl_bmodel_litcmd_first &&
+		qboolean culled = cmd < culledcmds || (gl_bmodel_litcmd_first >= 0 && cmd >= gl_bmodel_litcmd_first &&
 			cmd < gl_bmodel_litcmd_first + gl_bmodel_litcmd_count);
 		if (bmodel_calls.bound.numinst[i] == 1)
 			continue;

@@ -1012,6 +1012,7 @@ extern "C"
         int        lmwidth, lmheight; // the vertices' lightmap divisors: the texture's width, its height when the
                                       // world's vertices were made (brushgrow: R_LightmapVScale scales v to it now)
         int firstgroupcmd;            // geomodcap2: the groups' commands (their members' copied: slots x CMDS of room)
+        int culledcmds;               // quest90: the commands the GPU's cull fills, the map's first (R_CulledCommands)
     } qvr_brush_reserve_t;
     // geomodcap2: `numcmds` commands written at the groups' command `first` (relative to firstgroupcmd).
     void R_RuntimeGroupCommands(int first, const void* cmds, int numcmds);

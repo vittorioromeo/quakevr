@@ -987,6 +987,60 @@ static int CompareMarkSurface (const void *pa, const void *pb)
 	return sb->numedges - sa->numedges;
 }
 
+// QVR BEGIN: quest90
+/*
+===============
+R_FindStillBModels
+
+The map's brush models that never move: a func_illusionary's with no origin, angle or name of its own (a still entity from
+its spawn on). The hub's pines are ten of them, 62,000 triangles that were sent whole, the back faces and those out of the
+view too. Their faces go through the world's cull instead, one by one (cull_mark_compute_shader). The ES profile's forms
+alone (the PC's boughs sway: vr/vr_treesway.hpp), and none where they do. `still`: a byte per submodel, zero before.
+===============
+*/
+static void R_FindStillBModels (const qmodel_t *world, byte *still)
+{
+	const char	*data = world->entities;
+
+	if (!GL_WorldUnlitForms () || VR_TreeSwayOn () || !data)
+		return;
+	while ((data = COM_Parse (data)) != NULL && com_token[0] == '{')
+	{
+		char		key[64];
+		int			model = 0;
+		qboolean	illusionary = false, own = false;
+
+		while ((data = COM_Parse (data)) != NULL && com_token[0] != '}')
+		{
+			q_strlcpy (key, com_token, sizeof (key));
+			if (!(data = COM_ParseEx (data, CPE_ALLOWTRUNC)))
+				return;
+			if (!strcmp (key, "model") && com_token[0] == '*')
+				model = atoi (com_token + 1);
+			else if (!strcmp (key, "classname"))
+				illusionary = !strcmp (com_token, "func_illusionary");
+			else if (!strcmp (key, "origin") || !strcmp (key, "angle") || !strcmp (key, "angles") || !strcmp (key, "mangle") || !strcmp (key, "targetname"))
+				own = true;
+		}
+		if (illusionary && !own && model > 0 && model < world->numsubmodels)
+			still[model] = true;
+		if (!data)
+			return;
+	}
+}
+
+static qboolean R_IsStillBModel (const qmodel_t *world, const byte *still, const qmodel_t *m)
+{
+	return m->name[0] == '*' && still[CLAMP (0, atoi (m->name + 1), world->numsubmodels - 1)];
+}
+
+// The commands the GPU's cull fills, from the first: the world's, then the still brush models'.
+int R_CulledCommands (void)
+{
+	return brush_reserve.culledcmds;
+}
+// QVR END
+
 /*
 ===============
 GL_BuildBModelMarkBuffers
@@ -1003,22 +1057,46 @@ void GL_BuildBModelMarkBuffers (void)
 	bmodel_gpu_surf_t *surfs;
 	GLuint		*vertcmd = NULL; // QVR: the bound path's (gl_bmodel_vertcmd_buffer)
 	int			numverts = (int) (gl_bmodel_vbo_size / sizeof (glvert_t)); // QVR
+	// QVR BEGIN: quest90: the still brush models: a byte per submodel, the models found and their faces
+	const qmodel_t	*world = cl.worldmodel;
+	byte		*still;
+	qmodel_t	**stillmodels;
+	int			numstill = 0, stillfaces = 0;
 
-	if (!cl.worldmodel)
+	if (!world)
 		return;
 
+	// the commands the cull fills come first: the world's, then the still brush models'
+	still = (byte *) VR_HeapCalloc (q_max (world->numsubmodels, 1), 1);
+	stillmodels = (qmodel_t **) VR_HeapCalloc (q_max (world->numsubmodels, 1), sizeof (stillmodels[0]));
+	if (!still || !stillmodels)
+		Sys_Error ("GL_BuildBModelMarkBuffers: out of memory (%d submodels)", world->numsubmodels);
+	R_FindStillBModels (world, still);
 	// count bmodel textures and triangles
-	for (j = 1 ; j < MAX_MODELS; j++)
+	for (k = 0; k < 3; k++)
 	{
-		qmodel_t *m = cl.model_precache[j];
-		if (!m || m->type != mod_brush || VR_IsRuntimeBrushModel (m)) // QVR: a runtime brush is in its slot
-			continue;
-		m->firstcmd = numtex;
-		numtex += m->texofs[TEXTYPE_COUNT];
-		maxnumtex = q_max (maxnumtex, m->numtextures);
-		for (i = 0; i < m->nummodelsurfaces; i++)
-			numtris += q_max (m->surfaces[i + m->firstmodelsurface].numedges, 2) - 2;
+		for (j = 1 ; j < MAX_MODELS; j++)
+		{
+			qmodel_t *m = cl.model_precache[j];
+			if (!m || m->type != mod_brush || VR_IsRuntimeBrushModel (m)) // QVR: a runtime brush is in its slot
+				continue;
+			if ((m == world ? 0 : R_IsStillBModel (world, still, m) ? 1 : 2) != k)
+				continue;
+			m->firstcmd = numtex;
+			numtex += m->texofs[TEXTYPE_COUNT];
+			maxnumtex = q_max (maxnumtex, m->numtextures);
+			for (i = 0; i < m->nummodelsurfaces; i++)
+				numtris += q_max (m->surfaces[i + m->firstmodelsurface].numedges, 2) - 2;
+			if (k == 1)
+			{
+				stillmodels[numstill++] = m;
+				stillfaces += m->nummodelsurfaces;
+			}
+		}
+		if (k == 1)
+			brush_reserve.culledcmds = numtex;
 	}
+	// QVR END
 	// QVR BEGIN: the runtime brushes' slots after the map's commands and indices (vr/vr_brushes.cpp)
 	brush_reserve.firstcmd = numtex;
 	brush_reserve.firstindex = numtris * 3;
@@ -1044,6 +1122,7 @@ void GL_BuildBModelMarkBuffers (void)
 	// count marksurfaces used by worldmodel leafs
 	for (i = 0; i < cl.worldmodel->numleafs; i++)
 		nummark += cl.worldmodel->leafs[i + 1].nummarksurfaces;
+	nummark += stillfaces; // QVR: quest90
 
 	// allocate cpu-side buffers
 	gl_bmodel_ibo_size = numtris * 3 * sizeof(idx[0]);
@@ -1102,6 +1181,25 @@ void GL_BuildBModelMarkBuffers (void)
 		dst->numedges = src->numedges;
 		dst->firstvert = src->vbo_firstvert;
 	}
+	// QVR BEGIN: quest90: the still brush models' faces, in no leaf (QVR_MARK_STILL: tested in every view), each to its
+	// model's own command
+	for (j = 0; j < numstill; j++)
+	{
+		const qmodel_t *m = stillmodels[j];
+		memset (texidx, 0, sizeof(texidx[0]) * m->numtextures);
+		for (i = 0; i < m->texofs[TEXTYPE_COUNT]; i++)
+			texidx[m->usedtextures[i]] = i;
+		for (i = 0; i < m->nummodelsurfaces; i++)
+		{
+			const int f = m->firstmodelsurface + i;
+			surfs[f].texnum = m->firstcmd + texidx[m->surfaces[f].texinfo->texnum];
+			mark[sum].packedleafsky = QVR_MARK_STILL << 1;
+			mark[sum++].surfindex = f;
+		}
+	}
+	VR_HeapFree (still);
+	VR_HeapFree (stillmodels);
+	// QVR END
 
 	// count triangles for each model texture
 	for (j = 1 ; j < MAX_MODELS; j++)
