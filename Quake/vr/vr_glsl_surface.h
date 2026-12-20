@@ -445,6 +445,7 @@
     "// The waves: a sum of sines over the plane with normal n, in world units along the world axes the plane lies in (t, b).\n"                                                                             \
     "// xy the height's gradient along t and b, z the height. Lava's are long and slow, slime's slower than water's.\n"                                                                                      \
     "vec2 LiquidSwellHere = vec2(0.); // the swell's height here, y 1 once LiquidWaves has it\n"                                                                                                             \
+    "vec2 LiquidSmall = vec2(0.); // the small waves' slope here, once LiquidWaves has it (for the moon's glints)\n"                                                                                         \
     "vec3 LiquidWaves(vec3 pos, vec3 n, uint kind)\n"                                                                                                                                                        \
     "{\n"                                                                                                                                                                                                    \
     "	vec3 a = abs(n);\n"                                                                                                                                                                                    \
@@ -469,6 +470,7 @@
     "		r.z += steep * (ls[i] * scale) * sin(x);\n"                                                                                                                                                           \
     "	}\n"                                                                                                                                                                                                   \
     "	r *= Water.x;\n"                                                                                                                                                                                       \
+    "	LiquidSmall = r.xy;\n"                                                                                                                                                                                 \
     "	if (a.z >= a.x && a.z >= a.y)\n"                                                                                                                                                                       \
     "	{\n"                                                                                                                                                                                                   \
     "		vec3 swell = LiquidSwell(pos.xy, kind); // the geometric waves' slopes, whether this face's vertices rise or not\n"                                                                                   \
@@ -626,7 +628,10 @@
     "	vec3 c = mix(lit, env, fresnel);\n"                                                                                                                                                                    \
     "	vec3 moon = vec3(FoamColor[0].w, FoamColor[1].w, FoamColor[2].w); // QVR: a map's moon (0: none): its path on the water\n"                                                                             \
     "	vec3 hv = normalize((moon.z > 0. && facing.z > 0.9 ? moon : normalize(facing + vec3(0.25, 0.15, 0.0))) + v);\n"                                                                                        \
-    "	float nh = max(dot(n, hv), 0.0);\n"                                                                                                                                                                    \
+    "	// (a moon's: the small waves are five regular sines, and off their tops alone its path was rows of white dots; a\n"                                                                                   \
+    "	// quarter of their slope leaves it one soft sheen, broken by the swell)\n"                                                                                                                            \
+    "	vec3 gn = moon.z > 0. && facing.z > 0.9 ? normalize(n + vec3(LiquidSmall * 0.75, 0.)) : n;\n"                                                                                                          \
+    "	float nh = max(dot(gn, hv), 0.0);\n"                                                                                                                                                                   \
     "	vec2 p = 1.0 / (vec2(1.0 / 200.0, 1.0 / 24.0) + spread); // QVR: Blinn's exponents widened, their energy kept (SpecularAA)\n"                                                                          \
     "	float glint = dot(pow(vec2(nh), p) * (p + 1.0) / vec2(201.0, 25.0), moon.z > 0. ? vec2(0.9, 0.28) : vec2(2.0, 0.08)) * (0.15 + 0.85 * f) * (1.0 - Water2.z);\n"                                        \
     "	c += glint * Water.w * (moon.z > 0. ? max(l, 0.5) : l) * (kind == 2u ? vec3(0.7, 1.0, 0.5) : vec3(1.0)); // (the moon's path crosses the hills' shadow too)\n"                                         \
@@ -755,7 +760,10 @@
     "	float fine = LiquidNoise(p * 0.6 + vec2(t * 0.7, t * 0.5));\n"                                                                                                                                         \
     "	float foam = smoothstep(n - 0.12, n + 0.12, f) * (0.6 + 0.4 * fine); // the foam reaches further where the noise is low\n"                                                                             \
     "	foam = max(foam, smoothstep(0.78, 0.97, f)); // a line at the shore itself\n"                                                                                                                          \
-    "	foam = max(foam, smoothstep(0.7, 0.85, fine) * smoothstep(0.45, 0.6, n) * 0.5 * clamp(f + 1.0, 0.0, 1.0)); // and flecks\n"                                                                            \
+    "	// and flecks (the shore's distance ends at 32 units, so a wide foam's are on all the open water beyond too: a lake\n"                                                                                 \
+    "	// under a moon has none there, it stays calm)\n"                                                                                                                                                      \
+    "	float flecks = FoamColor[2].w > 0. ? 1.0 - smoothstep(14.0, 30.0, d) : 1.0;\n"                                                                                                                         \
+    "	foam = max(foam, smoothstep(0.7, 0.85, fine) * smoothstep(0.45, 0.6, n) * 0.5 * clamp(f + 1.0, 0.0, 1.0) * flecks);\n"                                                                                 \
     "	if (crest)\n"                                                                                                                                                                                          \
     "		foam = max(foam, smoothstep(0.75, 1.0, swell) * smoothstep(0.55, 0.8, n) * fine * 0.35);\n"                                                                                                           \
     "	fade *= look.x; // (opacity)\n"                                                                                                                                                                        \
