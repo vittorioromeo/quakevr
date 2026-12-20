@@ -28,11 +28,13 @@
 #include "vr_jobs.hpp"
 #include "vr_profile.h"
 #include "vr_mem.hpp"
+#include "vr_seat.hpp"
 #include "vr_testkit.hpp"
 #include "q_gltypes.h"
 #include "vr_api_render.h"
 #include "vr_api_fs.h"
 
+#include "Zancle/Algorithm/Find.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
@@ -98,9 +100,15 @@ struct Written
     // a frame with the same is not built again, the texture already holds its light.
     za::Vector<Light> builtLights;
     za::Vector<float> builtInputs;
-    auto              members()
+    // The doors and lifts a light reaches: those the frame's first view draws (the first `ownBrushes`), then those only
+    // a later view of the last frame drew (`laterBrushes`: the other eye sees past the first one's edge). A door new to
+    // a later view is lit from the next frame on.
+    za::Vector<const entity_t*> brushes;
+    za::Vector<const entity_t*> laterBrushes;
+    za::SizeT                   ownBrushes = 0;
+    auto                        members()
     {
-        return mem::list(blocks, surfStamp, atlas, builtLights, builtInputs);
+        return mem::list(blocks, surfStamp, atlas, builtLights, builtInputs, brushes, laterBrushes, ownBrushes);
     }
 };
 mem::Cache<Written> written{"dlightmap blocks", mem::MapChange};
@@ -155,6 +163,7 @@ struct ReuseStats
     // lifts a light reaches that one of them draws without the texture holding their light
     bool      checkViews = false;
     long long laterViews = 0, unlitBrushes = 0;
+    double    laterMs = 0.0; // (noteLaterView's time)
 };
 ReuseStats reuseStats;          // seat-shared: the renderer's stats
 int        builtFrame  = -1;    // host_framecount of the last build
@@ -171,10 +180,11 @@ struct ReachStats
 ReachStats reachStats; // seat-shared: the renderer's lit-world cache's stats
 
 
+// Not in splitscreen: each seat has its own lights (cl_dlights), and one texture holds one seat's; the lights' loop then.
 [[nodiscard]] bool wanted()
 {
-    return worldWanted() && glprogs.world_unlit[0][0] && cl.worldmodel && cl.worldmodel->nodes && lightmap_texture &&
-           lightmap_data && !r_fullbright_cheatsafe;
+    return seat::inPlay() <= 1 && worldWanted() && glprogs.world_unlit[0][0] && cl.worldmodel && cl.worldmodel->nodes &&
+           lightmap_texture && lightmap_data && !r_fullbright_cheatsafe;
 }
 
 // The batched uploads' bands: each band's dirty rectangle this frame (x1 <= x0: clean).
@@ -890,11 +900,80 @@ void forEachLitBrush(const za::Vector<Light>& lights, Fn&& fn)
     return false;
 }
 
+[[nodiscard]] bool among(const za::Vector<const entity_t*>& v, const za::SizeT count, const entity_t* ent)
+{
+    return za::find(v.begin(), v.begin() + count, ent) != v.begin() + count;
+}
+
+// Written::brushes for this frame's first view (`lights`: the frame's).
+void gatherBrushes(const za::Vector<Light>& lights)
+{
+    za::Vector<const entity_t*>& to = written.brushes;
+    to.clear();
+    forEachLitBrush(lights,
+                    [&](const entity_t& ent)
+    {
+        if (anyReaches(lights, ent))
+        {
+            to.pushBack(&ent);
+        }
+    });
+    written.ownBrushes = to.size();
+    for (const entity_t* ent : written.laterBrushes)
+    {
+        if (litBrush(ent) && !VR_EntityModelStale(ent) && !among(to, to.size(), ent) && anyReaches(lights, *ent))
+        {
+            to.pushBack(ent);
+        }
+    }
+    written.laterBrushes.clear();
+}
+
+// A later view of the frame: its doors the first view doesn't draw, for the next frame (Written::laterBrushes).
+void noteLaterView()
+{
+    forEachLitBrush(written.builtLights,
+                    [&](const entity_t& ent)
+    {
+        if (anyReaches(written.builtLights, ent) && !among(written.brushes, written.ownBrushes, &ent) &&
+            !among(written.laterBrushes, written.laterBrushes.size(), &ent))
+        {
+            written.laterBrushes.pushBack(&ent);
+        }
+    });
+}
+
 // quest90: whether the lights are the last build's but for a torch's flicker (as many, each where it was within
-// flickerMove, its cone the same): the new texels may then be a frame late, and the upload, half of a build's time, is
-// left for the next frame, so the two never fall in one. A light that moves (a rocket, a flashlight), or comes or goes:
-// sent at once.
-constexpr float    flickerMove = 4.f; // units (a torch's light jitters by up to about 2)
+// flickerMove, its cone the same, its radius and colour within flickerShare): the new texels may then be a frame late,
+// and the upload, half of a build's time, is left for the next frame, so the two never fall in one. A light that moves
+// (a rocket, a flashlight), comes or goes, or takes another's place (a flash for a glow): sent at once.
+constexpr float flickerMove  = 4.f;  // units (a torch's light jitters by up to about 2)
+constexpr float flickerShare = 0.4f; // of the brighter (a torch's changes by up to 0.3 from one step to the next)
+constexpr float replacedMove = 64.f; // units: further in one step of vr_gl_world_dlmap_rate, another light
+// Another light in the last build's place: too far from it, or too different in radius or colour.
+[[nodiscard]] bool replaced(const Light& now, const Light& was)
+{
+    const glm::vec3 d      = now.pos - was.pos;
+    const glm::vec3 c      = glm::abs(now.color - was.color);
+    const glm::vec3 most   = glm::max(now.color, was.color);
+    const float     bright = za::max(most.x, za::max(most.y, most.z));
+    return glm::dot(d, d) > replacedMove * replacedMove ||
+           za::fabs(now.radius - was.radius) > flickerShare * za::max(now.radius, was.radius) ||
+           za::max(c.x, za::max(c.y, c.z)) > flickerShare * bright;
+}
+[[nodiscard]] bool anyReplaced()
+{
+    const za::Vector<Light>& now = dlightmapScratch.lights;
+    const za::Vector<Light>& was = written.builtLights;
+    for (za::SizeT i = 0; i < za::min(now.size(), was.size()); i++)
+    {
+        if (replaced(now[i], was[i]))
+        {
+            return true;
+        }
+    }
+    return false;
+}
 [[nodiscard]] bool flickerOnly()
 {
     const za::Vector<Light>& now = dlightmapScratch.lights;
@@ -906,7 +985,7 @@ constexpr float    flickerMove = 4.f; // units (a torch's light jitters by up to
     for (za::SizeT i = 0; i < now.size(); i++)
     {
         const glm::vec3 d = now[i].pos - was[i].pos;
-        if (glm::dot(d, d) > flickerMove * flickerMove || now[i].spot != was[i].spot)
+        if (glm::dot(d, d) > flickerMove * flickerMove || now[i].spot != was[i].spot || replaced(now[i], was[i]))
         {
             return false;
         }
@@ -979,7 +1058,10 @@ void build(bool late)
             lightPairs(local.data(), darkplaces, angle);
         }
     };
-    forEachLitBrush(lights, lightBrush);
+    for (const entity_t* ent : written.brushes)
+    {
+        lightBrush(*ent);
+    }
 
     VR_ProfileEnd();
     VR_ProfileBegin("dlightmap restore upload");
@@ -1051,14 +1133,14 @@ void gatherInputs()
     in.pushBack(vr_dlight_falloff.value != 0.f ? 1.f : 0.f);
     in.pushBack(za::clamp(vr_dlight_angle.value, 0.f, 1.f));
     in.pushBack(vr_gl_world_dlmap_reach.value);
-    forEachLitBrush(lights,
-                    [&](const entity_t& ent)
+    gatherBrushes(lights);
+    for (const entity_t* ent : written.brushes)
     {
-        in.pushBack(static_cast<float>(ent.model->brush_id)); // (which: its "*N")
-        in.pushBack(ent.origin[0]);
-        in.pushBack(ent.origin[1]);
-        in.pushBack(ent.origin[2]);
-    });
+        in.pushBack(static_cast<float>(ent->model->brush_id)); // (which: its "*N")
+        in.pushBack(ent->origin[0]);
+        in.pushBack(ent->origin[1]);
+        in.pushBack(ent->origin[2]);
+    }
 }
 
 // vr_gl_world_dlmap_views: this later view's doors and lifts the last build left out although a light reaches them.
@@ -1084,9 +1166,15 @@ bool frame()
 {
     if (builtFrame == host_framecount)
     {
-        if (reuseStats.checkViews && frameActive)
+        if (frameActive)
         {
-            checkView();
+            const double t0 = reuseStats.checkViews ? Sys_DoubleTime() : 0.0;
+            noteLaterView();
+            if (reuseStats.checkViews)
+            {
+                reuseStats.laterMs += (Sys_DoubleTime() - t0) * 1000.0;
+                checkView();
+            }
         }
         return frameActive;
     }
@@ -1125,11 +1213,11 @@ bool frame()
                             ZA_MEMCMP(inputs.data(), written.builtInputs.data(), inputs.size() * sizeof(float)) == 0;
     // (questdefaults, his call 2026-12-07: "flickering at 36hz is acceptable") vr_gl_world_dlmap_rate: built at most at
     // each new step of 1/rate s (the torches' flicker steps, vr_torch_flicker_rate: the same clock), the light held
-    // between while the same number of lights shine (one lit or gone: built now, a muzzle flash not a frame late).
+    // between while the same lights shine (one lit, gone or replaced: built now, a muzzle flash not a frame late).
     const double rate = static_cast<double>(vr_gl_world_dlmap_rate.value);
     const double step = rate > 0.0 ? za::floor(cl.time * rate + 1e-6) : -1.0;
     const bool   held = valid && rate > 0.0 && step == builtStep && lights.size() == written.builtLights.size() &&
-                        inputs.size() == written.builtInputs.size();
+                        inputs.size() == written.builtInputs.size() && !anyReplaced();
     if ((sameLights && sameInputs) || held)
     {
         VR_ProfileEnd();
@@ -1213,9 +1301,10 @@ void info_f()
             r.whyInputs);
         if (r.checkViews)
         {
-            Con_Printf("vr_gl_world_dlmap views: %lld later views, %lld doors a light reaches drawn without it\n",
+            Con_Printf("vr_gl_world_dlmap views: %lld later views, %lld doors a light reaches drawn without it, %.5f ms a view\n",
                        r.laterViews,
-                       r.unlitBrushes);
+                       r.unlitBrushes,
+                       r.laterViews > 0 ? r.laterMs / static_cast<double>(r.laterViews) : 0.0);
         }
         const bool checkViews = r.checkViews;
         r                     = ReuseStats{};
