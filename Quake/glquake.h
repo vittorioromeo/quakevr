@@ -442,6 +442,7 @@ typedef struct gpulight_s {
 	// QVR END
 } gpulight_t;
 
+#define QVR_MARK_STILL 0x7fffffffu // QVR: the cull's leaf of a still brush model's faces: none, tested in every view (quest90, r_brush.c)
 #define QVR_WORLD_LIT_SPHERES 16 // QVR: the lights the world's cull splits the lit surfaces by, at most (C4v; more: no split)
 
 typedef struct gpulightbuffer_s {
@@ -615,6 +616,7 @@ void GL_BuildLightmaps (void);
 void GL_DeleteBModelBuffers (void);
 void GL_BuildBModelVertexBuffer (void);
 void GL_BuildBModelMarkBuffers (void);
+int R_CulledCommands (void); // QVR: the commands the world's GPU cull fills: the world's and the still brush models' (quest90)
 void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *hdr);
 void GLMesh_LoadVertexBuffers (void);
 void GLMesh_DeleteVertexBuffers (void);
