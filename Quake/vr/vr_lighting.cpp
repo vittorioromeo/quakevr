@@ -1549,6 +1549,11 @@ struct MapSlot
     unsigned  faceMask   = 0x3fu; // the faces its moving casters were drawn in this frame (bit 0 +x .. bit 5 -z)
     glm::vec2 staticOrigin{0.f};
     glm::vec2 origin{0.f}; // this frame's moving casters, in the atlas
+    // The world's casters (collectWorld) of the light at worldPos: the world does not move, so a carve's redraw
+    // takes them as they are (the slots are emptied with the world and its generation). worldReach -1: none yet.
+    glm::vec3           worldPos{0.f};
+    float               worldReach = -1.f;
+    za::Vector<za::U32> world;
 };
 // Whether a cached slot's world depth is to be drawn again now: a carve near its light since (its boxes, or the pieces'
 // stamp `groups`), and its pieces in -- their vertices are written over a few frames after the boxes: until the stamp
@@ -2822,8 +2827,19 @@ extern "C" void VR_RenderShadowMaps(void)
             GL_SetState(glstate & ~GLS_NO_ZWRITE);
             GL_ClearDepthfFunc(0.f);
             glClear(GL_DEPTH_BUFFER_BIT);
-            indices.clear();
-            collectWorld(viewCtx.client().worldmodel->nodes, l.pos, l.value / l.scale);
+            const float reach = l.value / l.scale;
+            if (s.worldReach == reach && s.worldPos == l.pos)
+            {
+                indices = s.world;
+            }
+            else
+            {
+                indices.clear();
+                collectWorld(viewCtx.client().worldmodel->nodes, l.pos, reach);
+                s.world      = indices;
+                s.worldPos   = l.pos;
+                s.worldReach = reach;
+            }
             const za::SizeT worldCount = indices.size();
             collectGroups(l.pos, l.value / l.scale);
             // All six faces: the cache must not depend on where the viewer looks.
