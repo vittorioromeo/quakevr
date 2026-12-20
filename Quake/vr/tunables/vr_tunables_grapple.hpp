@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "5a67b4e9fb0caa41")
+#pragma detect_mismatch("qvr_tunables_table", "feaecc58d002732c")
 #endif
 
 namespace qvr
@@ -45,7 +45,7 @@ inline constexpr Tunable vr_grapple_tow_speed{"vr_grapple_tow_speed", "320", tun
 inline constexpr Tunable vr_grapple_small_speed{"vr_grapple_small_speed", "400", tunableValue("400")};
 inline constexpr Tunable vr_grapple_medium_speed{"vr_grapple_medium_speed", "160", tunableValue("160")};
 #else
-extern Tunable tunables[3865]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3867]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_grapple_rope_spacing = tunables[1774];
 inline constexpr Tunable& vr_grapple_rope_iterations = tunables[1775];
 inline constexpr Tunable& vr_grapple_rope_radius = tunables[1776];

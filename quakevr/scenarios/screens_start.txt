@@ -1,0 +1,8 @@
+# screens_start: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". screens (ROUND28): shot out whole (data/screens.txt).
+title Quake's start: the slipgate wall's monitor to shoot
+map start
+start 1564 2992 250 90
+god
+notarget
+give "Shotgun" main
+cmd give s 100

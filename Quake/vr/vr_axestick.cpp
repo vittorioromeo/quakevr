@@ -72,7 +72,7 @@
 #include "tunables/vr_tunables_embed.hpp"
 #include "tunables/vr_tunables_misc_a.hpp"
 #include "tunables/vr_tunables_misc_d.hpp"
-#include "tunables/vr_tunables_misc_s.hpp"
+#include "tunables/vr_tunables_shootlights.hpp"
 #include "vr_held.hpp"
 #include "vr_heldpose.hpp"
 #include "vr_hitmodel.hpp"

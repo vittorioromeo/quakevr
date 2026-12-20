@@ -16293,6 +16293,28 @@ hubgate, gusts, lightpines, rainwash and wetlook (their sections above) joined, 
 - **Known:** vr_embed_test 28 "the axe stays in it, held" fails on and off, on next too (kit NEXT_FAILS: 4 of 14 runs on next, 8 of 14
   here): mostly the swing lands no blow on the lying corpse (closeswing, "Left").
 
+## screens: computer screens shot out, each whole (branch agent/screens, 2026-12-20)
+
+A computer screen breaks like a lamp, all of its glass at once: dark and cracked, with shards, the glass break's sound and
+electric sparks. Its bezel, its buttons and the wall beside it are no hit.
+
+- **Which:** `quakevr/data/screens.txt`, 106 pictures the user approved one by one on a review page (114 asked; 3 "not a screen":
+  comp1_6, comp1_6a, thansdoor1; 5 not answered and left whole: comp3_5, globe_displ, midtest1_1, soctwall2b, wir_la5). A line is a
+  texture's name, its size, its picture where maps have different ones of that name and size (comp1_2 and comp1_3: Dimension of the
+  Machine's only), and each screen's box in texels, drawn by hand from bezel to bezel. All frames of an animation, the switched-off
+  ones too, follow their name. Change an answer in `Misc/quakevr/screen_verdicts_1220.txt` (the areas: `screen_areas_1220.txt`) and
+  run `apply_screen_verdicts.py`.
+- **How:** a screen is one more region of its texture (vr_shootlights.cpp addScreens), after its lamps, exact: nothing grown, closed
+  or joined. So health, saves, network and the rule that no button breaks are the lamps'. A lamp mostly under a screen is the
+  screen's; the texture's other lamps stay as they were. A screen across two faces of a wall breaks as one; two screens on one
+  texture are two.
+- **Look:** four crack pictures a screen (crackedOf), lit by the light at the place (coil::lightAt).
+- **Its light:** only a light entity within 40 units in front goes out with it (`vr_shootlights_screen_reach`; a lamp's is 96): a
+  room's light is seldom its screens'. Sparks: `vr_shootlights_screen_sparks`.
+- **Tests:** `screen_verdicts_test.py` (230 pictures on 14 maps; shots all over each glass and round it; one screen a game shot, saved
+  and loaded), mp_test shootlights (a screen too). Dwell's 9 own names are not checked: the test base has no Dwell.
+- The shootlights tunables have their own header now (20 of them): tunables/vr_tunables_shootlights.hpp.
+
 ## Host services and gameplay across seats, December 20
 
 - Client imports from simulation and mixed host objects fell from 695 to 306 in both unity and separate-object Windows builds. The reverse and shared checks remain at zero. Updated the exact symbol ceiling. No imports were exempted.

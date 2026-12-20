@@ -2708,6 +2708,8 @@ vr_relight_batch_force|1|Graphics - Relighting|Relight Unchanged Maps Too|Advanc
 vr_relight_parallel|1|Graphics - Relighting|Maps at Once|Advanced Settings > Graphics > Relighting > Maps at Once
 vr_relight_batch_reload|1|Graphics - Relighting|Reload the Map You're In|Advanced Settings > Graphics > Relighting > Reload the Map You're In
 vr_relight_indicator|1|Graphics - Relighting|Progress Outside the Menu|Advanced Settings > Graphics > Relighting > Progress Outside the Menu
+|1|Graphics - Relighting|Make Every Campaign's Picture|Advanced Settings > Graphics > Relighting > Make Every Campaign's Picture
+|1|Graphics - Relighting|Cancel The Pictures|Advanced Settings > Graphics > Relighting > Cancel The Pictures
 vr_relight_strength|1|Graphics - Relighting|Light Textures|Advanced Settings > Graphics > Relighting > Light Textures
 vr_relight_lamps|1|Graphics - Relighting|Lamps and Light Panels|Advanced Settings > Graphics > Relighting > Lamps and Light Panels
 vr_relight_glows|1|Graphics - Relighting|Glowing Panels and Buttons|Advanced Settings > Graphics > Relighting > Glowing Panels and Buttons
@@ -6052,6 +6054,10 @@ vr_drips_alpha|2|Tunables|Water Drips: Opacity|Advanced Settings > Debug > Tunab
 vr_drips_splash|2|Tunables|Water Drips: Splashes|Advanced Settings > Debug > Tunables > Water Drips: Splashes
 vr_drips_volume|2|Tunables|Water Drips: Volume|Advanced Settings > Debug > Tunables > Water Drips: Volume
 vr_drips_sound_gap|2|Tunables|Water Drips: Sound Gap|Advanced Settings > Debug > Tunables > Water Drips: Sound Gap
+vr_drips_rain|2|Tunables|Rain: Wetness|Advanced Settings > Debug > Tunables > Rain: Wetness
+vr_drips_rain_time|2|Tunables|Rain: Time to Get Wet|Advanced Settings > Debug > Tunables > Rain: Time to Get Wet
+vr_drips_rain_dry|2|Tunables|Rain: Time to Dry|Advanced Settings > Debug > Tunables > Rain: Time to Dry
+vr_gore_wash_rain|2|Tunables|Rain: Time to Wash Blood|Advanced Settings > Debug > Tunables > Rain: Time to Wash Blood
 vr_drips_max|2|Tunables|Water Drips: Most a Frame|Advanced Settings > Debug > Tunables > Water Drips: Most a Frame
 vr_drips_view|2|Tunables|Water Drips: Your Own|Advanced Settings > Debug > Tunables > Water Drips: Your Own
 vr_drips_fling|2|Tunables|Water Drips: Swing Throws|Advanced Settings > Debug > Tunables > Water Drips: Swing Throws
@@ -6599,6 +6605,15 @@ vr_rain_dark|2|Tunables|In the Dark|Advanced Settings > Debug > Tunables > In th
 vr_rain_alpha|2|Tunables|Opacity|Advanced Settings > Debug > Tunables > Opacity
 vr_rain_wet_sheen|2|Tunables|Wet: Shine|Advanced Settings > Debug > Tunables > Wet: Shine
 vr_rain_wet_lobe|2|Tunables|Wet: Streak Tightness|Advanced Settings > Debug > Tunables > Wet: Streak Tightness
+vr_rain_wet_dark|2|Tunables|Wet: Darkness|Advanced Settings > Debug > Tunables > Wet: Darkness
+vr_rain_wet_lights|2|Tunables|Wet: Reflections|Advanced Settings > Debug > Tunables > Wet: Reflections
+vr_rain_wet_streak|2|Tunables|Wet: Reflection Length|Advanced Settings > Debug > Tunables > Wet: Reflection Length
+vr_rain_wet_breadth|2|Tunables|Wet: Reflection Breadth|Advanced Settings > Debug > Tunables > Wet: Reflection Breadth
+vr_rain_wet_count|2|Tunables|Wet: Most Reflections|Advanced Settings > Debug > Tunables > Wet: Most Reflections
+vr_rain_ripples|2|Tunables|Real Ripples|Advanced Settings > Debug > Tunables > Real Ripples
+vr_rain_ripple_strength|2|Tunables|Real Ripples: Strength|Advanced Settings > Debug > Tunables > Real Ripples: Strength
+vr_rain_boughs|2|Tunables|Through a Tree's Boughs|Advanced Settings > Debug > Tunables > Through a Tree's Boughs
+vr_rain_inside|2|Tunables|Seen from Inside|Advanced Settings > Debug > Tunables > Seen from Inside
 vr_rain_near|2|Tunables|Nearest|Advanced Settings > Debug > Tunables > Nearest
 vr_rain_gust|2|Tunables|Gust Sway|Advanced Settings > Debug > Tunables > Gust Sway
 vr_rain_splash|2|Tunables|Splashes|Advanced Settings > Debug > Tunables > Splashes
@@ -6606,6 +6621,14 @@ vr_rain_cell|2|Tunables|Shelter Detail|Advanced Settings > Debug > Tunables > Sh
 vr_rain_budget|2|Tunables|Shelter: Time a Frame|Advanced Settings > Debug > Tunables > Shelter: Time a Frame
 vr_rain_volume|2|Tunables|Sound: Volume|Advanced Settings > Debug > Tunables > Sound: Volume
 vr_rain_open_radius|2|Tunables|Sound: Hearing Radius|Advanced Settings > Debug > Tunables > Sound: Hearing Radius
+vr_wind_front|2|Tunables|Gusts: Speed|Advanced Settings > Debug > Tunables > Gusts: Speed
+vr_wind_grass|2|Tunables|Gusts: Grass|Advanced Settings > Debug > Tunables > Gusts: Grass
+vr_wind_moss|2|Tunables|Gusts: Moss|Advanced Settings > Debug > Tunables > Gusts: Moss
+vr_wind_trees|2|Tunables|Gusts: Trees|Advanced Settings > Debug > Tunables > Gusts: Trees
+vr_wind_trees_calm|2|Tunables|Trees in a Calm|Advanced Settings > Debug > Tunables > Trees in a Calm
+vr_wind_rain|2|Tunables|Gusts: Rain's Slant|Advanced Settings > Debug > Tunables > Gusts: Rain's Slant
+vr_wind_dust|2|Tunables|Gusts: Dust|Advanced Settings > Debug > Tunables > Gusts: Dust
+vr_wind_volume|2|Tunables|Sound: Volume|Advanced Settings > Debug > Tunables > Sound: Volume
 vr_moss_density|2|Tunables|Density|Advanced Settings > Debug > Tunables > Density
 vr_moss_length|2|Tunables|Length|Advanced Settings > Debug > Tunables > Length
 vr_moss_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
@@ -6817,7 +6840,12 @@ vr_shootlights_hit_volume|2|Tunables|Lamp Hit Volume|Advanced Settings > Debug >
 vr_shootlights_break_volume|2|Tunables|Lamp Break Volume|Advanced Settings > Debug > Tunables > Lamp Break Volume
 vr_shootlights_loose|2|Tunables|Hollow Lamp Depth|Advanced Settings > Debug > Tunables > Hollow Lamp Depth
 vr_shootlights_near|2|Tunables|Lamp Near-Miss Reach|Advanced Settings > Debug > Tunables > Lamp Near-Miss Reach
+vr_shootlights_screen_sparks|2|Tunables|Broken Screen Sparks|Advanced Settings > Debug > Tunables > Broken Screen Sparks
+vr_shootlights_screen_reach|2|Tunables|A Light's Screen: Reach|Advanced Settings > Debug > Tunables > A Light's Screen: Reach
 vr_shootlights_attenuation|2|Tunables|Lamp Glass Sound Falloff|Advanced Settings > Debug > Tunables > Lamp Glass Sound Falloff
+vr_gate_transition|2|Tunables|Hub Portal Transition|Advanced Settings > Debug > Tunables > Hub Portal Transition
+vr_gate_transition_in|2|Tunables|Hub Portal Step|Advanced Settings > Debug > Tunables > Hub Portal Step
+vr_gate_transition_out|2|Tunables|Hub Portal Arrival|Advanced Settings > Debug > Tunables > Hub Portal Arrival
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -7406,6 +7434,7 @@ vr_flat_prl_path|2|Debug - Reports|Procedural Reload: Print Hand Path|Advanced S
 |2|Debug - Reports|Procedural Reload: Studio vs Game Strip|Advanced Settings > Debug > Reports > Procedural Reload: Studio vs Game Strip
 |2|Debug - Reports|Texture Tweaks: Window Test|Advanced Settings > Debug > Reports > Texture Tweaks: Window Test
 |2|Debug - Reports|Weather Test|Advanced Settings > Debug > Reports > Weather Test
+|2|Debug - Reports|Wind: Gust Now|Advanced Settings > Debug > Reports > Wind: Gust Now
 |2|Debug - Reports|Rain: Info|Advanced Settings > Debug > Reports > Rain: Info
 |2|Debug - Reports|Texture Tweaks: Bake Test|Advanced Settings > Debug > Reports > Texture Tweaks: Bake Test
 |2|Debug - Reports|Texture Tweaks: Reach Test|Advanced Settings > Debug > Reports > Texture Tweaks: Reach Test
@@ -7864,6 +7893,7 @@ vr_permdecal_show|2|Debug - Tools|Show Permanent Decal Pages|Advanced Settings >
 |2|Debug - Tools|Wrist Blood from Hand|Advanced Settings > Debug > Tools > Wrist Blood from Hand
 |2|Debug - Tools|Wrist Blood from Arm|Advanced Settings > Debug > Tools > Wrist Blood from Arm
 |2|Debug - Tools|Wash a Quarter Off|Advanced Settings > Debug > Tools > Wash a Quarter Off
+|2|Debug - Tools|Rain Wash Test|Advanced Settings > Debug > Tools > Rain Wash Test
 |2|Debug - Tools|Wash All Off|Advanced Settings > Debug > Tools > Wash All Off
 |2|Debug - Tools|Blood from a Blow|Advanced Settings > Debug > Tools > Blood from a Blow
 |2|Debug - Tools|List Clean Weapon Skins|Advanced Settings > Debug > Tools > List Clean Weapon Skins
@@ -8814,6 +8844,8 @@ vr_grapple_test_stuck|2|Debug - Automation & Self-Tests|Load Stuck|Advanced Sett
 |2|Debug - Automation & Self-Tests|Torch Light Views|Advanced Settings > Debug > Automation & Self-Tests > Torch Light Views
 |2|Debug - Automation & Self-Tests|The View Through A Gate, Read Back|Advanced Settings > Debug > Automation & Self-Tests > The View Through A Gate, Read Back
 |2|Debug - Automation & Self-Tests|The Hub Gate's Picture|Advanced Settings > Debug > Automation & Self-Tests > The Hub Gate's Picture
+|2|Debug - Automation & Self-Tests|Step Into The Hub's Portal|Advanced Settings > Debug > Automation & Self-Tests > Step Into The Hub's Portal
+|2|Debug - Automation & Self-Tests|Make The Missing Campaigns' Pictures|Advanced Settings > Debug > Automation & Self-Tests > Make The Missing Campaigns' Pictures
 |2|Debug - Automation & Self-Tests|Take The Hub Gate's Picture Again|Advanced Settings > Debug > Automation & Self-Tests > Take The Hub Gate's Picture Again
 |2|Debug - Automation & Self-Tests|Against A Gate's Frame|Advanced Settings > Debug > Automation & Self-Tests > Against A Gate's Frame
 |2|Debug - Automation & Self-Tests|In The Opening, Short Of The Plane|Advanced Settings > Debug > Automation & Self-Tests > In The Opening, Short Of The Plane

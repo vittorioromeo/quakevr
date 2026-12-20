@@ -3,7 +3,7 @@
 #include "game_rt.h"
 #include "vr/vr_shared_world.hpp"
 #include "vr/vr_shootlights.hpp" // (shootlights2: a blow on a lamp)
-#include "../vr/tunables/vr_tunables_misc_s.hpp"
+#include "../vr/tunables/vr_tunables_shootlights.hpp"
 #include "game_consts.h"
 #include "decls/vr_melee.h"
 #include "decls/vr_armedgrunt.h"
