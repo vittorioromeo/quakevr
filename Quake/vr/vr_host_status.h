@@ -6,6 +6,7 @@
 extern "C"
 {
 #endif
+    int         VR_ArenaNoSave(void);
     int         VR_HostCapacity(void);
     int         VR_HostCapacityLimit(void);
     const char* VR_HostMapName(void);

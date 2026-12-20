@@ -275,7 +275,7 @@ client local vr/vr_vkeyboard vr/vr_voicenotes vr/vr_vram vr/vr_warmup vr/vr_weap
 client local vr/vr_worldarrays vr/vr_xr_linuxgl vr/vr_xr_runtime vr/vr_xr_stall
 client replicated vr/vr_avatar_motion vr/vr_msgtokens vr/vr_voicechat vr/vr_wounds_net
 server authoritative vr/vr_arenadirector vr/vr_arenawaves vr/vr_blastkinds vr/vr_dazzledata vr/vr_findradius
-server authoritative vr/vr_fistcontact_test vr/vr_gameplay vr/vr_geomod_protect vr/vr_moveguard vr/vr_rules
+server authoritative vr/vr_fistcontact_test vr/vr_gameplay vr/vr_moveguard vr/vr_rules
 server authoritative vr/vr_srvrandom vr/vr_voicerelay
 client replicated vr/vr_bodyaction
 shared stateless vr/vr_ad_monsters vr/vr_cmdtoken vr/vr_convex vr/vr_hullleaves vr/vr_ragdoll_settings
@@ -314,6 +314,7 @@ shared process vr/vr_quoth
 shared stateless vr/vr_brushes_text vr/vr_carveislands vr/vr_datafile
 shared stateless vr/vr_strings
 server authoritative vr/vr_worldcells_test vr/vr_carveislands_world
+shared process vr/vr_geomod_protect
 shared replicated vr/vr_hull_query vr/vr_brush_query vr/vr_worldcells_sample vr/vr_geomod_index
 server authoritative vr/vr_box3d_hands vr/vr_box3d_mesh
 client local vr/vr_avatar_lieback vr/vr_avatar_roll vr/vr_avatar_situp

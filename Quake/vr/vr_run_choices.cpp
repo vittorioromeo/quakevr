@@ -1,6 +1,6 @@
 #include "vr_clientworld.hpp"
 #include "console.h"
-#include "vr_svstatus.hpp"
+#include "vr_host_status.h"
 // Shared descriptions, value rules and save metadata. The server owns
 // run transitions, pending load state and calls into the live game.
 #include "vr_run_choices.hpp"
@@ -504,11 +504,6 @@ int pageKey()
 extern "C" int VR_RunIronman()
 {
     return qvr::runsetup::ironman();
-}
-
-extern "C" int VR_ArenaNoSave()
-{
-    return qvr::svstatus::local().onMap("vrarena");
 }
 
 extern "C" int VR_RunIronmanRefusesSave()

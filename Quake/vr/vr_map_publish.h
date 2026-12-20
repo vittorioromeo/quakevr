@@ -17,7 +17,7 @@ extern "C"
 #endif
 
 #ifdef __cplusplus
-    #include "vr_svstatus.hpp"
+    #include "vr_host_info.hpp"
     #include "vr_host_status.h"
     #include "q_types.h"
 namespace qvr::svstatus

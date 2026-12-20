@@ -71,6 +71,7 @@
 #include "vr_blowline.hpp"
 #include "vr_mapstyle.hpp"
 #include "vr_geomod.hpp"
+#include "vr_geomod_replay.hpp"
 #include "vr_geomod_diag.hpp"
 #include "vr_scenario.hpp"
 #include "vr_scenario_view.hpp"
@@ -175,6 +176,7 @@ extern "C" void VR_ServerInit()
     deform::registerCommands();
     cells::registerCommands();
     carvesupport::registerCommands();
+    geomodnet::registerSender();
     geomodtex::registerCommands();
     geomodwater::registerCommands();
     geomodledge::registerCommands();

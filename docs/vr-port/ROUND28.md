@@ -16292,3 +16292,12 @@ hubgate, gusts, lightpines, rainwash and wetlook (their sections above) joined, 
   line for a slot (qvrtest.wait_began).
 - **Known:** vr_embed_test 28 "the axe stays in it, held" fails on and off, on next too (kit NEXT_FAILS: 4 of 14 runs on next, 8 of 14
   here): mostly the swing lands no blow on the lying corpse (closeswing, "Left").
+
+## Host services and gameplay across seats, December 20
+
+- Client imports from simulation and mixed host objects fell from 695 to 306 in both unity and separate-object Windows builds. The reverse and shared checks remain at zero. Updated the exact symbol ceiling. No imports were exempted.
+- Climbing feet use replicated geometry for remote players, including approximate bounds for rigid crates and barrels. Local physics keeps its exact traces. Corrected held entity IDs above 256 and the remote holster pivot for flat and seated players. Custom seated rotations are still local.
+- The toolgun requests an armed roster and matching weapon previews from the server. Remote portals request paged gate transforms and subsequent flag changes. Both extensions are opt-in. Noclip steering, camera effects and cheat displays follow the player's own movement bits.
+- Carved-water contents now use the same world as the collision query. Replicas execute decoded edits with rollback on mismatch. The network test checks a submerged crater point on both peers as well as the mesh and flood hash.
+- Shared the content index, BSP and hull queries, model loader, host timing and recovery, save synchronization, campaign selection, run choices and arena presets. Local menus keep synchronous launch and inventory queries. Isolated host work for poses, studio tools, scenario control and tests.
+- Automated checks included split-screen seats 1/2/4, local save/load and error recovery, multiplayer climbing, toolgun, portals, destruction and water. Movement and view yaw still registered on frame +1 in the flat input probe.

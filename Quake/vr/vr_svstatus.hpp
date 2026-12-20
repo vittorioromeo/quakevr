@@ -1,44 +1,10 @@
-// Process-wide information for local tools and UI. No player or mutable VM state.
-// A remote client's connection is independent of the server hosted here.
 #pragma once
+#if defined(QVR_SHARED_TU)
+    #error "Unavailable in this module"
+#endif
+#include "vr_host_info.hpp"
 namespace qvr::svstatus
 {
-struct Status
-{
-    bool               active;
-    bool               paused;
-    int                capacity;
-    [[nodiscard]] bool supports(int seats) const
-    {
-        return active && capacity >= seats;
-    }
-    [[nodiscard]] bool singlePlayer() const
-    {
-        return active && capacity == 1;
-    }
-    [[nodiscard]] const char* mapOr(const char* fallback) const
-    {
-        return mapName[0] ? mapName : fallback;
-    }
-    [[nodiscard]] bool onMap(const char* name) const;
-    double             mapTime;
-    const char*        mapName; // borrowed until the next map change
-    int                edictCount;
-    bool               noMonsters;
-};
-[[nodiscard]] Status local();
-// The server's entities: in use, and of kinds that pile up in play.
-struct EdictCounts
-{
-    int inUse{-1}, highest{-1}, monsters{0}, corpses{0}, heads{0}, gibs{0}, missiles{0}, thrown{0};
-};
-
-// These queries can walk server entities or slots, so only pay for the requested detail.
-struct Queries
-{
-    EdictCounts (*countEdicts)();
-    int (*freeSlots)();
-    int (*arenaWave)();
-};
+[[nodiscard]] Status         local();
 [[nodiscard]] const Queries& queries();
 } // namespace qvr::svstatus

@@ -2227,11 +2227,11 @@ Quake/vr/vr_gearlights.cpp|@cl 1
 Quake/vr/vr_gearlights.cpp|@cls 3
 Quake/vr/vr_gearlights.cpp|state 1
 Quake/vr/vr_geomod.cpp|@qcvm 2
-Quake/vr/vr_geomod.cpp|@sv 15
+Quake/vr/vr_geomod.cpp|@sv 14
 Quake/vr/vr_geomod_net.cpp|@cl 4
 Quake/vr/vr_geomod_net.cpp|@cl_numvisedicts 4
 Quake/vr/vr_geomod_net.cpp|@cl_visedicts 2
-Quake/vr/vr_geomod_net.cpp|@cls 7
+Quake/vr/vr_geomod_net.cpp|@cls 6
 Quake/vr/vr_geomod_sender.cpp|@loop:for(inti=0;i<n;++i) 2
 Quake/vr/vr_geomod_sender.cpp|@sv 7
 Quake/vr/vr_geomod_test.cpp|@SV_Move 1
@@ -3286,7 +3286,7 @@ Quake/vr/vr_playersteps.cpp|@currentCtx 4
 Quake/vr/vr_playersteps_server.cpp|@qcvm 2
 Quake/vr/vr_portals.cpp|@SV_Move 4
 Quake/vr/vr_portals.cpp|@qcvm 3
-Quake/vr/vr_portals.cpp|@sv 22
+Quake/vr/vr_portals.cpp|@sv 20
 Quake/vr/vr_portals.cpp|traceCrossings 1
 Quake/vr/vr_portals.cpp|traceEntry 1
 Quake/vr/vr_portals.cpp|traceExit 1
@@ -3302,7 +3302,7 @@ Quake/vr/vr_portals_gates.cpp|playerCarries 1
 Quake/vr/vr_portals_gates.cpp|turnedTally 1
 Quake/vr/vr_portals_gates.cpp|unstuckCount 1
 Quake/vr/vr_portals_gates.cpp|walkTest 1
-Quake/vr/vr_portals_view.cpp|@cl 24
+Quake/vr/vr_portals_view.cpp|@cl 21
 Quake/vr/vr_portals_view.cpp|@cl_entities 14
 Quake/vr/vr_portals_view.cpp|@currentCtx 1
 Quake/vr/vr_portals_view.cpp|@r_refdef 18

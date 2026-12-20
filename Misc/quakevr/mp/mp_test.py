@@ -8146,6 +8146,7 @@ def geomodwater(s):
     flood from his own copy of the carved world: the same flooded cells (their hash), its surface drawn (its models)."""
     srv, a, b, ea, eb = join(s, listen=True)
     a.cmd("god; notarget; vr_geomod 1")
+    sample_start = a.mark()
     for phase in ("blast water", "settle"):
         ok, line = geomod_verdict(s, a, "vr_geomodwater_test %s" % phase, "geomodwater_%s" % phase.split()[0])
         s.check("the host's %s (a wall under e1m1's water blasted, its crater flooded)" % phase, ok, line)
@@ -8162,6 +8163,14 @@ def geomodwater(s):
             got.get("side") == "replica" and got.get("hash") == want.get("hash") and got.get("cells") == want.get("cells"),
             "host %s, B %s" % (want, got))
     s.check("B draws its surface (his own models)", int(got.get("models", 0)) > 0, "%s" % got)
+    # Probe gameplay contents too. A matching flood mesh can still be dry for client traces.
+    _, line = a.wait(r"geomodwater_sample: ", 10, sample_start, "a flooded point in the carved wall")
+    point = " ".join(line.split("geomodwater_sample: ", 1)[1].split()[:3])
+    for owner in (a, b):
+        start = owner.mark()
+        owner.cmd("vr_geomod_water at " + point)
+        _, result = owner.wait(r"geomodwater_at: .*now=", 15, start, "contents in the carved wall")
+        s.check(owner.name + " sees water at the same carved point", "now=-3 " in result, result)
 
 
 TELECARVE_BLASTS = ("728 1856 -40 0 0 1", "752 1820 0 -1 0 0", "752 1892 0 -1 0 0", "768 1856 0 -1 0 0",

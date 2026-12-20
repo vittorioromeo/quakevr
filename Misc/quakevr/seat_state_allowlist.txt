@@ -772,3 +772,4 @@ Quake/vr/vr_pose_hosts.cpp|poseHosts LocalSink Immutable local physics and studi
 Quake/vr/vr_ragtool_session.cpp|localWorkbench LocalSink One local workbench, bound at engine startup. Read-only model list and explicit owner checks for camera, hand and overlay.
 Quake/vr/vr_scenario_session.cpp|localRunner LocalSink Startup binding of the local test runner and read-only scene status.
 Quake/vr/vr_scenario_view.cpp|config Cache Command-line test settings are excluded during a local config write. Holds the live string pointers only until the write finishes.
+Quake/vr/vr_geomod_index.cpp|worldOps LocalSink Same-thread geometry runtime for the active host or remote replica.
