@@ -17,12 +17,13 @@
 AGENT=${1:?worktree name}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 TREE=C:/OHWorkspace/qvr-agents/$AGENT
+unset QVR_LANE # (never in a lane: its game has a tunables.cfg of its own, and this test reads the tree's)
 CFG=$TREE/quakevr/tunables.cfg
 FAIL=0
 PASS=0
 
 OUT1=$(QVR_KEEP_TUNABLES= QVR_TEST_WRITE_TUNABLES=1 bash $KIT/run.sh $AGENT -Script "vr_tunables_test oldconfig;vr_tunables_test set;vr_tunables_test write;vr_tunables_test checkfile;vr_tunables_test reload;vr_tunables_test done;toggleconsole;quit" \
-    -Filter "^tunables_test:|rror|CRASH" -QuitOn "^tunables_test: [0-9]+ passed" -Timeout 120 2>&1 | grep -v "^$")
+    -Filter "^tunables_test:|rror|CRASH" -Timeout 120 2>&1 | grep -v "^$")
 echo "$OUT1" | grep -v "PASS"
 echo "$OUT1" | grep -q "^tunables_test: [1-9][0-9]* passed, 0 failed" && PASS=$((PASS + 1)) || FAIL=$((FAIL + 1))
 
@@ -48,7 +49,7 @@ quiet_check() {
 quiet_check "$CFG" 2 3
 
 OUT2=$(QVR_KEEP_TUNABLES=1 QVR_TEST_WRITE_TUNABLES=1 bash $KIT/run.sh $AGENT -Script "vr_tunables_tree;vr_tunables_test checkloaded;vr_tunables_test reset;vr_tunables_test done;toggleconsole;quit" \
-    -Filter "^tunables_test:|^tunables tree:|rror|CRASH" -QuitOn "^tunables_test: [0-9]+ passed" -Timeout 120 2>&1 | grep -v "^$")
+    -Filter "^tunables_test:|^tunables tree:|rror|CRASH" -Timeout 120 2>&1 | grep -v "^$")
 echo "$OUT2" | grep -v "PASS"
 echo "$OUT2" | grep -q "^tunables_test: [1-9][0-9]* passed, 0 failed" && PASS=$((PASS + 1)) || FAIL=$((FAIL + 1))
 echo "$OUT2" | grep "^tunables tree:"
@@ -63,7 +64,7 @@ quiet_check "$CFG.none" 0 0
 quiet_check "$CFG" 0 0
 
 OUT3=$(QVR_KEEP_TUNABLES= QVR_TEST_WRITE_TUNABLES=1 bash $KIT/run.sh $AGENT -Script "vr_tunables_test configline;vr_tunables_test done;toggleconsole;quit" \
-    -Filter "^tunables_test:|tuning constant now|rror|CRASH" -QuitOn "^tunables_test: [0-9]+ passed" -Timeout 120 2>&1 | grep -v "^$")
+    -Filter "^tunables_test:|tuning constant now|rror|CRASH" -Timeout 120 2>&1 | grep -v "^$")
 echo "$OUT3" | grep -v "PASS"
 echo "$OUT3" | grep -q "^tunables_test: [1-9][0-9]* passed, 0 failed" && PASS=$((PASS + 1)) || FAIL=$((FAIL + 1))
 [ "$(echo "$OUT3" | grep -c "tuning constant now")" = "1" ] && PASS=$((PASS + 1)) || { echo "tunables_test: FAIL not one console line"; FAIL=$((FAIL + 1)); }
