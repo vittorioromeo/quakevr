@@ -24,6 +24,8 @@
 #include "vr_flatmove.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
+#include "vr_flattp.hpp"
+#include "vr_twohand.hpp"
 #include "vr_hands.hpp"
 #include "vr_protocol.hpp"
 #include "vr_testkit.hpp"
@@ -519,11 +521,14 @@ constexpr float handsOffMost  = 8.f;
 constexpr float handsOffGoal  = 4.f;
 constexpr float handsTiltMost = 8.f; // degrees the line between two guns' hands may tilt off the shoulders'
 constexpr float freeHangMost  = 6.f; // units a free hand may stand off the running one, both off its shoulder, upright
+constexpr float freeGripMost = 3.f; // ... and one on the other's weapon, along and off it: more and the hand is seen off its grip
 // One gun alone, against the slide straight ahead with the arms not tilted (the case "before"), on the screen:
-constexpr float oneUpMost   = 1.f;   // units higher
+constexpr float oneUpMost   = 1.f;   // units higher: its top stays under the crosshair's middle
 constexpr float oneSideMost = 1.5f;  // ... nearer the middle or further out
 constexpr float oneNearMost = 1.f;   // ... nearer the eye
 constexpr float oneInView   = 0.75f; // the hand at the receiver: within this share of the half width and height
+constexpr float handsShotMost = 0.5f; // units a slid shot may land off the crosshair's point, where the angle is over the next
+// (a wall a gun's length ahead makes an angle of a miss nobody sees: 0.3 degrees, 0.15 units)
 constexpr float slideShotDegMost = 0.25f; // degrees a shot may be off the crosshair's point (crouched still, looking down 30: up to 0.08)
 
 struct SlideSample
@@ -549,6 +554,9 @@ struct HandsMean
     float     tilt{0.f};   // the shoulders' line on the screen, degrees (+ the right one lower)
     float     lean{0.f};   // the chest's up off the vertical, degrees
     glm::vec3 hang{0.f};   // the wrist off its shoulder, upright: right, forward, up
+    glm::vec3 grip{0.f};   // the wrist off the other hand's, in that hand's turn: forward, right, up
+    glm::vec3 posed{0.f};  // the pose's hand off the head: right, up, forward
+    int       grips{0};    // the samples with this hand on the other's weapon
     float     shot{0.f};   // the worst of the shot off the crosshair's point, clear of a wall ahead
     float     apart{0.f};  // ... where its line stops off that point, units
     float     depth{0.f};  // the deepest the gun is in a wall ahead
@@ -561,6 +569,8 @@ struct HandsMean
         chest *= k;
         screen *= k;
         hang *= k;
+        grip *= k;
+        posed *= k;
         reach *= k;
         bend *= k;
         tilt *= k;
@@ -584,6 +594,7 @@ struct HandsTest
     bool           shots{false};
     bool           shot{false};
     HandsMean      run[2]{}, slide[2]{};
+    glm::vec3      beforePosed[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::vec3      before[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // the drawn hands of the case "before"
     float          saved[slideArmsCount]{};                   // the arms' tunables, off for that case
     int            gunHands{0}, overGoal{0};
@@ -1093,6 +1104,8 @@ void handsSample(HandsMean (&out)[2], float viewPitch, float viewYaw)
     glm::vec3                 f, r, u;
     hands::angleVectors({viewPitch, viewYaw, 0.f}, f, r, u);
     const glm::vec3 line = k.shoulder[HAND_MAIN] - k.shoulder[HAND_OFF];
+    // (The free hand drawn on the gun's fore-end without the two-handed grip: flatsight's look.)
+    const flatsight::SweepNumbers n = flatsight::sweepNumbers(st);
     for (int h = 0; h < HAND_COUNT; h++)
     {
         HandsMean&      m   = out[h];
@@ -1107,6 +1120,13 @@ void handsSample(HandsMean (&out)[2], float viewPitch, float viewYaw)
         m.lean += degreesBetween(c[0], glm::vec3{0.f, 0.f, 1.f});
         const glm::vec3 arm = k.wrist[h] - k.shoulder[h];
         m.hang += glm::vec3{glm::dot(arm, r), glm::dot(arm, f), arm.z};
+        glm::vec3 gf, gr, gu;
+        hands::angleVectors(st.rot[1 - h], gf, gr, gu);
+        const glm::vec3 from = k.wrist[h] - k.wrist[1 - h];
+        m.grip += glm::vec3{glm::dot(from, gf), glm::dot(from, gr), glm::dot(from, gu)};
+        m.grips += twohand::helping(h) || (n.holding == 1 - h && n.lookShare > 0.5f) ? 1 : 0;
+        const glm::vec3 posed = st.pos[h] - st.head;
+        m.posed += glm::vec3{glm::dot(posed, r), glm::dot(posed, u), glm::dot(posed, f)};
         m.held = flatplay::heldIn(h) >= 0;
         if (m.held && !flatplay::meleeIn(h) && flatsight::wallDepth(h) <= 0.f)
         {
@@ -1173,26 +1193,50 @@ void handsJudge()
         char line[240];
         if (t.at == 0)
         {
-            t.before[h] = t.slide[h].screen;
+            t.before[h]      = t.slide[h].screen;
+            t.beforePosed[h] = t.slide[h].posed;
             continue;
         }
         if (!t.slide[h].held)
         {
-            // (It hangs or is on the other's gun: down from its shoulder, whatever the chest's lean.)
-            const glm::vec3 d   = t.slide[h].hang - t.run[h].hang;
+            // (On the other's weapon: at the same place on it. Else it hangs: down from its shoulder, whatever the
+            // chest's lean. In one and not the other: it let go or took hold.)
+            const bool      ran = 2 * t.run[h].grips > t.run[h].n, slid = 2 * t.slide[h].grips > t.slide[h].n;
+            const glm::vec3 d   = slid ? t.slide[h].grip - t.run[h].grip : t.slide[h].hang - t.run[h].hang;
             const float     off = glm::length(d);
             q_snprintf(line,
                        sizeof(line),
-                       "%d:%d %s %s free: off its shoulder %.1f from the run's (%.1f %.1f %.1f)",
+                       "%d:%d %s %s free, %s running and %s sliding: %.1f from the run's place (%.1f %.1f %.1f)",
                        p[0],
                        p[1],
                        c.name,
                        hand,
+                       ran ? "on the weapon" : "hanging",
+                       slid ? "on it" : "hanging",
                        off,
                        d.x,
                        d.y,
                        d.z);
-            handsCheck(t.slide[h].n >= 5 && off < freeHangMost, line);
+            if (slid || ran || t.slide[1 - h].held == false)
+            {
+                handsCheck(t.slide[h].n >= 5 && ran == slid && off < (slid ? freeGripMost : freeHangMost), line);
+                continue;
+            }
+            // (An empty hand beside a weapon keeps its place in his view, as the weapon does, not off its shoulder: the
+            // raised shoulder took the fist onto the crosshair.)
+            Con_Printf("flatslidehands: %s\n", line);
+            const glm::vec3 e = t.slide[h].posed - t.beforePosed[h];
+            q_snprintf(line,
+                       sizeof(line),
+                       "%d:%d %s %s free: %.1f right %.1f up %.1f ahead of the old straight slide's",
+                       p[0],
+                       p[1],
+                       c.name,
+                       hand,
+                       e.x,
+                       e.y,
+                       e.z);
+            handsCheck(t.slide[h].n >= 5 && e.y < oneUpMost && za::abs(e.x) < oneSideMost && e.z > -oneNearMost, line);
             continue;
         }
         const glm::vec3 d   = t.slide[h].chest - t.run[h].chest;
@@ -1220,19 +1264,24 @@ void handsJudge()
                    t.slide[h].apart,
                    t.slide[h].depth,
                    t.slide[h].fires ? "" : ", does not fire");
-        const bool ok = t.slide[h].n >= 5 && t.run[h].n >= 5 && off < handsOffMost && t.slide[h].fires &&
-                        t.slide[h].shot < slideShotDegMost;
+        // (One weapon alone is kept on the screen instead, below: the two can't both hold, the chest leans away from it.)
+        const bool ok = t.slide[h].n >= 5 && t.run[h].n >= 5 && (off < handsOffMost || !t.slide[1 - h].held) &&
+                        t.slide[h].fires && (t.slide[h].shot < slideShotDegMost || t.slide[h].apart < handsShotMost);
         handsCheck(ok, line);
-        if (t.slide[1 - h].held)
+        if (t.slide[1 - h].held || flattp::on())
         {
-            continue;
+            continue; // (the third-person camera stands behind him: no place on his screen)
         }
+        const glm::vec3 q = t.slide[h].posed - t.beforePosed[h];
+        Con_Printf("flatslidehands: POSED %d:%d %s %s %.1f %.1f %.1f\n", p[0], p[1], c.name, hand, q.x, q.y, q.z);
         // One gun alone: where it ends up on the screen.
         const glm::vec3& at   = t.slide[h].screen;
         const float      side = h == HAND_MAIN ? 1.f : -1.f;
         const glm::vec3  o    = at - t.before[h];
-        const float      x    = za::abs(at.x) / za::max(at.z, 0.1f) / za::tan(glm::radians(0.5f * r_refdef.fov_x));
-        const float      y    = za::abs(at.y) / za::max(at.z, 0.1f) / za::tan(glm::radians(0.5f * r_refdef.fov_y));
+        // (The view's angle is counted on a 4:3 one; a 16:9 one is as high and wider.)
+        const float high = 0.75f * glm::tan(glm::radians(0.5f * za::clamp(flatsight::hipFov(), 30.f, 150.f)));
+        const float x    = za::abs(at.x) / za::max(at.z, 0.1f) / (high * 16.f / 9.f);
+        const float y    = za::abs(at.y) / za::max(at.z, 0.1f) / high;
         q_snprintf(line,
                    sizeof(line),
                    "%d:%d %s %s alone on the screen: %.1f out %.1f up %.1f ahead of the old straight slide's, at %.2f %.2f of the half view",

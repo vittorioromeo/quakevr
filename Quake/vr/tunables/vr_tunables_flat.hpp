@@ -940,11 +940,11 @@ inline constexpr Tunable vr_flat_slide_gun_roll{"vr_flat_slide_gun_roll", "0", t
 inline constexpr Tunable vr_flat_slide_arms_turn{"vr_flat_slide_arms_turn", "1", tunableValue("1")};
 inline constexpr Tunable vr_flat_slide_arms_lean{"vr_flat_slide_arms_lean", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_flat_slide_arms_move{"vr_flat_slide_arms_move", "0.4", tunableValue("0.4")};
-inline constexpr Tunable vr_flat_slide_one_up{"vr_flat_slide_one_up", "0.5", tunableValue("0.5")};
-inline constexpr Tunable vr_flat_slide_one_down{"vr_flat_slide_one_down", "2", tunableValue("2")};
-inline constexpr Tunable vr_flat_slide_one_in{"vr_flat_slide_one_in", "1", tunableValue("1")};
-inline constexpr Tunable vr_flat_slide_one_out{"vr_flat_slide_one_out", "1", tunableValue("1")};
-inline constexpr Tunable vr_flat_slide_one_near{"vr_flat_slide_one_near", "0.5", tunableValue("0.5")};
+inline constexpr Tunable vr_flat_slide_one_up{"vr_flat_slide_one_up", "0", tunableValue("0")};
+inline constexpr Tunable vr_flat_slide_one_down{"vr_flat_slide_one_down", "0", tunableValue("0")};
+inline constexpr Tunable vr_flat_slide_one_in{"vr_flat_slide_one_in", "0.5", tunableValue("0.5")};
+inline constexpr Tunable vr_flat_slide_one_out{"vr_flat_slide_one_out", "0.5", tunableValue("0.5")};
+inline constexpr Tunable vr_flat_slide_one_near{"vr_flat_slide_one_near", "0", tunableValue("0")};
 inline constexpr Tunable vr_flat_slide_gun_tilt{"vr_flat_slide_gun_tilt", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_flat_slide_neck_back{"vr_flat_slide_neck_back", "7", tunableValue("7")};
 inline constexpr Tunable vr_flat_slide_body_time{"vr_flat_slide_body_time", "0.2", tunableValue("0.2")};

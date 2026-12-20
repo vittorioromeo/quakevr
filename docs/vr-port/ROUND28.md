@@ -16319,3 +16319,25 @@ This measures direct imports. It cannot certify multiplayer behavior by itself.
   random stream. Single-player equipment saves, arena choices and bullet time remain local.
 - The mock driver, diagnostics and interactive tests register local operations at startup.
   A hosted session supplies live data only for the duration of a call. See SPLITSCREEN.md.
+
+## slidehands: in a flat slide the guns tilt with the shoulders (branch agent/slidehands, 2026-12-20)
+
+His words: "The way the weapons are held in flatscreen during a slide seems incorrect, especially when dual-wielding. It seems
+like the position of the hands/weapons doesn't take into account the torso/shoulder rotation during the slide."
+
+- **Cause:** since ROUND24 ("Flat slide: the arms ride the eye") the hands were posed on the crouched body, which leans forward along
+  the slide's way, while the drawn trunk leans back along it. With the view turned off the slide one shoulder drops, and the guns
+  tilted the other way: the lower shoulder's gun was the higher one (hands +9.5 degrees, shoulders -12; at 90 degrees +39 and -33).
+- **Now, a weapon in each hand:** `SlideRig` (vr_flatplay.cpp) takes the arms and guns over as one rigid body about the middle of the
+  shoulders: all of the shoulders' tilt, a tenth of the chest's lean back, 0.4 of the shoulders' move. All of the lean has the guns at
+  the face, which is why they do not stand exactly where running has them on the chest.
+- **Anything else** (one gun, melee, a torch, empty hands) keeps near its place in a slide straight ahead (`slideOneGun`), rolled with
+  the shoulders. With the whole tilt a super nailgun covered the middle of the view one way and left the screen the other.
+- The body the hands are posed on had also kept the trunk's lean into its movement (`leanTrunk`), which the drawn slide does not
+  have: turned off the slide's way, one gun stood 1.2 units higher or lower. `avatar::SlideOff` fades it out with the slide.
+- The guns aim at the crosshair's point after it, as before. Only flat-screen play; a headset's hands are his own.
+- **Test:** `vr_flatslidehands_test` (in `flatslide_test.sh`; Debug > Tests "Flat Slide: Hands On The Chest"): two guns' hands against
+  the shoulders' tilt (8 degrees), a gun's place on the screen, a free hand on its grip or off its shoulder, the shot on the point.
+  Its first case per pair runs with the arms' tunables at 0: where the old pose had them.
+- **The super nailgun's shot** with its muzzle in a wall is 0.3 degrees off the crosshair's point, with the old pose as well: 0.15
+  units at that wall. Not changed.

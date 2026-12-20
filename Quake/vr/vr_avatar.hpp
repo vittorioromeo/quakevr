@@ -62,7 +62,9 @@ void restShoulders(const hands::State& s, glm::vec3 out[2]);
 // over to the slid chest (flatplay::poseHands' SlideRig; FLATPLAY.md, "Sliding"). `on` false: nothing.
 struct SlideOff
 {
-    explicit SlideOff(bool on);
+    // `noLean`: without the body's lean into its movement too (fades as the drawn slide's does): turned off the slide's
+    // way, that lean is a tilt sideways of the body the hands stand on, which the slid trunk does not have.
+    explicit SlideOff(bool on, bool noLean = false);
     ~SlideOff()
     {
         end();
@@ -71,10 +73,11 @@ struct SlideOff
     SlideOff(const SlideOff&)            = delete;
     SlideOff& operator=(const SlideOff&) = delete;
 
-    bool  on{false};
-    float sliding{0.f};
-    float angle{0.f};
-    float gaitAmount{0.f}; // (the walk's share: the trunk still, as crouched still)
+    bool      on{false};
+    float     sliding{0.f};
+    float     angle{0.f};
+    float     gaitAmount{0.f}; // (the walk's share: the trunk still, as crouched still)
+    glm::vec3 leanTilt{0.f};
 };
 // Any of the slide in the body's pose now (sliding, or easing out of it).
 [[nodiscard]] bool slideIn();

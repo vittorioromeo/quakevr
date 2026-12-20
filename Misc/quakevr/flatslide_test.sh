@@ -19,8 +19,10 @@
 #          pistols; level, 20 down, 20 up): mid-slide and at its end each gun within 1 unit of the crouched one on the
 #          screen, drawn too, its roll within 1.5 degrees, firing through the crosshair's point.
 #   slidehands vr_flatslidehands_test on vrtesthall's floor (a shotgun, two shotguns, two nail pistols, the super
-#          nailgun): straight ahead, the view turned 45, 90 and 100 degrees off the slide and backwards: each hand where
-#          the run has it in the chest's frame (within a few units), firing through the crosshair's point.
+#          nailgun): straight ahead, the view turned 45, 90 and 100 degrees off the slide and backwards: two
+#          guns' hands tilted as the shoulders are (8 degrees) and within 8 units of the run's place on the chest; one gun
+#          where the old straight slide had it on the screen (1 unit higher or nearer, 1.5 sideways at most), three
+#          quarters of the half view at most off the middle; a free hand on its grip; the shot on the crosshair's point.
 #   pose   vr_flatleanpose_test in vrtesthall (a shotgun alone, two shotguns, two nail pistols, two grunt's guns): leant
 #          full left and right each gun's pose and drawn hand stay within 1 unit of the upright one moved rigidly with the
 #          eye (vr_flat_lean_arms, vr_flat_lean_arms_pivot), fire, the shot on the crosshair's point; leant into and away
@@ -132,7 +134,7 @@ done
 out=$(tb_run_sh "${F[@]}" -QuitOn "^flatslidehands: [0-9]+ passed" -Timeout 300 -Filter "^flatslidehands: (FAIL|worst|[0-9]+ passed)" \
     -Script "vr_flat_holsters 0; map vrtesthall; wait60; god; notarget; cl_alwaysrun 1; vr_stamina_speed 0; vr_flat_slide_stamina 0; wait10; vr_flatslidehands_test -580 -440 24 0; wait90000; toggleconsole; quit" 2>&1)
 echo "$out" | grep -a "^flatslidehands.*FAIL"
-expect_verdict "$out" "flatslidehands" "slide hands: where the run has them on the chest, the view up to 100 degrees off the slide, on the crosshair"
+expect_verdict "$out" "flatslidehands" "slide hands: tilted with the shoulders, one gun in its place on the screen, the view up to 100 degrees off the slide"
 
 for where in "vrtesthall|" "vrslopes|setpos 208 24 80 0 90 0"; do
     out=$(tb_run_sh "${F[@]}" -QuitOn "^flatpronedual: [0-9]+ passed" -Timeout 300 -Filter "^flatpronedual" \

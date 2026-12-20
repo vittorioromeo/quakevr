@@ -5513,12 +5513,18 @@ struct ArmsOn
     return out;
 }
 
+// The arms go over to the slid chest at all (all three at 0: the pose before 2026-12-20).
+[[nodiscard]] bool slideArmsOn()
+{
+    return vr_flat_slide_arms_turn.value > 0.f || vr_flat_slide_arms_lean.value > 0.f || vr_flat_slide_arms_move.value > 0.f;
+}
+
 // `posed`: the crouched body's, its roots where the drop's rig has taken them; `drawn`: the slid one's; `yaw`: the
 // view's; `share`: the slide's.
 [[nodiscard]] SlideRig slideRig(const ArmsOn& posed, const ArmsOn& drawn, float yaw, float share)
 {
     SlideRig r;
-    if (share <= 0.f)
+    if (share <= 0.f || !slideArmsOn())
     {
         return r;
     }
@@ -5541,10 +5547,11 @@ struct ArmsOn
     return r;
 }
 
-// One gun alone (a long one in both hands above all) does not go as far as the arms do: it would come up before the
-// middle of the view with the view turned one way and off the screen the other. Held to a box about `front`, where the
-// slide straight ahead had it before the arms tilted, in the view's axes; the shoulders' tilt shows in what the box
-// leaves of its rise and drop, and in its roll (vr_flat_slide_gun_tilt). `side`: 1 the main hand's, -1 the off hand's.
+// Anything but a weapon in each hand (a long gun in both hands above all; a torch, the fists) does not go as far as the
+// arms do: it would come up before the middle of the view with the view turned one way and off the screen the other.
+// Held to a box about `front`, where the slide straight ahead had it before the arms tilted, in the view's axes; the
+// shoulders' tilt shows in what the box leaves of its rise and drop, and in its roll (vr_flat_slide_gun_tilt). `side`:
+// 1 the main hand's, -1 the off hand's.
 [[nodiscard]] glm::vec3 slideOneGun(const glm::vec3& p, const glm::vec3& front, const glm::vec3& aim, float side, float share)
 {
     const glm::mat3 view  = axes(aim); // (forward, right, up)
@@ -6211,7 +6218,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
     }
     const hands::State& upright  = rig.on || unslide ? unleant : s;
     const ArmsOn        slidArms = unslide ? armsOn(s) : ArmsOn{}; // (as drawn: before the slide is taken out)
-    avatar::SlideOff    slideOff(unslide);                         // (to the hands' loop's end: slideOff.end())
+    avatar::SlideOff    slideOff(unslide, slideArmsOn());          // (to the hands' loop's end: slideOff.end())
     SlideRig            onSlide;
 
     // The arms' joints as the body stands this frame: the chest's share and the crouch in them, the stance's turn just made.
@@ -6295,6 +6302,21 @@ void poseHands(hands::State& s, const glm::vec3& aim)
     if (dt > 0.0)
     {
         stepFistGuard(static_cast<float>(dt));
+    }
+
+    // Without a weapon in each hand the hands keep near their places in a slide straight ahead (slideOneGun): there the
+    // crouched body faces the view, its legs too, with no twist in its trunk.
+    const bool   boxed  = onBody && onSlide.on && !(mainHolds && offHolds);
+    hands::State facing = upright;
+    glm::vec3    frontRoots[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    if (boxed)
+    {
+        const float twist = slideTurn().twist;
+        slideTurn().twist = 0.f;
+        facing.bodyYaw    = aim.y + flatsight::stanceYaw();
+        avatar::restShoulders(facing, frontRoots);
+        crouchEaseShoulders(facing, frontRoots);
+        slideTurn().twist = twist;
     }
 
     QVR_TRACY_SCOPE(zoneFlatPoseHands, "flat pose: hands");
@@ -6414,18 +6436,15 @@ void poseHands(hands::State& s, const glm::vec3& aim)
             // Leaning, posed upright and turned with the body; a punch's or a shove's swing after it, on the crosshair's point.)
             base = rig(handOnBody(upright, roots, h, aim, fs().local[h], eye - rig.shift, nudge + gunView) + nudge + gunView);
             base = onSlide(base); // (and onto the slid chest)
-            if (onSlide.on && heldIn(h) >= 0 && heldIn(1 - h) < 0 && !meleeIn(h))
+            if (boxed)
             {
-                // (The slide straight ahead: the crouched body faces the view.)
-                hands::State facing = upright;
-                facing.bodyYaw      = aim.y + flatsight::stanceYaw();
-                glm::vec3 frontRoots[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-                avatar::restShoulders(facing, frontRoots);
-                crouchEaseShoulders(facing, frontRoots);
+                const float twist     = slideTurn().twist;
+                slideTurn().twist     = 0.f; // (as frontRoots)
                 const glm::vec3 front = rig(
                     handOnBody(facing, frontRoots, h, aim, fs().local[h], eye - rig.shift, nudge + gunView) + nudge +
                     gunView);
-                base = slideOneGun(base, front, aim, sideOf, flatmove::slideShare());
+                slideTurn().twist = twist;
+                base              = slideOneGun(base, front, aim, sideOf, flatmove::slideShare());
             }
         }
         else
@@ -6604,8 +6623,12 @@ void poseHands(hands::State& s, const glm::vec3& aim)
                     crawlPose(h, g, natural, sideOf, at, pitchTo, rollTo);
                 }
             }
-            const glm::vec3 level = shoulder(s, h) + nudge +
-                                    onSlide.turn * (levelFwd * at.x + levelRight * at.y + levelUp * at.z);
+            const glm::vec3 off   = levelFwd * at.x + levelRight * at.y + levelUp * at.z;
+            glm::vec3       level = shoulder(s, h) + nudge + off;
+            if (boxed) // (an empty hand, a torch: the raised shoulder's fist came up onto the crosshair)
+            {
+                level = slideOneGun(level, rig(frontRoots[h]) + nudge + off, aim, sideOf, flatmove::slideShare());
+            }
             s.pos[h] += (level - s.pos[h]) * fs().hang[h];
             s.rot[h].x += (pitchTo - s.rot[h].x) * fs().hang[h];
             s.rot[h].z += (rollTo - s.rot[h].z) * fs().hang[h];
