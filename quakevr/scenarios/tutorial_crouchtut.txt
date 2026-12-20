@@ -1,9 +1,8 @@
-# tutorial_crouchtut: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". crouchtut (ROUND28):
-# vrtutorial's new steps (vrtutorial_gen.py build_crouchtut): crouch and spectator camera in room 1, magnetic holsters
-# in room 8, neck snap/limbs and one-use guns in room 7, the beam in room 9, the chainsaw in room 12, the kick in room
-# 13. Test: Misc/quakevr/tutorial_steps_test.sh.
-title Tutorial: the new steps (crouch, spectator camera, holsters, limbs, one-use guns, beam, chainsaw, kick)
+# tutorial_crouchtut: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". tuttips (ROUND28):
+# vrtutorial's bending hall after lesson 1, where the crouch tip (t1_crouch) comes up once the welcome is gone.
+# Test: Misc/quakevr/tutorial_steps_test.sh.
+title Tutorial: the crouch tip
 map vrtutorial
-start 560 330 -120 90
+start 912 480 24 90
 god
-hint Here: the crouch step (pull the turning stick down) and, by the left wall, the spectator camera step. Walk the tutorial: room 8 tells about magnetic holsters; room 7, once its enemy shows up, neck snap and limbs, and once it dies the rifle's amber screen; the dark course warns that the beam draws enemies; the chainsaw by the blades' table; room 13's enemy: kick and stomp. Each short, none overlapping another.
+hint Wait for the green screen about crouching: it comes up once this text is gone, wherever you look, and stays in view. Crouch, stand, then run and crouch: you slide.

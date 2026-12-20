@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "34cbff03b7575ba0")
+#pragma detect_mismatch("qvr_tunables_table", "89a4d43de5ac662b")
 #endif
 
 namespace qvr
@@ -57,8 +57,15 @@ inline constexpr Tunable vr_tree_burn_light_shadows{"vr_tree_burn_light_shadows"
 inline constexpr Tunable vr_tree_burn_lights{"vr_tree_burn_lights", "3", tunableValue("3")};
 inline constexpr Tunable vr_tree_burn_smoke{"vr_tree_burn_smoke", "3", tunableValue("3")};
 inline constexpr Tunable vr_tree_burn_time{"vr_tree_burn_time", "4.5", tunableValue("4.5")};
+inline constexpr Tunable vr_tips_keep_angle{"vr_tips_keep_angle", "22", tunableValue("22")};
+inline constexpr Tunable vr_tips_line_angle{"vr_tips_line_angle", "50", tunableValue("50")};
+inline constexpr Tunable vr_tips_read_time{"vr_tips_read_time", "3", tunableValue("3")};
+inline constexpr Tunable vr_tips_flat_size{"vr_tips_flat_size", "1.2", tunableValue("1.2")};
+inline constexpr Tunable vr_tips_flat_width{"vr_tips_flat_width", "0.62", tunableValue("0.62")};
+inline constexpr Tunable vr_tips_flat_bottom{"vr_tips_flat_bottom", "0.42", tunableValue("0.42")};
+inline constexpr Tunable vr_tips_flat_gap{"vr_tips_flat_gap", "1.5", tunableValue("1.5")};
 #else
-extern Tunable tunables[3894]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3901]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_touch_depth = tunables[48];
 inline constexpr Tunable& vr_touch_hover = tunables[49];
 inline constexpr Tunable& vr_touch_margin = tunables[50];
@@ -102,6 +109,13 @@ inline constexpr Tunable& vr_tree_burn_light_shadows = tunables[3693];
 inline constexpr Tunable& vr_tree_burn_lights = tunables[3694];
 inline constexpr Tunable& vr_tree_burn_smoke = tunables[3695];
 inline constexpr Tunable& vr_tree_burn_time = tunables[3696];
+inline constexpr Tunable& vr_tips_keep_angle = tunables[3894];
+inline constexpr Tunable& vr_tips_line_angle = tunables[3895];
+inline constexpr Tunable& vr_tips_read_time = tunables[3896];
+inline constexpr Tunable& vr_tips_flat_size = tunables[3897];
+inline constexpr Tunable& vr_tips_flat_width = tunables[3898];
+inline constexpr Tunable& vr_tips_flat_bottom = tunables[3899];
+inline constexpr Tunable& vr_tips_flat_gap = tunables[3900];
 #endif
 
 } // namespace qvr

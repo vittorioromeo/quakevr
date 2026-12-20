@@ -1,0 +1,8 @@
+# tutorial_flashlight: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". tuttips (ROUND28):
+# vrtutorial's lesson 9, its lit hall, facing the dark course's door: the flashlight tip (t2_torch), then in the course t2_flip and t2_beam.
+# Test: Misc/quakevr/tutorial_steps_test.sh.
+title Tutorial lesson 9: the flashlight
+map vrtutorial
+start 4716 256 -120 180
+god
+hint Wait for the green screen about the flashlight, switch it on, then walk through the door ahead into the dark: two more follow, the second one about enemies seeing your beam.

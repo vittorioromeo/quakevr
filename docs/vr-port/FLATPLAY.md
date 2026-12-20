@@ -1058,6 +1058,17 @@ chain.
 
 `vr_flat_model_fov` (0: off) draws the player's own models at their own field of view. It is looks only: see `flatplay::modelFov` in `vr_flatplay.hpp` and archive/ROUND24.md for what follows it and what does not.
 
+## The map's tips
+
+The floating green screens of `func_vr_tip` (vr_tips.cpp) are drawn over the window's view under the visor
+(`VR_DrawVisor`'s `drawTips`; until tuttips, 2026-12-20, only over a headset's eyes). In splitscreen only the first
+seat has tips, in its own view. Unlike a headset's, a flat screen's tip stands still in the view (`text3d::TipPlace`): at
+the top in the middle, under the visor's corners and over the crosshair (`vr_tips_flat_bottom`), where the centre print's
+popup comes; its letters a share of the window's height (`vr_tips_flat_size`), whatever the FOV, smaller to fit
+(`vr_tips_flat_width`). It is out of the way, its time standing still, while a centre print is up or a menu panel is
+pointed at, and the next one waits `vr_tips_flat_gap` s. A tip needs words for a flat screen after `{flat}`. Test:
+`Misc/quakevr/tutorial_steps_test.sh <agent> flat`, which looks for one in the picture and checks every tip's words.
+
 ## Hit feedback
 
 `vr_flathit.cpp`; every number under Debug > Tunables > Flatscreen > Hit Feedback.
