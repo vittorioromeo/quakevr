@@ -786,3 +786,5 @@ Quake/vr/vr_box3d_flail.cpp|requested PerMapConnection A flail head subscription
 Quake/vr/vr_prepare_hosted.cpp|cacheJobs LocalSink Immutable preparation callbacks bound at startup for the installer cache passes.
 Quake/vr/vr_solo.cpp|campaign LocalSink Single-player campaign fields and arena operations registered at startup.
 Quake/vr/vr_backend_mock.cpp|cameras Device One mock headset camera override and its two eye probes, reset together.
+Quake/vr/vr_ladder_scene.cpp|scene Cache Ladder poses displayed in the current world, cleared on map change.
+Quake/vr/vr_ladders.cpp|subscribers PerMapConnection Each remote ladder subscriber retains its own pending page boundaries.

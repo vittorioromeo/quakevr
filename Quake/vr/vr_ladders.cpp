@@ -31,6 +31,7 @@
 #include "vr_brushes.hpp"
 #include "vr_climb.hpp"
 #include "vr_engine_server.hpp"
+#include "vr_connection.hpp"
 #include "vr_geomod.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
@@ -94,7 +95,7 @@ struct LadderState
     za::Vector<Built> built;
     za::Vector<int>   ids;
     za::Vector<Pose>  drawn; // this frame's ladders (the server's)
-    za::Vector<Pose>  tubes; // ... those drawn as tubes (their brushes hidden: moving, or no texture)
+    bool              pending = false;
 };
 LadderState laddersState; // seat-shared: the server's ladders (one server)
 
@@ -103,7 +104,8 @@ void forgetAll()
     laddersState.ids.clear();
     laddersState.built.clear();
     laddersState.drawn.clear();
-    laddersState.tubes.clear();
+    tubePoses().clear();
+    laddersState.pending = false;
     forgetLookFailures();
 }
 // seat-shared: the server's reset hook
@@ -599,9 +601,7 @@ void testFrame()
                                 textured ? "loaded" : "NOT loaded",
                                 seen,
                                 want));
-            test.tally.check(laddersState.tubes.empty(),
-                             testName,
-                             va("no tubes drawn (%d)", static_cast<int>(laddersState.tubes.size())));
+            test.tally.check(tubePoses().empty(), testName, va("no tubes drawn (%d)", static_cast<int>(tubePoses().size())));
             bool climbing   = false;
             test.flatBefore = climb::flatLadders(pl, climbing);
             test.maxFeet    = pl->v.origin[2] + pl->v.mins[2];
@@ -726,11 +726,6 @@ void spawn_f()
 }
 
 } // namespace
-
-const za::Vector<Pose>& tubePoses()
-{
-    return laddersState.tubes;
-}
 
 // ---------------------------------------------------------------------------------------------------------------------
 
@@ -910,27 +905,111 @@ void edictFreed(int num)
     removeBrushes(num);
 }
 
+namespace
+{
+// Only remote clients subscribe. Coalesce motion while a reliable packet is backed up.
+// An idle map costs no network traffic. An empty page retires removed ladders.
+struct Subscription
+{
+    int first = -1, end = 0;
+};
+seat::PerMapConnection<Subscription, seat::Replication::Replicated> subscribers{"ladder subscribers"};
+
+void subscribe()
+{
+    if (cmd_source != src_client || !host_client || SV_IsLocalClient(host_client))
+        return;
+    const int slot = static_cast<int>(host_client - svs.clients);
+    if (slot >= 0 && slot < svs.maxclients)
+    {
+        subscribers.get(slot) = {0, MAX_EDICTS};
+        laddersState.pending  = true;
+    }
+}
+
+void sendPoses(int first, int end)
+{
+    if (first == MAX_EDICTS && !laddersState.pending)
+        return;
+    const int count      = static_cast<int>(laddersState.drawn.size());
+    laddersState.pending = false;
+    for (int i = 0; i < svs.maxclients; ++i)
+    {
+        auto& sub = subscribers.get(i);
+        if (sub.first < 0)
+            continue;
+        sub.first = za::min(sub.first, first);
+        if (sub.first == MAX_EDICTS)
+            continue;
+        sub.end          = za::min(count, za::max(end, sub.end));
+        const int n      = za::min(pagePoses, sub.end - sub.first);
+        auto&     client = svs.clients[i];
+        auto&     msg    = client.message;
+        if (!client.active || !client.spawned || msg.cursize + 7 + n * poseBytes > za::min(16000, msg.maxsize))
+        {
+            laddersState.pending = true;
+            continue;
+        }
+        MSG_WriteByte(&msg, protocol::svc_quakevr);
+        MSG_WriteByte(&msg, protocol::QVR_SVC_LADDERS);
+        MSG_WriteShort(&msg, count);
+        MSG_WriteShort(&msg, sub.first);
+        MSG_WriteByte(&msg, n);
+        for (int k = 0; k < n; ++k)
+        {
+            const Pose& s = laddersState.drawn[sub.first++];
+            for (float v : {s.foot.x, s.foot.y, s.foot.z, s.yaw, s.p.length, s.p.width, s.p.spacing, s.p.rail, s.p.rung})
+                MSG_WriteFloat(&msg, v);
+            MSG_WriteByte(&msg, (s.p.metal ? 1 : 0) | (s.p.wall ? 2 : 0));
+        }
+        if (sub.first == sub.end)
+            sub = {MAX_EDICTS, 0};
+        else
+            laddersState.pending = true;
+    }
+}
+} // namespace
+
 void frame()
 {
-    laddersState.drawn.clear();
-    laddersState.tubes.clear();
+    tubePoses().clear();
     if (!sv.active || !sv.worldmodel || !fieldsThere())
     {
         laddersState.built.clear();
+        laddersState.drawn.clear();
         return;
     }
     const progs::ServerVm vm;
+    int                   count = 0, first = MAX_EDICTS, end = 0;
+    auto&                 poses = laddersState.drawn;
     for (int i = edictindex::nextClassname(svs.maxclients, className); i; i = edictindex::nextClassname(i, className))
     {
-        edict_t*   e = EDICT_NUM(i);
-        const Pose s = poseOf(e);
-        laddersState.drawn.pushBack(s);
+        edict_t*   e     = EDICT_NUM(i);
+        const Pose s     = poseOf(e);
+        const bool added = count == static_cast<int>(poses.size());
+        if (added || !samePose(poses[count], s))
+        {
+            first = za::min(first, count);
+            end   = count + 1;
+            if (added)
+                poses.pushBack(s);
+            else
+                poses[count] = s;
+        }
+        ++count;
         keep(i, e, s);
         if (drawnAsTubes(i, s))
         {
-            laddersState.tubes.pushBack(s);
+            tubePoses().pushBack(s);
         }
     }
+    if (count < static_cast<int>(poses.size()))
+    {
+        first = za::min(first, count);
+        end   = count;
+        poses.resize(count);
+    }
+    sendPoses(first, end);
     za::vectorEraseIf(laddersState.built,
                       [](const Built& b)
     {
@@ -1024,6 +1103,7 @@ void registerCommands()
     Cmd_AddCommand(testName, laddersTest_f);
     Cmd_AddCommand("vr_ladder_pvs_test", ladderPvsTest_f);
     Cmd_AddCommand("vr_ladder_spawn", spawn_f);
+    Cmd_AddCommand_ClientCommand("vr_ladder_replica", subscribe);
 }
 
 } // namespace qvr::ladders

@@ -17,6 +17,7 @@
 #include "vr_mapcheck.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_portals.hpp"
+#include "vr_ladders.hpp"
 #include "vr_shootlights.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_playercolour.hpp"
@@ -1650,6 +1651,9 @@ extern "C" int VR_ParseServerMessage(int cmd)
         case QVR_SVC_MOVEACK:
             netmove::parseAck();
             break; // the newest of our moves the server read (vr_netmove.cpp)
+        case QVR_SVC_LADDERS:
+            ladders::parsePoses();
+            break;
         case QVR_SVC_PORTALS:
             portals::parseScene();
             break;

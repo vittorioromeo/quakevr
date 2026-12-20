@@ -220,6 +220,7 @@ enum SvcQuakeVr : int
                          // older than what came: net_dgrm.c, CL_ParseServerMessage; mpjitter), unreliable
     QVR_SVC_TRACER_BATCH = 71, // [short entity][byte hand][coord3 from][byte count][count x coord3 to]: batched hitscan
                                // tracers sharing one muzzle (e.g. shotgun pellets), unreliable
+    QVR_SVC_LADDERS    = 80,   // opt-in reliable [short total, first][byte count] and count ladder poses
     QVR_SVC_PORTALS    = 76,   // opted-in reliable [short count, first][byte walking] then one page or activation flags
     QVR_SVC_PORTALTURN = 72,   // [float yaw delta] immediately before this player's svc_setangle, same datagram
     QVR_SVC_SHOOTLIGHT = 73, // [byte kind][long surface][byte region][short tile s][short tile t] (a hit: then [coord3

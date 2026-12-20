@@ -535,6 +535,7 @@ shared process vr/vr_ledges
 server authoritative vr/vr_ledge_debug_server
 client local vr/vr_ledge_debug
 server authoritative vr/vr_ladders
+shared replicated vr/vr_ladder_scene
 client local vr/vr_ladders_client
 server authoritative vr/vr_permanent
 client local vr/vr_permanent_client

@@ -83,6 +83,7 @@ void edictFreed(int num);
 void frame();
 // The scene's opaque pass (vr_text3d.cpp VR_DrawSceneOpaque).
 void drawOpaque();
+void parsePoses();
 // The ladders' own textures (laddertex: id1's dark deep-grained wood and grimy rusted metal, from maps/start.bsp whatever
 // the map, with the world's normal map and parallax heights), by the name their brushes' faces give
 // (vr_brushes_model.cpp worldTexture, after the map's): null for another name, or if it could not be loaded.

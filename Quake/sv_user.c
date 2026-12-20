@@ -745,6 +745,8 @@ nextmsg:
 					ret = 1; // QVR: a test punch, the same (B8c)
 				else if (q_strcasecmp(s, "vr_mapcheck_ask") == 0)
 					ret = 1; // QVR: a joining client asks for the map files' hashes (vr_mapcheck.cpp)
+				else if (q_strcasecmp(s, "vr_ladder_replica") == 0)
+					ret = 1; // QVR: remote ladder pose updates
 				else if (q_strcasecmp(s, "vr_portal_replica") == 0)
 					ret = 1; // QVR: subscribe to the portal geometry and its trigger changes
 				else if (q_strcasecmp(s, "vr_geomod_replica") == 0)

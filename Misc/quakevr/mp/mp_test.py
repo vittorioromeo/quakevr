@@ -2158,6 +2158,7 @@ def toolsync(s):
     s.check("gone for A and B", True, "after %d reports" % n)
 
     # (toolsync3) A ladder with B's own spawn panel settings (his 200 long, the server's own 128): carried in his action.
+    ladder_marks = [(p, p.mark()) for p in (a, b)]
     since = srv.mark()
     b.cmd("vr_ladder_spawn_length 200; vr_ladder_spawn_metal 1; vr_toolgun_tool 0; vr_toolgun_select Ladder; vr_toolgun_test_aim ahead 96 -64; "
           "%svr_toolgun_test_trigger 1; %svr_toolgun_test_trigger 0" % (frames(10), frames(3)))
@@ -2170,6 +2171,10 @@ def toolsync(s):
     s.check("B's ladder is made with his settings (200 long), not the server's", bool(length) and
             abs(float(length.group(1)) - 200.0) < 0.5, "rope_length %s" % (length.group(1) if length else "-"))
 
+
+    for peer, mark in ladder_marks:
+        _, pose = peer.wait(r"mp_ladder: \d+ length 200\.0 metal 1", 15, mark, "the metal ladder's pose")
+        s.check(peer.name + " receives B's ladder", "length 200.0 metal 1" in pose, pose)
 
     # A remote preview uses B's own collision world. Compare it with the authoritative anchor.
     b.cmd("vr_rope_spawn_length 192; vr_rope_spawn_thickness 3; vr_rope_spawn_span 0; "
