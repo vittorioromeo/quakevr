@@ -306,6 +306,61 @@ int pickValue(int i)
     return clampValue(m, cvarInt(*m.pick));
 }
 
+// The rows as packed, in this order (never changed: both ends' builds read it; a new row goes at the end, 1 bit left).
+struct PackedRow
+{
+    const char* id;
+    int         bits;
+};
+constexpr PackedRow packedRows[] =
+    {{"skill", 2},
+     {"style", 2},
+     {"gore", 2},
+     {"armed", 2},
+     {"smartai", 2},
+     {"startgun", 2},
+     {"startmelee", 2},
+     {"meleeonly", 1},
+     {"glasscannon", 1},
+     {"pickups", 2},
+     {"ironman", 1},
+     {"enemycount", 2},
+     {"enemyrandom", 2},
+     {"rangedknights", 1},
+     {"wildweapons", 1},
+     {"armoredfoes", 1},
+     {"allelites", 1},
+     {"promote", 2}};
+constexpr int packedSent = 1 << 30; // (set in every packed number)
+
+int packValues(int (*value)(int))
+{
+    int packed = packedSent, shift = 0;
+    for (const PackedRow& r : packedRows)
+    {
+        if (const int i = find(r.id); i >= 0)
+        {
+            packed |= (value(i) & ((1 << r.bits) - 1)) << shift;
+        }
+        shift += r.bits;
+    }
+    return packed;
+}
+
+int packedValue(int packed, int i)
+{
+    int shift = 0;
+    for (const PackedRow& r : packedRows)
+    {
+        if ((packed & packedSent) && i >= 0 && i < registryCount && !ZA_STRCMP(r.id, registry[i].id))
+        {
+            return clampValue(registry[i], (packed >> shift) & ((1 << r.bits) - 1));
+        }
+        shift += r.bits;
+    }
+    return -1;
+}
+
 int activeValue(int i)
 {
     const Mutator& m = at(i);

@@ -23,6 +23,7 @@
 #include "vr_engine_server.hpp"
 #include "vr_gameplaypresets.hpp"
 #include "vr_gorepresets.hpp"
+#include "vr_hubchoice.hpp"
 #include "vr_presets.hpp"
 #include "vr_progs.hpp"
 #include "vr_scenario.hpp"
@@ -465,6 +466,21 @@ void testCmd()
             t.check(seen == (1 << m.optionCount()) - 1, name, va("%s: its screen order shows every value once", m.id));
         }
     }
+    // The packed choices (STAT_QVR_NEXTRUN): every row of the screen in it, each value back as it went in.
+    {
+        const int low  = packValues([](int) { return 0; });
+        const int high = packValues([](int i) { return at(i).optionCount() - 1; });
+        bool      kept = low > 0 && high > 0;
+        for (int i = 0; i < registryCount; i++)
+        {
+            if (registry[i].ownRow)
+            {
+                kept = kept && packedValue(low, i) == 0 && packedValue(high, i) == registry[i].optionCount() - 1 &&
+                       packedValue(0, i) == -1;
+            }
+        }
+        t.check(kept, name, "a guest's Next Run panel: every row's value sent and read back");
+    }
     // (flatpunch, his words 2026-11-28: the melee weapon's Nothing after the Spear, as the gun's is last; the values kept.)
     {
         const Mutator& sm = registry[find("startmelee")];
@@ -822,6 +838,16 @@ void startWith(int (*value)(int), bool mapNow)
 void start(bool mapNow)
 {
     startWith(pickValue, mapNow);
+}
+
+int portalValues()
+{
+    if (hubmark::chosenHere() == VR_HUB_ARENA)
+    {
+        return packValues(arenaValue);
+    }
+    const bool asks = coop.value == 0.f && deathmatch.value == 0.f && vr_runsetup_ask.value != 0.f;
+    return packValues(asks ? pickValue : activeValue);
 }
 
 void startArena()

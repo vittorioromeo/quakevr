@@ -174,6 +174,10 @@ struct Item
 
     // A setting that can't be used here (unavailable()): dimmed, shown off, not changed; its help says why.
     bool unavailable{false};
+    // Another player's value shown in place of the setting's (shownAs(): a guest's Next Run panel, the host's choices);
+    // the setting itself is neither shown, marked as changed nor reset from this row.
+    bool  othersValue{false};
+    float shownValue{0.f};
     // A button that sets server rules (a gameplay preset): locked while a remote server's rules govern (settingRules()).
     bool setsRules{false};
 
@@ -428,6 +432,13 @@ struct Item
             unavailable = true;
             helpText    = why;
         }
+        return ZA_MOVE(*this);
+    }
+
+    [[nodiscard]] Item shownAs(float value) &&
+    {
+        othersValue = true;
+        shownValue  = value;
         return ZA_MOVE(*this);
     }
 

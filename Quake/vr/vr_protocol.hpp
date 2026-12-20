@@ -401,6 +401,10 @@ enum Stat : int
     // hubmode: in the hub, what its teleporter starts (the server's vr_activestartpaknameidx) + 1; 0 elsewhere. A co-op
     // guest's chosen pillar and Next Run panel (hubmark::chosen).
     STAT_QVR_HUBCHOICE,
+    // guestpanels: in the hub of a network game, the choices its teleporter starts the run with (runsetup::packValues),
+    // for a guest's Next Run panel; 0 elsewhere and from a server without it (beta 13: the panel then names no choice).
+    // An older client keeps it and reads nothing of it.
+    STAT_QVR_NEXTRUN,
     STAT_QVR_END
 };
 inline constexpr int foeGrabSameEnemy  = 1 << 2;

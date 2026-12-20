@@ -35,6 +35,8 @@ Tests:
     campfollow (mpcampaign) a joining client plays the server's campaign (QVR_SVC_CAMPAIGN): rogue's client on a Quake
              start, Quake's on a Scourge of Armagon start (in place), Quoth's (left, switched, joined again), its own
              campaign back after each leave; a client lacking the campaign's data refused with what is missing.
+    guestpanels, guestpanels_dedicated   a guest at vrstart's Next Run panel: locked, the host's choices shown, his own
+             picks kept; whose values the run starts with, from a listen host and a dedicated server
     hubmode (hubmode) in the hub a coop guest sees the host's choice: the ray on its pillar, the Next Run panel's rows;
              joining, as the host changes it, joining again.
     mapcheck (mapcheck) a joining client compares the server's map files (QVR_SVC_MAPCHECK): a CRLF companion file the
@@ -2673,6 +2675,184 @@ RULES = {
 # (the rubble: each client's own, thrown from the host's records)
 NOT_RULES = {"vr_gunangle": "55", "vr_bash_sound": "0.2", "vr_movement_mode": "0", "vr_move_curve": "1.5",
              "vr_geomod_rubble": "0", "vr_geomod_rubble_amount": "0.5"}
+
+
+NEXTRUN_PICKS = ("vr_runpick_glasscannon", "vr_runpick_meleeonly", "vr_runpick_ironman", "vr_runpick_pickups",
+                 "vr_runpick_style")
+
+
+def nextrun_rows(g, what):
+    """`g`'s Next Run panel -> ({label: (choice, locked)}, [its text lines])."""
+    since = g.mark()
+    g.cmd("vr_runsetup rows")
+    n, _ = g.wait(r"Next Run panel: ", 20, since, what)
+    rows, lines = {}, []
+    for l in g.lines[since:n]:
+        m = re.search(r"Next Run row: (.*) = (.*?)( \(locked\))?\s*$", l)
+        if m:
+            rows[m.group(1)] = (m.group(2), bool(m.group(3)))
+        elif "Next Run line: " in l:
+            lines.append(l.split("Next Run line: ", 1)[1].strip())
+    return rows, lines
+
+
+def nextrun_until(g, what, done, tries=60):
+    """nextrun_rows until done(rows) (at most `tries` looks) -> (rows, lines)."""
+    for _ in range(tries):
+        rows, lines = nextrun_rows(g, what)
+        if done(rows):
+            break
+    return rows, lines
+
+
+def run_values(g, what):
+    """The run `g`'s game has (vr_run) -> {id: the value's name}."""
+    since = g.mark()
+    g.cmd("vr_run; echo mp_run_done")
+    n, _ = g.wait(r"mp_run_done", 20, since, what)
+    return dict(m.groups() for m in (re.match(r"\s*(\w+)\s+\d+ (.+?)\s+\(screen:", l) for l in g.lines[since:n]) if m)
+
+
+def cvars_of(g, names):
+    """{name: its value} on `g`."""
+    out = {}
+    for name in names:
+        since = g.mark()
+        g.cmd(name)
+        out[name] = re.search(r'" is "([^"]*)"', g.wait(r'"%s" is "' % name, 20, since, name)[1]).group(1)
+    return out
+
+
+def stand_at(srv, inst, ent, at, yaw, tries=60):
+    """put_at, the setpos sent again until the server takes it (a player it still holds until he spawned: refused)."""
+    for _ in range(tries):
+        inst.cmd("setpos %.1f %.1f %.1f 0 %.1f 0" % (at[0], at[1], at[2], yaw))
+        got = org_of(status(srv), "mp_client", "slot", ent - 1)
+        if got and math.hypot(got[0] - at[0], got[1] - at[1]) <= 4:
+            return
+    raise StepFailed("%s never stood at %s (the server has him at %s)" % (inst.name, at, got))
+
+
+HUB_PORTAL = (-1150.0, 46.0, 154.0)  # in vrstart's teleporter (hub_mode_test.py's)
+
+
+def into_portal(srv, inst, what):
+    """`inst` into the hub's teleporter -> the line of the server's next map."""
+    since = srv.mark()
+    for _ in range(20):
+        inst.cmd("setpos %.1f %.1f %.1f 0 90 0; noclip" % HUB_PORTAL)
+        hit = wait_quietly(srv, r"spawns with: |Run setup: |exited the level", 3, since, what)
+        if hit:
+            break
+    return since
+
+
+def guestpanels(s, dedicated=False):
+    """(guestpanels) vrstart's Next Run panel for a guest. The run starts from the host's side alone, so B's rows are
+    locked under "The host chooses the run." and show what the host's teleporter would start with (STAT_QVR_NEXTRUN),
+    in a campaign's form and the arena's; a click there changes nothing; his own picks stay in his settings and his
+    config; the host's panel is as ever; after leaving, B's own panel is his again.
+    Co-op: the teleporter is a plain changelevel, the run's values those the hub's `map` set (the host's own panel
+    changed later changes nothing there: as it was). Arena Mode: the host's picks. `dedicated`: B alone on a dedicated
+    server takes the teleporter: the run has the server's values, none of his picks."""
+    rows_named = {"glasscannon": "Glass Cannon (2x DMG)", "meleeonly": "Melee Only (no guns)",
+                  "ironman": "Ironman (no saves)", "pickups": "Randomized Pickups", "enemycount": "Enemy Count"}
+    a = s.server(dedicated=dedicated, flat=True, name="server" if dedicated else "A").start()
+    b = s.client("B", flat=True).start()
+    a.cmd("%svr_runpick_enemycount 1; coop 1; deathmatch 0; skill 1; map vrstart; vr_mp_status" % (
+        "" if dedicated else "disconnect; maxplayers 4; listen 1; "))
+    a.wait(r"mp_server: map=vrstart", 120, what="the server on vrstart")
+    if not dedicated:
+        a.wait(r"mp_event: .*joined map=vrstart", 120, what="A in the hub")
+        a.cmd("god; notarget; setpos -1150 -330 176 0 90 0")  # (off the one start: B's spawn would telefrag him)
+        before, _ = nextrun_rows(a, "the host's panel before B")
+    b.cmd("vr_runpick_glasscannon 1; vr_runpick_meleeonly 1; vr_runpick_ironman 1; vr_runpick_pickups 2; vr_runpick_style 1")
+    mine = cvars_of(b, NEXTRUN_PICKS)
+    b.cmd(s.connect_cmd(b))
+    _, jb = b.wait(r"mp_event: .*joined map=vrstart", 120, what="B in the hub")
+    eb = int(fields(jb)["self"])
+
+    def matches(rows, run):
+        return all(rows.get(label, ("?",))[0] == run.get(i) for i, label in rows_named.items())
+
+    hub_run = run_values(a, "the server's run values in the hub")
+    rows, lines = nextrun_until(b, "B's panel", lambda r: matches(r, hub_run))
+    s.check("B's panel is the host's: every choice locked", rows and all(locked for label, (_, locked) in rows.items() if
+            label != "Destruction"), repr(rows))
+    s.check("... under one line saying so", lines == ["The host chooses the run."], repr(lines))
+    s.check("... and shows what the host's teleporter starts with, not his picks", matches(rows, hub_run) and
+            rows["Enemy Count"][0] == "2x" and rows["Glass Cannon (2x DMG)"][0] == "Off", "B %r, server %r" % (rows, hub_run))
+
+    if not dedicated:
+        since = a.mark()
+        a.cmd("vr_hub_mark; vr_worldui_dump; echo mp_dump_done")
+        n, _ = a.wait(r"mp_dump_done", 20, since, "the hub's panels")
+        panel = next(m for m in (re.search(r'WORLDUI (\d+) page "Next Run" \(\d+\) at ([-\d]+) ([-\d]+) ([-\d]+) facing ([-\d.]+) ([-\d.]+)', l)
+                                 for l in a.lines[since:n]) if m)
+        num, at, face = int(panel.group(1)), [float(panel.group(k)) for k in (2, 3, 4)], [float(panel.group(k)) for k in (5, 6)]
+        stand = (at[0] + face[0] * 90, at[1] + face[1] * 90, at[2] - 22)
+        look = math.degrees(math.atan2(-face[1], -face[0]))
+
+        def click(g, label, what):
+            """The row clicked with a pointer on the panel -> whether a click landed."""
+            g.cmd("setpos %.1f %.1f %.1f 0 %.1f 0" % (stand[0], stand[1], stand[2], look))
+            for _ in range(60):
+                since = g.mark()
+                g.cmd("vr_worldui_point %d 0.5 row \"%s\"; vr_worldui_dump; echo mp_point_done" % (num, label))
+                n, _ = g.wait(r"mp_point_done", 20, since, what)
+                if any("pointing 1 panel %d" % num in l for l in g.lines[since:n]):
+                    break
+            since = g.mark()
+            g.cmd("+attack; -attack; +attack; -attack; vr_worldui_dump; vr_worldui_point off; echo mp_click_done")
+            n, _ = g.wait(r"mp_click_done", 20, since, what)
+            return next((l.strip() for l in g.lines[since:n] if l.startswith("WORLDUI panels")), "")
+
+        was = cvars_of(b, NEXTRUN_PICKS)
+        clicked = click(b, "Glass Cannon (2x DMG)", "B's click")
+        s.check("B clicks Glass Cannon: nothing changes", "pointing 1" in clicked and cvars_of(b, NEXTRUN_PICKS) == was == mine,
+                "%s; %r" % (clicked, cvars_of(b, NEXTRUN_PICKS)))
+        s.b_shot = b.screenshot("guest_campaign")
+        now, host_lines = nextrun_rows(a, "the host's panel with B there")
+        s.check("the host's panel as before B came: his picks, unlocked, no line", now == before and not host_lines and
+                not any(locked for _, locked in now.values()), repr(now))
+
+        # Arena Mode: the host's picks count
+        a.cmd("vr_activestartpaknameidx 100; vr_runpick_glasscannon 1; vr_runpick_allelites 1")
+        arena, lines = nextrun_until(b, "B's arena panel", lambda r: "Ironman (no saves)" not in r and
+                                     r.get("Glass Cannon (2x DMG)", ("",))[0] == "On")
+        s.check("the host chooses Arena Mode with Glass Cannon and elites: B's panel has the arena's rows, the host's choices",
+                arena.get("Glass Cannon (2x DMG)") == ("On", True) and arena.get("Every Foe an Elite") == ("On", True) and
+                arena.get("Melee Only (no guns)") == ("Off", True) and len(arena) == 5 and
+                lines == ["The host chooses the run."], "%r %r" % (arena, lines))
+        s.b_arena = b.screenshot("guest_arena")
+        since = b.mark()
+        into_portal(a, a, "the host takes the teleporter")
+        b.wait(r"mp_event: .*joined map=vrarena", 120, since, "B taken along to the arena")
+        ran = run_values(a, "the arena's run")
+        s.check("the arena's run is what B's panel said", ran["glasscannon"] == "On" and ran["allelites"] == "On" and
+                ran["meleeonly"] == "Off" and ran["ironman"] == "Off", repr(ran))
+    else:
+        since = b.mark()
+        into_portal(a, b, "B takes the teleporter")
+        b.wait(r"mp_event: .*joined map=start", 120, since, "B on the campaign's start")
+        ran = run_values(a, "the server's run")
+        s.check("a dedicated server: the run B starts has the server's values, none of his picks", ran["enemycount"] == "2x" and
+                ran["glasscannon"] == "Off" and ran["meleeonly"] == "Off" and ran["ironman"] == "Off" and ran["pickups"] == "Off",
+                repr(ran))
+
+    s.check("B's own picks as they were", cvars_of(b, NEXTRUN_PICKS) == mine, repr(mine))
+    since = b.mark()
+    b.cmd("writeconfig mp_guestpanels_b; echo mp_gp_written")
+    b.wait(r"mp_gp_written", 10, since, "B's config written")
+    with open(os.path.join(s.base, "quakevr", "mp_guestpanels_b.cfg"), encoding="ascii", errors="replace") as f:
+        written = dict(re.findall(r'^(vr_runpick_\w+) "([^"]*)"', f.read(), re.M))
+    s.check("... and in his config", all(written.get(k) == v for k, v in mine.items()), repr(written))
+    b.cmd("disconnect; maxplayers 1; map vrstart")
+    b.wait(r"mp_event: .*joined map=vrstart", 120, b.mark(), "B in his own hub")
+    rows, lines = nextrun_until(b, "B's own panel", lambda r: r.get("Glass Cannon (2x DMG)") == ("On", False))
+    s.check("B left: his own panel, his picks, unlocked", rows.get("Glass Cannon (2x DMG)") == ("On", False) and
+            rows.get("Ironman (no saves)") == ("On", False) and not lines and not any(locked for _, locked in rows.values()),
+            "%r %r" % (rows, lines))
 
 
 def rules_report(inst, names):
@@ -15588,6 +15768,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             grab(s)
         elif test == "mp_hubmode":
             hubmode(s)
+        elif test in ("mp_guestpanels", "mp_guestpanels_dedicated"):
+            guestpanels(s, dedicated=test.endswith("_dedicated"))
         elif test == "mp_campfollow":
             campfollow(s)
         elif test == "mp_maplabels":
@@ -15882,6 +16064,8 @@ SUITE = [
     ("mp_campaign_listen", ()),
     ("mp_campfollow", ()),
     ("mp_hubmode", ()),
+    ("mp_guestpanels", ()),
+    ("mp_guestpanels_dedicated", ()),
     ("mp_maplabels", ()),
     ("mp_mapcheck", ()),
     ("mp_flow", ()),
@@ -15990,7 +16174,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["maplabels", "flatparry", "seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "hoses", "hoses_poison", "retransmit", "version", "portal_turn", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "hubmode", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "flatpress", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "holstersway", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "cutmode", "cutmode_vr", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "telecarve", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodobsidian", "geomodskyhole", "grassfire", "mossfire", "treefire", "slide_grass"])
+    ap.add_argument("test", choices=["maplabels", "flatparry", "seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "hoses", "hoses_poison", "retransmit", "version", "portal_turn", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "hubmode", "guestpanels", "guestpanels_dedicated", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "flatpress", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "holstersway", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "cutmode", "cutmode_vr", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "telecarve", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodobsidian", "geomodskyhole", "grassfire", "mossfire", "treefire", "slide_grass"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")

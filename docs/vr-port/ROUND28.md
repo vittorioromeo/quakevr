@@ -17203,6 +17203,22 @@ His words: "let a burning tree light its surroundings". After pineleaves (the pi
 - **Tests:** `vr_tree_test` (no light before, rises, goes up with the fire, gone after, the save, the cap, one tree's shadows, the nearest after a
   move), `mp_test.py treefire` (both machines), `vr_tree_info` ("lights:").
 
+## guestpanels: the map panels in splitscreen and for a guest (branch agent/guestpanels, 2026-12-20)
+
+- **Splitscreen hint.** Only player 1 points at the panels. Another seat that fires with the middle of its view on a shown
+  panel, within its reach, gets "Press Start for your own settings" in its own tile for 4 s (`seatHint`, vr_worldui.cpp; the
+  centre print's popup). The button by the name on that seat's pad (`bindsetup::menuButtonName`: Start, Menu, Options, +;
+  Esc for the keyboard's player). The shot is fired. Again after 20 s at the earliest; never with a menu open, in a pause or
+  with `scr_splitmenu 1`, where the menu has player 1's settings.
+- **Next Run for a guest: his picks never reach the run. Confirmed** with two processes in co-op, with neither mode, in Arena
+  Mode and on a dedicated server. The panel is locked for him now and shows the host's values (MUTATORS.md "Network games:
+  whose choices"). A new stat, `STAT_QVR_NEXTRUN`; `QVR_NET_VERSION` stays 77, an older client keeps the number unread.
+- **Found, not changed:** in co-op a campaign's run ignores the **host's** own panel too. The teleporter is a plain changelevel
+  there, and the run keeps what was picked when the hub's map started. Picked before: in the run. Picked at the panel: not.
+  The guest's panel shows the truth, so it can differ from the host's. Arena Mode takes the host's panel in co-op as well.
+- **Reset This Page** on the panel would have reset a guest's own saved picks; rows showing another's value are skipped
+  (`Item::othersValue`). `vr_runsetup hub` typed by a guest is refused.
+- **Tests:** `worldui_seats_test.sh` (26, the last 11 new), `mp_test.py guestpanels` (13) and `guestpanels_dedicated` (10).
 ## torchgrass: vr_burnfx_test's dropped torch, 63.6 cells of 40 (branch agent/torchgrass, 2026-12-20)
 
 **The game is right, the test's place was wrong.** No game code changed.

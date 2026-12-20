@@ -26,6 +26,7 @@ struct RunSetupState
     int              builtArena{-1};
     int              hubBuiltKey{-1}; // (vrstart's Next Run panel's page: pageRunSetupHub)
     int              hubBuiltArena{-1};
+    int              hubBuiltGuest{-1}; // (runSetupGuest())
 };
 RunSetupState runSetup;
 
@@ -197,8 +198,55 @@ int runSetupGroupOf(const char* id)
     return i == runsetup::find("skill") ? row.big() : row;
 }
 
+// A guest of a network game at vrstart's Next Run panel (guestpanels): the run starts from the host's choices, never
+// from his, so the panel shows what the host's game says it would start with (STAT_QVR_NEXTRUN; 0 from an older one),
+// locked. His own vr_runpick_* are neither shown nor touched: the Run Setup screen, which starts a game of his own (New
+// Game, Official Campaigns, the Map Library), has them as ever. -1: no guest.
+[[nodiscard]] int runSetupGuest()
+{
+    int packed = -1;
+    if (serverrules::remote())
+    {
+        seat::withLocalSeat(0, [&](const SeatCtx& ctx) { packed = ctx.client().stats[protocol::STAT_QVR_NEXTRUN]; });
+    }
+    return packed;
+}
+
+const char* runSetupGuestLine()
+{
+    return "The host chooses the run.";
+}
+
+[[nodiscard]] Item runSetupGuestRow(int i)
+{
+    constexpr const char* why =
+        "The host chooses the run: this is what it starts with. Your own choices are kept for the games "
+        "you start.";
+    const int v   = runsetup::packedValue(runSetupGuest(), i);
+    Item      row = runSetupFreeRow(i);
+    if (v < 0) // (not sent: the row's place kept, no choice named)
+    {
+        Item line      = cycle(row.label, *row.cvar, {Choice{0.f, "Host's choice"}});
+        line.minHeight = fullHeight(row);
+        return ZA_MOVE(line).unavailableBecause(why).shownAs(0.f);
+    }
+    for (Choice& c : row.choices)
+    {
+        if (!strcmp(c.label, "My Settings"))
+        {
+            c.label = "Host's Own";
+        }
+    }
+    return ZA_MOVE(row).unavailableBecause(why).shownAs(static_cast<float>(v));
+}
+
 void runSetupRow(za::Vector<Item>& items, int i, bool keepHeight = false)
 {
+    if (keepHeight && serverrules::remote())
+    {
+        items.pushBack(runSetupGuestRow(i)); // (keepHeight: the Next Run panel's rows alone)
+        return;
+    }
     if (runsetup::forcedValue(i) >= 0)
     {
         Item line = infoLine(runSetupHeldLine, i);
@@ -295,7 +343,12 @@ za::Vector<Item> pageRunSetupHub()
 {
     runSetup.hubBuiltKey   = runsetup::pageKey();
     runSetup.hubBuiltArena = hubArena() ? 1 : 0;
+    runSetup.hubBuiltGuest = runSetupGuest();
     za::Vector<Item> items;
+    if (serverrules::remote())
+    {
+        items.pushBack(info(runSetupGuestLine));
+    }
     if (hubArena())
     {
         items.pushBack(header("Arena Mode"));
@@ -308,7 +361,8 @@ za::Vector<Item> pageRunSetupHub()
 
 bool runSetupHubStale()
 {
-    return runSetup.hubBuiltKey != runsetup::pageKey() || runSetup.hubBuiltArena != (hubArena() ? 1 : 0);
+    return runSetup.hubBuiltKey != runsetup::pageKey() || runSetup.hubBuiltArena != (hubArena() ? 1 : 0) ||
+           runSetup.hubBuiltGuest != runSetupGuest();
 }
 
 // The hub's teleporter (`vr_runsetup hub`) with the Next Run panel in the map (a headset or a flat screen): the run

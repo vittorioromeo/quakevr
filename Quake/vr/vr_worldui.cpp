@@ -37,6 +37,7 @@
 #include "vr_seat_ctx.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "input.h"
+#include "SDL_gamecontroller.h"
 #include "vr_bodycal.hpp"
 #include "vr_floorcal.hpp"
 #include "vr_geomod.hpp"
@@ -292,7 +293,9 @@ struct SeatsTest
     int            frames{0};
     int            redraws[maxPanels]{};
     int            clicks{0};
+    int            hints{0};
     float          wasRefresh{1.f};
+    float          wasSplitMenu{0.f};
 };
 
 struct WorlduiState
@@ -312,7 +315,9 @@ struct WorlduiState
     FaceTest          faceTest;
     SeatsTest         seatsTest;
     int               clicks{0};
-    za::SizeT         facesPeak{0}; // the most the panels' images have taken on this map (bytes: vr_worldui_dump)
+    double    hintNext[seat::maxSeats]{}; // seats 2-4: when the next hint may come (realtime), and how many came
+    int       hints[seat::maxSeats]{};    // (seatHint)
+    za::SizeT facesPeak{0};               // the most the panels' images have taken on this map (bytes: vr_worldui_dump)
 };
 WorlduiState st; // seat-shared: the map's panels and seat 1's pointers (the keyboard and mouse's, the headset's)
 
@@ -1597,10 +1602,45 @@ bool button(int hand, posing::Button b, bool down)
     return false;
 }
 
+// Seats 2-4 only look at the map's panels: one firing with the middle of his view on one is told, in his own tile,
+// which button opens his own settings (his menu: vr_seatmenu.cpp). Not with scr_splitmenu 1: the menu is then
+// everyone's, with player 1's settings in it.
+static void seatHint()
+{
+    constexpr double wait    = 20.0; // seconds before the same player is told again
+    constexpr float  shows   = 4.f;
+    const int        s       = CL_SeatIndex();
+    bool             playing = false;
+    seat::withLocalSeat(s,
+                        [&](const SeatCtx& ctx)
+    {
+        const client_state_t& c = ctx.client();
+        playing                 = !c.paused && !c.intermission && c.stats[STAT_HEALTH] > 0;
+    });
+    if (s >= seat::maxSeats || realtime < st.hintNext[s] || key_dest != key_game || !VR_SeatMenusOn() ||
+        !VR_MenuSeatMay() || !playing || SCR_CenterPrintShowing())
+    {
+        return;
+    }
+    glm::vec3 o, d;
+    viewRay(o, d);
+    if (!nearest(o, d, Source::View, HAND_MAIN).valid)
+    {
+        return;
+    }
+    SCR_CenterPrintFor(va("Press %s for your own settings", bindsetup::menuButtonName()), shows);
+    st.hintNext[s] = realtime + wait;
+    st.hints[s]++;
+}
+
 bool attack(bool down)
 {
     if (CL_SeatIndex() != 0)
     {
+        if (down)
+        {
+            seatHint();
+        }
         return false; // (the pointer is player 1's: another splitscreen player's fire is his shot)
     }
     Pointer& ptr = pm();
@@ -6011,7 +6051,9 @@ void keysTestFrame()
 // vr_worldui_seats_test (-flatscreenmode, a local coop game of 2 slots, run right before `map vrstart`): two seats in
 // the hub's hut, back to back: the panels behind seat 1 are put in the scene and drawn afresh for seat 2. Both facing
 // one wall: the other wall's panels cost nothing. Seat 1 pointing at a panel: seat 2's fire is his shot and neither
-// clicks the panel nor lets go of seat 1's click; seat 1's own fire is the click.
+// clicks the panel nor lets go of seat 1's click; seat 1's own fire is the click. Then the hint (seatHint), by seat 2's
+// pad: none away from a panel, at one in seat 2's tile alone with his shot still fired, not again at once, again after
+// its wait, none with a menu open or scr_splitmenu 1; the button it names opens seat 2's own menu.
 constexpr const char* seatsTestName = "worldui_seats_test";
 
 void seatsCheck(bool ok, const char* what)
@@ -6069,6 +6111,60 @@ void seatsNext()
     st.seatsTest.frames = 0;
 }
 
+// Seat 2 put `back` units in front of the first panel of the north wall, looking at its middle (`aim`: from where his
+// eye is now) or up at the ceiling.
+void seatsLook(bool aim)
+{
+    for (const Panel& p : st.panels)
+    {
+        if (!onWall(p, true))
+        {
+            continue;
+        }
+        const glm::vec3 at    = p.origin + p.normal * 64.f;
+        float           pitch = -85.f, yaw = 90.f;
+        if (aim)
+        {
+            seat::withLocalSeat(1,
+                                [&](const SeatCtx& ctx)
+            {
+                const glm::vec3 d = p.origin - ctx.eye();
+                pitch             = -glm::degrees(za::atan2(d.z, glm::length(glm::vec2{d.x, d.y})));
+                yaw               = glm::degrees(za::atan2(d.y, d.x));
+            });
+        }
+        Cbuf_AddText(va("seat 2 setpos %.1f %.1f %.1f %.2f %.2f 0\n", at.x, at.y, at.z, pitch, yaw));
+        return;
+    }
+}
+
+// Seat `s`'s tile shows the hint now.
+[[nodiscard]] bool seatHinted(int s)
+{
+    const seathud_t* hud = SCR_SeatHudOf(s);
+    return hud && hud->centertime_off > 0.f && ZA_STRSTR(hud->centerstring, "own settings");
+}
+
+// The hint's steps fire with seat 2's right trigger, as he would: pressed at frame 3, looked at at frame 8, let go then.
+[[nodiscard]] bool seatsShot()
+{
+    SeatsTest& t = st.seatsTest;
+    if (t.frames == 1)
+    {
+        t.hints = st.hints[1];
+    }
+    if (t.frames == 3)
+    {
+        IN_MockPadTriggers(0, 0.f, 1.f);
+    }
+    if (t.frames == 8)
+    {
+        IN_MockPadTriggers(0, 0.f, 0.f);
+        return true;
+    }
+    return false;
+}
+
 [[nodiscard]] bool seatFires(const int seat) // its +attack is down in the game
 {
     bool fires = false;
@@ -6087,7 +6183,7 @@ void seatsTestFrame()
     if (++t.frames > 72 * 40)
     {
         seatsCheck(false, va("timed out (step %d)", t.step));
-        t.step   = 7;
+        t.step   = 99;
         t.frames = 0;
     }
     constexpr int settle = 72 * 2; // (the panels' first drawings, the seats' views there)
@@ -6202,10 +6298,149 @@ void seatsTestFrame()
             }
             seatsCheck(wallCount(true, true) == 2, "a setting changed: that wall's panels drawn afresh");
             seatsCheck(wallCount(false, true) == 0, va("... the other wall's not (%d)", wallCount(false, true)));
+            seatsLook(false);
+            seatsNext();
+            return;
+        case 8: // the hint: none yet (the fires above came from a panel's edge at most), seat 2 looking away from a panel
+            if (t.frames == 1)
+            {
+                st.hintNext[1] = 0.0;
+            }
+            if (t.frames < settle)
+            {
+                return;
+            }
+            t.frames = 0;
+            t.step++;
+            return;
+        case 9:
+            if (!seatsShot())
+            {
+                return;
+            }
+            seatsCheck(seatFires(1) && st.hints[1] == t.hints && !seatHinted(1), "seat 2 fires away from a panel: no hint");
+            seatsLook(true);
+            seatsNext();
+            return;
+        case 10:
+            if (t.frames < settle)
+            {
+                return;
+            }
+            seatsLook(true); // (from where he stands now)
+            seatsNext();
+            return;
+        case 11:
+            if (t.frames < settle)
+            {
+                return;
+            }
+            seatsNext();
+            return;
+        case 12:
+            if (!seatsShot())
+            {
+                return;
+            }
+            seatsCheck(seatHinted(1) && st.hints[1] == t.hints + 1,
+                       va("seat 2 fires at a panel: told \"%s\"", SCR_SeatHudOf(1)->centerstring));
+            seatsCheck(seatFires(1), "... and his shot is fired");
+            seatsCheck(!seatHinted(0) && st.hints[0] == 0, "... in his tile alone");
+            seatsCheck(ZA_STRSTR(SCR_SeatHudOf(1)->centerstring, "Press Start for your own settings") != nullptr,
+                       "... by the name of his pad's button");
+            seatsNext();
+            return;
+        case 13:
+            if (t.frames == 20)
+            {
+                Cbuf_AddText("screenshot\n");
+            }
+            if (t.frames < 72 * 6)
+            {
+                return; // (the hint gone)
+            }
+            seatsNext();
+            return;
+        case 14:
+            if (!seatsShot())
+            {
+                return;
+            }
+            seatsCheck(seatFires(1) && st.hints[1] == t.hints && !seatHinted(1), "fired again soon after: no second hint");
+            t.wasSplitMenu = Cvar_VariableValue("scr_splitmenu");
+            Cvar_SetValue("scr_splitmenu", 1.f);
+            seatsNext();
+            return;
+        case 15:
+            if (t.frames < 72 * 16)
+            {
+                return; // (its wait over)
+            }
+            seatsNext();
+            return;
+        case 16:
+            if (!seatsShot())
+            {
+                return;
+            }
+            seatsCheck(seatFires(1) && st.hints[1] == t.hints && !seatHinted(1),
+                       "the menu the whole window's (scr_splitmenu 1, not his own settings): no hint");
+            Cvar_SetValue("scr_splitmenu", t.wasSplitMenu);
+            seatsNext();
+            return;
+        case 17:
+            if (t.frames < 10)
+            {
+                return;
+            }
+            seatsNext();
+            return;
+        case 18:
+            if (!seatsShot())
+            {
+                return;
+            }
+            seatsCheck(seatHinted(1) && st.hints[1] == t.hints + 1, "after its wait: told again");
+            seatsNext();
+            return;
+        case 19: // the button it names
+            if (t.frames == 3)
+            {
+                IN_MockPadButton(0, SDL_CONTROLLER_BUTTON_START, true);
+            }
+            if (t.frames == 8)
+            {
+                IN_MockPadButton(0, SDL_CONTROLLER_BUTTON_START, false);
+                seatsCheck(key_dest == key_menu && VR_MenuSeatOwner() == 1 && VR_MenuSeat() == 1,
+                           "his Start opens his own menu (its settings his: CVAR_SEATPREF)");
+                st.hintNext[1] = 0.0;
+                t.hints        = st.hints[1];
+                Cbuf_AddText("seat 2 +attack\n");
+            }
+            if (t.frames < 12)
+            {
+                return;
+            }
+            seatsCheck(st.hints[1] == t.hints, "a menu open: no hint");
+            Cbuf_AddText("seat 2 -attack\n");
+            IN_MockPadButton(0, SDL_CONTROLLER_BUTTON_START, true);
+            seatsNext();
+            return;
+        case 20:
+            if (t.frames == 5)
+            {
+                IN_MockPadButton(0, SDL_CONTROLLER_BUTTON_START, false);
+            }
+            if (t.frames < 10)
+            {
+                return;
+            }
+            seatsCheck(key_dest == key_game && st.hints[0] == 0, "the menu shut; seat 1 was never told");
             seatsNext();
             return;
         default:
             st.mock[HAND_MAIN].on = false;
+            IN_MockPadTriggers(0, 0.f, 0.f);
             if (seat::plays(1))
             {
                 seat::leaveSeat(1);

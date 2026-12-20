@@ -1932,6 +1932,24 @@ Model detect()
     return modelForPad(IN_GetGamepadSdlType());
 }
 
+const char* menuButtonName()
+{
+    const Model pad = modelForPad(IN_GetGamepadSdlType());
+    if (pad == Model::Keyboard && (CL_SeatIndex() == 0 || CL_SeatDesk() == CL_SeatIndex()))
+    {
+        return "Esc";
+    }
+    const Art art = info(pad == Model::Keyboard ? Model::GenericPad : pad).art;
+    for (const ArtButton& a : artButtons)
+    {
+        if (a.art == art && a.pic == Pic::Pad && a.btn == Btn::Start)
+        {
+            return a.name;
+        }
+    }
+    return "Start";
+}
+
 bool open(Model model)
 {
     // splitopts: a seat 2-4 (a pad alone) sees its own pad's picture

@@ -107,6 +107,7 @@
 #include "vr_motion_review.hpp"
 #include "vr_motion_take.hpp"
 #include "vr_props.hpp"
+#include "vr_protocol.hpp"
 #include "vr_relight.hpp"
 #include "vr_serverrules.hpp"
 #include "vr_setup.hpp"
@@ -143,6 +144,7 @@
 #include "vr_gameplaypresets.hpp"
 #include "vr_presets.hpp"
 #include "vr_scenario.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_config.hpp"
 #include "vr_cvars.hpp"
 #include "vr_monstervalues.hpp"
@@ -2737,6 +2739,10 @@ namespace
 // A row's "changed" mark (a * by its label), Changed Settings' and Reset This Page's test: one of its settings changed.
 bool rowChanged(const Item& item)
 {
+    if (item.othersValue)
+    {
+        return false;
+    }
     cvar_t*   vars[rowCvarsMax];
     const int n = rowCvars(item, vars);
     return za::anyOf(vars, vars + n, [](const cvar_t* v) { return changedSetting(*v); });
@@ -2745,6 +2751,10 @@ bool rowChanged(const Item& item)
 // Reset This Page on one row: its changed settings back to their defaults (not a remote server's rule); the count reset.
 int resetRow(const Item& item)
 {
+    if (item.othersValue)
+    {
+        return 0; // (a guest's Next Run panel: his own picks kept)
+    }
     cvar_t*   vars[rowCvarsMax];
     const int n     = rowCvars(item, vars);
     int       reset = 0;
@@ -4504,7 +4514,7 @@ void goBack()
 // A setting's value as shown: its cvar's (a server rule's holds the remote server's while joined: vr_serverrules.cpp).
 [[nodiscard]] float valueOf(const Item& item)
 {
-    return item.cvar->value;
+    return item.othersValue ? item.shownValue : item.cvar->value;
 }
 
 // A server rule while connected to a remote server: shown, dimmed, not changed from here.
@@ -6329,7 +6339,7 @@ void drawItemValue(const Item& item, int left, int y, int y8, int dim, bool sele
         case Item::Cycle:
             if (isToggle(item))
             {
-                M_DrawCheckbox(left, y8, item.unavailable ? 0.f : valueOf(item)); // a switch in the VR menu style
+                M_DrawCheckbox(left, y8, item.unavailable && !item.othersValue ? 0.f : valueOf(item)); // a switch in the VR menu style
                 right = left + 20;
             }
             else
@@ -6488,7 +6498,11 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
     }
     if (iconRowOn(item))
     {
-        drawIconRow(item, y, selected); // (an icon picker: vr_menu_icons.inc)
+        // (an icon picker: vr_menu_icons.inc; a locked one dimmed as a row is)
+        const float fade = rowFade;
+        rowFade *= lockedItem(item) ? 0.5f : 1.f;
+        drawIconRow(item, y, selected);
+        rowFade = fade;
         return;
     }
     if (item.look == Item::Button)
