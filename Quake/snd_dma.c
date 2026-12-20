@@ -45,6 +45,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "host.h"
 #include "vr/vr_tracy.h"
 #include "snd_codec.h"
+#include "vr/vr_alloccount.h"
 #include "vr/vr_api_host.h"
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_content.h"
@@ -816,6 +817,7 @@ void S_StopAllSounds (qboolean clear)
 
 static void S_StopAllSoundsC (void)
 {
+	SNDDMA_StopCarry (); // QVR
 	S_StopAllSounds (true);
 }
 
@@ -1389,6 +1391,7 @@ void S_BlockSound (void)
 	if (snd_muteonfocusloss.value > 0 && sound_started && snd_blocked == 0)	/* ++snd_blocked == 1 */ // QVR: was if (sound_started && snd_blocked == 0) (Ironwail PR 609 (gera): snd_muteonfocusloss)
 	{
 		snd_blocked  = 1;
+		SNDDMA_StopCarry (); // QVR
 		S_ClearBuffer ();
 		if (shm)
 			SNDDMA_BlockSound();
@@ -1517,6 +1520,8 @@ void S_LocalSound (const char *name)
 	}
 	S_StartSound (cl.viewentity, -1, sfx, vec3_origin, 1, 1);
 }
+
+#include "vr/iw/snd_dma_carry.c" // QVR: a local sound heard over a level's load
 
 
 void S_ClearPrecache (void)

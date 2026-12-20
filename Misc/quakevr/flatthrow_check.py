@@ -168,6 +168,35 @@ for k in ("stand", "run", "side"):
 check(dist.get("run", -1) > dist.get("stand", -1) and dist.get("stand", -1) > 100,
       "move: thrown running it lands further (%d vs %d units standing)" % (dist.get("run", -1), dist.get("stand", -1)))
 
+# (flatthrow1220) taps: where each throw first comes down, level from him.
+ls = lines("taps")
+done(ls, "taps")
+far = {}
+case = None
+for l in ls:
+    m = re.search(r"flatthrow_test: taps (\w+) (\w+) (\w+) (-?\d+) from (-?\d+) (-?\d+)", l)
+    if m:
+        case = m.groups()
+        continue
+    m = re.search(r"flat throw: first hit at ([-\d.]+) ([-\d.]+) ([-\d.]+)", l)
+    if m and case:
+        what, when, how, pitch, x, y = case
+        far[what, how, int(pitch), when] = ((float(m.group(1)) - float(x)) ** 2 + (float(m.group(2)) - float(y)) ** 2) ** 0.5
+        case = None
+for what, share in (("gren", 0.4), ("stick", 0.25), ("bundle", 0.25)):
+    for pitch in (0, -20):
+        was, now = far.get((what, "tap", pitch, "before")), far.get((what, "tap", pitch, "now"))
+        if what == "bundle" and pitch:
+            continue
+        check(was and now and abs(now / was - share) <= 0.1 * share,
+              "taps: a tapped %s, looking %s: %s of the distance (%.0f, before %.0f units)"
+              % (what, "20 deg up" if pitch else "level", "%.3f" % (now / was) if was and now else "?", now or 0, was or 0))
+for what in ("gren", "stick"):
+    was, now = far.get((what, "full", 0, "before")), far.get((what, "full", 0, "now"))
+    check(was and now and abs(now - was) < 0.02 * was, "taps: a full %s lands where it did (%.0f, before %.0f units)" % (what, now or 0, was or 0))
+feet = far.get(("gren", "tap", 45, "now"), 0)
+check(40 < feet < 70, "taps: a grenade tapped down at his feet comes down before them, clear of him (%.0f units)" % feet)
+
 # (flatthrow2) cancel: the throwing hand's attack button with B held.
 def between(ls, start, end=None):
     i = next((k for k, l in enumerate(ls) if start in l), len(ls))

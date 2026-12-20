@@ -128,7 +128,7 @@ after; `models` 0.028 / 0.026 ms.
 | `Quake/cl_input.c` | +5 -2 | +4 -2 | 3 | more commands per frame |
 | `Quake/Makefile` | +27 -2 | +5 -1 | 3 | include vr/vr.mk; clean |
 | `.gitignore` | +30 -0 | +6 -0 | 1 | build and packaging output (the game folder: quakevr/.gitignore) |
-| `Quake/snd_dma.c` | +4 -1 | +11 -2 | 7 | 4096 known sounds, counted; the spatial audio's hooks (vr_audio.cpp: the listener, the hands' and moving sounds, a new sound, the statics not combined, whole frames) |
+| `Quake/snd_dma.c` | +4 -1 | +11 -2 | 7 | 4096 known sounds, counted; the spatial audio's hooks (vr_audio.cpp: the listener, the hands' and moving sounds, a new sound, the statics not combined, whole frames); a sound carried over a load (`S_CarrySound`, vr/iw/snd_dma_carry.c; the device's side in `snd_sdl.c`, vr/iw/snd_sdl_carry.c) |
 | `Quake/snd_mix.c` | 0 | +74 -5 | 8 | the spatial audio's voices painted, their channels skipped, vr_snd_capture; slow motion's slowed and lowered sounds (`SND_PaintChannelRate`: a channel read at `VR_SndRate`, interpolated; its end in output samples, put back at 1) |
 | `Quake/q_sound.h` | 0 | +2 -0 | 1 | slow motion: a channel's fraction of a sample (`frac`) and whether its end counts resampled output (`resampled`) |
 | `Quake/world.h` | +9 -0 | +5 -0 | 1 | MOVE_HITGIBS, MOVE_HITMODEL flags |
