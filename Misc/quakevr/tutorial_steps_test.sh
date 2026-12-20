@@ -71,12 +71,25 @@ if [[ $MODES == *flat* ]]; then
     H+="vr_tips_test shown;setpos -108 -96 152 0 90 0;noclip 0;setpos -198 -90 152 0 90 0;noclip 0;wait30;echo PANEL;vr_tips_test shown;"
     H+="$([ $SHOTS = 1 ] && echo 'screenshot;')setpos -108 -96 152 0 0 0;noclip 0;wait30;echo AWAY;vr_tips_test shown;"
     H+="$clear$(goto -1240 -260 152 110)$(tip vs2_campaign 2600)$clear$(goto 380 -40 100 0)$(tip vs2_range 2600)"
-    H+="$clear$(goto 1160 -600 90 270)$(tip vs2_ladder 2600)echo END;toggleconsole;quit"
+    H+="$clear$(goto 1160 -600 90 270)$(tip vs2_ladder 2600)"
+    # A demo played back brings no tip up; a gate's picture taken with a tip up is the one without (paused, byte for byte).
+    C="$TREE/scratch/tutsteps_gate"; mkdir -p "$C/with" "$C/without"
+    H+="disconnect;wait30;vr_tips_reset;record tutsteps vrstart;vr_waitprint 1500 vs2_welcome;wait250;stop;disconnect;wait30;"
+    H+="vr_tips_reset;echo PLAY;playdemo tutsteps;wait240;vr_tips_test shown;echo PLAYED;disconnect;wait30;"
+    take() { echo "vr_cache_dir $C/$1;wait5;echo TAKE_$1;vr_gate_picture take;vr_waitprint 2400 gate picture: id1/start;wait400;"; }
+    H+="vr_tips 0;map start;wait400;god;notarget;vr_tips 1;vr_tips_test walltorch;wait60;pause;wait30;$(take with)echo UP;vr_tips_test shown;"
+    H+="vr_tips 0;wait30;$(take without)pause;vr_tips 1;reset vr_cache_dir;echo END;toggleconsole;quit"
+    G="^PANEL|^AWAY|^PLAY|^UP|^TAKE|^Playing demo|^gate picture: .* packed"
     log=$(bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Out "tutsteps_hub.png" -Timeout 300 -QuitOn "^END" \
-        -Script "$(tr -d '\n' <<<"$H")" -Filter "$F|^PANEL|^AWAY" 2>&1 | tr -d '\r')
-    grep -aE "$F|^PANEL|^AWAY" <<<"$log" | cut -c1-150
+        -Script "$(tr -d '\n' <<<"$H")" -Filter "$F|$G" 2>&1 | tr -d '\r')
+    grep -aE "$F|$G" <<<"$log" | cut -c1-150
     for t in vs2_welcome vs2_campaign vs2_range vs2_ladder; do check "$(grep -qaE "^tips: \"$t\" (at|by)" <<<"$log" && echo 1 || echo 0)" "hub: the tip $t shown"; done
     check "$(sed -n '/^PANEL/,/^AWAY/p' <<<"$log" | grep -qa 'out of the way, ' && echo 1 || echo 0)" "hub: a menu panel pointed at, the tip is out of its way"
     check "$(sed -n '/^AWAY/,$p' <<<"$log" | grep -qaE '^tips: "vs2_welcome" up' && echo 1 || echo 0)" "hub: the panel looked away from, the tip is back"
+    play=$(sed -n '/^PLAY *$/,/^PLAYED/p' <<<"$log")
+    check "$(grep -qa '^Playing demo' <<<"$play" && ! grep -qaE '^tips: "' <<<"$play" && echo 1 || echo 0)" "a demo played back: no tip over it"
+    a=$(cat "$C"/with/gatepictures/*/*.gpc | md5sum); b=$(cat "$C"/without/gatepictures/*/*.gpc | md5sum)
+    taken=$(sed -n '/^TAKE_with /,$p' <<<"$log" | grep -ca ' packed')
+    check "$(sed -n '/^UP/,$p' <<<"$log" | grep -qa '^tips: "walltorch" up' && [ "$taken" = 2 ] && [ "$a" = "$b" ] && echo 1 || echo 0)" "a gate's picture taken with a tip up has none in it ($taken taken)"
 fi
 verdict; exit $fail

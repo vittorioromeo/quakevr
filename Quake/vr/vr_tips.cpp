@@ -30,6 +30,7 @@
 #include "vr_msgtokens.hpp"
 #include "vr_ctrlicons.hpp"
 #include "vr_protocol.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_text3d.hpp"
 #include "vr_units.hpp"
 #include "tunables/vr_tunables_misc_t.hpp"
@@ -834,7 +835,10 @@ void placedAt(const glm::vec4& share)
 
 void frame()
 {
-    if (vr_tips.value == 0.f || !connected() || recordingClean()) // (recording mode: no tips)
+    bool demo = false; // (the first seat's: only it has tips)
+    seat::withLocalSeat(0, [&demo](const SeatCtx& ctx) { demo = !ctx.receivingLiveUpdates(); });
+    // (Recording mode: no tips. Nor over a demo played back: they would count as seen.)
+    if (vr_tips.value == 0.f || !connected() || recordingClean() || demo)
     {
         showing.tip   = -1;
         candidate.tip = -1;
