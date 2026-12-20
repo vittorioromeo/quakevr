@@ -32,7 +32,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import mapgeom
-from mapgeom import (Tex, MapWriter, Perlin, add, box, beam, catmull_rom, cross, cylinder, delaunay, dot, hull, length,
+from mapgeom import (Tex, MapWriter, Perlin, add, box, beam, catmull_rom, cross, cylinder, delaunay, dot, fitted, hull, length,
                      lerp, ngon, norm, point_in_poly, polyline_dist, prism, seg_dist, smoothstep, sub, mul, terrain_mesh, simplify_points, unbend)
 
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
@@ -70,6 +70,13 @@ WADS = "quakevr/wads/id_textures.wad;quakevr/wads/quakevr_dev.wad;quakevr/wads/q
 
 def T(key, **kw):
     return Tex(TEXN[key], **kw)
+
+
+def framed_box(x0, y0, z0, x1, y1, z1, key, size, rest=None, front=None):
+    """A box with the framed picture `key` (its `size` in texels) whole on each face, or only on the one facing `front`,
+    the others then `rest` (map_framed.py checks them all)."""
+    face = fitted(TEXN[key], size, [(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)])
+    return box(x0, y0, z0, x1, y1, z1, rest or face, (lambda n, c: face if dot(n, front) > 0.9 else None) if front else None)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -1293,10 +1300,7 @@ def build_range(mw):
     for (tx, ty) in TARGET_BOARDS:
         for sy in (-20, 20):
             post(out, tx + 4, ty + sy, z - 4, z + 64, 2.5)
-        sc = 52 / 64  # one copy of the 64-texel bullseye on the board's 52-unit face (u along +y, v down)
-        face = T("target", scale=sc, uoff=(-(ty - 26) / sc) % 64, voff=((z + 82) / sc) % 64)
-        out.append(box(tx, ty - 26, z + 30, tx + 3, ty + 26, z + 82, T("board"),
-                       lambda n, c, face=face: face if n[0] < -0.9 else None))
+        out.append(framed_box(tx, ty - 26, z + 30, tx + 3, ty + 26, z + 82, "target", (64, 64), T("board"), (-1, 0, 0)))
     # a shelf for things to knock off (rocks and bricks)
     sx, sy = SHELF
     out.append(box(sx - 8, sy - 40, z + 32, sx + 8, sy + 40, z + 35, wood("plank", (0, 1, 0))))
@@ -1442,8 +1446,9 @@ def lantern(mw, out, x, y, z, light=200, hang=0, side=None, wait=0.8):
     """A hanging lantern: an iron frame round a glowing glass (qvr_lantern: fullbright, it shines at night), and its
     light under it, or beside it towards `side` ((dx, dy): one standing on a post; over it, the lantern's own shadow hid
     the floor round the post). (Not in the glass: light counts every face as a shadow caster, func_detail_illusionary's
-    too, and the glass kept it in.)"""
-    out.append(box(x - 5, y - 5, z - 7, x + 5, y + 5, z + 7, T("lamp", scale=0.5)))
+    too, and the glass kept it in.) Each pane shows the whole picture: its iron frame on the pane's edges, its flame in
+    the middle."""
+    out.append(framed_box(x - 5, y - 5, z - 7, x + 5, y + 5, z + 7, "lamp", (32, 32)))
     out.append(box(x - 6, y - 6, z + 7, x + 6, y + 6, z + 10, T("iron", scale=0.5)))
     out.append(box(x - 6, y - 6, z - 10, x + 6, y + 6, z - 7, T("iron", scale=0.5)))
     if hang:
