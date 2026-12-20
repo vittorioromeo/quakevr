@@ -21,6 +21,7 @@
 
 #include "vr_client_scene.hpp"
 #include "vr_flamewobble.hpp"
+#include "vr_rainmap.hpp"
 #include "vr_testkit.hpp"
 #include "vr_weather.hpp"
 #include "vr_weather_test.hpp"
@@ -195,9 +196,9 @@ void start()
 
 void frame()
 {
-    if (test().asked)
+    if (test().asked && (!weather::mapWanted() || rainmap::ready() || ++test().frames > longest))
     {
-        start();
+        start(); // (the rain's map is made by a job: the place under a roof is read from it)
     }
     if (test().step == 0)
     {
