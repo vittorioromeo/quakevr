@@ -99,6 +99,34 @@ enum Phase
     PhaseCount
 };
 
+// On the Quest the submit step's GPU time counts from the last eye's end (vr_profile.cpp): with plain eye images (fixed
+// foveation off) its tiled driver does the right eye's work after that eye's own scope, which reads 0: inside the
+// submit step in a frame with every phase timed, before its first stamp in a frame with the eyes' alone (quest90).
+#if defined(__ANDROID__)
+inline constexpr bool submitFromEyes = true;
+#else
+inline constexpr bool submitFromEyes = false;
+#endif
+
+// The phases whose GPU time is the eyes' own work (dynamic resolution's measure, the GPU ms shown). On the Quest the
+// submit step's too (submitFromEyes); with foveated images it reads about 0.01 ms. Either way the three add up to the
+// GPU's whole span. On a PC the submit step may hold the runtime's work, not ours: left out.
+[[nodiscard]] constexpr bool eyesPhase(int phase)
+{
+    return phase == EyeL || phase == EyeR || (submitFromEyes && phase == XrSubmit);
+}
+
+// A frame's (or a sum's) GPU ms a phase -> the eyes'.
+[[nodiscard]] constexpr double eyesGpuMs(const double (&ms)[PhaseCount])
+{
+    double sum = 0.0;
+    for (int i = 0; i < PhaseCount; i++)
+    {
+        sum += eyesPhase(i) ? ms[i] : 0.0;
+    }
+    return sum;
+}
+
 [[nodiscard]] const char* phaseName(Phase phase);
 [[nodiscard]] bool        phaseGpu(Phase phase);
 

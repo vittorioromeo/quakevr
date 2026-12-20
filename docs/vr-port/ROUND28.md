@@ -16706,6 +16706,9 @@ turn within a launch, two launches. Views: start / gate / hills / pier / range /
   are the same, with no holes over a million rays.
   Pixels along the new cuts differ with MSAA on (a pixel crossed by a cut is shaded once for each face): 1.7 % of the west view over
   30 of 765 at 4x, 0.04 % with MSAA off. The count of lone bright or dark pixels doesn't change: no sparkles.
+  The grass tufts stand in other places: the same kind and density, but a tuft's place is hashed from its floor plane's number
+  in the map file (vr_grass.cpp, `planeIdx`), and a new bake numbers the planes anew: any new bake can move the grass. Blades on all textures 371,593 before, 369,674 now (-0.5 %); ground1_5 154,312 and 152,880, grass1_1 177,066 and
+  176,586. In a view full of grass that is most of the picture's change (24.7 % of the pixels by the Continue button).
 
 The new map on the headset, the boughs' cull and the lightmap's change in both, and the fixed foveation off (at 0.55 it costs 0.5-0.7 ms
 more than it saves; that it rests there by itself is not in this ship). Four launches in turn, old map -> new; the main thread is its p90:
@@ -16730,6 +16733,42 @@ Tried and not kept:
 - **A coarser far terrain** (B1; cliff tolerance 10, far tolerance 32, ring points 90): only 6-13 % fewer world triangles after the
   hint planes (hills 40.4k to 37.6k, trees 13.5k to 12.0k), while 1-7 % of most views' pixels change by more than 30 of 765, the rock
   on the island itself among them. The other setting (5, 16, 120) leaks in qbsp.
+
+## questtimer: dynamic resolution sees both eyes with Foveation Off (branch agent/questtimer, 2026-12-20)
+
+What a player saw on the Quest with Foveation set to Off and dynamic resolution on: the resolution climbed too high and the frame rate fell.
+
+- **Cause:** with plain eye images (no fixed foveation) the Quest's tiled driver does the right eye's GPU work after that eye's own
+  scope. Dynamic resolution timed the two eyes' scopes only, so the right eye read 0 and it saw about half the cost (the hills at 90 Hz and
+  0.55: 6.2 ms read, 12.4 in truth).
+- **The first fix was not enough:** it added the submit step (`xrEndFrame`), where recorded frames show the right eye's work. But only
+  while the recorder runs is every phase timed in every frame; in normal play that is 1 frame in 8. In the others it still saw one eye, and the
+  scale stayed at 0.90 at 56 fps. Measure such a thing with the recorder off.
+- **Fix:** on the Quest the submit step's GPU time counts from the last eye's end (`profile::submitFromEyes`), so the work is in it
+  wherever the driver puts it between our timestamps. No factor. On a PC nothing changes: there the submit step may hold the runtime's work.
+  The GPU time shown in the overlay, the profile's CSV and vr_bench go by the same sum.
+- **Proof on the headset** (the hills, dynamic resolution on, the recorder off, two launches in opposite order):
+
+  | | Foveation Off, old timer | Off, new timer | High |
+  |---|---|---|---|
+  | 90 Hz | 64 fps, scale up to 0.75 | 73-77 fps, 0.55 | 77-82 fps, 0.55 |
+  | 72 Hz | 56-57 fps, up to 0.90 | 72 fps, 0.55 | 72 fps, 0.55 |
+
+  With the new timer the scale went to 0.55 within one second and did not move again in any window. The raw timestamps show the cause: without
+  foveation the right eye's scope ends at 5.6 ms and the submit step's first stamp comes at 12.2, the right eye's work between them; with
+  foveation there is no gap (under 0.001 ms), so High measures as before.
+
+## quest90, A1: no rest for the fixed foveation at small render scales (tried and dropped, 2026-12-20)
+
+The idea: at scale 0.55 the fixed foveation costs more than it saves, so it would rest at 0.60 and below. That holds at a fixed scale only.
+With dynamic resolution on, as played, it is the other way round at the same 0.55 (hills, 90 Hz, 3 windows each, one launch):
+
+| | foveation High | off | off costs |
+|---|---|---|---|
+| fixed scale 0.55 | 11.21 ms GPU, 83 fps | 10.62 ms, 88 fps | -0.59 ms |
+| dynamic resolution, at 0.55 | 11.28 ms, 83 fps | 12.04 ms, 78 fps | +0.76 ms |
+
+Why the two differ is not looked into. Measure the hub as players run it: part 2's table above is at a fixed 0.55 with the foveation off.
 
 ## questpanels: the hub's menu panels drawn again only when they change
 
@@ -16791,3 +16830,12 @@ frame generation 2x, hidden window. Frame ms, beta 12 / beta 13 / fix:
   reflex 3/0, permdecal pass, e1m1 smoke. Failing the same way on plain next (NEXT_FAILS.md): flathdr_test.sh 4/1 (the hub's colour
   match) and the control of teleporter_edges' quake section.
 - All of it in a hidden window; his fullscreen one is not measured.
+
+## quest90: flathdr_test's colour match without the rain (branch agent/flathdrtest, 2026-12-20)
+
+- Case 4 (the hub's view, SDR against HDR) failed on next 4002a13a43 by one step of its 99th percentile (4, limit 3). The HDR picture
+  is right: the test takes its two pictures some frames apart, and with rain on a patch of wet ground changes between them,
+  paused too (up to 2 steps of red a frame). With `vr_rain 0` no pixel of that patch differs by 4 steps; the dynamic lights, the torches,
+  the flashlight, the sheen, the shadows, the shafts and the grass's wind, each off, change nothing.
+- The patch was there with the old hub map too, with nearly as many pixels: the new one only tipped the percentile. The test now runs
+  with the rain off.

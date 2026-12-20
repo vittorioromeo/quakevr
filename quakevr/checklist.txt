@@ -27,6 +27,7 @@ VR: Quest 3, standalone: the hub runs smoother, most of all at the hills, at the
 Flat-screen or VR: The hub's ground, cliffs and shore are cut into fewer pieces, with the same shapes and light. Walk around the island once: look for missing faces, gaps or dark edges, and check that the flickering torches still light the walls around them. {tags:vr,flatscreen} {test:vrstart}
 Flat-screen: With DLSS Frame Generation on and the frame rate at your monitor's limit, motion should look more even than in beta 13, with a little less lag on the mouse. Turn slowly on the spot, then switch Frame Generation off and on a few times in the menu: it should feel the same after each switch. {tags:flatscreen} {test:e1m1_fresh}
 Flat-screen or VR: The menu panels in the hub's settings hut follow the pointer, and a click or a dragged slider shows at once on the panel you point at. The other panels show a changed setting a moment later. {tags:vr,flatscreen} {test:vrstart}
+VR: Quest 3, standalone: set Foveation to Off in the performance settings and look over the hills from the hub's terrace. The picture gets a little softer within a second and the game stays smooth, instead of staying sharp and stuttering. {tags:quest,vr} {test:vrstart}
 
 [Start here: the desktop window's frame rate]
 

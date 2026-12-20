@@ -1201,8 +1201,7 @@ void timingColumns(Columns& c, const Readers& r)
     const double              gpuFrames = q_max(p.gpuFrames, 1);
     const auto                cpu       = [&](profile::Phase ph) { return p.cpuMs[ph] / frames; };
     const double              gpuAll    = q_max(p.gpuFramesAll, 1); // (the phases but the eyes: timed 1 frame in 8)
-    const auto                gpu       = [&](profile::Phase ph)
-    { return p.gpuMs[ph] / (ph == profile::EyeL || ph == profile::EyeR ? gpuFrames : gpuAll); };
+    const auto gpu = [&](profile::Phase ph) { return p.gpuMs[ph] / (profile::eyesPhase(ph) ? gpuFrames : gpuAll); };
     using namespace profile;
     const double waits = cpu(XrWait) + cpu(XrAcquire) + cpu(XrRelease) + cpu(XrSubmit) + cpu(Swap);
     column(c, "display_ms", "%.3f", p.displayPeriodMs);
@@ -1230,7 +1229,7 @@ void timingColumns(Columns& c, const Readers& r)
     column(c, "sound_ms", "%.3f", cpu(Sound));
     column(c, "gpu_frames", "%d", p.gpuFrames);
     column(c, "gpu_dropped", "%d", p.gpuDropped);
-    column(c, "gpu_eyes_ms", "%.3f", gpu(EyeL) + gpu(EyeR));
+    column(c, "gpu_eyes_ms", "%.3f", eyesGpuMs(p.gpuMs) / gpuFrames);
     column(c, "gpu_eye_l_ms", "%.3f", gpu(EyeL));
     column(c, "gpu_eye_r_ms", "%.3f", gpu(EyeR));
     column(c, "gpu_shadows_ms", "%.3f", gpu(ShadowMaps));
@@ -1976,8 +1975,8 @@ bool frameRate(FrameRate& out)
                                   p.cpuMs[Swap];
             last.fps            = p.periodMs > 0.0 ? static_cast<float>(1000.0 * frames / p.periodMs) : 0.f;
             last.cpuMs          = static_cast<float>(q_max(0.0, (p.hostMs - waits) / frames));
-            last.gpuMs = p.gpuFrames > 0 ? static_cast<float>((p.gpuMs[EyeL] + p.gpuMs[EyeR]) / p.gpuFrames) : -1.f;
-            valid      = true;
+            last.gpuMs          = p.gpuFrames > 0 ? static_cast<float>(eyesGpuMs(p.gpuMs) / p.gpuFrames) : -1.f;
+            valid               = true;
         }
         rateReader  = Readers{};
         windowStart = realtime;
