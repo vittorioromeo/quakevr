@@ -2071,7 +2071,12 @@ za::Vector<Item> pageDebugReports()
                   "entity (a map's static one or a live one, such as the toolgun's Fire tab's), where, how far it reaches."),
         command("Flame Wobble", "vr_flame_wobble_info")
             .help("vr_flame_wobble_info: the hands' speeds, the flames swinging now (their lean and the most since the "
-                  "last time), the nearest flame model and torch fire to you (where to sweep a hand)."),
+                  "last time), how many the map's wind can reach, the nearest flame model and torch fire to you (where "
+                  "to sweep a hand)."),
+        command("Flame Wind Test", "vr_flame_wind_test")
+            .help("vr_flame_wind_test: a gust over this map's flames (The Hub has them outdoors and under roofs): those "
+                  "under the open sky bend with it, the others stand, one carried under a roof eases upright. About 20 "
+                  "seconds; ends on its own line."),
         command("Chainsaw Cord Hint", "vr_chainsaw_cord_info")
             .help("vr_chainsaw_cord_info: whether you have pulled a chainsaw's cord yet (Combat > Enemy Weapons > "
                   "Chainsaw Engine > Cord Hint), the handle's dangle now and the most since the last time. "

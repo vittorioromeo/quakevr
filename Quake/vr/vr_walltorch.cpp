@@ -105,6 +105,7 @@ constexpr float headHigh = 1.8f, headRadius = 2.2f;
 constexpr float flattenFrom = 100.f, flattenTo = 450.f;
 constexpr float flattenLean     = 0.5f;   // (tangent) more lean at most, flattened
 constexpr float smokePerSecond  = 3.f;    // puffs a second at a full fire (vr_walltorch_smoke 1)
+constexpr float smokeBlown      = 40.f;   // units/s its smoke drifts a unit of the wind's lean on the flame
 constexpr float smokeRange      = 1200.f; // units from the eye beyond which no torch smokes
 constexpr float flameTopDefault = 22.f;   // id's torch's flame's top over its foot, if its model gives none
 
@@ -157,6 +158,7 @@ struct Anchor
     glm::vec3 foot;   // the stick's head as the flame was made: its foot
     glm::vec3 sparks; // where its fire's particles go out, then
     float     size;   // its fire's
+    glm::vec2 wind;   // how far the wind leans it
     bool      done;
 };
 za::Vector<Anchor> anchors; // seat-shared: the frame's flames, as `stretches` and `taken` (every seat's view draws them)
@@ -179,7 +181,7 @@ void flushAnchors()
     {
         if (!a.done)
         {
-            fireparticles::emitTorch(a.stick, a.sparks, a.size);
+            fireparticles::emitTorch(a.stick, a.sparks, a.size, a.wind);
         }
     }
     anchors.clear();
@@ -547,9 +549,11 @@ extern "C" void VR_WallTorchFlames(void)
         const int   holdHand  = heldBy[1] == i ? 1 : heldBy[0] == i ? 0 : -1;
         const float flameSize = hung ? 1.f : size * za::pow(t.level, 0.6f);
         Flame       f         = flameOf(origin, axes, t.vel, flameSize, hung);
-        // Stirred by a fast hand passing it (vr_flamewobble.cpp; not the hand holding it: its swing leans it already).
-        if (const glm::vec2 stir = flamewobble::source(0x20000u + static_cast<unsigned>(i), f.foot, f.height, holdHand);
-            stir != glm::vec2{0.f})
+        // Stirred by a fast hand passing it (vr_flamewobble.cpp; not the hand holding it: its swing leans it already),
+        // bent by the wind outdoors.
+        const glm::vec2 stir = flamewobble::source(0x20000u + static_cast<unsigned>(i), f.foot, f.height, holdHand);
+        const glm::vec2 wind = flamewobble::windy() ? stir : glm::vec2{0.f};
+        if (stir != glm::vec2{0.f})
         {
             f = flameOf(origin, axes, t.vel, flameSize, hung, stir);
         }
@@ -562,7 +566,7 @@ extern "C" void VR_WallTorchFlames(void)
         if (glm::distance(f.foot, eye) < smokeRange)
         {
             const float     more  = glm::mix(1.f, za::max(0.f, vr_walltorch_inv_smoke.value), f.inv);
-            const glm::vec3 drift = glm::vec3{-t.vel.x, -t.vel.y, 0.f} * 0.15f;
+            const glm::vec3 drift = glm::vec3{-t.vel.x, -t.vel.y, 0.f} * 0.15f + glm::vec3{wind * smokeBlown, 0.f};
             smoke(t.smokeOwed, f.foot + f.up * (f.height * 0.85f), drift, dt * t.level * more);
             if (f.inv > 0.3f && vr_walltorch_drips.value > 0.f)
             {
@@ -646,12 +650,12 @@ extern "C" void VR_WallTorchFlames(void)
             const glm::vec3 sparks = f.foot + f.up * (f.height * za::clamp(vr_fire_particles_origin.value, 0.f, 1.f));
             if (hung)
             {
-                fireparticles::emitTorch(i, sparks, f.s);
+                fireparticles::emitTorch(i, sparks, f.s, wind);
             }
             else
             {
                 // (Taken: carried onto the stick as drawn, its particles let out there: walltorch::followDrawn.)
-                anchors.pushBack({ent, i, f.foot, sparks, f.s, false});
+                anchors.pushBack({ent, i, f.foot, sparks, f.s, wind, false});
             }
             // Its own scale (flattened, stretched back) in VR_AliasPreTransform (walltorch::stretch); Ironwail's, which
             // its culling box reads, covers it.
@@ -716,7 +720,7 @@ void walltorch::followDrawn()
         {
             a.flame->origin[k] += shift[k];
         }
-        fireparticles::emitTorch(a.stick, a.sparks + shift, a.size);
+        fireparticles::emitTorch(a.stick, a.sparks + shift, a.size, a.wind);
     }
     FlameTraceState& t = flameTraceState;
     if (t.left <= 0)
@@ -809,7 +813,7 @@ void walltorch::miniature(const glm::vec3& wick, const glm::vec3& tip, float pha
     const int code = za::clamp(static_cast<int>(za::ceil(scale * ENTSCALE_DEFAULT)), 1, 255);
     ent->scale     = static_cast<byte>(code);
     stretches.pushBack({ent, glm::vec3{0.78f, 0.78f, 1.f} * (scale * ENTSCALE_DEFAULT / static_cast<float>(code))});
-    anchors.pushBack({ent, 0, wick, wick, scale, true});
+    anchors.pushBack({ent, 0, wick, wick, scale, glm::vec2{0.f}, true});
 }
 
 bool walltorch::isTakenFlame(const entity_t* e)

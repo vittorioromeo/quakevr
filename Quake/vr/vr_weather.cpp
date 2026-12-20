@@ -39,6 +39,7 @@
 #include "vr_rainmap.hpp"
 #include "vr_rainsound.hpp"
 #include "vr_trace_client.hpp"
+#include "vr_flame_wind_test.hpp"
 #include "vr_weather_test.hpp"
 #include "vr_weathersound.hpp"
 #include "vr_wetlights.hpp"
@@ -528,6 +529,7 @@ void frame()
     }
     const glm::vec3 head = geom::vec(r_refdef.vieworg);
     gusts::frame(glm::vec2{head});
+    flamewindtest::frame();
     keepMap(false);
     if (mapWanted())
     {
@@ -620,6 +622,7 @@ void shutdown()
 void registerCommands()
 {
     weathertest::registerCommands();
+    flamewindtest::registerCommands();
     Cmd_AddCommand("vr_weather", weather_f);
     Cmd_AddCommand("vr_weather_grounds", TexMgr_PuddleLevels_f);
     rain::registerCommands();

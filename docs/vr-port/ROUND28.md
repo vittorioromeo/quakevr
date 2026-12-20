@@ -16839,3 +16839,26 @@ frame generation 2x, hidden window. Frame ms, beta 12 / beta 13 / fix:
   the flashlight, the sheen, the shadows, the shafts and the grass's wind, each off, change nothing.
 - The patch was there with the old hub map too, with nearly as many pixels: the new one only tipped the percentile. The test now runs
   with the rain off.
+## windflames: the wind bends the flames under the open sky (branch agent/windflames, 2026-12-20)
+
+- **What bends:** the map's fires (flame2.mdl: braziers, large and small flames, burning bodies), AD's pyre, the torches on
+  their walls, held or lying, the pyro's pilot light. The foot stays, the flame leans: the springs a passing hand stirs
+  (vr_flamewobble.cpp), given the wind as one more push. `vr_wind_flames` (0.8: sideways units a unit up in a gust of 1),
+  `vr_wind_flames_calm` (0.03 for a steady wind of 1); never past 33 degrees. Grass Wind at 0 stills them too. Hands Stir
+  Flames is only the hands'.
+- **The same wind** as the grass (gusts::at, the flame's own place): the hub's gusts lean the flames 0.45 to 0.49, 25 degrees,
+  its steady wind 0.06.
+- **Outdoors:** five lines from the flame's middle, one straight up and four 35 degrees aslant; three meeting the sky are the open,
+  fewer a part of the wind. Once for a flame that stays; a carried one again after 12 units, at most ten times a second; at
+  most eight flames a frame. Eased over 0.6 s (`DOOR_TIME`), so a torch carried in has no jump. A map's flame is not looked at
+  again when a carve opens its roof. In the hub 37 of 41 flames are in the open, 4 partly.
+- **Along with it:** the tongues of fire start on the bent flame and rise along it, the torches' smoke drifts. The lights on
+  the walls stay where they were; a taken torch's follows its flame, as it did when swung.
+- **Not bent:** the models with fire and bowl or stick in one (AD's braziers and long torch, id's whole torch with vr_walltorch
+  0, candles, lanterns). Of the first three kinds only the tongues of fire bend. Bending the fire alone needs a split model or the
+  alias shader; no AD map has a wind yet.
+- **Found with it:** a line goes through the sky's volume and stops behind it, so weathersound's look for the sky without a
+  rain map (a wind and no rain) never found any. Both use `worldtrace::seesSky` now.
+- **Without a wind** (every map but the hub) none of it runs. The Quest runs the same code; not measured there.
+- **Test:** `vr_flame_wind_test` (Debug > Reports; on vrstart, flat and headset 11/0): the open ones bend with the gust, its way and
+  while it blows, one under a roof stands, one carried in eases upright, none without a wind. `vr_flame_wobble_info` counts them.

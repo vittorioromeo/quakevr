@@ -31,7 +31,6 @@ constexpr int   CHANNEL  = 7;     // (a loop's: a new one on it takes the old on
 constexpr float FADE     = 0.45f; // seconds a voice takes from nothing to full
 constexpr int   PLACES   = 12;    // looked at on a side
 constexpr int   PER_LOOK = 10;    // traces a look, without the rain's map
-constexpr float SKY_UP   = 8192.f;
 
 struct State
 {
@@ -50,12 +49,7 @@ mem::ClientScene<State> scene{"weather sounds"}; // how open it is round the lis
 // Whether the sky is straight over `p`.
 [[nodiscard]] bool skyOver(const glm::vec3& p)
 {
-    if (worldtrace::clientSolid(p))
-    {
-        return false;
-    }
-    const trace_t tr = worldtrace::clientLine(p, p + glm::vec3{0.f, 0.f, SKY_UP});
-    return tr.fraction < 1.f && worldtrace::clientContents(geom::vec(tr.endpos) + glm::vec3{0.f, 0.f, 2.f}) == CONTENTS_SKY;
+    return worldtrace::seesSky(p, glm::vec3{0.f, 0.f, 1.f});
 }
 
 [[nodiscard]] channel_t* playing(const Voice& v, const int entity)

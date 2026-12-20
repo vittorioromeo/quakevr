@@ -4008,6 +4008,8 @@ QVR_TUNABLE_SLIDER(vr_wind_grass, "Gusts: Grass", 0.0f, 4.0f, 0.05f, "%.2f", 0.0
 QVR_TUNABLE_SLIDER(vr_wind_moss, "Gusts: Moss", 0.0f, 4.0f, 0.05f, "%.2f", 0.0f, 4.0f, "How far out it blows the hanging moss.")
 QVR_TUNABLE_SLIDER(vr_wind_trees, "Gusts: Trees", 0.0f, 3.0f, 0.05f, "%.2f", 0.0f, 4.0f, "How far it swings the boughs of a tree.")
 QVR_TUNABLE_SLIDER(vr_wind_trees_calm, "Trees in a Calm", 0.0f, 0.2f, 0.005f, "%.3f", 0.0f, 1.0f, "How far the boughs nod in a map's steady wind, between the gusts.")
+QVR_TUNABLE_SLIDER(vr_wind_flames, "Gusts: Flames", 0.0f, 2.0f, 0.05f, "%.2f", 0.0f, 4.0f, "How far the strongest gust bends the flames under the open sky.")
+QVR_TUNABLE_SLIDER(vr_wind_flames_calm, "Wind: Flames", 0.0f, 0.3f, 0.01f, "%.2f", 0.0f, 1.0f, "How far a map's steady wind bends them.")
 QVR_TUNABLE_SLIDER(vr_wind_rain, "Gusts: Rain's Slant", 0.0f, 3.0f, 0.05f, "%.2f", 0.0f, 3.0f, "How much further across the rain goes for each unit down in the strongest gust.")
 QVR_TUNABLE_SLIDER(vr_wind_dust, "Gusts: Dust", 0.0f, 200.0f, 5.0f, "%.0f u/s", 0.0f, 500.0f, "How fast it carries dust, embers and steam.")
 QVR_TUNABLE_SLIDER(vr_wind_volume, "Sound: Volume", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "How loud the wind is, at a map's windsound 1.")
