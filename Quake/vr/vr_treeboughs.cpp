@@ -789,31 +789,37 @@ void tileOf(const Grid& g, za::U8 (&out)[CELLS * 4])
     }
 }
 
+// The texture made (the first time) and all zeros, every damaged bough's tile to be sent.
+void clearTiles()
+{
+    za::Vector<za::U8> zeros;
+    zeros.resize(static_cast<za::SizeT>(ATLAS) * ATLAS * 4, za::U8{0});
+    if (!gpu().tex)
+    {
+        glGenTextures(1, &gpu().tex);
+    }
+    GL_BindNative(GL_TEXTURE0 + UNIT, GL_TEXTURE_2D, 0); // (as vr_grassburn.cpp's sendTile: the unit selected)
+    GL_BindNative(GL_TEXTURE0 + UNIT, GL_TEXTURE_2D, gpu().tex);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, ATLAS, ATLAS, 0, GL_RGBA, GL_UNSIGNED_BYTE, zeros.data());
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    GL_ObjectLabelFunc(GL_TEXTURE, gpu().tex, -1, "trees' burn map");
+    gpu().ours = true;
+    for (const int i : state().grids)
+    {
+        Grid& g = *state().boughs[static_cast<za::SizeT>(i)].grid;
+        g.dirty = g.damaged();
+    }
+}
+
 void uploadTiles()
 {
     if (!gpu().tex || !gpu().ours)
     {
-        za::Vector<za::U8> zeros;
-        zeros.resize(static_cast<za::SizeT>(ATLAS) * ATLAS * 4, za::U8{0});
-        if (!gpu().tex)
-        {
-            glGenTextures(1, &gpu().tex);
-        }
-        GL_BindNative(GL_TEXTURE0 + UNIT, GL_TEXTURE_2D, 0); // (as vr_grassburn.cpp's sendTile: the unit selected)
-        GL_BindNative(GL_TEXTURE0 + UNIT, GL_TEXTURE_2D, gpu().tex);
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, ATLAS, ATLAS, 0, GL_RGBA, GL_UNSIGNED_BYTE, zeros.data());
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        GL_ObjectLabelFunc(GL_TEXTURE, gpu().tex, -1, "trees' burn map");
-        gpu().ours = true;
-        for (const int i : state().grids)
-        {
-            Grid& g = *state().boughs[static_cast<za::SizeT>(i)].grid;
-            g.dirty = g.damaged();
-        }
+        clearTiles();
     }
     bool bound = false;
     for (const int i : state().grids)
@@ -961,6 +967,7 @@ void prepare()
     if (any())
     {
         R_PrewarmBoughPrograms(); // (made in play it stalls a frame)
+        clearTiles();             // (likewise: up to 5 ms of the first touch's frame, waiting for the driver)
     }
 }
 
