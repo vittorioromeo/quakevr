@@ -29268,7 +29268,7 @@
 "classname" "func_vr_tip"
 "origin" "4880 1400 -68"
 "tipname" "t2_forcegrab"
-"message" "{fg:Aim} the kit on the shelf,\nhold the {fg:button} and flick your hand back:\nit flies to you. {fg:catch}{flat}Point at the kit on the shelf and\npress {key:vr_flat_key_grab}: it flies to you."
+"message" "{fg:Aim} the kit on the shelf,\nhold the {fg:button} and flick your hand up:\nit flies to you. {fg:catch}{flat}Point at the kit on the shelf and\npress {key:vr_flat_key_grab}: it flies to you."
 "distance" "253"
 }
 // entity 140
