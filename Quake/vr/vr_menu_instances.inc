@@ -329,6 +329,7 @@ void qvr::menu::worldMouse(int panel, int page, float x, float y, bool held)
         return; // (tutbinds: its row waits for a key: the selection stays on it)
     }
     VR_Menu_Mousemove(x, y);
+    ui().barsHovered = scrollbarsHovered();
 }
 
 int qvr::menu::worldCapture()
@@ -440,6 +441,7 @@ unsigned qvr::menu::worldLook(int panel)
          w.sliderGrab ? 1 : 0,
          w.scrollGrab ? 1 : 0,
          w.button,
+         w.barsHovered,
          w.resetArmedPage,
          keyCapture.on() && keyCapture.world == worldSlot(panel) ? 1 : 0, // (tutbinds: "Press a key")
          static_cast<int>(key_bindgeneration)};                           // (a bind changed: its keys shown)

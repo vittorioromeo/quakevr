@@ -111,7 +111,7 @@ enum class RedrawReason
     Settings, // a cvar changed, any one
     Menu,     // its own menu's state: page, row, scroll, drop-down (worldLook)
     Held,     // a click on it went down or up
-    Pointer,  // a pointer came, left or moved over it
+    Pointer,  // a pointer came, left or moved over it, its menu no longer in the canvas (or the binding screen's)
     Timer,    // nothing changed: vr_worldui_refresh
     Count
 };
@@ -120,7 +120,7 @@ constexpr const char* redrawReasonNames[] = {"first", "settings", "menu", "held"
 // What goes into a panel's look, apart (for the reason alone).
 struct LookParts
 {
-    unsigned settings{0}, menu{0}, pointer{0}, held{0};
+    unsigned settings{0}, menu{0}, held{0};
 };
 
 struct Panel
@@ -153,14 +153,20 @@ struct Panel
     glm::ivec2                      facePixels{0};
     bool                            drawn{false};
     bool                            added{false}; // vr_worldui_add's (kept over the map's reading)
-    // Drawn again only when something it shows changed (look: the settings, its menu's selection and scroll, the
-    // pointers on it), or every vr_worldui_refresh seconds (anything else).
+    // Its menu drawn again only when something it shows changed (look: the settings, its menu's selection and scroll, a
+    // click held on it), or every vr_worldui_refresh seconds (anything else). A pointer moving on it (arrow: the
+    // pointers' places) has only its face made again, from the menu still in the canvas (canvasSerial: the canvas's).
     unsigned                                              look{0};
+    unsigned                                              arrow{0};
+    int                                                   canvasSerial{0};
     double                                                drawnAt{-1e9};
     int                                                   redraws{0};
+    int                                                   arrows{0}; // (the face alone)
     LookParts                                             lookParts{};
     za::Array<int, static_cast<int>(RedrawReason::Count)> redrawsBy{}; // vr_worldui_redraws: how many for each reason
     double                                                redrawMs{0.0}, redrawWorstMs{0.0}; // ... and their CPU time
+    int                                                   arrowsCounted{0};
+    double                                                arrowMs{0.0}; // (the faces' alone)
     // (idlecost) Found hidden behind a wall (seenFrom) with this look from this eye: not traced again until either
     // changes (the eye by more than hiddenMoved).
     unsigned  hiddenLook{0};
@@ -247,6 +253,9 @@ struct WorlduiState
         nullptr}; // (and that world's entity text: a new map's model may take the old one's slot, so the pointer alone goes stale)
     char readName[MAX_QPATH]{}; // (and its file name, for the same reason: dopa's start showed vrstart's four panels)
     gfx::RenderTarget canvas;
+    int               canvasSerial{0}; // counts the menus drawn into it: the panel with this number is the one in it
+    glm::vec4         canvasClip{0.f}; // that panel's part of it (0..1): left, top, right, bottom
+    int               nextPanel{0};    // whose turn it is to be drawn again (one a frame)
     Pointer           ptrs[2]; // by hand (HAND_OFF, HAND_MAIN); the flat screen's view and the mock's: HAND_MAIN's
     MockPointer       mock[2];
     WorlduiTest       test;
@@ -1130,6 +1139,39 @@ void frame(const hands::State& s)
     keysTestFrame();
 }
 
+// The panel's face from its menu in the canvas (st.canvasClip), the pointers' arrows over it.
+void drawFace(Panel& p, int i)
+{
+    const glm::ivec2 pixels = p.facePixels;
+    const glm::vec4& at     = st.canvasClip;
+    gfx::begin2D(p.face, pixels.x, pixels.y);
+    const glm::vec4   white{1.f};
+    const gfx::Vertex c[4]    = {{{-1.f, -1.f, 0.f}, {at.x, at.w}, white},
+                                 {{1.f, -1.f, 0.f}, {at.z, at.w}, white},
+                                 {{1.f, 1.f, 0.f}, {at.z, at.y}, white},
+                                 {{-1.f, 1.f, 0.f}, {at.x, at.y}, white}};
+    const gfx::Vertex quad[6] = {c[0], c[1], c[2], c[0], c[2], c[3]};
+    gfx::draw(quad,
+              glm::mat4{1.f},
+              {.shade = gfx::Shade::Texture, .blend = gfx::Blend::Opaque, .depthTest = false, .depthWrite = false},
+              st.canvas.tex);
+    for (const Pointer& ptr : st.ptrs)
+    {
+        if (!ptr.hit.valid || ptr.hit.panel != i)
+        {
+            continue;
+        }
+        // The arrow where the pointer is (his mockup: the flat screen's cursor; in a headset under the laser's spot).
+        const float W = static_cast<float>(pixels.x), H = static_cast<float>(pixels.y);
+        flatholster::drawCursorArrow({ptr.hit.face.x * W, ptr.hit.face.y * H},
+                                     za::max(W / za::max(p.view.z - p.view.x, 1.f) * 12.f, 8.f),
+                                     [W, H](float x, float y)
+        { return glm::vec3{x / W * 2.f - 1.f, 1.f - y / H * 2.f, 0.f}; },
+                                     1.f);
+    }
+    gfx::end2D();
+}
+
 void render()
 {
     if (!usable() || key_dest != key_game || st.panels.empty())
@@ -1140,9 +1182,25 @@ void render()
     glm::vec3 eye, fwd;
     viewRay(eye, fwd);
     const int canvasWide = canvasWidth();
-    for (int i = 0; i < static_cast<int>(st.panels.size()); i++)
+    // The panels a pointer is on first (a click shows in the next frame), then the others, one menu drawn a frame, in
+    // turn (a setting changed under several: the others a frame later each). A first drawing never waits.
+    const int count = static_cast<int>(st.panels.size());
+    const int turn  = st.nextPanel;
+    bool      spent = false;
+    for (int k = 0; k < count * 2; k++)
     {
-        Panel& p = st.panels[i];
+        const bool others  = k >= count;
+        const int  i       = others ? (turn + k) % count : k;
+        Panel&     p       = st.panels[i];
+        bool       pointed = false;
+        for (const Pointer& ptr : st.ptrs)
+        {
+            pointed = pointed || (ptr.hit.valid && ptr.hit.panel == i);
+        }
+        if (pointed == others)
+        {
+            continue;
+        }
         if (!shown(p) || (p.drawn && glm::distance(eye, p.origin) > za::max(vr_worldui_draw_distance.value, 64.f)))
         {
             continue;
@@ -1154,57 +1212,80 @@ void render()
         // Drawn again only when what it shows changed (brief worldui3: "redraw a panel only when something changed (its
         // page's values, hover, press)"), or now and then (vr_worldui_refresh: anything else its page shows), and not
         // through a wall (the first drawing aside: its size).
-        bool     held = false;
-        unsigned look = (cvar_changes * 2654435761u) ^ (p.bindScreen ? bindsetup::worldLook() : menu::worldLook(i)) ^
-                        (static_cast<unsigned>(canvasWide) << 20) ^ (vrActive() ? 0x5bd1e995u : 0u);
-        LookParts parts{cvar_changes, look ^ (cvar_changes * 2654435761u), 0u, 0u}; // (the reason's, not the decision's)
+        bool      held  = false;
+        unsigned  arrow = 0u;
+        LookParts parts{cvar_changes,
+                        (p.bindScreen ? bindsetup::worldLook() : menu::worldLook(i)) ^
+                            (static_cast<unsigned>(canvasWide) << 20) ^ (vrActive() ? 0x5bd1e995u : 0u),
+                        0u};
         for (const Pointer& ptr : st.ptrs)
         {
             held = held || (ptr.held && ptr.heldPanel == i);
             if (ptr.hit.valid && ptr.hit.panel == i)
             {
                 const int at = static_cast<int>(ptr.hit.face.x * 512.f) * 4096 + static_cast<int>(ptr.hit.face.y * 512.f);
-                look          = (look ^ static_cast<unsigned>(at + 1) ^ (ptr.held ? 0x80000000u : 0u)) * 16777619u;
-                parts.pointer = (parts.pointer ^ static_cast<unsigned>(at + 1)) * 16777619u;
-                parts.held    = parts.held * 2u + (ptr.held ? 2u : 1u);
+                arrow      = (arrow ^ static_cast<unsigned>(at + 1)) * 16777619u;
+                parts.held = parts.held * 2u + (ptr.held ? 1u : 0u);
             }
         }
-        const float refresh = vr_worldui_refresh.value;
-        const bool  stale   = refresh > 0.f && realtime - p.drawnAt >= static_cast<double>(refresh);
-        if (p.drawn && look == p.look && !stale)
+        // (The binding screen draws from the pointer's place itself.)
+        const unsigned look = ((parts.settings * 2654435761u) ^ parts.menu ^ (p.bindScreen ? arrow : 0u)) * 16777619u ^
+                              parts.held;
+        const float    refresh = vr_worldui_refresh.value;
+        const bool     stale   = refresh > 0.f && realtime - p.drawnAt >= static_cast<double>(refresh);
+        const bool     changed = !p.drawn || look != p.look || stale;
+        if (!changed && arrow == p.arrow)
         {
             continue;
         }
+        const bool menuToo = changed || p.canvasSerial != st.canvasSerial; // (its menu is no longer the canvas's)
+        if (menuToo && spent && p.drawn && others)
+        {
+            continue; // (its turn comes)
+        }
         // (idlecost) A panel found hidden by a wall is not traced again every frame while nothing changed: only once
         // its look or the eye (hiddenMoved) has.
-        const bool hiddenStill = vr_worldui_cull.value != 0.f && look == p.hiddenLook &&
-                                 glm::distance(eye, p.hiddenEye) < hiddenMoved;
-        const int  tracesWere  = idleStats.traces;
-        const bool hidden      = p.drawn && (hiddenStill || !seenFrom(p, eye));
+        const unsigned seenLook    = look ^ arrow;
+        const bool     hiddenStill = vr_worldui_cull.value != 0.f && seenLook == p.hiddenLook &&
+                                     glm::distance(eye, p.hiddenEye) < hiddenMoved;
+        const int      tracesWere  = idleStats.traces;
+        const bool     hidden      = p.drawn && (hiddenStill || !seenFrom(p, eye));
         idleStats.traces0 += i == 0 ? idleStats.traces - tracesWere : 0;
         if (hidden)
         {
             if (!hiddenStill)
             {
-                p.hiddenLook = look;
+                p.hiddenLook = seenLook;
                 p.hiddenEye  = eye;
             }
+            continue;
+        }
+        const double began = profile::nowSeconds();
+        p.hiddenEye        = glm::vec3{1e9f};
+        p.arrow            = arrow;
+        if (!menuToo)
+        {
+            drawFace(p, i);
+            p.arrows++;
+            p.arrowsCounted++;
+            p.arrowMs += (profile::nowSeconds() - began) * 1000.0;
             continue;
         }
         const RedrawReason reason = !p.drawn                                 ? RedrawReason::First
                                     : parts.settings != p.lookParts.settings ? RedrawReason::Settings
                                     : parts.menu != p.lookParts.menu         ? RedrawReason::Menu
-                                    : parts.held != p.lookParts.held && parts.pointer && p.lookParts.pointer
-                                        ? RedrawReason::Held
-                                    : look != p.look ? RedrawReason::Pointer
-                                                     : RedrawReason::Timer;
-        const double       began  = profile::nowSeconds();
+                                    : parts.held != p.lookParts.held         ? RedrawReason::Held
+                                    : look != p.look ? (p.bindScreen ? RedrawReason::Pointer : RedrawReason::Menu)
+                                    : stale          ? RedrawReason::Timer
+                                                     : RedrawReason::Pointer;
         p.redrawsBy[static_cast<int>(reason)]++;
         p.lookParts = parts;
-        p.hiddenEye = glm::vec3{1e9f};
         p.look      = look;
         p.drawnAt   = realtime;
         p.redraws++;
+        spent        = true;
+        st.nextPanel = others ? (i + 1) % count : st.nextPanel;
+        st.canvasSerial++;
         idleStats.redrawn++;
         idleStats.redrawn0 += i == 0 ? 1 : 0;
         float t[4]{}; // the menu's canvas transform as drawn: scale x, y, offset x, y (to the canvas's -1..1)
@@ -1257,32 +1338,9 @@ void render()
         }
         p.facePixels = pixels;
         size(p);
-        gfx::begin2D(p.face, pixels.x, pixels.y);
-        const glm::vec4   white{1.f};
-        const gfx::Vertex c[4]    = {{{-1.f, -1.f, 0.f}, {u0, vBottom}, white},
-                                     {{1.f, -1.f, 0.f}, {u1, vBottom}, white},
-                                     {{1.f, 1.f, 0.f}, {u1, vTop}, white},
-                                     {{-1.f, 1.f, 0.f}, {u0, vTop}, white}};
-        const gfx::Vertex quad[6] = {c[0], c[1], c[2], c[0], c[2], c[3]};
-        gfx::draw(quad,
-                  glm::mat4{1.f},
-                  {.shade = gfx::Shade::Texture, .blend = gfx::Blend::Opaque, .depthTest = false, .depthWrite = false},
-                  st.canvas.tex);
-        for (const Pointer& ptr : st.ptrs)
-        {
-            if (!ptr.hit.valid || ptr.hit.panel != i)
-            {
-                continue;
-            }
-            // The arrow where the pointer is (his mockup: the flat screen's cursor; in a headset under the laser's spot).
-            const float W = static_cast<float>(pixels.x), H = static_cast<float>(pixels.y);
-            flatholster::drawCursorArrow({ptr.hit.face.x * W, ptr.hit.face.y * H},
-                                         za::max(W / za::max(p.view.z - p.view.x, 1.f) * 12.f, 8.f),
-                                         [W, H](float x, float y)
-            { return glm::vec3{x / W * 2.f - 1.f, 1.f - y / H * 2.f, 0.f}; },
-                                         1.f);
-        }
-        gfx::end2D();
+        st.canvasClip  = {u0, vTop, u1, vBottom};
+        p.canvasSerial = st.canvasSerial;
+        drawFace(p, i);
         p.drawn = true;
 
         const double ms = (profile::nowSeconds() - began) * 1000.0;
@@ -1637,7 +1695,8 @@ void redraws_f()
         if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "reset"))
         {
             p.redrawsBy = {};
-            p.redrawMs = p.redrawWorstMs = 0.0;
+            p.redrawMs = p.redrawWorstMs = p.arrowMs = 0.0;
+            p.arrowsCounted                          = 0;
             continue;
         }
         int total = 0;
@@ -1647,7 +1706,12 @@ void redraws_f()
             Con_Printf(" %s %d", redrawReasonNames[r], p.redrawsBy[r]);
             total += p.redrawsBy[r];
         }
-        Con_Printf("; %d in all, mean %.2f ms, worst %.2f ms\n", total, total ? p.redrawMs / total : 0.0, p.redrawWorstMs);
+        Con_Printf("; %d in all, mean %.2f ms, worst %.2f ms; the arrow alone %d, mean %.2f ms\n",
+                   total,
+                   total ? p.redrawMs / total : 0.0,
+                   p.redrawWorstMs,
+                   p.arrowsCounted,
+                   p.arrowsCounted ? p.arrowMs / p.arrowsCounted : 0.0);
     }
 }
 
@@ -2398,7 +2462,7 @@ struct PanelsTest
     int           savedPage{-1};
     float         wasRefresh{1.f};
     float         wasDropdown{0.f};
-    int           before{0}, othersBefore{0};
+    int           before{0}, othersBefore{0}, arrowsBefore{0};
     float         v{0.f}, x{0.f};
     int           ticksBefore{0};
     int           selection{-1};
@@ -2699,6 +2763,7 @@ void panelsTestFrame()
             if (t.frames == 3)
             {
                 t.before       = st.panels[0].redraws;
+                t.arrowsBefore = st.panels[0].arrows;
                 t.othersBefore = totalRedraws() - t.before;
             }
             if (t.frames < 3)
@@ -2710,9 +2775,12 @@ void panelsTestFrame()
                 mock.face.x += 0.04f;
                 return;
             }
-            t.tally.check(st.panels[0].redraws - t.before >= 8 && totalRedraws() - st.panels[0].redraws == t.othersBefore,
+            // (Its rows under the pointer are the same all along: the arrow alone is drawn again.)
+            t.tally.check(st.panels[0].arrows - t.arrowsBefore >= 8 && st.panels[0].redraws - t.before <= 2 &&
+                              totalRedraws() - st.panels[0].redraws == t.othersBefore,
                           name,
-                          va("the pointer moving on a panel: it drawn again %d times in 10 frames, the others %d",
+                          va("the pointer moving on a panel: its arrow drawn again %d times in 10 frames, its menu %d, the others %d",
+                             st.panels[0].arrows - t.arrowsBefore,
                              st.panels[0].redraws - t.before,
                              totalRedraws() - st.panels[0].redraws - t.othersBefore));
             mock.face = {0.5f, 0.5f};
