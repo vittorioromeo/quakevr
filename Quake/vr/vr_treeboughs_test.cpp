@@ -621,7 +621,7 @@ void testFrame()
                 return;
             }
             check(litNow().lights == 0 && blazes().empty(), va("burnt out, its light is gone (%d frames on)", t.frames));
-            check(t.lightMost > 1.f && t.lightFirst < t.lightMost * 0.15f,
+            check(t.lightMost > vr_tree_burn_light.value && t.lightFirst < t.lightMost * 0.15f,
                   va("burning, it lights what is round it: from %.2f up to %.2f", t.lightFirst, t.lightMost));
             check(t.lightHigh - t.lightLow > 40.f,
                   va("the light goes up the tree with the fire (%.0f units)", t.lightHigh - t.lightLow));
