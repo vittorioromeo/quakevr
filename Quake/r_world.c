@@ -1226,7 +1226,14 @@ static void R_DrawBrushModels_Real (entity_t **ents, int count, brushpass_t pass
 	// QVR: the opaque world and brush models' depth first (the same draws, depth only), so that their costly shading
 	// (parallax, bumps, the lights' shadows) runs once a pixel, for the nearest surface only, not for the ones drawn
 	// over later. The vertex shader's gl_Position is invariant: the same depths, which the shading pass then passes.
-	if (pass == BP_SOLID && !translucent)
+	// Not on the Quest: there it costs more than it saves (0.15-0.74 ms of the GPU in the hub, ROUND28 "questprepass"), but for
+	// the parallax depth write, whose shading is bounded by its depths.
+#ifdef __ANDROID__
+	const qboolean prepass = r_framedata.parallax2[3] > 0.f;
+#else
+	const qboolean prepass = true;
+#endif
+	if (prepass && pass == BP_SOLID && !translucent)
 	{
 		VR_GPUZoneBegin ("depth prepass"); // QVR: a GL debug group (vr_gl_markers); profiling builds: a GPU zone with vr_tracy_gpu_detail
 		const int  holes      = VR_GeomodBoxesCount () + VR_GeomodHolesWarm (cl.worldmodel, r_framecount); // QVR: the carved world's boxes (vr/vr_geomod_draw.cpp): while any are, the pre-pass discards the world's own fragments in them too (world_depth_holes), else their depth keeps the crater occluded; a world's first frame too (grassblast: the program's first draw behind the loading screen, not at the first crater)
