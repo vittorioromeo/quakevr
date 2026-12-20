@@ -12,6 +12,7 @@
 #include "keys.h"
 #include "screen.h"
 #include "Zancle/Vocabulary/Span.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
 #include "vr_bindsetup.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_main.hpp"
@@ -24,6 +25,7 @@
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
+#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_api_phys.h"
@@ -39,6 +41,21 @@ namespace
 
 constexpr const char* flatToken = "{flat}";
 constexpr const char* keyToken  = "{key:";
+constexpr const char* fgToken   = "{fg:";
+
+// What a "{fg:<what>}" token says by vr_forcegrab_button (0 the trigger, 1 the grip, 2 either), its board's line breaks in.
+struct ForceGrabWords
+{
+    const char* token;
+    const char* words[3];
+};
+constexpr ForceGrabWords forceGrabWords[] =
+    {{"{fg:button}", {"{btn:trigger}trigger", "{btn:grip}grip", "{btn:trigger}trigger or {btn:grip}grip"}},
+     {"{fg:catch}", {"{btn:grip}Grip as it arrives.", "Keep gripping to catch it.", "{btn:grip}Grip as it arrives."}},
+     {"{fg:board}",
+      {"flick your hand back; {btn:grip}grip\nas it reaches you to catch it.",
+       "flick your hand back; keep\ngripping to catch it.",
+       "flick your hand back; {btn:grip}grip\nas it reaches you to catch it."}}};
 
 // The commands a message may name, and what an unbound one is called ("[Jump: not bound]").
 struct CommandName
@@ -200,6 +217,16 @@ void appendKeyFor(za::String& out, const char* what)
     appendUnbound(out, label);
 }
 
+// Every "{fg:...}" token of `s` as its words.
+void fillForceGrab(za::String& s)
+{
+    const int mode = za::clamp(static_cast<int>(vr_forcegrab_button.value), 0, 2);
+    for (const ForceGrabWords& w : forceGrabWords)
+    {
+        s.replaceAllOccurrences(w.token, w.words[mode]);
+    }
+}
+
 // The test's state (test_f, frame).
 struct TestRun
 {
@@ -220,7 +247,7 @@ void keyText(za::String& out, int key)
 
 bool has(const char* text)
 {
-    return text && (ZA_STRSTR(text, flatToken) || ZA_STRSTR(text, keyToken) ||
+    return text && (ZA_STRSTR(text, flatToken) || ZA_STRSTR(text, keyToken) || ZA_STRSTR(text, fgToken) ||
                     !ZA_STRNCMP(text, vrOnlyToken, ZA_STRLEN(vrOnlyToken)));
 }
 
@@ -269,6 +296,7 @@ za::String expand(const char* text)
         appendKeyFor(out, what);
         from = end + 1;
     }
+    fillForceGrab(out);
     return out;
 }
 
@@ -280,6 +308,7 @@ unsigned signature()
     mix(vrActive() ? 1u : 0u);
     mix(flatplay::active() ? 1u : 0u);
     mix(static_cast<unsigned>(key_bindgeneration));
+    mix(static_cast<unsigned>(static_cast<int>(vr_forcegrab_button.value)));
     for (const cvar_t* c : flatplay::keyCvars())
     {
         for (const char* s = c->string; *s; s++)
@@ -354,6 +383,20 @@ void runTest()
         const za::String g = tips::shownTextOf("t2_grenade");
         check(t, contains(g, "pouch on your lower") && !contains(g, "'"), "headset wording", g.cStr());
         check(t, expand("A{flat}B") == za::String{"A"}, "split", "the headset's part before {flat}");
+        // The force grab's words follow its button (vr_forcegrab_button): lesson 5's tip and board.
+        const za::String buttonWas{vr_forcegrab_button.string};
+        const char* names[3]{"{btn:trigger}trigger and", "{btn:grip}grip and", "{btn:trigger}trigger or {btn:grip}grip and"};
+        for (int mode = 0; mode < 3; mode++)
+        {
+            Cvar_SetValueQuick(&vr_forcegrab_button, static_cast<float>(mode));
+            const za::String tip = tips::shownTextOf("t2_forcegrab"), board = boardText("GRAB: close your hand");
+            check(t, contains(tip, names[mode]) && contains(tip, "Keep gripping") == (mode == 1), "force grab tip", tip.cStr());
+            check(t,
+                  contains(board, names[mode]) && contains(board, "keep\ngripping") == (mode == 1),
+                  "force grab board",
+                  board.cStr());
+        }
+        Cvar_SetQuick(&vr_forcegrab_button, buttonWas.cStr());
     }
     else
     {

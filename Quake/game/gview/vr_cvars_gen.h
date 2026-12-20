@@ -2351,6 +2351,7 @@ struct qgv_vr_cvars_gen
 	float cvarh_vr_adgun_tank_worn_enforcer_pitch; // 88032
 	float cvarh_vr_adgun_tank_worn_enforcer_yaw; // 88033
 	float cvarh_vr_adgun_tank_worn_enforcer_roll; // 88034
+	float cvarh_vr_forcegrab_button; // 88035
 };
 
 #endif

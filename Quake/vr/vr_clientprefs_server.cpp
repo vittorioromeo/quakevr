@@ -63,6 +63,13 @@ seat::PerConnection<Received, seat::Replication::Authoritative> received{"client
 
 constexpr float prefMost = 1e9f; // a preference's magnitude at most (none is near it)
 
+// Preference `i`'s default (an older client sends none for one added since).
+[[nodiscard]] float defaultOf(int i)
+{
+    const cvar_t* var = catalogue().vars[i];
+    return var && var->default_string ? Q_atof(var->default_string) : 0.f;
+}
+
 // "vr_prefs <version> <count> <value>...": a client's preferences (send), kept for his slot.
 void prefs_f()
 {
@@ -70,15 +77,16 @@ void prefs_f()
     {
         return;
     }
-    const int slot = static_cast<int>(host_client - svs.clients);
-    if (slot < 0 || slot >= MAX_SCOREBOARD || Q_atoi(Cmd_Argv(1)) != prefsCommandVersion ||
-        Q_atoi(Cmd_Argv(2)) != prefCount || Cmd_Argc() != 3 + prefCount)
+    const int slot  = static_cast<int>(host_client - svs.clients);
+    const int count = Q_atoi(Cmd_Argv(2));
+    if (slot < 0 || slot >= MAX_SCOREBOARD || Q_atoi(Cmd_Argv(1)) != prefsCommandVersion || count < prefCountFirst ||
+        count > prefCount || Cmd_Argc() != 3 + count)
     {
         return;
     }
     for (int i = 0; i < prefCount; i++)
     {
-        const float v = Q_atof(Cmd_Argv(3 + i));
+        const float v = i < count ? Q_atof(Cmd_Argv(3 + i)) : defaultOf(i);
         // (not finite: 0 -- Q_atof gives infinity for a number of 40 digits; and within what an int holds: the rates
         // are cast to one, vr_netsnap.cpp, vr_voicerelay.cpp)
         received.get(slot).values[i] = ZA_ISFINITE(v) ? za::clamp(v, -prefMost, prefMost) : 0.f;

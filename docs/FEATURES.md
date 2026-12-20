@@ -131,7 +131,9 @@ setting: *Swap Stick Functions* (the right stick moves), *Wrist Gadget Arm* and 
 Point an open, empty hand at a weapon, backpack, or ammo or health box. It glows and sparkles. Pull the trigger to
 lock on, then flick your hand back or up. The item flies to you in an arc and arrives in about half a second, handle
 first. Close your hand (grip) as it arrives to catch it. Too early or too late, and it drops at your feet. It flies
-through walls, so it can't get stuck. Settings: Carrying and Throwing > *Force Grab*, and *Force Grab* on the main page.
+through walls, so it can't get stuck. *Force Grab Button* set to Grip does it all with the grip, as in Half-Life: Alyx:
+squeeze, flick, and keep it squeezed (or squeeze again) to catch; things in reach, holsters and ledges are gripped
+first. Either: both buttons work. Settings: Carrying and Throwing > *Force Grab*, and *Force Grab* on the main page.
 
 ## Melee
 

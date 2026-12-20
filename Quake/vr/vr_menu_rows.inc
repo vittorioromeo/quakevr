@@ -13326,6 +13326,14 @@ QVR_SLIDER(vr_forcegrab_saturation,
 
 // vr_menu.cpp: pageForceGrab
 QVR_TOGGLE(vr_forcegrab_mode, "Force Grab", "Pull pickups and weapons to your hand from afar.")
+QVR_CYCLE(vr_forcegrab_button,
+          "Force Grab Button",
+          "Trigger: point an empty hand at a thing, hold the trigger, flick the hand back, then grip to catch it. Grip: the "
+          "same with the grip alone: squeeze, flick, and keep it squeezed (or squeeze again) to catch. A thing in reach, a "
+          "holster or a ledge is gripped first. Either: both work.",
+          {0.f, "Trigger"},
+          {1.f, "Grip"},
+          {2.f, "Either"})
 QVR_TOGGLE(vr_forcegrab_bodies_block,
            "Bodies Block",
            "An enemy (or a body) between your hand and an object hides it from the force grab, as a wall does. "

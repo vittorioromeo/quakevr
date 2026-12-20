@@ -358,6 +358,10 @@ vr_pickup_test   24       vr_itemrules_test.cpp             ad_crucial's lift1 w
 vr_pickup_test   25       vr_pickup_test.cpp                vrtutorial's lesson 13 after a multiplayer scene: a single-player game, the SPIKE shooter's spike battable (VR_Deflect_IsProjectile), the GRENADE's a VR grenade, the pit deadly within 1 s (VR_TutPitTest_Start; Misc/quakevr/tutorial_start_test.sh)
 vr_pickup_test   26       vr_fgaim_test.cpp                 forcegrab3 (map vrtutorial): the force grab's aim from scripted hand poses at the shelf kit: pointing (taken), an open palm facing it (taken), facing away or gripped (not), 19 degrees off (taken; not at the old cone of 15), the shelf between (not); room 5's floor in reach at 200 and 260 (VR_FgAimTest_Run)
 vr_pickup_test   27       vr_fgaim_test.cpp                 forcegrab3 (map vrtutorial): live, the mock's main hand held up open, palm to the shelf kit, fingers up: the trigger and a flick pull the kit to the hand, a screenshot halfway (VR_FgAimTest_Start; Misc/quakevr/forcegrab_aim_test.sh)
+vr_pickup_test   28       vr_fgaim_test.cpp                 gripgrab (map vrtutorial): vr_forcegrab_button 0, 1, 2 on the shelf kit from scripted hand states: lock, let go, flick, a held grip swept over it, a holster, a climb, a body, a punch, the hand free for what is near (VR_FgButtonTest_Run; Misc/quakevr/forcegrab_button_test.sh)
+vr_pickup_test   29       vr_fgaim_test.cpp                 gripgrab, live: the shelf kit pulled by the grip, caught with the grip kept closed (as 27; the same script)
+vr_pickup_test   30       vr_fgaim_test.cpp                 gripgrab, live: ..., the grip opened after the flick and closed again as the kit arrives
+vr_pickup_test   31       vr_fgaim_test.cpp                 gripgrab, live: a kit in the hand's reach gripped, the shelf kit it aims at left alone
 
 vr_reload_test   1        vr_reload_test.cpp                (VRIsHandEmpty)
 vr_reload_test   2        vr_reload_test.cpp                (VR_Reload_IsRound)

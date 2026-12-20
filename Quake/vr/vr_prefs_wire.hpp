@@ -11,7 +11,8 @@ namespace qvr::clientprefs::wire
 
 // The per-player preferences: settings of how a player's own hands and controls work that the server's QC reads (each
 // of them through cvar_hget). Balance stays the server's (server rules: vr_serverrules.cpp, B6); what only his own
-// client reads needs no sending. The list's order is the "vr_prefs" command's: QVR_NET_VERSION changes with it.
+// client reads needs no sending. The list's order is the "vr_prefs" command's: QVR_NET_VERSION changes with it, except
+// for one added at its end (prefCountFirst, below).
 inline constexpr const char* prefNames[] = {
     // how he holds the guns (each hand's aim)
     "vr_gunangle",
@@ -70,7 +71,9 @@ inline constexpr const char* prefNames[] = {
     // his link: the most the server sends him a second (B12, vr_netsnap.cpp)
     "vr_net_rate",
     // his armour's look: its plates on his body or not (QC vr_playerplates.qc; splitmenu: each splitscreen player's own)
-    "vr_player_plates"};
+    "vr_player_plates",
+    // the force grab's button (gripgrab)
+    "vr_forcegrab_button"};
 constexpr int prefCount = static_cast<int>(sizeof(prefNames) / sizeof(prefNames[0]));
 // A preference's place in prefNames by name, at compile time (-1: none).
 [[nodiscard]] constexpr int prefIndex(const char* name)
@@ -95,7 +98,12 @@ constexpr int prefCount = static_cast<int>(sizeof(prefNames) / sizeof(prefNames[
 // it without the search.
 constexpr int netRatePref = prefIndex("vr_net_rate");
 static_assert(netRatePref >= 0, "vr_net_rate is a per-player preference");
-constexpr int prefsCommandVersion = 1; // "vr_prefs <version> <count> <values>": another version's or count's is ignored
+constexpr int prefsCommandVersion = 1; // "vr_prefs <version> <count> <values>": another version's is ignored
+// The list's length as QVR_NET_VERSION 76 first had it. A server of that version ignores a list of any other length, so
+// a client sends this much always, then the whole list too while a later preference is not at its default; a server
+// takes any length from this on, the rest at their defaults. (Raising QVR_NET_VERSION: this back to prefCount.)
+constexpr int prefCountFirst = prefIndex("vr_player_plates") + 1;
+static_assert(prefCountFirst > 0 && prefCountFirst <= prefCount, "the first list is the list's beginning");
 
 // The rig (B3): each hand's fist as this client poses it (held::fist: spheres in the hand's frame, world units), in
 // 64ths of a unit, up as "vr_rig <version> <hand> <total> <first> <hex>" (4 shorts a sphere, at most rigChunk spheres

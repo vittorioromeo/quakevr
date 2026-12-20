@@ -29124,7 +29124,7 @@
 {
 "classname" "func_worldtext_banner"
 "origin" "4940 1056 -64"
-"worldtext" "GRAB: close your hand round it.\n\nFORCE GRAB: point at something far,\nhold the {btn:trigger}trigger and\nflick your hand back; {btn:grip}grip\nas it reaches you to catch it.\n\nCOLLECT: put it in a holster,\nyour pouch, or over your shoulder\ninto your pack.{flat}FORCE GRAB: point at something far\nand press {key:vr_flat_key_grab}: it flies to you.\nA kit or a box is taken at once.\n\nDROP: {key:vr_flat_key_throw} lets go of what you hold."
+"worldtext" "GRAB: close your hand round it.\n\nFORCE GRAB: point at something far,\nhold the {fg:button} and\n{fg:board}\n\nCOLLECT: put it in a holster,\nyour pouch, or over your shoulder\ninto your pack.{flat}FORCE GRAB: point at something far\nand press {key:vr_flat_key_grab}: it flies to you.\nA kit or a box is taken at once.\n\nDROP: {key:vr_flat_key_throw} lets go of what you hold."
 "worldtext_halign" "1"
 "worldtext_scale" "0.42"
 "angle" "180"
@@ -29142,7 +29142,7 @@
 "classname" "func_vr_tip"
 "origin" "4880 1400 -68"
 "tipname" "t2_forcegrab"
-"message" "Point at the kit on the shelf, hold\nthe {btn:trigger}trigger and flick your hand back:\nit flies to you. {btn:grip}Grip as it arrives.{flat}Point at the kit on the shelf and\npress {key:vr_flat_key_grab}: it flies to you."
+"message" "Point at the kit on the shelf, hold\nthe {fg:button} and flick your hand back:\nit flies to you. {fg:catch}{flat}Point at the kit on the shelf and\npress {key:vr_flat_key_grab}: it flies to you."
 "distance" "253"
 }
 // entity 140

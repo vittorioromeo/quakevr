@@ -7,6 +7,8 @@
 //     and words, "{btn:mouse4}Mouse 4": vr_ctrlicons.hpp); "{key:<command>}": the first key bound to a
 //     command (+jump: SPACE; in flat play not one of the keys flat play reads itself, VR_FlatKeyOwned); none bound:
 //     "[<what>: not bound]" (a flat key's Controls label, else the command).
+//   - "{fg:button}", "{fg:catch}", "{fg:board}": the force grab's button as the player set it
+//     (vr_forcegrab_button: the trigger, the grip, either) and how it catches, a tip's and a board's words;
 //   - "{vronly}" first (a button's label, func_button's worldtext): a headset's thing. With a headset nothing; without
 //     one (flat-screen play, or the headset's session over: "playing flat") the label is greyed ("{off}" put first:
 //     worldtext::WorldText::greyed) and the server lets the player press the button no more (flatpress::refuses), nor

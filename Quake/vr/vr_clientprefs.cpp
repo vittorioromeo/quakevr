@@ -261,18 +261,35 @@ void send(const SeatCtx& ctx)
     {
         return;
     }
-    char text[1024];
-    int  n = q_snprintf(text, sizeof(text), "vr_prefs %d %d", prefsCommandVersion, prefCount);
-    for (int i = 0; i < prefCount && n > 0 && n < static_cast<int>(sizeof(text)); i++)
+    // The first list, then the whole one if a later preference is not at its default (prefCountFirst).
+    bool later = false;
+    for (int i = prefCountFirst; i < prefCount; i++)
     {
-        n += q_snprintf(text + n, sizeof(text) - static_cast<za::SizeT>(n), " %g", now[i]);
+        const cvar_t* var = prefs.vars[i];
+        later             = later || now[i] != (var && var->default_string ? Q_atof(var->default_string) : 0.f);
     }
-    if (!qvr::client::roomForCommand(n))
+    char      text[2][1024];
+    const int lists = later ? 2 : 1;
+    int       room  = 0;
+    for (int k = 0; k < lists; k++)
+    {
+        const int count = k == 0 ? prefCountFirst : prefCount;
+        int       n     = q_snprintf(text[k], sizeof(text[k]), "vr_prefs %d %d", prefsCommandVersion, count);
+        for (int i = 0; i < count && n > 0 && n < static_cast<int>(sizeof(text[k])); i++)
+        {
+            n += q_snprintf(text[k] + n, sizeof(text[k]) - static_cast<za::SizeT>(n), " %g", now[i]);
+        }
+        room += n + 2; // (its byte and its end)
+    }
+    if (!qvr::client::roomForCommand(room))
     {
         return; // (no room: the next frame)
     }
-    MSG_WriteByte(&cls.message, clc_stringcmd);
-    MSG_WriteString(&cls.message, text);
+    for (int k = 0; k < lists; k++)
+    {
+        MSG_WriteByte(&cls.message, clc_stringcmd);
+        MSG_WriteString(&cls.message, text[k]);
+    }
     ZA_MEMCPY(state.lastSent, now, sizeof(now));
     state.sent     = true;
     state.nextSend = realtime + static_cast<double>(za::max(vr_net_avatarcal_interval.value, 0.f));

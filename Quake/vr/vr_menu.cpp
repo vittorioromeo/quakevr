@@ -1165,6 +1165,7 @@ int doomPageGeneration = -1; // the WAD search the Doom page's rows were built f
 {
     return {
         row(opt::vr_forcegrab_mode),
+        row(opt::vr_forcegrab_button),
         row(opt::vr_forcegrab_bodies_block),
         row(opt::vr_forcegrab_catch_late),
         row(opt::vr_forcegrab_eligible_particles),

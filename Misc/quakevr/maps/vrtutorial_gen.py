@@ -1531,14 +1531,14 @@ def build_room5():
                    "in a holster: at your hips,", "over your shoulders."]), r["x1"] - 4, 1376, LOW + 150, 180, "0.55")
     # (right of the exit door, seen from the room: it covered the door)
     banner(N.join(["GRAB: close your hand round it.", "", "FORCE GRAB: point at something far,",
-                   "hold the {btn:trigger}trigger and", "flick your hand back; {btn:grip}grip",
-                   "as it reaches you to catch it.", "", "COLLECT: put it in a holster,",
+                   "hold the {fg:button} and", "{fg:board}", "", "COLLECT: put it in a holster,",
                    "your pouch, or over your shoulder", "into your pack."]),
            r["x1"] - 4, 1056, LOW + 80, 180, "0.42")
     tip("t2_health", "You are hurt. Take a health kit:" + N + "{btn:grip}grip it, then hold it to your belly" + N +
         "or a holster.", 4544, 1380, LOW + 70, 200)
-    tip("t2_forcegrab", "Point at the kit on the shelf, hold" + N + "the {btn:trigger}trigger and flick your hand back:" + N +
-        "it flies to you. {btn:grip}Grip as it arrives.", 4880, 1400,
+    # ({fg:...}: the force grab's button as he set it, vr_forcegrab_button; vr_msgtokens.hpp)
+    tip("t2_forcegrab", "Point at the kit on the shelf, hold" + N + "the {fg:button} and flick your hand back:" + N +
+        "it flies to you. {fg:catch}", 4880, 1400,
         LOW + 76, 220)
     # where the fall lands: the wrist gadget
     with late():
