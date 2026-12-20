@@ -60,7 +60,7 @@ namespace
 {
 
 constexpr int         kUpscaleDlss = 4; // vr_flat_upscale's DLSS
-constexpr int         kSets = 3; // the frames' images in turn: one drawn, one on the GPU, one presented on its beat
+constexpr int         kSets = 2; // the frames' images alternate (the present thread may still copy the last ones)
 constexpr int         kMaxGenerated = 3;
 constexpr const char* kNeedsDlss    = "Needs Upscaling: DLSS (its DLAA mode keeps the full resolution).";
 constexpr const char* kNoDll =

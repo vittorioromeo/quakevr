@@ -203,7 +203,6 @@ struct Bridge
     // the present thread
     HANDLE             threadHandle = nullptr;
     HANDLE             beatTimer    = nullptr; // the present thread's high-resolution waitable timer (nullptr: Sleep's)
-    HANDLE             madeEvent    = nullptr; // the present thread's wait for a job's images (Bridge::ready)
     CRITICAL_SECTION   lock{};
     CONDITION_VARIABLE changed{};
     Job                jobs[kJobs];
@@ -1198,15 +1197,6 @@ DWORD WINAPI presentThread(void*)
         }
         const Job job = bridge.jobs[(bridge.done + 1) % kJobs];
         LeaveCriticalSection(&bridge.lock);
-        // The beat starts once the GPU has made the job's images. With the GPU the limit it runs a frame or more behind
-        // the main thread: timed from the call alone, every image of the job was still waiting for the GPU when its turn
-        // came, and they went out together, the generated one covered by the real one at once (perf3, 2026-12-20: 0.03 ms
-        // apart instead of half a frame). (A lone image has no beat, and the main thread waits for its job: not held.)
-        if (job.count > 1 && bridge.madeEvent && bridge.ready->GetCompletedValue() < job.ready &&
-            SUCCEEDED(bridge.ready->SetEventOnCompletion(job.ready, bridge.madeEvent)))
-        {
-            WaitForSingleObject(bridge.madeEvent, 1000);
-        }
         // The beat: the job's first image (a generated one) on arrival, each next one `spacing` (the real frames'
         // interval / the images) after the one before, the real one last. A job so takes count / (count + 1) of a real
         // frame's interval and the thread waits out the rest for the next one: it never holds the main thread back.
@@ -1638,14 +1628,10 @@ unsigned presentFrames(const Image* images, int count, int interval, double spac
     if (!bridge.threadHandle)
     {
         // (the main thread's presents were on the same present recorder and queue: the thread's follow in order)
-        bridge.beatTimer = CreateWaitableTimerExW(nullptr,
-                                                  nullptr,
-                                                  0x00000002 /* CREATE_WAITABLE_TIMER_HIGH_RESOLUTION */,
-                                                  TIMER_ALL_ACCESS);
-        if (!bridge.madeEvent)
-        {
-            bridge.madeEvent = CreateEventW(nullptr, FALSE, FALSE, nullptr);
-        }
+        bridge.beatTimer    = CreateWaitableTimerExW(nullptr,
+                                                     nullptr,
+                                                     0x00000002 /* CREATE_WAITABLE_TIMER_HIGH_RESOLUTION */,
+                                                     TIMER_ALL_ACCESS);
         bridge.threadHandle = CreateThread(nullptr, 0, presentThread, nullptr, 0, nullptr);
         if (!bridge.threadHandle)
         {
