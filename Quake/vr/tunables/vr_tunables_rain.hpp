@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "5970b1feba64f038")
+#pragma detect_mismatch("qvr_tunables_table", "cfae83fe1e50b44b")
 #endif
 
 namespace qvr
@@ -37,7 +37,7 @@ inline constexpr Tunable vr_rain_budget{"vr_rain_budget", "0.25", tunableValue("
 inline constexpr Tunable vr_rain_volume{"vr_rain_volume", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_rain_open_radius{"vr_rain_open_radius", "420", tunableValue("420")};
 #else
-extern Tunable tunables[3845]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3848]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_rain_density = tunables[3611];
 inline constexpr Tunable& vr_rain_length = tunables[3612];
 inline constexpr Tunable& vr_rain_size = tunables[3613];

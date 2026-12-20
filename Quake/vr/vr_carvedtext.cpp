@@ -31,7 +31,6 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
-#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 
@@ -63,20 +62,27 @@ constexpr int   maxLights = 8; // CutLights
 constexpr int   mapLights = 5; // of them the map's at most, the rest for the moving ones
 
 // How wood is cut (vr_carvedtext_glsl.h's Cut and Paint).
-constexpr float     wallSlope  = 3.f;              // the groove's walls: down so many times as far as across
-constexpr float     floorDepth = 8.f;              // texels (a capital is capTall * grain of them)
-constexpr float     brink      = 0.5f;             // its rounding, texels
-constexpr float     around     = 45.f;             // the light from all round, beside what a map light at 100 gives
-constexpr glm::vec3 charred{0.15f, 0.12f, 0.105f}; // what the cut's inside is multiplied by
+constexpr float floorDepth = 8.f;  // texels (a capital is capTall * grain of them)
+constexpr float brink      = 0.5f; // its rounding, texels
+constexpr float around     = 45.f; // the light from all round, beside what a map light at 100 gives
 
-// The thin dark-wood band round the letters: a stain in the wood, so its own colour and light show through.
-constexpr glm::vec3 bandWood{0.5f, 0.41f, 0.34f};
-constexpr float     bandWidth = 3.5f; // texels
+// How it is burnt (hubgate): what the wood is multiplied by. The stroke is scorched wood with its grain in it, each
+// letter's tone a little its own, and black along the inside of its edge.
+constexpr float     wallSlope = 3.1f; // the groove's walls: down so many times as far as across
+constexpr float     thinner   = 0.1f; // texels the stroke's edges are in from the font's
+constexpr glm::vec3 scorched{0.46f, 0.31f, 0.215f};
+constexpr float     grainShows = 0.85f; // how strongly
+constexpr float     toneVaries = 0.55f; // from letter to letter
+constexpr glm::vec3 burntRim{0.13f, 0.098f, 0.08f};
+constexpr float     rimWidth = 1.35f; // texels
+// A thin stain in the wood round the letters: its own colour and light show through.
+constexpr glm::vec3 stainWood{0.64f, 0.54f, 0.45f};
+constexpr float     stainWidth = 0.6f; // texels
 
 // The cut's edges at its brink, so that it reads as deep from any side: the upper left one in shadow, the lower right
 // one lit, where the char is worn to the wood.
-constexpr glm::vec3 edgeWood{0.64f, 0.525f, 0.42f};
-constexpr float     edgeWidth = 2.f; // texels: a third of a font pixel
+constexpr glm::vec3 edgeWood{0.64f, 0.49f, 0.37f};
+constexpr float     edgeWidth = 1.f; // texels
 
 struct Corner
 {
@@ -88,7 +94,7 @@ struct Corner
 
 struct Ubo
 {
-    glm::vec4 right, up, facing, cut, paint, rim, edge;
+    glm::vec4 right, up, facing, cut, paint, rim, edge, burnt, burn;
     glm::vec4 lights[maxLights];
 };
 
@@ -458,8 +464,10 @@ void drawText(za::SizeT index, const worldtext::WorldText& wt, const glm::vec3& 
     ubo.up         = {up, dim ? 0.55f : 1.f};
     ubo.facing     = {facing, 0.f};
     // A greyed one (a button that can't be used): worn shallow, nearly the surface's own colour.
-    ubo.paint = {dim ? glm::mix(glm::vec3{0.8f}, charred, 0.25f) : charred, around};
-    ubo.rim   = {dim ? glm::mix(glm::vec3{1.f}, bandWood, 0.3f) : bandWood, bandWidth};
+    ubo.paint = {dim ? glm::mix(glm::vec3{0.8f}, scorched, 0.25f) : scorched, around};
+    ubo.rim   = {dim ? glm::mix(glm::vec3{1.f}, stainWood, 0.3f) : stainWood, stainWidth};
+    ubo.burnt = {dim ? glm::mix(glm::vec3{0.75f}, burntRim, 0.25f) : burntRim, 0.f};
+    ubo.burn  = {thinner, rimWidth, grainShows, toneVaries};
     for (int i = 0; i < lit.count; i++)
     {
         ubo.lights[i] = lit.lights[i];
