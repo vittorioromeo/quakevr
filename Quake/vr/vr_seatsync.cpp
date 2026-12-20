@@ -57,9 +57,13 @@ namespace qvr::seat
 namespace
 {
 using namespace qvr::seatsync;
+const seatsync::Fixture& syncHost()
+{
+    return seatobs::fixture().sync;
+}
 int entOf(int seat)
 {
-    return seatobs::identity(seat).entity;
+    return seatobs::fixture().identity(seat).entity;
 }
 enum class Mode
 {
@@ -168,7 +172,7 @@ bool targetsIn(const int s, const int ent, entity_t* out[3])
 // The places: seat 2 put `ahead` units in front of seat 1, facing him (wounds, armour: both see the grunts and each other).
 void faceEachOther(const float ahead)
 {
-    const auto p = seatobs::player(0);
+    const auto p = seatobs::fixture().player(0);
     if (!p)
     {
         return;
@@ -186,7 +190,7 @@ void faceEachOther(const float ahead)
 // crosshair was on the wall behind him and the shotgun's pellets, sent at what the crosshair is on, passed his ear.)
 void lookAtChest(const int s, const seatobs::Player& target)
 {
-    const auto p = seatobs::player(s);
+    const auto p = seatobs::fixture().player(s);
     if (!p || !target)
     {
         return;
@@ -298,7 +302,7 @@ void woundsStage()
                 return;
             }
             Cbuf_AddText("vr_flat_holsters 0; seat 1 impulse 154\n"); // (the shotguns into the hands: split21_test's way)
-            lookAtChest(0, seatobs::player(1)); // (seat 2 has stood on his floor since stage 2: aimed at, not looked level at)
+            lookAtChest(0, seatobs::fixture().player(1)); // (seat 2 has stood on his floor since stage 2: aimed at, not looked level at)
             next();
             return;
         }
@@ -308,7 +312,7 @@ void woundsStage()
                 return;
             }
             {
-                const auto a = seatobs::player(0), b = seatobs::player(1);
+                const auto a = seatobs::fixture().player(0), b = seatobs::fixture().player(1);
                 // PvP (his item 10): seat 1 shoots seat 2 (a real shot at his chest: the pellets' wounds) ...
                 t.health = b ? b.health : 0.f;
                 t.shells = a ? a.ammo_shells : 0.f;
@@ -336,8 +340,8 @@ void woundsStage()
             }
             Cbuf_AddText("seat 1 -attack\n");
             // ... seat 2 strikes seat 1 (a player's blow), and a grunt is struck
-            seatobs::damageEntity(entOf(0), 1, 8.f);
-            t.grunt[0] = spawnGrunt(56.f, 40.f);
+            seatobs::fixture().damageEntity(entOf(0), 1, 8.f);
+            t.grunt[0] = syncHost().spawnGrunt(56.f, 40.f);
             check(t.grunt[0] > 0, "a grunt spawned beside them");
             next();
             return;
@@ -346,7 +350,7 @@ void woundsStage()
             {
                 return;
             }
-            seatobs::damageEntity(t.grunt[0], 0, 6.f);
+            seatobs::fixture().damageEntity(t.grunt[0], 0, 6.f);
             next();
             return;
         case 7:
@@ -355,7 +359,7 @@ void woundsStage()
                 return;
             }
             {
-                const auto a = seatobs::player(0), b = seatobs::player(1);
+                const auto a = seatobs::fixture().player(0), b = seatobs::fixture().player(1);
                 check(b && b.health < t.health,
                       va("seat 1's shot hit seat 2 (health %.0f -> %.0f; seat 1's shells %.0f -> %.0f)",
                          static_cast<double>(t.health),
@@ -396,7 +400,7 @@ void armourStage()
             {
                 return;
             }
-            const auto p = seatobs::player(0);
+            const auto p = seatobs::fixture().player(0);
             if (!p)
             {
                 return;
@@ -409,7 +413,7 @@ void armourStage()
                             p.angles[1]));
             for (int i = 0; i < 4; i++)
             {
-                t.grunt[i] = spawnGrunt(i < 3 ? 160.f : 220.f, i < 3 ? -64.f + 64.f * static_cast<float>(i) : 32.f);
+                t.grunt[i] = syncHost().spawnGrunt(i < 3 ? 160.f : 220.f, i < 3 ? -64.f + 64.f * static_cast<float>(i) : 32.f);
                 // (the beheaded one with no helmet: a helmet stops the head's cut, vr_agarmor_helmet_head)
                 Cbuf_AddText(va("vr_agarmor_set %d 3 %d\n", t.grunt[i], i == 3 ? 1021 : 1023));
             }
@@ -440,20 +444,20 @@ void armourStage()
         {
             // (blows a frame until done: the plates stop or soften each, vr_agarmor_rule) the first gibbed alive, the
             // next two killed (corpses), the last killed by a beheading blow (his item 1: popped, dismembered)
-            const bool done0 = gibbed(t.grunt[0]), dead1 = !alive(t.grunt[1]), dead2 = !alive(t.grunt[2]),
-                       dead3 = !alive(t.grunt[3]);
+            const bool done0 = syncHost().gibbed(t.grunt[0]), dead1 = !syncHost().alive(t.grunt[1]),
+                       dead2 = !syncHost().alive(t.grunt[2]), dead3 = !syncHost().alive(t.grunt[3]);
             if (done0 && dead1 && dead2 && dead3)
             {
                 next();
                 return;
             }
-            seatobs::damageEntity(done0 ? 0 : t.grunt[0], 0, 300.f);
-            seatobs::damageEntity(dead1 ? 0 : t.grunt[1], 0, 30.f);
-            seatobs::damageEntity(dead2 ? 0 : t.grunt[2], 0, 30.f);
+            seatobs::fixture().damageEntity(done0 ? 0 : t.grunt[0], 0, 300.f);
+            seatobs::fixture().damageEntity(dead1 ? 0 : t.grunt[1], 0, 30.f);
+            seatobs::fixture().damageEntity(dead2 ? 0 : t.grunt[2], 0, 30.f);
             if (!dead3)
             {
-                armDecap(t.grunt[3]);
-                seatobs::damageEntity(t.grunt[3], 0, 30.f);
+                syncHost().armDecap(t.grunt[3]);
+                seatobs::fixture().damageEntity(t.grunt[3], 0, 30.f);
             }
             return;
         }
@@ -462,9 +466,9 @@ void armourStage()
             {
                 return;
             }
-            if (!gibbed(t.grunt[1]))
+            if (!syncHost().gibbed(t.grunt[1]))
             {
-                seatobs::damageEntity(t.grunt[1], 0, 300.f); // the corpse gibbed
+                seatobs::fixture().damageEntity(t.grunt[1], 0, 300.f); // the corpse gibbed
                 return;
             }
             next();
@@ -486,7 +490,7 @@ void armourStage()
                                   i == 0 ? "alive" : "its corpse",
                                   left)))
                     {
-                        const auto      e = info(t.grunt[i]);
+                        const auto      e = syncHost().info(t.grunt[i]);
                         const Scope     in(at(s));
                         const entity_t& ce = cl_entities[t.grunt[i]];
                         Con_Printf("seat_sync_test: grunt %d (entity %d): server %s model %s type %.0f mask %.0f; seat %d draws %s\n",
@@ -553,7 +557,7 @@ void armFloatStage()
             {
                 return;
             }
-            const auto p = seatobs::player(0);
+            const auto p = seatobs::fixture().player(0);
             if (!p)
             {
                 return;
@@ -566,7 +570,7 @@ void armFloatStage()
                             p.angles[1]));
             for (int i = 0; i < 4; i++)
             {
-                t.grunt[i] = spawnGrunt(i < 3 ? 160.f : 220.f, i < 3 ? -64.f + 64.f * static_cast<float>(i) : 32.f);
+                t.grunt[i] = syncHost().spawnGrunt(i < 3 ? 160.f : 220.f, i < 3 ? -64.f + 64.f * static_cast<float>(i) : 32.f);
                 // (the popped and beheaded ones: the cuirass alone, no plate on the limb nor a helmet to stop the cut)
                 Cbuf_AddText(va("vr_agarmor_set %d 3 %d\n", t.grunt[i], i == 0 || i == 3 ? 1 : 1023));
             }
@@ -584,8 +588,8 @@ void armFloatStage()
             {
                 return;
             }
-            knockdown(t.grunt[1]);
-            knockdown(t.grunt[2]);
+            syncHost().knockdown(t.grunt[1]);
+            syncHost().knockdown(t.grunt[2]);
             next();
             return;
         }
@@ -595,7 +599,8 @@ void armFloatStage()
             {
                 return;
             }
-            const bool d0 = !alive(t.grunt[0]), d1 = !alive(t.grunt[1]), d2 = gibbed(t.grunt[2]), d3 = !alive(t.grunt[3]);
+            const bool d0 = !syncHost().alive(t.grunt[0]), d1 = !syncHost().alive(t.grunt[1]),
+                       d2 = syncHost().gibbed(t.grunt[2]), d3 = !syncHost().alive(t.grunt[3]);
             if (d0 && d1 && d2 && d3)
             {
                 next();
@@ -603,15 +608,15 @@ void armFloatStage()
             }
             if (!d0)
             {
-                (void)armLimb(t.grunt[0]);
-                seatobs::damageEntity(t.grunt[0], 0, 30.f);
+                (void)syncHost().armLimb(t.grunt[0]);
+                seatobs::fixture().damageEntity(t.grunt[0], 0, 30.f);
             }
-            seatobs::damageEntity(d1 ? 0 : t.grunt[1], 0, 30.f);
-            seatobs::damageEntity(d2 ? 0 : t.grunt[2], 0, 300.f);
+            seatobs::fixture().damageEntity(d1 ? 0 : t.grunt[1], 0, 30.f);
+            seatobs::fixture().damageEntity(d2 ? 0 : t.grunt[2], 0, 300.f);
             if (!d3)
             {
-                armDecap(t.grunt[3]);
-                seatobs::damageEntity(t.grunt[3], 0, 30.f);
+                syncHost().armDecap(t.grunt[3]);
+                seatobs::fixture().damageEntity(t.grunt[3], 0, 30.f);
             }
             return;
         }
@@ -626,7 +631,7 @@ void armFloatStage()
                     continue;
                 }
                 t.lastFlags[i] = flags;
-                const auto e   = info(t.grunt[i]);
+                const auto e   = syncHost().info(t.grunt[i]);
                 Con_Printf(
                     "seat_sync_test: frame %d grunt %d: server health %.0f model %s; seat 1 flags %d pieces %d, seat 2 flags %d "
                     "pieces %d\n",
@@ -712,14 +717,14 @@ void ropeStage()
             {
                 return;
             }
-            t.startZ = seatobs::player(0).origin[2];
+            t.startZ = seatobs::fixture().player(0).origin[2];
             Cbuf_AddText("seat 1 +forward; seat 1 +lookup\n");
             next();
             return;
         case 5:
         {
             // (on the rope and climbing: the server has him 24 units up; then the samples)
-            const auto p = seatobs::player(0);
+            const auto p = seatobs::fixture().player(0);
             if (!p || p.origin[2] - t.startZ < 24.f)
             {
                 return;
@@ -805,7 +810,7 @@ void watchPlates(const int count)
     SyncTest& t = syncTest;
     for (int i = 0; i < count; i++)
     {
-        const int mask = serverMask(t.grunt[i]);
+        const int mask = syncHost().serverMask(t.grunt[i]);
         for (int s = 0; s < 2; s++)
         {
             const int drawn = agarmor::drawnPieces(s, t.grunt[i]);
@@ -813,7 +818,7 @@ void watchPlates(const int count)
             const int flags = agarmor::drawnFlags(s, t.grunt[i]);
             if (bad && !t.pieces[i])
             {
-                const auto e = info(t.grunt[i]);
+                const auto e = syncHost().info(t.grunt[i]);
                 Con_Printf("seat_sync_test: seat %d draws grunt %d's plates %d wrongly (server mask %d, flags %d, health %.0f, model %s; frame %d)\n",
                            s + 1,
                            i + 1,
@@ -841,7 +846,7 @@ void armBlastStage()
             {
                 return;
             }
-            const auto p = seatobs::player(0);
+            const auto p = seatobs::fixture().player(0);
             if (!p)
             {
                 return;
@@ -856,7 +861,7 @@ void armBlastStage()
             const float ahead[n] = {170.f, 150.f, 150.f, 260.f}, side[n] = {0.f, 44.f, -44.f, 60.f};
             for (int i = 0; i < n; i++)
             {
-                t.grunt[i] = spawnGrunt(ahead[i], side[i]);
+                t.grunt[i] = syncHost().spawnGrunt(ahead[i], side[i]);
                 Cbuf_AddText(va("vr_agarmor_set %d 3 1023\n", t.grunt[i]));
             }
             Cbuf_AddText("vr_flat_holsters 0; seat 1 give 7; seat 1 give r 50; seat 1 impulse 7\n");
@@ -874,7 +879,7 @@ void armBlastStage()
             {
                 return;
             }
-            const auto p = seatobs::player(0);
+            const auto p = seatobs::fixture().player(0);
             Con_Printf("seat_sync_test: seat 1's weapon %.0f, rockets %.0f\n", p ? p.weapon : -1.f, p ? p.ammo_rockets : -1.f);
             next();
             return;
@@ -886,27 +891,27 @@ void armBlastStage()
             bool any = false;
             for (int i = 0; i < n; i++)
             {
-                any = any || alive(t.grunt[i]);
+                any = any || syncHost().alive(t.grunt[i]);
             }
             if (any && t.frames < 900 && t.frames % 24 == 1)
             {
                 // (the launcher's own missile from seat 1's hand: its flight, touch, blast and gibbing the game's; the
                 // flat trigger's reload and draw left out)
-                fireFrom(t.frames % 48 == 1);
+                syncHost().fireFrom(t.frames % 48 == 1);
             }
             if (t.frames == 900)
             {
                 for (int i = 0; i < n; i++)
                 {
-                    const auto e = info(t.grunt[i]);
+                    const auto e = syncHost().info(t.grunt[i]);
                     Con_Printf(
                         "seat_sync_test: grunt %d after the rockets (left %.0f): health %.0f model %s mask %d; seat 1 flags %d pieces %d, "
                         "seat 2 flags %d pieces %d\n",
                         i + 1,
-                        seatobs::player(0) ? seatobs::player(0).ammo_rockets : -1.f,
+                        seatobs::fixture().player(0) ? seatobs::fixture().player(0).ammo_rockets : -1.f,
                         e.health,
                         e.model,
-                        serverMask(t.grunt[i]),
+                        syncHost().serverMask(t.grunt[i]),
                         agarmor::drawnFlags(0, t.grunt[i]),
                         agarmor::drawnPieces(0, t.grunt[i]),
                         agarmor::drawnFlags(1, t.grunt[i]),
@@ -969,7 +974,7 @@ void watchDebris()
     int    cursor = 1;
     for (int k = 0; k < w.count; ++k)
         w.seen[k].gone = true;
-    while (const int count = debris(cursor, frame))
+    while (const int count = syncHost().debris(cursor, frame))
     {
         for (int k = 0; k < count; ++k)
         {
@@ -1020,7 +1025,7 @@ void armDebrisStage()
             {
                 return;
             }
-            const auto p = seatobs::player(0);
+            const auto p = seatobs::fixture().player(0);
             if (!p)
             {
                 return;
@@ -1033,8 +1038,8 @@ void armDebrisStage()
                             p.angles[1]));
             for (int i = 0; i < n; i++)
             {
-                t.grunt[i] = spawnGrunt(i < 3 ? 160.f : 220.f,
-                                        i < 3 ? -64.f + 64.f * static_cast<float>(i) : 32.f); // (armfloat's places)
+                t.grunt[i] = syncHost().spawnGrunt(i < 3 ? 160.f : 220.f,
+                                                   i < 3 ? -64.f + 64.f * static_cast<float>(i) : 32.f); // (armfloat's places)
                 // (green, the whole suit: his screenshot's; the popped and beheaded ones the cuirass alone, nothing to
                 // stop the cut)
                 Cbuf_AddText(va("vr_agarmor_set %d 1 %d\n", t.grunt[i], i >= 2 ? 1 : 1023));
@@ -1061,23 +1066,26 @@ void armDebrisStage()
         {
             // 0 gibbed alive; 1 killed, then its corpse gibbed; 2 a leg popped by its killing shot; 3 beheaded
             watchDebris();
-            const bool d0 = gibbed(t.grunt[0]), d1 = gibbed(t.grunt[1]), d2 = !alive(t.grunt[2]), d3 = !alive(t.grunt[3]);
+            const bool d0 = syncHost().gibbed(t.grunt[0]), d1 = syncHost().gibbed(t.grunt[1]),
+                       d2 = !syncHost().alive(t.grunt[2]), d3 = !syncHost().alive(t.grunt[3]);
             if (d0 && d1 && d2 && d3)
             {
                 next();
                 return;
             }
-            seatobs::damageEntity(d0 ? 0 : t.grunt[0], 0, 300.f);
-            seatobs::damageEntity(d1 ? 0 : t.grunt[1], 0, alive(t.grunt[1]) ? 30.f : (t.frames > 36 ? 300.f : 0.f));
+            seatobs::fixture().damageEntity(d0 ? 0 : t.grunt[0], 0, 300.f);
+            seatobs::fixture().damageEntity(d1 ? 0 : t.grunt[1],
+                                            0,
+                                            syncHost().alive(t.grunt[1]) ? 30.f : (t.frames > 36 ? 300.f : 0.f));
             if (!d2)
             {
-                (void)armLimb(t.grunt[2]);
-                seatobs::damageEntity(t.grunt[2], 0, 30.f);
+                (void)syncHost().armLimb(t.grunt[2]);
+                seatobs::fixture().damageEntity(t.grunt[2], 0, 30.f);
             }
             if (!d3)
             {
-                armDecap(t.grunt[3]);
-                seatobs::damageEntity(t.grunt[3], 0, 30.f);
+                syncHost().armDecap(t.grunt[3]);
+                seatobs::fixture().damageEntity(t.grunt[3], 0, 30.f);
             }
             return;
         }
@@ -1094,7 +1102,7 @@ void armDebrisStage()
             {
                 const DebrisSeen& d = w.seen[i];
                 glm::vec3         now{};
-                const bool        e = !d.gone && debrisAt(d.num, now);
+                const bool        e = !d.gone && syncHost().debrisAt(d.num, now);
                 Con_Printf(
                     "seat_sync_test: debris %d (entity %d, seen from frame %d): made at %.0f %.0f %.0f, moved %.1f at most, "
                     "seats off it by %.1f at most%s\n",
@@ -1148,7 +1156,7 @@ void armSeatStage()
             {
                 return;
             }
-            const auto p = seatobs::player(0);
+            const auto p = seatobs::fixture().player(0);
             if (!p)
             {
                 return;
@@ -1161,7 +1169,7 @@ void armSeatStage()
                             p.angles[1] + 180.f));
             for (int i = 0; i < n; i++)
             {
-                t.grunt[i] = spawnGrunt(160.f, -32.f + 64.f * static_cast<float>(i));
+                t.grunt[i] = syncHost().spawnGrunt(160.f, -32.f + 64.f * static_cast<float>(i));
                 Cbuf_AddText(va("vr_agarmor_set %d 1 %d\n", t.grunt[i], i == 0 ? 1 : 1023));
             }
             next();
@@ -1189,7 +1197,7 @@ void armSeatStage()
         case 4:
         {
             // 0 a leg popped by its killing shot; 1 gibbed alive
-            const bool d0 = !alive(t.grunt[0]), d1 = gibbed(t.grunt[1]);
+            const bool d0 = !syncHost().alive(t.grunt[0]), d1 = syncHost().gibbed(t.grunt[1]);
             if (d0 && d1)
             {
                 next();
@@ -1197,10 +1205,10 @@ void armSeatStage()
             }
             if (!d0)
             {
-                (void)armLimb(t.grunt[0]);
-                seatobs::damageEntity(t.grunt[0], 0, 30.f);
+                (void)syncHost().armLimb(t.grunt[0]);
+                seatobs::fixture().damageEntity(t.grunt[0], 0, 30.f);
             }
-            seatobs::damageEntity(d1 ? 0 : t.grunt[1], 0, 300.f);
+            seatobs::fixture().damageEntity(d1 ? 0 : t.grunt[1], 0, 300.f);
             return;
         }
         case 5:
@@ -1243,7 +1251,7 @@ void seatFireStage()
 {
     SyncTest&  t = syncTest;
     const int  s = t.stage < 6 ? 0 : 1; // (stages 2-5 seat 1, 6-9 seat 2)
-    const auto p = seatobs::player(s);
+    const auto p = seatobs::fixture().player(s);
     switch (t.stage)
     {
         case 2:
@@ -1280,7 +1288,7 @@ void seatFireStage()
         {
             // (a rocket of his in flight: the launcher fired; at most 5 s, the reload's trip first)
             if (!t.samples)
-                t.samples = missile(s);
+                t.samples = syncHost().missile(s);
             if (t.frames < 360 && t.samples == 0)
             {
                 return;
@@ -1359,7 +1367,7 @@ void zonesStage()
             {
                 return;
             }
-            const int bot = botEnt();
+            const int bot = syncHost().botEnt();
             check(bot > 0, va("a bot joined (entity %d)", bot));
             const int za = zonesIn(0, eb), zb = zonesIn(1, ea), ba = zonesIn(0, bot), bb = zonesIn(1, bot);
             check(za > 0, va("seat 1 draws seat 2's player's hit zones (%d)", za));
@@ -1494,7 +1502,7 @@ void legsStage()
         case 2:
         {
             // From rest: seat 2 64 units ahead of seat 1, facing him, looking `pitch` down (noclip off: on his feet).
-            const auto p = seatobs::player(0);
+            const auto p = seatobs::fixture().player(0);
             if (!p)
             {
                 return;

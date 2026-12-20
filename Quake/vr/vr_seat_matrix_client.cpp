@@ -19,7 +19,7 @@ void seatMatrix_f()
         mask |= bit;
         ++views;
         network += view.isRemoteClient();
-        if (!view.isRemoteClient() && !seatobs::localHands(view.index(), view.viewEntity()))
+        if (!view.isRemoteClient() && !seatobs::fixture().localHands(view.index(), view.viewEntity()))
         {
             Con_Printf("seat_matrix: missing local hand placement for seat %d entity %d\n", view.index(), view.viewEntity());
             valid = false;

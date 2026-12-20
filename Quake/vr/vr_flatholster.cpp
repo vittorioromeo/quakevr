@@ -1997,7 +1997,7 @@ void testStep()
                     result(st().clicks == was, "FLIP GRIP greyed (does nothing) with a gun");
                     // A dagger in a holster (his note 2026-11-13: still "sword" there): the left shoulder's, stat slot 0,
                     // whose drawn holster index is another (the hips' first): its slot's label must read its own flags.
-                    seatobs::setShoulder(CL_SeatIndex(), static_cast<float>(WID_SWORD), 3072.f, test.slotWas);
+                    seatobs::fixture().setShoulder(CL_SeatIndex(), static_cast<float>(WID_SWORD), 3072.f, test.slotWas);
                     test.sub    = 5;
                     test.frames = 0;
                 }
@@ -2012,7 +2012,7 @@ void testStep()
                                "a holstered dagger's slot reads '%s' (the hands' 'sword' fix, now the holsters')",
                                holsterSlotName(c, 0));
                     result(!ZA_STRCMP(holsterSlotName(c, 0), "dagger"), line);
-                    seatobs::setShoulder(CL_SeatIndex(), test.slotWas[0], test.slotWas[1]);
+                    seatobs::fixture().setShoulder(CL_SeatIndex(), test.slotWas[0], test.slotWas[1], nullptr);
                     test.sub    = 6;
                     test.frames = 0;
                 }

@@ -1298,6 +1298,17 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
             for (za::SizeT i = 2; i < words.size(); ++i)
                 clientModules.insert(fmt("Quake/{}.cpp", words[i]));
     }
+    // Native C has no mem::Process<T>. Only a shared engine unit may
+    // own reviewed process state, and each name requires its own rationale.
+    Set<za::String> sharedC;
+    const auto      engine = readText(ctx.tree / "Quake" / "vr" / "engine_modules.txt");
+    for (const auto line : splitLines(engine))
+    {
+        const auto words = splitWords(line);
+        if (!words.empty() && words[0] == "shared")
+            for (za::SizeT i = 1; i < words.size(); ++i)
+                sharedC.insert(fmt("Quake/{}.c", words[i]));
+    }
     const auto reviewedCount = reviews.size();
     int        problems      = 0;
     for (const auto& path : files)
@@ -1353,6 +1364,15 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
                     else
                         reviews.erase(key);
                     continue;
+                }
+                if (native && sharedC.contains(rel))
+                {
+                    const auto review = reviews.find(key);
+                    if (review != reviews.end() && review->second == "NativeProcess")
+                    {
+                        reviews.erase(key);
+                        continue;
+                    }
                 }
                 ++counts[key];
             }

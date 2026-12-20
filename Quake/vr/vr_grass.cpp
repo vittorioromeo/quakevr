@@ -3628,15 +3628,11 @@ void bendInfo_f()
 
 // vr_grass_trace: a blade's bend angle every frame while vr_grass_walk's walker passes it (the bend's smoothness).
 constexpr float TRACE_HEIGHT = 16.f; // the traced blade's height (no lean of its own)
-// vr_grass_test: the most a frame's move may stand out from both its neighbours' (degrees: its size less twice the
-// larger of theirs). A stair step stands out by its whole size (16.5 deg before grassbend); a steep but smooth onset
-// does not (his tunables: 0 -> 10 -> 31 -> 48 -> 56 -> 60 deg, most jolt 10.9 deg, most spike under 0.2 deg).
-constexpr float TRACE_MOST_SPIKE = 3.f;
 // vr_grass_test: the most a frame's move may differ from the frame before's (degrees; with the test's own tunables, at a
 // walk: well under). A crate landing back on a blade jolts it without a stair step (spike 4 deg), so this is the check.
 constexpr float TRACE_MOST_JOLT = 8.f;
 
-// A frame's moves (degrees), the last three: the most one stood out from both its neighbours (TRACE_MOST_SPIKE).
+// A frame's moves (degrees), the last three: the most one stood out from both its neighbours.
 struct SpikeMeter
 {
     float s1{0.f}; // the move before last

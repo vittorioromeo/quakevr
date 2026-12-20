@@ -1457,7 +1457,7 @@ void testFrame()
             float seenOff[2] = {-1.f, -1.f};
             for (int s = 0; s < 2; s++)
             {
-                sees[s] = seatobs::lamp(s, seenOff[s]);
+                sees[s] = seatobs::fixture().lamp(s, seenOff[s]);
             }
             const bool seenNear = (!sees[0] || seenOff[0] < torchReach) && (!sees[1] || seenOff[1] < torchReach);
             check(sees[0] == lit[0] && sees[1] == lit[1] && seenNear,

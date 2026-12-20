@@ -88,7 +88,6 @@ constexpr int   copySettleMost   = 96;  // ... at most, an off hand's second gri
 constexpr int   copyStandMost    = 400; // frames a stand-in is waited for
 constexpr int   copyRoundsMost   = 4;   // corrections of one key
 constexpr float copyNearUnits    = 0.05f;
-constexpr float copyNearDegrees  = 0.5f;
 constexpr int   copyCellsShown   = standInMost - 1; // targets beside the source
 constexpr int   copyCastKind     = 3;               // (the one kind that casts)
 

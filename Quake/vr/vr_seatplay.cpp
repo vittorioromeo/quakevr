@@ -349,17 +349,17 @@ void checkJoined(const char* when)
     CL_SeatName(1, name, sizeof(name));
     check(slot > 0 && serverSlot(0) == 0,
           va("%s: seat 2 in a slot of its own (%d), seat 1 in slot 0 (%d)", when, slot, serverSlot(0)));
-    const auto identity = seatobs::identity(1);
+    const auto identity = seatobs::fixture().identity(1);
     check(slot >= 0 && !ZA_STRCMP(identity.name, name), va("%s: under its own name (\"%s\")", when, identity.name));
     const clientseat_t* n1 = CL_SeatNetIfMade(1);
     check(n1 && n1->cstate.viewentity == slot + 1,
           va("%s: seat 2's client views its own player (entity %d)", when, n1 ? n1->cstate.viewentity : -1));
     {
         const Scope in(at(1));
-        check(seatobs::playerSlot(CL_SeatIndex()) == slot,
-              va("%s: seat 2's own slot is its seat's (player slot %d)", when, seatobs::playerSlot(CL_SeatIndex())));
+        check(seatobs::fixture().playerSlot(CL_SeatIndex()) == slot,
+              va("%s: seat 2's own slot is its seat's (player slot %d)", when, seatobs::fixture().playerSlot(CL_SeatIndex())));
     }
-    check(seatobs::playerSlot(CL_SeatIndex()) == 0, "seat 1's own slot is still 0");
+    check(seatobs::fixture().playerSlot(CL_SeatIndex()) == 0, "seat 1's own slot is still 0");
     check(inPlay() == 2 && !Host_SeatsMaySave("s0") && Host_SeatsMaySave("autosave/coop~e1m1"),
           "two seats: a save refused, the level-start coop autosave allowed");
 }
@@ -383,7 +383,7 @@ void testFrame()
             {
                 return;
             }
-            t.dm = seatobs::mode().deathmatch != 0.f;
+            t.dm = seatobs::fixture().mode().deathmatch != 0.f;
             check(inPlay() == 1 && Host_SeatsMaySave("s0"), "one seat: saving as before");
             IN_MockPad(pad, true);
             check(IN_PadSeat(pad) == 0, "one seat: the pad drives seat 1 (as before)");
@@ -399,8 +399,8 @@ void testFrame()
             }
             checkJoined("joined");
             t.slot        = serverSlot(1);
-            const auto p0 = seatobs::player(0);
-            const auto p1 = seatobs::player(1);
+            const auto p0 = seatobs::fixture().player(0);
+            const auto p1 = seatobs::fixture().player(1);
             if (!check(p0 && p1 && p1.health > 0.f, "seat 2's player spawned"))
             {
                 finish();
@@ -411,7 +411,7 @@ void testFrame()
                      static_cast<double>(flatDistance(p0.origin, p1.origin))));
             if (!t.dm)
             {
-                seatobs::setInventory(1, 70.f, 50.f);
+                seatobs::fixture().setInventory(1, 70.f, 50.f);
             }
             VectorCopy(p0.origin, t.start0);
             VectorCopy(p1.origin, t.start1);
@@ -421,8 +421,8 @@ void testFrame()
         }
         case Step::Moving:
         {
-            const auto p0 = seatobs::player(0);
-            const auto p1 = seatobs::player(1);
+            const auto p0 = seatobs::fixture().player(0);
+            const auto p1 = seatobs::fixture().player(1);
             if (!p0 || !p1)
             {
                 check(false, "the players stay in the game while seat 2 walks");
@@ -444,7 +444,7 @@ void testFrame()
             // 2's player is put beside seat 1's, on the first free side, for the "seen" checks)
             if (flatDistance(p0.origin, p1.origin) > 128.f)
             {
-                seatobs::placeBeside(0, 1);
+                seatobs::fixture().placeBeside(0, 1);
             }
             go(Step::WaitSeen);
             return;
@@ -454,8 +454,8 @@ void testFrame()
             // seat 1's client world has seat 2's player where the server has him, and seat 2's has seat 1's
             const clientseat_t* n0 = CL_SeatNetIfMade(0);
             const clientseat_t* n1 = CL_SeatNetIfMade(1);
-            const auto          p0 = seatobs::player(0);
-            const auto          p1 = seatobs::player(1);
+            const auto          p0 = seatobs::fixture().player(0);
+            const auto          p1 = seatobs::fixture().player(1);
             if (!n0 || !n1 || !p0 || !p1 || t.slot + 1 >= n0->max_edicts || n1->max_edicts < 2)
             {
                 return;
@@ -480,12 +480,12 @@ void testFrame()
             return;
         }
         case Step::WaitLeft:
-            if (seatobs::slotActive(t.slot))
+            if (seatobs::fixture().slotActive(t.slot))
             {
                 return;
             }
             check(true, va("seat 2's slot %d freed", t.slot));
-            check(seatobs::signedOn(0) && seatobs::player(0), "seat 1 plays on");
+            check(seatobs::signedOn(0) && seatobs::fixture().player(0), "seat 1 plays on");
             check(join(1, pad), "seat 2 joins again");
             go(Step::WaitRejoin);
             return;
@@ -496,7 +496,7 @@ void testFrame()
                 return;
             }
             checkJoined("back");
-            const auto p1 = seatobs::player(1);
+            const auto p1 = seatobs::fixture().player(1);
             if (!t.dm)
             {
                 check(serverSlot(1) == t.slot, va("back in his old slot (%d)", serverSlot(1)));
@@ -510,7 +510,7 @@ void testFrame()
                 check(p1 && p1.health > 0.f, "deathmatch: back, spawned again");
                 // split12: seat 1's player kills seat 2's with a weapon the obituary table lacks (the revolver)
                 t.obitTap = true;
-                if (!check(seatobs::obituary(0, 1), "seat 1's player kills seat 2's (T_Damage, the revolver's)"))
+                if (!check(seatobs::fixture().obituary(0, 1), "seat 1's player kills seat 2's (T_Damage, the revolver's)"))
                 {
                     finish();
                     return;
@@ -519,7 +519,7 @@ void testFrame()
                 return;
             }
             // split12: seat 2's player into the level's exit
-            if (!check(seatobs::enterExit(1), "the level's exit found, seat 2's player put in it"))
+            if (!check(seatobs::fixture().enterExit(1), "the level's exit found, seat 2's player put in it"))
             {
                 finish();
                 return;
@@ -560,7 +560,8 @@ void testFrame()
             for (int s = 0; s < 2; s++)
             {
                 const clientseat_t* n = CL_SeatNetIfMade(s);
-                if (n && n->cstate.worldmodel && (!svstatus::local().active || !seatobs::sameWorld(n->cstate.worldmodel)))
+                if (n && n->cstate.worldmodel &&
+                    (!svstatus::local().active || !seatobs::fixture().sameWorld(n->cstate.worldmodel)))
                 {
                     t.staleWorld++;
                     t.staleSeat = t.staleSeat < 0 ? s : t.staleSeat;
@@ -583,8 +584,8 @@ void testFrame()
             {
                 return;
             }
-            const auto p0 = seatobs::player(0);
-            const auto p1 = seatobs::player(1);
+            const auto p0 = seatobs::fixture().player(0);
+            const auto p1 = seatobs::fixture().player(1);
             check(p0 && p1 && p0.health > 0.f && p1.health > 0.f && serverSlot(1) > 0,
                   va("both play the new map (seat 2 in slot %d)", serverSlot(1)));
             check(t.staleWorld == 0,

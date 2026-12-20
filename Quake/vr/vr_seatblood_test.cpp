@@ -214,13 +214,13 @@ void testFrame()
             {
                 return;
             }
-            t.grunt = seatobs::findGrunt();
+            t.grunt = seatobs::fixture().findGrunt();
             check(t.grunt > 0, va("the start's grunt is there (entity %d)", t.grunt));
             for (int s = 0; s < seats; s++)
             {
                 t.base[s] = goreOf(s);
             }
-            seatobs::setHealth(1, 95.f);
+            seatobs::fixture().setHealth(1, 95.f);
             Cbuf_AddText("seat 2 vr_wounds_test self 1 20\n");
             if (t.grunt > 0)
             {
@@ -230,7 +230,7 @@ void testFrame()
             return;
         case Step::Hits:
         {
-            seatobs::maintainHealth(1);
+            seatobs::fixture().maintainHealth(1);
             const Gore g = goreOf(1);
             if (t.frames < shotFrames || g.wounds <= t.base[1].wounds || g.spatters <= t.base[1].spatters)
             {
@@ -239,13 +239,13 @@ void testFrame()
             report(1, "after the hits");
             check(true,
                   va("seat 2's own wounds drip (%d) and a hit's blood is thrown onto him (%d spatters)", g.wounds, g.spatters));
-            seatobs::gibGrunt(t.grunt);
+            seatobs::fixture().gibGrunt(t.grunt);
             go(Step::Gibbed);
             return;
         }
         case Step::Gibbed:
         {
-            seatobs::maintainHealth(1);
+            seatobs::fixture().maintainHealth(1);
             if (t.frames < gibFrames)
             {
                 return;
@@ -269,14 +269,14 @@ void testFrame()
             }
             t.base[1] = g;
             t.base[0] = goreOf(0);
-            seatobs::setHealth(0, 95.f);
+            seatobs::fixture().setHealth(0, 95.f);
             Cbuf_AddText("vr_wounds_test self 1 20\n");
             go(Step::Reverse);
             return;
         }
         case Step::Reverse:
         {
-            seatobs::maintainHealth(1);
+            seatobs::fixture().maintainHealth(1);
             const Gore g0 = goreOf(0);
             if (g0.wounds <= t.base[0].wounds)
             {
@@ -326,7 +326,7 @@ void testFrame()
             }
             t.base[3] = goreOf(3);
             t.base[0] = goreOf(0);
-            seatobs::setHealth(3, 95.f);
+            seatobs::fixture().setHealth(3, 95.f);
             Cbuf_AddText("seat 4 vr_wounds_test self 1 20\n");
             go(Step::Rejoined);
             return;

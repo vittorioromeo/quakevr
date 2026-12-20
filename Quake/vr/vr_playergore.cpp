@@ -476,7 +476,7 @@ void testStep()
                 return;
             }
             // Hurt to 40 (the server's health): your wounds drip, as a wounded enemy's.
-            seatobs::setHealth(CL_SeatIndex(), 40.f);
+            seatobs::fixture().setHealth(CL_SeatIndex(), 40.f);
             test.phase = 5;
             return;
         }

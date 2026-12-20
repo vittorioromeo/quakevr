@@ -232,4 +232,18 @@ int missile(int seat)
     }
     return 0;
 }
+
+constexpr Fixture serverFixture{.alive      = alive,
+                                .armDecap   = armDecap,
+                                .armLimb    = armLimb,
+                                .botEnt     = botEnt,
+                                .debris     = debris,
+                                .debrisAt   = debrisAt,
+                                .fireFrom   = fireFrom,
+                                .gibbed     = gibbed,
+                                .info       = info,
+                                .knockdown  = knockdown,
+                                .missile    = missile,
+                                .serverMask = serverMask,
+                                .spawnGrunt = spawnGrunt};
 } // namespace qvr::seatsync

@@ -712,7 +712,7 @@ void slideJudge(const int (&p)[2])
 void slidePlace()
 {
     SlideTest& t = slideTest;
-    seatobs::place(CL_SeatIndex(), t.start, true);
+    seatobs::fixture().place(CL_SeatIndex(), t.start, true);
 }
 
 void slideFrameTest()

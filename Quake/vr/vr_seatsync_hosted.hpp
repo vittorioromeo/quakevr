@@ -8,23 +8,30 @@ struct Info
     char  name[64]{"(free)"}, model[128]{"(free)"};
     float health{}, type{-1.f}, mask{-1.f};
 };
-Info info(int num);
 struct Debris
 {
     int       entity;
     glm::vec3 origin;
 };
 inline constexpr int maxDebrisSeen = 96;
-int                  debris(int& cursor, Debris (&out)[maxDebrisSeen]);
-bool                 debrisAt(int num, glm::vec3& origin);
-int                  missile(int seat);
-int                  botEnt();
-void                 armDecap(int num);
-int                  spawnGrunt(float ahead, float side);
-bool                 gibbed(int num);
-bool                 alive(int num);
-void                 knockdown(int num);
-bool                 armLimb(int num);
-void                 fireFrom(bool rocket);
-int                  serverMask(int num);
+// Only diagnostic and test drivers need these synchronous local host operations.
+struct Fixture
+{
+    bool (&alive)(int num);
+    void (&armDecap)(int num);
+    bool (&armLimb)(int num);
+    int (&botEnt)();
+    int (&debris)(int& cursor, Debris (&out)[maxDebrisSeen]);
+    bool (&debrisAt)(int num, glm::vec3& origin);
+    void (&fireFrom)(bool rocket);
+    bool (&gibbed)(int num);
+    Info (&info)(int num);
+    void (&knockdown)(int num);
+    int (&missile)(int seat);
+    int (&serverMask)(int num);
+    int (&spawnGrunt)(float ahead, float side);
+};
+#ifdef QVR_SERVER_TU
+extern const Fixture serverFixture;
+#endif
 } // namespace qvr::seatsync

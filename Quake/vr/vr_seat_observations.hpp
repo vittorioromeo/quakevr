@@ -1,6 +1,10 @@
 #pragma once
 #include <glm/vec3.hpp>
 struct qmodel_s;
+namespace qvr::seatsync
+{
+struct Fixture;
+}
 namespace qvr::seatobs
 {
 struct Identity
@@ -15,40 +19,16 @@ int  seatLimit();
 void aim(int seat, float yaw, float pitch);
 bool drawnPose(int seat, int entity, const qmodel_s* model, float (&origin)[3], float (&angles)[3]);
 void requestJoin(int pad, bool desk);
-bool playing();
-bool slotActive(int slot);
-bool sameWorld(const qmodel_s* world);
 struct Mode
 {
     float deathmatch, coop;
 };
-Mode mode();
 struct Spawn
 {
     float     health{-1.f}, dead{-1.f};
     glm::vec3 origin{};
     float     distance{};
 };
-Spawn spawn(int seat);
-int   spawned(Spawn* out);
-void  knock(int seat);
-void  buzz(int seat);
-void  hit(int seat, int attacker);
-void  damageEntity(int num, int attacker, float amount);
-void  setSpeed(int seat, float speed);
-bool  boreBy(int seat);
-void  protect(int seat);
-void  place(int seat, glm::vec3 pos, bool stop);
-void  setShoulder(int seat, float weapon, float flags, float* previous = nullptr);
-int   moveType(int seat);
-void  setNoclip(int seat, bool enabled);
-void  walk(int seat);
-bool  onRungs(int seat);
-bool  teleport(int seat, glm::vec3& target);
-void  setHealth(int seat, float h);
-void  maintainHealth(int seat);
-int   findGrunt();
-void  gibGrunt(int grunt);
 struct Player
 {
     float    origin[3]{}, velocity[3]{}, mins[3]{}, maxs[3]{}, angles[3]{}, view_ofs[3]{}, v_angle[3]{}, ammo_rockets{};
@@ -59,24 +39,66 @@ struct Player
         return present;
     }
 };
-Player               player(int seat);
-int                  playerSlot(int seat);
 inline constexpr int deskFields = 39;
-bool                 deskMove(int seat, float (&out)[deskFields]);
-bool                 toolsUse(int seat);
-bool                 spawnPickup(const glm::vec3& at);
-int                  clip(int seat);
-float                movement(int seat);
-float                forwardMove(int seat);
-float                speed(int seat);
-void                 setInventory(int seat, float health, float nails);
-void                 placeBeside(int anchor, int visitor);
-bool                 obituary(int from, int to);
-bool                 enterExit(int seat);
-void                 printGear();
-Identity             identity(int seat);
-bool                 localHands(int seat, int entity);
-float                shells(int seat);
-bool                 lamp(int seat, float& distance);
-bool                 sendLookMessages();
+// Only diagnostic and test drivers need these synchronous local host operations.
+struct Fixture
+{
+    bool (&boreBy)(int seat);
+    void (&buzz)(int seat);
+    int (&clip)(int seat);
+    void (&damageEntity)(int num, int attacker, float amount);
+    bool (&deskMove)(int seat, float (&out)[deskFields]);
+    bool (&enterExit)(int seat);
+    int (&findGrunt)();
+    float (&forwardMove)(int seat);
+    void (&gibGrunt)(int grunt);
+    void (&hit)(int seat, int attacker);
+    Identity (&identity)(int seat);
+    void (&knock)(int seat);
+    bool (&lamp)(int seat, float& distance);
+    bool (&localHands)(int seat, int entity);
+    void (&maintainHealth)(int seat);
+    Mode (&mode)();
+    int (&moveType)(int seat);
+    float (&movement)(int seat);
+    bool (&obituary)(int from, int to);
+    bool (&onRungs)(int seat);
+    void (&place)(int seat, glm::vec3 pos, bool stop);
+    void (&placeBeside)(int anchor, int visitor);
+    Player (&player)(int seat);
+    int (&playerSlot)(int seat);
+    bool (&playing)();
+    void (&printGear)();
+    void (&protect)(int seat);
+    bool (&sameWorld)(const qmodel_s* world);
+    bool (&sendLookMessages)();
+    void (&setHealth)(int seat, float h);
+    void (&setInventory)(int seat, float health, float nails);
+    void (&setNoclip)(int seat, bool enabled);
+    void (&setShoulder)(int seat, float weapon, float flags, float* previous);
+    void (&setSpeed)(int seat, float speed);
+    float (&shells)(int seat);
+    bool (&slotActive)(int slot);
+    Spawn (&spawn)(int seat);
+    bool (&spawnPickup)(const glm::vec3& at);
+    int (&spawned)(Spawn* out);
+    float (&speed)(int seat);
+    bool (&teleport)(int seat, glm::vec3& target);
+    bool (&toolsUse)(int seat);
+    void (&walk)(int seat);
+    const seatsync::Fixture& sync;
+};
+const Fixture& fixture();
+#ifdef QVR_SERVER_TU
+void registerFixtures();
+// Implemented by the mixed headset/desktop fixture.
+bool  toolsUse(int seat);
+bool  spawnPickup(const glm::vec3& at);
+float forwardMove(int seat);
+float movement(int seat);
+float speed(int seat);
+int   clip(int seat);
+bool  deskMove(int seat, float (&out)[deskFields]);
+void  attach(const Fixture& host);
+#endif
 } // namespace qvr::seatobs

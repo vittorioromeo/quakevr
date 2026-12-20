@@ -14,6 +14,8 @@ def main(checker):
             (rules / (name + ".txt")).touch()
         src = root / "Quake/vr/test.cpp"
         src.parent.mkdir(parents=True)
+        engine = src.parent / "engine_modules.txt"
+        engine.touch()
         registry = src.parent / "modules.txt"
         registry.write_text("shared stateless vr/test\n", encoding="utf-8")
 
@@ -165,6 +167,14 @@ def main(checker):
         src.write_text("", encoding="utf-8")
         inventory.write_text("", encoding="utf-8")
         src = root / "Quake/fixture.c"
+        inventory.write_text("Quake/fixture.c|clock NativeProcess Process clock\n", encoding="utf-8")
+        engine.write_text("server fixture\n", encoding="utf-8")
+        probe("double clock;", "|clock")
+        engine.write_text("shared fixture\n", encoding="utf-8")
+        probe("double clock;")
+        probe("double clock;\nint unreviewed;", "|unreviewed")
+        probe("", "unused NativeProcess")
+        inventory.write_text("", encoding="utf-8")
         probe("void f(void){static int calls;}", "@localStatic")
         probe("void f(void){cl.time = 0;}", "@cl")
         src.unlink()

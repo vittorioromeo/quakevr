@@ -63,6 +63,24 @@
 
 extern "C" byte* SV_FatPVS(vec3_t org, qmodel_t* worldmodel); // (sv_main.c)
 
+#include "vr_playerhit.hpp"
+#include "vr_dazzletest.hpp"
+#include "vr_geomodx_test.hpp"
+#include "vr_geomodsmall_test.hpp"
+#include "vr_geomodents_test.hpp"
+#include "vr_geomodtrace_test.hpp"
+#include "vr_geomod_water.hpp"
+#include "vr_geomodphys_test.hpp"
+#include "vr_geomoddoors_test.hpp"
+#include "vr_worldrelight.hpp"
+#include "vr_lightfixtures.hpp"
+#include "vr_shootlights.hpp"
+#include "vr_carvesupport.hpp"
+#include "vr_audio.hpp"
+#include "vr_drill.hpp"
+
+// One startup handshake. The interactive client supplies the view, then the
+// server registers the fixtures that require it. Dedicated builds omit both.
 namespace qvr::carveobs
 {
 #ifdef QVR_INTERACTIVE_TEST_TU
@@ -73,6 +91,22 @@ const View* observations{}; // Static table owned by the interactive client.
 void attach(const View& source)
 {
     observations = &source;
+    playerhit::registerPoseTests();
+    dazzletest::init();
+    geomod::registerCommands();
+    geomodx::registerCommands();
+    geomodsmall::registerCommands();
+    geomodents::registerCommands();
+    geomodtrace::registerCommands();
+    geomodwater::registerTestCommands();
+    geomodphys::registerCommands();
+    geomoddoors::registerTestCommands();
+    worldrelight::registerTestCommands();
+    lightfixtures::registerTestCommands();
+    shootlights::registerTestCommands();
+    carvesupport::registerTestCommands();
+    Cmd_AddCommand("vr_geomodaudio_test", audio::carveTest_f);
+    drill::initTest();
 }
 const View& view()
 {

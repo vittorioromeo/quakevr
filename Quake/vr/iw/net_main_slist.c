@@ -1,5 +1,5 @@
 // QVR: the server browser's entries and Quake VR's versions (NET_SlistEntry...).
-// Moved as it was out of net_main.c, which includes this file at the same place (one translation unit: the
+// Moved as it was out of net_main.c, now included by net_transport.c (one translation unit: the
 // same statics, no behaviour change). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
 
 // QVR: (B13) the server browser's (net.h)
