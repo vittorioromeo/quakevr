@@ -16555,4 +16555,10 @@ pineleaves_fire_flat.png and _fire_vr.png (burning).
   there is unknown.
 - **Debug menu:** the Trees rows: info, cut or burn the nearest, all as new, the test. `vr_tree_do look|push|let|cut|burn` for pictures.
 - **vr_burnfx_test** now turns the trees' fire off: its torch lit a pine over the grass it measures (61.8 cells told for 4.8).
-- **Cost: not timed.** `python scratch/pl_cost.py <next's tree>` in agcost, both trees built with --lto, on a quiet machine.
+- **Slow frames** (stopwatches round each stage, three games side by side on a busy machine, vrstart): a touched bough's cells are
+  worked out once, 0.05-0.2 ms a bough, at most 0.6 ms in a frame. The burn map's texture was made at the first touch, 0.7-5.1 ms of
+  that frame; now it is made in the map's load. Frames of 14-32 ms in the boughs' own code ran 0.2 million CPU cycles: the thread was
+  not running. The same runs had such frames in unrelated zones (particles, models, fence wait). `vr_tree_do` without a bough's number
+  works out all 721 boughs to find the nearest, 90-100 ms once: a test command's cost, before pl_cost.py's measured frames.
+- **Cost: not timed.** `python scratch/pl_cost.py <next's tree>` in agcost, both trees built with --lto, on a quiet machine. It
+  also prints the p99 and the slowest frame, and ends with PERF_END.
