@@ -34,6 +34,9 @@ Flat-screen or VR: Grunts' bursts at a few metres have the same thump under thei
 Flat-screen or VR: Debug > Sound Mixer lists all 15 sound categories on one screen, one row each: M, S, P, a meter, the name and a dB slider. Fire a gun and the Guns meter jumps while the others stay still. {tags:vr,flatscreen,audio} {test:hub_start}
 Flat-screen or VR: In the Sound Mixer, pull Your Guns down to -12 dB and fire: your shots are clearly quieter, their room tail too, while monsters sound the same. Reset All puts everything back. {tags:vr,flatscreen,audio,weapons} {test:hub_start}
 Flat-screen or VR: In the Sound Mixer, click S on Monsters: only monster voices are heard (no guns, doors or ambience) until you click it again. Click M on Ambient: the map's hums and water go silent. {tags:vr,flatscreen,audio,enemies} {test:hub_start}
+VR: Fire the shotgun and the super shotgun with a grunt firing at you a few metres off: your shots are clearly louder than his, full and punchy, not flattened; turn the volume up a little if the world seems quieter than before. {tags:vr,weapons,enemies,audio} {test:aihear_allies}
+Flat-screen: The same with the mouse: your shotgun clearly over a grunt's burst and an ogre's grenade, as in the original Quake. {tags:flatscreen,weapons,enemies,audio} {test:aihear_allies}
+Flat-screen or VR: In a busy fight (several grunts and an ogre) the mix no longer pumps: quiet sounds don't duck away each time you fire. {tags:vr,flatscreen,weapons,enemies,audio} {test:aihear_allies}
 
 [1. Hub: island and weather]
 
