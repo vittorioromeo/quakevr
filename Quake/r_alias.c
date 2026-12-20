@@ -490,6 +490,7 @@ static void R_AliasLightFinish (entity_t *e)
 	else
 	VectorScale (lightcolor, 1.0f / 200.0f, lightcolor);
 	// QVR BEGIN: the light's VR modifiers (C5f); R_AliasLightFinishBody; R_AliasShaderMode
+	VR_LightningModel (e, lightcolor); // QVR: lightning where it stands under the open sky (vr/vr_lightning.cpp)
 	VR_AliasLightModifier (e, lightcolor); // QVR
 	VectorMA (lightcolor, gl_overbright_models.value ? 0.5f : 1.f, flatdyn, lightcolor); // QVR (C5f): (the vertex shader doubles overbright models' light)
 }

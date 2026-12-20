@@ -34,10 +34,14 @@
 #include "vr_files.hpp"
 #include "vr_geom.hpp"
 #include "vr_glsl_wet.h"
+#include "vr_lightning.hpp"
+#include "vr_lightning_test.hpp"
 #include "vr_profile.hpp"
 #include "vr_rain.hpp"
 #include "vr_rainmap.hpp"
+#include "vr_seat_dispatch.hpp"
 #include "vr_rainsound.hpp"
+#include "vr_thundersound.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_flame_wind_test.hpp"
 #include "vr_weather_test.hpp"
@@ -77,6 +81,13 @@ constexpr Key keyTable[] = {
     {"gustlength", &Weather::gustLength, 2.f, 20.f},
     {"gustturn", &Weather::gustTurn, 0.f, 90.f},
     {"windsound", &Weather::windSound, 0.f, 3.f},
+    {"lightning", &Weather::lightning, 0.f, 1.f},
+    {"flashmin", &Weather::flashMin, 3.f, 300.f},
+    {"flashmax", &Weather::flashMax, 3.f, 300.f},
+    {"strikenear", &Weather::strikeNear, 0.2f, 15.f},
+    {"strikefar", &Weather::strikeFar, 0.2f, 15.f},
+    {"bolts", &Weather::bolts, 0.f, 1.f},
+    {"thunder", &Weather::thunder, 0.f, 2.f},
 };
 // clang-format on
 constexpr int keyCount = static_cast<int>(sizeof(keyTable) / sizeof(keyTable[0]));
@@ -183,7 +194,9 @@ void load()
         "// 0 to 1: how wet what the rain can reach looks, rain or not (under a roof it stays dry); wetdark, 0 to 0.95: how\n"
         "// much darker it gets; wetlights, 0 to 4: how strongly lights lie on it. gustmin and gustmax: seconds between two\n"
         "// gusts; gustlength: seconds one lasts, about; gustturn: degrees it may blow off winddir; windsound: how loud the\n"
-        "// wind is heard, times the usual. A key left out is as usual.\n"};
+        "// wind is heard, times the usual. lightning, 0 to 1: how strong a storm's flashes are (0: no storm); flashmin and\n"
+        "// flashmax: seconds between two strikes; strikenear and strikefar: how many km off they are; bolts, 0 to 1: how many\n"
+        "// show a bolt; thunder: how loud it is, times the usual. A key left out is as usual.\n"};
     za::insertionSort(state.entries.begin(), state.entries.end(), before);
     const Weather usual;
     char          text[48];
@@ -400,7 +413,7 @@ bool windHeard()
 
 bool mapWanted()
 {
-    return raining() ||
+    return raining() || lightning::wantsMap() ||
            (vr_rain.value != 0.f && (state.now.wet > 0.f || state.now.puddles > 0.f) && cl.worldmodel != nullptr);
 }
 
@@ -510,9 +523,11 @@ void prepare()
     reload();
     keepMap(true);
     gusts::reset();
+    lightning::reset();
     weathersound::forget();
     rainsound::prepare();
     windsound::prepare();
+    thundersound::prepare();
 }
 
 void prepareLight()
@@ -522,13 +537,17 @@ void prepareLight()
 
 void frame()
 {
+    const client_state_t& client = seat::currentCtx().client();
+    const bool            here   = client.worldmodel && cls.state == ca_connected;
     weathertest::frame();
-    if (!cl.worldmodel || cls.state != ca_connected)
+    lightningtest::frame(here);
+    if (!here)
     {
         return;
     }
     const glm::vec3 head = geom::vec(r_refdef.vieworg);
     gusts::frame(glm::vec2{head});
+    lightning::frame(client.time, client.mapname, client.maxclients > 1);
     flamewindtest::frame();
     keepMap(false);
     if (mapWanted())
@@ -541,6 +560,7 @@ void frame()
     }
     rainsound::frame();
     windsound::frame(head);
+    thundersound::frame(head);
 }
 
 float wetGate()
@@ -560,7 +580,8 @@ namespace
 void bindWet()
 {
     rainmap::Binding map;
-    if (wetGate() == 0.f || !rainmap::bind(map))
+    const bool       wet = wetGate() != 0.f;
+    if ((!wet && !(lightning::lit() && lightning::wantsMap())) || !rainmap::bind(map)) // (a flash reads the map too)
     {
         return;
     }
@@ -571,21 +592,21 @@ void bindWet()
         glm::vec4 map, dims, fall, sky, look, streak;
         glm::vec4 lights[QVR_WET_LIGHTS * 2];
     };
-    const wetlights::Lights mirrored = wetlights::frame();
+    const wetlights::Lights mirrored = wet ? wetlights::frame() : wetlights::Lights{};
     const float             strength = wetLights();
-    Block                   b{map.map,
-                              glm::vec4{map.dims.x, map.dims.y, state.now.wet, state.now.puddles},
-                              glm::vec4{rainmap::slope(), za::cos(way), za::sin(way)},
-                              glm::vec4{rainmap::skyLight() * glm::vec3{0.85f, 0.95f, 1.1f}, 0.f},
-                              glm::vec4{za::clamp(vr_rain_wet_sheen.value, 0.f, 100.f),
-                                        za::clamp(vr_rain_wet_lobe.value, 0.05f, 8.f),
-                                        strength > 0.f ? static_cast<float>(mirrored.count) : 0.f,
-                                        wetDark()},
-                              glm::vec4{za::clamp(vr_rain_wet_streak.value, 0.02f, 2.f),
-                                        za::clamp(vr_rain_wet_breadth.value, 0.01f, 1.f),
-                                        strength,
-                                        wetlights::reach},
-                              {}};
+    Block b{map.map,
+            glm::vec4{map.dims.x, map.dims.y, state.now.wet, state.now.puddles},
+            glm::vec4{rainmap::slope(), za::cos(way), za::sin(way)},
+            glm::vec4{rainmap::skyLight() * glm::vec3{0.85f, 0.95f, 1.1f} + lightning::light() * 1.6f, 0.f},
+            glm::vec4{za::clamp(vr_rain_wet_sheen.value, 0.f, 100.f),
+                      za::clamp(vr_rain_wet_lobe.value, 0.05f, 8.f),
+                      strength > 0.f ? static_cast<float>(mirrored.count) : 0.f,
+                      wetDark()},
+            glm::vec4{za::clamp(vr_rain_wet_streak.value, 0.02f, 2.f),
+                      za::clamp(vr_rain_wet_breadth.value, 0.01f, 1.f),
+                      strength,
+                      wetlights::reach},
+            {}};
     for (int i = 0; i < mirrored.count * 2; ++i)
     {
         b.lights[i] = mirrored.at[i];
@@ -622,11 +643,13 @@ void shutdown()
 void registerCommands()
 {
     weathertest::registerCommands();
+    lightningtest::registerCommands();
     flamewindtest::registerCommands();
     Cmd_AddCommand("vr_weather", weather_f);
     Cmd_AddCommand("vr_weather_grounds", TexMgr_PuddleLevels_f);
     rain::registerCommands();
     gusts::registerCommands();
+    lightning::registerCommands();
 }
 
 } // namespace qvr::weather

@@ -2651,6 +2651,7 @@ QVR_TUNABLE(vr_flat_grenade_hold_pitch, "-20") // its pitch against the look's
 QVR_TUNABLE(vr_flat_grenade_wind_full, "1.5") // seconds of wind-up for the hardest throw (0.1..5)
 QVR_TUNABLE(vr_flat_grenade_speed_min, "350") // the throw's speed let go at once (units/s)
 QVR_TUNABLE(vr_flat_grenade_speed_max, "900") // and wound up fully (units/s)
+QVR_TUNABLE(vr_flat_grenade_tap_reach, "0.4") // a tap's grenade comes down at this share of the distance its speed alone would throw it (1: all of it); the share grows evenly to 1 at the full wind-up, whose throw it leaves alone (0.05..1)
 QVR_TUNABLE(vr_flat_grenade_throw_up, "6") // degrees above the crosshair the throw leaves at (-30..60)
 QVR_TUNABLE(vr_flat_grenade_throw_pitch, "5") // degrees more upward on top of vr_flat_grenade_throw_up, for a higher arc (-30..60; the two add, the launch at most 80 above the crosshair)
 QVR_TUNABLE(vr_flat_grenade_speed_scale, "0.75") // the throw's speed (speed_min .. speed_max by the wind-up) times this (0.1..3)
@@ -2695,6 +2696,8 @@ QVR_TUNABLE(vr_flat_throw_drop_speed, "1.2") // hand speed (m/s) of a quick tap-
 QVR_TUNABLE(vr_flat_throw_charge_time, "1") // seconds held past tap time for the hardest throw (0.05..5)
 QVR_TUNABLE(vr_flat_throw_speed_min, "8") // the hand's speed (m/s) at the start of a held throw (the headset's throw rules make the rest: weight, gain, assist)
 QVR_TUNABLE(vr_flat_throw_speed_max, "16") // the hand's speed (m/s) fully charged
+QVR_TUNABLE(vr_flat_dynamite_tap_reach, "0.25") // dynamite's, as vr_flat_grenade_tap_reach: a stick or a bundle tapped away (0.05..1)
+QVR_TUNABLE(vr_flat_throw_tap_nearest, "48") // units from the thrower: a grenade's or dynamite's tap is never shortened to come down nearer than this (aimed down at the feet)
 QVR_TUNABLE(vr_flat_throw_up, "4") // degrees above the crosshair the throw leaves at (-30..60)
 QVR_TUNABLE(vr_flat_throw_spin, "8") // the throw's spin end over end (rad/s, as a wrist's flick; limited by the thing's mass and vr_throw_spin_max)
 QVR_TUNABLE(vr_flat_throw_spin_time, "1") // 1: a thrown blade's spin timed so that its edge or point leads where its arc meets something (bladespinto)
@@ -4093,6 +4096,9 @@ QVR_TUNABLE(vr_wind_flames_calm, "0.03") // ... and a map's steady wind 1
 QVR_TUNABLE(vr_wind_rain, "1.5") // units: how much further across a drop goes for each unit down in it
 QVR_TUNABLE(vr_wind_dust, "45") // units/s: how fast it carries dust, embers and steam
 QVR_TUNABLE(vr_wind_volume, "0.5") // how loud the wind is at a map's windsound 1
+QVR_TUNABLE(vr_storm_light, "1.8") // how much light a near strike throws on what lies open, at a map's lightning 1 (0.5: Quake's full light)
+QVR_TUNABLE(vr_storm_sky, "1.5") // ... and how much it lights up the sky
+QVR_TUNABLE(vr_thunder_volume, "1") // how loud the thunder is at a map's thunder 1
 QVR_TUNABLE(vr_moss_density, "1") // hanging moss (vr_amb_moss.cpp): strands, times the level's (Low 0.5, Medium 1, High 1.6)
 QVR_TUNABLE(vr_moss_length, "1") // its strands' length, times the level's (Low 0.75, Medium 1, High 1.25)
 QVR_TUNABLE(vr_moss_distance, "1") // its draw distance, times the level's (Low 500, Medium 800, High 1200 units)

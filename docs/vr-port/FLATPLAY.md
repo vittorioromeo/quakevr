@@ -1066,7 +1066,8 @@ seat has tips, in its own view. Unlike a headset's, a flat screen's tip stands s
 the top in the middle, under the visor's corners and over the crosshair (`vr_tips_flat_bottom`), where the centre print's
 popup comes; its letters a share of the window's height (`vr_tips_flat_size`), whatever the FOV, smaller to fit
 (`vr_tips_flat_width`). It is out of the way, its time standing still, while a centre print is up or a menu panel is
-pointed at, and the next one waits `vr_tips_flat_gap` s. A tip needs words for a flat screen after `{flat}`. Test:
+pointed at, and the next one waits `vr_tips_flat_gap` s. None over a demo played back (a headset's neither), in a gate's
+picture or in a view through a teleporter; a screenshot has what is on the screen. A tip needs words for a flat screen after `{flat}`. Test:
 `Misc/quakevr/tutorial_steps_test.sh <agent> flat`, which looks for one in the picture and checks every tip's words.
 
 ## Hit feedback

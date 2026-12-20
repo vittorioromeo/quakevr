@@ -6,6 +6,7 @@
 //   MAPPING.md "Weather" lists the keys. A key this version doesn't know is kept as it is when the file is written.
 // - now(): this map's weather, live: the Weather Studio (vr_weatherstudio) changes it as a slider moves; only Save
 //   writes the file. Without an entry: no rain, and the wind is everyone's own (Grass Wind) as before.
+// - The storm (`lightning`...): vr_lightning.cpp, vr_thundersound.cpp.
 // - The rain: vr_rain.cpp (drops and splashes), vr_rainmap.cpp (where it falls: shelter), vr_rainsound.cpp.
 // - Options > Display and Graphics > Rain (vr_rain): off draws and plays nothing, and keeps nothing.
 // - Cosmetic and each client's own: nothing on the network.
@@ -41,6 +42,13 @@ struct Weather
     float gustLength{5.f}; // seconds: a gust's length, about
     float gustTurn{25.f};  // degrees: how far off winddir a gust may blow, either way
     float windSound{1.f};  // how loud the wind is heard, times (a map with a wind of its own or gusts)
+    float lightning{0.f};  // 0..1: how strong its storm's flashes are (vr_lightning.hpp; 0: no storm)
+    float flashMin{14.f};  // seconds from one strike to the next: at least,
+    float flashMax{45.f};  // ... at most
+    float strikeNear{1.f}; // km: how near it strikes at the nearest,
+    float strikeFar{5.f};  // ... and how far off at the farthest
+    float bolts{0.5f};     // 0..1: how many of them show a bolt
+    float thunder{1.f};    // how loud its thunder is, times (0: silent)
     za::String other;      // keys this version doesn't know, as written (" snow 1")
 };
 
@@ -71,7 +79,7 @@ void                         set(const Weather& w); // live, not written
 [[nodiscard]] bool raining();
 // Whether the wind is heard here: a map with a wind of its own or gusts (the rain's toggle is nothing to it).
 [[nodiscard]] bool windHeard();
-// Whether the rain map is wanted: rain, or a wet look (the toggle on).
+// Whether the rain map is wanted: rain, or a wet look (the toggle on), or lightning to tell what it reaches.
 [[nodiscard]] bool mapWanted();
 
 // The wet look's darkness and reflections here: the map's, else everyone's (the tunables).

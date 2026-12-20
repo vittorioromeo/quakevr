@@ -17,6 +17,7 @@
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
+#include "cvars/vr_cvars_misc_i.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_misc_t.hpp"
 #include "cvars/vr_cvars_prop.hpp"
@@ -1239,7 +1240,10 @@ void touch(edict_t* ent, edict_t* target)
     const func_t handtouch = fieldFunc(target, f().handtouch);
     // (Item Pickup Mode Vanilla, vr_carry 0: walking into a pickup takes it, as in Quake; QC's handtouch with the fake
     // hand. Only pickups: the rest of the body's touches stay vr_body_interactions'.)
-    const bool vanillaPickup = vr_carry.value == 0.f && (static_cast<int>(target->v.flags) & FL_ITEM) != 0;
+    // Weapons and Keys on "Touch takes them" (vr_item_objects 0): walking over a hanging weapon too (kind 2, QC
+    // QVR_PICKUPOBJ_WEAPON).
+    const bool vanillaPickup = (vr_carry.value == 0.f && (static_cast<int>(target->v.flags) & FL_ITEM) != 0) ||
+                               (vr_item_objects.value == 0.f && fieldFloatOr(target, f().vr_pickup_obj, 0.f) == 2.f);
     // (flathandpress: not a wall button a flat player's hand is reaching for: its hand's touch presses it, vr_flatpress.cpp.)
     if (handtouch && !target->free && isClient(ent) && !flatpress::claims(NUM_FOR_EDICT(ent), NUM_FOR_EDICT(target)) &&
         (!fieldFloatOr(ent, f().ishuman, 0.f) || vr_body_interactions.value || vanillaPickup ||

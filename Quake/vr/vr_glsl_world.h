@@ -6,6 +6,7 @@
 // The bound path's array twins (QVR_WORLD_ARRAYS, vr/vr_worldarrays.cpp): a draw of many calls (the uniform DrawID
 // -1) finds each vertex's call from its command (VertCmd: a brush model's texture, static) through the draw's table
 // (CmdCall: the call that command is in); DrawID >= 0: a draw of that call alone, as the bound path's.
+#include "vr_glsl_flash.h"
 #include "vr_glsl_wet.h"
 
 #define QVR_WORLD_ARRAYS_VS                                                                    \
@@ -643,6 +644,8 @@
 // detail, parallax, specular anti-aliasing, the baked light's bumps, the decals
 #define QVR_WORLD_FS_FUNCTIONS                                                                                                              \
     QVR_WORLD_FS_WET_FUNCTIONS                                                                                                              \
+    QVR_FLASH_OPEN_GLSL                                                                                                                     \
+    QVR_FLASH_LIQUID_GLSL                                                                                                                   \
     DETAIL_FUNCTIONS                                                                                                                        \
     PARALLAX_FUNCTIONS                                                                                                                      \
     SPECULAR_AA_FUNCTIONS                                                                                                                   \

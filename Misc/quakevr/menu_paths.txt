@@ -5300,6 +5300,7 @@ vr_flat_grenade_hold_pitch|2|Tunables|Grenade: Hold Pitch|Advanced Settings > De
 vr_flat_grenade_wind_full|2|Tunables|Grenade: Full Wind-Up|Advanced Settings > Debug > Tunables > Grenade: Full Wind-Up
 vr_flat_grenade_speed_min|2|Tunables|Grenade: Throw Speed Min|Advanced Settings > Debug > Tunables > Grenade: Throw Speed Min
 vr_flat_grenade_speed_max|2|Tunables|Grenade: Throw Speed Max|Advanced Settings > Debug > Tunables > Grenade: Throw Speed Max
+vr_flat_grenade_tap_reach|2|Tunables|Grenade: Tap Distance|Advanced Settings > Debug > Tunables > Grenade: Tap Distance
 vr_flat_grenade_throw_up|2|Tunables|Grenade: Throw Above Aim|Advanced Settings > Debug > Tunables > Grenade: Throw Above Aim
 vr_flat_grenade_throw_pitch|2|Tunables|Grenade: Throw Arc Pitch|Advanced Settings > Debug > Tunables > Grenade: Throw Arc Pitch
 vr_flat_grenade_speed_scale|2|Tunables|Grenade: Throw Speed Scale|Advanced Settings > Debug > Tunables > Grenade: Throw Speed Scale
@@ -5338,6 +5339,8 @@ vr_flat_throw_drop_speed|2|Tunables|Throw: Tap Drop Speed|Advanced Settings > De
 vr_flat_throw_charge_time|2|Tunables|Throw: Full Charge|Advanced Settings > Debug > Tunables > Throw: Full Charge
 vr_flat_throw_speed_min|2|Tunables|Throw: Hand Speed Min|Advanced Settings > Debug > Tunables > Throw: Hand Speed Min
 vr_flat_throw_speed_max|2|Tunables|Throw: Hand Speed Charged|Advanced Settings > Debug > Tunables > Throw: Hand Speed Charged
+vr_flat_dynamite_tap_reach|2|Tunables|Throw: Dynamite Tap Distance|Advanced Settings > Debug > Tunables > Throw: Dynamite Tap Distance
+vr_flat_throw_tap_nearest|2|Tunables|Throw: Tap Nearest|Advanced Settings > Debug > Tunables > Throw: Tap Nearest
 vr_flat_throw_up|2|Tunables|Throw: Above Aim|Advanced Settings > Debug > Tunables > Throw: Above Aim
 vr_flat_throw_spin|2|Tunables|Throw: Spin|Advanced Settings > Debug > Tunables > Throw: Spin
 vr_flat_throw_spin_time|2|Tunables|Throw: Blade Arrives First|Advanced Settings > Debug > Tunables > Throw: Blade Arrives First

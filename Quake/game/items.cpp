@@ -1849,9 +1849,11 @@ void VR_PickupObj_Handtouch ()
 	}
 	if (t0 && F (OFS_RETURN))
 	{
-		if (E (G->other)->ishuman != 0.0f && E (G->self)->vr_pickup_obj == G->VR_ATT_DAGGER_)
+		// A player's body takes a hanging weapon only under "Touch takes them" (weapon_touch: into a free hand), and
+		// not one a force grab is pulling: the hand that pulls it catches it.
+		if (E (G->other)->ishuman != 0.0f && E (G->self)->vr_pickup_obj == G->VR_ATT_DAGGER_ &&
+		    (qbi::cvar_hget (G->cvarh_vr_item_objects) != 0.0f || E (G->self)->fg_state != 0.0f))
 		{
-			// Floating weapon pickups do nothing on body touch; the player must hand-grab or force-grab them.
 			return;
 		}
 		// if(other.ishuman && VRHandsTracked(other) && !VR_FlatPlay(other) && self.vr_pickup_obj != QVR_PICKUPOBJ_WEAPON)
@@ -1912,7 +1914,8 @@ void VR_PickupObj_Mark (Ent self, float xKind)
 		ternary = QI (!qbi::cvar_hget (G->cvarh_vr_armor_wear));
 	}
 	// pickkey (his answer 2026-12-18: "I would like the player to have to force-grab weapons even in flatscreen"): a
-	// map's weapon always takes a hand or a force grab, so it is an object under "Touch takes them" too.
+	// map's weapon is an object under "Touch takes them" too, so a hand and a force grab take it under both. Under that
+	// one walking over it does as well (his answer 2026-12-20; VR_PickupObj_Handtouch).
 	else if (xKind == G->VR_ATT_DAGGER_)
 	{
 		ternary = 0;
@@ -2196,21 +2199,6 @@ void bound_other_ammo ()
 	// };
 }
 
-// A weapon walked over with both hands busy (sysaudit A Items 4): into the free holster slot (VR_FlatHolster_FreeFor's
-// index, < 0: none, then nothing: weapon_touch already gave its ammo and the weapon owned), loaded with clip.
-void VR_WeaponTouch_Stow (Ent pickup, Ent p, float wid, float slot, float clip)
-{
-	QCPP_VM ();
-	if (slot < 0.0f)
-	{
-		return;
-	}
-	qc::VR_ADGun_Placed (wid); // (an AD soldier's gun: its model made first)
-	const Ent inst = Ent (qc::WeaponInst_OwnedNew (p.ofs (), wid, QI (qc::WeaponInst_New (clip).bits ())));
-	inst.set (&qfields::wi_dwvar, E (pickup)->vr_dw_var); // (Dwell's variant, as DW_VariantGiven; a plain gun's 0)
-	qc::VRPutWeaponInHolster (p, p, G->TRUE_, qc::VR_FlatHolster_Hotspot (slot), wid, 0.0f, inst);
-}
-
 // items.qc:1060
 void weapon_touch ()
 {
@@ -2220,9 +2208,10 @@ void weapon_touch ()
 	int stemp;
 	// touchinghandIsBody = VRIsTouchingHandFake(other);
 	touchinghandIsBody = qc::VRIsTouchingHandFake (G->other);
-	if (E (G->other)->ishuman != 0.0f && touchinghandIsBody != 0.0f)
+	// Walking over a hanging weapon: nothing, unless "Weapons and Keys" is "Touch takes them" and a hand is free.
+	const bool walking = E (G->other)->ishuman != 0.0f && touchinghandIsBody != 0.0f;
+	if (walking && qbi::cvar_hget (G->cvarh_vr_item_objects) != 0.0f)
 	{
-		// Floating weapon pickups do nothing on body touch; the player must hand-grab or force-grab them.
 		return;
 	}
 	// if(other.ishuman && !touchinghandIsBody)
@@ -2254,11 +2243,16 @@ void weapon_touch ()
 	const auto walkFree = [] (Ent player, float hand)
 	{
 		const int gear = 1 << (hand == 0.f ? 17 : 18); // vr_server.cpp, QVR_VRBITS0_{OFF,MAIN}HAND_BUSY
-		return !(static_cast<int> (player->vrbits0) & gear) && qc::VR_Hand_Free (player, hand, 0.f) != 0.f;
+		// (a flat player's hand resting on his gun's grip is free, as it is for his grab and force grab)
+		return !(static_cast<int> (player->vrbits0) & gear) &&
+		       (qc::VR_FlatPlay (player) ? qc::VR_FlatGrab_CanHandGrab (player, hand)
+		                                 : qc::VR_Hand_Free (player, hand, 0.f)) != 0.f;
 	};
-	const bool walking = E (G->other)->ishuman && touchinghandIsBody;
 	const bool mainFree = walking && walkFree (G->other, G->TRUE_);
-	const bool bothBusy = walking && !mainFree && !walkFree (G->other, G->cVR_OffHand);
+	if (walking && !mainFree && !walkFree (G->other, G->cVR_OffHand))
+	{
+		return; // (both hands full: the weapon stays, with its ammo)
+	}
 	// if(deathmatch == 2 || coop)
 	if ((G->deathmatch == 2.0f) || G->coop)
 	{
@@ -2313,10 +2307,6 @@ void weapon_touch ()
 		// return; // (a variant he doesn't own yet, as Dwell's Crystal Lance with a lightning gun: taken)
 		return;
 	}
-	if (bothBusy && E (G->self)->vr_ad_upgrade != 0.0f)
-	{
-		return; // (an AD upgrade goes onto the weapon in a hand: it waits for a free one)
-	}
 	// ammoId = WeaponIdToAmmoId(weaponId, 0 /* weaponflags ./);
 	ammoId = qc::WeaponIdToAmmoId (weaponId, 0.0f);
 	// if(ammoId != AID_NONE) // AD support: the Shadow Axe's pickup (weapon_upgrade_axe) is an axe: no ammo
@@ -2353,9 +2343,7 @@ void weapon_touch ()
 		F (OFS_RETURN) = qc::VRIsWeaponReloadingEnabledForWeapon (G->other, weaponId);
 	}
 	const bool reloadOn = t0 && F (OFS_RETURN);
-	// (both hands busy: a free holster's slot, or none: then only its ammo, nothing loaded)
-	const float busySlot = bothBusy ? qc::VR_FlatHolster_FreeFor (G->other, G->TRUE_, -1.0f, -1.0f) : -1.0f;
-	if (reloadOn && (!bothBusy || busySlot >= 0.0f))
+	if (reloadOn)
 	{
 		// clip = max(0, min(WeaponIdToBaseClipSize(weaponId), VR_AmmoUtil_GetAmmoCountByAmmoId(other, ammoId)));
 		t0 = qc::WeaponIdToBaseClipSize (weaponId);
@@ -2371,36 +2359,20 @@ void weapon_touch ()
 	stemp = G->self.ofs ();
 	// self = other;
 	G->self = G->other;
-	if (bothBusy)
-	{
-		// into the free holster (a Dwell variant keeps its kind on its record), else nothing more: the ammo and the
-		// weapon owned were all he gets (VR_WeaponTouch_Stow)
-		qc::VR_WeaponTouch_Stow (Ent (stemp), G->other, weaponId, busySlot, clip);
-	}
-	else if (touchinghandIsBody != 0.0f)
+	if (touchinghandIsBody != 0.0f)
 	{
 		// if(other.ishuman)
 		if (E (G->other)->ishuman != 0.0f)
 		{
-			if (mainFree)
+			// into the free hand, the main one first
+			const float hand = mainFree ? G->TRUE_ : G->cVR_OffHand;
+			qc::VRGiveEntWeapon (G->other, hand, weaponId, 0.0f, clip);
+			qc::AD_UpgradeGiven (game::self (), Ent (stemp), G->other, hand);
+			qc::DW_VariantGiven (Ent (stemp), G->other, hand);
+			qc::W_SetCurrentAmmoFor (game::self (), hand);
+			if (!qc::VR_FlatPlay (G->other))
 			{
-				// VRGiveEntWeapon(other, cVR_MainHand, weaponId, 0, clip);
-				qc::VRGiveEntWeapon (G->other, G->TRUE_, weaponId, 0.0f, clip);
-				// AD_UpgradeGiven(stemp, other, cVR_MainHand); // AD support: an upgrade's on the weapon it gives
-				qc::AD_UpgradeGiven (game::self (), Ent (stemp), G->other, G->TRUE_);
-				// DW_VariantGiven(stemp, other, cVR_MainHand); // Dwell's weapons: their variant
-				qc::DW_VariantGiven (Ent (stemp), G->other, G->TRUE_);
-				// W_SetCurrentAmmoFor(cVR_MainHand);
-				qc::W_SetCurrentAmmoFor (game::self (), G->TRUE_);
-				// The off hand was free at the body touch.
-				// VRGiveEntWeapon(other, cVR_OffHand, weaponId, 0, clip);
-				qc::VRGiveEntWeapon (G->other, G->cVR_OffHand, weaponId, 0.0f, clip);
-				// AD_UpgradeGiven(stemp, other, cVR_OffHand); // AD support
-				qc::AD_UpgradeGiven (game::self (), Ent (stemp), G->other, G->cVR_OffHand);
-				// DW_VariantGiven(stemp, other, cVR_OffHand); // Dwell's weapons
-				qc::DW_VariantGiven (Ent (stemp), G->other, G->cVR_OffHand);
-				// W_SetCurrentAmmoFor(cVR_OffHand);
-				qc::W_SetCurrentAmmoFor (game::self (), G->cVR_OffHand);
+				qc::VR_Scene_HoldGiven (G->other, hand); // (an open hand: it stays there until he first lets go of his grip)
 			}
 		}
 		else

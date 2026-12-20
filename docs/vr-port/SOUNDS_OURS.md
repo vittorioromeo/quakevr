@@ -121,6 +121,9 @@ sound played by a constructed name may list only its table.
 | `vr/weather/rain_on_stone.wav`, `vr/weather/rain_on_foliage.wav`, `vr/weather/rain_on_water.wav` | 16-18 s loops, 44100 Hz | same | the rain on what is near | vr_rainsound.cpp | the same |
 | `vr/weather/drop1.wav`, `vr/weather/drop2.wav`, `vr/weather/drop3.wav`, `vr/weather/drop4.wav` | 0.22-0.45 s, 44100 Hz | same | single drops: stone, wood, water, deeper water | vr_rainsound.cpp | the same, and the map's `drops` |
 | `vr/weather/wind_bed.wav`, `vr/weather/wind_gust.wav` | 14 and 12 s loops, 44100 Hz | synthesised: `Misc/quakevr/make_wind_sounds.py` (a stand-in for recordings) | the quiet wind between gusts; a gust, as loud as it blows | vr_windsound.cpp | `vr_wind_volume`, the map's `windsound` |
+| `vr/weather/thunder_near1.wav`, `vr/weather/thunder_near2.wav`, `vr/weather/thunder_near3.wav`, `vr/weather/thunder_near4.wav` | 6.5 s, 44100 Hz | synthesised: `Misc/quakevr/make_thunder_sounds.py` (no recording) | a strike close by: a tearing crack, then a heavy roll (four takes) | vr_thundersound.cpp | the map's `thunder` |
+| `vr/weather/thunder_mid1.wav`, `vr/weather/thunder_mid2.wav`, `vr/weather/thunder_mid3.wav`, `vr/weather/thunder_mid4.wav` | 8.0 s, 22050 Hz | synthesised: `Misc/quakevr/make_thunder_sounds.py` (no recording) | one a few km off: rolling claps (four takes) | vr_thundersound.cpp | the map's `thunder` |
+| `vr/weather/thunder_far1.wav`, `vr/weather/thunder_far2.wav`, `vr/weather/thunder_far3.wav`, `vr/weather/thunder_far4.wav` | 11.0 s, 11025 Hz | synthesised: `Misc/quakevr/make_thunder_sounds.py` (no recording) | a far one: a long low rumble (four takes) | vr_thundersound.cpp | the map's `thunder` |
 
 Loaded only on a map whose weather has rain.
 

@@ -17296,6 +17296,60 @@ are not the flecks. Maps without `_qvr_moon` take the old paths of the shader.
 - **Pictures** (kit, scratch/hub/waterlook_sheet.png): now and three variants: still (taken), long bands, a net of thin lines.
 - Scenes: vrstart_lake (the shore), vrstart_lake_moon (from the terrace, the moon's path).
 
+## flatthrow: the portals' sound, tapped throws, weapons walked over (branch agent/flatthrow, 2026-12-20)
+
+**1. The portal's sound is Quake's own teleport sound** ("Can you change the portal transition sound to use the iconic vanilla Quake
+slipgate/teleportation sound?").
+
+- One of id's five (`misc/r_tele1..5.wav`, from the player's own pak, none copied), at random as the game's teleporters play them, as the
+  step in begins. It is the arrival's too: one heard whole, 0.7 to 2.0 s, over the load between them. Every portal, VR and flat.
+- **A load stops all sounds, and nothing mixes while it runs.** `S_CarrySound` (vr/iw/snd_dma_carry.c) hands the sound to the audio device's
+  callback, which mixes it in on SDL's own thread (vr/iw/snd_sdl_carry.c; its state is the device's, in `dma_t`). Stopping all sounds or
+  losing the window's focus ends it as it does any other. Its volume is the effects' as it starts; it has no place in the room.
+- `vr/gate_rush.wav`, `vr/gate_arrive.wav` and the script that made them are gone: nothing else used them.
+- **Test:** `hub_transition_test.py flat|vr` runs with sound now: after every load as much of it was heard as time passed since the step.
+
+**2. A tapped grenade goes 0.4 of the distance it went, tapped dynamite 0.25** ("The full throw charge distance should be unchanged"). Flat
+screen only: a headset's throws are the hand's own.
+
+- `vr_flat_grenade_tap_reach` 0.4 and `vr_flat_dynamite_tap_reach` 0.25 (stick and bundle; Tunables page) are shares of the **distance** the
+  throw's speed alone gives, not of the speed. The share holds up to `vr_flat_throw_tap_time` and grows evenly to 1 at the full charge, whose
+  speed is the one before. The speed is worked out from where the throw would come down on the level he stands on (`shortenedSpeed`,
+  vr_flatgrenade.cpp), so it is the share at any look up or down. The aim guide's arc uses the same. Nothing else thrown changes.
+- **Never nearer than 48 units** (`vr_flat_throw_tap_nearest`): looking down at his feet a tap comes down at 49 units (58 before), clear of him.
+- **Measured,** first touch of level ground, units from him:
+
+  | Throw | Level, before | Now | 20 deg up, before | Now |
+  |---|---|---|---|---|
+  | Grenade, tap | 219 | 88 (0.40) | 301 | 120 (0.40) |
+  | Grenade, 0.83 s | 472 | 329 (0.70) | | |
+  | Grenade, full | 675 u/s | 675 u/s, 759 | 675 u/s | 675 u/s |
+  | Dynamite stick, tap | 245 | 59 (0.24) | 441 | 108 (0.25) |
+  | Dynamite stick, 0.38 s | 378 | 161 (0.43) | 737 | 313 (0.42) |
+  | Dynamite stick, full | 572 | 572 | 1168 | 1168 |
+  | Bundle, tap | 233 | 58 (0.25) | 438 | 107 (0.24) |
+
+- **Old configs:** nothing to migrate. These are tunables, never archived, and the old speeds (Min, Max, Scale) kept their values and meaning.
+- **A full throw at the default fuse** (2.5 s) still goes off in the air on level ground, 0.6 s after it leaves: as before.
+- **Tests:** `flatthrow_test.sh` has a new run, `taps`: each throw with the shares at 1 and as they are. `flathands_test.sh` checks the wind-up's
+  speed with the share at 1.
+
+**3. "Touch takes them" takes the map's weapons** ("by walking over them, if a free hand is available -- otherwise nothing should
+happen"). `vr_item_objects` 0, Weapons and Keys; the default stays 1, Objects, where a weapon needs a grab or a force grab as before.
+
+- **Walking over a hanging weapon** puts it into a free hand, the main one first, with a grab's clip and reserve. Flat, headset, co-op.
+  Grabs and force grabs take it as well. The setting is read as he walks; for keys and runes it is still the next map's.
+- **Both hands full: nothing.** No ammo, no holster, no sound, and the weapon stays. Empty a hand while standing in it and it is taken.
+- **What counts as free** is what a grab takes it to be: on the flat screen a hand only steadying his gun is free (the weapon goes there, as
+  a force grab's does); in the headset a hand gripping his gun's foregrip is not.
+- **In the headset an open hand keeps it** until its grip is pressed and let go of (`VR_Scene_HoldGiven`); with Weapon Grip on Hold it fell
+  to the floor at once otherwise. The body's touch of items is normally off with tracked hands: vr_physics.cpp lets this one through.
+- **Co-op and weapons that stay:** it stays for the others, and one who owns the weapon gets nothing more from it, as with a grab.
+- **Not sucked in:** weapons dropped or thrown are other entities, which walking never takes. Nor is one a force grab is pulling: its hand catches it.
+- **Gone:** the rest of the dropped idea, a holster for it with both hands full (`VR_WeaponTouch_Stow`), and a fault no one could
+  reach since December 17: with the main hand free it would have been put into both hands.
+- **Tests:** `walkover_test.sh` (new; flat and headset: empty hands, one full, both full, one emptied, Objects, co-op, a dropped one).
+  `loadedmapguns/pickup_test.ps1` walks over each of the 8 weapons under 0 and checks the clip and the reserve; `-OneAtATime` for one game at a time.
 
 ## tuttips: the tutorial's tips on a flat screen (branch agent/tuttips, 2026-12-20)
 
@@ -17361,3 +17415,47 @@ His players: "slanted surfaces generated when carving holes in the ground don't 
   player and a host of different builds differ by that inside craters only.
 - **Not covered:** holes in a brush entity (func_wall): the world's only. The hub's grass: the test finds no level floor with room there.
 - **Tests:** `cratergrip_test.sh` (10 phases), `mp_test.py cratergrip` (10). The scene: crater_grip.
+
+## thunder: lightning and thunder, set per map (branch agent/thunder, 2026-12-20)
+
+His request: thunder and lightning effects "customizable on a per-map basis in vr_weatherstudio", the thunder strong. **Off on every map**,
+the hub too: he sets its values. Proposed for the hub: lightning 0.6, flashmin 25, flashmax 90, strikenear 2, strikefar 6, bolts 0.35,
+thunder 0.9 (a rare, distant storm). The scene `vrstart_storm` sets a busier one for itself.
+
+- **Keys** (weather.txt, the Weather Studio's Storm, MAPPING.md): `lightning` (0: no storm), `flashmin`, `flashmax`, `strikenear`,
+  `strikefar` (km), `bolts`, `thunder`. Strike Now in the studio; `vr_lightning_strike [km] [degrees] [seed]`, `vr_lightning_hold`, `vr_lightning_info`.
+- **A strike** (vr_lightning.cpp): 2 to 4 uneven flickers, a bolt for a share of them, drawn on the sky itself, so behind everything and the
+  same for both eyes. Light goes to the clouds only: the moon and the stars stay as they are. The ground, walls, water, grass and moss take it
+  where the rain's map says the sky is open, models where they stand.
+- **Who sees which:** each strike comes from its number by a hash. With more than one player slot the hash starts from the map's name, so
+  all see the same strikes by the game's clock; nothing on the network, version 77. Alone, each load has others (a single-player demo
+  played again shows others than when it was recorded). That guests agree is tested on the numbers, not with two games.
+- **Comfort:** at most 3 flashes in any second (3000 strikes drawn, two as near as may be), the light's top held at 1.6 times Quake's full
+  light, what is brighter already untouched. The player's Lightning Flashes (`vr_storm_flashes`): Full, Soft (one slow swell at 0.35), Off (the thunder stays).
+- **Thunder** (vr_thundersound.cpp, make_thunder_sounds.py: synthesised, no recording): under 0.9 km a crack, over 2.6 a rumble, four takes each,
+  never one twice running, 3 s later for each km. Under a roof its bright part sinks, followed as you walk. The player's own ambience/thunder1.wav lies quietly under the nearer ones.
+- **Loudness** (the hub's terrace, the game's own mix recorded, loudest 0.4 s; over 180 Hz against the hub's typical level): near +10 to +11 dB, between
+  +9, far (4 km) +5 to +8, a rocket +12. The first version had 86 to 96% of its energy under 150 Hz, next to nothing on a laptop's or a headset's speakers.
+- **The Quest:** the sky, the bolt, the rain and the models flash; the ground and the walls don't (its world shader has no rain map). Not run on the headset.
+  **Proposed, not built** (it waits for the Quest's measurements, the same shader): the world's vertices carry three numbers (`centre`) that
+  ordinary faces don't use, and the shader hands one (`in_rim`) to each pixel already. Fill it at the load with "open sky" from the rain's map
+  (the Quest has it on the CPU), and add the flash times it times the baked light: no texture read, no new varying, about one multiply-add a
+  pixel, behind a branch. Its weak point: one value a corner, so it bleeds over big faces at a roof's edge. Cost estimated, not measured.
+- **On the merged build** (the calmer lake in it), medians of 0-255 between strikes and at a flash's height: the lake 45 56 89 -> 66 81 126,
+  the far water 52 58 80 -> 84 94 125, wet shore stone 30 29 33 -> 49 46 48, dark wet paving 8 7 7 -> 21 17 13; stone in a torch's light stays.
+- **Cost** (PC, ThinLTO, both eyes 2048x2048, his rain, the hub; GPU for the eyes, medians of three in turn): no storm 2.33 ms (lake) and 2.80
+  (hills), a storm between strikes the same, a flash held at its height 2.42 and 2.93. Not compared with a build without the code.
+- **Test:** `vr_lightning_test` (vrstart, flat and headset).
+
+
+## tuttips2: tips and the pictures the game takes (branch agent/tuttips2, 2026-12-20)
+
+hub_picture_test failed on next after tuttips (32/1, "the place as the visit showed it", 10.7 apart, 6 at most). It was the test's own
+window shot, in the mock headset: the wall torches' tip hung before the arch. A tip cut short by a level's change comes back since
+tuttips, so it came up in a later shot than before. The test turns the tips off now; its limit is as it was.
+
+- **The gate's picture never had a tip in it:** taken with one up and without, the files are the same byte for byte, flat and in a headset
+  (`stereo::beginStills` counts as an eye, and `drawUi` is not called). Views through a teleporter leave them out too. Saves have no picture.
+- **A demo played back brought tips up**, flat and in a headset, and they counted as seen: none now (`tips::frame`).
+- **A note's picture** is a screenshot: a tip up then is in it, as on the screen. Recording mode has no tips, as before.
+- **Test:** tutorial_steps_test.sh checks the demo and the gate's picture on a flat screen.

@@ -1,6 +1,12 @@
 // vr_flatgrenade.cpp -- the game code of QuakeC's vr_flatgrenade.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/vec2.hpp>
+#include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include <initializer_list>
 #include "decls/vr.h"
 #include "decls/frikbot.h"
@@ -12,6 +18,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "../vr/vr_axestick.hpp"
+#include "../vr/tunables/vr_tunables_flat.hpp"
 
 namespace
 {
@@ -1320,6 +1327,69 @@ float VR_FlatGrenade_Speed (float xHeld)
 	return t0;
 }
 
+// How much of its distance a throw keeps: a tap's share, all of it at the full charge, evenly between.
+static float flatReach (float tapReach, float held, float full)
+{
+	const float tap = za::clamp (qvr::vr_flat_throw_tap_time.value, 0.0f, full * 0.5f);
+	const float k = za::clamp ((held - tap) / (full - tap), 0.0f, 1.0f);
+	return glm::mix (za::clamp (tapReach, 0.05f, 1.0f), 1.0f, k);
+}
+
+// The speed at which a throw from `from` along dir comes down at `reach` times as far from its thrower as at `speed`, on
+// the level he stands on; never nearer to him than vr_flat_throw_tap_nearest, if it wasn't already.
+static float shortenedSpeed (Ent self, glm::vec3 from, glm::vec3 dir, float speed, float reach)
+{
+	const float level = glm::length (glm::vec2 (dir));
+	if (reach >= 1.0f || speed <= 1.0f || level < 0.01f)
+		return speed;
+	const float g = za::max (1.0f, qc::VR_Throw_Gravity ());
+	const float height = za::max (1.0f, from.z - (self->origin.z + self->mins.z));
+	const float up = speed * dir.z;
+	// (its way along dir, and how far ahead of him, level, it starts and comes down)
+	const float way = speed * (up + za::sqrt (up * up + 2.0f * g * height)) / g;
+	const float start = glm::dot (glm::vec2 (from - self->origin), glm::vec2 (dir)) / level;
+	const float lands = start + way * level;
+	const float nearest = za::min (lands, za::max (0.0f, qvr::vr_flat_throw_tap_nearest.value));
+	const float shorter = (za::max (lands * reach, nearest) - start) / level;
+	if (shorter <= 1.0f || shorter >= way)
+		return speed;
+	return shorter * za::sqrt (g / (2.0f * (height + shorter * dir.z)));
+}
+
+static float grenadeSpeed (Ent self, float held, glm::vec3 from, glm::vec3 dir)
+{
+	const float full = za::clamp (qvr::vr_flat_grenade_wind_full.value, 0.1f, 5.0f);
+	return shortenedSpeed (self,
+	                       from,
+	                       dir,
+	                       qc::VR_FlatGrenade_Speed (held),
+	                       flatReach (qvr::vr_flat_grenade_tap_reach.value, held, full));
+}
+
+// The throw key's hand speed (m/s). Dynamite's tap is shorter: the hand's speed that its weight's throw rules turn into
+// the shorter throw's.
+static float flatThrowSpeed (Ent self, Ent thrown, float held, glm::vec3 from, glm::vec3 dir)
+{
+	QCPP_VM ();
+	const float speed = qc::VR_FlatThrow_Speed (held);
+	if (thrown == G->world || (thrown->vr_debris != 3.0f && thrown->vr_debris != 4.0f))
+		return speed;
+	const float full = za::clamp (qvr::vr_flat_throw_charge_time.value, 0.05f, 5.0f);
+	const auto leaves = [&] (float hand)
+	{ return qbi::vlen (qc::VR_Carry_ThrowVel (thrown, dir * hand, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f)); };
+	const float now = leaves (speed);
+	const float want = shortenedSpeed (self, from, dir, now, flatReach (qvr::vr_flat_dynamite_tap_reach.value, held, full));
+	if (want >= now)
+		return speed;
+	float lo = 0.0f, hi = speed;
+	for (int i = 0; i < 10; i++)
+	{
+		const float mid = (lo + hi) * 0.5f;
+		(leaves (mid) < want ? lo : hi) = mid;
+	}
+	return hi;
+}
+
 // vr_flatgrenade.qc:551
 float VR_FlatGrenade_Up ()
 {
@@ -1348,14 +1418,13 @@ void VR_FlatGrenade_Throw (float xHand, Ent g_, float xHeld)
 	// float hi = max(max(0, cvar_hget(cvarh_vr_flat_grenade_speed_min)), cvar_hget(cvarh_vr_flat_grenade_speed_max));
 	t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_flat_grenade_speed_min));
 	hi = qbi::max_ (t0, qbi::cvar_hget (G->cvarh_vr_flat_grenade_speed_max));
-	// float speed = VR_FlatGrenade_Speed(xHeld);
-	speed = qc::VR_FlatGrenade_Speed (xHeld);
 	// float up = VR_FlatGrenade_Up();
 	up = qc::VR_FlatGrenade_Up ();
 	// vector start = VR_FlatThrow_From(xHand, up);
 	start = qc::VR_FlatThrow_From (self, xHand, up);
 	// vector dir = vr_flatthrow_dir;
 	dir = G->vr_flatthrow_dir;
+	speed = grenadeSpeed (self, xHeld, start, dir);
 	// VR_Hand_Release(self, xHand, "throw");
 	qc::VR_Hand_Release (G->self, xHand, qstr::throw_);
 	// setorigin(g, start);
@@ -2839,14 +2908,13 @@ void VR_FlatThrow_Throw (float xHeld)
 	full = qbi::min_ (5.0f, qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_flat_throw_charge_time)));
 	// float k = min(1, max(0, xHeld / full));
 	k = qbi::min_ (1.0f, qbi::max_ (0.0f, xHeld / full));
-	// float speed = VR_FlatThrow_Speed(xHeld);
-	speed = qc::VR_FlatThrow_Speed (xHeld);
 	// vector from = VR_FlatThrow_From(h, VR_FlatThrow_Up());
 	from = qc::VR_FlatThrow_From (self, h, qc::VR_FlatThrow_Up ());
 	// vector ang = vr_flatthrow_ang;
 	ang = G->vr_flatthrow_ang;
 	// vector dir = vr_flatthrow_dir;
 	dir = G->vr_flatthrow_dir;
+	speed = flatThrowSpeed (self, kind == 2.0f ? Ent (self->vr_flatthrow_ent) : Ent (G->world), xHeld, from, dir);
 	// vector spin = -v_right * max(0, cvar_hget(cvarh_vr_flat_throw_spin)); // end over end, the top going forward and down
 	v0 = glm::vec3 (0.0f, 0.0f, 0.0f) - G->v_right;
 	spin = v0 * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_flat_throw_spin));
@@ -3511,9 +3579,8 @@ void VR_FlatThrow_Aim (Ent self)
 			F (OFS_RETURN) = qc::VR_FlatGrenade_Up ();
 			t0 = F (OFS_RETURN);
 			from = qc::VR_FlatThrow_FromShifted (self, h, t0, bi::flatthrowfrom (self, h));
-			// vel = vr_flatthrow_dir * VR_FlatGrenade_Speed(time - self.vr_flatgren_at) + inherit;
-			F (OFS_RETURN) = qc::VR_FlatGrenade_Speed (G->time - self->vr_flatgren_at);
-			vel = (G->vr_flatthrow_dir * F (OFS_RETURN)) + inherit;
+			dir = G->vr_flatthrow_dir;
+			vel = (dir * grenadeSpeed (self, G->time - self->vr_flatgren_at, from, dir)) + inherit;
 			// else if(self.vr_flatthrow_phase == VR_FLATTHROW_WIND && VR_FlatThrow_StillHeld())
 		}
 		else
@@ -3529,8 +3596,6 @@ void VR_FlatThrow_Aim (Ent self)
 				h = self->vr_flatthrow_hand;
 				// float kind = self.vr_flatthrow_kind;
 				kind = self->vr_flatthrow_kind;
-				// float speed = VR_FlatThrow_Speed(time - self.vr_flatthrow_at);
-				speed = qc::VR_FlatThrow_Speed (G->time - self->vr_flatthrow_at);
 				// from = VR_FlatThrow_FromShifted(h, VR_FlatThrow_Up(), flatthrowfrom(self, h));
 				t0 = qc::VR_FlatThrow_Up ();
 				from = qc::VR_FlatThrow_FromShifted (self, h, t0, bi::flatthrowfrom (self, h));
@@ -3538,6 +3603,7 @@ void VR_FlatThrow_Aim (Ent self)
 				dir = G->vr_flatthrow_dir;
 				// e = self.vr_flatthrow_ent;
 				e = self->vr_flatthrow_ent.ofs ();
+				speed = flatThrowSpeed (self, kind == 2.0f ? Ent (e) : Ent (G->world), G->time - self->vr_flatthrow_at, from, dir);
 				// if(kind == 1)
 				if (kind == 1.0f)
 				{

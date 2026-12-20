@@ -1,0 +1,9 @@
+# vrstart_storm: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". thunder (ROUND28.md): the hub has no
+# storm of its own (data/weather.txt); this one is set live, oftener than one would for play, and gone with the map.
+title Hub: a storm over the lake
+map vrstart
+start -1150 -330 152 270
+god
+notarget
+cmd vr_weather lightning 0.6; vr_weather flashmin 8; vr_weather flashmax 14; vr_weather strikenear 0.6; vr_weather strikefar 5; vr_weather bolts 0.7; vr_weather thunder 1
+hint A storm, set for this test only: watch the sky, the lake and the ground at each flash, then listen for its thunder. The Weather Studio (Debug) has its sliders and Strike Now.
