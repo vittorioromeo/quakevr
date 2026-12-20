@@ -116,13 +116,14 @@ bool worldTrace(const float* start, const float* mins, const float* maxs, const 
 
 namespace
 {
-// Carved out: solid in the map as compiled, inside a promoted box.
-[[nodiscard]] bool wasSolid(const qmodel_t* world, const glm::vec3& at)
+// Carved out: solid in the map as compiled, inside a promoted box, and open now (the floor at the foot of the map's own
+// slope is solid still: no carve made that slope).
+[[nodiscard]] bool carvedOut(const qmodel_t* world, const glm::vec3& at)
 {
     vec3_t p{at.x, at.y, at.z};
     int    now = CONTENTS_EMPTY;
     return SV_HullPointContents(const_cast<hull_t*>(&world->hulls[0]), 0, p) == CONTENTS_SOLID &&
-           VR_GeomodPointContents(p, &now) != 0;
+           VR_GeomodPointContents(p, &now) != 0 && now != CONTENTS_SOLID;
 }
 } // namespace
 
@@ -149,7 +150,7 @@ int carvedGround(const qmodel_t* world, const float* origin, const float* mins, 
         const glm::vec3 touch = glm::vec3{origin[0] + side(0), origin[1] + side(1), origin[2] + mins[2]};
         // Just out of the face; and for a rim (the edge between the floor and the hole: a bevel's plane, its outside
         // the room's air) just past it, downhill and lower.
-        if (wasSolid(world, touch + n) || wasSolid(world, touch + glm::vec3{down * 2.f, -1.f}))
+        if (carvedOut(world, touch + n) || carvedOut(world, touch + glm::vec3{down * 2.f, -1.f}))
         {
             return grips;
         }

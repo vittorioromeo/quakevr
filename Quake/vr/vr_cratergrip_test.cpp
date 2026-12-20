@@ -471,7 +471,11 @@ void walkFrame(edict_t* pl)
                    test.w.slip);
         if (test.grip > 0)
         {
-            test.tally.check(test.w.slip < 0.01f, "cratergrip", "the map's own slope as Quake's, with a hole's pieces there");
+            test.tally.check(test.w.slip < 0.01f,
+                             "cratergrip",
+                             test.grips[static_cast<za::SizeT>(test.grip)] > 0.f
+                                 ? "the map's own slope as Quake's, with a hole's pieces there"
+                                 : "(control) Quake's grip twice: the same way");
         }
         slopeDone();
         return;
@@ -572,6 +576,18 @@ void step(edict_t* pl)
             {
                 break;
             }
+            if (test.slopes && ++test.frame < 30)
+            {
+                // (held at rest where he starts: each pass from the very same state, no speed left of the one before)
+                pl->v.flags = static_cast<float>(static_cast<int>(pl->v.flags) & ~FL_ONGROUND);
+                for (int k = 0; k < 3; ++k)
+                {
+                    pl->v.velocity[k] = 0.f;
+                    pl->v.origin[k]   = test.spots[static_cast<za::SizeT>(test.spot)][k];
+                }
+                SV_LinkEdict(pl, false);
+                break;
+            }
             if (!test.slopes && (++test.frame < 72 && (test.frame < 12 || glm::length(geom::vec(pl->v.velocity)) > 1.f)))
             {
                 break;
@@ -617,6 +633,7 @@ QVR_DEBUG_CMD void test_f()
     if (test.slopes)
     {
         test.grips.pushBack(0.f);
+        test.grips.pushBack(0.f); // (the control: Quake's grip again, the very same way)
         test.grips.pushBack(steepest);
         findSlopes(pl);
         for (const glm::vec3& s : test.spots)
