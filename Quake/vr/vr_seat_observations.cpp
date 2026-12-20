@@ -12,6 +12,7 @@
 #include "vr_blastcarve.hpp"
 #include "vr_heldpose.hpp"
 #include "vr_seat_observations.hpp"
+#include "vr_seatsync_hosted.hpp"
 #include "vr_progs.hpp"
 #include "vr_move.hpp"
 #include "vr_server.hpp"
@@ -493,5 +494,55 @@ bool lamp(int s, float& distance)
         return false;
     distance = glm::distance(move->lampLens, geom::vec(player->v.origin));
     return true;
+}
+
+void registerFixtures()
+{
+    static constexpr Fixture
+        host{.boreBy           = boreBy,
+             .buzz             = buzz,
+             .clip             = clip,
+             .damageEntity     = damageEntity,
+             .deskMove         = deskMove,
+             .enterExit        = enterExit,
+             .findGrunt        = findGrunt,
+             .forwardMove      = forwardMove,
+             .gibGrunt         = gibGrunt,
+             .hit              = hit,
+             .identity         = identity,
+             .knock            = knock,
+             .lamp             = lamp,
+             .localHands       = localHands,
+             .maintainHealth   = maintainHealth,
+             .mode             = mode,
+             .moveType         = moveType,
+             .movement         = movement,
+             .obituary         = obituary,
+             .onRungs          = onRungs,
+             .place            = place,
+             .placeBeside      = placeBeside,
+             .player           = player,
+             .playerSlot       = playerSlot,
+             .playing          = playing,
+             .printGear        = printGear,
+             .protect          = protect,
+             .sameWorld        = sameWorld,
+             .sendLookMessages = sendLookMessages,
+             .setHealth        = setHealth,
+             .setInventory     = setInventory,
+             .setNoclip        = setNoclip,
+             .setShoulder      = setShoulder,
+             .setSpeed         = setSpeed,
+             .shells           = shells,
+             .slotActive       = slotActive,
+             .spawn            = spawn,
+             .spawnPickup      = spawnPickup,
+             .spawned          = spawned,
+             .speed            = speed,
+             .teleport         = teleport,
+             .toolsUse         = toolsUse,
+             .walk             = walk,
+             .sync             = seatsync::serverFixture};
+    attach(host);
 }
 } // namespace qvr::seatobs

@@ -16089,3 +16089,9 @@ Windows builds with and without PCH, dedicated server, both release checks and A
 The development build now has zero direct VR server-to-client imports (previously 114), including interactive tests. Shared objects import neither side. Removed the exception list. The separate client-to-server and host inventory stays at 860. Interactive tests sample typed client probes synchronously. Rope diagnostics work before a view attaches and on dedicated servers. No changes to input, simulation, packet timing or interpolation.
 
 The seat test now checks that clock reads leave lazy interpolation storage unchanged before requesting both seats' snapshot histories for its ownership assertion. The dedicated smoke test exercises rope diagnostics with no local view. The existing flood main-thread budget failure also reproduces on the previous build.
+
+## 2026-12-20 - Reduce client imports of the server and mixed host
+
+Windows development objects went from 860 direct imports to 695. Retired 165 active and 63 stale inventory entries. Shared frame state and network transport, static toolgun metadata and hold settings now have shared owners. The server registers its interactive fixtures and supplies synchronous seat test operations. No input, tick, simulation or packet changes.
+
+The normal, PCH and individual-file builds agree on the import count. Fixed include dependencies exposed by individual compilation. Mixed headset and desktop pickup now uses a real force grab. The panel test cycles through Liquid and the network firing test aims at the crate centre. Mock desktop input stages matched the previous build frame for frame. The old jump-kick easing failure remains reproducible on both builds.

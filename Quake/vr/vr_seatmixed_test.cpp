@@ -16,7 +16,7 @@
 //     (the sticks, the hand, the grips, A, X, B and Y, a stick click) and all at once;
 //   - the routing: a desktop key (an SDL key event) presses seat 2's key and bind, not seat 1's; seat 2 walks by it, seat 1
 //     stays; the mouse turns seat 2, not seat 1; a spare controller drives seat 2;
-//   - (phase 3) seat 2's flat play end to end: it takes a nail gun walked over, its holster menu switches weapons, the
+//   - (phase 3) seat 2's flat play end to end: it force-grabs a nail gun, its holster menu switches weapons, the
 //     desktop's mouse button fires it (seat 1's ammo kept), R held on the desktop reloads it,
 //     vr_hurt on its slot hurts it alone (its view's damage tint, its hands' flinch: hitflinch); Escape on the desktop
 //     opens its own menu, in its view, while seat 1's key_dest stays the game's and seat 1 walks on (no pause), Escape shuts it; its console likewise (seat
@@ -127,7 +127,7 @@ enum class Step
     VrDone,   // the VR input let go: both players still again
     Walk,     // W held on the desktop: seat 2 walks
     Mouse,    // the mouse moved: seat 2 turns
-    Pickup,   // (phase 3) a nail gun at seat 2's feet: it takes it, walked over
+    Pickup,   // (phase 3) seat 2 force-grabs a floating nail gun
     Switch,   // seat 2's holster menu (R on a holster): another weapon into its hand, then the nail gun back
     Fire,     // the desktop's mouse button held: seat 2 fires (its nails go down), seat 1's ammo kept
     Reload,   // R held on the desktop: seat 2's magazine filled again
@@ -665,20 +665,20 @@ void leakFrame()
         {
             if (t.frames == 1)
             {
-                geom::store(seatobs::spawn(0).origin, t.start0);
-                geom::store(seatobs::spawn(1).origin, t.start1);
+                geom::store(seatobs::fixture().spawn(0).origin, t.start0);
+                geom::store(seatobs::fixture().spawn(1).origin, t.start1);
                 t.cmdMax1 = 0.f;
-                geom::store(seatobs::spawn(0).origin, t.home0);
+                geom::store(seatobs::fixture().spawn(0).origin, t.home0);
                 Cbuf_AddText("vr_mock_stick off 0 1\n");
                 return;
             }
-            t.cmdMax1 = za::max(t.cmdMax1, seatobs::movement(1));
+            t.cmdMax1 = za::max(t.cmdMax1, seatobs::fixture().movement(1));
             if (t.frames < vrStickFrames)
             {
                 return;
             }
-            const float d0 = flatDistance(seatobs::player(0).origin, t.start0);
-            const float d1 = flatDistance(seatobs::player(1).origin, t.start1);
+            const float d0 = flatDistance(seatobs::fixture().player(0).origin, t.start0);
+            const float d1 = flatDistance(seatobs::fixture().player(1).origin, t.start1);
             check(d0 > 16.f, va("the VR stick walked seat 1 (%.1f units)", d0));
             check(d1 < 4.f, va("the VR stick left seat 2 standing (%.1f units)", d1));
             check(t.cmdMax1 == 0.f, va("seat 2's move had none of the VR stick (largest %.1f)", t.cmdMax1));
@@ -688,8 +688,8 @@ void leakFrame()
         }
         case Step::VrSettle:
         {
-            const float v0 = seatobs::speed(0);
-            const float v1 = seatobs::speed(1);
+            const float v0 = seatobs::fixture().speed(0);
+            const float v1 = seatobs::fixture().speed(1);
             if (t.frames < 3 || v0 > 1.f || v1 > 1.f)
             {
                 return;
@@ -734,7 +734,7 @@ void leakFrame()
         case Step::Generic:
         {
             float f[deskFields];
-            if (!seatobs::deskMove(1, f))
+            if (!seatobs::fixture().deskMove(1, f))
             {
                 check(false, "seat 2's move known to the server");
                 go(Step::Walk);
@@ -830,16 +830,16 @@ void leakFrame()
         case Step::VrDone:
         {
             // the VR input let go: both players still again before the desktop's key walks seat 2
-            const float v0 = seatobs::speed(0);
-            const float v1 = seatobs::speed(1);
+            const float v0 = seatobs::fixture().speed(0);
+            const float v1 = seatobs::fixture().speed(1);
             if (t.frames < 3 || v0 > 1.f || v1 > 1.f)
             {
                 return;
             }
             // seat 1 put back where the VR stick found it (the later steps walk it where the map has room)
             avatarhost::place(0, geom::vec(t.home0));
-            geom::store(seatobs::spawn(0).origin, t.start0);
-            geom::store(seatobs::spawn(1).origin, t.start1);
+            geom::store(seatobs::fixture().spawn(0).origin, t.start0);
+            geom::store(seatobs::fixture().spawn(1).origin, t.start1);
             pushKey(true);
             go(Step::Walk);
             return;
@@ -971,7 +971,7 @@ void testFrame()
         {
             const clientseat_t* n1 = CL_SeatNetIfMade(1);
             if (deskJoined() != 1 || !seatobs::signedOn(1) || !n1 || n1->cstate.viewentity <= 0 ||
-                !seatobs::player(1) || t.frames < 36)
+                !seatobs::fixture().player(1) || t.frames < 36)
             {
                 return;
             }
@@ -1026,7 +1026,7 @@ void testFrame()
                 check(d < 64.f, va("seat 2's view is from its own player (%.1f units from it)", d));
                 // deskcam: the desk seat sees from its flat body's own eye height over its
                 // box's feet (vr_flat_body_height at the world scale's units), its posed head there too.
-                const auto  p2      = seatobs::player(1);
+                const auto  p2      = seatobs::fixture().player(1);
                 const float feet    = p2.origin[2] + p2.mins[2];
                 const float bodyEye = units::eyeHeight() * units::metresToUnits();
                 const float viewEye = v1->drawnorg[2] - feet, headEye = hands::current().head.z - feet;
@@ -1060,8 +1060,8 @@ void testFrame()
                 return;
             }
             {
-                const float d1 = flatDistance(seatobs::player(1).origin, t.start1);
-                const float d0 = flatDistance(seatobs::player(0).origin, t.start0);
+                const float d1 = flatDistance(seatobs::fixture().player(1).origin, t.start1);
+                const float d0 = flatDistance(seatobs::fixture().player(0).origin, t.start0);
                 check(d1 > 16.f, va("seat 2 walked by the desktop's key (%.1f units)", d1));
                 check(d0 < 4.f, va("seat 1 stayed (%.1f units)", d0));
             }
@@ -1114,24 +1114,31 @@ void testFrame()
                   va("a spare controller drives seat 2 (pad 1 drives seat %d)", IN_PadSeat(testPad) + 1));
             IN_MockPad(testPad, false);
             {
-                // phase 3: a nail gun laid at seat 2's feet (the map's spawn function: an item as any)
-                const auto p1 = seatobs::player(1);
-                t.items0      = static_cast<int>(seatobs::player(0).items);
-                const glm::vec3 feet{p1.origin[0], p1.origin[1], p1.origin[2] + p1.mins[2] + 1.f};
-                check(seatobs::spawnPickup(feet), "a nail gun laid at seat 2's feet");
+                // Floating weapons ignore body touch. Use a clear stretch of e1m1,
+                // look down at the pickup and use the desktop force-grab key.
+                t.items0 = static_cast<int>(seatobs::fixture().player(0).items);
+                Cbuf_AddText("seat 2 setpos 416 -296 72 26 90 0\nseat 2 noclip\n");
+                check(seatobs::fixture().spawnPickup({416.f, -232.f, 52.f}), "a nail gun ahead of seat 2");
             }
             go(Step::Pickup);
             return;
         case Step::Pickup:
         {
-            const auto p1 = seatobs::player(1);
+            if (t.frames == 30)
+            {
+                check(!(static_cast<int>(seatobs::fixture().player(1).items) & IT_NAILGUN),
+                      "seat 2 has not taken the weapon before grabbing");
+                Cbuf_AddText("seat 2 impulse 46\n");
+            }
+            if (t.frames <= 30)
+                return;
+            const auto p1 = seatobs::fixture().player(1);
             if (!(static_cast<int>(p1.items) & IT_NAILGUN))
             {
                 return;
             }
-            check(true,
-                  va("seat 2 took the nail gun, walked over (%d frames; in its hand: weapon %.0f)", t.frames, p1.weapon));
-            check(static_cast<int>(seatobs::player(0).items) == t.items0, "seat 1's items kept");
+            check(true, va("seat 2 force-grabbed the nail gun (%d frames; in its hand: weapon %.0f)", t.frames, p1.weapon));
+            check(static_cast<int>(seatobs::fixture().player(0).items) == t.items0, "seat 1's items kept");
             t.weapon1 = p1.weapon;
             go(Step::Switch);
             return;
@@ -1140,7 +1147,7 @@ void testFrame()
         {
             // flat play's holsters (vr_flat_holsters, on: the weapon keys do nothing then): its holster menu's R on a holster
             // (impulse 62 + 3i: that holster and the right hand trade) takes another weapon, then the nail gun back the same way
-            const auto p1 = seatobs::player(1);
+            const auto p1 = seatobs::fixture().player(1);
             if (t.want == 0.f)
             {
                 if (t.frames < 2)
@@ -1200,22 +1207,22 @@ void testFrame()
             check((items & IT_NAILGUN) != 0, va("seat 2's client has the nail gun (items %d)", items));
             check(true, "seat 2's holster menu brought the nail gun back to its hand");
             t.nails1 = p1.ammo_nails;
-            t.clip1  = seatobs::clip(1);
-            t.ammo0  = seatobs::player(0).ammo_shells + seatobs::player(0).ammo_nails;
+            t.clip1  = seatobs::fixture().clip(1);
+            t.ammo0  = seatobs::fixture().player(0).ammo_shells + seatobs::fixture().player(0).ammo_nails;
             pushMouseButton(true);
             go(Step::Fire);
             return;
         }
         case Step::Fire:
         {
-            const auto p1 = seatobs::player(1);
+            const auto p1 = seatobs::fixture().player(1);
             if (t.frames == 2)
             {
                 check(Key_SeatOf(1)->down[K_MOUSE1] && !Key_SeatOf(0)->down[K_MOUSE1] &&
                           (CL_SeatInputOf(1)->attack.state & 1) && !(CL_SeatInputOf(0)->attack.state & 1),
                       "the desktop's mouse button is seat 2's (+attack held by seat 2, not seat 1)");
             }
-            const int c = seatobs::clip(1);
+            const int c = seatobs::fixture().clip(1);
             if (p1.ammo_nails > t.nails1 - 3.f && (t.clip1 <= 0 || c > t.clip1 - 3))
             {
                 return;
@@ -1223,17 +1230,18 @@ void testFrame()
             pushMouseButton(false);
             check(true,
                   va("seat 2 fired the nail gun (nails %.0f -> %.0f, magazine %d -> %d)", t.nails1, p1.ammo_nails, t.clip1, c));
-            check(seatobs::player(0).ammo_shells + seatobs::player(0).ammo_nails == t.ammo0, "seat 1's ammo kept");
+            check(seatobs::fixture().player(0).ammo_shells + seatobs::fixture().player(0).ammo_nails == t.ammo0,
+                  "seat 1's ammo kept");
             go(Step::Reload);
             return;
         }
         case Step::Reload:
         {
             // R held on the desktop a few frames (flat play's reload key, polled each frame)
-            const auto p1 = seatobs::player(1);
+            const auto p1 = seatobs::fixture().player(1);
             if (t.frames == 4)
             {
-                t.clip1 = seatobs::clip(1);
+                t.clip1 = seatobs::fixture().clip(1);
                 pushKeyCode(SDL_SCANCODE_R, SDLK_r, true);
             }
             if (t.frames == 8)
@@ -1241,14 +1249,14 @@ void testFrame()
                 check(Key_SeatOf(1)->down['r'] && !Key_SeatOf(0)->down['r'], "the desktop's R held by seat 2, not seat 1");
                 pushKeyCode(SDL_SCANCODE_R, SDLK_r, false);
             }
-            const int c = seatobs::clip(1);
+            const int c = seatobs::fixture().clip(1);
             if (t.frames <= 8 || c <= t.clip1)
             {
                 return;
             }
             check(true,
                   va("R on the desktop reloaded seat 2's nail gun (magazine %d -> %d, %d frames)", t.clip1, c, t.frames));
-            t.health0 = seatobs::player(0).health;
+            t.health0 = seatobs::fixture().player(0).health;
             t.health1 = p1.health;
             Cbuf_AddText(va("vr_hurt 10 %d\n", serverSlot(1)));
             go(Step::Hurt);
@@ -1256,7 +1264,7 @@ void testFrame()
         }
         case Step::Hurt:
         {
-            const auto p1    = seatobs::player(1);
+            const auto p1    = seatobs::fixture().player(1);
             int        shown = 0;
             float      flash = 0.f;
             bool       flinch[2]{false, false}; // hitflinch: each seat's hands knocked by a hit (painknock::knocked)
@@ -1287,12 +1295,13 @@ void testFrame()
                   va("seat 2's screen bleeds, seat 1's in the headset doesn't (blood %d %d)",
                      blood[0] ? 1 : 0,
                      blood[1] ? 1 : 0));
-            check(seatobs::player(0).health == t.health0, va("seat 1's health kept (%.0f)", seatobs::player(0).health));
+            check(seatobs::fixture().player(0).health == t.health0,
+                  va("seat 1's health kept (%.0f)", seatobs::fixture().player(0).health));
             // (phase 4) the headset player's turn: he fires with the mock controller's trigger
-            t.shells0 = seatobs::player(0).ammo_shells;
-            t.clip0   = seatobs::clip(0);
+            t.shells0 = seatobs::fixture().player(0).ammo_shells;
+            t.clip0   = seatobs::fixture().clip(0);
             t.nails1  = p1.ammo_nails;
-            t.clip1   = seatobs::clip(1);
+            t.clip1   = seatobs::fixture().clip(1);
             // (as the VR firing tests do: the main hand's grip held, a shotgun given into it (impulse 154, a frame
             // after the grip: MP_PLAN.md), then the trigger pulled with +attack in its scope)
             Cbuf_AddText("vr_mock_button main grip 1\n");
@@ -1301,7 +1310,7 @@ void testFrame()
         }
         case Step::HeadFire:
         {
-            const auto p0 = seatobs::player(0);
+            const auto p0 = seatobs::fixture().player(0);
             if (t.frames == 3)
             {
                 Cbuf_AddText("seat 1 impulse 154\n");
@@ -1309,14 +1318,14 @@ void testFrame()
             if (t.frames == 36)
             {
                 t.shells0 = p0.ammo_shells;
-                t.clip0   = seatobs::clip(0);
+                t.clip0   = seatobs::fixture().clip(0);
                 Cbuf_AddText("seat 1 +attack\nvr_mock_button main trigger 1\n");
             }
             if (t.frames <= 36)
             {
                 return;
             }
-            const int  c0    = seatobs::clip(0);
+            const int  c0    = seatobs::fixture().clip(0);
             const bool fired = p0.ammo_shells < t.shells0 || (t.clip0 >= 0 && c0 >= 0 && c0 < t.clip0);
             if (!fired && t.frames < 324)
             {
@@ -1330,9 +1339,10 @@ void testFrame()
                      t.clip0,
                      c0,
                      p0.weapon));
-            check(seatobs::player(1).ammo_nails == t.nails1 && seatobs::clip(1) == t.clip1, "seat 2's ammo kept");
+            check(seatobs::fixture().player(1).ammo_nails == t.nails1 && seatobs::fixture().clip(1) == t.clip1,
+                  "seat 2's ammo kept");
             t.health0 = p0.health;
-            t.health1 = seatobs::player(1).health;
+            t.health1 = seatobs::fixture().player(1).health;
             Cbuf_AddText("vr_hurt 10 0\n");
             go(Step::HeadHurt);
             return;
@@ -1353,12 +1363,13 @@ void testFrame()
                     shown = cl.stats[STAT_HEALTH];
                 }
             }
-            if (seatobs::player(0).health >= t.health0 || static_cast<float>(shown) >= t.health0)
+            if (seatobs::fixture().player(0).health >= t.health0 || static_cast<float>(shown) >= t.health0)
             {
                 return;
             }
-            check(true, va("seat 1 took the damage (health %.0f -> %.0f)", t.health0, seatobs::player(0).health));
-            check(seatobs::player(1).health == t.health1, va("seat 2's health kept (%.0f)", seatobs::player(1).health));
+            check(true, va("seat 1 took the damage (health %.0f -> %.0f)", t.health0, seatobs::fixture().player(0).health));
+            check(seatobs::fixture().player(1).health == t.health1,
+                  va("seat 2's health kept (%.0f)", seatobs::fixture().player(1).health));
             check(flinch[0] && !flinch[1],
                   va("seat 1's hands flinch in the headset, seat 2's don't (flinch %d %d)",
                      flinch[0] ? 1 : 0,
@@ -1373,14 +1384,14 @@ void testFrame()
         case Step::Tools:
         {
             // (the toolgun's Cheats page runs its command as the menu's seat: `seat 2 god 1` is that path's command)
-            const auto godded = [](const int s) { return seatobs::player(s).god; };
+            const auto godded = [](const int s) { return seatobs::fixture().player(s).god; };
             if (t.frames == 1)
             {
                 bool own[2]{};
                 for (int s = 0; s < 2; s++)
                 {
                     const Scope in(at(s));
-                    own[s] = CL_SeatIndex() == s && seatobs::toolsUse(CL_SeatIndex());
+                    own[s] = CL_SeatIndex() == s && seatobs::fixture().toolsUse(CL_SeatIndex());
                 }
                 check(own[0] && own[1],
                       "each seat's tools ask its own player (seat 1's scope: seat 1's, seat 2's: seat 2's)");
@@ -1399,7 +1410,7 @@ void testFrame()
                 check(!godded(0), "the god cheat run as seat 2 gods seat 2 only (seat 1 not)");
                 {
                     const Scope in(at(1));
-                    check(seatobs::toolsUse(CL_SeatIndex()) && godded(1),
+                    check(seatobs::fixture().toolsUse(CL_SeatIndex()) && godded(1),
                           "seat 2's scope reads its own god mode on (the toolgun Cheats page's source)");
                 }
                 check(!weaponstudio::active() && !rigstudio::active() && !reloadstudio::open(),
@@ -1433,7 +1444,7 @@ void testFrame()
                 check(keyDestOf(0) == key_game && destOf(0) == key_game && key_dest == key_game,
                       "seat 1's keys still go to its game (its key_dest the game's)");
                 check(VR_MenuSeat() == 0 && !VR_SeatMenusPause(), "seat 1's scope has no menu, the game not held");
-                geom::store(seatobs::spawn(0).origin, t.start0);
+                geom::store(seatobs::fixture().spawn(0).origin, t.start0);
                 t.svTime = svstatus::local().mapTime;
                 Cbuf_AddText("seat 1 +forward\n");
                 t.walking = true;
@@ -1443,7 +1454,7 @@ void testFrame()
                 return;
             }
             {
-                const float d0 = flatDistance(seatobs::player(0).origin, t.start0);
+                const float d0 = flatDistance(seatobs::fixture().player(0).origin, t.start0);
                 check(svstatus::local().mapTime > t.svTime + 0.5,
                       va("the game runs on under seat 2's menu (%.2f s)", svstatus::local().mapTime - t.svTime));
                 check(d0 > 16.f, va("seat 1 walks on while seat 2's menu is open (%.1f units)", d0));
@@ -1539,7 +1550,7 @@ void testFrame()
             go(Step::Rejoin);
             return;
         case Step::Rejoin:
-            if (deskJoined() != 1 || !seatobs::signedOn(1) || !seatobs::player(1) || t.frames < 36)
+            if (deskJoined() != 1 || !seatobs::signedOn(1) || !seatobs::fixture().player(1) || t.frames < 36)
             {
                 return;
             }

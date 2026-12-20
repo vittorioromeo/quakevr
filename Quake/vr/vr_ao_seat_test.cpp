@@ -129,7 +129,7 @@ void go(const Step s)
 // Seat s's player as the server has him: walking (not setpos's noclip), on the ground.
 [[nodiscard]] bool standing(const int s)
 {
-    const auto p = seatobs::player(s);
+    const auto p = seatobs::fixture().player(s);
     return p && p.walking && p.grounded;
 }
 

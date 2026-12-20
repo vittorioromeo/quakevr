@@ -154,7 +154,7 @@ void countSent()
 {
     for (int s = 0; s < 2; s++)
     {
-        if (seatobs::teleport(s, test.target[s]))
+        if (seatobs::fixture().teleport(s, test.target[s]))
         {
             test.sent[s]++;
         }
@@ -300,7 +300,8 @@ void testFrame()
             go(Step::WaitJoin);
             return;
         case Step::WaitJoin:
-            if (!signedOn(1) || !seatobs::identity(0).entity || !seatobs::identity(1).entity || t.frames < 72)
+            if (!signedOn(1) || !seatobs::fixture().identity(0).entity || !seatobs::fixture().identity(1).entity ||
+                t.frames < 72)
             {
                 return;
             }
@@ -323,7 +324,7 @@ void testFrame()
             {
                 return;
             }
-            if (ownAim(0, spot) && glm::distance(spot, seatobs::spawn(0).origin) > leastAhead)
+            if (ownAim(0, spot) && glm::distance(spot, seatobs::fixture().spawn(0).origin) > leastAhead)
             {
                 go(Step::Aim);
             }

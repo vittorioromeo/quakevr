@@ -12,7 +12,6 @@
 #include "vr_gatepicture.hpp"
 #include "vr_drips.hpp"
 #include "vr_playergore.hpp"
-#include "vr_playerhit.hpp"
 #include "vr_animrec.hpp"
 #include "vr_diskcache.hpp"
 #include "vr_program_cache.hpp"
@@ -310,13 +309,8 @@
 #include "vr_physsound_client.hpp"
 #include "vr_geomodx_test.hpp"
 #include "vr_geomodledge_test.hpp"
-#include "vr_geomoddoors_test.hpp"
 #include "vr_geomodprotect_test.hpp"
-#include "vr_geomodtrace_test.hpp"
-#include "vr_geomodsmall_test.hpp"
 #include "vr_carveislands_test.hpp"
-#include "vr_geomodents_test.hpp"
-#include "vr_geomodphys_test.hpp"
 #include "vr_carveperf.hpp"
 #include "vr_grass.hpp"
 #include "vr_amb_fx.hpp"
@@ -2810,23 +2804,7 @@ extern "C" void VR_ClientInit()
     // These console fixtures drive a local player's view on a live server.
     Cmd_AddCommand("vr_toolgun_tworope_test", toolgun::local::twoPointTest_f);
     carveobs::registerView();
-    playerhit::registerPoseTests();
     hitmodel::registerViewChecks();
-    dazzletest::init();
-    geomod::registerCommands();
-    geomodx::registerCommands();
-    geomodsmall::registerCommands();
-    geomodents::registerCommands();
-    geomodtrace::registerCommands();
-    geomodwater::registerTestCommands();
-    geomodphys::registerCommands();
-    geomoddoors::registerTestCommands();
-    worldrelight::registerTestCommands();
-    lightfixtures::registerTestCommands();
-    shootlights::registerTestCommands();
-    carvesupport::registerTestCommands();
-    Cmd_AddCommand("vr_geomodaudio_test", audio::carveTest_f);
-    drill::initTest();
 #endif
     Cmd_AddCommand("vr_menu_search", menu::search_f);
     Cmd_AddCommand("vr_menu_slider_step", menu::sliderStep_f);

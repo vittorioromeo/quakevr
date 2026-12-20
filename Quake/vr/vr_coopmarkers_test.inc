@@ -453,7 +453,7 @@ void testStep()
         case 1: // the other player in the game
 
             if (seatSignedOn(1))
-                t.other = seatobs::identity(1).entity - 1;
+                t.other = seatobs::fixture().identity(1).entity - 1;
             if (t.other >= 0)
             {
                 tcheck(cl.maxclients > 1 && cl.scores[t.other].name[0] != 0,
@@ -631,7 +631,7 @@ void testStep()
 
                 for (int s = 2; s <= 3; ++s)
                 {
-                    const int entity = seatobs::identity(s).entity;
+                    const int entity = seatobs::fixture().identity(s).entity;
                     if (entity > 0)
                         t.extra[found++] = entity - 1;
                 }
@@ -858,7 +858,7 @@ void gridHues()
     for (int s = 0; s < MAX_SPLITSEATS; s++)
     {
 
-        const auto info = seatobs::identity(s);
+        const auto info = seatobs::fixture().identity(s);
         if (info.entity > 0)
         {
             ++slots;

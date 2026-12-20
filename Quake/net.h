@@ -141,9 +141,7 @@ extern	qboolean	slistLocal;
 extern	int		hostCacheCount;
 
 void	NET_Slist_f (void);
-void	NET_SlistSort (void);
-const char *NET_SlistPrintServer (int n);
-const char *NET_SlistPrintServerName (int n);
+// QVR: the browser reads entries directly. Removed unused static sorting and formatting helpers.
 // QVR BEGIN: (B13) a search's reply (the server browser's, vr_serverbrowser.cpp): 0 out of range
 int NET_SlistEntry (int n, const char **name, const char **map, const char **address, int *users, int *maxusers,
 					int *ping, int *version);

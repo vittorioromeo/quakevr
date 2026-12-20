@@ -354,7 +354,7 @@ void checkOthers()
 {
     {
         // (the server's side: what each seat's moves said it wears)
-        seatobs::printGear();
+        seatobs::fixture().printGear();
     }
     float eye[2] = {};
     for (int s = 0; s < 2; s++)

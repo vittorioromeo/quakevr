@@ -1,5 +1,6 @@
 // vr_audiocarve.cpp -- see vr_audiocarve.hpp.
 
+#include "cvars/vr_cvars_misc_f.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>

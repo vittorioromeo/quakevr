@@ -576,15 +576,9 @@ void init()
     Cmd_AddCommand("vr_flat_kick_test", []() { startKickTest(CL_SeatIndex()); });    // Debug > Tests
     Cmd_AddCommand("vr_flat_kick_aim_test", aimTest_f);                              // Debug > Tests (kick2h)
     Cmd_AddCommand("vr_flat_kick_hit_test", []() { startHitTest(CL_SeatIndex()); }); // Debug > Tests (kickhit)
-    jumpTestInit();     // vr_flat_kick_jump_test (Debug > Tests; jumpkick)
-    disarmTestInit();   // vr_flat_kick_disarm_test (Debug > Tests; kickmelee)
-    tiltTestInit();     // vr_flat_kick_tilt_test (Debug > Tests; kickaim)
-    stompTestInit();    // vr_flat_kick_stomp_test (Debug > Tests; kickstomp)
     stompGunTestInit(); // vr_flat_kick_stomp_gun_test (Debug > Tests; stomphold)
     Cmd_AddCommand("vr_flat_kick_aim_heights", [] { aimHeights(debugLook()); });
-    spotTestInit();      // vr_flat_kick_spot_test (Debug > Tests; kickspot)
-    restaggerTestInit(); // vr_flat_restagger_test (Debug > Tests; stagger2)
-    vrInit();            // vr_kick, vr_kick_test (vr_vrkick.cpp; vrkick)
+    vrInit(); // vr_kick, vr_kick_test (vr_vrkick.cpp; vrkick)
 }
 
 namespace
@@ -789,20 +783,19 @@ void frame(bool on)
                                        [] { return flatplay::blowBlocked(false) != nullptr; },
                                        flatplay::tiredSpeed,
                                        torsoTwist,
-                                       handsShift};
+                                       handsShift,
+                                       aimTestFrame,
+                                       stompGunTestFrame};
 
-    const TestView
-        testView{probes, k, CL_SeatIndex(), cls.signon == SIGNONS, cl.onground != 0, cl.viewangles[YAW], cl.viewangles[PITCH]};
+    const TestView testView{probes,
+                            k,
+                            CL_SeatIndex(),
+                            cls.signon == SIGNONS,
+                            cl.onground != 0,
+                            cl.viewangles[YAW],
+                            cl.viewangles[PITCH],
+                            k.markerLines};
     testFrame(testView);
-    aimTestFrame();
-    hitTestFrame(testView);
-    jumpTestFrame(testView);
-    disarmTestFrame(testView);
-    tiltTestFrame(testView);
-    stompTestFrame(testView);
-    stompGunTestFrame();
-    spotTestFrame(testView, k.markerLines);
-    restaggerTestFrame(testView);
     vrTestFrame();
     if (!on)
     {

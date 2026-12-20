@@ -2,7 +2,7 @@
 import re, sys, os
 root = sys.argv[1]
 vr = os.path.join(root, "Quake", "vr")
-src = open(os.path.join(vr, "vr_toolgun.cpp"), encoding="utf-8").read()
+src = open(os.path.join(vr, "vr_toolgun_catalog.cpp"), encoding="utf-8").read()
 body = src[src.index("constexpr Spawnable spawnables[] = {"):]
 body = body[:body.index("\n};")]
 entries = []

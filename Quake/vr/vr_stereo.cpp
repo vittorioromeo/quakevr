@@ -81,6 +81,7 @@
 #include "vr_water.hpp"
 #include "vr_window.hpp"
 
+#include "vr_geom.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Strcmp.hpp"

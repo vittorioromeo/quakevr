@@ -1,5 +1,6 @@
 // Shared queries for the active world. The compiled BSP can mark a flooded crater as solid.
 #include "vr_trace_common.hpp"
+#include "console.h"
 #include "vr_geomod_water.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"

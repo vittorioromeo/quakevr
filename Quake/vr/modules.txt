@@ -303,7 +303,7 @@ server authoritative vr/vr_ragactive vr/vr_ragactive_cut vr/vr_ragactive_death v
 server authoritative vr/vr_ragactive_swim vr/vr_raggoals vr/vr_ragstruggle vr/vr_ropesim
 client local vr/vr_agarmor_check
 client local vr/vr_aggrip_view
-server authoritative vr/vr_agholds
+shared process vr/vr_agholds
 shared process vr/vr_aggrip vr/vr_mgroup_data
 shared process vr/vr_agoffgrip
 server authoritative vr/vr_agposerec
@@ -387,6 +387,7 @@ shared process vr/vr_geomod_trace vr/vr_geomod_water_cost vr/vr_predict_log
 server authoritative vr/vr_carvesupport
 client local vr/vr_seatmenu vr/vr_seatrender
 client replicated vr/vr_carvesupport_view
+shared process vr/vr_seat_fixtures
 server authoritative vr/vr_seat_observations
 client local vr/vr_clientprefs
 server authoritative vr/vr_clientprefs_server
@@ -637,7 +638,7 @@ shared stateless vr/vr_walljump_move
 server authoritative vr/vr_toolgun
 client local vr/vr_toolgun_commands
 client predicted vr/vr_toolgun_view
-shared stateless vr/vr_toolgun_geometry
+shared stateless vr/vr_toolgun_catalog vr/vr_toolgun_geometry
 server authoritative vr/vr_climb
 client predicted vr/vr_climb_view
 server authoritative vr/vr_climbrope

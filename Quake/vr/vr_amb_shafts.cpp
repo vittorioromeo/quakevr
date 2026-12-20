@@ -83,7 +83,6 @@ constexpr float SUN_FULL_FACING   = 0.4f;
 constexpr float SUN_LEAST_DOWN    = 0.35f;
 constexpr float SPOT_MAX_LENGTH   = 512.f;
 constexpr float LAVA_LAYERS[3][2] = {{6.f, 1.f}, {18.f, 0.6f}, {34.f, 0.3f}}; // height over the lava, weight
-constexpr float LAVA_CELL         = 256.f; // lava faces are cut into pieces no larger than this for the cull
 
 // The program's vertex: 4 vec4s (64 bytes). Cone sides and lava sheets: pos.xyz the world, pos.w along the cone (0 at
 // its tip, 1 at its end); normal.xyz the face's normal, normal.w the kind; color.rgb the light (its strength in it),
@@ -844,7 +843,7 @@ void buildLights(const za::Vector<Ent>& ents)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Lava: sheets of glow over it, in pieces no larger than LAVA_CELL for the cull.
+// Lava: sheets of glow over it, in pieces for culling.
 
 void buildLava(const qmodel_t* m)
 {

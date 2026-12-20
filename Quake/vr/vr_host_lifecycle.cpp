@@ -3,6 +3,8 @@
 #include "vr_api_fs.h"
 #include "vr_api_content.h"
 #include "vr_config.hpp"
+#include "vr_flatkick_marker.hpp"
+#include "vr_seat_observations.hpp"
 #include "vr_jobs.hpp"
 #include "vr_ragtool.hpp"
 #include "vr_arenadirector.hpp"
@@ -111,6 +113,16 @@ extern "C" void VR_ServerInit()
     VR_LogsInit();        // bugreport, vr_logs_status
     jobs::start();        // the game's thread pool (vr_jobs.hpp), first: the systems below post to it
     registerCvars();
+    seatobs::registerFixtures();
+    if (!isDedicated)
+    {
+        flatkick::jumpTestInit();      // vr_flat_kick_jump_test (Debug > Tests; jumpkick)
+        flatkick::disarmTestInit();    // vr_flat_kick_disarm_test (Debug > Tests; kickmelee)
+        flatkick::tiltTestInit();      // vr_flat_kick_tilt_test (Debug > Tests; kickaim)
+        flatkick::stompTestInit();     // vr_flat_kick_stomp_test (Debug > Tests; kickstomp)
+        flatkick::spotTestInit();      // vr_flat_kick_spot_test (Debug > Tests; kickspot)
+        flatkick::restaggerTestInit(); // vr_flat_restagger_test (Debug > Tests; stagger2)
+    }
 #ifndef QVR_NO_TESTS
     Cmd_AddCommand("vr_contact_test", playerhit::contactTest_f);
 #endif

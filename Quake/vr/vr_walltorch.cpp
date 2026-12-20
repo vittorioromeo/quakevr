@@ -80,13 +80,12 @@ using namespace qvr;
 namespace
 {
 
-constexpr const char* stickModelName = "progs/vrtorch.mdl";      // a taken torch (make_walltorch.py)
-constexpr const char* wallModelName  = "progs/flame.mdl";        // a torch on its wall (id's)
-constexpr const char* fireModelName  = "progs/vrtorch_fire.mdl"; // id's torch's flame alone, made from its file
-constexpr const char* crackleName    = "ambience/fire1.wav"; // the torches' crackle (misc.qc FireAmbient; QC plays it
-constexpr float       crackleVolume  = 0.5f;                 // on a taken torch at this volume: vr_walltorch.qc)
-constexpr int         fireLevels     = 16;                   // the stick's frames 1..16: its fire in sixteenths
-constexpr int         wallFrame      = 17;                   // the stick's frame on its wall (a full fire)
+constexpr const char* wallModelName = "progs/flame.mdl";        // a torch on its wall (id's)
+constexpr const char* fireModelName = "progs/vrtorch_fire.mdl"; // id's torch's flame alone, made from its file
+constexpr const char* crackleName   = "ambience/fire1.wav"; // the torches' crackle (misc.qc FireAmbient; QC plays it
+constexpr float       crackleVolume = 0.5f;                 // on a taken torch at this volume: vr_walltorch.qc)
+constexpr int         fireLevels    = 16;                   // the stick's frames 1..16: its fire in sixteenths
+constexpr int         wallFrame     = 17;                   // the stick's frame on its wall (a full fire)
 
 // The stick's head (stickHeadX: vr_walltorch.hpp).
 using walltorch::stickHeadX;

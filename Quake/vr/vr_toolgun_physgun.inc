@@ -418,7 +418,7 @@ qvr::toolact::Result qvr::toolact::serve::joint(const Action& a)
     }
     const int  kind = za::clamp(a.kind, 0, static_cast<int>(box3d::ToolJoint::Count) - 1);
     const bool made = box3d::addToolJoint(a.num2, a.num, static_cast<box3d::ToolJoint>(kind), a.a, a.b, a.c);
-    Con_Printf("toolgun: %s %d to %d: %s\n", jointNames[kind], a.num2, a.num, made ? "joined" : "not joined (no body)");
+    Con_Printf("toolgun: %s %d to %d: %s\n", qvr::toolgun::jointName(kind), a.num2, a.num, made ? "joined" : "not joined (no body)");
     return {made, a.num};
 }
 

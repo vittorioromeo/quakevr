@@ -1,5 +1,6 @@
 // vr_rainmap.cpp -- where the rain falls (vr_rainmap.hpp).
 
+#include "console.h"
 #include "vr_rainmap.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"

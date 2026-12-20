@@ -840,7 +840,7 @@ void testKeepInRoom()
     const float dy = p.origin[1] - test.start.y;
     if (dx * dx + dy * dy > testRoom * testRoom)
     {
-        seatobs::place(CL_SeatIndex(), test.start, false);
+        seatobs::fixture().place(CL_SeatIndex(), test.start, false);
     }
 }
 

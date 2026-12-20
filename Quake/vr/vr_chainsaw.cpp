@@ -97,7 +97,6 @@ constexpr glm::vec3 exhaustOut{0.f, -1.f, 0.4f};
 // top, smoke going back and up.
 constexpr glm::vec3 drillExhaustPoint{8.3f, -2.6f, 14.2f};
 constexpr glm::vec3 drillExhaustOut{-1.f, 0.f, 0.3f};
-constexpr int       wpnFlagDrill     = 1;     // QC QVR_WPNFLAG_USE_SECONDARY_AMMO on the chainsaw's id: the drill
 constexpr int       wpnFlagDrillBore = 16384; // vr_drill.cpp: its bit grinds a wall
 constexpr float     shakeDegPerMm    = 0.2f;  // the hand's turn as it shakes, degrees a mm of vr_chainsaw_shake
 constexpr float     shakeChain       = 1.6f;  // harder with the chain running

@@ -96,7 +96,7 @@ void jpress(const int pad, const int button)
 
 int slotOfSeat(int s)
 {
-    return seatobs::identity(s).entity - 1;
+    return seatobs::fixture().identity(s).entity - 1;
 }
 void jnext()
 {
@@ -240,7 +240,7 @@ void jstage()
             bool all = svstatus::local().active && key_dest == key_game;
             if (t.wasGame) // (the game that ran: its seats signed on there until the new one is up)
             {
-                all = all && !ZA_STRCMP(svstatus::local().mapName, splitMapName()) && seatobs::playing();
+                all = all && !ZA_STRCMP(svstatus::local().mapName, splitMapName()) && seatobs::fixture().playing();
             }
             for (int s = 0; s < t.seats; s++)
             {
@@ -251,7 +251,7 @@ void jstage()
                 return;
             }
             jcheck(!M_Splitscreen_Open(), "Start shut the screen");
-            const auto mode = seatobs::mode();
+            const auto mode = seatobs::fixture().mode();
             jcheck((mode.deathmatch != 0.f) == t.dm && (mode.coop != 0.f) == !t.dm && svstatus::local().capacity == maxSeats,
                    va("the game: deathmatch %g, coop %g, maxplayers %d",
                       static_cast<double>(mode.deathmatch),
@@ -265,16 +265,16 @@ void jstage()
                 slots = slots && slotOfSeat(s) > 0 && IN_PadSeat(s - 1) == s;
             }
             jcheck(slots, va("each of the %d seats signed on in its own slot, driven by its own pad", t.seats));
-            if (t.dm && svstatus::local().active && seatobs::playing())
+            if (t.dm && svstatus::local().active && seatobs::fixture().playing())
             {
                 float closest = 1e9f;
                 bool  alive   = true;
                 for (int a = 0; a < t.seats; ++a)
                 {
-                    const auto player = seatobs::spawn(a);
+                    const auto player = seatobs::fixture().spawn(a);
                     alive &= player.health > 0.f;
                     for (int b = a + 1; b < t.seats; ++b)
-                        closest = za::fmin(closest, glm::distance(player.origin, seatobs::spawn(b).origin));
+                        closest = za::fmin(closest, glm::distance(player.origin, seatobs::fixture().spawn(b).origin));
                 }
                 jcheck(alive && closest > 64.f,
                        va("deathmatch: every player alive at a spawn of his own (the closest two %.0f units apart)",
@@ -305,7 +305,7 @@ void jstage()
             jnext();
             return;
         case 10:
-            if (seatobs::slotActive(t.slot))
+            if (seatobs::fixture().slotActive(t.slot))
             {
                 return;
             }
@@ -382,7 +382,7 @@ void jstage()
             return;
         case 16:
         case 19:
-            if (seatobs::slotActive(t.slot))
+            if (seatobs::fixture().slotActive(t.slot))
             {
                 return;
             }
@@ -765,7 +765,7 @@ void splitMenuTestStage()
             splitMenuNext(0);
             return;
         case 5:
-            if (!(svstatus::local().active && seatobs::playing() && seatobs::signedOn(0) && seatobs::signedOn(1)))
+            if (!(svstatus::local().active && seatobs::fixture().playing() && seatobs::signedOn(0) && seatobs::signedOn(1)))
             {
                 return;
             }
@@ -824,7 +824,7 @@ void splitMenuTestStage()
             splitMenuNext(0);
             return;
         case 10:
-            if (!(svstatus::local().active && seatobs::playing() && seatobs::signedOn(0)))
+            if (!(svstatus::local().active && seatobs::fixture().playing() && seatobs::signedOn(0)))
             {
                 return;
             }
