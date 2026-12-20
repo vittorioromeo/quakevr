@@ -109,6 +109,9 @@ using namespace qvr;
 using namespace qvr::climbrope::shape;
 namespace qvr::climbrope::observation
 {
+glm::vec3 eye();
+
+
 struct ViewScratch
 {
     za::Vector<glm::vec3>     smooth; // the client's curve through a rope's points
@@ -1136,6 +1139,62 @@ bool grip(int h, DrawnGrip& out)
     out.heldAt = g.heldAt;
     out.heldUp = g.heldUp;
     return true;
+}
+static float orbitYaw()
+{
+    return flatplay::orbit.dist > 0.f ? flatplay::orbit.yaw : -1.f;
+}
+const RopeView& bindRopes()
+{
+    static constexpr RopeView
+        probes{.replica             = replica,
+               .batchCount          = batchCount,
+               .replicaCount        = replicaCount,
+               .printReplicas       = printReplicas,
+               .appendShown         = appendShown,
+               .palmGap             = palmGap,
+               .frameStats          = frameStats,
+               .wallTestSampleLinks = wallTestSampleLinks,
+               .wallTestChainLinks  = wallTestChainLinks,
+               .slamSampleDrawn     = slamSampleDrawn,
+               .touchTestBraid      = touchTestBraid,
+               .monkeyHands         = monkeyHands,
+               .holstersOnHips      = holstersOnHips,
+               .ropeArms            = ropeArms,
+               .handsSink           = handsSink,
+               .ropeWraps           = ropeWraps,
+               .pulled              = pulled,
+               .channel             = channel,
+               .grip                = grip,
+               .signedOn            = signedOn,
+               .testSeat            = testSeat,
+               .bodyOrigin          = bodyOrigin,
+               .yaw                 = yaw,
+               .viewTime            = viewTime,
+               .climbBits           = climbBits,
+               .eye                 = eye,
+               .angles              = angles,
+               .steer               = steer,
+               .steerYaw            = steerYaw,
+               .levelRoll           = levelRoll,
+               .armWristGap         = avatar::armWristGap,
+               .away                = flattp::away,
+               .carriedLine         = climbrope::carriedLine,
+               .clientRopeDistance  = climbrope::clientRopeDistance,
+               .drawnAlong          = climb::drawnAlong,
+               .drawnBack           = climb::drawnBack,
+               .drawnPalm           = climb::drawnPalm,
+               .drawnShare          = climb::drawnShare,
+               .forearmFrame        = avatar::forearmFrame,
+               .gripLine            = climb::gripLine,
+               .mantleTestRunning   = flatmove::mantleTestRunning,
+               .orbitYaw            = orbitYaw,
+               .ropeHandPitch       = climb::ropeHandPitch,
+               .ropeLine            = climb::ropeLine,
+               .shake               = fatigue::shake,
+               .shoulder            = avatar::shoulder,
+               .skeleton            = avatar::skeleton};
+    return probes;
 }
 } // namespace qvr::climbrope::observation
 namespace qvr::climbrope

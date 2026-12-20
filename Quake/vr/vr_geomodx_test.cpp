@@ -63,11 +63,9 @@
 #include "vr_geomoddoors.hpp"
 #include "vr_geomodtex.hpp"
 #include "vr_files.hpp"
-#include "vr_grass.hpp"
 #include "vr_hull.hpp"
 #include "vr_frame_history.hpp"
 #include "vr_progs.hpp"
-#include "vr_rubble.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace_server.hpp"
 #include "vr_geomodx_test.hpp"
@@ -1801,7 +1799,8 @@ bool texmatCase(const char* phase, edict_t* player, testkit::Tally& t, const cha
         t.check(oa == blastcarve::Outcome::Queued && !q_strcasecmp(st.lastTexture, texmat.texA), name, "A carved");
         t.check(st.lastMaterial == texmat.mat, name, "A breaks as its marked material");
         t.check(about(st.lastRadius, wantA), name, "A's crater its material's x1.5");
-        t.check(rubble::countFor(texmat.texA, 40.f) == 0 && rubble::countFor(texmat.texB, 40.f) > 0,
+        t.check(carveobs::view().carve.countFor(texmat.texA, 40.f) == 0 &&
+                    carveobs::view().carve.countFor(texmat.texB, 40.f) > 0,
                 name,
                 "A's craters throw no rubble, B's do");
         const char* inside = geomod::insideTexture(texmat.texA);
@@ -2147,7 +2146,7 @@ QVR_DEBUG_CMD void test_f()
         }
         t.check(level, name, "brick courses share world height on the sides, roof and floor of a cut");
         blastcarve::resetStats();
-        thrownBefore    = rubble::thrownCount();
+        thrownBefore    = carveobs::view().carve.thrownCount();
         brushesBefore   = brushes::count();
         edict_t* rocket = fireMissile(player, "W_FireRocket");
         edict_t* nade   = fireMissile(player, "W_FireGrenade");
@@ -2221,8 +2220,8 @@ QVR_DEBUG_CMD void test_f()
             brushes::count() - brushesBefore,
             brushesBefore,
             brushes::count(),
-            rubble::thrownCount() - thrownBefore,
-            rubble::liveCount(),
+            carveobs::view().carve.thrownCount() - thrownBefore,
+            carveobs::view().carve.liveCount(),
             st.promoteMs,
             st.cutMs);
         t.check(st.carved == 2, name, "both blasts carved (T_RadiusDamage)");
@@ -2230,8 +2229,9 @@ QVR_DEBUG_CMD void test_f()
         t.check(brushes::count() > brushesBefore, name, "pieces made");
         t.check(open(spots[0].hit - spots[0].normal * 4.0), name, "the wall open 4 units in at the rocket's hit");
         t.check(open(nadeAt - glm::dvec3{0.0, 0.0, 4.0}), name, "the floor open 4 units down under the grenade");
-        t.check(rubble::thrownCount() > thrownBefore, name, "rubble thrown");
-        t.check(rubble::liveCount() > 0 && rubble::liveCount() <= static_cast<int>(vr_geomod_rubble_max.value),
+        t.check(carveobs::view().carve.thrownCount() > thrownBefore, name, "rubble thrown");
+        t.check(carveobs::view().carve.liveCount() > 0 &&
+                    carveobs::view().carve.liveCount() <= static_cast<int>(vr_geomod_rubble_max.value),
                 name,
                 "rubble lying, within the cap");
     }
@@ -2728,19 +2728,22 @@ QVR_DEBUG_CMD void test_f()
     else if (!strcmp(phase, "rubble"))
     {
         Con_Printf("geomodx: rubble -- %d live (%d moving), %d thrown, cap %d\n",
-                   rubble::liveCount(),
-                   rubble::movingCount(),
-                   rubble::thrownCount(),
+                   carveobs::view().carve.liveCount(),
+                   carveobs::view().carve.movingCount(),
+                   carveobs::view().carve.thrownCount(),
                    static_cast<int>(vr_geomod_rubble_max.value));
-        t.check(rubble::thrownCount() > static_cast<int>(vr_geomod_rubble_max.value), name, "more thrown than the cap");
-        t.check(rubble::liveCount() > 0 && rubble::liveCount() <= static_cast<int>(vr_geomod_rubble_max.value),
+        t.check(carveobs::view().carve.thrownCount() > static_cast<int>(vr_geomod_rubble_max.value),
+                name,
+                "more thrown than the cap");
+        t.check(carveobs::view().carve.liveCount() > 0 &&
+                    carveobs::view().carve.liveCount() <= static_cast<int>(vr_geomod_rubble_max.value),
                 name,
                 "the live rubble capped");
     }
     else if (!strcmp(phase, "rubblegone"))
     {
-        Con_Printf("geomodx: rubblegone -- %d live\n", rubble::liveCount());
-        t.check(rubble::liveCount() == 0, name, "no rubble left after its life");
+        Con_Printf("geomodx: rubblegone -- %d live\n", carveobs::view().carve.liveCount());
+        t.check(carveobs::view().carve.liveCount() == 0, name, "no rubble left after its life");
     }
     else if (!strcmp(phase, "dig"))
     {
@@ -2887,7 +2890,7 @@ QVR_DEBUG_CMD void test_f()
         // lit by their relief two ways, heights): `insidesdump <file>`, in the game's folder.
         char path[MAX_OSPATH]{};
         q_snprintf(path, sizeof(path), "%s/%s", com_gamedir, Cmd_Argc() > 2 ? Cmd_Argv(2) : "insides.png");
-        t.check(geomod::dumpBuiltins(path), name, "the built-ins written");
+        t.check(carveobs::view().carve.dumpBuiltins(path), name, "the built-ins written");
         Con_Printf("geomodx: insidesdump %s\n", path);
     }
     else if (!strcmp(phase, "view") || !strcmp(phase, "viewdown"))
@@ -2915,7 +2918,7 @@ QVR_DEBUG_CMD void test_f()
 
 void dump_f()
 {
-    geomod::dumpBlasts(rubble::liveCount());
+    geomod::dumpBlasts(carveobs::view().carve.liveCount());
     glm::dvec3 cameraOrigin{}, cameraDirection{};
     carveobs::view().camera(Cmd_LocalSeat(), cameraOrigin, cameraDirection);
     Con_Printf("geomodx: the view at (%.0f %.0f %.0f) direction (%.3f %.3f %.3f)\n",

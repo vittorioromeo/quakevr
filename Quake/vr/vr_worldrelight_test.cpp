@@ -158,7 +158,8 @@ void notePieces()
         }
     }
     glm::dvec3 lamp, out;
-    return vr_geomod_lights.value == 0.f || lightfixtures::fixtureOf(i, lamp, out) == 0 || glm::length(lamp - p) > 144.0;
+    return vr_geomod_lights.value == 0.f || carveobs::view().lighting.fixtureOf(i, lamp, out) == 0 ||
+           glm::length(lamp - p) > 144.0;
 }
 
 void find(testkit::Tally& t)
@@ -214,7 +215,8 @@ void find(testkit::Tally& t)
             glm::vec3        now, compiled, shown;
             // (a room behind, not a gap: the surface 80 units on at least)
             if (glm::dot(rn, -d) < 0.3 || glm::length(r - q) < 80.0 || glm::length(r - o) > value * 0.8 ||
-                !probe(glm::vec3{r}, glm::vec3{rn}, now, compiled, shown) || sum(compiled) > 450.f)
+                !carveobs::view().relight.probe(glm::vec3{r}, glm::vec3{rn}, now, compiled, shown, nullptr) ||
+                sum(compiled) > 450.f)
             {
                 continue;
             }
@@ -327,7 +329,7 @@ void verdict(const char* phase, const testkit::Tally& t)
 [[nodiscard]] bool settle(const char* phase)
 {
     glm::vec3 now, compiled, shown;
-    if (probe(glm::vec3{kase.at}, glm::vec3{kase.atNormal}, now, compiled, shown))
+    if (carveobs::view().relight.probe(glm::vec3{kase.at}, glm::vec3{kase.atNormal}, now, compiled, shown, nullptr))
     {
         if (sum(shown) > sum(compiled) + 1.f && sum(shown) + 1.f < sum(now))
         {
@@ -344,7 +346,8 @@ void verdict(const char* phase, const testkit::Tally& t)
             kase.bakedFrame = host_framecount;
         }
     }
-    const bool settled = idle() && stats().requests > 0 && blastcarve::pending() == 0 && (!check || kase.bakedAt >= 0.0);
+    const bool settled = carveobs::view().relight.idle() && carveobs::view().relight.stats().requests > 0 &&
+                         blastcarve::pending() == 0 && (!check || kase.bakedAt >= 0.0);
     if (!settled && ++kase.tries < 2000)
     {
         Cbuf_InsertText(va("wait\nvr_worldrelight_test %s\n", phase));
@@ -402,7 +405,7 @@ QVR_DEBUG_CMD void test_f()
     else if (!strcmp(phase, "blast"))
     {
         const float damage = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 240.f;
-        resetStats();
+        carveobs::view().relight.resetStats();
         kase.since      = realtime;
         kase.sinceFrame = host_framecount;
         kase.tries      = 0;
@@ -422,10 +425,11 @@ QVR_DEBUG_CMD void test_f()
         {
             return;
         }
-        glm::vec3    now, compiled, shown;
-        const bool   found = probe(glm::vec3{kase.at}, glm::vec3{kase.atNormal}, now, compiled, shown);
-        const char*  name  = va("worldrelight_%s", phase);
-        const Stats& s     = stats();
+        glm::vec3 now, compiled, shown;
+        const bool found = carveobs::view()
+                               .relight.probe(glm::vec3{kase.at}, glm::vec3{kase.atNormal}, now, compiled, shown, nullptr);
+        const char*  name = va("worldrelight_%s", phase);
+        const Stats& s    = carveobs::view().relight.stats();
         // (each line whole: the console wraps a long one)
         Con_Printf("worldrelight: %s -- surface %.0f %.0f %.0f (compiled %.0f %.0f %.0f, shown %.0f %.0f %.0f)\n",
                    phase,
@@ -539,18 +543,18 @@ QVR_DEBUG_CMD void test_f()
                     name,
                     "the pieces' first light within 50% of their bake a face, 25% in all");
             t.check(kase.between, name, "faded in (a value between the old and the new shown)");
-            kase.hash = hash();
+            kase.hash = carveobs::view().relight.hash();
             kase.last = now;
         }
         else
         {
-            t.check(hash() == kase.hash, name, "the same light as the first relight (hash)");
+            t.check(carveobs::view().relight.hash() == kase.hash, name, "the same light as the first relight (hash)");
         }
     }
     else if (!strcmp(phase, "again") || !strcmp(phase, "load"))
     {
         // (again: every cell changed now; load: the script saves and loads next, the stats start)
-        resetStats();
+        carveobs::view().relight.resetStats();
         kase.since      = realtime;
         kase.sinceFrame = host_framecount;
         kase.tries      = 0;
@@ -565,7 +569,7 @@ QVR_DEBUG_CMD void test_f()
     {
         if (!strcmp(phase, "off"))
         {
-            resetStats();
+            carveobs::view().relight.resetStats();
             kase.tries = 0;
             Cvar_SetValueQuick(&vr_brush_bake_world, 0.f);
             Cbuf_InsertText("wait\nvr_worldrelight_test off2\n");
@@ -576,19 +580,23 @@ QVR_DEBUG_CMD void test_f()
             return;
         }
         glm::vec3 now, compiled, shown;
-        (void)probe(glm::vec3{kase.at}, glm::vec3{kase.atNormal}, now, compiled, shown);
+        (void)carveobs::view().relight.probe(glm::vec3{kase.at}, glm::vec3{kase.atNormal}, now, compiled, shown, nullptr);
         if (!strcmp(phase, "off2"))
         {
-            t.check(stats().relit == 0 && hash() == 0, "worldrelight_off", "every surface back to its compiled light");
+            t.check(carveobs::view().relight.stats().relit == 0 && carveobs::view().relight.hash() == 0,
+                    "worldrelight_off",
+                    "every surface back to its compiled light");
             t.check(glm::length(shown - kase.compiled) <= 1.5f, "worldrelight_off", "the lightmap shows it");
             verdict("off", t);
-            resetStats();
+            carveobs::view().relight.resetStats();
             kase.tries = 0;
             Cvar_SetValueQuick(&vr_brush_bake_world, 1.f);
             Cbuf_InsertText("wait\nvr_worldrelight_test on2\n");
             return;
         }
-        t.check(hash() == kase.hash && glm::length(now - kase.last) <= 0.5f, "worldrelight_on", "relit again, the same");
+        t.check(carveobs::view().relight.hash() == kase.hash && glm::length(now - kase.last) <= 0.5f,
+                "worldrelight_on",
+                "relit again, the same");
         verdict("on", t);
         return;
     }

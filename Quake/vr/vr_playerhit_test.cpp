@@ -1,3 +1,4 @@
+#include "vr_carve_observations.hpp"
 #include "vr_playerhit_geometry.hpp"
 #include "vr_playerhit.hpp"
 #include "q_types.h"
@@ -25,7 +26,6 @@
 #include "vr_hitmodel.hpp"
 #include "vr_hull.hpp"
 #include "cvars/vr_cvars_prone.hpp"
-#include "vr_mpavatar.hpp"
 #include "vr_region_shared.h"
 #include "vr_progs.hpp"
 #include "vr_server.hpp"
@@ -152,8 +152,8 @@ void aim_f()
     glm::vec3             butt, muzzle, hand, placed;
     for (int e = 1; VR_HostsWorld() && e <= svs.maxclients && !bot; e++)
     {
-        if (server::isBot(e - 1) && mpavatar::drawnWeapon(e, HAND_MAIN, butt, muzzle, hand) &&
-            mpavatar::drawnBodyAnySeat(e, k, placed))
+        if (server::isBot(e - 1) && carveobs::view().actors.drawnWeapon(e, HAND_MAIN, butt, muzzle, hand) &&
+            carveobs::view().actors.drawnBodyAnySeat(e, k, placed))
             bot = e;
     }
     if (!bot)
@@ -343,7 +343,7 @@ void poseChecks()
     avatar::Skeleton k;
     glm::vec3        placed;
     Shape            s;
-    if (!mpavatar::drawnBodyAnySeat(probe.bot, k, placed) || !serverShape(ent, s) || s.n < 10)
+    if (!carveobs::view().actors.drawnBodyAnySeat(probe.bot, k, placed) || !serverShape(ent, s) || s.n < 10)
     {
         poseCheck(false, va("the bot's drawn body and shape (%d capsules)", s.n));
         return;
@@ -682,7 +682,7 @@ void hitpose_f()
         {
             avatar::Skeleton k;
             glm::vec3        placed;
-            t.bot = server::isBot(e - 1) && mpavatar::drawnBodyAnySeat(e, k, placed) ? e : 0;
+            t.bot = server::isBot(e - 1) && carveobs::view().actors.drawnBodyAnySeat(e, k, placed) ? e : 0;
         }
         if (!t.bot)
         {
@@ -742,7 +742,7 @@ void hitpose_f()
     // Settling: the drawn body's head, pelvis, ankles and wrists still (under 0.05 units a frame) for 18 frames, 36 at least.
     avatar::Skeleton k;
     glm::vec3        placed;
-    if (mpavatar::drawnBodyAnySeat(t.bot, k, placed))
+    if (carveobs::view().actors.drawnBodyAnySeat(t.bot, k, placed))
     {
         // (and its wrists: its hands ease into the lying pose as its body does, botliearms)
         const glm::vec3 now[6] = {k.headEye - placed,

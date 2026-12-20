@@ -909,7 +909,7 @@ void cutTestFrame()
             break;
         case 14: // ... and the client draws it so, its cut end with it
         {
-            const auto  c      = replica(t.lower);
+            const auto  c      = ropeView().replica(t.lower);
             const bool  has    = c != nullptr && c->p.size() > 1;
             const float spread = has ? glm::distance(c->p.front(), c->p.back()) : 0.f;
             if (has && c->face[0] != glm::vec3{0.f} && spread > 0.f)
@@ -954,7 +954,7 @@ void cutTestFrame()
                 }
                 else
                 {
-                    t.shotAt += eyeAt - observation::eye();
+                    t.shotAt += eyeAt - ropeView().eye();
                 }
                 Cbuf_AddText(
                     va("setpos %.1f %.1f %.1f 0 %.1f 0\nvr_mock_look %.1f 0\n", t.shotAt.x, t.shotAt.y, t.shotAt.z, face, look));
@@ -969,12 +969,12 @@ void cutTestFrame()
                     end.x,
                     end.y,
                     end.z,
-                    glm::distance(eyeAt, observation::eye()),
-                    observation::angles()[0],
-                    observation::angles()[1],
+                    glm::distance(eyeAt, ropeView().eye()),
+                    ropeView().angles()[0],
+                    ropeView().angles()[1],
                     look,
                     face);
-                const auto drawn = replica(t.stage == 12 ? t.upper : t.lower);
+                const auto drawn = ropeView().replica(t.stage == 12 ? t.upper : t.lower);
                 const bool has   = drawn != nullptr && drawn->p.size() > 1;
                 Con_Printf(
                     "%s: the client's: %d points from %.0f %.0f %.0f to %.0f %.0f %.0f, %d rings built frame %d "
@@ -987,11 +987,11 @@ void cutTestFrame()
                     has ? drawn->p.back().x : 0.f,
                     has ? drawn->p.back().y : 0.f,
                     has ? drawn->p.back().z : 0.f,
-                    has ? static_cast<int>(batchCount(t.stage == 12 ? t.upper : t.lower)) : 0,
+                    has ? static_cast<int>(ropeView().batchCount(t.stage == 12 ? t.upper : t.lower)) : 0,
                     has ? drawn->builtFrame : 0,
                     host_framecount,
-                    frameStats().drawn,
-                    frameStats().culled);
+                    ropeView().frameStats().drawn,
+                    ropeView().frameStats().culled);
                 Cbuf_AddText("screenshot\n");
             }
             if (t.frames == cutSettle * 2 + 16)
@@ -1348,8 +1348,8 @@ void tarzanCarryTestFrame()
         pl->v.velocity[1] = 0.f;
         pl->v.velocity[2] = 0.f;
         pl->v.flags       = static_cast<float>(static_cast<int>(pl->v.flags) & ~FL_ONGROUND);
-        observation::steer(pitch, yaw);
-        observation::levelRoll();
+        ropeView().steer(pitch, yaw);
+        ropeView().levelRoll();
         SV_LinkEdict(pl, false);
     };
     switch (t.stage)
@@ -1389,7 +1389,7 @@ void tarzanCarryTestFrame()
             t.frames = 0;
             return;
         case 2: // grab Beat 4 Tarzan rope
-            observation::steer(-20.f, 90.f);
+            ropeView().steer(-20.f, 90.f);
             if (climbing)
             {
                 Con_Printf("%s: tarzan: grabbed Beat 4 rope at y=%.1f z=%.1f\n",
@@ -1409,7 +1409,7 @@ void tarzanCarryTestFrame()
             }
             return;
         case 3: // monkey-traverse forward along Beat 4 rope, then swing dagger to cut it while climbing
-            observation::steer(t.sawCut ? -30.f : 0.f, 90.f);
+            ropeView().steer(t.sawCut ? -30.f : 0.f, 90.f);
             if (t.frames == 45)
             {
                 sendNow("-forward\n");
@@ -1524,7 +1524,7 @@ void tarzanCarryTestFrame()
             }
             return;
         case 5: // grab Beat 5 monkey bar
-            observation::steer(-20.f, 90.f);
+            ropeView().steer(-20.f, 90.f);
             if (climbing)
             {
                 Con_Printf("%s: tarzan: grabbed Beat 5 monkey bar at (%.1f %.1f %.1f)\n",
@@ -1544,7 +1544,7 @@ void tarzanCarryTestFrame()
             }
             return;
         case 6: // hold Beat 5 monkey bar, verify no cut rope is carried or near hands
-            observation::steer(0.f, 90.f);
+            ropeView().steer(0.f, 90.f);
             if (t.frames == 20)
             {
                 int             carriedCount = 0;
@@ -1580,8 +1580,8 @@ void tarzanCarryTestFrame()
                 }
                 glm::vec3  cat, cup;
                 float      cthick        = 0.f;
-                const bool clientCarried = climbrope::carriedLine(0, cat, cup, cthick) ||
-                                           climbrope::carriedLine(1, cat, cup, cthick);
+                const bool clientCarried = ropeView().carriedLine(0, cat, cup, cthick) ||
+                                           ropeView().carriedLine(1, cat, cup, cthick);
                 t.tally.check(carriedCount == 0,
                               wallTestName,
                               va("no server rope carried while on Beat 5 monkey bar (carried=%d, id=%d)",
@@ -1741,7 +1741,7 @@ void tarzanSwingTestFrame()
             pl->v.origin[2] = z;
             VectorCopy(vec3_origin, pl->v.velocity);
             pl->v.flags = static_cast<float>(static_cast<int>(pl->v.flags) & ~FL_ONGROUND);
-            observation::steer(-20.f, 90.f);
+            ropeView().steer(-20.f, 90.f);
             SV_LinkEdict(pl, false);
             if (!flat && t.frames % 4 == 2)
             {
