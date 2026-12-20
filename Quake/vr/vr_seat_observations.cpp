@@ -24,6 +24,7 @@
 #include "vr_blastcarve.hpp"
 #include "vr_heldpose.hpp"
 #include "vr_seat_observations.hpp"
+#include "vr_timescale_hosted.hpp"
 #include "vr_motion_target.hpp"
 #include "vr_seatsync_hosted.hpp"
 #include "vr_progs.hpp"
@@ -532,6 +533,9 @@ void registerFixtures()
              .drawNav          = nav::debugDraw,
              .drawHoles        = hull::holesDebugDraw,
              .drawLedgeZones   = ledgeshow::draw,
+             .timeProbe        = timescale::probeServer,
+             .timeEntity       = timescale::probeEntity,
+             .studioRate       = timescale::studioMoveSpeedup,
              .boreBy           = boreBy,
              .buzz             = buzz,
              .clip             = clip,

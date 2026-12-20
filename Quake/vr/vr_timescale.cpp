@@ -23,6 +23,8 @@ struct Clock
     float  scale       = 1.f;
     bool   sandevistan = false;
     double behind      = 0.0;
+    double offset      = 0.0; // the time the single player's simulation has gained on the world
+    double studioSpeed = 1.0;
 };
 qvr::mem::Process<Clock> scaleClock;
 
@@ -43,8 +45,32 @@ bool sandevistan()
     return scaleClock.sandevistan;
 }
 
-void advance(double dt, float target, float ramp, bool fullSpeedPlayer, bool paused)
+void setStudioPause(float scale)
 {
+    scaleClock.studioSpeed = scale > 0.f ? 1.0 / static_cast<double>(scale) : 1.0;
+}
+
+double requestedStudioSpeed()
+{
+    return scaleClock.studioSpeed;
+}
+
+double playerOffset()
+{
+    return scaleClock.offset;
+}
+
+// Only the authoritative physics step advances the player's clock in Sandevistan.
+void advancePlayer(double world)
+{
+    scaleClock.offset += world * (1.0 / static_cast<double>(scaleClock.scale) - 1.0);
+}
+
+void advance(double dt, float target, float ramp, bool fullSpeedPlayer, bool paused, bool hostActive)
+{
+    if (!hostActive)
+        scaleClock.offset = 0.0;
+
     if (scaleClock.scale != target)
     {
         const float most = ramp > 0.f ? static_cast<float>(dt) / ramp : 1.f;

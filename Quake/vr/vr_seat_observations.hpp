@@ -117,6 +117,9 @@ struct Fixture
     void (&drawNav)(const glm::vec3& eye);
     void (&drawHoles)(const glm::vec3& eye, float yaw);
     void (&drawLedgeZones)(int seat, float yaw, float& lastEdge);
+    void (&timeProbe)(int seat, double clientTime);
+    void (&timeEntity)();
+    double (&studioRate)();
     bool (&boreBy)(int seat);
     void (&buzz)(int seat);
     int (&clip)(int seat);
