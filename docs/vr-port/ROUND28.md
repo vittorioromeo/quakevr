@@ -17482,3 +17482,30 @@ tuttips, so it came up in a later shot than before. The test turns the tips off 
 - **A Debug build's GL errors** (the detailed bodies' glow skins, the loading bar's picture) are older: BACKLOG section 1.
 - **Tests:** `download_tls_test.py` (a redirect, untrusted certificates, a redirect to a local file, gzip good and bad; `--online` adds public sites: https with a redirect, certificates
   out of date, for another host, by an unknown authority); `doom_quit_test.sh`; `package_dlss_test.sh` has the old DLLs in its folder.
+
+## staticlibs: the music codecs in the exe, part two (branch agent/staticlibs, 2026-12-20)
+
+**No codec DLL ships any more**: the package's DLLs went from 13 (part one's start) to 5: `SDL2`, `openxr_loader`, `phonon` (Steam Audio),
+`qvr_dlss`, `qvr_doom`. The eight codec DLLs (1,014,784 bytes) are gone; the exe grew by 398,336 bytes (80.39 to 80.79 MB): about 600 KB
+less to download. Each library is vendored from the approved archive (SHA-256 and the source's own notes in each README) and built
+always optimised, warnings off (`Quake/vr/codecs.cmake`, Windows with clang-cl only; Linux keeps the system's, the Quest its own).
+
+| Was (DLL) | Now (in the exe) | Against the DLL (`vr_music_decode`'s dumps, scratch tracks and the rerelease soundtrack) |
+|---|---|---|
+| libFLAC-8 (1.3.x) | FLAC 1.5.0, decoder only | identical samples |
+| libmpg123-0 (1.22.4) | mpg123 1.34.1 (signature checked), the C decoder with accurate rounding | at most 4 steps of 32768, 73 dB under the music |
+| libopusfile-0, libopus-0, libogg-0 | opusfile 0.12 + upstream 0a4cd79 (CVE-2022-47021), libogg 1.3.6, the tree's Opus 1.6.1 | 96 kbit/s stereo: at most 8 steps; 24 kbit/s mono: the old libopus is the odd one out (ffmpeg's libopus decodes as ours does, 15 steps) |
+| libvorbisfile-3, libvorbis-0 | the tree's stb_vorbis (the Quest's) | at most 1 step, 100-106 dB under; tracks 2 and 9 decoded whole: the same length |
+| libxmp (4.6.0, every format) | libxmp-lite 4.7.4 (MOD, S3M, XM, IT: all the engine asks for) | identical samples |
+
+- **A tracker track's loop** restarts the player (snd_xmp.c): 4.7's seek to the start left the notes then playing sounding for ~2 ms.
+- **MP3's loop**: the first block after the rewind is off by at most 1 step from the first play (the DLL's was exact): not audible.
+- **Older, unchanged:** 24-bit FLAC is not played (snd_flac.c takes 8 and 16 bits); an Opus track's rewind "differs" as it did with the DLL.
+- **`vr_music_decode [track] [ms] [dump]`** writes the decoded PCM (and the block after the rewind) to `<gamedir>/<dump>.pcm`: how the table
+  was measured. `questogg_test.sh` takes stb_vorbis or libvorbisfile (Linux) for the PC.
+- **An update takes the old DLLs out**: the installer removes the files the old install recorded and the new manifest lacks, unless the player
+  changed them (InstallEngine, its self-test with SDL2.dll); the in-game updater only shows the notice. `make_physics_sounds.py` and
+  `make_gore_sounds.py` still load the DLLs from `Windows/codecs/x64`, which stays in the repository (not shipped).
+- **The kit's run.ps1** copies and requires only the DLLs the tree's build links to (curl, zlib, codecs: by the tree's vendored folders), so
+  older trees still start.
+- **Build times:** not measured (his game was running): five more static libraries, about 100 C files, compiled once, then ccache's.
