@@ -471,6 +471,9 @@ built-in ones.
 | `vr_throw_gravity` | 9.81 | thrown things' gravity; 0 is Quake's |
 | `vr_throw_assist` | 1 | throw aim assist |
 | `vr_forcegrab_mode` | 1 | force grab |
+| `vr_forcegrab_button` | 0 | the force grab's button: 0 trigger, 1 grip (keep it held to catch, or grip again) |
+| `vr_forcegrab_aim` | 0 | what aims it: 0 the fingers' direction, 1 the open palm's |
+| `vr_forcegrab_leniency` | 1 | its aim's width and its reach together: 0.5 (11 degrees, 5 m) to 2 (44 degrees, 20 m); 1 is 22 degrees, 10 m |
 | `vr_melee_speed`, `vr_melee_wrist_speed` | 3, 1.1 | how fast (m/s) the striking hand (a weapon's swing 1.25x, a stab 0.75x) and its wrist must move for a blow |
 | `vr_parry`, `vr_bash`, `vr_headbutt`, `vr_deflect` | 1 | parry, bash, headbutt, batting projectiles |
 | `vr_posestudio_reach` | 2.5 | the Pose Studio: the armed humanoid nearest within this many metres is the one edited |

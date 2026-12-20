@@ -1,18 +1,24 @@
-// vr_gatetransition.hpp -- stepping into the hub's portal (hubgate; docs/vr-port/ROUND28.md): the way from the hub into
-// the campaign it leads to, over the one map load between them.
+// vr_gatetransition.hpp -- from one level to the next (hubgate, mapfade; docs/vr-port/ROUND28.md): the view is covered,
+// the map loads under the cover, and the cover goes. The hub's portal and every other way the game itself changes level.
 //
-// - Stepping: the load's command is put off (defer; vr_gate_transition_in seconds). On a flat screen the picture the
-//   arch shows (vr_gatepicture.hpp) grows from it over the view, turning to face as one arrives. In a headset, or with
-//   no picture, the view fades to the portal's violet: nothing moves or zooms there.
+// - Stepping: the load's command is put off (defer; vr_gate_transition_in seconds). The hub's portal: the picture the
+//   arch shows (vr_gatepicture.hpp) grows from it over the view. With no picture (the Quest; a campaign not entered yet)
+//   the view fades to the portal's violet. Any other way out (an exit, an episode's gate, the intermission's end, a
+//   hub's button): the portal's rim and its sparks open ahead over a fade to black.
 // - Holding: the command runs. Nothing is drawn (the load blocks the main thread): the window keeps its last frame, the
-//   picture; the headset's compositor keeps the violet. A load over a second shows its panel: small, low in the picture;
-//   in the headset before the violet (VR_LoadPump, stereo::fillEyes).
-// - Melting: the new map's first frames under the picture, drawn from the eye's own angles and field of view, so it lies
-//   on the map; then it dissolves (vr_gate_transition_out seconds). The violet fades.
+//   headset's compositor too, where it was in the room. A load over a second shows its panel: small, low in the window;
+//   in the headset before that last frame (VR_LoadPump, Backend::holdEyes).
+// - Melting: the new map's first frames under the cover; then it goes (vr_gate_transition_out seconds). The picture is
+//   drawn from the eye's own angles and field of view, so it lies on the map.
 // - Leaving: no map came (refused, missing, a failed spawn): the cover fades at once. Whatever happens, frames drawn
 //   end it: never by a load's success alone.
 //
-// Only the hub's own portal, one player, no splitscreen; every other level change is as before.
+// In a headset nothing zooms or turns by itself: the picture stands in the room with the arch, each eye sees it in depth,
+// and the play space arrives turned so that it goes on the same way there (arrivalSpace).
+// An exit with an intermission (VR_LevelExitFade, vr_levelexit.cpp) covers the cut to its camera first, with no command:
+// the intermission fades up from the black, and its end is a way out as any other.
+//
+// One player alone, no splitscreen, no demo; `map`, a save loaded, a death's restart are as before.
 #pragma once
 
 #include <glm/vec3.hpp>
@@ -23,13 +29,18 @@ namespace qvr::gatetransition
 void registerCommands();   // vr_gate_step, vr_gate_wait, vr_gate_done
 void precompilePrograms(); // gfx::precompilePrograms, at start-up: no compile in the step
 
-// changelevel, vr_campaign_select and the like, about to run (Cmd_Argv: the command): true, put off until the view is
-// covered (it runs again then).
+// changelevel, map, load, vr_campaign_select and the like, about to run (Cmd_Argv: the command): true, put off until
+// the view is covered (it runs again then).
 [[nodiscard]] bool defer();
 
-[[nodiscard]] bool      covers();      // the load runs under the cover: no "Loading..." notice, a small panel
-[[nodiscard]] bool      violetCover(); // ... and the cover is the violet (a headset, or no picture)
-[[nodiscard]] float     hudShare();    // how much of the flat visor shows: it fades out while the view is covered
-[[nodiscard]] glm::vec3 violet();      // the portal's, darkened: what the headset holds
+[[nodiscard]] bool      covers();   // the load runs under the cover: no "Loading..." notice, a small panel
+[[nodiscard]] float     hudShare(); // how much of the flat visor shows: it fades out while the view is covered
+[[nodiscard]] glm::vec3 colour();   // the cover's where the headset's last frame can't be held: the violet, or black
+
+// VR_OnSetAngle, the server's `yaw` for the player: true, the play space's turn to arrive with (else the head faces `yaw`).
+[[nodiscard]] bool arrivalSpace(float yaw, float& spaceYaw);
+
+// An eye's scene drawn into `fbo` (VR_RenderView, before its glow and post-process): the cover over it.
+void drawEye(int eye, unsigned fbo, int x, int y, int width, int height);
 
 } // namespace qvr::gatetransition

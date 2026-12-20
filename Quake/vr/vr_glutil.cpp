@@ -852,7 +852,10 @@ mem::Device<Reserves> reserves;
     {
         return false;
     }
-    reserves.complete.pushBack({format.internalFormat, format.depth});
+    if (usual)
+    {
+        reserves.complete.pushBack({format.internalFormat, format.depth});
+    }
     return true;
 }
 

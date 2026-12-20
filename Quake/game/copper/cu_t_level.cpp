@@ -1,6 +1,7 @@
 // cu_t_level.cpp -- the game code of QuakeC's copper/cu_t_level.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_levelexit.h" // (VR_LevelExitFade)
 #include "decls/copper_cu_t.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
@@ -734,7 +735,7 @@ void cu_changelevel_do (Ent self)
 		// self.touch = cu_SUB_Null;
 		self.set (&qfields::touch, G->cu_SUB_Null);
 		// self.nextthink = time;
-		self.set (&qfields::nextthink, G->time);
+		self.set (&qfields::nextthink, G->time + VR_LevelExitFade ()); // (the view covered first)
 	}
 	// }
 }

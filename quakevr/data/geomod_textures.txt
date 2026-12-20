@@ -119,6 +119,7 @@ comp1_6 lightshoot 1
 comp1_6a lightshoot 1
 comp3_3 lightshoot 0
 comp3_4 lightshoot 0
+comp3_5 lightshoot 1
 ConcLight1 lightshoot 1
 congold2a lightshoot 0
 congold2b lightshoot 0

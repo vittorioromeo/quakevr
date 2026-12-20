@@ -121,7 +121,7 @@ struct State
     // skylight3: by surface item, what its luxels saw of the holes' lights at its last relight (the slices read it;
     // written at the hand-over, the slices stopped)
     ankerl::unordered_dense::map<int, brushlight::SkySight> sight;
-    za::Vector<Queued>                                      queue; // nearest first
+    za::Vector<Queued>               queue;  // nearest at the back, so consuming a batch never shifts the rest
     za::Vector<Queued>               merged; // (takeGathered's: the queue made again, geomodperf4)
     za::U32                          serial{0};
     za::Vector<za::UniquePtr<Batch>> batches;
@@ -286,11 +286,12 @@ void gather(Gathering& g)
         const glm::dvec3 e       = (glm::dvec3{s->maxs[0], s->maxs[1], s->maxs[2]} -
                                     glm::dvec3{s->mins[0], s->mins[1], s->mins[2]}) *
                                    0.5;
-        double           d       = za::max(boxDistance(c, boxes, g.groups) - glm::length(e), 0.0);
+        const double     radius  = glm::length(e);
+        double           d       = za::max(boxDistance(c, boxes, g.groups) - radius, 0.0);
         bool             near    = d <= reach;
         const auto       reached = [&](const lightfixtures::Off& o, bool facing)
         {
-            const double dl = za::max(glm::length(c - o.origin) - glm::length(e), 0.0);
+            const double dl = za::max(glm::length(c - o.origin) - radius, 0.0);
             if (dl > o.reach)
             {
                 return;
@@ -453,24 +454,25 @@ void takeGathered()
     // merged with the new ones (the old first on a tie). Kept, the stale grew it past a million entries on vrstart.
     state.merged.clear();
     state.merged.reserve(state.queue.size() + found.size());
-    za::SizeT b = 0;
+    // Walk the new (nearest-first) list backwards. On ties insert new entries first so the old ones pop first.
+    za::SizeT b = found.size();
     for (const Queued& q : state.queue)
     {
         if (state.want[static_cast<za::SizeT>(q.face)] != q.serial)
         {
             continue;
         }
-        while (b < found.size() && found[b].dist < q.dist)
+        while (b && found[b - 1].dist >= q.dist)
         {
-            state.merged.pushBack(found[b++]);
+            state.merged.pushBack(found[--b]);
         }
         state.merged.pushBack(q);
     }
-    while (b < found.size())
+    while (b)
     {
-        state.merged.pushBack(found[b++]);
+        state.merged.pushBack(found[--b]);
     }
-    state.queue = ZA_MOVE(state.merged);
+    state.queue.swap(state.merged);
 }
 
 // Slice of batch `b` until `until` or a stop (any thread): its surfaces' deltas, `minimum` luxels at least.
@@ -779,6 +781,7 @@ namespace
 void handOver()
 {
     QVR_PROFILE("relight: hand-over");
+    const za::Vector<float> empty;
     for (za::SizeT i = 0; i < state.batches.size();)
     {
         Batch& b = *state.batches[i];
@@ -826,7 +829,7 @@ void handOver()
             }
             want = 0;
             state.stats.faces++;
-            apply(b.faces[k], b.off ? za::Vector<float>{} : b.deltas[k]);
+            apply(b.faces[k], b.off ? empty : b.deltas[k]);
         }
         state.batches.erase(state.batches.begin() + i);
     }
@@ -890,11 +893,6 @@ void frameBody()
     const bool changed = !gathering && cells::take(carveCells, state.taken);
     const bool turned  = !gathering && on != state.wasOn;
     state.wasOn        = gathering ? state.wasOn : on;
-    if (!gathering && state.relit.empty() && state.queue.empty() && state.batches.empty() &&
-        geomod::boxList().empty() && !lightfixtures::busy())
-    {
-        return; // (no carve: no cost)
-    }
     QVR_CARVE_PERF(Relight);
     if (!gathering)
     {
@@ -946,19 +944,19 @@ void frameBody()
     part(3);
     fades();
     part(5);
-    // The next jobs from the queue's front, then the workers' share of them on the pool (each worker takes the next job
+    // The next jobs from the queue's back, then the workers' share of them on the pool (each worker takes the next job
     // when one ends, for vr_brush_bake_ms).
     const int workers = za::max(static_cast<int>(vr_brush_bake_workers.value), 1);
     const int most    = workers * za::max(static_cast<int>(vr_brush_bake_world_jobs.value), 1);
     const int per     = za::max(static_cast<int>(vr_brush_bake_world_faces.value), 1);
-    za::SizeT taken   = 0;
-    while (static_cast<int>(state.batches.size()) < most && taken < state.queue.size())
+    while (static_cast<int>(state.batches.size()) < most && !state.queue.empty())
     {
         za::UniquePtr<Batch> b = za::makeUnique<Batch>();
         b->off                 = !on;
-        while (static_cast<int>(b->faces.size()) < per && taken < state.queue.size())
+        while (static_cast<int>(b->faces.size()) < per && !state.queue.empty())
         {
-            const Queued& q = state.queue[taken++];
+            const Queued q = state.queue.back();
+            state.queue.popBack();
             if (state.want[static_cast<za::SizeT>(q.face)] == q.serial)
             {
                 b->faces.pushBack(q.face);
@@ -973,7 +971,6 @@ void frameBody()
         b->sights.resize(b->faces.size());
         state.batches.pushBack(ZA_MOVE(b));
     }
-    state.queue.erase(state.queue.begin(), state.queue.begin() + static_cast<za::PtrDiffT>(taken));
     if (!state.batches.empty())
     {
         brushlight::prepare(); // (the map's lights read here: the slices read them)

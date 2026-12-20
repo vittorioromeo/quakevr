@@ -280,6 +280,7 @@ extern "C" void VR_InitHostInfo(void)
          &server.active,
          &server.paused,
          &server.nomonsters,
+         &svs.changelevel_issued,
          &server.qcvm.time,
          &server.qcvm.num_edicts,
          &progs::bindings().isVrProgs,

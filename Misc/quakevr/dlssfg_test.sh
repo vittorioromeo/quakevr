@@ -50,7 +50,7 @@ vid_vsync 0; vr_flat_upscale 4; vr_flat_dlss_mode 1; vr_flat_dlss_fg 1; map e1m1
 tr '\r' '\n' < scratch/dlssfg_one.log | awk '
     /^dlssfg_bench: fg/ { for (i = 1; i < NF; i++) if ($i == "real") fps[++n] = $(i + 1) }
     END {
-        ok = n == 2 && fps[1] >= 0.8 * fps[2]
+        ok = n == 2 && fps[2] + 0 > 0 && fps[1] + 0 >= 0.8 * fps[2]
         printf "dlssfg_test: after a slow stretch: %.1f real fps, without one %.1f: %s\n", fps[1], fps[2],
             ok ? "1 passed, 0 failed" : "0 passed, 1 failed"
         exit !ok

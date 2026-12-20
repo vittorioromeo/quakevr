@@ -12,6 +12,7 @@
 #include "keys.h"
 #include "screen.h"
 #include "Zancle/Vocabulary/Span.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
 #include "vr_bindsetup.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_main.hpp"
@@ -39,6 +40,25 @@ namespace
 
 constexpr const char* flatToken = "{flat}";
 constexpr const char* keyToken  = "{key:";
+constexpr const char* fgToken   = "{fg:";
+
+// What a "{fg:<what>}" token says by vr_forcegrab_button (0 the trigger, 1 the grip) or, the last two, vr_forcegrab_aim
+// (0 the fingers, 1 the palm); a board's line breaks in. (vrtutorial_gen.py FG_WORDS: their longest, its boards' room.)
+struct ForceGrabWords
+{
+    const char* token;
+    const char* words[2];
+    bool        byAim;
+};
+constexpr ForceGrabWords forceGrabWords[] =
+    {{"{fg:button}", {"{btn:trigger}trigger", "{btn:grip}grip"}, false},
+     {"{fg:catch}", {"{btn:grip}Grip as it arrives.", "Keep gripping to catch it."}, false},
+     {"{fg:board}",
+      {"flick your hand up; {btn:grip}grip\nas it reaches you to catch it.",
+       "flick your hand up; keep\ngripping to catch it."},
+      false},
+     {"{fg:aim}", {"point at", "turn your palm to"}, true},
+     {"{fg:Aim}", {"Point at", "Turn your palm to"}, true}};
 
 // The commands a message may name, and what an unbound one is called ("[Jump: not bound]").
 struct CommandName
@@ -200,6 +220,16 @@ void appendKeyFor(za::String& out, const char* what)
     appendUnbound(out, label);
 }
 
+// Every "{fg:...}" token of `s` as its words.
+void fillForceGrab(za::String& s)
+{
+    const int button = vr_forcegrab_button.value == 1.f ? 1 : 0, aim = vr_forcegrab_aim.value == 1.f ? 1 : 0;
+    for (const ForceGrabWords& w : forceGrabWords)
+    {
+        s.replaceAllOccurrences(w.token, w.words[w.byAim ? aim : button]);
+    }
+}
+
 // The test's state (test_f, frame).
 struct TestRun
 {
@@ -220,7 +250,7 @@ void keyText(za::String& out, int key)
 
 bool has(const char* text)
 {
-    return text && (ZA_STRSTR(text, flatToken) || ZA_STRSTR(text, keyToken) ||
+    return text && (ZA_STRSTR(text, flatToken) || ZA_STRSTR(text, keyToken) || ZA_STRSTR(text, fgToken) ||
                     !ZA_STRNCMP(text, vrOnlyToken, ZA_STRLEN(vrOnlyToken)));
 }
 
@@ -269,6 +299,7 @@ za::String expand(const char* text)
         appendKeyFor(out, what);
         from = end + 1;
     }
+    fillForceGrab(out);
     return out;
 }
 
@@ -280,6 +311,7 @@ unsigned signature()
     mix(vrActive() ? 1u : 0u);
     mix(flatplay::active() ? 1u : 0u);
     mix(static_cast<unsigned>(key_bindgeneration));
+    mix(static_cast<unsigned>((vr_forcegrab_button.value == 1.f ? 1 : 0) + (vr_forcegrab_aim.value == 1.f ? 2 : 0)));
     for (const cvar_t* c : flatplay::keyCvars())
     {
         for (const char* s = c->string; *s; s++)
@@ -354,6 +386,35 @@ void runTest()
         const za::String g = tips::shownTextOf("t2_grenade");
         check(t, contains(g, "pouch on your lower") && !contains(g, "'"), "headset wording", g.cStr());
         check(t, expand("A{flat}B") == za::String{"A"}, "split", "the headset's part before {flat}");
+        // The force grab's words follow its button and its aim: lesson 5's tip and board, the settings room's board.
+        const za::String buttonWas{vr_forcegrab_button.string}, aimWas{vr_forcegrab_aim.string};
+        const char*      names[2]{"{btn:trigger}trigger", "{btn:grip}grip"};
+        for (int mode = 0; mode < 4; mode++)
+        {
+            const int  button = mode & 1;
+            const bool palm   = mode >= 2;
+            Cvar_SetValueQuick(&vr_forcegrab_button, static_cast<float>(button));
+            Cvar_SetValueQuick(&vr_forcegrab_aim, palm ? 1.f : 0.f);
+            const za::String tip = tips::shownTextOf("t2_forcegrab"), board = boardText("GRAB: close your hand"),
+                             hall = boardText("FORCE GRAB: TRY IT HERE");
+            check(t,
+                  contains(tip, names[button]) && contains(tip, "Keep gripping") == (button == 1),
+                  "force grab tip",
+                  tip.cStr());
+            check(t, contains(tip, palm ? "Turn your palm to" : "Point at"), "force grab tip's aim", tip.cStr());
+            check(t,
+                  contains(board, names[button]) && contains(board, "keep\ngripping") == (button == 1) &&
+                      contains(board, palm ? "turn your palm to" : "point at"),
+                  "force grab board",
+                  board.cStr());
+            check(t,
+                  contains(hall, names[button]) && contains(hall, palm ? "Turn your palm to" : "Point at") &&
+                      !contains(hall, "{fg:"),
+                  "the settings room's force grab board",
+                  hall.cStr());
+        }
+        Cvar_SetQuick(&vr_forcegrab_aim, aimWas.cStr());
+        Cvar_SetQuick(&vr_forcegrab_button, buttonWas.cStr());
     }
     else
     {

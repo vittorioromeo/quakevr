@@ -21,12 +21,14 @@
 #   zones   coop e1m1 (splitfix3): a bot joins, Show Hit Zones on: each seat draws the other player's and the bot's zones
 #   flatlegs  coop e1m1 (flatanimsync): seat 2 kicks, stomps and sweeps facing seat 1: seat 1's copy of seat 2 moves the
 #           leg as far and to where seat 2's own body does (his "not seen from the other player")
+#   flatslide  coop vrtesthall (slidehands): seat 2 slides 45 degrees off his view with two shotguns: his hands tilt with
+#           his shoulders, in his own body and in seat 1's copy, each wrist in the same place in both; seat 1's stay
 #   seatfire  coop e1m1: seat 1, then seat 2, hold +attack with the rocket launcher (flat, auto reload on): a rocket
 # Prints the PASS/FAIL lines and "seat_sync_test: N passed, M failed" per part, then "seat_sync_test.sh: N passed, M
 # failed" over them; exits 1 on a failure.
 AGENT=${1:?agent}
 shift
-PARTS=${*:-wounds woundmatch zones armour rope armfloat armblast armseat armdebris seatfire flatlegs}
+PARTS=${*:-wounds woundmatch zones armour rope armfloat armblast armseat armdebris seatfire flatlegs flatslide}
 KIT=C:/OHWorkspace/qvr-kit
 S=C:/OHWorkspace/qvr-agents/$AGENT/scratch
 mkdir -p "$S"
@@ -34,10 +36,12 @@ P=0; F=0
 for PART in $PARTS; do
     MAP=e1m1
     if [ "$PART" = rope ]; then MAP=vrropes; fi
+    SET=""
+    if [ "$PART" = flatslide ]; then MAP=vrtesthall; SET="vr_flat_holsters 0; cl_alwaysrun 1; vr_stamina_speed 0; vr_flat_slide_stamina 0; $SEAT_SLIDE_SET"; fi
     LOG=$S/seat_sync_test_$PART.log
     bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -noudp" -QuitOn "seat_sync_test: [0-9]+ passed" -Timeout 300 -Out "$S/splitsync_$PART.png" \
         -Filter "^seat_sync_test|seat_join|Host_Error|SV_Error|Sys_Error|ENGINE CRASH" \
-        -Script "volume 0; bgmvolume 0; deathmatch 0; coop 1; skill 1; maxplayers 4; vr_seat_sync_test $PART; map $MAP" > "$LOG" 2>&1
+        -Script "volume 0; bgmvolume 0; deathmatch 0; coop 1; skill 1; maxplayers 4; $SET vr_seat_sync_test $PART; map $MAP" > "$LOG" 2>&1
     echo "== $PART"
     grep -a "seat_sync_test\|Host_Error\|SV_Error\|Sys_Error\|ENGINE CRASH" "$LOG"
     V=$(grep -a "seat_sync_test: [0-9]* passed" "$LOG" | tail -1)

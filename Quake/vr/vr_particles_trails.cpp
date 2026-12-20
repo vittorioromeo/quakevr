@@ -34,7 +34,7 @@
 #include "cvars/vr_cvars_water.hpp"
 #include "tunables/vr_tunables_adgun.hpp"
 #include "tunables/vr_tunables_misc_f.hpp"
-#include "tunables/vr_tunables_misc_s.hpp"
+#include "tunables/vr_tunables_shootlights.hpp"
 #include "tunables/vr_tunables_walljump.hpp"
 #include "vr_api_core.h"
 #include "Zancle/Base/Strcmp.hpp"
@@ -1490,7 +1490,7 @@ int rush(const Rush& r)
 }
 
 // A fire model's emission burst: its world-axis upward velocity does not invert with a held torch.
-int fireSource(const glm::vec3& at, float sourceScale)
+int fireSource(const glm::vec3& at, float sourceScale, const glm::vec2& lean)
 {
     if (!vr_particles.value || !r_particles.value || !ensureAtlas())
     {
@@ -1518,7 +1518,8 @@ int fireSource(const glm::vec3& at, float sourceScale)
         const float speed = range(vr_fire_particles_speed_min.value, vr_fire_particles_speed_max.value, 0.f, 10.f);
         const float up    = range(vr_fire_particles_up_min.value, vr_fire_particles_up_max.value, 0.f, 10.f);
         const float angle = rndAngle();
-        p.vel             = glm::vec3{za::cos(angle) * speed, za::sin(angle) * speed, up} * units::metresToUnits();
+        p.vel             = glm::vec3{za::cos(angle) * speed + lean.x * up, za::sin(angle) * speed + lean.y * up, up} *
+                            units::metresToUnits();
         p.color           = glm::vec4{fireColor(), za::clamp(vr_fire_particles_alpha.value, 0.f, 1.f)};
         p.die             = cl.time + life;
         p.fade            = -p.color.a / life;

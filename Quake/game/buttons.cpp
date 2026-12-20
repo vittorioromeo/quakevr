@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "vr/vr_hubchoice.hpp"
+#include "vr/vr_levelexit.h" // (VR_LevelExitButton)
 #include "vr/vr_flatpress.hpp" // (flathandpress2: flatpress::claims, VR_Button_PressBy)
 #include "decls/base.h"
 #include "decls/dwell.h"
@@ -660,6 +661,7 @@ void button_fire (Ent self)
 	if (self->buttonEffect == 3.0f)
 	{
 		// localcmd(self.targetname);
+		VR_LevelExitButton (); // (a map it starts comes through the fade)
 		bi::localcmd (self->targetname);
 	}
 	// };

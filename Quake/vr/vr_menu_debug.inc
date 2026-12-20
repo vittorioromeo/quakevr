@@ -821,6 +821,14 @@ za::Vector<Item> pageDebugMoss()
             .help("vr_moss_test [map] [map]: loads e1m3, e1m4 and e1m3 again: every strand under a face looking "
                   "down in open air, the same strands every time, drawn, cut, burnt; then Off frees it all. Its "
                   "verdict in the console."),
+        command("Trees: Info", "vr_tree_info")
+            .help("vr_tree_info: the trees' boughs pushed, cut and alight now, how much is burnt, and what they cost."),
+        command("Trees: Burn the Nearest", "vr_tree_do burn").help("vr_tree_do burn: the nearest bough set alight at its tip."),
+        command("Trees: Cut the Nearest", "vr_tree_do cut").help("vr_tree_do cut: a blade across the nearest bough."),
+        command("Trees: As New", "vr_tree_fresh").help("vr_tree_fresh: every bough as at the map's load."),
+        command("Tree Test", "vr_tree_test")
+            .help("vr_tree_test [map]: loads vrstart: a bough pushed and springing back, cut, set alight, its fire climbing "
+                  "its tree and no other, saved and loaded. Its verdict in the console (it writes tree_test.sav)."),
         command("Saved Marks: Info", "vr_savefx_info")
             .help("vr_savefx_info: the last save's grass, moss and cobweb marks (bytes, ms) and the last load's."),
         command("Saved Marks Test", "vr_savefx_test")
@@ -2071,7 +2079,12 @@ za::Vector<Item> pageDebugReports()
                   "entity (a map's static one or a live one, such as the toolgun's Fire tab's), where, how far it reaches."),
         command("Flame Wobble", "vr_flame_wobble_info")
             .help("vr_flame_wobble_info: the hands' speeds, the flames swinging now (their lean and the most since the "
-                  "last time), the nearest flame model and torch fire to you (where to sweep a hand)."),
+                  "last time), how many the map's wind can reach, the nearest flame model and torch fire to you (where "
+                  "to sweep a hand)."),
+        command("Flame Wind Test", "vr_flame_wind_test")
+            .help("vr_flame_wind_test: a gust over this map's flames (The Hub has them outdoors and under roofs): those "
+                  "under the open sky bend with it, the others stand, one carried under a roof eases upright. About 20 "
+                  "seconds; ends on its own line."),
         command("Chainsaw Cord Hint", "vr_chainsaw_cord_info")
             .help("vr_chainsaw_cord_info: whether you have pulled a chainsaw's cord yet (Combat > Enemy Weapons > "
                   "Chainsaw Engine > Cord Hint), the handle's dangle now and the most since the last time. "
@@ -2671,6 +2684,10 @@ za::Vector<Item> pageDebugReports()
                   "Prints \"worldui_keys_test: N passed, M failed\"."),
         command("Test World Panels' Pictures", "vr_worldui_face_test")
             .help("vr_worldui_face_test (in front of two menu panels, as in vrstart's hut): what each panel shows against its whole menu drawn afresh in the same frame, every pixel: the pointer still, moving, gone, on two panels, a slider dragged. Ends \"worldui_face_test: N passed, M failed\"."),
+        command("Test World Panels, Two Players", "maxplayers 2;coop 1;vr_worldui_seats_test;map vrstart")
+            .help("vr_worldui_seats_test (a flat screen; starts a local coop game in vrstart): two players back to back in the "
+                  "hut: each one's wall of menu panels is drawn and kept up to date, and a wall nobody faces costs nothing. "
+                  "Prints \"worldui_seats_test: N passed, M failed\"."),
         command("Test Idle World Panels", "vr_worldui_idle_test")
             .help("vr_worldui_idle_test (map vrtutorial): its panel drawn afresh every frame, then moved in front of you, behind you "
                   "(culled, then vr_worldui_cull 0), far ahead and back: redraws, wall traces and queued draws counted (worldui_idle: "
@@ -3553,7 +3570,8 @@ za::Vector<Item> pageDebugTools()
                   "room relit (console)."),
         command("Shot-Out Lights", "vr_shootlights_lamps")
             .help("vr_shootlights_lamps: the lamps of the map's light textures (their glowing parts, each shot out on its own: "
-                  "glass, the lamp dark, its lights out and the room relit), the textures that have them and the broken "
+                  "glass, the lamp dark, its lights out and the room relit) and its computer screens (each whole: "
+                  "quakevr/data/screens.txt), the textures that have them and the broken "
                   "ones (console)."),
         command("Mend Shot-Out Lights", "vr_shootlights_lamps mend")
             .help("vr_shootlights_lamps mend: every lamp shot out whole again, its lights back on."),

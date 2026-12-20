@@ -36129,6 +36129,9 @@ struct qglobals
 	float cvarh_vr_adgun_tank_worn_enforcer_pitch; // 88032: enftank
 	float cvarh_vr_adgun_tank_worn_enforcer_yaw; // 88033: enftank
 	float cvarh_vr_adgun_tank_worn_enforcer_roll; // 88034: enftank
+	float cvarh_vr_forcegrab_button; // 88035: gripgrab (as vr_pouch_grab_button's)
+	float cvarh_vr_forcegrab_aim; // 88036
+	float cvarh_vr_forcegrab_leniency; // 88037
 };
 // (new globals go at the struct's end, after its last member: the progs' numglobals is sizeof (qglobals); each named one has its
 // line in game_defs.cpp. The offsets above are fixed: the game code reads some by number.)

@@ -2481,6 +2481,26 @@ var tests = new List<(string Name, Action Body)>
         try { PathUtil.MoveInto(temp, dest, overwrite: false); }
         catch (IOException) { exists = true; }
         True(exists, "without overwrite a file already there stays an error");
+
+        // Hold the first rename open, then simulate an edit before the retry.
+        using var lockFile = new FileStream(dest, FileMode.Open, FileAccess.Read, FileShare.Read);
+        var attempts = 0;
+        var stopped = false;
+        try
+        {
+            PathUtil.MoveInto(temp, dest, beforeMove: () =>
+            {
+                if (++attempts == 2)
+                {
+                    lockFile.Dispose();
+                    File.WriteAllText(dest, "edited");
+                }
+                if (File.ReadAllText(dest) != "there") throw new InstallException("destination changed");
+            });
+        }
+        catch (InstallException) { stopped = true; }
+        True(stopped && attempts == 2, "restore guard runs on retry");
+        Eq("edited", File.ReadAllText(dest), "a new edit survives the retry");
     }),
     ("reinstall from scratch: each choice moves its files into a dated, checked backup first; the rest untouched", () =>
     {

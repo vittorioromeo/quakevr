@@ -4524,6 +4524,16 @@ QVR_CVAR(vr_melee_bloodlust_mult, "0.35", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_enemy_drops, "0", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_ammobox_drops, "0", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_forcegrab_mode, "1", CVAR_ARCHIVE | QVR_PREF)             // force grab (QC vr_wpnforcegrab.qc): 0 off, 1 on
+// The button an empty hand force grabs with (QC vr_wpnforcegrab.qc; a player's wish, 2026-12-20, "due to games like HL:
+// Alyx"): 0 Trigger, 1 Grip (a fresh squeeze locks on, a flick pulls, the grip kept closed or closed again catches;
+// what is in the hand's reach, a holster, a hold to climb come first). Flat-screen play: its own key.
+QVR_CVAR(vr_forcegrab_button, "0", CVAR_ARCHIVE | QVR_PREF)
+// What an empty hand aims the force grab with (his note 2026-12-20: both at once grabbed unwanted things): 0 Finger,
+// where it points, 1 Palm, where the palm faces. And how lenient the aim is: the cone's width and the reach together
+// times this (1: vr_forcegrab_cone and vr_forcegrab_distance as they are; the server holds it within the tunables
+// vr_forcegrab_lenient_least and _most, the menu's slider too). Flat-screen play: the view, its own reach.
+QVR_CVAR(vr_forcegrab_aim, "0", CVAR_ARCHIVE | QVR_PREF)
+QVR_CVAR(vr_forcegrab_leniency, "1", CVAR_ARCHIVE | QVR_PREF)
 QVR_CVAR(vr_forcegrab_bodies_block, "1", CVAR_ARCHIVE | QVR_RULE)     // 1: a monster (alive, or a solid corpse) or a ragdoll between the hand and a thing hides it from a force grab, as a wall does (QC VR_Forcegrab_FindTarget; archive/ROUND22.md, "Force grabs: bodies block the view"); 0: only walls do
 QVR_CVAR(vr_forcegrab_catch_late, "0.15", CVAR_ARCHIVE | QVR_RULE)    // or this late
 QVR_CVAR(vr_forcegrab_eligible_particles, "1", CVAR_ARCHIVE | QVR_RULE)

@@ -586,7 +586,7 @@ void torchSmoke(const glm::vec3& org, const glm::vec3& drift, int count, float a
     });
 }
 
-void smoulderSmoke(const glm::vec3& org, const glm::vec3& out, int count, float alpha, float size)
+void smoulderSmoke(const glm::vec3& org, const glm::vec3& out, int count, float alpha, float size, const float fire)
 {
     alpha = za::clamp(alpha, 0.f, 1.f);
     if (!vr_particles.value || alpha <= 0.f || count <= 0 || !ensureAtlas())
@@ -598,9 +598,14 @@ void smoulderSmoke(const glm::vec3& org, const glm::vec3& out, int count, float 
     make(static_cast<float>(count),
          [&](Particle& p, int)
     {
-        p.cell           = CellSmoke;
-        const float g    = vrand::range(rng, 0.48f, 0.62f);
-        p.color          = glm::vec4{g * 1.03f, g, g * 0.96f, alpha * vrand::range(rng, 0.6f, 1.1f)};
+        p.cell        = CellSmoke;
+        const float g = vrand::range(rng, 0.48f, 0.62f);
+        p.color       = glm::vec4{g * 1.03f, g, g * 0.96f, alpha * vrand::range(rng, 0.6f, 1.1f)};
+        if (fire > 0.f)
+        {
+            p.lighting = Lighting::Emissive;
+            p.color    = glm::vec4{glm::vec3{g} * glm::vec3{0.5f, 0.3f, 0.2f} * fire, p.color.a};
+        }
         const float life = vrand::range(rng, 1.6f, 2.6f);
         p.die            = cl.time + life;
         p.scale          = vrand::range(rng, 1.2f, 2.f) * size;

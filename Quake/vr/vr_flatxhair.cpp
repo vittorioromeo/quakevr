@@ -1081,7 +1081,7 @@ extern "C" void VR_DrawFlatCrosshair(unsigned framebuffer, int x, int y, int w, 
     {
         return;
     }
-    if (!flatxhair::playing() || flycam::on())
+    if (!flatxhair::playing() || flycam::on() || VR_GateTransitionOverlay() < 0.5f)
     {
         flatxhair::st().drawnAny = false;
         return;

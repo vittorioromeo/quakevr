@@ -25,8 +25,9 @@ namespace qvr::burnfx
 inline constexpr int FRONTS = 2; // fires heard and smoking at once (the nearest fires join into one)
 
 // Something caught fire at `at`: `amount` in burnt grass cells' worth (8 x 8 units; a moss strand about half, a cobweb
-// about ten). Cheap: a few additions.
-void lit(const glm::vec3& at, float amount);
+// about ten). `tall` (1 the grass's): a tree's smoke and embers, so many times as much, the puffs bigger and red with
+// their own fire's light (the grass's thin wisps show by the place's light alone). Cheap: a few additions.
+void lit(const glm::vec3& at, float amount, float tall = 1.f);
 
 // A cell's own noise, -0.5..0.5 (the ragged edge of a burn and of a fire's front).
 [[nodiscard]] float cellNoise(int gx, int gy);

@@ -50,6 +50,8 @@ struct Air
 };
 [[nodiscard]] const Air& air();
 
+[[nodiscard]] double clock(); // the gusts' clock: the game's, as taken this host frame
+
 // The gust at work or the last (0) and the next (1).
 [[nodiscard]] const Gust& gust(int i);
 [[nodiscard]] int         count();     // gusts begun since the load

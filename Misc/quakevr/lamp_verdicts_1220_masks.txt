@@ -1,0 +1,3 @@
+# lamp_verdicts_1220_masks.txt -- lamp_verdicts_1220.txt's textures as lamp_paint.txt has their lamps (the columns of
+# lamp_verdicts_1218_masks.txt): comp3_5's 5 red lights, none of the rest of it. lamp_verdicts_test.py holds the engine to it.
+comp3_5 e101a759bca7 64 64 25 57e145bed8af49b0

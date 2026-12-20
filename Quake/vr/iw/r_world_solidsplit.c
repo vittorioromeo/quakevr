@@ -19,10 +19,18 @@ static void R_AddBModelPassCallsSplit (entity_t **ents, int count, textype_t tex
 	int dither, alphatest = pass == BP_ALPHATEST;
 	if (r_world_litsplit >= 0 && (pass == BP_SOLID || pass == BP_ALPHATEST))
 	{
+		GLuint plain, unlit;
 		dither = R_WorldDither ();
-		if (program == glprogs.world[0][dither][alphatest] && glprogs.world_unlit[dither][alphatest] && num_bmodel_calls == 0)
+		plain = glprogs.world[0][dither][alphatest];
+		unlit = glprogs.world_unlit[dither][alphatest];
+		if (alphatest && program == glprogs.world_boughs[0][dither][0]) // (a tree's bough touched: vr/vr_treeboughs.cpp)
 		{
-			bmodel_batch_program = glprogs.world_unlit[dither][alphatest];
+			plain = program;
+			unlit = unlit ? GL_WorldBoughsProgram (0, dither, 1) : 0;
+		}
+		if (program == plain && unlit && num_bmodel_calls == 0)
+		{
+			bmodel_batch_program = unlit;
 			bmodel_lit_mode = 1;
 			R_AddBModelPassCalls (ents, count, texbegin, texend, pass);
 			R_BModelCallsSegment (program);

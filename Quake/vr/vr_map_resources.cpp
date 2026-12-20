@@ -65,7 +65,8 @@ Status local()
             info.time ? *info.time : 0.,
             info.name,
             active ? *info.edicts : 0,
-            info.noMonsters && *info.noMonsters};
+            info.noMonsters && *info.noMonsters,
+            active && *info.changelevelIssued};
 }
 bool Status::onMap(const char* name) const
 {
