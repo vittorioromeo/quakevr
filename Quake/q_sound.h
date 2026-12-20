@@ -78,6 +78,8 @@ typedef struct
 	int	signed8;		/* device opened for S8 format? (e.g. Amiga AHI) */
 	int	speed;
 	unsigned char	*buffer;
+	short	*carry;		/* QVR: a sound the device's callback mixes in (vr/iw/snd_sdl_carry.c): mono, at its rate */
+	int	carrylength, carrypos;	/* QVR */
 } dma_t;
 
 /* !!! if this is changed, it must be changed in asm_i386.h too !!! */
@@ -264,6 +266,12 @@ extern	portable_samplepair_t	s_rawsamples[MAX_RAW_SAMPLES];
 extern	cvar_t		bgmvolume;
 
 void S_LocalSound (const char *name);
+// QVR BEGIN: a local sound heard whole over a level's load, played by the device's callback (vr/iw/snd_dma_carry.c, snd_sdl_carry.c)
+void S_CarrySound (const char *name);
+qboolean SNDDMA_Carry (short *data, int length);
+void SNDDMA_StopCarry (void);
+float SNDDMA_Carried (float *length);
+// QVR END
 sfxcache_t *S_LoadSound (sfx_t *s);
 
 // QVR: GetWavinfo is declared in vr_wav.h.

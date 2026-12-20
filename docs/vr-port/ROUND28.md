@@ -17273,3 +17273,16 @@ shadows, save, reach.
 - **Its pictures** (kit, scratch/hub/treedim_flat.png, treedim_vr.png): near ground's mean brightness at the fire's height, before and now:
   flat 68.8 and 49.4, headset 48.5 and 31.7, the Quest's forms on the PC 43.8 and 28.1. Flat, the share of it blown out in red: 5.1% and 0.6%.
 - **The test** asked for a summed level over 1; it asks for one over `vr_tree_burn_light` now. The menu row steps by 0.05.
+
+## flatthrow: the portals' sound, tapped throws, weapons walked over (branch agent/flatthrow, 2026-12-20)
+
+**1. The portal's sound is Quake's own teleport sound** ("Can you change the portal transition sound to use the iconic vanilla Quake
+slipgate/teleportation sound?").
+
+- One of id's five (`misc/r_tele1..5.wav`, from the player's own pak, none copied), at random as the game's teleporters play them, as the
+  step in begins. It is the arrival's too: one heard whole, 0.7 to 2.0 s, over the load between them. Every portal, VR and flat.
+- **A load stops all sounds, and nothing mixes while it runs.** `S_CarrySound` (vr/iw/snd_dma_carry.c) hands the sound to the audio device's
+  callback, which mixes it in on SDL's own thread (vr/iw/snd_sdl_carry.c; its state is the device's, in `dma_t`). Stopping all sounds or
+  losing the window's focus ends it as it does any other. Its volume is the effects' as it starts; it has no place in the room.
+- `vr/gate_rush.wav`, `vr/gate_arrive.wav` and the script that made them are gone: nothing else used them.
+- **Test:** `hub_transition_test.py flat|vr` runs with sound now: after every load as much of it was heard as time passed since the step.

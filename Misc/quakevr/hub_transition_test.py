@@ -10,6 +10,8 @@ Then the ways out through black: a level's exit (covered before its intermission
 intermission left by a press), an episode's gate, a hub's button, a map that isn't there, a save loaded right after each of
 the two. A typed changelevel has no cover.
 
+Each way plays one of Quake's own teleport sounds, and the load doesn't stop it.
+
 Every step waits for the game's own line. Its own cache folder (vr_cache_dir: <tree>/scratch/hub_transition_cache_<mode>).
 Ends "hub_transition_test: N passed, M failed".
 """
@@ -42,7 +44,7 @@ def main():
     run = subprocess.Popen([qvrtest.BASH, qvrtest.KIT + "/run.sh", agent, "-Script",
                             "vr_log_flush_frames 1;developer 1;vr_cache_dir %s;vr_activestartpaknameidx 0;map vrstart;"
                             "wait10;echo HT_READY" % cache.as_posix(),
-                            "-ExtraArgs", extra, "-Timeout", "900", "-Filter", "gate transition|rror"],
+                            "-Sound", "-ExtraArgs", extra, "-Timeout", "900", "-Filter", "gate transition|rror"],
                            stdout=open("%s/scratch/hub_transition_run_%s.txt" % (tree, mode), "w"), stderr=subprocess.STDOUT)
     started = time.time()
     state = {"at": 0, "n": 0}
@@ -106,9 +108,17 @@ def main():
         check(m is not None, "%s: covered before the load (%s s)" % (what, m and m.group(1)))
         m = wait_for(r"gate transition: arrived in (\w+), the load ([\d.]+) s")
         check(m is not None and re.fullmatch(arrival, m.group(1)) is not None, "%s: arrived in %s" % (what, m and m.group(1)))
+        heard(what)
         check(wait_for(r"gate transition: over") is not None, "%s: the map uncovered" % what)
         send("-forward")
         idle(what)
+
+    def heard(what):
+        """The slipgate's sound went on through the load: as much of it heard as time has passed since the step."""
+        m = wait_for(r"gate transition: its sound at ([\d.]+) of ([\d.]+) s, ([\d.]+) s after the step")
+        at, whole, passed = (float(v) for v in m.groups()) if m else (0.0, 0.0, 0.0)
+        check(0.7 < whole < 2.1 and abs(at - min(passed, whole)) < 0.2,
+              "%s: its sound not stopped by the load (%.2f of %.2f s heard, %.2f s after the step)" % (what, at, whole, passed))
 
     def shown():
         """The arch has its picture (read on the pool: a step before that rightly takes the violet)."""
@@ -121,6 +131,7 @@ def main():
         check(m is not None and float(m.group(1)) < 1.0, "%s: covered before the load (%s s)" % (what, m and m.group(1)))
         m = wait_for(r"gate transition: arrived in (\w+), the load ([\d.]+) s")
         check(m is not None and re.fullmatch(arrival, m.group(1)) is not None, "%s: arrived in %s" % (what, m and m.group(1)))
+        heard(what)
         check(wait_for(r"gate transition: over") is not None, "%s: the map uncovered" % what)
 
     def stepped(what, where):
