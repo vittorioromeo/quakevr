@@ -31,6 +31,10 @@
 #          that long after B's release, from the hand further forward); the quick grenade's fire-button throw: the same delay
 #   guide also (flatthrow3) no catch without H: a grenade at the palm caught only after an H press, an H press too early
 #          catches nothing, a grenade thrown at him caught with H, not without (vr_flatitems_test 12)
+#   taps   (flatthrow1220, his words 2026-12-20: a tap throws a grenade 0.4 and dynamite 0.25 of the distance it did) level
+#          ground (the destruction yard): the quick grenade, a stick and a bundle tapped looking level and 20 deg up and at
+#          the full charge, each with the tap's shares at 1 (its speed alone: the distance before) and as
+#          they are; the grenade tapped at his own feet
 AGENT=${1:?agent}; ONLY=$2 # (optional: the runs to make, "axe rock twoh")
 source "$(dirname "$0")/qvrtest.sh"
 S=C:/OHWorkspace/qvr-agents/$AGENT/scratch/flatthrow
@@ -39,7 +43,7 @@ HERE=$(cd "$(dirname "$0")" && pwd -W)
 FILTER="^(  (stance|two hands):|flat ?(throw|drop|grenade|gren)|throw: a (weapon|prop) held in both|button: .*pressed|force grab: caught|flatthrow_test|axestick|carry: (thrown|with)|bladespinto|box3d: [0-9]+ item_health thrown)"
 run() { local tag=$1 script=$2; [ -n "$ONLY" ] && [[ " $ONLY " != *" $tag "* ]] && return
         bash $KIT/run.sh $AGENT -ExtraArgs -flatscreenmode -Script "$script; echo flatthrow_test: $tag done; toggleconsole; quit" \
-            -QuitOn "^flatthrow_test: $tag done" -Timeout 150 -Filter "$FILTER" > "$S/$tag.log" 2>&1; }
+            -QuitOn "^flatthrow_test: $tag done" -Timeout 300 -Filter "$FILTER" > "$S/$tag.log" 2>&1; }
 BASE="map vrtutorial; god; notarget; developer 1; vr_debug_wallbuttons 1; vr_flat_grenade_debug 1; wait10"
 J="vr_mock_key b down"; JU="vr_mock_key b up"
 # (Room 12b's target: x 1920, high on the south wall (y -814, z 32); from 210 units north on the floor it is 32 deg up.
@@ -72,6 +76,21 @@ HB="setpos 0 -300 25 26 90 0; wait5; vr_physics_spawn item_health 64; wait30; im
 MV() { echo "$HB; setpos $1 $5 25 0 90 0; wait5; echo flatthrow_test: move $2; $3; wait20; $J; wait18; $JU; wait30; $4; wait150"; }
 run move "$MB; $(MV 0 stand wait1 wait1 -380); $(MV -280 run '+forward;+speed' '-forward;-speed' -380); $(MV -150 side '+moveright;+speed' '-moveright;-speed' -200); wait150"
 run wall "$BASE; vr_debug_axestick 1; setpos 2000 -520 -120 0 270 0; wait5; impulse 152; wait30; $J; wait95; $JU; wait200; setpos 2000 -650 -120 0 270 0; wait5; impulse 163; wait30; $J; wait95; $JU; wait200"
+
+# (Where each comes down first: "flat throw: first hit". A grenade's fuse 8 s: the full throw's landing, not its going off.)
+YARD="vr_scenario highlight_destruction; wait75"
+GT() { echo "$YARD; give r 100; setpos 10 560 25 $1 270 0; wait5; impulse 150; wait5; impulse 176; wait20; echo flatthrow_test: taps gren $3 $4 $1 from 10 560; vr_mock_key g down; wait2; vr_mock_key g up; wait50; +attack; wait3; -attack; wait10; +attack; wait$2; -attack; wait170"; }
+DT() { echo "$YARD; impulse 47; wait40; setpos $1 90 0; wait30; vr_mock_key h down; wait4; vr_mock_key h up; wait50; setpos 10 560 25 $2 270 0; wait30; echo flatthrow_test: taps $6 $4 $5 $2 from 10 560; $J; wait$3; $JU; wait150"; }
+TAPS="developer 1; vr_flat_grenade_debug 1; vr_grenade_fuse 8"
+for share in "before 1 1" "now 0.4 0.25"; do
+    read -r when gs ds <<<"$share"
+    TAPS="$TAPS; vr_flat_grenade_tap_reach $gs; $(GT 0 4 $when tap); $(GT -20 4 $when tap); $(GT 45 4 $when tap); $(GT 0 120 $when full)"
+done
+for share in "before 1 1" "now 0.4 0.25"; do
+    read -r when gs ds <<<"$share"
+    TAPS="$TAPS; vr_flat_dynamite_tap_reach $ds; $(DT "10 642 25 18" 0 14 $when tap stick); $(DT "10 642 25 18" -20 14 $when tap stick); $(DT "10 642 25 18" 0 110 $when full stick); $(DT "10 648 25 22" 0 14 $when tap bundle)"
+done
+run taps "$TAPS"
 
 python "$HERE/flatthrow_check.py" "$S"
 exit $?

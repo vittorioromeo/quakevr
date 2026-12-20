@@ -17286,3 +17286,28 @@ slipgate/teleportation sound?").
   losing the window's focus ends it as it does any other. Its volume is the effects' as it starts; it has no place in the room.
 - `vr/gate_rush.wav`, `vr/gate_arrive.wav` and the script that made them are gone: nothing else used them.
 - **Test:** `hub_transition_test.py flat|vr` runs with sound now: after every load as much of it was heard as time passed since the step.
+
+**2. A tapped grenade goes 0.4 of the distance it went, tapped dynamite 0.25** ("The full throw charge distance should be unchanged"). Flat
+screen only: a headset's throws are the hand's own.
+
+- `vr_flat_grenade_tap_reach` 0.4 and `vr_flat_dynamite_tap_reach` 0.25 (stick and bundle; Tunables page) are shares of the **distance** the
+  throw's speed alone gives, not of the speed. The share holds up to `vr_flat_throw_tap_time` and grows evenly to 1 at the full charge, whose
+  speed is the one before. The speed is worked out from where the throw would come down on the level he stands on (`shortenedSpeed`,
+  vr_flatgrenade.cpp), so it is the share at any look up or down. The aim guide's arc uses the same. Nothing else thrown changes.
+- **Never nearer than 48 units** (`vr_flat_throw_tap_nearest`): looking down at his feet a tap comes down at 49 units (58 before), clear of him.
+- **Measured,** first touch of level ground, units from him:
+
+  | Throw | Level, before | Now | 20 deg up, before | Now |
+  |---|---|---|---|---|
+  | Grenade, tap | 219 | 88 (0.40) | 301 | 120 (0.40) |
+  | Grenade, 0.83 s | 472 | 329 (0.70) | | |
+  | Grenade, full | 675 u/s | 675 u/s, 759 | 675 u/s | 675 u/s |
+  | Dynamite stick, tap | 245 | 59 (0.24) | 441 | 108 (0.25) |
+  | Dynamite stick, 0.38 s | 378 | 161 (0.43) | 737 | 313 (0.42) |
+  | Dynamite stick, full | 572 | 572 | 1168 | 1168 |
+  | Bundle, tap | 233 | 58 (0.25) | 438 | 107 (0.24) |
+
+- **Old configs:** nothing to migrate. These are tunables, never archived, and the old speeds (Min, Max, Scale) kept their values and meaning.
+- **A full throw at the default fuse** (2.5 s) still goes off in the air on level ground, 0.6 s after it leaves: as before.
+- **Tests:** `flatthrow_test.sh` has a new run, `taps`: each throw with the shares at 1 and as they are. `flathands_test.sh` checks the wind-up's
+  speed with the share at 1.
