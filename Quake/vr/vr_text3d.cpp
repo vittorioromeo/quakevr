@@ -475,6 +475,7 @@ void              liveStep();          // vr_fontstyle_live_test's step a frame 
 // their text).
 struct TipScreen
 {
+    int        seat{0}; // the seat whose tip it is: drawn in its view alone
     za::String text;
     glm::vec3  pos{}, right{}, up{};
     float      charSize{}, alpha{};
@@ -500,6 +501,7 @@ za::Array<TipImage, maxTipImages> tipImages;
 // the cable's start: no seam).
 struct TipDraw
 {
+    int                     seat{0}; // TipScreen::seat
     za::Vector<gfx::Vertex> cableBezel, cableFace, cableGlows, bezel, face, glows;
     za::Vector<OverlayIcon> icons; // its control icons over its face (faceIcons)
     gfx::Texture            texture{0};
@@ -1612,6 +1614,7 @@ void layoutTipScreen(const TipScreen& t)
         tipDraws.emplaceBack();
     }
     TipDraw& d = tipDraws[tipDrawCount++];
+    d.seat     = t.seat;
     d.cableBezel.clear();
     d.cableFace.clear();
     d.bezel.clear();
@@ -1889,6 +1892,54 @@ void drawTranslucent()
     }
 }
 
+void drawTipScreens()
+{
+    if (builtFrame != host_framecount || tipDrawCount == 0)
+    {
+        return;
+    }
+    const glm::mat4 viewProjection = gfx::sceneViewProjection();
+    // The tips' screens: each one's cable, then the screen over the cable's start.
+    const gfx::State color{.shade = gfx::Shade::Color, .blend = gfx::Blend::Alpha, .depthTest = false, .depthWrite = false};
+    const gfx::State glowState{.shade      = gfx::Shade::SoftEdge,
+                               .blend      = gfx::Blend::Additive,
+                               .depthTest  = false,
+                               .depthWrite = false};
+    for (za::SizeT i = 0; i < tipDrawCount; i++)
+    {
+        const TipDraw& d = tipDraws[i];
+        if (d.seat != CL_SeatIndex())
+        {
+            continue; // (splitscreen: its own seat's view alone)
+        }
+        const gfx::State face{.shade      = gfx::Shade::Screen,
+                              .blend      = gfx::Blend::Alpha,
+                              .depthTest  = false,
+                              .depthWrite = false,
+                              .params     = d.params,
+                              .screen     = d.size};
+        gfx::draw(d.cableBezel, viewProjection, color);
+        if (d.texture && !d.cableFace.empty())
+        {
+            gfx::draw(d.cableFace, viewProjection, face, d.texture);
+        }
+        gfx::draw(d.cableGlows, viewProjection, glowState);
+        gfx::draw(d.bezel, viewProjection, color);
+        if (d.texture && !d.face.empty())
+        {
+            gfx::draw(d.face, viewProjection, face, d.texture);
+            for (const OverlayIcon& o : d.icons) // (ctrlicons over its face: faceIcons)
+            {
+                gfx::draw(za::Span<const gfx::Vertex>{o.v, 6},
+                          viewProjection,
+                          {.shade = gfx::Shade::Texture, .blend = gfx::Blend::Alpha, .depthTest = false, .depthWrite = false},
+                          o.texture);
+            }
+        }
+        gfx::draw(d.glows, viewProjection, glowState);
+    }
+}
+
 void drawOverlay()
 {
     if (!(cl.protocolflags & PRFL_QUAKEVR) || builtFrame != host_framecount ||
@@ -1922,41 +1973,7 @@ void drawOverlay()
                   {.shade = gfx::Shade::Texture, .blend = gfx::Blend::Alpha, .depthTest = false, .depthWrite = false},
                   gfx::fontTexture());
     }
-    // The tips' screens: each one's cable, then the screen over the cable's start.
-    const gfx::State color{.shade = gfx::Shade::Color, .blend = gfx::Blend::Alpha, .depthTest = false, .depthWrite = false};
-    const gfx::State glowState{.shade      = gfx::Shade::SoftEdge,
-                               .blend      = gfx::Blend::Additive,
-                               .depthTest  = false,
-                               .depthWrite = false};
-    for (za::SizeT i = 0; i < tipDrawCount; i++)
-    {
-        const TipDraw&   d = tipDraws[i];
-        const gfx::State face{.shade      = gfx::Shade::Screen,
-                              .blend      = gfx::Blend::Alpha,
-                              .depthTest  = false,
-                              .depthWrite = false,
-                              .params     = d.params,
-                              .screen     = d.size};
-        gfx::draw(d.cableBezel, viewProjection, color);
-        if (d.texture && !d.cableFace.empty())
-        {
-            gfx::draw(d.cableFace, viewProjection, face, d.texture);
-        }
-        gfx::draw(d.cableGlows, viewProjection, glowState);
-        gfx::draw(d.bezel, viewProjection, color);
-        if (d.texture && !d.face.empty())
-        {
-            gfx::draw(d.face, viewProjection, face, d.texture);
-            for (const OverlayIcon& o : d.icons) // (ctrlicons over its face: faceIcons)
-            {
-                gfx::draw(za::Span<const gfx::Vertex>{o.v, 6},
-                          viewProjection,
-                          {.shade = gfx::Shade::Texture, .blend = gfx::Blend::Alpha, .depthTest = false, .depthWrite = false},
-                          o.texture);
-            }
-        }
-        gfx::draw(d.glows, viewProjection, glowState);
-    }
+    drawTipScreens();
 }
 
 void queue(za::StringView            text,
@@ -2050,6 +2067,7 @@ void queueOverlayScreen(
         tipScreens.emplaceBack();
     }
     TipScreen& t   = tipScreens[tipScreenCount++];
+    t.seat         = CL_SeatIndex();
     t.text         = text;
     t.pos          = pos;
     t.right        = right;

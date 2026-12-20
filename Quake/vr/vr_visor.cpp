@@ -45,6 +45,7 @@
 #include "vr_glutil.hpp"
 #include "vr_profile.hpp"
 #include "vr_stereo.hpp"
+#include "vr_text3d.hpp"
 #include "tunables/vr_tunables_flat.hpp"
 #include "vr_weaponwheel.hpp"
 
@@ -2214,8 +2215,28 @@ extern "C" void VR_VisorSeatPanels(void)
     visor::renderPanels();
 }
 
+namespace
+{
+// The tips' screens (vr_tips.cpp) over flat-screen play's view, under the visor and with it off (an eye's: drawUi,
+// vr_stereo.cpp). Only they: the other overlay texts are a headset's (its prompts, the editors' hints). Until tuttips
+// (2026-12-20) no flat player ever saw a tip: picked, timed and counted as seen, never drawn.
+void drawTips(unsigned framebuffer, int x, int y, int w, int h)
+{
+    if (!flatplay::active() || stereo::isRenderingEye() || VR_PortalDrawing() || VR_GateTransitionOverlay() < 0.5f ||
+        w < 16 || h < 16)
+    {
+        return;
+    }
+    QVR_GPU_PROFILE("flat tips");
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebuffer);
+    glViewport(x, y, w, h);
+    text3d::drawTipScreens();
+}
+} // namespace
+
 extern "C" void VR_DrawVisor(unsigned framebuffer, int x, int y, int w, int h)
 {
+    drawTips(framebuffer, x, y, w, h);
     if (stereo::isRenderingEye() || VR_PortalDrawing())
     {
         return;

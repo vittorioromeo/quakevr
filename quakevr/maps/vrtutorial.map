@@ -30186,7 +30186,7 @@
 "message" "Take your flashlight: {btn:grip}grip it on your torso\n(its side: on the panel), {btn:trigger}trigger\nto switch it on.{flat}It's dark: press {key:vr_flat_key_flashlight}\nto switch on your flashlight."
 "distance" "230"
 "targetname" "r9v_in"
-"spawnflags" "8"
+"spawnflags" "12"
 }
 // entity 224
 {
@@ -30241,7 +30241,7 @@
 "message" "Press {btn:b}B or {btn:y}Y with the flashlight in hand\nto flip it round in your fist.{flat}{key:vr_flat_key_flashlight} switches your flashlight\non and off."
 "distance" "184"
 "targetname" "r9_in"
-"spawnflags" "8"
+"spawnflags" "12"
 }
 // entity 228
 {
@@ -32599,15 +32599,17 @@
 "origin" "560 400 60"
 "tipname" "t1_crouch"
 "message" "CROUCH: pull the {btn:stick_r}right stick down;\nagain to stand. Running, it slides.{flat}CROUCH: hold {key:vr_flat_key_crouch}.\nRunning, it slides."
-"distance" "184"
+"distance" "4025"
+"spawnflags" "4"
 }
 // entity 484
 {
 "classname" "func_vr_tip"
-"origin" "380 120 60"
+"origin" "1776 704 60"
 "tipname" "t1_spectator"
 "message" "Recording a video? Switch on the\nSpectator Camera (bottom left of the\nmenu); Recording settings tune it.{flat}Recording a video? The menu's\nRecording settings tune the window."
-"distance" "161"
+"distance" "345"
+"spawnflags" "4"
 }
 // entity 485
 {
@@ -32617,7 +32619,7 @@
 "message" "Grab an arm or a leg and pull it off\nbalance. Both hands on its head, twist\nhard: a neck snap.{flat}Up close, shove it ({key:vr_flat_key_shove}) off\nbalance, then strike."
 "distance" "345"
 "targetname" "r7_spawn"
-"spawnflags" "8"
+"spawnflags" "12"
 "tip_delay" "10"
 }
 // entity 486
@@ -32628,16 +32630,16 @@
 "message" "Empty, a one-use gun sparks: let it\ngo. A chainsaw out of fuel sparks too,\nits cord hanging out.{flat}Empty, a one-use gun sparks: drop it\n({key:vr_flat_key_throw}). A chainsaw out of fuel sparks\ntoo, its cord hanging out."
 "distance" "575"
 "targetname" "r7_dead"
-"spawnflags" "8"
+"spawnflags" "12"
 "tip_delay" "12"
 }
 // entity 487
 {
 "classname" "func_vr_tip"
-"origin" "4928 300 -84"
+"origin" "4928 384 -74"
 "tipname" "t2_magholster"
 "message" "Chain a gun to its holster: hold it\nthere, click the {btn:click_l}left stick. Let go\nanywhere: it comes back on its chain.{flat}In a headset a gun can be chained to\nits holster: let go, it comes back."
-"distance" "207"
+"distance" "230"
 }
 // entity 488
 {
@@ -32645,9 +32647,9 @@
 "origin" "4380 120 -104"
 "tipname" "t2_beam"
 "message" "Careful: enemies see your beam and\ncome for it. It starts off on each\nnew level: switch it on when you need it."
-"distance" "230"
+"distance" "690"
 "targetname" "r9_in"
-"spawnflags" "8"
+"spawnflags" "12"
 "tip_delay" "6"
 }
 // entity 489
@@ -32664,7 +32666,7 @@
 "origin" "1704 -384 -104"
 "tipname" "t3_chainsaw"
 "message" "CHAINSAW: pull its cord to start it;\nits amber screen is its fuel. Dry, it\nsparks and its cord hangs out.{flat}CHAINSAW: {key:+attack} runs it; its amber\nscreen is its fuel. Dry, it sparks\nand its cord hangs out."
-"distance" "150"
+"distance" "230"
 "spawnflags" "4"
 }
 // entity 491
@@ -32673,8 +32675,8 @@
 "origin" "2400 -540 -94"
 "tipname" "t3_kick"
 "message" "KICK: click the {btn:click_r}right stick. Look\ndown at a fallen enemy and kick:\na stomp.{flat}KICK: press {key:vr_flat_key_kick}. Look down at a\nfallen enemy and kick: a stomp."
-"distance" "253"
+"distance" "460"
 "targetname" "r13_spawn"
-"spawnflags" "8"
+"spawnflags" "12"
 "tip_delay" "8"
 }

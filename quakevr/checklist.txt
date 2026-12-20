@@ -79,11 +79,11 @@ Flat-screen: Walk about with the flashlight and lighter on your belt: both stay 
 Flat-screen: With Weapons and Keys on "Touch takes them", look at a weapon a few steps away and press Force Grab (mouse 4): it comes to your hand, loaded. {tags:flatscreen,weapons} {test:flat_weapon_pickup}
 Flat-screen: Look down at a weapon from right beside it and press Grab / Pull (H): it is in your hand. {tags:flatscreen,weapons} {test:flat_weapon_pickup}
 Flat-screen: In ad_e1m1, step off the top of a wall ladder and climb down: you keep hold of it all the way. {tags:flatscreen,ad,physics} {test:ad_wall_ladder}
-Flat-screen or VR: Play the tutorial's crouch step: it is clear and quick to finish. {tags:flatscreen,vr,menus,body} {test:tutorial_crouchtut}
-Flat-screen or VR: Play the tutorial's flashlight step: it is clear and quick to finish. {tags:flatscreen,vr,menus} {test:vrtutorial}
-Flat-screen or VR: Play the tutorial's chainsaw step: it is clear how to start the saw, and quick to finish. {tags:flatscreen,vr,menus,weapons} {test:vrtutorial}
-Flat-screen or VR: Play the tutorial's one-use gun step: you understand why the empty gun sparks and what to do with it. {tags:flatscreen,vr,menus,weapons} {test:vrtutorial}
-Flat-screen or VR: Play the tutorial's kick and stomp steps: both are clear and quick to finish. {tags:flatscreen,vr,menus,body} {test:vrtutorial}
+Flat-screen or VR: In the tutorial's bending hall, after lesson 1, a floating green screen about crouching comes up and stays in view wherever you look: do what it says. {tags:flatscreen,vr,menus,body} {test:tutorial_crouchtut}
+Flat-screen or VR: In the tutorial's lesson 9, the small lit room before the dark, a floating green screen tells you how to switch on the flashlight; two more follow in the dark. {tags:flatscreen,vr,menus} {test:tutorial_flashlight}
+Flat-screen or VR: In the tutorial's lesson 12, a chainsaw lies on the floor by the table of blades, with a floating green screen about starting it: take it and start it. {tags:flatscreen,vr,menus,weapons} {test:tutorial_chainsaw}
+Flat-screen or VR: In the tutorial's lesson 7, kill the enemy, take its rifle and fire it empty: it sparks, and a floating green screen says why and what to do. {tags:flatscreen,vr,menus,weapons} {test:tutorial_fight}
+Flat-screen or VR: In the tutorial's lesson 13, as the enemy comes over the bridge, a floating green screen about the kick and the stomp comes up: try both on it. {tags:flatscreen,vr,menus,body} {test:tutorial_kick}
 
 [6. Combat and enemies]
 Flat-screen: Shove an attacking grunt twice: the opening after the second shove is short but usable. {tags:flatscreen,enemies} {test:shove_again}
@@ -283,8 +283,8 @@ VR: Set Force Grab Leniency to 2.00: far things and ones well off your aim light
 VR: In the tutorial's settings room, change a setting on the Force Grab panel and pull a rock from the table: the change is felt at once. {tags:vr,physics,menus} {test:vrtutorial}
 VR: In the tutorial's settings room, throw one of the Force Grab rocks away: it comes back. {tags:vr,physics} {test:vrtutorial}
 VR: Move the lighter in Holster Setup (it sits opposite the flashlight): it stays where you put it. {tags:vr,menus,body} {test:highlight_destruction}
-VR: Play the tutorial's magnetic holsters step: it is clear and quick to finish. {tags:vr,menus,body} {test:vrtutorial}
-VR: Play the tutorial's neck snap step: it is clear and quick to finish. {tags:vr,menus,enemies} {test:vrtutorial}
+VR: In the tutorial's lesson 8, at the bench under the HOLSTERS board, a floating green screen about chaining a gun to its holster comes after the shotgun's and the shells': do what it says. {tags:vr,menus,body} {test:tutorial_holsters}
+VR: In the tutorial's lesson 7, while you fight the enemy from the alcove, a floating green screen about grabbing limbs and the neck snap comes up: try it. {tags:vr,menus,enemies} {test:tutorial_fight}
 
 [19. Combat and movement]
 VR: Rocket jump past an ogre with the sword's edge out: your speed makes it cut. {tags:vr,enemies,weapons,physics} {test:agrunt_melee_arcs}

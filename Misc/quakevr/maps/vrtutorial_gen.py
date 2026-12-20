@@ -539,6 +539,8 @@ def banner(text, x, y, z, angle, scale="0.3", speed=None):
 # Every tip's reach (its "distance") times this: the author, 2026-10-10, "appear a tiny bit sooner and with slightly
 # increased range (maybe 15%)" (with vr_tips_delay 0.5 -> 0.35 s, vr_cvars.inc).
 TIP_REACH = 1.15
+ANYWHERE = 3500   # a tip's distance that covers the upper lessons (1 to 4): with ANYANGLE, it waits for a moment with no
+                  # nearer tip (the map's order: those written last come last)
 
 # The flat screen's wording (no headset: the author, 2026-11-23, "detect flat-screen mode and use flat wording; show the
 # player's actual binds"). A tip's or a board's text is its headset wording, "{flat}", then this; "{key:<cvar or
@@ -1777,7 +1779,7 @@ def build_room9():
     with late():
         trigger("r9v_in", (4544, 176, LOW), (4736, 336, LOW + 96), target="r9v_in")
     tip("t2_torch", "Take your flashlight: {btn:grip}grip it on your torso" + N + "(its side: on the panel), {btn:trigger}trigger" +
-        N + "to switch it on.", 4640, 200, LOW + 60, 200, trig="r9v_in")
+        N + "to switch it on.", 4640, 200, LOW + 60, 200, trig="r9v_in", flags=4)   # (to his left as he walks through)
     ent("func_vr_worldui", 4640, r["y1"] - 1, LOW + 64, angle=270, page=WORLDUI_TORCH, clip="fit",
         width=WORLDUI_PANEL_WIDTH)
     d = doorway("room9_in", R9["x1"], 192, R9["x1"] + 16, 320, LOW, out)
@@ -1795,7 +1797,7 @@ def build_room9():
     with late():
         trigger("r9_in", (4288, 176, LOW), (4480, 336, LOW + 96), target="r9_in")
     tip("t2_flip", "Press {btn:b}B or {btn:y}Y with the flashlight in hand" + N + "to flip it round in your fist.", 4400, 200,
-        LOW + 60, 160, trig="r9_in")
+        LOW + 60, 160, trig="r9_in", flags=4)
     tip("t2_clipgun", "Hold the flashlight to a gun in your other" + N + "hand and press {btn:b}B or {btn:y}Y: it clips on.",
         4136, -260, LOW + 60, 160)
     tip("t2_cliphead", "Hold it to your temple and press {btn:b}B or {btn:y}Y:" + N + "a head torch, both hands free.",
@@ -2274,35 +2276,39 @@ def build_extras():
 def build_crouchtut():
     """crouchtut (2026-12-18, his words to a player: magnetic holsters "supposed to be explained in the tutorial", a
     crouch button, "I'll try to improve the tutorial explanations"): steps where the map has their props. Point
-    entities only, written after every other (late(): a save's and the playthrough's edict numbers kept)."""
+    entities only, written after every other (late(): a save's and the playthrough's edict numbers kept).
+    tuttips (2026-12-20, his question: "I cannot find these in the tutorial map"): a walking player never saw most of
+    them (out of the 35 degrees looked at, behind him, or a delay that asked for 10 s of looking at one spot). Those
+    about no thing in a place show wherever he looks (flags=4, ANYANGLE); a delay runs from the trigger (vr_tips.cpp)."""
     with late():
         # lesson 1's room, by the menu's tip: the crouch (vr_crouch_button 1: the turning stick pulled down) and the
         # Spectator Camera for recording (flashobs' tip says the same where OBS runs)
         tip("t1_crouch", "CROUCH: pull the {btn:stick_r}right stick down;" + N + "again to stand. Running, it slides.",
-            560, 400, 60, 160)
+            560, 400, 60, ANYWHERE, flags=4)
         tip("t1_spectator", "Recording a video? Switch on the" + N + "Spectator Camera (bottom left of the" + N +
-            "menu); Recording settings tune it.", 380, 120, 60, 140)
+            "menu); Recording settings tune it.", 1776, 704, 60, 300, flags=4)   # (the settings room)
         # lesson 7, the fist fight: holding enemies (vr_foegrab, the neck snap), after the disarm's tip
         tip("t2_limbs", "Grab an arm or a leg and pull it off" + N + "balance. Both hands on its head, twist" + N +
-            "hard: a neck snap.", 5216, 830, LOW + 40, 300, delay=10, trig="r7_spawn")
+            "hard: a neck snap.", 5216, 830, LOW + 40, 300, delay=10, trig="r7_spawn", flags=4)
         # ... and the rifle's spent tell (oneusecues), once it is dead and the rifle's tip has been up a while
         tip("t2_oneuse", "Empty, a one-use gun sparks: let it" + N + "go. A chainsaw out of fuel sparks too," + N +
-            "its cord hanging out.", 5216, 600, LOW + 40, 500, delay=12, trig="r7_dead")
+            "its cord hanging out.", 5216, 600, LOW + 40, 500, delay=12, trig="r7_dead", flags=4)
         # lesson 8, under the HOLSTERS board: the magnetic holsters (vr_magholster_button 0: either stick's click; the
         # right one's kicks unless a gun is held still at the holster: crouchtut)
         tip("t2_magholster", "Chain a gun to its holster: hold it" + N + "there, click the {btn:click_l}left stick. Let go" + N +
-            "anywhere: it comes back on its chain.", 4928, 300, LOW + 60, 180)
+            "anywhere: it comes back on its chain.", 4928, 384, LOW + 70, 200)   # (over the bench, under the board:
+        # at 300 it was behind whoever stood at the bench)
         # lesson 9, the dark course: the beam alerts enemies (flashobs: off at each level change)
         tip("t2_beam", "Careful: enemies see your beam and" + N + "come for it. It starts off on each" + N +
-            "new level: switch it on when you need it.", 4380, 120, LOW + 40, 200, trig="r9_in", delay=6)
+            "new level: switch it on when you need it.", 4380, 120, LOW + 40, 600, trig="r9_in", delay=6, flags=4)
         # lesson 12, blades: a chainsaw on the floor by the blades' table (its amber fuel screen, the dry cord)
         ent("weapon_chainsaw", R12B["x0"] + 40, -384, LOW + 8, angle=90, spawnflags=ITEM_RESTS,
             targetname="r12_chainsaw")
         tip("t3_chainsaw", "CHAINSAW: pull its cord to start it;" + N + "its amber screen is its fuel. Dry, it" + N +
-            "sparks and its cord hangs out.", R12B["x0"] + 40, -384, LOW + 40, 130, flags=4)   # (seen from any angle)
+            "sparks and its cord hangs out.", R12B["x0"] + 40, -384, LOW + 40, 200, flags=4)   # (seen from any angle, from the way in on)
         # lesson 13, the bridge: the kick (RTHUMB vr_kick) and the stomp (the kick looking down)
         tip("t3_kick", "KICK: click the {btn:click_r}right stick. Look" + N + "down at a fallen enemy and kick:" + N +
-            "a stomp.", 2400, -540, LOW + 50, 220, delay=8, trig="r13_spawn")
+            "a stomp.", 2400, -540, LOW + 50, 400, delay=8, trig="r13_spawn", flags=4)
 
 
 ROOMS = [build_room1, build_bend, build_room2, build_room3, build_room4, build_room5, build_room6, build_room7,

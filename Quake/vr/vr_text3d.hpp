@@ -141,6 +141,9 @@ void drawTranslucent();
 // with the HUD panel (vr_stereo.cpp); not depth tested (nothing is between it and the eye but the other hand).
 void drawOverlay();
 
+// The tips' screens alone (part of drawOverlay), into the bound target: flat-screen play's view (VR_DrawFlatTips).
+void drawTipScreens();
+
 // Texts queued this frame and map text boards held (vr_memstats).
 void counts(int& queuedTexts, int& boardCount);
 
