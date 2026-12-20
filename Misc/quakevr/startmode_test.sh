@@ -9,17 +9,18 @@
 #   quiet      the starts that never ask: -vrmode, -flatscreenmode, both (flat), a test run as it is
 #   fail       VR can't start: flat play on, the page and its reason; flat play's own checks then pass: what the hands hold
 #              and shoot, pickups walked over, the mouse by what the hands hold, a punch; a save and its load, a level change
+#   record     the Quake folder in Setup's record (install.json): there, absent, broken, without the folder, a folder gone
 #   again      Try VR Again: fails again (the page is back), then works (the fake headset): VR on, flat play off
 # Prints PASS/FAIL, ends with `startmode: N passed, M failed`.
 AGENT=${1:?agent}
 shift
-CASES=" ${*:-ask flat none remember quiet fail again} "
+CASES=" ${*:-ask flat none remember quiet record fail again} "
 source "$(dirname "$0")/qvrtest.sh"
 S=$TREE/scratch/startmode
 mkdir -p "$S"
 F="$TREE/scratch/fakexr"
 ASK="+vr_startmode_test 1"
-FILTER="^Start: |^startmode:|^VR: started|^Flat-screen play|VR start failed|failed to start|flatitems: [0-9]+|FAIL|^sm_|\"vr_start_in\"|no VR backend|^melee event|Host_Error|ENGINE CRASH|flatscreen play:"
+FILTER="^Start: |^basedir record|^RECORD|^startmode:|^VR: started|^Flat-screen play|VR start failed|failed to start|flatitems: [0-9]+|FAIL|^sm_|\"vr_start_in\"|no VR backend|^melee event|Host_Error|ENGINE CRASH|flatscreen play:"
 want() { [[ "$CASES" == *" $1 "* ]]; }
 run() { # run <tag> <extra args> <quit on> <script>
     bash $KIT/run.sh $AGENT -ExtraArgs "$2" -Script "$4" -QuitOn "$3" -Timeout 180 -Filter "$FILTER" > "$S/$1.log" 2>&1
@@ -66,6 +67,23 @@ if want quiet; then
     has quiet_both "^startmode: settled, flat play on, VR off, page none" "both: flat"
     run quiet_test "" "^sm_done" "$Q"
     has quiet_test "^startmode: settled, flat play off, VR on, page none" "a test run as it is: not asked"
+fi
+if want record; then
+    W="$S/record"
+    mkdir -p "$W/there" "$W/none" "$W/broken" "$W/nokey" "$W/gone" "$W/noquake" "$W/emptyquake"
+    Q=$(cygpath -m "$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}")
+    printf '{\n  "Schema": 1,\n  "QuakeDir": "%s"\n}\n' "$Q" > "$W/there/install.json"
+    printf '{\n  "Schema": 1,\n  "QuakeDir": "%s' "$Q" > "$W/broken/install.json"
+    printf '{\n  "Schema": 1\n}\n' > "$W/nokey/install.json"
+    printf '{\n  "QuakeDir": "%s"\n}\n' "C:/no_such_folder_qvr/Quake" > "$W/gone/install.json"
+    printf '{\n  "QuakeDir": "%s"\n}\n' "$W/emptyquake" > "$W/noquake/install.json"
+    RS=""
+    for c in there none broken nokey gone noquake; do RS="$RS; echo RECORD $c; vr_basedir_record \"$W/$c\""; done
+    run record "" "^sm_done" "wait5$RS; echo sm_done"
+    after() { grep -a -A1 "^RECORD $1 *$" "$S/record.log" | tail -1; }
+    check $([[ "$(after there)" == "basedir record: $Q"* ]] && echo 1 || echo 0) "record: the folder Setup recorded"
+    for c in none broken nokey; do check $([[ "$(after $c)" == "basedir record: none, the search"* ]] && echo 1 || echo 0) "record: $c: the engine's own search"; done
+    for c in gone noquake; do check $([[ "$(after $c)" == "basedir record: no Quake there, the search"* ]] && echo 1 || echo 0) "record: $c: the engine's own search"; done
 fi
 if want fail; then
     run fail_page "$ASK -vrmode" "^sm_done" "$NOVR; vr_startmode_status; vr_flatplay_status; vr_mock_key escape; wait10; vr_startmode_status; echo sm_done"

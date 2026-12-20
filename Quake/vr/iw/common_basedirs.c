@@ -177,3 +177,79 @@ static qboolean COM_WithVRGame (const char *paths, char *out, size_t size)
 	return true;
 }
 
+/*
+=================
+COM_RecordedQuakeDir, COM_SetRecordedBaseDir
+
+QVR: started without -basedir (QuakeVR.bat, ironwail.exe itself, Steam's entry for it): the Quake folder the player chose
+in Setup, from its record beside the exe (install.json's QuakeDir), before the engine's own search. No record (a zip), a
+broken one, or a folder that has no Quake any more: the search, as before. -preforiginal and -prefremaster choose
+between a store's two versions: the search too.
+=================
+*/
+static qboolean COM_RecordedQuakeDir (const char *exedir, char *out, size_t size)
+{
+	char path[MAX_OSPATH];
+	const char *dir;
+	char *text;
+	json_t *json;
+
+	*out = '\0';
+	if (!exedir || !*exedir || (size_t) q_snprintf (path, sizeof (path), "%s/install.json", exedir) >= sizeof (path))
+		return false;
+	if (Sys_FileType (path) != FS_ENT_FILE)
+		return false;
+	text = (char *) COM_LoadMallocFile_TextMode_OSPath (path, NULL);
+	if (!text)
+		return false;
+	json = JSON_Parse (text);
+	VR_HeapFree (text);
+	if (!json)
+	{
+		Con_Printf ("VR: Setup's record can't be read: %s\n", path);
+		return false;
+	}
+	dir = JSON_FindString (json->root, "QuakeDir");
+	if (dir && q_strlcpy (out, dir, size) >= size)
+		*out = '\0';
+	JSON_Free (json);
+	return *out != '\0';
+}
+
+static qboolean COM_SetRecordedBaseDir (void)
+{
+	const char *const flavorargs[] = {"-preforiginal", "-original", "-prefremaster", "-remaster", "-remastered"};
+	char dir[MAX_OSPATH];
+	size_t i;
+	for (i = 0; i < Q_COUNTOF (flavorargs); i++)
+		if (COM_CheckParm (flavorargs[i]))
+			return false;
+	if (!COM_RecordedQuakeDir (host_parms->exedir, dir, sizeof (dir)))
+		return false;
+	if (!COM_SetBaseDir (dir))
+	{
+		Con_Printf ("VR: the Quake folder Setup recorded has no Quake now: %s\n", dir);
+		return false;
+	}
+	Con_Printf ("VR: the Quake folder is Setup's: %s\n", dir);
+	return true;
+}
+
+// vr_basedir_record <folder>: what a start of an exe in that folder would take from Setup's record (tests).
+static void COM_BaseDirRecord_f (void)
+{
+	char dir[MAX_OSPATH];
+	char pak[MAX_OSPATH];
+	if (Cmd_Argc () != 2)
+	{
+		Con_Printf ("vr_basedir_record <folder>: the Quake folder in Setup's record (install.json) there\n");
+		return;
+	}
+	if (!COM_RecordedQuakeDir (Cmd_Argv (1), dir, sizeof (dir)))
+	{
+		Con_Printf ("basedir record: none, the search\n");
+		return;
+	}
+	q_snprintf (pak, sizeof (pak), "%s/" GAMENAME "/pak0.pak", dir);
+	Con_Printf ("basedir record: %s\n", Sys_MatchFileCase (pak) ? dir : "no Quake there, the search");
+}
