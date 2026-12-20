@@ -53,7 +53,8 @@ GRAB="setpos 2770 -240 -120 6 270 0; wait5; impulse 46; wait60"
 GRAB2="setpos 2800 -240 -120 6 270 0; wait5; impulse 46; wait60" # (the next rock along the table)
 
 run axe "$BASE; setpos 1990 -640 -120 -35 248 0; wait5; impulse 152; wait30; $J; wait95; $JU; wait300"
-run rock "$BASE; $GRAB; setpos 3200 0 -120 -10 0 0; wait5; $J; wait2; $JU; wait180; $GRAB2; setpos 2928 -200 -120 -5 270 0; wait5; $J; wait95; $JU; wait300"
+# Turn away from the table in place. Teleporting across the wall releases the rock before B is pressed.
+run rock "$BASE; $GRAB; setpos 2770 -240 -120 -10 90 0; wait5; $J; wait2; $JU; wait180; $GRAB2; setpos 2928 -200 -120 -5 270 0; wait5; $J; wait95; $JU; wait300"
 run gren "$BASE; give r 10; setpos 3200 0 -120 0 0 0; wait5; vr_mock_key g down; wait2; vr_mock_key g up; wait50; $J; wait65; $JU; wait60; vr_flatgrenade_report; wait2"
 run twoh "$BASE; setpos 3200 0 -120 0 0 0; wait5; vr_test_give_wid 6; impulse 149; give n 200; wait90; echo flatthrow_test: before; vr_flatplay_status; $J; wait55; echo flatthrow_test: winding; vr_flatplay_status; $JU; wait150"
 run nofire "$BASE; setpos 3200 0 -120 0 0 0; wait5; vr_test_give_wid 6; impulse 149; give n 200; wait60; $J; wait25; $JU; wait60; impulse 149; wait60; +attack; wait20; -attack; wait5; +attack; wait3; $J; wait65; $JU; wait2; -attack; wait60"
