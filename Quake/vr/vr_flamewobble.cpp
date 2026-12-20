@@ -1,6 +1,6 @@
-#include "vr_geomod.hpp"
 // vr_flamewobble.cpp -- see vr_flamewobble.hpp.
 
+#include "vr_geomod.hpp"
 #include "vr_hand.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

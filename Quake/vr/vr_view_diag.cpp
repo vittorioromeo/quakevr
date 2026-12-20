@@ -1,9 +1,9 @@
-#include "vr_local_events.hpp"
 #include "vr_pose_hosts.hpp"
 // vr_view_diag.cpp -- the view's debug and test commands: model reload, grasp dump, bench and sweep, the ragdoll hand
 // probe, hotspot fit and checks, anchorWhere, the posing checks, dumpView.
 // Split from vr_view.cpp (a pure move); what they share is in vr_view_internal.hpp.
 
+#include "vr_local_events.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_view_observations.hpp"
