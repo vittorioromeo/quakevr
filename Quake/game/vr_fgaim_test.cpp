@@ -203,7 +203,7 @@ void mockGrip (bool closed)
 // the main hand's state as the force grab reads it, put back by its destructor
 struct MainHandState
 {
-	Ent p;
+	Ent p {};
 	glm::vec3 pos, rot, vel, avel;
 	float bits, trigger, hotspot, grabbed, released;
 	explicit MainHandState (Ent player) :

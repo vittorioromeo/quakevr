@@ -1284,8 +1284,9 @@ WORLDUI_PANEL_WIDTH = 112
 WORLDUI_FORCEGRAB = "Force Grab Practice"
 FG_PANEL_X = 1660
 FG_BOARD_X = 1536
-FG_TABLES = ((1880, 404, 1920, 556, ("vr_rock1", "vr_brick1", "vr_rock3", "vr_brick2")),   # x0 y0 x1 y1, what is on it
-             (2040, 420, 2076, 496, ("vr_rock5", "vr_brick1")))
+# (x0 y0 x1 y1, what is on it; the far one beside the near one as seen from the panel, not behind it)
+FG_TABLES = ((1880, 396, 1920, 540, ("vr_rock1", "vr_brick1", "vr_rock3", "vr_brick2")),
+             (2040, 544, 2076, 612, ("vr_rock5", "vr_brick1")))
 
 
 # ---- Room 2: buttons. A vestibule (a closed door, a button beside it), then the settings room.
