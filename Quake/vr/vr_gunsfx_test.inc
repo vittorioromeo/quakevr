@@ -1,6 +1,7 @@
 // vr_gunsfx_test.inc -- vr_gunsfx_test (included by vr_gunsfx.cpp, after its own code: it reads its state). Run it in a
-// map with the shotgun held (QC impulse 9 first): every shot's layers made and started, the variation within its
-// percent (none at 0), the rooms told apart and their tails longer the bigger the room, a small room and the open sky
+// map with a gun in the main hand (Misc/quakevr/gunsfx_test.sh: vr_test_give_wid 4;impulse 149, in VR after
+// vr_weapon_grip_mode 1; impulse 9 alone leaves the hand empty): every shot's layers made and started, the variation
+// within its percent (none at 0), the rooms told apart and their tails longer the bigger the room, a small room and the open sky
 // both found in the map with different tails, the casings' sounds by surface, the dry click (a tick in the hand, silent
 // at 0), every weapon's punch curve (a spike, a falling tail as long as its recoil's way back: Recovery 2x twice as
 // long, Haptic Punch 0 none), an action's place, and nothing with vr_gunsfx 0. Every setting put back.
