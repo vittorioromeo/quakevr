@@ -4074,6 +4074,8 @@ QVR_TUNABLE(vr_wind_grass, "2.4") // radians: how far the strongest gust bends t
 QVR_TUNABLE(vr_wind_moss, "1.6") // how far out it blows the hanging moss (a share of its length)
 QVR_TUNABLE(vr_wind_trees, "1.1") // how far it swings a tree's boughs (a share of their length)
 QVR_TUNABLE(vr_wind_trees_calm, "0.02") // ... and how far they nod in a map's steady wind
+QVR_TUNABLE(vr_wind_flames, "0.8") // how far the strongest gust bends a flame under the open sky (vr_flamewobble.cpp: sideways units a unit up)
+QVR_TUNABLE(vr_wind_flames_calm, "0.03") // ... and a map's steady wind 1
 QVR_TUNABLE(vr_wind_rain, "1.5") // units: how much further across a drop goes for each unit down in it
 QVR_TUNABLE(vr_wind_dust, "45") // units/s: how fast it carries dust, embers and steam
 QVR_TUNABLE(vr_wind_volume, "0.5") // how loud the wind is at a map's windsound 1

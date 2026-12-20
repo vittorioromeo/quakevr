@@ -14,6 +14,7 @@
 
 #pragma once
 
+#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 
@@ -149,7 +150,8 @@ void bloodSprayTest_f();
 
 // Exact burst of additional fire particles for a flame-model source.
 int largeExplosionCount(); // diagnostic: live large textured blast fireballs
-int fireSource(const glm::vec3& at, float sourceScale);
+// `lean`: the flame's under them (sideways units a unit up): they rise along it.
+int fireSource(const glm::vec3& at, float sourceScale, const glm::vec2& lean);
 // The air a fast hand moves (vr_flamewobble.cpp): the fire and smoke particles within `radius` units of `at` carried
 // towards going `vel` (units/s), the nearer the more, over `dt` seconds.
 void gust(const glm::vec3& at, float radius, const glm::vec3& vel, float dt);

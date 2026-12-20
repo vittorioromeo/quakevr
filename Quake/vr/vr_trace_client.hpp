@@ -91,6 +91,19 @@ namespace qvr::worldtrace
     return c == CONTENTS_SOLID || c == CONTENTS_SKY;
 }
 
+// Whether a line from `p` along `way` (a unit vector) meets the sky before anything of the map or its brushes: no roof
+// that way. False from inside a solid.
+[[nodiscard]] inline bool seesSky(const glm::vec3& p, const glm::vec3& way)
+{
+    if (clientSolid(p))
+    {
+        return false;
+    }
+    const trace_t tr = clientLine(p, p + way * 8192.f);
+    return tr.fraction < 1.f &&
+           clientContents(glm::vec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]} + way * 2.f) == CONTENTS_SKY;
+}
+
 // The third-person cameras' sweep (flattp's and the desktop window's spectator view): how far from `from` towards `to`
 // a ball of radius `r` gets through world() (five lines: the middle one and four r off it), less r: the camera's room.
 // A side line starting in a wall is left out (the eye is that near it; the middle line decides); the middle one: 0.
