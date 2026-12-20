@@ -1221,3 +1221,12 @@ GameReport reportFor(int seat)
     return slot < 0 ? GameReport{} : sweepers.get(slot).report;
 }
 } // namespace qvr::flatlegsweep
+
+namespace qvr::flatlegsweep
+{
+extern constexpr Host operations{.testing   = testing,
+                                 .testFrame = testFrame,
+                                 .testShots = testShots,
+                                 .startTest = startTest,
+                                 .reportFor = reportFor};
+}

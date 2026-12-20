@@ -82,7 +82,8 @@ bool skewerPoint(int num, glm::vec3& point, glm::vec3& origin, glm::vec3& angles
     }
     return 0;
 }
-extern constexpr Queries queries{.resting         = resting,
+extern constexpr Queries queries{.pressOffset     = box3d::pressOffset,
+                                 .resting         = resting,
                                  .body            = body,
                                  .drag            = drag,
                                  .transform       = transform,

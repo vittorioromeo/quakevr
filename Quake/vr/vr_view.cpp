@@ -1,3 +1,5 @@
+#include "vr_pose_hosts.hpp"
+#include "vr_hand_observations.hpp"
 // vr_view.cpp -- see vr_view.hpp. Ported from the old engine's view.cpp (V_RenderView_*).
 
 #include "vr_model_articulation.hpp"
@@ -7216,7 +7218,7 @@ extern "C" void VR_SetupViewEntities()
         {
             for (int hand = 0; hand < 2; hand++)
             {
-                pressPos[hand] = box3d::pressOffset(viewer, hand);
+                pressPos[hand] = qvr::localpose::host().hands.pressOffset(viewer, hand);
                 s.pos[hand] += pressPos[hand];
             }
         }

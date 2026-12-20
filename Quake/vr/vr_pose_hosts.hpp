@@ -19,6 +19,18 @@ namespace posestudio::pages::hosted
 {
 struct Subject;
 }
+namespace flatkick
+{
+struct Host;
+}
+namespace flatlegsweep
+{
+struct Host;
+}
+namespace flatpress::detail
+{
+struct Host;
+}
 namespace localpose
 {
 struct Hosts
@@ -27,6 +39,9 @@ struct Hosts
     const handobs::Queries&                   hands;
     const armourstudio::hosted::Subject&      armour;
     const posestudio::pages::hosted::Subject& poses;
+    const flatkick::Host&                     kick;
+    const flatlegsweep::Host&                 sweep;
+    const flatpress::detail::Host&            press;
 };
 [[nodiscard]] const Hosts& host();
 #ifndef QVR_CLIENT_TU

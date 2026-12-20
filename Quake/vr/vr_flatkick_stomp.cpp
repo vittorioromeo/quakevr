@@ -857,16 +857,7 @@ void stompTest_f()
 
 float stompAhead(const edict_s* player, float pitch)
 {
-    const float base  = za::clamp(vr_flat_kick_stomp_ahead.value, -16.f, 48.f);
-    const float share = za::clamp(vr_flat_kick_stomp_aim_share.value, 0.f, 1.f);
-    const float down  = geom::yawDelta(pitch, 0.f); // (degrees down +; 0..360 read as -180..180)
-    if (!player || share <= 0.f || down < 5.f)
-    {
-        return base; // (looking nearly level the crosshair meets no floor near)
-    }
-    const float eye   = eyeOverFloor(player);
-    const float cross = za::max(0.f, eye) / za::tan(glm::radians(za::min(down, 89.f)));
-    return za::clamp(base + share * (cross - base), -16.f, 48.f);
+    return stompFromEye(player ? eyeOverFloor(player) : 0.f, pitch);
 }
 
 Stomp stompAim(const edict_s* player, float yaw, float pitch)

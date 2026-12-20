@@ -9,6 +9,7 @@ namespace qvr::handobs
 {
 struct Queries
 {
+    glm::vec3 (&pressOffset)(int player, int hand);
     bool (&resting)(int seat, int num, int hand);
     bool (&body)(int seat, int hand, box3d::RagdollHold& hold);
     bool (&drag)(int seat, int hand, box3d::PropDragHold& hold);

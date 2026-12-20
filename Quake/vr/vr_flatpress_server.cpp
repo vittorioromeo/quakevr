@@ -170,41 +170,49 @@ void reportMap()
     Con_Printf("flatpress: %s: %d hand buttons (%d pressable now), %d shot buttons\n", sv.name, hand, ready, shot);
 }
 
-Detection detect(int seat, const glm::vec3& eye, const glm::vec3& dir, const Reach& rs)
+// Keep the same grace clock on the simulation tick for remote players and on the
+// input tick for a local seat. A pressed/freed button must let go immediately.
+Detection detectFor(edict_t* player, const glm::vec3& eye, const glm::vec3& dir, PriorReach prior)
 {
     Detection result{};
-    auto*     player = progs::loopbackPlayer(seat);
-    if (!player || !progs::bindings().Button_Handtouch)
-        return {.lostWhy = 4};
-    const progs::ServerVm vm;
-    result.player  = NUM_FOR_EDICT(player);
-    result.ent     = lookedAt(eye, dir, rs.share > 0.f ? rs.ent : 0, player, result.candidate);
-    result.lo      = rs.lo;
-    result.hi      = rs.hi;
-    result.lostWhy = rs.ent >= qcvm->num_edicts ? 4 : 0;
-    // The box of the button reached for, read each frame (it moves in as it is pressed).
-    if (rs.ent > 0 && rs.ent < qcvm->num_edicts && !EDICT_NUM(rs.ent)->free)
+    result.player      = NUM_FOR_EDICT(player);
+    const int previous = prior.ent;
+    result.ent         = lookedAt(eye, dir, prior.reaching ? previous : 0, player, result.candidate);
+    const bool lost    = !result.ent && previous > 0 && prior.reaching && prior.want;
+    result.lostFor     = lost ? prior.lostFor + prior.dt : 0.f;
+    if (previous <= 0)
+        return result;
+    if (previous >= qcvm->num_edicts || EDICT_NUM(previous)->free)
     {
-        result.lo = geom::vec(EDICT_NUM(rs.ent)->v.absmin);
-        result.hi = geom::vec(EDICT_NUM(rs.ent)->v.absmax);
+        result.lostWhy = 4;
+        return result;
     }
-    // flathand3 (his flat note 2026-12-05: strafing along vrstart's campaign row, the hand back near the chest
-    // between two buttons): the button reached for, no longer looked at and none other instead, keeps the hand out
-    // for vr_flat_press_grace while it is still pressable (pressed, it lets go at once as before); another button
-    // looked at meanwhile takes over (the switch's blend and the glide carry the hand across).
-    if (result.ent == 0 && rs.ent > 0 && rs.share > 0.f && rs.want && rs.ent < qcvm->num_edicts)
+    result.tracked = true;
+    auto* e        = EDICT_NUM(previous);
+    result.lo      = geom::vec(e->v.absmin);
+    result.hi      = geom::vec(e->v.absmax);
+    if (lost)
     {
-        edict_t* const  e = EDICT_NUM(rs.ent);
         const glm::vec3 m = (result.lo + result.hi) * 0.5f;
         glm::vec3       point, normal;
         nearestFace(result.lo, result.hi, eye, point, normal);
         result.lostWhy = (glm::distance(eye, point) > vr_flat_press_dist.value + vr_flat_press_keep_dist.value ? 1 : 0) |
                          (degreesBetween(dir, m - eye) > vr_flat_press_cone.value + vr_flat_press_keep_cone.value ? 2 : 0) |
-                         (e->free || !progs::buttonPressable(e) ? 4 : 0) |
-                         (player && !e->free && !seen(e, eye, m, player) ? 8 : 0);
+                         (!progs::buttonPressable(e) ? 4 : 0) | (!seen(e, eye, m, player) ? 8 : 0);
+        result.graceNow = result.lostFor <= za::clamp(vr_flat_press_grace.value, 0.f, 2.f) && (result.lostWhy & 4) == 0;
     }
     return result;
 }
+
+Detection detect(int seat, const glm::vec3& eye, const glm::vec3& dir, PriorReach prior)
+{
+    auto* player = progs::loopbackPlayer(seat);
+    if (!player || !progs::bindings().Button_Handtouch)
+        return {.lostWhy = 4};
+    const progs::ServerVm vm;
+    return detectFor(player, eye, dir, prior);
+}
+extern constexpr Host operations{.detect = detect, .reportMap = reportMap, .testing = testing, .testFrame = testFrame};
 } // namespace qvr::flatpress::detail
 namespace qvr::flatpress
 {
@@ -235,43 +243,22 @@ void serverFrame()
             continue;
         }
         sr.flat = true;
-        // His eye and his view's direction: the origin the server walks him by and its view offset, the angles his move
-        // sent (v_angle, as the avatar draws him). (The host's own detection reads the crosshair ray off the drawn
-        // hands: a joining client's hands are not here to read, so the view's direction stands in for it.)
-        const glm::vec3 eye = geom::vec(c.edict->v.origin) + geom::vec(c.edict->v.view_ofs);
+        // A flat move already carries the rebased head and the camera angles. A
+        // fixed view_ofs misses low buttons while crouching or leaning.
+        const glm::vec3 eye = m->headPos != glm::vec3{0.f}
+                                  ? m->headPos
+                                  : geom::vec(c.edict->v.origin) + geom::vec(c.edict->v.view_ofs);
         glm::vec3       fwd, right, up;
-        hands::angleVectors(geom::vec(c.edict->v.v_angle), fwd, right, up);
-        Seen      seenNow;
-        const int found = lookedAt(eye, fwd, sr.sent, c.edict, seenNow);
-        if (found > 0)
+        hands::angleVectors(m->headAngles, fwd, right, up);
+        const auto result = detectFor(c.edict, eye, fwd, {sr.sent, sr.lostFor, dt, sr.sent > 0, true});
+        sr.lostFor        = result.lostFor;
+        if (result.ent > 0 || result.graceNow)
         {
-            sr.sent    = found;
-            sr.lo      = seenNow.lo;
-            sr.hi      = seenNow.hi;
-            sr.lostFor = 0.f;
+            if (result.ent > 0)
+                sr.sent = result.ent;
+            sr.lo = result.graceNow ? result.lo : result.candidate.lo;
+            sr.hi = result.graceNow ? result.hi : result.candidate.hi;
             continue;
-        }
-        // flathand3's grace, as apply's for the host: the button he had, no longer looked at, stays his while it is
-        // still pressable and within the keep limits; pressed, hidden or out of reach, it lets go at once.
-        if (sr.sent > 0 && sr.sent < qcvm->num_edicts)
-        {
-            edict_t* const  e  = EDICT_NUM(sr.sent);
-            const glm::vec3 lo = geom::vec(e->v.absmin), hi = geom::vec(e->v.absmax);
-            const glm::vec3 m0 = (lo + hi) * 0.5f;
-            glm::vec3       point, normal;
-            nearestFace(lo, hi, eye, point, normal);
-            const int lostWhy = (glm::distance(eye, point) > vr_flat_press_dist.value + vr_flat_press_keep_dist.value ? 1 : 0) |
-                                (degreesBetween(fwd, m0 - eye) > vr_flat_press_cone.value + vr_flat_press_keep_cone.value
-                                     ? 2
-                                     : 0) |
-                                (e->free || !progs::buttonPressable(e) ? 4 : 0) | (!seen(e, eye, m0, c.edict) ? 8 : 0);
-            sr.lostFor += dt;
-            if (sr.lostFor <= za::clamp(vr_flat_press_grace.value, 0.f, 2.f) && (lostWhy & 4) == 0)
-            {
-                sr.lo = lo; // (kept: the same button again next frame, its box current as it moves in)
-                sr.hi = hi;
-                continue;
-            }
         }
         // (flatpressmp) The reach's end: he keeps the flatscreen bit (he is still in flatscreen play), so the 0 is sent
         // to him too -- his hand eases back off it (a lost message is found again next frame, as the button's is).

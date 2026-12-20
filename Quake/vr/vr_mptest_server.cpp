@@ -15,6 +15,19 @@ namespace qvr::posestudio::pages::hosted
 {
 extern const Subject subject;
 }
+namespace qvr::flatkick
+{
+extern const Host operations;
+}
+namespace qvr::flatlegsweep
+{
+extern const Host operations;
+}
+namespace qvr::flatpress::detail
+{
+extern const Host operations;
+void              testInit();
+} // namespace qvr::flatpress::detail
 #include "vr_mptest_hosted.hpp"
 #include "q_types.h"
 #include "cvars/vr_cvars_mp.hpp"
@@ -236,8 +249,12 @@ extern "C" void VR_MpTestInit(void)
     static constexpr qvr::localpose::Hosts hosts{qvr::held::queries,
                                                  qvr::handobs::queries,
                                                  qvr::armourstudio::hosted::subject,
-                                                 qvr::posestudio::pages::hosted::subject};
+                                                 qvr::posestudio::pages::hosted::subject,
+                                                 qvr::flatkick::operations,
+                                                 qvr::flatlegsweep::operations,
+                                                 qvr::flatpress::detail::operations};
     qvr::localpose::attach(hosts);
+    qvr::flatpress::detail::testInit();
     qvr::clientprefs::serverCommands();
     qvr::heldpose::serverCommands();
     qvr::playercolour::registerHue();

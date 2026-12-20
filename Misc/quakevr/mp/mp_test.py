@@ -110,6 +110,7 @@ Tests:
              his seated body, his nailgun's magazine in the server's hull of it (B6b); B's armour's plates (yellow,
              their pieces) on A's copy of his body, fewer as his armour wears; A's view of B (B6c).
     flatbody  a flat-screen B's body as A draws it is at his flat body height (B6b).
+    flatpress  flat B reaches a hand button on e1m1 and withdraws on looking away (dedicated).
     bodysync  (mpbodysync) flat A kicks, stomps, leg sweeps and wall jumps: B's copy of him moves its leg as A's own
              body does (vr_mp_legtrace on both: frame by frame within 6 units at the best lag) and has his body
              action; B hears the stomp's swooshes. Red: A sending none (vr_mp_test_noaction 1), B's copy stands still.
@@ -3412,6 +3413,35 @@ def bodysync_walljump(s, srv, a, ea, tries=4):
             inst.quiet(r"mp_(move|pos): ", 0.3, 10, "A landed")
         inst.cmd("-forward")
     return press
+
+
+def flatpress(s):
+    """Dedicated, flat B reaches a hand button and releases it after looking away.
+    The button is a brush. Its reach comes from the owner's QVR_SVC_FLATPRESS, not a local edict."""
+    srv, _, b, _, eb = join(s, flat="B", level="e1m1")
+    b.cmd("god; notarget; impulse 81")
+
+    def expect(reaching):
+        for _ in range(60):
+            since = b.mark()
+            b.cmd("vr_flatpress_report")
+            _, line = b.wait(r"flatpress: .*hand .*share .*button ", 10, since, what="B's reach report")
+            match = re.search(r"hand (-?\d+) .*share ([0-9.]+), button (\d+)", line)
+            if not match:
+                break
+            hand, share, ent = int(match[1]), float(match[2]), int(match[3])
+            # The returning hand remembers its last button until the blend has ended.
+            reached = hand >= 0 and ent > 0 and share >= 0.65
+            if (reaching and reached) or (not reaching and share < 0.05):
+                return True, line.strip()
+        return False, line.strip()
+
+    # e1m1's first hand button at (-64, 576, 48). Stay outside touching distance.
+    at = (-19, 576, 52)
+    put_at(srv, b, eb, at, yaw=180, pitch=18)
+    s.check("flat B reaches a hand button", *expect(True))
+    put_at(srv, b, eb, at, yaw=0)
+    s.check("flat B releases on turning away", *expect(False))
 
 
 def bodysync(s):
@@ -15333,6 +15363,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             grassfire(s)
         elif test == "mp_mossfire":
             mossfire(s)
+        elif test == "mp_flatpress":
+            flatpress(s)
         elif test == "mp_bodysync":
             bodysync(s)
         elif test == "mp_adspose":
@@ -15566,6 +15598,7 @@ SUITE = [
     ("mp_slide_grass", ()),
     ("mp_grassfire", ()),
     ("mp_mossfire", ()),
+    ("mp_flatpress", ()),
     ("mp_bodysync", ()),
     ("mp_adspose", ()),
     ("mp_deathbody", ()),
@@ -15647,7 +15680,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["flatparry", "seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "hoses", "hoses_poison", "retransmit", "version", "portal_turn", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "hubmode", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "holstersway", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "cutmode", "cutmode_vr", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "telecarve", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodobsidian", "geomodskyhole", "grassfire", "mossfire", "slide_grass"])
+    ap.add_argument("test", choices=["flatparry", "seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "hoses", "hoses_poison", "retransmit", "version", "portal_turn", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "hubmode", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "flatpress", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "holstersway", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "cutmode", "cutmode_vr", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "telecarve", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodobsidian", "geomodskyhole", "grassfire", "mossfire", "slide_grass"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")

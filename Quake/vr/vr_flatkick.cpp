@@ -1,9 +1,11 @@
+#include "vr_pose_hosts.hpp"
 // vr_flatkick.cpp -- flatscreen play's front kick (vr_flatkick.hpp; flatkick, his words 2026-12-01; FLATPLAY.md, "The
 // front kick"). The drawn kick (the leg, the hands, the trunk, the view) on the kick's own clock, the game told as the
 // leg reaches out (impulse 19: vr_melee_bash.cpp VR_FlatKick, the two-handed shove's blow with the kick's numbers), the
 // torso-height aim both share, and vr_flat_kick_test.
 
 #include "vr_svstatus.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_flatkick_pose.hpp"
 #include "vr_move.hpp"
 #include "vr_flatkick.hpp"
@@ -152,7 +154,7 @@ Kick seenKick; // seat-shared: filled afresh from each other body's action as it
             return hs.headAngles;
         }
     }
-    return {cl.viewangles[PITCH], cl.viewangles[YAW], cl.viewangles[ROLL]};
+    return geom::vec(cl.viewangles);
 }
 
 // What the kick reads of the body posed: its view's yaw, on the ground or not (another player's from his avatar).
@@ -263,27 +265,63 @@ Kick seenKick; // seat-shared: filled afresh from each other body's action as it
     return o ? o->origin : geom::vec(cl_entities[cl.viewentity].origin);
 }
 
+// Hosting also tests the physical prop meshes. A remote avatar can still
+// stop at the BSP and moving brush surfaces available in this snapshot.
+[[nodiscard]] Contact footContact(int actor, const glm::vec3& from, const glm::vec3& to, float radius)
+{
+    if (svstatus::local().active)
+        return localpose::host().kick.contact(CL_SeatIndex(), actor, from, to, radius);
+    Contact     c;
+    const auto  d   = to - from;
+    const float len = glm::length(d);
+    if (len < 1e-3f)
+        return c;
+    const auto tr = worldtrace::move(from, {}, {}, to + d * (radius / len), MOVE_NOMONSTERS);
+    if (tr && !tr->allsolid && tr->fraction < 1.f)
+    {
+        c.hit    = true;
+        c.dist   = tr->fraction * (len + radius);
+        c.stop   = za::clamp((c.dist - radius) / len, 0.f, 1.f);
+        c.point  = geom::vec(tr->endpos);
+        c.normal = geom::vec(tr->plane.normal);
+    }
+    return c;
+}
+
 // The drawn kick's aim, as the press finds it: the local game's (torsoAim on the server's VM); a client of another
 // server (mpgame: his MP notes 2026-12-07, client 2 "saw the kick target much higher than normal": it drew it at
 // vr_flat_kick_height, no aim of its own) draws it at the server's rule from its own box and camera (ownAim).
 void aimAtPress(Kick& k)
 {
     k.aimFound    = false;
-    k.aimRel      = k.stomp ? -24.f : 0.f; // (kickstomp, a client of another server: the standing hull's bottom)
+    k.aimRel      = k.stomp ? -24.f : 0.f;
     k.groundN     = kickUp;
-    k.foot.ahead0 = za::clamp(vr_flat_kick_stomp_ahead.value, -16.f, 48.f); // (stomp3: no server here: Ahead alone)
+    k.foot.ahead0 = za::clamp(vr_flat_kick_stomp_ahead.value, -16.f, 48.f);
     if (!svstatus::local().active)
     {
+        const auto  origin = drawnOrigin();
+        const float pitch  = ownView().x;
         if (!k.stomp)
         {
-            const float oz = drawnOrigin().z;
-            k.aimFound     = true;
-            k.aimZ         = ownAim(oz, ownView().x);
-            k.aimRel       = k.aimZ - oz;
+            k.aimFound = true;
+            k.aimZ     = ownAim(origin.z, pitch);
+            k.aimRel   = k.aimZ - origin.z;
+        }
+        else
+        {
+            // The linked player hull grows one unit below the feet (stompAim).
+            const auto& hs  = hands::current();
+            k.aimRel        = -25.f;
+            const float eye = hs.valid ? hs.head.z - hs.playerOrigin.z : cl.viewheight;
+            k.foot.ahead0   = stompFromEye(eye - k.aimRel, pitch);
+            const auto at   = origin + levelFwdOf(viewYaw()) * k.foot.ahead0 + kickUp * k.aimRel;
+            const auto tr   = worldtrace::move(at + kickUp * 8.f, {}, {}, at - kickUp * 40.f, MOVE_NOMONSTERS);
+            if (tr && !tr->allsolid && tr->fraction < 1.f && tr->plane.normal[2] > 0.7f)
+                k.groundN = geom::vec(tr->plane.normal);
         }
         return;
     }
-    sampleAim(CL_SeatIndex(), viewYaw(), ownView().x, k);
+    localpose::host().kick.sampleAim(CL_SeatIndex(), viewYaw(), ownView().x, k);
 }
 
 // kickstomp: the share of the kick's trunk lean and view move the running kick makes (a stomp's vr_flat_kick_stomp_body).
@@ -355,7 +393,7 @@ void flatkickReport_f()
                k.footYaw,
                k.bodyYaw,
                k.footPitch);
-    const GameReport& r = gameReport();
+    const GameReport& r = localpose::host().kick.lastKick();
     Con_Printf("flatkick: game kicks %d shoves %d aim z %.1f torso %.1f target %d hits %d push %.2f stamina %.1f chance %.3f\n",
                r.kicks,
                r.shoves,
@@ -437,7 +475,7 @@ void aimTestStep(AimTest& t)
     switch (t.stage)
     {
         case AimStage::Wait:
-            if (svstatus::local().active && cls.signon == SIGNONS && ready(CL_SeatIndex()))
+            if (svstatus::local().active && cls.signon == SIGNONS && localpose::host().kick.ready(CL_SeatIndex()))
             {
                 t.stage  = AimStage::Setup;
                 t.frames = 0;
@@ -573,11 +611,12 @@ void init()
 {
     Cmd_AddCommand("vr_flat_kick_now", kickNow_f);           // the kick key's kick, the console's way (tests)
     Cmd_AddCommand("vr_flat_kick_report", flatkickReport_f); // Debug > Reports
-    Cmd_AddCommand("vr_flat_kick_test", []() { startKickTest(CL_SeatIndex()); });    // Debug > Tests
-    Cmd_AddCommand("vr_flat_kick_aim_test", aimTest_f);                              // Debug > Tests (kick2h)
-    Cmd_AddCommand("vr_flat_kick_hit_test", []() { startHitTest(CL_SeatIndex()); }); // Debug > Tests (kickhit)
+    Cmd_AddCommand("vr_flat_kick_test", []() { localpose::host().kick.startKickTest(CL_SeatIndex()); }); // Debug > Tests
+    Cmd_AddCommand("vr_flat_kick_aim_test", aimTest_f); // Debug > Tests (kick2h)
+    Cmd_AddCommand("vr_flat_kick_hit_test",
+                   []() { localpose::host().kick.startHitTest(CL_SeatIndex()); }); // Debug > Tests (kickhit)
     stompGunTestInit(); // vr_flat_kick_stomp_gun_test (Debug > Tests; stomphold)
-    Cmd_AddCommand("vr_flat_kick_aim_heights", [] { aimHeights(debugLook()); });
+    Cmd_AddCommand("vr_flat_kick_aim_heights", [] { localpose::host().kick.aimHeights(debugLook()); });
     vrInit(); // vr_kick, vr_kick_test (vr_vrkick.cpp; vrkick)
 }
 
@@ -612,6 +651,20 @@ void sendBlow(Kick& k, float t)
     return out;
 }
 
+// A remote player's feet retract at the same configured height, using the
+// standing player hull against the local copies of the world and moving brushes.
+[[nodiscard]] bool nearLanding()
+{
+    if (svstatus::local().active)
+        return localpose::host().kick.holdLanding(CL_SeatIndex());
+    const float drop = za::clamp(vr_flat_kick_jump_retract_height.value, 0.f, 256.f);
+    if (drop <= 0.f || cl.velocity[2] > 0.f)
+        return false;
+    const auto at = drawnOrigin();
+    const auto tr = worldtrace::move(at, {-16.f, -16.f, -24.f}, {16.f, 16.f, 26.f}, at - kickUp * drop, MOVE_NOMONSTERS);
+    return tr && !tr->allsolid && tr->fraction < 1.f && tr->plane.normal[2] > 0.7f;
+}
+
 // kicks: a jumping kick at or past its full extension, its leg held out (vr_flat_kick_jump_hold): true while it holds
 // (its clock kept at the impact). Ends on the foot meeting something (the blow sent then), the ground within the
 // retract height (vr_flat_kick_jump_retract_height), the hold's cap; the kick then plays on from its retraction (then the recovery).
@@ -624,11 +677,12 @@ void sendBlow(Kick& k, float t)
     {
         end = 4;
     }
-    else if ((met = holdMeets(CL_SeatIndex(), viewYaw(), k.aimRel, kickInput(k))) != 0)
+    else if (svstatus::local().active &&
+             (met = localpose::host().kick.holdMeets(CL_SeatIndex(), viewYaw(), k.aimRel, kickInput(k))) != 0)
     {
         end = 1;
     }
-    else if (onGround() || holdLanding(CL_SeatIndex()))
+    else if (onGround() || nearLanding())
     {
         end = 2;
     }
@@ -645,7 +699,7 @@ void sendBlow(Kick& k, float t)
         h.met       = met;
         h.endAir    = !onGround();
         h.endFrame  = host_framecount;
-        h.endHeight = groundBelow(CL_SeatIndex(), h.endFall);
+        h.endHeight = svstatus::local().active ? localpose::host().kick.groundBelow(CL_SeatIndex(), h.endFall) : -1.f;
         if (end != 4)
         {
             // (Let go: the leg comes back at once, the ground kick's hold after its impact skipped.)
@@ -747,7 +801,7 @@ void press(const char* from)
     aimAtPress(k);
     k.foot.ground = k.groundN;
     if (vr_flat_kick_debug.value != 0.f)
-        spotPrint(from, debugLook()); // (kickspot: vr_flat_kick_debug)
+        localpose::host().kick.spotPrint(from, debugLook()); // (kickspot: vr_flat_kick_debug)
     if (vr_flatplay_debug.value)
     {
         Con_Printf("flatkick (%s): the %s leg, aim %s %.1f%s\n",
@@ -770,7 +824,7 @@ void spotDraw()
     if (!spotShown())
         return;
     Marker marker;
-    seatKick().markerLines = sampleMarker(debugLook(), marker) ? drawMarker(marker) : 0;
+    seatKick().markerLines = localpose::host().kick.sampleMarker(debugLook(), marker) ? drawMarker(marker) : 0;
 }
 void frame(bool on)
 {
@@ -795,14 +849,14 @@ void frame(bool on)
                             cl.viewangles[YAW],
                             cl.viewangles[PITCH],
                             k.markerLines};
-    testFrame(testView);
+    localpose::host().kick.testFrame(testView);
     vrTestFrame();
     if (!on)
     {
         k.running = false;
         return;
     }
-    testShots(testView);
+    localpose::host().kick.testShots(testView);
     if (!k.running)
     {
         return;
@@ -1121,14 +1175,10 @@ bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& tar
         km.pathSeen          = true;
         km.hipOff            = hip - base;
         km.extOff            = extended - base;
-        if (p.e > 0.f && svstatus::local().active)
+        if (p.e > 0.f)
         {
-            const auto*   o = bodyaction::posingOther();
-            const Contact c = hostedContact(CL_SeatIndex(),
-                                            o ? o->player : -1,
-                                            hip,
-                                            extended,
-                                            za::clamp(vr_flat_kick_foot_radius.value, 0.f, 16.f));
+            const auto* o = bodyaction::posingOther();
+            const auto c = footContact(o ? o->player : -1, hip, extended, za::clamp(vr_flat_kick_foot_radius.value, 0.f, 16.f));
             if (c.hit)
             {
                 extended = glm::mix(hip, extended, c.stop);
