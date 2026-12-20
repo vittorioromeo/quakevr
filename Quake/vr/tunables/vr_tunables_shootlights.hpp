@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "2034f49ef9bcceda")
+#pragma detect_mismatch("qvr_tunables_table", "e586c35711626c1a")
 #endif
 
 namespace qvr
@@ -35,7 +35,7 @@ inline constexpr Tunable vr_shootlights_screen_sparks{"vr_shootlights_screen_spa
 inline constexpr Tunable vr_shootlights_screen_reach{"vr_shootlights_screen_reach", "40", tunableValue("40")};
 inline constexpr Tunable vr_shootlights_attenuation{"vr_shootlights_attenuation", "0.6", tunableValue("0.6")};
 #else
-extern Tunable tunables[3897]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3904]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_shootlights_health = tunables[3874];
 inline constexpr Tunable& vr_shootlights_splash = tunables[3875];
 inline constexpr Tunable& vr_shootlights_blast_reach = tunables[3876];

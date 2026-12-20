@@ -2113,7 +2113,8 @@ def build_entities(mw):
     button(mw, "PLAY" + N + "TUTORIAL", "skill 0; map vrtutorial", qx - 19, qy - 4, 14 + 40, 90, plate=STAND_PLATE)  # (on Easy: the start flow's)
     # ({vronly}: a headset's button: on a flat screen its label is greyed and it can't be pressed, vr_msgtokens.hpp)
     button(mw, "{vronly}VR" + N + "CALIBRATION", "map vrcalibration", qx + 19, qy - 4, 14 + 40, 90, plate=STAND_PLATE)
-    tip(mw, "vs2_welcome", "Welcome! Walk with the stick and follow" + N + "the torches up to the campaigns.",
+    tip(mw, "vs2_welcome", "Welcome! Walk with the stick and follow" + N + "the torches up to the campaigns."
+        "{flat}Welcome! Walk with {key:+forward} {key:+moveleft} {key:+back} {key:+moveright}" + N + "and follow the torches up to the campaigns.",
         p["x"], p["y1"] + 160, p["z"] + 40, 260)
     # ---- the campaign terrace
     gx, gy = GATE["x"], GATE["y"]
@@ -2123,7 +2124,8 @@ def build_entities(mw):
         # (a brazier's light turns the pale board cream and its charred letters brown: the plates beside one are darker)
         button(mw, label, cmd, cx, LECTERN_Y, zb + 42, 90, plate=LECTERN_PLATE, board="signdark" if lx in FIRE_PLATES else "sign")
     # (no boards over the row: the mods' "MODS" / "MOD AND ARENA" and the campaign data board went, his note 2026-11-23)
-    tip(mw, "vs2_campaign", "Press a campaign's stone with your hand," + N + "then walk into the teleporter.",
+    tip(mw, "vs2_campaign", "Press a campaign's stone with your hand," + N + "then walk into the teleporter."
+        "{flat}Walk into a campaign's stone to choose it," + N + "then walk into the teleporter.",
         gx - 110, LECTERN_Y - 10, zb + 50, 220, target=CAMPAIGNS[0][1] + "\\n")
     # the Next Run panel (the engine's "Next Run" page: Run Setup's rows; a headset's and a flat screen's, the teleporter
     # then starting the run as it says: Quake/vr/vr_menu_runsetup.inc; vr_worldui 0: the Run Setup screen as before)
@@ -2166,7 +2168,8 @@ def build_entities(mw):
     for (cls, y) in (("item_shells", -145), ("item_shells", -80), ("item_spikes", 40), ("item_spikes", 70)):
         mw.add({"classname": cls, "origin": "%d %d %d" % (lx, y, top)})
     mw.add({"classname": "item_health", "origin": "%d %d %d" % (rg["line"] - 60, 140, rg["z"] + 8)})
-    tip(mw, "vs2_range", "Grip a gun from the bench with either hand." + N + "Hold a box of ammunition to a holster to load.",
+    tip(mw, "vs2_range", "Grip a gun from the bench with either hand." + N + "Hold a box of ammunition to a holster to load."
+        "{flat}Press {key:vr_flat_key_grab} at a gun on the bench to take it," + N + "and at a box of ammunition.",
         lx, -40, top + 10, 200)
     zf = rg["z"]
     # lane 1 (y -160): a stack of crates (the two below 44 apart: clear of each other turned up to 30 degrees; the top one
@@ -2189,7 +2192,8 @@ def build_entities(mw):
         mw.add({"classname": "vr_crate", "origin": "%d %d %d" % (x, y, zz + 2), "angle": str(RND.randrange(0, 30)),
                 "skin": str(RND.randrange(3))})
     # ---- the lookout tower
-    tip(mw, "vs2_ladder", "Grip a rung with an empty hand and pull" + N + "down to climb. Let go to drop.",
+    tip(mw, "vs2_ladder", "Grip a rung with an empty hand and pull" + N + "down to climb. Let go to drop."
+        "{flat}Walk into the rungs to climb them;" + N + "back (or look down) climbs down.",
         tw["x"], tw["y"] + tw["half"] + 8, tw["z"] + 60, 160)
     # ---- props: crates by the pier and the pavilion, night sounds
     for (x, y, large) in ((-1290, -830, 1), (-1285, -790, 0), (-1110, -840, 0), (110, -220, 0), (-330, 70, 1)):

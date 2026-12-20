@@ -4340,3 +4340,10 @@ QVR_TUNABLE(vr_shootlights_attenuation, "0.6") // ... the glass sounds' attenuat
 QVR_TUNABLE(vr_gate_transition, "1") // from one level to the next (vr_gatetransition.cpp): through the hub's portal where it leads grows over the view, stays over the load and dissolves into the map; any other way out, the portal's rim over a fade to black (0: the load's own screen)
 QVR_TUNABLE(vr_gate_transition_in, "0.45") // ... s until the view is covered: the load begins then
 QVR_TUNABLE(vr_gate_transition_out, "0.55") // ... s it takes to dissolve into the map
+QVR_TUNABLE(vr_tips_keep_angle, "22") // a tip's floating screen stays within this many degrees of where you look: walked past or looked away from, it comes along at the view's edge (tuttips)
+QVR_TUNABLE(vr_tips_line_angle, "50") // ... its cable is drawn, and the screen sits by what it is about, while that is within this many degrees of the view and in sight
+QVR_TUNABLE(vr_tips_read_time, "3") // ... seconds a tip must have been up to count as seen: cut short before (another tip, a level left), it shows again
+QVR_TUNABLE(vr_tips_flat_size, "1.2") // ... on a flat screen it is still in the view, at the top: its letters' size (1: 1.7% of the window's height a character, capitals as tall as a board's read from across its room: 13 pixels at 1080; 1.2: 16)
+QVR_TUNABLE(vr_tips_flat_width, "0.62") // ... the most of the view's width it takes there, its letters smaller to fit
+QVR_TUNABLE(vr_tips_flat_bottom, "0.42") // ... how far down the view it may reach (the crosshair at 0.5), its letters smaller to fit
+QVR_TUNABLE(vr_tips_flat_gap, "1.5") // ... seconds after one before the next there (a fired one at once)

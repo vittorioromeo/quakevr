@@ -17350,3 +17350,34 @@ happen"). `vr_item_objects` 0, Weapons and Keys; the default stays 1, Objects, w
   reach since December 17: with the main hand free it would have been put into both hands.
 - **Tests:** `walkover_test.sh` (new; flat and headset: empty hands, one full, both full, one emptied, Objects, co-op, a dropped one).
   `loadedmapguns/pickup_test.ps1` walks over each of the 8 weapons under 0 and checks the clip and the reserve; `-OneAtATime` for one game at a time.
+
+## tuttips: the tutorial's tips on a flat screen (branch agent/tuttips, 2026-12-20)
+
+His words: "I see some checklist items regarding tutorial's "crouch step" or "chainsaw step" and more, but I cannot find these in the
+tutorial map. Have they ever been implemented?" They were, but **no flat player ever saw a tip**: `text3d::drawOverlay` drew their
+screens, and only a headset's eyes called it. Every tip was picked, timed, logged as shown and counted as seen, and the old test read the log.
+
+- **Drawn now** over the window's view, under the visor (`VR_DrawVisor`: `drawTips`), with the visor off too.
+- **A flat screen's place:** still at the top of the view, in the middle, above the crosshair, where the centre print's popup comes
+  (`text3d::TipPlace`; FLATPLAY.md, "The map's tips"). Beside what it is about, as in a headset, it lay over the crosshair and ran under the
+  visor. It is out of the way while a centre print is up or a menu panel is pointed at; the next tip waits 1.5 s.
+- **Its letters** are the size they were: capitals 16 pixels high at 1080 lines and 11 at 720. Lesson 7's board beside it: 13 and 9. The visor's: 13 and 9.
+- **Triggered tips** (one-use gun, limbs, beam, kick) asked for 8 to 12 s of looking at one spot without a break, and held the others
+  back. Their delay runs from the trigger now, and they show wherever he looks (ANYANGLE). Both modes.
+- **In a headset** a tip's screen stays within `vr_tips_keep_angle` (22) degrees of the view once its spot is walked past. It was behind him.
+- **Seen** means up for `vr_tips_read_time` (3 s), or its thing taken. One cut short comes back. Its time stands still in a menu.
+- **The map** (entities only, none added or removed: saves hold): the crouch tip waits through lessons 1 to 4 (a runner had left the hall
+  before the welcome ended); the spectator's is in the settings room; the holster chain's at the bench; the chainsaw lies on its side (it was
+  sunk in the floor but for its handle).
+- **Other tips flat players get for the first time:** the wall torches' (any map), the hub's four, the rest of the tutorial's 56, the
+  teleporter test map's one. The torches' and the hub's had a headset's words alone: they have a flat screen's now. The hub's are in the map's entity
+  lump (`bsp_set_entities.py`): no new compile.
+- **A lesson's board** straight ahead can be partly under a tip for its 10 s (lesson 7's parry tip, from across the room).
+- **Splitscreen:** only the first seat has tips (as before), drawn in its own view alone.
+- **Test:** `tutorial_steps_test.sh <agent> [shots] [flat|vr]` walks the 12 tips in both modes, looks for the crouch tip in the picture,
+  turns away from it and cuts one short; flat, it also checks the hub's tips, the menu panel and every tip's words (`tutorial_steps_check.py`).
+  23 checks flat and 16 in the mock headset pass. visor_test fails its two under-water fog checks on next too (NEXT_FAILS).
+- **Left as it is:** the holster chain's tip says on a flat screen that it is a headset's. Proposed, not built: boards for the crouch and the kick
+  (kit, scratch/hub/tuttips/chainsaw_and_proposed_boards.png).
+- **Scenes:** tutorial_crouchtut (it started under the floor), tutorial_flashlight, _chainsaw, _fight, _kick, _holsters. The checklist's
+  seven "the tutorial's ... step" lines say where to go and what comes up, rewritten in place.
