@@ -37,7 +37,7 @@ S+="$(goto 4470 256 $LOW 180)wait10;$(goto 4400 200 $LOW 270)$(tip t2_flip 900)$
 S+="$clear$(goto 1856 -340 $LOW 200)$(tip t3_chainsaw 2600)"
 S+="$clear$(goto 2260 -600 $LOW 0)$(tip t3_kick 3600)wait60;echo END;toggleconsole;quit"
 S=$(tr -d '\n' <<<"$S")
-F='^tips: |^TURNED|^CUT|^spawner|^vr_waitprint|^END|ENGINE CRASH|Host_Error|^TIMEOUT'
+F='^tips: |tips: .* makes way|^TURNED|^CUT|^spawner|^vr_waitprint|^END|ENGINE CRASH|Host_Error|^TIMEOUT'
 
 run() { # <flat|vr>: the walk
     local x=()
