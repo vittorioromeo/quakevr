@@ -34,6 +34,7 @@
 #include "vr_backend.hpp"
 #include "vr_bindsetup.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "input.h"
 #include "vr_bodycal.hpp"
@@ -66,6 +67,7 @@
 #include "vr_panel.hpp"
 #include "vr_profile.hpp"
 #include "vr_runsetup.hpp"
+#include "vr_svstatus.hpp"
 #include "vr_testkit.hpp"
 #include "vr_text3d.hpp"
 
@@ -127,6 +129,12 @@ struct LookParts
     unsigned settings{0}, menu{0}, held{0};
 };
 
+[[nodiscard]] constexpr glm::vec3 farAway()
+{
+    return glm::vec3{1e9f};
+}
+static_assert(seat::maxSeats == 4); // (Panel::hiddenEye)
+
 struct Panel
 {
     glm::vec3  origin{0.f};
@@ -173,9 +181,10 @@ struct Panel
     double                                                arrowMs{0.0}; // (the faces' alone)
     // (idlecost) Found hidden behind a wall (seenFrom) with this look from this eye: not traced again until either
     // changes (the eye by more than hiddenMoved) or a carve opens the line of sight.
-    unsigned  hiddenCarve{0};
-    unsigned  hiddenLook{0};
-    glm::vec3 hiddenEye{1e9f};
+    unsigned hiddenCarve{0};
+    unsigned hiddenLook{0};
+    za::Array<glm::vec3, seat::maxSeats> hiddenEye{farAway(), farAway(), farAway(), farAway()}; // by seat (farAway: not traced)
+    int queuedFrame{-1}; // host_framecount it was last put in the scene (vr_worldui_seats_test)
     // A clipped panel's scroll (menu units down its page) and its range: its page's rows above and below the clip.
     float scroll{0.f}, scrollLeast{0.f}, scrollMost{0.f};
 };
@@ -275,6 +284,17 @@ struct FaceTest
     testkit::Tally     tally;
 };
 
+// vr_worldui_seats_test (below).
+struct SeatsTest
+{
+    testkit::Tally tally;
+    int            step{-1};
+    int            frames{0};
+    int            redraws[maxPanels]{};
+    int            clicks{0};
+    float          wasRefresh{1.f};
+};
+
 struct WorlduiState
 {
     za::Vector<Panel> panels;
@@ -290,7 +310,9 @@ struct WorlduiState
     MockPointer       mock[2];
     WorlduiTest       test;
     FaceTest          faceTest;
+    SeatsTest         seatsTest;
     int               clicks{0};
+    za::SizeT         facesPeak{0}; // the most the panels' images have taken on this map (bytes: vr_worldui_dump)
 };
 WorlduiState st; // seat-shared: the map's panels and seat 1's pointers (the keyboard and mouse's, the headset's)
 
@@ -441,6 +463,30 @@ void viewOf(Panel& p, float tall)
     }
 }
 
+// What a panel's image takes: RGBA8 and its mipmaps (a third more).
+[[nodiscard]] za::SizeT faceBytes(const gfx::RenderTarget& f)
+{
+    return f.tex ? static_cast<za::SizeT>(f.width) * static_cast<za::SizeT>(f.height) * 16u / 3u : 0u;
+}
+
+// The panels' images now: those shown, and the other sizes kept (`kept`, how many: `count`).
+[[nodiscard]] za::SizeT facesBytes(za::SizeT& kept, int& count)
+{
+    za::SizeT shownBytes = 0;
+    kept                 = 0;
+    count                = 0;
+    for (const Panel& p : st.panels)
+    {
+        shownBytes += faceBytes(p.face);
+        for (const gfx::RenderTarget& old : p.oldFaces)
+        {
+            kept += faceBytes(old);
+            count += old.tex ? 1 : 0;
+        }
+    }
+    return shownBytes;
+}
+
 // p.face set aside for another size: the kept target of `pixels`, or an empty one (ensure() makes it), in its place.
 void faceOfSize(Panel& p, const glm::ivec2& pixels)
 {
@@ -510,6 +556,7 @@ void readMap()
         destroyFaces(p);
     }
     st.panels.clear();
+    st.facesPeak = 0;
     for (int i = 0; i < menu::worldInstances; i++)
     {
         menu::worldHeight(i, 0); // (the last map's tall panels' heights gone)
@@ -766,6 +813,36 @@ void viewRay(glm::vec3& o, glm::vec3& d)
     AngleVectors(r_refdef.viewangles, f, r, u);
     o = glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
     d = glm::vec3{f[0], f[1], f[2]};
+}
+
+// Every player's eye and way of looking (splitscreen: the panels are drawn for whoever sees them; one player: his alone).
+struct Eyes
+{
+    int       n{0};
+    int       seat[seat::maxSeats]{};
+    glm::vec3 at[seat::maxSeats]{};
+    glm::vec3 fwd[seat::maxSeats]{};
+};
+
+[[nodiscard]] Eyes allEyes()
+{
+    Eyes e;
+    seat::forEachLocalSeat([&e](const SeatCtx& ctx)
+    {
+        glm::vec3& at  = e.at[e.n];
+        glm::vec3& fwd = e.fwd[e.n];
+        viewRay(at, fwd); // (the current seat's)
+        if (ctx.index() != CL_SeatIndex())
+        {
+            const refdef_t& own = ctx.seat().refdef; // (the others keep their own)
+            vec3_t          angles{own.viewangles[0], own.viewangles[1], own.viewangles[2]}, f, right, up;
+            AngleVectors(angles, f, right, up);
+            at  = ctx.eye();
+            fwd = {f[0], f[1], f[2]};
+        }
+        e.seat[e.n++] = ctx.index();
+    });
+    return e;
 }
 
 // A mock's spot on its row (vr_worldui_point's row form): the row's middle as the panel's page lays it out now, as a
@@ -1050,6 +1127,7 @@ void mapTestFrame();
 void runPanelTestFrame();
 void calRoomTestFrame();
 void keysTestFrame();
+void seatsTestFrame();
 
 // The panel's face from its menu in the canvas (st.canvasClip), the pointers' arrows over it.
 void drawFace(Panel& p, int i)
@@ -1133,6 +1211,11 @@ void drawFace(Panel& p, int i)
     if (!p.face.ensure(pixels.x, pixels.y, gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"}, "world menu panel"))
     {
         return false;
+    }
+    {
+        za::SizeT kept  = 0;
+        int       count = 0;
+        st.facesPeak    = za::max(st.facesPeak, facesBytes(kept, count) + kept);
     }
     p.facePixels = pixels;
     size(p);
@@ -1279,20 +1362,33 @@ void frame(const hands::State& s)
         ticks(ptr, hand);
     }
 
-    glm::vec3 eye, fwd;
-    viewRay(eye, fwd);
-    for (const Panel& p : st.panels)
+    const Eyes eyes = allEyes();
+    for (Panel& p : st.panels)
     {
-        if (shown(p) && p.drawn && p.face.tex &&
-            glm::distance(eye, p.origin) < za::max(vr_worldui_draw_distance.value, 64.f) * 2.f)
+        if (!shown(p) || !p.drawn || !p.face.tex)
         {
-            if (!inView(p, eye, fwd))
+            continue;
+        }
+        const float most = za::max(vr_worldui_draw_distance.value, 64.f) * 2.f;
+        bool        near = false, seen = false;
+        for (int e = 0; e < eyes.n && !seen; e++)
+        {
+            if (glm::distance(eyes.at[e], p.origin) < most)
+            {
+                near = true;
+                seen = inView(p, eyes.at[e], eyes.fwd[e]);
+            }
+        }
+        if (near)
+        {
+            if (!seen)
             {
                 idleStats.culled++; // (idlecost: behind him, not queued)
                 continue;
             }
             idleStats.queued++;
             idleStats.queued0 += &p == st.panels.data() ? 1 : 0;
+            p.queuedFrame = host_framecount;
             // (A hair off the wall: its bezel's box goes behind the face.)
             text3d::queueImageBoard(p.face.tex,
                                     p.facePixels,
@@ -1312,6 +1408,7 @@ void frame(const hands::State& s)
     runPanelTestFrame();
     calRoomTestFrame();
     keysTestFrame();
+    seatsTestFrame();
 }
 
 void render()
@@ -1321,9 +1418,8 @@ void render()
         return;
     }
     QVR_GPU_PROFILE("world menu panels");
-    glm::vec3 eye, fwd;
-    viewRay(eye, fwd);
-    const int canvasWide = canvasWidth();
+    const Eyes eyes       = allEyes();
+    const int  canvasWide = canvasWidth();
     // The panels a pointer is on first (a click shows in the next frame), then the others, one menu drawn a frame, in
     // turn (a setting changed under several: the others a frame later each). A first drawing never waits.
     const int count = static_cast<int>(st.panels.size());
@@ -1343,13 +1439,22 @@ void render()
         {
             continue;
         }
-        if (!shown(p) || (p.drawn && glm::distance(eye, p.origin) > za::max(vr_worldui_draw_distance.value, 64.f)))
+        if (!shown(p))
         {
             continue;
         }
-        if (p.drawn && !inView(p, eye, fwd))
+        // Near and in view of any player (idlecost: else drawn afresh when it comes into view, a head's turn ahead: viewCone).
+        bool sees[seat::maxSeats]{};
+        bool inViewOfAny = false;
+        for (int e = 0; e < eyes.n; e++)
         {
-            continue; // (idlecost: out of view: drawn afresh when it comes into it, a head's turn ahead: viewCone)
+            sees[e]     = glm::distance(eyes.at[e], p.origin) <= za::max(vr_worldui_draw_distance.value, 64.f) &&
+                          inView(p, eyes.at[e], eyes.fwd[e]);
+            inViewOfAny = inViewOfAny || sees[e];
+        }
+        if (p.drawn && !inViewOfAny)
+        {
+            continue;
         }
         // Drawn again only when what it shows changed (brief worldui3: "redraw a panel only when something changed (its
         // page's values, hover, press)"), or now and then (vr_worldui_refresh: anything else its page shows), and not
@@ -1386,26 +1491,34 @@ void render()
             continue; // (its turn comes)
         }
         // (idlecost) A panel found hidden by a wall is not traced again every frame while nothing changed: only once
-        // its look, the carved world or the eye (hiddenMoved) has.
+        // its look, the carved world or the eye (hiddenMoved) has. Splitscreen: hidden from every player who looks its way.
         const unsigned carve    = geomod::version();
         const unsigned seenLook = look ^ arrow;
-        const bool hiddenStill  = vr_worldui_cull.value != 0.f && seenLook == p.hiddenLook && carve == p.hiddenCarve &&
-                                  glm::distance(eye, p.hiddenEye) < hiddenMoved;
-        const int  tracesWere   = idleStats.traces;
-        const bool hidden       = p.drawn && (hiddenStill || !seenFrom(p, eye));
+        if (seenLook != p.hiddenLook || carve != p.hiddenCarve || vr_worldui_cull.value == 0.f)
+        {
+            p.hiddenEye = {farAway(), farAway(), farAway(), farAway()};
+        }
+        const int tracesWere = idleStats.traces;
+        bool      hidden     = p.drawn;
+        for (int e = 0; e < eyes.n && hidden; e++)
+        {
+            glm::vec3& hiddenFrom = p.hiddenEye[eyes.seat[e]];
+            if (!sees[e] || glm::distance(eyes.at[e], hiddenFrom) < hiddenMoved)
+            {
+                continue;
+            }
+            hidden     = !seenFrom(p, eyes.at[e]);
+            hiddenFrom = hidden ? eyes.at[e] : farAway();
+        }
         idleStats.traces0 += i == 0 ? idleStats.traces - tracesWere : 0;
         if (hidden)
         {
-            if (!hiddenStill)
-            {
-                p.hiddenCarve = carve;
-                p.hiddenLook  = seenLook;
-                p.hiddenEye   = eye;
-            }
+            p.hiddenCarve = carve;
+            p.hiddenLook  = seenLook;
             continue;
         }
         const double began = profile::nowSeconds();
-        p.hiddenEye        = glm::vec3{1e9f};
+        p.hiddenEye        = {farAway(), farAway(), farAway(), farAway()};
         p.arrow            = arrow;
         if (!menuToo)
         {
@@ -1769,6 +1882,19 @@ void dump_f()
                    p.facePixels.y,
                    p.drawn ? 1 : 0);
     }
+    {
+        constexpr double mb    = 1024.0 * 1024.0;
+        za::SizeT        kept  = 0;
+        int              count = 0;
+        const za::SizeT  now   = facesBytes(kept, count);
+        Con_Printf("WORLDUI memory: images %.2f MB, %d other sizes kept %.2f MB, most at once %.2f MB (canvas %d x %d)\n",
+                   static_cast<double>(now) / mb,
+                   count,
+                   static_cast<double>(kept) / mb,
+                   static_cast<double>(st.facesPeak) / mb,
+                   st.canvas.width,
+                   st.canvas.height);
+    }
     if (pm().hit.valid)
     {
         cvar_t*     setting = nullptr;
@@ -1813,10 +1939,10 @@ void redraws_f()
     }
 }
 
-// vr_worldui_point <panel> <across> <down> | <panel> <across> row <label> | off: a mock pointer on panel n (from 0) at
-// that spot of its face (0..1 each), whatever the view or the hands (tests; the attack button and either trigger click
-// there). The row form: down on the middle of the row so labelled, wherever the page lays it out (swimpanel: a fixed
-// spot went stale when the panel's layout changed, and landed on its page name).
+// vr_worldui_point <panel> <across> <down> | <panel> <across> row <label> | scroll <rows> (the wheel there) | off: a
+// mock pointer on panel n (from 0) at that spot of its face (0..1 each), whatever the view or the hands (tests; the
+// attack button and either trigger click there). The row form: down on the middle of the row so labelled, wherever the
+// page lays it out (swimpanel: a fixed spot went stale when the panel's layout changed, and landed on its page name).
 void point_f()
 {
     if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "off"))
@@ -1824,9 +1950,15 @@ void point_f()
         st.mock[HAND_MAIN].on = false;
         return;
     }
+    if (Cmd_Argc() >= 3 && !q_strcasecmp(Cmd_Argv(1), "scroll"))
+    {
+        (void)scrollPanel(pm(), atoi(Cmd_Argv(2)));
+        return;
+    }
     if (Cmd_Argc() < 4 || (!q_strcasecmp(Cmd_Argv(3), "row") && Cmd_Argc() < 5))
     {
-        Con_Printf("vr_worldui_point <panel> <across 0..1> <down 0..1> | <panel> <across> row <label> | off\n");
+        Con_Printf(
+            "vr_worldui_point <panel> <across 0..1> <down 0..1> | <panel> <across> row <label> | scroll <rows> | off\n");
         return;
     }
     const bool byRow = !q_strcasecmp(Cmd_Argv(3), "row");
@@ -5842,6 +5974,190 @@ void keysTestFrame()
     }
 }
 
+// vr_worldui_seats_test (-flatscreenmode, a local coop game of 2 slots, run right before `map vrstart`): two seats in
+// the hub's hut, back to back: the panels behind seat 1 are put in the scene and drawn afresh for seat 2. Both facing
+// one wall: the other wall's panels cost nothing. Also said, not checked: whose pointer a press of seat 2's fire takes.
+constexpr const char* seatsTestName = "worldui_seats_test";
+
+void seatsCheck(bool ok, const char* what)
+{
+    if (st.seatsTest.tally.check(ok, seatsTestName, what))
+    {
+        Con_Printf("%s: PASS %s\n", seatsTestName, what);
+    }
+}
+
+[[nodiscard]] bool seatSignedOn(int s)
+{
+    const clientseat_t* n = CL_SeatNetIfMade(s);
+    return n && n->cstatic.state == ca_connected && n->cstatic.signon == SIGNONS;
+}
+
+// The hut's panels (the map's `height`s) on its north wall (facing south) or its south wall.
+[[nodiscard]] bool onWall(const Panel& p, bool north)
+{
+    return p.height > 0.f && (north ? p.normal.y < -0.5f : p.normal.y > 0.5f);
+}
+
+// How many of a wall's panels are in this frame's scene (`redrawn`: drawn afresh since the last change instead).
+[[nodiscard]] int wallCount(bool north, bool redrawn)
+{
+    int n = 0;
+    for (int i = 0; i < static_cast<int>(st.panels.size()); i++)
+    {
+        const Panel& p = st.panels[i];
+        n += onWall(p, north) && (redrawn ? p.redraws > st.seatsTest.redraws[i] : p.queuedFrame == host_framecount) ? 1 : 0;
+    }
+    return n;
+}
+
+// A setting changed: every panel in view is to be drawn afresh (the timer's redraws off: 1000 s and more).
+void seatsChange(float refresh)
+{
+    for (int i = 0; i < static_cast<int>(st.panels.size()); i++)
+    {
+        st.seatsTest.redraws[i] = st.panels[i].redraws;
+    }
+    Cvar_SetValueQuick(&vr_worldui_refresh, refresh);
+}
+
+void seatsTest_f()
+{
+    st.seatsTest            = SeatsTest{};
+    st.seatsTest.step       = 0;
+    st.seatsTest.wasRefresh = vr_worldui_refresh.value;
+}
+
+void seatsNext()
+{
+    st.seatsTest.step++;
+    st.seatsTest.frames = 0;
+}
+
+void seatsTestFrame()
+{
+    SeatsTest& t = st.seatsTest;
+    if (t.step < 0)
+    {
+        return;
+    }
+    if (++t.frames > 72 * 40)
+    {
+        seatsCheck(false, va("timed out (step %d)", t.step));
+        t.step   = 7;
+        t.frames = 0;
+    }
+    constexpr int settle = 72 * 2; // (the panels' first drawings, the seats' views there)
+    switch (t.step)
+    {
+        case 0: // the game
+            if (svstatus::local().supports(2) && seatSignedOn(0))
+            {
+                IN_MockPad(0, true);
+                seatsCheck(seat::joinPad(0) == 1, "seat 2 joins by a pad");
+                seatsNext();
+            }
+            return;
+        case 1: // seat 2 in: back to back in the hut
+            if (seatSignedOn(1) && seat::plays(1))
+            {
+                Cbuf_AddText("seat 1 notarget\nseat 2 notarget\nseat 1 god\nseat 2 god\n");
+                Cbuf_AddText("seat 1 setpos -108 -120 152 0 90 0\nseat 2 setpos -60 -72 152 0 270 0\n");
+                seatsNext();
+            }
+            return;
+        case 2:
+            if (t.frames < settle)
+            {
+                return;
+            }
+            seatsCheck(wallCount(true, false) == 2,
+                       va("back to back: the wall seat 1 faces is in the scene (%d of 2)", wallCount(true, false)));
+            seatsCheck(wallCount(false, false) == 2,
+                       va("... and the wall seat 2 faces (%d of 2)", wallCount(false, false)));
+            seatsChange(1000.f);
+            Cbuf_AddText("screenshot\n");
+            seatsNext();
+            return;
+        case 3: // (one menu a frame)
+            if (t.frames < 30)
+            {
+                return;
+            }
+            seatsCheck(wallCount(true, true) == 2,
+                       va("a setting changed: seat 1's panels drawn afresh (%d of 2)", wallCount(true, true)));
+            seatsCheck(wallCount(false, true) == 2, va("... and seat 2's (%d of 2)", wallCount(false, true)));
+            // Seat 1's pointer on an empty edge of a panel; seat 2 fires.
+            for (int i = 0; i < static_cast<int>(st.panels.size()); i++)
+            {
+                if (onWall(st.panels[i], true))
+                {
+                    st.mock[HAND_MAIN] = {true, i, {0.005f, 0.995f}};
+                    break;
+                }
+            }
+            t.clicks = st.clicks;
+            seatsNext();
+            return;
+        case 4:
+            if (t.frames == 3)
+            {
+                Cbuf_AddText("seat 2 +attack\n");
+            }
+            if (t.frames < 6)
+            {
+                return;
+            }
+            {
+                bool fired = false;
+                seat::forEachLocalSeat([&](const SeatCtx& ctx)
+                { fired = fired || (ctx.index() == 1 && (ctx.seat().input.attack.state & 1) != 0); });
+                Con_Printf("%s: NOW seat 1 points at a panel and seat 2 fires: %d click(s) on seat 1's panel, seat 2's shot %s\n",
+                           seatsTestName,
+                           st.clicks - t.clicks,
+                           fired ? "fired" : "eaten");
+            }
+            Cbuf_AddText("seat 2 -attack\n");
+            st.mock[HAND_MAIN].on = false;
+            seatsNext();
+            return;
+        case 5: // both look north
+            if (t.frames == 3)
+            {
+                Cbuf_AddText("seat 2 setpos -60 -120 152 0 90 0\n");
+            }
+            if (t.frames < settle)
+            {
+                return;
+            }
+            seatsCheck(wallCount(true, false) == 2, "both face one wall: its panels are in the scene");
+            seatsCheck(wallCount(false, false) == 0, va("... the other wall's are not (%d)", wallCount(false, false)));
+            seatsChange(2000.f);
+            seatsNext();
+            return;
+        case 6:
+            if (t.frames < 30)
+            {
+                return;
+            }
+            seatsCheck(wallCount(true, true) == 2, "a setting changed: that wall's panels drawn afresh");
+            seatsCheck(wallCount(false, true) == 0, va("... the other wall's not (%d)", wallCount(false, true)));
+            seatsNext();
+            return;
+        default:
+            st.mock[HAND_MAIN].on = false;
+            if (seat::plays(1))
+            {
+                seat::leaveSeat(1);
+            }
+            IN_MockPad(0, false);
+            Cvar_SetValueQuick(&vr_worldui_refresh, t.wasRefresh);
+            t.step = -1;
+            t.tally.verdict(seatsTestName);
+            return;
+    }
+}
+
 // vr_worldui_session [keyboard|controller|auto] (Debug > World Panels): the wall's session forced (sessionForced).
 void session_f()
 {
@@ -5874,6 +6190,7 @@ void registerCommands()
     Cmd_AddCommand("vr_worldui_idle_test", idleTest_f);
     Cmd_AddCommand("vr_worldui_face_test", faceTest_f);
     Cmd_AddCommand("vr_worldui_map_test", mapTest_f);
+    Cmd_AddCommand("vr_worldui_seats_test", seatsTest_f);
     Cmd_AddCommand("vr_runpanel_test", runPanelTest_f);
     Cmd_AddCommand("vr_calroom_test", calRoomTest_f);
     Cmd_AddCommand("vr_worldui_keys_test", keysTest_f);

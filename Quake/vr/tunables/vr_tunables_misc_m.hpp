@@ -41,8 +41,8 @@ inline constexpr Tunable vr_menu_column_border{"vr_menu_column_border", "0.35", 
 inline constexpr Tunable vr_menu_column_gap{"vr_menu_column_gap", "8", tunableValue("8")};
 inline constexpr Tunable vr_menu_smooth_scroll_speed{"vr_menu_smooth_scroll_speed", "24", tunableValue("24")};
 inline constexpr Tunable vr_menu_continue_scale{"vr_menu_continue_scale", "0.8", tunableValue("0.8")};
-inline constexpr Tunable vr_menu_bindpanel_max_width{"vr_menu_bindpanel_max_width", "220", tunableValue("220")};
-inline constexpr Tunable vr_menu_bindpanel_max_height{"vr_menu_bindpanel_max_height", "300", tunableValue("300")};
+inline constexpr Tunable vr_menu_bindpanel_max_width{"vr_menu_bindpanel_max_width", "228", tunableValue("228")};
+inline constexpr Tunable vr_menu_bindpanel_max_height{"vr_menu_bindpanel_max_height", "320", tunableValue("320")};
 inline constexpr Tunable vr_menu_kofi_glow{"vr_menu_kofi_glow", "0.55", tunableValue("0.55")};
 inline constexpr Tunable vr_menu_kofi_pulse{"vr_menu_kofi_pulse", "2.4", tunableValue("2.4")};
 inline constexpr Tunable vr_menu_kofi_scale{"vr_menu_kofi_scale", "1.2", tunableValue("1.2")};

@@ -167,7 +167,7 @@ menu.c (`M_Options_Value`, `M_Options_Adjust`, `M_Options_Enter`, `M_Options_Ena
   pressed opens its page (a VR page as from its place in the tree, `openInTree`; another menu with `menuui::openMenu`);
   where they do not fit, the root, "..." and the last ones (`menu::breadcrumbs`, vr_menuui.cpp `crumbLayout`). VR pages'
   titles and Ironwail's lists start under them. Tests: `vr_mock_mouse crumb<N>` / `vr_mock_laser crumb<N>`.
-- Smaller ones: the bindings box at most `vr_menu_bindpanel_max_width` x `_max_height` (item 14), its Setup Bindings
+- Smaller ones: the bindings box at most `vr_menu_bindpanel_max_width` 228 x `_max_height` 320 (item 14), its Setup Bindings
   white, larger, on a warm button (item 31); the console bar's grip static in its middle (item 19, console.c
   `Con_DrawBar`); Continue's save in a card within the column (item 29, `VR_MenuDrawContinueCard`); the level list's
   highlight short of its scrollbar (item 30, `VR_MenuDrawHighlightTo`).
