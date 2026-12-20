@@ -17244,7 +17244,8 @@ His words: "let a burning tree light its surroundings". After pineleaves (the pi
 - **Now** (`runsetup::portalStart`): as the teleporter's level change begins, the run is made the host's picks, in network and
   splitscreen co-op, whoever walked in. No QC changed. It is still a changelevel, so everyone comes along with name and slot, and a map
   has one level change: several players in the portal are one start.
-- **A campaign with folders of its own** (Dimension of the Past and later) starts by its `map` as before; the picks are set just before.
+- **A campaign with folders of its own** starts by its `map` as before (`vr_campaign_native`), the picks set just before. The single-player ones
+  (Dimension of the Past, of the Machine, Dawn of the Machine) are refused in co-op as before, the run then untouched.
 - **The run's presets apply in co-op too** (Style, Gore, Armed Humanoids, Smarter AI), not its mutators alone.
 - **Unchanged:** no panel at the host (`vr_worldui 0`), a dedicated server, `vr_runsetup_ask 0` and deathmatch keep the plain level
   change with the run as the hub's `map` set it, and no screen opens. Single player and Arena Mode as before.
