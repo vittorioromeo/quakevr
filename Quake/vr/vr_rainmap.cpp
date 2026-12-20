@@ -59,10 +59,27 @@ constexpr float  TILE_SPARE  = 0.1f; // units a tile's box is looked at larger: 
 constexpr int    BRUSH_SHARE = 8;    // the brush entities looked at in this many frames
 constexpr int    NONE_TOP    = -32768;
 constexpr int    NONE_BOTTOM = 32766;
+constexpr int    NO_HEIGHT   = 32767; // a Reach's: none is rained on at any height (low), some never is (high)
+constexpr float  FLOOR_READS = 31.4f; // units from a place to the cells WetReach reads, each way: its noise's (at most
+constexpr float  WALL_READS  = 33.2f; // 17.5 each way, turned along the face) and 12 beside; a floor's normal z > 0.7
+constexpr float  WET_BESIDE  = 12.f;
+#ifdef __ANDROID__
+constexpr bool WET_LOOK = false; // (the ES shaders have none: vr_glsl_wet.h)
+#else
+constexpr bool WET_LOOK = true;
+#endif
 
 struct Cell
 {
     za::I16 top0{NONE_TOP}, bottom0{NONE_BOTTOM}, top1{NONE_TOP}, bottom1{NONE_BOTTOM};
+};
+
+// What the wet ground's shader (vr_glsl_wet.h WetReach) can find in any cell it looks at from a place in this one, in
+// height steps: below `low` none is rained on, from `high` on every one is. `high` is kept negative (widening is a min).
+struct Reach
+{
+    za::I16 low{NO_HEIGHT}, high{-NO_HEIGHT};         // from a floor
+    za::I16 wallLow{NO_HEIGHT}, wallHigh{-NO_HEIGHT}; // from any other face
 };
 
 struct Leaf
@@ -90,6 +107,8 @@ struct State
     Stats            stats;
     za::Vector<Cell> cells;
     za::Vector<za::I16> boughTops; // per cell: the height of the bough that stops its rain (NONE_TOP: none); empty: no boughs
+    za::Vector<Reach>   reach;                       // per cell (empty: no wet look in this build)
+    int                 floorCells{0}, wallCells{0}; // ... how many cells each way it covers
     za::Vector<za::U32> waiting;
     za::Vector<za::U8>  marked; // per cell: in `waiting`
     za::Vector<Brush>   brushes;
@@ -106,6 +125,7 @@ struct State
     jobs::Future<void> job;         // making the cells: until it is taken in, all of the above is the job's
     int                dirtyX0{0}, dirtyY0{0}, dirtyX1{-1}, dirtyY1{-1}; // cells to send to the GPU
     za::Vector<Cell>   rows;                                             // (the sent box's)
+    za::Vector<Reach>  reachRows;                                        // (... and its reach)
     za::Vector<Leaf>   leaves;                                           // (one column's, on the main thread)
 };
 State state; // seat-shared: the map's rain map
@@ -813,6 +833,110 @@ void watchCarves()
     }
 }
 
+// A cell's own (nothing but itself looked at).
+[[nodiscard]] Reach reachOf(const Cell& c)
+{
+    if (c.top0 == NONE_TOP)
+    {
+        return {};
+    }
+    const int  low1 = c.top1 != NONE_TOP ? c.bottom1 & ~1 : NO_HEIGHT;
+    const auto low = static_cast<za::I16>(za::min(c.bottom0 & ~1, low1)), high = static_cast<za::I16>(-c.bottom0);
+    return {low, high, low, high};
+}
+
+// Each of w x h pairs becomes the least of those up to r columns and rows away.
+void spread(za::Vector<za::I16>& a, const int w, const int h, const int r)
+{
+    const auto least = [](za::I16* to, const za::I16* from, const int n)
+    {
+        for (int i = 0; i < n; ++i)
+        {
+            to[i] = za::min(to[i], from[i]);
+        }
+    };
+    za::Vector<za::I16> was = a;
+    for (int y = 0; y < h; ++y)
+    {
+        za::I16*       to   = a.data() + static_cast<za::SizeT>(y) * static_cast<za::SizeT>(w) * 2;
+        const za::I16* from = was.data() + static_cast<za::SizeT>(y) * static_cast<za::SizeT>(w) * 2;
+        for (int k = 1; k <= za::min(r, w - 1); ++k)
+        {
+            least(to, from + k * 2, (w - k) * 2);
+            least(to + k * 2, from, (w - k) * 2);
+        }
+    }
+    was = a;
+    for (int y = 0; y < h; ++y)
+    {
+        za::I16* to = a.data() + static_cast<za::SizeT>(y) * static_cast<za::SizeT>(w) * 2;
+        for (int k = za::max(y - r, 0); k <= za::min(y + r, h - 1); ++k)
+        {
+            least(to, was.data() + static_cast<za::SizeT>(k) * static_cast<za::SizeT>(w) * 2, w * 2);
+        }
+    }
+}
+
+// Every cell's reach, the map with a border of cells none rained on.
+void makeReach()
+{
+    const int           nx = state.stats.nx, ny = state.stats.ny, b = state.wallCells;
+    const int           w = nx + b * 2, h = ny + b * 2;
+    za::Vector<za::I16> pairs;
+    pairs.resize(static_cast<za::SizeT>(w) * static_cast<za::SizeT>(h) * 2);
+    const auto pairAt = [&](const int x, const int y) { return static_cast<za::SizeT>((y + b) * w + x + b) * 2; };
+    for (int y = -b; y < ny + b; ++y)
+    {
+        for (int x = -b; x < nx + b; ++x)
+        {
+            const bool  in          = x >= 0 && y >= 0 && x < nx && y < ny;
+            const Reach r           = in ? reachOf(state.cells[static_cast<za::SizeT>(y * nx + x)]) : Reach{};
+            pairs[pairAt(x, y)]     = r.low;
+            pairs[pairAt(x, y) + 1] = r.high;
+        }
+    }
+    state.reach.resize(state.cells.size());
+    for (int wall = 0; wall < 2; ++wall)
+    {
+        spread(pairs, w, h, wall ? state.wallCells - state.floorCells : state.floorCells);
+        for (int y = 0; y < ny; ++y)
+        {
+            for (int x = 0; x < nx; ++x)
+            {
+                Reach& r                     = state.reach[static_cast<za::SizeT>(y * nx + x)];
+                (wall ? r.wallLow : r.low)   = pairs[pairAt(x, y)];
+                (wall ? r.wallHigh : r.high) = pairs[pairAt(x, y) + 1];
+            }
+        }
+    }
+}
+
+// Cell x, y has changed: the cells that look at it take the new heights in (the old ones stay in: never wrong, the
+// shader only looks closer there).
+void widenReach(const int x, const int y, const Cell& c)
+{
+    if (state.reach.empty())
+    {
+        return;
+    }
+    const Reach own = reachOf(c);
+    const int   n   = state.wallCells;
+    for (int cy = za::max(y - n, 0); cy <= za::min(y + n, state.stats.ny - 1); ++cy)
+    {
+        for (int cx = za::max(x - n, 0); cx <= za::min(x + n, state.stats.nx - 1); ++cx)
+        {
+            Reach& r   = state.reach[static_cast<za::SizeT>(cy * state.stats.nx + cx)];
+            r.wallLow  = za::min(r.wallLow, own.low);
+            r.wallHigh = za::min(r.wallHigh, own.high);
+            if (za::max(abs(cx - x), abs(cy - y)) <= state.floorCells)
+            {
+                r.low  = za::min(r.low, own.low);
+                r.high = za::min(r.high, own.high);
+            }
+        }
+    }
+}
+
 // Waiting cells traced until `seconds` passed (below 0: all of them).
 void retrace(const double seconds)
 {
@@ -828,7 +952,8 @@ void retrace(const double seconds)
         state.stats.retraced++;
         if (c.bottom0 != was.bottom0 || c.bottom1 != was.bottom1)
         {
-            state.cells[i]  = c;
+            state.cells[i] = c;
+            widenReach(x, y, c);
             const bool none = state.dirtyX1 < state.dirtyX0;
             state.dirtyX0   = none ? x : za::min(state.dirtyX0, x);
             state.dirtyY0   = none ? y : za::min(state.dirtyY0, y);
@@ -931,6 +1056,10 @@ void makeCells()
         state.stats.boughs += c.bottom0 != state.cells[i].bottom0 ? 1 : 0;
         state.cells[i] = c;
     }
+    if (WET_LOOK)
+    {
+        makeReach();
+    }
     state.stats.bakeMs = (Sys_DoubleTime() - t0) * 1000.0;
 }
 
@@ -981,6 +1110,28 @@ mem::Reset worldReset{"rain map", mem::ResetEvent::ClientWorld, mem::ResetPhase:
         return nullptr;
     }
     return &state.cells[static_cast<za::SizeT>(y) * static_cast<za::SizeT>(state.stats.nx) + static_cast<za::SizeT>(x)];
+}
+
+// The box x0..x1, y0..y1 of the cells, or of their reach, to the texture bound: the reach lies in the rows past the cells'.
+template <typename T>
+void sendBox(const za::Vector<T>& from, za::Vector<T>& rows, int x0, int y0, int x1, int y1, const int rowsDown)
+{
+    const int nx = state.stats.nx;
+    x0           = za::max(x0, 0);
+    y0           = za::max(y0, 0);
+    x1           = za::min(x1, nx - 1);
+    y1           = za::min(y1, state.stats.ny - 1);
+    const int w = x1 - x0 + 1, h = y1 - y0 + 1;
+    rows.resize(static_cast<za::SizeT>(w) * static_cast<za::SizeT>(h));
+    for (int y = 0; y < h; ++y)
+    {
+        for (int x = 0; x < w; ++x)
+        {
+            rows[static_cast<za::SizeT>(y * w + x)] = from[static_cast<za::SizeT>((y0 + y) * nx + x0 + x)];
+        }
+    }
+    static_assert(sizeof(T) == sizeof(Cell)); // (4 shorts)
+    glTexSubImage2D(GL_TEXTURE_2D, 0, x0, y0 + rowsDown, w, h, GL_RGBA_INTEGER, GL_SHORT, rows.data());
 }
 
 void nearestTexels(const GLenum target)
@@ -1074,10 +1225,15 @@ void bake(const glm::vec2& slope, const bool now)
         cell *= 1.1f;
         cellsFor(cell, nx, ny);
     }
-    state.origin      = lo - cell;
-    state.stats.nx    = nx;
-    state.stats.ny    = ny;
-    state.stats.cell  = cell;
+    state.origin     = lo - cell;
+    state.stats.nx   = nx;
+    state.stats.ny   = ny;
+    state.stats.cell = cell;
+    // (the farthest cell WetReach reads from a place's own: one beside it, or one of the four it blends)
+    const auto readsTo = [&](const float units)
+    { return static_cast<int>(za::max(units / cell, (units - WET_BESIDE) / cell + 0.5f)) + 1; };
+    state.floorCells  = readsTo(FLOOR_READS);
+    state.wallCells   = za::max(readsTo(WALL_READS), state.floorCells);
     const za::SizeT n = static_cast<za::SizeT>(nx) * static_cast<za::SizeT>(ny);
     state.cells.assign(n, Cell{});
     state.marked.assign(n, 0);
@@ -1243,6 +1399,37 @@ int bakeDiffers()
     return differ;
 }
 
+int reachWrong()
+{
+    if (!ready() || state.reach.empty())
+    {
+        return 0;
+    }
+    const int nx = state.stats.nx, ny = state.stats.ny, n = state.wallCells;
+    int       wrong = 0;
+    for (int y = 0; y < ny; ++y)
+    {
+        for (int x = 0; x < nx; ++x)
+        {
+            const Reach& r  = state.reach[static_cast<za::SizeT>(y * nx + x)];
+            bool         ok = true;
+            for (int cy = y - n; cy <= y + n; ++cy)
+            {
+                for (int cx = x - n; cx <= x + n; ++cx)
+                {
+                    const bool  in    = cx >= 0 && cy >= 0 && cx < nx && cy < ny;
+                    const Reach c     = in ? reachOf(state.cells[static_cast<za::SizeT>(cy * nx + cx)]) : Reach{};
+                    const bool  floor = za::max(abs(cx - x), abs(cy - y)) <= state.floorCells;
+                    ok                = ok && r.wallLow <= c.low && r.wallHigh <= c.high &&
+                                        (!floor || (r.low <= c.low && r.high <= c.high));
+                }
+            }
+            wrong += ok ? 0 : 1;
+        }
+    }
+    return wrong;
+}
+
 bool roofAbove(const glm::vec3& p, const float reach, glm::vec3& at)
 {
     Fall f;
@@ -1282,7 +1469,21 @@ bool bind(Binding& out)
     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
     if (!state.uploaded)
     {
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16I, nx, ny, 0, GL_RGBA_INTEGER, GL_SHORT, state.cells.data());
+        const bool wet = !state.reach.empty();
+        glTexImage2D(GL_TEXTURE_2D,
+                     0,
+                     GL_RGBA16I,
+                     nx,
+                     wet ? ny * 2 : ny,
+                     0,
+                     GL_RGBA_INTEGER,
+                     GL_SHORT,
+                     wet ? nullptr : state.cells.data());
+        if (wet)
+        {
+            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, nx, ny, GL_RGBA_INTEGER, GL_SHORT, state.cells.data());
+            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, ny, nx, ny, GL_RGBA_INTEGER, GL_SHORT, state.reach.data());
+        }
         nearestTexels(GL_TEXTURE_2D);
         GL_ObjectLabelFunc(GL_TEXTURE, state.tex, -1, "vr rain map");
         state.uploaded = true;
@@ -1290,17 +1491,12 @@ bool bind(Binding& out)
     }
     else if (state.dirtyX1 >= state.dirtyX0)
     {
-        const int w = state.dirtyX1 - state.dirtyX0 + 1, h = state.dirtyY1 - state.dirtyY0 + 1;
-        state.rows.resize(static_cast<za::SizeT>(w) * static_cast<za::SizeT>(h));
-        for (int y = 0; y < h; ++y)
+        sendBox(state.cells, state.rows, state.dirtyX0, state.dirtyY0, state.dirtyX1, state.dirtyY1, 0);
+        if (!state.reach.empty())
         {
-            for (int x = 0; x < w; ++x)
-            {
-                state.rows[static_cast<za::SizeT>(y * w + x)] = state.cells[static_cast<za::SizeT>(
-                    (state.dirtyY0 + y) * nx + state.dirtyX0 + x)];
-            }
+            const int n = state.wallCells;
+            sendBox(state.reach, state.reachRows, state.dirtyX0 - n, state.dirtyY0 - n, state.dirtyX1 + n, state.dirtyY1 + n, ny);
         }
-        glTexSubImage2D(GL_TEXTURE_2D, 0, state.dirtyX0, state.dirtyY0, w, h, GL_RGBA_INTEGER, GL_SHORT, state.rows.data());
         state.dirtyX1 = state.dirtyX0 - 1;
     }
     const bool first = !state.lightTex;

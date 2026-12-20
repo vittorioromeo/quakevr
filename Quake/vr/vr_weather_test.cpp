@@ -703,6 +703,7 @@ void frame()
                 check(s.bakeMs + s.lightMs < 500.0, "made in under half a second");
                 check(s.mainMs + s.lightMs < 100.0, "... under a tenth of one on the main thread");
                 check(rainmap::bakeDiffers() == 0, "the tiles' cells the same as column by column");
+                check(rainmap::reachWrong() == 0, "each cell's reach leaves out no cell near it");
                 check(rain::lastDrops() > 0, "drops drawn");
                 shelter();
                 gustsDrawn();
