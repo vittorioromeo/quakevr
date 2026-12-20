@@ -759,3 +759,4 @@ Quake/host_queue.c|async_queue NativeProcess One queue drained on the game threa
 Quake/save_queue.c|saves NativeProcess A single background writer serializes local save snapshots.
 Quake/net_transport.c|room_status NativeProcess Read-only datagram driver status and main-thread display text.
 Quake/net_transport.c|portCheckBriefs NativeProcess Constant display strings for port status.
+Quake/vr/vr_pose_hosts.cpp|poseHosts LocalSink Immutable local physics and studio operations registered once at startup.

@@ -1478,7 +1478,6 @@ Quake/vr/vr_carry2h.cpp|gripSample 1
 Quake/vr/vr_carry2h.cpp|gripTally 1
 Quake/vr/vr_carry2h.cpp|holds 1
 Quake/vr/vr_carry2h.cpp|letGo 1
-Quake/vr/vr_carry2h.cpp|watches 1
 Quake/vr/vr_carve_observations_test.cpp|@cl 4
 Quake/vr/vr_carve_observations_test.cpp|@cl_entities 3
 Quake/vr/vr_carve_view.cpp|@cl 3

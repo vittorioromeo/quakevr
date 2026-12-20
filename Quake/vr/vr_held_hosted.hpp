@@ -1,8 +1,19 @@
 #pragma once
+#include "vr_hand_part.hpp"
 #include "vr_held.hpp"
 namespace qvr::carry2h
 {
 struct Frame;
+struct Hold;
+} // namespace qvr::carry2h
+namespace qvr::grip
+{
+struct Place;
+struct HandFrame;
+} // namespace qvr::grip
+namespace qvr::gripfit
+{
+struct DrawnOverlap;
 }
 namespace qvr::held
 {
@@ -32,15 +43,25 @@ struct Physical
     float     speed{}, height{};
     bool      hasOffset{};
 };
-bool physical(int seat, int ent, int hand, bool brush, Physical& state);
-bool contact(int ent, const za::Vector<glm::vec4>& spheres, float limit, FistContact& out);
-bool handle(int ent, glm::vec3& a, glm::vec3& b);
-bool available(int ent);
-bool serverInHand(int seat, int ent, int h, const qmodel_t* model, glm::vec3& pos, glm::mat3& rot);
-void localBodyFrame(int seat, int num, carry2h::Frame& to);
 using SkewerVisit = bool (*)(const SkewerDrawn&, const qmodel_t*);
-void              visitSkewers(int seat, int entity, int count, SkewerVisit visit);
-const CarryProbe& carryProbe(int hand);
+struct Queries
+{
+    bool (&inHand)(int seat, int ent, int hand, const qmodel_t* model, glm::vec3& pos, glm::mat3& rot);
+    bool (&reposition)(int ent, grip::Place&);
+    bool (&both)(int ent, carry2h::Hold&);
+    void (&constrain)(int seat, int ent, carry2h::Frame& to, const carry2h::Frame* from);
+    void (&visitSkewers)(int seat, int entity, int count, SkewerVisit);
+    // Local diagnostics use the physical contacts, never a delayed render transform.
+    bool (&physical)(int seat, int ent, int hand, bool brush, Physical&);
+    bool (&contact)(int ent, const za::Vector<glm::vec4>& spheres, float limit, FistContact&);
+    bool (&handle)(int ent, glm::vec3& a, glm::vec3& b);
+    const CarryProbe& (&carryProbe)(int hand);
+    bool (&takeFrame)(int ent, grip::HandFrame&);
+    bool (&overlap)(int                               ent,
+                    const za::Vector<glm::vec4>&      points,
+                    const za::Vector<view::HandPart>& parts,
+                    gripfit::DrawnOverlap&);
+};
 // QVR_SVC_HELDPLACE (MP B27): [byte hands: 1 off, 2 main] then each one's [short entity][short3 place * 64: forward,
 // left, up][short3 its forward * 32767][short3 its left * 32767], in the server's hand. Integers: nothing a corrupt or
 // hostile one can make infinite.

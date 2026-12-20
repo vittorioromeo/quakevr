@@ -359,6 +359,7 @@ void serverCommands()
                                        .printAvatars     = mpavatar::calibration::printHosted,
                                        .printCalibration = mpavatar::calibration::printSlots};
     attach(receiver);
+    Cmd_AddCommand("vr_grip_fit_last", gripfit::last_f);
     Cmd_AddCommand("vr_mp_prefs_qc", prefsQc_f);
     Cmd_AddCommand_ClientCommand("vr_prefs", prefs_f);
     Cmd_AddCommand_ClientCommand("vr_rig", rig_f);

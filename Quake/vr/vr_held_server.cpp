@@ -1721,7 +1721,7 @@ namespace qvr::held
 }
 
 
-void localBodyFrame(int seat, int num, carry2h::Frame& to)
+void localBodyFrame(int seat, int num, carry2h::Frame& to, const carry2h::Frame* previous)
 {
     edict_t* ent    = progs::edictAt(num);
     edict_t* player = progs::loopbackPlayer(seat);
@@ -1730,10 +1730,12 @@ void localBodyFrame(int seat, int num, carry2h::Frame& to)
         return;
     }
     progs::ServerVm serverVm;
-    const auto&     f    = progs::fields();
-    const int       prog = EDICT_TO_PROG(ent);
-    const bool      held = (f.mainhand_held >= 0 && progs::fieldInt(player, f.mainhand_held) == prog) ||
-                           (f.offhand_held >= 0 && progs::fieldInt(player, f.offhand_held) == prog);
+    if (previous)
+        carry2h::clear(num, *previous, to);
+    const auto& f    = progs::fields();
+    const int   prog = EDICT_TO_PROG(ent);
+    const bool  held = (f.mainhand_held >= 0 && progs::fieldInt(player, f.mainhand_held) == prog) ||
+                       (f.offhand_held >= 0 && progs::fieldInt(player, f.offhand_held) == prog);
     if (held)
     {
         const carry2h::Frame from{geom::vec(ent->v.origin), to.rot};
@@ -1741,9 +1743,9 @@ void localBodyFrame(int seat, int num, carry2h::Frame& to)
     }
 }
 
-bool available(int ent)
+bool both(int ent, carry2h::Hold& hold)
 {
-    return progs::edictAt(ent) != nullptr;
+    return progs::edictAt(ent) && carry2h::serverHold(ent, hold);
 }
 bool physical(int seat, int ent, int h, bool brush, Physical& state)
 {
@@ -1832,6 +1834,17 @@ void visitSkewers(int seat, int entity, int count, SkewerVisit visit)
             break;
     }
 }
+extern constexpr Queries queries{.inHand       = serverInHand,
+                                 .reposition   = grip::serverPlace,
+                                 .both         = both,
+                                 .constrain    = localBodyFrame,
+                                 .visitSkewers = visitSkewers,
+                                 .physical     = physical,
+                                 .contact      = contact,
+                                 .handle       = handle,
+                                 .carryProbe   = carryProbe,
+                                 .takeFrame    = grip::serverTakeFrame,
+                                 .overlap      = gripfit::measureOverlap};
 } // namespace qvr::held
 using qvr::held::axisScale;
 using qvr::held::placeScale;

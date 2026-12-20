@@ -1,3 +1,4 @@
+#include "vr_pose_hosts.hpp"
 #include "vr_local_pose.hpp"
 #include <stdio.h>
 #include <stdlib.h>
@@ -351,13 +352,13 @@ void fistInWorldImpl(int hand, const glm::vec3& pos, const glm::vec3& angles, za
 
 void drawCarryProbes()
 {
-    if (!vr_debug_carry.value && !vr_debug_physics_shapes.value)
+    if ((!vr_debug_carry.value && !vr_debug_physics_shapes.value) || !svstatus::local().active)
     {
         return;
     }
     for (int iHand = 0; iHand < 2; ++iHand)
     {
-        const CarryProbe& p = carryProbe(iHand);
+        const CarryProbe& p = localpose::host().carry.carryProbe(iHand);
         if (p.time < 0.0 || vr_gametime - p.time > 0.1)
         {
             continue;
@@ -624,9 +625,9 @@ void reset()
 void heldPlace(entity_t& e, const glm::vec3& desired, const glm::mat3& rot, bool bodyChecked = false)
 {
     carry2h::Frame to{desired, glm::quat_cast(rot)};
-    if (!bodyChecked)
+    if (!bodyChecked && svstatus::local().active)
     {
-        held::localBodyFrame(CL_SeatIndex(), static_cast<int>(&e - cl_entities), to);
+        localpose::host().carry.constrain(CL_SeatIndex(), static_cast<int>(&e - cl_entities), to, nullptr);
     }
     const glm::vec3 pos = to.pos;
     e.origin[0]         = pos.x;
@@ -681,7 +682,10 @@ void holdFrame(int h, const hands::State& s, int bothEnt)
     }
     if (!hd.placed || cl.time - hd.since < placeTime)
     {
-        if (!held::serverInHand(CL_SeatIndex(), hd.ent, h, e.model, hd.pos, hd.rot) && !netPlace(hd.ent, h, hd.pos, hd.rot))
+        const bool placed = svstatus::local().active
+                                ? localpose::host().carry.inHand(CL_SeatIndex(), hd.ent, h, e.model, hd.pos, hd.rot)
+                                : netPlace(hd.ent, h, hd.pos, hd.rot);
+        if (!placed)
         {
             // A remote server without its place yet: from where it has it, and this frame's controller.
             const glm::vec3 o{e.msg_origins[0][0], e.msg_origins[0][1], e.msg_origins[0][2]};
@@ -702,7 +706,7 @@ void holdFrame(int h, const hands::State& s, int bothEnt)
         // server places it (a listen server: vr_grip.hpp); a remote server's place is taken again (for placeTime).
         hd.generation = props::settingsGeneration();
         grip::Place p;
-        if (grip::serverPlace(hd.ent, p))
+        if (svstatus::local().active && localpose::host().carry.reposition(hd.ent, p))
         {
             hd.pos = p.pos;
             hd.rot = p.rot;
@@ -772,7 +776,8 @@ void holdFrame(int h, const hands::State& s, int bothEnt)
         }
     }
     carry2h::Frame bodyPose{hd.lastPos, glm::quat_cast(hd.lastRot)};
-    held::localBodyFrame(CL_SeatIndex(), hd.ent, bodyPose);
+    if (svstatus::local().active)
+        localpose::host().carry.constrain(CL_SeatIndex(), hd.ent, bodyPose, nullptr);
     hd.lastPos = bodyPose.pos;
     heldPlace(e, hd.lastPos, hd.lastRot, true);
     hd.drawn = true;
@@ -808,12 +813,12 @@ void skewerFrame(const hands::State& s)
     }
     hs().skewerDrawnCount = 0;
 
-    if (!s.valid || hs().playerFrames < handsInWorld)
+    if (!s.valid || hs().playerFrames < handsInWorld || !svstatus::local().active)
         return;
-    held::visitSkewers(CL_SeatIndex(),
-                       cl.viewentity,
-                       cl.num_entities,
-                       [](const SkewerDrawn& d, const qmodel_t* model)
+    localpose::host().carry.visitSkewers(CL_SeatIndex(),
+                                         cl.viewentity,
+                                         cl.num_entities,
+                                         [](const SkewerDrawn& d, const qmodel_t* model)
     {
         if (valid(d.ent, model))
             hs().skewerDrawn[hs().skewerDrawnCount++] = d;
@@ -1243,7 +1248,7 @@ void bothFrame(const hands::State& s, int ent, double now)
         // A listen server: the server's own hold (its grips and turns in the hands as it took them when the second
         // hand gripped), so that both place it alike. Recorded here, a frame or more later from hands that moved since,
         // the grips differed from the server's by as much. A remote server: from where it is drawn now.
-        const bool local = held::available(ent) && carry2h::serverHold(ent, hs().both.hold);
+        const bool local = svstatus::local().active && localpose::host().carry.both(ent, hs().both.hold);
         if (!local)
             hs().both.hold = carry2h::record(object, hands);
         // The server already recorded each fitted wrist. On a remote client
@@ -1300,11 +1305,8 @@ void bothFrame(const hands::State& s, int ent, double now)
     hs().both.hands[0] = hands[0];
     hs().both.hands[1] = hands[1];
     hs().both.object   = carry2h::solve(hs().both.hold, hands);
-    if (held::available(ent))
-    {
-        carry2h::clear(ent, last, hs().both.object); // (a listen server: its level; as the server holds it)
-    }
-    held::localBodyFrame(CL_SeatIndex(), ent, hs().both.object);
+    if (svstatus::local().active)
+        localpose::host().carry.constrain(CL_SeatIndex(), ent, hs().both.object, &last);
     const glm::mat3 rot = glm::mat3_cast(hs().both.object.rot);
     heldPlace(e, hs().both.object.pos, rot, true);
     for (Held& hd : hs().holding)
@@ -1753,7 +1755,7 @@ void carryCheck()
             continue;
         const entity_t& e     = cl_entities[ent];
         const bool      brush = e.model->type == mod_brush;
-        if (!physical(CL_SeatIndex(), ent, h, brush, state))
+        if (!localpose::host().carry.physical(CL_SeatIndex(), ent, h, brush, state))
             continue;
         const glm::vec3 drawnPos{e.origin[0], e.origin[1], e.origin[2]};
         const glm::mat3 drawnRot = axesFromAngles(e.angles, brush);
@@ -1796,7 +1798,7 @@ void carryCheck()
             const Held&     hd   = hs().holding[h];
             glm::vec3       p{0.f};
             glm::mat3       r{1.f};
-            const bool      listen = held::serverInHand(CL_SeatIndex(), ent, h, e.model, p, r);
+            const bool      listen = localpose::host().carry.inHand(CL_SeatIndex(), ent, h, e.model, p, r);
             Con_Printf(
                 "carry check: the physical %.2f cm off its hand's place for it (.carry_offset); drawn at %.2f cm from "
                 "it in the hand (listen %d, placed %d, %.3f s ago); the player's speed %.2f; drawn %.2f cm off its place from the controller\n",
@@ -1821,20 +1823,20 @@ void carryCheck()
             sp = glm::vec4{physPos + toPhys * (glm::vec3{sp} - drawnPos), sp.w};
         }
         FistContact drawnGap, physGap;
-        const bool  haveDrawn = contact(ent, spheres, 64.f * m2u, drawnGap);
+        const bool  haveDrawn = localpose::host().carry.contact(ent, spheres, 64.f * m2u, drawnGap);
         // The server's hand against the physical prop.
         fistInWorld(h, svHandPos, svHandAngles, spheres);
-        const bool  havePhys   = contact(ent, spheres, 64.f * m2u, physGap);
+        const bool  havePhys   = localpose::host().carry.contact(ent, spheres, 64.f * m2u, physGap);
         const float gap        = haveDrawn ? drawnGap.gap / m2u * 100.f : 999.f;
         hs().carryCheckGaps[h] = gap;
-        if (glm::vec3 a, b; handle(ent, a, b))
+        if (glm::vec3 a, b; localpose::host().carry.handle(ent, a, b))
         {
             // bayonet7 (his flat note vrtesthall_2026-12-04_10-37-35: a force-grabbed bayonet held off the hand): the drawn
             // handle against the drawn fist's grip channel point (the hand's frame now, and as the server took it with).
             const glm::mat3       handAxes = axesFromAngles(&angles[0], true);
             const grip::HandFrame now      = grip::handFrame(h, h == 0, true);
             grip::HandFrame       took     = now;
-            const bool            kept     = grip::serverTakeFrame(ent, took);
+            const bool            kept     = localpose::host().carry.takeFrame(ent, took);
             const glm::vec3       p0 = drawnPos + drawnRot * a, p1 = drawnPos + drawnRot * b;
             const auto            off = [&](const glm::vec3& cpLocal)
             {

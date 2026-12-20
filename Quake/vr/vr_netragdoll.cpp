@@ -84,6 +84,7 @@ struct ClientRags
 {
     BodyLog          log;
     za::Vector<Ring> rings;
+    int              holding{}; // union of this seat's two-bit hand masks in the current snapshot
     za::U32          stamp{0};
     long long        parsed{0}, rejected{0}; // records read, and those whose rig did not fit (drawn animated)
 };
@@ -347,6 +348,7 @@ void clientParse(const SeatCtx& ctx)
         r->rig   = rig;
     }
     r->seen = state.stamp;
+    state.holding |= in.heldBy;
     if (r->n > 0 && !(in.time > r->at(r->n - 1).time))
     {
         return; // (the same pose: its record unchanged, read again with each snapshot)
@@ -365,7 +367,9 @@ void clientParse(const SeatCtx& ctx)
 
 void clientSnapshotBegin(const SeatCtx& ctx)
 {
-    ++rags(ctx).stamp;
+    auto& state = rags(ctx);
+    ++state.stamp;
+    state.holding = 0;
 }
 
 void clientSnapshotEnd(const SeatCtx& ctx)
@@ -378,6 +382,18 @@ void clientSnapshotEnd(const SeatCtx& ctx)
             dropRing(r); // (out of his sight, gibbed, risen: none in the snapshot)
         }
     }
+}
+
+bool holdsBody(int seatIndex, int hand)
+{
+    bool holding = false;
+    seat::withLocalSeat(seatIndex,
+                        [&](const SeatCtx& ctx)
+    {
+        const auto* data = seat::partIfMade<ClientRags>(ctx.mutableSeat(), seat::Part::NetRagdoll);
+        holding          = data && (data->holding & (1 << hand));
+    });
+    return holding;
 }
 
 void clientFrame(const SeatCtx& ctx)
@@ -427,7 +443,8 @@ void clientClear(const SeatCtx& ctx)
         if (r.num != 0)
             dropRing(r);
     data->rings.clear();
-    data->log = {};
+    data->holding = 0;
+    data->log     = {};
 }
 
 void logFrame(const SeatCtx& ctx)

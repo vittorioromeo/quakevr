@@ -1,3 +1,4 @@
+#include "vr_pose_hosts.hpp"
 // The VR Pose Studio's pages after Snapshots (posepar2; vr_posepages.hpp, docs/vr-port/POSE_PARITY.md): the flat Rig
 // Studio's Subject menu, its aim target with Align to Target and the Dazzle Shield's Live, a strike's key times and
 // in-between keys, and the posing helpers' Problems and Undo History, as panel buttons.
@@ -178,7 +179,7 @@ int weaponList(int kind, int hand, int right, int* out, int most)
 void seedChoice(int ent)
 {
     A::refresh();
-    hosted::seed(ent, choice);
+    qvr::localpose::host().poses.seed(ent, choice);
 }
 
 void respawn();
@@ -254,7 +255,7 @@ void respawn()
         D::say("Respawn: walk up to an armed humanoid first");
         return;
     }
-    const int num = hosted::replace(editorSeat(), n->ent, choice);
+    const int num = qvr::localpose::host().poses.replace(editorSeat(), n->ent, choice);
     if (num <= 0)
     {
         D::say(num < 0 ? "Respawn: not here" : va("%s could not be spawned here", A::kindSpawn(choice.kind)));
@@ -1144,7 +1145,7 @@ void stop()
     bones::stop();
     rigstudio::vrAlignCancel();
     aim.aligning = false;
-    hosted::stop(aim.aimedEnt, aim.dazzleEnt);
+    qvr::localpose::host().poses.stop(aim.aimedEnt, aim.dazzleEnt);
     aim.aimedEnt  = 0;
     aim.dazzleEnt = 0;
     choice.edited = false;
@@ -1152,13 +1153,13 @@ void stop()
 
 void qcHold(int ent, bool subject)
 {
-    hosted::hold(ent,
-                 subject && aim.on,
-                 subject && aim.dazzleLive && D::pose() == agpose::Dazzle,
-                 aim.at,
-                 subject ? choice.bayonet : 0,
-                 aim.aimedEnt,
-                 aim.dazzleEnt);
+    qvr::localpose::host().poses.hold(ent,
+                                      subject && aim.on,
+                                      subject && aim.dazzleLive && D::pose() == agpose::Dazzle,
+                                      aim.at,
+                                      subject ? choice.bayonet : 0,
+                                      aim.aimedEnt,
+                                      aim.dazzleEnt);
 }
 
 // vr_posestudio_test_pages2 (the studio on, a shotgun grunt within reach: quakevr/scenarios/posestudio_pages.txt): the
@@ -1252,7 +1253,7 @@ void testFrame()
                 check(agarmor::entityPieces(n->ent) == 1, "No Pieces, then Cuirass: On: the cuirass alone");
                 press(Subject, 9);
                 check(choice.bayonet == 1, "Bayonet: On");
-                test.oldAt         = hosted::sample(n->ent).origin;
+                test.oldAt         = qvr::localpose::host().poses.sample(n->ent).origin;
                 const int respawns = choice.respawns;
                 press(Subject, 5); // (Right >: made at once, as the flat studio's Subject menu)
                 test.replacement = choice.from;
@@ -1271,7 +1272,7 @@ void testFrame()
         case 1: // the respawn: a new subject where the old one stood, with the weapon chosen
             if (n && n->ent == test.replacement && klass >= 0 && test.wait > 10)
             {
-                const auto e  = hosted::sample(n->ent);
+                const auto e  = qvr::localpose::host().poses.sample(n->ent);
                 const bool at = e.valid && glm::distance(e.origin, test.oldAt) < 2.f;
                 check(choice.from == n->ent, "Respawn: the displayed subject is the one the server created");
                 check(at, "Respawn: the new one where it stood");
@@ -1295,7 +1296,7 @@ void testFrame()
         case 6: // the shotgun grunt made again; Aim (on by default, as the flat studio's), the Aim pose, then Align
             if (n && n->ent == test.replacement && klass >= 0 && test.wait > 10)
             {
-                const auto e = hosted::sample(n->ent);
+                const auto e = qvr::localpose::host().poses.sample(n->ent);
                 check(e.valid && e.weapon == 4, "< Right: the new subject holds the shotgun");
                 D::setPage(PageExtra + Aim);
                 check(aim.on && aim.placed && aim.placedFor == n->ent, "Aim: On by default (the target ahead)");
@@ -1315,7 +1316,7 @@ void testFrame()
             const int code = alignCode();
             if (n && test.wait > 72 && rigstudio::vrAimError(0, yaw, pitch))
             {
-                const auto e = hosted::sample(n->ent);
+                const auto e = qvr::localpose::host().poses.sample(n->ent);
                 check(e.valid && e.aiming, "Aim: the subject's aim fields set");
                 test.keyWas  = agpose::value(code);
                 test.undoWas = D::undoDepth();

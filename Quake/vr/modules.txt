@@ -390,7 +390,7 @@ client replicated vr/vr_carvesupport_view
 shared process vr/vr_seat_fixtures vr/vr_trace_binding
 server authoritative vr/vr_seat_observations
 client local vr/vr_clientprefs
-shared process vr/vr_prefs_registry
+shared process vr/vr_prefs_registry vr/vr_pose_hosts
 server authoritative vr/vr_clientprefs_server
 client replicated vr/vr_serverrules
 server authoritative vr/vr_serverrules_server
@@ -438,7 +438,7 @@ server authoritative vr/vr_toolgun_ropeghost_test
 server authoritative vr/vr_drawnpose_server
 server authoritative vr/vr_grip vr/vr_gripfit
 client local vr/vr_grip_client
-shared stateless vr/vr_grip_default
+shared stateless vr/vr_grip_default vr/vr_carry_frames
 client local vr/vr_held
 server authoritative vr/vr_held_server
 shared process vr/vr_held_model
