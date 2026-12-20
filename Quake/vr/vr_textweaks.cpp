@@ -107,7 +107,7 @@ constexpr const char* fileHead =
     "// Written by the Texture Tweaks window (vr_texstudio) and vr_textweak; read as the game starts (and by\n"
     "// vr_textweaks_reload) and baked into each texture as it is loaded. One line a texture (its animation's +0/-0 prefix\n"
     "// left out), only what is set, each 1 as made:\n"
-    "//   <texture> [brightness <x>] [contrast <x>] [saturation <x>] [relief <x>]\n";
+    "//   <texture> [brightness <x>] [contrast <x>] [saturation <x>] [relief <x>] [puddles <x>]\n";
 
 [[nodiscard]] bool near1(const float v)
 {
@@ -258,6 +258,7 @@ void remakeCopies()
                          : !q_strcasecmp(key, "contrast")   ? &l.contrast
                          : !q_strcasecmp(key, "saturation") ? &l.sat
                          : !q_strcasecmp(key, "relief")     ? &l.relief
+                         : !q_strcasecmp(key, "puddles")    ? &l.puddles
                                                             : nullptr;
     if (value)
     {
@@ -284,21 +285,22 @@ void remakeCopies()
 void print(const char* texture)
 {
     const Look l = lookOf(texture);
-    Con_Printf("vr_textweak: %s brightness %.2f, contrast %.2f, saturation %.2f, relief %.2f\n",
+    Con_Printf("vr_textweak: %s brightness %.2f, contrast %.2f, saturation %.2f, relief %.2f, puddles %.2f\n",
                keyOf(texture),
                static_cast<double>(l.bright),
                static_cast<double>(l.contrast),
                static_cast<double>(l.sat),
-               static_cast<double>(l.relief));
+               static_cast<double>(l.relief),
+               static_cast<double>(l.puddles));
 }
 
-// vr_textweak <texture> [brightness x] [contrast x] [saturation x] [relief x | reset]: a texture's look set (on the one
-// it has) and the file written; nothing more: printed.
+// vr_textweak <texture> [brightness x] [contrast x] [saturation x] [relief x] [puddles x] | reset: a texture's look set
+// (on the one it has) and the file written; nothing more: printed.
 void tweak_f()
 {
     if (Cmd_Argc() < 2)
     {
-        Con_Printf("vr_textweak <texture> [brightness x] [contrast x] [saturation x] [relief x] | reset\n");
+        Con_Printf("vr_textweak <texture> [brightness x] [contrast x] [saturation x] [relief x] [puddles x] | reset\n");
         return;
     }
     const char* texture = Cmd_Argv(1);
@@ -316,7 +318,7 @@ void tweak_f()
     {
         if (!parseKey(Cmd_Argv(i), static_cast<float>(atof(Cmd_Argv(i + 1))), l))
         {
-            Con_Printf("vr_textweak: \"%s\": brightness, contrast, saturation or relief\n", Cmd_Argv(i));
+            Con_Printf("vr_textweak: \"%s\": brightness, contrast, saturation, relief or puddles\n", Cmd_Argv(i));
             return;
         }
     }
@@ -338,12 +340,13 @@ void reload_f()
 
 bool isDefault(const Look& l)
 {
-    return near1(l.bright) && near1(l.contrast) && near1(l.sat) && near1(l.relief);
+    return near1(l.bright) && near1(l.contrast) && near1(l.sat) && near1(l.relief) && near1(l.puddles);
 }
 
 bool same(const Look& a, const Look& b)
 {
-    return a.bright == b.bright && a.contrast == b.contrast && a.sat == b.sat && a.relief == b.relief;
+    return a.bright == b.bright && a.contrast == b.contrast && a.sat == b.sat && a.relief == b.relief &&
+           a.puddles == b.puddles;
 }
 
 Look clamped(const Look& l)
@@ -351,7 +354,8 @@ Look clamped(const Look& l)
     return Look{hundredths(l.bright, maxColour),
                 hundredths(l.contrast, maxColour),
                 hundredths(l.sat, maxColour),
-                hundredths(l.relief, maxRelief)};
+                hundredths(l.relief, maxRelief),
+                hundredths(l.puddles, maxPuddles)};
 }
 
 const char* keyOf(const char* texture)
@@ -413,6 +417,7 @@ bool save()
         add("contrast", t.look.contrast);
         add("saturation", t.look.sat);
         add("relief", t.look.relief);
+        add("puddles", t.look.puddles);
         out += "\n";
     }
     // (LF only, as committed: his edits from play diff line by line against the shipped file)
@@ -813,6 +818,11 @@ extern "C" void VR_TexTweakColours(int id, unsigned char* rgba, int texels, unsi
 extern "C" float VR_TexTweakRelief(int id)
 {
     return id ? textweaks::at(id).look.relief : 1.f;
+}
+
+extern "C" float VR_TexTweakPuddles(int id)
+{
+    return id ? textweaks::at(id).look.puddles : 1.f;
 }
 
 extern "C" void VR_TexTweakReliefBake(int id, unsigned char* rgba, int texels, qboolean heights)

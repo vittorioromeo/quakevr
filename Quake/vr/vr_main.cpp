@@ -10,6 +10,7 @@
 #include "vr_hand.hpp"
 #include "vr_gadget.hpp"
 #include "vr_gatepicture.hpp"
+#include "vr_gatetransition.hpp"
 #include "vr_drips.hpp"
 #include "vr_playergore.hpp"
 #include "vr_animrec.hpp"
@@ -3026,8 +3027,9 @@ extern "C" void VR_ClientInit()
     profile::initView();
     physsound::registerPreviews();
     portals::registerViewCommands();
-    gatepicture::init();  // vr_gate_picture
-    gatepictures::init(); // vr_gate_pictures
+    gatepicture::init();                // vr_gate_picture
+    gatetransition::registerCommands(); // vr_gate_step
+    gatepictures::init();               // vr_gate_pictures
     ragtool::registerOverlay();
     navfollow::initClient();
     geomoddoors::registerClientCommands();

@@ -15,6 +15,10 @@
 // rate). Swinging a wet weapon or hand fast throws drops off it (vr_drips_fling). Lava dries at once; nothing drips in
 // or under a liquid.
 //
+// In the rain (vr_weather.hpp; where it falls through a thing's top, rainmap::rainsAt) each grows wet all over in
+// vr_drips_rain_time seconds, to vr_drips_rain at most (less than a swim's, and less in a thin rain), and stays so; under
+// a roof it dries in vr_drips_rain_dry. What a swim left wetter dries down to it first. No rain: nothing of this.
+//
 // A wounded monster (vr_gore_wound_drips; nothing with vr_gore 0) drips blood from where it was hit (its last four
 // wounds, bound to its model as drawn: bloodstream::anchorPoint, a ragdoll's too) all the while its health is under
 // vr_drips_blood_health of full: vr_drips_blood_rate times (vr_drips_blood_min + the rest times the share lost), more for
@@ -58,6 +62,9 @@ void landed(int liquid, const glm::vec3& where, const glm::vec3& normal, const g
 
 // A blood drop of the gore's landed (the test's: blood still lands as blood).
 void noteBloodLanding();
+
+// How wet the wettest of your own is (body, hands, weapons): the rain test's.
+[[nodiscard]] float ownWet();
 
 // How wet `e` is (0 dry .. 1 soaked; a thing not looked at: 0).
 [[nodiscard]] float wetness(const entity_s* e);

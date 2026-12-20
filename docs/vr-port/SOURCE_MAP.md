@@ -64,7 +64,7 @@ declared there, defined where they were) and a `registerDiagCommands()` called f
 | file | holds |
 |---|---|
 | vr_hull_diag.cpp | vr_hull_cachetest/_preloadtest/_stats/_keeptest/_bench/_walktest/_probe/_leafdebug/_approach/_hittest, vr_mhull_walktest, the walk drivers (walkTestFrame, monsterWalkFrame); vr_hull.cpp keeps vr_hull_warmcache, vr_mhull_reset, vr_crouch_status |
-| vr_wounds_diag.cpp | vr_wounds_test/_dump/_info, vr_gore_hands_test/_info, vr_wrist_blood_test, vr_gore_wash_test, vr_gore_spatter_test |
+| vr_wounds_diag.cpp | vr_wounds_test/_dump/_info, vr_gore_hands_test/_info, vr_wrist_blood_test, vr_gore_wash_test, vr_gore_rain_test, vr_gore_spatter_test |
 | vr_jobs_diag.cpp | vr_jobs_info/_sites/_bench/_test |
 | vr_weight_diag.cpp | vr_weight_test, vr_weight_table, vr_throw_table |
 | vr_hitmodel_diag.cpp | vr_hitmodel_stats/_check/_bench, vr_hitzones_check |

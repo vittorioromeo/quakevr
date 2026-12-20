@@ -2334,6 +2334,8 @@ void SCR_UpdateScreen (void)
 
 	if (!scr_initialized || !con_initialized)
 		return;				// not initialized yet
+	if (VR_GateTransitionFrame ()) // QVR: the load behind the hub's portal: the window and the headset keep what covers it (vr/vr_gatetransition.cpp)
+		return;
 
 	// QVR BEGIN: the load's work on the job threads committed before anything is drawn (vr/vr_normalmaps.cpp)
 	VR_ProfileBegin ("load jobs join"); // QVR (geomodquest2)

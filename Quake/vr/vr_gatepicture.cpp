@@ -967,6 +967,36 @@ void refresh(int campaign)
     }
 }
 
+bool gatePlace(glm::vec3& eye, glm::vec3& ahead)
+{
+    const glm::vec3 size = st.gate.maxs - st.gate.mins;
+    eye                  = st.gate.eye;
+    ahead                = size.x < size.y ? glm::vec3{1.f, 0.f, 0.f} : glm::vec3{0.f, 1.f, 0.f};
+    return st.gate.found && st.hubGeneration == worldGeneration();
+}
+
+unsigned carry()
+{
+    const GLuint texture = st.shown == Shown::Ready && !st.hidden ? st.texture : 0;
+    if (texture)
+    {
+        st.texture = 0;
+        st.shown   = Shown::None;
+    }
+    return texture;
+}
+
+bool arrivalYaw(const clientseat_t& net, float& yaw)
+{
+    Spot spot;
+    if (!arrivalSpot(net, spot))
+    {
+        return false;
+    }
+    yaw = spot.yaw;
+    return true;
+}
+
 Looked looked()
 {
     if (!possible())
@@ -1074,7 +1104,9 @@ void shutdown()
 // R_DrawBrushModels_Water: the hub gate's picture for its teleport faces (unit 18, GatePictureTex; 0: none).
 extern "C" unsigned VR_GatePictureTexture(void)
 {
-    return qvr::gatepicture::st.shown == qvr::gatepicture::Shown::Ready ? qvr::gatepicture::st.texture : 0u;
+    return qvr::gatepicture::st.shown == qvr::gatepicture::Shown::Ready && !qvr::gatepicture::st.hidden
+               ? qvr::gatepicture::st.texture
+               : 0u;
 }
 
 extern "C" void VR_GatePictureBefore(void)

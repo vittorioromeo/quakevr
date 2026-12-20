@@ -1071,6 +1071,8 @@ void R_UploadFrameData (void)
 	r_framedata.lightmapscale[1] = R_LightmapVScale ();
 	COMPILE_TIME_ASSERT (carvelook_rows, Q_COUNTOF (r_framedata.carvelook) == QVR_GEOMOD_LOOKS);
 	VR_GeomodLooksFrame (r_framedata.carvelook); // QVR: carvetex, the carved insides' tuned looks
+	COMPILE_TIME_ASSERT (wind_rows, Q_COUNTOF (r_framedata.wind) == 6);
+	VR_WindFrame (r_framedata.wind); // QVR: the map's gusts of wind (vr/vr_wind.cpp)
 	// QVR END
 	GL_Upload (GL_UNIFORM_BUFFER, &r_framedata, sizeof (r_framedata), &buf, &ofs);
 	GL_BindBufferRange (GL_UNIFORM_BUFFER, 0, buf, (GLintptr)ofs, sizeof (r_framedata));
@@ -2306,6 +2308,7 @@ void R_RenderView (void)
 	R_WarpScaleView ();
 	// QVR BEGIN: flatscreen play's glow, grade and vignette, before the HUD (vr/vr_flatlook.cpp)
 	VR_ProfileEnd (); // QVR
+	VR_GateTransitionDraw (); // QVR: where the hub's portal leads, over the view as one steps in and arrives (vr/vr_gatetransition.cpp)
 	VR_FlatLookApply (); // QVR: flatscreen play's glow, grade and vignette, before the HUD (vr/vr_flatlook.cpp)
 	VR_FrameGenView (); // QVR: DLSS Frame Generation's HUD-less copy: the view before the visor HUD and crosshair (vr/vr_dlssfg.cpp)
 	VR_DrawVisor (GL_NeedsPostprocess () ? framebufs.composite.fbo : 0u, glx + r_refdef.vrect.x, // QVR: flatscreen play's visor HUD (vr/vr_visor.cpp)

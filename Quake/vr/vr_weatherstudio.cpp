@@ -50,6 +50,7 @@
 #include "vr_waveeditor.hpp"
 #include "vr_weaponstudio.hpp"
 #include "vr_weather.hpp"
+#include "vr_wind.hpp"
 
 #include <string.h>
 
@@ -94,14 +95,24 @@ constexpr Row windRows[] = {
     {"winddir",
      "Direction",
      "%.0f deg",
-     "The way the wind blows to: 0 is +X, 90 is +Y. The rain, the grass, the moss and the dust follow it."},
-    {"gust", "Gusts", "%.2f", "How much the rain sways in gusts."},
+     "The way the wind blows to: 0 is +X, 90 is +Y. The rain, the grass, the moss, the trees and the dust follow it."},
+};
+constexpr Row gustRows[] = {
+    {"gust", "Gust Strength", "%.2f", "How hard the wind blows in its gusts, now and then. 0: no gusts."},
+    {"gustmin", "Shortest Pause", "%.0f s", "The least time from one gust's end to the next."},
+    {"gustmax", "Longest Pause", "%.0f s", "The most time from one gust's end to the next."},
+    {"gustlength", "Gust Length", "%.1f s", "How long a gust lasts, about: each from 0.6 to 1.4 times this."},
+    {"gustturn", "Gust Turn", "%.0f deg", "How far off the wind's direction a gust may blow, either way."},
 };
 constexpr Row windRow =
-    {"wind", "Strength", "%.2fx", "The grass's, moss's and dust's wind on this map, times the player's own Grass Wind."};
+    {"wind",
+     "Strength",
+     "%.2fx",
+     "The steady wind on this map, times the player's own Grass Wind: the grass, the moss, the trees and the dust."};
 constexpr Row soundRows[] = {
     {"sound", "Rain Volume", "%.2fx", "How loud the rain is heard, times the usual."},
     {"drops", "Single Drops", "%.2fx", "How often a single drop is heard close by, times the usual. 0: never."},
+    {"windsound", "Wind Volume", "%.2fx", "How loud the wind and its gusts are heard, times the usual. 0: silent."},
 };
 
 struct Spot
@@ -466,6 +477,25 @@ void drawWindow()
         for (const Row& r : windRows)
         {
             slider(r);
+        }
+        for (const Row& r : gustRows)
+        {
+            slider(r);
+        }
+        ImGui::BeginDisabled(!gusts::gusty());
+        if (button("Gust Now", "The next gust at once."))
+        {
+            gusts::blowNow();
+        }
+        ImGui::EndDisabled();
+        if (gusts::gusty())
+        {
+            const float  now = gusts::strongNow();
+            const double in  = gusts::nextIn();
+            ImGui::SameLine();
+            ImGui::ProgressBar(now, ImVec2{120.f, 0.f}, "");
+            ImGui::SameLine();
+            ImGui::TextDisabled(in > 0.0 ? "now %.2f, the next in %.0f s" : "now %.2f", static_cast<double>(now), in);
         }
         ImGui::SeparatorText("Sound");
         for (const Row& r : soundRows)

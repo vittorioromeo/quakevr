@@ -1675,6 +1675,40 @@ void endStills(refdef_t& view)
     deleteSceneTargets(stills.targets);
 }
 
+bool fillEyes(Backend& be, const glm::vec3& colour)
+{
+    const bool   layered = be.eyeImageLayers() == 2;
+    const GLuint bound   = GL_BoundDrawFramebuffer();
+    GLuint       fbo     = 0;
+    int          filled  = 0;
+    GLfloat      before[4]{};
+    glGetFloatv(GL_COLOR_CLEAR_VALUE, before); // (mid-load: its own state put back)
+    const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
+    GL_GenFramebuffersFunc(1, &fbo);
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
+    glDisable(GL_SCISSOR_TEST);
+    glClearColor(colour.r, colour.g, colour.b, 1.f);
+    for (int eye = 0; eye < 2; eye++)
+    {
+        be.setEyeImageRect(eye, 0, 0);
+        if (const unsigned image = be.acquireEyeImage(eye))
+        {
+            attachEyeImage(image, eye, layered);
+            glClear(GL_COLOR_BUFFER_BIT);
+            be.releaseEyeImage(eye);
+            filled++;
+        }
+    }
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, bound);
+    GL_DeleteFramebuffersFunc(1, &fbo);
+    glClearColor(before[0], before[1], before[2], before[3]);
+    if (scissor)
+    {
+        glEnable(GL_SCISSOR_TEST);
+    }
+    return filled == 2;
+}
+
 bool isStill()
 {
     return stills.drawing;

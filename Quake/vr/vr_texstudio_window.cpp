@@ -950,7 +950,12 @@ void drawLook()
             &Look::relief,
             textweaks::maxRelief,
             "How deep its bumps look, times (0: flat). It needs a relief map (the second picture).");
-    if (button("Reset Look", "reset_look", "All four back to as made."))
+    lookRow("Puddles",
+            "puddles",
+            &Look::puddles,
+            textweaks::maxPuddles,
+            "How much of it the rain floods, times the map's Puddles (1: automatic, by its relief; 0: never). Seen at once where it rains.");
+    if (button("Reset Look", "reset_look", "All five back to as made."))
     {
         editOnce(GroupLook, "Reset Look", [](Settings& s) { s.look = {}; });
     }

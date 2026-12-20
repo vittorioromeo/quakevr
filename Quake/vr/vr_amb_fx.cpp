@@ -15,6 +15,7 @@
 #include "vr_hash.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "tunables/vr_tunables_amb.hpp"
+#include "tunables/vr_tunables_misc_w.hpp"
 #include "vr_tunables_api.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -41,6 +42,7 @@
 #include "glquake.h"
 #include "host.h"
 #include "vr_gravity.hpp"
+#include "vr_wind.hpp"
 #include "sys.h"
 
 namespace qvr::ambfx
@@ -146,16 +148,19 @@ constexpr float LEVEL_DIST[4] = {0.f, 0.6f, 0.8f, 1.f};
 }
 
 // The wind (Debug > Tunables > Graphics > Ambient > Wind): the grass shader's direction, slow gusts.
-[[nodiscard]] glm::vec3 windNow()
+// The map's gusts (vr_wind.hpp) carry them too.
+[[nodiscard]] glm::vec3 windNow(const glm::vec3& head)
 {
     const float w = za::clamp(vr_amb_wind.value, 0.f, 200.f);
     if (w <= 0.f)
     {
         return glm::vec3{0.f};
     }
-    const float t    = static_cast<float>(cl.time);
-    const float gust = 0.65f + 0.35f * za::sin(t * 0.37f + 2.f * za::sin(t * 0.13f));
-    return glm::vec3{0.82f, 0.57f, 0.f} * (w * gust * 1.0193f); // (|(0.82, 0.57)| = 0.9987: unit length)
+    const float     t     = static_cast<float>(cl.time);
+    const float     gust  = 0.65f + 0.35f * za::sin(t * 0.37f + 2.f * za::sin(t * 0.13f));
+    const glm::vec2 blown = gusts::at(glm::vec2{head}) * za::clamp(vr_wind_dust.value, 0.f, 500.f);
+    return glm::vec3{0.82f, 0.57f, 0.f} * (w * gust * 1.0193f) + // (|(0.82, 0.57)| = 0.9987: unit length)
+           glm::vec3{blown, 0.f};
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1165,7 +1170,7 @@ void frame(const glm::vec3& head)
     QVR_PROFILE("ambient fx");
     const double t0 = Sys_DoubleTime();
 
-    const glm::vec3 wind = windNow();
+    const glm::vec3 wind = windNow(head);
     int             budget[EffectCount];
     float           dist[EffectCount], keep[EffectCount], rateMul[EffectCount];
     const float baseDist[EffectCount] = {vr_amb_ember_distance.value, vr_amb_steam_distance.value, vr_amb_drip_distance.value};

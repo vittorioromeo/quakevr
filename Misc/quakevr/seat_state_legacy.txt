@@ -256,6 +256,7 @@ Quake/gl_texmgr.c|lodbias 1
 Quake/gl_texmgr.c|normalmap_generated 1
 Quake/gl_texmgr.c|normalmap_kind 1
 Quake/gl_texmgr.c|normalmap_of 1
+Quake/gl_texmgr.c|normalmap_puddles 1
 Quake/gl_texmgr.c|normalmap_worldwidth 1
 Quake/gl_texmgr.c|numgltextures 1
 Quake/gl_texmgr.c|softemu 1
@@ -2264,6 +2265,8 @@ Quake/vr/vr_gameplaypresets_server.cpp|@qcvm 1
 Quake/vr/vr_gameplaypresets_server.cpp|@sv 2
 Quake/vr/vr_gatepicture.cpp|@cl_seat 2
 Quake/vr/vr_gatepicture.cpp|@r_refdef 1
+Quake/vr/vr_gatetransition.cpp|@cl_seat 1
+Quake/vr/vr_gatetransition.cpp|@r_refdef 1
 Quake/vr/vr_gearlights.cpp|@cl 1
 Quake/vr/vr_gearlights.cpp|@cls 3
 Quake/vr/vr_gearlights.cpp|state 1
@@ -3474,7 +3477,7 @@ Quake/vr/vr_ragtool.cpp|tool 1
 Quake/vr/vr_ragtool_client.cpp|@cl 3
 Quake/vr/vr_ragtool_client.cpp|@r_refdef 1
 Quake/vr/vr_rain.cpp|@cl 4
-Quake/vr/vr_rain.cpp|@r_refdef 1
+Quake/vr/vr_rain.cpp|@r_refdef 2
 Quake/vr/vr_rainmap.cpp|@cl 6
 Quake/vr/vr_rainmap.cpp|@cl_entities 2
 Quake/vr/vr_rainmap.cpp|@cls 1
@@ -4164,6 +4167,7 @@ Quake/vr/vr_tracy.cpp|snapshotting 1
 Quake/vr/vr_tracy.cpp|sourceLock 1
 Quake/vr/vr_tracy.cpp|sources 1
 Quake/vr/vr_tracy.cpp|tail 1
+Quake/vr/vr_treesway.cpp|@cl 1
 Quake/vr/vr_tunables.cpp|tunables 1
 Quake/vr/vr_twohand.cpp|@cl 10
 Quake/vr/vr_twohand.cpp|@seat::current 1
@@ -4381,11 +4385,13 @@ Quake/vr/vr_weaponwheel.cpp|@cls 8
 Quake/vr/vr_weaponwheel.cpp|@seat::current 1
 Quake/vr/vr_weaponwheel_server.cpp|@qcvm 1
 Quake/vr/vr_weaponwheel_server.cpp|@sv 3
-Quake/vr/vr_weather.cpp|@cl 8
+Quake/vr/vr_weather.cpp|@cl 6
 Quake/vr/vr_weather.cpp|@cls 1
 Quake/vr/vr_weather.cpp|@r_refdef 1
-Quake/vr/vr_weather_test.cpp|@cl 3
+Quake/vr/vr_weather_test.cpp|@cl 9
+Quake/vr/vr_weather_test.cpp|@cl_entities 1
 Quake/vr/vr_weather_test.cpp|@cls 3
+Quake/vr/vr_weather_test.cpp|@r_refdef 1
 Quake/vr/vr_weatherstudio.cpp|@cl 3
 Quake/vr/vr_weatherstudio.cpp|@cls 2
 Quake/vr/vr_weatherstudio.cpp|@r_refdef 1
@@ -4395,11 +4401,17 @@ Quake/vr/vr_weight.cpp|@seat::current 2
 Quake/vr/vr_weight.cpp|traceFile 1
 Quake/vr/vr_weight_diag.cpp|@sv 3
 Quake/vr/vr_weight_server.cpp|@sv 2
+Quake/vr/vr_wetlights.cpp|@cl 5
+Quake/vr/vr_wetlights.cpp|@cl_entities 1
+Quake/vr/vr_wetlights.cpp|@loop:for(inti=1;i<cl.num_entities;++i) 1
+Quake/vr/vr_wetlights.cpp|@r_refdef 2
+Quake/vr/vr_wind.cpp|@cl 2
 Quake/vr/vr_window.cpp|camera 1
 Quake/vr/vr_window.cpp|currentEye 1
 Quake/vr/vr_window.cpp|currentView 1
 Quake/vr/vr_window.cpp|filter 1
 Quake/vr/vr_window.cpp|widest 1
+Quake/vr/vr_windsound.cpp|@cls 1
 Quake/vr/vr_worldarrays.cpp|@cl 1
 Quake/vr/vr_worldarrays.cpp|st 1
 Quake/vr/vr_worldrelight.cpp|@cl 2
@@ -4420,8 +4432,9 @@ Quake/vr/vr_worldui.cpp|@r_refdef 30
 Quake/vr/vr_worldui.cpp|@seat::current 3
 Quake/vr/vr_wound_hosted.cpp|@qcvm 1
 Quake/vr/vr_wound_hosted.cpp|@sv 6
-Quake/vr/vr_wounds.cpp|@cl 82
-Quake/vr/vr_wounds.cpp|@cl_entities 36
+Quake/vr/vr_wounds.cpp|@cl 85
+Quake/vr/vr_wounds.cpp|@cl_entities 38
+Quake/vr/vr_wounds.cpp|@loop:for(inti=1;i<=cl.maxclients;i++) 1
 Quake/vr/vr_wounds.cpp|@loop:for(inti=1;i<cl.num_entities&&!caps.empty();i++) 1
 Quake/vr/vr_wounds.cpp|@loop:for(intnum=1;num<cl.num_entities;num++) 1
 Quake/vr/vr_wounds.cpp|@loop:for(intnum=cl.maxclients+1;num<cl.num_entities&&s.doneCount<splashThings;num++) 1
@@ -4460,8 +4473,9 @@ Quake/vr/vr_wounds.cpp|reopened 1
 Quake/vr/vr_wounds.cpp|rng 1
 Quake/vr/vr_wounds.cpp|washStencil 1
 Quake/vr/vr_wounds.cpp|washStencilSize 1
-Quake/vr/vr_wounds_diag.cpp|@cl 16
+Quake/vr/vr_wounds_diag.cpp|@cl 29
 Quake/vr/vr_wounds_diag.cpp|@cl_entities 7
+Quake/vr/vr_wounds_diag.cpp|@cls 3
 Quake/vr/vr_wounds_diag.cpp|@currentCtx 1
 Quake/vr/vr_wounds_diag.cpp|@loop:for(inti=1;i<cl.num_entities;i++) 3
 Quake/vr/vr_wounds_diag.cpp|@r_refdef 15
@@ -4984,6 +4998,7 @@ reviewed:Quake/vr/vr_drillfx.cpp|rng 1
 reviewed:Quake/vr/vr_drillsound.cpp|st 1
 reviewed:Quake/vr/vr_drillsound.cpp|voices 1
 reviewed:Quake/vr/vr_drillspin.cpp|spins 1
+reviewed:Quake/vr/vr_drips.cpp|rainLevel 1
 reviewed:Quake/vr/vr_dynamite_fx.cpp|state 1
 reviewed:Quake/vr/vr_dynres.cpp|playerChoices 1
 reviewed:Quake/vr/vr_edictindex.cpp|physCheck 1
@@ -5796,10 +5811,10 @@ reviewed:Quake/vr/vr_water.cpp|uiTestWet 1
 reviewed:Quake/vr/vr_water.cpp|viewTest 1
 reviewed:Quake/vr/vr_weaponfx.cpp|lastPelletBurst 1
 reviewed:Quake/vr/vr_weaponwheel.cpp|test 1
-reviewed:Quake/vr/vr_weather.cpp|mirrored 1
 reviewed:Quake/vr/vr_weather.cpp|state 1
 reviewed:Quake/vr/vr_weather_test.cpp|test 1
 reviewed:Quake/vr/vr_weatherstudio.cpp|win 1
+reviewed:Quake/vr/vr_wetlights.cpp|state 1
 reviewed:Quake/vr/vr_window.cpp|third 1
 reviewed:Quake/vr/vr_worldrelight.cpp|carveCells 1
 reviewed:Quake/vr/vr_worldrelight.cpp|state 1
@@ -5821,5 +5836,6 @@ reviewed:Quake/vr/vr_wounds.cpp|otherSeatNow 1
 reviewed:Quake/vr/vr_wounds.cpp|ownDrawnProbe 1
 reviewed:Quake/vr/vr_wounds.cpp|seatHealth 1
 reviewed:Quake/vr/vr_wounds.cpp|sharedMasks 1
+reviewed:Quake/vr/vr_wounds_diag.cpp|rainTest 1
 reviewed:Quake/vr/vr_wounds_internal.hpp|splashesHeld 1
 reviewed:Quake/vr/vr_wounds_net.cpp|queue 1

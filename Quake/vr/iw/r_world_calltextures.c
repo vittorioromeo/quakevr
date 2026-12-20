@@ -46,6 +46,8 @@ static unsigned R_BModelTextures (texture_t *t, gltexture_t **tx, gltexture_t **
 	*nm = TexMgr_NormalMap (*tx); // QVR: or an external pack's, its specular map, its glow hidden (vr/vr_extmaps.cpp)
 	extflags = VR_ExtMapsCall (*tx && t ? t : NULL, nm, spec, fb, extmat);
 	VR_PBRStrength (*nm, &extmat[0], &extmat[3]); // QVR: independent component provenance after authored pack selection
+	if (TexMgr_NormalMapWaterOnly (*nm)) // QVR: a sharp texture's heights are the wet ground's alone: no parallax on it
+		extmat[3] = 0.f;
 	return extflags;
 }
 

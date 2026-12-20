@@ -192,6 +192,10 @@ bright). The engine picks one of the three at random (`vr_shootlights_client.cpp
 | `glass_break2.wav` | the same | [558969](https://freesound.org/people/sandb1ns/sounds/558969/): *Fluorescent Lightbulb Break.wav*, sandb1ns | 0.00-1.25 |
 | `glass_break3.wav` | the same | [365097](https://freesound.org/people/filmsndfx/sounds/365097/): *Fluorescent Bulb Drop_Empty Room.wav*, filmsndfx | 0.40-1.75 |
 
+### Wind sounds (`quakevr/sound/vr/weather/wind_bed.wav`, `quakevr/sound/vr/weather/wind_gust.wav`)
+
+Ours, synthesised by `Misc/quakevr/make_wind_sounds.py` (2026-12-19): a stand-in until recordings are picked.
+
 ### Rain sounds (`quakevr/sound/vr/weather/*.wav`)
 
 The rain (2026-12-19; he picked them by ear). Recordings from [Freesound](https://freesound.org), all released under

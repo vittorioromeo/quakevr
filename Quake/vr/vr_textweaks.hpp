@@ -1,7 +1,9 @@
 // vr_textweaks.hpp -- any map texture's look changed by hand (textweaks): its brightness, contrast, saturation and
 // relief strength, kept in quakevr/data/texture_tweaks.txt (vr_textweaks_file) and edited in the Texture Tweaks window
 // (vr_texstudio, vr_texstudio_window.cpp) or with vr_textweak. One line a texture, sorted, only what is set:
-//   <texture> [brightness <x>] [contrast <x>] [saturation <x>] [relief <x>]
+//   <texture> [brightness <x>] [contrast <x>] [saturation <x>] [relief <x>] [puddles <x>]
+//
+// (puddles is no look of the texture's own: how much of it the rain's puddles flood, vr_puddles.hpp; not baked)
 //
 // Baked, not drawn: the numbers go into the texture's texels as they are uploaded (gl_texmgr.c: the colours before the
 // mipmaps are made, the normal map's slopes and heights before its own), so no shader, call or frame knows of them; a
@@ -29,13 +31,15 @@ struct Look
     float contrast{1.f}; // ... spread about its mean, times (0 flat)
     float sat{1.f};      // ... their saturation, times (0 grey)
     float relief{1.f};   // its normal map's slopes and its heights' depth, times (0 flat)
+    float puddles{1.f};  // a map's Puddles on it, times (1 automatic: vr_puddles.hpp)
 };
 [[nodiscard]] bool isDefault(const Look& l);
 [[nodiscard]] bool same(const Look& a, const Look& b);
 [[nodiscard]] Look clamped(const Look& l); // in their ranges, two decimals (as the file keeps them)
 
-constexpr float maxColour = 4.f; // each colour number's and the relief's most
-constexpr float maxRelief = 4.f;
+constexpr float maxColour  = 4.f; // each colour number's and the relief's most
+constexpr float maxRelief  = 4.f;
+constexpr float maxPuddles = 2.f;
 
 // The longest texture name kept (a miptex's 16 letters) and its end.
 constexpr int nameSize = 17;

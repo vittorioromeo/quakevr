@@ -1779,8 +1779,11 @@ za::Vector<Item> pageDebugReports()
                   "turned and W, A, S and D walked. Ends on \"texstudio: N passed, M failed\"."),
         command("Weather Test", "vr_weather_test")
             .help("vr_weather_test: on a map with sky and a roof (vrstart): the weather file saved and read again, no drop "
-                  "under a roof, a roof blown open rained through, Rain off, the Weather Studio's buttons; in a file of its "
+                  "under a roof, the gusts of wind as asked, a roof blown open rained through, Rain off, the Weather Studio's buttons; in a file of its "
                   "own. Ends on \"weather_test: N passed, M failed\"."),
+        command("Wind: Gust Now", "vr_wind gust")
+            .help("vr_wind gust: the map's next gust of wind at once (on a map whose weather has gusts: vrstart). vr_wind "
+                  "alone tells the last one and the next."),
         command("Rain: Info", "vr_rain_info").help("vr_rain_info: the drops in this view, and whether it rains where you stand."),
         command("Texture Tweaks: Bake Test", "vr_textweaks_test")
             .help("vr_textweaks_test: the looks' maths, file and families, and a texture of this map baked and put back, its "
@@ -3365,6 +3368,8 @@ za::Vector<Item> pageDebugTools()
             .help("A wound across the hand/arm seam, starting on the main arm."),
         command("Wash a Quarter Off", "vr_gore_wash_test 0.25")
             .help("vr_gore_wash_test 0.25: a quarter of the blood washed off your hands and body at once, as water over them (Gore > Bloody Hands and Washing); hurt, your wounds re-open after, bleeding back in (Re-open Bleed)."),
+        command("Rain Wash Test", "vr_gore_rain_test")
+            .help("vr_gore_rain_test: on a map with rain and a roof (vrstart): blood put on you, kept under the roof, washed off in the rain, your wounds open again once you are dry (about a minute; it moves you and sets your health)."),
         command("Wash All Off", "vr_gore_wash_test 1")
             .help("vr_gore_wash_test 1: all the blood washed off your hands and body at once; hurt, your wounds re-open after, bleeding back in over Re-open Bleed (watch them with Bloody Hands and Washing)."),
         command("Blood from a Blow", "vr_gore_spatter_test blow")

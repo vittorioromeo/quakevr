@@ -110,12 +110,10 @@ RAVINE_IN, RAVINE_OUT, RAVINE_BED = 64, 175, -56
 
 # Deep water close by the shore (the diving board): (x, y, r)
 DEEP = [(1160, -1110, 260)]
-
 # ---- the places along the path (see the header)
 PIER = dict(x=-1200, y0=-850, y1=-1370, z=24, w=104)
 ARRIVAL = (-1170, -760)
 STAIR1 = dict(cx=-1200, cy=-500, dx=0, dy=-1, zb=16, zt=112, run=12, w=96)   # (its top edge, the way down)
-GATE_SIGN = dict(y=46 - 24, z=112 + 16 + 182, half=84, tall=34)             # the board over the gate (its front's y, foot)
 TERRACE = dict(x=-1150, y=-150, r=232, rx=280, z=112)  # (an ellipse: r north-south, rx east-west; hubladder)
 GATE = dict(x=-1150, y=46)                                                  # the teleporter (faces south)
 # the Next Run panel (runpanel, his words 2026-12-03: the run setup immersive in VR): a tall menu panel on a stone slab
@@ -709,13 +707,20 @@ def sign_wood(axis, z, key="sign"):
     return t
 
 
-def chamfer_box(x0, y0, z0, x1, y1, z1, c, tex):
+def no_moss(normal, _centre):
+    """`tex_for` of what overhangs cut words (a name plate, a save's board): iron on its faces that look down. The
+    engine hangs moss and roots by itself under stone and wood (vr_amb_moss.cpp, quakevr/ambient_moss.txt), across the
+    words; none under metal."""
+    return T("iron", scale=0.5) if normal[2] < -0.3 else None
+
+
+def chamfer_box(x0, y0, z0, x1, y1, z1, c, tex, tex_for=None):
     pts = []
     for x, sx in ((x0, 1), (x1, -1)):
         for y, sy in ((y0, 1), (y1, -1)):
             for z, sz in ((z0, 1), (z1, -1)):
                 pts += [(x + sx * c, y, z), (x, y + sy * c, z), (x, y, z + sz * c)]
-    return hull(pts, tex)
+    return hull(pts, tex, tex_for)
 
 
 def post(out, x, y, z0, z1, r=4, square=True, tex=None):
@@ -886,18 +891,19 @@ def build_arrival(mw):
     # the quick-start stand: a panel on two posts, facing south
     qx, qy = QUICK
     out.append(box(qx - 40, qy - 4, g + 6, qx + 40, qy + 4, g + 104, sign_wood((1, 0, 0), g + 55)))
-    out.append(box(qx - 50, qy - 6, g + 104, qx + 50, qy + 6, g + 110, wood("beam", (1, 0, 0))))  # (its words: hubtext)
+    out.append(box(qx - 50, qy - 6, g + 104, qx + 50, qy + 6, g + 110, wood("beam", (1, 0, 0)), no_moss))  # (its words: hubtext)
     for sx in (-44, 44):
         post(out, qx + sx, qy, g - 10, g + 104, 4)
     # the Continue lectern, left of the stand (its button: build_entities' last entity), as the campaigns' lecterns
     cx, cy = CONTINUE_STAND
     hw = LECTERN_HALF
     out.append(chamfer_box(cx - hw, cy, g - 6, cx + hw, cy + 22, g + 62, 2, T("block", scale=0.5)))
-    out.append(chamfer_box(cx - hw - 3, cy - 3, g + 62, cx + hw + 3, cy + 25, g + 68, 2, T("trim", scale=0.5)))
+    out.append(chamfer_box(cx - hw - 3, cy - 3, g + 62, cx + hw + 3, cy + 25, g + 68, 2, T("trim", scale=0.5),
+                           no_moss))
     # a board on it, on two iron straps: the save's map, campaign and age are cut into it (build_entities)
     bw, z0, z1 = SAVE_BOARD["half"], g + 68 + SAVE_BOARD["foot"], g + 68 + SAVE_BOARD["foot"] + SAVE_BOARD["tall"]
     out.append(box(cx - bw, cy + 6, z0, cx + bw, cy + 10, z1, sign_wood((1, 0, 0), (z0 + z1) / 2)))
-    out.append(box(cx - bw - 2, cy + 4, z1, cx + bw + 2, cy + 12, z1 + 3, wood("beam", (1, 0, 0))))
+    out.append(box(cx - bw - 2, cy + 4, z1, cx + bw + 2, cy + 12, z1 + 3, wood("beam", (1, 0, 0)), no_moss))
     for k in (-1, 1):
         out.append(box(cx + k * 13 - 1.5, cy + 10, g + 68, cx + k * 13 + 1.5, cy + 12, z1, T("iron", scale=0.5)))
     # a campfire's ring of stones
@@ -1043,20 +1049,10 @@ def build_terrace(mw):
                 for yy in (gy - 15, gy + 15):
                     q.append((gx + rr * math.cos(a), yy, spring + rr * math.sin(a)))
         out.append(hull(q, T("block", mode="face", scale=0.5)))
-    # its sign (hubtext): a board hung before the arch's crown on two iron straps; its words are cut into it
-    sx0, sx1, sy, sz = gx - GATE_SIGN["half"], gx + GATE_SIGN["half"], GATE_SIGN["y"], GATE_SIGN["z"]
-    out.append(box(sx0, sy, sz, sx1, sy + 4, sz + GATE_SIGN["tall"], sign_wood((1, 0, 0), sz + GATE_SIGN["tall"] / 2)))
-    for k in (-1, 1):
-        kx = gx + k * 62
-        out.append(box(kx - 3, sy - 1, sz - 2, kx + 3, sy + 5, sz + GATE_SIGN["tall"] + 2, T("iron", scale=0.5)))
-        out.append(box(kx - 2, gy - 12, spring + 28, kx + 2, gy - 8, sz + GATE_SIGN["tall"] - 4, T("iron", scale=0.5)))
-        for az in (sz + 5, sz + GATE_SIGN["tall"] - 9):  # (its bars stand on the arch's shoulders)
-            out.append(box(kx - 2, sy + 5, az, kx + 2, gy - 12, az + 4, T("iron", scale=0.5)))
-        # ... and a lantern hung before each end, that lights the words from below
-        out.append(box(gx + k * 76 - 1, sy - 24, sz + 14, gx + k * 76 + 1, sy, sz + 16, T("iron", scale=0.5)))
-        lantern(mw, out, gx + k * 76, sy - 22, sz - 4, 90, hang=8, side=(-k, 0))
-    # (the lanterns' light on the words: from between them, theirs grazes the board)
-    ent(mw, "light", gx, sy - 56, sz - 12, light=230, _color="1 0.75 0.45", wait=0.9)
+    # (no sign over it, nor its lanterns: hubgate, his words 2026-12-19, "keep the portal as the centerpiece"; the
+    # welcome board says how it is used)
+    # (the warm light on its stones that the lanterns gave: without it the arch is dull from the terrace)
+    ent(mw, "light", gx, gy - 92, z + 176, light=250, _color="1 0.75 0.45", wait=0.9)
     # the portal's surface: the opening (a rectangle with a half circle on top), not solid
     q = []
     for yy in (gy - 1, gy + 1):
@@ -1080,7 +1076,7 @@ def build_terrace(mw):
     for lx in LECTERNS_X:
         out.append(chamfer_box(gx + lx - hw, LECTERN_Y, z, gx + lx + hw, LECTERN_Y + 22, z + 62, 2, T("block", scale=0.5)))
         out.append(chamfer_box(gx + lx - hw - 3, LECTERN_Y - 3, z + 62, gx + lx + hw + 3, LECTERN_Y + 25, z + 68, 2,
-                               T("trim", scale=0.5)))
+                               T("trim", scale=0.5), no_moss))
 
 
 def build_bridge(mw):
@@ -1631,6 +1627,8 @@ PINE_SCALE = 0.75     # units a texel: the hub's planks' and logs' (wood()); the
 PINE_STYLES = ("now", "tiers", "boughs", "cards")
 BOUGH_CLEAR = 66      # the lowest a bough's tip hangs over the ground
 DEAD_PINES = (9, 31)  # (which of them have died, counted from 1)
+CARD_PICS = {"bough": (80, 96), "twig": (32, 32)}  # the cut-out boughs' pictures (make_hubpine_textures.py): texels
+CARD_TIERS = 1.0      # the cut-out boughs' tiers, times the solid ones' spacing (1.2: cheaper, the crown more open near by)
 
 
 def between(p, q, t):
@@ -1668,7 +1666,8 @@ def bough(root, d, ln, half, droop, cards):
     if not cards:
         return hull(pts + [at(0.05, 0, -half * 0.45)], T("oldneedles", mode="grain", axis=d, scale=PINE_SCALE,
                                                          uoff=round(root[0]) % 64, voff=round(root[1]) % 64))
-    key, w, h = ("bough", 48, 96) if ln > 45 else ("twig", 16, 32)
+    key = "bough" if ln > 45 else "twig"
+    w, h = CARD_PICS[key]
     su, sv = 2.0 * half / w, ln / h
     # the picture laid from above: its foot at the root, its head at the tip, the stem under the ridge
     u, v = s, mul(d, -1)
@@ -1678,9 +1677,13 @@ def bough(root, d, ln, half, droop, cards):
 
 def old_pine(wood_out, leaf_out, x, y, g, h, rnd, style, dead=False):
     """An old pine: a slightly crooked, tapering trunk with roots, a few bare branches under an uneven crown, whose tiers
-    of drooping boughs leave gaps against the sky. Only the trunk (and the crown's dark heart) is solid: what is thin
-    goes to `leaf_out`, func_illusionary (nothing snags on it). The crown by `style`: "tiers" crossed lopsided
-    pyramids, "boughs" a bough at a time of solid needles, "cards" the same boughs with their needles cut out."""
+    of drooping boughs leave gaps against the sky. Only the trunk is solid ("boughs": and the crown's dark heart): what
+    is thin goes to `leaf_out`, func_illusionary (nothing snags on it). The crown by `style`: "tiers" crossed lopsided
+    pyramids, "boughs" a bough at a time of solid needles, "cards" needles cut out of boughs half again as wide, three a
+    tier, spread evenly, none missing; the heart slimmer, and with them (out of the world's BSP, which its slanted planes
+    cut up): the Quest pays for every triangle (ROUND28 "lightpines"). What sways in the wind goes by a bough's texture
+    name and its one placement (bough())."""
+    cards = style == "cards"
     bark = T("oldbark", mode="face", scale=PINE_SCALE, uoff=rnd.randrange(64), voff=rnd.randrange(64))
     rt = h * rnd.uniform(0.030, 0.038) + 1
     lean = rnd.uniform(0, 2 * math.pi)
@@ -1743,7 +1746,7 @@ def old_pine(wood_out, leaf_out, x, y, g, h, rnd, style, dead=False):
     while z < h * 0.90:
         f = (z - low) / (h - low)
         tiers.append((g + z, wide * (1 - f) ** 0.72 * rnd.uniform(0.82, 1.15) + 7))
-        z += h * (0.122 - 0.05 * f) * rnd.uniform(0.8, 1.25) * (1.25 if style == "tiers" else 1)
+        z += h * (0.122 - 0.05 * f) * rnd.uniform(0.8, 1.25) * {"tiers": 1.25, "cards": CARD_TIERS}.get(style, 1)
     needles_tex = T("oldneedles", mode="face", scale=PINE_SCALE, uoff=rnd.randrange(64), voff=rnd.randrange(64))
     top = (axis[3][0], axis[3][1], g + h)
     if style == "tiers":
@@ -1763,30 +1766,32 @@ def old_pine(wood_out, leaf_out, x, y, g, h, rnd, style, dead=False):
         # the dark heart: what shows between the boughs is needles, not sky all the way through
         m = trunk_at(g + low + (h - low) * 0.5)
         b = trunk_at(g + low)
-        rings = [((b[0], b[1], b[2] - 4), rt * 0.8), ((b[0], b[1], b[2] + wide * 0.22), wide * 0.34), (m, wide * 0.17),
+        rings = [((b[0], b[1], b[2] - 4), rt * 0.8), ((b[0], b[1], b[2] + wide * 0.22), wide * (0.26 if cards else 0.34)),
+                 (m, wide * (0.13 if cards else 0.17)),
                  (trunk_at(g + h * 0.93), 2.0)]
+        heart_out = leaf_out if cards else wood_out
         for (p, rp), (q, rq) in zip(rings, rings[1:]):
-            wood_out.append(taper(p, q, rp, rq, 6, needles_tex, phase + 0.5))
+            heart_out.append(taper(p, q, rp, rq, 5 if cards else 6, needles_tex, phase + 0.5))
         a = lean
         for i, (tz, r) in enumerate(tiers):
-            n = 6 if i < 2 else 5 if r > h * 0.12 else 4
+            n = 3 if cards else 6 if i < 2 else 5 if r > h * 0.12 else 4
             a += math.pi / n + rnd.uniform(-0.2, 0.2)
             for j in range(n):
-                if i and rnd.random() < 0.10:
+                if i and rnd.random() < 0.10 and not cards:
                     continue                                   # a bough lost to a storm
-                b = a + 2 * math.pi * (j + rnd.uniform(-0.18, 0.18)) / n
+                b = a + 2 * math.pi * (j + rnd.uniform(-0.18, 0.18) * (0.4 if cards else 1)) / n
                 ln = r * rnd.uniform(0.78, 1.18)
                 p = trunk_at(tz + rnd.uniform(-0.1, 0.1) * r)
-                half = ln * rnd.uniform(0.30, 0.38) * (1.15 if style == "cards" else 0.85)
+                half = ln * rnd.uniform(0.30, 0.38) * (1.75 if cards else 0.85)
                 droop = ln * rnd.uniform(0.42, 0.68)
                 d, root = (math.cos(b), math.sin(b), 0.0), (p[0], p[1], p[2] + ln * 0.25)
                 # over the heads of those who walk under it: uphill it hangs less, or it isn't there
                 droop = min(droop, root[2] - BOUGH_CLEAR - height(p[0] + d[0] * ln, p[1] + d[1] * ln))
                 if droop > ln * 0.1:
-                    leaf_out.append(bough(root, d, ln, half, droop, style == "cards"))
+                    leaf_out.append(bough(root, d, ln, half, droop, cards))
     # the leader: a thin spike on top
     p = trunk_at(g + h * 0.89)
-    wood_out.append(taper(p, top, h * 0.020 + 1, 0.7, 4, needles_tex, phase))
+    (leaf_out if cards else wood_out).append(taper(p, top, h * 0.020 + 1, 0.7, 4, needles_tex, phase))
     split(wood_out)
     split(leaf_out)
 
@@ -1955,7 +1960,7 @@ def name_plate(mw, x, y, z, angle, width, tall, board="sign"):
     def piece(u0, u1, v0, v1, o0, o1, tex):  # along the panel, up, out of it
         xs = (x - dx * o0 + dy * u0, x - dx * o1 + dy * u1)
         ys = (y - dy * o0 + dx * u0, y - dy * o1 + dx * u1)
-        out.append(box(min(xs), min(ys), z + v0, max(xs), max(ys), z + v1, tex))
+        out.append(box(min(xs), min(ys), z + v0, max(xs), max(ys), z + v1, tex, no_moss))  # (or it hangs over the button)
 
     w, h = width / 2, tall / 2
     piece(-w, w, -h, h, 0, PLATE_OUT, sign_wood((abs(dy), abs(dx), 0), z, board))
@@ -2084,8 +2089,8 @@ def build_entities(mw):
     sign(mw, "WELCOME TO QUAKE VR", wx, wy - 3, 14 + 105, 270, 122, 9)
     # (read looking north, as the pier is left: the steps ahead, the hut and the range east. Nothing on the controls)
     # (a plank each, so that no joint runs through a line; both as large as the longest line lets them be)
-    sign(mw, N.join(["Up the steps:", "the campaigns."]), wx, wy - 3, 14 + 81.5, 270, 122, 20, "0.54")
-    sign(mw, N.join(["To the right: the settings", "and the firing range."]), wx, wy - 3, 14 + 60, 270, 122, 18, "0.54")
+    sign(mw, N.join(["Up the steps: press a", "campaign's stone, then", "step into the portal."]), wx, wy - 3, 14 + 84, 270, 122, 28, "0.54")
+    sign(mw, N.join(["To the right: the settings", "and the firing range."]), wx, wy - 3, 14 + 59.5, 270, 122, 17, "0.54")
     qx, qy = QUICK
     sign(mw, "NEW HERE?", qx, qy - 4, 14 + 98, 270, 74, 8)
     sign(mw, N.join(["The tutorial", "teaches the basics;", "calibration fits", "the game to you."]), qx, qy - 4, 14 + 77.5, 270, 75, 26)
@@ -2102,9 +2107,6 @@ def build_entities(mw):
         # (a brazier's light turns the pale board cream and its charred letters brown: the plates beside one are darker)
         button(mw, label, cmd, cx, LECTERN_Y, zb + 42, 90, plate=LECTERN_PLATE, board="signdark" if lx in FIRE_PLATES else "sign")
     # (no boards over the row: the mods' "MODS" / "MOD AND ARENA" and the campaign data board went, his note 2026-11-23)
-    gs = GATE_SIGN
-    sign(mw, "CHOOSE A CAMPAIGN", gx, gs["y"], gs["z"] + 26, 270, 112, 10, "1.5")
-    sign(mw, "Press its stone, then step" + N + "into the teleporter.", gx, gs["y"], gs["z"] + 10.5, 270, 112, 13)
     tip(mw, "vs2_campaign", "Press a campaign's stone with your hand," + N + "then walk into the teleporter.",
         gx - 110, LECTERN_Y - 10, zb + 50, 220, target=CAMPAIGNS[0][1] + "\\n")
     # the Next Run panel (the engine's "Next Run" page: Run Setup's rows; a headset's and a flat screen's, the teleporter

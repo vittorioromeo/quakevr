@@ -781,6 +781,14 @@ void bloodyHand(int hand, float amount)
     }
 }
 
+void rainOnHand(int hand, float amount)
+{
+    if (hand >= 0 && hand < 2)
+    {
+        st.hands[hand].blood = za::max(0.f, st.hands[hand].blood - amount);
+    }
+}
+
 void frame(const hands::State& s, const avatar::HandPose* const drawnHands[2])
 {
     (void)s;

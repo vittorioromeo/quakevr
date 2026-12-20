@@ -18,6 +18,8 @@
 typedef struct clientseat_s clientseat_t; // client_seat.h
 #include "refdef.h"
 
+#include <glm/vec3.hpp>
+
 namespace qvr::gatepicture
 {
 
@@ -61,6 +63,13 @@ void setTaking(Taking taking);
 [[nodiscard]] const char* choiceTitle(int choice);
 [[nodiscard]] int         choiceCampaign(int choice); // the campaign it is played in
 [[nodiscard]] const char* firstMap(int choice);
+
+// For the step through the gate (vr_gatetransition.cpp): the gate's eye and the way through it (one of its two; false:
+// no gate on this map); the picture it shows, the caller's from then on (0: none; a texture as the gate's); which way
+// one faces who arrives on the map in play (false: not at its start point).
+[[nodiscard]] bool     gatePlace(glm::vec3& eye, glm::vec3& ahead);
+[[nodiscard]] unsigned carry();
+[[nodiscard]] bool     arrivalYaw(const clientseat_t& net, float& yaw);
 
 // `choice`'s picture was made anew (by another copy of the game): the hub's gate reads it again if it shows it.
 void refresh(int choice);

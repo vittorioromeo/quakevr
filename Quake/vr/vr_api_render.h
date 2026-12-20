@@ -486,6 +486,11 @@ extern "C"
     unsigned VR_GatePictureTexture(void); // the hub gate's picture of where it leads (0: none; vr_gatepicture.cpp)
     void     VR_GatePictureBefore(void);  // SCR_UpdateScreen: before the frame's views (the entities without the hands)
     void     VR_GatePictureAfter(void);   // ... and after them: the picture taken, read, shown
+    // Stepping into the hub's portal (vr_gatetransition.cpp).
+    int VR_GateTransitionFrame(void); // SCR_UpdateScreen: nonzero: the frame is not drawn (the load runs under the cover)
+    int  VR_GateTransitionBlending(void);      // V_UpdateBlend: the blend changes each frame
+    void VR_GateTransitionBlend(float* blend); // V_CalcBlend: the violet over the view's blend (rgba)
+    void VR_GateTransitionDraw(void); // R_RenderView, before VR_FlatLookApply: the picture over the window's view
     void VR_PortalAddPVS(byte* pvs,
                          const float org[3]); // ... what is round the gates' destinations, sent (SV_WriteEntitiesToClient)
     float VR_EntityGlow(
@@ -605,7 +610,8 @@ extern "C"
     // NORMALMAP_FILE: from an authored file (*_norm, or a *_bump's heights): a real shape, drawn at its own strength on
     // models (vr_normalmap_authored). NORMALMAP_SKIN: made from a model skin's colours (TexMgr_SkinToNormals: edges,
     // materials and larger forms, not brightness as height). NORMALMAP_TYPE: the first three. NORMALMAP_FLAT (set on
-    // loading): an authored map with NORMALMAP_HEIGHTS whose alpha is all 255, no heights (no parallax on it).
+    // loading): an authored map with NORMALMAP_HEIGHTS whose alpha is all 255, no heights (no parallax on it); or
+    // a made one whose heights are only the wet ground's (VR_PuddleHeights).
     // NORMALMAP_EXT: an external pack's (vr/vr_extmaps.cpp), its green turned to ours where its heights say it runs the
     // other way (vr_extmaps_green). NORMALMAP_RELIEF: a weapon made from another model's file (vr_skinrelief.cpp): its map
     // made from its skin as it uploads, in our baked maps' style and at their scale, drawn as an authored one (with FILE).
@@ -710,7 +716,8 @@ extern "C"
                             unsigned       flags,
                             const char*    name); // TexMgr_LoadImage32: its brightness, contrast, saturation
     void VR_TexTweakReliefBake(int id, unsigned char* rgba, int texels, qboolean heights); // TexMgr_Upload32: a normal map's
-    float          VR_TexTweakRelief(int id); // its relief's strength (1: as made)
+    float          VR_TexTweakRelief(int id);  // its relief's strength (1: as made)
+    float          VR_TexTweakPuddles(int id); // its puddles, times the map's (1: automatic)
     unsigned char* VR_TexTweakImage(const char*     file,
                                     int*            width,
                                     int*            height,
@@ -718,16 +725,31 @@ extern "C"
 #define QVR_GEOMOD_LOOKS 8 // CarveLook's rows: one a built-in (vr_geomod.hpp builtinTextureMax)
     unsigned VR_GeomodCallLook(const struct texture_s* t, float extmat[4]);
     void     VR_GeomodLooksFrame(float out[QVR_GEOMOD_LOOKS][4]);
-    int      VR_PBRNormal(struct gltexture_s*  base,
-                          const char*          image,
-                          const char*          shared,
-                          const unsigned char* data,
-                          enum srcformat       fmt,
-                          int                  worldwidth,
-                          int                  flags); // content-addressed world companions; authored components first
+
+    // The map's gusts of wind for the shaders (vr_wind.cpp; the frame data's Wind), each view.
+    void VR_WindFrame(float out[6][4]);
+    // The boughs of its trees (vr_treesway.cpp): found before the brush models' vertices are made; a vertex's pin and
+    // centre (glvert_t), changed on a bough's; whether the map has any (the cut-outs' draws read the two then).
+    struct qmodel_s;
+    void VR_TreeSwayPrepare(void);
+    void VR_TreeSwayVertex(const struct qmodel_s* m, int face, float* pin, float centre[3]);
+    int  VR_TreeSwayOn(void);
+    int  VR_PBRNormal(struct gltexture_s*  base,
+                      const char*          image,
+                      const char*          shared,
+                      const unsigned char* data,
+                      enum srcformat       fmt,
+                      int                  worldwidth,
+                      int                  flags); // content-addressed world companions; authored components first
     unsigned char* VR_PBRImage(const char* name, int* width, int* height, enum srcformat* fmt); // reloadable component composition
     void VR_PBRForget(struct gltexture_s* base);
-    int  VR_PBRGeneratedFlags(
+    // The water's levels on a height map (data's alpha, n texels): just dry, at its best, flooded, and how much the
+    // place noise shifts them; all 0: no heights (vr/vr_puddles.hpp). VR_PuddleCall: a draw call's numbers from them,
+    // for this map's Puddles and the texture's own (its tweak's number).
+    void VR_PuddleLevels(const byte* data, int n, float out[4]);
+    void VR_PuddleCall(const float levels[4], int tweak, float out[4]);
+    int VR_PuddleHeights(void); // the NORMALMAP_ flags of a made map whose heights only the water reads (no parallax); 0 on the Quest
+    int VR_PBRGeneratedFlags(
         const char* source); // TexMgr_LoadNormalMap: a new normal map's verified generated components (1 normal, 2 height)
     int  VR_PBREnabled(void); // vr_pbr: content companions, and an embedded world texture's authored _norm/_bump lookup
     void VR_PBRExternal(struct gltexture_s* base, const char* normal, char* path, size_t size);

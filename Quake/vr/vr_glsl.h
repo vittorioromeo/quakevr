@@ -178,7 +178,45 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
     "	vec4	SceneViewport; // QVR: the scene's viewport in its targets' pixels (x, y, width, height: R_SceneViewport; under dynamic resolution a part of larger targets, vr/vr_stereo.hpp ViewSize)\n"                                                                                                                                         \
     "	vec4	LightmapScale; // QVR (brushgrow): the world vertices' lightmap coordinates times xy: the texture's size now (a growth in place makes it taller), zw unused\n"                                                                                                                                                                     \
     "	vec4	CarveLook[8]; // QVR: carvetex (8: QVR_GEOMOD_LOOKS), the carved insides' tuned looks (vr/vr_geomod_rock.cpp): x saturation, y colour scale, z colour offset, w uv scale; a call's QVR_CF_LOOK names its row\n"                                                                                                                    \
-    "	vec4	GatePicture[3]; // QVR: the hub gate's picture (vr/vr_gatepicture.cpp; LiquidGatePicture): its eye (xyz), how much of it shows (w, 0 none); the gate's box\n"
+    "	vec4	GatePicture[3]; // QVR: the hub gate's picture (vr/vr_gatepicture.cpp; LiquidGatePicture): its eye (xyz), how much of it shows (w, 0 none); the gate's box\n"                                                                                                                                                                      \
+    "	vec4	Wind[6]; // QVR: the map's gusts of wind (vr/vr_wind.cpp VR_WindFrame says each number; QVR_WIND_GLSL)\n"
+
+// The map's gusts (vr_wind.hpp) at a place, for the vertex shaders of what sways (after FRAMEDATA_BUFFER): the way it
+// blows, as long as it is strong; `back` seconds ago. vr_wind.cpp's at() and shape() are the same on the CPU.
+#define QVR_WIND_GLSL                                                                                \
+    "float QvrGustShape(float u)\n"                                                                  \
+    "{\n"                                                                                            \
+    "	return smoothstep(0.0, 0.35, u) * (1.0 - smoothstep(0.45, 1.0, u));\n"                         \
+    "}\n"                                                                                            \
+    "vec2 QvrGust(vec2 p, float back)\n"                                                             \
+    "{\n"                                                                                            \
+    "	if (Wind[0].z == 0.0)\n"                                                                       \
+    "		return vec2(0.0);\n"                                                                          \
+    "	vec2 off = p - Wind[0].xy;\n"                                                                  \
+    "	float a = Wind[1].z - back - clamp(dot(off, Wind[2].xy), -Wind[0].z, Wind[0].z);\n"            \
+    "	float b = Wind[3].z - back - clamp(dot(off, Wind[4].xy), -Wind[0].z, Wind[0].z);\n"            \
+    "	return Wind[1].xy * QvrGustShape(a * Wind[1].w) + Wind[3].xy * QvrGustShape(b * Wind[3].w);\n" \
+    "}\n"
+
+// A bough in the wind (vr_treesway.hpp): its vertex at `p`, its root, how freely it swings. It turns about its root,
+// its length kept; a slow nod in a calm, a gust bends it over and shakes it.
+#define QVR_BOUGH_GLSL                                                                                              \
+    "vec3 QvrBough(vec3 p, vec3 root, float swing, float back)\n"                                                   \
+    "{\n"                                                                                                           \
+    "	vec3 arm = p - root;\n"                                                                                       \
+    "	float len = length(arm);\n"                                                                                   \
+    "	if (len < 0.5)\n"                                                                                             \
+    "		return p;\n"                                                                                                 \
+    "	float t = Wind[5].z - back;\n"                                                                                \
+    "	float ph = dot(root, vec3(0.031, 0.023, 0.047));\n"                                                           \
+    "	vec2 g = QvrGust(root.xy, back) * Wind[4].w;\n"                                                               \
+    "	float s = length(g);\n"                                                                                       \
+    "	vec3 push = vec3(sin(t * 1.1 + ph), sin(t * 0.83 + ph * 1.7), 0.7 * sin(t * 1.37 + ph * 2.3)) * Wind[4].z;\n" \
+    "	push.xy += g * (1.0 + 0.16 * sin(t * 6.1 + ph * 5.0));\n"                                                     \
+    "	push.z += s * (0.18 * sin(t * 4.7 + ph * 3.0) - 0.12);\n"                                                     \
+    "	arm += push * (len * swing);\n"                                                                               \
+    "	return root + arm * (len / max(length(arm), 0.001));\n"                                                       \
+    "}\n"
 
 // Single-pass stereo (vr/vr_stereo_single.cpp, docs/vr-port/STEREO.md): a multiview twin (QVR_MULTIVIEW) reads each
 // view's view-projection and eye position from this block; the blocks that declare ViewProj, EyePos, FrameViewProj and

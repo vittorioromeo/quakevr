@@ -120,6 +120,7 @@ sound played by a constructed name may list only its table.
 | `vr/weather/rain_roof_wood.wav`, `vr/weather/rain_roof_stone.wav` | 16 s loops | same | the patter overhead under a roof | vr_rainsound.cpp | the same |
 | `vr/weather/rain_on_stone.wav`, `vr/weather/rain_on_foliage.wav`, `vr/weather/rain_on_water.wav` | 16-18 s loops, 44100 Hz | same | the rain on what is near | vr_rainsound.cpp | the same |
 | `vr/weather/drop1.wav`, `vr/weather/drop2.wav`, `vr/weather/drop3.wav`, `vr/weather/drop4.wav` | 0.22-0.45 s, 44100 Hz | same | single drops: stone, wood, water, deeper water | vr_rainsound.cpp | the same, and the map's `drops` |
+| `vr/weather/wind_bed.wav`, `vr/weather/wind_gust.wav` | 14 and 12 s loops, 44100 Hz | synthesised: `Misc/quakevr/make_wind_sounds.py` (a stand-in for recordings) | the quiet wind between gusts; a gust, as loud as it blows | vr_windsound.cpp | `vr_wind_volume`, the map's `windsound` |
 
 Loaded only on a map whose weather has rain.
 

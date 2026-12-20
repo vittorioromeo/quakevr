@@ -63,7 +63,7 @@ class Game:
         except OSError:
             return ""
 
-    def wait_for(self, pattern, start=0, limit=120.0):  # (the first wait is longer: the game may stand in line to start)
+    def wait_for(self, pattern, start=0, limit=120.0):
         """The log from `start` on once `pattern` shows in it (None: it never did)."""
         end = time.time() + limit
         while time.time() < end:
@@ -141,7 +141,8 @@ def as_labelled(text):
 
 def play_vr(agent, tree, places, check):
     g = Game(agent, tree, "vr", 1, "")
-    if not check(g.wait_for("HM_READY", limit=900.0) is not None, "VR: the hub loaded"):
+    qvrtest.wait_began(g.run, g.log_path, g.started)
+    if not check(g.wait_for("HM_READY", limit=200.0) is not None, "VR: the hub loaded"):
         return g.end()
 
     def press(target, until=None):
@@ -228,7 +229,8 @@ def play_vr(agent, tree, places, check):
 
 def play_flat(agent, tree, places, check):
     g = Game(agent, tree, "flat", 2, "-flatscreenmode")
-    if not check(g.wait_for("HM_READY", limit=900.0) is not None, "flat: the hub loaded"):
+    qvrtest.wait_began(g.run, g.log_path, g.started)
+    if not check(g.wait_for("HM_READY", limit=200.0) is not None, "flat: the hub loaded"):
         return g.end()
 
     def aim(target, back=40):
