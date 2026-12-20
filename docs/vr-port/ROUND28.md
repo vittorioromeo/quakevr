@@ -17070,3 +17070,30 @@ like the position of the hands/weapons doesn't take into account the torso/shoul
   lists opened: at most 10.6 MB for all five panels on a flat screen (7.2 shown, 3.4 in three kept sizes) and 8.1 MB in the mock headset, mipmaps
   counted. Under 16 MB: left as it is. `vr_worldui_dump` says it now ("WORLDUI memory": now, kept, the most at once). Not measured on the headset.
 - `vr_worldui_point scroll <rows>`: the wheel on the panel pointed at, for tests.
+
+## astralights: the dynamic lights' texture and the views that read it (branch agent/astralights, 2026-12-20)
+
+Point 4 of the review of next. The texture (`vr_gl_world_dlmap`, vr_dlightmap.cpp) is the Quest's: a PC build reaches it only through the
+tunable `vr_gl_pc_forms`, which a release freezes at 0. All of it was shown on the PC that way; nothing was run on the headset.
+
+- **A light in another's place: real.** With as many lights, each within 4 units of the last one, the upload waited a frame whatever
+  their colour and radius: a red light replaced by a blue one was drawn red for one more frame. `replaced()`: 40 % of the radius or of
+  the brightest channel, and it is sent at once. A torch changes by up to 0.3 from one step to the next and still waits (quest90's gain).
+  `vr_gl_world_dlmap_rate` (36 on the Quest) held any change between its steps while the count was the same; a replaced light, or one
+  more than 64 units away, is now built at once there too. A light that only moves is held as before (his "36hz is acceptable").
+- **A door only one eye sees: real, for one player.** The texture took the doors and lifts in the frame's first view, after its frustum
+  had cut them. With the Quest 3's field of view (54 degrees outward, 43 inward), turning round beside e1m1's first door drew a door
+  without its light 36 times in 540 second views. Each later view now notes the doors a light reaches that the first one lacks, for
+  the next frame: 2 of 540, the one frame a door comes into the second eye alone. Building again in the middle of the frame would fix
+  that frame too, at the cost of an upload into a texture the first eye's draws still read. Only the doors a light reaches count now, so a far
+  door coming into view no longer makes a build.
+- **Splitscreen: real, but out of players' reach.** Each seat has its own lights (`cl_dlights`), the texture only the first drawn seat's:
+  the second seat's walls stayed dark under its own light. Splitscreen is flat play's or a PC host's desk seat, so no released build
+  shows it. With more than one seat in play the world now takes the lights' loop. A texture a seat would
+  only be worth its memory if splitscreen came to the Quest.
+- **Test:** `dlmapviews_test.sh` (8 checks; 4 of them fail without the fixes). Its commands: `vr_gl_world_dlmap_testlight` (a lasting
+  light), `vr_gl_world_dlmap_views` (counts the doors left unlit); `vr_gl_world_dlmap_probe` also prints what the texture itself holds.
+- With a map light's shadow or a portal's light in the view the world takes the loop anyway: a picture test of the texture needs the Standalone
+  preset.
+- **One player's cost** (alone on the machine, CPU on the PC, medians of 4 pairs of 2000 frames, the Quest's rates): the hub's start
+  0.0871 -> 0.0866 ms a frame, by the door 0.0194 -> 0.0194. The second eye's look at its doors comes on top: 0.0008 and 0.0003 ms.

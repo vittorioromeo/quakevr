@@ -55,6 +55,7 @@ VR: In the hub's hut, the Body and Immersion panel has the three Force Grab sett
 Flat-screen: With a gun in each hand, the guns tilt with your shoulders in a slide. Turn the view to either side of the slide: the gun on the lower shoulder is the lower one (it was the higher one before), and each gun stays on its own side of the crosshair. {tags:flatscreen,weapons} {test:flat_slide_back}
 Flat-screen: With one gun, an axe or a torch, a slide keeps it near its usual place on the screen and only rolls it with your shoulders. It should not cover the crosshair or leave the screen. {tags:flatscreen,weapons} {test:flat_slide_back}
 Flat-screen: In splitscreen or multiplayer, the other player's chest now turns toward his view while he slides, with his arms on it (it stayed square to the slide, off his arms). {tags:flatscreen,multiplayer,splitscreen} {test:split_coop}
+VR: On the Quest, turn your head until the lit door is at the very edge of your view: it stays lit in both eyes. {tags:vr,quest} {test:quest_door_light}
 
 [Start here: the desktop window's frame rate]
 
