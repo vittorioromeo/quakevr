@@ -62,6 +62,10 @@ Flat-screen or VR: Set a pine in the hub alight with a torch or the lighter: the
 VR: Stand by a burning pine: its light flickers gently, nothing pulses or jumps. {tags:vr,graphics} {test:hub_start}
 Flat-screen or VR: Burn a pine beside the settings hut and go in: its light comes in through the gaps only, not through the roof and the panels. {tags:graphics} {test:hub_start}
 Flat-screen or VR: Save while a pine is burning, then load: it burns on and its light is there at once. {tags:graphics} {test:hub_start}
+Flat-screen: In splitscreen in the hub's hut, aim player 2 at a menu panel and fire: the shot is fired and a short line in player 2's part of the screen says which button opens player 2's own settings. {tags:flatscreen,splitscreen,menus} {test:vrstart_panels}
+Flat-screen: In splitscreen, fire at the same panel again at once: the line does not come back for 20 seconds, and player 1 never sees it. {tags:flatscreen,splitscreen,menus} {test:vrstart_panels}
+Flat-screen or VR: Join a friend's game in the hub and look at the Next Run panel left of the teleporter: it says the host chooses the run, its rows are dimmed and show the run's choices, and clicking them does nothing. {tags:vr,flatscreen,multiplayer,menus} {test:vrstart_panels}
+Flat-screen or VR: Leave that game and start the hub on your own: the Next Run panel has your own choices again, as you left them. {tags:vr,flatscreen,multiplayer,menus} {test:vrstart_panels}
 
 [Start here: the desktop window's frame rate]
 
