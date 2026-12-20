@@ -17311,3 +17311,20 @@ screen only: a headset's throws are the hand's own.
 - **A full throw at the default fuse** (2.5 s) still goes off in the air on level ground, 0.6 s after it leaves: as before.
 - **Tests:** `flatthrow_test.sh` has a new run, `taps`: each throw with the shares at 1 and as they are. `flathands_test.sh` checks the wind-up's
   speed with the share at 1.
+
+**3. "Touch takes them" takes the map's weapons** ("by walking over them, if a free hand is available -- otherwise nothing should
+happen"). `vr_item_objects` 0, Weapons and Keys; the default stays 1, Objects, where a weapon needs a grab or a force grab as before.
+
+- **Walking over a hanging weapon** puts it into a free hand, the main one first, with a grab's clip and reserve. Flat, headset, co-op.
+  Grabs and force grabs take it as well. The setting is read as he walks; for keys and runes it is still the next map's.
+- **Both hands full: nothing.** No ammo, no holster, no sound, and the weapon stays. Empty a hand while standing in it and it is taken.
+- **What counts as free** is what a grab takes it to be: on the flat screen a hand only steadying his gun is free (the weapon goes there, as
+  a force grab's does); in the headset a hand gripping his gun's foregrip is not.
+- **In the headset an open hand keeps it** until its grip is pressed and let go of (`VR_Scene_HoldGiven`); with Weapon Grip on Hold it fell
+  to the floor at once otherwise. The body's touch of items is normally off with tracked hands: vr_physics.cpp lets this one through.
+- **Co-op and weapons that stay:** it stays for the others, and one who owns the weapon gets nothing more from it, as with a grab.
+- **Not sucked in:** weapons dropped or thrown are other entities, which walking never takes. Nor is one a force grab is pulling: its hand catches it.
+- **Gone:** the rest of the dropped idea, a holster for it with both hands full (`VR_WeaponTouch_Stow`), and a fault no one could
+  reach since December 17: with the main hand free it would have been put into both hands.
+- **Tests:** `walkover_test.sh` (new; flat and headset: empty hands, one full, both full, one emptied, Objects, co-op, a dropped one).
+  `loadedmapguns/pickup_test.ps1` walks over each of the 8 weapons under 0 and checks the clip and the reserve; `-OneAtATime` for one game at a time.
