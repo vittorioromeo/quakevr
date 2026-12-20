@@ -842,7 +842,7 @@ void gpuFrame(const double (&phaseMs)[profile::PhaseCount])
     {
         c.gpuPhaseSum[i] += phaseMs[i];
     }
-    c.gpuEyes.pushBack(static_cast<float>(phaseMs[profile::EyeL] + phaseMs[profile::EyeR]));
+    c.gpuEyes.pushBack(static_cast<float>(profile::eyesGpuMs(phaseMs)));
     c.gpu3d.pushBack(static_cast<float>(phaseMs[profile::View3D]));
     c.renderScale.pushBack(dynres::scale());
     c.gpuFrames++;
