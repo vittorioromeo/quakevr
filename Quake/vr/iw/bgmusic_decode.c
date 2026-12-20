@@ -2,14 +2,16 @@
 // Moved as it was out of bgmusic.c, which includes this file at the same place (one translation unit: the
 // same statics, no behaviour change). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
 
-/* QVR: vr_music_decode [track] [ms]: decodes the start of a CD track (the
+/* QVR: vr_music_decode [track] [ms] [dump]: decodes the start of a CD track (the
  * map's own by default, 3000 ms) through the search, codec and stream
  * BGM_PlayCDtrack plays it with, and prints "VR music decode: track N ->
  * <file> (<ext>, <decoder>) R Hz, C ch: F frames, peak P, hash H, rewind ok"
  * (the loop's rewind reads the first block again) or why not.
  * For tests (questogg_test.sh: the Quest's Ogg decoder under -fakeandroid,
  * against the PC's) and Debug > Tools' "Music Decode". The codecs start with
- * the sound: none with -nosound. */
+ * the sound: none with -nosound.
+ * dump (letters, digits, '_' and '-'): the decoded PCM is also written to <game dir>/<dump>.pcm, the samples as they
+ * come (codec_test.py compares a decoder's output with another's). */
 static void BGM_Decode_f (void)
 {
 	const char *exts[countof(wanted_handlers)];
@@ -23,6 +25,8 @@ static void BGM_Decode_f (void)
 	unsigned int hash = 2166136261u, firsthash = 0;	/* FNV-1a of the PCM bytes (all, the first block's) */
 	const char *rewound;
 	int numexts, i, j, res = 0, frames = 0, want, framebytes, chunk, peak = 0, firstbytes = 0;
+	const char *dumpname = Cmd_Argc () > 3 ? Cmd_Argv (3) : NULL;
+	FILE *dump = NULL;
 
 	numexts = BGM_StreamerExts (exts, types);
 	if (numexts == 0)
@@ -46,6 +50,19 @@ static void BGM_Decode_f (void)
 		return;
 	}
 
+	if (dumpname)
+	{
+		char dumppath[MAX_OSPATH];
+		for (j = 0; dumpname[j] && (q_isalpha (dumpname[j]) || q_isdigit (dumpname[j]) || dumpname[j] == '_' || dumpname[j] == '-'); j++)
+			;
+		if (!j || dumpname[j] || q_snprintf (dumppath, sizeof (dumppath), "%s/%s.pcm", com_gamedir, dumpname) >= (int) sizeof (dumppath) ||
+			!(dump = Sys_fopen (dumppath, "wb")))
+		{
+			Con_Printf ("VR music decode: track %d -> %s: no dump to \"%s\" (letters, digits, '_', '-')\n", track, file.path, dumpname);
+			S_CodecCloseStream (stream);
+			return;
+		}
+	}
 	decoder = file.ext;
 #if defined(USE_CODEC_VORBIS)
 	if (types[i] == CODECTYPE_VORBIS)
@@ -59,6 +76,8 @@ static void BGM_Decode_f (void)
 		res = S_CodecReadStream (stream, chunk, raw);
 		if (res <= 0)
 			break;
+		if (dump)
+			fwrite (raw, 1, res, dump);
 		for (j = 0; j < res; j++)
 			hash = (hash ^ raw[j]) * 16777619u;
 		if (!firstbytes)
@@ -89,5 +108,7 @@ static void BGM_Decode_f (void)
 	Con_Printf ("VR music decode: track %d -> %s%s%s (%s, %s) %d Hz, %d ch: %d frames, peak %d, hash %08x, %s%s\n", track,
 		file.path, file.pak ? " : " : "", file.pak ? file.name : "", file.ext, decoder, stream->info.rate,
 		stream->info.channels, frames, peak, hash, rewound, res < 0 ? ", read error" : "");
+	if (dump)
+		fclose (dump);
 	S_CodecCloseStream (stream);
 }
