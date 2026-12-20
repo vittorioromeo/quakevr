@@ -20,6 +20,7 @@ The **FULL PATCH NOTES** button on the main menu opens the [cumulative changes s
 - **Explosions and floods are smoother.** The first step of making a crater went from 1.6 to 0.4 ms, and redrawing the lights' shadows after a blast from 1.1 to 0.2 ms. While water rises, its lighting now takes 0.02 ms a frame on average instead of 0.21.
 - **The hub stutters less.** The slowest frame when you change the campaign went from 11.8 to 7.0 ms, and the first switch to Arena Mode from 11.5 to 7.6 ms. With frame generation off, a typical frame in the hub went from 3.98 to 3.82 ms.
 - **DLSS on a flat screen** costs the graphics card about 0.2 ms less per frame, measured in three places, with the same picture.
+- **DLSS Frame Generation on a flat screen.** The hub runs 2.7% more real frames: 175.1 a second instead of 170.5, or 350 instead of 341 with the generated ones. After a short slow stretch the game is back at full speed at once: 5.3 ms a frame right after it, instead of 9.3.
 - We measured these on one quiet PC with an RTX 4090, at 3440x1440 with DLAA, against the build just before each change. They are typical results of repeated runs. Your gains depend on your PC, and we did not measure a PC headset.
 
 ## Playing with others
@@ -28,9 +29,6 @@ The **FULL PATCH NOTES** button on the main menu opens the [cumulative changes s
 - **Toolgun previews for guests** show an armed enemy with the weapons it will carry.
 - **Crouching under low ceilings** now works the same for guests: you stay down until there is room to stand up.
 - **Guests' feet find ledges** while climbing, and the chain of a flail swings in a guest's hands.
-- **Holsters sit where each player wears them**, also on the bodies of players who sit or play on a flat screen.
-- On a flat screen, a guest's hand reaches out to press wall buttons.
-- One player's noclip no longer affects how another player moves.
 
 ## The hub
 

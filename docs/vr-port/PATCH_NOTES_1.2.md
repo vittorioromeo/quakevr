@@ -535,7 +535,8 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Fewer stutters in beta 13.** Longest pause in a frame (RTX 4090, 3440x1440, DLAA, flat screen): a light going out beside 40
   craters 12.6 to 0.3 ms, a crater's first step 1.6 to 0.4, the lights' shadows after a blast 1.1 to 0.2. Slowest frame in the
   hub: changing the campaign 11.8 to 7.0 ms, the first switch to Arena Mode 11.5 to 7.6. With DLSS on a flat screen the
-  graphics card works about 0.2 ms less a frame. A PC headset was not measured.
+  graphics card works about 0.2 ms less a frame; with Frame Generation the hub runs 175.1 real frames a second instead of
+  170.5, and a short slow stretch no longer holds back the frames after it. A PC headset was not measured.
 - **PC frame times** were checked against the 11-27 baseline after the new features: no regression beyond noise
   (the dazzle costs about 0.03 ms, 32 lying guns' mounts 0.055 ms).
 - **Quest 3** (Standalone, 72 Hz): the hub holds a steady 72 with 0 to 4 of 216 frames missed; e1m1, the arena and the
