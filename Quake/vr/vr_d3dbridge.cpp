@@ -100,16 +100,18 @@ struct Gl
 // looks (timing()).
 struct Timers
 {
-    ID3D12QueryHeap* heap          = nullptr;
-    ID3D12Resource*  buf           = nullptr; // the readback buffer, mapped for good
-    const UINT64*    ticks         = nullptr;
-    UINT64           frequency     = 1;
-    UINT64           value[kSpans] = {}; // the fence value its list ends with
-    Work             work[kSpans]  = {};
-    unsigned         head          = 0; // recorded
-    unsigned         tail          = 0; // read
-    bool             open          = false;
-    bool             failed        = false;
+    ID3D12QueryHeap* heap           = nullptr;
+    ID3D12Resource*  buf            = nullptr; // the readback buffer, mapped for good
+    const UINT64*    ticks          = nullptr;
+    UINT64           frequency      = 1;
+    UINT64           value[kSpans]  = {}; // the fence value its list ends with
+    Work             work[kSpans]   = {};
+    double           began[kSpans]  = {}; // a presented image's: GpuSpan
+    double           called[kSpans] = {};
+    unsigned         head           = 0; // recorded
+    unsigned         tail           = 0; // read
+    bool             open           = false;
+    bool             failed         = false;
 };
 
 // A command list with a ring of allocators, recycled behind a CPU fence (one per thread that records)
@@ -145,6 +147,7 @@ struct Job
     int    count              = 0;
     int    interval           = 0;
     double spacing            = 0.0;
+    double began              = 0.0; // when its frame began (the bench's lag)
     UINT64 ready = 0; // the work queue's `ready` value after which the images are written (the present queue waits on it)
     unsigned id = 0;
 };
@@ -218,6 +221,7 @@ struct Bridge
     bool               hdr            = false; // and it is (its buffers and the image R16G16B16A16_FLOAT)
     Times              times;
     double             qpcPeriod = 0.0;
+    double             held      = 0.0;     // the main thread's waits for jobs, seconds
     volatile LONG      keepSpans = 0;       // keepGpuSpans
     GpuSpan*           spans     = nullptr; // a ring of kKeptSpans (`lock`)
     unsigned           spansIn   = 0;
@@ -440,7 +444,9 @@ void collectSpans(Recorder& r)
         const unsigned slot = t.tail++ % kSpans;
         const GpuSpan  span = {t.work[slot],
                                ticksToNs(t.ticks[slot * 2], t.frequency),
-                               ticksToNs(t.ticks[slot * 2 + 1], t.frequency)};
+                               ticksToNs(t.ticks[slot * 2 + 1], t.frequency),
+                               t.began[slot],
+                               t.called[slot]};
         VR_TracyGpuZone(&r == &bridge.main ? 0 : 1, kWorkNames[static_cast<int>(span.work)], span.begin, span.end);
         if (bridge.keepSpans)
         {
@@ -479,6 +485,14 @@ void endSpan(Recorder& r)
     t.value[slot]   = r.value + 1; // (execute's signal)
     r.list->EndQuery(t.heap, D3D12_QUERY_TYPE_TIMESTAMP, slot * 2 + 1);
     r.list->ResolveQueryData(t.heap, D3D12_QUERY_TYPE_TIMESTAMP, slot * 2, 2, t.buf, sizeof(UINT64) * slot * 2);
+}
+
+// The image of the last list on `r` presented just now, of a frame begun at `began`
+void notePresented(Recorder& r, double began)
+{
+    const unsigned slot   = (r.timers.head - 1) % kSpans;
+    r.timers.began[slot]  = began;
+    r.timers.called[slot] = now();
 }
 
 void freeRecorder(Recorder& r)
@@ -1224,13 +1238,14 @@ DWORD WINAPI presentThread(void*)
         {
             const double target = last + (i == 0 ? 0.5 : 1.0) * job.spacing;
             waitUntil(target, job.id);
-            last                 = now(); // (not `target`: a wait cut short ends before it)
-            const HRESULT hr     = presentImage(bridge.thread,
-                                                job.images[i],
-                                                job.interval,
-                                                job.ready,
-                                                i < job.count - 1 ? Work::PresentGenerated : Work::PresentReal);
-            const double  called = now() - last;
+            last             = now(); // (not `target`: a wait cut short ends before it)
+            const HRESULT hr = presentImage(bridge.thread,
+                                            job.images[i],
+                                            job.interval,
+                                            job.ready,
+                                            i < job.count - 1 ? Work::PresentGenerated : Work::PresentReal);
+            notePresented(bridge.thread, job.began);
+            const double called = now() - last;
             EnterCriticalSection(&bridge.lock);
             bridge.times.callSeconds += called;
             if (FAILED(hr))
@@ -1634,7 +1649,7 @@ bool present(int interval)
     return true;
 }
 
-unsigned presentFrames(const Image* images, int count, int interval, double spacing)
+unsigned presentFrames(const Image* images, int count, int interval, double spacing, double began)
 {
     if (!running() || count <= 0 || (!images[0].upright && !makePainter()))
     {
@@ -1673,6 +1688,7 @@ unsigned presentFrames(const Image* images, int count, int interval, double spac
     }
     job.interval = interval;
     job.spacing  = spacing;
+    job.began    = began;
     job.ready    = markReady(); // (the caller handed the images over: unlockForD3D)
     if (bridge.aheadEvent)
     {
@@ -1721,12 +1737,30 @@ void waitJob(unsigned job)
     {
         return;
     }
+    const double started = now();
     EnterCriticalSection(&bridge.lock);
     while (static_cast<int>(bridge.done - job) < 0)
     {
         SleepConditionVariableCS(&bridge.changed, &bridge.lock, 1000);
     }
     LeaveCriticalSection(&bridge.lock);
+    bridge.held += now() - started;
+}
+
+double heldSeconds()
+{
+    return bridge.held;
+}
+
+long long cpuClockOffset()
+{
+    long long gpu = 0;
+    long long cpu = 0;
+    if (!device() || !clocks(gpu, cpu))
+    {
+        return 0;
+    }
+    return static_cast<long long>(static_cast<double>(cpu) * bridge.qpcPeriod * 1e9) - gpu;
 }
 
 bool threadRunning()
@@ -2045,7 +2079,7 @@ bool present(int)
 {
     return false;
 }
-unsigned presentFrames(const Image*, int, int, double)
+unsigned presentFrames(const Image*, int, int, double, double)
 {
     return 0;
 }
@@ -2111,6 +2145,16 @@ int takeGpuSpans(GpuSpan*, int)
 {
     return 0;
 }
+double heldSeconds()
+{
+    return 0.0;
+}
+
+long long cpuClockOffset()
+{
+    return 0;
+}
+
 long long gpuClockOffset()
 {
     return 0;

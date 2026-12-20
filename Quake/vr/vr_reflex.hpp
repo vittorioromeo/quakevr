@@ -23,6 +23,8 @@ namespace qvr::reflex
 // vr_dlssfg_bench's numbers.
 [[nodiscard]] double gpuRenderMs();
 [[nodiscard]] double sleepSeconds();
+// When this frame began (Sys_DoubleTime, after the sleep, before its input is read; 0: no frame with Reflex on yet).
+[[nodiscard]] double frameStart();
 void                 registerCommands();
 
 } // namespace qvr::reflex
