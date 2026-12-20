@@ -81,7 +81,7 @@ void costFold(CarveCost& c)
 
 [[nodiscard]] constexpr bool costOnMain(const CostStep s)
 {
-    return s != CostStep::Job && s != CostStep::MeshBuild;
+    return s < CostStep::Job;
 }
 
 // `vr_geomod_water cost [on|off|clear]`: a row a carve (ms), then the most over them.
@@ -116,13 +116,16 @@ void cost()
         }
         const auto at = [&c](const CostStep s) { return c.ms[static_cast<int>(s)]; };
         Con_Printf(
-            "geomodwater_cost: carve %d main %.4f frame %.4f gather %.4f apply %.4f models %.4f take %.4f "
+            "geomodwater_cost: carve %d main %.4f frame %.4f gather %.4f apply %.4f (cells %.4f brushes %.4f) "
+            " models %.4f take %.4f "
             "swap %.4f job %.3f mesh %.3f builds %d cells %d polys %d\n",
             ++n,
             main,
             c.frameWorst,
             at(CostStep::Gather),
             at(CostStep::Apply),
+            at(CostStep::ApplyCells),
+            at(CostStep::ApplyBrushes),
             at(CostStep::Models),
             at(CostStep::MeshTake),
             at(CostStep::MeshSwap),
