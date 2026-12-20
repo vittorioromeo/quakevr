@@ -19,8 +19,14 @@ Reviewed Neon's 14 commits from 19ada35e4f (exclusive) through b68ab639b1, then 
 - The monkey_drop rope play passed seven checks. A mock crate strike finished a full movement cycle with unchanged health. This exercises the sample path only, without validating impact damage.
 - The tests used local processes and simulated input. They do not measure headset latency or prove identical collision geometry on all hosts.
 
-## Remaining design work
+## Follow-up on host parity
 
-1. Compare identical shots against leaning, seated and prone players on both host types. With vr_hit_player_shape 1, serverShape can use a drawn skeleton on a listen host. A dedicated server builds from the replicated pose. Use mode 2 as a comparison before replacing the default. Keep local visual feedback immediate.
-2. Compare per-player contact results near hose bends and held flames. The local hose test can sample a curved visual hose, whereas the server fallback tests a straight tether. The held-torch self-contact callback requires a local view. Validate the game-side fallbacks before changing damage or interaction rules.
-3. Keep shrinking the interactive imports and narrow optional callbacks as features change. The link gate cannot establish per-seat ownership or replication correctness. Keep the two seat matrices and dedicated play tests alongside it.
+1. **Player hits.** With a remote peer, the server uses the same pose reconstruction for everyone, including the host. The remote shot predictor and hit-zone overlay use the received pose, body scale and hit tolerance. The solver includes prone limbs, feet and lean. In offline play the exact local skeleton still refines the shape. This avoids changing local interaction timing. No packet layout or input buffering changed.
+2. **Flames and hoses.** Map flames and held torches use the current carrier and hand. A local query runs in the owning seat. The network query tests the player's capsules and distinguishes the holding hand from the hand that can catch fire. Loose network hoses use the same 22 points from the model sockets for cutting and drawing, with a single midpoint floor probe. Local-only games keep the existing rope physics. The severed or relinked pair is checked before using a local sample.
+3. **Interactive dependencies.** The server prepares a test wall and supplies trace and carve operations. The client owns the acoustic test simulation and scene. The object check removed 13 interactive imports (127 to 114), with no growth in reverse imports. The remaining imports stay subject to the build gate.
+
+### Verification
+
+Run the dedicated smoke script with --contacts against both Windows binaries. It uses synthetic data and checks the same 20 contact cases without a renderer. The host pose test also compares the actual drawn bones and shot results. The old prone fixture assumed a fixed upper limit on spine pitch. The revised check tests the configured hip height and the forward extension of the trunk because the chest rises with eye height. The split-screen fire test ignites a live strand instead of aiming a blast at the former hub layout.
+
+The shared shapes are collision approximations. A networked avatar can still differ from the displayed animation during interpolation or a kick. A single floor probe cannot describe every step or ledge beneath a hose. Check those cases in live play before increasing the cost of the solver.

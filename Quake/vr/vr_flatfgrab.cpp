@@ -49,6 +49,7 @@
 #include "vr_twohand.hpp"
 #include "vr_view.hpp"
 #include "vr_walltorch.hpp"
+#include "vr_selfcollide.hpp"
 #include "vr_protocol.hpp"
 #include "vr_testkit.hpp"
 #include "vr_weapon_ids.h"
@@ -658,8 +659,7 @@ void tnStep()
             countNails();
             if (t.step == 3)
             {
-                glm::vec3 at{0.f}, out{0.f};
-                t.touched += walltorch::flameOnYou(t.torch, at, out) != 0 ? 1 : 0;
+                t.touched += walltorch::contact(t.torch, HAND_OFF).parts != 0 ? 1 : 0;
             }
             if (t.frames >= fireFrames)
             {

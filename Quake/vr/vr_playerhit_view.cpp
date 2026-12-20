@@ -1,4 +1,6 @@
 #include "vr_playerhit_geometry.hpp"
+#include "vr_mpavatar_cal.hpp"
+#include "vr_units.hpp"
 #include "vr_avatar.hpp"
 #include "vr_hand.hpp"
 #include "vr_region_shared.h"
@@ -35,16 +37,13 @@ bool drawnBodyImpl(int num, const Pose& p, const glm::vec3& origin, avatar::Skel
 
 bool clientShape(int num, Shape& out)
 {
-    const mpavatar::Avatar* a = mpavatar::of(num);
-    avatar::Skeleton        k;
-    glm::vec3               placed;
-    if (vr_hit_player_shape.value == 0.f || !a || !a->valid || !mpavatar::drawnSkeleton(num, k, &placed) || num <= 0 ||
-        num >= cl.num_entities)
-    {
+    if (num <= 0 || num >= cl.num_entities || vr_hit_player_shape.value == 0.f)
         return false;
-    }
-    const float m2w = k.m2w;
-    Pose        p;
+    const auto* a   = mpavatar::of(num);
+    const auto* cal = mpavatar::calibrationOf(num);
+    if (!a || !a->valid || (cal && !cal->v[mpavatar::calibration::calBody]))
+        return false;
+    Pose p;
     p.head = a->head;
     p.yaw  = a->body.valid ? a->body.yaw : a->headAngles[1];
     for (int h = 0; h < 2; h++)
@@ -52,13 +51,13 @@ bool clientShape(int num, Shape& out)
         p.hasHand[h] = a->hands[h].flags != 0;
         p.hand[h]    = a->hands[h].handOrigin;
     }
-    p.m2w             = m2w;
+    p.prone           = (a->moves & mpavatar::avatarLying) != 0;
+    p.lean            = a->body.valid ? a->body.leanHold : 0.f;
+    p.m2w             = units::perMetre * mpavatar::calibration::bodyScale(cal, a->flat);
     const entity_t& e = cl_entities[num];
     const glm::vec3 origin{e.origin[0], e.origin[1], e.origin[2]};
-    if (static_cast<int>(vr_hit_player_shape.value) == 2)
-        build(p, origin, out);
-    else
-        onSkeleton(k, origin - placed, p, origin, out);
+    build(p, origin, out);
+    applyTolerance(out);
     return true;
 }
 

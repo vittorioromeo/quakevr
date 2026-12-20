@@ -24,6 +24,7 @@
 #include "tunables/vr_tunables_misc_h.hpp"
 #include "vr_hitmodel.hpp"
 #include "vr_hull.hpp"
+#include "cvars/vr_cvars_prone.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_region_shared.h"
 #include "vr_progs.hpp"
@@ -401,10 +402,19 @@ void poseChecks()
     const glm::vec3 trunk    = k.headJoint - k.pelvis;
     const float     pelvisUp = k.pelvis.z - placed.z, side = glm::length(glm::vec2{trunk});
     probe.standPelvis = probe.pose == 0 ? pelvisUp : probe.standPelvis;
-    const bool drawn  = probe.pose == 0   ? side < 0.25f * glm::length(trunk)
-                        : probe.pose == 1 ? side > 0.2f * glm::length(trunk)
-                        : probe.pose == 2 ? pelvisUp < probe.standPelvis - 6.f
-                                          : za::abs(trunk.z) < 0.5f * glm::length(trunk);
+    // (where its feet are drawn: the floor under its origin, its box's bottom, the drawn ankles and knees)
+    const float floorUp = worldtrace::serverLine(origin, origin - glm::vec3{0.f, 0.f, 128.f}, shooter).endpos[2] -
+                          origin.z;
+    // Prone pitch props the chest up to the eye height. Check the actual rig
+    // contract (hips on the floor, extending behind the skull) rather than
+    // assuming the spine can rise by at most half its length at every eye height.
+    const float facing = ent->v.v_angle[YAW] * (3.14159265f / 180.f);
+    const float ahead  = trunk.x * za::cos(facing) + trunk.y * za::sin(facing);
+    const bool prone = za::abs(pelvisUp - floorUp - vr_prone_hip_floor.value) < 1.f && ahead > 0.8f * glm::length(trunk);
+    const bool drawn = probe.pose == 0   ? side < 0.25f * glm::length(trunk)
+                       : probe.pose == 1 ? side > 0.2f * glm::length(trunk)
+                       : probe.pose == 2 ? pelvisUp < probe.standPelvis - 6.f
+                                         : prone;
     poseCheck(drawn,
               va("drawn so: trunk %.1f long, %.1f to the side, %.1f up; pelvis %.1f over the origin (standing %.1f)",
                  glm::length(trunk),
@@ -412,9 +422,6 @@ void poseChecks()
                  trunk.z,
                  pelvisUp,
                  probe.standPelvis));
-    // (where its feet are drawn: the floor under its origin, its box's bottom, the drawn ankles and knees)
-    const float floorUp = worldtrace::serverLine(origin, origin - glm::vec3{0.f, 0.f, 128.f}, shooter).endpos[2] -
-                          origin.z;
     Con_Printf(
         "hitpose: %s: over the origin: floor %.1f, box bottom %.1f, ankles %.1f %.1f, knees %.1f %.1f, toes %.1f "
         "%.1f, eyes %.1f (sole %.1f)\n",

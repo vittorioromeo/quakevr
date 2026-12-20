@@ -30,7 +30,7 @@ struct Attachment
     glm::vec3 offset, angles;
     float     wearerYaw;
 };
-int crossLocalHose(int seatIndex, int tank, const glm::vec3& p0, const glm::vec3& p1, float radius, glm::vec3& at, float& share);
+int crossLocalHose(int seatIndex, int tank, int gun, const glm::vec3& p0, const glm::vec3& p1, float radius, glm::vec3& at, float& share);
 int  wornAttachments(int limit, Attachment (&out)[wornMax]);
 int  nearestStubs(const glm::vec3& eye, int limit, int (&nums)[stubMax]);
 bool hoseCutEdict(int num);
