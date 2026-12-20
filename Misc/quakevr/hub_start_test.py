@@ -33,6 +33,8 @@ def main():
     run = subprocess.Popen([qvrtest.BASH, qvrtest.KIT + "/run.sh", agent, "-Script", "vr_log_flush_frames 1;map vrstart;wait10;echo HS_READY",
                             "-ExtraArgs", "-cmdinbox " + inbox, "-Timeout", "300", "-Filter", "."],
                            stdout=open(out, "w"), stderr=subprocess.STDOUT)
+    asked = time.time()
+    qvrtest.wait_began(run, log_path, asked)
     started = time.time()
 
     def log():
@@ -45,7 +47,7 @@ def main():
         # (the harness's own safety net: the game's log is read until the line shows, never a fixed sleep)
         while time.time() - started < 280:
             text = log()
-            if text.count(pattern) >= count and os.path.getmtime(log_path) >= started:
+            if text.count(pattern) >= count and os.path.getmtime(log_path) >= asked:
                 return text
             if run.poll() is not None:
                 break

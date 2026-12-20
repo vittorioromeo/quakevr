@@ -82,6 +82,21 @@ def game_dir(agent, k=None):
     return "%s/bases/%s/qbase%s" % (KIT, agent, ".lane%d" % k if k else "")
 
 
+def wait_began(proc, log_path, asked):
+    """Waits until the game asked for at `asked` (time.time()) with run.sh has started: its log written since. run.sh may
+    stand in line for a game slot first, so a test's own limits count from here. False: run.sh ended without a game."""
+    while True:
+        ended = proc.poll() is not None
+        try:
+            if os.path.getmtime(log_path) >= asked:
+                return True
+        except OSError:
+            pass
+        if ended:
+            return False
+        time.sleep(0.1)
+
+
 # ---- the runner owns its games (hangfix, 2026-12-07)
 # A runner killed from outside (`timeout`, Ctrl+C, a crash) used to leave its games running: GNU timeout under Git Bash
 # ends the python it started, never the bash, powershell and ironwail.exe under it (corpsegun6's batch played on for
