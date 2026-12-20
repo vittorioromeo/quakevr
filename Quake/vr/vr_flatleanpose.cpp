@@ -512,7 +512,7 @@ constexpr int     slideEndBack                  = 3;   // the end: this many fra
 constexpr float   slideRigidMost                = 1.f; // units a slid gun may stand off the crouched one, on the screen
 constexpr float   slideTurnMost  = 1.5f; // degrees a slid gun may turn off the crouched one against the view
 constexpr float   slideDrawnMost = 1.f;  // units the drawn hand may stand off the pose's, on the screen
-constexpr float   handsOffMost   = 4.f;  // units a sliding hand may stand off the running one in the chest's frame
+constexpr float   handsOffMost   = 8.f;  // units a sliding hand may stand off the running one in the chest's frame
 constexpr float slideShotDegMost = 0.25f; // degrees a shot may be off the crosshair's point (crouched still, looking down 30: up to 0.08)
 
 struct SlideSample
@@ -537,8 +537,9 @@ struct HandsMean
     float     bend{0.f};   // the elbow: 180 straight
     float     tilt{0.f};   // the shoulders' line on the screen, degrees (+ the right one lower)
     float     lean{0.f};   // the chest's up off the vertical, degrees
-    float     shot{0.f};   // the worst of the shot off the crosshair's point
-    bool      fires{true};
+    float     shot{0.f};   // the worst of the shot off the crosshair's point, clear of a wall ahead
+    bool      fires{true}; // ... and whether it fires there (flatsight::wallBlocksFire is the wall's own rule)
+    bool      held{false};
 
     void end()
     {
@@ -1083,7 +1084,8 @@ void handsSample(HandsMean (&out)[2], float viewPitch, float viewYaw)
         m.bend += degreesBetween(k.shoulder[h] - k.elbow[h], k.wrist[h] - k.elbow[h]);
         m.tilt += glm::degrees(za::atan2(-glm::dot(line, u), glm::dot(line, r)));
         m.lean += degreesBetween(c[0], glm::vec3{0.f, 0.f, 1.f});
-        if (flatplay::heldIn(h) >= 0 && !flatplay::meleeIn(h))
+        m.held = flatplay::heldIn(h) >= 0;
+        if (m.held && !flatplay::meleeIn(h) && flatsight::wallDepth(h) <= 0.f)
         {
             float deg = 0.f, apart = 0.f;
             if (flatsight::shotOff(st, h, deg, apart))
@@ -1125,6 +1127,10 @@ void handsJudge()
                        m->screen.z,
                        m->fires ? "fires" : "STOP",
                        m->shot);
+        }
+        if (!t.slide[h].held)
+        {
+            continue; // (a free hand is on the other's gun or hangs, down whatever the chest's lean)
         }
         const glm::vec3 d   = t.slide[h].chest - t.run[h].chest;
         const float     off = glm::length(d);

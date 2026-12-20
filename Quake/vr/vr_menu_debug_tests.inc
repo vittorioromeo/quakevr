@@ -993,6 +993,11 @@ za::Vector<Item> pageDebugTests()
             .help("vr_flatslide_hit_test 1 (-flatscreenmode only, map vrtesthall; notarget): puts you in the hall's open south-west, a "
                   "grunt 200 units ahead, runs and slides into it: the slide's charge knocks it down or back (flatslide_hit: "
                   "lines, a verdict)."),
+        command("Flat Slide: Hands On The Chest", "vr_flatslidehands_test")
+            .help("vr_flatslidehands_test [x y z yaw] [shots] [main:off ...] (-flatscreenmode only, open level ground ahead): "
+                  "runs and slides with a shotgun, two shotguns, two nail pistols and the super nailgun, straight, with "
+                  "the view turned up to 100 degrees off the slide and backwards; each gun's hand on the chest as "
+                  "running (flatslidehands: lines, a verdict). Replaces what your hands hold."),
         command("Flat Speed FOV: Walk, Run, Slide, Hop", "vr_flat_speed_fov_test")
             .help("vr_flat_speed_fov_test (-flatscreenmode only, open level ground ahead): walks, runs (the view its own "
                   "field of view), slides (it widens), stands (it eases back), then strafe-jumps a bunny hop chain (it "

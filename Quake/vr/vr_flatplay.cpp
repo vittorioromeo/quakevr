@@ -5478,18 +5478,19 @@ struct LeanRig
 
 // Sliding, from the crouched body the arms are posed on to the one drawn (his words 2026-12-20: "the position of the
 // hands/weapons doesn't take into account the torso/shoulder rotation during the slide"). The trunk leans back along
-// the slide's way: with the view turned off it that is a tilt sideways, one shoulder down and the other up, under hands
-// that stayed level. The arms and the guns move with it as one rigid body about the middle of the shoulders: the turn
-// that takes the crouched shoulders' line to the slid one (vr_flat_slide_arms_turn of it), then the rest of the chest's
-// turn, its lean back about that line (vr_flat_slide_arms_lean of it: all of it lifts the guns to the face), and the
-// middle's own move (vr_flat_slide_arms_move). The guns aim again from there, as leaning.
+// the slide's way: with the view turned off it that is a tilt sideways, one shoulder down and the other up, while the
+// crouched trunk the hands stood on leans forward along it: the hands tilted the other way, the lower shoulder's gun
+// the higher. The arms and the guns go over as one rigid body about the middle of the shoulders: rolled across the view
+// by the shoulders' tilt (vr_flat_slide_arms_turn of it), a share of the chest's lean back (vr_flat_slide_arms_lean)
+// and of the shoulders' move (vr_flat_slide_arms_move: the arms as bent as running). All of the lean or the move has
+// the guns at the face (the shoulders end 7 units behind the eye). The guns aim again from there, as leaning.
 struct SlideRig
 {
     bool      on{false};
     glm::vec3 from{0.f}; // the middle of the shoulders the arms were posed on
-    glm::vec3 to{0.f};   // ... and where the slide has it
+    glm::vec3 to{0.f};   // ... and where they take it
     glm::mat3 turn{1.f};
-    float     roll{0.f}; // the shoulders' tilt across the view (degrees, + the right one down)
+    float     roll{0.f}; // the tilt taken (degrees, + the right shoulder down)
 
     [[nodiscard]] glm::vec3 operator()(const glm::vec3& p) const
     {
@@ -5497,49 +5498,46 @@ struct SlideRig
     }
 };
 
-// The arms' joints and the chest's turn of a solved body.
+// The arms' joints and the chest's up (along the spine) of a solved body.
 struct ArmsOn
 {
     glm::vec3 roots[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    glm::mat3 chest{1.f};
+    glm::vec3 up{0.f, 0.f, 1.f};
 };
 
 [[nodiscard]] ArmsOn armsOn(const hands::State& s)
 {
     ArmsOn out;
     avatar::restShoulders(s, out.roots);
-    out.chest = avatar::torso(s).chest.rot;
+    out.up = avatar::torso(s).chest.rot[0];
     return out;
 }
 
-// `posed`: the crouched body's, its roots where the drop's rig has taken them; `drawn`: the slid one's; `share`: the slide's.
-[[nodiscard]] SlideRig slideRig(const ArmsOn& posed, const ArmsOn& drawn, const glm::vec3& viewFwd, float share)
+// `posed`: the crouched body's, its roots where the drop's rig has taken them; `drawn`: the slid one's; `yaw`: the
+// view's; `share`: the slide's.
+[[nodiscard]] SlideRig slideRig(const ArmsOn& posed, const ArmsOn& drawn, float yaw, float share)
 {
-    SlideRig        r;
-    const glm::vec3 a = posed.roots[1] - posed.roots[0], b = drawn.roots[1] - drawn.roots[0];
-    if (share <= 0.f || glm::length(a) < 1e-3f || glm::length(b) < 1e-3f)
+    SlideRig r;
+    if (share <= 0.f)
     {
         return r;
     }
-    const auto      part = [share](const Tunable& t) { return share * za::clamp(t.value, 0.f, 1.f); };
-    const glm::quat none{1.f, 0.f, 0.f, 0.f};
-    const glm::vec3 axis = glm::cross(glm::normalize(a), glm::normalize(b));
-    const float     sine = glm::length(axis);
-    const glm::quat line = sine > 1e-5f
-                               ? glm::angleAxis(za::atan2(sine, glm::dot(glm::normalize(a), glm::normalize(b))), axis / sine)
-                               : none;
-    const glm::quat whole = glm::normalize(glm::quat_cast(drawn.chest * glm::transpose(posed.chest)));
-    const glm::quat lean  = whole * glm::conjugate(line); // (about the slid shoulders' line)
-    const glm::quat q     = glm::slerp(none, lean, part(vr_flat_slide_arms_lean)) *
-                            glm::slerp(none, line, part(vr_flat_slide_arms_turn));
-    r.on                  = true;
-    r.turn                = glm::mat3_cast(glm::normalize(q));
-    r.from                = 0.5f * (posed.roots[0] + posed.roots[1]);
-    r.to = r.from + (0.5f * (drawn.roots[0] + drawn.roots[1]) - r.from) * part(vr_flat_slide_arms_move);
-    // (Its tilt on the screen: the line before and after, across the view.)
-    const glm::vec3 across = glm::normalize(glm::cross(viewFwd, glm::vec3{0.f, 0.f, 1.f}));
-    const auto      tilt   = [&across](const glm::vec3& v) { return za::atan2(-v.z, glm::dot(v, across)); };
-    r.roll                 = glm::degrees(tilt(r.turn * a) - tilt(a));
+    glm::vec3 fwd, right, up;
+    hands::angleVectors({0.f, yaw, 0.f}, fwd, right, up);
+    const auto part = [share](const Tunable& t) { return share * za::clamp(t.value, 0.f, 1.f); };
+    const auto tilt = [&](const ArmsOn& a)
+    {
+        const glm::vec3 line = a.roots[1] - a.roots[0];
+        return za::atan2(-glm::dot(line, up), za::max(glm::dot(line, right), 1e-3f));
+    };
+    const auto  back = [&](const ArmsOn& a) { return za::atan2(-glm::dot(a.up, fwd), glm::dot(a.up, up)); };
+    const float roll = (tilt(drawn) - tilt(posed)) * part(vr_flat_slide_arms_turn);
+    const float lean = (back(drawn) - back(posed)) * part(vr_flat_slide_arms_lean);
+    r.on             = true;
+    r.turn           = glm::mat3_cast(glm::angleAxis(roll, fwd) * glm::angleAxis(lean, right));
+    r.from           = 0.5f * (posed.roots[0] + posed.roots[1]);
+    r.to             = r.from + (0.5f * (drawn.roots[0] + drawn.roots[1]) - r.from) * part(vr_flat_slide_arms_move);
+    r.roll           = glm::degrees(roll);
     return r;
 }
 
@@ -6219,12 +6217,12 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         if (unslide)
         {
             ArmsOn posed;
-            posed.chest = avatar::torso(upright).chest.rot;
+            posed.up = avatar::torso(upright).chest.rot[0];
             for (int h = 0; h < HAND_COUNT; h++)
             {
                 posed.roots[h] = rig(roots[h]);
             }
-            onSlide = slideRig(posed, slidArms, hands::forward({0.f, aim.y, 0.f}), flatmove::slideShare());
+            onSlide = slideRig(posed, slidArms, aim.y, flatmove::slideShare());
         }
         for (int h = 0; h < HAND_COUNT; h++)
         {
