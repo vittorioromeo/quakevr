@@ -6,22 +6,23 @@ public static class PathUtil
     /// <summary>
     /// Moves a finished temporary file into its place. A virus scanner or the search indexer can hold a file just written
     /// open for a moment, and Windows then refuses to replace it ("Access to the path is denied."): tried again for up to
-    /// about 3 seconds, then the error as it is.
+    /// 1.54 seconds of backoff. Recheck restore preconditions before each attempt.
     /// </summary>
-    public static void MoveInto(string temp, string path, bool overwrite = true)
+    public static void MoveInto(string temp, string path, bool overwrite = true, Action? beforeMove = null)
     {
         const int Tries = 12;
         for (var i = 1; ; ++i)
         {
             try
             {
+                beforeMove?.Invoke();
                 File.Move(temp, path, overwrite);
                 return;
             }
             catch (Exception e) when (i < Tries && File.Exists(temp) && (overwrite || !File.Exists(path)) &&
                                       (e is UnauthorizedAccessException || (e is IOException && (e.HResult & 0xFFFF) is 32 or 33))) // (sharing, lock)
             {
-                Thread.Sleep(Math.Min(20 * i, 400) + 20);
+                Thread.Sleep(20 * (i + 1));
             }
         }
     }

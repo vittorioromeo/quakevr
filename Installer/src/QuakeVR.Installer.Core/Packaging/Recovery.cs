@@ -78,9 +78,11 @@ public static class Recovery
             // No destination is replaced until every source and every safety copy has passed verification.
             foreach (var (temp, dest, sha, original) in pending)
             {
-                if (original != null && PackageManifest.HashFile(dest) != original)
-                    throw new InstallException($"The destination changed during restore. Left it alone at {dest}.");
-                PathUtil.MoveInto(temp, dest, original != null);
+                PathUtil.MoveInto(temp, dest, original != null, () =>
+                {
+                    if (original != null && PackageManifest.HashFile(dest) != original)
+                        throw new InstallException($"The destination changed during restore. Left it alone at {dest}.");
+                });
                 if (!StringComparer.OrdinalIgnoreCase.Equals(PackageManifest.HashFile(dest), sha))
                     throw new InstallException($"Restore verification failed for {dest}.");
             }

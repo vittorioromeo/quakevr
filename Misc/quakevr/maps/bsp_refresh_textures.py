@@ -25,7 +25,11 @@ def wad_miptexes(path):
         sys.exit("%s is no WAD2" % path)
     out = {}
     for i in range(n):
-        pos, size = struct.unpack_from("<ii", d, at + 32 * i)
+        pos, size, _, kind, compression = struct.unpack_from("<iiiBB", d, at + 32 * i)
+        if kind != 68:  # WAD2 miptex
+            continue
+        if compression or size < 40 or pos < 12 or pos + size > len(d):
+            sys.exit("%s: invalid or compressed miptex at entry %d" % (path, i))
         out[d[at + 32 * i + 16:at + 32 * i + 32].split(b"\0")[0].decode("latin1").lower()] = d[pos:pos + size]
     return out
 
@@ -39,7 +43,13 @@ def main():
     args = ap.parse_args()
     bsp, wad = bytearray(open(args.bsp, "rb").read()), wad_miptexes(args.wad)
     want, found, changed = {t.lower() for t in args.texture}, set(), 0
-    for _, name, w, h, at, offs in miptexes(bytes(bsp)):
+    start, length = struct.unpack_from("<ii", bsp, 4 + 2 * 8)
+    if start < 4 + 15 * 8 or length < 4 or start + length > len(bsp):
+        sys.exit("invalid BSP texture lump")
+    textures = list(miptexes(bsp))
+    ends = sorted({t[4] for t in textures} | {start + length})
+    limits = dict(zip(ends, ends[1:]))
+    for _, name, w, h, at, offs in textures:
         new = wad.get(name.lower())
         if new is None or (want and name.lower() not in want):
             continue
@@ -51,6 +61,8 @@ def main():
         for level in range(4):
             size = (w >> level) * (h >> level)
             a, b = at + offs[level], noffs[level]
+            if min(offs[level], b) < 40 or not size or a + size > limits.get(at, 0) or b + size > len(new):
+                sys.exit("%s: invalid or truncated mip level %d" % (name, level))
             differ += bsp[a:a + size] != new[b:b + size]
             bsp[a:a + size] = new[b:b + size]
         changed += differ > 0

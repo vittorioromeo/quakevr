@@ -7744,9 +7744,12 @@ vr_test_mic_level|2|Debug - Reports|Fake Microphone Level|Advanced Settings > De
 |2|Debug - Reports|World Panels: Controller Session|Advanced Settings > Debug > Reports > World Panels: Controller Session
 |2|Debug - Reports|World Panels: Session As Detected|Advanced Settings > Debug > Reports > World Panels: Session As Detected
 |2|Debug - Reports|Test Tutorial Keys Wall|Advanced Settings > Debug > Reports > Test Tutorial Keys Wall
+|2|Debug - Reports|Test World Panels' Pictures|Advanced Settings > Debug > Reports > Test World Panels' Pictures
+|2|Debug - Reports|Test World Panels, Two Players|Advanced Settings > Debug > Reports > Test World Panels, Two Players
 |2|Debug - Reports|Test Idle World Panels|Advanced Settings > Debug > Reports > Test Idle World Panels
 vr_worldui_cull|2|Debug - Reports|World Panels Culled Out of View|Advanced Settings > Debug > Reports > World Panels Culled Out of View
 |2|Debug - Reports|World Menu Panels|Advanced Settings > Debug > Reports > World Menu Panels
+|2|Debug - Reports|World Menu Panels: Redraws and Why|Advanced Settings > Debug > Reports > World Menu Panels: Redraws and Why
 |2|Debug - Reports|Test This Map's Menu Panels|Advanced Settings > Debug > Reports > Test This Map's Menu Panels
 |2|Debug - Reports|Test the Next Run Panel (vrstart)|Advanced Settings > Debug > Reports > Test the Next Run Panel (vrstart)
 |2|Debug - Reports|Check This Map's Promoted Humanoids|Advanced Settings > Debug > Reports > Check This Map's Promoted Humanoids

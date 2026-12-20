@@ -848,6 +848,10 @@ void watchCarves()
 // Each of w x h pairs becomes the least of those up to r columns and rows away.
 void spread(za::Vector<za::I16>& a, const int w, const int h, const int r)
 {
+    if (r == 0)
+    {
+        return;
+    }
     const auto least = [](za::I16* to, const za::I16* from, const int n)
     {
         for (int i = 0; i < n; ++i)
@@ -872,6 +876,10 @@ void spread(za::Vector<za::I16>& a, const int w, const int h, const int r)
         za::I16* to = a.data() + static_cast<za::SizeT>(y) * static_cast<za::SizeT>(w) * 2;
         for (int k = za::max(y - r, 0); k <= za::min(y + r, h - 1); ++k)
         {
+            if (k == y)
+            {
+                continue;
+            }
             least(to, was.data() + static_cast<za::SizeT>(k) * static_cast<za::SizeT>(w) * 2, w * 2);
         }
     }
