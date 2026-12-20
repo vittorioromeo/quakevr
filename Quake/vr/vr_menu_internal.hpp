@@ -972,6 +972,7 @@ za::Vector<Item>               pageLightningWater();
 [[nodiscard]] za::Vector<Item> pageLocomotionSettings();
 [[nodiscard]] za::Vector<Item> pageTutorialTurning();
 [[nodiscard]] za::Vector<Item> pageTutorialMoving();
+[[nodiscard]] za::Vector<Item> pageTutorialForceGrab();
 [[nodiscard]] za::Vector<Item> pageTutorialKeysMoving();
 [[nodiscard]] za::Vector<Item> pageTutorialKeysHands();
 [[nodiscard]] za::Vector<Item> pageTutorialSwimming();

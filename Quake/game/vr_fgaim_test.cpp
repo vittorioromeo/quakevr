@@ -2,15 +2,16 @@
 // (lesson 5's room: the health kit out of reach on the shelf in its north-east corner). His note, after a YouTuber's
 // playthrough: the open palm should aim too, and the cone and the distance be a little more lenient.
 //   26, synchronous: scripted hand poses, the main hand's fields set for one call of VR_Forcegrab_FindTarget each and
-//       put back after: pointing at the kit (taken), the open palm facing it, the fingers up (taken), the palm facing
-//       away (not), the palm facing it with the grip held (not: an open hand only), pointing 4 degrees past the old
-//       15-degree cone (taken; at 15 not), the hand past a wall of the room pointing at it (the wall between: not);
-//       then room 5's floor measured: from how many of its spots the kit is in reach at the old and the new distance.
+//       put back after. Each aim (vr_forcegrab_aim) at what only the other would pick: Finger takes it pointed at, not
+//       faced by the palm; Palm the other way round, and not with the palm facing away. Pointing 19 and 35 degrees off
+//       it and from farther back at the leniency's ends (vr_forcegrab_leniency 0.5, 1, 2; past them: held to them); the
+//       hand past a wall of the room pointing at it (the wall between: not); then room 5's floor measured: from how many
+//       of its spots the kit is in reach at the old and the new distance.
 //   27, live (the mock headset): the player stood 170 units off the shelf, the main hand held up open, fingers up and
-//       the palm to the kit (where it points misses it), the trigger held and the hand flicked back: the kit flies to
+//       the palm to the kit (where it points misses it), the aim Palm, the trigger held and the hand flicked back: the kit flies to
 //       the hand (a screenshot a third of the way). Ends on "fgaim live: N passed, M failed".
 //   28, synchronous (gripgrab): vr_forcegrab_button's rules, the main hand's state set for VR_Forcegrab_HandFrame's calls.
-//   29 to 31, live: 27's pull with the grip, in the button mode set (1 or 2): caught by the grip kept closed (29) or closed
+//   29 to 31, live: 27's pull with the grip (vr_forcegrab_button 1): caught by the grip kept closed (29) or closed
 //       again (30); a second kit in the hand's reach gripped instead (31).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
@@ -52,6 +53,7 @@ struct FgAimState
 	Ent kit {};
 	Ent nearKit {};
 	float launch = 0.0f, arrive = 0.0f, startDist = 0.0f, nearest = 0.0f;
+	float aimWas = 0.0f; // vr_forcegrab_aim before the live test
 };
 FgAimState fa;
 
@@ -132,19 +134,46 @@ glm::vec3 handAngles (glm::vec3 fwd, glm::vec3 palm)
 	return a;
 }
 
-// VR_Forcegrab_FindTarget for the main hand at `pos` turned `rot` (with the grip held: `grip`), the player's own
-// fields put back after
-Ent aimFrom (Ent p, glm::vec3 pos, glm::vec3 rot, bool grip)
+void setCvar (const char* name, float value)
 {
+	char text[32];
+	q_snprintf (text, sizeof text, "%g", value);
+	bi::cvar_set (Str::engine (name), Str::engine (text));
+}
+
+// the player's force grab settings, put back by its destructor
+struct FgSettings
+{
+	float button, aim, leniency;
+	explicit FgSettings (Ent p)
+	{
+		QG_VIEW& g = game::glob<QG_VIEW> ();
+		button = bi::clientpref (p, g.cvarh_vr_forcegrab_button);
+		aim = bi::clientpref (p, g.cvarh_vr_forcegrab_aim);
+		leniency = bi::clientpref (p, g.cvarh_vr_forcegrab_leniency);
+	}
+	FgSettings (const FgSettings&) = delete;
+	FgSettings& operator= (const FgSettings&) = delete;
+	~FgSettings ()
+	{
+		setCvar ("vr_forcegrab_button", button);
+		setCvar ("vr_forcegrab_aim", aim);
+		setCvar ("vr_forcegrab_leniency", leniency);
+	}
+};
+
+// VR_Forcegrab_FindTarget for the main hand at `pos` turned `rot`, the aim the palm's or the fingers', as lenient as
+// `lenient`; the player's own fields put back after
+Ent aimFrom (Ent p, glm::vec3 pos, glm::vec3 rot, bool palm, float lenient = 1.0f)
+{
+	setCvar ("vr_forcegrab_aim", palm ? 1.0f : 0.0f);
+	setCvar ("vr_forcegrab_leniency", lenient);
 	const glm::vec3 oldPos = p->handpos, oldRot = p->handrot;
-	const float oldBits = p->vrbits0;
 	p.set (&qfields::handpos, pos);
 	p.set (&qfields::handrot, rot);
-	p.set (&qfields::vrbits0, (float)(grip ? ((int)oldBits | mainGrabbing) : ((int)oldBits & ~mainGrabbing)));
 	const Ent picked = qc::VR_Forcegrab_FindTarget (p, mainHand);
 	p.set (&qfields::handpos, oldPos);
 	p.set (&qfields::handrot, oldRot);
-	p.set (&qfields::vrbits0, oldBits);
 	return picked;
 }
 
@@ -211,6 +240,7 @@ void liveEnd (Ent p)
 	(void)p;
 	bi::localcmd (Str::engine ("vr_mock_button main trigger 0\n"));
 	mockGrip (false);
+	setCvar ("vr_forcegrab_aim", fa.aimWas);
 	fa.step = 0;
 	qc::VR_Test_Verdict ();
 }
@@ -231,16 +261,18 @@ void VR_FgAimTest_Run (Ent self)
 		qc::VR_Test_Verdict ();
 		return;
 	}
+	const FgSettings put (self);
 	const glm::vec3 centre = qc::VR_Forcegrab_Centre (kit);
 	const glm::vec3 aim = qbi::normalize (centre - hand);
 	const glm::vec3 worldUp (0.0f, 0.0f, 1.0f);
 	const glm::vec3 up = qbi::normalize (worldUp - aim * qdot (worldUp, aim)); // (square to the aim)
 	const glm::vec3 side = qbi::normalize (glm::vec3 (aim.y, -aim.x, 0.0f)); // (level, square to the aim)
-	Con_Printf ("fgaim: the hand %.0f units off the kit, the cone %g degrees, the distance %g units, the palm %g\n",
+	Con_Printf ("fgaim: the hand %.0f units off the kit, the cone %g degrees, the distance %g units, the leniency %g to %g\n",
 	            qbi::vlen (centre - hand),
 	            qvr::vr_forcegrab_cone.value,
 	            qvr::vr_forcegrab_distance.value,
-	            qvr::vr_forcegrab_palm.value);
+	            qvr::vr_forcegrab_lenient_least.value,
+	            qvr::vr_forcegrab_lenient_most.value);
 	bi::traceline (hand, centre, 1.0f, self);
 	Con_Printf ("fgaim: the kit at %.0f %.0f %.0f, its centre %.0f %.0f %.0f; the hand's line to it ends %.0f short (%s)\n",
 	            kit->origin.x,
@@ -268,20 +300,31 @@ void VR_FgAimTest_Run (Ent self)
 	check (qdot (bi::makevectors (palmUp).forward, up) > 0.999f && qdot (bi::makevectors (palmUp).right * -1.0f, aim) > 0.99f,
 	       "the open-palm pose: the fingers up, the palm to the kit");
 
-	checkPick (true, kit, aimFrom (self, hand, handAngles (aim, side), false), "pointing at the kit");
-	checkPick (true, kit, aimFrom (self, hand, palmUp, false), "an open palm facing the kit, the fingers up");
-	checkPick (false, kit, aimFrom (self, hand, handAngles (up, aim * -1.0f), false), "the palm facing away, the fingers up");
-	checkPick (false, kit, aimFrom (self, hand, palmUp, true), "the palm facing the kit, the grip held (not an open hand)");
+	const glm::vec3 pointing = handAngles (aim, side);
+	checkPick (true, kit, aimFrom (self, hand, pointing, false), "Finger: pointing at the kit");
+	checkPick (false, kit, aimFrom (self, hand, palmUp, false), "Finger: an open palm facing the kit, the fingers up");
+	checkPick (true, kit, aimFrom (self, hand, palmUp, true), "Palm: an open palm facing the kit, the fingers up");
+	checkPick (false, kit, aimFrom (self, hand, pointing, true), "Palm: pointing at the kit, the palm to its side");
+	checkPick (false, kit, aimFrom (self, hand, handAngles (up, aim * -1.0f), true), "Palm: the palm facing away, the fingers up");
 
-	// 4 degrees past the old cone's edge: taken now, not at the old 15 (the palm down, square to it)
-	const float off = 19.0f * degToRad;
-	const glm::vec3 skew = aim * qbi::cos (off) + side * qbi::sin (off);
-	const glm::vec3 skewRot = handAngles (skew, up * -1.0f);
-	checkPick (true, kit, aimFrom (self, hand, skewRot, false), "pointing 19 degrees off the kit");
-	q_snprintf (fa.cmdText, sizeof fa.cmdText, "%g", qvr::vr_forcegrab_cone.value);
-	bi::tune_set (Str::engine ("vr_forcegrab_cone"), Str::engine ("15"));
-	checkPick (false, kit, aimFrom (self, hand, skewRot, false), "pointing 19 degrees off the kit, the old cone of 15");
-	bi::tune_set (Str::engine ("vr_forcegrab_cone"), Str::engine (fa.cmdText));
+	// the leniency: how far off the aim (the palm down, square to it)
+	const auto skewed = [&] (float degrees)
+	{
+		const float off = degrees * degToRad;
+		return handAngles (aim * qbi::cos (off) + side * qbi::sin (off), up * -1.0f);
+	};
+	const glm::vec3 skew19 = skewed (19.0f), skew35 = skewed (35.0f), skew50 = skewed (50.0f);
+	checkPick (true, kit, aimFrom (self, hand, skew19, false), "pointing 19 degrees off the kit");
+	checkPick (false, kit, aimFrom (self, hand, skew35, false), "pointing 35 degrees off the kit");
+	checkPick (true, kit, aimFrom (self, hand, skew35, false, 2.0f), "pointing 35 degrees off it, the leniency 2");
+	checkPick (false, kit, aimFrom (self, hand, skew50, false, 9.0f), "pointing 50 degrees off it, a leniency of 9 (held to 2)");
+	// ... and how far: 170 units on the level is past half the distance, nearer is not
+	checkPick (false, kit, aimFrom (self, hand, pointing, false, 0.5f), "pointing at the kit, the leniency 0.5: out of reach");
+	checkPick (false, kit, aimFrom (self, hand, pointing, false, 0.0f), "pointing at the kit, a leniency of 0 (held to 0.5)");
+	const glm::vec3 nearer = centre - aim * 110.0f;
+	checkPick (true, kit, aimFrom (self, nearer, pointing, false, 0.5f), "pointing at it from 110 units, the leniency 0.5");
+	checkPick (false, kit, aimFrom (self, nearer, skew19, false, 0.5f), "19 degrees off it from 110 units, the leniency 0.5");
+	setCvar ("vr_forcegrab_leniency", 1.0f);
 
 	// a wall between: the hand in the open past one of room 5's walls round the kit (the first way, east, north, west,
 	// south, whose wall has air 24 units past it), pointing at the kit through the wall
@@ -366,13 +409,15 @@ void VR_FgButtonTest_Run (Ent self)
 		qc::VR_Test_Verdict ();
 		return;
 	}
+	const FgSettings put (self);
+	setCvar ("vr_forcegrab_aim", 0.0f);
+	setCvar ("vr_forcegrab_leniency", 1.0f);
 	constexpr int climbing = 65536; // QVR_VRBITS0_MAINHAND_CLIMBING
 	constexpr float hipHolster = 5.0f; // a holster's hotspot
 	constexpr float longAgo = 10.0f;
 	const glm::vec3 aim = qbi::normalize (qc::VR_Forcegrab_Centre (kit) - hand);
 	const glm::vec3 atKit = handAngles (aim, glm::vec3 (0.0f, 0.0f, -1.0f));
-	const float modeWas = bi::clientpref (self, g.cvarh_vr_forcegrab_button);
-	const MainHandState put (self);
+	const MainHandState hands (self);
 	const int bitsOpen = (int)self->vrbits0 & ~(mainGrabbing | climbing);
 	const auto frame = [&] { qc::VR_Forcegrab_HandFrame (self, mainHand); };
 	const auto grip = [&] (bool closed, float ago)
@@ -408,10 +453,10 @@ void VR_FgButtonTest_Run (Ent self)
 		q_snprintf (fa.checkText, sizeof fa.checkText, "button %d: %s", mode, what);
 		check (ok, fa.checkText);
 	};
-	for (int mode = 0; mode < 3; ++mode)
+	for (int mode = 0; mode < 2; ++mode)
 	{
-		const bool byGrip = mode != 0, byTrigger = mode != 1;
-		bi::cvar_set (Str::engine ("vr_forcegrab_button"), Str::engine (mode == 0 ? "0" : mode == 1 ? "1" : "2"));
+		const bool byGrip = mode == 1, byTrigger = mode == 0;
+		setCvar ("vr_forcegrab_button", (float)mode);
 		open ();
 		say (self->mainhand_fgtarget == kit && self->mainhand_fglocked == 0.0f, mode, "the open hand points at the kit");
 		trigger (true);
@@ -438,13 +483,15 @@ void VR_FgButtonTest_Run (Ent self)
 		frame ();
 		say (self->mainhand_fglocked == 0.0f && kit->fg_state == 0.0f, mode, "let go without a flick: nothing");
 
-		// the open palm facing the kit, the fingers up: the squeeze keeps its aim
+		// the open palm facing the kit, the fingers up, the aim Palm: the squeeze keeps its aim
+		setCvar ("vr_forcegrab_aim", 1.0f);
 		open ();
 		const glm::vec3 worldUp (0.0f, 0.0f, 1.0f);
 		self.set (&qfields::handrot, handAngles (qbi::normalize (worldUp - aim * qdot (worldUp, aim)), aim));
 		frame ();
 		squeeze ();
 		say (locked (), mode, "the palm's aim: the squeeze locks on");
+		setCvar ("vr_forcegrab_aim", 0.0f);
 
 		// a grip closed on nothing, then swept over the kit
 		open ();
@@ -499,22 +546,20 @@ void VR_FgButtonTest_Run (Ent self)
 		frame ();
 		say (idle () && kit->fg_state == 0.0f, mode, "a punch after the lock: no pull");
 	}
-	// the flick, last (the kit flies): mode 2's grip
+	// the flick, last (the kit flies): the grip's
 	open ();
 	squeeze ();
 	self.set (&qfields::handvel, aim * -2.5f + glm::vec3 (0.0f, 0.0f, 1.0f));
 	frame ();
-	say (kit->fg_state == 1.0f && kit->fg_hand == mainHand, 2, "the flick: the kit flies");
-	say (qc::VR_Forcegrab_CanCatch (self, mainHand, g.time + 5.0f) != 0.0f, 2, "the grip that pulled it, kept closed, catches");
+	say (kit->fg_state == 1.0f && kit->fg_hand == mainHand, 1, "the flick: the kit flies");
+	say (qc::VR_Forcegrab_CanCatch (self, mainHand, g.time + 5.0f) != 0.0f, 1, "the grip that pulled it, kept closed, catches");
 	grip (false, longAgo);
 	frame ();
 	grip (true, longAgo);
 	frame ();
-	say (qc::VR_Forcegrab_CanCatch (self, mainHand, g.time) == 0.0f, 2, "opened and closed long before it arrives: no catch");
+	say (qc::VR_Forcegrab_CanCatch (self, mainHand, g.time) == 0.0f, 1, "opened and closed long before it arrives: no catch");
 	grip (true, 0.1f);
-	say (qc::VR_Forcegrab_CanCatch (self, mainHand, g.time) != 0.0f, 2, "closed again as it arrives: catches");
-	q_snprintf (fa.cmdText, sizeof fa.cmdText, "%g", modeWas);
-	bi::cvar_set (Str::engine ("vr_forcegrab_button"), Str::engine (fa.cmdText));
+	say (qc::VR_Forcegrab_CanCatch (self, mainHand, g.time) != 0.0f, 1, "closed again as it arrives: catches");
 	qc::VR_Forcegrab_Miss (kit);
 	qc::VR_Forcegrab_Restore (kit);
 	qc::VR_Forcegrab_Reset (self);
@@ -526,6 +571,7 @@ void VR_FgAimTest_Start (Ent self, int kind)
 	QG_VIEW& g = game::glob<QG_VIEW> ();
 	qc::VR_Test_BeginFlags (Str::engine ("fgaim live"), 1.0f);
 	fa.kind = kind;
+	fa.aimWas = bi::clientpref (self, g.cvarh_vr_forcegrab_aim);
 	const Ent kit = shelfKit ();
 	glm::vec3 hand;
 	float floorZ = 0.0f;
@@ -548,6 +594,7 @@ void VR_FgAimTest_Start (Ent self, int kind)
 	const float rise = bi::atan2 (to.z, qbi::vlen (glm::vec3 (to.x, to.y, 0.0f))) / degToRad;
 	q_snprintf (fa.cmdText, sizeof fa.cmdText, "vr_mock_look -12 -8\nvr_mock_hand main 0.3 1.9 -0.55 %.0f 0 90\n", 90.0f + rise);
 	bi::localcmd (Str::engine (fa.cmdText));
+	setCvar ("vr_forcegrab_aim", 1.0f); // (the palm's; put back by liveEnd)
 	fa.kit = kit;
 	fa.startDist = qbi::vlen (to);
 	fa.nearest = fa.startDist;

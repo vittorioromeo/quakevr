@@ -280,9 +280,7 @@ float VR_Grab_CanTake (game::Ent, game::Ent, float);
 // sysitems2: a pickup a VR hand takes by touching it (a key, a powerup, AD's artifacts; any item with Carry off).
 float VR_Grab_TouchPickup (game::Ent);
 game::Ent VR_Forcegrab_FindTarget (game::Ent, float);
-game::Ent VR_Forcegrab_FindTarget (game::Ent, float, bool); // (the hand open: gripgrab)
 game::Ent VR_Forcegrab_FindTargetAlong (game::Ent, glm::vec3, glm::vec3);
-game::Ent VR_Forcegrab_FindTargetAlong (game::Ent, glm::vec3, glm::vec3, float*); // (and its answer's score)
 // (vr_fgaim_test.cpp: vr_pickup_test 26 to 31; C++ only, no table line)
 void VR_FgAimTest_Run (game::Ent);
 void VR_FgAimTest_Start (game::Ent, int = 0);

@@ -16293,16 +16293,23 @@ hubgate, gusts, lightpines, rainwash and wetlook (their sections above) joined, 
 - **Known:** vr_embed_test 28 "the axe stays in it, held" fails on and off, on next too (kit NEXT_FAILS: 4 of 14 runs on next, 8 of 14
   here): mostly the swing lands no blow on the lying corpse (closeswing, "Left").
 
-## gripgrab: the force grab by the grip (2026-12-20, branch agent/gripgrab)
+## gripgrab: the force grab by the grip, its aim, its leniency (2026-12-20, branch agent/gripgrab)
 
 A player's words: "I keep expecting the 'Force Pull' item button to be the grip button, due to games like HL: Alyx. Could
-you please make an option to allow 'Force Pull' to work with the grip button instead of the trigger?"
+you please make an option to allow 'Force Pull' to work with the grip button instead of the trigger?" Then his own notes of
+that night (vrstart_2026-12-20_04-01-16, _04-03-08): the palm's and the fingers' aim at once grabs unwanted things; a
+choice of the button, a choice of the aim and one slider for how lenient it is, in the hut and in the tutorial.
 
-- **Setting:** `vr_forcegrab_button`, Force Grab Button under Force Grab (Carrying and Throwing > Force Grab): 0 Trigger
-  (the default, as before), 1 Grip, 2 Either. Each player's own (QVR_PREF). Flat-screen play keeps its key.
-- **By the grip:** the open hand's target (pointed at or faced by the palm) is kept as the grip closes and locked on
-  0.05 s later (vr_wpnforcegrab.cpp fgSettle); the flick pulls it. It is caught by the grip kept closed since, or by a
-  squeeze as it arrives (the catch's old rule). Let go without a flick: nothing. In mode 1 the trigger does nothing.
+- **Three settings**, each player's own (QVR_PREF), under Force Grab (Carrying and Throwing > Force Grab), on the hut's
+  Body and Immersion panel and on the tutorial's new one; a headset's only (flat-screen play keeps its key and reach):
+  `vr_forcegrab_button` 0 Trigger (the default) or 1 Grip; `vr_forcegrab_aim` 0 Finger (the default: as before forcegrab3)
+  or 1 Palm, one at a time (the tunable vr_forcegrab_palm, both at once, is gone); `vr_forcegrab_leniency`, the cone and
+  the distance times it: 0.5 (11 degrees, 130 units) to 2 (44 degrees, 520 units), 1 as made (22 degrees, 260 units). The
+  server holds it within vr_forcegrab_lenient_least and _most whatever a client sends. The beam, the glow and the
+  haptic tick follow the one target, so the aim chosen.
+- **By the grip:** the open hand's target is kept as the grip closes and locked on 0.05 s later (vr_wpnforcegrab.cpp
+  fgSettle); the flick pulls it. It is caught by the grip kept closed since, or by a squeeze as it arrives (the catch's old
+  rule). Let go without a flick: nothing. The trigger then does nothing.
 - **Nearer uses first:** in those 0.05 s the hand is free, so what it is at takes it; locked on by its grip it still counts
   as free (VR_Forcegrab_IsHandBusy is the trigger's lock only; vr_climb.cpp handBusy, vr_flashlight.cpp's late grip). At
   a holster or a pouch (empty too), or at the other hand's gun, a squeeze never locks (fgGripNear).
@@ -16310,10 +16317,11 @@ you please make an option to allow 'Force Pull' to work with the grip button ins
   first: .*hand_fgrearm is now the buttons to let go of (1 the trigger, 2 the grip), .*hand_fglocked the one that locked.
 - **A punch:** the closed hand going at the thing faster than 1.5 m/s is a fist: the lock goes, until the grip opens.
   A fist drawn back fast before the punch, pointing at a thing in reach of the force grab, is the same movement as a pull.
-- **The tutorial:** its tip and board (lesson 5) hold `{fg:button}`, `{fg:catch}`, `{fg:board}`, filled in by the engine
-  (vr_msgtokens.cpp) and following the setting at once. Only the map's entity texts were rewritten
-  (vrtutorial_gen.py --entities), nothing recompiled.
-- **Network:** QVR_NET_VERSION stays 76. The preference is the list's last; a client sends the old list first and, only
-  while this one is not at its default, the whole list after it. An older server takes the first and ignores the second
-  (the trigger, there); an older client's shorter list is taken with the default for the rest (prefCountFirst).
+- **The tutorial's settings room** has the force grab's corner on its south side, off the way through: a panel with the
+  three settings (page "Force Grab Practice"), a board, and two tables of rocks and bricks, 9 and 15 m from the panel;
+  each has a func_vr_restock of its own. Lesson 5's tip and board and the new board hold `{fg:button}`, `{fg:catch}`,
+  `{fg:board}`, `{fg:aim}`, `{fg:Aim}`, filled in by the engine (vr_msgtokens.cpp) and following the settings at once.
+- **Network:** QVR_NET_VERSION stays 76. The preferences are the list's last; a client sends the old list first and, only
+  while one of these is not at its default, the whole list after it. An older server takes the first and ignores the second
+  (the defaults, there); an older client's shorter list is taken with the defaults for the rest (prefCountFirst).
 - **Tests:** Misc/quakevr/forcegrab_button_test.sh (vr_pickup_test 28 to 31, vr_msgtokens_test), mp_test.py's prefs.

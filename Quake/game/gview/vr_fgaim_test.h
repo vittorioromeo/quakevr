@@ -21,6 +21,8 @@ struct qgv_vr_fgaim_test
 	float AID_PLASMA_; // 636
 	int _637[87398];
 	float cvarh_vr_forcegrab_button; // 88035
+	float cvarh_vr_forcegrab_aim; // 88036
+	float cvarh_vr_forcegrab_leniency; // 88037
 };
 
 #endif

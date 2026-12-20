@@ -510,7 +510,8 @@ QVR_TUNABLE(vr_forcegrab_fx_along, "1") // units: the effect's start moved from 
 QVR_TUNABLE(vr_forcegrab_fx_out, "0.6") // units: and out of the palm's surface, on its side (negative: into the hand)
 QVR_TUNABLE(vr_forcegrab_distance, "260") // units objects can be pulled from (forcegrab3, 2026-12-17: was 200),
 QVR_TUNABLE(vr_forcegrab_cone, "22") // degrees off where the hand points (forcegrab3: was 15; a sighted point at arm's length is ~28 off the arm's line)
-QVR_TUNABLE(vr_forcegrab_palm, "1") // an open hand (grip not held) aims with its palm too: the way the palm faces (forcegrab3; 0: the pointing line only)
+QVR_TUNABLE(vr_forcegrab_lenient_least, "0.5") // the least and
+QVR_TUNABLE(vr_forcegrab_lenient_most, "2") // the most of a player's vr_forcegrab_leniency the server takes (the two above times it; the menu's slider ends there too)
 QVR_TUNABLE(vr_forcegrab_flat_distance, "200") // flat-screen play's force grab (it aims by the view): units objects can be pulled from (forcegrab3 kept flat play's at the old 200)
 QVR_TUNABLE(vr_forcegrab_flat_cone, "15") // and degrees off the view's middle (kept at the old 15)
 QVR_TUNABLE(vr_forcegrab_flick_speed, "1.0") // m/s back or up the hand flicks to pull,

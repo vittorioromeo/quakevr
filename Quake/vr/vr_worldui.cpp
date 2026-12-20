@@ -3503,7 +3503,10 @@ void hutChecks()
                                    "vr_snap_turn",
                                    "vr_render_scale",
                                    "vr_menu_grass",
-                                   "vr_gamma"};
+                                   "vr_gamma",
+                                   "vr_forcegrab_button",
+                                   "vr_forcegrab_aim",
+                                   "vr_forcegrab_leniency"};
     constexpr const char*
         flatRows[]{"vr_flat_reload", "vr_menu_flat_crosshair", "vr_flat_upscale", "vr_menu_grass", "gamma", "cl_alwaysrun"};
     if (vrActive())

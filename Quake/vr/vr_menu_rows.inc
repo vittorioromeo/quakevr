@@ -13328,12 +13328,25 @@ QVR_SLIDER(vr_forcegrab_saturation,
 QVR_TOGGLE(vr_forcegrab_mode, "Force Grab", "Pull pickups and weapons to your hand from afar.")
 QVR_CYCLE(vr_forcegrab_button,
           "Force Grab Button",
-          "Trigger: point an empty hand at a thing, hold the trigger, flick the hand back, then grip to catch it. Grip: the "
-          "same with the grip alone: squeeze, flick, and keep it squeezed (or squeeze again) to catch. A thing in reach, a "
-          "holster or a ledge is gripped first. Either: both work.",
+          "Trigger: hold the trigger on a thing the empty hand aims at, flick the hand up or back, then grip to catch it. "
+          "Grip: the same with the grip alone: squeeze, flick, and keep it squeezed (or squeeze again) to catch. A thing in "
+          "reach, a holster or a ledge is gripped first.",
           {0.f, "Trigger"},
-          {1.f, "Grip"},
-          {2.f, "Either"})
+          {1.f, "Grip"})
+QVR_CYCLE(vr_forcegrab_aim,
+          "Force Grab Aim",
+          "Finger: an empty hand aims the force grab where its fingers point. Palm: at what the open palm faces.",
+          {0.f, "Finger"},
+          {1.f, "Palm"})
+QVR_SLIDER(vr_forcegrab_leniency,
+           "Force Grab Leniency",
+           0.5f,
+           2.f,
+           0.05f,
+           "%.2fx",
+           noExt,
+           "How far off your aim a thing may be, and how far away. 0.50: precise, within 11 degrees and 5 metres. 1.00: 22 "
+           "degrees, 10 metres. 2.00: generous, 44 degrees, 20 metres.")
 QVR_TOGGLE(vr_forcegrab_bodies_block,
            "Bodies Block",
            "An enemy (or a body) between your hand and an object hides it from the force grab, as a wall does. "

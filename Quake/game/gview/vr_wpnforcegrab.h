@@ -89,6 +89,8 @@ struct qgv_vr_wpnforcegrab
 	game::Fn VR_Carry_Handtouch; // 6376
 	int _6377[81658];
 	float cvarh_vr_forcegrab_button; // 88035
+	float cvarh_vr_forcegrab_aim; // 88036
+	float cvarh_vr_forcegrab_leniency; // 88037
 };
 
 #endif

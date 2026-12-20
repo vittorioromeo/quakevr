@@ -449,6 +449,10 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
             .vrOnly()
             .help("Immersive: stroke with your arms, as a breaststroke, to swim (the stick is slowed in water). "
                   "Vanilla: the stick swims you where you look, as in Quake."),
+        // (gripgrab: his note vrstart_2026-12-20_04-03-08; a flat screen has its own key for it)
+        row(opt::vr_forcegrab_button).vrOnly(),
+        row(opt::vr_forcegrab_aim).vrOnly(),
+        row(opt::vr_forcegrab_leniency).vrOnly(),
     };
 }
 

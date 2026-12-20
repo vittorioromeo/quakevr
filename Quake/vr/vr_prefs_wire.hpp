@@ -72,8 +72,10 @@ inline constexpr const char* prefNames[] = {
     "vr_net_rate",
     // his armour's look: its plates on his body or not (QC vr_playerplates.qc; splitmenu: each splitscreen player's own)
     "vr_player_plates",
-    // the force grab's button (gripgrab)
-    "vr_forcegrab_button"};
+    // the force grab: its button, what aims it, how leniently (gripgrab; the server holds the last within its bounds)
+    "vr_forcegrab_button",
+    "vr_forcegrab_aim",
+    "vr_forcegrab_leniency"};
 constexpr int prefCount = static_cast<int>(sizeof(prefNames) / sizeof(prefNames[0]));
 // A preference's place in prefNames by name, at compile time (-1: none).
 [[nodiscard]] constexpr int prefIndex(const char* name)

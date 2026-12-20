@@ -115,7 +115,7 @@ namespace bi = game::bi;
 
 // gripgrab (a player's wish, 2026-12-20: "I keep expecting the 'Force Pull' item button to be the grip button, due to
 // games like HL: Alyx"): vr_forcegrab_button, the player's own (a per-player preference): what locks a force grab on, 0
-// the trigger, 1 the grip, 2 either. The buttons as bits: in .*hand_fglocked the one that locked (the trigger's is the
+// the trigger, 1 the grip. The buttons as bits: in .*hand_fglocked the one that locked (the trigger's is the
 // TRUE it was), in .*hand_fgrearm those to let go of before the next.
 constexpr int fgTrigger = 1;
 constexpr int fgGrip = 2;
@@ -134,19 +134,27 @@ bool fgGripping (Ent p, bool off)
 	return ((int)p->vrbits0 & (off ? bitOffGrip : bitMainGrip)) != 0;
 }
 
-// The buttons that lock a force grab on for `p`.
-int fgButtons (Ent p)
+// The button that locks a force grab on for `p`.
+int fgButton (Ent p)
 {
 	QCPP_VM ();
-	const int mode = (int)bi::clientpref (p, G->cvarh_vr_forcegrab_button);
-	return mode == 1 ? fgGrip : mode == 2 ? fgBoth : fgTrigger;
+	return bi::clientpref (p, G->cvarh_vr_forcegrab_button) == 1.0f ? fgGrip : fgTrigger;
 }
 
-// Those of them the hand holds now.
-int fgHeld (Ent p, bool off, int buttons)
+// It, held now (0: not).
+int fgHeld (Ent p, bool off, int button)
 {
-	const int trigger = (off ? p->button3 : p->button0) != 0.0f ? fgTrigger : 0;
-	return buttons & (trigger | (fgGripping (p, off) ? fgGrip : 0));
+	const bool held = button == fgGrip ? fgGripping (p, off) : (off ? p->button3 : p->button0) != 0.0f;
+	return held ? button : 0;
+}
+
+// vr_forcegrab_leniency, the player's own: the cone's width and the reach together times this (1 as made). Held within
+// the tunables' ends here, on the server, so no client reaches across a map.
+float fgLeniency (Ent p)
+{
+	QCPP_VM ();
+	return qbi::min_ (qbi::max_ (bi::clientpref (p, G->cvarh_vr_forcegrab_leniency), qvr::vr_forcegrab_lenient_least.value),
+	                  qvr::vr_forcegrab_lenient_most.value);
 }
 
 // The grip is something else's until it opens.
@@ -578,19 +586,12 @@ float VR_Grab_TouchPickup (Ent e)
 }
 
 // vr_wpnforcegrab.qc:238
-// The hand's target: the best along where it points and, while it is open (its grip not held: on a controller the
-// fingers are then open; a tracked hand's grip is its fist), the best along the way its palm faces (forcegrab3, his
-// note 2026-12-17: a player reaching out aims with the open palm as often as with the fingers; vr_forcegrab_palm).
-// The palm faces out of the hand's side: the right controller's left, the left controller's right (the main hand is
-// the right controller, left-handed too; vr_grip_default.cpp's palm normal). The higher score wins (nearer the line's
-// middle, then nearer); the pointing line wins a tie. v_forward is left the hand's forward, as before.
+// The hand's target along the one way it aims, the player's own choice (vr_forcegrab_aim, his note 2026-12-20: "having
+// both the open palm and finger direction work at the same time ... can lead to unexpected results"): 0 where the fingers
+// point (the hand's forward), 1 where the palm faces. The palm faces out of the hand's side: the right controller's left,
+// the left controller's right (the main hand is the right controller, left-handed too; vr_grip_default.cpp's palm normal).
+// v_forward is left the hand's forward, as before.
 Ent VR_Forcegrab_FindTarget (Ent self, float xHand)
-{
-	return qc::VR_Forcegrab_FindTarget (self, xHand, !fgGripping (self, xHand == 0.0f));
-}
-
-// The same, `open` told (gripgrab: a hand just closing aims as it did open).
-Ent VR_Forcegrab_FindTarget (Ent self, float xHand, bool open)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Forcegrab_FindTarget);
@@ -599,11 +600,9 @@ Ent VR_Forcegrab_FindTarget (Ent self, float xHand, bool open)
 	const glm::vec3 handPos = offHand ? self->offhandpos : self->handpos;
 	bi::makeforward (handRot);
 	const glm::vec3 forward = G->v_forward;
-	float pointedScore = 0.0f, palmScore = 0.0f;
-	const Ent pointed = qc::VR_Forcegrab_FindTargetAlong (self, handPos, forward, &pointedScore);
-	if (qvr::vr_forcegrab_palm.value == 0.0f || !open)
+	if (bi::clientpref (self, G->cvarh_vr_forcegrab_aim) != 1.0f)
 	{
-		return pointed;
+		return qc::VR_Forcegrab_FindTargetAlong (self, handPos, forward);
 	}
 	const glm::vec3 oldRight = G->v_right, oldUp = G->v_up;
 	bi::makevectors (handRot);
@@ -611,22 +610,11 @@ Ent VR_Forcegrab_FindTarget (Ent self, float xHand, bool open)
 	G->v_forward = forward;
 	G->v_right = oldRight;
 	G->v_up = oldUp;
-	const Ent palmed = qc::VR_Forcegrab_FindTargetAlong (self, handPos, palm, &palmScore);
-	if (palmed != G->world && (pointed == G->world || palmScore > pointedScore))
-	{
-		return palmed;
-	}
-	return pointed;
+	return qc::VR_Forcegrab_FindTargetAlong (self, handPos, palm);
 }
 
 // vr_wpnforcegrab.qc:245
 Ent VR_Forcegrab_FindTargetAlong (Ent self, glm::vec3 handPos, glm::vec3 aim)
-{
-	return qc::VR_Forcegrab_FindTargetAlong (self, handPos, aim, nullptr);
-}
-
-// The same, with the answer's score (`scoreOut`, if given; 0: none): VR_Forcegrab_FindTarget compares its two lines.
-Ent VR_Forcegrab_FindTargetAlong (Ent self, glm::vec3 handPos, glm::vec3 aim, float* scoreOut)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Forcegrab_FindTargetAlong);
@@ -636,9 +624,10 @@ Ent VR_Forcegrab_FindTargetAlong (Ent self, glm::vec3 handPos, glm::vec3 aim, fl
 	int best, e, t0;
 	glm::vec3 c;
 	// float range = cvar_hget(cvarh_vr_forcegrab_distance);
-	range = qbi::cvar_hget (G->cvarh_vr_forcegrab_distance);
+	const float lenient = fgLeniency (self);
+	range = qbi::cvar_hget (G->cvarh_vr_forcegrab_distance) * lenient;
 	// float minCos = cos(cvar_hget(cvarh_vr_forcegrab_cone) * 0.0174533);
-	minCos = qbi::cos (qbi::cvar_hget (G->cvarh_vr_forcegrab_cone) * 0.0174532998f);
+	minCos = qbi::cos (qbi::cvar_hget (G->cvarh_vr_forcegrab_cone) * lenient * 0.0174532998f);
 	if (qc::VR_FlatPlay (self) != 0.0f)
 	{
 		// (forcegrab3) flat-screen play aims by the view: its own reach and cone, the old 200 units and 15 degrees
@@ -778,10 +767,6 @@ Ent VR_Forcegrab_FindTargetAlong (Ent self, glm::vec3 handPos, glm::vec3 aim, fl
 		}
 	s103002:
 		e = E (e)->chain.ofs ();
-	}
-	if (scoreOut)
-	{
-		*scoreOut = bestScore;
 	}
 	// return best;
 	return Ent (best);
@@ -1165,7 +1150,7 @@ float VR_Forcegrab_CanCatch (Ent xPlayer, float xHand, float xArrive)
 	}
 	// (gripgrab: the grip that pulled it, never let go of since, catches it too)
 	const bool offHand = xHand == G->cVR_OffHand;
-	if ((fgButtons (xPlayer) & fgGrip) &&
+	if (fgButton (xPlayer) == fgGrip &&
 	    ((int)(offHand ? E (xPlayer)->offhand_fgrearm : E (xPlayer)->mainhand_fgrearm) & fgGrip))
 	{
 		return G->TRUE_;
@@ -1728,8 +1713,8 @@ void VR_Forcegrab_HandFrame (Ent self, float xHand)
 	int target, best;
 	glm::vec3 v3, v6;
 	const bool offHand = xHand == G->cVR_OffHand;
-	const int buttons = fgButtons (self); // (gripgrab: the trigger, the grip or either)
-	const int held = fgHeld (self, offHand, buttons);
+	const int button = fgButton (self); // (gripgrab: the trigger or the grip)
+	const int held = fgHeld (self, offHand, button);
 	// if(VR_FoeGrab_HandHolds(self, xHand))
 	t0 = qc::VR_FoeGrab_HandHolds (self, xHand) != 0.0f;
 	if (QI (t0))
@@ -1785,7 +1770,7 @@ void VR_Forcegrab_HandFrame (Ent self, float xHand)
 			// dprint("forcegrab: off while climbing\n");
 			bi::dprint (qstr::forcegrab_off_while_climbing_nl);
 		}
-		if (buttons & fgGrip)
+		if (button == fgGrip)
 		{
 			fgGripTaken (self, offHand); // (a grip that climbed, still closed after, pulls nothing)
 		}
@@ -1813,7 +1798,7 @@ void VR_Forcegrab_HandFrame (Ent self, float xHand)
 	}
 	if (t12 || t13)
 	{
-		if (buttons & fgGrip)
+		if (button == fgGrip)
 		{
 			fgGripTaken (self, offHand); // (nor does one that still holds on as its thing goes)
 		}
@@ -1868,7 +1853,7 @@ void VR_Forcegrab_HandFrame (Ent self, float xHand)
 			// cvar_hget(cvarh_vr_forcegrab_distance) * 1.25)
 			t19 = qbi::vlen (v6 - ((self->handpos * float (xHand != G->cVR_OffHand)) +
 			                       (self->offhandpos * float (xHand == G->cVR_OffHand))));
-			t20 = qbi::cvar_hget (G->cvarh_vr_forcegrab_distance) * 1.25f;
+			t20 = qbi::cvar_hget (G->cvarh_vr_forcegrab_distance) * fgLeniency (self) * 1.25f;
 			t19 = t19 > t20;
 		}
 		if (t16 || t19)
@@ -1920,16 +1905,15 @@ void VR_Forcegrab_HandFrame (Ent self, float xHand)
 	// if(VR_HandGrabUtil_IsHandGrabbing(self, xHand))
 	if (fgGripping (self, offHand))
 	{
-		// gripgrab: a fresh squeeze locks on what the open hand aimed at (its target still; the palm's too), fgSettle
-		// after it: whatever the hand is at has taken it by then (the hand is no longer free, above). A grip held for
+		// gripgrab: a fresh squeeze locks on what the open hand aimed at (its target still), fgSettle after it: whatever the hand is at has taken it by then (the hand is no longer free, above). A grip held for
 		// longer has no target, so a closed hand passing over things finds none.
 		const float closedFor = G->time - (offHand ? self->offhand_lastgrabtime : self->mainhand_lastgrabtime);
 		Ent aimed (target);
-		if ((buttons & fgGrip) && aimed == G->world && closedFor < fgFresh)
+		if (button == fgGrip && aimed == G->world && closedFor < fgFresh)
 		{
-			aimed = qc::VR_Forcegrab_FindTarget (self, xHand, true);
+			aimed = qc::VR_Forcegrab_FindTarget (self, xHand);
 		}
-		if ((buttons & fgGrip) && aimed != G->world && qc::VR_Forcegrab_IsEligible (aimed) != 0.0f)
+		if (button == fgGrip && aimed != G->world && qc::VR_Forcegrab_IsEligible (aimed) != 0.0f)
 		{
 			if (fgGripNear (self, offHand) || thrust (aimed))
 			{
@@ -1968,7 +1952,7 @@ void VR_Forcegrab_HandFrame (Ent self, float xHand)
 		return;
 	}
 	// if(trigger)
-	if (held & fgTrigger)
+	if (held == fgTrigger)
 	{
 		// VR_Forcegrab_Set(xHand, best, TRUE);
 		qc::VR_Forcegrab_Set (self, xHand, Ent (best), G->TRUE_);
