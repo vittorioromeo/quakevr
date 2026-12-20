@@ -33,6 +33,10 @@
 
 #include "Zancle/String/StringView.hpp"
 
+namespace qvr
+{
+class SeatCtx;
+}
 namespace qvr::hands
 {
 struct State;
@@ -43,9 +47,9 @@ namespace qvr::setup
 
 void init(); // the commands
 
-// Once a frame (vr_main.cpp, after the texts are cleared and Body Calibration's frame): the steps, their text, the
-// buttons' value screens.
+// Calibration runs once per frame. Each seat draws its own button values.
 void frame();
+void drawOptionScreens(const SeatCtx&);
 
 // Whether the setup is running (a step or its summary shown).
 [[nodiscard]] bool running();

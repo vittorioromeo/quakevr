@@ -63,4 +63,8 @@ Sample hosted(int seat)
             true,
             static_cast<int>(v.movetype) == MOVETYPE_WALK};
 }
+void registerHost()
+{
+    attachHost({seat::serverSlot, hosted, shoveSpeed, activeEntity, printStance});
+}
 } // namespace qvr::localmotion

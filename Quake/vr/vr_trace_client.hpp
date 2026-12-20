@@ -22,6 +22,8 @@
 
 namespace qvr::worldtrace
 {
+// Visual foot placement, never collision authority.
+[[nodiscard]] bool footholdProp(const glm::vec3& from, const glm::vec3& to, box3d::PropHit& hit, bool& inside);
 
 // A box swept from `start` to `end`, ignoring the local player (or, `pass` above 0, that edict and what it owns
 // instead). Not hosting (a remote client: B3d), the client's own map: the world, the lifts, doors and platforms it has

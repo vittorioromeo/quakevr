@@ -173,6 +173,7 @@ void                testTrigger(bool down);
 namespace panel
 {
 // Open (B/Y), and shown: the toolgun in a hand, in the game (not under a menu).
+void               invalidateArmedLists();
 [[nodiscard]] bool shown();
 void               toggle();
 void               close();

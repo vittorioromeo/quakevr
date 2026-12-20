@@ -148,12 +148,9 @@ constexpr float touchSkin         = 0.25f;
 constexpr float looseLengthShare  = 0.02f; // (ropephys) of its rest a loose piece's pieces stay within when pushed
 constexpr int   looseLengthRounds = 4;     // ... the passes holding them so (verlet::limitPieces)
 constexpr float chainShortShare = 0.03f; // (chainbunch) of its rest a hung chain's piece may be shorter (links in a heap)
-constexpr float riderLeastShare = 0.9f; // (ropecut2) of its laid length a rider's laid piece is at least (layRider)
-// (ropecut, his VR note 2026-12-05: a held cut rope "looks like it's a stick rather than a rope") degrees a carried
-// loose piece's first pieces either side of the fist may bend off its grip channel (they were laid along it, rigid)
-constexpr float carryBendMost = 60.f;
-constexpr float shotReach     = 2.f;   // units beyond the rope's thickness a shot pushes it from
-constexpr float maxKick       = 400.f; // units/s a shot gives a point at most
+constexpr float riderLeastShare = 0.9f;  // (ropecut2) of its laid length a rider's laid piece is at least (layRider)
+constexpr float shotReach       = 2.f;   // units beyond the rope's thickness a shot pushes it from
+constexpr float maxKick         = 400.f; // units/s a shot gives a point at most
 constexpr float chainHitGrow = 1.f; // (ropes8c) units beyond a chain's thickness its links stop a shot, a nail or a blow
 constexpr float maxHandSpeed  = 1000.f; // units/s a hand's speed counts at most (a teleport: none)
 constexpr float poleThickness = 3.f;    // units across: a pole's (vr_pole) unless its rope_thickness
@@ -8900,9 +8897,9 @@ void init()
 #endif
 }
 
-#ifndef QVR_DEDICATED
 void clientFrame()
 {
+#ifndef QVR_DEDICATED
     hopTestFrame();
     handSamplerFrame();
     climbableTestFrame(); // (sysprefs2)
@@ -8910,9 +8907,10 @@ void clientFrame()
     {
         pauseTestFrame();
     }
-}
 #endif
-bool solidBox(int num, glm::vec3& lo, glm::vec3& hi)
+}
+extern const Fixture serverFixture{clientFrame, cuts, monkey, pole, material, carryRigid};
+bool                 solidBox(int num, glm::vec3& lo, glm::vec3& hi)
 {
     const edict_t* s = num > svs.maxclients && num < sv.qcvm.num_edicts ? EDICT_NUM(num) : nullptr;
     if (!s || s->free || s->v.modelindex != 0.f || static_cast<int>(s->v.solid) != SOLID_BBOX ||

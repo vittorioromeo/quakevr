@@ -88,6 +88,7 @@ static void ConnectProgress (const net_connect_t *request)
 }
 // QVR END
 
+#include "net_room_status.h" // QVR: read-only local room status
 #include "vr/iw/net_dgrm_rooms.c" // QVR: the random source, the shared server socket and its queues, the room service and the NAT simulator (DgrmRandom, ReadShared, Room*, NatShim) (moved out as it was)
 
 static char *StrAddr (struct qsockaddr *addr)
@@ -969,6 +970,7 @@ int Datagram_Init (void)
 	banMask.s_addr = INADDR_NONE;
 #endif
 	myDriverLevel = net_driverlevel;
+	NET_BindRoomStatus (room.code, room.service, &room.probeState); // QVR: stable storage in the datagram driver
 
 	Cmd_AddCommand ("net_stats", NET_Stats_f);
 	Cmd_AddCommand ("vr_mp_roomcode", NET_RoomCode_f); // QVR: (B23) this host's room code ("vr_mp_roomcode copy": copied)

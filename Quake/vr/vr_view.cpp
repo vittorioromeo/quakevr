@@ -1,5 +1,10 @@
+#include "vr_pose_hosts.hpp"
+#include "vr_hand_observations.hpp"
 // vr_view.cpp -- see vr_view.hpp. Ported from the old engine's view.cpp (V_RenderView_*).
 
+#include "vr_setup.hpp"
+#include "vr_body_queries.hpp"
+#include "vr_seat_observations.hpp"
 #include "vr_model_articulation.hpp"
 #include <stddef.h>
 #include "q_types.h"
@@ -50,7 +55,6 @@
 #include "vr_bodyblood.hpp"
 #include "vr_bodycal.hpp"
 #include "vr_bodyclone.hpp"
-#include "vr_bodycontact.hpp"
 #include "vr_box3d.hpp"
 #include "vr_bullettime.hpp"
 #include "vr_cellcord.hpp"
@@ -76,7 +80,7 @@
 #include "vr_flashlight.hpp"
 #include "vr_lighter.hpp"
 #include "vr_lighter_pose.hpp"
-#include "vr_foegrab.hpp"
+#include "vr_view_observations.hpp"
 #include "vr_gadget.hpp"
 #include "vr_gearlights.hpp"
 #include "vr_grasp.hpp"
@@ -134,7 +138,6 @@
 #include "vr_agarmor.hpp"
 #include "vr_blender.hpp" // (blender::addPreview: vr_model_show's model)
 #include "vr_ambient.hpp"
-#include "vr_axestick.hpp"
 #include "vr_attach.hpp"
 #include "vr_menu.hpp"
 #include "vr_kickcancel.hpp"
@@ -1855,9 +1858,9 @@ struct HolsterPose
 // Each pair's turn (the Hotspots menu, vr_*_holster_pitch/yaw/roll): degrees, {pitch, yaw, roll}; and crouched, the
 // share `crouched` of its crouched turn on top (vr_*_holster_crouch_pitch/yaw/roll; avatar::crouchPoseWeight).
 // Seated (vr_seated.hpp), the seated layout's turn on top (vr_*_holster_seated_pitch/yaw/roll).
-[[nodiscard]] glm::vec3 holsterTurn(int h, float crouched)
+[[nodiscard]] glm::vec3 holsterTurn(int h, float crouched, qvr::view::HolsterLayout layout)
 {
-    const float sit = qvr::seated::active() ? 1.f : 0.f;
+    const float sit = layout == qvr::view::HolsterLayout::Seated ? 1.f : 0.f;
     switch (h)
     {
         case LeftHip:
@@ -1874,10 +1877,11 @@ struct HolsterPose
         case LeftUpper:
         case RightUpper:
             return glm::vec3{vr_upper_holster_pitch.value, vr_upper_holster_yaw.value, vr_upper_holster_roll.value} +
-                   (flatplay::active() ? glm::vec3{vr_flat_chest_holster_pitch.value,
-                                                   vr_flat_chest_holster_yaw.value,
-                                                   vr_flat_chest_holster_roll.value}
-                                       : glm::vec3{0.f}) +
+                   (layout == qvr::view::HolsterLayout::Flat
+                        ? glm::vec3{vr_flat_chest_holster_pitch.value,
+                                    vr_flat_chest_holster_yaw.value,
+                                    vr_flat_chest_holster_roll.value}
+                        : glm::vec3{0.f}) +
                    glm::vec3{vr_upper_holster_crouch_pitch.value,
                              vr_upper_holster_crouch_yaw.value,
                              vr_upper_holster_crouch_roll.value} *
@@ -1896,23 +1900,6 @@ struct HolsterPose
                              vr_shoulder_holster_seated_yaw.value,
                              vr_shoulder_holster_seated_roll.value} *
                        sit;
-    }
-}
-
-// holsterTurn standing, as a body stands up (another's: a bot's, which no client of its own turned; the turns are
-// tuning constants, vr_tunables.inc, not a player's settings).
-[[nodiscard]] glm::vec3 holsterTurnStanding(int h)
-{
-    switch (h)
-    {
-        case LeftHip:
-        case RightHip:
-            return {vr_hip_holster_pitch.value, vr_hip_holster_yaw.value, vr_hip_holster_roll.value};
-        case LeftUpper:
-        case RightUpper:
-            return {vr_upper_holster_pitch.value, vr_upper_holster_yaw.value, vr_upper_holster_roll.value};
-        default:
-            return {vr_shoulder_holster_pitch.value, vr_shoulder_holster_yaw.value, vr_shoulder_holster_roll.value};
     }
 }
 
@@ -2269,6 +2256,9 @@ void idleAttachments(
     const float                  crouched  = avatar::crouchPoseShare(s);         // (their crouched turns)
     // (flatholsterleg) Flat-screen play's hip holsters on the thighs: the thigh turns them, the crouched turn gives way.
     const float hipCrouched = crouched * (1.f - body::flatHolsterOnThigh());
+    const auto  layout      = flatplay::active()      ? qvr::view::HolsterLayout::Flat
+                              : qvr::seated::active() ? qvr::view::HolsterLayout::Seated
+                                                      : qvr::view::HolsterLayout::Standing;
     // Dead: none drawn, the guns nor the sleeves (body::gearHiddenForDeath).
     const bool deadHidden = body::gearHiddenForDeath();
     qmodel_t* const slotModel = vr_leg_holster_model_enabled.value && !deadHidden ? viewModel("progs/legholster.mdl") : nullptr;
@@ -2311,7 +2301,7 @@ void idleAttachments(
             up    = plate.up;
         }
         HolsterFrame frame = holsterFrame(out, up, outwards);
-        turnHolster(pose, pivot, frame, holsterTurn(h, h == LeftHip || h == RightHip ? hipCrouched : crouched));
+        turnHolster(pose, pivot, frame, holsterTurn(h, h == LeftHip || h == RightHip ? hipCrouched : crouched, layout));
         if (posedHere)
         {
             floatingHolster(s, pose, frame, pivot, slotModel && !shoulder);
@@ -6108,6 +6098,7 @@ qmodel_t* holsterOnOther(
     const glm::vec3& surfaceUp,
     float            clearance,
     float            yaw,
+    HolsterLayout    layout,
     const qmodel_t*  weapon,
     GearDraw&        sheath,
     GearDraw&        gun)
@@ -6122,12 +6113,12 @@ qmodel_t* holsterOnOther(
     plate.clearance = clearance; // (fbmisc1123: as yours, the sheath's back on the surface)
     HolsterPose pose = shoulder ? holsterOnBack(pos, yaw, mirrored) : holsterOnBody(pos, plate, mirrored, upper, slotModel);
     // (mpbothands) The weapon in it by its own Holstered pose, as yours (poseHolstered, in the holster's frame: off the
-    // body, up, outwards); turned as yours stand (holsterTurnStanding). (vrnotes1122a) The frame as yours
+    // body, up, outwards); turned as yours stand (holsterTurn). (vrnotes1122a) The frame as yours
     // (drawHolsters): the plate's out and up, outwards the body's side; the shoulders' out down the back.
     glm::vec3 fwd, right, up;
     hands::angleVectors({0.f, yaw, 0.f}, fwd, right, up);
     HolsterFrame frame = holsterFrame(shoulder ? -fwd : out, shoulder ? up : surfaceUp, mirrored ? -right : right);
-    // (the turns yours take standing, as a player drew his) (fbmisc1123) holsterTurnStanding takes a drawn holster's index
+    // (the turns yours take standing, as a player drew his) (fbmisc1123) holsterTurn takes a drawn holster's index
     // (bodyHolster's order), not body::Holster's: given this, the hips took the uppers' turns (pitch 40, yaw 20, roll -60),
     // the uppers the shoulders' and the shoulders the hips': every copy's guns and sheaths turned 65-85 degrees off yours.
     int drawnIndex = 0;
@@ -6135,7 +6126,7 @@ qmodel_t* holsterOnOther(
     {
         drawnIndex = static_cast<int>(bodyHolster[h]) == holster ? h : drawnIndex;
     }
-    turnHolster(pose, pos, frame, holsterTurnStanding(drawnIndex));
+    turnHolster(pose, pos, frame, holsterTurn(drawnIndex, 0.f, layout));
     const weapons::HolsterKind kind = shoulder ? weapons::HolsterKind::Shoulder
                                       : upper  ? weapons::HolsterKind::Upper
                                                : weapons::HolsterKind::Hip;
@@ -7228,7 +7219,7 @@ extern "C" void VR_SetupViewEntities()
         {
             for (int hand = 0; hand < 2; hand++)
             {
-                pressPos[hand] = box3d::pressOffset(viewer, hand);
+                pressPos[hand] = qvr::localpose::host().hands.pressOffset(viewer, hand);
                 s.pos[hand] += pressPos[hand];
             }
         }
@@ -7306,34 +7297,31 @@ extern "C" void VR_SetupViewEntities()
         held::drawCarryProbes();
         if (vr_debug_physics_shapes.value)
         {
-            box3d::debugDraw(viewer);
+            bodyview::local().debugDraw(viewer);
         }
         else
         {
-            box3d::activeRagdollDraw(); // vr_ragdoll_active_debug
+            bodyview::local().activeRagdollDraw(); // vr_ragdoll_active_debug
         }
-        ragtool::draw();        // the ragdoll tool's subject: its skeleton, limits, targets, contacts, balance
-        deathstudio::draw();    // the Death Studio's subject: its targets (and bones), the blow's arrow
-        ledges::debugDraw();    // vr_debug_ledges
-        nav::debugDraw(s.head); // vr_nav_debug
-        navfollow::debugDraw(); // vr_nav_debug: vr_nav_follow's path
-        hull::holesDebugDraw(s.head, s.headAngles[YAW]);                                  // vr_hull_holes_show
-        hitmodel::debugDraw();                                                            // vr_debug_hits
-        ambient::gridDebugDraw(s.head);                                                   // vr_model_light_grid_show
-        hitmodel::zonesDraw();                                                            // vr_debug_hitzones
-        agarmor::debugDraw();                                                             // vr_agarmor_debug
-        disarmviz::draw(s.head);                                                          // vr_debug_disarm
-        ledgeshow::draw(CL_SeatIndex(), s.headAngles[YAW], seatView().lastLedgeDistance); // vr_knockdown_ledge_show
-        dirparryviz::draw(s.head);                                                        // vr_dirparry_debug
-        rope::debugDraw();                                                                // vr_debug_rope
-        axestick::debugDraw(s.head, s.headAngles);                                        // vr_debug_embed
-        foegrab::neckDebugDraw(s.head);                                                   // vr_foegrab_necksnap_debug
-        foegrab::grabDebugDraw(s.head);    // vr_foegrab_lift_debug, vr_foegrab_throw_debug
-        box3d::struggleDraw(s.head);       // vr_struggle_debug
-        bodycontact::meleeArcDraw(s.head); // vr_enemy_melee_arc_show
-        bodycontact::aimConeDraw(s.head);  // vr_enemy_aim_show
-        meleeshow::draw(s.head);           // vr_debug_melee_blades
-        flatkick::spotDraw();              // vr_flat_kick_debug (kickspot)
+        ragtool::draw();     // the ragdoll tool's subject: its skeleton, limits, targets, contacts, balance
+        deathstudio::draw(); // the Death Studio's subject: its targets (and bones), the blow's arrow
+        ledges::debugDraw(); // vr_debug_ledges
+        qvr::seatobs::fixture().drawNav(s.head);                      // vr_nav_debug
+        navfollow::debugDraw();                                       // vr_nav_debug: vr_nav_follow's path
+        qvr::seatobs::fixture().drawHoles(s.head, s.headAngles[YAW]); // vr_hull_holes_show
+        hitmodel::debugDraw();                                        // vr_debug_hits
+        ambient::gridDebugDraw(s.head);                               // vr_model_light_grid_show
+        hitmodel::zonesDraw();                                        // vr_debug_hitzones
+        agarmor::debugDraw();                                         // vr_agarmor_debug
+        disarmviz::draw(s.head);                                      // vr_debug_disarm
+        qvr::seatobs::fixture().drawLedgeZones(CL_SeatIndex(), s.headAngles[YAW], seatView().lastLedgeDistance); // vr_knockdown_ledge_show
+        dirparryviz::draw(s.head); // vr_dirparry_debug
+        rope::debugDraw();         // vr_debug_rope
+        if (qvr::svstatus::local().active)
+            qvr::localpose::host().view.contactDebug(s.head, s.headAngles);
+        bodyview::local().struggleDraw(s.head); // vr_struggle_debug
+        meleeshow::draw(s.head);                // vr_debug_melee_blades
+        flatkick::spotDraw();                   // vr_flat_kick_debug (kickspot)
         if (vr_debug_hand_bones.value)
         {
             drawHandBones();
@@ -7702,6 +7690,8 @@ extern "C" void VR_SetupViewEntities()
     recordPlayerHands(ctx, flatplay::active(), s.valid, s.pos[0], s.pos[1]);
     ambwebs::requestBlades();
     grass::grasshands::frame(ctx, s, entities().weapon);
+    flail::frame(ctx, s, entities().weapon);
+    setup::drawOptionScreens(ctx);
     grass::cut::frame(ctx, sharedOnce);
     hubmark::frame(ctx); // the ray of light on the hub's chosen pillar (vr_hubmark.cpp)
     if (!sharedOnce)
@@ -7715,7 +7705,6 @@ extern "C" void VR_SetupViewEntities()
         shells::frame(entities().weapon);
         collectfx::frame(s);   // things put away, going into their holster or pouch (vr_collectfx.cpp)
         blender::addPreview(); // the model vr_model_show shows (vr_blender.cpp)
-        flail::frame(s);       // AD support: the death sergeant's flail's head and chain (vr_flail.cpp)
         explosiondebris::frame();
         {
             QVR_PROFILE("rubble");

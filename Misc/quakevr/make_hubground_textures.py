@@ -9,7 +9,7 @@ trodden earth path and a dark lake, all drawn here (nobody else's picture).
     qvr_hubstone2   the way to the arch and the bridge: dressed slabs, smoother where people walk (128 x 256)
     qvr_hubstone3   the terrace's border: a course of small setts (128 x 32)
     qvr_hubdirt     the paths: dark trodden earth, flat stones sunk in it (128 x 128)
-    *qvr_hubwater   the lake: nearly black blue-green, little contrast (64 x 64)
+    *qvr_hubwater   the lake: nearly black blue, little contrast (64 x 64)
 - quakevr/textures_quetoo/qvr_hub*: each ground texture's material, read by the game's external maps (vr_extmaps.cpp;
   Quetoo's own files there are not touched): _norm.png (the bumps, the height in its alpha; RELIEF times the
   picture's size), _spec.png (the little gloss dry stone has, none in joints and pits), .mat (how bright and how tight
@@ -37,6 +37,9 @@ MATS = os.path.join(ROOT, "quakevr", "textures_quetoo")
 
 STONE = (25, 18, 12)     # one quarry: every stone texture's colour
 JOINT = (3, 3, 3)
+# The lake's palette entries. Quake's palette has no dark blue-green: of all its entries the nearest to the lake's colours
+# were blues, greys and greens by turns, a fifth of the texels green, seen as green spots on the water.
+WATER_ENTRIES = (32, 33, 34, 221, 222, 223)
 RELIEF = 2               # the normal maps' texels to one of the texture's (its neighbours' have 4)
 
 
@@ -198,6 +201,7 @@ def main():
         print("%-14s %s average %s" % (name, height.shape[::-1], np.round(picture.reshape(-1, 3).mean(0)).astype(int)))
     col = hubwater()
     none = np.zeros(col.shape[:2], bool)
+    quant = mdt.Quantizer(palette, WATER_ENTRIES)
     lumps.append(("*qvr_hubwater", mdt.miptex("*qvr_hubwater", col, none, quant)))
     tiles.append(("*qvr_hubwater", pal[quant(col, none).reshape(none.shape)]))
 

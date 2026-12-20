@@ -20,7 +20,9 @@ namespace qvr::rigseq
 }
 
 
+#ifdef QVR_SERVER_TU
 void reportServer(int clientCount, int studioEntity);
 void playCommand(int seat);
 void stopCommand(int seat);
+#endif
 } // namespace qvr::rigseq

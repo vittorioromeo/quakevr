@@ -768,7 +768,7 @@ void testSysseat()
     check(&view::drawnWeaponOf(1, 1) != &view::drawnWeaponOf(0, 1) && avatar::embedArmGapCmOf(1, 1) == 0.f &&
               avatar::embedArmGapCmOf(current().index, 1) == avatar::embedArmGapCm(1),
           "the stab's drawn weapon and the arms' gap read for a seat's own (seat 1's: none drawn, none solved)");
-    if (const int entity = localmotion::activeEntity(0))
+    if (const int entity = localmotion::host().activeEntity(0))
     {
         check(localSeatOf(entity) == 0 && localSeatOf(svstatus::local().capacity + 1) == -1,
               "the host's own player is seat 0's (localSeatOf), no player past the slots");

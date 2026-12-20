@@ -1,7 +1,7 @@
-// vr_runsetup.cpp -- the run setup's registry, its run-scoped values, the saved games' `// qvr_run` line and the
+// vr_runsetup.cpp -- run-scoped values, the saved games' `// qvr_run` line and the
 // console (vr_runsetup.hpp; docs/vr-port/MUTATORS.md). The screen is the menu's: vr_menu_runsetup.inc.
 
-#include "vr_runsetup.hpp"
+#include "vr_run_choices.hpp"
 #include "cvar_type.h"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
@@ -18,7 +18,6 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "vr_clientworld.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_engine_server.hpp"
@@ -44,25 +43,6 @@ namespace qvr::runsetup
 namespace
 {
 
-constexpr int startGunNothing = 3; // (the Starting gun's "Nothing")
-
-[[nodiscard]] int cvarInt(const cvar_t& c)
-{
-    return static_cast<int>(c.value + (c.value < 0.f ? -0.5f : 0.5f));
-}
-
-// ----------------------------------------------------------------------------
-// What the choices do beyond their cvar
-// ----------------------------------------------------------------------------
-
-void applySkill(int value, Phase phase)
-{
-    if (phase == Phase::Start)
-    {
-        Cvar_SetValueQuick(&skill, static_cast<float>(value));
-    }
-}
-
 // Bloody Nightmare is out of the menus (his call, 2026-11-15: runsetup3): only the game's own way in (Dawn of the
 // Machine's hub relay, Chthon on skill 3: QC vr_mg3_*). An old config's Bloody Nightmare pick, Run Setup's old toggle
 // (vr_runpick_bn 1) or Difficulty's old fifth choice (vr_maps_skill 4), becomes Nightmare.
@@ -82,218 +62,21 @@ void oldBloodySkill(cvar_t* var)
     }
 }
 
-// Style: the Gameplay preset (0 My Settings; else its level + 1). Not applied when the settings match it already.
-void applyStyle(int value, Phase)
-{
-    presetcore::Kind& k = gameplaypresets::kind();
-    if (value <= 0)
-    {
-        if (k.hasMine())
-        {
-            (void)k.restoreMine();
-        }
-    }
-    else if (k.matchingLevel() != value - 1)
-    {
-        k.apply(value - 1);
-    }
-    gameplaypresets::syncClassic();
-}
-
-void applyGore(int value, Phase)
-{
-    if (value <= 0)
-    {
-        if (gorepresets::kind().hasMine())
-        {
-            (void)gorepresets::restoreMine();
-        }
-    }
-    else if (gorepresets::matching() != value)
-    {
-        gorepresets::apply(value);
-    }
-}
-
-// Armed Humanoids, Smarter AI: rows of the Gameplay preset set over the Style (My Settings kept first).
-void setGameplayRows(cvar_t* const* vars, int n, int value)
-{
-    if (value <= 0)
-    {
-        return; // (as the Style left them)
-    }
-    gameplaypresets::kind().keepMine();
-    for (int i = 0; i < n; i++)
-    {
-        Cvar_SetQuick(vars[i], value == 2 ? "1" : "0");
-    }
-}
-
-void applyArmed(int value, Phase)
-{
-    cvar_t* const vars[] = {&vr_agrunt_repl, &vr_agknight, &vr_agdknight};
-    setGameplayRows(vars, 3, value);
-}
-
-void applySmartAi(int value, Phase)
-{
-    cvar_t* const vars[] = {&vr_ai_enhanced};
-    setGameplayRows(vars, 1, value);
-}
-
-// Melee Only holds the Starting gun at nothing.
-int startGunForced()
-{
-    return vr_runpick_meleeonly.value != 0.f ? startGunNothing : -1;
-}
-
-// Armed Humanoids on as the screen's picks stand: On, or As Style with a Style that has them (Unleashed: the settings'
-// defaults; My Settings: yours as they are now; Classic and Light: off).
-bool armedPicked()
-{
-    const int armed = cvarInt(vr_runpick_armed);
-    if (armed != 0)
-    {
-        return armed == 2;
-    }
-    const int style = cvarInt(vr_runpick_style);
-    if (style == 0)
-    {
-        return vr_agrunt_repl.value != 0.f || vr_agknight.value != 0.f || vr_agdknight.value != 0.f;
-    }
-    return style == 3;
-}
-
-// Ranged Knights, Wild Weaponry, Armored Foes: held Off while Armed Humanoids is off (they change armed humanoids only).
-int armedOnlyForced()
-{
-    return armedPicked() ? -1 : 0;
-}
-
-// ----------------------------------------------------------------------------
-// The registry: one line a choice, in the screen's order (the presets before the rows they set over).
-// ----------------------------------------------------------------------------
-
-// Adding a mutator (docs/vr-port/MUTATORS.md, "Adding a mutator"): its two cvars in vr_cvars.inc and one line here; a
-// mutator the QC reads needs nothing else on the engine's side (the screen, the save line, the summary, `vr_run` and
-// the hub's end of a run all go through this table). The Starting melee weapon's row as the screen shows it: Axe,
-// Dagger, Spear, Nothing, with Nothing last as the Starting gun's is (flatpunch, his words 2026-11-28). Only the
-// screen's order: the values stay (Nothing 2, Spear 3), so saved picks and saves keep theirs.
-constexpr int startMeleeOrder[] = {0, 1, 3, 2};
-
-// clang-format off
-const Mutator registry[] = {
-    {.id = "skill", .label = "Difficulty", .section = Section::Difficulty,
-        .options = {"Easy", "Normal", "Hard", "Nightmare"},
-        .tags = {"Easy", "Normal", "Hard", "Nightmare"},
-        .def = 1, .oldSave = -1,
-        .help = "Quake's skill: Easy, Normal, Hard, Nightmare.",
-        .pick = &vr_maps_skill, .active = &skill, .apply = applySkill},
-    // A saved game's Bloody Nightmare (an older save's `bn=1`): its summary says so (summary()). No row and no pick:
-    // never started from the menus (the game's own way in: Dawn of the Machine's hub relay, Chthon on skill 3).
-    {.id = "bn", .label = "Bloody Nightmare", .section = Section::Difficulty,
-        .options = {"Off", "On"}, .tags = {"", "Bloody Nightmare"}, // (in the difficulty's place: summary())
-        .help = "Dawn of the Machine's hidden difficulty: Nightmare, harder monsters, each level begun with the axe and shotgun only.",
-        .pick = &vr_runpick_bn, .active = &vr_run_bn, .ownRow = false},
-    {.id = "style", .label = "Style", .section = Section::Presets,
-        .options = {"My Settings", "Classic", "Light", "Unleashed"}, .tags = {"My Settings", "Classic", "Light", "Unleashed"},
-        .def = 3, .oldSave = -1,
-        .help = "The Gameplay preset: Classic (Quake as it was), Light (Quake's rules, VR's comforts), Unleashed (the mod). "
-                "My Settings: yours, as kept at the first preset.",
-        .pick = &vr_runpick_style, .active = &vr_run_style, .apply = applyStyle},
-    {.id = "gore", .label = "Gore", .section = Section::Presets,
-        .options = {"My Settings", "Full", "Minimal", "Off"}, .tags = {"", "Gore Full", "Gore Minimal", "Gore Off"},
-        .oldSave = -1, .help = "The Gore preset: Full, Minimal, Off; My Settings: yours.",
-        .pick = &vr_runpick_gore, .active = &vr_run_gore, .apply = applyGore},
-    {.id = "armed", .label = "Armed Humanoids",
-        .options = {"As Style", "Off", "On"}, .tags = {"", "No armed humanoids", "Armed humanoids"}, .oldSave = -1,
-        .help = "Grunts, enforcers, knights and death knights as armed humanoids holding real weapons. As Style: the Style's.",
-        .pick = &vr_runpick_armed, .active = &vr_run_armed, .apply = applyArmed},
-    {.id = "smartai", .label = "Smarter AI",
-        .options = {"As Style", "Off", "On"}, .tags = {"", "Quake's AI", "Smarter AI"}, .oldSave = -1,
-        .help = "The stealth AI: monsters see and hear as people do, search, follow your trail. As Style: the Style's.",
-        .pick = &vr_runpick_smartai, .active = &vr_run_smartai, .apply = applySmartAi},
-    {.id = "startgun", .label = "Starting gun", // (its summary part with the melee weapon's: summary())
-        .options = {"Shotgun", "Nail Pistol", "Heavy Revolver", "Nothing"},
-        .help = "The gun a new game starts with, in its hip holster: the shotgun, the nail pistol, the heavy revolver, or none.",
-        .pick = &vr_runpick_startgun, .active = &vr_run_startgun, .forced = startGunForced, .heldBy = "Melee Only (no guns)"},
-    {.id = "startmelee", .label = "Starting melee weapon",
-        .options = {"Axe", "Dagger", "Nothing", "Spear"}, .order = startMeleeOrder,
-        .help = "The melee weapon a new game starts with: the axe, the dagger, the spear, or none (bare fists: punch and grab).",
-        .pick = &vr_runpick_startmelee, .active = &vr_run_startmelee},
-    {.id = "meleeonly", .label = "Melee Only (no guns)", .options = {"Off", "On"}, .tags = {"", "Melee only"},
-        .help = "Guns are not picked up and do not fire; no starting gun (the melee weapon as chosen). Blades, axes, the chainsaw, fists.",
-        .pick = &vr_runpick_meleeonly, .active = &vr_run_meleeonly},
-    {.id = "glasscannon", .label = "Glass Cannon (2x DMG)", .options = {"Off", "On"}, .tags = {"", "Glass cannon"},
-        .help = "You and the monsters take double damage.", .pick = &vr_runpick_glasscannon, .active = &vr_run_glasscannon},
-    {.id = "pickups", .label = "Randomized Pickups",
-        .options = {"Off", "Balanced", "Anything Goes"}, .tags = {"", "Random pickups", "Wild pickups"},
-        .help = "The level's pickups swapped as it loads. Balanced: ammo for ammo of a gun you hold or one nearby, health for health, "
-                "armour and weapons for ones close in value. Anything Goes: anything. Keys, runes and triggered items stay.",
-        .pick = &vr_runpick_pickups, .active = &vr_run_pickups},
-    {.id = "ironman", .label = "Ironman (no saves)", .options = {"Off", "On"}, .tags = {"", "Ironman"},
-        .help = "No saving: save, quicksave and autosave are off. A death sends you back to the start of the level, with what you "
-                "entered it with.",
-        .pick = &vr_runpick_ironman, .active = &vr_run_ironman},
-    {.id = "enemycount", .label = "Enemy Count", .options = {"1x", "2x", "3x"}, .tags = {"", "2x enemies", "3x enemies"},
-        .help = "Each monster of a map comes with one or two more of its kind beside it. The map's own still open its doors.",
-        .pick = &vr_runpick_enemycount, .active = &vr_run_enemycount},
-    {.id = "enemyrandom", .label = "Randomized Enemies",
-        .options = {"Off", "Balanced", "Anything Goes"}, .tags = {"", "Random enemies", "Any enemies"},
-        .help = "Monsters swapped as a map loads. Balanced: one as tough that moves as it does and fits its spot (Arcane "
-                "Dimensions' too when mounted). Anything Goes: any that fits.",
-        .pick = &vr_runpick_enemyrandom, .active = &vr_run_enemyrandom},
-    {.id = "rangedknights", .label = "Knights Use Guns", .options = {"Off", "On"}, .tags = {"", "Ranged knights"},
-        .help = "Knights and death knights may hold guns and take them up: mostly their swords (two now and then), crossbows "
-                "with Arcane Dimensions, rarely a chainsaw, more rarely another gun. Needs Armed Humanoids.",
-        .pick = &vr_runpick_rangedknights, .active = &vr_run_rangedknights, .forced = armedOnlyForced,
-        .heldBy = "Armed Humanoids off"},
-    {.id = "wildweapons", .label = "Randomized Enemy Guns", .options = {"Off", "On"}, .tags = {"", "Wild weaponry"},
-        .help = "Armed humanoids may hold any weapon from the first map on, whether you have found it or not (the first grunt "
-                "may hold a rocket launcher). Needs Armed Humanoids.",
-        .pick = &vr_runpick_wildweapons, .active = &vr_run_wildweapons, .forced = armedOnlyForced,
-        .heldBy = "Armed Humanoids off"},
-    {.id = "armoredfoes", .label = "Foes Wear More Armour", .options = {"Off", "On"}, .tags = {"", "Armored foes"},
-        .help = "Armed humanoids spawn in armour far more often (the difficulty's armour types and pieces). Needs Armed "
-                "Humanoids.",
-        .pick = &vr_runpick_armoredfoes, .active = &vr_run_armoredfoes, .forced = armedOnlyForced,
-        .heldBy = "Armed Humanoids off"},
-    // (not held by Armed Humanoids: Arena Mode shows it and always has them; without them it has nothing to change)
-    {.id = "allelites", .label = "Every Foe an Elite", .options = {"Off", "On"}, .tags = {"", "All elites"},
-        .help = "Every armed humanoid spawns an elite: much quicker to fire, react and close in, more accurate, tougher, "
-                "glowing gold. In the campaigns and in Arena Mode. Needs Armed Humanoids.",
-        .pick = &vr_runpick_allelites, .active = &vr_run_allelites},
-    // (runpreset2, his words 2026-12-11; not held by Armed Humanoids: without them a promoted grunt is Quake's own
-    // enforcer or knight, nothing to keep)
-    {.id = "promote", .label = "Promote Humanoids", .options = {"Off", "Rare", "Common", "Extreme"},
-        .tags = {"", "Rare promotions", "Common promotions", "Extreme promotions"},
-        .help = "A map's grunt may become an enforcer, a knight or a death knight, an enforcer a knight or a death knight, "
-                "a knight a death knight: a roll a step, likelier on harder difficulties. Armed humanoids keep the gun "
-                "they spawned with.",
-        .pick = &vr_runpick_promote, .active = &vr_run_promote},
-};
-// clang-format on
-
-constexpr int registryCount = static_cast<int>(sizeof(registry) / sizeof(registry[0]));
-
-// The loading save's line (readSaveLines -> onLoadGame), the line written (saveLine), the summary's text.
+// The loading save's line (readSaveLines -> onLoadGame), the line written (saveLine).
 struct RunsetupState
 {
-    int  pending[registryCount]{};
-    bool pendingHave[registryCount]{};
-    int  pendingSeed{0};         // the run's seed (vr_run_seed: `seed=`)
-    bool pendingHaveSeed{false}; // ... the line has one (a save from before it was: a new one drawn)
-    bool haveLine{false};
-    bool reading{false}; // readSaveLines ran for the save being loaded
-    char line[1024]{};   // (about 12 characters a choice: room for many more; saveLine checks it fits)
-    char summary[256]{};
-    bool runSet{false};                 // the run's values set since the last map began (start, endRun, vr_run, a load)
-    bool started{false};                // ... by a Start whose map comes at once (startWith): see keepStartValues
-    bool startMap{false};               // ... and the `map` it began is this one (newGame): the next spawn's
-    int  presetSets{0};                 // the presets' settings the last spawn found changed since its Start, set again
+    SpawnReport report;
+    int         pending[registryCount]{};
+    bool        pendingHave[registryCount]{};
+    int         pendingSeed{0};         // the run's seed (vr_run_seed: `seed=`)
+    bool        pendingHaveSeed{false}; // ... the line has one (a save from before it was: a new one drawn)
+    bool        haveLine{false};
+    bool        reading{false};         // readSaveLines ran for the save being loaded
+    char        line[1024]{};           // (about 12 characters a choice: room for many more; saveLine checks it fits)
+    bool        runSet{false};          // the run's values set since the last map began (start, endRun, vr_run, a load)
+    bool        started{false};         // ... by a Start whose map comes at once (startWith): see keepStartValues
+    bool        startMap{false};        // ... and the `map` it began is this one (newGame): the next spawn's
     za::Vector<za::String> startValues; // the presets' settings as the Start left them (keepStartValues)
-    int                    spawns{0};   // maps begun (beforeMapLoad), a new game's or a save's
-    int spawnedWith[registryCount]{};   // the run's values the last one spawned with (vr_runlaunch_test)
 };
 RunsetupState runsetupState;
 
@@ -311,12 +94,6 @@ Tutorial tutorial; // seat-shared: the one game's run setup, as `state`
 {
     const int fixed = static_cast<int>(Cvar_VariableValue("sv_random_seed"));
     return fixed != 0 ? (fixed & 0xFFFF) + 1 : static_cast<int>(srvrandom::freshSeed(0xFFFFu));
-}
-
-[[nodiscard]] int clampValue(const Mutator& m, int value)
-{
-    const int n = m.optionCount();
-    return value < 0 ? 0 : value >= n ? n - 1 : value;
 }
 
 // The QC check `name` (the server's VM) run with up to three float parameters: true when it answers non-zero (false
@@ -340,15 +117,6 @@ void applyActive(int i, Phase phase)
     {
         registry[i].apply(activeValue(i), phase);
     }
-}
-
-void appendPart(const char* part)
-{
-    if (runsetupState.summary[0])
-    {
-        q_strlcat(runsetupState.summary, " / ", sizeof(runsetupState.summary));
-    }
-    q_strlcat(runsetupState.summary, part, sizeof(runsetupState.summary));
 }
 
 // vr_run: the run's choices; vr_run <id> <value>: one set (and applied, as a run's start would); vr_run start: the
@@ -969,102 +737,6 @@ void testCmd()
 
 } // namespace
 
-int count()
-{
-    return registryCount;
-}
-
-const Mutator& at(int i)
-{
-    return registry[i < 0 ? 0 : i >= registryCount ? registryCount - 1 : i];
-}
-
-int find(const char* id)
-{
-    for (int i = 0; i < registryCount; i++)
-    {
-        if (!q_strcasecmp(registry[i].id, id))
-        {
-            return i;
-        }
-    }
-    return -1;
-}
-
-int forcedValue(int i)
-{
-    const Mutator& m = at(i);
-    if (!m.forced || !m.isShown())
-    {
-        return -1;
-    }
-    return m.forced();
-}
-
-int pickValue(int i)
-{
-    const Mutator& m = at(i);
-    const int      f = forcedValue(i);
-    if (f >= 0)
-    {
-        return f;
-    }
-    if (!m.isShown())
-    {
-        return m.def;
-    }
-    return clampValue(m, cvarInt(*m.pick));
-}
-
-int activeValue(int i)
-{
-    const Mutator& m = at(i);
-    return clampValue(m, cvarInt(*m.active));
-}
-
-// Arena Mode's screen (archive/ROUND25.md, "arenacamp"): the player's own picks for these; every other choice fixed by
-// arenaValue (his call 2026-11-15: "anything else would disrupt the arena mode balance/mechanics").
-constexpr const char* arenaRows[] = {"skill", "gore", "glasscannon", "meleeonly", "allelites"}; // (no Ironman: the arena never saves)
-
-bool arenaShows(int i)
-{
-    for (const char* id : arenaRows)
-    {
-        if (!q_strcasecmp(at(i).id, id))
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
-int arenaValue(int i)
-{
-    const Mutator& m = at(i);
-    if (arenaShows(i))
-    {
-        return pickValue(i);
-    }
-    if (!ZA_STRCMP(m.id, "ironman"))
-    {
-        return 0; // (forced off in the arena; his pick untouched)
-    }
-    if (!ZA_STRCMP(m.id, "style"))
-    {
-        return 3; // Unleashed
-    }
-    if (!ZA_STRCMP(m.id, "armed") || !ZA_STRCMP(m.id, "smartai"))
-    {
-        return 2; // On
-    }
-    if (m.forced == startGunForced)
-    {
-        const int held = startGunForced(); // (Melee Only, the screen's: no starting gun)
-        return held >= 0 ? held : m.def;
-    }
-    return m.def; // (Ranged Knights off: the arena's waves bring gun knights in themselves; the rest off)
-}
-
 namespace
 {
 // Every setting the Style, Gore, Armed Humanoids and Smarter AI rows set: the Gameplay and Gore presets' rows.
@@ -1251,36 +923,16 @@ void beforeMapLoad(bool loadingSave)
     {
         Cvar_SetValueQuick(&vr_run_seed, static_cast<float>(newSeed()));
     }
-    runsetupState.presetSets = !loadingSave && runsetupState.startMap ? restoreStartValues() : 0;
-    runsetupState.started    = false;
-    runsetupState.startMap   = false;
-    runsetupState.runSet     = false;
-    runsetupState.spawns++;
+    runsetupState.report.presetSets = !loadingSave && runsetupState.startMap ? restoreStartValues() : 0;
+    runsetupState.started           = false;
+    runsetupState.startMap          = false;
+    runsetupState.runSet            = false;
+    runsetupState.report.spawns++;
     for (int i = 0; i < registryCount; i++)
     {
-        runsetupState.spawnedWith[i] = activeValue(i);
+        runsetupState.report.values[i] = activeValue(i);
     }
     Con_DPrintf("Run setup: %s spawns with: %s\n", sv.name, summary(false));
-}
-
-bool qcTest(const char* name, float a, float b, float c)
-{
-    return qcCheck(name, a, b, c);
-}
-
-int mapSpawns()
-{
-    return runsetupState.spawns;
-}
-
-int spawnedWith(int i)
-{
-    return i >= 0 && i < registryCount ? runsetupState.spawnedWith[i] : -1;
-}
-
-int spawnPresetSets()
-{
-    return runsetupState.presetSets;
 }
 
 void endRun()
@@ -1294,59 +946,6 @@ void endRun()
         }
     }
     runsetupState.runSet = true; // (the hub's map: no run, not the screen's mutators)
-}
-
-// The summary of these values (one a row, the registry's order; -1: not known, left out).
-const char* summaryOf(const int* values)
-{
-    runsetupState.summary[0] = 0;
-    auto value               = [values](int i) { return values[i] < 0 ? -1 : clampValue(registry[i], values[i]); };
-    // Each shown row's tag in the registry's order; two exceptions: Bloody Nightmare stands in the difficulty's place,
-    // and the starting gun and melee weapon are one part ("Revolver and dagger start").
-    const int  bn       = find("bn");
-    const bool bloody   = value(bn) > 0;
-    const int  startGun = find("startgun");
-    for (int i = 0; i < registryCount; i++)
-    {
-        const Mutator& m = registry[i];
-        if (!m.isShown() || (bloody && m.active == &skill) || value(i) < 0)
-        {
-            continue;
-        }
-        if (i == startGun)
-        {
-            constexpr const char* guns[]   = {"Shotgun", "Nail pistol", "Revolver", "No gun"};
-            constexpr const char* melees[] = {"axe", "dagger", "no melee", "spear"};
-            const int             sg       = value(i);
-            const int             sm       = q_max(value(find("startmelee")), 0);
-            if (sg != 0 || sm != 0)
-            {
-                // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): sg >= 0 (value < 0 skipped), sm 0..3
-                appendPart(va("%s and %s start", guns[sg], melees[sm]));
-            }
-            continue;
-        }
-        const char* tag = m.tags[value(i)];
-        if (tag && tag[0])
-        {
-            appendPart(tag);
-        }
-    }
-    return runsetupState.summary;
-}
-
-const char* summary(bool picks, bool withSkill)
-{
-    int values[registryCount];
-    for (int i = 0; i < registryCount; i++)
-    {
-        values[i] = picks ? pickValue(i) : activeValue(i);
-        if (!withSkill && registry[i].active == &skill)
-        {
-            values[i] = -1; // (left out: summaryOf skips it)
-        }
-    }
-    return summaryOf(values);
 }
 
 const char* saveLine()
@@ -1366,62 +965,6 @@ const char* saveLine()
     return runsetupState.line;
 }
 
-// A save's `// qvr_run` line read into `values` and `have` (one a row), its seed into `seed` and `haveSeed`; false when
-// the save has none (all left unset).
-bool parseRunLine(const char* text, int* values, bool* have, int& seed, bool& haveSeed)
-{
-    for (int i = 0; i < registryCount; i++)
-    {
-        have[i] = false;
-    }
-    seed          = 0;
-    haveSeed      = false;
-    const char* p = text ? ZA_STRSTR(text, "\n// qvr_run ") : nullptr;
-    if (!p)
-    {
-        return false;
-    }
-    p += 12;
-    while (*p && *p != '\n' && *p != '\r')
-    {
-        char key[32];
-        int  value = 0;
-        int  used  = 0;
-        if (sscanf(p, " %31[^= \r\n]=%d%n", key, &value, &used) != 2 || used <= 0)
-        {
-            break;
-        }
-        p += used;
-        if (!ZA_STRCMP(key, "seed"))
-        {
-            seed     = value;
-            haveSeed = true;
-            continue;
-        }
-        if (!ZA_STRCMP(key, "startweapon")) // (a save from before the gun and the melee weapon were two choices)
-        {
-            // 0 shotgun, 1 revolver, 2 axe alone, 3 unarmed -> gun, melee
-            constexpr int oldGun[]   = {0, 2, 3, 3};
-            constexpr int oldMelee[] = {0, 0, 0, 2};
-            const int     v          = value < 0 || value > 3 ? 0 : value;
-            const int     gi         = find("startgun");
-            const int     mi         = find("startmelee");
-            values[gi]               = oldGun[v];
-            have[gi]                 = true;
-            values[mi]               = oldMelee[v];
-            have[mi]                 = true;
-            continue;
-        }
-        const int i = find(key);
-        if (i >= 0)
-        {
-            values[i] = value;
-            have[i]   = true;
-        }
-    }
-    return true;
-}
-
 void readSaveLines(const char* text)
 {
     runsetupState.reading  = true;
@@ -1430,26 +973,6 @@ void readSaveLines(const char* text)
                                           runsetupState.pendingHave,
                                           runsetupState.pendingSeed,
                                           runsetupState.pendingHaveSeed);
-}
-
-const char* saveSummary(const char* text, int saveSkill)
-{
-    int  values[registryCount];
-    bool have[registryCount];
-    int  seed     = 0;
-    bool haveSeed = false;
-    parseRunLine(text, values, have, seed, haveSeed);
-    // A row the line doesn't have: what its load would set (onLoadGame: the old-save value; the difficulty the save's
-    // own skill), else not known (left out: My Settings, As Style, as they were).
-    for (int i = 0; i < registryCount; i++)
-    {
-        const Mutator& m = registry[i];
-        if (!have[i])
-        {
-            values[i] = m.active == &skill ? saveSkill : m.oldSave >= 0 ? m.oldSave : -1;
-        }
-    }
-    return summaryOf(values);
 }
 
 void onLoadGame()
@@ -1491,24 +1014,19 @@ void onLoadGame()
     Con_Printf("Run setup: the saved game's run: %s\n", summary(false));
 }
 
-int ironman()
-{
-    return vr_run_ironman.value != 0.f;
-}
-
-int pageKey()
-{
-    int key = 0;
-    for (int i = 0; i < registryCount; i++)
-    {
-        const Mutator& m = registry[i];
-        key              = key * 3 + (forcedValue(i) >= 0 ? 1 : 0) + (!m.isShown() ? 2 : 0);
-    }
-    return key;
-}
-
 void init()
 {
+    bind({[](Launch launch)
+    {
+        if (launch == Launch::Arena)
+            startArena();
+        else
+            start(launch != Launch::Hub && launch != Launch::None);
+    },
+          endRun,
+          &runsetupState.report,
+          [](Check kind, float a, float b, float c)
+    { return qcCheck(kind == Check::Presets ? "VR_Run_PresetLaunchCheck" : "VR_Run_LaunchCheck", a, b, c); }});
     Cmd_AddCommand("vr_run", runCmd);
     Cmd_AddCommand("vr_runsetup_test", testCmd);
     Cmd_AddCommand("vr_run_check", checkCmd);
@@ -1541,35 +1059,7 @@ extern "C" void VR_RunNewGame(const char* map)
 
 // Ironman (vr_run_ironman): saving refused (host_cmd.c's save: every save, quick and auto too), the autosaves not tried
 // (host.c), the menus' Save greyed (menu.c, vr_menuui.cpp); a death restarts the level (QC vr_run_ironman.qc).
-extern "C" int VR_RunIronman()
-{
-    return qvr::runsetup::ironman();
-}
-
 // Arena Mode (the Survival Arena, vrarena): no saving of any kind (his call 2026-11-15; loading stays allowed).
-extern "C" int VR_ArenaNoSave()
-{
-    return sv.active && !q_strcasecmp(sv.name, "vrarena") ? 1 : 0;
-}
-
-extern "C" int VR_RunIronmanRefusesSave()
-{
-    if (VR_ArenaNoSave())
-    {
-        Con_Printf("No saving in Arena Mode\n");
-        qvr::clientworld::loadError("No saving in Arena Mode");
-        return 1;
-    }
-    if (!qvr::runsetup::ironman())
-    {
-        return 0;
-    }
-    Con_Printf("Ironman: no saving (a death sends you back to the start of the level)\n");
-    qvr::clientworld::loadError("Ironman: no saving");
-    Cvar_SetValueQuick(&qvr::vr_ironman_refused, qvr::vr_ironman_refused.value + 1.f);
-    return 1;
-}
-
 // ED_LoadFromFile (pr_edict.c), a map's entity about to spawn: QC VR_Run_MonsterSpawning (self: it, its keys parsed)
 // swaps a monster's classname (Randomized Enemies), promotes a humanoid (Promote Humanoids) and answers how many copies
 // of it to spawn (Enemy Count, 0..2). Nothing asked while all three are off, in deathmatch, or for anything but a

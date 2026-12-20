@@ -76,13 +76,11 @@ struct State
     // lump's list for its world; by submodel what carves take now (0 none, entSolid, entGhost) and its server edict
     // (0: none, a static entity's); [world brush - worldCount]: its submodel. The submodels whose pieces a live edict
     // owns (serverFrame's check).
-    za::Vector<StaticEntity> lumpStatics;
-    const qmodel_t*          lumpWorld = nullptr;
-    za::Vector<za::U8>       entKind;
-    za::Vector<int>          entEdict;
-    za::Vector<za::U16>      brushSub;
-    int                      worldCount = 0;
-    za::Vector<int>          owned;
+    za::Vector<za::U8>  entKind;
+    za::Vector<int>     entEdict;
+    za::Vector<za::U16> brushSub;
+    int                 worldCount = 0;
+    za::Vector<int>     owned;
 };
 State state; // seat-shared: the server's world carved (one world)
 
@@ -121,8 +119,8 @@ void reset()
     state.zones.clear();
     state.zonesWorld  = nullptr;
     state.zonesRadius = -1.0;
-    state.lumpStatics.clear();
-    state.lumpWorld = nullptr;
+    carveIndex.lumpStatics.clear();
+    carveIndex.lumpWorld = nullptr;
     state.entKind.clear();
     state.entEdict.clear();
     state.brushSub.clear();
@@ -277,28 +275,6 @@ constexpr double openAreaMin = 1.0; // (square units: a face with less open spac
 // ---------------------------------------------------------------------------------------------------------------------
 // geomodents: the static brush entities (vr_geomod.hpp, "Static brush entities").
 
-// The submodel a model named "*N" is (0: none).
-[[nodiscard]] int subOfName(const char* name)
-{
-    return name && name[0] == '*' ? atoi(name + 1) : 0;
-}
-
-// As it spawned: at the origin, unturned, its first frame, not see-through.
-[[nodiscard]] bool atRest(const float* origin, const float* angles, int frame, int alpha)
-{
-    return origin[0] == 0.f && origin[1] == 0.f && origin[2] == 0.f && angles[0] == 0.f && angles[1] == 0.f &&
-           angles[2] == 0.f && frame == 0 && alpha == ENTALPHA_DEFAULT;
-}
-
-void ensureLumpStatics()
-{
-    if (state.lumpWorld != world())
-    {
-        state.lumpWorld = world();
-        staticEntities(world(), state.lumpStatics);
-    }
-}
-
 // The lump's static brush entities checked against the game now (main thread: before a promote's job, at setBoxes):
 // State::entKind, entEdict, brushSub. A server's: each one's edict as it spawned (solid as a func_wall, not as a
 // func_illusionary), or made static; a remote client's: an entity seen so, or a static entity of it.
@@ -318,7 +294,7 @@ void refreshEntities()
         return;
     }
     ensureLumpStatics();
-    if (state.lumpStatics.empty())
+    if (carveIndex.lumpStatics.empty())
     {
         return;
     }
@@ -371,7 +347,7 @@ void refreshEntities()
             [&](const char* name, const float* origin, const float* angles, int frame, int alpha, bool ghost)
         { see(name, origin, angles, frame, alpha, ghost ? entGhost : entSolid); });
     }
-    for (const StaticEntity& se : state.lumpStatics)
+    for (const StaticEntity& se : carveIndex.lumpStatics)
     {
         za::U8 k = se.model < subs ? seen[static_cast<za::SizeT>(se.model)] : za::U8{0};
         if (k == entSolid && se.ghost)
@@ -1791,16 +1767,6 @@ void finishLoads()
     }
 }
 
-bool enabled()
-{
-    return vr_geomod.value != 0.f;
-}
-
-bool extreme()
-{
-    return vr_geomod.value >= 2.f;
-}
-
 bool classified()
 {
     return preparing.job.valid() || !state.kind.empty();
@@ -2243,25 +2209,6 @@ bool carvableEntity(int num)
     return false;
 }
 
-bool carvedModelDrawn(const ::qmodel_s* model, const float* origin, const float* angles, int frame, int alpha)
-{
-    const qmodel_t* w   = world();
-    const int       sub = model && w && model != w ? subOfName(model->name) : 0;
-    if (sub <= 0 || !atRest(origin, angles, frame, alpha))
-    {
-        return false;
-    }
-    ensureLumpStatics(); // (the lump's list alone: an entity drawn so is one as it spawned)
-    for (const StaticEntity& se : state.lumpStatics)
-    {
-        if (se.model == sub)
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
 void entityPieces(int sub, int& pieces, int& ghosts)
 {
     pieces = ghosts = 0;
@@ -2476,54 +2423,4 @@ extern "C" int VR_GeomodClipEntity(edict_t* ent, const float* start, const float
 extern "C" void VR_GeomodNoteStatic(const edict_t* ent)
 {
     qvr::geomod::noteStatic(ent);
-}
-
-extern "C" int VR_GeomodPointContents(const float* p, int* contents)
-{
-    using namespace qvr;
-    if (geomod::boxCount() == 0)
-    {
-        return 0;
-    }
-    const glm::vec3 q{p[0], p[1], p[2]};
-    int             c = 0;
-    if (!hull::carvedContents(q, c))
-    {
-        return 0;
-    }
-    if (c != CONTENTS_SOLID)
-    {
-        // (worldcells: the brushes in the point's cell, not every brush)
-        const glm::dvec3 d{q};
-        cells::forEachIn(cells::brushIndex(),
-                         q,
-                         q,
-                         [&](int id)
-        {
-            const brushes::Brush* bp = c == CONTENTS_SOLID ? nullptr : brushes::find(id);
-            if (!bp || !geomod::isWorldPiece(bp->group) || geomod::isGhostPiece(bp->group))
-            {
-                return;
-            }
-            const brushes::Brush& b = *bp;
-            for (const brushes::Face& f : b.faces)
-            {
-                if (glm::dot(d, f.normal) - f.dist >= 0.0)
-                {
-                    return;
-                }
-            }
-            c = CONTENTS_SOLID;
-        });
-    }
-    if (c <= CONTENTS_CURRENT_0 && c >= CONTENTS_CURRENT_DOWN)
-    {
-        c = CONTENTS_WATER;
-    }
-    if (c == CONTENTS_EMPTY || c == CONTENTS_WATER || c == CONTENTS_SLIME || c == CONTENTS_LAVA)
-    {
-        c = VR_LiquidContents(sv.worldmodel, p, c); // (flooded crater/room, drained promoted pool; a teleporter: no liquid)
-    }
-    *contents = c;
-    return 1;
 }

@@ -353,6 +353,13 @@ change a tool makes to the game goes through ONE path, the tool actions (`Quake/
   each op crosses the wire whole (`toolact_check: N passed, M failed`).
 - Debug: `vr_toolact_stats` (served by op, refused, sent, changes outside an action), `vr_toolact_wire 1` (a local
   seat's actions over the wire too, as a remote client's).
+- Listen seats sample the current world through the typed queries in `vr_toolgun_session.hpp`. They submit actions
+  synchronously. Console and test fixtures use a separate interface. Both sides build a selection with the same
+  `vr_toolgun_choice.cpp` rules, including the creator's ladder and rope settings.
+- Armed Humanoid reads a complete map roster from the host. A remote seat holding the tool asks for it with
+  `vr_toolact armed` and requests a new weapon preview when the choice changes. Only the requesting connection
+  receives service 75. Older hosts ignore the unknown action. The server checks the chosen row and weapon pair
+  again on Spawn. The `toolsync` multiplayer test covers a remote shotgun-and-axe grunt and both players' copies.
 - A remote client aims at its own copy of the world (the map's hull, its entities' boxes). The Spawn, Remove,
   Physgun, Scale and Joint tools and picking work there (toolsync3): the scale gizmo reads the prop as the client has
   it (`readProp`: its model, the replicated model_scale / model_scale_origin, a rigid body by U_QVR_NOROTATE); a pick

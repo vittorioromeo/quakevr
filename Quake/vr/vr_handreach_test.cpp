@@ -6,7 +6,7 @@
 // (hands::current) checked. One verdict line; ROUND26 "btnhand7".
 
 #include "vr_svstatus.hpp"
-#include "vr_scene_fixture.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_handreach_test.hpp"
 
 #include "q_types.h"
@@ -121,7 +121,7 @@ void judge(const Case& c)
     const hands::State& s       = hands::current();
     const glm::vec3     at      = s.pos[HAND_MAIN];
     const glm::vec3     push    = handpose::wallPush(HAND_MAIN);
-    const bool          inSolid = fixture::inSolid(at);
+    const bool          inSolid = qvr::worldtrace::clientContents(at) == CONTENTS_SOLID;
     const glm::vec3     chest   = avatar::torso(s).chest.pos;
     const bool ok = c.want == Want::Reach ? glm::distance(at, c.target) <= 1.f : !inSolid && glm::length(push) >= 1.f;
     Con_Printf(

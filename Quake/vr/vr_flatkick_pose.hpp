@@ -133,6 +133,7 @@ void startHitTest(int seat);
 
 namespace qvr::flatkick
 {
+[[nodiscard]] float stompFromEye(float eye, float pitch);
 // One dispatch only. The tests steer the requesting view while inspecting its server player.
 // These probes are called synchronously, only from an active test on the requesting seat.
 // Nothing here is sampled for ordinary gameplay.

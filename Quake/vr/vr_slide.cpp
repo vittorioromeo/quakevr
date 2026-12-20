@@ -4,7 +4,7 @@
 #include "vr_local_motion.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_svstatus.hpp"
-#include "vr_slide_hosted.hpp"
+#include "vr_posture_queries.hpp"
 #include "vr_slide.hpp"
 #include "vr_predict_client.hpp"
 #include "q_types.h"
@@ -286,7 +286,7 @@ void testFrame()
     {
         return;
     }
-    const Sample pl = hosted(currentView().index());
+    const Sample pl = hull::bodyQueries().slideSample(currentView().index());
     if (!pl.valid)
     {
         return;
@@ -654,7 +654,7 @@ namespace
 {
     if (svstatus::local().active)
     {
-        return hostedFlags(currentView().index(), on, airborne);
+        return hull::bodyQueries().slideFlags(currentView().index(), on, airborne);
     }
     return predict::ownSlide(on, airborne);
 }
@@ -773,7 +773,7 @@ float viewDrop(float eyeOverOrigin)
 {
     const auto ctx     = currentView();
     ViewDrop&  v       = localViews.get(ctx).drop;
-    const auto pl      = localmotion::hosted(ctx.index());
+    const auto pl      = localmotion::host().sample(ctx.index());
     bool       slideOn = false, airborne = false;
     const bool alive = pl.valid ? pl.alive : ctx.client().stats[STAT_HEALTH] > 0;
     const bool on    = vr_slide.value && vr_slide_camera.value && alive && ownSlide(slideOn, airborne) && slideOn;
@@ -904,7 +904,7 @@ void poseTestFrame()
     {
         return;
     }
-    const Sample pl = hosted(currentView().index());
+    const Sample pl = hull::bodyQueries().slideSample(currentView().index());
     if (!pl.valid)
     {
         return;

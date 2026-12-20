@@ -199,6 +199,10 @@ using View = gizmo::Projection;
 
 struct Studio
 {
+    // Geometry and frame-group selections belong to the same editor document.
+    rigdata::AnimGroup groups[maxGroups];
+    int                groupCount{};
+
     int  ownerSeat{};
     bool open{false};
     bool wantMap{false};

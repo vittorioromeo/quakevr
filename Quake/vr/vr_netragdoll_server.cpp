@@ -1,3 +1,4 @@
+#include "vr_deathview.hpp"
 #include "vr_ragdoll_server.hpp"
 #include "vr_netragdoll.hpp"
 #include "vr_netrag_wire.hpp"
@@ -148,22 +149,28 @@ bool serverWrite(int num, sizebuf_t* m)
     const int player = netsnap::serverPlayer();
     int       heldBy = 0;
     glm::vec3 hand[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    for (int h = 0; h < 2 && player > 0 && player < qcvm->num_edicts; h++)
+    auto*     owner = player > 0 ? progs::edictAt(player) : nullptr;
+    for (int h = 0; h < 2 && owner; h++)
     {
         box3d::RagdollHold hold;
         if (box3d::ragdollHold(player, h, hold) && hold.num == num)
         {
             heldBy |= 1 << h;
-            hand[h] = progs::fieldVec(EDICT_NUM(player), progs::handFields(h).pos);
+            hand[h] = progs::fieldVec(owner, progs::handFields(h).pos);
         }
     }
+    // A player's previous corpses have the same model and colormap. Identify only the
+    // body still linked to this snapshot's owner, so the camera never follows an old one.
+    const bool ownDoll  = owner && owner->v.health <= 0.f && deathview::dollOf(player) == num;
     const bool hasCut   = p.cut != 0u;
     const bool hasScale = p.scale != 1.f;
     MSG_WriteByte(m, protocol::svc_quakevr);
     MSG_WriteByte(m, protocol::QVR_SVC_RAGPOSE);
     MSG_WriteShort(m, num);
     MSG_WriteByte(m, p.bodies | (p.rig->authored ? 128 : 0));
-    MSG_WriteByte(m, (p.bleeds ? 1 : 0) | (heldBy << 1) | (hasCut ? 8 : 0) | (hasScale ? 16 : 0));
+    MSG_WriteByte(m,
+                  (p.bleeds ? 1 : 0) | (heldBy << 1) | (hasCut ? 8 : 0) | (hasScale ? 16 : 0) |
+                      (ownDoll ? ownDeathDollFlag : 0));
     if (hasCut)
     {
         MSG_WriteLong(m, static_cast<int>(p.cut));

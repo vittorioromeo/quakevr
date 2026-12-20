@@ -1,3 +1,7 @@
+#include "vr_seat_ctx.hpp"
+#include "vr_pose_hosts.hpp"
+#include "vr_avatar_hosted.hpp"
+#include "vr_svstatus.hpp"
 // vr_deathview.cpp -- see vr_deathview.hpp.
 //
 // The Immersive view: the body's head bone as drawn this frame (ragdoll::drawnPart) carries a point between its pivot
@@ -57,6 +61,7 @@ constexpr float eyeAlong = 0.7f; // the eyes: this share of the way from the hea
 
 struct DeathviewState
 {
+    int       receivedDoll{};
     int       frame{-1};                   // host_framecount of the last update
     bool      active{false};               // the Immersive view holds
     bool      reached{false};              // it reached the head this death (a body gone later: the view stays)
@@ -85,6 +90,16 @@ struct DeathviewState
     return seat::part<DeathviewState>(seat::current(), seat::Part::DeathView);
 }
 
+
+[[nodiscard]] int ownDoll(bool* hidden = nullptr)
+{
+    if (svstatus::local().active)
+        return localpose::host().avatar.deathDoll(cl.viewentity, hidden);
+    const int num = state().receivedDoll;
+    if (hidden)
+        *hidden = num > 0;
+    return num;
+}
 
 [[nodiscard]] int mode()
 {
@@ -182,10 +197,10 @@ void update(const hands::State& s)
         {
             deactivate();
         }
-        state().doll = !dead() ? 0 : dollOf(cl.viewentity);
+        state().doll = !dead() ? 0 : ownDoll();
         return;
     }
-    state().doll      = dollOf(cl.viewentity);
+    state().doll      = ownDoll();
     float yaw         = state().headYaw;
     state().headValid = readHead(state().doll, state().headEyes, yaw, &state().headRot);
     if (state().headValid)
@@ -248,7 +263,7 @@ void update(const hands::State& s)
 void deathviewStatus_f()
 {
     bool                hiddenFromOthers = false;
-    const int           doll             = dollOf(cl.viewentity, &hiddenFromOthers);
+    const int           doll             = ownDoll(&hiddenFromOthers);
     glm::vec3           eyes{0.f};
     float               yaw = 0.f;
     const bool          rag = readHead(doll, eyes, yaw);
@@ -380,7 +395,12 @@ bool immersive()
 bool bodyEyes(glm::vec3& eyes)
 {
     float yaw = 0.f;
-    return dead() && readHead(dollOf(cl.viewentity), eyes, yaw);
+    return dead() && readHead(ownDoll(), eyes, yaw);
+}
+
+void receiveDoll(const SeatCtx& ctx, int num)
+{
+    seat::part<DeathviewState>(ctx.mutableSeat(), seat::Part::DeathView).receivedDoll = num;
 }
 
 void clear()

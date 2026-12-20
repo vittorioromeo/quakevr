@@ -1,6 +1,8 @@
 // vr_grassslide_test.cpp -- vr_grass_slide_test (grassslide, 2026-12-07): a flatscreen slide across grass leaves the
 // bend map crushed along its path, about the body's width (vr_grass.cpp splatSlide). See vr_grassslide_test.hpp.
 
+#include "vr_body_queries.hpp"
+#include "vr_seat_observations.hpp"
 #include "q_defs.h"
 #include "common.h"
 #include "vr_local_motion.hpp"
@@ -148,7 +150,7 @@ float laneLength(const flatmove::probe::Player& pl, const glm::vec3& from, const
         const glm::vec3 to = from + d * (LANE_STEP * static_cast<float>(i));
         vec3_t          f{from.x, from.y, from.z};
         vec3_t          t{to.x, to.y, to.z};
-        if (flatmove::probe::sweep(pl.seat, f, t).fraction < 1.f ||
+        if (qvr::seatobs::fixture().flatMove.sweep(pl.seat, f, t, false).fraction < 1.f ||
             densityAt(to + glm::vec3{0.f, 0.f, pl.mins[2] + 1.f}, 8.f) < 0.3f)
         {
             break;
@@ -673,8 +675,9 @@ void frame()
     {
         return;
     }
-    const auto ctx = seat::currentCtx({});
-    const auto pl  = fixture::body(localmotion::activeEntity(ctx.index()));
+    const auto  ctx    = seat::currentCtx({});
+    const auto& actors = seatobs::fixture().grassActors;
+    const auto  pl     = actors.body(localmotion::host().activeEntity(ctx.index()));
     if (!pl)
     {
         return;
@@ -708,7 +711,7 @@ void frame()
             spawnAt("vr_crate", pl, bt.places[1]);
             // Another player of this game (a splitscreen seat, a client), stood on the grass by you.
             if (bt.placeCount > 3)
-                bt.other = fixture::placeOther(pl.num, bt.places[3] + glm::vec3{0.f, 0.f, FEET + 1.f});
+                bt.other = actors.placeOther(pl.num, bt.places[3] + glm::vec3{0.f, 0.f, FEET + 1.f});
             next(Step::Settle);
             return;
         }
@@ -718,8 +721,8 @@ void frame()
             {
                 return;
             }
-            const auto grunt = fixture::nearest("monster_army", bt.places[0], true);
-            const auto crate = fixture::nearest("vr_crate", bt.places[1], false);
+            const auto grunt = actors.nearest("monster_army", bt.places[0], true, 0);
+            const auto crate = actors.nearest("vr_crate", bt.places[1], false, 0);
             check(grunt && crate, "a grunt and a crate spawned by you");
             if (!grunt || !crate)
             {
@@ -732,7 +735,7 @@ void frame()
             checkBody("a prop resting on the grass", crate.bottom);
             if (bt.other != 0)
             {
-                checkBody("another player standing on the grass", fixture::body(bt.other).bottom);
+                checkBody("another player standing on the grass", actors.body(bt.other).bottom);
             }
             else
             {
@@ -750,7 +753,7 @@ void frame()
         }
         case Step::Thrown:
         {
-            const auto  crate = fixture::body(bt.crate);
+            const auto  crate = actors.body(bt.crate);
             const float speed = glm::length(glm::vec3{crate.velocity[0], crate.velocity[1], crate.velocity[2]});
             bt.crateTop       = za::max(bt.crateTop, crate.origin[2]);
             bt.still          = bt.frames > 60 && speed < 2.f ? bt.still + 1 : 0;
@@ -762,9 +765,9 @@ void frame()
             check(bt.crateTop - bt.crateFrom.z > 16.f && moved > 8.f,
                   va("the crate thrown: %.0f units up, it came down %.0f units away", bt.crateTop - bt.crateFrom.z, moved));
             checkBody("a thrown prop where it came down", crate.bottom);
-            const auto grunt = fixture::body(bt.grunt);
+            const auto grunt = actors.body(bt.grunt);
             bt.gruntAt       = grunt.origin;
-            fixture::damage(grunt.num, 45.f);
+            actors.damage(grunt.num, 45.f);
             next(Step::Ragdoll);
             return;
         }
@@ -775,12 +778,12 @@ void frame()
                 return;
             }
             // Its ragdoll's limbs (physics bodies), where there is one; else its corpse (the server's entity).
-            const glm::vec3 crateAt = fixture::body(bt.crate).origin;
+            const glm::vec3 crateAt = actors.body(bt.crate).origin;
             int             limbs = 0, shapes = 0;
             float           lean = 0.f;
-            box3d::forEachNearbyBody(bt.gruntAt,
-                                     56.f,
-                                     [&](const glm::vec3& pos, float, const glm::vec3&, float, float halfHeight)
+            bodyview::local().forEachNearbyBody(bt.gruntAt,
+                                                56.f,
+                                                [&](const glm::vec3& pos, float, const glm::vec3&, float, float halfHeight)
             {
                 const glm::vec3 bottom{pos.x, pos.y, pos.z - halfHeight};
                 float           z = 0.f;
@@ -804,7 +807,7 @@ void frame()
             else
             {
                 checkBody("the monster killed, its corpse on the grass (no ragdoll's bodies there)",
-                          fixture::body(bt.grunt).bottom);
+                          actors.body(bt.grunt).bottom);
             }
             spawnAt("monster_army", pl, bt.places[2]);
             next(Step::GibSpawn);
@@ -816,7 +819,7 @@ void frame()
             {
                 return;
             }
-            const auto second = fixture::nearest("monster_army", bt.places[2], true, bt.grunt);
+            const auto second = actors.nearest("monster_army", bt.places[2], true, bt.grunt);
             check(static_cast<bool>(second), "a second grunt spawned by you");
             if (!second)
             {
@@ -825,7 +828,7 @@ void frame()
             }
             bt.second   = second.num;
             bt.secondAt = second.origin;
-            fixture::damage(second.num, 500.f);
+            actors.damage(second.num, 500.f);
             next(Step::Gibs);
             return;
         }
@@ -839,7 +842,7 @@ void frame()
             int                   gibs = 0, bent = 0;
             float                 most = 0.f;
             za::Vector<glm::vec3> points;
-            fixture::gibs(bt.secondAt, points);
+            actors.gibs(bt.secondAt, points);
             for (const auto& b : points)
             {
                 float z = 0.f;
@@ -895,7 +898,7 @@ void frame()
     {
         return;
     }
-    const auto pl = flatmove::probe::sample(seat::currentCtx({}).index());
+    const auto pl = qvr::seatobs::fixture().flatMove.sample(seat::currentCtx({}).index());
     if (!pl || !cl.worldmodel)
     {
         return;
@@ -934,7 +937,7 @@ void frame()
                                               glm::vec3{64.f * static_cast<float>(gx), 64.f * static_cast<float>(gy), 48.f};
                         vec3_t     f{top.x, top.y, top.z};
                         vec3_t     t{top.x, top.y, top.z - 144.f};
-                        const auto down = flatmove::probe::sweep(pl.seat, f, t);
+                        const auto down = qvr::seatobs::fixture().flatMove.sweep(pl.seat, f, t, false);
                         if (down.solid || down.fraction >= 1.f || down.normalZ < 0.9f)
                         {
                             continue;
@@ -968,7 +971,7 @@ void frame()
                     return;
                 }
                 // (placed, not setpos: it turns noclip on)
-                flatmove::probe::place(pl.seat, best);
+                qvr::seatobs::fixture().flatMove.place(pl.seat, best, false, false);
                 test.start         = best + glm::vec3{0.f, 0.f, pl.mins[2]};
                 cl.viewangles[YAW] = test.yaw;
                 next(5);

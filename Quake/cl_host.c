@@ -28,6 +28,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "cmd.h"
 #include "host.h"
 #include "host_local.h"
+#include "host_session.h"
+#include "vid.h"
 #include "q_sound.h"
 #include "net_loop.h"
 #include "console.h"
@@ -188,7 +190,7 @@ Host_Viewmodel_f
 static void Host_Viewmodel_f (void)
 {
 	int index;
-	float *frame = Host_ViewFrame (&index);
+	float *frame = Host_Session ()->viewFrame (&index);
 	qmodel_t	*m;
 
 	if (!frame || index < 0 || index >= MAX_MODELS)
@@ -213,7 +215,7 @@ Host_Viewframe_f
 static void Host_Viewframe_f (void)
 {
 	int index;
-	float *frame = Host_ViewFrame (&index);
+	float *frame = Host_Session ()->viewFrame (&index);
 	int		f;
 	qmodel_t	*m;
 
@@ -253,7 +255,7 @@ Host_Viewnext_f
 static void Host_Viewnext_f (void)
 {
 	int index;
-	float *frame = Host_ViewFrame (&index);
+	float *frame = Host_Session ()->viewFrame (&index);
 	qmodel_t	*m;
 
 	if (!frame || index < 0 || index >= MAX_MODELS)
@@ -277,7 +279,7 @@ Host_Viewprev_f
 static void Host_Viewprev_f (void)
 {
 	int index;
-	float *frame = Host_ViewFrame (&index);
+	float *frame = Host_Session ()->viewFrame (&index);
 	qmodel_t	*m;
 
 	if (!frame || index < 0 || index >= MAX_MODELS)
@@ -324,7 +326,7 @@ static void Host_Startdemos_f (void)
 	for (i = 1; i < c + 1; i++)
 		q_strlcpy (demo->demos[i-1], Cmd_Argv(i), sizeof(demo->demos[0]));
 
-	if (!Host_ServerRunning () && demo->demonum != -1 && !demo->demoplayback)
+	if (!VR_HostsWorld () && demo->demonum != -1 && !demo->demoplayback)
 	{
 		/* QVR: the attract-mode demos never play (the author's decision, 2026-11-19: neither on PC nor Quest, VR or
 		   flat; cl_startdemos is ignored): startdemos (quake.rc, a mod's quake.rc) goes straight to the menu. An
@@ -493,7 +495,47 @@ static void ConnectMap (const char *parms)
 	Cmd_ExecuteString ("connect local", src_command);
 }
 
+static int AllowsInput (int multiplayer)
+{
+    return (!VR_RuntimeMenuPause () && !VR_SeatMenusPause () &&
+        (multiplayer || key_dest == key_game || VR_MenuRunsGame ()));
+}
+static double FrameInterval (void)
+{
+	if (VR_Unpaced ()) // QVR: a test run's fixed-step frames, as fast as they come (vr_mock_fast)
+		return 0.0;
+
+	if (VR_HeadsetUp ()) // QVR: the runtime paces a headset; host_maxfps (Frame Rate Limit) is the flat screen's only, never a cap on it (fpscap)
+		return 0.0;
+
+	const client_static_t *state = &CommandClient ()->cstatic;
+	if ((host_maxfps.value || state->state == ca_disconnected) && !state->timedemo)
+	{
+		float maxfps;
+		if (state->state == ca_disconnected) // QVR: the runtime paces a headset
+		{
+			maxfps = vid.refreshrate ? vid.refreshrate : 60.f;
+			if (host_maxfps.value)
+				maxfps = q_min (maxfps, host_maxfps.value);
+			maxfps = CLAMP (10.f, maxfps, 1000.f);
+		}
+		else
+		{
+			maxfps = CLAMP (10.f, host_maxfps.value, 1000.f);
+		}
+
+		if (VR_ReflexPaces (1.0 / maxfps)) // QVR: NVIDIA Reflex's sleep mode limits the frames itself (vr/vr_reflex.cpp)
+			return 0.0;
+		return 1.0 / maxfps;
+	}
+
+	VR_ReflexPaces (0.0); // QVR: (no cap: Reflex's sleep mode none either)
+	return 0.0;
+}
+
 const host_local_t cl_host = {
+	.frameInterval = FrameInterval,
+	.allowsInput = AllowsInput,
 	.models = &gl_model_view,
 	.browserAddressCount = VR_BrowserAddressCount,
 	.browserAddress = VR_BrowserAddress,

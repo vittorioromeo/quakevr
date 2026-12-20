@@ -16293,6 +16293,73 @@ hubgate, gusts, lightpines, rainwash and wetlook (their sections above) joined, 
 - **Known:** vr_embed_test 28 "the axe stays in it, held" fails on and off, on next too (kit NEXT_FAILS: 4 of 14 runs on next, 8 of 14
   here): mostly the swing lands no blow on the lying corpse (closeswing, "Left").
 
+## Host services and gameplay across seats, December 20
+
+- Client imports from simulation and mixed host objects fell from 695 to 306 in both unity and separate-object Windows builds. The reverse and shared checks remain at zero. Updated the exact symbol ceiling. No imports were exempted.
+- Climbing feet use replicated geometry for remote players, including approximate bounds for rigid crates and barrels. Local physics keeps its exact traces. Corrected held entity IDs above 256 and the remote holster pivot for flat and seated players. Custom seated rotations are still local.
+- The toolgun requests an armed roster and matching weapon previews from the server. Remote portals request paged gate transforms and subsequent flag changes. Both extensions are opt-in. Noclip steering, camera effects and cheat displays follow the player's own movement bits.
+- Carved-water contents now use the same world as the collision query. Replicas execute decoded edits with rollback on mismatch. The network test checks a submerged crater point on both peers as well as the mesh and flood hash.
+- Shared the content index, BSP and hull queries, model loader, host timing and recovery, save synchronization, campaign selection, run choices and arena presets. Local menus keep synchronous launch and inventory queries. Isolated host work for poses, studio tools, scenario control and tests.
+- Automated checks included split-screen seats 1/2/4, local save/load and error recovery, multiplayer climbing, toolgun, portals, destruction and water. Movement and view yaw still registered on frame +1 in the flat input probe.
+
+### 2026-12-20 — client imports closed
+
+The 695 client imports from the server and mixed host at 3e0939cf31 reached 306 at
+adf9807c05 and then zero in regular and non-unity Windows objects. The symbol checker
+still uses the same ownership rules. The reverse and shared checks also stay at zero.
+This measures direct imports. It cannot certify multiplayer behavior by itself.
+
+- Remote movement replays climbs on the local copy of the map and receives the owner's
+  posture and shove feedback. The host reads a seat's motion on the same tick.
+- Guest flat button presses, kicks, held ragdolls, death camera identity and two-hand
+  gadget locking use replicated state. Opted-in clients also get flails, skewer loads,
+  ladder poses, setup screens and toolgun labels.
+- Shared geometry decides when flame supports disappear even on dedicated servers.
+  Texture colour matching shares the map cache. Local footstep pitch uses the seat's own
+  random stream. Single-player equipment saves, arena choices and bullet time remain local.
+- The mock driver, diagnostics and interactive tests register local operations at startup.
+  A hosted session supplies live data only for the duration of a call. See SPLITSCREEN.md.
+
+## lanterns: the hub's lanterns show their whole glass (branch agent/lanterns, 2026-12-20)
+
+His words: "A few lanterns in the vrstart map have misaligned textures in some faces, please review them and fix them."
+
+- **What was wrong:** all 11 lanterns, on all 44 panes one can see. The glass (qvr_lantern: an iron frame, a bar, a flame) was laid on by
+  the world projection, 16 units a copy on panes of 10 x 14, so a pane showed whichever part of the picture the lantern's place in the
+  map fell on: the flame cut at an edge, the frame's iron across the middle.
+- **The fix:** `fitted` (mapgeom.py) lays a framed picture whole and once on each face of a convex solid, whatever its size, place and
+  turn, upright; `framed_box` (vrstart_gen.py) is a box of it, on every face or only the front. `lantern` and the range's target
+  boards use it. The lanterns' iron caps have a plain metal without a frame: left as they were. Shapes, lights and every other
+  face of the map are as before.
+- **The check:** `python Misc/quakevr/maps/map_framed.py quakevr/maps/vrstart.map` works out from the .map's numbers which part of its
+  picture each face shows, and ends on `map_framed: N faces, M wrong` (113 faces: 44 wrong before, 0 now): the lanterns, the targets, the
+  buttons (their sides show the picture's outer frame only, by design). Other pictures by name and size (`metal4_2=64x64`): the hut's
+  skulls, vents and tubes fit too.
+- **Tests** (the map on the fast preset, 1,000,000 rays, 0 holes): the baked light differs on the lanterns' and the targets' own faces
+  only; the light entities are the same. Lamps (shootlights): 47 pieces on the panes, 122 before; the lookout's lantern shot: its 4
+  panes and its light out. hub_start_test 7/0; hub_picture_test 33/1, the known "the game quit" (kit NEXT_FAILS).
+- **Left:** the crystals on the lake's floor are cut from tlight03 at any place and turn, its iron frame showing on some.
+
+## hubnotes: no green in the hub's lake; Rain and the light sliders in the settings hut; flies come later (branch agent/hubnotes, 2026-12-20)
+
+His notes of 2026-12-20 (vrstart 03:50, 03:53; vrtesthall 04:17).
+
+- **The green spots on the lake** are in the water's own texture, `*qvr_hubwater`, new with hubmood (e520db5272). It is drawn in a dark
+  blue-green, and Quake's palette has none: the nearest entries were blues, greys and greens by turns. 19.3 % of its texels were green
+  (entries 190 and 189; `*04awater1`, the lake's before, 0.2 %). `make_hubground_textures.py` now picks from blue entries only
+  (`WATER_ENTRIES`; `Quantizer`'s `only`): no green texel. Seen from his spot with both pictures in the map, same exe: 2.5 to 6.8 %
+  of the open water's pixels green with the old one, 0.00 % with the new, with rain, grass, caustics, see-through and reflections
+  taken away one after another: none of those, nor the light preset, is the cause.
+- **No new compile:** `python Misc/quakevr/maps/bsp_refresh_textures.py <map.bsp> <wad> [texture ...]` puts a WAD's redrawn pictures of
+  the same size into a compiled map; the .lit and .lux fit as before. The next compile takes the same picture from the WAD.
+- **Advanced Graphics in the hut** has Ambient Light, Light Contrast (Advanced Settings' own rows) and Rain (`rainRow`, the Display
+  page's too). The world's shader, the models' light and the reflections read both sliders' values as they are now, nothing baked.
+  Wind and gusts have no player's switch: Rain off leaves them blowing (`weather::wind`).
+- **Flies** come once a body has lain still for 16 s (`vr_amb_flies_delay`, 4 before; its slider goes to 30).
+- **Tests** (merged with next, b4c8e77301): hub start 7/0, picture 33/0, mode 46/0, menu paths 0 missing, weather_test 75/0 (headset) and 83/0 (flat),
+  vr_worldui_map_test 45/0 and 51/0 (it prints how wide each page is: a flat screen's letters stay the size they were), the flies' 14/0 (the first
+  at 17.5 s), settings_page_test 23/0, map_framed 0 wrong. New scene: vrstart_lake.
+
 ## beta12: v1.2.0-beta12 (branch agent/beta12, 2026-12-20)
 
 Cut from 34e39b2d59, the commit the user played, not from next (b4c8e77301's large merge came after it and nobody has

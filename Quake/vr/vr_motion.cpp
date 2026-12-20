@@ -1400,8 +1400,8 @@ void finishTake()
     info.origin0      = first->origin;
     info.t0           = first->realtime;
     info.take         = takeNumber;
-    info.heldMain     = heldProp(CL_SeatIndex(), HAND_MAIN);
-    info.heldOff      = heldProp(CL_SeatIndex(), HAND_OFF);
+    info.heldMain     = seatobs::fixture().recorder.heldProp(CL_SeatIndex(), HAND_MAIN);
+    info.heldOff      = seatobs::fixture().recorder.heldProp(CL_SeatIndex(), HAND_OFF);
 
     // Written in the background; never lost quietly: if it can't go into motions/, it goes into the
     // game folder, and failing that stays in memory (vr_motion_save_unsaved tries again), with a warning
@@ -1948,8 +1948,8 @@ bool saveReplay(const za::String& takePath, const za::String& entsPath, za::Stri
     info.yaw0         = first->headAngles.y;
     info.origin0      = first->origin;
     info.t0           = first->realtime;
-    info.heldMain     = heldProp(CL_SeatIndex(), HAND_MAIN);
-    info.heldOff      = heldProp(CL_SeatIndex(), HAND_OFF);
+    info.heldMain     = seatobs::fixture().recorder.heldProp(CL_SeatIndex(), HAND_MAIN);
+    info.heldOff      = seatobs::fixture().recorder.heldProp(CL_SeatIndex(), HAND_OFF);
     // The header's settings lines (thousands of settings, a few ms to write) made on the pool from a copy.
     za::String   header   = takeHeaderOf(info, first, 0, count, 0, dummyAttacks, nullptr);
     SettingsSnap settings = snapSettings();
@@ -2091,7 +2091,7 @@ void serverFrame()
     const bool   entities    = replay && realtime >= replayEntsNext && cls.signon == SIGNONS;
     const double window      = entities ? replayWindow() : 0.;
     ServerSample s;
-    if (!capture(CL_SeatIndex(), qcWanted, entities, s, [window](EntitySnap& snap) {
+    if (!seatobs::fixture().recorder.capture(CL_SeatIndex(), qcWanted, entities, s, [window](EntitySnap& snap) {
         replayEnts.push(ZA_MOVE(snap), window, [](const EntitySnap& x) { return x.realtime; });
     }))
     {

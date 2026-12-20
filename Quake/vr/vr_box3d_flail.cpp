@@ -18,6 +18,12 @@
 // its swing) with the hand: speeds are the hand's time's (handTime).
 // The view draws the head and its chain (vr_flail.cpp) where the step left them (flailHead).
 
+#include "common.h"
+#include "cmd.h"
+#include "vr_shared_world.hpp"
+#include "vr_connection.hpp"
+#include "vr_protocol.hpp"
+#include "vr_flail_pose.hpp"
 #include "q_types.h"
 #include "vr_entclass.hpp"
 #include <glm/vec3.hpp>
@@ -104,14 +110,7 @@ struct Head
     bool      frameKnown{false};
     // The view's (flailHeadAt): the last steps' head from its anchor and its turn, both in the play
     // space's frame (turned back by .vryaw then), at the server's time after each step (what its message carries).
-    struct Sample
-    {
-        double    time{-1.0};
-        glm::vec3 off{0.f};
-        glm::quat rot{1.f, 0.f, 0.f, 0.f};
-    };
-    Sample samples[3];
-    int    newest{0};
+    qvr::flail::History history;
 };
 
 // vr_flail_info: since the last one, the frames a head was held, the most its chain was stretched past its length
@@ -137,7 +136,7 @@ struct FlailState
     za::Vector<Hit> hits;
     Info            info;
 };
-FlailState flails;
+qvr::seat::SharedWorld<FlailState, qvr::seat::Replication::Authoritative> flails{"flail dynamics"};
 
 [[nodiscard]] bool sameWorld(b3WorldId a, b3WorldId b)
 {
@@ -277,8 +276,8 @@ void make(Head& h, edict_t* player, int client, int hand, const glm::vec3& at, c
     h.vel                    = startVel;
     h.madeTime               = realtime;
     h.lastGood               = start;
-    flails.info.made++;
-    flails.info.taken += taken ? 1 : 0;
+    flails.get().info.made++;
+    flails.get().info.taken += taken ? 1 : 0;
     if (vr_flail_debug.value)
     {
         Con_Printf("flail: client %d hand %d: head made (%.2f m chain, %.1f kg)%s at %.1f %.1f %.1f\n",
@@ -307,7 +306,7 @@ void noteHeldHeads(edict_t* player, int client)
         {
             return;
         }
-        const Head& h = flails.heads[client][hand];
+        const Head& h = flails.get().heads[client][hand];
         if (B3_IS_NON_NULL(h.head) && b3Body_IsValid(h.head))
         {
             setFieldVec(player, posOfs, h.pos);
@@ -394,28 +393,28 @@ void carryWithPlayer(Head& head, edict_t* player, float dt)
 // The head's place for the view after the step: from its anchor, turned back by the play space's turn.
 void sample(Head& head, edict_t* player)
 {
-    const float yaw = fieldFloatOr(player, fields().vryaw, 0.f);
-    head.newest     = (head.newest + 1) % 3;
-    Head::Sample& s = head.samples[head.newest];
+    const float        yaw = fieldFloatOr(player, fields().vryaw, 0.f);
+    qvr::flail::Sample s;
     s.time = qcvm->time + host_frametime; // (the time this frame's message carries: qcvm->time goes on after the step)
     s.off  = turnZ(head.pos - head.anchorAt, -yaw);
     s.rot  = glm::angleAxis(glm::radians(-yaw), glm::vec3{0.f, 0.f, 1.f}) * head.rot;
+    head.history.record(s);
 }
 } // namespace
 
 // Once a frame before the step (after the hands' reach bodies): each hand holding the flail has its anchor and head.
 void syncFlails(float dt)
 {
-    if (!sameWorld(flails.world, world->id))
+    if (!sameWorld(flails.get().world, world->id))
     {
-        for (auto& hs : flails.heads)
+        for (auto& hs : flails.get().heads)
         {
             for (Head& h : hs)
             {
                 h = Head{}; // (the old world's bodies went with it)
             }
         }
-        flails.world = world->id;
+        flails.get().world = world->id;
     }
     const FieldOffsets& f = fields();
     for (int i = 1; i <= MAX_SCOREBOARD; i++)
@@ -425,7 +424,7 @@ void syncFlails(float dt)
                             f.muzzlepos >= 0 && f.handpos >= 0;
         for (int h = 0; h < 2; h++)
         {
-            Head&           head = flails.heads[i][h];
+            Head&           head = flails.get().heads[i][h];
             const glm::vec3 at   = live ? fieldVec(player, progs::handFields(h).muzzle) : glm::vec3{0.f};
             const glm::vec3 hand = live ? fieldVec(player, progs::handFields(h).pos) : glm::vec3{0.f};
             if (!live || !holdsFlail(player, h) || at == glm::vec3{0.f} || hand == glm::vec3{0.f})
@@ -515,12 +514,12 @@ void noteFlailHits(const b3ContactEvents& events)
         hit.at     = world->toU(e.point);
         hit.dir    = aHead ? n : -n;
         hit.speed  = e.approachSpeed * timeScale;
-        auto it    = za::findIf(flails.hits.begin(), flails.hits.end(), [&](const Hit& x) {
+        auto it    = za::findIf(flails.get().hits.begin(), flails.get().hits.end(), [&](const Hit& x) {
             return x.client == client && x.hand == hand;
         });
-        if (it == flails.hits.end())
+        if (it == flails.get().hits.end())
         {
-            flails.hits.pushBack(hit);
+            flails.get().hits.pushBack(hit);
         }
         else if (hit.speed > it->speed)
         {
@@ -593,7 +592,7 @@ void stepped(Head& head, int i, int h)
             b3Body_SetTransform(head.head, world->toM(at), b3Body_GetRotation(head.head));
             b3Body_SetLinearVelocity(head.head, b3v(v));
             head.pos = at;
-            flails.info.putBack++;
+            flails.get().info.putBack++;
         }
         head.lastGood = head.pos;
     }
@@ -612,7 +611,7 @@ void stepped(Head& head, int i, int h)
     head.rot      = fromB3(b3Body_GetRotation(head.head));
     head.anchorAt = world->toU(b3Body_GetPosition(head.anchor));
     sample(head, EDICT_NUM(i));
-    Info& info = flails.info;
+    Info& info = flails.get().info;
     info.frames++;
     info.fastest = za::max(info.fastest, glm::length(head.vel) / world->m2u * scale);
     info.handle  = za::max(info.handle, glm::length(glmv(b3Body_GetLinearVelocity(head.anchor))) * scale);
@@ -661,16 +660,16 @@ void stepped(Head& head, int i, int h)
 // After the frame's steps: the heads' places for the view, and their hits to QC.
 void callFlailHits()
 {
-    if (!sameWorld(flails.world, world->id))
+    if (!sameWorld(flails.get().world, world->id))
     {
-        flails.hits.clear();
+        flails.get().hits.clear();
         return;
     }
     for (int i = 1; i <= MAX_SCOREBOARD; i++)
     {
         for (int h = 0; h < 2; h++)
         {
-            Head& head = flails.heads[i][h];
+            Head& head = flails.get().heads[i][h];
             if (B3_IS_NULL(head.head) || !b3Body_IsValid(head.head))
             {
                 continue;
@@ -683,9 +682,9 @@ void callFlailHits()
         }
     }
     const func_t fn = qvr::progs::bindings().Flail_Hit;
-    for (const Hit& hit : flails.hits)
+    for (const Hit& hit : flails.get().hits)
     {
-        Head&    head   = flails.heads[hit.client][hit.hand];
+        Head&    head   = flails.get().heads[hit.client][hit.hand];
         edict_t* player = EDICT_NUM(hit.client);
         edict_t* target = EDICT_NUM(hit.target);
         if (!fn || player->free || target->free)
@@ -696,7 +695,7 @@ void callFlailHits()
         {
             continue;
         }
-        flails.info.hits++;
+        flails.get().info.hits++;
         head.lastTarget = hit.target;
         head.lastTime   = realtime;
         if (vr_flail_debug.value)
@@ -724,7 +723,7 @@ void callFlailHits()
         G_FLOAT(OFS_PARM6)     = head.mass;
         PR_ExecuteProgram(fn);
     }
-    flails.hits.clear();
+    flails.get().hits.clear();
 }
 } // namespace box3d::detail
 
@@ -733,7 +732,7 @@ namespace qvr::box3d
 void flailInfo_f()
 {
     using namespace ::box3d::detail;
-    const Info& i = flails.info;
+    const Info& i = flails.get().info;
     Con_Printf(
         "flail info: %d frames held, %d heads made (%d where a head lying about was), chain stretched %.2f units at most, the level between "
         "handle and head %d frames, fastest %.1f m/s (the handle's end %.1f), %d hits dealt, put back out of the level %d times\n",
@@ -746,7 +745,7 @@ void flailInfo_f()
         i.handle,
         i.hits,
         i.putBack);
-    flails.info = Info{};
+    flails.get().info = Info{};
     // Lying about (QC vr_ad_melee.qc "The flail lying about"): the handles and heads, paired (each naming the other),
     // heads without their handle, handles without a head; the ropes (syncPropRopes), each's ends apart against its most.
     const int link = fields().vr_fuellink;
@@ -806,63 +805,77 @@ void flailInfo_f()
     });
 }
 
-bool flailHead(int client, int hand, glm::vec3& pos, glm::quat& rot, glm::vec3& anchor)
+static const ::box3d::detail::Head* heldHead(int client, int hand)
 {
     using namespace ::box3d::detail;
-    if (!world || client < 1 || client > MAX_SCOREBOARD || hand < 0 || hand > 1 || !sameWorld(flails.world, world->id))
-    {
+    if (!world || client < 1 || client > MAX_SCOREBOARD || hand < 0 || hand > 1 ||
+        !sameWorld(flails.get().world, world->id))
+        return nullptr;
+    const Head& h = flails.get().heads[client][hand];
+    return B3_IS_NON_NULL(h.head) && b3Body_IsValid(h.head) ? &h : nullptr;
+}
+
+bool flailHead(int client, int hand, glm::vec3& pos, glm::quat& rot, glm::vec3& anchor)
+{
+    const auto* h = heldHead(client, hand);
+    if (!h)
         return false;
-    }
-    const Head& h = flails.heads[client][hand];
-    if (B3_IS_NULL(h.head) || !b3Body_IsValid(h.head))
-    {
-        return false;
-    }
-    pos    = h.pos;
-    rot    = h.rot;
-    anchor = h.anchorAt;
+    pos    = h->pos;
+    rot    = h->rot;
+    anchor = h->anchorAt;
     return true;
 }
 
 bool flailHeadAt(int client, int hand, double time, glm::vec3& off, glm::quat& rot)
 {
-    using namespace ::box3d::detail;
-    if (!world || client < 1 || client > MAX_SCOREBOARD || hand < 0 || hand > 1 || !sameWorld(flails.world, world->id))
-    {
-        return false;
-    }
-    const Head& h = flails.heads[client][hand];
-    if (B3_IS_NULL(h.head) || !b3Body_IsValid(h.head))
-    {
-        return false;
-    }
-    // The samples newest first; the two about `time` (none newer: the newest; none older: the oldest).
-    const Head::Sample* s[3];
-    int                 n = 0;
-    for (int k = 0; k < 3; k++)
-    {
-        const Head::Sample& one = h.samples[(h.newest + 3 - k) % 3];
-        if (one.time < 0.0 || (n > 0 && one.time >= s[n - 1]->time))
-        {
-            break;
-        }
-        s[n++] = &one;
-    }
-    if (n == 0)
-    {
-        return false;
-    }
-    const Head::Sample* a = s[0];
-    const Head::Sample* b = s[0];
-    for (int k = 1; k < n && time < a->time; k++)
-    {
-        b = a;
-        a = s[k];
-    }
-    const double span = b->time - a->time;
-    const float  t    = span > 1e-6 ? static_cast<float>(za::clamp((time - a->time) / span, 0.0, 1.0)) : 1.f;
-    off               = glm::mix(a->off, b->off, t);
-    rot               = glm::slerp(a->rot, b->rot, t);
-    return true;
+    const auto* h = heldHead(client, hand);
+    return h && h->history.at(time, off, rot);
 }
 } // namespace qvr::box3d
+
+namespace qvr::flail
+{
+namespace
+{
+seat::PerMapConnection<bool, seat::Replication::Authoritative> requested{"flail head subscriber"};
+}
+void subscribe()
+{
+    if (cmd_source != src_client || !host_client || !host_client->edict)
+        return;
+    const int slot = progs::clientSlot(host_client->edict);
+    if (slot >= 0 && slot < MAX_SCOREBOARD)
+        requested.get(slot) = true;
+}
+void writeHead(sizebuf_t* msg, int slot)
+{
+    if (slot < 0 || slot >= MAX_SCOREBOARD || !requested.get(slot))
+        return;
+    const Sample* pose[2]{};
+    int           mask = 0;
+    for (int h = 0; h < 2; h++)
+    {
+        const auto* head = box3d::heldHead(slot + 1, h);
+        if (!head || head->history.latest().time < 0.)
+            continue;
+        pose[h] = &head->history.latest();
+        mask |= 1 << h;
+    }
+    // Unreliable state, 13 or 23 bytes only when equipped. No history to
+    // drain after a drop, the new weapon model removes the head immediately.
+    if (!mask || msg->cursize + (mask == 3 ? 23 : 13) > msg->maxsize)
+        return;
+    MSG_WriteByte(msg, protocol::svc_quakevr);
+    MSG_WriteByte(msg, protocol::QVR_SVC_FLAIL);
+    MSG_WriteByte(msg, mask);
+    for (int h = 0; h < 2; h++)
+    {
+        if (!(mask & (1 << h)))
+            continue;
+        for (int k = 0; k < 3; k++)
+            MSG_WriteShort(msg, static_cast<int>(za::clamp(pose[h]->off[k] * 64.f, -32767.f, 32767.f)));
+        for (int k = 0; k < 4; k++)
+            MSG_WriteChar(msg, static_cast<int>(za::clamp(pose[h]->rot[k] * 127.f, -127.f, 127.f)));
+    }
+}
+} // namespace qvr::flail

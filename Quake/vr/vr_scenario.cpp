@@ -54,13 +54,13 @@
 
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_toolgun.hpp"
-#include "vr_api_config.h"
 #include "vr_api_content.h"
 
 #include <stdio.h>
 
 namespace qvr::scenario
 {
+static bool launch(const char* id, const char* hint);
 
 namespace
 {
@@ -180,50 +180,59 @@ struct ScenarioState
     za::Vector<za::String> notes;  // the last placing's problems (an entry not available, a spot in a wall)
     za::String requested;         // A file can start a generated scene (pose_lineup). Report the queued file in SCNRUN.
     za::Vector<za::String> queue; // vr_scenario runall's ids still to run
-    za::String             error; // lastError()
+    za::String             error; // the most recent launch error
     za::String             hint;  // the hint shown
     za::String skipWhy;           // runall: why the current one is skipped (an add-on it needs not here), "" to run it
-    za::Vector<const char*> live; // while the config is written: each changed setting's own string (put back after)
-    auto                    members()
+    Status     status;
+    double     phaseSince{}, hintUntil{}, placedAt{};
+    float      givenWeapon[2] = {-1.f, -1.f}; // off, main hand after giving
+    struct Interrupted
     {
-        return qvr::mem::list(placed, bots, run, lastHint, saved, before, errors, notes, requested, queue, error, hint, skipWhy, live);
+        za::String id, why;
+    } interrupted;                         // runall resumes next frame if another map interrupts a test
+    za::String generatedId, generatedText; // the generated pose line-up
+    int        slotsBefore{};              // restored after the local bot scene
+    int        runAllCount{}, runAllFailed{}, runAllSkipped{}, runAllFrames{};
+    bool       runAll{}, runAllQuit{}, reloaded{}, startNotInstalled{};
+    auto       members()
+    {
+        return qvr::mem::list(placed,
+                              bots,
+                              run,
+                              lastHint,
+                              saved,
+                              before,
+                              errors,
+                              notes,
+                              requested,
+                              queue,
+                              error,
+                              hint,
+                              skipWhy,
+                              status,
+                              phaseSince,
+                              hintUntil,
+                              placedAt,
+                              givenWeapon,
+                              generatedId,
+                              generatedText,
+                              interrupted.id,
+                              interrupted.why,
+                              slotsBefore,
+                              runAllCount,
+                              runAllFailed,
+                              runAllSkipped,
+                              runAllFrames,
+                              runAll,
+                              runAllQuit,
+                              reloaded,
+                              startNotInstalled);
     }
 };
 mem::Cache<ScenarioState> state{"scenario", mem::Never};
 
-enum Phase : int
-{
-    Idle,
-    Loading, // its map asked for, not yet in (or not yet settled)
-    Active   // placed
-};
-int    phase        = Idle;
-bool   reloaded     = false; // the world was reset since the map was asked for
-double phaseSince   = 0.0;   // realtime when the phase began
-double hintUntil    = 0.0;   // realtime the hint shows until
-bool   runAll       = false; // vr_scenario runall in progress
-bool   runAllQuit   = false; // and the game quit after it
-int    runAllFrames = 0;     // its frames since the current one was placed
-// seat-shared: the scenario runner's counts (a test's own, one at a time)
-int runAllCount = 0, runAllFailed = 0, runAllSkipped = 0;
-// runall: the placed scene ended by something else (another map, a load, a run starting: a wall button its players
-// pressed, beta7): its FAIL and the next scene, from frame() (never mid-spawn). Empty: none pending.
-struct Interrupted
-{
-    za::String id;
-    za::String why;
-} interrupted;                  // seat-shared: the scenario runner's (a test's own, one at a time)
-bool startNotInstalled = false; // the last start() failed only on an add-on not installed (runall: SKIP, not FAIL) // seat-shared: the game install's notice
-float  givenWeapon[2] = {-1.f, -1.f}; // per QC hand (0 off, 1 main): the weapon its give left there (-1: none given)
-double placedAt       = 0.0;          // the server's time when the current one was placed
 // runall: each scene runs this long in game time; a hand given a weapon must still hold it then (it stays until let go).
 static constexpr double runAllHoldSeconds = 3.0;
-bool                    swapped = false; // the config's write: the saved values swapped in (VR_ScenarioConfigWrite)
-// seat-shared: the test scenes' harness
-int slotsBefore = 0; // an `mp` scene changed the client slots: how many there were before (0: not changed)
-
-za::String generatedId; // seat-shared: the scene startText made (read() takes its text, not a file's)
-za::String generatedText;
 
 [[nodiscard]] za::String dirPath()
 {
@@ -461,9 +470,9 @@ bool read(const char* id, Scenario& out, bool preview = false)
     out    = Scenario{};
     out.id = id;
     za::String text;
-    if (id[0] && !generatedId.empty() && generatedId == id)
+    if (id[0] && !state.generatedId.empty() && state.generatedId == id)
     {
-        text = generatedText; // (a scene made by code: startText)
+        text = state.generatedText; // (a scene made by code: startText)
     }
     else if (!id[0] || !files::readText(filePath(id).cStr(), text))
     {
@@ -871,8 +880,8 @@ void end()
 {
     restoreSettings();
     restoreLeaks();
-    phase     = Idle;
-    hintUntil = 0.0;
+    state.status.phase = Idle;
+    state.hintUntil    = 0.0;
 }
 
 // Takes the weapon a toolgun Weapons entry made (`spawner`: a func_weapon_grabbable makes the weapon itself as a new
@@ -1131,14 +1140,14 @@ void scenarioPlace(ShowHint showHint)
     // Dimensions'... not installed or not in play) is skipped with the toolgun's reason, nothing placed: not a failure.
     for (const Give& g : s.gives)
     {
-        if (runAll && state.skipWhy.empty() && !toolgun::spawnableAvailable(g.entry))
+        if (state.runAll && state.skipWhy.empty() && !toolgun::spawnableAvailable(g.entry))
         {
             state.skipWhy = va("line %d: \"%s\": %s", g.line, g.what.cStr(), toolgun::spawnableUnavailableWhy(g.entry));
         }
     }
     for (const Spawn& sp : s.spawns)
     {
-        if (runAll && state.skipWhy.empty() && !sp.armed && sp.entry >= 0 && !toolgun::spawnableAvailable(sp.entry))
+        if (state.runAll && state.skipWhy.empty() && !sp.armed && sp.entry >= 0 && !toolgun::spawnableAvailable(sp.entry))
         {
             state.skipWhy = va("line %d: \"%s\": %s", sp.line, sp.what.cStr(), toolgun::spawnableUnavailableWhy(sp.entry));
         }
@@ -1198,7 +1207,10 @@ void scenarioPlace(ShowHint showHint)
     const func_t hold = progs::findFunction("VR_Scene_HoldGiven");
     for (const int h : {0, 1})
     {
-        givenWeapon[h] = !gaveTo[h] ? -1.f : h == 1 ? p->v.weapon : weapon2 >= 0 ? progs::fieldFloat(p, weapon2) : -1.f;
+        state.givenWeapon[h] = !gaveTo[h]     ? -1.f
+                               : h == 1       ? p->v.weapon
+                               : weapon2 >= 0 ? progs::fieldFloat(p, weapon2)
+                                              : -1.f;
         if (gaveTo[h] && hold)
         {
             pr_global_struct->time = qcvm->time;
@@ -1207,7 +1219,7 @@ void scenarioPlace(ShowHint showHint)
             PR_ExecuteProgram(hold);
         }
     }
-    placedAt = qcvm->time;
+    state.placedAt = qcvm->time;
 
     const glm::vec3 feet{p->v.origin[0], p->v.origin[1], p->v.origin[2] + p->v.mins[2]};
     state.placed.clear();
@@ -1311,8 +1323,8 @@ void scenarioPlace(ShowHint showHint)
         Cbuf_InsertText(cmds.cStr());
     }
 
-    state.hint = !s.hint.empty() ? s.hint : !state.lastHint.empty() ? state.lastHint : s.title;
-    hintUntil  = realtime + static_cast<double>(vr_scenario_hint_time.value);
+    state.hint      = !s.hint.empty() ? s.hint : !state.lastHint.empty() ? state.lastHint : s.title;
+    state.hintUntil = realtime + static_cast<double>(vr_scenario_hint_time.value);
     showHint(state.hint.cStr(), vr_scenario_hint_time.value, true);
     Con_Printf("SCNPLACED|%s|%d of %d spawned|%d given|%d problems|hands: main %.0f, off %.0f|facing yaw %.0f\n",
                s.id.cStr(),
@@ -1341,10 +1353,10 @@ void runNext()
 {
     if (state.queue.empty())
     {
-        runAll = false;
+        state.runAll = false;
         end();
-        Con_Printf("SCNRUNSUM|%d run|%d failed|%d skipped\n", runAllCount, runAllFailed, runAllSkipped);
-        if (runAllQuit)
+        Con_Printf("SCNRUNSUM|%d run|%d failed|%d skipped\n", state.runAllCount, state.runAllFailed, state.runAllSkipped);
+        if (state.runAllQuit)
         {
             Cbuf_AddText("toggleconsole\nquit\n");
         }
@@ -1353,18 +1365,18 @@ void runNext()
     state.requested      = state.queue.front();
     const za::String& id = state.requested;
     state.queue.erase(state.queue.begin());
-    runAllFrames = 0;
-    runAllCount++;
-    if (!start(id.cStr(), ""))
+    state.runAllFrames = 0;
+    state.runAllCount++;
+    if (!launch(id.cStr(), ""))
     {
-        if (startNotInstalled)
+        if (state.startNotInstalled)
         {
-            runAllSkipped++;
+            state.runAllSkipped++;
             Con_Printf("SCNRUN|%s|SKIP|%s\n", id.cStr(), state.error.cStr());
         }
         else
         {
-            runAllFailed++;
+            state.runAllFailed++;
             Con_Printf("SCNRUN|%s|FAIL|%s\n", id.cStr(), state.error.cStr());
         }
         runNext();
@@ -1529,15 +1541,15 @@ void where()
 
 } // namespace
 
-bool start(const char* id, const char* hint)
+static bool launch(const char* id, const char* hint)
 {
     Scenario s;
-    startNotInstalled = false;
+    state.startNotInstalled = false;
     if (!read(id, s))
     {
-        state.error       = state.errors.empty() ? za::String{"errors"} : state.errors.front();
-        startNotInstalled = onlyNotInstalled(s);
-        if (runAll && startNotInstalled)
+        state.error             = state.errors.empty() ? za::String{"errors"} : state.errors.front();
+        state.startNotInstalled = onlyNotInstalled(s);
+        if (state.runAll && state.startNotInstalled)
         {
             return false; // (runNext says SCNRUN SKIP with the reason)
         }
@@ -1560,9 +1572,10 @@ bool start(const char* id, const char* hint)
         state.saved.take(var); // (its first value kept: the one before the scenario)
         Cvar_SetQuick(var, c.value.cStr());
     }
-    phase      = Loading;
-    reloaded   = false;
-    phaseSince = realtime;
+    state.status.id    = state.run.id.cStr();
+    state.status.phase = Loading;
+    state.reloaded     = false;
+    state.phaseSince   = realtime;
     Con_Printf("vr_scenario: %s: loading %s\n", id, state.run.map.cStr());
     // An mp scene: a game of mpSlots client slots, set while no server runs (`vr_scenario slots`: as maxplayers does,
     // but no `listen 1`: nothing opened on the network; the bots are in-process). The slots before come back with the
@@ -1573,16 +1586,16 @@ bool start(const char* id, const char* hint)
     {
         Cvar_SetQuick(saved, "0");
     }
-    const int slots = state.run.mp != Mp::None ? mpSlots : slotsBefore > 0 ? slotsBefore : 0;
+    const int slots = state.run.mp != Mp::None ? mpSlots : state.slotsBefore > 0 ? state.slotsBefore : 0;
     if (slots > 0 && slots != svs.maxclients)
     {
-        if (state.run.mp != Mp::None && slotsBefore == 0)
+        if (state.run.mp != Mp::None && state.slotsBefore == 0)
         {
-            slotsBefore = svs.maxclients;
+            state.slotsBefore = svs.maxclients;
         }
         else if (state.run.mp == Mp::None)
         {
-            slotsBefore = 0;
+            state.slotsBefore = 0;
         }
         Cbuf_InsertText(va("disconnect\nvr_scenario slots %d\nmap %s\n", slots, state.run.map.cStr()));
     }
@@ -1590,31 +1603,33 @@ bool start(const char* id, const char* hint)
     {
         if (state.run.mp == Mp::None)
         {
-            slotsBefore = 0;
+            state.slotsBefore = 0;
         }
         Cbuf_InsertText(va("map %s\n", state.run.map.cStr())); // (next: before the rest of a script)
     }
-    if (!runAll)
+    if (!state.runAll)
     {
         localEvents::testRun(state.run.id.cStr()); // (named in the voice notes that follow)
     }
     return true;
 }
 
-bool startText(const char* id, const char* text, const char* hint)
+static bool startLocal(const char* id, const char* text, const char* hint)
 {
-    generatedId   = id;
-    generatedText = text;
-    return start(id, hint);
+    if (!text)
+        return launch(id, hint);
+    state.generatedId   = id;
+    state.generatedText = text;
+    return launch(id, hint);
 }
 
-bool available(const char* id)
+static bool availableLocal(const char* id)
 {
     Scenario s;
     return read(id, s, true);
 }
 
-bool reset()
+static bool resetLocal()
 {
     if (state.run.id.empty())
     {
@@ -1623,41 +1638,31 @@ bool reset()
     }
     const za::String id   = state.run.id;
     const za::String hint = state.lastHint;
-    return start(id.cStr(), hint.cStr());
+    return launch(id.cStr(), hint.cStr());
 }
 
-void stop()
+static void stopLocal()
 {
-    if (phase != Idle)
+    if (state.status.phase != Idle)
     {
         Con_Printf("vr_scenario: %s ended\n", state.run.id.cStr());
     }
     end();
 }
 
-const char* current()
-{
-    return phase != Idle ? state.run.id.cStr() : "";
-}
-
-const char* lastError()
-{
-    return state.error.cStr();
-}
-
 void worldReset()
 {
-    if (phase == Loading)
+    if (state.status.phase == Loading)
     {
-        reloaded = true; // (its own load)
+        state.reloaded = true; // (its own load)
         return;
     }
-    if (phase == Active)
+    if (state.status.phase == Active)
     {
         Con_Printf("vr_scenario: %s ended (another map or a load)\n", state.run.id.cStr());
-        if (runAll)
+        if (state.runAll)
         {
-            interrupted = {state.run.id, za::String{"ended by another map or a load before its verdict"}};
+            state.interrupted = {state.run.id, za::String{"ended by another map or a load before its verdict"}};
         }
         end();
     }
@@ -1670,20 +1675,15 @@ namespace
 mem::Reset serverWorldReset{"scenario", mem::ResetEvent::ServerWorld, mem::ResetPhase::Settings, &worldReset};
 } // namespace
 
-bool active()
-{
-    return phase == Active;
-}
-
 void endBeforeRun()
 {
-    if (phase == Active)
+    if (state.status.phase == Active)
     {
         Con_Printf("vr_scenario: %s ended (a run starts: its settings put back before the run's)\n", state.run.id.cStr());
-        if (runAll)
+        if (state.runAll)
         {
-            interrupted = {state.run.id,
-                           za::String{"ended by a new game started meanwhile (a map's button?) before its verdict"}};
+            state.interrupted = {state.run.id,
+                                 za::String{"ended by a new game started meanwhile (a map's button?) before its verdict"}};
         }
         // splitfix: the game's own rules the new game set since the scene set them (the splitscreen join screen's and
         // Multiplayer > New Game's deathmatch, coop, skill, queued before its `map`) are the new game's: kept, not put
@@ -1719,35 +1719,36 @@ void endBeforeRun()
 
 void dropSlots()
 {
-    slotsBefore = 0;
+    state.slotsBefore = 0;
 }
 
-void update(bool connected, bool signedOn, ShowHint showHint)
+static void updateLocal(bool connected, bool signedOn, ShowHint showHint)
 {
-    if (phase == Loading)
+    if (state.status.phase == Loading)
     {
-        if (realtime - phaseSince > 60.0 || (reloaded && !sv.active && !connected && realtime - phaseSince > 5.0))
+        if (realtime - state.phaseSince > 60.0 ||
+            (state.reloaded && !sv.active && !connected && realtime - state.phaseSince > 5.0))
         {
             state.error = "the map didn't load";
             Con_Printf("vr_scenario: %s: %s\n", state.run.id.cStr(), state.error.cStr());
             end();
-            if (runAll)
+            if (state.runAll)
             {
-                runAllFailed++;
+                state.runAllFailed++;
                 Con_Printf("SCNRUN|%s|FAIL|%s\n", state.requested.cStr(), state.error.cStr());
                 runNext();
             }
             return;
         }
-        if (reloaded && sv.active && signedOn && q_strcasecmp(sv.name, state.run.map.cStr()) != 0)
+        if (state.reloaded && sv.active && signedOn && q_strcasecmp(sv.name, state.run.map.cStr()) != 0)
         {
             Con_Printf("vr_scenario: %s abandoned: %s loaded instead\n", state.run.id.cStr(), sv.name);
             end(); // (another map asked for meanwhile: the settings back)
-            if (runAll)
+            if (state.runAll)
             {
                 // (A Host_Error in its map's load falls back to the start map: a failure, and runall goes on instead of
                 // waiting for its timeout.)
-                runAllFailed++;
+                state.runAllFailed++;
                 Con_Printf("SCNRUN|%s|FAIL|abandoned: %s loaded instead (a Host_Error in the load?)\n",
                            state.requested.cStr(),
                            sv.name);
@@ -1755,41 +1756,41 @@ void update(bool connected, bool signedOn, ShowHint showHint)
             }
             return;
         }
-        if (reloaded && sv.active && signedOn && !q_strcasecmp(sv.name, state.run.map.cStr()) && sv.qcvm.time >= 1.5)
+        if (state.reloaded && sv.active && signedOn && !q_strcasecmp(sv.name, state.run.map.cStr()) && sv.qcvm.time >= 1.5)
         {
-            phase      = Active;
-            phaseSince = realtime;
+            state.status.phase = Active;
+            state.phaseSince   = realtime;
             scenarioPlace(showHint);
         }
         return;
     }
-    if (phase == Idle && slotsBefore > 0 && !sv.active && !connected)
+    if (state.status.phase == Idle && state.slotsBefore > 0 && !sv.active && !connected)
     {
-        svs.maxclients = slotsBefore; // (an mp scene's slots back once no game runs: a new game's own maxplayers after)
-        slotsBefore    = 0;
+        svs.maxclients = state.slotsBefore; // (an mp scene's slots back once no game runs: a new game's own maxplayers after)
+        state.slotsBefore = 0;
     }
-    if (phase == Idle && runAll && !interrupted.id.empty())
+    if (state.status.phase == Idle && state.runAll && !state.interrupted.id.empty())
     {
         // (the scene ended under it: a FAIL, never a wait for a verdict that can't come: beta7's 900 s timeout)
-        runAllFailed++;
-        Con_Printf("SCNRUN|%s|FAIL|%s\n", interrupted.id.cStr(), interrupted.why.cStr());
-        interrupted = {};
+        state.runAllFailed++;
+        Con_Printf("SCNRUN|%s|FAIL|%s\n", state.interrupted.id.cStr(), state.interrupted.why.cStr());
+        state.interrupted = {};
         runNext();
         return;
     }
-    if (phase != Active)
+    if (state.status.phase != Active)
     {
         return;
     }
     keepBots();
-    if (runAll && !state.skipWhy.empty())
+    if (state.runAll && !state.skipWhy.empty())
     {
-        runAllSkipped++;
+        state.runAllSkipped++;
         Con_Printf("SCNRUN|%s|SKIP|%s\n", state.requested.cStr(), state.skipWhy.cStr());
         runNext();
         return;
     }
-    if (runAll && ++runAllFrames >= 30 && (!sv.active || sv.qcvm.time - placedAt >= runAllHoldSeconds))
+    if (state.runAll && ++state.runAllFrames >= 30 && (!sv.active || sv.qcvm.time - state.placedAt >= runAllHoldSeconds))
     {
         // The hands given a weapon still hold it (nothing let go of it: the grips stay unpressed throughout).
         bool held = true;
@@ -1802,15 +1803,15 @@ void update(bool connected, bool signedOn, ShowHint showHint)
                                              : weapon2 >= 0 ? progs::fieldFloat(p, weapon2)
                                                             : -1.f,
                                              !p ? -1.f : p->v.weapon};
-            held                          = givenWeapon[0] == now[0] || givenWeapon[0] < 0.f;
-            held                          = held && (givenWeapon[1] == now[1] || givenWeapon[1] < 0.f);
+            held                          = state.givenWeapon[0] == now[0] || state.givenWeapon[0] < 0.f;
+            held                          = held && (state.givenWeapon[1] == now[1] || state.givenWeapon[1] < 0.f);
             Con_Printf("SCNHANDS|%s|%s|after %.1f s|main given %.0f now %.0f|off given %.0f now %.0f\n",
                        state.run.id.cStr(),
                        held ? "HELD" : "LOST",
-                       sv.qcvm.time - placedAt,
-                       givenWeapon[1],
+                       sv.qcvm.time - state.placedAt,
+                       state.givenWeapon[1],
                        now[1],
-                       givenWeapon[0],
+                       state.givenWeapon[0],
                        now[0]);
             // Where the scene landed: the map, the player's spot (against its `start`), and the live monsters within
             // 1200 units (the audit of "the Test took me to the wrong place": a scene whose commands or spawns made
@@ -1861,7 +1862,7 @@ void update(bool connected, bool signedOn, ShowHint showHint)
                 there += ok ? 1 : 0;
                 if (!ok)
                 {
-                    note(va("line %d: what it placed is gone after %.1f s", pl.line, sv.qcvm.time - placedAt));
+                    note(va("line %d: what it placed is gone after %.1f s", pl.line, sv.qcvm.time - state.placedAt));
                 }
             }
             Con_Printf("SCNKEPT|%s|%d of %d placed still there\n",
@@ -1911,7 +1912,7 @@ void update(bool connected, bool signedOn, ShowHint showHint)
             state.notes.pushBack(za::String{va("left %d test setting(s) changed (SCNLEAK lines follow)", leaked)});
         }
         const bool ok = state.notes.empty() && sv.active; // (a QC error ends the server)
-        runAllFailed += ok ? 0 : 1;
+        state.runAllFailed += ok ? 0 : 1;
         Con_Printf("SCNRUN|%s|%s|%d problems%s%s\n",
                    state.requested.cStr(),
                    ok ? "OK" : "FAIL",
@@ -1923,24 +1924,24 @@ void update(bool connected, bool signedOn, ShowHint showHint)
         runNext();
         return;
     }
-    if (realtime < hintUntil)
-        showHint(state.hint.cStr(), static_cast<float>(hintUntil - realtime), false);
+    if (realtime < state.hintUntil)
+        showHint(state.hint.cStr(), static_cast<float>(state.hintUntil - realtime), false);
 }
 
-void command(CheckView checkView)
+static void commandLocal(CheckView checkView)
 {
     const char* a = Cmd_Argc() >= 2 ? Cmd_Argv(1) : "";
     if (!q_strcasecmp(a, "reset"))
     {
-        reset();
+        resetLocal();
     }
     else if (!q_strcasecmp(a, "stop"))
     {
-        stop();
+        stopLocal();
     }
     else if (!q_strcasecmp(a, "hint"))
     {
-        hintUntil = realtime + static_cast<double>(vr_scenario_hint_time.value);
+        state.hintUntil = realtime + static_cast<double>(vr_scenario_hint_time.value);
         Con_Printf("vr_scenario: %s\n", state.hint.cStr());
     }
     else if (!q_strcasecmp(a, "list"))
@@ -1961,9 +1962,9 @@ void command(CheckView checkView)
     else if (!q_strcasecmp(a, "runall"))
     {
         // vr_scenario runall [quit] [<id>...]: every file (or those), the game quit after the last (headless tests).
-        runAllQuit = Cmd_Argc() >= 3 && !q_strcasecmp(Cmd_Argv(2), "quit");
+        state.runAllQuit = Cmd_Argc() >= 3 && !q_strcasecmp(Cmd_Argv(2), "quit");
         state.queue.clear();
-        for (int k = runAllQuit ? 3 : 2; k < Cmd_Argc(); k++)
+        for (int k = state.runAllQuit ? 3 : 2; k < Cmd_Argc(); k++)
         {
             state.queue.pushBack(za::String{Cmd_Argv(k)});
         }
@@ -1971,9 +1972,9 @@ void command(CheckView checkView)
         {
             allIds(state.queue);
         }
-        runAll      = true;
-        interrupted = {};
-        runAllCount = runAllFailed = runAllSkipped = 0;
+        state.runAll      = true;
+        state.interrupted = {};
+        state.runAllCount = state.runAllFailed = state.runAllSkipped = 0;
         runNext();
     }
     else if (!q_strcasecmp(a, "where"))
@@ -1992,7 +1993,7 @@ void command(CheckView checkView)
     }
     else if (a[0] && a[0] != '?')
     {
-        start(a, Cmd_Argc() >= 3 ? Cmd_Argv(2) : "");
+        launch(a, Cmd_Argc() >= 3 ? Cmd_Argv(2) : "");
     }
     else
     {
@@ -2002,41 +2003,14 @@ void command(CheckView checkView)
             "shown again; the files listed, checked (SCNOK/SCNERR/SCNSUM), each run in turn (SCNRUN); where you "
             "stand (a start line, the walls, the nearest liquid); an mp scene's client slots (no game running). "
             "Now: %s\n",
-            phase == Idle ? "none" : state.run.id.cStr());
+            state.status.phase == Idle ? "none" : state.run.id.cStr());
     }
 }
 
-} // namespace qvr::scenario
-
-// Host_WriteConfigurationToFile, around Cvar_WriteVariables: a test's settings written as they were before it (each
-// one's string swapped for the saved value while the file is written, no callback run).
-extern "C" void VR_ScenarioConfigWrite(int begin)
+void registerRunner()
 {
-    using namespace qvr::scenario;
-    if ((begin != 0) == swapped)
-    {
-        return;
-    }
-    if (begin)
-    {
-        state.live.clear();
-        for (const auto& s : state.saved.saved())
-        {
-            state.live.pushBack(s.var->string);
-            s.var->string = s.value.cStr();
-        }
-    }
-    else
-    {
-        const auto& saved = state.saved.saved();
-        for (za::SizeT i = 0; i < saved.size() && i < state.live.size(); i++)
-        {
-            if (state.live[i])
-            {
-                saved[i].var->string = state.live[i];
-            }
-        }
-        state.live.clear();
-    }
-    swapped = begin != 0;
+    install({&state.status, &state.saved, startLocal, availableLocal, resetLocal, stopLocal, commandLocal, updateLocal});
+    if (isDedicated)
+        Cmd_AddCommand("vr_scenario", [] { commandLocal(nullptr); });
 }
+} // namespace qvr::scenario

@@ -8,6 +8,7 @@
 // the views (numpad 5 ortho, numpad . frame the picked part, numpad / isolate), the Class picker's weapon (the class's
 // most common weapon equipped) and vr_rigstudio_test_qol. All of it the main thread's, only while the studio is open.
 
+#include "vr_studio_world.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_rigstudio_grid.hpp"
 #include "cvar_type.h"
@@ -616,7 +617,8 @@ bool weaponsFor(int tk, int klass, int& code, int& code2)
 void removeGrid()
 {
     for (int i = 0; i < q.gridCount; i++)
-        rigstudio::grid::remove(q.g[i].ent, st.ownerSeat);
+        if (const auto* local = qvr::studio::local())
+            local->grid.remove(q.g[i].ent, st.ownerSeat);
     for (GridEnt& g : q.g)
     {
         g = GridEnt{};
@@ -644,8 +646,9 @@ bool gridSpawn(GridEnt& g, int tk, int c1, int c2, int slot)
     const glm::vec3 right{za::sin(y), -za::cos(y), 0.f};
     const float     side = (slot % 2) ? -1.f : 1.f;
     const glm::vec3 at = st.stage + right * (side * gridGap * static_cast<float>(slot / 2 + 1)) + glm::vec3{0.f, 0.f, 25.f};
-    g     = GridEnt{};
-    g.ent = rigstudio::grid::spawn(tk, c1, c2, at, st.stageYaw);
+    g                 = GridEnt{};
+    const auto* local = qvr::studio::local();
+    g.ent             = local ? local->grid.spawn(st.ownerSeat, tk, c1, c2, at, st.stageYaw) : 0;
     if (!g.ent)
         return false;
     g.tkind  = tk;
@@ -3745,13 +3748,18 @@ void snapsWindow()
 // How many stand-ins the map holds (`strays`: those that are neither the subject nor the grid's).
 [[nodiscard]] int countStandIns(int* strays)
 {
-    return rigstudio::grid::countStandIns(strays, ownStandIn);
+    if (const auto* local = qvr::studio::local())
+        return local->grid.countStandIns(strays, ownStandIn);
+    if (strays)
+        *strays = 0;
+    return 0;
 }
 
 // Every stray stand-in removed with what it owns; returns how many.
 int sweepStrays()
 {
-    const int n = rigstudio::grid::sweepStrays(st.ownerSeat, ownStandIn);
+    const auto* local = qvr::studio::local();
+    const int   n     = local ? local->grid.sweepStrays(st.ownerSeat, ownStandIn) : 0;
     q.gt.swept += n;
     return n;
 }
@@ -4766,7 +4774,8 @@ void qolServerFrame()
     rigstudio::grid::Member members[gridMax];
     for (int i = 0; i < q.gridCount; i++)
         members[i] = {q.g[i].ent, q.g[i].offset};
-    rigstudio::grid::hold(members, q.gridCount, st.stageYaw, st.aim.at, st.aim.on, q.holdPose == agpose::Dazzle);
+    if (const auto* local = qvr::studio::local())
+        local->grid.hold(members, q.gridCount, st.stageYaw, st.aim.at, st.aim.on, q.holdPose == agpose::Dazzle);
 }
 
 bool qolHold(int ent, int kind, int klass, glm::vec3& out)
