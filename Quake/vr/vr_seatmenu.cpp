@@ -254,7 +254,7 @@ extern "C" int VR_SeatMenusPause()
     {
         return 0;
     }
-    return qvr::menuserver::allLocal() ? 1 : 0;
+    return qvr::menuserver::local().allLocal() ? 1 : 0;
 }
 
 // ---- vr_seat_menu_test ----------------------------------------------------------------------------------------------
@@ -413,7 +413,7 @@ void testStage()
             {
                 mcheck(held() && VR_SeatMenusPause(), "coop: seat 2's menu pauses the game (server time held)");
             }
-            const auto p = localmotion::hosted(1);
+            const auto p = localmotion::host().sample(1);
             if (p.valid)
             {
                 VectorCopy(p.origin, t.origin);
@@ -425,7 +425,7 @@ void testStage()
         }
         case 6:
         {
-            const auto  p = localmotion::hosted(1);
+            const auto  p = localmotion::host().sample(1);
             const float d = p.valid ? za::sqrt((p.origin[0] - t.origin[0]) * (p.origin[0] - t.origin[0]) +
                                                (p.origin[1] - t.origin[1]) * (p.origin[1] - t.origin[1]))
                                     : -1.f;

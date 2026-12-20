@@ -1,3 +1,7 @@
+#include "vr_hand_observations.hpp"
+#include "vr_pose_hosts.hpp"
+#include "vr_netragdoll.hpp"
+#include "vr_svstatus.hpp"
 // vr_gadgetlock.cpp -- the wrist gadget locked while both hands hold one thing (vr_gadgetlock.hpp).
 
 #include "vr_seat_dispatch.hpp"
@@ -50,8 +54,9 @@ const char* bothHold()
             return "one weapon two-handed";
         }
     }
-    const int carried = cl.stats[STAT_QVR_CARRYMAIN];
-    if (carried > 0 && carried == cl.stats[STAT_QVR_CARRYOFF])
+    const auto& stats   = cl.stats;
+    const int   carried = stats[STAT_QVR_CARRYMAIN];
+    if (carried > 0 && carried == stats[STAT_QVR_CARRYOFF])
     {
         return "the same prop";
     }
@@ -60,7 +65,14 @@ const char* bothHold()
     {
         return "the same embedded blade";
     }
-    return hostedHold(CL_SeatIndex(), foegrab::holding(0) && foegrab::holding(1));
+    const int seat = CL_SeatIndex();
+    if (svstatus::local().active)
+        return localpose::host().hands.sameHold(seat, foegrab::holding(0) && foegrab::holding(1));
+
+    if (stats[STAT_QVR_FOEGRAB] & foeGrabSameEnemy)
+        return "the same enemy";
+    const int body = netrag::heldBody(seat, 0);
+    return body > 0 && body == netrag::heldBody(seat, 1) ? "the same body" : nullptr;
 }
 
 bool locked()

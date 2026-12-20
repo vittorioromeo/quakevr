@@ -1,3 +1,5 @@
+#include "vr_actor_tools.hpp"
+#include "vr_pose_hosts.hpp"
 // vr_closeup_diag.cpp -- the up-close GPU scene's tools (questspikes4; vr_closeup.hpp).
 //
 // vr_debug_closeup <dist> <side> [<dist> <side> ...]: the live monsters nearest you (as many as pairs given), in the
@@ -174,7 +176,7 @@ void closeup_f()
                r_refdef.vieworg[1],
                r_refdef.vieworg[2],
                r_refdef.viewangles[1]);
-    stage(CL_SeatIndex(), pairs, s.head, s.headAngles.y);
+    localpose::host().actors.closeup(CL_SeatIndex(), pairs, s.head, s.headAngles.y);
 }
 
 } // namespace

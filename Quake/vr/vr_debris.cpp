@@ -1,3 +1,4 @@
+#include "vr_debris_colour.hpp"
 #include "vr_brush_materials.hpp"
 #include <stdlib.h>
 #include "q_types.h"
@@ -58,7 +59,6 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Atan2.hpp"
-#include "Zancle/Math/Cbrt.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Exp.hpp"
@@ -66,7 +66,6 @@
 #include "Zancle/Math/Fmod.hpp"
 #include "Zancle/Math/Lround.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "Zancle/Math/Pow.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
@@ -100,29 +99,6 @@ struct ModelInfo
     glm::vec3             lo{0.f}, hi{0.f}; // frame 0's box, model units
     za::Vector<glm::vec3> skinLab;          // each skin's average colour (OKLab)
 };
-
-[[nodiscard]] glm::vec3 paletteRgb(const byte* palette, byte index)
-{
-    const auto* rgb = palette + 3 * index;
-    return {rgb[0], rgb[1], rgb[2]};
-}
-
-// sRGB (0..255) to OKLab: distances there follow what the eye sees.
-[[nodiscard]] glm::vec3 okLab(const glm::vec3& rgb)
-{
-    const auto lin = [](float c)
-    {
-        c /= 255.f;
-        return c <= 0.04045f ? c / 12.92f : za::pow((c + 0.055f) / 1.055f, 2.4f);
-    };
-    const float r = lin(rgb.r), g = lin(rgb.g), b = lin(rgb.b);
-    const float l = za::cbrt(0.4122214708f * r + 0.5363325363f * g + 0.0514459929f * b);
-    const float m = za::cbrt(0.2119034982f * r + 0.6806995451f * g + 0.1073969566f * b);
-    const float s = za::cbrt(0.0883024619f * r + 0.2817188376f * g + 0.6299787005f * b);
-    return {0.2104542553f * l + 0.7936177850f * m - 0.0040720468f * s,
-            1.9779984951f * l - 2.4285922050f * m + 0.4505937099f * s,
-            0.0259040371f * l + 0.7827717662f * m - 0.8086757660f * s};
-}
 
 [[nodiscard]] za::I32 readInt(const byte* p)
 {
@@ -359,19 +335,6 @@ using geom::vec;
 namespace
 {
 
-// The server map's textures' average colours, by texture: pointers into the hunk, so released with it at every map
-// change (the check it replaces, the world model's pointer, kept them across a reload of the same map, whose model
-// keeps its slot while its textures are made anew).
-struct DebrisCache
-{
-    ankerl::unordered_dense::map<const texture_t*, glm::vec3> textureLab;
-    auto                                                      members()
-    {
-        return qvr::mem::list(textureLab);
-    }
-};
-mem::Cache<DebrisCache> cache{"debris", mem::MapChange | mem::GameDirChange};
-
 // The placement's buffers (the server's spawn: the main thread).
 struct DebrisScratch
 {
@@ -382,37 +345,6 @@ struct DebrisScratch
     }
 };
 mem::Scratch<DebrisScratch> debrisScratch{"debris"};
-
-// A texture's average colour (OKLab), from its pixels (the BSP's own: QRP's replacements keep their hue).
-[[nodiscard]] glm::vec3 textureLab(const texture_t* t)
-{
-    if (!t)
-    {
-        return glm::vec3{0.4f, 0.f, 0.f};
-    }
-    if (auto it = cache.textureLab.find(t); it != cache.textureLab.end())
-    {
-        return it->second;
-    }
-    glm::vec3      sum{0.f};
-    const unsigned n       = t->width * t->height;
-    const byte*    px      = reinterpret_cast<const byte*>(t + 1);
-    const unsigned step    = za::max(1u, n / 4096u);
-    unsigned       count   = 0;
-    const auto*    palette = VR_BasePalette();
-    for (unsigned i = 0; i < n; i += step, count++)
-    {
-        sum += paletteRgb(palette, px[i]);
-    }
-    glm::vec3 mean = count ? sum / static_cast<float>(count) : glm::vec3{80.f};
-    // A listen host can match cosmetic skins to its edited textures. The map pixels
-    // and mounted palette suffice on a dedicated host. Neither changes placement.
-    if (const auto* view = brushes::materialView())
-        mean = view->tint(t, mean);
-    const glm::vec3 lab = okLab(mean);
-    cache.textureLab.emplace(t, lab);
-    return lab;
-}
 
 // Up-facing faces in a grid of cells, to find the one under a point (its texture).
 struct FloorGrid
@@ -908,16 +840,6 @@ void PlanKey::add(const void* data, za::SizeT bytes)
     }
 }
 
-glm::vec3 colourOf(const texture_s* t)
-{
-    return textureLab(t);
-}
-
-void forgetColours()
-{
-    cache.textureLab.clear();
-}
-
 void PlanKey::add(const char* s)
 {
     add(s, s ? ZA_STRLEN(s) + 1 : 0);
@@ -1211,8 +1133,8 @@ int plan()
                     continue;
                 }
                 const texture_t* floorTex = floorFace >= 0 ? pl.faces[static_cast<za::SizeT>(floorFace)].texture : nullptr;
-                s.rockLab  = textureLab(wallRock >= floorRock ? f.texture : floorTex);
-                s.brickLab = textureLab(wallBrick >= floorBrick ? f.texture : floorTex);
+                s.rockLab  = colourOf(wallRock >= floorRock ? f.texture : floorTex);
+                s.brickLab = colourOf(wallBrick >= floorBrick ? f.texture : floorTex);
                 s.light    = floorFace >= 0 ? floorLight(map,
                                                          pl.faces[static_cast<za::SizeT>(floorFace)].surf,
                                                          s.at + glm::vec3{out * 4.f, 0.f})

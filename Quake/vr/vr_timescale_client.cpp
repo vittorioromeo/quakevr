@@ -2,6 +2,7 @@
 
 #include "vr_svstatus.hpp"
 #include "vr_timescale_hosted.hpp"
+#include "vr_seat_observations.hpp"
 #include "vr_timescale.hpp"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
@@ -90,7 +91,8 @@ void probe_f()
     const auto* net       = seat::netIfMade(seatIndex);
     if (!net)
         return;
-    probeServer(seatIndex, net->cstate.time);
+    const auto& probes = seatobs::fixture();
+    probes.timeProbe(seatIndex, net->cstate.time);
     {
         const hands::State&     hs = hands::current();
         const bullettime::Meter m  = bullettime::meter();
@@ -107,7 +109,7 @@ void probe_f()
                    net->cstate.stats[STAT_CELLS],
                    net->cstate.stats[protocol::STAT_QVR_WEAPONCLIP]);
     }
-    probeEntity();
+    probes.timeEntity();
     Con_Printf("\n");
 }
 // What is left of the turn from `from` to `to`: its angle (radians, 0 .. pi) and axis.
@@ -282,11 +284,12 @@ extern "C" void VR_AdvanceTime(double dt)
     const auto  host      = qvr::svstatus::local();
     const float target    = qvr::timescale::wanted(host);
     const bool  fullSpeed = host.capacity == 1 && (qvr::vr_sandevistan.value != 0.f || qvr::bullettime::sandevistan());
-    qvr::timescale::advance(dt, target, qvr::vr_timescale_ramp.value, fullSpeed, qvr::timescale::gamePaused(host, CL_SeatIndex()));
-    if (!host.active)
-    {
-        qvr::timescale::resetOffset();
-    }
+    qvr::timescale::advance(dt,
+                            target,
+                            qvr::vr_timescale_ramp.value,
+                            fullSpeed,
+                            qvr::timescale::gamePaused(host, CL_SeatIndex()),
+                            host.active);
 }
 
 extern "C" float VR_SndRate(void)

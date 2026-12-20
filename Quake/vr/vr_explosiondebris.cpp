@@ -1,3 +1,5 @@
+#include "vr_seat_observations.hpp"
+#include "vr_world_probes.hpp"
 // The client's: the chunks are entities, drawn and interpolated as any; their fire trail is drawn each frame from where
 // the chunk was drawn last to where it is drawn now (VR_ExplosionDebrisTrail from CL_RelinkEntities: its trailorg), the
 // nearest ones glow (vr_explosion_debris_lights). How hot one is comes from its age and the life settings' middle (the
@@ -164,7 +166,11 @@ void stats_f()
 {
     const auto  ctx = seat::currentCtx({});
     const auto& c   = bySeat.get(ctx);
-    printStats(c.drawn, c.trailSamples, c.lights, ctx.client().stats[STAT_HEALTH], particles::largeExplosionCount());
+    qvr::seatobs::fixture().world.chunks.report(c.drawn,
+                                                c.trailSamples,
+                                                c.lights,
+                                                ctx.client().stats[STAT_HEALTH],
+                                                particles::largeExplosionCount());
 }
 
 void explosiondebrisTest_f()
@@ -176,7 +182,7 @@ void explosiondebrisTest_f()
     }
     if (Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "clear"))
     {
-        serverClear();
+        qvr::seatobs::fixture().world.chunks.clear();
         clear();
         return;
     }
@@ -213,7 +219,7 @@ void explosiondebrisTest_f()
     }
     if (svstatus::local().active)
     {
-        noteBroadcast({pos[0], pos[1], pos[2]});
+        qvr::seatobs::fixture().world.chunks.launch({pos[0], pos[1], pos[2]});
     }
     else
     {

@@ -19,15 +19,13 @@ namespace qvr::timescale
 namespace
 {
 // The server's entities run in the player's own time (VR_PhysicsEntityBegin/End): the frame each was given, its
-// timers before it, the player's clock ahead of the server's, and the edicts free before the player's frame (what it
+// timers before it, and the edicts free before the player's frame (what it
 // spawned in it is the player's too).
 constexpr int timerCount = 5; // nextthink and the attack_finished fields (vr_fields.inc)
 struct PlayerTime
 {
-    double             studioSpeed{1.0}; // Requested by the editor at pause and resume, never sampled from its view.
     double             worldFrame = 0.0; // the world's frame while an entity runs in the player's time (0: none)
     float              before[timerCount]{};
-    double             offset = 0.0;
     za::Vector<za::U8> wasFree;
     int                edicts = 0;
     bool               spawns = false; // what the player's frame spawned is looked for (its missiles in its time)
@@ -83,22 +81,12 @@ void intoWorldTime(float& timer, float before, double time, float s)
 
 } // namespace
 
-void setStudioPause(float scale)
-{
-    playerTime.studioSpeed = scale > 0.f ? 1.0 / static_cast<double>(scale) : 1.0;
-}
-
 double studioMoveSpeedup()
 {
-    return playerTime.studioSpeed != 1.0 && vr_posestudio_live_walk.value != 0.f && svstatus::local().singlePlayer()
-               ? playerTime.studioSpeed
-               : 1.0;
+    const double speed = requestedStudioSpeed();
+    return speed != 1.0 && vr_posestudio_live_walk.value != 0.f && svstatus::local().singlePlayer() ? speed : 1.0;
 }
 
-void resetOffset()
-{
-    playerTime.offset = 0.0;
-}
 void probeServer(int seat, double clientTime)
 {
     const progs::ServerVm vm;
@@ -110,7 +98,7 @@ void probeServer(int seat, double clientTime)
                realtime,
                vr_gametime,
                clientTime,
-               playerTime.offset,
+               playerOffset(),
                pl ? pl->v.origin[0] : 0.f,
                pl ? pl->v.origin[1] : 0.f,
                pl ? pl->v.origin[2] : 0.f,
@@ -184,7 +172,7 @@ extern "C" double VR_PlayerRunBegin(void)
     const qvr::progs::Bindings& b = qvr::progs::bindings();
     if (b.playerTimeOffset)
     {
-        *b.playerTimeOffset = static_cast<float>(playerTime.offset);
+        *b.playerTimeOffset = static_cast<float>(qvr::timescale::playerOffset());
     }
     if (b.handTimeScale)
     {
@@ -303,7 +291,7 @@ extern "C" void VR_PhysicsEntityEnd(edict_t* ent, int num, double world)
     // The player's clock: ahead by what its frame was longer than the world's (Sandevistan only: the melee's).
     if (sandevistan())
     {
-        playerTime.offset += world * (1.0 / static_cast<double>(current()) - 1.0);
+        advancePlayer(world);
     }
 }
 

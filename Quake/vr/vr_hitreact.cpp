@@ -14,7 +14,6 @@
 #include "vr_agrigbase.hpp"
 #include "vr_agbody.hpp"
 #include "vr_aglegs.hpp"
-#include "vr_footsteps.hpp"
 #include "vr_playersteps.hpp"
 #include "vr_aggrip.hpp"
 #include "vr_agoffgrip.hpp"
@@ -3102,7 +3101,6 @@ void registerCommands()
     agarms::registerCommands();
     agrigbase::registerCommands();
     aglegs::registerCommands();
-    footsteps::registerCommands();
     playersteps::registerCommands();
 }
 

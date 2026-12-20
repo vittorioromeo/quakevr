@@ -57,7 +57,7 @@ void encode(const Hand& h, float v[valueCount])
     put3(v, 49, h.carriedAxes[2]);
     put3(v, 52, h.axesForward);
     put3(v, 55, h.axesUp);
-    v[58] = static_cast<float>(h.outOfEnt);
+    v[outOfEntityField] = static_cast<float>(h.outOfEnt);
     put3(v, 59, h.outOf);
     v[62] = static_cast<float>(h.carriedGrip);
     v[63] = h.carriedGripCos;
@@ -65,7 +65,7 @@ void encode(const Hand& h, float v[valueCount])
     v[65] = static_cast<float>(h.leaveSlot);
 }
 
-// An integer field of a record (|v| <= most: checked by the command), clamped to [lo, hi].
+// An integer field of a record (checked by validField), clamped to [lo, hi].
 [[nodiscard]] int intIn(float v, int lo, int hi)
 {
     return za::clamp(static_cast<int>(v), lo, hi);
@@ -104,13 +104,17 @@ void encode(const Hand& h, float v[valueCount])
     const glm::vec3 fw = get3(v, 46), up = get3(v, 49);
     if (glm::length(fw) > 0.5f && glm::length(up) > 0.5f)
     {
-        const glm::vec3 f = glm::normalize(fw);
-        const glm::vec3 l = glm::normalize(glm::cross(up, f));
-        h.carriedAxes     = glm::mat3{f, l, glm::cross(f, l)};
+        const glm::vec3 f    = glm::normalize(fw);
+        const glm::vec3 left = glm::cross(up, f);
+        if (glm::dot(left, left) > 1e-8f)
+        {
+            const glm::vec3 l = glm::normalize(left);
+            h.carriedAxes     = glm::mat3{f, l, glm::cross(f, l)};
+        }
     }
     h.axesForward    = get3(v, 52);
     h.axesUp         = get3(v, 55);
-    h.outOfEnt       = static_cast<int>(v[58]);
+    h.outOfEnt       = static_cast<int>(v[outOfEntityField]);
     h.outOf          = get3(v, 59);
     h.carriedGrip    = intIn(v[62], -1, 1);
     h.carriedGripCos = v[63];

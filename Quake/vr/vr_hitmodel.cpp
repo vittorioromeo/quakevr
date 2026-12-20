@@ -1634,16 +1634,6 @@ int restRegion(edict_t* ent, const glm::vec3& p)
     return cornersRegion(modelOf(ent), d.mesh->numverts, t[0], t[1], t[2]);
 }
 
-int detail::cornersRegion(const qmodel_t* model, int numverts, int a, int b, int c)
-{
-    qmodel_t*           mod = const_cast<qmodel_t*>(model);
-    const ragdoll::Rig* rig = mod && ragdoll::eligible(mod) ? ragdoll::rigFor(mod) : nullptr;
-    if (!rig || rig->numVerts != numverts)
-    {
-        return VR_REGION_NONE;
-    }
-    return ragdoll::triangleRegion(*rig, a, b, c);
-}
 
 bool restPoint(edict_t* ent, const glm::vec3& p, glm::vec3& out)
 {

@@ -1,3 +1,5 @@
+#include "vr_actor_tools.hpp"
+#include "vr_pose_hosts.hpp"
 // vr_rigstudio_strike.cpp -- the Rig Studio's tools for polishing the armed humanoids' phase-based acts (RIGSTUDIO.md,
 // "The strike timeline and the ghosts"; agent/rigtools, 2026-11-02):
 //
@@ -20,6 +22,7 @@
 // passed, M failed`): the shove's times from QC, its keys parked and scrubbed (the hands moving), playback's speed, the
 // onion's ghosts taken, the IK ghost of an out-of-reach key (undone exactly), the fly camera; screenshots of each.
 
+#include "vr_studio_world.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_rigstudio_hosted.hpp"
 #include "q_types.h"
@@ -748,15 +751,11 @@ int strikeAddKey()
     st.pdPhase = ph;
     readKeyTimes();
     strikePark(); // (on it: as it was there, nothing changed)
-    if (agpose::isSwing(st.pdPose) && !agpose::swingOld())
+    if (agpose::isSwing(st.pdPose) && !localpose::host().actors.swingOld())
     {
         // (a swing's weapon between two keys goes the straight way, not the keys' mix the key was added with: the
         // server's next pose of the subject fits the key to the weapon as it was: agpose::SwingFit)
-        agpose::SwingFit& fit = agpose::swingFit();
-        fit.ent               = st.subject;
-        fit.code              = pickedCode(ph);
-        fit.at                = s.keys[ph];
-        fit.frames            = 8;
+        localpose::host().actors.fitKey(st.subject, pickedCode(ph), s.keys[ph]);
     }
     say(va("key added at %.3f s (an in-between: edit it as any key)", static_cast<double>(s.keys[ph])));
     return ph;
@@ -964,7 +963,8 @@ void strikeServerFrame()
     const float    dt  = s.lastServer >= 0.0 ? static_cast<float>(za::clamp(now - s.lastServer, 0.0, 0.1)) : 0.f;
     s.lastServer       = now;
     // QC's times for the held act (VR_AGK_TellTimes)
-    if (s.heldPose >= 0 && rigstudio::readStrikeTiming(st.subject, s.times))
+    if (const auto* local = qvr::studio::local();
+        local && s.heldPose >= 0 && local->rig.readStrikeTiming(st.subject, s.times))
         s.timed = true;
     readKeyTimes(); // (its keys' times: their places in these times)
     // A Pose Keys drag: the act on the picked phase's key (the key whole, as the handles map it)

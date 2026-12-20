@@ -1,3 +1,6 @@
+#include "vr_pose_hosts.hpp"
+#include "vr_avatar_hosted.hpp"
+#include "vr_svstatus.hpp"
 // vr_playersteps.cpp -- the player's own footsteps on the drawn feet; see vr_playersteps.hpp and archive/ROUND23.md, "The player's
 // walk".
 //
@@ -169,7 +172,7 @@ void playStep(PlayerstepsState& state, const avatar::Skeleton& k, int side, floa
     const glm::vec3 at = k.ankle[side] + glm::vec3{0.f, 0.f, soleLift - k.sole[side]};
     vec3_t          org{at.x, at.y, at.z};
     // (World, not the player: the view entity's sounds aren't placed. Any free channel, as the old one's.)
-    S_StartSoundPitch(0, 0, sfx, org, volume, stepAtten, physsound::jitterPitch());
+    S_StartSoundPitch(0, 0, sfx, org, volume, stepAtten, physsound::jitterPitch(state.pick));
 }
 
 // crawl2 (his words 2026-12-01: "crawling shouldn't make footstep sounds, but sliding sounds synchronized with the
@@ -202,7 +205,7 @@ void crawlSlides(PlayerstepsState& state, bool deep, const avatar::Skeleton& k)
             sfx_t* sfx = S_PrecacheSound(slideSounds[za::min(slideSoundCount - 1, static_cast<int>(t * slideSoundCount))]);
             const glm::vec3 at = 0.5f * (k.hip[half] + k.ankle[half]);
             vec3_t          org{at.x, at.y, za::min(at.z, k.ankle[half].z + soleLift - k.sole[half])};
-            S_StartSoundPitch(0, 0, sfx, org, volume, stepAtten, physsound::jitterPitch());
+            S_StartSoundPitch(0, 0, sfx, org, volume, stepAtten, physsound::jitterPitch(state.pick));
             r.slides[half]++;
             r.slideLate = za::max(r.slideLate, (shifted - static_cast<float>(half) * halfTurn) * (180.f / halfTurn));
         }
@@ -352,14 +355,14 @@ namespace qvr::playersteps
 
 void frame(const avatar::Skeleton& k)
 {
-    const auto              ctx     = seat::currentCtx({});
-    auto&                   state   = stepsBySeat.get(ctx);
-    const auto              contact = hosted(ctx.index());
-    const bool              deep    = ctx.client().inwater || contact.deep;
-    const bool              feet    = fromLegs(ctx, deep);
-    const avatar::WalkState walk    = avatar::walkState();
-    const double            now     = vr_gametime;
-    const float             pace    = glm::length(glm::vec2{ctx.client().velocity[0], ctx.client().velocity[1]});
+    const auto ctx               = seat::currentCtx({});
+    auto&      state             = stepsBySeat.get(ctx);
+    const auto contact           = svstatus::local().active ? localpose::host().avatar.contact(ctx.index()) : Contact{};
+    const bool deep              = ctx.client().inwater || contact.deep;
+    const bool feet              = fromLegs(ctx, deep);
+    const avatar::WalkState walk = avatar::walkState();
+    const double            now  = vr_gametime;
+    const float             pace = glm::length(glm::vec2{ctx.client().velocity[0], ctx.client().velocity[1]});
     if (now > state.lastPace)
     {
         const float dt = state.lastPace >= 0.0 ? za::min(static_cast<float>(now - state.lastPace), 0.1f) : 0.f;

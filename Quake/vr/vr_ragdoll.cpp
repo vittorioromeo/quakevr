@@ -34,7 +34,9 @@
 #include "Zancle/Base/Strncpy.hpp"
 #include "Zancle/Math/Lround.hpp"
 #include "vr_engine_render.hpp"
-#include "vr_ragdoll_server.hpp"
+#include "vr_ragdoll_view.hpp"
+#include "vr_pose_hosts.hpp"
+#include "vr_hand_observations.hpp"
 #include "vr_ragdoll_skin.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_netragdoll.hpp"
@@ -620,8 +622,8 @@ void stretchTugArms(int num, Published& p)
     for (int h = 0; h < 2; h++)
     {
         box3d::RagdollHold hold;
-        if (!box3d::ragdollHold(cl.viewentity, h, hold) || hold.num != num || !hold.tug || hold.stretch <= 1.f ||
-            hold.part < 0 || hold.part >= p.bodies || hold.part >= rig.numBones)
+        if (!localpose::host().hands.body(CL_SeatIndex(), h, hold) || hold.num != num || !hold.tug ||
+            hold.stretch <= 1.f || hold.part < 0 || hold.part >= p.bodies || hold.part >= rig.numBones)
         {
             continue;
         }

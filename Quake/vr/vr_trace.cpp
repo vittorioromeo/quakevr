@@ -2,6 +2,8 @@
 
 #include "q_types.h"
 #include "vr_client.hpp"
+#include "vr_box3d.hpp"
+#include "vr_toolgun_geometry.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_svstatus.hpp"
@@ -12,6 +14,7 @@
 #include <glm/common.hpp>
 #include <glm/vector_relational.hpp>
 #include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
 #include "mathlib.h"
 #include "protocol.h"
 #include "progs.h"
@@ -96,17 +99,21 @@ trace_t mapLine(const glm::vec3& start, const glm::vec3& end)
 struct BrushEntities
 {
     za::Vector<int> list;
-    unsigned int    updates    = 0;
-    double          mtime      = -1.0;
-    int             count      = -1;
-    const qmodel_t* worldModel = nullptr;
+    za::Vector<int> footholds;
+    bool            footholdsReady = false;
+    int             seat           = -1;
+    unsigned int    updates        = 0;
+    double          mtime          = -1.0;
+    int             count          = -1;
+    const qmodel_t* worldModel     = nullptr;
 };
 BrushEntities brushList;
 
 const za::Vector<int>& brushEntityList()
 {
-    BrushEntities& b = brushList;
-    if (b.updates != cl_entityupdates || b.mtime != cl.mtime[0] || b.count != cl.num_entities ||
+    BrushEntities& b    = brushList;
+    const int      seat = CL_SeatIndex();
+    if (b.seat != seat || b.updates != cl_entityupdates || b.mtime != cl.mtime[0] || b.count != cl.num_entities ||
         b.worldModel != cl.worldmodel)
     {
         b.updates    = cl_entityupdates;
@@ -114,6 +121,8 @@ const za::Vector<int>& brushEntityList()
         b.count      = cl.num_entities;
         b.worldModel = cl.worldmodel;
         b.list.clear();
+        b.seat           = seat;
+        b.footholdsReady = false;
         for (int i = 1; i < cl.num_entities; i++)
         {
             const entity_t& e = cl_entities[i];
@@ -153,7 +162,13 @@ hull_t* sizedHull(qmodel_t* model, const glm::vec3& origin, const glm::vec3& min
 }
 
 // worldtrace::move on a remote client (see the header): the client's own map.
-trace_t clientMove(const glm::vec3& start, const glm::vec3& mins, const glm::vec3& maxs, const glm::vec3& end, int type, int pass)
+trace_t clientMove(const SeatCtx&   ctx,
+                   const glm::vec3& start,
+                   const glm::vec3& mins,
+                   const glm::vec3& maxs,
+                   const glm::vec3& end,
+                   int              type,
+                   int              pass)
 {
     glm::vec3 offset{0.f};
     trace_t   tr;
@@ -170,7 +185,7 @@ trace_t clientMove(const glm::vec3& start, const glm::vec3& mins, const glm::vec
     const glm::vec3 hi = glm::max(start, end) + maxs;
     for (const int i : brushEntityList())
     {
-        entity_t& e = cl_entities[i];
+        const entity_t& e = ctx.entities()[i];
         if (i == pass || !e.model || e.model->type != mod_brush || e.model == cl.worldmodel || e.msgtime != cl.mtime[0])
         {
             continue;
@@ -208,7 +223,7 @@ const za::Vector<int>& brushModelEntities()
 za::Optional<ShotStop> shotLine(const glm::vec3& start, const glm::vec3& end, int type)
 {
     if (svstatus::local().active)
-        return hostedShotLine(CL_SeatIndex(), start, end, type);
+        return host().shotLine(CL_SeatIndex(), start, end, type);
     const auto ctx = seat::currentCtx();
     if (!ctx.client().worldmodel || !ctx.isRemoteClient())
         return za::nullOpt;
@@ -244,12 +259,82 @@ za::Optional<ShotStop> shotLine(const glm::vec3& start, const glm::vec3& end, in
 za::Optional<trace_t> move(const glm::vec3& start, const glm::vec3& mins, const glm::vec3& maxs, const glm::vec3& end, int type, int pass)
 {
     if (svstatus::local().active)
-        return hostedMove(CL_SeatIndex(), start, mins, maxs, end, type, pass);
-    if (!seat::currentCtx({}).hasWorld() || cls.demoplayback)
+        return host().move(CL_SeatIndex(), start, mins, maxs, end, type, pass);
+    const auto ctx = seat::currentCtx({});
+    if (!ctx.hasWorld() || cls.demoplayback)
         return za::nullOpt;
-    return za::makeOptional(clientMove(start, mins, maxs, end, type & ~MOVE_PORTALS, pass));
+    return za::makeOptional(clientMove(ctx, start, mins, maxs, end, type & ~MOVE_PORTALS, pass));
 }
 
+// Render-only footholds. A remote peer has no Box3D bodies or solidity bits.
+// Restrict the approximation to rigid boxes/barrels with known collision
+// models. A rigid flag alone would include held weapons and worn backpacks.
+bool footholdProp(const glm::vec3& from, const glm::vec3& to, box3d::PropHit& hit, bool& inside)
+{
+    if (svstatus::local().active)
+        return host().propTrace(from, to, hit, inside);
+
+    // Reuse the brush cache key. Collect candidate numbers lazily
+    // once per snapshot with a foot search, never per ray or per render frame.
+    (void)brushEntityList();
+    auto& b                  = brushList;
+    inside                   = false;
+    hit                      = {};
+    const entity_t* entities = cl_entities;
+    if (!b.footholdsReady)
+    {
+        b.footholds.clear();
+        for (int i = 1; i < b.count; ++i)
+        {
+            const entity_t& e = entities[i];
+            if (!e.model || e.msgtime != b.mtime || e.alpha == ENTALPHA_ZERO)
+                continue;
+            const auto* net = client::entityVr(i);
+            if (!net || !net->noRotate)
+                continue;
+            const auto& meta = modelmeta::get(e.model);
+            if (meta.is(modelmeta::Id::VrCrate1) || meta.is(modelmeta::Id::VrCrate2) || meta.is(modelmeta::Id::VrBarrel) ||
+                meta.has(modelmeta::Trait::ExplosiveBox) || meta.has(modelmeta::Trait::ExplosiveCrate))
+                b.footholds.pushBack(i);
+        }
+        b.footholdsReady = true;
+    }
+    const auto delta = to - from;
+    const auto lo = glm::min(from, to), hi = glm::max(from, to);
+    for (const int num : b.footholds)
+    {
+        const auto& e   = entities[num];
+        const auto* net = client::entityVr(num);
+        if (!e.model || !net || !net->noRotate || (net->loot >= 0 && (net->loot & 128)))
+            continue;
+        const auto origin = geom::vec(e.origin);
+        // Reject distant unscaled props before building their rotation. The
+        // furthest box corner bounds any orientation around the model origin.
+        if (net->scale == glm::vec3{0.f})
+        {
+            const auto corner = glm::max(glm::abs(geom::vec(e.model->mins)), glm::abs(geom::vec(e.model->maxs)));
+            const auto gap    = origin - glm::clamp(origin, lo, hi);
+            if (glm::dot(gap, gap) > glm::dot(corner, corner))
+                continue;
+        }
+        // Match the toolgun's replica geometry, including the scale pivot.
+        toolgun::local::PropBox box;
+        toolgun::local::scaledBox({e.model, origin, geom::vec(e.angles), glm::vec3{1.f} + net->scale, net->scaleOrigin}, box);
+        const auto inv = glm::transpose(box.axes);
+        const auto a   = inv * (from - box.centre);
+        float      fraction;
+        glm::vec3  normal;
+        if (!toolgun::local::rayBox(a, inv * delta, -box.half, box.half, fraction, &normal) || fraction >= hit.fraction)
+            continue;
+        if (fraction <= 0.f)
+        {
+            inside = true;
+            return true;
+        }
+        hit = {num, fraction, from + fraction * delta, box.axes * normal};
+    }
+    return hit.num != 0;
+}
 
 trace_t world(const glm::vec3& start, const glm::vec3& end, bool brushEntities, bool ownFiles, int skipA, int skipB, int* hitEntity)
 {

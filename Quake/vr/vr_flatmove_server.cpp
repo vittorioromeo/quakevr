@@ -180,6 +180,7 @@ Sweep sweep(int seat, const float* from, const float* to, bool movers)
             bool(tr.startsolid || tr.allsolid),
             tr.ent && tr.ent != EDICT_NUM(0) && static_cast<int>(tr.ent->v.movetype) == MOVETYPE_PUSH};
 }
+extern const Fixture serverFixture{sample, floorAt, spawnRope, steadyRope, place, boost, find, target, lean, sweep, grip};
 } // namespace probe
 } // namespace qvr::flatmove
 using namespace qvr;

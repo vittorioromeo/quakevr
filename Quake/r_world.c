@@ -89,7 +89,7 @@ typedef struct gpumark_frame_s {
 } gpumark_frame_t;
 
 #include "vr/iw/r_world_litgrid.c" // QVR: the world's lit-surface split by the lights (the lit grid and leaves, C4v) (moved out as it was)
-byte *SV_FatPVS (vec3_t org, qmodel_t *worldmodel);
+#include "world_hull.h" // QVR: common visibility query
 
 // QVR BEGIN: single-pass stereo: both eyes' PVS; the view's PVS kept for the lights (C4u)
 static byte *r_stereovis; // QVR: single-pass stereo: both eyes' PVS (R_MarkSurfaces)

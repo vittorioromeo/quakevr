@@ -404,7 +404,7 @@ void gunStep(GunTest& t)
     switch (t.stage)
     {
         case GunStage::Wait:
-            if (localmotion::activeEntity(CL_SeatIndex()) && cl.onground && t.frames > 2)
+            if (localmotion::host().activeEntity(CL_SeatIndex()) && cl.onground && t.frames > 2)
             {
                 t.stage  = GunStage::Setup;
                 t.frames = 0;

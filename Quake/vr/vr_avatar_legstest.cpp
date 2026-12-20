@@ -1,3 +1,4 @@
+#include "vr_pose_hosts.hpp"
 // vr_avatar_legstest.cpp -- vr_legs_test (legs, his note 2026-12-07: the feet "skating" rather than walking;
 // archive/ROUND26.md "legs"): the local body's walk and run cycle measured on the posed body (from pose(), a phase at a
 // time, each ended by its own condition: a counted number of frames once the walk has settled, or the body past a
@@ -818,7 +819,7 @@ void next(int p)
 // field clear: every monster is removed while it runs (QC's remove()).
 void clearField()
 {
-    lt.cleared += avatarhost::clearField();
+    lt.cleared += qvr::localpose::host().avatar.clearField();
 }
 
 void frame(const Body& b)

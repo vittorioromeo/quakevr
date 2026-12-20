@@ -1,3 +1,5 @@
+#include "vr_pose_hosts.hpp"
+#include "vr_flatkick_marker.hpp"
 // vr_vrkick.cpp -- the kick with a headset (vrkick; his words 2026-12-02, vrtesthall_2026-12-02_17-33-33: "Could you
 // also make the kick available in VR as well? I don't know what the default binding should be. Maybe pressing the right
 // thumbstick would be a good one. ... It should behave pretty much the same as it does in flat screen. If I'm looking
@@ -260,12 +262,14 @@ void runEnd(VrTest& t, const Case& k)
             va("%s: the drawn body's leg kicks (chambered %.2f%s)", k.name, t.chamberMax, t.legSeen ? "" : ", never posed"));
     if (stomp)
     {
-        vrCheck(stompReport().stomps == t.stompsWas + 1, va("%s: the game's stomp landed once", k.name));
+        vrCheck(localpose::host().kick.lastStomp().stomps == t.stompsWas + 1,
+                va("%s: the game's stomp landed once", k.name));
     }
     else
     {
-        vrCheck(gameReport().kicks == t.kicksWas + 1, va("%s: the game's kick landed once", k.name));
-        vrCheck(gameReport().jump == jump, va("%s: the game's kick %s", k.name, jump ? "a jumping one" : "on the ground"));
+        vrCheck(localpose::host().kick.lastKick().kicks == t.kicksWas + 1, va("%s: the game's kick landed once", k.name));
+        vrCheck(localpose::host().kick.lastKick().jump == jump,
+                va("%s: the game's kick %s", k.name, jump ? "a jumping one" : "on the ground"));
     }
     Con_Printf("vr_kick_test: %s (pitch %.0f): stomp %d, jump %d, chamber %.2f, kicks %d, stomps %d\n",
                k.name,
@@ -273,8 +277,8 @@ void runEnd(VrTest& t, const Case& k)
                t.seenStomp ? 1 : 0,
                t.seenJump ? 1 : 0,
                t.chamberMax,
-               gameReport().kicks,
-               stompReport().stomps);
+               localpose::host().kick.lastKick().kicks,
+               localpose::host().kick.lastStomp().stomps);
 }
 
 void sendInput(const Case& k)
@@ -309,8 +313,8 @@ void vrStep()
             }
             else if (t.frames >= za::max(settleFrames, static_cast<int>(vr_flat_kick_cooldown.value * 72.f) + 2))
             {
-                t.kicksWas   = gameReport().kicks;
-                t.stompsWas  = stompReport().stomps;
+                t.kicksWas   = localpose::host().kick.lastKick().kicks;
+                t.stompsWas  = localpose::host().kick.lastStomp().stomps;
                 t.cancelsWas = cancels();
                 t.kicked     = false;
                 t.frames     = 0;
@@ -373,7 +377,7 @@ void vrStep()
             t.kicked = t.kicked || busy();
             if (t.frames >= holdFrames)
             {
-                vrCheck(!t.kicked && gameReport().kicks == t.kicksWas, va("%s: no kick", k.name));
+                vrCheck(!t.kicked && localpose::host().kick.lastKick().kicks == t.kicksWas, va("%s: no kick", k.name));
                 Con_Printf("vr_kick_test: %s: held up then let go, kicked %d\n", k.name, t.kicked ? 1 : 0);
                 nextCase();
             }
@@ -400,8 +404,11 @@ void vrStep()
         case Stage::Close:
             if (key_dest == key_game && t.frames >= holdFrames)
             {
-                vrCheck(gameReport().kicks == t.kicksWas, va("%s: no blow from the stopped kick", k.name));
-                Con_Printf("vr_kick_test: %s: kicked then cancelled, blows %d\n", k.name, gameReport().kicks - t.kicksWas);
+                vrCheck(localpose::host().kick.lastKick().kicks == t.kicksWas,
+                        va("%s: no blow from the stopped kick", k.name));
+                Con_Printf("vr_kick_test: %s: kicked then cancelled, blows %d\n",
+                           k.name,
+                           localpose::host().kick.lastKick().kicks - t.kicksWas);
                 nextCase();
             }
             break;

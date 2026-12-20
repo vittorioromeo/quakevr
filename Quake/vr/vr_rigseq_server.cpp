@@ -100,7 +100,9 @@ void resolveQc()
 
 void sendStart(const ServerPlay& p)
 {
-    if (sv.reliable_datagram.cursize + 64 > sv.reliable_datagram.maxsize)
+    // Service and type, entity, start tag, name terminator and start time.
+    constexpr za::SizeT header = 2 + 2 + 1 + 1 + 4;
+    if (header + p.name.size() > static_cast<za::SizeT>(sv.reliable_datagram.maxsize - sv.reliable_datagram.cursize))
     {
         return;
     }

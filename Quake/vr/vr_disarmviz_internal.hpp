@@ -105,4 +105,12 @@ const Fists& fistsFor(int seatIndex);
 void         weaponHull(int num, float grow, const glm::vec4& colour, float width);
 void         handHull(const Shape& s, const glm::vec4& colour, float width);
 void         limb(const Shape& s, const glm::vec4& colour, float width);
+struct Tools
+{
+    decltype(world)&      world;
+    decltype(fistsFor)&   fistsFor;
+    decltype(weaponHull)& weaponHull;
+    decltype(handHull)&   handHull;
+    decltype(limb)&       limb;
+};
 } // namespace qvr::disarmviz

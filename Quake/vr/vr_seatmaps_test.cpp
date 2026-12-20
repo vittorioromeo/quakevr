@@ -1,3 +1,4 @@
+#include "vr_world_probes.hpp"
 // vr_seatmaps_test.cpp -- splitcrash (docs/vr-port/ROUND28.md): the level changed every way there is with 1-4 local
 // seats in the game and the world carved (the crash of 2026-12-12: `changelevel` in two-seat splitscreen, both having
 // drilled: the other seat's client state reset read the world just freed).
@@ -20,6 +21,7 @@
 // water's mesh was posted to the pool the frame before, its job asleep 0-28 ms first (4 ms more each time: the map
 // freed at every point of the build, or after it).
 
+#include "vr_local_motion.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_api_fs.h"
@@ -179,7 +181,7 @@ void judge()
             Con_Printf("%s: seat %d: slot %d, health %.0f, deadflag %.0f, at %.0f %.0f %.0f\n",
                        testName,
                        s + 1,
-                       serverSlot(s),
+                       qvr::localmotion::host().serverSlot(s),
                        p.health,
                        p.dead,
                        p.origin[0],
@@ -347,13 +349,17 @@ void carveStage()
     }
     const bool last = t.carver == t.seats - 1;
     const bool busy = static_cast<Way>(t.way + 1) == Way::ChangelevelBusy && last && geomod::boxCount() > 0;
-    if (busy && blastcarve::pendingStep() > 0)
+    if (busy && qvr::seatobs::fixture().world.carve.pendingStep() > 0)
     {
-        check(true, va("%d seats: seat %d's crater under way (step %d)", t.seats, t.carver + 1, blastcarve::pendingStep()));
+        check(true,
+              va("%d seats: seat %d's crater under way (step %d)",
+                 t.seats,
+                 t.carver + 1,
+                 qvr::seatobs::fixture().world.carve.pendingStep()));
         change();
         return;
     }
-    if (blastcarve::pending() > 0 || geomod::staging())
+    if (qvr::seatobs::fixture().world.carve.pending() > 0 || geomod::staging())
     {
         return;
     }

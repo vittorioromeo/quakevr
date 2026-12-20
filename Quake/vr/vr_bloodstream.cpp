@@ -848,7 +848,7 @@ void traceArc(Stream& s, const glm::vec3& v0)
         if (hosting)
         {
             const za::Optional<trace_t> tr = worldtrace::move(prev, glm::vec3{0.f}, glm::vec3{0.f}, to, MOVE_NORMAL, s.ent);
-            if (tr && tr->fraction < 1.f && !tr->startsolid && worldtrace::hitNonPlayer(*tr))
+            if (tr && tr->fraction < 1.f && !tr->startsolid && tr->ent && worldtrace::host().hitNonPlayer(*tr))
             {
                 s.lands        = true;
                 s.landsOnThing = true;

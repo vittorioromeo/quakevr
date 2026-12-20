@@ -363,17 +363,16 @@ void              setDesk(int i);   // seat i (in play) is the desk seat (setPla
 // VR_SeatOwnKeyDest); keyDestOf: seat i's (the live key_dest for the current seat's)
 [[nodiscard]] bool      ownKeyDest();
 [[nodiscard]] keydest_t keyDestOf(int i);
-void endOwnKeyDest(); // (setPlays, setDesk) the desk seat out: key_dest seat 0's again, the desk's menu shut
-void deskFrame();     // (vr_seatplay.cpp) once a host frame: the desk seat joins or leaves by vr_coop_flatseat
-[[nodiscard]] int serverSlot(int s);         // server slot of this seat's loopback, or -1
-void              registerMixedCommands();   // (vr_seatmixed_test.cpp) vr_seat_mixed_test
-void              mixedTestFrame();          // its per-frame step (CL_SeatFrame's)
-void              registerGestureCommands(); // (vr_seatgesture_test.cpp) vr_seat_gesture_test (revseat)
-void              gestureTestFrame();        // its per-frame step (the seats' test frame, vr_seatplay.cpp)
-void              registerBloodTest();       // (vr_seatblood_test.cpp) vr_seat_blood_test (sysseat)
-void              bloodTestFrame();          // its per-frame step (the seats' test frame, vr_seatplay.cpp)
-void              registerSplitShadowTest(); // (vr_splitshadow_test.cpp) vr_split_shadow_test (splitshadow)
-void              splitShadowTestFrame();    // its per-frame step (the seats' test frame, vr_seatplay.cpp)
+void endOwnKeyDest();         // (setPlays, setDesk) the desk seat out: key_dest seat 0's again, the desk's menu shut
+void deskFrame();             // (vr_seatplay.cpp) once a host frame: the desk seat joins or leaves by vr_coop_flatseat
+void registerMixedCommands(); // (vr_seatmixed_test.cpp) vr_seat_mixed_test
+void mixedTestFrame();        // its per-frame step (CL_SeatFrame's)
+void registerGestureCommands(); // (vr_seatgesture_test.cpp) vr_seat_gesture_test (revseat)
+void gestureTestFrame();        // its per-frame step (the seats' test frame, vr_seatplay.cpp)
+void registerBloodTest();       // (vr_seatblood_test.cpp) vr_seat_blood_test (sysseat)
+void bloodTestFrame();          // its per-frame step (the seats' test frame, vr_seatplay.cpp)
+void registerSplitShadowTest(); // (vr_splitshadow_test.cpp) vr_split_shadow_test (splitshadow)
+void splitShadowTestFrame();    // its per-frame step (the seats' test frame, vr_seatplay.cpp)
 
 // split11: a controller seat's binds for flat play on the buttons no flat key has (the triggers, A): each button's
 // command, given where seat 1's copied bindings leave the button unbound or as default.cfg has it (`stock`); the
@@ -504,8 +503,6 @@ void registerLocalCommands(); // seatlocal: vr_seat_local_test (vr_seatlocal.cpp
 void localTestFrame();
 void registerMapsCommands(); // splitcrash: vr_seat_maps_test (vr_seatmaps_test.cpp)
 void mapsTestFrame();
-void registerSpreadCommands(); // spawnspread: vr_spawn_spread_test (vr_spawnspread_test.cpp)
-void spreadTestFrame();
 void registerToolsyncCommands(); // toolsync2: vr_toolsync_split_test (vr_toolsync_test.cpp)
 void toolsyncTestFrame();
 

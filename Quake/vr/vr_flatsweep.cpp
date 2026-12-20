@@ -369,7 +369,7 @@ void writeRow(const Config& c, bool settled)
     float hullMargin = 999.f;
     int   solid      = 0;
     int   clear      = 1;
-    if (const auto sample = localmotion::hosted(CL_SeatIndex()); sample.valid)
+    if (const auto sample = localmotion::host().sample(CL_SeatIndex()); sample.valid)
     {
         const glm::vec3 org = sample.origin, mins = sample.mins, maxs = sample.maxs;
         const glm::vec3 d = eye - org;
@@ -721,7 +721,7 @@ void flatsweepPlace()
 {
     if (!q_strcasecmp(sw.mode, "wall"))
     {
-        const auto sample = localmotion::hosted(CL_SeatIndex());
+        const auto sample = localmotion::host().sample(CL_SeatIndex());
         if (!sample.valid)
             return;
         const glm::vec3 start = sample.origin;

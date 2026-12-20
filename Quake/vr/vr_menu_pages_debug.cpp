@@ -1,3 +1,4 @@
+#include "vr_menu_server.hpp"
 // vr_menu_pages_debug.cpp -- the VR menu's Debug pages: Recording, Cheats, the ragdoll tests, Arcane Dimensions'
 // monsters, Debug, its Tests and Automation. Split from vr_menu.cpp (a move); what they share is in
 // vr_menu_internal.hpp.

@@ -42,4 +42,6 @@ void collectProps(const glm::vec3& eye, float range, Map& props, za::Vector<int>
     }
 }
 
+
+extern const Fixture serverFixture{collectMovers, collectProps};
 } // namespace qvr::ledges

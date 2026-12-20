@@ -63,7 +63,6 @@ struct DrawnGrip
 };
 
 
-float carryAngle();
 // Synchronous diagnostics only. References require every probe at registration.
 struct RopeView
 {

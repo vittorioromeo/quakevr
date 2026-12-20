@@ -1,4 +1,7 @@
 #include "vr_ladder_pose.hpp"
+#include "vr_map_resources.hpp"
+#include "net.h"
+#include "cvars/vr_cvars_mp.hpp"
 #include "vr_ladder_material.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_ladders.hpp"
@@ -206,6 +209,43 @@ texture_t* texture(const char* name)
 void presentPreview(const SeatCtx& ctx, const Pose& pose)
 {
     ghostBySeat.get(ctx) = {host_framecount, pose};
+}
+
+void parsePoses()
+{
+    if (msg_badread || net_message.cursize - msg_readcount < 5)
+        Host_Error("Truncated ladder page");
+    const int count = MSG_ReadShort(), first = MSG_ReadShort(), n = MSG_ReadByte();
+    auto&     poses = tubePoses();
+    if (!mapresources::isReplica(mapresources::world()) || count < 0 || count > MAX_EDICTS || first < 0 ||
+        first > static_cast<int>(poses.size()) || n < 0 || n > pagePoses || first + n > count ||
+        net_message.cursize - msg_readcount < n * poseBytes)
+        Host_Error("Invalid ladder page");
+    if (count < static_cast<int>(poses.size()))
+        poses.resize(count);
+    for (int i = first; i < first + n; ++i)
+    {
+        Pose s;
+        for (float* v :
+             {&s.foot.x, &s.foot.y, &s.foot.z, &s.yaw, &s.p.length, &s.p.width, &s.p.spacing, &s.p.rail, &s.p.rung})
+        {
+            *v = MSG_ReadFloat();
+            if (!(*v >= -1e9f && *v <= 1e9f))
+                Host_Error("Invalid ladder pose");
+        }
+        const int flags = MSG_ReadByte();
+        s.p.metal       = (flags & 1) != 0;
+        s.p.wall        = (flags & 2) != 0;
+        if (flags > 3 || s.p.length < 32.f || s.p.length > 1024.f || s.p.width < 8.f || s.p.width > 96.f ||
+            s.p.spacing < 12.f || s.p.spacing > 40.f || s.p.rail < 1.f || s.p.rail > 8.f || s.p.rung < 1.f || s.p.rung > 6.f)
+            Host_Error("Invalid ladder dimensions");
+        if (i == static_cast<int>(poses.size()))
+            poses.pushBack(s);
+        else
+            poses[i] = s;
+        if (vr_mp_watch.value)
+            Con_Printf("mp_ladder: %d length %.1f metal %d\n", i, s.p.length, s.p.metal ? 1 : 0);
+    }
 }
 
 void drawOpaque()

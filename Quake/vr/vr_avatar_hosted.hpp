@@ -1,15 +1,17 @@
-// Listen-server avatar observations and test fixtures. No edict escapes the server.
+// Synchronous local body observations and scene controls.
 #pragma once
+#include "vr_playersteps_hosted.hpp"
+#include "vr_avatar_probe.hpp"
 #include <glm/vec3.hpp>
-namespace qvr::ledges
-{
-class Map;
-}
 namespace qvr::avatarhost
 {
-bool               sliding(int entity);
-const ledges::Map* ledgeMap(int seat);
-int                clearField();
-void               place(int seat, const glm::vec3& origin);
-int                faceObserver(int seat, int other, float yaw);
+struct Host
+{
+    int (&deathDoll)(int player, bool* hidden);
+    playersteps::Contact (&contact)(int seat);
+    avatar::detail::Hull (&hull)(int seat);
+    int (&clearField)();
+    void (&place)(int seat, const glm::vec3& origin);
+    int (&faceObserver)(int seat, int other, float yaw);
+};
 } // namespace qvr::avatarhost

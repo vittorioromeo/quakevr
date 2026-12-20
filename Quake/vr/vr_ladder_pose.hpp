@@ -45,6 +45,9 @@ struct Pose
 }
 
 
-const za::Vector<Pose>& tubePoses();
-void                    presentPreview(const SeatCtx& ctx, const Pose& pose);
+// Shared by the views of one world. Local servers publish the moving/untextured subset
+// directly. Remote servers send the poses because their generated brush models are not in the BSP.
+za::Vector<Pose>& tubePoses();
+constexpr int     pagePoses = 16, poseBytes = 9 * 4 + 1;
+void              presentPreview(const SeatCtx& ctx, const Pose& pose);
 } // namespace qvr::ladders

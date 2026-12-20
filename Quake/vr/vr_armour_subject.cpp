@@ -1,6 +1,7 @@
 #include "vr_armour_subject.hpp"
 #include "vr_progs.hpp"
 #include "vr_agarmor.hpp"
+#include "vr_agarmor_plate.hpp"
 #include "cvars/vr_cvars_armourstudio.hpp"
 
 #include "q_limits.h"
@@ -283,4 +284,20 @@ void plateWhere(int subject, int code, int what, float* out)
     if (auto* e = progs::edictAt(subject))
         beastarmour::plateWhere(e, code, what, out);
 }
+extern constexpr Subject
+    subject{.give          = agarmor::detail::giveHosted,
+            .pieces        = agarmor::entityPieces,
+            .debug         = agarmor::detail::debugHosted,
+            .armourFrame   = agarmor::detail::partFrameHosted,
+            .spawn         = spawn,
+            .clear         = clear,
+            .pose          = pose,
+            .frame         = frame,
+            .model         = model,
+            .valid         = valid,
+            .kill          = kill,
+            .checkJunction = checkJunction,
+            .plateWhere    = plateWhere,
+            .partFrame     = partFrame,
+            .cuirassGroup  = cuirassGroup};
 } // namespace qvr::armourstudio::hosted

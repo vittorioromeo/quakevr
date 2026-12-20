@@ -1,5 +1,12 @@
 // vr_flail.cpp -- see vr_flail.hpp.
 
+#include "common.h"
+#include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Vocabulary/UniquePtr.hpp"
+#include "vr_client.hpp"
+#include "vr_flail_pose.hpp"
+#include "vr_seat_ctx.hpp"
+#include "vr_body_queries.hpp"
 #include "vr_flail.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -50,7 +57,13 @@ struct FlailState
     za::Vector<gfx::TubeRing> rings;
     int                       builtFrame{-1};
 };
-FlailState flailState;
+struct View
+{
+    za::UniquePtr<FlailState> draw;
+    History                   poses[2];
+    bool                      subscribed{};
+};
+seat::PerSeat<View, seat::Lifetime::Client, seat::Replication::Replicated> views{"flail visuals"};
 
 } // namespace
 
@@ -89,31 +102,84 @@ bool lyingEnds(const view::ViewEntity& handle,
     return true;
 }
 
-void frame(const hands::State& s)
+void parseHead(const SeatCtx& ctx)
 {
-    QVR_PROFILE("flail");
+    const int mask = MSG_ReadByte();
+    if (mask < 1 || mask > 3)
+    {
+        msg_badread = true;
+        return;
+    }
+    View& view = views.get(ctx);
     for (int h = 0; h < 2; h++)
     {
-        Hand&      hand = flailState.hands[h];
-        glm::vec3  pos, anchor;
-        glm::quat  rot;
-        const bool held = qvr::svstatus::local().active && box3d::flailHead(cl.viewentity, h, pos, rot, anchor);
-        // (Its model looked up only with a head: none asked for without AD's data.)
+        if (!(mask & (1 << h)))
+        {
+            view.poses[h] = {};
+            continue;
+        }
+        Sample step;
+        step.time = ctx.client().mtime[0];
+        for (int k = 0; k < 3; k++)
+            step.off[k] = MSG_ReadShort() / 64.f;
+        for (int k = 0; k < 4; k++)
+            step.rot[k] = MSG_ReadChar() / 127.f;
+        if (msg_badread || glm::dot(step.rot, step.rot) < 0.5f)
+        {
+            msg_badread = true;
+            return;
+        }
+        step.rot = glm::normalize(step.rot);
+        view.poses[h].record(step);
+    }
+}
+
+void frame(const SeatCtx& ctx, const hands::State& s, const view::ViewEntity* weapons)
+{
+    QVR_PROFILE("flail");
+    View&      state  = views.get(ctx);
+    const bool hosted = svstatus::local().active;
+    for (int h = 0; h < 2; h++)
+    {
+        glm::vec3 pos{}, anchor{}, off;
+        glm::quat rot, roomRot;
+        bool      held = false;
+        if (hosted)
+            held = bodyview::local().flailHead(ctx.viewEntity(), h, pos, rot, anchor);
+        else if (weapons[h].ent.model && !ZA_STRCMP(weapons[h].ent.model->name, admelee::flailModel))
+        {
+            if (!state.subscribed && ctx.receivingLiveUpdates())
+            {
+                client::forwardCommand("vr_flail_view");
+                state.subscribed = true;
+            }
+            const History& history = state.poses[h];
+            held                   = s.muzzleValid[h] && ctx.client().time - history.latest().time < 0.3 &&
+                                     history.at(ctx.client().time, off, roomRot);
+        }
+        else
+            state.poses[h] = {};
         qmodel_t* model = held ? view::viewModel(admelee::flailHeadModel) : nullptr;
         if (!model)
         {
-            hand.shown = false;
-            hand.chain.hide();
+            if (state.draw)
+            {
+                Hand& hand = state.draw->hands[h];
+                hand.shown = false;
+                hand.chain.hide();
+            }
             continue;
         }
+        if (!state.draw)
+            state.draw = za::makeUnique<FlailState>();
+        Hand& hand = state.draw->hands[h];
         // The chain from the handle's end as drawn now (the server's anchor is the frame before's).
         const glm::vec3 at = s.muzzleValid[h] ? s.muzzle[h] : anchor;
         // The head on the hand as drawn now, at its place from the handle's end interpolated between the server's steps
         // (the note vrtesthall_2026-10-24_00-54-30: drawn where each 72 Hz step left it, it went on in
         // jerks under the hand drawn at the headset's rate). Its place in the play space's frame turned by the turn now.
-        glm::vec3 off;
-        glm::quat roomRot;
-        if (s.muzzleValid[h] && box3d::flailHeadAt(cl.viewentity, h, cl.time, off, roomRot))
+        if (s.muzzleValid[h] &&
+            (!hosted || bodyview::local().flailHeadAt(ctx.viewEntity(), h, ctx.client().time, off, roomRot)))
         {
             pos = at + hands::rotateYaw(off, s.turnYaw);
             rot = glm::angleAxis(glm::radians(s.turnYaw), glm::vec3{0.f, 0.f, 1.f}) * roomRot;
@@ -122,7 +188,7 @@ void frame(const hands::State& s)
         {
             Con_Printf("flail drawn %d: %.4f head %.2f %.2f %.2f at %.2f %.2f %.2f\n",
                        h,
-                       cl.time,
+                       ctx.client().time,
                        pos.x,
                        pos.y,
                        pos.z,
@@ -177,8 +243,12 @@ void frame(const hands::State& s)
     }
 }
 
-void drawOpaque()
+void drawOpaque(const SeatCtx& ctx)
 {
+    auto& draw = views.get(ctx).draw;
+    if (!draw)
+        return;
+    auto&      flailState = *draw;
     const bool build      = flailState.builtFrame != host_framecount;
     flailState.builtFrame = host_framecount;
     for (Hand& hand : flailState.hands)

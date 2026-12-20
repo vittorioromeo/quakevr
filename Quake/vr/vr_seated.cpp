@@ -213,7 +213,7 @@ void seatedStatus_f()
                lift(),
                crouch.on ? "on" : "off",
                crouch.eased);
-    localmotion::printStance(CL_SeatIndex());
+    localmotion::host().printStance(CL_SeatIndex());
     const hands::State& s = hands::current();
     if (!s.valid)
     {
@@ -474,7 +474,7 @@ mem::Reset crouchWorldReset{"crouch", mem::ResetEvent::ClientWorld, mem::ResetPh
 
 [[nodiscard]] bool onGround()
 {
-    const localmotion::Sample m = localmotion::hosted(CL_SeatIndex());
+    const localmotion::Sample m = localmotion::host().sample(CL_SeatIndex());
     return m.valid && m.onGround;
 }
 
@@ -630,7 +630,7 @@ void crouchStep(const SeatCtx& ctx)
             }
             if (t.frames > 10)
             {
-                const localmotion::Sample m     = localmotion::hosted(CL_SeatIndex());
+                const localmotion::Sample m     = localmotion::host().sample(CL_SeatIndex());
                 const float               speed = m.valid ? glm::length(glm::vec2{m.velocity.x, m.velocity.y}) : 0.f;
                 if (ctWait(speed >= vr_flat_slide_min.value + 10.f,
                            va("a run's speed (%.0f, walking %d, ground %d)", speed, m.walking ? 1 : 0, m.onGround ? 1 : 0)))
@@ -786,7 +786,7 @@ void swimStep(const SeatCtx& ctx)
     // Twice from the same spot: Crouch Button Off (as before crouchtut), then Stick Down; each 36 frames of the stick
     // pulled down. The same dive both times (+movedown under water), no toggle.
     CrouchTest&               t   = crouch.test;
-    const localmotion::Sample m   = localmotion::hosted(CL_SeatIndex());
+    const localmotion::Sample m   = localmotion::host().sample(CL_SeatIndex());
     const int                 run = t.step / 3; // 0 Off, 1 Stick Down
     switch (t.step % 3)
     {

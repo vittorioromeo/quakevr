@@ -655,17 +655,17 @@ struct Hosted
 {
     edict_t* entity;
 };
-void visit(int num, void* context, void (*fn)(void*, const Hosted*))
+void visit(int num, za::FunctionRef<void(const Hosted*)> fn)
 {
     auto* ent = progs::edictAt(num);
     if (!ent)
     {
-        fn(context, nullptr);
+        fn(nullptr);
         return;
     }
     progs::ServerVm vm;
     const Hosted    body{ent};
-    fn(context, &body);
+    fn(&body);
 }
 BeastarmourKind* resolved(const Hosted& body)
 {
@@ -687,6 +687,8 @@ void sample(const Hosted& body, const BeastarmourKind& k, const Slot& s, const P
 {
     hitSample(body.entity, k, s, pl, pieces, lerp);
 }
+extern constexpr Host
+    operations{.visit = visit, .resolved = resolved, .place = placeHosted, .beginSample = beginSample, .sample = sample};
 void registerChecks()
 {
     Cmd_AddCommand("vr_drawnhits_check", drawnHitsCheck_f);

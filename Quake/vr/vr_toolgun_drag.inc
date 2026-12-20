@@ -34,7 +34,7 @@ void dragStart(int num)
     {
         // (The host's seat resolves at once, as the server will: its previews right away. A remote client holds what
         // it aimed at until the DragStart's reply names what the server took: replied::dragStart.)
-        num = resolved(num);
+        num = queries().resolved(num);
         if (!num)
         {
             return;
@@ -61,10 +61,10 @@ void dragStart(int num)
     d.handYaw  = tg().handRot.y;
     d.handTurn = 0.f;
     d.axes0    = held::axesFromAngles(&r.angles[0], d.brush);
-    d.since    = toolact::hosting() ? hostedTime() : replicaTime();
-    if (d.ragdoll)
+    d.since    = toolact::hosting() ? queries().hostedTime() : replicaTime();
+    if (d.ragdoll && toolact::hosting())
     {
-        d.part = partAt(num, grab);
+        d.part = queries().partAt(num, grab);
     }
     tg().moveStream.pending = false; // (a lost hold's last move: not sent after this one's start)
     toolact::Action a;
@@ -389,7 +389,7 @@ void jointShot(int num, const glm::vec3& at, const glm::vec3& normal)
     const char* name = "";
     if (toolact::hosting())
     {
-        name = entityName(num);
+        name = queries().entityName(num);
         if (!r.prop)
         {
             Con_Printf("toolgun: %s is not a physics prop\n", name);

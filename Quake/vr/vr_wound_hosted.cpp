@@ -1,3 +1,4 @@
+#include "vr_selfshot.hpp"
 #include "vr_progs.hpp"
 #include "vr_wound_hosted.hpp"
 #include "vr_engine_server.hpp"
@@ -93,3 +94,13 @@ void setHealth(int num, float health)
 }
 
 } // namespace qvr::drips
+
+namespace qvr::wounds
+{
+extern constexpr Host operations{.sample       = drips::sampleWound,
+                                 .visitDummies = visitDummies,
+                                 .spawnRestGib = spawnRestGib,
+                                 .testOnly     = drips::testOnly,
+                                 .setHealth    = drips::setHealth,
+                                 .notePrecise  = selfshot::notePreciseWound};
+}

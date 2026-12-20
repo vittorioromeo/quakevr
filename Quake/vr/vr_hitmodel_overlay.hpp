@@ -78,4 +78,16 @@ struct WatchFrame
     double lastTime{-1.0};
 };
 const WatchFrame& watchedFrame();
+struct Tools
+{
+    decltype(standingTriangles)& standingTriangles;
+    decltype(hostedShape)&       hostedShape;
+    decltype(recentEvents)&      recentEvents;
+    decltype(recentZones)&       recentZones;
+    decltype(checkView)&         checkView;
+    decltype(checkZones)&        checkZones;
+    decltype(watchLerp)&         watchLerp;
+    decltype(sampleDraw)&        sampleDraw;
+    decltype(watchedFrame)&      watchedFrame;
+};
 } // namespace qvr::hitmodel::detail

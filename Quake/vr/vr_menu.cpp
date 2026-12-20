@@ -14,6 +14,7 @@
 
 #include "vr_map_resources.hpp"
 #include "vr_menu_server.hpp"
+#include "vr_cheats.hpp"
 #include "vr_local_motion.hpp"
 #include "vr_svstatus.hpp"
 #include <stddef.h>
@@ -125,7 +126,7 @@
 #include "vr_body.hpp"   // (menu_vr pouchtest: the ammo pouch's reach point)
 #include "vr_attach.hpp" // (menu_vr attachtest: the mount the system reads)
 #include "vr_random.hpp"
-#include "vr_runsetup.hpp"
+#include "vr_run_choices.hpp"
 #include "vr_worldui.hpp" // (vrstart's Next Run panel: worldui::showsPage)
 #include "vr_files.hpp"
 #include "vr_menu_internal.hpp"
@@ -469,7 +470,7 @@ void runCommand(const char* text)
 // Whether the loaded progs carry the QC tests (QC/vr_macros.qc QVR_TESTS).
 [[nodiscard]] bool qcTestsBuilt()
 {
-    return qvr::menuserver::qcTestsPresent();
+    return qvr::menuserver::local().qcTestsPresent();
 }
 
 [[nodiscard]] const char* qcTestsNotice()
@@ -717,7 +718,7 @@ void playCalibration()
 // The hub is no run: the last run's mutators end there (its teleporter asks the next run's: the Run Setup screen).
 void playHub()
 {
-    qvr::runsetup::endRun();
+    qvr::runsetup::session().end();
     Cbuf_AddText("vr_campaign_hub\n");
 }
 // The tutorial (vrtutorial: Misc/quakevr/maps/vrtutorial_gen.py) on Easy.
