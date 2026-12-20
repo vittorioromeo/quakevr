@@ -566,7 +566,7 @@ void VR_FgButtonTest_Run (Ent self)
 		const glm::vec3 side (level.y, -level.x, 0.0f); // (to the right)
 		const glm::vec3 fistAt = handAngles (level, side); // (the knuckles at it, the palm in)
 		const glm::vec3 palmAt = handAngles (worldUp, level);
-		const glm::vec3 tipsUp = side * degToRad; // (the fingers up, 1 degree/s)
+		const glm::vec3 tipsUp = side * degToRad; // (the fingers up, 1 degree/s; 0.71 of it counts, along the pull)
 		struct Motion
 		{
 			const char* what;
@@ -579,11 +579,11 @@ void VR_FgButtonTest_Run (Ent self)
 		     {"a fist drawn back, rising 20 degrees", fistAt, level * -2.35f + worldUp * 0.86f, still, true, false},
 		     {"a fist drawn back and down", fistAt, level * -3.0f + worldUp * -0.8f, still, true, false},
 		     {"a fist drawn back to the side (a hook)", fistAt, level * -2.0f + side * 2.0f, still, true, false},
-		     {"a fist drawn back, the wrist at 300 degrees/s", fistAt, level * -2.5f, tipsUp * 300.0f, true, false},
-		     {"a hand drawn back with a sharp wrist", fistAt, level * -1.5f, tipsUp * 700.0f, true, true},
+		     {"a fist drawn back, the wrist at 450 degrees/s", fistAt, level * -2.5f, tipsUp * 450.0f, true, false},
+		     {"a hand drawn back with a sharp wrist", fistAt, level * -1.5f, tipsUp * 800.0f, true, true},
 		     {"the hand up", fistAt, worldUp * 2.0f, still, true, true},
 		     {"the hand up and back, 45 degrees", fistAt, level * -1.5f + worldUp * 1.5f, still, true, true},
-		     {"the wrist alone", fistAt, still, tipsUp * 300.0f, true, true},
+		     {"the wrist alone", fistAt, still, tipsUp * 450.0f, true, true},
 		     {"the open palm's hand drawn back", palmAt, level * -2.5f, still, true, true}};
 		for (int mode = 0; mode < 2; ++mode)
 		{

@@ -3,8 +3,8 @@
 # on the firing range a health box 150 units ahead, the empty main hand pointing down at it, the trigger pulled and
 # the hand flicked up 0.3 m in 0.1 s, then the grip 0.1 s before it arrives (the mock's force grab): caught with nothing
 # between; nothing pulled with a grunt 80 units ahead (alive, notarget: "forcegrab: ... behind monster_army, skipped" at
-# developer 2); caught past the grunt with vr_forcegrab_bodies_block 0; nothing pulled past a corpse while its ragdoll
-# stands there (vr_test_spawn_dead 1). Then the button Grip (vr_forcegrab_button 1), nothing between: a fist closed at the
+# developer 2); caught past the grunt with vr_forcegrab_bodies_block 0; past a corpse (vr_test_spawn_dead 1) nothing while
+# its ragdoll stands there, pulled once it lies down. Then the button Grip (vr_forcegrab_button 1), nothing between: a fist closed at the
 # box, drawn back 0.3 m in 0.15 s and punched: nothing pulled; the same fist flicked up: the box flies.
 # The runs side by side, each in a lane of its own. Ends "forcegrab_block: N passed, M failed".
 NAME="$1"; P="${2:-60}"
@@ -40,11 +40,14 @@ ok() { "$@" && echo 1 || echo 0; }
 pulled() { whole "$1" && has "$1" "^force grab: .*flies"; }
 caught() { pulled "$1" && has "$1" "^force grab: caught"; }
 kept() { whole "$1" && ! has "$1" "^force grab: .*flies"; }
+# (the last skip before the pull: nothing in the way by then)
+cleared() { pulled "$1" && has "$1" "behind .*skipped" &&
+    awk '/behind .*skipped/ { if (f) bad = 1 } /^force grab: .*flies/ { f = 1 } END { exit bad || !f }' "$OUT/$1.log"; }
 blocked() { kept "$1" && has "$1" "behind .*skipped"; }
 check $(ok caught clear) "nothing between: the box pulled and caught"
 check $(ok blocked grunt) "a grunt between: skipped, nothing pulled"
 check $(ok caught noblock) "a grunt between, vr_forcegrab_bodies_block 0: pulled past him and caught"
-check $(ok blocked corpse) "a corpse's ragdoll between: skipped, nothing pulled"
+check $(ok cleared corpse) "a corpse's ragdoll between: skipped while it stands, pulled once it lies down"
 check $(ok kept punch) "Grip: a fist drawn back and punched at the box: nothing pulled"
 check $(ok pulled up) "Grip: the same fist flicked up: the box flies"
 verdict; exit $fail
