@@ -284,6 +284,11 @@ glm::dvec2 carried(const glm::vec2& p)
     return sum;
 }
 
+double clock()
+{
+    return state().time;
+}
+
 const Gust& gust(const int i)
 {
     return state().gusts[za::clamp(i, 0, 1)];

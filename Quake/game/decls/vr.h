@@ -281,10 +281,10 @@ float VR_Grab_CanTake (game::Ent, game::Ent, float);
 float VR_Grab_TouchPickup (game::Ent);
 game::Ent VR_Forcegrab_FindTarget (game::Ent, float);
 game::Ent VR_Forcegrab_FindTargetAlong (game::Ent, glm::vec3, glm::vec3);
-game::Ent VR_Forcegrab_FindTargetAlong (game::Ent, glm::vec3, glm::vec3, float*); // (and its answer's score)
-// (vr_fgaim_test.cpp: vr_pickup_test 26, 27; C++ only, no table line)
+// (vr_fgaim_test.cpp: vr_pickup_test 26 to 31; C++ only, no table line)
 void VR_FgAimTest_Run (game::Ent);
-void VR_FgAimTest_Start (game::Ent);
+void VR_FgAimTest_Start (game::Ent, int = 0);
+void VR_FgButtonTest_Run (game::Ent);
 void VR_FgAimTest_Frame ();
 float VR_Forcegrab_Flicked (game::Ent, float, game::Ent);
 void VR_Forcegrab_Restore (game::Ent);

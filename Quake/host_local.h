@@ -25,6 +25,8 @@ typedef struct
 	int (*seatsPlaying) (void);
 	qboolean (*printMap) (qboolean verbose);
 	int (*deferLoading) (void);
+	float (*leaveLevel) (void); // QVR: an exit touched, its intermission next: the s its view takes to be covered (0: not covered)
+	void (*buttonCommand) (void); // QVR: a map's button is about to run its command
 	int (*loadingWaiting) (void);
 	qboolean (*confirmLoad) (void);
 	void (*freshStart) (void);

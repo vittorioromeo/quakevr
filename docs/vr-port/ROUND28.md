@@ -16293,6 +16293,29 @@ hubgate, gusts, lightpines, rainwash and wetlook (their sections above) joined, 
 - **Known:** vr_embed_test 28 "the axe stays in it, held" fails on and off, on next too (kit NEXT_FAILS: 4 of 14 runs on next, 8 of 14
   here): mostly the swing lands no blow on the lying corpse (closeswing, "Left").
 
+## screens: computer screens shot out, each whole (branch agent/screens, 2026-12-20)
+
+A computer screen breaks like a lamp, all of its glass at once: dark and cracked, with shards, the glass break's sound and
+electric sparks. Its bezel, its buttons and the wall beside it are no hit.
+
+- **Which:** `quakevr/data/screens.txt`, 109 pictures the user approved one by one (114 asked; 5 are no screens: comp1_6, comp1_6a,
+  thansdoor1, comp3_5, and midtest1_1 "for now"). comp3_5's little red parts are lights instead, five of them, painted in
+  `lamp_paint.txt` (each too small for the game to find by itself); the rest of it stays whole. A line is a
+  texture's name, its size, its picture where maps have different ones of that name and size (comp1_2 and comp1_3: Dimension of the
+  Machine's only), and each screen's box in texels, drawn by hand from bezel to bezel. All frames of an animation, the switched-off
+  ones too, follow their name. Change an answer in `Misc/quakevr/screen_verdicts_1220.txt` (the areas: `screen_areas_1220.txt`) and
+  run `apply_screen_verdicts.py`.
+- **How:** a screen is one more region of its texture (vr_shootlights.cpp addScreens), after its lamps, exact: nothing grown, closed
+  or joined. So health, saves, network and the rule that no button breaks are the lamps'. A lamp mostly under a screen is the
+  screen's; the texture's other lamps stay as they were. A screen across two faces of a wall breaks as one; two screens on one
+  texture are two.
+- **Look:** four crack pictures a screen (crackedOf), lit by the light at the place (coil::lightAt).
+- **Its light:** only a light entity within 40 units in front goes out with it (`vr_shootlights_screen_reach`; a lamp's is 96): a
+  room's light is seldom its screens'. Sparks: `vr_shootlights_screen_sparks`.
+- **Tests:** `screen_verdicts_test.py` (230 pictures on 14 maps; shots all over each glass and round it; one screen a game shot, saved
+  and loaded), mp_test shootlights (a screen too). Dwell's 9 own names are not checked: the test base has no Dwell.
+- The shootlights tunables have their own header now (20 of them): tunables/vr_tunables_shootlights.hpp.
+
 ## Host services and gameplay across seats, December 20
 
 - Client imports from simulation and mixed host objects fell from 695 to 306 in both unity and separate-object Windows builds. The reverse and shared checks remain at zero. Updated the exact symbol ceiling. No imports were exempted.
@@ -16857,3 +16880,193 @@ Point 1 of the review: geomodwater_test's 0.5 ms for the main thread passed. Rea
 - **`vr_geomod_water cost`** says apply's parts: cells and brushes.
 - **Same result:** the old lookups run beside the new in a test build: 25 floods of the hall and e1m1 and 17 of fluidprop_test and
   fluidflow_test, 10 of those with newly dry cells: no cell different.
+## windflames: the wind bends the flames under the open sky (branch agent/windflames, 2026-12-20)
+
+- **What bends:** the map's fires (flame2.mdl: braziers, large and small flames, burning bodies), AD's pyre, the torches on
+  their walls, held or lying, the pyro's pilot light. The foot stays, the flame leans: the springs a passing hand stirs
+  (vr_flamewobble.cpp), given the wind as one more push. `vr_wind_flames` (0.8: sideways units a unit up in a gust of 1),
+  `vr_wind_flames_calm` (0.03 for a steady wind of 1); never past 33 degrees. Grass Wind at 0 stills them too. Hands Stir
+  Flames is only the hands'.
+- **The same wind** as the grass (gusts::at, the flame's own place): the hub's gusts lean the flames 0.45 to 0.49, 25 degrees,
+  its steady wind 0.06.
+- **Outdoors:** five lines from the flame's middle, one straight up and four 35 degrees aslant; three meeting the sky are the open,
+  fewer a part of the wind. Once for a flame that stays; a carried one again after 12 units, at most ten times a second; at
+  most eight flames a frame. Eased over 0.6 s (`DOOR_TIME`), so a torch carried in has no jump. A map's flame is not looked at
+  again when a carve opens its roof. In the hub 37 of 41 flames are in the open, 4 partly.
+- **Along with it:** the tongues of fire start on the bent flame and rise along it, the torches' smoke drifts. The lights on
+  the walls stay where they were; a taken torch's follows its flame, as it did when swung.
+- **Not bent:** the models with fire and bowl or stick in one (AD's braziers and long torch, id's whole torch with vr_walltorch
+  0, candles, lanterns). Of the first three kinds only the tongues of fire bend. Bending the fire alone needs a split model or the
+  alias shader; no AD map has a wind yet.
+- **Found with it:** a line goes through the sky's volume and stops behind it, so weathersound's look for the sky without a
+  rain map (a wind and no rain) never found any. Both use `worldtrace::seesSky` now.
+- **Without a wind** (every map but the hub) none of it runs. The Quest runs the same code; not measured there.
+- **Test:** `vr_flame_wind_test` (Debug > Reports; on vrstart, flat and headset 11/0): the open ones bend with the gust, its way and
+  while it blows, one under a roof stands, one carried in eases upright, none without a wind. `vr_flame_wobble_info` counts them.
+## mapfade: the portal's transition in the headset, every other level change through black (branch agent/mapfade, 2026-12-20)
+
+His words: "I love the new portal transition in vrstart, please make sure it is also enabled in VR" and "perform a similar smooth
+transition for all the map-changing triggers [...] fade to black, show the portal VFX and SFX, and then fade from black on arrival".
+One code for all (vr_gatetransition.cpp, Cover: Violet, Picture, Black). Pictures: kit scratch/hub/mapfade_*.png.
+
+- **The portal in the headset** shows its picture as flat does (violet, as before, when there is none: the Quest has none). The picture
+  stands in the room: the shader finds each eye's point on it by the distances kept beside it (GatePictureMeet, vr_glsl_gatepicture.h,
+  shared with the arch), so it has depth and the head can turn and lean while frames are drawn. Nothing moves or zooms the view.
+- **Arriving in the headset:** normally a new map turns the play space so that the head faces the start's way. After the picture the
+  play space is turned so that the PICTURE's way is the start's (arrivalSpace, VR_OnSetAngle): a head 20 degrees off the arch is 20
+  degrees off on the map, and the picture lies on the map. A head more than 60 degrees off the arch (widestStep) when the load starts
+  arrives as usual, under violet instead of a picture that would jump.
+- **During the load** no frame is drawn. With the loading panel up, the eyes' last images are handed to the compositor again with the
+  poses they were drawn at (Backend::holdEyes), so they stay in the room. Seen in the mock only; what a real headset's runtime shows
+  in a load under a second is not measured.
+- **Through black** (the rim opens 56 units ahead of the eyes, its sparks and its sound, 0.5 s to black, black over the load, up from it):
+
+| A way out | What it gets |
+|---|---|
+| The hub's arch | the picture; violet without one |
+| A level's exit with an intermission, secret exits too | black before the intermission, which comes up from it; black again on leaving it |
+| Exits without one, episode gates, samelevel, Horde's next arena (all `changelevel` by the game) | black |
+| The hub's buttons (tutorial, calibration, range, Continue) | black |
+| Copper's and Arcane Dimensions' exits | as a level's exit (cu_t_level.cpp, ad_triggers.cpp) |
+| Console `map` and `changelevel`, the menus, loading a save, dying, demos, the end of an episode to the credits | as before, a cut |
+| Multiplayer, co-op, a dedicated server, splitscreen | none, and no delay (one changer can't hold up the others) |
+
+- **An exit waits** 0.55 s for its intermission (0.1 before), the player unhurt meanwhile (vr_levelexit.cpp; single player only).
+- **Never left black:** a map that doesn't come uncovers the game again; a missing one named by the game still ends in the engine's
+  error, as before; a save loaded while it runs ends it. The game's own changelevels are told from typed ones by svs.changelevel_issued.
+- **Debug menu:** "Leave This Level Through The Fade" beside the portal's rows. The tunables are the portal's, renamed Level Change.
+- **Test:** hub_transition_test.py, flat and headset, now with the exit, its intermission, an episode gate, the hub's button, a save
+  loaded during and right after one, a missing map, and the picture's way in the room.
+## gripgrab: the force grab by the grip, its aim, its leniency (2026-12-20, branch agent/gripgrab)
+
+A player's words: "I keep expecting the 'Force Pull' item button to be the grip button, due to games like HL: Alyx. Could
+you please make an option to allow 'Force Pull' to work with the grip button instead of the trigger?" Then his own notes of
+that night (vrstart_2026-12-20_04-01-16, _04-03-08): the palm's and the fingers' aim at once grabs unwanted things; a
+choice of the button, a choice of the aim and one slider for how lenient it is, in the hut and in the tutorial.
+
+- **Three settings**, each player's own (QVR_PREF), under Force Grab (Carrying and Throwing > Force Grab), on the hut's
+  Body and Immersion panel and on the tutorial's new one; a headset's only (flat-screen play keeps its key and reach):
+  `vr_forcegrab_button` 0 Trigger (the default) or 1 Grip; `vr_forcegrab_aim` 0 Finger (the default: as before forcegrab3)
+  or 1 Palm, one at a time (the tunable vr_forcegrab_palm, both at once, is gone); `vr_forcegrab_leniency`, the cone and
+  the distance times it: 0.5 (11 degrees, 130 units) to 2 (44 degrees, 520 units), 1 as made (22 degrees, 260 units). The
+  server holds it within vr_forcegrab_lenient_least and _most whatever a client sends. The beam, the glow and the
+  haptic tick follow the one target, so the aim chosen.
+- **By the grip:** the open hand's target is kept as the grip closes and locked on 0.05 s later (vr_wpnforcegrab.cpp
+  fgSettle); the flick pulls it. It is caught by the grip kept closed since, or by a squeeze as it arrives (the catch's old
+  rule). Let go without a flick: nothing. The trigger then does nothing.
+- **Nearer uses first:** in those 0.05 s the hand is free, so what it is at takes it; locked on by its grip it still counts
+  as free (VR_Forcegrab_IsHandBusy is the trigger's lock only; vr_climb.cpp handBusy, vr_flashlight.cpp's late grip). At
+  a holster or a pouch (empty too), or at the other hand's gun, a squeeze never locks (fgGripNear).
+- **A fresh squeeze only:** a closed hand has no target. A grip that climbed, held a body or held anything waits to open
+  first: .*hand_fgrearm is now the buttons to let go of (1 the trigger, 2 the grip), .*hand_fglocked the one that locked.
+- **A punch:** the closed hand going at the thing faster than 1.5 m/s is a fist: the lock goes, until the grip opens.
+  Its wind-up pulls nothing either (fgWindUp, the button Grip only): the knuckles within 45 degrees of the thing and the
+  hand going away from it at the flick's speed, rising less than 30 degrees, is no flick; a wrist turning twice as
+  sharply as a flick's still is. So by the grip one flicks up (or the wrist), not straight back; the aim Palm's open
+  hand, its fingers up, may still come straight back. A fist raised to the chin is still a flick up: the same movement.
+- **The tutorial's settings room** has the force grab's corner on its south side, off the way through: a panel with the
+  three settings (page "Force Grab Practice"), a board, and two tables of rocks and bricks, 9 and 15 m from the panel;
+  each has a func_vr_restock of its own, and a ceiling lamp of the room's kind over it (the near top baked 135 to 251 in
+  its middle, the bake's most, 82 to 215 at its dim end; the far one 94 to 246). Lesson 5's tip and board and the new board hold `{fg:button}`, `{fg:catch}`,
+  `{fg:board}`, `{fg:aim}`, `{fg:Aim}`, filled in by the engine (vr_msgtokens.cpp) and following the settings at once.
+- **Network:** QVR_NET_VERSION stays 76. The preferences are the list's last; a client sends the old list first and, only
+  while one of these is not at its default, the whole list after it. An older server takes the first and ignores the second
+  (the defaults, there); an older client's shorter list is taken with the defaults for the rest (prefCountFirst).
+- **Tests:** Misc/quakevr/forcegrab_button_test.sh (vr_pickup_test 28 to 31, vr_msgtokens_test), mp_test.py's prefs.
+  forcegrab_block_test.sh now grips inside the catch window (it gripped 0.36 s before the arrival, 0.35 is the earliest:
+  its "nothing between" never caught, on next too), has a verdict, and a fist drawn back and punched, live.
+  vr_worldui_map_test takes Controller Bindings for the screen it is (3 failures on vrtutorial, on next too).
+## pineleaves: the hub's pines pushed, cut and burnt like the grass (2026-12-20, branch agent/pineleaves)
+
+His note: "make it possible to burn the tree leaves and interact with them in a similar way to what we do with the grass".
+The look waits for his yes. Pictures in the kit's scratch/hub: pineleaves_flat.png and _vr.png (pushed, cut),
+pineleaves_fire_flat.png and _fire_vr.png (burning).
+
+- **What the grass does:** it bends from feet, bodies, hands, held things, monsters, props and blasts, and springs back; a fast
+  blade, a flat swing or a shot cuts it, and clippings fall; flames, blasts, the lighter and lava burn a patch round them, with
+  crackle, a whoosh, thin smoke and embers; it rustles. No haptics, and it ignores the rain. A map reload brings it back, a save
+  keeps it, and each client has its own. Its fire is its glowing blades: no flame sprites, and no light on anything round it.
+- **The boughs do the same** (vr_treeboughs.cpp): each is one push (a swing that ends at rest) and 16x16 cells of needles, cut or
+  burnt. A blade takes the cells in its way, and the needles whose twig or stem it cut fall too, as a grass blade's top does. A
+  bullet makes one hole and never parts the bough.
+- **Fire:** 30 units a second along the bough (the grass: 130), each patch alight 4.5 s, then the boughs above. A tree is bare in
+  about 14 s. Each column of needles over a twig burns as one blade of grass, from its tips to the twig. **Its limits:** it never
+  leaves its tree, and at most 6000 cells burn at once. The map's own standing flames light no tree, a held torch does. As the
+  grass's, it casts no light and the rain does not slow it.
+- **Smoke:** three times the grass's puffs and embers (vr_tree_burn_smoke), the puffs bigger and tinted by their fire. The grass's
+  wisps are lit by the place alone and hardly show at night; they are unchanged.
+- **Trunk, gate, arrival:** the trunk is the map's, solid as before. The nearest bough is 212 units from the gate and 800 from
+  the arrival, so smoke hides neither.
+- **Shared, not copied:** the grass's hands and held things, its clippings, the burn's sound, smoke, clock and glow, the hot
+  sources; the moss's bodies and flames moved out for both (vr_growthbodies, hot::burnPoints).
+- **Drawing:** untouched trees use the world's program as before. While a bough moves or is damaged, the alpha-tested pass uses a
+  twin of it that reads the boughs' pushes (a 32 KB uniform buffer) and cells (one 512x512 texture). No new geometry or alpha layer.
+- **Other maps:** hip1m1, e1m1 and e1m3 were looked at: no such leaves, nothing runs there.
+- **Left out:** the cut part falls as bits, not as a piece. Shadows and the rain's shelter stay those of the whole tree. Falling
+  bits need the grass drawn. The Quest has the same code but was not tried: its boughs don't sway in the wind, and the twin's cost
+  there is unknown.
+- **Debug menu:** the Trees rows: info, cut or burn the nearest, all as new, the test. `vr_tree_do look|push|let|cut|burn` for pictures.
+- **vr_burnfx_test** now turns the trees' fire off: its torch lit a pine over the grass it measures (61.8 cells told for 4.8).
+- **Slow frames** (stopwatches round each stage, three games side by side on a busy machine, vrstart): a touched bough's cells are
+  worked out once, 0.05-0.2 ms a bough, at most 0.6 ms in a frame. The burn map's texture was made at the first touch, 0.7-5.1 ms of
+  that frame; now it is made in the map's load. Frames of 14-32 ms in the boughs' own code ran 0.2 million CPU cycles: the thread was
+  not running. The same runs had such frames in unrelated zones (particles, models, fence wait). `vr_tree_do` without a bough's number
+  works out all 721 boughs to find the nearest, 90-100 ms once: a test command's cost, before pl_cost.py's measured frames.
+- **Cost: not timed.** `python scratch/pl_cost.py <next's tree>` in agcost, both trees built with --lto, on a quiet machine. It
+  also prints the p99 and the slowest frame, and ends with PERF_END.
+## slidehands: in a flat slide the guns tilt with the shoulders (branch agent/slidehands, 2026-12-20)
+
+His words: "The way the weapons are held in flatscreen during a slide seems incorrect, especially when dual-wielding. It seems
+like the position of the hands/weapons doesn't take into account the torso/shoulder rotation during the slide."
+
+- **Cause:** since ROUND24 ("Flat slide: the arms ride the eye") the hands were posed on the crouched body, which leans forward along
+  the slide's way, while the drawn trunk leans back along it. With the view turned off the slide one shoulder drops, and the guns
+  tilted the other way: the lower shoulder's gun was the higher one (hands +9.5 degrees, shoulders -12; at 90 degrees +39 and -33).
+- **Now, a weapon in each hand:** `SlideRig` (vr_flatplay.cpp) takes the arms and guns over as one rigid body about the middle of the
+  shoulders: all of the shoulders' tilt, a tenth of the chest's lean back, 0.4 of the shoulders' move. All of the lean has the guns at
+  the face, which is why they do not stand exactly where running has them on the chest.
+  With the view 90 degrees off, that alone put the higher gun's hand on the crosshair, a nail pistol's stock across the view: both
+  move together until it keeps its side (`slidePairMove`), so the tilt stays.
+- **Anything else** (one gun, melee, a torch, empty hands) keeps near its place in a slide straight ahead (`slideOneGun`), rolled with
+  the shoulders. With the whole tilt a super nailgun covered the middle of the view one way and left the screen the other.
+- The body the hands are posed on had also kept the trunk's lean into its movement (`leanTrunk`), which the drawn slide does not
+  have: turned off the slide's way, one gun stood 1.2 units higher or lower. `avatar::SlideOff` fades it out with the slide.
+- The guns aim at the crosshair's point after it, as before. Only flat-screen play; a headset's hands are his own.
+- **Test:** `vr_flatslidehands_test` (in `flatslide_test.sh`; Debug > Tests "Flat Slide: Hands On The Chest"): two guns' hands against
+  the shoulders' tilt (8 degrees), every gun's place on the screen, a free hand on its grip or off its shoulder, the shot on the point.
+  Its first case per pair runs with the arms' tunables at 0: where the old pose had them.
+- **Other players and splitscreen:** his copy had his hands in the right place, but its chest stayed square to the slide: the turn
+  back to his view (`flatplay::trunkTwist`) was the local body's alone (his shoulders 34 degrees, the copy's 9). The copy now turns its
+  chest by the two yaws he already sends, his head's and his body's (`solveTorso`, vr_avatar.cpp). Nothing new is sent.
+  Tests: `seat_sync_test.sh <agent> flatslide`, `mp_test.py suite --only mp_slide_hands`.
+- **Aiming in a slide** (`mp_adspose`, 4 runs each of this and next): a gun with sights keeps them on the eye's line as on next (0.00
+  sideways, 0.04 up or down). One that only zooms stands within 0.6 units of next's in a slide straight ahead; with the body turned off
+  the view next let it sink 2 to 4 units, now it stays up. The check missed slides because its watcher stood in the lane and B slid into
+  him (30 of 300 here, 12 of 297 on next); he stands beside it now: 0 of 150 on each.
+- **`vr_flatslidepose_test` on e1m1** ends at the spiral room's wall, which moves the guns and tilts the shoulders, on next as here
+  (the same places to 0.1 units). Two guns are now compared with the crouched pair rolled by the shoulders' tilt. Started 6 or 12
+  degrees off, it still fails on both: the wall pushes a gun up to 7 units aside.
+- **The super nailgun's shot** with its muzzle in a wall is 0.3 degrees off the crosshair's point, with the old pose as well: 0.15
+  units at that wall. Not changed.
+
+## perf1: Astra's points 2, 3 and 5: the bindings reminder, the menu panels in splitscreen, their memory (branch agent/astrapanels, 2026-12-20)
+
+- **2, the bindings reminder: real.** The front kick's row made it 22 rows, 7.53 menu units a letter in the box of 220 x 300 (the test's least
+  is 7.75). Two columns are no way out: they need some 370 units across, and the main menu leaves 225 left of its labels. The height
+  was what held it. The caps are 228 x 320 now (`vr_menu_bindpanel_max_width`, `_max_height`): 8.06, in one column, with room left over (up to 8.41
+  with no caps at all). Clear of the corner's buttons, OBS's row and the labels, on the main menu and Options. A 4:3 window has no room for
+  it, as before: left out.
+- **3, the menu panels in splitscreen: real.** Player 2, facing the hut's other wall, saw two bare boards: a panel was put in the scene and
+  drawn afresh only for player 1's view. Now for any player's (`allEyes`; hidden behind a wall: from every player who looks its way).
+  One player: the same single view, the same traces. `worldui_seats_test.sh` (`vr_worldui_seats_test`, also in the Debug menu): two players back to
+  back in the hut, then both facing one wall, whose other wall costs nothing: 7/2 before, 9/0 after.
+- **Player 2's lost shot: fixed.** While player 1 pointed at a panel, player 2's fire button clicked that panel and his shot was lost
+  (`worldui::attack` didn't ask whose press it was). A press, and a release, counts only from player 1 now; the same test shows it: 11/4 without, 15/0 with.
+- **Who may change the settings** is as it was: only player 1 points.
+  - Every player pointing: the pointers by seat (now two, by hand), `frame()` for each seat with its own hands or view, the wheel, the pad's
+    stick and the pointing hand's pose by seat, and a rule for two players on one panel (each panel's menu has one mouse; the rule for
+    two hands on one panel is there: who holds the click keeps it). The settings are the game's, the same for all.
+- **5, the panels' memory: no fault.** vrstart at the Quest's window shape (4128 x 2208: a canvas of 1914 x 1024), every panel scrolled, its rows clicked,
+  lists opened: at most 10.6 MB for all five panels on a flat screen (7.2 shown, 3.4 in three kept sizes) and 8.1 MB in the mock headset, mipmaps
+  counted. Under 16 MB: left as it is. `vr_worldui_dump` says it now ("WORLDUI memory": now, kept, the most at once). Not measured on the headset.
+- `vr_worldui_point scroll <rows>`: the wheel on the panel pointed at, for tests.

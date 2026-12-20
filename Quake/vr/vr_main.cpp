@@ -325,6 +325,7 @@
 #include "vr_amb_shafts.hpp"
 #include "vr_amb_moss.hpp"
 #include "vr_savefx.hpp"
+#include "vr_treeboughs.hpp"
 #include "vr_weaponfx.hpp"
 #include "vr_worldtext.hpp"
 #include "vr_water.hpp"
@@ -2401,6 +2402,7 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"grass", grass::prepare},
     {"moss", ambmoss::prepare},          // ambient: underside faces indexed at load (avoids 14 ms first-frame hitch)
     {"ambient effects", ambfx::prepare}, // the embers, steam and drips sources (vr_amb_fx.cpp)
+    {"trees", treeboughs::prepare},      // the hub's pines: their boughs' boxes and shader (vr_treeboughs.cpp)
     {"cobwebs", ambwebs::prepare},       // ambient: cobwebs placed (vr_amb_webs.cpp)
     {"flies", ambflies::prepare},        // ambient: the flies' buzz (vr_amb_flies.cpp)
     {"ambient light shafts", ambshafts::prepare},
@@ -2916,8 +2918,9 @@ extern "C" void VR_ClientInit()
     ambshafts::init(); // light shafts and dust motes (vr_amb_shafts.cpp, vr_amb_motes.cpp)
     dynres::init();    // vr_dynres_rules (the per-map rules: questdefaults)
     ambmoss::init();
-    burnfx::init(); // vr_burnfx_info, vr_burnfx_test (vr_burnfx.cpp)
-    savefx::init(); // vr_savefx_info, vr_savefx_test (vr_savefx.cpp)
+    treeboughs::init(); // vr_tree_test, _info, _do, _fresh (vr_treeboughs_test.cpp)
+    burnfx::init();     // vr_burnfx_info, vr_burnfx_test (vr_burnfx.cpp)
+    savefx::init();     // vr_savefx_info, vr_savefx_test (vr_savefx.cpp)
     client::init();
     climb::stats::registerViewCommands();
     mapcheck::init();
@@ -3098,6 +3101,7 @@ extern "C" void VR_ClientShutdown()
     ambshafts::shutdown();
     weather::shutdown();
     ambmoss::shutdown();
+    treeboughs::shutdown();
     gpustats::stop();
     finishMemLog();         // (the last row written, the VRAM reads finished)
     highlights::shutdown(); // a log still open: its JSON and EDL written
@@ -3941,6 +3945,7 @@ extern "C" void VR_HostFrameEnd()
     qvr::handreach::testFrame();                      // vr_hand_reach_test's steps (vr_handreach_test.cpp)
     qvr::climbdrawn::frame();                         // vr_climb_debug_drawn's log (vr_climbdrawn.cpp)
     qvr::ambmoss::testFrame();                        // vr_moss_test's steps (vr_amb_moss.cpp)
+    qvr::treeboughs::testFrame();                     // vr_tree_test's steps (vr_treeboughs_test.cpp)
     qvr::savefx::testFrame();                         // vr_savefx_test's steps (vr_savefx.cpp)
     qvr::burnfx::frame();          // burning grass, moss and cobwebs: sound, smoke, embers (vr_burnfx.cpp)
     qvr::dynamite::endFrame();     // retire props gone from every view

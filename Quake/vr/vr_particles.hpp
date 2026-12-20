@@ -14,6 +14,7 @@
 
 #pragma once
 
+#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 
@@ -149,7 +150,8 @@ void bloodSprayTest_f();
 
 // Exact burst of additional fire particles for a flame-model source.
 int largeExplosionCount(); // diagnostic: live large textured blast fireballs
-int fireSource(const glm::vec3& at, float sourceScale);
+// `lean`: the flame's under them (sideways units a unit up): they rise along it.
+int fireSource(const glm::vec3& at, float sourceScale, const glm::vec2& lean);
 // The air a fast hand moves (vr_flamewobble.cpp): the fire and smoke particles within `radius` units of `at` carried
 // towards going `vel` (units/s), the nearer the more, over `dt` seconds.
 void gust(const glm::vec3& at, float radius, const glm::vec3& vel, float dt);
@@ -248,7 +250,8 @@ void torchDrip(const glm::vec3& org, const glm::vec3& vel);
 // A body smouldering (vr_smoulder.cpp: struck by lightning, burning or burnt): `count` thin grey wisps off its skin at
 // `org`, lifting off along `out` (the way out of the body there, a unit vector) and rising, `alpha` opaque. Nothing
 // with vr_particles 0. `size` times as big (growing grass, moss and webs burning: smaller, vr_burnfx.cpp).
-void smoulderSmoke(const glm::vec3& org, const glm::vec3& out, int count, float alpha, float size = 1.f);
+// `fire` (0..1): how much the fire under it lights it, whatever the place's light (a burning tree's).
+void smoulderSmoke(const glm::vec3& org, const glm::vec3& out, int count, float alpha, float size = 1.f, float fire = 0.f);
 
 // The counter glow (vr_meleehud.cpp): a golden ember leaving a held weapon's surface at `org`, going `vel`, `bright`
 // 0..1 (its first alpha). Nothing with vr_particles 0.

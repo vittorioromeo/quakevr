@@ -30,6 +30,7 @@
 #include "client.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "vr_hand.hpp"
 #include "vr_hitmodel.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_testkit.hpp"
@@ -77,7 +78,8 @@ enum class Mode
     SeatFire,
     Zones,
     WoundMatch,
-    FlatLegs
+    FlatLegs,
+    FlatSlide
 };
 
 constexpr int syncPad      = 0;    // the mock pad that joins seat 2
@@ -87,6 +89,16 @@ constexpr int ropeSamples  = 160;  // frames of the climb sampled (over two seco
 // (measured 0.18: the copy's eased move onto the server's holds and its coordinates' sixteenths; the copy stepping up
 // the rope, splitsync's fault, was over 1)
 constexpr float ropeStepApart = 0.3f;
+
+// flatslide: what was seen of seat 2's slide (slideStage).
+struct SlideWatch
+{
+    int       full = 0, n = 0;
+    glm::vec3 wrist[2][2]{}; // [own/copy][hand]: off the head, summed
+    glm::vec3 shoulder[2][2]{};
+    glm::vec3 rest[2]{};   // seat 1's own wrists off his head before
+    float     moved = 0.f; // ... the farthest from there since
+};
 
 struct SyncTest
 {
@@ -98,15 +110,16 @@ struct SyncTest
     int            grunt[4]  = {0, 0, 0, 0}; // the grunts spawned (entity numbers)
     int            pieces[4] = {0, 0, 0, 0};
     // the rope: the samples of the climb (seat 2's copy of seat 1's body, the server's seat 1, seat 1's own body)
-    int   samples = 0;
-    float copyZ[ropeSamples]{};
-    float serverZ[ropeSamples]{};
-    float ownZ[ropeSamples]{};
-    float startZ       = 0.f;
-    float health       = 0.f;          // seat 2's player's before seat 1's shot
-    float shells       = 0.f;          // seat 1's player's before it
-    int   lastFlags[4] = {0, 0, 0, 0}; // armfloat: what each seat drew on each grunt (agarmor::drawnFlags) last frame
-} syncTest;                            // seat-shared: a test's own state
+    int        samples = 0;
+    float      copyZ[ropeSamples]{};
+    float      serverZ[ropeSamples]{};
+    float      ownZ[ropeSamples]{};
+    float      startZ = 0.f;
+    float      health = 0.f; // seat 2's player's before seat 1's shot
+    float      shells = 0.f; // seat 1's player's before it
+    SlideWatch slide;
+    int lastFlags[4] = {0, 0, 0, 0}; // armfloat: what each seat drew on each grunt (agarmor::drawnFlags) last frame
+} syncTest;                          // seat-shared: a test's own state
 
 bool check(const bool ok, const char* what)
 {
@@ -1612,6 +1625,159 @@ void legsStage()
     }
 }
 
+// ---- flatslide (slidehands, his words 2026-12-20: "the position of the hands/weapons doesn't take into account the
+// torso/shoulder rotation during the slide") ------------------------------------------------------------------------
+// Seat 2, a shotgun in each hand, runs ahead and to the left and slides that way: 45 degrees off his view, so his
+// shoulders tilt across it. Over the full slide pose: his own hands tilt as his shoulders do (the pose is each seat's
+// own), seat 1's copy of him has each wrist where his own body does, off the head, and seat 1's own hands, standing by,
+// stay where they were.
+constexpr float slideApartMost = 3.f; // units a wrist of the copy may be off his own: a grip's width
+constexpr float slideTiltMost = 8.f; // degrees the line between the hands may tilt off the shoulders' (vr_flatslidehands_test's)
+constexpr float slideLeast     = 8.f; // ... and the shoulders tilt at least this: else the slide shows nothing
+constexpr float slideStillMost = 1.f; // units seat 1's own hands may move meanwhile
+constexpr float slideFullShare = 0.95f;
+constexpr int   slideSettle    = 18; // frames of the full pose before the first sample (the hips' ease)
+constexpr int   slideLeastSeen = 10; // frames sampled
+
+// The line from the off side's point to the main one's, its tilt across a view at `yaw` (degrees, + the main lower).
+[[nodiscard]] float acrossTilt(const glm::vec3 (&p)[2], const float yaw)
+{
+    const glm::vec3 line = p[HAND_MAIN] - p[HAND_OFF];
+    const float     r    = glm::radians(yaw);
+    return glm::degrees(za::atan2(-line.z, za::max(line.x * za::sin(r) - line.y * za::cos(r), 1e-3f)));
+}
+
+void slideStage()
+{
+    SyncTest&   t   = syncTest;
+    SlideWatch& w   = t.slide;
+    const int   eb  = entOf(1);
+    const auto  own = [](const int seatIndex, avatar::Skeleton& k)
+    {
+        const Scope in(at(seatIndex));
+        return avatar::skeleton(k);
+    };
+    avatar::Skeleton k1;
+    if (t.stage >= 5 && own(0, k1))
+    {
+        for (int h = 0; h < 2; h++)
+        {
+            w.moved = za::max(w.moved, glm::distance(k1.wrist[h] - k1.head, w.rest[h]));
+        }
+    }
+    switch (t.stage)
+    {
+        case 2:
+            w = SlideWatch{};
+            Cbuf_AddText(
+                "seat 1 setpos -580 -490 24 0 0 0; seat 1 noclip\nseat 2 setpos -580 -440 24 0 0 0; seat 2 noclip\n"
+                "seat 2 impulse 174\n");
+            next();
+            return;
+        case 3:
+            if (t.frames == 20)
+            {
+                Cbuf_AddText("seat 2 impulse 154\n");
+            }
+            if (t.frames < 144) // (both drawn, both players at rest)
+            {
+                return;
+            }
+            if (!own(0, k1))
+            {
+                return;
+            }
+            w.rest[0] = k1.wrist[0] - k1.head;
+            w.rest[1] = k1.wrist[1] - k1.head;
+            Cbuf_AddText("seat 2 +forward; seat 2 +moveleft\n");
+            next();
+            return;
+        case 4:
+            if (t.frames < 54) // (up to his run's speed)
+            {
+                return;
+            }
+            Cbuf_AddText("seat 2 +flatcrouch\n");
+            next();
+            return;
+        case 5:
+        {
+            float            pitch = 0.f, lying = 0.f, slid[2] = {0.f, 0.f};
+            avatar::Skeleton k[2];
+            bool             posed = own(1, k[0]) && avatar::seatOtherSkeleton(0, eb, k[1]);
+            {
+                const Scope in(at(1));
+                posed = avatar::ownPitch(pitch, lying, slid[0]) && posed;
+            }
+            {
+                const Scope in(at(0));
+                posed = avatar::otherPitch(eb, pitch, lying, slid[1]) && posed;
+            }
+            if (posed && slid[0] >= slideFullShare && slid[1] >= slideFullShare)
+            {
+                if (++w.full > slideSettle)
+                {
+                    for (int who = 0; who < 2; who++)
+                    {
+                        for (int h = 0; h < 2; h++)
+                        {
+                            w.wrist[who][h] += k[who].wrist[h] - k[who].head;
+                            w.shoulder[who][h] += k[who].shoulder[h] - k[who].head;
+                        }
+                    }
+                    w.n++;
+                }
+                return;
+            }
+            if (w.full == 0 && t.frames < 144)
+            {
+                return; // (not in it yet)
+            }
+            Cbuf_AddText("seat 2 -flatcrouch; seat 2 -forward; seat 2 -moveleft\n");
+            const auto p = seatobs::fixture().player(1);
+            if (!check(w.n >= slideLeastSeen && p,
+                       va("flatslide: seat 2 slides, his own body and seat 1's copy in the full pose (%d frames)", w.n)))
+            {
+                finish();
+                return;
+            }
+            const float by = 1.f / static_cast<float>(w.n);
+            float       apart[2]{};
+            for (int h = 0; h < 2; h++)
+            {
+                for (int who = 0; who < 2; who++)
+                {
+                    w.wrist[who][h] *= by;
+                    w.shoulder[who][h] *= by;
+                }
+                apart[h] = glm::distance(w.wrist[0][h], w.wrist[1][h]);
+            }
+            const float yaw   = p.angles[1];
+            const float hands = acrossTilt(w.wrist[0], yaw), body = acrossTilt(w.shoulder[0], yaw);
+            const float seenHands = acrossTilt(w.wrist[1], yaw), seenBody = acrossTilt(w.shoulder[1], yaw);
+            check(za::abs(body) >= slideLeast && za::abs(hands - body) < slideTiltMost,
+                  va("flatslide: seat 2's own hands tilt with his shoulders (%.1f and %.1f degrees)",
+                     static_cast<double>(hands),
+                     static_cast<double>(body)));
+            check(za::abs(seenBody) >= slideLeast && za::abs(seenHands - seenBody) < slideTiltMost,
+                  va("flatslide: seat 1 sees them tilt with his shoulders (%.1f and %.1f degrees)",
+                     static_cast<double>(seenHands),
+                     static_cast<double>(seenBody)));
+            check(apart[0] < slideApartMost && apart[1] < slideApartMost,
+                  va("flatslide: seat 1 sees seat 2's hands where his own body has them (off %.1f, main %.1f units apart)",
+                     static_cast<double>(apart[0]),
+                     static_cast<double>(apart[1])));
+            check(w.moved < slideStillMost,
+                  va("flatslide: seat 1's own hands stay (%.2f units at most)", static_cast<double>(w.moved)));
+            finish();
+            return;
+        }
+        default:
+            finish();
+            return;
+    }
+}
+
 void syncStage()
 {
     SyncTest& t = syncTest;
@@ -1678,6 +1844,9 @@ void syncStage()
         case Mode::FlatLegs:
             legsStage();
             return;
+        case Mode::FlatSlide:
+            slideStage();
+            return;
     }
 }
 
@@ -1695,6 +1864,7 @@ void syncTest_f()
                        : !ZA_STRCMP(what, "zones")      ? Mode::Zones
                        : !ZA_STRCMP(what, "woundmatch") ? Mode::WoundMatch
                        : !ZA_STRCMP(what, "flatlegs")   ? Mode::FlatLegs
+                       : !ZA_STRCMP(what, "flatslide")  ? Mode::FlatSlide
                                                         : Mode::Wounds;
     syncTest.on      = true;
     legs             = LegsWatch{};

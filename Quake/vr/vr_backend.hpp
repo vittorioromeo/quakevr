@@ -290,6 +290,13 @@ public:
     {
     }
 
+    // The frame begun shows the last rendered eyes again, where they were in the room (endFrame(true), as with
+    // FrameState::hold): a load's panel before what covers it. False: there are none, or the backend can't.
+    [[nodiscard]] virtual bool holdEyes()
+    {
+        return false;
+    }
+
     // Finishes the frame begun by beginFrame; `rendered` if the eye images were rendered (or, FrameState::hold, the
     // last rendered ones are to be shown again).
     virtual void endFrame(bool rendered) = 0;

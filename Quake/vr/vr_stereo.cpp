@@ -81,6 +81,7 @@
 #include "vr_water.hpp"
 #include "vr_window.hpp"
 
+#include "vr_gatetransition.hpp"
 #include "vr_geom.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcmp.hpp"
@@ -2402,6 +2403,7 @@ extern "C" int VR_RenderView()
         {
             tonemap::drawInTile(framebufs.composite.fbo, eyeX, eyeY, drawnWidth, drawnHeight); // (the image's framebuffer, as drawn)
         }
+        gatetransition::drawEye(eye, framebufs.composite.fbo, eyeX, eyeY, drawnWidth, drawnHeight); // (a level's change)
         glx = gly = 0; // (the eye's part: the passes after the scene are given it)
         tonemap::glProbeScene(false);
         stereo::invalidateSceneDepth(); // (vr_gl_invalidate)

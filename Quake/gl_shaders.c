@@ -370,7 +370,7 @@ static GLuint GL_CreateProgramFromSources (int count, const GLchar **sources, co
 			// their depth pre-pass (mvalias: without it the pass shaded each covered pixel of a model about twice)
 			src->ported = !strncmp (name, "world|", 6) || !strncmp (name, "world pdo|", 10) || !strncmp (name, "world depth", 11) ||
 				!strncmp (name, "alias depth|", 12) ||
-				!strncmp (name, "world decal retro|", 18) || !strncmp (name, "world pdo decal retro|", 22) || !strncmp (name, "alias|", 6) ||
+				!strncmp (name, "world boughs|", 13) || !strncmp (name, "world decal retro|", 18) || !strncmp (name, "world pdo decal retro|", 22) || !strncmp (name, "alias|", 6) ||
 				!strncmp (name, "alias opaque|", 13) || !strncmp (name, "alias plain|", 12) || !strncmp (name, "alias gore|", 11) ||
 				!strncmp (name, "alias skin|", 11) || !strncmp (name, "alias lean|", 11);
 			gl_multiview_unprepared = gl_multiview_unprepared || src->ported;

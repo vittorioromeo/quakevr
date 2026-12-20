@@ -194,9 +194,10 @@ void toHeadset()
         be->releasePanelImage();
         load.panelFrames++;
     }
-    // (the hub's portal: the panel before the violet that covers the load)
-    const bool violet = qvr::gatetransition::covers() && image && qvr::stereo::fillEyes(*be, qvr::gatetransition::violet());
-    be->endFrame(violet);
+    // (a level's change: the panel before what covers the load, the eyes' last frame)
+    const bool covered = qvr::gatetransition::covers() && image &&
+                         (be->holdEyes() || qvr::stereo::fillEyes(*be, qvr::gatetransition::colour()));
+    be->endFrame(covered);
 }
 
 // The window's w x h pixels from `buffer` (GL_FRONT / GL_BACK of the window's framebuffer, bound for reading) into the

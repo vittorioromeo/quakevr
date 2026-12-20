@@ -166,6 +166,7 @@ static void CL_ExplosionQVR (vec3_t pos, dlight_t *dl)
 	VR_GrassBurn (pos, 1.f); // the grass under it burnt (vr/vr_grassburn.cpp)
 	VR_AmbWebsHit (pos, 120.f, true); // the cobwebs near it burnt (vr/vr_amb_webs.cpp)
 	VR_MossBurn (pos, 1.f); // the hanging moss near it burnt (vr/vr_amb_moss.cpp)
+	VR_TreeBoughsBurn (pos, 1.f); // the trees' boughs near it set alight (vr/vr_treeboughs.cpp)
 }
 // QVR END
 
