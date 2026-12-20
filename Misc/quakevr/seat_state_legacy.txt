@@ -1560,7 +1560,6 @@ Quake/vr/vr_clientprefs.cpp|@currentCtx 1
 Quake/vr/vr_clientprefs.cpp|@seat::at 1
 Quake/vr/vr_clientprefs_server.cpp|@qcvm 5
 Quake/vr/vr_clientprefs_server.cpp|@sv 11
-Quake/vr/vr_clientprefs_server.cpp|settings 1
 Quake/vr/vr_climb.cpp|@SV_Move 2
 Quake/vr/vr_climb.cpp|@loop:for(inti=0;i<clients;i++) 1
 Quake/vr/vr_climb.cpp|@qcvm 26

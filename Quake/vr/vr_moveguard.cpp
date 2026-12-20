@@ -12,6 +12,7 @@
 #include "console.h"
 #include "vr_engine_server.hpp"
 #include "vr_move.hpp"
+#include "vr_heldpose_wire.hpp"
 #include "vr_hand_angles.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_testkit.hpp"
@@ -328,6 +329,22 @@ void selftest_f()
     check(gone <= (walkMost + walkBurst) * upm + 1.f && slots.get(slot).counts.walks > 0,
           va("a speed hack: cut to the budget (%.0f units in 1 s)", gone));
     slots.get(slot) = kept;
+
+    // A held prop's edict number shares the wire record with small hand offsets.
+    heldpose::Hand pose;
+    pose.outOfEnt       = 573;
+    pose.carriedAxes[2] = pose.carriedAxes[0];
+    float fields[heldpose::valueCount];
+    heldpose::encode(pose, fields);
+    bool valid = true;
+    for (int i = 0; i < heldpose::valueCount; ++i)
+        valid = valid && heldpose::validField(i, fields[i], 1024);
+    const auto decoded = heldpose::decode(fields);
+    check(valid && decoded.outOfEnt == pose.outOfEnt, "held prop above edict 256 survives the wire");
+    check(!heldpose::validField(heldpose::outOfEntityField, 1024.f, 1024) &&
+              !heldpose::validField(heldpose::outOfEntityField, -1.f, 1024) && !heldpose::validField(59, 573.f, 1024),
+          "held prop and displacement use their own bounds");
+    check(decoded.carriedAxes == glm::mat3{1.f}, "parallel carried axes keep a finite fallback frame");
 
     t.verdict("moveguard");
 }

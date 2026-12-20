@@ -1,3 +1,4 @@
+#include "vr_local_pose.hpp"
 #include "vr_grip.hpp"
 #include "vr_grip_measure.hpp"
 #include "vr_held.hpp"
@@ -34,7 +35,7 @@ void setHandFrame(int hand, const HandFrame& f)
         gs().frames[hand] = f;
         if (const int own = clientprefs::ownSlot(); own >= 0)
         {
-            setPlayerFrame(own, hand, f); // (hosting: into its own player's slot, as a remote player's message does)
+            clientprefs::localReceiver().frame(own, hand, f); // (hosting: into its own player's slot, as a remote player's message does)
         }
     }
 }
@@ -74,7 +75,7 @@ void setHandRig(int hand, const glm::mat4* rigToHand, const handrig::Pose& pose)
     else
         rig = PlayerRig{};
     if (const int own = clientprefs::ownSlot(); own >= 0)
-        setPlayerRig(own, hand, rig);
+        clientprefs::localReceiver().rig(own, hand, rig);
 }
 PlayerRig ownRig(int hand)
 {

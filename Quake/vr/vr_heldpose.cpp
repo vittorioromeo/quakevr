@@ -1,5 +1,6 @@
 // vr_heldpose.cpp -- see vr_heldpose_wire.hpp.
 
+#include "vr_local_pose.hpp"
 #include "vr_heldpose_wire.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -205,9 +206,9 @@ void mpDrawn_f()
             Con_Printf("\n");
         }
     }
-    printServer();
+    clientprefs::localReceiver().printDrawn();
 }
-void measureLocal(int own)
+bool measureLocal(int own)
 {
     Placement pose;
     for (int hand = 0; hand < 2; hand++)
@@ -267,8 +268,7 @@ void measureLocal(int own)
         hs.at[i] = body::holsterPosition(hands::current(), static_cast<body::Holster>(i));
     }
 
-    acceptLocal(own, pose);
-    mpavatar::calibration::publishLocal(own);
+    return mpavatar::calibration::publishLocal(own, pose);
 }
 } // namespace
 void publishOwn()
@@ -283,9 +283,9 @@ void publishOwn()
         measureLocal(slot);
     });
 }
-void sendLocalOnJoin(int slot)
+bool sendLocalOnJoin(int slot)
 {
-    measureLocal(slot);
+    return measureLocal(slot);
 }
 void send(const SeatCtx& ctx)
 {
@@ -307,7 +307,9 @@ void send(const SeatCtx& ctx)
         for (int i = 0; i < valueCount && !moved; i++)
         {
             moved = za::abs(v[i] - sent.sent[hand][i]) >
-                    (i < 3 || i == 16 || i == 22 || i == 28 || i == 34 || i == 58 || i == 62 || i == 65 ? 0.f : step);
+                    (i < 3 || i == 16 || i == 22 || i == 28 || i == 34 || i == outOfEntityField || i == 62 || i == 65
+                         ? 0.f
+                         : step);
         }
         if (!moved)
         {

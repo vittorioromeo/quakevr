@@ -390,6 +390,7 @@ client replicated vr/vr_carvesupport_view
 shared process vr/vr_seat_fixtures vr/vr_trace_binding
 server authoritative vr/vr_seat_observations
 client local vr/vr_clientprefs
+shared process vr/vr_prefs_registry
 server authoritative vr/vr_clientprefs_server
 client replicated vr/vr_serverrules
 server authoritative vr/vr_serverrules_server

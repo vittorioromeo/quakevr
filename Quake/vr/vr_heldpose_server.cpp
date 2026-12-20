@@ -42,10 +42,19 @@ namespace
 struct Received : Placement
 {
     bool bot{};
+    void setHand(int hand, const Hand& sample, bool present)
+    {
+        hands[hand] = sample;
+        has[hand]   = present;
+        bot         = false;
+    }
+    void addPresses(int bits)
+    {
+        presses |= bits & 7;
+    }
 };
 seat::PerMapConnection<Received, seat::Replication::Authoritative> poses{"received poses"};
-constexpr float   most = 256.f; // (a value farther than this: not a hand's, the command ignored)
-[[nodiscard]] int numOf(const edict_t* e)
+[[nodiscard]] int                                                  numOf(const edict_t* e)
 {
     if (!e || !sv.qcvm.edicts)
     {
@@ -81,33 +90,6 @@ constexpr float   most = 256.f; // (a value farther than this: not a hand's, the
     return best;
 }
 
-// "vr_heldpose <version> <hand> <values>": a client's drawn pose of that hand (send), kept for his slot.
-void heldPose_f()
-{
-    if (cmd_source != src_client || !sv.active || !host_client || Cmd_Argc() != 3 + valueCount ||
-        Q_atoi(Cmd_Argv(1)) != commandVersion)
-    {
-        return;
-    }
-    const int slot = static_cast<int>(host_client - svs.clients);
-    const int hand = Q_atoi(Cmd_Argv(2));
-    if (slot < 0 || slot >= MAX_SCOREBOARD || (hand != 0 && hand != 1))
-    {
-        return;
-    }
-    float v[valueCount];
-    for (int i = 0; i < valueCount; i++)
-    {
-        v[i] = Q_atof(Cmd_Argv(3 + i));
-        if (!(za::abs(v[i]) <= most))
-        {
-            return;
-        }
-    }
-    poses.get(slot).hands[hand] = decode(v);
-    poses.get(slot).has[hand]   = true;
-}
-
 // The client command's sender's slot, or -1 (not a client's, no server).
 [[nodiscard]] int senderSlot()
 {
@@ -117,6 +99,27 @@ void heldPose_f()
     }
     const int slot = static_cast<int>(host_client - svs.clients);
     return slot >= 0 && slot < MAX_SCOREBOARD ? slot : -1;
+}
+
+// "vr_heldpose <version> <hand> <values>": a client's drawn pose of that hand (send), kept for his slot.
+void heldPose_f()
+{
+    const int slot = senderSlot();
+    if (slot < 0 || Cmd_Argc() != 3 + valueCount || Q_atoi(Cmd_Argv(1)) != commandVersion)
+        return;
+    const int hand = Q_atoi(Cmd_Argv(2));
+    if (hand != 0 && hand != 1)
+        return;
+    float v[valueCount];
+    for (int i = 0; i < valueCount; i++)
+    {
+        v[i] = Q_atof(Cmd_Argv(3 + i));
+        if (!validField(i, v[i], sv.qcvm.max_edicts))
+        {
+            return;
+        }
+    }
+    poses.get(slot).setHand(hand, decode(v), true);
 }
 
 // "vr_grabspot <hand> <entity> <index>": the weapon a client's empty hand is near a hotspot of (0 -1: none), kept for
@@ -141,26 +144,23 @@ void magPoll_f()
     const int slot = senderSlot();
     if (slot >= 0 && Cmd_Argc() == 2)
     {
-        poses.get(slot).presses |= Q_atoi(Cmd_Argv(1)) & 7;
+        poses.get(slot).addPresses(Q_atoi(Cmd_Argv(1)));
     }
 }
 
 
 } // namespace
-#ifndef QVR_NO_TESTS
-bool hasJoinPose(int slot)
+bool acceptLocal(int slot, const Placement& pose)
 {
-    const auto& hands = poses.get(slot);
-    return hands.has[0] && hands.has[1];
-}
-#endif
-void acceptLocal(int slot, const Placement& pose)
-{
-    auto&     dst                = poses.get(slot);
-    const int pending            = dst.presses;
-    static_cast<Placement&>(dst) = pose;
-    dst.presses |= pending;
-    dst.bot = false;
+    auto& dst = poses.get(slot);
+    for (int hand = 0; hand < 2; ++hand)
+    {
+        dst.setHand(hand, pose.hands[hand], pose.has[hand]);
+        dst.ground[hand] = pose.ground[hand];
+    }
+    dst.addPresses(pose.presses);
+    dst.holsters = pose.holsters;
+    return dst.has[0] && dst.has[1];
 }
 void printServer()
 {

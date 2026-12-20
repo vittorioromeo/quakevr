@@ -4,6 +4,10 @@
 namespace qvr
 {
 struct VrDrawnHand;
+namespace heldpose
+{
+struct Placement;
+}
 namespace ragdoll
 {
 struct Rig;
@@ -35,7 +39,7 @@ extern const Field calFields[numCalFields];
 #endif
 [[nodiscard]] float bodyScale(const Calibration* c, bool flat);
 int                 clampValue(int, int);
-void                publishLocal(int slot);
+bool                publishLocal(int slot, const heldpose::Placement& pose);
 constexpr int       defaultBodyBuild = 1;
 void                accept(int slot, const Calibration& value, bool flat, float relayInterval, Standing stance);
 void                print(const char*, int, const Calibration&);

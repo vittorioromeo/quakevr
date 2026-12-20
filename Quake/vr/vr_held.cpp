@@ -1,3 +1,4 @@
+#include "vr_local_pose.hpp"
 #include <stdio.h>
 #include <stdlib.h>
 #include "q_types.h"
@@ -323,7 +324,8 @@ void setFist(int hand, const za::Vector<glm::vec4>& spheres)
         hs().fists[hand] = spheres;
         if (const int own = clientprefs::ownSlot(); own >= 0)
         {
-            setPlayerFist(own, hand, spheres); // (hosting: into its own player's slot, as a remote player's message does)
+            clientprefs::localReceiver()
+                .fist(own, hand, spheres); // (hosting: into its own player's slot, as a remote player's message does)
         }
     }
 }

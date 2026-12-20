@@ -1855,9 +1855,9 @@ struct HolsterPose
 // Each pair's turn (the Hotspots menu, vr_*_holster_pitch/yaw/roll): degrees, {pitch, yaw, roll}; and crouched, the
 // share `crouched` of its crouched turn on top (vr_*_holster_crouch_pitch/yaw/roll; avatar::crouchPoseWeight).
 // Seated (vr_seated.hpp), the seated layout's turn on top (vr_*_holster_seated_pitch/yaw/roll).
-[[nodiscard]] glm::vec3 holsterTurn(int h, float crouched)
+[[nodiscard]] glm::vec3 holsterTurn(int h, float crouched, qvr::view::HolsterLayout layout)
 {
-    const float sit = qvr::seated::active() ? 1.f : 0.f;
+    const float sit = layout == qvr::view::HolsterLayout::Seated ? 1.f : 0.f;
     switch (h)
     {
         case LeftHip:
@@ -1874,10 +1874,11 @@ struct HolsterPose
         case LeftUpper:
         case RightUpper:
             return glm::vec3{vr_upper_holster_pitch.value, vr_upper_holster_yaw.value, vr_upper_holster_roll.value} +
-                   (flatplay::active() ? glm::vec3{vr_flat_chest_holster_pitch.value,
-                                                   vr_flat_chest_holster_yaw.value,
-                                                   vr_flat_chest_holster_roll.value}
-                                       : glm::vec3{0.f}) +
+                   (layout == qvr::view::HolsterLayout::Flat
+                        ? glm::vec3{vr_flat_chest_holster_pitch.value,
+                                    vr_flat_chest_holster_yaw.value,
+                                    vr_flat_chest_holster_roll.value}
+                        : glm::vec3{0.f}) +
                    glm::vec3{vr_upper_holster_crouch_pitch.value,
                              vr_upper_holster_crouch_yaw.value,
                              vr_upper_holster_crouch_roll.value} *
@@ -1896,23 +1897,6 @@ struct HolsterPose
                              vr_shoulder_holster_seated_yaw.value,
                              vr_shoulder_holster_seated_roll.value} *
                        sit;
-    }
-}
-
-// holsterTurn standing, as a body stands up (another's: a bot's, which no client of its own turned; the turns are
-// tuning constants, vr_tunables.inc, not a player's settings).
-[[nodiscard]] glm::vec3 holsterTurnStanding(int h)
-{
-    switch (h)
-    {
-        case LeftHip:
-        case RightHip:
-            return {vr_hip_holster_pitch.value, vr_hip_holster_yaw.value, vr_hip_holster_roll.value};
-        case LeftUpper:
-        case RightUpper:
-            return {vr_upper_holster_pitch.value, vr_upper_holster_yaw.value, vr_upper_holster_roll.value};
-        default:
-            return {vr_shoulder_holster_pitch.value, vr_shoulder_holster_yaw.value, vr_shoulder_holster_roll.value};
     }
 }
 
@@ -2269,6 +2253,9 @@ void idleAttachments(
     const float                  crouched  = avatar::crouchPoseShare(s);         // (their crouched turns)
     // (flatholsterleg) Flat-screen play's hip holsters on the thighs: the thigh turns them, the crouched turn gives way.
     const float hipCrouched = crouched * (1.f - body::flatHolsterOnThigh());
+    const auto  layout      = flatplay::active()      ? qvr::view::HolsterLayout::Flat
+                              : qvr::seated::active() ? qvr::view::HolsterLayout::Seated
+                                                      : qvr::view::HolsterLayout::Standing;
     // Dead: none drawn, the guns nor the sleeves (body::gearHiddenForDeath).
     const bool deadHidden = body::gearHiddenForDeath();
     qmodel_t* const slotModel = vr_leg_holster_model_enabled.value && !deadHidden ? viewModel("progs/legholster.mdl") : nullptr;
@@ -2311,7 +2298,7 @@ void idleAttachments(
             up    = plate.up;
         }
         HolsterFrame frame = holsterFrame(out, up, outwards);
-        turnHolster(pose, pivot, frame, holsterTurn(h, h == LeftHip || h == RightHip ? hipCrouched : crouched));
+        turnHolster(pose, pivot, frame, holsterTurn(h, h == LeftHip || h == RightHip ? hipCrouched : crouched, layout));
         if (posedHere)
         {
             floatingHolster(s, pose, frame, pivot, slotModel && !shoulder);
@@ -6108,6 +6095,7 @@ qmodel_t* holsterOnOther(
     const glm::vec3& surfaceUp,
     float            clearance,
     float            yaw,
+    HolsterLayout    layout,
     const qmodel_t*  weapon,
     GearDraw&        sheath,
     GearDraw&        gun)
@@ -6122,12 +6110,12 @@ qmodel_t* holsterOnOther(
     plate.clearance = clearance; // (fbmisc1123: as yours, the sheath's back on the surface)
     HolsterPose pose = shoulder ? holsterOnBack(pos, yaw, mirrored) : holsterOnBody(pos, plate, mirrored, upper, slotModel);
     // (mpbothands) The weapon in it by its own Holstered pose, as yours (poseHolstered, in the holster's frame: off the
-    // body, up, outwards); turned as yours stand (holsterTurnStanding). (vrnotes1122a) The frame as yours
+    // body, up, outwards); turned as yours stand (holsterTurn). (vrnotes1122a) The frame as yours
     // (drawHolsters): the plate's out and up, outwards the body's side; the shoulders' out down the back.
     glm::vec3 fwd, right, up;
     hands::angleVectors({0.f, yaw, 0.f}, fwd, right, up);
     HolsterFrame frame = holsterFrame(shoulder ? -fwd : out, shoulder ? up : surfaceUp, mirrored ? -right : right);
-    // (the turns yours take standing, as a player drew his) (fbmisc1123) holsterTurnStanding takes a drawn holster's index
+    // (the turns yours take standing, as a player drew his) (fbmisc1123) holsterTurn takes a drawn holster's index
     // (bodyHolster's order), not body::Holster's: given this, the hips took the uppers' turns (pitch 40, yaw 20, roll -60),
     // the uppers the shoulders' and the shoulders the hips': every copy's guns and sheaths turned 65-85 degrees off yours.
     int drawnIndex = 0;
@@ -6135,7 +6123,7 @@ qmodel_t* holsterOnOther(
     {
         drawnIndex = static_cast<int>(bodyHolster[h]) == holster ? h : drawnIndex;
     }
-    turnHolster(pose, pos, frame, holsterTurnStanding(drawnIndex));
+    turnHolster(pose, pos, frame, holsterTurn(drawnIndex, 0.f, layout));
     const weapons::HolsterKind kind = shoulder ? weapons::HolsterKind::Shoulder
                                       : upper  ? weapons::HolsterKind::Upper
                                                : weapons::HolsterKind::Hip;

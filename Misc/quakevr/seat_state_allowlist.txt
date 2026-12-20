@@ -731,3 +731,4 @@ Quake/vr/vr_clientworld.cpp|pending Process Compatibility messages for the loade
 Quake/vr/vr_menu_session.cpp|menuQueries LocalSink Synchronous queries for menus on the local host.
 Quake/vr/vr_menu_session.cpp|localRun LocalSink Local run launch and verification bound before menu creation.
 Quake/vr/vr_trace_binding.cpp|localTraces LocalSink Synchronous listen-host trace functions, bound once at startup without player data.
+Quake/vr/vr_prefs_registry.cpp|registry Process Stable preference metadata and host pose receivers, independent of seats and maps.
