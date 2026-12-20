@@ -1341,7 +1341,6 @@ Quake/vr/vr_box3d_diag_view.cpp|@currentCtx 1
 Quake/vr/vr_box3d_flail.cpp|@SV_Move 3
 Quake/vr/vr_box3d_flail.cpp|@qcvm 9
 Quake/vr/vr_box3d_flail.cpp|@sv 1
-Quake/vr/vr_box3d_flail.cpp|flails 1
 Quake/vr/vr_box3d_gunbody.cpp|@qcvm 3
 Quake/vr/vr_box3d_gunbody.cpp|@sv 8
 Quake/vr/vr_box3d_hands.cpp|@qcvm 17
@@ -1963,10 +1962,8 @@ Quake/vr/vr_fireparticles.cpp|staticSources 1
 Quake/vr/vr_fireparticles.cpp|torchSources 1
 Quake/vr/vr_fistcontact_test.cpp|@qcvm 1
 Quake/vr/vr_fistcontact_test.cpp|@sv 7
-Quake/vr/vr_flail.cpp|@cl 4
 Quake/vr/vr_flail.cpp|@cl_numvisedicts 2
 Quake/vr/vr_flail.cpp|@cl_visedicts 1
-Quake/vr/vr_flail.cpp|flailState 1
 Quake/vr/vr_flamewobble.cpp|@cl 13
 Quake/vr/vr_flamewobble.cpp|@cl_entities 7
 Quake/vr/vr_flamewobble.cpp|@cls 1

@@ -1,6 +1,7 @@
 // vr_client.cpp -- client side of the Quake VR protocol extensions (see vr_protocol.hpp):
 // VR input commands, building the VR move from tracking, and parsing VR server data.
 
+#include "vr_flail_pose.hpp"
 #include "vr_revspin.hpp"
 #include "q_types.h"
 #include "vr_hand.hpp"
@@ -1674,6 +1675,9 @@ extern "C" int VR_ParseServerMessage(int cmd)
         case QVR_SVC_BOTPATH:
             navfollow::parseBotPath();
             break; // a bot's navmesh path, for vr_nav_debug (vr_navfollow.cpp)
+        case QVR_SVC_FLAIL:
+            flail::parseHead(moveSeat());
+            break;
         case QVR_SVC_HELDPLACE:
             held::parsePlaces();
             break; // where the server has what our hands hold (vr_held.cpp, B27)

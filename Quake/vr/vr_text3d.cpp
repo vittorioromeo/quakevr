@@ -1,5 +1,6 @@
 // vr_text3d.cpp -- see vr_text3d.hpp. Layout from the old engine's R_DrawWorldText.
 
+#include "vr_seat_ctx.hpp"
 #include "vr_text3d.hpp"
 #include "vr_shootlights.hpp"
 #include "q_types.h"
@@ -2473,7 +2474,9 @@ extern "C" void VR_DrawSceneOpaque()
         adtank::drawOpaque();     // AD support: the flamethrowers' fuel tank and hose (vr_adtank.cpp)
         magholster::drawOpaque(); // the magnetic holsters' chains (vr_magholster.cpp)
     }
-    flail::drawOpaque();     // AD support: the death sergeant's flail's chain (vr_flail.cpp)
+    seat::withLocalSeat(CL_SeatIndex(), [](const SeatCtx& ctx) {
+        flail::drawOpaque(ctx);
+    });                      // AD support: the death sergeant's flail's chain (vr_flail.cpp)
     dynamite::drawOpaque();  // braided cords on carried and thrown props
     rope::drawOpaque();      // the grappling hook's ropes (vr_rope.cpp)
     climbrope::drawOpaque(); // the climbable ropes and chains (vr_climbrope.cpp)

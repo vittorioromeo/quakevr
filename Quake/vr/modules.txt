@@ -469,6 +469,7 @@ server authoritative vr/vr_armrun_server
 client local vr/vr_flatsweep vr/vr_netragdoll vr/vr_tracy
 server authoritative vr/vr_netragdoll_server vr/vr_ragdoll_server
 shared process vr/vr_body_queries
+shared stateless vr/vr_flail_pose
 client local vr/vr_ragdoll
 shared process vr/vr_ragdoll_rigs vr/vr_rigdata vr/vr_ragdoll_view
 shared stateless vr/vr_ragdoll_pose vr/vr_ragdoll_skin vr/vr_hand_angles vr/vr_weight_physics

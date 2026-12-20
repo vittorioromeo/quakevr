@@ -7693,6 +7693,7 @@ extern "C" void VR_SetupViewEntities()
     recordPlayerHands(ctx, flatplay::active(), s.valid, s.pos[0], s.pos[1]);
     ambwebs::requestBlades();
     grass::grasshands::frame(ctx, s, entities().weapon);
+    flail::frame(ctx, s, entities().weapon);
     grass::cut::frame(ctx, sharedOnce);
     hubmark::frame(ctx); // the ray of light on the hub's chosen pillar (vr_hubmark.cpp)
     if (!sharedOnce)
@@ -7706,7 +7707,6 @@ extern "C" void VR_SetupViewEntities()
         shells::frame(entities().weapon);
         collectfx::frame(s);   // things put away, going into their holster or pouch (vr_collectfx.cpp)
         blender::addPreview(); // the model vr_model_show shows (vr_blender.cpp)
-        flail::frame(s);       // AD support: the death sergeant's flail's head and chain (vr_flail.cpp)
         explosiondebris::frame();
         {
             QVR_PROFILE("rubble");

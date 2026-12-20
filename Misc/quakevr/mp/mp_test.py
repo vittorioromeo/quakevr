@@ -705,6 +705,18 @@ def hoses(s, poison):
     expect("worn tank attached to remote grunt", lambda r: r["worn"] > 0 and r["attached"] > 0)
 
 
+    if not poison:
+        # The same link on a loose flail joins its handle to the head.
+        # Only the holder requests the extra physics sample when equipped.
+        start = a.mark()
+        a.cmd("vr_flail_debug 3")
+        srv.cmd("vr_ad_test 146")
+        _, line = a.wait(r"flail drawn 1:", 8, start, "holder draws replicated flail head")
+        s.note(line.strip())
+        a.cmd("vr_flail_debug 0")
+        srv.cmd("vr_ad_test 166")
+        expect("dropped flail chain visible", lambda r: r["chains"] > 0)
+
 def armed(s):
     """(B12) Six armed humanoids ahead of B in vrtesthall: what his link carries down, by kind, with their poses outside
     his snapshot (vr_net_snapposes 0, as before) and in it; idle (both players notarget) and in combat (they shoot at

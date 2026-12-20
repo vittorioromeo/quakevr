@@ -528,19 +528,23 @@ void info_f()
                 ++stubs;
             else if (link.wearer)
                 ++worn;
-            else
+            else if (link.length >= 0.f)
                 ++loose;
         }
-    int looseRopes = 0;
+    int looseRopes = 0, chains = 0;
     for (const auto& hose : localTank.worldHoses)
+    {
         looseRopes += hose.live && hose.lying && hose.p.size() > 1;
-    Con_Printf("adgun replicas: loose=%d worn=%d stubs=%d attached=%d drawn=%d ropes=%d\n",
+        chains += hose.live && hose.variant == flailVariant && hose.p.size() > 1;
+    }
+    Con_Printf("adgun replicas: loose=%d worn=%d stubs=%d attached=%d drawn=%d ropes=%d chains=%d\n",
                loose,
                worn,
                stubs,
                localTank.wornCount,
                localTank.stubsDrawn,
-               looseRopes);
+               looseRopes,
+               chains);
     Con_Printf(
         "adgun hose: on %g, route %s, tank at %g %g %g, %.3f ms a frame stepping %d hose(s), %.3f ms building their "
         "rings, %.1f units a metre\n",
@@ -1122,10 +1126,14 @@ void setupWorld(const hands::State& s)
         bodyview::local().forEachFuelRope([&](int gun, int tank, float rope, bool)
         { consider(gun, tank, rope, false, 0); });
     }
-    if (cl.worldmodel && !svstatus::local().active && vr_adgun_tank_world.value != 0.f)
+    if (cl.worldmodel && !svstatus::local().active)
         for (const auto& l : localTank.links)
-            if (!l.wearer && l.length > 0.f && visiblePart(l.gun) && visiblePart(l.tank))
-                consider(l.gun, l.tank, l.length, false, 0);
+        {
+            const bool chain   = l.length < 0.f;
+            const bool enabled = chain ? vr_flail_world.value != 0.f : vr_adgun_tank_world.value != 0.f;
+            if (enabled && !l.wearer && l.length != 0.f && visiblePart(l.gun) && visiblePart(l.tank))
+                consider(l.gun, l.tank, chain ? -l.length : l.length, chain, 0);
+        }
     if (cl.worldmodel && svstatus::local().active && vr_flail_world.value != 0.f)
     {
         bodyview::local().forEachFlailRope([&](int handle, int head, float rope, bool, float)
