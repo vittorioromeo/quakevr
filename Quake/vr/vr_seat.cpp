@@ -663,7 +663,12 @@ void testNet()
     za::U64         n       = 0;
     double          sum     = 0.0;
     predict::correctionTotals(n, sum);
+    // Reading the draw clock must leave lazy interpolation storage alone.
+    // The snapshot diagnostic below materializes it for the ownership check.
+    const auto* before = slot(s0, Part::NetSnapInterp);
     (void)netsnap::interpActive();
+    check(slot(s0, Part::NetSnapInterp) == before, "seat 0's draw clock leaves interpolation storage unchanged");
+    (void)netsnap::interpNewest();
     {
         const Scope         in1(s1);
         clientseat_t* const n1 = &netOf(s1);
@@ -681,8 +686,11 @@ void testNet()
         za::U64 n1c = 1;
         double  s1c = 1.0;
         predict::correctionTotals(n1c, s1c);
+        const auto* other = slot(s1, Part::NetSnapInterp);
         check(n1c == 0 && s1c == 0.0 && !netsnap::interpActive(),
               "seat 1's prediction totals and interpolation: its own, empty");
+        check(slot(s1, Part::NetSnapInterp) == other, "seat 1's draw clock leaves interpolation storage unchanged");
+        (void)netsnap::interpNewest();
         const int was = CL_SeatSet(0);
         check(cl_seat == n0 && cl.time == time0, "CL_SeatSet(0) makes seat 0's client current (C's way)");
         CL_SeatSet(was);

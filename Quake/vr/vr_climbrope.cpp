@@ -55,8 +55,6 @@
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_rope.hpp"
 #include "vr_edictindex.hpp"
-#include "vr_fatigue.hpp"
-#include "vr_flatmove.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_hull.hpp"
 #include "vr_deform.hpp"
@@ -117,13 +115,21 @@ using namespace qvr::climbrope::shape;
 using qvr::climbrope::maxPieces;
 #ifndef QVR_DEDICATED
     #include "vr_avatar.hpp"
-    #include "vr_flattp.hpp"
-    #include "vr_flatplay.hpp"
     #include "vr_handrig.hpp"
     #include "vr_gfx.hpp"
     #include "vr_climbrope_observations.hpp"
 namespace observation = qvr::climbrope::observation;
 using namespace qvr::climbrope::observation;
+// Only called by interactive tests after client attachment.
+static const RopeView& ropeView()
+{
+    const auto* view = localRopes();
+    if (!view)
+    {
+        Sys_Error("Rope test requires a registered client view");
+    }
+    return *view;
+}
 #endif
 namespace
 {
@@ -2467,8 +2473,8 @@ void info_f()
 {
     int replicas = 0;
 #ifndef QVR_DEDICATED
-    if (!isDedicated)
-        replicas = replicaCount();
+    if (const auto* view = localRopes())
+        replicas = view->replicaCount();
 #endif
     Con_Printf("climbable ropes: %d on the server, %d on the client\n",
                sv.active ? static_cast<int>(ropes.size()) : 0,
@@ -2579,8 +2585,8 @@ void info_f()
         }
     }
 #ifndef QVR_DEDICATED
-    if (!isDedicated)
-        printReplicas();
+    if (const auto* view = localRopes())
+        view->printReplicas();
 #endif
     Con_Printf("rope_info: done\n");
 }
@@ -2808,7 +2814,7 @@ void testFrame()
                 testCheck(glm::length(b->p.back() - b->bottom) < 0.5f && glm::length(b->p.front() - b->top) < 0.5f,
                           "the pinned chain's ends held");
                 // The client's copy (QVR_SVC_CLIMBROPE through the loopback): the server's points.
-                const auto it    = replica(t.ropeA);
+                const auto it    = ropeView().replica(t.ropeA);
                 float      worst = 1e9f;
                 if (it != nullptr && it->p.size() == a->p.size())
                 {
@@ -2820,7 +2826,7 @@ void testFrame()
                 }
                 q_snprintf(what, sizeof(what), "the client has the rope's points (worst %.2f units off)", worst);
                 testCheck(worst < 0.5f, what);
-                const auto cb = replica(t.chainB);
+                const auto cb = ropeView().replica(t.chainB);
                 testCheck(cb != nullptr && cb->chain && za::fabs(cb->thickness - 2.f) < 0.1f,
                           "the client draws the chain as a chain, 2 thick");
                 t.before = a->p;
@@ -2918,7 +2924,7 @@ void testFrame()
         case 11:
             if (t.frames >= 6)
             {
-                testCheck(!ropeOf(t.ropeA) && replica(t.ropeA) == nullptr,
+                testCheck(!ropeOf(t.ropeA) && ropeView().replica(t.ropeA) == nullptr,
                           "a rope removed is gone from the server and the client");
                 // The toolgun's aim (Remove, the physgun) meets the chain; Clear Props (vr_scene_clean props) removes it.
                 float d     = 0.f;
@@ -2964,7 +2970,7 @@ void testFrame()
         case 13:
             if (t.frames >= 6)
             {
-                testCheck(t.thing && !ropeOf(t.thing) && replica(t.thing) == nullptr,
+                testCheck(t.thing && !ropeOf(t.thing) && ropeView().replica(t.thing) == nullptr,
                           "Clear Props removes a rope made since the map loaded");
                 char       what[128];
                 const bool chainEarly = t.chainBorn <= sceneLoaded;
@@ -3050,7 +3056,7 @@ constexpr int         climbTestGiveUp = 72 * 60;
 // The test's player: the local one, in the game (alive). His client slot: NUM_FOR_EDICT less 1.
 [[nodiscard]] edict_t* firstPlayer()
 {
-    edict_t* p = progs::loopbackPlayer(testSeat());
+    edict_t* p = progs::loopbackPlayer(ropeView().testSeat());
     return p && p->v.health > 0.f ? p : nullptr;
 }
 
@@ -3260,7 +3266,7 @@ void climbTestFrame()
                 t.fallVz = vz;
             }
             // (ropes14) The posed ankles' moves from the pelvis, a frame at a time (`legjerk`), while a hand holds it.
-            if (avatar::Skeleton k; player && climb::ropeHands(player) > 0 && avatar::skeleton(k) && k.legs)
+            if (avatar::Skeleton k; player && climb::ropeHands(player) > 0 && ropeView().skeleton(k) && k.legs)
             {
                 for (int s = 0; s < 2; s++)
                 {
@@ -3472,7 +3478,7 @@ void climbCheck_f()
         // (ropes6) Hanging from a short rope taken overhead (its end near his legs): the feet hang under the pelvis, at
         // least n units under it, never reaching up for the rope's end. (The body as last posed: single player.)
         avatar::Skeleton k;
-        const bool       posed = avatar::skeleton(k);
+        const bool       posed = ropeView().skeleton(k);
         const float      high  = posed ? za::max(k.ankle[0].z, k.ankle[1].z) - k.pelvis.z : 0.f;
         check(posed && high <= -n,
               va("the feet hang: the higher ankle %.1f units from the pelvis's height (at most %.0f)", high, -n));
@@ -3488,7 +3494,7 @@ void climbCheck_f()
         for (int h = 0; h < 2; h++)
         {
             glm::vec3 back{0.f};
-            if (climb::drawnShare(h) >= 0.99f && climb::drawnBack(h, back))
+            if (ropeView().drawnShare(h) >= 0.99f && ropeView().drawnBack(h, back, nullptr))
             {
                 on++;
                 worst = za::min(worst, glm::dot(back, right) * (h == 1 ? 1.f : -1.f));
@@ -3515,7 +3521,7 @@ void climbCheck_f()
         // (ropes8b) Under a monkey traverse's rope: n hands drawn on it, the knuckles up, the palms under it, the arms
         // reaching them (monkeyHands).
         float     up = 0.f, under = 0.f, gap = 0.f;
-        const int on = monkeyHands(up, under, gap);
+        const int on = ropeView().monkeyHands(up, under, gap);
         check(on >= static_cast<int>(n) && up >= 0.7f && under > 0.f && gap <= 1.f,
               va("%d hands drawn under it (%d): the knuckles up (least %.2f of 1), the palms %.1f under its axis, the arms "
                  "reaching them (%.1f cm past, at most 1)",
@@ -3536,7 +3542,7 @@ void climbCheck_f()
         for (int h = 0; h < 2; h++)
         {
             glm::vec3 back{0.f};
-            if (climb::drawnShare(h) < 0.99f || !climb::drawnBack(h, back))
+            if (ropeView().drawnShare(h) < 0.99f || !ropeView().drawnBack(h, back, nullptr))
             {
                 continue;
             }
@@ -3581,8 +3587,8 @@ void climbCheck_f()
         {
             glm::vec3 back{0.f}, front{0.f}, palm{0.f}, at{0.f}, way{0.f};
             float     thick = 0.f, w = 0.f;
-            if (climb::drawnShare(h) < 0.99f || !climb::drawnBack(h, back, &front) || !climb::drawnPalm(h, palm) ||
-                !climb::ropeLine(h, at, way, thick, w))
+            if (ropeView().drawnShare(h) < 0.99f || !ropeView().drawnBack(h, back, &front) ||
+                !ropeView().drawnPalm(h, palm) || !ropeView().ropeLine(h, at, way, thick, w))
             {
                 continue;
             }
@@ -3631,7 +3637,7 @@ void climbCheck_f()
         int         held = 0;
         const char* part = "-";
         float       gap  = 0.f;
-        const float sink = handsSink(held, part, gap);
+        const float sink = ropeView().handsSink(held, part, gap);
         check(held >= 1 && sink <= n && gap <= 0.5f,
               va("the hands round it, not in it: %d drawn on it, the deepest %.2f units in (%s; at most %.2f), on it (%.2f off at the nearest)",
                  held,
@@ -3646,7 +3652,7 @@ void climbCheck_f()
         // at least n degrees round it from the palm's middle, its tip on the surface (within 1.5 units).
         // (ropes13) Along a thicker pole's side instead (thumbHolds).
         RopeWrap    wrap;
-        const int   held = ropeWraps(wrap);
+        const int   held = ropeView().ropeWraps(wrap);
         const char* what = "";
         const bool  ok   = thumbHolds(wrap, held, n, what);
         check(ok, what);
@@ -3656,7 +3662,7 @@ void climbCheck_f()
         // (ropes14, his VR note 2026-11-23) The thumb's tweaks (vr_rope_thumb_*) turn the drawn thumb: its wrap round
         // the rope at the mark, then moved by n degrees at least.
         RopeWrap  wrap;
-        const int held = ropeWraps(wrap);
+        const int held = ropeView().ropeWraps(wrap);
         if (!ZA_STRCMP(what, "thumbmark"))
         {
             t.thumbMarked = held ? wrap.thumb : 0.f;
@@ -3686,7 +3692,7 @@ void climbCheck_f()
                        m->hands[1].pos.y,
                        m->hands[1].pos.z,
                        o.z + player->v.mins[2],
-                       observation::yaw(),
+                       ropeView().yaw(),
                        m->headAngles[YAW],
                        m->headPos.x,
                        m->headPos.y,
@@ -3742,9 +3748,9 @@ void climbCheck_f()
     {
         // (ropes7) The feet round it as round a rope: both ankles within n units of it (the body as last posed).
         avatar::Skeleton k;
-        const bool       posed = avatar::skeleton(k);
-        const float      far   = posed ? za::max(climbrope::clientRopeDistance(k.ankle[0]),
-                                                 climbrope::clientRopeDistance(k.ankle[1]))
+        const bool       posed = ropeView().skeleton(k);
+        const float      far   = posed ? za::max(ropeView().clientRopeDistance(k.ankle[0]),
+                                                 ropeView().clientRopeDistance(k.ankle[1]))
                                        : 1e9f;
         check(posed && far <= n, va("the feet round it: the further ankle %.1f units from it (at most %.0f)", far, n));
     }
@@ -3891,12 +3897,12 @@ void flatSlideJumps(FlatTest& t, bool on)
 {
     avatar::Skeleton k;
     glm::vec3        now[2][2];
-    bool             ok   = on && avatar::skeleton(k);
-    const glm::vec3  body = bodyOrigin();
+    bool             ok   = on && ropeView().skeleton(k);
+    const glm::vec3  body = ropeView().bodyOrigin();
     for (int h = 0; h < 2 && ok; h++)
     {
         glm::vec3 palm{0.f};
-        ok        = climb::drawnShare(h) >= 0.999f && climb::drawnPalm(h, palm);
+        ok        = ropeView().drawnShare(h) >= 0.999f && ropeView().drawnPalm(h, palm);
         now[h][0] = palm - body;
         now[h][1] = k.elbow[h] - body;
     }
@@ -3914,7 +3920,7 @@ void flatSlideJumps(FlatTest& t, bool on)
         }
         if (++t.jumpFrames > flatSlideSettle)
         {
-            const float gap = za::max(avatar::armWristGap(0), avatar::armWristGap(1));
+            const float gap = za::max(ropeView().armWristGap(0), ropeView().armWristGap(1));
             t.gapMost       = za::max(t.gapMost, gap);
             t.gapFrames += gap > flatSlideGapMost ? 1 : 0;
             for (int h = 0; h < 2; h++)
@@ -3933,7 +3939,7 @@ void flatSlideJumps(FlatTest& t, bool on)
             Con_Printf("%s: slide frame %d t %.3f: palms %.2f %.2f elbows %.2f %.2f shake %.2f %.2f, %.2f %.2f; wrists off the arms %.2f %.2f\n",
                        flatTestName,
                        t.jumpFrames,
-                       viewTime(),
+                       ropeView().viewTime(),
                        glm::length(move[0][0]),
                        glm::length(move[1][0]),
                        glm::length(move[0][1]),
@@ -3942,8 +3948,8 @@ void flatSlideJumps(FlatTest& t, bool on)
                        shake[1][0],
                        shake[0][1],
                        shake[1][1],
-                       avatar::armWristGap(0),
-                       avatar::armWristGap(1));
+                       ropeView().armWristGap(0),
+                       ropeView().armWristGap(1));
         }
         for (int h = 0; h < 2; h++)
         {
@@ -4008,7 +4014,7 @@ void            flatThumbCheck(FlatTest& t)
 {
     // (ropes13: along a thicker pole's side instead, thumbHolds)
     RopeWrap    wrap;
-    const int   held  = ropeWraps(wrap);
+    const int   held  = ropeView().ropeWraps(wrap);
     const char* what  = "";
     const bool  round = thumbHolds(wrap, held, flatThumbLeast, what) && held == 2;
     t.tally.check(round, flatTestName, what);
@@ -4024,18 +4030,18 @@ void            flatThumbCheck(FlatTest& t)
 void flatHandsLog(const FlatTest& t, float feet)
 {
     glm::vec3 p0{0.f}, p1{0.f};
-    if (!climb::drawnPalm(0, p0) || !climb::drawnPalm(1, p1))
+    if (!ropeView().drawnPalm(0, p0) || !ropeView().drawnPalm(1, p1))
     {
         return;
     }
     avatar::Skeleton k;
-    const bool       posed = avatar::skeleton(k) && k.m2w > 0.f;
+    const bool       posed = ropeView().skeleton(k) && k.m2w > 0.f;
     // (ropeclimb3) and the bend's parts: the forearm's and the hand's (to the fingers) rise from level, and how far the
     // hand's way is turned off the forearm's seen from above (degrees)
     float bend[2]{0.f, 0.f}, tip[2]{0.f, 0.f}, armRise[2]{0.f, 0.f}, handRise[2]{0.f, 0.f}, turn[2]{0.f, 0.f};
     for (int h = 0; h < 2; h++)
     {
-        if (avatar::ForearmFrame ff; avatar::forearmFrame(h, 1.f, ff))
+        if (avatar::ForearmFrame ff; ropeView().forearmFrame(h, 1.f, ff))
         {
             const glm::vec3 f = glm::normalize(ff.axes[0]), x = glm::normalize(ff.hand[0]);
             bend[h]     = glm::degrees(za::acos(za::clamp(glm::dot(f, x), -1.f, 1.f)));
@@ -4078,7 +4084,7 @@ struct FlatPose
 [[nodiscard]] bool flatPose(int ropeEnt, FlatPose& out)
 {
     avatar::Skeleton k;
-    if (!avatar::skeleton(k) || k.m2w <= 0.f)
+    if (!ropeView().skeleton(k) || k.m2w <= 0.f)
     {
         return false;
     }
@@ -4124,7 +4130,7 @@ constexpr int   flatBarSettle    = 18;
 void flatPoseSample(FlatTest& t)
 {
     t.poseFrames++;
-    if (avatar::Skeleton k; avatar::skeleton(k) && k.m2w > 0.f && t.bar)
+    if (avatar::Skeleton k; ropeView().skeleton(k) && k.m2w > 0.f && t.bar)
     {
         const float apart = glm::distance(k.wrist[0], k.wrist[1]);
         t.poseApartLeast  = za::min(t.poseApartLeast, apart);
@@ -4136,8 +4142,8 @@ void flatPoseSample(FlatTest& t)
                        t.stage,
                        t.frames,
                        apart,
-                       climb::drawnAlong(0),
-                       climb::drawnAlong(1));
+                       ropeView().drawnAlong(0),
+                       ropeView().drawnAlong(1));
         }
         // (barshoulders) faced along it, going forward or back: the wrists and shoulders along the view from the head
         // (from the stage's flatBarSettle'th frame)
@@ -4158,8 +4164,8 @@ void flatPoseSample(FlatTest& t)
             if (vr_climb_debug.value != 0.f)
             {
                 glm::vec3 p0{0.f}, p1{0.f};
-                (void)climb::drawnPalm(0, p0);
-                (void)climb::drawnPalm(1, p1);
+                (void)ropeView().drawnPalm(0, p0);
+                (void)ropeView().drawnPalm(1, p1);
                 Con_Printf(
                     "%s: bar stage %d frame %d: wrists %.1f %.1f, shoulders %.1f %.1f, palms %.1f %.1f (reaching %.2f "
                     "%.2f) along the view from the head\n",
@@ -4172,15 +4178,15 @@ void flatPoseSample(FlatTest& t)
                     s1,
                     glm::dot(p0 - k.head, fwd),
                     glm::dot(p1 - k.head, fwd),
-                    climb::drawnAlong(0),
-                    climb::drawnAlong(1));
+                    ropeView().drawnAlong(0),
+                    ropeView().drawnAlong(1));
             }
         }
     }
     // (the bend once both hands have held it fully: not the hands coming in from the sides as it is taken)
     for (int h = 0; h < 2 && t.poseOnFrames > 0; h++)
     {
-        if (avatar::ForearmFrame ff; avatar::forearmFrame(h, 1.f, ff))
+        if (avatar::ForearmFrame ff; ropeView().forearmFrame(h, 1.f, ff))
         {
             const float bend = glm::degrees(
                 za::acos(za::clamp(glm::dot(glm::normalize(ff.axes[0]), glm::normalize(ff.hand[0])), -1.f, 1.f)));
@@ -4193,7 +4199,7 @@ void flatPoseSample(FlatTest& t)
     // rope/pole anymore") Every frame on it, reaching too: a hand drawn on its hold was never pulled back off it as
     // past its arm's reach (observation::pulled: keepOnArm measured that reach from the drawn view's place, so in third
     // person, the orbit aid or a screenshot's frame the hands left the rope, the arms not following them).
-    const float pulled = za::max(observation::pulled(0), observation::pulled(1));
+    const float pulled = za::max(ropeView().pulled(0), ropeView().pulled(1));
     t.pullMost         = za::max(t.pullMost, pulled);
     t.pullBad += pulled > flatPullMost ? 1 : 0;
     if (pulled > flatPullMost)
@@ -4202,12 +4208,12 @@ void flatPoseSample(FlatTest& t)
                    flatTestName,
                    t.stage,
                    t.frames,
-                   observation::pulled(0),
-                   observation::pulled(1),
-                   climb::drawnAlong(0),
-                   climb::drawnAlong(1));
+                   ropeView().pulled(0),
+                   ropeView().pulled(1),
+                   ropeView().drawnAlong(0),
+                   ropeView().drawnAlong(1));
     }
-    const float wristGap = za::max(avatar::armWristGap(0), avatar::armWristGap(1));
+    const float wristGap = za::max(ropeView().armWristGap(0), ropeView().armWristGap(1));
     t.poseWristGapMost   = za::max(t.poseWristGapMost, wristGap);
     t.poseWristBad += wristGap > flatSlideGapMost ? 1 : 0;
     if (wristGap > flatSlideGapMost)
@@ -4216,17 +4222,17 @@ void flatPoseSample(FlatTest& t)
                    flatTestName,
                    t.stage,
                    t.frames,
-                   avatar::armWristGap(0),
-                   avatar::armWristGap(1),
-                   climb::drawnAlong(0),
-                   climb::drawnAlong(1));
+                   ropeView().armWristGap(0),
+                   ropeView().armWristGap(1),
+                   ropeView().drawnAlong(0),
+                   ropeView().drawnAlong(1));
     }
     glm::vec3 at, up;
     float     thick = 0.f, w0 = 0.f, w1 = 0.f;
     FlatPose  p;
     // (both hands on it, neither reaching: climb::ropeLine's share all of it; 0 the left hand, 1 the right)
-    if (!climb::ropeLine(0, at, up, thick, w0) || !climb::ropeLine(1, at, up, thick, w1) || w0 < 0.999f ||
-        w1 < 0.999f || climb::drawnAlong(0) < 0.999f || climb::drawnAlong(1) < 0.999f || !flatPose(t.rope, p))
+    if (!ropeView().ropeLine(0, at, up, thick, w0) || !ropeView().ropeLine(1, at, up, thick, w1) || w0 < 0.999f ||
+        w1 < 0.999f || ropeView().drawnAlong(0) < 0.999f || ropeView().drawnAlong(1) < 0.999f || !flatPose(t.rope, p))
     {
         return;
     }
@@ -4245,7 +4251,7 @@ void flatPoseSample(FlatTest& t)
     t.poseGapBad += gapBad ? 1 : 0;
     t.poseElbowBad += elbowBad ? 1 : 0;
     // (ropefix5) both held: each drawn fully on its hold
-    const float share = za::min(climb::drawnShare(0), climb::drawnShare(1));
+    const float share = za::min(ropeView().drawnShare(0), ropeView().drawnShare(1));
     t.shareLeast      = za::min(t.shareLeast, share);
     t.shareBad += share < 0.999f ? 1 : 0;
     if (share < 0.999f && t.shareBad <= 3)
@@ -4254,8 +4260,8 @@ void flatPoseSample(FlatTest& t)
                    flatTestName,
                    t.stage,
                    t.frames,
-                   climb::drawnShare(0),
-                   climb::drawnShare(1));
+                   ropeView().drawnShare(0),
+                   ropeView().drawnShare(1));
     }
     if (vr_climb_debug.value != 0.f || axisBad || gapBad || elbowBad || armBad)
     {
@@ -4265,7 +4271,7 @@ void flatPoseSample(FlatTest& t)
             flatTestName,
             t.stage,
             t.frames,
-            flatplay::orbit.dist > 0.f ? flatplay::orbit.yaw : -1.f,
+            ropeView().orbitYaw(),
             p.axis[0],
             p.axis[1],
             p.gap,
@@ -4309,7 +4315,7 @@ void flatPoseVerdict(FlatTest& t)
         "the drawn hands on their holds, %d frames on it%s: pulled off past the arm %.1f at most (%d frames "
         "past %.1f); held, drawn on them by %.2f at least (%d frames under 1)",
         t.poseFrames,
-        flattp::away() ? " (third person)" : "",
+        ropeView().away() ? " (third person)" : "",
         t.pullMost,
         t.pullBad,
         flatPullMost,
@@ -4387,7 +4393,7 @@ void flatTestFrame()
         return;
     }
     const int client = NUM_FOR_EDICT(player) - 1;
-    observation::steer(t.pitch, t.yaw);
+    ropeView().steer(t.pitch, t.yaw);
     bool      climbing = false;
     const int taken    = climb::flatRopes(player, climbing);
     if (t.handsCheck && climbing)
@@ -4398,7 +4404,7 @@ void flatTestFrame()
     const bool  ground = (static_cast<int>(player->v.flags) & FL_ONGROUND) != 0;
     if (climbing)
     {
-        const int bits   = climbBits();
+        const int bits   = ropeView().climbBits();
         const int serial = (bits >> 2) & 4095;
         t.serials += t.lastSerial >= 0 && serial != t.lastSerial ? 1 : 0;
         t.lastSerial = serial;
@@ -4449,7 +4455,7 @@ void flatTestFrame()
                     }
                     SV_LinkEdict(player, false);
                 }
-                if (!holstersOnHips(t.holstersStanding[0], t.holstersStanding[1]))
+                if (!ropeView().holstersOnHips(t.holstersStanding[0], t.holstersStanding[1]))
                 {
                     t.holstersStanding[0] = t.holstersStanding[1] = 0.f;
                 }
@@ -4559,7 +4565,7 @@ void flatTestFrame()
             const float rise = (t.jump && !t.slant && !t.ropeJump) || t.slide || t.climb3
                                    ? 300.f
                                    : 80.f; // (ropes13: a slide from 300 up)
-            if (glm::vec3 p0, p1; climbing && t.frames >= 12 && climb::drawnPalm(0, p0) && climb::drawnPalm(1, p1))
+            if (glm::vec3 p0, p1; climbing && t.frames >= 12 && ropeView().drawnPalm(0, p0) && ropeView().drawnPalm(1, p1))
             {
                 // (ropeclimb2) the drawn palms' heights: one above the other, swapping as he climbs
                 const float d    = p1.z - p0.z;
@@ -4591,7 +4597,7 @@ void flatTestFrame()
             if (climbing && t.frames >= 12)
             {
                 float knuckles = 0.f, bow = 0.f, side = 0.f;
-                if (ropeArms(knuckles, bow, &side) >= 0 && bow < 1e8f)
+                if (ropeView().ropeArms(knuckles, bow, &side) >= 0 && bow < 1e8f)
                 {
                     t.climbBow  = za::min(t.climbBow, bow);
                     t.climbSide = za::min(t.climbSide, side);
@@ -4717,7 +4723,7 @@ void flatTestFrame()
                 // (ropes8b) The hip holsters stay on the hips as the thighs wrap the rope: as far from the hip joints
                 // as standing (within 3 cm), the guns' way up within 25 degrees of standing's off the trunk.
                 float       off = 0.f, tilt = 0.f;
-                const bool  posed = holstersOnHips(off, tilt);
+                const bool  posed = ropeView().holstersOnHips(off, tilt);
                 const bool  on    = posed && off <= t.holstersStanding[0] + 3.f && tilt <= t.holstersStanding[1] + 25.f;
                 const char* what =
                     va("the hip holsters on the hips hanging on it: %.1f cm from the hip joints (standing %.1f), the "
@@ -4760,17 +4766,17 @@ void flatTestFrame()
                 // (ropes10) The knuckles pitched up by vr_rope_hand_pitch (within 4 degrees); the elbows out at their
                 // sides (vr_rope_elbow_out at least a half: neither bowed in off its arm's line, towards the view).
                 float     knuckles = 0.f, elbowOut = 0.f;
-                const int on = ropeArms(knuckles, elbowOut);
+                const int on = ropeView().ropeArms(knuckles, elbowOut, nullptr);
                 // (ropewrist: flat-screen play's own; ropeclimb3: each hand's following its forearm, the lower of the two)
-                const bool pitched = on == 2 &&
-                                     za::abs(knuckles - za::min(climb::ropeHandPitch(0), climb::ropeHandPitch(1))) <= 4.f;
-                const bool  out = vr_rope_elbow_out.value < 0.5f || elbowOut >= 0.f;
+                const bool  pitched = on == 2 && za::abs(knuckles - za::min(ropeView().ropeHandPitch(0),
+                                                                            ropeView().ropeHandPitch(1))) <= 4.f;
+                const bool  out     = vr_rope_elbow_out.value < 0.5f || elbowOut >= 0.f;
                 const char* what =
                     va("the arms on the pole: %d hands on it, the knuckles pitched up %.1f degrees (the rope pitch "
                        "%.0f), the elbows bowed out %.1f cm off the arms' lines at the least (vr_rope_elbow_out %.2f)",
                        on,
                        knuckles,
-                       za::min(climb::ropeHandPitch(0), climb::ropeHandPitch(1)),
+                       za::min(ropeView().ropeHandPitch(0), ropeView().ropeHandPitch(1)),
                        elbowOut,
                        vr_rope_elbow_out.value);
                 t.tally.check(pitched && out, flatTestName, what);
@@ -4784,7 +4790,7 @@ void flatTestFrame()
                 int         held = 0;
                 const char* part = "-";
                 float       gap  = 0.f;
-                const float sink = handsSink(held, part, gap);
+                const float sink = ropeView().handsSink(held, part, gap);
                 const bool round = held == 2 && sink <= 0.5f && gap <= 0.5f; // (flat play's fingertips 0.44 in: ropes8a)
                 t.tally.check(round,
                               flatTestName,
@@ -5087,7 +5093,7 @@ void flatTestFrame()
             {
                 // (ropes8b) The hands under it overhand, the knuckles up, the body's arms reaching them (monkeyHands).
                 float     up = 0.f, under = 0.f, gap = 0.f;
-                const int on = monkeyHands(up, under, gap);
+                const int on = ropeView().monkeyHands(up, under, gap);
                 // (ropeclimb3d: the knuckles tipped over the top by vr_flat_rope_bar_palm_down and leaning along it
                 // with the forearm, up to ~57 degrees: 0.55; was 0.7, square up)
                 const bool  ok = on == 2 && up >= 0.55f && under > 0.f && gap <= 1.f;
@@ -5154,7 +5160,7 @@ void flatTestFrame()
             {
                 // (ropes10) Faced across it (his right +x): the right palm (hand 1) never left of the left one.
                 glm::vec3 p0{0.f}, p1{0.f};
-                if (climb::drawnPalm(0, p0) && climb::drawnPalm(1, p1))
+                if (ropeView().drawnPalm(0, p0) && ropeView().drawnPalm(1, p1))
                 {
                     const float order = p1.x - p0.x;
                     t.crossed += order < -0.5f ? 1 : 0;
@@ -5573,7 +5579,7 @@ struct HopStep
 // vrmantle (vr_flatmantle_test's first case) after its scenario and its map.
 constexpr HopStep hopList[] = {
     {HopKind::load, "vr_scenario flat_mantle_arms"},
-    {HopKind::test, "vr_flatmantle_test 0", &flatmove::mantleTestRunning},
+    {HopKind::test, "vr_flatmantle_test 0", [] { return ropeView().mantleTestRunning(); }},
     {HopKind::load, "vr_scenario flat_tp_body"},
     {HopKind::load, "vr_scenario flat_legsweep"},
     {HopKind::load, "vr_scenario flat_grab_pull"},
@@ -5582,7 +5588,7 @@ constexpr HopStep hopList[] = {
     {HopKind::load, "vr_scenario ropes"},
     {HopKind::load, "map vrtesthall"},
     {HopKind::load, "map vrmantle"},
-    {HopKind::test, "vr_flatmantle_test 0", &flatmove::mantleTestRunning},
+    {HopKind::test, "vr_flatmantle_test 0", [] { return ropeView().mantleTestRunning(); }},
     {HopKind::load, "map e1m1"},
     {HopKind::command, "disconnect"},
 };
@@ -5635,7 +5641,7 @@ void hopPlaceSecond()
         return;
     }
     const progs::ServerVm vm;
-    edict_t*              first = progs::loopbackPlayer(testSeat());
+    edict_t*              first = progs::loopbackPlayer(ropeView().testSeat());
     for (int i = 0; i < svs.maxclients; i++)
     {
         edict_t* p = EDICT_NUM(i + 1);
@@ -5761,7 +5767,7 @@ void hopTestFrame()
         return;
     }
     const HopStep& s       = t.steps[t.step];
-    const bool     signed_ = sv.active && observation::signedOn();
+    const bool     signed_ = sv.active && ropeView().signedOn();
     bool           done    = false;
     switch (s.kind)
     {
@@ -5987,7 +5993,7 @@ void fallTestFrame()
     const bool      ground   = (static_cast<int>(player->v.flags) & FL_ONGROUND) != 0;
     const float     feet     = player->v.origin[2] + player->v.mins[2];
     const float     facing   = fc.side >= 180.f ? fc.side - 180.f : fc.side + 180.f;
-    observation::steer(0.f, facing);
+    ropeView().steer(0.f, facing);
     const glm::vec3 out{za::cos(glm::radians(fc.side)), za::sin(glm::radians(fc.side)), 0.f};
     char            name[160];
     q_snprintf(name,
@@ -6310,29 +6316,29 @@ void handSamplerStart()
 void handSamplerFrame()
 {
     HandSampler& s = handSampler;
-    if (!s.on || !observation::signedOn() || s.frame == host_framecount)
+    if (!s.on || !ropeView().signedOn() || s.frame == host_framecount)
     {
         return;
     }
     s.frame = host_framecount;
     avatar::Skeleton k;
-    const bool       posed = avatar::skeleton(k);
+    const bool       posed = ropeView().skeleton(k);
     for (int h = 0; h < 2; h++)
     {
         glm::vec3        palm{0.f};
         avatar::Shoulder sh;
-        if (climb::drawnShare(h) < 0.999f || !climb::drawnPalm(h, palm) || !avatar::shoulder(h, sh))
+        if (ropeView().drawnShare(h) < 0.999f || !ropeView().drawnPalm(h, palm) || !ropeView().shoulder(h, sh))
         {
             s.have[h]     = 0;
             s.bendHave[h] = 0;
             continue;
         }
         const glm::vec3 elbow = posed ? k.elbow[h] - k.shoulder[h] : glm::vec3{0.f};
-        s.stat.wristGapMax    = za::max(s.stat.wristGapMax, avatar::armWristGap(h));
+        s.stat.wristGapMax    = za::max(s.stat.wristGapMax, ropeView().armWristGap(h));
         glm::vec3 ropeAt, ropeUp;
         float     ropeThick = 0.f, ropeWeight = 0.f;
         if (avatar::ForearmFrame ff;
-            avatar::forearmFrame(h, 1.f, ff) && climb::gripLine(h, ropeAt, ropeUp, ropeThick, ropeWeight))
+            ropeView().forearmFrame(h, 1.f, ff) && ropeView().gripLine(h, ropeAt, ropeUp, ropeThick, ropeWeight))
         {
             const auto deg = [](const glm::vec3& a, const glm::vec3& b)
             { return glm::degrees(za::acos(za::clamp(glm::dot(a, b), -1.f, 1.f))); };
@@ -6367,7 +6373,7 @@ void handSamplerFrame()
             s.stat.yawMax = za::max(s.stat.yawMax, yaw);
         }
         glm::vec3 shakePos{0.f}, shakeAngles{0.f};
-        fatigue::shake(h, shakePos, shakeAngles);
+        ropeView().shake(h, shakePos, shakeAngles);
         palm += shakePos; // (as drawn: vr_view_hands.cpp's placeController)
         s.stat.shakeMax     = za::max(s.stat.shakeMax, glm::length(shakePos));
         const glm::vec3 arm = palm - sh.joint;
@@ -6375,7 +6381,7 @@ void handSamplerFrame()
         {
             const float jit    = glm::length(palm - 2.f * s.palm[h][0] + s.palm[h][1]);
             const float armJit = glm::length(arm - 2.f * s.arm[h][0] + s.arm[h][1]);
-            const float gap    = palmGap(palm);
+            const float gap    = ropeView().palmGap(palm);
             s.stat.n++;
             s.stat.jitSum += jit;
             s.stat.jitMax = za::max(s.stat.jitMax, jit);
@@ -6518,7 +6524,7 @@ void handsTestFrame()
         return;
     }
     const int client = NUM_FOR_EDICT(player) - 1;
-    observation::steer(t.pitch, 0.f);
+    ropeView().steer(t.pitch, 0.f);
     bool climbing = false;
     (void)climb::flatRopes(player, climbing);
     int         ent = 0;
@@ -6687,7 +6693,7 @@ void tipTestFrame()
     {
         return;
     }
-    observation::steer(t.pitch, 0.f);
+    ropeView().steer(t.pitch, 0.f);
     bool climbing = false;
     (void)climb::flatRopes(player, climbing);
     const bool     ground = (static_cast<int>(player->v.flags) & FL_ONGROUND) != 0;
@@ -6848,7 +6854,7 @@ void pauseTestPoints(za::Vector<glm::vec3>& out)
             out.pushBack(p);
         }
     }
-    appendShown(out);
+    ropeView().appendShown(out);
 }
 
 // The most any point moved since the mark (1e9: the ropes changed).
@@ -6878,7 +6884,7 @@ void pauseTestEnd(PauseTest& t)
 void pauseTestFrame()
 {
     PauseTest& t = pauseTest;
-    if (!observation::signedOn())
+    if (!ropeView().signedOn())
     {
         return;
     }
@@ -7210,12 +7216,12 @@ void idleSum(IdleTest& t)
     t.stepped += sleepStats.stepped;
     t.sent += sleepStats.sent;
     t.serverMs += sleepStats.ms;
-    if (frameStats().frame >= host_framecount - 1)
+    if (ropeView().frameStats().frame >= host_framecount - 1)
     {
-        t.built += frameStats().built;
-        t.drawn += frameStats().drawn;
-        t.culled += frameStats().culled;
-        t.clientMs += frameStats().ms;
+        t.built += ropeView().frameStats().built;
+        t.drawn += ropeView().frameStats().drawn;
+        t.culled += ropeView().frameStats().culled;
+        t.clientMs += ropeView().frameStats().ms;
     }
 }
 
@@ -8033,7 +8039,7 @@ void wallTestEnd(WallTest& t, const char* timedOut)
     }
     else if (!t.isRope)
     {
-        wallTestChainLinks(t);
+        ropeView().wallTestChainLinks(t);
     }
     const bool  ok   = t.measured > 0 && t.badFrames == 0 && t.solidPoints == 0;
     const char* what = va(
@@ -8077,7 +8083,7 @@ void wallTestFrame()
     }
     // (e4m1's monsters: an enforcer shot him dead mid-run once) Not hurt nor seen while it runs.
     player->v.flags = static_cast<float>(static_cast<int>(player->v.flags) | FL_GODMODE | FL_NOTARGET);
-    observation::steer(t.pitch, t.yaw);
+    ropeView().steer(t.pitch, t.yaw);
     bool climbing = false;
     (void)climb::flatRopes(player, climbing);
     const float feet = player->v.origin[2] + player->v.mins[2];
@@ -8223,7 +8229,7 @@ void wallTestFrame()
             }
             if (!t.isRope)
             {
-                wallTestSampleLinks(t, t.rope, true);
+                ropeView().wallTestSampleLinks(t, t.rope, true);
             }
             // Where he stands: the nearest floor round it (of 8 ways, 80 to 160 units out) over its end, the chain in
             // reach at his shoulders (his e4m1 chain hangs down a hole in a floor: he takes it at the hole's edge).
@@ -8395,7 +8401,7 @@ void wallTestFrame()
             t.highest = za::max(t.highest, feet);
             if (!t.isRope && (t.frames & 3) == 0)
             {
-                wallTestSampleLinks(t, t.rope, false);
+                ropeView().wallTestSampleLinks(t, t.rope, false);
             }
             if (t.frames >= ph.frames)
             {
@@ -8785,7 +8791,7 @@ bool climbableCheck(bool ok, const char* what)
 void climbableTestFrame()
 {
     ClimbableTest& t = climbableTest;
-    if (!t.on || !sv.active || !observation::signedOn())
+    if (!t.on || !sv.active || !ropeView().signedOn())
     {
         return;
     }
@@ -8793,7 +8799,7 @@ void climbableTestFrame()
     const int       ofs = progs::fields().vr_climbable;
     if (t.frames++ == 0)
     {
-        edict_t* p = progs::loopbackPlayer(testSeat());
+        edict_t* p = progs::loopbackPlayer(ropeView().testSeat());
         if (!climbableCheck(p && ofs >= 0, "a player and the vr_climbable field"))
         {
             t.on = false;
@@ -8818,7 +8824,7 @@ void climbableTestFrame()
     bool all = true;
     for (const int n : t.ents)
     {
-        all = all && n > 0 && ropes.find(n) != ropes.end() && replica(n) != nullptr;
+        all = all && n > 0 && ropes.find(n) != ropes.end() && ropeView().replica(n) != nullptr;
     }
     if (!all && t.frames < 120)
     {
@@ -8829,21 +8835,21 @@ void climbableTestFrame()
         const Rope& rope = ropes.find(t.ents[0])->second;
         const Rope& pole = ropes.find(t.ents[2])->second;
         const Rope& mod  = ropes.find(t.ents[3])->second;
-        climbableCheck(!rope.params.pole && !rope.params.modelled && !replica(t.ents[0])->modelled,
+        climbableCheck(!rope.params.pole && !rope.params.modelled && !ropeView().replica(t.ents[0])->modelled,
                        "the rope: a rope, drawn");
         climbableCheck(pole.params.pole && !pole.params.modelled && !pole.solids.empty() &&
                            qvr::climbrope::material(t.ents[2]) != physsound::RopeMaterial::Rope,
                        va("the pole: a pole with %d solids, wood", static_cast<int>(pole.solids.size())));
         climbableCheck(mod.params.pole && mod.params.modelled && mod.solids.empty() &&
                            qvr::climbrope::material(t.ents[3]) == physsound::RopeMaterial::Rope &&
-                           replica(t.ents[3])->modelled,
+                           ropeView().replica(t.ents[3])->modelled,
                        va("the modelled pole (misc_rope's): a pole (%d), modelled (%d), %d solids, a rope's material (%d), not "
                           "drawn by the client (%d)",
                           mod.params.pole ? 1 : 0,
                           mod.params.modelled ? 1 : 0,
                           static_cast<int>(mod.solids.size()),
                           static_cast<int>(qvr::climbrope::material(t.ents[3])),
-                          replica(t.ents[3])->modelled ? 1 : 0));
+                          ropeView().replica(t.ents[3])->modelled ? 1 : 0));
     }
     t.on = false;
     t.tally.verdict("climbable_test");
@@ -8868,6 +8874,8 @@ void init()
     Cmd_AddCommand("vr_rope_push", push_f);
     Cmd_AddCommand("vr_rope_wire_test", wireTest_f);
 #ifndef QVR_DEDICATED
+    if (isDedicated)
+        return;
     Cmd_AddCommand("vr_rope_test", test_f);
     Cmd_AddCommand("vr_rope_climb_test", climbTest_f);
     Cmd_AddCommand("vr_rope_climb_check", climbCheck_f);

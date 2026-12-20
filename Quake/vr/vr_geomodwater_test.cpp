@@ -15,6 +15,7 @@
 //   dry            -- a wall far from any liquid blasted; drycheck: the floods are as they were (cells, hash).
 //   view           -- the player before the crater, looking into it (screenshots).
 
+#include "vr_carve_observations.hpp"
 #include "q_types.h"
 #include <stdlib.h>
 #include <string.h>
@@ -699,7 +700,7 @@ QVR_DEBUG_CMD void test_f()
 {
     if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "diagnostics"))
     {
-        water::setFloodDiagnostics(Cmd_Argc() >= 3 && Q_atoi(Cmd_Argv(2)) != 0);
+        carveobs::view().water.setFloodDiagnostics(Cmd_Argc() >= 3 && Q_atoi(Cmd_Argv(2)) != 0);
         return;
     }
     if (!sv.active || Cmd_Argc() < 2)
@@ -1613,7 +1614,7 @@ QVR_DEBUG_CMD void test_f()
         // no shore left where the wall went, a shore at the crater's; the flood's models left out.
         za::Vector<MeshFace> faces;
         meshFaces(faces);
-        const water::FloodMeshStats ms = water::floodMeshStats();
+        const water::FloodMeshStats ms = carveobs::view().water.floodMeshStats();
         if (waitFor(ms.current && ms.faces > 0, 240, phase))
         {
             return;
@@ -1621,7 +1622,7 @@ QVR_DEBUG_CMD void test_f()
         bool held = !faces.empty();
         for (const MeshFace& f : faces)
         {
-            if (!water::meshHoldsFloodRise(f.rise))
+            if (!carveobs::view().water.meshHoldsFloodRise(f.rise))
             {
                 Con_Printf("geomodwater: rise %d (%s, at %.1f) not in the mesh\n",
                            f.rise,
@@ -1863,12 +1864,12 @@ QVR_DEBUG_CMD void test_f()
         // no lightmap (id's maps): nothing to read, drawn unlit as its pool.
         const char*                 mode  = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
         const bool                  unlit = !strcmp(mode, "unlit");
-        const water::FloodMeshStats ms    = water::floodMeshStats();
+        const water::FloodMeshStats ms    = carveobs::view().water.floodMeshStats();
         if (waitFor(ms.current && ms.faces > 0, 900, unlit ? "lightcheck unlit" : "lightcheck"))
         {
             return;
         }
-        const water::FloodLightCheck c = water::floodLightCheck();
+        const water::FloodLightCheck c = carveobs::view().water.floodLightCheck();
         Con_Printf(
             "geomodwater: light verts=%d unlit=%d compared=%d narrow=%d dark=%d ratio %.2f..%.2f mean %.3f "
             "seam %.1f light %.0f..%.0f; the pool's rim where the wall went: %d vertices read %.2f of the pool "
