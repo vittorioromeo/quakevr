@@ -151,6 +151,10 @@ struct ReuseStats
     double    sumMs = 0.0, maxMs = 0.0;
     long long whyFirst = 0, whyLights = 0, whyInputs = 0; // the builds': nothing to compare with, the lights, the rest
     int       lastChangedLight = -1;                      // the last build for its lights: the first that changed
+    // vr_gl_world_dlmap_views: the frame's later views (the other eye, a portal's) looked through, and the doors and
+    // lifts a light reaches that one of them draws without the texture holding their light
+    bool      checkViews = false;
+    long long laterViews = 0, unlitBrushes = 0;
 };
 ReuseStats reuseStats;          // seat-shared: the renderer's stats
 int        builtFrame  = -1;    // host_framecount of the last build
@@ -852,6 +856,40 @@ void lightPairs(const Light* lights, bool darkplaces, float angle)
     return ent && Mod_IsBspSubmodel(ent->model) && ent->angles[0] == 0.f && ent->angles[1] == 0.f && ent->angles[2] == 0.f;
 }
 
+// Those of the view being drawn (what its frustum and PVS leave); none without lights.
+template <class Fn>
+void forEachLitBrush(const za::Vector<Light>& lights, Fn&& fn)
+{
+    for (int e = 0; e < cl_numvisedicts && !lights.empty(); e++)
+    {
+        const entity_t* ent = cl_visedicts[e];
+        if (litBrush(ent))
+        {
+            fn(*ent);
+        }
+    }
+}
+
+// Whether the light's box touches the model's, or a surface's of it (`c`: the light in its space).
+[[nodiscard]] bool boxReaches(const glm::vec3& c, const float r, const vec3_t mins, const vec3_t maxs)
+{
+    return c.x + r >= mins[0] && c.x - r <= maxs[0] && c.y + r >= mins[1] && c.y - r <= maxs[1] && c.z + r >= mins[2] &&
+           c.z - r <= maxs[2];
+}
+
+[[nodiscard]] bool anyReaches(const za::Vector<Light>& lights, const entity_t& ent)
+{
+    const glm::vec3 o{ent.origin[0], ent.origin[1], ent.origin[2]};
+    for (const Light& l : lights)
+    {
+        if (boxReaches(l.pos - o, l.radius, ent.model->mins, ent.model->maxs))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 // quest90: whether the lights are the last build's but for a torch's flicker (as many, each where it was within
 // flickerMove, its cone the same): the new texels may then be a frame late, and the upload, half of a build's time, is
 // left for the next frame, so the two never fall in one. A light that moves (a rocket, a flashlight), or comes or goes:
@@ -910,25 +948,18 @@ void build(bool late)
     VR_ProfileBegin("dlightmap brush");
 
     // The brush entities (doors, lifts) unturned: the lights moved into their model's space
-    for (int e = 0; e < cl_numvisedicts && !lights.empty(); e++)
+    const auto lightBrush = [&](const entity_t& ent)
     {
-        const entity_t* ent = cl_visedicts[e];
-        if (!litBrush(ent))
-        {
-            continue;
-        }
-        const qmodel_t*    m     = ent->model;
+        const qmodel_t*    m     = ent.model;
         za::Vector<Light>& local = dlightmapScratch.local;
         local.clear();
         pairs.clear();
-        const glm::vec3 o{ent->origin[0], ent->origin[1], ent->origin[2]};
+        const glm::vec3 o{ent.origin[0], ent.origin[1], ent.origin[2]};
         for (const Light& l : lights)
         {
             Light k = l;
             k.pos -= o;
-            const float r = k.radius;
-            if (k.pos.x + r < m->mins[0] || k.pos.x - r > m->maxs[0] || k.pos.y + r < m->mins[1] ||
-                k.pos.y - r > m->maxs[1] || k.pos.z + r < m->mins[2] || k.pos.z - r > m->maxs[2])
+            if (!boxReaches(k.pos, k.radius, m->mins, m->maxs))
             {
                 continue;
             }
@@ -937,19 +968,18 @@ void build(bool late)
             const msurface_t* s = m->surfaces + m->firstmodelsurface;
             for (int i = 0; i < m->nummodelsurfaces; i++, s++)
             {
-                if (k.pos.x + r < s->mins[0] || k.pos.x - r > s->maxs[0] || k.pos.y + r < s->mins[1] ||
-                    k.pos.y - r > s->maxs[1] || k.pos.z + r < s->mins[2] || k.pos.z - r > s->maxs[2])
+                if (boxReaches(k.pos, k.radius, s->mins, s->maxs))
                 {
-                    continue;
+                    pairs.pushBack({static_cast<int>(s - cl.worldmodel->surfaces), li});
                 }
-                pairs.pushBack({static_cast<int>(s - cl.worldmodel->surfaces), li});
             }
         }
         if (!local.empty())
         {
             lightPairs(local.data(), darkplaces, angle);
         }
-    }
+    };
+    forEachLitBrush(lights, lightBrush);
 
     VR_ProfileEnd();
     VR_ProfileBegin("dlightmap restore upload");
@@ -1021,17 +1051,31 @@ void gatherInputs()
     in.pushBack(vr_dlight_falloff.value != 0.f ? 1.f : 0.f);
     in.pushBack(za::clamp(vr_dlight_angle.value, 0.f, 1.f));
     in.pushBack(vr_gl_world_dlmap_reach.value);
-    for (int e = 0; e < cl_numvisedicts && !lights.empty(); e++)
+    forEachLitBrush(lights,
+                    [&](const entity_t& ent)
     {
-        const entity_t* ent = cl_visedicts[e];
-        if (litBrush(ent))
+        in.pushBack(static_cast<float>(ent.model->brush_id)); // (which: its "*N")
+        in.pushBack(ent.origin[0]);
+        in.pushBack(ent.origin[1]);
+        in.pushBack(ent.origin[2]);
+    });
+}
+
+// vr_gl_world_dlmap_views: this later view's doors and lifts the last build left out although a light reaches them.
+void checkView()
+{
+    const za::Vector<float>& in = written.builtInputs;
+    reuseStats.laterViews++;
+    forEachLitBrush(written.builtLights,
+                    [&](const entity_t& ent)
+    {
+        bool built = false;
+        for (za::SizeT i = 3; i + 3 < in.size() && !built; i += 4)
         {
-            in.pushBack(static_cast<float>(ent->model->brush_id)); // (which: its "*N")
-            in.pushBack(ent->origin[0]);
-            in.pushBack(ent->origin[1]);
-            in.pushBack(ent->origin[2]);
+            built = in[i] == static_cast<float>(ent.model->brush_id);
         }
-    }
+        reuseStats.unlitBrushes += !built && anyReaches(written.builtLights, ent) ? 1 : 0;
+    });
 }
 
 } // namespace
@@ -1040,6 +1084,10 @@ bool frame()
 {
     if (builtFrame == host_framecount)
     {
+        if (reuseStats.checkViews && frameActive)
+        {
+            checkView();
+        }
         return frameActive;
     }
     builtFrame = host_framecount;
@@ -1163,7 +1211,15 @@ void info_f()
             r.whyLights,
             r.lastChangedLight,
             r.whyInputs);
-        r = ReuseStats{};
+        if (r.checkViews)
+        {
+            Con_Printf("vr_gl_world_dlmap views: %lld later views, %lld doors a light reaches drawn without it\n",
+                       r.laterViews,
+                       r.unlitBrushes);
+        }
+        const bool checkViews = r.checkViews;
+        r                     = ReuseStats{};
+        r.checkViews          = checkViews;
     }
     {
         const UploadTimes& u = uploadTimes;
@@ -1215,6 +1271,41 @@ void info_f()
 // has baked light of its own; with `min`, a check that it is at least that (in Quake's full light: 1); `end`: the
 // verdict line "dlmap_probe: N passed, M failed".
 testkit::Tally probeTally; // seat-shared: a test's tally
+
+[[nodiscard]] glm::vec3 unpackLight(const unsigned v)
+{
+    return glm::vec3{static_cast<float>(v & 1023u),
+                     static_cast<float>((v >> 10) & 1023u),
+                     static_cast<float>((v >> 20) & 1023u)} *
+           (lightScale / 1023.f);
+}
+
+// vr_gl_world_dlmap_views 0 | 1 (tests: Misc/quakevr/dlmapviews_test.sh): count the doors a later view draws unlit
+// (vr_gl_world_dlmap_info prints them).
+void views_f()
+{
+    reuseStats.checkViews = Cmd_Argc() < 2 || Q_atof(Cmd_Argv(1)) != 0.f;
+}
+
+// vr_gl_world_dlmap_testlight x y z radius r g b (tests): one lasting light there; given again, it is that light that
+// changes; radius 0: gone.
+void testLight_f()
+{
+    if (Cmd_Argc() < 5)
+    {
+        Con_Printf("vr_gl_world_dlmap_testlight x y z radius [r g b]\n");
+        return;
+    }
+    constexpr int key = -0x5E10;
+    dlight_t*     dl  = CL_AllocDlight(key);
+    for (int k = 0; k < 3; k++)
+    {
+        dl->origin[k] = Q_atof(Cmd_Argv(1 + k));
+        dl->color[k]  = Cmd_Argc() > 5 + k ? Q_atof(Cmd_Argv(5 + k)) : 1.f;
+    }
+    dl->radius = Q_atof(Cmd_Argv(4));
+    dl->die    = dl->radius > 0.f ? 1e9f : 0.f;
+}
 
 void probe_f()
 {
@@ -1273,11 +1364,18 @@ void probe_f()
     const za::SizeT at = static_cast<za::SizeT>(y) * static_cast<za::SizeT>(lightmap_width) + static_cast<za::SizeT>(x);
     const bool      copy  = atlasValid && at < written.atlas.size();
     const unsigned  v     = copy ? written.atlas[at] : 0u;
-    const glm::vec3 light = glm::vec3{static_cast<float>(v & 1023u),
-                                      static_cast<float>((v >> 10) & 1023u),
-                                      static_cast<float>((v >> 20) & 1023u)} *
-                            (lightScale / 1023.f);
-    Con_Printf("%s: %.0f %.0f %.0f: face %d (baked light %s, texel %d %d), added light %.3f %.3f %.3f%s\n",
+    const glm::vec3 light = unpackLight(v);
+    // what the texture itself holds: behind the copy while an upload waits (flickerOnly)
+    glm::vec3 drawn{0.f};
+    if (copy && dlTexture && dlWidth == lightmap_width && dlHeight == lightmap_height)
+    {
+        za::Vector<unsigned>& read = dlightmapScratch.texels;
+        read.assign(written.atlas.size(), 0u);
+        bindLightmap();
+        VR_GLGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_INT_2_10_10_10_REV, read.data());
+        drawn = unpackLight(read[at]);
+    }
+    Con_Printf("%s: %.0f %.0f %.0f: face %d (baked light %s, texel %d %d), added light %.3f %.3f %.3f, the texture's %.3f %.3f %.3f%s\n",
                name,
                p.x,
                p.y,
@@ -1289,6 +1387,9 @@ void probe_f()
                light.x,
                light.y,
                light.z,
+               drawn.x,
+               drawn.y,
+               drawn.z,
                copy ? "" : " (no copy of the texture: not active)");
     if (checking)
     {
@@ -1349,6 +1450,8 @@ void registerCommands()
     Cmd_AddCommand("vr_gl_world_dlmap_info", info_f);
     Cmd_AddCommand("vr_gl_world_dlmap_probe", probe_f);
     Cmd_AddCommand("vr_gl_world_dlmap_verify", verify_f);
+    Cmd_AddCommand("vr_gl_world_dlmap_views", views_f);
+    Cmd_AddCommand("vr_gl_world_dlmap_testlight", testLight_f);
 }
 
 } // namespace qvr::dlightmap
