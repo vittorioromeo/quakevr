@@ -16121,4 +16121,9 @@ scratch/hub/wetlook_*.png.
   vr_drips_rain (0.6) times the root of the rain in vr_drips_rain_time (8 s), dry under a roof in vr_drips_rain_dry (8 s).
   The coat (vr_wounds) and the drips follow it. A swim's wetness dries down to the rain's. At most 64 things, within 1000
   units; drops share vr_drips_max. Other players' copies are as wet as their entity, on each client by itself.
+- **Cost** (both eyes at 2048x2048, ThinLTO, alone, against ccf2731288). At the lake, the GPU at a steady full clock: all
+  the rain 0.14 ms (0.05 before), of it the wet ground 0.13, the rings and the lights mirrored 0.01 each. The headset pace
+  lets the GPU change its clock by a factor of two between readings, so the other spots have no such number: in the rain at
+  the low clock (about 4.8 ms a frame) old and new read within 0.1 ms, over the floor the new one 0.1 to 0.4 more. A
+  difference of a whole ms there is the clock (bloom moves with it), not the rain. CPU: vr_drips 0.003 ms more, 0.015 with 12 grunts wet.
 - weather_test: his four textures' levels and the slider's run, the edges, a taken torch's reflection, wet in the open, dry under a roof, nothing with Rain off.
