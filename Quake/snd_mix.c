@@ -849,7 +849,12 @@ static void SND_PaintChannelFrom8 (channel_t *ch, sfxcache_t *sc, int count, int
 	int		i;
 
 	// QVR BEGIN: louder than full (protocol.h SND_LOUD): past the scale table's top, its sums directly
-	if (ch->master_vol > 255 && (ch->leftvol > 255 || ch->rightvol > 255))
+	const int cap = S_CHAN8CAP (ch); // QVR: soundmix: full (255) times its category's gain (none past full: SND_LOUD)
+	if (ch->leftvol > cap)
+		ch->leftvol = cap;
+	if (ch->rightvol > cap)
+		ch->rightvol = cap;
+	if (ch->leftvol > 255 || ch->rightvol > 255) // QVR: louder than full, or its category made louder (soundmix)
 	{	// QVR: louder than full (protocol.h SND_LOUD): past the scale table's top, its sums directly
 		const int lv = (int) (ch->leftvol * 256 * sfxvolume.value);
 		const int rv = (int) (ch->rightvol * 256 * sfxvolume.value);

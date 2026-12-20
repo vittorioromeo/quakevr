@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "4e7687d87c491f24")
+#pragma detect_mismatch("qvr_tunables_table", "04e06261cc420f4c")
 #endif
 
 namespace qvr
@@ -38,7 +38,7 @@ inline constexpr Tunable vr_drips_blood_ragdoll{"vr_drips_blood_ragdoll", "20", 
 inline constexpr Tunable vr_drips_blood_hit{"vr_drips_blood_hit", "1", tunableValue("1")};
 inline constexpr Tunable vr_drips_blood_marks{"vr_drips_blood_marks", "0.25", tunableValue("0.25")};
 #else
-extern Tunable tunables[3911]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3926]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_drips_rate = tunables[3082];
 inline constexpr Tunable& vr_drips_curve = tunables[3083];
 inline constexpr Tunable& vr_drips_dry_motion = tunables[3084];

@@ -883,7 +883,8 @@ za::Vector<Item>               pageMg3WeaponTests();
 za::Vector<Item>               pageSpawnWeapons();
 extern int                     testsPageSpawn;
 #ifndef QVR_RELEASE
-[[nodiscard]] za::Vector<Item> pageTunables(); // (vr_menu_tunables.inc)
+[[nodiscard]] za::Vector<Item> pageTunables();   // (vr_menu_tunables.inc)
+[[nodiscard]] za::Vector<Item> pageSoundMixer(); // (vr_menu_soundmix.inc: the Sound Mixer, vr_soundmix.cpp)
 template <int Depth>
 [[nodiscard]] za::Vector<Item> pageTunablesAt();   // a Tunables submenu, Depth pages below it
 [[nodiscard]] const char* tunablesTitle(int page); // a Tunables submenu's page: its name, over it (nullptr: not one)

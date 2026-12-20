@@ -700,6 +700,8 @@ Quake/vr/vr_lightning.cpp|scene ClientScene The map's storm, one sky and one clo
 Quake/vr/vr_lightning_test.cpp|scene ClientScene The storm's test, one at a time, gone with its map.
 Quake/vr/vr_thundersound.cpp|scene ClientScene The thunder at the one listener, stopped with the map.
 Quake/vr/vr_windsound.cpp|scene ClientScene The wind's looping voices at the one listener, stopped with the map.
+Quake/vr/vr_soundmix.cpp|scene ClientScene The Sound Mixer's rules read, Mute and Solo and meters for the one sound output, cleared with the map.
+Quake/vr/vr_soundmix_test.cpp|scene ClientScene vr_soundmix_test's steps and measurements for the one sound output, cleared with the map.
 Quake/vr/vr_treesway.cpp|scene ClientScene The roots and swings of the map's boughs, found as the brush models' vertices are made.
 Quake/vr/vr_treeboughs.cpp|scene ClientScene The map's boughs pushed, cut and burnt: one set of trees for all local views.
 Quake/vr/vr_treeboughs.cpp|device Device The one GL context's texture of the boughs' cells.

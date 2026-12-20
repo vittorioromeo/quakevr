@@ -110,6 +110,7 @@
 #include "vr_texstudio.hpp"
 #include "vr_weather.hpp"
 #include "vr_weatherstudio.hpp"
+#include "vr_soundmix.hpp"
 #include "vr_anchor.hpp"
 #include "vr_kickcancel.hpp"
 #include "vr_adtank.hpp"
@@ -2749,6 +2750,7 @@ extern "C" void VR_ClientInit()
     agarmor::init();   // the armed humanoids' armour shells (vr_agarmor.cpp): vr_agarmor_info, _check, _rebuild, _set
     texstudio::init(); // vr_texstudio: the Texture Tweaks window (vr_texstudio_window.cpp)
     weatherstudio::init();       // vr_weatherstudio: the Weather Studio (vr_weatherstudio.cpp)
+    soundmix::init();            // vr_soundmix_*: the Sound Mixer's commands (vr_soundmix.cpp)
     weather::registerCommands(); // vr_weather, vr_rain_info: the map's rain (vr_weather.cpp)
     armourstudio::init(); // the Armour Studio (vr_armourstudio.cpp): vr_armourstudio, _close, _save, _undo, _reset_*; vr_armour_test
     menupause::init(); // vr_menupause_test: the menu holds the player's animations (vr_menupause.cpp)

@@ -8,12 +8,14 @@
 
 extern "C"
 {
-    int      S_KnownSfxCount(void);                                    // snd_dma.c (vr_limits)
-    int      S_KnownSfxMax(void);                                      // snd_dma.c
-    void     S_SfxMemory(int* loaded, int* heldBytes, int* fullBytes); // snd_dma.c (vr_snd_bench)
-    void     S_FlushSfxNamed(qboolean (*match)(
+    int           S_KnownSfxCount(void); // snd_dma.c (vr_limits)
+    int           S_KnownSfxMax(void);   // snd_dma.c
+    int           S_KnownSfxSlots(void); // snd_dma.c: the slots in use (soundmix)
+    struct sfx_s* S_KnownSfxAt(int i);   // snd_dma.c: one (a forgotten one's name empty)
+    void          S_SfxMemory(int* loaded, int* heldBytes, int* fullBytes); // snd_dma.c (vr_snd_bench)
+    void          S_FlushSfxNamed(qboolean (*match)(
         const char* name)); // snd_dma.c: the matching sounds' samples freed, loaded again as they next play (vr_voice)
-    void     BGM_Pause(void);               // bgmusic.c (bgmusic.h: the runtime's menu pausing the game)
-    void     BGM_Resume(void);              // bgmusic.c
-    qboolean BGM_TrackAvailable(int track); // bgmusic.c: whether that track would play (vr_progs.cpp)
+    void          BGM_Pause(void);               // bgmusic.c (bgmusic.h: the runtime's menu pausing the game)
+    void          BGM_Resume(void);              // bgmusic.c
+    qboolean      BGM_TrackAvailable(int track); // bgmusic.c: whether that track would play (vr_progs.cpp)
 }

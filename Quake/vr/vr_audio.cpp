@@ -1672,8 +1672,8 @@ void selectVoices(int time)
         const glm::vec3 d{ch->origin[0] - L.listener.pos.x,
                           ch->origin[1] - L.listener.pos.y,
                           ch->origin[2] - L.listener.pos.z};
-        const float     falloff  = 1.f - glm::length(d) * ch->dist_mult;
-        float           priority = static_cast<float>(ch->master_vol) * falloff;
+        const float     falloff = 1.f - glm::length(d) * ch->dist_mult;
+        float priority = static_cast<float>(ch->master_vol) * falloff * ch->mixgain; // (soundmix: a muted one none)
         if (priority <= 0.f)
         {
             continue;
@@ -1827,9 +1827,9 @@ VoiceInput channelInput(int c, int v, const Features& f, float volume)
     VoiceInput       in;
     in.pos              = geom::vec(ch->origin);
     const float falloff = za::max(0.f, 1.f - glm::length(in.pos - L.listener.pos) * ch->dist_mult * falloffScale());
-    in.gain             = static_cast<float>(ch->master_vol) * falloff * volume;
-    in.attached         = handOf(ch) >= 0;
-    in.pitch            = S_CHANPITCH(ch);
+    in.gain = static_cast<float>(ch->master_vol) * falloff * volume * ch->mixgain; // (soundmix: its category's gain)
+    in.attached = handOf(ch) >= 0;
+    in.pitch    = S_CHANPITCH(ch);
     if (c < dynamicChannels && L.follow[c].active && vr_snd_follow.value != 0.f)
     {
         in.vel = L.follow[c].vel;
@@ -3414,9 +3414,10 @@ void shadowRender(Shadow& sh, int count)
         const bool   wide     = sc->width == 2;
         const bool   uncapped = wide || ch->master_vol > 255; // (louder than full: SND_LOUD, as SND_PaintChannelFrom8)
         const short* full     = fullBand == 2 ? fullBandData(sc) : nullptr; // (as SND_PaintChannelFull)
-        const float  lv   = static_cast<float>(uncapped ? ch->leftvol : za::min(ch->leftvol, 255)) * sfxvolume.value;
-        const float  rv   = static_cast<float>(uncapped ? ch->rightvol : za::min(ch->rightvol, 255)) * sfxvolume.value;
-        const int    loop = sc->loopstart >= 0 && sc->loopstart < sc->length ? sc->loopstart : -1;
+        const float lv = static_cast<float>(uncapped ? ch->leftvol : za::min(ch->leftvol, S_CHAN8CAP(ch))) * sfxvolume.value;
+        const float rv   = static_cast<float>(uncapped ? ch->rightvol : za::min(ch->rightvol, S_CHAN8CAP(ch))) *
+                           sfxvolume.value;
+        const int   loop = sc->loopstart >= 0 && sc->loopstart < sc->length ? sc->loopstart : -1;
         for (int i = 0; i < count; i++)
         {
             if (s.pos >= sc->length)

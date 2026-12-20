@@ -35,6 +35,9 @@ void S_SfxMemory (int *loaded, int *heldBytes, int *fullBytes)
 	}
 }
 int S_KnownSfxMax (void) { return MAX_SFX; }
+// QVR: soundmix: the known sounds' slots in turn (a forgotten one's name empty), for the Sound Mixer's check and examples
+int S_KnownSfxSlots (void) { return num_sfx; }
+sfx_t *S_KnownSfxAt (int i) { return i >= 0 && i < num_sfx ? &known_sfx[i] : NULL; }
 
 // QVR: the samples of the sounds `match` names freed (the pool's mix joined first): each loads again as it next plays,
 // a playing one at the next S_Update (vr_voice: the player's voice made again at its new settings)

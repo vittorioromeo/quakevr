@@ -362,6 +362,8 @@ static sfx_t *S_FindName (const char *name, qboolean pin) // QVR: pinned: never 
 	S_MixCheckAt (__FILE__, __LINE__); // QVR: a slot named only joined (S_PrecacheLoaded; a development build ends here)
 	sfx = &known_sfx[i];
 	q_strlcpy (sfx->name, name, sizeof(sfx->name));
+	sfx->mixgen = 0; // QVR: soundmix: its categories looked up again (a slot renamed)
+	sfx->mixpeak = 0.f; // QVR: soundmix
 	sfx_pinned[i] = pin; // QVR: pinned: never forgotten
 
 	return sfx;
@@ -531,8 +533,47 @@ spatializes a channel
 =================
 */
 static void SND_SpatializeOne (channel_t *ch); // QVR: SND_Spatialize: each seat listener (below)
+// QVR BEGIN: soundmix: the Sound Mixer's gain (vr/vr_soundmix.cpp)
+static void SND_SpatializeSeats (channel_t *ch); // QVR: soundmix (below)
 
+// QVR: soundmix: the player's own sound (his entity's; a seat's player's in splitscreen, the desk player's): the Sound
+// Mixer's "when the player plays it" category (quakevr/data/sound_categories.txt)
+int S_ChannelOwn (const channel_t *ch)
+{
+	int i;
+	if (ch->entnum <= 0)
+		return 0;
+	if (ch->entnum == S_ListenerEntity ())
+		return 1;
+	for (i = 0; i < snd_seatlisteners; i++)
+		if (ch->entnum == snd_seatent[i])
+			return 1;
+	return snd_deskmode && ch->entnum == snd_desk.ent;
+}
+
+// QVR: soundmix: the listener's own entity (the view entity; 0 none): the mixer's own examples
+int S_ListenerEntity (void)
+{
+	return cl.viewentity;
+}
+
+// QVR: soundmix: the volumes at the ear times the channel's category's gain (the Sound Mixer, vr/vr_soundmix.cpp); the
+// painters cap an 8-bit sound at full times it (S_CHAN8CAP), as they capped it at full. Each frame (S_Update), so a
+// loop follows the slider; the spatial voices read mixgain (vr/vr_audio.cpp channelInput): dry and reverb together.
 void SND_Spatialize (channel_t *ch)
+{
+	float g;
+	SND_SpatializeSeats (ch);
+	g = VR_SndMixGain (ch);
+	ch->mixgain = g;
+	if (g == 1.f)
+		return;
+	ch->leftvol = (int) (ch->leftvol * g);
+	ch->rightvol = (int) (ch->rightvol * g);
+}
+// QVR END
+
+static void SND_SpatializeSeats (channel_t *ch)
 // QVR BEGIN: splitscreen: seats in tiles: from each seat's listener, the loudest kept (the nearest...
 {
 	// QVR: splitscreen: seats in tiles: from each seat's listener, the loudest kept (the nearest seat hears it best)
@@ -588,7 +629,7 @@ static void SND_SpatializeOne (channel_t *ch)
 		return;
 
 // anything coming from the view entity will always be full volume
-	if (ch->entnum == cl.viewentity)
+	if (ch->entnum == S_ListenerEntity ()) // QVR: soundmix: (the view entity read in one place)
 	{
 		ch->leftvol = ch->master_vol;
 		ch->rightvol = ch->master_vol;
@@ -986,6 +1027,8 @@ static void S_UpdateAmbientSounds (void)
 		}
 
 		chan->leftvol = chan->rightvol = chan->master_vol = (int) levels[ambient_channel];
+		chan->mixgain = VR_SndMixGain (chan); // QVR: soundmix: the place's own sounds (ambient: water, wind, slime, lava)
+		chan->leftvol = chan->rightvol = (int) (chan->master_vol * chan->mixgain); // QVR: soundmix
 		chan->seat = -1; // QVR: seatlocal: the place's own (wind, water): no seat's pad rumbles with it
 	}
 }
@@ -1186,6 +1229,7 @@ void S_Update (vec3_t origin, vec3_t forward, vec3_t right, vec3_t up)
 			}
 		}
 	}
+	VR_SndMixMeter (); // QVR: soundmix: the Sound Mixer's meters (vr/vr_soundmix.cpp)
 
 //
 // debugging output

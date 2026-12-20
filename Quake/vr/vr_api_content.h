@@ -73,7 +73,11 @@ extern "C"
         channel_t* ch); // start of SND_Spatialize: nonzero if it set the volumes (a hand's sound); moves a sound following its entity
     int VR_SndHandOf(const channel_t* ch,
                      float* hand); // snd_show 2: the hand (0 main, 1 off; -1 not a hand's) a channel plays from, `hand` its place
-    void        VR_SndStarted(channel_t* ch);        // end of S_StartSound: a new sound on the channel
+    void VR_SndStarted(channel_t* ch); // end of S_StartSound: a new sound on the channel
+    // The Sound Mixer (vr_soundmix.cpp): the channel's category's gain now (its dB, mute and solo; 1 as made), and the
+    // meters' look at the channels once a frame (S_Update, after they are spatialized).
+    float       VR_SndMixGain(const channel_t* ch);
+    void        VR_SndMixMeter(void);
     const char* VR_MenuLocalSound(const char* name); // S_LocalSound: the sound to play for `name` (a world UI panel's
                                                      // own computer sounds for the menu's: vr_menuui.cpp; else name)
     int VR_SndShot(int          entnum,
