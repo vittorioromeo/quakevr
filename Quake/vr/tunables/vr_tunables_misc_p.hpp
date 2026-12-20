@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "04e06261cc420f4c")
+#pragma detect_mismatch("qvr_tunables_table", "e57bebe420b64584")
 #endif
 
 namespace qvr
@@ -73,65 +73,65 @@ inline constexpr Tunable vr_promote_extreme_normal{"vr_promote_extreme_normal", 
 inline constexpr Tunable vr_promote_extreme_hard{"vr_promote_extreme_hard", "0.55", tunableValue("0.55")};
 inline constexpr Tunable vr_promote_extreme_nightmare{"vr_promote_extreme_nightmare", "0.65", tunableValue("0.65")};
 #else
-extern Tunable tunables[3926]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_parallax_depth_distance = tunables[79];
-inline constexpr Tunable& vr_posestudio_reach = tunables[105];
-inline constexpr Tunable& vr_player_stepsize = tunables[130];
-inline constexpr Tunable& vr_pent_glow = tunables[263];
-inline constexpr Tunable& vr_pent_glow_light = tunables[264];
-inline constexpr Tunable& vr_physsound_impact = tunables[351];
-inline constexpr Tunable& vr_physsound_min_speed = tunables[352];
-inline constexpr Tunable& vr_physsound_full_speed = tunables[353];
-inline constexpr Tunable& vr_physsound_interval = tunables[354];
-inline constexpr Tunable& vr_physsound_bodies = tunables[355];
-inline constexpr Tunable& vr_physsound_living = tunables[356];
-inline constexpr Tunable& vr_physsound_body_min_speed = tunables[357];
-inline constexpr Tunable& vr_physsound_scrape = tunables[358];
-inline constexpr Tunable& vr_physsound_scrape_min = tunables[359];
-inline constexpr Tunable& vr_physsound_scrape_full = tunables[360];
-inline constexpr Tunable& vr_pickup_float_grace_time = tunables[373];
-inline constexpr Tunable& vr_pickup_float_grace_swat = tunables[374];
-inline constexpr Tunable& vr_pain_haptics = tunables[1252];
-inline constexpr Tunable& vr_pole_grip_turn = tunables[1658];
-inline constexpr Tunable& vr_prop_throw_damage_mult = tunables[1675];
-inline constexpr Tunable& vr_player_gore_stream_chance = tunables[3105];
-inline constexpr Tunable& vr_player_gore_stream_time = tunables[3106];
-inline constexpr Tunable& vr_player_gore_stream_max = tunables[3107];
-inline constexpr Tunable& vr_player_gore_drip_rate = tunables[3108];
-inline constexpr Tunable& vr_player_gore_splash_amount = tunables[3109];
-inline constexpr Tunable& vr_player_gore_eye_clear = tunables[3110];
-inline constexpr Tunable& vr_pad_cursor = tunables[3273];
-inline constexpr Tunable& vr_pad_cursor_speed = tunables[3274];
-inline constexpr Tunable& vr_pad_cursor_accel = tunables[3275];
-inline constexpr Tunable& vr_pad_cursor_accel_time = tunables[3276];
-inline constexpr Tunable& vr_pad_cursor_curve = tunables[3277];
-inline constexpr Tunable& vr_pad_cursor_deadzone = tunables[3278];
-inline constexpr Tunable& vr_pad_holster_cursor_speed = tunables[3279];
-inline constexpr Tunable& vr_pad_wheel_deadzone = tunables[3280];
-inline constexpr Tunable& vr_prone_roll_time = tunables[3356];
-inline constexpr Tunable& vr_prone_roll_hyst = tunables[3357];
-inline constexpr Tunable& vr_prone_roll_pouch = tunables[3358];
-inline constexpr Tunable& vr_prone_roll_hands = tunables[3359];
-inline constexpr Tunable& vr_prone_roll_min_sure = tunables[3360];
-inline constexpr Tunable& vr_prone_roll_yaw = tunables[3361];
-inline constexpr Tunable& vr_prone_back_rise_eye = tunables[3362];
-inline constexpr Tunable& vr_prone_back_pitch = tunables[3363];
-inline constexpr Tunable& vr_prone_back_clear_pitch = tunables[3364];
-inline constexpr Tunable& vr_prone_back_settle = tunables[3365];
-inline constexpr Tunable& vr_prone_back_hip_floor = tunables[3366];
-inline constexpr Tunable& vr_prone_back_neck = tunables[3367];
-inline constexpr Tunable& vr_promote_rare_easy = tunables[3840];
-inline constexpr Tunable& vr_promote_rare_normal = tunables[3841];
-inline constexpr Tunable& vr_promote_rare_hard = tunables[3842];
-inline constexpr Tunable& vr_promote_rare_nightmare = tunables[3843];
-inline constexpr Tunable& vr_promote_common_easy = tunables[3844];
-inline constexpr Tunable& vr_promote_common_normal = tunables[3845];
-inline constexpr Tunable& vr_promote_common_hard = tunables[3846];
-inline constexpr Tunable& vr_promote_common_nightmare = tunables[3847];
-inline constexpr Tunable& vr_promote_extreme_easy = tunables[3848];
-inline constexpr Tunable& vr_promote_extreme_normal = tunables[3849];
-inline constexpr Tunable& vr_promote_extreme_hard = tunables[3850];
-inline constexpr Tunable& vr_promote_extreme_nightmare = tunables[3851];
+extern Tunable tunables[3928]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_parallax_depth_distance = tunables[81];
+inline constexpr Tunable& vr_posestudio_reach = tunables[107];
+inline constexpr Tunable& vr_player_stepsize = tunables[132];
+inline constexpr Tunable& vr_pent_glow = tunables[265];
+inline constexpr Tunable& vr_pent_glow_light = tunables[266];
+inline constexpr Tunable& vr_physsound_impact = tunables[353];
+inline constexpr Tunable& vr_physsound_min_speed = tunables[354];
+inline constexpr Tunable& vr_physsound_full_speed = tunables[355];
+inline constexpr Tunable& vr_physsound_interval = tunables[356];
+inline constexpr Tunable& vr_physsound_bodies = tunables[357];
+inline constexpr Tunable& vr_physsound_living = tunables[358];
+inline constexpr Tunable& vr_physsound_body_min_speed = tunables[359];
+inline constexpr Tunable& vr_physsound_scrape = tunables[360];
+inline constexpr Tunable& vr_physsound_scrape_min = tunables[361];
+inline constexpr Tunable& vr_physsound_scrape_full = tunables[362];
+inline constexpr Tunable& vr_pickup_float_grace_time = tunables[375];
+inline constexpr Tunable& vr_pickup_float_grace_swat = tunables[376];
+inline constexpr Tunable& vr_pain_haptics = tunables[1254];
+inline constexpr Tunable& vr_pole_grip_turn = tunables[1660];
+inline constexpr Tunable& vr_prop_throw_damage_mult = tunables[1677];
+inline constexpr Tunable& vr_player_gore_stream_chance = tunables[3107];
+inline constexpr Tunable& vr_player_gore_stream_time = tunables[3108];
+inline constexpr Tunable& vr_player_gore_stream_max = tunables[3109];
+inline constexpr Tunable& vr_player_gore_drip_rate = tunables[3110];
+inline constexpr Tunable& vr_player_gore_splash_amount = tunables[3111];
+inline constexpr Tunable& vr_player_gore_eye_clear = tunables[3112];
+inline constexpr Tunable& vr_pad_cursor = tunables[3275];
+inline constexpr Tunable& vr_pad_cursor_speed = tunables[3276];
+inline constexpr Tunable& vr_pad_cursor_accel = tunables[3277];
+inline constexpr Tunable& vr_pad_cursor_accel_time = tunables[3278];
+inline constexpr Tunable& vr_pad_cursor_curve = tunables[3279];
+inline constexpr Tunable& vr_pad_cursor_deadzone = tunables[3280];
+inline constexpr Tunable& vr_pad_holster_cursor_speed = tunables[3281];
+inline constexpr Tunable& vr_pad_wheel_deadzone = tunables[3282];
+inline constexpr Tunable& vr_prone_roll_time = tunables[3358];
+inline constexpr Tunable& vr_prone_roll_hyst = tunables[3359];
+inline constexpr Tunable& vr_prone_roll_pouch = tunables[3360];
+inline constexpr Tunable& vr_prone_roll_hands = tunables[3361];
+inline constexpr Tunable& vr_prone_roll_min_sure = tunables[3362];
+inline constexpr Tunable& vr_prone_roll_yaw = tunables[3363];
+inline constexpr Tunable& vr_prone_back_rise_eye = tunables[3364];
+inline constexpr Tunable& vr_prone_back_pitch = tunables[3365];
+inline constexpr Tunable& vr_prone_back_clear_pitch = tunables[3366];
+inline constexpr Tunable& vr_prone_back_settle = tunables[3367];
+inline constexpr Tunable& vr_prone_back_hip_floor = tunables[3368];
+inline constexpr Tunable& vr_prone_back_neck = tunables[3369];
+inline constexpr Tunable& vr_promote_rare_easy = tunables[3842];
+inline constexpr Tunable& vr_promote_rare_normal = tunables[3843];
+inline constexpr Tunable& vr_promote_rare_hard = tunables[3844];
+inline constexpr Tunable& vr_promote_rare_nightmare = tunables[3845];
+inline constexpr Tunable& vr_promote_common_easy = tunables[3846];
+inline constexpr Tunable& vr_promote_common_normal = tunables[3847];
+inline constexpr Tunable& vr_promote_common_hard = tunables[3848];
+inline constexpr Tunable& vr_promote_common_nightmare = tunables[3849];
+inline constexpr Tunable& vr_promote_extreme_easy = tunables[3850];
+inline constexpr Tunable& vr_promote_extreme_normal = tunables[3851];
+inline constexpr Tunable& vr_promote_extreme_hard = tunables[3852];
+inline constexpr Tunable& vr_promote_extreme_nightmare = tunables[3853];
 #endif
 
 } // namespace qvr

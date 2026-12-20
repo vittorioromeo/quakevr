@@ -219,6 +219,7 @@ void startCapture(bool game)
     c.outPeak    = 0.f;
     c.outClipped = 0;
     c.minGain    = 1.f;
+    c.limited    = 0;
     c.running    = true;
     if (game)
     {

@@ -1598,6 +1598,14 @@ float falloffScale()
     return za::clamp(vr_snd_falloff.value, 0.f, 4.f);
 }
 
+// vr_snd_spatial_level: the spatial voices' level (dB; direct and reverb alike), so that with vr_snd_hrtf_gain's boost
+// over Quake's panning the world stays at Quake's level and the loudest sounds (your own gun) keep the mix's headroom:
+// archive or ROUND28, "gunbalance".
+float spatialLevel()
+{
+    return za::pow(10.f, za::clamp(vr_snd_spatial_level.value, -24.f, 12.f) / 20.f);
+}
+
 } // namespace
 
 // A sound's place a little into a wall or the floor (a prop knocking: its contact; a hold the hand takes; a shot's
@@ -1827,7 +1835,8 @@ VoiceInput channelInput(int c, int v, const Features& f, float volume)
     VoiceInput       in;
     in.pos              = geom::vec(ch->origin);
     const float falloff = za::max(0.f, 1.f - glm::length(in.pos - L.listener.pos) * ch->dist_mult * falloffScale());
-    in.gain = static_cast<float>(ch->master_vol) * falloff * volume * ch->mixgain; // (soundmix: its category's gain)
+    in.gain = static_cast<float>(ch->master_vol) * falloff * volume * ch->mixgain * // (soundmix: its category's gain)
+              spatialLevel();
     in.attached = handOf(ch) >= 0;
     in.pitch    = S_CHANPITCH(ch);
     if (c < dynamicChannels && L.follow[c].active && vr_snd_follow.value != 0.f)
@@ -1998,7 +2007,9 @@ void finishCapture(Capture& c, bool game)
         path.cStr());
     if (game)
     {
-        Con_Printf("  the game-time limiter: deepest %.1f dB\n", c.minGain > 0.f ? 20.f * za::log10(c.minGain) : -200.f);
+        Con_Printf("  the game-time limiter: deepest %.1f dB, 0.5 dB or more off %.1f%% of the time\n",
+                   c.minGain > 0.f ? 20.f * za::log10(c.minGain) : -200.f,
+                   c.left.empty() ? 0.0 : 100.0 * c.limited / static_cast<double>(c.left.size()));
         c.left.clear();
         c.right.clear();
         return;
@@ -2862,6 +2873,9 @@ void configureBus(BusLimiter& b, int rate, float stretch)
     b.gain    = 1.f;
 }
 
+// A gain the captures count as the limiter acting: 0.5 dB or more off (vr_snd_capture*: how often it acts).
+constexpr float limitedGain = 0.94406088f;
+
 // One sample through the limiter: `l` and `r` in, the one from its look-ahead back out at the gain it needs.
 void limitStep(BusLimiter& b, float& l, float& r, float peak, float threshold)
 {
@@ -3026,6 +3040,7 @@ extern "C" void VR_SndLimit(portable_samplepair_t* buffer, int count)
             if (i < measured)
             {
                 c.minGain = za::min(c.minGain, b.gain);
+                c.limited += b.gain < limitedGain ? 1 : 0;
             }
         }
         const int li = static_cast<int>(l);
@@ -3101,6 +3116,7 @@ extern "C" void VR_SndGameMix(const portable_samplepair_t* buffer, int count)
             c.left.pushBack(l / 256.f);
             c.right.pushBack(r / 256.f);
             c.minGain = za::min(c.minGain, b.gain);
+            c.limited += b.gain < limitedGain ? 1 : 0;
         }
         if (w.file)
         {

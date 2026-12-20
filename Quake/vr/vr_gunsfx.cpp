@@ -41,6 +41,8 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Pow.hpp"
+#include "tunables/vr_tunables_misc_g.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
@@ -464,6 +466,9 @@ void shot(const ShotSound& s, int entnum, int entchannel, const float* origin, f
         *pitch *= 1.f + rand11() * pct;
         *fvol *= 1.f + rand11() * pct * 0.5f;
     }
+    // A shot with its layers as loud as Quake's bare shot (vr_gunsfx_level: their thump and tail had made a layered
+    // shot 2-5 dB louder than its sound: ROUND28, "gunbalance"), yours and the monsters' alike.
+    *fvol *= za::pow(10.f, za::clamp(vr_gunsfx_level.value, -24.f, 12.f) / 20.f);
     LastShot& last = sfxSeat().state.lastShot;
     last           = LastShot{s.name, nullptr, nullptr, nullptr, {}, *pitch, *fvol, last.count + 1};
 
