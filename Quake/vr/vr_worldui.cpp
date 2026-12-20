@@ -104,6 +104,25 @@ constexpr int canvasMaxWidth = 4096;
 }
 constexpr float facingDot = 0.2f; // the pointer meets the face at least this square on (the cosine of its slant)
 
+// Why a panel was drawn afresh (vr_worldui_redraws), the first that holds in this order.
+enum class RedrawReason
+{
+    First,    // never drawn yet
+    Settings, // a cvar changed, any one
+    Menu,     // its own menu's state: page, row, scroll, drop-down (worldLook)
+    Held,     // a click on it went down or up
+    Pointer,  // a pointer came, left or moved over it
+    Timer,    // nothing changed: vr_worldui_refresh
+    Count
+};
+constexpr const char* redrawReasonNames[] = {"first", "settings", "menu", "held", "pointer", "timer"};
+
+// What goes into a panel's look, apart (for the reason alone).
+struct LookParts
+{
+    unsigned settings{0}, menu{0}, pointer{0}, held{0};
+};
+
 struct Panel
 {
     glm::vec3  origin{0.f};
@@ -136,9 +155,12 @@ struct Panel
     bool                            added{false}; // vr_worldui_add's (kept over the map's reading)
     // Drawn again only when something it shows changed (look: the settings, its menu's selection and scroll, the
     // pointers on it), or every vr_worldui_refresh seconds (anything else).
-    unsigned look{0};
-    double   drawnAt{-1e9};
-    int      redraws{0};
+    unsigned                                              look{0};
+    double                                                drawnAt{-1e9};
+    int                                                   redraws{0};
+    LookParts                                             lookParts{};
+    za::Array<int, static_cast<int>(RedrawReason::Count)> redrawsBy{}; // vr_worldui_redraws: how many for each reason
+    double                                                redrawMs{0.0}, redrawWorstMs{0.0}; // ... and their CPU time
     // (idlecost) Found hidden behind a wall (seenFrom) with this look from this eye: not traced again until either
     // changes (the eye by more than hiddenMoved).
     unsigned  hiddenLook{0};
@@ -1135,13 +1157,16 @@ void render()
         bool     held = false;
         unsigned look = (cvar_changes * 2654435761u) ^ (p.bindScreen ? bindsetup::worldLook() : menu::worldLook(i)) ^
                         (static_cast<unsigned>(canvasWide) << 20) ^ (vrActive() ? 0x5bd1e995u : 0u);
+        LookParts parts{cvar_changes, look ^ (cvar_changes * 2654435761u), 0u, 0u}; // (the reason's, not the decision's)
         for (const Pointer& ptr : st.ptrs)
         {
             held = held || (ptr.held && ptr.heldPanel == i);
             if (ptr.hit.valid && ptr.hit.panel == i)
             {
                 const int at = static_cast<int>(ptr.hit.face.x * 512.f) * 4096 + static_cast<int>(ptr.hit.face.y * 512.f);
-                look = (look ^ static_cast<unsigned>(at + 1) ^ (ptr.held ? 0x80000000u : 0u)) * 16777619u;
+                look          = (look ^ static_cast<unsigned>(at + 1) ^ (ptr.held ? 0x80000000u : 0u)) * 16777619u;
+                parts.pointer = (parts.pointer ^ static_cast<unsigned>(at + 1)) * 16777619u;
+                parts.held    = parts.held * 2u + (ptr.held ? 2u : 1u);
             }
         }
         const float refresh = vr_worldui_refresh.value;
@@ -1166,6 +1191,16 @@ void render()
             }
             continue;
         }
+        const RedrawReason reason = !p.drawn                                 ? RedrawReason::First
+                                    : parts.settings != p.lookParts.settings ? RedrawReason::Settings
+                                    : parts.menu != p.lookParts.menu         ? RedrawReason::Menu
+                                    : parts.held != p.lookParts.held && parts.pointer && p.lookParts.pointer
+                                        ? RedrawReason::Held
+                                    : look != p.look ? RedrawReason::Pointer
+                                                     : RedrawReason::Timer;
+        const double       began  = profile::nowSeconds();
+        p.redrawsBy[static_cast<int>(reason)]++;
+        p.lookParts = parts;
         p.hiddenEye = glm::vec3{1e9f};
         p.look      = look;
         p.drawnAt   = realtime;
@@ -1249,6 +1284,10 @@ void render()
         }
         gfx::end2D();
         p.drawn = true;
+
+        const double ms = (profile::nowSeconds() - began) * 1000.0;
+        p.redrawMs += ms;
+        p.redrawWorstMs = za::max(p.redrawWorstMs, ms);
     }
 }
 
@@ -1586,6 +1625,29 @@ void dump_f()
                    row,
                    setting ? setting->name : "-",
                    setting ? setting->string : "");
+    }
+}
+
+// vr_worldui_redraws [reset]: how often each of the map's panels was drawn afresh, why, and what it took the main thread.
+void redraws_f()
+{
+    for (int i = 0; i < static_cast<int>(st.panels.size()); i++)
+    {
+        Panel& p = st.panels[i];
+        if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "reset"))
+        {
+            p.redrawsBy = {};
+            p.redrawMs = p.redrawWorstMs = 0.0;
+            continue;
+        }
+        int total = 0;
+        Con_Printf("WORLDUI_REDRAWS %d \"%s\":", i, p.pageName.cStr());
+        for (int r = 0; r < static_cast<int>(RedrawReason::Count); r++)
+        {
+            Con_Printf(" %s %d", redrawReasonNames[r], p.redrawsBy[r]);
+            total += p.redrawsBy[r];
+        }
+        Con_Printf("; %d in all, mean %.2f ms, worst %.2f ms\n", total, total ? p.redrawMs / total : 0.0, p.redrawWorstMs);
     }
 }
 
@@ -5354,6 +5416,7 @@ void registerCommands()
 {
     Cmd_AddCommand("vr_worldui_dump", dump_f);
     Cmd_AddCommand("vr_worldui_point", point_f);
+    Cmd_AddCommand("vr_worldui_redraws", redraws_f);
     Cmd_AddCommand("vr_worldui_add", add_f);
     Cmd_AddCommand("vr_worldui_test", worlduiTest_f);
     Cmd_AddCommand("vr_worldui_panels_test", panelsTest_f);

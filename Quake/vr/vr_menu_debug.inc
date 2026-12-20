@@ -2678,6 +2678,8 @@ za::Vector<Item> pageDebugReports()
                   "Off: as before (to compare)."),
         command("World Menu Panels", "vr_worldui_dump")
             .help("vr_worldui_dump: the map's menu panels (WORLDUI: page, place, clip, size, image) and what is pointed at (the row under the cursor and its setting). vr_worldui_test: their test (vrtutorial's panel)."),
+        command("World Menu Panels: Redraws and Why", "vr_worldui_redraws;vr_worldui_redraws reset")
+            .help("vr_worldui_redraws [reset]: how often each of the map's menu panels was drawn afresh since the last reset, for which reason (first, settings: any cvar changed, menu: its own rows, held: a click, pointer: moved on it, timer: vr_worldui_refresh), and the main thread's time for it. This row prints and starts again."),
         command("Test This Map's Menu Panels", "vr_worldui_map_test")
             .help("vr_worldui_map_test [nobuttons] [page ...]: each of this map's menu panels in turn (you are moved in front of each): drawn (a page with none of this mode's rows: not shown), its rows this mode's alone, its layout the same through every value of every row (put back after), a click on a setting changes it (put back at once); the named pages on panels, and with nobuttons no setting buttons left (vrstart's pavilion). Ends \"worldui_map_test: N passed, M failed\"."),
         command("Test the Next Run Panel (vrstart)", "vr_runpanel_test")
