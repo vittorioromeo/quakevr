@@ -1488,7 +1488,7 @@ extern "C" void VR_LoadNormalMap(
                              data,
                              glt->source_file,
                              glt->source_offset,
-                             NORMALMAP_SHADING | (flags & (NORMALMAP_HEIGHTS | NORMALMAP_SKIN)),
+                             NORMALMAP_SHADING | (flags & (NORMALMAP_HEIGHTS | NORMALMAP_SKIN | NORMALMAP_FLAT)),
                              worldwidth);
     if (flags & NORMALMAP_SKIN)
         VR_TimeAdd((flags & NORMALMAP_RELIEF) ? "    weapons' relief maps (vr_skinrelief)" : "    made ones posted",

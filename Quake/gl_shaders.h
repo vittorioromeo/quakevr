@@ -531,6 +531,7 @@ DRAW_ELEMENTS_INDIRECT_COMMAND \
 "	vec4	detail; // QVR: the texture's detail (vr/vr_detail.cpp): s and t scales (s < 0: axes swapped), strength (0 none), layer\n"\
 "	vec4	extmat; // QVR: x/w generated normal/height multipliers; y/z external sheen/hardness\n"\
 "	vec4	retro; // QVR: retro textures (vr_retro.h): xy the texture's Quake size, z its set (0: the instance's)\n"\
+"	vec4	puddle; // QVR: x the water's level on it (0 none), y how much the place noise shifts it (-1: no heights): vr/vr_puddles.cpp\n"\
 /* QVR END */ \
 "};\n"\
 "const uint\n"\
@@ -688,6 +689,12 @@ QVR_WORLD_VS_PERMDECALS // QVR: the permanent decals' layer (vr/vr_permdecals.cp
 QVR_WORLD_VS_DECALREACH_BUFFER // QVR: questopt5-15, the faces a live mark reaches (vr/vr_decals.cpp worldReach)
 QVR_TEMPORAL_BLOCK // QVR: temporal AA's motion vectors (vr/vr_temporal.cpp)
 QVR_TEMPORAL_VS_OUTPUT
+#ifndef __ANDROID__ // QVR: not on the Quest (vr/vr_treesway.hpp)
+"#if MODE == " QS_STRINGIFY (WORLDSHADER_ALPHATEST) "\n"
+QVR_WIND_GLSL // QVR: the trees' boughs in the wind (vr/vr_treesway.cpp)
+QVR_BOUGH_GLSL
+"#endif\n" // QVR
+#endif // QVR
 "\n"
 "#ifndef QVR_PROBE_NOINVARIANT // QVR: vr_gles_define's probe (vr/vr_glsafe.cpp)\n"
 "invariant gl_Position; // QVR: the opaque world's depth pre-pass (glprogs.world_depth) gives the very same depths\n"
@@ -742,6 +749,12 @@ QVR_WORLD_VS_OUTPUTS // QVR: the world vertex shader's Quake VR outputs
 "		gl_Position = ViewProj * vec4(LiquidDisplace(out_pos, in_swellpin, LiquidKind(call.flags)), 1.0);\n"
 "	out_rim = in_swellpin; // QVR\n"
 "#endif\n"
+#ifndef __ANDROID__ // QVR: not on the Quest (vr/vr_treesway.hpp)
+"#if MODE == " QS_STRINGIFY (WORLDSHADER_ALPHATEST) "\n"
+"	if (in_swellpin < 0.0) // QVR: a tree's bough (vr/vr_treesway.hpp): only where it is drawn moves, out_pos stays where it hangs at rest\n"
+"		gl_Position = ViewProj * vec4(QvrBough(out_pos, Transform(in_surfacecentre, instance), -in_swellpin, 0.0), 1.0);\n"
+"#endif\n"
+#endif // QVR
 "	if ((call.flags & CF_USE_POLYGON_OFFSET) != 0u)\n" // QVR: pushed back a fixed fraction of its distance (QVR_ZFIX)
 "		gl_Position.z = QVR_ZFixDepth(gl_Position.z, gl_Position.w);\n"
 	// QVR: the depth write's split (r_world.c R_DrawSolidSplit; GL_CLIP_DISTANCE2 on only there): the programs writing
@@ -762,6 +775,12 @@ QVR_WORLD_VS_OUTPUTS // QVR: the world vertex shader's Quake VR outputs
 "	if (TemporalJitter.w > 0.0)\n"
 "		out_prevclip = PrevViewProj * vec4(in_swellpin > 0. ? LiquidDisplace(TransformPrev(position, instance), in_swellpin, LiquidKind(call.flags)) : TransformPrev(position, instance), 1.0);\n"
 "#endif\n"
+#ifndef __ANDROID__ // QVR: not on the Quest (vr/vr_treesway.hpp)
+"#if MODE == " QS_STRINGIFY (WORLDSHADER_ALPHATEST) "\n"
+"	if (TemporalJitter.w > 0.0 && in_swellpin < 0.0) // QVR\n"
+"		out_prevclip = PrevViewProj * vec4(QvrBough(out_pos, Transform(in_surfacecentre, instance), -in_swellpin, Wind[0].w), 1.0);\n"
+"#endif\n"
+#endif // QVR
 // QVR END
 "#endif\n"
 // QVR BEGIN: was the polygon offset here (CF_USE_POLYGON_OFFSET; gl_zfix's push back instead, above); a carved
@@ -790,6 +809,9 @@ QVR_WORLD_VS_OUTPUTS // QVR: the world vertex shader's Quake VR outputs
 "	out_glow = instance.glow; // QVR\n"
 "	out_pdepth = instance.parallax * call.extmat.w; // QVR\n"
 "	out_uvclamp = call.uvclamp; // QVR\n"
+"#if !defined(GL_ES) && MODE != 2\n" // QVR: the wet ground's puddles (vr/vr_glsl_wet.h)
+"	out_puddle = call.puddle.xy;\n"
+"#endif\n"
 "	out_detail = call.detail; // QVR\n"
 "	out_extmat = call.extmat; // QVR\n"
 "	out_aoself = instance.aoself; // QVR\n"
@@ -2594,6 +2616,7 @@ CARVEDTEXT_FRAGMENT_MAIN;
 
 static const char grass_vertex_shader[] =
 FRAMEDATA_BUFFER
+QVR_WIND_GLSL
 "\n"
 GRASS_UBO
 "\n"
@@ -2826,6 +2849,13 @@ QVR_FIRE_CLOCK_GLSL
 "			vec2 perpDir = vec2(-windDir.y, windDir.x);\n"
 "			bendXY += (windDir * (0.20 + 0.30 * gust) + perpDir * flutter) * windStrength;\n"
 "		}\n"
+"	}\n"
+"	// The map's gusts (vr_wind.hpp): bent over the way they blow, shivering\n"
+"	if (Wind[2].z > 0.0 && !underwater && !clip)\n"
+"	{\n"
+"		vec2 g = QvrGust(rootPos.xy, 0.0) * (Wind[2].z * still);\n"
+"		bendXY += g * (1.0 + 0.20 * sin(tg * 9.0 + seed * 6.2831853 + rootPos.x * 0.05))\n"
+"		        + vec2(-g.y, g.x) * (0.22 * sin(tg * 7.0 + seed * 17.0 + rootPos.y * 0.06));\n"
 "	}\n"
 "\n"
 "	// Interactive bending (vr_grassbend.cpp): the bend map's texel under the root (you, monsters, props, ragdolls,\n"
@@ -3113,6 +3143,7 @@ QVR_FIRE_LIGHT_GLSL
 
 static const char moss_vertex_shader[] =
 FRAMEDATA_BUFFER
+QVR_WIND_GLSL
 "\n"
 MOSS_UBO
 "\n"
@@ -3184,6 +3215,17 @@ QVR_FIRE_CLOCK_GLSL
 "		vec2 windDir = MossParams4.w == 0.0 ? normalize(vec2(0.82, 0.57)) : vec2(cos(MossParams4.w - 10.0), sin(MossParams4.w - 10.0));\n"
 "		vec2 perp = vec2(-windDir.y, windDir.x);\n"
 "		P.xy += (windDir * (0.10 + 0.16 * gust) + perp * (0.12 * sway)) * swing;\n"
+"	}\n"
+"	// The map's gusts (vr_wind.hpp): blown out sideways, its length kept\n"
+"	if (Wind[2].w > 0.0)\n"
+"	{\n"
+"		vec2 g = QvrGust(root.xy, 0.0) * (Wind[2].w * MossParams3.x * (1.0 - 0.8 * burn) * (1.0 + 0.2 * sin(tg * 8.0 + seed * 6.2831853)));\n"
+"		float k = min(length(g) * t, 0.85);\n"
+"		if (k > 0.001)\n"
+"		{\n"
+"			P.xy += normalize(g) * (k * t * L);\n"
+"			P.z += (1.0 - sqrt(1.0 - k * k)) * t * L;\n"
+"		}\n"
 "	}\n"
 "\n"
 "	// Pushed aside: out of each body's upright capsule round it (you, monsters, props, your hands and what they hold)\n"
@@ -3733,7 +3775,7 @@ FRAMEDATA_BUFFER
 "    vec4 r = AmbRand4(id);\n"
 "    vec4 r2 = AmbRand4(id ^ 0x9e3779b9u);\n"
 "    bool ash = r2.x < Vol3.y;\n"
-"    vec3 off = Drift.xyz * t * (ash ? 0.6 : 1.0);\n"
+"    vec3 off = (Drift.xyz * t + vec3(Wind[5].xy, 0.0)) * (ash ? 0.6 : 1.0); // (Wind: what the map's gusts carried it)\n"
 "    off += Drift.w * vec3(sin(t * 0.31 + r2.y * 6.283), sin(t * 0.27 + r2.z * 6.283), 0.6 * sin(t * 0.23 + r2.w * 6.283));\n"
 "    if (ash)\n"
 "        off.z += Vol3.z * t + 2.0 * sin(t * 1.3 + r.w * 6.283);\n"
@@ -3825,6 +3867,7 @@ FRAMEDATA_BUFFER
 "layout(location = 7) uniform vec4 Look;   // x brightness, y the light left in the dark, z opacity, w most pixels across\n"
 "layout(location = 8) uniform vec4 Mode;   // xy the gusts' sway (units), z 1: splashes, w how plain (1; more seen from under a roof)\n"
 "layout(location = 9) uniform vec4 Tint;   // rgb, w dynamic lights\n"
+"layout(location = 10) uniform vec4 Gust;  // xy a gust's slant: units further across for each unit down (vr_wind.hpp)\n"
 "layout(location = 16) uniform vec4 Dl[18]; // each: xyz radius, rgb, the spot's cone\n"
 "layout(binding = 19) uniform isampler2D RainMap;\n" // (QVR_WET_UNIT)
 "layout(binding = 6) uniform sampler2D RainLight;\n"
@@ -3929,8 +3972,16 @@ FRAMEDATA_BUFFER
 "        float t = min(z + Fall.z * (0.75 + 0.5 * r2.z), f.x);\n"
 "        if (t - b < 0.5)\n"
 "            return;\n"
-"        low = vec3(xy - Fall.xy * (b - z), b);\n"
-"        high = vec3(xy - Fall.xy * (t - z), t);\n"
+"        vec2 slant = Fall.xy + Gust.xy;\n"
+"        low = vec3(xy - slant * (b - z), b);\n"
+"        high = vec3(xy - slant * (t - z), t);\n"
+"        if (Gust.xy != vec2(0.0))\n"
+"        {\n"
+"            // Slanted otherwise than the map was made: both its ends in the rain, or it would show under a roof's edge.\n"
+"            vec3 e;\n"
+"            if (!RainColumn(high.xy + Fall.xy * t, t, e) || t < e.y || !RainColumn(low.xy + Fall.xy * b, b, e) || b < e.y - 1.0)\n"
+"                return;\n"
+"        }\n"
 "        wide *= 0.75 + 0.5 * r.y;\n"
 "    }\n"
 "    else\n"
@@ -3948,16 +3999,23 @@ FRAMEDATA_BUFFER
 "        int speck = gl_VertexID / 6;\n"
 "        if (f.z > 0.5)\n"
 "        {\n"
-"            // On a liquid: a ring lying on it, growing.\n"
+"            // On a liquid: a ring lying on it, growing, three turns long.\n"
 "            if (speck > 0)\n"
 "                return;\n"
-"            float R = 5.0 + 3.0 * r2.z;\n"
+"            turn = (Whole.x + Part.x) / 3.0 + r.w;\n"
+"            s = fract(turn);\n"
+"            r2 = RainRand4(id ^ (uint(int(floor(turn))) * 40503u + 78u));\n"
+"            c = ce + mod(r2.xy * B - ce + Box.x, B) - Box.x;\n"
+"            if (!RainColumn(c, EyePos.z, f) || f.z < 0.5 || abs(f.y - EyePos.z) > Box.y)\n"
+"                return;\n"
+"            at = vec3(c - Fall.xy * f.y, f.y);\n"
+"            float R = 9.0 + 5.0 * r2.z;\n"
 "            float dist = length(EyePos - at);\n"
-"            fade = (1.0 - s) * (1.0 - smoothstep(Box.x * 0.6, Box.x, dist)) * smoothstep(Box.z, Box.z * 2.0, dist);\n"
+"            fade = smoothstep(0.0, 0.12, s) * (1.0 - s) * (1.0 - smoothstep(Box.x * 0.6, Box.x, dist)) * smoothstep(Box.z, Box.z * 2.0, dist);\n"
 "            vec3 l = RainLit(at, c, f.y) * Look.x + Look.y;\n"
 "            float lum = clamp(max(l.r, max(l.g, l.b)), 0.0, 1.0);\n"
-"            vColor = vec4(l * Tint.rgb * 0.6, 0.35 * lum) * (fade * Look.z);\n"
-"            vRing = vec3(k, 0.25 + 0.65 * s);\n"
+"            vColor = vec4(l * Tint.rgb * 1.1, 0.4 * lum) * (fade * Look.z);\n"
+"            vRing = vec3(k, 0.12 + 0.66 * s);\n"
 "            gl_Position = fade > 0.01 ? ViewProj * vec4(at + vec3(k * R, 1.0), 1.0) : vec4(2.0, 2.0, 2.0, 1.0);\n"
 "            return;\n"
 "        }\n"
@@ -4004,10 +4062,14 @@ FRAMEDATA_BUFFER
 "{\n"
 "    if (vRing.z > 0.0)\n"
 "    {\n"
-"        // a ring of texels, as if painted on the liquid\n"
-"        vec2 q = (floor(vRing.xy * 6.0) + 0.5) / 6.0;\n"
-"        if (abs(length(q) - vRing.z) > 0.1)\n"
+"        // two soft crests, as the real ripples' (vr/vr_water.cpp), the inner one weaker\n"
+"        float d = length(vRing.xy);\n"
+"        vec2 u = (d - vRing.z * vec2(1.0, 0.5)) / vec2(0.11, 0.09);\n"
+"        float crest = exp(-u.x * u.x) + 0.5 * exp(-u.y * u.y);\n"
+"        if (crest < 0.04 || d > 1.0)\n"
 "            discard;\n"
+"        Out = vColor * crest;\n"
+"        return;\n"
 "    }\n"
 "    Out = vColor;\n"
 "}\n";

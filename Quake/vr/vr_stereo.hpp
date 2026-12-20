@@ -8,6 +8,11 @@
 
 struct glframebufs_s; // (the engine's: glquake.h; at global scope, also where this header is included before it)
 
+namespace qvr
+{
+class Backend;
+}
+
 namespace qvr::stereo
 {
 
@@ -67,6 +72,10 @@ void                    beginStills(refdef_t& view, int size);
 [[nodiscard]] StillView renderStill(refdef_t& view, const glm::vec3& origin, const glm::vec3& angles);
 void                    endStills(refdef_t& view);
 [[nodiscard]] bool      isStill(); // one is being drawn
+
+// Both eyes' images one plain colour, outside a frame's drawing (a load's panel before it: vr_shaderload.cpp). False:
+// the runtime gave none.
+bool fillEyes(Backend& be, const glm::vec3& colour);
 // The menus' small copy of the spectator camera's image as the window shows it (vr_spectator_preview: made while
 // menuui::spectatorPreviewWanted), 0 when there is none current; `aspect` its height over its width.
 [[nodiscard]] unsigned spectatorPreview(float& aspect);

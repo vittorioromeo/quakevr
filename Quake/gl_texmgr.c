@@ -115,6 +115,8 @@ static gltexture_t	*gltextures_base;
 static gltexture_t	*normalmap_of[MAX_GLTEXTURES];
 static byte			normalmap_kind[MAX_GLTEXTURES];
 static unsigned short	normalmap_worldwidth[MAX_GLTEXTURES];
+static float		normalmap_puddles[MAX_GLTEXTURES][4]; // QVR: the water's levels on a world normal map (VR_PuddleLevels); all 0: no heights
+static const float	normalmap_nopuddles[4] = {0.f, 0.f, 0.f, 0.f}; // QVR
 static byte			normalmap_generated[MAX_GLTEXTURES]; // QVR: its verified generated components (VR_PBRGeneratedFlags), for the draw's strengths
 static gltexture_t	*flatnormaltexture;
 static unsigned short	texmgr_tweak[MAX_GLTEXTURES]; // seat-shared: the textures are (textweaks: the map texture each was made for, its look's number, 0 none; vr/iw/gl_texmgr_tweaks.c)
@@ -727,6 +729,7 @@ gltexture_t *TexMgr_NewTexture (void)
 	normalmap_of[glt - gltextures_base] = NULL; // QVR
 	normalmap_kind[glt - gltextures_base] = NORMALMAP_NONE;
 	normalmap_generated[glt - gltextures_base] = 0; // QVR
+	memset (normalmap_puddles[glt - gltextures_base], 0, sizeof (normalmap_puddles[0])); // QVR
 	texmgr_tweak[glt - gltextures_base] = (unsigned short) texmgr_tweakscope; // QVR (textweaks)
 	// QVR END
 
@@ -1589,6 +1592,8 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 	int mark = 0;
 	if (normalmap && texmgr_tweak[glt - gltextures_base]) // QVR (textweaks): its relief's strength, in its slopes and heights
 		VR_TexTweakReliefBake (texmgr_tweak[glt - gltextures_base], (byte *) data, glt->width * glt->height, heights);
+	if (heights && !(normalmap_kind[glt - gltextures_base] & NORMALMAP_SKIN)) // QVR: the world's: how high water stands on it (the wet ground's puddles)
+		VR_PuddleLevels ((const byte *) data, glt->width * glt->height, normalmap_puddles[glt - gltextures_base]);
 	// QVR END
 
 	// upload

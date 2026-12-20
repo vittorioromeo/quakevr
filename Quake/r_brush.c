@@ -842,6 +842,7 @@ void GL_BuildBModelVertexBuffer (void)
 	memset (varray + brush_reserve.firstvert, 0, sizeof (glvert_t) * (numverts - brush_reserve.firstvert)); // QVR
 	varray_index = 0;
 	VR_PermDecalsLayout (); // QVR: the world's faces laid out for the permanent decals (vr/vr_permdecals.cpp)
+	VR_TreeSwayPrepare (); // QVR: the trees' boughs (vr/vr_treesway.cpp)
 	
 	for (j=1 ; j<MAX_MODELS ; j++)
 	{
@@ -919,6 +920,7 @@ void GL_BuildBModelVertexBuffer (void)
 				vert->swellpin = 0.f;
 				VectorAdd (fa->mins, fa->maxs, vert->centre);
 				VectorScale (vert->centre, 0.5f, vert->centre);
+				VR_TreeSwayVertex (m, i, &vert->swellpin, vert->centre); // QVR: a bough's root and swing
 				VR_PermDecalsVertex (m, i, vec, vert->grime); // QVR: its texel in the permanent decals' layer
 				// QVR END
 				vert->st[0] = s;

@@ -16090,8 +16090,205 @@ The development build now has zero direct VR server-to-client imports (previousl
 
 The seat test now checks that clock reads leave lazy interpolation storage unchanged before requesting both seats' snapshot histories for its ownership assertion. The dedicated smoke test exercises rope diagnostics with no local view. The existing flood main-thread budget failure also reproduces on the previous build.
 
+## hubgate: a transition into the hub's portal, burnt letters, the arch alone (branch agent/hubgate, 2026-12-19)
+
+- **The portal** (vr_gatetransition.cpp): stepping into the hub's arch puts its level change off for half a second
+  (`vr_gate_transition_in` 0.45 s and two covered frames). On the flat screen the arch's picture (vr_gatepicture) opens
+  from where the arch stands until it fills the view, turning to the way one arrives; it stays in the window while the map
+  loads and dissolves into it in patches (`vr_gate_transition_out` 0.55 s). The visor fades out as it opens, and starts up
+  with the new map as ever. In a headset, and where there is no picture, the
+  view fades through the portal's dark violet instead: nothing moves. Two sounds of our own (`make_gate_sounds.py`:
+  vr/gate_rush, vr/gate_arrive). `vr_gate_transition 0`: as before.
+- **Where it runs:** only from the hub's own gate (the player within 80 units of it), alone, one seat, no demo: a campaign's
+  `changelevel`, Arena Mode, and the commands that switch the campaign. Not the range, the calibration or the tutorial
+  buttons, not ordinary level changes, not multiplayer or splitscreen.
+- **It always ends:** no load under way three frames after the command, or five seconds of frames without a map, and the
+  cover goes in 0.2 s (a missing map, a campaign refused). `vr_gate_step` says what it is doing (Debug > Teleporters steps in).
+- **Drawing during a load** (the game before this, alone on the machine): the panel comes after one second, and the loads
+  from the hub took under one second warm, so until now the view just stood still. The hub's own load (2.5 to 2.8 s) drew 10
+  or 11 panel frames, the longest gap 0.25 to 0.37 s; cold (16.8 s) 46 frames, the longest gap 1.81 s. So nothing moving can be shown during a
+  load. Nothing is drawn now: the window keeps its last frame, the headset's compositor its last violet one. A load over a
+  second still gets its panel, half as large and low in the window, over the picture; in the headset both eyes are filled
+  with the violet behind it (`stereo::fillEyes`).
+- **The letters** (vr_carvedtext): the user's pick of three, "Burnt Rim". The dark band outside the stroke is all but gone,
+  so they are thinner; the stroke is dark brown wood with its grain along the board, another piece and tone of it in each
+  letter, and black along the inside of its edge. The depth is as it was. Far off they go to one dark tone, so the small
+  text keeps its contrast. Not taken, their code gone: burnt along the stroke's middle, and evenly scorched.
+- **The arch** stands alone: the "Choose a campaign" board, its posts and both lanterns are gone; a soft warm light without a
+  fixture keeps its front lit (two lanterns' light less, one more). The welcome sign says: "Up the steps: press a campaign's stone, then step into
+  the portal." **The compiled map is not committed**: the round's hub build needs a new compile of vrstart_gen.py.
+- **How well it lines up** (the map's first covered frame against the map uncovered, `scratch` phase correlation): Quake's
+  start within 3 pixels at 1280x720 and at 1680x720 (21:9), the floor at one's feet 9 or 10 (the picture is one
+  point's, seen in full only straight ahead). The map's torches and lava are brighter than the picture's.
+- **Cost:** one shader over the view, only in the second it runs; the picture's texture (2048 square) is kept over the load
+  instead of freed with the hub. Nothing otherwise. **The Quest** compiles; the violet runs there (a blend the view
+  has already), the picture never (a headset has none). Not measured on the headset: what the compositor shows while
+  the load blocks, and the longest gap between two frames there.
+- **Tests** (the hub compiled from this generator): hub_transition_test.py flat 35/0, headset 36/0 (it starts, ends, and ends after a campaign
+  refused and a map that isn't there); hub_start_test 7/0, hub_picture_test 33/0, hub_mode_test 46/0,
+  gate_pictures_test 29/0, vr_worldui_map_test headset 38/0, flat 44/0, vr_weather_test 28/0 and 36/0, mp hubmode 17/0, menu paths 0
+  missing, build_boundary_test. A step taken before the arch has read its picture from the disk gets the violet.
+
+## gusts: real gusts of wind, the trees' boughs in them, the wind heard (branch agent/gusts, 2026-12-19)
+
+- **One wind** (vr_wind.hpp): now and then a gust, each with its own start, length, strength (0.6 to 1 of the map's `gust`)
+  and way (up to `gustturn` off `winddir`), up in a third of its length and down slower. It comes over the field as a front
+  at `vr_wind_front` units a second, a place at most 1.2 s before or after the map's middle. Run by the game's clock, taken
+  once a host frame: still in a pause, slow in slow motion, the same for both eyes and every seat. The shaders read it from
+  the frame data (`Wind[6]`, `QVR_WIND_GLSL`'s `QvrGust`); the CPU's `gusts::at()` is the same curve. `vr_wind` tells the last
+  and the next, `vr_wind gust` starts the next at once.
+- **Keys** (data/weather.txt, the Weather Studio): `gustmin`, `gustmax` (6 and 16 s), `gustlength` (5 s, each 0.6 to 1.4
+  times it), `gustturn` (25 degrees), `windsound` (1). **`gust` is now the gusts' strength.** Between gusts the drops still
+  sway a little by it, as before. So a line with `gust 0.6` has gusts of 0.36 to 0.6 without a change. No `gust`: none.
+- **Who reads it:** the grass and the moss (bent over the way it blows, on top of their own wind), the dust, embers and
+  steam (carried along: the gusts' sum over time, so nothing jumps), the rain, the trees, the sound. Grass Wind at 0 stills
+  the grass, the moss, the trees and the dust.
+- **The rain's slant:** the drops are carried along and their streaks leaned by up to 1.5 across for 1 down at strength 1
+  (`vr_wind_rain`). The gust is read once a host frame at the head (`gusts::air()`), not at each eye: a place a little
+  further along the front would put a drop elsewhere for the other eye. The shelter map stays the one made for the map's
+  own slant. A drop is asked for where it is each frame, and in a gust both ends of its streak must be in the rain, or it isn't drawn. So the lean could go further without
+  wetting a room: what is lost is drops in the lee of a wall, where a real gust would still reach.
+- **The trees** (vr_treesway.hpp): cut-out faces of brush entities whose texture is named as leaves. The faces sharing one
+  texture placement are one bough, turned about its root with its length kept, so nothing opens at the trunk. Higher
+  boughs swing more. Only the cut-outs' shader has the code (`MODE` alpha test): the opaque surfaces and their depth pre-pass
+  are untouched, and a map without such faces doesn't read the two vertex numbers. Where it is lit, shadowed, marked by
+  decals and blown off stays where it hangs at rest. **Not on the Quest**: compiled out, since the pines already take 2.8 ms there.
+- **The sound** (vr_windsound.cpp): a quiet bed by the steady wind and a loop as loud as the gust at your head, from two
+  halves round you, where the sky is open: weaker the less is open, muffled through walls. With rain or without. It shares
+  the rain's voices and look round (vr_weathersound.hpp); with no rain map the look is ten traces, ten times a second.
+  **The two files are stand-ins made from noise** (make_wind_sounds.py); the author keeps them for now (2026-12-20). No
+  recording was downloaded: the site with the CC0 ones closes its audio to programs. Five to fetch by hand, should he
+  want them: `qvr-kit/scratch/hub/gusts_sounds/index.html`.
+- **Cost** on the PC (mock headset, ThinLTO, alone on the machine, old and new exe in turn, medians of 3 rounds of 200 frames,
+  GPU ms a frame for both eyes): in the grove old 2.467, new calm 2.460, in a gust 2.470: no difference. From the terrace
+  towards the hills old 2.883, new calm 2.718, in a gust 2.334, but the new one's readings spread from 2.10 to 2.86 (the old
+  one's 2.86 to 2.89) with as many draw calls when calm: scatter, not a gain; no sign of a cost. CPU (host) 7.6 to 8.7 ms, within the
+  rounds' spread. Nothing was measured on the Quest.
+- **The hub's name plates** (vrstart_gen.py `no_moss`): the engine hung moss from the pillars' caps across the plates, and
+  from the wooden plates over the buttons under them. Those undersides are iron now, which grows none; none is left round
+  any of the 14 plates and boards (28 strands before), and the nearest to a pillar's plate is 76 units off, so a gust brings none.
+- **Maps without the keys** draw the same as before: e1m1 pixel for pixel, e1m2 as close to the old exe as that is to itself.
+- **Tests:** `vr_weather_test` on vrstart, with run.sh `-Sound` (headset 56 checks, flat 64): 400 gusts drawn within their
+  pauses, lengths, strengths and turns; two watched, the shaders' wind against the CPU's, what they carry against what
+  blew; no drop under a roof at a gust's height; none of it without the keys; the wind heard with the rain off.
+
+## lightpines: the hub's pines lighter, the same on every platform (branch agent/lightpines, 2026-12-20)
+
+The pines were the dearest thing the Quest drew in the hub. Same trees in the same places, fewer and wider boughs:
+
+- **Shape** (`vrstart_gen.py`, `old_pine`, style "cards"): three boughs a tier instead of four to six, each half again as
+  wide, spread evenly and none left out (a gap shows more with three); the dark heart slimmer, five-sided, and moved from
+  the world to the boughs' func_illusionary, so its slanted planes no longer cut up the world's faces. The trunk stays solid.
+- **Pictures** (`make_hubpine_textures.py`, `qvr_hubpine.wad`): the bough 80x96 and the twig 32x32 texels, so the wider
+  boughs keep the size of texel they had.
+- **How close the tiers are:** `CARD_TIERS`. 1.0 is the one set: near by as full as before. 1.2 saves a little more and
+  leaves the crowns more open close to; from the terrace, the pier and the range the two look alike.
+- **The wind** (agent/gusts) finds a bough by its texture's name on a brush entity and by one texture placement a bough: all
+  721 boughs keep both, at no cost. The heart and the tip have other names and stand still.
+
+| | before | 1.0 (set) | 1.2 |
+|---|---|---|---|
+| faces / triangles | 111,484 / 262,081 | 98,900 / 240,605 | 93,121 / 225,553 |
+| cut-out faces / boughs | 19,731 / 1,154 | 14,450 / 721 | 9,771 / 601 |
+| vrstart.bsp (fast preset) | 23.1 MB | 20.8 MB | 19.8 MB |
+| Quest 3, terrace to the hills: GPU, fps, missed | 13.93 ms, 66.9, 6.9 % | 13.15 ms, 71.0, 1.3 % | 12.80 ms, 71.4, 1.1 % |
+| Quest 3, the start: GPU | 12.42 ms | 11.95 ms | 11.72 ms |
+| PC GPU: pier, hills, range, trees | 5.29, 5.62, 5.20, 5.18 ms | -0.06, -0.09, -0.02, -0.12 | -0.10, -0.13, -0.02, -0.17 |
+
+Quest: default settings, rain on, scale 0.55, the maps swapped in turn within three launches, medians of six windows each (an
+earlier session, before against 1.2 only, twelve windows: 13.64 and 12.90 ms, 5.3 % and 1.9 % missed). PC: ThinLTO, both
+eyes at 2048, alone, mirrored order, medians of four; the 99th percentile, because the median jumps 10 % between two GPU
+clocks on one and the same map while the 99th percentile mostly repeats within 3 %. The differences are small beside that: never dearer, no more than that is sure.
+
+Rain: 6,219 cells stopped by boughs (5,984 before). The committed `maps/vrstart.*` is still the old trees': compile to get these.
+
+## wetlook: the wet ground after his play test (2026-12-19, branch agent/wetlook)
+
+His notes vrstart_2026-12-19_22-31 to 22-45 and vrtutorial_2026-12-19_22-44-16; kit scratch/hub/brief_wetlook.md, pictures
+scratch/hub/wetlook_*.png.
+
+- **Puddles by each texture's own relief.** He measured four textures on the shipped formula: they look best at 0.28 to
+  0.34 (rock3_2), 0.40 to 0.45 (woodflr1_2), 0.60 to 0.70 (qvr_hubstone2), 0.26 to 0.38 (wswamp2_1). A fixed share wet
+  doesn't tell them (0.68, 0.36, 0.27 and 0.18 at the middles); the level at which the wetness of a texture's texels is
+  spread widest does, nearly: 0.254, 0.415, 0.661, 0.379. So as a world normal map is uploaded, that level, the one at which
+  it is just dry and the one at which it is flooded are found from its heights (vr_puddles.cpp VR_PuddleLevels, 32 heights by
+  45 levels), and Puddles runs through the three: dry at 0, best at 0.61 (puddles::BEST), flooded at 1. A draw call
+  carries the finished level (VR_PuddleCall); the shader's sum is the shipped one. The place noise is scaled by 4 times the
+  heights' standard deviation (0.28 for the wood): before, it alone decided where a shallow texture was wet.
+- **By hand:** Puddles in the Texture Tweaks window (vr_texstudio; `puddles` in data/texture_tweaks.txt, times the map's,
+  1 automatic). Shipped: rock3_2 1.14 and wswamp2_1 0.72, to the middles of his ranges.
+- **Quake's own sharp textures** had no heights (alpha 255, so no parallax) and stayed dry. They keep them now, marked
+  NORMALMAP_FLAT: only the water reads them (VR_PuddleHeights, TexMgr_NormalMapWaterOnly; the dry picture is the same).
+  Not on the Quest. Test pictures with his replacement images in id1/textures, or the hub's wood and rock are these.
+- **Reflections popping: it was the cap.** At his place (-1207 -707 39) 12 lights were in sight and 10 fitted; the far
+  torches at -1239 and -1161 -1362 score 0.546 and 0.545, so one of the pair had none, though nothing stood in its way.
+  Now (vr_wetlights.cpp, out of vr_weather.cpp): 14 at once (vr_rain_wet_count, to 16), one that should go fades out
+  before its place is given away, one that shows gives way only to one 1.3 times as strong, and behind your back they
+  change unseen. In sight is asked along five lines (the eye and 28 units to each side): three clear are enough for all of it.
+- **Torches.** A wall torch's light is tied to its entity: its reflection is at the flame wherever it is carried, as bright
+  as its fire, and gone with it. The flashlight, flashes, explosions and rockets get no streak of their own; their
+  light's sheen was on wet ground already.
+- **Edges.** The rain map is looked up moved by two noises (to 13 and 4 units), along a wall and not through it, and 12 units
+  to each side: the water's level falls towards the edge, so only the hollows are wet, then the ground is damp (a little
+  darker, no shine), then dry. weather_test walks the floors under the hub's roofs for wetness through a wall.
+- **Seams.** Water lies level: the wet shine's normal turns to straight up on gentle ground (facing.z 0.55 to 0.85), so
+  two triangles at a slight angle agree; steps and walls keep theirs. No cost. Steeper slopes still show an edge.
+- **Rings.** vr_rain_ripples (8) real ripples a second round you at rain 1 (water::addRipple, dying down in 0.6 s instead of
+  2), the rest drawn as two soft crests, three times as long as before.
+- **Wet in the rain.** vr_drips keeps one wetness for each thing; rain feeds it where rainsAt says so at its top: to
+  vr_drips_rain (0.6) times the root of the rain in vr_drips_rain_time (8 s), dry under a roof in vr_drips_rain_dry (8 s).
+  The coat (vr_wounds) and the drips follow it. A swim's wetness dries down to the rain's. At most 64 things, within 1000
+  units; drops share vr_drips_max. Other players' copies are as wet as their entity, on each client by itself.
+- **Cost** (both eyes at 2048x2048, ThinLTO, alone, against ccf2731288). At the lake, the GPU at a steady full clock: all
+  the rain 0.14 ms (0.05 before), of it the wet ground 0.13, the rings and the lights mirrored 0.01 each. The headset pace
+  lets the GPU change its clock by a factor of two between readings, so the other spots have no such number: in the rain at
+  the low clock (about 4.8 ms a frame) old and new read within 0.1 ms, over the floor the new one 0.1 to 0.4 more. A
+  difference of a whole ms there is the clock (bloom moves with it), not the rain. CPU: vr_drips 0.003 ms more, 0.015 with 12 grunts wet.
+- weather_test: his four textures' levels and the slider's run, the edges, a taken torch's reflection, wet in the open, dry under a roof, nothing with Rain off.
+
+## rainwash: the rain washes the blood off you (2026-12-20, branch agent/rainwash)
+
+His words: "Being under the rain should also actively clean the player's body from blood marks just like being underwater
+does, albeit at a slower rate. If the blood marks come from open wounds, they should show up again once the player is
+dry". Kit scratch/hub/brief_rainwash.md, pictures scratch/hub/rainwash_sheet.png.
+
+- **What is washed:** your body, your hands and your gear (held, holstered or lying about) wherever the rain falls on them
+  (rainmap::rainsAt: nothing under a roof), all over each, not below a line. vr_wounds.cpp wash, washGear, washRain.
+- **How fast:** vr_gore_wash_rain (4) times vr_gore_wash_time at rain 1, divided by the root of the rain (counted up to 3).
+  Hub (0.65): the last of it after 8.2 s, half after 1.8 s; water 1.5 s. The masks hold 255 steps, so the rain's share is
+  saved up and taken off at least 4 at a time (rainStep): a thin rain washes too.
+- **How it looks:** the paint shader's shape 5 (PaintRain): streaks long down the thing, up to three times as fast as the
+  rest. They keep their place from the thing's middle as it moves.
+- **Your wounds:** kept as after water. While it rains on you they stay washed; the Re-open Delay counts from when your body
+  and hands are dry (vr_drips: about 6.5 s under the hut's roof), not from when the rain stopped hitting you. Healed ones
+  don't come back. After a swim the delay counts from leaving the water, as before. With Water Drips off nothing keeps a
+  wetness, so it counts from the rain's end. The blood back on each hand is patches at random, as after water: in four
+  runs the off hand got 1951 to 20260 texels.
+- **Grip prints:** a bloody hand prints blood on what it holds (vr_handprint_gear), so a held weapon stayed bloody long after
+  the hand was clean. The rain takes that blood off the hand too (bloodprints::rainOnHand). Feet keep theirs.
+- **Switch:** Water Washes Blood (vr_gore_wash), as for water. **Cost:** each mask knows when the rain has left nothing on it
+  (Mask::rainLeft) and is not drawn again until blood is painted on it; without rain only one test a tick. Not timed.
+- **Not covered:** other players' drawn copies, monsters and corpses.
+- **Test:** `vr_gore_rain_test` (on vrstart, ends `rain_wash_test: N passed, M failed`; VR and flat): a roof stops it, streaks
+  first, slower than water, clean while it rains, back once dry plus the delay, healed ones not, the switch. `open`, `dry`
+  and `bloody` do one step of it. It finds its places with weathertest::openPlace and dryPlace, out of vr_weather_test.
+
 ## 2026-12-20 - Reduce client imports of the server and mixed host
 
 Windows development objects went from 860 direct imports to 695. Retired 165 active and 63 stale inventory entries. Shared frame state and network transport, static toolgun metadata and hold settings now have shared owners. The server registers its interactive fixtures and supplies synchronous seat test operations. No input, tick, simulation or packet changes.
 
 The normal, PCH and individual-file builds agree on the import count. Fixed include dependencies exposed by individual compilation. Mixed headset and desktop pickup now uses a real force grab. The panel test cycles through Liquid and the network firing test aims at the crate centre. Mock desktop input stages matched the previous build frame for frame. The old jump-kick easing failure remains reproducible on both builds.
+
+## hubtrial: the hub's five branches in one map (branch agent/hubtrial, 2026-12-20)
+
+hubgate, gusts, lightpines, rainwash and wetlook (their sections above) joined, played by the user and approved.
+
+- **The map** holds all their parts (vrstart_gen.py, the preset fast; 0 holes over 1,000,000 rays): vrstart.bsp 20.7 MB, 23.1 before.
+  hubgate's own build was 25.3 MB for its finer light grid only: the preset final makes it of 64-unit cells (2.6 MB), fast of 128 (0.34).
+- **The pines in the wind:** lightpines' boughs sway in gusts' wind: in a gust 10 % (flat) and 14 % (headset) of the pixels round them
+  change, 1 % in a calm. No moss over the name plates nor over the welcome board's words.
+- **weather_test** has both branches' steps: the gusts (step 20), then the wet ones. The rain map's slant is the same in both.
+- **The hub tests' first wait** (hub_start_test, hub_picture_test, hub_mode_test) begins at the game's start, not while run.sh stands in
+  line for a slot (qvrtest.wait_began).
+- **Known:** vr_embed_test 28 "the axe stays in it, held" fails on and off, on next too (kit NEXT_FAILS: 4 of 14 runs on next, 8 of 14
+  here): mostly the swing lands no blow on the lying corpse (closeswing, "Left").

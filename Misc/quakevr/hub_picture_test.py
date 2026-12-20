@@ -124,6 +124,7 @@ def main():
     check = tally.check
 
     try:
+        qvrtest.wait_began(run, log_path, started)
         if check(wait_for("HP_READY", 200) is not None, "vrstart loaded"):
             send("wait150;echo HP_LOOKED")  # (over the second in which a damaged file is read and dropped)
             wait_for("HP_LOOKED")

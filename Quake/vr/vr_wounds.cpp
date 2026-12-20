@@ -42,6 +42,7 @@
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "cvars/vr_cvars_test.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
+#include "tunables/vr_tunables_gore.hpp"
 #include "tunables/vr_tunables_smallgibs.hpp"
 #include "vr_modelcollide.hpp"
 #include "vr_playergore.hpp"
@@ -53,6 +54,8 @@
 #include "vr_held.hpp"
 #include "vr_handrig.hpp"
 #include "vr_water.hpp"
+#include "vr_rainmap.hpp"
+#include "vr_weather.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_mem.hpp"
 #include "vr_selfshot.hpp"
@@ -71,6 +74,7 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/Fmod.hpp"
 #include "Zancle/Math/Lround.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -142,7 +146,9 @@ struct SeatBlood
 {
     za::Vector<glm::vec3>                      spattered;
     ankerl::unordered_dense::map<int, GibSeen> gibsSeen;
-    int spatters{0}, gibHits{0}; // (the tests': spatters and gib strikes painted onto him, all told)
+    int   spatters{0}, gibHits{0}; // (the tests': spatters and gib strikes painted onto him, all told)
+    float rainOwed{0.f};       // the blood the rain has yet to take off: less than a step the masks can show (rainStep)
+    bool  washedByRain{false}; // his last wash was the rain's: his wounds wait until he is dry (reopen)
 };
 [[nodiscard]] SeatBlood& seatBlood()
 {
@@ -782,6 +788,10 @@ void paint(int layer, entity_t* e, const za::Vector<Splat>& splats)
     masks[static_cast<za::SizeT>(layer)].painted = vr_gametime;
     for (const Splat& s : splats)
     {
+        if (s.v[2].x > 0.f)
+        {
+            masks[static_cast<za::SizeT>(layer)].rainLeft = 1.f; // (blood for the rain to wash off)
+        }
         if (s.v[2].x > 0.f && s.v[1].w != 3.f) // blood, not a liquid's line (bloodInWater)
         {
             masks[static_cast<za::SizeT>(layer)].bled = cl.time;
@@ -2127,7 +2137,9 @@ void bloodyHead(entity_t& e, int num)
 //
 // A hand that takes a gib or a head (what it carries: STAT_QVR_CARRYMAIN/OFF, a gib's or a head's model) is smeared
 // with its blood: patches over the hand (blood in its mask, as its wounds), more the longer it holds it. Water washes
-// the blood (wounds' and gibs') off the body and the hands where they are under it, in vr_gore_wash_time. Hurt (wounds
+// the blood (wounds' and gibs') off the body and the hands where they are under it, in vr_gore_wash_time. The rain does
+// too, on whatever it falls on, all over it and slower (vr_gore_wash_rain times as long at rain 1), in streaks running
+// down; after it the delay below counts from when you are dry (vr_drips). Hurt (wounds
 // taken and not healed), the wounds re-open vr_gore_reopen_delay seconds after the last wash, one after another over
 // vr_gore_reopen_time: the player's wounds are kept (where they were struck, from the player's origin) until healing
 // takes them off, and painted again, their blood only, each bleeding back in over vr_gore_reopen_fade (more of it each
@@ -2237,6 +2249,8 @@ bool ensureWashStencil()
     return true;
 }
 
+void washOff(int layer, entity_t* e, const Splat& s);
+
 // `amount` of the blood taken off mask `layer` (entity `e`, as drawn) under `surface`. Each texel once: the model is
 // drawn as its triangles, then their edges as lines (R_PaintAliasWounds), which covers the texels on the edges two or
 // three times; painting (the most of the two) doesn't mind, but a subtraction took two or three times as much off
@@ -2246,7 +2260,14 @@ namespace detail
 {
 void washUnder(int layer, entity_t* e, float surface, float amount)
 {
-    const Splat s = liquidSplat(surface, 1.f, 0.f, glm::vec4{amount, 0.f, 0.f, 0.f});
+    washOff(layer, e, liquidSplat(surface, 1.f, 0.f, glm::vec4{amount, 0.f, 0.f, 0.f}));
+}
+} // namespace detail
+namespace
+{
+
+void washOff(int layer, entity_t* e, const Splat& s)
+{
     if (!paintsAnything(s))
     {
         return;
@@ -2296,9 +2317,41 @@ void washUnder(int layer, entity_t* e, float surface, float amount)
         GL_FramebufferTexture2DFunc(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0);
     }
 }
-} // namespace detail
-namespace
+
+// `amount` of the blood on mask `layer` (entity `e`, as drawn) washed off by the rain: all over it, up to three times
+// as fast in the streaks it runs down in (PaintRain). Nothing once it is clean, until blood is painted on it again.
+void washRain(int layer, entity_t* e, float amount)
 {
+    Mask& m = masks[static_cast<za::SizeT>(layer)];
+    if (amount <= 0.f || m.rainLeft <= 0.f)
+    {
+        return;
+    }
+    m.rainLeft = m.rainLeft - amount < 0.5f / 255.f ? 0.f : m.rainLeft - amount;
+    Splat s;
+    s.v[0] = glm::vec4{originOf(*e), 0.f};
+    s.v[1] = glm::vec4{0.f, 0.f, 1.f, 5.f};
+    s.v[2] = allowed(glm::vec4{amount, 0.f, 0.f, 0.f});
+    s.v[3] = glm::vec4{0.f, 0.f, 0.f, 17.f}; // (the streaks stay where they are on it)
+    s.v[4] = glm::vec4{0.f};
+    washOff(layer, e, s);
+}
+
+// What the rain takes off this tick (`n` steps): whole 1/255s (the masks' own), a few at a time; 0 none yet.
+[[nodiscard]] float rainStep(int n)
+{
+    constexpr float least = 4.f / 255.f;
+    const float light = za::max(0.05f, vr_gore_wash_time.value) * za::max(1.f, vr_gore_wash_rain.value); // s, at rain 1
+    float&      rainOwed = seatBlood().rainOwed;
+    rainOwed += static_cast<float>(n) * tick * za::sqrt(za::clamp(weather::now().rain, 0.f, 3.f)) / light;
+    if (rainOwed < least)
+    {
+        return 0.f;
+    }
+    const float step = za::min(1.f, za::floor(rainOwed * 255.f) / 255.f);
+    rainOwed         = za::max(0.f, rainOwed - step);
+    return step;
+}
 
 // A gib's blood smeared over `hand` (0 off, 1 main): `blots` ragged patches of blood over all of it (the liquids'
 // paint, in patches: where its noise is over a threshold), `amount` (vr_gore_hands) how much of the hand each covers.
@@ -2423,8 +2476,8 @@ void forgetPlayerWounds(float share)
     reopened = za::min(reopened, playerWounds.size());
 }
 
-// Every tick (`n` steps of it): the player's body and hands washed where they are under water.
-void washGear(float amount); // (below: blood on you and your gear)
+// Every tick (`n` steps of it): the player's body and hands washed where they are under water, or in the rain.
+void washGear(float amount, bool raining, float rain); // (below: blood on you and your gear)
 
 void wash(int n)
 {
@@ -2434,9 +2487,11 @@ void wash(int n)
     }
     entity_t* own[3]{};
     view::woundTargets(own);
-    bool        washing = false;
+    bool        inWaterNow = false, inRain = false;
     const float amount  = static_cast<float>(n) * tick / za::max(0.05f, vr_gore_wash_time.value);
-    washGear(amount); // your weapons and props, held or lying about
+    const bool  raining = weather::raining() && rainmap::ready();
+    const float rain    = raining ? rainStep(n) : 0.f;
+    washGear(amount, raining, rain); // your weapons and props, held or lying about
     for (int k = 0; k < 3; k++)
     {
         if (!own[k])
@@ -2445,20 +2500,32 @@ void wash(int n)
         }
         const glm::vec3 at{own[k]->origin[0], own[k]->origin[1], own[k]->origin[2]};
         float           surface;
-        if (!waterSurface(at, k == 0 ? 40.f : 9.f, surface))
+        const bool      under  = waterSurface(at, k == 0 ? 40.f : 9.f, surface);
+        const bool      rained = raining && rainmap::rainsAt(at + glm::vec3{0.f, 0.f, k == 0 ? 30.f : 2.f});
+        if (!under && !rained)
         {
             continue;
         }
-        washing         = true;
+        inWaterNow      = inWaterNow || under;
+        inRain          = inRain || rained;
         const int layer = acquire(own[k], true, false);
-        if (layer >= 0)
+        if (layer >= 0 && under)
         {
             washUnder(layer, own[k], surface, amount);
         }
+        if (layer >= 0 && rained)
+        {
+            washRain(layer, own[k], rain);
+        }
+        if (rained && k > 0)
+        {
+            bloodprints::rainOnHand(k - 1, rain); // (its handprints, and the blood on what it grips)
+        }
     }
-    if (washing)
+    if (inWaterNow || inRain)
     {
         detail::markWashed();
+        seatBlood().washedByRain = !inWaterNow;
     }
 }
 
@@ -2490,9 +2557,26 @@ void markWashed()
 namespace
 {
 
+// How wet your body and hands are (vr_drips: 0 dry).
+[[nodiscard]] float ownWetness()
+{
+    entity_t* own[3]{};
+    view::woundTargets(own);
+    float wet = 0.f;
+    for (const entity_t* e : own)
+    {
+        wet = za::max(wet, e ? drips::wetOf(e) : 0.f);
+    }
+    return wet;
+}
+
 // Each frame: washed while hurt, the wounds re-open (their blood only) once clean long enough, one after another.
 void reopen(double now)
 {
+    if (reopenPending && reopenStart < 0.0 && seatBlood().washedByRain && ownWetness() > 0.f)
+    {
+        lastWash = now; // (the rain's: clean until dry, then the delay)
+    }
     if (!reopenPending || !vr_gore_reopen.value || now - lastWash < vr_gore_reopen_delay.value)
     {
         return;
@@ -3661,8 +3745,9 @@ void hurtSpread(const Event& ev)
     armMarks(-1, n, 1.f, 0.2f, false);
 }
 
-// Each tick (`amount` of it off): your gear under water washed, held or lying about (vr_gore_wash).
-void washGear(float amount)
+// Each tick (`amount` of it off): your gear under water washed, held or lying about (vr_gore_wash); in the rain, `rain`
+// of it off.
+void washGear(float amount, bool raining, float rain)
 {
     for (int i = 0; i < maskCount(); i++)
     {
@@ -3686,6 +3771,10 @@ void washGear(float amount)
             {
                 bloodInWater(m, glm::vec3{at.x, at.y, surface}); // (a bloody prop afloat, a weapon dropped in)
             }
+        }
+        if (raining && rain > 0.f && m.rainLeft > 0.f && rainmap::rainsAt(at + glm::vec3{0.f, 0.f, 4.f}))
+        {
+            washRain(i, const_cast<entity_t*>(m.ent), rain);
         }
     }
 }
@@ -4102,6 +4191,7 @@ void frame()
         wash(za::max(1, static_cast<int>(dt / tick + 0.5f)));
         lastTick = now;
     }
+    detail::rainTestFrame();
     end(); // (the water dripping off what is wet: vr_drips.cpp, its own frame)
     lastPaintMs = static_cast<float>((Sys_DoubleTime() - t0) * 1000.0);
     if (lastPaintMs > 4.f)
@@ -4155,6 +4245,7 @@ void clear()
     handWetLeft[0] = handWetLeft[1] = 0.f;
     lastWash                        = -1e9;
     reopenPending                   = false;
+    seatBlood().washedByRain        = false;
     reopenStart                     = -1.0;
     reopened                        = 0;
     reopenSmears                    = 0;
@@ -4534,6 +4625,26 @@ int aliasMask(const entity_t* e, const entity_t*& key, const entity_t*& gun)
     return sameLayout(m.model, key->model) && (!gun || readsAsGun(e, gun)) ? it->second : -1;
 }
 
+// How wet the rain has the player whose drawn copy (body, hands, held weapon) `e` is: drips looks at his entity.
+float copyWet(const entity_t* e)
+{
+    int side = 0;
+    if (const int owner = mpavatar::weaponOwner(e, side); owner > 0)
+    {
+        return drips::wetOf(&cl_entities[owner]);
+    }
+    for (int i = 1; i <= cl.maxclients; i++)
+    {
+        entity_t* copy[3]{};
+        bool      doll = false;
+        if (i != cl.viewentity && mpavatar::woundTargets(i, copy, doll) && (e == copy[0] || e == copy[1] || e == copy[2]))
+        {
+            return drips::wetOf(&cl_entities[i]);
+        }
+    }
+    return 0.f;
+}
+
 // The wet coat on `e` (vr_wounds_wet_coat; the alias shader's GloveShell.zw): its strength, from soaked (1, times the
 // cvar) to dry (0), lingering a while before it fades; `whole` when it covers all of `e` (a weapon in a hand that went
 // under the surface), else only where its mask is wet (under the waterline it was in).
@@ -4551,8 +4662,13 @@ float wetCoat(const entity_t* e, bool& whole)
     bool            weapon = false;
     const int       hand   = view::handOf(part ? part : e, weapon);
     // The shine follows the wetness drips keeps (a load restores that: no state of its own): the seconds of drying it stands for.
-    const float wetE     = drips::wetOf(e); // (a scan of drips' wet things: once)
-    const float dripLeft = (wetE > 0.f ? wetE : drips::wetOf(part)) * dryTime();
+    const float wetE   = drips::wetOf(e); // (a scan of drips' wet things: once)
+    float       wetNow = wetE > 0.f ? wetE : drips::wetOf(part);
+    if (wetNow <= 0.f && cl.maxclients > 1 && weather::raining())
+    {
+        wetNow = copyWet(e); // (another player's copy: as wet as he is)
+    }
+    const float dripLeft = wetNow * dryTime();
     if (hand >= 0 && weapon)
     {
         whole = true;

@@ -517,6 +517,7 @@ void V_CalcBlend (void)
 		sv->blend[3] = 1;
 	if (sv->blend[3] < 0)
 		sv->blend[3] = 0;
+	VR_GateTransitionBlend (V_SeatView ()->blend); // QVR: the violet of the hub's portal (vr/vr_gatetransition.cpp)
 	// QVR END
 }
 
@@ -533,7 +534,7 @@ void V_UpdateBlend (void)
 
 	V_CalcPowerupCshift ();
 
-	blend_changed = false;
+	blend_changed = VR_GateTransitionBlending (); // QVR: (was false)
 
 	for (i=0 ; i<NUM_CSHIFTS ; i++)
 	{

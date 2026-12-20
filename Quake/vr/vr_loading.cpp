@@ -10,6 +10,7 @@
 #include "console.h"
 #include "client.h"
 #include "host.h"
+#include "vr_gatetransition.hpp"
 #include "vr_hands.hpp"
 #include "vr_main.hpp"
 #include "vr_text3d.hpp"
@@ -151,6 +152,14 @@ using namespace qvr;
 
 extern "C" int VR_LoadingDefer(void)
 {
+    if (gatetransition::defer())
+    {
+        return 1; // (the hub's portal: the view is covered first, then it runs again)
+    }
+    if (gatetransition::covers())
+    {
+        return 0;
+    }
     if (loading::pending.going)
     {
         loading::pending.going = false;

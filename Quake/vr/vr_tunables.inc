@@ -3478,6 +3478,10 @@ QVR_TUNABLE(vr_drips_alpha, "0.6") // a water or slime drop's opacity
 QVR_TUNABLE(vr_drips_splash, "1") // 1: a water drop landing splashes a few tiny specks (no mark is left)
 QVR_TUNABLE(vr_drips_volume, "0.3") // a water drop landing: its soft drip's volume (0 silent)
 QVR_TUNABLE(vr_drips_sound_gap, "0.2") // real seconds at least between two water drips heard
+QVR_TUNABLE(vr_drips_rain, "0.6") // how wet a light rain (rain 1) gets what it falls on (1: as a swim does; 0: not at all)
+QVR_TUNABLE(vr_drips_rain_time, "8") // ... seconds until it is
+QVR_TUNABLE(vr_drips_rain_dry, "8") // ... seconds to dry from there under a roof
+QVR_TUNABLE(vr_gore_wash_rain, "4") // a light rain (rain 1) takes this many times as long as water (vr_gore_wash_time) to wash the blood off you and your gear; a thin rain longer, a downpour less
 QVR_TUNABLE(vr_drips_max, "8") // drops a frame at most from everything wet and wounded (round robin: many wet monsters share)
 QVR_TUNABLE(vr_drips_view, "0.4") // your own body, hands and weapons drip this share of the rate (none close under the eyes)
 QVR_TUNABLE(vr_drips_fling, "1") // a wet weapon or hand swung fast throws drops off: how many (0 none)
@@ -4053,6 +4057,9 @@ QVR_TUNABLE(vr_rain_wet_dark, "0.8") // 0..1: how much darker stone and wood get
 QVR_TUNABLE(vr_rain_wet_lights, "1.5") // how strongly the map's lights (fires, lanterns, the moon) lie on wet ground
 QVR_TUNABLE(vr_rain_wet_streak, "0.45") // how long their streaks are, towards the eye (a slope)
 QVR_TUNABLE(vr_rain_wet_breadth, "0.1") // ... and how broad
+QVR_TUNABLE(vr_rain_wet_count, "14") // the most lights mirrored at once (to 16: QVR_WET_LIGHTS)
+QVR_TUNABLE(vr_rain_ripples, "8") // real ripples a second on a liquid round you at rain 1 (0: only the drawn rings)
+QVR_TUNABLE(vr_rain_ripple_strength, "0.8") // ... how hard (a shot is 4)
 QVR_TUNABLE(vr_rain_boughs, "0.3") // of the rain, what comes through one cut-out bough of a tree (1: the boughs shelter nothing)
 QVR_TUNABLE(vr_rain_inside, "5") // seen from under a roof: the rain outside, this many times as plain
 QVR_TUNABLE(vr_rain_near, "18") // units: no drops nearer the eye than this (fading in over 2.5 times it)
@@ -4062,6 +4069,14 @@ QVR_TUNABLE(vr_rain_cell, "8") // units: a cell of the rain's height map, where 
 QVR_TUNABLE(vr_rain_budget, "0.25") // ms a frame: the height map's cells worked out again after a carve or a door
 QVR_TUNABLE(vr_rain_volume, "0.5") // how loud the rain is at a map's sound 1
 QVR_TUNABLE(vr_rain_open_radius, "420") // units: how far round you the sky's openings are heard through
+QVR_TUNABLE(vr_wind_front, "900") // units/s: how fast a gust of a map's wind (vr_wind.cpp; data/weather.txt) comes over the field
+QVR_TUNABLE(vr_wind_grass, "2.4") // radians: how far the strongest gust bends the grass over
+QVR_TUNABLE(vr_wind_moss, "1.6") // how far out it blows the hanging moss (a share of its length)
+QVR_TUNABLE(vr_wind_trees, "1.1") // how far it swings a tree's boughs (a share of their length)
+QVR_TUNABLE(vr_wind_trees_calm, "0.02") // ... and how far they nod in a map's steady wind
+QVR_TUNABLE(vr_wind_rain, "1.5") // units: how much further across a drop goes for each unit down in it
+QVR_TUNABLE(vr_wind_dust, "45") // units/s: how fast it carries dust, embers and steam
+QVR_TUNABLE(vr_wind_volume, "0.5") // how loud the wind is at a map's windsound 1
 QVR_TUNABLE(vr_moss_density, "1") // hanging moss (vr_amb_moss.cpp): strands, times the level's (Low 0.5, Medium 1, High 1.6)
 QVR_TUNABLE(vr_moss_length, "1") // its strands' length, times the level's (Low 0.75, Medium 1, High 1.25)
 QVR_TUNABLE(vr_moss_distance, "1") // its draw distance, times the level's (Low 500, Medium 800, High 1200 units)
@@ -4288,3 +4303,6 @@ QVR_TUNABLE(vr_shootlights_break_volume, "1") // ... a break's smash: its volume
 QVR_TUNABLE(vr_shootlights_loose, "32") // ... a lamp with nothing solid behind it (a fixture's drawn shell): broken by what goes through it and stops within this many units behind it -- a nail, a thrown thing, a blow (a bullet: anywhere on its way)
 QVR_TUNABLE(vr_shootlights_near, "8") // ... a hit on a light texture between its lamps (no lamp texel there) breaks the nearest lamp on that face within this many texels (0: only a hit on a lamp)
 QVR_TUNABLE(vr_shootlights_attenuation, "0.6") // ... the glass sounds' attenuation (Quake's: 1 normal, 0.5 heard twice as far)
+QVR_TUNABLE(vr_gate_transition, "1") // stepping into the hub's portal (vr_gatetransition.cpp): where it leads grows over the view (violet in a headset), stays over the load and dissolves into the map (0: the load's own screen)
+QVR_TUNABLE(vr_gate_transition_in, "0.45") // ... s until the view is covered: the load begins then
+QVR_TUNABLE(vr_gate_transition_out, "0.55") // ... s it takes to dissolve into the map

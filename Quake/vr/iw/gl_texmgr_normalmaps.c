@@ -172,6 +172,43 @@ qboolean TexMgr_NormalMapAuthored (gltexture_t *glt)
 
 /*
 ================
+TexMgr_PuddleLevels -- QVR: the water's levels on a world normal map (VR_PuddleLevels); all 0 for any other texture
+================
+*/
+const float *TexMgr_PuddleLevels (const gltexture_t *nm)
+{
+	return nm && gltextures_base ? normalmap_puddles[nm - gltextures_base] : normalmap_nopuddles;
+}
+
+/*
+================
+TexMgr_NormalMapWaterOnly -- QVR: a made map whose heights only the wet ground's water reads (VR_PuddleHeights)
+================
+*/
+qboolean TexMgr_NormalMapWaterOnly (const gltexture_t *nm)
+{
+	int kind = nm && gltextures_base ? normalmap_kind[nm - gltextures_base] : NORMALMAP_NONE;
+	return NORMALMAP_TYPE (kind) == NORMALMAP_SHADING && (kind & NORMALMAP_FLAT) != 0;
+}
+
+/*
+================
+TexMgr_PuddleLevels_f -- QVR: vr_weather_grounds [part of a name]: the normal maps' water levels
+================
+*/
+void TexMgr_PuddleLevels_f (void)
+{
+	gltexture_t *glt;
+	for (glt = active_gltextures; glt; glt = glt->next)
+	{
+		const float *l = TexMgr_PuddleLevels (glt);
+		if (l[1] > 0.f && (Cmd_Argc () < 2 || q_strcasestr (glt->name, Cmd_Argv (1))))
+			Con_Printf ("levels dry %.2f best %.3f full %.2f, place noise %.2f: %s\n", l[0], l[1], l[2], l[3], glt->name);
+	}
+}
+
+/*
+================
 TexMgr_NormalMapGenerated -- QVR: a normal map's verified generated components (1 normal, 2 height: vr/vr_pbr.cpp),
 resolved from its source when it was made; 0 for any other texture
 ================

@@ -38,6 +38,7 @@
 #include "vr_seat.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatholster.hpp"
+#include "vr_gatetransition.hpp"
 #include "vr_gadget.hpp"
 #include "vr_geom.hpp"
 #include "vr_gfx.hpp"
@@ -916,8 +917,8 @@ void useSlot(LayerPass& lp, const PanelLayer& pl, int s)
     return L;
 }
 
-// Panel p's fades this frame: the whole panel's (death, the glitch's flicker, the boot's stutter, the log's autohide:
-// x) and its mount's (the boot's sweep too: y).
+// Panel p's fades this frame: the whole panel's (death, the glitch's flicker, the boot's stutter, the log's autohide,
+// the hub's portal: x) and its mount's (the boot's sweep too: y).
 [[nodiscard]] glm::vec2 panelFade(int p)
 {
     const float g       = state().glitch;
@@ -938,7 +939,7 @@ void useSlot(LayerPass& lp, const PanelLayer& pl, int s)
                                                         static_cast<unsigned>(p) * 97u)
                                        : 1.f;
     const float bootIn      = smoothstep(0.f, 1.f, state().bootIn) * bootFlicker;
-    const float fade        = state().fade * flicker * stutter * hide * bootIn;
+    const float fade        = state().fade * flicker * stutter * hide * bootIn * gatetransition::hudShare();
     return {fade, state().bootSeq ? fade : fade * smoothstep(0.f, 0.2f, b)};
 }
 
