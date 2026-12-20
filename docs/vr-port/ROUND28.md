@@ -16319,3 +16319,29 @@ This measures direct imports. It cannot certify multiplayer behavior by itself.
   random stream. Single-player equipment saves, arena choices and bullet time remain local.
 - The mock driver, diagnostics and interactive tests register local operations at startup.
   A hosted session supplies live data only for the duration of a call. See SPLITSCREEN.md.
+
+## perf4: model drawing, the flat push back and carved traces on the CPU: looked at, nothing to change (branch agent/perf4, 2026-12-20)
+
+Items 7, 8 and 9 of the trace report (his traces map1 and map5 of 2026-12-20, flat, build 34e39b2d59). Each cause was
+checked by a count first. None held, so no code changed. Times are ms a frame on the main thread, the zones' own cost
+included (about 30 ns each).
+
+- **Models set up twice (7): already shared.** A caster is set up once for all of a pass's lights
+  (`vr_shadow_layered_check 2 cache`, e1m1: 93 set-ups without the cache, 37 with it and 56 reused), and the colour pass
+  takes the shadow pass's matrices (`R_AliasTransformShared`). Light points are not worked out for shadows at all. The
+  layered casters are sorted by model, so their flushes (129 a frame in map1, 275 in map5) are one a model and light.
+  What does repeat: a posed caster culled from one light's faces is not kept, and the next light sets it up again
+  (~15 a frame). Without the few dear ones that is 0.02 ms. The dear ones are mostly the armour leather's job (0.06 in
+  map1, 0.03 in map5), which the frame's first asker waits for and which is needed anyway.
+  Models culled after their transform: 0.055 in map1, 0.034 in map5. Most of it is the lerp state, which has to advance
+  when a model is out of view, and hooks that record the drawn matrices.
+- **Flat push back (8): the memo takes every repeat there is.** 2.4-2.6 runs a frame, 1.3-1.6 of them searching. A
+  temporary counter on e3m1 at up to 140 frames a second gave the reasons. Still at a wall: one search a frame, the other
+  pose taken. Turning: about one. Along a wall: more, because the player moved over a unit between the frame's poses.
+  All searches but a frame's last add up to 0.04 (map1), 0.03 (map5) and 0.085 (map1's fight). Taking an earlier one
+  would put the hand where the wall was, not where it is.
+- **Carved-world traces (9): no caller worth it.** 331 a frame in map1 (0.118), 603 in its fight (0.196), 38 in map5
+  (0.019). In the fight: push back 0.051, the particles' lightmap pass 0.046, the flashlight's beam 0.016, all others
+  under 0.01 each.
+- **Left for another day:** the armour leather's solves started at relink instead of at the first draw (vr_agarmor.cpp),
+  at most the 0.06 and 0.03 above, and only where the CPU is the limit.
