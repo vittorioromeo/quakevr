@@ -16383,12 +16383,16 @@ out: 69,071 surfaces asked for, 91 of them changed.
 
 (Single runs on a busy machine. A pool job finds them now; the part left on the main thread takes 0.35 ms on map5.)
 
+Alone on the machine (LTO, map5, 40 craters, a light out and lit again, old new new old, 20 switches each), the relight's worst
+frame: median 17.4 -> 0.31 ms, slowest 30.9 -> 1.44 ms.
+
 - **The same light:** the hash of every relit surface is the same before and after in the seven cases compared (e1m1 and map5,
   40 and 80 craters, one light and every light; map5 with 80 and every light was not reached before). The light begins to change a frame or more later than it did.
-- **Not bounded further:** the 2 ms left are not one step: timed apart in three more switches, the last part never took over
-  0.8 ms.
-- **Not explained:** while the 40 or 80 spheres were bored on map5, single frames of 17-31 ms, before and after alike, each time in
-  another part (the gathering, the hand-over, the starts), on a busy machine. His trace has none: its blasts cost 0.5-1.7 ms.
+- **Not explained:** beside other games and builds, 3 of the new build's 10 switches had a frame of 36-42 ms, in parts this did
+  not touch or only moved (the lights, the hand-over, the starts); the old build's 10 had none there. Alone, none in 20. Taken
+  as the main thread losing its core to the load, not proven.
+- **The boring itself is no faster:** while the 40 spheres are bored the worst frame was 5.4 and 4.9 ms before, 6.9 and 6.8 after
+  (alone, two runs each, in other parts than the gathering). On a busy machine 17-31 ms, before and after alike.
 - **Left:** every light of map5 out at once (a test, not play) still has frames of ~90-125 ms, in other parts than this one.
 - **Tools:** `vr_brush_bake_world_info` tells the lights, the gathering and the rebakes apart, and `reset` starts its counts anew;
   the parts have their own zones ("relight: ..."); `vr_worldrelight_test idle` waits until nothing is left to relight.
